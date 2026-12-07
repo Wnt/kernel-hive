@@ -8,6 +8,11 @@
 //  deviceSender. The physical keyboard keeps working through StreamView's own
 //  global forwarder; this component only LIGHTS the drawn key a physical key
 //  corresponds to, so a visitor learns the mapping by typing.
+//
+//  A drawing may also have hardware PARTS (deviceTypes.ts): controls with an
+//  action instead of a keysym, whose presence and effect follow the flags of
+//  the station's hardware port (`hardware`). The same flags go to the outline,
+//  which shows its state-driven layers by them.
 // ============================================================================
 
 import {
@@ -15,8 +20,9 @@ import {
   type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode,
 } from 'react';
 import { createDeviceSender, type DeviceSenderHandle } from './deviceSender';
-import type { DeviceDrawing } from './deviceTypes';
+import type { DeviceDrawing, DeviceFlags, DeviceHardware } from './deviceTypes';
 import { KeyCap } from './KeyCap';
+import { PartControl } from './PartControl';
 import './deviceStage.css';
 
 const THEME: CSSProperties & Record<`--${string}`, string> = {
@@ -28,22 +34,39 @@ const THEME: CSSProperties & Record<`--${string}`, string> = {
   '--dev-key': 'var(--paper)',
   '--dev-down': '#cfd6df',
   '--dev-latched': 'rgba(44, 98, 166, 0.18)',
+  // Tones of a drawing with more than outline and keys (hpm477): shaded and
+  // black plastic, paper, a dark screen, a lit lamp, marks on black parts.
+  '--dev-shade': '#77777a',
+  '--dev-deep': '#2a2a2c',
+  '--dev-paper': '#ffffff',
+  '--dev-paper-ink': '#8a8a8a',
+  '--dev-screen': '#15171a',
+  '--dev-lit': '#1f9d55',
+  '--dev-on-deep': '#f1efe8',
 };
+
+// A drawing without a hardware port has no flags and never changes.
+const NO_FLAGS: DeviceFlags = {};
+const noFlags = () => NO_FLAGS;
+const neverChanges = () => () => {};
 
 const codeLabel = (code: string): string =>
   code.replace(/^Key|^Digit/, '').replace(/^Arrow/, '').replace('ContextMenu', 'Menu');
 
 export function DeviceStage({
-  drawing, handle, children,
+  drawing, handle, hardware, children,
 }: {
   drawing: DeviceDrawing;
   handle: DeviceSenderHandle | null;
+  /** The station's hardware port, for a drawing with parts and layers. */
+  hardware?: DeviceHardware | null;
   children: ReactNode;
 }) {
   const handleRef = useRef(handle);
   handleRef.current = handle;
   const sender = useMemo(() => createDeviceSender(drawing, () => handleRef.current), [drawing]);
   const snap = useSyncExternalStore(sender.subscribe, sender.snapshot);
+  const flags = useSyncExternalStore(hardware ? hardware.subscribe : neverChanges, hardware ? hardware.snapshot : noFlags);
   const pointers = useRef(new Map<number, string>());
   const [echo, setEcho] = useState<ReadonlySet<string>>(new Set());
 
@@ -117,7 +140,7 @@ export function DeviceStage({
         }}
       >
         <svg viewBox={`0 0 ${W} ${H}`} style={S.svg} fontFamily="Arial, Helvetica, sans-serif">
-          <drawing.Outline />
+          <drawing.Outline flags={flags} />
           {drawing.keys.map((k) => {
             const role = drawing.mods[k.id];
             return (
@@ -131,6 +154,22 @@ export function DeviceStage({
                 onUp={onUp}
                 onPress={() => sender.press(k.id)}
                 onRelease={() => sender.release(k.id)}
+              />
+            );
+          })}
+          {(drawing.parts ?? []).map((part) => {
+            const state = part.states.find((st) => flags[st.when]);
+            if (!state || !hardware) return null;
+            return (
+              <PartControl
+                key={part.id}
+                id={part.id}
+                state={state}
+                attention={!!part.attention && !!flags[part.attention]}
+                onAct={() => {
+                  if (state.action.confirm && !window.confirm(state.action.confirm)) return;
+                  hardware.act(state.action);
+                }}
               />
             );
           })}

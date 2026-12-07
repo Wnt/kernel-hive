@@ -25,3 +25,28 @@
   height: 100%;
   object-fit: fill;
 }
+
+/* Hardware parts (PartControl): the outline draws the part; the hit box only
+   shows itself on hover, on keyboard focus, and when the hardware asks for the
+   part to be handled (a jam behind this door). */
+.dev-part > rect {
+  stroke: transparent;
+  stroke-width: 3;
+}
+.dev-part:hover > rect { fill: rgba(44, 98, 166, 0.10); }
+.dev-part:has(.dev-key-input:focus-visible) > rect {
+  stroke: var(--dev-ink);
+  stroke-dasharray: 7 4;
+  fill: rgba(44, 98, 166, 0.14);
+}
+.dev-part-attn > rect {
+  stroke: #c2410c;
+  stroke-dasharray: 9 6;
+  animation: dev-part-attn 1.2s ease-in-out infinite;
+}
+@keyframes dev-part-attn {
+  50% { stroke-opacity: 0.25; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dev-part-attn > rect { animation: none; }
+}

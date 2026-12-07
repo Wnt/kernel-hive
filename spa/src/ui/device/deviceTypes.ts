@@ -108,8 +108,67 @@ export interface DeviceDrawing {
   keys: DeviceKey[];
   /** Which key id is which modifier role. */
   mods: Record<string, ModRole>;
-  /** The static line drawing under the keys (body, hinge, bezel, grille…). */
-  Outline: ComponentType;
+  /** Hardware parts that are controls but not keys (a door, a paper tray, an
+   *  output bin, a phone cord): each press asks the station's hardware port
+   *  for an ACTION instead of sending a keysym. Order is paint order. */
+  parts?: DevicePart[];
+  /** The static line drawing under the keys (body, hinge, bezel, grille…).
+   *  A drawing with state-driven layers (an open door, sheets in the bin)
+   *  reads the hardware flags it is given and shows the layers that hold. */
+  Outline: ComponentType<{ flags?: DeviceFlags }>;
+}
+
+// ----------------------------------------------------------------------------
+//  HARDWARE PARTS — controls with an action, and the state behind them
+//  ---------------------------------------------------------------------------
+//  A printer has few keys and many parts a visitor handles: doors, trays, the
+//  output bin with the printed sheets, the document feeder, a phone cord.
+//  They are not keyboard input, so they do not travel as keysyms: a part names
+//  a CALL of the station's hardware port and a JSON body. What a part does —
+//  and whether it is there at all — depends on the hardware's state (a closed
+//  door opens, an open one closes; a jammed sheet can be pulled only while the
+//  door in front of it is open), so each part lists STATES keyed by a flag,
+//  and the port publishes the flags.
+// ----------------------------------------------------------------------------
+
+/** Named booleans describing the hardware now (`doorOpen`, `bin2`…). A flag
+ *  that is absent is false. */
+export type DeviceFlags = Readonly<Record<string, boolean>>;
+
+/** What pressing a part asks the hardware port to do. */
+export interface DeviceAction {
+  /** The port's call (e.g. `door`, `tray`, `take`). */
+  call: string;
+  body?: Record<string, unknown>;
+  /** Ask the visitor first (text of the question). */
+  confirm?: string;
+}
+
+/** One state of a part: while flag `when` holds, the part is a control with
+ *  this hit box, this accessible name and this action. */
+export interface DevicePartState {
+  when: string;
+  box: Box;
+  label: string;
+  action: DeviceAction;
+}
+
+export interface DevicePart {
+  id: string;
+  /** The first state whose flag holds is the live one; none = not a control now. */
+  states: DevicePartState[];
+  /** A flag that asks the visitor to handle this part (a jam behind the door). */
+  attention?: string;
+}
+
+/** The station's hardware behind one small port: the live flags and the
+ *  actions. DeviceStage knows nothing else about the device. `subscribe` and
+ *  `snapshot` follow React's useSyncExternalStore contract (snapshot returns
+ *  the SAME object until something changed). */
+export interface DeviceHardware {
+  subscribe: (onChange: () => void) => () => void;
+  snapshot: () => DeviceFlags;
+  act: (action: DeviceAction) => void;
 }
 
 /** className of the native `<input type="button">` KeyCap mounts inside each
