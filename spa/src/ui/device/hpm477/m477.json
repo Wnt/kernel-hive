@@ -1,0 +1,1109 @@
+{
+ "id": "m477",
+ "name": "HP Color LaserJet Pro MFP M477fdw",
+ "views": {
+  "front": {
+   "w": 841.0,
+   "h": 995.0
+  },
+  "panel": {
+   "w": 685.0,
+   "h": 504.0
+  },
+  "rear": {
+   "w": 469.0,
+   "h": 466.0
+  }
+ },
+ "layouts": {
+  "wide": {
+   "w": 1550.0,
+   "h": 995.0,
+   "place": {
+    "panel": {
+     "x": 0.0,
+     "y": 4.5
+    },
+    "front": {
+     "x": 709.0,
+     "y": 0.0
+    },
+    "rear": {
+     "x": 108.0,
+     "y": 529.0
+    }
+   },
+   "leader": "M677 158.8L727.2 194.7",
+   "labels": [
+    {
+     "text": "From behind",
+     "x": 114.0,
+     "y": 549.0
+    }
+   ]
+  },
+  "tall": {
+   "w": 841.0,
+   "h": 1991.0,
+   "place": {
+    "panel": {
+     "x": 78.0,
+     "y": 0.0
+    },
+    "front": {
+     "x": 0.0,
+     "y": 494.0
+    },
+    "rear": {
+     "x": 186.0,
+     "y": 1525.0
+    }
+   },
+   "leader": "M146 495.6L52.2 635.5",
+   "labels": [
+    {
+     "text": "From behind",
+     "x": 192.0,
+     "y": 1545.0
+    }
+   ]
+  }
+ },
+ "screen": {
+  "x": 102,
+  "y": 94,
+  "w": 480.0,
+  "h": 272.0,
+  "view": "panel",
+  "pixels": {
+   "w": 480,
+   "h": 272
+  }
+ },
+ "screenMini": {
+  "view": "front",
+  "matrix": [
+   0.37755,
+   0.0,
+   0.0,
+   0.37773,
+   51.84776,
+   172.09763
+  ]
+ },
+ "strokes": {
+  "o": 3.0,
+  "m": 1.9,
+  "f": 1.15
+ },
+ "flags": {
+  "always": "true",
+  "lcdOn": "the unit is running: the LCD shows a picture and the three keys are lit",
+  "running": "the unit is running (the hardware controls act on the engine and panel models, which exist only then)",
+  "scannerOn": "the unit is running with the scanner models (it has a document feeder that takes paper)",
+  "powerOn": "power is on",
+  "powerOff": "power is off or the last power-on failed",
+  "lampOn": "the lamp in the power button is lit (on or starting)",
+  "lampOff": "the lamp is dark",
+  "powerBusy": "the printer is starting or shutting down (the lamp blinks; the button does nothing)",
+  "needFront": "a stuck sheet waits behind the closed front door",
+  "needRear": "a stuck sheet waits behind the closed rear door",
+  "needTray2": "a stuck sheet waits in tray 2, which is pushed in",
+  "doorClosed": "front door closed and tray 1 empty (the panel is up)",
+  "doorTray1": "front door closed, paper in tray 1 (the panel is folded down as the multipurpose tray)",
+  "doorOpen": "front door open",
+  "tray2In": "tray 2 pushed in",
+  "tray2Reach": "tray 2 pushed in and its front not covered by the folded-down panel",
+  "tray2Out": "tray 2 pulled out",
+  "tray2OutReach": "tray 2 pulled out and not under the open front door or the folded-down panel",
+  "tray2Paper": "tray 2 pulled out, paper in it",
+  "tray2Empty": "tray 2 pulled out, no paper in it",
+  "paper2Take": "tray 2 within reach, paper in it and no stuck sheet on top of it",
+  "paper2Put": "tray 2 within reach, empty, no stuck sheet in it",
+  "bin1": "one sheet in the output bin",
+  "bin2": "two sheets",
+  "bin3": "three sheets",
+  "bin4": "four or more sheets",
+  "binAny": "at least one sheet in the output bin",
+  "jamFront": "a stuck sheet can be reached through the open front door",
+  "jamTray2": "a stuck sheet lies in the pulled-out tray 2",
+  "jamTray2Reach": "a stuck sheet lies in the pulled-out tray 2 and nothing is folded down over it",
+  "jamRear": "a stuck sheet can be reached through the open rear door",
+  "rearClosed": "rear door closed",
+  "rearOpen": "rear door open",
+  "cordIn": "the phone cord is plugged into the LINE jack",
+  "cordOut": "the phone cord is unplugged",
+  "lidClosed": "scanner lid down",
+  "lidOpen": "scanner lid lifted (a look at the glass; the lid has no sensor in the model)",
+  "glassDoc": "the lid is lifted and an original lies on the glass",
+  "feederDocDown": "a document in the feeder, lid down",
+  "feederDocUp": "a document in the feeder, lid lifted",
+  "feederHasDown": "a document in the feeder, lid down",
+  "feederNoneDown": "the feeder is empty, lid down",
+  "feederHasUp": "a document in the feeder, lid lifted",
+  "feederNoneUp": "the feeder is empty, lid lifted"
+ },
+ "layers": [
+  {
+   "id": "L-bin-1",
+   "view": "front",
+   "show": "bin1"
+  },
+  {
+   "id": "L-bin-2",
+   "view": "front",
+   "show": "bin2"
+  },
+  {
+   "id": "L-bin-3",
+   "view": "front",
+   "show": "bin3"
+  },
+  {
+   "id": "L-bin-4",
+   "view": "front",
+   "show": "bin4"
+  },
+  {
+   "id": "L-tray2-in",
+   "view": "front",
+   "show": "tray2In"
+  },
+  {
+   "id": "L-tray2-out",
+   "view": "front",
+   "show": "tray2Out"
+  },
+  {
+   "id": "L-tray2-empty",
+   "view": "front",
+   "show": "tray2Empty"
+  },
+  {
+   "id": "L-tray2-paper",
+   "view": "front",
+   "show": "tray2Paper"
+  },
+  {
+   "id": "L-jam-tray2",
+   "view": "front",
+   "show": "jamTray2"
+  },
+  {
+   "id": "L-door-closed",
+   "view": "front",
+   "show": "doorClosed"
+  },
+  {
+   "id": "L-door-tray1",
+   "view": "front",
+   "show": "doorTray1"
+  },
+  {
+   "id": "L-tray1-paper",
+   "view": "front",
+   "show": "doorTray1"
+  },
+  {
+   "id": "L-door-open",
+   "view": "front",
+   "show": "doorOpen"
+  },
+  {
+   "id": "L-jam-front",
+   "view": "front",
+   "show": "jamFront"
+  },
+  {
+   "id": "L-power-dark",
+   "view": "front",
+   "show": "lampOff"
+  },
+  {
+   "id": "L-power-lit",
+   "view": "front",
+   "show": "lampOn"
+  },
+  {
+   "id": "L-lid-open",
+   "view": "front",
+   "show": "lidOpen"
+  },
+  {
+   "id": "L-glass-doc",
+   "view": "front",
+   "show": "glassDoc"
+  },
+  {
+   "id": "L-lid-closed",
+   "view": "front",
+   "show": "lidClosed"
+  },
+  {
+   "id": "L-feeder-doc",
+   "view": "front",
+   "show": "feederDocDown"
+  },
+  {
+   "id": "L-lid-up",
+   "view": "front",
+   "show": "lidOpen"
+  },
+  {
+   "id": "L-feeder-doc-up",
+   "view": "front",
+   "show": "feederDocUp"
+  },
+  {
+   "id": "L-mini-keys",
+   "view": "front",
+   "show": "lcdOn"
+  },
+  {
+   "id": "L-panel-keys",
+   "view": "panel",
+   "show": "lcdOn"
+  },
+  {
+   "id": "L-rear-closed",
+   "view": "rear",
+   "show": "rearClosed"
+  },
+  {
+   "id": "L-rear-open",
+   "view": "rear",
+   "show": "rearOpen"
+  },
+  {
+   "id": "L-jam-rear",
+   "view": "rear",
+   "show": "jamRear"
+  },
+  {
+   "id": "L-cord-in",
+   "view": "rear",
+   "show": "cordIn"
+  },
+  {
+   "id": "L-cord-out",
+   "view": "rear",
+   "show": "cordOut"
+  }
+ ],
+ "api": {
+  "touch": {
+   "method": "POST",
+   "path": "/api/touch",
+   "needs": "running"
+  },
+  "key": {
+   "method": "POST",
+   "path": "/api/key",
+   "needs": "running"
+  },
+  "power": {
+   "method": "POST",
+   "path": "/api/power"
+  },
+  "door": {
+   "method": "POST",
+   "path": "/api/door",
+   "needs": "running"
+  },
+  "tray": {
+   "method": "POST",
+   "path": "/api/tray",
+   "needs": "running"
+  },
+  "paper": {
+   "method": "POST",
+   "path": "/api/paper",
+   "needs": "running"
+  },
+  "remove": {
+   "method": "POST",
+   "path": "/api/remove",
+   "needs": "running"
+  },
+  "phone": {
+   "method": "POST",
+   "path": "/api/phone",
+   "needs": "running"
+  },
+  "take": {
+   "method": "POST",
+   "path": "/api/take"
+  },
+  "feeder": {
+   "method": "POST",
+   "path": "/api/feeder",
+   "needs": "scannerOn"
+  },
+  "state": {
+   "method": "GET",
+   "path": "/api/state"
+  },
+  "pages": {
+   "method": "GET",
+   "path": "/api/pages"
+  },
+  "screen": {
+   "method": "GET",
+   "path": "/api/screen.png"
+  },
+  "page": {
+   "method": "GET",
+   "path": "/pages/"
+  }
+ },
+ "exclusive": [
+  [
+   "doorClosed",
+   "doorTray1"
+  ],
+  [
+   "doorClosed",
+   "doorOpen"
+  ],
+  [
+   "doorTray1",
+   "doorOpen"
+  ],
+  [
+   "jamFront",
+   "doorClosed"
+  ],
+  [
+   "jamFront",
+   "doorTray1"
+  ],
+  [
+   "tray2Reach",
+   "doorTray1"
+  ],
+  [
+   "tray2Reach",
+   "doorOpen"
+  ],
+  [
+   "tray2Reach",
+   "jamFront"
+  ],
+  [
+   "tray2Reach",
+   "tray2OutReach"
+  ],
+  [
+   "tray2Reach",
+   "paper2Take"
+  ],
+  [
+   "tray2Reach",
+   "paper2Put"
+  ],
+  [
+   "tray2Reach",
+   "jamTray2Reach"
+  ],
+  [
+   "tray2OutReach",
+   "doorTray1"
+  ],
+  [
+   "tray2OutReach",
+   "doorOpen"
+  ],
+  [
+   "tray2OutReach",
+   "jamFront"
+  ],
+  [
+   "paper2Take",
+   "doorTray1"
+  ],
+  [
+   "paper2Take",
+   "doorOpen"
+  ],
+  [
+   "paper2Take",
+   "jamFront"
+  ],
+  [
+   "paper2Put",
+   "doorTray1"
+  ],
+  [
+   "paper2Put",
+   "doorOpen"
+  ],
+  [
+   "paper2Put",
+   "jamFront"
+  ],
+  [
+   "jamTray2Reach",
+   "doorTray1"
+  ],
+  [
+   "jamTray2Reach",
+   "doorOpen"
+  ],
+  [
+   "jamTray2Reach",
+   "jamFront"
+  ],
+  [
+   "paper2Take",
+   "paper2Put"
+  ],
+  [
+   "paper2Take",
+   "jamTray2Reach"
+  ],
+  [
+   "paper2Put",
+   "jamTray2Reach"
+  ],
+  [
+   "rearClosed",
+   "rearOpen"
+  ],
+  [
+   "jamRear",
+   "rearClosed"
+  ],
+  [
+   "cordIn",
+   "cordOut"
+  ],
+  [
+   "powerOn",
+   "powerOff"
+  ],
+  [
+   "lidClosed",
+   "lidOpen"
+  ],
+  [
+   "feederNoneDown",
+   "feederHasDown"
+  ],
+  [
+   "feederNoneDown",
+   "feederNoneUp"
+  ],
+  [
+   "feederNoneDown",
+   "feederHasUp"
+  ],
+  [
+   "feederHasDown",
+   "feederNoneUp"
+  ],
+  [
+   "feederHasDown",
+   "feederHasUp"
+  ],
+  [
+   "feederNoneUp",
+   "feederHasUp"
+  ],
+  [
+   "feederNoneDown",
+   "lidOpen"
+  ],
+  [
+   "feederHasDown",
+   "lidOpen"
+  ],
+  [
+   "feederNoneUp",
+   "lidClosed"
+  ],
+  [
+   "feederHasUp",
+   "lidClosed"
+  ]
+ ],
+ "controls": [
+  {
+   "id": "lcd",
+   "view": "panel",
+   "part": "Touch screen",
+   "kind": "screen",
+   "role": "visitor",
+   "states": [
+    {
+     "when": "always",
+     "box": {
+      "x": 102,
+      "y": 94,
+      "w": 480.0,
+      "h": 272.0
+     },
+     "label": "Touch screen: tap or swipe (arrow keys move the pointer, Enter taps)",
+     "call": "touch",
+     "body": {}
+    }
+   ]
+  },
+  {
+   "id": "key-back",
+   "view": "panel",
+   "part": "Back key",
+   "kind": "key",
+   "role": "visitor",
+   "states": [
+    {
+     "when": "always",
+     "box": {
+      "x": 109.9,
+      "y": 372.0,
+      "w": 132,
+      "h": 115.6
+     },
+     "label": "Back",
+     "call": "key",
+     "body": {
+      "key": "back"
+     }
+    }
+   ]
+  },
+  {
+   "id": "key-home",
+   "view": "panel",
+   "part": "Home key",
+   "kind": "key",
+   "role": "visitor",
+   "states": [
+    {
+     "when": "always",
+     "box": {
+      "x": 271.2,
+      "y": 372.0,
+      "w": 132,
+      "h": 115.6
+     },
+     "label": "Home",
+     "call": "key",
+     "body": {
+      "key": "home"
+     }
+    }
+   ]
+  },
+  {
+   "id": "key-help",
+   "view": "panel",
+   "part": "Help key",
+   "kind": "key",
+   "role": "visitor",
+   "states": [
+    {
+     "when": "always",
+     "box": {
+      "x": 434.4,
+      "y": 372.0,
+      "w": 132,
+      "h": 115.6
+     },
+     "label": "Help",
+     "call": "key",
+     "body": {
+      "key": "help"
+     }
+    }
+   ]
+  },
+  {
+   "id": "power",
+   "view": "front",
+   "part": "Power button",
+   "kind": "part",
+   "role": "admin",
+   "over": [
+    "front-door"
+   ],
+   "states": [
+    {
+     "when": "powerOff",
+     "box": {
+      "x": 703.8,
+      "y": 570.5,
+      "w": 74.3,
+      "h": 37.0
+     },
+     "label": "Power button: switch the printer on",
+     "call": "power",
+     "body": {
+      "on": true
+     }
+    },
+    {
+     "when": "powerOn",
+     "box": {
+      "x": 703.8,
+      "y": 570.5,
+      "w": 74.3,
+      "h": 37.0
+     },
+     "label": "Power button: switch the printer off",
+     "call": "power",
+     "body": {
+      "on": false
+     },
+     "confirm": "Switch the printer off? It shuts down cleanly and keeps its state."
+    }
+   ]
+  },
+  {
+   "id": "bin",
+   "view": "front",
+   "part": "Output bin",
+   "kind": "part",
+   "role": "visitor",
+   "states": [
+    {
+     "when": "binAny",
+     "box": {
+      "x": 176.2,
+      "y": 285.1,
+      "w": 365.7,
+      "h": 101.3
+     },
+     "label": "Output bin: take the printed sheets",
+     "call": "take",
+     "body": {}
+    }
+   ]
+  },
+  {
+   "id": "feeder",
+   "view": "front",
+   "part": "Document feeder",
+   "kind": "part",
+   "role": "visitor",
+   "states": [
+    {
+     "when": "feederNoneDown",
+     "box": {
+      "x": 445.7,
+      "y": 76.7,
+      "w": 283.1,
+      "h": 65.2
+     },
+     "label": "Document feeder: put a document in",
+     "call": "feeder",
+     "body": {
+      "sheets": 1
+     }
+    },
+    {
+     "when": "feederHasDown",
+     "box": {
+      "x": 445.7,
+      "y": 76.7,
+      "w": 283.1,
+      "h": 65.2
+     },
+     "label": "Document feeder: take the document out",
+     "call": "feeder",
+     "body": {
+      "sheets": 0
+     }
+    },
+    {
+     "when": "feederNoneUp",
+     "box": {
+      "x": 446.1,
+      "y": 23.6,
+      "w": 286.7,
+      "h": 68.9
+     },
+     "label": "Document feeder: put a document in",
+     "call": "feeder",
+     "body": {
+      "sheets": 1
+     }
+    },
+    {
+     "when": "feederHasUp",
+     "box": {
+      "x": 446.1,
+      "y": 23.6,
+      "w": 286.7,
+      "h": 68.9
+     },
+     "label": "Document feeder: take the document out",
+     "call": "feeder",
+     "body": {
+      "sheets": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "lid",
+   "view": "front",
+   "part": "Scanner lid",
+   "kind": "part",
+   "role": "visitor",
+   "states": [
+    {
+     "when": "lidClosed",
+     "box": {
+      "x": 295.5,
+      "y": 147.8,
+      "w": 347.2,
+      "h": 75.3
+     },
+     "label": "Scanner lid: lift it to look at the glass",
+     "call": "ui",
+     "body": {
+      "lid": true
+     }
+    },
+    {
+     "when": "lidOpen",
+     "box": {
+      "x": 63.3,
+      "y": 24.6,
+      "w": 368.9,
+      "h": 64.5
+     },
+     "label": "Scanner lid: close it",
+     "call": "ui",
+     "body": {
+      "lid": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "front-door",
+   "view": "front",
+   "part": "Front door",
+   "kind": "part",
+   "role": "visitor",
+   "states": [
+    {
+     "when": "doorClosed",
+     "box": {
+      "x": 69.7,
+      "y": 533.7,
+      "w": 720.1,
+      "h": 178.5
+     },
+     "label": "Front door: open it (toner cartridges, paper path)",
+     "call": "door",
+     "body": {
+      "name": "front",
+      "open": true
+     }
+    },
+    {
+     "when": "doorTray1",
+     "box": {
+      "x": 101.7,
+      "y": 545.6,
+      "w": 560.1,
+      "h": 142.4
+     },
+     "label": "Front door: open it (toner cartridges, paper path)",
+     "call": "door",
+     "body": {
+      "name": "front",
+      "open": true
+     }
+    },
+    {
+     "when": "doorOpen",
+     "box": {
+      "x": 14.1,
+      "y": 836.7,
+      "w": 811.9,
+      "h": 85.5
+     },
+     "label": "Front door: close it",
+     "call": "door",
+     "body": {
+      "name": "front",
+      "open": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "jam-front",
+   "view": "front",
+   "part": "Stuck sheet",
+   "kind": "part",
+   "role": "visitor",
+   "over": [
+    "front-door"
+   ],
+   "states": [
+    {
+     "when": "jamFront",
+     "box": {
+      "x": 233.2,
+      "y": 783.0,
+      "w": 296.0,
+      "h": 85.0
+     },
+     "label": "Stuck sheet: pull it out",
+     "call": "remove",
+     "body": {
+      "what": "all"
+     }
+    }
+   ]
+  },
+  {
+   "id": "tray1",
+   "view": "front",
+   "part": "Tray 1",
+   "kind": "part",
+   "role": "visitor",
+   "states": [
+    {
+     "when": "doorClosed",
+     "box": {
+      "x": 83.7,
+      "y": 728.9,
+      "w": 682.4,
+      "h": 84.7
+     },
+     "label": "Tray 1 (multipurpose): fold it down and put paper in",
+     "call": "paper",
+     "body": {
+      "tray": 1,
+      "level": 100
+     }
+    },
+    {
+     "when": "doorTray1",
+     "box": {
+      "x": 13.0,
+      "y": 848.0,
+      "w": 814.0,
+      "h": 63.1
+     },
+     "label": "Tray 1: take the paper out and fold it up",
+     "call": "paper",
+     "body": {
+      "tray": 1,
+      "level": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "tray2",
+   "view": "front",
+   "part": "Tray 2",
+   "kind": "part",
+   "role": "visitor",
+   "states": [
+    {
+     "when": "tray2Reach",
+     "box": {
+      "x": 68.8,
+      "y": 822.6,
+      "w": 702.4,
+      "h": 72.6
+     },
+     "label": "Tray 2 (cassette): pull it out",
+     "call": "tray",
+     "body": {
+      "tray": 2,
+      "out": true
+     }
+    },
+    {
+     "when": "tray2OutReach",
+     "box": {
+      "x": 38.2,
+      "y": 904.9,
+      "w": 763.5,
+      "h": 77.2
+     },
+     "label": "Tray 2: push it in",
+     "call": "tray",
+     "body": {
+      "tray": 2,
+      "out": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "paper2",
+   "view": "front",
+   "part": "Paper in tray 2",
+   "kind": "part",
+   "role": "visitor",
+   "states": [
+    {
+     "when": "paper2Take",
+     "box": {
+      "x": 229.6,
+      "y": 826.8,
+      "w": 380.9,
+      "h": 62.2
+     },
+     "label": "Paper in tray 2: take it out",
+     "call": "paper",
+     "body": {
+      "tray": 2,
+      "level": 0
+     }
+    },
+    {
+     "when": "paper2Put",
+     "box": {
+      "x": 229.6,
+      "y": 826.8,
+      "w": 380.9,
+      "h": 62.2
+     },
+     "label": "Tray 2 is empty: put paper in",
+     "call": "paper",
+     "body": {
+      "tray": 2,
+      "level": 100
+     }
+    }
+   ]
+  },
+  {
+   "id": "jam-tray2",
+   "view": "front",
+   "part": "Stuck sheet",
+   "kind": "part",
+   "role": "visitor",
+   "states": [
+    {
+     "when": "jamTray2Reach",
+     "box": {
+      "x": 287.5,
+      "y": 821.4,
+      "w": 305.1,
+      "h": 51.8
+     },
+     "label": "Stuck sheet: pull it out",
+     "call": "remove",
+     "body": {
+      "what": "all"
+     }
+    }
+   ]
+  },
+  {
+   "id": "rear-door",
+   "view": "rear",
+   "part": "Rear door",
+   "kind": "part",
+   "role": "visitor",
+   "states": [
+    {
+     "when": "rearClosed",
+     "box": {
+      "x": 70.8,
+      "y": 155.1,
+      "w": 291.1,
+      "h": 230.3
+     },
+     "label": "Rear door: open it (paper path, fuser)",
+     "call": "door",
+     "body": {
+      "name": "rear",
+      "open": true
+     }
+    },
+    {
+     "when": "rearOpen",
+     "box": {
+      "x": 51.9,
+      "y": 400.2,
+      "w": 331.9,
+      "h": 52.9
+     },
+     "label": "Rear door: close it",
+     "call": "door",
+     "body": {
+      "name": "rear",
+      "open": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "jam-rear",
+   "view": "rear",
+   "part": "Stuck sheet",
+   "kind": "part",
+   "role": "visitor",
+   "states": [
+    {
+     "when": "jamRear",
+     "box": {
+      "x": 144.2,
+      "y": 254.0,
+      "w": 144.7,
+      "h": 139.5
+     },
+     "label": "Stuck sheet: pull it out",
+     "call": "remove",
+     "body": {
+      "what": "all"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cord",
+   "view": "rear",
+   "part": "Phone cord",
+   "kind": "part",
+   "role": "visitor",
+   "states": [
+    {
+     "when": "cordOut",
+     "box": {
+      "x": 395.8,
+      "y": 157.9,
+      "w": 56,
+      "h": 117.0
+     },
+     "label": "Phone cord: plug it into the LINE jack",
+     "call": "phone",
+     "body": {
+      "cord": true
+     }
+    },
+    {
+     "when": "cordIn",
+     "box": {
+      "x": 364.7,
+      "y": 119.9,
+      "w": 75.1,
+      "h": 82.0
+     },
+     "label": "Phone cord: unplug it",
+     "call": "phone",
+     "body": {
+      "cord": false
+     }
+    }
+   ]
+  }
+ ],
+ "attention": {
+  "front-door": "needFront",
+  "rear-door": "needRear",
+  "tray2": "needTray2"
+ }
+}

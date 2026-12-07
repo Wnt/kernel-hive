@@ -1,0 +1,100 @@
+// ============================================================================
+//  hpm477/hardware — the M477 station's hardware port
+//  ---------------------------------------------------------------------------
+//  DeviceHardware (deviceTypes.ts) over the emulator front end's HTTP API:
+//  the flags come from GET state + GET pages (polled while someone listens),
+//  an action is one POST of the model's call table (m477.json "api"). The two
+//  things the front end does not hold are kept here: the scanner lid (it has
+//  no sensor; lifting it is a look at the glass) and nothing else.
+//
+//  `base` is where the hive serves the unit's front end to the browser. This
+//  module does not decide that — see the proposal's README.
+// ============================================================================
+
+import type { DeviceAction, DeviceFlags, DeviceHardware } from '../deviceTypes';
+import { m477Offer } from './drawing';
+import { m477Flags, type M477Pages, type M477State, type M477Ui } from './logic';
+import model from './m477.json';
+
+type Api = Record<string, { method: string; path: string; needs?: string }>;
+const API = model.api as Api;
+
+interface PortOptions {
+  base: string;
+  fetchFn?: typeof fetch;
+  pollMs?: number;
+}
+
+/** The model's flags, plus `flag&needs` for every part state whose call acts
+ *  only on a running unit (drawing.ts m477Offer). */
+export function m477PortFlags(state: M477State | null, pages: M477Pages | null, ui: M477Ui): DeviceFlags {
+  const f: Record<string, boolean> = { ...m477Flags(state, pages, ui) };
+  for (const c of model.controls) {
+    for (const s of c.states) {
+      const name = m477Offer(s.when, s.call);
+      if (name !== s.when) f[name] = !!f[s.when] && !!f[API[s.call].needs ?? 'always'];
+    }
+  }
+  return f;
+}
+
+export function createM477Hardware({ base, fetchFn, pollMs = 1300 }: PortOptions): DeviceHardware {
+  const listeners = new Set<() => void>();
+  const ui: M477Ui = { lid: false };
+  let state: M477State | null = null;
+  let pages: M477Pages | null = null;
+  let flags = m477PortFlags(null, null, ui);
+  let key = JSON.stringify(flags);
+  let timer: ReturnType<typeof setInterval> | null = null;
+  const call = (path: string, init?: RequestInit) => (fetchFn ?? fetch)(base + path, init);
+
+  const publish = () => {
+    const next = m477PortFlags(state, pages, ui);
+    const k = JSON.stringify(next);
+    if (k === key) return;
+    flags = next;
+    key = k;
+    for (const l of listeners) l();
+  };
+  const refresh = async () => {
+    try {
+      const [s, p] = await Promise.all([call(API.state.path), call(API.pages.path)]);
+      if (!s.ok || !p.ok) return;
+      state = (await s.json()) as M477State;
+      pages = (await p.json()) as M477Pages;
+      publish();
+    } catch { /* the unit is unreachable: keep the last picture */ }
+  };
+
+  return {
+    subscribe(onChange) {
+      listeners.add(onChange);
+      if (timer == null) {
+        void refresh();
+        timer = setInterval(() => void refresh(), pollMs);
+      }
+      return () => {
+        listeners.delete(onChange);
+        if (listeners.size === 0 && timer != null) {
+          clearInterval(timer);
+          timer = null;
+        }
+      };
+    },
+    snapshot: () => flags,
+    act(action: DeviceAction) {
+      if (action.call === 'ui') {         // the page's own state: the lid
+        Object.assign(ui, action.body);
+        publish();
+        return;
+      }
+      const api = API[action.call];
+      if (!api) return;
+      void call(api.path, {
+        method: api.method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(action.body ?? {}),
+      }).then(refresh, () => {});
+    },
+  };
+}

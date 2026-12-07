@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usesWebRtcFallback } from '../../three/streamTransportSelect';
 import type { OSBinding } from '../../three/archetypeRegistry';
 import { useLiveStream } from '../../three/useLiveStream';
@@ -21,7 +21,7 @@ import { PosterCard } from './StreamView/PosterCard';
 import { OnScreenKeyboard } from '../keyboard/OnScreenKeyboard';
 import { StagePicture } from './StreamView/StagePicture';
 import { DeviceStage } from '../device/DeviceStage';
-import { deviceDrawingFor } from '../device/deviceRegistry';
+import { deviceDrawingFor, deviceHardwareFor } from '../device/deviceRegistry';
 import { DebugOverlay } from './StreamView/DebugOverlay';
 import { StageMenu } from './StreamView/StageMenu';
 import { StatusOverlays } from './StreamView/StatusOverlays';
@@ -133,6 +133,9 @@ export default function StreamView({
   // presented as a drawing of the device with every key live, in place of the
   // letterboxed picture and the toggleable on-screen keyboard.
   const device = deviceDrawingFor(os.osId);
+  // Its hardware port, when the drawing has parts that are not keys (doors,
+  // trays, the output bin of the printer station).
+  const deviceHardware = useMemo(() => deviceHardwareFor(os.osId), [os.osId]);
   const presentFill = !!present;
   // The real device has no mouse/pen/touch digitizer (deviceTypes.ts `pointer:
   // 'none'`) — a click/drag/wheel on the stream is never forwarded as a guest
@@ -495,7 +498,7 @@ export default function StreamView({
             note="Live streaming needs a browser with WebCodecs H.264 video decoding. Try Chrome, or a desktop browser." />
         ) : streamable ? (
           device ? (
-            <DeviceStage drawing={device} handle={control}>{picture}</DeviceStage>
+            <DeviceStage drawing={device} handle={control} hardware={deviceHardware}>{picture}</DeviceStage>
           ) : picture
         ) : transport === 'showcase' ? (
           <PosterCard os={os} displayName={displayName}
