@@ -130,10 +130,11 @@ describe('device drawing hardware parts', () => {
       }
     });
 
-    it('covers the screen until the port says the device is ready, naming it only while it starts', async () => {
+    it('covers the screen only while the port says the device is starting, and names it', async () => {
       const GATED: DeviceDrawing = { ...BOX, touch: 'stream', screenReady: { flag: 'ready', starting: 'boot', label: 'Starting…' } };
+      // No answer yet, off, or asleep: not covered — a touch is what wakes a sleeping device.
       for (const [flags, covered, text] of [
-        [{}, true, null], [{ boot: true }, true, 'Starting…'], [{ ready: true }, false, null],
+        [{}, false, null], [{ boot: true }, true, 'Starting…'], [{ ready: true }, false, null],
       ] as [DeviceFlags, boolean, string | null][]) {
         const view = await mountTouch(GATED, port(flags).hardware);
         try {
