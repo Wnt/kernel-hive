@@ -294,6 +294,14 @@ def emit_gallery_manifest(rows: list[dict[str, Any]]) -> bytes:
         pointer = row.get("stream", {}).get("pointer", {})
         if pointer.get("present") and not pointer.get("absolute"):
             entry["relativePointerOnly"] = True
+        # Print plane (docs/lab/HPM477-STATION-BRIEF.md): a retronet station that
+        # lists `print` in retronet.planes is a printer CLIENT; a station with an
+        # `mfp` block (the hardware plane) is the printer itself. Emitted only
+        # when true, so every other station's JSON is byte-unchanged.
+        if "print" in (row.get("retronet") or {}).get("planes", []):
+            entry["print"] = "client"
+        elif row.get("mfp"):
+            entry["print"] = "printer"
         entries.append(entry)
 
     document = OrderedDict(

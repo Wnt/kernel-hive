@@ -96,6 +96,12 @@ describe('validateGalleryManifest', () => {
     expect(result?.entries[0].bootVideo).toEqual({ mp4: 'boot/c64.mp4' });
   });
 
+  it('accepts print client/printer and rejects anything else', () => {
+    expect(validateGalleryManifest(doc([{ ...validEntry, print: 'client' }]))?.entries[0].print).toBe('client');
+    expect(validateGalleryManifest(doc([{ ...validEntry, print: 'printer' }]))?.entries[0].print).toBe('printer');
+    expect(validateGalleryManifest(doc([{ ...validEntry, print: 'yes' }]))).toBeNull();
+  });
+
   // resetKeepsStream (D4's ctl-socket reset, emit_gallery_manifest.py) —
   // optional and boolean, same emitted-only-when-true convention as `listed`.
   it('accepts resetKeepsStream:true and defaults it absent', () => {
