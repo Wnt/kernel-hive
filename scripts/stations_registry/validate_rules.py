@@ -10,6 +10,7 @@ from .constants import REGISTRY, REPO, TILES
 from .loading import RegistryError, fixture_path, is_x11_runtime, load
 from .pointer_rules import (
     LEGACY_POINTER_BACKEND,
+    OUT_OF_BAND_POINTER_METHODS,
     POINTER_LEDGER_EXCEPTION,
     POINTER_METHODS,
     POINTER_MODE_BY_BACKEND,
@@ -18,6 +19,7 @@ from .pointer_rules import (
 from .validate_acceptance import validate_acceptance, validate_rollout
 from .validate_emulator import validate_emulator, validate_ui
 from .validate_facts import validate_facts
+from .validate_mfp import validate_mfp
 from .validate_pairs import validate_pairs
 from .validate_retronet import validate_retronet
 from .validate_schema import fail, validate_json_schema, validate_schema_shape
@@ -142,6 +144,8 @@ def validate_pointer_method(rows: list[dict[str, Any]], errors: list[str]) -> No
         # mamesock station carries an input backend but nothing to point with.
         present = backend != "disabled" and method != "none"
         absolute = present and backend != "dbus-rel"
+        if method in OUT_OF_BAND_POINTER_METHODS:  # no daemon pointer; validate_mfp checks the path
+            present = absolute = True
         if ptr.get("present") is not present or ptr.get("absolute") is not absolute:
             fail(
                 errors,
@@ -320,6 +324,7 @@ def validate() -> tuple[dict[str, Any], list[dict[str, Any]]]:
     load_type_in_docs(rows, errors)
     validate_fleet_encoder(globals_doc, errors)
     validate_retronet(rows, errors)
+    validate_mfp(rows, errors)
     validate_spa_scene(rows, errors)
     validate_pairs(rows, errors)
     validate_acceptance(rows, errors)

@@ -43,6 +43,11 @@ const PARTS: DevicePart[] = model.controls
 export const HPM477_DRAWING: DeviceDrawing = {
   id: 'hpm477',
   name: model.name,
+  // Interim: the panel model has no absolute-pointer handler behind the
+  // stream yet, so a tap/swipe on the screen is `POST api/touch`. Set to
+  // 'stream' when the stream's own pointer reaches the panel.
+  touch: 'hardware',
+  screenPixels: model.screen.pixels,
   viewBox: { w: LAYOUT.w, h: LAYOUT.h },
   // The 4.3-inch touch screen: 480 x 272 pixels, drawn at exactly that aspect.
   screen: placed(model.screen.view, model.screen),

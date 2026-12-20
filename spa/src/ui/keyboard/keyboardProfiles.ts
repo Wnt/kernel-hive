@@ -283,6 +283,11 @@ export const OS_FAMILY: Record<string, Family> = {
   // the PEN button port, not the key matrix). The exhibit is pen-only, so
   // there is no chord set to profile.
   palmos: 'generic',
+  // hpm477: a printer has no keyboard. Its panel is touch plus three keys
+  // (Back, Home, Help), all driven from the device drawing over the hardware
+  // plane; deviceRegistry.ts keys the drawing on the station id, not on this
+  // family, so 'generic' only satisfies the every-tile coverage rule.
+  hpm477: 'generic',
   beos: 'generic',
   chokanji: 'generic', // 超漢字 / B-right/V (BTRON3) — menu-driven, Japanese-IME desktop; no PC chord set to profile
   newsos: 'generic', // NEWS-OS 4.1R: sxdm login + twm/xterm — no shell chord set to profile

@@ -164,7 +164,25 @@ POINTER_METHODS: dict[str, tuple[set[str], tuple[str, ...], tuple[str, ...]]] = 
     # (the patched uae_slirp_redir; stock 3.2.35 drops the option). The ledger
     # token is the same: without the redirect the daemon has nothing to warp.
     "x11-warp-absolute": ({"x11warp", "x11test"}, ("10.0.2.15:6000",), ("usb-tablet",)),
+    # hpm477: the first pointer that does NOT ride the daemon at all. The HP
+    # M477's touch panel model (hp-neptune) has no QEMU absolute-pointer handler
+    # yet (emulator request E3), so a tap or swipe on the drawn screen goes to
+    # the station's HARDWARE PLANE -- POST /mfp/<station>/api/touch through the
+    # HTTPS origin to the front end on the registry's `mfp.port` -- and the
+    # daemon runs with no input backend at all. The visitor still points, and
+    # at an exact panel pixel, so `present`/`absolute` are true while the
+    # daemon's own projection (labctl pointer_mode) stays `none`: see
+    # OUT_OF_BAND_POINTER_METHODS. When E3 lands this station moves to a
+    # dbus-abs method and this value retires with it.
+    "mfp-api-touch": ({"disabled"}, (), ("usb-tablet",)),
 }
+
+# Methods whose pointer reaches the guest by a path OTHER than the daemon's
+# input backend, so the backend says `disabled` while the visitor really does
+# point, absolutely. validate_pointer_method() takes present/absolute from here
+# for these instead of from InputBackend::pointer_mode(), and requires the
+# out-of-band path itself to be declared (the `mfp` block).
+OUT_OF_BAND_POINTER_METHODS = {"mfp-api-touch"}
 # `pointer_mode` in the labctl matrix is the daemon's own backend -> abs/rel/
 # warpd/none projection (InputBackend::pointer_mode()); labctl's `abs x y` and
 # the UI's transport choice both key on it, so it must agree with `absolute`.

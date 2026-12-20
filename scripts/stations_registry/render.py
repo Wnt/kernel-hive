@@ -360,6 +360,8 @@ def rendered() -> OrderedDict[str, bytes]:
             "udpPort": row["stream"]["udpPort"],
             "hashFile": f"/data/vms/streamhost/stations/{row['stationDir']}/cert_hash_b64.txt",
         }
+        if row.get("mfp"):  # the hardware plane's loopback upstream, for the /mfp/<station>/ route
+            signal[row["id"]]["mfpPort"] = row["mfp"]["port"]
     out["tiles.json"] = (json.dumps(signal, indent=2, ensure_ascii=False) + "\n").encode()
 
     golden = OrderedDict(

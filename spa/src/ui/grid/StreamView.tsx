@@ -141,7 +141,7 @@ export default function StreamView({
   // 'none'`) — a click/drag/wheel on the stream is never forwarded as a guest
   // pointer event; the drawn keys and the physical keyboard remain the only
   // input.
-  const pointerless = device?.pointer === 'none';
+  const pointerless = device?.pointer === 'none' || device?.touch === 'hardware';
 
   // STATION-TYPE grouping dimensions (analytics/stationAttrs.ts) — the same
   // three attrs on every span/metric this station's telemetry opens, so a

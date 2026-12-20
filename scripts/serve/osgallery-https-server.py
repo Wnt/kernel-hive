@@ -93,7 +93,7 @@ Env (all optional except paths):
 
 The route bodies live beside their config/globals in dedicated modules
 (static_files.py, webrtc.py, clientlog.py, clientcmd.py, restore.py,
-signal_route.py, usage.py, config.py) — this file is the HTTP handler skeleton
+signal_route.py, mfp_route.py, usage.py, config.py) — this file is the HTTP handler skeleton
 (framing, CORS, auth gating, keep-alive) plus do_GET/do_POST dispatch to
 them.
 """
@@ -115,6 +115,7 @@ import clientcmd  # noqa: E402
 import clientlog  # noqa: E402
 import deploy_hint  # noqa: E402
 import logsink  # noqa: E402
+import mfp_route  # noqa: E402  (/mfp/<station>/ hardware plane)
 import restore  # noqa: E402
 import signal_route  # noqa: E402
 import static_files  # noqa: E402
@@ -425,6 +426,9 @@ class H(BaseHTTPRequestHandler):
             tile = path[len("/webrtc/") : -len("/offer")].strip("/")
             return webrtc.handle_offer(self, tile, signal_route.load_tiles)
 
+        if path.startswith("/mfp/"):
+            return mfp_route.dispatch(self, path, "POST", AUTH, auth_routes.session_token, signal_route.load_tiles)
+
         # POST /clientlog — untokened LAN/VPN telemetry sink (clientlog.handle_post).
         if path == "/clientlog":
             return clientlog.handle_post(self)
@@ -491,6 +495,9 @@ class H(BaseHTTPRequestHandler):
 
         if telemetry_routes.dispatch(self, path, "GET", TELEMETRY, PUBLIC_ORIGIN):
             return
+
+        if path.startswith("/mfp/"):
+            return mfp_route.dispatch(self, path, "GET", AUTH, auth_routes.session_token, signal_route.load_tiles)
 
         if path == "/signal/index.json":
             return signal_route.serve_index(self)

@@ -342,6 +342,7 @@ tile author all actually ask:
 | `mame-ioport` | streamhost writes the EMULATOR's input ports, never the guest: closed-loop `MOVEA` targets to MAME's in-emulator control module | `irix` |
 | `x11-xtest` | XTEST fake-input into the captured X server itself — `XTestFakeMotionEvent` to an absolute root coordinate, and (with `SH_X11TEST_BUTTONS=xtest`) `XTestFakeButtonEvent` for the edges. The only method that never touches an emulated device: it moves the HOST's pointer, and the emulator picks that up as its own input | `amigaos35`, `amix` |
 | `simh-light-pen` | the absolute tablet position plus button 1 IS Open SIMH's VT11 light pen — no cursor, and no keyboard input of any kind | `gt40` |
+| `mfp-api-touch` | the one pointer that does not ride the daemon: the daemon runs `SH_INPUT_BACKEND=disabled`, and a tap or swipe on the device drawing's screen goes to the station's HARDWARE PLANE, `POST /mfp/<station>/api/touch`, proxied to the front end on the entry's `mfp.port`. `present`/`absolute` are true (the visitor points at an exact panel pixel) while `operator.labctl.pointer_mode` stays `none`; the entry must declare an `mfp` block (`validate_mfp.py`). Interim, until the panel model gets a QEMU absolute-pointer handler | `hpm477` |
 
 **`x11-xtest` is absolute on the HOST, which is not the same as absolute in the
 GUEST**, and `amigaos35` vs `amix` is the pair that shows it. Both declare
@@ -391,6 +392,19 @@ The fields are not added to `registry/generated/labctl-declarations.json`:
 so it is cross-checked here rather than duplicated. They ride into the rendered
 `index.json` with the rest of each row, and are deliberately kept out of the
 SPA bundle, which renders none of them.
+
+### The hardware plane (`mfp`)
+
+A station that is a DEVICE with parts beyond its screen — the HP M477 printer's
+doors, trays, paper, jams, output bin and soft keys — declares `mfp: { port }`:
+the loopback TCP port on which its own front end serves an HTTP API. The HTTPS
+origin's gated `/mfp/<station>/` route proxies a per-endpoint allowlist of it,
+and the SPA's device drawing calls that route. The port is written twice on
+purpose and pinned by `validate_mfp.py`: `mfp.port` in the entry (rendered into
+`tiles.json` as `mfpPort`, the per-station row the HTTPS server already loads)
+and `SH_MFP_PORT` in the station's fixture (what the launcher starts the front
+end on). Claim it with `kh-claim` first. A station without the block has no
+hardware plane. See [`docs/guests/hpm477.md`](../docs/guests/hpm477.md).
 
 ### Three hand-synced enforcement copies
 

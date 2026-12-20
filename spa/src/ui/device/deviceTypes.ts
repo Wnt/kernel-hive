@@ -100,6 +100,15 @@ export interface DeviceDrawing {
    *  browser's own default). Omit for a device that DOES have one (a stylus
    *  or touchscreen handheld would set nothing here, or a future 'touch'). */
   pointer?: 'none';
+  /** How a click/tap/swipe on the drawn screen reaches the device.
+   *  - 'stream' (default): the stream's own pointer path;
+   *  - 'hardware': the panel has no pointer handler behind the stream yet, so
+   *    the gesture becomes one `touch` call of the hardware port, in the
+   *    panel's pixel space (`screenPixels`); the stream's pointer is off.
+   *  Flip the data to 'stream' once the stream's pointer reaches the panel. */
+  touch?: 'hardware' | 'stream';
+  /** The panel's own pixel size, for `touch: 'hardware'`. */
+  screenPixels?: { w: number; h: number };
   viewBox: { w: number; h: number };
   /** Where the live picture goes, in viewBox units. Its aspect must equal the
    *  stream's (test-enforced per drawing) so the picture fills it exactly. */

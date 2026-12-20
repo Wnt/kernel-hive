@@ -704,6 +704,24 @@
       "udp_port": 54099,
       "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
     },
+    "hpm477": {
+      "dir": "/data/vms/streamhost/stations/hpm477",
+      "qmp": "/data/vms/streamhost/stations/hpm477/qmp.sock",
+      "pointer_mode": "none",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "fb",
+      "udp_port": 54227,
+      "notes": "A PRINTER, not a computer: the HP Color LaserJet Pro MFP M477fdw's own firmware (build 20201022) on the emulator project's patched QEMU (11.1.4 + patches 0001-0136 'main25', machine hp-neptune, TCG, 1 vCPU), box-local, run as an unprivileged user under -sandbox on. TWO PLANES: the 480x272 touch-panel LCD is an ordinary QEMU graphic console (SH_CAPTURE=qemu over -display dbus,p2p=on; `labctl shot hpm477` is a QMP screendump of it); everything else (doors, trays, paper, jams, the output bin and its page images, the panel's soft keys and -- until the emulator's E3 lands -- touch itself) is the front end's HTTP API on 127.0.0.1:31477 (SH_MFP_PORT, registry mfp.port), reached from the browser through the gated /mfp/hpm477/ route. The daemon has NO pointer and no keys (SH_INPUT_BACKEND=disabled), so `labctl abs/click/key/type` reach nothing: drive the panel with POST http://127.0.0.1:31477/api/touch {\"x\",\"y\"} and /api/key {\"key\":\"back|home|help\"} on labhost, and read the result from the framebuffer. No exec channel. ALWAYS ON (SH_IDLE_PAUSE_SECS=0): other stations print to it while nobody watches. Reset = restart (cold boot from the seed unit, ~1 min + a ~2 min slow window). See docs/guests/hpm477.md."
+    },
     "hpuxvue": {
       "dir": "/data/vms/streamhost/stations/hpuxvue",
       "qmp": "/data/vms/streamhost/stations/hpuxvue/qmp.sock",
