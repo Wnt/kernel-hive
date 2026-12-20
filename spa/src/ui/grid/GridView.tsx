@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { useMuseum } from '../../state/store';
 import type { EnrichedVM } from '../../types';
 import { matchesQuery, parseQuery, stationTerms } from './stationSearch';
+import { countCanPrint, matchesCanPrint } from './printPlane';
 import { usePullToRefresh } from './usePullToRefresh';
 import { usePwaInstall } from './usePwaInstall';
 import { useIsWalkin } from '../../data/SessionContext';
@@ -206,6 +207,7 @@ export default function GridView({ onOpenPlacard, initialScope = 'playable', hea
 
   // ---- filter ----------------------------------------------------------
   const [query, setQuery] = useState('');
+  const [canPrintOnly, setCanPrintOnly] = useState(false);
   const filterRef = useRef<HTMLInputElement>(null);
 
   // One term set per station, rebuilt only when the lineup itself changes —
@@ -215,16 +217,21 @@ export default function GridView({ onOpenPlacard, initialScope = 'playable', hea
     [streamable],
   );
   const parsed = useMemo(() => parseQuery(query), [query]);
-  const filtering = parsed.length > 0;
+  const printCount = useMemo(() => countCanPrint(streamable), [streamable]);
+  const printFiltering = canPrintOnly && printCount > 0;
+  const filtering = parsed.length > 0 || printFiltering;
 
   // Groups as the page will actually show them: filtered, and emptied eras
   // dropped so a search never renders a header with nothing under it.
   const shownGroups = useMemo<EraGroup[]>(() => {
     if (!filtering) return groups;
     return groups
-      .map((g) => ({ ...g, items: g.items.filter((v) => matchesQuery(termsById.get(v.id)!, parsed)) }))
+      .map((g) => ({
+        ...g,
+        items: g.items.filter((v) => matchesQuery(termsById.get(v.id)!, parsed) && (!printFiltering || matchesCanPrint(v))),
+      }))
       .filter((g) => g.items.length > 0);
-  }, [groups, filtering, parsed, termsById]);
+  }, [groups, filtering, parsed, termsById, printFiltering]);
 
   const matchCount = shownGroups.reduce((n, g) => n + g.items.length, 0);
 
@@ -403,8 +410,19 @@ export default function GridView({ onOpenPlacard, initialScope = 'playable', hea
             autoComplete="off"
             spellCheck={false}
           />
+          {printCount > 0 && (
+            <button
+              type="button"
+              className={`grid-filter-toggle${canPrintOnly ? ' grid-filter-toggle--on' : ''}`}
+              aria-pressed={canPrintOnly}
+              title="Only the stations that print to the HP M477 network printer"
+              onClick={() => setCanPrintOnly((on) => !on)}
+            >
+              {'\u{1F5A8}\uFE0E '}Can print
+            </button>
+          )}
           {filtering && (
-            <button type="button" className="grid-filter-clear" onClick={() => setQuery('')}>
+            <button type="button" className="grid-filter-clear" onClick={() => { setQuery(''); setCanPrintOnly(false); }}>
               Clear
             </button>
           )}
@@ -415,7 +433,7 @@ export default function GridView({ onOpenPlacard, initialScope = 'playable', hea
 
         {filtering && matchCount === 0 && (
           <div className="grid-empty grid-empty--nomatch">
-            Nothing in the collection matches “{query.trim()}”.
+            {query.trim() ? `Nothing in the collection matches \u201C${query.trim()}\u201D.` : 'No station is set up to print yet.'}
           </div>
         )}
 

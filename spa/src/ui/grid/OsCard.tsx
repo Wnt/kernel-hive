@@ -5,6 +5,7 @@ import type { EnrichedVM } from '../../types';
 import type { WalkinPool } from '../../data/walkinTypes';
 import { cardTarget } from './lineup';
 import { formatHold } from '../../walkin/useHolds';
+import { printChipLabel, printChipTitle } from './printPlane';
 
 // One card in the grid, for either visitor class.
 //
@@ -84,6 +85,11 @@ function CardBody({ vm }: { vm: EnrichedVM }) {
         <span className="os-card-chips">
           <span className="os-chip">{vm.year}</span>
           <span className="os-chip">{vm.arch}</span>
+          {printChipLabel(vm) && (
+            <span className="os-chip os-chip--print" title={printChipTitle(vm) ?? undefined} aria-label={printChipTitle(vm) ?? undefined}>
+              {'\u{1F5A8}\uFE0E '}{printChipLabel(vm)}
+            </span>
+          )}
         </span>
       </span>
     </>
