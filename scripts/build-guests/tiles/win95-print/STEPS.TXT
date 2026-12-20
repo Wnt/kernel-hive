@@ -1,0 +1,11 @@
+# W9XPRN script (streamhost/guest-agents/win9x/w9xprn.c): the HP M477 queue on win95.
+# INSTALL.BAT has already copied the DLLs named here into C:\WINDOWS\SYSTEM and imported
+# HPM477.REG, so HPTCPMON.DLL finds its port IP_10.99.0.50 when it loads.
+# Win95 has no "HP Color LaserJet 5/5M PS" (that is Win98's MSPRINT3.INF); its in-box
+# colour HP PostScript model is the DeskJet 1200C/PS (MSPRINT.INF).
+addmon "PostScript Language Monitor" PSMON.DLL
+addmon "HP Standard TCP/IP Port" HPTCPMON.DLL
+adddrv "HP DeskJet 1200C/PS" PSCRIPT.DRV HP1200C1.SPD PSCRIPT.DRV PSCRIPT.HLP "PostScript Language Monitor" HP1200C1.SPD,PSCRIPT.DRV,PSCRIPT.HLP,PSCRIPT.INI,TESTPS.TXT,APPLE380.SPD,FONTS.MFM,ICONLIB.DLL,PSMON.DLL
+addprn "HP M477" IP_10.99.0.50 "HP DeskJet 1200C/PS"
+default "HP M477" PSCRIPT.DRV IP_10.99.0.50
+list

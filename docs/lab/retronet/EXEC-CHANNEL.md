@@ -183,6 +183,46 @@ logon and the channel comes back by itself. The checkpoint path is the one that
 matters day to day — the agent is already running inside it, so a visitor wake
 has exec immediately.
 
+## Pushing files: `scripts/dev/guest-cd.py` (a CD in the drive it already has)
+
+The channel carries commands and stdout, not files, and the IE download above is
+a GUI walk. For anything bigger than one agent binary, put the files on a CD:
+
+```
+scripts/dev/guest-cd.py insert --station win95 --label KIT <dir|file>...   # guest sees D:
+labctl exec win95 "dir D:\"
+scripts/dev/guest-cd.py eject  --station win95                             # before a recapture
+```
+
+Every x86 QEMU station without `-nodefaults` already has QEMU's default empty
+`ide1-cd0`, so this is a **media change, not a device-set change**: `loadvm
+golden` stays valid. The tool builds a Joliet+RockRidge ISO under
+`/data/vms/sandbox/guest-cd/`, inserts it over QMP (`blockdev-change-medium`),
+and prints the drive's `info block`. It also takes `--qmp <sock>` for a clone.
+It runs on labhost and hops there from CT950. Eject before
+`checkpoint-guard recapture`, so the golden keeps an empty drive like before.
+Never write into a checkpointed qcow2 with `qemu-nbd` instead: `loadvm golden`
+restores the disk along with RAM, and a disk changed under a running guest is
+corrupted. First used for the win95 print client
+([`win9x.md`](../../guests/win9x.md#printing-to-hpm477-2026-12-20)).
+
+## Three Win9x traps for scripts over this channel (measured on win95, 2026-12-20)
+
+- **A batch file's output is not captured.** `COMMAND.COM` does not redirect
+  the commands *inside* a `.BAT` when the batch itself is redirected, so
+  `labctl exec win95 "D:\X.BAT"` returns nothing even when it worked. Have the
+  batch write its result to a file (`echo OK>> C:\LOG`), then `type` it with a
+  second exec.
+- **A Win32 *console* program may never exit.** Run through the channel, it
+  printed its output and stayed alive, holding `C:\WNEXEC.OUT` open. Every later
+  exec then returned that same stale file, because the agent's
+  `DeleteFile`+redirect could not replace it. Build helpers as GUI programs
+  (`-mwindows`), run them with `start /w`, and have them write to a log file.
+  `start /w` waits when it is the exec command itself, but it did **not** wait
+  when it ran inside a batch file.
+- **`COMMAND.COM` cuts a command line at 127 characters.** Long argument lists
+  go in a script file the helper reads. See `w9xprn script`.
+
 ## What is deployed where
 
 | repo path | live path | how |

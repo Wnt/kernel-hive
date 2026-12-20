@@ -1301,8 +1301,88 @@ map → gameplay; in-game PS/2 stray clicks harmless.
     Liberty City gameplay.
 - `gta24`/univbe and a VBEMP-style VBE desktop driver were NOT needed;
   DirectX 8.0a install was NOT needed (dead-end anyway per the DirectDraw
-  point above). No CD device involved (rip is self-contained; the station has no
-  cdrom and adding one is a forbidden device-set change).
+  point above). No CD was needed (the rip is self-contained). The station does
+  have a CD drive: QEMU's default, empty `ide1-cd0`. A disc goes in with
+  `scripts/dev/guest-cd.py` without changing the device set (see "Printing to
+  hpm477").
+
+## Printing to hpm477 (2026-12-20)
+
+`win95` prints to [`hpm477`](hpm477.md), the retronet's HP Color LaserJet Pro
+MFP M477fdw at **10.99.0.50**. The checkpoint has one printer, **"HP M477"**,
+and it is the default. File → Print in WordPad, Notepad or Paint sends straight
+to it, and the page lands in hpm477's output bin.
+
+| | |
+|---|---|
+| Port | **HP Standard TCP/IP Port** `IP_10.99.0.50`, RAW, port 9100, SNMP off |
+| Port monitor | **HP Standard Port Monitor for Windows 95/98** (2000; `HPTCPMON.DLL`), archive.org item `hpspm98_202310` |
+| Driver | in-box **HP DeskJet 1200C/PS**: `PSCRIPT.DRV` 4.00, `HP1200C1.SPD`, colour, with the PostScript Language Monitor (`PSMON.DLL`) |
+| Job | PJL `ENTER LANGUAGE=POSTSCRIPT` + PostScript level 2, Letter |
+
+**Why these.** Windows 95 has no TCP/IP printing in the box: no Standard TCP/IP
+Port and no LPR port. HP's free port monitor adds a RAW/LPR TCP/IP port to
+Win95/98. HP licensed the same code to Microsoft as Windows 2000's Standard
+TCP/IP Port. `MSPRINT.INF` has no colour *laser* PostScript model; the
+DeskJet 1200C/PS is HP's colour PostScript printer in it. The OSR2 image has
+no CAB cache, so the driver files come from the Win95 OSR 2.5 CD (archive.org
+`win95osr25_202001`): `WIN95_15.CAB`, plus `WIN95_08.CAB` for the colour
+profile.
+
+**`^T` in the job is not corruption.** `PSMON.DLL` puts one `0x14` (Ctrl-T,
+the PostScript status query) into the stream. hpm477 answers it on the socket
+(`%%[ status: busy; source: %HybridComm% ]%%`) and prints normally. Ghostscript
+fed the same capture stops at the `^T` with `undefined in load`. Use the real
+printer to judge a job, not `gs`.
+
+### Recipe: no GUI, about a minute
+
+Scripts are in
+[`scripts/build-guests/tiles/win95-print/`](../../scripts/build-guests/tiles/win95-print/):
+
+1. `payload.sh <dir>` in CT950 fetches the two archive.org inputs (pinned
+   SHA-256), pulls the files out, and builds `W9XPRN.EXE`
+   ([`streamhost/guest-agents/win9x/w9xprn.c`](../../streamhost/guest-agents/win9x/w9xprn.c),
+   `make -C streamhost/guest-agents win9x-prn`). `w9xprn` calls the spooler API
+   (`AddMonitor`, `AddPrinterDriver`, `AddPrinter`, default printer) from the
+   command line, because Win9x has no `printui.dll` or `prnport.vbs`.
+2. `labctl reset win95`, then `apply.sh <dir> --station win95`. It holds the
+   wake lease and does the rest:
+   - It pushes the payload as a CD with
+     [`scripts/dev/guest-cd.py`](../../scripts/dev/guest-cd.py). The guest sees
+     it as D:. The CD drive is QEMU's default `ide1-cd0`, so the device set
+     does not change.
+   - It runs `D:\INSTALL.BAT`. That copies the monitor and driver files into
+     `C:\WINDOWS\SYSTEM` and imports `HPM477.REG`, the port's key under
+     `Monitors\HP Standard TCP/IP Port\Ports`.
+   - It runs `start /w D:\W9XPRN -o C:\W9XPRN.LOG script D:\HPM477.PRN`, which
+     adds the monitors, the driver, the queue and the default.
+   - It types the log, prints `HELLO.TXT` with `notepad /p`, and ejects the CD.
+
+   The monitor reads its ports when it is loaded, so importing the key
+   **before** `AddMonitor` creates the port with no Add Port wizard and no
+   reboot.
+3. Check the page in the bin (`curl -s 127.0.0.1:31477/api/pages`), then
+   recapture with `checkpoint-guard recapture win95` (see the next note).
+
+The exec channel has three traps here: batch output is not captured, a
+console helper never exits, and command lines are cut at 127 characters. See
+[`EXEC-CHANNEL.md`](../lab/retronet/EXEC-CHANNEL.md#three-win9x-traps-for-scripts-over-this-channel-measured-on-win95-2026-12-20).
+The GUI path (the HP InstallShield setup plus the Add Printer and Add Port
+wizards) also works. It was proven on a clone first, but it is fragile to drive
+blind: ICQ takes the focus back from a slow new window, and the next keys land
+in the ICQ message box.
+
+**Worked out on a clone** made from a reflink copy of the live qcow2 with the
+same guest device set. Its netdev was swapped to slirp
+`net=10.99.0.0/24,host=10.99.0.2,dhcpstart=10.99.0.13`, with a
+`hostfwd` to the exec agent and
+`guestfwd=tcp:10.99.0.50:9100-cmd:<capture script>`.
+
+**Proof (2026-12-20, live).** Notepad's `HELLO.TXT` came out as hpm477 page 8,
+and a WordPad File → Print as page 9. Both are readable and fit the page. The
+WordPad Print dialog showed "HP M477 — Default printer; Ready — HP DeskJet
+1200C/PS — IP_10.99.0.50".
 
 ## Driving the win95 station (quirks — verified 2026-07-12)
 - ~~The warpd pointer agent on host port 57791 is **DEAD** in this checkpoint~~
