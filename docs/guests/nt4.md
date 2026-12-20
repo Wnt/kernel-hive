@@ -141,3 +141,85 @@ Patch 0004 is required for clean accelerated scroll and window redraw. Patch
 the same framebuffer bytes saved by `savevm golden`. On a QEMU version change,
 rebuild this dedicated path and repeat the raw framebuffer gate before updating
 the station. NT4 does not need gallery-hid patch 0003 because input is vmmouse.
+
+## Printing to hpm477 (2026-12-20)
+
+The station prints to [`hpm477`](hpm477.md), the retronet's HP Color LaserJet
+Pro MFP M477fdw at **10.99.0.50**. The checkpoint has
+**"HP Color LaserJet MFP M477fdw"** installed as the only printer, so it is the
+default. File → Print in Notepad, WordPad, Paint or IE sends straight to it, and
+the page lands in hpm477's output bin.
+
+| | |
+|---|---|
+| Protocol | **LPR Port** (`lprmon.dll`) to `10.99.0.50`, queue `lp` (hpm477's LPD takes any queue name). The job goes out as `l` (raw): PJL `ENTER LANGUAGE = POSTSCRIPT` + PostScript level 2. |
+| Driver | in-box **HP Color LaserJet 5/5M PS** (`ntprint.inf` → `HPCLJ5V2.PPD` + `PSCRIPT.DLL`/`PSCRPTUI.DLL` 4.00). The test page prints in colour (4 planes). |
+| Why not something else | NT4 has no Standard TCP/IP Port (that arrived with Windows 2000). The in-box "Hewlett-Packard Network Port" is DLC, not IP, and the "Lexmark TCP/IP Network Port" talks only to Lexmark MarkNet. LPR is NT4's only IP route. |
+
+**What the archive image lacked.** The prebuilt VMware disk (see Identity and
+source) had no `I386` tree. It had no `lprmon.dll` and no PostScript driver
+files, so neither the LPR Port nor any PS model could be added from the GUI.
+The payload is seven files, hashed in
+[`scripts/build-guests/tiles/nt4-print/payload.sha256`](../../scripts/build-guests/tiles/nt4-print/payload.sha256):
+
+- `lprmon.dll`, `lprhelp.dll`, `pscript.dll`, `pscrptui.dll` are the **SP6a**
+  copies, from Microsoft's `sp6i386.exe` (archive.org item `sp6i386.`). Extract
+  them with `cabextract -F <name> sp6i386.exe`.
+- `pscript.hlp` and `hpclj5v2.ppd` come from the NT4 Workstation CD,
+  `I386/PSCRIPT.HL_` and `I386/HPCLJ5V2.PP_` (archive.org item
+  `ntwks-40-a_202109`, `NTWKS40A.iso`; single files download from
+  `…/NTWKS40A.iso/I386/<name>`). Expand them with `cabextract`.
+- `lprmon.reg` registers the monitor:
+  `HKLM\SYSTEM\CurrentControlSet\Control\Print\Monitors\LPR Port`,
+  `"Driver"="lprmon.dll"`.
+
+Installing the "Microsoft TCP/IP Printing" network service is **not** needed.
+That service is the LPD *server* (`lpdsvc`). The client side is only the
+monitor DLL plus that registry key. A spooler restart loads the monitor, so no
+reboot is needed and the ICQ/retronet state survives.
+
+**Recipe** (scripts in
+[`scripts/build-guests/tiles/nt4-print/`](../../scripts/build-guests/tiles/nt4-print/)):
+
+1. `labctl reset nt4`, and hold a wake lease for the whole run.
+2. Serve the payload over TFTP from the gateway CT 10.99.0.2. Use
+   `tinytftp.py` (read-only, temporary) via `pct push 951` and
+   `pct exec 951`. Stop it and delete the files afterwards: nothing serves TFTP
+   there normally.
+3. Run `stage.sh 10.99.0.12 7788 10.99.0.2` on labhost. Over the exec channel it
+   runs `tftp -i` for each file into `C:\PRNSRC`, copies the two LPR DLLs into
+   `system32`, runs `regedit /s lprmon.reg` and `net stop/start spooler`.
+   NT4's `copy` has no `/y`.
+4. Run `gui.sh <qmp.sock> <shotdir>`. It drives the Add Printer wizard by
+   keyboard only, because window positions differ between runs: My Computer →
+   Add Port → LPR Port → New Port (`10.99.0.50` / `lp`; OK sends the LPD
+   queue query, which the printer must answer) → model HP / "HP Color
+   LaserJet 5/5M PS" → name → Not shared → test page Yes → Files Needed
+   `C:\PRNSRC`. The UK guest layout types `\` with qcode `less`.
+5. Confirm the test page arrived in hpm477
+   (`curl -s http://127.0.0.1:31477/api/pages`), then answer Yes. Close the
+   Printers window and the HiveBot greeting window, and run
+   `labctl exec nt4 "rmdir /s /q C:\PRNSRC"`.
+6. Run
+   `CPG_SETTLE=20 CPG_MASK="846,84,162x186 ICQ 2001b contact list…" checkpoint-guard recapture nt4`.
+   The contact list repaints as other stations come and go, and the mask is
+   recorded in `.checkpoint-mask.json`.
+
+**Worked out on a clone** first. That clone was the live qcow2 with the same
+guest device set and the netdev backend swapped to slirp
+`net=10.99.0.0/24,host=10.99.0.2,dhcpstart=10.99.0.12,tftp=<payload>`, so the
+guest's retronet lease and addresses work unchanged. It also forwarded
+`guestfwd=tcp:10.99.0.50:515-cmd:python3 lpd-capture.py`.
+**Trap: only the `cmd:` form works for LPD.** libslirp forks the command once per
+guest connection, so the script's exit closes the guest socket. lprmon's
+Add Port query waits for that close. A `tcp:` chardev guestfwd is one
+long-lived stream with no per-connection close, and the Add Port dialog hangs
+forever on OK. Registering the port through the registry
+(`LPR Port\Ports\10.99.0.50:lp`, `Server Name`/`Printer Name`) does not work
+either: lprmon did not enumerate it after a spooler restart.
+
+**Proof (2026-12-20):** the live test page came out as hpm477 page 41 in colour
+("Windows NT Printer Test Page … Printer name: HP Color LaserJet MFP M477fdw,
+Port name(s): 10.99.0.50:LP, Data format: RAW"). The recapture was restore-proven
+byte-identical, and a `labctl reset nt4` afterwards shows the printer in the
+Printers folder.
