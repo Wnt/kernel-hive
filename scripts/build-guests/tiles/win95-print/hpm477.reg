@@ -1,0 +1,18 @@
+REGEDIT4
+
+; The HP Standard TCP/IP Port monitor reads its ports from here when it is initialised,
+; so this key goes in BEFORE w9xprn addmonitor loads the monitor: no Add Port wizard.
+; Same layout as Microsoft's Standard TCP/IP Port (HP wrote both). RAW (Protocol 1) to
+; port 9100 (0x238c), by IP, SNMP off (hpm477 answers no SNMP the monitor needs).
+[HKEY_LOCAL_MACHINE\System\CurrentControlSet\control\Print\Monitors\HP Standard TCP/IP Port\Ports\IP_10.99.0.50]
+"Protocol"=dword:00000001
+"Version"=dword:00000001
+"HostName"=""
+"IPAddress"="10.99.0.50"
+"HWAddress"=""
+"PortNumber"=dword:0000238c
+"SNMP Community"="public"
+"SNMP Enabled"=dword:00000000
+"SNMP Index"=dword:00000001
+"Queue"=""
+"Double Spool"=dword:00000000

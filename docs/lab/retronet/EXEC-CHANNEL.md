@@ -225,6 +225,38 @@ logon and the channel comes back by itself. The checkpoint path is the one that
 matters day to day — the agent is already running inside it, so a visitor wake
 has exec immediately.
 
+## Pushing files without MSHTA: `scripts/dev/guest-cd.py` (a CD in the drive)
+
+`w9x-push.sh` needs `MSHTA.EXE`, which came with IE5. win95 has IE4 and no
+MSHTA. For a guest like that, or for a big payload, put the files on a CD:
+
+```
+scripts/dev/guest-cd.py insert --station win95 --label KIT <dir|file>...   # guest sees D:
+labctl exec win95 "dir D:\"
+scripts/dev/guest-cd.py eject  --station win95                             # before a recapture
+```
+
+QEMU gives every x86 station launched without `-nodefaults` an empty
+`ide1-cd0`. Inserting a disc is therefore a **media change, not a device-set
+change**, and `loadvm golden` stays valid. The tool builds a Joliet+RockRidge
+ISO under `/data/vms/sandbox/guest-cd/` and inserts it over QMP with
+`blockdev-change-medium`. `--qmp <sock>` targets a clone. It runs on labhost
+and hops there from CT950. Eject before `checkpoint-guard recapture`, so that
+the golden keeps an empty drive. Do not write into a checkpointed qcow2 with
+`qemu-nbd` instead: `loadvm golden` restores the disk with RAM, and the change
+is lost or corrupts the guest. Used by
+[`win95-print`](../../guests/win9x.md#printing-to-hpm477--win95-2026-12-20-live).
+
+Two more Win9x traps, measured on win95:
+- **A batch file's own output is not captured.** COMMAND.COM leaves the
+  commands *inside* a `.BAT` unredirected, so the exec returns nothing even when
+  the batch worked. Have the batch write its result to a log file
+  (`echo OK>> C:\LOG`). Inside a batch that does work, unlike on the exec line.
+  Read the log back with a second exec.
+- **`start /w` waits when it is the exec command, but not inside a batch.**
+  Run `w9xprn` as its own exec. Its log's `w9xprn: exit` line remains the
+  completion signal.
+
 ## What is deployed where
 
 | repo path | live path | how |

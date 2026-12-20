@@ -1,0 +1,8 @@
+Hello from Windows 95!
+
+This page was printed by the Kernel Hive museum's Windows 95 station
+(Windows 95 OSR 2.5, 4.00.1111) on the HP M477 printer:
+
+  printed from Notepad (notepad /p)
+  driver   PSCRIPT.DRV 4.00, HP DeskJet 1200C/PS (in-box)
+  port     HP Standard TCP/IP Port, RAW 9100 to 10.99.0.50

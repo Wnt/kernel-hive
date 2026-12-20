@@ -399,12 +399,18 @@ still on disk, and the journal names the state so `resume` finishes it in one st
 The journal (`<stationdir>/.checkpoint-guard.json`) is written **write-ahead**: before
 the step it names, so the recorded state is always at-or-ahead of what happened on disk,
 never behind it. Written to a temp file and `mv`'d, so it is never half-written.
+The exception is `captured`. It records a fact, "the staging label is
+PROVEN", so it is written only after the proof passes, because `resume`
+promotes from that state. Until 2026-12-20, `captured` was written before the
+capture. On win95, a refused proof (a visitor had opened the Run dialog between
+the reference and the restore) left the journal in `captured` with an unproven
+label, and `resume` would have promoted it as proven.
 
 | Killed here | Journal | On disk | Recovery |
 |---|---|---|---|
 | Before the backup finishes | `backup` | `golden` untouched and authoritative. A partial `.cpg-bak-*` may exist. | `prune`, then re-run. `resume` refuses this state on purpose and says why. |
-| Backup done, before `savevm cpg-staging` | `captured` | `golden` untouched. Verified backup present. | Re-run `recapture` after `prune`, or `resume` (it promotes from the staging label once one exists). |
-| During `savevm cpg-staging` | `captured` | `golden` untouched. A partial/absent staging label. | Same. Nothing of value can be lost here. |
+| Backup done, before `cpg-staging` is proven | `capturing` | `golden` untouched. Verified backup present. A partial, absent or UNPROVEN staging label. | Re-run `recapture`: it starts over from this state and replaces the stale label. `resume` refuses, because there is nothing proven to promote. |
+| The restore proof was **refused** | `refused` | `golden` untouched. The unproven staging label has been deleted. | Fix the scene (the refusal names the cause), then re-run `recapture`. |
 | Staging label captured and proven, before `delvm golden` | `captured` | **Both** labels present. Launcher still finds `golden`. Station fully normal. | `resume` — promotes from the proven staging label. **Proven on the clone.** |
 | **Inside `delvm golden` → `savevm golden`** (the incident's window) | `promoting` | `golden` gone; **proven `cpg-staging` present**; verified backup present. Launcher's probe correctly finds no `golden`, so the station **cold-boots** — degraded, bootable, not destroyed. | `resume` — one step, `loadvm cpg-staging` then re-promote. **Proven on the clone.** |
 | After `savevm golden`, before `delvm cpg-staging` | `promoted` | Both labels present, `golden` is the new one. | `resume` detects the promote landed and just finishes cleanup. |
