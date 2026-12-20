@@ -121,6 +121,10 @@ export interface DeviceDrawing {
    *  output bin, a phone cord): each press asks the station's hardware port
    *  for an ACTION instead of sending a keysym. Order is paint order. */
   parts?: DevicePart[];
+  /** A control panel for features that have no place on the drawing (the
+   *  hpm477 "Printer service"): shown beside it, given the hardware flags and
+   *  the action sender. */
+  Service?: ComponentType<{ flags: DeviceFlags; act: (a: DeviceAction) => void }>;
   /** The static line drawing under the keys (body, hinge, bezel, grille…).
    *  A drawing with state-driven layers (an open door, sheets in the bin)
    *  reads the hardware flags it is given and shows the layers that hold. */

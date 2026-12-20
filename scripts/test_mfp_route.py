@@ -61,7 +61,7 @@ class Users:
         return self.by_token.get(tok)
 
 
-def make_shim(port_holder, tiles, buckets, public=True, admin_lan=False):
+def make_shim(port_holder, tiles, buckets, public=True):
     class Shim(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -89,9 +89,6 @@ def make_shim(port_holder, tiles, buckets, public=True, admin_lan=False):
             except ValueError:
                 return None, (400, "invalid JSON")
 
-        def _admin_identity(self):
-            return "token@test" if admin_lan else None
-
         def _go(self, method):
             self.close_connection = True
             mfp_route.dispatch(
@@ -113,7 +110,6 @@ def make_shim(port_holder, tiles, buckets, public=True, admin_lan=False):
 
 class Base(unittest.TestCase):
     public = True
-    admin_lan = False
 
     @classmethod
     def setUpClass(cls):
@@ -131,9 +127,7 @@ class Base(unittest.TestCase):
         self.t = [0.0]
         self.buckets = mfp_route.Buckets(clock=lambda: self.t[0])
         tiles = {"hpm477": {"udpPort": 1, "mfpPort": self.unit_port}, "noprinter": {"udpPort": 2}}
-        self.front = ThreadingHTTPServer(
-            ("127.0.0.1", 0), make_shim(None, tiles, self.buckets, self.public, self.admin_lan)
-        )
+        self.front = ThreadingHTTPServer(("127.0.0.1", 0), make_shim(None, tiles, self.buckets, self.public))
         threading.Thread(target=self.front.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
         self.addCleanup(self.front.server_close)
         self.addCleanup(self.front.shutdown)
@@ -187,19 +181,12 @@ class VisitorAllowlist(Base):
             self.assertEqual(FakeUnit.seen[-1][1], "/" + path)
             self.assertEqual(json.loads(FakeUnit.seen[-1][2]), body)
 
-    def test_visitor_cannot_reach_operator_endpoints(self):
-        for path in ("power", "jam", "supplies", "pace", "snmp", "print"):
-            code, _, _ = self.call("POST", f"/mfp/hpm477/api/{path}", {"on": True})
-            self.assertEqual(code, 403, path)
-        self.assertEqual(FakeUnit.seen, [])
-
     def test_unrouted_paths_are_404_for_everyone(self):
         for tok in ("tv", "ta"):
             for m, p in (
                 ("POST", "api/shutdown"),
                 ("GET", "api/events"),
-                ("GET", "api/line"),
-                ("POST", "api/scan"),
+                ("POST", "api/pace"),
                 ("GET", "device/"),
                 ("GET", ""),
                 ("GET", "api/state/extra"),
@@ -210,11 +197,22 @@ class VisitorAllowlist(Base):
                 self.assertEqual(code, 404, (tok, m, p))
         self.assertEqual(FakeUnit.seen, [])
 
-    def test_phone_ring_is_operator_only(self):
-        code, _, _ = self.call("POST", "/mfp/hpm477/api/phone", {"ring": 2})
-        self.assertEqual(code, 400)
-        code, _, _ = self.call("POST", "/mfp/hpm477/api/phone", {"ring": 2}, tok="ta")
-        self.assertEqual(code, 200)
+    def test_every_printer_feature_is_open_to_viewer_and_admin(self):
+        posts = {
+            "api/power": {"on": True},
+            "api/jam": {"kind": "output"},
+            "api/supplies": {"profile": "toner-low"},
+            "api/snmp": {"s": 5},
+            "api/scan": {"dest": "folder"},
+            "api/phone": {"ring": 2, "cng": True},
+        }
+        for tok in ("tv", "ta"):
+            for path, body in posts.items():
+                self.t[0] += 10
+                self.assertEqual(self.call("POST", f"/mfp/hpm477/{path}", body, tok=tok)[0], 200, (tok, path))
+            self.t[0] += 10
+            self.assertEqual(self.call("POST", "/mfp/hpm477/api/print", raw=b"%!PS\n", tok=tok)[0], 200)
+            self.assertEqual(self.call("GET", "/mfp/hpm477/api/line", tok=tok)[0], 200)
 
 
 class Gate(Base):
@@ -302,27 +300,30 @@ class Bodies(Base):
             self.assertEqual(self.post(path, body), 400, (path, body))
         self.assertEqual(FakeUnit.seen, [])
 
-    def test_admin_bodies_validated_too(self):
+    def test_feature_bodies_validated_too(self):
         bad = [
             ("api/power", {"on": "1"}),
             ("api/jam", {"kind": "nonsense"}),
             ("api/jam", {"kind": "pickup", "point": "after-fuser"}),
             ("api/supplies", {"profile": "free"}),
-            ("api/pace", {"pace": "fast"}),
             ("api/snmp", {"s": 9999}),
+            ("api/scan", {"dest": "usb"}),
+            ("api/scan", {}),
+            ("api/phone", {"ring": 21}),
+            ("api/phone", {"cng": "yes"}),
         ]
         for path, body in bad:
             self.t[0] += 10
-            self.assertEqual(self.post(path, body, tok="ta"), 400, (path, body))
+            self.assertEqual(self.post(path, body), 400, (path, body))
         for path, body in (
             ("api/jam", {"kind": "fuser", "page": 2, "point": "after-fuser"}),
             ("api/power", {"on": True}),
-            ("api/pace", {"pace": "auto", "restart": False}),
             ("api/snmp", {"s": 0}),
+            ("api/scan", {"dest": "email"}),
             ("api/supplies", {"profile": "toner-low"}),
         ):
             self.t[0] += 10
-            self.assertEqual(self.post(path, body, tok="ta"), 200, (path, body))
+            self.assertEqual(self.post(path, body), 200, (path, body))
 
     def test_not_json_missing_or_oversized(self):
         c = lambda raw: self.call("POST", "/mfp/hpm477/api/touch", raw=raw)[0]  # noqa: E731
@@ -333,13 +334,13 @@ class Bodies(Base):
         self.assertEqual(c(json.dumps({"x": 1, "y": 1, "pad": "a" * 2000})), 413)
         self.assertEqual(FakeUnit.seen, [])
 
-    def test_admin_print_forwards_raw_within_cap(self):
-        code, _, _ = self.call("POST", "/mfp/hpm477/api/print", raw=b"\x1b%-12345X data", tok="ta")
+    def test_print_forwards_raw_within_cap(self):
+        code, _, _ = self.call("POST", "/mfp/hpm477/api/print", raw=b"\x1b%-12345X data")
         self.assertEqual(code, 200)
         self.assertEqual(FakeUnit.seen[-1][2], b"\x1b%-12345X data")
         self.t[0] += 10
         big = b"x" * (mfp_route.PRINT_CAP + 1)
-        self.assertEqual(self.call("POST", "/mfp/hpm477/api/print", raw=big, tok="ta")[0], 413)
+        self.assertEqual(self.call("POST", "/mfp/hpm477/api/print", raw=big)[0], 413)
 
 
 class RateLimit(Base):
@@ -367,17 +368,10 @@ class RateLimit(Base):
 class LanListener(Base):
     public = False
 
-    def test_visitor_endpoints_open_admin_needs_the_operator_token(self):
+    def test_every_routed_endpoint_is_open_like_the_lan(self):
         self.assertEqual(self.call("GET", "/mfp/hpm477/api/state", tok=None)[0], 200)
-        self.assertEqual(self.call("POST", "/mfp/hpm477/api/power", {"on": True}, tok=None)[0], 403)
-
-
-class LanOperator(Base):
-    public = False
-    admin_lan = True
-
-    def test_operator_token_unlocks_admin(self):
         self.assertEqual(self.call("POST", "/mfp/hpm477/api/power", {"on": True}, tok=None)[0], 200)
+        self.assertEqual(self.call("POST", "/mfp/hpm477/api/pace", {"pace": 1}, tok=None)[0], 404)
 
 
 if __name__ == "__main__":
