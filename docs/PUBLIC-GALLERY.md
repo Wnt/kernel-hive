@@ -335,24 +335,29 @@ UDP relay.
 ## The hardware plane: `/mfp/<station>/…`
 
 A station that is a piece of office equipment (the HP M477, `hpm477`) has a
-second plane beside the stream: doors, trays, paper, jams and the output bin,
-served by the unit's own loopback front end, which has no auth. The origin
+second plane beside the stream: doors, trays, paper, jams, power, toner, the
+phone line, printing, scanning and the output bin, served by the unit's own
+loopback front end, which has no auth. The origin
 exposes it through `scripts/serve/mfp_route.py` — an allowlist, not a proxy.
 
 | Who | Endpoints |
 |---|---|
-| Signed-in visitor (`viewer`/`admin`) | GET `api/state`, `api/pages`, `api/screen.png`, `pages/<name>.png`; POST `api/touch`, `key`, `door`, `tray`, `paper`, `remove`, `phone` (`cord`, `hangup`), `take`, `feeder` |
-| Admin only | POST `api/power`, `jam`, `supplies`, `pace`, `snmp`, `print`; `api/phone` also takes `ring`/`cng` |
-| Nobody | `api/shutdown`, `api/events`, `api/line`, `api/scan`, `/device/`, anything else: 404 |
+| Signed-in visitor (`viewer`/`admin`, the same for both) | GET `api/state`, `api/pages`, `api/line`, `api/screen.png`, `pages/<name>.png`; POST `api/touch`, `key`, `door`, `tray`, `paper`, `remove`, `phone` (`cord`, `hangup`, `ring`, `cng`), `take`, `feeder`, `power`, `jam`, `supplies`, `snmp`, `scan`, `print` |
+| Nobody | `api/shutdown`, `api/pace`, `api/events`, `/device/`, anything else: 404 |
 
-Same session as `/signal` (the public gate refuses walk-in and anonymous roles
-first). On the LAN listener the visitor endpoints are open like the rest of the
-LAN and the admin ones need the box-side operator token from a loopback peer.
+Every printer feature is open to every invited visitor (operator decision
+2026-12-20); the only two unrouted controls belong to the emulator, not the
+printer: `api/shutdown` ends the unit for everyone and `api/pace` retimes the
+emulator and with it every other station's printing. Same session as `/signal`
+(the public gate refuses walk-in and anonymous roles first; no session is 401).
+On the LAN listener every routed endpoint is open like the rest of the LAN;
+there is no operator-token tier.
 Every POST body is validated key by key (types, ranges, enums from the front
 end's own tables) and the unit receives a re-serialised copy; page file names
 must match `[A-Za-z0-9][A-Za-z0-9._-]*.png`. Rate limits are per session and
 per class: touch/key 10/s (burst 20), GETs 30/s (burst 60), other visitor
-controls 2/s (burst 8), admin 1/s (burst 4); beyond that, 429 with
+controls (including power, jam, supplies, snmp) 2/s (burst 8), print and scan
+0.2/s (burst 3 and 2), print bodies capped at 4 MiB; beyond that, 429 with
 `Retry-After`. The upstream is `127.0.0.1:<mfpPort>` from the station's row in
 `tiles.json` (the file `/signal/<id>.json` reads); `hpm477` defaults to 31477
 until its registry row carries the field. Tests: `scripts/test_mfp_route.py`.
