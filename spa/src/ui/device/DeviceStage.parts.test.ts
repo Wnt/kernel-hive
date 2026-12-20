@@ -99,4 +99,46 @@ describe('device drawing hardware parts', () => {
       await act(() => view.unmount());
     }
   });
+
+  describe('touch: hardware', () => {
+    const TOUCH: DeviceDrawing = { ...BOX, touch: 'hardware', screenPixels: { w: 480, h: 272 } };
+    const mountTouch = async (drawing: DeviceDrawing, hardware: DeviceHardware | null) => {
+      const events = { addEventListener: vi.fn(), removeEventListener: vi.fn() };
+      vi.stubGlobal('window', { ...events, confirm: () => true });
+      vi.stubGlobal('document', { ...events, hidden: false });
+      let view: ReactTestRenderer;
+      await act(() => { view = create(createElement(DeviceStage, { drawing, handle: null, hardware, children: null })); });
+      return view!;
+    };
+    const ev = (id: number, x: number, y: number) => ({
+      button: 0, pointerType: 'mouse', pointerId: id, clientX: x, clientY: y,
+      preventDefault: () => {},
+      currentTarget: { setPointerCapture: () => {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 480, height: 272 }) },
+    });
+
+    it('turns a click on the drawn screen into a touch call and a drag into a swipe', async () => {
+      const { hardware, doAct } = port({});
+      const view = await mountTouch(TOUCH, hardware);
+      try {
+        const pad = view.root.findByProps({ 'data-testid': 'dev-touch' });
+        await act(() => { pad.props.onPointerDown(ev(1, 200, 100)); pad.props.onPointerUp(ev(1, 200, 100)); });
+        expect(doAct).toHaveBeenLastCalledWith({ call: 'touch', body: { x: 200, y: 100 } });
+        await act(() => { pad.props.onPointerDown(ev(2, 400, 130)); pad.props.onPointerUp(ev(2, 80, 120)); });
+        expect(doAct).toHaveBeenLastCalledWith({ call: 'touch', body: { x: 400, y: 130, x2: 80, y2: 120 } });
+      } finally {
+        await act(() => view.unmount());
+      }
+    });
+
+    it('has no touch pad for the stream path, or without a port', async () => {
+      for (const [d, h] of [[BOX, port({}).hardware], [{ ...TOUCH, touch: 'stream' as const }, port({}).hardware], [TOUCH, null]] as const) {
+        const view = await mountTouch(d, h);
+        try {
+          expect(view.root.findAllByProps({ 'data-testid': 'dev-touch' })).toHaveLength(0);
+        } finally {
+          await act(() => view.unmount());
+        }
+      }
+    });
+  });
 });

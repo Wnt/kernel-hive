@@ -21,6 +21,7 @@ import {
 } from 'react';
 import { createDeviceSender, type DeviceSenderHandle } from './deviceSender';
 import type { DeviceDrawing, DeviceFlags, DeviceHardware } from './deviceTypes';
+import { clientToPanel, touchAction, type PanelPoint } from './deviceTouch';
 import { KeyCap } from './KeyCap';
 import { PartControl } from './PartControl';
 import './deviceStage.css';
@@ -110,6 +111,29 @@ export function DeviceStage({
     };
   }, [drawing]);
 
+  // Interim touch path (drawing.touch === 'hardware'): one gesture on the drawn
+  // screen is one `touch` call, in panel pixels.
+  const touchDown = useRef(new Map<number, PanelPoint>());
+  const panelPx = drawing.screenPixels;
+  const touchOn = drawing.touch === 'hardware' && !!hardware && !!panelPx;
+  const panelPoint = (e: ReactPointerEvent<HTMLDivElement>) =>
+    panelPx ? clientToPanel(e.currentTarget.getBoundingClientRect(), e.clientX, e.clientY, panelPx) : null;
+  const onTouchDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    const p = panelPoint(e);
+    if (!p) return;
+    e.preventDefault();
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* not capturable */ }
+    touchDown.current.set(e.pointerId, p);
+  };
+  const onTouchUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const from = touchDown.current.get(e.pointerId);
+    if (!from) return;
+    touchDown.current.delete(e.pointerId);
+    const to = panelPoint(e) ?? from;
+    hardware?.act(touchAction(from, to));
+  };
+
   const onDown = (id: string) => (e: ReactPointerEvent<SVGGElement>) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     e.preventDefault();
@@ -179,6 +203,17 @@ export function DeviceStage({
           style={{ ...S.screen, left: pct(sc.x, W), top: pct(sc.y, H), width: pct(sc.w, W), height: pct(sc.h, H) }}
         >
           {children}
+          {touchOn && (
+            <div
+              className="dev-touch"
+              data-testid="dev-touch"
+              style={S.touch}
+              onPointerDown={onTouchDown}
+              onPointerUp={onTouchUp}
+              onPointerCancel={(e) => touchDown.current.delete(e.pointerId)}
+              onContextMenu={(e) => e.preventDefault()}
+            />
+          )}
         </div>
       </div>
     </div>
@@ -194,5 +229,6 @@ const S: Record<string, CSSProperties> = {
   svg: { position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', overflow: 'visible' },
   // The picture sits exactly on the drawn panel; overlays inside it (connect
   // spinner, power-on) are absolutely placed and stay within the panel.
+  touch: { position: 'absolute', inset: 0, zIndex: 5, touchAction: 'none', cursor: 'pointer' },
   screen: { position: 'absolute', overflow: 'hidden', background: '#15171a' },
 };
