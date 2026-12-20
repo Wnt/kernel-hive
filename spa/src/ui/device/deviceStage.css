@@ -209,3 +209,6 @@
 .scan-choice legend { padding: 0 4px; font-weight: 700; }
 .scan-choice label { display: inline-flex; align-items: center; gap: 4px; }
 .scan-choice:disabled { opacity: 0.55; }
+/* hpm477 printer sound (hpm477/sound/SoundToggle.tsx) */
+.m477-sound { display: inline-flex; align-items: center; gap: 6px; }
+.m477-sound-vol { width: 84px; accent-color: var(--dev-ink); }

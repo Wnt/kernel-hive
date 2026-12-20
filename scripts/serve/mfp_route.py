@@ -11,7 +11,9 @@ own. This module is the only way a browser reaches it, and it is NOT a proxy:
     ones are controls of the emulator/harness, not of the printer
     (`/api/shutdown` ends the unit for everyone, `/api/pace` retimes the
     emulator and so every other station's printing, `/api/events` is the
-    harness's debug log, `/device/` is the front end's own page);
+    harness's debug log, `/device/` is the front end's own page).
+    `api/activity` is not the front end's: this module derives it, read-only
+    (mfp_activity.py, the mechanism events behind the page's printer sounds);
   * every POST body is parsed, validated key by key, and the upstream gets a
     FRESHLY SERIALISED copy of the validated dict, never the caller's bytes;
   * the response is forwarded as a fixed content type with a size cap, not the
@@ -60,9 +62,10 @@ import threading
 import time
 
 try:
+    import mfp_activity
     import tracing
 except ImportError:  # pragma: no cover - import shape only
-    from serve import tracing
+    from serve import mfp_activity, tracing
 
 JSON = "application/json"
 
@@ -298,6 +301,7 @@ LIMITS = {
     "hw": (2.0, 8.0),
     "scan": (0.2, 3.0),  # one scan at a time upstream (409 otherwise); a first one takes ~45-60 s
     "print": (0.2, 3.0),  # up to 4 MiB a job
+    "activity": (4.0, 12.0),  # the sound feed: a poll every ~0.7 s while the page is visible
 }
 
 
@@ -428,6 +432,8 @@ def dispatch(handler, path, method, auth, session_token, tiles_loader, buckets=N
     span.attr("kh.station", station)
     span.attr("kh.mfp.endpoint", rest if rest.startswith("api/") else "pages")
 
+    if method in ("GET", "HEAD") and rest == "api/activity":
+        return _activity(handler, station, port, who, buckets)
     if method in ("GET", "HEAD"):
         kind = _get_kind(rest)
         if kind is None:
@@ -473,6 +479,24 @@ def dispatch(handler, path, method, auth, session_token, tiles_loader, buckets=N
     except OSError:
         return _reply(handler, 502, {"error": "the unit's front end is not answering"})
     return handler._send(code, data, JSON, cache=False)
+
+
+def _activity(handler, station, port, who, buckets):
+    """The printer's mechanism events (mfp_activity.py): read-only, derived here, never the front end's own log."""
+    since, err = mfp_activity.parse_since(handler.path.partition("?")[2])
+    if err:
+        return _reply(handler, 400, {"error": err})
+    if not buckets.allow(who, "activity"):
+        return _rate_limited(handler)
+
+    def fetch_state():
+        try:
+            code, data = _fetch(port, "GET", "/api/state")
+            return json.loads(data) if code == 200 else None
+        except (OSError, ValueError):
+            return None
+
+    return _reply(handler, 200, mfp_activity.tracker(station, fetch_state).ask(since))
 
 
 def _get_kind(rest):

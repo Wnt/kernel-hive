@@ -10,9 +10,9 @@ import type { DeviceDrawing, DevicePart, DeviceView } from '../deviceTypes';
 import { FRONT_SCREEN, LAYOUT, onFrontPanel, PANEL_CLOSE_UP, placed, viewBox } from './geometry';
 import model from './m477.json';
 import { M477Outline } from './M477Outline';
-import { PrintedPagesButton } from './PrintedPagesButton';
 import { ServicePanel } from './ServicePanel';
 import { M477Overlay } from './Overlay';
+import { M477Tools } from './Tools';
 
 export const M477_VIEWS: DeviceView[] = [
   { id: 'front', label: 'Front', box: viewBox('front'), screen: true, zoom: { label: 'Panel close-up', box: PANEL_CLOSE_UP } },
@@ -78,7 +78,7 @@ export const HPM477_DRAWING: DeviceDrawing = {
   mods: {},
   parts: PARTS,
   Service: ServicePanel,
-  Tools: PrintedPagesButton,
+  Tools: M477Tools,
   Overlay: M477Overlay,
   Outline: M477Outline,
 };

@@ -24,6 +24,7 @@ import { groupSheets, type PageRecord } from './sheets';
 import { createSheetsStore, type SheetsPort } from './sheetsStore';
 import { m477ServiceFlags, SERVICE_API, type M477Service } from './service';
 import { createScannerStore, type ScannerPort } from './scannerStore';
+import { createM477Sound, type SoundPort } from './sound/soundStore';
 
 type Api = Record<string, { method: string; path: string; needs?: string }>;
 const API: Api = { ...(model.api as Api), ...SERVICE_API };
@@ -54,9 +55,10 @@ export function m477PortFlags(state: M477State | null, pages: M477Pages | null, 
   };
 }
 
-/** The port, plus the printed sheets (the viewer and the "Printed pages" list)
- *  and the scanner (its dialogs and the panel's Scanner section). */
-export type M477Hardware = DeviceHardware & { sheets: SheetsPort; scanner: ScannerPort };
+/** The port, plus the printed sheets (the viewer and the "Printed pages" list),
+ *  the scanner (its dialogs and the panel's Scanner section) and the printer's
+ *  sounds (sound/: its own feed, polled only while the sound plays). */
+export type M477Hardware = DeviceHardware & { sheets: SheetsPort; scanner: ScannerPort; sound: SoundPort };
 
 export function createM477Hardware({ base, fetchFn, pollMs = 1300 }: PortOptions): M477Hardware {
   const sheets = createSheetsStore(base);
@@ -106,6 +108,7 @@ export function createM477Hardware({ base, fetchFn, pollMs = 1300 }: PortOptions
   return {
     sheets,
     scanner,
+    sound: createM477Sound({ base, fetchFn }),
     subscribe(onChange) {
       listeners.add(onChange);
       if (timer == null) {
