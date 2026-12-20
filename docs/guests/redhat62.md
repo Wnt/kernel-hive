@@ -118,6 +118,58 @@ confirm on a fresh run).
 - No `demoProgram` defined.
 - Mouse clicks and the screensaver-off state are unproven (see Checkpoint).
 
+## Printing to hpm477
+
+`redhat62` prints to the retronet printer `hpm477` (10.99.0.50, see
+[`hpm477.md`](hpm477.md)) through the stock BSD `lpd` (`lpr-0.50`) with a
+remote LPD queue. The guest's second NIC is already on `vmbr-rn`
+(10.99.0.33/24), so the printer is on-link; no route or guard change is needed.
+
+Recipe, done once with Red Hat's own tool, then captured into `golden`:
+
+1. In a GNOME terminal, `su -` (root password above), then `DISPLAY=:0 printtool &`.
+2. Dismiss the "Samba / ncpfs does not appear to be installed" notices with
+   **Ignore** (each is remembered).
+3. **Add** → **Remote Unix (lpd) Queue** → OK. Names `lp|hpm477`, Remote Host
+   `10.99.0.50`, Remote Queue `lp`, Suppress Headers on.
+4. Input Filter **Select** → **PostScript printer**, 600x600, letter → OK, OK.
+5. Quit printtool, `/etc/rc.d/init.d/lpd restart`, `exit`.
+
+The result in `/etc/printcap`:
+
+```
+lp|hpm477:\
+        :sd=/var/spool/lpd/lp:\
+        :mx#0:\
+        :sh:\
+        :rm=10.99.0.50:\
+        :rp=lp:\
+        :if=/var/spool/lpd/lp/filter:
+```
+
+- **Protocol:** LPD (RFC 1179, TCP 515) to queue `lp`; the printer takes any
+  queue name. **Driver:** none needed: `rhs-printfilters` "PostScript printer"
+  (`*auto*` - PostScript) passes PostScript through untouched and turns text
+  into PostScript with `mpage`, so the printer always receives PostScript.
+- **From the desktop:** Netscape Communicator's **Print** button opens a dialog
+  whose Print Command is `lpr`; Print sends the page (`%%Creator: Mozilla
+  (NetScape) HTML->PS`) to `lp`, the default queue. `lpr file` and
+  `echo text | lpr` work from a terminal as `gallery`.
+- **The printer is shared.** Jobs from other stations queue in front of ours,
+  so a page can take a minute or more to reach the bin. In the first minutes
+  after the queue was set up, two `lpr /etc/redhat-release` jobs left the
+  spool and never reached the bin. Every job sent after that printed, so the
+  cause was not found.
+- **Proof, 2026-12-20:** first worked out on a sandbox clone, where the
+  retronet NIC was a slirp net 10.99.0.0/24 with a `guestfwd` for
+  10.99.0.50:515 to an LPD stand-in. The stand-in received valid PostScript
+  from `lpr` and from Netscape. The recipe was then applied on the live station.
+  An `echo ... | lpr` text page and two Netscape pages, one landscape and one
+  portrait, landed in the printer's bin (records serial 16, 28 and 31). The
+  station was then recaptured with `checkpoint-guard recapture` (restore-proven,
+  SSIM 1.0). A clone booted from the new `golden` shows the queue in
+  `/etc/printcap`, and its Netscape Print sent a PostScript job.
+
 ## Retronet
 
 Joined **2026-09-03**, both planes (`web` + `icq`), address **10.99.0.33**,
