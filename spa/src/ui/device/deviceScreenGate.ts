@@ -4,9 +4,11 @@
 //  Some devices are up long before they are usable: the HP M477 reports Ready
 //  and then runs far below real time for about a minute, so a touch in that
 //  window takes seconds to show (or a drag arrives as a tap). A drawing that
-//  declares `screenReady` takes no pointer on its screen until the hardware
-//  port publishes the flag; StreamView treats it as pointerless meanwhile and
-//  DeviceStage covers the screen with a "starting" note.
+//  declares `screenReady` takes no pointer on its screen while the hardware
+//  port says the device is starting and not yet ready; StreamView treats it as
+//  pointerless meanwhile and DeviceStage covers the screen with a "starting"
+//  note. Only a known start covers it: a port that has not answered yet, a
+//  device that is off, or one asleep (a touch is what wakes it) takes input.
 // ============================================================================
 
 import { useSyncExternalStore } from 'react';
@@ -22,10 +24,10 @@ export function useDeviceFlags(hardware: DeviceHardware | null | undefined): Dev
 }
 
 /** Whether the drawn screen takes a pointer now: always, unless the drawing
- *  waits for a flag of its hardware port that does not hold yet. */
+ *  waits for its device and the hardware port says it is starting, not ready. */
 export function screenReady(drawing: DeviceDrawing | null | undefined, hasPort: boolean, flags: DeviceFlags): boolean {
   const gate = drawing?.screenReady;
-  return !gate || !hasPort || !!flags[gate.flag];
+  return !gate || !hasPort || !!flags[gate.flag] || !flags[gate.starting];
 }
 
 export function useDeviceScreenReady(

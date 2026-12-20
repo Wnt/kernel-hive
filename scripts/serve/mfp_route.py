@@ -53,6 +53,10 @@ re-serialises those four answers and adds `station` beside every `sender`: the
 registry id of the station at that retronet address (print_senders.py), or
 null.
 
+STATE. `api/state` is slow upstream and every page polls it: one request per unit
+at a time, its answer shared for a moment, dropped by any action
+(mfp_state_cache.py).
+
 EVENTS. `api/events?since=N&wait=S`, the engine's page and jam events with a
 host time, long-polled: mfp_events.py (its waiters are bounded).
 
@@ -77,10 +81,11 @@ import time
 try:
     import mfp_activity
     import mfp_events
+    import mfp_state_cache
     import print_senders
     import tracing
 except ImportError:  # pragma: no cover - import shape only
-    from serve import mfp_activity, mfp_events, print_senders, tracing
+    from serve import mfp_activity, mfp_events, mfp_state_cache, print_senders, tracing
 
 JSON = "application/json"
 
@@ -397,6 +402,9 @@ def _fetch(port, method, upstream_path, body=None, ctype="json", timeout=UPSTREA
         conn.close()
 
 
+STATE = mfp_state_cache.StateCache(lambda port: _fetch(port, "GET", "/api/state"))
+
+
 def _who(handler, auth, session_token):
     """-> (rate key, error) for this caller. error is (code, text) or None."""
     if handler.public:
@@ -462,7 +470,10 @@ def dispatch(handler, path, method, auth, session_token, tiles_loader, buckets=N
         if not buckets.allow(who, "get"):
             return _rate_limited(handler)
         try:
-            code, data = _fetch(port, "GET", "/" + rest, cap_kind=kind if kind == "jobs" else None)
+            if rest == "api/state":  # every page polls it, and it is slow: one shared answer (mfp_state_cache.py)
+                code, data = STATE.get(port)
+            else:
+                code, data = _fetch(port, "GET", "/" + rest, cap_kind=kind if kind == "jobs" else None)
         except OSError:
             return _reply(handler, 502, {"error": "the unit's front end is not answering"})
         if code == 200 and rest in SENDER_DOCS:
@@ -501,6 +512,8 @@ def dispatch(handler, path, method, auth, session_token, tiles_loader, buckets=N
         code, data = _fetch(port, "POST", "/" + rest, payload, ctype)
     except OSError:
         return _reply(handler, 502, {"error": "the unit's front end is not answering"})
+    finally:
+        STATE.drop(port)
     if code == 200 and rest in SENDER_DOCS:
         data = _with_stations(data)
     return handler._send(code, data, JSON, cache=False)
@@ -526,7 +539,7 @@ def _activity(handler, station, port, who, buckets):
 
     def fetch_state():
         try:
-            code, data = _fetch(port, "GET", "/api/state")
+            code, data = STATE.get(port)  # the pages' shared answer (mfp_state_cache.py)
             return json.loads(data) if code == 200 else None
         except (OSError, ValueError):
             return None

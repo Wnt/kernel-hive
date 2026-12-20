@@ -140,6 +140,9 @@ class Base(unittest.TestCase):
 
     def setUp(self):
         FakeUnit.seen = []
+        saved = mfp_route.STATE  # a fresh shared /api/state answer per test (mfp_state_cache.py)
+        mfp_route.STATE = mfp_route.mfp_state_cache.StateCache(lambda port: mfp_route._fetch(port, "GET", "/api/state"))
+        self.addCleanup(setattr, mfp_route, "STATE", saved)
         self.t = [0.0]
         self.buckets = mfp_route.Buckets(clock=lambda: self.t[0])
         tiles = {"hpm477": {"udpPort": 1, "mfpPort": self.unit_port}, "noprinter": {"udpPort": 2}}

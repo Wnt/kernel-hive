@@ -163,6 +163,33 @@ describe('HP M477 hardware port', () => {
     await vi.advanceTimersByTimeAsync(5000);
     expect(calls).toHaveLength(n);                    // the last listener left: polling stopped
   });
+
+  it('never has two reads out at once: a slow answer delays the next poll, and one that hangs is given up', async () => {
+    vi.useFakeTimers();
+    let out = 0, most = 0, asked = 0;
+    let hang = true;
+    const fetchFn = vi.fn((url: RequestInfo | URL, init?: RequestInit) => {
+      asked += 1; out += 1; most = Math.max(most, out);
+      const slow = String(url).endsWith('/api/state') && hang;
+      return new Promise<Response>((resolve, reject) => {
+        const done = () => { out -= 1; resolve(answer(String(url).endsWith('/api/pages') ? { tray: [] } : { phase: 'ready', power: 'on' })); };
+        if (!slow) return void setTimeout(done, 3000);   // slower than the poll period
+        init?.signal?.addEventListener('abort', () => { out -= 1; reject(new DOMException('aborted', 'AbortError')); });
+      });
+    }) as unknown as typeof fetch;
+    const port = createM477Hardware({ base: '/mfp/hpm477', fetchFn, pollMs: 1000 });
+    const stop = port.subscribe(() => {});
+    await vi.advanceTimersByTimeAsync(9_000);
+    expect(asked).toBe(2);                            // the first read still hangs: nothing piles up behind it
+    expect(port.snapshot().lcdOn).toBe(false);
+    hang = false;
+    await vi.advanceTimersByTimeAsync(1_000 + 1_000 + 3_000);
+    expect(port.snapshot().lcdOn).toBe(true);         // given up at 10 s, the next read answers
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(most).toBe(2);                             // one state + one pages, never more
+    expect(asked).toBeLessThanOrEqual(2 + 2 * Math.ceil(23_000 / 4_000));
+    stop();
+  });
 });
 
 describe('HP M477 printer service (every feature, every visitor)', () => {

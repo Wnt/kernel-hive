@@ -29,6 +29,10 @@ import { createM477Sound, type SoundPort } from './sound/soundStore';
 type Api = Record<string, { method: string; path: string; needs?: string }>;
 const API: Api = { ...(model.api as Api), ...SERVICE_API };
 
+/** How long one read of the unit may take before it is given up (and retried). */
+const READ_TIMEOUT_MS = 10_000;
+let generation = 0;
+
 interface PortOptions {
   base: string;
   fetchFn?: typeof fetch;
@@ -68,7 +72,10 @@ export function createM477Hardware({ base, fetchFn, pollMs = 1300 }: PortOptions
   let pages: M477Pages | null = null;
   let flags = m477PortFlags(null, null, ui);
   let key = JSON.stringify(flags);
-  let timer: ReturnType<typeof setInterval> | null = null;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let polling = 0;                       // the running poll loop's generation (0: none)
+  let inFlight: Promise<void> | null = null;
+  let again = false;
   const call = (path: string, init?: RequestInit) => (fetchFn ?? fetch)(base + path, init);
   const scanner = createScannerStore({ base, call, refresh: () => void refresh() });
 
@@ -80,9 +87,17 @@ export function createM477Hardware({ base, fetchFn, pollMs = 1300 }: PortOptions
     key = k;
     for (const l of listeners) l();
   };
-  const refresh = async () => {
+  // One read of the unit at a time, each bounded. The front end's state can
+  // take seconds to answer; a fixed-rate poll that does not wait for the last
+  // answer piles requests up behind it (every open tab adds its own), until a
+  // fresh page's first answer takes longer than anyone waits — the page then
+  // never learns the unit is on (no panel keys, the screen covered).
+  const readOnce = async () => {
+    const abort = typeof AbortController === 'undefined' ? null : new AbortController();
+    const limit = abort && setTimeout(() => abort.abort(), READ_TIMEOUT_MS);
+    const init = abort ? { signal: abort.signal } : undefined;
     try {
-      const [s, p] = await Promise.all([call(API.state.path), call(API.pages.path)]);
+      const [s, p] = await Promise.all([call(API.state.path, init), call(API.pages.path, init)]);
       if (!s.ok || !p.ok) return;
       state = (await s.json()) as M477State;
       pages = (await p.json()) as M477Pages;
@@ -90,7 +105,23 @@ export function createM477Hardware({ base, fetchFn, pollMs = 1300 }: PortOptions
       const svc = state as M477State & M477Service;
       scanner.setUnit(svc.scanner, svc.scan);
       publish();
-    } catch { /* the unit is unreachable: keep the last picture */ }
+    } catch { /* the unit is unreachable or slow: keep the last picture */ } finally {
+      if (limit) clearTimeout(limit);
+    }
+  };
+  // A refresh asked for while one runs is one more read right after it.
+  const refresh = (): Promise<void> => {
+    if (inFlight) { again = true; return inFlight; }
+    inFlight = (async () => {
+      do { again = false; await readOnce(); } while (again);
+    })().finally(() => { inFlight = null; });
+    return inFlight;
+  };
+  // The poll: the next read `pollMs` after the last answer, never before it.
+  const poll = async (gen: number) => {
+    timer = null;
+    await refresh();
+    if (polling === gen) timer = setTimeout(() => void poll(gen), pollMs);
   };
 
   // The visitor takes the sheets out of the bin: the front end answers with the
@@ -111,14 +142,15 @@ export function createM477Hardware({ base, fetchFn, pollMs = 1300 }: PortOptions
     sound: createM477Sound({ base, fetchFn }),
     subscribe(onChange) {
       listeners.add(onChange);
-      if (timer == null) {
-        void refresh();
-        timer = setInterval(() => void refresh(), pollMs);
+      if (!polling) {
+        polling = ++generation;
+        void poll(polling);
       }
       return () => {
         listeners.delete(onChange);
-        if (listeners.size === 0 && timer != null) {
-          clearInterval(timer);
+        if (listeners.size === 0 && polling) {
+          polling = 0;
+          if (timer != null) clearTimeout(timer);
           timer = null;
         }
       };
