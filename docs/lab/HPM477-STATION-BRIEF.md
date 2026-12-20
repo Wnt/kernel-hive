@@ -3,7 +3,8 @@
 **Status (2026-12-20, end of day): LIVE as a hidden station.** `hpm477` runs on
 labhost on the retronet at `10.99.0.50`, other stations print to it, and since
 emulator deliveries station-1 (E1) and station-2 (E3) its panel takes touch
-through the stream. The facts that stay true are in
+through the stream; since station-4 (E5) every launch resumes a checkpoint
+(Restore ~14 s to Ready) and a unit that dies restarts the station. The facts that stay true are in
 [`docs/guests/hpm477.md`](../guests/hpm477.md); this brief is the original
 hand-off, kept for its plan, checklist and the operator's defaults. Sections
 below that say "not started" or "until E3" describe the state the day it was
@@ -166,7 +167,7 @@ instructions:
 8. and the operator can restore it to its seed state from the gallery.
 
 Items 1–5 need nothing new from the emulator. Item 6 needs §6 E4. Item 7 needs
-E1. Item 8 works as a cold boot today and wants E5.
+E1. Item 8 works: since E5 (station-4) a Restore resumes a checkpoint.
 
 ## 4. The shape: two planes
 
@@ -199,7 +200,7 @@ Each item is its own commit or stack; "proof" is what closes it.
 | H6 | Retronet onboarding | `rn-onboard.sh hpm477` → tap `hpm477rn0`, chain `HPM477RN-IN`, DHCP reservation; proposed address `10.99.0.50` (unused in the registry at 6b6b2eb1 — claim it with `kh-claim`, do not assume). The fleet MAC goes into the unit's EEPROM and `RN_HPM477_MAC` into `registry/local.env`; the repo keeps a placeholder. **Rule 15: commit `rn-tapnet.sh` only once the station is proven.** Needs E1 | `rn-verify.sh`; containment checks as for `winxp` |
 | H7 | Guests print | `ubuntu` first: run `hive-printer.sh` with the retronet address in a clone, prove it, then recapture the scene with `checkpoint-guard recapture ubuntu` (the session is in RAM, so the queue is part of the snapshot; device set unchanged). Then `winxp`: Standard TCP/IP port, RAW 9100, by address, an in-box colour PostScript driver; recipe in `S7-PLAN.md` §2.5; no firewall change needed | a page printed from each guest, seen in the bin on `hpm477` |
 | H8 | Paper and scanner beside the drawing | A viewer for taken sheets (`api/take` returns records, `/pages/<file>` the images) with the sending station's name from its retronet address; later the document library and "scan to this browser" (E4). Opt-in by registry data, like the `typeIn` block | a visitor reads a page they printed |
-| H9 | Reset | `restart` (cold boot from the seed unit, about a minute plus the slow window of §2.3) first; `relaunch` over the supervisor's control socket once E5 exists | Restore from the gallery returns a reconfigured unit to its seed |
+| H9 | Reset | **Done 2026-12-20 (station-4):** `restart`, and every launch resumes a box-local checkpoint made at `responsive` (`qemu-streamhost.sh checkpoint`); a cold boot only when it is unusable. `relaunch` stays unused: the daemon does not follow a new QEMU | Restore from the gallery returns a reconfigured unit to its seed |
 | H10 | Soak, then the public face | 24 h on `vmbr-rn` with the fleet running: jobs from guests, scans, a jam an hour. Then `docs/guests/hpm477.md`, the poster and blurb (the museum's voice is the operator's or an Opus/Fable job, rule 12), and only then `listing: listed` | soak log; the operator's go |
 
 ## 6. Emulator-side work (requests; not done in this repo)
@@ -213,7 +214,7 @@ and H8's viewer need none of them.
 | E2 | A station package for labhost: the QEMU binary proven to run there (it is built on Ubuntu 24.04 in CT950; labhost is Debian 13), the harness, a seed unit, under a box-local path, run as a dedicated unprivileged user | H5 |
 | E3 | **Delivered 2026-12-20 (station-2: abs-input, dirty-rows; the soft-key strip was not part of it), live.** Panel input for the stream: an absolute-pointer handler bound to the LCD console, the three soft keys as a strip in the console, damage only for rows that changed. Off by default so the project's deterministic suites do not move | stream-speed touch |
 | E4 | Scanner originals at run time: change the document on the glass, one image per feeder sheet, a small library of generated originals, a scan-to-browser endpoint | checklist item 6 |
-| E5 | Instant reset: a checkpoint of a live unit at Ready, restored in seconds, and the control socket speaking the hive's `relaunch` line protocol | H9 |
+| E5 | **Delivered 2026-12-20 (station-4), live.** Instant reset: a checkpoint of a live unit (`live.py checkpoint`, `start --from-checkpoint`, Ready ~6 s), plus `--no-respawn` and `frontend.py --exit-on-down` so a dead unit ends the station. The `relaunch` line protocol was not needed | H9 |
 | E6 | Front end: pages grouped into jobs with the sender's address, a retention limit, a visitor/admin split of its own, a bind address other than loopback if H2 needs one | H8 |
 | E7 | **Dropped by the operator (2026-12-20).** The seed unit stays as close to the factory configuration as possible, documenting the real state of the era printer it represents: no admin password, SNMP, web services and update checks as HP shipped them. Only the network identity is the station's own (the unit's synthetic MAC, reserved in `retronet-dhcp`) | — |
 
