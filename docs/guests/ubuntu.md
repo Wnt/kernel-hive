@@ -91,7 +91,15 @@ kiosk, bridge or second VM in the path.
 
 ## Checkpoint
 
-The live golden is the **retronet** one, baked 2026-09-03 on
+The live golden is the **2026-12-20 print recapture**
+(`checkpoint-guard recapture ubuntu`, VM_SIZE 307 MiB, VM_CLOCK
+0000:27:11.167): the retronet session below plus the CUPS repair and the `M477`
+queue of [Printing to hpm477](#printing-to-hpm477), captured live from the
+restored retronet golden, so everything below still holds. The guard's byte
+copy of the previous image is
+`/data/gallery-guests/Ubuntu/ubuntu.qcow2.cpg-bak-20261220T131210Z`.
+
+The session it descends from is the **retronet** one, baked 2026-09-03 on
 `/data/vms/sandbox/ubuntu-rn/bake/` from a **cold** boot (a copy of
 `ubuntu.qcow2` with the previous snapshot deleted, so the new NIC's MAC lands in
 the device vmstate — `loadvm` would have restored the old, NIC-less machine):
@@ -155,6 +163,65 @@ vmstate whose rtl8139 the device set no longer provides. Backups:
 | Backup | What |
 |---|---|
 | `/data/gallery-guests/Ubuntu/ubuntu.qcow2.bak-pre-golden` | the builder's pristine empty carrier, no snapshot |
+
+## Printing to hpm477
+
+The station prints to [`hpm477`](hpm477.md), the museum's emulated HP Color
+LaserJet Pro MFP M477fdw, at **10.99.0.50** on the retronet: queue **`M477`**,
+the default printer, **raw socket 9100**
+(`socket://10.99.0.50:9100`), driver **HP Color LaserJet 4600
+Foomatic/Postscript** from the CD (colour PostScript with a PJL header the
+M477 accepts), A4. gedit, Firefox (`lpr`) and `lp` print to it with no further
+choice; **System > Printing > M477** shows the queue.
+
+**Why it needs a script.** As shipped, this live CD cannot print at all: every
+job to a queue with a driver fails with "Unable to convert file 0 to printable
+format". cupsd 1.1.20 reads `/etc/cups` twice (`rewinddir` between `*.types`
+and `*.convs`), and on the CD's mini_fo overlay root the second pass returns
+nothing, so no conversion rule loads. The repair copies `/etc/cups` to a RAM
+disk, bind-mounts the copy over `/etc/cups`, sets `MaxLogSize 0` (this cupsd
+cannot rotate its own log and stops logging at 1 MB), restarts cupsd by pid
+and adds the queue. Everything lives in the session's RAM, so the queue
+**is part of the `golden` checkpoint** — a reset restores it, and a cold boot
+of the ISO loses it.
+
+**Recipe** — [`scripts/build-guests/assets/ubuntu/hive-printer.sh`](../../scripts/build-guests/assets/ubuntu/hive-printer.sh)
+(from the hw-emu S7 M1 proof). No exec channel and no route to labhost, so it
+is typed in: Alt+F2 `gnome-terminal`, then a `cat > /tmp/hp.sh <<'KHEOF'`
+heredoc of the script with comment lines stripped (the file holds no tab and
+no backslash for that reason), then `sh /tmp/hp.sh 10.99.0.50`. Check the
+result (`lpstat -v` must name `socket://10.99.0.50:9100`), `rm /tmp/hp.sh`,
+`exit` the terminal so the scene is the Buddy List again, then
+`ssh lab 'checkpoint-guard recapture ubuntu'`. The script is idempotent (the
+repair is skipped when already done, the queue is rewritten).
+
+Typing traps, all seen 2026-12-20:
+
+- **Type into the live station with `scripts/dev/station-drive.py`, not
+  `qmp-type.py`.** `qmp-type.py` beside the running daemon lost the Shift on a
+  few capitals in 2.3 kB (`$URI` arrived as `$uRI`, `$P` as `$p`): the queue
+  came up with an empty device URI while the script still printed OK. The
+  daemon's paced pipeline (`station-drive.py ... -- type "..."`) typed every
+  later command exactly. On a sandbox clone with no daemon, `qmp-type.py
+  --raw` typed the whole heredoc correctly. Check `md5sum /tmp/hp.sh` or
+  `lpstat -v` before trusting a typed run.
+- **Gaim takes the keyboard focus about a minute after every restore**: its
+  auto-away opens a "Slightly less boring default" away dialog (the guest's
+  idle clock jumps on `loadvm`), and a Run dialog opened before it loses its
+  keys to it. Wait for that dialog, click **I'm Back!**, then type. This
+  predates the print plane (seen on the 2026-09-03 golden too).
+- **On a slirp clone** there is no ICQ server, so Gaim's `autorecon` keeps
+  re-opening its Login window with the same effect: `killall gaim` from Alt+F2
+  first. `guestfwd=tcp:10.99.0.50:9100-cmd:nc 10.99.0.50 9100` (with
+  `net=10.99.0.0/24`) sends a clone's job to the real printer from labhost.
+
+**Proof, 2026-12-20:** clone — the CUPS test page (`lp
+/usr/share/cups/data/testprint.ps`) landed in hpm477's bin, a colour PostScript
+Level 3 page naming "HP Color LaserJet MFP M477fdw". Live — the same page from
+the live session (bin page 22), then `checkpoint-guard recapture ubuntu`
+(new `golden` VM_CLOCK 0000:27:11.167, restore-proven SSIM 1.0); after a
+`labctl reset`, System > Printing showed **M477 Ready**, and a test page from
+the restored session printed (bin page 35).
 
 ## Operator notes
 
