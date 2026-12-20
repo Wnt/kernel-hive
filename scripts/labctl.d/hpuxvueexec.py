@@ -8,17 +8,11 @@ nothing here may ever end the session: `exit` would take Mosaic with it. The
 client attaches to the running shell, frames one command between sentinels,
 drains to the END sentinel and lets go.
 
-Two measured properties of this line shape the client (docs/guests/hpuxvue.md):
-
-* **Shell builtins are reliable; exec of an external binary is not.** Builtins
-  (`echo`, redirection, globs, `while read`, `case`, subshell forks) measured
-  120/120 and 20/20; running an external binary wedges the session roughly half
-  the time. A wedge is permanent — the tty still echoes, nothing executes, and
-  no getty respawns because init's respawn slot is held by the shell that is
-  still there — so this client reports it as exit 125 with the heal.
-* **The heal is `labctl reset hpuxvue`** (loadvm golden), which restored the
-  channel in every trial. It also resets the visitor's scene, so it is the
-  operator's call and this client never does it.
+Until 2026-12-20 an external binary wedged this line about half the time. That
+was not the line: a loadvm into a fresh QEMU left the guest's SCSI controller
+unmapped and its clock stopped (fixed in the QEMU fork, docs/guests/hpuxvue.md),
+so any uncached binary blocked forever. A command that never returns still holds
+the line; the client reports it as exit 125 with the heal.
 
 The command runs in a SUBSHELL (a forking subshell measured 10/10 here, and
 `exit N` must not reach the login shell), so a bare `exit 3` returns 3 instead of
@@ -40,8 +34,8 @@ DEFAULT_TIMEOUT = 120.0
 SYNC_TIMEOUT = 12.0
 SENTINEL = "__KH_HPUX_%d__"
 WEDGED = (
-    "the serial session is wedged: the tty still echoes but nothing executes. "
-    "This is the station's known external-command wedge; heal it with "
+    "no result: the command has not returned (the tty still echoes). Send ^C on "
+    "serial.sock, or heal with "
     "`labctl reset hpuxvue` (loadvm golden), which also resets the visitor's "
     "scene. See docs/guests/hpuxvue.md."
 )

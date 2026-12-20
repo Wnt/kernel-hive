@@ -20,6 +20,7 @@ mine" — the same rule as AGENTS.md rule 7, applied to a filename.
 | 0008 | `artist-closed-loop-pointer` | `hpuxvue` — closed loop over the Artist hardware cursor (published as `Wnt/qemu` 12305f6; the restore re-arm is part of the patch, the resize-border attempt is deliberately NOT — see `docs/lab/HPUXVUE-CURSOR-REGISTER-POINTER.md`) |
 | ~~0009~~ | ~~`kh-ramabs-mac-lowmem-profile`~~ | **RETIRED 2026-08-30 — merged into `0007`** |
 | ~~0010~~ | ~~`kh-ramabs-point32le-layout`~~ | **RETIRED 2026-08-30 — merged into `0007`** |
+| 0011 | `hppa-loadvm-pci-windows-and-interval-timer` | `hpuxvue` — B160L `loadvm` into a fresh QEMU: re-map Dino's GSC→PCI windows and re-arm the CPU interval timer (published as `Wnt/qemu` 1686b93f5e) |
 
 Retired numbers are **not** reissued: `0009` and `0010` stay struck through so a
 reference to them in an old report or registry field still resolves.
@@ -43,7 +44,7 @@ independently applicable — worse than naming what the thing actually is:
 patch and takes **no** number; a new *device* takes the next number. If you are
 adding a `layout=` or a `publish=` value, you are in the first case.
 
-Next free: **0011**. Add your row in the same commit that adds the patch, so the
+Next free: **0012**. Add your row in the same commit that adds the patch, so the
 number and the claim land together rather than the claim living in someone's
 chat scrollback.
 

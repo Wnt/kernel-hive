@@ -14,6 +14,10 @@
 #     --disable-docs --disable-gtk --disable-sdl --disable-vnc --disable-spice \
 #     --disable-opengl --disable-werror --disable-tools --prefix=/opt/qemu-hppa
 #   ninja && ninja install
+# The fork MUST include the 2026-12-20 hppa loadvm fixes (Wnt/qemu 1686b93f5e:
+# dino post_load + interval-timer re-arm). An older binary restores the golden
+# with the SCSI/NIC BARs unmapped and the guest clock stopped: the desktop
+# draws, but no uncached binary, menu, dialog or print job ever completes.
 #
 # TCG, NO KVM. PA-RISC has no hardware acceleration path; the station burns a
 # host core whenever the guest runs. `-d nochain` is part of the recipe HP-UX

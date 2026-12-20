@@ -1,6 +1,6 @@
 # hpuxvue guest — HP-UX 10.20 with HP VUE (HP 9000/778, PA-RISC)
 
-Status: **LISTED — golden checkpoint baked 2026-08-18 03:57** (production, slot 144 /
+Status: **LISTED — golden recaptured 2026-12-20 with the hpm477 print queue** (production, slot 144 /
 UDP 54144). `/os/hpuxvue` restores the VUE desktop from the `golden` snapshot in the station-local disk; the guest starts frozen until the first visitor.
 Research note: [`docs/lab/research/candidate-hpux.md`](../lab/research/candidate-hpux.md).
 
@@ -117,11 +117,12 @@ The station is on the retronet **web** plane. Full as-built:
 
 ## Golden, input, and rollback
 
-- Reset mode: `loadvm golden` (baked 03:57 with QMP `savevm`; 98.5 MiB
-  vmstate; restore proven framebuffer-identical bar the front-panel clock, and
-  the guest is live afterwards). `SH_IDLE_PAUSE_SECS=60`, launcher starts the
+- Reset mode: `loadvm golden` (last recaptured 2026-12-20 with
+  `checkpoint-guard`; restore SSIM 0.999981). Needs the fixed QEMU in
+  `/opt/qemu-hppa` — see "Every restore was half dead" below. `SH_IDLE_PAUSE_SECS=60`, launcher starts the
   guest `-S` at the checkpoint.
-- Baked into the guest: `/.vue/sessionetc` = `xset m 1 1` (pointer 1:1);
+- Baked into the guest: `/.vue/sessionetc` = `xset m 1 1` (pointer 1:1) and
+  `xset s off s noblank`;
   `/etc/vue/config/sys.resources` `Vuesession*saverTimeout: 0` and
   `lockTimeout: 0`; `/etc/vue/config/Xconfig` `Vuelogin*autoLogin: root`
   (unverified on a cold boot — the checkpoint restores a logged-in desktop);
@@ -139,8 +140,7 @@ The station is on the retronet **web** plane. Full as-built:
   `serial.sock` in the station dir lands on the **live root shell the checkpoint
   bakes** there — no login, no password. `/etc/inittab` does carry
   `s1:234:respawn:/usr/sbin/getty -h tty1p0 9600`, but that respawn slot is
-  occupied by the baked shell and no getty is running. Read the whole channel,
-  and its measured limit, under "`labctl exec hpuxvue`" below. Three traps: the
+  occupied by the baked shell and no getty is running. Read the channel under "`labctl exec hpuxvue`" below. Three traps: the
   line editor mangles command **echo** past ~70 characters (the line still
   executes), the QEMU serial socket serves **one client at a time** so connect
   momentarily and never hold it, and Mosaic is a child of that shell so nothing
@@ -340,174 +340,99 @@ one step is the title-bar colour at (300,15): pink means Mosaic still owns the
 keyboard and your keys are going there.
 
 
-## `labctl exec hpuxvue` — the channel, and exactly how far it goes
+## Every restore was half dead until 2026-12-20 — two QEMU loadvm bugs, fixed
+
+From the first bake until 2026-12-20 the station restored into a guest that
+could not read its disk and whose clock had stopped. Everything this doc used to
+record as separate mysteries — "external binaries wedge about half the time",
+"menus do not post, even from the keyboard", "the Style Manager hourglass never
+ends", "xclock and xterm leave 0 px", "Toolboxes never open" — was these two
+bugs. Both are in the B160L's migration code, both bite only a `loadvm` into a
+**fresh** QEMU process (which is every streamhost restore: `-loadvm golden -S`),
+and both are fixed in the fork (`Wnt/qemu` `kernel-hive` @ `1686b93f5e`,
+installed in `/opt/qemu-hppa/bin/qemu-system-hppa` on 2026-12-20; the previous
+binary is kept beside it as `qemu-system-hppa.pre-loadvm-fix-20261220T133950Z`).
+
+| bug | symptom in the guest | fix |
+|---|---|---|
+| **dino**: `io_control`/`io_addr_en` were migrated, but the GSC→PCI forwarding windows built from them were never re-mapped on load | every PCI MMIO BAR — `lsi53c895a` SCSI and the `tulip` — absent from the CPU's address space (`info mtree -f`: `lsi-mmio`/`tulip-mem` only in the bus-master view). Register writes vanish, so any disk read not already in the buffer cache blocks forever; `query-blockstats` reads 0/0. Cached binaries (`date`) ran, uncached ones (`ls`, `uname`, `lp`) hung: the "coin flip" | `dino_post_load()` calls `gsc_to_pci_forwarding()` |
+| **hppa CPU**: the interval-timer deadline `cr[CR_IT]` was migrated, but the `QEMUTimer` that delivers it was not re-armed | the guest clock stops at the snapshot second; nothing that sleeps, times out or waits for a tick runs — Motif menus (posted from a timer), `ping` (one packet), `lp` (rlp never retries) | `hppa_cpu_post_load()` re-arms `alarm_timer` at `cr[CR_IT]` |
+
+Proven on a clone of this station's own golden, same device set: with the fixed
+binary `uname -a` returns, `date` advances, Mosaic's `File` menu posts on a
+press, its Print dialog opens, the front-panel Printer opens a window. The
+2026-08-24 golden loads unchanged on the fixed binary (no vmstate format change).
+
+**Consequences now that time runs after a restore.** The X server's own screen
+saver (600 s default, independent of VUE's `saverTimeout: 0`) now fires — a
+blanked screen hides the Artist hardware cursor, and the closed-loop pointer
+then sits in `home=kick` with `valid=0` until a key unblanks it. The 2026-12-20
+golden runs with `xset s off s noblank`, and `/.vue/sessionetc` carries the same
+line for a cold boot. The guest clock still restarts at the snapshot time
+(`Mon Aug 24 21:34` EET) on every restore.
+
+## `labctl exec hpuxvue` — the channel
 
 Wired 2026-08-31 as **`exec_kind: serial_shell`** (client
 `scripts/labctl.d/hpuxvueexec.py`, no port, no password, the station DIRECTORY is
-the address). It replaces the "no exec channel" row that blocked every route in
-the section below.
+the address).
 
-**It is not `serial_getty`.** rhapsody's kind logs in per command; here there is
-nothing to log in to, and logging out would break the exhibit:
+- The golden bakes a **live root session** on tty1p0 — `-sh`, ppid 1, PS1
+  `KHPROMPT>` — so a connection to `serial.sock` lands straight on a root shell.
+  `/etc/inittab` carries `s1:234:respawn:/usr/sbin/getty -h tty1p0 9600`, and the
+  baked shell occupies that respawn slot: there is no getty to fall back to.
+- **Mosaic is a CHILD of that shell** (`/opt/mosaic/Mosaic-27b5`), so the client
+  never sends `exit` and runs each command in a subshell.
+- Since the 2026-12-20 QEMU fix, external binaries run normally. A command that
+  genuinely never returns (`ping` without a count) still holds the line: the
+  client reports exit 125, and a `^C` on the socket (or `labctl reset hpuxvue`)
+  recovers it.
+- The line editor mangles command **echo** past ~70 characters; the line still
+  executes. The QEMU serial socket serves one client at a time.
+- HP-UX 10.20 `grep` has no `-A`; `ping` takes `host [size [count]]`, not `-c`.
 
-- the golden bakes a **live root session** on tty1p0 — `-sh`, ppid 1, PS1
-  `KHPROMPT>` — so a connection to `serial.sock` lands straight on a root shell;
-- `/etc/inittab` does carry `s1:234:respawn:/usr/sbin/getty -h tty1p0 9600`, and
-  that respawn slot is what the baked shell occupies. `ps` shows **no getty on
-  tty1p0**, only `getty console console`;
-- **Mosaic is a CHILD of that shell** (`1104 1019 ... /opt/mosaic/Mosaic-27b5`).
-  Ending the session would take a window of the exhibit scene with it. The
-  client therefore never sends `exit`, and runs each command in a subshell so a
-  bare `exit 3` returns 3 instead of reaching the login shell.
+## The keyboard focus trap and the focus-policy re-bake
 
-### The measured limit: builtins are reliable, external binaries are not
+The focus trap above stands: a visitor must click a title bar before keys reach a
+window. The re-bake that would remove it (vuewm `keyboardFocusPolicy: pointer`)
+was blocked twice — first by the missing exec channel, then by the conclusion
+that "nothing new can open", which was the dead-disk/stopped-clock bug and not a
+grab problem. It is now unblocked and has not been done.
 
-All of this is from a sandbox clone of this station's own golden, same device
-set, `loadvm golden` before every trial as the positive control (~40 restores,
-the control passed every time).
+## Printing to hpm477 (2026-12-20)
 
-| what | result |
-|---|---|
-| `echo` builtins, one connection | **120/120** |
-| `echo … >> file` then a `while read` readback | **20/20**, all 20 lines back |
-| forking subshells `( … ) > file` | **10/10** |
-| 20 separate `labctl exec` connections | **20/20** |
-| exec of an external binary | **wedges about half the time**, permanently |
+`hpuxvue` is a print client of [`hpm477`](hpm477.md) on the retronet `print`
+plane — an HP workstation printing to an HP printer.
 
-The wedge is per-binary-ish and not a volume effect: `date` ran 50/50 clean and
-`echo` with 256 bytes of output was fine, while `ls`, `cat`, `tty` and `uname`
-wedged. Output size is not the variable and neither is closing the socket
-mid-output — a 261-character command line executes correctly even though the
-line editor mangles its **echo**.
-
-### What a wedge is, and is not
-
-- the tty still **echoes** typed characters, nothing executes, no prompt;
-- **no `login:` appears**, because init's respawn slot is held by the shell that
-  is still there — so the shell has not died, it is blocked;
-- it is **permanent, not slow**: `ls /etc` was given **900 s** and never
-  returned a prompt, and a wedged line is still dead after 60 s reconnected.
-  (`query-blockstats` says nothing either way here — the counters read 0/0 on
-  this station even on a healthy run, so do not reach for them.);
-- it does **not stall the guest**. Measured on a wedged session: the closed-loop
-  pointer converged on two commanded targets, `reading=897,699` for target
-  `900,700` with `hot=2,1 exact=1`, `giveups=0`. The X server is fine.
-- **`loadvm golden` heals it**, every time. `labctl exec` reports a wedge as
-  **exit 125** naming that heal; it never performs it, because a restore also
-  resets the visitor's scene.
-
-So: script this channel in **builtins** — `echo`, redirection, globs, `case`,
-`while read`, subshells — and treat every external binary as a coin flip whose
-loser costs a station reset. That is enough to read and write files in the
-guest, which is what the blocked work below needed.
-
-## Everything that needs a new WINDOW is dead — menus included, from the KEYBOARD too
-
-The section below hypothesised that everything needing an X pointer **grab**
-fails. That hypothesis is now **weakened by measurement, and the pointer is
-cleared of suspicion**: the menus do not post from the keyboard either.
-
-Clone, this station's own golden, File Manager focused by a title-bar click
-(proven: its title bar goes pink in the capture):
-
-| gesture | changed pixels |
-|---|---|
-| `F10` (Motif menubar traversal) | **2516** — the `File` label gets its traversal box |
-| then `Down` (posts the menu in Motif) | **0** |
-| then `Return` | **0** |
-| then `Esc` | **0** |
-| pointer press-and-HOLD on `File` | 298 (label highlight only) |
-| release | 0 |
-
-`F10` proves keystrokes reach the File Manager and that its menubar accepts
-traversal focus. The menu still does not post — by keyboard or by pointer. A
-menu that will not post from the **keyboard** cannot be blamed on the click path,
-the closed-loop pointer, or button-edge ordering.
-
-**Nor is it posting invisibly.** Press-and-hold on `View`, drag to each of six
-item slots, release — looking for the *effect* of an item (`Show Hidden Files`
-repopulates the icon pane) rather than for menu pixels: 212–924 px at every
-slot, no item ever fired. Positive controls on both sides of that run, same
-session: an icon click at **3469 px** before and **214 px** after.
-
-**And a new client cannot put a window up either.** With the exec channel:
-`xclock` and `xterm`, launched from the guest's own shell with the session's
-`DISPLAY=hpuxvue:0`, report **no error at all**, leave `/tmp/…` empty, are gone
-from `ps` seconds later, and change **0 px** of the framebuffer. That is
-consistent with the Style Manager hourglass and the Toolbox drawer that never
-opens: *nothing new appears on this display*. It is NOT yet proof — those two
-clients exiting silently is itself unexplained, and an `xset q` connectivity
-probe (the test that would separate "cannot connect" from "connects, cannot
-map") was lost to the external-command wedge three times and remains **the next
-thing to run**.
-
-`/.vue/errorlog` is clean: two identical warnings about an unrecognised `LABEL`
-field in `mosaic.vf`, nothing else. `/.vue/startlog` gives the session
-environment (`DISPLAY=hpuxvue:0`, `SHELL=/sbin/sh`, `HOME=/`).
-
-### What this means for the exhibit, and for the focus re-bake
-
-Read together with the table below, the split is no longer "grab vs no grab" but
-**"new window vs existing window"**: menus, drawers, dialogs and new clients are
-all new windows; selecting an icon and clicking a title bar are not. A visitor
-can move the pointer, click, select and type, and can switch workspaces on the
-front panel — and can open nothing.
-
-The focus-follows-mouse re-bake is therefore **still worth doing and no longer
-sufficient**. It removes the one gesture (a frame click) a visitor needs to get
-the keyboard, which is a real win; it does not make a single menu post. Do not
-spend the 2026-08-24 checkpoint on it as if it fixed the exhibit's
-interactivity.
-
-## The focus-policy re-bake: no longer blocked, and no longer sufficient
-
-Attempted 2026-08-31 and **not done that day**: the plan was to set vuewm's
-`keyboardFocusPolicy` to `pointer` (focus-follows-mouse) so no frame click is
-needed to hand the visitor the keyboard, then recapture. It was blocked on the
-setting rather than on the recapture — there was no route to change vuewm's
-configuration inside the guest.
-
-**That block is lifted**: `labctl exec hpuxvue` (above) reads and writes files in
-the guest with shell builtins, reliably. What is *not* lifted is the reason to
-be careful about spending the checkpoint — see "Everything that needs a new
-WINDOW is dead" above. Keep the table below: it is the evidence, and every row
-in it failed for want of a command channel.
-
-Routes tried on 2026-08-31, before the channel existed:
-
-| route | outcome |
-|---|---|
-| serial getty (`tty1p0`) | a shell WAS alive (`echo` returned `KHTEST_1019`), then stopped executing mid-session; input still echoes, no prompt, and **no getty respawn** |
-| VUE Style Manager (front panel) | the Window button accepts the click and turns to an hourglass — then nothing renders, watched for **7+ minutes** |
-| Toolboxes -> General | the cell selects (37565 px) but never opens, single or double click |
-| File Manager `File` / `Actions` menus | **do not post**, even press-and-HOLD (Motif menus post on press) |
-| Mosaic URL field | unresponsive, **0/5** clicks |
-| retronet exec | this station has no *network* exec channel |
-| offline edit of the disk image | HP-UX HFS/VxFS is not mountable on the Linux host |
-
-The serial-getty row is now understood and is a finding in its own right: there
-never was a getty to respawn (init's slot holds the baked login shell), and the
-"stopped executing" is the external-command wedge, reproduced and measured
-above.
-
-**The finding that outgrew the task.** Those rows are not six unrelated
-annoyances. With a positive control on BOTH sides in the same session — a File
-Manager icon click measuring **1363 px before and 1359 px after** — the two menu
-presses in between measured **107 px** (the label highlight only) and **0 px**.
-So the instrument was working throughout and *the menus genuinely do not post*.
-
-Everything that fails needs an X **pointer grab** (menus post under a grab,
-drawer/toolbox panels open under one, and a window-manager frame click takes
-one). Everything that works — selecting an icon in a client area — needs no
-grab. That is a coherent hypothesis and it is bigger than a focus policy: it
-would also explain why the title-bar click is intermittent while client-area
-clicks are 6/6. It is UNPROVEN; what is proven is the pattern above.
-
-**Do not re-attempt the focus-policy re-bake before settling that.** If grabs are
-broken, focus-follows-mouse removes the need for the one gesture that needs a
-grab, so it may still be the right fix — but it cannot be *applied* until
-something inside the guest can run a command.
-
-**That cheapest unblock has been done** — `exec_kind: serial_shell`, wired to
-the baked serial session rather than to a getty, because there is no getty.
-What it buys is file edits in the guest; what it does not buy is a working menu.
+- **Queue** `hpm477`, the system default destination: HP-UX's own LP spooler
+  with a **remote (BSD LPD) printer** — `lpadmin -phpm477 -v/dev/null -mhpm477
+  -orm10.99.0.50 -orpraw -ob3`, `rlp` from port 1023 to `10.99.0.50:515`, queue
+  name `raw`. The address is literal on purpose: the retronet resolver answers
+  **every** name with `10.99.0.2`, so `hpm477` would resolve to the gateway.
+  `LP=1` in `/etc/rc.config.d/lp` starts `lpsched` on a cold boot.
+- **Model** `/usr/lib/lp/model/hpm477` is HP's `rmodel` (revision 72.3) with
+  the data file passed through `/usr/local/bin/hpm477-pcl` first. hpm477 does no
+  LF→CR/LF translation on any LPD queue name (`text` was tried — same
+  staircase), so the wrapper prefixes plain text with PCL `ESC E ESC&k2G` and
+  ends it with `ESC E`; PostScript (`%!`) and PCL/PJL (leading `ESC`) go through
+  untouched. It rewrites the request's `dfA…` file in place, because `rlp`
+  locates the control file beside the data file it is given.
+- **Visitor path**: File Manager → select a text file → **Actions → Print**
+  (VUE runs `pr | lp`, printed with a `pr` header). The front-panel **Printer**
+  opens *Printer Information*: "system default destination: hpm477". `lp` and
+  HP-UX's `/usr/bin/lpr` wrapper work from a shell. Mosaic's *File → Print…*
+  dialog opens (Print Command `lpr`) but its Plain Text job never reached the
+  spooler in the clone; it is not the advertised path.
+- **Recipe**: `scripts/build-guests/tiles/hpuxvue-print/apply.py
+  /data/vms/streamhost/stations/hpuxvue --station hpuxvue` (on labhost; holds a
+  wake lease, writes the two files over the serial shell, runs `recipe.lines` one
+  line at a time). It assumes `lpsched` is not running — a queue cannot be
+  removed or remodelled while it is, and `lpshut` on this guest sometimes
+  reports "scheduler stopped" with both `lpsched` processes still alive.
+- **Proof, 2026-12-20**: on the live station `lp` → hpm477 page 50, VUE File
+  Manager Actions → Print of `/etc/TIMEZONE` → page 53; recaptured with
+  `checkpoint-guard recapture hpuxvue` (restore SSIM 0.999981, no mask needed);
+  after a `systemctl restart streamhost@hpuxvue` (fresh QEMU, `-loadvm golden`)
+  `lpstat -t` shows the queue, the front-panel Printer shows it, and a fresh `lp`
+  printed page 54. The pre-print golden is kept as
+  `hpuxvue-golden.qcow2.cpg-bak-20261220T135554Z`.

@@ -1,0 +1,14 @@
+# hpuxvue -> hpm477 queue. Each line runs IN the guest as root, one serial_shell
+# exec per line (apply.py does that). Assumes lpsched is NOT running, which is
+# true of the 2026-08-24 golden; a queue cannot be removed or remodelled while it
+# is (lpadmin: "can't proceed - scheduler running").
+/usr/sbin/lpshut >/dev/null 2>&1 || true
+/usr/sbin/lpadmin -phpm477 -v/dev/null -mhpm477 -orm10.99.0.50 -orpraw -ob3
+/usr/sbin/accept hpm477
+/usr/bin/enable hpm477
+/usr/sbin/lpadmin -dhpm477
+sed 's/^LP=0/LP=1/' /etc/rc.config.d/lp >/tmp/lp.rc && cp /tmp/lp.rc /etc/rc.config.d/lp
+grep -q "xset s off" /.vue/sessionetc || echo "xset s off s noblank" >>/.vue/sessionetc
+DISPLAY=:0 /usr/bin/X11/xset s off s noblank
+/usr/sbin/lpsched
+lpstat -t
