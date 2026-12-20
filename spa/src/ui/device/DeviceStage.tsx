@@ -152,17 +152,15 @@ export function DeviceStage({
   const sc = drawing.screen;
   const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 
-  return (
-    <div className="dev-stage" style={{ ...THEME, ...S.fill }}>
-      <div
-        role="group"
-        aria-label={drawing.name}
-        style={{
-          ...S.device,
-          width: 'min(calc(100cqw - 8px), 1500px)',
-          aspectRatio: `${W} / ${H}`,
-        }}
-      >
+  // A drawing with a service panel shares the row with it (wrapping below on a
+  // narrow stage); the drawing then takes the width the panel leaves.
+  const Service = hardware ? drawing.Service : undefined;
+  const deviceStyle: CSSProperties = Service
+    ? { ...S.device, flex: '1 1 560px', maxWidth: 1500, aspectRatio: `${W} / ${H}` }
+    : { ...S.device, width: 'min(calc(100cqw - 8px), 1500px)', aspectRatio: `${W} / ${H}` };
+
+  const device = (
+      <div role="group" aria-label={drawing.name} style={deviceStyle}>
         <svg viewBox={`0 0 ${W} ${H}`} style={S.svg} fontFamily="Arial, Helvetica, sans-serif">
           <drawing.Outline flags={flags} />
           {drawing.keys.map((k) => {
@@ -216,6 +214,16 @@ export function DeviceStage({
           )}
         </div>
       </div>
+  );
+
+  return (
+    <div className="dev-stage" style={{ ...THEME, ...S.fill }}>
+      {Service ? (
+        <div className="dev-stage-row">
+          {device}
+          <Service flags={flags} act={(a) => hardware?.act(a)} />
+        </div>
+      ) : device}
     </div>
   );
 }

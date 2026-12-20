@@ -14,10 +14,12 @@
 import type { DeviceAction, DeviceFlags, DeviceHardware } from '../deviceTypes';
 import { m477Offer } from './drawing';
 import { m477Flags, type M477Pages, type M477State, type M477Ui } from './logic';
+import { M477_DOCUMENTS } from './documents';
 import model from './m477.json';
+import { m477ServiceFlags, SERVICE_API, type M477Service } from './service';
 
 type Api = Record<string, { method: string; path: string; needs?: string }>;
-const API = model.api as Api;
+const API: Api = { ...(model.api as Api), ...SERVICE_API };
 
 interface PortOptions {
   base: string;
@@ -35,7 +37,7 @@ export function m477PortFlags(state: M477State | null, pages: M477Pages | null, 
       if (name !== s.when) f[name] = !!f[s.when] && !!f[API[s.call].needs ?? 'always'];
     }
   }
-  return f;
+  return { ...f, ...m477ServiceFlags(state as (M477State & M477Service) | null) };
 }
 
 export function createM477Hardware({ base, fetchFn, pollMs = 1300 }: PortOptions): DeviceHardware {
@@ -90,6 +92,13 @@ export function createM477Hardware({ base, fetchFn, pollMs = 1300 }: PortOptions
       }
       const api = API[action.call];
       if (!api) return;
+      if (action.call === 'print') {      // a canned document: its bytes, not JSON
+        const doc = M477_DOCUMENTS.find((d) => d.id === action.body?.doc);
+        if (!doc) return;
+        void call(api.path, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: doc.ps })
+          .then(refresh, () => {});
+        return;
+      }
       void call(api.path, {
         method: api.method,
         headers: { 'Content-Type': 'application/json' },
