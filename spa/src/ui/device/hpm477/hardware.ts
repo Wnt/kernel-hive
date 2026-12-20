@@ -14,7 +14,6 @@
 import type { DeviceAction, DeviceFlags, DeviceHardware } from '../deviceTypes';
 import { m477Offer } from './drawing';
 import { m477Flags, type M477Pages, type M477State, type M477Ui } from './logic';
-import { M477_DOCUMENTS } from './documents';
 import model from './m477.json';
 import { groupSheets, type PageRecord } from './sheets';
 import { createSheetsStore, type SheetsPort } from './sheetsStore';
@@ -44,7 +43,7 @@ export function m477PortFlags(state: M477State | null, pages: M477Pages | null, 
   const responsive = !!state?.responsive;
   const powered = state?.power === 'on' || state?.power === 'starting';
   return {
-    ...f, ...m477ServiceFlags(state as (M477State & M477Service) | null), svcPrintFailed: !!ui.printFailed,
+    ...f, ...m477ServiceFlags(state as (M477State & M477Service) | null),
     panelResponsive: responsive, panelStarting: powered && !responsive,
   };
 }
@@ -119,15 +118,6 @@ export function createM477Hardware({ base, fetchFn, pollMs = 1300 }: PortOptions
       }
       const api = API[action.call];
       if (!api) return;
-      if (action.call === 'print') {      // a canned document: its bytes, not JSON
-        const doc = M477_DOCUMENTS.find((d) => d.id === action.body?.doc);
-        if (!doc) return;
-        ui.printFailed = false;
-        const failed = () => { ui.printFailed = true; publish(); };
-        void call(api.path, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: doc.ps })
-          .then((r) => { if (!r.ok) failed(); else publish(); return refresh(); }, failed);
-        return;
-      }
       if (action.call === 'take') { void take(api.path); return; }
       void call(api.path, {
         method: api.method,

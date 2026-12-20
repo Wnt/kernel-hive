@@ -51,6 +51,14 @@ describe('isTypingField', () => {
     expect(isTypingField(inner as unknown as HTMLElement)).toBe(true);
   });
 
+  it('lets a [data-key-owner] page own the keys even of a control styled as a drawn key (hpm477 service page)', () => {
+    const inner = {
+      ...el('input', { className: DEVICE_KEY_INPUT_CLASS }),
+      closest: (sel: string) => (sel === '[data-key-owner]' ? {} : null),
+    };
+    expect(isTypingField(inner as unknown as HTMLElement)).toBe(true);
+  });
+
   it('does NOT treat a drawn device key\'s own input as a typing field, even though it is an <input>', () => {
     expect(isTypingField(el('input', { className: DEVICE_KEY_INPUT_CLASS }))).toBe(false);
   });

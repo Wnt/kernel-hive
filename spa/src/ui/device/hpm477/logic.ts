@@ -46,7 +46,7 @@ export interface M477Pages {
   tray?: { serial: number; run?: number; sheet?: number | null; taken?: unknown }[];
 }
 
-export interface M477Ui { lid?: boolean; printFailed?: boolean }
+export interface M477Ui { lid?: boolean }
 
 const LIVE = ['booting', 'bound', 'ready'];
 
