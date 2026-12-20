@@ -214,7 +214,7 @@ and H8's viewer need none of them.
 | E4 | Scanner originals at run time: change the document on the glass, one image per feeder sheet, a small library of generated originals, a scan-to-browser endpoint | checklist item 6 |
 | E5 | Instant reset: a checkpoint of a live unit at Ready, restored in seconds, and the control socket speaking the hive's `relaunch` line protocol | H9 |
 | E6 | Front end: pages grouped into jobs with the sender's address, a retention limit, a visitor/admin split of its own, a bind address other than loopback if H2 needs one | H8 |
-| E7 | A seed-unit builder for the station: this model with the fleet MAC, an admin password on the printer's web pages, SNMP writes and trap destinations off, web services and update checks off | H6, H10 |
+| E7 | **Dropped by the operator (2026-12-20).** The seed unit stays as close to the factory configuration as possible, documenting the real state of the era printer it represents: no admin password, SNMP, web services and update checks as HP shipped them. Only the network identity is the station's own (the unit's synthetic MAC, reserved in `retronet-dhcp`) | — |
 
 ## 7. Rules that bite here
 
@@ -302,6 +302,6 @@ Take the default and go on unless the operator has said otherwise.
 3. E2 with the operator, then H5 — the picture through the daemon, touch
    through the route. **At this point checklist items 1–5 are done on a rig.**
 4. H3, H4, H9 (`restart`) — a hidden experiment station.
-5. E1 and E7, then H6, H7 — other stations print to it.
+5. E1, then H6, H7 — other stations print to it.
 6. H8, E4, E3, E5 — the rest of the checklist at full speed.
 7. H10.
