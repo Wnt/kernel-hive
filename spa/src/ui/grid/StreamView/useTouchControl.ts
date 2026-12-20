@@ -27,6 +27,16 @@ import type { GestureState, Vec2 } from './types';
 //  already handled in the new model (these listeners are on window in the capture
 //  phase, so they run before the surface's own handlers).
 //
+//  A TOUCHSCREEN EXHIBIT IS ALWAYS DIRECT (`directTouch`, 2026-12-20): when the
+//  picture IS a touch panel — a device drawing with `touch: 'stream'`, the
+//  hpm477's 480x272 LCD — a finger on it must land where it is, the way a finger
+//  on the real glass does: a tap is a press-release at that pixel, a swipe is a
+//  drag the panel pages by. The trackpad's tap clicks at a virtual cursor (the
+//  panel's centre on first use) and its drag only glides that cursor, so a
+//  phone visitor's tap on Copy clicked between the icons and a swipe sent no
+//  button at all. Such a drawing shows no ⋯ toggle either, so nothing could
+//  switch it back. The auto rule stays off for it.
+//
 //  Using the ⋯ menu's toggle PINS the model: an explicit choice is never undone
 //  by the auto rule. The pin lasts for this stream (a new station remounts the hook).
 //
@@ -57,8 +67,16 @@ export interface TouchControl {
   paste: () => void;
 }
 
+/** The model a stream starts in: the trackpad for a rel station (always) and on
+ *  a touch device, except on a touchscreen exhibit (`directTouch`), which a
+ *  finger points at directly. */
+export function initialTrackpad(pointerRel: boolean, directTouch: boolean, touchDevice: boolean): boolean {
+  return pointerRel || (touchDevice && !directTouch);
+}
+
 export function useTouchControl({
   pointerRel,
+  directTouch = false,
   controlRef,
   pressedButtonsRef,
   lastGuestRef,
@@ -67,6 +85,9 @@ export function useTouchControl({
   presentAspect,
 }: {
   pointerRel: boolean;
+  /** The picture is the exhibit's own touchscreen (a device drawing with
+   *  `touch: 'stream'`): a finger points DIRECTLY at it, never the trackpad. */
+  directTouch?: boolean;
   controlRef: RefObject<StreamControlHandle | null>;
   pressedButtonsRef: RefObject<Set<number>>;
   /** Last guest point the surface pointed at — where a switch seeds the cursor. */
@@ -81,7 +102,7 @@ export function useTouchControl({
   // Rel-pointer stations are BROKEN under direct absolute touch (a tap teleports a
   // cursor the guest draws from deltas), so they are trackpad-only. Every other
   // touch device starts on the trackpad too; a desktop pointer starts direct.
-  const [trackpadMode, setTrackpadMode] = useState(() => pointerRel || isTouchDevice());
+  const [trackpadMode, setTrackpadMode] = useState(() => initialTrackpad(pointerRel, directTouch, isTouchDevice()));
   const trackpadRef = useRef(trackpadMode);
   const cursorRef = useRef<Vec2 | null>(null);
   const heldRef = useRef(false);
@@ -127,6 +148,7 @@ export function useTouchControl({
   //  and a return, which is what keeps a desktop mouse stream free of cost.
   useEffect(() => {
     if (pointerRel) return; // rel stations have no second model to switch to
+    if (directTouch) { setTrackpad(false); return; } // a touchscreen: always direct
     const preciseAt = { ms: -Infinity };
     const onPointer = (e: PointerEvent) => {
       if (pinnedRef.current) return;
@@ -145,7 +167,7 @@ export function useTouchControl({
     const on = onPointer as EventListener;
     for (const t of types) window.addEventListener(t, on, true);
     return () => { for (const t of types) window.removeEventListener(t, on, true); };
-  }, [pointerRel, setTrackpad]);
+  }, [pointerRel, directTouch, setTrackpad]);
 
   const paste = useCallback(() => {
     const h = controlRef.current;

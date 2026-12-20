@@ -2,15 +2,19 @@
 // public origin): the three panel keys drawn on the front view's panel are
 // visible, a tap on Copy on the drawn screen opens Copy (stream pointer), and a
 // tap on the drawn Home key brings the home screen back (hardware plane
-// POST /mfp/hpm477/api/key). Once per viewport: a 1930x1930 desktop at DPR 2
-// and a phone (390x844, DPR 3, touch). Screenshots per step; pass/fail is the
-// panel picture itself, sampled from the page's own <video>.
+// POST /mfp/hpm477/api/key), and a SWIPE across the home screen pages it. Once
+// per viewport: a 1930x1930 desktop at DPR 2 (mouse), a phone (390x844, DPR 3)
+// and a tablet (820x1180, DPR 2), both touch through CDP Input.dispatchTouchEvent.
+// Screenshots per step, and the panel's own /api/screen.png (through the gated
+// /mfp/hpm477/ route) saved beside them; pass/fail is the panel picture itself,
+// sampled from the page's own <video>.
 //
 // Usage (CT950, playwright resolved from ~/e2e/node_modules; the invite code on stdin):
 //   ssh lab 'cat /data/vms/streamhost/serve/pki/sim-invite.code' |
 //     GALLERY_URL=https://kernelhive.madekivi.fi node hpm477-keys-probe.mjs <out-prefix>
 import { chromium } from 'playwright';
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import { signIn } from './station-open.mjs';
 
 const [out] = process.argv.slice(2);
@@ -29,10 +33,13 @@ await signIn(browser, code, state);
 const VIEWPORTS = [
   { name: 'desktop1930', viewport: { width: 1930, height: 1930 }, deviceScaleFactor: 2 },
   { name: 'phone', viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
+  { name: 'tablet', viewport: { width: 820, height: 1180 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
 ];
+const only = process.env.VIEWPORTS?.split(',');
 let failed = 0;
 for (const vp of VIEWPORTS) {
   const { name, ...opts } = vp;
+  if (only && !only.includes(name)) continue;
   const ctx = await browser.newContext({ ignoreHTTPSErrors: true, storageState: state, ...opts });
   const page = await ctx.newPage();
   const mfp = [];
@@ -90,6 +97,30 @@ for (const vp of VIEWPORTS) {
     await page.waitForTimeout(150);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   };
+  // A finger swipe (a mouse drag on the desktop): 12 steps over ~240 ms.
+  const swipe = async (x0, y0, x1, y1) => {
+    const at = (k) => ({ x: x0 + ((x1 - x0) * k) / 12, y: y0 + ((y1 - y0) * k) / 12 });
+    if (!cdp) {
+      await page.mouse.move(x0, y0); await page.mouse.down();
+      for (let k = 1; k <= 12; k++) { await page.mouse.move(at(k).x, at(k).y); await page.waitForTimeout(20); }
+      return page.mouse.up();
+    }
+    const pt = (p) => [{ ...p, id: 1, radiusX: 4, radiusY: 4, force: 1 }];
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pt(at(0)) });
+    for (let k = 1; k <= 12; k++) {
+      await page.waitForTimeout(20);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pt(at(k)) });
+    }
+    await page.waitForTimeout(60);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  // The panel's own framebuffer from the front end, saved per step.
+  const panelPng = async (step) => {
+    const r = await page.request.get(`${base}/mfp/hpm477/api/screen.png`);
+    const b = await r.body();
+    fs.writeFileSync(`${out}-${name}-${step}.screen.png`, b);
+    return createHash('sha256').update(b).digest('hex').slice(0, 12);
+  };
   const waitChange = async (ref) => {
     const t0 = Date.now();
     for (let i = 0; i < 400; i++) {
@@ -106,12 +137,14 @@ for (const vp of VIEWPORTS) {
   const wokeMs = await waitChange(await sample());
   await page.waitForTimeout(2500);
   const home = await sample();
+  const pngHome = await panelPng('home0');
   // Copy on the drawn screen (panel pixel ~95,125): through the stream's pointer
   await press(touch.x + (95 / 480) * touch.width, touch.y + (125 / 272) * touch.height);
   const copyMs = await waitChange(home);
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `${out}-${name}-copy.png` });
   const copyScreen = await sample();
+  const pngCopy = await panelPng('copy');
   // Home: the drawn key on the front view's panel (hardware plane)
   const n0 = mfp.length;
   await press(hk[0] + hk[2] / 2, hk[1] + hk[3] / 2);
@@ -119,13 +152,26 @@ for (const vp of VIEWPORTS) {
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `${out}-${name}-home.png` });
   const back = await sample();
+  const pngBack = await panelPng('home1');
+  // A swipe right-to-left across the home screen's middle pages it.
+  await swipe(touch.x + touch.width * 0.85, touch.y + touch.height * 0.5,
+    touch.x + touch.width * 0.15, touch.y + touch.height * 0.5);
+  const swipeMs = await waitChange(back);
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: `${out}-${name}-swiped.png` });
+  const pngSwiped = await panelPng('swiped');
+  // ...and Home brings the first page back, for the next run.
+  await press(hk[0] + hk[2] / 2, hk[1] + hk[3] / 2);
+  await page.waitForTimeout(1500);
   const res = {
     viewport: name, wokeAfterMs: wokeMs, copyChangedAfterMs: copyMs, homeChangedAfterMs: homeMs,
     homeAgainDiff: back && home ? differs(back, home) : null, keyPosts: mfp.slice(n0),
+    swipeChangedAfterMs: swipeMs, screenPng: { home: pngHome, copy: pngCopy, homeAgain: pngBack, swiped: pngSwiped },
   };
   const ok = keys.every((k) => k.present && k.box[2] > 4 && k.box[3] > 4) && glyphs && copyMs !== null &&
     homeMs !== null && res.homeAgainDiff !== null && res.homeAgainDiff < 200 &&
-    res.keyPosts.some((p) => p.includes('/api/key') && p.includes('home'));
+    res.keyPosts.some((p) => p.includes('/api/key') && p.includes('home')) &&
+    swipeMs !== null && pngCopy !== pngHome && pngSwiped !== pngBack;
   if (!ok) failed++;
   log({ ...res, ok });
   await ctx.close();

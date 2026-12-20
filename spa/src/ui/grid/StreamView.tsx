@@ -253,7 +253,7 @@ export default function StreamView({
   //  a hovering S-Pen switches it to direct), and the cursor refs feed the
   //  overlays. Emitted button-0
   //  rides pressedButtonsRef so releaseHeldButtons flushes any latched drag.
-  const touch = useTouchControl({ pointerRel, controlRef, pressedButtonsRef, lastGuestRef, gestureRef, stageRef, presentAspect: present });
+  const touch = useTouchControl({ pointerRel, directTouch: device?.touch === 'stream', controlRef, pressedButtonsRef, lastGuestRef, gestureRef, stageRef, presentAspect: present });
 
   const exit = useCallback(() => {
     if (window.isSecureContext) {
