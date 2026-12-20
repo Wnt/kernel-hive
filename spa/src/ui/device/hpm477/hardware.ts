@@ -37,7 +37,7 @@ export function m477PortFlags(state: M477State | null, pages: M477Pages | null, 
       if (name !== s.when) f[name] = !!f[s.when] && !!f[API[s.call].needs ?? 'always'];
     }
   }
-  return { ...f, ...m477ServiceFlags(state as (M477State & M477Service) | null) };
+  return { ...f, ...m477ServiceFlags(state as (M477State & M477Service) | null), svcPrintFailed: !!ui.printFailed };
 }
 
 export function createM477Hardware({ base, fetchFn, pollMs = 1300 }: PortOptions): DeviceHardware {
@@ -95,8 +95,10 @@ export function createM477Hardware({ base, fetchFn, pollMs = 1300 }: PortOptions
       if (action.call === 'print') {      // a canned document: its bytes, not JSON
         const doc = M477_DOCUMENTS.find((d) => d.id === action.body?.doc);
         if (!doc) return;
+        ui.printFailed = false;
+        const failed = () => { ui.printFailed = true; publish(); };
         void call(api.path, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: doc.ps })
-          .then(refresh, () => {});
+          .then((r) => { if (!r.ok) failed(); else publish(); return refresh(); }, failed);
         return;
       }
       void call(api.path, {

@@ -91,3 +91,4 @@
 .dev-svc .dev-svc-btn[aria-pressed='true'] { background: var(--dev-down); font-weight: 700; }
 .dev-svc .dev-svc-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .dev-svc .dev-svc-btn:focus-visible { outline: 2px dashed var(--dev-ink); outline-offset: 2px; }
+.dev-svc .dev-svc-error { margin: 4px 0 0; color: #b42318; font-weight: 700; }
