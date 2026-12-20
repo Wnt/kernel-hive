@@ -261,6 +261,9 @@ FX!32 has translated.) Evidence and the FX!32 inventory:
 ## Rollback
 
 - Station off: `systemctl stop streamhost@w2kalpha` (ExecStop kills by pidfile).
+- Printer golden (2026-12-20): the pre-printer set is kept as
+  `assets/w2kalpha/{nt.img,golden.axp,rom}.bak-preprint-20261220`. Restoring it
+  is three `mv`s over the live set and a station restart.
 - Checkpoint: `rm assets/w2kalpha/golden.axp` → the launcher cold-boots (put
   `SH_IDLE_PAUSE_WARMUP_SECS` back to 120 if that becomes permanent). No
   pre-instant-restore copies of the binary, disk, ROM or station files are
@@ -271,6 +274,63 @@ FX!32 has translated.) Evidence and the FX!32 inventory:
 - Registry: set `enabled: false`, regenerate, republish the runtime manifests
   (three documents: `serve/tiles.json`, `webroot/gallery-manifest.json`,
   `serve/golden-manifest.json`).
+
+## Printing to hpm477
+
+The golden carries a network printer, **"HP Color LaserJet MFP M477
+(retronet)"**, set as the default: a visitor prints from any app's File ▸ Print
+(Notepad's Ctrl+P is the quickest) and the sheet lands in the output bin of the
+emulated [`hpm477`](hpm477.md) at `10.99.0.50`.
+
+| | |
+|---|---|
+| Port | Standard TCP/IP Port `IP_10.99.0.50`, **RAW 9100**, SNMP off |
+| Driver | in-box **"HP Color LaserJet PS"** from `ntprint.inf` (Alpha `PSCRIPT5.DLL` + `HP__CLJ1.PPD` out of `Driver Cache\alpha\driver.cab`, no media needed) |
+| Job | PJL `ENTER LANGUAGE=POSTSCRIPT` + PostScript 3 from Pscript 5.0 |
+| Proven | 2026-12-20: a Notepad page printed live, then again after a restore of the new golden, both in the bin |
+
+RC2 has no `prnport.vbs` (`reg.exe` neither), so the recipe makes the port in
+the registry and lets `printui.dll` do the rest. It was typed into an
+interactive `cmd` window through the visitor input path
+(`scripts/dev/station-drive.py`), with the `.reg` file shown on screen and
+checked before the import:
+
+```
+>C:\p.reg echo REGEDIT4
+>>C:\p.reg echo.
+>>C:\p.reg echo [HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Print\Monitors\Standard TCP/IP Port\Ports\IP_10.99.0.50]
+>>C:\p.reg echo "Protocol"=dword:00000001
+>>C:\p.reg echo "Version"=dword:00000001
+>>C:\p.reg echo "HostName"=""
+>>C:\p.reg echo "IPAddress"="10.99.0.50"
+>>C:\p.reg echo "HWAddress"=""
+>>C:\p.reg echo "PortNumber"=dword:0000238c
+>>C:\p.reg echo "SNMP Community"="public"
+>>C:\p.reg echo "SNMP Enabled"=dword:00000000
+>>C:\p.reg echo "SNMP Index"=dword:00000001
+regedit /s C:\p.reg & net stop spooler & net start spooler
+start /wait rundll32 printui.dll,PrintUIEntry /if /b "HP Color LaserJet MFP M477 (retronet)" /f %windir%\inf\ntprint.inf /r "IP_10.99.0.50" /m "HP Color LaserJet PS"
+start /wait rundll32 printui.dll,PrintUIEntry /y /n "HP Color LaserJet MFP M477 (retronet)"
+del C:\p.reg & exit
+```
+
+The `printui /if` step takes about five minutes on the emulated Alpha. Then
+the live station was baked with the serial bake (below).
+
+Traps found on the way:
+
+- **Do not script this over the telnet channel.** The W2K telnet server's
+  console drops an immediately repeated keystroke (`WINNT` arrived as `WINT`,
+  `>>` as `>`), which silently corrupts the `.reg` file. It also runs commands
+  in a non-interactive session, where `printui /if` hangs.
+- **The `/y` default lands in the interactive user's hive.** The telnet login
+  is a different profile, so `HKCU\...\Windows\Device` read over `labctl exec`
+  is empty even when the default is set. Check the print dialog instead.
+- A clone on its own veth needs `ethtool -K <veth> tx off rx off` on both ends,
+  as `rn-tapnet.sh` does. Without it the pcap NIC passes ICMP but drops every
+  TCP SYN, because checksums are left to an offload that never happens.
+- Each restore makes ICQ reconnect, and HiveBot then opens a message window.
+  That comes from the bot, not from the golden.
 
 ## Checkpoint restore
 
@@ -296,6 +356,24 @@ station:
    `mv` into place so a running es40 never has its mapped binary/image
    truncated — keeping `.bak-<reason>-<date>` copies of what you replace.
 4. Restart the station and re-run the verification list above.
+
+**Baking the RUNNING live station** (a scene that needs the real retronet, such
+as ICQ signed in or a print queue proven against `hpm477`): use
+[`scripts/dev/es40-serial-bake.py`](../../scripts/dev/es40-serial-bake.py)
+`w2kalpha` on the box. It is the same option 5, reached by borrowing pumps.py's
+serial0 socket with `pidfd_getfd(2)`, and it hard-links every file es40 writes
+into `stations/w2kalpha/bakehold/` before the save so the relaunch's
+`rm -rf work` cannot take them. Copy that set out, **prove the restore on a
+namespaced clone**, then stage it as in step 3.
+
+**Never bake with the ctlsock `SAVEST` verb.** It runs `SaveState` from the gui
+thread while the CPU thread keeps executing, so the ~5 s save tears guest
+memory. Measured 2026-12-20 on the live station: of five `SAVEST` bakes (each
+with the disk copied under `SIGSTOP` the instant the verb acked), four restored
+to **STOP 0x19 BAD_POOL_HEADER** and the fifth restored to a desktop that hung
+within seconds (no ping, keyboard buffer full). The serial bake of the same
+scene restored cleanly and printed. The 2026-08-24 ICQ golden was baked with
+`SAVEST` and happened to survive.
 
 Restore is ~1.5 s of actual work; the launcher's `ES40_RESTORE` also makes es40
 skip the ~30 s SRM decompress (the console it inflates is overwritten by the

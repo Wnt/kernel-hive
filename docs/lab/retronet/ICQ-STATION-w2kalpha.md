@@ -421,7 +421,14 @@ is not reachable on a running station**: `pumps.py` owns the first connection to
 es40's serial listener and only ever reads, and es40 keeps writing to that first
 socket, so a second client to port 21964 gets no menu output and killing the pump
 does not hand the port over. Baking a *live* station therefore used the ctlsock
-instead, with the pairing enforced by hand:
+instead, with the pairing enforced by hand. **Do not repeat this.** `SAVEST`
+saves while the CPU thread keeps running, so the memory image is torn. Four of
+five re-runs on 2026-12-20 restored to STOP 0x19, and the fifth hung seconds
+after it restored. This golden survived by luck. Bake a live station with
+`scripts/dev/es40-serial-bake.py`, which reaches the serial menu's option 5
+through the pump's own socket (see
+[`docs/guests/w2kalpha.md`](../../guests/w2kalpha.md#checkpoint-restore)).
+What was done in 2026-08:
 
 1. `SAVEST <work>/golden-new.axp` over `ctl.sock` (hold the connection).
 2. **`SIGSTOP` the es40 pid the instant the ack returns** — the ack means
