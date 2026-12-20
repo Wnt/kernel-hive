@@ -30,6 +30,12 @@ WHERE. The upstream port is read, per request, from the station's row in the
 signaling document (`tiles.json`, the same file `/signal/<tile>.json` reads):
 `mfpPort`. `DEFAULT_PORTS` backs it for a station whose registry row does not
 carry the field yet. The host is always 127.0.0.1.
+
+PRINT. A unit on the retronet (its registry `retronet.planes` lists `print`) has no
+raw-9100 forward in its front end, so `api/print` goes to the printer itself:
+TCP to `printAddr:9100` (emitted into tiles.json by the generator), the validated
+bytes, a half-close, and 202. A unit without `printAddr` still goes through its
+front end.
 """
 
 from __future__ import annotations
@@ -39,6 +45,7 @@ import hashlib
 import http.client
 import json
 import re
+import socket
 import threading
 import time
 
@@ -58,6 +65,7 @@ JSON_CAP = 1024  # a validated body is a handful of small keys
 PRINT_CAP = 4 << 20  # raw printer data (PostScript/PCL/PCLm...)
 RESPONSE_CAPS = {"json": 256 << 10, "png": 16 << 20}
 UPSTREAM_TIMEOUT = 15.0
+PRINT_PORT = 9100
 
 # Keys of the front end (frontend.py DOORS / KEYS / JAM_*) — mirrored, not imported.
 KEYS = ("back", "home", "help", "key2", "key4")
@@ -257,6 +265,19 @@ def _port_for(station, tiles):
     return port if type(port) is int and 1024 <= port <= 65535 else None
 
 
+def _print_addr(station, tiles):
+    """The retronet address of a unit whose print plane is reachable directly (tiles.json `printAddr`)."""
+    addr = (tiles.get(station) or {}).get("printAddr")
+    return addr if isinstance(addr, str) and re.fullmatch(r"\d{1,3}(\.\d{1,3}){3}", addr) else None
+
+
+def _send_raw(addr, data):
+    """Raw printer data to the unit's own port 9100, then half-close: the unit takes the job as `nc` would."""
+    with socket.create_connection((addr, PRINT_PORT), timeout=UPSTREAM_TIMEOUT) as s:
+        s.sendall(data)
+        s.shutdown(socket.SHUT_WR)
+
+
 def _fetch(port, method, upstream_path, body=None, ctype="json"):
     """One bounded request to the unit's front end -> (status, bytes)."""
     conn = http.client.HTTPConnection("127.0.0.1", port, timeout=UPSTREAM_TIMEOUT)
@@ -321,7 +342,8 @@ def dispatch(handler, path, method, auth, session_token, tiles_loader, buckets=N
     who, err = _who(handler, auth, session_token)
     if err:
         return _reply(handler, *err)
-    port = _port_for(station, tiles_loader())
+    tiles = tiles_loader()
+    port = _port_for(station, tiles)
     if port is None:
         return _reply(handler, 404, {"error": "no hardware plane for this station"})
     span = tracing.current()
@@ -354,6 +376,13 @@ def dispatch(handler, path, method, auth, session_token, tiles_loader, buckets=N
         if err:
             return _reply(handler, *err)
         payload, ctype = raw, "raw"
+        addr = _print_addr(station, tiles)
+        if addr:  # on the retronet: the front end has no raw forward, so go to the printer's own port
+            try:
+                _send_raw(addr, raw)
+            except OSError:
+                return _reply(handler, 502, {"error": "the printer's print port is not answering"})
+            return _reply(handler, 202, {"accepted": len(raw)})
     else:
         body, err = handler.read_json_body(JSON_CAP)
         if err:

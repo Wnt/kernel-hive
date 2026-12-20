@@ -183,6 +183,20 @@ describe('HP M477 printer service (every feature, every visitor)', () => {
     expect(await sent({ doc: 'nope' }, 'print')).toEqual([]);
   });
 
+  it('says so when the printer does not take a document', async () => {
+    const fetchFn = vi.fn(async () => ({ ok: false, status: 502, json: async () => ({}) }) as Response) as unknown as typeof fetch;
+    const port = createM477Hardware({ base: '/mfp/hpm477', fetchFn });
+    expect(port.snapshot().svcPrintFailed).toBe(false);
+    port.act({ call: 'print', body: { doc: 'hello' } });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(port.snapshot().svcPrintFailed).toBe(true);
+    const ok = vi.fn(async () => ({ ok: true, json: async () => ({}) }) as Response) as unknown as typeof fetch;
+    const port2 = createM477Hardware({ base: '/mfp/hpm477', fetchFn: ok });
+    port2.act({ call: 'print', body: { doc: 'hello' } });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(port2.snapshot().svcPrintFailed).toBe(false);
+  });
+
   it('keeps the documents small and the jam table to kinds the route knows', () => {
     for (const d of M477_DOCUMENTS) {
       expect(d.ps.startsWith('%!PS')).toBe(true);

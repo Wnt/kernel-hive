@@ -360,7 +360,11 @@ controls (including power, jam, supplies, snmp) 2/s (burst 8), print and scan
 0.2/s (burst 3 and 2), print bodies capped at 4 MiB; beyond that, 429 with
 `Retry-After`. The upstream is `127.0.0.1:<mfpPort>` from the station's row in
 `tiles.json` (the file `/signal/<id>.json` reads); `hpm477` defaults to 31477
-until its registry row carries the field. Tests: `scripts/test_mfp_route.py`.
+until its registry row carries the field. `api/print` on a station whose
+registry `retronet.planes` lists `print` does not use the front end (it has no raw
+forward there): the route opens TCP to `printAddr`:9100 (the retronet address, emitted
+into `tiles.json` by the generator), sends the validated bytes, half-closes, and
+answers 202. Tests: `scripts/test_mfp_route.py`.
 
 ## Known limits
 

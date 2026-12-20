@@ -46,6 +46,11 @@ export function ServicePanel({ flags, act }: { flags: DeviceFlags; act: (a: Devi
             <Btn key={d.id} label={d.label} disabled={!live} on={() => act({ call: 'print', body: { doc: d.id } })} />
           ))}
         </div>
+        {flags.svcPrintFailed && (
+          <p className="dev-svc-error" role="alert">
+            The printer did not take the document. Its print port may be unreachable from here; try again later.
+          </p>
+        )}
       </fieldset>
 
       <fieldset>

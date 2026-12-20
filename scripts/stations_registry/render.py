@@ -370,6 +370,11 @@ def rendered() -> OrderedDict[str, bytes]:
         }
         if row.get("mfp"):  # the hardware plane's loopback upstream, for the /mfp/<station>/ route
             signal[row["id"]]["mfpPort"] = row["mfp"]["port"]
+            rn = row.get("retronet") or {}
+            if "print" in (rn.get("planes") or []) and rn.get("address"):
+                # a unit on the retronet has no raw-9100 forward in its front end: /mfp/.../api/print
+                # opens TCP to the unit's own print port here instead (scripts/serve/mfp_route.py)
+                signal[row["id"]]["printAddr"] = rn["address"]
     out["tiles.json"] = (json.dumps(signal, indent=2, ensure_ascii=False) + "\n").encode()
 
     golden = OrderedDict(
