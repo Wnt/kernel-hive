@@ -79,9 +79,12 @@ export function isDebugToggle(e: KeyboardEvent): boolean {
 // control the same way reproduced the identical shape on the device page.
 export function isTypingField(t: EventTarget | null): boolean {
   const el = t as HTMLElement | null;
-  if (!el || el.classList?.contains(DEVICE_KEY_INPUT_CLASS)) return false;
-  // A modal that owns the keyboard while it is open (the hpm477 sheet viewer).
+  if (!el) return false;
+  // A modal that owns the keyboard while it is open (the hpm477 sheet viewer),
+  // or page controls that do (a device drawing's view switcher and service
+  // page): whatever control inside has focus, even one styled as a drawn key.
   if (el.closest?.('[data-key-owner]')) return true;
+  if (el.classList?.contains(DEVICE_KEY_INPUT_CLASS)) return false;
   return el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable;
 }
 

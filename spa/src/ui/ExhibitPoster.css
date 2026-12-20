@@ -275,3 +275,43 @@
 @keyframes exhibit-poster-rise {
   from { transform: translateY(16px); }
 }
+
+/* A spec sheet in the essay (poster pipe table, ui/posterBlocks.tsx). It
+   scrolls sideways inside its own box on a narrow phone rather than widening
+   the poster. */
+.exhibit-poster-table-wrap {
+  margin: 1.4em 0 1.8em;
+  overflow-x: auto;
+}
+
+.exhibit-poster-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.exhibit-poster-table th,
+.exhibit-poster-table td {
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--poster-accent) 22%, transparent);
+  text-align: left;
+  vertical-align: top;
+}
+
+.exhibit-poster-table thead th {
+  color: color-mix(in srgb, var(--poster-accent) 78%, var(--poster-ink));
+  border-bottom-width: 2px;
+  font: 700 10px/1.2 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.exhibit-poster-table tbody th {
+  width: 26%;
+  min-width: 7em;
+  color: color-mix(in srgb, var(--poster-accent) 78%, var(--poster-ink));
+  font: 700 11px/1.5 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}

@@ -125,10 +125,16 @@ export interface DeviceDrawing {
    *  output bin, a phone cord): each press asks the station's hardware port
    *  for an ACTION instead of sending a keysym. Order is paint order. */
   parts?: DevicePart[];
-  /** A control panel for features that have no place on the drawing (the
-   *  hpm477 "Printer service"): shown beside it, given the hardware flags and
-   *  the action sender. */
+  /** A page of controls for features that have no place on the drawing (the
+   *  hpm477 "Printer service"): the content of a view without a `box`, given
+   *  the hardware flags and the action sender. */
   Service?: ComponentType<{ flags: DeviceFlags; act: (a: DeviceAction) => void; hardware?: DeviceHardware }>;
+  /** Separate views of the device (front, back, service), shown one at a time
+   *  behind a view switcher; the first is the default. Absent: the whole
+   *  drawing is one view. */
+  views?: DeviceView[];
+  /** Small controls in the view switcher's bar (the hpm477 "Printed pages"). */
+  Tools?: ComponentType<{ hardware: DeviceHardware }>;
   /** A layer over the whole stage, opened by the hardware port (the hpm477
    *  printed-sheet viewer). Rendered once, outside the drawing's layout. */
   Overlay?: ComponentType<{ hardware: DeviceHardware }>;
@@ -137,6 +143,27 @@ export interface DeviceDrawing {
    *  reads the hardware flags it is given and shows the layers that hold. */
   Outline: ComponentType<{ flags?: DeviceFlags }>;
 }
+
+/** One view of a device with several (DeviceStage shows one at a time).
+ *  - with `box` and `screen`: the region of the drawing with the live picture
+ *    in it, and every key and part that lies in the region;
+ *  - with `box` only: another side of the device (its parts, no picture: the
+ *    picture is then a small read-only thumbnail under it);
+ *  - without `box`: the drawing's Service page (picture thumbnail likewise). */
+export interface DeviceView {
+  id: string;
+  /** The switcher's label ("Front"). */
+  label: string;
+  box?: Box;
+  /** The live picture (`DeviceDrawing.screen`, which must lie inside `box`) is in this view. */
+  screen?: boolean;
+  /** A closer look at part of this view (the control panel), offered as a toggle. */
+  zoom?: { label: string; box: Box };
+}
+
+/** DOM ids of a view's tab and panel (DeviceViewBar / DeviceStage). */
+export const viewTabId = (base: string, id: string) => `${base}-tab-${id}`;
+export const viewPanelId = (base: string, id: string) => `${base}-panel-${id}`;
 
 // ----------------------------------------------------------------------------
 //  HARDWARE PARTS — controls with an action, and the state behind them
@@ -179,6 +206,9 @@ export interface DevicePart {
   states: DevicePartState[];
   /** A flag that asks the visitor to handle this part (a jam behind the door). */
   attention?: string;
+  /** The view (DeviceView id) the part belongs to, for a drawing with views:
+   *  it is offered there only. Absent: in any view whose region it lies in. */
+  view?: string;
 }
 
 /** The station's hardware behind one small port: the live flags and the

@@ -2,8 +2,9 @@
 //  SheetViewer — the printed sheets, looked at
 //  ---------------------------------------------------------------------------
 //  An accessible modal over the stage. Opened by the output bin (the sheets
-//  the visitor just took) or by the "Printed pages" list (every sheet the unit
-//  printed since its last start). One sheet at a time, newest first; the two
+//  the visitor just took) or by the "Printed pages" button (every sheet the
+//  unit printed since its last start, with a strip of them all that marks the
+//  ones still in the bin). One sheet at a time, newest first; the two
 //  sides of a duplex sheet sit side by side as ONE sheet; every page has a
 //  Download link. While it is open it owns the keyboard (data-key-owner), so
 //  arrows and Tab never reach the guest; Escape closes it on key-up, because
@@ -73,6 +74,24 @@ export function SheetViewer({ hardware }: { hardware: DeviceHardware }) {
           {sheetCaption(sheet, at, sheets.length)}
           {sheet.sender ? ` — sent by ${sheet.sender}` : ''}
         </p>
+        {reason === 'list' && sheets.length > 1 && (
+          <ul className="sheet-strip" aria-label="Every printed sheet, newest first" data-testid="m477-printed-list">
+            {sheets.map((s, i) => (
+              <li key={s.key}>
+                <button
+                  type="button"
+                  className="sheet-thumb"
+                  aria-current={i === at}
+                  onClick={() => go(i)}
+                  aria-label={`${sheetCaption(s, i, sheets.length)}${s.inBin ? ', in the output bin' : ''}`}
+                >
+                  <img src={s.pages[0].url} alt="" loading="lazy" width={54} height={76} />
+                  {s.inBin && <span className="sheet-badge">In bin</span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
         <div className="sheet-pages">
           {sheet.pages.map((p) => (
             <figure key={p.serial} className="sheet-page">

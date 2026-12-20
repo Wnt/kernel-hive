@@ -106,10 +106,27 @@ recapture() {
     echo "checkpoint: HPM477_CHECKPOINT is empty for $ID" >&2
     return 2
   }
-  echo "checkpoint: cold-booting $ID" >&2
-  touch "$COLD_NEXT"
-  restart_station
-  wait_responsive 400 || return 1
+  # A cold boot under a loaded box can end in the firmware's "49 Service Error /
+  # Turn off then on" (live, 2026-12-20, load ~26: Ready, then the guest at 0.014
+  # of real time and never responsive). The cure is the one on the panel: power
+  # it off and on, i.e. cold-boot again. Never capture that scene (the home-screen
+  # check below refuses it as well).
+  local try ok=""
+  for try in $(seq 1 "${HPM477_CK_TRIES:-3}"); do
+    echo "checkpoint: cold-booting $ID (try $try)" >&2
+    touch "$COLD_NEXT"
+    restart_station
+    if wait_responsive "${HPM477_CK_RESPONSIVE_S:-240}"; then
+      ok=1
+      break
+    fi
+    api screen.png >"/run/kh-$ID.ck-not-responsive-$try.png" 2>/dev/null || true
+    echo "checkpoint: try $try: not responsive (a 49 Service Error? the panel: /run/kh-$ID.ck-not-responsive-$try.png, kept: the next launch replaces the unit dir); power-cycling" >&2
+  done
+  [ -n "$ok" ] || {
+    echo "checkpoint: REFUSED: no cold boot turned responsive in ${HPM477_CK_TRIES:-3} tries; the station keeps its old checkpoint" >&2
+    return 1
+  }
   if [ -n "$(python3 -c 'import json,sys
 d=json.load(open(sys.argv[1])); print(1 if d.get("resumed_from") else "")' "$STATE/unit/live/state.json")" ]; then
     echo "checkpoint: the unit resumed instead of cold-booting; refusing" >&2

@@ -71,6 +71,7 @@ describe('scanner answers', () => {
     expect(s[0].images).toHaveLength(3);
     expect(s[0].what).toBe('3 sheets');
     expect(scanCaption(s[1])).toBe('Scan 1, from the glass (chart): 1 image, 75 dpi, grey');
+    expect(scanCaption(s[1], readLibrary(LIB, B))).toBe('Scan 1, from the glass (A bar chart): 1 image, 75 dpi, grey');
     expect(scanCaption(s[0])).toBe('Scan 2, from the feeder (3 sheets): 3 images, 200 dpi');
   });
 
