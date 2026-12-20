@@ -80,6 +80,8 @@ export function isDebugToggle(e: KeyboardEvent): boolean {
 export function isTypingField(t: EventTarget | null): boolean {
   const el = t as HTMLElement | null;
   if (!el || el.classList?.contains(DEVICE_KEY_INPUT_CLASS)) return false;
+  // A modal that owns the keyboard while it is open (the hpm477 sheet viewer).
+  if (el.closest?.('[data-key-owner]')) return true;
   return el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable;
 }
 

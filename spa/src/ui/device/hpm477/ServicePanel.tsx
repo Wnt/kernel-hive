@@ -10,8 +10,10 @@
 //  (hardware.ts) sends them.
 // ============================================================================
 
-import { DEVICE_KEY_INPUT_CLASS, type DeviceAction, type DeviceFlags } from '../deviceTypes';
+import { DEVICE_KEY_INPUT_CLASS, type DeviceAction, type DeviceFlags, type DeviceHardware } from '../deviceTypes';
 import { M477_DOCUMENTS } from './documents';
+import { sheetCaption } from './sheets';
+import { useSheets } from './useSheets';
 import { JAM_CHOICES, PHONE_CHOICES, SCAN_CHOICES, SUPPLY_CHOICES } from './service';
 
 const CLS = `${DEVICE_KEY_INPUT_CLASS} dev-svc-btn`;
@@ -32,8 +34,11 @@ function Btn({ label, on, disabled, pressed, title }: {
   );
 }
 
-export function ServicePanel({ flags, act }: { flags: DeviceFlags; act: (a: DeviceAction) => void }) {
+export function ServicePanel({ flags, act, hardware }: {
+  flags: DeviceFlags; act: (a: DeviceAction) => void; hardware?: DeviceHardware;
+}) {
   const live = !!flags.svcRunning;
+  const [{ listing }, sheets] = useSheets(hardware);
   return (
     <section className="dev-svc" aria-label="Printer service" data-testid="m477-service">
       <h2>Printer service</h2>
@@ -50,6 +55,35 @@ export function ServicePanel({ flags, act }: { flags: DeviceFlags; act: (a: Devi
           <p className="dev-svc-error" role="alert">
             The printer did not take the document. Its print port may be unreachable from here; try again later.
           </p>
+        )}
+      </fieldset>
+
+      <fieldset>
+        <legend>Printed pages</legend>
+        {listing.length === 0 ? (
+          <p className="dev-svc-note">Nothing has been printed since the printer last started.</p>
+        ) : (
+          <>
+            <p className="dev-svc-note">
+              Everything printed since the printer last started, newest first. Pages still in the output bin are marked.
+            </p>
+            <ul className="dev-svc-sheets" data-testid="m477-printed-list">
+              {listing.map((s, i) => (
+                <li key={s.key}>
+                  <button
+                    type="button"
+                    className={`${DEVICE_KEY_INPUT_CLASS} dev-svc-thumb`}
+                    onClick={() => sheets.open(listing, i, 'list')}
+                    aria-label={`Open ${sheetCaption(s, i, listing.length).toLowerCase()}${s.inBin ? ', in the output bin' : ''}`}
+                  >
+                    <img src={s.pages[0].url} alt="" loading="lazy" width={60} height={85} />
+                    {s.pages.length > 1 && <span className="dev-svc-badge">2 sides</span>}
+                    {s.inBin && <span className="dev-svc-badge dev-svc-inbin">In bin</span>}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </fieldset>
 

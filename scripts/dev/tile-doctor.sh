@@ -114,7 +114,8 @@ for pair in \
   "spa/src/scene/machineIdentity.ts:exhibit identity (build-only type check!)"; do
   f="${pair%%:*}"
   what="${pair#*:}"
-  if grep -qE "^\s+$TILE:" "$REPO/$f"; then ok "$what"; else bad "$what" "add '$TILE' to $f"; fi
+  # The scene tables are sharded (assembliesByTile.4.ts …): look in every shard.
+  if grep -qsE "^\s+$TILE:" "$REPO/$f" "$REPO/${f%.ts}".[0-9]*.ts; then ok "$what"; else bad "$what" "add '$TILE' to $f (or its open shard)"; fi
 done
 
 echo
