@@ -109,6 +109,10 @@ export interface DeviceDrawing {
   touch?: 'hardware' | 'stream';
   /** The panel's own pixel size, for `touch: 'hardware'`. */
   screenPixels?: { w: number; h: number };
+  /** The screen takes no pointer until the hardware port publishes `flag`
+   *  (deviceScreenGate.ts); meanwhile it is covered, and shows `label` while
+   *  `starting` holds (a device that is off just stays dark). */
+  screenReady?: { flag: string; starting: string; label: string };
   viewBox: { w: number; h: number };
   /** Where the live picture goes, in viewBox units. Its aspect must equal the
    *  stream's (test-enforced per drawing) so the picture fills it exactly. */

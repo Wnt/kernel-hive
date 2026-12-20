@@ -34,8 +34,9 @@ JOBS="${JOBS:-8}"
 NICE_LEVEL="${NICE_LEVEL:-19}"
 TARBALL_SHA256=2ec793f6eb71425797906837e05f7539df2ba580810d5bcfcbb06f2dc9b07458
 WHEEL_SHA256=708e7481cc80179af0e556bbf0cc00b8444c7321e2700b8d8580231d13017248
-# main25 = patches 0001-0136; sha256 of `cat patches/*.patch` (the project's patches_sha256)
-PATCHES_SHA256="${PATCHES_SHA256:-b1f9eba1f561c4e14c7a3abc629a517a883f9a1b0c7ec29ff3e10604eea23131}"
+# patches 0001-0139 (main25 0001-0136 + E3 0137-0139, delivery station-2 2026-12-20);
+# sha256 of `cat patches/*.patch` (the project's patches_sha256)
+PATCHES_SHA256="${PATCHES_SHA256:-f0dc02daa646a2344577e1ff4579b816318565e6ab85c6c5d123e6ae7158ce05}"
 
 echo "$TARBALL_SHA256  $IN/qemu-11.1.4.tar.xz" | sha256sum -c -
 echo "$WHEEL_SHA256  $IN/wheel-0.45.1-py3-none-any.whl" | sha256sum -c -

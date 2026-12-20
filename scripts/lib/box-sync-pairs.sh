@@ -414,11 +414,6 @@ box_sync_load_pairs() {
   for f in ensure-station-qemu.sh stop-station-qemu.sh ensure-station-x11.sh stop-station-x11.sh; do
     box_sync_add_pair "streamhost-scripts/$f" "streamhost/scripts/$f" "$BOX_ROOT/build/streamhost/scripts/$f" exact repo
   done
-  # A launcher's QEMU wrapper (hpm477's qemu-exec.sh) lives beside it.
-  while IFS= read -r path; do
-    rel="${path#streamhost/stations/}"
-    box_sync_add_pair "launcher/$rel" "$path" "$BOX_ROOT/stations/$rel" exact repo
-  done < <(git -C "$REPO" ls-files 'streamhost/stations/*/qemu-exec.sh' | sort)
 
   # Registry tree union: box-only and repo-only allowed files must be visible as
   # MISSING rather than silently omitted. "Allowed source files" is the same

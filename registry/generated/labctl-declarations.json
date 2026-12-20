@@ -707,7 +707,7 @@
     "hpm477": {
       "dir": "/data/vms/streamhost/stations/hpm477",
       "qmp": "/data/vms/streamhost/stations/hpm477/qmp.sock",
-      "pointer_mode": "none",
+      "pointer_mode": "abs",
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
@@ -720,7 +720,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54227,
-      "notes": "A PRINTER, not a computer: the HP Color LaserJet Pro MFP M477fdw's own firmware (build 20201022) on the emulator project's patched QEMU (11.1.4 + patches 0001-0136 'main25', machine hp-neptune, TCG, 1 vCPU), box-local, run as an unprivileged user under -sandbox on. TWO PLANES: the 480x272 touch-panel LCD is an ordinary QEMU graphic console (SH_CAPTURE=qemu over -display dbus,p2p=on; `labctl shot hpm477` is a QMP screendump of it); everything else (doors, trays, paper, jams, the output bin and its page images, the panel's soft keys and -- until the emulator's E3 lands -- touch itself) is the front end's HTTP API on 127.0.0.1:31477 (SH_MFP_PORT, registry mfp.port), reached from the browser through the gated /mfp/hpm477/ route. The daemon has NO pointer and no keys (SH_INPUT_BACKEND=disabled), so `labctl abs/click/key/type` reach nothing: drive the panel with POST http://127.0.0.1:31477/api/touch {\"x\",\"y\"} and /api/key {\"key\":\"back|home|help\"} on labhost, and read the result from the framebuffer. No exec channel. ALWAYS ON (SH_IDLE_PAUSE_SECS=0): other stations print to it while nobody watches. Reset = restart (cold boot from the seed unit, ~1 min + a ~2 min slow window). See docs/guests/hpm477.md."
+      "notes": "A PRINTER, not a computer: the HP Color LaserJet Pro MFP M477fdw's own firmware (build 20201022) on the emulator project's patched QEMU (11.1.4 + patches 0001-0139, 'main25' + E3, machine hp-neptune, TCG, 1 vCPU), box-local, run as an unprivileged user under -sandbox on. TWO PLANES: the 480x272 touch-panel LCD is an ordinary QEMU graphic console and an absolute pointer of QEMU's input layer (-global hp-neptune-panel.abs-input=on): SH_CAPTURE=qemu over -display dbus,p2p=on, SH_INPUT_BACKEND=dbus-abs, so `labctl abs X Y` / `labctl click` (button 0) is a touch at that panel pixel and `labctl shot hpm477` is a QMP screendump; moves while pressed are a drag, hover does nothing. Everything else (doors, trays, paper, jams, the output bin and its page images, the panel's Back/Home/Help keys) is the front end's HTTP API on 127.0.0.1:31477 (SH_MFP_PORT, registry mfp.port), reached from the browser through the gated /mfp/hpm477/ route; POST /api/key {\"key\":\"back|home|help\"} and /api/touch {\"x\",\"y\"} still work on labhost. No keyboard, no exec channel. ALWAYS ON (SH_IDLE_PAUSE_SECS=0): other stations print to it while nobody watches. Reset = restart (cold boot from the seed unit; Ready ~35 s, then /api/state.responsive turns true ~60-75 s later). See docs/guests/hpm477.md."
     },
     "hpuxvue": {
       "dir": "/data/vms/streamhost/stations/hpuxvue",

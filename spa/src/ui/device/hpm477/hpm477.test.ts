@@ -106,6 +106,21 @@ describe('HP M477 device drawing', () => {
     expect(on['doorClosed&running']).toBe(true);
     expect(m477Offer('lidClosed', 'ui')).toBe('lidClosed');
   });
+
+  it('takes touch on the stream, and only once the unit keeps up (starting until then)', () => {
+    expect(HPM477_DRAWING.touch).toBe('stream');
+    const gate = HPM477_DRAWING.screenReady!;
+    const at = (s: M477State | null) => m477PortFlags(s, null, {});
+    for (const [s, ready, starting] of [
+      [null, false, false],
+      [{ phase: 'booting', power: 'starting' }, false, true],
+      [{ phase: 'ready', power: 'on', responsive: false }, false, true],
+      [{ phase: 'ready', power: 'on', responsive: true }, true, false],
+      [{ phase: 'off', power: 'off' }, false, false],
+    ] as [M477State | null, boolean, boolean][]) {
+      expect([at(s)[gate.flag], at(s)[gate.starting]]).toEqual([ready, starting]);
+    }
+  });
 });
 
 describe('HP M477 hardware port', () => {

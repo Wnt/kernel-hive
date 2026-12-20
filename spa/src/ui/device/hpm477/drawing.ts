@@ -50,10 +50,13 @@ const PARTS: DevicePart[] = model.controls
 export const HPM477_DRAWING: DeviceDrawing = {
   id: 'hpm477',
   name: model.name,
-  // Interim: the panel model has no absolute-pointer handler behind the
-  // stream yet, so a tap/swipe on the screen is `POST api/touch`. Set to
-  // 'stream' when the stream's own pointer reaches the panel.
-  touch: 'hardware',
+  // The panel is an absolute pointer of the emulator (hp-neptune-panel
+  // abs-input): a tap or drag on the screen rides the stream's own pointer.
+  touch: 'stream',
+  // Ready is not usable yet: for about a minute after it the firmware is
+  // still computing and a touch takes seconds. The front end's
+  // `/api/state.responsive` says when it keeps up (hardware.ts).
+  screenReady: { flag: 'panelResponsive', starting: 'panelStarting', label: 'Starting…' },
   screenPixels: model.screen.pixels,
   viewBox: { w: LAYOUT.w, h: LAYOUT.h },
   // The 4.3-inch touch screen: 480 x 272 pixels, drawn at exactly that aspect.

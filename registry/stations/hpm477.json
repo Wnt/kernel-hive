@@ -10,7 +10,7 @@
   "labctl": {
    "dir": "/data/vms/streamhost/stations/hpm477",
    "qmp": "/data/vms/streamhost/stations/hpm477/qmp.sock",
-   "pointer_mode": "none",
+   "pointer_mode": "abs",
    "warpd_port": null,
    "warpd_addr": null,
    "ssh_port": null,
@@ -20,13 +20,13 @@
    "exec_key": null,
    "console": "fb",
    "udp_port": 54227,
-   "notes": "A PRINTER, not a computer: the HP Color LaserJet Pro MFP M477fdw's own firmware (build 20201022) on the emulator project's patched QEMU (11.1.4 + patches 0001-0136 'main25', machine hp-neptune, TCG, 1 vCPU), box-local, run as an unprivileged user under -sandbox on. TWO PLANES: the 480x272 touch-panel LCD is an ordinary QEMU graphic console (SH_CAPTURE=qemu over -display dbus,p2p=on; `labctl shot hpm477` is a QMP screendump of it); everything else (doors, trays, paper, jams, the output bin and its page images, the panel's soft keys and -- until the emulator's E3 lands -- touch itself) is the front end's HTTP API on 127.0.0.1:31477 (SH_MFP_PORT, registry mfp.port), reached from the browser through the gated /mfp/hpm477/ route. The daemon has NO pointer and no keys (SH_INPUT_BACKEND=disabled), so `labctl abs/click/key/type` reach nothing: drive the panel with POST http://127.0.0.1:31477/api/touch {\"x\",\"y\"} and /api/key {\"key\":\"back|home|help\"} on labhost, and read the result from the framebuffer. No exec channel. ALWAYS ON (SH_IDLE_PAUSE_SECS=0): other stations print to it while nobody watches. Reset = restart (cold boot from the seed unit, ~1 min + a ~2 min slow window). See docs/guests/hpm477.md."
+   "notes": "A PRINTER, not a computer: the HP Color LaserJet Pro MFP M477fdw's own firmware (build 20201022) on the emulator project's patched QEMU (11.1.4 + patches 0001-0139, 'main25' + E3, machine hp-neptune, TCG, 1 vCPU), box-local, run as an unprivileged user under -sandbox on. TWO PLANES: the 480x272 touch-panel LCD is an ordinary QEMU graphic console and an absolute pointer of QEMU's input layer (-global hp-neptune-panel.abs-input=on): SH_CAPTURE=qemu over -display dbus,p2p=on, SH_INPUT_BACKEND=dbus-abs, so `labctl abs X Y` / `labctl click` (button 0) is a touch at that panel pixel and `labctl shot hpm477` is a QMP screendump; moves while pressed are a drag, hover does nothing. Everything else (doors, trays, paper, jams, the output bin and its page images, the panel's Back/Home/Help keys) is the front end's HTTP API on 127.0.0.1:31477 (SH_MFP_PORT, registry mfp.port), reached from the browser through the gated /mfp/hpm477/ route; POST /api/key {\"key\":\"back|home|help\"} and /api/touch {\"x\",\"y\"} still work on labhost. No keyboard, no exec channel. ALWAYS ON (SH_IDLE_PAUSE_SECS=0): other stations print to it while nobody watches. Reset = restart (cold boot from the seed unit; Ready ~35 s, then /api/state.responsive turns true ~60-75 s later). See docs/guests/hpm477.md."
   }
  },
  "render": {
   "signalOrder": 121,
   "stationsManifestOrder": 100,
-  "stationsManifestPrelude": "\n# hpm477 (VMID 227) — HP Color LaserJet Pro MFP M477fdw: the printer's own firmware on the\n#   emulator project's patched QEMU (qemu-system-arm, machine hp-neptune, TCG), box-local, run\n#   unprivileged. VERBATIM LAUNCHER (side binary, not pve-qemu); panel LCD over dbus, the rest\n#   over the hardware plane (/mfp/hpm477/ -> 127.0.0.1:31477). Always on; resetMode=restart.\n",
+  "stationsManifestPrelude": "\n# hpm477 (VMID 227) — HP Color LaserJet Pro MFP M477fdw: the printer's own firmware on the\n#   emulator project's patched QEMU (qemu-system-arm, machine hp-neptune, TCG), box-local, run\n#   unprivileged. VERBATIM LAUNCHER (side binary, not pve-qemu); panel LCD and touch over dbus,\n#   the rest over the hardware plane (/mfp/hpm477/ -> 127.0.0.1:31477). Always on; resetMode=restart.\n",
   "bringUpGroup": 2,
   "bindingOrder": 128,
   "bindingPrelude": "",
@@ -47,12 +47,12 @@
   "audio": false,
   "touch": true,
   "pointer": {
-   "transport": "none",
-   "backend": "disabled",
-   "method": "mfp-api-touch",
+   "transport": "abs",
+   "backend": "dbus-abs",
+   "method": "qemu-panel-abs-touch",
    "absolute": true,
    "present": true,
-   "device": "the M477's 4.3-inch 480x272 resistive touch panel, reached through the HARDWARE PLANE (POST /mfp/hpm477/api/touch {x,y} or {x,y,x2,y2}), not the daemon: the hp-neptune panel model has no QEMU absolute-pointer handler yet (emulator request E3). The device drawing sends a tap or swipe on the drawn screen there; 0.1-0.9 s to the picture instead of the stream's ~25 ms. When E3 lands this becomes a dbus-abs method and a re-pin.",
+   "device": "the M477's 4.3-inch 480x272 resistive touch panel as an absolute pointer of QEMU's input layer (emulator patch 0139, -global hp-neptune-panel.abs-input=on): the daemon's dbus-abs Mouse.SetAbsPosition in console pixels, Press(0)/Release(0) is the finger (the release is held >= 60 ms of guest time after the press, so a click is a tap the firmware sees), moves while pressed are a drag (>= 20 ms of guest time apart; extra ones dropped), hover and other buttons are ignored, no multi-touch. The SPA holds the drawn screen as 'starting' until the front end's /api/state.responsive is true.",
    "scale": 1.0,
    "offset": [
     0,
@@ -71,7 +71,7 @@
    "SH_FPS": "30",
    "SH_HOST_IP": "192.0.2.10",
    "SH_ADVERTISE_HOST": "192.0.2.10",
-   "SH_INPUT_BACKEND": "disabled",
+   "SH_INPUT_BACKEND": "dbus-abs",
    "SH_AUDIO": "off",
    "SH_AUDIO_BITRATE": "96000",
    "SH_HASH_FILE": "/data/vms/streamhost/stations/hpm477/cert_hash_b64.txt",
@@ -89,9 +89,9 @@
     "--udp",
     "54227",
     "--pointer",
-    "none",
+    "abs",
     "--input-backend",
-    "disabled",
+    "dbus-abs",
     "--audio",
     "off",
     "--fps",
@@ -101,7 +101,7 @@
     "--env-append-file",
     "$T/hpm477/station.env.fixture"
    ],
-   "deviceSetId": "hpm477-main25-fw20201022-m477",
+   "deviceSetId": "hpm477-main25e3-fw20201022-m477",
    "launcher": "streamhost/stations/hpm477/qemu-streamhost.sh",
    "envFixture": "streamhost/stations/hpm477/station.env.fixture",
    "binary": "qemu-system-arm",
@@ -113,6 +113,7 @@
     "-name streamhost-hpm477",
     "-machine hp-neptune -accel tcg -smp 1",
     "-device usb-bcm43143,port=1 -global hp-neptune-faxspi.gpio-in=2",
+    "-global hp-neptune-panel.abs-input=on -global hp-neptune-lcd.dirty-rows=on",
     "-display dbus,p2p=on",
     "-sandbox on",
     "-qmp unix:$D/qmp.sock,server=on,wait=off",
@@ -128,6 +129,7 @@
      "-name streamhost-hpm477",
      "-machine hp-neptune -accel tcg -smp 1",
      "-device usb-bcm43143,port=1 -global hp-neptune-faxspi.gpio-in=2",
+     "-global hp-neptune-panel.abs-input=on -global hp-neptune-lcd.dirty-rows=on",
      "-display dbus,p2p=on",
      "-sandbox on",
      "-qmp unix:$D/qmp.sock,server=on,wait=off",
@@ -136,7 +138,7 @@
    },
    "launcherParity": {
     "status": "hand-managed",
-    "reason": "side binary: the emulator project's QEMU 11.1.4 + patches 0001-0136 (main25), not pve-qemu; the launcher wraps the project's live front end, which builds the QEMU command line from the seed unit, so the device set here is the ledger the launcher passes, recorded by hand"
+    "reason": "side binary: the emulator project's QEMU 11.1.4 + patches 0001-0139 (main25 + E3), not pve-qemu; the launcher runs the project's live front end in its station mode (frontend.py start --foreground), which builds the QEMU command line from the seed unit and the station options, so the device set here is the ledger the launcher passes, recorded by hand"
    }
   },
   "bringUpOrder": 128
@@ -177,9 +179,9 @@
  },
  "emulator": {
   "family": "QEMU",
-  "version": "11.1.4 (tarball sha256 2ec793f6eb71425797906837e05f7539df2ba580810d5bcfcbb06f2dc9b07458) + the emulator project's patch series 0001-0136, main25 (concatenated sha256 b1f9eba1f561c4e14c7a3abc629a517a883f9a1b0c7ec29ff3e10604eea23131)",
-  "source": "built ON labhost by scripts/provision/build-hpm477-qemu.sh from the pinned tarball + patch digest; box-local package /opt/hpemu-main25, binary sha256 3c834320cd543b726bfc85a89f2ae97b7cab35ac21d0a601ff652d143453c96c (pin confirmed by the emulator project 2026-12-20; their CT950 build 8e43dd92... is a dev build, never this one). The ONE combination is this binary + HP firmware build 20201022 + seed unit m477; move any of the three only as a deliberate re-pin (docs/guests/hpm477.md)",
-  "driver": "hp-neptune (TCG, 1 vCPU) with -device usb-bcm43143,port=1 -global hp-neptune-faxspi.gpio-in=2; firmware 20201022; seed unit m477 (English, Finland, self-managed)"
+  "version": "11.1.4 (tarball sha256 2ec793f6eb71425797906837e05f7539df2ba580810d5bcfcbb06f2dc9b07458) + the emulator project's patch series 0001-0139: main25 (0001-0136) + E3 (0137 the LCD's second home page, 0138 dirty-rows, 0139 the panel's abs-input) (concatenated sha256 f0dc02daa646a2344577e1ff4579b816318565e6ab85c6c5d123e6ae7158ce05)",
+  "source": "built ON labhost by scripts/provision/build-hpm477-qemu.sh from the pinned tarball + patch digest; box-local package /opt/hpemu-main25-e3 (harness overlay station-1 of 2026-12-20 applied), binary sha256 13a90e258303051c66d5984a789728605848ff02127cd7f0197d191bc40a7c92. The previous combination (/opt/hpemu-main25, patches 0001-0136, binary 3c834320cd543b726bfc85a89f2ae97b7cab35ac21d0a601ff652d143453c96c) stays on the box as the rollback. The ONE combination is this binary + HP firmware build 20201022 + seed unit m477; move any of the three only as a deliberate re-pin (docs/guests/hpm477.md)",
+  "driver": "hp-neptune (TCG, 1 vCPU) with -device usb-bcm43143,port=1 -global hp-neptune-faxspi.gpio-in=2 -global hp-neptune-panel.abs-input=on -global hp-neptune-lcd.dirty-rows=on; firmware 20201022; seed unit m477 (English, Finland, self-managed)"
  },
  "ui": "other",
  "network": {
@@ -188,16 +190,17 @@
  },
  "reset": {
   "stationDir": "hpm477",
-  "pointer": "none",
+  "pointer": "abs",
   "touch": true,
   "resetMode": "restart",
   "snapshot": null,
-  "mouse": "N/A -- no pointing device; the panel is touch, over the hardware plane (stream.pointer).",
+  "mouse": "N/A -- no mouse; the panel is touch: an absolute pointer through the stream (dbus-abs; button 0 is the finger).",
   "keyboard": "N/A -- no keyboard; the panel's Back, Home and Help keys are hardware-plane POST api/key.",
   "fixture": "The panel's home screen (Copy, Scan, Jobs, Fax) at Ready, no start-up notice, from a fresh copy of seed unit m477 (first-run wizard done: English, Finland, self-managed). resetMode=restart: a COLD BOOT from the seed unit -- the printer is Ready ~30 s after power-on, and the guest then runs at 0.05-0.9 of real time until ~60 s of guest uptime (~2 min wall), during which a touch takes over 4 s to show; the station must be held as starting until that window has passed (operator Q7 default). No checkpoint: there is no loadvm for an ARM machine with external peers (NAND bridge, engine peer); instant reset is emulator request E5 (then `relaunch`)."
  },
  "notes": [
-  "2026-12-20, agent hpm477-registry (Claude Opus 5.5): registry entry, schema additions (retronet plane `print`, pointer method `mfp-api-touch`, the `mfp` block), fixture and guest doc, from docs/lab/HPM477-STATION-BRIEF.md H3/H4/H9. The launcher is the rig agent's (branch hpm477-rig)."
+  "2026-12-20, agent hpm477-registry (Claude Opus 5.5): registry entry, schema additions (retronet plane `print`, pointer method `mfp-api-touch`, the `mfp` block), fixture and guest doc, from docs/lab/HPM477-STATION-BRIEF.md H3/H4/H9. The launcher is the rig agent's (branch hpm477-rig).",
+  "2026-12-20, agent hpm477-e3 (Claude Opus 5.5): emulator deliveries station-1 (harness station options) and station-2 (patches 0137-0139): the front end's station mode replaces qemu-exec.sh, --unit-addr 10.99.0.50, the panel's abs-input and the LCD's dirty-rows; pointer method mfp-api-touch -> qemu-panel-abs-touch (dbus-abs). Re-pin main25 -> main25-e3."
  ],
  "retronet": {
   "planes": [

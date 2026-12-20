@@ -1,10 +1,13 @@
 # The HP M477 printer as a station (`hpm477`) — continuation brief
 
-**Status: NOT STARTED on the hive side (2026-12-20).** Nothing in this repo
-mentions the printer yet, no station exists, nothing is deployed. The emulator
-side is far along: the printer runs, prints, scans, jams and shows its touch
-panel, and a cloned hive guest has printed to it. This brief hands the hive half
-of the work to a session working in this repo.
+**Status (2026-12-20, end of day): LIVE as a hidden station.** `hpm477` runs on
+labhost on the retronet at `10.99.0.50`, other stations print to it, and since
+emulator deliveries station-1 (E1) and station-2 (E3) its panel takes touch
+through the stream. The facts that stay true are in
+[`docs/guests/hpm477.md`](../guests/hpm477.md); this brief is the original
+hand-off, kept for its plan, checklist and the operator's defaults. Sections
+below that say "not started" or "until E3" describe the state the day it was
+written.
 
 Written 2026-12-20 by Claude (Mythos 5.2) from the emulator project's session,
 at the operator's request, against this repo at **6b6b2eb1** (`origin/main` was
@@ -176,13 +179,11 @@ The drawing is the UI for both: the stream is composited into the drawn screen
 and every drawn part is a control that calls the hardware plane. That is what
 the two proposal patches implement on the SPA side.
 
-**Touch has an interim path.** The panel model has no QEMU absolute-pointer
-input handler yet (§6 E3), so `SH_INPUT_BACKEND=dbus-abs` will reach nothing.
-Until E3 lands, a click on the drawn screen must become
-`POST /mfp/hpm477/api/touch` (the drawing's model carries that path; whether the
-patch wires the screen to it I did not check — wire it if not). It works today
-and costs 0.1–0.9 s per touch instead of the stream's ~25 ms. Do not wait for
-E3 to make the station interactive.
+**Touch rides the stream (E3, delivered 2026-12-20).** With
+`-global hp-neptune-panel.abs-input=on` the panel is an absolute pointer of
+QEMU's input layer, so the daemon runs `SH_INPUT_BACKEND=dbus-abs` and a tap on
+the drawn screen is the stream's own pointer (tap to frame ~0.25 s on the rig).
+Until then it was `POST /mfp/hpm477/api/touch` (0.1–0.9 s), which still works.
 
 ## 5. Hive-side work (this repo)
 
@@ -208,9 +209,9 @@ and H8's viewer need none of them.
 
 | # | Request | Needed by |
 |---|---|---|
-| E1 | Live mode on a tap: `--net tap --tap IFNAME`, a foreground mode for a launcher, the QMP socket and pid file where a station expects them. Today `--net` is `gateway`, `user` or `none`; `--pidfile` and `--mac` exist | H6, H7 |
+| E1 | **Delivered 2026-12-20 (station-1), live.** Live mode on a tap: `--net tap --tap IFNAME`, a foreground mode for a launcher, the QMP socket and pid file where a station expects them. Today `--net` is `gateway`, `user` or `none`; `--pidfile` and `--mac` exist | H6, H7 |
 | E2 | A station package for labhost: the QEMU binary proven to run there (it is built on Ubuntu 24.04 in CT950; labhost is Debian 13), the harness, a seed unit, under a box-local path, run as a dedicated unprivileged user | H5 |
-| E3 | Panel input for the stream: an absolute-pointer handler bound to the LCD console, the three soft keys as a strip in the console, damage only for rows that changed. Off by default so the project's deterministic suites do not move | stream-speed touch |
+| E3 | **Delivered 2026-12-20 (station-2: abs-input, dirty-rows; the soft-key strip was not part of it), live.** Panel input for the stream: an absolute-pointer handler bound to the LCD console, the three soft keys as a strip in the console, damage only for rows that changed. Off by default so the project's deterministic suites do not move | stream-speed touch |
 | E4 | Scanner originals at run time: change the document on the glass, one image per feeder sheet, a small library of generated originals, a scan-to-browser endpoint | checklist item 6 |
 | E5 | Instant reset: a checkpoint of a live unit at Ready, restored in seconds, and the control socket speaking the hive's `relaunch` line protocol | H9 |
 | E6 | Front end: pages grouped into jobs with the sender's address, a retention limit, a visitor/admin split of its own, a bind address other than loopback if H2 needs one | H8 |

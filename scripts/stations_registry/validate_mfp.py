@@ -13,7 +13,6 @@ from __future__ import annotations
 
 from typing import Any
 
-from .pointer_rules import OUT_OF_BAND_POINTER_METHODS
 from .validate_schema import fail
 
 MFP_KEYS = ("port", "api")
@@ -23,14 +22,6 @@ def validate_mfp(rows: list[dict[str, Any]], errors: list[str]) -> None:
     ports: dict[int, str] = {}
     for row in rows:
         block = row.get("mfp")
-        method = row.get("stream", {}).get("pointer", {}).get("method")
-        if method in OUT_OF_BAND_POINTER_METHODS and not isinstance(block, dict):
-            fail(
-                errors,
-                row,
-                f"stream.pointer.method {method!r} delivers touch over the station's hardware "
-                "plane (/mfp/<station>/api/touch), but the entry declares no `mfp` block",
-            )
         if block is None:
             continue
         if not isinstance(block, dict):

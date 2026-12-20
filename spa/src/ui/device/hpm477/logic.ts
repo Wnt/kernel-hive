@@ -20,6 +20,8 @@ interface Doors { front?: boolean | null; rear?: boolean | null }
 export interface M477State {
   phase?: string;
   power?: string;
+  /** Ready AND the guest keeps up with the wall clock (true ~60-75 s after Ready). */
+  responsive?: boolean;
   hw?: {
     doors?: Doors;
     tray2_out?: boolean;

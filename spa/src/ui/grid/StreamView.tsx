@@ -21,6 +21,7 @@ import { PosterCard } from './StreamView/PosterCard';
 import { OnScreenKeyboard } from '../keyboard/OnScreenKeyboard';
 import { StagePicture } from './StreamView/StagePicture';
 import { DeviceStage } from '../device/DeviceStage';
+import { useDeviceScreenReady } from '../device/deviceScreenGate';
 import { deviceDrawingFor, deviceHardwareFor } from '../device/deviceRegistry';
 import { DebugOverlay } from './StreamView/DebugOverlay';
 import { StageMenu } from './StreamView/StageMenu';
@@ -141,7 +142,9 @@ export default function StreamView({
   // 'none'`) — a click/drag/wheel on the stream is never forwarded as a guest
   // pointer event; the drawn keys and the physical keyboard remain the only
   // input.
-  const pointerless = device?.pointer === 'none' || device?.touch === 'hardware';
+  // A drawing whose device is not usable yet (deviceScreenGate.ts) also takes no pointer.
+  const screenWaits = !useDeviceScreenReady(device, deviceHardware);
+  const pointerless = device?.pointer === 'none' || device?.touch === 'hardware' || screenWaits;
 
   // STATION-TYPE grouping dimensions (analytics/stationAttrs.ts) — the same
   // three attrs on every span/metric this station's telemetry opens, so a

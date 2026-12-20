@@ -37,7 +37,14 @@ export function m477PortFlags(state: M477State | null, pages: M477Pages | null, 
       if (name !== s.when) f[name] = !!f[s.when] && !!f[API[s.call].needs ?? 'always'];
     }
   }
-  return { ...f, ...m477ServiceFlags(state as (M477State & M477Service) | null), svcPrintFailed: !!ui.printFailed };
+  // The panel takes touch only once the unit keeps up (drawing.ts screenReady);
+  // until then a unit that is on or powering on is "starting".
+  const responsive = !!state?.responsive;
+  const powered = state?.power === 'on' || state?.power === 'starting';
+  return {
+    ...f, ...m477ServiceFlags(state as (M477State & M477Service) | null), svcPrintFailed: !!ui.printFailed,
+    panelResponsive: responsive, panelStarting: powered && !responsive,
+  };
 }
 
 export function createM477Hardware({ base, fetchFn, pollMs = 1300 }: PortOptions): DeviceHardware {

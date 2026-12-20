@@ -20,8 +20,9 @@ import {
   type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode,
 } from 'react';
 import { createDeviceSender, type DeviceSenderHandle } from './deviceSender';
-import type { DeviceDrawing, DeviceFlags, DeviceHardware } from './deviceTypes';
+import type { DeviceDrawing, DeviceHardware } from './deviceTypes';
 import { clientToPanel, touchAction, type PanelPoint } from './deviceTouch';
+import { screenReady, useDeviceFlags } from './deviceScreenGate';
 import { KeyCap } from './KeyCap';
 import { PartControl } from './PartControl';
 import './deviceStage.css';
@@ -46,10 +47,6 @@ const THEME: CSSProperties & Record<`--${string}`, string> = {
   '--dev-on-deep': '#f1efe8',
 };
 
-// A drawing without a hardware port has no flags and never changes.
-const NO_FLAGS: DeviceFlags = {};
-const noFlags = () => NO_FLAGS;
-const neverChanges = () => () => {};
 
 const codeLabel = (code: string): string =>
   code.replace(/^Key|^Digit/, '').replace(/^Arrow/, '').replace('ContextMenu', 'Menu');
@@ -67,7 +64,8 @@ export function DeviceStage({
   handleRef.current = handle;
   const sender = useMemo(() => createDeviceSender(drawing, () => handleRef.current), [drawing]);
   const snap = useSyncExternalStore(sender.subscribe, sender.snapshot);
-  const flags = useSyncExternalStore(hardware ? hardware.subscribe : neverChanges, hardware ? hardware.snapshot : noFlags);
+  const flags = useDeviceFlags(hardware);
+  const waits = !screenReady(drawing, !!hardware, flags);
   const pointers = useRef(new Map<number, string>());
   const [echo, setEcho] = useState<ReadonlySet<string>>(new Set());
 
@@ -212,6 +210,12 @@ export function DeviceStage({
               onContextMenu={(e) => e.preventDefault()}
             />
           )}
+          {waits && (
+            <div className="dev-screen-wait" data-testid="dev-screen-wait" style={S.wait} role="status"
+              onContextMenu={(e) => e.preventDefault()}>
+              {drawing.screenReady && flags[drawing.screenReady.starting] ? drawing.screenReady.label : null}
+            </div>
+          )}
         </div>
       </div>
   );
@@ -239,4 +243,12 @@ const S: Record<string, CSSProperties> = {
   // spinner, power-on) are absolutely placed and stay within the panel.
   touch: { position: 'absolute', inset: 0, zIndex: 5, touchAction: 'none', cursor: 'pointer' },
   screen: { position: 'absolute', overflow: 'hidden', background: '#15171a' },
+  // Over the picture (and its connect overlays) while the device is not usable:
+  // it takes the pointer, and says why.
+  wait: {
+    position: 'absolute', inset: 0, zIndex: 6, touchAction: 'none', cursor: 'progress', background: 'rgba(0, 0, 0, 0.2)',
+    display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: '6%',
+    color: '#f1efe8', font: '600 clamp(10px, 2.2cqw, 18px) Arial, Helvetica, sans-serif',
+    textShadow: '0 1px 2px #000',
+  },
 };

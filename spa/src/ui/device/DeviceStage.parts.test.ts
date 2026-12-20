@@ -130,6 +130,28 @@ describe('device drawing hardware parts', () => {
       }
     });
 
+    it('covers the screen until the port says the device is ready, naming it only while it starts', async () => {
+      const GATED: DeviceDrawing = { ...BOX, touch: 'stream', screenReady: { flag: 'ready', starting: 'boot', label: 'Starting…' } };
+      for (const [flags, covered, text] of [
+        [{}, true, null], [{ boot: true }, true, 'Starting…'], [{ ready: true }, false, null],
+      ] as [DeviceFlags, boolean, string | null][]) {
+        const view = await mountTouch(GATED, port(flags).hardware);
+        try {
+          const wait = view.root.findAllByProps({ 'data-testid': 'dev-screen-wait' });
+          expect(wait).toHaveLength(covered ? 1 : 0);
+          if (covered) expect(wait[0].props.children).toBe(text);
+        } finally {
+          await act(() => view.unmount());
+        }
+      }
+      const free = await mountTouch(GATED, null);
+      try {
+        expect(free.root.findAllByProps({ 'data-testid': 'dev-screen-wait' })).toHaveLength(0);
+      } finally {
+        await act(() => free.unmount());
+      }
+    });
+
     it('has no touch pad for the stream path, or without a port', async () => {
       for (const [d, h] of [[BOX, port({}).hardware], [{ ...TOUCH, touch: 'stream' as const }, port({}).hardware], [TOUCH, null]] as const) {
         const view = await mountTouch(d, h);

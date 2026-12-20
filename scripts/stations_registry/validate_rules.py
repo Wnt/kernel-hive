@@ -10,7 +10,6 @@ from .constants import REGISTRY, REPO, TILES
 from .loading import RegistryError, fixture_path, is_x11_runtime, load
 from .pointer_rules import (
     LEGACY_POINTER_BACKEND,
-    OUT_OF_BAND_POINTER_METHODS,
     POINTER_LEDGER_EXCEPTION,
     POINTER_METHODS,
     POINTER_MODE_BY_BACKEND,
@@ -144,8 +143,6 @@ def validate_pointer_method(rows: list[dict[str, Any]], errors: list[str]) -> No
         # mamesock station carries an input backend but nothing to point with.
         present = backend != "disabled" and method != "none"
         absolute = present and backend != "dbus-rel"
-        if method in OUT_OF_BAND_POINTER_METHODS:  # no daemon pointer; validate_mfp checks the path
-            present = absolute = True
         if ptr.get("present") is not present or ptr.get("absolute") is not absolute:
             fail(
                 errors,

@@ -239,7 +239,7 @@
                 "mame-guestram-readloop",
                 "mame-hwcursor-readloop",
                 "x11-warp-absolute",
-                "mfp-api-touch"
+                "qemu-panel-abs-touch"
               ]
             },
             "absolute": {

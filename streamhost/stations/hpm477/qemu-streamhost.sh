@@ -6,18 +6,22 @@
 #
 # THE BINARY IS NOT pve-qemu, AND QEMU IS NOT STARTED HERE DIRECTLY. The
 # printer is the emulator project's patched QEMU 11.1.4 (machine hp-neptune,
-# TCG, one vCPU, build "main25") plus its Python peers: a NAND bridge, the
+# TCG, one vCPU, patches 0001-0139: "main25" + E3) plus its Python peers: a NAND bridge, the
 # print-engine peer, the page-image workers, a user-space L2 gateway, and the
 # operator front end (hw-emu/harness/live/ui/frontend.py) that owns them all
 # and serves the hardware-plane API (/api/touch, /api/door, ...) on loopback.
-# The front end runs as the main process of a transient systemd service:
+# The front end (`frontend.py start --foreground`, the project's station mode)
+# runs as the main process of a transient systemd service and builds the whole
+# QEMU command line itself, display, second QMP, pidfile, seccomp and NIC
+# included; SIGTERM powers the unit off cleanly (KillMode=mixed, so only the
+# front end gets it; up to minutes from a unit still starting):
 #   - User=hpemu             a static, unprivileged system user (made here on
 #                            first launch) — static because it must OWN the
 #                            retronet tap, which a DynamicUser uid cannot
 #   - CPUQuota / MemoryMax   2 cores / 2 GB by default (the brief's budget)
 #   - ProtectSystem=strict, ProtectHome, PrivateTmp, NoNewPrivileges,
 #     DevicePolicy=closed (+ /dev/net/tun on the retronet) and QEMU's own
-#     seccomp filter (-sandbox, qemu-exec.sh)
+#     seccomp filter (--sandbox)
 # The firmware is untrusted guest code; the patched device models are the
 # escape surface. Nothing here is writable by it except its own state dir.
 #
@@ -37,11 +41,12 @@
 #             the printer's NIC on the persistent tap hpm477rn0 on vmbr-rn; it
 #             DHCPs 10.99.0.50 from CT 951 (reservation on its EEPROM MAC) and
 #             other retronet stations print to it on 9100/515/631. The
-#             supervisor runs `--net none`; qemu-exec.sh adds the tap NIC.
+#             front end runs `--net tap --unit-addr 10.99.0.50`, so Ready, its
+#             /api/print and its SNMP poll all go to the unit's own address.
 #   gateway   (rigs) the emulator's own user-space segment: 10.47.7.x from a
 #             Python gateway that forwards the printer's services to
-#             127.0.0.1:$HPM477_PORT_BASE+port. The front end's /api/print and
-#             scan-to use those forwards, so they only work in this mode.
+#             127.0.0.1:$HPM477_PORT_BASE+port. Scan-to needs the gateway's
+#             host peers, so it only works in this mode.
 #
 # A rig runs this with HPM477_ID/HPM477_DIR/ports namespaced (docs/guests/hpm477.md).
 set -euo pipefail
@@ -53,7 +58,7 @@ case "$ID" in *[!a-z0-9-]* | '')
   ;;
 esac
 D="${HPM477_DIR:-/data/vms/streamhost/stations/$ID}"
-PKG="${HPM477_PKG:-/opt/hpemu-main25}"
+PKG="${HPM477_PKG:-/opt/hpemu-main25-e3}"
 QEMU="${HPM477_QEMU:-$PKG/bin/qemu-system-arm}"
 SEED="${HPM477_SEED:-/data/vms/streamhost/assets/hpm477/seed/m477}"
 UI_PORT="${HPM477_UI_PORT:-31477}"
@@ -61,6 +66,8 @@ PORT_BASE="${HPM477_PORT_BASE:-31000}"
 CPU_QUOTA="${HPM477_CPU_QUOTA:-200%}"
 MEM_MAX="${HPM477_MEM_MAX:-2G}"
 PACE="${HPM477_PACE:-1}"
+TAP="${HPM477_TAP:-hpm477rn0}"
+UNIT_ADDR="${HPM477_UNIT_ADDR:-10.99.0.50}"
 # A station binds the emulator's lifetime to its daemon; a rig has no daemon unit.
 BINDS_TO="${HPM477_BINDS_TO-streamhost@$ID.service}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -97,7 +104,7 @@ case "${1:-start}" in
 esac
 
 for f in "$QEMU" "$PKG/hw-emu/harness/live/ui/frontend.py" \
-  "$PKG/tools/out/goldens/hpn-20201022/inputs/inputs.json" "$SEED/unit.json" "$HERE/qemu-exec.sh"; do
+  "$PKG/tools/out/goldens/hpn-20201022/inputs/inputs.json" "$SEED/unit.json"; do
   [ -e "$f" ] || {
     echo "hpm477: missing $f (box-local package; docs/guests/hpm477.md)" >&2
     exit 1
@@ -116,30 +123,18 @@ rm -rf "/var/lib/private/kh-$ID" "/var/lib/kh-$ID"
 install -d -m 0750 -o "$RUN_USER" -g "$RUN_USER" "/var/lib/kh-$ID"
 cp -a "$SEED" "/var/lib/kh-$ID/unit"
 chown -R "$RUN_USER:$RUN_USER" "/var/lib/kh-$ID/unit"
-# The station dir is root-only (0700), so the run user executes a root-owned
-# copy of the wrapper from /usr/local/libexec (read-only under ProtectSystem).
-WRAP="/usr/local/libexec/kh/$ID/qemu-exec.sh"
-install -d -m 0755 "$(dirname "$WRAP")"
-install -m 0555 "$HERE/qemu-exec.sh" "$WRAP"
+# The QEMU wrapper of the pre-E3 launcher (qemu-exec.sh) is gone: its root-owned copy too.
+rm -rf "/usr/local/libexec/kh/$ID"
 
-net_args=(--net gateway)
+net_args=(--net gateway --port-base "$PORT_BASE" --scan off)
 dev_props=()
-tap_env=''
 if [ "$NET" = retronet ]; then
   # Contained BEFORE QEMU exists (set -e): the tap, its vmbr-rn slave and the
   # fail-closed guard chain, all read back out of the kernel.
   RN_TAP_USER="$RUN_USER" "$HERE/rn-tapnet.sh" up
-  net_args=(--net none)
+  net_args=(--net tap --tap "$TAP" --unit-addr "$UNIT_ADDR")
   dev_props=(-p "DeviceAllow=/dev/net/tun rw")
-  tap_env=" HPM477_TAP=${HPM477_TAP:-hpm477rn0}"
 fi
-
-live_args="$(python3 -I -c 'import json,sys; print(json.dumps(sys.argv[1:]))' \
-  --qemu "$WRAP" "${net_args[@]}" \
-  --icount "shift=0,sleep=on,align=off,pace=$PACE" \
-  --port-base "$PORT_BASE" --scan off --page-workers 2 \
-  --qemu-arg=-device --qemu-arg=usb-bcm43143,port=1 \
-  --qemu-arg=-global --qemu-arg=hp-neptune-faxspi.gpio-in=2)"
 
 props=(
   -p "User=$RUN_USER"
@@ -160,16 +155,31 @@ props=(
   -p ProtectHome=yes
   -p "RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6"
   -p Nice=5
+  # SIGTERM to the front end alone: it powers the unit off and ends with status
+  # 0, ~7 s from Ready, measured 132 s from a unit still starting (NOTES: >= 330).
+  -p KillMode=mixed
+  -p TimeoutStopSec=330
   -p "WorkingDirectory=$STATE"
-  -p "Environment=HPEMU_ROOT=$PKG HPEMU_QEMU=$QEMU HPEMU_RUNS=$STATE/runs HPM477_QEMU=$QEMU HPM477_RT=$RT HPM477_ID=$ID$tap_env"
+  -p "Environment=HPEMU_ROOT=$PKG HPEMU_QEMU=$QEMU HPEMU_RUNS=$STATE/runs"
 )
 # BindsTo without After= (as ensure-station-qemu.sh does for qcap scopes): the
 # launcher runs in the daemon's ExecStartPre, so After= would deadlock the start.
 [ -n "$BINDS_TO" ] && props+=(-p "BindsTo=$BINDS_TO")
 
+# The panel through the stream (E3, patches 0138/0139): the LCD announces only
+# the rows that changed, and the panel is an absolute pointer of QEMU's input
+# layer, so the daemon's dbus-abs Mouse.SetAbsPosition/Press/Release is a touch.
 systemd-run --quiet --collect --unit "$SVC" "${props[@]}" \
-  /usr/bin/python3 -I "$PKG/hw-emu/harness/live/ui/frontend.py" serve \
-  --unit "$STATE/unit" --ui-port "$UI_PORT" --snmp-s 0 --live-args "$live_args"
+  /usr/bin/python3 -I "$PKG/hw-emu/harness/live/ui/frontend.py" start --foreground \
+  --unit "$STATE/unit" --ui-port "$UI_PORT" --snmp-s 0 --pace "$PACE" --page-workers 2 \
+  "${net_args[@]}" \
+  --display dbus,p2p=on --qmp "$RT/qmp.sock" --qemu-pidfile "$RT/qemu.pid" \
+  --sandbox "${HPM477_SANDBOX:-on,obsolete=deny,elevateprivileges=deny,spawn=deny,resourcecontrol=deny}" \
+  --qemu-name "streamhost-$ID" --qemu "$QEMU" \
+  --qemu-arg=-device --qemu-arg=usb-bcm43143,port=1 \
+  --qemu-arg=-global --qemu-arg=hp-neptune-faxspi.gpio-in=2 \
+  --qemu-arg=-global --qemu-arg=hp-neptune-panel.abs-input=on \
+  --qemu-arg=-global --qemu-arg=hp-neptune-lcd.dirty-rows=on
 
 ln -sfn "$RT/qmp.sock" "$D/qmp.sock"
 ln -sfn "$RT/qemu.pid" "$D/qemu.pid"
