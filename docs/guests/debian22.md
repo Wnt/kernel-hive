@@ -115,11 +115,12 @@ so the disk is composed on the host instead:
 - **No exec channel** — drive the station with QMP keys/mouse and read the
   framebuffer only.
 - **Reset**: `resetMode: loadvm`, checkpoint `golden`.
-- **Credentials**: root and `gallery` passwords live in gitignored
-  `registry/local.env` under key `guest/debian22` — set and reported there by
-  the golden stream, never written in git.
+- **Credentials**: root and `gallery` passwords live in the box's gitignored
+  `registry/local.env` as `DEBIAN22_ROOT_PASS` / `DEBIAN22_GALLERY_PASS`, never in
+  git. (The golden stream never wrote them; they were recovered against the
+  builder's crypt hashes on 2026-12-20.)
 
-## Retronet (web + ICQ planes, LIVE 2026-09-03)
+## Retronet (web + ICQ + print planes; web/ICQ LIVE 2026-09-03)
 
 Wiring, packages, prefs and the seven traps: [`docs/lab/retronet/STATION-debian22.md`](../lab/retronet/STATION-debian22.md).
 Second NIC = rtl8139 (a different driver from the slirp ne2k_pci, so eth0/eth1
@@ -136,9 +137,60 @@ client-local contact file format (0.90b ignored a seeded `[Contacts]` stanza; it
 Add-Contact search segfaults). The v5 session reads offline for ~90 s after a
 restore and returns by itself.
 
+## Printing to hpm477
+
+`debian22` prints to the retronet printer `hpm477` (10.99.0.50, see
+[`hpm477.md`](hpm477.md)) with potato's BSD `lpr` 0.48 to the printer's own LPD
+(port 515, queue `raw`). eth1 is already on `vmbr-rn` (10.99.0.36/24), so the
+printer is on-link; no route or guard change. The base system has no spooler, so
+the recipe installs one from CD1, which is still attached as `/dev/hdc`. It is
+typed into the golden's gnome-terminal over QMP (no exec channel), then captured
+into `golden`:
+
+```sh
+su -        # root password: DEBIAN22_ROOT_PASS in the box's registry/local.env
+mkdir -p /cdrom; mount -t iso9660 -r /dev/hdc /cdrom && \
+  dpkg --force-depends -i /cdrom/dists/potato/main/binary-i386/net/lpr_0.48-1.deb; umount /cdrom
+echo '#!/usr/bin/perl' > /usr/local/sbin/hpm477-if
+echo 'undef $/; $_ = <STDIN>; s/\r?\n/\r\n/g unless /^(%!|\033)/; print;' >> /usr/local/sbin/hpm477-if
+chmod 755 /usr/local/sbin/hpm477-if
+echo 'lp|hpm477|HP Color LaserJet Pro MFP M477 on the retronet:rm=10.99.0.50:rp=raw:sd=/var/spool/lpd/lp:if=/usr/local/sbin/hpm477-if:mx#0:sh:' > /etc/printcap
+/etc/init.d/lpd restart; exit
+```
+
+- **Protocol:** LPD (RFC 1179) to 10.99.0.50:515, remote queue `raw` (the
+  printer takes any queue name). **Driver:** none. The printer reads PostScript
+  and plain text itself, so `lp` is the system default queue and needs no
+  magicfilter, apsfilter or gs. None of those three is on CD1 anyway.
+- **`--force-depends`:** the host-composed root leaves every base package
+  `unpacked`, not `configured`, so dpkg refuses `libc6 (>= 2.1.2)`. Without the
+  flag, lpr stays unconfigured and its conffiles (`/etc/init.d/lpd`) stay
+  `.dpkg-new`.
+- **The `if=` filter turns LF into CRLF for plain text.** Without it, `lpr
+  file.txt` prints the classic staircase, because the printer treats a bare LF
+  as a line feed with no carriage return. PostScript (`%!`) and PCL (`ESC`)
+  pass through untouched. Potato's lpd runs `if=` for a remote (`rm=`) queue
+  too: the bytes captured on the wire carried `0d 0a`.
+- **From the desktop:** Netscape 4.77's File > Print (or the toolbar Print
+  button) opens with `Print Command: lpr` already filled in. Print sends the page
+  as colour PostScript (`%!PS-Adobe-3.0`). `lpr`, `lpq` and `lprm` work as
+  `gallery` from the terminal. `lpc` is in `/usr/sbin`, which is not on
+  gallery's PATH.
+- **Proof, 2026-12-20:** worked out first on a sandbox clone with the same
+  device set. The rtl8139 sat on a slirp 10.99.0.0/24 whose 10.99.0.50:515 was a
+  `guestfwd=…-cmd:` socat to the real printer: one process per connection. The
+  plain `-tcp:` guestfwd form connects once at QEMU start and then refuses
+  every later job. Then applied to the live station. Netscape's AltaVista page
+  printed (record serial 32, four colour planes), and an `lpr` text page printed
+  with straight lines (serial 33). `checkpoint-guard recapture debian22`
+  finished with SSIM 0.999973. After `labctl reset debian22`, the restored
+  guest's printcap was intact, and its `lpr` job landed in the bin (serial 36).
+
 ## Checkpoint
 
-`golden` baked 2026-09-03 09:14 on the rn rig (`/data/vms/sandbox/debian22-rn/rig`)
+**Recaptured 2026-12-20** (`checkpoint-guard recapture`, SSIM 0.999973) with the
+hpm477 print queue installed and lpd running. The scene is unchanged: the
+terminal is cleared and the pointer is at 512,384. The original `golden` was baked 2026-09-03 09:14 on the rn rig (`/data/vms/sandbox/debian22-rn/rig`)
 against the exact launcher device set (slirp `restrict=on` + rtl8139 tap); VM_SIZE
 **61.9 MiB**. Scene: Netscape 4.77 on `http://search.retronet/search`, gnome-terminal,
 GnomeICU applet green (signed in as 18200). Restore proof on a fresh launch with
