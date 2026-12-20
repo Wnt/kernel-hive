@@ -120,6 +120,9 @@ const POSTER_INDEX = {
   "helenos": {
     "hero": "/posters/helenos/desktop.webp"
   },
+  "hpm477": {
+    "hero": "/posters/hpm477/desktop.webp"
+  },
   "hpuxvue": {
     "hero": "/posters/hpuxvue/desktop.webp"
   },

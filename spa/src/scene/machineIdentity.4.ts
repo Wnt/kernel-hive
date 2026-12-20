@@ -23,4 +23,10 @@ export const EXHIBIT_IDENTITIES_4 = {
     caseTint: '#8b6746', accentTint: '#6c5eb5', tintMix: 0.45,
     badge: 'COMMODORE 64', spec: 'BASIC V2 • 1982', kit: 'eightBit',
   },
+  // hpm477: the HP Color LaserJet Pro MFP M477fdw — a white office printer
+  // with a dark scanner lid and panel; the accent is HP's blue.
+  hpm477: {
+    caseTint: '#e8e8e4', accentTint: '#0096d6', tintMix: 0.35,
+    badge: 'HP M477FDW', spec: 'COLOR LASERJET PRO MFP • 2015', kit: 'modern',
+  },
 } as const satisfies Record<string, ExhibitIdentity>;

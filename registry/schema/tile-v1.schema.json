@@ -238,7 +238,8 @@
                 "mame-guestram-abswrite",
                 "mame-guestram-readloop",
                 "mame-hwcursor-readloop",
-                "x11-warp-absolute"
+                "x11-warp-absolute",
+                "mfp-api-touch"
               ]
             },
             "absolute": {
@@ -512,6 +513,27 @@
       },
       "additionalProperties": false
     },
+    "mfp": {
+      "type": "object",
+      "description": "Opt-in for the HARDWARE PLANE of a station that is a device with physical parts beyond its screen (the HP M477 printer: doors, trays, paper, jams, the output bin and its page images, soft keys). The station's own process serves an HTTP API on a loopback port of the host that runs it; the HTTPS origin's gated /mfp/<station>/ route proxies a per-endpoint allowlist of it, and the SPA's device drawing calls that route. A station without this block has no hardware plane and no route. The port is also the fixture's SH_MFP_PORT (validate_rules.validate_mfp pins the two) and is rendered into tiles.json as `mfpPort`, the row the HTTPS server already reads per station. Claim the port with kh-claim before declaring it.",
+      "required": [
+        "port"
+      ],
+      "properties": {
+        "port": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 65535,
+          "description": "The hardware-plane upstream: TCP on 127.0.0.1 of the station's host."
+        },
+        "api": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What serves the API and which endpoints are visitor vs admin, in prose. The allowlist itself lives in the route, not here."
+        }
+      },
+      "additionalProperties": false
+    },
     "typeIn": {
       "type": "object",
       "description": "Opt-in for the SPA's type-in code editor (stage menu → 'Code editor'): a station that boots into a program interpreter declares its dialect and the pace the editor may type at. A station without this block gets no editor. Example programs and manual links live beside it in registry/examples/<id>/ (scripts/stations_registry/validate_typein.py). See docs/TYPE-IN-EDITOR.md.",
@@ -659,10 +681,11 @@
           "items": {
             "enum": [
               "web",
-              "icq"
+              "icq",
+              "print"
             ]
           },
-          "description": "Which retronet planes this guest participates in. web = a period browser reads the corpus web off the gateway's :80 origin. icq = an OSCAR client signs into the gateway's :5190 ICQ service; declaring it REQUIRES a roster row in scripts/retronet/icq/roster.json (and every onboarded roster row requires this plane)."
+          "description": "Which retronet planes this guest participates in. web = a period browser reads the corpus web off the gateway's :80 origin. icq = an OSCAR client signs into the gateway's :5190 ICQ service; declaring it REQUIRES a roster row in scripts/retronet/icq/roster.json (and every onboarded roster row requires this plane). print = the guest is a network PRINTER the other guests print to (raw 9100, IPP 631, LPD 515 on its own address); the first is hpm477, a shared peripheral rather than a computer."
         },
         "address": {
           "type": "string",

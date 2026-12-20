@@ -9,7 +9,7 @@ from .constants import ICQ_ROSTER, REPO
 from .loading import icq_roster
 from .validate_schema import fail
 
-RETRONET_PLANES = ("web", "icq")
+RETRONET_PLANES = ("web", "icq", "print")
 RETRONET_KEYS = ("planes", "address", "addressing", "link", "guard", "joined", "doc")
 RETRONET_GATEWAY = "10.99.0.2"
 BOX_SYNC_PAIRS = REPO / "scripts/lib/box-sync-pairs.sh"
