@@ -294,6 +294,15 @@ def emit_gallery_manifest(rows: list[dict[str, Any]]) -> bytes:
         pointer = row.get("stream", {}).get("pointer", {})
         if pointer.get("present") and not pointer.get("absolute"):
             entry["relativePointerOnly"] = True
+        # Print plane (docs/lab/HPM477-STATION-BRIEF.md): a retronet station that
+        # lists `print` in retronet.planes is a printer CLIENT; a station with an
+        # `mfp` block (the hardware plane) is the printer itself. Emitted only
+        # when true, so every other station's JSON is byte-unchanged.
+        # The printer also lists `print` (it is ON the print plane), so the mfp test comes first.
+        if row.get("mfp"):
+            entry["print"] = "printer"
+        elif "print" in (row.get("retronet") or {}).get("planes", []):
+            entry["print"] = "client"
         entries.append(entry)
 
     document = OrderedDict(
@@ -362,6 +371,11 @@ def rendered() -> OrderedDict[str, bytes]:
         }
         if row.get("mfp"):  # the hardware plane's loopback upstream, for the /mfp/<station>/ route
             signal[row["id"]]["mfpPort"] = row["mfp"]["port"]
+            rn = row.get("retronet") or {}
+            if "print" in (rn.get("planes") or []) and rn.get("address"):
+                # a unit on the retronet has no raw-9100 forward in its front end: /mfp/.../api/print
+                # opens TCP to the unit's own print port here instead (scripts/serve/mfp_route.py)
+                signal[row["id"]]["printAddr"] = rn["address"]
     out["tiles.json"] = (json.dumps(signal, indent=2, ensure_ascii=False) + "\n").encode()
 
     golden = OrderedDict(

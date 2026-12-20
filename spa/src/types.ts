@@ -63,6 +63,11 @@ export interface VMManifestEntry {
    *  emit_gallery_manifest — there is no matching registry input field. */
   resetKeepsStream?: boolean;
 
+  /** Print plane: 'client' = prints to the HP M477 over the retronet (registry
+   *  retronet.planes includes `print`); 'printer' = the M477 station itself.
+   *  Absent = neither. Derived in emit_gallery_manifest. */
+  print?: 'client' | 'printer';
+
   // OPTIONAL boot-video replay descriptor, merged at runtime from
   // /boot/index.json (BOOT-VIDEO-REPLAY-SPEC §4). Additive: absent ⇒ today's
   // behaviour. Carries the durations/paths the UI can use without a rebuild;

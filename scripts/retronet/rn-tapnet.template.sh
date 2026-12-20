@@ -105,6 +105,11 @@ BRIDGE="${RN_TAP_BRIDGE:-vmbr-rn}"
 # filter follows the guest, never the whole bridge.
 GUEST_IP="${RN_TAP_GUEST_IP:-@ADDRESS@}"
 IN_CHAIN="${RN_TAP_IN_CHAIN:-@CHAIN@}"
+# Optional owner of the tap. Unset (every emulator that runs as root): an
+# unowned tap. Set (hpm477's QEMU runs as the static user hpemu): the tap is
+# made `user $RN_TAP_USER`, and an existing tap with another owner is re-made,
+# so an unprivileged QEMU can attach to it without CAP_NET_ADMIN.
+TAP_USER="${RN_TAP_USER:-}"
 # The real MAC is box-local (rule 1): the launcher and this script read the ONE
 # line out of the BOX-side /data/kernel-hive/registry/local.env, and the value
 # committed here is the scrubbed placeholder. A CT-side copy of local.env is NOT
@@ -173,8 +178,17 @@ do_up() {
   # so the link is not a function of process lifetime. QEMU attaches with
   # -netdev tap,ifname=$IF,script=no,downscript=no (it opens an EXISTING tap);
   # MAME opens it through MAME_TAP_IFNAME and never creates one.
+  if [ -n "$TAP_USER" ] && ip link show "$IF" >/dev/null 2>&1; then
+    local uid
+    uid="$(id -u "$TAP_USER")" || die "no such user $TAP_USER"
+    if [ "$(cat "/sys/class/net/$IF/owner" 2>/dev/null)" != "$uid" ]; then
+      ip link del dev "$IF" || die "could not re-make tap $IF for $TAP_USER"
+      msg "re-making tap $IF owned by $TAP_USER"
+    fi
+  fi
   if ! ip link show "$IF" >/dev/null 2>&1; then
-    ip tuntap add dev "$IF" mode tap || die "could not create tap $IF"
+    # shellcheck disable=SC2086 # the optional `user <name>` pair is meant to split
+    ip tuntap add dev "$IF" mode tap ${TAP_USER:+user $TAP_USER} || die "could not create tap $IF"
     msg "created tap $IF"
   fi
   # Enslave to the retronet bridge — the whole point of this variant. Idempotent:

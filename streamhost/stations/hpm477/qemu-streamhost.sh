@@ -11,11 +11,13 @@
 # operator front end (hw-emu/harness/live/ui/frontend.py) that owns them all
 # and serves the hardware-plane API (/api/touch, /api/door, ...) on loopback.
 # The front end runs as the main process of a transient systemd service:
-#   - DynamicUser=yes        an unprivileged, per-run uid; no files of its own
-#                            outside StateDirectory/RuntimeDirectory
+#   - User=hpemu             a static, unprivileged system user (made here on
+#                            first launch) — static because it must OWN the
+#                            retronet tap, which a DynamicUser uid cannot
 #   - CPUQuota / MemoryMax   2 cores / 2 GB by default (the brief's budget)
-#   - ProtectSystem=strict, ProtectHome, PrivateTmp, NoNewPrivileges (implied
-#     by DynamicUser) and QEMU's own seccomp filter (-sandbox, qemu-exec.sh)
+#   - ProtectSystem=strict, ProtectHome, PrivateTmp, NoNewPrivileges,
+#     DevicePolicy=closed (+ /dev/net/tun on the retronet) and QEMU's own
+#     seccomp filter (-sandbox, qemu-exec.sh)
 # The firmware is untrusted guest code; the patched device models are the
 # escape surface. Nothing here is writable by it except its own state dir.
 #
@@ -25,15 +27,21 @@
 #   $HPM477_QEMU      qemu-system-arm built on labhost (scripts/provision/build-hpm477-qemu.sh)
 #   $HPM477_SEED      the seed unit (NAND, EEPROM, engine NVRAM); copied fresh on EVERY
 #                     launch, so a launch is a cold boot of the seed (resetMode restart)
-#   /var/lib/kh-$ID/unit   the running unit (StateDirectory; the dynamic user owns it)
+#   /var/lib/kh-$ID/unit   the running unit (StateDirectory; hpemu owns it)
 #   /run/kh-$ID/{qmp.sock,qemu.pid}   QEMU's streamhost QMP + pidfile (RuntimeDirectory)
 #   $HPM477_DIR/{qmp.sock,qemu.pid}   symlinks to the two above, where streamhost,
 #                     labctl and ensure/stop-station-qemu.sh look
 #
-# Network: the emulator's own user-space segment (live mode `gateway`): the
-# printer gets 10.47.7.x from a Python gateway that forwards its services to
-# 127.0.0.1:$HPM477_PORT_BASE+port. No tap, nothing of the fleet's. The
-# retronet tap is H6/E1 (rule 15: no rn-tapnet.sh until proven).
+# Network, HPM477_NET:
+#   retronet (the station's default, when rn-tapnet.sh sits next to this file)
+#             the printer's NIC on the persistent tap hpm477rn0 on vmbr-rn; it
+#             DHCPs 10.99.0.50 from CT 951 (reservation on its EEPROM MAC) and
+#             other retronet stations print to it on 9100/515/631. The
+#             supervisor runs `--net none`; qemu-exec.sh adds the tap NIC.
+#   gateway   (rigs) the emulator's own user-space segment: 10.47.7.x from a
+#             Python gateway that forwards the printer's services to
+#             127.0.0.1:$HPM477_PORT_BASE+port. The front end's /api/print and
+#             scan-to use those forwards, so they only work in this mode.
 #
 # A rig runs this with HPM477_ID/HPM477_DIR/ports namespaced (docs/guests/hpm477.md).
 set -euo pipefail
@@ -57,6 +65,12 @@ PACE="${HPM477_PACE:-1}"
 BINDS_TO="${HPM477_BINDS_TO-streamhost@$ID.service}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SVC="kh-$ID-emu"
+RUN_USER="${HPM477_USER:-hpemu}"
+NET="${HPM477_NET:-}"
+if [ -z "$NET" ]; then
+  NET=gateway
+  [ "$ID" = hpm477 ] && [ -x "$HERE/rn-tapnet.sh" ] && NET=retronet
+fi
 STATE="/var/lib/kh-$ID"
 RT="/run/kh-$ID"
 
@@ -92,28 +106,49 @@ done
 mkdir -p "$D"
 stop
 
-# The unit: a fresh copy of the seed. systemd re-owns StateDirectory to the
-# run's dynamic uid at start, so root prepares it here.
-install -d -m 0700 /var/lib/private
-rm -rf "/var/lib/private/kh-$ID"
-mkdir -p "/var/lib/private/kh-$ID"
-cp -a "$SEED" "/var/lib/private/kh-$ID/unit"
-# The station dir is root-only (0700) and StateDirectory is mounted noexec, so
-# the dynamic user runs a root-owned copy of the wrapper from /usr/local/libexec
-# (read-only to it under ProtectSystem=strict).
+getent passwd "$RUN_USER" >/dev/null ||
+  useradd --system --user-group --no-create-home --home-dir /nonexistent \
+    --shell /usr/sbin/nologin "$RUN_USER"
+
+# The unit: a fresh copy of the seed, owned by the run user. (A DynamicUser
+# launch of an older launcher left it under /var/lib/private: cleared too.)
+rm -rf "/var/lib/private/kh-$ID" "/var/lib/kh-$ID"
+install -d -m 0750 -o "$RUN_USER" -g "$RUN_USER" "/var/lib/kh-$ID"
+cp -a "$SEED" "/var/lib/kh-$ID/unit"
+chown -R "$RUN_USER:$RUN_USER" "/var/lib/kh-$ID/unit"
+# The station dir is root-only (0700), so the run user executes a root-owned
+# copy of the wrapper from /usr/local/libexec (read-only under ProtectSystem).
 WRAP="/usr/local/libexec/kh/$ID/qemu-exec.sh"
 install -d -m 0755 "$(dirname "$WRAP")"
 install -m 0555 "$HERE/qemu-exec.sh" "$WRAP"
 
+net_args=(--net gateway)
+dev_props=()
+tap_env=''
+if [ "$NET" = retronet ]; then
+  # Contained BEFORE QEMU exists (set -e): the tap, its vmbr-rn slave and the
+  # fail-closed guard chain, all read back out of the kernel.
+  RN_TAP_USER="$RUN_USER" "$HERE/rn-tapnet.sh" up
+  net_args=(--net none)
+  dev_props=(-p "DeviceAllow=/dev/net/tun rw")
+  tap_env=" HPM477_TAP=${HPM477_TAP:-hpm477rn0}"
+fi
+
 live_args="$(python3 -I -c 'import json,sys; print(json.dumps(sys.argv[1:]))' \
-  --qemu "$WRAP" \
+  --qemu "$WRAP" "${net_args[@]}" \
   --icount "shift=0,sleep=on,align=off,pace=$PACE" \
   --port-base "$PORT_BASE" --scan off --page-workers 2 \
   --qemu-arg=-device --qemu-arg=usb-bcm43143,port=1 \
   --qemu-arg=-global --qemu-arg=hp-neptune-faxspi.gpio-in=2)"
 
 props=(
-  -p DynamicUser=yes
+  -p "User=$RUN_USER"
+  -p "Group=$RUN_USER"
+  -p NoNewPrivileges=yes
+  -p ProtectSystem=strict
+  -p RemoveIPC=yes
+  -p DevicePolicy=closed
+  "${dev_props[@]}"
   -p "StateDirectory=kh-$ID"
   -p "RuntimeDirectory=kh-$ID"
   -p "CPUQuota=$CPU_QUOTA"
@@ -126,7 +161,7 @@ props=(
   -p "RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6"
   -p Nice=5
   -p "WorkingDirectory=$STATE"
-  -p "Environment=HPEMU_ROOT=$PKG HPEMU_QEMU=$QEMU HPEMU_RUNS=$STATE/runs HPM477_QEMU=$QEMU HPM477_RT=$RT HPM477_ID=$ID"
+  -p "Environment=HPEMU_ROOT=$PKG HPEMU_QEMU=$QEMU HPEMU_RUNS=$STATE/runs HPM477_QEMU=$QEMU HPM477_RT=$RT HPM477_ID=$ID$tap_env"
 )
 # BindsTo without After= (as ensure-station-qemu.sh does for qcap scopes): the
 # launcher runs in the daemon's ExecStartPre, so After= would deadlock the start.

@@ -33,7 +33,7 @@ BOT_UIN = "10000"
 BOT_NICK = "HiveBot"
 PLACEHOLDER_MAC_PREFIX = "02:00:00:00:00:"
 LOCAL_ENV = "/data/kernel-hive/registry/local.env"
-PLANES = ("web", "icq")
+PLANES = ("web", "icq", "print")
 
 # 15 chars is IFNAMSIZ-1; the kernel and MAME both truncate silently past it.
 MAX_IFNAME = 15

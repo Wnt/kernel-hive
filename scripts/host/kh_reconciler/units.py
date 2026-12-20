@@ -58,6 +58,9 @@ DAEMON = (
     re.compile(r"^streamhost/streamhost/"),
     re.compile(r"^streamhost/Cargo\.(toml|lock)$"),
     re.compile(r"^streamhost/deploy/streamhost@\.service$"),
+    # streamhost@'s ExecStartPre/ExecStop helpers: fleet-wide parts of the
+    # service template, so they converge with it (box-sync pairs them since 4304bbd9).
+    re.compile(r"^streamhost/scripts/(ensure|stop)-station-[^/]+\.sh$"),
     re.compile(r"^streamhost/qemu-patches/"),
 )
 # Everything the rendered runtime documents are a function of: the registry

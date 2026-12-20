@@ -376,3 +376,47 @@ a two-line change to the WSH writer, applied on the next recapture.
 
 **Do not add new titles through `assets/winxp/make_shortcuts.py`** — the
 shortcuts it writes render but do not launch (defect note in that file).
+
+## 14. Printing to hpm477 (2026-12-20)
+
+The station is a print client of [`hpm477`](hpm477.md), the retronet's HP Color
+LaserJet Pro MFP M477fdw at **10.99.0.50**. Installed in the checkpoint as
+**"HP Color LaserJet MFP M477fdw"**, the default printer, so File → Print in IE8,
+Notepad or WordPad goes straight to it, and the page lands in hpm477's output bin.
+
+| | |
+|---|---|
+| Protocol | Standard TCP/IP Port `IP_10.99.0.50`, **RAW 9100**, by IP (retronet DNS answers every name with the gateway, so a name would not work) |
+| Driver | in-box **HP Color LaserJet 4550 PS** (`ntprint.inf`, PSCRIPT5 + `HP4550_6.PPD`; the files come from `C:\WINDOWS\Driver Cache\i386\driver.cab`, so no CD is needed). The job is PJL + PostScript 3. |
+| Other in-box HP colour PS models | `HP Color LaserJet PS`, `… 5/5M PS`, `… 8500 PS`, `… 8550-PS` (`type %windir%\inf\ntprint.inf \| find /i "Color LaserJet"`; `findstr` misses them because the inf is UTF-16) |
+
+**Recipe** (typed into `cmd.exe`; repeatable, and the same components the Add
+Printer wizard uses):
+
+```bat
+cscript //nologo %windir%\system32\prnport.vbs -a -r IP_10.99.0.50 -h 10.99.0.50 -o raw -n 9100
+rundll32 printui.dll,PrintUIEntry /ia /m "HP Color LaserJet 4550 PS" /f %windir%\inf\ntprint.inf
+rundll32 printui.dll,PrintUIEntry /if /b "HP Color LaserJet MFP M477fdw" /f %windir%\inf\ntprint.inf /r "IP_10.99.0.50" /m "HP Color LaserJet 4550 PS" /u
+rundll32 printui.dll,PrintUIEntry /y /n "HP Color LaserJet MFP M477fdw"
+rundll32 printui.dll,PrintUIEntry /k /n "HP Color LaserJet MFP M477fdw"   & rem test page
+```
+
+Traps: `/if` **without** a prior `/ia` fails with "Operation could not be
+completed… printer name typed incorrectly" and installs nothing; so does `/y`
+without `/n`. Install the driver first, then the printer with `/u`, then set the
+default by name.
+
+**Worked out on a clone** first (slirp with `net=10.99.0.0/24` and
+`guestfwd=tcp:10.99.0.50:9100-cmd:<capture script>`, so the guest's retronet
+config works unchanged and the job bytes land in a file). Then applied to the
+live station after `labctl reset winxp`. The Windows XP test page came out as
+hpm477 page 8 (4 colour planes). Recaptured with `checkpoint-guard recapture winxp`. A
+`labctl reset` afterwards shows the printer in Printers and Faxes, default, Ready.
+
+**Recapture trap:** the ICQ contact list repaints whenever another retronet
+station goes online or offline. The first promote refused at SSIM 0.998163 because
+`ubuntu` dropped offline between the capture and the re-proof. `resume` passed with
+`CPG_MASK="1742,88,150x160 …"` over the contact list (1.1 % of the frame). The mask
+is recorded in `.checkpoint-mask.json` beside the checkpoint. Declare the same mask
+for the next recapture, and close the HiveBot greeting window just before capturing
+([checkpoint-guard.md](../lab/checkpoint-guard.md#three-things-that-refuse-a-recapture-on-an-im-carrying-station-2026-09-24-win2000)).

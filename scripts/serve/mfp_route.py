@@ -7,26 +7,35 @@ front end: one loopback HTTP process per unit with NO authentication of its
 own. This module is the only way a browser reaches it, and it is NOT a proxy:
 
   * a per-endpoint ALLOWLIST (below) — anything not named is 404, whatever the
-    front end happens to serve (`/api/shutdown`, `/api/events`, `/api/line`,
-    `/api/scan` and `/device/` are deliberately unrouted);
+    front end happens to serve. Every PRINTER feature is routed; the unrouted
+    ones are controls of the emulator/harness, not of the printer
+    (`/api/shutdown` ends the unit for everyone, `/api/pace` retimes the
+    emulator and so every other station's printing, `/api/events` is the
+    harness's debug log, `/device/` is the front end's own page);
   * every POST body is parsed, validated key by key, and the upstream gets a
     FRESHLY SERIALISED copy of the validated dict, never the caller's bytes;
   * the response is forwarded as a fixed content type with a size cap, not the
     upstream's headers;
   * a token bucket per (session, endpoint class) — touch/key snappy, the rest
-    progressively tighter.
+    progressively tighter, print and scan tightest.
 
-WHO. The public gate (auth/gate.py) has already refused the walk-in and anon
-roles, which have no business here; this module re-checks and accepts only
-`viewer` (visitor endpoints) and `admin` (all of them). On the LAN listener,
-which has no sessions, the visitor endpoints are open like the rest of the LAN
-and the admin ones need the box-side operator token on a loopback peer — the
-same bar as `/clientcmd/admin`.
+WHO. Operator decision 2026-12-20: every feature of the emulated printer is
+open to every invited visitor. The public gate (auth/gate.py) has already
+refused the walk-in and anon roles, which have no business here; this module
+re-checks and accepts only `viewer` and `admin`, with the same endpoints for
+both. On the LAN listener, which has no sessions, every routed endpoint is open
+like the rest of the LAN. There is no operator-only tier.
 
 WHERE. The upstream port is read, per request, from the station's row in the
 signaling document (`tiles.json`, the same file `/signal/<tile>.json` reads):
 `mfpPort`. `DEFAULT_PORTS` backs it for a station whose registry row does not
 carry the field yet. The host is always 127.0.0.1.
+
+PRINT. A unit on the retronet (its registry `retronet.planes` lists `print`) has no
+raw-9100 forward in its front end, so `api/print` goes to the printer itself:
+TCP to `printAddr:9100` (emitted into tiles.json by the generator), the validated
+bytes, a half-close, and 202. A unit without `printAddr` still goes through its
+front end.
 """
 
 from __future__ import annotations
@@ -36,6 +45,7 @@ import hashlib
 import http.client
 import json
 import re
+import socket
 import threading
 import time
 
@@ -52,9 +62,10 @@ DEFAULT_PORTS = {"hpm477": 31477}
 _STATION = re.compile(r"[a-z0-9][a-z0-9-]{0,40}\Z")
 _PAGE_FILE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}\.png\Z")
 JSON_CAP = 1024  # a validated body is a handful of small keys
-PRINT_CAP = 4 << 20  # raw printer data, admin only
+PRINT_CAP = 4 << 20  # raw printer data (PostScript/PCL/PCLm...)
 RESPONSE_CAPS = {"json": 256 << 10, "png": 16 << 20}
 UPSTREAM_TIMEOUT = 15.0
+PRINT_PORT = 9100
 
 # Keys of the front end (frontend.py DOORS / KEYS / JAM_*) — mirrored, not imported.
 KEYS = ("back", "home", "help", "key2", "key4")
@@ -80,6 +91,7 @@ JAM_KINDS = {
     "door": ("before-pick", "mid-transport", "after-fuser"),
 }
 SUPPLY_PROFILES = ("ready-a4", "toner-low")
+SCAN_DESTS = ("folder", "email")
 FEEDER_MAX = 50
 
 
@@ -124,8 +136,8 @@ def _touch(b):
     return out
 
 
-def _phone(b, admin):
-    _only(b, ("cord", "hangup", "ring", "cng") if admin else ("cord", "hangup"))
+def _phone(b):
+    _only(b, ("cord", "hangup", "ring", "cng"))
     out = {}
     for k in ("cord", "hangup", "cng"):
         if k in b:
@@ -146,17 +158,6 @@ def _jam(b):
     return out
 
 
-def _pace(b):
-    _only(b, ("pace", "restart"))
-    pace = b.get("pace", "auto")
-    if pace is not None and pace != "auto":
-        pace = _int(pace, 0, 32, "pace")
-    out = {"pace": pace}
-    if "restart" in b:
-        out["restart"] = _bool(b["restart"], "restart")
-    return out
-
-
 def _snmp(b):
     _only(b, ("s",), ("s",))
     s = b["s"]
@@ -165,9 +166,13 @@ def _snmp(b):
     return {"s": s}
 
 
-# name -> (class, validator). "visitor" bodies take (body); admin-capable take (body, admin).
-GET_VISITOR = {"api/state": "json", "api/pages": "json", "api/screen.png": "png"}
-POST_VISITOR = {
+def _scan(b):
+    return {"dest": _enum(_only(b, ("dest",), ("dest",))["dest"], SCAN_DESTS, "dest")}
+
+
+# name -> (class, validator)
+GET_ALLOWED = {"api/state": "json", "api/pages": "json", "api/line": "json", "api/screen.png": "png"}
+POST_ALLOWED = {
     "api/touch": ("touch", _touch),
     "api/key": ("touch", lambda b: {"key": _enum(_only(b, ("key",), ("key",))["key"], KEYS, "key")}),
     "api/door": (
@@ -195,24 +200,28 @@ POST_VISITOR = {
         "hw",
         lambda b: {"what": _enum(_only(b, ("what",)).get("what", "all"), ("all",) + JAM_LOCS, "what")},
     ),
-    "api/phone": ("hw", None),  # needs the role: see _validate
+    "api/phone": ("hw", _phone),
     "api/take": ("hw", lambda b: _only(b, ()) and {}),
     "api/feeder": ("hw", lambda b: {"sheets": _int(_only(b, ("sheets",)).get("sheets", 1), 0, FEEDER_MAX, "sheets")}),
-}
-POST_ADMIN = {
-    "api/power": ("admin", lambda b: {"on": _bool(_only(b, ("on",), ("on",))["on"], "on")}),
-    "api/jam": ("admin", _jam),
+    "api/power": ("hw", lambda b: {"on": _bool(_only(b, ("on",), ("on",))["on"], "on")}),
+    "api/jam": ("hw", _jam),
     "api/supplies": (
-        "admin",
+        "hw",
         lambda b: {"profile": _enum(_only(b, ("profile",), ("profile",))["profile"], SUPPLY_PROFILES, "profile")},
     ),
-    "api/pace": ("admin", _pace),
-    "api/snmp": ("admin", _snmp),
-    "api/print": ("admin", None),  # raw bytes, handled separately
+    "api/snmp": ("hw", _snmp),
+    "api/scan": ("scan", _scan),
+    "api/print": ("print", None),  # raw bytes, handled separately
 }
 
 # ---- rate limits: class -> (tokens per second, burst) -------------------------
-LIMITS = {"get": (30.0, 60.0), "touch": (10.0, 20.0), "hw": (2.0, 8.0), "admin": (1.0, 4.0)}
+LIMITS = {
+    "get": (30.0, 60.0),
+    "touch": (10.0, 20.0),
+    "hw": (2.0, 8.0),
+    "scan": (0.2, 2.0),  # a scan runs for minutes upstream
+    "print": (0.2, 3.0),  # up to 4 MiB a job
+}
 
 
 class Buckets:
@@ -256,6 +265,19 @@ def _port_for(station, tiles):
     return port if type(port) is int and 1024 <= port <= 65535 else None
 
 
+def _print_addr(station, tiles):
+    """The retronet address of a unit whose print plane is reachable directly (tiles.json `printAddr`)."""
+    addr = (tiles.get(station) or {}).get("printAddr")
+    return addr if isinstance(addr, str) and re.fullmatch(r"\d{1,3}(\.\d{1,3}){3}", addr) else None
+
+
+def _send_raw(addr, data):
+    """Raw printer data to the unit's own port 9100, then half-close: the unit takes the job as `nc` would."""
+    with socket.create_connection((addr, PRINT_PORT), timeout=UPSTREAM_TIMEOUT) as s:
+        s.sendall(data)
+        s.shutdown(socket.SHUT_WR)
+
+
 def _fetch(port, method, upstream_path, body=None, ctype="json"):
     """One bounded request to the unit's front end -> (status, bytes)."""
     conn = http.client.HTTPConnection("127.0.0.1", port, timeout=UPSTREAM_TIMEOUT)
@@ -275,17 +297,16 @@ def _fetch(port, method, upstream_path, body=None, ctype="json"):
 
 
 def _who(handler, auth, session_token):
-    """-> (rate key, is_admin, error) for this caller. error is (code, text) or None."""
+    """-> (rate key, error) for this caller. error is (code, text) or None."""
     if handler.public:
         token = session_token(handler)
         user = auth.user_for_token(token) if auth and token else None
         if not user:
-            return None, False, (401, "sign in first")
+            return None, (401, "sign in first")
         if user.get("role") not in ("viewer", "admin"):
-            return None, False, (403, "not yours")
-        return hashlib.sha256(token.encode()).hexdigest()[:16], user["role"] == "admin", None
-    peer = handler.client_address[0] if handler.client_address else "unknown"
-    return peer, handler._admin_identity() is not None, None
+            return None, (403, "not yours")
+        return hashlib.sha256(token.encode()).hexdigest()[:16], None
+    return (handler.client_address[0] if handler.client_address else "unknown"), None
 
 
 def _read_raw(handler, cap):
@@ -318,10 +339,11 @@ def dispatch(handler, path, method, auth, session_token, tiles_loader, buckets=N
     station, rest = (parts[2], parts[3]) if len(parts) == 4 else ("", "")
     if not _STATION.match(station) or not rest:
         return _reply(handler, 404, {"error": "not found"})
-    who, admin, err = _who(handler, auth, session_token)
+    who, err = _who(handler, auth, session_token)
     if err:
         return _reply(handler, *err)
-    port = _port_for(station, tiles_loader())
+    tiles = tiles_loader()
+    port = _port_for(station, tiles)
     if port is None:
         return _reply(handler, 404, {"error": "no hardware plane for this station"})
     span = tracing.current()
@@ -329,7 +351,7 @@ def dispatch(handler, path, method, auth, session_token, tiles_loader, buckets=N
     span.attr("kh.mfp.endpoint", rest if rest.startswith("api/") else "pages")
 
     if method in ("GET", "HEAD"):
-        kind = GET_VISITOR.get(rest)
+        kind = GET_ALLOWED.get(rest)
         if rest.startswith("pages/") and _PAGE_FILE.match(rest[6:]) and ".." not in rest:
             kind = "png"
         if kind is None:
@@ -343,12 +365,10 @@ def dispatch(handler, path, method, auth, session_token, tiles_loader, buckets=N
         ctype = "image/png" if kind == "png" and code == 200 else JSON
         return handler._send(code, data, ctype, cache=False)
 
-    spec = POST_VISITOR.get(rest) or POST_ADMIN.get(rest)
+    spec = POST_ALLOWED.get(rest)
     if method != "POST" or spec is None:
         return _reply(handler, 404, {"error": "not found"})
     cls, validate = spec
-    if rest in POST_ADMIN and not admin:
-        return _reply(handler, 403, {"error": "operator only"})
     if not buckets.allow(who, cls):
         return _rate_limited(handler)
     if rest == "api/print":
@@ -356,12 +376,19 @@ def dispatch(handler, path, method, auth, session_token, tiles_loader, buckets=N
         if err:
             return _reply(handler, *err)
         payload, ctype = raw, "raw"
+        addr = _print_addr(station, tiles)
+        if addr:  # on the retronet: the front end has no raw forward, so go to the printer's own port
+            try:
+                _send_raw(addr, raw)
+            except OSError:
+                return _reply(handler, 502, {"error": "the printer's print port is not answering"})
+            return _reply(handler, 202, {"accepted": len(raw)})
     else:
         body, err = handler.read_json_body(JSON_CAP)
         if err:
             return _reply(handler, *err)
         try:
-            clean = _phone(body, admin) if rest == "api/phone" else validate(body)
+            clean = validate(body)
         except ValueError as e:
             return _reply(handler, 400, {"error": str(e)})
         payload, ctype = json.dumps(clean).encode(), "json"

@@ -50,3 +50,45 @@
 @media (prefers-reduced-motion: reduce) {
   .dev-part-attn > rect { animation: none; }
 }
+
+/* The hpm477 "Printer service" panel (ServicePanel), beside the drawing. */
+.dev-stage-row {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
+  width: min(calc(100cqw - 8px), 1800px);
+}
+.dev-svc {
+  flex: 1 1 240px;
+  max-width: 340px;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  color: var(--dev-ink);
+  background: var(--dev-body);
+  border: 1px solid var(--dev-ink);
+  border-radius: 6px;
+  font: 13px/1.35 Arial, Helvetica, sans-serif;
+}
+.dev-svc h2 { margin: 0 0 6px; font-size: 15px; }
+.dev-svc fieldset { margin: 0 0 8px; padding: 4px 8px 6px; border: 1px solid var(--dev-shade); border-radius: 4px; }
+.dev-svc legend { padding: 0 4px; font-weight: 700; }
+.dev-svc-note { margin: 2px 0 4px; color: var(--dev-shade); font-size: 12px; }
+.dev-svc-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.dev-svc .dev-svc-btn {
+  width: auto;
+  height: auto;
+  padding: 5px 9px;
+  border: 1px solid var(--dev-ink);
+  border-radius: 4px;
+  background: var(--dev-key);
+  color: var(--dev-ink);
+  font: inherit;
+  touch-action: manipulation;
+}
+.dev-svc .dev-svc-btn:hover:not(:disabled) { background: var(--dev-down); }
+.dev-svc .dev-svc-btn[aria-pressed='true'] { background: var(--dev-down); font-weight: 700; }
+.dev-svc .dev-svc-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.dev-svc .dev-svc-btn:focus-visible { outline: 2px dashed var(--dev-ink); outline-offset: 2px; }
+.dev-svc .dev-svc-error { margin: 4px 0 0; color: #b42318; font-weight: 700; }
