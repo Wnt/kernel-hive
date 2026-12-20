@@ -685,7 +685,7 @@
               "print"
             ]
           },
-          "description": "Which retronet planes this guest participates in. web = a period browser reads the corpus web off the gateway's :80 origin. icq = an OSCAR client signs into the gateway's :5190 ICQ service; declaring it REQUIRES a roster row in scripts/retronet/icq/roster.json (and every onboarded roster row requires this plane). print = the guest is a network PRINTER the other guests print to (raw 9100, IPP 631, LPD 515 on its own address); the first is hpm477, a shared peripheral rather than a computer."
+          "description": "Which retronet planes this guest participates in. web = a period browser reads the corpus web off the gateway's :80 origin. icq = an OSCAR client signs into the gateway's :5190 ICQ service; declaring it REQUIRES a roster row in scripts/retronet/icq/roster.json (and every onboarded roster row requires this plane). print = the guest is on the print plane: either the network PRINTER itself (a station with an `mfp` block, e.g. hpm477, serving raw 9100, IPP 631 and LPD 515 on its own address) or a CLIENT with a queue installed in its golden that prints to it. The gallery manifest renders the role as `print: printer|client`."
         },
         "address": {
           "type": "string",

@@ -298,10 +298,11 @@ def emit_gallery_manifest(rows: list[dict[str, Any]]) -> bytes:
         # lists `print` in retronet.planes is a printer CLIENT; a station with an
         # `mfp` block (the hardware plane) is the printer itself. Emitted only
         # when true, so every other station's JSON is byte-unchanged.
-        if "print" in (row.get("retronet") or {}).get("planes", []):
-            entry["print"] = "client"
-        elif row.get("mfp"):
+        # The printer also lists `print` (it is ON the print plane), so the mfp test comes first.
+        if row.get("mfp"):
             entry["print"] = "printer"
+        elif "print" in (row.get("retronet") or {}).get("planes", []):
+            entry["print"] = "client"
         entries.append(entry)
 
     document = OrderedDict(
