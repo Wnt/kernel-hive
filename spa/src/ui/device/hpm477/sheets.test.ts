@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupSheets, pageUrl, senderOf, sheetCaption, type PageRecord } from './sheets';
+import { clean, groupJobs, groupSheets, originText, pageUrl, senderOf, sheetCaption, type PageRecord } from './sheets';
 import { createSheetsStore } from './sheetsStore';
 
 const B = '/mfp/hpm477';
@@ -54,13 +54,47 @@ describe('groupSheets', () => {
   });
 });
 
-describe('sender (E6 hook)', () => {
-  it('is undefined until the records carry one', () => {
+describe('origin (E6)', () => {
+  const titles: Record<string, string> = { freebsd411: 'FreeBSD 4.11', solaris: 'Solaris 9' };
+  const titleOf = (id: string) => titles[id];
+  const net = (o: Partial<PageRecord> = {}): Partial<PageRecord> =>
+    ({ job: 4, source: 'network', sender: '10.99.0.35', station: 'freebsd411', proto: 'lpd', user: 'root', host: 'fbsd', name: 'motd', ...o });
+
+  it('is undefined until the front end knows the job', () => {
     expect(senderOf(rec(1))).toBeUndefined();
-    expect(groupSheets([rec(1)], B)[0].sender).toBeUndefined();
+    expect(senderOf(rec(1, { source: 'unknown' }))).toBeUndefined();
+    expect(originText(groupSheets([rec(1)], B)[0].origin, titleOf)).toBeNull();
   });
-  it('is read from the record once E6 adds it', () => {
-    expect(groupSheets([rec(1, { sender: 'ubuntu' })], B)[0].sender).toBe('ubuntu');
+
+  it('names the sending station, protocol, user@host and job name', () => {
+    const [s] = groupSheets([rec(1, net())], B);
+    expect(s.job).toBe(4);
+    expect(originText(s.origin, titleOf)).toBe('Sent by FreeBSD 4.11 (LPD, root@fbsd, motd)');
+    expect(originText(senderOf(rec(1, net({ proto: 'raw', user: null, host: null, name: null }))), titleOf))
+      .toBe('Sent by FreeBSD 4.11 (raw 9100)');
+    expect(originText(senderOf(rec(1, net({ station: null }))), titleOf)).toMatch(/^Sent by another computer on the network/);
+    expect(originText(senderOf(rec(1, net({ station: 'nt4' }))), titleOf)).toMatch(/^Sent by nt4 /);
+  });
+
+  it('copies and reports', () => {
+    expect(originText(senderOf(rec(1, { source: 'copy' })), titleOf)).toBe('Copy from the glass/feeder');
+    expect(originText(senderOf(rec(1, { source: 'local' })), titleOf)).toBe('Printer report');
+  });
+
+  it('treats what a guest wrote as text: no control characters, cut short, odd ids and protocols dropped', () => {
+    const o = senderOf(rec(1, net({ user: 'a\u0000b\u202e\n', name: 'x'.repeat(300), station: '../evil', proto: '<b>' })));
+    const t = originText(o, titleOf) ?? '';
+    expect(t).toContain('a b@fbsd');
+    expect([...t].some((c) => c.charCodeAt(0) < 32 || c === '\u202e')).toBe(false);
+    expect(t).toContain('…');
+    expect(t.length).toBeLessThan(120);
+    expect(t).toMatch(/^Sent by another computer on the network \(a b@fbsd/);
+    expect(clean('<script>alert(1)</script>', 100)).toBe('<script>alert(1)</script>'); // React escapes it
+  });
+
+  it('groups consecutive sheets of one job', () => {
+    const sheets = groupSheets([rec(1, net({ job: 1 })), rec(2, net({ job: 2 })), rec(3, net({ job: 2 })), rec(4)], B);
+    expect(groupJobs(sheets).map((g) => [g.job, g.sheets.length, g.first])).toEqual([[null, 1, 0], [2, 2, 1], [1, 1, 3]]);
   });
 });
 

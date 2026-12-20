@@ -65,7 +65,7 @@ case "$ID" in *[!a-z0-9-]* | '')
   ;;
 esac
 D="${HPM477_DIR:-/data/vms/streamhost/stations/$ID}"
-PKG="${HPM477_PKG:-/opt/hpemu-main25-e4}"
+PKG="${HPM477_PKG:-/opt/hpemu-main25-e6}"
 QEMU="${HPM477_QEMU:-$PKG/bin/qemu-system-arm}"
 SEED="${HPM477_SEED:-/data/vms/streamhost/assets/hpm477/seed/m477}"
 UI_PORT="${HPM477_UI_PORT:-31477}"
@@ -279,10 +279,16 @@ props+=(-p "ExecStopPost=+/usr/bin/env HPM477_ID=$ID /bin/bash $SELF down-hook $
 # checkpoint does NOT record -global values: it must be made with this same line.
 # The front end writes the documents into the unit dir (ui/originals, ui/feeder)
 # and QEMU (same user, under -sandbox) opens them when one is set.
+# --keep-pages 50 (station-6, operator Q3): only the newest 50 printed pages stay
+# listed, older images are removed. Since station-6 the front end also adds
+# `-object filter-dump,...,file=jobs.pcap` to QEMU by itself (who sent which
+# job): written in the unit's live/run/, its read blocks punched out again (ext4:
+# ~1 MB on disk), its LENGTH bounded by the front end's own 2 GiB RLIMIT_FSIZE,
+# where QEMU stops the dump for the rest of that launch (docs/guests/hpm477.md).
 launch() {
   systemd-run --quiet --collect --unit "$SVC" "${props[@]}" \
     /usr/bin/python3 -I "$PKG/hw-emu/harness/live/ui/frontend.py" start --foreground --exit-on-down \
-    --unit "$STATE/unit" --ui-port "$UI_PORT" --snmp-s 0 --pace "$PACE" --page-workers 2 --warm-reset \
+    --unit "$STATE/unit" --ui-port "$UI_PORT" --snmp-s 0 --pace "$PACE" --page-workers 2 --warm-reset --keep-pages 50 \
     --no-respawn --checkpointable --discard-on-stop "$@" \
     "${net_args[@]}" \
     --display dbus,p2p=on --qmp "$RT/qmp.sock" --qemu-pidfile "$RT/qemu.pid" \

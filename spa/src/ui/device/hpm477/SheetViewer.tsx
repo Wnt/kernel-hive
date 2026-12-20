@@ -8,13 +8,16 @@
 //  sides of a duplex sheet sit side by side as ONE sheet; every page has a
 //  Download link. While it is open it owns the keyboard (data-key-owner), so
 //  arrows and Tab never reach the guest; Escape closes it on key-up, because
-//  the stream's forwarder consumes Escape on key-down.
+//  the stream's forwarder consumes Escape on key-down. Under each sheet, where
+//  it came from (E6, sheets.ts originText): "Sent by <station> (...)", a copy
+//  or a printer report; in the strip, the sheets of one job sit together.
 // ============================================================================
 
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { useMuseum } from '../../../state/store';
 import type { DeviceHardware } from '../deviceTypes';
-import { sheetCaption } from './sheets';
+import { groupJobs, originText, sheetCaption } from './sheets';
 import { useSheets } from './useSheets';
 
 export function SheetViewer({ hardware }: { hardware: DeviceHardware }) {
@@ -22,6 +25,8 @@ export function SheetViewer({ hardware }: { hardware: DeviceHardware }) {
   const panel = useRef<HTMLDivElement>(null);
   const opener = useRef<Element | null>(null);
   const open = viewer != null;
+  const vms = useMuseum((st) => st.vms);
+  const titleOf = useCallback((id: string) => vms.find((v) => v.id === id)?.displayName, [vms]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -72,22 +77,34 @@ export function SheetViewer({ hardware }: { hardware: DeviceHardware }) {
         </header>
         <p className="sheet-caption" role="status" data-testid="m477-sheet-caption">
           {sheetCaption(sheet, at, sheets.length)}
-          {sheet.sender ? ` — sent by ${sheet.sender}` : ''}
         </p>
+        {originText(sheet.origin, titleOf) && (
+          <p className="sheet-origin" data-testid="m477-sheet-origin">{originText(sheet.origin, titleOf)}</p>
+        )}
         {reason === 'list' && sheets.length > 1 && (
-          <ul className="sheet-strip" aria-label="Every printed sheet, newest first" data-testid="m477-printed-list">
-            {sheets.map((s, i) => (
-              <li key={s.key}>
-                <button
-                  type="button"
-                  className="sheet-thumb"
-                  aria-current={i === at}
-                  onClick={() => go(i)}
-                  aria-label={`${sheetCaption(s, i, sheets.length)}${s.inBin ? ', in the output bin' : ''}`}
-                >
-                  <img src={s.pages[0].url} alt="" loading="lazy" width={54} height={76} />
-                  {s.inBin && <span className="sheet-badge">In bin</span>}
-                </button>
+          <ul className="sheet-strip" aria-label="Every printed sheet, newest first, by job" data-testid="m477-printed-list">
+            {groupJobs(sheets).map((g) => (
+              <li key={`${g.job ?? 'x'}-${g.first}`} className="sheet-job" data-job={g.job ?? undefined}>
+                <ul className="sheet-job-sheets" aria-label={originText(g.sheets[0].origin, titleOf) ?? 'Sheets'}>
+                  {g.sheets.map((s, k) => {
+                    const i = g.first + k;
+                    return (
+                      <li key={s.key}>
+                        <button
+                          type="button"
+                          className="sheet-thumb"
+                          aria-current={i === at}
+                          onClick={() => go(i)}
+                          aria-label={`${sheetCaption(s, i, sheets.length)}${s.inBin ? ', in the output bin' : ''}`}
+                          title={originText(s.origin, titleOf) ?? undefined}
+                        >
+                          <img src={s.pages[0].url} alt="" loading="lazy" width={54} height={76} />
+                          {s.inBin && <span className="sheet-badge">In bin</span>}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
               </li>
             ))}
           </ul>

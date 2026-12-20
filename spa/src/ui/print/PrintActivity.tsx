@@ -4,9 +4,8 @@ import { reach } from '../../analytics';
 import { useMuseum } from '../../state/store';
 import { LOCAL_KEYS_ATTR } from '../grid/StreamView/keyboardLock';
 import {
-  applyEvents, BESIDE_FEATURES, BESIDE_TARGET, noticeText, pageOutcome, pagesBaseline, pollUrl,
-  PAGES_GIVE_UP_MS, PAGES_POLL_MS, POLL_MS, PRINTED_LINGER_MS, PRINTER_ID, PRINTER_PATH,
-  type Notice, type PagesAnswer, type PrintActivityAnswer,
+  BESIDE_FEATURES, BESIDE_TARGET, finishedKeys, noticeFrom, noticeText, pollUrl,
+  POLL_MS, PRINTED_LINGER_MS, PRINTER_PATH, type Notice, type PrintActivityAnswer,
 } from './printActivity';
 
 // The print notice on a station page (printActivity.ts has the why). Mounted by
@@ -20,27 +19,36 @@ const local = { [LOCAL_KEYS_ATTR]: '' };
 /** Polls /print-activity for this station; the notice, and a way to close it. */
 function usePrintNotice(station: string, enabled: boolean) {
   const [notice, setNotice] = useState<Notice | null>(null);
-  const dismissed = useRef(new Set<string>());
-  const since = useRef<number | null>(null);
+  // Jobs that never show: finished before this page opened, dismissed, or printed and lingered out.
+  const ignore = useRef(new Set<string>());
+  const last = useRef<PrintActivityAnswer | null>(null);
+  const seen = useRef<string | null>(null);
 
   useEffect(() => {
     if (!enabled) return;
     let stopped = false;
+    let first = true;
     let timer = 0;
     const tick = async () => {
       if (document.visibilityState === 'visible') {
         try {
-          const r = await fetch(pollUrl(station, since.current), { credentials: 'same-origin', cache: 'no-store' });
+          const r = await fetch(pollUrl(station), { credentials: 'same-origin', cache: 'no-store' });
           if (r.status === 401 || r.status === 403 || r.status === 404) stopped = true; // not for this visitor
           if (r.ok) {
             const a = (await r.json()) as PrintActivityAnswer;
-            if (a.events.length) {
-              reach('station.print.jobSeen');
-              setNotice((n) => applyEvents(n, a.events, station, dismissed.current));
+            if (Array.isArray(a.jobs)) {
+              if (first) for (const k of finishedKeys(a)) ignore.current.add(k);
+              first = false;
+              last.current = a;
+              const n = noticeFrom(a, ignore.current);
+              if (n && n.job !== seen.current) {
+                seen.current = n.job;
+                reach('station.print.jobSeen');
+              }
+              setNotice((prev) => (prev?.job === n?.job && prev?.stage === n?.stage ? prev : n));
             }
-            since.current = a.seq;
           }
-        } catch { /* offline for a moment: the cursor keeps the events for the next poll */ }
+        } catch { /* offline for a moment: the next poll asks again */ }
       }
       if (!stopped) timer = window.setTimeout(() => void tick(), POLL_MS);
     };
@@ -48,48 +56,21 @@ function usePrintNotice(station: string, enabled: boolean) {
     return () => { stopped = true; clearTimeout(timer); };
   }, [station, enabled]);
 
-  // A job on its way: watch the printer's output bin for the page.
-  const job = notice?.job;
-  const waiting = notice?.stage === 'printing' || notice?.stage === 'sent';
-  useEffect(() => {
-    if (!job || !waiting) return;
-    let stopped = false;
-    let timer = 0;
-    let baseline: number | null = null;
-    const began = Date.now();
-    const check = async () => {
-      try {
-        const r = await fetch(`/mfp/${PRINTER_ID}/api/pages`, { credentials: 'same-origin', cache: 'no-store' });
-        const pages = r.ok ? ((await r.json()) as PagesAnswer) : null;
-        if (pages && baseline === null) baseline = pagesBaseline(pages);
-        else if (pages && baseline !== null) {
-          const out = pageOutcome(pages, baseline);
-          if (out) {
-            setNotice((n) => (n?.job === job ? { ...n, stage: out } : n));
-            return;
-          }
-        }
-      } catch { /* try again */ }
-      if (!stopped && Date.now() - began < PAGES_GIVE_UP_MS) timer = window.setTimeout(() => void check(), PAGES_POLL_MS);
-    };
-    void check();
-    return () => { stopped = true; clearTimeout(timer); };
-  }, [job, waiting]);
-
   // A printed notice goes away on its own; a printing one waits for the visitor.
+  const job = notice?.job;
   const stage = notice?.stage;
   useEffect(() => {
     if (stage !== 'printed' || !job) return;
     const t = window.setTimeout(() => {
-      dismissed.current.add(job);
-      setNotice((n) => (n?.job === job ? null : n));
+      ignore.current.add(job);
+      setNotice((n) => (n?.job === job ? (last.current ? noticeFrom(last.current, ignore.current) : null) : n));
     }, PRINTED_LINGER_MS);
     return () => clearTimeout(t);
   }, [stage, job]);
 
   const dismiss = useCallback(() => {
     setNotice((n) => {
-      if (n) dismissed.current.add(n.job);
+      if (n) ignore.current.add(n.job);
       return null;
     });
   }, []);

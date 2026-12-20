@@ -10,8 +10,8 @@ own. This module is the only way a browser reaches it, and it is NOT a proxy:
     front end happens to serve. Every PRINTER feature is routed; the unrouted
     ones are controls of the emulator/harness, not of the printer
     (`/api/shutdown` ends the unit for everyone, `/api/pace` retimes the
-    emulator and so every other station's printing, `/api/events` is the
-    harness's debug log, `/device/` is the front end's own page).
+    emulator and so every other station's printing, `/device/` is the front
+    end's own page).
     `api/activity` is not the front end's: this module derives it, read-only
     (mfp_activity.py, the mechanism events behind the page's printer sounds);
   * every POST body is parsed, validated key by key, and the upstream gets a
@@ -43,6 +43,24 @@ are `scans/<file>.jpg`, the list `api/scans`) or makes a copy at the panel
 scan-to-browser only (operator Q6): folder and e-mail are not routed. Every
 document name is checked against the fixed library here as well as upstream.
 
+JOBS (emulator delivery station-6, E6). `api/jobs` lists the print jobs with
+their SENDER (the source address of the connection), protocol and what the job
+says about itself (`user`, `host`, `name`); `api/pages`, `api/take` and
+`api/state` (`printing`) carry the same fields. All of it is the sending
+guest's own claim: untrusted text, which the page escapes and cuts. This module
+re-serialises those four answers and adds `station` beside every `sender`: the
+registry id of the station at that retronet address (print_senders.py), or
+null.
+
+EVENTS. `api/events?since=N&wait=S` is the engine's page and jam events with a
+host time (`wall`); `wait` holds the request up to S s (at most 25) until one
+comes. The front end's `since` answers its whole lifetime, so the answer is cut
+to the newest EVENTS_MAX events. A long-poll holds one of this server's threads
+(ThreadingHTTPServer: a thread per connection, no pool) and one of the front
+end's for its whole wait, so at most EVENTS_WAITERS of them wait at once, and at
+most EVENTS_WAITERS_PER_CALLER per caller; a request past either bound is
+answered at once, as if it had asked wait=0.
+
 PRINT. A unit on the retronet (its registry `retronet.planes` lists `print`) has no
 raw-9100 forward in its front end, so `api/print` goes to the printer itself:
 TCP to `printAddr:9100` (emitted into tiles.json by the generator), the validated
@@ -63,9 +81,10 @@ import time
 
 try:
     import mfp_activity
+    import print_senders
     import tracing
 except ImportError:  # pragma: no cover - import shape only
-    from serve import mfp_activity, tracing
+    from serve import mfp_activity, print_senders, tracing
 
 JSON = "application/json"
 
@@ -79,8 +98,16 @@ _SCAN_FILE = re.compile(r"scan-[0-9]{4,8}-[0-9]{1,3}\.jpg\Z")
 JSON_CAP = 1024  # a validated body is a handful of small keys
 PRINT_CAP = 4 << 20  # raw printer data (PostScript/PCL/PCLm...)
 FEEDER_JSON_CAP = 4096  # 50 documents with a back each
-RESPONSE_CAPS = {"json": 256 << 10, "png": 16 << 20, "jpg": 32 << 20}
+RESPONSE_CAPS = {"json": 256 << 10, "png": 16 << 20, "jpg": 32 << 20, "events": 8 << 20, "jobs": 1 << 20}
 UPSTREAM_TIMEOUT = 15.0
+# /api/events (station-6): the front end's own cap on wait, the newest events answered, the waiters at once.
+EVENTS_WAIT_MAX = 25
+EVENTS_MAX = 500
+EVENTS_WAITERS = 16
+EVENTS_WAITERS_PER_CALLER = 2
+_EVENTS_QS = re.compile(r"[0-9]{1,12}\Z")
+# The answers that carry a job's sender: re-serialised with `station` added (print_senders.annotate).
+SENDER_DOCS = ("api/jobs", "api/pages", "api/state", "api/take")
 PRINT_PORT = 9100
 
 # Keys of the front end (frontend.py DOORS / KEYS / JAM_*) — mirrored, not imported.
@@ -250,6 +277,7 @@ GET_ALLOWED = {
     "api/screen.png": "png",
     "api/originals": "json",
     "api/scans": "json",
+    "api/jobs": "jobs",
 }
 POST_ALLOWED = {
     "api/touch": ("touch", _touch),
@@ -302,6 +330,7 @@ LIMITS = {
     "scan": (0.2, 3.0),  # one scan at a time upstream (409 otherwise); a first one takes ~45-60 s
     "print": (0.2, 3.0),  # up to 4 MiB a job
     "activity": (4.0, 12.0),  # the sound feed: a poll every ~0.7 s while the page is visible
+    "events": (4.0, 12.0),  # a long-poll answers at the next event; a client re-asks at once
 }
 
 
@@ -359,9 +388,9 @@ def _send_raw(addr, data):
         s.shutdown(socket.SHUT_WR)
 
 
-def _fetch(port, method, upstream_path, body=None, ctype="json"):
+def _fetch(port, method, upstream_path, body=None, ctype="json", timeout=UPSTREAM_TIMEOUT, cap_kind=None):
     """One bounded request to the unit's front end -> (status, bytes)."""
-    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=UPSTREAM_TIMEOUT)
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=timeout)
     try:
         headers = {"Connection": "close"}
         if body is not None:
@@ -369,7 +398,7 @@ def _fetch(port, method, upstream_path, body=None, ctype="json"):
         conn.request(method, upstream_path, body=body, headers=headers)
         resp = conn.getresponse()
         ext = upstream_path.rsplit(".", 1)[-1]
-        cap = RESPONSE_CAPS[ext if ext in ("png", "jpg") else "json"]
+        cap = RESPONSE_CAPS[cap_kind or (ext if ext in ("png", "jpg") else "json")]
         data = resp.read(cap + 1)
         if len(data) > cap:
             return 502, b'{"error": "upstream response too large"}'
@@ -434,6 +463,8 @@ def dispatch(handler, path, method, auth, session_token, tiles_loader, buckets=N
 
     if method in ("GET", "HEAD") and rest == "api/activity":
         return _activity(handler, station, port, who, buckets)
+    if method in ("GET", "HEAD") and rest == "api/events":
+        return _events(handler, port, who, buckets)
     if method in ("GET", "HEAD"):
         kind = _get_kind(rest)
         if kind is None:
@@ -441,9 +472,11 @@ def dispatch(handler, path, method, auth, session_token, tiles_loader, buckets=N
         if not buckets.allow(who, "get"):
             return _rate_limited(handler)
         try:
-            code, data = _fetch(port, "GET", "/" + rest)
+            code, data = _fetch(port, "GET", "/" + rest, cap_kind=kind if kind == "jobs" else None)
         except OSError:
             return _reply(handler, 502, {"error": "the unit's front end is not answering"})
+        if code == 200 and rest in SENDER_DOCS:
+            data = _with_stations(data)
         ctype = {"png": "image/png", "jpg": "image/jpeg"}.get(kind, JSON) if code == 200 else JSON
         return handler._send(code, data, ctype, cache=False)
 
@@ -478,7 +511,99 @@ def dispatch(handler, path, method, auth, session_token, tiles_loader, buckets=N
         code, data = _fetch(port, "POST", "/" + rest, payload, ctype)
     except OSError:
         return _reply(handler, 502, {"error": "the unit's front end is not answering"})
+    if code == 200 and rest in SENDER_DOCS:
+        data = _with_stations(data)
     return handler._send(code, data, JSON, cache=False)
+
+
+def _with_stations(data):
+    """A front end answer that names senders, re-serialised with `station` beside each `sender`."""
+    try:
+        doc = json.loads(data)
+    except ValueError:
+        return b'{"error": "the unit\'s front end answered something that is not JSON"}'
+    return json.dumps(print_senders.annotate(doc)).encode()
+
+
+class Waiters:
+    """How many /api/events long-polls wait right now, in all and per caller."""
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._all = 0
+        self._by: dict = {}
+
+    def enter(self, who) -> bool:
+        with self._lock:
+            if self._all >= EVENTS_WAITERS or self._by.get(who, 0) >= EVENTS_WAITERS_PER_CALLER:
+                return False
+            self._all += 1
+            self._by[who] = self._by.get(who, 0) + 1
+            return True
+
+    def leave(self, who):
+        with self._lock:
+            self._all -= 1
+            n = self._by.get(who, 1) - 1
+            if n:
+                self._by[who] = n
+            else:
+                self._by.pop(who, None)
+
+    def count(self):
+        with self._lock:
+            return self._all
+
+
+WAITERS = Waiters()
+
+
+def parse_events_qs(qs):
+    """`since=N&wait=S` (both optional, decimal integers) -> ((since, wait), error)."""
+    since, wait = 0, 0
+    for part in qs.split("&") if qs else ():
+        key, _, val = part.partition("=")
+        if key not in ("since", "wait"):
+            return None, f"unknown parameter {key!r}"
+        if not _EVENTS_QS.match(val):
+            return None, f"{key} must be a whole number"
+        if key == "since":
+            since = int(val)
+        else:
+            wait = min(int(val), EVENTS_WAIT_MAX)
+    return (since, wait), None
+
+
+def _events(handler, port, who, buckets, waiters=None):
+    """The engine's page and jam events with host times (front end /api/events, station-6), read only."""
+    waiters = waiters or WAITERS
+    got, err = parse_events_qs(handler.path.partition("?")[2])
+    if err:
+        return _reply(handler, 400, {"error": err})
+    since, wait = got
+    if not buckets.allow(who, "events"):
+        return _rate_limited(handler)
+    waiting = wait > 0 and waiters.enter(who)
+    if not waiting:
+        wait = 0
+    try:
+        code, data = _fetch(
+            port, "GET", f"/api/events?since={since}&wait={wait}", timeout=UPSTREAM_TIMEOUT + wait, cap_kind="events"
+        )
+    except OSError:
+        return _reply(handler, 502, {"error": "the unit's front end is not answering"})
+    finally:
+        if waiting:
+            waiters.leave(who)
+    if code != 200:
+        return handler._send(code, data, JSON, cache=False)
+    try:
+        events = json.loads(data)
+    except ValueError:
+        events = None
+    if not isinstance(events, list):
+        return _reply(handler, 502, {"error": "the unit's front end answered something that is not a list of events"})
+    return _reply(handler, 200, events[-EVENTS_MAX:])
 
 
 def _activity(handler, station, port, who, buckets):

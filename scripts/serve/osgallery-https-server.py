@@ -501,7 +501,7 @@ class H(BaseHTTPRequestHandler):
             return mfp_route.dispatch(self, path, "GET", AUTH, auth_routes.session_token, signal_route.load_tiles)
         if path == "/print-activity":
             qs = parse_qs(urlparse(self.path).query)
-            return print_activity_route.dispatch(self, AUTH, auth_routes.session_token, qs)
+            return print_activity_route.dispatch(self, AUTH, auth_routes.session_token, qs, signal_route.load_tiles)
 
         if path == "/signal/index.json":
             return signal_route.serve_index(self)

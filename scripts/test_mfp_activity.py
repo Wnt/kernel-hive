@@ -214,8 +214,7 @@ class Route(test_mfp_route.Base):
         self.assertIn("now", doc)
         self.assertEqual(hdr["Content-Type"], "application/json")
         self.assertEqual(json.loads(self.call("GET", "/mfp/hpm477/api/activity?since=0")[1])["events"], [])
-        # the front end's own event log stays unrouted
-        self.assertEqual(self.call("GET", "/mfp/hpm477/api/events?since=0")[0], 404)
+        # the front end's own /api/events is routed since station-6: test_mfp_route.Events
 
     def test_gate_and_validation(self):
         self.assertEqual(self.call("GET", "/mfp/hpm477/api/activity", tok="tw")[0], 403)
