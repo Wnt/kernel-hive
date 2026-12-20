@@ -319,6 +319,16 @@ touchscreen device** — android, postmarketOS, Sailfish — *not* that the visi
 is on one. For that, `env.isTouchDevice()` is the real device check. The two
 names are one letter apart in meaning and opposite in effect.
 
+**A finger then takes one of TWO models**, `useTouchControl.trackpadMode`: the
+trackpad (a tap clicks a virtual cursor, a drag glides it with no button held)
+or direct (press and release under the finger). A touch device starts every abs
+station on the trackpad, and a finger contact puts it back there
+(`input/pointerModeAuto`). The exception is a device drawing whose picture IS
+the touchscreen (`touch: 'stream'`, the hpm477 panel): `directTouch` keeps it
+direct. Without that, a phone's tap on the M477's Copy clicked the panel's
+centre and a swipe never pressed (2026-12-20) — while a desktop mouse, which is
+always direct, worked. "Mouse works, finger does nothing" → check the model first.
+
 **A stylus on a desktop exhibit therefore does NOT reach the touch recognizer.**
 Two fixes were shipped to that recognizer on 2026-08-05 and changed nothing on
 win311/IRIX, because the pen was never running that code. Tap quantisation lives
