@@ -90,11 +90,20 @@ if not bad:
 sys.exit(1 if bad else 0)
 PYSCAN
 }
+# Responsive, or the firmware HALTED on one of its own checks (station-7:
+# /api/state firmware.error.halted; a "49 Service Error" that waits for the power
+# switch): then at once, with its evidence kept (watchdog.sh keep_evidence). The
+# timeout stays as the backstop for a start that is only slow.
 wait_responsive() { # $1 = timeout s
-  local r
+  local r err
   for _ in $(seq 1 $(($1 / 2))); do
     r="$(api state 2>/dev/null | python3 -c 'import json,sys; d=json.load(sys.stdin); print("%s %s" % (d.get("phase"), d.get("responsive")))' 2>/dev/null || true)"
     [ "$r" = "ready True" ] && return 0
+    err="$(halted_error)"
+    if [ -n "$err" ]; then
+      echo "checkpoint: the firmware halted (a service error; evidence $(keep_evidence "$err"))" >&2
+      return 1
+    fi
     sleep 2
   done
   echo "checkpoint: not responsive after $1 s (phase/responsive: ${r:-none})" >&2
@@ -121,7 +130,7 @@ recapture() {
       break
     fi
     api screen.png >"/run/kh-$ID.ck-not-responsive-$try.png" 2>/dev/null || true
-    echo "checkpoint: try $try: not responsive (a 49 Service Error? the panel: /run/kh-$ID.ck-not-responsive-$try.png, kept: the next launch replaces the unit dir); power-cycling" >&2
+    echo "checkpoint: try $try: halted or not responsive (the panel: /run/kh-$ID.ck-not-responsive-$try.png, kept: the next launch replaces the unit dir); power-cycling" >&2
   done
   [ -n "$ok" ] || {
     echo "checkpoint: REFUSED: no cold boot turned responsive in ${HPM477_CK_TRIES:-3} tries; the station keeps its old checkpoint" >&2

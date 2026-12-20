@@ -65,7 +65,7 @@ case "$ID" in *[!a-z0-9-]* | '')
   ;;
 esac
 D="${HPM477_DIR:-/data/vms/streamhost/stations/$ID}"
-PKG="${HPM477_PKG:-/opt/hpemu-main25-e6}"
+PKG="${HPM477_PKG:-/opt/hpemu-main25-e7}"
 QEMU="${HPM477_QEMU:-$PKG/bin/qemu-system-arm}"
 SEED="${HPM477_SEED:-/data/vms/streamhost/assets/hpm477/seed/m477}"
 UI_PORT="${HPM477_UI_PORT:-31477}"
@@ -105,8 +105,12 @@ DOWN_WINDOW_S="${HPM477_DOWN_WINDOW_S:-1800}" # itself, at most this many in thi
 POWER_LOG="/run/kh-$ID.power-restarts"
 POWER_MAX="${HPM477_POWER_MAX:-30}" # station restarts after a power-off from the page, in DOWN_WINDOW_S
 SELF="$HERE/$(basename "${BASH_SOURCE[0]}")"
+# The firmware-halt watchdog (station-7): `watch`, start_watch.
+# shellcheck source=streamhost/stations/hpm477/watchdog.sh
+. "$HERE/watchdog.sh"
 
 stop() {
+  systemctl stop "$WATCH_SVC.service" 2>/dev/null || true
   systemctl stop "$SVC.service" 2>/dev/null || true
   systemctl reset-failed "$SVC.service" 2>/dev/null || true
   rm -f "$D/qmp.sock" "$D/qemu.pid"
@@ -171,6 +175,10 @@ case "${1:-start}" in
   down-hook)
     down_hook "${2:-}"
     ;;
+  watch)
+    watch_loop
+    exit 0
+    ;;
   checkpoint)
     # shellcheck source=streamhost/stations/hpm477/checkpoint.sh
     . "$HERE/checkpoint.sh"
@@ -179,7 +187,7 @@ case "${1:-start}" in
     ;;
   start) ;;
   *)
-    echo "usage: $0 [start|stop|status|checkpoint]" >&2
+    echo "usage: $0 [start|stop|status|checkpoint|watch]" >&2
     exit 2
     ;;
 esac
@@ -375,6 +383,7 @@ if resume_ok "$live_net"; then
   launch --from-checkpoint "$CKPT"
   if wait_resumed; then
     echo "hpm477: resumed from $CKPT, Ready $(python3 -c "import sys; print('%.1f' % (float(sys.argv[2]) - float(sys.argv[1])))" "$t0" "$(date +%s.%N)") s after the launch" >&2
+    start_watch
     exit 0
   fi
   # A failed resume does not boot by itself: end it (it may hang loading) and boot.
@@ -387,6 +396,9 @@ if resume_ok "$live_net"; then
 fi
 fresh_unit
 launch
-wait_qmp && exit 0
+if wait_qmp; then
+  start_watch
+  exit 0
+fi
 echo "hpm477: QMP/pidfile did not appear; journalctl -u $SVC.service; $STATE/unit/live/supervisor.log" >&2
 exit 1

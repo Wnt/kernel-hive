@@ -12,8 +12,9 @@ own. This module is the only way a browser reaches it, and it is NOT a proxy:
     (`/api/shutdown` ends the unit for everyone, `/api/pace` retimes the
     emulator and so every other station's printing, `/device/` is the front
     end's own page).
-    `api/activity` is not the front end's: this module derives it, read-only
-    (mfp_activity.py, the mechanism events behind the page's printer sounds);
+    `api/activity` is not the front end's: this module derives it, read-only,
+    from the front end's events and state (mfp_activity.py, the mechanism
+    events behind the page's printer sounds);
   * every POST body is parsed, validated key by key, and the upstream gets a
     FRESHLY SERIALISED copy of the validated dict, never the caller's bytes;
   * the response is forwarded as a fixed content type with a size cap, not the
@@ -515,7 +516,8 @@ def _with_stations(data):
 
 
 def _activity(handler, station, port, who, buckets):
-    """The printer's mechanism events (mfp_activity.py): read-only, derived here, never the front end's own log."""
+    """The printer's mechanism events (mfp_activity.py): read-only, a closed vocabulary derived here from the
+    front end's /api/events and /api/state."""
     since, err = mfp_activity.parse_since(handler.path.partition("?")[2])
     if err:
         return _reply(handler, 400, {"error": err})
@@ -529,7 +531,17 @@ def _activity(handler, station, port, who, buckets):
         except (OSError, ValueError):
             return None
 
-    return _reply(handler, 200, mfp_activity.tracker(station, fetch_state).ask(since))
+    def fetch_events(since, wait):
+        try:
+            code, data = _fetch(
+                port, "GET", f"/api/events?since={int(since)}&wait={int(wait)}", timeout=UPSTREAM_TIMEOUT + wait,
+                cap_kind="events",
+            )  # fmt: skip
+            return json.loads(data) if code == 200 else None
+        except (OSError, ValueError):
+            return None
+
+    return _reply(handler, 200, mfp_activity.tracker(station, fetch_state, fetch_events).ask(since))
 
 
 def _get_kind(rest):

@@ -3,17 +3,17 @@
 //  ---------------------------------------------------------------------------
 //  GET /mfp/<station>/api/activity?since=<seq> (scripts/serve/mfp_activity.py):
 //  a closed vocabulary of what the mechanism did, each with the HOST time it
-//  happened. Today the server derives it from the emulator's engine-model log
-//  and the scanner state; a dedicated physical-activity feed from the emulator
-//  (motors, fuser heater, polygon, solenoids, fan) would arrive as more kinds
-//  of the same shape, and nothing past this file would change but the cue
-//  table in schedule.ts.
+//  happened. The server maps it from the emulator front end's own event stream
+//  (delivery station-7): the engine model's sheets, the engine starting and
+//  stopping (derived from the sheets), and the scanner model's carriage and
+//  feeder motors. There is no fan, polygon or fuser-heater model; schedule.ts
+//  ties those to engine-start / engine-stop as a stylisation.
 // ============================================================================
 
 export type ActivityKind =
-  | 'power-on' | 'power-off' | 'wake' | 'reserve' | 'pick' | 'top' | 'image-end' | 'duplex'
+  | 'power-on' | 'engine-start' | 'engine-stop' | 'reserve' | 'pick' | 'top' | 'image-end' | 'duplex'
   | 'deliver' | 'release' | 'jam' | 'jam-clear' | 'door' | 'tray'
-  | 'adf-feed' | 'adf-load' | 'scan-start' | 'scan-end';
+  | 'carriage-start' | 'carriage-stop' | 'feeder-start' | 'feeder-stop' | 'adf-feed' | 'adf-load';
 
 export interface ActivityEvent {
   seq: number;
@@ -26,7 +26,10 @@ export interface ActivityEvent {
   open?: boolean;
   tray?: number;
   out?: boolean;
-  source?: 'glass' | 'feeder';
+  /** engine-stop: idle (4 s after the last sheet), jam, door, power. */
+  why?: string;
+  /** adf-feed: which sheet of the stack reached the scan window. */
+  sheet?: number;
   sheets?: number;
 }
 

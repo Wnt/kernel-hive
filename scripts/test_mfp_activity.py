@@ -1,17 +1,16 @@
 """/mfp/<station>/api/activity (scripts/serve/mfp_activity.py): the printer's mechanism events.
 
-The engine log is a real file the test appends to the way the engine peer does
-(bursts of JSON lines, the job set-up command 0x5029 among status traffic); the
-tracker is ticked by hand with a fake clock. The route half goes through the
-same shim as test_mfp_route.
+The source is the front end's /api/events (emulator delivery station-7: engine
+page/jam records plus engine-start/stop and the scanner model's motors, each
+with a host `wall`), faked here as a list the test appends to; the tracker is
+ticked by hand with a fake clock. The route half goes through the same shim as
+test_mfp_route.
 """
 
 from __future__ import annotations
 
 import json
-import os
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -22,25 +21,16 @@ import mfp_activity  # noqa: E402
 
 import test_mfp_route  # noqa: E402
 
-# One page, as the live station logged it on 2026-12-20 (records trimmed, order kept).
+# One page from a 9100 job, as the station-7 front end lists it (rig, 2026-12-20; trimmed, order kept).
 JOB = [
-    {"cmd": ["5029 action 0x5029"], "dir": "fmt>eng", "n": 1009},
-    {"cmd": ["0001 poll status 0"], "dir": "fmt>eng", "n": 1010},
-    {"cmds": ["0001"], "dir": "eng>fmt", "n": 1011, "type": "ACK"},
-    {"dir": "page", "event": "reserved", "n": 1039, "slot": 3},
-    {"dir": "page", "event": "picked", "n": 1055, "slot": 3, "vns": 98459844606},
-    {"dir": "page", "event": "top", "n": 1055, "top_at": 99459844606, "vns": 98459844606},
-    {"dir": "jam", "event": "sheet-picked", "n": 1057, "sheet": 2, "slot": 3, "vns": 98463481370},
+    {"dir": "engine", "event": "engine-start", "source": "derived", "wall": 1000.10},
+    {"dir": "page", "event": "picked", "slot": 3, "vns": 98459844606, "wall": 1000.10},
+    {"dir": "page", "event": "top", "top_at": 99459844606, "vns": 98459844606, "wall": 1000.10},
+    {"dir": "jam", "event": "sheet-picked", "sheet": 2, "slot": 3, "vns": 98463481370, "wall": 1000.12},
+    {"dir": "page", "event": "video-ended", "side": 1, "slot": 3, "vns": 99580115222, "wall": 1001.3},
+    {"dir": "page", "event": "delivered", "sides": 1, "slot": 3, "vns": 102480115222, "wall": 1006.5},
+    {"dir": "engine", "event": "engine-stop", "why": "idle", "source": "derived", "wall": 1010.5},
 ]
-JOB_END = [
-    {"dir": "page", "event": "video-ended", "n": 1082, "side": 1, "slot": 3, "vns": 99580115222},
-    {"dir": "page", "event": "delivered", "kind": "P", "n": 1082, "sides": 1, "slot": 3, "vns": 102480115222},
-    {"dir": "page", "event": "released", "n": 1094, "slot": 3, "vns": 102600385843},
-]
-
-
-def lines(recs):
-    return "".join(json.dumps(r) + "\n" for r in recs)
 
 
 class Clock:
@@ -51,140 +41,153 @@ class Clock:
         return self.t
 
 
+class Front:
+    """The front end's /api/events and /api/state, in memory."""
+
+    def __init__(self):
+        self.events = [{"seq": i, "run": 0, "event": {"dir": "page", "event": "picked", "wall": 1.0}} for i in range(5)]
+        self.state = {"events_seq": 5, "scanner": {"feeder": {"sheets": 0}}}
+        self.up = True
+        self.asked = []
+        self.junk = []
+
+    def add(self, recs):
+        for r in recs:
+            self.events.append({"seq": len(self.events), "run": 0, "event": dict(r)})
+        self.state["events_seq"] = len(self.events)
+
+    def fetch_events(self, since, wait):
+        self.asked.append((since, wait))
+        if not self.up:
+            return None
+        out, self.junk = [e for e in self.events if e["seq"] >= since] + self.junk, []
+        return out
+
+    def fetch_state(self):
+        return self.state if self.up else None
+
+
 class TrackerTests(unittest.TestCase):
     def setUp(self):
-        d = tempfile.mkdtemp()
-        self.path = os.path.join(d, "eng.jsonl")
-        with open(self.path, "w") as f:
-            f.write(lines([{"dir": "start", "n": 0}] + JOB + JOB_END))  # history: never replayed
         self.clock = Clock()
-        self.state = {"scanner": {"feeder": {"sheets": 0}}, "scan": {}}
+        self.front = Front()
         self.tr = mfp_activity.Tracker(
-            "hpm477", lambda: self.state, path=self.path, clock=self.clock, start_thread=False
+            "hpm477", self.front.fetch_state, self.front.fetch_events, clock=self.clock, start_thread=False
         )
-        self.addCleanup(self.tr.close)
 
-    def append(self, recs):
-        with open(self.path, "a") as f:
-            f.write(lines(recs))
-
-    def step(self, dt=0.25):
+    def step(self, dt=1.0):
         self.clock.t += dt
         self.tr.tick()
 
-    def test_without_since_only_the_cursor(self):
+    def test_starts_at_the_present_and_without_since_answers_the_cursor(self):
         self.step()
-        self.append(JOB)
+        self.assertEqual(self.tr.ask(0)["events"], [])  # the front end's past is not news
+        self.assertEqual(self.front.asked[-1], (5, mfp_activity.WAIT))
+        self.front.add(JOB)
         self.step()
         out = self.tr.ask(None)
-        self.assertEqual(out["events"], [])
-        self.assertEqual(out["seq"], 4)
+        self.assertEqual((out["events"], out["seq"]), ([], 6))  # sheet-picked has no sound
 
-    def test_a_job_in_order_with_host_time(self):
-        self.step()  # opens at the end: the history is not news
-        self.assertEqual(self.tr.ask(0)["events"], [])
-        self.append(JOB)
+    def test_a_job_in_order_with_the_front_ends_host_time(self):
         self.step()
-        t1 = self.clock.t
-        self.append(JOB_END)
-        self.step(3.0)
+        self.front.add(JOB)
+        self.step(12)
         evs = self.tr.ask(0)["events"]
-        want = ["wake", "reserve", "pick", "top", "image-end", "deliver", "release"]
+        want = ["engine-start", "pick", "top", "image-end", "deliver", "engine-stop"]
         self.assertEqual([e["kind"] for e in evs], want)
-        self.assertEqual([e["seq"] for e in evs], list(range(1, 8)))
-        self.assertEqual(evs[0]["t"], t1)
-        self.assertEqual(evs[2]["slot"], 3)
-        self.assertAlmostEqual(evs[3]["t"], t1 + 1.0, places=3)  # /TOP: top_at is 1 s of vns after the pick
-        self.assertEqual(evs[5]["sides"], 1)
-        # inside one burst: spread back by vns, never before the previous read
-        self.assertEqual(evs[-1]["t"], self.clock.t)
-        self.assertAlmostEqual(evs[-2]["t"], self.clock.t - 0.120270621, places=3)
-        self.assertEqual(evs[-3]["t"], t1)  # 3.02 s of vns back would be before the last read: clamped
-        self.assertEqual([e["kind"] for e in self.tr.ask(evs[3]["seq"])["events"]], ["image-end", "deliver", "release"])
-
-    def test_doors_trays_jams_and_power(self):
+        self.assertEqual([e["t"] for e in evs], [1000.1, 1000.1, 1001.1, 1001.3, 1006.5, 1010.5])  # top: +top_at
+        self.assertEqual((evs[1]["slot"], evs[4]["sides"], evs[5]["why"]), (3, 1, "idle"))
+        self.assertEqual([e["kind"] for e in self.tr.ask(evs[3]["seq"])["events"]], ["deliver", "engine-stop"])
         self.step()
-        self.append(
+        self.assertEqual(len(self.tr.ask(0)["events"]), 6)  # read once only
+
+    def test_scanner_moves_doors_trays_jams(self):
+        self.step()
+        self.front.add(
             [
-                {"dir": "jam", "event": "door-open", "door": "front", "vns": 1},
-                {"dir": "jam", "event": "door-closed", "door": "front", "vns": 2},
-                {"dir": "jam", "event": "tray-pulled", "tray": 2, "vns": 3},
-                {"dir": "jam", "event": "jam-raised", "kind": "output", "vns": 4},
-                {"dir": "jam", "event": "jam-cleared", "vns": 5},
-                {"dir": "end", "n": 9},
+                {"dir": "scanner", "event": "carriage-start", "wall": 1001.0},
+                {"dir": "scanner", "event": "carriage-stop", "wall": 1004.0},
+                {"dir": "scanner", "event": "feeder-start", "wall": 1005.0},
+                {"dir": "scanner", "event": "feeder-sheet", "sheet": 1, "wall": 1006.0},
+                {"dir": "scanner", "event": "feeder-stop", "wall": 1007.0},
+                {"dir": "jam", "event": "door-open", "door": "front", "vns": 1, "wall": 1008.0},
+                {"dir": "jam", "event": "door-closed", "door": "front", "vns": 2, "wall": 1009.0},
+                {"dir": "jam", "event": "tray-pulled", "tray": 2, "vns": 3, "wall": 1009.5},
+                {"dir": "jam", "event": "jam-raised", "kind": "output", "vns": 4, "wall": 1010.0},
+                {"dir": "engine", "event": "engine-stop", "why": "bogus", "wall": 1010.0},
+                {"dir": "start", "wall": 1011.0},
+                {"dir": "scanner", "event": "laser-fire", "wall": 1012.0},
             ]
         )
         self.step()
-        evs = self.tr.ask(0)["events"]
+        got = [
+            (e["kind"], e.get("door"), e.get("open"), e.get("sheet"), e.get("why")) for e in self.tr.ask(0)["events"]
+        ]
         self.assertEqual(
-            [(e["kind"], e.get("door"), e.get("open"), e.get("out")) for e in evs],
+            got,
             [
-                ("door", "front", True, None),
-                ("door", "front", False, None),
-                ("tray", None, None, True),
-                ("jam", None, None, None),
-                ("jam-clear", None, None, None),
-                ("power-off", None, None, None),
+                ("carriage-start", None, None, None, None),
+                ("carriage-stop", None, None, None, None),
+                ("feeder-start", None, None, None, None),
+                ("adf-feed", None, None, 1, None),
+                ("feeder-stop", None, None, None, None),
+                ("door", "front", True, None, None),
+                ("door", "front", False, None, None),
+                ("tray", None, None, None, None),
+                ("jam", None, None, None, None),
+                ("engine-stop", None, None, None, None),
+                ("power-on", None, None, None, None),
             ],
         )
 
-    def test_a_new_engine_run_is_read_from_its_start(self):
+    def test_a_wall_far_from_now_is_not_trusted(self):
         self.step()
-        os.replace(self.path, self.path + ".prev")
-        with open(self.path, "w") as f:
-            f.write(lines([{"dir": "start", "n": 0}]))
+        self.front.add([{"dir": "engine", "event": "engine-start", "wall": 5.0}, {"dir": "start"}])
         self.step()
+        self.assertEqual([e["t"] for e in self.tr.ask(0)["events"]], [self.clock.t, self.clock.t])
+
+    def test_a_new_front_end_numbering_again(self):
+        self.step()
+        self.front.events = []
+        self.front.state["events_seq"] = 0
+        self.front.add([{"dir": "start", "wall": 1001.0}])  # a new unit: seq 0 again
+        self.clock.t += mfp_activity.STATE_EVERY
+        self.front.state["events_seq"] = 0  # its state read before the event came
+        self.tr.read_state()
+        self.tr.read_events()
         self.assertEqual([e["kind"] for e in self.tr.ask(0)["events"]], ["power-on"])
 
-    def test_bounded(self):
+    def test_bounded_and_junk(self):
         self.step()
-        with open(self.path, "ab") as f:  # a burst bigger than one read: skipped, not buffered
-            f.write(b"x" * (mfp_activity.READ_CAP + 10) + b"\n")
+        self.front.junk = [{"seq": "x", "event": {}}, {"seq": 999, "event": "not a dict"}, "junk", None]
         self.step()
-        self.append(JOB)
-        self.step()
-        self.assertEqual(self.tr.ask(0)["events"][0]["kind"], "wake")
-        for _ in range(mfp_activity.RING + 50):
-            self.append([{"dir": "page", "event": "top", "vns": 1}])
-            self.step()
+        self.assertEqual((self.tr.cursor, self.tr.ask(0)["events"]), (5, []))
+        for i in range(mfp_activity.RING + 50):
+            self.front.add([{"dir": "page", "event": "picked", "wall": 1000.0 + i / 100}])
+            self.step(0.01)
         self.assertEqual(len(self.tr.ask(0)["events"]), mfp_activity.RING)
-        with open(self.path, "ab") as f:  # a partial line never grows past its cap
-            f.write(b"y" * (mfp_activity.LINE_CAP * 2))
+
+    def test_front_end_down(self):
+        self.front.up = False
         self.step()
-        self.assertLessEqual(len(self.tr.buf), mfp_activity.LINE_CAP)
+        self.assertIsNone(self.tr.cursor)
+        self.assertFalse(self.tr.read_events())
+        self.front.up = True
+        self.step(2)
+        self.assertEqual(self.tr.cursor, 5)
 
     def test_reset_when_the_cursor_is_not_ours(self):
         self.step()
         self.assertTrue(self.tr.ask(99)["reset"])
 
-    def test_scanner_from_state(self):
+    def test_feeder_loads_from_state(self):
         self.step()
-        self.state = {"scanner": {"feeder": {"sheets": 3}}, "scan": {}}
-        self.step(2)
-        self.state = {"scanner": {"feeder": {"sheets": 3}}, "scan": {"state": "running", "source": "feeder"}}
-        self.step(2)
-        self.state = {"scanner": {"feeder": {"sheets": 2}}, "scan": {"state": "running", "source": "feeder"}}
-        self.step(2)
-        self.state = {"scanner": {"feeder": {"sheets": 0}}, "scan": {"state": "done"}}
-        self.step(2)
-        self.state = {"scanner": {"feeder": {"sheets": 9}}, "scan": {}}
-        self.step(2)
-        self.state = {"scanner": {"feeder": {"sheets": 0}}, "scan": {}}
-        self.step(2)
-        got = [(e["kind"], e.get("source"), e.get("sheets")) for e in self.tr.ask(0)["events"]]
-        self.assertEqual(
-            got,
-            [
-                ("adf-load", None, 3),
-                ("scan-start", "feeder", None),
-                ("adf-feed", None, None),
-                ("adf-feed", None, None),
-                ("adf-feed", None, None),
-                ("scan-end", None, None),
-                ("adf-load", None, 9),
-                ("adf-load", None, 0),
-            ],
-        )
+        for sheets in (3, 2, 0, 9, 0):
+            self.front.state["scanner"] = {"feeder": {"sheets": sheets}}
+            self.clock.t += mfp_activity.STATE_EVERY
+            self.tr.read_state()
+        got = [(e["kind"], e.get("sheets")) for e in self.tr.ask(0)["events"]]
+        self.assertEqual(got, [("adf-load", 3), ("adf-load", 9), ("adf-load", 0)])  # 3->2->0 is feeding
 
     def test_parse_since(self):
         self.assertEqual(mfp_activity.parse_since("since=12"), (12, None))
@@ -196,14 +199,7 @@ class TrackerTests(unittest.TestCase):
 class Route(test_mfp_route.Base):
     def setUp(self):
         super().setUp()
-        d = tempfile.mkdtemp()
-        run = Path(d, "kh-hpm477", "unit", "live", "run")
-        run.mkdir(parents=True)
-        (run / "eng.jsonl").write_text("")
-        old = mfp_activity.UNIT_ROOT
-        mfp_activity.UNIT_ROOT = d
         mfp_activity._TRACKERS.clear()
-        self.addCleanup(setattr, mfp_activity, "UNIT_ROOT", old)
         self.addCleanup(mfp_activity._TRACKERS.clear)
 
     def test_visitor_gets_the_feed(self):

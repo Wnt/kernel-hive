@@ -8,21 +8,21 @@
 //     printer had survives the poll's jitter (a jitter buffer, ~1 s).
 //  2. SoundModel: a small state machine of the mechanism — main motor and
 //     fuser drive, polygon (laser scanner) motor, fan, scanner carriage — that
-//     turns events into cues. Continuous sounds are start/stop pairs; the run-on
-//     after a job (the motors turn ~4 s past the last sheet, the fan runs down
-//     ~14 s later) are timers, cancelled when the next job comes first, and
-//     emitted only once due (take()).
+//     turns events into cues. Continuous sounds are start/stop pairs; the fan's
+//     run-down (~14 s after the motors stop) is a timer, cancelled when the
+//     next job comes first, and emitted only once due (take()).
 //
 //  What drives what (docs/guests/hpm477.md "Printer sounds"):
-//    wake (formatter command 0x5029)  relay click, fan, polygon spin-up, main motor
+//    engine-start (the front end: first print command)  relay click, fan, polygon spin-up, main motor
 //    pick (print command accepted)    pick solenoid + roller whirr
 //    top (sheet at the drum)          registration clutch tick
 //    duplex                           the sheet reversing into the duplexer
 //    deliver (sheet left the printer) paper slide + drop into the bin
-//    release with no sheet left       motors run on, then wind down; fan later
+//    engine-stop (4 s after the last sheet; at once on jam/door/power)  motors wind down; fan later
 //    jam / a door opened while running  the drive stops with a clunk
 //    door / tray                      latch, thud, slide
-//    adf-feed / scan-start(glass)     feeder roller / carriage sweep and return
+//    carriage-start/-stop (scanner model)  the carriage under the glass, also for a panel copy
+//    adf-feed (scanner model: a sheet at the scan window)  feeder roller
 // ============================================================================
 
 import type { ActivityEvent } from './activity';
@@ -39,8 +39,6 @@ export interface ScheduledCue { at: number; cue: Cue; kind?: string; seq?: numbe
 export const PLAYOUT = 1.0;
 /** Older than this (after the playout) and a one-shot sound is dropped; state still follows. */
 export const STALE = 1.5;
-/** The motors keep turning after the last sheet (post-rotation, cleaning). */
-export const RUN_ON = 4.0;
 /** The fan cools the fuser down after the motors stop. */
 export const FAN_ON = 14.0;
 /** A motor left running with no event this long is stopped (a lost release). */
@@ -131,7 +129,8 @@ export class SoundModel {
 
   private apply(e: ActivityEvent, at: number, now: number) {
     switch (e.kind) {
-      case 'wake': this.run(at, now, e, true); break;
+      case 'engine-start': this.run(at, now, e, true); break;
+      case 'engine-stop': this.stopDrive(at, now, false, e); break;  // a jam/door already clunked
       case 'reserve': this.run(at, now, e, false); break;
       case 'pick':
         this.run(at, now, e, false);
@@ -146,7 +145,6 @@ export class SoundModel {
         break;
       case 'release':
         if (e.slot != null) this.busy.delete(e.slot);
-        if (this.busy.size === 0 && this.motor) this.timers.set('run-on', at + RUN_ON);
         break;
       case 'jam': this.stopDrive(at, now, true, e); break;
       case 'door':
@@ -158,26 +156,20 @@ export class SoundModel {
         this.run(at, now, e, true);
         this.timers.set('run-on', at + POWER_ON_RUN);
         break;
-      case 'power-off':
-        this.stopDrive(at, now, false, e);
-        this.timers.delete('fan');
-        if (this.fan) { this.fan = false; this.emit('fan-stop', at, now, e, false); }
-        if (this.carriage) { this.carriage = false; this.emit('carriage-stop', at, now, e, false); }
-        break;
       case 'adf-feed': this.emit('adf-feed', at, now, e); break;
       case 'adf-load': this.emit('adf-load', at, now, e); break;
-      case 'scan-start':
-        if (e.source !== 'feeder' && !this.carriage) {
+      case 'carriage-start':
+        if (!this.carriage) {
           this.carriage = true;
           this.emit('carriage-start', at, now, e, false);
-          this.timers.set('carriage', at + 120);
         }
+        this.timers.set('carriage', at + 120);  // a lost stop
         break;
-      case 'scan-end':
+      case 'carriage-stop':
         this.timers.delete('carriage');
         if (this.carriage) { this.carriage = false; this.emit('carriage-stop', at, now, e, false); }
         break;
-      default: break;  // image-end, jam-clear: no sound of their own
+      default: break;  // image-end, jam-clear, feeder-start/-stop (adf-feed sounds each sheet): no sound of their own
     }
   }
 }

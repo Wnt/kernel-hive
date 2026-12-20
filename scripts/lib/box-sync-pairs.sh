@@ -338,10 +338,11 @@ box_sync_load_pairs() {
   box_sync_add_pair nt4-icq-nudge scripts/retronet/nt4-icq-nudge.py /usr/local/sbin/nt4-icq-nudge.py exact repo
   box_sync_add_pair nt4-icq-nudge-unit scripts/retronet/nt4-icq-nudge.service /etc/systemd/system/nt4-icq-nudge.service exact repo daemon-reload
   box_sync_add_pair nt4-icq-nudge-timer scripts/retronet/nt4-icq-nudge.timer /etc/systemd/system/nt4-icq-nudge.timer exact repo daemon-reload
-  # hpm477: the launcher's sourced checkpoint.sh. (The tap watcher hpm477-print-activity
+  # hpm477: the launcher's sourced checkpoint.sh and watchdog.sh (station-7). (The tap watcher hpm477-print-activity
   # is retired since emulator delivery station-6: the printer's front end names each
   # job's sender, and /print-activity reads it there.)
   box_sync_add_pair hpm477-checkpoint streamhost/stations/hpm477/checkpoint.sh "$BOX_ROOT/stations/hpm477/checkpoint.sh" exact repo
+  box_sync_add_pair hpm477-watchdog streamhost/stations/hpm477/watchdog.sh "$BOX_ROOT/stations/hpm477/watchdog.sh" exact repo
   # win2000 retronet: same shape as win98se — its bridge-tap lifecycle helper and
   # its own ICQ presence healer (the timer/nudge is per-station, targeting the
   box_sync_add_pair win2000-icq-nudge scripts/retronet/win2000-icq-nudge.py /usr/local/sbin/win2000-icq-nudge.py exact repo
