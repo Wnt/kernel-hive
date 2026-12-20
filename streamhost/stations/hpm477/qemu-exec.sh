@@ -28,6 +28,12 @@ for a in "$@"; do
   args+=("$a")
   prev="$a"
 done
+# The retronet (HPM477_TAP set): the launcher started the supervisor with
+# `--net none`, so the NIC is added here on the persistent tap rn-tapnet.sh made
+# for the hpemu user. The firmware programs the station address from its EEPROM.
+if [ -n "${HPM477_TAP:-}" ]; then
+  args+=(-netdev "tap,id=hpnet,ifname=$HPM477_TAP,script=no,downscript=no" -net nic,netdev=hpnet)
+fi
 rm -f "$HPM477_RT/qmp.sock"
 exec "$HPM477_QEMU" "${args[@]}" \
   -name "streamhost-${HPM477_ID:-hpm477}" \
