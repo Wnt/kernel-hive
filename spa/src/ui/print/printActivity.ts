@@ -109,8 +109,10 @@ export function pageOutcome(pages: PagesAnswer | null, baseline: number): 'print
 
 export function noticeText(stage: NoticeStage): string {
   switch (stage) {
-    case 'printing': return `Printing on ${PRINTER_NAME}…`;
-    case 'sent': return `Sent to ${PRINTER_NAME}. The page is on its way…`;
+    // A small job's connection closes within a second; to the visitor it is
+    // still printing until the page is in the bin.
+    case 'printing':
+    case 'sent': return `Printing on ${PRINTER_NAME}…`;
     case 'printed': return 'Printed: take your page';
     case 'attention': return `${PRINTER_NAME[0].toUpperCase()}${PRINTER_NAME.slice(1)} needs attention: paper jam`;
   }

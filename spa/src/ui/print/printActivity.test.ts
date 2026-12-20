@@ -66,6 +66,7 @@ describe('the output bin', () => {
 describe('copy and addresses', () => {
   it('says what is happening at each stage', () => {
     expect(noticeText('printing')).toBe('Printing on the HP M477 printer…');
+    expect(noticeText('sent')).toBe('Printing on the HP M477 printer…');
     expect(noticeText('printed')).toBe('Printed: take your page');
     expect(noticeText('attention')).toMatch(/^The HP M477 printer needs attention/);
   });
