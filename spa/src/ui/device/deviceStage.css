@@ -92,3 +92,50 @@
 .dev-svc .dev-svc-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .dev-svc .dev-svc-btn:focus-visible { outline: 2px dashed var(--dev-ink); outline-offset: 2px; }
 .dev-svc .dev-svc-error { margin: 4px 0 0; color: #b42318; font-weight: 700; }
+
+/* hpm477 printed pages: the list in the service panel and the sheet viewer. */
+.dev-svc-sheets { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.dev-svc .dev-svc-thumb {
+  position: relative; display: block; width: 66px; padding: 2px; cursor: pointer;
+  color: var(--dev-ink); background: var(--dev-paper); border: 1px solid var(--dev-ink); border-radius: 3px;
+}
+.dev-svc .dev-svc-thumb:hover { background: var(--dev-down); }
+.dev-svc .dev-svc-thumb:focus-visible { outline: 2px dashed var(--dev-ink); outline-offset: 2px; }
+.dev-svc-thumb img { display: block; width: 100%; height: auto; background: var(--dev-paper); }
+.dev-svc-badge {
+  display: block; margin-top: 2px; font: 700 10px/1.2 Arial, Helvetica, sans-serif; text-align: center;
+  color: var(--dev-ink);
+}
+.dev-svc-inbin { color: var(--dev-paper); background: var(--dev-ink); border-radius: 2px; }
+
+.sheet-scrim {
+  --dev-ink: #151515; --dev-deep: #2a2a2c; --dev-shade: #77777a; --dev-down: #cfd6df; --dev-paper: #fff;
+  --dev-body: var(--paper, #f6f3ea); --dev-key: var(--paper, #f6f3ea);
+  position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+  padding: 12px; background: rgba(0, 0, 0, 0.6);
+}
+.sheet-viewer {
+  box-sizing: border-box; display: flex; flex-direction: column; gap: 8px;
+  width: min(100%, 1100px); max-height: 100%; padding: 12px 14px; overflow: auto;
+  color: var(--dev-ink); background: var(--dev-body); border: 1px solid var(--dev-ink); border-radius: 8px;
+  font: 14px/1.35 Arial, Helvetica, sans-serif;
+}
+.sheet-viewer:focus { outline: none; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sheet-head h2 { margin: 0; font-size: 17px; }
+.sheet-caption { margin: 0; color: var(--dev-deep); }
+.sheet-pages { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; min-height: 0; }
+.sheet-page { flex: 1 1 320px; max-width: 520px; margin: 0; text-align: center; }
+.sheet-page img {
+  display: block; width: 100%; max-height: 62vh; object-fit: contain; background: var(--dev-paper);
+  border: 1px solid var(--dev-shade);
+}
+.sheet-page figcaption { margin-top: 4px; }
+.sheet-nav { display: flex; justify-content: center; gap: 10px; }
+.sheet-btn {
+  display: inline-block; padding: 4px 12px; cursor: pointer; text-decoration: none; font: 700 13px Arial, Helvetica, sans-serif;
+  color: var(--dev-ink); background: var(--dev-key); border: 1px solid var(--dev-ink); border-radius: 4px;
+}
+.sheet-btn:hover:not(:disabled) { background: var(--dev-down); }
+.sheet-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.sheet-btn:focus-visible { outline: 2px dashed var(--dev-ink); outline-offset: 2px; }

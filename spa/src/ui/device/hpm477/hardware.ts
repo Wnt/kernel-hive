@@ -16,6 +16,8 @@ import { m477Offer } from './drawing';
 import { m477Flags, type M477Pages, type M477State, type M477Ui } from './logic';
 import { M477_DOCUMENTS } from './documents';
 import model from './m477.json';
+import { groupSheets, type PageRecord } from './sheets';
+import { createSheetsStore, type SheetsPort } from './sheetsStore';
 import { m477ServiceFlags, SERVICE_API, type M477Service } from './service';
 
 type Api = Record<string, { method: string; path: string; needs?: string }>;
@@ -47,7 +49,11 @@ export function m477PortFlags(state: M477State | null, pages: M477Pages | null, 
   };
 }
 
-export function createM477Hardware({ base, fetchFn, pollMs = 1300 }: PortOptions): DeviceHardware {
+/** The port, plus the printed sheets (the viewer and the "Printed pages" list). */
+export type M477Hardware = DeviceHardware & { sheets: SheetsPort };
+
+export function createM477Hardware({ base, fetchFn, pollMs = 1300 }: PortOptions): M477Hardware {
+  const sheets = createSheetsStore(base);
   const listeners = new Set<() => void>();
   const ui: M477Ui = { lid: false };
   let state: M477State | null = null;
@@ -71,11 +77,25 @@ export function createM477Hardware({ base, fetchFn, pollMs = 1300 }: PortOptions
       if (!s.ok || !p.ok) return;
       state = (await s.json()) as M477State;
       pages = (await p.json()) as M477Pages;
+      sheets.setRecords(pages.tray as PageRecord[] | undefined);
       publish();
     } catch { /* the unit is unreachable: keep the last picture */ }
   };
 
+  // The visitor takes the sheets out of the bin: the front end answers with the
+  // records it took, and they are shown at once (newest first).
+  const take = (path: string) =>
+    call(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+      .then(async (r) => {
+        if (!r.ok) return;
+        const got = ((await r.json()) as { taken?: PageRecord[] }).taken;
+        sheets.open(groupSheets(got, base), 0, 'taken');
+      })
+      .catch(() => {})
+      .then(refresh);
+
   return {
+    sheets,
     subscribe(onChange) {
       listeners.add(onChange);
       if (timer == null) {
@@ -108,6 +128,7 @@ export function createM477Hardware({ base, fetchFn, pollMs = 1300 }: PortOptions
           .then((r) => { if (!r.ok) failed(); else publish(); return refresh(); }, failed);
         return;
       }
+      if (action.call === 'take') { void take(api.path); return; }
       void call(api.path, {
         method: api.method,
         headers: { 'Content-Type': 'application/json' },
