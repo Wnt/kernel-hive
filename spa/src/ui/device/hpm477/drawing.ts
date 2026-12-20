@@ -3,9 +3,9 @@
 // own drawn panel, the back, and the "Printer service" page. Geometry, parts
 // and calls come from m477.json, which the emulator project exports together
 // with the outline (Outline.tsx) — the drawing's own page there is built from
-// the same two files. What the export has no data for (the panel keys and the
-// live screen ON the front view) is composed here from the model's screenMini
-// matrix, and drawn by M477Outline.tsx.
+// the same two files. The one thing composed here is the page's own 2x growth
+// of the front view's panel (geometry.ts), applied to the export's boxes
+// (screenMini.box, mini-key-*, panelCloseUp) and drawn by M477Outline.tsx.
 import type { Box, DeviceDrawing, DevicePart, DeviceView } from '../deviceTypes';
 import { FRONT_REGION, FRONT_SCREEN, LAYOUT, onFrontPanel, PANEL_BOX, PANEL_CLOSE_UP, placed, viewBox } from './geometry';
 import model from './m477.json';
@@ -33,8 +33,9 @@ export const m477Offer = (when: string, call: string): string => {
 // reversed here by the operator's decision of 2026-12-20 (every feature of the
 // printer is open to every invited visitor). The touch screen is the live
 // picture itself (pointer input goes to the guest like any station's). The
-// three panel keys are drawn on the panel view; the page has no panel view, so
-// they sit on the front view's (grown) panel (onFrontPanel). The grown panel
+// three panel keys are the export's mini-key-* controls on the front view's
+// own panel, grown with it (onFrontPanel); the panel view's key-* controls
+// have no place on a page without a panel view. The grown panel
 // lies over the left end of the output bin and of the raised lid: what of a
 // part's box it covers is not that part's any more (underPanel).
 const isKey = (c: { kind: string }) => c.kind === 'key';
@@ -44,7 +45,7 @@ const underPanel = (b: Box): Box => {
   return covered && b.x + b.w > right ? { ...b, x: right, w: b.x + b.w - right } : b;
 };
 const PARTS: DevicePart[] = model.controls
-  .filter((c) => c.kind !== 'screen')
+  .filter((c) => c.kind !== 'screen' && c.view !== 'panel')
   // A part that lies over another (model "over": the power button on the front
   // door's hit box, a stuck sheet in the open door) must be painted after it,
   // or the door would cover it. Stable: the rest keep the model's order.

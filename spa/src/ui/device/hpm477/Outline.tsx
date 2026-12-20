@@ -331,9 +331,9 @@ export function HpM477Outline({ flags }: { flags?: DeviceFlags }) {
           <path d="M51.8 274.8L233.1 274.8L233.1 172.1L51.8 172.1Z" fill="var(--dev-screen)" strokeWidth="1.1" className="f" id="lcd-mini-frame" stroke="var(--dev-on-deep)" strokeOpacity="0.4" />
         </g>
         <g id="L-mini-keys" className="layer" display={on("L-mini-keys")}>
-          <circle cx="79.8" cy="285.5" r="2.2" fill="var(--dev-on-deep)" strokeWidth="1.1" className="f" stroke="none" />
-          <circle cx="140.6" cy="285.5" r="2.2" fill="var(--dev-on-deep)" strokeWidth="1.1" className="f" stroke="none" />
-          <circle cx="202.3" cy="285.5" r="2.2" fill="var(--dev-on-deep)" strokeWidth="1.1" className="f" stroke="none" />
+          <path d="M-13 -5H5A9.5 9.5 0 0 1 5 14H-7M-5 -13L-13 -5L-5 3" transform="translate(79.8 287) scale(0.37755)" fill="none" stroke="var(--dev-on-deep)" strokeWidth="3.2" className="keyglyph" id="mini-key-back" />
+          <path d="M-16 1L0 -13L16 1M-10 -3V13H-3.5V4H3.5V13H10V-3" transform="translate(140.6 287) scale(0.37755)" fill="none" stroke="var(--dev-on-deep)" strokeWidth="3.2" className="keyglyph" id="mini-key-home" />
+          <path d="M-7 -6A7.2 7.2 0 1 1 3 0.5Q0 2.5 0 6M0 12.5V13.5" transform="translate(202.3 287) scale(0.37755)" fill="none" stroke="var(--dev-on-deep)" strokeWidth="3.2" className="keyglyph" id="mini-key-help" />
         </g>
       </g>
       <g id="v-panel" transform="translate(0 4.5)" stroke="var(--dev-ink)" fill="none" strokeLinejoin="round" strokeLinecap="round" fontFamily="Arial, Helvetica, sans-serif">

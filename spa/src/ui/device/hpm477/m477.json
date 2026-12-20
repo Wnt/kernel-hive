@@ -86,10 +86,29 @@
    0.37755,
    0.0,
    0.0,
-   0.37773,
+   0.37755,
    51.84776,
    172.09763
-  ]
+  ],
+  "box": {
+   "x": 51.84776,
+   "y": 172.09763,
+   "w": 181.224,
+   "h": 102.6936
+  },
+  "pixels": {
+   "w": 480,
+   "h": 272
+  }
+ },
+ "panelCloseUp": {
+  "view": "front",
+  "box": {
+   "x": 1.0,
+   "y": 128.5,
+   "w": 282.9,
+   "h": 206.2
+  }
  },
  "strokes": {
   "o": 3.0,
@@ -608,6 +627,84 @@
       "y": 372.0,
       "w": 132,
       "h": 115.6
+     },
+     "label": "Help",
+     "call": "key",
+     "body": {
+      "key": "help"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mini-key-back",
+   "view": "front",
+   "part": "Back key (on the printer)",
+   "kind": "key",
+   "role": "visitor",
+   "over": [
+    "bin"
+   ],
+   "states": [
+    {
+     "when": "always",
+     "box": {
+      "x": 54.8,
+      "y": 277.1,
+      "w": 49.8,
+      "h": 43.6
+     },
+     "label": "Back",
+     "call": "key",
+     "body": {
+      "key": "back"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mini-key-home",
+   "view": "front",
+   "part": "Home key (on the printer)",
+   "kind": "key",
+   "role": "visitor",
+   "over": [
+    "bin"
+   ],
+   "states": [
+    {
+     "when": "always",
+     "box": {
+      "x": 115.7,
+      "y": 277.1,
+      "w": 49.8,
+      "h": 43.6
+     },
+     "label": "Home",
+     "call": "key",
+     "body": {
+      "key": "home"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mini-key-help",
+   "view": "front",
+   "part": "Help key (on the printer)",
+   "kind": "key",
+   "role": "visitor",
+   "over": [
+    "bin"
+   ],
+   "states": [
+    {
+     "when": "always",
+     "box": {
+      "x": 177.3,
+      "y": 277.1,
+      "w": 49.8,
+      "h": 43.6
      },
      "label": "Help",
      "call": "key",

@@ -17,10 +17,11 @@ export const placed = (view: string, b: Box): Box => {
   return { x: at.x + b.x, y: at.y + b.y, w: b.w, h: b.h };
 };
 
-/** The front view's small copy of the control panel: the model's screenMini
- *  matrix maps the panel's PIXELS (0..480 x 0..272, the screen's top left at
- *  model.screen x/y of the panel view) into the front view. */
-const [MA, , , MD, ME, MF] = model.screenMini.matrix;
+/** The front view's small copy of the control panel is the export's own:
+ *  `screenMini.box` is the 480:272 screen in front-view units (the matrix is
+ *  one uniform scale), `mini-key-*` are the three keys and `panelCloseUp` the
+ *  crop, all in front-view units, ungrown. */
+const MINI = model.screenMini;
 
 /** The page draws that panel assembly (the export's `front-panel` group) TWICE
  *  its size — a stylised exaggeration, so the live screen can be read without
@@ -37,40 +38,29 @@ const grow = (b: Box): Box => ({
 const GROW_TRANSFORM =
   `translate(${PANEL_ANCHOR.x} ${PANEL_ANCHOR.y}) scale(${PANEL_SCALE}) translate(${-PANEL_ANCHOR.x} ${-PANEL_ANCHOR.y})`;
 
-/** A box of the panel view -> the same thing on the front view's (grown) panel, placed. */
-export const onFrontPanel = (b: Box): Box => placed('front', grow({
-  x: ME + MA * (b.x - model.screen.x), y: MF + MD * (b.y - model.screen.y), w: MA * b.w, h: MD * b.h,
-}));
+/** A box of the front view's own (small) panel -> the same thing on the grown panel, placed. */
+export const onFrontPanel = (b: Box): Box => placed('front', grow(b));
 /** The SVG transform that draws the front view's own panel assembly grown. */
 export const PANEL_ASSEMBLY_TRANSFORM = (() => {
   const at = LAYOUT.place.front;
   return `translate(${at.x} ${at.y}) ${GROW_TRANSFORM}`;
 })();
-/** The SVG transform that draws panel-view geometry on the front view's grown panel. */
-export const FRONT_PANEL_TRANSFORM =
-  `${PANEL_ASSEMBLY_TRANSFORM} matrix(${MA} 0 0 ${MD} ${ME - MA * model.screen.x} ${MF - MD * model.screen.y})`;
-
-/** The live screen on the front view: 480 x 272 at exactly the panel's aspect
- *  (the matrix scales x and y a hair apart; the width is the matrix's, the
- *  height follows, centred on the drawn frame). */
-export const FRONT_SCREEN: Box = (() => {
-  const drawn = onFrontPanel(model.screen);
-  const h = (drawn.w * model.screen.pixels.h) / model.screen.pixels.w;
-  return { x: drawn.x, y: drawn.y + (drawn.h - h) / 2, w: drawn.w, h };
-})();
+/** The live screen on the front view: the export's screenMini.box, grown with
+ *  the panel. Exactly 480:272 (the export's matrix is uniform). */
+export const FRONT_SCREEN: Box = onFrontPanel(MINI.box);
 
 /** The grown assembly's box (the export's front-panel group spans x 16..273,
  *  y 139..332 of the front view), placed. */
 export const PANEL_BOX: Box = placed('front', grow({ x: 16, y: 139, w: 257, h: 193 }));
 
-/** The Front view: the front of the printer, widened to the left for the grown panel. */
+/** The close-up of the front view: the export's panelCloseUp crop (the panel
+ *  with a 6 % margin), grown with the panel. */
+export const PANEL_CLOSE_UP: Box = onFrontPanel(model.panelCloseUp.box);
+
+/** The Front view: the front of the printer, widened to the left for the grown
+ *  panel and its close-up crop. */
 export const FRONT_REGION: Box = (() => {
   const front = viewBox('front');
-  const left = Math.min(front.x, PANEL_BOX.x - 10);
+  const left = Math.min(front.x, PANEL_BOX.x - 10, PANEL_CLOSE_UP.x);
   return { x: left, y: front.y, w: front.x + front.w - left, h: front.h };
 })();
-
-/** The close-up of the front view: the grown control panel and a margin. */
-export const PANEL_CLOSE_UP: Box = {
-  x: PANEL_BOX.x - 10, y: PANEL_BOX.y - 10, w: PANEL_BOX.w + 20, h: PANEL_BOX.h + 20,
-};
