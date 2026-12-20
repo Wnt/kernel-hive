@@ -1274,6 +1274,64 @@ the chooser and stops, so the exhibit cannot panic itself this way. The
 boot-trial rig (`trial.sh` + `probe.lua`) contains zero input code, so the
 hang-rate measurements are unaffected by either the panic or this bug.
 
+## Printing to hpm477
+
+`irix` prints to the retronet printer `hpm477` (10.99.0.50, see
+[`hpm477.md`](hpm477.md)) with IRIX 6.5's own spooler: System V `lp` and its
+BSD remote-printing interface. The printer is on the guest's own retronet /24,
+so this needs no route and no guard change. Nothing was installed; `print.sw.spooler`
+and `print.sw.desktop` (Printing Tools 1.17.5) are already in the seed.
+
+The recipe is [`scripts/build-guests/irix/irix-print-hpm477-bake.sh`](../../scripts/build-guests/irix/irix-print-hpm477-bake.sh)
+(in-guest, root, idempotent). It does four things:
+
+```sh
+echo '10.99.0.50  hpm477' >> /etc/hosts           # the printer is on-link
+/usr/lib/lputil addnet hpm477 raw hpm477 bsd       # what mkbsdnetpr runs, minus its prompts
+# interface file: SYNC=1 -> SYNC=0
+/usr/lib/lpadmin -dhpm477                          # system default destination
+```
+
+- **Protocol:** LPD (RFC 1179) to 10.99.0.50:515, remote queue `raw`.
+  **Driver:** none on the printer side. The queue's model is SGI's `netface`
+  with `NETTYPE=bsd` and `CONVTYPE=PostScriptFile`, so IRIX converts every
+  job to PostScript before sending it (`/usr/lib/print/lptops` for text). The
+  printer only ever receives `%!PS-Adobe` over LPD.
+- **`SYNC=0`:** with the default `SYNC=1`, `netprint -w` keeps polling the
+  printer's LPD queue until the page is out. The whole fleet shares the printer,
+  and it takes one job at a time. `SYNC=0` hands the job off once the printer
+  has it. A failed connect is still retried every 2 minutes for up to 2 hours
+  (`MAXRETRY=60` in `netface`).
+- **Every job prints a banner sheet first.** IRIX's BSD sender (`netdso/bsd.so`)
+  always writes the `L` (banner) line into the control file, and the M477
+  honours it. The IRIX side has no switch for it. Turning off the LPD banner on
+  the printer would stop it for every station.
+- **From the desktop:** File → Print in `jot` (or any app that uses the
+  desktop print panel) opens the Print dialog with **`hpm477 BSD Printer`**
+  as the only printer, already selected. `lp file` and `lp` from a pipe work
+  in a shell. `lpstat -t` shows the queue.
+- **It lives in the seed, not only the checkpoint.** irix's golden is a MAME
+  savestate paired with its disk, captured by cold-booting `IRIX_GOLDEN`. A
+  queue added only in a running guest would be gone after the next recapture.
+  So the recipe went into **`irix65-apps-v14.chd`** (v13 + this recipe, md5
+  `f3317056a3cf1736e570db222bcde9d8`, 444 + immutable). It was baked on an
+  `irix-serial-rig.sh` clone and halted cleanly. The checkpoint was then
+  recaptured with `capture-checkpoint.sh` (`checkpoint-guard` refuses MAME
+  `.sta`). New pair: `golden.sta` md5 `59faadac…`, `disk-golden.chd` md5
+  `fd15a7a7…`, same binary `b0d7a0a8…`.
+  **Rollback:** `IRIX_GOLDEN` back to v13, and copy back the pair kept in
+  `assets/irix/state/prev-v13/`.
+- **Clone recipe:** the clone ran in its own netns (`ip netns add`, a tap
+  `pirixtap` inside it holding 10.99.0.50/24, and `IRIX_RIG_TAP_IF` passed to
+  `irix-serial-rig.sh`). The guest kept its seed address 10.99.0.24, so the
+  live station was never addressed twice. A small LPD capture stand-in in the
+  same netns took the jobs. The netns has no other link.
+- **Proof, 2026-12-20:** on the clone, `lp` and jot's File → Print each
+  delivered a PostScript job (`%!PS-Adobe-1.0`, Courier). Ghostscript
+  rendered both. On the live station after the recapture restore, `lp`
+  delivered pages 48 (banner) and 49 (the text) to hpm477's bin. jot's Print
+  dialog listed `hpm477 BSD Printer`, and its Print delivered page 51.
+
 ## Guest networking — a host-only /30, and what it opened up (2026-08-03)
 
 The exhibit had no guest networking: `hinv` saw the Indy's Ethernet

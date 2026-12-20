@@ -112,6 +112,15 @@ Never `pkill -f` from `ssh lab`: the pattern matches your own ssh command line a
 kills your session. Resolve processes through `/proc/<pid>/exe`, never a cmdline
 grep, which also matches the shell running it.
 
+This is enforced: `.claude/hooks/kill_guard.py` (PreToolUse on Bash) refuses bare
+`pkill`, `killall`, `kill $(pgrep -f …)` and `pgrep -f … | xargs kill` — locally,
+through `ssh lab '…'`, `bash -c`, `labrun -c` and `labrun` heredocs — because two
+agents of the 2026-12-20 hpm477 print wave still ran `pkill` over `ssh lab` with
+the rule in their brief. Plain `kill <pid>`, `pgrep` for looking, `clone-guard` and
+commands typed into a guest (`labctl exec`, `pct exec`) pass. The absolute path
+(`/usr/bin/pkill`) is the deliberate escape; the operator's is
+`touch .claude/kill-guard-ok` (gitignored, per clone).
+
 ## 7. Recapture a golden through `checkpoint-guard`
 
 **Never retire a golden before its replacement is proven.** A checkpoint, the
