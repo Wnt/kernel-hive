@@ -171,7 +171,7 @@ deploy() {
   # fails at IMPORT — and a serving unit that will not start takes the LAN
   # gallery down with the public one. That is the B1 failure shape from
   # docs/lab/walkin/PREFLIGHT.md, one level along: ship them together.
-  for _mod in config.py signal_route.py walkin_plane.py; do
+  for _mod in config.py signal_route.py walkin_plane.py mfp_route.py; do
     $SSH "cat > $SERVE_DIR/$_mod" <"$REPO/scripts/serve/$_mod"
   done
   $SSH "cat > $CLIENTCMD_SH && chmod +x $CLIENTCMD_SH" <"$REPO/scripts/serve/clientcmd.sh"

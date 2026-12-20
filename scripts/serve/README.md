@@ -17,6 +17,7 @@ edit them.
 | `clientcmd.py` | The operator command plane: `GET /clientcmd` polling and `POST /clientcmd/admin` enqueue, plus the `X-Admin-Token` check. |
 | `restore.py` | `POST /restore/<osId>` golden-reset endpoint (shells out to `reset-tile.sh`, bounded by `golden-manifest.json`'s key set). |
 | `signal_route.py` | `GET /signal/index.json` and `GET /signal/<tile>.json` — reads each tile's live cert-hash file and mints the stream ticket. |
+| `mfp_route.py` | `/mfp/<station>/…` — the hardware plane of an office-equipment station (HP M477): per-endpoint allowlist, validated bodies, rate limits; see [docs/PUBLIC-GALLERY.md](../../docs/PUBLIC-GALLERY.md). |
 | `auth/` | Passkey auth for the **public** listener only (see [docs/PUBLIC-GALLERY.md](../../docs/PUBLIC-GALLERY.md)): invite codes, the state file, WebAuthn ceremonies, the policy, the `/auth/*` routes, and the stream tickets streamhost checks. Unit tests: `.venv/bin/python -m unittest discover -s auth -t . -p "test_*.py"`. |
 | `authui/` | The standalone pages the auth plane serves: `/login`, `/account` (your passkeys + the **link another device** QR), `/admin` (people), and `/link` (where a scanned QR lands). Deliberately not part of the SPA bundle — a signed-out visitor should not download a WebGL museum to be shown a login button. |
 | `requirements.in` / `requirements.txt` | Declared and hash-pinned third-party Python (WebAuthn). Dependabot watches the pair; `sync-venv.sh` installs it. NOT apt — the box should not wait for a Debian backport for a security fix. |
