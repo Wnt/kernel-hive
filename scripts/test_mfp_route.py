@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "serve"
 import mfp_route  # noqa: E402
 
 PNG = b"\x89PNG\r\n\x1a\nfake"
+JPG = b"\xff\xd8\xff\xe0fake"
 
 
 class FakeUnit(BaseHTTPRequestHandler):
@@ -43,6 +44,8 @@ class FakeUnit(BaseHTTPRequestHandler):
         self.seen.append(("GET", self.path, None))
         if self.path.endswith(".png"):
             return self._out(200, PNG, "image/png")
+        if self.path.endswith(".jpg"):
+            return self._out(200, JPG, "image/jpeg")
         self._out(200, b'{"power": "on"}')
 
     def do_POST(self):
@@ -205,7 +208,8 @@ class VisitorAllowlist(Base):
             "api/jam": {"kind": "output"},
             "api/supplies": {"profile": "toner-low"},
             "api/snmp": {"s": 5},
-            "api/scan": {"dest": "folder"},
+            "api/scan": {"dest": "copy"},
+            "api/glass": {"original": "letter"},
             "api/phone": {"ring": 2, "cng": True},
         }
         for tok in ("tv", "ta"):
@@ -215,6 +219,8 @@ class VisitorAllowlist(Base):
             self.t[0] += 10
             self.assertEqual(self.call("POST", "/mfp/hpm477/api/print", raw=b"%!PS\n", tok=tok)[0], 200)
             self.assertEqual(self.call("GET", "/mfp/hpm477/api/line", tok=tok)[0], 200)
+            for path in ("api/originals", "api/scans", "originals/chart.png", "scans/scan-0001-1.jpg"):
+                self.assertEqual(self.call("GET", f"/mfp/hpm477/{path}", tok=tok)[0], 200, (tok, path))
 
 
 class Gate(Base):
@@ -310,6 +316,8 @@ class Bodies(Base):
             ("api/supplies", {"profile": "free"}),
             ("api/snmp", {"s": 9999}),
             ("api/scan", {"dest": "usb"}),
+            ("api/scan", {"dest": "folder"}),
+            ("api/scan", {"dest": "email"}),
             ("api/scan", {}),
             ("api/phone", {"ring": 21}),
             ("api/phone", {"cng": "yes"}),
@@ -321,7 +329,7 @@ class Bodies(Base):
             ("api/jam", {"kind": "fuser", "page": 2, "point": "after-fuser"}),
             ("api/power", {"on": True}),
             ("api/snmp", {"s": 0}),
-            ("api/scan", {"dest": "email"}),
+            ("api/scan", {"dest": "copy"}),
             ("api/supplies", {"profile": "toner-low"}),
         ):
             self.t[0] += 10
@@ -435,6 +443,133 @@ class LanListener(Base):
         self.assertEqual(self.call("GET", "/mfp/hpm477/api/state", tok=None)[0], 200)
         self.assertEqual(self.call("POST", "/mfp/hpm477/api/power", {"on": True}, tok=None)[0], 200)
         self.assertEqual(self.call("POST", "/mfp/hpm477/api/pace", {"pace": 1}, tok=None)[0], 404)
+
+
+class Scanner(Base):
+    """E4 (delivery station-5): the library, the glass, the feeder's documents, scans to the browser, copy."""
+
+    def post(self, path, body, **kw):
+        self.t[0] += 10
+        return self.call("POST", f"/mfp/hpm477/{path}", body, **kw)[0]
+
+    def test_scanner_files_by_strict_name_with_their_content_type(self):
+        for path, ctype, up in (
+            ("api/originals", "application/json", "/api/originals"),
+            ("api/scans", "application/json", "/api/scans"),
+            ("originals/photo.png", "image/png", "/originals/photo.png"),
+            ("scans/scan-0003-1.jpg", "image/jpeg", "/scans/scan-0003-1.jpg"),
+            ("scans/scan-12345678-120.jpg", "image/jpeg", "/scans/scan-12345678-120.jpg"),
+        ):
+            code, _, hdr = self.call("GET", f"/mfp/hpm477/{path}")
+            self.assertEqual((code, hdr["Content-Type"]), (200, ctype), path)
+            self.assertEqual(FakeUnit.seen[-1][1], up)
+            self.assertNotIn("X-Upstream-Secret", hdr)
+
+    def test_odd_scanner_names_are_404_and_never_forwarded(self):
+        for path in (
+            "originals/secret.png",
+            "originals/chart.ppm",
+            "originals/chart.png.png",
+            "originals/../pages/x.png",
+            "originals/",
+            "originals/Chart.png",
+            "scans/index.json",
+            "scans/scan-1-1.jpg",
+            "scans/scan-0001-1.jpeg",
+            "scans/prove-x/prove-1.jpg",
+            "scans/../scans/scan-0001-1.jpg",
+            "scans/scan-0001-1.jpg/x",
+            "scans/scan-0001-1.png",
+            "pages/scan-0001-1.jpg",
+            "api/originals/x",
+        ):
+            self.assertEqual(self.call("GET", f"/mfp/hpm477/{path}")[0], 404, path)
+        self.assertEqual(FakeUnit.seen, [])
+
+    def test_glass_and_feeder_documents_forward_reserialised(self):
+        ok = [
+            ("api/glass", {"original": "letter"}, {"original": "letter"}),
+            ("api/glass", {"original": None}, {"original": None}),
+            ("api/feeder", {"documents": ["chart", "table", "photo"]}, None),
+            (
+                "api/feeder",
+                {
+                    "documents": [
+                        {"front": "letter", "back": "drawing"},
+                        {"front": "target"},
+                        {"front": "chart", "back": None},
+                    ]
+                },
+                {"documents": [{"front": "letter", "back": "drawing"}, {"front": "target"}, {"front": "chart"}]},
+            ),
+            ("api/feeder", {"documents": ["target"] * 50}, None),
+            ("api/feeder", {"sheets": 0}, None),
+        ]
+        for path, body, want in ok:
+            self.assertEqual(self.post(path, body), 200, (path, body))
+            self.assertEqual(FakeUnit.seen[-1][1], "/" + path)
+            self.assertEqual(json.loads(FakeUnit.seen[-1][2]), want or body)
+
+    def test_scan_bodies(self):
+        ok = [
+            ({"dest": "copy"}, {"dest": "copy"}),
+            (
+                {"dest": "browser"},
+                {"dest": "browser", "source": "glass", "color": "color", "res": 75, "duplex": False},
+            ),
+            (
+                {"dest": "browser", "source": "feeder", "color": "grey", "res": 300, "duplex": True},
+                {"dest": "browser", "source": "feeder", "color": "grey", "res": 300, "duplex": True},
+            ),
+            (
+                {"dest": "browser", "source": "glass", "color": "color", "res": 200, "duplex": False},
+                {"dest": "browser", "source": "glass", "color": "color", "res": 200, "duplex": False},
+            ),
+        ]
+        for body, want in ok:
+            self.assertEqual(self.post("api/scan", body), 200, body)
+            self.assertEqual(json.loads(FakeUnit.seen[-1][2]), want)
+
+    def test_bad_scanner_bodies_are_400_and_never_forwarded(self):
+        bad = [
+            ("api/glass", {}),
+            ("api/glass", {"original": "passwd"}),
+            ("api/glass", {"original": "../letter"}),
+            ("api/glass", {"original": ""}),
+            ("api/glass", {"original": ["letter"]}),
+            ("api/glass", {"original": "letter", "path": "/etc/passwd"}),
+            ("api/feeder", {"documents": []}),
+            ("api/feeder", {"documents": ["chart"] * 51}),
+            ("api/feeder", {"documents": "chart"}),
+            ("api/feeder", {"documents": ["nope"]}),
+            ("api/feeder", {"documents": [{"back": "chart"}]}),
+            ("api/feeder", {"documents": [{"front": "chart", "back": "nope"}]}),
+            ("api/feeder", {"documents": [{"front": "chart", "side": "x"}]}),
+            ("api/feeder", {"documents": [1]}),
+            ("api/feeder", {"documents": ["chart"], "sheets": 1}),
+            ("api/scan", {"dest": "copy", "res": 75}),
+            ("api/scan", {"dest": "browser", "res": 150}),
+            ("api/scan", {"dest": "browser", "res": "75"}),
+            ("api/scan", {"dest": "browser", "res": True}),
+            ("api/scan", {"dest": "browser", "source": "usb"}),
+            ("api/scan", {"dest": "browser", "color": "sepia"}),
+            ("api/scan", {"dest": "browser", "duplex": "yes"}),
+            ("api/scan", {"dest": "browser", "source": "glass", "duplex": True}),
+            ("api/scan", {"dest": "browser", "to": "me@example.com"}),
+        ]
+        for path, body in bad:
+            self.assertEqual(self.post(path, body), 400, (path, body))
+        self.assertEqual(FakeUnit.seen, [])
+
+    def test_a_full_feeder_fits_the_body_cap_and_more_is_413(self):
+        full = {"documents": [{"front": "drawing", "back": "drawing"}] * 50}
+        self.assertLess(mfp_route.JSON_CAP, len(json.dumps(full)))
+        self.assertEqual(self.post("api/feeder", full), 200)
+        self.assertEqual(self.post("api/glass", {"original": "chart", "pad": "a" * 2000}), 413)
+
+    def test_scan_is_rate_limited_tightly(self):
+        codes = [self.call("POST", "/mfp/hpm477/api/scan", {"dest": "copy"})[0] for _ in range(5)]
+        self.assertEqual(codes, [200, 200, 200, 429, 429])
 
 
 if __name__ == "__main__":

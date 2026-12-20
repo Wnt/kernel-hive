@@ -12,7 +12,7 @@ import model from './m477.json';
 import { M477Outline } from './M477Outline';
 import { PrintedPagesButton } from './PrintedPagesButton';
 import { ServicePanel } from './ServicePanel';
-import { SheetViewer } from './SheetViewer';
+import { M477Overlay } from './Overlay';
 
 export const M477_VIEWS: DeviceView[] = [
   { id: 'front', label: 'Front', box: viewBox('front'), screen: true, zoom: { label: 'Panel close-up', box: PANEL_CLOSE_UP } },
@@ -79,6 +79,6 @@ export const HPM477_DRAWING: DeviceDrawing = {
   parts: PARTS,
   Service: ServicePanel,
   Tools: PrintedPagesButton,
-  Overlay: SheetViewer,
+  Overlay: M477Overlay,
   Outline: M477Outline,
 };

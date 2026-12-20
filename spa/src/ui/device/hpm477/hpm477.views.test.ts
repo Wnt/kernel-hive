@@ -215,7 +215,7 @@ describe('HP M477 printed pages button', () => {
   const withSheets = (records: { serial: number; image: string; run: number; sheet: number; taken?: string }[]) => {
     const sheets = createSheetsStore('/mfp/hpm477');
     sheets.setRecords(records);
-    return { ...port(), sheets } as M477Hardware;
+    return { ...port(), sheets } as unknown as M477Hardware;
   };
 
   it('counts the printed sheets and opens the viewer on all of them', async () => {
