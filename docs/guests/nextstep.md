@@ -390,9 +390,13 @@ seconds after launch, covering the daemon's own start-up grace.
   services, all behind passwordless accounts). `printer` (lpd) and `smtp`
   (sendmail) are started from `/etc/rc`, not inetd, and survive the trim; they
   are left on deliberately, the same trade every station on this bridge makes.
+  `lpd` is also the spooler that forwards the visitor's print jobs to `hpm477`
+  (§10).
 - Rebuilding the emulator orphans the golden. Re-bake: cold-boot the station
   (`x11-runtime.sh --cold`), run `nextstep-scene.py`, then
-  `nextstep-bake-golden.sh bake`.
+  `nextstep-bake-golden.sh bake`. The cold
+  disk `NS33.dd` predates the printer, so reapply the §10 recipe before the
+  bake.
 
 ## 9. Proven through the deployed client
 
@@ -468,7 +472,86 @@ The gallery's own reset button was exercised the same day:
 `nextstep: restored state=golden` in 3 s, 13 s end to end including the unit's
 own stop grace, and the scene came back exactly (`evidence/live-after-ui-reset.png`).
 
-## 10. Rollback
+## 10. Printing to hpm477
+
+`nextstep` prints to the retronet printer `hpm477` (10.99.0.50, see
+[`hpm477.md`](hpm477.md)) through NeXTSTEP's own BSD `lpd` and the printer's
+LPD (port 515, queue `raw`). The guest is already on `vmbr-rn` as 10.99.0.25/24,
+so the printer is on-link: no route and no guard change. Display PostScript
+means every application's Print panel already produces PostScript, so the
+queue needs **no filter and no driver**, only a PPD so the panel knows what the
+device can do.
+
+The recipe is NetInfo, applied as root over the telnet exec channel (§8), then
+baked into the golden:
+
+```csh
+niutil -create . /machines/hpm477
+niutil -createprop . /machines/hpm477 ip_address 10.99.0.50
+niutil -create . /printers/hpm477
+niutil -createprop . /printers/hpm477 lp
+niutil -createprop . /printers/hpm477 rm hpm477
+niutil -createprop . /printers/hpm477 rp raw
+niutil -createprop . /printers/hpm477 sd /usr/spool/NeXT/hpm477
+niutil -createprop . /printers/hpm477 lf /usr/adm/lpd-errs
+niutil -createprop . /printers/hpm477 mx 0
+niutil -createprop . /printers/hpm477 ty "HP DeskJet 1200C/PS"
+niutil -createprop . /printers/hpm477 note "HP Color LaserJet M477"
+niutil -createprop . /printers/hpm477 nxformat 3.0
+niutil -createprop . /printers/hpm477 sh
+mkdir /usr/spool/NeXT/hpm477
+chown agent /usr/spool/NeXT/hpm477
+chmod 770 /usr/spool/NeXT/hpm477
+```
+
+and, as `me` (the default printer is a per-user default, which the Print panel
+reads when it opens):
+
+```csh
+dwrite GLOBAL Printer hpm477
+dwrite GLOBAL PrinterHost nextstep
+```
+
+- **Protocol:** LPD (RFC 1179) to 10.99.0.50:515, remote queue `raw`. An empty
+  `lp` together with `rm` is what makes BSD lpd forward the job instead of
+  opening a device. `rm` names a NetInfo `/machines` entry, not a dotted quad.
+- **Printer type:** `HP DeskJet 1200C/PS`, from the in-box
+  `/NextLibrary/PrinterTypes/English.lproj/HP_DeskJet_1200C%PS.ppd` (`%` in
+  the file name stands for `/` in `ty`). It is the in-box PPD that is both HP
+  and a colour PostScript Level 2 device. `NeXT Generic Color` is Level 1, and
+  the LaserJet 4 PPDs say `ColorDevice: False`, so they would print the colour
+  pages in grey.
+- **Two NeXT csh traps:** `mkdir -p` makes a directory named `-p` (there is no
+  `-p`), and `grep`/`egrep` have no `-i`.
+- **Banner page:** every job is preceded by a `User:/Host:/Class:/Job:` sheet.
+  BSD lpr writes an `L` line into the control file and the printer honours it.
+  `sh` only stops banners that lpd prints itself, so it is a no-op on a remote
+  queue, and the AppKit's spooler passes no `-h`. It is period-correct, so it
+  stays.
+- **Plain text** (`lpr file`) prints with the classic staircase, because the
+  printer takes a bare LF as a line feed with no carriage return. The desktop
+  path is PostScript and is unaffected. A visitor's text printing goes through
+  Edit's Print panel, which is also PostScript.
+- **Proof, 2026-12-20.** The recipe was worked out on a sandbox rig first
+  (`/data/vms/sandbox/print-nextstep/rig`): a copy of the emulator binary,
+  cold-booted on a reflink of the golden's paired disk, with its veth peer in a
+  private netns posing as 10.99.0.50 (plus .1 and .2, so telnetd's reverse
+  lookup does not stall). A small LPD capture listened there. Edit.app's Print
+  panel opened on `hpm477` and delivered a `%!PS-Adobe-2.0` job (9,347 B) that
+  Ghostscript rendered as the right page. The recipe was then applied to the
+  live guest. `lpr -Phpm477 /etc/hosts` landed as bin records 42 (banner) and
+  43 (text). The golden was re-baked with `nextstep-bake-golden.sh bake` (the
+  previous one was kept as `state/golden-pre-print`) and the restore proven with
+  `prove`. On the restored golden, OmniWeb's Command-p opened the Print panel on
+  `hpm477` (`HP Color LaserJet M477`), and Print sent the 1998
+  `www.apple.com` page as a 1.56 MB `%!PS-Adobe-2.0` job. It landed as bin
+  records 46 (banner), 45 (the page, four colour planes) and 44 (its footer).
+  NeXT prints in reverse order.
+- **Recapture:** `checkpoint-guard` refuses this station (`SH_RESET_MODE=relaunch`
+  is not a QMP checkpoint), so the station's own bake tool is the path:
+  stop the unit, restore by hand, change, `bake`, `prove`, start the unit (§5).
+
+## 11. Rollback
 
 The kiosk is shelved, not deleted: `qemu-streamhost.sh.debridged-bak` and
 `overlay.qcow2.debridged-bak` in the station directory, plus `ROLLBACK.md`. See
@@ -476,7 +559,7 @@ The kiosk is shelved, not deleted: `qemu-streamhost.sh.debridged-bak` and
 `git revert` of the conversion commit followed by `make station-registry-generate`
 and a re-emit.
 
-## 11. Open items — stated honestly
+## 12. Open items — stated honestly
 
 - **A cold boot has a relative pointer** (§4). The fix belongs in the guest —
   something that puts the tablet into stream mode from `/etc/rc` without the GUI
