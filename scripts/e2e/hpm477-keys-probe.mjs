@@ -70,7 +70,7 @@ for (const vp of VIEWPORTS) {
     const r = u?.getBoundingClientRect();
     return r ? [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)] : null;
   });
-  const touch = await page.locator('[data-testid=dev-touch]').boundingBox();
+  const touch = await page.locator('[data-testid=dev-screen-px]').boundingBox();
   log({ viewport: name, video: !!s0, touch, keys, glyphs });
   // the screen and its keys, cropped from a fresh screenshot, for an eye to judge
   const all = [touch, ...keys.map((k) => k.box && { x: k.box[0], y: k.box[1], width: k.box[2], height: k.box[3] })]
@@ -80,7 +80,16 @@ for (const vp of VIEWPORTS) {
   const x1 = Math.max(...all.map((b) => b.x + b.width)) + 20;
   const y1 = Math.max(...all.map((b) => b.y + b.height)) + 20;
   await page.screenshot({ path: `${out}-${name}-panel.png`, clip: { x: x0, y: y0, width: x1 - x0, height: y1 - y0 } });
-  const press = async (x, y) => (opts.hasTouch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+  // A finger is down for a while (a zero-length synthetic tap is not what a
+  // phone sends): touchStart, 150 ms, touchEnd through CDP.
+  const cdp = opts.hasTouch ? await ctx.newCDPSession(page) : null;
+  const press = async (x, y) => {
+    if (!cdp) return page.mouse.click(x, y);
+    const pt = [{ x, y, id: 1, radiusX: 4, radiusY: 4, force: 1 }];
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pt });
+    await page.waitForTimeout(150);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
   const waitChange = async (ref) => {
     const t0 = Date.now();
     for (let i = 0; i < 400; i++) {
@@ -90,6 +99,12 @@ for (const vp of VIEWPORTS) {
     }
     return null;
   };
+  // The panel may be asleep ("Sleep mode is on."): a first tap only wakes it.
+  // So the Home key first, and the home screen held still is the reference.
+  const hk = keys.find((k) => k.key === 'home').box;
+  await press(hk[0] + hk[2] / 2, hk[1] + hk[3] / 2);
+  const wokeMs = await waitChange(await sample());
+  await page.waitForTimeout(2500);
   const home = await sample();
   // Copy on the drawn screen (panel pixel ~95,125): through the stream's pointer
   await press(touch.x + (95 / 480) * touch.width, touch.y + (125 / 272) * touch.height);
@@ -98,7 +113,6 @@ for (const vp of VIEWPORTS) {
   await page.screenshot({ path: `${out}-${name}-copy.png` });
   const copyScreen = await sample();
   // Home: the drawn key on the front view's panel (hardware plane)
-  const hk = keys.find((k) => k.key === 'home').box;
   const n0 = mfp.length;
   await press(hk[0] + hk[2] / 2, hk[1] + hk[3] / 2);
   const homeMs = await waitChange(copyScreen);
@@ -106,7 +120,7 @@ for (const vp of VIEWPORTS) {
   await page.screenshot({ path: `${out}-${name}-home.png` });
   const back = await sample();
   const res = {
-    viewport: name, copyChangedAfterMs: copyMs, homeChangedAfterMs: homeMs,
+    viewport: name, wokeAfterMs: wokeMs, copyChangedAfterMs: copyMs, homeChangedAfterMs: homeMs,
     homeAgainDiff: back && home ? differs(back, home) : null, keyPosts: mfp.slice(n0),
   };
   const ok = keys.every((k) => k.present && k.box[2] > 4 && k.box[3] > 4) && glyphs && copyMs !== null &&
