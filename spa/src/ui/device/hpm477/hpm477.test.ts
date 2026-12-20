@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { deviceDrawingFor, deviceHardwareFor } from '../deviceRegistry';
 import { DeviceStage } from '../DeviceStage';
 import type { Box, DeviceFlags, DeviceHardware } from '../deviceTypes';
-import { HPM477_DRAWING, M477_OVER, m477Offer } from './drawing';
+import { HPM477_DRAWING, m477Offer } from './drawing';
 import vectors from './flags.vectors.json';
 import { createM477Hardware, m477PortFlags } from './hardware';
 import { binSheets, m477Flags, type M477Pages, type M477State } from './logic';
@@ -67,9 +67,8 @@ describe('HP M477 device drawing', () => {
   it('never offers two parts on the same spot, in any exported state', () => {
     const { parts = [] } = HPM477_DRAWING;
     // The declared exception: a part that lies ON another (the stuck sheet in
-    // the open front door; the panel keys on the output bin) — it must then be
-    // painted after it.
-    const over = new Map(model.controls.map((c) => [c.id, [...((c as { over?: string[] }).over ?? []), ...(M477_OVER[c.id] ?? [])]]));
+    // the open front door) — it must then be painted after it.
+    const over = new Map(model.controls.map((c) => [c.id, (c as { over?: string[] }).over ?? []]));
     const order = parts.map((p) => p.id);
     for (const v of vectors) {
       const f = m477PortFlags(v.state as M477State | null, v.pages as M477Pages | null, v.ui ?? {});

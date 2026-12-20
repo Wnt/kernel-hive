@@ -9,7 +9,8 @@ import { clientToGuest } from '../../grid/letterbox';
 import { DeviceStage } from '../DeviceStage';
 import { DEVICE_KEY_INPUT_CLASS, type Box, type DeviceFlags, type DeviceHardware } from '../deviceTypes';
 import { HPM477_DRAWING, M477_VIEWS } from './drawing';
-import { FRONT_SCREEN, onFrontPanel, PANEL_CLOSE_UP } from './geometry';
+import { screenRender } from '../deviceScreenScale';
+import { FRONT_SCREEN, onFrontPanel, PANEL_BOX, PANEL_CLOSE_UP, PANEL_SCALE } from './geometry';
 import { createM477Hardware, m477PortFlags, type M477Hardware } from './hardware';
 import type { M477State } from './logic';
 import model from './m477.json';
@@ -143,27 +144,50 @@ describe('HP M477 views', () => {
 });
 
 describe('HP M477 touch screen on the front view', () => {
-  it('lies on the drawn screen of the front panel, at exactly the 480 x 272 aspect', () => {
+  it('lies on the drawn screen of the front panel, grown 2x, at exactly the 480 x 272 aspect', () => {
     const [a, , , d, e, f] = model.screenMini.matrix;
+    const front = model.layouts.wide.place.front;
+    // the panel grows about a point of the front view: the screen is the
+    // export's small screen, scaled PANEL_SCALE about that same point
+    expect(PANEL_SCALE).toBe(2);
     expect(FRONT_SCREEN.w / FRONT_SCREEN.h).toBeCloseTo(480 / 272, 9);
-    expect(FRONT_SCREEN.x).toBeCloseTo(FRONT.x + e, 6);
-    expect(FRONT_SCREEN.w).toBeCloseTo(a * 480, 6);
-    // within a tenth of a unit of the frame the export draws (lcd-mini-frame)
-    expect(Math.abs(FRONT_SCREEN.y - (FRONT.y + f))).toBeLessThan(0.1);
-    expect(Math.abs(FRONT_SCREEN.h - d * 272)).toBeLessThan(0.1);
+    expect(FRONT_SCREEN.w).toBeCloseTo(PANEL_SCALE * a * 480, 6);
+    expect(Math.abs(FRONT_SCREEN.h - PANEL_SCALE * d * 272)).toBeLessThan(0.2);
+    const anchorX = (front.x + e - FRONT_SCREEN.x / PANEL_SCALE) / (1 - 1 / PANEL_SCALE);
+    const anchorY = (front.y + f - (FRONT_SCREEN.y + (FRONT_SCREEN.h - PANEL_SCALE * d * 272) / 2) / PANEL_SCALE) / (1 - 1 / PANEL_SCALE);
+    // the same anchor grows the whole assembly
+    expect(PANEL_BOX.x + PANEL_BOX.w).toBeCloseTo(anchorX + PANEL_SCALE * (front.x + 273 - anchorX), 6);
+    expect(PANEL_BOX.y).toBeCloseTo(anchorY + PANEL_SCALE * (front.y + 139 - anchorY), 1);
     expect(HPM477_DRAWING.screen).toBe(FRONT_SCREEN);
-    for (const box of [FRONT, PANEL_CLOSE_UP]) {
+    for (const box of [FRONT, PANEL_CLOSE_UP, PANEL_BOX]) {
       expect(FRONT_SCREEN.x >= box.x && FRONT_SCREEN.x + FRONT_SCREEN.w <= box.x + box.w).toBe(true);
       expect(FRONT_SCREEN.y >= box.y && FRONT_SCREEN.y + FRONT_SCREEN.h <= box.y + box.h).toBe(true);
+    }
+    // the whole front of the printer is still in the Front view
+    const own = { x: front.x, w: model.views.front.w };
+    expect(FRONT.x <= own.x && FRONT.x + FRONT.w >= own.x + own.w).toBe(true);
+  });
+
+  it('gives no part a hit box under the grown panel but its own keys', () => {
+    for (const p of HPM477_DRAWING.parts!) {
+      if (p.id.startsWith('key-')) continue;
+      for (const st of p.states) {
+        const b = st.box;
+        const under = b.x < PANEL_BOX.x + PANEL_BOX.w && PANEL_BOX.x < b.x + b.w
+          && b.y < PANEL_BOX.y + PANEL_BOX.h && PANEL_BOX.y < b.y + b.h;
+        expect(under, `${p.id} ${st.when}`).toBe(false);
+      }
     }
   });
 
   // The device box on the page is the view's region at some pixel size; the
-  // screen is placed in it by percentages; StreamView maps a click in that
-  // rect to the guest with clientToGuest. A pixel of the panel must come back
-  // as itself — at the whole printer and at the close-up, small and large.
-  it.each([[false, 420], [false, 1200], [true, 390], [true, 1400]])(
-    'maps a click on the embedded screen to the panel pixel under it (close-up %s, %i px wide)', async (zoom, width) => {
+  // drawn screen is placed in it by percentages; inside it, the picture's own
+  // box (deviceScreenScale) is an integer multiple of the panel on whole
+  // device pixels where one fits, else the whole drawn screen. StreamView maps
+  // a click on the picture with clientToGuest. A pixel of the panel must come
+  // back as itself — whole printer and close-up, phone to wide desktop, DPR 1 and 2.
+  it.each([false, true].flatMap((zoom) => [390, 800, 1200, 1900].flatMap((width) => [1, 2].map((dpr) => [zoom, width, dpr] as const))))(
+    'maps a click on the embedded screen to the panel pixel under it (close-up %s, %i px wide, DPR %i)', async (zoom, width, dpr) => {
       const v = await mount(port());
       try {
         if (zoom) await act(() => v.root.findByProps({ 'data-testid': 'dev-view-zoom' }).props.onClick());
@@ -172,17 +196,27 @@ describe('HP M477 touch screen on the front view', () => {
         const height = (width * region.h) / region.w;
         const st = screenStyle(v);
         const num = (p: string) => parseFloat(p) / 100;
-        const rect = {
-          left: 50 + num(st.left) * width, top: 80 + num(st.top) * height,
+        const drawn = {
+          left: 50.3 + num(st.left) * width, top: 80.7 + num(st.top) * height,
           width: num(st.width) * width, height: num(st.height) * height,
         };
         // the rect is where the drawn screen is
-        expect(rect.left).toBeCloseTo(50 + ((FRONT_SCREEN.x - region.x) / region.w) * width, 6);
-        expect(rect.width / rect.height).toBeCloseTo(480 / 272, 6);
+        expect(drawn.left).toBeCloseTo(50.3 + ((FRONT_SCREEN.x - region.x) / region.w) * width, 6);
+        const r = screenRender(drawn, dpr, { w: 480, h: 272 });
+        const pic = { left: drawn.left + r.x, top: drawn.top + r.y, width: r.w, height: r.h };
+        expect(pic.width / pic.height).toBeCloseTo(480 / 272, 6);
+        expect(pic.width).toBeLessThanOrEqual(drawn.width * 1.02 + 1e-9);
+        expect(pic.width).toBeGreaterThanOrEqual(drawn.width * 0.88 - 1e-9);
+        if (r.crisp) {
+          const k = (pic.width * dpr) / 480;
+          expect(k).toBeCloseTo(Math.round(k), 9);
+          expect(pic.left * dpr).toBeCloseTo(Math.round(pic.left * dpr), 6);
+          expect(pic.top * dpr).toBeCloseTo(Math.round(pic.top * dpr), 6);
+        }
         for (const [px, py] of [[0, 0], [95, 125], [240, 136], [479, 271]]) {
-          const cx = rect.left + (px / 479) * rect.width;
-          const cy = rect.top + (py / 271) * rect.height;
-          expect(clientToGuest(cx, cy, rect, { w: 480, h: 272 }, true, false)).toEqual({ x: px, y: py });
+          const cx = pic.left + (px / 479) * pic.width;
+          const cy = pic.top + (py / 271) * pic.height;
+          expect(clientToGuest(cx, cy, pic, { w: 480, h: 272 }, true, false)).toEqual({ x: px, y: py });
         }
       } finally {
         await act(() => v.unmount());

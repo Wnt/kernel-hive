@@ -30,6 +30,7 @@ import { viewPanelId, viewTabId, type Box, type DeviceDrawing, type DeviceHardwa
 import { DeviceViewBar } from './DeviceViewBar';
 import { clientToPanel, touchAction, type PanelPoint } from './deviceTouch';
 import { screenReady, useDeviceFlags } from './deviceScreenGate';
+import { useScreenRender } from './deviceScreenScale';
 import { KeyCap } from './KeyCap';
 import { PartControl } from './PartControl';
 import './deviceStage.css';
@@ -123,6 +124,9 @@ export function DeviceStage({
   // screen is one `touch` call, in panel pixels.
   const touchDown = useRef(new Map<number, PanelPoint>());
   const panelPx = drawing.screenPixels;
+  // The picture inside the drawn screen, on whole device pixels (deviceScreenScale.ts).
+  const screenRef = useRef<HTMLDivElement>(null);
+  const render = useScreenRender(screenRef, panelPx ?? { w: drawing.screen.w, h: drawing.screen.h });
   const touchOn = drawing.touch === 'hardware' && !!hardware && !!panelPx;
   const panelPoint = (e: ReactPointerEvent<HTMLDivElement>) =>
     panelPx ? clientToPanel(e.currentTarget.getBoundingClientRect(), e.clientX, e.clientY, panelPx) : null;
@@ -174,7 +178,7 @@ export function DeviceStage({
   const select = (id: string) => setViewId(id);
 
   // The keys and parts that lie in a region, over the outline.
-  const layer = (shown: Box) => (
+  const layer = (shown: Box, viewOf?: string) => (
     <>
       <drawing.Outline flags={flags} />
       {drawing.keys.filter((k) => intersects(k.box, shown)).map((k) => {
@@ -196,6 +200,7 @@ export function DeviceStage({
       {(drawing.parts ?? []).map((part) => {
         const state = part.states.find((st) => flags[st.when]);
         if (!state || !hardware || !intersects(state.box, shown)) return null;
+        if (part.view && viewOf && part.view !== viewOf) return null;
         return (
           <PartControl
             key={part.id}
@@ -211,10 +216,10 @@ export function DeviceStage({
       })}
     </>
   );
-  const svgFor = (shown: Box) => (
+  const svgFor = (shown: Box, viewOf?: string) => (
     <svg viewBox={`${shown.x} ${shown.y} ${shown.w} ${shown.h}`} style={views ? S.svgClip : S.svg}
       fontFamily="Arial, Helvetica, sans-serif">
-      {layer(shown)}
+      {layer(shown, viewOf)}
     </svg>
   );
   // Fit a box of this aspect into the nearest size container ('contain').
@@ -237,8 +242,10 @@ export function DeviceStage({
   const device = (
       <div role="group" aria-label={thumb ? `${drawing.name}: live screen` : drawing.name} style={deviceStyle}
         inert={thumb} data-testid="dev-device" onClick={thumb && pictureView ? () => select(pictureView.id) : undefined}>
-        {!thumb && svgFor(region)}
-        <div className="dev-screen" data-testid="dev-screen" style={screenStyle}>
+        {!thumb && svgFor(region, pictureView?.id)}
+        <div ref={screenRef} className="dev-screen" data-testid="dev-screen" style={screenStyle}>
+          <div className="dev-screen-px" data-testid="dev-screen-px" data-render={render?.crisp ? 'crisp' : 'smooth'}
+            style={render ? { ...S.px, left: render.x, top: render.y, width: render.w, height: render.h } : { ...S.px, inset: 0 }}>
           {children}
           {touchOn && (
             <div
@@ -257,6 +264,7 @@ export function DeviceStage({
               {drawing.screenReady && flags[drawing.screenReady.starting] ? drawing.screenReady.label : null}
             </div>
           )}
+          </div>
         </div>
       </div>
   );
@@ -291,7 +299,7 @@ export function DeviceStage({
         <div {...panel(view.id)} className="dev-view-main">
           <div role="group" aria-label={`${drawing.name}, ${view.label.toLowerCase()}`}
             style={fit(view.box.w, view.box.h)}>
-            {svgFor(view.box)}
+            {svgFor(view.box, view.id)}
           </div>
         </div>
       )}
@@ -331,6 +339,8 @@ const S: Record<string, CSSProperties> = {
   // spinner, power-on) are absolutely placed and stay within the panel.
   touch: { position: 'absolute', inset: 0, zIndex: 5, touchAction: 'none', cursor: 'pointer' },
   screen: { position: 'absolute', overflow: 'hidden', background: '#15171a' },
+  // The picture's own box inside the drawn screen (deviceScreenScale.ts).
+  px: { position: 'absolute', overflow: 'hidden' },
   // Over the picture (and its connect overlays) while the device is not usable:
   // it takes the pointer, and says why.
   wait: {
