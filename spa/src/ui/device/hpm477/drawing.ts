@@ -7,6 +7,7 @@ import type { Box, DeviceDrawing, DevicePart } from '../deviceTypes';
 import model from './m477.json';
 import { HpM477Outline } from './Outline';
 import { ServicePanel } from './ServicePanel';
+import { SheetViewer } from './SheetViewer';
 
 /** The drawing's three views laid side by side (the model's "wide" layout). */
 const LAYOUT = model.layouts.wide;
@@ -66,5 +67,6 @@ export const HPM477_DRAWING: DeviceDrawing = {
   mods: {},
   parts: PARTS,
   Service: ServicePanel,
+  Overlay: SheetViewer,
   Outline: HpM477Outline,
 };

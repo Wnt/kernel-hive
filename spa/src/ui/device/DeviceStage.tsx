@@ -225,9 +225,10 @@ export function DeviceStage({
       {Service ? (
         <div className="dev-stage-row">
           {device}
-          <Service flags={flags} act={(a) => hardware?.act(a)} />
+          <Service flags={flags} act={(a) => hardware?.act(a)} hardware={hardware ?? undefined} />
         </div>
       ) : device}
+      {hardware && drawing.Overlay && <drawing.Overlay hardware={hardware ?? undefined} />}
     </div>
   );
 }

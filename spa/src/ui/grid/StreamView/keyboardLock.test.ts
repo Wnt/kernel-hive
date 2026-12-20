@@ -46,6 +46,11 @@ describe('isTypingField', () => {
     expect(isTypingField(el('input', { className: 'osk-abc-input' }))).toBe(true);
   });
 
+  it('treats anything inside a [data-key-owner] modal as owning the keys', () => {
+    const inner = { ...el('button'), closest: (sel: string) => (sel === '[data-key-owner]' ? {} : null) };
+    expect(isTypingField(inner as unknown as HTMLElement)).toBe(true);
+  });
+
   it('does NOT treat a drawn device key\'s own input as a typing field, even though it is an <input>', () => {
     expect(isTypingField(el('input', { className: DEVICE_KEY_INPUT_CLASS }))).toBe(false);
   });

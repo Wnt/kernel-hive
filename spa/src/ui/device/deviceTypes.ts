@@ -128,7 +128,10 @@ export interface DeviceDrawing {
   /** A control panel for features that have no place on the drawing (the
    *  hpm477 "Printer service"): shown beside it, given the hardware flags and
    *  the action sender. */
-  Service?: ComponentType<{ flags: DeviceFlags; act: (a: DeviceAction) => void }>;
+  Service?: ComponentType<{ flags: DeviceFlags; act: (a: DeviceAction) => void; hardware?: DeviceHardware }>;
+  /** A layer over the whole stage, opened by the hardware port (the hpm477
+   *  printed-sheet viewer). Rendered once, outside the drawing's layout. */
+  Overlay?: ComponentType<{ hardware: DeviceHardware }>;
   /** The static line drawing under the keys (body, hinge, bezel, grille…).
    *  A drawing with state-driven layers (an open door, sheets in the bin)
    *  reads the hardware flags it is given and shows the layers that hold. */
