@@ -21,8 +21,9 @@ WHERE THE EVENTS COME FROM (one `Tracker` per station, lazily started):
     the host time the front end read it (at most 0.4 s after it happened). The
     tracker long-polls it (`wait`), so it asks about once a second when idle;
   * the front end's `/api/state` every STATE_EVERY seconds, for documents put
-    into or taken out of the feeder (`scanner.feeder.sheets`), and for the
-    front end's event cursor (a new front end starts its numbering again).
+    into or taken out of the feeder (`scanner.feeder.sheets`), the starting
+    cursor (`events_seq`) and which launch it is (`supervisor_pid`: a new
+    launch numbers its events from 0 again).
 
 There is no fan, polygon or fuser-heater model: the page ties those to
 engine-start / engine-stop as a stylisation. The thread stops IDLE_STOP seconds
@@ -154,6 +155,7 @@ class Tracker:
         self.lock = threading.Lock()
         self.last_ask = clock()
         self.cursor = None  # the front end's next event number; None: not known yet
+        self.unit = None  # which launch the cursor belongs to (/api/state supervisor_pid)
         self.sheets = None
         self.state_at = 0.0
         self.thread = None
@@ -172,9 +174,12 @@ class Tracker:
         st = self.fetch_state()
         if not isinstance(st, dict):
             return
-        es = st.get("events_seq")
-        if type(es) is int and (self.cursor is None or es < self.cursor):
-            self.cursor = es  # the first look, or a new front end numbering from 0: never replay its past
+        es, unit = st.get("events_seq"), st.get("supervisor_pid")
+        if type(es) is int and (self.cursor is None or unit != self.unit):
+            # The first look, or a new launch (its events number from 0 again): start at its present. Never
+            # because es < cursor: the shared state answer is up to a second old (mfp_state_cache.py), and
+            # stepping back on it replays events already read.
+            self.cursor, self.unit = es, unit
         evs = scanner_events(self.sheets, st)
         feeder = (st.get("scanner") or {}).get("feeder") or {}
         self.sheets = feeder.get("sheets") if type(feeder.get("sheets")) is int else None

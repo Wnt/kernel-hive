@@ -46,7 +46,7 @@ class Front:
 
     def __init__(self):
         self.events = [{"seq": i, "run": 0, "event": {"dir": "page", "event": "picked", "wall": 1.0}} for i in range(5)]
-        self.state = {"events_seq": 5, "scanner": {"feeder": {"sheets": 0}}}
+        self.state = {"events_seq": 5, "supervisor_pid": 100, "scanner": {"feeder": {"sheets": 0}}}
         self.up = True
         self.asked = []
         self.junk = []
@@ -146,16 +146,28 @@ class TrackerTests(unittest.TestCase):
         self.step()
         self.assertEqual([e["t"] for e in self.tr.ask(0)["events"]], [self.clock.t, self.clock.t])
 
-    def test_a_new_front_end_numbering_again(self):
+    def test_a_new_launch_numbering_again(self):
         self.step()
         self.front.events = []
+        self.front.state.update(events_seq=0, supervisor_pid=200)  # a new launch, its state read before its first event
+        self.front.add([{"dir": "start", "wall": 1001.0}])
         self.front.state["events_seq"] = 0
-        self.front.add([{"dir": "start", "wall": 1001.0}])  # a new unit: seq 0 again
         self.clock.t += mfp_activity.STATE_EVERY
-        self.front.state["events_seq"] = 0  # its state read before the event came
         self.tr.read_state()
         self.tr.read_events()
         self.assertEqual([e["kind"] for e in self.tr.ask(0)["events"]], ["power-on"])
+
+    def test_a_stale_state_answer_never_replays(self):
+        """Live, 2026-12-20: the shared state answer lags the events by up to a second; its lower events_seq
+        stepped the cursor back and every event of a copy came twice."""
+        self.step()
+        self.front.add(JOB[:3])
+        self.step()
+        self.front.state["events_seq"] = 5  # the cached answer from before the job
+        self.clock.t += mfp_activity.STATE_EVERY
+        self.tr.tick()
+        self.tr.tick()
+        self.assertEqual([e["kind"] for e in self.tr.ask(0)["events"]], ["engine-start", "pick", "top"])
 
     def test_bounded_and_junk(self):
         self.step()
