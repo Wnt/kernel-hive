@@ -410,8 +410,11 @@ box_sync_load_pairs() {
     case "$rel" in soltest-*) continue ;; esac
     box_sync_add_pair "launcher/$rel" "$path" "$BOX_ROOT/stations/$rel" exact repo
   done < <(git -C "$REPO" ls-files 'streamhost/stations/*/qemu-streamhost.sh' | sort)
-  # A launcher's QEMU wrapper lives beside it and is exec'd from the station dir
-  # (hpm477: the emulator project's front end runs qemu-exec.sh as its --qemu).
+  # streamhost@'s ExecStartPre/ExecStop helpers (streamhost-station.sh has drifted: unpaired).
+  for f in ensure-station-qemu.sh stop-station-qemu.sh ensure-station-x11.sh stop-station-x11.sh; do
+    box_sync_add_pair "streamhost-scripts/$f" "streamhost/scripts/$f" "$BOX_ROOT/build/streamhost/scripts/$f" exact repo
+  done
+  # A launcher's QEMU wrapper (hpm477's qemu-exec.sh) lives beside it.
   while IFS= read -r path; do
     rel="${path#streamhost/stations/}"
     box_sync_add_pair "launcher/$rel" "$path" "$BOX_ROOT/stations/$rel" exact repo

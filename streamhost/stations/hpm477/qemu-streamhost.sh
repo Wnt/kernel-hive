@@ -98,12 +98,15 @@ install -d -m 0700 /var/lib/private
 rm -rf "/var/lib/private/kh-$ID"
 mkdir -p "/var/lib/private/kh-$ID"
 cp -a "$SEED" "/var/lib/private/kh-$ID/unit"
-# The station dir is root-only (0700): the dynamic user cannot reach the
-# wrapper there, so it runs a copy from its own state dir.
-install -m 0555 "$HERE/qemu-exec.sh" "/var/lib/private/kh-$ID/qemu-exec.sh"
+# The station dir is root-only (0700) and StateDirectory is mounted noexec, so
+# the dynamic user runs a root-owned copy of the wrapper from /usr/local/libexec
+# (read-only to it under ProtectSystem=strict).
+WRAP="/usr/local/libexec/kh/$ID/qemu-exec.sh"
+install -d -m 0755 "$(dirname "$WRAP")"
+install -m 0555 "$HERE/qemu-exec.sh" "$WRAP"
 
 live_args="$(python3 -I -c 'import json,sys; print(json.dumps(sys.argv[1:]))' \
-  --qemu "$STATE/qemu-exec.sh" \
+  --qemu "$WRAP" \
   --icount "shift=0,sleep=on,align=off,pace=$PACE" \
   --port-base "$PORT_BASE" --scan off --page-workers 2 \
   --qemu-arg=-device --qemu-arg=usb-bcm43143,port=1 \
