@@ -26,6 +26,48 @@ export const STATION_PROBES = {
     what: 'a key went down on a live guest',
     grades: ['act'],
   },
+  // ---- the print plane (ui/print) ------------------------------------------
+  // jobSeen against the three acts: how often a station printing on the HP
+  // M477 turns into a visitor going to look at the page.
+  'station.print.jobSeen': {
+    area: 'station',
+    owner: 'src/ui/print/PrintActivity.tsx',
+    what: 'a station page learned that its own station sent a print job to the HP M477',
+    grades: ['auto'],
+  },
+  'station.print.noticeShown': {
+    area: 'station',
+    owner: 'src/ui/print/PrintActivity.tsx',
+    what: 'the "Printing on the HP M477" notice was in front of a visitor',
+    grades: ['auto', 'show'],
+    consumes: 'station.print.jobSeen',
+  },
+  'station.print.openPrinter': {
+    area: 'station',
+    owner: 'src/ui/print/PrintActivity.tsx',
+    what: 'a visitor followed the print notice to the printer station',
+    grades: ['act'],
+    consumes: 'station.print.jobSeen',
+  },
+  'station.print.openBeside': {
+    area: 'station',
+    owner: 'src/ui/print/PrintActivity.tsx',
+    what: 'a visitor opened the printer in a second window beside the station that printed',
+    grades: ['act'],
+    consumes: 'station.print.jobSeen',
+  },
+  'station.print.pill': {
+    area: 'station',
+    owner: 'src/ui/print/PrintActivity.tsx',
+    what: 'a visitor used the "Prints to the HP M477" link on a station page',
+    grades: ['act'],
+  },
+  'fleet.print.chip': {
+    area: 'fleet',
+    owner: 'src/ui/grid/OsCard.tsx',
+    what: 'a visitor used a grid card\'s "Prints" chip to go to the printer',
+    grades: ['act'],
+  },
   // ---- the stuck-key class of bug ------------------------------------------
   // Invisible until someone eyeballs clientlog.jsonl (session 6a888f3d: one
   // unbalanced scancode out of 880 key edges). These two turn it into a number:

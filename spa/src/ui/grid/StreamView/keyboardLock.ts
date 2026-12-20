@@ -90,8 +90,17 @@ export function isTypingField(t: EventTarget | null): boolean {
 // forwards normally so physical typing keeps working no matter which drawn
 // key last took focus.
 export function isDeviceKeyActivation(t: EventTarget | null, key: string): boolean {
+  return (key === 'Enter' || key === ' ') && ownsActivation(t);
+}
+
+// Page controls laid over a live guest (the print notice, ui/print) carry this
+// attribute to get the same deal as a drawn key: Enter/Space/Tab act on the
+// control, every other key still reaches the guest.
+export const LOCAL_KEYS_ATTR = 'data-local-keys';
+
+function ownsActivation(t: EventTarget | null): boolean {
   const el = t as HTMLElement | null;
-  return !!el && (key === 'Enter' || key === ' ') && !!el.classList?.contains(DEVICE_KEY_INPUT_CLASS);
+  return !!el && (!!el.classList?.contains(DEVICE_KEY_INPUT_CLASS) || !!el.hasAttribute?.(LOCAL_KEYS_ATTR));
 }
 
 // Tab's default action (move focus to the next drawn key) must survive
@@ -100,6 +109,5 @@ export function isDeviceKeyActivation(t: EventTarget | null, key: string): boole
 // preventDefault for Tab while a drawn key control has focus, never the
 // forward itself.
 export function isDeviceKeyTabNav(t: EventTarget | null, key: string): boolean {
-  const el = t as HTMLElement | null;
-  return key === 'Tab' && !!el?.classList?.contains(DEVICE_KEY_INPUT_CLASS);
+  return key === 'Tab' && ownsActivation(t);
 }

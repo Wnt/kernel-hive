@@ -7,6 +7,9 @@ import type { VMManifestEntry } from '../../types';
 
 type PrintFact = Pick<VMManifestEntry, 'print'>;
 
+/** The station every client prints to. */
+export const PRINTER_STATION = 'hpm477';
+
 /** Short chip text, or null when the station has nothing to do with printing. */
 export function printChipLabel(vm: PrintFact): string | null {
   if (vm.print === 'client') return 'Prints';
@@ -16,7 +19,7 @@ export function printChipLabel(vm: PrintFact): string | null {
 
 /** Tooltip and accessible name for the chip. */
 export function printChipTitle(vm: PrintFact): string | null {
-  if (vm.print === 'client') return 'Prints to the HP M477 over the retronet';
+  if (vm.print === 'client') return 'Prints to the HP M477 over the retronet: open the printer';
   if (vm.print === 'printer') return 'The HP M477 network printer the other stations print to';
   return null;
 }
@@ -30,4 +33,9 @@ export function matchesCanPrint(vm: PrintFact): boolean {
 /** How many stations the toggle would show; 0 hides the toggle entirely. */
 export function countCanPrint(vms: readonly PrintFact[]): number {
   return vms.filter(matchesCanPrint).length;
+}
+
+/** Where a client's chip goes: the printer station. The printer's own chip goes nowhere (the card is it). */
+export function printerPath(vm: PrintFact): string | null {
+  return vm.print === 'client' ? `/os/${PRINTER_STATION}` : null;
 }

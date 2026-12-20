@@ -430,6 +430,8 @@ canvas { display: block; touch-action: none; }
   background: var(--tint-1); border: 1px solid var(--line); color: var(--ink-soft);
 }
 .os-chip--print { color: var(--info); border-color: color-mix(in srgb, var(--info) 40%, var(--line)); }
+.os-chip--link { cursor: pointer; }
+.os-chip--link:hover { text-decoration: underline; background: color-mix(in srgb, var(--info) 10%, transparent); }
 
 .grid-foot {
   margin-top: 12px; text-align: center;

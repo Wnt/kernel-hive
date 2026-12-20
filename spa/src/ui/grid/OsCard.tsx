@@ -1,11 +1,12 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { reach } from '../../analytics';
 import { bindingFromManifest } from '../../three/archetypeRegistry';
 import { posterFor } from '../../data/posterIndex';
 import type { EnrichedVM } from '../../types';
 import type { WalkinPool } from '../../data/walkinTypes';
 import { cardTarget } from './lineup';
 import { formatHold } from '../../walkin/useHolds';
-import { printChipLabel, printChipTitle } from './printPlane';
+import { printChipLabel, printChipTitle, printerPath } from './printPlane';
 
 // One card in the grid, for either visitor class.
 //
@@ -44,7 +45,13 @@ function PoolMeter({ pool }: { pool: WalkinPool | undefined }) {
   );
 }
 
-function CardBody({ vm }: { vm: EnrichedVM }) {
+// The "Prints" chip is a way to the printer for a visitor who may open it (not a
+// walk-in, whose cards go to their own clones). It is a span, not an <a>: the
+// card around it is already a link, and links do not nest. Mouse only; the
+// station page's own "Prints to the HP M477" link is the keyboard way there.
+function CardBody({ vm, search }: { vm: EnrichedVM; search?: string }) {
+  const navigate = useNavigate();
+  const toPrinter = search === undefined ? null : printerPath(vm);
   const b = bindingFromManifest(vm);
   const hero = posterFor(vm.id)?.hero;
   return (
@@ -86,7 +93,18 @@ function CardBody({ vm }: { vm: EnrichedVM }) {
           <span className="os-chip">{vm.year}</span>
           <span className="os-chip">{vm.arch}</span>
           {printChipLabel(vm) && (
-            <span className="os-chip os-chip--print" title={printChipTitle(vm) ?? undefined} aria-label={printChipTitle(vm) ?? undefined}>
+            <span
+              className={`os-chip os-chip--print${toPrinter ? ' os-chip--link' : ''}`}
+              title={printChipTitle(vm) ?? undefined}
+              aria-label={printChipTitle(vm) ?? undefined}
+              role={toPrinter ? 'link' : undefined}
+              onClick={toPrinter ? (e) => {
+                e.preventDefault(); // the card's own navigation
+                e.stopPropagation();
+                reach('fleet.print.chip', 'act');
+                navigate({ pathname: toPrinter, search });
+              } : undefined}
+            >
               {'\u{1F5A8}\uFE0E '}{printChipLabel(vm)}
             </span>
           )}
@@ -158,7 +176,7 @@ export function OsCard({ vm, walkin, search, pool, held, cardRef, onKeyDown, onO
 
   return (
     <Link {...shared} to={{ pathname: target.to, search }}>
-      <CardBody vm={vm} />
+      <CardBody vm={vm} search={target.kind === 'clone' ? undefined : search} />
       {target.kind === 'clone' && (
         <span className="os-card-foot">
           {isHeld ? (

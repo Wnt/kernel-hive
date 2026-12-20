@@ -44,6 +44,7 @@ import { useTypeInEditor } from '../typein/useTypeInEditor';
 import { TypeInEditor } from '../typein/TypeInEditor';
 import { bannerCopy } from './StreamView/bannerCopy';
 import { posterFor } from '../../data/posterIndex';
+import { PrintActivity } from '../print/PrintActivity';
 import type { GestureState, Vec2, ZoomState } from './StreamView/types';
 
 // StreamView is the shared full-viewport 2D live/showcase component.
@@ -552,6 +553,9 @@ export default function StreamView({
           decoderErrShort={decoderErrShort}
           onReconnect={reconnectNow}
         />
+
+        {/* Print plane (ui/print): "Printing on the HP M477…" + the way to the printer. */}
+        {streamable && !docked && <PrintActivity osId={os.osId} />}
 
         {/* TOUCH affordances (touchChromeGate.ts), live only: the one-shot
             right-click badge (T-1) and the trackpad sprite (T-3). */}

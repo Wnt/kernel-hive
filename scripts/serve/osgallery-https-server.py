@@ -116,6 +116,7 @@ import clientlog  # noqa: E402
 import deploy_hint  # noqa: E402
 import logsink  # noqa: E402
 import mfp_route  # noqa: E402  (/mfp/<station>/ hardware plane)
+import print_activity_route  # noqa: E402  (/print-activity: who is printing on hpm477)
 import restore  # noqa: E402
 import signal_route  # noqa: E402
 import static_files  # noqa: E402
@@ -498,6 +499,9 @@ class H(BaseHTTPRequestHandler):
 
         if path.startswith("/mfp/"):
             return mfp_route.dispatch(self, path, "GET", AUTH, auth_routes.session_token, signal_route.load_tiles)
+        if path == "/print-activity":
+            qs = parse_qs(urlparse(self.path).query)
+            return print_activity_route.dispatch(self, AUTH, auth_routes.session_token, qs)
 
         if path == "/signal/index.json":
             return signal_route.serve_index(self)
