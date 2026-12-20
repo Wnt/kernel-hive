@@ -73,23 +73,24 @@ MEDIA="${MEDIA:-/data/assets-staging/symbian-s80/nokia9300-golden/xdg}"
 UIDBASE="${UIDBASE:-2621440}"
 GOLDEN_OVERLAY="${GOLDEN_OVERLAY-/data/assets-staging/symbian-s80/nokia9300-overlay}"
 # The fork commit the station runs — ONE combination with the golden, the
-# SysState overlay and the launch switches: s80-integration @ 0c22e86bb
-# (content wave, 2026-09-28) = 0dd7cab29 (agent I10: every Series 80 branch
-# of the wave I2-I9 + the full ROM stack s80-rom-full @ 20ee52b11 + the
-# sub-byte bitmap expander G4) + s80-content @ 93df7a8fb (CB1: --install-drive,
-# installed apps' own Desk icons, media listing, Music player playback, the
-# EKA1 MessageConstructFromPtr call RMRReverse needs) + s80-opl-desk (CB3:
-# Desk starts an OPL app through the OPL launcher).
+# SysState overlay and the launch switches: s80-integration @ d9bd13ac9
+# (2026-12-20) = 0c22e86bb (content wave, 2026-09-28: 0dd7cab29, agent I10's
+# every Series 80 branch of the wave I2-I9 + the full ROM stack s80-rom-full
+# @ 20ee52b11 + the sub-byte bitmap expander G4; s80-content @ 93df7a8fb,
+# CB1; s80-opl-desk, CB3) + s80-open-doc (File manager opens what the device
+# saves: the 7.0s StartDocument/recognition ops, native documents by their
+# UIDs, RFs::NotifyChange; printing: an orderly TCP close, Write data copied
+# on arrival, an empty Write completes, RComm::Open fails honestly).
 export EKA2L1_FORK_BRANCH="${EKA2L1_FORK_BRANCH:-s80-integration}"
-export EKA2L1_FORK_PIN="${EKA2L1_FORK_PIN:-0c22e86bb8b51dc92ecc283471e8d10f2496aec4}"
+export EKA2L1_FORK_PIN="${EKA2L1_FORK_PIN:-d9bd13ac9afe3667c76d91ba42bfdeab03a57b53}"
 
-# The golden ledger (golden v4, measured 2026-09-28: v3.1 + the content
-# wave's 172-file delta; docs/guests/nokia9300.md §Golden).
+# The golden ledger (golden v5, measured 2026-12-20: v4 + the print
+# settings for hpm477; docs/guests/nokia9300.md §Golden).
 # TREE = sha256 of `find . -type f -print0 | LC_ALL=C sort -z | xargs -0
 # sha256sum` run inside $MEDIA.
-GOLDEN_FILES=3428
-GOLDEN_BYTES=89949483
-GOLDEN_TREE_SHA=a9c98801465d26cf6d6e5eaa288c63a74187c168f388a56ded1ecc0b85f7e0b0
+GOLDEN_FILES=3430
+GOLDEN_BYTES=89950096
+GOLDEN_TREE_SHA=26332955df9dc04f1e0c107a91a5d20fe46af49ae906200dbd54871a6ced7d06
 ROM_REL=EKA2L1/data/roms/rae-6/SYM.ROM
 ROM_BYTES=17825792
 ROM_SHA=ca4b0bc929519b046994c8501b0135b688d8d7910d6669f4791805e3ab373596

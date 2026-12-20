@@ -65,7 +65,7 @@ set -euo pipefail
 
 EKA2L1_FORK_URL="${EKA2L1_FORK_URL:-https://github.com/Wnt/EKA2L1.git}"
 EKA2L1_FORK_BRANCH="${EKA2L1_FORK_BRANCH:-s80-integration}"
-EKA2L1_FORK_PIN="${EKA2L1_FORK_PIN:-0c22e86bb8b51dc92ecc283471e8d10f2496aec4}"
+EKA2L1_FORK_PIN="${EKA2L1_FORK_PIN:-d9bd13ac9afe3667c76d91ba42bfdeab03a57b53}"
 
 WORK="${WORK:-/data/vms/sandbox/BUILD-eka2l1}"
 BUILDROOT="${BUILDROOT:-$WORK/buildroot}"

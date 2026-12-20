@@ -3,7 +3,9 @@
 Status: **LIVE and LISTED on the full ROM stack** (baked 2026-09-25 by agent
 D2, switched to the ROM stack by agent S1 per operator decision 28, listed per
 operator decision 29; **golden v4 with period software and media** since
-2026-09-28, agent CB3 per decision 32) — host-native EKA2L1 in a
+2026-09-28, agent CB3 per decision 32; **golden v5, printing to hpm477, and
+File manager opening every document the device saves** since 2026-12-20) —
+host-native EKA2L1 in a
 systemd-nspawn sandbox, the firmware's own window server, font and bitmap
 server and Eikon painting the screen, the daemon capturing a pinned 1280x400
 Xvfb whose root is the 640x200 inner screen at exactly 2x. Measured facts only;
@@ -34,9 +36,9 @@ buttons below it, a joystick and the keyboard.
 ## Emulator
 
 **EKA2L1**, the Symbian emulator, from our fork `github.com/Wnt/EKA2L1`,
-branch **`s80-integration` @ `0c22e86bb`** (GPL-3; pinned in
+branch **`s80-integration` @ `d9bd13ac9`** (GPL-3; pinned in
 `tiles/nokia9300.sh`), run on the **full ROM stack**. It is `0dd7cab29` (agent
-I10) plus the content wave of 2026-09-28:
+I10) plus the content wave of 2026-09-28 and `s80-open-doc` of 2026-12-20:
 
 - **`s80-content` @ `93df7a8fb`** (CB1; ekatests 358/358): `--install-drive
   <c|d|e>` for headless SIS installs (default C: on Series 80; the install no
@@ -51,6 +53,29 @@ I10) plus the content wave of 2026-09-28:
   program (UID2 `0x100055C1`: RMRSol, RMRGolf, RMRReverse, Atomic) is a file
   store, so Desk logged `StartApp: cannot load` and nothing opened. It is now
   handed to the OPL launcher (`0x10005D2E`), as a launch by UID already was.
+- **`s80-open-doc` @ `d9bd13ac9`** (2026-12-20; ekatests 361/361):
+  - File manager's Open sends `RApaLsSession::StartDocument` (7.0s op 12). The
+    7.0s table answered it with KErrNotSupported ("System: Operation is not
+    supported"). It now answers ops 9–13 and 19–22, with the argument layouts
+    read from the S80 DP2.0 SDK's `APGRFX.DLL`: RecognizeData,
+    RecognizeSpecificData, AppForDataType, StartDocument by name and by type,
+    confidence and buffer size.
+  - A native document (a store whose UID2 is `KUidAppDllDoc`) is typed
+    `x-epoc/x-app<UID3>` and opens in its own app. Plain text is recognised by
+    its content. The office, calendar and contact types carry the ROM
+    recognisers' own names (`application/msexcel`, not `vnd.ms-excel`: the
+    ROM's Excel converter accepts only that name).
+  - `RFs::NotifyChange` waiters were never completed, so File manager showed a
+    folder as it was when it opened. Creating, replacing, renaming or deleting
+    an entry now completes them. `TNotifyType`: ENotifyEntry is 0 and
+    ENotifyAll is 1.
+  - Printing (see Printing to hpm477):
+    - RSocket::Close is an orderly shutdown, not a reset.
+    - Write data is copied when the request arrives.
+    - An empty Write completes at once: HP Mobile Printing starts every job
+      with one.
+    - `RComm::Open` fails, so Infrared reports an error instead of swallowing
+      the job.
 
 `0dd7cab29` itself is every Series 80 branch of the 2026-09-24/25 wave merged
 onto upstream master `39858137e` by agents I2–I10:
@@ -87,8 +112,8 @@ server and FBS (the pre-switch station).
 
 Built on labhost by `scripts/build-guests/emulators/build-eka2l1.sh` (pinned
 fork commit, trixie build root under nspawn, shared ccache, mold; the configure
-stamp is gated, so the binary logs `EKA2L1 v0.0.1 (s80-integration-0c22e86bb8)`),
-sha256 `a48dbac9…850c`. The configure stamp carries the branch as well as the
+stamp is gated, so the binary logs `EKA2L1 v0.0.1 (s80-integration-d9bd13ac9)`),
+sha256 `201a6f33…b986`. The configure stamp carries the branch as well as the
 pin: `version.h` bakes `<branch>-<sha>`, so a pin built first under a test
 branch reconfigures when it is built again as `s80-integration`. The station runs the whole installed tree (`compat/
 patch/ resources/ scripts/ tools/` beside `eka2l1_qt`), not the binary alone.
@@ -108,8 +133,9 @@ llvmpipe works.
 
 An EKA2L1 XDG data root: `EKA2L1/config.yml` and
 `EKA2L1/data/{devices.yml, roms/rae-6/SYM.ROM, drives/{c,d,e,z}}`.
-**Golden v4** (2026-09-28, agent CB3) = golden v3.1 + the content wave's
-172-file delta, with the SysState overlay laid over it at install.
+**Golden v5** (2026-12-20) = golden v4 (2026-09-28, agent CB3: golden v3.1 +
+the content wave's 172-file delta) + three print-settings files (see Print
+settings), with the SysState overlay laid over it at install.
 
 ### Base (v3.1)
 
@@ -177,16 +203,35 @@ the files sit in each app's default "Communicator" folder, the `C:` root):
   only serves later Symbian versions. Playing video needs a Series 80 video
   component of our own. CB2's `.3gp/.mp4` files are not in the golden.
 
+### Print settings (v5)
+
+The three files below are the device's own bytes. The delta and its sha256
+list are kept in `/data/assets-staging/symbian-s80/nokia9300-content-v5/`.
+
+- `C:\System\SharedData\101f8ece.ini`: the network print ports' settings,
+  written in the ROM's own format (UTF-16LE, no BOM, CRLF):
+  `JetDirectPrinter=10.99.0.50`, `JetDirectPort=9100`,
+  `LPRPrinter=10.99.0.50`, `LPRQueueName=raw`, `LPRUserName=visitor`.
+- `C:\System\Printers\apdksymbian.properties`: Control panel › Extras ›
+  HP printer selection = **Monochrome LaserJet Printers** (Normal, Plain).
+  HP Mobile Printing reads this file at print time and fails without it.
+- `C:\System\System.ini` (350 B): the print setup the apps share, set once on
+  a rig through Documents › Print › Options. It holds Connection type
+  **Network (Raw)** and Printer **HP Mobile Printing**. Sheet, Presentations
+  and Calendar opened with the same choice. The connection and printer are
+  stored in `System.ini`, not in each app's own `.ini`.
+
 ### Ledger and install
 
-- Golden v4: **3428 files, 89 949 483 B**, tree manifest sha256
-  `a9c98801465d26cf6d6e5eaa288c63a74187c168f388a56ded1ecc0b85f7e0b0` (sha256 of
+- Golden v5: **3430 files, 89 950 096 B**, tree manifest sha256
+  `26332955df9dc04f1e0c107a91a5d20fe46af49ae906200dbd54871a6ced7d06` (sha256 of
   `find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum` inside the
   root). `SYM.ROM` 17 825 792 B, sha256
   `ca4b0bc929519b046994c8501b0135b688d8d7910d6669f4791805e3ab373596`.
 - Staged on labhost at `/data/assets-staging/symbian-s80/nokia9300-golden/xdg`
   (+ `MANIFEST.sha256`); the previous goldens are kept beside it as
-  `xdg.v3.1` (+ `MANIFEST.sha256.v3.1`), `xdg.v3`, `xdg.v2`, `xdg.v1`.
+  `xdg.v4` (+ `MANIFEST.sha256.v4`), `xdg.v3.1` (+ `MANIFEST.sha256.v3.1`),
+  `xdg.v3`, `xdg.v2`, `xdg.v1`.
   `tiles/nokia9300.sh --golden` hash-gates it, lays the overlay over it and
   installs `$STATION/golden`, keeping the previous as `golden.prev`.
 - A new content bake: build the tree on a private copy, lay the delta over
@@ -350,6 +395,31 @@ overlays a golden-manifest row pointing `reset-tile.sh` at the rig.
   the real `/os/nokia9300` page); Music player plays `dungeon.mp3` and
   `furelise.mid` (silent); Images opens the Blue Marble.
 
+### Opening documents from File manager
+
+Proven on a rig on 2026-12-20, framebuffer only. Every type below was made in
+its own app, or written into `C:\My files` for the last two, and then opened
+from File manager:
+
+| Type | Made by | Opens in |
+|---|---|---|
+| Native document (`Document`, UID 0x10003A64) | Documents | Documents |
+| Word `.doc` | Documents › Save as › Word | Documents |
+| Text `.txt` | Documents › Save as › Text | Documents |
+| Native workbook | Sheet | Sheet |
+| Excel `.xls` | Sheet › Save as › Microsoft Excel 2000 | Sheet |
+| PowerPoint `.ppt` | Presentations (it saves only `.ppt`, to the C: root) | Presentations |
+| `.jpg` | the golden's images | Images |
+| `.mid` / `.mp3` | the golden's music | Music player |
+| `.html` | written into My files | Web (Opera), `file://localhost/C:/My files/…` |
+| vCalendar `.vcs` | written into My files | Meeting request viewer |
+
+A document saved while File manager is open appears in its list without a
+restart (the "My files" folder too, the first time).
+
+Desk notes are not files in File manager. They live in
+`C:\System\Apps\NOTE\notes` and open from Desk › Note list.
+
 ## Network
 
 **Retronet web plane, LIVE 2026-09-25.** Opera browses the archived 1998 web:
@@ -363,6 +433,49 @@ golden change. nspawn is started under `nsenter --net`, because its own
 design, containment proof and frames are in
 [`WEB-STATION-nokia9300.md`](../lab/retronet/WEB-STATION-nokia9300.md).
 `NOKIA_NET=off` is the rollback.
+
+## Printing to hpm477
+
+**LIVE 2026-12-20.** The 9300 prints to the lab's emulated HP LaserJet Pro
+M477 (station `hpm477`, `10.99.0.50`) through the ROM's own **Network (Raw)**
+port, TCP 9100 over the retronet cage. Nothing is emulated beyond the HLE
+ESock: no IrDA, no Bluetooth and no bridge.
+
+- The visitor does Ctrl+P (or Menu › File › Printing › Print…) › Print, then
+  Done on "Print via network (Raw)" (`10.99.0.50`, `9100`, from golden v5).
+- The driver is **HP Mobile Printing** (HP APDK 3.0.7) with **Monochrome
+  LaserJet Printers**. It sends PJL, then **PCL 5 raster at 600 dpi**, a
+  WYSIWYG page in the app's own fonts. A one-line page is about 6.8–7.7 KB. The
+  job ends with the UEL and an orderly FIN.
+  - Never use Colour LaserJet or the DeskJet models: they emit PCL3GUI, which
+    the M477 does not speak.
+  - **General** (the plain-text driver) also works over Raw, and stays in the
+    Printer list.
+- Print is offered by Documents, Sheet, Presentations, Calendar, Calculator,
+  Images, Web (Opera), Help and Messaging. They share one print setup
+  (`System.ini`, golden v5).
+- The other connection types:
+  - **Infrared**, the factory default, has no port to open. It ends in
+    "Problem detected, printing discontinued"; it used to swallow the job
+    silently.
+  - **Network (LPR)** binds source port 721, which the live netns (owned by the
+    init userns) refuses, so it is not set up.
+  - **File** writes the driver's output under My files.
+  - Bluetooth finds no printer.
+- Proven on the live station on 2026-12-20, each page image looked at.
+  hpm477's `/api/jobs` showed sender `10.99.0.43`, proto raw, end `closed`:
+  - Documents, one line: 5 498 B, one page reading "Dog says hello".
+  - Documents, two pages: 13 283 B, both pages. The second page carries the
+    last line, so the tail is not lost.
+  - Sheet: 6 688 B. The page shows `42` (`=6*7`) and the text of the cell
+    below it.
+  - Opera, its home page: 13 690 B. The page shows the Nokia logo and
+    "Connecting People". The page's photograph is not printed.
+- Registry: `retronet.planes` carries `print`, so the gallery shows the
+  station as a client of the M477 and `print_senders.py` maps `10.99.0.43` to
+  it.
+- Research: the 2026-12-20 findings (user guide pages, the ROM's print stack,
+  the measured jobs) are folded into this section.
 
 ## Dark launch (before the branch lands)
 
@@ -389,18 +502,19 @@ LIVE display before it can be patched for an x11 rig.
 
 ## Rollback
 
-The previous install, `s80-integration` @ `0dd7cab29` (golden v3.1, no
-content), is kept as `assets/nokia9300/eka2l1.prev`, and golden v3.1 + the
-SysState overlay as `stations/nokia9300/golden.prev`. The pair is the exact
-pre-content combination (the fixture did not change). One command:
+The previous install, `s80-integration` @ `0c22e86bb` with golden v4 (no
+print settings), is kept as `assets/nokia9300/eka2l1.prev`, and golden v4 +
+the SysState overlay as `stations/nokia9300/golden.prev`. The pair is the
+exact pre-2026-12-20 combination (the fixture did not change). One command:
 
 ```bash
-ssh lab 'A=/data/vms/streamhost/assets/nokia9300 S=/data/vms/streamhost/stations/nokia9300; mv $A/eka2l1 $A/eka2l1.v4 && mv $A/eka2l1.prev $A/eka2l1 && mv $S/golden $S/golden.v4 && mv $S/golden.prev $S/golden && systemctl restart streamhost@nokia9300'
+ssh lab 'A=/data/vms/streamhost/assets/nokia9300 S=/data/vms/streamhost/stations/nokia9300; mv $A/eka2l1 $A/eka2l1.v5 && mv $A/eka2l1.prev $A/eka2l1 && mv $S/golden $S/golden.v5 && mv $S/golden.prev $S/golden && systemctl restart streamhost@nokia9300'
 ```
 
-A lasting rollback also re-pins `tiles/nokia9300.sh` to `0dd7cab29` with the
-v3.1 ledger (3258 files, 68 735 629 B, tree `e5b0b53d…d0ac`) and restores the
-staged `xdg.v3.1` as `xdg`. Older combinations stay on the box: the HLE-only
+A lasting rollback also re-pins `tiles/nokia9300.sh` to `0c22e86bb` with the
+v4 ledger (3428 files, 89 949 483 B, tree `a9c98801…e0b0`) and restores the
+staged `xdg.v4` as `xdg`. Golden v4 with the new binary is also a working
+pair: it only lacks the print settings. Older combinations stay on the box: the HLE-only
 build `e7198fd8c` as `assets/nokia9300/eka2l1.hle-e7198fd8c` with
 `stations/nokia9300/golden.hle-v3.1` (the golden without the SysState
 overlay) and an empty `NOKIA_EMU_ENV`.
@@ -416,6 +530,17 @@ previous tree becomes `eka2l1.prev`) and restart:
 scripts/dev/labrun -c 'WORK=/data/vms/sandbox/s80-eka2l1/work BUILDROOT=/data/vms/sandbox/s80-eka2l1/buildroot bash /data/kernel-hive/scripts/build-guests/tiles/nokia9300.sh --build'
 ssh lab 'systemctl restart streamhost@nokia9300'
 ```
+
+`/data/vms/sandbox/s80-eka2l1/{work,buildroot}` is the warm build tree (the
+fork clone, the ninja tree, the trixie build root). Without it, the builder
+clones and debootstraps from scratch. Prove a new pin on a rig first: copy
+the station's `x11-runtime.sh`, `nokia9300-inner.sh` and `x11test.keysyms`
+into a sandbox, set `NOKIA_BASE`, `SH_X11_DISPLAY`, `NOKIA_MACHINE`,
+`NOKIA_X11_SOCKDIR` and `NOKIA_EMU_DIR` to the sandbox's own values, keep
+`NOKIA_NET=off`, and start it with `systemd-run`. For a print sink, run a TCP
+listener in the container's netns (`nsenter -t <container init> -n`, never the
+nspawn pid: that is the host's netns) and type `127.0.0.1` in the print
+dialog.
 
 A new helper: rebuild `tools/s80-sysstate` from the new pin, replace the file in
 the overlay dir, regenerate its `MANIFEST.sha256`, run `tiles/nokia9300.sh --golden`.
@@ -437,6 +562,12 @@ the overlay dir, regenerate its `MANIFEST.sha256`, run `tiles/nokia9300.sh --gol
 - An idle station is paused by the daemon (SIGSTOP on `mame.pid`): drive the
   live station under `scripts/lib/guest_wake.py`'s `WakeLease`, or keys queue
   up and frames go stale.
+- File manager shows a generic icon for `.xls`, `.txt` and `.doc` files and a
+  tiny one for a native workbook. Sheet's and Documents' Save as list names
+  the native format "epoc/app".
+- A file written into the golden or by the host does not wake File manager:
+  change notification follows the guest's own file operations.
+- Presentations saves only PowerPoint, to the C: root.
 
 - The status pane (lower left) shows the skin, a minute clock and the
   no-network and battery indicators; the clock follows the guest's home city
