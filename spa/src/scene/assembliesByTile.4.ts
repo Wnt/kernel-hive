@@ -19,9 +19,9 @@ export const ASSEMBLIES_BY_TILE_4 = {
   c64basic: {
     kind: 'homeMicro', body: 'c64A', monitor: 'homeCrtB',
   },
-  // hpm477: PROVISIONAL — the hall has no printer mesh. A bare flat case with
-  // nothing on it is the nearest silhouette (a desktop laser MFP); the station
-  // is hidden, so the hall does not draw it yet. The device drawing
-  // (spa/src/ui/device/hpm477/) is the station's real picture.
-  hpm477: { kind: 'pizzaBox', body: 'pizzaBoxA' },
+  // hpm477: PROVISIONAL — the hall has no printer mesh. A flat case with a
+  // small LCD on it is the nearest silhouette (a desktop laser MFP and its
+  // panel); the station is hidden, so the hall does not draw it yet. The
+  // device drawing (spa/src/ui/device/hpm477/) is the station's real picture.
+  hpm477: { kind: 'pizzaBox', body: 'pizzaBoxA', monitor: 'lcdC' },
 } as const satisfies Record<string, Assembly>;
