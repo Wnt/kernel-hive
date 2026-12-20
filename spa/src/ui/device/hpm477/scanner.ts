@@ -194,9 +194,9 @@ export function canScan(settings: ScanSettings, glass: string | null, feeder: re
 }
 
 /** A short description of a scan for lists and captions. */
-export function scanCaption(s: Scan): string {
+export function scanCaption(s: Scan, lib: readonly Original[] = []): string {
   const from = s.source === 'feeder' ? 'feeder' : 'glass';
-  const what = s.what ? ` (${s.what})` : '';
+  const what = s.what ? ` (${titleOf(lib, s.what)})` : '';
   const pages = `${s.images.length} ${s.images.length === 1 ? 'image' : 'images'}`;
   return `Scan ${s.id}, from the ${from}${what}: ${pages}${s.res ? `, ${s.res} dpi` : ''}${s.color === 'grey' ? ', grey' : ''}`;
 }

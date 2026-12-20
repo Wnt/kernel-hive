@@ -50,7 +50,7 @@ export function ScannerSection({ flags, hardware }: { flags: DeviceFlags; hardwa
                   type="button"
                   className="dev-svc-thumb"
                   onClick={() => scan.open({ kind: 'view', id: sc.id })}
-                  aria-label={`Open ${scanCaption(sc).toLowerCase()}`}
+                  aria-label={`Open ${scanCaption(sc, scanner.library).toLowerCase()}`}
                 >
                   <img src={sc.images[0].url} alt="" loading="lazy" width={60} height={85} />
                   {sc.images.length > 1 && <span className="dev-svc-badge">{sc.images.length} images</span>}
