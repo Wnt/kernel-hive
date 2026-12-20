@@ -92,6 +92,7 @@ Reproducible builders live in `scripts/build-guests/tiles/<os>.sh`.
 |---|---|
 | [guests/a1000.md](guests/a1000.md) | Amiga 1000 (1985) — host-native FS-UAE 3.2.35, floppy-boot Workbench 1.2 (no ROM Kickstart, only a WCS); pre-web, keyboard unverified, authentic bootstrap route still open. |
 | [guests/a3000.md](guests/a3000.md) | Amiga 3000 (68030/68882, Workbench 2.04) — host-native FS-UAE, golden in progress; no retronet (pre-web guest). |
+| [guests/hpm477.md](guests/hpm477.md) | HP Color LaserJet Pro MFP M477fdw (2015) — DRAFT: the emulator project's hp-neptune QEMU (rebuilt on labhost) under a DynamicUser systemd service, panel through `streamhost` on a rig; how the box-local package is built, rig measurements, open items. |
 | [guests/lisa.md](guests/lisa.md) | Apple Lisa 2 (Lisa Office System 3.1) — host-native LisaEm 2.0 in a systemd-nspawn sandbox, x11 capture + XTEST absolute pointer; no network (1984 guest). |
 | [guests/amiga500.md](guests/amiga500.md) | Real 68000 Amiga 500 via the FS-UAE kiosk. |
 | [guests/apple2.md](guests/apple2.md) | Apple II kiosk. |

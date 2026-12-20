@@ -56,6 +56,7 @@ anything at all" the same call as "wait until it settles".
 from __future__ import annotations
 
 import argparse
+import array
 import json
 import os
 import socket
@@ -93,9 +94,33 @@ class Qmp:
                 return m
 
     def screendump(self, path: str):
-        self.cmd({"execute": "screendump", "arguments": {"filename": path}})
         from PIL import Image  # labhost has it
 
+        if not getattr(self, "fdpass", False):
+            self.cmd({"execute": "screendump", "arguments": {"filename": path}})
+            if os.path.getsize(path) > 0:
+                return Image.open(path).convert("RGB")
+            # An unprivileged QEMU (DynamicUser, PrivateTmp — hpm477) cannot open
+            # our root-owned file, or writes into its own private /tmp: the file
+            # stays empty. Hand it the open file instead (add-fd + /dev/fdset).
+            self.fdpass = True
+        # QEMU matches the fdset entry by access mode: it opens O_WRONLY.
+        with os.fdopen(os.open(path, os.O_WRONLY | os.O_TRUNC), "wb") as f:
+            self.s.sendmsg(
+                [(json.dumps({"execute": "add-fd"}) + "\r\n").encode()],
+                [(socket.SOL_SOCKET, socket.SCM_RIGHTS, bytes(memoryview(array.array("i", [f.fileno()]))))],
+            )
+            fdset = None
+            while fdset is None:
+                m = self._readline()
+                if "error" in m:
+                    raise SystemExit(f"fb-wait: add-fd -> {m['error']}")
+                if "return" in m:
+                    fdset = m["return"]["fdset-id"]
+            try:
+                self.cmd({"execute": "screendump", "arguments": {"filename": f"/dev/fdset/{fdset}"}})
+            finally:
+                self.cmd({"execute": "remove-fd", "arguments": {"fdset-id": fdset}})
         return Image.open(path).convert("RGB")
 
 
