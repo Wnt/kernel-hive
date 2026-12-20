@@ -16,8 +16,12 @@ run, so an idle-paused live guest stays running.
    one front-panel printer "HP M477" (fp.printer, hpm477.vf, sys.vuewmrc) whose
    Printer Information is /usr/local/bin/hpm477-info, and Mosaic's print
    defaults (Mosaic.print appended to its app-defaults).
-3. refresh.sh (skipped by --no-refresh): restart vuewm and Mosaic on the running
-   desktop so the scene a recapture bakes already has all of it.
+3. refresh.sh wm (skipped by --no-refresh): restart vuewm on the running
+   desktop so the scene a recapture bakes already has the new panel. vuewm asks
+   "Restart Workspace Manager?": click its OK (552,540) -- on the live station
+   with station-drive.py, the daemon being the single injector -- wait for the
+   desktop to settle (fb-wait.py), then run "/tmp/refresh.sh mosaic" so Mosaic
+   restarts with its new print defaults. apply.py prints both steps.
 
 Needs the QEMU fork with the 2026-12-20 hppa loadvm fixes (dino post_load +
 interval timer re-arm). Without them every uncached binary in a restored guest
@@ -114,7 +118,12 @@ def main() -> int:
             send_file(sock, os.path.join(HERE, local), guest)
         run(sdir, "/tmp/ui.sh")
         if "--no-refresh" not in sys.argv:
-            run(sdir, "/tmp/refresh.sh")
+            run(sdir, "/tmp/refresh.sh wm")
+            print(
+                "apply: now click OK on 'Restart Workspace Manager?' at (552,540), wait for the"
+                " desktop to settle, then run: /tmp/refresh.sh mosaic",
+                flush=True,
+            )
     return 0
 
 

@@ -12,13 +12,13 @@
 cd /var/adm/sw/products || exit 1
 [ -f INDEX.empty ] || cp -p INDEX INDEX.empty
 for d in *; do
-    [ -f $d/pfiles/INDEX ] || continue
-    awk '/[\001-\010\016-\037]/ {next} {print}' $d/pfiles/INDEX
-    for f in $d/*/INDEX; do
-        [ "$f" = "$d/pfiles/INDEX" ] && continue
-        awk '/[\001-\010\016-\037]/ {next} {print}' $f
-    done
-done > /tmp/INDEX.new
+  [ -f "$d/pfiles/INDEX" ] || continue
+  awk '/[\001-\010\016-\037]/ {next} {print}' "$d/pfiles/INDEX"
+  for f in "$d"/*/INDEX; do
+    [ "$f" = "$d/pfiles/INDEX" ] && continue
+    awk '/[\001-\010\016-\037]/ {next} {print}' "$f"
+  done
+done >/tmp/INDEX.new
 cp /tmp/INDEX.new INDEX
 chmod 644 INDEX
 swlist -l fileset PrinterMgmt.LP-SPOOL 2>&1 | grep -c "LP-SPOOL"
