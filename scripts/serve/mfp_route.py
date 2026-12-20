@@ -31,6 +31,16 @@ signaling document (`tiles.json`, the same file `/signal/<tile>.json` reads):
 `mfpPort`. `DEFAULT_PORTS` backs it for a station whose registry row does not
 carry the field yet. The host is always 127.0.0.1.
 
+SCANNER (emulator delivery station-5, E4). The scanner takes documents from a
+curated library of six generated originals (no uploads, operator Q5): the
+front end lists them (`api/originals`, previews `originals/<name>.png`), puts
+one on the glass (`api/glass`) or 1..50 in the feeder (`api/feeder`
+`documents`), and scans to the browser (`api/scan` dest `browser`; the images
+are `scans/<file>.jpg`, the list `api/scans`) or makes a copy at the panel
+(dest `copy`; the pages come out into the bin). Destinations are copy and
+scan-to-browser only (operator Q6): folder and e-mail are not routed. Every
+document name is checked against the fixed library here as well as upstream.
+
 PRINT. A unit on the retronet (its registry `retronet.planes` lists `print`) has no
 raw-9100 forward in its front end, so `api/print` goes to the printer itself:
 TCP to `printAddr:9100` (emitted into tiles.json by the generator), the validated
@@ -61,9 +71,12 @@ DEFAULT_PORTS = {"hpm477": 31477}
 
 _STATION = re.compile(r"[a-z0-9][a-z0-9-]{0,40}\Z")
 _PAGE_FILE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}\.png\Z")
+# The front end's scan files: scan-<4+ digits>-<page>.jpg (frontend.py scan(): 'scan-%04d' + scanpull's -<n>).
+_SCAN_FILE = re.compile(r"scan-[0-9]{4,8}-[0-9]{1,3}\.jpg\Z")
 JSON_CAP = 1024  # a validated body is a handful of small keys
 PRINT_CAP = 4 << 20  # raw printer data (PostScript/PCL/PCLm...)
-RESPONSE_CAPS = {"json": 256 << 10, "png": 16 << 20}
+FEEDER_JSON_CAP = 4096  # 50 documents with a back each
+RESPONSE_CAPS = {"json": 256 << 10, "png": 16 << 20, "jpg": 32 << 20}
 UPSTREAM_TIMEOUT = 15.0
 PRINT_PORT = 9100
 
@@ -91,8 +104,13 @@ JAM_KINDS = {
     "door": ("before-pick", "mid-transport", "after-fuser"),
 }
 SUPPLY_PROFILES = ("ready-a4", "toner-low")
-SCAN_DESTS = ("folder", "email")
 FEEDER_MAX = 50
+# The scanner's library (frontend originals.py; NOTES station-5 §B): fixed, no uploads.
+ORIGINALS = ("chart", "letter", "table", "drawing", "photo", "target")
+_ORIGINAL_PNG = re.compile(r"({})\.png\Z".format("|".join(ORIGINALS)))
+SCAN_SOURCES = ("glass", "feeder")
+SCAN_COLORS = ("color", "grey")
+SCAN_RES = (75, 200, 300)
 
 
 # ---- body validators: each returns the clean dict or raises ValueError --------
@@ -166,12 +184,70 @@ def _snmp(b):
     return {"s": s}
 
 
+def _original(v, name):
+    return _enum(v, ORIGINALS, name)
+
+
+def _glass(b):
+    _only(b, ("original",), ("original",))
+    return {"original": None if b["original"] is None else _original(b["original"], "original")}
+
+
+def _feeder(b):
+    """{"sheets": N} (N sheets of the default image; 0 takes the document out) or
+    {"documents": [NAME | {"front": NAME, "back": NAME}, ...]} (1..50, first fed first)."""
+    _only(b, ("sheets", "documents"))
+    if "documents" not in b:
+        return {"sheets": _int(b.get("sheets", 1), 0, FEEDER_MAX, "sheets")}
+    if "sheets" in b:
+        raise ValueError("sheets or documents, not both")
+    docs = b["documents"]
+    if not isinstance(docs, list) or not 1 <= len(docs) <= FEEDER_MAX:
+        raise ValueError(f"documents must be a list of 1..{FEEDER_MAX}")
+    out = []
+    for d in docs:
+        if isinstance(d, dict):
+            _only(d, ("front", "back"), ("front",))
+            sheet = {"front": _original(d["front"], "front")}
+            if d.get("back") is not None:
+                sheet["back"] = _original(d["back"], "back")
+            out.append(sheet)
+        else:
+            out.append(_original(d, "document"))
+    return {"documents": out}
+
+
 def _scan(b):
-    return {"dest": _enum(_only(b, ("dest",), ("dest",))["dest"], SCAN_DESTS, "dest")}
+    """{"dest": "copy"} (a copy at the panel) or a scan to the browser:
+    {"dest": "browser", "source", "color", "res", "duplex"} (defaults: glass, color, 75, false: the front end's)."""
+    _only(b, ("dest", "source", "color", "res", "duplex"), ("dest",))
+    dest = _enum(b["dest"], ("browser", "copy"), "dest")
+    if dest == "copy":
+        _only(b, ("dest",))
+        return {"dest": "copy"}
+    out = {
+        "dest": "browser",
+        "source": _enum(b.get("source", "glass"), SCAN_SOURCES, "source"),
+        "color": _enum(b.get("color", "color"), SCAN_COLORS, "color"),
+        "res": b.get("res", 75),
+        "duplex": _bool(b.get("duplex", False), "duplex"),
+    }
+    if type(out["res"]) is not int or out["res"] not in SCAN_RES:
+        raise ValueError("res must be one of 75, 200, 300")
+    if out["duplex"] and out["source"] != "feeder":
+        raise ValueError("duplex needs source feeder")
+    return out
 
 
 # name -> (class, validator)
-GET_ALLOWED = {"api/state": "json", "api/pages": "json", "api/line": "json", "api/screen.png": "png"}
+GET_ALLOWED = {
+    "api/state": "json",
+    "api/pages": "json",
+    "api/line": "json",
+    "api/screen.png": "png",
+    "api/originals": "json",
+    "api/scans": "json",
+}
 POST_ALLOWED = {
     "api/touch": ("touch", _touch),
     "api/key": ("touch", lambda b: {"key": _enum(_only(b, ("key",), ("key",))["key"], KEYS, "key")}),
@@ -202,7 +278,8 @@ POST_ALLOWED = {
     ),
     "api/phone": ("hw", _phone),
     "api/take": ("hw", lambda b: _only(b, ()) and {}),
-    "api/feeder": ("hw", lambda b: {"sheets": _int(_only(b, ("sheets",)).get("sheets", 1), 0, FEEDER_MAX, "sheets")}),
+    "api/feeder": ("hw", _feeder),
+    "api/glass": ("hw", _glass),
     "api/power": ("hw", lambda b: {"on": _bool(_only(b, ("on",), ("on",))["on"], "on")}),
     "api/jam": ("hw", _jam),
     "api/supplies": (
@@ -219,7 +296,7 @@ LIMITS = {
     "get": (30.0, 60.0),
     "touch": (10.0, 20.0),
     "hw": (2.0, 8.0),
-    "scan": (0.2, 2.0),  # a scan runs for minutes upstream
+    "scan": (0.2, 3.0),  # one scan at a time upstream (409 otherwise); a first one takes ~45-60 s
     "print": (0.2, 3.0),  # up to 4 MiB a job
 }
 
@@ -287,7 +364,8 @@ def _fetch(port, method, upstream_path, body=None, ctype="json"):
             headers["Content-Type"] = "application/json" if ctype == "json" else "application/octet-stream"
         conn.request(method, upstream_path, body=body, headers=headers)
         resp = conn.getresponse()
-        cap = RESPONSE_CAPS["png" if upstream_path.endswith(".png") else "json"]
+        ext = upstream_path.rsplit(".", 1)[-1]
+        cap = RESPONSE_CAPS[ext if ext in ("png", "jpg") else "json"]
         data = resp.read(cap + 1)
         if len(data) > cap:
             return 502, b'{"error": "upstream response too large"}'
@@ -351,9 +429,7 @@ def dispatch(handler, path, method, auth, session_token, tiles_loader, buckets=N
     span.attr("kh.mfp.endpoint", rest if rest.startswith("api/") else "pages")
 
     if method in ("GET", "HEAD"):
-        kind = GET_ALLOWED.get(rest)
-        if rest.startswith("pages/") and _PAGE_FILE.match(rest[6:]) and ".." not in rest:
-            kind = "png"
+        kind = _get_kind(rest)
         if kind is None:
             return _reply(handler, 404, {"error": "not found"})
         if not buckets.allow(who, "get"):
@@ -362,7 +438,7 @@ def dispatch(handler, path, method, auth, session_token, tiles_loader, buckets=N
             code, data = _fetch(port, "GET", "/" + rest)
         except OSError:
             return _reply(handler, 502, {"error": "the unit's front end is not answering"})
-        ctype = "image/png" if kind == "png" and code == 200 else JSON
+        ctype = {"png": "image/png", "jpg": "image/jpeg"}.get(kind, JSON) if code == 200 else JSON
         return handler._send(code, data, ctype, cache=False)
 
     spec = POST_ALLOWED.get(rest)
@@ -384,7 +460,7 @@ def dispatch(handler, path, method, auth, session_token, tiles_loader, buckets=N
                 return _reply(handler, 502, {"error": "the printer's print port is not answering"})
             return _reply(handler, 202, {"accepted": len(raw)})
     else:
-        body, err = handler.read_json_body(JSON_CAP)
+        body, err = handler.read_json_body(FEEDER_JSON_CAP if rest == "api/feeder" else JSON_CAP)
         if err:
             return _reply(handler, *err)
         try:
@@ -397,6 +473,21 @@ def dispatch(handler, path, method, auth, session_token, tiles_loader, buckets=N
     except OSError:
         return _reply(handler, 502, {"error": "the unit's front end is not answering"})
     return handler._send(code, data, JSON, cache=False)
+
+
+def _get_kind(rest):
+    """The content kind of an allowlisted GET, or None. Files by strict name only."""
+    kind = GET_ALLOWED.get(rest)
+    if kind:
+        return kind
+    head, _, name = rest.partition("/")
+    if head == "pages" and _PAGE_FILE.match(name) and ".." not in name:
+        return "png"
+    if head == "originals" and _ORIGINAL_PNG.match(name):
+        return "png"
+    if head == "scans" and _SCAN_FILE.match(name):
+        return "jpg"
+    return None
 
 
 def _rate_limited(handler):

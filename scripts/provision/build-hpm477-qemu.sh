@@ -6,8 +6,8 @@
 # On labhost (Debian 13) it does not load — libcapstone.so.4, libjpeg.so.8,
 # libgtk-3.so.0 and libgdk-3.so.0 are "not found" (ldd, 2026-12-20) — and it is
 # configured without seccomp, so `-sandbox on` would be refused. This builds the
-# SAME source (pristine QEMU 11.1.4 tarball + the project's patch series
-# 0001-0136, whose concatenated sha256 is pinned below) headless, with seccomp
+# SAME source (pristine QEMU 11.1.4 tarball + the project's patch series,
+# whose concatenated sha256 is pinned below) headless, with seccomp
 # and the dbus display, against labhost's own libraries. Guest execution is the
 # same source; only host code generation differs (the emulator project calls
 # such builds "equivalent", hw-emu/qemu/binaries.json).
@@ -34,9 +34,9 @@ JOBS="${JOBS:-8}"
 NICE_LEVEL="${NICE_LEVEL:-19}"
 TARBALL_SHA256=2ec793f6eb71425797906837e05f7539df2ba580810d5bcfcbb06f2dc9b07458
 WHEEL_SHA256=708e7481cc80179af0e556bbf0cc00b8444c7321e2700b8d8580231d13017248
-# patches 0001-0139 (main25 0001-0136 + E3 0137-0139, delivery station-2 2026-12-20);
-# sha256 of `cat patches/*.patch` (the project's patches_sha256)
-PATCHES_SHA256="${PATCHES_SHA256:-f0dc02daa646a2344577e1ff4579b816318565e6ab85c6c5d123e6ae7158ce05}"
+# patches 0001-0140 (main25 0001-0136 + E3 0137-0139, delivery station-2, + E4 0140,
+# delivery station-5, 2026-12-20); sha256 of `cat patches/*.patch` (the project's patches_sha256)
+PATCHES_SHA256="${PATCHES_SHA256:-75c8c066ce2cf567f44ee7957d9ea90c9f07e8b231e91e0f82a3de3715688f29}"
 
 echo "$TARBALL_SHA256  $IN/qemu-11.1.4.tar.xz" | sha256sum -c -
 echo "$WHEEL_SHA256  $IN/wheel-0.45.1-py3-none-any.whl" | sha256sum -c -
@@ -73,9 +73,11 @@ nice -n "$NICE_LEVEL" ninja -j"$JOBS" qemu-system-arm >ninja.log 2>&1 ||
   echo "machine hp-neptune missing" >&2
   exit 1
 }
-mkdir -p "$PREFIX/bin"
+# World-readable: the station runs it as its own unprivileged user (umask-proof).
+install -d -m 0755 "$PREFIX" "$PREFIX/bin"
 install -m 0755 qemu-system-arm "$PREFIX/bin/qemu-system-arm"
 printf '{"qemu_version": "11.1.4", "patches": "0001-%04d", "patches_sha256": "%s", "host": "labhost (Debian 13)", "sha256": "%s"}\n' \
-  "$(find "$IN/patches" -name '*.patch' | wc -l)" "$PATCHES_SHA256" \
+  "$(find -L "$IN/patches/" -maxdepth 1 -name '*.patch' | wc -l)" "$PATCHES_SHA256" \
   "$(sha256sum "$PREFIX/bin/qemu-system-arm" | cut -d' ' -f1)" >"$PREFIX/bin/qemu-system-arm.source.json"
+chmod 0644 "$PREFIX/bin/qemu-system-arm.source.json"
 cat "$PREFIX/bin/qemu-system-arm.source.json"

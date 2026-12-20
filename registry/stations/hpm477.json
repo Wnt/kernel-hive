@@ -96,7 +96,7 @@
     "--env-append-file",
     "$T/hpm477/station.env.fixture"
    ],
-   "deviceSetId": "hpm477-main25e3-fw20201022-m477",
+   "deviceSetId": "hpm477-main25e4-fw20201022-m477",
    "launcher": "streamhost/stations/hpm477/qemu-streamhost.sh",
    "envFixture": "streamhost/stations/hpm477/station.env.fixture",
    "binary": "qemu-system-arm",
@@ -109,6 +109,7 @@
     "-machine hp-neptune -accel tcg -smp 1",
     "-device usb-bcm43143,port=1 -global hp-neptune-faxspi.gpio-in=2",
     "-global hp-neptune-panel.abs-input=on -global hp-neptune-lcd.dirty-rows=on",
+    "-global hp-neptune-scanmotor.adf-sheet-counts=18545 -global hp-neptune-scanpipe.original-dpi=150",
     "-display dbus,p2p=on",
     "-sandbox on",
     "-qmp unix:$D/qmp.sock,server=on,wait=off",
@@ -125,6 +126,7 @@
      "-machine hp-neptune -accel tcg -smp 1",
      "-device usb-bcm43143,port=1 -global hp-neptune-faxspi.gpio-in=2",
      "-global hp-neptune-panel.abs-input=on -global hp-neptune-lcd.dirty-rows=on",
+     "-global hp-neptune-scanmotor.adf-sheet-counts=18545 -global hp-neptune-scanpipe.original-dpi=150",
      "-display dbus,p2p=on",
      "-sandbox on",
      "-qmp unix:$D/qmp.sock,server=on,wait=off",
@@ -174,9 +176,9 @@
  },
  "emulator": {
   "family": "QEMU",
-  "version": "11.1.4 (tarball sha256 2ec793f6eb71425797906837e05f7539df2ba580810d5bcfcbb06f2dc9b07458) + the emulator project's patch series 0001-0139: main25 (0001-0136) + E3 (0137 the LCD's second home page, 0138 dirty-rows, 0139 the panel's abs-input) (concatenated sha256 f0dc02daa646a2344577e1ff4579b816318565e6ab85c6c5d123e6ae7158ce05)",
-  "source": "built ON labhost by scripts/provision/build-hpm477-qemu.sh from the pinned tarball + patch digest; box-local package /opt/hpemu-main25-e3 (harness overlays station-1 then station-3 of 2026-12-20 applied; the launcher runs --warm-reset), binary sha256 13a90e258303051c66d5984a789728605848ff02127cd7f0197d191bc40a7c92. The previous combination (/opt/hpemu-main25, patches 0001-0136, binary 3c834320cd543b726bfc85a89f2ae97b7cab35ac21d0a601ff652d143453c96c) stays on the box as the rollback. The ONE combination is this binary + HP firmware build 20201022 + seed unit m477; move any of the three only as a deliberate re-pin (docs/guests/hpm477.md)",
-  "driver": "hp-neptune (TCG, 1 vCPU) with -device usb-bcm43143,port=1 -global hp-neptune-faxspi.gpio-in=2 -global hp-neptune-panel.abs-input=on -global hp-neptune-lcd.dirty-rows=on; firmware 20201022; seed unit m477 (English, Finland, self-managed)"
+  "version": "11.1.4 (tarball sha256 2ec793f6eb71425797906837e05f7539df2ba580810d5bcfcbb06f2dc9b07458) + the emulator project's patch series 0001-0140: main25 (0001-0136) + E3 (0137 the LCD's second home page, 0138 dirty-rows, 0139 the panel's abs-input) + E4 (0140 the scanner's originals at run time: glass-original, adf-dir) (concatenated sha256 75c8c066ce2cf567f44ee7957d9ea90c9f07e8b231e91e0f82a3de3715688f29)",
+  "source": "built ON labhost by scripts/provision/build-hpm477-qemu.sh from the pinned tarball + patch digest; box-local package /opt/hpemu-main25-e4 (harness overlay station-5 of 2026-12-20, complete over station-4: checkpoints, --no-respawn, --exit-on-down, --discard-on-stop, the scanner's library and scan to the browser), binary sha256 27a89211cb68482344febb10198342ae4a5989dd6e3819cdc50651837ab3327b. The previous combination (/opt/hpemu-main25-e5, patches 0001-0139, binary 13a90e258303051c66d5984a789728605848ff02127cd7f0197d191bc40a7c92, harness station-4) stays on the box as the rollback. The ONE combination is this binary + HP firmware build 20201022 + seed unit m477; move any of the three only as a deliberate re-pin (docs/guests/hpm477.md)",
+  "driver": "hp-neptune (TCG, 1 vCPU) with -device usb-bcm43143,port=1 -global hp-neptune-faxspi.gpio-in=2 -global hp-neptune-panel.abs-input=on -global hp-neptune-lcd.dirty-rows=on -global hp-neptune-scanmotor.adf-sheet-counts=18545 -global hp-neptune-scanpipe.original-dpi=150; firmware 20201022; seed unit m477 (English, Finland, self-managed)"
  },
  "ui": "other",
  "network": {

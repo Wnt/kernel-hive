@@ -3,8 +3,10 @@
 //  ---------------------------------------------------------------------------
 //  Beside the drawing (DeviceStage), open to every invited visitor: arm a jam,
 //  set the toner, ring the line or send a fax tone, print a canned document,
-//  scan. Doors, trays, bin, feeder, cord and the power button are on the
-//  drawing itself. Every control is a native button carrying the drawn keys'
+//  and the scanner: a document of the library on the glass or in the feeder,
+//  a scan to this browser, the scans kept (ScannerDialogs.tsx). A copy is the
+//  printer's own: Copy on its live screen. Doors, trays, bin, feeder, cord and
+//  the power button are on the drawing itself. Every control is a native button carrying the drawn keys'
 //  input class, so Tab/Enter/Space work and never ALSO reach the guest as keys
 //  (deviceTypes.ts DEVICE_KEY_INPUT_CLASS). Calls are service.ts's; the port
 //  (hardware.ts) sends them.
@@ -14,7 +16,8 @@ import { DEVICE_KEY_INPUT_CLASS, type DeviceAction, type DeviceFlags, type Devic
 import { M477_DOCUMENTS } from './documents';
 import { sheetCaption } from './sheets';
 import { useSheets } from './useSheets';
-import { JAM_CHOICES, PHONE_CHOICES, SCAN_CHOICES, SUPPLY_CHOICES } from './service';
+import { ScannerSection } from './ScannerSection';
+import { JAM_CHOICES, PHONE_CHOICES, SUPPLY_CHOICES } from './service';
 
 const CLS = `${DEVICE_KEY_INPUT_CLASS} dev-svc-btn`;
 
@@ -119,20 +122,7 @@ export function ServicePanel({ flags, act, hardware }: {
         </div>
       </fieldset>
 
-      <fieldset>
-        <legend>Scan</legend>
-        <div className="dev-svc-row">
-          {SCAN_CHOICES.map((s) => (
-            <Btn key={s.dest} label={s.label} disabled={!flags.svcScanAvailable || !!flags.svcScanBusy}
-              on={() => act({ call: 'scan', body: { dest: s.dest } })} />
-          ))}
-        </div>
-        <p className="dev-svc-note" role="status">
-          {flags.svcScanBusy ? 'Scanning...' : flags.svcScanDone ? 'The last scan finished.'
-            : flags.svcScanFailed ? 'The last scan failed.'
-              : flags.svcScanAvailable ? '' : 'Scanning is not available on this unit now.'}
-        </p>
-      </fieldset>
+      <ScannerSection flags={flags} hardware={hardware} />
     </section>
   );
 }

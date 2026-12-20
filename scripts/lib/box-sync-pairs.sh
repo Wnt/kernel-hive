@@ -340,9 +340,10 @@ box_sync_load_pairs() {
   box_sync_add_pair nt4-icq-nudge-timer scripts/retronet/nt4-icq-nudge.timer /etc/systemd/system/nt4-icq-nudge.timer exact repo daemon-reload
   # hpm477 print activity (labhost): which retronet station is printing, read off
   # the printer's tap; the HTTPS server's /print-activity route serves it to the
-  # station page's "Printing on the HP M477" notice. See docs/guests/hpm477.md.
+  # station page's "Printing on the HP M477" notice; + the launcher's sourced checkpoint.sh.
   box_sync_add_pair hpm477-print-activity scripts/retronet/hpm477_print_activity.py /usr/local/sbin/hpm477-print-activity.py exact repo
   box_sync_add_pair hpm477-print-activity-unit scripts/retronet/hpm477-print-activity.service /etc/systemd/system/hpm477-print-activity.service exact repo daemon-reload
+  box_sync_add_pair hpm477-checkpoint streamhost/stations/hpm477/checkpoint.sh "$BOX_ROOT/stations/hpm477/checkpoint.sh" exact repo
   # win2000 retronet: same shape as win98se — its bridge-tap lifecycle helper and
   # its own ICQ presence healer (the timer/nudge is per-station, targeting the
   box_sync_add_pair win2000-icq-nudge scripts/retronet/win2000-icq-nudge.py /usr/local/sbin/win2000-icq-nudge.py exact repo

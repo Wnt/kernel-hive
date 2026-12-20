@@ -140,3 +140,24 @@
 .sheet-btn:hover:not(:disabled) { background: var(--dev-down); }
 .sheet-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .sheet-btn:focus-visible { outline: 2px dashed var(--dev-ink); outline-offset: 2px; }
+
+/* hpm477 scanner dialogs (ScannerDialogs.tsx): the shell is the sheet viewer's */
+.sheet-viewer.scan-dialog { width: min(100%, 860px); }
+.sheet-nav { flex-wrap: wrap; }
+.scan-library { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.scan-doc {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; width: 136px; padding: 5px; cursor: pointer;
+  font: 700 12px Arial, Helvetica, sans-serif; color: var(--dev-ink); background: var(--dev-paper);
+  border: 1px solid var(--dev-ink); border-radius: 4px;
+}
+.scan-doc img { display: block; width: 124px; height: auto; border: 1px solid var(--dev-shade); }
+.scan-doc:hover { background: var(--dev-down); }
+.scan-doc[aria-pressed='true'] { outline: 3px solid var(--dev-ink); outline-offset: -1px; background: var(--dev-down); }
+.scan-doc:focus-visible { outline: 2px dashed var(--dev-ink); outline-offset: 2px; }
+.scan-stack { margin: 0; padding-left: 24px; max-height: 8em; overflow: auto; }
+.scan-check { display: inline-flex; align-items: center; gap: 6px; }
+.scan-form { display: flex; flex-wrap: wrap; gap: 8px; }
+.scan-choice { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 4px 8px 6px; border: 1px solid var(--dev-shade); border-radius: 4px; }
+.scan-choice legend { padding: 0 4px; font-weight: 700; }
+.scan-choice label { display: inline-flex; align-items: center; gap: 4px; }
+.scan-choice:disabled { opacity: 0.55; }
