@@ -134,6 +134,8 @@ describe('a physical PrtSc/Pause reaches the same codes', () => {
     expect(keysymToScancode(keysymFromKeyboardEvent({ key: 'PrintScreen' }) ?? -1)).toBe(0xe037);
     expect(keysymToScancode(keysymFromKeyboardEvent({ key: 'Pause' }) ?? -1)).toBe(0xe046);
     expect(codeToScancode('PrintScreen')).toBe(0xe037);
-    expect(codeToScancode('Pause')).toBe(0xe046);
+    // No e.code row for Pause: the positional path falls back to sendKey(XK.Pause),
+    // and CODE_TO_SCANCODE is the vocabulary vice-keymap.py's table must cover.
+    expect(codeToScancode('Pause')).toBeNull();
   });
 });

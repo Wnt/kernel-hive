@@ -54,7 +54,7 @@ export const CODE_TO_SCANCODE: Record<string, number> = {
   End: EXT | 0x4f, ArrowDown: EXT | 0x50, PageDown: EXT | 0x51,
   Insert: EXT | 0x52, Delete: EXT | 0x53,
   MetaLeft: EXT | 0x5b, MetaRight: EXT | 0x5c, ContextMenu: EXT | 0x5d,
-  PrintScreen: EXT | 0x37, Pause: EXT | 0x46,
+  PrintScreen: EXT | 0x37,
 };
 
 export function codeToScancode(code: string | undefined): number | null {
