@@ -67,7 +67,7 @@ case "$ID" in *[!a-z0-9-]* | '')
   ;;
 esac
 D="${HPM477_DIR:-/data/vms/streamhost/stations/$ID}"
-PKG="${HPM477_PKG:-/opt/hpemu-main25-e8}"
+PKG="${HPM477_PKG:-/opt/hpemu-main25-e9}"
 QEMU="${HPM477_QEMU:-$PKG/bin/qemu-system-arm}"
 SEED="${HPM477_SEED:-/data/vms/streamhost/assets/hpm477/seed/m477-demo}"
 UI_PORT="${HPM477_UI_PORT:-31477}"
@@ -357,7 +357,7 @@ wait_resumed() {
 resume_ok() {
   if [ -e "$COLD_NEXT" ]; then # consumed by THIS launch, checkpoint or not
     rm -f "$COLD_NEXT"
-    echo "hpm477: a cold boot was asked for (checkpoint recapture)" >&2
+    echo "hpm477: a cold boot was asked for (checkpoint recapture, or a halt the checkpoint carried)" >&2
     return 1
   fi
   [ -n "$CKPT" ] && [ -f "$CKPT/checkpoint.json" ] || return 1
@@ -387,8 +387,14 @@ if resume_ok "$live_net"; then
   launch --from-checkpoint "$CKPT"
   if wait_resumed; then
     echo "hpm477: resumed from $CKPT, Ready $(python3 -c "import sys; print('%.1f' % (float(sys.argv[2]) - float(sys.argv[1])))" "$t0" "$(date +%s.%N)") s after the launch" >&2
-    start_watch
-    exit 0
+    # station-9: the checkpoint's wifi_started and firmware error (watchdog.sh).
+    if resume_check; then
+      start_watch
+      exit 0
+    fi
+    why="it carried a firmware error"
+  else
+    why="phase $(live_phase)"
   fi
   # A failed resume does not boot by itself: end it (it may hang loading) and boot.
   # Its logs outlive the fresh unit in /run (for the emulator project).
@@ -396,7 +402,7 @@ if resume_ok "$live_net"; then
   stop
   tail -n 200 "$STATE/unit/live/supervisor.log" "$STATE/unit/ui/power.log" \
     "$STATE/unit/live/run/qemu.log" >"/run/kh-$ID.resume-failed.log" 2>&1 || true
-  echo "hpm477: the resume from $CKPT failed (phase $(live_phase)); cold boot instead. Its logs: /run/kh-$ID.resume-failed.log" >&2
+  echo "hpm477: the resume from $CKPT failed ($why); cold boot instead. Its logs: /run/kh-$ID.resume-failed.log" >&2
 fi
 fresh_unit
 launch

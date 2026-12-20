@@ -20,10 +20,13 @@
 #      being converted, the launcher's pace, and the panel equal to the home-screen
 #      reference "$CKPT.home.png" (box-local; on the first recapture the script
 #      saves the panel as "$CKPT.candidate.png" and stops: look at it, rename it);
-#   3. `live.py checkpoint` into the state dir (the unit pauses ~4.5 s), installs
+#   3. `live.py checkpoint` into the state dir (the unit pauses ~4.5 s; since
+#      station-9 the harness itself refuses past a firmware assert: then the unit
+#      is power-cycled and the try repeats), installs
 #      it as $CKPT (root:$RUN_USER, not world-readable) keeping the old one as
 #      $CKPT.prev, and restarts again to PROVE the resume (resumed_from = $CKPT,
-#      responsive). Not proven: the new one goes to $CKPT.failed and the old one
+#      responsive, firmware.wifi_started with resumed: true, no firmware.error).
+#      Not proven: the new one goes to $CKPT.failed and the old one
 #      comes back. Proven: $CKPT.prev is removed (rule 6: retire after proof).
 api() { curl -fsS -m 10 "http://127.0.0.1:$UI_PORT/api/$1" "${@:2}"; }
 restart_station() {
@@ -116,14 +119,15 @@ wait_responsive() { # $1 = timeout s
   return 1
 }
 # The firmware's one risky moment of a boot is the Wi-Fi access point's start,
-# ~85-100 s after Ready by the emulator project's count (the rig under load saw
-# it 36 s of guest time after the first poll at Ready): a good boot creates two WPS set-up threads
+# 22-36 s of guest time after the first poll at Ready here (the emulator project
+# measured 82 s of WALL time from QEMU start; station-9 NOTES C withdrew its
+# "85-100 s after Ready"): a good boot creates two WPS set-up threads
 # there, a bad one asserts ("49 Service Error"), depending on memory the failed
 # station start left unwritten (emulator project, station-8 NOTES C). A
 # checkpoint taken before it hands that risk to EVERY resume; one taken after it
 # never meets it again. Since station-8 the front end says when it is over:
-# /api/state firmware.wifi_started (from the firmware's debug port; absent in a
-# resumed unit). So: wait until wifi_started is present, with phase ready, no
+# /api/state firmware.wifi_started (from the firmware's debug port; since
+# station-9 kept in checkpoint.json and shown with resumed: true after a resume). So: wait until wifi_started is present, with phase ready, no
 # firmware reset and no firmware.error at every poll (an error, halted or not,
 # fails at once: the caller keeps the evidence and power-cycles). Backstop: guest
 # time Ready + HPM477_CK_AFTER_READY_S (180) without wifi_started fails too, as
@@ -174,6 +178,21 @@ else:
   done
   echo "checkpoint: no firmware.wifi_started within ${HPM477_CK_PAST_AP_WALL_S:-600} s (last: ${r:-none})" >&2
   return 1
+}
+# The resume proof's last check (station-9): the resumed unit shows the saved
+# Wi-Fi start (firmware.wifi_started.resumed == true) and no firmware.error.
+resumed_past_ap() {
+  api state | python3 -c '
+import json, sys
+fw = json.load(sys.stdin).get("firmware") or {}
+bad = []
+if not (fw.get("wifi_started") or {}).get("resumed") is True:
+    bad.append("firmware.wifi_started is not resumed: %s" % fw.get("wifi_started"))
+if fw.get("error"):
+    bad.append("firmware.error: %s" % fw.get("error"))
+for b in bad:
+    print("checkpoint: the resumed unit: " + b, file=sys.stderr)
+sys.exit(1 if bad else 0)'
 }
 # The checks before the capture, on a fresh picture of the panel and the state.
 ck_check() {
@@ -286,39 +305,51 @@ d=json.load(open(sys.argv[1])); print(1 if d.get("resumed_from") else "")' "$STA
       return 1
     }
     warm_scanner || return 1
-    if wait_past_ap "$READY_VCLOCK"; then
+    if ! wait_past_ap "$READY_VCLOCK"; then
+      echo "checkpoint: try $try: no Wi-Fi start without a firmware error; power-cycling" >&2
+      continue
+    fi
+    api key -X POST -H 'Content-Type: application/json' -d '{"key":"home"}' >/dev/null
+    # Condition wait: two pictures of the panel 1 s apart are the same.
+    a=""
+    for _ in $(seq 1 30); do
+      sleep 1
+      b="$(api screen.png | sha256sum)"
+      [ "$a" = "$b" ] && break
+      a="$b"
+    done
+    # Condition wait: the checks pass. After Home the panel can hold still for
+    # seconds on a frame without its status line (rig, station-8: the Wi-Fi start
+    # is behind sooner than the old guest-time wait), so it is looked at again
+    # until HPM477_CK_HOME_WAIT_S (60) have passed.
+    t="$(date +%s)"
+    until ck_check 2>"$STATE/ck-check.err"; do
+      if [ ! -e "$CKPT.home.png" ] || [ $(($(date +%s) - t)) -ge "${HPM477_CK_HOME_WAIT_S:-60}" ]; then
+        cat "$STATE/ck-check.err" >&2
+        return 1
+      fi
+      sleep 2
+    done
+    # The harness refuses by itself (station-9, exit 1, its reason on stderr)
+    # while the firmware has stopped on an assert in this power cycle, while one
+    # is being read off the debug port, or when one arrives during the save
+    # (nothing is written). Never --keep-firmware-error. A refusal is the same
+    # case as a firmware error above: power-cycle and try again.
+    rm -rf "$ck_tmp"
+    if python3 -I "$PKG/hw-emu/harness/live/live.py" checkpoint --unit "$STATE/unit" --dir "$ck_tmp" \
+      2>"$STATE/ck-save.err"; then
+      cat "$STATE/ck-save.err" >&2 # e.g. its warning when saved without wifi_started
       ok=1
       break
     fi
-    echo "checkpoint: try $try: no Wi-Fi start without a firmware error; power-cycling" >&2
+    sed 's/^/checkpoint: REFUSED by the harness (live.py checkpoint): /' "$STATE/ck-save.err" >&2
+    rm -rf "$ck_tmp"
+    echo "checkpoint: try $try: the harness refused to save; power-cycling" >&2
   done
   [ -n "$ok" ] || {
-    echo "checkpoint: REFUSED: no cold boot got past the Wi-Fi start (firmware.wifi_started) without a firmware error in ${HPM477_CK_TRIES:-3} tries; the station keeps its old checkpoint" >&2
+    echo "checkpoint: REFUSED: no cold boot got past the Wi-Fi start (firmware.wifi_started) and saved without a firmware error in ${HPM477_CK_TRIES:-3} tries; the station keeps its old checkpoint" >&2
     return 1
   }
-  api key -X POST -H 'Content-Type: application/json' -d '{"key":"home"}' >/dev/null
-  # Condition wait: two pictures of the panel 1 s apart are the same.
-  a=""
-  for _ in $(seq 1 30); do
-    sleep 1
-    b="$(api screen.png | sha256sum)"
-    [ "$a" = "$b" ] && break
-    a="$b"
-  done
-  # Condition wait: the checks pass. After Home the panel can hold still for
-  # seconds on a frame without its status line (rig, station-8: the Wi-Fi start
-  # is behind sooner than the old guest-time wait), so it is looked at again
-  # until HPM477_CK_HOME_WAIT_S (60) have passed.
-  t="$(date +%s)"
-  until ck_check 2>"$STATE/ck-check.err"; do
-    if [ ! -e "$CKPT.home.png" ] || [ $(($(date +%s) - t)) -ge "${HPM477_CK_HOME_WAIT_S:-60}" ]; then
-      cat "$STATE/ck-check.err" >&2
-      return 1
-    fi
-    sleep 2
-  done
-  rm -rf "$ck_tmp"
-  python3 -I "$PKG/hw-emu/harness/live/live.py" checkpoint --unit "$STATE/unit" --dir "$ck_tmp" || return 1
   rm -rf "$CKPT.new"
   cp -a "$ck_tmp" "$CKPT.new"
   rm -rf "$ck_tmp"
@@ -343,8 +374,8 @@ d=json.load(open(sys.argv[1])); print(1 if d.get("resumed_from") else "")' "$STA
   restart_station
   if [ "$(python3 -c 'import json,sys
 d=json.load(open(sys.argv[1])); print((d.get("resumed_from") or {}).get("dir") or "")' "$STATE/unit/live/state.json" 2>/dev/null)" = "$CKPT" ] &&
-    wait_responsive 120; then
-    echo "checkpoint: PROVEN: resumed from $CKPT, responsive $(($(date +%s) - t)) s after the restart" >&2
+    wait_responsive 120 && resumed_past_ap; then
+    echo "checkpoint: PROVEN: resumed from $CKPT, responsive $(($(date +%s) - t)) s after the restart, firmware.wifi_started resumed, no firmware.error" >&2
     rm -rf "$CKPT.prev"
     return 0
   fi
