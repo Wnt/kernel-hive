@@ -30,6 +30,17 @@ QMP="$BASE/qmp.sock"
 # and re-attach streamhost; it must never stop or restart the VM.
 [ "${SH_QEMU_MODE:-}" = "pve" ] && exit 0
 
+# A station whose launcher runs the emulator as its own transient service
+# (hpm477: kh-hpm477-emu, a DynamicUser unit owning QEMU and its peers) is
+# stopped as that unit: killing only QEMU by pid would leave its supervisor up,
+# which power-cycles the unit by itself.
+if systemctl list-units --all --plain --no-legend "kh-$TILE-emu.service" 2>/dev/null | grep -q .; then
+  systemctl stop "kh-$TILE-emu.service" || true
+  systemctl reset-failed "kh-$TILE-emu.service" 2>/dev/null || true
+  rm -f -- "$PIDFILE" "$QMP"
+  exit 0
+fi
+
 [ -f "$PIDFILE" ] || exit 0
 
 PID="$(cat "$PIDFILE" 2>/dev/null || true)"

@@ -159,13 +159,47 @@ class QMPClient:
     def screendump(self, path: str | Path, *, flush_timeout: float = 5) -> Path:
         output = Path(path)
         output.unlink(missing_ok=True)
+        if getattr(self, "_fdpass", False):
+            return self._screendump_fd(output)
         self.execute("screendump", filename=str(output))
         deadline = time.monotonic() + flush_timeout
         while time.monotonic() < deadline:
             if output.is_file() and output.stat().st_size:
                 return output
             time.sleep(0.05)
-        raise QMPError(f"screendump did not create {output}")
+        # An unprivileged QEMU with a private /tmp (hpm477's DynamicUser unit)
+        # wrote the file into ITS /tmp, or could not create ours: hand it the
+        # open file instead (add-fd + /dev/fdset/N), and keep doing so.
+        self._fdpass = True
+        return self._screendump_fd(output)
+
+    def _screendump_fd(self, output: Path) -> Path:
+        import array
+        import os
+
+        # QEMU matches the fdset entry by access mode: screendump opens O_WRONLY.
+        fd = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)
+        try:
+            self.socket.sendmsg(
+                [(json.dumps({"execute": "add-fd"}) + "\r\n").encode()],
+                [(socket.SOL_SOCKET, socket.SCM_RIGHTS, bytes(memoryview(array.array("i", [fd]))))],
+            )
+            while True:
+                response = self._read()
+                if "error" in response:
+                    raise QMPError(f"add-fd: {response['error']}")
+                if "return" in response:
+                    fdset = response["return"]["fdset-id"]
+                    break
+        finally:
+            os.close(fd)
+        try:
+            self.execute("screendump", filename=f"/dev/fdset/{fdset}")
+        finally:
+            self.execute("remove-fd", **{"fdset-id": fdset})
+        if not output.stat().st_size:
+            raise QMPError(f"screendump through an fd left {output} empty")
+        return output
 
     def vm_stop(self) -> None:
         """Halt the vCPUs.  A stopped guest writes nothing, which is what makes a

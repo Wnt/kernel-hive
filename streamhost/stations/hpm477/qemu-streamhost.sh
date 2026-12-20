@@ -98,9 +98,12 @@ install -d -m 0700 /var/lib/private
 rm -rf "/var/lib/private/kh-$ID"
 mkdir -p "/var/lib/private/kh-$ID"
 cp -a "$SEED" "/var/lib/private/kh-$ID/unit"
+# The station dir is root-only (0700): the dynamic user cannot reach the
+# wrapper there, so it runs a copy from its own state dir.
+install -m 0555 "$HERE/qemu-exec.sh" "/var/lib/private/kh-$ID/qemu-exec.sh"
 
 live_args="$(python3 -I -c 'import json,sys; print(json.dumps(sys.argv[1:]))' \
-  --qemu "$HERE/qemu-exec.sh" \
+  --qemu "$STATE/qemu-exec.sh" \
   --icount "shift=0,sleep=on,align=off,pace=$PACE" \
   --port-base "$PORT_BASE" --scan off --page-workers 2 \
   --qemu-arg=-device --qemu-arg=usb-bcm43143,port=1 \
@@ -122,7 +125,9 @@ props=(
   -p "WorkingDirectory=$STATE"
   -p "Environment=HPEMU_ROOT=$PKG HPEMU_QEMU=$QEMU HPEMU_RUNS=$STATE/runs HPM477_QEMU=$QEMU HPM477_RT=$RT HPM477_ID=$ID"
 )
-[ -n "$BINDS_TO" ] && props+=(-p "BindsTo=$BINDS_TO" -p "After=$BINDS_TO")
+# BindsTo without After= (as ensure-station-qemu.sh does for qcap scopes): the
+# launcher runs in the daemon's ExecStartPre, so After= would deadlock the start.
+[ -n "$BINDS_TO" ] && props+=(-p "BindsTo=$BINDS_TO")
 
 systemd-run --quiet --collect --unit "$SVC" "${props[@]}" \
   /usr/bin/python3 -I "$PKG/hw-emu/harness/live/ui/frontend.py" serve \

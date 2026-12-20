@@ -41,5 +41,24 @@ elif op=='click':
     absmove(sys.argv[3],sys.argv[4]); time.sleep(0.2)
     cmd({"execute":"input-send-event","arguments":{"events":[{"type":"btn","data":{"button":"left","down":True}}]}}); time.sleep(0.1)
     cmd({"execute":"input-send-event","arguments":{"events":[{"type":"btn","data":{"button":"left","down":False}}]}})
-elif op=='dump': cmd({"execute":"screendump","arguments":{"filename":sys.argv[3]}})
+elif op=='dump':
+    out=sys.argv[3]
+    cmd({"execute":"screendump","arguments":{"filename":out}})
+    import os
+    if not (os.path.exists(out) and os.path.getsize(out)):
+        # An unprivileged QEMU with a private /tmp (hpm477's DynamicUser unit)
+        # cannot write our path: hand it the open file (add-fd + /dev/fdset/N).
+        # O_WRONLY: QEMU matches the fdset entry by the access mode it opens with.
+        import array
+        fd=os.open(out,os.O_WRONLY|os.O_CREAT|os.O_TRUNC,0o644)
+        s.sendmsg([(json.dumps({"execute":"add-fd"})+"\r\n").encode()],
+                  [(socket.SOL_SOCKET,socket.SCM_RIGHTS,bytes(memoryview(array.array("i",[fd]))))])
+        while True:
+            m=rl()
+            if "return" in m or "error" in m: break
+        os.close(fd)
+        if "return" in m:
+            fs=m["return"]["fdset-id"]
+            cmd({"execute":"screendump","arguments":{"filename":"/dev/fdset/%d"%fs}})
+            cmd({"execute":"remove-fd","arguments":{"fdset-id":fs}})
 print("ok")

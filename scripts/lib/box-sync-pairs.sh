@@ -410,6 +410,12 @@ box_sync_load_pairs() {
     case "$rel" in soltest-*) continue ;; esac
     box_sync_add_pair "launcher/$rel" "$path" "$BOX_ROOT/stations/$rel" exact repo
   done < <(git -C "$REPO" ls-files 'streamhost/stations/*/qemu-streamhost.sh' | sort)
+  # A launcher's QEMU wrapper lives beside it and is exec'd from the station dir
+  # (hpm477: the emulator project's front end runs qemu-exec.sh as its --qemu).
+  while IFS= read -r path; do
+    rel="${path#streamhost/stations/}"
+    box_sync_add_pair "launcher/$rel" "$path" "$BOX_ROOT/stations/$rel" exact repo
+  done < <(git -C "$REPO" ls-files 'streamhost/stations/*/qemu-exec.sh' | sort)
 
   # Registry tree union: box-only and repo-only allowed files must be visible as
   # MISSING rather than silently omitted. "Allowed source files" is the same
