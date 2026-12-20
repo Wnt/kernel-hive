@@ -1,14 +1,23 @@
 #!/usr/bin/env python3
 """Make hpuxvue a print client of hpm477 (10.99.0.50, BSD LPD).
 
-usage (on labhost):  apply.py <station-dir> [--station hpuxvue]
+usage (on labhost):  apply.py <station-dir> [--station hpuxvue] [--ui-only] [--no-refresh]
 
 <station-dir> is the live /data/vms/streamhost/stations/hpuxvue or a sandbox
-clone of it (same device set). Over the guest's baked serial root shell it
-writes two files with a quoted heredoc -- /usr/local/bin/hpm477-pcl and
-/tmp/mkmodel.sh -- then runs mkmodel.sh and recipe.lines one line at a time through
-the station's own serial_shell exec client. With --station it holds a wake
-lease for the whole run, so an idle-paused live guest stays running.
+clone of it (same device set). Everything goes over the guest's baked serial
+root shell, files as quoted heredocs, commands through the station's own
+serial_shell exec client. With --station it holds a wake lease for the whole
+run, so an idle-paused live guest stays running.
+
+1. the queue (skipped by --ui-only, for a guest that already has it):
+   /usr/local/bin/hpm477-pcl + mkmodel.sh, then recipe.lines one line at a time.
+2. the printing UX (ui.sh): own names resolve locally (nsswitch.conf, hosts),
+   SD's product index rebuilt (sd-index.sh) so SAM's Printer Manager starts,
+   one front-panel printer "HP M477" (fp.printer, hpm477.vf, sys.vuewmrc) whose
+   Printer Information is /usr/local/bin/hpm477-info, and Mosaic's print
+   defaults (Mosaic.print appended to its app-defaults).
+3. refresh.sh (skipped by --no-refresh): restart vuewm and Mosaic on the running
+   desktop so the scene a recapture bakes already has all of it.
 
 Needs the QEMU fork with the 2026-12-20 hppa loadvm fixes (dino post_load +
 interval timer re-arm). Without them every uncached binary in a restored guest
@@ -28,6 +37,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 sys.path.insert(0, os.path.join(REPO, "scripts", "lib"))
 EXEC = os.path.join(REPO, "scripts", "labctl.d", "hpuxvueexec.py")
+UI_FILES = (
+    ("hpm477-info", "/usr/local/bin/hpm477-info"),
+    ("sd-index.sh", "/tmp/sd-index.sh"),
+    ("fp.printer", "/tmp/fp.printer"),
+    ("hpm477.vf", "/tmp/hpm477.vf"),
+    ("Mosaic.print", "/tmp/Mosaic.print"),
+    ("ui.sh", "/tmp/ui.sh"),
+    ("refresh.sh", "/tmp/refresh.sh"),
+)
 
 
 def drain(s: socket.socket, secs: float) -> bytes:
@@ -81,15 +99,22 @@ def main() -> int:
         lease = WakeLease(station)
     with lease:
         time.sleep(2 if station else 0)
+        sock = os.path.join(sdir, "serial.sock")
         run(sdir, "mkdir -p /usr/local/bin")
-        send_file(os.path.join(sdir, "serial.sock"), os.path.join(HERE, "hpm477-pcl"), "/usr/local/bin/hpm477-pcl")
-        send_file(os.path.join(sdir, "serial.sock"), os.path.join(HERE, "mkmodel.sh"), "/tmp/mkmodel.sh")
-        run(sdir, "/tmp/mkmodel.sh")
-        with open(os.path.join(HERE, "recipe.lines"), encoding="ascii") as f:
-            for line in f:
-                line = line.strip()
-                if line and not line.startswith("#"):
-                    run(sdir, line)
+        if "--ui-only" not in sys.argv:
+            send_file(sock, os.path.join(HERE, "hpm477-pcl"), "/usr/local/bin/hpm477-pcl")
+            send_file(sock, os.path.join(HERE, "mkmodel.sh"), "/tmp/mkmodel.sh")
+            run(sdir, "/tmp/mkmodel.sh")
+            with open(os.path.join(HERE, "recipe.lines"), encoding="ascii") as f:
+                for line in f:
+                    line = line.strip()
+                    if line and not line.startswith("#"):
+                        run(sdir, line)
+        for local, guest in UI_FILES:
+            send_file(sock, os.path.join(HERE, local), guest)
+        run(sdir, "/tmp/ui.sh")
+        if "--no-refresh" not in sys.argv:
+            run(sdir, "/tmp/refresh.sh")
     return 0
 
 

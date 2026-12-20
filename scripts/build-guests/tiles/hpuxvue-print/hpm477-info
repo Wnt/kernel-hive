@@ -1,0 +1,69 @@
+#!/usr/bin/ksh
+# hpm477-info: the VUE "Printer Information" dialog for the museum printer
+# HP M477 (queue hpm477). Front panel Printer button and the Printers
+# subpanel both run it (action HPM477Info, /etc/vue/config/types/hpm477.vf).
+# HP SharedPrint's lp_status asks lpstat for the scheduler and default
+# destination only; this names the printer, where it is, whether it is
+# enabled/accepting/idle, and lists its jobs. "Start Printer Manager" opens
+# SAM's Printers and Plotters list (needs the rebuilt SD product index).
+PATH=/usr/bin:/usr/sbin
+Q=hpm477
+DESC=/tmp/hpm477-info.$$
+trap 'rm -f $DESC' 0 1 2 3 15
+
+info() {
+    echo "HP M477  (HP Color LaserJet Pro MFP M477fdw)"
+    echo ""
+    if lpstat -d | grep -q "destination: $Q\$"; then
+        echo "Queue:       $Q  (system default destination)"
+    else
+        echo "Queue:       $Q"
+    fi
+    lpstat -v$Q | awk '/remote to:/ {print "Location:    queue " $3 " on " $5 "  (BSD LPD, port 515)"}'
+    lpstat -p$Q | awk 'NR==1 {sub(/^printer /, ""); print "Printer:     " $0}'
+    lpstat -a$Q | awk 'NR==1 {print "Requests:    " $0}'
+    lpstat -r | awk 'NR==1 {print "Spooler:     " $0}'
+    echo ""
+    echo "Jobs in the queue:"
+    jobs=`lpstat -o$Q`
+    if [ -n "$jobs" ]; then
+        echo "$jobs" | sed 's/^/  /'
+    else
+        echo "  none - the queue is empty"
+    fi
+}
+
+{
+    echo "PrinterInfo.type:                CustomFormDialog"
+    echo "PrinterInfo.useApplicationShell: True"
+    echo "PrinterInfo.title:               Printer Information - HP M477"
+    echo "PrinterInfo.dialogButtons:       close,start"
+    echo "PrinterInfo.subfields:           textArea"
+    echo "PrinterInfo.close.label:         Close"
+    echo "PrinterInfo.close.isDefault:     True"
+    echo "PrinterInfo.close.action:        f.unpost"
+    echo "PrinterInfo.start.label:         Start Printer Manager"
+    echo "PrinterInfo.start.isDefault:     False"
+    echo "PrinterInfo.start.action:        f.unpost"
+    echo "PrinterInfo.textArea.type:       TextField"
+    for side in top left right bottom; do
+        echo "PrinterInfo.textArea.${side}Attachment: XmATTACH_FORM"
+        echo "PrinterInfo.textArea.${side}Offset:     10"
+    done
+    info | expand | awk '
+        { line[NR] = $0; if (length($0) > w) w = length($0) }
+        END {
+            printf "PrinterInfo.textArea.text: \\\n"
+            for (i = 1; i <= NR; i++)
+                printf "%s%s\n", line[i], (i < NR ? " \\n\\" : "")
+            printf "PrinterInfo.textArea.lines: %d\n", (NR < 10 ? 10 : NR)
+            printf "PrinterInfo.textArea.columns: %d\n", (w + 2 > 80 ? 80 : w + 2)
+        }'
+} > $DESC
+
+/usr/vue/bin/vuedialog -descFile $DESC -dialogName PrinterInfo
+if [ $? -eq 2 ]; then
+    UI=/usr/sam/lib/C/lp.ui
+    [ -n "$LANG" -a -r /usr/sam/lib/$LANG/lp.ui ] && UI=/usr/sam/lib/$LANG/lp.ui
+    exec /usr/sam/lbin/samx -s lp_printers $UI
+fi
