@@ -1,0 +1,12 @@
+#!/usr/bin/sh
+# hpm477-pcl FILE: called by the hpm477 lp interface just before rlp.
+# Plain text gets a PCL reset and LF->CR/LF (ESC&k2G) so it does not
+# staircase; PostScript (%!) and PCL/PJL (leading ESC) pass through untouched.
+# Rewrites FILE in place (rlp finds the control file beside it), prints FILE.
+read first < "$1"
+esc=`echo "\033\c"`
+case "$first" in
+%!*|"$esc"*) echo "$1"; exit 0;;
+esac
+{ echo "\033E\033&k2G\c"; cat "$1"; echo "\033E\c"; } > "$1.pcl" && mv -f "$1.pcl" "$1"
+echo "$1"

@@ -160,13 +160,14 @@
       },
       "qemuBuild": {
         "prefix": "/opt/qemu-hppa",
-        "forkCommit": "c5449c80f228befd48de08df7dc7ea598730d2fb",
+        "forkCommit": "1686b93f5ee23030198f4d7ed343b295deda15f4",
         "patches": [
-          "streamhost/qemu-patches/0008-artist-closed-loop-pointer.patch"
+          "streamhost/qemu-patches/0008-artist-closed-loop-pointer.patch",
+          "streamhost/qemu-patches/0011-hppa-loadvm-pci-windows-and-interval-timer.patch"
         ],
         "configure": "--target-list=hppa-softmmu --enable-slirp --enable-dbus-display --disable-docs --disable-gtk --disable-sdl --disable-vnc --disable-spice --disable-opengl --disable-werror --disable-tools --prefix=/opt/qemu-hppa",
-        "binarySha256": "e86d5e775287ede2ac649cf405407269107af36432b3428ed5055202e5f34388",
-        "note": "Built from fork c5449c80 with 0008 only -- 0006 is rhapsody's x86 i8259 fix and does not apply to hppa. binarySha256 read from the INSTALLED file, not a build log. RESTORE-PROVEN on the live station: loadvm golden succeeded under this binary with -global artist.ptrctl=ptr0 accepted on a real machine start, running inode equal to the on-disk inode. That start is also the only available validation of the ptrctl property: an argument-only probe cannot distinguish a valid property from an invalid one, because QEMU's chardev check runs first. Previous binary kept as <path>.pre-abs-bak (76ef7ce9...), which has ZERO ptrctl strings -- the launcher passes -global artist.ptrctl unconditionally, so binary and launcher roll back together or not at all."
+        "binarySha256": "2a41fa79fec5d3ac3b7d8b9ec4e9a5eb7f37debab496e93efb8e0bbc694bee29",
+        "note": "2026-12-20: rebuilt from fork 1686b93f5e (0008 + 0011, the hppa loadvm fixes); binarySha256 read from the INSTALLED file and equal to the running exe; the 2026-12-20 golden was recaptured and restore-proven under it (checkpoint-guard SSIM 0.999981, then a cold service restart). Previous binary kept as <path>.pre-loadvm-fix-20261220T133950Z. Earlier: built from fork c5449c80 with 0008 only -- 0006 is rhapsody's x86 i8259 fix and does not apply to hppa. binarySha256 read from the INSTALLED file, not a build log. RESTORE-PROVEN on the live station: loadvm golden succeeded under this binary with -global artist.ptrctl=ptr0 accepted on a real machine start, running inode equal to the on-disk inode. That start is also the only available validation of the ptrctl property: an argument-only probe cannot distinguish a valid property from an invalid one, because QEMU's chardev check runs first. Previous binary kept as <path>.pre-abs-bak (76ef7ce9...), which has ZERO ptrctl strings -- the launcher passes -global artist.ptrctl unconditionally, so binary and launcher roll back together or not at all."
       }
     }
   },
@@ -227,7 +228,8 @@
   },
   "retronet": {
     "planes": [
-      "web"
+      "web",
+      "print"
     ],
     "address": "10.99.0.20",
     "addressing": "static",
