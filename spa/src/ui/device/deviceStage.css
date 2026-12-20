@@ -87,11 +87,8 @@
   gap: 12px; padding: 6px 8px 10px;
 }
 .dev-view-thumb > [data-testid='dev-device'] { outline: 6px solid var(--dev-deep); border-radius: 2px; }
-/* The front view's drawn panel keys are drawn by hand (hpm477 M477Outline). */
-.dev-stage .m477 #L-mini-keys { display: none; }
 /* The Front view is widened to the left for the grown panel: the outline's
-   other views lying there stay out of it (hidden, not removed: the panel
-   keys' glyphs are <use> references into the panel view). */
+   other views lying there stay out of it (hidden, not removed). */
 .dev-stage[data-view='front'] .m477 :is(#v-panel, #v-rear) { visibility: hidden; }
 @media (max-width: 600px) {
   /* The tabs fit between the corner buttons; the tools get a row of their own. */

@@ -10,7 +10,7 @@ import { DeviceStage } from '../DeviceStage';
 import { DEVICE_KEY_INPUT_CLASS, type Box, type DeviceFlags, type DeviceHardware } from '../deviceTypes';
 import { HPM477_DRAWING, M477_VIEWS } from './drawing';
 import { screenRender } from '../deviceScreenScale';
-import { FRONT_SCREEN, onFrontPanel, PANEL_BOX, PANEL_CLOSE_UP, PANEL_SCALE } from './geometry';
+import { FRONT_SCREEN, PANEL_BOX, PANEL_CLOSE_UP, PANEL_SCALE } from './geometry';
 import { createM477Hardware, m477PortFlags, type M477Hardware } from './hardware';
 import type { M477State } from './logic';
 import model from './m477.json';
@@ -52,7 +52,7 @@ describe('HP M477 views', () => {
       expect(tab(v, 'front').props['aria-selected']).toBe(true);
       expect(svgBox(v)).toEqual(FRONT);
       const here = parts(v);
-      for (const id of ['power', 'bin', 'front-door', 'tray1', 'tray2', 'lid', 'feeder', 'key-back', 'key-home', 'key-help']) {
+      for (const id of ['power', 'bin', 'front-door', 'tray1', 'tray2', 'lid', 'feeder', 'mini-key-back', 'mini-key-home', 'mini-key-help']) {
         expect(here, id).toContain(id);
       }
       expect(here).not.toContain('rear-door');
@@ -150,11 +150,12 @@ describe('HP M477 touch screen on the front view', () => {
     // the panel grows about a point of the front view: the screen is the
     // export's small screen, scaled PANEL_SCALE about that same point
     expect(PANEL_SCALE).toBe(2);
+    expect(a).toBe(d);
     expect(FRONT_SCREEN.w / FRONT_SCREEN.h).toBeCloseTo(480 / 272, 9);
     expect(FRONT_SCREEN.w).toBeCloseTo(PANEL_SCALE * a * 480, 6);
-    expect(Math.abs(FRONT_SCREEN.h - PANEL_SCALE * d * 272)).toBeLessThan(0.2);
+    expect(FRONT_SCREEN.h).toBeCloseTo(PANEL_SCALE * d * 272, 6);
     const anchorX = (front.x + e - FRONT_SCREEN.x / PANEL_SCALE) / (1 - 1 / PANEL_SCALE);
-    const anchorY = (front.y + f - (FRONT_SCREEN.y + (FRONT_SCREEN.h - PANEL_SCALE * d * 272) / 2) / PANEL_SCALE) / (1 - 1 / PANEL_SCALE);
+    const anchorY = (front.y + f - FRONT_SCREEN.y / PANEL_SCALE) / (1 - 1 / PANEL_SCALE);
     // the same anchor grows the whole assembly
     expect(PANEL_BOX.x + PANEL_BOX.w).toBeCloseTo(anchorX + PANEL_SCALE * (front.x + 273 - anchorX), 6);
     expect(PANEL_BOX.y).toBeCloseTo(anchorY + PANEL_SCALE * (front.y + 139 - anchorY), 1);
@@ -170,7 +171,7 @@ describe('HP M477 touch screen on the front view', () => {
 
   it('gives no part a hit box under the grown panel but its own keys', () => {
     for (const p of HPM477_DRAWING.parts!) {
-      if (p.id.startsWith('key-')) continue;
+      if (p.id.startsWith('mini-key-')) continue;
       for (const st of p.states) {
         const b = st.box;
         const under = b.x < PANEL_BOX.x + PANEL_BOX.w && PANEL_BOX.x < b.x + b.w
@@ -223,21 +224,31 @@ describe('HP M477 touch screen on the front view', () => {
       }
     });
 
-  it('puts the Back, Home and Help keys under the screen on the front panel, each sending its key', async () => {
+  it('puts the Back, Home and Help keys under the screen on the front panel, each sending its key, and wins over the bin', async () => {
     const doAct = vi.fn();
     const v = await mount(port(RUNNING, doAct));
     try {
-      const panelFace = onFrontPanel({ x: 0, y: 0, ...model.views.panel });
-      for (const [id, key] of [['key-back', 'back'], ['key-home', 'home'], ['key-help', 'help']]) {
+      const ids = HPM477_DRAWING.parts!.map((p) => p.id);
+      const bin = HPM477_DRAWING.parts!.find((p) => p.id === 'bin')!.states[0].box;
+      const panelFace = PANEL_BOX;
+      for (const [id, key] of [['mini-key-back', 'back'], ['mini-key-home', 'home'], ['mini-key-help', 'help']]) {
         const part = HPM477_DRAWING.parts!.find((p) => p.id === id)!;
         const { box } = part.states[0];
         expect(box.y).toBeGreaterThan(FRONT_SCREEN.y + FRONT_SCREEN.h);
         expect(box.x >= panelFace.x && box.x + box.w <= panelFace.x + panelFace.w).toBe(true);
+        expect(box.x >= PANEL_CLOSE_UP.x && box.x + box.w <= PANEL_CLOSE_UP.x + PANEL_CLOSE_UP.w).toBe(true);
+        // the export's `over: ["bin"]`: painted after the bin (later = on top),
+        // and no hit box of the bin lies under the key
+        expect(ids.indexOf(id)).toBeGreaterThan(ids.indexOf('bin'));
+        const overlap = box.x < bin.x + bin.w && bin.x < box.x + box.w && box.y < bin.y + bin.h && bin.y < box.y + box.h;
+        expect(overlap, `${id} vs bin`).toBe(false);
         const input = v.root.findByProps({ 'data-part': id }).findByType('input');
         expect(input.props['aria-label']).toMatch(/key$/);
         await act(() => input.props.onClick());
         expect(doAct).toHaveBeenLastCalledWith({ call: 'key', body: { key } });
       }
+      expect(doAct).not.toHaveBeenCalledWith(expect.objectContaining({ call: 'take' }));
+      expect(ids).not.toContain('key-back');
       expect(v.root.findAllByProps({ 'data-testid': 'm477-front-keys' })).toHaveLength(1);
     } finally {
       await act(() => v.unmount());

@@ -33,7 +33,7 @@ describe('HP M477 device drawing', () => {
   it('keeps every part state inside the view box and names a call of the model', () => {
     const { parts = [], viewBox } = HPM477_DRAWING;
     expect(parts.map((p) => p.id).sort()).toEqual(
-      model.controls.filter((c) => c.kind !== 'screen').map((c) => c.id).sort());
+      model.controls.filter((c) => c.kind !== 'screen' && c.view !== 'panel').map((c) => c.id).sort());
     // every printer feature is every invited visitor's: the power button too
     expect(parts.some((p) => p.id === 'power')).toBe(true);
     for (const p of parts) {
