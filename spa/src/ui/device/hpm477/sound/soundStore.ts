@@ -93,7 +93,8 @@ export function createM477Sound({ base, fetchFn }: { base: string; fetchFn?: typ
           cursor = ans.seq;
         } else {
           const answeredAt = ctx.currentTime;
-          model.feed(ans.events.map((e) => ({ at: playAt(e, ans.now, answeredAt), e })), answeredAt);
+          const timed = ans.events.map((e) => ({ at: playAt(e, ans.now, answeredAt), e }));
+          model.feed(timed.sort((a, b) => a.at - b.at), answeredAt);  // a /TOP is dated ahead of its burst
           cursor = ans.seq;
         }
       }

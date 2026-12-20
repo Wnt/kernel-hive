@@ -72,6 +72,7 @@ IDLE_STOP = 45.0
 RING = 256
 READ_CAP = 256 << 10
 LINE_CAP = 64 << 10
+TOP_AHEAD_MAX = 1.5  # seconds an engine /TOP may be dated after the read that saw it
 FEED_MAX_STEP = 2  # sheets the ADF can feed between two state reads
 _STATION = re.compile(r"[a-z0-9][a-z0-9-]{0,40}\Z")
 
@@ -114,6 +115,9 @@ def _engine_record(r: dict) -> list[tuple[str, dict, int | None]]:
         f = dict(slot)
         if ev == "delivered" and type(r.get("sides")) is int:
             f["sides"] = r["sides"]
+        if ev == "top" and vns is not None and type(r.get("top_at")) is int and r["top_at"] > vns:
+            # Logged at the pick with the time the sheet WILL reach the drum: date it ahead.
+            f["_ahead"] = min(TOP_AHEAD_MAX, (r["top_at"] - vns) / 1e9)
         return [(_PAGE[ev], f, vns)]
     if d == "jam":
         if ev in ("door-open", "door-closed") and isinstance(r.get("door"), str):
@@ -238,7 +242,7 @@ class Tracker:
                 t = now
                 if vns is not None and last_vns is not None:
                     t = max(self.last_read, now - (last_vns - vns) / 1e9)
-                self._add(kind, fields, t)
+                self._add(kind, fields, t + fields.pop("_ahead", 0.0))
 
     def read_state(self):
         now = self.clock()

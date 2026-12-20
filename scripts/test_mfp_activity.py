@@ -94,6 +94,7 @@ class TrackerTests(unittest.TestCase):
         self.assertEqual([e["seq"] for e in evs], list(range(1, 8)))
         self.assertEqual(evs[0]["t"], t1)
         self.assertEqual(evs[2]["slot"], 3)
+        self.assertAlmostEqual(evs[3]["t"], t1 + 1.0, places=3)  # /TOP: top_at is 1 s of vns after the pick
         self.assertEqual(evs[5]["sides"], 1)
         # inside one burst: spread back by vns, never before the previous read
         self.assertEqual(evs[-1]["t"], self.clock.t)
