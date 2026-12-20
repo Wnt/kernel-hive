@@ -29,6 +29,7 @@ export const XK = {
   Next: 0xff56,
   End: 0xff57,
   Begin: 0xff58,
+  Print: 0xff61,
   Insert: 0xff63,
   Menu: 0xff67,
   Num_Lock: 0xff7f,
@@ -95,6 +96,7 @@ export function keysymFromKeyboardEvent(e: {
     case 'NumLock': return XK.Num_Lock;
     case 'ScrollLock': return XK.Scroll_Lock;
     case 'Pause': return XK.Pause;
+    case 'PrintScreen': return XK.Print;
     case 'ContextMenu': return XK.Menu;
     case 'Shift': return loc === LOC_RIGHT ? XK.Shift_R : XK.Shift_L;
     case 'Control': return loc === LOC_RIGHT ? XK.Control_R : XK.Control_L;

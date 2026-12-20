@@ -12,15 +12,50 @@ import {
   tap, latch, macro, ch, dn, up, press, F, fkeyRow, CBM_C, chord, ctrlChar,
   ARROWS, CAD, NAV, MODS, ALT_TAB, ALT_F4, ctrlEsc, XF86_HOMEPAGE,
 } from './keyboardProfiles';
+import { EDIT_NAV, prtsc, SCRLK, PAUSE, BREAK, ALT_PRTSC, withoutPause } from './pcSpecialKeys';
 
 export type PcFamily =
   | 'generic' | 'linux-tty' | 'windows' | 'win3x' | 'dos' | 'os2' | 'xenix'
   | 'suncde' | 'plan9' | 'android' | 'c64' | 'plus4' | 'c128'
   | 'pet' | 'petbusiness' | 'zx81' | 'dragon' | 'its' | 'bsd-tty' | 'tn3270'
-  | 'multics';
+  | 'multics' | 'pc' | 'windows-es40' | 'dos-xt';
+
+// Windows 95 onward. Print Screen copies the whole screen to the clipboard and
+// Alt+PrtSc the active window — Paint's Edit → Paste shows either. The Win and
+// Menu keys ride the base row: the Win key arrived with Windows 95.
+const WINDOWS: KeyboardProfile = {
+  family: 'windows',
+  rows: [NAV, [...MODS, tap('win', 'Win', XK.Super_L, { hint: 'Windows key — the Start menu' }), tap('menu', 'Menu', XK.Menu, { hint: 'Menu key — the context menu' })]],
+  moreRows: [
+    [ALT_TAB, ALT_F4, ctrlEsc('Start menu'), ALT_PRTSC],
+    [prtsc('Print Screen — copies the whole screen to the clipboard'), SCRLK, PAUSE, BREAK],
+    EDIT_NAV,
+    fkeyRow(1, 12),
+  ],
+};
+
+// DOS on an AT-class machine. No Print Screen: DOS sends the screen to LPT1,
+// and there is no printer to wait for. Pause holds a scrolling DIR; Ctrl+Break
+// stops a batch file or a BASIC program.
+const DOS: KeyboardProfile = {
+  family: 'dos',
+  // No modifier row in the base rows here, so C-A-D leads the F-key row (and
+  // MODS in moreRows drops it, or the id would collide within the profile).
+  rows: [NAV, [CAD, ...fkeyRow(1, 10)]],
+  moreRows: [MODS.filter((d) => d.id !== 'cad'), EDIT_NAV, [...fkeyRow(11, 12), SCRLK, PAUSE, BREAK]],
+};
 
 export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
   generic: { family: 'generic', rows: [NAV, MODS], moreRows: [fkeyRow(1, 12)] },
+
+  // The generic rows on PC hardware (x86 Unix, BeOS/Haiku, the hobby OSes):
+  // plus the edit cluster and Print Screen, which BeOS, Haiku, GNOME and KDE
+  // bind to a screenshot. No Win key: these desktops do not give it a job.
+  pc: {
+    family: 'pc',
+    rows: [NAV, MODS],
+    moreRows: [[...EDIT_NAV, prtsc('Print Screen')], fkeyRow(1, 12)],
+  },
 
   'linux-tty': {
     family: 'linux-tty',
@@ -32,6 +67,7 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
         ctrlChar('ctrl-z', '^Z', 'z', 'Suspend'),
         ch('|'), ch('-'), ch('/'),
       ],
+      EDIT_NAV,
       fkeyRow(1, 12),
     ],
   },
@@ -136,8 +172,8 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
   // streamhost/stations/mvs38/nspawn-inner.sh, so the two ends are one
   // contract. The keysyms are chosen from what guestQuirks.keysymToScancode
   // can actually resolve — XK_Pause, the key a desktop tn3270 client would use
-  // for Clear, is NOT in that table and would have shipped a silently dead
-  // button, so Clear rides Alt+C instead.
+  // for Clear, was NOT in that table when this keymap was cut, so Clear rides
+  // Alt+C; the x3270 keymap is the contract now, and Alt+C stays.
   tn3270: {
     family: 'tn3270',
     rows: [
@@ -258,30 +294,32 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
         ctrlChar('ctrl-z', '^Z', 'z', 'Suspend'),
         ch('|'), ch('-'), ch('/'),
       ],
+      EDIT_NAV,
       fkeyRow(1, 12),
     ],
   },
 
-  windows: {
-    family: 'windows',
-    rows: [NAV, [...MODS, tap('win', 'Win', XK.Super_L, { hint: 'Windows key' }), tap('menu', 'Menu', XK.Menu)]],
-    moreRows: [[ALT_TAB, ALT_F4, ctrlEsc('Start menu')], fkeyRow(1, 12)],
-  },
+  windows: WINDOWS,
+  // w2kalpha: es40's ctlsock has no Pause key, so no Pause and no Break.
+  'windows-es40': withoutPause(WINDOWS, 'windows-es40'),
 
-  // Windows 3.11 — no Win/Menu key existed; Ctrl+Esc opens the Task List.
+  // Windows 3.x — no Win/Menu key existed; Ctrl+Esc opens the Task List. Print
+  // Screen and Alt+PrtSc copy to the Clipboard exactly as they do on Win95.
   win3x: {
     family: 'win3x',
     rows: [NAV, MODS],
-    moreRows: [[ctrlEsc('Task List'), ALT_TAB, ALT_F4], fkeyRow(1, 12)],
+    moreRows: [
+      [ctrlEsc('Task List'), ALT_TAB, ALT_F4, ALT_PRTSC],
+      [prtsc('Print Screen — copies the whole screen to the Clipboard'), SCRLK, PAUSE, BREAK],
+      EDIT_NAV,
+      fkeyRow(1, 12),
+    ],
   },
 
-  dos: {
-    family: 'dos',
-    // No modifier row in the base rows here, so C-A-D leads the F-key row (and
-    // MODS in moreRows drops it, or the id would collide within the profile).
-    rows: [NAV, [CAD, ...fkeyRow(1, 10)]],
-    moreRows: [MODS.filter((d) => d.id !== 'cad'), fkeyRow(11, 12)],
-  },
+  dos: DOS,
+  // vision (Visi On, 1983): the PC/XT's 83-key keyboard had no Pause key, and
+  // the x11test path PCE reads has no Pause row either.
+  'dos-xt': withoutPause(DOS, 'dos-xt'),
 
   os2: {
     family: 'os2',
@@ -291,6 +329,9 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
       // Alt+F10 maximize) — label it as what it does. The system menu is
       // Alt+Space; ship it only after a live-station verification pass.
       [ctrlEsc('Window List'), ALT_F4, chord('alt-f10', 'Maximize', XK.Alt_L, F(10), 'Alt+F10 — maximize window')],
+      // No Print Screen: OS/2 sends it to the printer, and there is none.
+      [SCRLK, PAUSE, BREAK],
+      EDIT_NAV,
       fkeyRow(1, 12),
     ],
   },

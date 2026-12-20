@@ -126,7 +126,9 @@ describe('per-family guardrails', () => {
   // now, so a profile that has it must show it without a detour. moreRows is a
   // detour — landscape hides those rows outright.
   it('every PC-style profile carries C-A-D in an always-visible base row', () => {
-    const PC: Family[] = ['generic', 'linux-tty', 'windows', 'win3x', 'dos', 'os2', 'suncde'];
+    const PC: Family[] = [
+      'generic', 'pc', 'linux-tty', 'windows', 'windows-es40', 'win3x', 'dos', 'dos-xt', 'os2', 'suncde',
+    ];
     for (const family of PC) {
       const p = PROFILES[family];
       expect(p.rows.flat().some((d) => d.id === 'cad'), `${family}: C-A-D missing from the base rows`).toBe(true);

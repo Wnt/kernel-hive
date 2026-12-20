@@ -17,9 +17,10 @@
 //      SunPaste 0x1005ff75→0x65, SunCut 0x1005ff76→0xE03C, XK_Find 0xff68→
 //      0xE041, XK_Help 0xff6a→0xE075) — until then suncde ships CDE-safe
 //      Ctrl-combo equivalents (v1);
-//    - T3 atarist: Help (XK_Print 0xff61→0xE037 candidate — needs the new
-//      KEYSYM_TO_SCANCODE row; the running hatari 2.4.1's own manual documents
-//      Print Screen → ST HELP, so only the client row is missing). Undo is
+//    - T3 atarist: Help (XK_Print 0xff61→0xE037 — the KEYSYM_TO_SCANCODE row
+//      exists now, for the PC profiles' PrtSc; the running hatari 2.4.1's own
+//      manual documents Print Screen → ST HELP, so only an end-to-end check on
+//      the station stands between it and the atarist profile). Undo is
 //      VERIFIED 2026-07-17 on the live station: the running hatari 2.4.1 (ps-
 //      checked invocation, no --keymap / no hatari.cfg override) documents
 //      Scroll Lock → ST UNDO, and an evdev capture on the station confirmed the
@@ -44,7 +45,7 @@ export type Family =
   | 'zxspectrum' | 'atari800xl' | 'zx81' | 'dragon' | 'kc854' | 'sinclairql'
   | 'bbcmicro' | 'armeval' | 'alto' | 'xerox-dwarf' | 'xerox-star'
   | 'classicmac' | 'classicmac128' | 'applegs' | 'its' | 'bsd-tty' | 'tn3270'
-  | 'multics' | 'nokia9300';
+  | 'multics' | 'nokia9300' | 'pc' | 'windows-es40' | 'dos-xt';
 
 // ---- row builders ---------------------------------------------------------
 
@@ -272,11 +273,11 @@ export const OS_FAMILY: Record<string, Family> = {
   // ASCII typewriter layout — arrows, Ctrl, Caps Lock, a numeric keypad —
   // with nothing a PC keyboard lacks, so no dedicated family is needed.
   cpm22: 'generic',
-  helenos: 'generic', serenityos: 'generic', sculpt: 'generic', toaruos: 'generic', kolibrios: 'generic',
-  tinycore: 'generic', redstar2: 'generic',
-  debian22: 'generic', // Debian 2.2 potato: GNOME 1.0 on XFree86 3.3.6 — X11 generic, no OS-level chord set
-  redstar3: 'generic', postmarketos: 'generic',
-  sailfishos: 'generic', templeos: 'generic', qnx: 'generic', haiku: 'generic',
+  helenos: 'pc', serenityos: 'pc', sculpt: 'pc', toaruos: 'pc', kolibrios: 'pc',
+  tinycore: 'pc', redstar2: 'pc',
+  debian22: 'pc', // Debian 2.2 potato: GNOME 1.0 on XFree86 3.3.6 — X11 generic, no OS-level chord set
+  redstar3: 'pc', postmarketos: 'generic',
+  sailfishos: 'generic', templeos: 'pc', qnx: 'pc', haiku: 'pc',
   // palmos: a PalmPilot has no keyboard at all — text is Graffiti
   // handwriting on the silkscreen, and the driver's seven hardware buttons
   // are not usefully reachable (palm.cpp wires the CPU's port-D inputs to
@@ -288,11 +289,11 @@ export const OS_FAMILY: Record<string, Family> = {
   // plane; deviceRegistry.ts keys the drawing on the station id, not on this
   // family, so 'generic' only satisfies the every-tile coverage rule.
   hpm477: 'generic',
-  beos: 'generic',
-  chokanji: 'generic', // 超漢字 / B-right/V (BTRON3) — menu-driven, Japanese-IME desktop; no PC chord set to profile
+  beos: 'pc',
+  chokanji: 'pc', // 超漢字 / B-right/V (BTRON3) — menu-driven, Japanese-IME desktop; no PC chord set to profile
   newsos: 'generic', // NEWS-OS 4.1R: sxdm login + twm/xterm — no shell chord set to profile
   openvms: 'generic',
-  ubuntu: 'generic', // Ubuntu 4.10 live CD, GNOME 2.8 — Alt+F2 Run dialog; no shell chord set to profile
+  ubuntu: 'pc', // Ubuntu 4.10 live CD, GNOME 2.8 — Alt+F2 Run dialog; no shell chord set to profile
   alpine: 'linux-tty',
   // Minix 2.0.4: an 80x25 console at a root ash prompt with no pointer and no X.
   // The linux-tty rows are exactly the vocabulary a visitor needs to walk /usr/src
@@ -326,12 +327,12 @@ export const OS_FAMILY: Record<string, Family> = {
   // and ^C suspends into a new command level instead of cancelling. A visitor
   // given the BSD row would have no working way to correct a typo.
   multics: 'multics',
-  suse64: 'generic', // KDE 1.1.2 with a konsole open — the generic Unix rows are what a visitor types into
+  suse64: 'pc', // KDE 1.1.2 with a konsole open — the generic Unix rows are what a visitor types into
   win95: 'windows', win98se: 'windows', win2000: 'windows', winxp: 'windows', reactos: 'windows',
   magiccap: 'windows', // Magic Cap for Windows (build 327) runs inside a win98se-class guest shell
   nt4: 'windows', // Explorer shell — Win95-era shortcuts apply
   win11: 'windows', // Same Explorer shortcut family; Fluent chrome, not new chords
-  w2kalpha: 'windows', // W2K RC2 on Alpha — the same NT 5.0 Explorer shell as win2000
+  w2kalpha: 'windows-es40', // W2K RC2 on Alpha — the same NT 5.0 Explorer shell as win2000
   hpuxvue: 'suncde', // HP VUE — the Motif desktop CDE was built from; the CDE chord set (F1 Help, edit chords) is VUE's too
   aix432: 'suncde', // AIX 4.3.3 runs CDE itself — the same Motif chord set VUE gave it
   sunos414: 'generic', // OpenWindows/OPEN LOOK, not CDE — cut/copy/paste are the Sun
@@ -365,7 +366,7 @@ export const OS_FAMILY: Record<string, Family> = {
   // and takes the desktop away with no Filer left to restart it. What a visitor
   // can actually use is Terminal.app over a FreeBSD 15 userland with zsh, which
   // is what the generic Unix rows are for. Revisit if the Filer ever ships.
-  ravynos: 'generic',
+  ravynos: 'pc',
   win311: 'win3x', nt351: 'win3x', // NT 3.51 runs the Program Manager shell
   amstradcpc: 'generic',
   mpf2: 'generic', // BASIC prompt only; no shell chords to profile
@@ -399,22 +400,22 @@ export const OS_FAMILY: Record<string, Family> = {
   // almost completely and its own commands live on the mouse-driven strip along
   // the bottom (HELP CLOSE OPEN FULL FRAME OPTIONS TRANSFER STOP), not on chords.
   // The dos rows' Ctrl+Alt+Del is the honest common ground, as with pcgeos.
-  vision: 'dos',
-  openbsd: 'generic', // fvwm/xterm: plain X11 desktop, no OS-specific chord set
+  vision: 'dos-xt',
+  openbsd: 'pc', // fvwm/xterm: plain X11 desktop, no OS-specific chord set
   // Red Hat Linux 6.2: GNOME 1.0 under Enlightenment on XFree86 3.3.6, a US
   // PC keyboard. No GNOME-1-specific chord set worth a profile; the generic
   // Unix rows are the honest common ground, at the fleet's pacing floor.
-  redhat62: 'generic',
+  redhat62: 'pc',
   // PC-BSD 1.5.1 is KDE 3.5 on X.org: a standard PC-104 board, Alt+F1 for the
   // K menu, Alt+F2 run, Ctrl+Esc the process table. No dedicated KDE profile yet;
   // 'generic' is the honest PC-104 common ground.
-  pcbsd: 'generic',
+  pcbsd: 'pc',
   // NetBSD 1.4.1 under XFree86 3.3.3.1 / ctwm: an xterm, so the generic Unix rows.
-  netbsd14: 'generic',
+  netbsd14: 'pc',
   // FreeBSD 4.11 under KDE 3.3.2: a full 101-key PC board driving XFree86, but
   // KDE 3's chords (Alt+F2 run, Ctrl+Esc process table) are its own, so it takes
   // the generic Unix rows like netbsd14 until a KDE profile is worth writing.
-  freebsd411: 'generic',
+  freebsd411: 'pc',
   os2warp: 'os2',
   // OS/2 1.3 Presentation Manager: the same OS/2 chord set as Warp — a plain
   // 101-key PC board, Ctrl+Esc for the task list, Alt+Esc to cycle windows.
@@ -428,7 +429,7 @@ export const OS_FAMILY: Record<string, Family> = {
   ninefront: 'plan9',
   // Slackware 3.4: fvwm95 over XFree86 with xterm/bash — a PC keyboard driving
   // a Unix shell, so the generic Unix rows apply.
-  slackware: 'generic',
+  slackware: 'pc',
   // Apollo DN3500, Domain/OS SR10.4.1: the Display Manager's shell pad is a
   // Bourne shell, and the Apollo serial keyboard's shifted number row is the
   // only thing unusual about it (carried by keyboards.ts charMap, not this

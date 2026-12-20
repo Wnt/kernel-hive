@@ -54,7 +54,7 @@ export const CODE_TO_SCANCODE: Record<string, number> = {
   End: EXT | 0x4f, ArrowDown: EXT | 0x50, PageDown: EXT | 0x51,
   Insert: EXT | 0x52, Delete: EXT | 0x53,
   MetaLeft: EXT | 0x5b, MetaRight: EXT | 0x5c, ContextMenu: EXT | 0x5d,
-  PrintScreen: EXT | 0x37,
+  PrintScreen: EXT | 0x37, Pause: EXT | 0x46,
 };
 
 export function codeToScancode(code: string | undefined): number | null {
@@ -86,6 +86,14 @@ export const KEYSYM_TO_SCANCODE: Record<number, number> = {
   0xff67: EXT | 0x5d,    // Menu
   0xff7f: 0x45,          // Num_Lock
   0xff14: 0x46,          // Scroll_Lock
+  // Print Screen and Pause, as the enhanced keyboard's gray keys. The wire code
+  // is NOT the bytes the guest sees: QEMU folds 0xE037 to qnum 0xb7 (qcode
+  // `print`) and 0xE046 to 0xc6 (`pause`), and hw/input/ps2.c then emits each
+  // key's real multi-byte sequence for the modifiers held — E0 2A E0 37 bare,
+  // 0x54 (SysRq) under Alt, E1 1D 45 E1 9D C5 for Pause, E0 46 E0 C6 (Break)
+  // under Ctrl. So Alt+PrtSc and Ctrl+Break are honest chords of these two.
+  0xff61: EXT | 0x37,    // Print
+  0xff13: EXT | 0x46,    // Pause
   // XF86HomePage → "Browser Home" (KEY_HOMEPAGE in a Linux guest). Android's
   // launcher-HOME key: lab-verified 2026-07-17 on the live android station
   // (0xE047/KEY_HOME does NOT leave a foreground activity; 0xE032 navigates
