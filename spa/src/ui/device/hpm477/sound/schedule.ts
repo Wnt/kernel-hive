@@ -131,7 +131,6 @@ export class SoundModel {
     switch (e.kind) {
       case 'engine-start': this.run(at, now, e, true); break;
       case 'engine-stop': this.stopDrive(at, now, false, e); break;  // a jam/door already clunked
-      case 'reserve': this.run(at, now, e, false); break;
       case 'pick':
         this.run(at, now, e, false);
         if (e.slot != null) this.busy.add(e.slot);
@@ -169,7 +168,8 @@ export class SoundModel {
         this.timers.delete('carriage');
         if (this.carriage) { this.carriage = false; this.emit('carriage-stop', at, now, e, false); }
         break;
-      default: break;  // image-end, jam-clear, feeder-start/-stop (adf-feed sounds each sheet): no sound of their own
+      // reserve: a page booked in an engine slot moves nothing (a copy books it ~12 s before engine-start)
+      default: break;  // reserve, image-end, jam-clear, feeder-start/-stop (adf-feed sounds each sheet): no sound of their own
     }
   }
 }

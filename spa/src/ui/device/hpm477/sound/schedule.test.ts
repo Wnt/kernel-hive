@@ -101,10 +101,13 @@ describe('SoundModel', () => {
 
   it('scanner: the carriage moves as the scanner model says (a panel copy too), the feeder feeds sheets', () => {
     const m = new SoundModel();
-    // a copy from the glass, as the rig's front end listed it: carriage, then the engine, then the carriage home
-    live(m, [ev('carriage-start', 0), ev('carriage-stop', 4.2), ev('engine-start', 8.5), ev('pick', 8.5, { slot: 1 }),
-      ev('carriage-start', 11.4), ev('deliver', 16.1, { slot: 1 }), ev('carriage-stop', 17.2), ev('engine-stop', 20.1, { why: 'idle' })]);
+    // the rig's feed for a copy from the glass (2026-12-20, seconds from the reserve)
+    live(m, [ev('reserve', 0, { slot: 1 }), ev('carriage-start', 1.12), ev('carriage-stop', 7.57),
+      ev('engine-start', 12.81), ev('pick', 12.81, { slot: 1 }), ev('top', 13.81, { slot: 1 }),
+      ev('carriage-start', 16.37), ev('deliver', 20.02, { slot: 1 }), ev('release', 20.02, { slot: 1 }),
+      ev('carriage-stop', 20.3), ev('engine-stop', 24.02, { why: 'idle' })]);
     const c = cues(m, 1000).map(([x]) => x);
+    expect(c.slice(0, 4)).toEqual(['carriage-start', 'carriage-stop', 'relay', 'fan-start']);  // the reserve moves nothing
     expect(c.filter((x) => String(x).startsWith('carriage'))).toEqual(['carriage-start', 'carriage-stop', 'carriage-start', 'carriage-stop']);
     expect(c).toContain('motor-start');
     live(m, [ev('feeder-start', 30), ev('adf-feed', 31, { sheet: 1 }), ev('adf-feed', 34, { sheet: 2 }), ev('feeder-stop', 36)]);
