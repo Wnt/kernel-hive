@@ -202,7 +202,7 @@ The network routes were tried in order:
 ## The exec channel, and one trap inside it
 
 `labctl exec nextstep` reaches the kiosk, not the NeXT
-([`../../guests/nextstep.md`](../../guests/nextstep.md) §10). The NeXT's own
+([`../../guests/nextstep.md`](../../guests/nextstep.md) §8). The NeXT's own
 channel is telnet — `me` (no password) then `su` (no password) — driven by
 `nextstep-nstel.py`, which now takes `NSTEL_HOST`/`NSTEL_PORT` from the
 environment so the same client reaches the guest through Previous's SLIRP
