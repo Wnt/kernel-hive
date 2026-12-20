@@ -185,8 +185,8 @@
  },
  "ui": "other",
  "network": {
-  "status": "none",
-  "note": "NOT ON THE RETRONET YET, deliberately (rule 15). The plan (H6, needs emulator request E1): tap hpm477rn0 on vmbr-rn, DHCP-reserved 10.99.0.50 (claimed with kh-claim, rnip/10.99.0.50), guard chain HPM477RN-IN, the fleet-scheme MAC in the gitignored local.env as RN_HPM477_MAC (placeholder 02:00:00:00:00:32 in the repo), serving raw 9100, IPP 631, LPD 515 and HTTP 80 to retronet guests on a new `print` plane. Until rn-onboard.sh runs and the station is proven, there is no `retronet` block, no rn-tapnet.sh and no DHCP reservation, so rn-verify, facts_live, the fleet rollout and box-sync-pairs-retronet.sh have nothing to act on. On a bring-up rig the unit uses the emulator's own userspace segment, which needs no tap. See docs/guests/hpm477.md."
+  "status": "host-only",
+  "note": "The printer's NIC on the persistent tap hpm477rn0, owned by the static user hpemu and enslaved to the OFFLINE retronet bridge vmbr-rn (streamhost/stations/hpm477/rn-tapnet.sh, `up` from the launcher; QEMU opens it itself via the front end's `--net tap --tap hpm477rn0 --unit-addr 10.99.0.50`). DHCP-reserved 10.99.0.50/24 for the unit's own synthetic EEPROM MAC (real value only in the gitignored local.env as RN_HPM477_MAC), DNS 10.99.0.2, NO router option -> no default route; guard chain HPM477RN-IN drops what the printer starts toward labhost. It serves raw 9100, LPD 515, IPP 631 and HTTP 80/8080 to retronet guests on the `print` plane; labhost-initiated connections (the /mfp route's print, the front end's --unit-addr) are allowed. See docs/guests/hpm477.md."
  },
  "reset": {
   "stationDir": "hpm477",

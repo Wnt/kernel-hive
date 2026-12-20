@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 
 HOOK = Path(__file__).resolve().parent.parent / ".claude" / "hooks" / "kill_guard.py"
+sys.dont_write_bytecode = True  # importing the hook must not leave .claude/hooks/__pycache__
 _spec = importlib.util.spec_from_file_location("kill_guard", HOOK)
 kg = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(kg)
