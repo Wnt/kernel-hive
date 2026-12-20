@@ -177,8 +177,8 @@
  },
  "emulator": {
   "family": "QEMU",
-  "version": "11.1.4 + the emulator project's patch series 0001-0136 (main25)",
-  "source": "the HP M477 emulator project (box-local, never in this repo): built on CT950 as tools/out/qemu-main25/build/qemu-system-arm; the station runs a box-local package of it (emulator request E2). The ONE combination is this binary + HP firmware build 20201022 + seed unit m477; move any of the three only as a deliberate re-pin (docs/guests/hpm477.md)",
+  "version": "11.1.4 (tarball sha256 2ec793f6eb71425797906837e05f7539df2ba580810d5bcfcbb06f2dc9b07458) + the emulator project's patch series 0001-0136, main25 (concatenated sha256 b1f9eba1f561c4e14c7a3abc629a517a883f9a1b0c7ec29ff3e10604eea23131)",
+  "source": "built ON labhost by scripts/provision/build-hpm477-qemu.sh from the pinned tarball + patch digest; box-local package /opt/hpemu-main25, binary sha256 3c834320cd543b726bfc85a89f2ae97b7cab35ac21d0a601ff652d143453c96c (pin confirmed by the emulator project 2026-12-20; their CT950 build 8e43dd92... is a dev build, never this one). The ONE combination is this binary + HP firmware build 20201022 + seed unit m477; move any of the three only as a deliberate re-pin (docs/guests/hpm477.md)",
   "driver": "hp-neptune (TCG, 1 vCPU) with -device usb-bcm43143,port=1 -global hp-neptune-faxspi.gpio-in=2; firmware 20201022; seed unit m477 (English, Finland, self-managed)"
  },
  "ui": "other",
