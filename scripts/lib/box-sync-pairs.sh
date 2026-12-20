@@ -202,7 +202,7 @@ box_sync_load_pairs() {
   # reason it exists.
   for name in clientcmd.sh osgallery-https-server.py reset-tile.sh install-https-service.sh \
     config.py clientip.py geo.py static_files.py webrtc.py clientlog.py clientcmd.py restore.py signal_route.py \
-    usage.py walkin_plane.py mfp_route.py print_activity_route.py deploy_hint.py analytics.py probes.py linecov.py telemetry_routes.py telemetry_stores.py traces.py traces_schema.py traces_policy.py traces_otlp.py otlp_resource.py telemetry_paths.py tracecontext.py \
+    usage.py walkin_plane.py mfp_route.py mfp_activity.py print_activity_route.py deploy_hint.py analytics.py probes.py linecov.py telemetry_routes.py telemetry_stores.py traces.py traces_schema.py traces_policy.py traces_otlp.py otlp_resource.py telemetry_paths.py tracecontext.py \
     tracing.py tracing_http.py \
     logs.py logs_schema.py logs_otlp.py logs_read.py logsink.py \
     vitals.py vitals_schema.py vitals_otlp.py vitals_read.py; do
@@ -340,9 +340,10 @@ box_sync_load_pairs() {
   box_sync_add_pair nt4-icq-nudge-timer scripts/retronet/nt4-icq-nudge.timer /etc/systemd/system/nt4-icq-nudge.timer exact repo daemon-reload
   # hpm477 print activity (labhost): which retronet station is printing, read off
   # the printer's tap; the HTTPS server's /print-activity route serves it to the
-  # station page's "Printing on the HP M477" notice. See docs/guests/hpm477.md.
+  # station page's "Printing on the HP M477" notice; + the launcher's sourced checkpoint.sh.
   box_sync_add_pair hpm477-print-activity scripts/retronet/hpm477_print_activity.py /usr/local/sbin/hpm477-print-activity.py exact repo
   box_sync_add_pair hpm477-print-activity-unit scripts/retronet/hpm477-print-activity.service /etc/systemd/system/hpm477-print-activity.service exact repo daemon-reload
+  box_sync_add_pair hpm477-checkpoint streamhost/stations/hpm477/checkpoint.sh "$BOX_ROOT/stations/hpm477/checkpoint.sh" exact repo
   # win2000 retronet: same shape as win98se — its bridge-tap lifecycle helper and
   # its own ICQ presence healer (the timer/nudge is per-station, targeting the
   box_sync_add_pair win2000-icq-nudge scripts/retronet/win2000-icq-nudge.py /usr/local/sbin/win2000-icq-nudge.py exact repo

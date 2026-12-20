@@ -1,0 +1,9 @@
+# W9XPRN script (streamhost/guest-agents/win9x/w9xprn.c): the HP M477 queue on win98se.
+# The DLLs named here are already in C:\WINDOWS\SYSTEM (install.sh) and PORT.REG
+# is already imported, so HPTCPMON.DLL finds its port when it loads.
+addmon "PostScript Language Monitor" PSMON.DLL
+addmon "HP Standard TCP/IP Port" HPTCPMON.DLL
+adddrv "HP Color LaserJet 5/5M PS" PSCRIPT.DRV HPCLJ5V2.SPD PSCRIPT.DRV PSCRIPT.HLP "PostScript Language Monitor" HPCLJ5V2.SPD,PSCRIPT.DRV,PSCRIPT.HLP,PSCRIPT.INI,TESTPS.TXT,APPLE380.SPD,FONTS.MFM,ICONLIB.DLL,PSMON.DLL
+addprn "HP M477" IP_10.99.0.50 "HP Color LaserJet 5/5M PS"
+default "HP M477" PSCRIPT.DRV IP_10.99.0.50
+list

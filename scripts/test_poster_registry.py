@@ -296,3 +296,51 @@ class LoadGalleryDirectTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PosterTableTest(unittest.TestCase):
+    """Pipe tables in poster prose (a machine's spec sheet)."""
+
+    def parse(self, body: str):
+        from poster_registry import parse_markdown
+
+        return parse_markdown(body, Path("t.md"))
+
+    def test_table_becomes_one_block_with_inline_cells(self):
+        blocks = self.parse(
+            "Intro.\n\n| Part | Detail |\n|---|:---|\n| **CPU** | ARM, 1200 MHz |\n| RAM | 256 MB |\n\nAfter.\n"
+        )
+        self.assertEqual([b["kind"] for b in blocks], ["paragraph", "table", "paragraph"])
+        table = blocks[1]
+        self.assertEqual(table["header"], [[{"kind": "text", "text": "Part"}], [{"kind": "text", "text": "Detail"}]])
+        self.assertEqual(len(table["rows"]), 2)
+        self.assertEqual(table["rows"][0][0], [{"kind": "strong", "children": [{"kind": "text", "text": "CPU"}]}])
+        self.assertEqual(table["rows"][1][1], [{"kind": "text", "text": "256 MB"}])
+
+    def test_table_at_end_of_body_is_flushed(self):
+        blocks = self.parse("| A | B |\n|---|---|\n| 1 | 2 |")
+        self.assertEqual(blocks[-1]["kind"], "table")
+
+    def test_rejects_missing_separator(self):
+        with self.assertRaises(PosterError):
+            self.parse("| A | B |\n| 1 | 2 |\n| 3 | 4 |\n")
+
+    def test_rejects_ragged_row(self):
+        with self.assertRaises(PosterError):
+            self.parse("| A | B |\n|---|---|\n| 1 | 2 | 3 |\n")
+
+    def test_rejects_empty_cell(self):
+        with self.assertRaises(PosterError):
+            self.parse("| A | B |\n|---|---|\n| 1 |  |\n")
+
+    def test_rejects_header_only(self):
+        with self.assertRaises(PosterError):
+            self.parse("| A | B |\n|---|---|\n")
+
+    def test_rejects_text_glued_to_a_table(self):
+        with self.assertRaises(PosterError):
+            self.parse("| A | B |\n|---|---|\n| 1 | 2 |\nmore text\n")
+
+    def test_rejects_unsafe_link_in_cell(self):
+        with self.assertRaises(PosterError):
+            self.parse("| A | B |\n|---|---|\n| 1 | [x](javascript:alert(1)) |\n")

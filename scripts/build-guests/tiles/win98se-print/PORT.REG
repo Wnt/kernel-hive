@@ -1,0 +1,18 @@
+REGEDIT4
+
+[HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\Print\Monitors\HP Standard TCP/IP Port\Ports]
+"StatusUpdateInterval"=dword:00000004
+"StatusUpdateEnabled"=dword:00000001
+
+[HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\Print\Monitors\HP Standard TCP/IP Port\Ports\IP_10.99.0.50]
+"Protocol"=dword:00000001
+"Version"=dword:00000001
+"HostName"=""
+"IPAddress"="10.99.0.50"
+"HWAddress"=""
+"PortNumber"=dword:0000238c
+"SNMP Community"="public"
+"SNMP Enabled"=dword:00000001
+"SNMP Index"=dword:00000001
+"NetworkTimeout"=dword:0000005a
+

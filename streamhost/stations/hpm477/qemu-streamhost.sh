@@ -7,7 +7,7 @@
 #
 # THE BINARY IS NOT pve-qemu, AND QEMU IS NOT STARTED HERE DIRECTLY. The
 # printer is the emulator project's patched QEMU 11.1.4 (machine hp-neptune,
-# TCG, one vCPU, patches 0001-0139: "main25" + E3) plus its Python peers: a NAND bridge, the
+# TCG, one vCPU, patches 0001-0140: "main25" + E3 + E4) plus its Python peers: a NAND bridge, the
 # print-engine peer, the page-image workers, a user-space L2 gateway, and the
 # operator front end (hw-emu/harness/live/ui/frontend.py) that owns them all
 # and serves the hardware-plane API (/api/touch, /api/door, ...) on loopback.
@@ -52,7 +52,8 @@
 #   gateway   (rigs) the emulator's own user-space segment: 10.47.7.x from a
 #             Python gateway that forwards the printer's services to
 #             127.0.0.1:$HPM477_PORT_BASE+port. Scan-to needs the gateway's
-#             host peers, so it only works in this mode.
+#             host peers, so it only works in this mode (the station's scan
+#             destinations are copy and scan-to-browser, which work on both).
 #
 # A rig runs this with HPM477_ID/HPM477_DIR/ports namespaced (docs/guests/hpm477.md).
 set -euo pipefail
@@ -64,7 +65,7 @@ case "$ID" in *[!a-z0-9-]* | '')
   ;;
 esac
 D="${HPM477_DIR:-/data/vms/streamhost/stations/$ID}"
-PKG="${HPM477_PKG:-/opt/hpemu-main25-e5}"
+PKG="${HPM477_PKG:-/opt/hpemu-main25-e4}"
 QEMU="${HPM477_QEMU:-$PKG/bin/qemu-system-arm}"
 SEED="${HPM477_SEED:-/data/vms/streamhost/assets/hpm477/seed/m477}"
 UI_PORT="${HPM477_UI_PORT:-31477}"
@@ -101,6 +102,8 @@ LAUNCHING="/run/kh-$ID.launching" # while it exists a front end that ends is not
 DOWN_LOG="/run/kh-$ID.down-restarts"
 DOWN_MAX="${HPM477_DOWN_MAX:-3}"              # station restarts after the unit went down by
 DOWN_WINDOW_S="${HPM477_DOWN_WINDOW_S:-1800}" # itself, at most this many in this window
+POWER_LOG="/run/kh-$ID.power-restarts"
+POWER_MAX="${HPM477_POWER_MAX:-30}" # station restarts after a power-off from the page, in DOWN_WINDOW_S
 SELF="$HERE/$(basename "${BASH_SOURCE[0]}")"
 
 stop() {
@@ -110,14 +113,22 @@ stop() {
 }
 
 # The emulator unit's ExecStopPost (as root): the front end ended with exit
-# status 3 = the unit went down by itself (QEMU died, a reset that cannot be done
-# in the process, more than four firmware resets in 30 min; station-4
-# --exit-on-down). The daemon stays attached to a dead QEMU and never re-attaches
-# by itself, so the STATION restarts: its ExecStartPre relaunches the unit (from
-# the checkpoint) and the new daemon attaches to it. At most DOWN_MAX times in
-# DOWN_WINDOW_S; past that the station is left as it is, loudly.
+# status 3 (--exit-on-down) = the unit is gone and this front end will not start
+# another QEMU. Two causes:
+#   - it went down by itself (QEMU died, a reset that cannot be done in the
+#     process, more than four firmware resets in 30 min; station-4): a CRASH,
+#     at most DOWN_MAX restarts in DOWN_WINDOW_S; past that the station is left
+#     as it is, loudly;
+#   - a visitor switched it off with the power button on the page (station-5:
+#     the power-off ends the front end with 3, so the station comes back on its
+#     own). Not a crash and never counted against DOWN_MAX; its own, looser cap
+#     POWER_MAX only stops a power-button loop. The front end's own log says
+#     which ("powered off from the page: ending the front end ...").
+# The daemon stays attached to a dead QEMU and never re-attaches by itself, so
+# the STATION restarts: its ExecStartPre relaunches the unit (from the
+# checkpoint) and the new daemon attaches to it.
 down_hook() {
-  local binds="$1" now n
+  local binds="$1" now n log="$DOWN_LOG" max="$DOWN_MAX" why="the unit went down by itself"
   [ "${EXIT_CODE:-}" = exited ] && [ "${EXIT_STATUS:-}" = 3 ] || exit 0
   if [ -e "$LAUNCHING" ]; then
     echo "hpm477 down-hook: the unit ended while the launcher runs (it handles that)" >&2
@@ -127,181 +138,26 @@ down_hook() {
     echo "hpm477 down-hook: the unit went down by itself; no station unit to restart" >&2
     exit 0
   }
+  # The front end's last word on why it ended (its log: "<time> <text>").
+  if grep -a 'ending the front end with exit status' "$STATE/unit/ui/front.log" 2>/dev/null | tail -n 1 |
+    grep -q 'powered off from the page'; then
+    log="$POWER_LOG" max="$POWER_MAX" why="a visitor switched it off from the page"
+  fi
   now="$(date +%s)"
-  touch "$DOWN_LOG"
-  n="$(awk -v t=$((now - DOWN_WINDOW_S)) '$1 >= t' "$DOWN_LOG" | wc -l)"
-  if [ "$n" -ge "$DOWN_MAX" ]; then
-    echo "hpm477 down-hook: START LIMIT: the unit went down $n times in ${DOWN_WINDOW_S}s; not restarting $binds (journalctl -u $SVC; $STATE/unit/live/supervisor.log)" >&2
+  touch "$log"
+  n="$(awk -v t=$((now - DOWN_WINDOW_S)) '$1 >= t' "$log" | wc -l)"
+  if [ "$n" -ge "$max" ]; then
+    echo "hpm477 down-hook: START LIMIT: $why $n times in ${DOWN_WINDOW_S}s; not restarting $binds (journalctl -u $SVC; $STATE/unit/live/supervisor.log)" >&2
     exit 0
   fi
-  echo "$now" >>"$DOWN_LOG"
-  echo "hpm477 down-hook: the unit went down by itself (exit 3): restarting $binds ($((n + 1)) of $DOWN_MAX in ${DOWN_WINDOW_S}s)" >&2
+  echo "$now" >>"$log"
+  echo "hpm477 down-hook: $why (exit 3): restarting $binds ($((n + 1)) of $max in ${DOWN_WINDOW_S}s, $(basename "$log"))" >&2
   systemctl restart --no-block "$binds"
   exit 0
 }
 
-# RECAPTURE: `qemu-streamhost.sh checkpoint` (as root, on labhost, the station's
-# own env: a rig sets its HPM477_* as for `start`). Redo it after EVERY re-pin
-# (binary, firmware, seed) and whenever --pace or a --qemu-arg device changes:
-# the launcher then cold-boots until it is done (it says so in the journal).
-#   1. cold-boots the station (COLD_NEXT; restarts $BINDS_TO, or `start` on a rig);
-#   2. waits for /api/state.responsive, presses Home, waits until the panel holds
-#      still, and REFUSES unless: power on, phase ready, responsive, no firmware
-#      reset, every door closed, tray 2 in, no jam, nothing in the paper path or
-#      being converted, the launcher's pace, and the panel equal to the home-screen
-#      reference "$CKPT.home.png" (box-local; on the first recapture the script
-#      saves the panel as "$CKPT.candidate.png" and stops: look at it, rename it);
-#   3. `live.py checkpoint` into the state dir (the unit pauses ~4.5 s), installs
-#      it as $CKPT (root:$RUN_USER, not world-readable) keeping the old one as
-#      $CKPT.prev, and restarts again to PROVE the resume (resumed_from = $CKPT,
-#      responsive). Not proven: the new one goes to $CKPT.failed and the old one
-#      comes back. Proven: $CKPT.prev is removed (rule 6: retire after proof).
-api() { curl -fsS -m 10 "http://127.0.0.1:$UI_PORT/api/$1" "${@:2}"; }
-restart_station() {
-  if [ -n "$BINDS_TO" ]; then
-    systemctl restart "$BINDS_TO"
-  else
-    "$SELF" start
-  fi
-}
-wait_responsive() { # $1 = timeout s
-  local r
-  for _ in $(seq 1 $(($1 / 2))); do
-    r="$(api state 2>/dev/null | python3 -c 'import json,sys; d=json.load(sys.stdin); print("%s %s" % (d.get("phase"), d.get("responsive")))' 2>/dev/null || true)"
-    [ "$r" = "ready True" ] && return 0
-    sleep 2
-  done
-  echo "checkpoint: not responsive after $1 s (phase/responsive: ${r:-none})" >&2
-  return 1
-}
-recapture() {
-  local ck_tmp="$STATE/ck.new" prev a b t
-  [ -n "$CKPT" ] || {
-    echo "checkpoint: HPM477_CHECKPOINT is empty for $ID" >&2
-    return 2
-  }
-  echo "checkpoint: cold-booting $ID" >&2
-  touch "$COLD_NEXT"
-  restart_station
-  wait_responsive 400 || return 1
-  if [ -n "$(python3 -c 'import json,sys
-d=json.load(open(sys.argv[1])); print(1 if d.get("resumed_from") else "")' "$STATE/unit/live/state.json")" ]; then
-    echo "checkpoint: the unit resumed instead of cold-booting; refusing" >&2
-    return 1
-  fi
-  api key -X POST -H 'Content-Type: application/json' -d '{"key":"home"}' >/dev/null
-  # Condition wait: two pictures of the panel 1 s apart are the same.
-  a=""
-  for _ in $(seq 1 30); do
-    sleep 1
-    b="$(api screen.png | sha256sum)"
-    [ "$a" = "$b" ] && break
-    a="$b"
-  done
-  api screen.png >"$STATE/ck-screen.png"
-  api state >"$STATE/ck-state.json"
-  python3 - "$STATE/ck-state.json" "$STATE/ck-screen.png" "$CKPT.home.png" "$PACE" <<'PYCHECK' || return 1
-import json, os, shutil, struct, sys, zlib
-
-def png_rgb(path):
-    """Decode an 8-bit RGB/RGBA PNG (what the front end and QEMU write) to rows of bytes."""
-    data = open(path, 'rb').read()
-    pos, idat, w = 8, b'', None
-    while pos < len(data):
-        n, typ = struct.unpack('>I4s', data[pos:pos + 8])
-        body = data[pos + 8:pos + 8 + n]
-        if typ == b'IHDR':
-            w, h, depth, ctype = struct.unpack('>IIBB', body[:10])
-            assert depth == 8 and ctype in (2, 6), 'PNG %s: depth %d colour type %d' % (path, depth, ctype)
-            bpp = 3 if ctype == 2 else 4
-        elif typ == b'IDAT':
-            idat += body
-        pos += 12 + n
-    raw, stride, rows, prev = zlib.decompress(idat), w * bpp, [], bytearray(w * bpp)
-    for y in range(h):
-        f, line = raw[y * (stride + 1)], bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
-        for i in range(stride):
-            a = line[i - bpp] if i >= bpp else 0
-            b, c = prev[i], (prev[i - bpp] if i >= bpp else 0)
-            if f == 1: line[i] = (line[i] + a) & 255
-            elif f == 2: line[i] = (line[i] + b) & 255
-            elif f == 3: line[i] = (line[i] + (a + b) // 2) & 255
-            elif f == 4:
-                p = a + b - c; pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
-                line[i] = (line[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
-        rows.append(bytes(line[j] for j in range(stride) if j % bpp < 3))
-        prev = line
-    return w, h, rows
-
-state_p, screen_p, ref_p, pace = sys.argv[1:5]
-d = json.load(open(state_p))
-hw, eng, pages, speed = d.get('hw') or {}, d.get('engine') or {}, d.get('pages') or {}, d.get('speed') or {}
-bad = []
-if d.get('power') != 'on' or d.get('phase') != 'ready' or d.get('responsive') is not True:
-    bad.append('power %s, phase %s, responsive %s' % (d.get('power'), d.get('phase'), d.get('responsive')))
-if d.get('reboots'):
-    bad.append('%s firmware resets in this power cycle' % d.get('reboots'))
-if any((hw.get('doors') or {}).values()) or hw.get('tray2_out'):
-    bad.append('a door is open or tray 2 is out: %s' % hw)
-if eng.get('jammed') or eng.get('stopped') or eng.get('stuck'):
-    bad.append('engine jammed/stopped/sheets stuck: %s' % {k: eng.get(k) for k in ('jammed', 'stopped', 'stuck')})
-if (eng.get('last') or [{}])[-1].get('event') == 'sheet-picked':
-    bad.append('a sheet is in the paper path (last engine event sheet-picked)')
-if pages.get('captured', 0) != pages.get('converted', 0) + pages.get('failed', 0):
-    bad.append('pages being converted: %s' % pages)
-if hw.get('pace') is not None or str(speed.get('pace')) != pace:
-    bad.append('pace %s (page %s), the launcher pins %s' % (speed.get('pace'), hw.get('pace'), pace))
-if not os.path.exists(ref_p):
-    cand = ref_p[:-len('.png')] + '.candidate.png'
-    shutil.copyfile(screen_p, cand)
-    bad.append('no home-screen reference %s: the panel now is saved as %s; look at it, and if it is the home '
-               'screen rename it to %s and run this again' % (ref_p, cand, ref_p))
-else:
-    w1, h1, r1 = png_rgb(screen_p)
-    w2, h2, r2 = png_rgb(ref_p)
-    if (w1, h1) != (w2, h2):
-        bad.append('panel %dx%d, reference %dx%d' % (w1, h1, w2, h2))
-    else:
-        diff = sum(1 for y in range(h1) for x in range(0, w1 * 3, 3) if r1[y][x:x + 3] != r2[y][x:x + 3])
-        if diff > w1 * h1 // 100:                  # 1 %: the status line may change, the screen may not
-            bad.append('the panel is not the home screen: %d of %d pixels differ from %s (now: %s)' % (
-                diff, w1 * h1, ref_p, screen_p))
-for b in bad:
-    print('checkpoint: REFUSED: ' + b, file=sys.stderr)
-sys.exit(1 if bad else 0)
-PYCHECK
-  rm -rf "$ck_tmp"
-  python3 -I "$PKG/hw-emu/harness/live/live.py" checkpoint --unit "$STATE/unit" --dir "$ck_tmp" || return 1
-  rm -rf "$CKPT.new"
-  cp -a "$ck_tmp" "$CKPT.new"
-  rm -rf "$ck_tmp"
-  chown -R "root:$RUN_USER" "$CKPT.new"
-  chmod -R u=rwX,g=rX,o= "$CKPT.new"
-  cp "$STATE/ck-screen.png" "$CKPT.new/screen-at-checkpoint.png"
-  prev=""
-  if [ -d "$CKPT" ]; then
-    rm -rf "$CKPT.prev"
-    mv "$CKPT" "$CKPT.prev"
-    prev="$CKPT.prev"
-  fi
-  mv "$CKPT.new" "$CKPT"
-  echo "checkpoint: installed $CKPT; proving the resume" >&2
-  t="$(date +%s)"
-  restart_station
-  if [ "$(python3 -c 'import json,sys
-d=json.load(open(sys.argv[1])); print((d.get("resumed_from") or {}).get("dir") or "")' "$STATE/unit/live/state.json" 2>/dev/null)" = "$CKPT" ] &&
-    wait_responsive 120; then
-    echo "checkpoint: PROVEN: resumed from $CKPT, responsive $(($(date +%s) - t)) s after the restart" >&2
-    rm -rf "$CKPT.prev"
-    return 0
-  fi
-  echo "checkpoint: the new checkpoint did NOT resume; it is kept as $CKPT.failed" >&2
-  rm -rf "$CKPT.failed"
-  mv "$CKPT" "$CKPT.failed"
-  [ -n "$prev" ] && mv "$prev" "$CKPT"
-  restart_station
-  return 1
-}
+# RECAPTURE: `qemu-streamhost.sh checkpoint` — checkpoint.sh beside this file
+# (sourced; it uses this file's variables). docs/guests/hpm477.md "Reset".
 
 case "${1:-start}" in
   stop)
@@ -316,6 +172,8 @@ case "${1:-start}" in
     down_hook "${2:-}"
     ;;
   checkpoint)
+    # shellcheck source=streamhost/stations/hpm477/checkpoint.sh
+    . "$HERE/checkpoint.sh"
     recapture
     exit $?
     ;;
@@ -404,17 +262,28 @@ props+=(-p "ExecStopPost=+/usr/bin/env HPM477_ID=$ID /bin/bash $SELF down-hook $
 # attached to all stay.
 # --no-respawn + --exit-on-down (station-4): the supervisor never starts a second
 # QEMU; when the unit goes down by itself the front end ends with status 3 and
-# down_hook restarts the station. A stop, SIGTERM or the page's power button end
-# with 0.
+# down_hook restarts the station. A stop or SIGTERM ends with 0; a power-off from
+# the page ends with 3 as well (station-5), and down_hook restarts the station.
 # --checkpointable (station-4): the engine model keeps its request log, so the
 # running unit can be checkpointed (`$0 checkpoint`). It changes nothing else.
 # --pace is FIXED here: a checkpoint resumes only at the pace it was made at (the
 # page's /api/pace is not routed to visitors, and the unit is fresh every launch).
+# --discard-on-stop (station-5): when the unit ends for good (stop, SIGTERM, a
+# power-off from the page, QEMU gone) QEMU is ended at once, with no flash settle
+# and no NAND/EEPROM write-back: every launch starts from the checkpoint or the
+# seed in a fresh unit dir anyway, so a Restore no longer waits on a clean
+# power-off of a unit it throws away.
+# The scanner (station-5, patch 0140): the feeder's sheets A4 long (the model's
+# default is Letter: the last 18 mm of an A4 document would not be scanned) and
+# the originals at the library's 150 dpi (else each one is resampled, 26 MB). A
+# checkpoint does NOT record -global values: it must be made with this same line.
+# The front end writes the documents into the unit dir (ui/originals, ui/feeder)
+# and QEMU (same user, under -sandbox) opens them when one is set.
 launch() {
   systemd-run --quiet --collect --unit "$SVC" "${props[@]}" \
     /usr/bin/python3 -I "$PKG/hw-emu/harness/live/ui/frontend.py" start --foreground --exit-on-down \
     --unit "$STATE/unit" --ui-port "$UI_PORT" --snmp-s 0 --pace "$PACE" --page-workers 2 --warm-reset \
-    --no-respawn --checkpointable "$@" \
+    --no-respawn --checkpointable --discard-on-stop "$@" \
     "${net_args[@]}" \
     --display dbus,p2p=on --qmp "$RT/qmp.sock" --qemu-pidfile "$RT/qemu.pid" \
     --sandbox "${HPM477_SANDBOX:-on,obsolete=deny,elevateprivileges=deny,spawn=deny,resourcecontrol=deny}" \
@@ -422,7 +291,9 @@ launch() {
     --qemu-arg=-device --qemu-arg=usb-bcm43143,port=1 \
     --qemu-arg=-global --qemu-arg=hp-neptune-faxspi.gpio-in=2 \
     --qemu-arg=-global --qemu-arg=hp-neptune-panel.abs-input=on \
-    --qemu-arg=-global --qemu-arg=hp-neptune-lcd.dirty-rows=on
+    --qemu-arg=-global --qemu-arg=hp-neptune-lcd.dirty-rows=on \
+    --qemu-arg=-global --qemu-arg=hp-neptune-scanmotor.adf-sheet-counts=18545 \
+    --qemu-arg=-global --qemu-arg=hp-neptune-scanpipe.original-dpi=150
   ln -sfn "$RT/qmp.sock" "$D/qmp.sock"
   ln -sfn "$RT/qemu.pid" "$D/qemu.pid"
 }

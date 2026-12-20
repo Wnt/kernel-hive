@@ -80,12 +80,54 @@ Two Win9x limits, both structural:
   DOS tools write most errors to stdout anyway.
 - **no `>` of your own.** The agent appends its own redirect, and `COMMAND.COM`
   gives the last redirection on the line to stdout, so a second `>` silently
-  swallows your output. Write to a file with a `.BAT` you deliver, or read
-  `C:\WNEXEC.OUT` back with a second command.
+  swallows your output. `echo x >> F` writes nothing to `F`. To put a file into
+  the guest, push it with `w9x-push.sh` (next section); to read one, `type` it.
 
 Launching a Windows GUI program works and returns immediately — Win9x's command
 interpreter hands a Win32 executable to the shell and does not wait. That is how
 the acceptance shot was taken (`labctl exec win98se "sol"`).
+
+## Pushing files in: `w9x-push.sh` (KFETCH)
+
+`streamhost/guest-agents/win9x/w9x-push.sh` copies host files into a running
+Win95/98 guest over this channel, with no dialog, no reboot and no disk change:
+
+```
+w9x-push.sh <exec-host> <exec-port> <serve> <guest-dir> <file>...
+  live retronet station:  w9x-push.sh 10.99.0.10 7788 ct:951:10.99.0.2:8099 'C:\DIR' f1 f2
+  sandbox clone (slirp):  w9x-push.sh 127.0.0.1 <hostfwd> local:127.0.0.1:<port>:<guestfwd-ip>:<guestfwd-port> 'C:\DIR' f1
+```
+
+`ct:` serves the files from the retronet gateway CT (pct push plus a
+`python3 -m http.server`, both removed when the push ends); `local:` serves on
+labhost for a clone whose launcher carries
+`guestfwd=tcp:<ip>:<port>-cmd:nc 127.0.0.1 <port>`. A guestfwd cannot use the
+slirp host address itself; pick a free one such as `.60`.
+
+How it gets a downloader into a guest that has none: the first push serves an
+HTA and runs `C:\WINDOWS\SYSTEM\MSHTA.EXE http://<ip>:<port>/KF.HTA` (full path:
+`SYSTEM` is not on the exec PATH). IE5's HTA host runs it with full trust and no
+prompt, and its `FileSystemObject` writes a DEBUG script; `debug < script` then
+writes `KFETCH.EXE` (`kfetch.c`, 5 KB, no C runtime, Winsock 1.1 HTTP/1.0 GET).
+Every file after that is one `KFETCH <ip> <port> /<NAME> <dest>`, about 1 s each.
+`KFETCH.EXE` stays in `C:\WINDOWS` so the next push skips the bootstrap; delete
+it before a recapture. Names go 8.3 and upper case; a file called `PRN.*` (or
+`CON`, `AUX`, `NUL`, `LPTn`, `COMn`) never lands, because DOS sends it to the
+device.
+
+### A program that talks to a Win9x system service must drop its std handles
+
+A console program launched through this channel inherits `C:\WNEXEC.OUT` as its
+stdout. If it starts a service process on first use, as the first spooler call
+in a session starts `SPOOL32.EXE`, that process inherits the handle and keeps
+the capture file open. Every later exec then returns empty output until the
+guest is reset. `w9xprn.c` (the printer installer, used by
+`scripts/build-guests/tiles/win98se-print/`) is therefore a GUI-subsystem
+program that closes its std handles first and logs to `C:\W9XPRN.LOG`. Two
+smaller traps: mingw-w64's C runtime startup printed nothing at all on Win98 SE,
+so both tools are built `-nostdlib` with their own entry point; and
+`AddMonitor` with a NULL environment fails with 1805 on Win98 SE, so pass
+`"Windows 4.0"`.
 
 ## The DOS-box wedge — the one hazard, and why the agent resets the display
 
@@ -188,6 +230,7 @@ has exec immediately.
 | repo path | live path | how |
 |---|---|---|
 | `streamhost/guest-agents/win9x/warpnet.c` | (source only) | `make win9x-exec` |
+| `streamhost/guest-agents/win9x/w9x-push.sh`, `kfetch.c`, `w9xprn.c` | (run from the repo on labhost) | built on demand by the push and by the recipe that uses them |
 | `streamhost/stations/win98se/qemu-streamhost.sh` | `/data/vms/streamhost/stations/win98se/qemu-streamhost.sh` | `box-deploy.sh --apply` |
 | `registry/stations/win98se.json` | labctl matrix | `box-deploy.sh --apply` then `labctl gen` |
 

@@ -7,6 +7,59 @@ was done on a namespaced copy of the Win95 station image in `/data/kvm9x-lab/` �
 live win95 station, its checkpoint `/data/gallery-guests/Win95/win95-osr2.qcow2`, VM 900/925,
 CT 110 and the Solaris dir were never touched.
 
+## Printing to hpm477 — win98se (2026-12-20, LIVE)
+
+win98se prints to [`hpm477`](hpm477.md), the retronet's emulated HP M477 at
+**10.99.0.50**. The checkpoint has one printer, **"HP M477"**, and it is the
+default. File → Print in Notepad, WordPad, Paint or IE sends straight to it,
+and the page lands in hpm477's output bin. Notepad prints with no dialog;
+WordPad's Print dialog shows "Default printer; Ready", Where `IP_10.99.0.50`.
+
+| | |
+|---|---|
+| Protocol | **RAW TCP 9100** through the **HP Standard TCP/IP Port** monitor (`HPTcpMon.dll`), port `IP_10.99.0.50`. The job is PJL `ENTER LANGUAGE = POSTSCRIPT` + PostScript level 2 from PSCRIPT.DRV 4.0. |
+| Driver | in-box **HP Color LaserJet 5/5M PS** (`MSPRINT3.INF` section `[HPCLJ5V2.SPD]`: `PSCRIPT.DRV`, `HPCLJ5V2.SPD`, `PSMON.DLL` and deps), taken from the guest's own CAB set, `C:\WINDOWS\OPTIONS\CABS`. |
+| Port monitor media | HP Standard Port Monitor for Windows 95/98, archive.org item `hpspm98_202310`, `hpspm98.exe`, md5 `a34dac4b51107fae8597732f461ec02c`. It is an InstallShield self-extractor; `7z x` gives the plain DLLs. |
+| Why not something else | Win98 has no in-box TCP/IP or LPR port monitor; "Microsoft TCP/IP Printing" is NT-only. The 1996 HP JetAdmin for Win95 speaks IPX only, and the Intel NetportExpress monitor talks only to its own print servers. |
+
+**Install** is scripted over the exec channel: no wizard, no reboot.
+[`scripts/build-guests/tiles/win98se-print/install.sh`](../../scripts/build-guests/tiles/win98se-print/install.sh)
+fetches and checks the media, pushes the monitor DLLs with
+[`w9x-push.sh`](../lab/retronet/EXEC-CHANNEL.md#pushing-files-in-w9x-pushsh-kfetch),
+runs `EXTRACT /A` for the driver files, and imports the port with
+`regedit /s PORT.REG`. It then runs `W9XPRN script STEPS.TXT` (`w9xprn.c`),
+which makes the same spooler calls the wizard does: `AddMonitor` ×2,
+`AddPrinterDriver` level 3, `AddPrinter` level 2, and WIN.INI
+`[windows] device=` with a `WM_WININICHANGE` broadcast. The spooler loads all
+of it live. Finally it deletes `C:\PRNSRC`, `KFETCH.EXE` and the log.
+
+1. `labctl reset win98se`, and hold a wake lease for the whole run.
+2. On labhost: `install.sh 10.99.0.10 7788 ct:951:10.99.0.2:8099`. This takes
+   about a minute. It ends with `HP M477  IP_10.99.0.50  HP Color LaserJet 5/5M PS  (default)`.
+3. Print from an app and check `curl -s 127.0.0.1:31477/api/pages`. Close the
+   app and the HiveBot greeting window.
+4. Recapture:
+   `CPG_SETTLE=20 CPG_DIRTY_CMD='labctl exec win98se "start notepad"' CPG_MASK="1420,66,166x206 ICQ 2001b contact list: follows the live presence of other stations" checkpoint-guard recapture win98se`.
+   The scene has no keyboard focus, so the guard needs the dirty command. The
+   contact list follows other stations' presence, so it needs the mask. With
+   both set, the restore proof was byte-identical.
+
+Proof (2026-12-20): WordPad printing `C:\WINDOWS\SUPPORT.TXT` landed as
+hpm477 page serial 11. After the recapture and `labctl reset`, Notepad's File →
+Print of the same file landed as serial 12, with Notepad's header and footer
+inside the page. The same recipe on a sandbox clone with the job captured off
+9100 gave a 15.7 KB job (`%!PS-Adobe-3.0`, `%%Creator: PSCRIPT.DRV Version 4.0`,
+`%%EOF`, PJL EOJ).
+
+Traps found on the way, all handled in the tools:
+- The exec channel cannot write files, since warpnet's own `>` wins. Hence the
+  mshta + DEBUG bootstrap in `w9x-push.sh`.
+- A console program that starts `SPOOL32.EXE` hands it the exec capture file,
+  and the channel goes silent until a reset. Hence `w9xprn` is a GUI program
+  that closes its std handles and logs to `C:\W9XPRN.LOG`.
+- `AddMonitor` with a NULL environment fails with 1805; pass `"Windows 4.0"`.
+- A script file named `PRN.TXT` goes to the printer device, not to disk.
+
 ## Win311 hi-res SHIPPED — vbesvga.drv on `-vga std` @ 1024×768×8 (2026-07-27, LIVE)
 
 The Cirrus hi-res paths below all failed the readable-glyph gate on QEMU 11 (text

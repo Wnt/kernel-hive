@@ -51,7 +51,10 @@ Poster frontmatter requires `title` and `subtitle`, accepts an optional `hero`,
 and accepts `images` entries with required `src`, `alt`, and `caption` plus an
 optional `credit`. Image paths must be same-origin `/posters/...` paths. The body
 supports `##`/`###` headings, paragraphs, `-` lists, `>` quotes, standalone
-Markdown images, and inline strong/emphasis/safe links. This constrained format
+Markdown images, pipe tables (a header row, a `|---|---|` separator, then rows
+with the same cell count and no empty cell; the first column renders as a row
+header, so a machine's spec sheet goes here), and inline strong/emphasis/safe
+links. A bundle older than a block kind renders nothing for it. This constrained format
 is parsed at generation time into typed blocks; the browser does not parse or
 inject Markdown.
 

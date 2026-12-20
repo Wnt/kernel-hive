@@ -9,7 +9,6 @@ import vectors from './flags.vectors.json';
 import { createM477Hardware, m477PortFlags } from './hardware';
 import { binSheets, m477Flags, type M477Pages, type M477State } from './logic';
 import model from './m477.json';
-import { M477_DOCUMENTS } from './documents';
 import { JAM_CHOICES, SERVICE_API, m477ServiceFlags } from './service';
 
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
@@ -67,8 +66,8 @@ describe('HP M477 device drawing', () => {
 
   it('never offers two parts on the same spot, in any exported state', () => {
     const { parts = [] } = HPM477_DRAWING;
-    // The one declared exception: a part that lies ON another (the stuck sheet
-    // in the open front door) — it must then be painted after it.
+    // The declared exception: a part that lies ON another (the stuck sheet in
+    // the open front door) — it must then be painted after it.
     const over = new Map(model.controls.map((c) => [c.id, (c as { over?: string[] }).over ?? []]));
     const order = parts.map((p) => p.id);
     for (const v of vectors) {
@@ -190,52 +189,29 @@ describe('HP M477 printer service (every feature, every visitor)', () => {
     expect(power[0].url).toBe('/mfp/hpm477/api/power');
   });
 
-  it('prints a canned document as raw bytes, and ignores an unknown one', async () => {
-    const [post] = await sent({ doc: 'hello' }, 'print');
-    expect(post.url).toBe('/mfp/hpm477/api/print');
-    expect((post.init?.headers as Record<string, string>)['Content-Type']).toBe('application/octet-stream');
-    expect(post.init?.body).toBe(M477_DOCUMENTS[0].ps);
-    expect(await sent({ doc: 'nope' }, 'print')).toEqual([]);
-  });
-
-  it('says so when the printer does not take a document', async () => {
-    const fetchFn = vi.fn(async () => ({ ok: false, status: 502, json: async () => ({}) }) as Response) as unknown as typeof fetch;
-    const port = createM477Hardware({ base: '/mfp/hpm477', fetchFn });
-    expect(port.snapshot().svcPrintFailed).toBe(false);
-    port.act({ call: 'print', body: { doc: 'hello' } });
-    await new Promise((r) => setTimeout(r, 0));
-    expect(port.snapshot().svcPrintFailed).toBe(true);
-    const ok = vi.fn(async () => ({ ok: true, json: async () => ({}) }) as Response) as unknown as typeof fetch;
-    const port2 = createM477Hardware({ base: '/mfp/hpm477', fetchFn: ok });
-    port2.act({ call: 'print', body: { doc: 'hello' } });
-    await new Promise((r) => setTimeout(r, 0));
-    expect(port2.snapshot().svcPrintFailed).toBe(false);
-  });
-
-  it('keeps the documents small and the jam table to kinds the route knows', () => {
-    for (const d of M477_DOCUMENTS) {
-      expect(d.ps.startsWith('%!PS')).toBe(true);
-      expect(d.ps.length).toBeLessThan(2000);
-    }
+  it('keeps the jam table to kinds the route knows, and has no print call (no print control on the page)', () => {
     expect(new Set(JAM_CHOICES.map((j) => `${j.kind}/${j.point}`)).size).toBe(JAM_CHOICES.length);
-    for (const k of ['jam', 'supplies', 'scan', 'print']) expect(SERVICE_API[k].method).toBe('POST');
+    for (const k of ['jam', 'supplies', 'scan']) expect(SERVICE_API[k].method).toBe('POST');
+    expect('print' in SERVICE_API).toBe(false);
     expect('shutdown' in SERVICE_API || 'pace' in SERVICE_API).toBe(false);
   });
 
   it('reads the panel flags from the front end state', () => {
     expect(m477ServiceFlags(null).svcRunning).toBe(false);
-    const f = m477ServiceFlags({ phase: 'ready', hw: { supplies: 'toner-low' }, scan: { state: 'running', peers: { smb_port: 1 } } });
+    const sc = { models: true, originals: true };
+    const f = m477ServiceFlags({ phase: 'ready', hw: { supplies: 'toner-low' }, scanner: sc, scan: { state: 'running' } });
     expect(f).toMatchObject({ svcRunning: true, svcTonerLow: true, svcScanAvailable: true, svcScanBusy: true });
-    expect(m477ServiceFlags({ phase: 'ready', scan: { state: 'failed', peers: {} } })).toMatchObject({
-      svcScanAvailable: false, svcScanFailed: true });
+    // a QEMU without patch 0140, or a unit still booting: no documents from the library
+    expect(m477ServiceFlags({ phase: 'ready', scanner: { models: true, originals: false } }).svcScanAvailable).toBe(false);
+    expect(m477ServiceFlags({ phase: 'booting', scanner: sc }).svcScanAvailable).toBe(false);
   });
 
-  it('shows the panel beside the drawing, every control a button, and sends what is pressed', async () => {
+  it('shows the panel as the Service view, every control a button, and sends what is pressed', async () => {
     const doAct = vi.fn();
     const events = { addEventListener: vi.fn(), removeEventListener: vi.fn() };
     vi.stubGlobal('window', { ...events, confirm: () => true });
     vi.stubGlobal('document', { ...events, hidden: false });
-    const flags = m477PortFlags({ phase: 'ready', power: 'on', scan: { peers: { smtp_port: 1 } } } as M477State, null, {});
+    const flags = m477PortFlags({ phase: 'ready', power: 'on', scanner: { models: true, originals: true } } as M477State, null, {});
     let view: ReactTestRenderer;
     await act(() => {
       view = create(createElement(DeviceStage, {
@@ -244,22 +220,23 @@ describe('HP M477 printer service (every feature, every visitor)', () => {
       }));
     });
     try {
+      // the power button is a drawn part of the Front view, with its own accessible name
+      const labels = view!.root.findAllByType('input').map((i) => i.props['aria-label'] as string | undefined);
+      expect(labels.some((l) => l?.startsWith('Power button'))).toBe(true);
+      expect(view!.root.findAllByProps({ 'data-testid': 'm477-service' })).toHaveLength(0);
+      await act(() => view!.root.findByProps({ role: 'tab', 'data-view': 'service' }).props.onClick());
       const panel = view!.root.findByProps({ 'data-testid': 'm477-service' });
       const btn = (v: string) => panel.findAll((n) => n.type === 'input' && n.props.value === v)[0];
-      await act(() => btn('Hello page').props.onClick());
-      expect(doAct).toHaveBeenLastCalledWith({ call: 'print', body: { doc: 'hello' } });
       await act(() => btn('Incoming fax tone').props.onClick());
       expect(doAct).toHaveBeenLastCalledWith({ call: 'phone', body: { ring: 2, cng: true } });
       await act(() => btn('Toner low').props.onClick());
       expect(doAct).toHaveBeenLastCalledWith({ call: 'supplies', body: { profile: 'toner-low' } });
       await act(() => btn('Fuser, after the fuser').props.onClick());
       expect(doAct).toHaveBeenLastCalledWith({ call: 'jam', body: { kind: 'fuser', page: 1, point: 'after-fuser' } });
-      await act(() => btn('Scan to e-mail').props.onClick());
-      expect(doAct).toHaveBeenLastCalledWith({ call: 'scan', body: { dest: 'email' } });
-      expect(btn('Scan to network folder').props.disabled).toBe(false);
-      // the power button is a drawn part, with its own accessible name
-      const labels = view!.root.findAllByType('input').map((i) => i.props['aria-label'] as string | undefined);
-      expect(labels.some((l) => l?.startsWith('Power button'))).toBe(true);
+      // the scanner's controls open its dialogs (no mail or folder destinations: operator Q6)
+      expect(btn('Scan to this browser…').props.disabled).toBe(false);
+      expect(btn('Document on the glass…').props.disabled).toBe(false);
+      expect(panel.findAll((n) => n.type === 'input' && /e-mail|folder/i.test(String(n.props.value)))).toHaveLength(0);
     } finally {
       await act(() => view!.unmount());
     }
