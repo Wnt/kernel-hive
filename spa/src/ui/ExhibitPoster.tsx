@@ -1,5 +1,5 @@
 import { publicAssetUrl } from '../data/publicAssetUrl';
-import { Fragment, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { usePosterDoc, useTypeInDoc } from '../data/posterDocs';
 import { reach } from '../analytics';
@@ -7,39 +7,13 @@ import type {
   EnrichedVM,
   PosterBlock,
   PosterImage,
-  PosterInlineRun,
 } from '../types';
+import { PosterTable } from './posterBlocks';
+import { renderRuns } from './posterRuns';
 import './ExhibitPoster.css';
 import PosterGalleryCarousel from './PosterGalleryCarousel';
 import { gallerySlotIndex } from './posterGallerySection';
 import { beginPosterReadEpisode } from './posterReadEpisode';
-
-function renderRuns(runs: PosterInlineRun[], keyPrefix: string): ReactNode {
-  return runs.map((run, index) => {
-    const key = `${keyPrefix}-${index}`;
-    switch (run.kind) {
-      case 'text':
-        return run.text;
-      case 'emphasis':
-        return <em key={key}>{renderRuns(run.children, key)}</em>;
-      case 'strong':
-        return <strong key={key}>{renderRuns(run.children, key)}</strong>;
-      case 'link': {
-        const external = /^https?:\/\//.test(run.href);
-        return (
-          <a
-            key={key}
-            href={run.href}
-            target={external ? '_blank' : undefined}
-            rel={external ? 'noreferrer' : undefined}
-          >
-            {renderRuns(run.children, key)}
-          </a>
-        );
-      }
-    }
-  });
-}
 
 function PosterFigure({ image, hero = false }: { image: PosterImage; hero?: boolean }) {
   return (
@@ -78,6 +52,8 @@ function Block({ block, index }: { block: PosterBlock; index: number }) {
           <img src={publicAssetUrl(block.src)} alt={block.alt} />
         </figure>
       );
+    case 'table':
+      return <PosterTable block={block} keyPrefix={key} />;
   }
 }
 
