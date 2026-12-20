@@ -206,6 +206,9 @@ export interface DevicePart {
   states: DevicePartState[];
   /** A flag that asks the visitor to handle this part (a jam behind the door). */
   attention?: string;
+  /** The view (DeviceView id) the part belongs to, for a drawing with views:
+   *  it is offered there only. Absent: in any view whose region it lies in. */
+  view?: string;
 }
 
 /** The station's hardware behind one small port: the live flags and the

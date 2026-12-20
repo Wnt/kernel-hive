@@ -20,11 +20,16 @@
   stroke-dasharray: 7 4;
   fill: var(--dev-down);
 }
-.dev-screen > .sv-video {
+.dev-screen-px > .sv-video {
   width: 100%;
   height: 100%;
   object-fit: fill;
 }
+/* deviceScreenScale.ts: nearest-neighbour only at an exact integer multiple of
+   the panel; any other size is scaled smoothly (StreamView's inline style
+   pixelates every small guest, which breaks a panel's text when shrunk). */
+.dev-screen-px[data-render='crisp'] > .sv-video { image-rendering: pixelated !important; }
+.dev-screen-px[data-render='smooth'] > .sv-video { image-rendering: auto !important; }
 
 /* Hardware parts (PartControl): the outline draws the part; the hit box only
    shows itself on hover, on keyboard focus, and when the hardware asks for the
@@ -84,6 +89,10 @@
 .dev-view-thumb > [data-testid='dev-device'] { outline: 6px solid var(--dev-deep); border-radius: 2px; }
 /* The front view's drawn panel keys are drawn by hand (hpm477 M477Outline). */
 .dev-stage .m477 #L-mini-keys { display: none; }
+/* The Front view is widened to the left for the grown panel: the outline's
+   other views lying there stay out of it (hidden, not removed: the panel
+   keys' glyphs are <use> references into the panel view). */
+.dev-stage[data-view='front'] .m477 :is(#v-panel, #v-rear) { visibility: hidden; }
 @media (max-width: 600px) {
   /* The tabs fit between the corner buttons; the tools get a row of their own. */
   .dev-view-bar { margin: 8px 8px 2px; gap: 6px; }
