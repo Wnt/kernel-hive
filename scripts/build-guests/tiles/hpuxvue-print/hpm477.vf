@@ -1,0 +1,14 @@
+#
+# kernel-hive (hpuxvue-print): the museum printer HP M477, queue hpm477.
+# HPM477Info is the front panel Printer button and the one control in the
+# Printers subpanel (fp.printer); dropping a file on either runs Print,
+# which goes to the system default destination, hpm477.
+#
+ACTION HPM477Info
+        TYPE            COMMAND
+        WINDOW-TYPE     NO-STDIO
+        EXEC-STRING     /usr/local/bin/hpm477-info
+        DESCRIPTION     Shows the status of the printer HP M477 (queue \
+                        hpm477): where it is, whether it is enabled and \
+                        accepting requests, and the jobs in its queue.
+END

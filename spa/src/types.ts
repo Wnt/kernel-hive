@@ -112,7 +112,16 @@ export type PosterBlock =
   | { kind: 'paragraph'; runs: PosterInlineRun[] }
   | { kind: 'list'; items: PosterInlineRun[][] }
   | { kind: 'quote'; runs: PosterInlineRun[] }
-  | { kind: 'image'; src: string; alt: string };
+  | { kind: 'image'; src: string; alt: string }
+  | PosterTableBlock;
+
+/** A pipe table in the poster prose; `header` and every row have the same
+ *  number of cells (enforced by scripts/poster_registry.py). */
+export interface PosterTableBlock {
+  kind: 'table';
+  header: PosterInlineRun[][];
+  rows: PosterInlineRun[][][];
+}
 
 export interface PosterImage {
   src: string;

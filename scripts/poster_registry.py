@@ -336,6 +336,47 @@ def parse_inline(text: str, where: str) -> list[dict[str, Any]]:
     return runs
 
 
+TABLE_SEPARATOR = re.compile(r":?-{3,}:?")
+
+
+def _table_cells(line: str, where: str) -> list[str]:
+    stripped = line.strip()
+    if not stripped.endswith("|") or len(stripped) < 2:
+        raise PosterError(f"{where}: a table row must start and end with '|'")
+    return [cell.strip() for cell in stripped[1:-1].split("|")]
+
+
+def parse_table(lines: list[tuple[str, str]]) -> dict[str, Any]:
+    """A GitHub-style pipe table: a header row, a `|---|---|` separator, then rows.
+
+    Every row has the header's column count, and no cell is empty, so a spec
+    table cannot silently shift a value into the wrong column. Cells take the
+    same inline Markdown as a paragraph (bold, emphasis, safe links). Alignment
+    colons in the separator are accepted and ignored.
+    """
+    if len(lines) < 3:
+        raise PosterError(f"{lines[0][1]}: a table needs a header row, a separator row and at least one row")
+    header = _table_cells(*lines[0])
+    separator = _table_cells(*lines[1])
+    if len(separator) != len(header) or not all(TABLE_SEPARATOR.fullmatch(cell) for cell in separator):
+        raise PosterError(f"{lines[1][1]}: the second table row must be a separator like |---|---|")
+    rows: list[list[list[dict[str, Any]]]] = []
+    for line, where in lines[2:]:
+        cells = _table_cells(line, where)
+        if len(cells) != len(header):
+            raise PosterError(f"{where}: table row has {len(cells)} cells, the header has {len(header)}")
+        if not all(cells):
+            raise PosterError(f"{where}: empty table cell")
+        rows.append([parse_inline(cell, where) for cell in cells])
+    if not all(header):
+        raise PosterError(f"{lines[0][1]}: empty table header cell")
+    return {
+        "kind": "table",
+        "header": [parse_inline(cell, lines[0][1]) for cell in header],
+        "rows": rows,
+    }
+
+
 def parse_markdown(body: str, path: Path) -> list[dict[str, Any]]:
     """Turn the supported block Markdown subset into a renderer-safe union."""
     lines = body.splitlines()
@@ -354,12 +395,27 @@ def parse_markdown(body: str, path: Path) -> list[dict[str, Any]]:
             blocks.append({"kind": "list", "items": [parse_inline(item, str(path)) for item in bullets]})
             bullets.clear()
 
+    table: list[tuple[str, str]] = []
+
+    def flush_table() -> None:
+        if table:
+            blocks.append(parse_table(table))
+            table.clear()
+
     for number, line in enumerate(lines, 1):
         where = f"{path}:{number}"
         if not line.strip():
             flush_paragraph()
             flush_bullets()
+            flush_table()
             continue
+        if line.startswith("|"):
+            flush_paragraph()
+            flush_bullets()
+            table.append((line, where))
+            continue
+        if table:
+            raise PosterError(f"{where}: a table must end with a blank line")
         heading = re.fullmatch(r"(##|###) (.+)", line)
         if heading:
             flush_paragraph()
@@ -398,6 +454,7 @@ def parse_markdown(body: str, path: Path) -> list[dict[str, Any]]:
         paragraph.append(line)
     flush_paragraph()
     flush_bullets()
+    flush_table()
     if not blocks:
         raise PosterError(f"{path}: poster body must not be empty")
     return blocks
