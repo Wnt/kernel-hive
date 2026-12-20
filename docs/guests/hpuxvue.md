@@ -402,7 +402,10 @@ grab problem. It is now unblocked and has not been done.
 ## Printing to hpm477 (2026-12-20)
 
 `hpuxvue` is a print client of [`hpm477`](hpm477.md) on the retronet `print`
-plane — an HP workstation printing to an HP printer.
+plane — an HP workstation printing to an HP printer. On the desktop the printer
+is called **HP M477**; its LP queue is `hpm477`.
+
+### The queue
 
 - **Queue** `hpm477`, the system default destination: HP-UX's own LP spooler
   with a **remote (BSD LPD) printer** — `lpadmin -phpm477 -v/dev/null -mhpm477
@@ -410,29 +413,126 @@ plane — an HP workstation printing to an HP printer.
   name `raw`. The address is literal on purpose: the retronet resolver answers
   **every** name with `10.99.0.2`, so `hpm477` would resolve to the gateway.
   `LP=1` in `/etc/rc.config.d/lp` starts `lpsched` on a cold boot.
-- **Model** `/usr/lib/lp/model/hpm477` is HP's `rmodel` (revision 72.3) with
-  the data file passed through `/usr/local/bin/hpm477-pcl` first. hpm477 does no
-  LF→CR/LF translation on any LPD queue name (`text` was tried — same
+- **Model** `/usr/lib/lp/model/hpm477` (and the queue's own copy,
+  `/var/spool/lp/interface/hpm477`) is HP's `rmodel` (revision 72.3) with two
+  changes. The data file goes through `/usr/local/bin/hpm477-pcl` first: hpm477
+  does no LF→CR/LF translation on any LPD queue name (`text` was tried — same
   staircase), so the wrapper prefixes plain text with PCL `ESC E ESC&k2G` and
   ends it with `ESC E`; PostScript (`%!`) and PCL/PJL (leading `ESC`) go through
   untouched. It rewrites the request's `dfA…` file in place, because `rlp`
-  locates the control file beside the data file it is given.
-- **Visitor path**: File Manager → select a text file → **Actions → Print**
-  (VUE runs `pr | lp`, printed with a `pr` header). The front-panel **Printer**
-  opens *Printer Information*: "system default destination: hpm477". `lp` and
-  HP-UX's `/usr/bin/lpr` wrapper work from a shell. Mosaic's *File → Print…*
-  dialog opens (Print Command `lpr`) but its Plain Text job never reached the
-  spooler in the clone; it is not the advertised path.
-- **Recipe**: `scripts/build-guests/tiles/hpuxvue-print/apply.py
-  /data/vms/streamhost/stations/hpuxvue --station hpuxvue` (on labhost; holds a
-  wake lease, writes the two files over the serial shell, runs `recipe.lines` one
-  line at a time). It assumes `lpsched` is not running — a queue cannot be
-  removed or remodelled while it is, and `lpshut` on this guest sometimes
-  reports "scheduler stopped" with both `lpsched` processes still alive.
-- **Proof, 2026-12-20**: on the live station `lp` → hpm477 page 50, VUE File
-  Manager Actions → Print of `/etc/TIMEZONE` → page 53; recaptured with
-  `checkpoint-guard recapture hpuxvue` (restore SSIM 0.999981, no mask needed);
-  after a `systemctl restart streamhost@hpuxvue` (fresh QEMU, `-loadvm golden`)
-  `lpstat -t` shows the queue, the front-panel Printer shows it, and a fresh `lp`
-  printed page 54. The pre-print golden is kept as
-  `hpuxvue-golden.qcow2.cpg-bak-20261220T135554Z`.
+  locates the control file beside the data file it is given. And **the banner
+  page is off** (`BSDh="-h"`, what `lp -o nb` does per job): otherwise rlp sends
+  the BSD `L` line and hpm477 prints a burst sheet — "User:root Host:hpuxvue
+  Class: Job:hpm477-N" — after every job (seen as pages 3 and 5 of the
+  2026-12-20 bin before the fix).
+
+### What a visitor sees
+
+- **Front panel.** The *Printers* subpanel holds one printer, **HP M477**
+  (`/etc/vue/config/panels/fp.printer`; HP's three-entry original — "Default",
+  "HP Laserjet III", "HP Deskjet", the last two never configured — is beside it
+  as `fp.printer.prekh`). Its push action and the front-panel Printer button's
+  (`Control Printer` in `/etc/vue/config/sys.vuewmrc`, original kept as
+  `sys.vuewmrc.prekh`) are both `HPM477Info`
+  (`/etc/vue/config/types/hpm477.vf`). Dropping a file on either runs VUE's
+  `Print`, which goes to the default destination, hpm477.
+- **Printer Information** is `/usr/local/bin/hpm477-info`, a `vuedialog`
+  form in the shape of HP SharedPrint's `lp_status`: printer name and model,
+  queue and that it is the default, location (`queue raw on 10.99.0.50`, BSD
+  LPD), `lpstat -p` (idle/printing, enabled), `lpstat -a` (accepting), the
+  scheduler, and the queue's jobs (`lpstat -o hpm477`). SharedPrint's own
+  `lp_status`, which the panel ran before, shows only `lpstat -r -d -u`
+  ("scheduler is running / system default destination / no entries").
+- **Start Printer Manager** opens SAM's **Printers and Plotters** list
+  (`samx -s lp_printers /usr/sam/lib/C/lp.ui`; SharedPrint opened the Print
+  Requests list), showing `hpm477 remote yes, idle yes raw on 10.99.0.50`.
+  It takes ~40 s under TCG. It used to fail with "the swlist command failed …
+  The depot hpuxvue:/ exists but is currently empty" — two causes, both fixed
+  below.
+- **NCSA Mosaic** *File → Print…* defaults to Print Command `lp -dhpm477`,
+  PostScript, A4, banners and footnotes off (four lines appended to
+  `/usr/lib/X11/app-defaults/Mosaic`, original kept as `Mosaic.prekh`; the
+  resources are `printCommand`, `printMode: postscript`, `printPaperSizeUS:
+  False`, `printBanners`/`printFootnotes: False`). The compiled-in default was
+  `lpr`. Banners would add a title/URL header and a date footer, footnotes a
+  list of link URLs; off gives the cleanest page. The printed page is A4
+  (1216×1712 in hpm477's bin), the page content at the top at screen-like
+  scale, images in colour, text readable.
+- File Manager → select a text file → **Actions → Print** (VUE runs `pr | lp`)
+  still works; `lp` and HP-UX's `/usr/bin/lpr` wrapper work from a shell.
+
+### Why SAM refused, and why dialogs were slow: two guest faults
+
+1. **The SD installed-products index was empty.** The install's final
+   `swmodify` was interrupted (Install log above) and left
+   `/var/adm/sw/products/INDEX` at 0 bytes, although every product and fileset
+   directory beside it has its own `INDEX`. `swlist` therefore reported the
+   root as an empty depot, and SAM's printer area checks
+   `PrinterMgmt.LP-SPOOL` with `swlist` before it opens. `sd-index.sh` rebuilds
+   the file from what SD itself wrote: per product, `pfiles/INDEX` (product,
+   subproducts, vendor) then one `INDEX` per installed fileset. Lines with
+   control characters are dropped — `PHKL_15240`'s fileset `INDEX` ends in
+   binary junk from the same interrupted run. Afterwards `swlist` lists the
+   four bundles and every product without a warning. The empty original is
+   kept as `INDEX.empty`. Nothing else in SD was touched (SD still cannot
+   install: see Networking).
+2. **The guest resolved its own names to the gateway.** The retronet resolver
+   answers every name with `10.99.0.2` — `hpuxvue.retronet` and
+   `localhost.retronet` included — and 10.20 consults DNS before `/etc/hosts`.
+   So SD contacted the gateway for "hpuxvue". Now `/etc/nsswitch.conf` says
+   `hosts: files [NOTFOUND=continue] dns` and `/etc/hosts` maps `hpuxvue` to
+   its retronet address `10.99.0.20` instead of `127.0.0.1`. 10.20 does honour
+   nsswitch.conf (there was simply none); the `[NOTFOUND=continue]` is not
+   optional — with a bare `files dns` every web name stopped at the files
+   NOTFOUND and Mosaic could reach nothing. Originals kept as `hosts.prekh`.
+
+### Recipe
+
+`scripts/build-guests/tiles/hpuxvue-print/apply.py <station-dir> [--station
+hpuxvue] [--ui-only] [--no-refresh]` on labhost, over the serial root shell
+(files as quoted heredocs, commands through `hpuxvueexec.py`; `--station` holds
+a wake lease):
+
+1. the queue — `hpm477-pcl`, `mkmodel.sh`, `recipe.lines` (skip with
+   `--ui-only` on a guest that has it). It assumes `lpsched` is not running — a
+   queue cannot be removed or remodelled while it is, and `lpshut` on this
+   guest sometimes reports "scheduler stopped" with both `lpsched` processes
+   still alive.
+2. `ui.sh` with `hpm477-info`, `sd-index.sh`, `fp.printer`, `hpm477.vf`,
+   `Mosaic.print`: banner off, name resolution, SD index, panel, actions,
+   Mosaic. Idempotent; every HP original is kept as `*.prekh`. This is all a
+   cold boot needs.
+3. `refresh.sh wm` — only for a running desktop about to be recaptured: vuewm
+   re-reads its panel on `f.restart` (SharedPrint's `wmrestart`), but first asks
+   **"Restart Workspace Manager?"**: click OK at (552,540) (live:
+   `station-drive.py hpuxvue -- click 552 540`), wait for the desktop to
+   settle, then `/tmp/refresh.sh mosaic` restarts Mosaic at `640x700+22+0` on
+   `http://spacejam.com/` so it reads its new defaults. In that order: a
+   window mapped while vuewm asks or restarts lands somewhere else, and a
+   position-only `-geometry` collapses Mosaic to its title bar.
+
+**A clone needs network plumbing to test this.** `-netdev user` maps every
+address inside its own network to the host, so a slirp net of `10.99.0.0/24`
+cannot reach the real gateway or hpm477, and without a DNS answer every name
+lookup on the guest blocks ~150 s (VUE dialogs then appear minutes late or not
+at all). What worked: `-netdev user,net=10.99.0.16/28,host=10.99.0.17,dns=10.99.0.18,restrict=off`,
+QEMU started under `unshare -m` with `/etc/resolv.conf` bind-mounted to
+`nameserver 10.99.0.2` (so slirp's DNS forwards to the retronet resolver), and
+in the clone guest only `nameserver 10.99.0.18` plus host routes for
+`10.99.0.2` and `10.99.0.50` via `10.99.0.17`. A `-display none` clone also
+needs something calling `screendump` (a second QMP socket polled at 10 Hz):
+nothing else drives the display refresh.
+
+### Proof, 2026-12-20
+
+Worked out on a clone of this station's golden, then applied to the live
+station and recaptured with `checkpoint-guard recapture hpuxvue` (restore SSIM
+0.999621, no mask). After `systemctl restart streamhost@hpuxvue` (fresh QEMU,
+`-loadvm golden`), on the live framebuffer: the subpanel shows only HP M477;
+Printer Information shows the panel above; Start Printer Manager opens
+Printers and Plotters with hpm477; Mosaic's Print dialog shows `lp -dhpm477`,
+PostScript, A4, banners/footnotes off; printing the Space Jam home page put an
+A4 page in hpm477's bin (page 13: the poster image in colour and the "click"
+link) with no banner sheet after it. Backups:
+`hpuxvue-golden.qcow2.cpg-bak-20261220T180909Z` (before this change) and
+`…cpg-bak-20261220T135554Z` (before the print queue).

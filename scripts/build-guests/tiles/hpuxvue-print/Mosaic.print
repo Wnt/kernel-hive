@@ -1,0 +1,8 @@
+! kernel-hive (hpuxvue-print): NCSA Mosaic prints to the museum printer hpm477.
+! HP-UX has lp, not lpr (Mosaic's compiled-in default), and hpm477 is a
+! PostScript printer, so the page goes out as PostScript on A4.
+Mosaic*printCommand:  lp -dhpm477
+Mosaic*printMode:  postscript
+Mosaic*printPaperSizeUS:  False
+Mosaic*printBanners:  False
+Mosaic*printFootnotes:  False

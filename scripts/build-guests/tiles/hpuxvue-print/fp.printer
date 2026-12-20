@@ -1,0 +1,24 @@
+################################################################
+#  kernel-hive (hpuxvue-print): the Printer Subpanel for the HP VUE
+#  Front Panel, one printer -- the museum printer HP M477 (queue hpm477).
+#  HP's original is kept beside this file as fp.printer.prekh.
+################################################################
+
+BOX PrinterSubpanel
+{
+  TYPE     subpanel
+  TITLE    "Printers"
+  HELP_TOPIC FPPrinterSubpanel
+  CONTROL  printer0
+}
+
+CONTROL printer0
+{
+  TYPE             button
+  IMAGE            ljet
+  LABEL            "HP M477"
+  PUSH_ACTION      f.action HPM477Info
+  DROP_ACTION      f.action Print
+  DROP_ANIMATION   PrinterDrop
+  HELP_TOPIC       FPPrinter
+}

@@ -8,11 +8,11 @@
 //  drawing's lid and feeder parts open the same pickers (hardware.ts).
 // ============================================================================
 
-import { DEVICE_KEY_INPUT_CLASS, type DeviceFlags, type DeviceHardware } from '../deviceTypes';
+import type { DeviceFlags, DeviceHardware } from '../deviceTypes';
 import { scanCaption, scanProgress, titleOf } from './scanner';
 import { useScanner } from './useScanner';
 
-const CLS = `${DEVICE_KEY_INPUT_CLASS} dev-svc-btn`;
+const CLS = 'dev-svc-btn';
 
 function Btn({ label, on, disabled }: { label: string; on: () => void; disabled?: boolean }) {
   return <input type="button" className={CLS} value={label} disabled={disabled} onClick={on} />;
@@ -48,9 +48,9 @@ export function ScannerSection({ flags, hardware }: { flags: DeviceFlags; hardwa
               <li key={sc.id}>
                 <button
                   type="button"
-                  className={`${DEVICE_KEY_INPUT_CLASS} dev-svc-thumb`}
+                  className="dev-svc-thumb"
                   onClick={() => scan.open({ kind: 'view', id: sc.id })}
-                  aria-label={`Open ${scanCaption(sc).toLowerCase()}`}
+                  aria-label={`Open ${scanCaption(sc, scanner.library).toLowerCase()}`}
                 >
                   <img src={sc.images[0].url} alt="" loading="lazy" width={60} height={85} />
                   {sc.images.length > 1 && <span className="dev-svc-badge">{sc.images.length} images</span>}

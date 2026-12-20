@@ -19,12 +19,12 @@
 import type { DeviceAction, DeviceFlags, DeviceHardware } from '../deviceTypes';
 import { m477Offer } from './drawing';
 import { m477Flags, type M477Pages, type M477State, type M477Ui } from './logic';
-import { M477_DOCUMENTS } from './documents';
 import model from './m477.json';
 import { groupSheets, type PageRecord } from './sheets';
 import { createSheetsStore, type SheetsPort } from './sheetsStore';
 import { m477ServiceFlags, SERVICE_API, type M477Service } from './service';
 import { createScannerStore, type ScannerPort } from './scannerStore';
+import { createM477Sound, type SoundPort } from './sound/soundStore';
 
 type Api = Record<string, { method: string; path: string; needs?: string }>;
 const API: Api = { ...(model.api as Api), ...SERVICE_API };
@@ -50,14 +50,15 @@ export function m477PortFlags(state: M477State | null, pages: M477Pages | null, 
   const responsive = !!state?.responsive;
   const powered = state?.power === 'on' || state?.power === 'starting';
   return {
-    ...f, ...m477ServiceFlags(state as (M477State & M477Service) | null), svcPrintFailed: !!ui.printFailed,
+    ...f, ...m477ServiceFlags(state as (M477State & M477Service) | null),
     panelResponsive: responsive, panelStarting: powered && !responsive,
   };
 }
 
-/** The port, plus the printed sheets (the viewer and the "Printed pages" list)
- *  and the scanner (its dialogs and the panel's Scanner section). */
-export type M477Hardware = DeviceHardware & { sheets: SheetsPort; scanner: ScannerPort };
+/** The port, plus the printed sheets (the viewer and the "Printed pages" list),
+ *  the scanner (its dialogs and the panel's Scanner section) and the printer's
+ *  sounds (sound/: its own feed, polled only while the sound plays). */
+export type M477Hardware = DeviceHardware & { sheets: SheetsPort; scanner: ScannerPort; sound: SoundPort };
 
 export function createM477Hardware({ base, fetchFn, pollMs = 1300 }: PortOptions): M477Hardware {
   const sheets = createSheetsStore(base);
@@ -107,6 +108,7 @@ export function createM477Hardware({ base, fetchFn, pollMs = 1300 }: PortOptions
   return {
     sheets,
     scanner,
+    sound: createM477Sound({ base, fetchFn }),
     subscribe(onChange) {
       listeners.add(onChange);
       if (timer == null) {
@@ -137,15 +139,6 @@ export function createM477Hardware({ base, fetchFn, pollMs = 1300 }: PortOptions
       }
       const api = API[action.call];
       if (!api) return;
-      if (action.call === 'print') {      // a canned document: its bytes, not JSON
-        const doc = M477_DOCUMENTS.find((d) => d.id === action.body?.doc);
-        if (!doc) return;
-        ui.printFailed = false;
-        const failed = () => { ui.printFailed = true; publish(); };
-        void call(api.path, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: doc.ps })
-          .then((r) => { if (!r.ok) failed(); else publish(); return refresh(); }, failed);
-        return;
-      }
       if (action.call === 'take') { void take(api.path); return; }
       void call(api.path, {
         method: api.method,
