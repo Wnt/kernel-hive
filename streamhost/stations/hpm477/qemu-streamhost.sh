@@ -169,9 +169,14 @@ props=(
 # The panel through the stream (E3, patches 0138/0139): the LCD announces only
 # the rows that changed, and the panel is an absolute pointer of QEMU's input
 # layer, so the daemon's dbus-abs Mouse.SetAbsPosition/Press/Release is a touch.
+# --warm-reset (station-3): a reset the FIRMWARE asks for (an orderly restart,
+# an assert) is a QMP system_reset inside the same QEMU process, so the pid, the
+# tap, the second QMP monitor, the pidfile and the D-Bus display the daemon is
+# attached to all stay. A CPU fault still ends QEMU (the supervisor starts a new
+# one, and the daemon does not re-attach to it).
 systemd-run --quiet --collect --unit "$SVC" "${props[@]}" \
   /usr/bin/python3 -I "$PKG/hw-emu/harness/live/ui/frontend.py" start --foreground \
-  --unit "$STATE/unit" --ui-port "$UI_PORT" --snmp-s 0 --pace "$PACE" --page-workers 2 \
+  --unit "$STATE/unit" --ui-port "$UI_PORT" --snmp-s 0 --pace "$PACE" --page-workers 2 --warm-reset \
   "${net_args[@]}" \
   --display dbus,p2p=on --qmp "$RT/qmp.sock" --qemu-pidfile "$RT/qemu.pid" \
   --sandbox "${HPM477_SANDBOX:-on,obsolete=deny,elevateprivileges=deny,spawn=deny,resourcecontrol=deny}" \
