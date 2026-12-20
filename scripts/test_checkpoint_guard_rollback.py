@@ -289,3 +289,61 @@ class StoppedGuestRollsBack(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RefusedProofIsNeverPromotable(unittest.TestCase):
+    """A refused restore proof must not leave a journal `resume` promotes from.
+
+    win95, 2026-12-20: the journal said `captured` (written BEFORE the proof), the
+    proof was refused, and `resume` -- which promotes from `captured` -- would have
+    made the unproven staging label `golden`.
+    """
+
+    STUBS = """
+_cpg_lease_hold() { :; }
+_cpg_lease_release() { :; }
+cpg_backup() { :; }
+_cpg_have_label() { return 0; }
+_cpg_qmp() { echo "qmp $*" >> "$QLOG"; }
+cpg_capture_and_prove() { return 9; }
+cpg_promote() { echo PROMOTED >> "$QLOG"; }
+"""
+
+    def setUp(self) -> None:
+        import socket
+
+        self.tmp = tempfile.TemporaryDirectory()
+        self.fx = GuardFixture(self.tmp.name, backups=[])
+        self.fx.journal.unlink()
+        self.sock = socket.socket(socket.AF_UNIX)
+        self.sock.bind(str(self.fx.dir / "qmp.sock"))
+        self.qlog = Path(self.tmp.name) / "qmp.log"
+        self.env = {"CPG_STATIONS_ROOT": str(self.fx.root), "QLOG": str(self.qlog)}
+
+    def tearDown(self) -> None:
+        self.sock.close()
+        self.tmp.cleanup()
+
+    def state(self) -> str:
+        return json.loads(self.fx.journal.read_text())["state"]
+
+    def test_refused_proof_drops_the_label_and_records_refused(self) -> None:
+        r = sh(self.STUBS + "cpg_recapture faketile; echo rc=$?", self.env, self.tmp.name)
+        self.assertIn("rc=9", r.stdout, r.stderr)
+        self.assertEqual(self.state(), "refused")
+        log = self.qlog.read_text()
+        self.assertIn("qmp delvm cpg-staging", log)
+        self.assertNotIn("PROMOTED", log)
+
+    def test_resume_refuses_a_refused_run(self) -> None:
+        sh(self.STUBS + "cpg_recapture faketile", self.env, self.tmp.name)
+        r = sh(self.STUBS + "cpg_resume faketile; echo rc=$?", self.env, self.tmp.name)
+        self.assertIn("rc=4", r.stdout, r.stderr)
+        self.assertIn("never PROVEN", r.stderr)
+        self.assertNotIn("PROMOTED", self.qlog.read_text())
+
+    def test_recapture_may_start_over_after_a_refusal(self) -> None:
+        sh(self.STUBS + "cpg_recapture faketile", self.env, self.tmp.name)
+        r = sh(self.STUBS + "cpg_recapture faketile; echo rc=$?", self.env, self.tmp.name)
+        self.assertIn("starting over", r.stderr)
+        self.assertIn("rc=9", r.stdout)

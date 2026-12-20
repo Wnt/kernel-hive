@@ -370,6 +370,11 @@ cpg_recapture() {
   prior="$(cpg_journal_state)"
   case "$prior" in
     none | done) : ;;
+    capturing | refused)
+      # The old label was never touched in these states; capture starts over and
+      # replaces any stale staging label itself.
+      _cpg_log "previous run ended in '$prior' before any promote; '$CPG_LABEL' is untouched — starting over"
+      ;;
     *)
       _cpg_err "station '$STATION' has an UNFINISHED checkpoint-guard run in state '$prior' ($ST_JOURNAL). Refusing to start a second one on top of it: run 'checkpoint-guard resume $STATION' to finish it, or 'checkpoint-guard rollback $STATION' to undo it."
       return 3
@@ -387,8 +392,19 @@ cpg_recapture() {
   CPG_BACKUPS=""
   cpg_journal_write "backup"
   cpg_backup || return $?
+  # "capturing" until the staging label is PROVEN; only then "captured", the state
+  # `resume` promotes from. A refused proof drops the unproven label and records
+  # "refused", so neither `resume` nor a later run can promote it (win95, 2026-12-20).
+  cpg_journal_write "capturing"
+  local rc=0
+  cpg_capture_and_prove || rc=$?
+  if [ "$rc" -ne 0 ]; then
+    _cpg_qmp delvm "$CPG_STAGING_LABEL" >/dev/null 2>&1
+    cpg_journal_write "refused"
+    _cpg_log "journal: refused — the unproven '$CPG_STAGING_LABEL' was dropped; '$CPG_LABEL' is untouched. Fix the scene and run recapture again."
+    return "$rc"
+  fi
   cpg_journal_write "captured"
-  cpg_capture_and_prove || return $?
   cpg_journal_write "promoting"
   cpg_promote || return $?
   cpg_journal_write "promoted"
@@ -407,6 +423,10 @@ cpg_resume() {
       ;;
     backup)
       _cpg_err "the run died during the BACKUP, before anything was captured or deleted. '$CPG_LABEL' is untouched and authoritative. Clear the journal with 'checkpoint-guard prune $STATION' and start again."
+      return 4
+      ;;
+    capturing | refused)
+      _cpg_err "the run stopped in '$state': the staging label was never PROVEN, so there is nothing to promote. '$CPG_LABEL' is untouched and authoritative. Fix the scene and run 'checkpoint-guard recapture $STATION' again."
       return 4
       ;;
     captured | promoting | promoted | cleanup) ;;
