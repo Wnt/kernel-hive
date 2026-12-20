@@ -116,27 +116,32 @@ wait_responsive() { # $1 = timeout s
   return 1
 }
 # The firmware's one risky moment of a boot is the Wi-Fi access point's start,
-# ~85-100 s of guest time after Ready: a good boot creates two WPS threads
-# there, a bad one asserts ("49 Service Error"), depending on leftover memory,
-# traffic and load (emulator project, 2026-12-20). A checkpoint taken before it
-# hands that risk to EVERY resume; one taken after it never meets it again. So:
-# wait until the guest clock is Ready + HPM477_CK_AFTER_READY_S (180), with the
-# phase ready, no firmware reset and no firmware.error all the way (an error,
-# halted or not, fails at once: the caller power-cycles). The front end shows
-# no sign of the access-point start itself (no state field, event or debug-port
-# string: docs/guests/hpm477.md "Reset"), so guest time is the measure.
-# Bounded by HPM477_CK_PAST_AP_WALL_S (600) of wall time for a slow guest.
+# ~85-100 s after Ready by the emulator project's count (the rig under load saw
+# it 36 s of guest time after the first poll at Ready): a good boot creates two WPS set-up threads
+# there, a bad one asserts ("49 Service Error"), depending on memory the failed
+# station start left unwritten (emulator project, station-8 NOTES C). A
+# checkpoint taken before it hands that risk to EVERY resume; one taken after it
+# never meets it again. Since station-8 the front end says when it is over:
+# /api/state firmware.wifi_started (from the firmware's debug port; absent in a
+# resumed unit). So: wait until wifi_started is present, with phase ready, no
+# firmware reset and no firmware.error at every poll (an error, halted or not,
+# fails at once: the caller keeps the evidence and power-cycles). Backstop: guest
+# time Ready + HPM477_CK_AFTER_READY_S (180) without wifi_started fails too, as
+# does HPM477_CK_PAST_AP_WALL_S (600) of wall time.
 CK_AFTER_READY_S=""
+CK_WIFI_STARTED=""
 wait_past_ap() { # $1 = Ready's guest time (s)
   local want="${HPM477_CK_AFTER_READY_S:-180}" t0 r err
   t0="$(date +%s)"
   CK_AFTER_READY_S=""
-  echo "checkpoint: waiting for guest time $1 + $want s (past the Wi-Fi access point's start), firmware.error absent" >&2
+  CK_WIFI_STARTED=""
+  echo "checkpoint: waiting for firmware.wifi_started (the access point's start; backstop guest time $1 + $want s), firmware.error absent" >&2
   while [ $(($(date +%s) - t0)) -lt "${HPM477_CK_PAST_AP_WALL_S:-600}" ]; do
     r="$(api state 2>/dev/null | python3 -c '
 import json, sys
 d = json.load(sys.stdin)
-err = (d.get("firmware") or {}).get("error")
+fw = d.get("firmware") or {}
+err = fw.get("error")
 if err:
     print("ERR " + json.dumps(err, sort_keys=True))
 elif d.get("reboots"):
@@ -144,7 +149,7 @@ elif d.get("reboots"):
 elif d.get("phase") != "ready":
     print("ERR " + json.dumps({"class": "phase", "phase": d.get("phase")}))
 else:
-    print("OK %s" % (d.get("clock") or {}).get("vclock_s"))' 2>/dev/null || true)"
+    print("OK %s %s" % ((d.get("clock") or {}).get("vclock_s"), json.dumps(fw.get("wifi_started"), sort_keys=True)))' 2>/dev/null || true)"
     case "$r" in
       ERR\ *)
         err="${r#ERR }"
@@ -152,71 +157,29 @@ else:
         return 1
         ;;
       OK\ [0-9]*)
-        if python3 -c 'import sys; sys.exit(0 if float(sys.argv[1]) >= float(sys.argv[2]) + float(sys.argv[3]) else 1)' "${r#OK }" "$1" "$want"; then
-          CK_AFTER_READY_S="$(python3 -c 'import sys; print(round(float(sys.argv[1]) - float(sys.argv[2]), 1))' "${r#OK }" "$1")"
-          echo "checkpoint: past the access point's start: guest time ${r#OK } s, $CK_AFTER_READY_S s after Ready ($1 s), no firmware error; waited $(($(date +%s) - t0)) s" >&2
+        r="${r#OK }"
+        CK_AFTER_READY_S="$(python3 -c 'import sys; print(round(float(sys.argv[1]) - float(sys.argv[2]), 1))' "${r%% *}" "$1")"
+        if [ "${r#* }" != null ]; then
+          CK_WIFI_STARTED="${r#* }"
+          echo "checkpoint: past the access point's start: firmware.wifi_started $CK_WIFI_STARTED at guest time ${r%% *} s, $CK_AFTER_READY_S s after Ready ($1 s), no firmware error; waited $(($(date +%s) - t0)) s" >&2
           return 0
+        fi
+        if python3 -c 'import sys; sys.exit(0 if float(sys.argv[1]) >= float(sys.argv[2]) else 1)' "$CK_AFTER_READY_S" "$want"; then
+          echo "checkpoint: no firmware.wifi_started by guest time ${r%% *} s ($CK_AFTER_READY_S s after Ready): not this boot" >&2
+          return 1
         fi
         ;;
     esac
     sleep 2
   done
-  echo "checkpoint: guest time not at Ready + $want s within ${HPM477_CK_PAST_AP_WALL_S:-600} s (last: ${r:-none})" >&2
+  echo "checkpoint: no firmware.wifi_started within ${HPM477_CK_PAST_AP_WALL_S:-600} s (last: ${r:-none})" >&2
   return 1
 }
-recapture() {
-  local ck_tmp="$STATE/ck.new" prev a b t
-  [ -n "$CKPT" ] || {
-    echo "checkpoint: HPM477_CHECKPOINT is empty for $ID" >&2
-    return 2
-  }
-  # A cold boot under a loaded box can end in the firmware's "49 Service Error /
-  # Turn off then on" (live, 2026-12-20, load ~26: Ready, then the guest at 0.014
-  # of real time and never responsive). The cure is the one on the panel: power
-  # it off and on, i.e. cold-boot again. Never capture that scene (the home-screen
-  # check below refuses it as well).
-  local try ok=""
-  for try in $(seq 1 "${HPM477_CK_TRIES:-3}"); do
-    echo "checkpoint: cold-booting $ID (try $try)" >&2
-    touch "$COLD_NEXT"
-    restart_station
-    if ! wait_responsive "${HPM477_CK_RESPONSIVE_S:-240}"; then
-      api screen.png >"/run/kh-$ID.ck-not-responsive-$try.png" 2>/dev/null || true
-      echo "checkpoint: try $try: halted or not responsive (the panel: /run/kh-$ID.ck-not-responsive-$try.png, kept: the next launch replaces the unit dir); power-cycling" >&2
-      continue
-    fi
-    if [ -n "$(python3 -c 'import json,sys
-d=json.load(open(sys.argv[1])); print(1 if d.get("resumed_from") else "")' "$STATE/unit/live/state.json")" ]; then
-      echo "checkpoint: the unit resumed instead of cold-booting; refusing" >&2
-      return 1
-    fi
-    [ -n "$READY_VCLOCK" ] || {
-      echo "checkpoint: REFUSED: no guest time seen at Ready (/api/state clock.vclock_s)" >&2
-      return 1
-    }
-    warm_scanner || return 1
-    if wait_past_ap "$READY_VCLOCK"; then
-      ok=1
-      break
-    fi
-    echo "checkpoint: try $try: the firmware failed before Ready + ${HPM477_CK_AFTER_READY_S:-180} s guest time; power-cycling" >&2
-  done
-  [ -n "$ok" ] || {
-    echo "checkpoint: REFUSED: no cold boot got past Ready + ${HPM477_CK_AFTER_READY_S:-180} s guest time without a firmware error in ${HPM477_CK_TRIES:-3} tries; the station keeps its old checkpoint" >&2
-    return 1
-  }
-  api key -X POST -H 'Content-Type: application/json' -d '{"key":"home"}' >/dev/null
-  # Condition wait: two pictures of the panel 1 s apart are the same.
-  a=""
-  for _ in $(seq 1 30); do
-    sleep 1
-    b="$(api screen.png | sha256sum)"
-    [ "$a" = "$b" ] && break
-    a="$b"
-  done
+# The checks before the capture, on a fresh picture of the panel and the state.
+ck_check() {
   api screen.png >"$STATE/ck-screen.png"
   api state >"$STATE/ck-state.json"
-  python3 - "$STATE/ck-state.json" "$STATE/ck-screen.png" "$CKPT.home.png" "$PACE" <<'PYCHECK' || return 1
+  python3 - "$STATE/ck-state.json" "$STATE/ck-screen.png" "$CKPT.home.png" "$PACE" <<'PYCHECK'
 import json, os, shutil, struct, sys, zlib
 
 def png_rgb(path):
@@ -257,6 +220,11 @@ if d.get('power') != 'on' or d.get('phase') != 'ready' or d.get('responsive') is
     bad.append('power %s, phase %s, responsive %s' % (d.get('power'), d.get('phase'), d.get('responsive')))
 if d.get('reboots'):
     bad.append('%s firmware resets in this power cycle' % d.get('reboots'))
+fw = d.get('firmware') or {}
+if fw.get('error'):
+    bad.append('a firmware error: %s' % fw.get('error'))
+if not fw.get('wifi_started'):
+    bad.append('no firmware.wifi_started: the Wi-Fi start (the 49\'s moment) is not behind this boot')
 if any((hw.get('doors') or {}).values()) or hw.get('tray2_out'):
     bad.append('a door is open or tray 2 is out: %s' % hw)
 if eng.get('jammed') or eng.get('stopped') or eng.get('stuck'):
@@ -286,6 +254,69 @@ for b in bad:
     print('checkpoint: REFUSED: ' + b, file=sys.stderr)
 sys.exit(1 if bad else 0)
 PYCHECK
+}
+recapture() {
+  local ck_tmp="$STATE/ck.new" prev a b t
+  [ -n "$CKPT" ] || {
+    echo "checkpoint: HPM477_CHECKPOINT is empty for $ID" >&2
+    return 2
+  }
+  # A cold boot under a loaded box can end in the firmware's "49 Service Error /
+  # Turn off then on" (live, 2026-12-20, load ~26: Ready, then the guest at 0.014
+  # of real time and never responsive). The cure is the one on the panel: power
+  # it off and on, i.e. cold-boot again. Never capture that scene (the home-screen
+  # check below refuses it as well).
+  local try ok=""
+  for try in $(seq 1 "${HPM477_CK_TRIES:-3}"); do
+    echo "checkpoint: cold-booting $ID (try $try)" >&2
+    touch "$COLD_NEXT"
+    restart_station
+    if ! wait_responsive "${HPM477_CK_RESPONSIVE_S:-240}"; then
+      api screen.png >"/run/kh-$ID.ck-not-responsive-$try.png" 2>/dev/null || true
+      echo "checkpoint: try $try: halted or not responsive (the panel: /run/kh-$ID.ck-not-responsive-$try.png, kept: the next launch replaces the unit dir); power-cycling" >&2
+      continue
+    fi
+    if [ -n "$(python3 -c 'import json,sys
+d=json.load(open(sys.argv[1])); print(1 if d.get("resumed_from") else "")' "$STATE/unit/live/state.json")" ]; then
+      echo "checkpoint: the unit resumed instead of cold-booting; refusing" >&2
+      return 1
+    fi
+    [ -n "$READY_VCLOCK" ] || {
+      echo "checkpoint: REFUSED: no guest time seen at Ready (/api/state clock.vclock_s)" >&2
+      return 1
+    }
+    warm_scanner || return 1
+    if wait_past_ap "$READY_VCLOCK"; then
+      ok=1
+      break
+    fi
+    echo "checkpoint: try $try: no Wi-Fi start without a firmware error; power-cycling" >&2
+  done
+  [ -n "$ok" ] || {
+    echo "checkpoint: REFUSED: no cold boot got past the Wi-Fi start (firmware.wifi_started) without a firmware error in ${HPM477_CK_TRIES:-3} tries; the station keeps its old checkpoint" >&2
+    return 1
+  }
+  api key -X POST -H 'Content-Type: application/json' -d '{"key":"home"}' >/dev/null
+  # Condition wait: two pictures of the panel 1 s apart are the same.
+  a=""
+  for _ in $(seq 1 30); do
+    sleep 1
+    b="$(api screen.png | sha256sum)"
+    [ "$a" = "$b" ] && break
+    a="$b"
+  done
+  # Condition wait: the checks pass. After Home the panel can hold still for
+  # seconds on a frame without its status line (rig, station-8: the Wi-Fi start
+  # is behind sooner than the old guest-time wait), so it is looked at again
+  # until HPM477_CK_HOME_WAIT_S (60) have passed.
+  t="$(date +%s)"
+  until ck_check 2>"$STATE/ck-check.err"; do
+    if [ ! -e "$CKPT.home.png" ] || [ $(($(date +%s) - t)) -ge "${HPM477_CK_HOME_WAIT_S:-60}" ]; then
+      cat "$STATE/ck-check.err" >&2
+      return 1
+    fi
+    sleep 2
+  done
   rm -rf "$ck_tmp"
   python3 -I "$PKG/hw-emu/harness/live/live.py" checkpoint --unit "$STATE/unit" --dir "$ck_tmp" || return 1
   rm -rf "$CKPT.new"
@@ -296,8 +327,8 @@ PYCHECK
   cp "$STATE/ck-screen.png" "$CKPT.new/screen-at-checkpoint.png"
   # Box-local sidecar: Ready's guest time and how far past it the capture was
   # (checkpoint.json vclock_ns is the capture's guest time).
-  printf '{"ready_vclock_s": %s, "after_ready_s_at_wait": %s, "after_ready_wanted_s": %s}\n' \
-    "$READY_VCLOCK" "$CK_AFTER_READY_S" "${HPM477_CK_AFTER_READY_S:-180}" >"$CKPT.new/kh-ready.json"
+  printf '{"ready_vclock_s": %s, "after_ready_s_at_wifi": %s, "wifi_started": %s, "backstop_after_ready_s": %s}\n' \
+    "$READY_VCLOCK" "$CK_AFTER_READY_S" "$CK_WIFI_STARTED" "${HPM477_CK_AFTER_READY_S:-180}" >"$CKPT.new/kh-ready.json"
   chmod 0640 "$CKPT.new/kh-ready.json"
   chown "root:$RUN_USER" "$CKPT.new/kh-ready.json"
   prev=""

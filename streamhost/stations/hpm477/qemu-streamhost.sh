@@ -31,10 +31,12 @@
 #                     the emulator harness and the firmware inputs (flash.bin, stage2.bin, ...)
 #   $HPM477_QEMU      qemu-system-arm built on labhost (scripts/provision/build-hpm477-qemu.sh)
 #   $HPM477_SEED      the seed unit (NAND, EEPROM, engine NVRAM); copied fresh on EVERY
-#                     launch (resetMode restart)
+#                     launch (resetMode restart). m477-demo (station-8): m477 after HP's
+#                     update for the same build, so the reserved flash holds the stored
+#                     report pages and the panel's Demo Page prints; m477 is the rollback
 #   $HPM477_CHECKPOINT the checkpoint (emulator E5, station-4): QEMU's state, flash, EEPROM
-#                     and the engine's request log of the unit at `responsive` on the home
-#                     screen; ~75 MB, box-local like the seed. When it is there every launch
+#                     and the engine's request log of the unit on the home screen past the
+#                     Wi-Fi module's start (firmware.wifi_started; checkpoint.sh); ~75 MB, box-local like the seed. When it is there every launch
 #                     RESUMES it (Ready ~7 s) instead of cold-booting (Ready ~35 s + the
 #                     firmware's own start): a launch is a rollback to the checkpoint.
 #   /var/lib/kh-$ID/unit   the running unit (StateDirectory; hpemu owns it)
@@ -65,9 +67,9 @@ case "$ID" in *[!a-z0-9-]* | '')
   ;;
 esac
 D="${HPM477_DIR:-/data/vms/streamhost/stations/$ID}"
-PKG="${HPM477_PKG:-/opt/hpemu-main25-e7}"
+PKG="${HPM477_PKG:-/opt/hpemu-main25-e8}"
 QEMU="${HPM477_QEMU:-$PKG/bin/qemu-system-arm}"
-SEED="${HPM477_SEED:-/data/vms/streamhost/assets/hpm477/seed/m477}"
+SEED="${HPM477_SEED:-/data/vms/streamhost/assets/hpm477/seed/m477-demo}"
 UI_PORT="${HPM477_UI_PORT:-31477}"
 PORT_BASE="${HPM477_PORT_BASE:-31000}"
 CPU_QUOTA="${HPM477_CPU_QUOTA:-200%}"
@@ -293,11 +295,13 @@ props+=(-p "ExecStopPost=+/usr/bin/env HPM477_ID=$ID /bin/bash $SELF down-hook $
 # job): written in the unit's live/run/, its read blocks punched out again (ext4:
 # ~1 MB on disk), its LENGTH bounded by the front end's own 2 GiB RLIMIT_FSIZE,
 # where QEMU stops the dump for the rest of that launch (docs/guests/hpm477.md).
+# Since station-8 the front end begins jobs.pcap anew in the running QEMU once
+# --job-capture-max MiB (HPM477_JOB_CAPTURE_MAX, default 256) of it were read.
 launch() {
   systemd-run --quiet --collect --unit "$SVC" "${props[@]}" \
     /usr/bin/python3 -I "$PKG/hw-emu/harness/live/ui/frontend.py" start --foreground --exit-on-down \
     --unit "$STATE/unit" --ui-port "$UI_PORT" --snmp-s 0 --pace "$PACE" --page-workers 2 --warm-reset --keep-pages 50 \
-    --no-respawn --checkpointable --discard-on-stop "$@" \
+    --job-capture-max "${HPM477_JOB_CAPTURE_MAX:-256}" --no-respawn --checkpointable --discard-on-stop "$@" \
     "${net_args[@]}" \
     --display dbus,p2p=on --qmp "$RT/qmp.sock" --qemu-pidfile "$RT/qemu.pid" \
     --sandbox "${HPM477_SANDBOX:-on,obsolete=deny,elevateprivileges=deny,spawn=deny,resourcecontrol=deny}" \
