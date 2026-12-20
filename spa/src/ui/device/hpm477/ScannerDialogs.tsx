@@ -201,7 +201,7 @@ function ScanViewer({ view, port, id }: { view: ScannerView; port: ScannerPort; 
       ) : (
         <>
           <p className="sheet-caption" role="status" data-testid="m477-scan-caption">
-            {scanCaption(scan)} ({at + 1} of {scans.length}, newest first)
+            {scanCaption(scan, view.library)} ({at + 1} of {scans.length}, newest first)
           </p>
           <div className="sheet-pages">
             {scan.images.map((img, i) => (
