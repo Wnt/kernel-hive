@@ -229,7 +229,7 @@
   },
   "ui": "desktop",
   "retronet": {
-    "planes": ["web", "icq"],
+    "planes": ["web", "icq", "print"],
     "address": "10.99.0.11",
     "addressing": "dhcp",
     "link": "tap win2krn0 on vmbr-rn",
