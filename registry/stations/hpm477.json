@@ -143,7 +143,7 @@
  },
  "mfp": {
   "port": 31477,
-  "api": "the emulator project's live front end (hw-emu/harness/live/ui/frontend.py): GET api/state, api/screen.png, api/pages, api/events, pages/<png>; POST api/touch, key, door, tray, paper, remove, take, feeder, phone (visitor); api/power, jam, supplies, pace, print, snmp, shutdown (admin only). Loopback only, no auth of its own: the HTTPS origin's /mfp/hpm477/ route is the gate and the per-endpoint allowlist."
+  "api": "the emulator project's live front end (hw-emu/harness/live/ui/frontend.py): GET api/state, api/screen.png, api/pages, api/events, pages/<png>; POST api/touch, key, door, tray, paper, remove, take, feeder, phone, power, jam, supplies, snmp, scan, print (all open to every invited visitor); api/pace and api/shutdown are the emulator's, never routed. Loopback only, no auth of its own: the HTTPS origin's /mfp/hpm477/ route is the gate and the per-endpoint allowlist."
  },
  "spa": {
   "archetypeId": "putty-lcd",

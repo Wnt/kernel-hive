@@ -10,8 +10,10 @@ from __future__ import annotations
 
 import http.client
 import json
+import socket
 import sys
 import threading
+import time
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -341,6 +343,67 @@ class Bodies(Base):
         self.t[0] += 10
         big = b"x" * (mfp_route.PRINT_CAP + 1)
         self.assertEqual(self.call("POST", "/mfp/hpm477/api/print", raw=big)[0], 413)
+
+
+class RetronetPrint(Base):
+    """A station with `printAddr` is printed to over TCP, not through the front end."""
+
+    def setUp(self):
+        super().setUp()
+        self.got = []
+        srv = socket.socket()
+        srv.bind(("127.0.0.1", 0))
+        srv.listen(4)
+        self.addCleanup(srv.close)
+
+        def serve():
+            while True:
+                try:
+                    c, _ = srv.accept()
+                except OSError:
+                    return
+                data = b""
+                while chunk := c.recv(65536):
+                    data += chunk  # returns once the sender half-closes
+                self.got.append(data)
+                c.close()
+
+        threading.Thread(target=serve, daemon=True).start()
+        old = mfp_route.PRINT_PORT
+        mfp_route.PRINT_PORT = srv.getsockname()[1]
+        self.addCleanup(setattr, mfp_route, "PRINT_PORT", old)
+        self.front.shutdown()
+        self.front.server_close()
+        tiles = {"hpm477": {"udpPort": 1, "mfpPort": self.unit_port, "printAddr": "127.0.0.1"}}
+        self.front = ThreadingHTTPServer(("127.0.0.1", 0), make_shim(None, tiles, self.buckets, self.public))
+        threading.Thread(target=self.front.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
+        self.addCleanup(self.front.server_close)
+        self.addCleanup(self.front.shutdown)
+
+    def test_job_goes_to_port_9100_and_is_accepted(self):
+        code, body, _ = self.call("POST", "/mfp/hpm477/api/print", raw=b"%!PS\nshowpage\n")
+        self.assertEqual(code, 202)
+        self.assertEqual(json.loads(body), {"accepted": 14})
+        for _ in range(100):
+            if self.got:
+                break
+            time.sleep(0.02)
+        self.assertEqual(self.got, [b"%!PS\nshowpage\n"])
+        self.assertEqual(FakeUnit.seen, [])  # never through the front end
+
+    def test_cap_and_rate_limit_still_apply(self):
+        big = b"x" * (mfp_route.PRINT_CAP + 1)
+        self.assertEqual(self.call("POST", "/mfp/hpm477/api/print", raw=big)[0], 413)
+        codes = [self.call("POST", "/mfp/hpm477/api/print", raw=b"%!PS\n")[0] for _ in range(6)]
+        self.assertIn(429, codes)
+
+    def test_dead_print_port_is_502(self):
+        mfp_route.PRINT_PORT = 1
+        self.assertEqual(self.call("POST", "/mfp/hpm477/api/print", raw=b"%!PS\n")[0], 502)
+
+    def test_a_bad_address_in_the_row_falls_back_to_the_front_end(self):
+        self.assertIsNone(mfp_route._print_addr("hpm477", {"hpm477": {"printAddr": "evil;host"}}))
+        self.assertIsNone(mfp_route._print_addr("hpm477", {"hpm477": {}}))
 
 
 class RateLimit(Base):
