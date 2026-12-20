@@ -234,7 +234,7 @@
   },
   "ui": "desktop",
   "retronet": {
-    "planes": ["icq"],
+    "planes": ["icq", "print"],
     "address": "10.99.0.14",
     "addressing": "dhcp",
     "link": "tap solrn0 on vmbr-rn",

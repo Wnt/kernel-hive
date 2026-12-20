@@ -85,7 +85,7 @@ server instead of a device.
   depth 16) — Kicker panel with the K menu, a root Konsole open, Konqueror,
   Kate, KCalc and kdegames a click away.
 
-- Snapshot `golden` on `disk.qcow2`: VM_SIZE 118 MiB, VM_CLOCK 0000:06:02.670, baked 2026-09-03 09:58:56 under the shipped KVM launcher on the **e1000** retronet device set; restore proven by framebuffer — after `-loadvm golden -S` + `cont`, a typed `ping -c 3 10.99.0.2` is answered 3/3 and the guest's own frames are captured leaving tap `freebsd411rn0` (`evidence/retronet-e1000-golden-restore-proof.png`). Two older goldens are kept beside the seed image: `freebsd411.rtl8139-rn.qcow2` (112 MiB, 0000:01:24.239, 09:12:43) and `freebsd411.pre-rn.qcow2` (113 MiB, 0003:07:42.509, 06:28:53).
+- Snapshot `golden` on `disk.qcow2`: **recaptured 2026-12-20 15:16:31** with `checkpoint-guard` (VM_SIZE 136 MiB, VM_CLOCK 0000:25:11.555; restore SSIM 1.0, byte-identical) to carry the hpm477 print queue — see [Printing to hpm477](#printing-to-hpm477). The seed image `/data/gallery-guests/FREEBSD411/freebsd411.qcow2` still holds the 2026-09-03 golden without the queue; it is used only when `disk.qcow2` is missing. The 2026-09-03 golden: VM_SIZE 118 MiB, VM_CLOCK 0000:06:02.670, baked 09:58:56 under the shipped KVM launcher on the **e1000** retronet device set; restore proven by framebuffer — after `-loadvm golden -S` + `cont`, a typed `ping -c 3 10.99.0.2` is answered 3/3 and the guest's own frames are captured leaving tap `freebsd411rn0` (`evidence/retronet-e1000-golden-restore-proof.png`). Two older goldens are kept beside the seed image: `freebsd411.rtl8139-rn.qcow2` (112 MiB, 0000:01:24.239, 09:12:43) and `freebsd411.pre-rn.qcow2` (113 MiB, 0003:07:42.509, 06:28:53).
 - Autologin route: `/etc/gettytab` `Al|Autologin:al=root:tc=Pc:`, `/etc/ttys` `ttyv0 "/usr/libexec/getty Al" cons25 on secure`, `/root/.login` runs `startx; logout` on ttyv0, `/root/.xinitrc` = `xset s off; xset -dpms; xhost +10.0.2.2; exec startkde`; `startx` patched to `listen_tcp=""` (4.4.0 ships `-nolisten tcp`). Cold boot to the desktop with no input: ~72 s.
 - Quiet boot: `sendmail_enable="NONE"`, `blanktime="NO"`, `/etc/hosts` `10.0.2.15 freebsd411.local freebsd411`, static ed0 10.0.2.15/24; KDE: kpersonalizer FirstLogin=false, ktip RunOnStart=false, screensaver off, aRts off, Konsole in `~/.kde/Autostart`. Full file list: `docs/lab/FREEBSD411-WAVE.md` §Golden.
 
@@ -153,3 +153,72 @@ the new launcher (VM_SIZE 118 MiB, VM_CLOCK 0000:06:02.670, 2026-09-03 09:58:56
 UTC) and restore-proven; the rtl8139-era and pre-retronet goldens are kept beside
 it as `freebsd411.rtl8139-rn.qcow2` and `freebsd411.pre-rn.qcow2`. Full detail, and the list of what is
 still open: [`docs/lab/retronet/STATION-freebsd411.md`](../lab/retronet/STATION-freebsd411.md).
+
+## Printing to hpm477
+
+**Proven 2026-12-20.** `freebsd411` prints to `hpm477`, the emulated HP Color
+LaserJet Pro MFP M477fdw at **10.99.0.50** on the retronet. It uses the base
+system's BSD `lpd` and a remote queue (LPD, TCP 515), with no CUPS and no
+driver. KDE's print dialog (kdeprint, "LPD" print system) reads
+`/etc/printcap`, so **Kate's Ctrl+P** lists the queue as `hpm477` and sends
+Qt-generated PostScript. `lpr` at the shell prints PostScript or plain text.
+
+**Recipe.** The commands below are typed into the root Konsole and run in `sh`,
+not root's `csh`, because csh history-expands `!`. Each line ends in ` # `, so a
+stray key from the input plane is harmless. Use `qmp-type.py --gap 0.25 --raw`
+on a live station, and verify every file before you recapture:
+
+    mkdir -p /var/spool/output/hpm477 && chown daemon:daemon /var/spool/output/hpm477 && chmod 770 /var/spool/output/hpm477
+    echo 'hpm477|lp|HP Color LaserJet Pro MFP M477fdw:rm=10.99.0.50:rp=raw:sd=/var/spool/output/hpm477:lf=/var/log/lpd-errs:sh:mx#0:if=/usr/local/libexec/hpm477-if:' >> /etc/printcap
+    echo 'lpd_enable="YES"' >> /etc/rc.conf; touch /var/log/lpd-errs; /usr/sbin/lpd
+
+`/usr/local/libexec/hpm477-if` (mode 755, md5 `b2be1b8fb75046ebd8512384878a8b1d`).
+Write it with one `echo '…' >> file` per line, never with `printf`:
+
+    #!/bin/sh
+    # lpd input filter for hpm477: PostScript and PCL pass through; plain text gets PCL ESC&k2G (LF = CR+LF)
+    t=/tmp/hpm477-if.$$; cat > $t
+    case "$(dd if=$t bs=2 count=1 2>/dev/null)" in %!*|"$(printf "\033")"*) ;; *) printf "\033&k2G" ;; esac
+    cat $t; rm -f $t; exit 0
+
+- **Why the filter.** Without it, `lpr /etc/motd` reaches the printer as
+  LF-only text, and the page staircases: each line starts where the previous
+  one ended, so the page holds one and a half lines. Measured on a clone.
+  4.11's `lpd` runs `if=` on a remote (`rm=`) queue too. The filter prefixes
+  plain text with PCL `ESC&k2G`, which makes the printer treat each LF as
+  CR+LF. Jobs that start with `%!` (PostScript) or ESC (PCL/PJL) pass
+  through untouched.
+- `hpm477` is the queue's first name, so KDE shows it; `lp` is an alias, so
+  a bare `lpr` uses the same queue.
+- `/root/hpm477-test.ps` is a three-line PostScript page for visitors:
+  `lpr hpm477-test.ps`.
+- KDE's print dialog shows the queue as **"Idle (rejecting jobs)"**. That is
+  kdeprint's LPD module misreading the remote queue's status. `lpc status
+  hpm477` says queuing and printing are enabled, and Print works.
+- `lpd` retries a refused connection on its own. A busy printer, which the
+  whole retronet shares, only delays the job.
+
+**Proof (2026-12-20).** The recipe was worked out on a clone first. The clone
+had the same device set as the live station, and its e1000 was on a slirp net
+shaped like the retronet: `guestfwd` sent 10.99.0.50:515 to the real printer
+through a `socat` sniffer. In the capture the job was a well-formed RFC 1179
+stream, and the printer acknowledged every subcommand with `\0`. On the live
+station, these jobs printed, and their pages are in hpm477's bin with the right
+content:
+
+- `lpr hpm477-test.ps` (PostScript)
+- `lpr /etc/motd` (text, CRLF-corrected)
+- Kate → Ctrl+P → Print: a 143 KB Qt PostScript job, the page with Kate's
+  header and footer
+
+`checkpoint-guard recapture freebsd411` then captured the scene. After
+`labctl reset`, `lpc status hpm477` shows the queue enabled with lpd running,
+and a fresh `lpr` printed.
+
+**Open (printer side).** In one live run of two jobs queued back to back
+(PostScript, then text) in a single LPD connection, the text page ended with
+an extra line: the job's own control-file subcommand, `\00277 cfA001freebsd411`.
+A tcpdump of a repeat of the same pair shows a correct stream, and that page
+came out clean. A labhost probe that sent two jobs in one connection was also
+clean. So this is an intermittent fault in hpm477's LPD, not in the guest.
+

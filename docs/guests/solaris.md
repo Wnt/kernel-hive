@@ -11,6 +11,42 @@ In-guest automation (warpd pointer + exec agent, `labctl exec solaris`) is
 documented in `streamhost/guest-agents/solaris/README.md`; the seed build
 detail lives on labhost in `/data/gallery-guests/SolarisCDE/NOTES.md`.
 
+## Printing to hpm477
+
+`solaris` prints to the retronet printer `hpm477` (10.99.0.50, see
+[`hpm477.md`](hpm477.md)) through the stock SVR4 LP service. The guest is
+already on `vmbr-rn` (10.99.0.14/24), so the printer is on-link; no route or
+guard change is needed. Recipe (run once as root, here via
+`labctl exec solaris "..."`, then captured into `golden`):
+
+```sh
+svcadm enable -s svc:/application/print/server:default
+/usr/sbin/lpadmin -p hpm477 -v /dev/null -m netstandard \
+  -o dest=10.99.0.50:9100 -o protocol=tcp -o banner=never -o timeout=600 \
+  -T PS -I postscript -D "HP Color LaserJet Pro MFP M477fdw (hpm477)"
+/usr/sbin/accept hpm477; /usr/bin/enable hpm477; /usr/sbin/lpadmin -d hpm477
+```
+
+- **Protocol:** raw TCP 9100 through the in-box `netstandard` interface
+  (`netpr`). **Driver:** none needed: printer type `PS`, and the in-box LP
+  filters convert text to PostScript (a2ps/postprint), so the printer always
+  receives PostScript.
+- **`timeout=600`:** the printer is shared by the whole retronet and accepts
+  one 9100 job at a time. With the default timeout, `netpr` logs "Printer not
+  responding" while another station's job holds the port, then retries. The
+  longer timeout keeps that wait from becoming a fault.
+- **From the desktop:** the CDE Text Editor's File > Print dialog opens with
+  `Printer: hpm477` filled in (it is the system default). Print sends a
+  "Listing for Super-User" page. `lp file` and `lp -d hpm477` work from a
+  terminal.
+- **Proof, 2026-12-20:** first worked out on a sandbox clone (slirp on
+  10.99.0.0/24 with a `guestfwd` for 10.99.0.50:9100), where a page printed
+  from the Text Editor landed in the printer's output bin (record serial 6). It
+  was then applied on the live station: an `lp` job landed in the bin (serial
+  14), and the station was recaptured with `checkpoint-guard recapture solaris`.
+  A clone booted from the new `golden` shows the queue (`lpstat -t`), and a
+  Text Editor print from it landed in the bin (serial 24).
+
 <!-- section below folded in from exotic-gallery-guests.md (2026-07 restructure) -->
 
 ## As-built image manifest — Solaris 10 CDE — READY (real Solaris 10, authentic CDE) — license: free to use in this private collection
