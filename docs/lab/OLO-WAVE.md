@@ -64,3 +64,39 @@ with the sshd hostfwd.
 | golden (coordinator) | launcher, `station.env.fixture`, registry `runtime`/`reset`/`operator`/`stream`/`retronet`, `docs/lab/retronet/STATION-olo.md`, bootrec arm |
 | spa | `registry/posters/olo.md`, hero + frames, registry `museum`/`spa`/`demoProgram`/`title`, keyboard profile |
 | build+docs (after golden) | `scripts/build-guests/tiles/olo.sh`, `docs/guests/olo.md`, `ASSETS-MANIFEST.md`, `check-assets.sh`, `os-media-catalog.md`, `GUEST-TIERS.md`, release-notes fact |
+
+## Golden (baked 2026-12-21T16:15:53Z on the final launcher)
+
+| | |
+|---|---|
+| Snapshot | `golden` in `olo.qcow2` — VM_SIZE **1.5 GiB**, VM_CLOCK `0000:10:37.316` |
+| Disk | `olo.qcow2`, 24 GiB virtual, 9733210112 bytes apparent / 5.2 GiB allocated at bake |
+| Scene | composed by `/usr/local/bin/kh-olo-scene` in the guest: Olo Browser on `http://search.retronet/` at frame (40,44) 830x520, Olo Terminal at (360,410) 650x350, activated; then one click at (700,600) and `clear` |
+| Restore proof | QEMU killed by pidfile after typing `echo dirty-scene`; the production launcher started a FRESH process with `-loadvm golden -S`; `screendump` before `cont` is **byte-identical** (`cmp`) to the baseline taken at `stop` before `savevm` |
+| After restore | `ssh olo@127.0.0.1 -p 5928` answers, `curl http://search.retronet/` → 200, `uname -sr` typed over QMP echoes `Linux 7.2.11-300.fc45.x86_64` in the Terminal (frame) |
+| Pointer | usb-tablet absolute: a QMP abs move + left click at framebuffer (300,300) focused the Terminal — read back from Olo's own `list_windows` (`focused: true`), no calibration |
+
+**vmstate size.** The first bake was 3.86 GiB: the guest had filled its page
+cache (a 1.6 GB wallpaper pack had just been unpacked) and Linux does not zero
+freed pages, so `savevm` stored all of them. The shipped bake boots with
+`init_on_free=1` (grubby) and runs `echo 3 > /proc/sys/vm/drop_caches` just
+before `stop; savevm` — freed pages are zero pages, which the vmstate skips.
+
+**Wallpapers.** Upstream's installer normally downloads the wallpaper pack
+(`olo-wallpapers-2026.12.20-7e5956e6.tar.zst`, 1668210023 bytes, sha256
+`fa0f6e8757e678fc39dc963e023708f8df112a729c0ed2544b21f1dcd9927b09`, matches the
+bundle's `.sha256`). It was installed here by unpacking it into `~/.local`
+(`tar --strip-components=1`), which is what the installer does; the default
+`pack:olo-dunes` then draws.
+
+## Containment — measured in the guest on the final device set
+
+| From the guest | Measured |
+|---|---|
+| addresses | `enp0s6` 10.99.0.51/24 (retronet, DHCP), `enp0s7` 10.0.2.15/24 (slirp) |
+| default routes | **0** (`ip route`: the two on-link routes only) |
+| DNS | 10.99.0.2 on `enp0s6` only (`resolvectl dns`) |
+| `curl http://search.retronet/` | 200 |
+| `ping 1.1.1.1` | `Network is unreachable` |
+| connect `10.99.0.1:8443` (gallery) | timed out (dropped by `OLORN-IN`) |
+| connect `10.99.0.1:22` (labhost sshd) | timed out |

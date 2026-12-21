@@ -127,7 +127,7 @@
    "Olo Browser"
   ],
   "blurb": "A Linux desktop in the spirit of BeOS, released 20 December 2026: yellow window tabs, Deskbar and Tracker rebuilt as a Rust Wayland window server and 24 native apps, with tools for running coding agents built in. Beta, on Fedora 45 — and here, with no GPU at all, drawn entirely in software.",
-  "notes": "Installed (not live) Fedora 45 Cloud Base guest with Olo 2026.12.20 put on by upstream's own headless installer; Olo's login screen is the display manager and the golden holds the logged-in desktop as the account olo, with a Terminal open. No GPU: the compositor runs on upstream's software test-seat path. Keyboard profile is Olo's default Mac one, so ⌘ is the Super key.",
+  "notes": "Installed (not live) Fedora 45 Cloud Base guest with Olo 2026.12.20 put on by upstream's own headless installer; Olo's login screen is the display manager and the golden holds the logged-in desktop as the account olo, with Olo Browser on http://search.retronet/ and a focused Terminal. No GPU: the compositor runs on upstream's software test-seat path. Keyboard profile is Olo's default Mac one, so ⌘ is the Super key.",
   "periodBrowser": "Olo Browser (Ladybird engine), on the retronet web plane only — the guest has no route to the internet"
  },
  "notes": [

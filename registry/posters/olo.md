@@ -4,8 +4,8 @@ subtitle: 2026 · a Linux desktop in the spirit of BeOS
 hero: /posters/olo/desktop.webp
 images:
   - src: /posters/olo/desktop.webp
-    alt: The Olo desktop at 1280×800 on a plain BeOS-blue background — Deskbar in the top-right corner with the Olo ring logo, the date and clock, a row of tray icons, "Workspace 1" and a Terminal entry; Tracker's desktop icons for the disk olo, Home and the Trash; and a Terminal window whose yellow tab reads olo@olo:~, with a Terminal, Edit, View and Tabs menu bar inside the window and a bash-style prompt [olo@olo ~]$
-    caption: Olo 2026.12.20 logged in as olo — Deskbar in the corner where BeOS put it, the yellow tab on the active window, a menu bar inside the window rather than across the screen, and a Terminal waiting at its prompt. This is the exact frame the exhibit restores to.
+    alt: The Olo desktop at 1280×800 over the Dunes wallpaper — blue dunes under a pale sky with a sunrise glow at the left edge. Deskbar sits in the top-right corner with the Olo ring logo, the date and clock, a row of tray icons, "Workspace 1" and entries for Browser and Terminal; Tracker's desktop icons for the disk olo, Home and the Trash run down the right side. Behind, an Olo Browser window shows a blue AltaVista heading and a search box at http://search.retronet/; in front, a Terminal window whose yellow tab reads olo@olo:~ waits at the prompt [olo@olo ~]$
+    caption: Olo 2026.12.20 logged in as olo — Deskbar in the corner where BeOS put it, the yellow tab on the active window and a grey one on the window behind it, menu bars inside the windows rather than across the screen. Olo Browser has the museum's own 1990s web open; the Terminal has the keyboard. This is the exact frame the exhibit restores to.
 ---
 ## Origins
 
@@ -25,7 +25,7 @@ And it is built for a reader BeOS never imagined. **Olo Agent Armada** runs pers
 
 ## What you're looking at
 
-An x86-64 PC with 4 cores and 4 GB of memory running Fedora 45, with Olo 2026.12.20 installed by upstream's own installer in its headless mode. The account is `olo`. The display is 1280×800, the default blue workspace, and a Terminal window with focus.
+An x86-64 PC with 4 cores and 4 GB of memory running Fedora 45, with Olo 2026.12.20 installed by upstream's own installer in its headless mode. The account is `olo`. The display is 1280×800 with Olo's default Dunes wallpaper, Olo Browser open on the museum's own web, and a Terminal window in front with the keyboard.
 
 The keyboard is in Olo's default **Mac** profile: ⌘ is the Super (Windows) key, and Control does the window work. ⌘Space opens the command palette — type `trac` and Return for Tracker. ⌘Tab switches applications, ⌃↑ shows every window at once, and double-clicking a yellow tab rolls its window up to the tab alone. Browser opens from Deskbar or the command palette; this machine has no route to the internet, but it can reach the hall's own 1990s web at `http://search.retronet/`.
 
