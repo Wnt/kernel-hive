@@ -22,7 +22,14 @@
 #   icq-reconnect  Offline/Disconnect, Available/Connect, in the running client
 #   still [N]      N frames 3 s apart (default 4) must be identical: the guard's first question
 #
-# Easter eggs (each leaves the egg running; `mode=640x480` in the output means it is up):
+# Programs (each is in the golden; rerun after anything that replaces the disk state):
+#   eggs-install   EGGS.AU3 to C:\KHUI and the FLIGHT / PINBALL shortcuts to C:\WINDOWS, which
+#                  the station menu types into Start > Run (registry `launchers`)
+#   doom95-fullscreen  Doom95's launcher: Screen Size 640 x 480, Full Screen (its 320 x 200
+#                  Window default draws 8-bit pixels on a High Color desktop)
+#
+# Easter eggs, started as the menu starts them minus the typing; each leaves the egg
+# running, and `mode=640x480` in the output means it is up:
 #   egg-excel [OUT.png]    Excel 97 flight simulator   (OUT.png is written on labhost;
 #   egg-word [OUT.png]     Word 97 pinball                under /data it is readable here too)
 #
@@ -41,10 +48,9 @@ VMDISP_URL="https://github.com/JHRobotics/vmdisp9x/releases/download/v1.2025.0.1
 VMDISP_SHA256="e0d698a6089347a6a619ed439c092f247392fbafac6b342f4651c1380911fb23"
 VMDISP_CACHE="/var/cache/w9x-ui/vmdisp9x-1.2025.0.119b"
 VMDISP_FILES="qemumini.drv qemumini.vxd vmhal9x.dll vmhal486.dll vmdisp9x.dll vmdisp9x.inf"
-OFFICE='C:\PROGRA~1\MICROS~1\OFFICE'
 
 [[ $# -ge 3 ]] || {
-  sed -n '2,31p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '2,37p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
   exit 2
 }
 STEP=$1
@@ -91,30 +97,17 @@ agent_wait() {
   return 1
 }
 # First launch of an Office program after a reset: the Assistant's balloon owns the keyboard.
-office_start() { # EXE CLASS
-  if W wait "[CLASS:$2]" 1 >/dev/null 2>&1; then
-    quiet kill "$1"
-    sleep 2
-  fi
-  quiet run "$OFFICE\\$1"
-  quiet wait "[CLASS:$2]" 40
-  sleep 3
-  if W wait '[CLASS:MSOBALLOON]' 2 >/dev/null 2>&1; then
-    quiet act '[CLASS:MSOBALLOON]'
-    quiet send '{ESC}'
-  fi
-  quiet act "[CLASS:$2]"
-}
-# The egg's trigger is Ctrl+Shift+click with the REAL button: held qcodes + a PS/2 click.
-ctrl_shift_click() { # X Y
-  quiet mmove "$1" "$2"
-  W hold ctrl shift
-  W ps2 left
-  W release shift ctrl
-}
-egg_shots() {
-  sleep 4
-  W shot "${ARG:-/tmp/win95-egg.png}" | sed 's/.*mode=/mode=/'
+# Run the guest's own egg script and wait for the 640x480 mode it ends in.
+egg_run() { # excel|word
+  local m="" i
+  quiet run "C:\\KHUI\\AUTOIT3.EXE C:\\KHUI\\EGGS.AU3 $1"
+  for ((i = 1; i <= 25; i++)); do
+    sleep 3
+    m=$(W shot "${ARG:-/tmp/win95-egg.png}" | sed 's/.*mode=//')
+    [[ $m == 640x480 ]] && break
+  done
+  echo "mode=$m"
+  [[ $m == 640x480 ]]
 }
 
 case "$STEP" in
@@ -266,43 +259,38 @@ AU3
     box "bad=0; for i in \$(seq 2 $n); do cmp -s $d.1.png $d.\$i.png || bad=\$((bad+1)); done; rm -f $d.*.png
       echo \"\$bad of $((n - 1)) frames differ from the first\"; [ \$bad -eq 0 ]"
     ;;
-  egg-excel)
-    # Go To X97:L97, Tab (the selection ends on M97), Ctrl+Shift+click the Chart Wizard button.
-    office_start EXCEL.EXE XLMAIN
-    quiet send '{F5}'
-    quiet wait 'Go To' 5
-    quiet send 'X97:L97{ENTER}'
-    sleep 0.5
-    quiet send '{TAB}'
-    read -r x y < <(W eval '_BarPoint("Excel", "Chart Wizard")' | tr ',' ' ')
-    ctrl_shift_click "$x" "$y"
-    egg_shots
+  eggs-install)
+    quiet put "$AG/eggs.au3" 'C:\KHUI\EGGS.AU3'
+    quiet run 'C:\KHUI\AUTOIT3.EXE C:\KHUI\EGGS.AU3 install'
+    sleep 4
+    W eval '"EGGS.AU3 " & FileGetSize("C:\KHUI\EGGS.AU3") & " bytes; shortcuts " & FileExists("C:\WINDOWS\FLIGHT.LNK") + FileExists("C:\WINDOWS\PINBALL.LNK") & " of 2"'
     ;;
-  egg-word)
-    # Real keystrokes only: a document built through COM does not arm the egg. New document,
-    # "Blue", select it, Format > Font: Bold + colour Blue, a space after it, Help > About,
-    # Ctrl+Shift+click the Word icon (36,62 inside the About box).
-    office_start WINWORD.EXE OpusApp
-    quiet send '^n'
+  doom95-fullscreen)
+    # The launcher keeps what its Advanced sheet is left with; Cancel only declines a game.
+    quiet eval 'Run("C:\GALLERY\DOOM95\DOOM95.EXE", "C:\GALLERY\DOOM95")'
+    quiet wait 'Doom for Windows 95 Launcher' 30
     sleep 1
-    quiet send 'Blue'
-    quiet send '+{HOME}'
-    quiet send '!of'
-    quiet wait 'Font' 5
-    quiet send '!yBold'
-    quiet send '!cbb'
-    quiet send '{ENTER}'
-    sleep 0.3
-    quiet send '{ENTER}'
+    quiet click 'Doom for Windows 95 Launcher' '#1039' # Advanced...
+    quiet wait 'Advanced Options' 10
+    W script - <<'AU3'
+_Msg(_HI(ControlGetHandle("Advanced Options", "", "SysTabControl321")), 0x1330, 2)   ; the Screen tab
+Sleep(600)
+ControlClick("Advanced Options", "", "[ID:1076]")   ; 640 x 480
+ControlClick("Advanced Options", "", "[ID:1078]")   ; Full Screen
+Sleep(300)
+Out("640x480=" & ControlCommand("Advanced Options", "", "[ID:1076]", "IsChecked", "") & " fullscreen=" & ControlCommand("Advanced Options", "", "[ID:1078]", "IsChecked", ""))
+AU3
+    quiet click 'Advanced Options' '#1'
     sleep 1
-    quiet send '{END} '
-    quiet send '!ha'
-    quiet wait 'About Microsoft Word' 5
-    sleep 0.5
-    read -r x y < <(W wins | awk -F'\t' '/About Microsoft Word/{split($4,r,","); print r[1]+36, r[2]+62}')
-    ctrl_shift_click "$x" "$y"
-    egg_shots
+    quiet click 'Doom for Windows 95 Launcher' '#2'
+    for ((i = 1; i <= 10; i++)); do # nothing of Doom95 may be left running in a golden
+      W procs | grep -qi 'DOOM95' || break
+      sleep 1
+    done
+    if W procs | grep -qi 'DOOM95'; then quiet kill DOOM95.EXE; fi
     ;;
+  egg-excel) egg_run excel ;;
+  egg-word) egg_run word ;;
   *)
     echo "win95-kit: unknown step '$STEP'" >&2
     exit 2

@@ -34,6 +34,33 @@ no exec channel and no batch file, because under the old VBEMP display driver an
 DOS box, hidden or visible, could wedge the display into stripes. A checkpoint
 captured afterwards restores with the agent listening.
 
+### A clone to work on
+
+The station's device set, slirp in place of the retronet tap, in its own network
+namespace so the agents' ports (7777, 7788, 7789 on the clone's loopback) collide
+with nothing. `--rig DIR` finds the namespace through `DIR/qemu.pid`:
+
+```sh
+# DIR/launch.sh, after: cp --sparse=always <station>/win95-golden.qcow2 DIR/disk.qcow2
+cd DIR && exec unshare -n bash -c "ip link set lo up; exec qemu-system-x86_64 \
+  -name sandbox-win95-x -enable-kvm -m 256 -smp 1 \
+  -machine pc,acpi=off,usb=off,kernel-irqchip=off,accel=kvm -cpu pentium,-apic \
+  -rtc base=localtime -boot c -vga std -display none \
+  -audiodev none,id=snd0 -device sb16,audiodev=snd0 \
+  -drive file=disk.qcow2,format=qcow2,if=ide \
+  -netdev user,id=n0,net=10.99.0.0/24,host=10.99.0.2,dhcpstart=10.99.0.13,hostfwd=tcp:127.0.0.1:7777-10.99.0.13:7777,hostfwd=tcp:127.0.0.1:7788-10.99.0.13:7788,hostfwd=tcp:127.0.0.1:7789-10.99.0.13:7789 \
+  -device pcnet,netdev=n0,mac=52:54:00:52:4e:0d \
+  -loadvm golden -qmp unix:qmp.sock,server=on,wait=off -pidfile qemu.pid -daemonize"
+```
+
+`clone-guard check-launcher` it before the first start and stop it with
+`clone-guard kill-pidfile DIR/qemu.pid`. `hmp 'loadvm golden'` puts a clone back
+in two seconds, which makes a serial test of several theories cheap. For a cold
+boot (a device or driver change) drop `-loadvm` and first run
+`qemu-img snapshot -a golden disk.qcow2`: the copy of a running station's disk
+has an active layer the snapshot does not describe. ICQ in a clone has no
+gateway; `kill ICQ.EXE` first.
+
 ## How to work with it: text first, a picture for the proof
 
 Rule 9 stands: the framebuffer is the only proof a guest reacted. What changes
@@ -100,6 +127,16 @@ the last resort, and a sign the step wants a `tree` first.
   document formatted through COM looks identical and does nothing.
 - **A secret is never an argument.** `settext WIN CTRL @localenv:NAME` reads the
   value from the box's gitignored `registry/local.env` after the hop.
+- **A program started with `Run()` inside a `script` holds the call open** until
+  that program exits: it inherits the script's output handle, the same trap the
+  exec agent had. Start it with the `run` verb, or with `eval 'Run("EXE", "DIR")'`
+  when it needs a working directory, and keep `script` for what happens next.
+- **An agent that stops answering leaves callers hanging on the box.** A guest
+  wedged by a full-screen program accepts the connection and never replies; a
+  caller killed here leaves its other half running on labhost, and enough of them
+  use up the shared ssh connection's sessions (`Session open refused by peer`).
+  Wrap a probe of a doubtful guest in `timeout`, and after a wedge stop the
+  leftovers on the box by pid.
 - **Do not edit a kit script while it runs.** Bash reads a script as it goes; an
   edit mid-run made a passing chain die on a syntax error it did not have.
 

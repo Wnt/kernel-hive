@@ -1,4 +1,4 @@
-import type { DemoProgram, GuestKeyboard, KeyChord } from '../../../types';
+import type { DemoProgram, GuestKeyboard, KeyChord, Launcher } from '../../../types';
 
 // ---------------------------------------------------------------------------
 //  typeDemoProgram — key a registry type-in listing into the live guest.
@@ -229,6 +229,34 @@ export async function typeDemoProgram({
   // No newline: the visitor supplies it.
   if (chords) return typeChords(chords(program.runCommand), handle, charMs, sleep, cancelled, () => {});
   return typePaced(prepare(program.runCommand), handle, charMs, sleep, cancelled);
+}
+
+/** Wait after each of a launcher's opening chords: a Start menu, then a Run
+ *  dialog, has to be on screen and focused before the next key means anything. */
+export const LAUNCHER_KEY_DELAY_MS = 900;
+
+/**
+ * Start a program in the guest the way a visitor at its keyboard would: the
+ * chords that open the guest's own command box, the command one character at a
+ * time, then ENTER. Unlike a listing's run command the ENTER is ours: the row
+ * says what it starts, and a Run dialog left waiting explains nothing.
+ */
+export async function typeLauncher({
+  launcher, handle, sleep = wait, cancelled = () => false,
+}: {
+  launcher: Launcher;
+  handle: DemoTypist;
+  sleep?: (ms: number) => Promise<void>;
+  cancelled?: () => boolean;
+}): Promise<boolean> {
+  const keyMs = launcher.keyDelayMs ?? LAUNCHER_KEY_DELAY_MS;
+  if (!(await typeChords(launcher.chords, handle, keyMs, sleep, cancelled, () => {}))) return false;
+  const charMs = launcher.perCharMs ?? DEMO_PER_CHAR_MS;
+  if (!(await typePaced(launcher.command, handle, charMs, sleep, cancelled))) return false;
+  await sleep(DEMO_LINE_DELAY_MS);
+  if (cancelled()) return false;
+  handle.typeText('\n');
+  return true;
 }
 
 /**

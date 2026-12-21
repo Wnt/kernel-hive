@@ -239,14 +239,16 @@ The clone disk proven above was promoted to the station following the
   `/data/vms/streamhost/stations/win95/win95-golden.qcow2` — clean 1280×1024
   desktop, **ICQ 2000b build 3281 signed in as `95000`** (Simple Mode, roster
   by name, *Keep connection alive* ON and pinging, Server Host `10.99.0.2:5190`),
-  IE 4.01 with the corpus home page, the UI agent on `:7789`. Captured and
+  IE 4.01 with the corpus home page, the UI agent on `:7789`, the Office 97 egg launcher
+  (`eggs-install`) and Doom95 set to full screen (`doom95-fullscreen`). Captured and
   restore-proven by `checkpoint-guard`; `labctl reset win95` = `loadvm golden`.
 - **checkpoint-guard backups of that disk** (hashed with the guest stopped), all in
   `/data/vms/streamhost/stations/win95/`: `win95-golden.qcow2.cpg-bak-20261221T112141Z`
   is the last golden on the VBEMP driver (the rollback for the driver swap);
   `….cpg-bak-20261221T112521Z` is the first vmdisp9x capture, superseded for a
-  stray probe text in ICQ's search box; `….cpg-bak-20261220T182800Z` predates the
-  printer work. `checkpoint-guard prune win95` removes the journal's own once the
+  stray probe text in ICQ's search box; `….cpg-bak-20261221T144846Z` is the
+  vmdisp9x golden before the egg launcher and the Doom95 setting (the journal's
+  current backup); `….cpg-bak-20261220T182800Z` predates the printer work. `checkpoint-guard prune win95` removes the journal's own once the
   operator is content.
 - **2002a rollback — RETAINED deliberately** (QEMU stopped, SHA256-verified):
   `/data/gallery-guests/Win95/golden-backup-ie401-icq2002a-keepalive-20260824/win95-golden.qcow2`

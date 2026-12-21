@@ -43,9 +43,25 @@ Proven on the live station after `labctl reset win95`, from the framebuffer:
 | cnc-ddraw, ported to Win95, as a per-app `ddraw.dll` | the simulator rendered, and it was dropped on purpose: a shim per program is not how real hardware ran it and helps nothing else |
 | `-vga cirrus` + the Cirrus driver | the old "driver deadlocks under KVM" finding was a QEMU bug, fixed in the lab's fork as patch 0012 ([`cirrus-kvm-coalesced-mmio.md`](../lab/research/cirrus-kvm-coalesced-mmio.md)). On a fork build Windows 95's own Cirrus driver runs the flight simulator. Not taken for the station: it changes the device set and needs a per-station QEMU build, and vmdisp9x had already won on the stock binary |
 
-**Doom95 is broken on both drivers** and was before this work: no mode switch,
-8-bit pixels in the top-left corner of the 1280x1024 screen. Not investigated
-further; it has no desktop shortcut.
+**Doom95 was a setting, not a driver problem** (fixed 2026-12-21, in the golden).
+Its launcher was left at *Screen Size 320 x 200, Window*, and a Doom95 window
+needs a 256-colour desktop: on High Color it drew 8-bit pixels into the top-left
+corner of the screen, under VBEMP and under vmdisp9x alike. Set to *640 x 480,
+Full Screen* (`win95-kit.sh doom95-fullscreen`, Advanced > Screen in the
+launcher) it switches to a real 640x480x8 mode, renders, takes the mouse, and
+its own Quit returns the desktop to 1280x1024x16. What the driver's mode list
+decides, measured on a clone:
+
+| Doom95 screen size, Full Screen | result |
+|---|---|
+| 640 x 480 | works; the station's setting |
+| 640 x 400 | no mode switch: vmdisp9x's list starts at 640x480, so the garbled corner again |
+| 320 x 200 | the display goes to a VGA low-resolution mode and draws, but the UI agent stops answering; not looked at further |
+
+Adding low-resolution modes to the driver's `MODES` registry key is **not** a
+fix as it stands: with five of them added (320x200 to 640x400, 8 and 16 bpp) the
+640 x 480 start hung on a black screen with the vCPU spinning in ring 0. Which
+of the added modes does it was not isolated; the keys are not in the golden.
 
 ### Swapping the driver in place
 
@@ -77,6 +93,13 @@ install media; a from-scratch rebuild runs the kit steps on top of it.
 
 ### The eggs, for a visitor
 
+**From the station menu (☰):** *▶ Excel 97 flight simulator* and *▶ Word 97
+pinball*. Each row opens Start > Run with Ctrl+Esc and R, types `flight` or
+`pinball` and presses Enter: keys a visitor could have typed. The rest happens
+in the guest, where a shortcut in `C:\WINDOWS` starts
+[`eggs.au3`](../../streamhost/guest-agents/win9x/eggs.au3), which performs the
+egg's own ritual at a pace that can be followed:
+
 - **Excel 97 flight simulator:** new workbook, F5, `X97:L97`, Enter, Tab, then hold
   Ctrl+Shift and click the Chart Wizard toolbar button. Mouse to fly, Esc to leave.
 - **Word 97 pinball:** new document, type `Blue`, select it, Format > Font: Bold
@@ -84,8 +107,21 @@ install media; a from-scratch rebuild runs the kit steps on top of it.
   Ctrl+Shift and click the Word icon in the About box. Z and M are the flippers,
   Esc leaves.
 
-`win95-kit.sh egg-excel` / `egg-word` run exactly these with real keystrokes and
-a real PS/2 click, and print `mode=640x480` when the egg is up.
+A visitor can still do either by hand, or type `flight` into Start > Run
+themselves. The script finds the toolbar button and the About box by name, closes
+a copy of the app that is already running (the eggs arm only on a document made
+by real keystrokes), and dismisses the Office Assistant's balloon whenever it
+turns up: the first-run welcome arrives seconds after the window and takes the
+keyboard, which is what a fixed wait gets wrong on a busy host.
+
+The menu rows are registry data (`launchers` in `registry/stations/win95.json`;
+rules in `scripts/stations_registry/launchers.py`), available to any station
+whose guest has a command box. `win95-kit.sh eggs-install` puts the script and
+the two shortcuts in a guest; `egg-excel` / `egg-word` start an egg without the
+typing and print `mode=640x480` when it is up. Proven on the live station after
+`labctl reset win95`, the keys sent through the daemon's input path as the menu
+sends them: both reach 640x480 and render, and Esc returns to 1280x1024x16.
+Steering the simulator with the station's pointer was not measured.
 
 ### The UI agent is in the golden
 

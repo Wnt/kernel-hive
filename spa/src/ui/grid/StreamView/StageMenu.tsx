@@ -42,7 +42,7 @@ export function StageMenu({
   dotColor, statusLabel, streamable, transport, fs, mobile,
   oskOpen, onToggleOsk,
   restoreState, restoreToGolden,
-  demoLabel, demoState, demoTypeIn, typeIn,
+  demoLabel, demoState, demoTypeIn, launchers, onLaunch, typeIn,
   toggleFullscreen, exit, posterAvailable, onOpenPoster,
 }: {
   dotColor: string;
@@ -61,6 +61,10 @@ export function StageMenu({
   demoLabel?: string;
   demoState: DemoState;
   demoTypeIn: () => void;
+  /** Rows that start a program in the guest by typing its command (registry
+   *  `launchers`); they share `demoState` with the listing row. */
+  launchers?: readonly { readonly label: string; readonly hint?: string }[];
+  onLaunch?: (index: number) => void;
   /** The type-in code editor — present only for registry `typeIn` stations. */
   typeIn?: { open: boolean; toggle: () => void };
   toggleFullscreen: () => void;
@@ -153,6 +157,19 @@ export function StageMenu({
                   : `⌨ ${demoLabel}`}
             </button>
           )}
+
+          {launchers?.map((launcher, index) => (
+            <button
+              key={launcher.label}
+              style={demoState === 'err' ? { ...S.menuItem, ...S.btnErr } : item(demoState !== 'typing')}
+              onClick={run(() => onLaunch?.(index))}
+              disabled={demoState === 'typing'}
+              title={launcher.hint ?? 'Types the command into the guest and runs it'}
+              aria-label={launcher.label}
+            >
+              {`▶ ${launcher.label}`}
+            </button>
+          ))}
 
           {typeIn && (
             <button

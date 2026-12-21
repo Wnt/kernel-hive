@@ -993,6 +993,16 @@ offers the type-in code editor — `scripts/stations_registry/validate_typein.py
 fails the build if either is below hold+gap. See
 [`../TYPE-IN-EDITOR.md`](../TYPE-IN-EDITOR.md).
 
+A desktop OS has no prompt to type a listing at, but it has a command box. Its
+menu rows are **`launchers`**: each presses `keys` (chords that open the box:
+`["ctrl+esc", "r"]` is Start > Run on Windows 95), types `command` and presses
+ENTER, so nothing reaches the guest that a visitor could not have typed. What the
+command does is the guest's business. win95 is the first: `flight` and `pinball`
+are shortcuts that perform the Office 97 easter eggs
+([`../guests/win9x.md`](../guests/win9x.md)). Key names and rules:
+`scripts/stations_registry/launchers.py`; the typist is `typeLauncher()` beside
+`typeDemoProgram()`.
+
 **One rejected line can impersonate a broken input plane — check the LISTING
 before you touch the pacing.** A BASIC that rejects a line may leave the
 rejected text sitting in its edit buffer for correction, and then every

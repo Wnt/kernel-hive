@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { DemoProgram } from '../../../types';
+import type { DemoProgram, KeyChord } from '../../../types';
 import {
-  DEMO_CHUNK_CHARS, DEMO_ENTER_DELAY_MS, DEMO_LINE_DELAY_MS, DEMO_PER_CHAR_MS, applyKeyboard, typeDemoProgram,
+  DEMO_CHUNK_CHARS, DEMO_ENTER_DELAY_MS, DEMO_LINE_DELAY_MS, DEMO_PER_CHAR_MS, LAUNCHER_KEY_DELAY_MS,
+  applyKeyboard, typeDemoProgram, typeLauncher,
 } from './typeDemoProgram';
-import { demoProgramFor } from '../../../data/demoPrograms';
+import { demoProgramFor, launchersFor } from '../../../data/demoPrograms';
 import { keyboardFor } from '../../../data/keyboards';
 
 const PROGRAM: DemoProgram = {
@@ -214,5 +215,65 @@ describe('registry-declared demo programs', () => {
     for (const ch of '=-+()*') {
       if (listing.includes(ch)) expect(kb!.charMap?.[ch]).toBeDefined();
     }
+  });
+});
+
+describe('typeLauncher', () => {
+  const RUN_BOX: readonly KeyChord[] = [[0x1d, 0x01], [0x13]];
+  const LAUNCHER = { label: 'Flight', chords: RUN_BOX, command: 'flight' };
+
+  function keys() {
+    const events: string[] = [];
+    const waits: number[] = [];
+    return {
+      events,
+      waits,
+      handle: {
+        typeText: (t: string) => { events.push(t === '\n' ? 'ENTER' : `char ${t}`); },
+        typeChord: (c: KeyChord) => { events.push(`chord ${c.join('+')}`); },
+      },
+      sleep: async (ms: number) => { waits.push(ms); },
+    };
+  }
+
+  it('opens the command box, types the command one character per call, then ENTER', async () => {
+    const k = keys();
+    expect(await typeLauncher({ launcher: LAUNCHER, handle: k.handle, sleep: k.sleep })).toBe(true);
+    expect(k.events).toEqual([
+      'chord 29+1', 'chord 19',
+      'char f', 'char l', 'char i', 'char g', 'char h', 'char t',
+      'ENTER',
+    ]);
+  });
+
+  it('waits for the guest after every chord, and a line pause before ENTER', async () => {
+    const k = keys();
+    await typeLauncher({ launcher: { ...LAUNCHER, keyDelayMs: 1500, perCharMs: 90 }, handle: k.handle, sleep: k.sleep });
+    expect(k.waits).toEqual([1500, 1500, 90, 90, 90, 90, 90, 90, DEMO_LINE_DELAY_MS]);
+    const d = keys();
+    await typeLauncher({ launcher: LAUNCHER, handle: d.handle, sleep: d.sleep });
+    expect(d.waits.slice(0, 3)).toEqual([LAUNCHER_KEY_DELAY_MS, LAUNCHER_KEY_DELAY_MS, DEMO_PER_CHAR_MS]);
+  });
+
+  it('sends nothing more once cancelled, the ENTER included', async () => {
+    const k = keys();
+    let n = 0;
+    const done = await typeLauncher({ launcher: LAUNCHER, handle: k.handle, sleep: k.sleep, cancelled: () => ++n > 5 });
+    expect(done).toBe(false);
+    expect(k.events).not.toContain('ENTER');
+  });
+
+  it('refuses a stream that cannot send chords instead of typing a command into nothing', async () => {
+    const k = keys();
+    await expect(typeLauncher({ launcher: LAUNCHER, handle: { typeText: k.handle.typeText }, sleep: k.sleep }))
+      .rejects.toThrow(/chords/);
+    expect(k.events).toEqual([]);
+  });
+
+  it('win95 offers the two Office 97 eggs, each through Start > Run', () => {
+    const rows = launchersFor('win95');
+    expect(rows.map((r) => r.command)).toEqual(['flight', 'pinball']);
+    for (const r of rows) expect(r.chords).toEqual(RUN_BOX);
+    expect(launchersFor('vic20')).toEqual([]);
   });
 });

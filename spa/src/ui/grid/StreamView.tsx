@@ -490,6 +490,8 @@ export default function StreamView({
             demoState={typeIn.typing ? 'typing' : demo.state}
             typeIn={typeIn.available ? { open: typeIn.open, toggle: typeIn.toggle } : undefined}
             demoTypeIn={demo.typeIn}
+            launchers={demo.launchers}
+            onLaunch={demo.launch}
             toggleFullscreen={toggleFullscreen}
             exit={exit}
             posterAvailable={!!posterFor(os.osId)}

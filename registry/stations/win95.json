@@ -270,5 +270,25 @@
     "mouse": "PASS",
     "keyboard": "PASS",
     "fixture": "Windows 95 desktop; Notepad focused; Start-menu closed (Ctrl+Esc probe is a clean closed->open)."
-  }
+  },
+  "launchers": [
+    {
+      "label": "Excel 97 flight simulator",
+      "keys": [
+        "ctrl+esc",
+        "r"
+      ],
+      "command": "flight",
+      "hint": "Opens Excel and performs the easter egg. Mouse steers, left button faster, right slower, Esc leaves."
+    },
+    {
+      "label": "Word 97 pinball",
+      "keys": [
+        "ctrl+esc",
+        "r"
+      ],
+      "command": "pinball",
+      "hint": "Opens Word and performs the easter egg. Z and M flip, Esc leaves."
+    }
+  ]
 }

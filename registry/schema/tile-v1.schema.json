@@ -513,6 +513,51 @@
       },
       "additionalProperties": false
     },
+    "launchers": {
+      "type": "array",
+      "description": "Optional stage-menu rows that start a program in the guest by typing: each presses `keys` (chords that open the guest's own command box), types `command` and presses ENTER. Rules and the key names: scripts/stations_registry/launchers.py.",
+      "items": {
+        "type": "object",
+        "required": [
+          "label",
+          "keys",
+          "command"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "keys": {
+            "type": "array",
+            "minItems": 1,
+            "description": "Chords pressed in order before the command, e.g. [\"ctrl+esc\", \"r\"] for Start > Run on Windows 95.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "command": {
+            "type": "string",
+            "minLength": 1
+          },
+          "hint": {
+            "type": "string",
+            "description": "One line for the menu row's tooltip: how to play and how to leave."
+          },
+          "keyDelayMs": {
+            "type": "integer",
+            "minimum": 100,
+            "description": "Wait after each chord of `keys`, while the guest opens its menu or dialog. Default 900."
+          },
+          "perCharMs": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "As demoProgram.perCharMs."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
     "mfp": {
       "type": "object",
       "description": "Opt-in for the HARDWARE PLANE of a station that is a device with physical parts beyond its screen (the HP M477 printer: doors, trays, paper, jams, the output bin and its page images, soft keys). The station's own process serves an HTTP API on a loopback port of the host that runs it; the HTTPS origin's gated /mfp/<station>/ route proxies a per-endpoint allowlist of it, and the SPA's device drawing calls that route. A station without this block has no hardware plane and no route. The port is also the fixture's SH_MFP_PORT (validate_rules.validate_mfp pins the two) and is rendered into tiles.json as `mfpPort`, the row the HTTPS server already reads per station. Claim the port with kh-claim before declaring it.",

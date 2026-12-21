@@ -110,6 +110,9 @@ A second, independent agent: AutoIt v3.2.12.1 scripts that list and drive
 windows, controls, menus and Office command bars by name over TCP `:7789`. It is
 installed and used through `scripts/dev/w9x-ui.py`; the how and the traps are in
 [`docs/lab/W9X-UI.md`](../../../docs/lab/W9X-UI.md). `icq-server.au3` and
-`win95-desktop-icons.txt` are inputs of `scripts/dev/win95-kit.sh`. No AutoIt
+`win95-desktop-icons.txt` are inputs of `scripts/dev/win95-kit.sh`. `eggs.au3` lives
+in the win95 guest (`C:\KHUI\EGGS.AU3`, `win95-kit.sh eggs-install`) and performs
+the two Office 97 easter eggs when the station menu types `flight` or `pinball`
+into Start > Run ([`docs/guests/win9x.md`](../../../docs/guests/win9x.md)). No AutoIt
 binary is committed: `install` takes the interpreter out of the hash-pinned
 upstream installer.

@@ -190,6 +190,24 @@ export interface DemoProgram {
   readonly enterDelayMs?: number | readonly number[];
 }
 
+/** A stage-menu row that starts a program in the guest by typing (registry
+ *  `launchers`; rules in scripts/stations_registry/launchers.py). */
+export interface Launcher {
+  /** Menu label, e.g. "Excel 97 flight simulator". */
+  readonly label: string;
+  /** Tooltip: how to play and how to leave. */
+  readonly hint?: string;
+  /** Pressed in order before the command: the chords that open the guest's own
+   *  command box (Windows 95: Ctrl+Esc, then R for Start > Run). */
+  readonly chords: readonly KeyChord[];
+  /** Typed one character at a time, then ENTER. */
+  readonly command: string;
+  /** Wait after each chord while the guest opens its menu or dialog. */
+  readonly keyDelayMs?: number;
+  /** As DemoProgram.perCharMs. */
+  readonly perCharMs?: number;
+}
+
 /** How a machine's keyboard differs from a PC's (registry `keyboard` block). */
 export interface GuestKeyboard {
   /** Guest character -> the host character whose keystroke produces it. */

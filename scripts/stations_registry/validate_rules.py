@@ -7,6 +7,7 @@ import re
 from typing import Any
 
 from .constants import REGISTRY, REPO, TILES
+from .launchers import validate_launchers
 from .loading import RegistryError, fixture_path, is_x11_runtime, load
 from .pointer_rules import (
     LEGACY_POINTER_BACKEND,
@@ -318,6 +319,7 @@ def validate() -> tuple[dict[str, Any], list[dict[str, Any]]]:
     validate_ui(rows, errors)
     validate_demo_pacing(rows, errors)
     validate_type_in(rows, errors)
+    validate_launchers(rows, errors)
     load_type_in_docs(rows, errors)
     validate_fleet_encoder(globals_doc, errors)
     validate_retronet(rows, errors)
