@@ -1440,7 +1440,10 @@ emit hpm477 \
   "$T/hpm477/qemu-streamhost.sh" --env-append-file \
   "$T/hpm477/station.env.fixture"
 
-# olo (VMID 173) — TODO one line; scaffolded from ravynos.
+# olo (VMID 228) — Olo 2026.12.20 on Fedora 45. VERBATIM launcher: q35/SeaBIOS,
+#   virtio-vga 1280x800 (no virgl; the guest composes with llvmpipe), usb-tablet,
+#   virtio-net on the retronet tap olorn0 + e1000e on slirp restrict=on (sshd
+#   hostfwd 127.0.0.1:5928). loadvm golden lives in olo.qcow2.
 emit olo \
   --tile olo --vmid 228 --udp 54228 --pointer abs --audio on --fps 30 \
   --launcher-file "$T/olo/qemu-streamhost.sh" --env-append-file \

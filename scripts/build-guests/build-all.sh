@@ -194,12 +194,11 @@ MANIFEST=(
   "symbos         |tiles/symbos.sh                                       |native/symbos     |retro       |~3m media + guided install             |guided                       |Hash-verified SymbOS 4.0 MSX/DOS1 installer and official apps; private curated 720K boot master"
   "c64basic       |tiles/c64basic.sh                                     |native/c64basic   |retro       |~1m                                    |full                         |assets/c64basic/vice-native (the c64 station's x64sc, byte for byte) + sta/golden.vsf (BASIC V2 READY)"
 
-# ---- ravynOS ----
-# ravynos: pinned live ISO -> logged-in desktop -> golden. No install: the
-#   0.6.1 disk installer completes but the installed system stalls at
-#   launchd before rc (docs/guests/olo.md). The ISO is mirror-only --
-#   the project deleted every FreeBSD-era release from GitHub and SourceForge.
-  "olo            |tiles/ravynos.sh                                      |RavynOS           |fast        |~10-20m                                |full                         |ravynos-golden.qcow2 (vmstate carrier + golden) + OVMF_VARS.qcow2"
+# ---- Olo ----
+# olo: Fedora 45 Cloud Base image -> cloud-init account -> upstream's headless
+#   installer (olo-installer --console --yes --login-screen) -> software-render
+#   environment + exhibit settings -> login -> scene -> golden.
+  "olo            |tiles/olo.sh                                          |Olo               |fast        |~10-15m                                |full                         |olo.qcow2 (system disk + golden)"
 )
 
 # Full build order (cheap wins first, heavy last). The default selection filters

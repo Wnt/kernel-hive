@@ -1250,17 +1250,17 @@
       "pointer_mode": "abs",
       "warpd_port": null,
       "warpd_addr": null,
-      "ssh_port": null,
-      "exec_port": null,
+      "ssh_port": 5928,
+      "exec_port": 5928,
       "exec_host": null,
-      "exec_kind": null,
-      "exec_user": null,
-      "exec_key": null,
+      "exec_kind": "ssh",
+      "exec_user": "olo",
+      "exec_key": "/root/.ssh/gallery_guest_key",
       "exec_shell": null,
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54228,
-      "notes": "No exec channel: the 0.6.1 live image runs no sshd. Drive it through the framebuffer (labctl shot / pointer + keys)."
+      "notes": "exec: labctl exec olo \"<cmd>\" (ssh olo@127.0.0.1:5928, key gallery_guest_key; NOPASSWD sudo). In-session helpers in the guest: kh-olo-ipc '<json>' (one request to Olo's app_server: list_windows, place, activate, close), kh-olo-run <program> (start a program inside the logged-in session), kh-olo-scene (recompose the exhibit scene)."
     },
     "openbsd": {
       "dir": "/data/vms/streamhost/stations/openbsd",
