@@ -12,7 +12,7 @@ bootrec_scaffold_olo() {
   BR_CANVAS_W=1280       # virtio-vga xres/yres, pinned through EDID
   BR_CANVAS_H=800
   BR_FPS=30
-  BR_HAS_AUDIO=1 # -audiodev dbus 48000/2/s16 + intel-hda (the guest emits no sounds of its own)
+  BR_HAS_AUDIO=1 # -audiodev dbus 48000/2/s16 + intel-hda
   BR_AUDIO_RATE=48000
   BR_AUDIO_CH=2
   BR_DISKS="olo.qcow2" # the ONLY writable disk (virtio-blk); carries the vmstate
