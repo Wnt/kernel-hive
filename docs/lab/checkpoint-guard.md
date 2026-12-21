@@ -260,6 +260,16 @@ supplies the action that moves *its* framebuffer:
 CPG_DIRTY_CMD='labctl exec sunos414 "echo checkpoint-guard-dirty > /dev/console"'   ssh lab 'checkpoint-guard recapture sunos414'
 ```
 
+**A probe that "did not move" the framebuffer still reached the guest.** The bar
+is SSIM, so a line of small text in a focused field counts as unchanged, and the
+run is refused with that text still sitting in the field. On win95 (2026-12-21)
+the next run then captured `checkpoint-guard-dirty` in ICQ's search box and
+promoted it, restore-proven and wrong. The guard now `loadvm`s the label it just
+captured before it reports that refusal (`probe undone` in its log), so a refused
+run leaves the guest as it was. After any refusal, look at one frame before the
+retry all the same: the guard can only undo its own probe, not whatever made the
+scene unstable.
+
 `CPG_DIRTY_CMD` runs only after the keystroke attempts have failed, and whatever
 it does is discarded by the `loadvm` that immediately follows — so it is free to
 be loud. If it is set and the framebuffer *still* does not move, the guard

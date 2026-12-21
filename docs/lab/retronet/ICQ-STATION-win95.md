@@ -105,23 +105,49 @@ then `presence: 95000 ONLINE`, a fresh source port, low `online_seconds`, no
 password prompt, roster by name, HiveBot greeting. The same was then proven
 through the production `labctl reset win95` on the live golden (below).
 
-### The trap that almost shipped a broken golden: 2000b's prefs revert on a cold boot
+### The trap that almost shipped a broken golden: 2000b's prefs do not survive a start of ICQ
 
-**ICQ 2000b flushes its Server-tab preferences and the saved password to the
-per-UIN DB only on a graceful ICQ exit.** Set *Keep connection alive*, set the
-literal server host, watch them work — and a cold boot after an ungraceful stop
-silently reverts Host to `login.icq.com`, unticks keep-alive, and forgets the
-password (the saved-password re-prompt appears once; re-enter it and it holds
-for that run). This pass shipped a keep-alive-OFF golden exactly this way, and
-only the failed first acceptance run caught it.
+**ICQ 2000b on this install keeps its Server-tab preferences only in the running
+client.** Set *Keep connection alive*, set the literal server host, watch them
+work, and the next start of ICQ has Host back on `login.icq.com` and keep-alive
+unticked. The 2026-08 pass saw it after an ungraceful stop and concluded a
+graceful exit would persist them. Re-measured 2026-12-21 on the live station,
+three starts of ICQ in a row: after a graceful Windows restart, after a second
+one, and after *Shut Down* from ICQ's own tray menu followed by a relaunch.
+All three came up reverted, and all three re-prompted for the password
+(*Password incorrect*, with *Save password* ticked each time). The first
+keep-alive-OFF golden shipped exactly this way, and only the failed acceptance
+run caught it.
 
-The `loadvm`-restored exhibit never cold-boots, so a golden captured with the
-settings live in the running client is safe. But **every future re-bake must
-re-verify the Server tab** (Preferences → Connections → Server: Host
-`10.99.0.2`, Port `5190`, *Keep connection alive* ticked) as the last thing
-before `checkpoint-guard recapture`, and the durable way to persist them is:
-set → let ICQ exit gracefully (Windows shutdown) → cold boot → verify they
-held → then capture.
+The `loadvm`-restored exhibit never starts ICQ, so a golden captured with the
+settings live in the running client is correct and stays correct. That makes
+the recapture checklist the only place they are set. After ANY cold boot or
+restart of ICQ, before `checkpoint-guard recapture win95`:
+
+```sh
+K=scripts/dev/win95-kit.sh
+$K icq-pass --station win95          # the re-prompt; the password comes from registry/local.env on the box
+$K icq-server set --station win95    # Host 10.99.0.2, Port 5190, Keep connection alive
+$K icq-reconnect --station win95     # the keep-alive timer arms on a sign-on, not on Apply
+$K icq-server --station win95        # must print 10.99.0.2:5190 keepalive=1
+ssh lab 'timeout 140 tcpdump -l -ni win95rn0 "tcp port 5190 and src host 10.99.0.13 and tcp[tcpflags] & tcp-push != 0"'
+```
+
+The last line is the proof: two 6-byte pushes about 58 s apart. Ticking the box
+without the reconnect leaves the wire silent (measured: 150 s, gateway-side TCP
+probes only), which is the zombie of the section above with the checkbox
+showing ON.
+
+Two scene details decide whether the guard accepts the capture:
+
+- **HiveBot's greeting makes the message window flash** (title bar and taskbar
+  button), forever, until the window is activated once. A flashing scene is not
+  idle-stable and the guard refuses it. Activate the message window, then move
+  focus to the contact list (`ControlFocus` on its `ListBox1`: no caret, nothing
+  to blink). `win95-kit.sh still` asks the guard's question in advance.
+- **Give the guard a probe that moves the screen**: text typed into ICQ's small
+  search box stays under its SSIM bar. With the UI agent in the golden:
+  `CPG_DIRTY_CMD='python3 <repo>/scripts/dev/w9x-ui.py --station win95 run "notepad.exe C:\\WINDOWS\\TIPS.TXT"'`.
 
 ## The swap, as landed (2026-08-24)
 
@@ -156,11 +182,12 @@ The clone disk proven above was promoted to the station following the
    the wire, and the golden was **recaptured** with the ping timer armed.
 6. **`checkpoint-guard recapture win95`** (both captures): byte-copy backup
    hashed with the guest stopped, capture under `cpg-staging`, restore proven
-   on the framebuffer with the guest RUNNING, then promoted to `golden`. One
-   station-specific wrinkle: the guard's dirty-probe (typed text) does not
-   move this guest's framebuffer with desktop focus — focus the ICQ panel's
-   *Enter Search Keyword* box first so typed characters land visibly (the
-   fleet-wide no-blink caret keeps the reference idle-deterministic).
+   on the framebuffer with the guest RUNNING, then promoted to `golden`. That
+   run focused ICQ's *Enter Search Keyword* box so the guard's typed probe would
+   land visibly. Do not copy that: on 2026-12-21 the same probe stayed under the
+   guard's SSIM bar, the run was refused, the typed text stayed in the box, and
+   the next run captured it. The guard now undoes its own probe on that refusal;
+   the probe to use is the `CPG_DIRTY_CMD` in the section above.
 7. **Acceptance** (the production path, measured): idle-paused until the
    gateway dropped `95000` (confirmed by two samples 30 s apart), then
    `labctl reset win95` at 14:41:46Z. On the wire: the client's keepalive ping
@@ -190,29 +217,37 @@ The clone disk proven above was promoted to the station following the
   `labctl` / `scripts/dev/qmp-type.py` wake it and hold a lease; `checkpoint-guard`
   holds the wake lease across a recapture. `systemctl stop streamhost@win95` is a
   power cut (re-poisons the DB); shut Windows down first.
-- **The S3/VBE display wedges into a striped band after a `COMMAND.COM` VDM /
-  the ICQ splash sequence.** It is cosmetic; recover over the wire with the
-  warpnet `V` verb (`printf 'V\n' | nc 10.99.0.13 7788`) and always `labctl shot`
-  a clean frame before any capture.
+- **The striped-band display wedge after a `COMMAND.COM` VDM belonged to the
+  VBEMP driver.** On vmdisp9x (the golden since 2026-12-21) exec calls and DOS
+  boxes left the desktop intact in every run. The warpnet `V` verb
+  (`printf 'V\n' | nc 10.99.0.13 7788`) and `w9x-ui.py video` still reprogram
+  the mode if a full-screen program ever leaves it wrong; `labctl shot` a clean
+  frame before any capture regardless.
 - **`labctl key` chords do not reach this guest;** send chords through QMP
   `send-key`. Single keys work.
-- **Never launch a long-lived program through the exec channel** (`labctl exec`
-  runs `cmd /c … >C:\WNEXEC.OUT`; a child that outlives the call wedges every
-  later exec). Launch ICQ from the framebuffer / startup.
+- **A long-lived program started through the exec channel no longer wedges it.**
+  The child used to hold the channel's one output file open; the agent in this
+  golden (2026-12-21) gives every call its own slot
+  ([`EXEC-CHANNEL.md`](EXEC-CHANNEL.md#a-child-that-outlives-the-call-held-the-output-file)).
+  Launch ICQ with `w9x-ui.py run` or from the shell all the same: a program
+  started under `COMMAND.COM` inherits a console it has no use for.
 
 ## Disposition — golden lineage & rollback (FULL paths)
 
-- **LIVE golden:** internal snapshot `golden` (2026-08-24, second capture — the
-  keep-alive-armed one) in
+- **LIVE golden:** internal snapshot `golden` (2026-12-21, the vmdisp9x display
+  driver capture, [`docs/guests/win9x.md`](../../guests/win9x.md)) in
   `/data/vms/streamhost/stations/win95/win95-golden.qcow2` — clean 1280×1024
   desktop, **ICQ 2000b build 3281 signed in as `95000`** (Simple Mode, roster
-  by name, *Keep connection alive* ON, Server Host `10.99.0.2:5190`, saved
-  password), IE 4.01 with the corpus home page. Captured and restore-proven by
-  `checkpoint-guard`; `labctl reset win95` = `loadvm golden`.
-- **checkpoint-guard backups of that disk** (hashed with the guest stopped):
-  `/data/vms/streamhost/stations/win95/win95-golden.qcow2.cpg-bak-20260824T140841Z`
-  (pre-first-capture) and `….cpg-bak-20260824T143557Z` (pre-recapture);
-  `checkpoint-guard prune win95` removes them once the operator is content.
+  by name, *Keep connection alive* ON and pinging, Server Host `10.99.0.2:5190`),
+  IE 4.01 with the corpus home page, the UI agent on `:7789`. Captured and
+  restore-proven by `checkpoint-guard`; `labctl reset win95` = `loadvm golden`.
+- **checkpoint-guard backups of that disk** (hashed with the guest stopped), all in
+  `/data/vms/streamhost/stations/win95/`: `win95-golden.qcow2.cpg-bak-20261221T112141Z`
+  is the last golden on the VBEMP driver (the rollback for the driver swap);
+  `….cpg-bak-20261221T112521Z` is the first vmdisp9x capture, superseded for a
+  stray probe text in ICQ's search box; `….cpg-bak-20261220T182800Z` predates the
+  printer work. `checkpoint-guard prune win95` removes the journal's own once the
+  operator is content.
 - **2002a rollback — RETAINED deliberately** (QEMU stopped, SHA256-verified):
   `/data/gallery-guests/Win95/golden-backup-ie401-icq2002a-keepalive-20260824/win95-golden.qcow2`
   (`bc4490d831d833d2e6e96ca4d752ca4320c64d831f1cd02d7ff984c3104b98db`).

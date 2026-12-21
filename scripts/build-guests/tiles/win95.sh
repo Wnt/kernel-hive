@@ -33,6 +33,10 @@
 #   6b/6c. Build the KVM/-vga std copy, install VBEMP through the deterministic
 #      Have-Disk path, cold-boot it at 640x480 High Color (16 bit), import
 #      DragFullWindows=1, and emit a real framebuffer acceptance capture.
+#      The LIVE station has since moved to the vmdisp9x display driver (VBEMP
+#      cannot change colour depth without a restart, which broke the Office 97
+#      easter eggs). That swap runs on top of this base, on the running guest:
+#      scripts/dev/win95-kit.sh vmdisp-files .. icons (docs/guests/win9x.md).
 #   7. FRAMEBUFFER-VERIFY: boot headless under QEMU (unique VNC + monitor
 #      socket), wait for the desktop, `screendump` a PNG, sanity-check its size.
 #

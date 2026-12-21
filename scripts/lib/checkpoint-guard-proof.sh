@@ -197,6 +197,14 @@ cpg_prove_label() {
     _cpg_qmp shot "$dirty" >/dev/null
   fi
   if _cpg_same "$ref" "$dirty"; then
+    # "Did not move" is an SSIM verdict, not "nothing happened": the probe text reached
+    # whatever had focus. Left there, the NEXT run captures it (win95, 2026-12-21: the
+    # golden shipped with 'checkpoint-guard-dirty' in ICQ's search box). Undo our own probe.
+    if _cpg_qmp loadvm "$label" >/dev/null 2>&1; then
+      _cpg_log "probe undone: the guest is back on '$label' as captured, without the typed probe"
+    else
+      _cpg_log "WARNING: the probe could not be undone (loadvm $label failed) — '$CPG_DIRTY_TEXT' may sit in the focused field; look at the scene before the next run"
+    fi
     _cpg_err "the guest's framebuffer did not move, so a matching 'restored' shot would prove NOTHING. Set CPG_DIRTY_TEXT to something this guest types, or CPG_DIRTY_CMD to a command that visibly changes ITS framebuffer (docs/lab/checkpoint-guard.md, 'When typing cannot dirty the guest'). Note the bar is SSIM < $CPG_SSIM_MIN: moving the mouse cursor alone is NOT enough. Nothing of '$CPG_LABEL' has been deleted."
     return 7
   fi

@@ -34,7 +34,7 @@ emulated device set is unchanged and `loadvm golden` stays valid.
 | `exec_kind` / `exec_port` | `warpd_e` / `57792` (`registry/stations/win98se.json`) |
 | host client | `/root/gexec.py` (from `streamhost/guest-agents/solaris/gexec.py`) |
 | autostart | `C:\WINDOWS\Start Menu\Programs\StartUp\WARPNET.EXE` |
-| agent log / scratch | `C:\WARPNET.LOG`, `C:\WNEXEC.OUT` |
+| agent log / scratch | `C:\WARPNET.LOG`, `C:\WNEXEC.OUT` (win95, fixed build: `C:\WNEXEC.000`…`.063`) |
 
 Wire protocol (`E` only; `M/P/R/B` are the pointer verbs win98se never uses):
 
@@ -69,9 +69,11 @@ Nothing else was touched — no other station, no host service.
    (`scripts/labctl.d/guest.py`, the `warpd_e` arm).
 2. `gexec.py` connects to `127.0.0.1:57792`, which SLIRP forwards to the guest's
    `:7788`, and sends `E <cmd>\n`.
-3. The agent runs `%COMSPEC% /c <cmd> >C:\WNEXEC.OUT` with `CreateProcess`,
-   waits up to 120 s, forces a display-mode reset, reads the file back and
-   replies `O <base64>\n X <rc>\n .\n`.
+3. The agent takes a free output slot `C:\WNEXEC.nnn` (64 of them), runs
+   `%COMSPEC% /c <cmd> >C:\WNEXEC.nnn` with `CreateProcess`, waits up to 120 s,
+   forces a display-mode reset, reads the file back, deletes it and replies
+   `O <base64>\n X <rc>\n .\n`. (The build baked into win98se still uses the one
+   file `C:\WNEXEC.OUT`; see the next section.)
 4. `gexec.py` prints the guest's stdout and exits with the guest's exit code.
 
 Two Win9x limits, both structural:
@@ -86,6 +88,34 @@ Two Win9x limits, both structural:
 Launching a Windows GUI program works and returns immediately — Win9x's command
 interpreter hands a Win32 executable to the shell and does not wait. That is how
 the acceptance shot was taken (`labctl exec win98se "sol"`).
+
+### A child that outlives the call held the output file
+
+**Root cause, proven on win95 clones 2026-12-21.** The redirect handle is
+inheritable, so a program started through the channel (`start notepad`, or
+anything that program starts) keeps `C:\WNEXEC.OUT` open for as long as it
+lives. The next exec cannot recreate the file: it returned empty output with
+rc 0, or sat on a hidden *Abort, Retry, Fail?* until the 120 s timeout. This is
+the whole of "never launch a long-lived program through exec", and of the
+exec channel that "stops working" some time into a session.
+
+**Fix (`warpnet.c`, live in the win95 golden since 2026-12-21).** Every call
+takes the first slot it can create with `CREATE_NEW` out of `C:\WNEXEC.000` to
+`.063`, after sweeping the slots nothing holds any more; a slot a child still
+holds is simply skipped. Failures now say what they are instead of looking like
+an empty success:
+
+| rc | text | meaning |
+|---|---|---|
+| 124 | `warpnet: no exit after 120 s, command terminated` | the command never returned |
+| 126 | `warpnet: no free output slot` | 64 children still hold one each |
+| 127 | `warpnet: CreateProcess failed` | `%COMSPEC%` did not start |
+
+Verified: after `exec 'start notepad'` later calls return their output (slot
+`.001`); with Notepad closed only `.000` is left; `exec pause` comes back after
+about 125 s with the rc 124 text. The build baked into **win98se predates the
+fix**, so there the old rule still holds until its golden is next recaptured
+with a fresh `make win9x-exec` build.
 
 ## Pushing files in: `w9x-push.sh` (KFETCH)
 

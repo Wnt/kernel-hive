@@ -77,9 +77,19 @@
 #define WARP_PORT 7777
 #endif
 
-/* 'E' verb sizing. EXEC_OUT is a fixed path because the accept loop is serial
- * (one client at a time), so there is never a second exec in flight. */
-#define EXEC_OUT        "C:\\WNEXEC.OUT"
+/* 'E' verb output file. NOT one fixed path. The command runs as
+ *   COMMAND.COM /c <cmd> ><file>
+ * and Win9x hands that open redirect handle to every process the command starts
+ * -- and to THEIR children. `E start excel` left EXCEL.EXE, and then the
+ * DDHELP.EXE that Excel started, holding C:\WNEXEC.OUT for as long as they lived
+ * (win95, 2026-12-21). While a holder lives the file can be neither deleted nor
+ * recreated, so with one fixed name every later exec either returned EMPTY
+ * output with rc 0, or sat behind COMMAND.COM's invisible "Abort, Retry, Fail?"
+ * on the redirect until the 120 s timeout. So: EXEC_SLOTS names; each exec first
+ * sweeps the ones nobody holds any more and then takes the first it can create.
+ * A leaked handle costs one slot until its holder exits, never the channel. */
+#define EXEC_OUT_FMT    "C:\\WNEXEC.%03d"
+#define EXEC_SLOTS      64
 #define EXEC_MAX        16384
 #define EXEC_TIMEOUT_MS 120000
 
@@ -190,24 +200,67 @@ static int sendall(SOCKET c, const char *b, int n) {
     return 0;
 }
 
-/* Run cmd via COMSPEC with stdout redirected to EXEC_OUT, hidden and windowed.
+/* Pick the output file for one exec (see EXEC_OUT_FMT). Deletes every slot that
+ * is free again, then returns the first one that can be created; 0 if none. */
+static int exec_out_path(char *path) {
+    char cand[MAX_PATH];
+    int i, found = 0;
+    DeleteFileA("C:\\WNEXEC.OUT");            /* the single file of earlier builds */
+    for (i = 0; i < EXEC_SLOTS; i++) {
+        HANDLE h;
+        wsprintfA(cand, EXEC_OUT_FMT, i);
+        DeleteFileA(cand);                     /* fails while a stray child holds it */
+        if (found) continue;
+        h = CreateFileA(cand, GENERIC_WRITE, 0, NULL, CREATE_NEW,
+                        FILE_ATTRIBUTE_NORMAL, NULL);
+        if (h == INVALID_HANDLE_VALUE) continue;
+        CloseHandle(h);
+        lstrcpyA(path, cand);
+        found = 1;
+    }
+    return found;
+}
+
+/* Append a line of our own to the captured output, if it still fits. */
+static int exec_note(char *out, int len, int outmax, const char *note) {
+    int n = lstrlenA(note);
+    if (len + n > outmax) return len;
+    CopyMemory(out + len, note, n);
+    return len + n;
+}
+
+/* Run cmd via COMSPEC with stdout redirected to a file, minimised and windowed.
  * Fills out[] with up to outmax captured bytes, stores the child's exit code in
- * *rc, and returns the captured length (0 if the command produced nothing). */
+ * *rc, and returns the captured length (0 if the command produced nothing).
+ * rc 124 = killed at the timeout, 126 = no output file could be created,
+ * 127 = the command processor could not be started; each of those also says so
+ * in the output, so an empty reply always means the command printed nothing. */
 static int run_exec(const char *cmd, char *out, int outmax, int *rc) {
     char comspec[MAX_PATH];
+    char outpath[MAX_PATH];
     char cl[2048];
     STARTUPINFOA si;
     PROCESS_INFORMATION pi;
     DWORD code = 127, got = 0;
-    int len = 0;
+    int len = 0, timed_out = 0;
     HANDLE h;
 
     *rc = 127;
     if (!GetEnvironmentVariableA("COMSPEC", comspec, sizeof(comspec)))
         lstrcpyA(comspec, "COMMAND.COM");
 
-    DeleteFileA(EXEC_OUT);
-    wsprintfA(cl, "%s /c %s >%s", comspec, cmd, EXEC_OUT);
+    if (!exec_out_path(outpath)) {
+        logline("exec: no output slot is free");
+        *rc = 126;
+        return exec_note(out, 0, outmax,
+            "warpnet: every C:\\WNEXEC.nnn output file is held open by a program an "
+            "earlier exec started; close those programs\r\n");
+    }
+    if (lstrlenA(comspec) + lstrlenA(cmd) + lstrlenA(outpath) + 8 > (int)sizeof(cl)) {
+        DeleteFileA(outpath);
+        return exec_note(out, 0, outmax, "warpnet: command line too long\r\n");
+    }
+    wsprintfA(cl, "%s /c %s >%s", comspec, cmd, outpath);
 
     ZeroMemory(&si, sizeof(si));
     si.cb = sizeof(si);
@@ -219,27 +272,32 @@ static int run_exec(const char *cmd, char *out, int outmax, int *rc) {
 
     if (!CreateProcessA(NULL, cl, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi)) {
         logline("exec: CreateProcess failed");
-        lstrcpyA(out, "warpnet: CreateProcess failed\r\n");
+        DeleteFileA(outpath);
         *rc = 127;
-        return lstrlenA(out);
+        return exec_note(out, 0, outmax, "warpnet: CreateProcess failed\r\n");
     }
     if (WaitForSingleObject(pi.hProcess, EXEC_TIMEOUT_MS) == WAIT_TIMEOUT) {
+        timed_out = 1;
         TerminateProcess(pi.hProcess, 124);
         WaitForSingleObject(pi.hProcess, 5000);
     }
     GetExitCodeProcess(pi.hProcess, &code);
     CloseHandle(pi.hThread);
     CloseHandle(pi.hProcess);
-    *rc = (int)code;
+    *rc = timed_out ? 124 : (int)code;
 
     video_kick();   /* the VDM has exited: put the CRTC back -- see header note 2 */
 
-    h = CreateFileA(EXEC_OUT, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
+    h = CreateFileA(outpath, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
                     NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (h != INVALID_HANDLE_VALUE) {
         if (ReadFile(h, out, (DWORD)outmax, &got, NULL)) len = (int)got;
         CloseHandle(h);
     }
+    DeleteFileA(outpath);     /* stays behind only if a child still holds it; swept later */
+    if (timed_out)
+        len = exec_note(out, len, outmax,
+                        "\r\nwarpnet: no exit after 120 s, command terminated\r\n");
     return len;
 }
 

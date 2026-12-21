@@ -7,6 +7,93 @@ was done on a namespaced copy of the Win95 station image in `/data/kvm9x-lab/` �
 live win95 station, its checkpoint `/data/gallery-guests/Win95/win95-osr2.qcow2`, VM 900/925,
 CT 110 and the Solaris dir were never touched.
 
+## win95 display driver: vmdisp9x on `-vga std`; the Office 97 easter eggs (2026-12-21, LIVE)
+
+**The win95 station now runs JHRobotics vmdisp9x 1.2025.0.119** (`qemumini.drv` +
+`qemumini.vxd`, MIT, model *QEMU STD VGA PCI Adapter*, matches `PCI\VEN_1234&DEV_1111`)
+in place of VBEMP 19.12. The launcher, the stock QEMU binary and the device set
+are unchanged: `-vga std`, 1280x1024 High Color. Nothing in the guest is shimmed;
+it is the display driver a real machine with this card would install.
+
+**Why.** Excel 97's flight simulator and Word 97's pinball call DirectDraw
+`SetDisplayMode(640,480,8)`. Under VBEMP the resolution changed and the depth
+stayed at 16 bpp: half a garbled picture, on every start. VBEMP changes depth
+only across a restart; vmdisp9x switches depth live, so the eggs get the 8-bit
+mode they ask for and the desktop comes back at 1280x1024x16 on Esc.
+
+Proven on the live station after `labctl reset win95`, from the framebuffer:
+
+| check | result |
+|---|---|
+| Excel 97 flight simulator | renders in a real 640x480x8 mode; horizon and terrain colours match the reference recreation hex for hex; Esc returns to 1280x1024x16 |
+| Word 97 pinball | renders, 640x480 |
+| full-window drag at 1280x1024 | a 900x600 Notepad dragged with contents: intact in every sampled frame, no stale bands |
+| Duke Nukem 3D (full-screen DOS) | starts, Ctrl+Esc returns to the desktop |
+| GTA (full-screen DOS, `GTA24.EXE`) | intro, menu, character, gameplay (now 800x600 in game); a real PS/2 click mid-game is harmless |
+| `labctl exec` / DOS boxes | no striped-display wedge in any run (that was VBEMP's) |
+| cold boot | desktop in about a minute, `AutoScan=0` so a reset never stops in ScanDisk |
+
+**What else was tried, on clones, and why it is not the fix:**
+
+| option | result |
+|---|---|
+| boxv9x 1.1.0 (`boxvmini.drv`) | never loads on this OSR2.5 (`LoadFail = boxvmini.drv`) |
+| DirectX 7 over DirectX 3 | no change: the mode set still keeps 16 bpp under VBEMP |
+| DirectDraw `EmulationOnly` | no effect |
+| cnc-ddraw, ported to Win95, as a per-app `ddraw.dll` | the simulator rendered, and it was dropped on purpose: a shim per program is not how real hardware ran it and helps nothing else |
+| `-vga cirrus` + the Cirrus driver | the old "driver deadlocks under KVM" finding is a QEMU bug with a ten-line patch ([`cirrus-kvm-coalesced-mmio.md`](../lab/research/cirrus-kvm-coalesced-mmio.md)); it changes the device set and was not needed once vmdisp9x won |
+
+**Doom95 is broken on both drivers** and was before this work: no mode switch,
+8-bit pixels in the top-left corner of the 1280x1024 screen. Not investigated
+further; it has no desktop shortcut.
+
+### Swapping the driver in place
+
+`scripts/dev/win95-kit.sh`, in order: `vmdisp-files`, `vmdisp-driver`, `boot1`,
+`mode`, `boot2`, `icons`. Two reboots, the same QEMU process throughout (a QMP
+`system_reset`), so the device set a later `loadvm` needs never changes. What the
+steps know that a hand run trips over:
+
+- **The first boot on the new driver is 640x480 in 16 colours**, whatever the
+  registry said before: the INF maps its fallback mode to `vga.drv` and resets
+  `HKLM\Config\0001\Display\Settings`. The target mode is written after that
+  boot, and the second reboot picks it up.
+- **Two dialogs come up before the shell, on a plain teal screen:** *New clock
+  settings* (only if daylight saving changed since the last cold boot) and
+  *Date/Time Properties* (the hardware change). Each wants Enter. Nothing else
+  runs yet, so the step sends Enter until the UI agent, which starts with the
+  shell, answers.
+- **A Win95 restart always parks on a striped text screen.** Wait for the
+  framebuffer to settle (`fb-wait.py`), then reset.
+- **The 640x480 boot piles the desktop icons up.** `icons` puts them back from
+  `streamhost/guest-agents/win9x/win95-desktop-icons.txt`.
+- **ICQ comes back asking for its password and with its server settings
+  reverted**, on every start of ICQ: the three `icq-*` steps and the wire check in
+  [`ICQ-STATION-win95.md`](../lab/retronet/ICQ-STATION-win95.md) are part of the
+  recapture, not an extra.
+
+`scripts/build-guests/tiles/win95.sh` §6c still builds the VBEMP base from
+install media; a from-scratch rebuild runs the kit steps on top of it.
+
+### The eggs, for a visitor
+
+- **Excel 97 flight simulator:** new workbook, F5, `X97:L97`, Enter, Tab, then hold
+  Ctrl+Shift and click the Chart Wizard toolbar button. Mouse to fly, Esc to leave.
+- **Word 97 pinball:** new document, type `Blue`, select it, Format > Font: Bold
+  and colour Blue, type a space after it, Help > About Microsoft Word, then hold
+  Ctrl+Shift and click the Word icon in the About box. Z and M are the flippers,
+  Esc leaves.
+
+`win95-kit.sh egg-excel` / `egg-word` run exactly these with real keystrokes and
+a real PS/2 click, and print `mode=640x480` when the egg is up.
+
+### The UI agent is in the golden
+
+The golden restores with the AutoIt UI agent listening on `:7789` (labhost and
+the retronet gateway only) beside the pointer agent (`:7777`) and the exec agent
+(`:7788`, now with per-call output slots). How to use it:
+[`docs/lab/W9X-UI.md`](../lab/W9X-UI.md).
+
 ## Printing to hpm477 — win98se (2026-12-20, LIVE)
 
 win98se prints to [`hpm477`](hpm477.md), the retronet's emulated HP M477 at
@@ -416,8 +503,12 @@ D: `4c42d99c9b9f273854ec76c7cba9d0553867efea40c34e2250ef039596c003ff`.
 
 ## TL;DR
 
-- The Win95 station hangs under KVM because of **the guest's Cirrus Logic 5446 PCI
+- **Current state of the win95 display (2026-12-21): vmdisp9x on `-vga std`, top of
+  this file.** The history below is how the station got to KVM at all.
+- The Win95 station hangs under KVM with **the guest's Cirrus Logic 5446 PCI
   display driver**, not because of the CPU/TSC/timer knobs everyone blames first.
+  The driver is not at fault: QEMU coalesces the Cirrus BitBLT register window
+  under KVM ([`cirrus-kvm-coalesced-mmio.md`](../lab/research/cirrus-kvm-coalesced-mmio.md)).
 - **Fix that WORKS (verified to a full, responsive normal-mode desktop under KVM):**
   swap the guest's display driver from *Cirrus Logic 5446 PCI* to the generic
   *Standard PCI Graphics Adapter (VGA)*, and launch with the KVM args below.
@@ -431,7 +522,10 @@ D: `4c42d99c9b9f273854ec76c7cba9d0553867efea40c34e2250ef039596c003ff`.
   load-independent win. (Boot-time was measured on a host at load-avg 42/16 and is
   contention-dominated for both; see measurements.)
 
-## Smooth full-window drag — VBEMP 19.12.0001 at 16-bit (2026-07-16, LIVE)
+## Smooth full-window drag — VBEMP 19.12.0001 at 16-bit (2026-07-16; win95 moved to vmdisp9x 2026-12-21)
+
+> win95 no longer runs VBEMP: the packed-pixel reasoning below still explains why a
+> linear-framebuffer driver drags cleanly, and vmdisp9x keeps that property (top of this file).
 
 The Standard-VGA driver above is the KVM-viability fix, but it runs 640×480 in the
 legacy **16-colour PLANAR** mode (mode 12h, 4 bit-planes at 0xA0000). Every pixel a
@@ -1416,27 +1510,23 @@ map → gameplay; in-game PS/2 stray clicks harmless.
   `scripts/dev/guest-cd.py` without changing the device set (see "Printing to
   hpm477 — win95").
 
-## Driving the win95 station (quirks — verified 2026-07-12)
-- ~~The warpd pointer agent on host port 57791 is **DEAD** in this checkpoint~~
-  **SUPERSEDED 2026-07-13:** the agent is live again after the VBEMP checkpoint
-  recapture — the live station runs `SH_POINTER=warpd` on `127.0.0.1:57791`.
-  (Historical state: TCP accepted via slirp but nothing moved; QMP **abs**
-  pointer events did nothing — PS/2 **relative** mouse only, `cdrv.py rel` +
-  HMP `mouse_move`/`mouse_button`.)
-- `ctrl`-/`alt`-letter **chords mostly do NOT register** via QMP send-key
-  (ctrl-esc, alt-f4, ctrl-w, alt-enter all dead). WORKING: `meta_l` = Start
-  menu, single letters/digits/arrows/ret/esc, `alt` **then** letter for menu
-  bars, `alt spc` for the system menu (close windows with alt-spc, c).
-- Desktop icons keyboard-only: click empty desktop (HMP mouse_button), then
-  first-letter type-ahead cycles matching icons, `ret` launches.
-- Win95 shutdown on this launcher DOES power the VM off (APM): after
-  "Shut down the computer?" the qemu process exits by itself ~1-2 min later
-  (pidfile removed) — wait for it instead of killing.
-- Checkpoint recapture flow used here (disk-only changes, device set untouched):
-  clean in-guest shutdown → qemu exits → back up qcow2 → `qemu-nbd` inject
-  files offline → `qemu-img snapshot -d golden` → station launcher cold-boots →
-  reach clean desktop → `savevm golden` via `/root/qmp_hmp.py` → `loadvm
-  golden` verify → `systemctl restart streamhost@win95`.
+## Driving the win95 station
+
+Windows, dialogs, menus and Office toolbars are driven by name through the UI
+agent: [`docs/lab/W9X-UI.md`](../lab/W9X-UI.md). What stays true underneath it:
+
+- The pointer is the warpnet agent (`SH_POINTER=warpd`, guest `:7777`), buttons
+  are the real PS/2 device (`SH_WARPD_BUTTONS=qemu`). Both agents stop while
+  Ctrl+Alt+Del's Close Program dialog is up.
+- Key chords reach the guest when they are sent as held qcodes
+  (`w9x-ui.py key ctrl-esc`, `hold ctrl shift` + `ps2 left`), which corrects the
+  2026-07 note here that ctrl/alt chords "mostly do not register".
+- A Win95 shutdown or restart on this launcher parks on a striped text screen.
+  Once the framebuffer has settled, reset it over QMP (`w9x-ui.py sysreset`): the
+  QEMU process and its device set stay, which is what a later `loadvm` needs.
+- A checkpoint is recaptured only through `checkpoint-guard recapture win95`
+  ([`docs/lab/checkpoint-guard.md`](../lab/checkpoint-guard.md)); the scene
+  checklist is in [`ICQ-STATION-win95.md`](../lab/retronet/ICQ-STATION-win95.md).
 
 ---
 

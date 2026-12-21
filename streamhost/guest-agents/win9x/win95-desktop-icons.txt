@@ -1,0 +1,16 @@
+21,2	My Computer
+21,77	Network Neighborhood
+21,152	Inbox
+21,302	Internet Explorer
+21,227	Recycle Bin
+21,377	Online Services
+21,527	Free AOL & Unlimited Internet
+21,602	ICQ Shared Files
+21,677	ICQ
+21,420	Internet Explorer 4.0 Setup
+21,420	Internet Explorer 5.5 SP2 Setup
+21,420	Microsoft Outlook
+96,2	Try The Microsoft Network
+96,152	Duke Nukem 3D
+96,227	GTA
+96,77	Windows 95 for UTM

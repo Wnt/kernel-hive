@@ -1,5 +1,16 @@
 # Windows 95 full-window drag tearing
 
+> **Where this stands (2026-12-21).** This is the 2026-07-15 investigation that
+> moved win95 off the 16-colour Microsoft VGA driver. Its recommendation, VBEMP,
+> shipped and ran until 2026-12-21, when the station moved to **vmdisp9x** on the
+> same `-vga std` device, because VBEMP cannot change colour depth without a
+> restart and that broke the Office 97 easter eggs
+> ([`win9x.md`](win9x.md), top section). vmdisp9x is also a packed linear-framebuffer
+> driver, and the drag result carried over: on the live station at 1280x1024 High
+> Color, a 900x600 Notepad dragged with its contents was intact in every sampled
+> frame of a 24-frame capture (`w9x-ui.py drag`, one frame 45 ms after each step).
+> Two verdicts below are corrected in place: §(c), and item 3 of the ranking.
+
 Investigation date: 2026-07-15 UTC (labhost crossed midnight in its local
 timezone during the run). Labhost: `labhost`, QEMU 11.0.2. The live `win95`
 and `win98se` launchers, disks, services, and checkpoints were not edited, stopped,
@@ -183,7 +194,16 @@ with your hardware." SciTech Display Doctor was not pursued after the current
 upstream VBEMP build passed; SDD 7 for Win9x is likewise an abandoned beta and
 has no current official stable artifact.
 
-### (c) `-vga cirrus`: exposes packed modes, then deadlocks under KVM
+### (c) `-vga cirrus`: exposes packed modes, then hangs under KVM (a QEMU bug, not the driver)
+
+> **Corrected 2026-12-21.** The hang below is real and reproduces, but the
+> conclusion "this guest's Cirrus driver deadlocks" is wrong. QEMU coalesces the
+> Cirrus BitBLT register window under KVM, so the blit starts after its source
+> data has already been written; a ten-line QEMU patch boots the same clone to a
+> full desktop. Root cause, patch and what is still untested:
+> [`cirrus-kvm-coalesced-mmio.md`](../lab/research/cirrus-kvm-coalesced-mmio.md).
+> It is also not tied to choosing 256 colours: it hits on the first boot that
+> uses the accelerated path.
 
 QEMU documents Cirrus GD5446 as recognized by Windows 95 and recommends 16-bit
 guest colour in the [QEMU system manual](https://www.qemu.org/docs/master/system/qemu-manpage.html#hxtool-5).
@@ -223,9 +243,10 @@ Evidence:
 2. **Outline-only drag is a mitigation, not the requested fix.** Clearing "Show
    window contents while dragging" immediately avoids full-window repaint, as
    current Win98SE demonstrates, but gives up the desired interaction.
-3. **Do not use `-vga cirrus` with this KVM image.** Although it offers packed
-   modes and is normally the classic Windows 95 answer, this guest's native
-   Cirrus driver deadlocks under the mandatory KVM profile.
+3. **Do not use `-vga cirrus` on the stock QEMU binary under KVM.** It offers
+   packed modes and is the classic Windows 95 answer, and it hangs on a QEMU
+   coalesced-MMIO bug (§(c)). With that patched it becomes a real option again,
+   at the price of a device-set change and a cold-boot golden.
 
 If beta-labelled drivers are prohibited without exception, there is currently
 no validated policy-compliant packed-pixel fix that retains `-vga std`; keep the
