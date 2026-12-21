@@ -1,7 +1,7 @@
 # olo on the retronet — web (as built)
 
-**Status: web plane proven in the wave sandbox on the final device set,
-2026-12-21; landing pending.** Olo Browser (Ladybird engine) renders the
+**Status: LIVE on the web plane since 2026-12-21** (`rn-verify.sh olo` OK on
+the live station: tap UP on `vmbr-rn`, guard `OLORN-IN`, fdb 1, reservation 1). Olo Browser (Ladybird engine) renders the
 AltaVista-styled `http://search.retronet/`; the golden is `olo.qcow2` snapshot
 `golden` (restore-proven); the station has no ICQ plane.
 
@@ -101,7 +101,5 @@ The shipped golden was baked on the final device set; the earlier bring-up bake
 
 ## Open
 
-1. `rn-verify.sh olo` and the DHCP reservation in CT 951 are checked at landing,
-   not before; closed by `rn-verify.sh olo` passing on the live station.
-2. The guest clock is not disciplined (no NTP route) and resumes from the
+1. The guest clock is not disciplined (no NTP route) and resumes from the
    golden's instant after every reset.

@@ -1,9 +1,9 @@
 # olo guest — Olo 2026.12.20 on Fedora 45 (x86_64, installed)
 
-Status: **proven in the wave sandbox on the final device set, 2026-12-21;
-landing pending** (Tier 1, direct QEMU). The golden is baked and restore-proven
-byte-exact, the absolute pointer is proven, the web plane renders. Open items
-are listed at the end.
+Status: **LIVE and listed since 2026-12-21** (Tier 1, direct QEMU). The golden
+is restore-proven byte-exact, the absolute pointer is proven, the web plane
+renders, and on the live station `labctl reset`, `labctl exec`, `labctl type`
+and `rn-verify.sh olo` all pass. Open items are listed at the end.
 
 Olo is a Rust/Wayland desktop "in the spirit of BeOS" (Deskbar, Tracker, yellow
 window tabs; <https://olo-desktop.com/>, source <https://github.com/benmyles/olo>,
@@ -208,8 +208,6 @@ committed golden baseline, `spa/public/posters/olo/desktop.webp`.
    been run end to end.
 3. The guest clock is not disciplined and resumes from the golden's instant.
 4. Audio is declared but unproven by ear.
-5. The retronet DHCP reservation and `rn-verify.sh olo` on the live station are
-   checked at landing.
 
 ## Rollback
 

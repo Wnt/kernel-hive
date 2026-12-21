@@ -100,3 +100,20 @@ bundle's `.sha256`). It was installed here by unpacking it into `~/.local`
 | `ping 1.1.1.1` | `Network is unreachable` |
 | connect `10.99.0.1:8443` (gallery) | timed out (dropped by `OLORN-IN`) |
 | connect `10.99.0.1:22` (labhost sshd) | timed out |
+
+## Landed 2026-12-21 (main `cb279a32`)
+
+`station-land.sh olo`, with the golden pre-staged as
+`/data/vms/streamhost/stations/olo/olo.qcow2` (the tool's `--golden` swap writes
+`disk.qcow2`, which is not this launcher's disk name). The first run stopped at
+station-up: the smoke rig's streaming daemon still held udp/54228 because its
+QEMU had been quit by hand first, so step 8 found no rig socket and skipped
+`smoke-rig.sh --down`. Taking the rig down and re-running finished the window.
+**Take the smoke rig down with `smoke-rig.sh <id> --down` BEFORE stopping its
+QEMU.**
+
+Live proofs: `labctl reset olo` → frame equals the golden scene;
+`labctl exec olo` → `search.retronet` 200 and Olo's `list_windows` shows the
+Browser and the focused Terminal at the baked frames; `labctl type olo
+'cat /etc/fedora-release'` + Return → `Fedora release 45 (Forty Five)` in the
+Terminal (shot); `rn-verify.sh olo` OK.
