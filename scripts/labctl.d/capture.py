@@ -1,5 +1,5 @@
 """labctl.d/capture.py — screendump backends: PPM->PNG conversion and the
-QMP / x11spike / shm capture routes `labctl shot` and `labctl assert` share.
+QMP / X-root (import, xwd, x11spike) / shm capture routes `labctl shot` and `labctl assert` share.
 Moved verbatim out of scripts/labctl (size-exclusions.json split, step 3).
 Imports from labctl.d/common only — never from labctl.
 """
@@ -57,24 +57,75 @@ def capture_png(name, c, out, resume):
             pass
 
 
+def _x11_grab_tools():
+    """The X root grabbers, best first. x11spike was a streamhost build product
+    that no longer exists on the box; ImageMagick `import` (Debian imagemagick)
+    and `xwd` (x11-apps) + ffmpeg are installed on labhost."""
+    tools = []
+    if os.path.exists(X11SPIKE):
+        tools.append("x11spike")
+    if shutil.which("import"):
+        tools.append("import")
+    if shutil.which("xwd") and shutil.which("ffmpeg"):
+        tools.append("xwd")
+    return tools
+
+
 def capture_png_x11(name, c, out):
-    """Screendump an x11-capture tile via x11spike (GetImage on the X root of
-    SH_X11_DISPLAY) -> PPM -> PNG. No QMP, no cont/resume."""
-    if not os.path.exists(X11SPIKE):
-        raise RuntimeError("x11spike not found at %s (set LABCTL_X11SPIKE)" % X11SPIKE)
+    """Screendump an x11-capture tile: GetImage on the X root of SH_X11_DISPLAY
+    -> PNG. No QMP, no cont/resume. Tries x11spike, ImageMagick import, then
+    xwd | ffmpeg; the first that writes a PNG wins."""
     disp = x11_display(c, name)
-    ppm = os.path.join(os.path.dirname(out) or ".", ".labctl-%s-%d.ppm" % (name, os.getpid()))
     env = dict(os.environ, DISPLAY=disp)
-    r = subprocess.run([X11SPIKE, "capture", ppm], capture_output=True, text=True, env=env, timeout=30)
-    if r.returncode != 0 or not os.path.exists(ppm):
-        raise RuntimeError("x11spike capture failed: %s" % (r.stderr.strip() or r.stdout.strip() or "no PPM"))
-    try:
-        ppm_to_png(ppm, out)
-    finally:
+    tools = _x11_grab_tools()
+    if not tools:
+        raise RuntimeError("no X grabber on this host: install imagemagick (import) or x11-apps (xwd) + ffmpeg")
+    errors = []
+    tmp = os.path.join(os.path.dirname(out) or ".", ".labctl-%s-%d" % (name, os.getpid()))
+    for tool in tools:
         try:
-            os.remove(ppm)
-        except OSError:
-            pass
+            if tool == "x11spike":
+                r = subprocess.run(
+                    [X11SPIKE, "capture", tmp + ".ppm"], capture_output=True, text=True, env=env, timeout=30
+                )
+                if r.returncode == 0 and os.path.exists(tmp + ".ppm"):
+                    ppm_to_png(tmp + ".ppm", out)
+                    return
+            elif tool == "import":
+                r = subprocess.run(
+                    ["import", "-silent", "-window", "root", "png:" + out],
+                    capture_output=True,
+                    text=True,
+                    env=env,
+                    timeout=30,
+                )
+                if r.returncode == 0 and os.path.getsize(out) > 0:
+                    return
+            else:
+                with open(tmp + ".xwd", "wb") as f:
+                    r = subprocess.run(
+                        ["xwd", "-root", "-silent"], stdout=f, stderr=subprocess.PIPE, text=False, env=env, timeout=30
+                    )
+                if r.returncode == 0:
+                    r = subprocess.run(
+                        ["ffmpeg", "-loglevel", "error", "-y", "-i", tmp + ".xwd", out],
+                        capture_output=True,
+                        text=True,
+                        timeout=30,
+                    )
+                    if r.returncode == 0 and os.path.exists(out):
+                        return
+            err = r.stderr if isinstance(r.stderr, str) else (r.stderr or b"").decode(errors="replace")
+            errors.append("%s: %s" % (tool, err.strip() or "exit %d" % r.returncode))
+        except (OSError, subprocess.TimeoutExpired) as e:
+            errors.append("%s: %s" % (tool, e))
+        finally:
+            for ext in (".ppm", ".xwd"):
+                try:
+                    os.remove(tmp + ext)
+                except OSError:
+                    pass
+    raise RuntimeError("x11 capture of %s on %s failed: %s" % (name, disp, "; ".join(errors)))
 
 
 def capture_png_shm(name, c, out):
