@@ -94,6 +94,37 @@ the retronet gateway only) beside the pointer agent (`:7777`) and the exec agent
 (`:7788`, now with per-call output slots). How to use it:
 [`docs/lab/W9X-UI.md`](../lab/W9X-UI.md).
 
+### Ctrl+Alt+Del: the pointer stops, the keyboard does not (2026-12-21, OPEN)
+
+Measured on the live station through the daemon's own input pipeline
+(`station-drive.py`, the path a browser feeds), reading Notepad's text and the
+cursor position back through the UI agent:
+
+| step | result |
+|---|---|
+| type, Ctrl+Alt+Del, Esc, type | both strings arrive; the dialog closes on Esc |
+| Ctrl+Alt+Del, then 1500 pointer moves, Esc, type | the same: keys are not held up behind a pointer agent that reads nothing |
+| pointer while *Close Program* is up | frozen: Windows suspends every other process, the warpnet pointer agent among them. Moves queue in its socket and replay when the dialog closes. Buttons still work (they ride PS/2) |
+| a second Ctrl+Alt+Del in the dialog | reboots Windows, as on a real PC; the station then sits in a cold boot until the next reset |
+
+So no keyboard hang reproduces below the browser; if one is seen in the SPA,
+start there (`scripts/e2e/typing-pace-probe.mjs`). The pointer freeze is
+structural for an agent-driven pointer. What was tried and what is left:
+
+- **VMware's Win9x mouse driver on the `vmmouse` device this machine already
+  has** would have been the driver-side answer (absolute pointer, no agent).
+  `vmmouse.vxd` from the legacy Tools image (`winPre2k.iso`, sha256
+  `a17a11d6…1ebb`) is a Windows 98/ME VxD: registered through the mouse class
+  key Win95 never loads it (no backdoor call in a QEMU trace of the whole
+  boot), and named in `system.ini` Win95 stops at boot with *a device file
+  specified in SYSTEM.INI is damaged*. Dead on Windows 95; a candidate for
+  win98se.
+- **Left: `kh-ramabs`**, the lab's QEMU-side absolute pointer that closes the
+  loop on the guest's own cursor words and feeds PS/2 counts, which a suspended
+  process cannot stall. It means a per-station QEMU build, a device-set change
+  and a cold-boot golden for win95, and finding USER's cursor position in this
+  image. Not started.
+
 ## Printing to hpm477 — win98se (2026-12-20, LIVE)
 
 win98se prints to [`hpm477`](hpm477.md), the retronet's emulated HP M477 at

@@ -21,6 +21,7 @@ hardware verbs (QMP — work with no agent, and in a full-screen DirectDraw mode
   hold KEY... / release KEY...
   ps2 [left|right|middle] [N]   a REAL PS/2 button click where the cursor is
   rel DX DY                  relative PS/2 motion (small steps)
+  abs X Y                    absolute pointer to pixel X,Y through QEMU (usb-tablet, or vmmouse + its guest driver)
   drag OUTDIR DX DY [STEPS [MS]]  hold the left button, move there and back, one PPM per step
   cd DIR|FILE... / eject     guest-cd.py insert / eject
   sysreset                   the reset button (QMP system_reset); the QEMU process and its devices stay
@@ -349,6 +350,23 @@ def do_rel(t: Target, a: list[str]):
         time.sleep(0.008)
 
 
+def do_abs(t: Target, a: list[str]):
+    """Absolute pointer through QEMU's own input layer (a tablet, or vmmouse with its guest
+    driver): pixel X Y on the current mode, whose size comes from a screendump header."""
+    if len(a) != 2:
+        die("abs X Y")
+    ppm = f"/tmp/w9x-ui-abs-{os.getpid()}.ppm"
+    t.qmp.cmd("screendump", filename=ppm)
+    with open(ppm, "rb") as fh:
+        fh.readline()
+        w, h = (int(v) for v in fh.readline().split())
+    os.unlink(ppm)
+    x, y = int(a[0]) * 0x7FFF // max(1, w - 1), int(a[1]) * 0x7FFF // max(1, h - 1)
+    t.qmp.events(
+        [{"type": "abs", "data": {"axis": "x", "value": x}}, {"type": "abs", "data": {"axis": "y", "value": y}}]
+    )
+
+
 def do_cd(t: Target, verb: str, a: list[str]):
     tool = os.path.join(os.path.dirname(os.path.realpath(__file__)), "guest-cd.py")
     sys.exit(
@@ -366,7 +384,7 @@ def w9x_install():
     return mod
 
 
-QMP_VERBS = ("shot", "key", "type", "hold", "release", "ps2", "rel", "drag", "cd", "eject", "hmp", "sysreset")
+QMP_VERBS = ("shot", "key", "type", "hold", "release", "ps2", "rel", "abs", "drag", "cd", "eject", "hmp", "sysreset")
 
 
 def slurp(path, mode="r"):
@@ -451,6 +469,8 @@ def main() -> int:
         do_drag(t, a)
     elif verb == "rel":
         do_rel(t, a)
+    elif verb == "abs":
+        do_abs(t, a)
     elif verb in ("cd", "eject"):
         do_cd(t, verb, a)
     elif verb == "sysreset":
