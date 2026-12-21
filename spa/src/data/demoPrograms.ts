@@ -221,6 +221,14 @@ const DEMO_PROGRAMS = {
     "runCommand": "xcalc &",
     "perCharMs": 120
   },
+  "olo": {
+    "label": "Type a few commands into the Terminal",
+    "lines": [
+      "cat /etc/fedora-release",
+      "uname -sr"
+    ],
+    "runCommand": "ls ~/.local/bin | head"
+  },
   "openbsd": {
     "label": "Type a few commands into the xterm",
     "lines": [
