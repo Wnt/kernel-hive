@@ -369,6 +369,7 @@ def do_abs(t: Target, a: list[str]):
 
 def do_cd(t: Target, verb: str, a: list[str]):
     tool = os.path.join(os.path.dirname(os.path.realpath(__file__)), "guest-cd.py")
+    t.qmp_close()  # a station's wake proof left our connection open, and QMP serves one client
     sys.exit(
         subprocess.call(
             [sys.executable, tool, "insert" if verb == "cd" else "eject", "--qmp", t.qmp_path]

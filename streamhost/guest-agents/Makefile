@@ -34,9 +34,9 @@ MINGW    := i686-w64-mingw32-gcc
 W9FLAGS  := -O2 -s -mwindows -march=pentium -mtune=pentium -Wl,--no-insert-timestamp
 WCL386   := wcl386
 
-.PHONY: all check clean win9x win9x-exec os2 solaris ninefront
+.PHONY: all check clean win9x win9x-exec win9x-swap os2 solaris ninefront
 
-all: win9x win9x-exec os2 solaris ninefront
+all: win9x win9x-exec win9x-swap os2 solaris ninefront
 	@echo "== guest-agents: all buildable targets done =="
 
 # ---- Win95 / Win98SE : warpnet.exe -------------------------------------------
@@ -80,6 +80,18 @@ win9x-exec:
 	  echo "        install on Debian/Proxmox:"; \
 	  echo "          apt-get update && apt-get install -y gcc-mingw-w64-i686"; \
 	  echo "        (provides $(MINGW)); then re-run: make win9x-exec"; \
+	fi
+
+# ---- Win9x/NT : wswap.exe (replace a running agent in place) ------------------
+# One call through the OLD agent's exec channel swaps it for a new build with no
+# reboot: docs/lab/retronet/EXEC-CHANNEL.md, "Upgrading an agent that is running".
+win9x-swap:
+	@if command -v $(MINGW) >/dev/null 2>&1; then \
+	  echo "[win9x-swap] $(MINGW) $(W9FLAGS) -o wswap.exe wswap.c"; \
+	  cd $(HERE)win9x && $(MINGW) $(W9FLAGS) -o wswap.exe wswap.c && \
+	  echo "[win9x-swap] OK -> $(HERE)win9x/wswap.exe" && sha256sum wswap.exe 2>/dev/null || true; \
+	else \
+	  echo "[win9x-swap] MISSING toolchain: $(MINGW) (apt-get install -y gcc-mingw-w64-i686)"; \
 	fi
 
 # ---- OS/2 Warp : WARPD.EXE (32-bit PM EXE) -----------------------------------

@@ -27,6 +27,12 @@ i686-w64-mingw32-gcc -O2 -s -mwindows -Wl,--no-insert-timestamp -o warpnet.exe w
 byte-identical. Winsock 1.1 only, so the same binary runs on base Win95 and 98SE
 (98SE ships Winsock2, a superset).
 
+`make win9x-exec` builds the same source as the exec agent on `:7788`
+(`warpnet7788.exe`); win98se, nt4 and win2000 run only that one. `make win9x-swap`
+builds `wswap.exe` (`wswap.c`), the in-guest helper that replaces a running agent
+with a new build: `scripts/dev/w9x-agent-swap.sh`,
+[`docs/lab/retronet/EXEC-CHANNEL.md`](../../../docs/lab/retronet/EXEC-CHANNEL.md#upgrading-an-agent-that-is-already-running-scriptsdevw9x-agent-swapsh).
+
 ## Listener takeover — one client at a time, and the newest wins
 
 `serve()` watches the LISTENING socket alongside the current client. A new

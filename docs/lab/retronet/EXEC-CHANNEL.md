@@ -72,8 +72,7 @@ Nothing else was touched — no other station, no host service.
 3. The agent takes a free output slot `C:\WNEXEC.nnn` (64 of them), runs
    `%COMSPEC% /c <cmd> >C:\WNEXEC.nnn` with `CreateProcess`, waits up to 120 s,
    forces a display-mode reset, reads the file back, deletes it and replies
-   `O <base64>\n X <rc>\n .\n`. (The build baked into win98se still uses the one
-   file `C:\WNEXEC.OUT`; see the next section.)
+   `O <base64>\n X <rc>\n .\n`.
 4. `gexec.py` prints the guest's stdout and exits with the guest's exit code.
 
 Two Win9x limits, both structural:
@@ -99,7 +98,8 @@ rc 0, or sat on a hidden *Abort, Retry, Fail?* until the 120 s timeout. This is
 the whole of "never launch a long-lived program through exec", and of the
 exec channel that "stops working" some time into a session.
 
-**Fix (`warpnet.c`, live in the win95 golden since 2026-12-21).** Every call
+**Fix (`warpnet.c`, in the goldens of win95, win98se, nt4 and win2000 since
+2026-12-21).** Every call
 takes the first slot it can create with `CREATE_NEW` out of `C:\WNEXEC.000` to
 `.063`, after sweeping the slots nothing holds any more; a slot a child still
 holds is simply skipped. Failures now say what they are instead of looking like
@@ -113,9 +113,12 @@ an empty success:
 
 Verified: after `exec 'start notepad'` later calls return their output (slot
 `.001`); with Notepad closed only `.000` is left; `exec pause` comes back after
-about 125 s with the rc 124 text. The build baked into **win98se predates the
-fix**, so there the old rule still holds until its golden is next recaptured
-with a fresh `make win9x-exec` build.
+about 125 s with the rc 124 text. On win98se, nt4 and win2000 the same build
+answers `ver` and a second call with a Notepad it started still open, from a
+freshly restored golden.
+
+A stale `C:\WNEXEC.OUT` in a guest is the old build's file, held by a program
+that build once started. Nothing reads it any more.
 
 ## Pushing files in: `w9x-push.sh` (KFETCH)
 
@@ -255,6 +258,49 @@ logon and the channel comes back by itself. The checkpoint path is the one that
 matters day to day — the agent is already running inside it, so a visitor wake
 has exec immediately.
 
+## Upgrading an agent that is already running: `scripts/dev/w9x-agent-swap.sh`
+
+A golden carries the agent as a running process, so a new build reaches a
+station only by replacing that process and recapturing. Windows of this era
+ships no kill command, and the file of a running program cannot be overwritten,
+so the swap is done by a helper inside the guest, with no reboot and the scene
+left as it was:
+
+```
+scripts/dev/w9x-ui.py --station <id> exec 'dir /s /b c:\warp*.exe'      # where it runs from
+scripts/dev/w9x-agent-swap.sh '<that StartUp path>' --station <id>     # or --rig DIR
+ssh lab 'checkpoint-guard recapture <id>'                              # with the station's CPG_ settings
+```
+
+The script builds both programs, puts them in the guest's CD drive
+(`guest-cd.py`), copies them to `C:\` through the old agent and runs
+`wswap.exe OLD NEW` (`streamhost/guest-agents/win9x/wswap.c`) as that agent's
+last command. The helper ends every process with the old program's name, copies
+the new build over the file and starts it; the script then reads
+`C:\WSWAP.LOG` through the **new** agent, checks that a `C:\WNEXEC.000` slot
+exists, deletes its files and ejects the CD. It does nothing when the running
+agent already makes slots.
+
+| station | agent path (StartUp of) | process list API | proven |
+|---|---|---|---|
+| win98se | `C:\WINDOWS\Start Menu\Programs\StartUp` | ToolHelp | clone, then live, 2026-12-21 |
+| nt4 | `c:\WINNT\Profiles\All Users\Start Menu\Programs\Startup` | `NtQuerySystemInformation` (NT 4 has no ToolHelp) | clone, then live |
+| win2000 | `c:\Documents and Settings\All Users\Start Menu\Programs\Startup` | ToolHelp | clone, then live |
+
+win95 got the build by a fresh install instead and was not swapped this way.
+
+Before the recapture, press Esc once: the ICQ bot greets each station about a
+minute after a restore and its chat window must not be in the golden. The
+recapture settings (`CPG_SETTLE`, `CPG_DIRTY_CMD`, the contact-list `CPG_MASK`)
+are per station, in `docs/guests/win9x.md`, `nt4.md` and `win2000.md`; the mask
+last used is in the station's `.checkpoint-mask.json`.
+
+A clone to rehearse on is the station's QEMU line with the tap replaced by
+slirp in its own network namespace
+(`net=10.99.0.0/24,host=10.99.0.2,dhcpstart=<guest ip>,hostfwd=tcp:127.0.0.1:7788-<guest ip>:7788`,
+started under `unshare -n`), `-loadvm golden` on a copy of the disk;
+`w9x-ui.py --rig DIR` then reaches it.
+
 ## Pushing files without MSHTA: `scripts/dev/guest-cd.py` (a CD in the drive)
 
 `w9x-push.sh` needs `MSHTA.EXE`, which came with IE5. win95 has IE4 and no
@@ -292,6 +338,7 @@ Two more Win9x traps, measured on win95:
 | repo path | live path | how |
 |---|---|---|
 | `streamhost/guest-agents/win9x/warpnet.c` | (source only) | `make win9x-exec` |
+| `streamhost/guest-agents/win9x/wswap.c` | (source only) | `make win9x-swap`; `w9x-agent-swap.sh` builds and delivers it |
 | `streamhost/guest-agents/win9x/w9x-push.sh`, `kfetch.c`, `w9xprn.c` | (run from the repo on labhost) | built on demand by the push and by the recipe that uses them |
 | `streamhost/stations/win98se/qemu-streamhost.sh` | `/data/vms/streamhost/stations/win98se/qemu-streamhost.sh` | `box-deploy.sh --apply` |
 | `registry/stations/win98se.json` | labctl matrix | `box-deploy.sh --apply` then `labctl gen` |
