@@ -1,11 +1,12 @@
 # Cirrus GD5446 under KVM: the "driver deadlock" is QEMU coalescing the BitBLT registers
 
-**Status: root cause found and a fix built and booted on a clone, 2026-12-21. Not
-shipped, no station uses it.** It was one lane of the race for the win95 Office 97
-easter eggs; the vmdisp9x display driver won that race on the unchanged `-vga std`
-device ([`docs/guests/win9x.md`](../../guests/win9x.md)), so this lane was stopped
-with its result in hand. It is written up because it overturns a finding three
-station docs lean on, and because the next Cirrus question in the fleet starts here.
+**Status: fixed in the lab's QEMU fork, 2026-12-21.** Patch
+[`0012-cirrus-no-coalesce-blt-mmio`](../../../streamhost/qemu-patches/0012-cirrus-no-coalesce-blt-mmio.patch),
+published as `Wnt/qemu@kernel-hive` 67f7e8b1e9. No station uses it yet: win95
+stays on `-vga std` with the vmdisp9x driver ([`docs/guests/win9x.md`](../../guests/win9x.md)),
+which won the race for the Office 97 easter eggs. `-vga cirrus` under KVM is now
+an open route for a Win9x guest, on a build made from the fork. The stock
+pve-qemu binary does not carry the patch.
 
 ## What the fleet believed
 
@@ -46,44 +47,47 @@ on the first boot that used the accelerated path.
 ## The fix
 
 Keep the coalescing (it is what makes planar VGA writes cheap) everywhere except
-the 256 bytes of BitBLT registers. Against the lab's QEMU fork at `72825889f8`
-(11.0.2 plus the series in `streamhost/qemu-patches/`):
+the 256 bytes of BitBLT registers: two `memory_region_add_coalescing()` ranges in
+`cirrus_init_common()` in place of the one `memory_region_set_coalescing()`. The
+patch file carries the diff and the commit message.
 
-```diff
-diff --git a/hw/display/cirrus_vga.c b/hw/display/cirrus_vga.c
-index 3cb90d7dc2..474b6ae01c 100644
---- a/hw/display/cirrus_vga.c
-+++ b/hw/display/cirrus_vga.c
-@@ -2917,7 +2917,17 @@ void cirrus_init_common(CirrusVGAState *s, Object *owner,
-                                         0x000a0000,
-                                         &s->low_mem_container,
-                                         1);
--    memory_region_set_coalescing(&s->low_mem);
-+    /*
-+     * Coalesce the legacy VGA window, but NOT the BitBLT MMIO registers at
-+     * 0xb8000-0xb80ff (offset 0x18000).  A coalesced write to BLT DEST ADDR
-+     * (autostart) or BLT STATUS (start) is only queued under KVM; the
-+     * CPU-to-video source data the driver writes next goes to the still
-+     * directly-mapped linear VRAM without an exit and is lost, and the blit
-+     * then starts on the next flush and waits forever for that data with
-+     * GR31 BUSY set (Windows 95 cirrusmm.drv spins on it).
-+     */
-+    memory_region_add_coalescing(&s->low_mem, 0, 0x18000);
-+    memory_region_add_coalescing(&s->low_mem, 0x18100, 0x20000 - 0x18100);
- 
-     /* I/O handler for LFB */
-     memory_region_init_io(&s->cirrus_linear_io, owner, &cirrus_linear_io_ops, s,
-```
+## Proof
 
-Built (`x86_64-softmmu`) and cold-booted with the win95 golden's disk under KVM
-on `-vga cirrus`: the dialog that never painted its body paints, Date/Time
-Properties follows, the desktop comes up at 1280x1024 with text everywhere, and
-the vCPU idles in `HLT` with GR31 = `0x80`.
+Two clones of win95, each cold-booted from the golden's disk state with the
+launcher's `-vga std` changed to `-vga cirrus`, KVM, 2026-12-21:
 
-**Not verified:** which driver is bound and at what depth, the modes it offers,
-DirectDraw mode switching (the eggs), full-window drag, and any guest other than
-Windows 95. The patch is not in `streamhost/qemu-patches/` because nothing built
-from that series has been proven with it; the next free number there is 0012.
+| | stock pve-qemu 11.0.2 | fork build at 67f7e8b1e9 (`-L /usr/share/kvm`) |
+|---|---|---|
+| desktop | never: the UI agent does not answer | up, agent answers `screen=1280x1024x16` |
+| vCPU | spinning, `CS:EIP=206f:1117`, `HLT=0` | idle, `HLT=1` |
+| GR31 (`xp /1xb 0xb8040`) | `0x81` (AUTOSTART, BUSY) | `0x80` |
+| driver | | Windows binds its own *Cirrus Logic 5446 PCI*, `display.drv=pnpdrvr.drv`, 1280x1024 High Color kept from the registry |
+| Excel 97 flight simulator | | switches to 640x480 and renders, colours right, on Windows 95's stock Cirrus driver |
+
+So on this card Windows 95 needs no third-party display driver for a DirectDraw
+mode switch. That is the case for the route: a period driver on a period card.
+
+**Other Cirrus guests are not disturbed.** The suse64 golden (SuSE 6.4, XFree86
+on `-vga cirrus`, KVM, fork-built QEMU) was restored on two clones, one on the
+station's own `/opt/qemu-beos` build and one on the patched build. The restored
+frames are identical, and after the same keys on both (an xterm opened, a long
+listing scrolled) they are identical again (SSIM 1 both times). The patch adds
+no device state, so a golden captured before it restores after it.
+
+**Not verified:** Word's pinball, the other modes the Cirrus driver offers,
+full-window drag at 1280x1024, GTA and Duke3D, and any Win9x guest other than
+Windows 95. A station that moves to this route checks those on its own clone,
+and it is a device-set change: a cold boot (Windows redetects the card by
+itself) and a new golden.
+
+## Using it
+
+Build from the fork, as `scripts/build-guests/tiles/rhapsody.sh` does for its
+station (clone `--branch kernel-hive`, `configure --target-list=x86_64-softmmu
+--enable-kvm --enable-dbus-display --enable-slirp`, `--prefix=/opt/qemu-<station>`),
+and point the station's launcher at that binary with `-vga cirrus`. The firmware
+files come from the prefix after `ninja install`, or from pve-qemu's with
+`-L /usr/share/kvm`.
 
 ## Where it probably matters
 
@@ -91,14 +95,14 @@ from that series has been proven with it; the next free number there is 0012.
   high-resolution clone trial*) lost glyphs too, but it ran under **TCG**, where
   nothing is coalesced. That is a different bug; this patch should not be
   expected to fix it.
-- **Not, evidently, the Cirrus stations that already run under KVM** (nt4,
-  os213, qnx, the Linux and BSD guests and others): they work today on the same
-  device. The path needs a driver that programs the BitBLT registers through the
+- **Not the Cirrus stations that already run under KVM** (nt4, os213, qnx,
+  suse64, the other Linux and BSD guests): they work on the same device without
+  it. The path needs a driver that programs the BitBLT registers through the
   memory-mapped window and then feeds a blit from system memory, which is what
   Windows 95's `cirrusmm.drv` does for every glyph. Register access through I/O
-  ports is never coalesced. That is an inference from the mechanism, not a survey
-  of those drivers.
-- **Any future Win9x guest on `-vga cirrus` under KVM**, which is the case this
+  ports is never coalesced. The fork-built ones (freebsd411, netbsd14, suse64,
+  os213) pick the patch up at their next rebuild; suse64 is the one checked.
+- **Any Win9x guest on `-vga cirrus` under KVM**, which is the case this
   finding reopens.
 - **Upstream.** This reads as an upstream QEMU bug, present at least in 11.0.2.
   Check current upstream and its tracker before sending the patch.
@@ -107,6 +111,6 @@ from that series has been proven with it; the next free number there is 0012.
 
 A clone of win95 with the launcher's `-vga std` changed to `-vga cirrus`, stock
 `qemu-system-x86_64`, KVM: Windows redetects the card, binds its own Cirrus
-driver and hangs painting the first dialog. `info registers` shows the `EIP`
-above; `xp /4xb 0xb8040` shows GR31. The same clone on the patched binary
-(`-L /usr/share/kvm`) reaches the desktop.
+driver and hangs painting the first dialog. `info registers` shows the vCPU
+spinning; `xp /1xb 0xb8040` shows GR31. The same clone on a fork build reaches
+the desktop.

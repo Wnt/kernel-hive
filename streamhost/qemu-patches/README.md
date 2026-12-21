@@ -21,6 +21,7 @@ mine" — the same rule as AGENTS.md rule 7, applied to a filename.
 | ~~0009~~ | ~~`kh-ramabs-mac-lowmem-profile`~~ | **RETIRED 2026-08-30 — merged into `0007`** |
 | ~~0010~~ | ~~`kh-ramabs-point32le-layout`~~ | **RETIRED 2026-08-30 — merged into `0007`** |
 | 0011 | `hppa-loadvm-pci-windows-and-interval-timer` | `hpuxvue` — B160L `loadvm` into a fresh QEMU: re-map Dino's GSC→PCI windows and re-arm the CPU interval timer (published as `Wnt/qemu` 1686b93f5e) |
+| 0012 | `cirrus-no-coalesce-blt-mmio` | Cirrus fix under KVM: the memory-mapped BitBLT registers are no longer coalesced, so a driver that feeds a blit from system memory (Windows 95's `cirrusmm.drv`) no longer hangs on BLT BUSY (published as `Wnt/qemu` 67f7e8b1e9; no station uses it yet) |
 
 Retired numbers are **not** reissued: `0009` and `0010` stay struck through so a
 reference to them in an old report or registry field still resolves.
@@ -44,7 +45,7 @@ independently applicable — worse than naming what the thing actually is:
 patch and takes **no** number; a new *device* takes the next number. If you are
 adding a `layout=` or a `publish=` value, you are in the first case.
 
-Next free: **0012**. Add your row in the same commit that adds the patch, so the
+Next free: **0013**. Add your row in the same commit that adds the patch, so the
 number and the claim land together rather than the claim living in someone's
 chat scrollback.
 
@@ -164,6 +165,24 @@ at `0x0050fdac`). Applied by `scripts/build-guests/tiles/rhapsody.sh` on top of
 `0006` into `/opt/qemu-rhapsody`; **not** part of the pve-qemu quilt series.
 Rationale, the four-`pmemsave` recipe for deriving an address, and the rule-9
 proof: [`docs/lab/RHAPSODY-ABSOLUTE-POINTER.md`](../../docs/lab/RHAPSODY-ABSOLUTE-POINTER.md).
+
+## `0012-cirrus-no-coalesce-blt-mmio.patch` — Cirrus BitBLT over MMIO under KVM
+
+`hw/display/cirrus_vga.c`, one hunk: the legacy window `0xA0000-0xBFFFF` stays
+coalesced except the 256 bytes at `0xB8000-0xB80FF`, the memory-mapped BitBLT
+registers. Coalesced, the write that starts a CPU-to-video blit is queued instead
+of delivered, the source data that follows goes to plain video RAM, and the blit
+then starts late and waits for data that already came: the "Windows 95 Cirrus
+driver deadlocks under KVM" finding of 2026-07, which was QEMU all along. TCG has
+no coalesced MMIO and is unaffected. Mechanism, proof and what was not checked:
+[`docs/lab/research/cirrus-kvm-coalesced-mmio.md`](../../docs/lab/research/cirrus-kvm-coalesced-mmio.md).
+
+It is on the fork branch, so every build cloned from `kernel-hive` after
+67f7e8b1e9 carries it (`rhapsody.sh`-style per-station builds). It is **not** in
+the pve-qemu quilt series: the fleet's stock `/usr/bin/qemu-system-x86_64` does
+not have it, and a station that wants `-vga cirrus` for a Win9x guest under KVM
+needs a fork build. It adds no device and no vmstate, so swapping it under an
+existing Cirrus golden restores as before (checked on a suse64 clone).
 
 ## `seabios/` — firmware patches (not QEMU, not on the fork)
 

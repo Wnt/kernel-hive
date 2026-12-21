@@ -41,7 +41,7 @@ Proven on the live station after `labctl reset win95`, from the framebuffer:
 | DirectX 7 over DirectX 3 | no change: the mode set still keeps 16 bpp under VBEMP |
 | DirectDraw `EmulationOnly` | no effect |
 | cnc-ddraw, ported to Win95, as a per-app `ddraw.dll` | the simulator rendered, and it was dropped on purpose: a shim per program is not how real hardware ran it and helps nothing else |
-| `-vga cirrus` + the Cirrus driver | the old "driver deadlocks under KVM" finding is a QEMU bug with a ten-line patch ([`cirrus-kvm-coalesced-mmio.md`](../lab/research/cirrus-kvm-coalesced-mmio.md)); it changes the device set and was not needed once vmdisp9x won |
+| `-vga cirrus` + the Cirrus driver | the old "driver deadlocks under KVM" finding was a QEMU bug, fixed in the lab's fork as patch 0012 ([`cirrus-kvm-coalesced-mmio.md`](../lab/research/cirrus-kvm-coalesced-mmio.md)). On a fork build Windows 95's own Cirrus driver runs the flight simulator. Not taken for the station: it changes the device set and needs a per-station QEMU build, and vmdisp9x had already won on the stock binary |
 
 **Doom95 is broken on both drivers** and was before this work: no mode switch,
 8-bit pixels in the top-left corner of the 1280x1024 screen. Not investigated
@@ -539,7 +539,9 @@ D: `4c42d99c9b9f273854ec76c7cba9d0553867efea40c34e2250ef039596c003ff`.
 - The Win95 station hangs under KVM with **the guest's Cirrus Logic 5446 PCI
   display driver**, not because of the CPU/TSC/timer knobs everyone blames first.
   The driver is not at fault: QEMU coalesces the Cirrus BitBLT register window
-  under KVM ([`cirrus-kvm-coalesced-mmio.md`](../lab/research/cirrus-kvm-coalesced-mmio.md)).
+  under KVM ([`cirrus-kvm-coalesced-mmio.md`](../lab/research/cirrus-kvm-coalesced-mmio.md)),
+  fixed in the lab's QEMU fork as patch 0012. The stock pve-qemu binary still
+  has the bug, so everything below holds for a station on the stock binary.
 - **Fix that WORKS (verified to a full, responsive normal-mode desktop under KVM):**
   swap the guest's display driver from *Cirrus Logic 5446 PCI* to the generic
   *Standard PCI Graphics Adapter (VGA)*, and launch with the KVM args below.

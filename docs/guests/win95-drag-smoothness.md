@@ -199,8 +199,9 @@ has no current official stable artifact.
 > **Corrected 2026-12-21.** The hang below is real and reproduces, but the
 > conclusion "this guest's Cirrus driver deadlocks" is wrong. QEMU coalesces the
 > Cirrus BitBLT register window under KVM, so the blit starts after its source
-> data has already been written; a ten-line QEMU patch boots the same clone to a
-> full desktop. Root cause, patch and what is still untested:
+> data has already been written. Patch 0012 in the lab's QEMU fork fixes it, and a
+> fork build boots the same clone to a full desktop. Root cause, proof and what
+> is still untested:
 > [`cirrus-kvm-coalesced-mmio.md`](../lab/research/cirrus-kvm-coalesced-mmio.md).
 > It is also not tied to choosing 256 colours: it hits on the first boot that
 > uses the accelerated path.

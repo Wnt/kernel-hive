@@ -1,0 +1,47 @@
+From: Kernel Hive lab <lab@localhost>
+Subject: [PATCH] cirrus: do not coalesce the memory-mapped BitBLT registers
+
+cirrus_init_common() marks the whole legacy VGA window 0xa0000-0xbffff as
+coalesced MMIO.  With the memory-mapped I/O enabled (SR17 bit 2) that window
+also carries the BitBLT registers at 0xb8000-0xb80ff.  Under KVM a coalesced
+write does not exit; it is queued until the next exit that flushes the ring.
+
+A driver that starts a CPU-to-video blit through those registers and then
+feeds it through the linear framebuffer therefore loses the data: the write
+that starts the blit (BLT DEST ADDR with autostart, or BLT STATUS) is still
+queued, so the linear framebuffer is still mapped as RAM and the source
+bytes land in video memory without an exit.  The next register read flushes
+the queue, the blit starts and sets BUSY, and waits for source data that was
+already written.  Windows 95's cirrusmm.drv draws every glyph this way and
+then spins on GR31 BUSY: the first dialog paints its frame and never its
+body.  TCG has no coalesced MMIO and is not affected.
+
+Keep the coalescing, which is what makes planar VGA writes cheap, for
+everything in the window except those 256 bytes.
+---
+ hw/display/cirrus_vga.c | 12 +++++++++++-
+ 1 file changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/hw/display/cirrus_vga.c b/hw/display/cirrus_vga.c
+index 3cb90d7..474b6ae 100644
+--- a/hw/display/cirrus_vga.c
++++ b/hw/display/cirrus_vga.c
+@@ -2917,7 +2917,17 @@ void cirrus_init_common(CirrusVGAState *s, Object *owner,
+                                         0x000a0000,
+                                         &s->low_mem_container,
+                                         1);
+-    memory_region_set_coalescing(&s->low_mem);
++    /*
++     * Coalesce the legacy VGA window, but NOT the BitBLT MMIO registers at
++     * 0xb8000-0xb80ff (offset 0x18000).  A coalesced write to BLT DEST ADDR
++     * (autostart) or BLT STATUS (start) is only queued under KVM; the
++     * CPU-to-video source data the driver writes next goes to the still
++     * directly-mapped linear VRAM without an exit and is lost, and the blit
++     * then starts on the next flush and waits forever for that data with
++     * GR31 BUSY set (Windows 95 cirrusmm.drv spins on it).
++     */
++    memory_region_add_coalescing(&s->low_mem, 0, 0x18000);
++    memory_region_add_coalescing(&s->low_mem, 0x18100, 0x20000 - 0x18100);
+ 
+     /* I/O handler for LFB */
+     memory_region_init_io(&s->cirrus_linear_io, owner, &cirrus_linear_io_ops, s,
