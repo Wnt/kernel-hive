@@ -1,9 +1,9 @@
 # olo on the retronet — web (as built)
 
-**Status: BRING-UP, nothing proven yet.** Replace this paragraph with what is
-true, in one sentence, the moment the first plane has a frame: which client
-renders/signs in, which UIN, where the golden is staged, and whether the
-station is live or waiting on a landing window.
+**Status: web plane proven in the wave sandbox on the final device set,
+2026-12-21; landing pending.** Olo Browser (Ladybird engine) renders the
+AltaVista-styled `http://search.retronet/`; the golden is `olo.qcow2` snapshot
+`golden` (restore-proven); the station has no ICQ plane.
 
 Parents: [`WEB-PLANE-PLAN.md`](WEB-PLANE-PLAN.md) (the web plane and the
 addressing ledger), [`ICQ-CLIENTS.md`](ICQ-CLIENTS.md) (which IM client this era
@@ -17,7 +17,7 @@ can run, and how to drive it), [`GATEWAY.md`](GATEWAY.md) (the server).
 | MAC | fleet scheme `52:54:00:52:4e:<last IP octet>`. Real value box-local in gitignored `registry/local.env` as `RN_OLO_MAC`; the committed launcher and `rn-tapnet.sh` carry the scrubbed placeholder `02:00:00:00:00:33` and read the one line at boot. **It lives in the golden's device vmstate, so changing it needs a cold re-bake** |
 | tap / bridge | `olorn0` on `vmbr-rn`, persistent, created + guarded by `streamhost/stations/olo/rn-tapnet.sh up` from the launcher on every start |
 | guard chain | `OLORN-IN` — ESTABLISHED,RELATED RETURN, everything the guest opens toward labhost DROP, hooked into `INPUT` on both the guest IP and the guest MAC |
-| ICQ | UIN `(no ICQ plane)`, nickname `olo`, password in `registry/local.env` as `RETRONET_ICQ_OLO_PASS` |
+| ICQ | none — web plane only (no period IM client) |
 | joined | 2026-12-21 |
 
 The address is reserved in `RETRONET_DHCP_RESERVATIONS` **whether or not the
@@ -28,12 +28,12 @@ station missing from it is an address the next agent will hand to somebody else.
 
 | | |
 |---|---|
-| NIC (retronet) | TODO — `-netdev tap,id=rn0,ifname=olorn0,script=no,downscript=no -device <model>,netdev=rn0,mac="$RN_OLO_MAC"`. Say which model and why (NE2000 is 16-bit PIO and costs a VM exit per word under KVM; `rtl8139` is the fleet's proven DMA-capable choice; two IDENTICAL cards make the guest's interface numbering a coin toss a `loadvm` cannot re-litigate) |
-| NIC (pointer) | TODO — the pre-existing slirp NIC, if this station has x11warp, with **`restrict=on`**. It carries the hostfwd'd X port and nothing else. `restrict=on` is containment, not tidiness: without it slirp hands the guest a default route via 10.0.2.2 |
-| Guest interface | TODO — what the guest names it, measured in the guest, not guessed |
-| Guest IP | TODO — the exact file the address is written into |
-| DNS | TODO — `/etc/resolv.conf` (or the guest's equivalent) → `10.99.0.2` |
-| Default route | **none over the tap** (containment Lock 1). Confirm it in the guest |
+| NIC (retronet) | `-netdev tap,id=rn0,ifname=olorn0,script=no,downscript=no -device virtio-net-pci,netdev=rn0,mac="$RN_OLO_MAC"` — a DMA-capable paravirtual card; the guest is a 2026 Linux, so no era NIC applies |
+| NIC (exec) | `e1000e` on slirp with **`restrict=on`**, carrying only the sshd hostfwd `127.0.0.1:5928` (no x11warp here; the pointer is usb-tablet). `restrict=on` is containment: without it slirp hands the guest a default route via 10.0.2.2. The two models differ so NetworkManager keyfiles match by driver (`virtio_net` / `e1000e`) |
+| Guest interface | `enp0s6` (retronet, virtio-net) and `enp0s7` (slirp, e1000e), measured in the guest |
+| Guest IP | DHCP from the retronet gateway (10.99.0.51), through the NetworkManager keyfile `retronet` (`/etc/NetworkManager/system-connections/retronet.nmconnection`: match `driver=virtio_net`, `never-default=true`, IPv6 off). The `slirp` keyfile matches `driver=e1000e` with `never-default` and `ignore-auto-dns` |
+| DNS | 10.99.0.2, from DHCP, on `enp0s6` only (`resolvectl dns`) |
+| Default route | **none** (containment Lock 1): `ip route` shows the two on-link routes only |
 
 **Everything above is one device set, and the golden is one combination with
 it.** Adding this NIC invalidates `loadvm` on the old golden, so the golden is
@@ -42,75 +42,66 @@ is a backend option rather than a device but is still baked with the exact args.
 
 ## Web plane
 
-TODO — which browser, which door, and the proof frame.
+Browser: **Olo Browser** (Ladybird engine), HTTP/1.1 with a `Host:` header, so
+it uses the `:80` origin directly: no proxy, the retronet is seamless.
+`curl http://search.retronet/` from the guest returns 200, including after a
+restore.
 
-- Which door: a browser that predates the `Host:` header CANNOT use the `:80`
-  origin (it is answered `400`) and must use the `:3128` proxy. Check the
-  browser's HTTP version before assuming this station can go seamless.
-- Proof frame: `<path>` — the AltaVista-styled `http://search.retronet/`
-  rendered in the guest, on the FINAL device set.
+Proof frame (bring-up evidence dated 2026-12-21; sandbox path removed at
+teardown): `/data/vms/sandbox/olo/proof/web-plane-search-retronet.png` — the
+AltaVista-styled `http://search.retronet/` rendered in the guest on the FINAL
+device set. The lasting frame is the golden baseline,
+`spa/public/posters/olo/desktop.webp`, which shows the same page in Olo Browser.
 
 ## ICQ plane
 
-TODO — which client, from where, and the proof frame.
-
-- Client + route: see [`ICQ-CLIENTS.md`](ICQ-CLIENTS.md); add a row there if this
-  station's client is new to the plane.
-- Server-side: `rn-tool.py user-set (no ICQ plane) <pass>` + `user-open (no ICQ plane)` +
-  `nick (no ICQ plane) olo` + `ssi-seed (no ICQ plane) 10000=HiveBot` (all done by
-  `rn-onboard.sh --apply`).
-- Proof frame 1 — **signed in**: `<path>`, the client with **HiveBot** by name in
-  the contact list. The gateway journal alone is not the proof (rule 9).
-- Proof frame 2 — **signed in AFTER a restore**: `<path>`. This is a SEPARATE
-  proof and it is the one that decides whether the exhibit works, because every
-  visitor arrives through `loadvm golden`, not a cold boot. **A restored socket
-  is stale**: the client resumes holding a TCP connection the gateway forgot
-  hours ago, so unless it notices and redials, the visitor is shown a signed-OUT
-  client. Prove it the same way every time:
-
-  ```sh
-  ssh lab 'labctl reset olo'      # loadvm golden
-  python3 scripts/dev/fb-wait.py --settle …   # awake, then ~90 s for the redial
-  ssh lab 'labctl shot olo'
-  ```
-
-  Record which of the three this client is (`ICQ-CLIENTS.md` carries the
-  fleet-wide column): **heals itself**, **needs a watchdog wrapper**, or **signs
-  off and stays off** — the last is a defect, not a footnote, and the station
-  does not land on it.
+**None.** Olo has no period IM client; the station is web-plane only
+(`registry/stations/olo.json` `retronet.planes` is `["web"]`). It needs no
+roster flip and no `seed_contacts.py` pass.
 
 ## Containment — measured from inside the guest
 
+Measured in the guest on the final device set (2026-12-21).
+
 | From the guest | Expected | Measured |
 |---|---|---|
-| `ping 10.99.0.2` (gateway CT) | replies | TODO |
-| fetch `http://search.retronet/` | the corpus | TODO |
-| connect `10.99.0.2:5190` (OSCAR) | open | TODO |
-| connect `10.99.0.1:8443` (the gallery) | **BLOCKED** by `OLORN-IN` | TODO |
-| connect `10.99.0.1:22` (labhost sshd) | **BLOCKED** | TODO |
-| `ping 1.1.1.1` | no route / unreachable | TODO |
-| default routes in the table | **0** | TODO |
+| addresses | `enp0s6` retronet, `enp0s7` slirp | `enp0s6` 10.99.0.51/24 (DHCP), `enp0s7` 10.0.2.15/24 |
+| fetch `http://search.retronet/` | the corpus | 200 |
+| `ping 1.1.1.1` | no route / unreachable | `Network is unreachable` |
+| connect `10.99.0.1:8443` (the gallery) | **BLOCKED** by `OLORN-IN` | timed out (dropped) |
+| connect `10.99.0.1:22` (labhost sshd) | **BLOCKED** | timed out |
+| default routes in the table | **0** | **0** (`ip route`: the two on-link routes only) |
+
+The gateway ping and the `10.99.0.2:5190` OSCAR rows are not recorded: the
+station has no IM plane, and the web fetch above proves the gateway CT answers.
 
 Host `ping` toward the guest is NOT a check — containment means labhost-initiated
 traffic is exactly the traffic that is allowed.
 
 ## The golden
 
-TODO — path, snapshot name, VM_SIZE, VM_CLOCK, sha256, and the restore proof on
-a FRESH emulator process under the production launcher args. The pre-retronet
-golden is kept as the rollback and named here.
+`olo.qcow2`, snapshot `golden`, baked 2026-12-21T16:15:53Z on the final launcher
+(both NICs, `restrict=on`): VM_SIZE 1.5 GiB, VM_CLOCK `0000:10:37.316`. Restore
+proof on a FRESH emulator process under the production launcher args: QEMU was
+killed after typing `echo dirty-scene`, the launcher restarted with
+`-loadvm golden -S`, and the `screendump` before `cont` is byte-identical
+(`cmp`) to the baseline taken before `savevm`. After restore the guest's sshd
+answers on `127.0.0.1:5928` and the retronet fetch returns 200. Full facts:
+[`../OLO-WAVE.md`](../OLO-WAVE.md), [`../../guests/olo.md`](../../guests/olo.md).
+The shipped golden was baked on the final device set; the earlier bring-up bake
+(3.86 GiB vmstate) was superseded, not kept as a rollback.
 
 ## Landing
 
 1. `rn-verify.sh olo` on the box (tap UP on vmbr-rn, unit active, the tap named
    in the launcher/env, the reservation rendered in CT 951, MAC on the fdb).
-2. Flip `onboarded` to `true` in `scripts/retronet/icq/roster.json` **only** with
-   a signed-in frame, then the coordinator's one fleet-wide
-   `seed_contacts.py ssi --apply`.
+2. No IM plane, so no roster flip and no `seed_contacts.py` pass.
 3. Re-home every claim (tap, chain, rnip, slot/port/vmid) from the wave session
    to the station session.
 
 ## Open
 
-TODO — what the next pass must finish, each item with the frame or command that
-would close it. An empty list here is a claim; make it a true one.
+1. `rn-verify.sh olo` and the DHCP reservation in CT 951 are checked at landing,
+   not before; closed by `rn-verify.sh olo` passing on the live station.
+2. The guest clock is not disciplined (no NTP route) and resumes from the
+   golden's instant after every reset.
