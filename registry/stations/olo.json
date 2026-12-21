@@ -71,7 +71,7 @@
   "bindingPrelude": "",
   "goldenOrder": 101,
   "actionMapOrder": 53,
-  "bindingComment": "ideal: any 2020s PC — the point is that it is not a Mac"
+  "bindingComment": "ideal: any 2026 x86-64 laptop with a 3D-capable GPU — upstream develops on a ThinkPad P1 Gen 9"
  },
  "stream": {
   "transport": "streamhost",
@@ -98,33 +98,42 @@
  "spa": {
   "archetypeId": "apple-studio",
   "transport": "streamhost",
-  "accentColor": "#64748b",
-  "eraLabel": "TODO(ravynos): 2025 · ravynOS 0.6.1"
+  "accentColor": "#0d6efd",
+  "eraLabel": "2026 · Olo 2026.12.20 on Fedora 45"
  },
  "museum": {
   "id": "olo",
-  "displayName": "TODO(ravynos): ravynOS",
-  "year": 2025,
-  "lineage": "TODO(ravynos): airyx → ravynOS (FreeBSD 15 + a clean-room Cocoa stack)",
+  "displayName": "Olo 2026.12.20",
+  "year": 2026,
+  "lineage": "Be Inc. BeOS → Haiku → Olo (the BeOS desktop rebuilt in Rust for Wayland, on Fedora Linux)",
   "arch": "x86_64",
   "ramMB": 4096,
   "era": "2020s",
-  "accent": "#64748b",
+  "accent": "#0d6efd",
   "eraSoftware": [
-   "WindowServer",
-   "SystemUIServer",
-   "Dock.app",
-   "Terminal.app 0.9.2"
+   "Deskbar",
+   "Tracker",
+   "the yellow window tabs",
+   "Terminal",
+   "Olo Browser (Ladybird engine)",
+   "Olo Agent Armada",
+   "StyledEdit",
+   "DeskCalc"
   ],
   "iconicApps": [
-   "Terminal.app"
+   "Tracker",
+   "Deskbar",
+   "Terminal",
+   "Olo Browser"
   ],
-  "blurb": "TODO(ravynos): A pre-alpha BSD wearing a Mac's clothes: global menu bar, Dock and Command-key shortcuts over FreeBSD 15. Four days after this build shipped, its makers threw the FreeBSD kernel away and deleted every release of this line — so 0.6.1 is the last ravynOS of its kind.",
-  "notes": "TODO(ravynos): Live-ISO station: the guest boots the read-only 0.6.1 ISO and the golden holds the logged-in desktop. Cold boot stops at the LoginWindow and waits for a human, so the golden is what makes it an exhibit. No exec channel — the live image runs no sshd.",
-  "periodBrowser": "none — 0.6.x ships no browser at all; the clean-room Cocoa stack is nowhere near far enough along to host one"
+  "blurb": "A Linux desktop in the spirit of BeOS, released 20 December 2026: yellow window tabs, Deskbar and Tracker rebuilt as a Rust Wayland window server and 24 native apps, with tools for running coding agents built in. Beta, on Fedora 45 — and here, with no GPU at all, drawn entirely in software.",
+  "notes": "Installed (not live) Fedora 45 Cloud Base guest with Olo 2026.12.20 put on by upstream's own headless installer; Olo's login screen is the display manager and the golden holds the logged-in desktop as the account olo, with a Terminal open. No GPU: the compositor runs on upstream's software test-seat path. Keyboard profile is Olo's default Mac one, so ⌘ is the Super key.",
+  "periodBrowser": "Olo Browser (Ladybird engine), on the retronet web plane only — the guest has no route to the internet"
  },
  "notes": [
-  "scaffolded from ravynos on 2026-12-21; TODO: media, museum, spa"
+  "Scaffolded from ravynos on 2026-12-21 (docs/lab/OLO-WAVE.md). Media: Fedora Cloud Base 45-1.4 qcow2 + olo-installer-x86_64 and the olo-2026.12.20-7e5956e6 bundle from upstream's GitHub release, SHA-256 in the ledger.",
+  "Software rendering: Olo refuses a software EGL device, so OLO_TEST_SEAT=seat0 and ANVIL_DRM_DEVICE=/dev/dri/card0 put the compositor on upstream's test-seat path (llvmpipe composes, lavapipe draws the apps). This is not a supported Olo configuration; slowness here says nothing about Olo on a real GPU.",
+  "Do not send ⌃⌘Q (Ctrl+Super+Q): it locks the screen and leaves the next visitor at a password prompt until the next reset."
  ],
  "emulator": {
   "family": "QEMU",
@@ -250,5 +259,13 @@
   "guard": "OLORN-IN",
   "joined": "2026-12-21",
   "doc": "docs/lab/retronet/STATION-olo.md"
+ },
+ "demoProgram": {
+  "label": "Type a few commands into the Terminal",
+  "lines": [
+   "cat /etc/fedora-release",
+   "uname -sr"
+  ],
+  "runCommand": "ls ~/.local/bin | head"
  }
 }

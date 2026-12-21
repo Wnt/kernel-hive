@@ -10,7 +10,7 @@ import type { KeyboardProfile } from './keyTypes';
 import { XK } from '../../three/useStreamControl';
 import {
   tap, latch, macro, ch, dn, up, press, F, fkeyRow, CBM_C, chord, ctrlChar,
-  ARROWS, CAD, NAV, MODS, ALT_TAB, ALT_F4, ctrlEsc, XF86_HOMEPAGE,
+  ARROWS, CAD, NAV, MODS, CTRL_LATCH, ALT_TAB, ALT_F4, ctrlEsc, XF86_HOMEPAGE,
 } from './keyboardProfiles';
 import { EDIT_NAV, prtsc, SCRLK, PAUSE, BREAK, ALT_PRTSC, withoutPause } from './pcSpecialKeys';
 
@@ -18,7 +18,7 @@ export type PcFamily =
   | 'generic' | 'linux-tty' | 'windows' | 'win3x' | 'dos' | 'os2' | 'xenix'
   | 'suncde' | 'plan9' | 'android' | 'c64' | 'plus4' | 'c128'
   | 'pet' | 'petbusiness' | 'zx81' | 'dragon' | 'its' | 'bsd-tty' | 'tn3270'
-  | 'multics' | 'pc' | 'windows-es40' | 'dos-xt';
+  | 'multics' | 'pc' | 'windows-es40' | 'dos-xt' | 'olo';
 
 // Windows 95 onward. Print Screen copies the whole screen to the clipboard and
 // Alt+PrtSc the active window — Paint's Edit → Paste shows either. The Win and
@@ -55,6 +55,31 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
     family: 'pc',
     rows: [NAV, MODS],
     moreRows: [[...EDIT_NAV, prtsc('Print Screen')], fkeyRow(1, 12)],
+  },
+
+  // Olo 2026.12.20 in its default Mac keyboard profile (the User's Guide,
+  // "How to Use This Guide"): ⌘ is the Super/Windows key, sent as Super_L as
+  // classicmac does. Unlike classicmac it keeps Ctrl, which Olo's workspace
+  // and overview chords need. No C-A-D: the compositor gives it no job, and a
+  // visitor has no reason to reach the Linux console behind it. ⌃⌘Q (lock the
+  // screen) is deliberately not offered: it would leave the next visitor at a
+  // password prompt.
+  olo: {
+    family: 'olo',
+    rows: [NAV, [
+      latch('cmd', '⌘', XK.Super_L, 'Command — the Super key in Olo\'s Mac profile'),
+      latch('shift', 'Shift', XK.Shift_L), CTRL_LATCH, latch('opt', '⌥', XK.Alt_L, 'Option (Alt)'),
+    ]],
+    moreRows: [
+      [
+        chord('cmd-space', '⌘Space', XK.Super_L, 0x20, 'Command palette — type an app or a setting'),
+        chord('cmd-tab', '⌘Tab', XK.Super_L, XK.Tab, 'Switch applications (Twitcher)'),
+        chord('ctrl-up', '⌃↑', XK.Control_L, XK.Up, 'Overview of every window'),
+        chord('cmd-n', '⌘N', XK.Super_L, 'n'.charCodeAt(0), 'New window'),
+        chord('cmd-w', '⌘W', XK.Super_L, 'w'.charCodeAt(0), 'Close the window'),
+      ],
+      EDIT_NAV,
+    ],
   },
 
   'linux-tty': {

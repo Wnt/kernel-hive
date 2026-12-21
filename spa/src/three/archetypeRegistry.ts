@@ -256,7 +256,7 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   symbos:      { osId: 'symbos', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#376ca8', eraLabel: '2025 · SymbOS 4.0 — a modern desktop on an MSX2', pointerRel: false },
   c64basic:    { osId: 'c64basic', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#6c5eb5', eraLabel: '1982 · C64 (BASIC V2)' },
   hpm477:      { osId: 'hpm477', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#0096D6', eraLabel: '2015 · HP Color LaserJet Pro MFP M477fdw' }, // ideal: an office colour laser MFP seen from the front -- the scanner lid and document feeder on top, the tilting 4.3-inch touch panel, the output bin, tray 2 below
-  olo:         { osId: 'olo', archetypeId: 'apple-studio', transport: 'streamhost', accentColor: '#64748b', eraLabel: 'TODO(ravynos): 2025 · ravynOS 0.6.1' }, // ideal: any 2020s PC — the point is that it is not a Mac
+  olo:         { osId: 'olo', archetypeId: 'apple-studio', transport: 'streamhost', accentColor: '#0d6efd', eraLabel: '2026 · Olo 2026.12.20 on Fedora 45' }, // ideal: any 2026 x86-64 laptop with a 3D-capable GPU — upstream develops on a ThinkPad P1 Gen 9
 };
 
 /** Adapt one validated runtime manifest row to the existing streaming seam. */

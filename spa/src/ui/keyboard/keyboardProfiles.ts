@@ -45,7 +45,7 @@ export type Family =
   | 'zxspectrum' | 'atari800xl' | 'zx81' | 'dragon' | 'kc854' | 'sinclairql'
   | 'bbcmicro' | 'armeval' | 'alto' | 'xerox-dwarf' | 'xerox-star'
   | 'classicmac' | 'classicmac128' | 'applegs' | 'its' | 'bsd-tty' | 'tn3270'
-  | 'multics' | 'nokia9300' | 'pc' | 'windows-es40' | 'dos-xt';
+  | 'multics' | 'nokia9300' | 'pc' | 'windows-es40' | 'dos-xt' | 'olo';
 
 // ---- row builders ---------------------------------------------------------
 
@@ -367,6 +367,10 @@ export const OS_FAMILY: Record<string, Family> = {
   // can actually use is Terminal.app over a FreeBSD 15 userland with zsh, which
   // is what the generic Unix rows are for. Revisit if the Filer ever ships.
   ravynos: 'pc',
+  // Olo (a 2026 Rust/Wayland desktop on Fedora 45) ships its Mac keyboard
+  // profile: ⌘ is the Super key and Control does the window work (⌃↑ overview,
+  // ⌃1..⌃9 workspaces), so it needs both on the base row — its own family.
+  olo: 'olo',
   win311: 'win3x', nt351: 'win3x', // NT 3.51 runs the Program Manager shell
   amstradcpc: 'generic',
   mpf2: 'generic', // BASIC prompt only; no shell chords to profile
