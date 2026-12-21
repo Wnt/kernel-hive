@@ -230,13 +230,16 @@
       "Start menu",
       "Explorer",
       "Internet Explorer 1",
-      "Notepad"
+      "Notepad",
+      "Microsoft Office 97 SR-1 (Word, Excel, PowerPoint, Access)"
     ],
     "periodBrowser": "Internet Explorer / Netscape Navigator",
     "iconicApps": [
       "Minesweeper",
       "FreeCell",
-      "Hover!"
+      "Hover!",
+      "Word 97",
+      "Excel 97"
     ],
     "blurb": "The Start button that changed everything — the desktop metaphor that defined a decade."
   },
