@@ -7,7 +7,7 @@ import type { RuntimeVMManifestEntry } from '../types';
 //  ---------------------------------------------------------------------------
 //  Generated view (source of truth: registry/stations/*.json) mapping every OS to:
 //    - archetypeId : which era-accurate model renders it
-//    - transport   : how its LIVE framebuffer texture is obtained (123 of the 125
+//    - transport   : how its LIVE framebuffer texture is obtained (124 of the 126
 //                    bindings are streamhost — WebTransport + WebCodecs against
 //                    the Rust daemon, signaled same-origin via /signal/<osId>.json)
 //    - accentColor : OS accent
@@ -114,7 +114,7 @@ export interface OSBinding {
   resetKeepsStream?: boolean;
 }
 
-// One entry per OS. 123 rows are streamhost; 2 are showcase posters.
+// One entry per OS. 124 rows are streamhost; 2 are showcase posters.
 export const OS_BINDINGS: Record<string, OSBinding> = {
   // ---- streamhost tiles (WebTransport + WebCodecs; signaled via /signal/<osId>.json) ----
   freedos:     { osId: 'freedos', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#5fa85f', eraLabel: '1994 · DOS era', pointerRel: true },
@@ -256,6 +256,7 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   symbos:      { osId: 'symbos', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#376ca8', eraLabel: '2025 · SymbOS 4.0 — a modern desktop on an MSX2', pointerRel: false },
   c64basic:    { osId: 'c64basic', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#6c5eb5', eraLabel: '1982 · C64 (BASIC V2)' },
   hpm477:      { osId: 'hpm477', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#0096D6', eraLabel: '2015 · HP Color LaserJet Pro MFP M477fdw' }, // ideal: an office colour laser MFP seen from the front -- the scanner lid and document feeder on top, the tilting 4.3-inch touch panel, the output bin, tray 2 below
+  olo:         { osId: 'olo', archetypeId: 'apple-studio', transport: 'streamhost', accentColor: '#64748b', eraLabel: 'TODO(ravynos): 2025 · ravynOS 0.6.1' }, // ideal: any 2020s PC — the point is that it is not a Mac
 };
 
 /** Adapt one validated runtime manifest row to the existing streaming seam. */

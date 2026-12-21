@@ -24,4 +24,8 @@ export const ASSEMBLIES_BY_TILE_4 = {
   // panel); the station is hidden, so the hall does not draw it yet. The
   // device drawing (spa/src/ui/device/hpm477/) is the station's real picture.
   hpm477: { kind: 'pizzaBox', body: 'pizzaBoxA', monitor: 'lcdC' },
+  olo: {
+    kind: 'towerSetup', body: 'modernMini', monitor: 'lcdC',
+    keyboard: 'keyboardG', mouse: 'paramMouseE',
+  },
 } as const satisfies Record<string, Assembly>;

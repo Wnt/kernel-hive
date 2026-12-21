@@ -1244,6 +1244,24 @@
       "udp_port": 54195,
       "notes": "no exec channel: drive via QMP keys and the ramabs pointer socket, and read the framebuffer. Pointer is ABSOLUTE 1:1 via kh-ramabs writing Oberon's own (y,x) coordinate at 0x140160 (layout point32le_yx) — SINGLE INJECTOR: while ptr.sock is connected nothing else may push motion or a button edge. Three mouse buttons are the whole UI (middle executes the command word under the pointer). disk.qcow2 is the ONLY block device and carries the 'golden' vmstate; the empty qcow2 floppy carries its half of the same snapshot, so both files move together. Binary is /opt/qemu-oberon; recapture only via checkpoint-guard, then re-derive KH_RAMABS_ADDR with scripts/dev/oberon-ramabs-derive.py."
     },
+    "olo": {
+      "dir": "/data/vms/streamhost/stations/olo",
+      "qmp": "/data/vms/streamhost/stations/olo/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "fb",
+      "udp_port": 54228,
+      "notes": "No exec channel: the 0.6.1 live image runs no sshd. Drive it through the framebuffer (labctl shot / pointer + keys)."
+    },
     "openbsd": {
       "dir": "/data/vms/streamhost/stations/openbsd",
       "qmp": "/data/vms/streamhost/stations/openbsd/qmp.sock",

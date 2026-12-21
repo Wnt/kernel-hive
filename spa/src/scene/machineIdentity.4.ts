@@ -29,4 +29,9 @@ export const EXHIBIT_IDENTITIES_4 = {
     caseTint: '#e8e8e4', accentTint: '#0096d6', tintMix: 0.35,
     badge: 'HP M477FDW', spec: 'COLOR LASERJET PRO MFP • 2015', kit: 'modern',
   },
+  // TODO(olo): exhibit finish copied from ravynos — set the real era cues.
+  olo: {
+    caseTint: '#c6c8ca', accentTint: '#64748b', tintMix: 0.3,
+    badge: 'x86-64 PC', spec: 'x86-64 • ravynOS 0.6.1 • 2025', kit: 'modern',
+  },
 } as const satisfies Record<string, ExhibitIdentity>;

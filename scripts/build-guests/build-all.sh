@@ -193,6 +193,13 @@ MANIFEST=(
   "svi738         |tiles/svi738.sh                                       |native/svi738     |retro       |~1m (media only)                       |full                         |SVI-738 CP/M disk and BIOS staged"
   "symbos         |tiles/symbos.sh                                       |native/symbos     |retro       |~3m media + guided install             |guided                       |Hash-verified SymbOS 4.0 MSX/DOS1 installer and official apps; private curated 720K boot master"
   "c64basic       |tiles/c64basic.sh                                     |native/c64basic   |retro       |~1m                                    |full                         |assets/c64basic/vice-native (the c64 station's x64sc, byte for byte) + sta/golden.vsf (BASIC V2 READY)"
+
+# ---- ravynOS ----
+# ravynos: pinned live ISO -> logged-in desktop -> golden. No install: the
+#   0.6.1 disk installer completes but the installed system stalls at
+#   launchd before rc (docs/guests/olo.md). The ISO is mirror-only --
+#   the project deleted every FreeBSD-era release from GitHub and SourceForge.
+  "olo            |tiles/ravynos.sh                                      |RavynOS           |fast        |~10-20m                                |full                         |ravynos-golden.qcow2 (vmstate carrier + golden) + OVMF_VARS.qcow2"
 )
 
 # Full build order (cheap wins first, heavy last). The default selection filters
