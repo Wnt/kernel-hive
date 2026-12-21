@@ -1,0 +1,6 @@
+#!/bin/bash
+# run an Olo program inside the logged-in session (from ssh)
+P=$(pgrep -u olo -x olo-deskbar | head -1)
+[ -n "$P" ] || { echo "no session" >&2; exit 1; }
+set -a; . <(tr "\0" "\n" < /proc/$P/environ | grep -E "^(WAYLAND_DISPLAY|XDG_RUNTIME_DIR|OLO_[A-Z_]+|DBUS_SESSION_BUS_ADDRESS|XDG_[A-Z_]+|PATH|HOME|LANG|ANVIL_[A-Z_]+)=" | sed "s/=\(.*\)$/=\x27\1\x27/"); set +a
+exec systemd-run --user --quiet --collect -E WAYLAND_DISPLAY -E XDG_RUNTIME_DIR -E OLO_SOCKET -E DBUS_SESSION_BUS_ADDRESS -E PATH -E OLO_TEST_SEAT -E ANVIL_DRM_DEVICE "$@"

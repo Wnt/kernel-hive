@@ -1,0 +1,42 @@
+#!/usr/bin/python3
+"""qmp-abs-click SOCK X Y W H -- one absolute left click at framebuffer (X,Y).
+
+QMP input-send-event with abs axes scaled to 0..32767 over a WxH canvas, then
+left button down/up. (labqmp.mouse_relative_from_origin drifts; do not use it.)"""
+import json
+import socket
+import sys
+import time
+
+sock, x, y, w, h = sys.argv[1], *map(int, sys.argv[2:6])
+s = socket.socket(socket.AF_UNIX)
+s.settimeout(20)
+s.connect(sock)
+f = s.makefile("rwb", buffering=0)
+f.readline()
+
+
+def call(obj):
+    f.write(json.dumps(obj).encode() + b"\n")
+    while True:
+        o = json.loads(f.readline())
+        if "return" in o:
+            return
+        if "error" in o:
+            raise SystemExit("QMP error: " + json.dumps(o["error"]))
+
+
+def send(events):
+    call({"execute": "input-send-event", "arguments": {"events": events}})
+
+
+call({"execute": "qmp_capabilities"})
+send([
+    {"type": "abs", "data": {"axis": "x", "value": x * 32767 // (w - 1)}},
+    {"type": "abs", "data": {"axis": "y", "value": y * 32767 // (h - 1)}},
+])
+time.sleep(0.25)
+send([{"type": "btn", "data": {"down": True, "button": "left"}}])
+time.sleep(0.12)
+send([{"type": "btn", "data": {"down": False, "button": "left"}}])
+s.close()

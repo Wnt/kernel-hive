@@ -1,0 +1,2 @@
+OLO_TEST_SEAT=seat0
+ANVIL_DRM_DEVICE=/dev/dri/card0
