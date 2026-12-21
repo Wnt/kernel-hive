@@ -1,0 +1,31 @@
+#!/usr/bin/python3
+"""kh-olo-scene -- compose the exhibit scene in the logged-in Olo session:
+Olo Browser on http://search.retronet/ behind a focused Olo Terminal."""
+import json, subprocess, time
+
+def ipc(req):
+    out = subprocess.run(["/usr/local/bin/kh-olo-ipc", json.dumps(req)], capture_output=True, text=True).stdout
+    return json.loads(out) if out.strip() else {}
+
+def window(app_id, seconds=40):
+    until = time.time() + seconds
+    while time.time() < until:
+        for w in ipc({"type": "list_windows"}).get("windows", []):
+            if w.get("app_id") == app_id:
+                return w
+        time.sleep(0.5)
+    raise SystemExit(f"no {app_id} window after {seconds}s")
+
+have = {w.get("app_id") for w in ipc({"type": "list_windows"}).get("windows", [])}
+if "olo.browser" not in have:
+    subprocess.run(["/usr/local/bin/kh-olo-run", "olo-browser", "http://search.retronet/"], check=True)
+browser = window("olo.browser")
+if "olo.terminal" not in have:
+    subprocess.run(["/usr/local/bin/kh-olo-run", "olo-terminal"], check=True)
+terminal = window("olo.terminal")
+ipc({"type": "place", "id": browser["id"], "frame": {"x": 40, "y": 44, "width": 830, "height": 520}})
+ipc({"type": "place", "id": terminal["id"], "frame": {"x": 360, "y": 410, "width": 650, "height": 350}})
+ipc({"type": "activate", "id": terminal["id"]})
+time.sleep(1)
+for w in ipc({"type": "list_windows"}).get("windows", []):
+    print({k: w.get(k) for k in ("id", "title", "app_id", "frame", "focused")})

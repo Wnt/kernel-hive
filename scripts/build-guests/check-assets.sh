@@ -212,6 +212,13 @@ ROWS=(
   # so the only supply is volunteer mirrors (nomadlogic / NTNU / Clarkson). This hash was
   # measured locally AND matches the checksum from the now-deleted release page.
   "opt-file|ravynos|ravynOS 0.6.1 amd64 live ISO (BSD; UEFI-only)|$ASSET_STAGING/ravynos/ravynOS_0.6.1_amd64.iso|sha256:e7a2b90e8d87c073857bce6f65ec5023542ec76d4f694b55f49af981c4ff9516|freely-fetchable-pinned"
+  # Olo 2026.12.20 on Fedora 45 (olo.sh). Fedora is freely redistributable; Olo is MIT.
+  # Fetched from upstream by olo.sh when absent; sha256 measured on labhost 2026-12-21 and
+  # matching the upstream CHECKSUM / .sha256 files (the wallpaper pack's matches the bundle's .sha256).
+  "opt-file|olo|Fedora 45 Cloud Base Generic image (Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2)|$ASSET_STAGING/olo/Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2|sha256:50bdc5e70f6a24f540932d15411c1c6ae9fcfa40fb990d876d83c5cc823b2ad0|freely-fetchable-pinned"
+  "opt-file|olo|Olo installer (olo-installer-x86_64, v2026.12.20) (olo-installer-x86_64)|$ASSET_STAGING/olo/olo-installer-x86_64|sha256:23babaf416831569cd74a703b45b62c5a6671f21ee78c10e89cfb516682d889f|freely-fetchable-pinned"
+  "opt-file|olo|Olo 2026.12.20 bundle (commit 7e5956e6) (olo-2026.12.20-7e5956e6-x86_64.tar.zst)|$ASSET_STAGING/olo/olo-2026.12.20-7e5956e6-x86_64.tar.zst|sha256:a4f77390166a61736ee3a883907ebabd5859e3827ea920f7ede1794b27bb0339|freely-fetchable-pinned"
+  "opt-file|olo|Olo 2026.12.20 wallpaper pack (olo-wallpapers-2026.12.20-7e5956e6.tar.zst)|$ASSET_STAGING/olo/olo-wallpapers-2026.12.20-7e5956e6.tar.zst|sha256:fa0f6e8757e678fc39dc963e023708f8df112a729c0ed2544b21f1dcd9927b09|freely-fetchable-pinned"
   # ZX81 ROM, second revision. NOT covered by the 1986 Amstrad permission --
   # Amstrad bought the Spectrum and QL rights only; Nine Stations Networks Ltd wrote
   # and still holds the ZX80/ZX81 ROM copyright. Preservation source, private.

@@ -1,0 +1,7 @@
+#!/usr/bin/python3
+"""olo-ipc JSON  -- one request to the running Olo session (app_server), reply on stdout."""
+import json, os, socket, subprocess, sys
+pid = subprocess.run(["pgrep", "-u", str(os.getuid()), "-x", "olo-deskbar"], capture_output=True, text=True).stdout.split()[0]
+env = dict(kv.split("=", 1) for kv in open(f"/proc/{pid}/environ").read().split("\0") if "=" in kv)
+s = socket.socket(socket.AF_UNIX); s.connect(env["OLO_SOCKET"])
+s.sendall((sys.argv[1] + "\n").encode()); print(s.makefile().readline().strip())

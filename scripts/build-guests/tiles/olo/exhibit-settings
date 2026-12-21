@@ -1,0 +1,50 @@
+#!/usr/bin/python3
+"""exhibit-settings FILE -- the exhibit's no-sleep / no-lock settings in Olo's
+app_server.json. Run in the guest with NO Olo session running (app_server
+rewrites the file on exit). Each key is set where it already lives in the file
+(Olo 2026.12.20 keeps `never_lock_by_itself` and `lock_with_screen` at the top
+level); a key that is absent is created at its dotted path. Asserts afterwards."""
+import json
+import sys
+
+WANT = {
+    "power.display_off_minutes": 0,
+    "power.sleep_minutes": 0,
+    "power.battery_display_off_minutes": 0,
+    "power.battery_sleep_minutes": 0,
+    "power.sleep_on_battery_only": False,
+    "power.lock_on_display_off": False,
+    "power.lock_when_away_seconds": 0,
+    "screen_saver.enabled": False,
+    "screen_saver.lock": False,
+    "never_lock_by_itself": True,
+    "lock_with_screen": False,
+    "check_for_system_updates": False,
+}
+
+
+def lookup(d, dotted):
+    parts = dotted.split(".")
+    for p in parts[:-1]:
+        d = d.get(p) if isinstance(d, dict) else None
+        if d is None:
+            return None, parts[-1]
+    return d, parts[-1]
+
+
+path = sys.argv[1]
+cfg = json.load(open(path))
+for dotted, value in WANT.items():
+    parent, leaf = lookup(cfg, dotted)
+    if parent is None:
+        node = cfg
+        for p in dotted.split(".")[:-1]:
+            node = node.setdefault(p, {})
+        parent = node
+    parent[leaf] = value
+json.dump(cfg, open(path, "w"))
+check = json.load(open(path))
+for dotted, value in WANT.items():
+    parent, leaf = lookup(check, dotted)
+    assert parent is not None and parent.get(leaf) == value, dotted
+print("exhibit-settings: ok")

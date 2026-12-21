@@ -1,0 +1,14 @@
+[connection]
+id=retronet
+type=ethernet
+autoconnect-priority=10
+
+[match]
+driver=virtio_net;
+
+[ipv4]
+method=auto
+never-default=true
+
+[ipv6]
+method=disabled

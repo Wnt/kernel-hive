@@ -1,0 +1,15 @@
+[connection]
+id=slirp
+type=ethernet
+autoconnect-priority=20
+
+[match]
+driver=e1000e;
+
+[ipv4]
+method=auto
+never-default=true
+ignore-auto-dns=true
+
+[ipv6]
+method=disabled

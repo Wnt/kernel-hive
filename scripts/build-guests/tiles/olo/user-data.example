@@ -1,0 +1,13 @@
+#cloud-config
+hostname: olo
+ssh_pwauth: true
+users:
+  - name: olo
+    gecos: Olo
+    groups: [wheel, video, input, audio]
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    lock_passwd: false
+    plain_text_passwd: olo
+    shell: /bin/bash
+    ssh_authorized_keys:
+      - <contents of /root/.ssh/gallery_guest_key.pub>
