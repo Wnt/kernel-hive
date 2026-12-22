@@ -72,10 +72,8 @@ License breakdown: CC BY-SA 3.0 (45), CC BY-SA 4.0 (41), CC BY 2.0 (32), Public 
 
 | Image | Author | License | Source |
 |---|---|---|---|
-| `01-htc-dream-opened.webp` | Marcus Sümnick | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:HTC_Dream_opened.jpg) |
-| `02-htc-dream-front-view.webp` | Marcus Sümnick | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:HTC_Dream_(front_view).jpg) |
-| `03-htc-dream-flipside.webp` | Marcus Sümnick | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:HTC_Dream_flipside.jpg) |
-| `04-htc-dream-right-side.webp` | Marcus Sümnick | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:HTC_Dream_(right_side).jpg) |
+| `01-pixel-3-pixel-3-xl-google-assistant-dc-44519013945.webp` | Kazuhisa OTSUBO from Tokyo, Japan | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | [Commons](https://commons.wikimedia.org/wiki/File:Pixel_3_%E3%81%A8_Pixel_3_XL_%E3%82%92%E5%88%9D%E8%A7%A6%E3%80%82%E6%9C%AC%E4%BD%93%E3%82%92%E3%82%AE%E3%83%A5%E3%83%83%E3%81%A8%E6%8F%A1%E3%82%8B%E3%81%A8_Google_Assistant_%E3%81%8C%E7%AB%8B%E3%81%A1%E4%B8%8A%E3%81%8C%E3%82%8B%E3%81%AE%E3%81%8C%E3%81%8A%E3%82%82%E3%81%97%E3%82%8D%E3%81%84%E3%80%82_%E3%83%AF%E3%82%B7%E3%83%B3%E3%83%88%E3%83%B3DC_(44519013945).jpg) |
+| `02-htc-dream-opened.webp` | Marcus Sümnick | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:HTC_Dream_opened.jpg) |
 
 ## apple2
 
@@ -396,7 +394,7 @@ Period advertising, referenced by outbound link only (not redistributed here):
 
 | Image | Author | License | Source |
 |---|---|---|---|
-| `01-acorn-archimedes-a310-with-mouse-and-keyboard.webp` | mikkohoo | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) ⚖️ | [Commons](https://commons.wikimedia.org/wiki/File:Acorn_Archimedes_A310_with_mouse_and_keyboard.jpg) |
+| `01-acorn-risc-pc-600.webp` | Christof Efkemann | [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5) ⚖️ | [Commons](https://commons.wikimedia.org/wiki/File:Acorn_Risc_PC_600.jpg) |
 | `02-riscpc-slice-back-01.webp` | Teewurzler | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Commons](https://commons.wikimedia.org/wiki/File:RiscPC-slice-back_01.png) |
 | `03-acorn-riscpc-pc-card.webp` | Flibble | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) ⚖️ | [Commons](https://commons.wikimedia.org/wiki/File:Acorn-RiscPC-PC-Card.jpg) |
 
