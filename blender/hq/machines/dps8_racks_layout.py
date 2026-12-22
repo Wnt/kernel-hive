@@ -6,26 +6,29 @@ doors (0) to that of the rear doors (D), z up from the floor. How each figure wa
 
 import math
 
-H, D, PITCH = 1867.0, 820.0, 970.0  # height and depth: sister 8/47 (73.5 in; 32.7 in = 831, photos 814)
+H, D, END = 1854.0, 826.0, 33.0  # height, depth over the closed doors, end panel: Site Preparation Manual DU34-00
+PITCH = 1030 - 2 * END  # a cabinet is 1030 wide with both its end panels; bolted together they lose the ones between
+K = H / 1867  # the photos were solved with the height taken as 1867: every measure taken from them is multiplied by this
 HALF = PITCH / 2
-DOOR = (2.0, 481.0, 135.0, 1820.0, 50.0)  # inner edge, outer edge, bottom, top, depth
+DOOR = (2.0, 478.0, 134.0, 1807.0, 50.0)  # inner edge, outer edge, bottom, top, depth
 TRIM = 12.0  # white trim and end panels lie this far behind the door faces
-END = 36.0  # thickness of an end panel
-PLATE = (7.0, 477.0)  # strips and blue panel, measured from the slit
-WIDE = 470 / 463  # what sits on a right-hand plate was measured with the plate taken as 463 wide
-STRIP = (1482.0, 1568.0)
-BLUE = (833.0, 1451.0)
-STEP = 19.05
-LOUV = [(-431.0, -181.0), (47.0, 298.0)]  # left and right door
-LOUV_TOP, LOUV_N = 616.0, 24
-VENTS = [(117.0, 362.0), (458.0, 703.0)]  # end panel, along y
-VENT_TOP, VENT_N = 1572.0, 71
-GRILLE = (-360.0, 360.0, 155.0, 700.0, 26)
-HANDLE = (-59.0, -39.0)
-HANDLES = [(1705.0, 1789.0), (199.0, 283.0)]
+FOOT = 87.0  # lower edge of the end panels
+PLATE = (7.0, 473.7)  # strips and blue panel, measured from the slit
+WIDE = 470 / 463  # what sits on a right-hand plate was measured with the plate taken as 463 wide, not 470
+STRIP = (1471.7, 1557.1)
+BLUE = (827.2, 1440.9)
+STEP = 18.92  # of the louvres
+LOUV = [(-428.0, -179.7), (46.7, 295.9)]  # left and right door
+LOUV_TOP, LOUV_N = 611.7, 24
+VENTS = [(121.7, 365.0), (461.0, 704.3)]  # end panel, along y
+VENT_TOP, VENT_N = 1561.1, 71
+GRILLE = (-413.0, 413.0, 163.0, 710.0, 26)
+HANDLE = (-58.6, -38.7)
+HANDLES = [(1693.1, 1776.5), (197.6, 281.0)]
+CASTOR, PAD = (406.0, 106.0), (463.0, 72.0)  # x either side; y of a castor's fork and of a pad, behind the door faces
 CABINETS = (("iom", -PITCH, "IOM", "0"), ("mmu", 0.0, "MMU", "0"), ("cpu", PITCH, "CPU", "B"))
 
-# operator strip, mm from the plate's left and top edge
+# operator strip and blue panel, from the plate's left and top edge, in the millimetres of the photo solution: times K on the model
 LAMPS = [202.5, 223, 243, 264, 285, 326, 362, 382]
 LAMP_Y = 24.5
 LINES = (10.0, 31.5)  # the two white rules
@@ -55,7 +58,7 @@ def rr(x0, y0, x1, y1, tl=0.0, tr=0.0, br=0.0, bl=0.0, n=7, sq=2.25):
 
 
 def dps8():
-    """[(outline, holes)] in mm on the blue panel, traced from front-01 and front-02 squared up."""
+    """[(outline, holes)] on the blue panel, in mm before K, traced from front-01 and front-02 squared up."""
     t, b = 24.0, 99.3
     d = (rr(22.5, t, 121.7, b, 0, 27, 27, 0), [rr(45, 42.3, 101, 81.6, 0, 11, 11, 0)])
     p = ([(128.3, t), *arc(195, t + 24, 24, 24, 270, 360, 7, 2.25), *arc(195, 82.6 - 24, 24, 24, 0, 90, 7, 2.25), (151, 82.6), (151, b), (128.3, b)],
@@ -119,7 +122,7 @@ SIZES = ("32 K", "64 K", "128 K", "256 K", "512 K", "1 M", "2 M", "4 M")
 
 def cpu_panel():
     rows = (200, 285, 368, 456)
-    p = {"frame": (70, 45, 1055, 1115), "size": (330.0, 358.0), "b": [(88, 119, 1035, 500), (88, 516, 812, 744), (825, 516, 1036, 742), (87, 760, 1036, 920),
+    p = {"frame": (70, 45, 1055, 1115), "size": (328.0, 356.0), "b": [(88, 119, 1035, 500), (88, 516, 812, 744), (825, 516, 1036, 742), (87, 760, 1036, 920),
          (87, 938, 380, 1102), (397, 937, 540, 1100), (556, 936, 707, 1100), (724, 935, 867, 1098), (883, 935, 1036, 1098), (142, 627, 474, 711)],
          "bar": [(88, 62, 1035, 103)], "w": [(149 + 81 * i, 634, 220 + 81 * i, 705, "3") for i in range(4)],
          "s": [(x, y) for y in rows for x in (232, 326, 422, 613, 848, 949)] + [(871, 645)] + [(354 + 66.4 * i, 869) for i in range(9)]
@@ -142,7 +145,7 @@ def cpu_panel():
 
 
 def iom_panel():
-    p = {"frame": (558, 597, 840, 1100), "size": (330.0, 588.6), "b": [(572, 619, 831, 730), (572, 740, 699, 824), (703.5, 782.5, 763, 823.5),
+    p = {"frame": (558, 597, 840, 1100), "size": (328.0, 585.0), "b": [(572, 619, 831, 730), (572, 740, 699, 824), (703.5, 782.5, 763, 823.5),
          (570, 832, 831, 942), (569, 975, 654, 1027), (658, 975, 778, 1027), (782, 975, 831, 1027), (569, 1036, 654, 1088), (658, 1036, 778, 1088), (782, 1036, 831, 1088),
          (586, 778, 651, 806)], "bar": [(572, 603, 831, 616), (572, 954, 831, 967)], "w": [(588 + 16 * i, 780, 601 + 16 * i, 804, "3") for i in range(4)],
          "s": [(x, y) for y in (647, 671, 693, 716) for x in (613, 636, 659, 713, 758, 782)] + [(735, 762), (777, 762), (741, 804)]
@@ -171,7 +174,7 @@ def iom_panel():
 
 
 def scu_panel():
-    p = {"frame": (278, 560, 545, 1063), "size": (250.0, 471.0), "b": [(287, 592, 413, 656), (425, 591, 473, 655), (485, 590, 533, 655), (287, 667, 445, 727), (457, 666, 534, 796),
+    p = {"frame": (278, 560, 545, 1063), "size": (248.0, 467.2), "b": [(287, 592, 413, 656), (425, 591, 473, 655), (485, 590, 533, 655), (287, 667, 445, 727), (457, 666, 534, 796),
          (288, 738, 445, 797), (288, 809, 402, 940), (413, 808, 479, 939), (490, 807, 535, 938), (289, 987, 361, 1053), (373, 986, 535, 1052)],
          "bar": [(287, 570, 535, 585), (287, 962, 535, 979)], "w": [(465, 709, 489, 747, "7"), (307, 873, 335, 909, "0"), (355, 873, 383, 909, "4")],
          "s": [(310 + 13.6 * i, 627) for i in range(8)] + [(458, 627), (518, 627)] + [(309 + 14 * i, 704) for i in range(7)] + [(311, 772)] + [(339 + 13.7 * i, 772) for i in range(7)]
@@ -191,7 +194,7 @@ def scu_panel():
 
 
 def syndrome_panel():
-    p = {"frame": (638, 335, 988, 695), "size": (250.0, 257.0), "b": [(650, 347, 977, 683)], "bar": [], "w": [],
+    p = {"frame": (638, 335, 988, 695), "size": (248.0, 255.0), "b": [(650, 347, 977, 683)], "bar": [], "w": [],
          "s": [(690, 519), (732, 519), (775, 519), (818, 519), (886, 518), (934, 518)], "k": [(863, 456), (934, 456)],
          "o": [(x, 391) for x in (691, 719, 748, 775, 804, 830, 859, 887)] + [(x, 455) for x in (691, 720, 749, 776, 804)],
          "c": [(x, y) for y in (578, 639) for x in (689, 772, 855, 934)],

@@ -1,8 +1,7 @@
 """Artwork of the Sony NEWS NWS-3260, all drawn here: logos as traced polygons, prints as type.
 
-NEWS and SONY follow the shapes of the maker's 1991 brochure and of the prints on the machine. Kana on
-key rows 3 to 5, the bottom-row kanji and the front prints of the number row are ESTIMATES (see the
-source table): the photos show that something is printed there but not what.
+NEWS and SONY follow the shapes of the maker's 1991 brochure and of the prints on the machine. All key
+legends, the labels and the words round the sockets are read off photos of a 3260 (see the source table).
 """
 
 import math
@@ -10,7 +9,7 @@ import os
 
 import art
 
-LIGHT = (214, 213, 200)
+LIGHT = (206, 207, 194)
 INK = (52, 51, 50)
 BLUE = (60, 112, 188)
 LATIN = "Helvetica Neue"
@@ -21,7 +20,7 @@ U = 19.05
 SWATCH = {
     "dark": (30, 30, 31), "black": (11, 11, 12), "led_on": (120, 255, 30), "led_off": (22, 25, 20),
     "frame": (62, 61, 60), "disk": (22, 22, 23), "red": (172, 44, 30), "green": (40, 122, 62), "cable": (176, 173, 160),
-    "button": (176, 172, 155), "foot": (48, 48, 48), "mplate": (150, 150, 146), "gold": (186, 152, 82), "pwhite": (218, 216, 206),
+    "button": (176, 172, 155), "foot": (48, 48, 48), "mplate": (150, 150, 146), "cap": (24, 24, 27), "gold": (186, 152, 82), "pwhite": (218, 216, 206),
 }  # fmt: skip
 
 
@@ -144,28 +143,65 @@ def enter():
 
 
 def type_label():
-    """Underside label, 48 x 24 mm: maker and model only; the other lines and the number fields stay blank."""
-    k = 20
-    im = art.Image.new("RGB", (48 * k, 24 * k), (16, 16, 17))
+    """Underside label, 58 x 26 mm, as printed; the field of the serial number stays blank."""
+    k, f = 22, LATIN + ":medium"
+    im = art.Image.new("RGB", (58 * k, 26 * k), (16, 16, 17))
     d = art.ImageDraw.Draw(im)
-    lg = sony(round(3.0 * k), LIGHT)
-    im.paste(lg, (round(2 * k), round(2.2 * k)), lg)
-    d.text((26 * k, 4.8 * k), "NWS-3260", font=art.font(LATIN, 3.2 * k), fill=LIGHT, anchor="ls")
-    for y in (7.2, 13.2):
-        d.line((1.5 * k, y * k, 46.5 * k, y * k), fill=LIGHT, width=3)
-    d.rectangle((0.6 * k, 0.6 * k, 47.4 * k, 23.4 * k), outline=LIGHT, width=3)
+    lg = sony(round(3.1 * k), LIGHT)
+    im.paste(lg, (round(2 * k), round(1.7 * k)), lg)
+
+    def t(x, y, h, text):
+        d.text((x * k, y * k), text, font=art.font(f, h * 1.38 * k), fill=LIGHT, anchor="ls")
+
+    t(24.5, 4.8, 1.7, "MODEL")
+    t(33, 4.8, 2.7, "NWS-3260")
+    for x0, y, x1 in ((2, 6.0, 56), (24, 14.6, 56)):
+        d.line((x0 * k, y * k, x1 * k, y * k), fill=LIGHT, width=6)
+    d.line((22.8 * k, 1.2 * k, 22.8 * k, 6 * k), fill=LIGHT, width=6)
+    t(2, 9.9, 2.5, "NET WORK STATION")
+    d.rectangle((2 * k, 11.0 * k, 23 * k, 15.4 * k), fill=(150, 151, 154))
+    t(2, 19.6, 2.6, "AC100V 50/60Hz 1.2A")
+    t(2, 23.6, 1.5, "SONY CORP.   MADE IN JAPAN")
+    return im
+
+
+def care_label():
+    """Label on the riser, 48 x 21.5 mm: care, a hard disk is built in; no knocks or shaking when it is moved, and do not
+    move it while it runs. The part number in the corner is not readable: a plain line."""
+    k, ink = 24, (214, 216, 216)
+    im = art.Image.new("RGB", (48 * k, round(21.5 * k)), (74, 78, 86))
+    d = art.ImageDraw.Draw(im)
+    f = art.font(KANA, 2.5 * k)
+    d.text((22.5 * k, 3.6 * k), "注 意", font=f, fill=ink, anchor="mm")
+    for y, s in ((7.8, "ハードディスクが内蔵されています。"), (11.6, "データの保護のため、移動時の衝撃や振動、"), (15.4, "および動作時の移動は、避けてください。")):
+        w = d.textlength(s, font=f)
+        line = art.Image.new("L", (round(w), 4 * k), 0)
+        art.ImageDraw.Draw(line).text((0, 2 * k), s, font=f, fill=255, anchor="lm")
+        line = line.resize((round(43.5 * k * len(s) / 20), 4 * k), art.Image.LANCZOS)
+        im.paste(ink, (round(2.5 * k), round((y - 2) * k)), line)
+    d.rectangle((38 * k, 18.7 * k, 45 * k, 19.3 * k), fill=(140, 143, 148))
+    return im
+
+
+def switch_print(a, b):
+    """The two settings of a small switch with the mark under each, 12 x 4 mm."""
+    im, d, k = canvas(12, 4, 30)
+    f = art.font(LATIN + ":medium", 2.0 * k)
+    for x, m, t, an in ((4.6, 4.3, a, "rs"), (5.6, 7.3, b, "ls")):
+        d.text((x * k, 2.0 * k), t, font=f, fill=(*LIGHT, 255), anchor=an)
+        d.rectangle(((m - 0.45) * k, 2.7 * k, (m + 0.45) * k, 3.4 * k), fill=(*LIGHT, 255))
     return im
 
 
 def speaker():
-    """Round-ended grid of small holes under the keyboard."""
+    """Grid of small holes under the keyboard, a square with cut corners."""
     k = 12
     im = art.Image.new("RGBA", (36 * k, 36 * k), (10, 10, 11, 0))
     d = art.ImageDraw.Draw(im)
     for i in range(17):
         for j in range(17):
-            x, y = 2 + 2 * i, 2 + 2 * j
-            if (x - 18) ** 2 + (y - 18) ** 2 < 16.6**2:
+            if abs(i - 8) + abs(j - 8) < 13:
+                x, y = 2 + 2 * i, 2 + 2 * j
                 d.ellipse(((x - 0.6) * k, (y - 0.6) * k, (x + 0.6) * k, (y + 0.6) * k), fill=(10, 10, 11, 255))
     return im
 
@@ -291,13 +327,13 @@ def layout():
         ks += kb.row(x, FY, [(1.25, [("t", 1.6, 4.7, 2.5, f"F{5 * q + i + 1}")], "g") for i in range(5)], row=1)[0]
     num = [("!", "1", "", "ぬ"), ("@", "2", "", "ふ"), ("#", "3", "ぁ", "あ"), ("$", "4", "ぅ", "う"), ("%", "5", "ぇ", "え"), ("^", "6", "ぉ", "お"), ("&", "7", "ゃ", "や"),
            ("*", "8", "ゅ", "ゆ"), ("(", "9", "ょ", "よ"), (")", "0", "を", "わ"), ("—", "–", "", "ほ"), ("+", "=", "", "へ"), ("¦", "¥", "", "")]  # fmt: skip
-    r1 = [(1, [mid("Esc", 2.2)], "g"), *((1, pair(*n)) for n in num), (1.5, [mid("BS", 2.2, 1.5 * U)], "g")]
+    r1 = [(1, [mid("Esc", 2.2)], "g"), *((1, pair(*n)) for n in num), (1.5, [mid("Bs", 2.2, 1.5 * U)], "g")]
     q = [letter(a, b, c) for a, b, c in zip("QWERTYUIOP", "たていすかんなにらせ", ["", "", "ぃ"] + [""] * 7, strict=True)]
     r2 = [(1.5, [tab_mark(1.5 * U)], "g"), *((1, i) for i in q), (1, pair("{", "[", "", "゛")), (1, pair("}", "]", "「", "゜")), (1, [("t", 3.0, 5.3, 2.75, "Ins"), ("t", 3.0, 12.0, 2.75, "Del")], "g")]
     r3 = [(1.75, [mid("Ctrl", 2.2, 1.75 * U)], "g"), *((1, letter(a, b)) for a, b in zip("ASDFGHJKL", "ちとしはきくまのり", strict=True)), (1, pair(":", ";", "", "れ")), (1, pair('"', "'", "", "け")), (1, pair("~", "`", "」", "む"))]
     z = [letter(a, b, c) for a, b, c in zip("ZXCVBNM", "つさそひこみも", ["っ"] + [""] * 6, strict=True)]
     r4 = [(2.25, [shift_mark(2.25 * U)], "g"), *((1, i) for i in z), (1, pair("<", ",", "、", "ね")), (1, pair(">", ".", "。", "る")), (1, pair("?", "/", "・", "め")), (1, [sign(2.0, 5.5, "_"), kana(7.4, 12.3, 3.7, "ろ")]), (2.25, [shift_mark(2.25 * U)], "g")]
-    r5 = [(1.25, [mid("Alt", 2.2, 1.25 * U)], "g"), (1, [mid("英数\nかな", 2.5, U, 6.2, KANA)], "g"), (1, [mid("Caps", 2.2)], "g"), (1.25, [mid("無変換", 2.4, 1.25 * U, 6.4, KANA)]), (4.5, []), (1.25, [mid("変換", 2.4, 1.25 * U, 6.4, KANA)]),
+    r5 = [(1.25, [mid("Alt", 2.2, 1.25 * U)], "g"), (1, [mid("かな\n英数", 2.5, U, 6.2, KANA)], "g"), (1, [mid("Caps", 2.2)], "g"), (1.25, [mid("無変換", 2.4, 1.25 * U, 6.4, KANA)]), (4.5, []), (1.25, [mid("変換", 2.4, 1.25 * U, 6.4, KANA)]),
           *((1, [way(v)], "g") for v in "ldur"), (1.25, [mid("実行", 2.4, 1.25 * U, 7.6, KANA)], "g")]  # fmt: skip
     for i, r in enumerate((r1, r2, r3, r4, r5)):
         ks += kb.row(MX, MY + i * U, r, row=(1, 2, 2, 3, 3)[i])[0]
@@ -334,7 +370,7 @@ def artwork(a):
 
     out = {}
     dt = art.Atlas(2048, 1024, pad=6)
-    pt = art.Atlas(2048, 1024, bg=(60, 60, 60, 255), pad=6)
+    pt = art.Atlas(2048, 2048, bg=(60, 60, 60, 255), pad=6)
 
     def put(name, pic, atlas=dt):
         out[name] = (atlas.add(pic), pic.width / pic.height)
@@ -345,16 +381,19 @@ def artwork(a):
     for n, t in (("contrast", contrast()), ("bright", bright()), ("latch", latch_mark()), ("cross", cross())):
         put(n, t)
     put("sony", sony(110, (190, 188, 176)))
-    for t in ("ON", "DISK", "NETWORK", "MOUSE"):
-        put("t_" + t.lower(), art.text(t, LATIN + ":medium", 100, LIGHT, 4))
+    for t in ("ON", "DISK", "NETWORK", "MOUSE", "PHONES", "LINE IN", "MIC", "PLUG IN POWER", "MIC ATT", "INPUT SELECT"):
+        put("t_" + t.lower().replace(" ", "_"), art.text(t, LATIN + ":medium", 100, LIGHT, 4))
+    put("t_model", art.text("NET WORK STATION NWS-3260", LATIN + ":medium", 60, LIGHT, 4))
+    put("s_att", switch_print("0dB", "–20dB"))
+    put("s_sel", switch_print("ST", "MONO"))
     for i in range(12):
         put(f"pf{i}", art.text(f"PF{i + 1}", LATIN, 60, (30, 30, 30), 3))
     dt.im.save(f"{a}/nws_decals.png")
 
     put("type", type_label(), pt)
+    put("care", care_label(), pt)
+    put("db25", ports.face_art(39.3, 8.7, ports.rows(25)), pt)
     put("da15", ports.face_art(25.6, 8.7, ports.rows(15)), pt)
-    put("hd50", ports.comb_art(35.4, 7.4, 25), pt)
-    put("hd20", ports.comb_art(16.4, 7.4, 10), pt)
     put("de9", ports.face_art(17.3, 8.7, ports.rows(9)), pt)
     put("md", ports.minidin_art(9.6, 8), pt)
     put("power", power_key(), pt)

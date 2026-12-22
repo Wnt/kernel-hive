@@ -43,15 +43,18 @@ annex — [§*What the bridge era cost*](#what-the-bridge-era-cost).
 
 ## Acceptance criteria
 
-- Iris fork `Wnt/iris`, branch pinned in the builder, features
-  `lightning,rex-jit,chd` — **not `jitv2`**, which miscompiles 4Dwm and fm (see
-  [§*Known gaps*](#known-gaps)). BSD-3. The upstream base is `0540991`.
+- Iris fork `Wnt/iris`, branch `kh-native-2612` pinned in the builder, features
+  `lightning,jitv2,gpujit,idle-pause`. BSD-3. The upstream base is `9c3e10b4`
+  (2026-12-22).
 - IRIX 6.5.22, MIPS R4400, 256 MB (`banks = [128, 128, 0, 0]`), XL 24-bit.
 - **No QEMU, no QMP, no guest Debian, no X server.** `iris` runs on the host
   with no `DISPLAY` set and zero X11 fds (`ls -l /proc/<pid>/fd`) — the same
   proof the nine converted MAME kiosks pass.
 - Framebuffer proof: the Indigo Magic Desktop (4Dwm) with the Toolchest docked
-  top-left and the `demos` icons down the right edge, **and no Iris HUD**.
+  top-left and the `demos` icons (a microphone first) down the right edge,
+  **and no Iris HUD**. A bare Toolchest over a flat root is a FAILURE: 4Dwm or
+  fm has crashed, which is how a miscompiling JIT showed itself in 2026-09.
+- Sound: `sfplay` in a winterm is heard, also after a reset.
 - Reset: `SH_RESET_MODE=relaunch`, resolved inside the launcher to Iris's own
   in-process rollback.
 - Pointer: **absolute** if stream C's closed VC2 loop converges, **relative**
@@ -118,12 +121,9 @@ Two traps that outlived the chroot:
   build to the shared tree and then installs from `./target/release/iris`, a
   path that does not exist. The builder sets it to its own work dir.
 
-Measured build cost, on labhost (trixie, `nice -n 19 cargo build --release -j 4`,
-features `lightning,rex-jit,chd,jitv2`, toolchain already resident): **8 m 00 s**
-cold, **5 m 05 s** for an incremental rebuild after a source change (2026-09-10).
-For scale, the bridge-era chroot build was 6 m 30 s for one feature set plus a
-debootstrap, and the 2026-09-09 perf wave paid ~19 min cold for two feature sets
-including the toolchain fetch. The chroot is gone with the kiosk.
+Measured build cost at `9c3e10b4` (`nice -n 19`, `-j 4`, toolchain resident):
+**about 11 minutes** cold, about 10 for a rebuild, because the main crate is one
+unit.
 
 ## Design: the three planes
 
@@ -185,6 +185,27 @@ publisher writes, the surface the browser clamps a pointer to and the geometry
 the registry declares cannot drift apart. The mapping is `64 + 1280*1024*4 =
 5 242 944` bytes, which is the check: a station publishing 1282 would be
 5 251 136.
+
+### Audio — HAL2 codec A into a named pipe
+
+Iris's `file:` audio backend, pointed at a FIFO, plays bare 48 kHz s16le stereo
+into it (the fork's addition; upstream writes a WAV). The launcher creates
+`run/audio.fifo` on every start and `SH_AUDIO_SOURCE=fifo` reads it. The sink
+never blocks — samples nobody reads are dropped — and it owes nothing after a
+`SIGSTOP`, so a station that slept for hours does not wake up building hours of
+silence in memory. The sink reopens on every `LOADST`; the daemon sees EOF and
+reopens the pipe 200 ms later.
+
+Two things sound depends on:
+
+- **IRIX's kernel is built for the hardware it finds.** On a machine that booted
+  without HAL2 the kernel has no `a2` driver and stays mute with HAL2 present.
+  The disk asset is such an install, so the golden's overlay carries a
+  reconfigured kernel. From a cold boot with audio: IRIX says *Automatically
+  reconfiguring the operating system* and writes `/unix.install`; then as root
+  (`su - root`, no password) `init 6`, and the next boot runs it.
+- **HAL2's registers must be in the snapshot.** Upstream leaves them out, and a
+  restored machine then hangs `sfplay` in silence. The fork saves them.
 
 ### Input — `mamectl/1`, spoken verbatim
 
@@ -423,20 +444,36 @@ forever, silently.
 
 ## Measured cost
 
+2026-12-22, all three on this host in the same session, host wall-clock,
+the same IRIX install. "Before" is the station as it shipped from 2026-09 to
+2026-12 (base `0540991`, interpreter).
+
+| | `irix` (MAME) | before | now |
+|---|---|---|---|
+| awk, 100 k iterations | 2.2–2.6 s | 5.9–7.4 s | **1.2–1.4 s** |
+| perl, 200 k iterations | 2.3–2.6 s | 6.2–7.1 s | **1.14–1.21 s** |
+| scroll 40 files through a terminal | 5.4–8.0 s | 8.5–10.3 s | **2.3–2.5 s** |
+| open a window (xclock) | 0.73–0.88 s | 0.50–0.63 s | **0.25–0.39 s** |
+| pointer move → framebuffer, median | 52 ms | 56 ms | **29 ms** |
+| frames under a sweeping pointer | 18–19 Hz | 26.5 Hz | **44 Hz** |
+| `atlantis` | does not run | 5.6 fps | **19 fps** |
+| host CPU, idle desktop | 97 % | 310 % | **33–56 %** |
+| resident memory | ~0.7 GB | ~0.7 GB | 1.0–1.4 GB |
+
+After a start or a reset the JIT compiles in the background for a few minutes,
+and the process takes up to two cores until it has caught up.
+
+**Idle is cheap because the CPU thread parks.** Upstream's detector never
+recognised this machine's idle loop: the loop is 60 interpreter steps long, the
+detector looked every 320, and so it saw the same three PCs for good. The fork
+looks every 341 and re-checks quickly after each wake-up. `idle status` on the
+monitor console shows it working: `parks` and `slept` keep rising.
+
 | | |
 |---|---|
-| `iris` on the host | **325 % CPU**, RSS **812 MB**, at a settled desktop with nothing driving it — measured over a 60 s window from `/proc/<pid>/stat`, 2026-09-10 |
-| station QEMU | **none** — the bridge's QEMU cost ~150 % CPU and ~1.15 GB RSS, and deleting it is the conversion's structural saving |
-| golden / snapshot store | **9.2 MB** per snapshot + **124 MB** shared CAS chunk store — against the bridge's `overlay.qcow2` at 702 MB with a 1.1 GiB vmstate inside it |
-| asset | 6.4 GB apparent / ~500 MB allocated (sparse) — unchanged |
-| published frames | **25.7 Hz** while the cursor sweeps; **0.1 Hz** at a settled desktop |
-
-**The saving is the QEMU, and it is now a measurement rather than an
-inference.** The emulator itself did not get cheaper — 325 % host-native against
-the bridge's 320 % (interpreter) / 360 % (jitv2) in-guest is the same machine
-doing the same work — but the ~150 % the station's QEMU cost is simply gone,
-along with its 1.15 GB. The station went from roughly 510 % to 325 % for a
-better exhibit.
+| golden / snapshot store | **9.2 MB** per snapshot plus a shared CAS chunk store |
+| asset | 6.4 GB apparent / ~500 MB allocated (sparse) |
+| published frames, settled desktop | about **0.1 Hz** |
 
 The frame numbers are worth reading together with that. An idle Indy publishes
 **one frame every ten seconds**, because the publisher compares each composited
@@ -483,7 +520,7 @@ Three conclusions:
 
 - **The interpreter did not get faster.** A like-for-like bump is neutral on CPU
   and on the pointer.
-- **jitv2 is a 4x CPU win on this workload and it is still not shippable.**
+- **jitv2 is a 4x CPU win on this workload and was not shippable at that base.**
   Level with MAME, whose DRC is throttled to real-Indy speed, at the cost of a
   continuously busy compile thread and ~360 MB more RSS. **Corrected 2026-09-10:
   the "boots IRIX to the desktop" row above was scored on a bare Toolchest over
@@ -492,7 +529,8 @@ Three conclusions:
   is indeed gone; what replaced it is quieter and was mistaken for the exhibit.
   The lesson is that "boots to the desktop" has to be scored against the
   fixture's own description of the scene, not against "X is up and something is
-  painted".** The station ships without jitv2 — [§*Known gaps*](#known-gaps).
+  painted".** The miscompile is gone at `9c3e10b4`, and the station has run
+  jitv2 since 2026-12.
 - **The pointer lag is not the emulator core.** Every Iris build sat at
   250–400 ms and MAME at ~70 ms, because the station was a **bridge**: QEMU PS/2
   → guest X → winit → Iris → llvmpipe → dbus capture, versus MAME's host-native
@@ -595,52 +633,6 @@ neither.
   conversion**: it is a separate device-set change and a separate golden, and a
   conversion that also changes the network is two changes sharing one rollback.
   It is the next wave.
-- **Audio is off** (`SH_AUDIO=off`). IRIX HAL2 through Iris is untested. The
-  FIFO precedent exists (`SH_AUDIO_SOURCE=fifo`, s16le/48k stereo, *the daemon
-  is the clock*), but the VICE wave's lesson is that a blocking audio sink on
-  the emulation thread becomes the clock and cost 76 % of the machine's speed —
-  on the lineup's most expensive emulator that is not a cheap experiment.
-- **`jitv2` miscompiles the IRIX desktop — it is OFF, and that is what the
-  station ships.** This one bullet replaces the two that stood here before ("a
-  cold boot does not reach the full Indigo Magic Desktop, and the bake needs a
-  person" and "a 4Dwm popup menu composites BLACK"). Neither was what it looked
-  like. With `jitv2` in the feature set, `/usr/bin/X11/4Dwm` and `/usr/sbin/fm`
-  both take SIGSEGV within a second of exec, reproducibly, from a shell, while
-  `csh`, `ps`, `ls`, `egrep`, `xwsh` and `toolchest` all run fine. The guest
-  says so itself, and it was in `/var/adm/SYSLOG` the whole time:
-
-  ```
-  Xsession: demos: wait4wm: window manager failed to start
-  Xsession: demos: 1193 Segmentation fault - core dumped
-  ```
-
-  `wait4wm` gives up, the Xsession never reaches the step that starts the file
-  manager, and what is left on screen is a bare Toolchest and a console window
-  over a flat blue root with no icon column — the scene that was written up as
-  an undiagnosed golden-content gap. It was never a bake problem, and no amount
-  of driving the pointer would have fixed it. The black popup panes were the
-  same bug: 4Dwm was the thing being miscompiled, not Iris's compositor.
-
-  Measured 2026-09-10 on the `iris-land` rig, same fork commit `8cbb689`, same
-  disk, same launcher, `jitv2` dropped from the cargo features:
-
-  | | jitv2 on | jitv2 off (shipped) |
-  |---|---|---|
-  | cold boot → Indigo Magic Desktop | never (stops at the Toolchest) | **unattended**, ~6 min |
-  | 4Dwm / fm | SIGSEGV on exec | run |
-  | 4Dwm popup pane | black | **renders** |
-  | `iris` CPU, idle desktop | 325 % | 310 % |
-  | pointer, 8 targets | 8/8 at 0 px | 8/8 at 0 px |
-  | `RESET` | 387 ms | 325 ms |
-
-  The 4x jitv2 number (8.4 s → 1.95 s) is real but it is a fixed CPU workload;
-  an idle desktop is not that workload, which is why turning it off costs
-  nothing visible here. The feature list is part of the provenance triple —
-  `CKPT` prints it (`features=chd,lightning,opcodefusion,rex-jit,tlbvmap`) and a
-  restore that does not match is refused — so this is not a knob to flip under a
-  baked golden. **Still open:** which jitv2 opcode path miscompiles. That is a
-  bounded next task against `src/jitv2/`, and it is worth an upstream report;
-  the way back is one line in `build-iris-native.sh`.
 - **Iris's own `--ci-socket` costs the frame plane, so the exec channel is off.**
   Measured 2026-09-10 on the integration rig: with the ci socket armed, the Indy
   ran **ten minutes at ~200 % CPU and published no frame at all**; with it empty,
@@ -668,6 +660,14 @@ only ever read via a copy at asset-build time.
 Full de-bridge rollback (kiosk back, one move each way):
 [`../lab/DEBRIDGE-ROLLBACK.md`](../lab/DEBRIDGE-ROLLBACK.md) and
 `scripts/debridge-convert/`.
+
+### Back to the 2026-09 emulator
+
+The previous binary and its goldens are parked on the box as
+`assets/indyr4400/iris.pre-2612` and `stations/indyr4400/state.pre-2612`. They
+belong together, and to the launcher and `station.env` of the commit before the
+switch. Stop the unit, move both back into place, revert that commit, run
+`station-up.sh indyr4400`.
 
 ## Cutover runbook
 
@@ -732,12 +732,11 @@ ssh lab 'python3 /data/kernel-hive/scripts/dev/fb-wait.py \
   --shm /data/vms/streamhost/stations/indyr4400/run/fb.shm \
   --change --settle 25 --timeout 900'          # the IRIX visual login panel
 
-# 5. bake the scene: log in as `demos`. With jitv2 off (see "Known gaps") the
+# 5. bake the scene: log in as `demos`. The
 #    session reaches the full Indigo Magic Desktop on its own — Toolchest
 #    upper-left, the camera/Start.Demos/buttonfly/buttonflyAudio/fsn/demos/
 #    dumpster/Welcome_to_SGI icon column down the right edge, textured
-#    background, nothing else open. This step no longer needs a person; it
-#    needed one only while a miscompiled 4Dwm was killing the session.
+#    background, nothing else open.
 #    CLICK the login, do not type it: the `demos` icon then the Log In button.
 #    It is the visitor's own route and it has no typing race in it at all.
 ssh lab "python3 /data/vms/streamhost/stations/indyr4400/ctl.py \

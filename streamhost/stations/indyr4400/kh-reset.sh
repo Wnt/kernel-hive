@@ -75,7 +75,7 @@ kh_reset_preflight() {
   fi
   local fails=0
   [ -f "$KH_LEDGER" ] && fails="$(cat "$KH_LEDGER" 2>/dev/null || echo 0)"
-  case "$fails" in *[!0-9]*) fails=0 ;; esac
+  case "$fails" in '' | *[!0-9]*) fails=0 ;; esac
   if [ "$fails" -ge "$KH_RESTORE_FAIL_LIMIT" ]; then
     kh_log "BOUNDED FALLBACK: ${fails} consecutive launches restored '${KH_CHECKPOINT}'"
     kh_log "  and never acked a verb. COLD BOOTING instead (~7 min). If the binary"
