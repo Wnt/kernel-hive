@@ -34,7 +34,7 @@ def art(a):
     return print_art.artwork(a)
 
 
-DESK = (-2338.0, -1003.0, 1200.0, 750.0, 720.0)  # centre x and y, width, depth, height: for the terminal, all ESTIMATE
+DESK = (-2338.0, -1003.0, 1200.0, 850.0, 720.0)  # centre x and y, width, depth, height: for the terminal, all ESTIMATE
 
 
 def desk(m, top="white", legs="frame", plain=False):
