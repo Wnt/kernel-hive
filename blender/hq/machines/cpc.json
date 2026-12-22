@@ -35,6 +35,9 @@
 "monkilpi": [[0.004, 0.14, -0.56], [0.004, 0.135, -0.303], 30, 1500, 900],
 "monkahva": [[-0.15, 0.6, -0.42], [0.0, 0.335, -0.06], 30, 1500, 950],
 "monsaato": [[-0.03, 0.06, -0.48], [-0.03, 0.034, -0.246], 42, 1600, 800],
+"saadin": [[0.62, 0.12, 0.14], [0.187, 0.06, -0.06], 24, 1500, 900],
+"kehys": [[0.42, 0.56, 0.42], [0.12, 0.33, 0.0], 28, 1500, 1000],
+"kampa": [[0.12, 0.19, 0.02], [0.15, 0.04, 0.146], 30, 1600, 800, ["monitor", "cables"]],
 "alaosa": [[-0.26, -0.33, 0.52], [0.0, 0.0, 0.23], 32, 1600, 950, ["monitor", "cables"]]},
 "page": {
  "maker_year": "Amstrad, 1985",
@@ -57,8 +60,12 @@
    "14 inch, radius of the glass 580 mm (estimated from an oblique photo)"
   ],
   [
+   "Monitor, estimates",
+   "Depth of the picture tube behind the frame, depth of the groove behind the frame, lengths of the leads"
+  ],
+  [
    "Rear of the computer",
-   "Scaled from photos; the bare edge connectors from an Amstrad unit, the rest from a Schneider unit of the same mouldings"
+   "Scaled from photos; checked against video of an Amstrad unit"
   ]
  ],
  "cams": [
@@ -196,7 +203,7 @@
  "photo": {
   "file": "spa/public/posters/amstradcpc/gallery/02-amstrad-cpc-6128-esposto-in-fiera.webp",
   "alt": "Amstrad CPC 6128 with a British keyboard",
-  "cap": "unused"
+  "cap": "Amstrad CPC 6128. Photo: A7N8X, <a href=\"https://commons.wikimedia.org/wiki/File:Amstrad_CPC_6128_esposto_in_fiera.jpg\">Wikimedia Commons</a>, <a href=\"http://creativecommons.org/publicdomain/zero/1.0/deed.en\">CC0</a>."
  }
 }
 }
