@@ -295,3 +295,9 @@ Indy photos on Wikimedia Commons: `SGI Indy CRT Keyboard Mouse.jpg` (desk set, C
 Macintosh photos there: `Apple Museum Prague Macintosh 128K 1984 1.jpg` (desk set, CC0) and
 `Macintosh 128K - Badge direct (3655727515).jpg` (rear badge, CC BY 2.0). Commons answers 429
 to quick downloads; fetch one file at a time.
+
+## Shadows in a viewer
+
+three.js measures `shadow.bias` as a share of the shadow camera's range. With the default range of 500 m a bias of
+-0.0004 is 20 cm, so everything closer than that to its caster is lit: no contact shadows, and light inside closed cases.
+Set the light's `shadow.camera.near` and `far` tight around the scene (1 to 7 m in our viewers).

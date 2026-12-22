@@ -9,7 +9,7 @@ from machines import a1000_marks as marks
 SS = 3
 SWATCH = {"dark": "#17181a", "void": "#060607", "socket": "#3c3f44", "red": "#a32219", "white": "#dcdad2", "yellow": "#cfa81e", "gold": "#b39a5a",
           "rubber": "#33363b", "lamp": "#43161a", "cord": "#a29c90", "coil": "#c3bbaa", "black": "#1d1d1f", "button": "#a9a192", "joint": "#35302a",
-          "hood": "#b9b3a6", "line": "#a49d8f", "navy": "#27344f", "strip": "#cfc9ba", "fan": "#8d8a83", "green": "#d8dccb", "rim": "#6d675d"}  # fmt: skip
+          "hood": "#b9b3a6", "line": "#a49d8f", "navy": "#27344f", "strip": "#cfc9ba", "fan": "#8d8a83", "green": "#d8dccb", "rim": "#6d675d", "peach": "#d6bd9c", "ball": "#d2d1cc"}  # fmt: skip
 INK = (38, 50, 78)
 WHITE, GREY = (203, 200, 192), (143, 140, 134)
 BOLD, SANS = "Helvetica:bold", "Helvetica"
@@ -136,9 +136,30 @@ def tick(s, x, y, w):
         s.im.paste(g, (0, 0), m)
 
 
+def lit(s):
+    """The lower and right wall of the badge's recess catch the light."""
+    s.line([(0.3, s.h - 0.18), (s.w - 0.18, s.h - 0.18), (s.w - 0.18, 0.3)], 0.36, (250, 248, 242))
+
+
+def ribs(path, size=1024, n=100):
+    """Normal map of fine upright ribs, `n` over one grain tile (60 mm), with the grain's plain mottle."""
+    import os
+
+    import numpy as np
+
+    os.makedirs(path, exist_ok=True)
+    x = np.sin(np.arange(size) * math.tau * n / size)
+    v = np.stack([-0.75 * x, 0 * x, 1 + 0 * x], 1)
+    v /= np.linalg.norm(v, axis=1, keepdims=True)
+    row = ((v * 0.5 + 0.5) * 255).round().astype("uint8")
+    art.Image.fromarray(np.repeat(row[None], 16, 0)).save(f"{path}/grain_n.png")
+    art.Image.new("RGB", (16, 16), (255, 128, 0)).save(f"{path}/grain_r.png")
+
+
 def badge_tick():
     s = Sheet(15, 15, 20, (207, 206, 205))
     tick(s, 1.35, 2.65, 12.3)
+    lit(s)
     return s.done()
 
 
@@ -147,6 +168,7 @@ def badge_amiga():
     ink = (30, 32, 40)
     for o, q, c in ((0.24, 0.24, (150, 146, 138)), (-0.2, -0.2, (244, 242, 236)), (-0.14, -0.1, ink), (0.14, 0.1, ink), (0.14, -0.1, ink), (-0.14, 0.1, ink)):
         s.mark(marks.AMIGA, 3.4 + o, 4.6 + q, 28.2, c)
+    lit(s)
     return s.done()
 
 
@@ -202,12 +224,12 @@ PORTS = {"KYBD": 9.4, "PARALLEL PORT": 26, "DISK DRIVE": 19.5, "SERIAL PORT": 22
 MON = {"AUDIO": 15.2, "VIDEO": 14.4, "CHROMA": 20, "RGB INPUT": 23.5, "V-HEIGHT": 18, "POWER": 13}
 
 
-def legend(s, cap, w, font="Futura:medium", fat=0.0, **kw):
+def legend(s, cap, w, font="Futura:medium", fat=0.0, deep=0.14, **kw):
     b = Sheet(w + 1, cap + 1.2, 18)
     b.text(0.5, cap + 0.6, s, cap, w, font)
     if fat:
         b.text(0.5 + fat, cap + 0.6, s, cap, w, font)
-    return b.relief(0.14, **kw)
+    return b.relief(deep, **kw)
 
 
 def icon(name):
@@ -263,7 +285,7 @@ def digit(c):
 def rgb_mode():
     """Legend block over the monitor's mode switch, 36 x 24 mm."""
     s = Sheet(36, 24, 14)
-    f, t = "Helvetica", 0.28
+    f, t = "Helvetica", 0.42
     s.line([(5, 1), (28, 1), (28, 7.4), (5, 7.4), (5, 1)], t)
     s.text(6.8, 5.9, "RGB MODE", 3.3, 19.6, f)
     s.text(1.0, 12.1, "DIGITAL", 3.3, 13.8, f)
@@ -275,7 +297,7 @@ def rgb_mode():
     s.line([(22.6, 12.8), (22.6, 21.4), (18.2, 21.4), (18.2, 23)], t)
     s.line([(9.4, 20.4), (9.4, 21.4), (13.6, 21.4), (13.6, 23)], t)
     s.line([(16, 20.4), (16, 23)], t)
-    return s.relief(0.13)
+    return s.relief(0.26)
 
 
 def rocker():
@@ -432,7 +454,7 @@ def key_top(k, w, h):
                 m = art.Image.new("L", s.im.size, 0)
                 t = Sheet(w, h, 9)
                 t.mark(a, x, y - q, q / 0.242)
-                m = t.im.filter(ImageFilter.MinFilter(2 * round(0.16 * s.k) // 2 * 2 + 1))
+                m = t.im.filter(ImageFilter.MinFilter(2 * round(0.23 * s.k) // 2 * 2 + 1))
                 s.im.paste(tuple(k["bg"]), (0, 0), m)
     return s.done()
 
@@ -451,6 +473,7 @@ def shelves(pics, width, pad):
 
 
 def artwork(a, keys, size):
+    ribs(f"{a}/ribs")
     out, at, pics = {}, art.Atlas(2048, 2048, pad=5), {}
 
     def put(name, pic):
@@ -463,7 +486,7 @@ def artwork(a, keys, size):
         put(n, legend(n, 2.5, w, fat=0.12))
         put("i" + n, icon(n))
     for n, w in MON.items():
-        put("m" + n, legend(n, 4.2 if n == "AUDIO" else 3.9, w, "Helvetica"))
+        put("m" + n, legend(n, 4.2 if n == "AUDIO" else 3.9, w, "Helvetica", 0.14, 0.26))
     for c in "12":
         put(c, digit(c))
     for n, pic in shelves(pics, 2048, 5):

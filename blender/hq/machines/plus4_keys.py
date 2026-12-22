@@ -188,8 +188,8 @@ def fkeys(m, arts):
     lean = math.degrees(math.atan2(8.8, 11))
     for (_, x0, x1), rect in zip(FKEYS, arts["fkeys"], strict=True):
         w = x1 - x0
-        ob = plain(topless(geo.loft("fkey", [geo.xy(geo.rrect(w - i, FH - i, 0.5, 1), h) for i, h in ((0, -5), (0, 2.9), (0.9, 3.4))], m["key"])), arts["fblank"])
-        top = geo.decal("ftop", w - 0.9, FH - 0.9, (0, 0, 3.42), (1, 0, 0), (0, 1, 0), m["key"], rect)
+        ob = plain(topless(geo.loft("fkey", [geo.xy(geo.rrect(w - i, FH - i, 0.5, 1), h) for i, h in ((0, -5), (0, 2.9), (0.9, 3.4))], m["fkey"])), arts["fblank"])
+        top = geo.decal("ftop", w - 0.9, FH - 0.9, (0, 0, 3.42), (1, 0, 0), (0, 1, 0), m["fkey"], rect)
         for o in (ob, top):
             out.append(geo.move(o, ((x0 + x1) / 2, y, z), (lean, 0, 0)))
     return out
@@ -198,9 +198,12 @@ def fkeys(m, arts):
 def keyboard(m, arts):
     flat = [caps(m, arts), spacebar(m, arts["blank"])]
     # the steel plate that carries the switches; black on top, bare below
-    plate = geo.box("kbplate", (310, 127, 1.0), (0, -62, -14), m["dark"], 0)
-    under = geo.face("kbunder", [Vector((x, y, -14.05)) for x, y in ((-155, -125.5), (155, -125.5), (155, 1.5), (-155, 1.5))], (0, 0, -1), m["steel"])
-    flat += [plate, under]
+    plate = geo.box("kbplate", (318, 118.8, 1.0), (0, -56.4, -14), m["dark"], 0)
+    under = geo.face("kbunder", [Vector((x, y, -14.05)) for x, y in ((-158.6, -115.4), (158.6, -115.4), (158.6, 2.6), (-158.6, 2.6))], (0, 0, -1), m["zinc"])
+    # its turned-up rim hides the undersides of the keys from below
+    rim = [geo.face("kbrim", [Vector(a + (-13.5,)), Vector(b + (-13.5,)), Vector(b + (-5.5,)), Vector(a + (-5.5,))], n, m["dark"])
+           for a, b, n in (((-156.8, -108.0), (156.8, -108.0), (0, -1, 0)), ((156.8, -108.0), (156.8, 2.0), (1, 0, 0)), ((-156.8, -108.0), (-156.8, 2.0), (-1, 0, 0)))]
+    flat += [plate, under, *rim]
     for ob in flat:
         geo.move(ob, (0, YTOP, field(YTOP)), (SLOPE, 0, 0))
     out = flat + fkeys(m, arts)

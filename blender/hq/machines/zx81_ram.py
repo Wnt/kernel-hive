@@ -5,21 +5,27 @@ import geo
 from machines import zx81_art as prints
 from machines import zx81_case as case
 
-W, D, H, PART, WALL = 76.0, 29.7, 77.2, 13.0, 2.3
+W, D, H, WALL = 76.0, 29.7, 77.2, 2.3
 CX = 4.9  # middle of the connector
 AT = (36.7, 175.5, 1.3)  # in the frame of the computer
 FOOT = 10.6  # lower edge of the face
 
 
+def part(z):
+    """Depth at which the two halves meet: the parting line leans, the front half is the deeper one at the top."""
+    return 11.7 + 3.3 * z / H
+
+
 def shell(name, y0, y1, face, mat, inset=0.0):
-    """Half a box: its round-edged end at `face`, open at the other end when inset."""
+    """Half a box: its round-edged end at `face`, open at the other end when inset. y0 or y1 may be a function of the height."""
     def lp(i, y):
-        return geo.xz(geo.rrect(W - 2 * i - 2 * inset, H - 2 * i - 2 * inset, max(1.8 - inset - i * 0.4, 0.3), 3, 0, H / 2), y)
+        pts = geo.rrect(W - 2 * i - 2 * inset, H - 2 * i - 2 * inset, max(1.8 - inset - i * 0.4, 0.3), 3, 0, H / 2)
+        return [q for x, z in pts for q in geo.xz([(x, z)], y(z) if callable(y) else y)]
 
     s = 1 if face == y0 else -1
     if inset:
         far = y1 if face == y0 else y0
-        return geo.loft(name, [lp(0, face + s * WALL), lp(0, far + s * 5)], mat)
+        return geo.loft(name, [lp(0, face + s * WALL), lp(0, (lambda z: far(z) + s * 5) if callable(far) else far + s * 5)], mat)
     r = 1.5
     round_ = [lp(i, face + s * v) for i, v in geo.edge_arc(r, 3)]
     return geo.loft(name, [*round_, lp(0, y1 if face == y0 else y0)], mat)
@@ -40,11 +46,11 @@ def dome(m, x, z):
 
 
 def front(m, arts):
-    ob = shell("ramfront", 0, PART - 0.06, 0, m["case"])
-    geo.cut(ob, [shell("t", 0, PART, 0, None, WALL)], m["case"])
-    geo.cut(ob, [geo.box("t", (14, 9.8, FOOT + 2), (-W / 2 + 4.3, 0, -2), None, 0)], m["case"])  # notch beside the connector
-    geo.cut(ob, [geo.box("t", (23.3, 9.8, FOOT - 2.2), (24.0, 0, 2.2), None, 0)], m["case"])  # the connector's room; the side wall stays closed
-    p = [ob, geo.box("ramskirt", (W - 1.0, 2.0, FOOT + 2.0), (0, 5.9, 0.3), m["case"], 0)]
+    ob = shell("ramfront", 0, lambda z: part(z) - 0.06, 0, m["case"])
+    geo.cut(ob, [shell("t", 0, part, 0, None, WALL)], m["case"])
+    geo.cut(ob, [geo.box("t", (14, 14.0, FOOT + 2), (-W / 2 + 4.3, 0, -2), None, 0)], m["case"])  # notch beside the connector
+    geo.cut(ob, [geo.box("t", (23.3, 14.0, FOOT - 2.2), (24.0, 0, 2.2), None, 0)], m["case"])  # the connector's room; the side wall stays closed
+    p = [ob, geo.box("ramskirt", (W - 1.0, 2.0, FOOT + 2.0), (0, 8.0, 0.3), m["case"], 0)]
     p.append(geo.box("ramlip", (62.0, 6.4, 2.45), (4.0, -1.2, 0), m["case"], 0.5, 2))
     # connector: a block with one long mouth, 23 ways above and below, the key at the third
     x0, y0, z0 = CX - 30.15, -15.7, 2.4
@@ -66,25 +72,23 @@ def front(m, arts):
     for name, key, z in (("ramsinclair", "sinclair_ram", 69.2), ("ram16", "ram16", 61.1)):
         k = m["case"] if key != "ram16" else m["red"]
         p.append(geo.move(case.raised(name, arts[key], (-34.6, z, 0.12), 0.5, k, k, 0.05 if key == "ram16" else 0.09), (0, 0, 0), (90, 0, 0)))
-    for x in (-28.8, 28.8):  # two ribs under the seam's front side
-        p.append(geo.box("ramrib", (1.6, 4.8, 2.2), (x, 10.4, -2.0), m["case"], 0.4, 1))
     return p
 
 
 def rear(m, arts):
-    ob = shell("ramrear", PART + 0.06, D, D, m["case"])
-    geo.cut(ob, [shell("t", PART, D, D, None, WALL)], m["case"])
+    ob = shell("ramrear", lambda z: part(z) + 0.06, D, D, m["case"])
+    geo.cut(ob, [shell("t", part, D, D, None, WALL)], m["case"])
     geo.cut(ob, [geo.cylinder("t", 2.6, D - 1.2, D + 1, "y", None, (x, 71.6), 18) for x in (-32.6, 32.6)], m["case"])
-    geo.cut(ob, [geo.box("t", (20, 1.2, 6), (0, PART, z), None, 0) for z in (-3, H - 3)], m["void"])
+    geo.cut(ob, [geo.box("t", (20, 1.2, 6), (0, part(z + 3), z), None, 0) for z in (-3, H - 3)], m["void"])
     p = [ob]
     for x in (-32.6, 32.6):
         p += pin(m, x, 71.6, D - 0.0, 1)
     w, h = prints.RAMBACK
     p.append(geo.decal("d_ramback", w, h, (0, D + 0.05, 5.5 + h / 2), (-1, 0, 0), (0, 0, 1), m["decal"], arts["ramback"][0]))
-    for x in (-28.8, 28.8):  # the ribs end bluntly, a little sloped
-        f = [(x + a, y, 0.3) for a, y in ((-0.8, 13.1), (0.8, 13.1), (0.8, 25.2), (0.35, 26), (-0.35, 26), (-0.8, 25.2))]
-        p.append(geo.hull("ramrib", [(a, b if b < 20 else b - 1.0, -2.0) for a, b, _ in f], f, m["case"]))
-    lip = [geo.xz(geo.rrect(W - 2 * i, H - 2 * i, 1, 2, 0, H / 2), y) for i, y in ((WALL + 0.1, PART + 3), (WALL + 0.1, PART - 1.6), (WALL + 1, PART - 1.6), (WALL + 1, PART + 3))]
+    for x in (-28.8, 28.8):  # two ribs on the rear half, reaching 1.7 mm under the front one; blunt, a little sloped
+        f = [(x + a, y, 0.3) for a, y in ((-0.8, 10.0), (0.8, 10.0), (0.8, 21.8), (0.35, 22.6), (-0.35, 22.6), (-0.8, 21.8))]
+        p.append(geo.hull("ramrib", [(a, b if b < 20 else b - 1.0, -2.0) for a, b, _ in f], [(a, b, 0.3 if b > 12 else -0.05) for a, b, _ in f], m["case"]))
+    lip = [[q for x, z in geo.rrect(W - 2 * i, H - 2 * i, 1, 2, 0, H / 2) for q in geo.xz([(x, z)], part(z) + e)] for i, e in ((WALL + 0.1, 3), (WALL + 0.1, -1.6), (WALL + 1, -1.6), (WALL + 1, 3))]
     p.append(geo.loft("ramliner", lip, m["case"], closed=True))
     return p
 

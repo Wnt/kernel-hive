@@ -46,7 +46,17 @@
   "nappipohja": [[0, -0.62, 0.18], [0, 0.01, 0.1801], 17.5, 1500, 650, ["system", "monitor", "cables", "mouse"]],
   "hiiri": [[0.293, 0.42, 0.17], [0.293, 0.02, 0.167], 18, 800, 1100, ["system", "monitor"]],
   "hiiripohja": [[0.293, -0.42, 0.17], [0.293, 0.01, 0.1701], 18, 800, 1100, ["system", "monitor", "keyboard"]],
+  "hiirikylki": [[0.52, 0.07, 0.2], [0.293, 0.012, 0.17], 22, 1300, 700, ["system", "keyboard", "cables"]],
   "hiirivino": [[0.44, 0.16, 0.42], [0.293, 0.015, 0.17], 22, 1300, 900],
+  "sisus": [[0.35, 0.6, 0.55], [0, 0.08, 0], 36, 1600, 1000],
+  "kuoppa": [[-0.1, 0.27, -0.03], [-0.15, 0.0, -0.15], 50, 1200, 900, ["monitor", "cables"]],
+  "sisustaka": [[0.12, 0.3, 0.12], [0.03, 0.06, -0.2], 34, 1600, 900, ["monitor", "cables"]],
+  "etuaukko": [[-0.03, 0.09, 0.44], [-0.02, 0.07, 0.28], 58, 1500, 700, ["keyboard", "cables", "mouse"]],
+  "aukivino": [[-1.5, 1.5, 1.9], [-0.05, 0.22, -0.05], 34, 1500, 1100],
+  "reunus": [[-0.36, 0.13, -0.5], [-0.17, 0.045, -0.2], 24, 1300, 1000, ["monitor", "keyboard", "cables", "mouse"]],
+  "vasenalta": [[-0.62, 0.05, -0.25], [-0.2, 0.04, -0.05], 30, 1400, 700, ["monitor", "keyboard", "cables", "mouse"]],
+  "nappitaka": [[-0.2, 0.1, -0.2], [-0.105, 0.012, 0.09], 24, 1300, 800, ["system", "monitor", "mouse"]],
+  "johto": [[-0.75, 0.75, 0.9], [0, 0.05, 0.12], 36, 1500, 1000],
   "garage": [[-0.12, 0.1, 0.75], [0, 0.04, 0.12], 26, 1500, 700, ["cables"]]
  },
  "page": {
@@ -59,7 +69,7 @@
    ],
    [
     "Monitor",
-    "Commodore 1080, 360 × 342 × 376 mm. Width and depth from a published specification, height and front from photos. The steps of the case, the vents and the rear are scaled from oblique pictures. The curve of the glass (radius 570 mm) and the bow of the front (12 mm) are estimates."
+    "Commodore 1080, 360 × 342 × 376 mm. Width and depth from a published specification, height and front from photos. The label on the back is the 120 V one, the only one in the photos, although the computer is a European model. The steps of the case, the vents and the rear are scaled from oblique pictures. The curve of the glass (radius 570 mm) and the bow of the front (12 mm) are estimates."
    ],
    [
     "Keyboard",

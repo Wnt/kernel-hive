@@ -104,6 +104,8 @@ def words(s, w, cap, ink=INK, ppm=PPM):
     c = art.text("H", BOLD, 220, ink, 0).height
     return t.resize((round(w * ppm), round(t.height * cap / c * ppm)), art.Image.LANCZOS)
 
+SPACE = 0.3  # of the height of the letters, besides the gap on either side
+
 
 def spaced(s, w, cap, ink, ppm, squeeze=0.93):
     """Medium-weight capitals of normal width, let out with even space between the letters until the line is w mm wide."""
@@ -111,14 +113,14 @@ def spaced(s, w, cap, ink, ppm, squeeze=0.93):
 
     glyphs = [None if c == " " else art.text(c, "Nimbus Sans", 220, ink, 0, squeeze) for c in s]
     k = art.text("H", "Nimbus Sans", 220, ink, 0).height / cap  # pixels to a millimetre
-    fixed = sum(g.width for g in glyphs if g) + 0.62 * k * cap * s.count(" ")
+    fixed = sum(g.width for g in glyphs if g) + SPACE * k * cap * s.count(" ")
     gap = (w * k - fixed) / (len(s) - 1)
     im = art.Image.new("RGBA", (round(w * k), glyphs[0].height + 12), (*ink, 0))
     x = 0.0
     for g in glyphs:
         if g:
             im.alpha_composite(g, (round(x), 6))
-        x += (g.width if g else 0.62 * k * cap) + gap
+        x += (g.width if g else SPACE * k * cap) + gap
     im.putalpha(im.getchannel("A").filter(ImageFilter.MaxFilter(7)))
     return im.resize((round(w * ppm), round(im.height / k * ppm)), art.Image.LANCZOS)
 

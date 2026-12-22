@@ -1,14 +1,13 @@
 """Printed matter of the CBM 8032: badge strip, labels, key legends (Pillow only). Everything is drawn; wording and
 positions are read from the photos in cbm8032.sources.md. The 8050 drive shares the atlas (cbm8050_art.pictures)."""
 
-
 import art
 from c64_art import chicken, done, face, plate
 
 SILVER, INK, PAPER = (226, 227, 226), (40, 39, 46), (221, 219, 222)
 KEY, LEGEND = (31, 32, 36), (226, 226, 224)
-SWATCH = {"void": "#050505", "dark": "#17171a", "gold": "#94835c", "pcb": "#2a3a30", "ivory": "#d9d5c4", "white": "#d8d6d0",
-          "led": "#3a8f80", "power": "#c6e81e", "inner": "#6d6a66", "alu": "#8f8d90"}  # fmt: skip
+SWATCH = {"void": "#050505", "dark": "#17171a", "gold": "#94835c", "pcb": "#56605a", "ivory": "#d9d5c4", "white": "#d8d6d0",
+          "led": "#3a8f80", "power": "#c6e81e", "inner": "#6d6a66", "alu": "#8f8d90", "blade": "#5c5a5e", "edge": "#8a8470", "teal": "#1c8f7c", "hood": "#8e8d86", "beige": "#a9a390", "lead": "#85837a"}  # fmt: skip
 
 
 def text(d, k, x, y, size, t, ink=INK, anchor="ls", font="BarlowSemi-Medium.ttf", fat=0.0):
@@ -16,22 +15,25 @@ def text(d, k, x, y, size, t, ink=INK, anchor="ls", font="BarlowSemi-Medium.ttf"
     d.text((x * k, y * k), t, font=face(font, size * k), fill=ink, anchor=anchor, stroke_width=st, stroke_fill=ink)
 
 
-def word(d, x, y, w, s, ink, h, fat=0.045, gap=0.0):
-    """Word mark in Michroma set with `gap` (of the size) between the letters, squeezed to exactly w wide; y = middle."""
-    f = face("Michroma.ttf", h)
-    st = round(h * fat)
+def word(d, x, y, w, s, ink, h, bold=0.03, gap=0.0, thin=0.012):
+    """Word mark in Michroma, squeezed to exactly w wide; y = middle. Like the real lettering its uprights are heavier than its
+    bars: `bold` widens the strokes sideways only, so that e, s and 5 stay open; `thin` is an outline all round (all of h)."""
+    q = 6
+    f = face("Michroma.ttf", h * q)
+    st, wide_ = round(h * q * thin), round(h * q * bold)
     y0, y1 = f.getbbox(s, stroke_width=st)[1::2]
-    im = art.Image.new("L", (round(h * 1.6 * len(s)), y1 - y0), 0)
+    im = art.Image.new("L", (round(h * q * 1.8 * len(s)), y1 - y0), 0)
     e, at = art.ImageDraw.Draw(im), st
     for c in s:
         box = f.getbbox(c, stroke_width=st)
         if c == " ":
-            at += h * 0.62
+            at += h * q * 0.62
             continue
-        e.text((at - box[0], -y0), c, font=f, fill=255, stroke_width=st, stroke_fill=255)
-        at += box[2] - box[0] + h * (0.055 + gap)
+        for i in range(0, wide_ + 1, 2):
+            e.text((at - box[0] + i, -y0), c, font=f, fill=255, stroke_width=st, stroke_fill=255)
+        at += box[2] - box[0] + wide_ + h * q * (0.055 + gap)
     im = im.crop(im.getbbox())
-    im = im.resize((round(w), im.height), art.Image.LANCZOS)
+    im = im.resize((round(w), round(im.height / q)), art.Image.LANCZOS)
     d._image.paste(ink, (round(x), round(y - im.height / 2)), im)
 
 
@@ -72,12 +74,12 @@ def badge():
 
     chicken(d, *at(-177.2, 26.2), 14.2 * k, SILVER)
     x, y = at(-157.2, 19.0)
-    word(d, x, y, 89.0 * k, "commodore", SILVER, 9.6 * k, 0.06, -0.025)
+    word(d, x, y, 89.0 * k, "commodore", SILVER, 9.6 * k, 0.09, -0.01)
     mark(d, *at(-8.6, 29.6), 57.4 * k, 13.2 * k)
     x, y = at(-8.7, 8.9)
-    word(d, x, y, 59.6 * k, "Model 8032", SILVER, 6.4 * k, 0.045)
+    word(d, x, y, 59.6 * k, "Model 8032", SILVER, 6.4 * k, 0.05)
     x, y = at(108.4, 17.4)
-    word(d, x, y, 68.6 * k, "computer", SILVER, 9.4 * k, 0.05, -0.02)
+    word(d, x, y, 68.6 * k, "computer", SILVER, 9.4 * k, 0.06)
     x, y = at(50.4, 27.6)
     text(d, k, x / k, y / k, 3.0, "TM", SILVER, "ls", fat=0.03)
     return done(im)
@@ -97,15 +99,15 @@ def rating(w, h, model, volts, amps, hz="60 Hz"):
     d.line([(c * k, y[0] * k), (c * k, y[2] * k)], fill=INK, width=round(0.3 * k))
     s, big = (w - 3) / 63.0, h > 40
     chicken(d, (x0 + 7.4 * s) * k, (y0 + 1.5 * u) * k, 6.4 * u * k, INK)
-    word(d, (x0 + 16.4 * s) * k, (y0 + 4.8 * u) * k, 39.6 * s * k, "commodore", INK, 5.6 * u * k, 0.06)
+    word(d, (x0 + 16.4 * s) * k, (y0 + 4.8 * u) * k, 39.6 * s * k, "commodore", INK, 5.6 * u * k, *((0.09, 0.0) if h > 40 else (0.14, 0.1)))
     f = "Barlow-Medium.ttf"
     m = (x0 + c) / 2
     text(d, k, m, y[1] - 1.0 * u, 4.2 * u, "MODEL NO.", INK, "ms", f)
     text(d, k, (c + x1) / 2, y[1] - 1.0 * u, 4.2 * u, "REV." if big else "REV", INK, "ms", f)
     if big:
-        text(d, k, m, y[2] - 1.7 * u, 6.0 * u, model, INK, "ms", f, 0.01)
+        text(d, k, m, y[2] - 1.7 * u, 6.0 * u, model, INK, "ms", f)
     else:
-        word(d, (m - 21.5 * s) * k, (y[1] + y[2]) / 2 * k, 43 * s * k, model, INK, 3.7 * u * k, 0.07)
+        word(d, (m - 21.5 * s) * k, (y[1] + y[2]) / 2 * k, 43 * s * k, model, INK, 4.3 * u * k, 0.17, 0.03)
     v = y[3] - 1.7 * u
     text(d, k, x0 + 6.4 * s if big else x0 + 1.6, v, 5.7 * u, volts, INK, "ls", f)
     text(d, k, x0 + (33.6 if big else 29) * s, v, 5.7 * u, amps, INK, "ms", f)
@@ -114,7 +116,7 @@ def rating(w, h, model, volts, amps, hz="60 Hz"):
     if big:
         text(d, k, w / 2, y1 - 1.6 * u, 5.8 * u, "MADE  IN  U.S.A.", INK, "ms", f)
     else:
-        word(d, (w / 2 - 20 * s) * k, (y[4] + y1) / 2 * k, 40 * s * k, "MADE IN U.S.A.", INK, 4.4 * u * k, 0.09)
+        word(d, (w / 2 - 20 * s) * k, (y[4] + y1) / 2 * k, 40 * s * k, "MADE IN U.S.A.", INK, 4.8 * u * k, 0.13, 0.03)
     return done(im)
 
 
@@ -148,18 +150,38 @@ def fuse_label(w, h, amps, volts):
     return done(im)
 
 
-def csa(w, h):
-    """CSA mark: a C that holds the slanted S and A, with the file number."""
+def csa(w, h, tag=(0.46, 0.93)):
+    """CSA mark: a C round the S and the A, both cut from one disc; beside it the file number. `tag` = place of the small B1."""
     im, d, k = plate(w, h, PAPER, 14)
-    s = h * 0.62
-    x, y = w * 0.09, h * 0.18
-    lw = s * 0.105
-    d.arc((x * k, y * k, (x + s) * k, (y + s) * k), 42, 318, INK, round(lw * k))
-    cx, cy = x + s * 0.57, y + s * 0.5
-    text(d, k, cx - s * 0.14, cy + s * 0.225, s * 0.64, "S", INK, "ms", "Barlow-Medium.ttf", 0.02)
-    text(d, k, cx + s * 0.2, cy + s * 0.225, s * 0.64, "A", INK, "ms", "Barlow-Medium.ttf", 0.02)
-    text(d, k, w * 0.49, h * 0.62, min(h * 0.25, w * 0.118), "LR41532", INK, "ls", "Barlow-Medium.ttf")
-    text(d, k, w * 0.46, h - 1.6, h * 0.08, "B1", INK, "ms")
+    big = art.Image.new("L", (820, 820), 0)
+    e = art.ImageDraw.Draw(big)
+
+    def disc(r, c):
+        e.ellipse((410 - r, 410 - r, 410 + r, 410 + r), fill=c)
+
+    disc(268, 255)
+    e.rectangle((0, 0, 438, 820), fill=0)  # the A: right part of the disc less its two openings
+    for p in ([(508, 232), (560, 268), (618, 372), (508, 372)], [(508, 436), (622, 436), (574, 532), (640, 574), (720, 640), (720, 720), (508, 720)]):
+        e.polygon(p, fill=0)
+    left = art.Image.new("L", big.size, 0)
+    art.ImageDraw.Draw(left).polygon([(388, 100), (388, 302), (318, 302), (318, 230), (242, 290), (388, 430), (388, 700), (300, 700), (60, 484),
+                                      (214, 478), (250, 545), (322, 598), (322, 474), (155, 322), (60, 250), (250, 100)], fill=255)  # fmt: skip
+    full = art.Image.new("L", big.size, 0)
+    art.ImageDraw.Draw(full).ellipse((142, 142, 678, 678), fill=255)
+    none = art.Image.new("L", big.size, 0)
+    big.paste(255, (0, 0), art.Image.composite(left, none, full))  # the S, cut by the same disc
+    art.ImageDraw.Draw(big).arc((48, 48, 772, 772), 40, 320, 255, 72)
+    u = h / 33.0
+    n = round(22.6 * u * k * 820 / 724)
+    big = big.resize((n, n), art.Image.LANCZOS)
+    im.paste(INK, (round(w * 0.286 * k - n / 2), round(h * 0.51 * k - n / 2)), big)
+    f = face("Barlow-Medium.ttf", 100)
+    a, b, c, g = f.getbbox("LR41532")
+    t = art.Image.new("L", (c - a, g - b), 0)
+    art.ImageDraw.Draw(t).text((-a, -b), "LR41532", font=f, fill=255)
+    t = t.resize((round(w * 0.44 * k), round(4.7 * u * k)), art.Image.LANCZOS)
+    im.paste(INK, (round(w * 0.507 * k), round(h * 0.505 * k - t.height / 2)), t)
+    text(d, k, w * tag[0], h * tag[1], h * 0.075, "B1", INK, "ms")
     return done(im)
 
 
@@ -197,7 +219,7 @@ def wide(d, cx, cy, t, cap, ink=LEGEND, fat=0.03, wmax=None):
     s = cap * 1.38 * cap / (y1 - y0)
     f = face("Michroma.ttf", s)
     x0, y0, x1, y1 = f.getbbox("H")
-    st = max(1, round(cap * fat))
+    st = max(1, round(cap * fat)) if fat else 0
     a, _, b, _ = f.getbbox(t, stroke_width=st)
     im = art.Image.new("L", (b - a + 4, round(cap * 3)), 0)
     art.ImageDraw.Draw(im).text((2 - a, cap - y0), t, font=f, fill=255, stroke_width=st, stroke_fill=255)
@@ -260,13 +282,13 @@ def key_art(t, w, h, k=15):
         d.line([_turn(cx, y, -a, 0, way), _turn(cx, y, a * 0.3, 0, way)], fill=LEGEND, width=round(0.5 * k))
         d.polygon([_turn(cx, y, *v, way) for v in ((a * 0.05, -1.15 * k), (a, 0), (a * 0.05, 1.15 * k))], fill=LEGEND)
     elif t[:4] == "CRSR":
-        text(d, k, cx / k, 6.6, 3.9, "CRSR", LEGEND, "ms", fat=0.02)
+        wide(d, cx, 5.3 * k, "CRSR", 2.6 * k, fat=0, wmax=(w - 2.0) * k)
         for way, y in ((("l", 1.9), ("r", 8.8)) if t[-1] == "h" else (("u", 1.6), ("d", 9.0))):
             arrow(d, cx, y * k, 2.0 * k if way in "lr" else 1.35 * k, 1.05 * k if way in "lr" else 1.75 * k, way, round(0.36 * k))
     elif "\n" in t or t == "REPEAT":
         rows = t.split("\n")
         for i, s in enumerate(rows):
-            text(d, k, cx / k, (4.6 if len(rows) > 1 else 6.9) + i * 4.7, 4.5 if len(rows) > 1 else 3.9, s, LEGEND, "ms", fat=0.02)
+            wide(d, cx, (3.0 + i * 4.5 if len(rows) > 1 else 5.6) * k, s, 2.9 * k if len(rows) > 1 else 2.6 * k, fat=0, wmax=(w - 2.0) * k)
     elif "|" in t:
         a, b = t.split("|")
         for s, y in ((a, 2.9), (b, 7.7)):
@@ -283,7 +305,7 @@ def key_art(t, w, h, k=15):
                 wide(d, cx, y * k, s, (3.3 if s.isdigit() else 3.1) * k, wmax=5.2 * k)
     elif len(t) > 1:
         f = (w - 2.2) * k if t == "ESC" else {"TAB": 11.6, "SHIFT": 15.6, "RETURN": 18.6}[t] * k
-        word(d, cx - f / 2, 5.6 * k, f, t, LEGEND, 4.1 * k, 0.03, 0.05)
+        word(d, cx - f / 2, 5.6 * k, f, t, LEGEND, 4.1 * k, 0.02, 0.05)
     else:
         wide(d, cx, top, t, (4.2 if t.isalpha() else 3.3) * k)
     return done(im)
@@ -298,13 +320,13 @@ def artwork(a):
 
     pics = {
         "badge": badge(), "plate8032": rating(66, 45, "8032", "117V", "1.0A"), "ul": ul(), "fuse": fuse_label(52.5, 31, "1.6A", "125V"),
-        "csa": csa(47, 23), "fcc": boxed(90, 22, [(2.75, 4.9 + i * 2.75, t, 0) for i, t in enumerate(FCC)]),
+        "csa": csa(52.5, 33, (0.94, 0.9)), "fcc": boxed(90, 22, [(2.75, 4.9 + i * 2.75, t, 0) for i, t in enumerate(FCC)]),
         "caution": boxed(59, 23, [(6.6, 7.6, "CAUTION", 0.03), (4.7, 12.4, "HIGH VOLTAGE INSIDE", 0.022),
                                   (3.4, 16.0, "Only qualified personnel", 0.022), (3.4, 19.4, "should disassemble", 0.022)]),
         "hv": boxed(56, 25, [(5.8, 7.8, "WARNING", 0.022), (4.1, 12.6, "HIGH VOLTAGE INSIDE. DO", 0.022),
                              (4.1, 17.0, "NOT OPEN CABINET. REFER", 0.022), (4.1, 21.4, "TO QUALIFIED PERSONNEL", 0.022)]),
         "perf1": perforated(45, 121).rotate(90, expand=True), "perf2": perforated(45, 144).rotate(90, expand=True),
-        "perf3": perforated(66, 200, 4).rotate(90, expand=True),
+        "perf3": perforated(79, 194, 4).rotate(90, expand=True),
         **cbm8050_art.pictures(),
     }  # fmt: skip
     at = art.Atlas(4096, 2600, (18, 18, 20, 255), pad=6)

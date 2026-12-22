@@ -434,7 +434,7 @@ def c64_open(a, arts):
     parts = [
         P("base", "Base", base, ao=(1024, 1024), mates=(), note="Three screw posts, the cooling slots and the openings for the ports."),
         P("screws_base", "Case screws", [screws], [up(1, (0, 0, -38), (0.4, 1))], note="Three screws along the front edge of the base."),
-        P("panel_lid", "Lid", lid, [op.hinge(2, back, (1, 0, 0), -92), op.hinge(3, back, (1, 0, 0), 92, (0, 0.9)), up(3, (0, 0, 330))],
+        P("panel_lid", "Lid", lid, [up(2, (0, 6, 0), (0, 0.3)), op.hinge(2, back, (1, 0, 0), -92), op.hinge(3, back, (1, 0, 0), 92, (0, 0.9)), up(3, (0, -6, 330))],
           ao=(2048, 1024), mates=("keycaps", "keyboard"), note="Hinges on tabs along the rear edge."),
         P("keyboard", "Keyboard frame", keyboard(m, uv, rects), [up(4, (0, 0, -92))], "panel_lid",
           note="Brown circuit board underneath. The keys are read as an 8 × 8 matrix, RESTORE on a line of its own."),

@@ -7,12 +7,14 @@ import math
 import geo
 
 try:
+    import bmesh
     from mathutils import Matrix, Vector
 except ImportError:
-    Matrix = Vector = None
+    bmesh = Matrix = Vector = None
 
 Y0, FEET = -238.0, 13.0
 T = 1.2  # sheet
+FOLD = 46.5  # height of the pan's low side walls; above it the rear end leans inwards
 LB, LT, K, TOP, R = (0.0, 41.0), (2.0, 57.5), (189.3, 101.6), (205.2, 166.0), (475.5, 156.0)
 MF, MR = 223.5, 464.0  # monitor front and rear
 
@@ -189,8 +191,17 @@ def pan(m):
     a = Vector((28.5, 0)) + Vector((T * 1.02, T)) + fl * 0.6
     i = [tuple(a), (470.2 - T, T), (470.2 - T, 200), (463 - 40, 200), tuple(a + fl * 180)]
     geo.cut(ob, [geo.prism("in", i, "x", -W + T, W - T, None)])
-    for s in (-1, 1):  # the rear panel is narrower at its upper corners
-        geo.cut(ob, [geo.prism("c", [(s * 189.5, 140), (s * 200, 140), (s * 200, 122), (s * 193, 128)][:: s], "y", 468.8, 480, None)])
+    for s in (-1, 1):  # the rear panel is a little narrower at its upper corners
+        geo.cut(ob, [geo.prism("c", [(s * 193.5, 140), (s * 200, 140), (s * 200, 124), (s * 195.9, 129)][:: s], "y", 468.8, 480, None)])
+    # above the low side walls the sheet leans inwards like the cover, so that the cover's flanges pass outside it
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], dist=0.001, plane_co=(0, 0, FOLD), plane_no=(0, 0, 1))
+    for v in bm.verts:
+        if v.co.z > FOLD and abs(v.co.x) > 190:
+            v.co.x -= math.copysign(0.17 * (v.co.z - FOLD), v.co.x)
+    bm.to_mesh(ob.data)
+    bm.free()
     return ob
 
 

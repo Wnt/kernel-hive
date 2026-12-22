@@ -17,7 +17,7 @@ INK = (72, 86, 108)
 PITCH = 3.15  # mm of one dark and one light stripe, counted in two photos
 
 SWATCH = {
-    "blue": "#545e69", "frame": "#2b323b", "btn": "#5b6268", "sock": "#484c51", "rim": "#aab2ba", "boss": "#8f979e", "latch": "#8b8e8f",
+    "blue": "#4f5b69", "frame": "#2b323b", "btn": "#5b6268", "sock": "#484c51", "rim": "#aab2ba", "boss": "#8f979e", "latch": "#8b8e8f",
     "ring": "#d6d0ba", "dark": "#1b1d21", "black": "#101113", "red": "#b3202c", "white": "#dfe0dc", "beige": "#c9c6b4",
     "cable": "#c3c5bd", "graph": "#33363b", "gold": "#b59a55",
 }  # fmt: skip
@@ -26,12 +26,12 @@ SWATCH = {
 def stripes(w, h, dots, k=8):
     """Pinstriped inner layer behind the clear front, w x h mm; `dots` are the moulding pins (x, z from the top left)."""
     s = 4
-    im = art.Image.new("RGB", (round(w * k), round(h * k)), (92, 99, 106))
+    im = art.Image.new("RGB", (round(w * k), round(h * k)), (84, 94, 104))
     d = art.ImageDraw.Draw(im)
     x = -PITCH / 2
     while x < w:
-        d.rectangle((x * k, 0, (x + PITCH * 0.42) * k, h * k), fill=(62, 69, 77))
-        d.line(((x + PITCH * 0.42) * k + 1, 0, (x + PITCH * 0.42) * k + 1, h * k), fill=(110, 117, 123), width=2)
+        d.rectangle((x * k, 0, (x + PITCH * 0.42) * k, h * k), fill=(64, 73, 83))
+        d.line(((x + PITCH * 0.42) * k + 1, 0, (x + PITCH * 0.42) * k + 1, h * k), fill=(94, 104, 114), width=2)
         x += PITCH
     top = art.Image.new("L", (im.width, im.height), 0)
     td = art.ImageDraw.Draw(top)
@@ -137,11 +137,12 @@ def firewire(s, ink):
     d = art.ImageDraw.Draw(im)
     c, r, w, f = s * 0.42, s * 0.13, max(2, round(s * 0.055)), (*ink, 255)
     d.ellipse((c - r, c + s * 0.06 - r, c + r, c + s * 0.06 + r), outline=f, width=w)
-    d.line((c + r * 0.8, c + s * 0.06 - r * 0.8, s * 0.76, s * 0.2), fill=f, width=w)
+    e, g = c + r * 0.66, c + s * 0.06 - r * 0.66
+    d.line((e, g, s * 0.8, s * 0.16), fill=f, width=w)
     d.rectangle((s * 0.72, s * 0.08, s * 0.88, s * 0.24), fill=f)
     d.ellipse((s * 0.08, s * 0.12, s * 0.22, s * 0.26), fill=f)
-    d.line((s * 0.15, s * 0.19, c - r * 0.8, c + s * 0.06 - r * 0.8), fill=f, width=w)
-    d.line((c, c + s * 0.06 + r, c, s * 0.82), fill=f, width=w)
+    d.line((s * 0.15, s * 0.19, c - r * 0.66, g), fill=f, width=w)
+    d.line((c, c + s * 0.06 + r * 0.8, c, s * 0.86), fill=f, width=w)
     d.line((c - s * 0.09, s * 0.86, c + s * 0.09, s * 0.86), fill=f, width=w)
     return im
 
@@ -330,15 +331,48 @@ def cross(k=20):
     return im
 
 
+def vga_face(k=30):
+    """Socket face of the VGA port: three rows of five copper-lined holes."""
+    w, h = 17.3, 8.7
+    im = art.Image.new("RGB", (round(w * k), round(h * k)), (30, 29, 30))
+    d = art.ImageDraw.Draw(im)
+    for z, s in ((2.05, 0), (0, -1.1), (-2.05, 0)):
+        for i in range(5):
+            x, y = (w / 2 + (i - 2) * 2.29 + s) * k, (h / 2 - z) * k
+            for r, c in ((0.9, (226, 146, 96)), (0.52, (10, 8, 8))):
+                d.ellipse((x - r * k, y - r * k, x + r * k, y + r * k), fill=c)
+    return im
+
+
+def adc_face(k=26):
+    """Contact face of the Apple Display Connector: thirty square wells, and four round the cross at the left."""
+    w, h = 31.4, 8.2
+    im = art.Image.new("RGB", (round(w * k), round(h * k)), (33, 33, 34))
+    d = art.ImageDraw.Draw(im)
+
+    def well(x, y, a, b):
+        x, y = (w / 2 + x) * k, (h / 2 - y) * k
+        q = (x - a * k / 2, y - b * k / 2, x + a * k / 2, y + b * k / 2)
+        d.rounded_rectangle(q, 0.25 * k, fill=(8, 8, 9), outline=(214, 210, 198), width=round(0.26 * k))
+
+    for j in range(3):
+        for i in range(10):
+            well((i - 4.5) * 2.05 + 3.6, (1 - j) * 2.2, 1.5, 1.6)
+    for x in (-1, 1):
+        for y in (-1, 1):
+            well(-11.2 + x * 1.55, y * 1.7, 2.3, 2.6)
+    return im
+
+
 def artwork(a):
     out = {}
     at = art.Atlas(4096, 2560, bg=(110, 116, 122, 255), pad=6)
-    dt = art.Atlas(2048, 2048, pad=6)
+    dt = art.Atlas(2048, 2560, pad=6)
 
     def put(name, pic, atlas=dt):
         out[name] = (atlas.add(pic), pic.width / pic.height)
 
-    d1 = [(9, 4.4, 0.8), (82, 4.0, 0.8), (155, 4.4, 0.8), (9, 32, 0.6), (12, 32, 0.6), (15.5, 32, 0.6), (155, 32, 0.8)]
+    d1 = [(9, 4.4, 0.8), (82, 4.0, 0.8), (155, 4.4, 0.8), (9, 32, 0.6), (13, 32, 0.6), (155, 32, 0.8)]
     d2 = [(9, 5, 0.8), (155, 5, 0.8), (9, 32, 0.8), (155, 32, 0.8)]
     d3 = [(9, 5, 0.8), (155, 5, 0.8), (9, 111, 0.8), (155, 111, 0.8), (82, 65, 0.6), (82, 92, 0.6)]
     tall = [("door1", stripes(164, 38, d1)), ("door2", stripes(164, 37.4, d2)), ("lower", stripes(164, 117, d3))]
@@ -355,9 +389,8 @@ def artwork(a):
         out[n] = ((u0, v1 - (v1 - v0) * a1, u1, v1 - (v1 - v0) * a0), 1.0)
     put("speaker", speaker(), at)
     put("label", label(), at)
-    put("de15", ports.face_art(17.3, 8.7, [((i - 2) * 2.29 + s, z, 0.5) for z, s in ((2.0, 0), (0, -1.1), (-2.0, 0)) for i in range(5)]), at)
-    adc = [((i - 4.5) * 1.9 + 2.6, (1 - j) * 1.9, 0.52) for j in range(3) for i in range(10)]
-    put("adc", ports.face_art(30.4, 8.2, adc, [(-11.6, 0, 0.7, 5.4, (6, 6, 7)), (-11.6, 0, 5.0, 0.7, (6, 6, 7))]), at)
+    put("de15", vga_face(), at)
+    put("adc", adc_face(), at)
     sd.sheets(lambda n, p: put(n, p, at))
     out["swatch"] = {}
     for n, c in (SWATCH | pro.SWATCH | sd.SWATCH).items():

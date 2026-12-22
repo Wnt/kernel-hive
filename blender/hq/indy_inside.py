@@ -448,25 +448,25 @@ def scsi(m, arts):
 
 # --- the set -----------------------------------------------------------------------
 
-# name: Finnish, English, one sentence, moves (step, (x, y, z) in mm)
+# name: English name, one sentence, moves (step, (x, y, z) in mm)
 INFO = {
-    "panel_lid": ("Muovikuori", "Plastic cover", "Yksi kuori ilman ruuveja: takana oleva salpa vapauttaa sen.",
+    "panel_lid": ("Plastic cover", "One moulding without screws; a latch at the back releases it.",
                   [(1, (0, -46, 0)), (2, (0, 0, 330)), (2, (0, 190, 0))]),
-    "drive_cage_top": ("Ylempi levykehikko", "Upper drive bracket", "Tyhjänäkin mukana, koska se tukee kannen päällä seisovaa näyttöä.",
+    "drive_cage_top": ("Upper drive bracket", "Fitted even when empty, because it supports the monitor standing on the cover.",
                        [(3, (-6, 0, 0)), (3, (0, 0, 150)), (3, (190, 0, 0))]),
-    "cable_scsi": ("SCSI-kaapeli", "SCSI cable", "Lattakaapeli, sen päätevastus ja levyn virtajohto.", [(4, (0, 0, 130)), (4, (70, -210, 0))]),
-    "hdd": ("Kiintolevy", "Hard disk", "3,5 tuuman SCSI-levy, jolta IRIX käynnistyy.", [(5, (0, 0, 95)), (5, (190, -30, 0))]),
-    "drive_cage": ("Alempi levykehikko", "Lower drive bracket", None, [(6, (-6, 0, 0)), (6, (0, 0, 70)), (6, (196, -30, -48))]),
-    "card_cpu": ("Suoritinkortti", "CPU module", "MIPS-suoritin nastajäähdyttimen alla, irtoaa kahdella ruuvilla.",
+    "cable_scsi": ("SCSI cable", "Ribbon cable, its terminator and the power lead of the disk.", [(4, (0, 0, 130)), (4, (70, -210, 0))]),
+    "hdd": ("Hard disk", "3.5-inch SCSI disk that IRIX starts from.", [(5, (0, 0, 95)), (5, (190, -30, 0))]),
+    "drive_cage": ("Lower drive bracket", None, [(6, (-6, 6, 0)), (6, (0, 0, 70)), (6, (196, -36, 0)), (6, (0, 0, -48))]),
+    "card_cpu": ("CPU module", "MIPS processor under a pin heatsink; two screws hold the module.",
                  [(7, (0, 0, 110)), (7, (-20, -205, 0))]),
-    "ram": ("Muistikammat", "Memory modules", "Kahdeksan 72-nastaista kampaa, neljän ryhmissä.", [(8, (0, 0, 120))]),
-    "card_graphics": ("Näytönohjain", "Graphics board", "Newport-kortti, jonka REX3-piiri on mustan jäähdyttimen alla.",
+    "ram": ("Memory modules", "Eight 72-pin modules in groups of four.", [(8, (0, 0, 120))]),
+    "card_graphics": ("Graphics board", "Newport board with its REX3 chip under the black heatsink.",
                       [(9, (0, -16, 0)), (9, (0, 0, 165)), (9, (60, 36, 0))]),
-    "psu": ("Virtalähde", "Power supply", "Sonyn 171 W:n virtalähde, jossa ovat myös etupaneelin painikkeet.",
+    "psu": ("Power supply", "Sony 171 W supply that also carries the front panel buttons.",
             [(10, (0, -7, 0)), (10, (0, 0, 80)), (10, (-150, 0, -40))]),
-    "mainboard": ("Emolevy", "Main board", "Ohjainpiiri MC, videopiiri VINO, äänipiiri HAL2 ja kaikki takaliittimet näyttöä lukuun ottamatta.",
+    "mainboard": ("Main board", "MC memory controller, VINO video chip, HAL2 audio chip and all rear connectors except the display's.",
                   [(11, (0, -14, 0)), (11, (0, 0, 60))]),
-    "base": ("Peltirunko", "Metal chassis", None, []),
+    "base": ("Metal chassis", None, []),
 }  # fmt: skip
 
 
@@ -492,17 +492,17 @@ def parts(a, arts):
 
 
 STEPS = (
-    ("Salpa auki ja kuori eteenpäin", "Release the latch, slide the cover forward"),
-    ("Kuori pois", "Lift the cover off"),
-    ("Ylempi levykehikko", "Upper drive bracket"),
-    ("SCSI- ja virtakaapeli", "SCSI and power cable"),
-    ("Kiintolevy", "Hard disk"),
-    ("Alempi levykehikko", "Lower drive bracket"),
-    ("Suoritinkortti", "CPU module"),
-    ("Muistikammat", "Memory modules"),
-    ("Näytönohjain", "Graphics board"),
-    ("Virtalähde", "Power supply"),
-    ("Emolevy", "Main board"),
+    "Release the latch, slide the cover forward",
+    "Lift the cover off",
+    "Upper drive bracket",
+    "SCSI and power cable",
+    "Hard disk",
+    "Lower drive bracket",
+    "CPU module",
+    "Memory modules",
+    "Graphics board",
+    "Power supply",
+    "Main board",
 )
 BIG = ("panel_lid", "base", "psu", "mainboard", "card_graphics")
 
@@ -527,8 +527,8 @@ def indy_open_art(a):
 def indy_open(a, arts):
     made = []
     for name, objs in parts(a, arts).items():
-        _, en, note, moves = INFO[name]
+        en, note, moves = INFO[name]
         size = 2048 if name in BIG else 512 if name == "ram" else 1024
         made.append(Part(name, en, objs, motions(moves), ao=(size, size), note=note or ""))
-    return {"parts": made, "steps": [en for _, en in STEPS], "at": (-60, 95, 0),
-            "replaces": ["system", "monitor", "keyboard", "mouse", "cables"]}  # fmt: skip
+    return {"parts": made, "steps": STEPS, "at": (-60, 95, 0),
+            "replaces": ["system", "monitor", "keyboard", "mouse", "cables", "screen"]}  # fmt: skip

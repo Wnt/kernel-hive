@@ -4,7 +4,7 @@ Origin: middle of the footprint, desk level, front -Y, millimetres. 195 W x 150 
 else is scaled from ebay-2026-12-22/commodore-64/840218937331 (01-10) and checked on muut-c2n-datasette-1.jpg: see
 vic20.sources.md. `recorder(m, arts)` is a closed desk mate; `plug(m)` is its edge connector, pushing towards -Y with its
 mouth at the origin. Artwork: c2n_art.pictures(), rects handed in by the machine that uses it.
-Materials used: case, alu, plate, decal, black, void, dark, groove, lead, red, steel.
+Materials used: case, alu, plate, decal, black, void, dark, socket, groove, lead, red.
 """
 
 import math
@@ -40,12 +40,12 @@ def body(m):
         t = math.pi / 2 * k / 6
         up.append(lp(33 + 17 * math.sin(t), 0.8 + 12.5 * (1 - math.cos(t)), 15 - 1.0 * k))
     top = geo.loft("body", up, m["case"])
-    low = [lp(SPLIT - 0.25, 0.3, 15), lp(9, 0.8, 15), lp(5.6, 5, 13), lp(4.4, 13, 9), lp(4.2, 16.5, 5), lp(2.6, 17.2, 5)]
+    low = [lp(SPLIT - 0.25, 0.3, 15), lp(9, 0.8, 15), lp(5.1, 3.0, 14), lp(4.4, 13, 9), lp(4.2, 16.5, 5), lp(2.6, 17.2, 5)]
     base = geo.loft("base", low, m["case"])
     ring = [(-W / 2 - 3, SPLIT + 1), (-W / 2 + 1.3, SPLIT + 1), (-W / 2 + 2.0, 33), (-W / 2 + 5.6, 42.5), (-W / 2 + 13.5, H - 1.3)]
     ring = [*ring, *[(-x, z) for x, z in reversed(ring)], (W / 2 + 3, H + 4), (-W / 2 - 3, H + 4)]
     geo.cut(top, [geo.prism("t", ring, "y", TILT - 1.5, TILT, None)], m["groove"])
-    geo.cut(top, [geo.box("t", (LEGS[1][0] - LEGS[0][1], 60, 60), ((LEGS[1][0] + LEGS[0][1]) / 2, TILT - 30, 14.4), None, 0)], m["void"])
+    geo.cut(top, [geo.box("t", (LEGS[1][0] - LEGS[0][1] + 3, 60, 60), ((LEGS[1][0] + LEGS[0][1]) / 2, TILT - 30, 14.4), None, 0)], m["void"])
     x, z = CABLE
     geo.cut(top, [geo.prism("t", [(x + 6, 11), (x + 6, 17), *[(x + 6 * math.cos(a), 17 + 6 * math.sin(a)) for a in (0.6, 1.2, 1.94, 2.54)], (x - 6, 17), (x - 6, 11)],
                              "y", D / 2 - 9, D / 2 + 4, None)], m["void"])  # fmt: skip
@@ -79,7 +79,7 @@ def deck(m, arts):
         p.append(geo.prism("leg", side, "x", a, b, m["case"], 0.3, 1))
         q = [(TILT - 2.2, H - 0.7), (TILT - 2.2, H + 0.25), (-75.2, H - 5.1), (-75.2, H - 6.0)]
         p.append(geo.prism("legplate", q, "x", a + 0.1, b - 0.1, m["alu"]))
-    sill = [(-60, 14.4), (-73.5, 14.4), (-76.6, 13.6), (-76.6, 7.0), (-70, 6.0), (-60, 6)]
+    sill = [(-60, 14.4), (-73.5, 14.4), (-76.6, 13.6), (-76.6, 5.1), (-70, 4.4), (-60, 4.4)]
     p.append(geo.prism("sill", sill, "x", LEGS[0][1], LEGS[1][0], m["case"]))
     return p
 
@@ -98,9 +98,9 @@ def keys(m):
     """Six piano keys: a lip at the back, a flat sloping face, a finely ribbed pad, a front edge over a dark gap."""
     pad = []
     for i in range(6):
-        y = -65.6 - i * 1.45
+        y = -66.9 - i * 1.2
         z = 47.6 + (y + 65.6) * 0.19
-        pad += [(y, z), (y - 0.7, z - 0.13), (y - 0.75, z - 0.6), (y - 1.2, z - 0.7)]
+        pad += [(y, z), (y - 0.7, z - 0.13), (y - 0.75, z - 0.5), (y - 1.15, z - 0.6)]
     prof = [(TILT - 0.4, 30), (TILT - 0.4, H + 0.3), (TILT - 3.2, H + 0.5), (TILT - 3.8, H - 0.2), (-64.8, 47.0), (-65.2, 47.7), *pad, (-74.8, 45.7), (-76.0, 44.6), (-76.2, 38.5), (-73.5, 37.0), (-70, 30)]
     p = []
     for i in range(6):
@@ -108,6 +108,8 @@ def keys(m):
         p.append(geo.prism("ckey", prof, "x", x, x + KW, m["black"]))
         geo.shade(p[-1], math.radians(20))
     p.append(geo.box("under", (LEGS[1][0] - LEGS[0][1], 25, 24), (-12.8, -59.5, 14.4), m["void"], 0))
+    for x in (LEGS[0][1] + 0.15, LEGS[1][0] - 0.15):  # the bay is dark down to its corners
+        p.append(geo.prism("bayside", [(-48.4, 14.2), (-48.4, 47.0), (-74.6, 42.2), (-74.6, 14.2)], "x", x - 0.15, x + 0.15, m["void"]))
     return p
 
 
@@ -160,7 +162,7 @@ def plug(m):
         for i in range(5):
             p.append(geo.box("neckrib", (11.0, 1.3, 0.8), (0, 38 + i * 2.6, f * t - 0.3), m["black"], 0.25, 1))
     p.append(geo.cylinder("screwwell", 2.5, t - 0.3, t + 0.04, "z", m["void"], (0, 27.0), 14))
-    p.append(geo.cylinder("screw", 1.8, t - 0.3, t + 0.1, "z", m["steel"], (0, 27.0), 12))
+    p.append(geo.cylinder("screw", 1.8, t - 0.3, t + 0.07, "z", m["dark"], (0, 27.0), 12))
     return p
 
 

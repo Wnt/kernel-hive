@@ -1024,4 +1024,4 @@ def open_kit(a, arts):
         {"wires": ["#be2420", "#1b1b1d", "#e0ded6"], "r": 0.6, "a": op.end("base", (-195, 78, 27), (0, 1, 0), (0, 0, 1.3)),
          "b": op.end("cable_speaker", (sx, sy, ZB + 8.2), (0, 0, 1), (0, 2.5, 0))},
     ]  # fmt: skip
-    return {"parts": parts, "steps": STEPS, "replaces": ["system"], "cables": cables, "at": (-60, 130, 0)}
+    return {"parts": parts, "steps": STEPS, "replaces": ["system", "cables", "monitor", "keyboard", "mouse", "screen"], "cables": cables, "at": (-60, 130, 0)}

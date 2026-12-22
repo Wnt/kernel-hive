@@ -25,12 +25,22 @@ def art(a):
     return plus4_art.artwork(a, plus4_keys.key_list(), plus4_keys.top_size, plus4_keys.front_size, plus4_keys.f_sizes())
 
 
+def glow(m, colour, strength):
+    """The power lamp is lit."""
+    q = m.node_tree.nodes["Principled BSDF"]
+    q.inputs["Emission Color"].default_value = pl.srgb(colour)
+    q.inputs["Emission Strength"].default_value = strength
+    return m
+
+
 def materials(a):
     g = {"grain": a}
     m = cbm.materials(a)
     # a second material of the same name would miss its patch in the atlas
     return m | {n: pl.material(n, c, 0.55) for n, c in plus4_art.SWATCH.items() if n not in m} | {
         "case": pl.material("case", "#393837", 0.52, normal=0.2, **g),
+        "fkey": pl.material("fkey", "#ffffff", 0.95, tex=f"{a}/plus4_keys.png"),
+        "lit4": glow(pl.material("lit4", "#7a1026", 0.5), "#ff1f4e", 0.9),
         "key": pl.material("key", "#ffffff", 0.45, tex=f"{a}/plus4_keys.png", grain=a, normal=0.06),
     }
 
@@ -70,7 +80,7 @@ def build(a, arts):
         "far": far,
         "noao": ("cables",),
         "ao_size": {"keys": (2048, 1024), "computer": (2048, 2048), "monitor": (1024, 1024)},
-        "planar": {"keys": ("key",)},
+        "planar": {"keys": ("key", "fkey")},
         "panels": {
             "panel_top": {"of": "computer", "parts": top, "pivot": (x, y + 100, z + 20), "move": (0, 0, 120), "order": 1},
             "panel_keyboard": {"of": "keys", "parts": keys, "pivot": (x, y + 70, z + 20), "move": (0, 0, 120), "order": 1},

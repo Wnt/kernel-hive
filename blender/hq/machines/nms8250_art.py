@@ -8,13 +8,13 @@ import art
 from machines import philips_cm8833_art as cm
 from machines.philips_cm8833_art import BLACK, PALE, canvas, curve, disc, done, drawn, face, relief, sheet, square_mark, stroke, word, wordmark, words
 
-ORANGE = (222, 116, 72)
+ORANGE = (208, 86, 42)
 GREY = (168, 166, 160)
 LIGHT, DARK = (158, 155, 143), (60, 61, 67)  # keycaps
 # plain small parts share one atlas material and sample a flat patch each: fewer draws
 SWATCH = {"black": "#1c1c1e", "void": "#060607", "rubber": "#141415", "plate": "#232329", "deckblack": "#1f1f23", "blue": "#2a72a6", "blueslot": "#0b1a2b",
           "yellow": "#d5a522", "white": "#d8d5cc", "gold": "#b4934f", "bone": "#dcdbd3", "olive": "#8f8a63", "oliveg": "#a19c84",
-          "knob": "#85878a", "amber": "#8a4a1c", "lampgreen": "#5fd06a", "lampoff": "#6d7f74", "cord": "#1a1a1b", "greyjack": "#b9b6ab",
+          "knob": "#85878a", "amber": "#5e4322", "ledge": "#484950", "contact": "#77736a", "lampgreen": "#5fd06a", "lampoff": "#6d7f74", "cord": "#1a1a1b", "greyjack": "#b9b6ab",
           "drive": "#2b2c31", "drivelip": "#3a3b41", "ears": "#8a6a3e"}  # fmt: skip
 GLOSS = {"stripblack": "#0b0b0d", "button": "#121215"}
 
@@ -149,14 +149,14 @@ def keytop(w, h, spec, tone):
     u = PPM * ss
     im = art.Image.new("RGB", (round(w * u), round(h * u)), DARK if tone == "d" else LIGHT)
     d = art.ImageDraw.Draw(im)
-    ink = (226, 226, 222) if tone == "d" else (246, 245, 238)
-    lw = round(0.42 * u)
+    ink = (226, 226, 222) if tone == "d" else (255, 255, 252)
+    lw = round((0.42 if tone == "d" else 0.52) * u)
     for kind, x, y, s, v in spec:
         if kind == "t":  # value: string, or (string, width in mm)
             v, wide = v if isinstance(v, tuple) else (v, None)
-            f = face("reg" if tone == "d" else "light", s * u * 100 / -face("reg", 100).getbbox("H", anchor="ls")[1])
+            f = face("reg", s * u * 100 / -face("reg", 100).getbbox("H", anchor="ls")[1])
             m = art.Image.new("L", (round(f.getlength(v) + 0.4 * s * u), round(2.0 * s * u)), 0)
-            art.ImageDraw.Draw(m).text((m.width / 2, 1.5 * s * u), v, font=f, fill=255, anchor="ms", stroke_width=round(0.035 * u), stroke_fill=255)
+            art.ImageDraw.Draw(m).text((m.width / 2, 1.5 * s * u), v, font=f, fill=255, anchor="ms", stroke_width=round((0.035 if tone == "d" else 0.05) * u), stroke_fill=255)
             wide = wide * u * m.width / f.getlength(v) if wide else m.width * 1.16
             m = m.resize((max(1, round(wide)), m.height), art.Image.LANCZOS)
             im.paste(ink, (round(x * u - m.width / 2), round(y * u - 1.0 * s * u)), m)
@@ -230,8 +230,12 @@ def prints(a):
                 d.ellipse(((x - 1.9) * u, (y - 1.6) * u, (x + 1.9) * u, (y + 1.6) * u), fill=255)
 
     put("pierced", drawn(68.8, 40.5, 9, (9, 9, 10), pierced), 9)
-    put("slot1", relief(words([[("reg", "SLOT  1")]], 2.8, 16, PALE, 15.6), (34, 34, 38), (10, 10, 12), (92, 92, 98)), 16)
-    put("slot2", relief(words([[("reg", "SLOT  2")]], 2.8, 16, PALE, 15.6), (34, 34, 38), (10, 10, 12), (92, 92, 98)), 16)
+    for n in "12":  # embossed, in a thin embossed box
+        pic = art.Image.new("RGBA", (20 * 16, 7 * 16), (*PALE, 0))
+        t = words([[("reg", f"SLOT  {n}")]], 2.8, 16, PALE, 15.6)
+        pic.alpha_composite(t, ((pic.width - t.width) // 2, (pic.height - t.height) // 2))
+        art.ImageDraw.Draw(pic).rectangle((2, 2, pic.width - 4, pic.height - 4), outline=(*PALE, 255), width=4)
+        put("slot" + n, relief(pic, (34, 34, 38), (10, 10, 12), (104, 104, 110)), 16)
     cm.monitor_prints(put)
     at = art.Atlas(2048, 2048, pad=3)
     for name, pic, w, h in sorted(pics, key=lambda p: -p[1].height):

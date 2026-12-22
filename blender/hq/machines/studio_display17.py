@@ -26,7 +26,7 @@ RASTER = (325.0, 243.8)
 APEX, RADIUS = 2.6, 1250.0
 CABLE = (-36.0, 406.0, 176.0)  # the captive video cable leaves here, straight back
 
-SWATCH = {"sd_white": "#c1c7cb", "sd_edge": "#cfd4d8", "sd_graph": "#39434d", "sd_mask": "#0e0f11", "sd_leg": "#ccd1d3",
+SWATCH = {"sd_white": "#8e949f", "sd_edge": "#969ca8", "sd_graph": "#3a4552", "sd_mask": "#0e0f11", "sd_leg": "#9da2ad",
           "sd_pit": "#8f9496", "sd_cord": "#b8b9b0", "sd_ferrite": "#77797a", "sd_lamp": "#d6e3d2", "sd_black": "#16171a"}  # fmt: skip
 
 
@@ -36,12 +36,12 @@ SWATCH = {"sd_white": "#c1c7cb", "sd_edge": "#cfd4d8", "sd_graph": "#39434d", "s
 def sheets(put):
     """Opaque prints: a thin band of the ribbed bezel, stretched up and down, and the label strip of the rear."""
     k = 4.5
-    im = art.Image.new("RGB", (round(W * k), 24), (186, 193, 198))
+    im = art.Image.new("RGB", (round(W * k), 24), (131, 137, 149))
     d = art.ImageDraw.Draw(im)
     x = 0.0
     while x < W:
-        d.rectangle((x * k, 0, (x + 1.1) * k, 24), fill=(160, 168, 175))
-        d.line(((x + 1.1) * k + 1, 0, (x + 1.1) * k + 1, 24), fill=(204, 210, 214), width=2)
+        d.rectangle((x * k, 0, (x + 1.1) * k, 24), fill=(109, 115, 128))
+        d.line(((x + 1.1) * k + 1, 0, (x + 1.1) * k + 1, 24), fill=(151, 157, 169), width=2)
         x += 2.93
     put("sd_label", _label())
     put("sd_ribs", im)
@@ -93,15 +93,15 @@ def _power(d, n):
 
 
 def _vent(k=5):
-    """One vent row: a shallow pill with two lines of holes."""
-    w, h = 300, 13
+    """One vent row: a shallow pill with three lines of holes."""
+    w, h = 300, 19
     im = art.Image.new("RGBA", (w * k, h * k), (92, 106, 118, 0))
     d = art.ImageDraw.Draw(im)
     d.rounded_rectangle((k // 2, k // 2, w * k - k, h * k - k), h * k / 2, fill=(50, 60, 70, 255), outline=(108, 122, 134, 255), width=round(0.7 * k))
     for i in range(48):
-        for j in (0, 1):
-            x, y = (8 + i * 6.0 + j * 3.0) * k, (4.3 + j * 4.4) * k
-            r = 1.45 * k
+        for j in (0, 1, 2):
+            x, y = (8 + i * 6.0 + j % 2 * 3.0) * k, (4.5 + j * 5.0) * k
+            r = 1.6 * k
             d.ellipse((x - r, y - r, x + r, y + r), fill=(8, 9, 11, 255))
     return im
 
@@ -171,9 +171,9 @@ def display(m, arts):
     glass, edge = geo.crt_face(338, 254, RADIUS, APEX, CZ, RASTER, m["screen"], m["tube"], n=10, vert=0.0, corner=2.0)
     parts.append(edge)
 
-    def onto(p, way):
+    def onto(p, way, lift=0.55):
         hit = tree.ray_cast(Vector(p), Vector(way))
-        return hit[0] - Vector(way) * 0.55 if hit[0] else Vector(p)
+        return hit[0] - Vector(way) * lift if hit[0] else Vector(p)
 
     # nine vent rows on the top, arched, shorter towards the rear
     for i in range(9):
@@ -181,9 +181,9 @@ def display(m, arts):
 
         def at(u, v, y=y, half=half, i=i):
             x = 2 * u * half
-            return onto((x, y - 11 * v + (3 + 1.6 * i) * (2 * u) ** 2, 600), (0, 0, -1))
+            return onto((x, y - 17 * v + (3 + 1.6 * i) * (2 * u) ** 2, 600), (0, 0, -1), 1.3)
 
-        parts.append(geo.wrap_decal("d_vent", at, m["decal"], arts["sd_vent"][0], 12, 2))
+        parts.append(geo.wrap_decal("d_vent", at, m["decal"], arts["sd_vent"][0], 18, 2))
     # apples: both sides of the band, and the large one of the rear
     rect = arts["sd_apple"][0]
     for s in (-1, 1):

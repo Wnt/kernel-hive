@@ -43,8 +43,8 @@ def mouse(m, arts):
     geo.shade(top, math.radians(28))
     p.append(top)
     for x, y in ((-20.3, 35.1), (20.3, 35.1), (-21, -38.6), (21, -38.6)):
-        p.append(geo.cylinder("padrim", 6.9, 0.8, 1.6, "z", k, (x, y), 18))
-        p.append(geo.cylinder("pad", 6.1, 0, 1.6, "z", m["foot"], (x, y), 18))
+        p.append(geo.cylinder("padrim", 6.9, 0.8, 1.6, "z", k, (x, y), 15))
+        p.append(geo.cylinder("pad", 6.1, 0, 1.6, "z", m["foot"], (x, y), 15))
     p.append(cbm.plate(m, arts, "mouselabel", 51, 15, (0, 19.4, 1.14), (-1, 0, 0), (0, 1, 0)))
     p.append(mark(m, arts, "mousecover", 48.0, (0, -13.4, 1.12), (-1, 0, 0), (0, 1, 0)))
     p.append(geo.cylinder("ballwell", 8.4, 4.9, 5.2, "z", m["void"], (0, by), 16))
@@ -59,15 +59,15 @@ def plug1351(m):
     k = m["case"]
     p = [geo.loft("skirt", [geo.xz(cp.dee(18.2, 9.9), y) for y in (-4.0, 4.0)], m["steel"], False, False)]
     w, h = 33.0, 15.6
-    rows = [geo.xz(geo.rrect(a, b, 1.6, 2), y) for a, b, y in ((w - 1.6, h - 1.6, 2.4), (w, h, 3.2), (w, h, 24.0), (w - 1.5, h, 28.0), (w - 7, h - 0.6, 32.0), (w - 15, h - 2.4, 34.4))]
+    rows = [geo.xz(geo.rrect(a, b, 1.6, 2), y) for a, b, y in ((w - 1.6, h - 1.6, 2.4), (w, h, 3.2), (w, h, 28.6), (w - 1.6, h - 0.5, 30.6), (w - 5.5, h - 1.6, 32.0), (w - 11, h - 3, 32.6))]
     body = geo.loft("hood", rows, k)
     p.append(body)
     for i in range(7):
         y = 7.4 + i * 2.75
         half = 12.6 if i < 5 else (11.4, 8.8)[i - 5]
         p.append(geo.prism("rib", [(y - 0.8, h / 2 - 0.1), (y - 0.5, h / 2 + 0.7), (y + 0.5, h / 2 + 0.7), (y + 0.8, h / 2 - 0.1)], "x", -half, half, k))
-    p += cp.relief(k, 34, 22, 5.6, 3.6, 7)
-    return p, 56.0
+    p += cp.relief(k, 32.2, 22, 5.6, 3.6, 7)
+    return p, 54.2
 
 
 def cables(m, c, mon, drv, mou, yaw):
@@ -83,8 +83,8 @@ def cables(m, c, mon, drv, mou, yaw):
     dx, dz = drv[0] + c1571.SERIAL[0][0], c1571.SERIAL[0][1]
     dy = drv[1] + c1571.B
     p += cbm.din_plug({**m, "cable": m["plug"]}, x, rear - 2.3, z) + cbm.din_plug({**m, "cable": m["plug"]}, dx, dy, dz)
-    p.append(geo.tube("serial", [(x, rear + 30, z), (x + 3, rear + 38, 14), (x + 36, rear + 46, 3.2), (c[0] + 190, rear + 42, 3.2), (drv[0] - 130, rear + 70, 3.2), (drv[0] - 126, dy - 40, 3.2),
-                                 (drv[0] - 90, dy + 48, 3.2), (dx - 40, dy + 78, 3.2), (dx - 4, dy + 60, 11), (dx, dy + 40, dz - 1), (dx, dy + 30, dz)], 3.0, m["plug"], 7, 6))  # fmt: skip
+    p.append(geo.tube("serial", [(x, rear + 30, z), (x + 3, rear + 38, 14), (x + 36, rear + 46, 3.2), (c[0] + 150, rear + 46, 3.2), (c[0] + 190, rear + 66, 3.2), (c[0] + 206, rear + 110, 3.2), (c[0] + 208, dy - 40, 3.2),
+                                 (c[0] + 236, dy + 30, 10.4), (drv[0] - 70, dy + 62, 3.4), (dx - 40, dy + 78, 3.2), (dx - 4, dy + 60, 11), (dx, dy + 40, dz - 1), (dx, dy + 30, dz)], 3.0, m["plug"], 7, 4))  # fmt: skip
     # RGBI: DE-9 at the computer, 8-pin DIN at socket 1 of the monitor
     x, z = c[0] + cp.RGBI[0], cp.RGBI[1]
     q, end = cp.de9_hood(m, m["plug"])
@@ -104,14 +104,16 @@ def cables(m, c, mon, drv, mou, yaw):
     p += cp.turn(q, y, z, px)
     th = math.radians(yaw)
     tip = (mou[0] - math.sin(th) * (L2 + 12), mou[1] + math.cos(th) * (L2 + 12))
-    p.append(geo.tube("mlead", [(px + end - 3, y, z), (px + end + 6, y + 0.4, z - 1.5), (px + end + 30, y + 10, 3), (px + end + 42, y + 42, 2.4), (tip[0] + 26, tip[1] + 40, 2.4), (tip[0] + 6, tip[1] + 26, 5), (tip[0] - math.sin(th) * 4, tip[1] + 5, 10),
-                                (tip[0] + math.sin(th) * 3, tip[1] - 3, 10.2)], 2.3, m["case"], 7, 4))  # fmt: skip
+    # one open loop: out to the right, over behind the mouse, back down into its nose
+    s0, c0 = math.sin(th), math.cos(th)
+    p.append(geo.tube("mlead", [(px + end - 3, y, z), (px + end + 5, y + 1, z - 1), (px + end + 19, y + 11, 6), (px + end + 28, y + 34, 2.4), (px + end + 46, y + 60, 2.4), (tip[0] - 6, tip[1] + 62, 2.4), (tip[0] + 8 - s0 * 40, tip[1] + 40, 2.4),
+                                (tip[0] - s0 * 14, tip[1] + c0 * 14, 7), (tip[0] - s0 * 3, tip[1] + c0 * 3, 10), (tip[0] + s0 * 4, tip[1] - c0 * 4, 10.2)], 2.3, m["case"], 7, 5))  # fmt: skip
     # power: square plug of the computer's supply, moulded mains plug of the drive, the monitor's fixed lead
     y, z, px = c[1] + 122.6, 18.8, c[0] + cc.PANEL - 1.2
     pw = [geo.box("pplug", (15.6, 7, 15.0), (0, 1, -7.5), m["black"], 0.6, 1), geo.loft("pgrip", [geo.xz(geo.rrect(a, b, 2, 3), q) for a, b, q in ((18.6, 18, 3.4), (19.4, 18.8, 4.4), (19.4, 18.8, 24), (12, 12, 31))], m["black"])]
     pw += cp.relief(m["black"], 30, 12, 5.0, 4.0, 4)
     p += cp.turn(pw, y, z, px)
-    p.append(geo.tube("pc", [(px + 40, y, z), (px + 47, y + 5, z - 3), (px + 50, y + 40, 4), (px + 42, y + 100, 3.6), (px + 36, dy - 60, 3.6), (px + 40, dy + 130, 3.6)], 3.4, m["black"], 7, 4))
+    p.append(geo.tube("pc", [(px + 40, y, z), (px + 47, y + 5, z - 3), (px + 50, y + 40, 4), (px + 46, y + 100, 3.6), (px + 42, dy - 110, 3.6), (px + 44, dy - 28, 3.4), (px + 44, dy + 40, 3.4), (px + 48, dy + 150, 3.6)], 3.4, m["black"], 7, 3))
     ix, iz = drv[0] + 75.8, 48.0
     p.append(geo.box("iecplug", (24.4, 20, 15.0), (ix, dy + 10, iz - 7.5), m["black"], 1.6, 2))
     p.append(geo.box("iecgrip", (27, 20, 18), (ix, dy + 14, iz - 9), m["black"], 2.4, 2))

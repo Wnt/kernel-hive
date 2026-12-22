@@ -73,6 +73,10 @@ def _dash_arrow(way):
     return fn
 
 
+def _bar(d, x, y, s, ink):
+    d.line((x + s * 0.04, y, x, y + s), fill=ink, width=max(1, round(s * 0.11)))
+
+
 def _fwd_delete(d, x, y, s, ink):
     w = max(1, round(s * 0.07))
     q = [(0, 0.2), (0.68, 0.2), (1, 0.5), (0.68, 0.8), (0, 0.8), (0, 0.2), (0.3, 0.2)]
@@ -111,7 +115,7 @@ def keys():
     nums = "~` !1 @2 #3 $4 %5 ^6 &7 *8 (9 )0 \u2014- +=".split()
     add(0, 1, [*[(1, two(c[0], c[1])) for c in nums], (2, word("delete"))], row=1)
     qwe = [(1, let(c)) for c in "QWERTYUIOP"]
-    add(0, 2, [(1.5, word("tab")), *qwe, (1, two("{", "[")), (1, two("}", "]")), (1.5, two("|", "\\"))], row=2)
+    add(0, 2, [(1.5, word("tab")), *qwe, (1, two("{", "[")), (1, two("}", "]")), (1.5, [("fn", 2.6, 1.6, 3.6, _bar), (t, 1.7, 12.0, 3.9, "\\")])], row=2)
     asd = [(1, let(c)) for c in "ASDFGHJKL"]
     add(0, 3, [(1.5, word("caps lock")), (0.25, None), *asd, (1, two(":", ";")), (1, two('"', "'")), (2.25, word("return"))], row=3)
     zxc = [(1, let(c)) for c in "ZXCVBNM"]
@@ -179,6 +183,31 @@ def _marks(k=26):
     return im
 
 
+def _kprint(side, k=15):
+    """Small print at either end of the label strip under the keyboard (no serial number)."""
+    im = art.Image.new("RGBA", (66 * k, 14 * k), (150, 154, 157, 0))
+    ink = (140, 144, 147)
+
+    def t(s, x, y, h=1.5, right=False, spec="Nimbus Sans"):
+        p = art.text(s, spec, round(h * k), ink, 0)
+        im.alpha_composite(p, (round(x * k) - (p.width if right else 0), round(y * k)))
+
+    if side == "l":
+        rows = [(1.0, "Designed by Apple in California"), (3.8, "This product complies with the requirements of European Directives"), (5.8, "73/23/EEC and 89/336/EEC."),
+                (8.6, "Complies with the Canadian ICES-003 Class B specifications."), (11.4, "\u00a9 2000 Apple Computer, Inc. All rights reserved.")]  # fmt: skip
+        for y, s in rows:
+            t(s, 65, y, 1.75, True)
+        return im
+    for y, s in ((1.4, "Assembled in Malaysia"), (3.4, "Model Number: M7803"), (5.4, "Rated 5V DC, 200mA max")):
+        t(s, 2, y, 1.7)
+    t("CE", 27, 1.2, 4.4, spec="Nimbus Sans:bold")
+    t("FC", 27, 6.6, 4.0, spec="Nimbus Sans:bold")
+    t("Tested to comply", 34, 7.0, 1.1)
+    t("with FCC standards", 34, 8.6, 1.1)
+    t("FOR HOME OR OFFICE USE", 27, 11.2, 1.3)
+    return im
+
+
 def prints(put):
     """Apples and the wording of the undersides, into the machine's decal atlas."""
     for name, n, c in (("pro_white", 260, (214, 218, 222)), ("pro_grey", 220, (168, 172, 174)), ("pro_blue", 420, (78, 104, 130))):
@@ -186,6 +215,8 @@ def prints(put):
         im.putalpha(apple_art.apple_mask(n))
         put(name, im)
     put("pro_marks", _marks())
+    put("pro_kl", _kprint("l"))
+    put("pro_kr", _kprint("r"))
     put("pro_kname", art.text("Pro Keyboard", SERIF, 90, (170, 173, 176), squeeze=0.86))
     put("pro_mname", art.text("Pro Mouse", SERIF, 90, (226, 228, 228), squeeze=0.86))
 
@@ -254,8 +285,8 @@ def keyboard(m, arts):
         parts.append(glaze(geo.cylinder("k_barend", 5.6, a, b, "x", m["clear"], (by, 9.4), 14), 0.35, 0.8, 200))
         a, b = sorted((s * 152, s * 182.5))
         parts.append(geo.cylinder("k_hub", 4.0, a, b, "x", m["k_white"], (by, 9.4), 10))
-        parts.append(geo.cylinder("k_screw", 2.4, 12.6, 14.8, "z", m["steel"], (s * 160, ny + 7.5), 12))
-        parts.append(geo.cylinder("k_hex", 1.0, 14.7, 14.9, "z", m["k_dark"], (s * 160, ny + 7.5), 6))
+        parts.append(geo.cylinder("k_screw", 2.6, 12.6, 15.2, "z", m["k_silver"], (s * 160, ny + 7.5), 12))
+        parts.append(geo.cylinder("k_hex", 1.0, 15.1, 15.3, "z", m["k_dark"], (s * 160, ny + 7.5), 6))
         px = s * 171.0  # USB socket in the flank of the neck
         parts.append(geo.box("k_usb", (4, 13.4, 6.0), (px, ny + 8.9, 6.4), m["steel"], 0.5, 1))
         parts.append(geo.box("k_usbin", (4.1, 12.0, 4.6), (px + s * 0.06, ny + 8.9, 7.1), m["k_dark"], 0))
@@ -263,7 +294,7 @@ def keyboard(m, arts):
     parts.append(_mark(m, arts, "pro_grey", 9.5, (0, ny + 7.6, 14.75), (1, 0, 0), (0, 1, 0)))
     # caps, and the flat fillers of the function row and beside caps lock
     sculpt = {0: (1.6, 4), 1: (1.2, 4), 2: (0.4, 2), 3: (0.0, 0), 4: (0.2, -3)}
-    caps = kb.caps("caps_pro", ks, {"a": m["prokey"]}, arts["prokey"]["white"], TOPCUT, 10.8, 0.9, sculpt=sculpt, fine=True, seg=1, skirt=False)
+    caps = kb.caps("caps_pro", ks, {"a": m["prokey"]}, arts["prokey"]["white"], TOPCUT, 10.8, 0.9, sculpt=sculpt, fine=True, seg=1, plain=True)
     parts.append(geo.move(caps, (0, 0, 10.0)))
     for i in range(3):
         cx = KX + (1 + 4 * i + BLANK * (i + 0.5)) * u
@@ -278,6 +309,7 @@ def keyboard(m, arts):
     parts.append(geo.prism("k_tray", geo.rrect(182, 15, 7.4, 4, 0, 51), "z", 0.3, 0.7, m["k_label"]))
     parts.append(geo.box("k_plate2", (44, 5, 0.3), (0, 45.6, 0.1), m["k_silver"], 0))
     parts += [_mark(m, arts, "pro_grey", 5.0, (0, 56.2, 0.24), *dn), _mark(m, arts, "pro_kname", 3.0, (0, 51.6, 0.24), *dn)]
+    parts += [_mark(m, arts, "pro_kl", 12.5, (52, 51.4, 0.24), *dn), _mark(m, arts, "pro_kr", 12.5, (-52, 51.4, 0.24), *dn)]
     parts.append(geo.cylinder("k_grommet", 4.2, CORD[1] - 5, CORD[1] + 5, "y", m["k_cord"], (0, CORD[2]), 12))
     return parts
 
@@ -286,8 +318,8 @@ ML, MW = 111.0, 62.0
 MOUSE_CORD = (0.0, ML / 2 + 1.0, 9.5)
 
 
-def _oval(w, ln, z, n=32, p=2.9):
-    """Plan of the mouse: nearly a stadium."""
+def _oval(w, ln, z, n=34, p=2.45):
+    """Plan of the mouse: a rounded ellipse."""
     out = []
     for i in range(n):
         c, s = math.cos(2 * math.pi * i / n), math.sin(2 * math.pi * i / n)
@@ -297,8 +329,18 @@ def _oval(w, ln, z, n=32, p=2.9):
     return out
 
 
-SHELL = [(57, 106, 1.8), (61, 110, 5), (MW, ML, 9), (61.5, 110.4, 14), (59, 107.5, 19), (54, 101.5, 24), (45, 90, 28.6), (32, 71, 32), (15, 40, 34)]
-CORE = [(50, 97, 2.6), (51.5, 98.5, 7), (51.5, 98.5, 13), (49, 95.5, 18), (43.5, 88, 22.5), (34, 74, 26.2), (20, 50, 28.8), (7, 22, 29.8)]
+def _egg(foot, w, ln, zw, h, rings=8):
+    """Sections of an egg: `foot` below, widest at zw, then a full round dome up to h."""
+    out = list(foot)
+    for i in range(rings):
+        t = math.pi / 2 * i / (rings - 0.35)
+        k = math.cos(t) ** (2 / 2.4)
+        out.append((w * k, ln * k, zw + (h - zw) * math.sin(t) ** (2 / 2.25)))
+    return out
+
+
+SHELL = _egg([(56, 104, 1.8), (60.4, 109, 5.5)], MW, ML, 11.0, 36.5)
+CORE = _egg([(49, 92.4, 2.6)], 49.5, 93.0, 8.0, 28.0, 7)
 
 
 def mouse(m, arts):
@@ -306,10 +348,9 @@ def mouse(m, arts):
     skin = geo.loft("m_clear", [_oval(*r) for r in SHELL], m["mclear"], False, True)
     geo.shade(skin, math.radians(80))
     lay = pl.layer(skin.data, "art").data
-    for p in skin.data.polygons:  # thin seen from above, dense where the wall stands up
-        k = 0.05 + 0.3 * (1 - abs(p.normal.z)) ** 1.5
-        for li in p.loop_indices:
-            lay[li].uv = (k, 0.5)
+    for lp in skin.data.loops:  # thin on top, dense where the wall stands up; by corner, so no bands
+        nz = skin.data.vertices[lp.vertex_index].normal.z
+        lay[lp.index].uv = (0.12 + 0.6 * (1 - abs(nz)) ** 1.3, 0.5)
     core = geo.loft("m_black", [_oval(*r) for r in CORE], m["gloss"], False, True)
     geo.shade(core, math.radians(80))
     parts = [core, skin]
@@ -317,18 +358,18 @@ def mouse(m, arts):
         o = []
         for r, dx in ((1.0, 0.0), (0.94, 0.7), (0.86, 0.8)):
             pts = [(12.5 * r * math.cos(math.pi * i / 10), 3.2 + 11.5 * r * math.sin(math.pi * i / 10)) for i in range(11)]
-            o.append([(s * (MW / 2 - 0.15 + dx - 0.045 * abs(z - 9) ** 1.6 * 0.4), 17 + a, z) for a, z in pts])
+            o.append([(s * (MW / 2 - 1.0 + dx - 0.045 * abs(z - 9) ** 1.6 * 0.4), 17 + a, z) for a, z in pts])
         parts.append(glaze(geo.loft("m_grip", o, m["mclear"]), 0.2, 0.6, 14))
-    foot = [_oval(48, 97, 0), _oval(48, 97, 2.6), _oval(41, 90, 2.6), _oval(41, 90, 0)]
+    foot = [_oval(46, 92, 0), _oval(46, 92, 2.6), _oval(39, 85, 2.6), _oval(39, 85, 0)]
     parts.append(geo.loft("m_foot", foot, m["k_white"], closed=True))
-    parts.append(geo.loft("m_base", [_oval(50.5, 98.5, 1.4), _oval(51.5, 99.5, 3.4)], m["k_dark"]))
+    parts.append(geo.loft("m_base", [_oval(47, 90.5, 1.4), _oval(48.4, 92, 3.0)], m["k_dark"]))
     parts.append(geo.cylinder("m_lens", 15, 0.9, 1.5, "z", m["k_silver"], (0, 4), 24))
     parts.append(geo.cylinder("m_lens", 9.5, 0.7, 1.0, "z", m["k_label"], (0, 4), 20))
     parts.append(geo.box("m_eye", (5.5, 13, 0.4), (0, 4, 0.4), m["k_dark"], 0.2, 1))
     dn = ((-1, 0, 0), (0, 1, 0))  # read with the cord away from you
     parts += [_mark(m, arts, "pro_white", 8.6, (0, 33, 1.3), *dn), _mark(m, arts, "pro_mname", 4.4, (0, 25, 1.3), *dn)]
     parts.append(_mark(m, arts, "pro_marks", 17, (0, -26, 1.3), *dn))
-    parts.append(_mark(m, arts, "pro_white", 11.5, (0, -11, 29.95), (1, 0, 0), (0, 1, 0)))
+    parts.append(_mark(m, arts, "pro_white", 11.5, (0, -11, 28.35), (1, 0, 0), (0, 1, 0)))
     parts.append(geo.cylinder("m_relief", 2.6, ML / 2 - 6, ML / 2 + 1.5, "y", m["k_cord"], (0, 9.5), 10))
     return parts
 

@@ -7,7 +7,9 @@ the common origin (middle of the footprint). Every size has a row in apple2e.sou
 import math
 from bisect import bisect
 
+import commodore
 import geo
+import pipeline as pl
 from machines import place
 
 try:
@@ -91,21 +93,45 @@ def body(name, mat, i=0.0, stations=STATIONS):
     return geo.loft(name, loops, mat)
 
 
-def shell(m):
+def field(x, y, w=336.0, h=97.0, r=9.0, cy=70.4):
+    """Distance from the outline of the sunken keyboard field, seen from above."""
+    a, b = abs(x) - w / 2 + r, abs(y - cy) - h / 2 + r
+    return math.hypot(max(a, 0), max(b, 0)) + min(max(a, b), 0) - r
+
+
+def shade_slots(ob, mat, rect):
+    """Spread the printed gradient over the slot walls, light at the outer skin and dark at the inner one."""
+    me, (u0, v0, u1, v1) = ob.data, rect
+    lay = pl.layer(me, "art").data
+    for f in me.polygons:
+        if me.materials[f.material_index] is not mat:
+            continue
+        for li in f.loop_indices:
+            x, y, z = me.vertices[me.loops[li].vertex_index].co
+            _, (xe, ze), (xf, zf), (xt, zt) = section(y)
+            roof = zf + (zt - zf) * min(max((xf - abs(x)) / max(xf - xt, 0.1), 0), 1)  # skin above this point
+            side = xe + (section(y)[0][0] - xe) * min(max((ze - z) / max(ze - FLOOR, 1), 0), 1)
+            deep = min(side - abs(x), (roof - z) * 0.9)
+            u = 0.04 + 0.92 * min(max(deep / WALL, 0), 1)
+            lay[li].uv = (u0 + (u1 - u0) * u, (v0 + v1) / 2)
+
+
+def shell(m, arts):
     """(upper shell, lid): one hollow wedge, sawn along the lid's seams."""
     c, d = m["case"], m["void"]
     ob = body("shell", c)
     geo.bevel(ob, 1.2, 2, 16)
     inner = [WALL, 6, 8.4, 11.4, 14, 40, BEND, 100, 124, 131, 142, 161.7, 166.3, 170, 174, 180.4, 184, 240, 340, 434, 441, DEPTH - 3.4]
     # sunken field round the keyboard and the shallow one on top, both before the inside is taken out
-    sunk = geo.rrect(336, 97, 8, 5, 0, 70.4)
-    geo.cut(ob, [geo.loft("s", [geo.xy(sunk, lambda x, y: deck(y) - 1.2), geo.xy(sunk, 130)], None)], c)
+    low, high = geo.rrect(333, 94, 7.5, 5, 0, 70.4), geo.rrect(339, 100, 10.5, 5, 0, 70.4)  # a sloping step, 3 mm wide
+    geo.cut(ob, [geo.loft("s", [geo.xy(low, lambda x, y: deck(y) - 1.6), geo.xy(high, lambda x, y: deck(y) + 0.02), geo.xy(high, 130)], None)], c)
 
     def top(x, y):
         return lerp(TOP, y) - 1.3
 
-    field = geo.rrect(334, 167, 8, 5, 0, 341.5)
-    geo.cut(ob, [geo.loft("s", [geo.xy(field, top), geo.xy(field, 140)], None)], c)
+    upper = geo.rrect(334, 167, 8, 5, 0, 341.5)
+    geo.cut(ob, [geo.loft("s", [geo.xy(upper, top), geo.xy(upper, 140)], None)], c)
+    commodore.paint(ob, m["step"], lambda q: abs(field(q.center.x, q.center.y)) < 0.8 and abs(q.center.z - deck(q.center.y) + 0.8) < 0.6)
     geo.cut(ob, [body("s", None, WALL, inner)], c)
     x0, x1, y0, y1 = CUT
     geo.cut(ob, [geo.prism("s", geo.rrect(x1 - x0, y1 - y0, 0.8, 2, 0, (y0 + y1) / 2), "z", 44, 140, None)], c)
@@ -115,7 +141,8 @@ def shell(m):
         for k, y in enumerate(SLOTS):
             low = 50 + 24 * k / 17
             cutters.append(geo.prism("s", geo.rrect(4.4, 130 - low, 2.1, 3, y, (130 + low) / 2), "x", s * 177.2, s * 205, None))
-        geo.cut(ob, cutters, c)
+        geo.cut(ob, cutters, m["deep"])
+    shade_slots(ob, m["deep"], arts["slotwall"][0])
     # the open rear: two corner posts and the lid's band stay
     geo.cut(ob, [geo.box("s", (303, 60, 110), (0, 460, -26.4), None, 0)], c)
     # lid: outside its seams, inside them
@@ -145,7 +172,10 @@ def shell(m):
         out.append(tab)
     under = [(143.5, 58), (143.5, 77), (163, 79), (168, 86), (240, 102), (430, 102), (430, 58)]
     fill = [geo.prism("fill_top", under, "x", -165, 165, d)]
-    fill += [geo.box("fill_vent", (1, 192, 90), (s * 176, 345, 12), d, 0) for s in (-1, 1)]
+    side = [(249, 12), (441.5, 12), (441.5, 84), (446.5, 84), (446.5, 102), (440.5, 109), (249, 106.6)]  # up to the roof and the rear wall
+    fill += [geo.prism("fill_vent", side, "x", *sorted((s * 175.5, s * 176.5)), d) for s in (-1, 1)]
+    post = [(176, 12), (191.6, 12), (191.6, 45), (188.9, 101.2), (183.5, 108.6), (176, 109.2)]  # closes the corner post behind the last slot
+    fill += [geo.prism("fill_post", [(s * x, z) for x, z in post], "y", 439.4, 440.2, d) for s in (-1, 1)]
     return [ob], out, fill
 
 

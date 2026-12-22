@@ -42,7 +42,17 @@ def drive(m, arts):
     for sx in (-1, 1):
         for y in (-150, 150):
             p.append(geo.cylinder("foot", 7, 0, 5, "z", m["rubber"], (sx * 78, y), 14))
-    return [*p, shell, tray]
+    return [*p, *vents(m), shell, tray]
+
+
+def vents(m):
+    """Underside: 20 and 21 rows of three slots, drawn as dark strips."""
+    rows, z, p = [148 - 6.9 * i for i in range(20)] + [-8 - 7.0 * i for i in range(21)], 3.2, []
+    for y in rows:
+        for x in (-50.4, 0, 50.4):
+            p.append(geo.face("vent", [Vector((x + a, y + b, z - 0.06)) for a, b in ((-22, -1.25), (22, -1.25), (22, 1.25), (-22, 1.25))], (0, 0, -1), m["void"]))
+    p.append(geo.cylinder("knob", 9.6, z - 1.0, z + 1, "z", m["ramp"], (0, 3.5), 18, 0))
+    return p
 
 
 def front(m, arts, hull):
@@ -64,12 +74,12 @@ def front(m, arts, hull):
         return [(y0 - 1, za), (y0 - 1, zb), (y0 + d, zb), (y0 + d, za)]
 
     mouth = [(y0 - 1, slot + 4.6), (y0 + 2.4, slot + 4.6), (y0 + 2.4, slot - 0.6), (y0 - 0.02, slot - 4.6), (y0 - 1, slot - 4.6)]
-    carve(6, 25, mouth)
-    carve(109.9, 143, mouth)
+    carve(6, 25, mouth, "ramp")
+    carve(109.9, 143, mouth, "ramp")
     carve(25.3, 68.2, sunk(1.3, z0 + 4.6, slot + 0.5))
     carve(25.4, 68.1, sunk(3.4, slot + 1.6, slot + 6.6))
     carve(25.5, 43.0, sunk(7.0, slot + 1.5, z0 + 39.7))
-    carve(68.5, 109.6, [(y0 - 1, slot + 1), (y0 + 13, slot + 1), (y0 + 13, slot - 2), (y0 - 0.02, z0 + 4.6), (y0 - 1, z0 + 4.6)])
+    carve(68.5, 109.6, [(y0 - 1, slot + 1), (y0 + 13, slot + 1), (y0 + 13, slot - 2), (y0 - 0.02, z0 + 4.6), (y0 - 1, z0 + 4.6)], "ramp")
     carve(68.6, 109.5, sunk(14, slot + 0.5, z0 + 40), "dark")
     carve(6.5, 142.5, [(y0 - 2, slot - 1.3), (y0 - 2, slot + 1.3), (y0 + 14.5, slot + 1.3), (y0 + 14.5, slot - 1.3)], "void")
     geo.shade(face, math.radians(28))
@@ -181,7 +191,7 @@ def lead(m, at, dr, rest):
     a = Vector(at) + Vector(LEAD)
     b = Vector(dr) + Vector(OUTLET)
     pts = [a + Vector((0, 1, 0)), a + Vector((0, 14, -1)), *rest, b + Vector((0, 42, -14)), b + Vector((0, 26, -2)), b + Vector((0, 10, 0))]
-    return [geo.tube("lead1551", pts, 3.5, m["cable"], 8, 7)]
+    return [geo.tube("lead1551", pts, 3.5, m["cable"], 8, 6)]
 
 
 def far(m):

@@ -71,8 +71,15 @@ def phono_plug(m):
     geo.cut(skirt, [geo.box("t", (1.0, 7.0, 12), (0, -4.5, -6), None, 0)], m["nickel"])
     geo.cut(skirt, [geo.box("t", (12, 7.0, 1.0), (0, -4.5, -0.5), None, 0)], m["nickel"])
     p = [skirt, geo.cylinder("flange", 4.9, 2.4, 3.4, "y", m["nickel"], (0, 0), 18)]
-    p.append(geo.loft("grip", [circle(r, y, 16) for r, y in ((4.9, 3.4), (5.3, 3.9), (5.3, 17.5), (4.7, 19.4), (3.0, 20.0), (2.4, PHONO_END))], m["lead"]))
+    p.append(geo.loft("grip", [circle(r, y, 16) for r, y in ((5.5, 3.4), (6.0, 3.9), (6.0, 16.0), (5.2, 18.6), (3.6, 19.4), (2.4, PHONO_END))], m["case"]))
     return p + [geo.cylinder("rib", 4.1 - i * 0.22, 20.8 + i * 2.5, 22.2 + i * 2.5, "y", m["lead"], (0, 0), 14) for i in range(4)]
+
+
+def aerial_plug(m):
+    """Coaxial plug of the computer's own lead: bare metal collar, grained grip, ribs at its neck only."""
+    p = [geo.cylinder("nose", 4.6, -5.5, 5.0, "y", m["nickel"], (0, 0), 18)]
+    p.append(geo.loft("grip", [circle(r, y, 18) for r, y in ((5.9, 4.2), (6.4, 4.7), (6.4, 15.5), (5.4, 19.5), (3.8, 20.4), (2.6, tv.PLUG_END))], m["case"]))
+    return p + [geo.cylinder("rib", 4.3 - i * 0.22, 21.4 + i * 2.7, 23.0 + i * 2.7, "y", m["lead"], (0, 0), 14) for i in range(4)]
 
 
 def jack_plug(m):
@@ -84,51 +91,56 @@ def jack_plug(m):
 
 # --- power supply ---------------------------------------------------------------------------------
 
-PW, PD = 64.0, 89.0
-TW, TD = 59.5, 84.5  # its top
-PSU_DC, PSU_AC = (PW / 2 - 1.2, -PD / 2 + 14.0, 10.0), (-3.5, PD / 2 - 1.2, 14.0)
-
-
-PSU_RISE = 0.1
+# Sizes from a camera fitted to five video frames, tied to the 84.5 mm of the top: zx81.sources.md
+TW, TD = 59.2, 84.5  # its top
+PW, PD, PZ = 67.0, 97.2, 20.5  # the ridge round its waist, where the two halves meet, and its height
+BW, BD = 59.2, 86.2  # its underside
+PSU_H, PSU_RISE = 56.8, 0.37
+PSU_DC, PSU_AC = (PW / 2 - 1.8, -34.6, 17.4), (0.0, PD / 2 - 1.6, 17.0)
 
 
 def psu_top(y):
     """Flat, then one soft bend and a straight rise to the marked end."""
-    d, w = y - 17.0, 6.0
-    return 44.2 + PSU_RISE * (max(d, 0) if abs(d) >= w else (d + w) ** 2 / (4 * w))
+    d, w = y - 17.0, 9.0
+    return PSU_H + PSU_RISE * (max(d, 0) if abs(d) >= w else (d + w) ** 2 / (4 * w))
 
 
 def supply(m, arts):
-    """UK 700; the end with the mark is the rear (+y), the 9 V lead leaves on the right near the front."""
+    """UK 700; the end with the mark is the rear (+y). Its walls widen down to the ridge and narrow again below it; the 9 V lead
+    leaves plain through a square opening under the ridge on the right near the front, the mains lead under it in the middle of the rear."""
     a, b = TD / 2, PD / 2
-    sec = lambda yt, yl, arc=None: case.section(yt, psu_top(yt), yl, 3.0, 2.0, None, PW / 2, (PW - TW) / 2, PW / 2 - 3, arc=arc)  # noqa: E731
+    sec = lambda yt, yl, arc=None: case.section(yt, psu_top(yt), yl, PZ, 2.0, None, PW / 2, (PW - TW) / 2, PW / 2 - 6.0, arc=arc)  # noqa: E731
     ends = case.rounded_end(2.5, 2.0)
     loops = [sec(v - a, v - b, arc) for v, arc in ends]
-    loops += [sec(y, y * b / a) for y in (11, 13, 15, 17, 19, 21, 23)]
+    loops += [sec(y, y * b / a) for y in (7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27)]
     loops += [sec(a - v, b - v, arc) for v, arc in reversed(ends)]
     body = geo.loft("psu", loops, m["case"])
     geo.shade(body, math.radians(40))
-    p = [case.soften(body), geo.box("psubase", (PW - 2.4, PD - 2.4, 2.6), (0, 0, 0.6), m["case"], 0.6, 2)]
+    low = [(PW, PD, 2.5, PZ - 0.15), (BW + 0.4, BD + 0.6, 2.5, 1.0), (BW - 0.4, BD - 0.2, 2.2, 0.3), (BW - 2.0, BD - 2.0, 1.6, 0.0)]
+    base = geo.loft("psubase", [geo.xy(geo.rrect(w, d, r, 4), z) for w, d, r, z in reversed(low)], m["case"])
+    x, y, z = PSU_DC
+    geo.cut(base, [geo.box("t", (9.0, 7.0, 7.0), (x, y, PZ - 5.8), None, 0)], m["void"])
+    geo.shade(base, math.radians(40))
+    p = [case.soften(body), case.soften(base)]
     ox, oy = -30.0, -TD / 2  # corner the marks were measured from
     on = lambda y: psu_top(y) + 0.18  # noqa: E731
-    p.append(case.rim_line(m, arts, 48.6, (ox + 4.5, oy + 74.3, psu_top(oy + 74.3) + 0.06), (0, 1, PSU_RISE)))
-    p.append(case.raised("psusinclair", arts["sinclair_psu"], (ox + 4.5, oy + 74.3, on), 0.6, m["case"], m["case"]))
-    p.append(case.raised("psutext", arts["psutext"], (ox + 5.2, oy + 67.4, on), 0.5, m["red"], m["red"], 0.05))
-    for i in range(12):  # slots in the end wall
-        z = 30.0
-        p.append(geo.box("slit", (1.5, 0.3, 0.6), (-23.5 + 4.27 * i, -PD / 2 + (PD - TD) / 2 * (z - 3) / 41.2 + 0.12, z), m["void"], 0))
-    p.append(rounded(m, arts, "psulabel", 28.4, 22.0, 0.8, (ox + 42.0, oy + 15.2, 44.26), (1, 0, 0), (0, 1, 0)))
-    x, y, z = PSU_DC
-    p += [geo.cylinder("relief", 3.5 - i * 0.28, x + i * 2.6, x + 1.7 + i * 2.6, "x", m["lead"], (y, z), 12) for i in range(5)]
-    p.append(geo.cylinder("relief", 1.9, x, x + 14, "x", m["lead"], (y, z), 10))
+    flat = 1 / math.hypot(1, PSU_RISE)  # the marks keep their height along the slope
+    lay = lambda loops_: [[(x, y * flat) for x, y in q] for q in loops_]  # noqa: E731
+    p.append(case.rim_line(m, arts, 48.6, (ox + 5.2, oy + 74.4, psu_top(oy + 74.4) + 0.07), (0, 1, PSU_RISE)))
+    p.append(case.raised("psusinclair", lay(arts["sinclair_psu"]), (ox + 5.2, oy + 74.4, on), 0.6, m["case"], m["case"]))
+    p.append(case.raised("psutext", lay(arts["psutext"]), (ox + 5.5, oy + 67.3, on), 0.5, m["red"], m["red"], 0.05))
+    p.append(rounded(m, arts, "psulabel", 28.4, 22.0, 0.8, (ox + 42.0, oy + 13.6, PSU_H + 0.06), (1, 0, 0), (0, 1, 0)))
     x, y, z = PSU_AC
-    p += [geo.cylinder("relief", 4.8 - i * 0.24, y + i * 3.3, y + 2.2 + i * 3.3, "y", m["lead"], (x, z), 14) for i in range(6)]
-    p.append(geo.cylinder("relief", 3.5, y, y + 20.5, "y", m["lead"], (x, z), 12))
+    p += [geo.cylinder("relief", 4.4 - i * 0.2, y + i * 3.3, y + 2.2 + i * 3.3, "y", m["lead"], (x, z), 14) for i in range(6)]
+    p.append(geo.cylinder("relief", 3.3, y, y + 20.5, "y", m["lead"], (x, z), 12))
     return p
 
 
 def far_psu(m):
-    return [geo.loft("f", [geo.xy(geo.rrect(w, d, 2, 1), z) for w, d, z in ((PW - 2, PD - 2, 0.6), (PW, PD, 4), (TW, TD, 46))], m["case"])]
+    a, b = TD / 2, PD / 2
+    sec = lambda y, yl: case.section(y, psu_top(y), yl, PZ, 1.0, None, PW / 2, (PW - TW) / 2, PW / 2 - 3, n=1)  # noqa: E731
+    top = geo.loft("f", [sec(-a, -b), sec(9, 9), sec(17, 17), sec(25, 25), sec(a, b)], m["case"])
+    return [top, geo.loft("f", [geo.xy(geo.rrect(w, d, 2, 1), z) for w, d, z in ((BW, BD, 0), (PW, PD, PZ))], m["case"])]
 
 
 # --- leads ----------------------------------------------------------------------------------------
@@ -167,7 +179,7 @@ def cables(m, at_pc, at_tv, at_psu):
     p = turned(phono_plug(m), (x, y, z))
     (ax, ay, az), _ = tv.AERIAL
     ax, ay, az = ax + at_tv[0], ay + at_tv[1], az + at_tv[2]
-    p += turned(tv.coax_plug(m), (ax, ay, az), 0.0)
+    p += turned(aerial_plug(m), (ax, ay, az), 0.0)
     s, e, t = x - PHONO_END + 2, ay + tv.PLUG_END - 2, at_tv[1]
     p.append(geo.tube("aerial", flow([(s, y, z), (s - 14, y, z - 0.9), (s - 32, y + 3, z - 5.6), (s - 52, y + 10, z - 13.0), (s - 74, y + 26, 2.6), (-204, t + 36, 2.4), (-214, t + 130, 2.4), (-206, t + 236, 2.4),
                                  (-168, t + 290, 2.4), (-104, t + 298, 2.6), (ax + 30, t + 288, 16), (ax + 28, t + 262, 46), (ax + 13, t + 238, 65), (ax + 2, e + 9, az), (ax, e, az)], 6),
@@ -177,10 +189,10 @@ def cables(m, at_pc, at_tv, at_psu):
     p += turned(jack_plug(m), (x, y, z))
     s = x - DC_END + 2
     sx, sy, sz = (at_psu[i] + PSU_DC[i] for i in range(3))
-    p += twin_lead(m, [(s, y, z), (s - 12, y, z - 1.2), (s - 28, y + 2, z - 7.5), (s - 48, y + 9, 1.8), (s - 82, y + 36, 1.3), (sx + 34, sy - 100, 1.3), (sx + 38, sy - 40, 1.4), (sx + 30, sy - 8, 4), (sx + 13, sy, sz)])
+    p += twin_lead(m, [(s, y, z), (s - 12, y, z - 1.2), (s - 28, y + 2, z - 7.5), (s - 48, y + 9, 1.8), (s - 82, y + 36, 1.3), (sx + 34, sy - 100, 1.3), (sx + 38, sy - 40, 1.4), (sx + 31, sy - 8, 5.5), (sx + 20, sy - 2, sz - 4.0), (sx + 8, sy, sz - 0.4), (sx - 3, sy, sz)])
     # mains leads, over the rear edge of the desk
     sx, sy, sz = (at_psu[i] + PSU_AC[i] for i in range(3))
-    p.append(geo.tube("psumains", flow([(sx, sy + 19, sz), (sx, sy + 33, sz - 1.0), (sx, sy + 50, sz - 5.2), (sx - 1, sy + 70, 3.9), (sx - 4, sy + 100, 3.0), (sx + 4, sy + 180, 3.0), (sx + 2, 330, 3.0)]), 2.9, m["lead"], 10, 1))
+    p.append(geo.tube("psumains", flow([(sx, sy + 19, sz), (sx, sy + 33, sz - 1.0), (sx, sy + 48, sz - 6.0), (sx - 1, sy + 68, 5.0), (sx - 4, sy + 100, 3.0), (sx + 4, sy + 180, 3.0), (sx + 2, 330, 3.0)]), 2.9, m["lead"], 10, 1))
     cx, cy, cz = tv.CORD
     run = flow([(cx, cy + 10, cz - 2), (cx, cy + 22, cz - 5.5), (cx + 1, cy + 36, 4.6), (cx + 4, cy + 56, 3.4), (cx + 12, cy + 90, 3.4), (cx + 14, cy + 130, 3.4), (cx + 12, 330 - t, 3.4)], 3)
     q = tv.mains(m, run[2:])

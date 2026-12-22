@@ -82,14 +82,14 @@ def build(a, arts):
         geo.move(o, (DRIVE, 0, 0))
 
     def here(p):  # from the drive's measuring frame to the computer's
-        return (p[0] + DRIVE, p[1] + cbm8050.Y0 - case.Y0, p[2])
+        return (p[0] + DRIVE, p[1] + cbm8050.Y0 - case.Y0, p[2] + cbm8050.FEET - case.FEET)
 
     cables = rear.cables(m, here(sock), here(cbm8050.INLET))
     for s in (lid, system, deck, front, shell, cables, prop, [glass]):
         case.desk(s)
     cables += plug
     sw = {k: tuple(v) for k, v in arts["swatch"].items()}
-    shade = ("void", "dark", "pcb", "gold", "inner")  # what lies behind openings must not shine
+    shade = ("void", "dark", "pcb", "gold", "edge", "inner")  # what lies behind openings must not shine
     for s in (lid, system, deck, front, shell, cables, drive):
         solid = [o for o in s if not o.name.startswith("tube_edge")]
         commodore.swatch(solid, {k: v for k, v in sw.items() if k in shade}, m["deep"])
@@ -100,7 +100,7 @@ def build(a, arts):
     fl = case.FEET
     kit_ = {
         "groups": {"system": system, "deck": [], "monitor": [], "drive": drive, "cables": cables},
-        "glass": glass, "ground": paint(m["paint"]), "far": lambda: far(m), "noao": ("cables",),
+        "glass": glass, "ground": paint(m["paint"]), "far": lambda: far(m), "far_cables": True, "far_size": 2048, "noao": ("cables",),
         "ao_size": {"system": (2048, 2048), "deck": (1024, 1024), "monitor": (1024, 1024), "drive": (1024, 1024)},
         "planar": {"deck": ("key",)},
         "panels": {
@@ -144,11 +144,11 @@ def far(m):
     for x0, x1, v0, v1 in ((-189, 118, 78, 152), (133, 190, 78, 152), (kb.SPACE[0], kb.SPACE[1], 153, 173)):
         pts = [[(x0, -v1, -1), (x1, -v1, -1), (x1, -v0, -1), (x0, -v0, -1)], [(x0 + 3, -v1 + 3, 12.5), (x1 - 3, -v1 + 3, 12.5), (x1 - 3, -v0 - 2, 12.5), (x0 + 3, -v0 - 2, 12.5)]]
         out.append(case.deck(geo.hull("f", *pts, mat)))
-    out += [geo.cylinder("f", 13, -13, 1, "z", mat, (x, y), 6) for x in (-150, 150) for y in (100, 417)]
-    x, y, h = 96.5 + DRIVE, 379.0 + cbm8050.Y0 - case.Y0, 90.0
-    out.append(geo.box("f", (62, 60, 18), (rear.IEEE, 500, 5), mat, 0))
-    out.append(geo.box("f", (62, 30, 20), (x, y, 110), mat, 0))
-    out.append(geo.tube("f", [(rear.IEEE, 530, 14), (30, 590, -9), (150, 650, -9), (260, 668, -9), (380, 650, -9), (x - 10, y + 100, -4), (x, y, h + 20)], 4.4, mat, 4, 2))
+    out += [geo.cylinder("f", 13, -13, 1, "z", mat, (x, y), 4) for x in (-150, 150) for y in (100, 417)]
+    x, y = 96.5 + DRIVE, 379.0 + cbm8050.Y0 - case.Y0
+    out.append(geo.box("f", (74, 40, 13), (rear.IEEE, 496, 8), mat, 0))
+    out.append(geo.box("f", (62, 30, 20), (x, y, 105), mat, 0))
+    out.append(geo.tube("f", rear.ieee_path((rear.IEEE, rear.REAR + 39, 14.4), (x + 30, y, 115.6)), 5.4, mat, 3, 2))
     out.append(geo.tube("f", [(-115, 480, 28), (-116, 540, 10), (-150, 640, -9), (-240, 690, -9), (-300, 610, -9), (-236, 559, 0)], 5, mat, 4, 2))
     case.desk(out)
     d = cbm8050.far(mat)

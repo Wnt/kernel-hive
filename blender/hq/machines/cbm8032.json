@@ -38,19 +38,25 @@
     "p05708": [[0.0772, 0.3805, -0.6685], [0.0378, 0.2225, -0.1957], 52.37, 1500, 1125, ["drive", "cables"]],
     "p05701": [[-0.0404, 0.3867, 0.5374], [-0.0217, 0.2056, 0.0718], 69.15, 1125, 1500, ["drive", "cables"]],
     "pg01": [[-0.7059, 0.7803, 2.1893], [-0.5557, 0.6572, 1.7286], 14.63, 1500, 1125, ["drive", "cables"]],
-    "p84809": [[0.4401, 0.0688, 0.5033], [0.4895, 0.0648, 0.0058], 53.78, 1500, 1125, ["cables", "system", "deck", "monitor"]],
-    "p84803": [[0.4667, 0.5414, 0.1101], [0.4665, 0.0511, 0.0119], 68.34, 1125, 1500, ["cables", "system", "deck", "monitor"]],
-    "p84804": [[0.0002, 0.3082, 0.0363], [0.4312, 0.0561, 0.0104], 52.98, 1500, 1125, ["cables", "system", "deck", "monitor"]],
-    "p84806": [[0.8885, 0.2507, 0.0778], [0.4542, 0.0106, 0.0165], 54.18, 1500, 1125, ["cables", "system", "deck", "monitor"]],
-    "p84807": [[0.4838, 0.2795, -0.5177], [0.482, 0.0329, -0.0827], 46.63, 1500, 1125, ["cables", "system", "deck", "monitor"]]
+    "p84809": [[0.4401, 0.0638, 0.5033], [0.4895, 0.0598, 0.0058], 53.78, 1500, 1125, ["cables", "system", "deck", "monitor"]],
+    "p84803": [[0.4667, 0.5364, 0.1101], [0.4665, 0.0461, 0.0119], 68.34, 1125, 1500, ["cables", "system", "deck", "monitor"]],
+    "p84804": [[0.0002, 0.3032, 0.0363], [0.4312, 0.0511, 0.0104], 52.98, 1500, 1125, ["cables", "system", "deck", "monitor"]],
+    "p84806": [[0.8885, 0.2457, 0.0778], [0.4542, 0.0056, 0.0165], 54.18, 1500, 1125, ["cables", "system", "deck", "monitor"]],
+    "p84807": [[0.4838, 0.2745, -0.5177], [0.482, 0.0279, -0.0827], 46.63, 1500, 1125, ["cables", "system", "deck", "monitor"]],
+    "nuppi": [[0.02, 0.24, -0.42], [0.05, 0.205, -0.235], 24, 1300, 900]
   },
   "page": {
     "maker_year": "Commodore, 1980",
     "intro": "Commodore's 80-column business computer with a full typewriter keyboard and a 12-inch green screen, beside the CBM 8050 dual disk drive that held about half a megabyte on each floppy.",
     "dims": [
-      ["Computer", "448 × 486 × 427 mm"],
-      ["Screen", "12-inch green tube, 80 × 25 characters"],
-      ["Disk drive", "381 × 365 × 172 mm"]
+      ["Computer", "448 × 486 × 427 mm, scaled from photographs by the 3.96 mm contact pitch of the rear edge connectors. The Commodore manual prints the rounded 420 × 470 × 360 mm of the PET 2001."],
+      ["Screen", "12-inch green tube, 80 × 25 characters. The curvature of the glass is scaled from photographs and is an estimate."],
+      ["Keyboard", "73 keys at 19.05 mm, legends drawn from close-up photographs."],
+      ["Disk drive", "CBM 8050, 381 × 365 × 168 mm with its feet, scaled from photographs by the published width. How deep its slots and vents go is an estimate."],
+      ["Connectors", "Second cassette, user port and IEEE-488: places and contact counts from photographs. How deep the board edges sit is an estimate."],
+      ["Cables", "The IEEE-488 plugs are scaled from pictures of a PET-to-drive cable; their depth is an estimate. The two mains cords are estimates: no picture shows them."],
+      ["Badges and labels", "Redrawn from photographs of a CBM 8032 and a CBM 8050; the serial numbers are left blank."],
+      ["Opening", "The case turns up on the hinge at its rear. The angle and the place of the prop rod are estimates."]
     ],
     "cams": [
       ["Overview", [-0.55, 0.72, 1.35], [0.17, 0.17, 0]],
@@ -61,6 +67,6 @@
       ["Rear", [0.05, 0.55, -1.5], [0.17, 0.15, 0]],
       ["Ports", [0.02, 0.14, -0.6], [0.02, 0.05, -0.23]]
     ],
-    "photo": {"file": "spa/public/posters/cbm8032/gallery/01.webp", "alt": "A real Commodore CBM 8032 computer", "cap": "unused"}
+    "photo": {"file": "spa/public/posters/cbm8032/gallery/01-commodore-pet-8032.webp", "alt": "A real Commodore CBM 8032 computer", "cap": "unused"}
   }
 }
