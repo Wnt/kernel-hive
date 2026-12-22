@@ -23,12 +23,12 @@ export interface HallDesk {
   variation: ExhibitVariation;
 }
 
-export interface LocalPlacementVariation {
+interface LocalPlacementVariation {
   offset: Point3;
   yaw: number;
 }
 
-export interface ExhibitVariation {
+interface ExhibitVariation {
   machine: LocalPlacementVariation;
   keyboard: LocalPlacementVariation;
   mouse: LocalPlacementVariation;

@@ -25,10 +25,6 @@ export function setCurrentRailT(next: number) {
   currentRailT = ((next % 1) + 1) % 1;
 }
 
-export function getCurrentRailT() {
-  return currentRailT;
-}
-
 export function requestRailApproach(target: RailTarget) {
   targetListeners.forEach((listener) => listener(target));
 }

@@ -14,7 +14,7 @@ import { AULA, itinerary, neighbour, resolvePlace, useVisit } from './visit';
 import './museum.css';
 
 // ============================================================================
-//  /museum — the 3D museum
+//  /museum/next — the new 3D museum
 //  ---------------------------------------------------------------------------
 //  plan.ts lays the building out from the listed lineup, walk.ts knows where to
 //  stand and how to get there, visit.ts holds where the visitor is. Everything
@@ -145,7 +145,7 @@ function Visit({ museum }: { museum: Museum }) {
         gl={{ antialias: true, powerPreference: 'high-performance' }}
         camera={{ fov: 50, near: 0.05, far: 70 }}
         onCreated={({ gl, get }) => {
-          if (import.meta.env.DEV) Object.assign(window, { __museum: get });
+          if (import.meta.env.DEV) Object.assign(window, { __museumScene: get });
           gl.toneMapping = AgXToneMapping;
           gl.toneMappingExposure = 1.15;
         }}

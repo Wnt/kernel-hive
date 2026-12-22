@@ -65,7 +65,7 @@ export interface Stop {
   variation: ExhibitVariation;
 }
 
-export interface Station extends Stop {
+interface Station extends Stop {
   roomIndex: number;
   line: Line;
   aisle: Aisle;

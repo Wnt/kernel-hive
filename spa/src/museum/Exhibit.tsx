@@ -88,6 +88,7 @@ export default function Exhibit({
   const { offset, yaw } = variation.placard;
   return (
     <group
+      name={`exhibit:${key}`}
       position={position}
       rotation={[0, rotY, 0]}
       onClick={onClick}
