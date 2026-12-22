@@ -21,18 +21,23 @@ import time
 from pathlib import Path
 
 import bpy
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 import mathutils
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE / "concepts")]
 import bake  # noqa: E402
+import cables  # noqa: E402
 import collection  # noqa: E402
+import seams  # noqa: E402
 from kit import Kit  # noqa: E402
 
 DESK = 0.72  # the old exhibits are modelled on a desk, the exact ones from their feet up
 AIM = 99.9  # percentile of the light that is still told apart from white
 BRIGHTEST = 5  # a lamp's own patch may burn out; 256 steps stretched over it would leave bands elsewhere
+HIDDEN = 0.3  # a point that sees this share of backs lies behind something
 UNEVEN = 0.14  # how far inside its corners a loose flat face takes its light
 
 
@@ -63,7 +68,8 @@ def grid_uv(rect, swap, size, points, rows):
 
 
 def big_pieces(kit, number, size):
-    rects, swap = bake.pack_lightmap(kit.big, size)
+    fine = [kit.materials[piece[0]].get("fine", 1) for piece in kit.big]
+    rects, swap = bake.pack_lightmap([(*piece[:3], piece[3] * f, piece[4] * f) for piece, f in zip(kit.big, fine)], size)
     faces, which, light, base = [], [], [], 0
     for piece, rect, turned in zip(kit.big, rects, swap):
         made = grid_faces(len(piece[1]), rows_of(piece), base)
@@ -72,7 +78,8 @@ def big_pieces(kit, number, size):
         light.append(grid_uv(rect, turned, size, piece[1], rows_of(piece)))
         base += len(piece[1])
     return {"points": np.concatenate([p[1] for p in kit.big]), "tile": np.concatenate([p[2] for p in kit.big]),
-            "light": np.concatenate(light), "faces": np.concatenate(faces), "which": np.concatenate(which)}
+            "light": np.concatenate(light), "faces": np.concatenate(faces), "which": np.concatenate(which),
+            "rects": rects, "swap": swap}
 
 
 def small_pieces(kit, number):
@@ -115,9 +122,76 @@ def bare_screen(p, colour, faces):
     return p
 
 
+def split_long(p, uv, colour, faces, longest=0.11):
+    """The same surface with no edge longer than `longest` metres: a cabinet's side is
+    two triangles, and the dark of one corner would run across the whole of it."""
+    for _ in range(6):
+        pairs = np.sort(faces[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2), axis=1)
+        edges, which = np.unique(pairs, axis=0, return_inverse=True)
+        long = np.linalg.norm(p[edges[:, 0]] - p[edges[:, 1]], axis=1) > longest
+        if not long.any() or len(p) + long.sum() > 65000:
+            break
+        number = np.full(len(edges), -1)
+        number[long] = len(p) + np.arange(long.sum())
+        middle = number[which.reshape(-1, 3)]
+        p, uv, colour = (np.concatenate([v, (v[edges[long, 0]] + v[edges[long, 1]]) / 2]) for v in (p, uv, colour))
+        new = [faces[(middle < 0).all(1)]]
+        for turn in range(3):  # each triangle turned so that the split edges come first
+            f, m = np.roll(faces, -turn, 1), np.roll(middle, -turn, 1)
+            one = (m[:, 0] >= 0) & (m[:, 1] < 0) & (m[:, 2] < 0)
+            two = (m[:, 0] >= 0) & (m[:, 1] >= 0) & (m[:, 2] < 0)
+            for at, corners in ((one, (0, 3, 2)), (one, (3, 1, 2)), (two, (3, 1, 4)), (two, (0, 3, 4)), (two, (0, 4, 2))):
+                new.append(np.column_stack([f, m])[at][:, corners])
+        all_ = (middle >= 0).all(1)
+        for corners in ((0, 3, 5), (3, 1, 4), (5, 4, 2), (3, 4, 5)):
+            new.append(np.column_stack([faces, middle])[all_][:, corners])
+        faces = np.concatenate(new)
+    return p, uv, colour, faces
+
+
+def buried(p, faces, rays=20):
+    """Which corners lie inside or right under another part of the same machine. No light
+    gets there, and their dark would spread over the face they belong to."""
+    tree = BVHTree.FromPolygons(p.tolist(), faces.tolist())
+    a, b, c = (p[faces[:, i]] for i in range(3))
+    across = np.cross(b - a, c - a)
+    normal = np.zeros_like(p)
+    for i in range(3):
+        np.add.at(normal, faces[:, i], across)
+    normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-12)
+    rng = np.random.default_rng(3)
+    ball = rng.normal(size=(rays, 3))
+    ball /= np.linalg.norm(ball, axis=1, keepdims=True)
+    out = np.zeros(len(p), bool)
+    for i, (at, n) in enumerate(zip(p, normal)):
+        start, blocked = Vector(at + n * 0.0008), 0
+        for way in ball * 0.98 + n:
+            _, facing, _, far = tree.ray_cast(start, Vector(way).normalized(), 0.6)
+            blocked += far is not None and (far < 0.012 or facing.dot(Vector(way)) > 0)
+        out[i] = blocked > rays * 0.45
+    return out
+
+
+def spread(light, faces, dark):
+    """Gives the buried corners the light of the nearest others on the same surface."""
+    ends = np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]])
+    ends = np.concatenate([ends, ends[:, ::-1]])
+    light, dark = light.copy(), dark.copy()
+    for _ in range(12):
+        near = ends[dark[ends[:, 0]] & ~dark[ends[:, 1]]]
+        if not len(near):
+            break
+        total, count = np.zeros_like(light), np.zeros(len(light))
+        np.add.at(total, near[:, 0], light[near[:, 1]])
+        np.add.at(count, near[:, 0], 1)
+        got = count > 0
+        light[got] = total[got] / count[got, None]
+        dark[got] = False
+    return light
+
+
 def exhibit_pieces(helper, out, exact, cards):
     index, read = bake.read_exhibits(out)
-    raw = (out / "exhibits.bin").read_bytes()
     pieces = []
     for order, (station, frame) in enumerate(helper.machines):
         for part in ("body", "card") if cards else ("body",):
@@ -125,16 +199,16 @@ def exhibit_pieces(helper, out, exact, cards):
             if entry is None or (part == "body" and station in exact):
                 continue
             p, uv, colour, faces = read(entry)
-            length = entry["vertices"] * 16 + entry["triangles"] * 6
-            data = bytearray(raw[entry["offset"]:entry["offset"] + length])
             if part == "body":
-                p = bare_screen(p, colour, faces)
-                whole = np.frombuffer(data, "<i2", len(p) * 4).reshape(-1, 4).copy()
-                whole[:, :3] = np.round(p * helper.scale)
-                data[:whole.nbytes] = whole.tobytes()
+                p, uv, colour, faces = cables.relay(station, bare_screen(p, colour, faces), uv, colour, faces)
+                p, uv, colour, faces = split_long(p, uv, colour, faces)
+            data = b"".join([np.column_stack([np.round(p * helper.scale), np.zeros(len(p))]).astype("<i2").tobytes(),
+                             np.round(uv * 65535).astype("<u2").tobytes(), np.round(colour * 255).astype("u1").tobytes(),
+                             faces.astype("<u2").tobytes()])
             pieces.append({"order": order, "part": part, "points": p @ frame[:3, :3].T + frame[:3, 3],
                            "uv": np.column_stack([uv[:, 0], 1 - uv[:, 1]]), "colour": colour, "faces": faces,
-                           "raw": bytes(data)})
+                           "buried": buried(p, faces) if part == "body" else np.zeros(len(p), bool),
+                           "raw": data})
     return pieces
 
 
@@ -146,7 +220,7 @@ def sign_piece(kit, sign, font, order):
     curve.align_x, curve.align_y = "CENTER", "CENTER"
     curve.size = sign["height"] * 1.4  # letters are about 0.7 of the size
     curve.extrude = sign.get("depth", 0.02) / 2
-    curve.resolution_u = 4
+    curve.resolution_u = 8
     if font:
         curve.font = font
     ob = bpy.data.objects.new("sign", curve)
@@ -156,11 +230,21 @@ def sign_piece(kit, sign, font, order):
     mesh.vertices.foreach_get("co", p)
     p = p.reshape(-1, 3)
     # The faces of a letter must not share corners with its edges, or their light runs together.
-    corners, faces = {}, []
+    # Round a bend the edges do share them, or each would show as a stripe.
+    corners, faces, turns = [], [], {}
     for polygon in mesh.polygons:
-        side = round(polygon.normal.z) or f"edge {polygon.index}"
-        faces.append(tuple(corners.setdefault((side, v), len(corners)) for v in polygon.vertices))
-    p = p[[v for _, v in corners]]
+        face = []
+        for v in polygon.vertices:
+            for normal, corner in turns.setdefault(v, []):
+                if normal.dot(polygon.normal) > 0.75:
+                    break
+            else:
+                corner = len(corners)
+                corners.append(v)
+                turns[v].append((polygon.normal.copy(), corner))
+            face.append(corner)
+        faces.append(tuple(face))
+    p = p[corners]
     bpy.data.objects.remove(ob)
     name = kit.material(f"sign{order}", sign.get("color", "#ffffff"), emit=sign.get("emit", 0))
     with kit.at(*sign["pos"], sign.get("rotY", 0)):
@@ -193,7 +277,7 @@ def start(args, spec):
     scene.cycles.max_bounces = 6
     scene.cycles.diffuse_bounces = 5  # white shells live on light passed around
     scene.cycles.transparent_max_bounces = 24
-    scene.cycles.sample_clamp_indirect = 8
+    scene.cycles.sample_clamp_indirect = 4
     scene.cycles.use_light_tree = True
     scene.render.threads_mode = "FIXED"
     scene.render.threads = args.threads
@@ -243,6 +327,130 @@ def add_exact(path, frame, inside):
             ob.matrix_world = turn @ ob.matrix_world
 
 
+def hidden_from_room(scene, ob, size, target):
+    """For each point of the lightmap, how much of what it sees is the back of something:
+    much of it means that it lies behind a wall or inside another piece. Its light would
+    creep out along the line where the two meet."""
+    back = bpy.data.materials.new("back")
+    back.use_nodes = True
+    back.cycles.emission_sampling = "NONE"
+    nodes, links = back.node_tree.nodes, back.node_tree.links
+    nodes.clear()
+    glow, plain, mix = (nodes.new(f"ShaderNode{kind}") for kind in ("Emission", "BsdfDiffuse", "MixShader"))
+    plain.inputs["Color"].default_value = (1, 1, 1, 1)
+    links.new(nodes.new("ShaderNodeNewGeometry").outputs["Backfacing"], mix.inputs[0])
+    links.new(plain.outputs[0], mix.inputs[1])
+    links.new(glow.outputs[0], mix.inputs[2])
+    links.new(mix.outputs[0], nodes.new("ShaderNodeOutputMaterial").inputs[0])
+    node = nodes.new("ShaderNodeTexImage")
+    node.image = target
+    nodes.active = node
+    clear = bpy.data.materials.new("clear")
+    clear.use_nodes = True
+    clear.node_tree.nodes.clear()
+    clear.node_tree.links.new(clear.node_tree.nodes.new("ShaderNodeBsdfTransparent").outputs[0],
+                              clear.node_tree.nodes.new("ShaderNodeOutputMaterial").inputs[0])
+    kept = [slot.material for slot in ob.material_slots]
+    shown = {o: o.hide_render for o in scene.objects}
+    for o in scene.objects:
+        o.hide_render = o is not ob
+    for slot in ob.material_slots:
+        slot.material = clear if slot.material.name == "glass" else back
+    strength = scene.world.node_tree.nodes["Background"].inputs[1]
+    bounces, strength.default_value, scene.cycles.max_bounces, scene.cycles.samples = scene.cycles.max_bounces, 0, 0, 48
+    bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, target="IMAGE_TEXTURES")
+    pixels = np.empty(size * size * 4, np.float32)
+    target.pixels.foreach_get(pixels)
+    strength.default_value, scene.cycles.max_bounces = 1, bounces
+    for slot, material in zip(ob.material_slots, kept):
+        slot.material = material
+    for o, hidden in shown.items():
+        o.hide_render = hidden
+    return pixels.reshape(size, size, 4)[..., 0]
+
+
+def nearest(known):
+    """For each point of one piece, the row and column of a known point close to it."""
+    at = np.stack(np.indices(known.shape), axis=-1)
+    if known.all() or not known.any():
+        return at
+    known = known.copy()
+    while not known.all():
+        before = known.copy()
+        for axis, step in ((0, 1), (0, -1), (1, 1), (1, -1)):
+            to, source = [slice(None)] * 2, [slice(None)] * 2
+            to[axis], source[axis] = (slice(1, None), slice(None, -1)) if step > 0 else (slice(None, -1), slice(1, None))
+            to, source = tuple(to), tuple(source)
+            new = before[source] & ~known[to]
+            at[to][new] = at[source][new]
+            known[to] |= new
+    return at
+
+
+def grain(light, known, at, rng):
+    """Fill what is unknown with its mirror image over the edge, noise and all. A smooth
+    fill would look like a pattern to the denoiser, which then keeps the noise beside it."""
+    lost = ~known
+    if known.all() or not known.any():
+        return
+    size = np.array(known.shape)
+    edge = at[lost]
+    source = 2 * edge - np.argwhere(lost)
+    for spread in (3, 6, 12, 0):
+        source = np.clip(source, 0, size - 1)
+        bad = ~known[tuple(source.T)]
+        if not bad.any():
+            break
+        source[bad] = edge[bad] + (rng.integers(-spread, spread + 1, (bad.sum(), 2)) if spread else 0)
+    light[lost] = light[tuple(source.T)]
+
+
+def frame_pieces(pixels, rects, mirror):
+    """Carry each piece on into the gap round it: neither the denoiser nor the page
+    then mixes in the light of the piece next to it on the picture."""
+    def inside(at, count):
+        if mirror and count > 1:
+            at = np.abs(at)
+            at = np.where(at >= count, 2 * (count - 1) - at, at)
+        return np.clip(at, 0, count - 1)
+
+    g = bake.GAP // 2
+    for x, y, w, h in rects:
+        part = pixels[y:y + h, x:x + w].copy()
+        y0, x0 = max(0, y - g), max(0, x - g)
+        rows = inside(np.arange(y0, min(len(pixels), y + h + g)) - y, h)
+        columns = inside(np.arange(x0, min(len(pixels), x + w + g)) - x, w)
+        pixels[y0:y0 + len(rows), x0:x0 + len(columns)] = part[rows][:, columns]
+
+
+def clean(pixels, hidden, rects, pieces, swap):
+    """The baked light without its noise and without what no visitor sees."""
+    rng = np.random.default_rng(1)
+    pixels = np.minimum(pixels, 40)  # a single stray bright point becomes a blot
+    # A point half behind something has too little light as well.
+    wide = hidden.copy()
+    for axis in (0, 1):
+        for step in (1, -1, 2, -2):
+            wide |= np.roll(hidden, step, axis)
+    ways = []
+    for x, y, w, h in rects:
+        known = ~wide[y:y + h, x:x + w]
+        # The outermost points lie on the very edge, which the baker may miss.
+        if h > 6:
+            known[[0, -1]] = False
+        if w > 6:
+            known[:, [0, -1]] = False
+        ways.append(nearest(known))
+        grain(pixels[y:y + h, x:x + w], known, ways[-1], rng)
+    frame_pieces(pixels, rects, mirror=True)
+    pixels = bake.denoise(pixels).copy()
+    for (x, y, w, h), at in zip(rects, ways):
+        pixels[y:y + h, x:x + w] = pixels[y:y + h, x:x + w][at[..., 0], at[..., 1]]
+    seams.blend(pixels, pieces, rects, swap, hidden)
+    frame_pieces(pixels, rects, mirror=False)
+    return pixels
+
+
 def cook(args, kit, spec, names, big, small, exhibits, exact, helper, log):
     """Light for the big pieces' picture, the small ones' and the machines' vertices."""
     scene = start(args, spec)
@@ -290,15 +498,22 @@ def cook(args, kit, spec, names, big, small, exhibits, exact, helper, log):
     bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, target="IMAGE_TEXTURES")
     pixels = np.empty(args.size * args.size * 4, np.float32)
     target.pixels.foreach_get(pixels)
+    pixels = pixels.reshape(args.size, args.size, 4)[..., :3].copy()
     log("lightmap baked")
-    pixels = bake.denoise(pixels.reshape(args.size, args.size, 4)[..., :3])
+    hidden = hidden_from_room(scene, ob, args.size, target) > HIDDEN
+    if args.keep:
+        np.savez(args.out / f"{args.part}-raw.npz", light=pixels.astype(np.float16), hidden=hidden, rects=big["rects"])
+    pixels = clean(pixels, hidden, big["rects"], kit.big, big["swap"])
+    log("lightmap cleaned")
     bpy.context.window.scene = scene
     scene.cycles.samples = args.samples * 4  # nothing smooths these afterwards
     small_light = bake.bake_vertices(small_ob)
     log("furniture baked")
     # Several face corners meet in each vertex and are averaged, so few samples do.
-    scene.cycles.samples = max(8, args.samples // 4)
+    scene.cycles.samples = max(8, args.samples // 2)
     machine_light = bake.bake_vertices(machines) if machines else np.zeros((0, 3))
+    if machines:
+        machine_light = spread(machine_light, faces, np.concatenate([e["buried"] for e in exhibits]))
     log("machines baked")
     return pixels, small_light, machine_light
 
@@ -313,6 +528,13 @@ def save_light(path, encoded):
     image.filepath_raw = str(path)
     image.file_format = "PNG"
     image.save()
+
+
+def triangles(points, face):
+    if len(face) < 5:
+        return [(face[0], face[k], face[k + 1]) for k in range(1, len(face) - 1)]
+    corners = [mathutils.Vector(points[i]) for i in face]
+    return [tuple(face[i] for i in t) for t in mathutils.geometry.tessellate_polygon([corners])]
 
 
 # -- the files ----------------------------------------------------------------
@@ -356,8 +578,7 @@ def write(args, kit, spec, names, big, small, exhibits, helper, lights, save=sav
         chosen = big["faces"][big["which"] == i]
         if len(chosen):
             add(name, "big", big["points"], big["tile"], big["light"], chosen[:, [0, 1, 2, 0, 2, 3]])
-        fans = [(f[0], f[k], f[k + 1]) for f, m in zip(small["faces"], small["which"]) if m == i
-                for k in range(1, len(f) - 1)]
+        fans = [t for f, m in zip(small["faces"], small["which"]) if m == i for t in triangles(small["points"], f)]
         if fans:
             add(name, "small", small["points"], small["tile"], small_bytes, np.array(fans))
 
@@ -401,6 +622,7 @@ def main():
     parser.add_argument("--gpu", choices=("METAL", "OPTIX", "CUDA", "HIP"))
     parser.add_argument("--font", help="a .ttf for the signs")
     parser.add_argument("--hq", type=Path, help="directory of the exact models")
+    parser.add_argument("--keep", action="store_true", help="also save the light as it was before the denoiser")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
     started = time.time()
 
@@ -418,11 +640,15 @@ def main():
         sign_piece(kit, sign, font, order)
 
     names = list(kit.materials)
+    foot = getattr(concept, "FOOT", None)
     number = {name: i for i, name in enumerate(names)}
     big, small = big_pieces(kit, number, args.size), small_pieces(kit, number)
     exhibits = exhibit_pieces(helper, args.out, exact, spec.get("cards", True))
     log(len(kit.big), "big,", len(small["faces"]), "small faces,", len(helper.machines), "machines")
     lights = cook(args, kit, spec, names, big, small, exhibits, exact, helper, log)
+    if foot:  # no slit under the walls
+        low = np.abs(big["points"][:, 1] - foot) < 1e-6
+        big["points"][low, 1] = -0.02
     size = write(args, kit, spec, names, big, small, exhibits, helper, lights)
     log("written", round(size / 1e6, 1), "MB")
 

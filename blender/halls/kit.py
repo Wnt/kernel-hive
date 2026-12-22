@@ -44,10 +44,11 @@ class Kit:
     def turn(self, vector):
         return self.stack[-1][:3, :3] @ np.asarray(vector, float)
 
-    def material(self, name, color="#ffffff", tex=None, metres=1.0, emit=0.0, bake=1.0, gloss=0.0, alpha=1.0):
-        """gloss (0..1, a mirror on top) and alpha are drawn by sketch.py only."""
+    def material(self, name, color="#ffffff", tex=None, metres=1.0, emit=0.0, bake=1.0, gloss=0.0, alpha=1.0, fine=1.0):
+        """gloss (0..1, a mirror on top) and alpha are drawn by sketch.py only.
+        fine: how many times finer the light on it is kept than on the rest."""
         self.materials[name] = {"color": color, "tex": tex, "metres": metres,
-                                "emit": emit, "bakeEmit": bake}
+                                "emit": emit, "bakeEmit": bake, "fine": fine}
         if gloss or alpha < 1:
             self.materials[name] |= {"gloss": gloss, "alpha": alpha}
         return name
@@ -89,7 +90,7 @@ class Kit:
 
     def grid(self, material, rows, front, small=False, plan=False, crease=35.0, sharp=1.0):
         """A smooth surface through rows of points, each row as long as the others.
-        front is as in strip, for the first band. It is cut where it bends by more
+        front is as in strip, for the first band; None: the rows already run the right way. It is cut where it bends by more
         than `crease` degrees between bands. small: its light is kept in the vertices.
         plan: the texture lies as if seen from above, else it follows the surface.
         sharp: how many times finer its light is than that of the rest."""
@@ -102,9 +103,9 @@ class Kit:
         middle = min(n // 2, n - 2)
         want = {"up": np.array([0, 1, 0]), "down": np.array([0, -1, 0])}.get(
             front if isinstance(front, str) else None)
-        if want is None:
+        if want is None and front is not None:
             want = self.place([front])[0] - p[0, middle]
-        if across[0, middle] @ want < 0:
+        if front is not None and across[0, middle] @ want < 0:
             p, local, across = p[:, ::-1], local[:, ::-1], across[:, ::-1]
         size = np.linalg.norm(across, axis=2, keepdims=True)
         normal = across / np.maximum(size, 1e-12)

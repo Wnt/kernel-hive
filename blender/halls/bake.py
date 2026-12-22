@@ -9,6 +9,7 @@ import bpy
 import numpy as np
 
 TEX = Path(__file__).resolve().parent / "tex"
+GAP = 6  # pixels between two pieces on the lightmap
 
 
 def texture_file(name):
@@ -85,14 +86,14 @@ def pack_lightmap(quads, size):
         x = y = shelf = 0
         rects = np.zeros((len(quads), 4), int)
         for i in order:
-            pw = min(size, int(math.ceil(long[i] * density)) + 2)
+            pw = min(size - GAP, int(math.ceil(long[i] * density)) + 2)
             ph = int(math.ceil(short[i] * density)) + 2
-            if x + pw + 2 > size:
-                x, y, shelf = 0, y + shelf + 2, 0
-            if y + ph + 2 > size or pw + 2 > size:
+            if x + pw + GAP > size:
+                x, y, shelf = 0, y + shelf + GAP, 0
+            if y + ph + GAP > size or pw + GAP > size:
                 return None
-            rects[i] = (x, y, pw, ph)
-            x += pw + 2
+            rects[i] = (x + GAP // 2, y + GAP // 2, pw, ph)
+            x += pw + GAP
             shelf = max(shelf, ph)
         return rects
 
