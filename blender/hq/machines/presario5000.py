@@ -13,8 +13,6 @@ The lid of the CD store below the power button is an object of its own (`lid`, h
 is not modelled, so it is not declared as a panel. Top and right side are one fixed sheet.
 """
 
-import math
-
 import commodore as cbm
 import geo
 import pipeline as pl
@@ -107,30 +105,9 @@ def cables(m, end, way):
     return out
 
 
-def far_bezel(k):
-    """Front of the far monitor, the shared one with points along its edges too: the face bulges 29 mm, and the bake
-    misses the real front where the silhouette runs straight from corner to corner."""
-
-    def few(p):
-        """Of 14 points to a side, the two of its corner; five more where the edge is bowed, top and bottom."""
-        return [p[i * 14 + j] for i in range(4) for j in ((0, 5) if i % 2 == 0 else (0, 5, 7, 9, 11, 13))]
-
-    def lp(q, *inset):
-        return [geo.Vector((x, mon.SEAM + (mon.bow(x, z) - mon.SEAM) * q, z)) for x, z in few(mon.outline(*inset, 9))]
-
-    back = [[geo.Vector((x, y, z)) for x, z in few(mon.outline(s, a, 1, 9))] for s, a, y in ((34, 48, 84), (1.5, 18, 84), (0, 1, 50))]
-    glass = [geo.Vector((x, geo.tube_y(x, z, mon.CZ, mon.APEX, mon.RADIUS, mon.VERT) + 0.6, z)) for x, z in few(geo.rrect_n(mon.GLASS_W, mon.GLASS_H - mon.LIP, 9, 5, 9, 0, mon.CZ - mon.LIP / 2))]
-    return geo.loft("f", [*back, lp(0.52, 0, 7, 4), lp(0.92, 2, 24.5, 17.5), lp(1, 9, 33.5, 31), glass], k, False, False)
-
-
 def far_solids(m):
     k = m["cream"]
-    shared = mon.far(k)
-    geo.bpy.data.objects.remove(shared.pop(0))  # its front is replaced; left in the scene it would shade the bake
-    geo.bpy.data.objects.remove(shared.pop())  # so is its foot: a nine-sided cone, wider to the eye than the real one
-    ring = [(math.cos(math.pi * i / 8), math.sin(math.pi * i / 8)) for i in range(16)]
-    shared.append(geo.loft("f", [[geo.Vector((r * x, 125 + r * y, z)) for x, y in ring] for r, z in ((103, 1), (105, 5), (74, 21), (53, 40), (52, 64))], k, True, False))
-    obs = lean(case.far(k)) + place([far_bezel(k), *shared], MON) + place(kbd.far(k), KEYS) + place(mouse.far(k), MOUSE, MTURN)
+    obs = lean(case.far(k)) + place(mon.far(k), MON) + place(kbd.far(k), KEYS) + place(mouse.far(k), MOUSE, MTURN)
     return obs
 
 
