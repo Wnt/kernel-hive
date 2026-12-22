@@ -32,9 +32,9 @@ def exact_pieces(folder):
 
 
 def lineup():
-    """Every station the gallery announces, oldest first."""
+    """Every station the gallery announces, oldest first. A showcase is only a poster."""
     manifest = json.loads(subprocess.check_output(["python3", REGISTRY, "emit", "gallery-manifest.json"]))
-    listed = [entry for entry in manifest["entries"] if entry.get("listed") is not False]
+    listed = [entry for entry in manifest["entries"] if entry.get("listed") is not False and entry["transport"] != "showcase"]
     return sorted(listed, key=lambda entry: (entry["era_year"], entry["order"]))
 
 

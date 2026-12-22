@@ -22,7 +22,7 @@ the page: `hall/` draws and walks, the rest is React around it.
   any more; they are in the media archive under `hall/exhibits/`.
 
 A station gets its place at the next bake. Until then `/museum` lists it under
-"Not in the hall yet", and one hidden or removed since the bake is not shown.
+"Elsewhere in the gallery", and one hidden or removed since the bake is not shown.
 
 ## Making a release
 

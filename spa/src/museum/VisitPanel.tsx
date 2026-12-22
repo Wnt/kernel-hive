@@ -75,7 +75,7 @@ export default function VisitPanel({
             <option key={one.vm.id} value={one.vm.id}>{`${one.vm.displayName} (${one.vm.era_year ?? one.vm.year})`}</option>
           ))}
           {placeless.length > 0 && (
-            <optgroup label="Not in the hall yet">
+            <optgroup label="Elsewhere in the gallery">
               {placeless.map(({ id, displayName }) => <option key={id} value={id}>{displayName}</option>)}
             </optgroup>
           )}

@@ -1294,7 +1294,7 @@ gallery-manifest.json` piped to the live webroot path, and the same for
 falls back to `generic`.
 
 **The 3D museum gets the station at its next bake.** Until then `/museum` lists it
-under "Not in the hall yet" and opens it from there, so a landing never waits for
+under "Elsewhere in the gallery" and opens it from there, so a landing never waits for
 it. See [`blender/halls/README.md`](../../blender/halls/README.md).
 
 Posters are two artifacts, both required: `registry/posters/<id>.md` for the
