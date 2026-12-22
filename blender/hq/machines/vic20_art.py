@@ -259,6 +259,13 @@ def artwork(a, keys, top, front):
     put("ratingvic", rating())
     put("bvic", badge())
     put("c2nrating", rec["c2nrating"])
+    fcc, note = rec["c2nfcc"], rec["c2nclass"]  # one above the other beside it
+    pair = art.Image.new("RGBA", (max(fcc.width, note.width), fcc.height + 6 + note.height))
+    pair.paste(fcc, (0, 0))
+    pair.paste(note, (0, fcc.height + 6))
+    u0, _, _, v1 = at.add(pair)
+    for n, pic, y in (("c2nfcc", fcc, 0), ("c2nclass", note, fcc.height + 6)):
+        out[n] = ((u0, v1 - (y + pic.height) / at.im.height, u0 + pic.width / at.im.width, v1 - y / at.im.height), pic.width / pic.height)
     put("bpower", badge_power())
     put("b1702", c64.badge1702())
     put("m1702", c64.tag1702())
@@ -279,6 +286,7 @@ def artwork(a, keys, top, front):
     for n, c in SWATCH.items():
         r = at.add(art.Image.new("RGB", (16, 16), c))
         out["swatch"][n] = ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
+    put("c2norigin", rec["c2norigin"])
     at.im.save(f"{a}/c64_decals.png")
 
     for k in keys:

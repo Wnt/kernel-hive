@@ -31,12 +31,12 @@ def supply(m, arts):
     geo.cut(shell, [geo.loft("t", [lp(2.6, BASE - 3), lp(3.4, PH - 2.6)], None)], m["psu"])
     low = PH - 19.0
     tools = [geo.box("t", (25, 3.2, 30), (s * (HX - 21.7 + 12.5), y, low), None, 0) for s in (-1, 1) for y in slots_side()]
-    geo.cut(shell, tools, m["psu"])
+    geo.cut(shell, tools, m["psuslot"])
     xs = [(i - 9) * 6.13 for i in range(19)]
-    geo.cut(shell, [geo.box("t", (3.1, 25, 30), (x, -HY + 21.6 - 12.5, low), None, 0) for x in xs], m["psu"])
-    geo.cut(shell, [geo.box("t", (3.1, 20, 30), (x + 0.6, HY - 6.4 + 10, low), None, 0) for x in xs], m["psu"])
+    geo.cut(shell, [geo.box("t", (3.1, 25, 30), (x, -HY + 21.6 - 12.5, low), None, 0) for x in xs], m["psuslot"])
+    geo.cut(shell, [geo.box("t", (3.1, 20, 30), (x + 0.6, HY - 6.4 + 10, low), None, 0) for x in xs], m["psuslot"])
     p = [shell]
-    p.append(geo.box("fill_works", (PW - 10, PD - 10, PH - BASE - 6), (0, 0, BASE), m["psuin"], 0))
+    p.append(geo.loft("fill_works", [lp(2.6, BASE), lp(3.3, PH - 2.5)], m["psuin"]))
     # sunk label: a black outline of its bed, then the label
     p.append(geo.box("bed", (134.8, 26.8, 0.3), (0, HY - 36.6, PH - 0.22), m["void"], 0))
     p.append(plate(m, arts, "psulabel", 134, 26, (0, HY - 36.6, PH + 0.14), (1, 0, 0), (0, 1, 0)))

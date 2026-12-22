@@ -412,14 +412,14 @@ def underside():
                      t("PATENT PENDING", 1.4, 7.6, 26.6, 3.2), t("MADE IN UK", 1.4, 9.8, 24.2, 0.4)], *UNDER, k)  # fmt: skip
 
 
-RAMBACK = (49.0, 16.6)
+RAMBACK = (49.0, 17.0)
 
 
 def ram_back():
     k, c = 24.0, (0, 0, 0)
     made, _ = ink("MADE IN ENGLAND", "wide", 3.0, c, k, 46.4, True)
-    frame = [(0.4, 0.3, 48.5, 0.5), (0.4, 7.1, 48.5, 7.3), (0.4, 0.3, 0.6, 7.3), (48.3, 0.3, 48.5, 7.3)]  # a low plate behind the words
-    return embossed([(sinclair_pic(46.8, c, k), 0.4, 8.9), (made, 1.2, 3.0)], *RAMBACK, k, frame)
+    frame = [(0.4, 0.3, 48.5, 0.5), (0.4, 7.2, 48.5, 7.4), (0.4, 0.3, 0.6, 7.4), (48.3, 0.3, 48.5, 7.4)]  # a low plate behind the words
+    return embossed([(sinclair_pic(46.8, c, k), 0.9, 9.9), (made, 1.2, 2.6)], *RAMBACK, k, frame)
 
 
 LABEL = (28.4, 22.0)

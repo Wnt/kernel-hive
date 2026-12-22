@@ -111,6 +111,22 @@ def ribbed_rail(m, s):
     return out
 
 
+RIM_X, RIM_Y, RIM_Z = -117.4, 326.0, 41.0  # where the lower rim meets the lip of the base, and where it starts
+
+
+def rim(c):
+    """The raised rear rim goes on round the lower part of the grille: down with a rounded corner, along the desk and up again."""
+    def lp(q, h, y):  # q takes off outside, h inside
+        a, b, z = -RAIL + 0.6 + q, -121.9 - q, LOW + q
+        p = [(RIM_X, z), *arc(b + 3.5, z - 3.5, 3.5, 90, 180, 4), *arc(b - 2, q + 2, 2, 0, -90, 3), *arc(a + 2, q + 2, 2, -90, -180, 3)]
+        p += [*arc(a - 2.2, z - 2.2, 2.2, 0, 90, 3), *arc(-219.5, 39, 3.5 - q, 270, 180, 4), (-223.15 + q, RIM_Z)]
+        i, j, w = -213.6 - h, -126.4 + h, LOW + 4.6 - h
+        p += [(-218.4 - h, RIM_Z), (-217.6, w), *arc(i - 2, w - 2, 2, 90, 0, 3), *arc(i + 2, 6.2 - h, 2, 180, 270, 3), *arc(j - 2, 6.2 - h, 2, -90, 0, 3), *arc(j + 2, w - 2, 2, 180, 90, 3), (RIM_X, w)]
+        return geo.xz(p, y)
+
+    return geo.loft("rim", [lp(0, 0, RIM_Y), lp(0, 0, D - 1.4), lp(0.45, 0.2, D - 0.4), lp(1.4, 1.0, D)], c)
+
+
 def slots_under():
     """Every opening in the floor: (x, y, width, depth) of its middle."""
     out = [(x, y, 42 if x != -76 else 43, 1.7) for x in (-76, -18.5, 39) for y in (38.4, 45.0, 51.7)]
@@ -137,7 +153,8 @@ def base(m, arts):
     slits += [geo.box("s", (8.6, 5, 12), (a, 201.5, 32), None, 0) for a in (-49, 8, 171)]
     geo.cut(tray, wells + slits, c)
     geo.cut(tray, [geo.box("s", (RAIL - 121.9 - 5, 60, 12), (-(RAIL + 121.9) / 2, 303, 31), None, 0)], c)  # open to the power supply block
-    out = [tray]
+    geo.cut(tray, [geo.box("s", (RIM_X + 232, 10, RIM_Z - 30), ((RIM_X - 232) / 2, RIM_Y + 5, 30), None, 0)], c)
+    out = [tray, rim(c)]
     _low, high = geo.halve(switch_frame(m), "z", SEAM, 0.7)
     geo.bpy.data.objects.remove(high)
     out.append(_low)
@@ -158,7 +175,7 @@ def base(m, arts):
     out.append(geo.box("fill_core", (419.6, 286, 54), (-4.2, 173, 45), m["void"], 0))
     mould = geo.loft("mould", [[geo.Vector((-21 + r * math.cos(t * math.tau / 24), 155 + r * math.sin(t * math.tau / 24), LOW - d)) for t in range(24)] for r, d in ((9.6, -0.1), (9.4, 0.3), (9.0, 0.3), (8.8, -0.1))], c, False, False)
     # low ribs on the floor inside, seen when the cover is off
-    for x, y, w, d in ((-30, 62, 330, 1.6), (-30, 196, 400, 1.6), (60, 262, 240, 1.6), (-121, 126, 1.6, 138), (87, 126, 1.6, 138), (19, 229, 1.6, 66), (120, 229, 1.6, 66)):
+    for x, y, w, d in ((-30, 62, 330, 1.6), (-10, 196, 400, 1.6), (60, 262, 240, 1.6), (-121, 126, 1.6, 138), (87, 126, 1.6, 138), (19, 229, 1.6, 66), (120, 229, 1.6, 66)):
         out.append(geo.box("rib", (w, d, 3.2), (x, y, LOW + 1.9), c, 0))
     for y, d in ((54, 15), (238.6, 9)):  # metal clips on the inner face of the left rail
         out.append(geo.box("clip", (1.6, d, 7.5), (-RAIL + 10.4, y, LOW - 7.6), m["steel"], 0.3, 1))
@@ -195,7 +212,7 @@ def dee_y(w, h, y, z, r=2.4):
 def supply(m):
     """The part of the case that reaches down to the desk round the power supply, with the mains inlet."""
     c = m["case"]
-    x0, x1, x2, y0, y1, y2 = -RAIL + 9.4, -73.7, -121.9, 243.5, 286.5, 325.5
+    x0, x1, x2, y0, y1, y2 = -RAIL + 9.4, -73.7, -121.9, 243.5, 286.5, RIM_Y
     out = [(x0, y0), (x1, y0), (x1, y1), (x2, y1), (x2, y2), (x0, y2)]
     t = WALL
     inn = [(x0 + 1.0, y0 + t), (x1 - t, y0 + t), (x1 - t, y1 - t), (x2 - t, y1 - t), (x2 - t, y2 + 3), (x0 + 1.0, y2 + 3)]
@@ -324,7 +341,7 @@ def far(mat):
     for s in (-1, 1):
         out.append(geo.box("f", (10, 289.5, LOW + 1), (s * (RAIL - 5), 181.2, 0), mat, 0))
     out.append(geo.box("f", (RAIL + 186, 8.5, LOW + 1), ((186 - RAIL) / 2, 195.7, 0), mat, 0))
-    out.append(geo.box("f", (87, 81, LOW + 1), (-165.5, 284, 0), mat, 0))
+    out.append(geo.box("f", (97, 86.5, LOW + 1), (-170.5, 286.7, 0), mat, 0))
     out.append(geo.box("f", (49, 43, LOW + 1), (-97.7, 265, 0), mat, 0))
     return out
 

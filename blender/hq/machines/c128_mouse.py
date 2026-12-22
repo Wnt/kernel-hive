@@ -70,20 +70,39 @@ def plug1351(m):
     return p, 54.2
 
 
+def _lead(name, pts, r, mat, n, _):
+    """geo.tube on an evened path: bends of steady curvature, points close together only where the lead turns."""
+    p = [Vector(q) for q in pts]
+    fine = []
+    for a, b in zip(p, p[1:], strict=False):
+        c = max(1, round((b - a).length / 1.5))
+        fine += [a + (b - a) * i / c for i in range(c)]
+    fine.append(p[-1])
+    for _ in range(90):  # the first and last few millimetres stay straight in their plugs
+        fine = [*fine[:3], *[(fine[i - 1] + fine[i] * 2 + fine[i + 1]) / 4 for i in range(3, len(fine) - 3)], *fine[-3:]]
+    out, way = [fine[0]], fine[1] - fine[0]
+    for i in range(1, len(fine) - 1):
+        step = fine[i + 1] - fine[i]
+        if step.angle(way) > 0.13 or (fine[i] - out[-1]).length > 60:
+            out.append(fine[i])
+            way = step
+    return geo.tube(name, [*out, fine[-1]], r, mat, n, 1)
+
+
 def cables(m, c, mon, drv, mou, yaw):
     """Serial bus, RGBI, mouse and the first stretch of three power leads. c, mon, drv, mou: places on the desk."""
     import machines.c128_case as cc
     from machines import c1571
     from machines import commodore_1902 as c19
 
-    p, k = [], m["cable"]
+    p = []
     rear = c[1] + cc.REAR
     # serial bus: 6-pin DIN at both ends
     x, z = c[0] + cp.SERIAL[0], cp.SERIAL[1]
     dx, dz = drv[0] + c1571.SERIAL[0][0], c1571.SERIAL[0][1]
     dy = drv[1] + c1571.B
     p += cbm.din_plug({**m, "cable": m["plug"]}, x, rear - 2.3, z) + cbm.din_plug({**m, "cable": m["plug"]}, dx, dy, dz)
-    p.append(geo.tube("serial", [(x, rear + 30, z), (x + 3, rear + 38, 14), (x + 36, rear + 46, 3.2), (c[0] + 150, rear + 46, 3.2), (c[0] + 190, rear + 66, 3.2), (c[0] + 206, rear + 110, 3.2), (c[0] + 208, dy - 40, 3.2),
+    p.append(_lead("serial", [(x, rear + 30, z), (x + 3, rear + 38, 14), (x + 36, rear + 46, 3.2), (c[0] + 150, rear + 46, 3.2), (c[0] + 190, rear + 66, 3.2), (c[0] + 206, rear + 110, 3.2), (c[0] + 208, dy - 40, 3.2),
                                  (c[0] + 236, dy + 30, 10.4), (drv[0] - 70, dy + 62, 3.4), (dx - 40, dy + 78, 3.2), (dx - 4, dy + 60, 11), (dx, dy + 40, dz - 1), (dx, dy + 30, dz)], 3.0, m["plug"], 7, 4))  # fmt: skip
     # RGBI: DE-9 at the computer, 8-pin DIN at socket 1 of the monitor
     x, z = c[0] + cp.RGBI[0], cp.RGBI[1]
@@ -95,7 +114,7 @@ def cables(m, c, mon, drv, mou, yaw):
     p += cbm.din_plug({**m, "cable": m["plug"]}, mx, my, mz)
     s = y0 + end + 9
     left = mon[0] - c19.W / 2
-    p.append(geo.tube("rgbi", [(x, s, z), (x - 2, s + 8, z - 4), (x - 30, s + 14, 4), (left - 26, s + 40, 3.6), (left - 28, my - 60, 3.6), (left + 20, my + 74, 3.6), (mx - 30, my + 84, 8), (mx - 2, my + 58, mz - 12),
+    p.append(_lead("rgbi", [(x, s, z), (x - 2, s + 8, z - 4), (x - 30, s + 14, 4), (left - 26, s + 40, 3.6), (left - 28, my - 60, 3.6), (left + 20, my + 74, 3.6), (mx - 30, my + 84, 8), (mx - 2, my + 58, mz - 12),
                                (mx, my + 38, mz), (mx, my + 30, mz)], 3.6, m["plug"], 7, 6))  # fmt: skip
     # mouse in control port 1
     q, end = plug1351(m)
@@ -106,21 +125,21 @@ def cables(m, c, mon, drv, mou, yaw):
     tip = (mou[0] - math.sin(th) * (L2 + 12), mou[1] + math.cos(th) * (L2 + 12))
     # one open loop: out to the right, over behind the mouse, back down into its nose
     s0, c0 = math.sin(th), math.cos(th)
-    p.append(geo.tube("mlead", [(px + end - 3, y, z), (px + end + 5, y + 1, z - 1), (px + end + 19, y + 11, 6), (px + end + 28, y + 34, 2.4), (px + end + 46, y + 60, 2.4), (tip[0] - 6, tip[1] + 62, 2.4), (tip[0] + 8 - s0 * 40, tip[1] + 40, 2.4),
+    p.append(_lead("mlead", [(px + end - 3, y, z), (px + end + 5, y + 1, z - 1), (px + end + 19, y + 11, 6), (px + end + 28, y + 34, 2.4), (px + end + 46, y + 60, 2.4), (tip[0] - 6, tip[1] + 62, 2.4), (tip[0] + 8 - s0 * 40, tip[1] + 40, 2.4),
                                 (tip[0] - s0 * 14, tip[1] + c0 * 14, 7), (tip[0] - s0 * 3, tip[1] + c0 * 3, 10), (tip[0] + s0 * 4, tip[1] - c0 * 4, 10.2)], 2.3, m["case"], 7, 5))  # fmt: skip
     # power: square plug of the computer's supply, moulded mains plug of the drive, the monitor's fixed lead
     y, z, px = c[1] + 122.6, 18.8, c[0] + cc.PANEL - 1.2
     pw = [geo.box("pplug", (15.6, 7, 15.0), (0, 1, -7.5), m["black"], 0.6, 1), geo.loft("pgrip", [geo.xz(geo.rrect(a, b, 2, 3), q) for a, b, q in ((18.6, 18, 3.4), (19.4, 18.8, 4.4), (19.4, 18.8, 24), (12, 12, 31))], m["black"])]
     pw += cp.relief(m["black"], 30, 12, 5.0, 4.0, 4)
     p += cp.turn(pw, y, z, px)
-    p.append(geo.tube("pc", [(px + 40, y, z), (px + 47, y + 5, z - 3), (px + 50, y + 40, 4), (px + 46, y + 100, 3.6), (px + 42, dy - 110, 3.6), (px + 44, dy - 28, 3.4), (px + 44, dy + 40, 3.4), (px + 48, dy + 150, 3.6)], 3.4, m["black"], 7, 3))
+    p.append(_lead("pc", [(px + 40, y, z), (px + 47, y + 5, z - 3), (px + 50, y + 40, 4), (px + 46, y + 100, 3.6), (px + 42, dy - 110, 3.6), (px + 44, dy - 28, 3.4), (px + 44, dy + 40, 3.4), (px + 48, dy + 150, 3.6)], 3.4, m["black"], 7, 3))
     ix, iz = drv[0] + 75.8, 48.0
     p.append(geo.box("iecplug", (24.4, 20, 15.0), (ix, dy + 10, iz - 7.5), m["black"], 1.6, 2))
     p.append(geo.box("iecgrip", (27, 20, 18), (ix, dy + 14, iz - 9), m["black"], 2.4, 2))
     p += cp.put(cp.relief(m["black"], 23, 18, 5.6, 4.4, 5), (ix, dy, iz))
-    p.append(geo.tube("mains", [(ix, dy + 38, iz), (ix + 1, dy + 52, iz - 4), (ix + 6, dy + 78, 20), (ix + 10, dy + 100, 4), (ix + 12, dy + 170, 3.8)], 3.6, m["black"], 7, 4))
+    p.append(_lead("mains", [(ix, dy + 38, iz), (ix + 1, dy + 52, iz - 4), (ix + 6, dy + 78, 20), (ix + 10, dy + 100, 4), (ix + 12, dy + 170, 3.8)], 3.6, m["black"], 7, 4))
     cx, cy, cz = mon[0] + c19.CORD[0], mon[1] + c19.CORD[1], c19.CORD[2]
-    p.append(geo.tube("mainsm", [(cx, cy - 4, cz), (cx, cy + 14, cz - 2), (cx + 4, cy + 36, 16), (cx + 8, cy + 56, 4), (cx + 10, cy + 110, 3.8)], 3.6, m["black"], 7, 4))
+    p.append(_lead("mainsm", [(cx, cy - 4, cz), (cx, cy + 14, cz - 2), (cx + 4, cy + 36, 16), (cx + 8, cy + 56, 4), (cx + 10, cy + 110, 3.8)], 3.6, m["black"], 7, 4))
     for o in p:
         geo.shade(o, math.radians(62 if o.name.split(".")[0] in ("serial", "rgbi", "mlead", "pc", "mains", "mainsm", "plug") else 32))
     return p

@@ -9,9 +9,7 @@ import math
 
 import geo
 import pipeline as pl
-import ports
 
-from machines import apple_pro_input as pro
 
 MID = 216.0
 FRONT, TOP = 197.0, 188.0  # half depth and half height of the side panels at the handle joints
@@ -63,7 +61,7 @@ def edge_z(y):
 
 def cut_point(t):
     """Hollow curve on which a handle stands on the panel: t = 0 front joint, 1 top joint."""
-    b = 3.6 * 4 * t * (1 - t)
+    b = 4.6 * 4 * t * (1 - t)
     return FRONT + (JY - FRONT) * t - b, JZ + (TOP - JZ) * t - b
 
 
@@ -142,6 +140,32 @@ def solid(name, outer, inner, mat):
     return geo._link(name, bm, mat)
 
 
+def gut(ob, inside):
+    """Drop the faces whose corners all pass the test: the hidden inner sheet behind the steelwork."""
+    bm = geo.bmesh.new()
+    bm.from_mesh(ob.data)
+    geo.bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(inside(v.co) for v in f.verts)], context="FACES")
+    bm.to_mesh(ob.data)
+    bm.free()
+
+
+def curtain(sx, sy, sz, mat):
+    """Blue wall behind the rim along the cut for a handle: closes the view into the case past the clear foot."""
+    rows = []
+    for i in range(7):
+        y, z = cut_point(i / 6)
+        x = side_x(z, y)
+        rows.append([geo.Vector((sx * (x - d), sy * (y - 1.2 - 3 * (1 - i / 6)), MID + sz * (z - 1.2 - 3 * i / 6))) for d in (0.8, 17)])
+    bm = geo.bmesh.new()
+    v = [[bm.verts.new(q) for q in r] for r in rows]
+    for a, b in zip(v, v[1:], strict=False):
+        bm.faces.new((a[0], a[1], b[1], b[0]))
+    ob = geo._link("curtain", bm, mat)
+    if sum((p.normal.y * sy + p.normal.z * sz) * p.area for p in ob.data.polygons) < 0:
+        ob.data.flip_normals()
+    return ob
+
+
 ENDROWS = [-1, -0.975, -0.92, -0.86, -0.8, -0.71, -0.58, -0.32, 0, 0.32, 0.58, 0.71, 0.8, 0.86, 0.92, 0.975, 1]
 
 
@@ -177,7 +201,8 @@ def _half_y(dz):
     return cut_point(lo)[0]
 
 
-ROWS = [0, 0.18, 0.36, 0.52, 0.64, 0.742, 0.8, 0.86, 0.92, 0.965, 1.0]
+# rows even along the straight edge, one on the joint itself, then even along the hollow cut
+ROWS = [0, 0.2, 0.4, 0.56, 0.66, *(cut_point(t)[1] / TOP for t in (0, 0.1, 0.22, 0.36, 0.5, 0.64, 0.78, 0.9, 1))]
 COLS = [0, 0.3, 0.55, 0.74, 0.88, 1.0]
 VS = sorted({-v for v in ROWS} | set(ROWS))
 CS = sorted({-c for c in COLS} | set(COLS))
@@ -226,6 +251,7 @@ def side_panel(m, arts, s, latch):
     parts.append(geo.wrap_decal("d_apple", at, m["decal"], arts["apple_side"][0], 4, 8))
     if latch:
         parts += _latch(m, skin, s)
+    gut(skin, lambda p: -166 < p.y < 146 and 100 < p.z < 336 and side_x(p.z - MID, p.y) - abs(p.x) > 1.6)  # a steel wall hides it
     return parts
 
 
@@ -316,30 +342,49 @@ def handle(m, sy, sz):
         return v if v.dot(_arch(t, th) - mid) > 0 else -v
 
     def ribs(t, th):
-        f = max(0.0, min(1.0, (math.sin(th) - 0.8) / 0.06))
-        return 4.2 + 1.7 * f * math.cos(2 * math.pi * 6 * t)
+        s = math.sin(th)
+        f = max(0.0, min(1.0, (s - 0.8) / 0.06))
+        g = max(0.0, min(1.0, (0.84 - s) / 0.3))
+        return 4.2 + 1.7 * f * math.cos(2 * math.pi * 6 * t) + 8.5 * g * g * (3 - 2 * g)  # the feet are thick blocks
 
-    outer = [[_arch(i / 4, th) for th in ths] for i in range(5)]
-    inner = [[_arch(i / 18, th) - normal(i / 18, th) * ribs(i / 18, th) for th in ths] for i in range(19)]
+    fine, coarse, wide = 18, 6, 3  # steps across: under the grooves, in the feet, outside
+    lo, hi = 5, nth - 5
     bm = geo.bmesh.new()
-    a, b = ([[bm.verts.new(p) for p in r] for r in g] for g in (outer, inner))
-    for g in (a, b):
-        for r, q in zip(g, g[1:], strict=False):
-            for j in range(nth):
-                bm.faces.new((r[j], r[j + 1], q[j + 1], q[j]))
-    for r, q in ((a[0], b[0]), (a[-1], b[-1])):
+    new = bm.verts.new
+    a = [[new(_arch(i / wide, th)) for th in ths] for i in range(wide + 1)]
+    b = []
+    for j, th in enumerate(ths):
+        k = fine if lo <= j <= hi else coarse
+        b.append([new(_arch(i / k, th) - normal(i / k, th) * ribs(i / k, th)) for i in range(k + 1)])
+    dens = []
+
+    def add(vs, k):
+        bm.faces.new(vs)
+        dens.append(k)
+
+    for i in range(wide):
         for j in range(nth):
-            bm.faces.new((r[j], r[j + 1], q[j + 1], q[j]))
+            add((a[i][j], a[i][j + 1], a[i + 1][j + 1], a[i + 1][j]), 0.2 if lo <= j < hi else 0.27)
+    for j in range(nth):
+        p, q = b[j], b[j + 1]
+        n = min(len(p), len(q)) - 1
+        kp, kq = (len(p) - 1) // n, (len(q) - 1) // n
+        for i in range(n):
+            groove = lo + 1 <= j < hi - 1  # the six grooves read as long capsules
+            add([*p[i * kp : (i + 1) * kp + 1], *reversed(q[i * kq : (i + 1) * kq + 1])], (0.42 if i % 3 == 0 else 0.08) if groove else 0.24)
+        for r, t in ((a[0], 0), (a[-1], -1)):
+            add((r[j], r[j + 1], q[t], p[t]), 0.74)
+    for j in (0, nth):
+        for i in range(wide):
+            add([a[i][j], a[i + 1][j], *reversed(b[j][2 * i : 2 * i + 3])], 0.62)
+    bm.faces.index_update()
+    lay = bm.loops.layers.uv.new("art")
+    for f, k in zip(bm.faces, dens, strict=True):
+        for lp in f.loops:
+            lp[lay].uv = (k, 0.5)
+    geo.bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bar = geo._link("handle", bm, m["hclear"])
     geo.shade(bar, math.radians(50))
-    lay = pl.layer(bar.data, "art").data
-    for p in bar.data.polygons:  # denser along the edges and at the feet than over the grip
-        k = 0.74 if p.index >= (4 + 18) * nth else 0.2 + 0.16 * abs(p.center.x) / 95
-        i, j = divmod(p.index - 4 * nth, nth)
-        if 0 <= i < 18 and 6 <= j < nth - 6:  # the six grooves read as long capsules
-            k = 0.42 if i % 3 == 0 else 0.08
-        for li in p.loop_indices:
-            lay[li].uv = (k, 0.5)
     parts = [bar, *_foot(m, -1, normal), *_foot(m, 1, normal)]
     from mathutils import Matrix
 
@@ -367,10 +412,28 @@ def _foot(m, s, normal):
     out.append(geo.loft("f_screw", [lp(5.4, 6.6), lp(5.4, 4.7), lp(4.8, 4.3)], m["silver"], False, True))
     out.append(geo.face("f_hex", lp(1.9, 4.24, 6), (s, 0, 0), m["black"]))
 
-    def cup(k, d, n=14):
-        a = [2 * math.pi * i / n for i in range(n)]
-        return [pt(0.5 + 0.25 * k * math.cos(q), 0.62 + (0.17 if math.sin(q) > 0 else 0.13) * k * math.sin(q), d) for q in a]
+    def on(rad, a, d):  # polar round the boss: about 70 mm to the unit both ways
+        return pt(0.5 + rad * math.sin(a), 0.22 + rad * math.cos(a), d)
 
-    pocket = geo.loft("f_pocket", [cup(1.06, 0.2), cup(1.0, 0.3), cup(0.9, 4.0)], m["hclear"], False, False)
-    out.append(pro.glaze(pocket, 0.24, 0.5, 40))
+    def crescent(q, d, half=0.74):
+        """Kidney bent round the boss, its outline drawn in by q."""
+        w = 0.12 - q
+        loop = [on(0.42 + w, half * (i / 3 - 1), d) for i in range(7)]
+        caps = []
+        for e in (1, -1):
+            for g in (-0.8, 0.0, 0.8) if e < 0 else (0.8, 0.0, -0.8):
+                caps.append(on(0.42 + w * math.sin(g), e * (half + w * math.cos(g) / 0.42), d))
+        return [*loop, *caps[:3], *[on(0.42 - w, half * (1 - i / 2), d) for i in range(5)], *caps[3:]]
+
+    scoop = geo.loft("f_scoop", [crescent(-0.012, 0.0), crescent(0.004, 0.5), crescent(0.03, 6.5), crescent(0.055, 8.0)], m["hclear"], False, True)
+    geo.shade(scoop, math.radians(50))
+    lay = pl.layer(scoop.data, "art").data
+    for p in scoop.data.polygons:
+        k = (0.8, 0.52, 0.66)[p.index // 18] if p.index < 54 else 0.3
+        for li in p.loop_indices:
+            lay[li].uv = (k, 0.5)
+    out.append(scoop)
+    # the step where the block ends and the grip begins
+    step = geo.wrap_decal("f_step", lambda u, v: on(0.655 + 0.028 * v, 1.36 * u, 0.4 + 1.2 * v), m["hclear"], (0.6, 0.5, 0.6, 0.5), 9, 1)
+    out.append(step)
     return out

@@ -16,10 +16,9 @@ FACES = {  # name: (file, face, free stand-in)
 }
 BLUE, RED, WHITE, CREAM, BLACK = (4, 15, 92), (166, 20, 24), (226, 226, 222), (228, 219, 196), (22, 22, 23)
 LIGHT, DARK, PRINT = (156, 150, 135), (103, 99, 90), (6, 6, 6)  # keys and their print
-LIT = {"a": (206, 199, 181), "b": (143, 138, 126)}  # skirts of the caps: lighter, as the occlusion map darkens them more than the real gaps do
 # plain small parts, folded into one draw
 SWATCH = {"void": "#050506", "black": "#141416", "soft": "#202022", "steelblack": "#17171a", "socket": "#36363b", "face": "#55555b", "nickel": "#8b8a84", "screw": "#a9a8a4", "brass": "#8d7a4a",
-          "cream": "#cfc8b4", "reset": "#c0201f", "foot": "#17205e", "door": "#12447a", "lamp": "#8a827f", "lead": "#131315", "slotgrey": "#6f6a60", "psuin": "#26241f"}  # fmt: skip
+          "cream": "#cfc8b4", "reset": "#c0201f", "foot": "#17205e", "door": "#12447a", "lamp": "#8a827f", "lead": "#131315", "slotgrey": "#6f6a60", "psuslot": "#7d7f79", "psuin": "#26241f"}  # fmt: skip
 KPPM = 12.5
 
 # --- keys ----------------------------------------------------------------------
@@ -40,10 +39,10 @@ def pad(names):
 
 
 ROWS = [
-    [(-176.9, -156.2, B, "ESC", ""), *even(-156.2, 85.4, [("1", "!"), ("2", "@"), ("3", "#"), ("4", "$"), ("5", "%"), ("6", "&"), ("7", "'"), ("8", "("), ("9", ")"), ("0", "~"), ("-", "/"), ("+", "*")]),
+    [(-176.9, -156.2, B, "ESC", ""), *even(-156.2, 85.4, [("1", "!"), ("2", "@"), ("3", "#"), ("4", "$"), ("5", "%"), ("6", "&"), ("7", "stroke"), ("8", "("), ("9", ")"), ("0", "~"), ("-", "/"), ("+", "*")]),
      (85.4, 114.9, B, "DELETE", ""), *pad(("F7", "F8", "F9"))],
     [(-176.9, -145.2, B, "TAB", ""), *even(-145.2, 95.1, [("Q", "<"), ("W", ">"), "E", ("R", "["), ("T", "]"), "Y", "U", "I", "O", "P", ("=", "over"), ("\u201d", "\u00a9")]), *pad(("F4", "F5", "F6"))],
-    [(-176.9, -140.6, B, "CAPS", ""), *even(-140.6, 79.7, ["A", "S", "D", ("F", "("), ("G", ")"), ("H", "up"), "J", "K", ("L", "\u00a3"), ";", ":"]), *pad(("F1", "F2", "F3"))],
+    [(-176.9, -140.6, B, "CAPS", ""), *even(-140.6, 79.7, ["A", "S", "D", ("F", "{"), ("G", "}"), ("H", "up"), "J", "K", ("L", "\u00a3"), ";", ":"]), *pad(("F1", "F2", "F3"))],
     [(-176.9, -131.0, B, "SHIFT", ""), *even(-131.0, 70.1, ["Z", ("X", "?"), "C", "V", "B", "N", "M", ",", ".", ("INV", "\\")]), (70.1, 114.9, B, "SHIFT", ""), *pad(("F0", "au", "dot"))],
     [(-176.9, -140.9, B, "SYMBOL", ""), (-140.9, -110.6, B, "CNTRL", ""), (-110.6, 49.8, A, "", ""), (49.8, 79.1, B, "EDIT", ""), (79.1, 114.9, B, "SYMBOL", ""), *pad(("al", "ad", "ar"))],
 ]  # fmt: skip
@@ -238,6 +237,8 @@ def keytop(w, h, tone, legend, upper):
         s.text(legend, "reg", 4.0 if legend.isalpha() else 3.8, 1.6, h - 2.5, PRINT, fat=FAT)
     if upper == "over":
         d.line([(1.8 * k, 2.6 * k), (5.2 * k, 2.6 * k)], fill=(*PRINT, 255), width=round(0.36 * k))
+    elif upper == "stroke":
+        d.polygon([((2.3 + a) * k, (h - 12.7 + b) * k) for a, b in ((0.45, 0), (0.98, 0), (0.5, 1.35), (0.12, 1.35))], fill=(*PRINT, 255))
     elif upper == "up":
         d.line([(3.1 * k, 2.4 * k), (3.1 * k, 5.2 * k)], fill=(*PRINT, 255), width=round(0.34 * k))
         d.polygon([(a * k, b * k) for a, b in ((3.1, 1.6), (2.2, 3.4), (4.0, 3.4))], fill=(*PRINT, 255))
@@ -253,6 +254,16 @@ def return_top():
     s = Sheet(w, h, KPPM, (*DARK, 255))
     s.text("RETURN", "reg", 2.3, w / 2 - 1.0, h - 5.4, PRINT, None, True, fat=FAT)
     return s.im
+
+
+def skirt(tone):
+    """The sloping sides of a cap, foot to top: dark down between the keys, then evenly lit. Painted, since the shade map,
+    which looks straight down, has a texel or two for the nearly upright front skirts and draws bars on them."""
+    im = art.Image.new("RGBA", (24, 160))
+    for y in range(160):
+        f = 0.25 + 0.7 * (1 - (y / 159) ** 2.2)
+        im.paste((*(round(c * f) for c in tone), 255), (0, y, 24, y + 1))
+    return im
 
 
 # --- everything ------------------------------------------------------------------------
@@ -275,7 +286,7 @@ def artwork(a, tv):
 
     out["return"] = at.add(return_top())
     out["tone"] = {A: texel(LIGHT), B: texel(DARK)}
-    out["lit"] = {n: texel(c) for n, c in LIT.items()}
+    out["skirt"] = {A: at.add(skirt(LIGHT)), B: at.add(skirt(DARK))}
     for _, x0, x1, tone, legend, upper in keys():
         w, h = x1 - x0 - TOP_LESS[0], ROW_H - TOP_LESS[1]
         out["keys"].append(at.add(keytop(w, h, tone, legend, upper)) if legend else out["tone"][tone])

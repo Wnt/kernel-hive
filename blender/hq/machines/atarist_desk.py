@@ -38,10 +38,11 @@ def cubic(a, b, c, d, n):
 
 
 def palm_side(d):
-    """Side view (y, z) of the palm shell, its top lowered by d: the end rolls down to the seam."""
-    e = 0.2 * d
-    roll = cubic((-50 + e, 10.5), (-50.4 + e, 17.4 - 0.7 * d), (-48 + e, 20.5 - d), (-42.6, 21.67 - d), 6)
-    return [*roll[::-1], (SEAM_Y - 0.35, 16.6), (SEAM_Y - 0.35, 34.2 - d)]
+    """Side view (y, z) of the palm shell, its top lowered by d: a thick, upright end over the set-back base."""
+    q = 6.5 - math.sqrt(max(0.0, 6.5**2 - (6.5 - d) ** 2))  # how far in from the side this row is
+    e = 2.6 - math.sqrt(max(0.0, 2.6**2 - max(0.0, 2.6 - q) ** 2))  # corners of the plan
+    roll = cubic((-50.2 + e, 17.6 - 0.86 * d), (-50.1 + e, 19.5 - 0.95 * d), (-49.2 + e, 20.3 - d), (-46.4, 20.87 - d), 5)
+    return [*roll[::-1], (-50 + e, 11.4), (-49.2 + e, 10.5), (SEAM_Y - 0.35, 16.6), (SEAM_Y - 0.35, 34.2 - d)]
 
 
 def button_side(d):
@@ -62,11 +63,11 @@ def mouse(m, arts):
     c = m["mouse"]
     rect = lambda w, y0, y1, r: geo.rrect(w, y1 - y0, r, 2, 0, (y0 + y1) / 2)  # noqa: E731
     top = lambda x, y: 16.6 - (SEAM_Y - y) * 0.092  # noqa: E731
-    low = geo.loft("mlow", [geo.xy(rect(56, -41.5, 46, 1.5), 0.8), geo.xy(rect(59.4, -44, 48.4, 2), 3.4), geo.xy(rect(59.4, -44, 48.4, 2), 5)], c)
-    side = [(-50.2, 7.8), (-49.2, 5.6), (-47, 4.1), (-44.6, 3.2), (49, 3.2), (49, 10.2), (SEAM_Y, top(0, SEAM_Y) - 0.4), (-50.2, top(0, -50.2) - 0.65)]
+    low = geo.loft("mlow", [geo.xy(rect(56, -41.6, 46, 1.5), 0.8), geo.xy(rect(59.4, -43.8, 48.4, 2), 3.4), geo.xy(rect(59.4, -43.8, 48.4, 2), 5)], c)
+    side = [(-44.4, 3.2), (49, 3.2), (49, 10.2), (SEAM_Y, top(0, SEAM_Y) - 0.4), (-44.4, top(0, -44.4) - 0.65)]  # under the palm shell the base stops short of its end
     mid = geo.prism("mlow", side, "x", -30.4, 30.4, c, 1.2, 2)
     # what is dark in the gaps between the mouldings: along the sides and across, behind the buttons
-    fill = [geo.prism("mfill", [(-49.6, 9), (48.8, 9), (48.8, 10.6), (SEAM_Y, 16.7), (-49.6, 10.8)], "x", -30.1, 30.1, m["void"]), geo.box("mfill", (0.6, 30, 12), (0, 32, 9.5), m["void"], 0, 0)]
+    fill = [geo.prism("mfill", [(-44, 9), (48.8, 9), (48.8, 10.6), (SEAM_Y, 16.7), (-44, 11.2)], "x", -30.1, 30.1, m["void"]), geo.box("mfill", (0.6, 30, 12), (0, 32, 9.5), m["void"], 0, 0)]
     fill.append(geo.prism("mfill", geo.rrect(60.6, 16.8, (0.1, 6.3, 6.3, 0.1), 5, 0, 25.0), "y", SEAM_Y - 0.4, SEAM_Y + 0.4, m["void"]))
     out = [low, mid, *fill, shell("mtop", palm_side, -31, 31, 6.5, 6.5, c)]
     for a, b, ra, rb in ((-31, -0.35, 6.5, 0.4), (0.35, 31, 0.4, 6.5)):
@@ -75,11 +76,11 @@ def mouse(m, arts):
     out.append(mark(m, arts, "i_fuji", Vector((0, -38.4, 22.55)) + Vector((0, -up.z, up.y)) * 0.12, (1, 0, 0), up))
     out.append(ringed("mrelief", (0, 48.5, 13.4), [*relief(0, 17, 7.1, 4.3), (19, 2.3)], c))
     for x, y in ((-20.4, 38), (20.4, 38), (-20.4, -32), (20.4, -32)):
-        out.append(geo.loft("mpad", [circle(6.4, x, y, 0.9), circle(6.4, x, y, 0)], m["pad"], False, True))
+        out.append(geo.loft("mpad", [circle(6.4, x, y, 0.9, 24), circle(6.4, x, y, 0.3, 24), circle(5.9, x, y, 0, 24)], m["pad"], False, True))
     r, u = (-1, 0, 0), (0, 1, 0)
     out.append(pic(m, arts, "moulabel", [Vector((x, y, 0.74)) for x, y in geo.rrect(45.5, 13.8, 1, 2, 0, 23)], (0, 23, 0.74), r, u))
-    hole = geo.loft("mhole", [circle(8.3, 0, -7.5, 0.7, 16)], m["void"], True, False)
-    ball = geo.loft("mball", [circle(6.8, 0, -7.5, 0.66), circle(5, 0, -7.5, 0.3), circle(2.4, 0, -7.5, 0.1)], m["ball"], False, True)
+    hole = geo.loft("mhole", [circle(7.6, 0, -7.5, 0.7, 24)], m["void"], True, False)
+    ball = geo.loft("mball", [circle(6.9, 0, -7.5, 0.66, 24), circle(5, 0, -7.5, 0.3, 24), circle(2.4, 0, -7.5, 0.1, 24)], m["ball"], False, True)
     if hole.data.polygons[0].normal.z > 0:
         hole.data.flip_normals()
     out += [hole, ball, mark(m, arts, "ballring", (0, -7.5, 0.76), r, u)]
@@ -128,4 +129,18 @@ def c13(m, mat="power"):
 
 
 def far_mouse(m):
-    return [geo.loft("f", [[Vector((x, y, z)) for y, z in ((-49, 1), (49, 1), (49, 22), (SEAM_Y, 34), (-49, 20.4))] for x in (-31, 31)], m["mouse"])]
+    c, top = m["mouse"], ((-31, 6.5), (-29.1, 1.9), (-24.5, 0), (24.5, 0), (29.1, 1.9), (31, 6.5))
+    rows = [[Vector((x, y, z)) for y, z in ((-50.1, 10.6), (-50.1, 18.4 - 0.9 * d), (-47.4, 20.7 - d), (SEAM_Y, 34.2 - d), (48.4, 22.4 - d), (49.8, 10.6), (SEAM_Y, 16.7))] for x, d in top]
+    return [geo.loft("f", rows, c), geo.prism("f", [(-44.4, 1), (48.8, 1), (48.8, 11), (SEAM_Y, 17), (-44.4, 11.4)], "x", -30.4, 30.4, c)]
+
+
+def far_lines(m):
+    """The mouse's gaps, broad enough for the far version's texture; only for its bake."""
+    v, x, out = m["void"], 31.12, []
+    for s in (-1, 1):
+        for a, b in (((-49.6, 10.6), (SEAM_Y, 16.7)), ((SEAM_Y, 16.7), (49.4, 10.3))):
+            out.append(geo.face("line", [(s * x, a[0], a[1] - 0.6), (s * x, b[0], b[1] - 0.6), (s * x, b[0], b[1] + 0.6), (s * x, a[0], a[1] + 0.6)], (s, 0, 0), v))
+    arc = geo.rrect(62.3, 17.8, (0.1, 6.5, 6.5, 0.1), 5, 0, 25.5)[1:-1]  # over the shell, from side to side
+    out.append(geo.loft("line", [[Vector((p[0], SEAM_Y + d, p[1])) for p in arc] for d in (-0.6, 0.6)], v, False, False))
+    out.append(geo.face("line", [(-0.6, SEAM_Y, 34.35), (0.6, SEAM_Y, 34.35), (0.6, 46.2, 23.65), (-0.6, 46.2, 23.65)], (0, 0, 1), v))
+    return out

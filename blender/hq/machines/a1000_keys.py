@@ -25,7 +25,7 @@ SIDE, FRONT, BACK = 3.1, 4.4, 1.5  # how far the top stands inside the foot of a
 SKIRT, TOP = -5.0, 9.4
 SCULPT = {0: (1.2, 6), 1: (0.9, 5), 2: (0.4, 2.5), 3: (0.0, 0), 4: (0.1, -2.5), 5: (0.3, -4)}
 RET = "return"
-CORD = (-109.0, D, 12.0)  # where the cord leaves
+CORD = (-109.0, D, 8.6)  # middle of the modular socket for the cord
 
 
 def letter(c):
@@ -208,7 +208,9 @@ def body(m, arts):
     bow = [lp(r - r * math.cos(a), FRONT_Z - r + r * math.sin(a)) for a in (math.pi / 8, math.pi / 4, math.pi * 3 / 8, math.pi / 2)]
     top = geo.loft("top", [lp(4, JOINT, half), lp(0.5, JOINT, half), lp(0, JOINT + 0.5, half), lp(0, FRONT_Z - r), *bow], c)
     low = geo.loft("low", [lp(3, 2, 0), lp(0.9, 2.8, 0), lp(0, 5, 0), lp(0, JOINT - 1.4, half), lp(0.4, JOINT - 1.0, half), lp(4, JOINT - 1.0, half)], c)
-    joint = geo.loft("joint", [lp(1.6, JOINT - 1.4, half), lp(1.6, JOINT + 0.4, half)], m["joint"], False, False)
+    joint = geo.loft("joint", [lp(1.6, JOINT - 1.4, half), lp(1.6, JOINT + 0.4, half)], m["joint"])
+    for p in (top, low, joint):  # socket of the cord, across the joint
+        geo.cut(p, [geo.box("s", (13, 28, 10.6), (CORD[0], D, 3.6), None, 0)], m["void"])
     for p in wells():
         geo.cut(top, [plane(geo.prism("s", p, "z", -6.5, 9, None))], m["joint"])
     geo.cut(top, [plane(geo.box("s", (242, 16.6, 6), (-46, 145.8, -1.8), None, 0))], m["strip"])
@@ -236,7 +238,7 @@ def under(m, arts):
             out.append(geo.decal("cross", w, d, (x, y, 1.66), (-1, 0, 0), (0, 1, 0), m["void"], (0, 0, 0, 0)))
     out.append(geo.prism("rim", geo.rrect(72, 53, 2.4, 3, -80, 91), "z", 1.93, 3, m["line"]))
     out.append(plate(m, arts, "kbd", 70, 51, (-80, 91, 1.88), (-1, 0, 0), (0, 1, 0)))
-    return [*out, geo.box("boot", (10, 9, 6), (CORD[0], D + 2, CORD[2] - 3), m["coil"], 1.2, 2)]
+    return out
 
 
 def keyboard(m, arts):

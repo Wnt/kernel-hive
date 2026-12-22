@@ -73,33 +73,151 @@ def strip_plan(x0, x1, f, d0, d1, n=16):
     return [(x, f(x) + d0) for x in xs] + [(x, f(x) + d1) for x in reversed(xs)]
 
 
+DOMES, DZ, DR, DH = ((-144.2, "d_contrast"), (-87.6, "d_sun")), 7.4, 13.2, 3.4  # swellings for contrast and brightness: x, z, radius below the chin, height
+KEYHOLE = (135.2, 169.8, 7.6, 20.8)  # opening of the power bar
+
+
+def swell(x, z):
+    """How far the chin's face stands out: two swellings that run out to nothing."""
+    d = 0.0
+    for cx, _ in DOMES:
+        q = 1 - ((x - cx) ** 2 + (z - DZ) ** 2) / 15.2**2
+        if q > 0:
+            d += DH * q**1.5
+    return d
+
+
+def chin_outline(top):
+    """Outline of the chin from the front, anticlockwise: [(x, z, outward normal)]; the lower edge dips round both swellings."""
+    out = []
+
+    def arc(cx, cz, r, a, b, n, sign=1):
+        for i in range(n + 1):
+            t = math.radians(a + (b - a) * i / n)
+            c, s = math.cos(t), math.sin(t)
+            out.append((cx + r * c, cz + r * s, (sign * c, sign * s)))
+
+    def line(xs, z, nz):
+        out.extend((x, z, (0.0, nz)) for x in xs)
+
+    f = 3.0  # fillet between the straight edge and a swelling
+    a = math.sqrt((DR + f) ** 2 - (DZ + f) ** 2)
+    t = math.degrees(math.atan2(DZ + f, a))  # from the swelling's middle down to the fillet's middle
+    arc(-199, 2, 2, 180, 270, 3)
+    line((-185, -170), 0, -1)
+    for k, (cx, _) in enumerate(DOMES):
+        arc(cx - a, -f, f, 90, 90 - (90 - t) * 0.999, 3, -1)
+        arc(cx, DZ, DR, 180 + t + 5, 360 - t - 5, 12)
+        arc(cx + a, -f, f, 180 - t, 90, 3, -1)
+        if k == 0:
+            line((-122, -110), 0, -1)
+    line((-62, -40, -20, 0, 20, 40, 60, 80, 100, 120, 135.2, 152.5, 169.8, 186), 0, -1)
+    arc(199, 2, 2, 270, 360, 3)
+    arc(199, top - 2, 2, 0, 90, 3)
+    line((186, 169.8, 152.5, 135.2, *range(120, -201, -20)), top, 1)
+    out.pop()
+    arc(-199, top - 2, 2, 90, 180, 3)
+    return out
+
+
+def chin_skin(k):
+    """The chin in one skin: face with its swellings, rounded edge, sides back to the seam. True normals, so that no line shows."""
+    import bpy
+    from mathutils.geometry import delaunay_2d_cdt
+
+    rr, rim = 1.8, chin_outline(STEP - 1.6)
+
+    def face(x, z):
+        return bow(x) + 5.6 - swell(x, z)
+
+    def normal(x, z, e=0.2):
+        return Vector(((face(x + e, z) - face(x - e, z)) / (2 * e), -1.0, (face(x, z + e) - face(x, z - e)) / (2 * e))).normalized()
+
+    inner = [(x - rr * n[0], z - rr * n[1]) for x, z, n in rim]
+    x0, x1, z0, z1 = KEYHOLE
+    xm = (x0 + x1) / 2
+    hole = [(x0, z0), (xm, z0), (x1, z0), (x1, z1), (xm, z1), (x0, z1)]
+    pts = inner + hole
+    n = len(inner)
+
+    def inside(q, poly):
+        c = False
+        for (ax, az), (bx, bz) in zip(poly, [*poly[1:], poly[0]], strict=True):
+            if (az > q[1]) != (bz > q[1]) and q[0] < (bx - ax) * (q[1] - az) / (bz - az) + ax:
+                c = not c
+        return c
+
+    for cx, _ in DOMES:
+        pts.append((cx, DZ))
+        for r, cnt in ((3.2, 8), (6.2, 14), (9.0, 18), (11.6, 22), (13.6, 24), (15.3, 24)):
+            for i in range(cnt):
+                t = 2 * math.pi * (i + 0.5 * (cnt % 4 == 2)) / cnt
+                q = (cx + r * math.cos(t), DZ + r * math.sin(t))
+                if inside(q, inner) and min((q[0] - a) ** 2 + (q[1] - b) ** 2 for a, b in inner) > 1.0:
+                    pts.append(q)
+    edges = [(i, (i + 1) % n) for i in range(n)] + [(n + i, n + (i + 1) % 6) for i in range(6)]
+    v2, _e, tris, *_ = delaunay_2d_cdt([Vector(p) for p in pts], edges, [], 0, 1e-5)
+    vs = [(x, face(x, z), z) for x, z in v2]
+    ns = [normal(x, z) for x, z in v2]
+    fs = []
+    for t in tris:
+        c = (sum(v2[i][0] for i in t) / 3, sum(v2[i][1] for i in t) / 3)
+        if inside(c, inner) and not inside(c, hole):
+            fs.append(tuple(t))
+    rows = []
+    for deg in (0, 30, 60, 90, None):
+        row = []
+        for (x, z, o), (ix, iz) in zip(rim, inner, strict=True):
+            side = Vector((o[0], 0, o[1]))
+            t = math.radians(90 if deg is None else deg)
+            y = SEAM if deg is None else face(ix, iz) + rr * (1 - math.cos(t))
+            row.append(len(vs))
+            vs.append((ix + rr * math.sin(t) * o[0], y, iz + rr * math.sin(t) * o[1]))
+            ns.append((normal(ix, iz) * math.cos(t) + side * math.sin(t)).normalized())
+        rows.append(row)
+    for a, b in zip(rows, rows[1:], strict=False):
+        for i in range(n):
+            j = (i + 1) % n
+            if b is rows[-1] and any(abs(rim[i][0] - cx) < 9.6 and abs(rim[j][0] - cx) < 9.6 and rim[i][1] < 0 for cx, _ in DOMES):
+                near, far = [], []  # an opening for the wheel
+                for q in (i, j):
+                    for lst, d in ((near, 7.0), (far, 21.0)):
+                        lst.append(len(vs))
+                        vs.append((rim[q][0], bow(rim[q][0]) + 5.6 + d, rim[q][1]))
+                        ns.append(ns[a[q]])
+                fs += [(a[i], a[j], near[1], near[0]), (far[0], far[1], b[j], b[i])]
+            else:
+                fs.append((a[i], a[j], b[j], b[i]))
+    me = bpy.data.meshes.new("chin")
+    me.from_pydata(vs, [], fs)
+    me.materials.append(k)
+    for f in me.polygons:  # all faces the way their normals look
+        if f.normal.dot(sum((ns[i] for i in f.vertices), Vector())) < 0:
+            f.flip()
+    me.update()
+    ob = bpy.data.objects.new("caps_chin", me)  # "caps": geo.weigh leaves the normals alone
+    bpy.context.collection.objects.link(ob)
+    geo.shade(ob, math.radians(80))
+    me = ob.data
+    me.normals_split_custom_set([ns[lp.vertex_index] for lp in me.loops])
+    return ob
+
+
 def chin(m, arts):
-    k, p = m["case"], []
+    k, p = m["case"], [chin_skin(m["case"])]
     xs = [-201 + 402 * i / 20 for i in range(21)]
-    plan = [(x, bow(x) + 5.6) for x in xs] + [(202, SEAM), (-202, SEAM)]
-    ob = geo.prism("chin", plan, "z", 0.0, STEP - 1.6, k)
-    geo.bevel(ob, 2.2, 2, 40)
-    x0, x1, z0, z1 = 135.2, 169.8, 7.6, 20.8
-    geo.cut(ob, [geo.prism("c", strip_plan(x0, x1, bow, 0, 11, 4), "z", z0, z1, None)], m["gap"])
-    p.append(ob)
+    x0, x1, z0, z1 = KEYHOLE
+    ring = [(x, z0) for x in (x0, (x0 + x1) / 2, x1)] + [(x, z1) for x in (x1, (x0 + x1) / 2, x0)]
+    p.append(geo.loft("powerwell", [[Vector((x, bow(x) + d, z)) for x, z in ring] for d in (5.6, 11)], m["gap"], False, True))
     step = [(x, bow(x) + 9) for x in xs] + [(200, SEAM), (-200, SEAM)]
     p.append(geo.prism("chinstep", step, "z", STEP - 2.4, STEP + 0.4, m["gap"]))
     bar = geo.prism("powerbar", strip_plan(x0 + 0.7, x1 - 0.7, bow, 4.2, 10.5, 4), "z", z0 + 0.7, z1 - 0.7, k)
     geo.bevel(bar, 0.9, 2, 40)
     p.append(bar)
     p += on_front([mark(m, arts, "d_power", 5.6, (0, -4.25 + 8.4, 0))], 152.5, 14.2, 0)
-    for x, ic in ((-144.2, "d_contrast"), (-87.6, "d_sun")):
-        z, r, n = 7.4, 13.2, 28  # a shallow swelling of the chin; its lower part, with the wheel behind it, hangs below the chin
-        prof = [(r, 0.3), (r * 0.95, 0.0), (r * 0.86, -0.45), (r * 0.71, -1.15), (r * 0.5, -1.9), (r * 0.26, -2.4), (r * 0.08, -2.5)]
-        q = [geo.loft("dome", [geo.xz([(d * math.cos(2 * math.pi * i / n), d * math.sin(2 * math.pi * i / n)) for i in range(n)], yy) for d, yy in prof], k)]
-        geo.shade(q[0], math.radians(70))
-        back = SEAM - bow(x) - 11.0
-        tunnel = [(r * math.cos(math.radians(t)), r * math.sin(math.radians(t))) for t in range(208, 333, 12)]
-        q.append(geo.prism("tunnel", tunnel, "y", 0.4, back, k))
-        geo.cut(q[1], [geo.box("c", (20, 14, 10), (0, 14, -20), None, 0)], m["gap"])
-        q.append(geo.cylinder("wheel", 11.6, 8, 20, "y", m["wheel"], (0, -1.2), 22))
-        q.append(mark(m, arts, ic, 5.2, (0, -2.58, 0)))
-        p += on_front(q, x, z, -5.6)
+    for x, ic in DOMES:  # the wheel shows from below, behind the swelling
+        q = [geo.cylinder("wheel", 11.6, 8, 20, "y", m["wheel"], (0, -1.2), 16), geo.box("wheelpit", (21, 15, 0.4), (0, 14, -7.6), m["gap"], 0), mark(m, arts, ic, 5.2, (0, -DH - 0.06, 0))]
+        p += on_front(q, x, DZ, -5.6)
     p += on_front([mark(m, arts, "d_apple", 10.4, (0, -0.1, 0)), ], -166.4, 48.8)  # fmt: skip
     p += on_front([geo.box("lamp", (10, 0.5, 1.9), (0, -0.05, -0.95), m["led"], 0)], 166.8, 47.4)
     return p
@@ -316,6 +434,10 @@ def rating():
     a.text(106.2, 31.2, "WARNING", 2.0, 14, "Nimbus Sans")
     for x in (99, 128):
         a.triangle(x, 29, 5.4)
+    k = a.k
+    a.d.line([(99 * k, 27.5 * k), (99 * k, 29.5 * k)], fill=a.bg, width=round(0.55 * k))
+    a.d.ellipse([v * k for v in (98.7, 29.95, 99.3, 30.55)], fill=a.bg)
+    a.d.line([(q * k, r * k) for q, r in ((128.3, 27.3), (127.4, 29.1), (128.5, 28.9), (127.8, 30.6))], fill=a.bg, width=round(0.4 * k))
     a.lines(80, 36.6, 2.8, 1.7, (("Warning: To prevent electrical shock, do not remove cover. No", 63), ("user-serviceable parts inside. Refer servicing to qualified service", 65), ("personnel.", 10.6)))
     a.lines(80, 46, 2.8, 1.7, (("Mise en Garde: Afin d'\u00e9viter tout risque d'\u00e9lectrocution, ne pas", 65), ("retirer le couvercle. Aucune pi\u00e8ce r\u00e9parable \u00e0 l'int\u00e9rieur.", 58), ("Pour r\u00e9paration, appeler un r\u00e9parateur qualifi\u00e9.", 48)))
     a.lines(80, 56, 2.8, 1.7, (("Om apparaten kopplas till ett utbrett ledningsn\u00e4t, skall den", 57), ("anslutas till jordat n\u00e4tuttag.", 27), ("Laite on liitett\u00e4v\u00e4 suojakosketinpistorasiaan.", 44)))

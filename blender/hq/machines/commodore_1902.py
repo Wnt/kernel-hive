@@ -12,6 +12,7 @@ import math
 
 import commodore as cbm
 import geo
+import pipeline as pl
 from parts import mark
 
 try:
@@ -48,6 +49,14 @@ def monitor(m, arts):
     # plinth: whole in front, two feet with a free channel between them at the rear
     base = geo.loft("base", [geo.xy(geo.rrect(w, d, 6, 3, 0, 188), z) for w, d, z in ((306, 330, 2), (312, 336, 3.4), (312, 336, BASE + 1))], m["mon"])
     geo.cut(base, [geo.box("c", (228, 400, 40), (0, 260, -20), None, 0)], m["mon"])
+    base.data.materials.clear()
+    base.data.materials.append(m["plinth"])
+    (u0, v0, u1, v1), lay = arts["plinth"][0], pl.layer(base.data, "art").data
+    for f in base.data.polygons:
+        f.material_index = 0
+        for li in f.loop_indices:
+            z = base.data.vertices[base.data.loops[li].vertex_index].co.z
+            lay[li].uv = ((u0 + u1) / 2, v0 + (v1 - v0) * (0.04 + 0.92 * min(1.0, z / BASE)))
     p.append(base)
     for s in (-1, 1):
         for y in (50, 326):

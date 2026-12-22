@@ -7,7 +7,9 @@ SCALED     from the 19.05 mm key pitch in Commons "Tastiera Commodore 64.JPG": k
            wells, panel line, ribs, badge places. Rear openings from "Boden C64.jpg" and
            "Commodore-64-Computer-BR.jpg", right side from "Commodor 64-IMG 6981.jpg",
            key shape and legends from "Commodore-64-Computer-FL/FR.jpg".
-ESTIMATED  slope of the key panel, side draft, all depths of relief, cable runs.
+           Side profile from a straight view of the right flank (a sales photo,
+           local comparison only): slope of the keys, flat top from 60 mm before the rear edge, 16 mm curve below the front.
+ESTIMATED  side draft, all depths of relief, cable runs.
 """
 
 import math
@@ -26,10 +28,11 @@ except ImportError:
 
 U = 19.05
 W, FRONT, REAR, PART = 404.0, -103.0, 103.0, 28.0
-SLOPE, REARSLOPE = 8.6, 3.0
+SLOPE, REARSLOPE = 8.6, 1.0
 WALL = 2.5  # ESTIMATED, in line with the edges seen in "C64 open.jpg"
 GAP, CORNER = 0.3, 4.5  # half the parting line, vertical corner radius
-BREAK = 62.0  # where the key slope meets the flatter ribbed strip
+UNDER = 3.65  # mm: the floor and the port sills; the lower front curve above it must not turn from dark to light halfway
+BREAK = 43.0  # where the key slope meets the flat top, well ahead of the ribs
 TOP_ROW = 31.5  # y of the upper edge of the number row
 TS, TR = math.tan(math.radians(SLOPE)), math.tan(math.radians(REARSLOPE))
 
@@ -233,11 +236,59 @@ def shell(name, prof, mat, flat_z, r, draft, wall=0.0, over=0.0):
     return geo.loft(name, loops, mat)
 
 
+# underside, from a straight photo (404 mm across, corrected for the lens standing off centre): x of the slots' first and last, count, y range
+SLOTS = ((152.3, 24.7, 21, 60.8, 90.2), (152.3, 37.5, 19, -0.2, 29.6), (152.5, 23.7, 21, -62.0, -31.8))
+LONG = ((98.0, 169.0), (15.5, 85.5), (-87.0, -17.0), (-171.0, -100.0))
+WELLS = ((-183.7, -88.4), (1.7, -88.4), (183.5, -87.3))
+FEET = ((172, 74.5), (-172, 74.5), (172, -69.5), (-172, -69.5))
+KNOBS = ((187.6, 92.6), (-15.4, 81.0), (-107.0, 81.0), (-188.0, 81.0), (99.6, -15.3), (189.0, -32.0), (4.0, -30.5), (-188.5, -29.0),
+         (188.0, -75.5), (3.6, -72.4), (-190.0, -70.0))  # fmt: skip
+
+
+def underside(m, arts, low, hollow):
+    """Cooling slots, screw wells, rating plate, feet and moulding knobs of the lower half. Returns the extra parts."""
+    if not hollow:
+        lay = pl.layer(low.data, "art").data  # before the cuts, which keep it
+        low.data.materials.append(m["curve"])
+        slot = len(low.data.materials) - 1
+        for f in low.data.polygons:
+            # at the rear the monitor shades the wall too, which the drawn shadow does not know: only what faces the desk there
+            if -0.98 < f.normal.z < (-0.2 if f.center.y < 85 else -0.75):
+                f.material_index = slot
+                for i, v in zip(f.loop_indices, f.vertices, strict=True):
+                    q = low.data.vertices[v]
+                    lay[i].uv = [min(max(c, 0.016), 0.984) for c in (-q.normal.z, q.co.z / 30)]
+    p = []
+    tools = [geo.box("s", (1.9, y1 - y0, 6), (a + (b - a) * i / (n - 1), (y0 + y1) / 2, 1), None, 0) for a, b, n, y0, y1 in SLOTS for i in range(n)]
+    tools += [geo.box("s", (b - a, 1.7, 9), ((a + b) / 2, y, 1), None, 0) for a, b in LONG for y in (-82.0, -87.6, -93.2)]
+    tools += [geo.prism("s", geo.rrect(8.6, 10.6, 4.2, 3, x, y), "z", 0, 7.4, None) for x, y in WELLS]
+    geo.cut(low, tools, m["case"] if hollow else m["dark"])
+    geo.cut(low, [geo.box("s", (50, 40, 3.5), (-0.3, 3.4, 0), None, 0)], m["case"])
+    p.append(cbm.rounded(m, arts, "rating64", 47.5, 37.0, 1.2, (0.4, 4.2, 3.35), (-1, 0, 0), (0, 1, 0)))
+    for x, y in WELLS:
+        if hollow:  # the seat of the screw, inside
+            seat = geo.prism("seat", geo.rrect(11, 12, 4.6, 3, x, y), "z", 5.5, 9, m["case"])
+            geo.cut(seat, [geo.prism("s", geo.rrect(8.6, 10.6, 4.2, 3, x, y), "z", 0, 7.4, None)], m["case"])
+            geo.cut(seat, [geo.cylinder("s", 1.9, 6, 12, "z", None, (x, y), 10)], m["case"])
+            p.append(seat)
+            continue
+        p.append(geo.cylinder("screw", 3.0, 5.2, 7.5, "z", m["steel"], (x, y), 10))
+        for w, h in ((3.4, 0.7), (0.7, 3.4)):
+            p.append(geo.decal("cross", w, h, (x, y, 5.16), (-1, 0, 0), (0, 1, 0), m["void"], (0, 0, 0, 0)))
+    for x, y in FEET:
+        p.append(geo.cylinder("footring", 9.2, 1.2, 3.6, "z", m["case"], (x, y), 16))
+        p.append(geo.cylinder("foot", 6.5, 0, 2, "z", m["dark"], (x, y), 16))
+    for x, y in KNOBS:
+        rings = [geo.xy([(x + q * math.cos(math.tau * i / 8), y + q * math.sin(math.tau * i / 8)) for i in range(8)], z) for q, z in ((2.9, 3.4), (1.9, 1.7))]
+        p.append(geo.loft("knob", rings, m["case"], False))
+    return p
+
+
 def upper_profile():
     p = [(FRONT + 0.4, PART + GAP), (FRONT, 31)]
     p += arc(FRONT + 20, 31, 20, 180, 90 + SLOPE, 9)[1:]
-    p += [(BREAK - 6, ztop(BREAK - 6)), (BREAK, ztop(BREAK)), (BREAK + 5, ztop(BREAK + 5))]
-    p += arc(89.5, ztop(89.5) - 5.6, 5.6, 93, 11, 6)
+    p += [(BREAK - 7, ztop(BREAK - 7)), (BREAK, ztop(BREAK) - 0.15), (BREAK + 7, ztop(BREAK + 7))]
+    p += arc(88.0, ztop(88.0) - 7.0, 7.0, 91, 11, 6)
     p += [(REAR - 0.4, PART + GAP)]
     return p
 
@@ -245,7 +296,7 @@ def upper_profile():
 def lower_profile():
     p = [(REAR - 0.4, PART - GAP), (REAR - 1.6, 11)]
     p += arc(REAR - 8.8, 10.2, 7.2, -5, -90, 5)
-    p += arc(FRONT + 9.5, 10.6, 7.6, -90, -174, 5)
+    p += arc(FRONT + 16.7, 19.0, 16.0, -90, -176, 9)
     p += [(FRONT + 0.4, PART - GAP)]
     return p
 
@@ -322,6 +373,7 @@ def computer(m, arts, hollow=False):
     """Lists of objects: lid, base, side and rear connectors, and `fill`, which only the
     closed model needs. `hollow` gives the shells walls, for the model that opens."""
     up, low, core = case(m, hollow)
+    under = underside(m, arts, low, hollow)
     parts = [up]
     parts += ribs(up, m, 1.9 if hollow else 5.2)
     # key wells: one stepped outline for the main block, one slot for the function keys
@@ -350,10 +402,7 @@ def computer(m, arts, hollow=False):
     parts.append(geo.loft("led", dome, m["led"]))
     side = side_ports(m, arts, up, low, core)
     base, rear, fill = rear_ports(m, up, low, core)
-    base += [low, core]
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            base.append(geo.cylinder("foot", 6.5, 0, 5, "z", m["dark"], (sx * 172, sy * 76 + 2), 18, 0.8))
+    base += [low, core, *under]
     return {"lid": parts, "base": base, "side": side, "rear": rear, "fill": fill}
 
 
@@ -480,11 +529,26 @@ def rear_ports(m, up, low, core):
 # --- desk set ---------------------------------------------------------------
 
 
+def shade(m, path):
+    """Give `m` the drawn shadow of c64_art.curve_shade, on the print UV, in place of a baked one."""
+    m["noao"] = 1
+    nodes, links = m.node_tree.nodes, m.node_tree.links
+    uv, tex = nodes.new("ShaderNodeUVMap"), nodes.new("ShaderNodeTexImage")
+    sep, out = nodes.new("ShaderNodeSeparateColor"), nodes.new("ShaderNodeGroup")
+    uv.uv_map, tex.image, out.node_tree = "art", pl.image(path, True), pl._occlusion_group()
+    links.new(uv.outputs[0], tex.inputs[0])
+    links.new(tex.outputs[0], sep.inputs[0])
+    links.new(sep.outputs["Red"], out.inputs["Occlusion"])
+
+
 def materials(a):
     g = {"grain": a}
+    curve = pl.material("curve", "#c0b59f", 0.56, normal=0.2, **g)
+    shade(curve, f"{a}/c64_curve.png")
     return {
         **cbm.materials(a),
         "case": pl.material("case", "#c0b59f", 0.56, normal=0.2, **g),
+        "curve": curve,
         "groove": pl.material("groove", "#8d8169", 0.7),
         "seam": pl.material("seam", "#4d4538", 0.8),
         "key": pl.material("key", "#ffffff", 0.42, tex=f"{a}/c64_keys.png", grain=a, normal=0.06),
@@ -498,6 +562,24 @@ def place(parts, loc, rz=0.0):
     for p in parts:
         geo.move(p, loc, (0, 0, rz))
     return parts
+
+
+def lit_underside(parts, above, names=("mon", "back", "fd"), up_to=40.0):
+    """Case faces that look down between two heights lose their baked shadow, else the desk turns them black for one who lifts the unit."""
+    lit = {}
+    for ob in parts:
+        turn, mats = ob.matrix_basis, ob.data.materials
+        for f in ob.data.polygons:
+            if (turn.to_3x3() @ f.normal).z < -0.6 and above <= (turn @ f.center).z < up_to:
+                mat = mats[f.material_index]
+                if mat.name.split(".")[0] not in names:
+                    continue
+                if mat.name not in lit:
+                    lit[mat.name] = mat.copy()
+                    lit[mat.name].name, lit[mat.name]["noao"] = mat.name.split(".")[0] + "lit", 1
+                if lit[mat.name].name not in mats:
+                    mats.append(lit[mat.name])
+                f.material_index = mats.find(lit[mat.name].name)
 
 
 AT_C64, AT_MON, AT_DRIVE = (-90, -190, 0), (-90, -30, 0), (236, 66, 0)
@@ -519,11 +601,12 @@ def c64(a, arts):
             (FRONT, 34),
             (FRONT + 6, 45),
             (FRONT + 17, 50.8),
-            (BREAK, ztop(62)),
-            (94, 74.5),
+            (BREAK, ztop(BREAK)),
+            (93, ztop(88)),
             (REAR, 28),
             (98, 3),
-            (-98, 3),
+            (FRONT + 17, 3),
+            (FRONT + 5, 8),
         ]
         out = [geo.prism("f", up, "x", -W / 2 + 1, W / 2 - 1, mat)]
         for x0, x1, r0, r1 in ((-189, 115, 0, 4), (-137, 33, 4, 5), (140, 168, 0, 4)):
@@ -537,10 +620,13 @@ def c64(a, arts):
 
     for g in (unit, mon, drive, cables):
         cbm.swatch(g, arts["swatch"], m["flat"])
+    for g in (mon, drive):
+        lit_underside(g, UNDER)
     base = m["case"].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value[:]
     return {
         "groups": {"computer": unit, "keys": caps, "monitor": mon, "drive": drive, "cables": cables},
         "glass": glass, "ground": base, "far": far, "noao": ("cables",),
+        "under": UNDER,
         "ao_size": {"keys": (2048, 1024), "computer": (2048, 2048), "monitor": (1024, 1024)},
         "planar": {"keys": ("key",)},
     }  # fmt: skip

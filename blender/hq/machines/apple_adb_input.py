@@ -25,9 +25,11 @@ except ImportError:
 
 U = 19.05
 W, D, LEDGE, THICK = 380.0, 103.0, 124.0, 21.0
-TILT, LIFT = 7.5, 2.6
+TILT, LIFT = 5.6, 2.5
+SAG = 2.0  # the whole slab is bowed: this much lower half way between front and rear
+STEP = -math.atan2(2.0, 21.0)  # slope of the ledge behind the keys, in the flat frame: level on the desk
 KX, KY = -9.75 * U, 4.0  # lower left corner of the key block
-SKIRT, TOP = 18.6, 25.2  # heights of the caps' flat skirt and of the raised tops
+SKIRT, TOP = 18.6, 24.4  # heights of the caps' flat skirt and of the raised tops
 FOOT = 2.35  # the raised block stands this far inside the pitch
 INK = (88, 86, 90)
 RET = "return"
@@ -295,12 +297,28 @@ def lay(ob):
     return ob
 
 
+def bow(ob, low=False):
+    """Bend a part of the flat case to the hollow line of the real one; `low` also deepens its sole to the rear."""
+    for v in ob.data.vertices:
+        y = min(max(v.co.y, 0), D)
+        if low and v.co.z < 5:
+            v.co.z -= 1 + 4 * y / D
+        v.co.z -= SAG * (1 - ((y - D / 2) / (D / 2)) ** 2)
+    ob.data.update()
+    return ob
+
+
+def shelf(y):
+    """Height of the ledge behind the keys, flat frame."""
+    return 11.2 + (y - D) * math.tan(STEP)
+
+
 def slope(x, y, z):
     a = math.radians(TILT)
     return (x, y * math.cos(a) - z * math.sin(a), LIFT + y * math.sin(a) + z * math.cos(a))
 
 
-PORT = [(s * 139.8, 113.5, 9.4) for s in (-1, 1)]  # flat frame: left end, right end
+PORT = [(s * 139.8, 113.3, 3.2) for s in (-1, 1)]  # flat frame: left end, right end
 
 
 def caps(m, arts):
@@ -347,60 +365,77 @@ def keyboard(m, arts):
     k, p = m["case"], []
     cy = D / 2
 
-    def lp(i, z, r=5.0):
-        return geo.xy(geo.rrect(W - 2 * i, D - 2 * i, max(0.6, r - i * 0.7), 4, 0, cy), z)
+    def bowed(w, d, r, seg, cx, cy, n=3):  # rounded rectangle, its two sides cut in n
+        q, out = geo.rrect(w, d, r, seg, cx, cy), []
+        for i, a in enumerate(q):
+            e = q[(i + 1) % len(q)]
+            out.append(a)
+            if abs(a[0] - e[0]) < 1e-6 and abs(a[1] - e[1]) > d / 2:
+                out += [(a[0], a[1] + (e[1] - a[1]) * j / n) for j in range(1, n)]
+        return out
 
-    low = geo.loft("low", [lp(1.6, 0), lp(0.5, 0.5), lp(0, 1.6), lp(0, 9.7), lp(0.5, 10.2)], k)
-    p.append(low)
-    p.append(geo.loft("seam", [lp(1.4, 9.8), lp(1.4, 11)], m["void"], False, False))
-    top = geo.loft("rim", [lp(0.5, 10.6), lp(0, 11.0), *[lp(i, THICK - v) for i, v in reversed(geo.edge_arc(2.0, 3))]], k)
-    well = geo.prism("well", geo.rrect(19.5 * U + 0.8, 5 * U + 0.8, 1.6, 2, KX + 9.75 * U, KY + 2.5 * U), "z", 12.6, 40, None)
-    geo.cut(top, [well], k)
-    p.append(geo.box("wellfloor", (19.5 * U, 5 * U, 0.4), (KX + 9.75 * U, KY + 2.5 * U, 12.7), m["black"], 0))
+    def lp(i, z, r=5.0):
+        return geo.xy(bowed(W - 2 * i, D - 2 * i, max(0.6, r - i * 0.7), 3, 0, cy), z)
+
+    p.append(bow(geo.loft("low", [lp(3.2, 0), lp(1.0, 0.7), lp(0, 2.8), lp(0, 13.2), lp(0.5, 13.6)], k), True))
+    p.append(bow(geo.loft("seam", [lp(1.4, 13.3), lp(1.4, 14.5)], m["void"], False, False)))
+    top = geo.loft("rim", [lp(0.5, 14.0), lp(0, 14.4), *[lp(i, THICK - v) for i, v in reversed(geo.edge_arc(2.0, 3))]], k)
+    wx, wy = KX + 9.75 * U, KY + 2.5 * U
+    geo.cut(top, [geo.prism("well", bowed(19.5 * U + 0.8, 5 * U + 0.8, 1.6, 2, wx, wy), "z", 12.6, 40, None)], k)
     for x in (-148, 148):  # moulding joints in the rear rim
         geo.cut(top, [geo.box("j", (0.35, 6, 12), (x, D, 15), None, 0)], m["groove"])
+    p.append(bow(top))
     geo.shade(top, math.radians(28))
-    p.append(top)
-    # ledge behind the keys: power key, badge, a bus socket at each end
+    ys = [KY + 5 * U * i / 4 for i in range(5)]
+    hollow = [SAG * (1 - ((y - D / 2) / (D / 2)) ** 2) for y in ys]
+    p.append(geo.prism("wellfloor", [*((y, 14.3 - h) for y, h in zip(ys, hollow, strict=True)), *((y, 13.9 - h) for y, h in reversed(list(zip(ys, hollow, strict=True))))], "x", KX, KX + 19.5 * U, m["black"]))
+    p.append(geo.box("rimback", (295.8, 0.8, 9), (0, D - 0.2, 8.6), k, 0))  # between the joints the upper shell runs down to the ledge
+    # one body under and behind the keys: ledge with power key, badge and a bus socket at each end, running out to nothing at the front
     x = 140.0
-
-    def lq(i, z):
-        return geo.xy(geo.rrect(2 * (x - i), LEDGE - D + 1.6 - i, (0.3, 3.2, 3.2, 0.3), 3, 0, (LEDGE + D - 1.6 - i) / 2), z)
-
-    ledge = geo.loft("ledge", [lq(1, 0), lq(0, 1), *[lq(i, THICK - 0.6 - v) for i, v in reversed(geo.edge_arc(1.4, 2))]], k)
-    for px, py, pz in PORT:
-        geo.cut(ledge, [geo.cylinder("h", 6.7, px - 7, px + 7, "x", None, (py, pz), 18)], m["void"])
-    px = -x + 68.6
-    geo.cut(ledge, [geo.prism("h", geo.rrect(38.0, 16.2, 1.0, 2, px, 113.4), "z", 16, 40, None)], m["void"])
+    foot = [(16, 0), (16, -2.6), (118.6, -12.2), (122.2, -10.6), (LEDGE, -7.2), (LEDGE, shelf(LEDGE) - 1.4), (LEDGE - 0.5, shelf(LEDGE) - 0.4), (LEDGE - 1.6, shelf(LEDGE - 1.6)), (101.6, shelf(101.6)), (101.6, 0)]
+    ledge = geo.prism("ledge", foot, "x", -x, x, k)
+    for s in (-1, 1):  # flat-topped recess with the socket in it
+        py, pz = PORT[0][1:]
+        u = [(py + 6.7 * math.cos(math.radians(t)), pz + 6.7 * math.sin(math.radians(t))) for t in range(-180, 1, 18)] + [(py + 6.7, pz + 5.2), (py + 5.6, pz + 6.1), (py - 5.6, pz + 6.1), (py - 6.7, pz + 5.2)]
+        geo.cut(ledge, [geo.prism("h", u, "x", *sorted((s * (x - 0.9), s * (x + 5))), None)], k)
+        geo.cut(ledge, [geo.cylinder("h", 6.1, *sorted((s * (x - 7), s * (x + 5))), "x", None, (py, pz), 18)], m["void"])
+    px, cy = -x + 68.6, 113.4
+    geo.cut(ledge, [geo.prism("h", geo.rrect(38.0, 16.2, 1.0, 2, px, cy), "z", 5, 40, None)], m["void"])
+    geo.shade(ledge, math.radians(28))
     p.append(ledge)
-    p.append(geo.box("power", (37.4, 15.6, 6), (px, 113.4, 15.6), k, 0.9, 2))
-    p.append(mark(m, arts, "kbd_tri", 6.2, (px - 13.4, 113.4, 21.66), (1, 0, 0), (0, 1, 0)))
-    n = 9.4 / 0.725
-    p.append(mark(m, arts, "apple", n, (-x + 28.4, 113.4, THICK - 0.54), (1, 0, 0), (0, 1, 0)))
+    for s in (-1, 1):  # joint between the shells across the end
+        for y0, y1 in ((101.8, 106.2), (120.4, LEDGE - 0.1)):
+            p.append(geo.decal("joint", y1 - y0, 0.35, (s * (x + 0.05), (y0 + y1) / 2, 6.6), (0, s, 0), (0, 0, 1), m["groove"], (0, 0, 0, 0)))
+    p.append(geo.decal("joint", 2 * x, 0.35, (0, LEDGE + 0.05, 5.6), (-1, 0, 0), (0, 0, 1), m["groove"], (0, 0, 0, 0)))
+    up, h = (0, math.cos(STEP), math.sin(STEP)), shelf(cy)
+    p.append(geo.move(geo.box("power", (37.4, 15.6, 10), (0, 0, -4.8), k, 0.9, 2), (px, cy, h), (math.degrees(STEP), 0, 0)))
+    p.append(mark(m, arts, "kbd_tri", 6.2, (px - 13.4, cy, h + 5.27), (1, 0, 0), up))
+    p.append(mark(m, arts, "apple", 9.4 / 0.725, (-x + 28.4, cy, h + 0.07), (1, 0, 0), up))
     for (px, py, pz), s in zip(PORT, (90, -90), strict=True):
-        for o in mini_din(m, 4):
+        for o in mini_din(m, 4, "dark", "lead"):
             geo.move(o, (px - math.copysign(1.2, px), py, pz), (0, 0, s))
             p.append(o)
     for q in key_list():
         if q["top"] is None:
-            p.append(geo.box("blank", (q["w"] - 0.6, q["h"] - 0.5, 5), (q["x"] + U / 2, q["y"] + U / 2, SKIRT - 5.2), m["blank"], 0.4, 1))
+            p.append(bow(geo.box("blank", (q["w"] - 0.6, q["h"] - 0.5, 5), (q["x"] + U / 2, q["y"] + U / 2, SKIRT - 5.2), m["blank"], 0.4, 1)))
+    # underneath: pads, screws, label
+    t = -9.6 / 102.6
+
+    def sole(y):
+        return -2.6 + (y - 16) * t
+
+    for s in (-1, 1):
+        p.append(geo.prism("pad", geo.rrect(17, 5.6, 2.79, 3, s * 175, 8), "z", -3.4, 0, m["black"]))
+        p.append(geo.prism("boss", geo.rrect(20, 9, 4.4, 3, s * 121, 113), "z", -12.6, -9, k))
+        p.append(geo.prism("pad", geo.rrect(16, 5.6, 2.79, 3, s * 121, 113), "z", -13.6, -10, m["black"]))
+    dn = ((-1, 0, 0), Vector((0, 1, t)).normalized())
+    for sx in (-103, 0, 103):
+        p.append(geo.prism("hole", geo.rrect(11.2, 11.2, 5.59, 3, sx, 109), "z", sole(109) - 0.6, sole(109) + 1, m["void"]))
+        p.append(ports.disc("screw", 3.4, sole(109) - 0.65, m["dark"], (sx, 109), 12))
+    p.append(plate(m, arts, "kbd_label", 60, 20, (0, 66, sole(66) - 0.07), *dn))
     for o in p:
         lay(o)
-    # wedge underneath, pads, screws, label
-    t = math.tan(math.radians(TILT))
-
-    def sole(y):  # height of its sole, which runs out into the case towards the front
-        return LIFT + 16 * t + (1.6 - LIFT - 16 * t) * (y - 16) / 105
-
-    p.append(geo.prism("wedge", [(16, LIFT + 16 * t + 0.6), (16, LIFT + 16 * t), (121, 1.6), (122.6, 3), (122.6, LIFT + 122 * t + 0.4)], "x", -138, 138, k))
-    for s in (-1, 1):
-        p.append(geo.prism("pad", geo.rrect(17, 5.6, 2.79, 3, s * 175, 8), "z", 1.6, 4.4, m["black"]))
-        p.append(geo.prism("pad", geo.rrect(16, 5.6, 2.79, 3, s * 121, 113), "z", 0, 2.4, m["black"]))
-    for sx in (-103, 0, 103):
-        p.append(ports.disc("hole", 5.6, 1.8, m["void"], (sx, 111), 16))
-        p.append(ports.disc("screw", 3.4, 1.7, m["dark"], (sx, 111), 12))
-    p.append(plate(m, arts, "kbd_label", 60, 20, (0, 66, sole(66) - 0.07), (-1, 0, 0), (0, 1, (sole(121) - sole(16)) / 105)))
-    return {"keys": [lay(caps(m, arts))], "case": p}
+    return {"keys": [lay(bow(caps(m, arts)))], "case": p}
 
 
 # --- mouse ------------------------------------------------------------------------------------------
@@ -507,9 +542,9 @@ def coiled(name, before, a, b, after, r, turns, wire, mat, n=6, per=10):
 
 def far_keyboard(m):
     k = m["case"]
-    a = geo.box("f", (W, D, THICK), (0, D / 2, 0), k, 0)
+    a = geo.prism("f", [(0, -1), (D, -5), (D, THICK), (0, THICK)], "x", -W / 2, W / 2, k)
     b = geo.box("f", (19.5 * U - 5, 5 * U - 5, 4.6), (0, KY + 2.5 * U, THICK - 1), k, 0)
-    c = geo.box("f", (280, 24, THICK - 1), (0, 112, 0), k, 0)
+    c = geo.prism("f", [(16, 0), (16, -2.6), (120, -12.2), (LEDGE, -7.2), (LEDGE, shelf(LEDGE)), (101.6, shelf(101.6))], "x", -140, 140, k)
     return [lay(o) for o in (a, b, c)]
 
 

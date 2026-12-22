@@ -39,6 +39,9 @@ def materials(a):
     for n, c in c128_art.SWATCH.items():
         m[n] = pl.material(n, c, 0.6)
     m["plug"] = m["cable"]
+    m["plinth"] = m["plate"].copy()  # its even shade is printed: the bake is blotchy in the narrow gap
+    m["plinth"].name = "plinth"
+    m["plinth"]["noao"] = True
     return m
 
 

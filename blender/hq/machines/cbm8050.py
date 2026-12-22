@@ -12,7 +12,7 @@ try:
 except ImportError:
     Matrix = Vector = None
 
-Y0, FEET = -179.0, 8.0
+Y0, FEET = -179.0, 6.0
 T, FB, R, RB = (167.7, 0.0, 159.5), (177.5, -5.8, 35.2), (177.6, 358.7, 143.8), (190.4, 347.6, 31.6)  # right half: front, rear
 PR = 349.7
 FEET_AT = ((-98, 48.5), (98, 48.5), (-125.6, 301), (125.6, 301))
@@ -243,8 +243,13 @@ def pan(m):
 
 
 def bottom(m, arts):
-    o = [kit.foot(m, x, y, 0.0, 13.6, FEET) for x, y in FEET_AT]
+    o = [kit.foot(m, x, y, 0.0, 13.6, FEET, "foot") for x, y in FEET_AT]
     o.append(geo.decal("p", 194, 79, (54, 241.5, -0.1), (1, 0, 0), (0, -1, 0), m["plate"], arts["perf3"][0]))
+    for x, y, r in ((141, 46, 8), (23.7, 178, 8), (-132, 178, 8), (15.8, 21.6, 7), (12.9, 45.9, 7), (-11, 45.6, 7), (-13.6, 21.8, 7), (-137.6, 20.3, 6), (-141, 44.4, 6),
+                    (142, 119, 9), (15.7, 119, 8), (-10.9, 119, 8), (-140.3, 119.5, 6)):  # fmt: skip
+        o.append(geo.cylinder("hole", r, -0.08, 0.5, "z", m["void"], (x, y), 9))  # access holes; screws show in the last four
+        if y > 118 and y < 120:
+            o.append(geo.cylinder("bolt", 3.6, -0.3, 0.4, "z", m["steel"], (x + 1, y), 6))
     for x, y in ((60, 301), (11, 300), (60, 246.7), (11, 246.7), (-74.6, 294.6), (-74.2, 224), (-160.3, 294), (-157.9, 222)):  # rivets; nuts
         o.append(geo.cylinder("bolt", 4.2, -1.8 if x > 0 else -3.4, 0.2, "z", m["steel"], (x, y), 6))
     return o

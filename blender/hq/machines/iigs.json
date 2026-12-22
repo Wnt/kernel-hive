@@ -1082,6 +1082,45 @@
    24,
    1500,
    900
+  ],
+  "nappistaka": [
+   [
+    0.42,
+    0.17,
+    -0.02
+   ],
+   [
+    0.09,
+    0.02,
+    0.24
+   ],
+   26,
+   1500,
+   900,
+   [
+    "cables",
+    "system",
+    "monitor",
+    "desk"
+   ]
+  ],
+  "adbpaaty2": [
+   [
+    -0.36,
+    0.13,
+    0.27
+   ],
+   [
+    -0.135,
+    0.012,
+    0.215
+   ],
+   16,
+   1300,
+   1000,
+   [
+    "cables"
+   ]
   ]
  },
  "page": {
@@ -1098,11 +1137,11 @@
    ],
    [
     "Keyboard",
-    "380 × 124 mm, 19.05 mm key pitch, US layout; key height and side profile estimated"
+    "380 × 124 mm, 19.05 mm key pitch, US layout; heights and hollow side profile scaled from video frames"
    ],
    [
     "Mouse",
-    "60 × 98 × 28 mm (proportions from photos, height estimated)"
+    "60 × 98 × 28 mm (proportions from photos; height and side profile estimated)"
    ],
    [
     "Drive",

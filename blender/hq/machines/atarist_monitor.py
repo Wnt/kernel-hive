@@ -20,6 +20,7 @@ HW = 162.5
 RASTER = (196.4, 119.5)
 RADIUS, APEX, CZ, LEAN = 505.0, 9.0, 154.0, 5.0  # the tube: glass radius, depth and height of its middle, degrees it leans back
 VIDEO = (14.0, 276.0, 50.5)  # where the captive cable leaves
+EDGE, GAP = 4.0, 0.65  # rounding of the front edge, half the seam behind the bezel
 MAINS = (68.5, 273.3, 51.0)
 
 
@@ -49,12 +50,18 @@ def outline(hw, z0, z1, r, y, n=6, seg=7):
     return [Vector((x, y(x, z) if y.__code__.co_argcount > 1 else y(z), z)) for x, z in geo.rrect_n(2 * hw, z1 - z0, r, seg, n, 0, (z0 + z1) / 2)]
 
 
+def front(q, d):
+    """Outline of the bezel's front, q mm in from its edge and d mm behind the face."""
+    return outline(158.2 - q, 28 + q, 279.4 - q, 20.5 - q, lambda x, z: face(x, z) + d)
+
+
 def bezel(m, arts):
-    loops = [outline(HW - 2.4, 27.4, 279.6, 20, lambda z: seam(z) - 0.45), outline(HW, 25, 282, 22, lambda z: seam(z) - 0.45)]
-    for i in range(6):  # the edge rolls over into the face, 12 mm round
-        a = math.pi / 2 * i / 5
-        q, d = 12 * (1 - math.cos(a)), 12 * (1 - math.sin(a))
-        loops.append(outline(158.2 - q, 28 + q, 278.6 - q, 22 - q, lambda x, z, d=d: face(x, z) + d))
+    loops = [outline(HW - 2.4, 27.4, 279.6, 19.6, lambda z: seam(z) - GAP), outline(HW, 25, 282, 22, lambda z: seam(z) - GAP)]
+    for i in range(5):  # a tight edge, EDGE mm round, between the tapering rim and the nearly flat face
+        a = math.radians(11 + 79 * i / 4)
+        q, d = EDGE * (1 - math.cos(a)), EDGE * (1 - math.sin(a))
+        loops.append(front(q, d))
+    loops.append(front(EDGE + 6, 0))
     loops += [
              outline(119.6, 65.6, 241.4, 9, face), outline(118, 67.2, 239.8, 8, lambda x, z: face(x, z) + 1.0), outline(112.8, 72, 236.2, 8, lambda x, z: glass(x, z) - 3.6), outline(111.8, 73, 235.2, 9, lambda x, z: glass(x, z) - 2.8)]  # fmt: skip
     ob = geo.loft("bezel", loops, m["cab"], False, False)
@@ -71,13 +78,13 @@ def bezel(m, arts):
 
 def box(m, arts):
     """Front box with the wheels and, behind it, the narrower tapering body."""
-    loops = [outline(HW - 2.4, 27.4, 279.6, 20, lambda z: seam(z) + 0.45), outline(HW, 25, 282, 22, lambda z: seam(z) + 0.45),
+    loops = [outline(HW - 2.4, 27.4, 279.6, 19.6, lambda z: seam(z) + GAP), outline(HW, 25, 282, 22, lambda z: seam(z) + GAP),
              outline(HW - 0.6, 24.2, 276, 21, lambda z: back(z) - 2.6), outline(HW - 1.6, 25.2, 275, 20, lambda z: back(z) - 0.7), outline(HW - 3.4, 27, 273.2, 18.5, back)]  # fmt: skip
     ob = geo.loft("box", loops, m["cab"])
     cuts = [slab(s * (20 + 5.15 * i) - 1.35, s * (20 + 5.15 * i) + 1.35, 112, 130, 261.4, 267.4) for s in (-1, 1) for i in range(21)]
     cuts += [slab(148.5, 158, 112, 130, 224, 234), slab(-158, -148.5, 112, 130, 224, 234)]
     geo.cut(ob, cuts, m["void"])
-    line = geo.loft("seam", [outline(HW - 1.2, 26.2, 280.8, 21, y) for y in (lambda z: seam(z) + 1.2, lambda z: seam(z) - 1.2)], m["seam"], False, False)
+    line = geo.loft("seam", [outline(HW - 0.7, 25.7, 281.3, 21.3, y) for y in (lambda z: seam(z) + 1.2, lambda z: seam(z) - 1.2)], m["seam"], False, False)
     out = [ob, line]
     for name, z in (("Brightness", 138.6), ("Contrast", 101.6), ("On/Volume", 64.6)):
         out.append(wheel(m, back(z) - 0.5, z))
@@ -155,10 +162,18 @@ def monitor(m, arts):
 
 def far(m):
     c = m["cab"]
-    a = geo.loft("f", [outline(108, 78, 230, 8, lambda x, z: glass(x, z) + 1, 2, 1), outline(118, 67, 240, 8, face, 2, 1), outline(150, 34, 272, 18, lambda x, z: face(x, z) + 1, 2, 1), outline(HW, 25, 282, 18, lambda z: seam(z) - 7, 2, 1), outline(HW - 1, 25, 275, 18, back, 2, 1)], c, False, True)
+    k = (4, 2)
+    # the opening follows the real one ring by ring, so that its dark edge bakes where it belongs
+    a = geo.loft("f", [outline(108.4, 76.4, 231.8, 13, lambda x, z: glass(x, z) + 4, *k), outline(111.8, 73, 235.2, 9, lambda x, z: glass(x, z) - 2.8, *k), outline(118.8, 66.4, 240.6, 8.5, lambda x, z: face(x, z) + 0.4, *k),
+                       outline(156.8, 29.4, 278, 19.4, lambda x, z: face(x, z) + 0.4, *k), outline(158.4, 27.8, 279.6, 20.5, lambda x, z: face(x, z) + 3.4, *k), outline(HW, 25, 282, 22, seam, *k), outline(HW - 1, 24.8, 275.4, 20.5, lambda z: back(z) - 0.8, *k)], c, False, True)  # fmt: skip
     # the rear body ends in the plane of the connectors; its upper part and two cheeks reach further back
     b = geo.loft("f", [outline(146, 33, 257, 8, lambda z: back(z) - 4, 1, 1), outline(145.1, 41.4, 238.8, 8, lambda z: 272.8, 1, 1)], c)
     out = [a, b, geo.loft("f", [outline(145.1, 97, 238.8, 8, lambda z: 272.6, 1, 1), outline(145, 97, 236, 8, rear, 1, 1)], c)]
     for x0, x1, z0, z1 in ((-145, -109, 43, 105), (109, 145, 43, 105)):
         out.append(geo.hull("f", [(x0, 272, z0), (x1, 272, z0), (x1, 272, z1), (x0, 272, z1)], [(x0, rear(z0), z0), (x1, rear(z0), z0), (x1, rear(z1), z1), (x0, rear(z1), z1)], c))
     return [*out, geo.hull("f", [(-140, 34, 1), (140, 34, 1), (140, 273, 1), (-140, 273, 1)], [(-140, 34, 40), (140, 34, 40), (140, 273, 48), (-140, 273, 48)], c)]
+
+
+def far_lines(m):
+    """The seam behind the bezel, broad enough for the far version's texture; only for its bake."""
+    return [geo.loft("line", [outline(HW + 0.1, 24.9, 282.1, 22, lambda z, d=d: seam(z) + d) for d in (-1.0, 1.0)], m["seam"], False, False)]

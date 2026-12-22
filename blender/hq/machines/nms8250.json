@@ -749,14 +749,14 @@
   ],
   "auki": [
    [
-    0.6,
-    0.6,
-    0.8
+    0.75,
+    0.75,
+    0.7
    ],
    [
     0,
-    0.12,
-    0.0
+    0.05,
+    -0.12
    ],
    34,
    1500,
@@ -770,16 +770,16 @@
   ],
   "auki-taka": [
    [
-    -0.6,
-    0.6,
-    -0.8
+    -0.75,
+    0.7,
+    -0.9
    ],
    [
     0,
-    0.12,
-    0.0
+    0.05,
+    -0.12
    ],
-   34,
+   38,
    1500,
    1100,
    [
@@ -953,11 +953,152 @@
    [
     "monitor"
    ]
+  ],
+  "nappaim-pohja": [
+   [
+    -0.014,
+    -0.5,
+    0.4
+   ],
+   [
+    -0.014,
+    0.0,
+    0.3
+   ],
+   36,
+   1500,
+   900,
+   [
+    "monitor",
+    "computer",
+    "cables",
+    "mouse"
+   ]
+  ],
+  "nappaim-pohja-taka": [
+   [
+    -0.4,
+    -0.16,
+    0.0
+   ],
+   [
+    -0.12,
+    0.0,
+    0.22
+   ],
+   34,
+   1400,
+   900,
+   [
+    "monitor",
+    "computer",
+    "mouse"
+   ]
+  ],
+  "hiiri-pohja": [
+   [
+    0.21,
+    -0.18,
+    0.36
+   ],
+   [
+    0.252,
+    0.0,
+    0.32
+   ],
+   32,
+   1200,
+   1000,
+   [
+    "monitor",
+    "computer",
+    "keyboard",
+    "cables"
+   ]
+  ],
+  "hiiri-ylla": [
+   [
+    0.252,
+    0.35,
+    0.321
+   ],
+   [
+    0.252,
+    0.0,
+    0.32
+   ],
+   30,
+   900,
+   1100,
+   [
+    "monitor",
+    "computer",
+    "keyboard"
+   ]
+  ],
+  "hiiri-kylki": [
+   [
+    -0.1,
+    0.05,
+    0.32
+   ],
+   [
+    0.252,
+    0.012,
+    0.32
+   ],
+   24,
+   1300,
+   600,
+   [
+    "monitor",
+    "computer",
+    "keyboard"
+   ]
+  ],
+  "hiiri-pistoke": [
+   [
+    0.2,
+    0.2,
+    -0.42
+   ],
+   [
+    0.1,
+    0.03,
+    -0.2
+   ],
+   30,
+   1200,
+   900,
+   [
+    "monitor"
+   ]
+  ],
+  "auki-ylla": [
+   [
+    0,
+    0.95,
+    0.02
+   ],
+   [
+    0,
+    0.0,
+    0.01
+   ],
+   30,
+   1300,
+   1100,
+   [
+    "monitor",
+    "keyboard",
+    "cables",
+    "mouse"
+   ]
   ]
  },
  "page": {
   "maker_year": "Philips, 1986",
-  "intro": "The MSX2 computer Philips sold with a detached keyboard, shown under a Philips CM8833 colour monitor with the Philips MSX mouse.",
+  "intro": "The MSX2 computer Philips sold with a detached keyboard, shown under a Philips CM8833 colour monitor with the Philips NMS 1140 mouse.",
   "dims": [
    [
     "Computer",
@@ -970,6 +1111,10 @@
    [
     "Monitor",
     "350 x 369 x 304 mm (scaled from photographs)"
+   ],
+   [
+    "Mouse",
+    "62 x 112 x 28 mm (scaled from video frames, height estimated)"
    ]
   ],
   "cams": [

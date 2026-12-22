@@ -3,11 +3,12 @@ and their cables. Desk frame: origin at the desk-top centre, front -Y, millimetr
 
 How the computer opens:
   1 panel_display  the monitor and its leads come off: backwards and up
-  1 panel_keyboard the keyboard and its lead go aside to the left
+  1 panel_keyboard the keyboard comes forwards off the plug at its rear edge. Its lead stays in KYBD: it runs through the
+                   gap at the end of the cross rail, so no straight move takes it out past the rails
   1 panel_mouse    the mouse and its lead go aside to the right
   1 panel_mains    the computer's mains lead is pulled out
   2 panel_door     expansion door on the right side slides out sideways, 40 mm
-  2 panel_front    clip-on cover in the middle of the front pulls forwards, 330 mm
+  2 panel_front    clip-on cover in the middle of the front pulls forwards, 220 mm
   3 panel_cover    top cover, after its screws (reached from below): straight up, 220 mm
   4 panel_bezel    front moulding with the disk opening, held by two screws from below: forwards, 160 mm
 The rear panel, the rails and the case round the power supply belong to the base.
@@ -44,7 +45,7 @@ def materials(a):
     g = {"grain": a}
     m = {
         "case": pl.material("case", "#c9c3b4", 0.6, normal=0.3, **g),
-        "ribs": pl.material("ribs", "#c9c3b4", 0.6, normal=1.0, grain=f"{a}/ribs"),
+        "ribs": pl.material("ribs", "#c9c3b4", 0.6, normal=0.45, grain=f"{a}/ribs"),
         "bezel": pl.material("bezel", "#87807a", 0.62, normal=0.3, **g),
         "mouse": pl.material("mouse", "#cfc9ba", 0.55, normal=0.2, **g),
         "steel": pl.material("steel", "#c4c5c4", 0.34, 0.9),
@@ -56,6 +57,8 @@ def materials(a):
     }
     for n, c in print_art.SWATCH.items():  # all end up in `plate`, see cbm.swatch
         m[n] = pl.material(n, c, 0.5)
+    m["fanlabel"] = pl.material("fanlabel", "#d8d6ce", 0.6)  # behind the grille the shade map would turn it dark grey
+    m["fanlabel"]["noao"] = 1
     return m
 
 
@@ -83,9 +86,10 @@ def cables(m):
     kx, ky, kz = KEYS[0] + keys.CORD[0], KEYS[1] + keys.CORD[1], keys.CORD[2]
     jx, jy, jz = ux + rear.X(rear.KEYJACK[0]), uy + rear.FACE, case.Z(rear.KEYJACK[1])
     out += world(modular(m), (jx, jy - 1, jz))
+    out += world(modular(m), (kx, ky, kz))
     a, b, r = (-70, uy + 112, 9.4), (150, uy + 120, 9.4), 6.6
     out += [
-        geo.tube("cord", [(kx, ky + 4, kz), (kx, ky + 22, kz - 2), (kx + 14, ky + 52, 8), (a[0] - 14, a[1] - 5, 6), (a[0], a[1] - r, a[2])], 2.0, m["coil"], 7, 4),
+        geo.tube("cord", [(kx, ky + 8, kz - 0.6), (kx, ky + 24, kz - 1.6), (kx + 14, ky + 52, 7), (a[0] - 14, a[1] - 5, 6), (a[0], a[1] - r, a[2])], 2.0, m["coil"], 7, 4),
         apple.coil("coil", [a, (0, uy + 109, 9.4), (80, uy + 119, 9.4), b], r, 2.0, 27, m["coil"], 5, 7),
         geo.tube("cord", [(b[0], b[1] - r, b[2]), (b[0] + 14, b[1] - 4, 8), (190, uy + 146, 6), (199, uy + 196, 6), (199, uy + 260, 4), (202, uy + 330, 4), (208, uy + 372, 12),
                           (jx, jy + 36, jz - 14), (jx, jy + 18, jz - 1), (jx, jy + 8, jz - 0.6)], 2.0, m["coil"], 7, 4),
@@ -162,13 +166,13 @@ def build(a, arts):
         return {"of": "system", "parts": obs, "pivot": (0, uy, h / 2), "move": move, "order": order}
 
     off = {"pivot": MON, "move": (0, 400, 220), "order": 1}
-    aside = {"pivot": KEYS, "move": (-520, 0, 0), "order": 1}
+    aside = {"pivot": KEYS, "move": (0, -330, 0), "order": 1}
     away = {"pivot": MOUSE, "move": (120, 0, 0), "order": 1}
     if "--case" in sys.argv:  # the picture goes with the monitor
         glass["group"], glass["order"], glass["deg"] = "monitor", 1, 0.0
         glass["axis"], glass["move"] = panels.gl((1, 0, 0)), panels.gl(off["move"], 0.001)
     return {
-        "groups": {"system": body, "monitor": [], "keyboard": [], "mouse": [], "cables": []},
+        "groups": {"system": body, "monitor": [], "keyboard": [], "mouse": [], "cables": cords["lead"]},
         "glass": glass, "ground": paint(m["case"]), "far": lambda: far(m), "noao": (), "under": 40,
         "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "keyboard": (2048, 1024), "mouse": (512, 512), "cables": (512, 512)},
         "planar": {"keyboard": ("key",)},
@@ -176,12 +180,11 @@ def build(a, arts):
             "panel_display": {"of": "monitor", "parts": parts, **off},
             "panel_video": {"of": "cables", "parts": cords["video"], **off},
             "panel_keyboard": {"of": "keyboard", "parts": board, **aside},
-            "panel_lead": {"of": "cables", "parts": cords["lead"], **aside},
             "panel_mouse": {"of": "mouse", "parts": mice, **away},
             "panel_tail": {"of": "cables", "parts": cords["tail"], **away},
             "panel_mains": {"of": "cables", "parts": cords["mains"], "pivot": UNIT, "move": (0, 140, 0), "order": 1},
             "panel_door": slide(door, (40, 0, 0), 2),
-            "panel_front": slide(clip, (0, -330, 0), 2),
+            "panel_front": slide(clip, (0, -220, 0), 2),
             "panel_cover": slide(cover, (0, 0, 220), 3),
             "panel_bezel": slide(bezel, (0, -160, 0), 4),
         },

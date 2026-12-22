@@ -5,13 +5,16 @@ nms8250.sources.md; the case is in nms8250_case.py, connectors and leads in nms8
 keyboard and mouse in nms8250_keys.py, the monitor in philips_cm8833.py, prints in *_art.py.
 
 How the case opens:
-  1. five screws come out of the rear flange (they stay in the model with the cover).
-  2. panel_cover, one bent sheet of top, sides and rear flange with the cartridge slot frame,
-     goes straight up, 200 mm. (Its lower edges are turned in under the case, so the real sheet
-     may have to be sprung or slid back first: request 157.)
-The plastic front with drive, buttons and strip, the bottom tray and the black connector panel
-stay. The room for the boards is bay "computer".
+  1. five screws come out of the rear flange and two from the tongues under the rear half (they
+     stay in the model with the cover).
+  2. panel_cover, one bent sheet of top, sides and rear flange with the frames of the cartridge
+     slots, slides back, 350 mm: the tongues under the case do not let it go straight up.
+The plastic front with drive, buttons and strip, the plated chassis with its full-height sides,
+the bar over the drives and the slot guides, and the black connector panel stay. The room for
+the boards is bay "computer", up to the bar.
 """
+
+import math
 
 import geo
 import pipeline as pl
@@ -26,11 +29,12 @@ from machines import philips_cm8833 as cm
 try:
     import bmesh
     import bpy
-    from mathutils import Matrix
+    from mathutils import Matrix, Vector
+    from mathutils.bvhtree import BVHTree
 except ImportError:
-    bmesh = bpy = Matrix = None
+    bmesh = bpy = Matrix = Vector = BVHTree = None
 
-AT_PC, AT_KB, AT_MOUSE = (0, -165, 10), (-14, -392, 1.2), (252, -372, 0.4)
+AT_PC, AT_KB, AT_MOUSE = (0, -165, 10), (-14, -392, 1.2), (252, -376, 0.6)
 AT_MON = (0, -156, AT_PC[2] + case.H + 1.6)
 
 
@@ -71,6 +75,57 @@ def seen(parts):
     return parts
 
 
+def unseen(parts, glass=None):
+    """Drops the faces nobody can see from any side while these parts stand alone: ends inside sockets, backs against other parts.
+    A face stays if one ray from it, on either side, gets out. Prints do not hide anything."""
+    turn = math.pi * (3 - math.sqrt(5))
+    ways = []
+    for i in range(160):
+        z = 1 - (2 * i + 1) / 160
+        ways.append(Vector((math.sqrt(1 - z * z) * math.cos(turn * i), math.sqrt(1 - z * z) * math.sin(turn * i), z)))
+    co, tri, src = [], [], []
+    own = len(parts)
+    parts = [*parts, *([glass] if glass else [])]
+    for k, ob in enumerate(parts):
+        ob.data.calc_loop_triangles()
+        n = len(co)
+        co += [ob.matrix_world @ v.co for v in ob.data.vertices]
+        for t in ob.data.loop_triangles:
+            tri.append(tuple(n + v for v in t.vertices))
+            src.append((k, t.polygon_index))
+    solid = [t for t, (k, _) in zip(tri, src, strict=True) if not parts[k].name.startswith("d_")]
+    tree = BVHTree.FromPolygons(co, solid)
+    open_ = set()
+    for t, key in zip(tri, src, strict=True):
+        if key in open_:
+            continue
+        a, b, c = (co[i] for i in t)
+        nrm = (b - a).cross(c - a)
+        if nrm.length < 1e-9 or parts[key[0]].name.startswith("d_"):
+            open_.add(key)
+            continue
+        nrm.normalize()
+        for u, v in ((1 / 3, 1 / 3), (0.9, 0.05), (0.05, 0.9), (0.05, 0.05), (0.48, 0.48), (0.48, 0.04), (0.04, 0.48)):
+            q = a + (b - a) * u + (c - a) * v
+            if any(tree.ray_cast(q + nrm * (0.02 if w.dot(nrm) > 0 else -0.02), w)[0] is None for w in ways):
+                open_.add(key)
+                break
+    parts = parts[:own]
+    for k, ob in enumerate(parts):
+        gone = {i for i in range(len(ob.data.polygons)) if (k, i) not in open_}
+        if gone:
+            bm = bmesh.new()
+            bm.from_mesh(ob.data)
+            bm.faces.ensure_lookup_table()
+            bmesh.ops.delete(bm, geom=[bm.faces[i] for i in gone], context="FACES")
+            bm.to_mesh(ob.data)
+            bm.free()
+    for ob in [ob for ob in parts if not len(ob.data.polygons)]:
+        parts.remove(ob)
+        bpy.data.objects.remove(ob)
+    return parts
+
+
 def build(a, arts):
     m = materials(a)
     p = arts["p"]
@@ -82,6 +137,8 @@ def build(a, arts):
     for parts, at in ((top, AT_PC), (rest, AT_PC), (keys, AT_KB), (mouse, AT_MOUSE), (mon, AT_MON), ([glass], AT_MON)):
         place(parts, at)
     leads = rear.leads(m, AT_PC, AT_MON, AT_KB, AT_MOUSE)
+    bpy.context.view_layer.update()
+    top, rest, keys, mouse, mon, leads = (unseen(q, glass if q is mon else None) for q in (top, rest, keys, mouse, mon, leads))
     uv = p["swatch"]
     for parts in (top, rest, keys, mouse, mon, leads):
         swatch(parts, {n: uv[n] for n in prints.GLOSS}, m["gloss"])
@@ -99,8 +156,8 @@ def build(a, arts):
         "glass": glass, "ground": paint(m["front"]), "far": far, "far_size": 2048, "noao": ("cables",),
         "ao_size": {"keyboard": (2048, 1024), "computer": (2048, 2048), "monitor": (2048, 2048), "mouse": (512, 512)},
         "planar": {"keyboard": ("key",)},
-        "panels": {"panel_cover": {"of": "computer", "parts": top, "pivot": (x, y + case.D, z + 60), "move": (0, 0, 200), "order": 1}},
-        "bays": {"computer": ((x - 180, y + 36, z + 6), (x + 172, y + 316, z + 72))},
+        "panels": {"panel_cover": {"of": "computer", "parts": top, "pivot": (x, y + case.D, z + 60), "move": (0, 350, 0), "order": 1}},
+        "bays": {"computer": ((x - 180, y + 36, z + 6), (x + 172, y + 316, z + 67))},
     }  # fmt: skip
 
 

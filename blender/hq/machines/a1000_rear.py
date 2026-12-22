@@ -89,7 +89,7 @@ KEYJACK = (PORTS["KYBD"], 49.0)
 
 def panel(m, arts):
     c = m["case"]
-    out = [(X(5), Z(4.8)), (X(446), Z(4.8)), (X(446), Z(70.5)), (X(443.6), Z(72)), (X(443.6), 0.6), (X(347.6), 0.6), (X(347.6), Z(68.2)), (X(5), Z(68.2))]
+    out = [(X(5), Z(4.8)), (X(446), Z(4.8)), (X(446), Z(70.5)), (X(443.6), Z(72)), (X(441.4), Z(72)), (X(441.4), 2), (X(349.8), 2), (X(349.8), Z(68.2)), (X(5), Z(68.2))]
     ob = geo.prism("rearpanel", out, "y", FACE - 2.5, FACE, c)
     cuts = [geo.box("s", (DSUB[n][2] + 0.6, 20, 11.6), (X(PORTS[s]), FACE, Z(DEPTH) - 5.8), None, 0) for s, n in (("PARALLEL PORT", 25), ("DISK DRIVE", 23), ("SERIAL PORT", 25), ("RGB", 23))]
     cuts += [geo.cylinder("s", r, FACE - 9, FACE + 5, "y", None, (X(PORTS[s]), Z(q)), 24) for s, r, q in (("RIGHT", 5.4, 50), ("LEFT", 5.4, 50), ("VIDEO", 5.4, 50), ("TV MOD", 8.2, 47.5))]
@@ -128,7 +128,7 @@ def fan(m, p):
     p.append(geo.box("fill_dark", (104, 0.6, 66), (X(392), FACE - 9, Z(71)), m["void"], 0))
     p.append(geo.box("fill_dark", (88, 0.6, 36), (X(395.6), FACE - 9, 3), m["void"], 0))
     p.append(geo.cylinder("fill_hub", 24, FACE - 8.8, FACE - 6.6, "y", m["black"], (x, z), 28, 0.6))
-    p.append(geo.cylinder("fill_label", 17.5, FACE - 6.8, FACE - 6.2, "y", m["white"], (x, z), 28))
+    p.append(geo.cylinder("fill_label", 17.5, FACE - 6.8, FACE - 6.2, "y", m["fanlabel"], (x, z), 28))
     for i in range(5):
         b = geo.box("fill_blade", (15, 1.2, 24), (x, FACE - 8.4, z + 16), m["socket"], 0)
         p.append(geo.move(b, (0, 0, 0), (0, i * 72 + 20, 0), (x, 0, z)))

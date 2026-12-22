@@ -7,8 +7,11 @@ const s=new T.Scene();s.background=new T.Color('#b9bcbd');s.environment=new T.PM
 const k=new T.DirectionalLight('#fff4e4',1.7);k.position.set(-1.6,2.6,1.9);k.castShadow=true;k.shadow.mapSize.set(2048,2048);Object.assign(k.shadow.camera,{left:-1,right:1,top:1,bottom:-1,near:1,far:7});k.shadow.radius=5;k.shadow.bias=-.0004;k.shadow.normalBias=.0016;s.add(k);
 const f=new T.Mesh(new T.PlaneGeometry(200,200),new T.MeshStandardMaterial({color:'#8d8f90',roughness:.75}));f.rotation.x=-Math.PI/2;f.position.y=-.0005;f.receiveShadow=true;s.add(f);
 let cur;const L=new GLTFLoader();
-window.lataa=async(u,kuva)=>{if(cur)s.remove(cur);cur=(await L.loadAsync(u)).scene;s.add(cur);const t=kuva&&await new T.TextureLoader().loadAsync(kuva);
- cur.traverse(x=>{if(x.isMesh){x.castShadow=x.receiveShadow=true;for(const q of[x.material.map,x.material.normalMap])if(q)q.anisotropy=8;if(x.name==='screen'&&t){t.colorSpace=T.SRGBColorSpace;t.flipY=false;x.material=new T.MeshPhysicalMaterial({color:x.material.color,roughness:x.material.roughness,emissive:'#fff',emissiveMap:t,emissiveIntensity:.85})}}})};
+const tuo=async(u,kuva)=>{const g=(await L.loadAsync(u)).scene;s.add(g);const t=kuva&&await new T.TextureLoader().loadAsync(kuva);
+ g.traverse(x=>{if(x.isMesh){x.castShadow=x.receiveShadow=true;for(const q of[x.material.map,x.material.normalMap])if(q)q.anisotropy=8;if(x.name==='screen'&&t){t.colorSpace=T.SRGBColorSpace;t.flipY=false;x.material=new T.MeshPhysicalMaterial({color:x.material.color,roughness:x.material.roughness,emissive:'#fff',emissiveMap:t,emissiveIntensity:.85})}}});return g};
+window.lataa=async(u,kuva)=>{if(cur)s.remove(cur);cur=await tuo(u,kuva)};
+// another machine standing on or beside this one
+window.lisaa=async(u,pos,rotY,kuva)=>{const g=await tuo(u,kuva);g.position.set(...pos);g.rotation.y=rotY};
 // opens or closes the panels of a .case.glb; a node's origin is its pivot
 window.avaa=(k)=>cur.traverse(x=>{const u=x.userData;if(u.order===undefined)return;x.userData.home??=x.position.clone();const s=.001;
  x.quaternion.setFromAxisAngle(new T.Vector3(...u.axis).normalize(),k*u.deg*Math.PI/180);x.position.copy(x.userData.home).addScaledVector(new T.Vector3(...u.move),k/s)});

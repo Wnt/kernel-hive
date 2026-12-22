@@ -4,7 +4,7 @@ Origin: middle of the footprint, desk level, front -Y, millimetres. 195 W x 150 
 else is scaled from ebay-2026-12-22/commodore-64/840218937331 (01-10) and checked on muut-c2n-datasette-1.jpg: see
 vic20.sources.md. `recorder(m, arts)` is a closed desk mate; `plug(m)` is its edge connector, pushing towards -Y with its
 mouth at the origin. Artwork: c2n_art.pictures(), rects handed in by the machine that uses it.
-Materials used: case, alu, plate, decal, black, void, dark, socket, groove, lead, red.
+Materials used: case, belly, alu, plate, decal, black, void, dark, socket, groove, lead, red.
 """
 
 import math
@@ -13,8 +13,9 @@ import commodore as cbm
 import geo
 
 W, D, H = 195.0, 150.0, 50.0
-SPLIT, TILT = 12.0, -46.6  # parting line; the groove behind the keys, in front of which the case slopes down
-CABLE = (23.0, 16.0)  # x, z of the lead where it leaves the rear
+SPLIT, TILT = 24.0, -46.6  # parting line, about half-way up; the groove behind the keys, in front of which the case slopes down
+CABLE = (23.0, SPLIT)  # x, z of the lead: through a grommet on the parting line
+SILL, UNDER = 28.5, 21.0  # upper edge of the bar under the keys; lower edge of the whole U-shaped frame
 KEYS, PITCH, KW = -69.6, 19.06, 17.7  # left edge of RECORD
 LEGS = ((-78.3, -70.6), (45.0, 52.0))
 
@@ -35,26 +36,43 @@ def body(m):
     def lp(z, i, r):
         return geo.xy(geo.rrect(W - 2 * i, D - 2 * i, r, 6), z)
 
-    up = [lp(SPLIT + 0.25, 0.3, 15), lp(18, 0, 15), lp(33, 0.8, 15)]
+    up = [lp(SPLIT + 0.25, 0.3, 15), lp(26, 0, 15), lp(33, 0.8, 15)]
     for k in range(1, 7):  # broad soft shoulder, 13 mm in and 16 mm up
         t = math.pi / 2 * k / 6
         up.append(lp(33 + 17 * math.sin(t), 0.8 + 12.5 * (1 - math.cos(t)), 15 - 1.0 * k))
     top = geo.loft("body", up, m["case"])
-    low = [lp(SPLIT - 0.25, 0.3, 15), lp(9, 0.8, 15), lp(5.1, 3.0, 14), lp(4.4, 13, 9), lp(4.2, 16.5, 5), lp(2.6, 17.2, 5)]
+    low = [lp(SPLIT - 0.25, 0.3, 15), lp(22, 0, 15)]
+    for k in range(1, 7):  # as round below as above, down to the flat underside with its raised plate
+        t = math.pi / 2 * k / 6
+        low.append(lp(21 - 14.8 * math.sin(t), 13.8 * (1 - math.cos(t)), 15 - 1.4 * k))
+    low += [lp(6.1, 16.0, 5), lp(3.1, 16.6, 5), lp(2.6, 17.1, 5)]
     base = geo.loft("base", low, m["case"])
-    ring = [(-W / 2 - 3, SPLIT + 1), (-W / 2 + 1.3, SPLIT + 1), (-W / 2 + 2.0, 33), (-W / 2 + 5.6, 42.5), (-W / 2 + 13.5, H - 1.3)]
+    ring = [(-W / 2 - 3, SPLIT - 1), (-W / 2 + 1.3, SPLIT - 1), (-W / 2 + 2.0, 33), (-W / 2 + 5.6, 42.5), (-W / 2 + 13.5, H - 1.3)]
     ring = [*ring, *[(-x, z) for x, z in reversed(ring)], (W / 2 + 3, H + 4), (-W / 2 - 3, H + 4)]
     geo.cut(top, [geo.prism("t", ring, "y", TILT - 1.5, TILT, None)], m["groove"])
-    geo.cut(top, [geo.box("t", (LEGS[1][0] - LEGS[0][1] + 3, 60, 60), ((LEGS[1][0] + LEGS[0][1]) / 2, TILT - 30, 14.4), None, 0)], m["void"])
-    x, z = CABLE
-    geo.cut(top, [geo.prism("t", [(x + 6, 11), (x + 6, 17), *[(x + 6 * math.cos(a), 17 + 6 * math.sin(a)) for a in (0.6, 1.2, 1.94, 2.54)], (x - 6, 17), (x - 6, 11)],
-                             "y", D / 2 - 9, D / 2 + 4, None)], m["void"])  # fmt: skip
+    geo.cut(top, [geo.box("t", (LEGS[1][0] - LEGS[0][1] + 3, 60, 60), ((LEGS[1][0] + LEGS[0][1]) / 2, TILT - 30, SILL), None, 0)], m["void"])
+    # the groove goes on round the lower half to the raised plate
+    side = [(-W / 2 - 3, SPLIT + 1), (-W / 2 + 1.3, SPLIT + 1), (-W / 2 + 1.5, 17.2), (-W / 2 + 5.2, 10.4), (-W / 2 + 10.5, 7.6), (-W / 2 + 14.5, 7.2), (-W / 2 + 14.5, 3), (-W / 2 - 3, 3)]
+    geo.cut(base, [geo.prism("t", [(s * x, z) for x, z in side], "y", TILT - 1.5, TILT, None) for s in (-1, 1)], m["groove"])
     # sunk trays for the counter and the lamp, open towards the silver plate
     geo.cut(top, [geo.box("t", (29.4, 16.2, 4), (65.0, -1.5, H - 1.0), None, 0), geo.box("t", (29.4, 9.6, 4), (65.4, -20.0, H - 1.0), None, 0)], m["case"])
     sloped(top)
+    # screw wells, two of them through the edge of the raised plate, and a small hole
+    wells = [geo.cylinder("t", 3.6, 0, 11, "z", None, at, 14) for at in ((47.6, 58.0), (-72.6, 49.0), (45.8, -54.0), (-78.0, -50.0))]
+    geo.cut(base, [*wells, geo.cylinder("t", 1.3, 0, 8, "z", None, (-36.6, -48.7), 10)], m["void"])
+    _belly(base, m)
     for ob in (top, base):
         geo.shade(ob, math.radians(32))
     return [top, base]
+
+
+def _belly(ob, m):
+    """What looks down gets "belly", the case colour without baked shadow: the desk would turn it black for one who lifts it."""
+    slots = [k.name for k in ob.data.materials]
+    ob.data.materials.append(m["belly"])
+    for f in ob.data.polygons:
+        if f.normal.z < -0.6 and slots[f.material_index] == m["case"].name:
+            f.material_index = len(slots)
 
 
 def deck(m, arts):
@@ -74,13 +92,17 @@ def deck(m, arts):
         p.append(f)
     p.append(geo.decal("strip", 126, 37, (-14.1, -30.9, H + 0.52), (1, 0, 0), (0, 1, 0), m["decal"], arts["c2nstrip"][0]))
     # frame: two legs and a sill, silver on top, standing a little proud of the sloping front
+    side = [(TILT - 2.2, UNDER), (TILT - 2.2, H - 0.6), (-75.0, H - 5.9), (-76.6, H - 7.6), (-76.6, UNDER)]
+    frame = geo.prism("frame", side, "x", LEGS[0][0], LEGS[1][1], m["case"])
+    a, b = LEGS[0][1], LEGS[1][0]
+    mouth = [[geo.Vector((x, y, z)) for x, z in ((a - d, 60), (a - d, SILL - d), (b + d, SILL - d), (b + d, 60))] for d, y in ((1.2, -78.0), (1.2, -76.6), (0, -75.4), (0, -40))]
+    geo.cut(frame, [geo.loft("t", mouth, None)], m["case"])  # bevelled inner edge
+    _belly(frame, m)
+    geo.shade(frame, math.radians(30))
+    p.append(frame)
     for a, b in LEGS:
-        side = [(TILT - 2.2, 12), (TILT - 2.2, H - 0.6), (-75.0, H - 5.9), (-76.6, H - 7.6), (-76.6, 7.0), (-70, 6.0)]
-        p.append(geo.prism("leg", side, "x", a, b, m["case"], 0.3, 1))
         q = [(TILT - 2.2, H - 0.7), (TILT - 2.2, H + 0.25), (-75.2, H - 5.1), (-75.2, H - 6.0)]
         p.append(geo.prism("legplate", q, "x", a + 0.1, b - 0.1, m["alu"]))
-    sill = [(-60, 14.4), (-73.5, 14.4), (-76.6, 13.6), (-76.6, 5.1), (-70, 4.4), (-60, 4.4)]
-    p.append(geo.prism("sill", sill, "x", LEGS[0][1], LEGS[1][0], m["case"]))
     return p
 
 
@@ -95,22 +117,37 @@ def _planar(ob, rect, x0, y0, x1, y1):
 
 
 def keys(m):
-    """Six piano keys: a lip at the back, a flat sloping face, a finely ribbed pad, a front edge over a dark gap."""
-    pad = []
+    """Six piano keys: a lip at the back, a flat sloping face with a finely ribbed pad set in from all sides, a front edge over
+    a dark gap."""
+
+    def face(y):
+        return H - 0.2 + (y - TILT + 3.8) * 0.19
+
+    prof = [(TILT - 0.4, 30), (TILT - 0.4, H + 0.3), (TILT - 3.2, H + 0.5), (TILT - 3.8, H - 0.2), (-74.8, face(-74.8)), (-76.0, 44.2), (-76.2, 38.5), (-73.5, 37.0), (-70, 30)]
+    pad = [(-73.6, face(-73.6) - 0.3)]
     for i in range(6):
-        y = -66.9 - i * 1.2
-        z = 47.6 + (y + 65.6) * 0.19
-        pad += [(y, z), (y - 0.7, z - 0.13), (y - 0.75, z - 0.5), (y - 1.15, z - 0.6)]
-    prof = [(TILT - 0.4, 30), (TILT - 0.4, H + 0.3), (TILT - 3.2, H + 0.5), (TILT - 3.8, H - 0.2), (-64.8, 47.0), (-65.2, 47.7), *pad, (-74.8, 45.7), (-76.0, 44.6), (-76.2, 38.5), (-73.5, 37.0), (-70, 30)]
+        y = -73.6 + i * 1.12
+        pad += [(y, face(y) + 0.35), (y + 0.72, face(y) + 0.45), (y + 0.76, face(y) + 0.08)]
+    pad[-1] = (-67.2, face(-67.2) - 0.3)
     p = []
     for i in range(6):
         x = KEYS + i * PITCH
         p.append(geo.prism("ckey", prof, "x", x, x + KW, m["black"]))
         geo.shade(p[-1], math.radians(20))
-    p.append(geo.box("under", (LEGS[1][0] - LEGS[0][1], 25, 24), (-12.8, -59.5, 14.4), m["void"], 0))
+        p.append(geo.prism("ckeypad", pad[::-1], "x", x + 1.3, x + KW - 1.3, m["black"]))
+        geo.shade(p[-1], math.radians(20))
+    p.append(geo.box("under", (LEGS[1][0] - LEGS[0][1], 25, 10), (-12.8, -59.5, SILL), m["void"], 0))
     for x in (LEGS[0][1] + 0.15, LEGS[1][0] - 0.15):  # the bay is dark down to its corners
-        p.append(geo.prism("bayside", [(-48.4, 14.2), (-48.4, 47.0), (-74.6, 42.2), (-74.6, 14.2)], "x", x - 0.15, x + 0.15, m["void"]))
+        p.append(geo.prism("bayside", [(-48.4, SILL), (-48.4, 47.0), (-74.6, 42.2), (-74.6, SILL)], "x", x - 0.15, x + 0.15, m["void"]))
     return p
+
+
+def grommet(m):
+    """Round black grommet on the parting line, dished towards the lead in its middle."""
+    x, z = CABLE
+    turn = ((7.3, 71.0), (7.3, 76.0), (6.7, 76.6), (5.2, 76.6), (3.6, 75.6), (2.7, 75.2))
+    rings = [geo.xz([(x + q * math.cos(math.tau * i / 24), z + q * math.sin(math.tau * i / 24)) for i in range(24)], y) for q, y in turn]
+    return [geo.loft("grommet", rings, m["black"], False, True)]
 
 
 def meter(m, arts):
@@ -131,18 +168,18 @@ def meter(m, arts):
 
 
 def under(m, arts):
-    """Four domed feet, four screw wells and the plate; mirrored from the view from below."""
+    """Four domed feet, the plates and stickers; mirrored from the view from below."""
     p = []
     for x, y in ((69.4, 54.0), (-64.4, 54.0), (69.4, -56.0), (-68.4, -53.0)):
-        p.append(geo.cylinder("cfoot", 3.4, 0, 3, "z", m["case"], (x, y), 12, 1.6))
-    for x, y in ((47.6, 58.0), (-72.6, 49.0), (45.8, -54.0), (-78.0, -50.0)):
-        p.append(geo.cylinder("cwell", 3.6, 2.52, 3.4, "z", m["void"], (x, y), 14))
-    p.append(cbm.plate(m, arts, "c2nrating", 54, 34, (-0.5, 9.0, 2.5), (-1, 0, 0), (0, 1, 0)))
+        rings = [geo.xy([(x + q * math.cos(math.tau * i / 12), y + q * math.sin(math.tau * i / 12)) for i in range(12)], z) for q, z in ((3.4, 3), (3.3, 1.7), (2.6, 0.6), (1.3, 0))]
+        p.append(geo.loft("cfoot", rings, m["case"], False))
+    for name, w, h, x, y in (("c2nrating", 54, 34, -0.5, 9.0), ("c2nfcc", 54, 20, 0.6, 37.0), ("c2nclass", 55, 21.6, -1.6, -19.0), ("c2norigin", 16.2, 6.2, -21.0, -32.2)):
+        p.append(cbm.plate(m, arts, name, w, h, (x, y, 2.5), (-1, 0, 0), (0, 1, 0)))
     return p
 
 
 def recorder(m, arts):
-    return [*body(m), *deck(m, arts), *keys(m), *meter(m, arts), *under(m, arts)]
+    return [*body(m), *deck(m, arts), *keys(m), *meter(m, arts), *grommet(m), *under(m, arts)]
 
 
 NECK = 52.0  # where the lead leaves the plug
@@ -167,5 +204,5 @@ def plug(m):
 
 
 def far(m):
-    side = [(75, 8), (74, 36), (63, 50), (TILT, 50), (-66, 46), (-74.5, 32), (-75, 10), (-60, 4), (60, 4)]
+    side = [(75, 24), (74, 36), (63, 50), (TILT, 50), (-66, 46), (-74.5, 34), (-75, 22), (-70, 11), (-58, 3), (58, 3), (70, 11)]
     return [geo.prism("f", side, "x", -W / 2 + 4, W / 2 - 4, m["case"])]

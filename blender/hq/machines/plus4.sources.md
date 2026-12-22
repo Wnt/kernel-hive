@@ -19,6 +19,7 @@ The rear and the rating plate follow one unit, 267855432066.
 | Wall thickness | 2.5 mm | none | ESTIMATE |
 | Keys (66 and space) | pitch 19.05 mm, tops 13.7 x 12.5 mm | 267855432066/01, /02; 267678352374/01 | SCALED; the pitch is the standard |
 | Key legends, front and top | text, place, colour | 267855432066/02; 267678352374/01 to /03 | SCALED |
+| Graphic symbols on the key fronts | 31 pairs, the set of `c128_symbols.py`, compared key by key; suits, disc and ring free of a box on this machine; script pi beside a line arrow | 267855432066/02; 128023601928/01 | SCALED; checker dots simplified |
 | Function keys | four, 33 x 5.5 mm, grey: F1/F4, F2/F5, F3/F6, HELP/F7 | 267855432066/01, /02 | SCALED; travel above the deck ESTIMATE |
 | Cursor keys | four arrows, tips 17 mm from the centre | 267855432066/01 | SCALED; height ESTIMATE |
 | Power light | red window 6.6 x 2.3 mm, front left | 267855432066/01; lit: 860184880762/12 | SCALED |
@@ -29,7 +30,7 @@ The rear and the rating plate follow one unit, 267855432066.
 | SERIAL | 6-pin DIN | 267855432066/07 | SCALED |
 | CASSETTE | 7-pin mini-DIN | 267855432066/07 | SCALED |
 | USER PORT | board edge, 12 ways a side in tongues of 2, 8 and 2 | 267855432066/08; 257884241295/05, /06 | SCALED |
-| MEMORY EXPANSION | edge socket, 25 ways a side | 267855432066/08; 257884241295/05, /06 | SCALED |
+| MEMORY EXPANSION | edge socket, 25 ways a side, set back behind the opening, metal shield at both ends | 267855432066/08; 257884241295/05, /06; `video-frames/plus4/ports/1551-moduuli-portin-vieressa-*`; `video-frames/plus4/ports/memory-expansion-takaa-tyhja-*` | SCALED; depth of the socket ESTIMATE, from the length of the nose |
 | JOY 0, JOY 1 | 8-pin mini-DIN, holes 3 + 3 + 2 | 267855432066/09; 257884241295/06 | SCALED |
 | VIDEO | 8-pin DIN | 267855432066/09 | SCALED |
 | RESET button, power switch | right side, white button; rocker OFF ON | 267855432066/04 | SCALED |
@@ -40,6 +41,7 @@ The rear and the rating plate follow one unit, 267855432066.
 | Screws | three under the rear ledge, two at the front corners | kotelo-takaa-1; 267855432066/10 | SCALED |
 | Front lip | plain outside, six webs in the channel behind it | 267855432066/03, /10, /11 | SCALED; depth ESTIMATE |
 | Keyboard plate | bright steel, 318 x 119 mm | 257884241295/20; 860184880762 (opened) | SCALED; its depth below the keys ESTIMATE |
+| Dark rim round the keyboard plate | closes the gap to the case | none | ESTIMATE |
 
 ## 1551 disk drive
 
@@ -55,8 +57,10 @@ The rear and the rating plate follow one unit, 267855432066.
 | Switch, mains inlet, fuse, cable outlet | rocker in a frame marked I-on and O-off, IEC C14, bayonet holder, strain relief | ch-32124-119799 | SCALED |
 | Rating plate, warning, radio label | text; number left blank | ch-32124-119799 | SCALED |
 | Emblem on top | sunk square, 28 mm | `video-frames/plus4/drives/1551-ylhaalta-*`; 257830355491/04 | SCALED |
-| Plug | body 66 x 90 mm, nose 59 x 34 x 21.5 mm: an open shroud round a set-back card edge, three spring windows, socket passed through | ch-32124-105728; 257830355491/10; 168939079813/02, /10; `video-frames/plus4/cables/1551-liitinmoduuli-*` | SCALED; thickness of the body from oblique views, square side view PENDING: request 181 |
-| Plug seated in the computer | body stops 16 mm behind the ledge | none | ESTIMATE, PENDING: request 182 |
+| Plug | body 66 x 90 x 28 mm, falling 5 mm towards the nose; nose 59 x 34 x 19 mm, an open shroud round a set-back card edge, three spring windows; socket passed through, set back in the rear opening | ch-32124-105728; 257830355491/10; 168939079813/02, /10; `video-frames/plus4/cables/1551-liitinmoduuli-*`; `video-frames/plus4/cables/1551-moduuli-*` | SCALED from side and end views in perspective |
+| Badge on the plug | sunk square, 23 mm, reads with the nose towards the reader | `video-frames/plus4/cables/1551-liitinmoduuli-paalta-*`; `video-frames/plus4/ports/1551-moduuli-portissa-takaviistosta-*` | SCALED |
+| Pad under the plug | 46 x 40 x 8.9 mm block | `video-frames/plus4/cables/1551-moduuli-lapivientiaukko-lahelta-*` | outline SCALED; height ESTIMATE, taken so that it reaches the desk |
+| Plug seated in the computer | nose wholly inside, body against the rear face under the ledge | `video-frames/plus4/ports/1551-moduuli-portissa-*` | SCALED |
 | Lead | round, about 7 mm (the photographs show no flat lead) | 257830355491/10; 168939079813/02 | SCALED; its run ESTIMATE |
 
 ## Monitor and video lead
@@ -64,5 +68,5 @@ The rear and the rating plate follow one unit, 267855432066.
 | Item | Modelled | Source | Basis |
 |---|---|---|---|
 | 1702 | `commodore.py`, unchanged | see `c64.sources.md` | |
-| Video lead | 8-pin DIN to three phono plugs, plug shapes of `commodore.py` | none of an original lead with this machine | PENDING: request 183; run ESTIMATE |
+| Video lead | 8-pin DIN to three phono plugs, plug shapes of `commodore.py` | `video-frames/plus4/cables/videojohto-tarvike-din8-*` (aftermarket, pins only); no original lead found | plug shell and run ESTIMATE |
 | Power supply | not modelled | | |

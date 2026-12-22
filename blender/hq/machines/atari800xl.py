@@ -42,7 +42,7 @@ def art(a):
 def materials(a):
     g = {"grain": a}
     decals = f"{a}/atari800xl_decals.png"
-    return {n: pl.material(n, "#%02x%02x%02x" % c, 0.55) for n, c in prints.SWATCH.items()} | tv.materials(a, decals) | {
+    return {n: pl.material(n, "#%02x%02x%02x" % c, 0.55) for n, c in (prints.SWATCH | prints.INLAY).items()} | tv.materials(a, decals) | {
         "case": pl.material("case", prints.CREAM, 0.58, normal=0.2, **g),
         "cream": pl.material("cream", "#d0c8b0", 0.58, normal=0.2, **g),
         "deck": pl.material("deck", "#292624", 0.55, normal=0.18, **g),
@@ -50,9 +50,10 @@ def materials(a):
         "fdface": pl.material("fdface", "#19191b", 0.5, normal=0.5, **g),
         "alu": pl.material("alu", "#c6c7c9", 0.42, 0.85),
         "smoke": pl.material("smoke", "#2d2a24", 0.16),
-        "key": pl.material("key", "#ffffff", 0.5, tex=f"{a}/atari800xl_keys.png"),
+        "key": pl.material("key", "#ffffff", 0.62, tex=f"{a}/atari800xl_keys.png"),
         "decal": pl.material("decal", "#ffffff", 0.5, tex=decals, blend=True),
         "plate": pl.material("plate", "#ffffff", 0.42, tex=decals),
+        "inlay": pl.material("inlay", "#ffffff", 0.75, tex=decals),
         "screen": pl.material("screen", "#1a2420", 0.12),
         "tube": pl.material("tube", "#2b3030", 0.12),
     }  # fmt: skip
@@ -66,7 +67,7 @@ def keyboard(m, arts):
     kb.assign(keys, arts["keys"])
     white = arts["keys"]["white"]
     sculpt = {0: (0.5, -11.5), 1: (0.5, -12.5), 2: (0.9, -12.5), 3: (1.4, -13), 4: (0.4, -12)}
-    caps = kb.caps("caps", keys[:-1], {"a": m["key"]}, white, prints.TOP, 10.0, 2.0, sculpt, 1.3, seg=2, skirt=False)
+    caps = kb.caps("caps", keys[:-1], {"a": m["key"]}, white, prints.TOP, 10.0, 2.0, sculpt, 1.3, seg=2, skirt=False, fine=True)
     bar = kb.caps("bar", keys[-1:], {"a": m["key"]}, white, (6.4, 6.0), 9.4, 2.2, sculpt, 1.6, seg=3, skirt=False)
     pts = [(x, (y - KEY_Y) / math.cos(math.radians(case.TILT))) for x, y in case.well()]
     grow = [(x + math.copysign(2.5, x + 21), y + (2.5 if y > -40 else -2.5)) for x, y in pts]
@@ -103,11 +104,15 @@ def far_pc(m):
 
 
 def build(a, arts):
+    pl.bake_ao = functools.partial(pl.bake_ao, samples=160)  # the shade under the rear lip came out streaky
     m = materials(a)
+    m["inlay"]["noao"] = 1
+    m["inlay"].node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.1
+    inlay = {n: arts["swatch"].pop(n) for n in prints.INLAY}
     cream, deck = case.upper(m)
     top = [*cream, *deck, *case.aluminium(m), *case.fittings(m, arts)]
     base = case.lower(m)
-    base += [*ports.controllers(m, base[0]), *ports.rear(m, arts, base[0]), *case.underside(m, base[:2])]
+    base += [*ports.controllers(m, base[2]), *ports.rear(m, arts, base[0]), *case.underside(m, base[:2])]
     la, lb, lc, ld = case.LABEL
     base.append(rounded(m, arts, "underlabel", 69.0, 46.0, 2.0, (lb - 35.4, (lc + ld) / 2, case.LOW + 0.42), (-1, 0, 0), (0, 1, 0)))
     cover = ports.cover(m)
@@ -119,10 +124,11 @@ def build(a, arts):
     disk = place(fd.drive(m, arts), AT_FD)
     wires = ports.cables(m, AT_PC, AT_TV, AT_FD, fd)
     for g in (top, base, keys, screen, disk, wires):
+        swatch(g, inlay, m["inlay"])
         swatch(g, arts["swatch"], m["plate"])
 
     def far():
-        pl.bake_far = functools.partial(pl.bake_far, size=2048)  # so that the names stay legible
+        pl.bake_far = tv.bake_far
         return [*place(far_pc(m), AT_PC), *place(tv.far(m), AT_TV), *place(fd.far(m), AT_FD)]
 
     x, y, z = AT_PC

@@ -40,9 +40,13 @@ def side(m, arts, up, low, lip):
         geo.cut(ob, [geo.loft("t", [lp(9), lp(4.2), lp(0), lp(-4)], None)], m["case"])
     rim = geo.loft("rim", [lp(2.3, 0.02), lp(4.2), lp(4.2, 3.2), lp(2.3, 3.2)], m["case"], closed=True)
     low_rim, top_rim = geo.halve(rim, "z", PART, 0.6)
+    seams = []
+    for s, y in ((-1, y0), (1, y1)):  # the parting line stays dark where it runs into the recess
+        pts = [(W / 2 - 0.7, y + s * 2.6), (XF + 0.6, y + s * 0.45), (XF - 6, y + s * 0.45), (XF - 6, y + s * 6), (W / 2 - 0.7, y + s * 6)]
+        seams.append(geo.prism("seam", pts, "z", PART - 0.42, PART + 0.42, m["groove"]))
     face = geo.box("panel", (1.6, w + 5, h + 5), (XF - 0.8, cy, z0 - 2.5), m["panel"], 0)
     geo.cut(face, [geo.box("t", (6, 20.2, 13.0), (XF, 65.8, 22.0 - 6.5), None, 0), geo.box("t", (6, 15.0, 8.0), (XF, -0.4, 14.0), None, 0)], m["void"])
-    p = [low_rim, face]
+    p = [low_rim, face, *seams]
 
     def put(s, y, z, hh):
         rect, asp = arts["p" + s]

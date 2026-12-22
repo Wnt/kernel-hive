@@ -111,7 +111,7 @@ MW, ML = 62.0, 94.0
 def mouse(m, arts):
     """Outer moulding round the back and sides; the top and front are a second one, 1 mm proud."""
     c = m["case"]
-    w, n = MW / 2, ML / 2
+    n = ML / 2
 
     def top(y, lift=0.0):
         return 32.4 + (36.6 - 32.4) * (y + n) / ML + lift
