@@ -5,7 +5,7 @@ import random
 
 import art
 import ports
-from machines.dp2000_marks import HN, INK, ImageChops, LOGO_OLD, NARROW, NARROWB, RED, SWATCH, Sheet, ce, csa, gs, nordic, tuv, ul, vcci, word_mask  # noqa: F401
+from machines.dp2000_marks import HN, INK, ImageChops, LOGO_OLD, NARROW, NARROWB, RED, SWATCH, Sheet, ce, csa, gs, nordic, ru, tuv, ul, vcci, word_mask  # noqa: F401
 
 
 def badge():
@@ -431,17 +431,81 @@ def kbd_label():
 
 
 def mouse_label():
-    s = Sheet(40, 26, (150, 158, 176), 14)
-    s.logo(1.6, 5.2, 17, INK)
-    for i, t in enumerate(("M/N: M-S34", "This device complies with", "Part 15 of the FCC Rules.", "See instruction manual", "for FCC statement.")):
-        s.text(1.6, 8.6 + 2.1 * i, 1.2, t, NARROW)
-    s.text(21, 7.8, 1.2, "Rating: 5V    15mA", NARROW)
-    s.rect(21, 9, 37, 13.6, w=0.16)
-    s.text(22, 11, 1.2, "FCC ID: DZL211029", NARROW)
-    s.text(22, 13.1, 1.2, "MADE IN CHINA", NARROW)
-    ce(s, 23.6, 18.4, 2.0)
-    gs(s, 30.6, 16, 6)
+    """Label of the underside, 42.4 x 27.4 mm; the model cuts it out round the ball ring. The CT number is left out."""
+    bg = (152, 149, 150)
+    s = Sheet(42.4, 27.4, bg, 18)
+    s.logo(1.9, 5.2, 14.9, INK)
+    a = "Arial"
+    s.text(1.7, 7.8, 1.1, "M/N : M–S34", a, fit=10.9)
+    s.text(14.2, 7.5, 1.3, "-6MD", "Arial:bold", fit=5.7)
+    for y, t, w in ((9.8, "This device complies with", 19), (11.3, "Part 15 of the FCC Rules.", 18.6), (12.9, "See instruction manual.", 17.2)):
+        s.text(1.6, y, 1.05, t, a, fit=w)
+    s.text(1.4, 17.8, 0.85, "CT:", a)
+    s.rect(0.9, 22.6, 3.5, 24.7, w=0.16, r=0.3)
+    s.text(1.3, 24.2, 1.15, "SN", a, fit=1.8)
+    s.text(23.7, 3.6, 1.0, "Rating : 5V", a, fit=8.1)
+    s.line(32.4, 2.6, 35.7, 2.6, w=0.17)
+    for i in range(3):
+        s.line(32.4 + 1.25 * i, 3.25, 33.2 + 1.25 * i, 3.25, w=0.17)
+    s.text(36.6, 3.6, 1.0, ".30mA", a, fit=4.5)
+    s.rect(23.7, 4.2, 41.2, 7.8, w=0.13)
+    s.text(24.7, 5.7, 1.0, "FCC ID : DZL210472", a, fit=15.5)
+    s.text(24.7, 7.3, 1.0, "MADE IN CHINA", a, fit=12.4)
+    s.text(23.6, 9.8, 1.05, "Patent Pending", a, fit=10.2)
+    s.rect(23.4, 10.6, 28.2, 14.4, fill=INK, r=1.0)
+    s.text(23.8, 13.9, 2.0, "G", "Arial:bold", bg)
+    s.text(25.8, 13.0, 2.0, "S", "Arial:bold", bg)
+    ru(s, 29.9, 14.2, 2.7)
+    s.ring(29.4, 13.8, 0.35, 0.1)
+    s.text(35.2, 14.2, 0.75, "M", a)
+    csa(s, 38.0, 12.5, 1.55)
+    for x, t, w in ((23.4, "K720690", 4.6), (30, "E145474", 4.6), (36.3, "LR103615", 5.4)):
+        s.text(x, 15.8, 0.75, t, a, fit=w)
+    s.text(23.4, 18.1, 1.0, "Spares P/N : 141189–201", a, fit=17.8)
+    ce(s, 37.4, 20.9, 1.65)
+    s.ring(39.8, 24.1, 0.95, 0.14)
+    s.line(39.8, 23.5, 39.8, 24.8, w=0.16)
+    s.line(39.3, 23.5, 40.3, 23.5, w=0.16)
+    for x, y in ((36.3, 0.8), (1.3, 26.1)):  # two small punched holes
+        s.ring(x, y, 0.6, 0, fill=(214, 210, 198))
     return s.done()
+
+
+def mouse_lines(d, k):
+    """Moulded lines of the mouse's underside, seen from below: recesses of label and pads, ball ring with two arrows."""
+    from machines import dp2000_mouse as mo
+
+    w, h = mo.LINES
+    line = round(0.34 * k)
+
+    def px(x, y):
+        return ((w / 2 + x) * k, (h / 2 - y) * k)
+
+    def outline(pts):
+        q = [px(*p) for p in pts]
+        d.line([*q, q[0], q[1]], fill=255, width=line, joint="curve")
+
+    outline([(x, y + mo.LABEL_Y) for x, y in mo.label_outline(0.9)])
+    y, ln, b = mo.PAD_F
+    outline(mo.geo.rrect(ln + 2, b + 2, (b + 2) * 0.49, 6, 0, y))
+    y, r0, r1 = mo.PAD_R
+    outline([(a, y + q) for a, q in mo.pad_u(r0 - 1, r1 + 1, 24)])
+    cx, cy = px(0, mo.BALL_Y)
+
+    def circle(r, lw):
+        d.ellipse((cx - r * k, cy - r * k, cx + r * k, cy + r * k), outline=255, width=lw)
+
+    circle(18.6, round(0.36 * k))
+    circle(7.7, line)
+    for turn in (0, 180):  # both arrows run anticlockwise
+        def pt(r, a):
+            a = math.radians(a + turn)
+            return (cx + r * k * math.cos(a), cy + r * k * math.sin(a))
+
+        band = [pt(14.7, 222 - 5 * i) for i in range(13)] + [pt(16.2, 162), pt(13.0, 145), pt(10.4, 162)] + [pt(12.2, 162 + 5 * i) for i in range(13)]
+        d.line([*band, band[0], band[1]], fill=255, width=line, joint="curve")
+    for pts in (((-4.0, -17.2), (-4.9, -12.5), (-5.5, -7.7)), ((4.8, -17.2), (3.5, -12.5), (3.0, -7.7)), ((-3.9, 7.4), (-4.4, 12.5), (-5.6, 17.6)), ((4.7, 7.4), (4.6, 12.5), (3.3, 17.8))):
+        d.line([(cx + x * k, cy + y * k) for x, y in pts], fill=255, width=line, joint="curve")
 
 
 def vga_face():
@@ -475,7 +539,7 @@ def logo_decal(w, ink, k):
 def artwork(a):
     out = {}
     at = art.Atlas(4096, 4096, bg=(168, 160, 146, 255), pad=6)
-    dt = art.Atlas(2048, 1024, pad=6)
+    dt = art.Atlas(2048, 1536, pad=6)
 
     def put(name, pic, atlas=at):
         out[name] = (atlas.add(pic), pic.width / pic.height)
@@ -506,7 +570,8 @@ def artwork(a):
     put("side", side_label(), dt)
     put("caution", emboss(44, 11, 16, caution, 0.8), dt)
     put("m151fs", decal_word("151FS", 5.4, (128, 126, 124), "Nimbus Sans:italic"), dt)
-    put("compaqmouse", logo_decal(25, (196, 28, 72), 24), dt)
+    put("compaqmouse", logo_decal(25, (198, 28, 54), 24), dt)
+    put("mouselines", emboss(46, 104, 9.6, mouse_lines, 0.9).rotate(90, expand=True), dt)
     put("contrast", emboss(24, 8, 22, marks(contrast_mark), 0.9), dt)
     put("bright", emboss(24, 8, 22, marks(sun_mark), 0.9), dt)
     put("lampmark", emboss(7, 7, 34, lamp_mark), dt)

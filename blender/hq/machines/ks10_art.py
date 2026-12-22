@@ -2,6 +2,7 @@
 See ks10.sources.md for what each was traced from."""
 
 import math
+import random
 
 import art
 from machines import vt100_art as va
@@ -201,14 +202,17 @@ def leader(w, h, way, ppm=16):
 
 
 def rating(ppm=13):
-    """97 x 19.6 mm label; printed captions only. The stamped values cannot be read in the photo,
-    so they are left blank, as is the serial number."""
+    """97 x 19.6 mm label; captions printed, values typed in thinner. The values are read from the same label on
+    the rack's rear top rail, where they are legible; the serial number is left blank."""
     im = va.canvas(97, 19.6, ppm, (*PAPER, 255))
     im.alpha_composite(digital(round(6.6 * ppm), (24, 24, 24), (*PAPER, 255)), (round(1.2 * ppm), round(1.4 * ppm)))
     for s, x, y, c, a in (("VOLT", 24.5, 11.4, 1.5, "r"), ("HZ", 21.3, 16, 1.5, "r"), ("PH", 39, 7.2, 1.5, "l"),
-                          ("WIRE", 39, 11.4, 1.5, "l"), ("CAB", 57.5, 11.4, 1.5, "l"), ("AMP", 39, 16, 1.5, "l"),
+                          ("WIRE", 39, 11.4, 1.5, "l"), ("CAB", 60, 11.4, 1.5, "l"), ("AMP", 39, 16, 1.5, "l"),
                           ("SN", 49, 16, 1.5, "l"), ("MODEL", 48.5, 7, 2.5, "l")):  # fmt: skip
         va.put(im, va.word(s, c, ppm, INK), x, y, ppm, a)
+    for s, x, y, c, a in (("120", 14, 11.4, 1.9, "r"), ("60", 14, 16, 1.9, "r"), ("1", 37, 7.2, 1.9, "r"), ("2", 37, 11.4, 1.9, "r"),
+                          ("10", 37, 16, 1.9, "r"), ("+GRD", 48.5, 11.4, 1.7, "l"), ("KS10-AA", 66, 7, 2.0, "l")):  # fmt: skip
+        va.put(im, va.word(s, c, ppm, (112, 112, 116)), x, y, ppm, a)
     return im
 
 
@@ -357,6 +361,32 @@ def plain(path):
     return out
 
 
+def chromate(path, w=256, h=1024):
+    """Tile of yellow-chromated zinc: pale gold with soft pink and green patches drawn out along the rail, as in C2 and C6.
+    Repeats on all sides."""
+    r = random.Random(20)
+
+    def noise(nx, ny):
+        g = art.Image.new("L", (nx, ny))
+        g.putdata([r.randrange(256) for _ in range(nx * ny)])
+        big = art.Image.new("L", (3 * nx, 3 * ny))
+        for i in range(9):
+            big.paste(g, (i % 3 * nx, i // 3 * ny))
+        return big.resize((3 * w, 3 * h), art.Image.BICUBIC).crop((w, h, 2 * w, 2 * h)).tobytes()
+
+    hue, fine, light = noise(3, 7), noise(8, 26), noise(16, 40)
+    stops = ((198, 205, 160), (207, 204, 150), (212, 201, 146), (214, 194, 150), (212, 180, 158))
+    px = []
+    for a, b, c in zip(hue, fine, light, strict=True):
+        t = min(max((0.72 * a + 0.28 * b - 128) / 128 * 0.95 + 0.5, 0.0), 0.999) * 4
+        i = int(t)
+        g = 0.94 + 0.12 * c / 255
+        px.append(tuple(round(min((p + (q - p) * (t - i)) * g, 255)) for p, q in zip(stops[i], stops[i + 1], strict=True)))
+    im = art.Image.new("RGB", (w, h))
+    im.putdata(px)
+    im.save(path)
+
+
 def artwork(a):
     at = art.Atlas(4096, 2048)
     out = {}
@@ -383,5 +413,6 @@ def artwork(a):
     add("off", off())
     add("noload", line([("NOT FOR EXTERNAL LOADS", 0, 2, "l")], 60, 4, 10, 2.4, "Helvetica", INK))
     at.im.save(f"{a}/ks10_decals.png")
+    chromate(f"{a}/ks10_chromate.png")
     out["flat"] = plain(f"{a}/ks10_plain.png")
     return out

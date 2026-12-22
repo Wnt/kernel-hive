@@ -1,7 +1,7 @@
 """Dell Dimension 8100: covers, sheet-metal chassis, rear plate and foot.
 
-Tower frame: x to the viewer's right seen from the front, y 0 at the joint between front panel and
-covers (front -Y), z 0 the underside of the case, millimetres; the foot reaches FOOT below it.
+Tower frame: x to the viewer's right seen from the front, y 0 just inside the front panel, which reaches back
+to the covers at y SEAM (front -Y), z 0 the underside of the case, millimetres; the foot reaches FOOT below it.
 """
 
 import math
@@ -13,11 +13,12 @@ try:
 except ImportError:  # the art stage runs outside Blender
     bmesh = None
 
-W, H, D, FOOT = 208.5, 443.0, 455.0, 10.0
+W, H, D, FOOT = 208.5, 443.0, 419.0, 10.0
+SEAM = 10.0  # joint between front panel and covers
 WALL = 2.5
-PLATE = 449.0  # rear face of the sheet at the back
-SLOT = 430.0  # rear face of the card brackets
-SX, SZ = 240.0, 219.0  # middle of the X on the covers
+PLATE = 413.0  # rear face of the sheet at the back
+SLOT = 394.0  # rear face of the card brackets
+SX, SZ = 219.0, 219.0  # middle of the X on the covers
 
 
 def half(z):
@@ -48,18 +49,18 @@ def crease(a, b, s, wide=2.1, deep=1.5):
 
 def cover(m, s):
     """One half of the covers: side and half the top, 2.5 mm thick, with the four creases and the small lozenge."""
-    ob = geo.prism("cover", section(s) + section(s, WALL)[::-1], "y", 1.1, D, m["case"])
+    ob = geo.prism("cover", section(s) + section(s, WALL)[::-1], "y", SEAM + 1.1, D, m["case"])
     x = s * W / 2
     for sy in (-1, 1):
         for sz in (-1, 1):
-            a, b = geo.Vector((x, SX + sy * 60, SZ + sz * 62)), geo.Vector((x, SX + sy * 161, SZ + sz * 168))
+            a, b = geo.Vector((x, SX + sy * 53, SZ + sz * 62)), geo.Vector((x, SX + sy * 145, SZ + sz * 168))
             geo.cut(ob, [crease(a, b, s)], m["case"])
-    lz = [(SX - 15.5, SZ - 14.5), (SX + 15.5, SZ - 14.5), (SX + 15.5, SZ + 14.5), (SX - 15.5, SZ + 14.5)]
+    lz = [(SX - 13.5, SZ - 14.5), (SX + 13.5, SZ - 14.5), (SX + 13.5, SZ + 14.5), (SX - 13.5, SZ + 14.5)]
     parts = [ob, geo.prism("emblem", lz, "x", x - s * 0.5, x + s * 0.5, m["emblem"], 0.4, 1)]
     x0 = W / 2 - 12.6  # broad edge turned in round the rear plate, at the side and over the top
     band = [(s * (half(z) - 0.6), z) for z in (1.0, 402, 418, 430, 437)] + [(s * (half(440) - 4), H - 0.7), (s * 0.25, H - 0.7), (s * 0.25, H - 11.4), (s * (x0 - 3), H - 11.4), (s * x0, H - 14.4), (s * x0, 1.0)]
     parts.append(geo.prism("rim", band, "y", D - 6.6, D - 4.0, m["case"], 0.4, 1))
-    for y in (70, 230, 392):  # small slots along the joint of the top
+    for y in (73, 217, 363):  # small slots along the joint of the top
         parts.append(geo.box("tslot", (3.6, 12, 0.3), (s * 3.2, y, H - 0.2), m["black"], 0))
     return parts
 
@@ -153,12 +154,12 @@ def slot_well(m):
 def chassis(m):
     """Bottom, top, right side and front of the sheet-metal frame, 1 mm, open on the left."""
     s = m["sheet"]
-    floor = geo.box("floor", (185, 440, 1), (0, 228, 1), s, 0)
-    top = geo.box("ctop", (185, 440, 1), (0, 228, 437.5), s, 0)
-    side = geo.box("cside", (1, 440, 436), (96, 228, 2), s, 0)
+    floor = geo.box("floor", (185, 404, 1), (0, 210, 1), s, 0)
+    top = geo.box("ctop", (185, 404, 1), (0, 210, 437.5), s, 0)
+    side = geo.box("cside", (1, 404, 436), (96, 210, 2), s, 0)
     front = geo.box("cfront", (185, 1, 436), (0, 8, 2), s, 0)
     geo.cut(front, [geo.box("s", (152, 9, 148), (0, 8, 257), None, 0), geo.box("s", (108, 9, 27), (0, 8, 409), None, 0)], s)
-    return [floor, top, side, front, geo.box("rail", (6, 440, 4), (-91, 228, 2), s, 0.5, 1), geo.box("rail", (6, 440, 4), (-91, 228, 433), s, 0.5, 1)]
+    return [floor, top, side, front, geo.box("rail", (6, 404, 4), (-91, 210, 2), s, 0.5, 1), geo.box("rail", (6, 404, 4), (-91, 210, 433), s, 0.5, 1)]
 
 
 def foot(m):
@@ -167,7 +168,7 @@ def foot(m):
     us = [-1, -0.66, -0.33, 0, 0.33, 0.66, 1]
     loops = []
     for t in ts:
-        y = 222 + 205 * t
+        y = 200.5 + 190.5 * t
         w, b = 100.5 + (6.7 if t < 0 else 3.5) * abs(t) ** 2.2 - (5.0 if abs(t) == 1 else 1.2 if abs(t) > 0.98 else 0), -FOOT + 5.0 * (1 - abs(t) ** 3)
 
         def at(x, z, back=0.0, t=t, y=y):

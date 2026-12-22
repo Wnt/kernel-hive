@@ -520,11 +520,56 @@
    [
     "panel_door"
    ]
+  ],
+  "pari": [
+   [
+    0.557,
+    0.879,
+    1.894
+   ],
+   [
+    -0.23,
+    0.134,
+    0.031
+   ],
+   29,
+   1400,
+   1400
+  ],
+  "pari_edesta": [
+   [
+    -0.25,
+    0.3,
+    2.6
+   ],
+   [
+    -0.25,
+    0.18,
+    0
+   ],
+   22,
+   1600,
+   1000
+  ],
+  "pari_takaa": [
+   [
+    0.2,
+    0.75,
+    -1.9
+   ],
+   [
+    -0.23,
+    0.14,
+    0
+   ],
+   29,
+   1400,
+   1100
   ]
  },
  "page": {
   "maker_year": "IBM, 1994",
-  "intro": "The desktop RS/6000 with a PowerPC 601 processor and PCI and ISA slots. IBM sold it for its AIX version of Unix. The IBM G42 display beside it is a stand-in from 1997, not a documented monitor of this machine.",
+  "intro": "The desktop RS/6000 with a PowerPC 601 processor and PCI and ISA slots. IBM sold it for its AIX version of Unix. Beside it is the IBM 14V colour display, which IBM included in a special-price package with this computer.",
   "dims": [
    [
     "System unit",
@@ -551,22 +596,26 @@
     "The direction the cover comes off, and the parts behind the bezel, are estimates."
    ],
    [
+    "Display",
+    "IBM 14V, type 6324-001. IBM's announcement 194-338 lists it in the special-price model 7020-SPE. Its stand is an estimate, as no photo shows it."
+   ],
+   [
     "Left out",
-    "The POWERdisplay monitor, keyboard and three-button mouse, as no good photos of them were found, and the serial number."
+    "The keyboard and three-button mouse, as no good photos of them were found, and the serial number."
    ]
   ],
   "cams": [
    [
     "Overview",
     [
-     0.552,
-     0.862,
-     1.859
+     0.557,
+     0.879,
+     1.894
     ],
     [
-     -0.226,
-     0.125,
-     0.017
+     -0.23,
+     0.134,
+     0.031
     ]
    ],
    [
@@ -677,14 +726,70 @@
  },
  "with": [
   {
-   "model": "mon_g42",
+   "model": "mon_14v",
    "pos": [
-    -0.512,
+    -0.519,
     0,
     0.04
    ],
    "rotY": 0.2,
    "screen": true
+  }
+ ],
+ "open": [
+  {
+   "unit": "rs6000",
+   "name": "Computer",
+   "views": {
+    "0": [
+     [
+      0.55,
+      0.62,
+      1.05
+     ],
+     [
+      0,
+      0.05,
+      0
+     ]
+    ],
+    "3": [
+     [
+      0.62,
+      0.95,
+      0.78
+     ],
+     [
+      0.02,
+      0.1,
+      -0.04
+     ]
+    ],
+    "5": [
+     [
+      0.62,
+      0.95,
+      0.78
+     ],
+     [
+      0.04,
+      0.08,
+      -0.02
+     ]
+    ],
+    "12": [
+     [
+      0.75,
+      1.15,
+      1.6
+     ],
+     [
+      0.05,
+      0.2,
+      0.1
+     ]
+    ]
+   }
   }
  ]
 }

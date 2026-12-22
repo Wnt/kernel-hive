@@ -6,7 +6,7 @@ import math
 import geo
 import keyboard as kb
 import ports
-from parts import wide
+from parts import mark, wide
 
 from machines import nws3260_art as pa
 from machines.nws3260_case import tub
@@ -16,7 +16,7 @@ REAR = (-42.2, 49.6)  # y, z of the rear upper edge
 U = kb.U
 MOUSE = (262.0, -128.0, 0.0)
 SOCKET = (-100.7, 9.8)  # y, z on the right side of the foot
-FOOT = (-176.0, -82.6, 171.5)  # front, rear, half width
+FOOT = (-187.5, -82.6, 171.5)  # front, rear, half width
 
 
 def lay(ob):
@@ -47,16 +47,22 @@ def case(m):
         geo.cut(top, [q], s)
     geo.cut(top, [geo.prism("h", rec(x - 1.9, 125, x + 1.9, 138, 1.2), "z", -2.2, 2, None) for x in (9.6, W - 9.6)], m["dark"])
     geo.cut(top, [geo.prism("c", rec(x - 2.6, 2.9, x + 2.6, 11.6, 2.5), "z", -0.45, 1, None) for x in (9, W - 9)], s)
-    # thumb recess over the jacks, in the left edge
-    geo.cut(bot, [geo.box("t", (8, 38, 20), (-W / 2, -63, -24), None, 2, 2)], s)
+    # the lower edge is cut back above the three jacks
+    geo.cut(bot, [geo.box("t", (4.6, 41, 20), (-W / 2, -69, -32.4), None, 1.2, 2)], s)
+    # screws and rubber buttons along the edges of the underside
+    holes = [(x, y) for x in (-164, 0, 164) for y in (-9, -159)]
+    geo.cut(bot, [geo.cylinder("s", 3.0, -H - 3, -H + 2, "z", None, q, 16) for q in holes], m["black"])
     out = [top, bot, geo.box("fill_plate", (W - 8, D - 8, 1), (0, -D / 2, -6.6), m["black"], 0)]
     out += [geo.box("plunger", (2.7, 11.9, 1.9), (x - W / 2, -131.5, -2.3), s, 0.5, 2) for x in (9.6, W - 9.6)]
     out += [geo.prism("pip", rec(x - 2.0, 3.5, x + 2.0, 11.0, 1.95), "z", -0.46, -0.02, s) for x in (9.0, W - 9.0)]
-    # small catch across the seam of the right side: outline and body
-    for d, r, mat in ((0.03, 0.0, m["dark"]), (0.14, 0.35, s)):
-        a = 4.1 - r
-        pts = [(-38.6 - a, -2.4 - r), (-38.6 - a, -8.0), (-38.6 - 1.6, -10.8 + r), (-38.6 + 1.6, -10.8 + r), (-38.6 + a, -8.0), (-38.6 + a, -2.4 - r)]
-        out.append(geo.prism("catch", pts, "x", W / 2 - 0.5, W / 2 + d, mat))
+    out += [geo.cylinder("kbutton", 2.4, -H - 0.7, -H + 1, "z", m["foot"], (x, -159), 16, 0.4) for x in (-131, 131)]
+    # cap over the hinge screw, across the seam of both sides: square above, round below, with a small pry slot
+    for q in (-1, 1):
+        for d, r, mat in ((0.03, 0.0, m["dark"]), (0.16, 0.17, s)):
+            a, y = 4.1 - r, -38.6
+            pts = [(y + a, -3.6 - r), (y - a, -3.6 - r), *[(y - a * math.cos(t), -7.6 - a * math.sin(t)) for t in (math.pi * i / 12 for i in range(13))]]
+            out.append(geo.prism("hingecap", pts, "x", *sorted((q * (W / 2 - 0.5), q * (W / 2 + d))), mat))
+        out.append(geo.box("pry", (0.5, 1.1, 1.9), (q * (W / 2 - 0.2), -38.6, -13.5), m["dark"], 0))
     return out
 
 
@@ -91,10 +97,13 @@ def keys(m, arts):
     caps += ell(m, arts)
     for p in caps:
         geo.move(p, (0, 0, -0.9))
+    for ch in "FJ":  # raised bar on the two home keys
+        k = next(k for k in ks if abs(k.y - pa.MY - 2 * U) < 0.1 and abs(k.x - pa.MX - (1.75 + "ASDFGHJKL".index(ch)) * U) < 0.1)
+        caps.append(geo.box("home", (3.6, 0.5, 0.4), (k.x + k.w / 2 - W / 2, -(k.y + k.h * 0.775), 8.0), m["key"], 0))
     # POWER ON: a white cap low in its framed square
     x, y = 40.1 - W / 2, -38.0
     fr = [(19, 2.4, -0.3), (18.6, 2.4, 0.25), (14.6, 0.8, 0.25), (14.6, 0.8, -5)]
-    frame = geo.loft("pframe", [geo.xy(geo.rrect(w, w + 0.2, r, 4, x, y), z) for w, r, z in fr], m["frame"], False, False)
+    frame = geo.loft("pframe", [geo.xy(geo.rrect(w, w + 0.2, r, 4, x, y), z) for w, r, z in fr], m["shell"], False, False)
     cap = geo.box("pcap", (13.6, 13.8, 7), (x, y, -5.4), m["pwhite"], 0.6, 2)
     return [*caps, frame, cap, geo.decal("d_power", 12.2, 12.2, (x, y, 1.63), (1, 0, 0), (0, 1, 0), m["print"], arts["power"][0])]
 
@@ -108,35 +117,45 @@ def foot(m, arts):
         return REAR[1] + (y - REAR[0]) * math.tan(a) - H / math.cos(a)
 
     y0, y1, x = FOOT
-    ob = geo.prism("kfoot", [(y0, 0.4), (y1, 0.4), (y1, under(y1) + 1.5), (y0, under(y0) + 1.5)], "x", -x, x, s, 1.0, 2)
+    ob = geo.prism("kfoot", [(y0, 0.4), *[(y1 - 7 + 7 * math.sin(t), 7.4 - 7 * math.cos(t)) for t in (math.pi / 12 * i for i in range(7))], (y1, under(y1) + 1.5), (y0, under(y0) + 1.5)], "x", -x, x, s, 1.0, 2)
     out = [ob]
     sy, sz = SOCKET
     geo.cut(ob, [geo.cylinder("s", 6.4, x - 5, x + 3, "x", None, (sy, sz), 48)], m["dark"])
-    sock = [ports.turned("mring", [(c(r, 48), d) for r, d in ((6.2, -4), (6.2, 0.25), (6.0, 0.38), (5.8, 0.35), (5.6, 0.1), (5.6, -3))], m["gold"]), ports.plate("mface", c(5.6, 48), 0, 0, -0.9, m["print"], arts["md"][0], (11.4, 11.4))]
+    sock = [ports.turned("mring", [(c(r, 48), d) for r, d in ((6.2, -4), (6.2, 0.1), (6.0, 0.25), (5.3, 0.25), (5.2, 0.1), (5.2, -3))], m["black"]), ports.turned("mgold", [(c(r, 48), d) for r, d in ((5.2, -3), (5.2, -0.5), (4.95, -0.4), (4.85, -3))], m["gold"]), ports.plate("mface", c(5.6, 48), 0, 0, -0.9, m["print"], arts["md"][0], (11.4, 11.4))]
     out += [geo.move(p, (x, sy, sz), (0, 0, -90)) for p in sock]
-    # MIC, LINE IN and PHONES on the left; the colours are in the photo, the names in the manual
-    jacks = ((-119.0, "red"), (-105.0, "black"), (-92.0, "green"))
-    geo.cut(ob, [geo.cylinder("j", 4.0, -x - 3, -x + 5, "x", None, (jy, 9.0), 32) for jy, _c in jacks], m["dark"])
+    # left: PHONES, LINE IN and MIC, then the switches MIC ATT and INPUT SELECT; they follow the slope of the case
+    jacks = ((-96.0, "green"), (-109.6, "black"), (-123.2, "red"))
+    geo.cut(ob, [geo.cylinder("j", 3.15, -x - 3, -x + 5, "x", None, (jy, under(jy) - 2.7), 32) for jy, _c in jacks], m["dark"])
     for jy, col in jacks:
-        st = [(3.9, -4), (3.9, -0.2), (3.4, 0.3), (2.2, 0.3), (1.8, -0.2), (1.8, -4)]
-        js = [ports.turned("jack", [(c(r, 32), y) for r, y in st], m[col]), ports.plate("jhole", c(1.8, 20), 0, 0, -3.5, m["black"])]
-        out += [geo.move(p, (-x, jy, 9.0), (0, 0, 90)) for p in js]
-    # two more openings in front of the jacks; no photo shows their shape or reads the print beside them
-    for oy in (-131.0, -145.0):
-        geo.cut(ob, [geo.prism("o", geo.rrect(7.0, 4.6, 1.0, 3, oy, 8.6), "x", -x - 3, -x + 4, None)], m["dark"])
-    for sx in (94, -68):  # sunken screws under the keyboard
-        geo.cut(ob, [geo.cylinder("s", 3.9, -2, 2.6, "z", None, (sx, -128), 24)], m["dark"])
-        head = geo.cylinder("kscrew", 3.0, 1.2, 3, "z", m["steel"], (sx, -128), 20, 0.4)
-        geo.cut(head, [geo.box("c", (a, b, 1.4), (sx, -128, 0.6), None, 0) for a, b in ((3.6, 0.8),)], m["black"])
+        st = [(2.95, -4), (2.95, 0.1), (2.6, 0.5), (2.05, 0.5), (1.75, 0.1), (1.75, -4)]
+        js = [ports.turned("jack", [(c(r, 32), y) for r, y in st], m[col]), ports.plate("jhole", c(1.75, 20), 0, 0, -3.5, m["black"])]
+        out += [geo.move(p, (-x, jy, under(jy) - 2.7), (0, 0, 90)) for p in js]
+    for oy in (-137.0, -150.6):
+        z = under(oy) - 2.3
+        geo.cut(ob, [geo.hull("o", [(-x - 0.1, oy - 3.9, z - 1.7), (-x + 3, oy - 3.1, z - 1.0), (-x + 3, oy + 3.1, z - 1.0), (-x - 0.1, oy + 3.9, z - 1.7)], [(-x - 0.1, oy - 3.9, z + 1.9), (-x + 3, oy - 3.1, z + 1.9), (-x + 3, oy + 3.1, z + 1.9), (-x - 0.1, oy + 3.9, z + 1.9)], None)], m["dark"])
+        out += [geo.box("knurl", (1.4, 0.45, 1.7), (-x + 2.2, oy + 0.6 + 0.8 * i, z - 0.8), m["black"], 0) for i in range(4)]
+    out.append(mark(m, arts, "t_plug_in_power", 1.75, (-x - 0.06, -122.6, under(-122.6) - 7.9), (0, -1, 0), (0, 0, 1)))
+    geo.move(out[-1], (0, 0, 0), (TILT, 0, 0), (-x, -122.6, under(-122.6) - 7.9))
+    for sx in (80, -75):  # sunken screws under the keyboard
+        geo.cut(ob, [geo.cylinder("s", 3.9, -2, 2.6, "z", None, (sx, -117), 24)], m["dark"])
+        head = geo.cylinder("kscrew", 3.0, 1.2, 3, "z", m["steel"], (sx, -117), 20, 0.4)
+        geo.cut(head, [geo.box("c", (3.6, 0.8, 1.4), (sx, -117, 0.6), None, 0)], m["black"])
         out.append(head)
-    out.append(geo.decal("d_spk", 34, 34, (135, -138, 0.35), (1, 0, 0), (0, -1, 0), m["decal"], arts["speaker"][0]))
+    out.append(geo.decal("d_spk", 34, 34, (133, -128, 0.35), (1, 0, 0), (0, -1, 0), m["decal"], arts["speaker"][0]))
     return out
 
 
 def keyboard(m, arts):
     parts = case(m) + keys(m, arts)
     parts.append(wide(m, arts, "t_mouse", 12.4, (W / 2 + 0.06, -64.5, -11.0), (0, 1, 0), (0, 0, 1)))
-    return [lay(p) for p in parts] + foot(m, arts)
+    # words over the sockets on the left, on the lower half of the case
+    for n, h, y, z in (("phones", 2.3, -53.0, -10.6), ("line_in", 2.3, -68.6, -10.6), ("mic", 2.3, -83.0, -10.6), ("mic_att", 2.1, -98.0, -9.2), ("input_select", 2.1, -115.8, -9.2)):
+        parts.append(mark(m, arts, "t_" + n, h, (-W / 2 - 0.06, y, z), (0, -1, 0), (0, 0, 1)))
+    for n, y in (("s_att", -98.0), ("s_sel", -112.0)):
+        parts.append(mark(m, arts, n, 3.6, (-W / 2 - 0.06, y, -12.6), (0, -1, 0), (0, 0, 1)))
+    # plugs at the deck's lower front corners, beside the keyboard hinge
+    pegs = [geo.box("peg", (5.4, 4.6, 9.5), (q * 170.9, -35.4, 23.5), m["shell"], 2.1, 3) for q in (-1, 1)]
+    return [lay(p) for p in parts] + foot(m, arts) + pegs
 
 
 # --- mouse --------------------------------------------------------------------

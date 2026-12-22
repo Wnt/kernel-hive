@@ -1,4 +1,4 @@
-"""Compaq RT101-type keyboard (PS/2, 101 keys) and the Compaq M-S34 mouse.
+"""Compaq RT101-type keyboard (PS/2, 101 keys).
 
 Keyboard frame: middle of the case at 0, 0, z 0 the desk, front -Y. Sources: dp2000.sources.md.
 """
@@ -8,7 +8,6 @@ import math
 import commodore as cbm
 import geo
 import keyboard as kb
-import panels
 from geo import Vector
 
 U = kb.U
@@ -236,73 +235,3 @@ def kbd_far(mat):
         prof = [(y0 + 1, ztop(y0) - 2), (y0 + 3, ztop(y0) + 6.6), (y1 - 3, ztop(y1) + 7.2), (y1 - 1, ztop(y1) - 2)]
         obs.append(geo.prism("f", prof, "x", x0 - FIELD / 2 + 1, x1 - FIELD / 2 - 1, mat))
     return obs
-
-
-# --- mouse: front (cord end) at +y, middle of its length at 0 ----------------------------------
-
-ML, MW, MH = 116.0, 65.0, 36.0
-
-
-def plan(grow=0.0, n=40):
-    """Outline from above: rounded heel, sides drawing in to the narrower, slightly bowed front."""
-    out = []
-    for i in range(n):
-        t = 2 * math.pi * i / n
-        c, s = math.cos(t), math.sin(t)
-        p = 2.4 + 5.6 * max(0.0, s) ** 0.6  # the heel is a broad, full curve
-        r = (abs(c) ** p + abs(s) ** p) ** (-1 / p)
-        x, y = c * r, s * r
-        w = MW / 2 * (1 - 0.23 * max(0.0, y) ** 1.5)
-        out.append((x * (w + grow), y * (ML / 2 + grow)))
-    return out
-
-
-def dome(x, y):
-    """Height of the back: highest over the palm, falling to the buttons."""
-    q = (y + 12) / 60.0
-    lift = MH - (11.5 * q * q if q > 0 else 13.0 * (q / 0.8) ** 2 * 0.72)
-    return lift - 6.0 * (2 * x / MW) ** 2
-
-
-def mouse(m, arts):
-    k = m["kcase"]
-
-    def lp(z, s):
-        return [Vector((x * s, (y - 0) * s, z(x * s, y * s) if callable(z) else z)) for x, y in plan()]
-
-    low = geo.loft("mlow", [lp(1.2, 0.9), lp(1.2, 0.93), lp(3.4, 0.975), lp(9.6, 0.995), lp(10.4, 0.99)], k)
-    joint = geo.loft("mjoint", [lp(9, 0.975), lp(12, 0.975)], m["dark"], False, False)
-
-    def mix(q):
-        return lambda x, y: 11.0 + (dome(x, y) - 11.0) * q
-
-    top = geo.loft("mtop", [lp(11.0, 0.97), lp(11.0, 0.992), lp(11.6, 1.0), lp(mix(0.42), 0.995), lp(mix(0.68), 0.965), lp(mix(0.85), 0.91), lp(mix(0.95), 0.83), lp(mix(0.99), 0.72), lp(mix(1), 0.55), lp(mix(1), 0.36), lp(mix(1), 0.18)], k)
-    split = ML / 2 - 36.0
-    geo.cut(top, [geo.box("s", (90, 0.45, 40), (0, split, 13.2), None, 0)], m["seam"])
-    geo.cut(top, [geo.box("s", (0.45, 50, 40), (0, split + 25.2, 13.2), None, 0)], m["seam"])
-    geo.shade(top, math.radians(42))
-    rect, _ = arts["compaqmouse"]
-    tree = panels.BVHTree.FromPolygons([v.co for v in top.data.vertices], [p.vertices for p in top.data.polygons])
-
-    def at(a, b):
-        x, y = 16.4 + 17.2 * a, split - 4.2 + 3.7 * b
-        return tree.ray_cast(Vector((x, y, 80)), Vector((0, 0, -1)))[0] + Vector((0.12, 0, 0.3))
-
-    out = [low, joint, top, geo.wrap_decal("compaqm", at, m["decal"], rect, 14, 4)]
-    out.append(cbm.plate(m, arts, "mouselabel", 40, 26, (0, 28, 1.14), (-1, 0, 0), (0, 1, 0)))
-    out.append(geo.cylinder("ballring", 15, 0.9, 1.3, "z", k, (0, -6), 28))
-    out.append(geo.cylinder("ball", 5.6, 0.7, 1.4, "z", m["ball"], (0, -6), 18))
-    out.append(geo.box("mpad", (30, 6, 1.2), (0, 47, 0.2), m["pad"], 0.5, 1))
-    out.append(geo.box("mpad", (30, 6, 1.2), (0, -44, 0.2), m["pad"], 0.5, 1))
-    out.append(boot(m, MEXIT, 3, 3.6, 2.6))
-    return out
-
-
-MEXIT = (0.0, ML / 2 - 1.0, 10.8)
-
-
-def mouse_far(mat):
-    lps = []
-    for z, s in ((1, 0.93), (11, 1.0), (None, 0.9), (None, 0.5)):
-        lps.append([Vector((x * s, y * s, z if z else dome(x * s, y * s) - (6 if s > 0.8 else 0))) for x, y in plan(0, 16)])
-    return [geo.loft("f", lps, mat)]
