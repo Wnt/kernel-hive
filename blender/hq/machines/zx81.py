@@ -88,3 +88,6 @@ def build(a, arts):
         },
         "bays": {"system": ((x - 60, y + 14, z + 4), (x + 70, y + 148, z + 13)), "ram": ((rx - 34, ry + 7, rz + 16), (rx + 34, ry + 26, rz + 73))},
     }
+
+
+from machines.zx81_open import open_art, open_kit  # noqa: E402,F401
