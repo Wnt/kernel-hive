@@ -125,14 +125,14 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   win98se:     { osId: 'win98se', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#3a7fc9', eraLabel: '1999 · Windows 98 SE', bootVideo: '/boot/win98se/boot.mp4' },
   win2000:     { osId: 'win2000', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#5b6fc9', eraLabel: '2000 · Windows 2000', bootVideo: '/boot/win2000/boot.mp4' },
   winxp:       { osId: 'winxp', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#5aa832', eraLabel: '2001 · Windows XP' },
-  alpine:      { osId: 'alpine', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#0d597f', eraLabel: '2005 · Alpine Linux' },
+  alpine:      { osId: 'alpine', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#0d597f', eraLabel: '2026 · Alpine Linux 3.24' },
   tinycore:    { osId: 'tinycore', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#4a9fd6', eraLabel: '2009 · Tiny Core' },
   ninefront:   { osId: 'ninefront', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#c9c05b', eraLabel: '2011 · 9front (Plan 9)', bootVideo: '/boot/ninefront/boot.mp4' },
   helenos:     { osId: 'helenos', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#b58fd6', eraLabel: '2006 · HelenOS' },
   solaris:     { osId: 'solaris', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#d68a3a', eraLabel: '2005 · Solaris 10 — CDE', hardwareInput: true, bootVideo: '/boot/solaris/boot.mp4' },
   nt351:       { osId: 'nt351', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#3a6ea5', eraLabel: '1995 · Windows NT 3.51' },
   serenityos:  { osId: 'serenityos', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#c95a8f', eraLabel: '2018 · SerenityOS' },
-  android:     { osId: 'android', archetypeId: 'touch-phone', transport: 'streamhost', accentColor: '#3ddc84', eraLabel: '2008 · Android' },
+  android:     { osId: 'android', archetypeId: 'touch-phone', transport: 'streamhost', accentColor: '#3ddc84', eraLabel: '2018 · Android 9' },
   postmarketos:{ osId: 'postmarketos', archetypeId: 'touch-phone', transport: 'streamhost', accentColor: '#008b4b', eraLabel: '2017 · postmarketOS' },
   sailfishos:  { osId: 'sailfishos', archetypeId: 'touch-phone', transport: 'streamhost', accentColor: '#e60d42', eraLabel: '2013 · Sailfish (Jolla)' },
   templeos:    { osId: 'templeos', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#f2c14e', eraLabel: '2013 · TempleOS' },
@@ -157,14 +157,14 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   // ---- riscos — SHOWCASE poster. RISC OS is ARM (the old tile streamed RPCEmu
   // through the now-deleted neko plane at :8111), so it has no QEMU streamhost
   // tile yet; poster + placard only, no connection attempt. // ideal: Acorn RiscPC
-  riscos:      { osId: 'riscos', archetypeId: 'beige-tower-crt', transport: 'showcase', accentColor: '#4a7c3a', eraLabel: '2022 · RISC OS 5.30' },
+  riscos:      { osId: 'riscos', archetypeId: 'beige-tower-crt', transport: 'showcase', accentColor: '#4a7c3a', eraLabel: '2024 · RISC OS 5.30' },
 
   // ---- macos — SHOWCASE poster. VM 925 (the macOS guest) was destroyed
   // 2026-07-14 along with its VNC->WebSocket bridge (ws :8115 / wss :8116), so
   // there is nothing to connect to; poster + placard only, no connection attempt.
   macos:       { osId: 'macos', archetypeId: 'apple-studio', transport: 'showcase', accentColor: '#a0a0a8', eraLabel: '2024 · macOS Sequoia' },
   redstar2:    { osId: 'redstar2', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#c8102e', eraLabel: '2009 · Red Star OS 2.0', bootVideo: '/boot/redstar2/boot.mp4' },
-  redstar3:    { osId: 'redstar3', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#b3202a', eraLabel: '2013 · Red Star OS 3.0', bootVideo: '/boot/redstar3/boot.mp4' },
+  redstar3:    { osId: 'redstar3', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#b3202a', eraLabel: '2013 · Red Star OS 3.0', bootVideo: '/boot/redstar3/boot.mp4' },
   amstradcpc:  { osId: 'amstradcpc', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#F0C000', eraLabel: '1985 · CPC 6128 (Locomotive BASIC)' },
   nt4:         { osId: 'nt4', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#1f7a7a', eraLabel: '1996 · Windows NT 4.0' },
   openvms:     { osId: 'openvms', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#00a6d6', eraLabel: '2024 · OpenVMS 9.2 · DECwindows' },
