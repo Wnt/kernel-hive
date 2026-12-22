@@ -16,7 +16,7 @@ import math
 import numpy as np
 
 COPPER_EDGE = 0.022
-ROWS = 36  # points up each side of an opening
+ROWS = 28  # points up each side of an opening
 LANE_Y = 0.012  # the carpet lies this much above the mosaic
 UNDER = -0.007  # and a branch this much below the lane that covers its start
 
@@ -42,6 +42,15 @@ def unit(v):
     return v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
 
 
+def dense(line, step=0.5):
+    """The same line with a point at least every `step` metres: light kept in the
+    vertices needs them, and a long straight has none of its own."""
+    run = lengths(line)
+    at = np.union1d(run, np.linspace(0, run[-1], math.ceil(run[-1] / step) + 1))
+    at = at[np.concatenate([[True], np.diff(at) > 1e-3])]
+    return np.column_stack([np.interp(at, run, line[:, i]) for i in range(line.shape[1])])
+
+
 def route(corners, radius=1.0):
     """A track in plan (x, z) through the corners, each turn rounded."""
     corners = [np.asarray(c, float) for c in corners]
@@ -62,15 +71,16 @@ def turned(kit, material, profile, x=0.0, z=0.0, start=0.0, end=math.tau, sx=1.0
     count = max(3, math.ceil(sides * (end - start) / math.tau) + 1)
     a = np.linspace(start, end, count)
     ring = np.column_stack([np.sin(a) * sx, np.zeros(count), -np.cos(a) * sz])
-    for (r0, y0), (r1, y1) in zip(profile, profile[1:]):
-        low = ring * max(r0, 1e-3) + (x, y0, z)
-        high = ring * max(r1, 1e-3) + (x, y1, z)
-        middle = count // 2
-        out = ring[middle] * (y1 - y0) + np.array([0, r0 - r1, 0])
-        kit.strip(material, low, high, tuple(low[middle] + out))
+    rows = np.array([ring * max(r, 1e-3) + (x, y, z) for r, y in profile])
+    (r0, y0), (r1, y1) = profile[:2]
+    middle = count // 2
+    out = ring[middle] * (y1 - y0) + np.array([0, r0 - r1, 0])
+    radii, heights = zip(*profile)
+    kit.grid(material, rows, tuple(rows[0, middle] + out), plan=np.ptp(heights) < 0.03,
+             small=max(radii) < 0.5 or lengths(np.array(profile))[-1] < 0.25)
 
 
-def pipe(kit, material, line, r, sides=10):
+def pipe(kit, material, line, r, sides=8):
     """A round bar along a line in space."""
     line = np.asarray(line, float)
     along = unit(np.gradient(line, axis=0))
@@ -81,33 +91,31 @@ def pipe(kit, material, line, r, sides=10):
     up = np.cross(side, along)
     angles = np.linspace(0, math.tau, sides + 1)
     rows = [line + (side * math.cos(a) + up * math.sin(a)) * r for a in angles]
-    middle = len(line) // 2
-    for i, (low, high) in enumerate(zip(rows, rows[1:])):
-        a = angles[i] + math.pi / sides
-        kit.strip(material, low, high, tuple(line[middle] + (side * math.cos(a) + up * math.sin(a))[middle] * 9))
+    middle, a = len(line) // 2, math.pi / sides
+    kit.grid(material, rows, tuple(line[middle] + (side * math.cos(a) + up * math.sin(a))[middle] * 9),
+             small=True, crease=180)
 
 
 def track(kit, line, wide, material="carpet", y=0.0, edge="copper"):
     """A carpet lane along a line in plan; wide is its width at the start and the end,
     or at every point. Copper beads close its two long edges."""
     line = np.asarray(line, float)
+    if len(wide) == 2:
+        wide = np.interp(lengths(line), (0, lengths(line)[-1]), wide)
+    line, wide = np.hsplit(dense(np.column_stack([line, wide])), [2])
     along = unit(np.gradient(line, axis=0))
     side = np.column_stack([-along[:, 1], along[:, 0]])
-    if len(wide) == 2:
-        run = lengths(line) / lengths(line)[-1]
-        wide = np.interp(run, (0, 1), wide)
-    half = np.asarray(wide)[:, None] / 2
+    half = wide / 2
 
     def row(offset, height):
         p = line + side * offset
         return np.column_stack([p[:, 0], np.full(len(p), y + height), p[:, 1]])
 
-    kit.strip(material, row(-half, LANE_Y), row(half, LANE_Y), "up")
+    kit.grid(material, [row(-half, LANE_Y), row(half, LANE_Y)], "up", plan=True, small=material == "copper")
     if edge:
         for s in (-1, 1):
-            kit.strip(edge, row(s * (half - 0.004), LANE_Y + 0.004),
-                      row(s * (half + COPPER_EDGE), LANE_Y + 0.004), "up")
-            kit.strip(edge, row(s * (half + COPPER_EDGE), 0), row(s * (half + COPPER_EDGE), LANE_Y + 0.004), "up")
+            kit.grid(edge, [row(s * (half - 0.004), LANE_Y + 0.004), row(s * (half + COPPER_EDGE), LANE_Y + 0.004),
+                            row(s * (half + COPPER_EDGE), 0)], "up", small=True)
 
 
 def pad(kit, x, z, r, y=0.0, hole=0.0):
@@ -213,9 +221,9 @@ class Shell:
             wide = np.where(inside, hole.half(np.clip(s, hole.s0, hole.s1)), wide)
         return wide / np.interp(s, self.s, self.r)
 
-    def draw(self, kit, material, turn=1.1, step=0.7, columns=26):
-        """Bands round the shell, each turned at most `turn` degrees from the last so
-        that no facet shows. material(s) names what a band is made of."""
+    def draw(self, kit, material, turn=4.0, step=1.2, columns=16):
+        """Bands round the shell, each turned at most `turn` degrees from the last.
+        material(s) names what a band is made of."""
         cost = np.abs(np.gradient(self.lean, self.s)) / math.radians(turn) + 1 / step
         cost = np.concatenate([[0], np.cumsum((cost[1:] + cost[:-1]) / 2 * np.diff(self.s))])
         rows = np.interp(np.linspace(0, cost[-1], math.ceil(cost[-1]) + 1), cost, self.s)
@@ -225,27 +233,40 @@ class Shell:
             near = np.abs(rows[:, None] - own[None]).min(axis=1) < 0.02
             rows = np.sort(np.concatenate([rows[~near], own]))
         n = len(self.seams)
+
+        def open_at(s0, s1):  # a hole that ends between two rows still shows on one of them
+            return tuple(max(self.gap(k, np.array(s0)), self.gap(k, np.array(s1))) > 1e-5 for k in range(n))
+
+        # Bands with the same holes and the same material make one piece, up to 5 m high.
+        pieces = []
         for s0, s1 in zip(rows, rows[1:]):
-            # A hole that ends between two rows still shows on one of them.
-            open_ = [max(self.gap(k, np.array(s0)), self.gap(k, np.array(s1))) > 1e-5 for k in range(n)]
+            kind = (open_at(s0, s1), material(s0))
+            if pieces and pieces[-1][0] == kind and s1 - pieces[-1][1][0] < 5:
+                pieces[-1][1].append(s1)
+            else:
+                pieces.append((kind, [s0, s1]))
+        share = np.linspace(0, 1, columns)
+        for (open_, name), levels in pieces:
             first = open_.index(True) if any(open_) else 0
-            low, high = [], []
+            start = first
             for k in range(first, first + n):
-                share = np.linspace(0, 1, columns)
-                for row, s in ((low, s0), (high, s1)):
-                    a = self.seam(k, s) + self.gap(k, np.array(s))
-                    b = self.seam(k + 1, s) - self.gap(k + 1, np.array(s))
-                    row.append(self.point(k, a + (b - a) * share, s)[0 if not row else 1:])
-                if open_[(k + 1) % n] or k == first + n - 1:
-                    low, high = np.concatenate(low), np.concatenate(high)
-                    front = self.point(k, (self.seam(k, s0) + self.seam(k + 1, s0)) / 2, s0, 1.0)
-                    # kit.strip looks at the middle of the run: give it a point in front of that.
-                    middle = len(low) // 2
-                    across = np.cross(low[middle] - low[middle - 1], high[middle] - low[middle])
-                    if across @ (front - self.point(k, (self.seam(k, s0) + self.seam(k + 1, s0)) / 2, s0)) < 0:
-                        across = -across
-                    kit.strip(material(s0), low, high, tuple(low[middle] + unit(across)))
-                    low, high = [], []
+                if not (open_[(k + 1) % n] or k == first + n - 1):
+                    continue
+                grid = []
+                for s in levels:
+                    row = []
+                    for bay in range(start, k + 1):
+                        a = self.seam(bay, s) + self.gap(bay, np.array(s))
+                        b = self.seam(bay + 1, s) - self.gap(bay + 1, np.array(s))
+                        row.append(self.point(bay, a + (b - a) * share, s)[1 if row else 0:])
+                    grid.append(np.concatenate(row))
+                grid = np.array(grid)
+                middle = grid.shape[1] // 2
+                across = np.cross(grid[0, middle] - grid[0, middle - 1], grid[1, middle] - grid[0, middle])
+                inwards = np.array([0, 3.0, 0]) - grid[0, middle]  # any point well inside will do
+                kit.grid(name, grid, tuple(grid[0, middle] + unit(across if across @ inwards > 0 else -across)),
+                         crease=180)
+                start = k + 1
 
     def outline(self, k, hole):
         """Both edges of a hole as one line, up the left side and down the right,
@@ -271,11 +292,10 @@ def reveal(kit, material, edge, out, round_, depth):
     rows = [edge + into * round_ * math.sin(a) + out * round_ * (1 - math.cos(a))
             for a in np.linspace(0, math.pi / 2, 9)]
     rows.append(edge + into * round_ + out * depth)
-    for low, high in zip(rows, rows[1:]):
-        m = len(low) // 2
-        across = unit(np.cross(low[m] - low[m - 1], high[m] - low[m]))
-        across = across if across @ (into[m] - out[m]) > 0 else -across
-        kit.strip(material, low, high, tuple(low[m] + across))
+    m = len(edge) // 2
+    across = unit(np.cross(edge[m] - edge[m - 1], rows[1][m] - edge[m]))
+    across = across if across @ (into[m] - out[m]) > 0 else -across
+    kit.grid(material, rows, tuple(edge[m] + across), crease=180)
     return rows[-1]
 
 
@@ -403,8 +423,7 @@ def ledge(kit, wall, angle, y, half, deep):
         back = np.column_stack([x, np.zeros(len(t)), np.full(len(t), -1.2)])
         nose = [(0.03, 0.0), (0.008, -0.015), (0.0, -0.045), (0.012, -0.08), (0.06, -0.12), (0.3, -0.19)]
         kit.strip("shell", row(*nose[0]), back, "up")
-        for a, b in zip(nose, nose[1:]):
-            kit.strip("shell", row(*a), row(*b), (0, -0.2, 9))
+        kit.grid("shell", [row(*n) for n in nose], (0, -0.2, 9), crease=180)
         kit.strip("shell", row(*nose[-1]), back - (0, 0.5, 0), "down")
         # A hidden line of light behind the letters washes the wall.
         kit.area(0, 0.06, deep * 0.35, (0, 1, -0.55), half * 1.5, 0.08, half * 45, (1, 0.86, 0.7))
@@ -465,14 +484,14 @@ def climb(kit, shell, k):
         def row(sideways, off):
             return shell.point(k, middle + sideways / 17, s, off)
 
-        kit.strip("copper", row(-0.035, 0.014), row(0.035, 0.014), (0, 2, 0))
+        kit.grid("copper", [row(-0.035, 0.014), row(0.035, 0.014)], (0, 2, 0), small=True)
         # The land: a flat copper ring on the surface.
         c = shell.point(k, middle[-1], s[-1], 0.02)
         side = unit(shell.point(k, middle[-1] + 0.01, s[-1], 0.02) - c)
         up = unit(c - shell.point(k, middle[-1], s[-1] - 0.2, 0.02))
         a = np.linspace(0, math.tau, 25)[:, None]
         ring = side * np.cos(a) + up * np.sin(a)
-        kit.strip("copper", c + ring * 0.07, c + ring * 0.18, (0, 3, 0))
+        kit.grid("copper", [c + ring * 0.07, c + ring * 0.18], (0, 3, 0), small=True)
         foot = row(0, 0)[0][[0, 2]]
         inwards = -unit(foot)
         stop = foot + inwards * (1.3 + 0.35 * lane)
@@ -487,9 +506,7 @@ def eye(kit, shell, r, y):
     centre = edge[:-1].mean(axis=0)
     ring = edge - centre
     rows = [(1.0, 0.0), (0.985, 0.01), (0.965, 0.04), (0.95, 0.1), (0.945, 0.18), (0.945, 1.0)]
-    for (f0, y0), (f1, y1) in zip(rows, rows[1:]):
-        kit.strip("shell", centre + ring * f0 + (0, y0, 0), centre + ring * f1 + (0, y1, 0),
-                  tuple(centre + (0, -3, 0)))
+    kit.grid("shell", [centre + ring * f + (0, h, 0) for f, h in rows], tuple(centre + (0, -3, 0)), crease=180)
     pane = centre + (0, 0.7, 0)
     kit.strip("glass", pane + ring * 1e-3, pane + ring * 0.945, "down")
     for f in (0.94, 0.42):
@@ -684,8 +701,7 @@ def niche(kit, helper, shell, k, key):
             return front + (0, h, -shrink)
 
         kit.strip("white", row(*nose[0]), back + (0, 0.72, 0), "up")
-        for a, b in zip(nose, nose[1:]):
-            kit.strip("white", row(*a), row(*b), (0, 0.6, 9))
+        kit.grid("white", [row(*n) for n in nose], (0, 0.6, 9), crease=180, small=True)
         kit.strip("white", row(*nose[-1]), back + (0, 0.665, 0), "down")
         helper.machine(kit, key, 0, 0.72, -0.08)
         # The lamp hides behind the brow of the niche.
@@ -708,11 +724,11 @@ def cornice(kit, shell):
 
     nose = [(-0.02, -0.08), (0.1, -0.02), (0.135, 0.03), (0.14, 0.07), (0.13, 0.1), (0.115, 0.1), (0.11, 0.03),
             (-0.02, 0.03)]
-    for i, (a, b) in enumerate(zip(nose, nose[1:])):
-        low, high = ring(*a), ring(*b)
-        m = len(low) // 2
-        face = np.cross(low[m] - low[m - 1], high[m] - low[m])
-        kit.strip("lamp" if i == 6 else "shell", low, high, tuple(low[m] + face * 50))
+    rows = [ring(*n) for n in nose]
+    m = len(rows[0]) // 2
+    for name, part, small in (("shell", rows[:7], False), ("lamp", rows[6:], True)):
+        face = np.cross(part[0][m] - part[0][m - 1], part[1][m] - part[0][m])
+        kit.grid(name, part, tuple(part[0][m] + face * 50), crease=180, small=small)
     for k in range(len(shell.seams)):
         a = (shell.seam(k, s) + shell.seam(k + 1, s)) / 2
         x, y, z = shell.point(k, a, s, 0.075)
@@ -772,8 +788,7 @@ def room(kit, helper):
     # The floor runs on into the niches and the tunnel.
     turns = np.linspace(0, math.tau, 385)
     rows = [room_plan(turns, r, 0.0) for r in (0.01, 2.0, 4.0, 5.6, 7.2, 10.5)]
-    for low, high in zip(rows, rows[1:]):
-        kit.strip("ground", low, high, "up")
+    kit.grid("ground", rows, "up", plan=True)
 
     # The aula's lane comes in, runs a loop and sends a branch to every niche.
     loop = room_plan(turns, ROOM_R - 2.05, 0.0)[:, [0, 2]]
