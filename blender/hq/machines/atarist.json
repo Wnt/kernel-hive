@@ -1066,5 +1066,49 @@
    "alt": "Atari 520ST+ with an SM124 monochrome monitor, a separate disk drive and a mouse",
    "cap": "An Atari 520ST+ with the same SM124 monitor, not the 1040STF of the model. Photo: Felix Winkelnkemper, <a href=\"https://commons.wikimedia.org/wiki/File:Atari_520_ST_%2B_with_monochrome_monitor_SM_124.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\">CC BY-SA 4.0</a>."
   }
- }
+ },
+ "open": [
+  {
+   "unit": "atarist",
+   "name": "Computer with keyboard",
+   "views": {
+    "0": [
+     [
+      -0.6,
+      0.8,
+      1.3
+     ],
+     [
+      0,
+      0.04,
+      0.12
+     ]
+    ],
+    "4": [
+     [
+      -0.2,
+      1.05,
+      1.6
+     ],
+     [
+      0,
+      0.17,
+      0.1
+     ]
+    ],
+    "9": [
+     [
+      0,
+      1.15,
+      1.7
+     ],
+     [
+      0,
+      0.22,
+      0.05
+     ]
+    ]
+   }
+  }
+ ]
 }
