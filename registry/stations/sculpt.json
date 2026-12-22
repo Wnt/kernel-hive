@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "sculpt",
-  "era_year": 2026,
+  "era_year": 2025,
   "enabled": true,
   "build": {
     "rows": [

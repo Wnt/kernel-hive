@@ -1,0 +1,154 @@
+{
+"name": "Compaq Presario 5000",
+"screen": "spa/public/posters/win98se/desktop.webp",
+"views": {
+ "yleis": [[0.15, 0.62, 1.55], [0.02, 0.15, 0.0], 30],
+ "edesta": [[0.03, 0.25, 2.2], [0.03, 0.17, 0], 20],
+ "kylki": [[2.1, 0.25, 0.02], [0.2, 0.19, 0.02], 16, 1300, 1200, ["monitor", "keyboard", "mouse", "cables"]],
+ "vasen": [[-1.7, 0.25, 0.02], [0.2, 0.19, 0.02], 16, 1300, 1200, ["monitor", "keyboard", "mouse", "cables"]],
+ "takaa": [[0.05, 0.35, -1.7], [0.05, 0.17, 0], 24],
+ "takamatala": [[0.75, 0.12, -1.0], [0.15, 0.15, -0.1], 28],
+ "etu": [[0.232, 0.24, 1.35], [0.232, 0.2, 0.2], 21, 1000, 1500, ["monitor", "keyboard", "mouse", "cables"]],
+ "tausta": [[0.232, 0.2, -1.4], [0.232, 0.19, -0.2], 19, 900, 1500, ["monitor", "keyboard", "mouse", "cables"]],
+ "asemat": [[0.232, 0.31, 0.62], [0.232, 0.285, 0.18], 26, 1400, 1400, ["monitor", "keyboard", "mouse", "cables"]],
+ "merkki": [[0.232, 0.13, 0.52], [0.232, 0.105, 0.19], 28, 1300, 1300, ["monitor", "keyboard", "mouse", "cables"]],
+ "hattu": [[0.45, 0.62, 0.35], [0.232, 0.4, 0.12], 25, 1400, 1000, ["monitor", "keyboard", "mouse", "cables"]],
+ "hattutakaa": [[0.35, 0.6, -0.3], [0.232, 0.395, 0.09], 22, 1400, 1000, ["monitor", "keyboard", "mouse", "cables"]],
+ "nappaimisto": [[-0.19, 0.62, 0.42], [-0.19, 0.0, 0.32], 32, 1800, 900, ["monitor"]],
+ "nappaimistovino": [[-0.048, 0.28, 0.62], [-0.118, 0.02, 0.32], 30, 1700, 1000, ["monitor"]],
+ "nappilahi": [[-0.188, 0.2, 0.42], [-0.188, 0.03, 0.27], 30, 1700, 800],
+ "hiiri": [[0.176, 0.2, 0.47], [0.084, 0.015, 0.33], 22, 1200, 1000],
+ "liittimet": [[0.24, 0.24, -0.5], [0.272, 0.19, -0.19], 24, 1000, 1500, ["cables", "monitor"]],
+ "ps2usb": [[0.262, 0.22, -0.38], [0.284, 0.21, -0.19], 24, 1300, 1300, ["cables", "monitor"]],
+ "pistokkeet": [[0.05, 0.3, -0.5], [0.262, 0.2, -0.2], 24, 1300, 1300, ["monitor"]],
+ "tuuletin": [[0.22, 0.34, -0.62], [0.25, 0.315, -0.19], 22, 1500, 1100, ["cables", "monitor"]],
+ "aukot": [[0.2, 0.12, -0.55], [0.225, 0.09, -0.19], 24, 1500, 1200, ["cables", "monitor"]],
+ "salpa": [[0.05, 0.33, -0.5], [0.16, 0.27, -0.19], 20, 1000, 1200, ["cables", "monitor"]],
+ "reiat": [[-0.25, 0.14, 0.1], [0.14, 0.09, 0.0], 26, 1500, 900, ["monitor", "keyboard", "cables"]],
+ "ruutu": [[0.318, 0.42, 0.72], [-0.16, 0.24, 0.13], 24, 1400, 1100],
+ "ruutumatala": [[-0.452, 0.13, 0.62], [-0.16, 0.24, 0.13], 26, 1400, 1100],
+ "nayttotakaa": [[-0.332, 0.25, -0.9], [-0.16, 0.17, -0.2], 24, 1300, 1000],
+ "verkko": [[0.29, 0.36, -0.36], [0.285, 0.325, -0.19], 24, 1200, 1200, ["cables", "monitor"]],
+ "puhallin": [[0.24, 0.42, -0.36], [0.24, 0.31, -0.19], 28, 1200, 1200, ["cables", "monitor"]],
+ "sisus": [[-0.02, 0.44, -0.42], [0.24, 0.2, -0.02], 40, 1400, 1100, ["monitor", "keyboard", "mouse", "cables"]],
+ "kulma": [[0.5, 0.45, 0.35], [0.32, 0.37, 0.13], 18, 1400, 1000, ["monitor", "keyboard", "mouse", "cables"]],
+ "jalka": [[0.05, 0.06, 0.5], [0.18, 0.02, 0.18], 22, 1400, 900, ["monitor", "keyboard", "mouse", "cables"]],
+ "hiirisivu": [[-0.3, 0.06, 0.33], [0.084, 0.02, 0.33], 16, 1400, 700, ["keyboard"]],
+ "nappaimetylha": [[-0.31, 0.42, 0.33], [-0.31, 0.03, 0.325], 24, 1600, 1000],
+ "ref_front": [[0.2525, 0.3616, 0.4464], [0.2166, 0.1787, -0.0176], 67.03, 1125, 1500, ["monitor", "keyboard", "mouse", "cables"]],
+ "ref_right": [[0.71, 0.3935, 0.0109], [0.2464, 0.2069, -0.0064], 52.83, 1500, 1125, ["monitor", "keyboard", "mouse", "cables"]],
+ "ref_left": [[-0.2469, 0.4162, 0.0186], [0.2034, 0.1994, 0.005], 52.83, 1500, 1125, ["monitor", "keyboard", "mouse", "cables"]],
+ "ref_rear": [[0.2242, 0.3486, -0.4391], [0.232, 0.1339, 0.0124], 67.03, 1125, 1500, ["monitor", "keyboard", "mouse", "cables"]],
+ "ref_ports": [[0.23, 0.25, -0.37], [0.262, 0.185, -0.19], 38, 1125, 1500, ["monitor", "keyboard", "mouse", "cables"]],
+ "ref_gallery": [[0.2254, 0.1679, 0.4335], [0.2586, 0.179, -0.0652], 76.19, 1125, 1500, ["monitor", "keyboard", "mouse", "cables"]],
+ "ref_top": [[0.232, 1.05, 0.1], [0.232, 0.3, 0.03], 22, 1500, 900, ["monitor", "keyboard", "mouse", "cables"]],
+ "ref_poster_keys": [[-0.19, 0.75, 0.42], [-0.19, 0.0, 0.32], 32, 1800, 900, ["monitor"]]
+},
+"page": {
+ "maker_year": "Compaq, 2000-2001",
+ "intro": "A family tower for Windows 98 and Me, with a see-through blue front, a CD store in its lower half and the big Compaq Q on its side. It stands with Compaq's MV540 monitor, Internet Keyboard and wheel mouse, as on Compaq's own set-up poster.",
+ "dims": [
+  [
+   "Tower",
+   "412 x 206 x 407 mm (measured from photos)"
+  ],
+  [
+   "Monitor",
+   "368 x 397 x 413 mm (Compaq manual)"
+  ],
+  [
+   "Keyboard",
+   "456 x 156 mm (scaled from Compaq's poster)"
+  ],
+  [
+   "Mouse",
+   "about 61 x 117 mm (estimate)"
+  ]
+ ],
+ "cams": [
+  [
+   "Overview",
+   [
+    0.3,
+    0.62,
+    1.35
+   ],
+   [
+    0.03,
+    0.17,
+    0.02
+   ]
+  ],
+  [
+   "Front",
+   [
+    0.3,
+    0.28,
+    0.95
+   ],
+   [
+    0.232,
+    0.2,
+    0.2
+   ]
+  ],
+  [
+   "Screen",
+   [
+    -0.48,
+    0.42,
+    0.75
+   ],
+   [
+    -0.16,
+    0.23,
+    0.13
+   ]
+  ],
+  [
+   "Keyboard",
+   [
+    -0.12,
+    0.42,
+    0.7
+   ],
+   [
+    -0.16,
+    0.02,
+    0.31
+   ]
+  ],
+  [
+   "Rear",
+   [
+    0.25,
+    0.5,
+    -1.4
+   ],
+   [
+    0.05,
+    0.18,
+    0
+   ]
+  ],
+  [
+   "Ports",
+   [
+    0.2,
+    0.28,
+    -0.6
+   ],
+   [
+    0.25,
+    0.2,
+    -0.19
+   ]
+  ]
+ ],
+ "photo": {
+  "file": "spa/public/posters/win98se/gallery/02-compaq-presario-5000.webp",
+  "alt": "Front of a Compaq Presario 5000 tower with its blue window",
+  "cap": "unused"
+ }
+}
+}

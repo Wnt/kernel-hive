@@ -13,12 +13,13 @@ FACES = {
     "reg": (SYS + "Helvetica.ttc", 0, "Nimbus Sans"),
     "bold": (SYS + "Helvetica.ttc", 1, "Nimbus Sans:bold"),
     "med": (SYS + "HelveticaNeue.ttc", 10, "Nimbus Sans:bold"),
+    "wide": (os.environ.get("HQ_FONTS", "") + "/Michroma.ttf", 0, "Nimbus Sans"),
     "cond": (SYS + "HelveticaNeue.ttc", 4, "Nimbus Sans Narrow:bold"),
 }
 FILM, KEYTOP, INK, RED, WHITE = (19, 19, 21), (205, 208, 205), (22, 22, 24), (204, 48, 50), (226, 228, 226)
 PSURED = (196, 52, 40)
 # plain small parts sample a flat patch of the decal atlas each: fewer draws
-SWATCH = {"void": "#050506", "black": "#151517", "soft": "#222224", "rubber": "#19191a", "board": "#8d8a68", "gold": "#b8965a", "tan": "#ab8262", "gasket": "#1b1d20",
+SWATCH = {"void": "#050506", "black": "#151517", "soft": "#222224", "rubber": "#19191a", "board": "#8d8a68", "gold": "#b8965a", "tan": "#d3c4a2", "ring": "#2e2e31", "tin": "#a5a59f", "gasket": "#1b1d20",
           "lead": "#1a1a1c", "leadwhite": "#c4c4c0", "nickel": "#b9b9b6", "screw": "#2c2b2a", "white": "#d6d6d2", "alu": "#a9abad", "red": "#c8352b"}  # fmt: skip
 
 KW, KH, PITCH = 11.15, 8.3, 14.05
@@ -94,7 +95,7 @@ def ink(s, name, cap, color, k, width=None, squeeze=False):
     return out, (b[3] - base) / kk
 
 
-def shapes(polys, w, h, color, k, lines=()):
+def shapes(polys, w, h, color, k, lines=(), holes=()):
     """Filled polygons and (points, thickness) lines, y up, in a w x h mm picture."""
     ss = 5
     s = k * ss
@@ -102,6 +103,8 @@ def shapes(polys, w, h, color, k, lines=()):
     d = art.ImageDraw.Draw(im)
     for p in polys:
         d.polygon([(x * s, (h - y) * s) for x, y in p], fill=255)
+    for p in holes:
+        d.polygon([(x * s, (h - y) * s) for x, y in p], fill=0)
     for p, t in lines:
         d.line([(x * s, (h - y) * s) for x, y in p], fill=255, width=round(t * s), joint="curve")
     out = art.Image.new("RGBA", (round(w * k), round(h * k)), (*color, 0))
@@ -269,17 +272,17 @@ def film(path):
 
 # --- raised lettering ----------------------------------------------------------------
 
-# The sinclair mark, one closed outline a letter, y down. Its proportions were checked against the squared-up photos of
+# The sinclair mark, one closed outline a letter and last the hole of the a, y down. Its proportions were checked against the squared-up photos of
 # the ZX81's lid: letters 7.4 mm, ascenders 9.7 mm, 76.9 mm long.
 MARK = [[(43, 80), (323, 80), (323, 122), (95, 122), (95, 135), (323, 135), (323, 241), (43, 241), (43, 190), (275, 190), (275, 180), (43, 180)],
         [(343, 28), (387, 28), (387, 66), (343, 66)], [(343, 80), (387, 80), (387, 241), (343, 241)],
         [(405, 80), (683, 80), (683, 241), (636, 241), (636, 130), (448, 130), (448, 241), (405, 241)],
         [(703, 80), (978, 80), (978, 130), (747, 130), (747, 195), (978, 195), (978, 241), (703, 241)],
         [(997, 28), (1045, 28), (1045, 241), (997, 241)],
-        [(1062, 80), (1336, 80), (1336, 241), (1062, 241), (1062, 184), (1107, 184), (1107, 190), (1300, 190), (1300, 178), (1107, 178), (1107, 183), (1062, 183),
-         (1062, 135), (1300, 135), (1300, 122), (1062, 122)],
+        [(1062, 80), (1336, 80), (1336, 241), (1062, 241), (1062, 184), (1062, 135), (1300, 135), (1300, 122), (1062, 122)],
         [(1356, 28), (1405, 28), (1405, 72), (1356, 72)], [(1356, 80), (1405, 80), (1405, 241), (1356, 241)],
-        [(1422, 80), (1705, 80), (1705, 130), (1466, 130), (1466, 241), (1422, 241)]]  # fmt: skip
+        [(1422, 80), (1705, 80), (1705, 130), (1466, 130), (1466, 241), (1422, 241)],
+        [(1107, 178), (1107, 190), (1300, 190), (1300, 178)]]  # fmt: skip
 
 
 def sinclair(width):
@@ -289,8 +292,8 @@ def sinclair(width):
 
 
 def sinclair_pic(width, color, k):
-    p = sinclair(width)
-    return shapes(p, width, max(y for q in p for _, y in q), color, k)
+    *p, hole = sinclair(width)
+    return shapes(p, width, max(y for q in p for _, y in q), color, k, holes=[hole])
 
 
 def trace(on, w, h):
@@ -368,10 +371,10 @@ def embossed(rows, width, height, k=14.0, extra=()):
     d = art.ImageDraw.Draw(mask)
     for a, b, c, e in extra:
         d.rectangle((a * k, (height - e) * k, c * k, (height - b) * k), fill=255)
-    s = max(1, round(0.09 * k))
+    s = (max(1, round(0.08 * k)), max(1, round(0.12 * k)))  # steeper than the diagonal of an N, which would vanish along it
     soft = mask.filter(ImageFilter.GaussianBlur(0.05 * k))
-    lit = ImageChops.subtract(soft, ImageChops.offset(soft, s, s))
-    dark = ImageChops.subtract(soft, ImageChops.offset(soft, -s, -s))
+    lit = ImageChops.subtract(soft, ImageChops.offset(soft, *s))
+    dark = ImageChops.subtract(soft, ImageChops.offset(soft, -s[0], -s[1]))
     out = art.Image.new("RGBA", mask.size, (100, 102, 106, 0))
     out.putalpha(lit.point(lambda v: round(v * 0.75)))
     under = art.Image.new("RGBA", mask.size, (3, 3, 4, 0))
@@ -409,13 +412,14 @@ def underside():
                      t("PATENT PENDING", 1.4, 7.6, 26.6, 3.2), t("MADE IN UK", 1.4, 9.8, 24.2, 0.4)], *UNDER, k)  # fmt: skip
 
 
-RAMBACK = (49.0, 16.6)
+RAMBACK = (49.0, 17.0)
 
 
 def ram_back():
-    k, c = 14.0, (0, 0, 0)
-    made, _ = ink("MADE IN ENGLAND", "reg", 3.6, c, k, 46.0)
-    return embossed([(sinclair_pic(46.8, c, k), 1.1, 8.6), (made, 1.4, 1.0)], *RAMBACK, k, [(0.5, 7.0, 48.5, 7.25), (0.5, 0.2, 48.5, 0.45)])
+    k, c = 24.0, (0, 0, 0)
+    made, _ = ink("MADE IN ENGLAND", "wide", 3.0, c, k, 46.4, True)
+    frame = [(0.4, 0.3, 48.5, 0.5), (0.4, 7.2, 48.5, 7.4), (0.4, 0.3, 0.6, 7.4), (48.3, 0.3, 48.5, 7.4)]  # a low plate behind the words
+    return embossed([(sinclair_pic(46.8, c, k), 0.9, 9.9), (made, 1.2, 2.6)], *RAMBACK, k, frame)
 
 
 LABEL = (28.4, 22.0)
@@ -451,9 +455,22 @@ def psu_label():
     return im
 
 
+def fine_grain(a):
+    """The kit's grain at half its size: the plastic of the ZX81 is finer than that."""
+    os.makedirs(f"{a}/fine", exist_ok=True)
+    for n in ("grain_n.png", "grain_r.png"):
+        tile = art.Image.open(f"{a}/{n}")
+        w, h = tile.size
+        out = art.Image.new(tile.mode, (2 * w, 2 * h))
+        for i in range(4):
+            out.paste(tile, (i % 2 * w, i // 2 * h))
+        out.resize((w, h), art.Image.LANCZOS).save(f"{a}/fine/{n}")
+
+
 def artwork(a, tv, tvswatch):
     """All artwork; `tv` holds the television's pictures: name -> (picture, height in mm)."""
     film(f"{a}/zx81_film.png")
+    fine_grain(a)
     k = 20.0
     pics = dict(tv)
     for s, cap, w in (("TV", 2.1, 3.9), ("EAR", 1.9, 5.6), ("MIC", 1.9, 5.2), ("9V DC", 1.9, 7.6)):

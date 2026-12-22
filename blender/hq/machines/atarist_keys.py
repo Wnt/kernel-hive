@@ -75,25 +75,33 @@ def caps(m, arts):
         if k["h"] > U * 1.5:
             lift, tilt = (0.2, 0) if ell else (0.1, -2)
         tan = math.tan(math.radians(tilt))
-        dish = 0.0 if ell else 0.55
+        dish = 0.0 if k["label"] == "" else 1.2  # cylinder across the key; the space bar is plain
+        part = bmesh.new()
 
-        def ring(d, r, n, back, bowl=0.0, sloped=True, k=k, cx=cx, cs=cs, tan=tan, tw=tw):
-            out = []
-            for px, py in _outline(k, d, r, 2):
-                z = n + (py * tan if sloped else 0) - bowl * (1 - min(1, (2 * px / tw) ** 2))
-                out.append(deck(cx + px, cs + back + py, z))
-            return out
+        def ring(d, r, n, back, sloped=True, k=k, tan=tan, part=part):
+            return [part.verts.new((px, py + back, n + (py * tan if sloped else 0))) for px, py in _outline(k, d, r, 2)]
 
         z1 = HEIGHT + lift
-        rings = [ring(0.45, 0.8, SKIRT, 0, sloped=False), ring(1.75, 1.9, z1 - 0.8, BACK), ring(2.25, 1.8, z1, BACK, 0.02)]
-        if not ell:
-            rings.append(ring(3.3, 1.5, z1, BACK, dish))
-        vs = [[bm.verts.new(p) for p in r] for r in rings]
+        vs = [ring(0.45, 0.8, SKIRT, 0, False), ring(1.75, 1.9, z1 - 0.8, BACK), ring(2.3, 1.7, z1, BACK)]
         n = len(vs[0])
-        faces = []
-        for i, (a, b) in enumerate(zip(vs, vs[1:], strict=False)):
-            faces += [(bm.faces.new((a[j], a[(j + 1) % n], b[(j + 1) % n], b[j])), i >= 1) for j in range(n)]
-        faces.append((bm.faces.new(vs[-1]), True))
+        for a, b in zip(vs, vs[1:], strict=False):
+            for j in range(n):
+                part.faces.new((a[j], a[(j + 1) % n], b[(j + 1) % n], b[j]))
+        part.faces.new(vs[-1])
+        if dish:
+            for t in (-0.36, -0.13, 0.13, 0.36):
+                # only the top is cut: the skirt's sides stay whole and take an even shade
+                top = [f for f in part.faces if min(v.co.z for v in f.verts) > 1]
+                geom = [*{v for f in top for v in f.verts}, *{e for f in top for e in f.edges}, *top]
+                bmesh.ops.bisect_plane(part, geom=geom, plane_co=(t * tw, 0, 0), plane_no=(1, 0, 0))
+        new = {}
+        for v in part.verts:
+            x, y, z = v.co
+            sag = dish * (1 - min(1.0, (2 * x / tw) ** 2)) if z > 1 else 0
+            lean = 0.6 if y > BACK else -(2 * BACK + 0.6)  # the edge sinks along the slope of the side, which stays flat
+            new[v] = bm.verts.new(deck(cx + x, cs + y + lean * sag / (z1 - 0.8 - SKIRT), z - sag))
+        faces = [(bm.faces.new([new[v] for v in f.verts]), min(v.co.z for v in f.verts) > 1) for f in part.faces]
+        part.free()
         u0, v0, u1, v1 = rect
         mid = deck(cx, cs + BACK, 0)
         from machines.atarist_case import COS, SIN
@@ -134,15 +142,13 @@ def plate(m):
 def fkeys(m, arts, mark):
     out = []
     prof = [(18.9, -6), (18.9, 0.2), (18.5, 0.6), (3.2, 0.6), (1.2, 0.3), (-0.4, -0.7), (-1.5, -2.4), (-1.5, -6.4)]
-    up = strip(0, 0, 1) - strip(0, 0, 0)
     for i in range(10):
         loops = []
         for x, d in ((0.55, 0.5), (0.95, 0.0), (28.45, 0.0), (28.85, 0.5)):
             loops.append([strip(fkey_x(i, max(s, -0.4)) + x, s, n - (d if n > -5 else 0)) for s, n in prof])
         out.append(geo.loft("fkey", loops, m["fkey"], False, False))
-        c = strip(fkey_x(i, 14.6) + 5.8, 14.6, 0.66)
+        c = strip(fkey_x(i, 14.6) + 6.4, 14.4, 0.68)
         out.append(mark(m, arts, f"F{i + 1}", c, (1, 0, 0), strip(0, 1, 0) - strip(0, 0, 0)))
-    del up
     back = quads("fill_fkeys", [[strip(fkey_x(0, -3) - 2, -3, -5.8), strip(fkey_x(10, -3) + 2, -3, -5.8), strip(fkey_x(10, 20.5) + 2, 20.5, -5.8), strip(fkey_x(0, 20.5) - 2, 20.5, -5.8)]], m["void"])
     return [*out, back]
 

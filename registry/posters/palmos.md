@@ -1,10 +1,10 @@
 ---
 title: Palm OS — the pocket computer that expected a pen
-subtitle: 1998 · Palm III · launcher, Graffiti and stylus-first computing
+subtitle: 1997 · PalmPilot Professional · launcher, Graffiti and stylus-first computing
 hero: /posters/palmos/desktop.webp
 images:
   - src: /posters/palmos/desktop.webp
-    alt: Palm OS on a small portrait handheld display with monochrome application icons and the Graffiti writing area below
+    alt: Palm OS on a small portrait handheld display with monochrome application icons, above the blank strip where the Graffiti writing area was printed
     caption: Palm OS was designed around a pocket screen, a stylus and a few seconds of attention — not around shrinking a desktop computer.
 ---
 
@@ -26,7 +26,7 @@ The result created its own software ecosystem. Thousands of small Palm applicati
 
 ## What you're looking at
 
-This exhibit is a **Palm III**, the MC68328 ("DragonBall")-based handheld that established the classic Palm shape, running **Palm OS 3.3**. The firmware image behind this exhibit is the **French-language release** — the only byte-exact Palm OS 3.x ROM this wave could verify against MAME's `palmiii` driver inside its time budget; an English dump exists on the usual preservation archives but did not match any ROM option this emulator build recognizes. The interaction model is identical regardless of language: application icons, Graffiti, and the four hardware quick-launch buttons for Date Book, Address Book, To Do List and Memo Pad.
+This exhibit is a **PalmPilot Professional** of 1997, a handheld built around the MC68328 ("DragonBall") processor with 1 MB of memory, running **Palm OS 2.0** in English. The interaction model is the one the whole Palm line kept: application icons, Graffiti, and the four hardware quick-launch buttons for Date Book, Address Book, To Do List and Memo Pad.
 
 The pointer in the browser stands in for the stylus. Tap, drag and write; this is an operating system where accurate absolute pointer input matters more than mouse acceleration or double-click timing. Unlike most other machines in this collection, Palm's touch input is not a mouse pretending to be a pen — it is a genuine absolute digitizer reading, and this exhibit drives it with a matching direct-write pointer route built for this station.
 
@@ -38,5 +38,5 @@ Palm itself would later abandon this software foundation and build webOS, but th
 
 ## Sources
 
-- Palm OS 3.3 ROM preservation, PalmDB "palm-roms-complete" collection: https://palmdb.net/app/palm-roms-complete
-- MAME `palmiii` driver: `src/mame/palm/palm.cpp` (mainline MAME)
+- Palm OS 2.0 ROM preservation, PalmDB "palm-roms-complete" collection: https://palmdb.net/app/palm-roms-complete
+- MAME `palmpro` driver: `src/mame/palm/palm.cpp` (mainline MAME)

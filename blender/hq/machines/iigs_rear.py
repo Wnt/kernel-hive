@@ -6,7 +6,6 @@ Also the round Apple connectors other machines may want: mini_din, din_plug, and
 import math
 
 import geo
-from commodore import rca
 from parts import mark
 
 FACE, SEAT = 339.0, 333.0  # panel face, plane the D-subs stand on
@@ -77,11 +76,11 @@ def ring_of(r, y, n=16):
     return geo.xz([(r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n)) for i in range(n)], y)
 
 
-def mini_din(m, pins):
+def mini_din(m, pins, collar="din", core="din"):
     """Female mini-DIN: outer end of its collar at y = 0, facing +y."""
     p = [geo.cylinder("seat", 6.4, -4.6, -3.6, "y", m["black"], (0, 0), 14)]
-    p.append(geo.loft("collar", [ring_of(r, y) for r, y in ((5.8, -4), (5.8, -0.3), (5.5, 0), (4.8, 0), (4.6, -0.3), (4.6, -4))], m["din"], False, False))
-    p.append(geo.cylinder("core", 3.7, -4, -0.8, "y", m["din"], (0, 0.2), 16))
+    p.append(geo.loft("collar", [ring_of(r, y) for r, y in ((5.8, -4), (5.8, -0.3), (5.5, 0), (4.8, 0), (4.6, -0.3), (4.6, -4))], m[collar], False, False))
+    p.append(geo.cylinder("core", 3.7, -4, -0.8, "y", m[core], (0, 0.2), 16))
     for x, z in PINS[pins]:
         p.append(geo.box("hole", (1.1, 0.1, 1.1), (x, -0.8, z - 0.35), m["void"], 0))
     if pins == 4:
@@ -90,11 +89,18 @@ def mini_din(m, pins):
     return p
 
 
+def phono(m):
+    """Composite socket: thin steel ring round a cream insulator, dark hole in the middle."""
+    return [geo.cylinder("rw", 6.0, -0.6, 0.6, "y", m["black"], (0, 0), 20),
+            geo.loft("rs", [ring_of(r, y, 18) for r, y in ((4.3, 0), (4.3, 4.9), (4.1, 5.1), (3.6, 5.1), (3.6, 4.6))], m["steel"], False, False),
+            geo.cylinder("ri", 3.65, 3, 4.8, "y", m["white"], (0, 0), 18), geo.cylinder("rh", 1.5, 4, 4.9, "y", m["void"], (0, 0), 12)]  # fmt: skip
+
+
 def din_plug(m, arts, mat="lead", length=27.0):
     """ADB plug seated in a mini-DIN whose collar ends at y = 0: metal shell, flat body with grip ribs
     and the framed bus mark on top, round neck. Returns (parts, y where the lead starts)."""
     k = m[mat]
-    p = [geo.cylinder("shell", 4.45, -3, 3.4, "y", m["steel"], (0, 0), 16), geo.cylinder("nose", 5.6, 3.0, 5.6, "y", k, (0, 0), 16)]
+    p = [geo.cylinder("shell", 4.45, -3, 3.4, "y", m["steel"], (0, 0), 16), geo.cylinder("nose", 6.65, 3.6, 5.1, "y", k, (0, 0), 16)]
 
     def lp(w, h, y):
         return geo.xz(geo.rrect(w, h, 1.8, 2), y)
@@ -161,7 +167,7 @@ def panel(m, arts):
     floor = [(334, 5.6), (347.4, 5.6), (348, 6.2), (348, 7.9), (347.4, 8.5), (334, 9.6)]
     p.append(geo.prism("sill", floor, "x", -100.9, 136, k, 0.3, 1))
     p.append(geo.prism("sill", floor, "x", -136, -123.2, k, 0.3, 1))
-    p.append(geo.box("lockbar", (22.4, 4, 2.4), (-112.1, 339.6, 5.6), k, 0.5, 1))
+    p.append(geo.box("lockbar", (22.4, 4, 1.6), (-112.1, 338.0, 5.6), k, 0.3, 1))
     for x in (80.0, -7.6, -90.0):
         p.append(geo.hull("rib", [(x - 1.2, 338, 8.2), (x + 1.2, 338, 8.2), (x + 0.8, 347.6, 8.2), (x - 0.8, 347.6, 8.2)],
                           [(x - 1.2, 338, 103), (x + 1.2, 338, 103), (x + 0.8, 347.6, 103), (x - 0.8, 347.6, 103)], k))  # fmt: skip
@@ -189,7 +195,7 @@ def sockets(m, arts):
     for n, (x, z) in ((8, MODEM), (8, PRINTER), (4, ADB)):
         q = [geo.box("shield", (17, 1, 17.6), (0, -5.0, -9.4), m["case"], 0), *mini_din(m, n)]
         p += move(q, (x, FACE - 1.4, z))
-    p += move([geo.box("shield", (16, 1, 16.4), (0, -1.6, -8.2), m["case"], 0), *rca(m, 0, 0, 0, 1, "gold", 6.0)], (VIDEO[0], SEAT + 1.0, VIDEO[1]))
+    p += move([geo.box("shield", (16, 1, 16.4), (0, -1.6, -8.2), m["case"], 0), *phono(m)], (VIDEO[0], SEAT + 1.0, VIDEO[1]))
     q = [geo.box("shield", (12, 1, 12), (0, -3.4, -6.8), m["case"], 0),
          geo.loft("jack", [ring_of(r, y, 16) for r, y in ((3.7, -3), (3.7, -0.2), (3.4, 0), (2.0, 0), (1.8, -0.3), (1.8, -3))], m["din"], False, False),
          geo.cylinder("bore", 1.9, -2.9, -2.4, "y", m["void"], (0, 0), 12)]  # fmt: skip
@@ -203,7 +209,7 @@ def inlet(m):
     p = [geo.loft("iec", [geo.xz(geo.rrect(a, b, (2.2, 4.4, 4.4, 2.2), 2, x, z), y) for a, b, y in ring], m["black"], False, False),
          geo.box("iecb", (23, 1, 16), (x, 324.6, z - 8), m["void"], 0)]  # fmt: skip
     for dx, dz in ((0, 2.2), (7, -1.8), (-7, -1.8)):
-        p.append(geo.box("blade", (2.0, 9, 4.0), (x + dx, 330.0, z + dz - 2), m["steel"], 0))
+        p.append(geo.box("blade", (1.2, 9, 4.0), (x + dx, 330.0, z + dz - 2), m["steel"], 0))
     return p
 
 
@@ -224,7 +230,7 @@ def marks(m, arts):
         p.append(mark(m, arts, name, h, (x, y, z), left, up))
 
     for n, x, z, h in (("phones", 124.0, 12.9, 7.2), ("phone", 109.0, 12.9, 7.2), ("printer", 91.0, 12.9, 7.8), ("stick", 61.3, 12.9, 6.8), ("disk", 18.2, 12.9, 7.2),
-                       ("rgb", -30.6, 13.0, 9.8), ("mono", -59.8, 13.0, 9.8), ("adb", -75.2, 13.0, 7.0), ("chain", -113.0, 16.5, 7.4), ("wave", -67.0, 45.4, 7.6),
+                       ("rgb", -30.6, 13.0, 9.8), ("mono", -59.8, 13.0, 9.8), ("adb", -75.2, 13.0, 7.0), ("chain", -113.0, 17.4, 9.0), ("wave", -67.0, 45.4, 7.6),
                        ("bar", -101.8, 76.7, 6.0), ("ring", -101.7, 46.2, 6.2)):  # fmt: skip
         put("i_" + n, x, z, h)
     x, z = SWITCH

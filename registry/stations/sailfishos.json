@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "sailfishos",
-  "era_year": 2013,
+  "era_year": 2026,
   "enabled": true,
   "build": {
     "rows": [
@@ -231,16 +231,16 @@
     "archetypeId": "touch-phone",
     "transport": "streamhost",
     "accentColor": "#e60d42",
-    "eraLabel": "2013 · Sailfish (Jolla)"
+    "eraLabel": "2026 · Sailfish OS 5.1 (Jolla)"
   },
   "museum": {
     "id": "sailfishos",
     "displayName": "Sailfish OS",
-    "year": 2013,
+    "year": 2026,
     "lineage": "Mer / MeeGo (Jolla)",
     "arch": "ARM",
     "ramMB": 2048,
-    "era": "2010s",
+    "era": "2020s",
     "accent": "#e60d42",
     "eraSoftware": [
       "Lipstick UI",

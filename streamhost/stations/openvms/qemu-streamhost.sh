@@ -66,7 +66,7 @@ wait_socket() {
 }
 
 supervise() {
-  # shellcheck disable=SC2317 # invoked asynchronously by trap below
+  # shellcheck disable=SC2317,SC2329 # invoked asynchronously by trap below
   cleanup() {
     trap - EXIT INT TERM
     kill_pidfile "$VMS_PID"

@@ -389,7 +389,7 @@ VPID="${VRUN}/qemu.pid"
 SHOT_PNG="${GUEST_DIR}/verify-win101-gui.png"
 mkdir -p "$VRUN"
 vmon() { printf '%s\n' "$1" | socat - "UNIX-CONNECT:${VMON}" >/dev/null 2>&1 || true; }
-# shellcheck disable=SC2317 # invoked only via the EXIT/INT/TERM trap below
+# shellcheck disable=SC2317,SC2329 # invoked only via the EXIT/INT/TERM trap below
 vcleanup() {
   if [[ -S "$VMON" ]]; then
     vmon "quit"

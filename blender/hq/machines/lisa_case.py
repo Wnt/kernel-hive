@@ -379,7 +379,7 @@ def jack(m, plate):
 
 def foot(m, s):
     """Bent strap: upright on the base, toe forward. The bevel is wide outside and narrow inside."""
-    x0, x1 = 172.0, 231.0
+    x0 = 172.0
 
     def prof(i):
         """Side view, moved in by i on the upper and front faces."""

@@ -23,6 +23,8 @@ The system’s cooperative multitasking and single-user assumptions differ sharp
 
 RISC OS 5.30 is a 2024 release from RISC OS Open, with the icon bar, pinboard, Filer, !Draw, !Paint, StrongED, and NetSurf.
 
+The machine shown with it is the **Acorn Risc PC**, launched in April 1994 with a case built from stackable slices. The pairing is thirty years apart but real: RISC OS Open still publishes 5.30 for the Risc PC. This exhibit is a poster, with no live system behind it; when it did run here, it ran in RPCEmu, an emulator of the Risc PC.
+
 ## Legacy
 
 RISC OS survives through RISC OS Open, commercial custodians, emulator users, and new ARM hardware. Its continuity connects Acorn classrooms directly to the architecture now inside billions of devices, while preserving an interface that followed its own logic. The system’s icon bar and application directories remain reminders that graphical desktops never had only one inevitable form.

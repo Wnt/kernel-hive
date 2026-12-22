@@ -3,19 +3,19 @@
   "id": "riscos",
   "images": [
     {
-      "src": "/posters/riscos/gallery/01-acorn-archimedes-a310-with-mouse-and-keyboard.webp",
-      "alt": "An Acorn Archimedes A310 desktop workstation with its original mouse and keyboard",
-      "caption": "The Acorn Archimedes A310, Acorn's entry into the market for 32-bit desktop computers based on its own RISC processor.",
-      "author": "mikkohoo",
-      "license": "CC BY-SA 4.0",
-      "licenseId": "cc-by-sa-4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "src": "/posters/riscos/gallery/01-acorn-risc-pc-600.webp",
+      "alt": "An Acorn Risc PC 600 desktop computer in an off-white case of two stacked slices, with an optical drive and a floppy drive in the lower one",
+      "caption": "The Acorn Risc PC 600 with two case slices; the case was designed to grow by stacking more of them.",
+      "author": "Christof Efkemann",
+      "license": "CC BY-SA 2.5",
+      "licenseId": "cc-by-sa-2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
       "shareAlike": true,
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Acorn_Archimedes_A310_with_mouse_and_keyboard.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Acorn_Risc_PC_600.jpg",
       "sourceName": "Wikimedia Commons",
-      "sha256": "4018fcd5e7fdb81058f5eeab361c561ac105b325aab4b57a51a98bebde8af271",
+      "sha256": "0d7b3e3c52219cf5e2c3f19213e030edf6030529715a10bd48395b24bc1f1492",
       "width": 1600,
-      "height": 1068
+      "height": 889
     },
     {
       "src": "/posters/riscos/gallery/02-riscpc-slice-back-01.webp",

@@ -1,4 +1,4 @@
-"""Keyboard of the Philips NMS 8250 and the two-button Philips MSX mouse. Millimetres.
+"""Keyboard of the Philips NMS 8250 and the two-button Philips MSX mouse NMS 1140. Millimetres.
 Keyboard: x = 0 the middle, y = 0 its front edge, z = 0 the desk; the keys lie in units of 19.05
 from the left edge of the F1 key. Sizes and sources: nms8250.sources.md."""
 
@@ -84,9 +84,12 @@ def key_list():
     key(3.25, 5, one("GRAPH", 3.2, 10.4), "d")
     key(4.25, 5, (), "l", 8.0)
     key(12.25, 5, one("CODE", 3.2, 9.2), "d")
-    for r, line in enumerate(("789−", "456/", "123*", "0,.+")):
+    ln = lambda *q: ("ln", 0, 0, 0, [(cx + x_, cy + y_) for x_, y_ in q])  # noqa: E731
+    signs = {"-": [ln((-2.7, 0), (2.7, 0))], "+": [ln((-2.6, 0), (2.6, 0)), ln((0, -2.6), (0, 2.6))], "/": [ln((-1.9, 2.3), (1.9, -2.3))],
+             "*": [ln((0, -2.6), (0, 2.6)), ln((-2.3, -1.4), (2.3, 1.4)), ln((-2.3, 1.4), (2.3, -1.4))]}  # fmt: skip
+    for r, line in enumerate(("789-", "456/", "123*", "0,.+")):
         for i, s in enumerate(line):
-            key(15.75 + i, r, one(s, {"*": 6.0, ",": 3.6, ".": 3.6}.get(s, 3.3), dy={"*": 0.8}.get(s, 0)), "l", row=min(r, 3))
+            key(15.75 + i, r, signs.get(s) or one(s, 3.6 if s in ",." else 3.3), "l", row=min(r, 3))
     a, b = tops(1, 2)
     key(16.3, 4, [("tri", a, b, 5.2, "l")], "d", 1.0, 2.0, 5)
     key(17.3, 4, [("tri", cx, cy, 5.0, "u")], "d")
@@ -109,6 +112,13 @@ def onto(ob):
     return ob
 
 
+def outline(a, b, c, bar):
+    """A cap seen from above, counter-clockwise from the front left; enough points for the scoop to show."""
+    mid = [] if bar else [k * (a - 2 * c) for k in (-0.3, -0.1, 0.1, 0.3)]
+    xs = [-a / 2 + c, *mid, a / 2 - c]
+    return [(x, -b / 2) for x in xs] + [(a / 2, -b / 2 + c), (a / 2, b / 2 - c)] + [(x, b / 2) for x in reversed(xs)] + [(-a / 2, b / 2 - c), (-a / 2, -b / 2 + c)]
+
+
 def keycaps(m, arts):
     bm = bmesh.new()
     lay = bm.loops.layers.uv.new("art")
@@ -119,23 +129,22 @@ def keycaps(m, arts):
         dz, tilt = LIFT[q["row"]]
         t = math.tan(math.radians(tilt)) if q["h"] == 1 else 0
         zt, back, blank = 9.4 + dz, 1.7, arts["blank"][q["tone"]]
-        bar = q["w"] > 5  # the space bar is rounded the other way
+        bar = q["w"] > 5  # the space bar is flat
 
-        def ring(a, b, r, z, dy, dip=0.0, on=True, cx=cx, cy=cy, t=t, tw=tw, bar=bar, th=th):
+        def ring(a, b, c, z, dy, dip):
             out = []
-            for px, py in geo.rrect(a, b, r, 2):
-                s = min(1, abs(2 * px / tw)) ** 2 if not bar else min(1, abs(2 * py / th)) ** 2
-                out.append(Vector((cx + px, cy + dy + py, z + (py * t if on else 0) + (dip * (1 - s) if bar else -dip * (1 - s)))))
-            return out
+            for px, py in outline(a, b, c, bar):
+                s = 0 if bar else 1 - min(1, abs(2 * px / a)) ** 2
+                out.append(Vector((cx + px, cy + dy + py, z + (py * t if dy else 0) - dip * s)))
+            return [bm.verts.new(p) for p in out]
 
-        rings = [ring(w - 0.8, h - 0.8, 0.8, 0.4, 0, on=False), ring(tw + 1.2, th + 1.2, 1.6, zt - 1.3, back), ring(tw + 0.3, th + 0.3, 1.4, zt - 0.25, back),
-                 ring(tw - 0.5, th - 0.5, 1.2, zt, back, 0.05), ring(tw * 0.72 if not bar else tw - 6, th - 1.6, 1.2, zt, back, 0.8), ring(tw * 0.36 if not bar else tw - 12, th - 2.6, 1.0, zt, back, 0.85)]  # fmt: skip
-        vs = [[bm.verts.new(p) for p in r] for r in rings]
-        n = len(vs[0])
-        faces = []
-        for i, (a, b) in enumerate(zip(vs, vs[1:], strict=False)):
-            faces += [(bm.faces.new((a[j], a[(j + 1) % n], b[(j + 1) % n], b[j])), i >= 2) for j in range(n)]
-        faces.append((bm.faces.new(vs[-1]), True))
+        vs = [ring(w - 0.8, h - 0.8, 0.6, 0.4, 0, 0), ring(tw + 0.5, th + 0.5, 1.0, zt - 0.45, back, 1.15), ring(tw - 0.4, th - 0.4, 0.8, zt, back, 1.15)]  # noqa: B023
+        n, k = len(vs[0]), 2 if bar else 6
+        faces = [(bm.faces.new((a[j], a[(j + 1) % n], b[(j + 1) % n], b[j])), False) for a, b in zip(vs, vs[1:], strict=False) for j in range(n)]
+        v = vs[2]
+        front, rear = v[:k], v[k + 2 : 2 * k + 2][::-1]
+        faces += [(bm.faces.new((front[i], front[i + 1], rear[i + 1], rear[i])), True) for i in range(k - 1)]
+        faces += [(bm.faces.new((front[-1], v[k], v[k + 1], rear[-1])), True), (bm.faces.new((v[-1], front[0], rear[0], v[-2])), True)]
         u0, v0, u1, v1 = rect
         for f, is_top in faces:
             f.smooth = True
@@ -153,7 +162,7 @@ def keycaps(m, arts):
     ob = bpy.data.objects.new("caps", me)
     bpy.context.collection.objects.link(ob)
     me.materials.append(m["key"])
-    geo.shade(ob, math.radians(50))
+    geo.shade(ob, math.radians(30))
     return onto(ob)
 
 
@@ -191,6 +200,12 @@ def case(m, p):
         x = s * W / 2
         c = [(x + s, 7), (x - s * 11, 7), (x - s * 6, 9.6), (x - s * 2.2, 13.4), (x, 19), (x + s, 19)]
         geo.cut(ob, [geo.prism("t", c, "z", -5, 60, None)], m["front"])
+    # underside: lower edges cut back at the sides and the rear, channel for the cord along the rear edge
+    for s in (-1, 1):
+        x = s * W / 2
+        geo.cut(ob, [geo.prism("t", [(x + s, -0.5), (x - s * 7.8, -0.5), (x + s, 13.5)], "y", -5, D + 5, None)], m["front"])
+    geo.cut(ob, [geo.prism("t", [(169.5, -0.5), (D + 1, -0.5), (D + 1, 8.4)], "x", -W, W, None)], m["front"])
+    geo.cut(ob, [geo.prism("t", [(163.4, -1), (163.4, CH), (178.8, CH), (178.8, CH - 1.4), (D + 2, CH - 1.4), (D + 2, -1)], "x", -182.4, 182.4, None)], m["front"])
     geo.bevel(ob, 0.9, 2, 28)
     q = [(37.0, 13.0), (163.4, 13.0), (163.4, deck(163.4)), (37.0, deck(37))]
     dk = geo.prism("deck", q, "x", -W / 2 + 0.7, W / 2 - 0.7, m["deckblack"], 0.5, 1)
@@ -208,46 +223,111 @@ def case(m, p):
         parts.append(cm.put(m, p, n, (x, y + dy, z + dy * BAND), (1, 0, 0), up, {"shield": 0.92, "philips_kb": 1.0, "jigsaw": 0.92}.get(n, 0.95)))
     # lamp window in the palm rest's groove
     parts.append(geo.box("window", (2.0, 3.6, 0.4), (X0 + 53.4, 29.6, deck(29.6) + 0.62), m["void"], 0))
-    for x in (-170, 170):
-        for y_ in (16, 164):
-            parts.append(geo.cylinder("foot", 6, -1.2, 0.5, "z", m["rubber"], (x, y_), 12))
-    return parts
+    return parts + underside(m)
+
+
+CH = 9.6  # depth of the cord channel
+
+
+def turn(rad, x, y, k=24):
+    return [(x + rad * math.cos(2 * math.pi * i / k), y + rad * math.sin(2 * math.pi * i / k)) for i in range(k)]
+
+
+def pad(name, rad, x, y, z, mat, k=24):
+    """Round pad under a shell: its face at z and its rim; the end inside the shell stays open."""
+    return geo.loft(name, [geo.xy(turn(rad, x, y, k), z), geo.xy(turn(rad, x, y, k), 0.3)], mat, True, False)
+
+
+def underside(m):
+    """What is under the keyboard: feet, screws, cover over the electronics, cord hook and outlet. x as seen from above."""
+    pin = lambda n, rad, x, y, z0, z1, mat, k=12: geo.cylinder(n, rad, z0, z1, "z", m[mat], (x, y), k, 0)  # noqa: E731
+    flat = lambda n, rad, x, y, z, mat, k: geo.face(n, geo.xy(turn(rad, x, y, k), z), (0, 0, -1), m[mat])  # noqa: E731
+    out = []
+    for x, y, q in ((183, 145.8, 8.6), (-183, 145.8, 8.6), (181, 23.2, 7.2), (-181, 23.2, 7.2)):
+        out += [flat("footring", q + 0.6, x, y, -0.06, "void", 24), pad("foot", q, x, y, -1.2, m["front"])]
+    for x, y, z in ((173.5, 175, CH), (0, 175, CH), (-157, 175, CH), (167, 11.4, 0), (0, 11, 0), (-165.6, 11.6, 0)):
+        out += [flat("well", 3.8, x, y, z - 0.08, "void", 14), pin("kbscrew", 2.7, x, y, z - 0.3, z + 0.4, "gold", 12)]
+    out += [flat("hole", 2.6, x, 46, -0.08, "void", 16) for x in (190.0, -190.6)]
+    out.append(pad("gate", 6.4, 0, 85.6, -0.15, m["front"]))
+    hole = lambda x, y, w, h, z=0.0: geo.box("hole", (w, h, 0.4), (x, y, z - 0.08), m["void"], 0)  # noqa: E731
+    out += [hole(x, 19.8, 4.6, 5.8) for x in (67.7, 41.6, -125.0, -150.4)]
+    out += [hole(123.6, 88, 126.6, 65.6), geo.prism("hatch", geo.rrect(125, 64, 3, 2, 123.6, 88), "z", -0.8, 0.4, m["front"], 0.3, 1)]
+    out += [hole(x, y, 7.4, 3.8, -0.8) for x, y in ((170, 110.8), (79, 110.8), (175, 62.2), (72, 62.2))]
+    out += [hole(147, 180, 7.4, 1.8, CH - 1.4), geo.box("hook", (6.4, 1.6, 7.6), (147, 177.2, CH - 7.4), m["front"], 0.4, 1),
+            geo.box("hook", (6.4, 11, 1.6), (147, 172.4, CH - 8.8), m["front"], 0.6, 1)]  # fmt: skip
+    out.append(geo.box("outlet", (17, 11, 5.4), (-172.6, 172.6, CH - 4.6), m["rubber"], 0.5, 1))
+    return out
 
 
 # --- mouse ----------------------------------------------------------------------
 
-MW, MD = 64.0, 104.0
+MW, MD = 62.0, 112.0
+SEAM = 4.4  # joint of the two shells
+CREST, FALL = (31.0, 27.8), (98.0, 17.0)
+RELIEF = 15.0  # length of the strain relief
 
 
 def mouse(m, p):
-    """Philips MSX mouse: wedge, high at the wrist, two black buttons, cord out of the far end.
-    y = 0 the wrist end; the cord leaves at y = MD."""
-    prof = [(3.0, 0.0), (0.0, 1.6), (6.0, 25.0), (9.5, 27.6), (40.0, 26.6), (MD - 1.4, 16.4), (MD, 14.8), (MD, 1.4), (MD - 1.2, 0.0)]
-    rows = [(-MW / 2 - 1.6, 0.0), (-MW / 2, 1.0), (MW / 2, 1.0), (MW / 2 + 1.6, 0.0)]
-    del rows
-    body = geo.prism("mouse", prof, "x", -MW / 2, MW / 2, m["front"])
-    for v in body.data.vertices:  # sides spread towards the desk
-        v.co.x *= 1 + 0.05 * (1 - v.co.z / 28)
-    geo.bevel(body, 1.6, 2, 24)
-    parts = [body]
-    lean = (16.4 - 26.6) / (MD - 1.4 - 40)
-    z = lambda y: 26.6 + (y - 40) * lean  # noqa: E731
-    for x in (-13.6, 13.6):
-        q = geo.rrect(20.4, 40, 1.4, 2, x, 72.5)
-        ob = geo.loft("mousebutton", [geo.xy(q, lambda a, b: z(b) - 2), geo.xy(q, lambda a, b: z(b) + 1.4), geo.xy(geo.rrect(19.4, 39, 1.2, 2, x, 72.5), lambda a, b: z(b) + 2.0)], m["plate"])
-        parts.append(ob)
-    parts.append(cm.put(m, p, "msx_mouse", (10, 18, 27.45), (1, 0, 0), (0, 1, -0.033)))
-    a = Vector((0, 6.0, 23.4)).normalized()
-    parts.append(cm.put(m, p, "philips_mouse", (4, 6.0 * (13.6 - 1.6) / 23.4 - 0.12, 13.6), (1, 0, 0), a))
-    st = [(cm.circle(0, 9.0, q / 2, MD - 2 + d, 10)) for q, d in [(9, 0), (9, 1.6), (6, 1.8), (6, 3), (9, 3.2), (9, 5), (6, 5.2), (6, 6.4), (8.4, 6.6), (8.4, 8.4), (5, 8.6), (4.6, 12)]]
-    parts.append(geo.loft("mouserelief", st, m["black"]))
-    return parts
+    """Philips NMS 1140: high crest a third of the way up, falling to both ends; two black buttons, cord out
+    of the far end. y = 0 the wrist end; the cord leaves at y = MD."""
+    low = [(0.0, 0.4), (0.4, 0.0), (MD - 0.4, 0.0), (MD, 0.4), (MD, SEAM - 0.3), (0.0, SEAM - 0.3)]
+    prof = [(0.3, 2.0), (0.5, SEAM), (3.2, 16.4), (4.4, 17.6), (CREST[0] - 2, CREST[1] - 0.5), CREST, FALL, (107.0, 13.6), (MD - 0.6, 10.4), (MD - 0.3, 9.0), (MD - 0.3, 2.0)]
+    out = []
+    for name, q, mat, w in (("mouselow", low, "front", MW), ("mouseseam", [(0.2, 3), (0.2, SEAM + 0.2), (MD - 0.15, SEAM + 0.2), (MD - 0.15, 3)], "void", MW - 0.3), ("mouse", prof, "front", MW - 0.6)):
+        ob = geo.prism(name, q, "x", -w / 2, w / 2, m[mat])
+        for v in ob.data.vertices:  # sides lean in towards the top
+            v.co.x *= 1 - 0.07 * max(0, v.co.z - SEAM) / 22
+        if name == "mouse":
+            geo.bevel(ob, 1.5, 2, 24)
+        out.append(ob)
+    lean = (FALL[1] - CREST[1]) / (FALL[0] - CREST[0])
+    z = lambda y: CREST[1] + (y - CREST[0]) * lean  # noqa: E731
+    for x in (-14.4, 14.4):
+        rim = geo.rrect(23.2, 40, 2.0, 2, x, 72.8)
+        out.append(geo.loft("mousewell", [geo.xy(rim, lambda a, b: z(b) - 1), geo.xy(rim, lambda a, b: z(b) + 0.2)], m["void"]))
+        q = geo.rrect(22.2, 39, 1.6, 2, x, 72.8)
+        out.append(geo.loft("mousebutton", [geo.xy(q, lambda a, b: z(b) - 1), geo.xy(q, lambda a, b: z(b) + 1.5), geo.xy(geo.rrect(21.2, 38, 1.4, 2, x, 72.8), lambda a, b: z(b) + 2.0)], m["plate"]))
+    up = Vector((0, CREST[0] - 2 - 4.4, CREST[1] - 0.5 - 17.6)).normalized()
+    y = 8.2
+    out.append(cm.put(m, p, "msx_mouse", (0, y - 0.06, 17.6 + (y - 4.4) * up.z / up.y + 0.14), (1, 0, 0), up))
+    up = Vector((0, 2.7, 16.4 - SEAM)).normalized()
+    zt = 7.6
+    out.append(cm.put(m, p, "philips_mouse", (0, 0.5 + (zt - SEAM) * up.y / up.z - 0.14, zt), (1, 0, 0), up))
+    st = [geo.xz(geo.rrect(w, h, 1.2, 1, 0, 6.2), MD + d) for w, h, d in relief()]
+    out.append(geo.loft("mouserelief", st, m["black"]))
+    return out + mouse_below(m, p)
+
+
+def relief():
+    """Flat ribbed strain relief: (width, height, distance from the shell)."""
+    out = [(9.6, 8.0, -2), (9.6, 8.0, 2.4)]
+    for i in range(5):
+        w, a = 9.4 - 0.35 * i, 2.5 + 2.5 * i
+        out += [(5.4, 6.0, a), (5.4, 6.0, a + 1.2), (w, 7.8 - 0.3 * i, a + 1.25), (w, 7.8 - 0.3 * i, a + 2.4)]
+    return out
+
+
+def mouse_below(m, p):
+    """Underside: four white glide pads, two screws, type label, ball in its turning ring. x as seen from above."""
+    disc = lambda n, rad, x, y, z, mat, k=24: geo.face(n, geo.xy(turn(rad, x, y, k), z), (0, 0, -1), m[mat])  # noqa: E731
+    out = [disc("padring", 6.0, x, y, -0.05, "void") for x in (-23.4, 23.4) for y in (14.3, 87.6)]
+    out += [pad("pad", 5.5, x, y, -0.6, m["white"]) for x in (-23.4, 23.4) for y in (14.3, 87.6)]
+    out += [disc("well", 3.4, x, 99.8, -0.06, "void", 18) for x in (-23.2, 23.2)] + [disc("mousescrew", 2.3, x, 99.8, -0.12, "steel", 16) for x in (-23.2, 23.2)]
+    out += [disc("ring", 17.2, -1.4, 24.6, -0.05, "void", 40), disc("ring", 16.4, -1.4, 24.6, -0.15, "front", 40), disc("ring", 7.7, -1.4, 24.6, -0.2, "void", 24)]
+    ball = lambda q, z: geo.xy([(-1.4 + q * math.cos(math.pi * i / 12), 24.6 + q * math.sin(math.pi * i / 12)) for i in range(24)], z)  # noqa: E731
+    out.append(geo.loft("ball", [ball(6.6, -0.15), ball(5.2, -0.4), ball(2.8, -0.55)], m["bone"], False, True))
+    out.append(cm.put(m, p, "mouse_label", (0.6, 67.8, -0.12), (-1, 0, 0), (0, 1, 0), 1.0, "prints"))
+    return out
 
 
 def far(m):
     c = m["front"]
     k = m["key"]
-    out = [geo.prism("f", [(0, 1), (0, 11), (3, 13.4), (37, deck(37) + 0.4), (163, deck(163)), (D, 39), (D, 1)], "x", -W / 2, W / 2, c)]
+    body = geo.prism("f", [(0, 1), (0, 11), (3, 13.4), (37, deck(37) + 0.4), (163, deck(163)), (D, 39), (D, 1)], "x", -W / 2, W / 2, c)
+    for q in (-1, 1):  # front edge falling back, round corners
+        x = q * W / 2
+        geo.cut(body, [geo.prism("t", [(q * 134, 0), (q * 134, -9), (x + q, -9), (x + q, 17), (x, 17), (x - q * 6, 9.6), (x - q * 11, 7.5)], "z", -5, 60, None)], c)
+    out = [body]
     for x0, y0, x1, y1 in ((0, 0, 7.5, 1), (10, 0, 15, 1), (0, 1, 15, 5), (2.25, 5, 13.25, 6), (15.75, 0, 19.75, 4), (16.3, 4, 19.3, 6)):
         a, b, e, d = X0 + x0 * U, X0 + x1 * U, ROW0 - y0 * U, ROW0 - y1 * U
         pts = [(a, d), (b, d), (b, e), (a, e)]
@@ -257,4 +337,4 @@ def far(m):
 
 
 def far_mouse(m):
-    return [geo.prism("f", [(0, 0), (0, 2), (6, 27), (40, 26.6), (MD, 16), (MD, 0)], "x", -MW / 2, MW / 2, m["front"])]
+    return [geo.prism("f", [(0, 0), (0, 6), (3, 17), CREST, FALL, (MD, 10), (MD, 0)], "x", -MW / 2, MW / 2, m["front"])]

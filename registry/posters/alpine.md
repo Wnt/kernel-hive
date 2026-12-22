@@ -1,6 +1,6 @@
 ---
 title: Alpine Linux
-subtitle: 2005 · Security-focused Linux
+subtitle: 2026 · Security-focused Linux
 hero: /posters/alpine/desktop.webp
 images:
   - src: /posters/alpine/desktop.webp
@@ -18,6 +18,10 @@ Those choices produced an operating system well suited to routers, appliances, r
 Alpine’s influence expanded dramatically with Linux containers. A container image does not need an entire workstation distribution, and Alpine’s small base made it attractive for packaging isolated services. Millions of deployments consequently encountered Alpine not as a desktop selected by a person, but as the quiet userspace inside automated infrastructure.
 
 Smallness is not the same as simplicity without cost. Software written with assumptions specific to glibc may require adaptation for musl — the lean library is not even original to this project: Alpine ran on the similarly compact uClibc until it switched to musl in 2014 — while heavily layered container images can erase the advantages of a compact base. Alpine remains important because it makes those dependencies visible and treats minimal composition as an architectural decision rather than a later cleanup exercise.
+
+## What you're looking at
+
+The project dates from 2005, but the copy running here is Alpine 3.24.1, released in June 2026, and the exhibit is dated by it. The machine chosen to represent it is the **HP Compaq dc5800**, an office PC HP introduced in 2008: the kind of retired desktop a system this small keeps useful. The station itself emulates a generic x86 PC, not a dc5800.
 
 ## Legacy
 

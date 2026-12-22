@@ -30,7 +30,7 @@ def top(y):
         return rim(y)
     if y <= CREST:
         return 23.9 + 3.8 * (y - FOOT) / (CREST - FOOT)
-    a, b, w = 0.0896, 0.2191, 9.0
+    a, b, w = 0.0896, 0.2191, 18.0
     d = y - KINK
     if abs(d) < w:  # the rise bends softly
         return 33.8 + a * d + (b - a) * (d + w) ** 2 / (4 * w)
@@ -43,29 +43,64 @@ def seam(y):
     return 16.0 + 7.9 * (min(y, 172.8) - 138.4) / 34.4
 
 
-def section(yt, zt, yl, zl, r, low=None, hw=HW, draft=DRAFT, tongue=TONGUE, n=5):
+def section(yt, zt, yl, zl, r, low=None, hw=HW, draft=DRAFT, tongue=TONGUE, n=5, arc=None):
     """Cross-section of an upper half: depth yt at the top and yl at the parting line, shoulders of radius r. `low`
-    is how far its middle reaches down."""
+    is how far its middle reaches down, `arc` the shoulder's own points as (narrowing, drop), from the wall up."""
     r = min(r, zt - zl - 0.3)
     xt = hw - draft
+    if arc:
+        hw -= arc[0][0]
     right = [(tongue, zl if low is None else low), (tongue + 0.02, zl), (hw, zl)]
-    right += [(xt - r + r * math.cos(a), zt - r + r * math.sin(a)) for a in (math.pi / 2 * i / n for i in range(n + 1))]
+    right += [(xt - s, zt - d) for s, d in arc or ((r - r * math.cos(a), r - r * math.sin(a)) for a in (math.pi / 2 * i / n for i in range(n + 1)))]
     pts = right + [(-x, z) for x, z in reversed(right)]
     return [Vector((x, yl + (yt - yl) * (z - zl) / (zt - zl), z)) for x, z in pts]
 
 
+CORNER = 3.0  # radius of the front corners in plan, the same as the lip below
+
+
+def rounded_end(big, r, n=5):
+    """Cross-sections of an end whose upright corners have radius `big` in plan and whose top edge has radius r all round:
+    (distance from the end, the shoulder's points for section())."""
+    edge = [(r * (1 - math.cos(a)), r * (1 - math.sin(a))) for a in (math.pi / 2 * i / n for i in range(n + 1))]  # inset, drop
+    out = []
+    for v in [*(q for q, _ in edge), *((big, (r + big) / 2 - 0.15)[::-1])]:
+        low = r - math.sqrt(max(r * r - max(r - v, 0) ** 2, 0))
+        out.append((v, [(big - math.sqrt(max((big - q) ** 2 - (big - v) ** 2, 0)), d) if q <= v else (big, low) for q, d in edge]))
+    return out
+
+
+def soften(ob):
+    """Smooth normals weighed by plain area. The kit's own weighing takes the largest face at every point, which makes the light
+    waver along a long rounded edge; it leaves parts alone whose name begins with `caps`."""
+    ob.name = "caps_" + ob.name
+    w = ob.modifiers.new("w", "WEIGHTED_NORMAL")
+    w.keep_sharp, w.weight = True, 50
+    bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    ob.modifiers.clear()
+    ob.data = me
+    return ob
+
+
+def shift(y):
+    """How far the parting line's point of a cross-section lies behind its top; it leans only at the ramp and the rear wall."""
+    return -1.7 * max(1 - (y - 76.9) / 40, 0) ** 2 if y < 140 else 3.7 * min((y - 140) / 26.5, 1) ** 2
+
+
 def upper_shell(name, mat, inset=0.0):
     #        y at the top, drop at the edge, y at the seam, shoulder
-    rows = [(1.15, 0.8, 0.0, 1.0), (1.35, 0.25, 0.03, 1.0), (1.9, 0.0, 0.1, 1.0), (FOOT, 0, 68.0, 1.0), (CREST - 0.6, 0.45, 73.6, 4.0), (CREST + 0.2, 0.08, 74.4, 4.4), (CREST + 1.0, 0, 75.2, 4.4),
-            *((y, 0, y - 0.7 - 4.9 * (y - 77) / 62.5, 4.4) for y in (88, 104, 120)), *((KINK + d, 0, KINK + d + (-5.6 + 9.3 * max(d + 4.5, 0) / 30), 4.4) for d in (-9, -4.5, 0, 4.5, 9, 14.5))]  # fmt: skip
-    loops = []
+    ramp = [(FOOT, 0, 68.0, 1.0), (CREST - 0.6, 0.45, 73.6, 4.0), (CREST + 0.2, 0.08, 74.4, 4.4), (CREST + 1.0, 0, 75.2, 4.4)]
+    lid = [(y, 0, y + shift(y), 4.4) for y in (84, 94, 106, 118, *range(126, 138, 3), 138.4, *range(141, 163, 3))]
     if inset:
-        for i, (yt, drop, yl, r) in enumerate(rows):
-            e = inset if i < 3 else inset * 0.5 if yt <= CREST + 1 else 0
+        loops = []
+        for yt, drop, yl, r in [(1.9, 0, 0.1, 1.0), *ramp, *lid]:
+            e = inset if yt < 3 else inset * 0.5 if yt <= CREST + 1 else 0
             loops.append(section(yt + e, top(yt) - drop - inset, yl + e, seam(yl) - 7, max(r - inset, 0.4), hw=HW - inset))
         loops.append(section(REAR - inset, top(REAR) - inset, 172.8 - inset + 1.6, seam(172.8) - 7, 2, hw=HW - inset))
         return geo.loft(name, loops, mat)
-    loops = [section(yt, top(yt) - drop, yl, seam(yl) + 0.12, r) for yt, drop, yl, r in rows]
+    loops = [section(1.15 + v, rim(1.15 + v), v, seam(v) + 0.12, 1.0, arc=arc) for v, arc in rounded_end(CORNER, 1.0)]
+    loops += [section(yt, top(yt) - drop, yl, seam(yl) + 0.12, r) for yt, drop, yl, r in [*ramp, *lid]]
     end = lambda i, drop, low=None: section(REAR - i, top(REAR) - drop, 172.8 - i, seam(172.8 - i) + 0.12, 4.4, low)  # noqa: E731
     loops += [end(2.6, 0.45), end(2.58, 0.44, 19.0), end(1.0, 0.0, 19.0), end(0.3, 0.25, 19.0), end(0, 0.9, 19.0)]
     return geo.loft(name, loops, mat)
@@ -108,7 +143,7 @@ def upper(m):
     geo.cut(ob, [geo.loft("t", [sheet_outline(0, 2.0, lambda y: rim(y) - 0.75), sheet_outline(0, 2.0, lambda y: rim(y) + 4)], None)], m["void"])
     geo.cut(ob, openings(), m["case"])
     geo.shade(ob, math.radians(32))
-    return [ob, jack_panel("uppanel", m, False)]
+    return [soften(ob), jack_panel("uppanel", m, False)]
 
 
 def keyboard(m):
@@ -167,16 +202,20 @@ def lower(m):
     ob = geo.loft("lower", loops, m["case"])
     geo.cut(ob, openings(), m["case"])
     geo.cut(ob, [geo.box("t", (8, 41, 6), (-78, 96.75, 9.7), None, 0)], m["case"])  # clear view on the jacks
-    geo.cut(ob, [geo.box("t", (2 * TONGUE + 0.3, 20, 20), (0, 176, 18.85), None, 0)], m["case"])  # room for the rear wall of the upper half
+    geo.cut(ob, [geo.box("t", (2 * TONGUE + 0.3, 20, 20), (0, 176, 18.85), None, 0)], m["void"])  # room for the rear wall of the upper half
     x0, x1, z1 = SLOT
     geo.cut(ob, [geo.box("t", (x1 - x0, 14, z1 - 2.6), ((x0 + x1) / 2, 175, 2.6), None, 0)], m["case"])
     geo.cut(ob, [geo.box("t", (x1 - x0, 10, z1 + 2), ((x0 + x1) / 2, 176, -2), None, 0)], m["case"])
     geo.cut(ob, [geo.box("t", (15, 11, 2.4), (x, y, -1.4), None, 0) for x, y in FEET], m["case"])
     geo.cut(ob, [geo.prism("t", geo.rrect(25.5, 1.9, 0.9, 2, -41.25, y), "z", -4, 5, None) for y in VENTS], m["case"])
-    geo.cut(ob, [geo.cylinder("t", 2.7, -4, 1.7, "z", None, q, 18) for q in SCREWS], m["case"])
+    geo.cut(ob, [geo.cylinder("t", 2.7, -4, 3.3, "z", None, q, 18) for q in SCREWS], m["void"])
     geo.cut(ob, [geo.cylinder("t", 1.3, -4, 2.0, "z", None, q, 12) for q in ((3, 165), (-52, 164.5))], m["case"])
     geo.cut(ob, [geo.box("t", (65, 11.5, 2), (-24.5, 166.75, -1.2), None, 0), geo.box("t", (7.5, 5.5, 2), (-63.25, 68.75, -1.4), None, 0)], m["case"])
     geo.shade(ob, math.radians(32))
+    dark = ob.data.materials.find("void")  # what shows through the parting line is dark
+    for f in ob.data.polygons:
+        if f.normal.z > 0.9 and all(abs(ob.data.vertices[i].co.z - e(ob.data.vertices[i].co.y)) < 0.02 for i in f.vertices):
+            f.material_index = dark
     p = [ob, jack_panel("lowpanel", m, True)]
     # a lip inside closes the parting line
     lip = [ring(lambda y, i=i: HW - i, i, 172.4 - i, 1.2, lambda y, h=h: seam(y) + h) for i, h in ((2.75, -2.2), (2.75, 1.8), (3.7, 1.8), (3.7, -2.2))]
@@ -188,8 +227,8 @@ def lower(m):
     p.append(geo.box("fill_seam", (158, 0.4, 5), (0, 170.4, 16.6), m["void"], 0))
     p.append(geo.box("fill_heatsink", (32, 52, 0.3), (-41, 46, 2.9), m["alu"], 0))
     for x, y in SCREWS:
-        p.append(geo.cylinder("screw", 2.4, 0.9, 2.4, "z", m["screw"], (x, y), 14, 0.3))
-        p += [geo.box("cross", (u, v, 0.2), (x, y, 0.8), m["void"], 0) for u, v in ((3.0, 0.7), (0.7, 3.0))]
+        p.append(geo.cylinder("screw", 2.4, 2.5, 3.3, "z", m["screw"], (x, y), 14, 0.3))
+        p += [geo.box("cross", (u, v, 0.2), (x, y, 2.4), m["void"], 0) for u, v in ((3.0, 0.7), (0.7, 3.0))]
     p += [geo.box("foot", (14, 10, 2.2), (x, y, -1.2), m["rubber"], 0.5, 2) for x, y in FEET]
     return p
 
@@ -245,7 +284,7 @@ def rim_line(m, arts, width, at, up=(0, 1, 0)):
 
 def marks(m, arts):
     on = lambda y: top(y) + 0.2  # noqa: E731
-    return [rim_line(m, arts, 76.9, (-76.6, 156.4, top(156.4) + 0.06), (0, 1, 0.2191)), raised("sinclair", arts["sinclair"], (-76.6, 156.4, on), 0.6, m["case"], m["case"]), raised("zx81", arts["zx81"], (-75.9, 82.6, on), 0.6, m["red"], m["red"])]
+    return [rim_line(m, arts, 76.9, (-76.6, 156.4, top(156.4) + 0.08), (0, 9.86, top(166.26) - top(156.4))), raised("sinclair", arts["sinclair"], (-76.6, 156.4, on), 0.6, m["case"], m["case"]), raised("zx81", arts["zx81"], (-75.9, 82.6, on), 0.6, m["red"], m["red"])]
 
 
 def side_print(m, arts):
@@ -269,6 +308,15 @@ def underside_text(m, arts):
 
 def far_box(m):
     k = m["case"]
-    rows = [(1.2, 0, 0), (FOOT, 0, 68), (CREST, 0, 75), (KINK, 0, 138.4), (REAR, 0, 172.8)]
-    out = [geo.loft("f", [section(yt, top(yt), yl, 6.0, 1.0, n=1) for yt, _, yl in rows], k), geo.box("f", (152, 163, 7), (0, 90, 0), k, 0)]
+    rows = [(1.2, 0, 0), (FOOT, 0, 68), (CREST, 0.6, 75), (130, 0, 130), (KINK, 0, KINK), (158, 0, 160), (REAR, 0, 172.8)]  # the crest a little low: rays from the ramp must not pass over it
+    out = [geo.loft("f", [section(yt, top(yt) - drop, yl, 6.0, 1.0, n=1) for yt, drop, yl in rows], k), geo.box("f", (152, 163, 7), (0, 90, 0), k, 0)]
     return out
+
+
+def seam_line(m):
+    """Unbroken dark band over the parting line, for the far version's bake only: the real gap is narrower than its pixels."""
+    f = lambda i, h: ring(lambda y: HW - i, i, 172.7, 3.0, lambda y: seam(y) + h)  # noqa: E731
+    ob = geo.loft("seamline", [f(0.5, -0.38), f(-0.04, -0.38), f(-0.04, 0.38), f(0.5, 0.38)], m["black"], closed=True)
+    geo.cut(ob, openings(), m["black"])
+    geo.cut(ob, [geo.box("t", (2 * TONGUE, 20, 20), (0, 180, 10), None, 0)], m["black"])
+    return ob

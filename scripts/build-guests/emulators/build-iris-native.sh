@@ -12,7 +12,7 @@
 # (AGENTS.md rule 13). It also retires one of the last bookworm ABI chroot
 # customers.
 #
-# WHAT THE FORK ADDS. `Wnt/iris` is `techomancer/iris` (BSD-3) plus the three
+# WHAT THE FORK ADDS. `Wnt/iris` is `techomancer/iris` (BSD-3) plus the
 # knob-gated planes a host-native station needs, none of which upstream has:
 #
 #   frames   src/shmpub.rs — a rex3::Renderer installed on the NO-WINDOW branch
@@ -25,6 +25,8 @@
 #            push_mouse_input (stream C).
 #   reset    the snapshot stack's ci_rollback/ci_restore exposed on that same
 #            socket (stream D).
+#   audio    a file: audio backend that plays bare s16le into a FIFO, and HAL2's
+#            registers in the snapshot (without them a restore is mute).
 #
 # Every one is gated on its own env knob, so with the knobs unset this binary
 # is behaviourally identical to upstream at $IRIS_COMMIT and the live station
@@ -60,29 +62,18 @@
 # rustup honours it automatically from the checkout; this script only records
 # which one it actually used.
 #
-# FEATURES: lightning,rex-jit,chd. NOT jitv2 — see below.
-#   chd     the disk backend the golden bake needs.
-#
-# WHY jitv2 IS OFF, measured 2026-09-10 on the iris-land rig. jitv2 buys a 4x
-# CPU win on a fixed workload (8.4 s -> 1.95 s) and it boots IRIX, which is why
-# the pin bump took it. It also MISCOMPILES the IRIX desktop: with jitv2 on,
-# `/usr/bin/X11/4Dwm` and `/usr/sbin/fm` both die with SIGSEGV within a second,
-# every time, while csh/ps/ls/xwsh/toolchest run fine. The guest says so itself
-# in /var/adm/SYSLOG:
-#     Xsession: demos: wait4wm: window manager failed to start
-#     Xsession: demos: 1193 Segmentation fault - core dumped
-# `wait4wm` then gives up and the Xsession never starts the file manager that
-# draws the desktop, so a cold boot stops at a bare Toolchest over a flat root
-# with no icon column. That scene was written up as "the golden's content is
-# open, and the bake needs a person"; it was never a bake problem. Same commit
-# (8cbb689), same disk, same launcher, jitv2 dropped: the cold boot reaches the
-# full Indigo Magic Desktop unattended, and the 4Dwm popup menus that composited
-# BLACK — filed as an Iris compositor gap — render correctly too.
-# The cost is smaller than the 4x suggests, because an idle IRIX desktop is not
-# the fixed workload: iris idles at 310 % here against 325 % with jitv2, the
-# pointer still lands 8/8 at 0 px, and RESET is 325 ms.
-# Narrowing WHICH jitv2 opcode path miscompiles is the bounded next task, and
-# the way back is this one line.
+# FEATURES: lightning,jitv2,gpujit,idle-pause.
+#   jitv2       the CPU JIT: about five times the interpreter on CPU loops, and
+#               about twice the MAME `irix` sibling (docs/guests/indyr4400.md
+#               "Measured cost"). At the previous base (0540991, 2026-09) it
+#               miscompiled 4Dwm and fm into SIGSEGV and had to stay off; at
+#               9c3e10b4 the desktop comes up and stays up. That failure looks
+#               like a bare Toolchest over a flat root with no icon column, so
+#               after ANY base bump score the boot against the station's
+#               fixture text, not against "something is painted".
+#   gpujit      the same for REX3's drawing.
+#   idle-pause  the CPU thread parks in IRIX's idle loop. The fork carries the
+#               fix that makes it recognise the IP22 loop at all.
 #
 # This is part of the provenance triple: iris's own snapshot records the cargo
 # feature list and REFUSES a restore that does not match it, so changing this
@@ -107,11 +98,11 @@ set -euo pipefail
 # drift gate fails a fork that registry/release-notes/sources.json declares but
 # no build file pins. `IRIS_COMMIT` was also a lie: it holds a BRANCH.
 IRIS_FORK_URL="${IRIS_FORK_URL:-https://github.com/Wnt/iris}"
-IRIS_FORK_BRANCH="${IRIS_FORK_BRANCH:-kh-native}"
+IRIS_FORK_BRANCH="${IRIS_FORK_BRANCH:-kh-native-2612}"
 IRIS_REPO="$IRIS_FORK_URL"
 # Bump deliberately, never by drift: the binary is one third of every checkpoint.
 IRIS_COMMIT="${IRIS_COMMIT:-$IRIS_FORK_BRANCH}"
-IRIS_FEATURES="${IRIS_FEATURES:-lightning,rex-jit,chd}"
+IRIS_FEATURES="${IRIS_FEATURES:-lightning,jitv2,gpujit,idle-pause}"
 
 OUT="${1:-/data/vms/streamhost/assets/indyr4400/iris}"
 WORK="${2:-/data/vms/sandbox/iris-native-build}"

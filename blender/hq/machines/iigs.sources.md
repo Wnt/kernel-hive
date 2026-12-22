@@ -1,6 +1,7 @@
 # Apple IIGS: what every detail follows
 
 Photo folders: `E/` = `ebay-2026-12-22/apple-iigs/`, `O/` = `open-sources-2026-12-22/iigs/`. They are for local comparison only.
+`V/` = `video-frames/iigs/`: frames of two teardown videos (R6l1fqIZBoY, 9byysOFoFFo), compared only on this computer.
 "Fit" = camera poses solved from several photos with the published size of the computer as the ruler (width 284, depth 348, height 117 mm);
 standard connector pitches were then used as a check (DE-9 jackscrews came out at 25.0 mm, DA-15 at 33.3 mm).
 x is given as seen from the front (+ = right), z above the desk, y from the nose backwards.
@@ -26,17 +27,17 @@ x is given as seen from the front (+ = right), z above the desk, y from the nose
 | Joystick port | DE-9 female, x 61.3 | same | SCALED |
 | Disk drive port | DB-19 female, 10 over 9, x 18.5, jackscrews 38.9 apart | same | SCALED |
 | RGB port | DA-15 female, x -31 | same | SCALED |
-| Composite video | phono socket, x -59.8 | same | SCALED |
+| Composite video | phono socket, x -59.8: thin steel ring, cream insulator, dark hole | same, `V/ports/takapaneeli-vasen-puoli` | SCALED |
 | Apple Desktop Bus port | mini-DIN-4 female, x -74.6 | same | SCALED |
-| Mains inlet | IEC C14, x -67, z 61.7, opening 25 x 17.7 | same | SCALED |
+| Mains inlet | IEC C14, x -67, z 61.7, opening 25 x 17.7, three thin upright blades, earth on top | same, `V/ports/takapaneeli-vasen-puoli`, `V/internals/virtalahde-paaty` | SCALED |
 | Mains switch | black rocker 13.4 x 19, x -101.8, white I and O; moulded I above, O below | same | SCALED |
 | Rainbow apples | six deep colours in a sunk outline, dark above and light below | E/237244553776 photos 02, 03 (photo 11 is overexposed) | from photo |
 | D-sub sockets | grey insulator, each contact a dark hole in a paler ring | E/237244553776 photos 05, 16 | from photo |
-| Moulded pictograms | headphones, telephone, printer, joystick, disk, colour monitor, monitor, bus, chain, mains wave | same, drawn by hand | SCALED |
+| Moulded pictograms | headphones, telephone, printer, joystick, disk, colour monitor, monitor, bus, chain of three links, mains wave | same, `V/ports/takapaneeli-vasen-puoli`, drawn by hand | SCALED |
 | Lock opening | 21 x 5 mm at the floor below the chain | same | SCALED |
-| Underside | 4 rubber feet, 115 round-ended vents 5.2 x 13 on an 8 mm grid, 11 small rectangular holes and one round one, label 128.5 x 67, two screws, three clips | E/237244553776 photo 06 | SCALED |
+| Underside | 4 rubber feet, 115 round-ended vents 5.2 x 13 on an 8 mm grid, 11 small rectangular holes and one round one, label 128.5 x 67, two screws, three clips | E/237244553776 photo 06, `V/case/pohja-suoraan-kilpi` | SCALED |
 | Label underneath | text as photographed, no serial number and no barcode data | E/237244553776 photo 06 | SCALED |
-| Inside of the lid | plain 2.5 mm wall; clips and ribs not modelled. The cover comes off first, tabs pressed at both rear corners | no photo of the inside; `O/piirros-huolto-ylakansi.jpg` (service manual) | PENDING: request 96 |
+| Inside of the lid | 2.5 mm wall with a sheet-metal shield against its top, front part plain, rear part with rows of round-ended slots, clips along both sides. The cover comes off first, tabs pressed at both rear corners | `V/internals/kansi-irti-ylhaalta` (both videos), `V/pcb/emolevy-pohjassa`; `O/piirros-huolto-ylakansi.jpg` (service manual) | shield and slots from frames; number and size of slots and clips ESTIMATE |
 
 ## AppleColor RGB monitor A2M6014
 
@@ -53,7 +54,7 @@ x is given as seen from the front (+ = right), z above the desk, y from the nose
 | Feet | tall front foot, two low rear feet: the monitor leans back 1.1 degrees | 860216359416 photo 10 | angle ESTIMATE | SCALED |
 | Top grooves | 27, pitch 10.0; the middle 23 are cut through | 860216359416 photos 06, 08, 09 | SCALED |
 | Side grooves | 20 a side, pitch 10 | 840236708853 photos 04, 09 | SCALED |
-| Power button, brightness and contrast wheels | right side, second, fifth and seventh land, each with its pictogram | 840236708853 photo 04, 860216359416 photo 05 | SCALED |
+| Power button, brightness and contrast wheels | right side, second, fifth and seventh land, each with its pictogram; the land slopes inwards as a shallow dish at both ends of each | 840236708853 photo 04, 860216359416 photo 05 | SCALED |
 | Rear | DA-15 female, 3 knobs in a recess, fixed mains lead in a rounded plate, lock slot, vent row, label | 840236708853 photos 05-07, 860216359416 photo 10 | SCALED |
 | Label | text as photographed, no serial number, no date; lies in a recess with a visible edge, clear of the vent arc | 860216359416 photo 11, 840236708853 photo 06 | SCALED |
 | Video lead | mid grey, darker than the cases, DA-15 male at both ends, long thumbscrews, 4 ribs over a framed apple | 840236708853 photos 05, 08 | SCALED |
@@ -65,14 +66,15 @@ x is given as seen from the front (+ = right), z above the desk, y from the nose
 |---|---|---|---|
 | Key pitch | 19.05 mm | standard pitch, the ruler for the rest | MEASURED |
 | Key layout | 80 keys and 5 blank plates, US | E/237244553776 photo 11 | from photo |
-| Key caps | flat skirt 18.1 mm, raised block 14.4 to 12.4 mm | same | SCALED, height ESTIMATE |
+| Key caps | flat skirt 18.1 mm, raised block 14.4 to 12.4 mm, tops 3.4 mm above the rim | photo 11; heights from the fit below | SCALED |
 | Case | 380 W x 124 D mm | same | SCALED |
-| Height of the case | front 24, rear 35 mm | fit of photo 01, about 3 mm uncertain | ESTIMATE, PENDING: request 94 |
+| Side profile | front 23, rear 33 mm; bowed, 2 mm hollow half way; seam 7 mm below the rim | camera fitted to 28 points of `V/keyboard/a9m0330-takaa-paadysta-poydalla` with the key pitch as ruler, about 1 mm uncertain; `a9m0330-paaty-ja-adb-3` | SCALED |
+| Ledge behind the keys | one body with the raised sole, 22 mm high at its ends, its top 10 mm below the rim and level with the desk; power key stands 5 mm proud | same fit | SCALED |
 | Rainbow apple, power key with a triangle | on the rear ledge | photo 11 | SCALED |
-| Bus sockets | mini-DIN-4 at both ends of the ledge | photos 01, 11, 12 | SCALED; the empty socket itself is in no photo (PENDING: request 94) |
+| Bus sockets | mini-DIN-4 at both ends of the ledge, in a flat-topped recess across the joint of the shells; dark collar, light grey insulator | photos 01, 11, 12; `V/keyboard/a9m0330-paaty-ja-adb-1`, `-3` | SCALED |
 | Underside | raised block running out to nothing at the front, 4 pill-shaped pads, 3 screws, label | photo 12 | SCALED |
-| Lead | coiled, mini-DIN-4 plugs with ribs and the bus pictogram | photos 11, 12 | SCALED |
-| Mouse | 60 W x 98 D x 28 H mm, one button 37 x 28, sunk apple | E/237244553776 photos 01, 13; 900172817902 (ruler in the picture) | SCALED; side profile PENDING: request 95 |
+| Lead | coiled in 36 turns that run straight into the lead at both ends, mini-DIN-4 plugs with ribs and the bus pictogram | photos 11, 12 | SCALED |
+| Mouse | 60 W x 98 D x 28 H mm, one button 37 x 28, sunk apple | E/237244553776 photos 01, 13; 900172817902 (ruler in the picture) | SCALED; height and side profile ESTIMATE, PENDING: request 95 (the frames in `V/mouse/` show the later G5431 or a mouse of unknown type, no sizes taken) |
 | Mouse underside | fluted ball ring, two worn pads, 4 screws, label 36.6 x 14.2 | 237244553776 photo 14, 900172817902 photo 06 | SCALED |
 
 ## Apple 3.5 Drive A9M0106

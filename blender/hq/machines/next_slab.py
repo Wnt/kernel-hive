@@ -114,6 +114,7 @@ def tray(m, arts):
     pan = geo.loft("pan", [lp(2, 2.2), lp(0.4, 2.8), lp(0, 4), lp(0, 15), lp(2.5, 15), lp(2.5, 5)], m["smooth"])
     geo.cut(pan, [geo.box("c", (420, 40, 40), (0, D - 3 + 20, -5), None, 0)], m["case"])  # room for the rear panel
     pan_faces(m, pan)
+    geo.cut(pan, [geo.prism("c", geo.rrect(150, 112, 3, 2, 43, D - 62), "z", 1.8, 2.65, None)], m["smooth"])  # recessed field of the label
     mid, wide = (FIN0 + FIN1) / 2, FIN0 - FIN1
     geo.cut(pan, [geo.box("c", (wide, D, 30), (mid, FIN_Y + D / 2, -5), None, 0)], m["case"])
     out = [pan, rear_panel(m)]
@@ -130,8 +131,8 @@ def tray(m, arts):
     for sx in (-1, 1):
         for y in (36.0, 332.0):
             x = sx * 153.0 if (sx > 0 or y < 100) else -72.0  # the rear left foot stands inside the fins
-            out.append(geo.box("pad", (38, 38, 2.6), (x, y, 0), m["rubber"], 0.9, 1))
-    out.append(small.wide(m, arts, "under", 148, (43, D - 62, 2.12), (-1, 0, 0), (0, 1, 0)))
+            out.append(geo.box("pad", (38, 38, 2.6), (x, y, 0), m["rubber"], 0))
+    out.append(small.wide(m, arts, "under", 148, (43, D - 62, 2.57), (-1, 0, 0), (0, 1, 0)))
     return out
 
 
@@ -227,4 +228,5 @@ def far(mat):
     def lp(i, z):
         return geo.xy(geo.rrect(W - 2 * i, D - 2 * i, 2, 1, 0, D / 2), z)
 
-    return [geo.loft("f", [lp(LOW + 5, 0.4), lp(LOW, 7), lp(LOW, 21), lp(5.5, 24), lp(2, 47), lp(0.2, BAND), lp(0, H - 1.5), lp(1.5, H)], mat)]
+    # the lowest strip stands upright: slanted, its bake rays would pick up the label underneath
+    return [geo.loft("f", [lp(LOW + 0.6, 1.8), lp(LOW, 7), lp(LOW, 21), lp(5.5, 24), lp(2, 47), lp(0.2, BAND), lp(0, H - 1.5), lp(1.5, H)], mat)]

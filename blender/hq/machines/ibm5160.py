@@ -3,16 +3,20 @@ display, Model F keyboard and their cables. The Mouse Systems M-1 mouse is left 
 one was found (ibm5160.sources.md). Desk frame: origin at the desk-top centre, front -Y, millimetres.
 
 How the unit opens, in this order:
-  1 panel_screws   the five cover screws at the rear come out backwards, 40 mm
-  2 panel_cover    front moulding and sheet cover, one assembly, slide forward 420 mm, clear of the drives
-The display has to be lifted off first; it is its own group.
+  1 panel_display, panel_video      unplug the display, lift it off to the rear: 260 mm back, 200 mm up
+  1 panel_keyboard, panel_lead      unplug the keyboard and put it aside with its lead: 600 mm to the left
+  2 panel_screws   the five cover screws at the rear come out backwards, 40 mm
+  3 panel_cover    front moulding and sheet cover, one assembly, slide forward 420 mm, clear of the drives
+A panel makes one movement, so a plug leaves its socket in the same line as the part it belongs to.
 """
 
 import math
+import sys
 
 import apple
 import commodore as cbm
 import geo
+import panels
 import pipeline as pl
 
 from machines import ibm5160_art as print_art
@@ -177,14 +181,24 @@ def build(a, arts):
     place([*parts, glass], MON)
     place(keys, KEYS)
     uy = UNIT[1]
+    n = next(i for i, o in enumerate(cords) if o.name.startswith("video"))  # the keyboard's lead comes first
+    off = {"pivot": MON, "move": (0, 260, 200), "order": 1}
+    aside = {"pivot": KEYS, "move": (-600, 25, 0), "order": 1}
+    if "--case" in sys.argv:  # the picture goes with the display
+        glass["group"], glass["order"], glass["deg"] = "monitor", 1, 0.0
+        glass["axis"], glass["move"] = panels.gl((1, 0, 0)), panels.gl(off["move"], 0.001)
     return {
-        "groups": {"system": body, "monitor": parts, "keyboard": keys, "cables": cords},
+        "groups": {"system": body, "monitor": [], "keyboard": [], "cables": []},
         "glass": glass, "ground": paint(m["cream"]), "far": lambda: far_solids(m), "noao": (),
         "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "keyboard": (2048, 1024), "cables": (512, 512)},
         "planar": {"keyboard": ("key", "keydark")},
         "panels": {
-            "panel_screws": {"of": "system", "parts": screws, "pivot": (0, uy + rear.FACE, 75), "move": (0, 40, 0), "order": 1},
-            "panel_cover": {"of": "system", "parts": cover, "pivot": (0, uy, 75), "move": (0, -420, 0), "order": 2},
+            "panel_display": {"of": "monitor", "parts": parts, **off},
+            "panel_keyboard": {"of": "keyboard", "parts": keys, **aside},
+            "panel_lead": {"of": "cables", "parts": cords[:n], **aside},
+            "panel_video": {"of": "cables", "parts": cords[n:], **off},
+            "panel_screws": {"of": "system", "parts": screws, "pivot": (0, uy + rear.FACE, 75), "move": (0, 40, 0), "order": 2},
+            "panel_cover": {"of": "system", "parts": cover, "pivot": (0, uy, 75), "move": (0, -420, 0), "order": 3},
         },
         "bays": {"system": ((-214, uy + 60, 17), (222, uy + 386, 136))},
     }  # fmt: skip

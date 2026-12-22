@@ -78,7 +78,9 @@ MEASURED = a document or a readable print; SCALED = off a photograph with a know
 | Heights | 32 mm at the rear, 14 at the front, feet out | M/nappaimisto-takaa-johdon-lahto-01.webp; side view PENDING: request 101 | ESTIMATE |
 | Layout | US, 84 keys, typing block 14.5 key units wide: Backspace 1.5, Return 1 above and 1.75 below, both Shifts 2.25, space bar 8.5; green Command and front legends | M/naytto-n4001-edesta-04.jpg, the same, E/12, V/keyboard/nappaimisto-lahelta-yY47JNP4-54-08m40s.jpg | MEASURED (wording) |
 | Rear | Fixed cord in a ribbed boot under the logo, mini-DIN 8 for the mouse beside it | M/nappaimisto-takaa-johdon-lahto-01.webp, E/12 | SCALED |
+| Underside of the keyboard | Label 42 mm square, part 2231, serial strip empty | E/13; size from the serial's type being that of the mouse, place not seen in any photograph | MEASURED (wording), ESTIMATE size and place |
 | Mouse | 101 x 71 (59 at the cord) x 28 mm, two buttons, groove round the side, logo | E/14, E/15, V/mouse/hiiri-kylki-yY47JNP4-54-07m45s.jpg | SCALED; height ESTIMATE |
+| Underside of the mouse | Ring of the ball lid, ball, four sunk screws, two gliding strips, label with part 193, serial strip empty | E/15 | SCALED |
 
 ## Cords
 
@@ -86,6 +88,6 @@ MEASURED = a document or a readable print; SCALED = off a photograph with a know
 |---|---|---|---|
 | Video and sound | One 13W3 plug at the slab with two cords: to the display's 13W3 and to the Sound Box's DB-19, a choke on each | E/11, V/ports/johdot-kytkettyna-yY47JNP4-54-16m40s.jpg | SCALED |
 | 13W3 and DB-19 plugs | Moulded body with flange, four rings, collar, knurled thumbscrews, embossed cube | E/18, T/04, V/cables/13w3-pistoke-nastat-b-yY47JNP4-54-10m40s.jpg | SCALED; the DB-19 body follows the same pattern |
-| Keyboard cord | Coiled, straight at both ends, to the Sound Box | E/11, E/12, M/naytto-n4001-edesta-04.jpg | SCALED |
+| Keyboard cord | Coil about 17 mm across, round turns side by side that open towards the end, laid in a curve before the slab, the last turn running into the straight lead; to the Sound Box | E/11, E/12, E/16, M/naytto-n4001-edesta-04.jpg | SCALED |
 | Mini-DIN plugs | Round body, three rings | V/cables/nappaimiston-pistoke-yY47JNP4-54-09m05s.jpg, V/cables/hiiren-pistoke-yY47JNP4-54-07m55s.jpg | SCALED |
-| Mains cords | IEC C13 with stepped rings; both leave over the rear edge of the desk | E/11 | SCALED plug, ESTIMATE run |
+| Mains cords | IEC C13 with stepped rings; both end in a three-pin American plug lying on the desk | E/11 | SCALED plug at the machine, ESTIMATE run and wall plug |

@@ -3,21 +3,9 @@
   "id": "solaris",
   "images": [
     {
-      "commonsFile": "File:Sun SPARCstation 5.JPG",
-      "alt": "A Sun SPARCstation 5 desktop workstation, a white and grey compact pizza-box form factor",
-      "caption": "The SPARCstation 5, Sun's mainstream desktop workstation of the 1990s, in its characteristic low-profile chassis.",
-      "role": "photo"
-    },
-    {
-      "commonsFile": "File:SPARCStation (51332334771).jpg",
-      "alt": "A SPARCstation 5 on a museum display stand with its CRT monitor, keyboard, and mouse, the screen showing a text console",
-      "caption": "A SPARCstation in its working context, designed to deliver Unix workstation performance at a practical price.",
-      "role": "photo"
-    },
-    {
-      "commonsFile": "File:Sun SPARCstation IPX prototype.JPG",
-      "alt": "A prototype Sun SPARCstation IPX workstation in a stopgap lunchbox-style enclosure borrowed from its predecessor, the SPARCstation IPC, with a floppy drive slot and asset-tag stickers",
-      "caption": "A prototype SPARCstation IPX, Sun's entry-level SPARC workstation, housed in the lunchbox-style case originally built for the earlier SPARCstation IPC.",
+      "commonsFile": "File:Sun Ultra 20 Workstation (2005).jpeg",
+      "alt": "A silver Sun Ultra 20 tower with a perforated front panel on a cluttered office desk, beside a flat-panel monitor, a Sun keyboard and a Sun mouse",
+      "caption": "A Sun Ultra 20 running Solaris 10 on an office desk in 2005, the year both shipped.",
       "role": "photo"
     }
   ]

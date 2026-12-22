@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "android",
-  "era_year": 2008,
+  "era_year": 2018,
   "enabled": true,
   "build": {
     "rows": [
@@ -198,21 +198,21 @@
     "archetypeId": "touch-phone",
     "transport": "streamhost",
     "accentColor": "#3ddc84",
-    "eraLabel": "2008 · Android"
+    "eraLabel": "2018 · Android 9"
   },
   "museum": {
     "id": "android",
     "displayName": "Android",
-    "year": 2008,
+    "year": 2018,
     "lineage": "Linux (AOSP)",
-    "arch": "ARM / x86",
+    "arch": "x86_64",
     "ramMB": 2048,
-    "era": "2000s",
+    "era": "2010s",
     "accent": "#3ddc84",
     "eraSoftware": [
       "Launcher",
       "WebView",
-      "Dalvik/ART",
+      "ART",
       "Play-era apps"
     ],
     "periodBrowser": "Android Browser / Chrome",
@@ -221,7 +221,7 @@
       "Camera",
       "Messaging"
     ],
-    "blurb": "The pocket Linux that ate the world — the original touchscreen candybar."
+    "blurb": "The pocket Linux that ate the world, ten years on — Android 9 on the full-screen glass slab phones had become."
   },
   "emulator": {
     "family": "QEMU",
