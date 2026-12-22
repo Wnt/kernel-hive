@@ -138,6 +138,18 @@ def rating_pc(k):
     return end()
 
 
+def mouse_label(k):
+    """Type label under the mouse, 45 x 17.6 mm; the serial number is left blank."""
+    im, d, u, t, end = sheet(45, 17.6, k, (222, 222, 220))
+    word(art.ImageDraw.Draw(im), 4 * u, 1.7 * u, 2.7 * u, BLACK, (222, 222, 220))
+    for y, s, h in ((7.6, "NMS 1140/00", 2.3), (10.6, "8622 521 40009", 2.3), (13.5, "No. 00751", 2.3), (16.0, "Made in Taiwan/Fabrique en Taiwan", 1.7)):
+        t(4, y, s, h, "med")
+    out = end().convert("RGBA")
+    mark = shield(3.4, k, BLACK)
+    out.alpha_composite(mark, (round(38 * k), round(1.8 * k)))
+    return out
+
+
 # --- keycaps ---------------------------------------------------------------------
 
 PPM = 11.0
@@ -188,9 +200,9 @@ def prints(a):
     k = 16
     put("philips", wordmark(5.7, k, PALE), k)
     put("philips_kb", wordmark(5.2, k, PALE), k)
-    put("philips_mouse", wordmark(3.2, 24, PALE), 24)
+    put("philips_mouse", wordmark(4.0, 16, PALE), 16)
     put("msx2", msx(24, PALE), 24)
-    put("msx_mouse", msx(28, PALE, 8.0, False), 28)
+    put("msx_mouse", msx(20, PALE, 10.2, False), 20)
     put("shield", shield(8.2, 28, PALE), 28)
     put("jigsaw", jigsaw(10.4, 24, ORANGE), 24)
     put("newmedia", newmedia(34.2, 24, ORANGE), 24)
@@ -223,13 +235,14 @@ def prints(a):
     put("r_bracket", drawn(33.0, 1.8, k, PALE, lambda d, u: d.line([(0.25 * u, 1.8 * u), (0.25 * u, 0.25 * u), (32.75 * u, 0.25 * u), (32.75 * u, 1.8 * u)],
                                                                    fill=255, width=round(0.36 * u))), k)  # fmt: skip
     put("rating_pc", rating_pc(13), 13)
+    put("mouse_label", mouse_label(12), 12)
     def pierced(d, u):  # one field of the bottom sheet's perforation
         for r in range(10):
             for i in range(9 if r % 2 else 8):
                 x, y = 2 + 8.1 * i + (0 if r % 2 else 4.05), 2 + 4.05 * r
                 d.ellipse(((x - 1.9) * u, (y - 1.6) * u, (x + 1.9) * u, (y + 1.6) * u), fill=255)
 
-    put("pierced", drawn(68.8, 40.5, 9, (9, 9, 10), pierced), 9)
+    put("pierced", drawn(68.8, 40.5, 7, (9, 9, 10), pierced), 7)
     for n in "12":  # embossed, in a thin embossed box
         pic = art.Image.new("RGBA", (20 * 16, 7 * 16), (*PALE, 0))
         t = words([[("reg", f"SLOT  {n}")]], 2.8, 16, PALE, 15.6)

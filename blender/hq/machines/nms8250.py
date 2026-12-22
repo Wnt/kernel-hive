@@ -5,12 +5,13 @@ nms8250.sources.md; the case is in nms8250_case.py, connectors and leads in nms8
 keyboard and mouse in nms8250_keys.py, the monitor in philips_cm8833.py, prints in *_art.py.
 
 How the case opens:
-  1. five screws come out of the rear flange (they stay in the model with the cover).
-  2. panel_cover, one bent sheet of top, sides and rear flange with the cartridge slot frame,
-     goes straight up, 200 mm. (Its lower edges are turned in under the case, so the real sheet
-     may have to be sprung or slid back first: request 157.)
-The plastic front with drive, buttons and strip, the bottom tray and the black connector panel
-stay. The room for the boards is bay "computer".
+  1. five screws come out of the rear flange and two from the tongues under the rear half (they
+     stay in the model with the cover).
+  2. panel_cover, one bent sheet of top, sides and rear flange with the frames of the cartridge
+     slots, slides back, 350 mm: the tongues under the case do not let it go straight up.
+The plastic front with drive, buttons and strip, the plated chassis with its full-height sides,
+the bar over the drives and the slot guides, and the black connector panel stay. The room for
+the boards is bay "computer", up to the bar.
 """
 
 import geo
@@ -30,7 +31,7 @@ try:
 except ImportError:
     bmesh = bpy = Matrix = None
 
-AT_PC, AT_KB, AT_MOUSE = (0, -165, 10), (-14, -392, 1.2), (252, -372, 0.4)
+AT_PC, AT_KB, AT_MOUSE = (0, -165, 10), (-14, -392, 1.2), (252, -376, 0.6)
 AT_MON = (0, -156, AT_PC[2] + case.H + 1.6)
 
 
@@ -99,8 +100,8 @@ def build(a, arts):
         "glass": glass, "ground": paint(m["front"]), "far": far, "far_size": 2048, "noao": ("cables",),
         "ao_size": {"keyboard": (2048, 1024), "computer": (2048, 2048), "monitor": (2048, 2048), "mouse": (512, 512)},
         "planar": {"keyboard": ("key",)},
-        "panels": {"panel_cover": {"of": "computer", "parts": top, "pivot": (x, y + case.D, z + 60), "move": (0, 0, 200), "order": 1}},
-        "bays": {"computer": ((x - 180, y + 36, z + 6), (x + 172, y + 316, z + 72))},
+        "panels": {"panel_cover": {"of": "computer", "parts": top, "pivot": (x, y + case.D, z + 60), "move": (0, 350, 0), "order": 1}},
+        "bays": {"computer": ((x - 180, y + 36, z + 6), (x + 172, y + 316, z + 67))},
     }  # fmt: skip
 
 

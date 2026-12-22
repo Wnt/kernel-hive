@@ -204,19 +204,19 @@ def leads(m, pc, mon, kb, mouse):
     x, y, z = pc[0] + KEYS[0], pc[1] + FACE - 1.4, pc[2] + KEYS[1]
     out += key_plug(m, x, z, y)
     path = [(x, y + 37, z), (x, y + 48, z), (x - 4, y + 60, z - 8), (x - 16, y + 62, 4), (x - 30, y + 40, 3), (x - 56, y - 70, 3), (x - 72, y - 165, 3), (x - 122, y - 250, 3),
-            (x - 143, pc[1] - 4, 3), (kb[0] - 190, kb[1] + 194, 6), (kb[0] - 190, kb[1] + 184, 10), (kb[0] - 190, kb[1] + 176, 11)]  # fmt: skip
+            (x - 143, pc[1] - 4, 3), (kb[0] - 173, kb[1] + 206, 3), (kb[0] - 172.6, kb[1] + 190, 4.2), (kb[0] - 172.6, kb[1] + 176, 7.6)]  # fmt: skip
     out.append(geo.tube("keylead", path, 2.7, m["cord"], 7, 3))
     # mouse in hand control 1
     x, z = pc[0] + MOUSE[0], pc[2] + MOUSE[1]
     y = pc[1] + FACE
-    st = [(16.2, 7.6, 1.8, -3), (16.2, 7.6, 1.8, 1.2), (30.6, 12.4, 2, 1.2), (30.6, 12.4, 2, 9), (23, 12.4, 3, 14), (20, 12, 3, 36), (12, 10, 4, 41)]
+    st = [(16.2, 7.6, 1.8, -3), (16.2, 7.6, 1.8, 1.2), (20.6, 11.4, 2, 1.2), (20.6, 11.4, 2, 3), (24.6, 12.6, 3, 15), (26.8, 13, 3.4, 24), (25.8, 13, 3.4, 30), (19.4, 12.6, 3.4, 36.5),
+          (14, 11.4, 3.4, 42), (13, 10.8, 3.2, 47), (14.4, 11, 3, 49), (14.4, 11, 3, 53), (12.4, 9.6, 3, 54)]  # moulded hood, narrow at the socket, waist before the cord
     out.append(ports.grip("mouseplug", st, m["black"], x, z))
-    out.append(geo.loft("boot", [cm.circle(x, z, q / 2, y + 41 + d, 9) for q, d in ports_relief(8, 4) if d >= 0], m["black"]))
-    out[-2].data.transform(cm._shift(0, y, 0))
+    out[-1].data.transform(cm._shift(0, y, 0))
     side = pc[0] + 190 + 30
     mx, my = mouse[0], mouse[1]
     path = [(x, y + 52, z), (x + 3, y + 66, z - 4), (x + 26, y + 84, 4), (side - 26, y + 60, 2.6), (side, y - 6, 2.6), (side + 4, y - 180, 2.6), (side + 14, y - 300, 2.6),
-            (mx - 4, my + 150, 2.6), (mx, my + 126, 6), (mx, my + 112, 12)]  # fmt: skip
+            (mx - 4, my + 160, 2.6), (mx, my + 140, 4.4), (mx, my + 124, 6.6)]  # fmt: skip
     out.append(geo.tube("mouselead", path, 2.1, m["cord"], 6, 3))
     # mains cords
     x, y, z = pc[0] + GLAND[0], pc[1] + FACE, pc[2] + GLAND[1]
