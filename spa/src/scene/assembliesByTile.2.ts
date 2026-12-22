@@ -128,8 +128,7 @@ export const ASSEMBLIES_BY_TILE_2 = {
   // silhouette, not a home micro and not a pizza box. towerE is the shortest
   // tower in the kit and the closest thing to a cube; crtE plus the wide Unix
   // keyboard and workstation mouse keep the signature distinct from gt40
-  // (towerE|crtE and nothing else) and from solaris/irix, which share crtE but
-  // sit on pizza-box bodies. The right long-term asset is a bespoke black cube.
+  // (towerE|crtE and nothing else). The right long-term asset is a bespoke black cube.
   nextstep: {
     kind: 'towerSetup', body: 'towerE', monitor: 'crtE',
     keyboard: 'keyboardH', mouse: 'paramMouseG',
@@ -141,7 +140,7 @@ export const ASSEMBLIES_BY_TILE_2 = {
   // home set (a Microvitec Cub), and this one was a £4,500 developer's tool, so
   // it gets crtE, the boxy office monitor. That keeps the signature distinct
   // from both Acorn siblings (riscos holds acornA3000|crtA and has a mouse) and
-  // from every crtE user (solaris pizzaBoxC, nextstep towerE). No keyboard and
+  // from every crtE user (hpuxvue pizzaBoxA, nextstep towerE). No keyboard and
   // no mouse for the same reason as bbcmicro: the keys are in the chassis and
   // the Model B had no pointing device or port for one.
   armeval: {
@@ -150,9 +149,8 @@ export const ASSEMBLIES_BY_TILE_2 = {
   // The second SGI Indy. It is the SAME machine as the irix station — the same
   // blue pizza-box, a different MIPS grade inside it — so it takes the same
   // pizzaBoxC body and the same SGI-flavoured wide keyboard and puck mouse
-  // that irix and solaris share. What has to keep the two Indys apart on the
-  // floor is the DESK: irix holds pizzaBoxC|compactA and solaris
-  // pizzaBoxC|crtE, so this one takes crtA, the boxy office monitor nothing
+  // that irix holds. What has to keep the two Indys apart on the floor is the
+  // DESK: irix holds pizzaBoxC|compactA, so this one takes crtA, the boxy office monitor nothing
   // has ever paired with a pizza box. The cooler blue tint in
   // machineIdentity.ts and the R4400 badge do the rest.
   indyr4400: {
@@ -163,8 +161,7 @@ export const ASSEMBLIES_BY_TILE_2 = {
   // a large landscape monochrome display, a wide keyboard whose left-hand column
   // carries the Level-V verb keys, and a two-button mouse. pizzaBox is the right
   // kind, and pizzaBoxD|crtD is a combination nothing else in the hall holds —
-  // deliberately distinct from solaris (pizzaBoxC|crtE) and from nt351
-  // (pizzaBoxD|crtC), which share one part each. keyboardE is the widest board
+  // deliberately distinct from sunos414 (pizzaBoxC|crtD), which shares the tube. keyboardE is the widest board
   // in the kit, which is what the Level-V column needs; paramMouseC keeps the
   // two-button silhouette away from the workstation mouse nextstep holds.
   // The one exhibit whose screen is TALLER than it is wide, which IS the
@@ -184,8 +181,7 @@ export const ASSEMBLIES_BY_TILE_2 = {
   // a large landscape monochrome display, a wide keyboard whose left-hand column
   // carries the Level-V verb keys, and a two-button mouse. pizzaBox is the right
   // kind, and pizzaBoxD|crtD is a combination nothing else in the hall holds —
-  // deliberately distinct from solaris (pizzaBoxC|crtE) and from nt351
-  // (pizzaBoxD|crtC), which share one part each. keyboardE is the widest board
+  // deliberately distinct from sunos414 (pizzaBoxC|crtD), which shares the tube. keyboardE is the widest board
   // in the kit, which is what the Level-V column needs; paramMouseC keeps the
   // two-button silhouette away from the workstation mouse nextstep holds.
   daybreak: {
@@ -226,10 +222,10 @@ export const ASSEMBLIES_BY_TILE_2 = {
     keyboard: 'keyboardH', mouse: 'paramMouseF',
   },
   // HP 9000/778 (Visualize B160L): a low, wide desktop workstation — a pizza
-  // box, like solaris and irix, but HP's box was the broad flat one, so it takes
+  // box, like sunos414 and irix, but HP's box was the broad flat one, so it takes
   // pizzaBoxA. crtE is the big workstation tube (the station runs the 1280x1024
   // ceiling of the Artist framebuffer). pizzaBoxA|crtE is a pair nothing else
-  // in the hall holds: solaris is pizzaBoxC|crtE, the other pizzaBoxA users sit
+  // in the hall holds: the other pizzaBoxA users sit
   // under crtD and homeCrtA. keyboardH/paramMouseG is the shared Unix
   // workstation set — HP's HIL keyboard and three-button mouse read the same.
   hpuxvue: {
@@ -248,10 +244,9 @@ export const ASSEMBLIES_BY_TILE_2 = {
     kind: 'pizzaBox', body: 'pizzaBoxA', monitor: 'lcdA',
     keyboard: 'keyboardH', mouse: 'paramMouseG',
   },
-  // sunos414: SPARCstation 5 — Sun's 1994 pizza box, the same slab family as
-  // the solaris station (pizzaBoxC) with the shared Unix Type-5 keyboard and
-  // three-button mouse. What separates the two Suns is the tube: solaris sits
-  // under the 20-inch crtE, while the SS5 era's desk monitor was the small
+  // sunos414: SPARCstation 5 — Sun's 1994 pizza box (pizzaBoxC) with the shared
+  // Unix Type-5 keyboard and three-button mouse. The other Sun, solaris, is a
+  // 2005 tower under a flat panel; the SS5 era's desk monitor was the small
   // 16-inch one (crtD, the shortest tube in the kit) — which is also the
   // honest match for the 1152x900 cg3 framebuffer this station runs.
   sunos414: {

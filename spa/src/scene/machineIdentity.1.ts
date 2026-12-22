@@ -53,8 +53,8 @@ export const EXHIBIT_IDENTITIES_1 = {
     badge: 'AMD64 LAB', spec: '5:4 LCD • 2006', kit: 'workstation',
   },
   solaris: {
-    caseTint: '#aaa69b', accentTint: '#6d6878', tintMix: 0.4,
-    badge: 'SPARC 5', spec: 'TYPE 5 • 1994', kit: 'workstation',
+    caseTint: '#b9bbbd', accentTint: '#6d6878', tintMix: 0.4,
+    badge: 'SUN ULTRA 20', spec: 'OPTERON • SOLARIS 10 • 2005', kit: 'workstation',
   },
   nt351: {
     caseTint: '#b6aa91', accentTint: '#656a6b', tintMix: 0.32,
