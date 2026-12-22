@@ -38,11 +38,14 @@ def mac128k(a, arts):
     f = mr.BACK - 6.9
     px, py, pz = spot(mr.MOUSE, f + 43, mr.ROW)
     qx, qy, qz = spot(mr.INLET[0], mr.BACK - 1.6 + 57, mr.INLET[1])
+    coil = apple.helix(path, 5.6, 58, 17)
+    lead0 = [coil[0] + (coil[0] - coil[1]) * 2, coil[0]]  # the straight ends run on from the winding
+    lead1 = [coil[-1], coil[-1] + (coil[-1] - coil[-2]) * 2]
     cables = [
-        apple.coil("coil", path, 5.6, 2.1, 58, m["cable"], 7, 14),
-        geo.tube("kc0", [(kx, ky + 7, 14.4), (kx, ky + 13, 14), (kx - 6, ky + 19, 12), (kx - 9, ky + 24, 10)], 2.1, m["cable"], 8, 8),
-        geo.tube("kc1", [(jx - 7, ky + 54, 14), (jx - 1, ky + 62, 18), (jx, jy - 14, 26), (jx, jy - 6, 27.4)], 2.1, m["cable"], 8, 8),
-        *mr.phone_plug(m, kx, 12.6, ky), *mr.phone_plug(m, jx, jz, jy, -1),
+        geo.tube("coil", coil, 2.1, m["cable"], 7, 1),
+        *mr.flat_cord("kc0", [(kx, ky + 3, 15), (kx, ky + 9, 15), (kx, ky + 15, 14), *lead0], m["cable"]),
+        *mr.flat_cord("kc1", [*lead1, (jx, jy - 16, 26.5), (jx, jy - 9, 28.2), (jx, jy - 3, 28.2)], m["cable"]),
+        *mr.phone_plug(m, arts, kx, 12.6, ky), *mr.phone_plug(m, arts, jx, jz, jy, -1),
         *rear(mr.mouse_plug(m, arts, mr.MOUSE, mr.ROW, f)),
         geo.tube("mc", [(px, py, pz), (px, py + 14, pz - 3), (px + 14, py + 40, 6), (px + 80, py + 48, 2.6), (166, 190, 2.4), (184, 60, 2.4),
                         (172, -20, 2.4), (215, -70, 2.4), (226, -100, 7), (MOUSE[0] + 7.6, MOUSE[1] + 72, 13.5), (MOUSE[0] + 6.6, MOUSE[1] + 62, 14)],

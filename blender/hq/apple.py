@@ -318,8 +318,8 @@ def mouse(m, arts):
     return parts
 
 
-def coil(name, pts, big, wire, turns, mat, n=6, per=12):
-    """Coiled cord: a helix wound round the smooth path through pts."""
+def helix(pts, big, turns, per=12):
+    """Points of a coiled cord wound round the smooth path through pts."""
     path = []
     p = [geo.Vector(q) for q in pts]
     p = [p[0] * 2 - p[1], *p, p[-1] * 2 - p[-2]]
@@ -345,4 +345,4 @@ def coil(name, pts, big, wire, turns, mat, n=6, per=12):
         v = u.cross(t)
         a = 2 * math.pi * i / per
         out.append(q + u * big * math.cos(a) + v * big * math.sin(a))
-    return geo.tube(name, out, wire, mat, n, 1)
+    return out

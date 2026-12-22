@@ -12,9 +12,10 @@ Sources. Photo numbers are the project's reference folder (sellers' pictures, no
   mains inlet, on end        267830255797/10 and 287770267098/16; plug and cord 840206667529/08
   mouse plug                 840206667529/08: ribs, square mouse mark, long thumbscrews. One of the two caps is
                              missing in the photo; the model has both.
+  coiled cord and its plugs  820104052333/18-19: clear 4-way plugs, gilt contacts, flat grooved straight ends
   keyboard's rear socket     257628160266/11: grey 4-way socket, cable clamp slot, chain and Macintosh marks
-ESTIMATED depths of the recesses; the clear plugs of the coiled cord and the socket under the front of the
-          case (same type as in the keyboard; no photo from straight ahead).
+ESTIMATED depths of the recesses; the socket under the front of the case (same type as in the
+          keyboard; no photo from straight ahead).
 """
 
 import math
@@ -27,7 +28,7 @@ from parts import mark
 BACK = 277.0  # the back is built upright at this depth, then leaned by apple.on_back
 SWATCH = {
     "black": "#17181c", "pale": "#d6cdb2", "rocker": "#8f897b", "brass": "#a98a52", "grey": "#4a4a4b",
-    "clear": "#b7b4a6", "cable": "#8f897c", "dark": "#151514",
+    "clear": "#cfd0c9", "cable": "#8f897c", "dark": "#151514",
 }  # fmt: skip
 MOUSE, DISK, PRINT, MODEM, AUDIO = 72.0, 27.9, -17.0, -54.1, -78.1
 ROW = 23.4
@@ -203,6 +204,9 @@ def prints(a, put):
     put("rating", rating())
     for n in ICONS:
         put("i_" + n, icon(n))
+    pane = art.Image.new("RGBA", (64, 64), (226, 228, 222, 235))  # clear plastic: bright edges, thin middle
+    pane.paste((214, 217, 212, 70), (5, 5, 59, 59))
+    put("clear", pane)
     pa = art.Atlas(1024, 512, (143, 137, 124, 255), 6)
     out = {}
     for n in (9, 19):
@@ -311,11 +315,30 @@ def phone_socket(m, x, z, y, s=1):
     return [geo.move(q, (x, y, z), (0, 0, 0 if s > 0 else 180)) for q in p]
 
 
-def phone_plug(m, x, z, y, s=1):
-    """Clear 4-way plug seated in `phone_socket`: what stays outside, with its latch tongue below."""
-    p = [geo.box("clear", (7.6, 7.6, 6.4), (0, 3.4, -1.3), m["clear"], 0.5, 2),
-         geo.prism("tongue", [(-0.5, -1.5), (6.6, -3.6), (6.6, -4.3), (-0.5, -2.6)], "x", -1.5, 1.5, m["clear"])]  # fmt: skip
+def phone_plug(m, arts, x, z, y, s=1):
+    """Clear 4-way plug seated in `phone_socket`, latch down. Cord, wires and contacts show through."""
+    w, h, y0, y1, zc = 7.7, 6.6, -6.6, 5.2, 1.9
+    ym, d, mid = (y0 + y1) / 2, y1 - y0, zc + 0.5
+    p = [geo.box("jacket", (4.9, 5.4, 2.5), (0, y1 - 2.7, mid - 1.25), m["cable"], 0.5, 1),
+         geo.box("strain", (3.4, 1.7, 0.5), (0, y1 - 3.4, mid + 1.25), m["clear"], 0)]  # fmt: skip
+    for i in range(4):
+        cx = (i - 1.5) * 1.02
+        p.append(geo.box("wire", (0.62, 5.2, 0.62), (cx, y0 + 3.9, mid - 0.31), m["pale"], 0))
+        p.append(geo.box("contact", (0.32, 3.2, 1.7), (cx, y0 + 2.2, zc + h / 2 - 1.9), m["brass"], 0))
+    for a, b, at, right, up in (
+        (w, d, (0, ym, zc + h / 2), (1, 0, 0), (0, 1, 0)), (w, d, (0, ym, zc - h / 2), (-1, 0, 0), (0, 1, 0)),
+        (d, h, (w / 2, ym, zc), (0, 1, 0), (0, 0, 1)), (d, h, (-w / 2, ym, zc), (0, -1, 0), (0, 0, 1)),
+        (w, h, (0, y1, zc), (-1, 0, 0), (0, 0, 1)),
+    ):  # fmt: skip
+        p.append(geo.decal("d_clear", a, b, at, right, up, m["decal"], arts["clear"][0]))
+    lo = zc - h / 2
+    p.append(geo.prism("latch", [(y0 + 1, lo), (y0 + 1, lo - 0.8), (y1 - 0.6, lo - 2.5), (y1 - 0.6, lo - 1.8)], "x", -1.6, 1.6, m["clear"]))
     return [geo.move(q, (x, y, z), (0, 0, 0 if s > 0 else 180)) for q in p]
+
+
+def flat_cord(name, pts, mat):
+    """The straight ends of the coiled cord: flat, with a groove along the middle."""
+    return [geo.tube(name, [(a + q * 1.15, b, c) for a, b, c in pts], 1.3, mat, 8, 8) for q in (-1, 1)]
 
 
 def mouse_plug(m, arts, x, z, y):
