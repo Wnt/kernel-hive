@@ -68,6 +68,12 @@ def route(corners, radius=1.0):
 def turned(kit, material, profile, x=0.0, z=0.0, start=0.0, end=math.tau, sx=1.0, sz=1.0, sides=80):
     """A profile of (radius, height) turned about the vertical axis at x, z. Written
     upwards on the outside of a solid, or inwards along a floor, it faces outwards."""
+    (r, y), (last, top) = profile[-2:]
+    if last == 0 and y == top and r > 0.5 and end - start == math.tau:
+        disc(kit, material, x, y, z, r * sx, r * sz, sides)
+        profile = profile[:-1]
+        if len(profile) == 1:
+            return
     count = max(3, math.ceil(sides * (end - start) / math.tau) + 1)
     a = np.linspace(start, end, count)
     ring = np.column_stack([np.sin(a) * sx, np.zeros(count), -np.cos(a) * sz])
@@ -78,6 +84,17 @@ def turned(kit, material, profile, x=0.0, z=0.0, start=0.0, end=math.tau, sx=1.0
     radii, heights = zip(*profile)
     kit.grid(material, rows, tuple(rows[0, middle] + out), plan=np.ptp(heights) < 0.03,
              small=max(radii) < 0.5 or lengths(np.array(profile))[-1] < 0.25)
+
+
+def disc(kit, material, x, y, z, rx, rz, sides):
+    """A flat round top. Its rows run straight across: rings that shrink to a point
+    would smear the shadows of what stands on it into rays. Its corners meet those
+    of a rim with as many sides, a multiple of four."""
+    count = sides // 2 + 1
+    a = np.linspace(-math.pi / 2, math.pi / 2, count)
+    rows = [np.column_stack([x + np.sin(a) * rx, np.full(count, y), z + np.cos(a) * rz * t])
+            for t in np.linspace(1, -1, 17)]
+    kit.grid(material, rows, "up", plan=True, sharp=2.5)
 
 
 def pipe(kit, material, line, r, sides=8):
@@ -403,11 +420,14 @@ def entrance_stop(z):
     return {"key": "entrance", "stand": [0.0, z], "yaw": 0.0, "look": [0.0, EYE, 0.0]}
 
 
+TALL = ("hpuxvue", "sunos414", "indyr4400", "solaris")  # one looks up a little more at these
+
+
 def exhibit(kit, helper, stops, key, x, z, turn=0.0, away=1.25):
     """A machine on a top 0.72 m high, and the place to look at it from."""
     helper.machine(kit, key, x, 0.72, z, turn)
     with kit.at(x, 0, z, turn):
-        stand, look = kit.place([(0, 0, away), (0, 0.72 + 0.2, 0)])
+        stand, look = kit.place([(0, 0, away), (0, 0.72 + (0.2 if key in TALL else 0.12), 0)])
         facing = kit.turn((0, 0, 1))
     stops.append({"key": key, "stand": [stand[0], stand[2]], "yaw": math.atan2(facing[0], facing[2]),
                   "look": look.tolist()})
@@ -629,6 +649,11 @@ def aula(kit, helper):
     # The floor, in rings round the pit; the outer ones carry the tunnels.
     rings = [PIT_R + 0.4, 6.5, 8.5, 10.5, 13, 16, 20.4]
     turned(kit, "mosaic", [(r, 0.0) for r in reversed(rings)], *PIT, sides=128)
+    # Dark covers over the floor behind the wall, or its daylight shows as a pale line inside.
+    for k in range(len(shell.seams)):
+        a = np.linspace(shell.seam(k, 0) + shell.doorway(k), shell.seam(k + 1, 0) - shell.doorway(k + 1), 25)
+        top = shell.point(k, a, shell.reach(0.3), -0.02)
+        kit.strip("dark", top, top * (1.12, 0, 1.12) - (0, 0.01, 0), "up")
     forecourt(kit)
     pit(kit)
 
@@ -666,7 +691,7 @@ def aula(kit, helper):
         with kit.at(x, 0.11, z, turn):
             mushroom(kit, "white", 0, 0, 0)
             exhibit(kit, helper, stops, key, 0, 0)
-            arc_lamp(kit, 0, 0, 0, side, 280)
+            arc_lamp(kit, 0, 0, 0, side, 110)
         obstacles.append([x, z, 0.95])
 
     # The name, on the pier between the two middle tunnels.
