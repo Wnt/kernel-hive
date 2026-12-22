@@ -323,6 +323,21 @@
     0.12,
     -0.1
    ]
+  ],
+  "ruutu": [
+   [
+    0.33,
+    0.56,
+    0.62
+   ],
+   [
+    -0.06,
+    0.335,
+    0.07
+   ],
+   36,
+   1400,
+   1100
   ]
  },
  "page": {
@@ -344,6 +359,10 @@
    [
     "Monitor",
     "399 × 409 × 450 mm, from the same guide. Shape of the back from a drawing in SGI's monitor guide. How the shell divides in depth and the depth of the stand are estimates."
+   ],
+   [
+    "Picture tube",
+    "The glass curves sideways only, as on a Trinitron tube, with a radius of 1300 mm: an estimate from photos taken at an angle."
    ],
    [
     "Keyboard",
