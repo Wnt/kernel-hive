@@ -665,9 +665,9 @@ def aula(kit, helper):
         turn = math.atan2(0 - x, 15.0 - z) * 0.8
         with kit.at(x, 0.11, z, turn):
             mushroom(kit, "white", 0, 0, 0)
-            exhibit(kit, helper, stops, key, 0, 0, away=1.6)
+            exhibit(kit, helper, stops, key, 0, 0)
             arc_lamp(kit, 0, 0, 0, side, 280)
-        obstacles.append([x, z, 1.5])
+        obstacles.append([x, z, 0.95])
 
     # The name, on the pier between the two middle tunnels.
     s = shell.reach(5.6)
@@ -795,7 +795,7 @@ def niche(kit, helper, stops, shell, k, key):
         kit.strip("white", row(*nose[0]), back + (0, 0.72, 0), "up")
         kit.grid("white", [row(*n) for n in nose], (0, 0.6, 9), crease=180, small=True)
         kit.strip("white", row(*nose[-1]), back + (0, 0.665, 0), "down")
-        exhibit(kit, helper, stops, key, 0, -0.08, away=1.4)
+        exhibit(kit, helper, stops, key, 0, -0.08, away=1.2)
         # The lamp hides behind the brow of the niche.
         kit.box("white", 0, 1.98, -0.2, 0.9, 0.05, 0.1, big=False)
         kit.box("lamp", 0, 1.972, -0.2, 0.84, 0.008, 0.06, skip="t", big=False)
@@ -840,7 +840,7 @@ def island(kit, helper, stops, keys):
     turned(kit, "white", [*stem, *rim])
     for i, key in enumerate(keys):  # the first one faces the door, the rest follow clockwise
         a = -math.tau * i / len(keys)
-        exhibit(kit, helper, stops, key, math.sin(a) * (r - 0.59), math.cos(a) * (r - 0.59), a, away=1.55)
+        exhibit(kit, helper, stops, key, math.sin(a) * (r - 0.59), math.cos(a) * (r - 0.59), a)
     turned(kit, "copper", [(r * 0.27, 0.72), (r * 0.27, 0.728), (r * 0.22, 0.728)])
     return r
 
@@ -926,7 +926,7 @@ def room(kit, helper, era=2):
         "sky": (1.6, 1.85, 2.15),
         "exposure": -0.15, "screens": 1.3, "background": "#dfe8ef",
         "place": {"pos": (radial(k) * (TUNNEL_END + WALL + threshold)).tolist(), "rotY": -k},
-        "walk": {"outline": room_outline(plan, threshold), "obstacles": [[0, 0, core + 0.4]], "stops": stops,
+        "walk": {"outline": room_outline(plan, threshold), "obstacles": [[0, 0, core + 0.35]], "stops": stops,
                  "door": [0, threshold]},
     }
 
