@@ -8,7 +8,7 @@ import math
 
 import geo
 from machines import gt40_art
-from machines.gt40_display import corners, head
+from machines.gt40_display import bare, corners, head, turned
 from parts import mark, wide
 
 BASE = 45.1  # underside of the console
@@ -82,7 +82,9 @@ def switches(m, body):
     for i, x in enumerate(BANKS):
         w = (CELL if i < 16 else 13.72 if i < 21 else 13.0) - 1.1
         pad = [P(*p) for p in ((29.2, 29.4), (31.4, 30.0), (37.2, 28.0), (45.8, 22.9), (46.0, 21.8), (44.6, 20.6), (31.0, 18.9), (29.2, 19.4))]
-        ob = geo.prism("paddle", pad, "x", x - w / 2, x + w / 2, m["sw"])
+        # narrower toward the lower end, so that a dark wedge shows between two of them
+        thin = (1, 1, 1, 0.84, 0.82, 0.82, 0.92, 1)
+        ob = geo.loft("paddle", [[geo.Vector((x + s * w / 2 * k, *p)) for p, k in zip(pad, thin, strict=True)] for s in (-1, 1)], m["sw"])
         geo.bevel(ob, 0.45, 1, 25)
         out.append(ob)
     return out
@@ -98,18 +100,18 @@ def prints(m, arts):
     out.append(on("funcs", 9.6, (BANKS[16] + BANKS[20]) / 2, cz(286) - 4.8))
     out.append(on("dep", 9.6, BANKS[21], cz(286) - 4.8))
     out.append(on("run", 2.2, BANKS[20], cz(196) - 7))
-    out.append(geo.cylinder("runled", 1.7, face((cz(222) - 6)) - 1.6, face((cz(222) - 6)) + 1, "y", m["led"], (BANKS[20], (cz(222) - 6)), 12, 0.7))
+    out.append(turned("runled", ((1.7, face(cz(222) - 6) + 1), (1.7, face(cz(222) - 6) - 0.9), (1.0, face(cz(222) - 6) - 1.6)), (BANKS[20], cz(222) - 6), m["led"], n=10))
     a = arts["gt40"][1]
     out.append(on("gt40", 24.0 / a, cx(1866) + 14.5, cz(203) - 6.6))
     lw, lh = gt40_art.LOCK
     out.append(on("lock", lh, LOCK[0] - 7.9 - lw / 2 - 1.0, LOCK[1]))
-    out.append(geo.cylinder("lock", 7.6, face(LOCK[1]) - 2.4, face(LOCK[1]) + 1, "y", m["knob"], LOCK, 28, 0.8))
+    out.append(geo.cylinder("lock", 7.6, face(LOCK[1]) - 2.4, face(LOCK[1]) + 1, "y", m["steel"], LOCK, 22, 0.8))
     out.append(geo.cylinder("lock", 5.0, face(LOCK[1]) - 3.2, face(LOCK[1]) - 1, "y", m["steel"], LOCK, 20, 0.5))
     # masthead on the sloping upper edge
-    h = 14.5
+    w, h = gt40_art.LABEL
     z = cz(95)
     y = -(32.4 + (84.6 - (z - BASE)) * 0.1557) - 0.15
-    out.append(mark(m, arts, "masthead", h, (cx(223) + 119, y, z + 1.0), (1, 0, 0), (0, 0.1538, 0.9881)))
+    out.append(mark(m, arts, "masthead", h, (37.5 - HALF + w / 2, y, z + 1.0), (1, 0, 0), (0, 0.1538, 0.9881)))
     return out + key(m)
 
 
@@ -163,14 +165,15 @@ def side(m, s):
     out.append(geo.prism("raill", [(q - s * 4, 33.6), (q - s * 9, 33.6), (q - s * 27, 7), (q - s * 19, 7), (q - s * 19, 9.5), (q - s * 22, 9.5)], "y", 80, REAR - 2, m["case"]))
     bend = [(x, z) for x, z in kick_outline(4) if x > 0]  # the same bend as the kick panel's end
     skirt = [(s * (x + 0.4), z) for x, z in bend] + [(s * (x - 3), z + 1.5) for x, z in reversed(bend)]
-    out.append(geo.prism("skirt", skirt, "y", -26, REAR - 6, m["black"]))
+    out.append(geo.prism("skirt", skirt, "y", -26, REAR - 6, m["ochre"]))
     return out
 
 
 def cabinet(m):
     """Front strip and kick panel, floor, top sheet and feet."""
-    out = [geo.box("strip", (2 * SIDE - 6.4, 22, 8.4), (0, -23.5, LOW), m["case"], 1.2, 2)]
-    ob = geo.prism("kick", kick_outline(7), "y", -30, -18, m["black"])
+    lip = [(-13, LOW), (-34.4, LOW), (-35.6, LOW + 1.0), (-35.6, LOW + 4.6), (-34.6, LOW + 5.8), (-15, LOW + 10.6), (-13, LOW + 10.6)]  # slopes to the front
+    out = [geo.prism("strip", lip, "x", 3.2 - SIDE, SIDE - 3.2, m["case"])]
+    ob = geo.prism("kick", kick_outline(7), "y", -30, -18, m["ochre"])
     geo.bevel(ob, 1.5, 2)
     out.append(ob)
     out.append(geo.box("bracket", (400, 22, 2.4), (0, -9.5, 6), m["black"], 0))  # carries strip and kick panel on the chassis
@@ -230,7 +233,7 @@ def chassis(m, arts):
     cxx, czz = rx(CORD[0]), rz(CORD[1])
     out.append(geo.cylinder("grip", 8.5, yb + 2, yb + 11, "y", m["dark"], (cxx, czz), 18, 1.2))
     z = rz(438)
-    out.append(geo.cylinder("breaker", 7.8, yb + 2, yb + 5, "y", m["steel"], (cxx, z), 6, 0.4))
+    out.append(geo.cylinder("breaker", 7.8, yb + 2, yb + 5, "y", m["steel"], (cxx, z), 6))
     out.append(geo.cylinder("breaker", 4.6, yb + 4, yb + 12, "y", m["tag"], (cxx, z), 18, 1.0))
     # clamp bar and the small serial connector under it
     out.append(geo.box("bar", (rx(735) - rx(865), 5, 3), ((rx(735) + rx(865)) / 2, yb + 3, rz(505)), m["steel"], 0.5, 1))
@@ -252,10 +255,10 @@ def far(m):
     prof = [P(*p) for p in ((0, 86.9), (31.5, 86.3), (35, 67.9), (27.5, 60), (31, 31), (31, 28), (45, 24.8), (28.6, 19), (26, 0), (0, 0))]
     out = [geo.prism("f", prof, "x", -HALF, HALF, c)]
     for s in (-1, 1):
-        out.append(geo.box("f", (5, REAR + 33, 98.8), (s * (SIDE - 2.5), (REAR - 33) / 2, LOW), c, 0))
+        out.append(bare(geo.box("f", (5, REAR + 33, 98.8), (s * (SIDE - 2.5), (REAR - 33) / 2, LOW), c, 0), (0, 0, -1), (0, 0, 1)))
         q = s * (SIDE - 4)
         out.append(geo.prism("f", [(q, LOW), (q - s * 4, LOW), (q - s * 21, KICK), (q - s * 17, KICK)], "y", -28, REAR - 4, c))
     out.append(geo.prism("f", [(-247, 42), (247, 42), (247, LOW), (241, 18), (232, 8), (218, KICK), (-218, KICK), (-232, 8), (-241, 18), (-247, LOW)], "y", -33, -10, c))
-    out.append(geo.box("f", (490, REAR + 5, 1.2), (0, REAR / 2, 131.6), c, 0))
-    out.append(geo.box("f", (BODY[0], BODY[1], 128), (0, BODY[1] / 2, 2), c, 0))
+    out.append(bare(geo.box("f", (2 * SIDE, REAR + 5, 1.2), (0, REAR / 2, 131.6), c, 0), (0, 0, -1), (0, -1, 0)))
+    out.append(bare(geo.box("f", (BODY[0], BODY[1], 128), (0, BODY[1] / 2, 2), c, 0), (0, 0, -1), (0, 0, 1), (0, -1, 0)))
     return out

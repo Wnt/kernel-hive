@@ -149,6 +149,12 @@ def opening(grow=0.0):
     return [(x + CX, z + CZ) for x, z in out]
 
 
+def ridge(grow):
+    """The step round the opening: as wide as `grow` at the sides and the top, under half of it at the bottom."""
+    k = (OPEN_H / 2 + 0.45 * grow) / (OPEN_H / 2 + grow)
+    return [(x, z if z > CZ else CZ + (z - CZ) * k) for x, z in opening(grow)]
+
+
 def cast(pts, angles):
     """The outline sampled where rays from the middle of the tube meet it, so that loops of any shape match."""
     out = []
@@ -170,20 +176,20 @@ def cast(pts, angles):
 def tray(grow=0.0):
     """Outline of the flat bottom of the dish; its right end holds the control panel."""
     g = grow
-    return corners([(-206 - g, 194 - g, 34 + g), (180 + g, 194 - g, 26 + g), (180 + g, 418 + g, 40 + g), (-206 - g, 418 + g, 46 + g)], 6)
+    return corners([(-206 - g, 194 - g, 16 + g), (180 + g, 194 - g, 13 + g), (180 + g, 418 + g, 40 + g), (-206 - g, 418 + g, 46 + g)], 6)
 
 
 def dish(ang, steps):
     """Wall of the dish from inside the rim to the flat floor, as loops. The bend is wide at the top and the sides and
-    tight only along the lower crease, the one line the front photo shows."""
-    rim, bend, hole = (cast(p, ang) for p in (section(WALL + 6.4), tray(), opening(3)))
+    tight along the lower crease and in the two diagonal creases that run from it to the corners of the cover."""
+    rim, bend, hole = (cast(p, ang) for p in (section(WALL + 6.4), tray(), ridge(10)))
     loops = [[] for _ in range(steps + 1)]
     for (ax, az), (bx, bz), (hx, hz) in zip(rim, bend, hole, strict=True):
         a = geo.Vector((ax, min(slope(az) + 2.0, FLOOR - 0.5), az))
         b, h = geo.Vector((bx, FLOOR, bz)), geo.Vector((hx, FLOOR, hz))
         t = max(0.0, min(1.0, (bz - 196) / 60))
         t = t * t * (3 - 2 * t)
-        out = 0.3 + 0.5 * t  # share of the wall taken by the bend
+        out = 0.2 + 0.6 * t  # share of the wall taken by the bend
         p0, p2 = b.lerp(a, out), b + (h - b) * min(0.85, 9 / max((h - b).length, 1e-3))
         for k in range(steps + 1):
             q = k / steps
@@ -217,9 +223,11 @@ def mask(m):
         loop(section(WALL + 4.6), rim(1.0)),
         loop(section(WALL + 6.4), rim(2.0)),
         *dish(ang, 5),
-        loop(opening(3), flat(FLOOR)),
-        loop(opening(2), flat(FLOOR + 0.7)),
-        loop(opening(1), flat(FLOOR + 2.6)),
+        loop(ridge(9), flat(FLOOR + 0.1)),
+        loop(ridge(7.6), flat(FLOOR + 1.0)),
+        loop(ridge(6.4), flat(FLOOR + 2.6)),
+        loop(opening(2.2), flat(FLOOR + 2.9)),
+        loop(opening(0.7), flat(FLOOR + 3.6)),
         loop(opening(0), flat(FLOOR + 5.0)),
         loop(opening(0), glass(1.5)),
         loop(opening(3), glass(4.0)),
@@ -248,7 +256,7 @@ def at(u, v):
 
 
 JACK = (14.6, 168.0)
-PEN = (49.5, 36.5, 171.0)  # x, upper and lower end of the barrel
+PEN = (49.5, 36.5, 171.0)  # x, upper and lower end of the barrel; it stands tip down
 PEN_R, PEN_Y = 3.9, PLATE - 14.0
 
 
@@ -258,17 +266,27 @@ def controls(m, arts):
         out.append(geo.box("rim", (4, 6, 204), (PX + 31 + s * 38, PLATE - 1, PZ - 195), m["mask"], 0))
         out.append(geo.box("rim", (80, 6, 4), (PX + 31, PLATE - 1, PZ - 95 + s * 100), m["mask"], 0))
     out.append(mark(m, arts, "control", 66.0, (PX + 31, PLATE - 0.2, PZ - 93), (0, 0, 1), (-1, 0, 0)))
+    # long fluted knob on a metal nut, its smooth front with a light index
     x, z = at(15.5, 59.4)
-    out.append(geo.cylinder("knob", 8.6, PLATE - 3, PLATE, "y", m["knob"], (x, z), 28, 0.6))
-    out.append(geo.cylinder("knob", 7.8, PLATE - 15, PLATE - 2, "y", m["knob"], (x, z), 28, 0.9))
-    out.append(geo.box("pointer", (1.0, 0.4, 6), (x, PLATE - 15.1, z - 7), m["ring"], 0))
-    x, z = at(14.0, 93.0)
-    out.append(geo.cylinder("lampnut", 4.8, PLATE - 2.4, PLATE, "y", m["dark"], (x, z), 6))
-    out.append(geo.cylinder("lamp", 3.4, PLATE - 7.5, PLATE - 1, "y", m["lens"], (x, z), 16, 1.6))
+    out.append(geo.cylinder("knobnut", 7.4, PLATE - 2.6, PLATE, "y", m["steel"], (x, z), 6, 0.3))
+    n = 44
+    turn = [(math.cos(2 * math.pi * i / n), math.sin(2 * math.pi * i / n)) for i in range(n)]
+
+    def ring(r, y, cut=0.0):
+        return [geo.Vector((x + (r - cut * (i % 2)) * c, y, z + (r - cut * (i % 2)) * s)) for i, (c, s) in enumerate(turn)]
+
+    y = PLATE - 3.2
+    out.append(geo.loft("knob", [ring(7.4, y, 0.8), ring(7.8, y - 13.5, 0.8), ring(7.3, y - 14.6), ring(6.4, y - 16.6), ring(5.2, y - 17.2)], m["knob"]))
+    out.append(geo.box("pointer", (1.0, 0.5, 6.2), (x, y - 17.3, z - 5.4), m["ring"], 0))
+    out.append(geo.cylinder("setscrew", 1.2, x - 7.9, x - 7, "x", m["steel"], (y - 4.5, z), 6))
+    # the lamp: a long red lens in a dark knurled ring
+    p = at(14.0, 93.0)
+    out.append(turned("lampnut", ((5.6, PLATE), (5.6, PLATE - 3.4), (4.6, PLATE - 4.0)), p, m["dark"], n=16))
+    out.append(turned("lamp", ((4.1, PLATE - 3), (4.1, PLATE - 10.2), (3.2, PLATE - 12.0), (1.6, PLATE - 12.6)), p, m["lens"], n=10))
     x, z = at(*JACK)
-    out.append(geo.cylinder("jacknut", 7.0, PLATE - 3.0, PLATE, "y", m["steel"], (x, z), 6, 0.4))
-    out.append(geo.cylinder("jack", 5.0, PLATE - 6.0, PLATE, "y", m["steel"], (x, z), 20, 0.4))
-    out.append(geo.cylinder("jackhole", 3.4, PLATE - 6.3, PLATE - 5, "y", m["void"], (x, z), 12))
+    out.append(geo.cylinder("jacknut", 7.6, PLATE - 2.4, PLATE, "y", m["steel"], (x, z), 6, 0.4))
+    out.append(geo.cylinder("jack", 5.6, PLATE - 4.6, PLATE, "y", m["steel"], (x, z), 20, 0.4))
+    out.append(geo.cylinder("jackhole", 3.4, PLATE - 4.9, PLATE - 4, "y", m["void"], (x, z), 12))
     # two-jawed spring clip
     x, z = at(49.5, 112.5)
     out.append(geo.box("clip", (18, 1.6, 21), (x, PLATE - 0.8, z - 10.5), m["black"], 0.3, 1))
@@ -281,20 +299,22 @@ def controls(m, arts):
 
 
 def pen(m):
+    """Tip down in the clip, its cord leaving at the top, as in the three photos of real machines."""
     x = PX + PEN[0]
     top, low = PZ - PEN[1], PZ - PEN[2]
     a = (x, PEN_Y)
+
+    def lathe(name, steps, mat, n):
+        return turned(name, steps, a, m[mat], "z", n)
+
     return [
-        geo.cylinder("pen", PEN_R, low, top, "z", m["steel"], a, 20, 0.5),
-        geo.cylinder("pentip", 2.0, top - 1, top + 0.25, "z", m["dark"], a, 12),
-        geo.cylinder("pencollar", PEN_R - 0.9, low - 2.6, low + 1, "z", m["dark"], a, 16),
-        geo.cylinder("pencollar", PEN_R + 0.3, low - 7.0, low - 2.6, "z", m["steel"], a, 16, 0.6),
-        geo.loft("penboot", [geo.xy(geo.rrect(2 * r, 2 * r, r * 0.99, 3, *a), q) for r, q in ((3.0, low - 7), (2.4, low - 11), (1.5, low - 17))],
-                 m["dark"]),
-    ]  # fmt: skip
+        lathe("pen", ((2.6, low - 0.6), (PEN_R, low + 0.8), (PEN_R, top - 5.0), (PEN_R - 0.25, top - 4.7), (PEN_R - 0.25, top - 4.2), (PEN_R, top - 3.9), (PEN_R, top - 0.5), (PEN_R - 0.6, top)), "steel", 18),
+        geo.cylinder("pentip", 2.3, low - 3.4, low, "z", m["dark"], a, 14),
+        lathe("penboot", ((2.5, top - 1), (2.4, top + 14), (1.9, top + 27), (1.6, top + 27.6)), "sleeve", 10),
+    ]
 
 
-PEN_END = (PX + PEN[0], PEN_Y, PZ - PEN[2] - 16)
+PEN_END = (PX + PEN[0], PEN_Y, PZ - PEN[1] + 27)
 JACK_AT = (PX + JACK[0], PLATE, PZ - JACK[1])
 
 # --- rear of the monitor: u, v are pixels of drawing sheet 34 (0.219 mm each), seen from behind -------------
@@ -347,7 +367,7 @@ def ribbon(m, arts, u, v, w, art_name):
 
 def fuse(m, u, v):
     p = (U(u), V(v))
-    return [geo.cylinder("fusenut", 8.8, RY, RY + 2.4, "y", m["dark"], p, 6, 0.3),
+    return [geo.cylinder("fusenut", 8.8, RY, RY + 2.4, "y", m["dark"], p, 6),
             geo.cylinder("fuse", 6.4, RY + 2, RY + 15, "y", m["dark"], p, 18, 1.0),
             geo.box("fuseslot", (8, 0.5, 1.4), (p[0], RY + 14.8, p[1] - 0.7), m["void"], 0)]  # fmt: skip
 
@@ -373,11 +393,11 @@ def rear(m, arts):
     for u, v in ((145, 210), (571, 210), (145, 598), (571, 598), (1457, 1213), (1873, 1217)):
         out += screw(m, u, v)
     for u, v in ((1628, 632), (1785, 632), (1628, 808), (1785, 808)):  # flush rivets, hardly seen
-        out.append(turned("rivet", ((3.5, RY - 0.2), (3.5, RY + 0.25), (3.0, RY + 0.4)), (U(u), V(v)), m["alu"], n=14))
+        out.append(turned("rivet", ((3.5, RY - 0.2), (3.5, RY + 0.25), (3.0, RY + 0.4)), (U(u), V(v)), m["alu"], n=10))
     out += screw(m, OUT_U, 496, 4.8)
     for v in (636, 838):
         p = (U(OUT_U), V(v))
-        out.append(turned("outlet", ((18, y1), (18, y1 + 4.3), (17.3, y1 + 5), (15.4, y1 + 5), (14.8, y1 + 4.6)), p, m["bake"], n=36))
+        out.append(turned("outlet", ((18, y1), (18, y1 + 4.3), (17.3, y1 + 5), (15.4, y1 + 5), (14.8, y1 + 4.6)), p, m["bake"], n=22))
         out.append(mark(m, arts, "socket", 22, (p[0], y1 + 4.75, p[1]), *BACK))
         for s in (-1, 1):
             out.append(geo.box("ear", (12, 1.5, 9), (p[0] + s * 21, y1 + 0.75, p[1] - 4.5), m["steel"], 0.6, 1))
@@ -421,12 +441,32 @@ def rear(m, arts):
     return out
 
 
+FAR_BACK = 330.0
+
+
+def bare(ob, *dirs, only=None):
+    """Drops the faces that look along `dirs` and that nobody can see: they would only take room from the far texture."""
+    bm = geo.bmesh.new()
+    bm.from_mesh(ob.data)
+    if only:
+        gone = [f for f in bm.faces if f.normal.dot(geo.Vector(only)) < 0.9]
+    else:
+        gone = [f for f in bm.faces if any(f.normal.dot(geo.Vector(d)) > 0.99 for d in dirs)]
+    geo.bmesh.ops.delete(bm, geom=gone, context="FACES")
+    bm.to_mesh(ob.data)
+    bm.free()
+    return ob
+
+
 def far(m):
     """Silhouette pieces for the far version."""
     c = m["case"]
     lip = WALL + 5
     ring = [[geo.Vector((x, (slope(z) if f else DEPTH - (z - Z0) * REAR_LEAN), z)) for x, z in section(d, 2)] for d, f in ((0, 1), (lip, 1), (WALL, 0), (0, 0))]
-    shell = geo.loft("f", ring, c, closed=True)
+    ring.insert(2, [geo.Vector((x, FAR_BACK, z)) for x, z in section(WALL, 2)])  # the skin inside runs only as far as a rear view can see
+    shell = geo.loft("f", [*ring[2:], *ring[:2]], c, cap0=False, cap1=False)
+    back = geo.prism("f", section(WALL, 2), "y", FAR_BACK - 1, FAR_BACK, c)
+    bare(back, only=(0, 1, 0))
     edge = opening()
     round_ = sorted(math.atan2(z - CZ, x - CX) for x, z in (*section(lip, 2), *edge))
     # keep the points that carry the round corners, thin out the straight runs
@@ -440,6 +480,9 @@ def far(m):
         a = math.atan2(z - CZ, x - CX)
         if min(abs(a - b) for b in ang) > 0.03:
             ang.append(a)
+    for x in (-206, 180):  # so must the two diagonal creases of the mask
+        a = math.atan2(196 - CZ, x - CX)
+        ang = [b for b in ang if abs(a - b) > 0.05] + [a]
     ang.sort()
     lips = [geo.Vector((x, slope(z) + 1.4, z)) for x, z in cast(section(lip, 3), ang)]
     walls = dish(ang, 2)
@@ -448,11 +491,11 @@ def far(m):
     if sum(p.normal.y * p.area for p in bowl.data.polygons) > 0:  # an open skin may face backwards, and the bake would then start inside the cover
         bowl.data.flip_normals()
     w, h, y0, y1, z0 = CHASSIS
-    out = [shell, bowl, geo.box("f", (w, y1 - y0 + 5, h), (0, (y0 + y1 + 5) / 2, z0), c, 0),
-           geo.box("f", (455, 535, 20), (0, 277, 133.6), c, 0)]  # fmt: skip
+    out = [shell, back, bowl, bare(geo.box("f", (w, y1 - FAR_BACK, h), (0, (FAR_BACK + y1) / 2, z0), c, 0), (0, -1, 0), (0, 0, -1)),
+           bare(geo.box("f", (455, 519, 20), (0, 269.5, 133.4), c, 0), (0, 0, 1), (0, 0, -1))]  # fmt: skip
     fan = ((U(967) + U(1527)) / 2, V(652))
-    out.append(turned("f", ((43, RY + 5), (32, RY + 19)), fan, c, n=8))
+    out.append(turned("f", ((43, RY + 5), (32, RY + 19)), fan, c, n=12))
     bx, bt, bw, bh, bd = BOX
-    out.append(geo.box("f", (bw, bd, bh), (bx, RY + bd / 2, bt - bh), c, 0))
-    out.append(geo.box("f", (9, 12, 142), (PX + PEN[0], PLATE - 11, PZ - 178), c, 0))
+    out.append(bare(geo.box("f", (bw, bd, bh), (bx, RY + bd / 2, bt - bh), c, 0), (0, -1, 0)))
+    out.append(bare(geo.box("f", (2 * PEN_R, 2 * PEN_R, 139), (PX + PEN[0], PEN_Y, PZ - 175), c, 0), (0, 1, 0)))
     return out

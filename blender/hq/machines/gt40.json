@@ -1,6 +1,6 @@
 {
  "name": "DEC GT40",
- "screen": "spa/public/posters/gt40/desktop.webp",
+ "screen": "blender/hq/machines/gt40_screen.webp",
  "views": {
   "yleis": [
    [
@@ -523,6 +523,21 @@
    18,
    1500,
    900
+  ],
+  "ref_vg": [
+   [
+    0.62,
+    0.62,
+    1.45
+   ],
+   [
+    -0.08,
+    0.2,
+    0.0
+   ],
+   27,
+   1500,
+   1230
   ]
  },
  "page": {
@@ -547,7 +562,7 @@
    ],
    [
     "Estimates",
-    "Colours of the console and of its printing: every photo of a GT40 we found is black and white. The run of the mains cord and the ends of the cables."
+    "The exact shades of the colours, read from photos; the radius of the glass; the run of the mains cord and the ends of the cables."
    ]
   ],
   "cams": [

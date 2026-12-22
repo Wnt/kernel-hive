@@ -6,8 +6,12 @@ import math
 import art
 import keyboard as kb
 
-WHITE, INK, TILE = (232, 230, 222), (30, 30, 30), (132, 131, 126)
-CAP = (32, 32, 33)
+WHITE, INK = (232, 230, 222), (30, 30, 30)
+# read from the colour photos of 2026 (gt40.sources.md): gold print on black, olive-gold tiles
+GOLD, PALE, YELLOW = (184, 154, 34), (216, 200, 130), (206, 178, 16)
+TILE, TILE_HI = (108, 94, 14), (150, 128, 8)
+CREAM, COVER = (236, 227, 188), (226, 220, 203)  # the masthead's label; the case, for its corners
+CAP = (56, 57, 60)
 HELV = "Helvetica"
 U = kb.U
 TOPCUT = (6.4, 5.6)
@@ -20,6 +24,14 @@ def canvas(w, h, ppm, bg=(0, 0, 0, 0)):
 def word(s, cap, ppm, color, spec=HELV, squeeze=1.0):
     """A line of type whose capitals are `cap` mm high."""
     return art.text(s, spec, cap * ppm / 0.715, color, 2, squeeze)
+
+
+def fit(pic, w, ppm, slant=0.0):
+    """The picture cropped, made `w` mm wide and leaned over by `slant` (share of its height)."""
+    pic = pic.crop(pic.getbbox())
+    pic = pic.resize((round(w * ppm), pic.height), art.Image.LANCZOS)
+    d = round(pic.height * slant)
+    return pic.transform((pic.width + d, pic.height), art.Image.AFFINE, (1, slant, -d, 0, 1, 0), art.Image.BICUBIC) if d else pic
 
 
 def put(im, pic, x, y, ppm, anchor="l"):
@@ -47,10 +59,20 @@ GLYPH = {  # width, strokes
     "p": (1.0, [_O, [(0, 1), (0, -0.5)]]),
     "h": (0.9, [[(0, 0), (0, 1.5)], [*_arc(0.45, 0.55, 0.45, 180, 0), (0.9, 0)]]),
     "i": (0.0, [[(0, 0), (0, 1)], [(0, 1.32), (0, 1.36)]]),
-    "1": (0.3, [[(0.3, 0), (0.3, 1), (0.22, 0.8), (-0.06, 0.8)]]),
+    "1": (0.3, [[(0.3, 0), (0.3, 1), (0.04, 0.84)]]),
     "t": (0.62, [[(0.22, 1.42), (0.22, 0.22), *_arc(0.44, 0.22, 0.22, 180, 270), (0.62, 0)], [(0, 1.0), (0.6, 1.0)]]),
     "4": (1.0, [[(0.72, 0), (0.72, 1), (0.0, 0.28), (1.02, 0.28)]]),
     "0": (1.0, [_O]),
+    "l": (0.0, [[(0, 0), (0, 1.5)]]),
+    "q": (1.0, [_O, [(1, 1), (1, -0.5)]]),
+    "u": (0.86, [[(0, 1), *_arc(0.43, 0.43, 0.43, 180, 360), (0.86, 1)], [(0.86, 0), (0.86, 1)]]),
+    "n": (0.86, [[(0, 0), (0, 1)], [*_arc(0.43, 0.57, 0.43, 180, 0), (0.86, 0)]]),
+    "m": (1.4, [[(0, 0), (0, 1)], [*_arc(0.35, 0.65, 0.35, 180, 0), (0.7, 0)], [*_arc(1.05, 0.65, 0.35, 180, 0), (1.4, 0)]]),
+    "o": (1.0, [_O]),
+    "s": (0.6, [[*_arc(0.32, 0.74, 0.26, 40, 270), *_arc(0.28, 0.24, 0.24, 90, -140)]]),
+    "y": (0.8, [[(0, 1), (0.42, 0.05)], [(0.8, 1), (0.2, -0.5)]]),
+    ".": (0.0, [[(0, 0.45), (0, 0.5)]]),
+    " ": (0.3, []),
 }
 
 
@@ -86,20 +108,30 @@ GROUPS = ((0, 1), (1, 4), (4, 7), (7, 10), (10, 13), (13, 16))
 
 def grid(ppm=9.0):
     """ADDRESS/DATA: word, the row of dark lamp windows, the row of numbered cells."""
+    from PIL import ImageFilter
+
     im = canvas(GRID[0], GRID[1], ppm)
     d = art.ImageDraw.Draw(im)
     x0, t, m, b = 0.4, 4.4, 13.1, 22.4
     line = round(0.55 * ppm)
-    put(im, word("ADDRESS/DATA", 2.5, ppm, WHITE), GRID[0] / 2, 1.6, ppm, "c")
+    put(im, fit(word("ADDRESS/DATA", 2.3, ppm, GOLD), 27, ppm), GRID[0] / 2, 1.6, ppm, "c")
+    lit = art.Image.new("RGBA", im.size, (0, 0, 0, 0))
+    glow = art.ImageDraw.Draw(lit)
     for i in range(16):
         light = i in (1, 2, 3, 7, 8, 9, 13, 14, 15)
         x = x0 + i * PITCH * 0.995
         w = PITCH * 0.995
-        d.rectangle((x * ppm, m * ppm, (x + w) * ppm, b * ppm), fill=(*(TILE if light else (26, 26, 27)), 255), outline=(*WHITE, 255), width=2)
-        put(im, word(str(15 - i), 2.4, ppm, WHITE), x + w / 2, (m + b) / 2 - 0.4, ppm, "c")
+        d.rectangle((x * ppm, m * ppm, (x + w) * ppm, b * ppm), fill=(*(TILE if light else (17, 16, 17)), 255), outline=(*GOLD, 255), width=2)
+        put(im, word(str(15 - i), 2.4, ppm, PALE), x + w / 2, (m + b) / 2 - 0.4, ppm, "c")
+        # the smoked window with the lamp of this bit shining behind it
+        d.rectangle((x * ppm, t * ppm, (x + w) * ppm, m * ppm), fill=(40, 13, 10, 255))
+        for r, c in ((4.6, (74, 16, 11)), (3.3, (120, 20, 13)), (2.2, (186, 30, 18)), (1.2, (232, 62, 34))):
+            q, z = (x + w / 2) * ppm, (t + m) / 2 * ppm
+            glow.ellipse((q - r * 1.25 * ppm, z - r * 0.72 * ppm, q + r * 1.25 * ppm, z + r * 0.72 * ppm), fill=(*c, 255))
+    im.alpha_composite(lit.filter(ImageFilter.GaussianBlur(0.5 * ppm)))
     for a, c in GROUPS:
         w = PITCH * 0.995
-        d.rectangle(((x0 + a * w) * ppm, t * ppm, (x0 + c * w) * ppm, m * ppm), outline=(*WHITE, 255), width=line)
+        d.rectangle(((x0 + a * w) * ppm, t * ppm, (x0 + c * w) * ppm, m * ppm), outline=(*GOLD, 255), width=line)
     return im
 
 
@@ -111,17 +143,21 @@ def tiles(names, w, h=9.6, ppm=15):
     n = len(names)
     im = canvas(w * n, h, ppm)
     d = art.ImageDraw.Draw(im)
-    d.rounded_rectangle((0, 0, im.width - 1, im.height + 3 * ppm), 1.7 * ppm, fill=(*TILE, 255), outline=(*WHITE, 255), width=round(0.3 * ppm))
+    d.rounded_rectangle((0, 0, im.width - 1, im.height + 3 * ppm), 1.7 * ppm, fill=(*TILE, 255))
+    for i, s in enumerate(names):  # brighter than its neighbours in the front photo
+        if s.startswith("ENABLE"):
+            d.rectangle((i * w * ppm, 0, (i + 1) * w * ppm, im.height), fill=(*TILE_HI, 255))
+    d.rounded_rectangle((0, 0, im.width - 1, im.height + 3 * ppm), 1.7 * ppm, outline=(*GOLD, 255), width=round(0.45 * ppm))
     for i, s in enumerate(names):
         if i:
-            d.line((i * w * ppm, 0, i * w * ppm, im.height), fill=(*WHITE, 255), width=round(0.3 * ppm))
+            d.line((i * w * ppm, 0, i * w * ppm, im.height), fill=(*GOLD, 255), width=round(0.3 * ppm))
         rows = s.split("\n")
         split = s.startswith("ENABLE")
         for j, r in enumerate(rows):
             y = (2.6 + 4.6 * j) if split else 2.4 + 2.5 * j
-            put(im, word(r, 1.55, ppm, WHITE, squeeze=0.94), (i + 0.5) * w, y, ppm, "c")
+            put(im, word(r, 1.55, ppm, PALE, squeeze=0.94), (i + 0.5) * w, y, ppm, "c")
         if split:
-            d.line((i * w * ppm, 4.9 * ppm, (i + 1) * w * ppm, 4.9 * ppm), fill=(*WHITE, 255), width=round(0.25 * ppm))
+            d.line((i * w * ppm, 4.9 * ppm, (i + 1) * w * ppm, 4.9 * ppm), fill=(*GOLD, 255), width=round(0.25 * ppm))
     return im
 
 
@@ -134,27 +170,33 @@ def lock(ppm=15):
     w = round(0.45 * ppm)
 
     def ln(*p):
-        d.line([(x * ppm, y * ppm) for x, y in p], fill=(*WHITE, 255), width=w)
+        d.line([(x * ppm, y * ppm) for x, y in p], fill=(*GOLD, 255), width=w)
 
-    put(im, word("PANEL LOCK", 1.8, ppm, WHITE), 0.3, 2.0, ppm)
+    put(im, word("PANEL LOCK", 1.8, ppm, PALE), 0.3, 2.0, ppm)
     ln((22.0, 2.0), (24.9, 2.0), (24.9, 5.5))
-    put(im, word("POWER", 1.8, ppm, WHITE), 0.3, 11.2, ppm)
+    put(im, word("POWER", 1.8, ppm, PALE), 0.3, 11.2, ppm)
     ln((14.6, 11.2), (22.8, 11.2))
-    put(im, word("OFF", 1.8, ppm, WHITE), 0.3, 21.0, ppm)
+    put(im, word("OFF", 1.8, ppm, PALE), 0.3, 21.0, ppm)
     ln((8.6, 21.0), (24.9, 21.0), (24.9, 17.4))
     return im
 
 
-def masthead(ppm=9):
-    """decgraphic11 and a line of small type on the light upper edge. Inks: see gt40.sources.md (PENDING 160)."""
-    im = canvas(214, 14.5, ppm)
-    dark, pale, mid = (142, 128, 74), (214, 206, 172), (104, 96, 66)
-    pic = round_word("decgraphic11", 67.5, ppm, 0.2, 0.1, [dark] * 3 + [pale] * 7 + [mid] * 2)
-    im.alpha_composite(pic, (4 * ppm, 0))
-    small = "digital equipment corporation  maynard, massachusetts"
-    d, f = art.ImageDraw.Draw(im), art.font(HELV, 1.75 * ppm / 0.715)
-    for i, ch in enumerate(small):  # widely spaced: 131 mm in the photo
-        d.text(((77 + i * 131 / len(small)) * ppm, 7.6 * ppm), ch, font=f, fill=(176, 170, 150, 255), anchor="ms")
+LABEL = (229.5, 14.5)  # front photo in colour
+
+
+def masthead(ppm=8.5):
+    """The cream label on the light upper edge: thin rounded frame, decgraphic11, the maker's line in round small letters."""
+    w, h = LABEL
+    k = ppm * 2
+    im = canvas(w, h, k, (*COVER, 255))
+    d = art.ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, im.width - 1, im.height - 1), 2.6 * k, fill=(*CREAM, 255), outline=(150, 138, 84, 255), width=round(0.35 * k))
+    im = im.resize((round(w * ppm), round(h * ppm)), art.Image.LANCZOS)
+    olive, faint = (100, 90, 8), (190, 187, 170)
+    im.alpha_composite(round_word("decgraphic11", 71.0, ppm, 0.2, 0.1, [olive] * 3 + [faint] * 7 + [olive] * 2), (round(15.5 * ppm), round(0.1 * ppm)))
+    small = "digital equipment corporation . maynard massachusetts"
+    pic = round_word(small, 136.0, ppm, 0.15, 0.24, [(112, 98, 24)] * len(small))
+    im.alpha_composite(pic, (round(89.5 * ppm), round(5.4 * ppm)))
     return im
 
 
@@ -168,16 +210,16 @@ def control(ppm=10):
     k = ppm * 2
     im = canvas(*PANEL, k)
     d = art.ImageDraw.Draw(im)
-    d.rounded_rectangle((2 * k, 2 * k, 64 * k, 188 * k), 8.5 * k, outline=(*WHITE, 255), width=round(0.75 * k))
-    put(im, word("BRIGHTNESS", 2.3, k, WHITE), 4.0, 46.2, k)
+    d.rounded_rectangle((2 * k, 2 * k, 64 * k, 188 * k), 8.5 * k, outline=(*GOLD, 255), width=round(1.0 * k))
+    put(im, fit(word("BRIGHTNESS", 2.8, k, GOLD), 24.0, k, 0.16), 3.8, 45.9, k)
     cx, cy, r = 17.5, 61.4, 10.6
-    d.arc(((cx - r) * k, (cy - r) * k, (cx + r) * k, (cy + r) * k), 228, 300, fill=(*WHITE, 255), width=round(0.95 * k))
+    d.arc(((cx - r) * k, (cy - r) * k, (cx + r) * k, (cy + r) * k), 228, 300, fill=(*GOLD, 255), width=round(1.3 * k))
     a = math.radians(300)
     tx, ty = cx + (r - 0.45) * math.cos(a), cy + (r - 0.45) * math.sin(a)
     u, v = (-math.sin(a), math.cos(a)), (math.cos(a), math.sin(a))
-    d.polygon([((tx + u[0] * p + v[0] * q) * k, (ty + u[1] * p + v[1] * q) * k) for p, q in ((3.0, 0), (-0.2, 1.7), (-0.2, -1.7))], fill=(*WHITE, 255))
-    d.rectangle((17.1 * k, 70.6 * k, 17.9 * k, 76.0 * k), fill=(*WHITE, 255))
-    put(im, word("POWER OFF", 2.3, k, WHITE), 4.4, 80.4, k)
+    d.polygon([((tx + u[0] * p + v[0] * q) * k, (ty + u[1] * p + v[1] * q) * k) for p, q in ((3.0, 0), (-0.2, 1.7), (-0.2, -1.7))], fill=(*GOLD, 255))
+    d.rectangle((17.0 * k, 70.6 * k, 18.1 * k, 77.0 * k), fill=(*GOLD, 255))
+    put(im, fit(word("POWER OFF", 2.8, k, GOLD), 20.0, k, 0.16), 3.8, 80.4, k)
     return im.resize((round(PANEL[0] * ppm), round(PANEL[1] * ppm)), art.Image.LANCZOS)
 
 
@@ -358,14 +400,39 @@ def keytop(leg, w, h, ppm):
 
 
 SWATCH = {
-    "dark": (22, 22, 23), "void": (4, 4, 4), "cord": (24, 24, 25), "grey": (150, 149, 144), "ring": (196, 194, 186), "knob": (44, 44, 45),
-    "lens": (74, 14, 12), "led": (86, 16, 12), "bake": (30, 28, 27), "sw": (222, 217, 202), "green": (52, 92, 66), "brass": (176, 146, 78),
+    "dark": (22, 22, 23), "void": (4, 4, 4), "cord": (24, 24, 25), "grey": (150, 149, 144), "ring": (196, 194, 186), "knob": (24, 24, 25),
+    "lens": (206, 26, 20), "led": (214, 34, 22), "bake": (30, 28, 27), "sw": (222, 217, 202), "green": (52, 92, 66), "brass": (176, 146, 78),
     "red": (150, 40, 30), "tag": (214, 212, 204), "tab": (226, 223, 212), "wire": (166, 164, 156), "gap": (12, 12, 12),
-    "hood": (84, 83, 80),
+    "hood": (84, 83, 80), "ochre": (92, 74, 22), "sleeve": (18, 18, 19),
 }  # fmt: skip
 
 
+def lit_picture():
+    """gt40_screen.webp: the station's own Moonlander picture with its one-pixel lines drawn as thick and bright as the
+    beam of a real VR14 shows them in the photo of a running GT40. The mouse pointer is left out."""
+    import pathlib
+
+    from PIL import ImageChops, ImageFilter
+
+    here = pathlib.Path(__file__).resolve().parent
+    g = art.Image.open(here.parents[2] / "spa/public/posters/gt40/desktop.webp").convert("RGB").getchannel("G")
+    g.paste(0, (0, 0, 40, 40))
+    top = g.getextrema()[1]
+    g = g.point(lambda v: min(255, round(v * 255 / top)))
+    core = g.filter(ImageFilter.MaxFilter(7)).point(lambda v: min(255, round(v * 1.65)))
+    fine = g.filter(ImageFilter.MaxFilter(3))  # letters stay legible
+    for box in ((90, 212, 850, 246), (800, 300, 858, 330), (820, 596, 940, 819)):
+        core.paste(fine.crop(box), box[:2])
+    core = core.filter(ImageFilter.GaussianBlur(0.7))
+    halo = core.filter(ImageFilter.GaussianBlur(7))
+    lay = [core.point(lambda v, c=c: v * c // 255) for c in (20, 255, 84)]
+    soft = [halo.point(lambda v, c=c: min(255, v * c // 255)) for c in (3, 150, 48)]
+    pic = art.Image.merge("RGB", [ImageChops.add(a, b) for a, b in zip(lay, soft, strict=True)])
+    pic.save(here / "gt40_screen.webp", quality=92)
+
+
 def artwork(a):
+    lit_picture()
     out, pics = {}, {}
     at = art.Atlas(2048, 2560, pad=6)
 
@@ -377,8 +444,8 @@ def artwork(a):
     one("funcs", tiles(FUNCS, PITCH * 0.985))
     one("dep", tiles(("DEP",), 13.0))
     one("lock", lock())
-    one("gt40", round_word("gt40", 24.0, 24, 0.235, 0.3, [WHITE] * 4))
-    one("run", word("RUN", 1.8, 18, WHITE))
+    one("gt40", round_word("gt40", 24.0, 24, 0.235, 0.3, [YELLOW] * 4))
+    one("run", word("RUN", 1.8, 18, PALE))
     one("control", control().rotate(-90, expand=True))  # lies on its side: its top is at the right
     one("fan", honeycomb(110, 5))
     one("socket", socket())

@@ -10,7 +10,7 @@ card cage, the console screws to the front of the chassis on sheets 1 and 2 of t
   1. panel_right: side panel with its rails and skirt, pulled out sideways 110 mm, then 210 back and 30 up,
                   clear of the keyboard and its cord.
   2. panel_left:  the same on the other side, straight out, 160 mm.
-  3. panel_pen, panel_pencord: light pen with its cord and plug, straight forward, 260 mm, out of the console's way.
+  3. panel_pen, panel_pencord: light pen with its coiled cord and plug, straight forward, 260 mm.
   4. panel_console: the KY11-JC console with its switches, straight forward, 180 mm.
 Distances are ours. Bay: the whole chassis between floor, roof, front and rear plate.
 """
@@ -30,18 +30,20 @@ def materials(a):
     g = {"grain": a}
     m = {
         "case": pl.material("case", "#e2dccb", 0.55, normal=0.35, **g),
-        "mask": pl.material("mask", "#232325", 0.5, normal=1.1, **g),
+        "mask": pl.material("mask", "#17181c", 0.52, normal=0.3, **g),
         "black": pl.material("black", "#232324", 0.55, normal=0.6, **g),
-        "panel": pl.material("panel", "#131314", 0.6),
-        "kgrey": pl.material("kgrey", "#62615d", 0.6, normal=0.9, **g),
+        "panel": pl.material("panel", "#08090b", 0.6),
+        "kgrey": pl.material("kgrey", "#454645", 0.6, normal=0.7, **g),
         "alu": pl.material("alu", "#cbcac3", 0.45, 0.25),
         "steel": pl.material("steel", "#cfccc2", 0.3, 0.9),
         "key": pl.material("key", "#ffffff", 0.36, tex=f"{a}/gt40_keys.png"),
         "flat": pl.material("flat", "#ffffff", 0.45, tex=f"{a}/gt40_flat.png"),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/gt40_decals.png", blend=True),
-        "screen": pl.material("screen", "#16211c", 0.12),
-        "tube": pl.material("tube", "#1c2722", 0.14),
+        "screen": pl.material("screen", "#2c3127", 0.12),
+        "tube": pl.material("tube", "#2c3127", 0.13),
     }
+    for n, level in (("panel", 0.2), ("decal", 0.15), ("mask", 0.35)):  # matt inks and mouldings: no grey haze on black
+        m[n].node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = level
     for n, c in gt40_art.SWATCH.items():
         m[n] = pl.material(n, "#{:02x}{:02x}{:02x}".format(*c), 0.45)
     return m
@@ -77,7 +79,7 @@ def build(a, arts):
             "panel_right": {"of": "system", "parts": right, "pivot": (x + 250, y + 260, 84), "move": (110, 210, 30), "order": 1},
             "panel_left": {"of": "system", "parts": left, "pivot": (x - 250, y + 260, 84), "move": (-160, 0, 0), "order": 2},
             "panel_console": {"of": "system", "parts": console, "pivot": (x, y, 88), "move": (0, -180, 0), "order": 4},
-            # the pen, its plug and its cord, which hangs in front of the console, leave first
+            # the pen with its plug and cord leaves before the console
             "panel_pen": {"of": "display", "parts": pen, "pivot": (x + 152, y, 290), "move": (0, -260, 0), "order": 3},
             "panel_pencord": {"of": "cables", "parts": lead, "pivot": (x + 152, y, 100), "move": (0, -260, 0), "order": 3},
         },
