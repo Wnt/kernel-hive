@@ -30,6 +30,7 @@ These models are **not wired into the hall**: they are judged in a separate view
 - `machines.py` places the parts on the desk: `<id>_art(a)` returns the artwork rects and
   `<id>(a, arts)` the groups, glass, far silhouette and bake sizes. Copy `b160l`.
 - Add the id to `MACHINES` in `build.py`.
+- Done so far: `ss5`, `b160l`, `indy` (`indy.py`, `sgi*.py`), `mac128k` (`mac.py`, `apple*.py`).
 - Order that works: outer shells and front, `--quick` render, compare with the photo, then
   controls, legends, rear, cables. About 28 materials in five groups fits the 30 draws.
 
@@ -52,7 +53,8 @@ Model the closed machine so that this can be added later:
   `fill_<what>`, and is left out of the open version.
 - Drives, cards and connector panels get functions of their own around their own origin.
 
-The open version is a dict from a function registered in `OPENS` in `build.py`:
+The open version is a dict from `open_kit(a, arts)` in `machines/<id>.py`; `open_art(a)` there
+draws its artwork:
 
 | key | contents |
 |---|---|
@@ -149,18 +151,49 @@ Use the Blender kit. 3D Builds is useful for trying a shape, not for the finishe
 - Metal and see-through ink bake to black in the far version; `flat_colour` handles both.
 - See-through prints shade the surface under their own ink and blur the text;
   `_hide_prints` takes them out of the AO bake.
+- Raised or see-through prints used to leave boxes in the far version: `tint_ground` now looks
+  up the paint behind each print, and `fill_misses` spreads neighbouring paint into holes.
+- Speckled plastic carries its speck tile in the material (`speck=`), so the far version keeps
+  the mean colour. Give each colour of plastic its own tile.
+- The artwork stage runs in `python3`; set `HQ_PYTHON=<venv>/bin/python` when Pillow lives in
+  a venv, as on the Mac.
+- A thin "seam" sheet between two shells must not cross the tube or a slot: open it there, or
+  it shows as grey corners behind the glass.
+- Seller photos are taken from 40-60 cm. Something 45 mm further back looks 10 % narrower;
+  compare with a second direction before narrowing the part.
 - `fc-match` silently picks another font when Lato, Nimbus Sans or P052 is missing; look at
   the artwork PNGs in `<outdir>/<machine>-art/` first on a new computer.
 - Clouds on large flat covers, seen from behind at a low angle, came from a too strong roughness
   mottle (`art.grain`) and from AO sampling noise (`even_out`). Check that view on every machine.
 - `smart_project` can place islands outside the texture; pack them afterwards.
 
+- An open sheet (the monitor's grille) baked from its back side comes out black: check that
+  its faces look outward.
+- A cutter without a material leaves an empty slot that stops the bake; `geo.cut` now fills it.
+- A print that overlaps a hole hides the hole in the far version: keep the art's box clear of it.
+
+## Sun Ultra 20 (`ultra20`)
+
+For the Solaris 10 station; `ultra.py`, `ultra_art.py`. 49 919 triangles, 29 draws, 3.5 MB;
+far version 673 and the 2 of the screen. Nine look-and-fix rounds. A full build takes 35-60 s on the M5.
+
+- The monitor is the 24.1-inch X7197A (part 365-1423), one of the four displays Sun listed for
+  the machine. The 19-inch X7198A is 5:4 and would distort the station's 1280 x 800 picture.
+- The keyboard is the Type 7 with the UNIX layout (320-1367), the mouse its 371-0788, plugged
+  into the keyboard's hub. The Type 6 USB mouse was not supported on this machine.
+- Labels carry no serial numbers. Sources and estimates are in the docstring of `ultra.py`.
+- Photos show Sun's logo on the left side panel; one rendering has it on the right too, which
+  is not modelled.
+
 ## Next machines: sizes found
 
 | Machine | Height x width x depth | Source |
 |---|---|---|
 | HP Visualize B160L (`hpuxvue`), modelled as `b160l` | 116 x 445 x 452 mm | openpa.net, B132L/B160L/B180L page |
-| SGI Indy (`irix`, `indyr4400`) | 3 x 16 x 14 in | SGI Indy guide 1994, archive.org; whole inches only |
+| Macintosh 128K (`macsys1`), modelled as `mac128k` | 345 x 244 x 277 mm | everymac.com, Mac 128K specification |
+| Macintosh keyboard M0110 | 57 x 337 x 171 mm with its cord socket | Computer History Museum, 102672987 |
+| Macintosh mouse M0100 | 97 x 62 x 37 mm | Museums Victoria, item 1223787 |
+| SGI Indy (`irix`, `indyr4400`), modelled as `indy` | 3 x 16 x 14 in | SGI Indy guide 1994, archive.org; whole inches only |
 | SGI 20-inch monitor | 18.5 x 18.5 x 19.7 in | same guide |
 | SGI 17-inch monitor | 16.1 x 15.7 x 17.7 in | same guide |
 
@@ -168,3 +201,9 @@ B160L photos: Wikimedia Commons has the series `HP-HP9000-B180-Workstation NN.jp
 (CC BY-SA 3.0): the same case with its HP monitor, keyboard and mouse. Best views: 02, 38
 and 44 (desk set), 04 (grille and badge), 75 (case), 74 (rear), 54 and 61 (tower).
 Only the badge text differs from a B160L. More in `~/scene-v2-reference/hp-visualize-b160l/`.
+
+Indy photos on Wikimedia Commons: `SGI Indy CRT Keyboard Mouse.jpg` (desk set, CC BY-SA 3.0),
+`SGI indy front.jpg`, `SGI indy back.jpg`, `Silicon Graphics Indy.jpg`, `IndyCam (1993).jpg`.
+Macintosh photos there: `Apple Museum Prague Macintosh 128K 1984 1.jpg` (desk set, CC0) and
+`Macintosh 128K - Badge direct (3655727515).jpg` (rear badge, CC BY 2.0). Commons answers 429
+to quick downloads; fetch one file at a time.

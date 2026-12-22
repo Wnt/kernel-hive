@@ -59,7 +59,7 @@ def build(kit, a, path, quick=False):
     for p in kit["parts"]:
         for o in p.objs:
             if not o.name.startswith(("caps", "bits")):  # bits are small and already flat
-                geo.weigh(o)
+                geo.weigh([o])
             pl.grain_uv(o)
             pl.order_layers(o)
         obs[p.id] = geo.join(p.objs, p.id)
