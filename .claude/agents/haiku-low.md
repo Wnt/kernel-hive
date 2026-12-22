@@ -14,5 +14,5 @@ task to you. It keeps the decisions; you do exactly the work described.
    yours, stop and report the question instead of guessing.
 3. Run only the checks the brief names. Commit on your branch with the
    attribution line the brief gives. Push the branch as instructed.
-4. Report in ten lines: branch + commit, files touched, what you ran, what is
+4. Report: branch + commit, files touched, what you ran and its result, what is
    untested. No narrative.

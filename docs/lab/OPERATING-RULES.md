@@ -52,6 +52,10 @@ labhost) plus its own sandbox dir, build dir, staging slot and claim. Do ALL
 edits, builds and tests there — and fix problems at the right location **in your
 own stack**, never as a workaround on someone else's.
 
+A subagent whose job is repo-only edits (docs, rows, a script with tests) may work
+in Claude Code's built-in worktree (`isolation: worktree`) instead. Anything that
+builds, clones a guest or touches the box needs the full stack.
+
 **Every new task starts with `wt.sh new`, including a follow-up after `wt.sh rm`.**
 The shared clone (`/home/wnt/kernel-hive`, or wherever `here.sh` says "shared
 clone") holds NO uncommitted edits, ever: it is where merges land and nothing
@@ -74,14 +78,19 @@ Land from the sandbox: commit, `git push origin <name>`, then either the
 orchestrator merges, or you do `git fetch origin && git merge --ff-only origin/main`
 (or a `--no-ff` merge) in the sandbox and `git push origin HEAD:main`, then
 `scripts/dev/box-deploy.sh --apply`. `wt.sh gc` prunes merged sandboxes.
-`scripts/dev/stage.sh` previews a UI/registry change at `/staging/<session>/` on
-the live origin before it goes live.
+Only when the operator asks for a preview: `scripts/dev/stage.sh` shows a
+UI/registry change at `/staging/<session>/` on the live origin. Otherwise deploy live.
 
 ## 4. Never experiment on a live station
 
 Clone under `/data/vms/sandbox/` (`wt.sh new` does this for you), keep the SAME
 device set (`loadvm golden` requires it), and namespace every dir, VMID, socket
 and port so concurrent agents cannot collide.
+
+**The exception is move-fast mode while the operator follows along**: agents then
+work directly on the live station so the operator can watch at `/os/<id>`. The
+golden stays protected: recapture only through `checkpoint-guard` (§7), and keep a
+one-move rollback for everything else you change.
 
 ## 5. A new station: source your own media, land it host-native
 
@@ -97,7 +106,7 @@ read the facts, never copy its files, configs or argument strings.**
 The end state of every station is **host-native**: direct framebuffer capture and
 input forwarding, no kiosk. A Debian/trixie kiosk bridge is allowed only as a
 throwaway proof-of-concept while an emulator is still being proven; it is never
-what ships. The 28 surviving Tier-2 bridges are legacy to be converted, not a
+what ships. The surviving Tier-2 bridges are legacy to be converted, not a
 template to copy — [`../GUEST-TIERS.md`](../GUEST-TIERS.md),
 [`DEBRIDGE-CONVERSION-BRIEF.md`](DEBRIDGE-CONVERSION-BRIEF.md).
 

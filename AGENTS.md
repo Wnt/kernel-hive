@@ -1,7 +1,7 @@
 # Kernel Hive lab — operating rules
 
-Single-box Proxmox home-lab ("living computer museum"): 63 registry entries — 61
-`streamhost` stations + 2 posters. Rust daemon → React SPA. Repo
+Single-box Proxmox home-lab ("living computer museum"): `streamhost` stations plus
+2 posters, one file each in `registry/stations/`. Rust daemon → React SPA. Repo
 https://github.com/Wnt/kernel-hive is **public**; this dir is the git root.
 
 **Run `scripts/dev/here.sh` first, every session** — where you are, what is
@@ -27,11 +27,15 @@ arbitrary. Do not re-expand this file; put the detail there.
    `ssh lab`; loops call `ssh -n`. Other guests on this hardware belong to other
    projects — leave them alone.
 3. **Every task gets its own full stack**: `scripts/dev/wt.sh new <name>` (worktree
-   + sandbox + build + staging slot + claim). Fix problems in your own stack, never
+   + sandbox + build + staging slot + claim). A subagent doing repo-only edits may use
+   its built-in worktree; anything that builds, clones a guest or touches the box
+   needs `wt.sh new`. Fix problems in your own stack, never
    as a workaround in someone else's. The shared clone holds no uncommitted edits,
    ever — a hook refuses writes there. Operator's "use shared clone" lifts it
    (`touch .claude/shared-clone-ok`); "back to sandboxes" and `/clear` remove it.
-4. **Never experiment on a live station.** Clone under `/data/vms/sandbox/`, keep
+4. **Never experiment on a live station** — except in move-fast mode while the
+   operator follows along, and then `checkpoint-guard` (rule 6) still protects the
+   golden. Otherwise clone under `/data/vms/sandbox/`, keep
    the SAME device set (`loadvm golden` requires it), namespace every dir, VMID,
    socket and port.
 5. **Kill and mount through the guards** — `clone-guard`, `chroot-guard`. Never
@@ -56,13 +60,14 @@ arbitrary. Do not re-expand this file; put the detail there.
 12. **Match the subagent to the task; say which model ran.** Well-briefed
     mechanical work (rows, links, regenerate, copy a proven pattern) → `haiku-low`;
     bounded implementation from proven facts → `sonnet-low` / `sonnet`; keep
-    Opus/Fable for discovery, an unknown failure, correctness-critical proofs,
+    Opus/Fable for discovery, research, an unknown failure, driving a live guest,
+    golden recaptures, correctness-critical proofs,
     the museum's public voice, and any step where a wrong answer costs a retry.
     Both directions waste: a Fable agent renaming links, and a low-effort agent
     misreading a brief and returning work to redo. Defaults inherit the
     coordinator's model — choose deliberately, never by omission.
 13. **New work lands host-native** — direct framebuffer capture + input forwarding.
-    A trixie kiosk bridge is a throwaway PoC, never what ships; the 28 surviving
+    A trixie kiosk bridge is a throwaway PoC, never what ships; the surviving
     bridges are legacy to convert, not a template. Source your own install media
     and ROMs; the operator supplies Windows licensing only.
 
@@ -81,7 +86,7 @@ arbitrary. Do not re-expand this file; put the detail there.
 | Start a session | `scripts/dev/here.sh` — first, every time |
 | The reasoning behind a rule above | [`docs/lab/OPERATING-RULES.md`](docs/lab/OPERATING-RULES.md) |
 | Whose rig/claim is this | `ssh lab 'labctl who'` |
-| Preview a UI/registry change before it is live | `scripts/dev/stage.sh` → `/staging/<session>/` |
+| Preview a UI/registry change before it is live — only when the operator asks; otherwise deploy live | `scripts/dev/stage.sh` → `/staging/<session>/` |
 | Bring a deployed new station online (emit, binary, start, manifests, checks) | `scripts/dev/station-up.sh <id>` |
 | A bring-up step hangs or fails for an unknown reason | `scripts/dev/rig-clone.sh new <id> <theory>` per theory + `scripts/dev/fb-wait.py`; rule 14, [`OPERATING-RULES.md` §13](docs/lab/OPERATING-RULES.md#13-a-wall-is-raced-and-nothing-waits-on-a-guess) |
 | Publish a booted smoke guest at `/os/<id>` before it is a registry station | `scripts/dev/smoke-rig.sh <id> --like <station>` |

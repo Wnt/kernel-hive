@@ -1,6 +1,6 @@
 ---
 name: sonnet
-description: Worker — Claude Sonnet at default reasoning effort. For substantial, well-briefed implementation that carries real judgment on a KNOWN path (a bake-and-prove stream on a clone of a guest that already boots, a validator change with tests, a poster hero from real frames). Give it ONE self-contained task with acceptance criteria; it works in its own worktree and reports a branch, not a merge. Opus/Fable remain the right choice for discovery, an unknown failure, correctness-critical verification and prose in the museum's voice — cheaper is not free when the brief needs interpreting.
+description: Worker — Claude Sonnet at default reasoning effort. For substantial, well-briefed implementation that carries real judgment on a KNOWN path (a builder from a sibling, a validator change with tests, a poster hero from real frames). Give it ONE self-contained task with acceptance criteria; it works in its own worktree and reports a branch, not a merge. Opus/Fable remain the right choice for discovery, an unknown failure, driving a live guest, golden recaptures, correctness-critical verification and prose in the museum's voice — cheaper is not free when the brief needs interpreting.
 model: sonnet
 isolation: worktree
 ---
