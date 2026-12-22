@@ -76,10 +76,10 @@ if [ "$CAPTURE" = shm ]; then
   # golden gets baked and how an operator types into the guest without a
   # browser. Empty = not started, and the station works without it.
   if [ -n "${IRIS_CI_SOCK:-}" ]; then
-    exec "$BIN" --config "$CFG" --noaudio --no-window \
+    exec "$BIN" --config "$CFG" --no-window \
       --ci-socket "$IRIS_CI_SOCK"
   fi
-  exec "$BIN" --config "$CFG" --noaudio --no-window
+  exec "$BIN" --config "$CFG" --no-window
 fi
 
 DISP="${SH_X11_DISPLAY:?}"
