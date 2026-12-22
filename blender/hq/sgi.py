@@ -20,7 +20,7 @@ import art
 import geo
 import keyboard as kb
 import pipeline as pl
-import sun
+from parts import connector, mark
 
 INK = (28, 28, 32)
 W, D, H = 406.0, 356.0, 76.0
@@ -277,9 +277,6 @@ def materials(a):
         "key": pl.material("key", "#d6d2c5", 0.5, tex=f"{a}/at101.png"),
         "keymod": pl.material("keymod", "#9b9f9e", 0.5, tex=f"{a}/at101.png"),
     }
-
-
-mark = sun.mark
 
 
 def wide(m, arts, name, w, at, *axes):
@@ -610,7 +607,7 @@ def housing(m, arts):
     p.append(geo.box("rpan", (188, 2, 24), (0, yb, lo + 4), m["ridge"], 0.3, 1))
     p.append(geo.box("iec", (28, 6, 21), (72, yb + 3, lo + 5.5), m["black"], 1.5, 2))
     p.append(geo.box("iecin", (21, 6, 14), (72, yb + 3.5, lo + 9), m["dark"], 2, 2))
-    p += sun.connector(m, 10, lo + 16, 38, 10, yb + 2)
+    p += connector(m, 10, lo + 16, 38, 10, yb + 2)
     p.append(geo.cylinder("knob", 3.4, yb, yb + 5, "y", m["black"], (-62, lo + 16), 16))
     p.append(geo.box("plate", (104, 0.8, 30), (-22, y1 + 0.2, lo + 58), m["ivory"], 0.4, 1))
     return p
