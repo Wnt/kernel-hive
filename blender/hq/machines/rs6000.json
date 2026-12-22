@@ -524,7 +524,7 @@
  },
  "page": {
   "maker_year": "IBM, 1994",
-  "intro": "The desktop RS/6000 with a PowerPC 601 processor and PCI and ISA slots. IBM sold it for its AIX version of Unix.",
+  "intro": "The desktop RS/6000 with a PowerPC 601 processor and PCI and ISA slots. IBM sold it for its AIX version of Unix. The IBM G42 display beside it is a stand-in from 1997, not a documented monitor of this machine.",
   "dims": [
    [
     "System unit",
@@ -559,14 +559,14 @@
    [
     "Overview",
     [
-     0.42,
-     0.4,
-     0.85
+     0.552,
+     0.862,
+     1.859
     ],
     [
-     0,
-     0.05,
-     0
+     -0.226,
+     0.125,
+     0.017
     ]
    ],
    [
@@ -674,5 +674,17 @@
     ]
    ]
   ]
- }
+ },
+ "with": [
+  {
+   "model": "mon_g42",
+   "pos": [
+    -0.512,
+    0,
+    0.04
+   ],
+   "rotY": 0.2,
+   "screen": true
+  }
+ ]
 }
