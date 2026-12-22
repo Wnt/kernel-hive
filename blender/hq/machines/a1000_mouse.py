@@ -49,7 +49,7 @@ def ball(m):
     r, cy = 17.0, 42.0
     pts = [(r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a))) for a in range(0, 181, 15)]
     d = [(-r, 31), (-7, 31), (-5, 28.6), (5, 28.6), (7, 31), (r, 31)]
-    out = [geo.prism("mplate", [*pts, *d], "z", 0.75, 1.8, m["mouse"], 0.3, 1), geo.cylinder("mhole", 7.4, 0.68, 1.5, "z", m["joint"], (0, cy - 1), 20), geo.cylinder("mball", 5.6, 0.6, 1.5, "z", m["fan"], (0, cy - 1), 16)]
+    out = [geo.prism("mplate", [*pts, *d], "z", 0.75, 1.8, m["mouse"], 0.3, 1), geo.cylinder("mhole", 7.4, 0.68, 1.5, "z", m["joint"], (0, cy - 1), 20), geo.cylinder("mball", 5.6, 0.6, 1.5, "z", m["ball"], (0, cy - 1), 16)]
     for s in (-1, 1):
         out += [geo.box("mgrip", (4.4, 0.7, 0.5), (s * 11.6, cy + 5 - 1.7 * i, 0.45), m["line"], 0) for i in range(5)]
         out.append(geo.prism("marrow", [(s * 11.6 - 2.2, cy - 4), (s * 11.6, cy - 7), (s * 11.6 + 2.2, cy - 4)], "z", 0.45, 0.95, m["line"]))

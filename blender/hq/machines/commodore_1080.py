@@ -147,11 +147,11 @@ def body(m):
 
 
 def slats(m, y0, y1, half, z, n):
-    """Cross bars just under the surface of a row of slots: they cut each slot in short cells."""
+    """Cross bars 1.6 mm under the surface of a row of slots: they cut each slot in short cells."""
     out = []
     for i in range(n):
         y = y0 + (y1 - y0) * (i + 0.5) / n
-        bar = geo.box("slat", (2 * half, 3.0, 2.4), (0, y, z(y) - 3.0), m["case"], 0)
+        bar = geo.box("slat", (2 * half, 3.0, 2.4), (0, y, z(y) - 4.0), m["case"], 0)
         out.append(geo.move(bar, (0, 0, 0), (math.degrees(math.atan(z(y + 1) - z(y))), 0, 0), (0, y, z(y))))
     return out
 
@@ -244,6 +244,6 @@ def far(mat):
         p = [(-w / 2, z0), (0, z0), (w / 2, z0), (w / 2, z1), (0, z1), (-w / 2, z1)]
         return [Vector((x, y + (back if x else 0), z)) for x, z in p]
 
-    ring = geo.loft("f", [bent(273, CZ - 102.5, CZ + 102.5, 22.4, 15.6), bent(286, CZ - 106, CZ + 106, 1, 8), bent(W - 3, EDGE, H - 1, 0, BOW), bent(W, EDGE - 3, H, 3, BOW), bent(W, LOW, H, 21, 4), bent(W, LOW, H, RING, 0), bent(BW, LOW + 1, H - 2, RING + 1, 0), bent(BW, LOW + 1, H - 2, STEP, 0)], mat, False, True)
+    ring = geo.loft("f", [bent(269, CZ - 101, CZ + 101, 22.2, 15.4), bent(286, CZ - 106, CZ + 106, 1, 8), bent(W - 3, EDGE, H - 1, 0, BOW), bent(W, EDGE - 3, H, 3, BOW), bent(W, LOW, H, 21, 4), bent(W, LOW, H, RING, 0), bent(BW, LOW + 1, H - 2, RING + 1, 0), bent(BW, LOW + 1, H - 2, STEP, 0)], mat, False, True)
     return [ring, geo.loft("f", [slab(348, 11, 336, 6, STEP - 1, 1), slab(312, 12, 279, 6, BACK, 1)], mat),
             geo.loft("f", [slab(226, 106, 278, 6, BACK - 2, 1), slab(196, 119, 253, 6, D, 1)], mat), geo.box("f", (304, 240, 14), (0, 170, 0.4), mat, 0)]

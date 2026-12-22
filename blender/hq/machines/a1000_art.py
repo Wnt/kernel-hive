@@ -9,7 +9,7 @@ from machines import a1000_marks as marks
 SS = 3
 SWATCH = {"dark": "#17181a", "void": "#060607", "socket": "#3c3f44", "red": "#a32219", "white": "#dcdad2", "yellow": "#cfa81e", "gold": "#b39a5a",
           "rubber": "#33363b", "lamp": "#43161a", "cord": "#a29c90", "coil": "#c3bbaa", "black": "#1d1d1f", "button": "#a9a192", "joint": "#35302a",
-          "hood": "#b9b3a6", "line": "#a49d8f", "navy": "#27344f", "strip": "#cfc9ba", "fan": "#8d8a83", "green": "#d8dccb", "rim": "#6d675d", "peach": "#d6bd9c"}  # fmt: skip
+          "hood": "#b9b3a6", "line": "#a49d8f", "navy": "#27344f", "strip": "#cfc9ba", "fan": "#8d8a83", "green": "#d8dccb", "rim": "#6d675d", "peach": "#d6bd9c", "ball": "#d2d1cc"}  # fmt: skip
 INK = (38, 50, 78)
 WHITE, GREY = (203, 200, 192), (143, 140, 134)
 BOLD, SANS = "Helvetica:bold", "Helvetica"
