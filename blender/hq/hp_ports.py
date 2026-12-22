@@ -22,7 +22,6 @@ import math
 
 import art
 import geo
-import pipeline as pl
 import ports as pt
 from parts import mark
 
@@ -242,7 +241,10 @@ def badge(model, logo, k=24, w=71.0, h=10.2):
             y = base - cap + (0 if t == "V" else 0)
             im.alpha_composite(g, (round(x * q), round((y if t != "V" else base - cap) * q)))
         x += ww + 0.42
-    im.alpha_composite(mono(model, 2.35 * q, "Helvetica Neue:style=Light", (112, 142, 148), 13.4 * q), (round(50.4 * q), round(6.1 * q)))
+    im.alpha_composite(
+        mono(model, 2.35 * q, "Helvetica Neue:style=Light", (112, 142, 148), 13.4 * q),
+        (round(50.4 * q), round(6.1 * q)),
+    )
     return im.resize((round(w * k), round(h * k)), art.Image.LANCZOS)
 
 
@@ -368,7 +370,18 @@ HOLES = [
         (196.3, 50.7), (201.1, 47.9), (190.8, 48.1), (195.5, 45.2), (190.1, 42.5), (194.8, 39.7), (189.3, 36.9),
         (188.7, 31.5), (187.9, 26.1), (187.2, 20.7))),
 ]  # fmt: skip
-SLOTS = [(193, 106), (110, 105.6), (30, 105.5), (-138.7, 106), (169, 17.8), (124, 18), (78, 18), (40, 18), (-35.6, 17.4), (-169, 12.5)]
+SLOTS = [
+    (193, 106),
+    (110, 105.6),
+    (30, 105.5),
+    (-138.7, 106),
+    (169, 17.8),
+    (124, 18),
+    (78, 18),
+    (40, 18),
+    (-35.6, 17.4),
+    (-169, 12.5),
+]
 EDGE = [(205, 110.6), (205, 98), (214.6, 96.6), (212.6, 20), (193, 19.4), (190.6, 9), (-203, 8), (-203, 28.6),
         (-219.6, 30.4), (-219.6, 92), (-206.6, 92), (-206.6, 110.6)]  # fmt: skip
 
@@ -417,7 +430,11 @@ def dee(m, arts, x, z, y):
 def high_density(m, arts, name, x, z, y, w, outer):
     """SCSI socket: drawn shell with a keyed mouth and the contact comb inside."""
     h = 6.4
-    s = [(pt.dshape(outer, h + 4.2, 1.2), y - 0.5), (pt.dshape(outer, h + 4.2, 1.2), y + 4.4), (pt.dshape(outer - 1, h + 3.2, 1), y + 5)]
+    s = [
+        (pt.dshape(outer, h + 4.2, 1.2), y - 0.5),
+        (pt.dshape(outer, h + 4.2, 1.2), y + 4.4),
+        (pt.dshape(outer - 1, h + 3.2, 1), y + 5),
+    ]
     s += [(pt.dshape(w, h, 0.8), y + 5), (pt.dshape(w, h, 0.8), y + 1)]
     return [pt.turned("hdshell", s, m["steel"], x, z),
             pt.plate("hdface", pt.dshape(w, h, 0.8), x, z, y + 3.4, m["print"], arts[name][0], (w + 0.5, h + 0.2))]  # fmt: skip
@@ -439,12 +456,27 @@ def rear(m, arts):
     for x0, x1, z0, z1, deep in ((-58, 177, 22.6, 59.4, 17), (60.4, 194, 71.2, 88.6, 7), (-188.6, -86, 58, 101.6, 15),
                                  (-119.4, -86, 17.6, 58.5, 15)):  # fmt: skip
         _open(plate, Y, x0, x1, z0, z1)
-        _open(core, Y - deep / 2, x0 - 0.05, x1 + 0.05, z0 - 0.05, z1 + 0.05, deep + 0.01, m["rear"] if deep != 15 else None)
+        _open(
+            core,
+            Y - deep / 2,
+            x0 - 0.05,
+            x1 + 0.05,
+            z0 - 0.05,
+            z1 + 0.05,
+            deep + 0.01,
+            m["rear"] if deep != 15 else None,
+        )
     for x, z in SLOTS:
         _open(plate, Y, x - 3.1, x + 3.1, z - 1.6, z + 1.6, 12)
     _open(plate, Y, 122.6, 136.0, 98.4, 114, 12)  # notch for the upper thumbscrew's clip
     # room behind the network socket and the mains inlet
-    geo.cut(core, [geo.box("c", (15, 30, 13.5), (43.8, TRAY, 27.2), None, 0), geo.box("c", (18.8, 30, 26.6), (-104.6, Y - 15, 33), None, 0)])
+    geo.cut(
+        core,
+        [
+            geo.box("c", (15, 30, 13.5), (43.8, TRAY, 27.2), None, 0),
+            geo.box("c", (18.8, 30, 26.6), (-104.6, Y - 15, 33), None, 0),
+        ],
+    )
     holes = []
     for x, z, r in HOLES:
         holes.append(geo.prism("h", pt.circle(r, 10 if r > 2 else 8, x, z), "y", Y - 6, Y + 3, None))
@@ -459,7 +491,18 @@ def rear(m, arts):
     p.append(geo.box("legend", (134.5, 0.8, 7.0), (127.3, Y + 0.1, 89.1), m["case"], 0.25, 1))
     p.append(geo.box("legend", (242.6, 0.8, 8.2), (58.8, Y + 0.1, 59.7), m["case"], 0.25, 1))
     for name, (x0, z0, x1, z1) in (("scsi", SCSI), ("rear", LEGEND)):
-        p.append(geo.decal("d_" + name, x0 - x1, z1 - z0, ((x0 + x1) / 2, Y + 0.56, (z0 + z1) / 2), left, up, m["decal"], arts[name][0]))
+        p.append(
+            geo.decal(
+                "d_" + name,
+                x0 - x1,
+                z1 - z0,
+                ((x0 + x1) / 2, Y + 0.56, (z0 + z1) / 2),
+                left,
+                up,
+                m["decal"],
+                arts[name][0],
+            )
+        )
     # SCSI: narrow, a screw, wide with its flag label
     y = Y - 7
     box("bracket", 55.6, 13.2, 163.6, 79.4, y + 0.8, 0.8, "steel", 0.2)
@@ -479,19 +522,31 @@ def rear(m, arts):
     # port tray: a grey steel sheet, two rows of sockets
     y = TRAY
     for x, r in ((161.0, 0), (144.6, 0)):  # line in, line out in their hexagon nuts
-        p.append(pt.turned("jnut", [(pt.circle(4.9, 6), y), (pt.circle(4.9, 6), y + 2.2)], m["brass"], x, 53.6, False, True))
+        p.append(
+            pt.turned("jnut", [(pt.circle(4.9, 6), y), (pt.circle(4.9, 6), y + 2.2)], m["brass"], x, 53.6, False, True)
+        )
         p += pt.jack(m, x, 53.6, y + 2, 3.2, 1.9, 2.4, "brass")
         p[-1] = pt.plate("ahole", pt.circle(1.9, 12), x, 53.6, y + 3.2, m["black"])
     p += pt.dsub(m, arts, 25, 152.0, 34.0, y, "db25")
     p += pt.dsub(m, arts, 0, 102.0, 34.0, y, "evc", size=(25.2, 8.3, 34.8))
-    vents = [(121 - 8 * i, 58.0) for i in range(5)] + [(117 - 8 * i, 51.4) for i in range(4)] + [(121 - 8 * i, 44.2) for i in range(5)]
+    vents = (
+        [(121 - 8 * i, 58.0) for i in range(5)]
+        + [(117 - 8 * i, 51.4) for i in range(4)]
+        + [(121 - 8 * i, 44.2) for i in range(5)]
+    )
     vents += [(48.6 - 8 * i, 57.0) for i in range(10)]
     for x, z in vents:
         p.append(pt.plate("vent", pt.circle(2.75, 10), x, z, y + 0.05, m["black"]))
     p.append(pt.plate("vent", pt.circle(1.5, 10), 77.2, 51.4, y + 0.05, m["black"]))
     p.append(geo.cylinder("toc", 1.5, y, y + 1.2, "y", m["blue"], (77.2, 34.0), 10, 0.3))
     for z in (50.6, 35.6):
-        ring = [(pt.circle(6.7, 20), y - 0.5), (pt.circle(6.7, 20), y + 1.6), (pt.circle(6.0, 20), y + 2.4), (pt.circle(4.8, 20), y + 1.0), (pt.circle(4.8, 20), y - 1)]
+        ring = [
+            (pt.circle(6.7, 20), y - 0.5),
+            (pt.circle(6.7, 20), y + 1.6),
+            (pt.circle(6.0, 20), y + 2.4),
+            (pt.circle(4.8, 20), y + 1.0),
+            (pt.circle(4.8, 20), y - 1),
+        ]
         p.append(pt.turned("ps2ring", ring, m["steel"], 65.0, z))
         p.append(pt.plate("ps2", pt.circle(4.8, 20), 65.0, z, y + 0.3, m["print"], arts["minidin"][0], (9.6, 9.6)))
     p += pt.rj45(m, 43.8, 34.0, y + 0.8, 17.0, 14.8)
@@ -522,7 +577,15 @@ def rear(m, arts):
     p.append(mark(m, arts, "1", 6.0, (-79.0, Y + 0.06, 93.4), left))
     p.append(mark(m, arts, "2", 6.0, (-78.0, Y + 0.06, 73.4), left))
     # handle, thumbscrews, the lock loop
-    pts = [(-71.4, Y - 2, 98.4), (-71.0, Y + 12, 98.4), (-69.6, Y + 22, 94), (-69.4, Y + 24, 60), (-69.6, Y + 22, 28), (-71, Y + 12, 23.4), (-71.4, Y - 2, 23.4)]
+    pts = [
+        (-71.4, Y - 2, 98.4),
+        (-71.0, Y + 12, 98.4),
+        (-69.6, Y + 22, 94),
+        (-69.4, Y + 24, 60),
+        (-69.6, Y + 22, 28),
+        (-71, Y + 12, 23.4),
+        (-71.4, Y - 2, 23.4),
+    ]
     p.append(geo.tube("handle", pts, 3.9, m["steel"], 12, 4))
     clip = [(136, 111), (136, 102.4), (134, 99.6), (129.3, 98.6), (124.6, 99.6), (122.6, 102.4), (122.6, 111)]
     p.append(geo.prism("clip", clip, "y", Y - 3.4, Y - 1.6, m["steel"], 0.2, 1))
@@ -530,8 +593,14 @@ def rear(m, arts):
         p.append(thumb(m, x, z, yy))
     for z in (101.4, 19):  # the corners behind the right-hand thumbscrews
         p.append(geo.box("corner", (13, 1.5, 18), (-213, Y - 9, z - 9), m["steel"], 0.3, 1))
-    loop = [(166 + 11.2 * math.cos(a), Y - 2 + 14 * max(0, math.sin(a)) ** 0.7) for a in [math.pi * i / 14 for i in range(15)]]
-    hole = [(166 + 7.4 * math.cos(a), Y + 0.4 + 7.6 * max(0, math.sin(a)) ** 0.7) for a in [math.pi * i / 14 for i in range(15)]]
+    loop = [
+        (166 + 11.2 * math.cos(a), Y - 2 + 14 * max(0, math.sin(a)) ** 0.7)
+        for a in [math.pi * i / 14 for i in range(15)]
+    ]
+    hole = [
+        (166 + 7.4 * math.cos(a), Y + 0.4 + 7.6 * max(0, math.sin(a)) ** 0.7)
+        for a in [math.pi * i / 14 for i in range(15)]
+    ]
     ring = geo.prism("loop", loop, "z", 105.4, 107.6, m["steel"])
     geo.cut(ring, [geo.prism("c", hole, "z", 100, 112, None)])
     p.append(ring)

@@ -34,6 +34,7 @@ def materials(a):
     return {
         "cream": pl.material("cream", CREAM, 0.58, **g),
         "lav": pl.material("lavender", LAV, 0.6, **g),
+        "lamp": pl.material("lamp", "#a8dc24", 0.25),
         "rear": pl.material("rear", "#8a8c98", 0.55, **g),
         "steel": pl.material("steel", "#d6d7d4", 0.42, 0.75),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/sun_decals.png", blend=True),
@@ -86,8 +87,26 @@ def sparcstation(m, arts):
     geo.cut(tray, [geo.box("c", (19, 30, 14), (-5, b - 6, 12), None, 0)], m["black"])
     parts.append(tray)
     # lower front strip between the corner blocks
-    parts.append(geo.box("strip", (W - 130, 6, 12), (0, f + 5.5, 4), m["cream"], 1.2, 2))
-    # corner blocks: the diagonal is the case's signature
+    parts += front_strip(m, f)
+    parts += corners(m, f)
+    parts += sp.lid(m, f, b, arts)
+    parts += sp.sides(m, arts, f, b)
+    for g in (*sp.drives(m, arts, f), *sp.rear(m, arts, b).values()):
+        parts += g
+    return parts + feet(m)
+
+
+def front_strip(m, f):
+    """Painted lip under the lid with its three catches, and the green light guide of the power
+    lamp on the right corner block (sisus-edesta-popcorn-04, m9TKNoeuJEI 24m55s)."""
+    ob = geo.box("strip", (W - 130, 6, 12), (0, f + 5.5, 4), m["lav"], 0.6, 1)
+    geo.cut(ob, [geo.box("c", (11, 4, 6.4), (x, f + 2.6, 7.2), None, 0) for x in (-118, -20, 88)], m["dark"])
+    return [ob, geo.box("lamp", (9, 12, 6.4), (W / 2 - 6.2, f + 8, 61.6), m["lamp"], 0.8, 1)]
+
+
+def corners(m, f, hollow=False):
+    """The diagonal corner blocks are the case's signature; thin mouldings, open behind and on top."""
+    parts = []
     for s in (-1, 1):
         e = s * W / 2
         prof = [(e, 2), (e, 62.2), (e - s * 22, 62.2), (e - s * 66.4, 15.6), (e - s * 69, 12.4)]
@@ -101,15 +120,25 @@ def sparcstation(m, arts):
                     at = (e + 21.2 + c * 5.9, 47.8 - r * 5.77)
                     holes.append(geo.cylinder("h", 1.55 - 0.13 * (r - c), f - 2, f + 8, "y", m["dark"], at, 12))
             geo.cut(blk, holes, m["dark"])
+        if hollow:
+            q = [
+                (e - s * 2.6, 5),
+                (e - s * 2.6, 70),
+                (e - s * 23, 70),
+                (e - s * 23, 58.4),
+                (e - s * 63.4, 15.6),
+                (e - s * 63.4, 5),
+            ]
+            geo.cut(blk, [geo.prism("c", q, "y", f + 2.6, f + 20, None)])
+            rib = [(e - s * 26, 5), (e - s * 27.6, 5), (e - s * 27.6, 50), (e - s * 26, 51.6)]
+            parts.append(geo.prism("rib", rib, "y", f + 2.4, f + 12.6, m["lav"]))
         parts.append(blk)
-    parts += sp.lid(m, f, b, arts)
-    parts += sp.sides(m, arts, f, b)
-    parts += sp.rear(m, arts, b)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            foot = (sx * 175, sy * 165, 0)
-            parts.append(geo.box("foot", (28, 28, 5), foot, m["dark"], 1.2, 1))
     return parts
+
+
+def feet(m):
+    at = [(sx * 175, sy * 165, 0) for sx in (-1, 1) for sy in (-1, 1)]
+    return [geo.box("foot", (28, 28, 5), q, m["dark"], 1.2, 1) for q in at]
 
 
 # --- 20-inch monitor -------------------------------------------------------

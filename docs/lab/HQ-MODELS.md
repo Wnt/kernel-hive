@@ -101,10 +101,9 @@ for a PC tower. `ultra.Parts` sorts the objects of the closed machine by real pa
 so both files share one drawing; what only fakes the inside goes to `fake` and is dropped when open.
 Sockets and plugs are in `ultra_ports.py`: a lofted steel shell round a face drawn in the art stage
 costs a tenth of modelled pins. A card seen only at an angle was laid out by squaring its photo up
-with a homography. `sun_mark.py` has the true outline of the Sun mark; `art.sun_logo`, which `sun.py`
-still uses for the SPARCstation 5, draws the diamond mirrored and the word in another font.
+with a homography. `sun_mark.py` has the true outline of the Sun mark.
 
-`ss5` and `b160l` predate this: their covers are joined into `system`, and the body is solid.
+`b160l` predates this: its cover is joined into `system`, and the body is solid.
 
 ## Close-up checklist: ports, plugs, vents, logos
 
@@ -162,10 +161,11 @@ Shrink textures for the browser with
 
 | File | Use | SPARCstation 5 | HP Visualize B160L |
 |---|---|---|---|
-| `<machine>.near.glb` | the machine in focus | 47 822 triangles, 33 draws, 2.9 MB with WebP textures | 48 846 triangles, 26 draws, 3.2 MB |
-| `<machine>.far.glb` | everything further away | 462 triangles plus the 800 of the screen, 2 draws | 460 plus 800, 2 draws |
+| `<machine>.near.glb` | the machine in focus | 48 700 triangles, 25 draws, 1.8 MB packed with `view/pack.mjs` | 48 846 triangles, 26 draws, 3.2 MB |
+| `<machine>.far.glb` | everything further away | 1 262 triangles with the screen, 2 draws | 460 plus 800, 2 draws |
 
-The SPARCstation 5 is three draws over the bar below; merge its small materials when it is next baked.
+`ss5.open.glb` opens in nine steps: 68 000 triangles, 65 draws, 4.3 MB packed. `machines/ss5.sources.md`
+lists the picture behind each part.
 
 The Commodore 64 set (`c64.py`, `commodore.py`, `c64_art.py`: computer, 1702, 1541) comes to
 48 000 triangles in 24 draws; `machines/c64.sources.md` lists the picture behind each connector,

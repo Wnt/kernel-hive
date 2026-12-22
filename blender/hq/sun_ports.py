@@ -5,7 +5,7 @@ Sources, one line a detail (photos are private references, `scene-v2-reference/e
   port kinds and order            Service Manual 801-6396-11, figure 1-3; same photo
   switch, mains outlet and inlet  327380153199/07 and 366808285223/08
   rating label (wording)          336896379328/08; no serial number is copied
-  SBus slot 1: AUI (DA-15, slide latch) and BNC; slot 2: wide SCSI; slot 3: 13W3   366808285223/07
+  SBus slot 1: empty, filler plate 407374524036/11 and /15; slot 2: wide SCSI; slot 3: 13W3   366808285223/07
   icons under the ports           327380153199/08
   louvres, right (2 rows)         366808285223/04 and 366757123511/02
   louvres, left (4 rows)          327380153199/05
@@ -48,7 +48,6 @@ def sheet(a, model):
     put("label", rating_label(model))
     put("badge", badge(model))
     put("db25", pt.face_art(39.3, 8.7, pt.rows(25)))
-    put("da15", pt.face_art(25.6, 8.7, pt.rows(15)))
     pins = [(-8.4 + 2.77 * i, 1.5, 0.62) for i in range(5)] + [(-7.0 + 2.77 * i, -1.3, 0.62) for i in range(5)]
     put("13w3", pt.face_art(39.3, 8.7, pins, coax=[(x, 0, 2.7) for x in (-13.9, 8.7, 15.8)]))
     put("hd50", pt.comb_art(34, 6.6, 25))
@@ -115,7 +114,9 @@ def fitted(im, text, spec, box, ink, weight, q):
     rough = d.textbbox((k // 2, k // 4), text, font=f)
     px = (rough[3] - rough[1]) / (box[3] - box[2])  # glyph pixels in a millimetre
     d.text((k // 2, k // 4), text, font=f, fill=255, stroke_width=round(weight * px / 2))
-    pic = pic.crop(pic.getbbox()).resize((round((box[1] - box[0]) * q), round((box[3] - box[2]) * q)), art.Image.LANCZOS)
+    pic = pic.crop(pic.getbbox()).resize(
+        (round((box[1] - box[0]) * q), round((box[3] - box[2]) * q)), art.Image.LANCZOS
+    )
     im.paste(ink, (round(box[0] * q), round(box[2] * q)), pic)
 
 
@@ -127,7 +128,18 @@ def badge(model, k=24, w=56.4, h=11.6):
     ink = (43, 34, 112)
     for c, x0, x1 in (("S", 6.0, 8.95), ("P", 9.65, 12.65), ("R", 17.55, 20.6), ("C", 21.15, 24.95)):
         fitted(im, c, "Futura:medium", (x0, x1, 3.32 - 0.06 * (c in "SC"), 7.85 + 0.06 * (c in "SC")), ink, 0.36, q)
-    a = [(428, 118), (458, 118), (515, 250), (470, 248), (463, 313), (418, 228), (472, 230), (443, 165), (408, 248), (370, 248)]
+    a = [
+        (428, 118),
+        (458, 118),
+        (515, 250),
+        (470, 248),
+        (463, 313),
+        (418, 228),
+        (472, 230),
+        (443, 165),
+        (408, 248),
+        (370, 248),
+    ]
     art.ImageDraw.Draw(im).polygon([((x - 6) / 30.4 * q, (y - 17) / 30.4 * q) for x, y in a], fill=ink)
     fitted(im, "station", "Futura:medium", (25.5, 42.8, 3.55, 7.92), ink, 0.12, q)
     fitted(im, model, "Futura:medium", (46.9, 50.8, 3.3, 8.0), ink, 0.1, q)
@@ -259,7 +271,8 @@ def icons(put):
 
 
 def rear(m, arts, b):
-    """Seen from behind, so +x is on the left. Returns the parts; `sun.sparcstation` cuts the tray."""
+    """Seen from behind, so +x is on the left. Returns the parts by what they are fixed to:
+    case, psu, panel, screws, board and the slots gx, dma, blank; `sun.sparcstation` cuts the tray."""
     y = b - 0.6  # face of the panel
     d = y - 2.4  # face of the brackets behind it
     ps = geo.box("panel", (W / 2 - 6 - 109.9, 3, 69.6), ((W / 2 - 6 + 109.9) / 2, y - 1.5, 2), m["rear"], 0, 1)
@@ -274,7 +287,10 @@ def rear(m, arts, b):
     holes(io, (-9.4, 74.9, 30, 48.5), (-96.4, -12.3, 28.7, 47.4), (-184.4, -99.5, 28.7, 47.6),
           (38.4, 89.9, 10.3, 23.2), (3.9, 35.5, 11.9, 28.3), (-13.6, 3.4, 11.6, 26.3),
           (-67.5, -14.4, 9.1, 25.5), (-123.4, -70, 9.1, 25.5), (-185.6, -125.3, 10.6, 24.5))  # fmt: skip
-    p = [ps, io]
+    out = {k: [] for k in ("case", "psu", "panel", "screws", "board", "gx", "dma", "blank")}
+    p = out["psu"]
+    out["case"].append(ps)
+    out["panel"].append(io)
     left, up = (-1, 0, 0), (0, 0, 1)
 
     def plate(x0, x1, z0, z1, depth=d, mat="steel", name="bracket"):
@@ -296,11 +312,14 @@ def rear(m, arts, b):
     geo.cut(blk, [geo.prism("c", pt.at(pt.iec_outline(25.0, 17.0, 5.0), 155.2, iz), "y", y - 16, y + 3, None)])
     geo.cut(blk, [geo.prism("c", pt.at(pt.iec_outline(30.4, 22.2, 6.5), ox, oz), "y", y - 9, y + 3, None)])
     p.append(blk)
-    core = geo.prism("outcore", pt.at(pt.iec_outline(23.6, 16.0, 5.0), ox, oz), "y", y - 9.4, y + 0.2, m["dark"], 0.4, 1)
+    core = geo.prism(
+        "outcore", pt.at(pt.iec_outline(23.6, 16.0, 5.0), ox, oz), "y", y - 9.4, y + 0.2, m["dark"], 0.4, 1
+    )
     for dx, dz, w, h in ((-7, 1.9, 2.7, 5.2), (7, 1.9, 2.7, 5.2), (0, -2.6, 2.7, 5.2)):
         geo.cut(core, [geo.box("c", (w, 8, h), (ox + dx, y, oz + dz - h / 2), None, 0)], m["black"])
     p += [core, *pt.blades(m, 155.2, iz, y - 1.4)]
-    p.append(geo.decal("label", 26.4, 50.6, (123.6, y + 0.08, 37.9), left, up, m["print"], arts["label"][0]))
+    out["case"].append(geo.decal("label", 26.4, 50.6, (123.6, y + 0.08, 37.9), left, up, m["print"], arts["label"][0]))
+    p = out["panel"]
     # slide catch for the lid, with its screw
     lock = geo.box("lock", (12.6, 11, 16.8), (93.1, y + 4.6, 53.2), m["dark"], 0.8, 1)
     geo.cut(lock, [geo.box("c", (7.0, 9, 8.6), (93.1, y + 9, 55.2), None, 0)], m["black"])
@@ -311,40 +330,37 @@ def rear(m, arts, b):
     ar = mark(m, arts, "i_arrow", 3.0, (-188.7, y + 0.06, 62.5), (1, 0, 0))
     ar.data.flip_normals()
     p.append(ar)
+    p = out["screws"]
     # captive screws in their moulded collars
     for x, z in ((185.1, 62.1), (102.0, 6.2), (-200.0, 61.0), (-196.0, 6.2), (188, 6.4)):
-        c = [(pt.circle(4.6, 16), y - 1), (pt.circle(4.4, 16), y + 2.6), (pt.circle(3.9, 16), y + 3.0), (pt.circle(3.3, 16), y + 2.2)]
+        c = [
+            (pt.circle(4.6, 16), y - 1),
+            (pt.circle(4.4, 16), y + 2.6),
+            (pt.circle(3.9, 16), y + 3.0),
+            (pt.circle(3.3, 16), y + 2.2),
+        ]
         p.append(pt.turned("collar", c, m["rear"], x, z))
         cap(x, z, y + 1.6)
-    # SBus slot 1: thick Ethernet with its slide latch, thin Ethernet
+    # SBus slot 1: empty, closed by its spring steel filler (407374524036/11 and /15)
+    p = out["blank"]
     plate(-9.4, 74.9, 30, 48.5)
-    p += pt.dsub(m, arts, 15, 38.8, 40.3, d, "da15", posts=False)
-    lat = geo.box("latch", (43.5, 1.0, 13), (38.8, d + 0.5, 33.8), m["steel"], 0.3, 1)
-    geo.cut(lat, [geo.box("c", (30.6, 6, 11.2), (38.8, d, 34.7), None, 0)])
-    p.append(lat)
-    for s in (-1, 1):
-        p += pt.screw(m, arts, 38.8 + s * 16.7, 40.3, d + 0.9, 2.3, 1.2, "gold", 10)
-    bx, bz = 8.2, 38.3
-    p.append(geo.cylinder("bncnut", 7.2, d, d + 2.4, "y", m["steel"], (bx, bz), 6, 0.4))
-    bnc = [(pt.circle(4.85, 20), d + 2), (pt.circle(4.85, 20), d + 14.4), (pt.circle(4.1, 20), d + 14.4), (pt.circle(4.1, 20), d + 4)]
-    p.append(pt.turned("bnc", bnc, m["steel"], bx, bz, False, True))
-    for s in (-1, 1):
-        p.append(geo.cylinder("lug", 1.0, bx + s * 4.6, bx + s * 6.0, "x", m["steel"], (d + 9.6, bz), 8))
-    p.append(geo.cylinder("bncdie", 2.3, d + 3, d + 9, "y", m["strip"], (bx, bz), 12))
-    p.append(geo.cylinder("bncpin", 0.8, d + 8, d + 11, "y", m["gold"], (bx, bz), 8))
-    for x in (71.5, -5.6):
-        p.append(pt.plate("hole", pt.circle(1.2, 10), x, 39.8, d + 0.05, m["black"]))
+    p.append(geo.box("ledge", (84.0, 1.6, 1.3), (32.75, d + 0.6, 30.1), m["dark"], 0))
+    for x in (66.4, -1.0):
+        p.append(geo.box("clip", (9.6, 1.5, 3.4), (x, d + 0.9, 30.2), m["dark"], 0.3, 1))
     # SBus slot 2: wide SCSI
+    p = out["dma"]
     plate(-96.4, -12.3, 28.7, 47.4)
     p += wide(m, arts, "hd100", -54.6, 35.8, d, 66.0, 6.8, 71.2, 2.5)
     for x in (-16.4, -91.9):
         p += pt.screw(m, arts, x, 37.2, d, 2.3, 1.2, n=10)
     # SBus slot 3: TurboGX, 13W3
+    p = out["gx"]
     plate(-184.4, -99.5, 28.7, 47.6)
     p += pt.dsub(m, arts, 25, -143.2, 39.0, d, "13w3")
     for x in (-102.2, -180.8):
         p.append(geo.box("clip", (6.0, 1.6, 11.5), (x, d + 0.8, 31.2), m["steel"], 0.5, 1))
         p += pt.screw(m, arts, x, 36.8, d + 1.5, 2.3, 1.1, n=10)
+    p = out["board"]
     # bottom row, on the main board: SCSI, parallel over AUI, RJ45, serial B and A, audio
     for q in ((38.4, 89.9, 10.3, 23.2), (3.9, 35.5, 11.9, 28.3), (-67.5, -14.4, 9.1, 25.5), (-123.4, -70, 9.1, 25.5)):
         plate(*q)
@@ -357,28 +373,37 @@ def rear(m, arts, b):
     p += pt.rj45(m, -5.2, 18.8, y - 0.2, 16.4, 14.2)
     for n, x in (("SERIAL B", -40.9), ("SERIAL A", -96.7)):
         p += pt.dsub(m, arts, 25, x, 17.4, d, "db25")
-        p.append(mark(m, arts, n, 2.5, (x, y + 0.06, 5.9), left))
+        out["panel"].append(mark(m, arts, n, 2.5, (x, y + 0.06, 5.9), left))
     pl_pts = [(-125.6, 24.2), (-125.6, 11), (-182, 11), (-185.4, 14.4), (-185.4, 20.8), (-182, 24.2)]
     p.append(geo.prism("aplate", pt.rounded(pl_pts, 1.4, 2), "y", d - 1, d + 0.8, m["steel"], 0.4, 1))
     p += pt.minidin(m, arts, -132.6, 18.8, d + 0.8)
     for x in (-146.9, -157.0, -167.1, -177.4):
         p += pt.jack(m, x, 18.8, d + 0.8)
+    q = out["panel"]
     for n, x, h in (("i_scsi", 64.3, 3.4), ("i_par", 19.6, 2.5), ("i_kbd", -132.4, 2.8), ("i_phones", -146.7, 3.4),
                     ("i_out", -157.0, 3.6), ("i_in", -167.2, 3.6), ("i_mic", -177.6, 3.2), ("i_net", -9.4, 2.5)):  # fmt: skip
-        p.append(mark(m, arts, n, h, (x, y + 0.06, 5.9), left))
-    p.append(mark(m, arts, "TP", 2.5, (-2.4, y + 0.06, 5.9), left))
-    return p
+        q.append(mark(m, arts, n, h, (x, y + 0.06, 5.9), left))
+    q.append(mark(m, arts, "TP", 2.5, (-2.4, y + 0.06, 5.9), left))
+    return out
 
 
 def wide(m, arts, art_name, x, z, y, w, h, outer, wall):
     """High-density SCSI socket: heavy shell, contact slot, two spring latches."""
     o = lambda a, b, r: pt.dshape(a, b, r)  # noqa: E731
-    s = [(o(outer, h + 2 * wall, 1.2), y - 0.5), (o(outer, h + 2 * wall, 1.2), y + 4.6), (o(outer - 1, h + 2 * wall - 1, 1), y + 5.1)]
+    s = [
+        (o(outer, h + 2 * wall, 1.2), y - 0.5),
+        (o(outer, h + 2 * wall, 1.2), y + 4.6),
+        (o(outer - 1, h + 2 * wall - 1, 1), y + 5.1),
+    ]
     s += [(o(w, h, 0.8), y + 5.1), (o(w, h, 0.8), y + 1)]
     p = [pt.turned("hdshell", s, m["steel"], x, z)]
     p.append(pt.plate("hdface", o(w, h, 0.8), x, z, y + 3.6, m["print"], arts[art_name][0], (w + 0.5, h + 0.2)))
     for q in (-1, 1):
-        p.append(geo.box("hdear", (1.3, 7.4, h + 1.4), (x + q * (outer / 2 + 0.2), y + 3.2, z - h / 2 - 0.7), m["steel"], 0.4, 1))
+        p.append(
+            geo.box(
+                "hdear", (1.3, 7.4, h + 1.4), (x + q * (outer / 2 + 0.2), y + 3.2, z - h / 2 - 0.7), m["steel"], 0.4, 1
+            )
+        )
     return p
 
 
@@ -464,11 +489,12 @@ def sides(m, arts, f, b):
     # front block's return along the side
     p += [geo.box("wrap", (7, 17.2, 60), (s * (W / 2 - 3.5), f + 8.7, 2), m["lav"], 1.1, 2) for s in (-1, 1)]
     p.append(geo.box("wrap", (6, 6.4, 57.6), (-W / 2 + 4.4, f + 21, 3), m["lav"], 0.8, 1))
-    return p + drives(m, arts, f)
+    p.append(mark(m, arts, "sidelabel", 25, (W / 2 + 0.06, f + 8.6, 44), (0, 1, 0)))
+    return p
 
 
 def drives(m, arts, f):
-    """CD-ROM over floppy behind the right-hand side opening."""
+    """CD-ROM over floppy behind the right-hand side opening: (cd parts, floppy parts)."""
     x = W / 2 - 1.4  # face of both bezels
     front = (0, 1, 0)
 
@@ -478,30 +504,43 @@ def drives(m, arts, f):
     def icon(name, h, y, z, out=0.05):
         return mark(m, arts, name, h, (x + out, f + y, z), front)
 
-    cd = bit("cd", 17.8, 166.6, 24.0, 63.6, "cream", 0, 8, 0.7, 2)
+    cd = bit("cd", 17.8, 166.6, 24.0, 63.6, "lav", 0, 8, 0.7, 2)
     geo.cut(cd, [geo.box("c", (3, 129.6, 17.8), (x, f + 92.4, 42.6), None, 0)], m["dark"])
     geo.cut(cd, [geo.box("c", (6, 15.2, 3.9), (x, f + 58.6, 31.8), None, 0)], m["dark"])
     geo.cut(cd, [geo.box("c", (3, 5.2, 2.6), (x, f + 122.8, 31.9), None, 0)], m["dark"])
     geo.cut(cd, [geo.box("c", (3, 14.4, 6.8), (x, f + 141.2, 29.8), None, 0)], m["dark"])
-    p = [cd, bit("cdtray", 28.2, 156.6, 43.2, 59.8, "cream", 0.5, 3, 0.6, 2), bit("cdbtn", 134.6, 147.8, 30.4, 36.0, "cream", 0.9, 3, 0.6, 2)]
+    p = [
+        cd,
+        bit("cdtray", 28.2, 156.6, 43.2, 59.8, "lav", 0.5, 3, 0.6, 2),
+        bit("cdbtn", 134.6, 147.8, 30.4, 36.0, "lav", 0.9, 3, 0.6, 2),
+    ]
     p.append(bit("cdled", 120.6, 125.0, 32.2, 34.2, "led", -0.3, 2, 0.2))
     n = 26
     gear = [((7.1 if i % 2 else 6.5) * c, (7.1 if i % 2 else 6.5) * q) for i, (c, q) in enumerate(pt.circle(1, 2 * n))]
-    p.append(geo.prism("wheel", [(gx + x - 5.6, gy + f + 58.6) for gx, gy in gear], "z", 32.5, 35.0, m["wheel"]))
+    p.append(geo.prism("wheel", [(gx + x - 5.6, gy + f + 58.6) for gx, gy in gear], "z", 32.5, 35.0, m["lav"]))
     jk = pt.jack(m, 0, 0, 0, 3.0, 1.75, 0.9, "dark")
     for o in jk:
         geo.move(o, (x - 0.3, f + 36.7, 34.3), (0, 0, -90))
     p += jk
     p.append(geo.decal("pinhole", 1.0, 1.0, (x + 0.05, f + 154.9, 37.1), front, (0, 0, 1), m["black"], (0, 0, 1, 1)))
-    p += [icon("i_cd", 6.4, 41.5, 51.5, 0.55), icon("i_eject", 2.3, 141.2, 38.8), icon("i_wedge", 2.3, 58.4, 38.6), icon("i_phones2", 3.4, 44.3, 34.3)]
-    fd = bit("fd", 17.8, 166.6, 3.2, 23.4, "case", 0, 8, 0.7, 2)
+    p += [
+        icon("i_cd", 6.4, 41.5, 51.5, 0.55),
+        icon("i_eject", 2.3, 141.2, 38.8),
+        icon("i_wedge", 2.3, 58.4, 38.6),
+        icon("i_phones2", 3.4, 44.3, 34.3),
+    ]
+    cdp, p = p, []
+    fd = bit("fd", 17.8, 166.6, 3.2, 23.4, "lav", 0, 8, 0.7, 2)
     slot = [(x + 1, 17.6), (x - 5, 17.6), (x - 5, 14.8), (x + 1, 11.6)]
     geo.cut(fd, [_xz_prism(slot, f + 49.4, f + 140.6)], m["dark"])
     geo.cut(fd, [_xz_prism([(x + 1, 18.8), (x - 4, 18.8), (x - 4, 8), (x + 1, 5.4)], f + 82.4, f + 108.5)])
-    p += [fd, bit("fdflap", 82.8, 108.1, 14.6, 18.6, "dark", -2.2, 2.4, 0.3), bit("fdlip", 49.8, 140.2, 11.7, 14.4, "case", -1.6, 2, 0.3)]
+    p += [
+        fd,
+        bit("fdflap", 82.8, 108.1, 14.6, 18.6, "dark", -2.2, 2.4, 0.3),
+        bit("fdlip", 49.8, 140.2, 11.7, 14.4, "lav", -1.6, 2, 0.3),
+    ]
     p.append(bit("fdeject", 128.6, 130.4, 17.0, 19.4, "dark", 0.3, 2, 0.4))
-    p.append(mark(m, arts, "sidelabel", 25, (W / 2 + 0.06, f + 8.6, 44), front))
-    return p
+    return cdp, p
 
 
 def _xz_prism(pts, y0, y1):
@@ -522,15 +561,18 @@ def fuse(ob, other):
     return ob
 
 
-def lid(m, f, b, arts):
+def lid(m, f, b, arts, hollow=False):
     """One folded sheet: top, skirts and the front apron, with the badge's pocket."""
     x = W / 2
     ob = geo.box("lid", (W + 1, D + 2, 14.6), (0, 0, 63.4), m["cream"], 1.8, 3)
     a = [(-x + 24.4, 75), (-x + 24.4, 63), (-x + 68.6, 16.4), (x - 68.6, 16.4), (x - 24.4, 63), (x - 24.4, 75)]
     fuse(ob, geo.prism("apron", a, "y", f - 1, f + 5, m["cream"], 0.5, 2))
     geo.shade(ob)
+    if hollow:
+        geo.cut(ob, [geo.box("c", (W - 3.4, D - 5, 14), (0, 1, 61.8), None, 0)])
     geo.cut(ob, [geo.box("c", (W - 7, 12, 14), (0, b, 58.4), None, 0)])  # rear: only the thin edge of the top
     geo.cut(ob, [geo.box("c", (12, 150.4, 8), (x, f + 92, 60), None, 0)])  # higher over the drives
+    geo.cut(ob, [geo.box("c", (13, 16, 8), (x - 4.5, f + 6, 59.6), None, 0)])  # window of the power lamp
     bx, bz = x - 113, 48.5
     geo.cut(ob, [geo.box("c", (57.4, 2.4, 12.6), (bx, f - 1, bz - 6.3), None, 0)], m["dark"])
     p = [ob, geo.box("bdg", (56.8, 1.6, 12.0), (bx, f - 0.45, bz - 6.0), m["strip"], 0.25, 1)]
