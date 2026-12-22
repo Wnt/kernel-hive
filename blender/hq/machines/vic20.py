@@ -18,7 +18,7 @@ import geo
 import pipeline as pl
 from machines import c2n, paint, place, vic20_art, vic20_case, vic20_ports
 
-AT_BOX, AT_MON, AT_REC = (-90, -190, 0), (-90, -4, 0), (228, -196, 0)
+AT_BOX, AT_MON, AT_REC = (-90, -190, 0), (-90, -4, 0), (246, -196, 0)
 
 
 def art(a):
@@ -38,7 +38,7 @@ def materials(a):
 
 
 def cables(m):
-    """Recorder lead to the cassette port; sound and picture lead from the video socket to the back of the monitor."""
+    """Recorder lead to the cassette port; sound and picture lead from the video socket to the front jacks of the monitor."""
     p = []
     bx, by = AT_BOX[:2]
     rx, ry = AT_REC[:2]
@@ -49,27 +49,26 @@ def cables(m):
     e = y + c2n.NECK
     cx, cz = rx + c2n.CABLE[0], c2n.CABLE[1]
     cy = ry + c2n.D / 2
-    p.append(geo.tube("reclead", [(x, e - 2, z), (x + 1, e + 8, 9.4), (x + 14, e + 21, 4.4), (x + 50, e + 25, 2.7), (x + 150, e + 22, 2.7), (x + 262, e + 16, 2.7), (cx - 75, cy + 78, 2.7),
+    p.append(geo.tube("reclead", [(x, e - 2, z), (x + 1, e + 8, 8.4), (x + 12, e + 21, 3.6), (x + 44, e + 28, 2.7), (x + 150, e + 28, 2.7), (x + 262, e + 22, 2.7), (cx - 75, cy + 78, 2.7),
                                   (cx - 18, cy + 62, 2.7), (cx + 3, cy + 34, 5.0), (cx, cy + 10, cz - 2), (cx, cy - 8, cz)], 2.6, m["lead"], 7, 5))  # fmt: skip
-    # five-pin plug at the computer, two phono plugs at the monitor
+    # five-pin plug at the computer, two phono plugs in the composite jacks behind the monitor's front door
     x, y, z = bx + vic20_ports.VIDEO, by + c64.REAR - 3.0, vic20_ports.DINZ
     p += cbm.din_plug(m, x, y, z)
-    mx, my = AT_MON[0] + 137, AT_MON[1] + 373.5
-    mid = (bx + 208, my + 62, 40)
-    p.append(geo.tube("av", [(x, y + 33, z), (x + 2, y + 41, 14), (x + 26, y + 55, 3.6), (x + 90, y + 57, 2.6), (bx + 180, y + 62, 2.6), (bx + 207, y + 110, 2.6),
-                             (bx + 209, my - 60, 2.6), (bx + 209, my + 34, 7), mid], 2.6, m["cable"], 6, 4))  # fmt: skip
-    for px, pz, col in ((1.6, 264, "white"), (18.3, 228, "yellow")):
-        ax, az = mx + px, pz + 7
-        for name, turn, mat in (("phono", ((4.9, 1.6), (5.3, 2.2), (5.3, 14), (4.2, 18), (3.0, 24), (2.6, 30)), "cable"), ("band", ((5.45, 4), (5.45, 6.5)), col)):
-            rings = [geo.xz([(ax + q * math.cos(math.tau * i / 14), az + q * math.sin(math.tau * i / 14)) for i in range(14)], my + d) for q, d in turn]
+    jy, jz = AT_MON[1] + 1.9 - 5.0, 33.5
+    fork = (18, y + 47, 5.0)
+    p.append(geo.tube("av", [(x, y + 33, z), (x + 3, y + 41, 13), (x + 24, y + 49, 3.4), (x + 60, y + 49, 2.6), fork], 2.6, m["cable"], 7, 5))
+    for jx, col in ((131.6, "yellow"), (150.4, "white")):
+        ax = AT_MON[0] + jx
+        for name, turn, mat in (("phono", ((4.9, 0.2), (5.3, 0.8), (5.3, 13), (4.2, 17), (3.0, 22), (2.4, 27)), "cable"), ("band", ((5.45, 3), (5.45, 5.5)), col)):
+            rings = [geo.xz([(ax + q * math.cos(math.tau * i / 14), jz + q * math.sin(math.tau * i / 14)) for i in range(14)], jy - d) for q, d in turn]
             p.append(geo.loft(name, rings, m[mat], name == "phono", name == "phono"))
-        p.append(geo.tube("lead", [mid, (mid[0] - 6, mid[1] + 8, 100), (ax + 12, my + 62, az - 24), (ax, my + 40, az), (ax, my + 22, az)], 1.7, m["cable"], 6, 5))
+        p.append(geo.tube("lead", [fork, (ax - 9, y + 45, 8), (ax - 1, jy - 37, 22), (ax, jy - 29, jz - 2), (ax, jy - 24, jz)], 1.7, m["cable"], 6, 5))
     return p
 
 
 def build(a, arts):
     m = materials(a)
-    up, low, lip = c64.case(m, True)
+    up, low, lip = vic20_case.case(m)
     side_up, side_low = vic20_ports.side(m, arts, up, low, lip)
     rear, fill = vic20_ports.rear(m, low, lip)
     under = vic20_case.underside(m, arts, low)
@@ -77,11 +76,11 @@ def build(a, arts):
     for ob in (low, lip):
         geo.shade(ob, math.radians(28))
     base = [low, lip, *side_low, *rear, *fill, *under]
-    caps = [c64.tilted(c64.keycaps(m, arts)), c64.tilted(c64.spacebar(m, arts["capblank"]))] + vic20_case.keyplate(m)
+    caps = [vic20_case.tilted(c64.keycaps(m, arts)), vic20_case.tilted(c64.spacebar(m, arts["capblank"]))] + vic20_case.keyplate(m)
     for g in (lid, base, caps):
         place(g, AT_BOX)
     rec = place(c2n.recorder(m, arts), AT_REC)
-    mon, glass = cbm.monitor1702(m, arts)
+    mon, glass = cbm.monitor1702(m, arts, signal="front")
     place([*mon, glass], AT_MON)
     wires = cables(m)
     for g in (lid, base, caps, rec, mon, wires):
@@ -98,6 +97,7 @@ def build(a, arts):
         "ground": paint(m["case"]),
         "far": far,
         "noao": ("cables",),
+        "under": 4.85,  # mm: only the flat floors count as underside, else the rounded lower edge turns from dark to light halfway
         "ao_size": {"system": (2048, 2048), "keys": (2048, 1024), "recorder": (1024, 1024), "monitor": (1024, 1024)},
         "planar": {"keys": ("key",)},
         "panels": {"panel_top": {"of": "system", "parts": lid, **hinge}, "panel_keys": {"of": "keys", "parts": caps, **hinge}},
