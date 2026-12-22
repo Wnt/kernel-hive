@@ -42,10 +42,10 @@
  },
  "page": {
   "maker_year": "1982",
-  "intro": "Commodore 64, 1702-näyttö ja 1541-levyasema.",
+  "intro": "Commodore 64, 1702 monitor and 1541 disk drive.",
   "cams": [
    [
-    "Yleiskuva",
+    "Overview",
     [
      0.42,
      0.75,
@@ -58,7 +58,7 @@
     ]
    ],
    [
-    "Edestä",
+    "Front",
     [
      0,
      0.35,
@@ -71,7 +71,7 @@
     ]
    ],
    [
-    "Näppäimistö",
+    "Keyboard",
     [
      -0.1,
      0.55,
@@ -84,7 +84,7 @@
     ]
    ],
    [
-    "Levyasema",
+    "Disk drive",
     [
      0.45,
      0.35,
@@ -97,7 +97,7 @@
     ]
    ],
    [
-    "Takaa",
+    "Rear",
     [
      -0.6,
      0.6,
@@ -112,17 +112,17 @@
   ],
   "dims": [
    [
-    "Tietokone",
-    "404 × 216 × 75 mm, c64-wiki. Muodot mitattu 19,05 mm:n näppäinvälistä."
+    "Computer",
+    "404 × 216 × 75 mm, c64-wiki. Shapes measured from the 19.05 mm key pitch."
    ],
    [
-    "Arviot",
-    "Näppäinpaneelin kaltevuus, kohokuvioiden syvyydet ja johtojen reitit"
+    "Estimates",
+    "Slope of the key deck, depth of the raised details and the cable routes"
    ]
   ],
   "photo": {
    "file": "spa/public/posters/c64/gallery/01-commodore-64-computer-fl.webp",
-   "alt": "Oikea Commodore 64 vasemmalta edestä"
+   "alt": "A real Commodore 64 from the front left"
   }
  }
 }
