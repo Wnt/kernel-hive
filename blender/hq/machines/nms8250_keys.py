@@ -84,9 +84,12 @@ def key_list():
     key(3.25, 5, one("GRAPH", 3.2, 10.4), "d")
     key(4.25, 5, (), "l", 8.0)
     key(12.25, 5, one("CODE", 3.2, 9.2), "d")
-    for r, line in enumerate(("789−", "456/", "123*", "0,.+")):
+    ln = lambda *q: ("ln", 0, 0, 0, [(cx + x_, cy + y_) for x_, y_ in q])  # noqa: E731
+    signs = {"-": [ln((-2.7, 0), (2.7, 0))], "+": [ln((-2.6, 0), (2.6, 0)), ln((0, -2.6), (0, 2.6))], "/": [ln((-1.9, 2.3), (1.9, -2.3))],
+             "*": [ln((0, -2.6), (0, 2.6)), ln((-2.3, -1.4), (2.3, 1.4)), ln((-2.3, 1.4), (2.3, -1.4))]}  # fmt: skip
+    for r, line in enumerate(("789-", "456/", "123*", "0,.+")):
         for i, s in enumerate(line):
-            key(15.75 + i, r, one(s, {"*": 6.0, ",": 3.6, ".": 3.6}.get(s, 3.3), dy={"*": 0.8}.get(s, 0)), "l", row=min(r, 3))
+            key(15.75 + i, r, signs.get(s) or one(s, 3.6 if s in ",." else 3.3), "l", row=min(r, 3))
     a, b = tops(1, 2)
     key(16.3, 4, [("tri", a, b, 5.2, "l")], "d", 1.0, 2.0, 5)
     key(17.3, 4, [("tri", cx, cy, 5.0, "u")], "d")
@@ -109,6 +112,13 @@ def onto(ob):
     return ob
 
 
+def outline(a, b, c, bar):
+    """A cap seen from above, counter-clockwise from the front left; enough points for the scoop to show."""
+    mid = [] if bar else [k * (a - 2 * c) for k in (-0.3, -0.1, 0.1, 0.3)]
+    xs = [-a / 2 + c, *mid, a / 2 - c]
+    return [(x, -b / 2) for x in xs] + [(a / 2, -b / 2 + c), (a / 2, b / 2 - c)] + [(x, b / 2) for x in reversed(xs)] + [(-a / 2, b / 2 - c), (-a / 2, -b / 2 + c)]
+
+
 def keycaps(m, arts):
     bm = bmesh.new()
     lay = bm.loops.layers.uv.new("art")
@@ -119,23 +129,22 @@ def keycaps(m, arts):
         dz, tilt = LIFT[q["row"]]
         t = math.tan(math.radians(tilt)) if q["h"] == 1 else 0
         zt, back, blank = 9.4 + dz, 1.7, arts["blank"][q["tone"]]
-        bar = q["w"] > 5  # the space bar is rounded the other way
+        bar = q["w"] > 5  # the space bar is flat
 
-        def ring(a, b, r, z, dy, dip=0.0, on=True, cx=cx, cy=cy, t=t, tw=tw, bar=bar, th=th):
+        def ring(a, b, c, z, dy, dip):
             out = []
-            for px, py in geo.rrect(a, b, r, 2):
-                s = min(1, abs(2 * px / tw)) ** 2 if not bar else min(1, abs(2 * py / th)) ** 2
-                out.append(Vector((cx + px, cy + dy + py, z + (py * t if on else 0) + (dip * (1 - s) if bar else -dip * (1 - s)))))
-            return out
+            for px, py in outline(a, b, c, bar):
+                s = 0 if bar else 1 - min(1, abs(2 * px / a)) ** 2
+                out.append(Vector((cx + px, cy + dy + py, z + (py * t if dy else 0) - dip * s)))
+            return [bm.verts.new(p) for p in out]
 
-        rings = [ring(w - 0.8, h - 0.8, 0.8, 0.4, 0, on=False), ring(tw + 1.2, th + 1.2, 1.6, zt - 1.3, back), ring(tw + 0.3, th + 0.3, 1.4, zt - 0.25, back),
-                 ring(tw - 0.5, th - 0.5, 1.2, zt, back, 0.05), ring(tw * 0.72 if not bar else tw - 6, th - 1.6, 1.2, zt, back, 0.8), ring(tw * 0.36 if not bar else tw - 12, th - 2.6, 1.0, zt, back, 0.85)]  # fmt: skip
-        vs = [[bm.verts.new(p) for p in r] for r in rings]
-        n = len(vs[0])
-        faces = []
-        for i, (a, b) in enumerate(zip(vs, vs[1:], strict=False)):
-            faces += [(bm.faces.new((a[j], a[(j + 1) % n], b[(j + 1) % n], b[j])), i >= 2) for j in range(n)]
-        faces.append((bm.faces.new(vs[-1]), True))
+        vs = [ring(w - 0.8, h - 0.8, 0.6, 0.4, 0, 0), ring(tw + 0.5, th + 0.5, 1.0, zt - 0.45, back, 1.15), ring(tw - 0.4, th - 0.4, 0.8, zt, back, 1.15)]  # noqa: B023
+        n, k = len(vs[0]), 2 if bar else 6
+        faces = [(bm.faces.new((a[j], a[(j + 1) % n], b[(j + 1) % n], b[j])), False) for a, b in zip(vs, vs[1:], strict=False) for j in range(n)]
+        v = vs[2]
+        front, rear = v[:k], v[k + 2 : 2 * k + 2][::-1]
+        faces += [(bm.faces.new((front[i], front[i + 1], rear[i + 1], rear[i])), True) for i in range(k - 1)]
+        faces += [(bm.faces.new((front[-1], v[k], v[k + 1], rear[-1])), True), (bm.faces.new((v[-1], front[0], rear[0], v[-2])), True)]
         u0, v0, u1, v1 = rect
         for f, is_top in faces:
             f.smooth = True
@@ -153,7 +162,7 @@ def keycaps(m, arts):
     ob = bpy.data.objects.new("caps", me)
     bpy.context.collection.objects.link(ob)
     me.materials.append(m["key"])
-    geo.shade(ob, math.radians(50))
+    geo.shade(ob, math.radians(30))
     return onto(ob)
 
 
@@ -211,6 +220,8 @@ def case(m, p):
     for x in (-170, 170):
         for y_ in (16, 164):
             parts.append(geo.cylinder("foot", 6, -1.2, 0.5, "z", m["rubber"], (x, y_), 12))
+    for x in (-170, -20, 150):  # along the front edge, as in the service manual's exploded view
+        parts.append(geo.cylinder("kbscrew", 3.4, -0.5, 0.5, "z", m["steel"], (x, 14), 10, 0.3))
     return parts
 
 
@@ -247,7 +258,11 @@ def mouse(m, p):
 def far(m):
     c = m["front"]
     k = m["key"]
-    out = [geo.prism("f", [(0, 1), (0, 11), (3, 13.4), (37, deck(37) + 0.4), (163, deck(163)), (D, 39), (D, 1)], "x", -W / 2, W / 2, c)]
+    body = geo.prism("f", [(0, 1), (0, 11), (3, 13.4), (37, deck(37) + 0.4), (163, deck(163)), (D, 39), (D, 1)], "x", -W / 2, W / 2, c)
+    for q in (-1, 1):  # front edge falling back, round corners
+        x = q * W / 2
+        geo.cut(body, [geo.prism("t", [(q * 134, 0), (q * 134, -9), (x + q, -9), (x + q, 17), (x, 17), (x - q * 6, 9.6), (x - q * 11, 7.5)], "z", -5, 60, None)], c)
+    out = [body]
     for x0, y0, x1, y1 in ((0, 0, 7.5, 1), (10, 0, 15, 1), (0, 1, 15, 5), (2.25, 5, 13.25, 6), (15.75, 0, 19.75, 4), (16.3, 4, 19.3, 6)):
         a, b, e, d = X0 + x0 * U, X0 + x1 * U, ROW0 - y0 * U, ROW0 - y1 * U
         pts = [(a, d), (b, d), (b, e), (a, e)]

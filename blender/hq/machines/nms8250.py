@@ -23,6 +23,13 @@ from machines import nms8250_rear as rear
 from machines import paint, place
 from machines import philips_cm8833 as cm
 
+try:
+    import bmesh
+    import bpy
+    from mathutils import Matrix
+except ImportError:
+    bmesh = bpy = Matrix = None
+
 AT_PC, AT_KB, AT_MOUSE = (0, -165, 10), (-14, -392, 1.2), (252, -372, 0.4)
 AT_MON = (0, -156, AT_PC[2] + case.H + 1.6)
 
@@ -44,11 +51,24 @@ def materials(a):
         "tube": pl.material("tube", "#3a3d40", 0.12),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=atlas, blend=True),
         "prints": pl.material("prints", "#ffffff", 0.5, tex=atlas),
+        "matt": pl.material("matt", "#0d0d0f", 0.95),
         "gloss": pl.material("gloss", "#ffffff", 0.12, tex=atlas),
     }
     m["prints"]["flat"], m["gloss"]["flat"] = m["plate"]["flat"], m["stripblack"]["flat"]
     m["key"]["flat"] = pl.srgb("#8f8d84")[:3]
     return m
+
+
+def seen(parts):
+    """Drops what faces down, which nobody sees on a desk: more of the map for the rest."""
+    for ob in parts:
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        bm.normal_update()
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.z < -0.95], context="FACES")
+        bm.to_mesh(ob.data)
+        bm.free()
+    return parts
 
 
 def build(a, arts):
@@ -68,12 +88,15 @@ def build(a, arts):
         swatch(parts, {n: uv[n] for n in prints.SWATCH}, m["prints"])
 
     def far():
-        return [*place(case.far(m), AT_PC), *place(kb.far(m), AT_KB), *place(kb.far_mouse(m), AT_MOUSE), *place(cm.far(m), AT_MON)]
+        # the leads stay out of the far version, and what they plug into must show: out of the bake's way
+        if "cables" in bpy.data.objects:
+            bpy.data.objects["cables"].data.transform(Matrix.Translation((0, 0, -9000)))
+        return seen([*place(case.far(m), AT_PC), *place(kb.far(m), AT_KB), *place(kb.far_mouse(m), AT_MOUSE), *place(cm.far(m), AT_MON)])
 
     x, y, z = AT_PC
     return {
         "groups": {"computer": rest, "keyboard": keys, "monitor": mon, "mouse": mouse, "cables": leads},
-        "glass": glass, "ground": paint(m["cover"]), "far": far, "noao": ("cables",),
+        "glass": glass, "ground": paint(m["front"]), "far": far, "far_size": 2048, "noao": ("cables",),
         "ao_size": {"keyboard": (2048, 1024), "computer": (2048, 2048), "monitor": (2048, 2048), "mouse": (512, 512)},
         "planar": {"keyboard": ("key",)},
         "panels": {"panel_cover": {"of": "computer", "parts": top, "pivot": (x, y + case.D, z + 60), "move": (0, 0, 200), "order": 1}},
