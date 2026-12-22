@@ -527,8 +527,8 @@ def indy_open_art(a):
 def indy_open(a, arts):
     made = []
     for name, objs in parts(a, arts).items():
-        fi, en, note, moves = INFO[name]
+        _, en, note, moves = INFO[name]
         size = 2048 if name in BIG else 512 if name == "ram" else 1024
-        made.append(Part(name, fi, en, objs, motions(moves), ao=(size, size), note=note or ""))
-    return {"parts": made, "steps": STEPS, "at": (-60, 95, 0),
+        made.append(Part(name, en, objs, motions(moves), ao=(size, size), note=note or ""))
+    return {"parts": made, "steps": [en for _, en in STEPS], "at": (-60, 95, 0),
             "replaces": ["system", "monitor", "keyboard", "mouse", "cables"]}  # fmt: skip
