@@ -45,11 +45,8 @@ fn parse_wxh(s: &str) -> Option<(u32, u32)> {
 /// frames are a straight memcpy (the common case: canvas == live scanout).
 fn letterbox(src: &[u8], sw: u32, sh: u32, cw: u32, ch: u32, out: &mut [u8]) {
     // opaque black background (A=255 so `format=yuv420p` sees solid black)
-    for px in out.chunks_exact_mut(4) {
-        px[0] = 0;
-        px[1] = 0;
-        px[2] = 0;
-        px[3] = 255;
+    for px in out.as_chunks_mut::<4>().0 {
+        *px = [0, 0, 0, 255];
     }
     if sw == 0 || sh == 0 {
         return;
@@ -170,7 +167,7 @@ async fn main() -> anyhow::Result<()> {
         move || {
             let need = (cw as usize) * (ch as usize) * 4;
             let mut canvas = vec![0u8; need];
-            for px in canvas.chunks_exact_mut(4) {
+            for px in canvas.as_chunks_mut::<4>().0 {
                 px[3] = 255;
             }
             let frame = Duration::from_nanos(1_000_000_000u64 / fps as u64);

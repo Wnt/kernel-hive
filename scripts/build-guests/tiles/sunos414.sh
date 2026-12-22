@@ -15,7 +15,7 @@ die() {
   log "ERROR: $*"
   exit 1
 }
-# shellcheck disable=SC2317 # scaffold hook becomes reachable when TODO flow is filled
+# shellcheck disable=SC2317,SC2329 # scaffold hook becomes reachable when TODO flow is filled
 qmp() { python3 "$LABQMP" "$QMP" "$@"; }
 
 log "TODO: resolve latest stable media, verify its publisher checksum, and stage it atomically"
