@@ -11,6 +11,8 @@ How the case comes apart (group "system"):
 The sockets stay with the lower half. The room for the main board is bay "system".
 """
 
+import functools
+
 import geo
 import pipeline as pl
 from commodore import swatch
@@ -32,7 +34,7 @@ def materials(a):
     g = {"grain": a}
     decals = f"{a}/spectrum_decals.png"
     return {n: pl.material(n, c, 0.55) for n, c in prints.SWATCH.items()} | tv.materials(a, decals) | {
-        "case": pl.material("case", "#1b1b1d", 0.6, normal=0.22, **g),
+        "case": tv.finer(pl.material("case", "#1b1b1d", 0.6, normal=0.3, **g), 1.8),
         "gloss": pl.material("gloss", "#161618", 0.3),
         "face": pl.material("face", "#ffffff", 0.42, tex=f"{a}/spectrum_plate.png"),
         "key": pl.material("key", "#ffffff", 0.62, tex=f"{a}/spectrum_keys.png"),
@@ -77,6 +79,7 @@ def build(a, arts):
         swatch(g, arts["swatch"], m["plate"])
 
     def far():
+        pl.bake_far = functools.partial(pl.bake_far, size=2048)  # so that FIDELITY and ZX Spectrum stay legible
         return [*place(far_box(m), AT_PC), *place(tv.far(m), AT_TV), *place(far_psu(m), AT_PSU)]
 
     x, y, z = AT_PC
