@@ -801,18 +801,14 @@ def keyboard(m, arts):
 # --- three-button mouse ------------------------------------------------------
 
 
-def outline(w, ln, n=12):
-    """Bluntly rounded front (+y), widest behind the buttons, full round heel."""
-    pts = []
-    for i in range(4 * n):
-        a = 2 * math.pi * i / (4 * n)
-        c, s = math.cos(a), math.sin(a)
-        e = 0.52 if s > 0 else 0.86  # squarer toward the buttons
-        x = math.copysign(abs(c) ** e, c) * w / 2
-        y = math.copysign(abs(s) ** (0.80 if s > 0 else 0.92), s) * ln / 2
-        x *= 1 - 0.05 * max(0, y / (ln / 2)) ** 2
-        pts.append((x, y))
-    return pts
+def outline(w, ln):
+    """Blunt front (+y) with tight corners, widest behind the buttons, tapering to a round heel.
+    Traced from a seller photo of the underside, SGI part 063-0009-001."""
+    half = [(math.cos(a), 0.08 - 0.58 * math.sin(a)) for a in (math.pi / 2 * i / 14 for i in range(14, -1, -1))]
+    half += [(0.998, 0.16), (0.988, 0.26), (0.965, 0.36), (0.948, 0.405), (0.936, 0.422), (0.912, 0.435), (0.875, 0.443), (0.83, 0.449)]
+    half += [(0.64, 0.468), (0.42, 0.485), (0.2, 0.497), (0, 0.5)]
+    pts = [(x * w / 2, y * ln) for x, y in half]
+    return pts + [(-x, y) for x, y in reversed(pts[1:-1])]
 
 
 def mouse(m, arts):
@@ -833,7 +829,7 @@ def mouse(m, arts):
     p.append(geo.loft("mgap", [geo.xy(outline(w - 1.6, ln - 1.6), z) for z in (13, 16)], m["dark"]))
     body = geo.loft("mbody", dome, m["gran"])
     # button joints: one across, two along
-    for size, x, y in (((80, 0.8, 40), 0, 20), ((0.8, 60, 40), -10.5, 50.4), ((0.8, 60, 40), 10.5, 50.4)):
+    for size, x, y in (((80, 0.55, 40), 0, 22), ((0.55, 60, 40), -10.5, 52.4), ((0.55, 60, 40), 10.5, 52.4)):
         zt = 16.2 if size[0] > 1 else 17.5
         geo.cut(body, [geo.box("s", size, (x, y, zt), None, 0)], m["dark"])
     geo.shade(body, math.radians(40))

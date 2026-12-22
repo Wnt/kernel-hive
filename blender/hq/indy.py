@@ -86,8 +86,8 @@ def indy(a, arts):
             geo.move(o, (MON[0], MON[1] + cy, MON[2] + cz), (sgi.TILT, 0, 0))
         kb_f = geo.prism("f", [(-103, 2), (-103, 21), (-95, 24), (68, 47), (98, 47), (103, 41), (103, 2)], "x", -233, 233, mat)
         out += [*cam_f, *place([kb_f], KEYS, 1.0)]
-        mo = [geo.xy(sgi.outline(63, 112, 4), 1), geo.xy(sgi.outline(63, 112, 4), 18),
-              geo.xy(sgi.outline(52, 98, 4), 28), geo.xy(sgi.outline(26, 60, 4), 34)]  # fmt: skip
+        mo = [geo.xy(sgi.outline(63, 112)[::3], 1), geo.xy(sgi.outline(63, 112)[::3], 18),
+              geo.xy(sgi.outline(52, 98)[::3], 28), geo.xy(sgi.outline(26, 60)[::3], 34)]  # fmt: skip
         return out + place([geo.loft("f", mo, mat)], MOUSE, -5)
 
     ground = m["blue"].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value[:]
