@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "toaruos",
-  "era_year": 2011,
+  "era_year": 2026,
   "enabled": true,
   "build": {
     "rows": [
@@ -209,18 +209,18 @@
     "archetypeId": "putty-lcd",
     "transport": "streamhost",
     "accentColor": "#c98b3a",
-    "eraLabel": "2011 · hobby UNIX"
+    "eraLabel": "2026 · ToaruOS 2.3.2"
   },
   "museum": {
     "id": "toaruos",
     "displayName": "ToaruOS",
-    "year": 2011,
+    "year": 2026,
     "lineage": "Hobby UNIX-like, built from scratch",
     "arch": "x86_64",
     "ramMB": 512,
     "notes": "Fully self-hosting hobby OS with its own compositing window manager.",
     "accent": "#c98b3a",
-    "era": "2010s",
+    "era": "2020s",
     "eraSoftware": [
       "Yutani compositor",
       "Bim editor",

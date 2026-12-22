@@ -38,11 +38,26 @@
     0
    ],
    22
+  ],
+  "ruutu": [
+   [
+    0.36,
+    0.6,
+    0.62
+   ],
+   [
+    -0.06,
+    0.35,
+    0.03
+   ],
+   36,
+   1400,
+   1100
   ]
  },
  "page": {
   "maker_year": "1994",
-  "intro": "Sun's flat workstation with a 20-inch monitor, Type 5 keyboard and an optical mouse on its pad.",
+  "intro": "Sun's flat workstation with a 20-inch monitor, Type 5 keyboard and optical mouse on its pad.",
   "cams": [
    [
     "Overview",
@@ -104,7 +119,11 @@
    ],
    [
     "Monitor",
-    "471 × 475 × 495 mm with its stand, SPARCstation 5 brochure. The shape of the back is an estimate."
+    "471 × 475 × 495 mm with its stand, SPARCstation 5 brochure. The shape of the rear is an estimate."
+   ],
+   [
+    "Picture tube",
+    "The glass curves sideways only, as on a Trinitron tube, with a radius of 1500 mm: an estimate from photos taken at an angle."
    ],
    [
     "Keyboard",

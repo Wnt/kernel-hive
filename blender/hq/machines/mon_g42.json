@@ -1,0 +1,158 @@
+{
+ "name": "IBM G42 display",
+ "part": true,
+ "screen": "spa/public/posters/aix432/desktop.webp",
+ "views": {
+  "yleis": [
+   [
+    -0.62,
+    0.62,
+    1.05
+   ],
+   [
+    0,
+    0.191,
+    0
+   ],
+   28,
+   1400,
+   1200
+  ],
+  "edesta": [
+   [
+    0,
+    0.191,
+    1.9
+   ],
+   [
+    0,
+    0.191,
+    0
+   ],
+   16,
+   1200,
+   1200
+  ],
+  "takaa": [
+   [
+    0.62,
+    0.55,
+    -1.05
+   ],
+   [
+    0,
+    0.191,
+    0
+   ],
+   28,
+   1400,
+   1200
+  ],
+  "kylki": [
+   [
+    1.9,
+    0.191,
+    0
+   ],
+   [
+    0,
+    0.191,
+    0
+   ],
+   16,
+   1200,
+   1200
+  ],
+  "ruutu": [
+   [
+    0.4,
+    0.371,
+    0.6
+   ],
+   [
+    0,
+    0.221,
+    0.128
+   ],
+   30,
+   1400,
+   1100
+  ]
+ },
+ "page": {
+  "maker_year": "IBM, 1997",
+  "intro": "IBM's 14-inch G42 colour display, taken from the museum's PC 300PL set as a stand-in monitor for the RS/6000.",
+  "dims": [
+   [
+    "Display",
+    "359 x 367 x 395 mm (IBM data for the sister types G40/G41, taken over; side, rear and stand partly estimated)"
+   ],
+   [
+    "Picture",
+    "274 x 203 mm on a spherical tube of 580 mm radius (measured from photos)"
+   ],
+   [
+    "Left out",
+    "The two captive cords"
+   ]
+  ],
+  "cams": [
+   [
+    "Overview",
+    [
+     -0.62,
+     0.62,
+     1.05
+    ],
+    [
+     0,
+     0.191,
+     0
+    ],
+    28
+   ],
+   [
+    "Front",
+    [
+     0,
+     0.191,
+     1.9
+    ],
+    [
+     0,
+     0.191,
+     0
+    ],
+    16
+   ],
+   [
+    "Screen",
+    [
+     0.4,
+     0.371,
+     0.6
+    ],
+    [
+     0,
+     0.221,
+     0.128
+    ],
+    30
+   ],
+   [
+    "Rear",
+    [
+     0.62,
+     0.55,
+     -1.05
+    ],
+    [
+     0,
+     0.191,
+     0
+    ],
+    28
+   ]
+  ]
+ }
+}

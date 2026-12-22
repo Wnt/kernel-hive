@@ -7,12 +7,14 @@ import math
 import geo
 
 try:
+    import bmesh
     from mathutils import Matrix, Vector
 except ImportError:
-    Matrix = Vector = None
+    bmesh = Matrix = Vector = None
 
 Y0, FEET = -238.0, 13.0
 T = 1.2  # sheet
+FOLD = 46.5  # height of the pan's low side walls; above it the rear end leans inwards
 LB, LT, K, TOP, R = (0.0, 41.0), (2.0, 57.5), (189.3, 101.6), (205.2, 166.0), (475.5, 156.0)
 MF, MR = 223.5, 464.0  # monitor front and rear
 
@@ -189,8 +191,17 @@ def pan(m):
     a = Vector((28.5, 0)) + Vector((T * 1.02, T)) + fl * 0.6
     i = [tuple(a), (470.2 - T, T), (470.2 - T, 200), (463 - 40, 200), tuple(a + fl * 180)]
     geo.cut(ob, [geo.prism("in", i, "x", -W + T, W - T, None)])
-    for s in (-1, 1):  # the rear panel is narrower at its upper corners
-        geo.cut(ob, [geo.prism("c", [(s * 189.5, 140), (s * 200, 140), (s * 200, 122), (s * 193, 128)][:: s], "y", 468.8, 480, None)])
+    for s in (-1, 1):  # the rear panel is a little narrower at its upper corners
+        geo.cut(ob, [geo.prism("c", [(s * 193.5, 140), (s * 200, 140), (s * 200, 124), (s * 195.9, 129)][:: s], "y", 468.8, 480, None)])
+    # above the low side walls the sheet leans inwards like the cover, so that the cover's flanges pass outside it
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], dist=0.001, plane_co=(0, 0, FOLD), plane_no=(0, 0, 1))
+    for v in bm.verts:
+        if v.co.z > FOLD and abs(v.co.x) > 190:
+            v.co.x -= math.copysign(0.17 * (v.co.z - FOLD), v.co.x)
+    bm.to_mesh(ob.data)
+    bm.free()
     return ob
 
 
@@ -247,24 +258,47 @@ def cabinet(m):
 
 
 OPEN_W, OPEN_H, OPEN_Z = 180.0, 131.0, 280.0
+GLASS = {"radius": 500.0, "apex": MF + 10.7, "cz": OPEN_Z - 1}  # fitted to the lit picture in A/01 and A/02
 
 
 def bezel(m):
     """Grained plastic mask with the stepped, bowed lip round the tube."""
-    from commodore import bowed
-
     y = MF + 1.8
 
     def ring(g, dy):
         k = max(g, -12)
-        return bowed(OPEN_W + 2 * g, OPEN_H + 2 * g, 11 + k * 0.35, y + dy, OPEN_Z, 5.6, 6, 5)
+        w, h, seg, n = OPEN_W + 2 * g, OPEN_H + 2 * g, 8, 6
+        p, out = geo.rrect(w, h, 11 + k * (0.9 if k > 0 else 0.35), seg), []
+        for i, a in enumerate(p):
+            b = p[(i + 1) % len(p)]
+            m = n if (i + 1) % (seg + 1) == 0 else 1
+            out += [(a[0] + (b[0] - a[0]) * j / m, a[1] + (b[1] - a[1]) * j / m) for j in range(m)]
+        # both ways at every point, so that the bulge runs through the corners without a kink
+        bow = lambda u, v, a, b: u * (1 + 11.2 / a * (1 - (2 * v / b) ** 2))  # noqa: E731
+        return geo.xz([(bow(x, z, w, h), bow(z, x, h, w) + OPEN_Z) for x, z in out], y + dy)
 
     a = geo.loft("mask", [trap(0, 4.7, 4, 3, y), trap(0, 4.7, 4, 3, y + 2.5)], m["bezel"])
     geo.cut(a, [geo.loft("c", [ring(9.5, -4), ring(9.5, 8)], None)])
     prof = [(9.9, 2.4), (9.9, 0.1), (8.4, -0.5), (6.6, -1.7), (4.8, -2.2), (3.0, -1.8), (1.6, -0.4), (0.9, 1.6),
-            (0.5, 4.6), (-0.9, 5.1), (-1.2, 7.6), (-2.5, 8.1), (-3.0, 20.0)]  # fmt: skip
-    lip = geo.loft("lip", [ring(g, d) for g, d in prof], m["bezel"], False, False)
+            (0.5, 4.6), (-0.9, 5.1), (-1.2, 7.6), (-2.5, 8.1)]  # fmt: skip
+    loops = [ring(g, d) for g, d in prof]
+    # the plain wall runs back until it is just through the curved glass, all the way round
+    loops.append([Vector((p[0], geo.tube_y(p[0], p[2], GLASS["cz"], GLASS["apex"], GLASS["radius"]) + 1.5, p[2])) for p in ring(-3.0, 0)])
+    lip = geo.loft("lip", loops, m["bezel"], False, False)
     return [a, lip]
+
+
+def far_mask(mat):
+    """Low mask of the far version: open in the middle, so that the curved glass is seen in it."""
+    from commodore import bowed
+
+    turn = lambda p: math.atan2(p[2] - OPEN_Z, p[0])  # noqa: E731
+    y = MF + 2
+    hole = sorted((Vector(p) for p in bowed(OPEN_W - 5, OPEN_H - 5, 6, y, OPEN_Z, 5.6, 2, 1)), key=turn)
+    edge = [Vector(p) for p in trap(0, 4.6, 3, 1, y)]
+    edge = sorted([*edge, *((a + b) / 2 for a, b in zip(edge, edge[1:] + edge[:1], strict=True) if (a - b).length > 20)], key=turn)
+    deep = [Vector((p.x, geo.tube_y(p.x, p.z, GLASS["cz"], GLASS["apex"], GLASS["radius"]) + 1.5, p.z)) for p in hole]
+    return geo.loft("f", [edge, hole, deep], mat, False, False)
 
 
 def rear_panel(m, arts):

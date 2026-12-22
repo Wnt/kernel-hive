@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "helenos",
-  "era_year": 2006,
+  "era_year": 2024,
   "enabled": true,
   "build": {
     "rows": [
@@ -224,16 +224,16 @@
     "archetypeId": "mono-terminal",
     "transport": "streamhost",
     "accentColor": "#b58fd6",
-    "eraLabel": "2006 · HelenOS"
+    "eraLabel": "2024 · HelenOS 0.14.1"
   },
   "museum": {
     "id": "helenos",
     "displayName": "HelenOS",
-    "year": 2006,
+    "year": 2024,
     "lineage": "Microkernel multiserver OS",
     "arch": "x86_64",
     "ramMB": 512,
-    "era": "2000s",
+    "era": "2020s",
     "accent": "#b58fd6",
     "eraSoftware": [
       "spartan microkernel",

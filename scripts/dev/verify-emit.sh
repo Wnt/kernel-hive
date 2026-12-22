@@ -86,7 +86,7 @@ host_run() {
   # shellcheck disable=SC2029 # the supplied command is intentionally evaluated on the selected host
   if [ "$LOCAL_MODE" = 1 ]; then bash -c "$1"; else ssh "$HOST" "$1"; fi
 }
-# shellcheck disable=SC2317 # invoked by the EXIT trap
+# shellcheck disable=SC2317,SC2329 # invoked by the EXIT trap
 cleanup() {
   rm -rf "$LOCAL"
   if [ "$KEEP" != 1 ]; then host_run "rm -rf $REMOTE" 2>/dev/null; fi

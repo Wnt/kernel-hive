@@ -1,6 +1,6 @@
 ---
 title: HelenOS
-subtitle: 2006 · Microkernel research system
+subtitle: 2024 · Microkernel research system
 hero: /posters/helenos/desktop.webp
 images:
   - src: /posters/helenos/desktop.webp
@@ -20,6 +20,8 @@ HelenOS makes operating-system structure visible as a subject of experimentation
 Its desktop applications are modest by consumer standards, yet they establish an important point: alternative kernel architecture need not end at a boot message. A terminal, calculator, viewer, filesystems, networking tools, and graphical widgets exercise the same service boundaries used by the rest of the system.
 
 ## What you're looking at
+
+The project dates from 2005, but the copy running here is HelenOS 0.14.1, a release of spring 2024, and the exhibit is dated by it.
 
 HelenOS mixes the graphical environment with console-oriented tools, including the `bdsh` shell.
 

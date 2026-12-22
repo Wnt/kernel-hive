@@ -317,6 +317,21 @@
     0.12,
     -0.1
    ]
+  ],
+  "ruutu": [
+   [
+    -0.3,
+    0.4,
+    0.36
+   ],
+   [
+    0,
+    0.235,
+    0.045
+   ],
+   32,
+   1400,
+   1100
   ]
  },
  "page": {
@@ -325,27 +340,31 @@
   "dims": [
    [
     "Computer",
-    "345 × 244 × 277 mm, published specification. Shapes, openings and ports measured from photos taken straight from the front, side, back and top."
+    "345 × 244 × 277 mm, the published specification. Shapes, openings and connectors measured from photos taken straight from the front, side, rear and top."
+   ],
+   [
+    "Connectors",
+    "Positions, sockets, symbols and rating plate from photos of the back; mouse, mains and keyboard plugs from photos of the originals. Depth of the recesses and the socket under the front are estimates."
    ],
    [
     "Keyboard",
-    "Width 336 mm (Computer History Museum); depth and keys worked out from photos with the 19.05 mm key pitch. The shape of the underside is an estimate."
+    "336 mm wide (Computer History Museum); depth and keys worked out from photos with the 19.05 mm key spacing. The shape of the underside is an estimate."
    ],
    [
     "Mouse",
-    "97 × 62 mm (Museums Victoria). The height and the shape of the sides are estimates."
+    "97 × 62 mm (Museums Victoria), 37 mm high (Apple's owner's guide). The side profile is an estimate."
    ],
    [
     "Picture area",
-    "174 × 116 mm, an estimate. The curve and depth of the picture tube are estimates."
+    "174 × 116 mm, an estimate. The glass curves both ways with a radius of 500 mm, an estimate from a photo taken at an angle; its depth in the case is an estimate."
    ],
    [
-    "Rear label",
-    "Logo and text drawn from a <a href=\"https://commons.wikimedia.org/wiki/File:Macintosh_128K_-_Badge_direct_(3655727515).jpg\">photo</a> by Marcin Wichary (CC BY 2.0)"
+    "Rear badge",
+    "Logo and text drawn from Marcin Wichary's <a href=\"https://commons.wikimedia.org/wiki/File:Macintosh_128K_-_Badge_direct_(3655727515).jpg\">photo</a> (CC BY 2.0)"
    ],
    [
-    "Screen picture",
-    "A still from the museum's Macintosh System 1 machine"
+    "Screen",
+    "A still from the museum's own Macintosh System 1 machine."
    ]
   ],
   "cams": [
@@ -389,7 +408,7 @@
     ]
    ],
    [
-    "Three-quarter",
+    "At an angle",
     [
      0.72,
      0.5,
@@ -467,7 +486,7 @@
     ]
    ],
    [
-    "Ports",
+    "Connectors",
     [
      0.0,
      0.15,

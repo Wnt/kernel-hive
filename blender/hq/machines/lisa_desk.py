@@ -24,11 +24,14 @@ def deck(ob):
 def keyboard(m, arts):
     c, d = m["case"], m["dark"]
     r, w = KD / 2, KW / 2
-    under = -30.0  # thickness at the rear; the front is thinner
+    under = -42.0  # depth of the end walls at the rear; the front is thinner
     parts = []
 
     def thick(y):
         return -17.5 + (under + 17.5) * (y + r) / KD
+
+    def thick_at(_x, y):
+        return thick(y)
 
     # outer moulding: a horseshoe round the back and both ends
     def ring(e, z, f=0.0):
@@ -36,10 +39,15 @@ def keyboard(m, arts):
         pts = geo.rrect(KW - 2 * e, KD - 2 * e - f, (1.5, 13 - min(e, 3), 13 - min(e, 3), 1.5), 5, 0, f / 2)
         return geo.xy(pts, z if callable(z) else (lambda _x, _y: z))
 
-    shell = geo.loft("horseshoe", [ring(2.0, lambda _x, y: thick(y)), ring(0.4, lambda _x, y: thick(y) + 1.4), ring(0, lambda _x, y: thick(y) + 3),
-                                   ring(0, lambda _x, y: min(-3.0, -3.0), 4.4), ring(0.8, -0.9, 9.6), ring(2.6, 0.0, 10.4)], c)  # fmt: skip
+    # its ends are cut back below and slope above; a 4 mm chamfer runs round the top edge
+    shell = geo.loft("horseshoe", [ring(1.0, thick_at, 9.0), ring(0, lambda _x, y: thick(y) + 1.2, 8.0), ring(0, lambda _x, y: thick(y) + 6.0, 0.0),
+                                   ring(0, -4.4, 6.0), ring(3.8, -0.5, 13.0), ring(4.4, 0.0, 13.6)], c)  # fmt: skip
     inside = geo.rrect(KW - 13.6, 200, (0.1, 8, 8, 0.1), 5, 0, r - 9.0 - 100)
     geo.cut(shell, [geo.prism("s", inside, "z", -60, 20, None)], c)
+    # the rear wall is lower only in its middle; beside that the case is open below, between it and the end walls
+    for s in (-1, 1):
+        gap = [(s * 176, -28.0), (s * (w - 5.5), -28.0), (s * (w - 5.5), -60.0), (s * 170, -60.0)]
+        geo.cut(shell, [geo.prism("s", gap, "y", r - 20, r + 5, None)], c)
     parts.append(shell)
     # inner moulding: deck, rolled front edge, sloped front face; proud of the ends by 1.5 mm
     x = w - 7.9
@@ -103,14 +111,16 @@ MW, ML = 62.0, 94.0
 def mouse(m, arts):
     """Outer moulding round the back and sides; the top and front are a second one, 1 mm proud."""
     c = m["case"]
-    w, n = MW / 2, ML / 2
+    n = ML / 2
 
     def top(y, lift=0.0):
         return 32.4 + (36.6 - 32.4) * (y + n) / ML + lift
 
     def plan(e, z, front):
-        """z: fraction of the height (0..1); front: how far the sloped nose has come back."""
-        pts = geo.rrect(MW - 2 * e, ML - 2 * e - front, (2.0, 7.5, 7.5, 2.0), 5, 0, front / 2)
+        """z: fraction of the height (0..1); front: how far the sloped nose has come back. The rear
+        leans 4 mm forwards towards the top and each side 1 mm inwards."""
+        e, back = e + z, 3.0 * z
+        pts = geo.rrect(MW - 2 * e, ML - 2 * e - front - back, (2.0, 7.5, 7.5, 2.0), 5, 0, (front - back) / 2)
         return geo.xy(pts, lambda _x, y: 1.6 + (top(y) - 1.6) * z)
 
     slope = 15.0
@@ -118,7 +128,7 @@ def mouse(m, arts):
              (1.5, 0.985, slope * 1.0), (3.2, 1.0, slope * 1.08)]  # fmt: skip
     body = geo.loft("mbody", [plan(*r) for r in rings], c)
     # the inner moulding
-    iw, back = MW - 11.4, n - 5.4
+    iw, back = MW - 12.4, n - 8.4
 
     def lid(e, z, y0, lift):
         pts = geo.rrect(iw - 2 * e, back - e - y0, (1.0, 5.0, 5.0, 1.0), 5, 0, (y0 + back - e) / 2)
@@ -128,7 +138,7 @@ def mouse(m, arts):
     cap = geo.loft("mlid", [lid(0, 0.0, f, 1.1), lid(0, 0.1, f + 1.4, 1.1), lid(0, 0.9, f + slope * 0.9, 1.1), lid(0.0, 0.965, f + slope * 0.99, 1.1),
                             lid(0.35, 0.992, f + slope * 1.08, 1.1), lid(1.2, 1.0, f + slope * 1.2, 1.1)], c)  # fmt: skip
     tilt = math.degrees(math.atan((36.6 - 32.4) / ML))
-    by = back - 9.8
+    by = back - 8.6
     geo.cut(cap, [geo.move(geo.box("s", (42.4, 13.4, 14), (0, 0, -4), None, 1.0, 2), (0, by, top(by, 1.1)), (tilt, 0, 0))], m["dark"])
     btn = geo.move(geo.box("button", (41.4, 12.4, 6), (0, 0, -4.2), m["taupe"], 1.0, 3), (0, by, top(by, 1.1)), (tilt, 0, 0))
     ax, ay = -17.4, -n + slope + 11.4
@@ -136,7 +146,7 @@ def mouse(m, arts):
     right, up = (1, 0, 0), (0, math.cos(math.radians(tilt)), math.sin(math.radians(tilt)))
     parts = [body, cap, btn, mark(m, arts, "apple", 10.0, (ax, ay, top(ay, 1.1) - 0.72), right, up)]
     # cord clamp and its stepped relief
-    parts.append(geo.box("clamp", (24, 5, 18), (0, n + 1.4, 1.8), c, 1.2, 2))
+    parts.append(geo.box("clamp", (24, 8, 18), (0, n - 0.1, 1.8), c, 1.2, 2))
     y = n + 3.4
     for ww, hh in ((16.0, 14.0), (13.4, 12.0), (11.0, 10.0), (8.8, 8.4)):
         parts.append(geo.box("relief", (ww, 2.8, hh), (0, y + 1.6, 11 - hh / 2), m["olive"], 0.5, 1))
@@ -224,7 +234,7 @@ def cords(m, jack_at, keys_at, port_at, mouse_at, turn):
     ex, ey = keys_at[0] + CORD[0], keys_at[1] + CORD[1]
     rest = 9.0
     path = [(ex + 26, ey + 40, rest), (ex + 66, ey + 66, rest), (ex + 118, ey + 80, rest), (ex + 176, ey + 92, rest), (px - 24, py - 12, rest + 1.5)]
-    out.append(coil("coil", path, 6.4, 2.0, 40, b, 6, 11))
+    out.append(coil("coil", path, 6.4, 2.0, 38, b, 6, 10))
     s, e = path[0], path[-1]
     out.append(geo.tube("kc0", [(ex, ey, 13), (ex + 1, ey + 14, 10), (ex + 8, ey + 28, 9), (s[0] + 2, s[1] - 3, rest + 5)], 2.0, b, 7, 6))
     out.append(geo.tube("kc1", [(px + 1, py, pz), (px - 5, py, pz), (px - 12, py - 2, pz - 2), (e[0] - 1, e[1] + 1, rest + 6)], 2.0, b, 7, 6))

@@ -1,6 +1,6 @@
 ---
 title: AROS
-subtitle: 2024 · Open Amiga lineage
+subtitle: 2026 · Open Amiga lineage
 hero: /posters/aros/desktop.webp
 images:
   - src: /posters/aros/desktop.webp
@@ -20,6 +20,8 @@ AROS preserves a distinctive branch of operating-system design. AmigaOS used pre
 Compatibility is necessarily uneven because applications often relied on undocumented behavior or direct access to Amiga hardware. The project went so far as to write a free, open-source replacement for the Kickstart ROM itself, so AROS can boot a genuine Amiga in place of Commodore’s silicon. The project’s value therefore lies not only in binary fidelity, but in keeping the design space alive and modifiable. It is preservation through continued engineering.
 
 ## What you're looking at
+
+AROS is published as nightly builds rather than finished versions. The one running here is the build of 1 July 2026, and the exhibit is dated by it.
 
 The Wanderer desktop presents familiar Workbench-like volumes, a RAM Disk, and the orange-accented visual identity of a modern AROS distribution.
 

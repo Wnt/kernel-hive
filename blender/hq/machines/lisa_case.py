@@ -16,14 +16,15 @@ SEAM = 217.0  # the top cover meets the side shells here
 WALL = 2.5
 LEAN = 3.6
 FY, FZ, FH = 0.8, 109.0, 229.8  # the front panel's lower front edge and its height
-RASTER = (216.0, 162.0)  # the station's 4:3 picture on the tube's 216 mm wide raster
+RASTER = (200.0, 150.0)  # the station's 4:3 picture, as wide as on the lit unit in 840018020225/08
+TUBE = (520.0, 7.0)  # radius of the glass and depth of its middle behind the face, fitted to the same photo
 
 
 def materials(a):
     g = {"grain": a}
     return {
-        "case": pl.material("case", "#c8bd9b", 0.56, normal=0.6, **g),
-        "key": pl.material("key", "#8b7f6a", 0.5, tex=f"{a}/lisa_keys.png"),
+        "case": pl.material("case", "#cbc2aa", 0.56, normal=0.6, **g),
+        "key": pl.material("key", "#857b69", 0.5, tex=f"{a}/lisa_keys.png"),
         "flat": pl.material("flat", "#ffffff", 0.5, tex=f"{a}/lisa_decals.png"),
         # a paint of its own: the far bake reads the ground under a print from the material
         "sheet": pl.material("sheet", "#a29d8c", 0.5),
@@ -181,6 +182,18 @@ def funnel(name, rings, mat, back=1.6, away=0.4, mid=None):
     return geo.loft(name, [*rings, *outer], mat, closed=False, cap0=False, cap1=False)
 
 
+def dense(loop, step=26.0):
+    """The loop with extra points on its long straight sides (the same count for loops of like shape)."""
+    out = []
+    n = len(loop)
+    for i, p in enumerate(loop):
+        q = loop[(i + 1) % n]
+        out.append(p)
+        k = 8 if (q - p).length > 6 * step else 4 if (q - p).length > 3 * step else 1
+        out += [p.lerp(q, j / k) for j in range(1, k)]
+    return out
+
+
 def front(m, arts):
     c = m["case"]
     x0, x1 = FX(62.5), FX(1432)
@@ -207,7 +220,13 @@ def front(m, arts):
             (iw + 1.0, ih + 1.4, 5.2, ix, iz, 27), (iw, ih, 5.0, ix, iz, 28.6), (iw, ih, 5.0, ix, iz, 31),
         )
     ]  # fmt: skip
-    parts = [slab, funnel("mouth", rings, c)]
+    # the lip runs back to the glass: more points on the long sides, the last rings on the tube's own curve
+    rings = [dense(r) for r in rings]
+    for r, d in zip(rings[-3:], (-1.4, 0.0, 2.0), strict=True):
+        for p in r:
+            p.y = geo.tube_y(p.x - ix, p.z, iz, TUBE[1], TUBE[0]) + d
+    # its quads twist: a thinner wall lets the outer skin through the visible one
+    parts = [slab, funnel("mouth", rings, c, 3.4, 0.0)]
     # louvres: a blind groove the whole length, open behind it only where the photo shows black
     groove = []
     first = 84
@@ -271,9 +290,9 @@ def rounded(pts, rs, seg):
 
 
 def picture(m):
-    """The tube, leaning with the front; its picture stands 24 mm behind the face."""
+    """The tube, leaning with the front; the picture lies on the curved glass itself."""
     ix, iz = FX(507.5), FV(384.5)
-    glass, edge = geo.crt_glass(252, 182, 13, 34, iz, RASTER, m["screen"], m["tube"], 14)
+    glass, edge = geo.crt_face(252, 182, TUBE[0], TUBE[1], iz, RASTER, m["screen"], m["tube"], 12)
     for p in (glass, edge):
         geo.move(p, (ix, 0, 0))
         lean(p)
@@ -360,7 +379,7 @@ def jack(m, plate):
 
 def foot(m, s):
     """Bent strap: upright on the base, toe forward. The bevel is wide outside and narrow inside."""
-    x0, x1 = 172.0, 231.0
+    x0 = 172.0
 
     def prof(i):
         """Side view, moved in by i on the upper and front faces."""

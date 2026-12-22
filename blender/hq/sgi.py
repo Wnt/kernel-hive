@@ -44,7 +44,7 @@ def materials(a):
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/sgi_decals.png", blend=True),
         "screen": pl.material("screen", "#14181c", 0.1),
         "yellow": pl.material("yellow", "#d8b21e", 0.4),
-        "tube": pl.material("tube", "#090b0d", 0.1),
+        "tube": pl.material("tube", "#1c1b1e", 0.1),
         "plate": pl.material("plate", "#77786f", 0.5),
         "led": pl.material("led", "#3c5c46", 0.3),
         "key": pl.material("key", "#d6d2c5", 0.5, tex=f"{a}/at101.png"),
@@ -151,6 +151,7 @@ MW, MH = 399.0, 336.0
 SHELL, DEPTH = 122.0, 450.0
 OW, OH, OZ = 339.0, 252.0, 6.5  # opening and its centre above the bezel's
 RASTER = (314.0, 235.5)
+TUBE = (8.0, 1300.0, 0.0)  # middle of the glass, its radius, no curve top to bottom (Trinitron): machines/indy.sources.md
 MZ, TILT = 73.0, -4.0  # bezel bottom above the stand's foot; back-tilt
 
 
@@ -176,9 +177,11 @@ def monitor(m, arts):
     bez = geo.loft("bezel", loops, m["gran"], False, True)
     geo.shade(bez, math.radians(24))
     parts.append(bez)
-    ring = [lp(OW - 9, OH - 9, 4, 13, OZ, 0.9), lp(OW - 21, OH - 13.5, 3, 14.5, OZ, 0.9)]
-    parts.append(geo.loft("gasket", ring, m["dark"], False, False))
-    glass, edge = geo.crt_glass(OW - 9, OH - 9, 6, 21.5, OZ, RASTER, m["screen"], m["tube"], vert=0.0)
+    # the glass runs on into the bezel's wall, so the two meet on the tube's own curve
+    seal = [[geo.Vector((x, geo.tube_y(x, z, OZ, *TUBE) + dy, z)) for x, z in geo.rrect_n(w, h, r, 4, 12, 0, OZ)]
+            for w, h, r, dy in ((OW - 9, OH - 9, 4, -0.35), (OW - 15, OH - 13.5, 3, -0.35), (OW - 15.4, OH - 13.9, 3, 0.4))]  # black seal lying on the glass
+    parts.append(geo.loft("gasket", seal, m["dark"], False, False))
+    glass, edge = geo.crt_face(OW - 8, OH - 8, TUBE[1], TUBE[0], OZ, RASTER, m["screen"], m["tube"], 12, vert=TUBE[2], corner=1.5)
     parts.append(edge)
     parts += housing(m, arts)
     lo = -MH / 2

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "solaris",
-  "era_year": 1994,
+  "era_year": 2005,
   "enabled": true,
   "build": {
     "rows": [
@@ -198,34 +198,34 @@
     "bringUpOrder": 10
   },
   "spa": {
-    "archetypeId": "sparc-pizzabox",
+    "archetypeId": "putty-lcd",
     "transport": "streamhost",
     "accentColor": "#d68a3a",
-    "eraLabel": "1994 · Solaris CDE",
+    "eraLabel": "2005 · Solaris 10 — CDE",
     "hardwareInput": true,
     "bootVideo": "/boot/solaris/boot.mp4"
   },
   "museum": {
     "id": "solaris",
     "displayName": "Solaris CDE",
-    "year": 1994,
+    "year": 2005,
     "lineage": "SunOS / System V Unix",
-    "arch": "SPARC",
+    "arch": "x86_64",
     "ramMB": 512,
-    "era": "1990s",
+    "era": "2000s",
     "accent": "#d68a3a",
     "eraSoftware": [
       "CDE (Common Desktop Environment)",
       "dtterm",
-      "OpenWindows"
+      "Java Desktop System"
     ],
-    "periodBrowser": "HotJava / early Netscape",
+    "periodBrowser": "Mozilla 1.7",
     "iconicApps": [
       "Front Panel",
       "File Manager",
       "dtterm"
     ],
-    "blurb": "The workstation Unix of the 90s — CDE’s front panel on classic Sun hardware."
+    "blurb": "Sun’s 2005 Unix for x86 workstations, set up here with the 1990s CDE front panel instead of the newer Java Desktop System."
   },
   "emulator": {
     "family": "QEMU",

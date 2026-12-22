@@ -1,12 +1,69 @@
 """Sun SPARCstation 5 desk set."""
 
 import geo
+import ports as pt
 import sun
+from commodore import swatch
 from machines import paint, place
+from ss5_inside import open_art, open_kit
+
+__all__ = ["art", "build", "open_art", "open_kit"]
 
 
 def art(a):
     return sun.artwork(a, "5")
+
+
+def cords(m):
+    """Every cord ends in a seated plug. Rear face of the unit y = 333.9, of the monitor y = 441 at
+    its tilt; the mains cord leaves over the back edge of the desk."""
+    put = geo.move
+    out = [
+        # keyboard: mini-DIN at the board's back edge and at the unit's keyboard port
+        *pt.minidin_plug(m, -300, 14, -135.5), *pt.minidin_plug(m, -192.6, 18.8, 332.6),
+        geo.tube("kcable", [(-300, -104, 14), (-301, -92, 10), (-316, -66, 3.2), (-332, 20, 3.2), (-330, 160, 3.2),
+                            (-306, 330, 3.2), (-246, 404, 3.2), (-200, 396, 12), (-192.6, 374, 18.6), (-192.6, 364, 18.8)],
+                 2.9, m["cable"], 8, 5),
+        # mouse: relief at the mouse, mini-DIN in the board's other end
+        *pt.minidin_plug(m, 164, 14, -135.5),
+        put(pt.grip("mrelief", pt.relief(6.4, 0, 13, 3, 5), m["cable"]), (335, -171.5, 12.5), (0, 0, -6)),
+        geo.tube("mcable", [(336.4, -159, 12.5), (338, -148, 9), (346, -118, 4), (330, -84, 2.4), (276, -70, 2.4),
+                            (214, -82, 2.4), (176, -84, 8), (164, -95, 13.6), (164, -104, 14)], 2.1, m["cable"], 8, 5),
+    ]  # fmt: skip
+    # picture: 13W3 at both ends
+    out += pt.dsub_plug(m, -203.2, 39, 331.5, 68, 16, 42, "putty", 47.04, 9)
+    out += [
+        put(o, rot=(-3, 0, 0), about=(-94, 441, 276.5))
+        for o in pt.dsub_plug(m, -94, 276.5, 441, 68, 16, 42, "putty", 47.04, 9)
+    ]
+    out.append(
+        geo.tube(
+            "vcable",
+            [
+                (-94, 497, 273.4),
+                (-94, 512, 272),
+                (-98, 540, 246),
+                (-120, 548, 170),
+                (-160, 512, 90),
+                (-194, 446, 50),
+                (-203.2, 402, 39.6),
+                (-203.2, 387, 39),
+            ],
+            4.4,
+            m["putty"],
+            10,
+            5,
+        )
+    )
+    # mains: the monitor is fed from the unit's outlet
+    out.append(pt.iec_plug(m, 97.1, 50.2, 333.9, True))
+    out.append(put(pt.iec_plug(m, -12, 273.5, 441), rot=(-3, 0, 0), about=(-12, 441, 273.5)))
+    out.append(geo.tube("pcable", [(97.1, 390, 50.2), (97, 408, 51), (84, 470, 84), (42, 532, 160), (2, 548, 236),
+                                   (-12, 524, 266), (-12, 497, 270.6)], 3.8, m["black"], 8, 5))  # fmt: skip
+    out.append(pt.iec_plug(m, 95.2, 24.9, 333.9))
+    out.append(geo.tube("pcable", [(95.2, 390, 24.9), (95.4, 408, 22), (104, 440, 7), (130, 470, 3.8), (176, 500, 3.8),
+                                   (200, 560, 3.8)], 3.8, m["black"], 8, 5))  # fmt: skip
+    return out
 
 
 def build(a, arts):
@@ -17,13 +74,7 @@ def build(a, arts):
     keys = place(sun.type5(m, arts), (-70, -225, 0), 1.0)
     mouse = place(sun.mouse(m, arts), (330, -222, 2.4), -6)
     pad = place(sun.pad(m), (335, -220, 0), -2)
-    kb_l, kb_r = (-318, -140, 14), (180, -138, 14)
-    cables = [
-        geo.tube("kcable", [kb_l, (-332, -112, 6), (-338, -30, 3.2), (-330, 120, 3.2),
-                            (-300, 300, 3.2), (-236, 372, 6), (-192, 340, 17)], 2.9, m["cable"]),
-        geo.tube("mcable", [(334, -172, 14), (338, -152, 8), (346, -118, 4), (330, -76, 3),
-                            (276, -62, 3), (222, -84, 3), (192, -120, 6), kb_r], 2.1, m["cable"]),
-    ]  # fmt: skip
+    cables = cords(m)
 
     def far():
         mat = m["cream"]
@@ -53,6 +104,8 @@ def build(a, arts):
         mon.append(geo.box("f", (230, 220, 34), (0, 170, 24), mat, 0))
         return out + place(mon, (-60, -58, sun.H))
 
+    for g in (unit, mon, keys, mouse, pad, cables):
+        swatch(g, arts["swatch"], m["print"])
     return {
         "groups": {"system": unit, "monitor": mon, "keyboard": keys, "mouse": mouse + pad,
                    "cables": cables},
