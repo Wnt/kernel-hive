@@ -114,7 +114,8 @@ Shrink textures for the browser with
 The SPARCstation 5 is three draws over the bar below; merge its small materials when it is next baked.
 
 The Commodore 64 set (`c64.py`, `commodore.py`, `c64_art.py`: computer, 1702, 1541) comes to
-46 000 triangles in 24 draws. Two things there are worth copying: `commodore.swatch()` merges all
+48 000 triangles in 24 draws; `machines/c64.sources.md` lists the picture behind each connector,
+plate and grille. Keep such a table for every machine. Two things there are worth copying: `commodore.swatch()` merges all
 plain-coloured small parts into one material, and `HQ_PYTHON` names the Python that has Pillow.
 
 The `screen` mesh is exactly the picture area, curved like the tube, with 0..1 UVs in

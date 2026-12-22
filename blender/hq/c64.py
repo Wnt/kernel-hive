@@ -364,7 +364,7 @@ def cut_both(up, low, make, inner):
 
 def side_ports(m, arts, up, low, core):
     """Right flank: two joystick ports, mains switch and power DIN in one black recess."""
-    y0, y1, z0, z1 = -13.0, 88.0, 8.0, 32.5
+    y0, y1, z0, z1 = -16.3, 84.0, 8.2, 31.2
     x = W / 2
     cy, cz, w, h = (y0 + y1) / 2, (z0 + z1) / 2, y1 - y0, z1 - z0
 
@@ -381,38 +381,26 @@ def side_ports(m, arts, up, low, core):
         rect, asp = arts[s]
         p.append(geo.decal("d", hh * asp, hh, (xf + 0.08, y, z), (0, 1, 0), (0, 0, 1), m["decal"], rect))
 
-    for i, y in enumerate((4.0, 36.0)):
-        out = [geo.yz([(y + q * (a if b > 0 else a * 0.86), 17 + q * b) for a, b in geo.rrect(18.5, 10.5, 2.2, 3)], xx)
-               for q, xx in ((1.0, xf - 1), (1.0, xf + 2.6), (0.94, xf + 3.0), (0.86, xf + 3.0), (0.84, xf + 0.4))]  # fmt: skip
-        p.append(geo.loft("dsub", out, m["black"]))
+    # places of the sockets from the board photo, heights and shapes from the picture of the panel
+    for i, y in enumerate((1.8, 32.5)):
+        def dee(q, y=y):  # the wide row of five is on top
+            pts = [(-8.9, 3.3), (-7.9, 4.6), (7.9, 4.6), (8.9, 3.3), (7.5, -3.6), (6.2, -4.7), (-6.2, -4.7), (-7.5, -3.6)]
+            return [(y + a - math.copysign(q, a), 16 + b - math.copysign(q, b)) for a, b in pts]
+
+        p.append(geo.loft("dsub", [geo.yz(dee(q), xx) for q, xx in ((-0.4, xf - 1), (-0.4, xf + 0.9), (0, xf + 1.3), (0.75, xf + 1.3), (0.95, xf - 3.2))], m["socket"]))
         for k in range(9):
             top = k < 5
-            yy = y + ((k - 2) * 2.75 if top else (k - 6.5) * 2.75)
-            p.append(geo.cylinder("pin", 0.45, xf + 0.3, xf + 1.5, "x", m["steel"], (yy, 18.6 if top else 15.6), 6))
-        put("CONTROL", y, 28.4, 2.1)
-        put(f"PORT {i + 1}", y, 25.4, 2.1)
-    p.append(geo.box("swf", (1.2, 14, 14.5), (xf + 0.4, 57.5, 10), m["void"], 0.4, 1))
-    rock = geo.prism("rocker", [(51.6, 11), (63.4, 11), (63.4, 23.6), (51.6, 23.6)], "x", xf - 1, xf + 3.4, m["black"], 0.6, 2)
-    geo.move(rock, (0, 0, 0), (0, 7, 0), (xf, 57.5, 17))
-    p.append(rock)
-    put("ON", 57.5, 27.2, 2.1)
-    p += din(m, xf, 75.5, 19.0, 8.6, "x", 7)
+            yy = y + ((k - 2) * 2.77 if top else (k - 6.5) * 2.77)
+            p.append(geo.cylinder("pin", 0.5, xf - 3.2, xf + 0.7, "x", m["steel"], (yy, 17.4 if top else 14.6), 6))
+        put("CONTROL", y, 26.6, 1.95)
+        put(f"PORT {i + 1}", y, 23.6, 1.95)
+    p.append(geo.box("swf", (0.4, 12.2, 11.6), (xf + 0.1, 54.3, 10.8), m["void"], 0))
+    rock = [(xf - 1, 11.3), (xf + 1.0, 11.3), (xf + 1.4, 16.6), (xf + 4.2, 21.4), (xf + 3.6, 22), (xf - 1, 22)]
+    p.append(geo.loft("rocker", [[geo.Vector((x, y, z)) for x, z in rock] for y in (48.8, 59.8)], m["black"]))
+    put("ON", 54.3, 24.8, 1.95)
+    put("dPWR", 72.0, 28.4, 1.95)
+    p += cbm.din(m, (xf + 1.6, 72.0, 18.9), "x", 7, 7.9)
     return p
-
-
-def din(m, at, u, z, r, axis, pins, s=1):
-    """DIN socket: dark collar, sunken face and pin holes. Axis x faces +x, y faces +y."""
-    o = []
-    for q0, d0, d1, mat in ((r, -1, 2.0, "black"), (r * 0.80, -1, 2.15, "void")):
-        o.append(geo.cylinder("din", q0, at + d0, at + d1, axis, m[mat], (u, z), 28, 0.0))
-    o.append(geo.cylinder("dinf", r * 0.72, at, at + 2.3, axis, m["socket"], (u, z), 24, 0.3))
-    for i in range(pins):
-        a = math.radians(-30 + 240 * i / max(1, pins - 1))
-        o.append(geo.cylinder("ph", 0.75, at + 2, at + 2.5, axis, m["void"],
-                              (u + r * 0.46 * math.cos(a), z + r * 0.46 * math.sin(a)), 8))  # fmt: skip
-    o.append(geo.box("key", (2.4, 0.5, 1.6) if axis == "y" else (0.5, 2.4, 1.6),
-                     (u, at + 2.3, z - r * 0.66) if axis == "y" else (at + 2.3, u, z - r * 0.66), m["void"], 0))  # fmt: skip
-    return o
 
 
 def rear_ports(m, up, low, core):
@@ -433,25 +421,54 @@ def rear_ports(m, up, low, core):
         for x in (x0 + 1.3, x1 - 1.3):
             base.append(geo.box("wall", (2.6, 14, z1 - 3.6), (x, b + 1, 3.6), m["case"], 0.5, 2))
         base.append(geo.box("sill", (x1 - x0, 14, 2.6), ((x0 + x1) / 2, b + 1, 3.6), m["case"], 0.5, 2))
-    fill.append(geo.box("fill_cart", (66, 8, 9), (122.4, b - 20, 13), m["socket"], 0.6, 1))
-    fill.append(geo.box("fill_cartslot", (60, 1, 3), (122.4, b - 15.8, 16), m["void"], 0))
+    fill.append(geo.box("fill_cart", (62, 9, 11), (119, b - 20, 15), m["socket"], 0.6, 1))
+    fill.append(geo.box("fill_cartslot", (57.5, 1, 3), (119, b - 15.9, 19), m["void"], 0))
+    for i in range(22):
+        for z in (18.2, 22.0):
+            fill.append(geo.decal("fill_pin", 1.1, 1.5, (119 + (i - 10.5) * 2.54, b - 15.36, z + 0.4), (-1, 0, 0), (0, 0, 1), m["gold"], (0, 0, 0, 0)))
     for i in range(12):
-        fill.append(geo.box("fill_shield", (1.5, 24, 4), (91.5 + i * 5.6, b - 13, 6.4), m["gold"], 0))
+        fill.append(geo.box("fill_floor", (1.6, 24, 0.2), (91.5 + i * 5.6, b - 13, 6.3), m["void"], 0))
     for x0, x1, n, pitch in ((-90, -52, 6, 3.96), (-178, -115, 12, 3.96)):
         cx = (x0 + x1) / 2
         fill.append(geo.box("fill_pcb", (x1 - x0, 32, 1.6), (cx, b - 16, 13.4), m["pcb"], 0))
         for i in range(n):
             x = cx + (i - (n - 1) / 2) * pitch
-            fill.append(geo.box("fill_finger", (2.6, 9, 0.12), (x, b - 5.4, 15.0), m["gold"], 0))
-    hole(58.5, 69.5, 15, 29.0, 4)
-    p.append(geo.box("rfsw", (5, 3, 6), (62.5, b - 2.5, 17), m["black"], 0.5, 1))
-    hole(34, 46, 13, 27.5, 6, 5.6)
-    p.append(geo.cylinder("rf", 4.6, b - 6, b + 1.5, "y", m["steel"], (40, 20), 20, 0.4))
-    p.append(geo.cylinder("rfi", 3.2, b - 5, b + 1.7, "y", m["void"], (40, 20), 16))
-    p.append(geo.cylinder("rfc", 1.3, b - 5, b + 1.9, "y", m["steel"], (40, 20), 10))
-    for x, n in ((2, 8), (-27.5, 6)):
-        hole(x - 9.8, x + 9.8, 9.4, 29.4, 7, 9.0)
-        p += din(m, b - 5.6, x, 19.0, 8.8, "y", n)
+            fill.append(geo.box("fill_finger", (2.6, 11, 0.1), (x, b - 5.7, 15.0), m["gold"], 0))
+        for i in (1,) if n == 6 else (1, 10):  # key ways between the contacts
+            x = cx + (i + 0.5 - (n - 1) / 2) * pitch * -1
+            fill.append(geo.box("fill_key", (1.1, 7, 1.8), (x, b - 3.4, 13.3), m["void"], 0))
+    hole(57.3, 68.6, 15.4, 28.6, 6, 0.4)
+    fill.append(geo.box("fill_can", (38, 1, 15.6), (53, b - 6.6, 13.5), m["steel"], 0))
+    p.append(geo.box("rfsw", (8.4, 1.4, 3.2), (62.9, b - 6.6, 17.4), m["void"], 0))  # slot of the channel switch in the can
+
+    def arch(x, z, w, top, d):
+        """U-shaped opening, flat on top: half a circle under straight flanks."""
+        q = w / 2 + d
+        return [(x + q, top + d), (x - q, top + d)] + arc(x, z, q, 180, 360, 14)
+
+    for ob in (up, low, core):
+        zs = [v.co.z for v in ob.data.vertices]
+        if min(zs) < 28:
+            geo.cut(ob, [geo.prism("h", arch(39, 22.2, 13.6, 27.6, 0), "y", b - 7, b + 5, None)], m["case"])
+    p.append(geo.cylinder("rf", 4.2, b - 7.4, b - 0.8, "y", m["steel"], (39, 23.4), 22, 0.5))
+    p.append(geo.cylinder("rfi", 3.1, b - 6, b - 0.7, "y", m["groove"], (39, 23.4), 18))
+    p.append(geo.cylinder("rfc", 1.7, b - 5, b - 0.6, "y", m["void"], (39, 23.4), 12))
+    for x, n in ((2.5, 8), (-28.7, 6)):
+        for ob in (up, low, core):  # bevelled lip round the black housing
+            geo.cut(ob, [geo.loft("h", [geo.xz(arch(x, 18.8, 19.2, 28.9, d), y) for d, y in ((0, b - 9), (0, b - 2.8), (2.3, b + 0.2), (2.3, b + 5))], None)], m["case"])
+        z = 19.5
+        face = [[geo.Vector((x + 7.3 * math.cos(math.tau * (i + 0.5) / 28), b - 2.9, z + 7.3 * math.sin(math.tau * (i + 0.5) / 28))) for i in range(28)]]
+        rim = []
+        for v in face[0]:  # housing: from the ring groove out to the U
+            dx, dz = v.x - x, v.z - z
+            k = min([9.6 / abs(dx)] + ([9.4 / dz] if dz > 0 else []))
+            if dz < 0:  # the half circle is centred 0.7 mm lower
+                e = -0.7
+                bb, cc = dz * -e * 2 / 7.3**2, (e * e - 9.6**2) / 7.3**2
+                k = min(k, (-bb + math.sqrt(bb * bb - 4 * cc)) / 2) if dz * 9.6 / max(abs(dx), 0.01) < e else k
+            rim.append(geo.Vector((x + dx * k, b - 2.9, z + dz * k)))
+        p.append(geo.loft("dinhouse", [face[0], rim, [q + geo.Vector((0, -6, 0)) for q in rim]], m["socket"], False, True))
+        p += cbm.din(m, (x, b - 2.9, z), "y", n)
     return base, p, fill
 
 

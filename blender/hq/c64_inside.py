@@ -24,7 +24,8 @@ import pipeline as pl
 
 PXMM, CX, CY = 9.45, 1926.0, 1000.0
 ZB = 15.0  # top of the board, where the finger strips of the closed model lie
-BOARD = [(122, 182), (312, 182), (312, 78), (788, 78), (788, 188), (1110, 188), (1110, 78), (1360, 78), (1360, 190),
+BOARD = [(122, 182), (312, 182), (312, 78), (347, 78), (347, 142), (357, 142), (357, 78), (724, 78), (724, 142),
+         (734, 142), (734, 78), (788, 78), (788, 188), (1110, 188), (1110, 78), (1182, 78), (1182, 142), (1192, 142), (1192, 78), (1360, 78), (1360, 190),
          (1475, 190), (1475, 95), (3700, 95), (3700, 1736), (122, 1740)]  # fmt: skip
 BW, BH = (122, 3700), (78, 1740)
 
@@ -319,8 +320,11 @@ def cartridge(m):
         out.append(geo.box("rib", (1.4, 19, 0.6), (X(px), Y(255), ZB + 14.9), m["tin"], 0.25, 1))
     k = bits.Kit(PATCH)
     cx = (x0 + x1) / 2
-    k.at(cx, y1 - 14, ZB + 0.6).box(62, 9, 10, "socket")
-    k.at(cx, y1 - 9.4, ZB + 4.6).box(58, 0.3, 2.6, "black")
+    k.at(cx, y1 - 14, ZB).box(62, 9, 11, "socket")
+    k.at(cx, y1 - 9.4, ZB + 4).box(57.5, 0.3, 3, "chip")
+    for i in range(22):
+        for z in (3.2, 7.0):
+            k.at(cx + (i - 10.5) * 2.54, y1 - 9.3, ZB + z).box(1.1, 0.3, 1.5, "gold")
     for i in range(22):
         k.at(cx + (i - 10.5) * 2.54, Y(425), ZB).wire([(0, 9, 5), (0, 2, 5), (0, 0, -0.2)], 0.35)
     return [*out, k.make("bits_cart", m["bits"])]
@@ -363,11 +367,11 @@ def c64_open(a, arts):
     dins = [o for o in c["rear"] if o not in jack]
     for g in (lid, base, c["side"], jack, dins):
         cbm.swatch(g, arts["swatch"], m["flat"])
-    for x in (2, -27.5):  # bodies behind the two round sockets
-        dins.append(geo.box("dinbody", (19.6, 14.4, 20.5), (x, c64.REAR - 13.4, ZB), m["socket"], 0.8, 1))
+    for x in (2.5, -28.7):  # bodies behind the two round sockets
+        dins.append(geo.box("dinbody", (19, 15, 19), (x, c64.REAR - 16.4, ZB - 5.4), m["socket"], 0.8, 1))
     side = c["side"]
     x = c64.W / 2
-    for y, w in ((4, 15), (36, 15), (57.5, 10), (75.5, 15.5)):
+    for y, w in ((1.8, 15), (32.5, 15), (54.3, 10), (72.0, 15.5)):
         side.append(geo.box("body", (14, w, 11), (x - 13.4, y, ZB), m["socket"], 0.6, 1))
     for g in (dins, side):
         cbm.swatch(g, arts["swatch"], m["flat"])

@@ -80,9 +80,13 @@ def main():
             pl.ao_unwrap(ob, planar=kit.get("planar", {}).get(ob.name, ()))
             draft = int(os.environ.get("HQ_DRAFT", "1"))
             size = [n // draft for n in kit.get("ao_size", {}).get(ob.name, (1024, 1024))]
+            for o in groups:  # plugs must not black out the sockets: one may look at them unplugged
+                o.hide_render = o.name == "cables" and o is not ob
             img = pl.bake_ao(ob, f"{a}/{ob.name}_ao.png", size)
             pl.attach_ao(ob, img)
             print(f"[hq] ao {ob.name} {time.time() - t0:.1f}s", flush=True)
+    for o in groups:
+        o.hide_render = False
     count = {o.name: pl.tris(o) for o in [*groups, glass]}
     print("[hq] tris", json.dumps(count), sum(count.values()))
     bpy.data.objects.remove(floor)

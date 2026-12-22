@@ -15,7 +15,7 @@ RAINBOW = ((222, 74, 58), (238, 160, 44), (236, 214, 60), (84, 178, 84), (62, 14
 CAP, FCAP = (50, 43, 36), (106, 101, 88)
 PPM = 9.0
 # plain small parts share the badge material and sample one flat patch each: fewer draws
-SWATCH = {"black": "#1f1f20", "dark": "#1c1917", "void": "#070707", "socket": "#2f2f31", "groove": "#8d8169",
+SWATCH = {"black": "#1f1f20", "dark": "#1c1917", "void": "#070707", "socket": "#3d3d40", "groove": "#8d8169",
           "seam": "#3c352b", "monline": "#6f685d", "rib": "#8f8570", "monrib": "#8a8277", "yellow": "#c9a52c", "red": "#8c1d18", "white": "#d8d6cf",
           "pcb": "#26402f", "gold": "#94865c", "cable": "#1d1d1e"}  # fmt: skip
 
@@ -129,7 +129,7 @@ def tag1702():
 
 def jacks1702():
     """Signal panel on the back of the 1702; y runs down from its upper edge."""
-    im, d, k = plate(62, 122, (17, 16, 16), 8)
+    im, d, k = plate(62, 122, (17, 16, 16), 6)
     ink, lw = (226, 226, 222), round(0.6 * k)
 
     def text(x, y, s, size=4.6, gap=False):
@@ -139,16 +139,104 @@ def jacks1702():
             d.rectangle((x * k - w, (y - 3) * k, x * k + w, y * k), fill=(17, 16, 16))
         d.text((x * k, y * k), s, font=f, fill=ink, anchor="ms", stroke_width=round(0.12 * k), stroke_fill=ink)
 
-    d.rectangle((3 * k, 11 * k, 59 * k, 33 * k), outline=ink, width=lw)
-    d.rectangle((3 * k, 43 * k, 59 * k, 71 * k), outline=ink, width=lw)
-    text(31, 12.7, "AUDIO", gap=True)
-    text(31, 44.7, "COMMODORE VIDEO", gap=True)
-    text(14, 55, "LUMA")
-    text(46, 55, "CHROMA")
-    text(31, 81, "SIGNAL SELECT")
-    text(14, 88, "FRONT")
-    text(48, 88, "REAR")
+    d.rectangle((2 * k, 14.2 * k, 60 * k, 36.5 * k), outline=ink, width=lw)
+    d.rectangle((2 * k, 43.4 * k, 60 * k, 71.8 * k), outline=ink, width=lw)
+    text(30, 16, "AUDIO", gap=True)
+    text(31, 45.2, "COMMODORE VIDEO", gap=True)
+    text(14, 56.5, "LUMA")
+    text(47, 56.5, "CHROMA")
+    text(31.5, 82.5, "SIGNAL SELECT")
+    text(14.5, 89.4, "FRONT")
+    text(47.5, 89.4, "REAR")
     return done(im)
+
+
+def label1702():
+    """European rating plate, after "Commodore 1702 (made by JVC) back.jpg"; the number stays blank."""
+    im, d, k = plate(146, 124, (16, 15, 15), 7)
+    ink = (226, 226, 222)
+    d.rounded_rectangle((1.4 * k, 1.4 * k, 144.6 * k, 122.6 * k), 3 * k, outline=ink, width=round(0.6 * k))
+
+    def P(x, y):  # pixels of the photo
+        return (x - 315) * 0.445, (y - 343) * 0.443
+
+    def text(x, y, s, size=5.0, w=None):
+        x, y = P(x, y)
+        f = face("BarlowSemi-Medium.ttf", size * k)
+        t = art.Image.new("L", (round(d.textlength(s, font=f)) + 4, round(size * k * 1.4)), 0)
+        art.ImageDraw.Draw(t).text((2, size * k), s, font=f, fill=255, anchor="ls", stroke_width=round(0.09 * k), stroke_fill=255)
+        if w:
+            t = t.resize((round(w * 0.445 * k), t.height), art.Image.LANCZOS)
+        im.paste(ink, (round(x * k), round((y - size) * k)), t)
+
+    x, y = P(350, 372)
+    chicken(d, x * k, (y - 9) * k, 9 * k, ink)
+    word(d, (x + 12.6) * k, (y - 4) * k, 60 * k, "commodore", ink, 9 * k, 0.03)
+    for px, py, w, h, s in ((349, 388, 217, 11, "MODEL NO. 1702"), (349, 407, 57, 6.6, "220V ~"), (447, 408, 40, 6.6, "50Hz"), (529, 409, 37, 6.6, "70W")):
+        x, y = P(px, py)
+        word(d, x * k, y * k, w * 0.445 * k, s, ink, h * k, 0.01)
+    for q in (0, 6):
+        d.rectangle((P(594 + q, 0)[0] * k, P(0, 405 + q)[1] * k, P(617 - q, 0)[0] * k, P(0, 428 - q)[1] * k), outline=ink, width=round(0.9 * k))
+    for py, w, s in ((443, 252, "CAUTION - TO PREVENT ELECTRIC SHOCK, DO NOT REMOVE COVER."), (455, 297, "NO USER-SERVICEABLE PARTS INSIDE. REFER SERVICING TO QUALIFIED SERVICE"),
+                     (463, 43, "PERSONNEL."), (478, 262, "ACHTUNG - GEHÄUSE NICHT ENTFERNEN UM ELEKTRISCHE SCHLÄGE ZU"),
+                     (488, 288, "VERMEIDEN. REPARATUREN DÜRFEN NUR DURCH FACHPERSONAL VORGENOMMEN"), (497, 31, "WERDEN."), (511, 53, "Vfg. 1046/84"),
+                     (523, 134, "BAUARTZULASSUNG NDS 151/84 RÖ"), (535, 213, "DIE IN DIESEM GERÄT ENTSTEHENDE RÖNTGENSTRAHLUNG"), (546, 226, "IST AUSREICHEND ABGESCHIRMT (ORTSDOSISLEISTUNG IN 5cm"),
+                     (557, 172, "ABSTAND WENIGER ALS 20µR/h (1.4pA/kg))."), (567, 166, "-BESCHLEUNIGUNGSSPANNUNG MAXIMAL 25kV")):
+        text(320, py, s, 4.4, w)
+    text(340, 615, "SERIAL NO", 5.0, 47)
+    text(565, 605, "CM20716-A02", 3.8, 53)
+    text(560, 616, "MADE IN JAPAN", 3.8, 58)
+    (x0, y0), (x1, y1) = P(418, 597), P(546, 617)
+    d.rectangle((x0 * k, y0 * k, x1 * k, y1 * k), fill=(224, 222, 216))
+    return done(im)
+
+
+def vc1541():
+    """European rating plate, after "Commodore VC-1541 disk drive (rear badge).jpg"; number blank."""
+    im, d, k = plate(51.8, 40, (212, 213, 216), 9)
+    ink = (26, 25, 27)
+    d.rectangle((1.6 * k, 2.4 * k, 50.2 * k, 37.6 * k), outline=ink, width=round(0.45 * k))
+    for y in (9.2, 16.2, 21.2, 26.0):
+        d.line((1.6 * k, y * k, 50.2 * k, y * k), fill=ink, width=round(0.35 * k))
+    chicken(d, 5.4 * k, 3.7 * k, 4.2 * k, ink)
+    word(d, 10.6 * k, 5.9 * k, 34 * k, "commodore", ink, 4.6 * k, 0.05)
+
+    def text(x, y, s, size, w):
+        f = face("BarlowSemi-Medium.ttf", size * k)
+        t = art.Image.new("L", (round(d.textlength(s, font=f)) + 4, round(size * k * 1.4)), 0)
+        art.ImageDraw.Draw(t).text((2, size * k), s, font=f, fill=255, anchor="ls", stroke_width=round(0.05 * k), stroke_fill=255)
+        im.paste(ink, (round(x * k), round((y - size) * k)), t.resize((round(w * k), t.height), art.Image.LANCZOS))
+
+    text(4.0, 14.6, "MODEL NO.", 4.6, 18.6)
+    word(d, 25.4 * k, 12.7 * k, 20.6 * k, "VC-1541", ink, 5.2 * k, 0.055)
+    text(4.0, 20.3, "POWER", 4.2, 10.8)
+    text(20.4, 20.3, "220V  50VA", 4.2, 25)
+    text(4.0, 25.2, "SERIAL NO.", 4.2, 17.4)
+    for x, y, w, s in ((6, 29.0, 34, "ATTEMPTED  REPAIR  BY"), (6, 31.6, 34, "UNAUTHORIZED PERSONS"), (6, 34.2, 22, "VOIDS WARRANTY."), (17, 36.8, 23, "MADE  IN  JAPAN")):
+        text(x, y, s, 2.9, w)
+    return done(im)
+
+
+def fusecap():
+    """White arrow and FUSE printed round the bayonet cap, screwdriver cross in the middle."""
+    n = 360
+    im = art.Image.new("RGBA", (n, n), (226, 226, 222, 0))
+    d = art.ImageDraw.Draw(im)
+    ink = (226, 226, 222, 255)
+    d.arc((26, 26, n - 26, n - 26), 235, 300, fill=ink, width=12)
+    x, y = n / 2 + 148 * math.cos(math.radians(232)), n / 2 + 148 * math.sin(math.radians(232))
+    d.polygon([(x - 20, y + 14), (x + 26, y - 30), (x + 22, y + 22)], fill=ink)
+    f = face("BarlowSemi-Medium.ttf", 58)
+    for i, c in enumerate("FUSE"):
+        a = 58 + (3 - i) * 21  # reads from the right, as the cap sits turned
+        t = art.Image.new("L", (70, 70), 0)
+        art.ImageDraw.Draw(t).text((35, 35), c, font=f, fill=255, anchor="mm", stroke_width=2, stroke_fill=255)
+        t = t.rotate(90 - a, art.Image.BICUBIC)
+        cx, cy = n / 2 + 138 * math.cos(math.radians(a)), n / 2 + 138 * math.sin(math.radians(a))
+        im.paste(ink, (round(cx - 35), round(cy - 35)), t)
+    for w, h in ((74, 12), (12, 74)):
+        d.rectangle((n / 2 - w / 2, n / 2 - h / 2, n / 2 + w / 2, n / 2 + h / 2), fill=(4, 4, 4, 255))
+    return im
 
 
 def ink_only(s, h_mm, color, font="BarlowSemi-Medium.ttf", k=14):
@@ -317,37 +405,22 @@ def artwork(a, keys, top, front):
     def put(name, pic):
         out[name] = (at.add(pic), pic.width / pic.height)
 
+    put("rear1702", label1702())  # tall ones first: the atlas fills shelf by shelf
+    put("jacks1702", jacks1702())
+    put("rear1541", vc1541())
+    put("fusecap", fusecap().resize((200, 200), art.Image.LANCZOS))
     put("b64", badge64())
     put("b1541", badge1541())
     put("bpower", badge_power())
     put("b1702", badge1702())
     beige, dark, silver = (172, 164, 153), (44, 40, 38), (176, 174, 168)
     put("m1702", tag1702())
-    put("rear1702", lines([
-        (18, 14, 11, "commodore", "logo"), (18, 26, 12, "MODEL  NO.  1702"), (18, 34, 7, "220V ~          50Hz          70W"),
-        (4, 46, 4.75, "CAUTION - TO PREVENT ELECTRIC SHOCK, DO NOT REMOVE COVER."),
-        (4, 52, 4.75, "NO USER-SERVICEABLE PARTS INSIDE. REFER SERVICING TO QUALIFIED"), (4, 58, 4.75, "SERVICE PERSONNEL."),
-        (4, 65, 4.75, "ACHTUNG - GEHÄUSE NICHT ENTFERNEN UM ELEKTRISCHE SCHLÄGE ZU"),
-        (4, 71, 4.75, "VERMEIDEN. REPARATUREN DÜRFEN NUR DURCH FACHPERSONAL"), (4, 77, 4.75, "VORGENOMMEN WERDEN."),
-        (4, 86, 4.75, "DIE IN DIESEM GERÄT ENTSTEHENDE RÖNTGENSTRAHLUNG IST"), (4, 92, 4.75, "AUSREICHEND ABGESCHIRMT."),
-        (4, 98, 4.75, "BESCHLEUNIGUNGSSPANNUNG MAXIMAL 25kV"),
-        (12, 118, 6, "SERIAL NO"), (108, 118, 5, "MADE IN JAPAN"),
-    ], 146, 124, (16, 15, 15), (226, 226, 222), 3.4, 0.6))  # fmt: skip
-    put("rear1541", lines([
-        (9, 7.5, 5, "commodore", "logo"), (8, 12.5, 3.4, "Single Drive Floppy Disk"), (12, 18, 4.6, "Model  1541"),
-        (3, 23.5, 3.4, "Power  220Vac 0.25A 50Hz"), (3, 29, 3.4, "Serial No."), (3, 34, 2.6, "Attempted repair by unauthorized"),
-        (3, 37, 2.6, "persons voids warranty."),
-    ], 46, 41, silver, dark, 8, 0.3))  # fmt: skip
-    put("fuse1541", lines([(9, 5.6, 4, "WARNING"), (2.2, 10, 2.25, "FOR CONTINUED PROTECTION AGAINST"),
-        (2.2, 13.2, 2.25, "FIRE, REPLACE ONLY WITH SAME TYPE"), (2.2, 16.4, 2.25, "AND RATINGS OF FUSE."),
-    ], 36, 19, silver, dark, 8))  # fmt: skip
-    put("made1541", lines([(7, 6, 4, "commodore", "logo"), (9, 11.5, 2.8, "MADE IN JAPAN")], 36, 14.5, silver, dark, 8, 0.25))
-    ink = (150, 150, 148)
+    put("dPWR", ink_only("POWER", 3.0, (208, 208, 204)))
+    ink = (208, 208, 204)
     for s in ("1-on", "0-off"):
         put(s, ink_only(s, 4.4, (226, 226, 222)))
     for s in ("CONTROL", "PORT 1", "PORT 2", "ON", "OFF"):
         put(s, ink_only(s, 3.0, ink))
-    put("jacks1702", jacks1702())
     for s in ("VIDEO", "AUDIO", "POWER"):
         put("d" + s, ink_only(s, 3.6, dark))
     em = art.Image.new("RGBA", (240, 240), (120, 110, 94, 0))
@@ -357,7 +430,7 @@ def artwork(a, keys, top, front):
     chicken(d, 40, 44, 156, (232, 224, 204, 200))
     chicken(d, 44, 48, 156, (104, 94, 78, 170))
     chicken(d, 42, 46, 156, (170, 160, 140, 255))
-    put("emblem", em)
+    put("emblem", em.resize((160, 160), art.Image.LANCZOS))
     out["swatch"] = {}
     for n, c in SWATCH.items():
         r = at.add(art.Image.new("RGB", (16, 16), c))
