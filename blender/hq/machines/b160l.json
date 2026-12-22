@@ -42,10 +42,10 @@
  },
  "page": {
   "maker_year": "1996",
-  "intro": "Hewlett-Packardin PA-RISC-työasema, 20 tuuman näyttö, näppäimistö ja hiiri.",
+  "intro": "Hewlett-Packard's PA-RISC workstation with a 20-inch monitor, keyboard and mouse.",
   "cams": [
    [
-    "Yleiskuva",
+    "Overview",
     [
      0.55,
      0.8,
@@ -58,7 +58,7 @@
     ]
    ],
    [
-    "Edestä",
+    "Front",
     [
      0,
      0.3,
@@ -71,7 +71,7 @@
     ]
    ],
    [
-    "Näppäimistö",
+    "Keyboard",
     [
      -0.1,
      0.45,
@@ -84,7 +84,7 @@
     ]
    ],
    [
-    "Takaa",
+    "Rear",
     [
      -0.6,
      0.6,
@@ -99,21 +99,21 @@
   ],
   "dims": [
    [
-    "Keskusyksikkö",
+    "System unit",
     "116 × 445 × 452 mm, openpa.net"
    ],
    [
-    "Muut muodot",
-    "Mitattu valokuvista 445 mm:n leveyden mukaan. Kuvissa on sisarmalli B180L, jossa on sama kotelo ja eri kilpi."
+    "Other shapes",
+    "Measured from photos using the 445 mm width. The photos show the sister model B180L, which has the same case and a different badge."
    ],
    [
-    "Arviot",
-    "Näytön syvyys ja takaosa, hiiren korkeus, kohokuvioiden syvyydet"
+    "Estimates",
+    "Depth and back of the monitor, height of the mouse, depth of the raised details"
    ]
   ],
   "photo": {
    "file": "spa/public/posters/hpuxvue/gallery/01-hp-hp9000-b180-workstation-02.webp",
-   "alt": "Sisarmalli HP B180L näyttöineen ja näppäimistöineen"
+   "alt": "The sister model HP B180L with its monitor and keyboard"
   }
  }
 }

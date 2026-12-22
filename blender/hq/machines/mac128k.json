@@ -321,36 +321,36 @@
  },
  "page": {
   "maker_year": "1984",
-  "intro": "Applen ensimmäinen Macintosh, näppäimistö ja hiiri.",
+  "intro": "Apple's first Macintosh with its keyboard and mouse.",
   "dims": [
    [
-    "Tietokone",
-    "345 × 244 × 277 mm, julkaistu tekninen tieto. Muodot, aukot ja liittimet mitattu suoraan edestä, sivulta, takaa ja päältä otetuista valokuvista."
+    "Computer",
+    "345 × 244 × 277 mm, published specification. Shapes, openings and ports measured from photos taken straight from the front, side, back and top."
    ],
    [
-    "Näppäimistö",
-    "Leveys 336 mm (Computer History Museum), syvyys ja näppäimet laskettu valokuvista 19,05 mm:n näppäinvälin mukaan. Pohjan muoto on arvio."
+    "Keyboard",
+    "Width 336 mm (Computer History Museum); depth and keys worked out from photos with the 19.05 mm key pitch. The shape of the underside is an estimate."
    ],
    [
-    "Hiiri",
-    "97 × 62 mm (Museums Victoria). Korkeus ja kylkien muoto ovat arvio."
+    "Mouse",
+    "97 × 62 mm (Museums Victoria). The height and the shape of the sides are estimates."
    ],
    [
-    "Kuva-ala",
-    "174 × 116 mm, arvio. Kuvaputken kaarevuus ja syvyys ovat arvio."
+    "Picture area",
+    "174 × 116 mm, an estimate. The curve and depth of the picture tube are estimates."
    ],
    [
-    "Takakyltti",
-    "Logo ja teksti piirretty Marcin Wicharyn <a href=\"https://commons.wikimedia.org/wiki/File:Macintosh_128K_-_Badge_direct_(3655727515).jpg\">valokuvasta</a> (CC BY 2.0)"
+    "Rear label",
+    "Logo and text drawn from a <a href=\"https://commons.wikimedia.org/wiki/File:Macintosh_128K_-_Badge_direct_(3655727515).jpg\">photo</a> by Marcin Wichary (CC BY 2.0)"
    ],
    [
-    "Näytön kuva",
-    "Pysäytyskuva museon Macintosh System 1 -koneesta"
+    "Screen picture",
+    "A still from the museum's Macintosh System 1 machine"
    ]
   ],
   "cams": [
    [
-    "Yleiskuva",
+    "Overview",
     [
      -0.5,
      0.62,
@@ -363,7 +363,7 @@
     ]
    ],
    [
-    "Kuten valokuvassa",
+    "As in the photo",
     [
      0.36,
      0.72,
@@ -376,7 +376,7 @@
     ]
    ],
    [
-    "Edestä",
+    "Front",
     [
      0.03,
      0.25,
@@ -389,7 +389,7 @@
     ]
    ],
    [
-    "Viistosti",
+    "Three-quarter",
     [
      0.72,
      0.5,
@@ -402,7 +402,7 @@
     ]
    ],
    [
-    "Levyasema",
+    "Disk drive",
     [
      0.1,
      0.2,
@@ -415,7 +415,7 @@
     ]
    ],
    [
-    "Näppäimistö",
+    "Keyboard",
     [
      -0.1,
      0.42,
@@ -428,7 +428,7 @@
     ]
    ],
    [
-    "Hiiri",
+    "Mouse",
     [
      0.33,
      0.2,
@@ -441,7 +441,7 @@
     ]
    ],
    [
-    "Kahva",
+    "Handle",
     [
      0.35,
      0.7,
@@ -454,7 +454,7 @@
     ]
    ],
    [
-    "Takaa",
+    "Rear",
     [
      0.05,
      0.3,
@@ -467,7 +467,7 @@
     ]
    ],
    [
-    "Liittimet",
+    "Ports",
     [
      0.0,
      0.15,

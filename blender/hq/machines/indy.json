@@ -327,48 +327,48 @@
  },
  "page": {
   "maker_year": "1993",
-  "intro": "Silicon Graphicsin sininen työasema, 17 tuuman näyttö ja IndyCam.",
+  "intro": "Silicon Graphics' blue workstation with a 17-inch monitor and IndyCam.",
   "dims": [
    [
-    "Keskusyksikkö",
-    "406 × 356 × 76 mm, SGI:n tuoteoppaasta 1994 (pyöristetty tuumiin). Etulevy, saumat, logot ja takaliittimet mitattu valokuvista."
+    "System unit",
+    "406 × 356 × 76 mm, from SGI's 1994 product guide (rounded to inches). Front panel, seams, logos and rear ports measured from photos."
    ],
    [
-    "Liittimet",
-    "Paikat ja muodot mitattu alla olevasta takakuvasta. Nastojen määrä ja välit liitinstandardeista. Johtojen pistokkeiden muoto on arvio, kunnes kuva löytyy."
+    "Ports",
+    "Positions and shapes measured from a photo of the back. Pin counts and spacing from the connector standards. The shape of the cable plugs is an estimate until a photo turns up."
    ],
    [
-    "Sisus",
-    "Osien paikat ja piirit mitattu valokuvista, järjestys SGI:n omistajan oppaasta. Korttien korkeudet, virtalähteen sivut ja levyjen alapinnat ovat arvio."
+    "Inside",
+    "Positions of the parts and chips measured from photos, their order from SGI's owner's guide. Board heights, the sides of the power supply and the undersides of the drives are estimates."
    ],
    [
-    "Näyttö",
-    "399 × 409 × 450 mm, samasta oppaasta. Takaosan muoto SGI:n näyttöoppaan piirroksesta. Kuoren syvyysjako ja jalustan syvyys ovat arvio."
+    "Monitor",
+    "399 × 409 × 450 mm, from the same guide. Shape of the back from a drawing in SGI's monitor guide. How the shell divides in depth and the depth of the stand are estimates."
    ],
    [
-    "Näppäimistö",
-    "466 × 207 mm, laskettu valokuvasta 19,05 mm:n näppäinvälin mukaan"
+    "Keyboard",
+    "466 × 207 mm, worked out from a photo with the 19.05 mm key pitch"
    ],
    [
-    "Hiiri",
-    "63 × 112 mm, arvio. Muoto oikean hiiren valokuvista"
+    "Mouse",
+    "63 × 112 mm, an estimate. Shape from photos of the real mouse"
    ],
    [
     "IndyCam",
-    "Leveys 165 mm, arvio. Muoto valokuvista, suojaluukku auki."
+    "Width 165 mm, an estimate. Shape from photos, with the shutter open."
    ],
    [
-    "Näytön arvokilpi",
-    "Teksti ja asettelu arvio, luettavaa kuvaa ei löytynyt"
+    "Monitor rating plate",
+    "Text and layout are estimates; no readable photo was found"
    ],
    [
-    "Näytön kuva",
-    "Pysäytyskuva museon IRIX 6.5 -koneesta"
+    "Screen picture",
+    "A still from the museum's IRIX 6.5 machine"
    ]
   ],
   "cams": [
    [
-    "Yleiskuva",
+    "Overview",
     [
      -0.24,
      0.92,
@@ -381,7 +381,7 @@
     ]
    ],
    [
-    "Kuten valokuvassa",
+    "As in the photo",
     [
      -0.1,
      0.44,
@@ -394,7 +394,7 @@
     ]
    ],
    [
-    "Viistosti",
+    "Three-quarter",
     [
      -0.75,
      0.5,
@@ -407,7 +407,7 @@
     ]
    ],
    [
-    "Etulevy",
+    "Front panel",
     [
      0.05,
      0.14,
@@ -420,7 +420,7 @@
     ]
    ],
    [
-    "Näppäimistö",
+    "Keyboard",
     [
      -0.12,
      0.42,
@@ -433,7 +433,7 @@
     ]
    ],
    [
-    "Hiiri",
+    "Mouse",
     [
      0.12,
      0.22,
@@ -446,7 +446,7 @@
     ]
    ],
    [
-    "Kamera",
+    "Camera",
     [
      -0.15,
      0.62,
@@ -459,7 +459,7 @@
     ]
    ],
    [
-    "Takaa",
+    "Rear",
     [
      -0.06,
      0.28,
@@ -472,7 +472,7 @@
     ]
    ],
    [
-    "Liittimet",
+    "Ports",
     [
      -0.1,
      0.13,
@@ -487,7 +487,7 @@
   ],
   "photo": {
    "file": "spa/public/posters/indyr4400/gallery/02-sgi-indy-crt-keyboard-mouse.webp",
-   "alt": "Oikea SGI Indy näyttöineen, näppäimistöineen ja hiirineen"
+   "alt": "A real SGI Indy with its monitor, keyboard and mouse"
   }
  }
 }
