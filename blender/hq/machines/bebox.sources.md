@@ -76,6 +76,10 @@ so G 01 and OS esiversio were also used for the camera fit of the front. Colours
 ## Desk set
 Tower alone. The monitor in G 03 is seen only from the front and carries a house brand, and the keyboard is not identified, so neither can be modelled truthfully.
 
+| Item | Modelled | Source | Kind |
+|---|---|---|---|
+| Monitor shown beside the tower | Gateway 2000 Vivitron 1572, `mon_bebox`, at (385, 0, 60) mm, turned -0.2 rad | `gateway.sources.md` | a stand-in of the period chosen for the hall, NOT a documented BeBox monitor |
+
 ## Photo requests
 104 (rear), 105 (sides, top, load bars), 106 (production front, rear, badge). The stills answer nearly all of them; only the underside is still unseen.
 
