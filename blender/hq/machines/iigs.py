@@ -53,6 +53,8 @@ def materials(a):
         "decal": pl.material("decal", "#ffffff", 0.5, tex=f"{a}/iigs_decals.png", blend=True),
         "plate": pl.material("flat", "#ffffff", 0.5, tex=f"{a}/iigs_decals.png"),
         "screen": pl.material("screen", "#101a1a", 0.1),
+        "rubber": pl.material("rubber", "#19191a", 0.88),
+        "tin": pl.material("tin", "#b3aca2", 0.4, 0.7),
         "tube": pl.material("tube", "#121b1c", 0.12),
     }
 
@@ -112,9 +114,9 @@ def cables(m, arts):
     p += ports.move(q, (x, face, z))
     kx, ky, kz = ends[0]
     ca, cb = (-214, -118, 9.0), (-206, 92, 9.0)
-    p.append(geo.tube("bus", [(kx, ky, kz), (kx - 12, ky + 1, kz - 5), (kx - 24, ky + 22, 8), (-222, ky + 58, 3.4), (-214, ca[1] - 6, 2.6), (ca[0], ca[1], 3.2)], 2.3, lead, 7, 5))
-    p.append(adb.coil("bus", ca, cb, 5.8, 36, 2.3, lead))
-    p.append(geo.tube("bus", [(cb[0], cb[1], 3.2), (-204, 104, 2.4), (-200, 170, 2.4), (-184, 262, 2.4), (-132, 300, 2.6), (x - 6, face + e + 26, 9), (x, face + e + 8, z - 4), (x, face + e - 3, z)], 2.3, lead, 7, 5))
+    p.append(adb.coiled("bus", [(kx, ky, kz), (kx - 12, ky + 1, kz - 5), (kx - 26, ky + 14, 5), (-228, -160, 2.6), (-232, -132, 2.6)], ca, cb,
+                        [(-190, 100, 2.6), (-184, 122, 2.4), (-186, 180, 2.4), (-176, 262, 2.4), (-132, 300, 2.6), (x - 6, face + e + 26, 9), (x, face + e + 8, z - 4), (x, face + e - 3, z)],
+                        5.8, 36, 2.3, lead))  # fmt: skip
     # mouse, chained to the right end of the keyboard
     kx, ky, kz = ends[1]
     th = math.radians(MOUSE_RZ)
@@ -129,13 +131,13 @@ def cables(m, arts):
     y = by + iigs_rear.FACE
     body = [geo.xz(geo.rrect(w, h, r, 3, x, z), y + d) for w, h, r, d in ((21.4, 14.2, 2, -8), (21.4, 14.2, 2, 2), (26, 18.6, 3, 2.6), (26, 18.6, 3, 19), (17, 14, 4, 29))]
     p = back
-    p += rgb.nema(m, "black", (-164, 384, 8.6), 90)
-    p.append(geo.loft("iecplug", body, m["black"]))
-    p += ports.move(ports.relief(m["black"], 28, 20, 6.4, 4.6, 5), (x, y, z))
-    p.append(geo.tube("mainsb", [(x, y + 46, z), (x - 1, y + 62, z - 5), (x - 8, y + 88, 34), (x - 14, y + 112, 6), (x - 22, 364, 4.5), (x - 40, 382, 7.4), (-132, 384, 8.6)], 3.6, m["black"], 7, 5))
+    p += rgb.nema(m, "rubber", (-164, 384, 8.6), 90)
+    p.append(geo.loft("iecplug", body, m["rubber"]))
+    p += ports.move(ports.relief(m["rubber"], 28, 20, 6.4, 4.6, 5), (x, y, z))
+    p.append(geo.tube("mainsb", [(x, y + 46, z), (x - 1, y + 62, z - 5), (x - 8, y + 88, 34), (x - 14, y + 112, 6), (x - 22, 364, 4.5), (x - 40, 382, 7.4), (-132, 384, 8.6)], 3.6, m["rubber"], 7, 5))
     sets = back, drive, bus, mouse, mains
     for o in sum(sets, []):
-        geo.shade(o, math.radians(62 if o.name.split(".")[0] in ("video", "disk", "bus", "mlead", "mains", "mainsb") else 38))
+        geo.shade(o, math.radians(62 if o.name.split(".")[0] in ("video", "disk", "bus", "mlead", "mains", "mainsb") else 24 if o.name.startswith(("iecplug", "nema")) else 38))
     return sets
 
 
@@ -150,10 +152,10 @@ def far_box(m):
 def build(a, arts):
     m = materials(a)
     m["lampon"] = m["lampoff"]
-    m["glow"] = glow(pl.material("glow", "#0b8a00", 0.8), "#20f000", 0.22)
+    m["glow"] = glow(pl.material("glow", "#0b8a00", 0.8), "#30ff00", 0.4)
     m["leadmouse"] = m["cable"]
     base = [iigs_case.base(m), *iigs_case.underside(m, arts), *iigs_case.lamp(m), *iigs_case.insides(m), *iigs_rear.fills(m)]
-    lid = [iigs_case.lid(m), *iigs_case.badge(m, arts)]
+    lid = [iigs_case.lid(m), *iigs_case.lid_inside(m, arts), *iigs_case.badge(m, arts)]
     rear = iigs_rear.panel(m, arts)
     for g in (base, lid, rear):
         place(g, AT_BOX)

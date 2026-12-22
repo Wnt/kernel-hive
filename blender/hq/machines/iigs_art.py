@@ -157,9 +157,10 @@ def draw_icon(kind, ln, bx, el, pg, solid=False):
         ln((0.98, 0.5), (0.9, 0.62))
         ln((0.06, 0.74), (0.34, 0.74), (0.44, 0.82), (0.44, 0.96))
     elif kind == "chain":
-        for y in (0.02, 0.5):
-            bx(0.3, y, 0.7, y + 0.46, 0.12)
-        ln((0.5, 0.32), (0.5, 0.68))
+        for y in (0.0, 0.35, 0.7):  # three links on end
+            bx(0.32, y, 0.68, y + 0.3, 0.12)
+        for y in (0.22, 0.57):
+            ln((0.5, y), (0.5, y + 0.21))
     elif kind == "chain2":  # the monitor's links lie across
         for a, b in ((0.1, 0.56), (0.48, 0.16)):
             ln((a, b + 0.18), (a + 0.18, b), (a + 0.34, b + 0.06), (a + 0.3, b + 0.2), (a + 0.14, b + 0.3), (a, b + 0.18))
@@ -338,10 +339,24 @@ def label_iigs():
     return a.done()
 
 
+def lid_slots(k=1.3):
+    """Rows of round-ended slots in the metal shield under the lid, 262 x 152 mm."""
+    ss = 3
+    q = k * ss
+    im = art.Image.new("RGBA", (round(262 * q), round(152 * q)), (14, 14, 14, 0))
+    d = art.ImageDraw.Draw(im)
+    for i in range(26):
+        for j in range(10):
+            x, y = 131 + (i - 12.5) * 10, 8 + j * 15
+            d.rounded_rectangle([v * q for v in (x - 2.2, y - 5.6, x + 2.2, y + 5.6)], 2.2 * q, fill=(14, 14, 14, 255))
+    return im.resize((im.width // ss, im.height // ss), art.Image.LANCZOS)
+
+
 def prints(put, k=20):
     """Marks of the computer itself."""
     put("apple", rainbow())
     put("word", word(k))
+    put("lid_slots", lid_slots())
     for name, s, w in (("phones", 6, 0.55), ("phone", 6, 0.4), ("printer", 6.6, 0.4), ("stick", 5.6, 0.4), ("disk", 6, 0.4), ("rgb", 8.6, 0.42), ("mono", 8.6, 0.42),
                        ("adb", 5.8, 0.6), ("chain", 6.2, 0.5), ("wave", 6.4, 0.5), ("bar", 4.8, 0.5), ("ring", 5.0, 0.45)):  # fmt: skip
         put("i_" + name, icon(name, s, w * 1.2, fill=130 if name == "stick" else 215))
