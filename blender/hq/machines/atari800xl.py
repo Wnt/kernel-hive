@@ -42,7 +42,7 @@ def art(a):
 def materials(a):
     g = {"grain": a}
     decals = f"{a}/atari800xl_decals.png"
-    return {n: pl.material(n, "#%02x%02x%02x" % c, 0.55) for n, c in prints.SWATCH.items()} | tv.materials(a, decals) | {
+    return {n: pl.material(n, "#%02x%02x%02x" % c, 0.55) for n, c in (prints.SWATCH | prints.INLAY).items()} | tv.materials(a, decals) | {
         "case": pl.material("case", prints.CREAM, 0.58, normal=0.2, **g),
         "cream": pl.material("cream", "#d0c8b0", 0.58, normal=0.2, **g),
         "deck": pl.material("deck", "#292624", 0.55, normal=0.18, **g),
@@ -53,6 +53,7 @@ def materials(a):
         "key": pl.material("key", "#ffffff", 0.62, tex=f"{a}/atari800xl_keys.png"),
         "decal": pl.material("decal", "#ffffff", 0.5, tex=decals, blend=True),
         "plate": pl.material("plate", "#ffffff", 0.42, tex=decals),
+        "inlay": pl.material("inlay", "#ffffff", 0.75, tex=decals),
         "screen": pl.material("screen", "#1a2420", 0.12),
         "tube": pl.material("tube", "#2b3030", 0.12),
     }  # fmt: skip
@@ -105,6 +106,9 @@ def far_pc(m):
 def build(a, arts):
     pl.bake_ao = functools.partial(pl.bake_ao, samples=160)  # the shade under the rear lip came out streaky
     m = materials(a)
+    m["inlay"]["noao"] = 1
+    m["inlay"].node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.1
+    inlay = {n: arts["swatch"].pop(n) for n in prints.INLAY}
     cream, deck = case.upper(m)
     top = [*cream, *deck, *case.aluminium(m), *case.fittings(m, arts)]
     base = case.lower(m)
@@ -120,6 +124,7 @@ def build(a, arts):
     disk = place(fd.drive(m, arts), AT_FD)
     wires = ports.cables(m, AT_PC, AT_TV, AT_FD, fd)
     for g in (top, base, keys, screen, disk, wires):
+        swatch(g, inlay, m["inlay"])
         swatch(g, arts["swatch"], m["plate"])
 
     def far():

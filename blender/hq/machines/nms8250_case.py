@@ -18,7 +18,7 @@ SHEET, PLASTIC = 1.0, 2.5
 LEFT, RIGHT, UP = (-1, 0, 0), (1, 0, 0), (0, 0, 1)
 STRIP = (-176.0, 175.6, 13.2, 26.4)
 DRIVE = (32.6, 137.0, 29.8, 65.4)
-FEET = ((155, 33), (155, 285), (-160, 33), (-160, 285))
+FEET = ((-155, 298), (-155, 45), (154, 298), (154, 45))
 put = cm.put
 
 
@@ -122,7 +122,7 @@ VENT_Y = (94.3, 119.3, 144.4, 169.4)
 
 
 def cover(m, p):
-    """Bent sheet of top, sides and rear flange, with the vents and the cartridge slot frame."""
+    """Bent sheet of top, sides and rear flange, with the vents and the frames of the cartridge slots."""
     out, inn = section(0, 2.0), section(SHEET, 1.0)
     poly = out + list(reversed(inn))
     sheet = geo.prism("cover", poly, "y", SEAM + 0.5, D, m["cover"])
@@ -131,7 +131,7 @@ def cover(m, p):
     tools = [geo.box("t", (6, 17.6, 2.0), (-W / 2, y + 8.8, z - 1), None, 0) for y in (43.8, 68.5, 93.5, 118.4) for z in (62.4, 58, 53.5, 49, 44.4, 40)]
     geo.cut(sheet, tools, m["cover"])
     geo.cut(sheet, [geo.box("t", (9, 117, 55.0), (W / 2, 154, 4.4), None, 0)], m["cover"])
-    parts = [sheet, *flange(m), *folds(m), *slots(m, p)]
+    parts = [sheet, *flange(m), *folds(m), *bezels(m)]
     return parts
 
 
@@ -158,23 +158,37 @@ def screw(m, x, z, y, r=3.5, mat="drivelip"):
 
 
 def folds(m):
-    """Lower edges turned in under the case: whole on the left, short beside the cartridge slots."""
-    a = geo.prism("fold", geo.rrect(17, 304.6, 1, 1, -W / 2 + 8.6, 177), "z", 0, SHEET, m["cover"])
-    b = geo.prism("fold", [(W / 2 - 0.2, 25), (W / 2 - 16.4, 25), (W / 2 - 16.4, 76), (W / 2 - 14.4, 77), (W / 2 - 14.4, 101), (W / 2 - 9, 107), (W / 2 - 0.2, 107)],
-                  "z", 0, SHEET, m["cover"])  # fmt: skip
-    return [a, b]
+    """Tongues of the two sides turned in under the rear half of the case, one screw in each."""
+    x = W / 2
+    a = [(-x + 0.2, 329), (-x + 16.4, 329), (-x + 16.4, 254), (-x + 14.4, 253), (-x + 14.4, 229), (-x + 9, 223), (-x + 0.2, 223)]
+    b = [(x - 0.2, 329), (x - 15, 329), (x - 15, 229), (x - 12, 224), (x - 0.2, 224)]
+    out = [geo.prism("fold", q, "z", 0, SHEET, m["cover"]) for q in (a, b)]
+    for px in (-x + 7.6, x - 7.6):
+        out.append(geo.loft("foldscrew", [geo.xy([(px + q * math.cos(math.pi * i / 5), 231 + q * math.sin(math.pi * i / 5)) for i in range(10)], z)
+                                          for q, z in ((3.2, 0.1), (3.0, -1.0), (1.6, -1.6))], m["drivelip"], False, True))  # fmt: skip
+    return out
+
+
+def bezels(m):
+    """Black frames of the two cartridge slots: they sit in the cover and come off with it."""
+    out = []
+    for z0 in (3.6, 31.8):
+        fr = geo.box("slotframe", (3.0, 120, 28.0), (W / 2 - 0.1, 154, z0), m["deckblack"], 1.0, 2)
+        geo.cut(fr, [geo.box("t", (30, 113.6, 20.4), (W / 2, 155.0, z0 + 3.6), None, 0)], m["deckblack"])
+        out.append(fr)
+    return out
 
 
 def slots(m, p):
-    """Black frame of the two cartridge slots in the right side, with their sprung dust flaps."""
+    """Black guides behind the frames with their sprung dust flaps; they stay on the chassis."""
     x = W / 2
     out = []
     for z0, name in ((3.6, "slot1"), (31.8, "slot2")):
-        fr = geo.box("slotframe", (12, 120, 28.0), (x - 4.6, 154, z0), m["deckblack"], 1.4, 2)
+        fr = geo.box("slotbox", (8.6, 118, 28.0), (x - 6.2, 154, z0), m["deckblack"], 0)
         geo.cut(fr, [geo.box("t", (30, 113.6, 20.4), (x, 155.0, z0 + 3.6), None, 0)], m["deckblack"])
         out.append(fr)
         # upper and lower guide slope in to the opening
-        out.append(geo.prism("guide", [(x + 0.8, z0 + 3.4), (x - 9.5, z0 + 7.8), (x - 9.5, z0 + 3.0)], "y", 98.2, 211.8, m["matt"]))
+        out.append(geo.prism("guide", [(x - 1.9, z0 + 3.4), (x - 1.9, z0 + 4.5), (x - 9.5, z0 + 7.8), (x - 9.5, z0 + 3.0)], "y", 98.2, 211.8, m["matt"]))
         out.append(geo.box("flap", (1.6, 113.4, 17.4), (x - 9.4, 155.0, z0 + 6.8), m["plate"], 0))
         for y in (116.5, 194.5):
             out.append(geo.box("line", (0.2, 0.5, 14.6), (x - 8.55, y, z0 + 8.6), m["void"], 0))
@@ -184,34 +198,45 @@ def slots(m, p):
 
 # --- chassis -------------------------------------------------------------------
 
-FIELDS = ((151.5, 121.8), (151.5, 50.0), (53.5, -15.0), (153.0, -87.4))
+FIELDS = ((-140.0, 145.6), (-68.0, 145.6), (-4.0, 244.5), (69.6, 144.6))  # middles
 
 
-def tray(m, prints):
-    """Plated bottom sheet with its turned-up edges, perforated fields (printed), feet and screws."""
-    x, y0, y1 = 188.2, 5.0, D - 2.2
-    poly = [(x, 15), (x, 1.0), (-x, 1.0), (-x, 15), (-x + SHEET, 15), (-x + SHEET, 1.0 + SHEET), (x - SHEET, 1.0 + SHEET), (x - SHEET, 15)]
+def tray(m, p):
+    """Plated chassis: bottom sheet with full-height sides, the bar across the drives, perforated
+    fields (printed), the rear panel's edge folded under it, feet, screws and cord clips."""
+    x, y0, y1, top = 188.2, 25.4, D - 2.2, 72.6
+    poly = [(x, top), (x, 1.0), (-x, 1.0), (-x, top), (-x + SHEET, top), (-x + SHEET, 1.0 + SHEET), (x - SHEET, 1.0 + SHEET), (x - SHEET, top)]
     ob = geo.prism("tray", poly, "y", y0, y1, m["steel"])
-    geo.cut(ob, [geo.box("t", (9, 122, 20), (W / 2 - 2, 154, 2.2), None, 0)], m["steel"])  # clear of the lower cartridge slot
-    p = [ob]
-    for fy, fx in FIELDS:  # the perforation is printed on both faces of the thin sheet
-        for z, up in ((0.92, (1, 0, 0)), (1.08 + SHEET, (-1, 0, 0))):
-            p.append(put(m, prints, "pierced", (fx + 18.2, fy + 32.4, z), (0, 1, 0), up))
+    cuts = [geo.box("t", (6, 116, 22.0), (x, 154.6, z), None, 0) for z in (6.4, 34.6)]  # cartridge slots
+    cuts.append(geo.box("t", (6, 104, 34.0), (-x, 92, 30.0), None, 0))  # air for the side vents
+    for s in (-1, 1):  # the bar's seat
+        cuts.append(geo.box("t", (6, 28.4, 9), (s * x, 76.6, 67.0), None, 0))
+    for y in (271, 226):  # pressed-out tabs near the rear
+        cuts.append(geo.prism("t", [(y - 6, 50), (y + 6, 50), (y + 6, 60), (y + 3.6, 64.6), (y - 3.6, 64.6), (y - 6, 60)], "x", x - 4, x + 4, None))
+    geo.cut(ob, cuts, m["steel"])
+    out = [ob, geo.box("nose", (374, 20.6, SHEET), (0, 15.2, 1.0), m["steel"], 0)]
+    # bar over the drives: shallow channel, open side up
+    c = [(62.8, 73.4), (62.8, 67.6), (90.4, 67.6), (90.4, 73.4), (89.4, 73.4), (89.4, 68.6), (63.8, 68.6), (63.8, 73.4)]
+    out.append(geo.prism("bar", c, "x", -x, x, m["steel"]))
+    disc = lambda x_, y, q, z, n: geo.xy([(x_ + q * math.cos(2 * math.pi * i / n), y + q * math.sin(2 * math.pi * i / n)) for i in range(n)], z)  # noqa: E731
+    for x_ in (-181, -116, 145, 181):
+        out.append(geo.loft("barscrew", [disc(x_, 76.6, q, z, 10) for q, z in ((3.4, 68.5), (3.2, 69.6), (1.8, 70.2))], m["knob"], False, True))
+    out.append(geo.prism("rearfold", [(-170.8, 317.6), (170.8, 317.6), (170.8, D - 1.5), (-170.8, D - 1.5)], "z", 0.1, 0.95, m["plate"]))
+    for fx, fy in FIELDS:  # the perforation is printed on both faces of the thin sheet
+        for z, up in ((0.92, (-1, 0, 0)), (1.08 + SHEET, (1, 0, 0))):
+            out.append(put(m, p, "pierced", (fx, fy, z), (0, -1, 0), up))
     for x_, y in FEET:
-        dome = lambda q, z, x_=x_, y=y: geo.xy([(x_ + q * math.cos(math.pi * i / 8), y + q * math.sin(math.pi * i / 8)) for i in range(16)], z)  # noqa: E731
-        p.append(geo.loft("dome", [dome(14, 0.95), dome(12.4, -0.6), dome(11.2, -0.8)], m["steel"], False, True))
-        p.append(geo.loft("foot", [dome(10.4, -0.6), dome(10.0, -9.4), dome(9.4, -10.0), dome(6.6, -10.0), dome(6.2, -9.0), dome(3.0, -9.0), dome(2.8, -9.8)],
-                          m["rubber"], False, True))  # fmt: skip
-    for x_, y in ((126, 106), (102, 80), (83, 50), (84, 141), (103, 236), (143, 233), (108, 292), (74, 298), (50, 11), (-40, 11), (-110, 11), (-140, 74), (-134, 168),
-                  (-135, 260), (-16, 297), (-108, 299)):  # fmt: skip
-        ring = lambda q, z, x_=x_, y=y: geo.xy([(x_ + q * math.cos(math.pi * i / 4), y + q * math.sin(math.pi * i / 4)) for i in range(8)], z)  # noqa: E731
-        p.append(geo.loft("goldscrew", [ring(2.9, 1.0), ring(2.7, -0.4), ring(1.4, -1.0)], m["gold"], False, True))
-    for x_, y in ((104, 117), (64, 117), (190 - 54, 192), (190 - 80, 137), (152, 137), (190 - 82, 281), (-26, 119), (-118, 119), (-40, 261)):
-        ring = lambda q, z, x_=x_, y=y: geo.xy([(x_ + q * math.cos(math.pi * i / 8), y + q * math.sin(math.pi * i / 8)) for i in range(16)], z)  # noqa: E731
-        p.append(geo.loft("dimple", [ring(6.4, 0.98), ring(4.6, 0.1)], m["steel"], False, True))
-    for x_, y in ((138, 9), (138, 95)):
-        p.append(geo.box("clip", (13, 7, 5), (x_, y, -1.4), m["bone"], 1.2, 1))
-    return p
+        out.append(geo.loft("dome", [disc(x_, y, *q, 16) for q in ((14, 0.95), (12.4, -0.6), (11.2, -0.8))], m["steel"], False, True))
+        out.append(geo.loft("foot", [disc(x_, y, *q, 13) for q in ((10.4, -0.6), (10.0, -9.4), (9.4, -10.0), (6.6, -10.0), (6.2, -9.0), (3.0, -9.0), (2.8, -9.8))],
+                            m["rubber"], False, True))  # fmt: skip
+    for x_, y in ((-126, 225), (-102, 250), (-83, 281), (-84, 189), (-103, 93), (-143, 96), (-107, 38), (-73, 31), (-50, 319.3), (40, 319.3), (111, 319.3), (140, 256),
+                  (138, 163), (138, 70), (18, 31), (110, 31)):  # fmt: skip
+        out.append(geo.loft("goldscrew", [disc(x_, y, *q, 6) for q in ((2.9, 1.0), (2.7, -0.4), (1.4, -1.0))], m["gold"], False, True))
+    for x_, y in ((-105, 288), (-62, 213), (-36, 192), (28, 213), (-110, 135), (-62, 98), (-81, 48), (119, 213), (141, 213), (120, 98), (141.5, 94), (121, 48.5), (47, 68)):
+        out.append(geo.loft("dimple", [disc(x_, y, *q, 10) for q in ((6.4, 0.98), (4.6, 0.1))], m["steel"], False, True))
+    for x_, y in ((-139, 322), (-138, 235)):
+        out.append(geo.box("clip", (13, 7, 5), (x_, y, -1.4 if y < 300 else -2.6), m["bone"], 1.2, 1))
+    return out + slots(m, p)
 
 
 def fills(m):
@@ -221,7 +246,7 @@ def fills(m):
 
 
 def far(m):
-    c = m["front"]  # the bake reads the paint behind the front prints from this shell
+    c = m["cover"]
     prof = [(24, 0.5), (0.5, 0.5), (-1.2, 2), (2, 20), (0, 73), (2, 75), (D, 75), (D, 0.5)]
     out = [geo.prism("f", prof, "x", -W / 2, W / 2, c)]
     for x, y in FEET:

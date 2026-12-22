@@ -7,7 +7,9 @@ SCALED     from the 19.05 mm key pitch in Commons "Tastiera Commodore 64.JPG": k
            wells, panel line, ribs, badge places. Rear openings from "Boden C64.jpg" and
            "Commodore-64-Computer-BR.jpg", right side from "Commodor 64-IMG 6981.jpg",
            key shape and legends from "Commodore-64-Computer-FL/FR.jpg".
-ESTIMATED  slope of the key panel, side draft, all depths of relief, cable runs.
+           Side profile from a straight view of the right flank (a sales photo,
+           local comparison only): slope of the keys, flat top from 60 mm before the rear edge, 16 mm curve below the front.
+ESTIMATED  side draft, all depths of relief, cable runs.
 """
 
 import math
@@ -26,10 +28,11 @@ except ImportError:
 
 U = 19.05
 W, FRONT, REAR, PART = 404.0, -103.0, 103.0, 28.0
-SLOPE, REARSLOPE = 8.6, 3.0
+SLOPE, REARSLOPE = 8.6, 1.0
 WALL = 2.5  # ESTIMATED, in line with the edges seen in "C64 open.jpg"
 GAP, CORNER = 0.3, 4.5  # half the parting line, vertical corner radius
-BREAK = 62.0  # where the key slope meets the flatter ribbed strip
+UNDER = 3.65  # mm: the floor and the port sills; the lower front curve above it must not turn from dark to light halfway
+BREAK = 43.0  # where the key slope meets the flat top, well ahead of the ribs
 TOP_ROW = 31.5  # y of the upper edge of the number row
 TS, TR = math.tan(math.radians(SLOPE)), math.tan(math.radians(REARSLOPE))
 
@@ -236,8 +239,8 @@ def shell(name, prof, mat, flat_z, r, draft, wall=0.0, over=0.0):
 def upper_profile():
     p = [(FRONT + 0.4, PART + GAP), (FRONT, 31)]
     p += arc(FRONT + 20, 31, 20, 180, 90 + SLOPE, 9)[1:]
-    p += [(BREAK - 6, ztop(BREAK - 6)), (BREAK, ztop(BREAK)), (BREAK + 5, ztop(BREAK + 5))]
-    p += arc(89.5, ztop(89.5) - 5.6, 5.6, 93, 11, 6)
+    p += [(BREAK - 7, ztop(BREAK - 7)), (BREAK, ztop(BREAK) - 0.15), (BREAK + 7, ztop(BREAK + 7))]
+    p += arc(88.0, ztop(88.0) - 7.0, 7.0, 91, 11, 6)
     p += [(REAR - 0.4, PART + GAP)]
     return p
 
@@ -245,7 +248,7 @@ def upper_profile():
 def lower_profile():
     p = [(REAR - 0.4, PART - GAP), (REAR - 1.6, 11)]
     p += arc(REAR - 8.8, 10.2, 7.2, -5, -90, 5)
-    p += arc(FRONT + 9.5, 10.6, 7.6, -90, -174, 5)
+    p += arc(FRONT + 16.7, 19.0, 16.0, -90, -176, 9)
     p += [(FRONT + 0.4, PART - GAP)]
     return p
 
@@ -500,6 +503,24 @@ def place(parts, loc, rz=0.0):
     return parts
 
 
+def lit_underside(parts, above, names=("mon", "back", "fd"), up_to=40.0):
+    """Case faces that look down between two heights lose their baked shadow, else the desk turns them black for one who lifts the unit."""
+    lit = {}
+    for ob in parts:
+        turn, mats = ob.matrix_basis, ob.data.materials
+        for f in ob.data.polygons:
+            if (turn.to_3x3() @ f.normal).z < -0.6 and above <= (turn @ f.center).z < up_to:
+                mat = mats[f.material_index]
+                if mat.name.split(".")[0] not in names:
+                    continue
+                if mat.name not in lit:
+                    lit[mat.name] = mat.copy()
+                    lit[mat.name].name, lit[mat.name]["noao"] = mat.name.split(".")[0] + "lit", 1
+                if lit[mat.name].name not in mats:
+                    mats.append(lit[mat.name])
+                f.material_index = mats.find(lit[mat.name].name)
+
+
 AT_C64, AT_MON, AT_DRIVE = (-90, -190, 0), (-90, -30, 0), (236, 66, 0)
 
 
@@ -519,11 +540,12 @@ def c64(a, arts):
             (FRONT, 34),
             (FRONT + 6, 45),
             (FRONT + 17, 50.8),
-            (BREAK, ztop(62)),
-            (94, 74.5),
+            (BREAK, ztop(BREAK)),
+            (93, ztop(88)),
             (REAR, 28),
             (98, 3),
-            (-98, 3),
+            (FRONT + 17, 3),
+            (FRONT + 5, 8),
         ]
         out = [geo.prism("f", up, "x", -W / 2 + 1, W / 2 - 1, mat)]
         for x0, x1, r0, r1 in ((-189, 115, 0, 4), (-137, 33, 4, 5), (140, 168, 0, 4)):
@@ -537,10 +559,13 @@ def c64(a, arts):
 
     for g in (unit, mon, drive, cables):
         cbm.swatch(g, arts["swatch"], m["flat"])
+    for g in (mon, drive):
+        lit_underside(g, UNDER)
     base = m["case"].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value[:]
     return {
         "groups": {"computer": unit, "keys": caps, "monitor": mon, "drive": drive, "cables": cables},
         "glass": glass, "ground": base, "far": far, "noao": ("cables",),
+        "under": UNDER,
         "ao_size": {"keys": (2048, 1024), "computer": (2048, 2048), "monitor": (1024, 1024)},
         "planar": {"keys": ("key",)},
     }  # fmt: skip

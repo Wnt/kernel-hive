@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "ninefront",
-  "era_year": 2011,
+  "era_year": 2026,
   "enabled": true,
   "build": {
     "rows": [
@@ -211,17 +211,17 @@
     "archetypeId": "mono-terminal",
     "transport": "streamhost",
     "accentColor": "#c9c05b",
-    "eraLabel": "2011 · 9front (Plan 9)",
+    "eraLabel": "2026 · 9front (Plan 9)",
     "bootVideo": "/boot/ninefront/boot.mp4"
   },
   "museum": {
     "id": "ninefront",
     "displayName": "9front (Plan 9)",
-    "year": 2011,
+    "year": 2026,
     "lineage": "Plan 9 from Bell Labs",
     "arch": "x86_64",
     "ramMB": 512,
-    "era": "2010s",
+    "era": "2020s",
     "accent": "#c9c05b",
     "eraSoftware": [
       "rio",

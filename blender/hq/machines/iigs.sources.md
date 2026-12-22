@@ -66,14 +66,15 @@ x is given as seen from the front (+ = right), z above the desk, y from the nose
 |---|---|---|---|
 | Key pitch | 19.05 mm | standard pitch, the ruler for the rest | MEASURED |
 | Key layout | 80 keys and 5 blank plates, US | E/237244553776 photo 11 | from photo |
-| Key caps | flat skirt 18.1 mm, raised block 14.4 to 12.4 mm | same | SCALED, height ESTIMATE |
+| Key caps | flat skirt 18.1 mm, raised block 14.4 to 12.4 mm, tops 3.4 mm above the rim | photo 11; heights from the fit below | SCALED |
 | Case | 380 W x 124 D mm | same | SCALED |
-| Height of the case | front 24, rear 35 mm | fit of photo 01, about 3 mm uncertain | ESTIMATE, PENDING: request 94 |
+| Side profile | front 23, rear 33 mm; bowed, 2 mm hollow half way; seam 7 mm below the rim | camera fitted to 28 points of `V/keyboard/a9m0330-takaa-paadysta-poydalla` with the key pitch as ruler, about 1 mm uncertain; `a9m0330-paaty-ja-adb-3` | SCALED |
+| Ledge behind the keys | one body with the raised sole, 22 mm high at its ends, its top 10 mm below the rim and level with the desk; power key stands 5 mm proud | same fit | SCALED |
 | Rainbow apple, power key with a triangle | on the rear ledge | photo 11 | SCALED |
-| Bus sockets | mini-DIN-4 at both ends of the ledge | photos 01, 11, 12 | SCALED; the empty socket itself is in no photo (PENDING: request 94) |
+| Bus sockets | mini-DIN-4 at both ends of the ledge, in a flat-topped recess across the joint of the shells; dark collar, light grey insulator | photos 01, 11, 12; `V/keyboard/a9m0330-paaty-ja-adb-1`, `-3` | SCALED |
 | Underside | raised block running out to nothing at the front, 4 pill-shaped pads, 3 screws, label | photo 12 | SCALED |
 | Lead | coiled in 36 turns that run straight into the lead at both ends, mini-DIN-4 plugs with ribs and the bus pictogram | photos 11, 12 | SCALED |
-| Mouse | 60 W x 98 D x 28 H mm, one button 37 x 28, sunk apple | E/237244553776 photos 01, 13; 900172817902 (ruler in the picture) | SCALED; side profile PENDING: request 95 |
+| Mouse | 60 W x 98 D x 28 H mm, one button 37 x 28, sunk apple | E/237244553776 photos 01, 13; 900172817902 (ruler in the picture) | SCALED; height and side profile ESTIMATE, PENDING: request 95 (the frames in `V/mouse/` show the later G5431 or a mouse of unknown type, no sizes taken) |
 | Mouse underside | fluted ball ring, two worn pads, 4 screws, label 36.6 x 14.2 | 237244553776 photo 14, 900172817902 photo 06 | SCALED |
 
 ## Apple 3.5 Drive A9M0106

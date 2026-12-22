@@ -256,6 +256,15 @@ Use the Blender kit. 3D Builds is useful for trying a shape, not for the finishe
   far version has leads says `"far_cables": True` in its kit. Other optional keys: `far_size` (2048 when small
   names must read), `under` (mm, 40; how high the underside of a tipped or tall-footed case reaches), and no `glass` at all for a
   server or cabinet without a screen.
+- `"far_extra": lambda: [parts]` in the kit gives the far version parts with a material and sheet of their own (UV layer `art`):
+  lettering and joints too fine for the baked picture. They are left out of the bake and cost a draw each.
+- The far version gets a lighter picture tube by itself (about 180 triangles instead of 900); the machine need not do anything.
+- An opening in a far shell in front of a real recess: `geo.cut(ob, cutters, walls=False)`. The sides and floor an ordinary cut
+  leaves would stand in front of the recess and be baked in its place.
+- `[hq] far: N open skins turned to face outwards` in the log is not a fault: `bake_far` has mended a `geo.loft` without end caps.
+  `WARNING: shade map of ... was packed into ...` is mended as well, but look at that group.
+- `view/kuvaa.mjs` also draws the models a machine's JSON lists under `with` (metres, turn in radians). It looks in `ulos/`, then in
+  the folders named in `HQ_WITH` (separated by colons).
 - An L-shaped key is `Key(..., notch=(width, height, corner))`; `caps(plain=True)` saves a third of the triangles.
 - A view in the JSON is `[position, target, fov, width, height, hidden groups, roll in degrees]`; all but two are optional.
 - A print that overlaps a hole hides the hole in the far version: keep the art's box clear of it.

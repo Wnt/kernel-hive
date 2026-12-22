@@ -15,7 +15,7 @@ The desktop is the point of this exhibit. **OpenWindows** was Sun's X11 server m
 
 ## Significance
 
-The hall already has a CDE-era **Solaris** station. This one is the other branch of the same family tree: same vendor, same SPARC silicon, a different answer to what a workstation desktop should be. Place them side by side and you can see exactly what Sun set aside when it standardised on CDE — the pushpins, the pop-up workspace menu, the diagonal-hatched three-dimensional widgets that were OPEN LOOK's signature. The hall's HP-UX tile is the other side of the same 1993 settlement: the Motif-based Visual User Environment that machine runs was the primary environment that HP gave to the CDE standard.
+The hall already has a **Solaris** station running CDE. This one is the other branch of the same family tree: same vendor, an older machine with Sun's own SPARC silicon instead of a 2005 x86 workstation, and a different answer to what a workstation desktop should be. Place them side by side and you can see exactly what Sun set aside when it standardised on CDE — the pushpins, the pop-up workspace menu, the diagonal-hatched three-dimensional widgets that were OPEN LOOK's signature. The hall's HP-UX tile is the other side of the same 1993 settlement: the Motif-based Visual User Environment that machine runs was the primary environment that HP gave to the CDE standard.
 
 The machine underneath is an emulated **SPARCstation 5** (`sun4m`) with Sun's older **cg3** colour framebuffer — the one SunOS 4.1.4 actually ships a driver for. There is no Sun PROM to source: the emulator boots the machine through OpenBIOS.
 

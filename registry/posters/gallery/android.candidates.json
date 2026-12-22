@@ -3,27 +3,15 @@
   "id": "android",
   "images": [
     {
+      "commonsFile": "File:Pixel 3 と Pixel 3 XL を初触。本体をギュッと握ると Google Assistant が立ち上がるのがおもしろい。 ワシントンDC (44519013945).jpg",
+      "alt": "Pixel 3 and Pixel 3 XL phones on angled charging stands along a shop display table, with price cards beside them",
+      "caption": "The Google Pixel 3, nearest the camera, on a shop display with the larger Pixel 3 XL; both were sold with Android 9.",
+      "role": "photo"
+    },
+    {
       "commonsFile": "File:HTC Dream opened.jpg",
       "alt": "A white HTC Dream smartphone with its slide-open QWERTY keyboard exposed",
       "caption": "The HTC Dream in its slide-open configuration, revealing the QWERTY keyboard beneath the touchscreen.",
-      "role": "photo"
-    },
-    {
-      "commonsFile": "File:HTC Dream (front view).jpg",
-      "alt": "Front view of a white HTC Dream smartphone, showing the display and capacitive buttons",
-      "caption": "The HTC Dream's front face, with its 3.2-inch touchscreen and touch-sensitive navigation buttons.",
-      "role": "photo"
-    },
-    {
-      "commonsFile": "File:HTC Dream flipside.jpg",
-      "alt": "Rear of a white HTC Dream smartphone with its back cover removed, exposing the battery and camera module",
-      "caption": "The HTC Dream with its rear cover off, exposing the battery compartment and camera module of the first commercially released Android phone.",
-      "role": "photo"
-    },
-    {
-      "commonsFile": "File:HTC Dream (right side).jpg",
-      "alt": "Right side view of a white HTC Dream showing the open SD card slot",
-      "caption": "The HTC Dream's right edge with open microSD card slot, enabling storage expansion.",
       "role": "photo"
     }
   ]

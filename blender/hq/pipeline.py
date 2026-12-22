@@ -213,6 +213,22 @@ def _part_overlaps(ob, size=2048):
     return len(move)
 
 
+def _fill_map(ob):
+    """Stretch a layout that was packed into a narrow strip over the whole shade map, and say so in the log: in a strip the
+    parts get a texel or two each and come out nearly black."""
+    import numpy as np
+
+    lay = ob.data.uv_layers["ao"].data
+    uv = np.zeros(len(lay) * 2, "f4")
+    lay.foreach_get("uv", uv)
+    uv = uv.reshape(-1, 2)
+    lo, span = uv.min(0), np.maximum(np.ptp(uv, 0), 1e-6)
+    if span.min() > 0.6 and lo.min() > -0.01 and (lo + span).max() < 1.01:
+        return
+    print(f"[hq] WARNING: shade map of '{ob.name}' was packed into {span[0]:.0%} x {span[1]:.0%}; stretched to fill it", flush=True)
+    lay.foreach_set("uv", (0.004 + (uv - lo) / span * 0.992).ravel())
+
+
 def ao_unwrap(ob, margin=0.004, planar=()):
     """Smart-project UVs for the AO map. Faces whose material is in `planar` (keycaps:
     thousands of slivers) take a straight-down projection in the upper two thirds."""
@@ -232,6 +248,7 @@ def ao_unwrap(ob, margin=0.004, planar=()):
         bpy.ops.uv.select_all(action="SELECT")
         bpy.ops.uv.pack_islands(margin=margin)
         bpy.ops.object.mode_set(mode="OBJECT")
+    _fill_map(ob)
     if not planar:
         return
     lay = me.uv_layers["ao"].data
@@ -506,12 +523,59 @@ def flat_colour(obs, ground):
         p.inputs["Alpha"].default_value = 1
 
 
-def fill_misses(a, steps=60):
-    """Where the silhouette had nothing behind it, spread the neighbouring paint inwards."""
+def islands(ob, size):
+    """Which island of the shade map each texel belongs to, as (size, size) numbers; -1 between them."""
+    import numpy as np
+
+    me = ob.data
+    me.calc_loop_triangles()
+    uv = np.zeros(len(me.loops) * 2, "f4")
+    me.uv_layers["ao"].data.foreach_get("uv", uv)
+    uv = uv.reshape(-1, 2)
+    root = list(range(len(me.polygons)))
+
+    def find(i):
+        while root[i] != i:
+            root[i] = root[root[i]]
+            i = root[i]
+        return i
+
+    at = {}
+    for p in me.polygons:  # faces that share a vertex at one place of the map are one island
+        for li in p.loop_indices:
+            key = (me.loops[li].vertex_index, round(float(uv[li][0]) * 1e4), round(float(uv[li][1]) * 1e4))
+            root[find(p.index)] = find(at.setdefault(key, p.index))
+    own = np.full((size, size), -1, "i4")
+    for t in me.loop_triangles:
+        p = uv[list(t.loops)] * size
+        lo, hi = np.floor(p.min(0)).astype(int).clip(0, size - 1), np.ceil(p.max(0)).astype(int).clip(1, size)
+        if (hi <= lo).any():
+            continue
+        x, y = np.meshgrid(np.arange(lo[0], hi[0]) + 0.5, np.arange(lo[1], hi[1]) + 0.5)
+        side = [(x - q[0]) * (r[1] - q[1]) - (r[0] - q[0]) * (y - q[1]) for r, q in ((p[0], p[1]), (p[1], p[2]), (p[2], p[0]))]
+        inside = np.logical_and.reduce([s >= -0.5 for s in side]) | np.logical_and.reduce([s <= 0.5 for s in side])
+        own[lo[1] : hi[1], lo[0] : hi[0]][inside] = find(t.polygon_index)
+    return own
+
+
+def fill_misses(a, steps=60, own=None):
+    """Where the silhouette had nothing behind it, spread the neighbouring paint inwards: first within each island of the map
+    (`own`, from `islands`), as the next one may be another part in another colour, then into what is left."""
     import numpy as np
 
     on = a[..., 3:] > 0.5
     a = a * on
+    for _ in range(4 * steps if own is not None else 0):
+        n, b = np.zeros_like(on, "f4"), np.zeros_like(a)
+        for s in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            near = np.roll(on, s, (0, 1)) & (np.roll(own, s, (0, 1)) == own)[..., None] & (own >= 0)[..., None]
+            n += near
+            b += np.roll(a, s, (0, 1)) * near
+        new = ~on & (n > 0)
+        if not new.any():
+            break
+        a = np.where(new, b / np.maximum(n, 1), a)
+        on = on | new
     for _ in range(steps):
         if on.all():
             break
@@ -524,11 +588,55 @@ def fill_misses(a, steps=60):
     return a
 
 
+def _face_out(highs, far):
+    """Turn round every open skin of the far mesh whose faces look the other way from the machine's own surface beside them:
+    Blender can only guess the outside of an open skin, and the bake then hits things behind it."""
+    import bmesh
+    from mathutils.bvhtree import BVHTree
+
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    trees = [(BVHTree.FromObject(o, dg), o.matrix_world.inverted(), o.matrix_world.to_3x3()) for o in highs if o.data.polygons]
+    bm = bmesh.new()
+    bm.from_mesh(far.data)
+    bm.faces.ensure_lookup_table()
+    seen, turned = set(), 0
+    for f0 in bm.faces:
+        if f0.index in seen:
+            continue
+        seen.add(f0.index)
+        skin, todo = [], [f0]
+        while todo:
+            f = todo.pop()
+            skin.append(f)
+            for g in (g for e in f.edges for g in e.link_faces if g.index not in seen):
+                seen.add(g.index)
+                todo.append(g)
+        if len(skin) < 3 or not any(e.is_boundary for f in skin for e in f.edges):
+            continue
+        vote = 0.0
+        for f in skin:
+            at, n, best = far.matrix_world @ f.calc_center_median(), far.matrix_world.to_3x3() @ f.normal, None
+            for tree, inv, turn in trees:
+                co, no, _, d = tree.find_nearest(inv @ at, 14)
+                if co is not None and (best is None or d < best[0]) and abs((turn @ no).dot(n)) > 0.7:
+                    best = d, (turn @ no).dot(n)
+            vote += f.calc_area() * best[1] if best else 0.0
+        if vote < -0.3 * sum(f.calc_area() for f in skin):
+            bmesh.ops.reverse_faces(bm, faces=skin)
+            turned += 1
+    if turned:
+        print(f"[hq] far: {turned} open skins turned to face outwards", flush=True)
+        bm.to_mesh(far.data)
+    bm.free()
+
+
 def bake_far(highs, far, art_dir, size=1024):
     """Bake the finished machine's colour (x AO) onto its silhouette mesh, 1 material."""
     from pathlib import Path
 
     sc = bpy.context.scene
+    _face_out(highs, far)
     order_layers(far, ("ao",))
     ao_unwrap(far, 0.006)
     sc.render.bake.use_selected_to_active = True
@@ -541,7 +649,7 @@ def bake_far(highs, far, art_dir, size=1024):
     far.data.materials.append(m)
     for p in far.data.polygons:
         p.material_index = 0
-    for kind, samples in (("DIFFUSE", 12), ("AO", 24)):
+    for kind, samples in (("DIFFUSE", 12), ("AO", 128)):
         img = bpy.data.images.new("far_" + kind, size, size, alpha=True)
         img.generated_color = (0, 0, 0, 0)
         undo = _bake_target(far, img)
@@ -560,7 +668,9 @@ def bake_far(highs, far, art_dir, size=1024):
         maps[kind] = img
     sc.render.bake.use_selected_to_active = False
 
-    px = {k: fill_misses(pixels(v)) for k, v in maps.items()}
+    own = islands(far, size)
+    px = {k: fill_misses(pixels(v), own=own) for k, v in maps.items()}
+    px["AO"] = even_out(px["AO"])
     out = px["DIFFUSE"].copy()
     out[..., :3] *= 0.35 + 0.65 * px["AO"][..., :3]
     img = bpy.data.images.new("far_color", size, size)

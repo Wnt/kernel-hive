@@ -421,7 +421,8 @@ def far(m):
     prof = [(5, 30), (58, 18), (288, 14.5), (313, 36), (298, 236), (141, 285), (135, 301), (38, 303.5), (5, 296)]
     wide = lambda y, z: 163 if y < 10 else half(y, z) - 0.4  # noqa: E731
     body = geo.loft("f", [[Vector((s * wide(y, z), y, z)) for y, z in prof] for s in (-1, 1)], c)
-    geo.cut(body, [geo.prism("t", [(PANEL_Y + 0.8, 5), (PANEL_Y + 0.8, 68.4), (330, 80), (330, 5)], "x", -145.5, 145.5, None)], c)
+    # 0.4 behind the panel: in its plane, tint_ground steps over both and finds the dark behind them
+    geo.cut(body, [geo.prism("t", [(PANEL_Y + 0.4, 5), (PANEL_Y + 0.4, 68.4), (330, 80), (330, 5)], "x", -145.5, 145.5, None)], c)
     base = geo.box("f", (304, 240, 26), (0, 146.5, 0), c, 0)
     ow, oh, oz = OPEN
     fy = lambda x, z: face_y(x)  # noqa: E731
