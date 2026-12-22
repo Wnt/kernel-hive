@@ -9,6 +9,12 @@ MOVED = {"solaris": (2005, None)}
 FIRST = (1980, 1984, 1990, 1995, 2000, 2010, 2020)  # the first year of era 1, 2, ...
 
 
+def exact_models(folder):
+    """Station id -> its entry in the manifest of the exact models."""
+    manifest = json.loads((folder / "manifest.json").read_text())
+    return {station: model for model in manifest["machines"] for station in model["stations"]}
+
+
 class Helper:
     def __init__(self, out):
         self.layout = json.loads((out / "layout.json").read_text())
@@ -24,6 +30,7 @@ class Helper:
         self.by_key = {m["key"]: m for m in machines}
         self.about = {m["id"]: m for m in machines}
         self.machines = []  # (id, 4 x 4 frame), in the order they were placed
+        self.placed = []  # their keys, in the same order
         index = json.loads((out / "exhibits-index.json").read_text())
         self.scale = index["scale"]
         raw = np.memmap(out / "exhibits.bin", "u1", "r")
@@ -46,3 +53,4 @@ class Helper:
         with kit.at(x, y - 0.72, z, ry):
             frame = kit.stack[-1].copy()
         self.machines.append((self.by_key[key]["id"], frame))
+        self.placed.append(key)
