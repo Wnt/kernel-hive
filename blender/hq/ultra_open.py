@@ -943,10 +943,18 @@ def spread(moves):
     return out
 
 
-STEPS = (("Kylkipaneeli auki", "Open the side panel"), ("Etulevy irti", "Remove the front bezel"), ("Johdot irti", "Unplug the cables"),
-         ("Levyt, DVD-asema ja etuliittimet", "Drives and front I/O"), ("Virtalähde", "Power supply"),
-         ("Näytönohjain ja tuuletin", "Graphics card and fan"), ("Jäähdytin ja muistit", "Heatsink and memory"),
-         ("Levykehikko", "Drive cage"), ("Emolevy", "Motherboard"), ("Piirit", "Chips"))  # fmt: skip
+STEPS = (
+    "Open the side panel",
+    "Remove the front bezel",
+    "Unplug the cables",
+    "Drives and front I/O",
+    "Power supply",
+    "Graphics card and fan",
+    "Heatsink and memory",
+    "Drive cage",
+    "Motherboard",
+    "Chips",
+)
 
 
 def ultra20_open_art(a):
@@ -968,24 +976,22 @@ def ultra20_open(a, arts):
     by["bezel"] += [mesh_sheet("screen", pts, F + y, m["meshd"], 1.9, at=(y, y / 2)) for y in (9, 11.5)]
     parts = []
 
-    def add(name, objs, fi, en, moves=(), note="", parent=None, ao=(512, 512), mates=()):
-        parts.append(op.Part(name, fi, en, objs, spread(moves), parent, ao, mates, note=note))
+    def add(pid, objs, name, moves=(), note="", parent=None, ao=(512, 512), mates=()):
+        parts.append(op.Part(pid, name, objs, spread(moves), parent, ao, mates, note=note))
 
     add(
         "base",
         [*by["case"], *case(k)],
-        "Kotelo",
         "Chassis",
         note="Zinc-coated steel. The motherboard is fixed to the right-hand wall.",
         ao=(1024, 1024),
     )
-    add("panel_side", [*side_panel(k), *by["thumbs"]], "Kylkipaneeli", "Side panel",
+    add("panel_side", [*side_panel(k), *by["thumbs"]], "Side panel",
         [shift(1, 0, 24, 0), hinge(1, (lid, 0, 19.3), (0, 1, 0), -90), shift(1, -70, -24, -16)],
         "Two green thumbscrews at the back; then the panel slides back and tilts away.")  # fmt: skip
     add(
         "panel_bezel",
         by["bezel"],
-        "Etulevy",
         "Front bezel",
         [shift(2, 0, -310, 0)],
         "Unclips from four tabs once the side panel is off.",
@@ -993,7 +999,6 @@ def ultra20_open(a, arts):
     add(
         "cable_sata",
         cable_sata(k),
-        "SATA-kaapelit",
         "SATA cables",
         [shift(3, -190, 0, 0), shift(3, 0, -70, 390)],
         "From the motherboard to the SATA backplane.",
@@ -1002,7 +1007,6 @@ def ultra20_open(a, arts):
     add(
         "cable_ide",
         cable_ide(k),
-        "IDE-lattakaapeli",
         "IDE ribbon cable",
         [shift(3, -190, 0, 0), shift(3, 0, -25, 330)],
         "Connects the DVD drive to the motherboard.",
@@ -1011,54 +1015,49 @@ def ultra20_open(a, arts):
     add(
         "cable_front",
         cable_front(k),
-        "Etupaneelin johdot",
         "Front panel cables",
         [shift(3, -190, 0, 0), shift(3, 0, -260, 150)],
         "USB, FireWire, audio and the power button to the motherboard.",
         ao=None,
     )
     for n in (1, 2):
-        add(f"hdd_{n}", hdd(k, n), f"Kiintolevy {n}", f"Hard disk {n}", [shift(4, -250 - 40 * (n - 1), 0, 0)],
+        add(f"hdd_{n}", hdd(k, n), f"Hard disk {n}", [shift(4, -250 - 40 * (n - 1), 0, 0)],
             "250 GB SATA disk in Sun's bracket. It pulls out of the side.")  # fmt: skip
     add(
         "cdrom",
         dvd(k),
-        "DVD-asema",
         "DVD drive",
         [shift(4, 0, -235, 0)],
         "Slides out through the front once the green latch is lifted.",
     )
-    add("io_board", [*by["io"], *io_board(k)], "Etupaneelin liitinkortti", "Front I/O board", [shift(4, 0, -195, 0)],
+    add("io_board", [*by["io"], *io_board(k)], "Front I/O board", [shift(4, 0, -195, 0)],
         "USB, FireWire, audio and the power button.")  # fmt: skip
-    add("psu", [*by["psu"], *psu(k)], "Virtalähde", "Power supply",
+    add("psu", [*by["psu"], *psu(k)], "Power supply",
         [shift(5, 0, -14, -9), shift(5, -230, 0, 0), shift(5, 0, 150, 215)], "AcBel 400 W, Sun part number 300-1794.")  # fmt: skip
     add(
         "cable_power",
         cable_power(k),
-        "Virtajohdot",
         "Power cables",
         [shift(3, -26, 0, 0)],
         "Leave the box together with the power supply.",
         parent="psu",
         ao=None,
     )
-    add("card_quadro", [*by["card"], *graphics(k)], "Näytönohjain", "Graphics card", [shift(6, -10, -4, 0), shift(6, -330, 0, -40), hinge(6, (27, 110, 150), (0, 1, 0), 70)],
+    add("card_quadro", [*by["card"], *graphics(k)], "Graphics card", [shift(6, -10, -4, 0), shift(6, -330, 0, -40), hinge(6, (27, 110, 150), (0, 1, 0), 70)],
         "nVidia Quadro FX 1400, PCI Express x16.")  # fmt: skip
     add(
         "fan",
         fan(k),
-        "Kotelotuuletin",
         "System fan",
         [shift(6, 0, -8, 0), shift(6, -220, 0, 0)],
         "92 mm Delta fan that blows out of the back.",
     )
-    add("heatsink", heatsink(k), "Prosessorin jäähdytin", "CPU heatsink and fan", [shift(7, -350, 0, 0)],
+    add("heatsink", heatsink(k), "CPU heatsink and fan", [shift(7, -350, 0, 0)],
         "Heat pipes, aluminium fins and an AVC fan.")  # fmt: skip
     for n in (1, 2):
         add(
             f"ram_{n}",
             dimm(k, n),
-            f"Muisti {n}",
             f"Memory {n}",
             [shift(7, -270, 0, 16 * (n - 1))],
             "512 MB DDR400 ECC.",
@@ -1066,7 +1065,6 @@ def ultra20_open(a, arts):
     add(
         "drive_cage",
         cage(k),
-        "Levykehikko",
         "Drive cage",
         [shift(8, -150, 0, 0)],
         "Holds the two hard disks above the lower grille.",
@@ -1074,19 +1072,17 @@ def ultra20_open(a, arts):
     add(
         "backplane",
         backplane(k),
-        "SATA-taustalevy",
         "SATA backplane",
         [shift(8, -60, 0, 0)],
         "The disks plug straight into its connectors.",
     )
-    add("mainboard", [*by["ports"], *mainboard(k)], "Emolevy", "Motherboard", [shift(9, 0, -16, 0), shift(9, -200, 0, 0)],
+    add("mainboard", [*by["ports"], *mainboard(k)], "Motherboard", [shift(9, 0, -16, 0), shift(9, -200, 0, 0)],
         "Tyan Tomcat K8E (S2865) with the nVidia nForce4 Ultra chipset.", ao=(1024, 1024))  # fmt: skip
-    add("ic_opteron", cpu(k), "AMD Opteron -prosessori", "AMD Opteron processor", [shift(10, -70, 0, 0)],
+    add("ic_opteron", cpu(k), "AMD Opteron processor", [shift(10, -70, 0, 0)],
         "Socket 939, one 64-bit core.", "mainboard")  # fmt: skip
     add(
         "heatsink_chipset",
         chipset_sink(k),
-        "Piirisarjan jäähdytin",
         "Chipset heatsink",
         [shift(10, -40, 0, 0)],
         "Sits on the nForce4 Ultra, turned 45 degrees.",
@@ -1095,7 +1091,6 @@ def ultra20_open(a, arts):
     add(
         "ic_bios",
         bios(k),
-        "BIOS-piiri",
         "BIOS chip",
         [shift(10, -40, 0, 0)],
         "In a socket, so it can be replaced.",
@@ -1104,7 +1099,6 @@ def ultra20_open(a, arts):
     add(
         "battery",
         battery(k),
-        "Paristo CR2032",
         "CR2032 battery",
         [shift(10, -40, 0, 0)],
         "Keeps the clock and settings when the machine is off.",
