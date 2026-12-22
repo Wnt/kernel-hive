@@ -86,6 +86,53 @@ def badge_power():
     return done(im)
 
 
+def rating64():
+    """Plate under the machine, after a photo of an English-made one; the serial number is left out."""
+    w, h = 47.5, 37.0
+    im, d, k = plate(w, h, (20, 20, 22), 10)
+    ink = (24, 24, 30)
+
+    def at(px, py):  # pixels of the photo crop
+        return (px - 190) * w / 1090 * k, (py - 1235) * h / 840 * k
+
+    d.rounded_rectangle((*at(220, 1262), *at(1252, 2062)), 1.8 * k, fill=(158, 158, 172))
+    for y in (1477, 1628, 1715, 1828, 1970):
+        d.line((*at(220, y), *at(1252, y)), fill=ink, width=round(0.35 * k))
+    chicken(d, *at(315, 1280), 7.7 * k, ink)
+    x0, y0 = at(565, 1368)
+    word(d, x0, y0, at(1160, 0)[0] - x0, "commodore", ink, 3.6 * k, 0.05)
+    for x0, x1, base, size, s in ((615, 850, 1595, 3.9, "C 64"), (312, 1170, 1698, 2.3, "Allg. Gen. n. DBP-Vfg. 529/70"), (268, 812, 1803, 2.7, "5 V = ; 9 V ~"),
+                                  (1025, 1225, 1803, 2.7, "15 W"), (250, 745, 1918, 2.9, "SER.NO.U.K."), (428, 1042, 2043, 2.3, "MADE IN ENGLAND")):  # fmt: skip
+        f = face("Barlow-Medium.ttf", size * 1.42 * k)
+        t = art.Image.new("L", (round(f.getlength(s)), round(size * 2 * k)), 0)
+        art.ImageDraw.Draw(t).text((0, size * 1.45 * k), s, font=f, fill=255, anchor="ls")
+        x, y = at(x0, base)
+        t = t.resize((round(at(x1, 0)[0] - x), t.height), art.Image.LANCZOS)
+        im.paste(ink, (round(x), round(y - size * 1.45 * k)), t)
+    return done(im)
+
+
+def curve_shade(path, high=30.0, reach=90.0):
+    """The baked shadow worked out for a bare desk: across, how far a face looks down (0 to 1); upwards, its height over the desk
+    (0 to `high` mm). It is the share of the light no desk stops within `reach` mm, as pipeline.bake_ao counts it, and fades out
+    towards the floor of the case, which is lit as if the machine were lifted."""
+    import numpy as np
+
+    u, v = np.meshgrid((np.arange(64) + 0.5) / 64, (np.arange(128) + 0.5) / 128)
+    r, ang = np.sqrt(u), math.tau * v  # directions spread as the light on a face counts
+    side, out = r * np.cos(ang), np.sqrt(1 - u)
+    im = art.Image.new("RGB", (128, 32))
+    for i in range(128):
+        s = i / 127
+        t = min(max((s - 0.45) / 0.5, 0), 1)
+        t = t * t * (3 - 2 * t)
+        z = -s * out + math.sqrt(1 - s * s) * side
+        for j in range(32):
+            open_ = float((z > -(j / 31) * high / reach).mean())
+            im.putpixel((i, 31 - j), (round(255 * (open_**0.85 * (1 - t) + t)),) * 3)
+    im.save(path)
+
+
 def badge1541():
     im, d, k = plate(182, 18.5, (84, 74, 72), 8)
     chicken(d, 6 * k, 4 * k, 10 * k, SILVER)
@@ -463,6 +510,7 @@ def artwork(a, keys, top, front):
     put("rear1702", label1702())  # tall ones first: the atlas fills shelf by shelf
     put("jacks1702", jacks1702())
     put("rear1541", vc1541())
+    put("rating64", rating64())
     put("fusecap", fusecap().resize((200, 200), art.Image.LANCZOS))
     put("b64", badge64())
     put("b1541", badge1541())
@@ -492,6 +540,7 @@ def artwork(a, keys, top, front):
         out["swatch"][n] = ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
     at.im.save(f"{a}/c64_decals.png")
 
+    curve_shade(f"{a}/c64_curve.png")
     ka = art.Atlas(2048, 1024, bg=(*CAP, 255), pad=4)
     blank = {}
     for c in (CAP, FCAP):

@@ -96,7 +96,7 @@ SCREWS = [
     (3665, 1180),
     (3638, 1655),
 ]
-BOSSES = [(-183.7, -88.4), (1.7, -88.4), (183.5, -87.3)]
+BOSSES = c64.WELLS
 
 STEPS = ["Remove the screws", "Open the lid", "Lift the lid off", "Take the keyboard out", "Lift the main board and shield",
          "Open the metal cans", "Pull the chips", "Take the connectors off"]  # fmt: skip
@@ -371,21 +371,13 @@ def cartridge(m):
 
 
 def base_extra(m, base):
-    """Screw posts and the ventilation slots in front of the board."""
-    low = next(o for o in base if o.name.startswith("lower"))
-    slots = []
-    for px0, px1 in ((385, 1035), (1152, 1795), (2085, 2725), (2840, 3470)):
-        for py in (1750, 1805, 1860):
-            x0, x1 = X(px0), X(px1)
-            slots.append(geo.prism("slot", geo.rrect(x1 - x0, 2.0, 0.9, 2, (x0 + x1) / 2, Y(py)), "z", -3, 8, None))
-    geo.cut(low, slots, m["case"])
+    """Screw posts; the slots, wells and feet come from c64.underside."""
     for x, y in BOSSES:
-        geo.cut(low, [geo.cylinder("h", 3.4, -2, 5, "z", None, (x, y), 18)], m["case"])
         o = [geo.xy([(x + r * math.cos(math.tau * i / 20), y + r * math.sin(math.tau * i / 20)) for i in range(20)], z)
-             for r, z in ((7.2, 8), (6.4, 25.5), (2.2, 25.5), (2.2, 5))]  # fmt: skip
+             for r, z in ((6.4, 8.9), (6.4, 25.5), (2.2, 25.5), (2.2, 8.9))]  # fmt: skip
         base.append(geo.loft("boss", o, m["case"], False, False))
     for px, py in SCREWS[:5] + SCREWS[8:]:
-        base.append(geo.cylinder("post", 3.2, 2, ZB - 1.6, "z", m["case"], (X(px), Y(py)), 12))
+        base.append(geo.cylinder("post", 3.2, 4, ZB - 1.6, "z", m["case"], (X(px), Y(py)), 12))
     return base
 
 
@@ -417,8 +409,8 @@ def c64_open(a, arts):
         cbm.swatch(g, arts["swatch"], m["flat"])
     k = bits.Kit(uv)
     for q in BOSSES:
-        k.at(*q, 5.6, 0, 180).screw(3.0, 0, 2.2)
-        k.at(*q, 5.6).tube([(1.5, 0), (1.5, 17), (0.4, 19)], "pin", "z", 10)
+        k.at(*q, 7.3, 0, 180).screw(3.0, 0, 2.2)
+        k.at(*q, 7.3).tube([(1.5, 0), (1.5, 17), (0.4, 19)], "pin", "z", 10)
     screws = k.make("bits_screws", m["bits"])
     k = bits.Kit(uv)
     k.at(X(238), Y(610), ZB + 3.6).box(5.6, 51.5, 7.5, "black", floor=True)
