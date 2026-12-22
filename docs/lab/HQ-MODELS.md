@@ -20,6 +20,30 @@ These models are **not wired into the hall**: they are judged in a separate view
    only Blender: front, photo angle, keyboard close-up, side, rear, and the far version.
    Judge beside the photo and the old model from the same camera.
 
+## Adding a machine
+
+- One module a maker (`sun.py`, `hp.py`) with `materials(a)` and a function a part, each
+  returning a list of objects built round its own origin; printed matter in `<maker>_art.py`
+  when the module nears 600 lines. Shared small parts are in `parts.py`.
+- `machines.py` places the parts on the desk: `<id>_art(a)` returns the artwork rects and
+  `<id>(a, arts)` the groups, glass, far silhouette and bake sizes. Copy `b160l`.
+- Add the id to `MACHINES` in `build.py`.
+- Order that works: outer shells and front, `--quick` render, compare with the photo, then
+  controls, legends, rear, cables. About 28 materials in five groups fits the 30 draws.
+
+## Test renders
+
+`blender/hq/view/shot.cjs` renders GLBs with the light of the comparison page. In a scratch
+directory: `npm i three@0.185.1 esbuild playwright`, copy both files of `view/` there,
+`npx esbuild shot.js --bundle --outfile=b.js`, then `node shot.cjs jobs.json`
+(`CHROME=<path>` picks a browser). A job, in metres with +y up and +z to the front:
+
+    [{"out": "/abs/a.png", "w": 1500, "h": 1200, "cam": [0.55, 1, 1.35], "at": [0, 0.22, 0],
+      "fov": 30, "models": [{"url": "/abs/ss5.near.glb", "screen": "/abs/desktop.png"}]}]
+
+Shrink textures for the browser with
+`npx @gltf-transform/cli webp in.glb out.glb --quality 90`.
+
 ## Output
 
 | File | Use | SPARCstation 5 |

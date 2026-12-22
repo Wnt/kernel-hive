@@ -57,7 +57,7 @@ def wide(d_im, x, y, s, px, color, stretch=1.28, spec=BOLD):
     return x + t.width
 
 
-def plate(w_mm, h_mm, k, tint, model, right):
+def plate(w_mm, h_mm, k, tint, model, right, squash=1.28):
     im = art.Image.new("RGB", (round(w_mm * k), round(h_mm * k)), (205, 204, 198))
     d = art.ImageDraw.Draw(im)
     d.rectangle((1, 1, im.width - 2, im.height - 2), outline=(150, 149, 145), width=2)
@@ -65,15 +65,15 @@ def plate(w_mm, h_mm, k, tint, model, right):
     logo = hp_logo(round(h * 0.68), tint)
     im.paste(logo, (round(h * 0.16), round(h * 0.16)), logo)
     x = h * 0.24 + logo.width
-    e = wide(im, x, h * 0.17, "HEWLETT", h * 0.36, INK)
-    e = max(e, wide(im, x, h * 0.53, "PACKARD", h * 0.36, INK))
+    e = wide(im, x, h * 0.17, "HEWLETT", h * 0.36, INK, squash)
+    e = max(e, wide(im, x, h * 0.53, "PACKARD", h * 0.36, INK, squash))
     right(im, e + h * 0.3, h, model)
     return im
 
 
 def visualize(im, x, h, model):
-    a = wide(im, x, h * 0.15, "V", h * 0.42, NAVY, 1.3)
-    b = wide(im, a - h * 0.05, h * 0.21, "ISUALIZE", h * 0.35, NAVY, 1.12)
+    a = wide(im, x, h * 0.15, "V", h * 0.44, NAVY, 1.4)
+    b = wide(im, a - h * 0.05, h * 0.21, "ISUALIZE", h * 0.36, NAVY, 1.3)
     t = art.text(model, "Nimbus Sans", h * 0.33, (96, 100, 116), 2)
     t = t.resize((round(t.width * 1.35), t.height), art.Image.LANCZOS)
     im.paste(t, (round((x + b - t.width) / 2 + h * 0.2), round(h * 0.58)), t)
@@ -251,7 +251,7 @@ def artwork(a, model="B160L"):
 
     pa = art.Atlas(1536, 512, (205, 204, 198, 255))
     put("bunit", plate(71, 10.2, 18, NAVY, model, visualize), pa)
-    put("bmon", plate(61.5, 12.6, 14, MAROON, "A4033A", model_no), pa)
+    put("bmon", plate(61.5, 12.6, 14, MAROON, "A4033A", model_no, 1.0), pa)
     sticker = art.Image.new("RGB", (500, 95), (232, 122, 62))
     art.ImageDraw.Draw(sticker).text(
         (250, 48), "ULTRA WIDE-SE SCSI", font=art.font(SANS, 40), fill=(90, 50, 40), anchor="mm"

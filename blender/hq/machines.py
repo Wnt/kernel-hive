@@ -81,16 +81,16 @@ def b160l_art(a):
 def b160l(a, arts):
     m = hp.materials(a)
     at_unit, at_mon = (-40, 120, 0), (-52, -68, hp.H)
-    at_keys, at_mouse = (-60, -232, 0), (292, -205, 0)
+    at_keys, at_mouse = (-60, -246, 0), (292, -212, 0)
     unit = place(hp.unit(m, arts), at_unit)
     mon, glass = hp.monitor(m, arts)
     place([*mon, glass], at_mon)
     keys = place(hp.keyboard(m, arts), at_keys, 1.2)
     mouse = place(hp.mouse(m, arts), at_mouse, -8)
     cables = [
-        geo.tube("kcable", [(120, -141, 14), (128, -128, 8), (206, -116, 3.2), (262, -40, 3.2), (268, 160, 3.2),
+        geo.tube("kcable", [(120, -155, 14), (128, -140, 8), (206, -116, 3.2), (262, -40, 3.2), (268, 160, 3.2),
                             (240, 372, 3.2), (120, 420, 5), (30, 392, 24), (19.6, 350, 43)], 2.9, m["cable"]),
-        geo.tube("mcable", [(301, -144, 11), (304, -128, 6), (318, -84, 2.4), (300, 0, 2.4), (292, 160, 2.4),
+        geo.tube("mcable", [(301, -151, 11), (304, -134, 6), (318, -84, 2.4), (300, 0, 2.4), (292, 160, 2.4),
                             (262, 392, 2.4), (120, 440, 5), (30, 410, 40), (19.6, 350, 55)], 2.0, m["cable"]),
     ]  # fmt: skip
 

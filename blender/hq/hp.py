@@ -14,7 +14,7 @@ import geo
 import keyboard as kb
 import pipeline as pl
 from hp_art import CTRL, KBTAG, MONBAR, REAR, TOPCUT, enhanced_keys
-from sun import connector, mark
+from parts import connector, mark
 
 W, D, H = 445.0, 452.0, 116.0
 F, B = -D / 2, D / 2
@@ -24,21 +24,21 @@ SAG = 9.0  # the front bows forward by this much in the middle
 def materials(a):
     g = {"grain": a}
     return {
-        "case": pl.material("case", "#cdc9bf", 0.58, **g),
+        "case": pl.material("case", "#c5c1b7", 0.58, **g),
         "drive": pl.material("drive", "#a5a192", 0.55, **g),
-        "blank": pl.material("blank", "#97979c", 0.55, **g),
+        "blank": pl.material("blank", "#949396", 0.55, **g),
         "rear": pl.material("rear", "#9aa5ab", 0.5, **g),
-        "steel": pl.material("steel", "#c4c5c4", 0.34, 0.9),
+        "steel": pl.material("steel", "#c9cac8", 0.42, 0.55),
         "dark": pl.material("dark", "#1b1b1d", 0.62),
         "led": pl.material("led", "#a6d420", 0.3),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/hp_decals.png", blend=True),
         "badge": pl.material("badge", "#ffffff", 0.35, tex=f"{a}/hp_badge.png"),
-        "mon": pl.material("mon", "#cdc7b7", 0.56, **g),
+        "mon": pl.material("mon", "#c7c1af", 0.56, **g),
         "screen": pl.material("screen", "#1a2420", 0.1),
         "tube": pl.material("tube", "#0a0e0d", 0.1),
-        "kcase": pl.material("kcase", "#cfccc4", 0.58, **g),
+        "kcase": pl.material("kcase", "#cac7bf", 0.58, **g),
         "key": pl.material("key", "#cbc2ae", 0.5, tex=f"{a}/hpkeys.png"),
-        "mouse": pl.material("mouse", "#cbc8c0", 0.42, **g),
+        "mouse": pl.material("mouse", "#c6c3ba", 0.42, **g),
         "cable": pl.material("cable", "#8d8c88", 0.5),
     }
 
@@ -95,7 +95,7 @@ def unit(m, arts):
 
 
 def grille(m, arts, slab, p):
-    pitch, gap, top = 8.05, 2.9, 85.9
+    pitch, gap, top = 8.05, 3.7, 85.9
     lo = 5.0
     for i in range(11):
         z1 = 93.0 if i == 0 else top - gap / 2 - (i - 1) * pitch
@@ -103,15 +103,15 @@ def grille(m, arts, slab, p):
         slab("slat", plan(GL, SPLIT - 0.5, 0, F + 24), z0, z1, 0.8 if i else 1.6)
     slab("post", plan(GL + 3, GL + 14, 3.5, F + 24, 2), 6, 92, 0.3, 1)
     for a in (-150, -92, -35):  # ribs seen through the slots
-        slab("rib", plan(a, a + 2.5, 8, F + 24, 1), 6, 92, 0.2, 1)
-    p.append(geo.prism("deep", plan(GL + 13, SPLIT - 1, 13, F + 24.5), "z", 6, 92, m["dark"]))
+        slab("rib", plan(a, a + 2.5, 5, F + 24, 1), 6, 92, 0.2, 1)
+    p.append(geo.prism("deep", plan(GL + 13, SPLIT - 1, 6, F + 24.5), "z", 6, 92, m["dark"]))
     slab("bfill", plan(GL + 13, -120.5, 0.5, F + 20, 4), 72.6, 84.6, 0.4, 1)
     p.extend(wrap("badge", -193.5, -122.5, 73.2, 83.4, m["badge"], arts["bunit"][0], 0.35, 4))
 
 
 def bezel(m, arts, slab, p):
     bz = slab("bezel", plan(SPLIT + 0.5, W / 2, 0, F + 27.6), 5, 93, 1.8, 3)
-    x0, x1, z0, z1 = 48.6, 204.0, 30.6, 87.4
+    x0, x1, z0, z1 = 50.0, 202.0, 30.9, 87.4
     well = geo.loft("well", [
         geo.xz(geo.rrect(x1 - x0 + 5, z1 - z0 + 4, 1.5, 2, (x0 + x1) / 2, (z0 + z1) / 2), F - 3),
         geo.xz(geo.rrect(x1 - x0, z1 - z0, 1.0, 2, (x0 + x1) / 2, (z0 + z1) / 2), F + 11),
@@ -136,8 +136,8 @@ def bezel(m, arts, slab, p):
     dx, dt = 51.6, 73.6
     p.append(geo.box("void", (x1 - x0, 2, z1 - z0), ((x0 + x1) / 2, F + 19, z0), m["dark"], 0))
     # blanking row above the CD-ROM drive
-    bit("bl", 25.5, 11.8, x0 + 0.6, 75.2, 8.6, "case")
-    bit("bl", 28, 11.8, 175.4, 75.2, 8.6, "case")
+    bit("bl", 24.2, 11.8, x0 + 0.6, 75.2, 8.6, "case")
+    bit("bl", 26, 11.8, 175.4, 75.2, 8.6, "case")
     bit("bm", 99.4, 12.4, 75.4, 74.8, 10.2, "blank", 0.8)
     # CD-ROM: frame bars round a tray door
     bit("cd", 148.8, 4.6, dx, dt - 5.1, 11.0, "drive")
@@ -150,7 +150,7 @@ def bezel(m, arts, slab, p):
     for x, z, r, mat, out in ((17, 30.4, 2.7, "dark", 0), (134, 30.6, 0.6, "dark", 0)):
         p.append(geo.cylinder("jk", r, F + y - out, F + y + 2, "y", m[mat], (dx + x, dt - z), 18))
     bit("wslot", 14.2, 4.4, dx + 30.6, dt - 33.0, 10.7, "dark", 0.2, 2)
-    p.append(wheel(m, dx + 37.7, F + 16.6, dt - 32.6, 7.0, 3.6))
+    p.append(wheel(m, dx + 37.7, F + 17.6, dt - 32.6, 8.6, 3.6))
     bit("cl", 5, 3.0, dx + 97.4, dt - 33.0, 10.6, "dark", 0.2, 2)
     bit("ej", 14, 6.0, dx + 112, dt - 37, 9.4, "drive", 0.7, 4)
     p.append(mark(m, arts, "eject", 2.8, (dx + 119, F + 10.8, dt - 28.4)))
@@ -243,13 +243,12 @@ def rear(m, arts, p):
     spots = hexes(-121, 56, 7, 7, 9.2, 6.9, 2.8)
     p.extend(dots(m, y + 1.9, spots))
     spots = hexes(43, 109, 12, 6, 9.0, 7.0, 2.85, {(4, 0), (5, 0), (2, 0)})
-    spots += [(-190 - 8 * (i % 2), 86 - 7.2 * i, 2.6) for i in range(10)]
-    spots += [(-198 - 8 * (i % 2), 89.6 - 7.2 * i, 2.6) for i in range(8)]
+    spots += hexes(-194, 90, 2, 10, 8.5, 6.9, 2.6, {(9, 0), (8, 1)})
     spots += [(199 - 4 * (i % 2), 100 - 7 * i, 1.9) for i in range(13)] + [(186, 48 - 6 * i, 1.9) for i in range(5)]
     spots += [(x, 107, 2.6) for x in (188, 150, 104, 88, 80)] + [(x, 101.4, 2.6) for x in (96, 84)]
     p.extend(dots(m, y + 0.1, spots))
     p.append(mark(m, arts, "rear", REAR[3], (REAR[0], y + 0.25, REAR[1]), (-1, 0, 0)))
-    p.append(mark(m, arts, "ac", 34, (-72 - 7.4, y + 0.25, 40), (-1, 0, 0)))
+    p.append(mark(m, arts, "ac", 27, (-77, y + 0.25, 43), (-1, 0, 0)))
     p.append(mark(m, arts, "esd", 14, (-196, y + 0.25, 13), (-1, 0, 0)))
     for n, zz in (("1", 95), ("2", 76)):
         p.append(mark(m, arts, n, 6, (-77, y + 0.25, zz), (-1, 0, 0)))
@@ -266,7 +265,7 @@ def rear(m, arts, p):
 MW, MH, SEAM = 480.0, 412.0, 78.0
 OPEN = (416.0, 316.0, 9.0)  # width, height, centre above the bezel's middle
 SCREEN = (376.0, 282.0)
-MZ, TILT, CHIN = 50.0, -3.0, -MH / 2
+MZ, TILT, CHIN = 62.0, -3.0, -MH / 2
 
 
 def shell(seg, arc, w=MW, h=MH):
@@ -276,9 +275,9 @@ def shell(seg, arc, w=MW, h=MH):
     def lp(w, h, r, y, cz=0.0):
         return geo.xz(geo.rrect(w, h, r, seg, 0, cz), y)
 
-    loops = [lp(ow - 16, oh - 16, 9, 26, oz), lp(ow - 13, oh - 13, 8, 15, oz)]
+    loops = [lp(ow - 8, oh - 8, 8, 15, oz), lp(ow - 6, oh - 6, 7, 8, oz)]
     loops += [lp(ow - 1.6, oh - 1.6, 5, 1.4, oz), lp(ow + 0.8, oh + 0.8, 5.5, 0, oz)]
-    for i, y in geo.edge_arc(6.5, arc):  # soft front edge, then sides that widen a little
+    for i, y in geo.edge_arc(9, arc):  # soft front edge, then sides that widen a little
         loops.append(lp(w - 7 - 2 * i, h - 5 - 2 * i, max(13 - i * 0.6, 6), y))
     return loops, lp
 
@@ -290,9 +289,9 @@ def monitor(m, arts):
     loops += [lp(MW - 7, MH - 7, 12, SEAM + 8)]
     bez = geo.loft("bezel", loops, m["mon"], False, False)
     geo.shade(bez, math.radians(26))
-    ring = [lp(ow - 10, oh - 10, 12, 19, oz), lp(ow - 34, oh - 34, 14, 22, oz)]
+    ring = [lp(ow - 7, oh - 7, 9, 10.5, oz), lp(ow - 30, oh - 30, 14, 13, oz)]
     p = [bez, geo.loft("gasket", ring, m["dark"], False, False)]
-    glass, edge = geo.crt_glass(ow - 14, oh - 14, 11, 21, oz, SCREEN, m["screen"], m["tube"])
+    glass, edge = geo.crt_glass(ow - 8, oh - 8, 7, 12, oz, SCREEN, m["screen"], m["tube"])
     p.append(edge)
     prof = [
         (SEAM + 2.5, 4, 0), (SEAM + 4, 1.5, 0), (SEAM + 7, 1, 0), (SEAM + 84, 7, 0),
@@ -302,10 +301,10 @@ def monitor(m, arts):
     slots = []
     for i in range(30):
         x = (i - 14.5) * 9
-        slots.append(geo.box("s", (3.6, 90, 40), (x, 250, 142), m["dark"], 0))
+        slots.append(geo.box("s", (3.6, 86, 60), (x, 250, 134), m["dark"], 0))
         if i < 22:
             for s in (-1, 1):
-                slots.append(geo.box("s", (44, 100, 3.4), (s * 196, 262, -84 + i * 8), m["dark"], 0))
+                slots.append(geo.box("s", (80, 76, 3.4), (s * 192, 246, -84 + i * 8), m["dark"], 0))
     geo.cut(back, slots, m["dark"])
     geo.shade(back, math.radians(28))
     p.append(back)
@@ -323,7 +322,7 @@ def monitor(m, arts):
         geo.move(ob, (0, 0, MZ + MH / 2), (TILT, 0, 0), (0, 150, CHIN))
     # swivel neck, and a foot that is bowed in front and rises to the middle
     neck = [geo.xy([(q * math.cos(t), 178 + q * math.sin(t)) for t in ring24(48)], z)
-            for q, z in ((84, 22), (84, 30), (88, 33), (88, 36), (100, 40), (128, 50), (146, 62))]  # fmt: skip
+            for q, z in ((84, 22), (84, 34), (88, 37), (88, 41), (98, 46), (116, 58), (122, 74))]  # fmt: skip
     p.append(geo.loft("neck", neck, m["mon"]))
 
     def foot(inset, z, n=16):
@@ -417,40 +416,44 @@ def keyboard(m, arts):
 # --- mouse -----------------------------------------------------------------
 
 
-def mouse_outline(q=0.0, n=44):
-    """Egg, squarer at the cable end (+y), leaning to the right; q = inset."""
+def mouse_outline(k=1.0, n=48):
+    """Egg, squarer at the cable end (+y), leaning to the right; k scales it."""
     out = []
     for i in range(n):
         a = 2 * math.pi * i / n
         c, s = math.cos(a), math.sin(a)
-        k = 0.62 if s > 0 else 0.86
-        x = (32 - q) * math.copysign(abs(c) ** k, c)
-        y = (57 - q) * math.copysign(abs(s) ** (0.72 if s > 0 else 0.95), s)
+        x = 32 * math.copysign(abs(c) ** (0.7 if s > 0 else 0.88), c)
+        y = 57 * math.copysign(abs(s) ** (0.76 if s > 0 else 0.95), s)
         x *= 1 - 0.0016 * max(0, y) - 0.0004 * max(0, -y)
-        out.append((x + 0.0011 * (y - 10) ** 2 - 1.5, y))
+        out.append((k * (x + 0.0011 * (y - 10) ** 2 - 1.5), k * y))
     return out
 
 
-def mouse(m, arts):
-    def crown(x, y):
-        return 35 - 0.0052 * (y + 12) ** 2 * (1.0 if y > -12 else 1.5) - 0.0065 * x * x
+def dome(k, y):
+    """Mouse height at outline scale k: highest a little behind the middle."""
+    ridge = 36 - 0.0042 * (y + 12) ** 2
+    return 8 + (ridge - 8) * max(0.0, 1 - k**2.7) ** (1 / 2.1)
 
-    loops = [geo.xy(mouse_outline(4), 1), geo.xy(mouse_outline(1), 2.5), geo.xy(mouse_outline(0), 7)]
-    for i in range(1, 8):
-        a = math.pi / 2 * i / 7
-        k = math.sin(a)
-        loops.append(geo.xy(mouse_outline(13 * (1 - math.cos(a))), lambda x, y, k=k: 9 + (crown(x, y) - 9) * k))
-    for q in (17, 22, 27, 30.5):
-        loops.append(geo.xy(mouse_outline(q), crown))
+
+def mouse(m, arts):
+    loops = [geo.xy(mouse_outline(0.93), 1), geo.xy(mouse_outline(0.98), 2.5), geo.xy(mouse_outline(1), 6)]
+    for k in (1, 0.995, 0.98, 0.955, 0.92, 0.87, 0.8, 0.7, 0.57, 0.42, 0.26, 0.1):
+        loops.append(geo.xy(mouse_outline(k), lambda x, y, k=k: dome(k, y)))
     body = geo.loft("mbody", loops, m["mouse"])
-    geo.cut(body, [geo.box("g", (0.9, 60, 9), (0.6, 45, crown(0, 30) - 3), m["dark"], 0)], m["dark"])
-    arc = [(-40, 9.0), (-14, 14.4), (0, 15.4), (14, 14.4), (40, 9.0)]
-    seam = arc + [(x, y - 0.9) for x, y in reversed(arc)]
-    geo.cut(body, [geo.prism("g", seam, "z", 16, 60, m["dark"])], m["dark"])
+
+    def over(y):
+        return dome(abs(y) / 57, y)
+
+    ys = [4 + 5.6 * i for i in range(10)]
+    split = [(y, over(y) - 1.3) for y in ys] + [(62, 9), (62, 60), (4, 60)]
+    geo.cut(body, [geo.prism("g", split, "x", 0.2, 1.0, m["dark"])], m["dark"])
+    arc = [(-40, -4.0), (-24, 1.4), (-10, 3.6), (0, 4.0), (10, 3.6), (24, 1.4), (40, -4.0)]
+    seam = arc + [(x, y - 0.8) for x, y in reversed(arc)]
+    geo.cut(body, [geo.prism("g", seam, "z", 14, 60, m["dark"])], m["dark"])
     geo.shade(body, math.radians(38))
-    y = 38
-    n = (0, 1, -0.0104 * (y + 12))
-    p = [body, mark(m, arts, "hplogo", 6.5, (-13, y, crown(-13, y) + 0.5), (1, 0, 0.17), n)]
+    x, y = -13, 32
+    z = dome(math.hypot(x / 30, y / 57), y)
+    p = [body, mark(m, arts, "hplogo", 6, (x, y, z + 1.1), (1, 0, 0.2), (0, 1, -0.5))]
     p.append(geo.cylinder("boot", 2.6, 52, 62, "y", m["cable"], (0.6, 11), 14, 0.6))
     return p
 
@@ -487,5 +490,5 @@ def far_keyboard(m):
 
 
 def far_mouse(m):
-    lo = [geo.xy(mouse_outline(q, 14), z) for q, z in ((1, 2), (0, 9), (6, 24), (20, 33))]
+    lo = [geo.xy(mouse_outline(q, 14), z) for q, z in ((0.97, 2), (1, 9), (0.8, 24), (0.4, 33))]
     return [geo.loft("f", lo, m["mouse"])]
