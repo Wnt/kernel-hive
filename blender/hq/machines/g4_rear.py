@@ -17,9 +17,10 @@ K = 0.925  # layout units of the port plate to mm
 PLATE_U, PLATE_Z, PLATE_Y = -75.5, 192.0, 181.5  # left edge, foot, depth of the port plate
 SLOTS = [169.0, 148.7, 128.4, 108.0]
 SLOT_Y = 166.0
-JOINT = [(-130, 350.5), (-14, 344), (-6, 336), (-11, 206), (-7, 197), (42, 179), (48, 170), (49, 94), (42, 84.5), (-130, 82.5)]
+JOINT = [(-130, 355), (-17, 352.6), (-9.3, 345), (-10.4, 206), (-7, 197), (42, 179), (48, 170), (49, 94), (42, 84.5), (-130, 82.5)]
 FW = [(6.6, 0), (4.0, 4.0), (-6.6, 4.0), (-6.6, -4.0), (4.0, -4.0)]  # FireWire socket on its side
-FAN = (35.0, 328.0, 40.5)
+FAN = (40.0, 328.0, 40.0)
+WELL = (66, 156, 7, -50.0, 268)  # recess of the ports: width, height, corner, middle
 
 
 def surf(u, z):
@@ -99,15 +100,24 @@ def face(m):
     ob = sh.blue("rear", "end", 1, m["blueb"])
     path = ports.rounded(_uz(JOINT), 6, 3)
     fixed, door = geo.part(ob, geo.prism("s", path, "y", 100, 260, None))
-    geo.cut(door, [_prism(_loop(69, 156, 7, -48.5, 268)), _prism(_loop(100.5, 74, 6, -28.8, 139))])
+    geo.cut(door, [_prism(_loop(*WELL)), _prism(_loop(100.5, 74, 6, -28.8, 139))])
     cuts = [_prism(_loop(74, 42, 13, 35.4, 264)), _prism(_uz(ports.circle(FAN[2], 36, FAN[0], FAN[1])))]
     cuts += [_prism(_uz(ports.circle(2.85, 8, u, z))) for u, z in vents()]
     geo.cut(fixed, cuts)
     # a visible joint: trim the fixed part back a little, except at the outer edge
-    wide = ports.rounded(_uz([(-140, 351.3), (-13.4, 344.8), (-5.2, 336), (-10.2, 206), (-6.4, 197.7), (42.4, 179.8), (48.8, 170), (49.8, 94), (42.4, 83.7), (-140, 81.7)]), 6, 3)
+    wide = ports.rounded(_uz([(-140, 356), (-16.6, 353.4), (-8.4, 345.4), (-9.5, 206), (-6.4, 197.7), (42.4, 179.8), (48.8, 170), (49.8, 94), (42.4, 83.7), (-140, 81.7)]), 6, 3)
     geo.cut(fixed, [geo.prism("s", wide, "y", 100, 260, None)])
+    # behind the vents the inner sheet gives way to one dark screen: nobody sees it, and it costs a third of the moulding
+    sh.gut(fixed, lambda p: -88 < p.x < (-51 if p.z < 185 else -8) and 94 < p.z < 226 and surf(-p.x, p.z) - p.y > 1.6)
+    screen = []
+    for d, mat, way in ((-2.7, m["pit"], 1), (-3.4, m["steel"], -1)):
+        for u0, u1, z0, z1, n in ((50, 91, 90, 184, 4), (5, 91, 184, 230, 2)):  # an L, clear of the slots
+            s = geo.wrap_decal("r_screen", lambda u, v, d=d, q=(u0, u1, z0, z1): on((q[0] + q[1]) / 2 + (q[1] - q[0]) * u, (q[2] + q[3]) / 2 + (q[3] - q[2]) * v, d), mat, (0.5, 0.5, 0.5, 0.5), 1, n)
+            if sum(p.normal.y for p in s.data.polygons) * way < 0:
+                s.data.flip_normals()
+            screen.append(s)
     bead = geo.loft("r_bead", [[on(-min(x, 88.6), z, 0.8 * math.sin(math.pi * i / 4) + 0.05) for x, z in _ring(path, 1.4 + 2.6 * i / 4)] for i in range(5)], m["blueb"], False, False)
-    return fixed, [door, bead]
+    return [fixed, *screen], [door, bead]
 
 
 def _ring(path, d):
@@ -140,9 +150,9 @@ def port_plate(m, arts):
     """Silver sheet with the built-in ports. All of it hangs on the door."""
     y, (w, h) = PLATE_Y, (ga.PLATE[0] * K, ga.PLATE[1] * K)
     u, z = PLATE_U + w / 2, PLATE_Z + h / 2
-    parts = _tunnel("r_well", m, 69, 156, 7, -48.5, 268, y, 1.6, m["blueb"])
+    parts = _tunnel("r_well", m, *WELL, y, 1.6, m["blueb"])
     io = ports.plate("io", [(w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2), (-w / 2, -h / 2)], -u, z, y + 0.2, m["sheet"], arts["io"][0], (w, h))
-    back = geo.box("io_back", (66, 1.0, 153), (48.5, y - 0.6, 191.5), m["steel"], 0)
+    back = geo.box("io_back", (63, 1.0, 153), (50.0, y - 0.6, 191.5), m["steel"], 0)
     holes = [(6.8, 62.0, 12.4, 15.4), (4.9, 102.3, 6.6, 14.0), (14.0, 102.3, 6.6, 14.0),
              (5.6, 121.0, 6.8, 6.8), (5.6, 136.6, 6.8, 6.8), (37.2, 121.5, 12.0, 12.0)]  # fmt: skip
     for o in (io, back):
@@ -283,7 +293,7 @@ def fixed_face(m, arts):
     s.append(_flat(m, arts, "volt", 6.6, 55, 289.6))
     lw, lh = 63 * K, 21 * K
     r = arts["label"][0]
-    s.append(geo.wrap_decal("r_label", lambda u, v: on(36.6 + lw * u, 230.5 + lh * v, 0.35), m["sheet"], r, 2, 2))
+    s.append(geo.wrap_decal("r_label", lambda u, v: on(36.6 + lw * u, 230.5 + lh * v, 0.35), m["decal"], r, 2, 2))
     # security lock
     rings = [(9.0, 0.2), (8.7, 1.2), (7.8, 1.2), (7.2, 0.7), (0.2, 0.7)]
     s.append(geo.loft("r_lock", [[on(2 - x, 71 + z, d) for x, z in c(q, 24)] for q, d in rings], m["blueb"], False, False))
@@ -304,10 +314,10 @@ def iec(m, u, z, y, inlet):
     o = [(-u + a, z + b) for a, b in chamfer(30.0, 23.0, 6.5, 2.2)]
     i = [(-u + a, z + b) for a, b in chamfer(24.6, 16.8, 5.0, 1.4)]
     if inlet:
-        out = [geo.loft("iec", [geo.xz(o, y), geo.xz(o, y + 4.2), geo.xz(i, y + 4.2), geo.xz(i, y - 15)], m["dark"], False, False)]
-        out.append(geo.face("iecin", geo.xz(i, y - 14.8), (0, 1, 0), m["black"]))
+        out = [geo.loft("iec", [geo.xz(o, y), geo.xz(o, y + 4.2), geo.xz(i, y + 4.2), geo.xz(i, y - 15)], m["pit"], False, False)]
+        out.append(geo.face("iecin", geo.xz(i, y - 14.8), (0, 1, 0), m["pit"]))
         for dz, du in ((7, 2.2), (-7, 2.2), (0, -2.2)):
-            out.append(geo.box("blade", (4.0, 15, 2.0), (-u + du, y - 7, z + dz - 1.0), m["steel"], 0.4, 1))
+            out.append(geo.box("blade", (4.0, 13.5, 1.3), (-u + du, y - 8, z + dz - 0.65), m["sd_ferrite"], 0))
         return out
     out = [geo.loft("iec", [geo.xz(o, y), geo.xz(o, y + 4.2), geo.xz(i, y + 4.2), geo.xz(i, y + 3.4)], m["sock"], False, True)]
     for dz, du in ((7, 2.2), (-7, 2.2), (0, -2.2)):

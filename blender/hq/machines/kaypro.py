@@ -161,7 +161,7 @@ def plain_mouth(far):
 
     top = max((p for p in me.polygons if p.normal.z > 0.9), key=lambda p: p.area)
     tone = [sum(lay[i].uv[k] for i in top.loop_indices) / len(top.loop_indices) for k in (0, 1)]
-    wall, h = kaypro_case.W / 2 - 1.5, kaypro_case.H
+    wall = kaypro_case.W / 2 - 1.5
     for p in me.polygons:
         at = [case(me.vertices[i]) for i in p.vertices]
         if all(y < kaypro_case.PANEL + 1 for _, y, _ in at) and (all(abs(x - wall) < 0.1 for x, _, _ in at) or all(abs(z - kaypro_case.SILL) < 0.1 for _, _, z in at)):

@@ -21,7 +21,7 @@ each is in LAHTEET.md there.
 | Keys (62) and legends | pitch 19.05 mm, drawn legends, shallow smooth dish | 366129839839/01, /09; video:keyboard/nappaimisto-ylhaalta | SCALED; depth of the dish and key height ESTIMATE. The first unit carries a second SHIFT where TAB belongs; TAB is from 267728295241 and 257892473040/04 |
 | Function keys and dark strip | five metal keys, fixed end pieces, RESET OPTION SELECT START HELP, red light shining through the strip, POWER | 366129839839/01, /09; video:logos/konsolinappaimet | SCALED; size of the glow ESTIMATE |
 | Controller ports | two 9-pin male, upright panel down to the lower edge, "1 CONTROLLERS 2" | 366129839839/12, /13; video:ports/peliohjainportit | SCALED |
-| PERIPHERAL | 13 pins, 7 below and 6 above | 366129839839/14, /15 | SCALED |
+| PERIPHERAL | 13 pins, 7 below and 6 above, in a cavity that is wider below | 366129839839/14, /15; pin pitch 3.5 mm and depth from sisar-1050-etu-1.jpg (same connector) | SCALED |
 | PARALLEL BUS | 50-way edge connector behind a loose cover | 366129839839/14 (cover), /15 (open) | SCALED; inside of the cover ESTIMATE |
 | MONITOR | 5-pin DIN, key notch at the top, contacts in an arc through the bottom | 366129839839/15, /16; video:ports/takapaneeli-suoraan (machine upside down) | SCALED |
 | TV | phono socket | 366129839839/16 | SCALED |
@@ -37,12 +37,13 @@ each is in LAHTEET.md there.
 | Outer size | 188.0 x 304.8 x 88.9 mm | Atari 1050 owner's manual, appendix M, p. 141 (open-sources-2026-12-22/atari800xl/mitat-1050-1.jpg) | MEASURED |
 | Front: frame, slope below it, slot, lever, finger scallops, two lights | `atari1050.py` | 257892473040/02, /04; ch-11991-87100.jpg; video:drives/800xl-ja-1050-edesta, 1050-kylki, 1050-etupaneeli | SCALED; how far lever and scallops stand out or in ESTIMATE |
 | Metal strip ATARI 1050 | 19.5 mm wide, folded over the front edge | 257892473040/04; video:drives/1050-kylki, 1050-paalta-lahelta | SCALED |
-| Power switch, OFF POWER ON | slide at ON in a window of the block under the frame; board and two pins beside it; light in a countersunk hole | 257892473040/02 (its slide is missing, so the board and pins show); video:drives/800xl-ja-1050-edesta (slide at ON) | SCALED; width of the slide and place of the pins ESTIMATE |
-| Rear vents | 21 | video:drives/1050-takaviisto-johdot; 257892473040/09 (oblique) | counted; SCALED. PENDING: request 145 (square-on) |
+| Power switch, OFF POWER ON | slide at ON, filling 70 % of a black window in the block under the frame; light in a countersunk hole | 257892473040/02 (place of the window); video:drives/1050-etu-suora-ylaviisto, 800xl-ja-1050-edesta (complete units) | SCALED; inside of the window ESTIMATE |
+| Section: parting line, leaning flanks, chamfers, height of the raised floor | parting line 49.3 mm up, panel's lower edge 9.6, floor 3.2 | open-sources-2026-12-22/atari800xl/sisar-1050-etu-1.jpg (the rear, square on); video:drives/1050-kylki | SCALED, about 3 % |
+| Rear vents | 21 at 7.8 mm | sisar-1050-etu-1.jpg, sisar-1050-takaa-1.jpg | counted; SCALED; slit inside each channel ESTIMATE |
 | Side vents | 31 a side at 7.92 mm | video:drives/1050-kylki | counted; SCALED |
-| Drive select, two I/O CONNECTORS | switch window set as drive 1, 13-pin sockets | 257892473040/09; owner's manual p. 2 and 4 (piirros-1050-takaa-kaapelit.jpg, piirros-1050-takaa-driveselect.jpg) | SCALED. PENDING: request 145 |
-| POWER IN | barrel socket at the far end | owner's manual p. 2 (drawing); its plug in 257892473040/09 | place SCALED, size ESTIMATE. PENDING: request 145 |
-| Underside | raised floor, four round feet, rows of 27 vents along the sides and 15 at the rear, two screw lugs of the front, label with the serial number left blank | video:drives/1050-pohja | counted; SCALED; height of the raised floor ESTIMATE. The vents are drawn as dark faces, not cut |
+| DRIVE SELECT, two I/O CONNECTORS | window 15.1 x 9.8 mm with its slide switch, 13-pin sockets 23.9 mm either side of the middle, bold raised letters 3 mm high with a bracket line at each end | sisar-1050-etu-1.jpg, sisar-1050-takaa-1.jpg; video:drives/1050-taka-suora | SCALED; the maker's print on the switch body is left out |
+| POWER IN | barrel socket, 10.5 mm hole in a 13.5 mm countersink | sisar-1050-etu-1.jpg; its plug in 257892473040/09 | SCALED |
+| Underside | raised floor, four round feet, rows of 27 vents along the sides, 15 open notches at 7.8 mm through its rear edge, two screw lugs of the front, label with the serial number left blank | video:drives/1050-pohja, 1050-taka-ja-pohja; sisar-1050-etu-1.jpg | counted; SCALED. The side vents are drawn as dark faces, not cut |
 
 ## Leads
 

@@ -29,7 +29,7 @@ fn bgra_to_i420_rust(
     for j in 0..h {
         let brow = &bgra[j * w * 4..j * w * 4 + w * 4];
         let yrow = &mut y[j * w..j * w + w];
-        for (px, yo) in brow.chunks_exact(4).zip(yrow.iter_mut()) {
+        for (px, yo) in brow.as_chunks::<4>().0.iter().zip(yrow.iter_mut()) {
             let b = px[0] as i32;
             let g = px[1] as i32;
             let r = px[2] as i32;

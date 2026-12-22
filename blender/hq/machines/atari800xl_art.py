@@ -15,7 +15,10 @@ SANS, SANSB = "Helvetica Neue", "Helvetica Neue:bold"
 CREAM = "#d5cdb3"
 SWATCH = {"void": (7, 7, 8), "black": (24, 24, 26), "socket": (34, 34, 37), "rubber": (22, 22, 23), "cord": (27, 27, 28),
           "gold": (176, 142, 72), "tin": (150, 152, 152), "pin": (104, 102, 95), "steel": (170, 172, 172), "board": (38, 62, 46), "ivory": (222, 218, 205),
-          "led": (196, 28, 40), "red": (120, 22, 24)}  # fmt: skip
+          "led": (196, 28, 40), "red": (120, 22, 24), "umber": (19, 16, 15)}  # fmt: skip
+
+# what lies deep in the sockets: matt, and left out of the baked shade, which swallowed it
+INLAY = {"pit": (4, 4, 5), "shell": (21, 21, 23), "insert": (72, 72, 76), "bright": (142, 139, 130), "cone": (177, 170, 150)}
 
 
 def ink(s, font, cap, color, k, width=None, fat=0.0):
@@ -111,10 +114,34 @@ PRESSED = {
     "PON": ([("POWER", 1.7, 5.5, 2.3), ("ON", 1.7, 5.5, 5.0)], 11, 5.8),
     "POFF": ([("OFF", 1.9, 4, 2.6)], 8, 3.2),
     "CTRL": ([("1", 1.9, 2, 2.6), ("CONTROLLERS", 1.9, 20.6, 2.6, 18.2), ("2", 1.9, 39.4, 2.6)], 41.5, 3.2, [(6.2, 1.75, 8.8, 1.75), (32.4, 1.75, 35.0, 1.75)]),
-    "SEL1050": ([("DRIVE  SELECT", 1.8, 11, 2.5, 20.6)], 22, 3.1),
-    "IO1050": ([("I / O  CONNECTORS", 1.8, 15, 2.5, 28.0)], 30, 3.1),
-    "PWR1050": ([("POWER  IN", 1.8, 8, 2.5, 14.6)], 16, 3.1),
 }
+# the bold raised letters at the rear of the drive: (text, width), picture size, bracket lines
+RAISED = {
+    "SEL1050": (("DRIVE SELECT", 27.6), 29.0, 4.0, ()),
+    "IO1050": (("I/O CONNECTORS", 33.8), 50.0, 5.2, [[(0.7, 4.7), (0.7, 1.9), (6.7, 1.9)], [(49.3, 4.7), (49.3, 1.9), (43.3, 1.9)]]),
+    "PWR1050": (("POWER  IN", 21.6), 23.0, 4.0, ()),
+}
+
+
+def raised(text, w, h, lines, k=14.0, cap=3.0):
+    """Letters that stand out of the plastic: lit from above, with a shadow under every stroke."""
+    m = art.Image.new("L", (round(w * k), round(h * k)), 0)
+    p = ink(text[0], "Optima:extrablack", cap, (0, 0, 0), k, text[1]).getchannel("A")
+    m.paste(p, (round((w * k - p.width) / 2), round(3.55 * k) - p.height), p)
+    d = art.ImageDraw.Draw(m)
+    for q in lines:
+        d.line([(x * k, y * k) for x, y in q], fill=255, width=round(0.75 * k), joint="curve")
+    n = round(0.2 * k)
+    soft = m.filter(ImageFilter.GaussianBlur(0.05 * k))
+    low = ImageChops.subtract(ImageChops.offset(soft, n // 3, n), soft)
+    top = ImageChops.subtract(soft, ImageChops.offset(soft, 0, n // 2))
+    out = art.Image.new("RGBA", m.size, (70, 64, 48, 0))
+    out.putalpha(low.point(lambda v: round(v * 0.75)))
+    for lum, a in (((250, 246, 228), m.point(lambda v: round(v * 0.16))), ((255, 253, 240), top.point(lambda v: round(v * 0.8)))):
+        b = art.Image.new("RGBA", m.size, (*lum, 0))
+        b.putalpha(a)
+        out = art.Image.alpha_composite(out, b)
+    return out
 
 
 def fuji(w, h, k, c):
@@ -309,7 +336,7 @@ def legend(k, ppm=11.0):
     elif len(s) == 1:
         word(s, c, 8.7, 5.3, 0.105)
     elif s:
-        word(s, c, 7.2, 2.0, 0.165)
+        word(s, c, 7.2, 2.0, 0.2 if s in ("ESC", "SHIFT") else 0.165)
     size = (round(w * ppm), round(h * ppm))
     mask = mask.resize(size, art.Image.LANCZOS)
     out = art.Image.new("RGB", size, KEYTONE)
@@ -336,13 +363,15 @@ def artwork(a, tv, tv_swatch):
     pics["glow"] = (glow(), 6.4)
     for n, (rows, w, h, *ln) in PRESSED.items():
         pics[n] = (sunk(rows, w, h, 20.0, lines=ln[0] if ln else ()), h)
+    for n, (s, w, h, ln) in RAISED.items():
+        pics[n] = (raised(s, w, h, ln), h)
     widths = {"RESET": 7.9, "OPTION": 9.7, "SELECT": 9.0, "START": 8.0, "HELP": 6.5, "POWER": 9.7}
     for s, w in widths.items():
-        p = ink(s, COND, 2.55, (188, 186, 176), 24.0, w)
+        p = ink(s, COND, 2.55, (188, 186, 176), 24.0, w, 0.022 if s in ("RESET", "OPTION", "SELECT") else 0.0)
         pics[s] = (p, p.height / 24.0)
     at = art.Atlas(2048, 2048)
     out = {"keys": {"white": mid, "rects": rects}, "swatch": {}, "w": widths}
-    for n, c in {**SWATCH, **tv_swatch}.items():
+    for n, c in {**SWATCH, **INLAY, **tv_swatch}.items():
         c = c if isinstance(c, str) else "#%02x%02x%02x" % c[:3]
         u0, v0, u1, v1 = at.add(art.Image.new("RGBA", (18, 18), c))
         out["swatch"][n] = ((u0 + u1) / 2, (v0 + v1) / 2)

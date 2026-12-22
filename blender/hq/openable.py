@@ -52,15 +52,44 @@ def end(node, at, out, spread):
     return {"node": node, "at": _up(at), "dir": _up(out), "spread": _up(spread)}
 
 
+def closed(kit, *groups):
+    """The closed machine's own objects, sorted for `open_kit`: call it with what `build(a, arts)` of the machine returned.
+
+    Returns {group or panel name: [objects]} for these near groups and their panels, without the fill_ stand-ins; the lit
+    picture, if the machine has one, is under "screen". Everything else of the desk is deleted. Positions are desk mm, so
+    the open kit's `at` is (0, 0, 0)."""
+    out = {g: list(kit["groups"][g]) for g in groups}
+    out |= {n: list(d["parts"]) for n, d in kit.get("panels", {}).items() if d["of"] in groups}
+    if kit.get("glass"):
+        glass = kit["glass"]
+        tube = [o for obs in out.values() for o in obs if o.name.startswith("tube_edge")]
+        if tube:
+            geo.one_surface([glass, *tube])
+            out["screen"] = [glass]
+    keep = {o for obs in out.values() for o in obs if not o.name.startswith("fill_")}
+    out = {n: [o for o in obs if o in keep] for n, obs in out.items()}
+    for o in list(bpy.data.objects):
+        if o not in keep:
+            bpy.data.objects.remove(o)
+    return out
+
+
 def build(kit, a, path, quick=False):
     """kit: parts, steps [name], replaces (near groups), cables, root motions, at (mm)."""
     obs = {}
     # bits are small and already flat
-    geo.weigh([o for p in kit["parts"] for o in p.objs if not o.name.startswith(("caps", "bits"))])
+    geo.weigh(
+        [
+            o
+            for p in kit["parts"]
+            for o in p.objs
+            if not o.name.startswith(("caps", "bits", "tube_edge")) and p.id != "screen"
+        ]
+    )
     for p in kit["parts"]:
         for o in p.objs:
             pl.grain_uv(o)
-            pl.order_layers(o)
+            pl.order_layers(o, *([("art",)] if p.id == "screen" else []))  # a live picture needs its UV first
         obs[p.id] = geo.join(p.objs, p.id)
     if not quick:
         for p in kit["parts"]:

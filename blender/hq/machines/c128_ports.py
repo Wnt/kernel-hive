@@ -170,7 +170,7 @@ def side(m, arts, low):
     x, p = cc.PANEL, []
     y0, y1, z0, z1 = -2.9, 139.4, 4.2, 27.2
     geo.cut(low, [geo.loft("t", [geo.yz([(y0, z0 - 2), (y1 - 0.8, z0 - 2), (y1 - 5.2, z1), (y0, z1)], x), geo.yz([(y0, z0 - 2), (y1 + 18.8, z0 - 2), (y1 + 14.4, z1), (y0, z1)], x + 14)], None)], m["case"])
-    base = [geo.box("panel", (2.2, y1 - y0 + 5, z1 - z0 + 3.4), (x - 1.12, (y0 + y1) / 2, z0 - 0.3), m["case"], 0)]
+    base = [geo.box("panel", (2.2, y1 - y0 + 2.5, z1 - z0 + 3.4), (x - 1.12, (y0 + y1) / 2 + 1.25, z0 - 0.3), m["case"], 0)]
     panel = base[0]
     # solid ramp that closes the rear end of the recess
     ramp = [Vector((q, y1 - 0.75 + (q - x) * 1.4 - (z - z0) * 0.176, z)) for q, z in ((x - 2.2, z0 - 0.4), (x + 0.2, z0 - 0.4), (x + 7.0, 19.7), (x + 7.4, z1 + 0.6), (x - 2.2, z1 + 0.6))]

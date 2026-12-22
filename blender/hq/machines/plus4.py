@@ -18,7 +18,7 @@ from machines import c1551, paint, place, plus4_art, plus4_case, plus4_keys, plu
 import commodore as cbm
 
 AT_PC, AT_MON, AT_DRIVE = (-70, -375, 3.6), (-70, -20, 0), (236, -110, 0)
-PLUG = (-40.0, 212.0, 0.6)  # in the computer's frame
+PLUG = (-40, 195.5, 5.2)  # in the computer's frame
 
 
 def art(a):
@@ -85,5 +85,5 @@ def build(a, arts):
             "panel_top": {"of": "computer", "parts": top, "pivot": (x, y + 100, z + 20), "move": (0, 0, 120), "order": 1},
             "panel_keyboard": {"of": "keys", "parts": keys, "pivot": (x, y + 70, z + 20), "move": (0, 0, 120), "order": 1},
         },
-        "bays": {"computer": ((x - 138, y + 40, z + 3.2), (x + 138, y + 170, z + 13))},
+        "bays": {"computer": ((x - 138, y + 40, z + 3.2), (x + 138, y + 156, z + 13))},
     }

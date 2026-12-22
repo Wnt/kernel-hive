@@ -8,8 +8,9 @@ import math
 import os
 
 import art
-from c64_art import GFX, chicken, face, petscii, plate, word
+from c64_art import chicken, face, plate, word
 from machines import c128_font as sf
+from machines.c128_symbols import GFX, symbol
 
 CASE = "#cbc6ba"
 LIGHT, DARK = (209, 205, 194), (146, 142, 135)
@@ -68,13 +69,16 @@ def top_art(key, w, h):
         elif s[0] == "^":
             arrow(d, k, 6.0, 5.4, 6.4, s[1], 0.6)
         elif s.startswith("CRSR"):
-            put(x0, 6.1, "CRSR", 2.25, 0.175)
+            size = 2.25
+            n = sf.width("CRSR", size * 1.07, 0.2)
+            cx = w / 2  # word and both arrows share the middle of the cap
+            put(cx - n / 2, 6.1, "CRSR", size, 0.175)
             if s[-1] == "v":
-                arrow(d, k, 2.6, 2.1, 2.9, "u")
-                arrow(d, k, 2.6, 8.3, 2.9, "d")
+                arrow(d, k, cx, 2.1, 2.9, "u")
+                arrow(d, k, cx, 8.4, 2.9, "d")
             else:
-                arrow(d, k, 3.8, 2.2, 4.6, "l")
-                arrow(d, k, 5.0, 7.7, 4.6, "r")
+                arrow(d, k, cx, 2.2, 4.9, "l")
+                arrow(d, k, cx, 7.9, 4.9, "r")
         elif s == "ENTER|":  # upright letters under each other
             for i, c in enumerate("ENTER"):
                 put(1.9, 3.6 + i * 2.95, c, 2.2, 0.175)
@@ -94,7 +98,7 @@ def top_art(key, w, h):
             if s == "0" and key["front"]:  # the zero of the number row is slashed
                 d.line((2.0 * k, 5.2 * k, 3.9 * k, 1.2 * k), fill=INK, width=round(0.5 * k))
         elif s[0] == "F":
-            put(x0, 4.4, s, 3.2, 0.175)
+            put(x0, 4.4, s, 3.2, 0.175, 0.04 if s == "F1" else 0.14)
         else:
             put(x0, 3.3, s, 2.25, 0.175, 0.15)
 
@@ -109,9 +113,9 @@ def front_art(key, w, h):
         if s in GFX:
             b, gap = 3.3, 0.9
             for i, n in enumerate(GFX[s].split()):
-                petscii(d, (x0 + i * (b + gap)) * k, 2.4 * k, b * k, n, GREY, bg, round(0.36 * k))
+                symbol(d, (x0 + i * (b + gap)) * k, 2.4 * k, b * k, n, GREY, bg, round(0.31 * k))
         elif s == "π":
-            sf.text(d, x0 * k, 6.2 * k, s, 3.0 * k, GREY, 0.14)
+            sf.text(d, x0 * k, 6.2 * k, s, 3.4 * k, GREY, 0.17)
         elif s[0] == "F":
             sf.text(d, x0 * k, 5.6 * k, s, 3.1 * k, INK, 0.16)
         else:
@@ -239,33 +243,51 @@ def plate1571():
 
 
 def label1571():
-    """Rating label under the drive, 52 x 52 mm; the serial number stays blank."""
-    im, d, k = plate(52, 52, (186, 186, 190), 13)
+    """Rating label under the drive, 52 x 52 mm, text and places as on the real one; the serial number stays blank."""
+    im, d, k = plate(52, 52, (186, 186, 190), 15)
     ink = (38, 36, 40)
-    word(d, 3.0 * k, 3.4 * k, 46 * k, "commodore 1571", ink, 4.6 * k, 0.03)
 
-    def line(y):
-        d.line((1.0 * k, y * k, 51 * k, y * k), fill=ink, width=round(0.2 * k))
+    def t(x0, x1, y, s, cap=1.4, bold=False):
+        """One line of text from x0 to x1, baseline y, capitals `cap` high."""
+        f = helv(cap / 0.72 * k, bold)
+        q = art.Image.new("L", (round(d.textlength(s, font=f)), round(cap * 1.7 * k)), 0)
+        art.ImageDraw.Draw(q).text((0, cap * 1.3 * k), s, font=f, fill=255, anchor="ls")
+        q = q.resize((round((x1 - x0) * k), q.height), art.Image.LANCZOS)
+        im.paste(ink, (round(x0 * k), round((y - cap * 1.3) * k)), q)
 
-    def rows(y, step, size, ents):
-        f = helv(size * k, False)
-        for i, s in enumerate(ents):
-            d.text((2.2 * k, (y + i * step) * k), s, font=f, fill=ink, anchor="ls")
-
-    line(6.6)
-    rows(9.4, 0, 2.5, ["Power  117 V ~      250 mA      60 Hz"])
-    line(10.6)
-    rows(14.2, 0, 2.7, ["Serial No."])
-    line(15.6)
-    rows(18.2, 2.5, 2.2, ["CAUTION", "Disconnect from power supply before servicing.", "Attempted repair by unauthorized", "persons voids warranty."])
-    line(27.2)
-    rows(29.8, 2.5, 2.2, ["Certified to comply with the limits for a", "Class B computing device pursuant to", "Subpart J of Part 15 of FCC Rules."])
-    d.rectangle((2.2 * k, 38 * k, 27 * k, 48.6 * k), outline=ink, width=round(0.4 * k))
-    word(d, 4.4 * k, 44.6 * k, 20 * k, "commodore", ink, 2.8 * k, 0.03)
-    f = helv(2.0 * k, False)
-    d.text((14.6 * k, 41.4 * k), "This is an accessory for", font=f, fill=ink, anchor="ms")
-    d.text((40 * k, 50.4 * k), "Made in Taiwan R.O.C.", font=f, fill=ink, anchor="ms")
+    word(d, 2.7 * k, 3.6 * k, 34.6 * k, "commodore", ink, 3.7 * k, 0.0)
+    word(d, 38.4 * k, 3.6 * k, 9.9 * k, "1571", ink, 3.7 * k, 0.0)
+    for y in (5.8, 9.8, 13.9, 26.3):
+        d.line((1.9 * k, y * k, 50 * k, y * k), fill=ink, width=round(0.24 * k))
+    rows = [
+        (3.1, 9.4, 8.4, "Power"), (12.0, 20.6, 8.6, "117 V ~"), (29.1, 37.2, 8.8, "350 mA"), (43.0, 48.3, 8.9, "60Hz"),
+        (2.9, 11.8, 12.6, "Serial No."), (2.6, 13.6, 16.2, "CAUTION"), (36.4, 49.6, 16.2, "ATTENTION"),
+        (2.7, 49.5, 18.8, "Disconnect from power supply before servicing."), (2.7, 45.0, 20.9, "Deconnecter avant de passer aloperation"),
+        (2.6, 25.0, 23.1, "dentretien. Attempted"), (27.3, 34.8, 23.1, "repairby"), (37.1, 49.8, 23.1, "unauthorized"), (2.6, 26.1, 25.3, "persons voids warranty."),
+        (3.9, 45.0, 28.3, "Certified to comply with the limits for a"), (2.8, 42.6, 30.5, "Class B computing device pursuant to"),
+        (2.8, 40.0, 32.6, "Subpart J of Part 15 of FCC Rules."), (2.8, 43.3, 34.8, "See instructions if interference to radio"), (2.8, 26.5, 37.0, "reception is suspected"),
+        (5.8, 24.3, 40.0, "FCC ID: BR96V9 1571"), (5.8, 23.9, 44.7, "Made in Taiwan R.O.C."), (3.2, 14.4, 48.9, "354015-06"), (33.1, 51.2, 48.4, "Made in Taiwan R.O.C."),
+        (37.6, 50.8, 38.9, "EDP EQUIPMENT"), (42.2, 46.4, 41.1, "46J3"), (42.2, 46.3, 43.2, "CET"), (41.8, 47.4, 45.3, "LISTED"),
+    ]  # fmt: skip
+    for x0, x1, y, s in rows:
+        t(x0, x1, y, s)
+    d.rectangle((2.7 * k, 37.7 * k, 27.4 * k, 46.0 * k), outline=ink, width=round(0.42 * k))
+    word(d, 5.5 * k, 41.9 * k, 19.0 * k, "commodore", ink, 2.1 * k, 0.0)
+    d.ellipse((29.9 * k, 37.8 * k, 37.4 * k, 45.3 * k), outline=ink, width=round(0.36 * k))
+    t(31.5, 33.7, 42.3, "U", 3.4, True)
+    t(33.9, 35.7, 43.8, "L", 3.4, True)
+    t(31.8, 33.2, 44.4, "®", 1.2)
     return _done(im)
+
+
+def shade1902():
+    """The monitor's plinth from the shadow under the control strip (top) down to the desk."""
+    im = art.Image.new("RGB", (16, 96))
+    base = (201, 193, 174)
+    for y in range(96):
+        q = 0.5 + 0.26 * min(1.0, y / 60) ** 0.8
+        art.ImageDraw.Draw(im).line((0, y, 15, y), fill=tuple(round(c * q) for c in base))
+    return im
 
 
 def emblem():
@@ -371,8 +393,9 @@ def artwork(a, keys, top, front):
     for s, w in RAISED.items():
         put("e" + s, raised(s, 2.3, w))
     put("kPOWER", raised("POWER", 2.6, 14.8))
-    for s in ("POWER", "DRIVE"):
-        put("d" + s, boss(s, 2.0, 12.8))
+    put("dPOWER", boss("POWER", 2.0, 12.8))
+    put("dDRIVE", boss("DRIVE", 2.0, 11.9, fat=0.055))
+    put("plinth", shade1902())
     for s in ("CVBS", "AUDIO", "1", "2", "VCR", "V-HEIGHT", "V-CENTRE", "H-CENTRE", "H-WIDTH"):
         put("m" + s, ink([(0.3, 1.2, 1.5 * len(s), 1.9, s)], 1.5 * len(s) + 0.6, 2.4, (40, 38, 36)))
     for t in ("1-on", "0-off"):

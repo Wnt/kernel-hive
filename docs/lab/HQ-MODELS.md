@@ -45,8 +45,7 @@ These models are **not wired into the hall**: they are judged in a separate view
 
 `build.py --open <machine>` writes `<machine>.open.glb`: the whole unit that opens, with walls
 and insides, as separate named parts. `view/exploder.js` plays it. The closed near and far files
-stay as they are; a page loads the open file on the first "open" and then hides the near groups
-listed in `replaces`. First example: `c64_inside.py`, 26 parts.
+stay as they are. First example: `c64_inside.py`, 26 parts; a disk drive as a unit of its own: `c1541_inside.py`.
 
 Model the closed machine so that this can be added later:
 
@@ -62,6 +61,43 @@ Model the closed machine so that this can be added later:
   `fill_<what>`, and is left out of the open version.
 - Drives, cards and connector panels get functions of their own around their own origin.
 
+### The shared form (what the hall reads)
+
+A **unit** is one thing that opens: the computer, or a disk drive beside it. Everything about a unit is in two places.
+
+1. `<unit>.open.glb`, metres, +y up, already standing where the unit stands in `<machine>.near.glb`. The node `machine` has an
+   `hq` extra (a JSON string) with `steps`, `replaces`, `cables`, `motions`; every other named node is a part, with an `hq` extra
+   holding `name`, `note` and `motions`. `view/exploder.js` reads all of it: `new Exploder(gltf.scene)`, then `set(t)` with t from
+   0 (closed) to `steps.length`; `steps`, `parts` and `find(id)` are there for buttons, labels and picking.
+2. `machines/<id>.json`, key `open`, a list with the main unit first:
+
+       "open": [
+        {"unit": "c64", "name": "Computer", "views": {"0": [[camera], [target]], "2": [...], "8": [...]}},
+        {"unit": "c1541", "name": "Disk drive", "views": {...}}
+       ]
+
+   `unit` gives the file name and, when it is not the machine itself, its own `machines/<unit>.py` with `open_art` and
+   `open_kit`. `name` is the button. `views` are metres in the machine's own frame, from the step named by the key until the next
+   key. Three are required: 0, the **open step** and the last step. The open step is the smallest key above 0: the step after which
+   one sees inside, like the C64's 2. The hall's opening stops there first.
+
+Rules for whoever shows it:
+
+- A machine opens only if its JSON has `open`. Load the file on the first opening, not with the hall.
+- While a unit is open, hide the whole near model and the other units' files, and show only the open one: the parts need the
+  room where the monitor and the leads stand. At t = 0 swap back; the open unit at rest fills the same box as the near groups in `replaces`.
+- One step takes about a second. Closing is the same timeline backwards.
+- `name` is the label at a part, `note` an optional sentence for it. Step names tell what is done, in the imperative: "Lift the lid off".
+
+`replaces` lists exactly the near groups the unit stands in for, no others. `python3 blender/hq/check_open.py <dir>/<unit>.open.glb`
+checks the file against all of this; with `<machine>.near.glb` in the same folder it also compares the boxes. It must say `ok` before
+a unit goes to main.
+
+### Building one
+
+`openable.closed(build(a, arts), "system", ...)` hands over the closed machine's own objects, sorted by near group and by panel and without
+the `fill_` stand-ins, so that both files are the same machine. The picture of a built-in tube is a part of its own with the id `screen`: a live picture goes on it.
+
 The open version is a dict from `open_kit(a, arts)` in `machines/<id>.py`; `open_art(a)` there
 draws its artwork:
 
@@ -69,7 +105,7 @@ draws its artwork:
 |---|---|
 | `parts` | list of `openable.Part`: id, name, objects, motions, parent, AO size, note |
 | `steps` | name of each step |
-| `replaces` | near groups to hide while the open version shows |
+| `replaces` | the near groups this unit stands in for |
 | `at` | mm, where the unit stands on the desk |
 | `cables` | optional loose wires between two parts, drawn by the player (`openable.end`) |
 | `motions` | optional motions of the whole unit |
@@ -91,13 +127,19 @@ draws its artwork:
   Name such objects `bits_...`; they skip the bevel shading that would cost triangles.
 - The board itself is a picture drawn in the art stage in the pixel frame of a straight photo
   from above, from the same table of places that positions the parts.
-- Target: under 120 000 triangles and 80 draws, 4 MB with WebP. Pack with `view/pack.mjs`, which leaves
+- Target: under 120 000 triangles and 80 draws, 4 MB with WebP (6 MB is refused). Pack with `view/pack.mjs`, which leaves
   positions alone: ordinary quantising rescales the nodes and breaks the motions.
 - Mark inner sizes MEASURED, SCALED or ESTIMATED like the outer ones, and say in the docstring
   which photos show the inside. B160L: Commons 19, 21, 85 and 90.
 
-The Ultra 20 (`ultra_open.py`, 24 parts, 10 steps, 55 903 triangles, 80 draws, 3.4 MB) is the example
-for a PC tower. `ultra.Parts` sorts the objects of the closed machine by real part as they are made,
+The Ultra 20 (`ultra_open.py`, `ultra_units.py`, 24 parts, 10 steps, 84 319 triangles, 75 draws, 3.9 MB)
+is the example for a PC tower. Depths inside came from two photos of the open machine: solve each camera
+(position, direction, focal length) from points whose place is known, such as board screws and case
+corners, then cross the rays of a point seen in both. Rendering the model from the solved cameras shows
+errors at once when laid beside the photo: a missing cooler duct and a fan 20 mm off were found this way.
+Rounding positions to 1/65536 m and texture places to 1/16384 before meshopt packing saved 4 %.
+
+`ultra.Parts` sorts the objects of the closed machine by real part as they are made,
 so both files share one drawing; what only fakes the inside goes to `fake` and is dropped when open.
 Sockets and plugs are in `ultra_ports.py`: a lofted steel shell round a face drawn in the art stage
 costs a tenth of modelled pins. A card seen only at an angle was laid out by squaring its photo up
@@ -256,14 +298,23 @@ Use the Blender kit. 3D Builds is useful for trying a shape, not for the finishe
   far version has leads says `"far_cables": True` in its kit. Other optional keys: `far_size` (2048 when small
   names must read), `under` (mm, 40; how high the underside of a tipped or tall-footed case reaches), and no `glass` at all for a
   server or cabinet without a screen.
+- `"far_extra": lambda: [parts]` in the kit gives the far version parts with a material and sheet of their own (UV layer `art`):
+  lettering and joints too fine for the baked picture. They are left out of the bake and cost a draw each.
+- The far version gets a lighter picture tube by itself (about 180 triangles instead of 900); the machine need not do anything.
+- An opening in a far shell in front of a real recess: `geo.cut(ob, cutters, walls=False)`. The sides and floor an ordinary cut
+  leaves would stand in front of the recess and be baked in its place.
+- `[hq] far: N open skins turned to face outwards` in the log is not a fault: `bake_far` has mended a `geo.loft` without end caps.
+  `WARNING: shade map of ... was packed into ...` is mended as well, but look at that group.
+- `view/kuvaa.mjs` also draws the models a machine's JSON lists under `with` (metres, turn in radians). It looks in `ulos/`, then in
+  the folders named in `HQ_WITH` (separated by colons).
 - An L-shaped key is `Key(..., notch=(width, height, corner))`; `caps(plain=True)` saves a third of the triangles.
 - A view in the JSON is `[position, target, fov, width, height, hidden groups, roll in degrees]`; all but two are optional.
 - A print that overlaps a hole hides the hole in the far version: keep the art's box clear of it.
 
 ## Sun Ultra 20 (`ultra20`)
 
-For the Solaris 10 station; `ultra.py`, `ultra_art.py`. 49 919 triangles, 29 draws, 3.5 MB;
-far version 673 and the 2 of the screen. Nine look-and-fix rounds. A full build takes 35-60 s on the M5.
+For the Solaris 10 station; `ultra.py`, `ultra_art.py`. 49 906 triangles, 30 draws, 1.7 MB;
+far version 673 and the 2 of the screen. Sixteen look-and-fix rounds. A full build takes 1-6 min on the M5, by its load.
 
 - The monitor is the 24.1-inch X7197A (part 365-1423), one of the four displays Sun listed for
   the machine. The 19-inch X7198A is 5:4 and would distort the station's 1280 x 800 picture.

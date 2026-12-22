@@ -578,6 +578,66 @@
     "cables"
    ]
   ],
+  "asneli": [
+   [
+    0.232,
+    0.15,
+    -0.8028
+   ],
+   [
+    0.232,
+    0.0583,
+    -0.2448
+   ],
+   12.2,
+   1600,
+   900,
+   [
+    "monitor",
+    "system",
+    "keys",
+    "cables"
+   ]
+  ],
+  "astakala": [
+   [
+    0.202,
+    -0.11,
+    -0.42
+   ],
+   [
+    0.232,
+    0.015,
+    -0.24
+   ],
+   30,
+   1600,
+   900,
+   [
+    "monitor",
+    "system",
+    "keys",
+    "cables"
+   ]
+  ],
+  "risteys": [
+   [
+    0.172,
+    0.12,
+    -0.41
+   ],
+   [
+    0.192,
+    0.008,
+    -0.29
+   ],
+   36,
+   1500,
+   900,
+   [
+    "monitor"
+   ]
+  ],
   "asmerkki": [
    [
     0.187,
@@ -977,7 +1037,7 @@
    ],
    [
     "Disk drive",
-    "Atari 1050, 188 \u00d7 305 \u00d7 89 mm (owner's manual); details scaled from photos; size of the power socket and what lies behind the switch window estimated"
+    "Atari 1050, 188 \u00d7 305 \u00d7 89 mm (owner's manual); details scaled from photos (about 3 percent); the inside of its power switch estimated"
    ],
    [
     "Television",

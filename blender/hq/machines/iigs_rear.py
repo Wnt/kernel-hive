@@ -76,11 +76,11 @@ def ring_of(r, y, n=16):
     return geo.xz([(r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n)) for i in range(n)], y)
 
 
-def mini_din(m, pins):
+def mini_din(m, pins, collar="din", core="din"):
     """Female mini-DIN: outer end of its collar at y = 0, facing +y."""
     p = [geo.cylinder("seat", 6.4, -4.6, -3.6, "y", m["black"], (0, 0), 14)]
-    p.append(geo.loft("collar", [ring_of(r, y) for r, y in ((5.8, -4), (5.8, -0.3), (5.5, 0), (4.8, 0), (4.6, -0.3), (4.6, -4))], m["din"], False, False))
-    p.append(geo.cylinder("core", 3.7, -4, -0.8, "y", m["din"], (0, 0.2), 16))
+    p.append(geo.loft("collar", [ring_of(r, y) for r, y in ((5.8, -4), (5.8, -0.3), (5.5, 0), (4.8, 0), (4.6, -0.3), (4.6, -4))], m[collar], False, False))
+    p.append(geo.cylinder("core", 3.7, -4, -0.8, "y", m[core], (0, 0.2), 16))
     for x, z in PINS[pins]:
         p.append(geo.box("hole", (1.1, 0.1, 1.1), (x, -0.8, z - 0.35), m["void"], 0))
     if pins == 4:

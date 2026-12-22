@@ -1,7 +1,7 @@
 """Printed matter of the CBM 8050 (Pillow only), drawn after the photos in cbm8032.sources.md."""
 
-from c64_art import chicken, done, plate
-from machines.cbm8032_art import INK, PAPER, SILVER, csa, fuse_label, mark, rating, text, word
+from c64_art import done, plate
+from machines.cbm8032_art import INK, PAPER, SILVER, csa, emblem, fuse_label, mark, rating, text, word
 
 
 def badge():
@@ -12,9 +12,9 @@ def badge():
         return (157 + x) * k, (150.6 - z) * k
 
     x, y = at(-138.6, 133.4)
-    chicken(d, x, y, 14.0 * k, SILVER)
+    emblem(d, x, y, 14.0 * k, SILVER)
     x, y = at(-120.4, 126.6)
-    word(d, x, y, 76.5 * k, "commodore", SILVER, 10.2 * k, 0.09, -0.01)
+    word(d, x, y, 76.5 * k, "commodore", SILVER, 10.2 * k, 0.09, -0.035)
     mark(d, *at(-14.9, 136.9), 55.3 * k, 12.2 * k)
     x, y = at(-12.2, 118.0)
     word(d, x, y, 52.4 * k, "Model 8050", SILVER, 6.0 * k, 0.05)
@@ -23,7 +23,7 @@ def badge():
     x, y = at(76.5, 121.2)
     word(d, x, y, 63.5 * k, "floppy disk", SILVER, 8.2 * k, 0.05)
     x, y = at(41.6, 137.6)
-    text(d, k, x / k, y / k + 2.2, 2.5, "TM", SILVER, "ls", fat=0.03)
+    text(d, k, x / k, y / k + 2.9, 3.4, "TM", SILVER, "ls")
     return done(im)
 
 

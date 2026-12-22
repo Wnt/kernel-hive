@@ -11,6 +11,7 @@ import math
 import art
 import c64_art as c64
 
+from machines import c128_symbols
 from machines import plus4_marks as marks
 
 INK, SILVER, KEY, FKEY = (30, 29, 28), (222, 224, 230), (217, 211, 198), (136, 140, 139)
@@ -290,7 +291,21 @@ def symbol(d, x, y, s, name, lw):
             dot(a, b, 0.24)
         poly((0.5, 0.4), (0.66, 1), (0.34, 1))
     if name == "diam":
-        poly((0.5, 0), (1, 0.5), (0.5, 1), (0, 0.5))
+        poly((0.5, 0.08), (0.9, 0.5), (0.5, 0.92), (0.1, 0.5))
+
+
+def script_pi(d, k, x, y):
+    """The slanted pi with a waved bar beside the left arrow, 3.3 x 2.7 mm."""
+
+    def brush(pts):
+        for a, b, w in pts:
+            d.ellipse(((x + a - w / 2) * k, (y + b - w / 2) * k, (x + a + w / 2) * k, (y + b + w / 2) * k), fill=FRONT)
+
+    n = 60
+    brush([(0.15 + 3.05 * t / n, 0.42 - 0.26 * math.sin(min(1, t / n * 2.2) * math.pi / 2) + 0.05 * math.sin(t / n * 6), 0.44) for t in range(n + 1)])
+    brush([(1.25 - 0.95 * t / n, 0.3 + 2.2 * t / n, 0.32 + 0.12 * t / n) for t in range(n + 1)])
+    brush([(2.35 - 0.42 * math.sin(t / n * math.pi / 2), 0.3 + 1.9 * t / n, 0.42) for t in range(n + 1)])
+    brush([(1.93 + 0.75 * t / n, 2.2 + 0.28 * math.sin(t / n * math.pi), 0.36 - 0.12 * t / n) for t in range(n + 1)])
 
 
 def face(w, h, bg, draw, ppm=11.0):
@@ -335,17 +350,19 @@ def front(key, w, h):
     s = key["front"]
 
     def draw(d, k):
-        if s in c64.GFX:
-            b, gap, y = 2.9, 1.1, 2.2
-            for i, n in enumerate(c64.GFX[s].split()):
+        if s in c128_symbols.GFX:  # the same pairs as on the C128, compared key by key
+            b, gap, y = 3.0, 1.0, 2.15
+            for i, n in enumerate(c128_symbols.GFX[s].split()):
                 at = ((w / 2 - b - gap / 2 + i * (b + gap)) * k, y * k, b * k)
                 if n in SOLID:
                     symbol(d, *at, n, round(0.26 * k))
                 else:
-                    c64.petscii(d, *at, n, FRONT, KEY, round(0.26 * k))
+                    c128_symbols.symbol(d, *at, n, FRONT, KEY, round(0.24 * k))
         elif s == "pi":
-            cap(d, k, w / 2 - 3.6, 5.2, "π", 3.0, FRONT, "Times New Roman:bold")
-            art.arrow(d, (w / 2 + 0.4) * k, 2.2 * k, 3.2 * k, "l", FRONT, round(0.4 * k))
+            script_pi(d, k, w / 2 - 3.8, 2.4)
+            x, y = w / 2 + 0.3, 3.75
+            for p in (((x, y), (x + 3.5, y)), ((x + 1.2, y - 0.95), (x, y), (x + 1.2, y + 0.95))):
+                d.line([(a * k, b * k) for a, b in p], fill=FRONT, width=round(0.36 * k), joint="curve")
         else:
             for i, t in enumerate(s.split("\n")):
                 cap(d, k, 3.7 + 1.1 * i, 4.3 + 3.1 * i, t, 2.25, FRONT, HM, fat=0.07)
@@ -377,7 +394,7 @@ def artwork(a, keys, top_size, front_size, fkeys):
     put("badge4", badge4())
     put("badge1551", badge1551())
     put("embdrive", emblem_plate((49, 48, 46), (42, 41, 40), (28, 27, 26)))
-    put("embplug", emblem_plate((46, 45, 43), (57, 56, 54), (28, 27, 26)))
+    put("embplug", emblem_plate((38, 37, 36), (62, 62, 62), (24, 23, 23)))
     put("fusecap", on_black(fusecap()))
     put("b1702", c64.badge1702())
     put("edge50", edge50())

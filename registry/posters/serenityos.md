@@ -1,6 +1,6 @@
 ---
 title: SerenityOS
-subtitle: 2018 · From-scratch Unix-like
+subtitle: 2026 · From-scratch Unix-like
 hero: /posters/serenityos/desktop.webp
 images:
   - src: /posters/serenityos/desktop.webp
@@ -20,6 +20,8 @@ SerenityOS made operating-system development unusually observable. Long-form vid
 Its applications ensure that kernel work is driven by real demands. PixelPaint exercises graphics and documents, games exercise timing and input, Terminal exercises processes and pseudo-terminals, and the browser effort forced increasingly capable networking, layout, JavaScript, and standards code. The browser engine later became the separate Ladybird project, illustrating how a subsystem can outgrow its original laboratory.
 
 ## What you're looking at
+
+The project dates from 2018 and publishes no numbered releases. The system running here was built from its source code as it stood on 2 July 2026, and the exhibit is dated by that.
 
 The native LibGUI desktop presents applications such as Terminal, Solitaire, Minesweeper, and PixelPaint.
 

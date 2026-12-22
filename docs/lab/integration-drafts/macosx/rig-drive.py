@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tiny QMP driver for the macosx rigs: rel/abs pointer, click, keys, shot."""
-import sys, os, json, time
+import sys, time
 sys.path.insert(0, "/data/vms/sandbox/macosx-work/repo/scripts/lib")
 from labqmp import QMPClient
 

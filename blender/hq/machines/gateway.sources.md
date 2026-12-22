@@ -1,0 +1,114 @@
+# Gateway 2000 P5-133 (stations win95, tinycore, slackware, magiccap; id `gateway`): what each detail is modelled from
+
+Code: `gateway.py` (materials, cables, layout), `gateway_case.py` (front, cover, chassis), `gateway_rear.py`, `gateway_monitor.py`, `gateway_kbd.py`,
+`gateway_legends.py`, `gateway_mouse.py`, `gateway_cables.py`, `gateway_art.py`. Photos and video frames are private references: named here by path, neither in this repo nor on any page.
+
+Short names: **A** = `ebay-2026-12-22/gateway-2000/128246203072/` (P5-133, model BATC: the main reference), **B** = `.../128103635809/` (same model
+without its bezel), **K** = `.../377629008434/` (AnyKey 2194002), **V** = `video-frames/gateway/` (frames; numbers are minutes and seconds).
+
+SCALED = measured from a photo through a camera fitted to known points. d = distance below the tower's top, u = distance from its left edge seen from behind.
+
+## Which photo shows what
+
+| Photo | Evidence | Verdict |
+|---|---|---|
+| A | badge P5-133, label BATC, FCC ID HWYTHP5133BATC; its label is dated January 1997 | the model for the tower |
+| B | same label and sheet metal; dated October 1996 | second view of the chassis and cover |
+| V `case/p5-133-*`, `ports/p5-133-*`, `logos/gateway2000-kilpi-intel-*` (6NbnhbTsYHc) | same control block, centre panel and plinth as A, but a taller case with three blank bays | SISTER UNIT: used only for the shape of the plinth |
+| V frames Il7pNopDdBg, pH0l7hSetSc, GSyvpJM3KRk (P5-90, P120) | a different bezel; the sharp 4K rear (GSyvpJM3KRk 07m31s) has round fan grilles, a separate foot and another port layout | not used, neither front nor rear |
+| V frames NClTCwIQpTY, yR_6b6o0G8Y (P5-133, small and blurred) | same control block; one has another main board with sound sockets | confirm the front; nothing measured from them |
+| V frames LML7ln0M4iw | CrystalScan 14, PMV1448 | not used: the Vivitron is shown from the front, the rear and above, and is the display asked for |
+| V frames sC6w4RWW9UI | Mouse Port Compatible Mouse 2.0A | shape of the mouse, see below |
+| V frames 4mWpLEaEvR4 | plate MODEL: CPD-15F13, badge VIVITRON 1572 | the model for the display |
+| `ebay-.../168616216838/`, `860104760965`, `358721333949`, `820380594475`, `840242436718` | 486 towers, other models; CrystalScan 1572FS display | not used, except the wording of the GATEWAY2000 letters |
+
+## Tower
+
+| Item | Modelled | Source | Status |
+|---|---|---|---|
+| Outer size | 178 W x 433 H (437.5 with bumpers) x 417 D | A 01, 04, 05, 06; scale from the 5.25 in and 3.5 in drive fronts and the slot pitch | SCALED |
+| Bays | blank 5.25, CD-ROM, 3.5 floppy between two fillers, blank 5.25 | A 01 | counted, SCALED |
+| CD-ROM drive | tray door, COMPACT disc mark, phones jack, volume wheel, lamp, eject button, emergency hole | A 01 | SCALED; depth of parts ESTIMATE |
+| Floppy drive | 3.5 in, slot with flap, lamp, eject button | A 01 | SCALED; depth ESTIMATE |
+| Control block | reset and power buttons in dishes, two small lamps, badge | A 01; V 6NbnhbTsYHc 00m01s | SCALED; depth of the dishes ESTIMATE |
+| Badge P5-133 | 29.6 x 29.5, silver-grey, sloping letters with a gilt edge | A 01 | SCALED |
+| Badge G | 22.6 x 18.7, gold square | A 01 | SCALED |
+| Pentium sticker | 14.6 x 16.1, clear film printed in blue: hand-drawn letters in a swirl, sans "pentium" | A 01; drawing from V `logos/` 6NbnhbTsYHc 00m16s | size SCALED against the G badge (about 1 mm); drawn by hand |
+| Centre panel and side recesses | panel 101 wide, bowed; on both sides a broad, almost flat wing that falls away only close to the panel | A 01; V `case/` 6NbnhbTsYHc 00m01s, 00m16s | outline SCALED, kind of slope SEEN; depth (13.6 at the panel) ESTIMATE |
+| Plinth | raised bar 160 wide, 21 high, bowed front, the panel stands on it | top edge in A 01; shape from V 6NbnhbTsYHc 00m01s, 00m16s | SISTER UNIT, SCALED on it (answers request 78) |
+| Cover | one shell over top and sides, joint 26.5 behind the front, four clip-on bumpers each side | A 04, 05; B | SCALED |
+| Front plate behind the moulding | field of holes above, raised grille with a field that runs on past it to the right, two lamps, switch stem, four slots, three screws; notched strips, blank covers and fillers stay on the chassis | B 01, 05 | kind, order SEEN; places SCALED about 6 mm; colours and small slots simplified |
+| How the cover comes off | straight back, 430 mm | no photo shows it in motion; B shows only the chassis | ESTIMATE |
+| Underside | plain | no photo | ESTIMATE |
+
+## Rear of the tower
+
+| Item | Modelled | Source | Status |
+|---|---|---|---|
+| Power supply plate | blue-grey, 14 x 3 slots, arched top and bottom | A 06, 09 | counted, SCALED |
+| Mains inlet | IEC C14 in a lozenge flange, two screws, three blades | A 09 | kind, count, order, place SCALED; pin detail ESTIMATE (standard connector) |
+| Voltage switch | red slide, 115; sticker 115 VOLT | A 09 | SCALED |
+| COM A, COM B | two 9-way male D-subs standing on end, the row of five to the right, hex posts | A 07 | kind, count, order, place SCALED; pin detail ESTIMATE (standard connector) |
+| Keyboard, mouse | two 6-way mini-DIN sockets, key slot to the right, spring fingers | A 07 | kind, count, order, place SCALED; pin detail ESTIMATE (standard connector) |
+| Printer | 25-way female D-sub on end, the row of 13 to the right | A 07 | kind, count, order, place SCALED; pin detail ESTIMATE (standard connector) |
+| Pins and contacts, all connectors | how many and in which rows: seen in A 07 and A 15. Size, depth, shape and metal of the pins: taken from the standard connector. The video frames do not resolve the pins, and no pin is taken from them | A 07, 15 | layout SEEN, detail ESTIMATE (standard connector) |
+| Port icons, letters A, B | drawn; direction of each checked beside A 07 | A 07 | SCALED |
+| Blank plate | seven sprung tabs | A 06, 07 | counted, SCALED |
+| Slots | seven, the first 281.9 below the top, pitch 20.32, port plate down to 268; graphics card in the third; the second cover has a raised oval, the others two fine ribs. In A the sixth has lost its cover: it is drawn closed | A 06, 15 | counted, SCALED |
+| Graphics card | 15-way VGA, S-VID OUT (rows of 4 and 3, key above), COMP OUT (yellow phono); it was in A and shows on its icon label | A 15 | kind, count, order, place SCALED; pin detail ESTIMATE (standard connector) |
+| Perforation | rows of 4 and 3 holes in turn | A 06, 15 | SCALED |
+| Rating label | 100.7 x 23.5: GATEWAY 2000, INC., MODEL NO. BATC, INPUT 100-120/220-240 V, 50/60Hz, 4.2/2.3 Amp., UL marks, E143540, MLC, FCC ID, English and French text | A 06, 08 | SCALED; text read from A 08 |
+| Lot label | the words LOT, SERIAL NO, MFG DATE only; numbers, date and bar code are left out | A 09 | SCALED |
+| CE, icon labels | CE; network, display, joystick | A 06, 09, 15 | SCALED |
+| Screws, eyelets | hex-head screws and pressed eyelets at the places in A; the row of small dimples in the sheet is left out | A 06 | SCALED |
+
+## Display: Vivitron 1572 (Sony CPD-15F13)
+
+| Item | Modelled | Source | Status |
+|---|---|---|---|
+| Outer size | 368 W x 373 H x 384.5 D | Sony CPD-15SF1/17SF1 manual, specifications (manualsdir.com 629488, page 7); the plate's FCC ID is AK8CPD15SF1. crtdatabase.com lists 368 x 373 x 386 for CPD-15F13 | MEASURED (maker's figures for the Sony twin) |
+| Glass, visible outline | 284.6 x 213.4, square corners (1.2) | proportions 1.34 from V 10m45s; size from Sony's maximum image, 285 x 213 | SCALED |
+| Glass, sideways curve | radius 1200, 8.4 deep over the width | lower edge of the glass in V 08m55s, fitted camera: 1180 to 1240; upper edge, blurred: 990 to 1060 | SCALED, about 10 % |
+| Glass, up and down | straight | Trinitron, aperture grille (same manual) | MEASURED (type of tube) |
+| Lit picture | 270 x 206, black border 7.3 at the sides, 3.7 above and below, corners almost square (0.6) | V 12m35s shows the lower part lit: width as in Sony's standard image, lower border 3 to 4, square corners | width, lower border, corners SCALED; height ESTIMATE (upper edge is outside the frame) |
+| Front moulding | three bands with two grooves, plan radius 25 at the corners, bowed like the glass, lower corners cut up | V 10m45s, 08m55s, 09m05s | SCALED |
+| Control door | 204 x 26.5, six small dots; kept closed. Behind it are eight keys | V 09m05s, 12m35s | SCALED |
+| Power button, lamps | 20 x 13 button, two lamps, POWER SAVING | V 09m05s, 13m25s | SCALED |
+| GATEWAY2000 | 71 wide, dark grey | V 09m05s, 10m45s | SCALED |
+| VIVITRON 1572 | 37.6 x 11.7 | V 09m05s | SCALED |
+| Vents in the top | 21 grooves (23 near the front), pitch 12.35, four rows of ten square holes | V 09m22s, 09m52s, 09m10s | counted, SCALED about 5 % |
+| Hump behind the cap | 112 wide, right of the middle seen from the front | V 09m52s, 09m10s | SCALED |
+| Rating plate | 147 x 77; serial number and date fields empty; the finest lines set from what can be read | V 09m35s, 09m22s | SCALED, small text partly ESTIMATE |
+| Mains inlet, bar code label | IEC inlet in a dark recess; bars invented, number left out | V 09m22s | SCALED; inside of the recess ESTIMATE |
+| Video cable | captive, beige 15-way plug: a block with cross ribs; ferrite 30 to 40 from the plug | V 09m22s, 09m35s | kind SEEN, sizes about 10 %; route ESTIMATE |
+| Foot | bowed front edge, 222 wide | V 10m45s, 09m05s | front SCALED, rear part ESTIMATE |
+
+## Keyboard, mouse, cables
+
+| Item | Modelled | Source | Status |
+|---|---|---|---|
+| AnyKey 2194002 | case 511 x 195, 124 keys, four lamps, GATEWAY2000 with a gold G | K 01 to 06, ruler in the photo | SCALED by the ruler and the 19.05 key pitch; legends measured against that pitch in K 02, 05; Caps Lock is one key with a low shelf on its right (K 02) |
+| Keyboard cord | straight grey cord, orange plug | K 01, 06 | SCALED |
+| Microsoft Mouse 2.0, PS/2 | outline 111 x 66 | right side and front corners: V `mouse/ms-mouse-2-0a-pohja-*00m15s` (underside, nearly straight on); hollow and round rear, hidden by a hand there: `hw-refs/small-objects/mouse-b/ms-mouse-2-ps2.jpg` (seen from above, slightly oblique) | proportions SCALED about 3 mm, length ESTIMATE |
+| Mouse, joints and print | joint across the shell 26 behind the front, down both sides to the lower half; gap between the buttons right of the middle, a ridge beside it; Microsoft under the left button | V `mouse/` 00m10s, 00m35s; the photo above | SCALED; the buttons' share of the length reads 15 % in the oblique photo, 25 % in 00m35s: 23 % is used |
+| Mouse, height and side | 35 high at the hump, 19 at the front | by eye beside V `mouse/ms-mouse-2-0a-ylhaalta-*00m10s`. A camera fit was tried and failed: it gave no usable height | ESTIMATE |
+| Mouse cord and plug | pale, slightly darker than the shell; round barrel plug with a groove | `hw-refs/small-objects/mouse-b/ms-mouse-2-ps2.jpg` (Mouse 2.0 PS/2). The taupe cord in V `cables/ms-mouse-2-0a-pistoke-*01m55s` belongs to the later 2.0A and is not used | kind and colour SEEN; sizes ESTIMATE |
+| Routes of all cords | round the left of the display and behind the tower | - | ESTIMATE |
+| Mouse, underside | plain; the real one has a ball ring, two foot strips and a label | V `mouse/ms-mouse-2-0a-pohja-*00m15s` | known, not modelled: it is never seen on the desk |
+| Mains leads of tower and display | left out | - | - |
+
+## Photo requests
+
+77 answered by the frames of the Vivitron; 78 answered from a sister unit; 79 no longer needed (it was about the CrystalScan display); 80 answered in part by frames of a Mouse 2.0A: underside and oblique view, no square side view.
+
+## Comparison views
+
+| View | Photo |
+|---|---|
+| `ref_etu` | A 01 |
+| `ref_taka` | A 06 |
+| `ref_portit` | A 07 |
+| `ref_nappaimisto` | K 01 |
+| `ref_naytto` | V `monitor/vivitron-1572-edesta-4mWpLEaEvR4-10m45s.jpg` |
+| `ref_hiiri` | V `mouse/ms-mouse-2-0a-ylhaalta-sC6w4RWW9UI-00m10s.jpg` (direction only roughly the same) |
+| `ref_nayttotaka` | V `monitor/vivitron-1572-takaa-4mWpLEaEvR4-09m22s.jpg` |

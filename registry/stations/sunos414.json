@@ -117,7 +117,7 @@
       "Mail Tool"
     ],
     "blurb": "Sun’s BSD-derived UNIX wearing OpenLook — the beveled, pinnable OpenWindows desktop Sun shipped before CDE won the toolkit war.",
-    "notes": "The other branch of Sun's desktop history next to the CDE solaris station: same vendor, same SPARC, OPEN LOOK instead of Motif. Auto-logs into OpenWindows as an unprivileged guest; mouse + keyboard both work (click-to-focus). sun4m under TCG on a standalone qemu-system-sparc build; loadvm golden restore."
+    "notes": "The other branch of Sun's desktop history next to the CDE solaris station: same vendor, SPARC instead of x86, OPEN LOOK instead of Motif. Auto-logs into OpenWindows as an unprivileged guest; mouse + keyboard both work (click-to-focus). sun4m under TCG on a standalone qemu-system-sparc build; loadvm golden restore."
   },
   "emulator": {
     "family": "QEMU",

@@ -46,7 +46,7 @@ bad() {
 }
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/wt-teardown-selftest.XXXXXX")"
-# shellcheck disable=SC2317 # runs from the EXIT trap
+# shellcheck disable=SC2317,SC2329 # runs from the EXIT trap
 cleanup() {
   # bare -9 by pid, never a cmdline match (AGENTS.md rule 5)
   [ -n "${sleeper_pid:-}" ] && kill -9 "$sleeper_pid" 2>/dev/null

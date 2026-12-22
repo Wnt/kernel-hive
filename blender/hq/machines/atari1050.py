@@ -20,17 +20,25 @@ except ImportError:
     Vector = None
 
 W, D, H = 188.0, 304.8, 88.9
-SEAM, LOW = 43.0, 4.8
-REAR = D - 4.2  # the sunk connector panel
-SIO1, SIO2, POWER = (26.0, REAR, 17.6), (-18.6, REAR, 17.6), (-53.5, REAR, 16.6)
-SELECT = (60.5, 14.4, 13.0, 5.4)
+SEAM, LOW = 49.3, 3.2
+REAR = D - 6.5  # the sunk connector panel
+SIO1, SIO2, POWER = (23.9, REAR, 20.3), (-23.9, REAR, 20.3), (-58.2, REAR - 1.5, 20.2)
+SELECT = (58.2, 24.8, 15.1, 9.8)
 BARREL_END = 30.0
 LEFT = (-1, 0, 0)
 
 
 TOP1, TOP2 = 17.6, 37.3  # where the metal strip begins and ends
+Z0, Z1 = 83.6, 86.3  # height of the front edge and of the strip's front edge
+CORNER, SIDE = 84.4, 92.3  # upper edge of the flanks, which lean in above the parting line
+RIM = 9.6  # the edge of the underside; its floor stands out to LOW
 NOSE = 21.0  # the front slopes back below this height, except over the block with the power switch
 BLOCK = (-77.0, -31.0)
+
+
+def corner(y):
+    """Height of the flank's upper edge; it falls a little towards the front."""
+    return CORNER - 2.2 * max(0.0, 1 - y / TOP2)
 
 
 def planes():
@@ -40,48 +48,57 @@ def planes():
         return a, n if n.dot(Vector(out)) > 0 else -n
 
     p = [(Vector((0, 0, LOW)), Vector((0, 0, -1))), (Vector((0, 0, H)), Vector((0, 0, 1))), (Vector((0, 0, 0)), Vector((0, -1, 0))), (Vector((0, D, 0)), Vector((0, 1, 0)))]
-    p.append(tri((0, 0, 81.9), (1, 0, 81.9), (0, TOP1, 85.6), (0, -1, 1)))
-    p.append(tri((0, TOP1, 85.6), (1, TOP1, 85.6), (0, TOP2, H), (0, -1, 1)))
-    p.append(tri((0, D - 7, H), (1, D - 7, H), (0, D, H - 7.6), (0, 1, 1)))
-    p.append(tri((0, D, SEAM), (1, D, SEAM), (0, D - 3.5, 10), (0, 1, 0)))
+    p.append(tri((0, 0, Z0), (1, 0, Z0), (0, TOP1, Z1), (0, -1, 1)))
+    p.append(tri((0, TOP1, Z1), (1, TOP1, Z1), (0, TOP2, H), (0, -1, 1)))
+    p.append(tri((0, D - 6, H), (1, D - 6, H), (0, D, CORNER), (0, 1, 1)))
+    p.append(tri((0, D, SEAM), (1, D, SEAM), (0, D - 3.5, RIM), (0, 1, 0)))
     for s in (-1, 1):
-        p.append((Vector((s * W / 2, 0, 0)), Vector((s, 0, 0))))
-        p.append(tri((s * 84.6, 0, H), (s * 84.6, 9, H), (s * W / 2, 0, 80.2), (s, 0, 1)))
-        p.append(tri((s * W / 2, 0, SEAM), (s * W / 2, 9, SEAM), (s * 92.6, 0, 11), (s, 0, -1)))
-        p.append(tri((s * 92.6, 0, 11), (s * 92.6, 9, 11), (s * 90.2, 0, RIM), (s, 0, -1)))
+        p.append(tri((s * W / 2, 0, SEAM), (s * W / 2, 9, SEAM), (s * SIDE, 0, CORNER), (s, 0, 0)))
+        p.append(tri((s * 85.4, 0, H), (s * 85.4, 9, H), (s * SIDE, 0, CORNER), (s, 0, 1)))
+        p.append(tri((s * 85.4, TOP2, H), (s * SIDE, TOP2, CORNER), (s * SIDE, 0, corner(0)), (s, 0, 1)))
+        p.append(tri((s * W / 2, 0, SEAM), (s * W / 2, 9, SEAM), (s * 92.6, 0, RIM + 6), (s, 0, -1)))
+        p.append(tri((s * 92.6, 0, RIM + 6), (s * 92.6, 9, RIM + 6), (s * 87.6, 0, RIM), (s, 0, -1)))
     return p
 
 
 FRAME = (-79.5, 75.5, 28.0, 77.4)  # opening of the brown frame
 FACE_Y = 8.0
-RIM = 7.0  # the edge of the underside; its floor stands out to LOW
-FLOOR = (77.5, 28.0, 292.5)
+FLOOR = (74.3, 28.0, 292.5)
 
 
 def slots_rear():
-    return [(i - 10) * 7.55 for i in range(21)]
+    return [(i - 10) * 7.8 for i in range(21)]
 
 
 def slots_side():
     return [50.4 + 7.92 * i for i in range(31)]
 
 
+def slots_floor():
+    return [54.6 - 7.8 * i for i in range(15)]
+
+
 def hood():
     """What of the closed box is the brown front: 4 mm of the flanks, the slope below, the top as far as the metal strip."""
-    s = [(-10, -5), (16.5, -5), (16.5, 9.0), (4.2, NOSE + 1.6), (4.2, 80.6), (TOP1, 80.6), (TOP1, 99), (-10, 99)]
+    s = [(-10, -5), (16.5, -5), (16.5, 14.5), (4.2, NOSE + 1.6), (4.2, 80.6), (TOP1, 80.6), (TOP1, 99), (-10, 99)]
     return geo.prism("t", s, "x", -200, 200, None)
 
 
 def nose(x0, x1):
     """Cutter of the slope under the front."""
-    return geo.prism("t", [(-9, NOSE + 9), (17, NOSE - 17), (17, -9), (-9, -9)], "x", x0, x1, None)
+    return geo.prism("t", [(-9, NOSE + 5.8), (17, RIM), (17, -9), (-9, -9)], "x", x0, x1, None)
 
 
 def rim():
     """Cutter round the raised floor of the underside, whose edges slope."""
     w, a, b = FLOOR
-    lp = lambda i, z: geo.xy([(u * (w + i), v) for u, v in ((-1, a - i), (1, a - i), (1, b + min(i, 5)), (-1, b + min(i, 5)))], z)  # noqa: E731
+    lp = lambda i, z: geo.xy([(u * (w + i), v) for u, v in ((-1, a - i), (1, a - i), (1, b + i), (-1, b + i))], z)  # noqa: E731
     return geo.loft("t", [lp(0, LOW - 0.01), lp(5.6, RIM), lp(60, RIM), lp(60, -9), lp(0, -9)], None, closed=True)
+
+
+def corners():
+    """Cutters of the lower corners of the front, which are cut off less and less towards the rear."""
+    return [geo.hull("t", [(s * 95.5, -1, 26.5), (s * 81.6, -1, 3), (s * 95.5, -1, 3)], [(s * 95.5, 17, 18), (s * 86.0, 17, 3), (s * 95.5, 17, 3)], None) for s in (-1, 1)]
 
 
 def shell(m):
@@ -93,24 +110,27 @@ def shell(m):
     front.data.materials.append(m["brown"])
     a, b = BLOCK
     geo.cut(front, [nose(-300, a), nose(b, 300)])  # between the two stands the block of the power switch
-    # its lower corners are cut off, less and less towards the rear
-    geo.cut(front, [geo.hull("t", [(s * 95.5, -1, 26.5), (s * 81.6, -1, 3), (s * 95.5, -1, 3)], [(s * 95.5, 17, 13), (s * 90.2, 17, 3), (s * 95.5, 17, 3)], None) for s in (-1, 1)])
+    geo.cut(front, corners())
     geo.cut(body, [rim()])
     a, b, c, d = FRAME
     geo.cut(body, [geo.box("t", (b - a + 6, 50, d - c + 4), ((a + b) / 2, 25, c - 2), None, 0)], m["black"])  # room for the mechanism
     # parting line and the sunk panel at the rear
     geo.cut(body, [groove()])
-    geo.cut(body, [geo.prism("t", [(84, D + 5), (84, D + 0.1), (77.5, REAR), (-77.5, REAR), (-84, D + 0.1), (-84, D + 5)], "z", -5, SEAM - 6.5, None)])
-    # each vent is a shallow channel with a narrow slit along one side of its floor
-    t = [geo.prism("t", [(D - 2.6, 51.8), (D + 3, 49.8), (D + 3, H + 4), (D - 8.6, H + 4), (D - 8.6, H - 3), (D - 2.6, H - 10)], "x", x - 1.9, x + 1.9, None) for x in slots_rear()]
+    geo.cut(body, [geo.prism("t", [(80, D + 5), (80, D + 0.1), (73.6, REAR), (-73.6, REAR), (-80, D + 0.1), (-80, D + 5)], "z", -5, SEAM - 8.8, None)])
+    # the edge of the raised floor under the panel, open in 15 notches
+    b = FLOOR[2]
+    geo.cut(body, [geo.box("t", (3.9, 14, 12), (x, b + 2.6, LOW - 8.6), None, 0) for x in slots_floor()])
+    geo.cut(body, [geo.box("t", (3.8, 11.0, RIM - LOW - 2.5), (x, b - 0.4, LOW + 1.8), None, 0) for x in slots_floor()], m["void"])
+    # each vent is a shallow channel with a narrow slit along the outer side of its floor
+    t = [geo.prism("t", [(D - 2.6, 58.4), (D + 3, 56.4), (D + 3, H + 4), (D - 7.6, H + 4), (D - 7.6, H - 3), (D - 2.6, H - 7)], "x", x - 1.9, x + 1.9, None) for x in slots_rear()]
     geo.cut(body, t)
-    t = [geo.prism("t", [(D - 5.5, 52.6), (D - 2, 52.6), (D - 2, H - 9.6), (D - 7.6, H - 3.4), (D - 9.6, H - 5), (D - 5.5, H - 10)], "x", x - 1.85, x - 0.6, None) for x in slots_rear()]
+    t = [geo.prism("t", [(D - 5.5, 59.2), (D - 2, 59.2), (D - 2, H - 7), (D - 6.6, H - 3.4), (D - 8.6, H - 5), (D - 5.5, H - 8)], "x", *((x - 1.85, x - 1.2) if x < 0 else (x + 1.2, x + 1.85)), None) for x in slots_rear()]
     geo.cut(body, t, m["black"])
     for s in (-1, 1):
-        geo.cut(body, [geo.box("t", (12, 3.9, 14), (s * (83.6 + 6), y, 77.6), None, 0) for y in slots_side()])
-    dark = [geo.box("fill_slots", (0.35, 246, 0.35), (s * 83.5, 169.2, 78.2), m["black"], 0) for s in (-1, 1)]
-    dark += [geo.box("fill_slots", (9.6, 246, 0.25), (s * 88.6, 169.2, 77.55), m["black"], 0) for s in (-1, 1)]
-    dark += [geo.box("fill_slots", (0.25, 246, 10.0), (s * 83.65, 169.2, 77.6), m["black"], 0) for s in (-1, 1)]
+        geo.cut(body, [geo.box("t", (12, 3.9, 14), (s * (84.4 + 6), y, 82.0), None, 0) for y in slots_side()])
+    dark = [geo.box("fill_slots", (0.35, 246, 0.35), (s * 84.3, 169.2, 82.6), m["black"], 0) for s in (-1, 1)]
+    dark += [geo.box("fill_slots", (7.6, 246, 0.25), (s * 88.5, 169.2, 81.95), m["black"], 0) for s in (-1, 1)]
+    dark += [geo.box("fill_slots", (0.25, 246, 6.0), (s * 84.45, 169.2, 82.0), m["black"], 0) for s in (-1, 1)]
     # the opening of the frame, its edges sloping in; behind the thin front its walls go on to the mechanism
     a, b, c, d = FRAME
     r = lambda i, y: geo.xz([(a - i, c - i), (b + i, c - i), (b + i, d + i), (a - i, d + i)], y)  # noqa: E731
@@ -118,9 +138,14 @@ def shell(m):
     geo.cut(lip, [geo.loft("t", [r(0, 0), r(0, 30)], None)])
     geo.cut(front, [geo.loft("t", [r(3.1, -0.6), r(2.6, 0), r(0, 4.15), r(0, 30)], None)])
     x0, x1, z0, z1 = WINDOW
-    geo.cut(front, [geo.box("t", (x1 - x0, 14.0, z1 - z0), ((x0 + x1) / 2, 6.0, z0), None, 0)], m["black"])
+    geo.cut(front, [geo.box("t", (x1 - x0, 14.0, z1 - z0), ((x0 + x1) / 2, 6.0, z0), None, 0)], m["pit"])
+    geo.cut(body, [geo.box("t", (x1 - x0 + 1, 16.0, z1 - z0 + 1), ((x0 + x1) / 2, 12.0, z0 - 0.5), None, 0)], m["pit"])
     x, z = LAMP
     geo.cut(front, [geo.loft("t", [circle(q, y, (x, z), 20) for q, y in ((4.7, -0.6), (4.2, 0.0), (2.7, 2.6), (2.7, 6))], None)])
+    front.data.materials.append(m["umber"])  # nothing lights the plastic from below
+    for q in front.data.polygons:
+        if q.normal.z < -0.3 and q.center.z < NOSE + 1:
+            q.material_index = len(front.data.materials) - 1
     return [body, front, lip, *dark]
 
 
@@ -158,11 +183,9 @@ def mechanism(m, arts):
         geo.bevel(o, 0.5, 1)
     led = geo.cylinder("fdled", 2.1, y - 1.6, y + 1, "y", m["led"], (-61.7, 38.8), 12, 0.7)
     p.append(led)
-    # behind the window: the edge of a board with two pins, and the slide, pushed over to ON
+    # behind the window: the slide, pushed over to ON; the rest is dark
     x0, x1, z0, z1 = WINDOW
-    p.append(geo.box("slidebed", (x1 - x0, 9.0, 1.5), ((x0 + x1) / 2, 7.0, z0 + 1.6), m["board"], 0))
-    p += [geo.box("slidepin", (0.8, 0.8, 4.4), (x, 5.4, z0 + 3.1), m["steel"], 0) for x in (-65.0, -62.2)]
-    p.append(geo.box("slide", (9.6, 4.0, z1 - z0 - 0.8), (x1 - 4.9, 3.2, z0 + 0.4), m["black"], 0.4, 1))
+    p.append(geo.box("slide", (12.3, 4.0, z1 - z0 - 0.8), (x1 - 6.25, 3.2, z0 + 0.4), m["black"], 0.4, 1))
     p.append(geo.cylinder("fdpower", 2.6, 0.7, 5, "y", m["led"], LAMP, 14, 0.9))
     p.append(mark(m, arts, "tab1050", arts["h"]["tab1050"], (-55.6, -0.06, 22.6)))
     return p
@@ -171,18 +194,17 @@ def mechanism(m, arts):
 def strip(m, arts):
     """Metal strip over the sloping edge, folded down at both ends."""
     y0, y1 = TOP1 + 0.1, TOP2 - 0.1
-    n = Vector((0, -(H - 85.6), TOP2 - TOP1)).normalized()
-    z = lambda y: 85.6 + (H - 85.6) * (y - TOP1) / (TOP2 - TOP1)  # noqa: E731
-    drop = H - 80.0
+    n = Vector((0, -(H - Z1), TOP2 - TOP1)).normalized()
+    z = lambda y: Z1 + (H - Z1) * (y - TOP1) / (TOP2 - TOP1)  # noqa: E731
     loops = []
-    for side, fall in ((-1, drop), (-1, 0), (1, 0), (1, drop)):  # the fold follows the slanting corner of the case
-        ends = [Vector((side * 94.0, y, 80.3)) if fall else Vector((side * (84.6 + (H - z(y)) * 1.08), y, z(y))) for y in (y0, y1)]
+    for side, fall in ((-1, True), (-1, False), (1, False), (1, True)):  # the fold follows the slanting corner of the case
+        ends = [Vector((side * (SIDE + 0.05), y, corner(y) + 0.1)) if fall else Vector((side * (SIDE - (z(y) - corner(y)) * (SIDE - 85.4) / (H - CORNER)), y, z(y))) for y in (y0, y1)]
         x = side
         lift = n if not fall else n * 0.6 + Vector((math.copysign(0.7, x), 0, 0.3))
         loops.append([ends[0] + lift * 0.05, ends[1] + lift * 0.05, ends[1] + lift * 0.5, ends[0] + lift * 0.5])
     ob = geo.loft("strip", loops, m["alu"])
     geo.shade(ob, math.radians(20))
-    up = (0, TOP2 - TOP1, H - 85.6)
+    up = (0, TOP2 - TOP1, H - Z1)
     mid = Vector((-73.9 + 25.3, (y0 + y1) / 2, z((y0 + y1) / 2))) + n * 0.56
     pr = mark(m, arts, "strip1050", arts["h"]["strip1050"], mid, (1, 0, 0), up)
     return [ob, pr]
@@ -194,18 +216,21 @@ def rear(m, arts, body):
 
     t = [geo.prism("t", [(q[0] + a, q[2] + b) for a, b in sio_shape()], "y", REAR - 14.2, REAR + 5, None) for q in (SIO1, SIO2)]
     x, z, w, h = SELECT
-    t.append(geo.box("t", (w, 8, h), (x, REAR, z - h / 2), None, 0))
-    t.append(geo.cylinder("t", 5.4, REAR - 6, REAR + 5, "y", None, (POWER[0], POWER[2]), 24))
+    t.append(geo.box("t", (w, 16, h), (x, REAR, z - h / 2), None, 0))
+    c = (POWER[0], POWER[2])
+    geo.cut(body, [geo.loft("t", [ring(r, REAR + y, c) for r, y in ((7.35, 0.9), (6.75, 0.0), (5.25, -2.0), (5.25, -2.5))], None)], m["cone"])
+    t.append(geo.cylinder("t", 5.25, REAR - 8, REAR - 2.4, "y", None, c, 24))
     geo.cut(body, t, m["black"])
     p = []
     for q in (SIO1, SIO2):
         p += sio_socket(m, q[0], q[2], REAR, flip=-1)
-    p.append(geo.box("select", (4.4, 1.6, 3.4), (x + 2.6, REAR - 2.4, z - 1.7), m["socket"], 0.4, 1))  # set as drive 1: the black switch hides the white one
-    c = (POWER[0], POWER[2])
-    p.append(geo.loft("jack", [ring(5.3, REAR - 1.0, c), ring(3.1, REAR - 1.0, c), ring(3.0, REAR - 5.6, c)], m["socket"], False, False))
-    p.append(geo.cylinder("jackpin", 1.0, REAR - 6, REAR - 1.8, "y", m["steel"], c, 8))
+    # the slide switch: its grey body fills the lower half, the black slide stands above it
+    p.append(geo.box("select", (w + 0.6, 3, 5.2), (x, REAR - 5.0, z - h / 2 - 0.4), m["insert"], 0.4, 1))
+    p.append(geo.box("select", (5.6, 3.4, 4.2), (x + 0.4, REAR - 5.6, z + 0.1), m["black"], 0.3, 1))
+    p.append(geo.loft("jack", [ring(5.25, REAR - 2.4, c), ring(3.4, REAR - 2.4, c), ring(3.1, REAR - 7.6, c)], m["shell"], False, False))
+    p.append(geo.cylinder("jackpin", 1.0, REAR - 7.9, REAR - 3.2, "y", m["bright"], c, 8))
     y = REAR + 0.05
-    for s, px, pz in (("SEL1050", 60.5, 24.4), ("IO1050", 3.6, 29.6), ("PWR1050", -56.0, 26.4)):
+    for s, px, pz in (("SEL1050", 57.9, 33.9), ("IO1050", 0.0, 33.35), ("PWR1050", -58.2, 33.9)):
         p.append(mark(m, arts, s, arts["h"][s], (px, y, pz), LEFT))
     return p
 
@@ -224,27 +249,24 @@ def drive(m, arts):
 
 
 def underside(m, arts):
-    """Feet, vents, screw holes, the two brown lugs that hold the front, label. The vents are drawn on, not cut."""
-    p = [geo.cylinder("fdfoot", 6.8, 0, LOW + 0.4, "z", m["rubber"], (x, y), 16) for x in (-68.6, 68.6) for y in (35.5, 287.0)]
+    """Feet, vents, screw holes, the two brown lugs that hold the front, label. The side vents are drawn on, not cut."""
+    p = [geo.cylinder("fdfoot", 6.8, 0, LOW + 0.4, "z", m["rubber"], (x, y), 16) for x in (-66.5, 66.5) for y in (35.5, 283.5)]
     a, b = BLOCK
-    p.append(geo.box("plinth", (b - a, 14, 3.4), ((a + b) / 2, 23.4, LOW), m["cream"], 0.4, 1))
-    w, _, y1 = FLOOR
+    p.append(geo.box("plinth", (b - a, 14, RIM - LOW + 1), ((a + b) / 2, 23.4, LOW), m["cream"], 0.4, 1))
+    w = FLOOR[0]
     e = 0.05
     for i in range(27):
         y = 64.4 + 7.96 * i
         for s in (-1, 1):
             if i not in (1, 25):  # those two are closed on the rim
-                g = [(s * (w + 5.5), RIM - e), (s * 90.0, RIM - e)] if i != 8 else []
+                g = [(s * (w + 5.5), RIM - e), (s * 87.0, RIM - e)] if i != 8 else []
                 u = [(s * (w - 2.0), LOW - e), (s * w, LOW - e), (s * (w + 5.5), RIM - e), *g[1:]]
             else:
-                u = [(s * (w - 2.0), LOW - e), (s * w, LOW - e), (s * (w + 2.0), LOW + 0.8 - e)]
+                u = [(s * (w - 2.0), LOW - e), (s * w, LOW - e), (s * (w + 2.0), LOW + 1.85 - e)]
             p += [geo.face("fdvent", [(q[0], y - 1.9, q[1]), (q[0], y + 1.9, q[1]), (r[0], y + 1.9, r[1]), (r[0], y - 1.9, r[1])], (0, 0, -1), m["void"]) for q, r in zip(u, u[1:], strict=False)]
-    for i in range(15):
-        x = 56.35 - 8.05 * i
-        p.append(geo.face("fdvent", [(x + u * 1.9, v, LOW - e) for u, v in ((-1, y1 - 4.4), (1, y1 - 4.4), (1, y1 - 0.1), (-1, y1 - 0.1))], (0, 0, -1), m["void"]))
     for s in (-1, 1):
         for y in (56.4, 277.8):
-            p.append(geo.face("fdhole", geo.xy(geo.rrect(7.4, 7.4, 3.7, 2, s * 84.6, y), RIM - e), (0, 0, -1), m["void"]))
+            p.append(geo.face("fdhole", geo.xy(geo.rrect(7.4, 7.4, 3.7, 2, s * 83.2, y), RIM - e), (0, 0, -1), m["void"]))
     for x in (82.0, -20.5):
         p.append(geo.box("lug", (9.4, 7.6, 1.4), (x, 18.6, RIM - 0.5), m["brown"], 0))
         p.append(geo.cylinder("lugscrew", 2.6, RIM - 0.9, RIM, "z", m["steel"], (x, 18.8), 10))
@@ -253,12 +275,16 @@ def underside(m, arts):
 
 
 def far(m):
-    body = convex("f", planes(), m["cream"])
-    geo.cut(body, [nose(-300, 300)])
-    body, front = geo.part(body, geo.box("t", (400, 4.2 + 40, 300), (0, -17.9, -50), None, 0))
+    body, front = geo.part(convex("f", planes(), m["cream"]), hood())
     front.data.materials.clear()
     front.data.materials.append(m["brown"])
+    x0, x1 = BLOCK
+    geo.cut(front, [nose(-300, x0), nose(x1, 300)])
+    geo.cut(front, corners())
+    geo.cut(body, [rim()])
+    low = [geo.box("f", (x1 - x0, 14, RIM - LOW + 1), ((x0 + x1) / 2, 23.4, LOW), m["cream"], 0)]
+    low += [geo.cylinder("f", 6.8, 0, LOW + 0.4, "z", m["rubber"], (x, y), 8) for x in (-66.5, 66.5) for y in (35.5, 283.5)]
     a, b, c, d = FRAME
     face = geo.face("f", [(a, -0.3, c), (b, -0.3, c), (b, -0.3, d), (a, -0.3, d)], (0, -1, 0), m["fdface"])
-    bar = geo.face("f", [(-84, TOP1, 85.9), (84, TOP1, 85.9), (84, TOP2, H + 0.3), (-84, TOP2, H + 0.3)], (0, -0.17, 0.98), m["alu"])
-    return [body, front, face, bar]
+    bar = geo.face("f", [(-84, TOP1, Z1 + 0.3), (84, TOP1, Z1 + 0.3), (84, TOP2, H + 0.3), (-84, TOP2, H + 0.3)], (0, -0.17, 0.98), m["alu"])
+    return [body, front, face, bar, *low]

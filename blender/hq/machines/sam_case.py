@@ -58,6 +58,12 @@ def deck(m):
     return ob
 
 
+def groove_lines(m):
+    """For the far bake only: the grooves of the ledge as plain dark lines, the slot darker than the shallow rest."""
+    p = [geo.box("line", (1.9, 18.6, 0.2), (x, 239.3, TOP + 0.05), m["void"], 0) for x in GROOVES]
+    return p + [geo.box("line", (1.4, D - 249.6, 0.2), (x, (248.6 + D - 1.0) / 2, TOP + 0.05), m["psuslot"], 0) for x in GROOVES]
+
+
 def wedge(m):
     def corners(x0, y0, z0, x1, y1, z1):
         return [(-x0, y0, z0), (x0, y0, z0), (x1, y1, z1), (-x1, y1, z1)]
@@ -209,7 +215,7 @@ KEY_Z, KEY_H = -4.6, 12.0
 
 def cap(bm, lay, x0, x1, row, sculpt, rects, dish):
     """One cap, its top hollowed from side to side out to the very edges, as the photos from behind show.
-    Returns the corner normals of the top by vertex. `rects` = legend, skirt."""
+    Returns the normals of its vertices, by formula: one rounded edge all round. `rects` = legend, skirt."""
     n, r = 3, 1.7  # columns between the corners; radius of the corners
     w, d = x1 - x0, prints.ROW_H
     cx, cy = (x0 + x1) / 2 + SHIFT[0], prints.ROW_TOP - (row + 0.5) * d + SHIFT[1]
@@ -217,34 +223,42 @@ def cap(bm, lay, x0, x1, row, sculpt, rects, dish):
     dz, tilt = sculpt
     slope = math.tan(math.radians(tilt))
 
-    def ring(a, b, rad, z, top, sx=0.0, sy=0.0):
+    nor = {}
+
+    def ring(a, b, rad, z, top, lift, sx=0.0, sy=0.0):
         """Half sizes a, b; the front edge from left to right, then the rear edge back: columns share their x."""
         t = [math.pi / 2 * i / 2 for i in range(3)]
         cols = [(-a + rad - rad * math.cos(q), b - rad + rad * math.sin(q)) for q in t]
         cols += [((a - rad) * (2 * (i + 1) / (n + 1) - 1), b) for i in range(n)]
         cols += [(-x, y) for x, y in cols[2::-1]]
+        away = [(-math.cos(q), math.sin(q)) for q in t] + [(0.0, 1.0)] * n + [(math.cos(q), math.sin(q)) for q in t[::-1]]
         out = []
-        for x, y in [(x, -y) for x, y in cols] + cols[::-1]:
+        for (x, y), (u, v) in zip([(x, -y) for x, y in cols] + cols[::-1], [(u, -v) for u, v in away] + away[::-1], strict=True):
             hollow = dish * max(0.0, 1 - (2 * x / tw) ** 2) - y * slope if top else 0.0
             out.append(bm.verts.new((cx + x - sx, cy + y - sy, z - hollow)))
+            up = Vector((-8 * dish * x / tw**2, -slope, 1)).normalized()
+            nor[out[-1]] = (Vector((u, v, 0)) * (1 - lift) + up * lift).normalized()
         return out
 
     zt = KEY_H + dz
     a, b = tw / 2, th / 2
-    rings = [ring(w / 2 - 0.35, d / 2 - 0.35, 0.9, 0.0, False, *SHIFT),
-             ring(a + 0.45, b + 0.45, r + 0.35, zt - 0.9, True), ring(a + 0.1, b + 0.1, r, zt - 0.2, True), ring(a - 0.45, b - 0.45, r - 0.2, zt, True)]  # fmt: skip
+    rings = [ring(w / 2 - 0.35, d / 2 - 0.35, 0.9, 0.0, False, 0.2, *SHIFT),
+             ring(a + 0.45, b + 0.45, r + 0.35, zt - 0.9, True, 0.24), ring(a + 0.1, b + 0.1, r, zt - 0.2, True, 0.6), ring(a - 0.45, b - 0.45, r - 0.2, zt, True, 1.0)]  # fmt: skip
     m = len(rings[0])
     faces = [(bm.faces.new((p[j], p[(j + 1) % m], q[(j + 1) % m], q[j])), i > 0) for i, (p, q) in enumerate(zip(rings, rings[1:], strict=False)) for j in range(m)]
     last = rings[-1]
     faces += [(bm.faces.new((last[i], last[i + 1], last[m - 2 - i], last[m - 1 - i])), True) for i in range(m // 2 - 1)]
     u0, v0, u1, v1 = rects[0]
+    a0, b0, a1, b1 = rects[1]
+    foot = set(rings[0])
     for f, legend in faces:
         f.smooth = True
+        f.material_index = 0 if legend else 1
         for lp in f.loops:
             p = lp.vert.co
             s, t = (min(max(q, 0.0), 1.0) for q in ((p.x - cx) / tw + 0.5, (p.y - cy) / th + 0.5))
-            lp[lay].uv = (u0 + (u1 - u0) * s, v0 + (v1 - v0) * t) if legend else rects[1][:2]
-    return {v: Vector((-8 * dish * (v.co.x - cx) / tw**2, -slope, 1)).normalized() for v in last}
+            lp[lay].uv = (u0 + (u1 - u0) * s, v0 + (v1 - v0) * t) if legend else ((a0 + a1) / 2, b0 + (b1 - b0) * (0.02 if lp.vert in foot else 0.98))
+    return nor
 
 
 SHIFT = (-0.3, 0.5)  # the tops stand a little to the left and to the rear of the feet
@@ -257,7 +271,7 @@ def caps(m, arts):
     lay = bm.loops.layers.uv.new("art")
     nor = {}
     for (r, x0, x1, tone, *_), rect in zip(prints.keys(), arts["keys"], strict=True):
-        nor.update(cap(bm, lay, x0, x1, r, sculpt[r], (rect, arts["lit"][tone]), 1.1 if x1 - x0 < 150 else 0.0))
+        nor.update(cap(bm, lay, x0, x1, r, sculpt[r], (rect, arts["skirt"][tone]), 1.1 if x1 - x0 < 150 else 0.0))
     bm.verts.index_update()
     nor = {v.index: q for v, q in nor.items()}
     me = bpy.data.meshes.new("caps")
@@ -266,13 +280,12 @@ def caps(m, arts):
     ob = bpy.data.objects.new("caps", me)
     bpy.context.collection.objects.link(ob)
     me.materials.append(m["key"])
-    geo.shade(ob, math.radians(50))
-    # the hollow shades by its formula, not by its few faces
+    me.materials.append(m["skirt"])
+    geo.shade(ob, math.radians(180))
     corner = [Vector(c.vector) for c in me.corner_normals]
     for p in me.polygons:
-        if all(v in nor for v in p.vertices):
-            for li in p.loop_indices:
-                corner[li] = nor[me.loops[li].vertex_index]
+        for li in p.loop_indices:
+            corner[li] = nor[me.loops[li].vertex_index]
     me.normals_split_custom_set(corner)
     ob = geo.join([ob, return_cap(m, arts)], "caps")
     geo.move(ob, (0, 0, KEY_Z))
@@ -301,14 +314,29 @@ def return_cap(m, arts):
     ob = geo.loft("ret", loops, m["key"], False, True)
     lay = ob.data.uv_layers.new(name="art").data
     u0, v0, u1, v1 = arts["return"]
-    dark = arts["lit"]["b"]
+    a0, b0, a1, b1 = arts["skirt"]["b"]
+    tone = arts["tone"]["b"][:2]
+    ob.data.materials.append(m["skirt"])
     ax, ay = x0 + prints.TOP_LESS[0] / 2, s0 + prints.TOP_LESS[1] / 2 + 0.5
     w, d = x1 - x0 - prints.TOP_LESS[0], 2 * prints.ROW_H - prints.TOP_LESS[1]
     for f in ob.data.polygons:
+        low = min(ob.data.vertices[v].co.z for v in f.vertices) < 1
+        f.material_index = int(low)
         for li in f.loop_indices:
             c = ob.data.vertices[ob.data.loops[li].vertex_index].co
-            lay[li].uv = (u0 + (u1 - u0) * (c.x - ax) / w, v0 + (v1 - v0) * (c.y - ay) / d) if len(f.vertices) > 4 else (dark if c.z < h - 1 or f.center.z < h - 1.5 else arts["tone"]["b"])[:2]
+            if low:
+                lay[li].uv = ((a0 + a1) / 2, b0 + (b1 - b0) * (0.02 if c.z < 1 else 0.98))
+            else:
+                lay[li].uv = (u0 + (u1 - u0) * (c.x - ax) / w, v0 + (v1 - v0) * (c.y - ay) / d) if len(f.vertices) > 4 else tone
     geo.shade(ob, math.radians(50))
+    me = ob.data
+    nor = [Vector(c.vector) for c in me.corner_normals]
+    flat = next(f for f in me.polygons if len(f.vertices) > 4)  # its top is flat out to the edge
+    rim, up = set(flat.vertices), flat.normal.copy()
+    for lp in me.loops:
+        if lp.vertex_index in rim:
+            nor[lp.index] = up
+    me.normals_split_custom_set(nor)
     return ob
 
 

@@ -100,6 +100,12 @@ def ieee_path(a, sock):
             (x - 30, y + 128, z), (x + 14, y + 100, z + 3), (x + 34, y + 68, z + 26), (x + 40, y + 38, h - 42), (x + 34, y + 14, h - 12), (x + 16, y + 1, h - 1), (x, y, h)]  # fmt: skip
 
 
+def mains_path(q):
+    z = 3.6 - 13.0
+    return [q, (q[0], q[1] + 14, q[2] - 3), (q[0] - 4, q[1] + 40, z + 6), (-134, 610, z), (-176, 668, z), (-240, 690, z), (-296, 660, z),
+            (-300, 590, z), (-262, 562, z + 5), (-236, 559, 0), (-222, 559, 0)]  # fmt: skip
+
+
 def cables(m, sock, inl):
     """IEEE-488 cable from the computer to the drive's plug, and the two mains cords. `sock` = cable end of the drive's plug,
     `inl` = middle of the drive's inlet rim, both in the measuring frame."""
@@ -112,9 +118,8 @@ def cables(m, sock, inl):
     z = f + r
     p, q = kit.c13(m, -115, REAR + 3.0, 28.5)
     o += p
-    o.append(geo.tube("mains", [q, (q[0], q[1] + 14, q[2] - 3), (q[0] - 4, q[1] + 40, z + 6), (-134, 610, z), (-176, 668, z), (-240, 690, z), (-296, 660, z),
-                                (-300, 590, z), (-262, 562, z + 5), (-236, 559, f + 13), (-222, 559, f + 13)], r, m["cord"], 8, 4))  # fmt: skip
-    o += kit.nema(m, (-240, 559, f), 0)
+    o.append(geo.tube("mains", mains_path(q), r, m["cord"], 8, 4))
+    o += kit.nema(m, (-218, 559, f), 180)
     p, q = kit.c13(m, *inl)
     o += p
     x = q[0]

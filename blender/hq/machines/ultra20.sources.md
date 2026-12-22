@@ -1,12 +1,13 @@
 # Sun Ultra 20: what each detail is modelled from
 
 Code: `ultra.py`, `ultra_art.py`, `ultra_ports.py`, `ultra_ports_art.py`, `sun_mark.py`, `ultra_open.py`,
-`ultra_in_art.py`. Seller photos are private references: they are named here by what they show and are
-neither in this repo nor on any page. "Handbook" is the Sun System Handbook's page of the machine.
+`ultra_kit.py`, `ultra_units.py`, `ultra_in_art.py`, `ultra_units_art.py`. Seller photos are private references: they are named here by what they show and are
+neither in this repo nor on any page. "Handbook" is the Sun System Handbook's page of the machine. "Press photos" are PC Watch's of December 2005 (inside, parts and case,
+800 by 600); like the drawings of the User Guide they were only looked at and measured.
 
 | Detail | Source | Status |
 |---|---|---|
-| Case size | Sun "Just the Facts", 2006 | document |
+| Case size | Sun "Just the Facts", 2006; its 467 mm depth includes the thumbscrews, the body is 456 mm in the straight side photo | document + photo |
 | Front: door, buttons, ports, mesh, badge | Handbook, front zoom, measured in its pixels | photo |
 | Rear sheet, slots, screws, rivets, labels' places | Handbook, rear zoom | photo |
 | Fan guard: 12 by 12 square holes, 7.46 mm pitch, solid corner cells, white snaps | same photo | photo |
@@ -24,12 +25,15 @@ neither in this repo nor on any page. "Handbook" is the Sun System Handbook's pa
 | Keyboard top, underside, cable exits | seller photos, scaled by the 19.05 mm key pitch; height ESTIMATED | photo |
 | Mouse 371-0788 | seller photos from above and below; side profile ESTIMATED | photo, side requested |
 | Motherboard: places of slots, chips, chokes, sockets | Handbook, left side open zoom | photo |
-| Heights on the motherboard | connector standards; otherwise ESTIMATED | partly estimated |
-| Quadro FX 1400: cooler, fan, badge, memory, capacitors | dealer photo of the card at an angle, squared up; small passives are filler | photo |
+| Depths inside | press photos from the side and from the front corner: both cameras solved, shared points triangulated, 1 to 4 px off | measured |
+| Heights on the motherboard | connector standards and the same two photos; small parts ESTIMATED | partly estimated |
+| Processor, Socket 939, retention frame | press close-up; lot number left out | photo |
+| Quadro FX 1400: outline, cooler, fan, badge, memory, capacitors | press photo from straight above, squared up; small passives are filler | photo |
 | Back of the graphics card, solder side of the disks | none found | ESTIMATED |
-| CPU cooler, disk brackets, cage, backplane | Handbook, left side open zoom | photo, depth ESTIMATED, photos requested |
-| Cables inside: colour, route, plugs | same photo | photo |
-| Side panel's inner face, chassis front behind the bezel | none found | ESTIMATED, photos requested |
+| CPU cooler with its duct and lever, disk bracket 540-3024, cage, backplane, drive bay lever | press close-ups of each | photo; cooler's underside ESTIMATED |
+| Cables inside: colour, route, plugs | Handbook photo and three press photos; runs hidden behind parts ESTIMATED | photo |
+| Side panel's inner face with the service sheet | press photo | photo |
+| Chassis front behind the bezel | User Guide drawings; its lower air holes from a press photo | drawing, partly ESTIMATED |
 | Part numbers and names | Handbook, component list | document |
 | Order of taking apart | Ultra 20 User Guide 819-2146, chapter 4 (replacement procedures) | document |
 | Power cords | left out: no photo of the ones Sun supplied | MISSING |
