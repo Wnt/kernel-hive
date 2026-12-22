@@ -1,5 +1,6 @@
 """One file a machine: machines/<id>.py with `art(a)` (artwork rects, runs in the system
 Python) and `build(a, arts)` (the kit, runs in Blender). Nothing here lists the machines.
+A machine that comes apart also has `open_art(a)` and `open_kit(a, arts)`: see openable.py.
 Desk frame: origin at the desk-top centre, front -Y, millimetres.
 """
 
