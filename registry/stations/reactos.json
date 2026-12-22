@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "reactos",
-  "era_year": 2024,
+  "era_year": 2021,
   "enabled": true,
   "build": {
     "rows": [
@@ -198,12 +198,12 @@
     "archetypeId": "beige-tower-crt",
     "transport": "streamhost",
     "accentColor": "#2f6fba",
-    "eraLabel": "2024 · ReactOS 0.4.14"
+    "eraLabel": "2021 · ReactOS 0.4.14"
   },
   "museum": {
     "id": "reactos",
     "displayName": "ReactOS 0.4.14",
-    "year": 2024,
+    "year": 2021,
     "lineage": "Windows NT / ReactOS",
     "arch": "i386",
     "ramMB": 512,

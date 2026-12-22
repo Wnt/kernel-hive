@@ -1,6 +1,6 @@
 ---
 title: Tiny Core Linux
-subtitle: 2009 · Minimal graphical Linux
+subtitle: 2026 · Minimal graphical Linux
 hero: /posters/tinycore/desktop.webp
 images:
   - src: /posters/tinycore/desktop.webp
@@ -20,6 +20,8 @@ Tiny Core makes the composition of a Linux desktop visible. Rather than installi
 Minimalism brings tradeoffs. Hardware support, localization, full-featured browsers, and familiar conveniences require extensions and memory beyond the headline image size. The system is valuable precisely because those costs are explicit rather than silently bundled. The same single-binary philosophy has travelled elsewhere: the hall's Android tile runs its command line on Toybox, a BusyBox spin-off that its author Rob Landley started in 2006 after stepping down from BusyBox's maintainership.
 
 ## What you're looking at
+
+The project dates from 2009, but the copy running here is Tiny Core 17.0, released in January 2026, and the exhibit is dated by it.
 
 The desktop shows the lightweight wallpaper, compact dock, App Browser, Terminal, editor, and system tools.
 

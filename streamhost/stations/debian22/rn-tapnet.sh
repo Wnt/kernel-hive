@@ -70,6 +70,12 @@
 #   rn-tapnet.sh show        current state
 set -u
 
+msg() { echo "rn-tapnet: $*"; }
+die() {
+  echo "rn-tapnet: $*" >&2
+  exit 1
+}
+
 IF="${RN_TAP_IF:-debian22rn0}"
 BRIDGE="${RN_TAP_BRIDGE:-vmbr-rn}"
 # The guest's statically configured address on vmbr-rn, reserved (but never
@@ -99,12 +105,6 @@ fi
 # optional): a lost race brings the tap up with NO fail-closed rules while every
 # message still says "up", which is why install_rules is read back by verify_rules.
 IPT_WAIT="${RN_TAP_IPT_WAIT:-15}"
-
-msg() { echo "rn-tapnet: $*"; }
-die() {
-  echo "rn-tapnet: $*" >&2
-  exit 1
-}
 
 # Fail-closed filter: every NEW flow the guest starts toward labhost is dropped;
 # only the reply side of a labhost-initiated flow returns. Rebuilt from empty

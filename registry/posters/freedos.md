@@ -21,6 +21,8 @@ Its command line reveals a computing model different from the windowed desktops 
 
 ## What you're looking at
 
+The project dates from 1994, but the copy running here is FreeDOS 1.3, released on 20 February 2022, and the exhibit is dated by it.
+
 FreeDOS 1.3 boots to its FreeCOM `C:\>` prompt. COMMAND.COM-compatible syntax, `EDIT`, file utilities, and batch processing run at the prompt.
 
 The clean prompt is the characteristic shell from which applications take over the computer.

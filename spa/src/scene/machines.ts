@@ -221,6 +221,14 @@ export const MODELS = {
     url: `${BASE}/param/phone-a.glb`, targetH: 0.1194, targetW: 0.0614, sourceW: 0.0605,
     screen: { center: [0, 0.1085, 0.0018], size: [0.0410, 0.0564], rot: -0.3491 },
   },
+  // Google Pixel 3 (android): the phone-b slab at the Pixel's own height
+  // (145.6 mm vs 137.9), scaled uniformly with its screen rectangle, until a
+  // dedicated model lands. A distinct ModelKey for the same reason as palmPda:
+  // sailfishos already holds phoneB's signature.
+  pixelPhone: {
+    url: `${BASE}/param/phone-b.glb`, targetH: 0.1456, targetW: 0.0731, sourceW: 0.0692,
+    screen: { center: [0, 0.1015, 0.0044], size: [0.0629, 0.1187], rot: -0.4189 },
+  },
   modernTower: { url: `${BASE}/param/modern-a.glb`, targetH: 0.46 },
   modernMini: { url: `${BASE}/param/modern-b.glb`, targetH: 0.042, targetW: 0.18 },
   industrialBox: {

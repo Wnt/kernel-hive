@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "tinycore",
-  "era_year": 2009,
+  "era_year": 2026,
   "enabled": true,
   "build": {
     "rows": [
@@ -199,16 +199,16 @@
     "archetypeId": "putty-lcd",
     "transport": "streamhost",
     "accentColor": "#4a9fd6",
-    "eraLabel": "2009 · Tiny Core"
+    "eraLabel": "2026 · Tiny Core 17.0"
   },
   "museum": {
     "id": "tinycore",
     "displayName": "Tiny Core Linux",
-    "year": 2009,
+    "year": 2026,
     "lineage": "BusyBox Linux",
     "arch": "i386",
     "ramMB": 128,
-    "era": "2000s",
+    "era": "2020s",
     "accent": "#4a9fd6",
     "eraSoftware": [
       "FLTK/FLWM desktop",

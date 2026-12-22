@@ -36,8 +36,10 @@ export const ASSEMBLIES_BY_TILE_1 = {
     kind: 'towerSetup', body: 'towerD', monitor: 'lcdA',
     keyboard: 'keyboardE', mouse: 'paramMouseD',
   },
+  // alpine and redstar3: HP Compaq dc5800 Microtower (2008) — the black office
+  // minitower towerE already stands for on redstar2's desk.
   alpine: {
-    kind: 'pizzaBox', body: 'pizzaBoxE', monitor: 'lcdA',
+    kind: 'towerSetup', body: 'towerE', monitor: 'lcdA',
     keyboard: 'keyboardA', mouse: 'paramMouseD',
   },
   tinycore: {
@@ -52,8 +54,11 @@ export const ASSEMBLIES_BY_TILE_1 = {
     kind: 'towerSetup', body: 'towerD', monitor: 'lcdC',
     keyboard: 'keyboardF', mouse: 'paramMouseE',
   },
+  // solaris: Sun Ultra 20 (2005) — an Opteron minitower, not a SPARC pizza box.
+  // modernTower stands in for its case until the dedicated model lands;
+  // modernTower|lcdA is a pair nothing else in the hall holds.
   solaris: {
-    kind: 'pizzaBox', body: 'pizzaBoxC', monitor: 'crtE',
+    kind: 'towerSetup', body: 'modernTower', monitor: 'lcdA',
     keyboard: 'keyboardH', mouse: 'paramMouseG',
   },
   nt351: {
@@ -64,7 +69,7 @@ export const ASSEMBLIES_BY_TILE_1 = {
     kind: 'towerSetup', body: 'modernD', monitor: 'lcdB',
     keyboard: 'keyboardF', mouse: 'paramMouseE',
   },
-  android: { kind: 'phoneDock', body: 'phoneA' },
+  android: { kind: 'phoneDock', body: 'pixelPhone' },
   postmarketos: { kind: 'phoneDock', body: 'phoneC' },
   sailfishos: { kind: 'phoneDock', body: 'phoneB' },
   templeos: {
@@ -112,8 +117,12 @@ export const ASSEMBLIES_BY_TILE_1 = {
     kind: 'towerSetup', body: 'modernTower', monitor: 'lcdB',
     keyboard: 'keyboardF', mouse: 'paramMouseE',
   },
+  // riscos: Acorn Risc PC (1994) — a separate sliced desktop case, keyboard and
+  // three-button mouse, unlike the A3000's one-piece wedge. pizzaBoxF|crtA is
+  // this station's alone; riscos3 holds pizzaBoxF|crtD.
   riscos: {
-    kind: 'homeMicro', body: 'acornA3000', monitor: 'crtA', mouse: 'paramMouseG',
+    kind: 'pizzaBox', body: 'pizzaBoxF', monitor: 'crtA',
+    keyboard: 'keyboardA', mouse: 'paramMouseG',
   },
   macos: {
     kind: 'pizzaBox', body: 'modernMini', monitor: 'lcdB',
@@ -124,7 +133,7 @@ export const ASSEMBLIES_BY_TILE_1 = {
     keyboard: 'keyboardF', mouse: 'paramMouseE',
   },
   redstar3: {
-    kind: 'pizzaBox', body: 'pizzaBoxE', monitor: 'lcdC',
+    kind: 'towerSetup', body: 'towerE', monitor: 'lcdC',
     keyboard: 'keyboardF', mouse: 'paramMouseD',
   },
   amstradcpc: {
@@ -134,9 +143,13 @@ export const ASSEMBLIES_BY_TILE_1 = {
     kind: 'pizzaBox', body: 'pizzaBoxF', monitor: 'paramCrt',
     keyboard: 'keyboardB', mouse: 'paramMouseB',
   },
-  // The later registry addition remains a distinct DEC-terminal signature.
-  openvms: { kind: 'terminal', body: 'terminalA' },
-  // SGI Indy: same small blue Unix pizza-box family as solaris, paired with the
+  // openvms: HPE ProLiant DL380 Gen9 — a low, wide 2U server, so the broad flat
+  // pizzaBoxA under a modern flat panel, a pair nothing else in the hall holds.
+  openvms: {
+    kind: 'pizzaBox', body: 'pizzaBoxA', monitor: 'lcdB',
+    keyboard: 'keyboardF', mouse: 'paramMouseE',
+  },
+  // SGI Indy: same small blue Unix pizza-box family as sunos414, paired with the
   // one unused compact CRT so the signature stays distinct without a new asset.
   irix: {
     kind: 'pizzaBox', body: 'pizzaBoxC', monitor: 'compactA',

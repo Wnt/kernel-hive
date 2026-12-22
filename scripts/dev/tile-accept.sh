@@ -160,7 +160,7 @@ $FACTS" 2
 fi
 
 FACT_TSV="$(mktemp "${TMPDIR:-/tmp}/tile-accept.XXXXXX")" || die "mktemp failed"
-# shellcheck disable=SC2317 # invoked by the EXIT trap
+# shellcheck disable=SC2317,SC2329 # invoked by the EXIT trap
 cleanup() {
   rm -f "$FACT_TSV"
   if [ "$DRY" -eq 0 ] && [ "$KEEP" -eq 0 ] && [ -n "${RUNDIR_MADE:-}" ]; then
