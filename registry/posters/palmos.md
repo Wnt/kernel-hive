@@ -4,7 +4,7 @@ subtitle: 1997 · PalmPilot Professional · launcher, Graffiti and stylus-first 
 hero: /posters/palmos/desktop.webp
 images:
   - src: /posters/palmos/desktop.webp
-    alt: Palm OS on a small portrait handheld display with monochrome application icons and the Graffiti writing area below
+    alt: Palm OS on a small portrait handheld display with monochrome application icons, above the blank strip where the Graffiti writing area was printed
     caption: Palm OS was designed around a pocket screen, a stylus and a few seconds of attention — not around shrinking a desktop computer.
 ---
 
