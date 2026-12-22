@@ -228,13 +228,14 @@ def add_lights(scene, kit, spec):
         bake.make_object(f"glow{i}", points, [tuple(range(len(points)))], [material], [0])
 
 
-def add_exact(path, frame):
+def add_exact(path, frame, inside):
     """The far version of an exact model, there only to cast its shadow."""
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=str(path))
     to_blender = mathutils.Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
     lifted = frame.copy()
     lifted[:3, 3] += frame[:3, 1] * DESK
+    lifted = lifted @ inside
     # The importer has turned the model to z up already.
     turn = to_blender @ mathutils.Matrix(lifted.tolist()) @ to_blender.inverted()
     for ob in set(bpy.data.objects) - before:
@@ -271,8 +272,8 @@ def cook(args, kit, spec, names, big, small, exhibits, exact, helper, log):
         albedo = machines.data.color_attributes.new("albedo", "BYTE_COLOR", "POINT")
         albedo.data.foreach_set("color_srgb", colour.astype(np.float32).ravel())
     for station, frame in helper.machines:
-        if station in exact:
-            add_exact(args.hq / exact[station], frame)
+        for path, inside in exact.get(station, ()):
+            add_exact(path, frame, inside)
     add_lights(scene, kit, spec)
 
     target = bpy.data.images.new("target", args.size, args.size, float_buffer=True)
@@ -407,8 +408,7 @@ def main():
         print(f"[{time.time() - started:5.0f}s]", *words, flush=True)
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    exact = collection.exact_models(args.hq) if args.hq else {}
-    exact = {station: model["far"] for station, model in exact.items()}
+    exact = collection.exact_pieces(args.hq) if args.hq else {}
     helper = collection.Helper(args.out, exact)
     kit = Kit()
     concept = importlib.import_module(args.concept)

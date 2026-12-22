@@ -19,6 +19,23 @@ loader.register((parser) => {
 });
 const model = async (name) => (await loader.parseAsync(await load(name, 'binary'), '')).scene;
 
+/** A machine's model with those that belong to it, such as a cabinet's terminal. */
+async function fetchWhole({ hq, with: joined = [] }, kind) {
+  const [whole, ...others] = await Promise.all([hq, ...joined.map((other) => other.model)]
+    .map((name) => model(`hq/${name}.${kind}.glb`)));
+  others.forEach((other, i) => {
+    const { pos, rotY, screen } = joined[i];
+    const holder = new THREE.Group();
+    holder.position.set(...pos);
+    holder.rotation.y = rotY;
+    holder.add(other);
+    // The station's picture belongs on one screen only.
+    if (!screen) other.traverse((part) => { if (part.name === 'screen') part.name = 'glass'; });
+    whole.add(holder);
+  });
+  return whole;
+}
+
 function lampMesh({ at, facing, size, radius, watts, color }) {
   // Watts to radiance: an even emitter sends pi x radiance from each square metre.
   const area = radius ? 4 * Math.PI * radius ** 2 : size[0] * size[1];
@@ -46,7 +63,7 @@ export class ExactModels {
       stand.position.y = DESK;
       machine.holder.add(stand);
       const [far, screen] = await Promise.all([
-        model(`hq/${machine.hq}.far.glb`), texture(`hq/${machine.hq}.screen.webp`, { repeat: false })]);
+        fetchWhole(machine, 'far'), texture(`hq/${machine.hq}.screen.webp`, { repeat: false })]);
       const exact = { machine, place, stand, far, screen, gain, near: null, light: null,
         at: stand.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0.3, 0)) };
       this.dress(exact, far);
@@ -82,7 +99,7 @@ export class ExactModels {
       const wanted = nearest.includes(exact);
       if (wanted && !exact.near) {
         exact.near = 'coming';
-        model(`hq/${exact.machine.hq}.near.glb`).then((near) => {
+        fetchWhole(exact.machine, 'near').then((near) => {
           this.dress(exact, near);
           exact.near = near;
           exact.stand.add(near);

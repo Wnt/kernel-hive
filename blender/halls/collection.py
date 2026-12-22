@@ -16,6 +16,21 @@ def exact_models(folder):
     return {station: model for model in manifest["machines"] for station in model["stations"]}
 
 
+def exact_pieces(folder):
+    """Station id -> the far files its exact machine is put together from, each
+    with its place: [(path, 4 x 4 frame in the machine's own coordinates)]."""
+    models = {model["id"]: model for model in json.loads((folder / "manifest.json").read_text())["machines"]}
+    pieces = {}
+    for station, model in exact_models(folder).items():
+        pieces[station] = [(folder / model["far"], np.eye(4))]
+        for other in model.get("with", ()):
+            c, s = np.cos(other["rotY"]), np.sin(other["rotY"])
+            frame = np.array([[c, 0, s, 0], [0, 1, 0, 0], [-s, 0, c, 0], [0, 0, 0, 1.0]])
+            frame[:3, 3] = other["pos"]
+            pieces[station].append((folder / models[other["model"]]["far"], frame))
+    return pieces
+
+
 def lineup():
     """Every station the gallery announces, oldest first."""
     manifest = json.loads(subprocess.check_output(["python3", REGISTRY, "emit", "gallery-manifest.json"]))

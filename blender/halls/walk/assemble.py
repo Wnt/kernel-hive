@@ -44,6 +44,7 @@ def main():
     webp(args.out / "atlas.png", args.site / "atlas.webp", 90)
 
     models = exact_models(args.hq) if args.hq else {}
+    by_id = {model["id"]: model for model in json.loads((args.hq / "manifest.json").read_text())["machines"]} if args.hq else {}
     parts, tex, used_models = [], set(), {}
     for i, label in enumerate(["Entrance hall", *ERAS]):
         name = f"room{i - 1}" if i else "aula"
@@ -61,6 +62,9 @@ def main():
                 machine["hq"] = models[machine["id"]]["id"]
                 machine["machine"] = models[machine["id"]]["machine"]
                 used_models[machine["hq"]] = models[machine["id"]]
+                if "with" in models[machine["id"]]:
+                    machine["with"] = models[machine["id"]]["with"]
+                    used_models |= {other["model"]: by_id[other["model"]] for other in machine["with"]}
         parts.append({"file": name, "label": label, "color": spec["materials"].get("era", {}).get("color"),
                       "place": spec["place"], "walk": spec["walk"],
                       "machines": machines})

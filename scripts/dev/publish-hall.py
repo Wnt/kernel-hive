@@ -31,7 +31,7 @@ RELEASE = REPO / "spa/src/museum/hall/release.json"
 BUILD = REPO / "build/hall"
 WEBROOT = "/data/vms/streamhost/serve/webroot/hall"
 SQUEEZE = (".bin", ".glb")  # half the size; the page unpacks them itself
-SKIP = (".js", ".html")
+SKIP = (".js", ".html", ".screen.webp")  # the trial page's own; the gallery shows its posters
 
 
 def digest(data):
@@ -43,7 +43,7 @@ def pack(folder):
     shutil.rmtree(ready, ignore_errors=True)
     files = {}
     for source in sorted(folder.rglob("*")):
-        if source.is_dir() or source.suffix in SKIP:
+        if source.is_dir() or source.name.endswith(SKIP):
             continue
         name, data = source.relative_to(folder).as_posix(), source.read_bytes()
         if source.suffix in SQUEEZE:

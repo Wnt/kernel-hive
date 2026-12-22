@@ -142,7 +142,7 @@ export async function buildPlace(part) {
     ...shared, map: { value: atlas }, screens: { value: spec.screens },
   });
   const machines = spec.machines.map((baked, i) => {
-    const machine = { ...baked, hq: part.machines[i].hq };
+    const machine = { ...baked, hq: part.machines[i].hq, with: part.machines[i].with };
     const holder = new THREE.Group();
     holder.matrixAutoUpdate = false;
     holder.matrix.fromArray(machine.matrix);

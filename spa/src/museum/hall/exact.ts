@@ -30,6 +30,23 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const fetchModel = async (name: string) =>
   (await loader.parseAsync(await fetchPacked(name), '')).scene;
 
+/** A machine's model with those that belong to it, such as a cabinet's terminal. */
+async function fetchWhole({ hq, with: joined = [] }: HallMachine, kind: 'near' | 'far') {
+  const [whole, ...others] = await Promise.all([hq!, ...joined.map(({ model }) => model)]
+    .map((name) => fetchModel(`hq/${name}.${kind}.glb`)));
+  others.forEach((other, i) => {
+    const { pos, rotY, screen } = joined[i];
+    const holder = new Group();
+    holder.position.set(...pos);
+    holder.rotation.y = rotY;
+    holder.add(other);
+    // The station's picture belongs on one screen only.
+    if (!screen) other.traverse((part) => { if (part.name === 'screen') part.name = 'glass'; });
+    whole.add(holder);
+  });
+  return whole;
+}
+
 function lampMesh({ at, facing, size, radius, watts, color }: Lamp, gain: number) {
   // Watts to radiance: an even emitter sends pi x radiance from each square metre.
   const [w, h] = size ?? [0.1, 0.1];
@@ -73,7 +90,7 @@ export class ExactModels {
     await Promise.all(place.machines.map(async (machine) => {
       if (!machine.hq) return;
       const [far, screen] = await Promise.all([
-        fetchModel(`hq/${machine.hq}.far.glb`),
+        fetchWhole(machine, 'far'),
         this.shelf.get(`/posters/${machine.id}/desktop.webp`, { repeat: false }),
       ]);
       if (this.closed) { disposeTree(far); return; }
@@ -137,7 +154,7 @@ export class ExactModels {
 
   private fetchNear(exact: Exact) {
     exact.near = 'coming';
-    fetchModel(`hq/${exact.machine.hq}.near.glb`).then((near) => {
+    fetchWhole(exact.machine, 'near').then((near) => {
       if (this.closed) { disposeTree(near); return; }
       this.dress(exact, near);
       exact.near = near;
