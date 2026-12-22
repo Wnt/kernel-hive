@@ -121,7 +121,14 @@ def corners(m, f, hollow=False):
                     holes.append(geo.cylinder("h", 1.55 - 0.13 * (r - c), f - 2, f + 8, "y", m["dark"], at, 12))
             geo.cut(blk, holes, m["dark"])
         if hollow:
-            q = [(e - s * 2.6, 5), (e - s * 2.6, 70), (e - s * 23, 70), (e - s * 23, 58.4), (e - s * 63.4, 15.6), (e - s * 63.4, 5)]
+            q = [
+                (e - s * 2.6, 5),
+                (e - s * 2.6, 70),
+                (e - s * 23, 70),
+                (e - s * 23, 58.4),
+                (e - s * 63.4, 15.6),
+                (e - s * 63.4, 5),
+            ]
             geo.cut(blk, [geo.prism("c", q, "y", f + 2.6, f + 20, None)])
             rib = [(e - s * 26, 5), (e - s * 27.6, 5), (e - s * 27.6, 50), (e - s * 26, 51.6)]
             parts.append(geo.prism("rib", rib, "y", f + 2.4, f + 12.6, m["lav"]))

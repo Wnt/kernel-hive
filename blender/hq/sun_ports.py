@@ -114,7 +114,9 @@ def fitted(im, text, spec, box, ink, weight, q):
     rough = d.textbbox((k // 2, k // 4), text, font=f)
     px = (rough[3] - rough[1]) / (box[3] - box[2])  # glyph pixels in a millimetre
     d.text((k // 2, k // 4), text, font=f, fill=255, stroke_width=round(weight * px / 2))
-    pic = pic.crop(pic.getbbox()).resize((round((box[1] - box[0]) * q), round((box[3] - box[2]) * q)), art.Image.LANCZOS)
+    pic = pic.crop(pic.getbbox()).resize(
+        (round((box[1] - box[0]) * q), round((box[3] - box[2]) * q)), art.Image.LANCZOS
+    )
     im.paste(ink, (round(box[0] * q), round(box[2] * q)), pic)
 
 
@@ -126,7 +128,18 @@ def badge(model, k=24, w=56.4, h=11.6):
     ink = (43, 34, 112)
     for c, x0, x1 in (("S", 6.0, 8.95), ("P", 9.65, 12.65), ("R", 17.55, 20.6), ("C", 21.15, 24.95)):
         fitted(im, c, "Futura:medium", (x0, x1, 3.32 - 0.06 * (c in "SC"), 7.85 + 0.06 * (c in "SC")), ink, 0.36, q)
-    a = [(428, 118), (458, 118), (515, 250), (470, 248), (463, 313), (418, 228), (472, 230), (443, 165), (408, 248), (370, 248)]
+    a = [
+        (428, 118),
+        (458, 118),
+        (515, 250),
+        (470, 248),
+        (463, 313),
+        (418, 228),
+        (472, 230),
+        (443, 165),
+        (408, 248),
+        (370, 248),
+    ]
     art.ImageDraw.Draw(im).polygon([((x - 6) / 30.4 * q, (y - 17) / 30.4 * q) for x, y in a], fill=ink)
     fitted(im, "station", "Futura:medium", (25.5, 42.8, 3.55, 7.92), ink, 0.12, q)
     fitted(im, model, "Futura:medium", (46.9, 50.8, 3.3, 8.0), ink, 0.1, q)
@@ -299,7 +312,9 @@ def rear(m, arts, b):
     geo.cut(blk, [geo.prism("c", pt.at(pt.iec_outline(25.0, 17.0, 5.0), 155.2, iz), "y", y - 16, y + 3, None)])
     geo.cut(blk, [geo.prism("c", pt.at(pt.iec_outline(30.4, 22.2, 6.5), ox, oz), "y", y - 9, y + 3, None)])
     p.append(blk)
-    core = geo.prism("outcore", pt.at(pt.iec_outline(23.6, 16.0, 5.0), ox, oz), "y", y - 9.4, y + 0.2, m["dark"], 0.4, 1)
+    core = geo.prism(
+        "outcore", pt.at(pt.iec_outline(23.6, 16.0, 5.0), ox, oz), "y", y - 9.4, y + 0.2, m["dark"], 0.4, 1
+    )
     for dx, dz, w, h in ((-7, 1.9, 2.7, 5.2), (7, 1.9, 2.7, 5.2), (0, -2.6, 2.7, 5.2)):
         geo.cut(core, [geo.box("c", (w, 8, h), (ox + dx, y, oz + dz - h / 2), None, 0)], m["black"])
     p += [core, *pt.blades(m, 155.2, iz, y - 1.4)]
@@ -318,7 +333,12 @@ def rear(m, arts, b):
     p = out["screws"]
     # captive screws in their moulded collars
     for x, z in ((185.1, 62.1), (102.0, 6.2), (-200.0, 61.0), (-196.0, 6.2), (188, 6.4)):
-        c = [(pt.circle(4.6, 16), y - 1), (pt.circle(4.4, 16), y + 2.6), (pt.circle(3.9, 16), y + 3.0), (pt.circle(3.3, 16), y + 2.2)]
+        c = [
+            (pt.circle(4.6, 16), y - 1),
+            (pt.circle(4.4, 16), y + 2.6),
+            (pt.circle(3.9, 16), y + 3.0),
+            (pt.circle(3.3, 16), y + 2.2),
+        ]
         p.append(pt.turned("collar", c, m["rear"], x, z))
         cap(x, z, y + 1.6)
     # SBus slot 1: empty, closed by its spring steel filler (407374524036/11 and /15)
@@ -370,12 +390,20 @@ def rear(m, arts, b):
 def wide(m, arts, art_name, x, z, y, w, h, outer, wall):
     """High-density SCSI socket: heavy shell, contact slot, two spring latches."""
     o = lambda a, b, r: pt.dshape(a, b, r)  # noqa: E731
-    s = [(o(outer, h + 2 * wall, 1.2), y - 0.5), (o(outer, h + 2 * wall, 1.2), y + 4.6), (o(outer - 1, h + 2 * wall - 1, 1), y + 5.1)]
+    s = [
+        (o(outer, h + 2 * wall, 1.2), y - 0.5),
+        (o(outer, h + 2 * wall, 1.2), y + 4.6),
+        (o(outer - 1, h + 2 * wall - 1, 1), y + 5.1),
+    ]
     s += [(o(w, h, 0.8), y + 5.1), (o(w, h, 0.8), y + 1)]
     p = [pt.turned("hdshell", s, m["steel"], x, z)]
     p.append(pt.plate("hdface", o(w, h, 0.8), x, z, y + 3.6, m["print"], arts[art_name][0], (w + 0.5, h + 0.2)))
     for q in (-1, 1):
-        p.append(geo.box("hdear", (1.3, 7.4, h + 1.4), (x + q * (outer / 2 + 0.2), y + 3.2, z - h / 2 - 0.7), m["steel"], 0.4, 1))
+        p.append(
+            geo.box(
+                "hdear", (1.3, 7.4, h + 1.4), (x + q * (outer / 2 + 0.2), y + 3.2, z - h / 2 - 0.7), m["steel"], 0.4, 1
+            )
+        )
     return p
 
 
@@ -481,7 +509,11 @@ def drives(m, arts, f):
     geo.cut(cd, [geo.box("c", (6, 15.2, 3.9), (x, f + 58.6, 31.8), None, 0)], m["dark"])
     geo.cut(cd, [geo.box("c", (3, 5.2, 2.6), (x, f + 122.8, 31.9), None, 0)], m["dark"])
     geo.cut(cd, [geo.box("c", (3, 14.4, 6.8), (x, f + 141.2, 29.8), None, 0)], m["dark"])
-    p = [cd, bit("cdtray", 28.2, 156.6, 43.2, 59.8, "lav", 0.5, 3, 0.6, 2), bit("cdbtn", 134.6, 147.8, 30.4, 36.0, "lav", 0.9, 3, 0.6, 2)]
+    p = [
+        cd,
+        bit("cdtray", 28.2, 156.6, 43.2, 59.8, "lav", 0.5, 3, 0.6, 2),
+        bit("cdbtn", 134.6, 147.8, 30.4, 36.0, "lav", 0.9, 3, 0.6, 2),
+    ]
     p.append(bit("cdled", 120.6, 125.0, 32.2, 34.2, "led", -0.3, 2, 0.2))
     n = 26
     gear = [((7.1 if i % 2 else 6.5) * c, (7.1 if i % 2 else 6.5) * q) for i, (c, q) in enumerate(pt.circle(1, 2 * n))]
@@ -491,13 +523,22 @@ def drives(m, arts, f):
         geo.move(o, (x - 0.3, f + 36.7, 34.3), (0, 0, -90))
     p += jk
     p.append(geo.decal("pinhole", 1.0, 1.0, (x + 0.05, f + 154.9, 37.1), front, (0, 0, 1), m["black"], (0, 0, 1, 1)))
-    p += [icon("i_cd", 6.4, 41.5, 51.5, 0.55), icon("i_eject", 2.3, 141.2, 38.8), icon("i_wedge", 2.3, 58.4, 38.6), icon("i_phones2", 3.4, 44.3, 34.3)]
+    p += [
+        icon("i_cd", 6.4, 41.5, 51.5, 0.55),
+        icon("i_eject", 2.3, 141.2, 38.8),
+        icon("i_wedge", 2.3, 58.4, 38.6),
+        icon("i_phones2", 3.4, 44.3, 34.3),
+    ]
     cdp, p = p, []
     fd = bit("fd", 17.8, 166.6, 3.2, 23.4, "lav", 0, 8, 0.7, 2)
     slot = [(x + 1, 17.6), (x - 5, 17.6), (x - 5, 14.8), (x + 1, 11.6)]
     geo.cut(fd, [_xz_prism(slot, f + 49.4, f + 140.6)], m["dark"])
     geo.cut(fd, [_xz_prism([(x + 1, 18.8), (x - 4, 18.8), (x - 4, 8), (x + 1, 5.4)], f + 82.4, f + 108.5)])
-    p += [fd, bit("fdflap", 82.8, 108.1, 14.6, 18.6, "dark", -2.2, 2.4, 0.3), bit("fdlip", 49.8, 140.2, 11.7, 14.4, "lav", -1.6, 2, 0.3)]
+    p += [
+        fd,
+        bit("fdflap", 82.8, 108.1, 14.6, 18.6, "dark", -2.2, 2.4, 0.3),
+        bit("fdlip", 49.8, 140.2, 11.7, 14.4, "lav", -1.6, 2, 0.3),
+    ]
     p.append(bit("fdeject", 128.6, 130.4, 17.0, 19.4, "dark", 0.3, 2, 0.4))
     return cdp, p
 

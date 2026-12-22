@@ -168,7 +168,10 @@ def turned_top(k, r, z, rect, n=48):
     u0, v0, u1, v1 = k.rects[rect][0]
     c = pt.circle(1, n)
     i = k._add([(r * x, r * y, z) for x, y in c])
-    k.poly(list(range(i, i + n)), [((u0 + u1) / 2 + x * (u1 - u0) * 0.495, (v0 + v1) / 2 + y * (v1 - v0) * 0.495) for x, y in c])
+    k.poly(
+        list(range(i, i + n)),
+        [((u0 + u1) / 2 + x * (u1 - u0) * 0.495, (v0 + v1) / 2 + y * (v1 - v0) * 0.495) for x, y in c],
+    )
 
 
 def smooth(pts, per=6):
@@ -179,7 +182,9 @@ def smooth(pts, per=6):
     for a, b, c, d in zip(v, v[1:], v[2:], v[3:], strict=False):
         for i in range(per):
             t = i / per
-            out.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t**3))
+            out.append(
+                0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t**3)
+            )
     return [*out, v[-2]]
 
 
@@ -414,7 +419,11 @@ def memory(m, uv, rects, br, y):
         for li in f.loop_indices:
             c = ob.data.vertices[ob.data.loops[li].vertex_index].co
             s = (c.x - x0) / (x1 - x0)
-            la[li].uv = (u0 + (u1 - u0) * (1 - s if f.normal.y > 0 else s), v0 + (v1 - v0) * (c.z - z0) / (z1 - z0)) if abs(f.normal.y) > 0.5 else br["edge"]
+            la[li].uv = (
+                (u0 + (u1 - u0) * (1 - s if f.normal.y > 0 else s), v0 + (v1 - v0) * (c.z - z0) / (z1 - z0))
+                if abs(f.normal.y) > 0.5
+                else br["edge"]
+            )
     k = bits.Kit(uv, rects)
     for face in (1, -1):
         for u in (20, 38, 76, 96, 115):
@@ -441,7 +450,21 @@ def cpu(m, uv, rects):
     k.at(x, y, ZB + 5.4, 180)
     k.box(1.6, 1.6, 0.05, "gold", x=-w / 2 + 2.4, y=-w / 2 + 2.4)
     r = 18.7
-    prof = [(12, 0), (12, 1.0), (r, 1.0), (r, 2.6), (12.6, 2.6), (12.6, 3.8), (r, 3.8), (r, 5.4), (12.6, 5.4), (12.6, 6.6), (r, 6.6), (r, 8.5), (r - 0.4, 8.9)]
+    prof = [
+        (12, 0),
+        (12, 1.0),
+        (r, 1.0),
+        (r, 2.6),
+        (12.6, 2.6),
+        (12.6, 3.8),
+        (r, 3.8),
+        (r, 5.4),
+        (12.6, 5.4),
+        (12.6, 6.6),
+        (r, 6.6),
+        (r, 8.5),
+        (r - 0.4, 8.9),
+    ]
     k.tube([(a, b) for a, b in prof], "cone", "z", 48)
     turned_top(k, r - 0.4, 8.92, "cpu")
     for i in range(18):  # outer rows of pins, seen once the chip is out
@@ -513,10 +536,18 @@ def bracket(m, uv, rects):
     cy = (ya + yb) / 2
     p = [geo.box("pane", (xb - xa, 17, 1.8), ((xa + xb) / 2, y, zf), c, 0.4, 1) for y in (ya + 8.5, yb - 8.5)]
     p += [geo.box("pane", (w, yb - ya - 34, 1.8), (x, cy, zf), c, 0.4, 1) for x, w in ((xa + 13, 26), (xb - 13, 26))]
-    tongue = [(xb - 1, cy - 13), (xb + 4, cy - 7), (xb + 11, cy - 5), (xb + 11, cy + 5), (xb + 4, cy + 7), (xb - 1, cy + 13)]
+    tongue = [
+        (xb - 1, cy - 13),
+        (xb + 4, cy - 7),
+        (xb + 11, cy - 5),
+        (xb + 11, cy + 5),
+        (xb + 4, cy + 7),
+        (xb - 1, cy + 13),
+    ]
     p.append(geo.prism("pane", tongue, "z", zf, zf + 1.8, c, 0.4, 1))
     px = xa + 0.46 * (xb - xa)  # pivot of the handle
     for y, s in ((ya, -1), (yb, 1)):
+
         def slab(q, lo, hi, y=y, s=s):
             a, b = sorted((y + s * lo, y + s * hi))
             p.append(geo.prism("pane", q, "y", a, b, c, 0.35, 1))
@@ -526,7 +557,19 @@ def bracket(m, uv, rects):
         for x in (xa + 17, xb - 17):  # round guides, each with its two arcs
             p.append(geo.cylinder("pane", 5.0, y, y + s * 4.0, "y", c, (x, zf + 14), 16, 0.5))
         p.append(geo.cylinder("pane", 7.0, y, y + s * 4.6, "y", c, (px, zf + 9), 20, 0.6))
-        slab([(px, zf + 6), (xb + 5, zf + 6), (xb + 5, zf + 20), (px + 9, zf + 20), (px + 6, zf + 27), (px - 4, zf + 27), (px - 6, zf + 12)], 1.2, 2.6)
+        slab(
+            [
+                (px, zf + 6),
+                (xb + 5, zf + 6),
+                (xb + 5, zf + 20),
+                (px + 9, zf + 20),
+                (px + 6, zf + 27),
+                (px - 4, zf + 27),
+                (px - 6, zf + 12),
+            ],
+            1.2,
+            2.6,
+        )
         slab([(px + 8, zf + 18.6), (xb + 5, zf + 18.6), (xb + 5, zf + 20), (px + 8, zf + 20)], 1.2, 5.0)
         slab([(px + 4, zf + 6), (xb + 5, zf + 6), (xb + 5, zf + 7.4), (px + 4, zf + 7.4)], 1.2, 5.0)
         for i in range(4):  # crossed ribs
@@ -574,7 +617,9 @@ def cd_drive(m, uv, rects, bezel):
         for u in (60, 140):
             k.at(x0 + u, s, z0 + 10).tube([(2.2, -0.06), (2.2, 0.06)], "black", "y", 10)
     for x in lay.ROLLERS:  # blue rubber rollers that hang in the wall's notches
-        k.at(x, y1, 51).tube([(2.6, 0), (2.6, 2.0), (4.6, 2.2), (4.6, 6.4), (3.6, 6.8), (1.2, 6.8, "tin")], "rubberblue", "y", 16)
+        k.at(x, y1, 51).tube(
+            [(2.6, 0), (2.6, 2.0), (4.6, 2.2), (4.6, 6.4), (3.6, 6.8), (1.2, 6.8, "tin")], "rubberblue", "y", 16
+        )
     return [*bezel, k.make("bits_cd", m["bits"])]
 
 
@@ -589,7 +634,9 @@ def floppy(m, uv, rects, bezel):
     k.at((x0 + x1) / 2 + 33, (y0 + y1) / 2 + 4, z0 + top, 90).label("cd_bars", 80, 25)
     for u in (-64, 64):
         for v in (-43, 43):
-            k.at((x0 + x1) / 2 + u, (y0 + y1) / 2 + v, z0 + top).tube([(4.2, 0), (3.6, 0.5), (1.6, 0.5, "black")], "zinc", "z", 14)
+            k.at((x0 + x1) / 2 + u, (y0 + y1) / 2 + v, z0 + top).tube(
+                [(4.2, 0), (3.6, 0.5), (1.6, 0.5, "black")], "zinc", "z", 14
+            )
     # grey ribbon folded towards the drive cable (FLsMmtQOBzs 04m50s)
     for q in ([(x0 - 1, y0 + 48), (x0 - 1, y0 + 82), (x0 - 10, y0 + 82), (x0 - 44, y0 + 48)],
               [(x0 - 44, y0 + 48.2), (x0 - 10, y0 + 82), (x0 - 10, y1 + 14), (x0 - 44, y1 + 14)]):  # fmt: skip
@@ -598,7 +645,9 @@ def floppy(m, uv, rects, bezel):
         k.poly([n, n + 1, n + 2, n + 3], "ribbon")
         k.poly([n + 3, n + 2, n + 1, n], "ribbon")
     for i in range(6):
-        k.at(x0 - 44 + 3 + i * 5.6, (y0 + 72 + y1 + 14) / 2, z0 + 15.45).box(0.5, y1 + 14 - y0 - 80 - 2, 0.03, "wred" if i == 0 else "zincdark")
+        k.at(x0 - 44 + 3 + i * 5.6, (y0 + 72 + y1 + 14) / 2, z0 + 15.45).box(
+            0.5, y1 + 14 - y0 - 80 - 2, 0.03, "wred" if i == 0 else "zincdark"
+        )
     k.at(x0, (y0 + y1) / 2, z0)
     k.box(5, 46, 7, "socket", x=-1.8, y=14, z=5, floor=True)
     k.box(5, 12, 7, "latch", x=-1.8, y=-28, z=5, floor=True)
@@ -651,7 +700,16 @@ def tab(x0, x1, z1, hooks=()):
     """Upright plate with open hooks cut in from its right edge or top."""
     q = [(x0, 5), (x1, 5)]
     for z in hooks:
-        q += [(x1, z), (x1 - 13, z), (x1 - 15.6, z + 2.4), (x1 - 15.6, z + 6), (x1 - 13, z + 8.4), (x1 - 6, z + 8.4), (x1 - 4.4, z + 6.4), (x1, z + 6.4)]
+        q += [
+            (x1, z),
+            (x1 - 13, z),
+            (x1 - 15.6, z + 2.4),
+            (x1 - 15.6, z + 6),
+            (x1 - 13, z + 8.4),
+            (x1 - 6, z + 8.4),
+            (x1 - 4.4, z + 6.4),
+            (x1, z + 6.4),
+        ]
     return [*q, (x1, z1 - 3), (x1 - 3, z1), (x0 + 3, z1), (x0, z1 - 3)]
 
 
@@ -659,7 +717,16 @@ def notched(x0, x1, z0, z1, at):
     """Sheet with J-shaped notches open to its top edge."""
     q = [(x0, z0), (x1, z0), (x1, z1)]
     for x in sorted(at, reverse=True):
-        q += [(x + 5, z1), (x + 5, z1 - 5), (x + 11, z1 - 6.4), (x + 11, z1 - 12), (x + 7, z1 - 14.6), (x - 2, z1 - 14.6), (x - 5, z1 - 11.6), (x - 5, z1)]
+        q += [
+            (x + 5, z1),
+            (x + 5, z1 - 5),
+            (x + 11, z1 - 6.4),
+            (x + 11, z1 - 12),
+            (x + 7, z1 - 14.6),
+            (x - 2, z1 - 14.6),
+            (x - 5, z1 - 11.6),
+            (x - 5, z1),
+        ]
     return [*q, (x0, z1)]
 
 
@@ -685,7 +752,10 @@ def chassis(m, arts, uv, rects, br, case):
     geo.cut(floor, [geo.prism("c", geo.rrect(74, 44, 6, 4, -89, -112), "z", 0, 9, None)])
     geo.cut(floor, [geo.prism("c", geo.rrect(26, 8, 3.8, 5, -46, 8), "z", 0, 9, None)])
     p = [floor, geo.box("floor", (78, 48, 0.6), (-89, -112, 3.1), z, 0)]
-    ring = [geo.xy(geo.rrect(28 + a, 10 + a, 4.8 + a / 2, 5, -46, 8), h) for a, h in ((2, 5.0), (0, 6.8), (-2, 6.8), (-2.4, 4.4))]
+    ring = [
+        geo.xy(geo.rrect(28 + a, 10 + a, 4.8 + a / 2, 5, -46, 8), h)
+        for a, h in ((2, 5.0), (0, 6.8), (-2, 6.8), (-2.4, 4.4))
+    ]
     p.append(geo.loft("lip", ring, z, False, False))
     # side walls: the outer print belongs to the closed model, this is the inner face and its rolled edge
     for s, y0, y1 in ((1, F + 168, B - 6), (-1, F + 20, B - 6)):
@@ -713,9 +783,14 @@ def chassis(m, arts, uv, rects, br, case):
         [(-198, 5), (-150, 5), (-150, 26), (-142, 34), (-142, 44), (-150, 52), (-150, 60), (-198, 60)],
         tab(-138, -118, 60), tab(-96, -44, 50, (26,)),
     ])  # fmt: skip
-    p += [geo.box("wall", (82, 13, 1.0), (-157, y - 6, 60), z, 0.4, 1), geo.box("wall", (34, 1.0, 6), (-181, y - 12, 55), z, 0.3, 1)]
+    p += [
+        geo.box("wall", (82, 13, 1.0), (-157, y - 6, 60), z, 0.4, 1),
+        geo.box("wall", (34, 1.0, 6), (-181, y - 12, 55), z, 0.3, 1),
+    ]
     # the drives' side is one sheet in two steps, with notches for their rubber rollers (04m20s, 04m50s)
-    p += wall(m, y - 1.6, [notched(2, 198, 5, 36, (38, 126))]) + wall(m, y + 1.0, [notched(2, 172, 36, 61, lay.ROLLERS), notched(172, 198, 36, 46, ())])
+    p += wall(m, y - 1.6, [notched(2, 198, 5, 36, (38, 126))]) + wall(
+        m, y + 1.0, [notched(2, 172, 36, 61, lay.ROLLERS), notched(172, 198, 36, 46, ())]
+    )
     for x0, x2 in ((2, 33), (50, 121), (138, 198)):
         p.append(geo.box("wall", (x2 - x0, 3.4, 1.0), ((x0 + x2) / 2, y - 0.4, 35.4), z, 0.3, 1))
     # bay of the power supply: raised sheet with slanted air slots, upright along the main board
@@ -723,7 +798,11 @@ def chassis(m, arts, uv, rects, br, case):
     p.append(geo.box("bay", (0.9, 212, 15), (91.9, 88, 5.0), z, 0.2, 1))
     for i in range(13):
         q = [(-6, -1.7), (6, 1.3), (6, 4.3), (-6, 1.3)]
-        p.append(geo.prism("slot", pt.rounded([(184 + a, -4 + i * 15.4 + b) for a, b in q], 1.2, 2), "z", 5.88, 5.96, m["black"], 0))
+        p.append(
+            geo.prism(
+                "slot", pt.rounded([(184 + a, -4 + i * 15.4 + b) for a, b in q], 1.2, 2), "z", 5.88, 5.96, m["black"], 0
+            )
+        )
     fy2 = fy + 12
     p += wall(m, fy2, [tab(-198, -150, 52), tab(-134, -88, 46, (24,)), tab(-70, -26, 36)])
     p.append(geo.box("wall", (84, 12, 1.0), (-156, fy2 - 5, 52), z, 0.4, 1))
@@ -741,7 +820,22 @@ def chassis(m, arts, uv, rects, br, case):
             k.at(x + s * 2.0, yy, 16).box(5, 5, 6, "latch", taper=0.5, floor=True)
     # speaker behind the left corner block
     k.at(-170, fy - 0.6, 32)
-    k.tube([(29, 0), (29, -2.4), (27.4, -2.8), (26.8, -2.4, "cone"), (25, -3.2, "cone"), (20, -1.4, "cone"), (9, -0.4, "cone"), (7.6, -1.8, "cone"), (0.5, -3.0, "cone")], "rim", "y", 36)
+    k.tube(
+        [
+            (29, 0),
+            (29, -2.4),
+            (27.4, -2.8),
+            (26.8, -2.4, "cone"),
+            (25, -3.2, "cone"),
+            (20, -1.4, "cone"),
+            (9, -0.4, "cone"),
+            (7.6, -1.8, "cone"),
+            (0.5, -3.0, "cone"),
+        ],
+        "rim",
+        "y",
+        36,
+    )
     k.box(9, 1.2, 9, "rim", x=20, y=-1.2, z=17)
     k.at(-149, fy - 2.6, 53.5, 0, 0, 90).screw(3.0, 0, 1.6)
     # drive backplane against the left wall
@@ -760,7 +854,15 @@ def chassis(m, arts, uv, rects, br, case):
             s, t = (c.y + 170) / 116, (c.z - 8) / 46
             la[li].uv = (u0 + (u1 - u0) * (1 - t), v0 + (v1 - v0) * s) if f.normal.x > 0.5 else br["under"]
     # speaker lead clipped along the left wall
-    path = [(-150, fy + 3, 40), (-176, fy + 6, 26), (-195, -168, 14), (-196, -60, 12), (-196, 0, 24), (-195.6, 50, 26), (-195, 78, 26)]
+    path = [
+        (-150, fy + 3, 40),
+        (-176, fy + 6, 26),
+        (-195, -168, 14),
+        (-196, -60, 12),
+        (-196, 0, 24),
+        (-195.6, 50, 26),
+        (-195, 78, 26),
+    ]
     for i, c in enumerate(("wred", "wblack", "white")):
         k.at(0, 0, i * 1.3)
         cable(k, path, 0.65, c, 5, 5)
@@ -814,12 +916,30 @@ def drive_cable(m, uv, rects):
     for i in range(15):
         c = ("wred", "white", "wyellow", "wblue", "wgreen", "wblack")[i % 6]
         k.at()
-        cable(k, [(x + (i - 7) * 2.4, y - 0.6, ZB + 13), (x + (i - 7) * 2.2, y - 5, ZB + 19), (36 + (i - 7) * 0.5, -29.6 + i % 3, 27 + i % 4)], 0.55, c, 5, 4)
+        cable(
+            k,
+            [
+                (x + (i - 7) * 2.4, y - 0.6, ZB + 13),
+                (x + (i - 7) * 2.2, y - 5, ZB + 19),
+                (36 + (i - 7) * 0.5, -29.6 + i % 3, 27 + i % 4),
+            ],
+            0.55,
+            c,
+            5,
+            4,
+        )
     for end, lift in (([(-86, -29.6, 24), (-106, -31, 23), (-107, -44, 21), (-116, -52, 18), (-134, -52.3, 17), (-168, -52.3, 24), (-184, -57, 33)], 0),
                       ([(0, -29.8, 27), (-12, -32, 28), (-16.4, -42, 26), (-17.4, -70, 24), (-17.4, -130, 24), (-17, -154, 25), (-14, -163, 32), (-10, -156, 42), (-9, -140, 46)], 0),
                       ([(8, -30, 27), (-4, -32, 28), (-10, -42, 26), (-10.6, -70, 24), (-10.6, -130, 24), (-10.8, -146, 26), (-10, -152, 34), (-8, -144, 40), (-7, -132, 44)], 5)):  # fmt: skip
         k.at(0, 0, 0)
-        cable(k, [(40, -29.4, 26 + lift), (20, -29.6, 25 + lift), *end], 2.7 if len(end) == 7 and not lift else 3.1, "jacket", 10, 5)
+        cable(
+            k,
+            [(40, -29.4, 26 + lift), (20, -29.6, 25 + lift), *end],
+            2.7 if len(end) == 7 and not lift else 3.1,
+            "jacket",
+            10,
+            5,
+        )
     k.at(-14, -56, 24.4).box(14.6, 9, 7.4, "orange", floor=True, z=-3.9)
     k.at(-186.6, -66, 26).box(9, 14, 20, "latch", floor=True)
     k.at(-3.4, -82.4, 32).box(5, 66, 8.6, "socket", floor=True)

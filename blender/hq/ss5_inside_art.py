@@ -116,7 +116,14 @@ class Board:
         for s in (-1, 1):
             self.rect(x + s * ex, y + s * ey, 1.5 if along else w * 1.05, h * 1.05 if along else 1.5, fill=PAD)
         if frame:
-            self.rect(x, y, w + (2.4 if along else 1.2), h + (1.2 if along else 2.4), outline=mix(self.mask, SILK, 0.75), width=1)
+            self.rect(
+                x,
+                y,
+                w + (2.4 if along else 1.2),
+                h + (1.2 if along else 2.4),
+                outline=mix(self.mask, SILK, 0.75),
+                width=1,
+            )
 
 
 def mainboard():
@@ -255,7 +262,11 @@ def scsi():
     for v0, v1, u0, u1 in ((87, 94, 8, 78), (68, 73, 6, 74), (32, 35, 2, 70)):
         for i in range(9):
             v = v0 + (v1 - v0) * i / 9
-            b.d.line([(u0 * K + i * 6, v * K), (u1 * K - i * 9, v * K), (u1 * K - i * 9 + 40, v * K + 40)], fill=(70, 118, 66), width=2)
+            b.d.line(
+                [(u0 * K + i * 6, v * K), (u1 * K - i * 9, v * K), (u1 * K - i * 9 + 40, v * K + 40)],
+                fill=(70, 118, 66),
+                width=2,
+            )
     for n, q in t["chips"].items():
         b.chip(n, q, False)
     for i, (n, q) in enumerate(t["chips"].items()):
@@ -323,7 +334,9 @@ def liner(size=(870, 854), mm=(414.0, 406.0)):
     k = w / mm[0]
     r = random.Random(8)
     base = art.Image.new("L", (24, 24))  # long soft reflections, hardly any mottle
-    base.putdata([round(166 + 9 * ((x * 0.7 + y) % 24 - 12) / 12 + r.uniform(-2.5, 2.5)) for y in range(24) for x in range(24)])
+    base.putdata(
+        [round(166 + 9 * ((x * 0.7 + y) % 24 - 12) / 12 + r.uniform(-2.5, 2.5)) for y in range(24) for x in range(24)]
+    )
     g = base.resize((w, h), art.Image.BICUBIC)
     im = art.Image.merge("RGB", [g.point(lambda v, a=a: v + a) for a in (0, 3, 4)])
     d = art.ImageDraw.Draw(im)
@@ -355,7 +368,18 @@ def liner(size=(870, 854), mm=(414.0, 406.0)):
         d.rounded_rectangle(((x - 9) * k, (y - 8) * k, (x + 9) * k, (y + 8) * k), 2 * k, fill=lite)
         d.rectangle(((x - 6.4) * k, (y - 8) * k, (x + 6.4) * k, (y + 4.6) * k), fill=(122, 128, 132))
         d.ellipse(((x - 1.4) * k, (y - 4) * k, (x + 1.4) * k, (y - 1.2) * k), fill=(82, 88, 92))
-    for x, y in ((40, 48), (207, 48), (374, 48), (40, 170), (374, 170), (120, 250), (300, 262), (40, 356), (207, 350), (374, 356)):
+    for x, y in (
+        (40, 48),
+        (207, 48),
+        (374, 48),
+        (40, 170),
+        (374, 170),
+        (120, 250),
+        (300, 262),
+        (40, 356),
+        (207, 350),
+        (374, 356),
+    ):
         for q, c in ((5.4, (206, 206, 200)), (3.4, (150, 152, 150)), (1.5, (60, 62, 64))):
             d.ellipse(((x - q) * k, (y - q) * k, (x + q) * k, (y + q) * k), fill=c)
     lab = art.Image.new("RGB", (round(58 * k), round(26 * k)), (226, 226, 224))
@@ -424,7 +448,9 @@ def top(w, h, rows, turn, kind, k=13):
     for i, s in enumerate(rows):
         big = i == 0 and s in ("LSI", "Bt", "Q", "CRYSTAL", "LSI LOGIC", "LEVEL ONE")
         px = min(step * (1.55 if big else 0.86), th * 0.3)
-        spec = "Times New Roman:bold" if s in ("LSI", "Bt", "LSI LOGIC", "Q") else "Helvetica:bold" if big else "Helvetica"
+        spec = (
+            "Times New Roman:bold" if s in ("LSI", "Bt", "LSI LOGIC", "Q") else "Helvetica:bold" if big else "Helvetica"
+        )
         f = art.font(spec, px)
         if f.getlength(s) > tw * 0.8:
             px *= tw * 0.8 / f.getlength(s)
@@ -432,7 +458,11 @@ def top(w, h, rows, turn, kind, k=13):
         q.text((tw * 0.12, y), s, font=f, fill=(*ink, 255))
         if s == "LSI":
             e = px * 0.12
-            q.rectangle((tw * 0.12 - e, y, tw * 0.12 + f.getlength(s) + e, y + px * 1.18), outline=(*ink, 255), width=max(2, round(px * 0.07)))
+            q.rectangle(
+                (tw * 0.12 - e, y, tw * 0.12 + f.getlength(s) + e, y + px * 1.18),
+                outline=(*ink, 255),
+                width=max(2, round(px * 0.07)),
+            )
         if s == "CRYSTAL":  # the name is cut by fine lines
             for j in range(5):
                 yy = y + px * (0.3 + j * 0.17)
@@ -461,7 +491,10 @@ def disc(d_mm=37.6, k=14):
         t = art.text(s, spec, px, ink, 1)
         im.paste(t, (round((n - t.width) / 2), round(y * n)), t)
 
-    a, b = art.text("micro", "Helvetica:italic", n * 0.085, ink, 1), art.text("SPARC II", "Helvetica:bold", n * 0.085, ink, 1)
+    a, b = (
+        art.text("micro", "Helvetica:italic", n * 0.085, ink, 1),
+        art.text("SPARC II", "Helvetica:bold", n * 0.085, ink, 1),
+    )
     x = (n - a.width - b.width) / 2
     im.paste(a, (round(x), round(0.17 * n)), a)
     im.paste(b, (round(x + a.width), round(0.17 * n)), b)
@@ -510,7 +543,11 @@ def approvals(im, x, y, s, ink):
     lines(im, x + s * 1.85, y + s * 0.26, ["SA"], s * 0.46, ink, spec="Helvetica:bold")
     d.ellipse((x + s * 3.2, y - s * 0.1, x + s * 4.4, y + s * 1.1), outline=ink, width=max(2, round(s * 0.06)))
     c = (x + s * 3.8, y + s * 0.5)
-    d.polygon([(c[0], c[1] - s * 0.4), (c[0] + s * 0.36, c[1] + s * 0.26), (c[0] - s * 0.36, c[1] + s * 0.26)], outline=ink, width=max(2, round(s * 0.08)))
+    d.polygon(
+        [(c[0], c[1] - s * 0.4), (c[0] + s * 0.36, c[1] + s * 0.26), (c[0] - s * 0.36, c[1] + s * 0.26)],
+        outline=ink,
+        width=max(2, round(s * 0.08)),
+    )
 
 
 CAUTION = (  # English as on the label (wRVXdr3ESqc 09m05s); the other two are half hidden there, wording estimated
@@ -525,9 +562,38 @@ def psu_labels(put):
     im, d = sheet(83, 37)
     g = sun_mark.brand(70, ink, sub=False)
     im.paste(g, (20, 20), g)
-    lines(im, 20, 118, ["P/N : 300-1279-01   REV. B", "INPUT : 100-240V~", "           6.6A  47-63Hz", "OUTPUT : +5V  25A", "              +12V  2.3A (MAX 4A)", "              -12V  0.25A", "OUTLET : 100-240V~  4A 47-63Hz"], 22, ink)
+    lines(
+        im,
+        20,
+        118,
+        [
+            "P/N : 300-1279-01   REV. B",
+            "INPUT : 100-240V~",
+            "           6.6A  47-63Hz",
+            "OUTPUT : +5V  25A",
+            "              +12V  2.3A (MAX 4A)",
+            "              -12V  0.25A",
+            "OUTLET : 100-240V~  4A 47-63Hz",
+        ],
+        22,
+        ink,
+    )
     lines(im, 20, 330, ["TOTAL MAX OUTPUT : 150.2W"], 22, ink)
-    lines(im, 420, 118, ["POWER SUPPLY", "MODEL : PEX668-31   REV. BB", "NO : SEE BARCODE", "DATE : SEE BARCODE", "FACTORY ID : C", "MANUFACTURED IN TAIWAN"], 21, ink)
+    lines(
+        im,
+        420,
+        118,
+        [
+            "POWER SUPPLY",
+            "MODEL : PEX668-31   REV. BB",
+            "NO : SEE BARCODE",
+            "DATE : SEE BARCODE",
+            "FACTORY ID : C",
+            "MANUFACTURED IN TAIWAN",
+        ],
+        21,
+        ink,
+    )
     lines(im, 420, 316, ["FDK"], 40, ink, spec="Times New Roman:bold")
     lines(im, 525, 326, ["FDK CORPORATION"], 22, ink)
     approvals(im, 420, 30, 62, ink)
@@ -565,7 +631,9 @@ def cd_labels(put):
     im, d = sheet(41, 20, bg=(26, 26, 28))
     d.rectangle((0, 0, 409, 199), outline=(222, 190, 40), width=7)
     d.rectangle((36, 36, 374, 164), fill=(226, 196, 44))
-    lines(im, 52, 46, ["CLASS 1 LASER PRODUCT", "LASERSCHUTZKLASSE 1 PRODUKT", "TO EN60825"], 24, (30, 30, 30), 306, 1.5)
+    lines(
+        im, 52, 46, ["CLASS 1 LASER PRODUCT", "LASERSCHUTZKLASSE 1 PRODUKT", "TO EN60825"], 24, (30, 30, 30), 306, 1.5
+    )
     put("cd_laser", im)
     im, d = sheet(41, 44, bg=bg)
     for y in (6, 150):
@@ -622,7 +690,11 @@ def contacts(w, h, n, pitch, body, deep, metal=(120, 116, 100), k=11):
         x = (w / 2 + (i - (n - 1) / 2) * pitch) * k + (0 if n < 80 else (12 if i > 39 else -4))
         for s in (-1, 1):
             y = (h / 2 + s * deep * 0.27) * k
-            d.rectangle((x - 0.3 * pitch * k, y - deep * 0.2 * k, x + 0.3 * pitch * k, y + deep * 0.2 * k), fill=metal, outline=mix(body, (0, 0, 0), 0.7))
+            d.rectangle(
+                (x - 0.3 * pitch * k, y - deep * 0.2 * k, x + 0.3 * pitch * k, y + deep * 0.2 * k),
+                fill=metal,
+                outline=mix(body, (0, 0, 0), 0.7),
+            )
     d.rectangle((2 * k, h / 2 * k - 2, (w - 2) * k, h / 2 * k + 2), fill=(20, 20, 20))
     return im
 
@@ -646,7 +718,9 @@ def fan(k=11):
     for i in (0, n - 1):
         for j in (0, m - 1):
             d.rectangle((i * p * k, j * p * k, (i + 1) * p * k, (j + 1) * p * k), fill=bar)
-            d.ellipse(((i + 0.32) * p * k, (j + 0.32) * p * k, (i + 0.68) * p * k, (j + 0.68) * p * k), fill=(60, 62, 60))
+            d.ellipse(
+                ((i + 0.32) * p * k, (j + 0.32) * p * k, (i + 0.68) * p * k, (j + 0.68) * p * k), fill=(60, 62, 60)
+            )
     return im
 
 
@@ -677,16 +751,29 @@ def zinc(path, size=512):
     for p in pts:
         for ox in (-size, 0, size):
             for oy in (-size, 0, size):
-                q.setdefault((int((p[0] + ox) // cell), int((p[1] + oy) // cell)), []).append((p[0] + ox, p[1] + oy, p[2]))
+                q.setdefault((int((p[0] + ox) // cell), int((p[1] + oy) // cell)), []).append(
+                    (p[0] + ox, p[1] + oy, p[2])
+                )
     px = []
     for y in range(size):
         for x in range(size):
-            best = min((((a - x) ** 2 + ((b - y) * 1.5) ** 2, v) for i in (-2, -1, 0, 1, 2) for j in (-2, -1, 0, 1, 2)
-                        for a, b, v in q.get((x // cell + i, y // cell + j), ())), default=(0, 0))
+            best = min(
+                (
+                    ((a - x) ** 2 + ((b - y) * 1.5) ** 2, v)
+                    for i in (-2, -1, 0, 1, 2)
+                    for j in (-2, -1, 0, 1, 2)
+                    for a, b, v in q.get((x // cell + i, y // cell + j), ())
+                ),
+                default=(0, 0),
+            )
             px.append(round(236 + best[1]))
     g = art.Image.new("L", (size, size))
     g.putdata(px)
-    g = g.filter(art.ImageFilter.GaussianBlur(0.8)) if hasattr(art, "ImageFilter") else g.resize((size // 2, size // 2), art.Image.BOX).resize((size, size), art.Image.BICUBIC)
+    g = (
+        g.filter(art.ImageFilter.GaussianBlur(0.8))
+        if hasattr(art, "ImageFilter")
+        else g.resize((size // 2, size // 2), art.Image.BOX).resize((size, size), art.Image.BICUBIC)
+    )
     art.Image.merge("RGB", (g.point(lambda v: v - 4), g, g.point(lambda v: v + 3))).save(path)
 
 
@@ -700,8 +787,17 @@ def artwork(a):
             if rows is None:  # yellow programme sticker
                 im = top(q[2], q[3], [], 0, kind)
                 d = art.ImageDraw.Draw(im)
-                d.rounded_rectangle((im.width * 0.14, im.height * 0.14, im.width * 0.86, im.height * 0.86), 14, fill=(226, 220, 150))
-                lines(im, im.width * 0.26, im.height * 0.24, [ref.replace("P", "U"), "997", "606"], im.height * 0.16, (70, 68, 50))
+                d.rounded_rectangle(
+                    (im.width * 0.14, im.height * 0.14, im.width * 0.86, im.height * 0.86), 14, fill=(226, 220, 150)
+                )
+                lines(
+                    im,
+                    im.width * 0.26,
+                    im.height * 0.24,
+                    [ref.replace("P", "U"), "997", "606"],
+                    im.height * 0.16,
+                    (70, 68, 50),
+                )
             else:
                 im = top(q[2], q[3], rows, turn, kind)
             pics.append((ref, im))

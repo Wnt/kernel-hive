@@ -32,9 +32,29 @@ def cords(m):
     ]  # fmt: skip
     # picture: 13W3 at both ends
     out += pt.dsub_plug(m, -203.2, 39, 331.5, 68, 16, 42, "putty", 47.04, 9)
-    out += [put(o, rot=(-3, 0, 0), about=(-94, 441, 276.5)) for o in pt.dsub_plug(m, -94, 276.5, 441, 68, 16, 42, "putty", 47.04, 9)]
-    out.append(geo.tube("vcable", [(-94, 497, 273.4), (-94, 512, 272), (-98, 540, 246), (-120, 548, 170), (-160, 512, 90),
-                                   (-194, 446, 50), (-203.2, 402, 39.6), (-203.2, 387, 39)], 4.4, m["putty"], 10, 5))
+    out += [
+        put(o, rot=(-3, 0, 0), about=(-94, 441, 276.5))
+        for o in pt.dsub_plug(m, -94, 276.5, 441, 68, 16, 42, "putty", 47.04, 9)
+    ]
+    out.append(
+        geo.tube(
+            "vcable",
+            [
+                (-94, 497, 273.4),
+                (-94, 512, 272),
+                (-98, 540, 246),
+                (-120, 548, 170),
+                (-160, 512, 90),
+                (-194, 446, 50),
+                (-203.2, 402, 39.6),
+                (-203.2, 387, 39),
+            ],
+            4.4,
+            m["putty"],
+            10,
+            5,
+        )
+    )
     # mains: the monitor is fed from the unit's outlet
     out.append(pt.iec_plug(m, 97.1, 50.2, 333.9, True))
     out.append(put(pt.iec_plug(m, -12, 273.5, 441), rot=(-3, 0, 0), about=(-12, 441, 273.5)))
