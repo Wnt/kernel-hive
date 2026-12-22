@@ -32,6 +32,7 @@ MACHINES = {
     "indy": ("indy", "indy"),
     "ultra20": ("machines", "ultra20"),
     "mac128k": ("mac", "mac128k"),
+    "c64": ("c64", "c64"),
 }
 
 

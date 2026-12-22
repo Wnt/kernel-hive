@@ -54,6 +54,10 @@ Shrink textures for the browser with
 | `<machine>.near.glb` | the machine in focus | 48 000 triangles, 30 draws, 2.9 MB with WebP textures |
 | `<machine>.far.glb` | everything further away | 462 triangles plus the 800 of the screen, 2 draws |
 
+The Commodore 64 set (`c64.py`, `commodore.py`, `c64_art.py`: computer, 1702, 1541) comes to
+46 000 triangles in 24 draws. Two things there are worth copying: `commodore.swatch()` merges all
+plain-coloured small parts into one material, and `HQ_PYTHON` names the Python that has Pillow.
+
 The `screen` mesh is exactly the picture area, curved like the tube, with 0..1 UVs in
 `TEXCOORD_0`, so a live texture goes straight on it. `tube_edge` is the unlit glass round it.
 
