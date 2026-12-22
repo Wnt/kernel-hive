@@ -5,6 +5,9 @@ import ports as pt
 import sun
 from commodore import swatch
 from machines import paint, place
+from ss5_inside import open_art, open_kit
+
+__all__ = ["art", "build", "open_art", "open_kit"]
 
 
 def art(a):
