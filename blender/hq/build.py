@@ -59,7 +59,7 @@ def main():
     groups = []
     doors = kit.get("panels", {})  # what opens: see panels.py
     panels.check_bays(kit)
-    tube = [p for parts in kit["groups"].values() for p in parts if p.name.startswith("tube_edge")]
+    tube = [p for parts in [*kit["groups"].values(), *(d["parts"] for d in doors.values())] for p in parts if p.name.startswith("tube_edge")]
     if tube:  # unlit border of a picture tube, the same surface as the picture
         geo.one_surface([kit["glass"], *tube])
         border = tube[0].copy()

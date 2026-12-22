@@ -54,7 +54,7 @@ def materials(a):
         "smoke": pl.material("smoke", "#101012", 0.08),
         "cord": pl.material("cord", "#c4c5c4", 0.45),
         "screen": pl.material("screen", "#1a2420", 0.1),
-        "tube": pl.material("tube", "#444745", 0.1),
+        "tube": pl.material("tube", "#343a38", 0.1),
     }
     p = m["smoke"].node_tree.nodes["Principled BSDF"]
     p.inputs["Alpha"].default_value = 0.6
@@ -90,17 +90,17 @@ def build(a, arts):
     system.append(rod)
     deck = [case.deck(o) for o in [*dk.keyboard(m, arts), *dk.cassette(m, arts)]]
     mon = [*case.cabinet(m), *case.bezel(m)]
-    glass, edge = geo.crt_glass(188, 139, 7, case.MF + 18.5, case.OPEN_Z - 1, (157, 104), m["screen"], m["tube"], 16)
-    mon += [edge, geo.prism("fill_tube", geo.rrect(200, 150, 14, 3, 0, 280), "y", case.MF + 24, case.MF + 25, m["void"])]
+    glass, edge = geo.crt_face(188, 139, case.GLASS["radius"], case.GLASS["apex"], case.GLASS["cz"], (156, 106), m["screen"], m["tube"], 12, corner=0)
+    mon += [geo.prism("fill_tube", geo.rrect(200, 150, 14, 3, 0, 280), "y", case.MF + 29, case.MF + 30, m["void"])]
     back = case.rear_panel(m, arts)
     grommet, wire = rear.cord(m)
     system += grommet[:1]
     cables = [grommet[1], *wire]
-    sets = (lid, system, deck, mon, back, cables, [glass])
+    sets = (lid, system, deck, mon, back, cables, [glass, edge])
     for s in sets:
         case.desk(s)
         if s is not cables:
-            solid, sw = [o for o in s if o is not glass], {k: tuple(v) for k, v in arts["swatch"].items()}
+            solid, sw = [o for o in s if o not in (glass, edge)], {k: tuple(v) for k, v in arts["swatch"].items()}
             inner = ("void", "dark", "pcb", "gold")  # what lies in the shade behind openings must not shine
             commodore.swatch(solid, {k: v for k, v in sw.items() if k in inner}, m["deep"])
             commodore.swatch(solid, {k: v for k, v in sw.items() if k not in inner}, m["plate"])
@@ -116,7 +116,7 @@ def build(a, arts):
         for s in (-1, 1):
             out.append(geo.prism("f", [(s * case.lean(z), z) for z in (57.2, 156)] + [(s * 176, 156), (s * 190, 57.2)], "y", 470, 476.4, mat))
         L = [case.trap(t, d, r, 1, y) for t, d, r, y in ((1, 0, 3, case.MR), (0, 0, 3, case.MF), (0, 4.6, 3, case.MF), (0, 4.6, 3, case.MF + 2))]
-        out.append(geo.loft("f", L, mat))
+        out += [geo.loft("f", L, mat, True, False), case.far_mask(mat)]
         out.append(geo.box("f", (230, 129, 26), (0, 300.5, 158), mat, 0))
         c = geo.loft("f", [[(-187, -v, -1), (-57, -v, -1), (-59, -v, h), (-185, -v, h)] for v, h in ((19, 1.2), (108, 14.5), (166, 12), (167, 5))], mat)
         out.append(case.deck(c))
@@ -128,17 +128,21 @@ def build(a, arts):
         out.append(geo.tube("f", [(-116, 474, 25), (-112, 508, -4), (-82, 556, -9), (-20, 584, -9), (40, 610, -9), (98, 563, -9), (40, 515, -9), (-18, 555, -9), (40, 611, -3), (-40, 612, 4)], 3.6, mat, 5, 2))
         return case.desk(out)
 
+    # build.py finds the border of the tube in `groups` (near and far); only the case that opens has it on its panel
+    opens = "--case" in sys.argv
+    if opens:
+        geo.one_surface([glass, edge])
     turn = {"pivot": HINGE, "axis": (1, 0, 0), "deg": -OPEN, "order": 1}
     r = math.radians(OPEN)
     kit = {
-        "groups": {"system": system, "deck": [], "monitor": [], "cables": cables},
+        "groups": {"system": system, "deck": [], "monitor": [] if opens else [edge], "cables": cables},
         "glass": glass, "ground": paint(m["paint"]), "far": far, "noao": ("cables",),
         "ao_size": {"system": (2048, 2048), "deck": (1024, 1024), "monitor": (1024, 1024)},
         "planar": {"deck": ("key",)},
         "panels": {
             "panel_cover": {"of": "system", "parts": lid, **turn},
             "panel_deck": {"of": "deck", "parts": deck, **turn},
-            "panel_monitor": {"of": "monitor", "parts": mon, **turn},
+            "panel_monitor": {"of": "monitor", "parts": [*mon, edge] if opens else mon, **turn},
             "panel_monback": {"of": "monitor", "parts": back, **turn, "move": (0, 140 * math.cos(r), -140 * math.sin(r))},
         },
         "bays": {
@@ -147,7 +151,7 @@ def build(a, arts):
             "monitor": ((-100, 255 + case.Y0, 186 + case.FEET), (100, 425 + case.Y0, 335 + case.FEET)),
         },
     }  # fmt: skip
-    if "--case" in sys.argv:  # the picture belongs to a panel too: let it ride with the monitor
+    if opens:  # the picture belongs to a panel too: let it ride with the monitor
         glass.data.transform(Matrix.Translation(-Vector(HINGE)))
         glass.location = HINGE
         glass["group"], glass["order"], glass["deg"] = "monitor", 1, float(-OPEN)

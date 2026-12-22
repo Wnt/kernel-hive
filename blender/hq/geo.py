@@ -413,7 +413,11 @@ def crt_face(w, h, radius, apex, cz, raster, screen_mat, edge_mat, n=14, vert=1.
     def mesh(name, mat, grid, closed):
         bm = bmesh.new()
         lay = bm.loops.layers.uv.new("art")
+        home = None if flat else bm.verts.layers.float_vector.new("home")  # before the vertices: a new layer moves them
         vs = [[bm.verts.new(at(*p)) for p in row] for row in grid]
+        if not flat:  # for one_surface
+            for v in bm.verts:
+                v[home] = v.co - Vector((0, 0, cz))
         for a, b in zip(vs, vs[1:], strict=False):
             for i in range(len(a) - (not closed)):
                 k = (i + 1) % len(a)
@@ -429,6 +433,8 @@ def crt_face(w, h, radius, apex, cz, raster, screen_mat, edge_mat, n=14, vert=1.
         ob = bpy.data.objects.new(name, me)
         bpy.context.collection.objects.link(ob)
         me.materials.append(mat)
+        if not flat:
+            me["radius"], me["vert"] = float(radius), float(vert)
         return ob
 
     if flat:
@@ -441,14 +447,23 @@ def crt_face(w, h, radius, apex, cz, raster, screen_mat, edge_mat, n=14, vert=1.
 
 
 def one_surface(obs):
-    """Common normals where the meshes meet, so that a reflection runs across the seam. Call it when they are in place."""
-    sums = {}
-    key = lambda v: tuple(round(c, 2) for c in v.co)  # noqa: E731
-    for ob in obs:
-        for p in ob.data.polygons:
-            for i in p.vertices:
-                k = key(ob.data.vertices[i])
-                sums[k] = sums.get(k, Vector()) + p.normal * p.area
+    """Normals of the tube's true curve on both meshes, so that a reflection runs across their seam. Call it when they are in place:
+    where each vertex was made ("home") and lies now tells how the tube has been turned."""
+
+    def frame(p, i, j, k):
+        x = (p[j] - p[i]).normalized()
+        z = x.cross(p[k] - p[i]).normalized()
+        return Matrix((x, z.cross(x), z)).transposed()
+
     for ob in obs:
         me = ob.data
-        me.normals_split_custom_set([sums[key(me.vertices[lp.vertex_index])].normalized() for lp in me.loops])
+        if "home" not in me.attributes:
+            continue
+        home = [Vector(d.vector) for d in me.attributes["home"].data]
+        now = [v.co.copy() for v in me.vertices]
+        j = max(range(len(home)), key=lambda n: (home[n] - home[0]).length)
+        k = max(range(len(home)), key=lambda n: (home[j] - home[0]).cross(home[n] - home[0]).length)
+        turn = frame(now, 0, j, k) @ frame(home, 0, j, k).transposed()
+        nor = [(turn @ Vector((p.x / me["radius"], -1, p.z * me["vert"] / me["radius"]))).normalized() for p in home]
+        me.normals_split_custom_set([nor[lp.vertex_index] for lp in me.loops])
+        me.attributes.remove(me.attributes["home"])

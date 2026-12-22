@@ -247,6 +247,7 @@ def cabinet(m):
 
 
 OPEN_W, OPEN_H, OPEN_Z = 180.0, 131.0, 280.0
+GLASS = {"radius": 500.0, "apex": MF + 10.7, "cz": OPEN_Z - 1}  # fitted to the lit picture in A/01 and A/02
 
 
 def bezel(m):
@@ -262,9 +263,25 @@ def bezel(m):
     a = geo.loft("mask", [trap(0, 4.7, 4, 3, y), trap(0, 4.7, 4, 3, y + 2.5)], m["bezel"])
     geo.cut(a, [geo.loft("c", [ring(9.5, -4), ring(9.5, 8)], None)])
     prof = [(9.9, 2.4), (9.9, 0.1), (8.4, -0.5), (6.6, -1.7), (4.8, -2.2), (3.0, -1.8), (1.6, -0.4), (0.9, 1.6),
-            (0.5, 4.6), (-0.9, 5.1), (-1.2, 7.6), (-2.5, 8.1), (-3.0, 20.0)]  # fmt: skip
-    lip = geo.loft("lip", [ring(g, d) for g, d in prof], m["bezel"], False, False)
+            (0.5, 4.6), (-0.9, 5.1), (-1.2, 7.6), (-2.5, 8.1)]  # fmt: skip
+    loops = [ring(g, d) for g, d in prof]
+    # the plain wall runs back until it is just through the curved glass, all the way round
+    loops.append([Vector((p[0], geo.tube_y(p[0], p[2], GLASS["cz"], GLASS["apex"], GLASS["radius"]) + 1.5, p[2])) for p in ring(-3.0, 0)])
+    lip = geo.loft("lip", loops, m["bezel"], False, False)
     return [a, lip]
+
+
+def far_mask(mat):
+    """Low mask of the far version: open in the middle, so that the curved glass is seen in it."""
+    from commodore import bowed
+
+    turn = lambda p: math.atan2(p[2] - OPEN_Z, p[0])  # noqa: E731
+    y = MF + 2
+    hole = sorted((Vector(p) for p in bowed(OPEN_W - 5, OPEN_H - 5, 6, y, OPEN_Z, 5.6, 2, 1)), key=turn)
+    edge = [Vector(p) for p in trap(0, 4.6, 3, 1, y)]
+    edge = sorted([*edge, *((a + b) / 2 for a, b in zip(edge, edge[1:] + edge[:1], strict=True) if (a - b).length > 20)], key=turn)
+    deep = [Vector((p.x, geo.tube_y(p.x, p.z, GLASS["cz"], GLASS["apex"], GLASS["radius"]) + 1.5, p.z)) for p in hole]
+    return geo.loft("f", [edge, hole, deep], mat, False, False)
 
 
 def rear_panel(m, arts):
