@@ -1,0 +1,214 @@
+{
+ "name": "Xerox 6085 / 1186",
+ "screen": "blender/hq/machines/xdr6085_screen.webp",
+ "views": {
+  "yleis": [[-0.75, 0.9, 1.25], [0.03, 0.19, -0.06], 33, 1500, 1100],
+  "edesta": [[0.06, 0.33, 2.0], [0.06, 0.235, -0.0], 28, 1500, 900],
+  "kylki": [[2.3, 0.3, -0.1], [0.0, 0.24, -0.1], 22, 1400, 900],
+  "kylkivas": [[-2.1, 0.33, -0.1], [0.0, 0.24, -0.06], 22, 1400, 900],
+  "takaa": [[0.08, 0.38, -2.1], [0.08, 0.23, -0.0], 28, 1500, 900],
+  "takamatala": [[0.9, 0.25, -1.2], [0.08, 0.2, -0.15], 34, 1500, 1000],
+  "ylh": [[0.06, 2.3, -0.04], [0.06, 0.0, -0.05], 28, 1300, 1100],
+  "ref_koko": [[-0.0918, 0.8286, 1.1947], [-0.0195, 0.219, 0.0485], 34.0, 1284, 1080],
+  "ref_naytto": [[-0.0918, 0.8286, 1.1947], [-0.115, 0.285, 0.02], 21, 1300, 1158],
+  "ref_edusta": [[0.1475, 0.76, 0.398], [0.2955, 0.47, -0.1113], 32, 1500, 1000, ["monitor", "desk"]],
+  "ref_jalusta": [[0.127, 0.62, 0.5311], [0.2997, 0.09, -0.0917], 24, 1400, 1100, ["monitor", "desk", "cables"]],
+  "ref_takaa": [[0.2465, 0.626, -0.7649], [0.2929, 0.33, -0.3444], 38, 1100, 1416, ["monitor", "desk", "cables"]],
+  "ref_nappaimisto": [[-0.19, 0.9, 0.26], [-0.19, 0.02, 0.204], 17, 1700, 760],
+  "ref_jalka": [[-0.0879, 0.33, 0.3639], [-0.125, 0.095, -0.0044], 48, 1280, 960],
+  "ref_kilpi": [[0.205, 0.33, -0.5843], [0.2374, 0.295, -0.3363], 38, 1310, 973, ["monitor", "desk", "cables"]],
+  "ruutu": [[-0.6538, 0.42, 0.6682], [-0.1113, 0.265, 0.0241], 34, 1300, 1000],
+  "ruutumatala": [[-0.2848, 0.08, 0.4798], [-0.1125, 0.27, 0.0142], 45, 1300, 1000, ["desk"]],
+  "ruutusivu": [[-0.551, 0.27, 0.2115], [-0.1132, 0.265, 0.0092], 40, 1300, 1000],
+  "naytto_kulma": [[-0.4145, 0.2, 0.2545], [-0.3146, 0.095, 0.0501], 34, 1200, 900, ["desk"]],
+  "nayttotaka": [[0.1859, 0.56, -0.9617], [-0.1354, 0.26, -0.1644], 32, 1300, 1000, ["system", "cables"]],
+  "nayttosivu": [[1.1591, 0.3, -0.2899], [-0.1303, 0.25, -0.1247], 24, 1300, 1000, ["system", "cables"]],
+  "kirkkaus": [[0.3216, 0.19, 0.019], [0.1204, 0.16, -0.0409], 30, 1100, 900, ["system", "cables"]],
+  "ritila": [[-0.0822, 0.42, -0.6148], [-0.1372, 0.26, -0.3355], 45, 1300, 1000, ["system"]],
+  "kaapelit": [[-0.0003, 0.17, -0.6051], [-0.1583, 0.12, -0.3429], 38, 1300, 900, ["system"]],
+  "din": [[0.2275, 0.12, 0.0714], [0.0435, 0.025, -0.0663], 30, 1200, 900, ["system"]],
+  "kytkin": [[0.2432, 0.56, 0.1258], [0.2464, 0.505, -0.0455], 30, 1100, 1100, ["monitor", "desk", "cables"]],
+  "logo_edessa": [[0.2581, 0.5234, 0.0739], [0.2449, 0.5234, -0.0454], 16, 1500, 620, ["monitor", "desk", "cables"]],
+  "katto": [[0.0775, 0.76, 0.1743], [0.2997, 0.51, -0.1822], 34, 1300, 900, ["monitor", "desk", "cables"]],
+  "olka": [[0.0036, 0.56, 0.1422], [0.1953, 0.48, -0.0801], 30, 1200, 900, ["monitor", "desk", "cables"]],
+  "helma": [[-0.0859, 0.19, 0.1521], [0.1782, 0.03, -0.0984], 30, 1300, 800, ["monitor", "desk", "cables"]],
+  "kisko": [[0.3601, 0.17, 0.3645], [0.314, 0.03, -0.053], 36, 1500, 700, ["monitor", "desk", "cables"]],
+  "kylkikansi": [[-0.9946, 0.3, -0.0594], [0.2975, 0.265, -0.2021], 26, 1100, 1100, ["monitor", "desk", "cables"]],
+  "taka": [[0.1494, 0.3, -1.5439], [0.2811, 0.265, -0.3512], 22, 1000, 1200, ["monitor", "desk", "cables"]],
+  "taka1": [[0.3458, 0.47, -0.5394], [0.3565, 0.46, -0.3515], 34, 1200, 900, ["monitor", "desk", "cables"]],
+  "c4yla": [[0.2613, 0.42, -0.5301], [0.2939, 0.42, -0.3446], 40, 1000, 1200, ["monitor", "desk", "cables"]],
+  "c4ala": [[0.2713, 0.16, -0.5312], [0.3018, 0.155, -0.3454], 40, 1000, 1200, ["monitor", "desk", "cables"]],
+  "keybd": [[0.2679, 0.3, -0.4705], [0.2929, 0.292, -0.3444], 32, 1100, 900, ["monitor", "desk", "cables"]],
+  "enet": [[0.2679, 0.455, -0.4705], [0.2929, 0.448, -0.3444], 34, 1100, 900, ["monitor", "desk", "cables"]],
+  "kortitlab": [[0.3072, 0.25, -0.5251], [0.3237, 0.247, -0.3478], 40, 1300, 600, ["monitor", "desk", "cables"]],
+  "taka_ritila": [[0.2128, 0.47, -0.6052], [0.2065, 0.45, -0.343], 36, 1100, 1100, ["monitor", "desk", "cables"]],
+  "lovi": [[0.2868, 0.21, -0.5732], [0.2314, 0.15, -0.3457], 34, 1100, 1000, ["monitor", "desk", "cables"]],
+  "pidike": [[0.2525, 0.11, -0.6096], [0.2811, 0.045, -0.3512], 34, 1500, 700, ["monitor", "desk", "cables"]],
+  "takajohdot": [[0.5487, 0.52, -0.9341], [0.2977, 0.26, -0.3832], 36, 1100, 1300, ["monitor", "desk"]],
+  "tulppa": [[0.5209, 0.47, -0.5487], [0.3805, 0.44, -0.3622], 30, 1000, 1000, ["monitor", "desk"]],
+  "virta": [[0.1929, 0.4, -0.603], [0.1984, 0.36, -0.2978], 40, 1000, 1400, ["monitor", "desk", "cables"]],
+  "nappivas": [[-0.35, 0.26, 0.42], [-0.33, 0.03, 0.22], 34, 1500, 900],
+  "nappioik": [[-0.04, 0.26, 0.42], [-0.06, 0.03, 0.22], 34, 1500, 900],
+  "nappikylki": [[0.71, 0.12, 0.205], [-0.19, 0.025, 0.205], 16, 1500, 600, ["system", "cables", "monitor"]],
+  "flista": [[-0.25, 0.26, 0.26], [-0.25, 0.035, 0.155], 40, 1600, 700, ["monitor", "cables"]],
+  "klogo": [[-0.035, 0.19, 0.24], [-0.035, 0.036, 0.159], 20, 1300, 600, ["monitor", "cables"]],
+  "ktaka": [[-0.49, 0.26, -0.3], [-0.19, 0.02, 0.12], 34, 1400, 800, ["monitor", "system"]],
+  "hiiri": [[0.0396, 0.17, 0.4054], [0.138, 0.014, 0.222], 34, 1200, 900],
+  "hiirisivu": [[0.4668, 0.04, 0.1917], [0.138, 0.014, 0.222], 20, 1200, 700],
+  "kierre": [[-0.44, 0.33, 0.26], [-0.13, 0.01, 0.075], 40, 1500, 900]
+ },
+ "page": {
+  "maker_year": "1985",
+  "intro": "Xerox's successor to the Star, sold as the 6085 for office work and as the 1186 for Lisp, with its 19-inch display and two-button optical mouse.",
+  "dims": [
+   [
+    "Processor",
+    "241 mm wide on a 297 mm base, 533 mm high, 317 mm deep, from the 1988 service manual. The front, the top and the card plates at the rear are measured from photos. The clamp at the foot of the rear, the tabs of the rear cover and the places of the power sockets come from the manual's drawings."
+   ],
+   [
+    "Display",
+    "482 x 471 x 408 mm, the 19-inch model of the service manual, confirmed by measuring the main photo. The curve of the glass, radius about 1050 mm, comes from the same photo. No photo shows its rear, so that is an estimate after a drawing of the 15-inch model."
+   ],
+   [
+    "Keyboard",
+    "483 x 190 x 32 mm, tipped up 11 degrees on its feet. Keys and wording are those of the 1186."
+   ],
+   [
+    "Mouse",
+    "57 x 95 x 32 mm, from the service manual, on a letter-size sheet of dots that its optical sensor reads."
+   ],
+   [
+    "Left out",
+    "The floppy and tape units that could stand on the processor. They were an option, and the machine in the photo has none."
+   ],
+   [
+    "Screen picture",
+    "A still from the museum's own machine, without the frame of the emulator: 1152 x 861 dots, as on the real display"
+   ]
+  ],
+  "cams": [
+   [
+    "Overview",
+    [
+     -0.75,
+     0.9,
+     1.25
+    ],
+    [
+     0.03,
+     0.19,
+     -0.06
+    ]
+   ],
+   [
+    "As in the photo",
+    [
+     -0.0918,
+     0.8286,
+     1.1947
+    ],
+    [
+     -0.0195,
+     0.219,
+     0.0485
+    ]
+   ],
+   [
+    "Front",
+    [
+     0.06,
+     0.33,
+     2.0
+    ],
+    [
+     0.06,
+     0.235,
+     -0.0
+    ]
+   ],
+   [
+    "Screen",
+    [
+     -0.6538,
+     0.42,
+     0.6682
+    ],
+    [
+     -0.1113,
+     0.265,
+     0.0241
+    ]
+   ],
+   [
+    "Power switch",
+    [
+     0.2432,
+     0.56,
+     0.1258
+    ],
+    [
+     0.2464,
+     0.505,
+     -0.0455
+    ]
+   ],
+   [
+    "Keyboard",
+    [
+     -0.19,
+     0.42,
+     0.63
+    ],
+    [
+     -0.19,
+     0.03,
+     0.21
+    ]
+   ],
+   [
+    "Mouse",
+    [
+     0.0396,
+     0.17,
+     0.4054
+    ],
+    [
+     0.138,
+     0.014,
+     0.222
+    ]
+   ],
+   [
+    "Rear",
+    [
+     0.08,
+     0.38,
+     -2.1
+    ],
+    [
+     0.08,
+     0.23,
+     -0.0
+    ]
+   ],
+   [
+    "Connectors",
+    [
+     0.3565,
+     0.48,
+     -0.7619
+    ],
+    [
+     0.3021,
+     0.29,
+     -0.3434
+    ]
+   ]
+  ],
+  "photo": {
+   "file": "spa/public/posters/daybreak/gallery/01-xeroxworkstation.webp",
+   "alt": "Xerox 1186 workstation with its display, keyboard, mouse and black processor on a table",
+   "cap": "Photo: William Ward, <a href=\"https://commons.wikimedia.org/wiki/File:XeroxWorkstation.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by/2.0\">CC BY 2.0</a>."
+  }
+ }
+}

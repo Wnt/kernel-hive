@@ -1,0 +1,512 @@
+{
+ "name": "SGI Indy",
+ "screen": "spa/public/posters/irix/desktop.webp",
+ "views": {
+  "yleis": [
+   [
+    -0.24,
+    0.92,
+    1.42
+   ],
+   [
+    0.0,
+    0.21,
+    0
+   ]
+  ],
+  "edesta": [
+   [
+    -0.05,
+    0.33,
+    2.3
+   ],
+   [
+    -0.03,
+    0.25,
+    0
+   ],
+   18
+  ],
+  "viisto": [
+   [
+    -0.75,
+    0.5,
+    1.15
+   ],
+   [
+    -0.06,
+    0.22,
+    0
+   ],
+   29
+  ],
+  "yksikko": [
+   [
+    0.16,
+    0.36,
+    0.72
+   ],
+   [
+    -0.03,
+    0.04,
+    0.02
+   ],
+   27,
+   1500,
+   1000,
+   [
+    "keyboard",
+    "cables",
+    "mouse",
+    "monitor"
+   ]
+  ],
+  "etu": [
+   [
+    -0.06,
+    0.12,
+    0.9
+   ],
+   [
+    -0.06,
+    0.05,
+    0.083
+   ],
+   24,
+   1700,
+   560,
+   [
+    "keyboard",
+    "cables",
+    "mouse"
+   ]
+  ],
+  "nappaimisto": [
+   [
+    -0.07,
+    0.55,
+    0.32
+   ],
+   [
+    -0.07,
+    0.0,
+    0.215
+   ],
+   40,
+   1700,
+   900
+  ],
+  "takaa": [
+   [
+    -0.06,
+    0.28,
+    -1.15
+   ],
+   [
+    -0.06,
+    0.2,
+    0
+   ],
+   33
+  ],
+  "takapaneeli": [
+   [
+    -0.06,
+    0.2,
+    -0.85
+   ],
+   [
+    -0.06,
+    0.038,
+    -0.27
+   ],
+   21,
+   1900,
+   520,
+   [
+    "cables",
+    "monitor"
+   ]
+  ],
+  "kylki": [
+   [
+    0.85,
+    0.22,
+    -0.05
+   ],
+   [
+    0.14,
+    0.035,
+    -0.095
+   ],
+   20,
+   1700,
+   520,
+   [
+    "keyboard",
+    "cables",
+    "mouse",
+    "monitor"
+   ]
+  ],
+  "hiiri": [
+   [
+    0.1,
+    0.22,
+    0.5
+   ],
+   [
+    0.262,
+    0.02,
+    0.215
+   ],
+   26,
+   1100,
+   800
+  ],
+  "kamera": [
+   [
+    -0.15,
+    0.62,
+    0.42
+   ],
+   [
+    -0.06,
+    0.51,
+    -0.05
+   ],
+   30,
+   1200,
+   800
+  ],
+  "takaviisto": [
+   [
+    0.8,
+    0.6,
+    -1.0
+   ],
+   [
+    -0.06,
+    0.22,
+    -0.05
+   ],
+   29
+  ],
+  "kuva1": [
+   [
+    -0.12,
+    0.52,
+    1.75
+   ],
+   [
+    -0.03,
+    0.21,
+    0.0
+   ],
+   19,
+   1500,
+   1080
+  ],
+  "lahi": [
+   [
+    0.05,
+    0.13,
+    0.42
+   ],
+   [
+    0.07,
+    0.05,
+    0.08
+   ],
+   24,
+   1500,
+   800,
+   [
+    "keyboard",
+    "cables",
+    "mouse"
+   ]
+  ],
+  "nappilahi": [
+   [
+    -0.2,
+    0.24,
+    0.5
+   ],
+   [
+    -0.19,
+    0.03,
+    0.24
+   ],
+   24,
+   1500,
+   900
+  ],
+  "merkki": [
+   [
+    0.06,
+    0.1,
+    0.25
+   ],
+   [
+    0.045,
+    0.055,
+    0.08
+   ],
+   22,
+   1400,
+   700,
+   [
+    "keyboard",
+    "cables",
+    "mouse"
+   ]
+  ],
+  "leuka": [
+   [
+    -0.2,
+    0.15,
+    0.55
+   ],
+   [
+    -0.1,
+    0.13,
+    0.05
+   ],
+   22,
+   1700,
+   700,
+   [
+    "keyboard",
+    "mouse",
+    "cables"
+   ]
+  ],
+  "kameralahi": [
+   [
+    0.02,
+    0.6,
+    0.25
+   ],
+   [
+    -0.06,
+    0.55,
+    -0.04
+   ],
+   28,
+   1400,
+   800
+  ],
+  "hiiri2": [
+   [
+    0.26,
+    0.42,
+    0.33
+   ],
+   [
+    0.26,
+    0.0,
+    0.2
+   ],
+   14,
+   1000,
+   1000
+  ],
+  "takamatala": [
+   [
+    -0.7,
+    0.55,
+    -1.1
+   ],
+   [
+    0,
+    0.12,
+    -0.1
+   ]
+  ],
+  "ruutu": [
+   [
+    0.33,
+    0.56,
+    0.62
+   ],
+   [
+    -0.06,
+    0.335,
+    0.07
+   ],
+   36,
+   1400,
+   1100
+  ]
+ },
+ "page": {
+  "maker_year": "1993",
+  "intro": "Silicon Graphics' blue workstation with a 17-inch monitor and IndyCam.",
+  "dims": [
+   [
+    "System unit",
+    "406 × 356 × 76 mm, from SGI's 1994 product guide (rounded to inches). Front panel, seams, logos and rear ports measured from photos."
+   ],
+   [
+    "Ports",
+    "Positions and shapes measured from a photo of the back. Pin counts and spacing from the connector standards. The shape of the cable plugs is an estimate until a photo turns up."
+   ],
+   [
+    "Inside",
+    "Positions of the parts and chips measured from photos, their order from SGI's owner's guide. Board heights, the sides of the power supply and the undersides of the drives are estimates."
+   ],
+   [
+    "Monitor",
+    "399 × 409 × 450 mm, from the same guide. Shape of the back from a drawing in SGI's monitor guide. How the shell divides in depth and the depth of the stand are estimates."
+   ],
+   [
+    "Picture tube",
+    "The glass curves sideways only, as on a Trinitron tube, with a radius of 1300 mm: an estimate from photos taken at an angle."
+   ],
+   [
+    "Keyboard",
+    "466 × 207 mm, worked out from a photo with the 19.05 mm key pitch"
+   ],
+   [
+    "Mouse",
+    "63 × 112 mm, an estimate. Shape from photos of the real mouse"
+   ],
+   [
+    "IndyCam",
+    "Width 165 mm, an estimate. Shape from photos, with the shutter open."
+   ],
+   [
+    "Monitor rating plate",
+    "Text and layout are estimates; no readable photo was found"
+   ],
+   [
+    "Screen picture",
+    "A still from the museum's IRIX 6.5 machine"
+   ]
+  ],
+  "cams": [
+   [
+    "Overview",
+    [
+     -0.24,
+     0.92,
+     1.42
+    ],
+    [
+     0,
+     0.21,
+     0
+    ]
+   ],
+   [
+    "As in the photo",
+    [
+     -0.1,
+     0.44,
+     1.62
+    ],
+    [
+     0.0,
+     0.2,
+     0
+    ]
+   ],
+   [
+    "Three-quarter",
+    [
+     -0.75,
+     0.5,
+     1.15
+    ],
+    [
+     -0.06,
+     0.22,
+     0
+    ]
+   ],
+   [
+    "Front panel",
+    [
+     0.05,
+     0.14,
+     0.45
+    ],
+    [
+     0.04,
+     0.05,
+     0.08
+    ]
+   ],
+   [
+    "Keyboard",
+    [
+     -0.12,
+     0.42,
+     0.52
+    ],
+    [
+     -0.07,
+     0.02,
+     0.2
+    ]
+   ],
+   [
+    "Mouse",
+    [
+     0.12,
+     0.22,
+     0.5
+    ],
+    [
+     0.26,
+     0.02,
+     0.21
+    ]
+   ],
+   [
+    "Camera",
+    [
+     -0.15,
+     0.62,
+     0.42
+    ],
+    [
+     -0.06,
+     0.51,
+     -0.05
+    ]
+   ],
+   [
+    "Rear",
+    [
+     -0.06,
+     0.28,
+     -1.15
+    ],
+    [
+     -0.06,
+     0.2,
+     0
+    ]
+   ],
+   [
+    "Ports",
+    [
+     -0.1,
+     0.13,
+     -0.72
+    ],
+    [
+     -0.06,
+     0.05,
+     -0.27
+    ]
+   ]
+  ],
+  "photo": {
+   "file": "spa/public/posters/indyr4400/gallery/02-sgi-indy-crt-keyboard-mouse.webp",
+   "alt": "A real SGI Indy with its monitor, keyboard and mouse"
+  }
+ }
+}

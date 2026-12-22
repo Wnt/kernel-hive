@@ -1,0 +1,9 @@
+// node pack.mjs in.glb out.glb: WebP pictures, packed meshes; positions stay float so that node transforms do not change
+import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS,EXTMeshoptCompression} from '@gltf-transform/extensions';
+import {quantize,reorder,textureCompress,weld} from '@gltf-transform/functions';import {MeshoptDecoder,MeshoptEncoder} from 'meshoptimizer';import sharp from 'sharp';
+await MeshoptDecoder.ready;await MeshoptEncoder.ready;
+const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder,'meshopt.encoder':MeshoptEncoder});
+const d=await io.read(process.argv[2]);
+await d.transform(weld(),textureCompress({encoder:sharp,targetFormat:'webp',quality:85}),reorder({encoder:MeshoptEncoder}),quantize({pattern:/^(NORMAL|TEXCOORD_\d)$/,quantizeNormal:10,quantizeTexcoord:14}));
+d.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({method:EXTMeshoptCompression.EncoderMethod.QUANTIZE});
+await io.write(process.argv[3],d);

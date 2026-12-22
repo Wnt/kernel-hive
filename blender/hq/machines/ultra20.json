@@ -1,0 +1,250 @@
+{
+ "name": "Sun Ultra 20",
+ "screen": "spa/public/posters/solaris/desktop.webp",
+ "views": {
+  "yleis": [
+   [
+    0.45,
+    0.85,
+    1.6
+   ],
+   [
+    0,
+    0.2,
+    0
+   ]
+  ],
+  "takamatala": [
+   [
+    -0.7,
+    0.55,
+    -1.1
+   ],
+   [
+    0,
+    0.12,
+    -0.1
+   ]
+  ],
+  "edesta": [
+   [
+    0,
+    0.3,
+    2.2
+   ],
+   [
+    0,
+    0.22,
+    0
+   ],
+   22
+  ]
+ },
+ "page": {
+  "maker_year": "2005",
+  "intro": "Sun's Opteron workstation with a 24-inch monitor, Type 7 keyboard and mouse.",
+  "cams": [
+   [
+    "Overview",
+    [
+     0.55,
+     0.62,
+     1.75
+    ],
+    [
+     -0.02,
+     0.2,
+     0
+    ]
+   ],
+   [
+    "Straight on",
+    [
+     -0.02,
+     0.35,
+     2.0
+    ],
+    [
+     -0.02,
+     0.21,
+     0
+    ]
+   ],
+   [
+    "Front panel",
+    [
+     0.2,
+     0.4,
+     0.72
+    ],
+    [
+     0.29,
+     0.3,
+     0.1
+    ]
+   ],
+   [
+    "Side logo",
+    [
+     -0.35,
+     0.45,
+     0.95
+    ],
+    [
+     0.25,
+     0.22,
+     0
+    ]
+   ],
+   [
+    "Keyboard",
+    [
+     -0.15,
+     0.55,
+     0.72
+    ],
+    [
+     -0.15,
+     0.02,
+     0.22
+    ]
+   ],
+   [
+    "Mouse",
+    [
+     0.33,
+     0.2,
+     0.5
+    ],
+    [
+     0.172,
+     0.018,
+     0.256
+    ]
+   ],
+   [
+    "Back",
+    [
+     -0.5,
+     0.6,
+     -1.7
+    ],
+    [
+     0.02,
+     0.2,
+     0
+    ]
+   ],
+   [
+    "Rear ports",
+    [
+     0.5,
+     0.27,
+     -0.72
+    ],
+    [
+     0.33,
+     0.19,
+     -0.25
+    ]
+   ],
+   [
+    "Rear fan",
+    [
+     0.27,
+     0.27,
+     -0.72
+    ],
+    [
+     0.255,
+     0.26,
+     -0.25
+    ]
+   ],
+   [
+    "Power inlet",
+    [
+     0.36,
+     0.42,
+     -0.62
+    ],
+    [
+     0.3,
+     0.38,
+     -0.25
+    ]
+   ],
+   [
+    "Monitor stand",
+    [
+     -0.85,
+     0.42,
+     -0.9
+    ],
+    [
+     -0.128,
+     0.2,
+     -0.05
+    ]
+   ]
+  ],
+  "dims": [
+   [
+    "Tower",
+    "434 × 200 × 467 mm, from Sun's data sheet (2006). Front and rear measured from Sun's own product photos."
+   ],
+   [
+    "Rear ports",
+    "Positions, sizes and pin layout from Sun's rear photo and the connector standards. With a graphics card fitted, Sun's manual puts the monitor on the card's DVI port."
+   ],
+   [
+    "Logo",
+    "Traced outline of the real Sun mark, checked against the badge, rear panel and keyboard."
+   ],
+   [
+    "Inside",
+    "Motherboard layout, cables, drives and cooler measured from Sun's photo of the open machine; part numbers from the Sun System Handbook."
+   ],
+   [
+    "Graphics card",
+    "nVidia Quadro FX 1400, laid out from a photo of the card."
+   ],
+   [
+    "Monitor",
+    "Sun 24.1-inch LCD X7197A, 588 × 388 mm panel, from its user guide and Sun's front and rear pictures. It is on Sun's own list for the Ultra 20."
+   ],
+   [
+    "Keyboard and mouse",
+    "Type 7 in the UNIX layout, 494 × 154 mm; mouse 371-0788. Measured from photos."
+   ],
+   [
+    "Estimates",
+    "DVI plug: shape of the grip and thumbscrews; Monitor: its own ports, hidden under the rear cover, and the thickness of the feet; Mouse and keyboard: heights; Inside: depth of parts seen only from the side, solder sides of the boards, inner face of the side panel, small parts on the graphics card; Left out: power cords, serial numbers and network addresses"
+   ]
+  ],
+  "open": [
+   [
+    -0.85,
+    0.72,
+    1.05
+   ],
+   [
+    0.16,
+    0.2,
+    0
+   ]
+  ],
+  "apart": [
+   [
+    -1.28,
+    0.83,
+    1.5
+   ],
+   [
+    -0.02,
+    0.29,
+    0.04
+   ]
+  ]
+ }
+}

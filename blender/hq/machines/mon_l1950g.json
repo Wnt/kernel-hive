@@ -1,0 +1,158 @@
+{
+ "name": "HP L1950g monitor",
+ "part": true,
+ "screen": "spa/public/posters/qnx/desktop.webp",
+ "views": {
+  "yleis": [
+   [
+    -0.62,
+    0.62,
+    1.05
+   ],
+   [
+    0,
+    0.229,
+    0
+   ],
+   28,
+   1400,
+   1200
+  ],
+  "edesta": [
+   [
+    0,
+    0.229,
+    1.9
+   ],
+   [
+    0,
+    0.229,
+    0
+   ],
+   16,
+   1200,
+   1200
+  ],
+  "takaa": [
+   [
+    0.62,
+    0.55,
+    -1.05
+   ],
+   [
+    0,
+    0.229,
+    0
+   ],
+   28,
+   1400,
+   1200
+  ],
+  "kylki": [
+   [
+    1.9,
+    0.229,
+    0
+   ],
+   [
+    0,
+    0.229,
+    0
+   ],
+   16,
+   1200,
+   1200
+  ],
+  "ruutu": [
+   [
+    0.4,
+    0.409,
+    0.6
+   ],
+   [
+    0,
+    0.259,
+    0.046
+   ],
+   30,
+   1400,
+   1100
+  ]
+ },
+ "page": {
+  "maker_year": "HP, 2008",
+  "intro": "HP's 19-inch L1950g flat monitor, taken from the museum's dc5800 set as a stand-in monitor for the SIMATIC box computer.",
+  "dims": [
+   [
+    "Monitor",
+    "414 mm wide, foot 301 x 293 mm in HP's specification, stands 378 to 508 mm high, here 440 mm"
+   ],
+   [
+    "Panel",
+    "378 x 303 mm; the 16:9 picture fills its width, with black above and below"
+   ],
+   [
+    "Left out",
+    "The video and mains cords"
+   ]
+  ],
+  "cams": [
+   [
+    "Overview",
+    [
+     -0.62,
+     0.62,
+     1.05
+    ],
+    [
+     0,
+     0.229,
+     0
+    ],
+    28
+   ],
+   [
+    "Front",
+    [
+     0,
+     0.229,
+     1.9
+    ],
+    [
+     0,
+     0.229,
+     0
+    ],
+    16
+   ],
+   [
+    "Screen",
+    [
+     0.4,
+     0.409,
+     0.6
+    ],
+    [
+     0,
+     0.259,
+     0.046
+    ],
+    30
+   ],
+   [
+    "Rear",
+    [
+     0.62,
+     0.55,
+     -1.05
+    ],
+    [
+     0,
+     0.229,
+     0
+    ],
+    28
+   ]
+  ]
+ }
+}
