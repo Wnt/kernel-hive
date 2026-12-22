@@ -128,7 +128,7 @@ def slots():
     ob = next(o for o in root.children if o.name.split(".")[0] == "racks")
     me, mw = ob.data, ob.matrix_world.copy()
     back, f = mw.inverted(), pr.FACE
-    me.materials.append(pl.material("far_slot", "#7c7970", 1.0))
+    me.materials.append(pl.material("far_slot", "#4a4844", 1.0))
     void = {i for i, x in enumerate(me.materials) if "void" in x.name.split(".")}
     at = [mw @ v.co for v in me.vertices]
     for i, k in RL02:
