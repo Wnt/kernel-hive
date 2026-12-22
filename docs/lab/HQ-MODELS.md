@@ -78,7 +78,8 @@ A **unit** is one thing that opens: the computer, or a disk drive beside it. Eve
 
    `unit` gives the file name and, when it is not the machine itself, its own `machines/<unit>.py` with `open_art` and
    `open_kit`. `name` is the button. `views` are metres in the machine's own frame, from the step named by the key until the next
-   key; 0 and the last step are required.
+   key. Three are required: 0, the **open step** and the last step. The open step is the smallest key above 0: the step after which
+   one sees inside, like the C64's 2. The hall's opening stops there first.
 
 Rules for whoever shows it:
 
