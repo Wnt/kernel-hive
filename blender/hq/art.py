@@ -5,7 +5,10 @@ Pure Pillow, so it runs outside Blender: python3 blender/hq/art.py <outdir>.
 import subprocess
 from functools import lru_cache
 
-from PIL import Image, ImageDraw, ImageFont
+try:
+    from PIL import Image, ImageDraw, ImageFont
+except ImportError:  # inside a Blender without Pillow only the geometry stage runs
+    Image = ImageDraw = ImageFont = None
 
 
 @lru_cache(None)

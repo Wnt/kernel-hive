@@ -1,0 +1,378 @@
+"""Printed matter for the Commodore 64 set: badges, labels, key legends (Pillow only).
+
+Fonts, both SIL OFL and fetched from github.com/google/fonts, are looked up in $HQ_FONTS:
+Michroma.ttf (close to the Microgramma of the Commodore word mark) and
+BarlowSemi-Medium.ttf (close to the engraved gothic on the keycaps). Lato stands in.
+"""
+
+import math
+import os
+
+import art
+
+SILVER, WHITE = (222, 220, 214), (238, 236, 226)
+RAINBOW = ((222, 74, 58), (238, 160, 44), (236, 214, 60), (84, 178, 84), (62, 146, 212))
+CAP, FCAP = (50, 43, 36), (106, 101, 88)
+PPM = 9.0
+# plain small parts share the badge material and sample one flat patch each: fewer draws
+SWATCH = {"black": "#1f1f20", "dark": "#1c1917", "void": "#070707", "socket": "#2f2f31", "groove": "#8d8169",
+          "seam": "#3c352b", "monline": "#6f685d", "rib": "#8f8570", "monrib": "#8a8277", "yellow": "#c9a52c", "red": "#8c1d18", "white": "#d8d6cf",
+          "pcb": "#26402f", "gold": "#94865c", "cable": "#1d1d1e"}  # fmt: skip
+
+
+def face(name, px):
+    path = os.path.join(os.environ.get("HQ_FONTS", ""), name)
+    if os.path.exists(path):
+        return art.ImageFont.truetype(path, round(px))
+    return art.font("Lato:black" if name.startswith("Mich") else "Lato:medium", px)
+
+
+def chicken(d, x, y, s, ink):
+    """The C= emblem in an s-high box."""
+    r = s / 2
+    cx, cy = x + r, y + r
+    pts = [(cx + r * math.cos(a), cy + r * math.sin(a)) for a in _arc(78, 282)]
+    q = 0.52 * r
+    pts += [(cx + q * math.cos(a), cy + q * math.sin(a)) for a in reversed(_arc(66, 294))]
+    d.polygon(pts, fill=ink)
+    for f in (-1, 1):
+        d.polygon([(cx + 0.30 * r, cy + f * 0.05 * r), (cx + 0.30 * r, cy + f * 0.46 * r),
+                   (cx + 1.18 * r, cy + f * 0.46 * r), (cx + 0.80 * r, cy + f * 0.05 * r)], fill=ink)  # fmt: skip
+
+
+def _arc(a, b, n=40):
+    return [math.radians(a + (b - a) * i / n) for i in range(n + 1)]
+
+
+def word(d, x, y, w, s, ink, h, fat=0.045):
+    """Word mark squeezed to exactly w wide, h = font size, y = middle."""
+    f = face("Michroma.ttf", h)
+    st = max(1, round(h * fat))
+    x0, y0, x1, y1 = f.getbbox(s, stroke_width=st)
+    im = art.Image.new("L", (x1 - x0, y1 - y0), 0)
+    art.ImageDraw.Draw(im).text((-x0, -y0), s, font=f, fill=255, stroke_width=st, stroke_fill=255)
+    im = im.resize((round(w), im.height), art.Image.LANCZOS)
+    d._image.paste(ink, (round(x), round(y - im.height / 2)), im)
+
+
+def plate(w, h, bg, k=14, ss=2):
+    im = art.Image.new("RGB", (round(w * k) * ss, round(h * k) * ss), bg)
+    return im, art.ImageDraw.Draw(im), k * ss
+
+
+def done(im, ss=2):
+    return im.resize((im.width // ss, im.height // ss), art.Image.LANCZOS).convert("RGBA")
+
+
+def stripes(d, k, x0, x1, y0, y1):
+    p = (y1 - y0) / (len(RAINBOW) - 0.3)
+    for i, c in enumerate(RAINBOW):
+        d.rectangle((x0 * k, (y0 + i * p) * k, x1 * k, (y0 + (i + 0.7) * p) * k), fill=c)
+
+
+def badge64():
+    im, d, k = plate(109, 9.4, (84, 80, 74))
+    chicken(d, 5.2 * k, 1.5 * k, 6.4 * k, SILVER)
+    word(d, 14 * k, 4.7 * k, 43 * k, "commodore", SILVER, 6.2 * k)
+    stripes(d, k, 59, 87, 1.3, 8.2)
+    word(d, 89.5 * k, 4.7 * k, 13.5 * k, "64", SILVER, 7.2 * k)
+    return done(im)
+
+
+def badge_power():
+    im, d, k = plate(26, 9.4, (84, 80, 74))
+    word(d, 2.6 * k, 4.8 * k, 13.4 * k, "POWER", SILVER, 3.0 * k, 0.05)
+    return done(im)
+
+
+def badge1541():
+    im, d, k = plate(182, 18.5, (84, 74, 72), 8)
+    chicken(d, 6 * k, 4 * k, 10 * k, SILVER)
+    word(d, 19 * k, 9.6 * k, 43.5 * k, "commodore", SILVER, 7.4 * k, 0.035)
+    stripes(d, k, 67.5, 111, 1.6, 17.2)
+    word(d, 143 * k, 9.4 * k, 23 * k, "1541", SILVER, 9 * k, 0.05)
+    return done(im)
+
+
+def badge1702():
+    im, d, k = plate(115, 17.6, (92, 86, 76), 9)
+    chicken(d, 3.4 * k, 3.3 * k, 8.6 * k, SILVER)
+    word(d, 14.6 * k, 8.0 * k, 47.6 * k, "commodore", SILVER, 6.4 * k, 0.04)
+    stripes(d, k, 65.4, 88.4, 1.4, 15.8)
+    d.rectangle((91 * k, 0, 104.4 * k, 17.6 * k), fill=(14, 13, 13))
+    d.text((97.7 * k, 14.6 * k), "POWER", font=face("BarlowSemi-Medium.ttf", 2.9 * k), fill=WHITE, anchor="ms")
+    return done(im)
+
+
+def lines(rows, w, h, bg, ink, k=10, border=None):
+    """Small printed label: rows of (x_mm, baseline_mm, size_mm, text[, 'word'])."""
+    im, d, k = plate(w, h, bg, k)
+    if border:
+        d.rectangle((1.2 * k, 1.2 * k, (w - 1.2) * k, (h - 1.2) * k), outline=ink, width=round(border * k))
+    for x, y, s, t, *kind in rows:
+        if kind and kind[0] == "logo":
+            chicken(d, x * k, (y - s) * k, s * k, ink)
+            word(d, (x + s * 1.35) * k, (y - s * 0.46) * k, s * 5.6 * k, t, ink, s * 0.98 * k, 0.03)
+        else:
+            d.text((x * k, y * k), t, font=face("BarlowSemi-Medium.ttf", s * k), fill=ink, anchor="ls")
+    return done(im)
+
+
+def tag1702():
+    im, d, k = plate(60, 12.4, (255, 255, 255), 12)
+    word(d, 4.6 * k, 3.7 * k, 43 * k, "VIDEO MONITOR", (0, 0, 0), 3.5 * k, 0.05)
+    word(d, 4.6 * k, 8.8 * k, 35 * k, "MODEL  1702", (0, 0, 0), 3.5 * k, 0.05)
+    ink = art.Image.new("RGBA", done(im).size, (40, 36, 34, 0))
+    ink.putalpha(done(im).convert("L").point(lambda v: 255 - v))
+    return ink
+
+
+def jacks1702():
+    """Signal panel on the back of the 1702; y runs down from its upper edge."""
+    im, d, k = plate(62, 122, (17, 16, 16), 8)
+    ink, lw = (226, 226, 222), round(0.6 * k)
+
+    def text(x, y, s, size=4.6, gap=False):
+        f = face("BarlowSemi-Medium.ttf", size * k)
+        if gap:
+            w = d.textlength(s, font=f) / 2 + k
+            d.rectangle((x * k - w, (y - 3) * k, x * k + w, y * k), fill=(17, 16, 16))
+        d.text((x * k, y * k), s, font=f, fill=ink, anchor="ms", stroke_width=round(0.12 * k), stroke_fill=ink)
+
+    d.rectangle((3 * k, 11 * k, 59 * k, 33 * k), outline=ink, width=lw)
+    d.rectangle((3 * k, 43 * k, 59 * k, 71 * k), outline=ink, width=lw)
+    text(31, 12.7, "AUDIO", gap=True)
+    text(31, 44.7, "COMMODORE VIDEO", gap=True)
+    text(14, 55, "LUMA")
+    text(46, 55, "CHROMA")
+    text(31, 81, "SIGNAL SELECT")
+    text(14, 88, "FRONT")
+    text(48, 88, "REAR")
+    return done(im)
+
+
+def ink_only(s, h_mm, color, font="BarlowSemi-Medium.ttf", k=14):
+    f = face(font, h_mm * k)
+    x0, y0, x1, y1 = f.getbbox(s)
+    im = art.Image.new("RGBA", (x1 - x0 + 8, y1 - y0 + 8), (*color, 0))
+    art.ImageDraw.Draw(im).text((4 - x0, 4 - y0), s, font=f, fill=(*color, 255))
+    return im
+
+
+# --- PETSCII front legends: left = C= key, right = shift ---------------------
+
+
+def petscii(d, x, y, s, name, ink, bg, lw):
+    """One boxed 8x8 graphics character. y runs down."""
+
+    def r(x0, y0, x1, y1):
+        d.rectangle((x + x0 * s, y + y0 * s, x + x1 * s, y + y1 * s), fill=ink)
+
+    def ln(*p):
+        d.line([(x + a * s, y + b * s) for a, b in p], fill=ink, width=lw)
+
+    fills = {
+        "upper": [(0, 0, 1, .3)], "upper2": [(0, 0, 1, .2)], "lower4": [(0, .5, 1, 1)], "lower3": [(0, .62, 1, 1)],
+        "lower2": [(0, .75, 1, 1)], "left1": [(0, 0, .2, 1)], "left2": [(0, 0, .3, 1)], "left3": [(0, 0, .4, 1)],
+        "left4": [(0, 0, .5, 1)], "right2": [(.7, 0, 1, 1)], "right1": [(.85, 0, 1, 1)], "qlr": [(.5, .5, 1, 1)],
+        "qll": [(0, .5, .5, 1)], "qur": [(.5, 0, 1, .5)], "qul": [(0, 0, .5, .5)],
+        "qdiag": [(0, 0, .5, .5), (.5, .5, 1, 1)], "top1": [(0, 0, 1, .12)], "bot1": [(0, .88, 1, 1)],
+    }  # fmt: skip
+    strokes = {
+        "teeR": [((.5, 0), (.5, 1)), ((.5, .5), (1, .5))], "teeL": [((.5, 0), (.5, 1)), ((0, .5), (.5, .5))],
+        "teeU": [((0, .5), (1, .5)), ((.5, 0), (.5, .5))], "teeD": [((0, .5), (1, .5)), ((.5, .5), (.5, 1))],
+        "cSE": [((.5, 1), (.5, .5), (1, .5))], "cSW": [((.5, 1), (.5, .5), (0, .5))],
+        "cNE": [((.5, 0), (.5, .5), (1, .5))], "cNW": [((.5, 0), (.5, .5), (0, .5))],
+        "h": [((0, .5), (1, .5))], "h1": [((0, .3), (1, .3))], "h2": [((0, .7), (1, .7))], "v": [((.5, 0), (.5, 1))],
+        "v1": [((.35, 0), (.35, 1))], "v2": [((.65, 0), (.65, 1))], "x": [((0, 0), (1, 1)), ((0, 1), (1, 0))],
+        "up": [((0, 1), (1, 0))], "dn": [((0, 0), (1, 1))], "plus": [((0, .5), (1, .5)), ((.5, 0), (.5, 1))],
+    }  # fmt: skip
+    for q in fills.get(name, ()):
+        r(*q)
+    for q in strokes.get(name, ()):
+        ln(*q)
+    arcs = {"aSW": (0, 1), "aSE": (1, 1), "aNW": (0, 0), "aNE": (1, 0)}
+    if name in arcs:  # quarter circle centred on a corner
+        a, b = arcs[name]
+        q = 0.6
+        start = {(0, 1): -90, (1, 1): 180, (0, 0): 0, (1, 0): 90}[(a, b)]
+        d.arc((x + (a - q) * s, y + (b - q) * s, x + (a + q) * s, y + (b + q) * s), start, start + 90, ink, lw)
+    if name in ("chk", "chkL", "chkD"):
+        n = 8
+        for i in range(n):
+            for j in range(n):
+                if (i + j) % 2 and not (name == "chkL" and i >= n / 2) and not (name == "chkD" and j < n / 2):
+                    r(i / n, j / n, (i + 1) / n, (j + 1) / n)
+    if name in ("triLL", "triLR"):
+        a = [(0, 0), (1, 1), (0, 1)] if name == "triLL" else [(1, 0), (1, 1), (0, 1)]
+        d.polygon([(x + p * s, y + q * s) for p, q in a], fill=ink)
+    if name in ("disc", "ring", "spade", "heart", "diam", "club"):
+        r(0, 0, 1, 1)
+        el = [((.5, .5), .38)] if name in ("disc", "ring") else []
+        poly = []
+        if name == "heart":
+            el, poly = [((.33, .36), .2), ((.67, .36), .2)], [(.14, .43), (.86, .43), (.5, .88)]
+        if name == "spade":
+            el, poly = [((.33, .56), .19), ((.67, .56), .19)], [(.14, .5), (.86, .5), (.5, .1)]
+        if name == "club":
+            el = [((.5, .29), .18), ((.29, .57), .18), ((.71, .57), .18)]
+        if name == "diam":
+            poly = [(.5, .08), (.88, .5), (.5, .92), (.12, .5)]
+        for (a, b), q in el:
+            d.ellipse((x + (a - q) * s, y + (b - q) * s, x + (a + q) * s, y + (b + q) * s), fill=bg)
+        if poly:
+            d.polygon([(x + a * s, y + b * s) for a, b in poly], fill=bg)
+        if name in ("spade", "club"):
+            d.polygon([(x + a * s, y + b * s) for a, b in ((.5, .5), (.64, .9), (.36, .9))], fill=bg)
+        if name == "ring":
+            d.ellipse((x + .24 * s, y + .24 * s, x + .76 * s, y + .76 * s), fill=ink)
+    d.rectangle((x, y, x + s, y + s), outline=ink, width=lw)
+
+
+GFX = {
+    "Q": "teeR disc", "W": "teeL ring", "E": "teeU h1", "R": "teeD h2", "T": "top1 v1", "Y": "upper2 v2",
+    "U": "upper aSE", "I": "lower4 aSW", "O": "lower3 left1", "P": "lower2 right1", "@": "bot1 right1",
+    "*": "triLL h", "A": "cSE spade", "S": "cSW heart", "D": "qlr h1", "F": "qll h2", "G": "left1 v1",
+    "H": "left2 v2", "J": "left3 aNE", "K": "left4 aNW", "L": "right2 bot1", "Z": "cNE diam", "X": "cNW club",
+    "C": "qur h", "V": "qul x", "B": "qdiag v", "N": "right2 up", "M": "right1 dn", "+": "chk plus",
+    "-": "chkL v", "£": "chkD triLR",
+}  # fmt: skip
+
+
+def keyface(w, h, bg, draw):
+    ss = 3
+    k = PPM * ss
+    im = art.Image.new("RGB", (round(w * k), round(h * k)), bg)
+    draw(art.ImageDraw.Draw(im), k)
+    return im.resize((round(w * PPM), round(h * PPM)), art.Image.LANCZOS)
+
+
+def top_art(key, w, h):
+    f = "BarlowSemi-Medium.ttf"
+    s, bg = key["top"], key["bg"]
+
+    def center(d, k, y, t, size, gap=0.0):
+        ft = face(f, size * 1.4 * k)
+        st = round(0.03 * k)
+        n = [d.textlength(c, font=ft) + gap * k for c in t]
+        x = (w * k - sum(n) + gap * k) / 2
+        for c, q in zip(t, n, strict=True):
+            d.text((x, y * k), c, font=ft, fill=WHITE, anchor="ls", stroke_width=st, stroke_fill=WHITE)
+            x += q
+
+    def arrow(d, k, x, y, ln, way):
+        art.arrow(d, (x - ln / 2) * k, (y - ln / 2) * k, ln * k, way, WHITE, round(0.34 * k))
+
+    def draw(d, k):
+        if s == "C=":
+            chicken(d, (w / 2 - 2.5) * k, (h / 2 - 2.1) * k, 4.2 * k, WHITE)
+        elif s in ("larr", "uarr"):
+            arrow(d, k, w / 2, h / 2, 5.2, s[0])
+        elif s.startswith("CRSR"):
+            center(d, k, h / 2 + 1.2, "CRSR", 2.4, 0.15)
+            a, b = ("u", "d") if s[-1] == "v" else ("l", "r")
+            arrow(d, k, w / 2, h / 2 - 3.4, 2.7, a)
+            arrow(d, k, w / 2, h / 2 + 3.4, 2.7, b)
+        elif "\n" in s:
+            a, b = s.split("\n")
+            if len(a) == 1:  # shifted over unshifted
+                center(d, k, h / 2 - 0.9, a, 3.0)
+                center(d, k, h / 2 + 3.7, b, 3.5)
+            else:
+                center(d, k, h / 2 - 0.4, a, 2.7, 0.25)
+                center(d, k, h / 2 + 3.5, b, 2.7, 0.25)
+        elif len(s) == 1:
+            center(d, k, h / 2 + 1.9, s, 4.3 if s not in "*" else 5.4)
+        else:
+            center(d, k, h / 2 + 1.5, s, 3.2, 1.9 if s[0] == "f" else 1.0 if len(s) < 6 else 0.5)
+
+    return keyface(w, h, bg, draw)
+
+
+def front_art(key, w, h):
+    s, bg = key["front"], key["bg"]
+
+    def draw(d, k):
+        if s in GFX:
+            b, gap, y = 3.5, 0.9, 0.7
+            for i, n in enumerate(GFX[s].split()):
+                petscii(d, (w / 2 - b - gap / 2 + i * (b + gap)) * k, y * k, b * k, n, WHITE, bg, round(0.27 * k))
+            return
+        rows = s.split("\n")
+        size = (3.6 if s[0] == "f" else 3.0) if len(rows) == 1 else 1.75
+        for i, t in enumerate(rows):
+            ft = face("BarlowSemi-Medium.ttf", size * 1.4 * k)
+            t = t.replace("f", "f  ") if t[0] == "f" else t
+            d.text((w / 2 * k, (0.7 + size + i * (size + 0.45)) * k), t, font=ft, fill=WHITE, anchor="ms",
+                   stroke_width=0, stroke_fill=WHITE)  # fmt: skip
+
+    return keyface(w, h, bg, draw)
+
+
+def artwork(a, keys, top, front):
+    """keys: list of dicts (w, top, front, bg); top/front: functions width -> (w, h) in mm."""
+    out = {}
+    at = art.Atlas(2048, 2048, pad=5)
+
+    def put(name, pic):
+        out[name] = (at.add(pic), pic.width / pic.height)
+
+    put("b64", badge64())
+    put("b1541", badge1541())
+    put("bpower", badge_power())
+    put("b1702", badge1702())
+    beige, dark, silver = (172, 164, 153), (44, 40, 38), (176, 174, 168)
+    put("m1702", tag1702())
+    put("rear1702", lines([
+        (18, 14, 11, "commodore", "logo"), (18, 26, 12, "MODEL  NO.  1702"), (18, 34, 7, "220V ~          50Hz          70W"),
+        (4, 46, 4.75, "CAUTION - TO PREVENT ELECTRIC SHOCK, DO NOT REMOVE COVER."),
+        (4, 52, 4.75, "NO USER-SERVICEABLE PARTS INSIDE. REFER SERVICING TO QUALIFIED"), (4, 58, 4.75, "SERVICE PERSONNEL."),
+        (4, 65, 4.75, "ACHTUNG - GEHÄUSE NICHT ENTFERNEN UM ELEKTRISCHE SCHLÄGE ZU"),
+        (4, 71, 4.75, "VERMEIDEN. REPARATUREN DÜRFEN NUR DURCH FACHPERSONAL"), (4, 77, 4.75, "VORGENOMMEN WERDEN."),
+        (4, 86, 4.75, "DIE IN DIESEM GERÄT ENTSTEHENDE RÖNTGENSTRAHLUNG IST"), (4, 92, 4.75, "AUSREICHEND ABGESCHIRMT."),
+        (4, 98, 4.75, "BESCHLEUNIGUNGSSPANNUNG MAXIMAL 25kV"),
+        (12, 118, 6, "SERIAL NO"), (108, 118, 5, "MADE IN JAPAN"),
+    ], 146, 124, (16, 15, 15), (226, 226, 222), 3.4, 0.6))  # fmt: skip
+    put("rear1541", lines([
+        (9, 7.5, 5, "commodore", "logo"), (8, 12.5, 3.4, "Single Drive Floppy Disk"), (12, 18, 4.6, "Model  1541"),
+        (3, 23.5, 3.4, "Power  220Vac 0.25A 50Hz"), (3, 29, 3.4, "Serial No."), (3, 34, 2.6, "Attempted repair by unauthorized"),
+        (3, 37, 2.6, "persons voids warranty."),
+    ], 46, 41, silver, dark, 8, 0.3))  # fmt: skip
+    put("fuse1541", lines([(9, 5.6, 4, "WARNING"), (2.2, 10, 2.25, "FOR CONTINUED PROTECTION AGAINST"),
+        (2.2, 13.2, 2.25, "FIRE, REPLACE ONLY WITH SAME TYPE"), (2.2, 16.4, 2.25, "AND RATINGS OF FUSE."),
+    ], 36, 19, silver, dark, 8))  # fmt: skip
+    put("made1541", lines([(7, 6, 4, "commodore", "logo"), (9, 11.5, 2.8, "MADE IN JAPAN")], 36, 14.5, silver, dark, 8, 0.25))
+    ink = (150, 150, 148)
+    for s in ("1-on", "0-off"):
+        put(s, ink_only(s, 4.4, (226, 226, 222)))
+    for s in ("CONTROL", "PORT 1", "PORT 2", "ON", "OFF"):
+        put(s, ink_only(s, 3.0, ink))
+    put("jacks1702", jacks1702())
+    for s in ("VIDEO", "AUDIO", "POWER"):
+        put("d" + s, ink_only(s, 3.6, dark))
+    em = art.Image.new("RGBA", (240, 240), (120, 110, 94, 0))
+    d = art.ImageDraw.Draw(em)
+    d.rounded_rectangle((3, 3, 236, 236), 24, fill=(120, 110, 94, 46))
+    d.rounded_rectangle((3, 3, 236, 236), 24, outline=(104, 94, 78, 230), width=5)
+    chicken(d, 40, 44, 156, (232, 224, 204, 200))
+    chicken(d, 44, 48, 156, (104, 94, 78, 170))
+    chicken(d, 42, 46, 156, (170, 160, 140, 255))
+    put("emblem", em)
+    out["swatch"] = {}
+    for n, c in SWATCH.items():
+        r = at.add(art.Image.new("RGB", (16, 16), c))
+        out["swatch"][n] = ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
+    at.im.save(f"{a}/c64_decals.png")
+
+    ka = art.Atlas(2048, 1024, bg=(*CAP, 255), pad=4)
+    blank = {}
+    for c in (CAP, FCAP):
+        r = ka.add(art.Image.new("RGB", (16, 16), c))
+        blank[c] = ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
+    tops = [ka.add(top_art(k, *top(k["w"]))) if k["top"] else None for k in keys]
+    fronts = [ka.add(front_art(k, *front(k["w"]))) if k["front"] else None for k in keys]
+    ks = [{"top": t, "front": f, "blank": blank[k["bg"]]} for k, t, f in zip(keys, tops, fronts, strict=True)]
+    ka.im.convert("RGB").save(f"{a}/c64_keys.png")
+    out["keys"] = ks
+    out["capblank"] = blank[CAP]
+    return out

@@ -35,8 +35,11 @@ def _link(name, bm, mat):
 def shade(ob, angle=SMOOTH):
     for p in ob.data.polygons:
         p.use_smooth = True
-    ob.data.use_auto_smooth = True
-    ob.data.auto_smooth_angle = angle
+    if hasattr(ob.data, "use_auto_smooth"):  # Blender 4.0
+        ob.data.use_auto_smooth = True
+        ob.data.auto_smooth_angle = angle
+    else:  # 4.1 on: sharp edges are stored in the mesh
+        ob.data.set_sharp_from_angle(angle=angle)
 
 
 def rrect(w, h, r, seg=5, cx=0.0, cy=0.0):
