@@ -49,10 +49,12 @@ Shrink textures for the browser with
 
 ## Output
 
-| File | Use | SPARCstation 5 |
-|---|---|---|
-| `<machine>.near.glb` | the machine in focus | 48 000 triangles, 30 draws, 2.9 MB with WebP textures |
-| `<machine>.far.glb` | everything further away | 462 triangles plus the 800 of the screen, 2 draws |
+| File | Use | SPARCstation 5 | HP Visualize B160L |
+|---|---|---|---|
+| `<machine>.near.glb` | the machine in focus | 47 822 triangles, 33 draws, 2.9 MB with WebP textures | 48 846 triangles, 26 draws, 3.2 MB |
+| `<machine>.far.glb` | everything further away | 462 triangles plus the 800 of the screen, 2 draws | 460 plus 800, 2 draws |
+
+The SPARCstation 5 is three draws over the bar below; merge its small materials when it is next baked.
 
 The Commodore 64 set (`c64.py`, `commodore.py`, `c64_art.py`: computer, 1702, 1541) comes to
 46 000 triangles in 24 draws. Two things there are worth copying: `commodore.swatch()` merges all
@@ -105,6 +107,8 @@ Use the Blender kit. 3D Builds is useful for trying a shape, not for the finishe
   compare with a second direction before narrowing the part.
 - `fc-match` silently picks another font when Lato, Nimbus Sans or P052 is missing; look at
   the artwork PNGs in `<outdir>/<machine>-art/` first on a new computer.
+- Clouds on large flat covers, seen from behind at a low angle, came from a too strong roughness
+  mottle (`art.grain`) and from AO sampling noise (`even_out`). Check that view on every machine.
 - `smart_project` can place islands outside the texture; pack them afterwards.
 
 - An open sheet (the monitor's grille) baked from its back side comes out black: check that
@@ -129,7 +133,7 @@ far version 673 and the 2 of the screen. Nine look-and-fix rounds. A full build 
 
 | Machine | Height x width x depth | Source |
 |---|---|---|
-| HP Visualize B160L (`hpuxvue`), modelled as `b160l`, final bake pending | 116 x 445 x 452 mm | openpa.net, B132L/B160L/B180L page |
+| HP Visualize B160L (`hpuxvue`), modelled as `b160l` | 116 x 445 x 452 mm | openpa.net, B132L/B160L/B180L page |
 | Macintosh 128K (`macsys1`), modelled as `mac128k` | 345 x 244 x 277 mm | everymac.com, Mac 128K specification |
 | Macintosh keyboard M0110 | 57 x 337 x 171 mm with its cord socket | Computer History Museum, 102672987 |
 | Macintosh mouse M0100 | 97 x 62 x 37 mm | Museums Victoria, item 1223787 |

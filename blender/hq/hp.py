@@ -477,7 +477,7 @@ def far_monitor(m):
     for o in p:
         geo.move(o, (0, 0, MZ + MH / 2), (TILT, 0, 0), (0, 150, CHIN))
     p.append(geo.prism("f", [(-150, 40), (0, 24), (150, 40), (150, 322), (-150, 322)], "z", 0, 23, m["mon"]))
-    p.append(geo.box("f", (230, 230, 36), (0, 150, 23), m["mon"], 0))
+    p.append(geo.box("f", (180, 180, 36), (0, 146, 23), m["mon"], 0))
     return p
 
 
