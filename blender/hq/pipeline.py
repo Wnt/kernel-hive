@@ -598,7 +598,8 @@ def fill_misses(a, steps=60, own=None):
 
 def _face_out(highs, far):
     """Turn round every open skin of the far mesh whose faces look the other way from the machine's own surface beside them:
-    Blender can only guess the outside of an open skin, and the bake then hits things behind it."""
+    Blender can only guess the outside of an open skin, and the bake then hits things behind it. Where two parts touch, their
+    faces share a plane and look opposite ways: the one that agrees with the skin counts."""
     import bmesh
     from mathutils.bvhtree import BVHTree
 
@@ -624,12 +625,16 @@ def _face_out(highs, far):
             continue
         vote = 0.0
         for f in skin:
-            at, n, best = far.matrix_world @ f.calc_center_median(), far.matrix_world.to_3x3() @ f.normal, None
+            at, n = far.matrix_world @ f.calc_center_median(), far.matrix_world.to_3x3() @ f.normal
+            near = []
             for tree, inv, turn in trees:
-                co, no, _, d = tree.find_nearest(inv @ at, 14)
-                if co is not None and (best is None or d < best[0]) and abs((turn @ no).dot(n)) > 0.7:
-                    best = d, (turn @ no).dot(n)
-            vote += f.calc_area() * best[1] if best else 0.0
+                _, _, _, d = tree.find_nearest(inv @ at, 14)
+                if d is not None:
+                    near += [(q, (turn @ no).dot(n)) for _, no, _, q in tree.find_nearest_range(inv @ at, d + 0.2)]
+            near = [x for x in near if abs(x[1]) > 0.7]
+            if near:
+                least = min(near)[0]
+                vote += f.calc_area() * max(side for d, side in near if d <= least + 0.1)
         if vote < -0.3 * sum(f.calc_area() for f in skin):
             bmesh.ops.reverse_faces(bm, faces=skin)
             turned += 1
