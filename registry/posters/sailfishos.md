@@ -1,6 +1,6 @@
 ---
 title: Sailfish OS
-subtitle: 2013 · Mer and MeeGo lineage
+subtitle: 2026 · Mer and MeeGo lineage
 hero: /posters/sailfishos/desktop.webp
 images:
   - src: /posters/sailfishos/desktop.webp
@@ -20,6 +20,8 @@ Sailfish preserves the design lineage of European mobile Linux after the dominan
 The project illustrates the difficulty of sustaining an independent phone operating system. Hardware enablement, application availability, browser maintenance, and proprietary service expectations all create dependencies beyond the kernel and shell. Sailfish’s survival is consequently as notable as any individual feature.
 
 ## What you're looking at
+
+The first Jolla phone dates from 2013, but the copy running here is Sailfish OS 5.1.0.11 “Pispala”, released in June 2026, and the exhibit is dated by it. It is the emulator image from Jolla's own developer kit, not a phone's firmware.
 
 The characteristic software includes Silica applications, the gesture deck, Clock, Media, and the Gecko-based Sailfish Browser.
 

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "serenityos",
-  "era_year": 2018,
+  "era_year": 2026,
   "enabled": true,
   "build": {
     "rows": [
@@ -187,16 +187,16 @@
     "archetypeId": "beige-tower-crt",
     "transport": "streamhost",
     "accentColor": "#c95a8f",
-    "eraLabel": "2018 · SerenityOS"
+    "eraLabel": "2026 · SerenityOS"
   },
   "museum": {
     "id": "serenityos",
     "displayName": "SerenityOS",
-    "year": 2018,
+    "year": 2026,
     "lineage": "From-scratch Unix-like",
     "arch": "x86_64",
     "ramMB": 1024,
-    "era": "2010s",
+    "era": "2020s",
     "accent": "#c95a8f",
     "eraSoftware": [
       "LibGUI desktop",
