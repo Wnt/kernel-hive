@@ -1,0 +1,72 @@
+# High-detail machine models
+
+How to remodel one museum machine so that it holds up next to a photo, and how to
+tell whether it does. The reference result is the SPARCstation 5 in `blender/hq/`.
+These models are **not wired into the hall**: they are judged in a separate viewer first.
+
+## Method
+
+1. **Research.** Dimensions from the maker's service manual and data sheet, then photos of
+   the exact model from several directions. Write every number in the module's
+   docstring as MEASURED (document), SCALED (off a photo) or ESTIMATED.
+   Record each photo's author and licence. Museum originals never enter the repo.
+2. **Model** in millimetres with `geo.py`, front toward −Y. Every part of the desk set is
+   its own: system unit, monitor, keyboard, mouse, cables. No sharing of generic cases.
+3. **Artwork** (logos, badges, key legends) is drawn by `art.py`, in the system Python.
+4. **Build**: `blender -b -t 6 --python blender/hq/build.py -- <machine> <outdir>`.
+   `--quick` skips the bakes; `HQ_DRAFT=2` halves them. Cap it on the shared box:
+   `nice -n 19 taskset -c 0-5`. An uncapped bake takes all cores and starves others.
+5. **Look, list the faults, fix, look again**, at least twice. Render in three.js, not
+   only Blender: front, photo angle, keyboard close-up, side, rear, and the far version.
+   Judge beside the photo and the old model from the same camera.
+
+## Output
+
+| File | Use | SPARCstation 5 |
+|---|---|---|
+| `<machine>.near.glb` | the machine in focus | 48 752 triangles, 30 draws, 2.9 MB with WebP textures |
+| `<machine>.far.glb` | everything further away | 462 triangles plus the 800 of the screen, 2 draws |
+
+The `screen` mesh is exactly the picture area, curved like the tube, with 0..1 UVs in
+`TEXCOORD_0`, so a live texture goes straight on it. `tube_edge` is the unlit glass round it.
+
+## Quality bar
+
+- Recognisable as this exact model from its silhouette alone, and by name from its badge.
+- Outer size within 2 % of a measured figure; estimates are marked as such.
+- Every visible edge has a radius; no faceted curves, floating parts or z-fighting.
+- Key layout and legends match the real keyboard and read in the close-up.
+- Colours compared with a photo, allowing for its light; plastic has grain, not flat gloss.
+- The rear is modelled too: connectors, slots, inlet.
+- Near version at most 50 000 triangles and 30 draws; far version at most 1 500 and 2.
+
+## Which tool
+
+The same machine was also built in claude.ai's 3D Builds (parametric CAD).
+
+| | Blender kit | 3D Builds |
+|---|---|---|
+| Shape accuracy | good | good, and quick to change by parameter |
+| Surface | grain, contact shading, printed artwork | one flat colour a part |
+| Legends | texture | solid letters, most of the triangles |
+| Triangles | 48 752 | 144 966 |
+| Browser format | glTF directly | STL, then Blender for colour, normals and screen UVs |
+
+Use the Blender kit. 3D Builds is useful for trying a shape, not for the finished model.
+
+## Traps
+
+- Pillow inside Blender crashes on a FreeType clash; hence the separate artwork stage.
+- This Blender has no denoiser: with `use_denoising` on, bakes come out black.
+- Booleans with touching cutters delete the body; cut one at a time.
+- Metal and see-through ink bake to black in the far version; `flat_colour` handles both.
+- `smart_project` can place islands outside the texture; pack them afterwards.
+
+## Next machines: sizes found
+
+| Machine | Height x width x depth | Source |
+|---|---|---|
+| HP Visualize B160L (`hpuxvue`) | 116 x 445 x 452 mm | openpa.net, B132L/B160L/B180L page |
+| SGI Indy (`irix`, `indyr4400`) | 3 x 16 x 14 in | SGI Indy guide 1994, archive.org; whole inches only |
+| SGI 20-inch monitor | 18.5 x 18.5 x 19.7 in | same guide |
+| SGI 17-inch monitor | 16.1 x 15.7 x 17.7 in | same guide |

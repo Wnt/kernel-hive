@@ -1,7 +1,7 @@
 """Build one HQ machine: blender -b --python blender/hq/build.py -- <machine> <outdir>
 
-Writes <outdir>/<machine>.near.glb and .far.glb (uncompressed; run
-scripts/dev/hq-pack.mjs on them). See docs/lab/HQ-MODELS.md for the method.
+Writes <outdir>/<machine>.near.glb and .far.glb, uncompressed.
+See docs/lab/HQ-MODELS.md for the method.
 
 Pillow's FreeType clashes with Blender's, so artwork is drawn by the system
 Python first: this file re-runs itself there as `build.py --art <machine> <dir>`.
@@ -74,14 +74,16 @@ def main():
     count = {o.name: pl.tris(o) for o in [*groups, glass]}
     print("[hq] tris", json.dumps(count), sum(count.values()))
     bpy.data.objects.remove(floor)
-    far = None
+    pl.export([*groups, glass], f"{out}/{name}.near.glb")
     if not quick:
         far = geo.join(kit["far"](), "far")
+        root = bpy.data.objects["machine"]
+        for o in [*groups, glass]:  # back to millimetres for the bake
+            o.parent = None
+        bpy.data.objects.remove(root)
+        pl.flat_colour([*groups, glass], kit["ground"])
         pl.bake_far([*groups, glass], far, a)
         print(f"[hq] far {pl.tris(far)} tris {time.time() - t0:.1f}s", flush=True)
-    pl.export([*groups, glass], f"{out}/{name}.near.glb")
-    if far:
-        bpy.data.objects.remove(bpy.data.objects["machine"])
         for o in groups:
             bpy.data.objects.remove(o)
         pl.export([far, glass], f"{out}/{name}.far.glb")

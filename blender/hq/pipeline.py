@@ -132,6 +132,8 @@ def ao_unwrap(ob, margin=0.004, planar=()):
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=margin)
+    bpy.ops.uv.select_all(action="SELECT")
+    bpy.ops.uv.pack_islands(margin=margin)  # smart_project alone spills over the edge
     bpy.ops.object.mode_set(mode="OBJECT")
     if not planar:
         return
@@ -238,6 +240,26 @@ def export(obs, path):
         export_yup=True, export_animations=False, export_skins=False, export_morph=False,
         export_lights=False, export_cameras=False, export_image_format="AUTO",
     )  # fmt: skip
+
+
+def flat_colour(obs, ground):
+    """Colour bakes read metal and see-through ink as black: make both plain paint."""
+    for m in {m for o in obs for m in o.data.materials}:
+        nt = m.node_tree
+        p = nt.nodes["Principled BSDF"]
+        p.inputs["Metallic"].default_value = 0
+        if m.blend_method != "BLEND":
+            continue
+        for ln in list(p.inputs["Alpha"].links):
+            alpha, colour = ln.from_socket, p.inputs["Base Color"].links[0].from_socket
+            mix = nt.nodes.new("ShaderNodeMix")
+            mix.data_type = "RGBA"
+            mix.inputs["A"].default_value = ground
+            nt.links.new(alpha, mix.inputs["Factor"])
+            nt.links.new(colour, mix.inputs["B"])
+            nt.links.new(mix.outputs["Result"], p.inputs["Base Color"])
+            nt.links.remove(ln)
+        p.inputs["Alpha"].default_value = 1
 
 
 def bake_far(highs, far, art_dir, size=1024):

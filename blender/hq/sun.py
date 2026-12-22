@@ -5,11 +5,13 @@ MEASURED  SPARCstation 5 Service Manual 801-6396-11, table A-1: system unit
           78 x 417 x 409 mm, keyboard 44 x 510 x 182 mm.
           https://docs.oracle.com/cd/E19127-01/sparc5.ws/801-6396-11/801-6396-11.pdf
           Rear panel order: figure 1-3 of the same manual.
+          20-inch monitor 471 x 475 x 495 mm with its stand, Sun SPARCstation 5 data
+          sheet (archive.org, sun-sparcstation-5-promotion-data-sheet).
 SCALED    front layout, badge and vent holes from Commons "Sun SPARCstation 5.JPG" and
           "SPARCstation 20 Front.webp" (same case); key layout and legends from
           "Sun type7 vs type-5.jpg"; mouse from "Sun mouse-P4191156-white.jpg".
-ESTIMATED monitor cabinet 475 x 425 x 480 mm, scaled off the 417 mm case in Commons
-          "SPARCStation (51332334771).jpg"; monitor rear, pad size, all depths of relief.
+          Monitor front proportions from "SPARCStation (51332334771).jpg".
+ESTIMATED monitor rear face, pad size, all depths of relief.
 """
 
 import math
@@ -19,7 +21,7 @@ import geo
 import keyboard as kb
 import pipeline as pl
 
-CREAM, LAV, INK = "#cdc3ac", "#908f9b", (44, 42, 92)
+CREAM, LAV, INK = "#c9c3b5", "#8b8b99", (44, 42, 92)
 W, D, H = 417.0, 409.0, 78.0
 
 
@@ -38,11 +40,11 @@ def materials(a):
         "screen": pl.material("screen", "#1a2420", 0.1),
         "tube": pl.material("tube", "#0a0e0d", 0.1),
         "led": pl.material("led", "#3f7a3a", 0.3),
-        "case": pl.material("case", "#c2b9a5", 0.6, **g),
-        "key": pl.material("key", "#d3cebf", 0.5, tex=f"{a}/type5.png"),
-        "keymod": pl.material("keymod", "#b3ac9c", 0.52, tex=f"{a}/type5.png"),
-        "pad": pl.material("pad", "#b6babd", 0.3, 0.75, tex=f"{a}/pad.png"),
-        "mouse": pl.material("mouse", "#c6bca4", 0.55, **g),
+        "case": pl.material("case", "#bdb7a9", 0.6, **g),
+        "key": pl.material("key", "#cfcbc0", 0.5, tex=f"{a}/type5.png"),
+        "keymod": pl.material("keymod", "#b0ab9f", 0.52, tex=f"{a}/type5.png"),
+        "pad": pl.material("pad", "#868c93", 0.55, 0.15, tex=f"{a}/pad.png"),
+        "mouse": pl.material("mouse", "#c2baa9", 0.55, **g),
         "button": pl.material("button", "#77778a", 0.55, **g),
     }
 
@@ -210,7 +212,7 @@ def sparc_rear(m, arts, b):
 
 MW, MH, SEAM = 475.0, 425.0, 74.0
 SCREEN = (370.0, 277.5)  # 4:3 raster inside the visible glass
-MZ, TILT = 52.0, -3.0  # bezel bottom above the foot; back-tilt
+MZ, TILT = 46.0, -3.0  # bezel bottom above the foot; back-tilt
 
 
 def frame_loops(seg, arc, ow, oh, oz, fillet=4.5):
@@ -244,7 +246,7 @@ def monitor(m, arts):
     # rear housing
     prof = [
         (SEAM + 3, 6, 0), (SEAM + 5, 2.5, 0), (SEAM + 8, 1.5, 0), (SEAM + 92, 8, 0),
-        (330, 98, -6), (372, 118, -8), (466, 132, -10), (476, 136, -10), (480, 146, -10),
+        (330, 98, -6), (372, 118, -8), (481, 132, -10), (491, 136, -10), (495, 146, -10),
     ]  # fmt: skip
     back = geo.loft(
         "housing",
@@ -272,6 +274,13 @@ def monitor(m, arts):
     parts.append(geo.box("pwr", (14, 5, 7), (104, 8.4, chin - 10.4), m["lav"], 1.4, 2))
     parts.append(geo.box("led", (4, 2, 2), (91, 8.2, chin - 8), m["led"], 0.5, 1))
     parts.append(mark(m, arts, "sun", 17, (-MW / 2 + 52, -0.3, chin + 24)))
+    # rear face: cooling slots, mains inlet, video cable stub, type plate (all ESTIMATED)
+    for i in range(17):
+        parts.append(geo.box("rs", (3, 1.2, 44), ((i - 8) * 8, 495, 10), m["dark"], 0))
+    parts.append(geo.box("riec", (31, 3, 22), (48, 495, -52), m["dark"], 2, 2))
+    parts.append(geo.box("rin", (22, 4, 13), (48, 495.2, -47.5), m["rear"], 1.5, 2))
+    parts += connector(m, -34, -38, 46, 13, 495)
+    parts.append(geo.box("plate", (74, 0.8, 20), (-26, 495.2, -78), m["strip"], 0.6, 1))
     # swivel cradle and foot
     for ob in [*parts, glass]:
         geo.move(ob, (0, 0, MZ + MH / 2), (TILT, 0, 0), (0, 150, chin))

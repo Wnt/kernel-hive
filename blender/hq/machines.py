@@ -36,7 +36,7 @@ def ss5(a, arts):
         mat = m["cream"]
         out = [
             geo.box("f", (418, 411, 15), (-60, 130, 63), mat, 1.5, 1),
-            geo.prism("f", [(-208, 2), (208, 2), (208, 63), (-208, 63)], "y", -74, 333, mat),
+            geo.prism("f", [(-268, 2), (148, 2), (148, 63), (-268, 63)], "y", -74, 333, mat),
             geo.move(geo.prism("f", [(-245, -91), (255, -91), (255, 91), (-255, 91)], "z",
                                2, 34, mat), (-70, -225, 0), (0, 0, 1)),
             geo.box("f", (232, 200, 2.4), (335, -220, 0), mat, 0),
@@ -50,9 +50,9 @@ def ss5(a, arts):
             if v.co.z > 10:
                 v.co.z = 20 + (v.co.y + 225 + 91) * 0.112
         loops, lp = sun.frame_loops(2, 1, 414, 326, 9.5)
-        loops = loops[1:] + [lp(475, 425, 11, 73), lp(460, 412, 11, 165), lp(278, 253, 30, 330, -6),
-                             lp(210, 194, 30, 480, -10)]  # fmt: skip
-        mon = [geo.loft("f", loops, mat, False, True)]
+        loops = loops + [lp(475, 425, 11, 73), lp(460, 412, 11, 165), lp(278, 253, 30, 330, -6),
+                             lp(210, 194, 30, 495, -10)]  # fmt: skip
+        mon = [geo.loft("f", loops, mat, True, True)]
         mon.append(geo.box("f", (236, 110, 24), (0, 64, -231), mat, 0))
         for o in mon:
             geo.move(o, (0, 0, sun.MZ + sun.MH / 2), (sun.TILT, 0, 0), (0, 150, -sun.MH / 2))
@@ -63,6 +63,6 @@ def ss5(a, arts):
     return {
         "groups": {"system": unit, "monitor": mon, "keyboard": keys, "mouse": mouse + pad,
                    "cables": cables},
-        "glass": glass, "far": far, "noao": ("cables",), "ao_size": {"mouse": (512, 512), "keyboard": (2048, 1024)},
+        "glass": glass, "ground": m["cream"].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value[:], "far": far, "noao": ("cables",), "ao_size": {"mouse": (512, 512), "keyboard": (2048, 1024)},
         "planar": {"keyboard": ("key", "keymod")},
     }  # fmt: skip
