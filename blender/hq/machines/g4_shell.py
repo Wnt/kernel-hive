@@ -17,6 +17,7 @@ MID = 216.0
 FRONT, TOP = 197.0, 188.0  # half depth and half height of the side panels at the handle joints
 JZ, JY = 134.0, 152.0  # where the handles meet them: (197, 134) and (152, 188)
 SAGF, SAGT = 6.0, 8.5
+ROUND, RISE = 2.7, 80.5  # superellipse of the ends seen from the front, SCALED from two square-on frames
 _X = [(0, 113.0), (50, 112.3), (100, 108.6), (134, 103.4), (160, 99.0), (176, 96.2), (188, 94.0), (200, 91.0)]
 
 
@@ -33,8 +34,22 @@ def _curve(tab, a):
 
 
 def side_x(dz, y=0.0):
-    """Half width of the case dz above or below its middle; the sides also draw in towards front and rear."""
-    return _curve(_X, abs(dz)) - 9.5 * min(1.0, abs(y) / FRONT) ** 2.5
+    """Half width of the case dz above or below its middle; the sides also draw in towards front and rear.
+    Past the handle joints they follow the rounded end that the handles carry on, one outline from side to side."""
+    a = abs(dz)
+    if a <= JZ:
+        return _curve(_X, a) - _tuck(y)
+    return _lean(a) * (1 - min(1.0, (a - JZ) / RISE) ** ROUND) ** (1 / ROUND) - _tuck(y, a)
+
+
+def _tuck(y, a=0.0):
+    q = min(1.0, abs(y) / FRONT)
+    q += (1 - q) * q**1.5 * min(1.0, max(0.0, a - JZ) / 40)  # keeps the rim one even curve past the joints
+    return 9.5 * q**2.5
+
+
+def _lean(a):
+    return 103.4 - 0.14 * (a - JZ)
 
 
 def edge_y(dz):
@@ -52,7 +67,8 @@ def cut_point(t):
     return FRONT + (JY - FRONT) * t - b, JZ + (TOP - JZ) * t - b
 
 
-_F = [(0, 7.0), (35, 10.5), (55, 17.5), (75, 11.0), (92, 0.0)]
+CORNER = 73.0  # half width of a blue end at its ridge
+_F = [(0, 7.0), (28, 8.0), (48, 10.4), (62, 13.2), (73, 16.0), (90, 18.0)]
 
 
 def _ridge(x):
@@ -75,8 +91,40 @@ def face(kind, x, a):
 
 def _half(kind, a):
     if kind == "end":
-        return side_x(a, edge_y(a)) - 3.4
-    return side_x(edge_z(a), a) - 3.4
+        w, x = (abs(a) - JZ) / 34.0, side_x(min(abs(a), JZ), edge_y(a)) - 3.4
+    else:
+        w, x = (abs(a) - JY) / 29.5, side_x(edge_z(min(abs(a), JY)), min(abs(a), JY)) - 3.4
+    return x + (CORNER - x) * min(1.0, max(0.0, w)) ** 1.9  # an arch under the handle
+
+
+def _blue_point(kind, c, r, d=0.0):
+    """Point of a blue moulding: c across, r along, both -1..1; gives x, distance along, height over the middle."""
+    x = c * _half(kind, r * (170.0 if kind == "end" else 183.0))
+    ry, rz = _ridge(x)
+    a = r * (rz if kind == "end" else ry)
+    x = c * _half(kind, a)
+    h = face(kind, x, a)
+    if abs(r) == 1:  # rounded ridge
+        h, a = h - 1.5, a - math.copysign(1.5, a)
+    return x * (1 - d / 110), a * (1 - d / 180), h - d
+
+
+def cheek(sx, sy, sz, mat):
+    """Blue flank in the corner under a handle, between the end and the top moulding."""
+    rows = []
+    for r in (0.74, 0.8, 0.86, 0.92, 0.975, 1):
+        x, a, h = _blue_point("end", 1, r)
+        p = geo.Vector((sx * x, sy * h, MID + sz * a))
+        x, a, h = _blue_point("lid", 1, r)
+        rows.append([p, geo.Vector((sx * x, sy * a, MID + sz * h))])
+    bm = geo.bmesh.new()
+    v = [[bm.verts.new(q) for q in r] for r in rows]
+    for a, b in zip(v, v[1:], strict=False):
+        bm.faces.new((a[0], a[1], b[1], b[0]))
+    ob = geo._link("cheek", bm, mat)
+    if sum(p.normal.x * p.area for p in ob.data.polygons) * sx < 0:
+        ob.data.flip_normals()
+    return ob
 
 
 def solid(name, outer, inner, mat):
@@ -105,15 +153,8 @@ def blue(name, kind, sign, mat, lo=-1.0, hi=1.0, wall=2.5):
     for r in rows:
         lines = ([], [])
         for c in cols:
-            x = c * _half(kind, r * (170.0 if kind == "end" else 183.0))
-            ry, rz = _ridge(x)
-            a = r * (rz if kind == "end" else ry)
-            x = c * _half(kind, a)
-            h = face(kind, x, a)
-            if abs(r) == 1:  # rounded ridge
-                h, a = h - 1.5, a - math.copysign(1.5, a)
             for g, d in zip(lines, (0.0, wall), strict=True):
-                aa, hh, xx = a * (1 - d / 180), h - d, x * (1 - d / 110)
+                xx, aa, hh = _blue_point(kind, c, r, d)
                 g.append((xx, sign * hh, MID + aa) if kind == "end" else (xx, aa, MID + sign * hh))
         for g, row in zip(grids, lines, strict=True):
             g.append(row)
@@ -194,7 +235,7 @@ def _sunk_screw(m, s, y, z):
     def lp(r, d, n=12):
         return [(s * (x + d), y + r * math.cos(2 * math.pi * i / n), z + r * math.sin(2 * math.pi * i / n)) for i in range(n)]
 
-    cup = geo.loft("s_cup", [lp(9.6, 0.2), lp(8.8, 0.5), lp(8.0, -0.2), lp(7.6, -3.4)], m["boss"], False, True)
+    cup = geo.loft("s_cup", [lp(9.6, -0.5), lp(8.8, 0.15), lp(8.0, -0.3), lp(7.6, -3.4)], m["boss"], False, True)
     head = geo.loft("s_head", [lp(5.2, -3.4), lp(5.2, -1.4), lp(4.7, -0.9)], m["steel"], False, True)
     hexa = geo.face("s_hex", lp(1.8, -0.84, 6), (s, 0, 0), m["black"])
     return [cup, head, hexa]
@@ -224,7 +265,7 @@ def _latch(m, skin, s):
     g = [[[on_side(s, t * (_window(z) + 0.2), z, d) for t in (-1, -0.6, 0, 0.6, 1)] for z in zs[1:-1]] for d in (-2.2, -4.2)]
     out.append(solid("l_plate", *g, m["latch"]))
 
-    def disc(r, d, z=330.0, n=20):
+    def disc(r, d, z=330.0, n=30):
         x = side_x(z - MID) + d
         return [(s * x, r * math.cos(2 * math.pi * i / n), z + r * math.sin(2 * math.pi * i / n)) for i in range(n)]
 
@@ -245,21 +286,25 @@ def _latch(m, skin, s):
 
 
 def _arch(t, th):
-    """Outside of a handle in the quarter y < 0, dz > 0: t across the bar, th 0..pi from joint to joint.
-    The foot is as wide as the joint, the grip in the middle only 46 mm."""
+    """Outside of a handle in the quarter y < 0, dz > 0: t across the bar, th 0..pi from joint to joint. Every line of
+    it runs on the same rounded end as the side panels, so the outline from the front has no step."""
     y, z = cut_point(t)
-    q = 2 / 2.35
-    c, s = math.cos(th), math.sin(th)
-    lift = max(0.0, s) ** q
     b = 2.4 * 4 * t * (1 - t)
     y1, z1 = 232.0 - 32 * t + b, 183.0 + 31.5 * t + b
-    x = math.copysign(abs(c) ** q, c) * side_x(z, y)
-    return geo.Vector((x, -(y + (y1 - y) * lift), z + (z1 - z) * lift))
+    rise, k = z1 - JZ, 2 / ROUND
+    s0 = max(0.0, (z - JZ) / rise)
+    a0 = math.asin(s0 ** (1 / k))
+    a = a0 + (math.pi - 2 * a0) * th / math.pi
+    s = max(0.0, math.sin(a)) ** k
+    zz, yy = JZ + rise * s, y + (y1 - y) * (s - s0) / (1 - s0)
+    fit = side_x(z, y) / ((_lean(z) - _tuck(y, z)) * math.cos(a0) ** k)
+    x = math.copysign(abs(math.cos(a)) ** k, math.cos(a)) * (_lean(zz) - _tuck(yy, zz)) * fit
+    return geo.Vector((x, -yy, zz))
 
 
 def handle(m, sy, sz):
     """One clear handle: smooth outside, six grooves inside, and in each foot a pocket with its screw."""
-    nth = 15
+    nth = 18
     ths = [math.pi * i / nth for i in range(nth + 1)]
 
     def normal(t, th):
@@ -271,10 +316,10 @@ def handle(m, sy, sz):
         return v if v.dot(_arch(t, th) - mid) > 0 else -v
 
     def ribs(t, th):
-        f = max(0.0, min(1.0, (math.sin(th) - 0.72) / 0.1))
+        f = max(0.0, min(1.0, (math.sin(th) - 0.8) / 0.06))
         return 4.2 + 1.7 * f * math.cos(2 * math.pi * 6 * t)
 
-    outer = [[_arch(i / 6, th) for th in ths] for i in range(7)]
+    outer = [[_arch(i / 4, th) for th in ths] for i in range(5)]
     inner = [[_arch(i / 18, th) - normal(i / 18, th) * ribs(i / 18, th) for th in ths] for i in range(19)]
     bm = geo.bmesh.new()
     a, b = ([[bm.verts.new(p) for p in r] for r in g] for g in (outer, inner))
@@ -285,17 +330,17 @@ def handle(m, sy, sz):
     for r, q in ((a[0], b[0]), (a[-1], b[-1])):
         for j in range(nth):
             bm.faces.new((r[j], r[j + 1], q[j + 1], q[j]))
-    bar = geo._link("handle", bm, m["clear"])
+    bar = geo._link("handle", bm, m["hclear"])
     geo.shade(bar, math.radians(50))
     lay = pl.layer(bar.data, "art").data
     for p in bar.data.polygons:  # denser along the edges and at the feet than over the grip
-        k = 0.74 if p.index >= (6 + 18) * nth else 0.2 + 0.16 * abs(p.center.x) / 95
-        i, j = divmod(p.index - 6 * nth, nth)
-        if 0 <= i < 18 and 4 <= j < nth - 4:  # the six grooves read as long capsules
+        k = 0.74 if p.index >= (4 + 18) * nth else 0.2 + 0.16 * abs(p.center.x) / 95
+        i, j = divmod(p.index - 4 * nth, nth)
+        if 0 <= i < 18 and 6 <= j < nth - 6:  # the six grooves read as long capsules
             k = 0.42 if i % 3 == 0 else 0.08
         for li in p.loop_indices:
             lay[li].uv = (k, 0.5)
-    parts = [bar, *_foot(m, -1), *_foot(m, 1)]
+    parts = [bar, *_foot(m, -1, normal), *_foot(m, 1, normal)]
     from mathutils import Matrix
 
     flip = Matrix(((1, 0, 0, 0), (0, -sy, 0, 0), (0, 0, sz, MID), (0, 0, 0, 1)))
@@ -306,19 +351,26 @@ def handle(m, sy, sz):
     return parts
 
 
-def _foot(m, s):
-    """What shows through the clear corner: pocket wall, boss and screw."""
+def _foot(m, s, normal):
+    """What shows in the clear corner: boss with its screw, and the cup moulded into it on the grip's side."""
 
-    def pt(u, w, x):  # u along the joint towards the top, w outwards
-        return geo.Vector((s * x, -(174.5 - u * 0.707 + w * 0.707), 161 + u * 0.707 + w * 0.707))
+    def pt(t, th, d):
+        p = _arch(t, th) - normal(t, th) * d
+        return geo.Vector((s * p.x, p.y, p.z))
 
-    def lp(k, x, n=10, r=8.0, u=0.0, w=9.0):
-        return [pt(u + k * r * math.cos(2 * math.pi * i / n), w + k * r * math.sin(2 * math.pi * i / n), x) for i in range(n)]
+    c = _arch(0.5, 0.2)
 
-    out = [geo.loft("f_boss", [lp(1.15, 76), lp(1.0, 87.5), lp(0.72, 87.5), lp(0.72, 85)], m["boss"], False, True)]
-    out.append(geo.loft("f_screw", [lp(0.66, 84.5), lp(0.66, 86.9)], m["steel"], False, True))
-    out.append(geo.face("f_hex", lp(0.24, 86.98, 6), (s, 0, 0), m["black"]))
-    q = ports.rounded([(-29, -1.5), (29, -1.5), (24, 14), (8, 26), (-8, 26), (-24, 14)], 7, 1)
-    loops = [[pt(u * k, 1 + w * k, x) for u, w in q] for k, x in ((1, 80), (1, 88.5), (0.93, 88.5), (0.93, 80))]
-    out.append(pro.glaze(geo.loft("f_pocket", loops, m["clear"], False, False), 0.36, 0.6, 60))
+    def lp(r, d, n=14):
+        return [(s * (c.x - d), c.y + r * math.cos(2 * math.pi * i / n), c.z + r * math.sin(2 * math.pi * i / n)) for i in range(n)]
+
+    out = [geo.loft("f_boss", [lp(8.0, 13), lp(7.0, 4.4), lp(5.9, 4.0), lp(5.7, 5.6)], m["boss"], False, False)]
+    out.append(geo.loft("f_screw", [lp(5.4, 6.6), lp(5.4, 4.7), lp(4.8, 4.3)], m["silver"], False, True))
+    out.append(geo.face("f_hex", lp(1.9, 4.24, 6), (s, 0, 0), m["black"]))
+
+    def cup(k, d, n=14):
+        a = [2 * math.pi * i / n for i in range(n)]
+        return [pt(0.5 + 0.25 * k * math.cos(q), 0.62 + (0.17 if math.sin(q) > 0 else 0.13) * k * math.sin(q), d) for q in a]
+
+    pocket = geo.loft("f_pocket", [cup(1.06, 0.2), cup(1.0, 0.3), cup(0.9, 4.0)], m["hclear"], False, False)
+    out.append(pro.glaze(pocket, 0.24, 0.5, 40))
     return out
