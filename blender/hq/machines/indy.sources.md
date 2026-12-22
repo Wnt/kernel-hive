@@ -28,7 +28,7 @@ named here by what they show and are neither in this repo nor on any page.
 | Drive brackets, chassis walls, disk's own board | stills from three videos | video, disk board simplified |
 | Inside of the lid: ribs, metal shield | background of a video still | video, layout ESTIMATED |
 | Chassis front, supply front, drive brackets, warning label | Commons "SGI indy open.jpg" | photo |
-| Order of taking apart | Indy Owner's Guide 007-9804, chapter 8 | document |
+| Order of taking apart | Indy Owner's Guide 007-9804, chapter 8; the supply leaves before the memory, because its loom lies over the modules | document, order ours |
 | Picture tube: type | GDM-17E11, a 17 in Sony Trinitron, curved sideways only; upright edges of the opening and of the reflections on the glass are straight in `video-frames/indy/monitor/kokoonpano-toinen-naytto-Jy90tmEayjo-00m25s.jpg` | document + photo |
 | Picture tube: radius 1300 mm sideways, flat top to bottom (was 2269 mm) | same oblique frame, camera 13 degrees below and 19 aside: the opening's edges fit 1120 mm (1000 to 1400 possible). Raised a little because on the HP's Sony tube the picture is flatter than the opening | SCALED; the raise is an ESTIMATE |
 | Picture tube: middle of the glass 8 mm behind the bezel's side edges | same frame | ESTIMATED |

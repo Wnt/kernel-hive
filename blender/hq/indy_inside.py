@@ -362,7 +362,7 @@ INFO = {
     "drive_cage_top": ("Upper drive bracket", "Fitted even when empty, as it holds up the monitor that stands on the cover.",
                        [(3, (-3, 0, 0)), (3, (0, 0, 150)), (3, (190, 0, 0))]),
     "cable_scsi": ("SCSI cable", "The ribbon, its terminator and the disk's power lead.", [(4, (0, 5, 0)), (4, (0, 0, 130)), (4, (70, -210, 0))]),
-    "hdd": ("Hard disk", "The 3.5-inch SCSI disk that IRIX starts from.", [(5, (0, 0, 95)), (5, (190, -30, 0))]),
+    "hdd": ("Hard disk", "The 3.5-inch SCSI disk that IRIX starts from.", [(5, (0, 0, 25)), (5, (0, 4, 0)), (5, (0, 0, 70)), (5, (190, -30, 0))]),
     "drive_cage": ("Lower drive bracket", None, [(6, (-6, 6, 0)), (6, (0, 0, 70)), (6, (196, -36, 0)), (6, (0, 0, -48))]),
     "card_cpu": ("CPU module", "The MIPS processor sits under the pin heat sink. Two screws hold the module.",
                  [(7, (0, 0, 14)), (7, (0, 6, 0)), (7, (0, 0, 96)), (7, (-20, -205, 0))]),
