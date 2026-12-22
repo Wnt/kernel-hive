@@ -67,13 +67,14 @@ draws its artwork:
 
 | key | contents |
 |---|---|
-| `parts` | list of `openable.Part`: id, Finnish and English name, objects, motions, parent, AO size, note |
-| `steps` | (Finnish, English) name of each step |
+| `parts` | list of `openable.Part`: id, name, objects, motions, parent, AO size, note |
+| `steps` | name of each step |
 | `replaces` | near groups to hide while the open version shows |
 | `at` | mm, where the unit stands on the desk |
 | `cables` | optional loose wires between two parts, drawn by the player (`openable.end`) |
 | `motions` | optional motions of the whole unit |
 
+- Everything a visitor can read is in English: part names, notes, steps, buttons and page text.
 - Ids: `panel_<what>` for outer parts that come off; else `mainboard`, `shield`, `psu`, `fan`,
   `keyboard`, `ic_cpu`, `ram_1`, `connector_<x>`, `cable_<x>`, `screws_<x>`. Underscores only.
 - Motions: `move(step, (x, y, z))` in mm and `hinge(step, point, axis, degrees)`, in model axes;
@@ -137,6 +138,10 @@ directory: `npm i three@0.185.1 esbuild playwright`, copy the files of `view/` t
 For an open file add `"t": 2` to the model (steps done, fractions allowed) and, to see some parts
 only, `"only": ["mainboard", "ic_cpu"]`.
 
+On macOS the script uses `browser.cjs`: one visible Chrome with a profile of its own that starts
+behind the other windows, opens its pages without taking the focus and stays running between
+renders. Never call `bringToFront`, and close pages, not the browser.
+
 Shrink textures for the browser with
 `npx @gltf-transform/cli webp in.glb out.glb --quality 90`.
 
@@ -150,7 +155,8 @@ Shrink textures for the browser with
 The SPARCstation 5 is three draws over the bar below; merge its small materials when it is next baked.
 
 The Commodore 64 set (`c64.py`, `commodore.py`, `c64_art.py`: computer, 1702, 1541) comes to
-46 000 triangles in 24 draws. Two things there are worth copying: `commodore.swatch()` merges all
+48 000 triangles in 24 draws; `machines/c64.sources.md` lists the picture behind each connector,
+plate and grille. Keep such a table for every machine. Two things there are worth copying: `commodore.swatch()` merges all
 plain-coloured small parts into one material, and `HQ_PYTHON` names the Python that has Pillow.
 
 The `screen` mesh is exactly the picture area, curved like the tube, with 0..1 UVs in
