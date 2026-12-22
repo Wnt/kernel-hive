@@ -748,7 +748,8 @@ class Plan:
     """A rounded capsule, between an ellipse and a rectangle, as long as its niches need."""
 
     def __init__(self, niches):
-        around = 2.28 * (niches + 2) if niches > 9 else 2.65 * (niches + 2)
+        # The seat in the middle and the way round it need the room that seven niches make.
+        around = 2.28 * (niches + 2) if niches > 9 else 2.65 * (max(niches, 7) + 2)
         self.x, self.z = 5.1 * around / 41, 7.3 * around / 41  # half the width and the length
 
     def __call__(self, angle, r, y):
