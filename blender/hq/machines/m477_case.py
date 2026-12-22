@@ -5,13 +5,13 @@ import math
 
 import geo
 from machines import m477_art as A
-from ports import rounded
+from ports import plate, rounded
 
 X = 207.0  # half width of the case
 F, B = -238.0, 234.0  # faces of the front door and of the rear door
 YB = 217.0  # rear face of the case
 XL, XR = -149.0, 111.0  # walls of the output bay
-YL, YR = -128.5, -67.0  # front of the left and of the right column
+YL, YR = -133.2, -67.0  # front of the left and of the right column
 ROOF = 331.0  # where the scanner unit rests
 DX0, DX1, DZ0, DZ1 = -166.5, 138.0, 20.0, 301.0  # rear door
 SHELF = 307.0
@@ -35,7 +35,7 @@ def inset(x0, x1, y0, y1, r, i, seg=6):
     return rr(x0 + i, x1 - i, y0 + i, y1 - i, tuple(max(q - i, 0.3) for q in rs), seg)
 
 
-def slab(name, box, r, mat, top=0.0, bottom=0.0, seg=6, arc=3, cap=(True, True)):
+def slab(name, box, r, mat, top=0.0, bottom=0.0, seg=8, arc=5, cap=(True, True)):
     """Upright block on a rounded plan, its rims rounded by `top` and `bottom`."""
     x0, x1, y0, y1, z0, z1 = box
     loops = [geo.xy(inset(x0, x1, y0, y1, r, i, seg), z0 + a) for i, a in (geo.edge_arc(bottom, arc) if bottom else [(0, 0)])]
@@ -57,7 +57,7 @@ def plate_xz(name, x0, x1, z0, z1, r, y0, y1, mat, bev=0.0, back=False):
     """Upright plate; `bev` rounds the edge of the face it shows (towards -y, or +y with `back`)."""
     s = 1 if not back else -1
     front, rear = (y0, y1) if not back else (y1, y0)
-    e = geo.edge_arc(bev, 3) if bev else [(0, 0)]
+    e = geo.edge_arc(bev, 5) if bev else [(0, 0)]
     rs = r if isinstance(r, tuple) else (r,) * 4
     lp = [geo.xz(geo.rrect(x1 - x0 - 2 * i, z1 - z0 - 2 * i, tuple(max(q - i, 0.2) for q in rs), 5, (x0 + x1) / 2, (z0 + z1) / 2), front + s * a)
           for i, a in e]
@@ -71,7 +71,7 @@ def hp_mark(name, x, z, r, y0, y1, mat, turn=1):
     disc = geo.prism(name, [(x + r * math.cos(2 * math.pi * i / n), z + r * math.sin(2 * math.pi * i / n)) for i in range(n)], "y", y0, y1, mat)
 
     def at(pts):
-        return [(x + turn * r * u, z + r * v) for u, v in pts]
+        return [(x + turn * r * u, z + r * v) for u, v in rounded(pts, 0.05, 3)]
 
     cuts(disc, geo.prism("c", at(A.H_OUT), "y", y0 - 1, y1 + 1, None), geo.prism("c", at(A.P_OUT), "y", y0 - 1, y1 + 1, None))
     return [disc, geo.prism(name, at(A.P_IN), "y", y0, y1, mat)]
@@ -127,6 +127,8 @@ def shell(m, arts):
     # closed top of the side covers, under the scanner unit
     for x0, x1, y0, r in ((-205.5, XL, -113, (0.3, 0.3, 20, 0.3)), (XR, 205.5, -47, (0.3, 20, 0.3, 0.3)), (XL + 0.1, XR - 0.1, 200, 0.3)):
         out.append(slab("roof", (x0, x1, y0, YB - 1.5, ROOF - 2, ROOF - 0.5), r, m["white"], 0, 0, 3))
+    for q in ((-X + 2.2, XL - 2.2, YL + 2.2, -112), (XR + 2.2, X - 2.2, YR + 2.2, -46)):  # and of the columns
+        out.append(block(*q, ROOF - 2, ROOF - 0.5, m["white"], 0, "roof"))
     for sx in (-1, 1):
         for y0, y1 in ((-205, -110), (150, 200)):
             out.append(slab("foot", (sx * 192 - 9, sx * 192 + 9, (y0 + y1) / 2 - 14, (y0 + y1) / 2 + 14, -0.6, 4), 3, m["black"], 0, 0.6, 3))
@@ -140,15 +142,15 @@ def upper(m):
            for sx, ts in ((-1, range(1, 8)), (1, range(7, 0, -1))) for t in [math.pi / 2 * q / 8 for q in ts]]  # fmt: skip
     plan = [*p, *arc[:7], (-X + 14, F), (X - 14, F), *arc[7:]]
     top = geo.loft("deck", [geo.xy(plan, lambda x, y: seam(y) + 0.5), geo.xy(plan, lambda x, y: deck(y))], m["white"])
-    geo.bevel(top, 4.0, 3, 50)
+    geo.bevel(top, 4.0, 5, 50)
     cuts(top, block(XR - 1, X + 20, -50.3, 40, 230, 300), block(-X - 20, XL + 1, -117.2, 40, 230, 300))  # flush with the side covers
     cuts(top, geo.prism("c", [(F + 3, 230), (-55, 230), (-55, deck(-55) - 3.0), (F + 3, deck(F + 3) - 3.8)], "x", -X + 60, X - 14, None))
     # the lip is a strip of its own: a groove with a step near each end
-    for x0, x1, y in ((-178, 178, -229.5), (-215, -190, -224), (190, 215, -224)):
-        cuts(top, geo.prism("c", [(y - 0.4, 262 - 3.4), (y + 0.4, 262 - 3.4), (y + 0.4, 280), (y - 0.4, 280)], "x", x0, x1, None))
+    path = [(x, -224 - 5.5 * t * t * (3 - 2 * t)) for i in range(9) for t in [i / 8] for x in [-191 + 14 * t]]
+    path = [(-215, -224), *path, *[(-x, y) for x, y in path[::-1]], (215, -224)]
+    strip = [(x, y - 0.4) for x, y in path] + [(x, y + 0.4) for x, y in path[::-1]]
+    cuts(top, geo.prism("c", strip, "z", 258.6, 280, None))
     for s in (-1, 1):
-        q = [(s * 177.4, -229.9), (s * 178.4, -229.1), (s * 190.6, -223.6), (s * 189.6, -224.4)]
-        cuts(top, geo.prism("c", q if s < 0 else q[::-1], "z", 258.6, 280, None))
         cuts(top, block(s * X - 1.2, s * X + 1.2, -224.4, -223.6, 235, 262))
     out = [top]
 
@@ -175,17 +177,19 @@ def upper(m):
     ring = geo.prism("c", o, "y", YL - 2, YL + 0.6, None)
     cuts(ring, geo.prism("c", i, "y", YL - 3, YL + 1.5, None))
     cuts(col, ring)
-    # top of the paper path: a shelf that runs to the rear windows, a dark slot under it
-    out.append(block(XL - 0.5, XR + 0.5, 4, YB - 3, SHELF - 2.5, SHELF, m["white"], 0.6, "shelf"))
-    out.append(block(XL - 0.5, XR + 0.5, 22, 23, 270, SHELF - 2, m["black"], 0, "fill_slot"))
-    out.append(block(XL - 0.5, XR + 0.5, 4, 22, 276, 277, m["black"], 0, "fill_slot"))
-    for x in (-112, -62, 12, 62):
-        out.append(geo.cylinder("roller", 6, x - 10, x + 10, "x", m["grey"], (17, 299), 12))
-        out.append(geo.cylinder("roller", 5, x - 8, x + 8, "x", m["black"], (15, 288.5), 12))
+    # top of the paper path: a plate that runs to the rear windows; its thick front edge turns down round a black recess
+    face = plate_xz("bayface", XL - 6, XR + 6, 276, SHELF, 0.3, 3, 9, m["white"], 2.5)
+    r, x1, z1 = 9.0, 93.0, 303.4
+    turn = [(x1 - r + r * math.cos(t), z1 - r + r * math.sin(t)) for t in (math.pi / 2 * i / 8 for i in range(9))]
+    cuts(face, geo.prism("c", [(XL - 9, 270), (x1, 270), *turn, (XL - 9, z1)], "y", -2, 12, None))
+    geo.bevel(face, 0.8, 3, 60)
+    out += [face, block(XL - 0.5, XR + 0.5, 9, YB - 3, SHELF - 2.5, SHELF, m["white"], 0, "shelf")]
+    for q in ((XL - 0.5, 97, 17, 18, 276, 304.5), (XL - 0.5, 97, 8.6, 17, 303.7, 304.4), (96, 97, 8.6, 17, 276, 304), (XL - 0.5, 97, 7, 17, 283, 284)):
+        out.append(block(*q, m["black"], 0, "recess"))
+    for x in (-118, -58, 10):  # flush slots, hardly visible
+        out.append(block(x, x + 26, 16.8, 17.5, 296.0, 298.4, m["hair"], 0, "slot"))
     for x0, x1 in ((-1.5, 18.5), (89, XR - 1)):  # dark pillars beside the rear windows
         out.append(block(x0, x1, 192, 211, SHELF, ROOF - 3, m["dark"], 0.8, "pillar", 1))
-    # carrier of the control panel on the wall of the bay
-    out.append(geo.prism("carrier", rounded([(XL - 1, 331.5), (XL - 1, 316.5), (-110, 316.5), (-79, 325), (-75, 331.5)], 3, 3), "y", -121, -83, m["white"], 0.8, 2))
     return out
 
 
@@ -324,7 +328,7 @@ def rear_door(m, arts):
     x0, x1 = DX0, DX1
     side = [(YB - 4, DZ0), (B - 1.4, DZ0), (B, DZ0 + 1.4), (B, 288), (B - 6.5, DZ1 - 1.2), (B - 8, DZ1), (YB - 4, DZ1)]
     ob = geo.prism("reardoor", side, "x", x0, x1, m["white"])
-    geo.bevel(ob, 1.6, 3, 25)
+    geo.bevel(ob, 1.6, 4, 25)
     inner = [(YB - 9, DZ0 + 2.5), (B - 2.5, DZ0 + 2.5), (B - 2.5, 287), (B - 8.5, DZ1 - 2.6), (YB - 9, DZ1 - 2.6)]
     cuts(ob, geo.prism("c", inner, "x", x0 + 2.5, x1 - 2.5, None))
     hx0, hx1, h0, h1 = -53.8, 25.2, 246.8, 272.2
@@ -334,7 +338,9 @@ def rear_door(m, arts):
 
     cuts(ob, geo.loft("c", [ring(0, B - 6), ring(0, B + 3)], None))
     out = [ob, geo.loft("grip", [ring(0, B - 2.4), ring(0, B - 0.6), ring(0.4, B - 0.4), ring(2, B - 5, 3), ring(3.5, B - 10, 10), ring(4, B - 11, 14)], m["white"], False, True)]
-    out.append(sign(m, arts, "bighp", 94, (-14.2, B + 0.06, 151.2), (-1, 0, 0)))
+    # printed relief on a round face: the rim of a square one would show in the far version's bake
+    disc = [(46.5 * math.cos(math.tau * i / 48), 46.5 * math.sin(math.tau * i / 48)) for i in range(48)]
+    out.append(plate("d_bighp", disc, -14.2, 151.2, B + 0.06, m["decal"], arts["bighp"][0], (94, 94)))
     # duplex path on the inside: curved ribs between two cross walls
     for i in range(9):
         x = -146 + i * 33
