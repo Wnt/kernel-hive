@@ -11,6 +11,7 @@ the right hand side (+x). "s" is the distance along a shell's profile, from the
 floor up to the crown.
 """
 
+import functools
 import math
 
 import numpy as np
@@ -48,7 +49,10 @@ def dense(line, step=0.5):
     vertices needs them, and a long straight has none of its own."""
     run = lengths(line)
     at = np.union1d(run, np.linspace(0, run[-1], math.ceil(run[-1] / step) + 1))
-    at = at[np.concatenate([[True], np.diff(at) > 1e-3])]
+    # No two points a hair apart, for the light of such a sliver comes out black.
+    at = np.concatenate([[0.0], at[(at > 0.03) & (at < run[-1] - 0.03)], [run[-1]]])
+    at = at[np.concatenate([[True], np.diff(at) > 0.025])]
+    at[-1] = run[-1]
     return np.column_stack([np.interp(at, run, line[:, i]) for i in range(line.shape[1])])
 
 
@@ -121,7 +125,7 @@ def track(kit, line, wide, material="carpet", y=0.0, edge="copper"):
     if len(wide) == 2:
         wide = np.interp(lengths(line), (0, lengths(line)[-1]), wide)
     # A branch starts and ends in the dark under something: keep that short.
-    line, wide = np.hsplit(dense(np.column_stack([line, wide]), 0.12 if y < 0 else 0.5), [2])
+    line, wide = np.hsplit(dense(np.column_stack([line, wide]), 0.12 if y < 0 or material == "copper" else 0.5), [2])
     along = unit(np.gradient(line, axis=0))
     side = np.column_stack([-along[:, 1], along[:, 0]])
     half = wide / 2
@@ -188,7 +192,9 @@ class Shell:
     """A profile (radius, height) led round the plan. The seams are lines from floor
     to crown; the surface swells inwards between them and may only open along them."""
 
-    def __init__(self, profile, seams, plan, twist, swell):
+    def __init__(self, profile, seams, plan, twist, swell, turn=2.5, step=0.6):
+        """Neighbouring rows of points turn at most `turn` degrees and lie `step` metres apart."""
+        self.turn, self.step = turn, step
         curve = spline(profile)
         self.s = lengths(curve)
         self.r, self.y = curve.T
@@ -235,16 +241,32 @@ class Shell:
             wide = np.where(inside, hole.half(np.clip(s, hole.s0, hole.s1)), wide)
         return wide / np.interp(s, self.s, self.r)
 
-    def draw(self, kit, material, turn=2.5, step=0.6, columns=25):
-        """Bands round the shell, each turned at most `turn` degrees from the last."""
-        cost = np.abs(np.gradient(self.lean, self.s)) / math.radians(turn) + 1 / step
+    @functools.cached_property
+    def rows(self):
+        """Where the surface has its points, as distances up it: closer together where
+        it bends. The rims of the holes use the same ones, or slits would open there."""
+        cost = np.abs(np.gradient(self.lean, self.s)) / math.radians(self.turn) + 1 / self.step
         cost = np.concatenate([[0], np.cumsum((cost[1:] + cost[:-1]) / 2 * np.diff(self.s))])
         rows = np.interp(np.linspace(0, cost[-1], math.ceil(cost[-1]) + 1), cost, self.s)
-        # Every hole keeps its own rows, the same ones its rim is made of.
-        for hole in {(h.s0, h.s1): h for holes in self.openings for h in holes}.values():
-            own = hole.levels(ROWS)
-            near = np.abs(rows[:, None] - own[None]).min(axis=1) < 0.02
-            rows = np.sort(np.concatenate([rows[~near], own]))
+        # The holes come first, and where a hole turns sharply its rows go before those
+        # of the others: rows a hair apart make slivers the light cannot be baked on.
+        own = {}
+        for hole in (hole for holes in self.openings for hole in holes):
+            levels = hole.levels(ROWS)
+            levels[1:-1] = levels[1:-1].round(5)  # the ends stay exact, or a slit goes on past them
+            apart = np.minimum(np.diff(levels, prepend=-9), np.diff(levels, append=1e9))
+            apart[[0, -1]] = 0
+            for level, room in zip(levels, apart):
+                own[level] = min(room, own.get(level, 9))
+        kept = []
+        for level, room in [*sorted(own.items(), key=lambda pair: (pair[1], pair[0])), *((row, 0.12) for row in rows)]:
+            if all(abs(level - other) > 0.6 * room for other in kept):
+                kept.append(level)
+        return np.sort(np.array(kept))
+
+    def draw(self, kit, material, columns=25):
+        """Bands round the shell."""
+        rows = self.rows
         n = len(self.seams)
 
         def open_at(s0, s1):  # a hole that ends between two rows still shows on one of them
@@ -275,7 +297,8 @@ class Shell:
                     grid.append(np.concatenate(row))
                 grid = np.array(grid)
                 middle = grid.shape[1] // 2
-                across = np.cross(grid[0, middle] - grid[0, middle - 1], grid[1, middle] - grid[0, middle])
+                # The lowest rows may lie on one another at the foot, so the way up is the whole piece.
+                across = np.cross(grid[0, middle] - grid[0, middle - 1], grid[-1, middle] - grid[0, middle])
                 inwards = np.array([0, 3.0, 0]) - grid[0, middle]  # any point well inside will do
                 kit.grid(material, grid, tuple(grid[0, middle] + unit(across if across @ inwards > 0 else -across)),
                          crease=180)
@@ -284,7 +307,15 @@ class Shell:
     def outline(self, k, hole):
         """Both edges of a hole as one line, up the left side and down the right,
         with the outward direction of the shell at each point."""
-        s = hole.levels(ROWS)
+        s = self.rows[(self.rows > hole.s0 - 2e-5) & (self.rows < hole.s1 + 2e-5)].clip(hole.s0, hole.s1)
+        # Rows that end another hole can lie a hair from the next one, which the rim leaves out.
+        own = hole.levels(ROWS)
+        room = np.interp(s, own, np.gradient(own))
+        keep = [0]
+        for i in range(1, len(s) - 1):
+            if np.abs(own - s[i]).min() < 2e-5 or s[i] - s[keep[-1]] > 0.5 * room[i]:
+                keep.append(i)
+        s = s[[*keep, len(s) - 1]]
         gap = hole.half(s) / np.interp(s, self.s, self.r)
         left = self.point(k - 1, self.seam(k, s) - gap, s)
         right = self.point(k, self.seam(k, s) + gap, s)
@@ -380,16 +411,20 @@ def aula_shell():
     return shell
 
 
-def skylight(kit, shell, k, hole, roll=0.22, deep=1.0, bar=0.025):
+def skylight(kit, shell, k, hole, roll=0.22, deep=1.0, bar=0.025, pane="glass"):
     edge, out, half = shell.outline(k, hole)
     far = reveal(kit, "shell", edge, out, np.minimum(roll, half * 0.6), deep)
     n = len(edge) // 2
     left, right = far[:n + 1] - out[:n + 1] * 0.25, far[n:][::-1] - out[:n + 1] * 0.25
-    kit.strip("glass", left, right, (0, 0, 0))
+    kit.strip(pane, left, right, (0, 0, 0))
     if not bar:
         return
     # The pane sits deep in the slot in a copper frame, held by bars about a metre apart.
-    pipe(kit, "copper", far - out * 0.25, bar)
+    # Clear of the wall: points of it inside would be black and darken their neighbours.
+    line = far - out * 0.25
+    across = np.concatenate([right, left[-2::-1]]) - line
+    wide = np.linalg.norm(across, axis=1, keepdims=True)
+    pipe(kit, "copper", dense(line + across / np.maximum(wide, 1e-6) * np.minimum(wide * 0.45, bar * 1.15), 0.4), bar)
     run = lengths((left + right) / 2)
     for at in np.arange(1.0, run[-1] - 0.8, 1.05):
         a, b = (np.array([np.interp(at, run, side[:, i]) for i in range(3)]) for side in (left, right))
@@ -439,8 +474,13 @@ def tunnel(kit, shell, k, hole, signs):
     out = radial(angle)
     far = reveal(kit, "shell", edge, np.tile(out, (len(edge), 1)), 0.38, 0.6)
 
+    # The hall is not quite round, so the mouth lies a little beside the line from its
+    # middle on which the room stands: the tube slants over to it.
+    aside = np.array([math.cos(angle), 0.0, math.sin(angle)])
+    slant = aside * ((far[0] + far[-1]) @ aside / 2)
+
     def section(distance):
-        return far + out * (distance - far @ out)[:, None]
+        return far + out * (distance - far @ out)[:, None] - slant
 
     colour = kit.material(f"era{k}", ERA_COLORS[k])
     for material, a, b in (("shell", None, 20.4), ("copper", 20.4, 20.48), (colour, 20.48, TUNNEL_END)):
@@ -449,7 +489,6 @@ def tunnel(kit, shell, k, hole, signs):
     # The mosaic runs on to the middle of the wall from the very points where the round floor ends.
     around = np.linspace(0, math.tau, 129)
     rim = np.column_stack([np.sin(around) * FLOOR_R + PIT[0], 0 * around, PIT[1] - np.cos(around) * FLOOR_R])
-    aside = np.array([math.cos(angle), 0.0, math.sin(angle)])
     near = rim[(np.abs(rim @ aside) < 2.6) & (rim @ out > 0)]
     near = near[np.argsort(near @ aside)]
     kit.strip("mosaic", near, near + out * (TUNNEL_END + WALL - near @ out)[:, None], "up")
@@ -547,7 +586,7 @@ def climb(kit, shell, k):
     """Copper tracks that leave the floor, run up a pier and end in lands, jogging
     sideways like tracks round a component."""
     for lane, top in zip((-1, 0, 1), (6.2, 8.8, 7.5)):
-        s = np.arange(0.0, shell.reach(top), 0.05)
+        s = np.arange(0.02, shell.reach(top), 0.05)
         # A 45 degree jog of 0.6 m, its corners rounded; the lanes turn one after another and so stay parallel.
         soft = np.linspace(-0.3, 0.3, 13)
         jog = np.clip((s[:, None] + soft - shell.reach(2.4) + lane * 0.1) / 0.6, 0, 1).mean(axis=1)
@@ -558,17 +597,20 @@ def climb(kit, shell, k):
             return shell.point(k, middle + sideways / 17, s, off)
 
         # Its edges run into the wall, or it would seem to hover before it.
-        kit.grid("copper", [row(-0.037, -0.03), row(-0.035, 0.012), row(0.035, 0.012), row(0.037, -0.03)],
-                 (0, 2, 0), small=True, crease=180)
+        lead = [row(-0.037, -0.03), row(-0.035, 0.012), row(0.035, 0.012), row(0.037, -0.03)]
+        m = len(s) // 2
+        kit.grid("copper", lead, tuple(2 * lead[0][m] - lead[2][m]), small=True, crease=180)
         # The land: a copper ring that follows the surface.
         a = np.linspace(0, math.tau, 33)
         ring = [shell.point(k, middle[-1] + np.sin(a) * r / 17, s[-1] + np.cos(a) * r, off)
                 for r, off in ((0.07, -0.03), (0.075, 0.018), (0.175, 0.018), (0.18, -0.03))]
-        kit.grid("copper", ring, (0, 3, 0), small=True, crease=180)
+        middle_of_first = ring[0][16]
+        outward = middle_of_first - shell.point(k, middle[-1], s[-1] + 0.0, -0.03)
+        kit.grid("copper", ring, tuple(middle_of_first - outward * 9), small=True, crease=180)
         foot = row(0, 0)[0][[0, 2]]
         inwards = -unit(foot)
         stop = foot + inwards * (1.3 + 0.35 * lane)
-        track(kit, [foot, stop], (0.07, 0.07), "copper", edge=None)
+        track(kit, [foot + inwards * 0.02, stop - inwards * 0.09], (0.07, 0.07), "copper", edge=None)
         via(kit, *stop, 0.16)
 
 
@@ -585,7 +627,8 @@ def eye(kit, shell, r, y):
     for f in (0.94, 0.42):
         pipe(kit, "copper", pane + ring * f - (0, 0.05, 0), 0.02 * r)
     for a in range(0, 64, 8):
-        kit.tube("shade", pane + ring[a] * 0.42 - (0, 0.05, 0), pane + ring[a] * 0.94 - (0, 0.05, 0), 0.015 * r, 8)
+        spoke = np.array([pane + ring[a] * f - (0, 0.05, 0) for f in np.linspace(0.445, 0.915, 9)])
+        pipe(kit, "copper", spoke, 0.013 * r)
 
 
 def pit(kit):
@@ -605,7 +648,7 @@ def pit(kit):
             (r - 0.9, -0.53)]
     count = 14
     for i in range(count):  # separate cushions, a finger apart
-        p, q = a + (b - a) * i / count + 0.006, a + (b - a) * (i + 1) / count - 0.006
+        p, q = a + (b - a) * i / count + 0.002, a + (b - a) * (i + 1) / count - 0.002
         turned(kit, "seat", back, x, z, p, q, sides=96)
         turned(kit, "seat", seat, x, z, p, q, sides=96)
         for end in (p, q):
@@ -676,7 +719,7 @@ def aula(kit, helper):
         for i, corners in enumerate(lanes):
             line = route([(side * x, z) for x, z in corners], 1.6)
             run = lengths(line)
-            track(kit, line, np.interp(run, (0, 11, 17, 26), (0.42, 0.42, 0.72, 1.0)))
+            track(kit, line, np.interp(run, (0, 11, 17, run[-1] - 3, run[-1]), (0.42, 0.42, 0.72, 0.72, 1.0)))
             k = 4 + i if side > 0 else 3 - i
             out = radial(shell.seams[k])
             x, z = corners[-1]
@@ -783,7 +826,7 @@ def room_shell(plan, niches):
     profile = [(6.0, 0.0), (6.0, 0.5), (6.0, 1.9), (5.9, 2.75), (5.3, 3.4),
                (4.2, 3.72), (3.0, 3.85), (2.0, 3.88)]
     shell = Shell(profile, list(seams), plan, twist=lambda t: 0.3 * np.clip((t - 0.45) / 0.55, 0, 1) ** 1.5,
-                  swell=lambda t: 0.3 * np.sin(math.pi * np.clip(t, 0, 1)) ** 1.5)
+                  swell=lambda t: 0.3 * np.sin(math.pi * np.clip(t, 0, 1)) ** 1.5, turn=3, step=0.4)
 
     def arch(k, wide, high):
         # Metres along the wall per radian differ round a capsule.
@@ -892,19 +935,20 @@ def seat(kit):
 def room(kit, helper, era=2):
     materials(kit)
     kit.material("era", ERA_COLORS[era])
+    kit.material("frost", "#e6eef4", emit=1.9, fine=0.05)  # even as the sky; clear glass shows the hall's back
     kit.material("ground", GROUNDS[era], "room/carpet-albedo.jpg", 1.4)
     keys = helper.keys(era)
     around, middle = share_out(keys, {key for key in keys if helper.by_key[key]["id"] in helper.towers})
     niches = len(around)
     plan = Plan(niches)
     shell = room_shell(plan, niches)
-    shell.draw(kit, "shell", turn=3, step=0.4, columns=17)
+    shell.draw(kit, "shell", columns=17)
     stops = [entrance_stop(plan.z - 1.0)]
     for k, key in enumerate(around):
         niche(kit, helper, stops, shell, k, key)
     for k, holes in enumerate(shell.openings):
         for hole in holes[1:]:
-            skylight(kit, shell, k, hole, 0.09, 0.5, 0)
+            skylight(kit, shell, k, hole, 0.09, 0.5, 0, "frost")
     core = island(kit, helper, stops, middle) if middle else seat(kit)
     eye(kit, shell, 2.0, 3.88)
     size = plan.x / 5.1
@@ -950,8 +994,9 @@ def room(kit, helper, era=2):
     bay = int(np.searchsorted(shell.seams, 0.0)) - 1
     vault = np.concatenate([shell.point(k, np.linspace(shell.seam(k, s), shell.seam(k + 1, s), 30), s)
                             for k in (bay - 1, bay, bay + 1)
-                            for s in np.linspace(shell.reach(2.55), shell.reach(2.6 + height), 5)])
-    front = max(z for x, _, z in vault if abs(x) < half + 0.1 and z < 0) + 0.06
+                            for s in np.linspace(shell.reach(2.4), shell.length, 60)])
+    # Where the vault swells it also comes down, so its height is asked and not how far up it is.
+    front = max(z for x, y, z in vault if abs(x) < half + 0.1 and z < 0 and 2.5 < y < 2.72 + height) + 0.07
     wall = plan(0.0, ROOM_R, 0.0)
     ledge(kit, wall, 0.0, 2.56, half + 0.45, front + 0.12 - wall[2], 18, thick=0.45)
     k = ERA_ANGLES[era]

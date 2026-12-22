@@ -29,6 +29,7 @@ sys.path[:0] = [str(HERE), str(HERE / "concepts")]
 import bake  # noqa: E402
 import cables  # noqa: E402
 import collection  # noqa: E402
+import seams  # noqa: E402
 from kit import Kit  # noqa: E402
 
 DESK = 0.72  # the old exhibits are modelled on a desk, the exact ones from their feet up
@@ -76,7 +77,7 @@ def big_pieces(kit, number, size):
         base += len(piece[1])
     return {"points": np.concatenate([p[1] for p in kit.big]), "tile": np.concatenate([p[2] for p in kit.big]),
             "light": np.concatenate(light), "faces": np.concatenate(faces), "which": np.concatenate(which),
-            "rects": rects}
+            "rects": rects, "swap": swap}
 
 
 def small_pieces(kit, number):
@@ -119,6 +120,33 @@ def bare_screen(p, colour, faces):
     return p
 
 
+def split_long(p, uv, colour, faces, longest=0.11):
+    """The same surface with no edge longer than `longest` metres: a cabinet's side is
+    two triangles, and the dark of one corner would run across the whole of it."""
+    for _ in range(6):
+        pairs = np.sort(faces[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2), axis=1)
+        edges, which = np.unique(pairs, axis=0, return_inverse=True)
+        long = np.linalg.norm(p[edges[:, 0]] - p[edges[:, 1]], axis=1) > longest
+        if not long.any() or len(p) + long.sum() > 65000:
+            break
+        number = np.full(len(edges), -1)
+        number[long] = len(p) + np.arange(long.sum())
+        middle = number[which.reshape(-1, 3)]
+        p, uv, colour = (np.concatenate([v, (v[edges[long, 0]] + v[edges[long, 1]]) / 2]) for v in (p, uv, colour))
+        new = [faces[(middle < 0).all(1)]]
+        for turn in range(3):  # each triangle turned so that the split edges come first
+            f, m = np.roll(faces, -turn, 1), np.roll(middle, -turn, 1)
+            one = (m[:, 0] >= 0) & (m[:, 1] < 0) & (m[:, 2] < 0)
+            two = (m[:, 0] >= 0) & (m[:, 1] >= 0) & (m[:, 2] < 0)
+            for at, corners in ((one, (0, 3, 2)), (one, (3, 1, 2)), (two, (3, 1, 4)), (two, (0, 3, 4)), (two, (0, 4, 2))):
+                new.append(np.column_stack([f, m])[at][:, corners])
+        all_ = (middle >= 0).all(1)
+        for corners in ((0, 3, 5), (3, 1, 4), (5, 4, 2), (3, 4, 5)):
+            new.append(np.column_stack([faces, middle])[all_][:, corners])
+        faces = np.concatenate(new)
+    return p, uv, colour, faces
+
+
 def exhibit_pieces(helper, out, exact, cards):
     index, read = bake.read_exhibits(out)
     pieces = []
@@ -130,6 +158,7 @@ def exhibit_pieces(helper, out, exact, cards):
             p, uv, colour, faces = read(entry)
             if part == "body":
                 p, uv, colour, faces = cables.relay(station, bare_screen(p, colour, faces), uv, colour, faces)
+                p, uv, colour, faces = split_long(p, uv, colour, faces)
             data = b"".join([np.column_stack([np.round(p * helper.scale), np.zeros(len(p))]).astype("<i2").tobytes(),
                              np.round(uv * 65535).astype("<u2").tobytes(), np.round(colour * 255).astype("u1").tobytes(),
                              faces.astype("<u2").tobytes()])
@@ -350,19 +379,30 @@ def frame_pieces(pixels, rects, mirror):
         pixels[y0:y0 + len(rows), x0:x0 + len(columns)] = part[rows][:, columns]
 
 
-def clean(pixels, hidden, rects):
+def clean(pixels, hidden, rects, pieces, swap):
     """The baked light without its noise and without what no visitor sees."""
     rng = np.random.default_rng(1)
     pixels = np.minimum(pixels, 40)  # a single stray bright point becomes a blot
+    # A point half behind something has too little light as well.
+    wide = hidden.copy()
+    for axis in (0, 1):
+        for step in (1, -1, 2, -2):
+            wide |= np.roll(hidden, step, axis)
     ways = []
     for x, y, w, h in rects:
-        known = ~hidden[y:y + h, x:x + w]
+        known = ~wide[y:y + h, x:x + w]
+        # The outermost points lie on the very edge, which the baker may miss.
+        if h > 6:
+            known[[0, -1]] = False
+        if w > 6:
+            known[:, [0, -1]] = False
         ways.append(nearest(known))
         grain(pixels[y:y + h, x:x + w], known, ways[-1], rng)
     frame_pieces(pixels, rects, mirror=True)
     pixels = bake.denoise(pixels).copy()
     for (x, y, w, h), at in zip(rects, ways):
         pixels[y:y + h, x:x + w] = pixels[y:y + h, x:x + w][at[..., 0], at[..., 1]]
+    seams.blend(pixels, pieces, rects, swap, hidden)
     frame_pieces(pixels, rects, mirror=False)
     return pixels
 
@@ -419,7 +459,7 @@ def cook(args, kit, spec, names, big, small, exhibits, exact, helper, log):
     hidden = hidden_from_room(scene, ob, args.size, target) > HIDDEN
     if args.keep:
         np.savez(args.out / f"{args.part}-raw.npz", light=pixels.astype(np.float16), hidden=hidden, rects=big["rects"])
-    pixels = clean(pixels, hidden, big["rects"])
+    pixels = clean(pixels, hidden, big["rects"], kit.big, big["swap"])
     log("lightmap cleaned")
     bpy.context.window.scene = scene
     scene.cycles.samples = args.samples * 4  # nothing smooths these afterwards
