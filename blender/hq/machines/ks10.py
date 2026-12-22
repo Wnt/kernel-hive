@@ -4,7 +4,7 @@ millimetres. Sizes: ks10_racks.sources.md. The table is ours, not DEC's: a hall'
 
 How the cabinet comes apart (KS10-Based DECSYSTEM-2020 Installation Manual EK-0KS10-IN-001, 4.6):
 0. take off the ground wire of each door.
-1. panel_frontdoor: quarter turn with a hexagon key at the right, swings 110 degrees on its left edge;
+1. panel_frontdoor: quarter turn with a hexagon key at the right, swings 110 degrees on its
    two sprung pins, then it lifts off.
 2. panel_backdoor: the same from behind, 110 degrees; its hinge is on the same side of the room.
 3. panel_left, panel_right: end panels, straight out sideways 180 mm.
@@ -121,7 +121,7 @@ def cabinet(a, arts):
 
     of = {"of": "cabinet"}
     panels = {
-        "panel_frontdoor": {**of, "parts": front, "pivot": put((ks10_case.DOOR[0], 14, 700)), "axis": (0, 0, 1), "deg": -110, "order": 1},
+        "panel_frontdoor": {**of, "parts": front, "pivot": put((*ks10_case.PIN, 700)), "axis": (0, 0, 1), "deg": -110, "order": 1},
         "panel_backdoor": {**of, "parts": back, "pivot": put((-ks10_case.KNUCKLE[0], ks10_case.D - ks10_case.KNUCKLE[1], 790)), "axis": (0, 0, 1), "deg": 110, "order": 2},
         "panel_left": {**of, "parts": left, "pivot": put((-340, 381, 790)), "move": (-180, 0, 0), "order": 3},
         "panel_right": {**of, "parts": right, "pivot": put((340, 381, 790)), "move": (180, 0, 0), "order": 3},
