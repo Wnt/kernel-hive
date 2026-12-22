@@ -158,7 +158,7 @@ export function spiralVisit(layout) {
       if (flight) return true;
       if (!onRamp) { if (dy > 0) this.go(1); return true; }
       if (dy < 0 && target <= machines[0].angle + 0.01) { this.go(0); return true; }
-      target = clamp(target + dy * 0.0011, machines[0].angle, end - 0.1);
+      target = clamp(target + dy * 0.00135, machines[0].angle, end - 0.1);
       drive = 0.35;
       return true;
     },

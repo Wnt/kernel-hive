@@ -7,7 +7,7 @@ const HALLS = {
     file: 'museum', visit: museumVisit, title: 'Museo',
     idea: 'Aula ja aikakausihuoneet. Kuljet koneelta toiselle kuin oikeassa museossa.',
     hint: 'Klikkaa konetta tai rullaa eteenpäin. Vedä, niin katsot ympärillesi.',
-    look: { screens: 1.05, exposure: 1.0, contrast: 1.16, richness: 1.12, tone: THREE.AgXToneMapping, haze: { color: '#d9dcdc', amount: 0.004 } },
+    look: { screens: 1.05, exposure: 0.86, contrast: 1.2, richness: 1.12, tone: THREE.AgXToneMapping, haze: { color: '#d9dcdc', amount: 0.004 } },
   },
   kierre: {
     file: 'spiral', visit: spiralVisit, title: 'Kierre',
@@ -125,7 +125,10 @@ function machineAt(event) {
     (event.clientX - box.left) / box.width * 2 - 1, 1 - (event.clientY - box.top) / box.height * 2,
   ), camera);
   const [found] = ray.intersectObjects(hall.targets, false);
-  return found ? found.object.userData.order : -1;
+  if (!found) return -1;
+  // A machine in the next room is not under the pointer: the wall is.
+  const [wall] = ray.intersectObjects(hall.walls, false);
+  return wall && wall.distance < found.distance - 0.3 ? -1 : found.object.userData.order;
 }
 function choose(order) {
   const stop = visit.stops[visit.at];
@@ -207,7 +210,7 @@ addEventListener('hashchange', fromHash);
 
 let before = performance.now();
 renderer.setAnimationLoop((now) => {
-  const dt = Math.min(0.05, (now - before) / 1000);
+  const dt = Math.min(0.1, (now - before) / 1000);
   before = now;
   if (!visit || !hall) return;
   const moving = visit.update(dt, camera, camera.aspect);
@@ -225,7 +228,14 @@ window.halls = {
     for (let i = 0; i < 400; i += 1) if (!visit.update(0.05, camera, camera.aspect)) break;
     dirty = true;
   },
-  info: () => ({ ready: $('loading').hidden && Boolean(hall), current, ...renderer.info.render }),
+  /** Where a machine is on screen, in CSS pixels; null for a room or a machine behind the camera. */
+  where(key) {
+    const order = layout[HALLS[current].file].machines.findIndex((machine) => machine.key === key);
+    if (order < 0) return null;
+    const p = hall.targets[order].getWorldPosition(new THREE.Vector3()).project(camera);
+    return p.z > 1 ? null : [(p.x + 1) / 2 * canvas.clientWidth, (1 - p.y) / 2 * canvas.clientHeight];
+  },
+  info: () => ({ moving: dirty, ready: $('loading').hidden && Boolean(hall), current, ...renderer.info.render }),
 };
 
 resize();

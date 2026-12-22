@@ -156,6 +156,7 @@ export async function buildHall(name, look, layout) {
   const attribute = (Type, offset, count, size, normalized = false) =>
     new THREE.BufferAttribute(new Type(raw, offset, count * size), size, normalized);
 
+  const walls = [];
   await Promise.all(spec.meshes.map(async (mesh) => {
     const material = spec.materials[mesh.material];
     const geometry = new THREE.BufferGeometry();
@@ -171,11 +172,13 @@ export async function buildHall(name, look, layout) {
     const defines = {};
     if (small) defines.LIGHT_IN_VERTEX = '';
     if (map) defines.HAS_MAP = '';
-    group.add(new THREE.Mesh(geometry, shader(defines, {
+    const built = new THREE.Mesh(geometry, shader(defines, {
       ...shared, map: { value: map }, lightMap: { value: lightMap },
       color: { value: new THREE.Color(material.color) },
       emit: { value: material.emit },
-    })));
+    }));
+    walls.push(built);
+    group.add(built);
   }));
 
   const exhibitMaterial = shader({ LIGHT_IN_VERTEX: '', HAS_MAP: '', EXHIBIT: '' }, {
@@ -215,7 +218,7 @@ export async function buildHall(name, look, layout) {
   });
   for (const sign of spec.signs) group.add(...drawSign(sign));
   group.updateMatrixWorld(true);
-  return { group, targets, spec };
+  return { group, targets, walls, spec };
 }
 
 const FONT = '"Familjen Grotesk", "Helvetica Neue", Arial, sans-serif';
