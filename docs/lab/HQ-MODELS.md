@@ -203,7 +203,7 @@ Flat panels use `crt_glass(..., bulge=0)`. `crt_glass` with a bulge still works 
 - Key layout and legends match the real keyboard and read in the close-up.
 - Colours compared with a photo, allowing for its light; plastic has grain, not flat gloss.
 - The rear is modelled too: connectors, slots, inlet.
-- Near version at most 50 000 triangles and 30 draws; far version at most 1 500 and 2.
+- Near version at most 50 000 triangles and 30 draws; far version at most 1 500 and 3.
 
 ## Which tool
 
@@ -242,12 +242,20 @@ Use the Blender kit. 3D Builds is useful for trying a shape, not for the finishe
 - Clouds on large flat covers, seen from behind at a low angle, came from a too strong roughness
   mottle (`art.grain`) and from AO sampling noise (`even_out`). Check that view on every machine.
 - Bakes run on the graphics chip (`HQ_DEVICE` overrides). On the M5: 17 s a machine instead of 35;
-  two at once is the most that pays.
+  one bake uses less than a core and the graphics chip only in bursts, so eight at once pay as long as
+  the processor is not full of other work.
 - `smart_project` can place islands outside the texture; pack them afterwards.
 
 - An open sheet (the monitor's grille) baked from its back side comes out black: check that
   its faces look outward.
 - A cutter without a material leaves an empty slot that stops the bake; `geo.cut` now fills it.
+- The far bake cannot see a black backing 22 mm behind a sheet; 4-5 mm behind it works.
+- Leads are left out of the far bake, because they used to leave their shadow on the panels. A machine whose
+  far version has leads says `"far_cables": True` in its kit. Other optional keys: `far_size` (2048 when small
+  names must read), `under` (mm, how high the underside of a tipped case reaches), and no `glass` at all for a
+  server or cabinet without a screen.
+- An L-shaped key is `Key(..., notch=(width, height, corner))`; `caps(plain=True)` saves a third of the triangles.
+- A view in the JSON is `[position, target, fov, width, height, hidden groups, roll in degrees]`; all but two are optional.
 - A print that overlaps a hole hides the hole in the far version: keep the art's box clear of it.
 
 ## Sun Ultra 20 (`ultra20`)

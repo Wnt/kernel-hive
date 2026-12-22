@@ -14,7 +14,7 @@ SIDE = (376.0, 153.0)  # the printed area of one side, from the rear edge and fr
 
 # plain colours, folded into one opaque sheet
 SWATCH = {
-    "black": "#1b1c1e", "sheet": "#17181a", "knob": "#232427", "cable": "#1d1e20", "cream": "#e4dfc4", "red": "#c23a32", "lamp": "#7a1a18",
+    "black": "#1b1c1e", "knob": "#232427", "cable": "#1d1e20", "red": "#c23a32", "lamp": "#7a1a18",
     "lit": "#f0473a", "cordgrey": "#9a9d9f", "rubber": "#1e1f21", "beige": "#c8b999", "strap": "#33363a", "gold": "#b08d4a", "brass": "#a98f55",
     "clear": "#aeb2b4", "pale": "#b9b4a0", "dark": "#141517", "fuse": "#c9c6b8", "wire": "#a9abac",
 }  # fmt: skip
@@ -98,15 +98,55 @@ def inked(mask, ink):
     return out
 
 
-def words(s, w, cap, ink=INK, ppm=PPM, bold=0):
-    """One line of print, exactly w mm wide with capitals cap mm high; `bold` thickens the strokes."""
+def words(s, w, cap, ink=INK, ppm=PPM):
+    """One line of print, exactly w mm wide with capitals cap mm high."""
     t = art.text(s, BOLD, 220, ink, 0)
     c = art.text("H", BOLD, 220, ink, 0).height
-    if bold:
-        from PIL import ImageFilter
-
-        t.putalpha(t.getchannel("A").filter(ImageFilter.MaxFilter(bold)))
     return t.resize((round(w * ppm), round(t.height * cap / c * ppm)), art.Image.LANCZOS)
+
+
+def spaced(s, w, cap, ink, ppm, squeeze=0.93):
+    """Medium-weight capitals of normal width, let out with even space between the letters until the line is w mm wide."""
+    from PIL import ImageFilter
+
+    glyphs = [None if c == " " else art.text(c, "Nimbus Sans", 220, ink, 0, squeeze) for c in s]
+    k = art.text("H", "Nimbus Sans", 220, ink, 0).height / cap  # pixels to a millimetre
+    fixed = sum(g.width for g in glyphs if g) + 0.62 * k * cap * s.count(" ")
+    gap = (w * k - fixed) / (len(s) - 1)
+    im = art.Image.new("RGBA", (round(w * k), glyphs[0].height + 12), (*ink, 0))
+    x = 0.0
+    for g in glyphs:
+        if g:
+            im.alpha_composite(g, (round(x), 6))
+        x += (g.width if g else 0.62 * k * cap) + gap
+    im.putalpha(im.getchannel("A").filter(ImageFilter.MaxFilter(7)))
+    return im.resize((round(w * ppm), round(im.height / k * ppm)), art.Image.LANCZOS)
+
+
+def brushed(a):
+    """Brushed aluminium, grain along x: a tone tile, and a normal and a roughness tile of its own."""
+    import os
+
+    import numpy as np
+
+    rng, n = np.random.default_rng(3), 1024
+
+    def streaks(n, reach):
+        f = np.fft.fft2(rng.standard_normal((n, n)))
+        kx, ky = np.meshgrid(np.fft.fftfreq(n) * n, np.fft.fftfreq(n) * n)
+        v = np.fft.ifft2(f * np.exp(-((kx / reach) ** 2)) * (np.abs(ky) > 6)).real
+        return v / v.std()
+
+    v = np.clip(242 + 4.5 * streaks(n, 14) + 2.5 * streaks(n, 50), 190, 255).astype("uint8")
+    art.Image.fromarray(np.dstack([v, v, v])).save(f"{a}/kay_brush.png")
+    os.makedirs(f"{a}/brush", exist_ok=True)
+    h = streaks(512, 7)
+    dy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * 0.12
+    nm = np.dstack([0 * h, dy, np.ones_like(h)])
+    nm /= np.linalg.norm(nm, axis=2, keepdims=True)
+    art.Image.fromarray(((nm * 0.5 + 0.5) * 255).round().astype("uint8")).save(f"{a}/brush/grain_n.png")
+    g = np.clip(128 + 12 * h, 60, 200).astype("uint8")
+    art.Image.fromarray(np.dstack([g * 0 + 255, g, g * 0])).save(f"{a}/brush/grain_r.png")
 
 
 def nls():
@@ -216,22 +256,29 @@ def keytop(w, h, s, bg):
     wide = 1.18  # these legends are wider than the pen alphabet
     w0, w = w, w / wide
     c = w / 2
+
+    def fit(t, cap):
+        return min(cap, (w - 1.8) * 6 / pen.width(t))
+
     if s in ("^u", "^d", "^l", "^r"):
         items = [("a", s[1], c, h * 0.5, 4.8)]
     elif s == "":
         items = []
     elif "\n" in s and len(s) > 3:
         a, b = s.split("\n")
-        items = [("w", a, c, h * 0.42, 2.1), ("w", b, c, h * 0.42 + 3.0, 2.1)]
+        q = min(fit(a, 2.6), fit(b, 2.6))
+        items = [("w", a, c, h * 0.44, q), ("w", b, c, h * 0.44 + q + 1.2, q)]
         if s == "BELL\nG":
-            items = [("w", "BELL", c, h * 0.24, 1.9), ("w", "G", c, h * 0.76, 3.7)]
+            items = [("w", "BELL", c, h * 0.24, 2.0), ("w", "G", c, h * 0.84, 4.9)]
     elif "\n" in s:
         a, b = s.split("\n")
-        items = [("w", a, c, h * 0.40, 3.5), ("w", b, c, h * 0.79, 3.5)]
+        b = "_" if b == "-" else b  # both strokes are long on that key
+        items = [("w", a, c, h * 0.43, 4.3), ("w", b, c, h * 0.87, 4.3)]
     elif len(s) > 1:
-        items = [("w", s, c, h * 0.5 + 0.8, 2.1)]
+        q = fit(s, 2.8)
+        items = [("w", s, c, h * 0.5 + q / 2, q)]
     else:
-        items = [("w", s, c, h * 0.5 + 1.8, 4.5)]
+        items = [("w", s, c, h * 0.5 + 2.6, 5.2)]
     im = pen.face(w, h, items, 14, bg, WHITE)
     return im.resize((round(w0 * 10), round(h * 10)), art.Image.LANCZOS)
 
@@ -239,6 +286,7 @@ def keytop(w, h, s, bg):
 def legends(keys, top, path):
     """keys: (name, w, h, pad?). Every cap has its own colour in the sheet, so all are one material."""
     pen.G["1"] = (1.3, [[(0, 4.7), (1.2, 6), (1.2, 0)]])  # this keyboard's 1 has a flag; the VT100's is a bar
+    pen.G["^"] = (4.2, [[(0, 2.4), (2.1, 6), (4.2, 2.4)]])
     at = art.Atlas(2048, 1024, bg=(*CAP, 255), pad=4)
     mid = {}
     for n, c in (("cap", CAP), ("pad", PAD)):
@@ -269,9 +317,9 @@ def artwork(a):
     n = (round(74 * PPM), round(9.8 * PPM))
     put("badge", inked(logo(*n, 2), (22, 22, 24)))
     off = (222, 220, 210)
-    put("t_a", words("DRIVE A", 13.0, 2.75, off, 24, 13))
-    put("t_b", words("DRIVE B", 13.0, 2.75, off, 24, 13))
-    put("t_p", words("POWER", 11.6, 2.75, off, 24, 13))
+    put("t_a", spaced("DRIVE A", 13.0, 2.4, off, 24))
+    put("t_b", spaced("DRIVE B", 13.0, 2.4, off, 24))
+    put("t_p", spaced("POWER", 11.6, 2.4, off, 24))
     for name, s, w in (("j4", "J4 SERIAL I/O", 22.6), ("j3", "J3", 3.9), ("kb", "KEYBOARD", 17.4), ("j2", "J2 PRINTER OUTPUT", 33.4), ("reset", "RESET", 10.4),
                        ("on", "ON", 4.7), ("off", "OFF", 6.2), ("f1", "F1", 3.5), ("f2", "2A", 4.0), ("bright", "BRIGHTNESS", 20.0)):  # fmt: skip
         put(name, words(s, w, 2.35))
@@ -287,6 +335,8 @@ def artwork(a):
     put("nls", nls())
     put("cross", cross())
     put("clear", clear())
+    put("cream", art.Image.new("RGBA", (24, 24), (228, 223, 196, 255)))
+    brushed(a)
     at.im.save(f"{a}/kay_decals.png")
 
     sheet = art.Atlas(1400, 1024, bg=(27, 28, 30, 255), pad=4)

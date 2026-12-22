@@ -175,7 +175,7 @@ def pegs(m):
         for z in (176.0, 28.0):
             cx, y = s * (kc.W / 2 - 34.0), FACE + 23.5
             top = geo.box("peg", (47.0, 7.4, 24.0), (cx, y + 3.7, z - 12.0), m["latch"], 1.4, 2)
-            hole = [(-25.5, 2.2), (-25.5, -2.2), (-6, -2.2), (-4.2, -4.0), (-1.4, -4.4), (1.8, -3.0), (2.8, 0), (1.8, 3.0), (-1.4, 4.4), (-4.2, 4.0), (-6, 2.2)]
+            hole = [(-25.5, 2.2), (-25.5, -2.2), *((-1.6 + 4.5 * math.cos(q), 4.5 * math.sin(q)) for q in (math.radians(-151 + 302 * i / 14) for i in range(15)))]
             geo.cut(top, [geo.prism("s", [(cx + s * a, b + z + (1.0 if z < 100 else 2.6)) for a, b in hole], "y", y - 5, y + 12, None)], m["latch"])
             up = z < 100  # the leg is off centre: towards the middle of the panel in height
             leg = geo.box("peg", (22.0, 24.6, 15.0), (cx - s * 11.0, FACE + 12.2, z - (11.6 if up else 5.6)), m["latch"], 0.8, 1)
@@ -216,7 +216,7 @@ def far(mat):
     a, b, z = X(293), X(1163), Z(469)
     arch = [(a, 0), (a, 8), (a - 44, 10), (0.5 * (a + b), 28), (b + 44, 10), (b, 8), (b, 0), (b + 40, 0), (b + 46, 6), (0.5 * (a + b), 24), (a - 46, 6), (a - 40, 0)]
     out = [geo.loft("f", [[geo.Vector((x, FACE + d, z + h)) for x, d in arch] for h in (-12.5, 12.5)], mat)]
-    out.append(geo.box("f", (26, 24, 18), (X(MAINS[0]), FACE + 12, Z(MAINS[1]) - 9), mat, 0))  # mains plug
+    out.append(geo.box("f", (26, 24, 22), (X(MAINS[0]), FACE + 12, Z(MAINS[1]) - 11), mat, 0))  # mains plug
     for s in (-1, 1):
         for h in (176.0, 28.0):
             cx = s * (kc.W / 2 - 34.0)

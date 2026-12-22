@@ -114,8 +114,14 @@ def field():
     return [[(x * U, -y * U) for x, y in p] for p in (main, pad)]
 
 
-def strip(name, outer, inner, z, mat):
-    return geo.loft(name, [geo.xy(outer, z - 0.2), geo.xy(outer, z), geo.xy(inner, z), geo.xy(inner, z - 0.2)], mat, False, False)
+def printed(ob, rect):
+    """Flat print of one colour: every corner takes the middle of `rect` in the decal sheet, and it looks up."""
+    lay = pl.layer(ob.data, "art").data
+    for q in lay:
+        q.uv = ((rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2)
+    if ob.data.polygons[0].normal.z < 0:
+        ob.data.flip_normals()
+    return ob
 
 
 def plate(m, arts):
@@ -126,20 +132,25 @@ def plate(m, arts):
     def lp(g, z):
         return geo.xy(geo.rrect(w - 2 * g, back - front - 2 * g, 2.6, 3, xm, (back + front) / 2), z)
 
-    top = geo.loft("plate", [lp(0, -7.5), lp(0, -2.4), lp(0.35, -1.2), lp(1.2, -0.35), lp(2.4, 0), lp(2.4, -1.4), lp(1.4, -7.5)], m["alu"], False, False)
-    slab = geo.box("plate", (w - 4.0, back - front - 4.0, 1.4), (xm, (back + front) / 2, -1.42), m["alu"], 0)
+    # one folded sheet, open below: flat, rolled edge and skirt in one skin
+    slab = geo.loft("plate", [lp(2.6, -1.4), lp(1.4, -7.5), lp(0, -7.5), lp(0, -2.4), lp(0.35, -1.2), lp(1.2, -0.35), lp(2.4, 0)], m["alu"])
     holes = [geo.prism("s", p, "z", -9, 9, None) for p in field()]
     geo.cut(slab, holes, m["alu"])
-    out = [top, slab]
+    slab.data.materials.append(m["edge"])  # the grain runs over the flat only: on the rolled edge it breaks into teeth
+    for p in slab.data.polygons:
+        if p.normal.z < 0.995:
+            p.material_index = len(slab.data.materials) - 1
+    out = [slab]
     for p in field():  # walls of the pit and its floor
         n = len(p)
-        out.append(geo.loft("fill_pit", [geo.xy(p[::-1], -0.6), geo.xy(p[::-1], -SINK - 1.2)], m["void"], False, True))
+        out.append(geo.loft("fill_pit", [geo.xy(p[::-1], -1.39), geo.xy(p[::-1], -SINK - 1.2)], m["void"], False, True))
         assert n
     r = 15.0
-    fr = [(x, y) for x, y in geo.rrect(434.0, 131.6, r, 6, 190.2, -58.2)]
-    inn = [(x, y) for x, y in geo.rrect(434.0 - 3.2, 131.6 - 3.2, r - 1.6, 6, 190.2, -58.2)]
-    out.append(strip("frame", fr, inn, 0.12, m["cream"]))
-    out.append(geo.box("frame", (1.6, 129.0, 0.3), (306.3, -58.2 - 64.5 + 64.5, -0.18), m["cream"], 0))
+    fr = geo.rrect(434.0, 131.6, r, 6, 190.2, -58.2)
+    inn = geo.rrect(434.0 - 3.2, 131.6 - 3.2, r - 1.6, 6, 190.2, -58.2)
+    cream = arts["cream"][0]
+    out.append(printed(geo.loft("d_frame", [geo.xy(fr, 0.1), geo.xy(inn, 0.1)], m["decal"], False, False), cream))
+    out.append(geo.decal("d_frame", 1.6, 128.6, (306.3, -58.2, 0.1), (1, 0, 0), (0, 1, 0), m["decal"], (*[(cream[0] + cream[2]) / 2, (cream[1] + cream[3]) / 2] * 2,)))
     out.append(geo.decal("d_badge", 74.0, 9.8, (10.2, 38.4, 0.1), (1, 0, 0), (0, 1, 0), m["decal"], arts["badge"][0]))
     out.append(geo.cylinder("lamp", 1.7, -1, HIGH - SINK - 4.5, "z", m["lamp"], (1.42 * U, -3.5 * U + 0.8), 10, 0.5))
     return out
