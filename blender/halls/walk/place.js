@@ -70,7 +70,10 @@ const FRAGMENT = `
     #include <colorspace_fragment>
   }`;
 
-export const LOOK = { contrast: { value: 1.14 }, richness: { value: 1.08 } };
+// Blender's pictures were judged with a stronger tone curve, which holds white back.
+const HOLD = 0.8;
+export const gainOf = (spec) => HOLD * 2 ** spec.exposure;
+const LOOK = { contrast: { value: 1.16 }, richness: { value: 1.14 } };
 
 function shader(defines, uniforms, opacity = 1) {
   return new THREE.ShaderMaterial({
@@ -110,7 +113,7 @@ export async function buildPlace(part) {
   const group = new THREE.Group();
   group.position.set(...spec.place.pos);
   group.rotation.y = spec.place.rotY;
-  const shared = { range: { value: spec.range }, gain: { value: 2 ** spec.exposure } };
+  const shared = { range: { value: spec.range }, gain: { value: gainOf(spec) } };
 
   await Promise.all(spec.meshes.map(async (mesh) => {
     const material = spec.materials[mesh.material];

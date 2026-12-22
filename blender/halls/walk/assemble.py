@@ -39,7 +39,7 @@ def main():
     for folder in ("tex", "hq"):
         (args.site / folder).mkdir(parents=True, exist_ok=True)
     for file in HERE.iterdir():
-        if file.suffix in (".js", ".html"):
+        if file.suffix in (".js", ".html"):  # not check.mjs
             shutil.copy(file, args.site)
     webp(args.out / "atlas.png", args.site / "atlas.webp", 90)
 
