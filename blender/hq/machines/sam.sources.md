@@ -16,12 +16,13 @@ two drives, 512K; its own rear and underside. Sharper photos of the same parts o
 | Front strip | three parts, joints at 74.5 mm from the middle | O nappaimisto-ylhaalta-1; E 237154628735/14 | SCALED |
 | Disk drives | two 3.5 inch fronts: bevelled recess, blue door, thumb notch, grey lamp, blue eject key | E 237154628735/14 | SCALED |
 | Feet | four, dark blue, half round, on the two flanks; hollow with a cross rib underneath | E 198704512931/01, /03; E 237154628735/10 | SCALED |
-| Rear ledge | 30 grooves, pitch 13.9 mm, open for their front 20 mm | O nappaimisto-ylhaalta-1, kotelo-takaa-1 to -3 | SCALED; one groove with a bridge |
+| Rear ledge | 30 grooves, pitch 13.9 mm, open for their front 20 mm | O nappaimisto-ylhaalta-1, kotelo-takaa-1 to -3 | SCALED; two neighbouring grooves with a bridge, the 13th and 14th from the left: E 237154628735/04 |
 | Keyboard frame | raised lip 2 mm, opening 358 x 107 mm | O nappaimisto-ylhaalta-1; E 198704512931/18 | SCALED |
-| Keys | 72, pitch 20.1 x 20.3 mm; L-shaped RETURN | O nappaimisto-ylhaalta-1 | SCALED; height of the caps 7.5 mm over the slope SCALED, sculpting ESTIMATE |
+| Keys | 72, pitch 20.1 x 20.3 mm; L-shaped RETURN | O nappaimisto-ylhaalta-1 | SCALED; height of the caps 7.5 mm over the slope SCALED; tops hollowed about 1 mm from side to side (O kotelo-takaa-1, E 237154628735/08), tilt of the rows ESTIMATE |
 | Legends | text, place, size | O nappaimisto-ylhaalta-1 | SCALED |
 | SAM coupé mark | 78.4 x 17 mm, blue and red | outline traced from O muu-logo-samcoupe-1, E 198704512931/07, E 237154628735/18 | SCALED |
-| M.G.T mark and name line | 39.5 mm wide, blue with three red points | O muu-logo-mgt-1 | SCALED |
+| M.G.T mark | 39.5 mm wide, blue with three red points | O muu-logo-mgt-1 | SCALED |
+| Name line under it | 33.6 mm wide, 0.11 of the height of the mark below it; the same lettering on the label underneath and on that of the supply | outline traced from E 237154628735/12 (its scratched R redrawn), spacing and place from O muu-logo-mgt-1 | SCALED |
 
 ## Rear, seen from behind left to right
 
@@ -47,7 +48,7 @@ two drives, 512K; its own rear and underside. Sharper photos of the same parts o
 | Item | Modelled | Source | Basis |
 |---|---|---|---|
 | Steel tray | fold near the front edge | E 237154628735/10; E 198704512931/08 | SCALED |
-| Vents | two fields of 24 slots, 41 mm long | E 237154628735/10; E 178562050890/09 | SCALED |
+| Vents | two fields of 23 slots, 41 mm long | E 237154628735/10; E 198704512931/08 | SCALED, counted |
 | Dimples | eight, the rear four with screws | E 237154628735/10 | SCALED |
 | Screws and holes | six bright screws, seven holes | E 237154628735/10 | SCALED |
 | Label | 89 x 68 mm, turned a quarter; the number field is left empty | E 237154628735/12; E 198704512931/07 | SCALED |
@@ -56,10 +57,11 @@ two drives, 512K; its own rear and underside. Sharper photos of the same parts o
 
 | Item | Modelled | Source | Basis |
 |---|---|---|---|
-| Power supply | 147.5 x 170 x 55 mm | camera fit of E 198704512931/16, where it stands beside the computer | SCALED, about 4 % |
+| Power supply | 147.5 x 170 x 56.5 mm: light grey cover 45.5 mm, black toothed base 11 mm | camera fit of E 198704512931/16, where it stands beside the computer | SCALED, about 4 %; the base within about 2 mm |
+| Colour of its cover | light grey, about 0.87 of the brightness of the computer | E 198704512931/16 | SCALED |
 | Vents | 14 slots a side, 19 in front, 19 behind, running over the edges | E 237154628735/18, /19 | SCALED, counted |
 | Label on top | 134 x 26 mm, double frame, SAM coupé, Power Supply Unit | E 237154628735/18 | SCALED |
-| Black underside | slots, sunk screws, pads, cover plate, M.G.T label | E 237154628735/20; E 178562050890/12 | SCALED |
+| Black underside | slots, sunk screws, pads, cover plate with its groove, round recess with a slot, M.G.T label with white points | E 237154628735/20; E 178562050890/12 | SCALED |
 | Rear: grip of the mains lead and two more leads | places from left to right | E 237154628735/18, /20; E 178562050890/11, /12 | SCALED; heights ESTIMATE. PENDING: request 184 |
 | How it connects to a television | one lead with a 6-pin DIN plug from the supply to POWER carries 5 V, 12 V and, back, picture and sound; the modulator in the supply feeds the aerial socket | print on the supply "POWER SUPPLY/TV MODULATOR" E 237154628735/20; user's guide by Mel Croucher, setting up; worldofsam.org | documented |
 | DIN plug at POWER | moulded, ribbed relief | E 198704512931/16 | SCALED; detail PENDING: request 185 |

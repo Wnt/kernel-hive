@@ -205,9 +205,9 @@ def tray(m):
         out.append(stud("screw", [(2.3, z - 1.6), (3.0, z - 1.0), (3.0, z)], m["chrome"], x, y, 14))
         out += [geo.box("cross", (*q, 0.1), (x, y, z - 1.68), m["void"], 0) for q in ((3.6, 0.8), (0.8, 3.6))]
     for u, v in FEET:
-        out.append(stud("foot", [(5.8, -3.5), (6.4, -3.2), (6.5, -2.6), (6.5, 0.5)], m["rubber"], *under(u, v), 20))
+        out.append(stud("foot", [(5.8, -3.5), (6.4, -3.2), (6.5, -2.6), (6.5, 0.5)], m["rubber"], *under(u, v), 16))
     for u, v in BUMPS:
-        out.append(stud("bump", [(3.5, -1.2), (4.0, -0.8), (4.0, 0.5)], k, *under(u, v), 14))
+        out.append(stud("bump", [(3.5, -1.2), (4.0, -0.8), (4.0, 0.5)], k, *under(u, v), 10))
     for u, v in ((406.8, 24.6), (407.6, 129)):
         x, y = under(u, v)
         out.append(geo.loft("boss", [geo.xy(geo.rrect(2 * q, 2 * q, q * 0.999, 3, x, y), z) for q, z in ((4.4, 0.2), (4.4, -0.8), (2.2, -0.8), (2.2, 0))], k, False, True))

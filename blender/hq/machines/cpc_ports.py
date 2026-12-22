@@ -153,7 +153,25 @@ def gland(m):
     return [turned("gland", [(6.0, -4), (6.0, 0.9), (4.6, 1.2), (4.6, 3.2), (5.0, 3.4), (5.0, 5.4), (4.2, 5.7), (4.2, 7.2), (4.5, 7.4), (4.5, 9.2), (3.7, 9.5), (3.7, 13)], m["cable"], 16)]
 
 
-def bend(pts, first=None, last=None, turn_by=10.0):
+def mains_plug(m):
+    """British 13 A plug lying on its back, pins up; the lead comes in along +y at y = -30, z = 9."""
+    body = []
+    for w, z in ((42, 0), (49, 2.5), (50, 23), (47.5, 26)):
+        lp = geo.xy(geo.rrect(w, w, 9, 2, 0, 0), z)
+        for v in lp:
+            if v.y < 0:
+                v.x *= 1 + 0.26 * v.y / 25
+        body.append(lp)
+    pins = [geo.box("mainspin", s, at, m["brass"], 0) for s, at in (((8, 4, 22.7), (0, 14, 26)), ((6.4, 4, 17.7), (-11.1, -8.2, 26)), ((6.4, 4, 17.7), (11.1, -8.2, 26)))]
+    return [geo.loft("mainsplug", body, m["plug"]), *geo_at(turned("mainssleeve", [(4.2, -31), (5.2, -30), (6.5, -20)], m["plug"], 10), 9), *pins]
+
+
+def geo_at(ob, z):
+    geo.move(ob, (0, 0, z))
+    return [ob]
+
+
+def bend(pts, first=None, last=None, turn_by=9.0):
     """Smooth curve through pts, with points only where it has turned by `turn_by` degrees. `first` and `last`: what lies beyond the ends."""
     p = [Vector(q) for q in pts]
     p = [first or p[0] * 2 - p[1], *p, last or p[-1] * 2 - p[-2]]
@@ -183,7 +201,11 @@ def lead(before, coiled, after, rad, mat, per=14, n=7):
     loops = []
     for i in range(turns * per + 1):
         w = math.tau * i / per - math.pi / 2
-        loops.append(a + (b - a) * i / (turns * per) + side * r * math.cos(w) + up * (r * math.sin(w)))
+        q = min(1.0, min(i, turns * per - i) / (0.8 * per))
+        q = q * q * (3 - 2 * q)  # the first and the last loop wind down to the middle, so that the lead runs on without a kink
+        s = r * (0.12 + 0.88 * q)
+        out = (1 - q) * (5.0 if 2 * i > turns * per else -5.0)
+        loops.append(a + (b - a) * i / (turns * per) + d * out + side * s * math.cos(w) + up * (s * math.sin(w)))
     head = bend([*before, loops[0]], None, loops[2])
     tail = bend([loops[-1], *after], loops[-3])
     return geo.tube("lead", [*head[:-1], *loops, *tail[1:]], rad, mat, n, 1)

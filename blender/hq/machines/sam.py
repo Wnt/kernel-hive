@@ -14,8 +14,6 @@ How the case comes apart (group "system"):
 The black steel tray with all the sockets stays. The room for the main board is bay "system".
 """
 
-import functools
-
 import geo
 import pipeline as pl
 from commodore import swatch
@@ -39,8 +37,8 @@ def materials(a):
     decals = f"{a}/sam_decals.png"
     return {n: pl.material(n, c, 0.55) for n, c in prints.SWATCH.items()} | tv.materials(a, decals) | {
         "case": pl.material("case", "#d9d6cd", 0.55, normal=0.2, **g),
-        "psu": pl.material("psu", "#c6c9c6", 0.55, normal=0.3, **g),
-        "tray": pl.material("tray", "#18181b", 0.5, normal=0.12, **g),
+        "psu": pl.material("psu", "#b0b1ad", 0.55, normal=0.3, **g),
+        "tray": pl.material("tray", "#333338", 0.5, normal=0.12, **g),
         "key": pl.material("key", "#ffffff", 0.55, tex=f"{a}/sam_keys.png"),
         "decal": pl.material("decal", "#ffffff", 0.5, tex=decals, blend=True),
         "plate": pl.material("plate", "#ffffff", 0.45, tex=decals),
@@ -84,7 +82,7 @@ def build(a, arts):
         swatch(g, arts["swatch"], m["plate"])
 
     def far():
-        pl.bake_far = functools.partial(pl.bake_far, size=2048)  # so that FIDELITY and SAM coupé stay legible
+        pl.bake_far = tv.bake_far  # 2048, so that FIDELITY and SAM coupé stay legible
         return [*place(far_box(m), AT_PC), *place(tv.far(m), AT_TV), *place(psu.far(m), AT_PSU)]
 
     x, y, z = AT_PC

@@ -38,6 +38,7 @@ def materials(a):
         "tray": pl.material("tray", "#292b2f", 0.55, normal=0.2, **g),
         "face": pl.material("face", "#2b2d31", 0.6, normal=0.32, **g),
         "key": pl.material("key", "#ffffff", 0.48, tex=f"{a}/cpc_keys.png", grain=a, normal=0.12),
+        "keylow": pl.material("keylow", "#ffffff", 0.48, tex=f"{a}/cpc_keys.png", grain=a, normal=0.12),
         "deep": deep,
         "pad": pl.material("pad", "#17181a", 0.7),
         "chrome": pl.material("chrome", "#b0b2b4", 0.35, 0.9),
@@ -97,9 +98,10 @@ def cables(m):
     p += cpc_ports.turn(cpc_ports.dc_plug(m), (jx, my + 0.6, jz), 180)
     p.append(join([(x, f + 11, z), (x - 4, f + 20, z - 5), (x - 40, f + 19, 3), (x - 86, f + 17, 2.4), (x - 98, f + 27, 3)], ((-148, f + 40, 8.0), (-86, f + 42, 8.0), 11, 5.6),
                   [(-70, f + 50, 9.5), (jx - 14, my - 50, 11), (jx - 3, my - 41, 15), (jx, my - 30, jz)], 2.2, k))  # fmt: skip
-    # mains: out from under the rear edge
+    # mains: out from under the rear edge, along the desk to its plug
     rx, ry = amstrad_ctm644.MAINS, my + amstrad_ctm644.REAR
-    p.append(geo.tube("lead", cpc_ports.bend([(rx, ry - 26, 9), (rx, ry - 12, 3.4), (rx + 1, ry + 8, 3.0), (rx + 8, ry + 44, 3.0), (rx + 11, ry + 78, 3.0)]), 2.9, k, 8, 1))
+    p.append(geo.tube("lead", cpc_ports.bend([(rx, ry - 26, 9), (rx, ry - 12, 3.4), (rx + 1, ry + 8, 3.0), (rx + 7, ry + 42, 3.0), (rx + 21, ry + 67, 3.4), (rx + 39, ry + 79, 7), (rx + 53, ry + 87, 9.0)]), 2.9, k, 8, 1))
+    p += cpc_ports.turn(cpc_ports.mains_plug(m), (rx + 79, ry + 102, 0), -60)
     for o in p:
         geo.shade(o, math.radians(75 if o.name.split(".")[0] == "lead" else 40))
     return p

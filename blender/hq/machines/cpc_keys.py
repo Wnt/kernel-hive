@@ -93,8 +93,13 @@ def caps(m, arts):
 
 def keyboard_unit(m, arts):
     out = [caps(m, arts)]
-    # RETURN: the low ledge at its upper left
-    led = geo.box("ledge", (0.25 * U + 3.0, U - 1.4, 6.0), (KX + 13.625 * U + 1.4, -1.5 * U + 0.3, 0), m["key"], 0.6, 1)
+    # RETURN: the ledge at its upper left, a cap like the others but 2 mm lower, running in under the side of RETURN. In a material of
+    # its own: the shadows of "key" are baked straight from above, where the ledge and that side would share one place
+    a, b, cy = KX + 13.5 * U, KX + 13.75 * U + 2.4, -1.5 * U
+    z, tilt = HEIGHT - 1.6, math.tan(math.radians(2))
+    rings = [(0.45, U - 0.9, 0.5, 0.0, 0.0), (0.5, U - 1.0, 0.5, 1.6, 0.0), (2.45, U - TOP[1] + 0.5, 0.8, z - 0.75, BACK), (2.7, U - TOP[1], 0.8, z - 0.18, BACK), (3.05, U - TOP[1] - 0.7, 0.7, z, BACK)]
+    led = geo.loft("ledge", [_loop(b - a - p, h, c, q, (a + p + b) / 2, cy + e, 0, 9, tilt if e else 0, 1) for p, h, c, q, e in rings], m["keylow"], False, True)
+    geo.shade(led, math.radians(42))
     lay = led.data.uv_layers.get("art") or led.data.uv_layers.new(name="art")
     for d in lay.data:
         d.uv = arts["white"][:2]

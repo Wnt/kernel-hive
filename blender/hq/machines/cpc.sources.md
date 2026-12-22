@@ -18,7 +18,7 @@ settles request 147. V also settles request 149, and request 150 but for the wor
 | Rear comb | 89 notches at 5.08 mm pitch over the top rear edge, even from the plate to the drive; 11 of them have a floor; 7 tall slots by the drive | gallery 01, S and F rear, V `ports/takaa-*`; counted | SCALED |
 | Keyboard | 74 keys, British QWERTY, 18 units of 19.05 mm wide, 5 rows | gallery 01 and 02; count: service manual p. 31 | MEASURED count, SCALED places |
 | Key colours | every cap light grey with dark grey legends (the green and blue keys belong to the CPC 464) | gallery 01, 02 | SCALED |
-| Cap shape | cylinder dished side to side out to the front edge, 10.4 mm high; RETURN with a low ledge at its upper left | F side close-up, `open-sources-2026-12-22/cpc/nappaimisto-viisto-museo-1.jpg` | SCALED, height ESTIMATE |
+| Cap shape | cylinder dished side to side out to the front edge, 10.4 mm high; RETURN with a ledge at its upper left, same grey, 2 mm lower | F side close-up, F 04, V `keyboard/nappaimisto-nimikilpi`, `open-sources-2026-12-22/cpc/nappaimisto-viisto-museo-1.jpg` | SCALED, height ESTIMATE |
 | Legends | shifted sign above, words in small capitals, slashed 0 also on f0, italic f | gallery 01, museum photo as above; read key by key | SCALED |
 | Name plate | 121 x 13.2 mm, solid AMSTRAD letters, "128k Colour Personal Computer" | gallery 01; letter shapes traced from the service manual cover | SCALED; square-on close-up PENDING request 148 |
 | Colour plate and lamp | 35 x 13 mm, red, green and blue bars, "ON", red lamp 6.5 x 3.2 mm | gallery 01, 02 | SCALED |
@@ -49,8 +49,9 @@ settles request 147. V also settles request 149, and request 150 but for the wor
 | Screw recesses | two deep ovals in the rear-facing band, either side of the handle | M 03 | SCALED, depth ESTIMATE |
 | Warning label | 112 x 57 mm, white on dark blue, CTM 644-2, 245 V; the serial number box is left empty | V `logos/ctm644-takakilpi`; place M rear | SCALED |
 | Preset controls, cord hooks | a knob, a hole and two hooks whose end bars run outwards, on the lower rear | N rear, V `monitor/ctm644-takaa-*` | SCALED; the words by the knob are readable only on a Spanish unit and are left out, PENDING request 150 |
-| Brightness knob | round knob low on the right side of the front cabinet, the word in a sunk field above it | V `monitor/ctm644-kylki-*` | SCALED; the word is partly legible ("...HTNESS"); a Spanish unit has BRILLO |
+| Brightness knob | round knob, 11 mm, raised rim round a hollow centre, low on the right side of the front cabinet, the word in a sunk field above it | V `monitor/ctm644-kylki-*` | SCALED; the word is partly legible ("...HTNESS"); a Spanish unit has BRILLO |
 | Mains lead exit | from under the rear edge, lower left seen from behind | V `monitor/ctm644-takaa-*` | side SCALED, exact place ESTIMATE |
+| Mains lead and plug | round lead along the desk to a dark British 13 A plug, pins up | lead: V `monitor/ctm644-takaa-ala-nupit`; no photo shows the plug, an ordinary BS 1363 one stands in | lead SCALED, its length and the plug ESTIMATE |
 | DIN lead | monitor to MONITOR socket, 6 pins | cable page of the user manual in `open-sources-2026-12-22/cpc/`, gallery 04 | SCALED |
 | 5 V lead | monitor to 5V DC socket, barrel plug | same | SCALED |
 | 12 V lead | computer to the 12V DC socket in the monitor front | same, N 02 | SCALED |

@@ -121,7 +121,7 @@ def rear(m, arts):
         o.append(geo.prism("mrib", q, "x", cols[-1] - 2, (short[-1] if t < 60 else cols[0]) + 1.3, k))
     # screws deep in two oval recesses of the band behind the handle
     for x in (-122, 122):
-        geo.cut(back, [geo.prism("t", geo.rrect(20, 9, 4.4, 4, x, 325), "y", 165.5, 190, None)], m["groove"])
+        geo.cut(back, [geo.prism("t", geo.rrect(20, 9, 4.4, 4, x, 325), "y", 165.5, 190, None)], m["deep"])
         o += [geo.cylinder("mscrew", 3.2, 165, 168.5, "y", m["chrome"], (x - 4.8, 325), 12, 0.5), geo.cylinder("mhole", 2.6, 165, 165.6, "y", v, (x + 4.6, 325), 12)]
     # box round the neck of the tube
     nx = 4.0
@@ -178,7 +178,7 @@ def monitor(m, arts):
                     (JACK[0], 1.6, JACK[1]), 180)  # fmt: skip
     o.append(geo.cylinder("mjackpin", 1.0, 0.7, 1.6, "y", m["chrome"], JACK, 8))
     # brightness knob and its moulded word
-    o += ports.turn([ports.turned("mbright", [(6.9, -0.5), (6.9, 0.7), (6.0, 0.9), (5.6, 1.4), (5.2, 4.6), (4.4, 5.2)], m["socket"], 20, False, True)], (W / 2 - 0.6, *BRIGHT), -90)
+    o += ports.turn([ports.turned("mbright", [(5.5, -0.5), (5.5, 1.2), (5.0, 3.8), (4.3, 4.6), (3.7, 4.5), (3.1, 3.2)], m["socket"], 20, False, True)], (W / 2 - 0.6, *BRIGHT), -90)
     o.append(mark(m, arts, "BRIGHTNESS", 4.0, (W / 2 - 0.94, BRIGHT[0], BRIGHT[1] + 11.9), (0, 1, 0)))
     for x in (-142, 142):
         for y in (34, 270):

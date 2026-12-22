@@ -235,7 +235,7 @@ def far(mat):
     z0, z1 = CB - 1.5, CB + H
     ow, oh, oz = OPEN
     g = lambda w, h: [geo.Vector((x, geo.tube_y(x, z, oz, APEX, RADIUS) + 1.4, z)) for x, z in geo.rrect_n(w, h, 5, 1, 2, 0, oz)]  # noqa: E731
-    body = [g(ow - 14, oh - 9), *bulge([lp(3, ow, oz - oh / 2, oz + oh / 2, 4), lp(0, W - 10, z0 + 5, z1 - 5, 13), lp(5, W, z0, z1, 16)]), lp(STEP - 6, W, z0 + 1, z1, 16),
-            lp(STEP + 7, W - 22, z0 + 4, z1 - 13, 20), lp(BACK - 5, REAR_W, RZ0, RZ1, 24), lp(BACK, REAR_W - 8, RZ0 + 4, RZ1 - 4, 20)]  # fmt: skip
+    body = [g(ow - 14, oh - 9), *bulge([lp(3.5, ow, oz - oh / 2, oz + oh / 2, 4), lp(0.5, W - 10, z0 + 5, z1 - 5, 13), lp(5, W, z0, z1, 16)]), lp(STEP - 6, W, z0 + 1, z1, 16),
+            lp(STEP + 7, W - 22, z0 + 4, z1 - 13, 20), lp(BACK - 5, REAR_W, RZ0, RZ1, 24), lp(BACK - 0.5, REAR_W - 8, RZ0 + 4, RZ1 - 4, 20)]  # fmt: skip
     prof = [(4, 1), (4, 14)] + [(4 + 236 * u, 13 + 18 * math.sin(math.pi * u)) for u in (0.2, 0.5, 0.8)] + [(240, 13), (240, 1)]
     return [geo.loft("f", body, mat, False, True), geo.prism("f", prof, "x", -128, 128, mat), geo.cylinder("f", 74, 30, CB + 6, "z", mat, (0, 129), 14)]

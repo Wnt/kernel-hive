@@ -193,10 +193,11 @@ def rear(m, arts):
     p.append(button(m["reset"], RESET, 4.35, 7.6))
     # cassette: a jack with a bright ring
     ring = [circle(3.05, Y - 2, JACK, 20), circle(3.05, Y + 0.7, JACK, 20), circle(2.8, Y + 1.0, JACK, 20), circle(2.15, Y + 1.0, JACK, 20), circle(1.9, Y + 0.6, JACK, 20)]
-    p.append(geo.loft("jackring", ring, m["screw"], False, False))
+    p.append(geo.loft("jackring", ring, m["nickel"], False, False))
     p.append(geo.loft("jackbore", [circle(1.92, Y + 0.65, JACK, 20), circle(1.8, Y - 7, JACK, 20)], m["void"], False, True))
     p.append(geo.box("switch", (9.8, 9.0, 5.4), (SWITCH[0], Y + 0.2, SWITCH[1] - 2.7), m["soft"], 0.4, 1))
     p.append(geo.box("fill_dark", (421, 0.4, 24.5), (0, Y - 9.4, 8.4), m["void"], 0))
+    p.append(geo.box("fill_lid", (421, 7.6, 0.4), (0, Y - 5.2, 32.6), m["void"], 0))  # else light falls through the grooves on to the panel's top edge
     # labels
     centre = {"BREAK": (195.6, 12.7), "MIDI OUT": (180.4, 13.6), "MIDI IN": (160.3, 13.6), "NETWORK": (170.3, 9.6), "JOYSTICK": (133.4, 12.2), "MOUSE": (106.8, 12.5), "RESET": (92.0, 11.6),
               "EXPANSION CONNECTOR": (26.0, 11.3), "CASSETTE": (-35.6, 12.0), "LIGHT PEN/GUN": (-58.6, 12.6), "AUDIO OUT": (-58.0, 9.3), "ON/OFF": (-88.0, 11.9), "SCART": (-135.6, 10.4), "POWER": (-185.4, 12.0)}  # fmt: skip

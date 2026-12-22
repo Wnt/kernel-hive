@@ -16,8 +16,9 @@ WHITE, CASE = (226, 226, 220), (43, 44, 47)
 ORANGE, YELLOW, PINK, GREEN = (216, 58, 20), (228, 190, 28), (198, 30, 122), (6, 142, 82)
 H, HB, JP = "Helvetica", "Helvetica:bold", "Hiragino Sans"
 W4 = (*WHITE, 255)
-SWATCH = {"dark": "#17181a", "black": "#08080a", "void": "#040405", "gold": "#c79a3a", "zinc": "#b9b6a4", "cable": "#1c1d1f",
-          "red": "#a3202a", "rubber": "#1b1b1d", "groove": "#0c0c0e", "smooth": "#232427", "plugb": "#1e1f21", "ptfe": "#d8d4c4", "dull": "#85837a", "wheel": "#4c4e53"}  # fmt: skip
+SWATCH = {"dark": "#17181a", "black": "#08080a", "void": "#040405", "gold": "#c79a3a", "zinc": "#b9b6a4",
+          "red": "#a3202a", "rubber": "#1b1b1d", "groove": "#0c0c0e", "smooth": "#232427", "plugb": "#1e1f21", "ptfe": "#d8d4c4", "dull": "#85837a", "wheel": "#4c4e53",
+          "window": "#4a4b4e", "ball": "#8b8178", "glide": "#7d8396"}  # fmt: skip
 
 # --- the cube, in thousandths of its width ----------------------------------------------------
 
@@ -544,7 +545,7 @@ DIN6 = [(-1.3, 2.4), (1.3, 2.4), (-3.2, 0.1), (3.2, 0.1), (-2.1, -2.3), (2.1, -2
 
 
 def artwork(a):
-    from machines import next_kbd, next_legends
+    from machines import next_kbd, next_legends, next_under
 
     out = {}
     at = art.Atlas(2048, 2048, bg=(*CASE, 255), pad=6)
@@ -569,7 +570,7 @@ def artwork(a):
     label = display_label()
     for n, box in CUTS.items():
         loose[n] = label.crop([round(v * 15) for v in box])
-    for n, pic in (("under", under_label()), ("sound", sound_label()), ("volts", slab_power()), ("warn", slab_warning()), ("cross", cross()), ("plugmark", cube_mark())):
+    for n, pic in (("under", under_label()), ("sound", sound_label()), ("volts", slab_power()), ("warn", slab_warning()), ("kbdlabel", next_under.keyboard_label()), ("mlabel", next_under.mouse_label()), ("mscrew", next_under.sunk_screw()), ("cross", cross()), ("plugmark", cube_mark())):
         loose[n] = pic
     for n in ICONS:
         loose["i_" + n] = icon(n)

@@ -45,7 +45,7 @@ def sound_box(m, arts):
     geo.cut(body, [ring], m["groove"])
     cone = [ports.turned("c", [(ports.circle(4.8, 20), y - 5), (ports.circle(7.0, 20), y + 0.01), (ports.circle(7.0, 20), y + 1)], None, x, ROW, True, True) for x in (PHONES, LEFT, RIGHT, MIC)]
     cone += [bits.hole(47.6, 12.4, COMP, ROW, y - 6, y + 2, 2.2), bits.hole(13.4, 13.4, KEYS, ROW + 0.6, y - 6, y + 2, 1.8)]
-    geo.cut(body, cone, m["dark"])
+    geo.cut(body, cone, m["smooth"])
     out.append(bits.shaded(body, 30))
     out += sockets(m, arts, y)
     for n, w, x, z in (("phones", 11, PHONES, 28), ("left", 9.4, LEFT + 0.6, 28), ("line", 6.2, (LEFT + RIGHT) / 2, 28.2), ("right", 9.4, RIGHT - 0.6, 28), ("cube", 11.6, COMP + 1, 28.6),
@@ -53,11 +53,14 @@ def sound_box(m, arts):
         out.append(bits.rear_print(m, arts, "i_" + n, w, x, z, y))
     # front prints
     face_up, n = geo.Vector((0, C, S)), on_face(0, 0, 0.07) - on_face(0, 0)
-    out.append(small.wide(m, arts, "grille", 142, on_face(0, FACE - 12.7 - 11 * 3.175) + n, (1, 0, 0), face_up))
+    (u0, v0, u1, v1), asp = arts["grille"]
+    for s in (-1, 1):  # two halves: the shared far bake looks for the paint behind the middle of a print
+        rect = (u0, v0, (u0 + u1) / 2, v1) if s < 0 else ((u0 + u1) / 2, v0, u1, v1)
+        out.append(geo.decal("grille", 71, 142 / asp, on_face(s * 35.5, FACE - 12.7 - 11 * 3.175) + n, (1, 0, 0), face_up, m["decal"], rect))
     out.append(bits.badge(m, arts, 16.4, on_face(0.0, 17.5), (1, 0, 0), face_up, 0.9))
     for sx in (-1, 1):
         for yy in (28.0, 97.0):
-            out.append(geo.box("pad", (20, 15, 2.0), (sx * 62, yy, 0), m["rubber"], 0.6, 1))
+            out.append(geo.box("pad", (20, 15, 2.0), (sx * 62, yy, 0), m["rubber"], 0))
     out.append(small.wide(m, arts, "sound", 104, (0, 60, FOOT - 0.06), (-1, 0, 0), (0, 1, 0)))
     return out
 
@@ -70,12 +73,12 @@ def tip():
 def sockets(m, arts, y):
     c, out = ports.circle, []
     for x in (PHONES, MIC):
-        out += ports.jack(m, x, ROW, y - 5, 3.5, 1.8, 5.0)
+        out += ports.jack(m, x, ROW, y - 5, 3.0, 1.9, 3.6)
     for x in (LEFT, RIGHT):
-        s = [(c(4.3, 20), y - 5), (c(4.3, 20), y + 3.4), (c(3.9, 20), y + 4), (c(3.4, 20), y + 4), (c(3.2, 20), y + 3)]
+        s = [(c(4.3, 20), y - 5), (c(4.3, 20), y - 0.2), (c(4.1, 20), y + 0.2), (c(3.7, 20), y + 0.2), (c(3.5, 20), y - 1.4)]
         out.append(ports.turned("rca", s, m["gold"], x, ROW))
-        out.append(ports.turned("rcacore", [(c(3.2, 16), y + 3.2), (c(1.7, 16), y + 3.2), (c(1.6, 16), y - 2)], m["black"], x, ROW, False, True))
-        out.append(ports.turned("rcaring", [(c(1.95, 14), y + 3.26), (c(1.6, 14), y + 3.26), (c(1.55, 14), y + 1)], m["steel"], x, ROW))
+        out.append(ports.turned("rcacore", [(c(3.6, 16), y - 1.2), (c(1.7, 16), y - 1.0), (c(1.6, 16), y - 4)], m["black"], x, ROW, False, True))
+        out.append(ports.turned("rcaring", [(c(1.95, 14), y - 0.9), (c(1.6, 14), y - 0.9), (c(1.55, 14), y - 2.6)], m["steel"], x, ROW))
     out.append(geo.prism("flange", geo.rrect(48, 12.8, 1, 1, COMP, ROW), "y", y - 5.4, y - 4.4, m["steel"]))
     out += ports.dsub(m, arts, 19, COMP, ROW, y - 4.4, "dsub19")
     out.append(geo.prism("mdplate", geo.rrect(14, 14, 1, 1, KEYS, ROW + 0.6), "y", y - 5.8, y - 4.4, m["steel"]))
@@ -84,6 +87,7 @@ def sockets(m, arts, y):
 
 def far(mat):
     t = THICK
-    a, b, c, d = (on_face(0, v, q) for v, q in ((0, 0), (FACE, 0), (FACE, -t), (0, -t)))
+    # the front lies 0.5 mm back: level with the plate it would hide the paint behind the print from the bake
+    a, b, c, d = (on_face(0, v, q) for v, q in ((0, -0.5), (FACE, -0.5), (FACE, -t), (0, -t)))
     prof = [(a.y, a.z), (b.y, b.z), (c.y, c.z), (Y1, c.z - 5), (Y1, 1), (d.y + 4, 1), (d.y, d.z)]
     return [geo.prism("f", prof, "x", -W / 2, W / 2, mat, 1.2, 1)]
