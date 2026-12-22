@@ -17,6 +17,7 @@ from collection import exact_models
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
+MACHINES = HERE.parent / "hq/machines"
 
 ERAS = ["1960s–70s", "1980–1983", "1984–1989", "1990–1994", "1995–1999", "2000s", "2010s", "2020s"]
 SHOWN = ("key", "id", "name", "year")
@@ -25,6 +26,13 @@ SHOWN = ("key", "id", "name", "year")
 def webp(source, target, quality, **more):
     if not target.exists() or target.stat().st_mtime < source.stat().st_mtime:
         Image.open(source).convert("RGB").save(target, quality=quality, method=4, **more)
+
+
+def openable(hq, model):
+    """What of a machine comes apart: the units its page names and whose parts are there."""
+    about = MACHINES / f"{model}.json"
+    units = json.loads(about.read_text()).get("open", []) if about.exists() else []
+    return [{"unit": u["unit"], "name": u["name"]} for u in units if (hq / f"{u['unit']}.open.glb").exists()]
 
 
 def main():
@@ -60,6 +68,8 @@ def main():
                 if "with" in models[machine["id"]]:
                     machine["with"] = models[machine["id"]]["with"]
                     used_models |= {other["model"]: by_id[other["model"]] for other in machine["with"]}
+                if units := openable(args.hq, machine["hq"]):
+                    machine["open"] = units
         parts.append({"file": name, "label": label, "color": spec["materials"].get("era", {}).get("color"),
                       "place": spec["place"], "walk": spec["walk"],
                       "machines": machines})
@@ -69,6 +79,8 @@ def main():
     for name, model in used_models.items():
         for kind in ("near", "far"):
             shutil.copy(args.hq / model[kind], args.site / "hq" / f"{name}.{kind}.glb")
+    for unit in {u["unit"] for part in parts for m in part["machines"] for u in m.get("open", ())}:
+        shutil.copy(args.hq / f"{unit}.open.glb", args.site / "hq")
     total = sum(f.stat().st_size for f in args.site.rglob("*") if f.is_file())
     print(len(parts), "parts,", len(used_models), "exact models,", round(total / 1e6, 1), "MB")
 

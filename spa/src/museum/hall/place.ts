@@ -42,7 +42,9 @@ interface Spec {
 }
 /** A second model that belongs to a machine, in the machine's own coordinates. */
 interface Joined { model: string; pos: [number, number, number]; rotY: number; screen?: boolean }
-interface TourMachine { key: string; id: string; name: string; year: number; hq?: string; machine?: string; with?: Joined[] }
+/** A part of the set that comes apart: hq/<unit>.open.glb, and what to call it. */
+export interface Unit { unit: string; name: string }
+interface TourMachine { key: string; id: string; name: string; year: number; hq?: string; machine?: string; with?: Joined[]; open?: Unit[] }
 export interface TourPart {
   file: string;
   label: string;
