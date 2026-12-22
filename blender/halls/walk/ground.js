@@ -164,6 +164,14 @@ export class Ground {
       k = next;
     }
     if (this.free(...to)) line[line.length - 1] = to;
+    // A corner is rounded over a metre at most, or the line would cut across what it goes round.
+    line = line.flatMap((b, i) => {
+      if (!i) return [b];
+      const a = line[i - 1];
+      const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const share = (k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+      return length > 2 ? [share(1 / length), share(1 - 1 / length), b] : [b];
+    });
     for (let round = 0; round < 3; round += 1) {
       const cut = [line[0]];
       for (let i = 0; i < line.length - 1; i += 1) {

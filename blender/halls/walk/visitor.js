@@ -85,8 +85,8 @@ export class Visitor {
     trip.way ??= this.yaw;
     if (to.yaw !== undefined) {
       const even = smooth(time / duration);
-      const leave = smooth(time / Math.min(1.8, duration * 0.45));
-      const settle = smooth(1 - (duration - time) / Math.min(2.6, duration * 0.5));
+      const leave = smooth(time / Math.min(2.8, duration * 0.45));
+      const settle = smooth(1 - (duration - time) / Math.min(3, duration * 0.5));
       const travel = mix(mix(from.yaw, trip.way, leave), to.yaw, settle);
       goal.yaw = mix(mix(from.yaw, to.yaw, even), travel, trip.ahead);
       const through = (a, b, c) => a + (b - a) * leave + (c - (a + (b - a) * leave)) * settle;
