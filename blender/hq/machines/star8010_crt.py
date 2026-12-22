@@ -3,7 +3,6 @@ Own frame: x from the middle, y from the middle of the front (0) to the rear, z 
 Shape after 600P84229 figure 4-1; sizes from a camera fitted to the brochure photo (star8010.sources.md)."""
 
 import geo
-from parts import mark
 
 W, H, D = 403.0, 356.0, 355.6  # front moulding; 16 in over the radii; the whole display is 18 in high, 14 in deep
 TOTAL = 457.2

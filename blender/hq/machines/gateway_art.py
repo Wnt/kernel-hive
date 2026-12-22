@@ -420,7 +420,6 @@ def compact_disc():
     k, ink = 40, (120, 120, 112)
 
     def draw(d, c, k, q):
-        t = round(0.42 * k)
         f = art.font("Helvetica:bold", 1.75 * k)
         for i, s in enumerate("COMPACT"):
             d.text(((3.5 + 1.22 * i) * k, 1.55 * k), s, font=f, fill=q, anchor="ls")

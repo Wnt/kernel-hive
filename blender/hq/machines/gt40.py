@@ -15,7 +15,6 @@ card cage, the console screws to the front of the chassis on sheets 1 and 2 of t
 Distances are ours. Bay: the whole chassis between floor, roof, front and rear plate.
 """
 
-import geo
 import pipeline as pl
 from machines import gt40_art, gt40_cpu, gt40_desk, gt40_display, paint, place
 

@@ -162,7 +162,7 @@ OX, OZ, OW, OY = -37.0, 579.0, 112.0, -74.0  # middle, foot, size, front face
 def ocp(m, arts):
     """Moulded box 112 mm square: name plate, funnel down to the display, three buttons and two lamps."""
     k, y = m["ocp"], OY
-    x0, x1, z0, z1 = OX - OW / 2, OX + OW / 2, OZ, OZ + OW
+    x1, z0, z1 = OX + OW / 2, OZ, OZ + OW
 
     def bow(x):  # the front is slightly bowed
         return y - 1.6 * (1 - ((x - OX) / (OW / 2)) ** 2)

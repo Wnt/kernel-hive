@@ -49,7 +49,7 @@ def face(parts, x, z):
 
 
 def switch(m, arts):
-    x0, x1, zm = 20.0, 27.3, 16.8
+    x0, x1 = 20.0, 27.3
     side = [(1.2, 9.4), (1.1, 16.8), (1.5, 24.2), (9, 24.2), (9, 9.4)]
     p = [geo.prism("rocker", side, "x", x0, x1, m["black"], 0.35, 2)]
     u0, v0, u1, v1 = arts["switch"][0]

@@ -7,7 +7,6 @@ import random
 import geo
 from machines import dps8_racks_layout as lay
 from machines.dps8_racks_case import Sheet, unit
-from parts import mark
 
 try:
     from mathutils import Vector

@@ -153,7 +153,6 @@ def label(k=20, w=151.0, h=26.6):
     im, d, k = sheet(w, h, k, (222, 222, 216))
     logo(d, 5.2 * k, 4.4 * k, 10.6 * k, (70, 70, 76))
     write(d, k, 16.3, 8.6, 0.9, "®")
-    q = 0.72
     for i, s in enumerate(("Assembled in U.S.", "of U.S. and non-U.S.", "components.")):
         write(d, k, 22.3, 4.0 + 2.85 * i, 1.75, s, squeeze=0.86)
     for i, s in enumerate(("Registered Trademark", "International Business", "Machines Corporation", "IBM Canada Ltd.", "Registered User.", "Marca Registrada")):

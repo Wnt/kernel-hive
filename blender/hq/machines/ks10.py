@@ -13,7 +13,7 @@ The orange cap and header stay (how they are fixed is not shown in any picture).
 
 import commodore as cbm
 import geo
-from machines import ks10_art, ks10_case, ks10_rear, paint, place
+from machines import ks10_case, ks10_rear, paint, place
 
 try:
     import bmesh

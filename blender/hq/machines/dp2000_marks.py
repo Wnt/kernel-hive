@@ -6,10 +6,8 @@ for the printed faces; wording and line breaks are the real ones. No serial numb
 """
 
 import math
-import random
 
 import art
-import ports
 
 try:
     from PIL import ImageChops

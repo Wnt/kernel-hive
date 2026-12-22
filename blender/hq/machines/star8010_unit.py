@@ -166,7 +166,6 @@ def floppy(m):
 
 def maintenance(m, arts):
     """Maintenance panel with its flap folded down, round the middle of its foot."""
-    k = m["black"]
     x = (-111, 111)
     parts = [bar(m, x, (6, 12), (0, 48)), bar(m, x, (-3, 8), (40, 48), "lip", 1.4)]  # back and brow
     parts += [bar(m, (-97, -31), (2.5, 7), (6, 32), "bezel", 1.0)]

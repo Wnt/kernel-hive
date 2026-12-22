@@ -71,7 +71,7 @@ def latches(m, arts):
 
 
 def knobs(m, arts):
-    out, c, x = [], ports.circle, 149.4
+    out, x = [], 149.4
     for z, icon, turn, size in ((Z0 + 86, "contrast", -8, 7.4), (Z0 + 50.5, "bright", -24, 5.7)):
         out.append(geo.cylinder("knobgap", 7.6, F - 0.04, F + 0.5, "y", m["black"], (x, z), 28))
         k = geo.cylinder("knob", 6.9, F - 1.5, F + 1, "y", m["shell"], (0, 0), 28, 0.5)

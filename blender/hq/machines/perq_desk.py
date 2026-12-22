@@ -161,7 +161,6 @@ def pen(m):
     pitch = math.degrees(math.asin(d.z / ln))
     geo.move(ob, (0, 0, 0), (pitch, 0, 0))
     geo.move(ob, a, (0, 0, math.degrees(math.atan2(-d.x, d.y))))
-    r = TW / 2
     x, y, z = b
     pts = [b - d.normalized() * 2, b + d.normalized() * 10, (-22, 148, z), (25, 177, z), (75, 193, z), (118, 194, z), (152, 180, z), (184, 154, z - 1), (204, 126, TZ + 0.5), (213, 92, TZ - 3), (213, 50, TZ - 14), (202, 4, 13), (190, -14, 4), (184, 6, 2.2), (184, 90, 2.2), (182, 160, 2.4), (168, 196, 5), (146, 200, 11), (134, 180, 14)]
     return [ob, geo.tube("pencord", pts, 1.4, m["pencord"], 6, 7), geo.cylinder("tboot", 2.6, 170, 184, "y", m["black"], (134, 14), 10, 0.5)]

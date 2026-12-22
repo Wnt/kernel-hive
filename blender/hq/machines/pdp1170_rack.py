@@ -4,7 +4,6 @@ World frame: floor z = 0, middle of the pair x = 0, front -y, millimetres."""
 import math
 
 import geo
-from machines import pdp1170_art as pa
 from machines.pdp1170_front import U
 from parts import mark
 
