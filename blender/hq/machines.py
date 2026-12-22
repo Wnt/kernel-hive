@@ -119,6 +119,15 @@ def ultra20_art(a):
     return ultra_art.artwork(a)
 
 
+def merge(parts, swaps):
+    """Fold near-identical materials together inside one group: each one is a draw call."""
+    names = {old.name: new for old, new in swaps}
+    for ob in parts:
+        for i, mat in enumerate(ob.data.materials):
+            if mat and mat.name in names:
+                ob.data.materials[i] = names[mat.name]
+
+
 def ultra20(a, arts):
     m = ultra.materials(a)
     at_unit, at_mon, at_keys, at_mouse = (292, 40, 0), (-128, 10, 0), (-150, -240, 0), (172, -256, 0)
@@ -146,6 +155,11 @@ def ultra20(a, arts):
     cables.append(geo.box("uplug", (8, 28, 15), (292 + ux, back + 6, uz - 7.5), m["cable"], 1.6, 2))
     cables.append(geo.box("uplug", (15, 28, 8), (-150 + ultra.KPORT, -157, 11.5), m["cable"], 1.6, 2))
     cables.append(geo.cylinder("kboot", 3.0, -143, -124, "y", m["cable"], (-150 + ultra.KPORT, 15.3), 10, 0.6))
+
+    merge(unit, [(m["door"], m["black"]), (m["neck"], m["galv"])])
+    merge(mon, [(m["tube"], m["dark"]), (m["neck"], m["shell"]), (m["silver"], m["steel"])])
+    merge(keys, [(m["steel"], m["kcase"])])
+    merge(mouse, [(m["black"], m["dark"]), (m["cable"], m["mlight"])])
 
     def far():
         return [

@@ -823,7 +823,7 @@ def mouse(m, arts):
     wy = 42.5
     z = over(0, wy) + 0.2
     well = [geo.xy([(3.9 * math.cos(t), wy + 6.2 * math.sin(t)) for t in turn(24)], lambda x, y: over(x, y) + h)
-            for h in (0.2, 1.25)]  # fmt: skip
+            for h in (0.2, 1.6)]  # fmt: skip
     p.append(geo.loft("wwell", well, m["dark"]))
     prof = [(-3.1, 8.2), (-2.6, 9.6), (-1.2, 10.3), (1.2, 10.3), (2.6, 9.6), (3.1, 8.2)]
     p.append(lathe_x("wheel", prof, wy, z - 7.6, m["black"], 28))
