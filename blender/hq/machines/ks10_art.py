@@ -201,14 +201,17 @@ def leader(w, h, way, ppm=16):
 
 
 def rating(ppm=13):
-    """97 x 19.6 mm label; printed captions only. The stamped values cannot be read in the photo,
-    so they are left blank, as is the serial number."""
+    """97 x 19.6 mm label; captions printed, values typed in thinner. The values are read from the same label on
+    the rack's rear top rail, where they are legible; the serial number is left blank."""
     im = va.canvas(97, 19.6, ppm, (*PAPER, 255))
     im.alpha_composite(digital(round(6.6 * ppm), (24, 24, 24), (*PAPER, 255)), (round(1.2 * ppm), round(1.4 * ppm)))
     for s, x, y, c, a in (("VOLT", 24.5, 11.4, 1.5, "r"), ("HZ", 21.3, 16, 1.5, "r"), ("PH", 39, 7.2, 1.5, "l"),
-                          ("WIRE", 39, 11.4, 1.5, "l"), ("CAB", 57.5, 11.4, 1.5, "l"), ("AMP", 39, 16, 1.5, "l"),
+                          ("WIRE", 39, 11.4, 1.5, "l"), ("CAB", 60, 11.4, 1.5, "l"), ("AMP", 39, 16, 1.5, "l"),
                           ("SN", 49, 16, 1.5, "l"), ("MODEL", 48.5, 7, 2.5, "l")):  # fmt: skip
         va.put(im, va.word(s, c, ppm, INK), x, y, ppm, a)
+    for s, x, y, c, a in (("120", 14, 11.4, 1.9, "r"), ("60", 14, 16, 1.9, "r"), ("1", 37, 7.2, 1.9, "r"), ("2", 37, 11.4, 1.9, "r"),
+                          ("10", 37, 16, 1.9, "r"), ("+GRD", 48.5, 11.4, 1.7, "l"), ("KS10-AA", 66, 7, 2.0, "l")):  # fmt: skip
+        va.put(im, va.word(s, c, ppm, (112, 112, 116)), x, y, ppm, a)
     return im
 
 

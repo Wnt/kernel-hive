@@ -336,6 +336,8 @@
    1900,
    700
   ],
+  "sisus_edesta": [[-0.05, 1.0, 2.6], [0, 0.78, -0.7], 32, 1300, 1600, ["table", "cables"]],
+  "sisus_takaa": [[0.35, 1.05, -4.4], [0, 0.78, -1.46], 28, 1300, 1600, ["table", "cables"]],
   "ref_edesta": [
    [
     0,
@@ -580,11 +582,11 @@
   "dims": [
    [
     "Cabinet",
-    "711 x 762 x 1524 mm (28 x 30 x 60 in), scaled from photos"
+    "700 x 762 x 1524 mm. Height and depth from DEC's table (60 and 30 in); width scaled from photos, where DEC's table says 27 in (686 mm)."
    ],
    [
     "Table",
-    "900 x 710 x 730 mm; ours, not DEC's"
+    "900 x 760 x 730 mm; ours, not DEC's"
    ],
    [
     "Terminal",
