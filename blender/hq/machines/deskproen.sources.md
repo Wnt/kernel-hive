@@ -1,0 +1,64 @@
+# Compaq Deskpro EN SFF with MV540 monitor: sources
+
+Photo paths are below `ref/`; the photos stay out of the repo. MEASURED: from a document. SCALED: off a photo. ESTIMATE: neither.
+U = `ebay-2026-12-22/compaq-deskpro-en/820000800004`, V = `ebay-2026-12-22/compaq-deskpro-en/237072981750`, M = `ebay-2026-12-22/compaq-deskpro-en/920058816525`, F = `video-frames/deskproen` (the same SFF case twice: F1 = khDXoXODpqw, F2 = gq_pBDOTGX0, named by time).
+
+| Item | What is modelled | Source | Kind |
+|---|---|---|---|
+| MV540 glass, visible outline | 287.7 x 215.9 mm, corners nearly sharp (radius 1.5) | ebay-2026-12-22/compaq-deskpro-en/920058816525/01 and 07, camera fitted to both; radius read by eye from 02, 03, 05 | SCALED |
+| MV540 glass, curvature | middle 9.55 mm in front of the side edges and 7.11 mm in front of top and bottom: radii 1083 mm sideways, 819 mm up and down; curved both ways | same fit, statistical error 0.1 and 0.4 mm; given to `geo.crt_face` as radius 1083 with vert 1.32 | SCALED |
+| MV540 lit picture | 279.3 x 212.0 mm, black border 4.2 mm at the sides and 1.9 mm at top and bottom | edge of the lit raster in the same two photos; diagonal set to the manual's viewable image size, 13.8 in / 350.5 mm (manualsdir.com, Compaq MV 540 User Manual, page 4) | SCALED, scale MEASURED |
+| MV540 outer size | 368 x 397 x 413 mm with its stand | Compaq MV540 manual, manualsdir.com/manuals/66124, page 17 | MEASURED |
+| MV540 housing shape | front bowed 29 mm, flange that runs into the dome in one smooth saddle, drop-shaped side fields with a raised rim, low rear box with two legs | M/01, 07, 09, 10, 14: cameras of 09, 10 and 14 solved together, 1 to 6 px left over | SCALED |
+| MV540 swivel foot | disc 210 mm across, neck 104 mm | M/14, 01; the solve leaves its place sideways open by 30 mm | ESTIMATE |
+| MV540 upper rear vent | 29 columns, 38 rows of square cells between raised ribs, both ends bowed | M/10, rows and columns counted | SCALED |
+| MV540 side holes | square holes, 22 columns, from 2 to 10 holes high, printed on | M/09, 14 | SCALED |
+| MV540 front marks | grey COMPAQ, MV540, power button with lamp, TCO 99 sticker | M/02, 03, 05 | SCALED |
+| Port signs, connector faces and their colours | order, symbols and colours of the ten signs on a strip that leans 23 degrees towards the viewer; gold pins, blue VGA socket, grey PS/2 inserts in broad dull rings, holes of the parallel socket | video frames ports/ NB-2ROTBIxk 01m25s, 01m35s, 01m45s (4K, same SFF case); V/10 for the lean | SCALED; the lean +/- 5 degrees |
+| MV540 picture buttons | round menu button in a hollow (the hollow is painted shading), two half-pill buttons with a finger dish each | M/04, 10.7 pixels to the mm | SCALED; how far they stand out, 1.2 mm, ESTIMATE |
+| MV540 microphone cover | teardrop with three slots over the top edge | M/06, 07 | SCALED |
+| MV540 raised marks | Q on both sides, COMPAQ in the rear oval | M/09, 14, 10 | SCALED |
+| MV540 inlet, two jacks, their signs | IEC C14, microphone (pink) and power/speaker jack, moulded signs | M/12, 13 | SCALED; the inlet is the IEC size |
+| MV540 type label, caution text | text as readable; serial number and bar code left out | M/11, 12 | SCALED |
+| MV540 video cable | white, fixed, ribbed relief, ferrite core, blue HD15 plug with two thumbscrews | M/08, 10 | SCALED; run on the desk ESTIMATE |
+| Unit outer size | 317.5 x 90.4 x 370.8 mm; feet 2 mm more | Compaq QuickSpecs DA-10023 v17 (18 May 2000), page 20, manualsdump.com/en/manuals/hp-en/287444/20 | MEASURED; feet ESTIMATE |
+| Unit front profile | foremost at 66 mm height, falls back 1.7 mm to a definite edge at 82.8 mm, from there a flat bevel to the top, 7 to 9 mm to the foot; joint with the lid 21.6 mm behind | U/01, 06; V/01; F case/ 3tuoQihron8 00m40s; depth uncertain by 3 mm | SCALED |
+| Colours | off-white front, light lid, greyer pan and strip, pale zinc, orange voltage switch, light blue VGA socket | F2 01m50s, 02m05s, 03m00s; hw-refs/case-variants/pizzabox-e.jpg; the yellowed plastic of the listings is not copied | SCALED by eye |
+| Red COMPAQ and its hollow | 34 mm wide logo with its middle at 55 % of the height of the hollow, letters drawn as outlines | U/01, V/01, F2 01m50s | SCALED, height +/- 2 mm |
+| Diskette front | niche with sloping sides, the right one wider; slot with a dip in the lower lip and a rise in the upper edge at its middle, lamp, round button | F2 01m50s, 9.37 pixels to the mm from the width of the 5.25-inch drive; U/01 | SCALED; depth of the niche and of the roll below the lip ESTIMATE |
+| CD-ROM front | blank tray, headphone jack, volume wheel, lamp, disc mark, eject | sister model: Compaq drive of the wide Deskpro EN, ebay-2026-12-22/compaq-deskpro-en/178468110696/02. Both SFF units have later drives. 148.6 x 41.3 mm is the 5.25-inch half-height standard | SCALED, from a SISTER MODEL |
+| Windows 2000 and Intel stickers | 19.3 x 28.9 and 19.7 x 23.4 mm; flag and lettering drawn from points read off the pictures, small type in Nimbus Sans | F2 01m50s; U/01 | SCALED |
+| Lower strip | power lamp and button, disk lamp, microphone and headphone jacks in 13 mm cones with signs, "Deskpro EN", seven openings underneath | F2 01m50s, 03m15s; U/01, 04; V/01 | SCALED |
+| Lid | sheet U; release buttons with a round dish on both sides, outline read off F2 02m05s; 13 x 10 round holes on the right only, printed on both sides of the sheet; pressed marks | F1 00m10s, F2 02m05s, 03m05s; U/06, 02, 03 | SCALED; height of the button ESTIMATE |
+| Underside | four feet 22 mm across, rib, two holes, approval label 41.5 x 177 mm with its marks (UK-assembled unit) | F2 03m15s; U/04 | SCALED |
+| Supply panel | two groups of 10 louvres with rounded ends, C14 inlet, salmon voltage switch set to 230, label, four screws, earth sign | V/10; U/05; F2 03m00s; F ports/ (sff-virta) | SCALED |
+| Card slots | three blank covers at 20.32 mm pitch, bracket with three windows, hooks | V/10 | SCALED, pitch standard. Unit V has them all blank |
+| Connector panel | COM A, line out, microphone, parallel, network, COM B, 2 x USB, VGA, keyboard, mouse; printed strip below | V/10; U/05; F2 02m40s, 03m00s | SCALED; connector sizes are the standards |
+| Latch corner | plate, big screw, slot, clip with its right screw, broad green lever and dot | V/10; F ports/ (sff-virta) | SCALED; hidden part of the lever ESTIMATE |
+| Keyboard size | 457.2 x 38.1 x 165.1 mm | same QuickSpecs page | MEASURED |
+| Keyboard look | 104 keys, red COMPAQ and three lamps in one field, warning text, rounded rear corners; letters 3.9 mm, words 2.35 mm high at 19 mm pitch | hw-refs/classic-desks/compaqdeskpro/slim386s.jpg, a Compaq keyboard with Windows keys on another Compaq | SCALED, from a SISTER DESK; ESTIMATE for the KB-9963 itself: requests 84, 85 closed, no photo in any source we may use |
+| Keyboard side profile, cord exit | 4.6 degree slope, cord at the rear left | none | ESTIMATE; request 85 closed, no photo in any source we may use |
+| Mouse from above | M-S69 (type moulded in its underside): outline, bowed joint, wheel 1.35 times as long as wide, grey COMPAQ, cord 6 mm off the middle; pads and ball ring below | ebay-2026-12-22/presario-5000/407218902937/07, 08 | SCALED |
+| Mouse length and width | 123 x 64 mm. No document gives them. Two scales agree within 6 mm: the key beside it in 07 (19.05 mm pitch), and the ball opening in 08 taken as 16 mm | ebay-2026-12-22/presario-5000/407218902937/07, 08 | SCALED, +/- 6 mm |
+| Mouse sides | nearly upright sides, definite shoulder, joint below the buttons to the front corner | ebay-2026-12-22/presario-5000/407218902937/05, 07 | SCALED by eye |
+| Mouse height | 38 mm, highest behind the middle | none for the M-S69; the related M-S48 (muut-lahteet-2026-12-22/deskproen/h-olx1-2.jpg) has the same kind of back | ESTIMATE |
+| Keyboard and mouse plugs | purple and green mini-DIN | colours of the printed strip on the rear, V/10 | ESTIMATE; request 85, 86 closed, no photo in any source we may use |
+| Mains cords | left out on both machines | - | - |
+
+Left out as not part of the machine: owner and seller stickers, serial numbers, the later DVD drives, yellowing.
+The gallery photos posters/win2000/gallery/03 and 04 show a hard disk and an open interior, not this case, so the page has no photo.
+
+## Comparison views
+
+Cameras solved from the photos; the roll in degrees is in the view itself.
+
+| View | Photo | Roll |
+|---|---|---|
+| ref_front | ebay-2026-12-22/compaq-deskpro-en/820000800004/01.webp | 1.8 |
+| ref_front2 | ebay-2026-12-22/compaq-deskpro-en/237072981750/01.webp | -0.6 |
+| ref_rear | ebay-2026-12-22/compaq-deskpro-en/237072981750/10.webp | 0 |
+| ref_monfront | ebay-2026-12-22/compaq-deskpro-en/920058816525/01.webp | -1.6 |
+| ref_monclose | ebay-2026-12-22/compaq-deskpro-en/920058816525/07.webp | -1.5 |
+| ref_monside | ebay-2026-12-22/compaq-deskpro-en/920058816525/09.webp | 8.1 |
+| ref_monleft | ebay-2026-12-22/compaq-deskpro-en/920058816525/14.webp | -17.3 |
+| ref_montop | ebay-2026-12-22/compaq-deskpro-en/920058816525/10.webp | -1.6 |
