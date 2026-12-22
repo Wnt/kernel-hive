@@ -11,7 +11,6 @@ Writes <out>/sketches/<concept>-<part>-<view>.png, or -pano.png.
 
 import argparse
 import importlib
-import json
 import math
 import sys
 import time
@@ -24,31 +23,8 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE / "concepts")]
 import bake  # noqa: E402
+from collection import Helper  # noqa: E402
 from kit import Kit  # noqa: E402
-
-
-class Helper:
-    """What a concept needs to know about the collection."""
-
-    def __init__(self, layout):
-        self.layout = layout
-        self.rooms = layout["museum"]["rooms"]
-        self.by_key = {m["key"]: m for m in layout["museum"]["machines"]}
-        self.machines = []
-        self.towers = set()  # ids of machines with a cabinet standing on the floor
-
-    def keys(self, room):
-        """The machines of one era, oldest first."""
-        return [m["key"] for m in self.layout["museum"]["machines"] if m["room"] == room]
-
-    def machine(self, kit, key, x, y, z, ry=0.0):
-        """Stand a machine at x, z on a top at height y. It faces +z and is about
-        1.2 m wide with its card, 0.8 deep and 0.4 high above the top. Those with
-        a tower need free space down to y - 0.72 on their right, x 0.4 to 0.76."""
-        # The exported machines are modelled as standing on a 0.72 m desk.
-        with kit.at(x, y - 0.72, z, ry):
-            frame = kit.stack[-1].copy()
-        self.machines.append((self.by_key[key]["id"], frame))
 
 
 def finish(material, spec):
@@ -176,9 +152,7 @@ def main():
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
-    helper = Helper(json.loads((args.out / "layout.json").read_text()))
-    index, read = bake.read_exhibits(args.out)
-    helper.towers = {i for i, parts in index.items() if read(parts["body"])[0][:, 1].min() < 0.6}
+    helper = Helper(args.out)
     kit = Kit()
     spec = getattr(importlib.import_module(args.concept), args.part)(kit, helper)
     add_geometry(kit, args.out)
