@@ -199,13 +199,13 @@ def leads(m, pc, mon, kb, mouse):
     x = pc[0] + 118
     path = [ea - da * 2, ea + da * 14, (x - 28, pc[1] + D + 62, ea.z - 8), (x, pc[1] + D + 70, ea.z + 20), (x + 6, pc[1] + D + 56, pc[2] + 92),
             (x - 22, pc[1] + D + 26, eb.z + 6), eb + db * 16, eb - db * 2]  # fmt: skip
-    out.append(geo.tube("rgb", path, 3.6, m["cord"], 7, 3))
+    out.append(lead("rgb", path, 3.6, m["cord"], 10))
     # keyboard lead: under the computer to the rear edge of the keyboard
     x, y, z = pc[0] + KEYS[0], pc[1] + FACE - 1.4, pc[2] + KEYS[1]
     out += key_plug(m, x, z, y)
     path = [(x, y + 37, z), (x, y + 48, z), (x - 4, y + 60, z - 8), (x - 16, y + 62, 4), (x - 30, y + 40, 3), (x - 56, y - 70, 3), (x - 72, y - 165, 3), (x - 122, y - 250, 3),
             (x - 143, pc[1] - 4, 3), (kb[0] - 173, kb[1] + 206, 3), (kb[0] - 172.6, kb[1] + 190, 4.2), (kb[0] - 172.6, kb[1] + 176, 7.6)]  # fmt: skip
-    out.append(geo.tube("keylead", path, 2.7, m["cord"], 7, 3))
+    out.append(lead("keylead", path, 2.7, m["cord"], keep=5))
     # mouse in hand control 1
     x, z = pc[0] + MOUSE[0], pc[2] + MOUSE[1]
     y = pc[1] + FACE
@@ -217,7 +217,7 @@ def leads(m, pc, mon, kb, mouse):
     mx, my = mouse[0], mouse[1]
     path = [(x, y + 52, z), (x + 3, y + 66, z - 4), (x + 26, y + 84, 4), (side - 26, y + 60, 2.6), (side, y - 6, 2.6), (side + 4, y - 180, 2.6), (side + 14, y - 300, 2.6),
             (mx - 4, my + 160, 2.6), (mx, my + 140, 4.4), (mx, my + 124, 6.6)]  # fmt: skip
-    out.append(geo.tube("mouselead", path, 2.1, m["cord"], 6, 3))
+    out.append(lead("mouselead", path, 2.1, m["cord"]))
     # mains cords
     x, y, z = pc[0] + GLAND[0], pc[1] + FACE, pc[2] + GLAND[1]
     path = [(x, y - 1, z), (x, y + 12, z - 1), (x - 12, y + 30, z - 24), (x - 44, y + 44, 8), (x - 80, y + 66, 3), (x - 112, y + 130, 3), (x - 116, y + 190, 4.6), (x - 116, y + 205, 6.6)]
@@ -232,4 +232,51 @@ def leads(m, pc, mon, kb, mouse):
 
 
 def flat_cord(name, pts, mat):
-    return geo.tube(name, pts, 2.9, mat, 7, 3)
+    return lead(name, pts, 2.9, mat)
+
+
+def lead(name, pts, rad, mat, n=8, keep=10.0, soft=11.0, turn=6.0):
+    """Lead through `pts` as one even curve: its corners eased over `soft` mm, the first and last `keep` mm left in line with
+    what it plugs into, and a new ring only where it has turned by `turn` degrees."""
+    p = [Vector(q) for q in pts]
+    p = [p[0] * 2 - p[1], *p, p[-1] * 2 - p[-2]]
+    fine = []
+    for a, b, c, d in zip(p, p[1:], p[2:], p[3:], strict=False):  # centripetal Catmull-Rom: no loops where points lie close
+        t1 = (b - a).length ** 0.5
+        t2 = t1 + (c - b).length ** 0.5
+        t3 = t2 + (d - c).length ** 0.5
+        k = max(2, round((c - b).length))
+        for i in range(k):
+            t = t1 + (t2 - t1) * i / k
+            e, f, g = a + (b - a) * (t / t1), b + (c - b) * ((t - t1) / (t2 - t1)), c + (d - c) * ((t - t2) / (t3 - t2))
+            u, v = e + (f - e) * (t / t2), f + (g - f) * ((t - t1) / (t3 - t1))
+            fine.append(u + (v - u) * ((t - t1) / (t2 - t1)))
+    fine.append(p[-2])
+    at = [0.0]
+    for a, b in zip(fine, fine[1:], strict=False):
+        at.append(at[-1] + (b - a).length)
+    for _ in range(2):
+        new = []
+        for q, s in zip(fine, at, strict=True):
+            ease = min(1.0, max(0.0, (min(s, at[-1] - s) - keep) / 20)) * soft
+            if ease < 0.5:
+                new.append(q)
+                continue
+            total, weight = Vector((0, 0, 0)), 0.0
+            for r, w in zip(fine, at, strict=True):
+                if abs(w - s) < 2.5 * ease:
+                    g = math.exp(-(((w - s) / ease) ** 2) / 2)
+                    total, weight = total + r * g, weight + g
+            q = total / weight
+            new.append(Vector((q.x, q.y, max(q.z, rad))))
+        fine = new
+    path, done = [fine[0]], (fine[1] - fine[0]).normalized()
+    turned, last = 0.0, done
+    for a, b in zip(fine[1:-1], fine[2:], strict=True):
+        way = (b - a).normalized()
+        turned += math.degrees(last.angle(way, 0))
+        last = way
+        if turned >= turn or (turned > 1.5 and (a - path[-1]).length > 45):
+            path.append(a)
+            turned = 0.0
+    return geo.tube(name, [*path, fine[-1]], rad, mat, n, 1)

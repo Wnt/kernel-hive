@@ -1056,6 +1056,83 @@
    1300,
    900
   ],
+  "pistoke9v": [
+   [
+    0.27,
+    0.12,
+    0.02
+   ],
+   [
+    0.12,
+    0.022,
+    0.122
+   ],
+   22,
+   1400,
+   900
+  ],
+  "lapivienti": [
+   [
+    0.32,
+    0.09,
+    -0.02
+   ],
+   [
+    0.269,
+    0.025,
+    0.12
+   ],
+   20,
+   1400,
+   900,
+   [
+    "monitor",
+    "system",
+    "keys"
+   ]
+  ],
+  "nauhurisivu": [
+   [
+    1.6,
+    0.05,
+    0.196
+   ],
+   [
+    0.344,
+    0.026,
+    0.196
+   ],
+   10,
+   1500,
+   600,
+   [
+    "monitor",
+    "cables",
+    "system",
+    "keys"
+   ]
+  ],
+  "nauhuritaso": [
+   [
+    0.246,
+    0.04,
+    -1.0
+   ],
+   [
+    0.246,
+    0.026,
+    0.12
+   ],
+   13,
+   1500,
+   600,
+   [
+    "monitor",
+    "system",
+    "keys",
+    "cables"
+   ]
+  ],
   "valitsin": [
    [
     0.12,
@@ -1074,7 +1151,7 @@
  },
  "page": {
   "maker_year": "Commodore, 1981",
-  "intro": "The Commodore VIC-20 in its early West German version with the two-pin 9 V inlet, a C2N cassette recorder and a Commodore 1702 colour monitor, modelled from photographs. The 9 V supply and its lead are left out, as no photo of the two-pin plug was found.",
+  "intro": "The Commodore VIC-20 in its early West German version with the two-pin 9 V inlet, a C2N cassette recorder and a Commodore 1702 colour monitor, modelled from photographs. The plug of the 9 V supply is taken from a 117 V unit, as no photo of the West German one was found; the transformer itself is not shown.",
   "dims": [
    [
     "Computer",

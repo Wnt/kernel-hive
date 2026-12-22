@@ -229,16 +229,26 @@ def case(m, p):
 CH = 9.6  # depth of the cord channel
 
 
+def turn(rad, x, y, k=24):
+    return [(x + rad * math.cos(2 * math.pi * i / k), y + rad * math.sin(2 * math.pi * i / k)) for i in range(k)]
+
+
+def pad(name, rad, x, y, z, mat, k=24):
+    """Round pad under a shell: its face at z and its rim; the end inside the shell stays open."""
+    return geo.loft(name, [geo.xy(turn(rad, x, y, k), z), geo.xy(turn(rad, x, y, k), 0.3)], mat, True, False)
+
+
 def underside(m):
     """What is under the keyboard: feet, screws, cover over the electronics, cord hook and outlet. x as seen from above."""
     pin = lambda n, rad, x, y, z0, z1, mat, k=12: geo.cylinder(n, rad, z0, z1, "z", m[mat], (x, y), k, 0)  # noqa: E731
+    flat = lambda n, rad, x, y, z, mat, k: geo.face(n, geo.xy(turn(rad, x, y, k), z), (0, 0, -1), m[mat])  # noqa: E731
     out = []
     for x, y, q in ((183, 145.8, 8.6), (-183, 145.8, 8.6), (181, 23.2, 7.2), (-181, 23.2, 7.2)):
-        out += [pin("footring", q + 0.6, x, y, -0.06, 0.4, "void", 20), pin("foot", q, x, y, -1.2, 0.5, "front", 18)]
+        out += [flat("footring", q + 0.6, x, y, -0.06, "void", 24), pad("foot", q, x, y, -1.2, m["front"])]
     for x, y, z in ((173.5, 175, CH), (0, 175, CH), (-157, 175, CH), (167, 11.4, 0), (0, 11, 0), (-165.6, 11.6, 0)):
-        out += [pin("well", 3.8, x, y, z - 0.08, z + 0.4, "void", 10), pin("kbscrew", 2.7, x, y, z - 0.3, z + 0.4, "gold", 8)]
-    out += [pin("hole", 2.6, x, 46, -0.08, 0.4, "void", 12) for x in (190.0, -190.6)]
-    out.append(pin("gate", 6.4, 0, 85.6, -0.15, 0.4, "front", 18))
+        out += [flat("well", 3.8, x, y, z - 0.08, "void", 14), pin("kbscrew", 2.7, x, y, z - 0.3, z + 0.4, "gold", 12)]
+    out += [flat("hole", 2.6, x, 46, -0.08, "void", 16) for x in (190.0, -190.6)]
+    out.append(pad("gate", 6.4, 0, 85.6, -0.15, m["front"]))
     hole = lambda x, y, w, h, z=0.0: geo.box("hole", (w, h, 0.4), (x, y, z - 0.08), m["void"], 0)  # noqa: E731
     out += [hole(x, 19.8, 4.6, 5.8) for x in (67.7, 41.6, -125.0, -150.4)]
     out += [hole(123.6, 88, 126.6, 65.6), geo.prism("hatch", geo.rrect(125, 64, 3, 2, 123.6, 88), "z", -0.8, 0.4, m["front"], 0.3, 1)]
@@ -299,12 +309,12 @@ def relief():
 
 def mouse_below(m, p):
     """Underside: four white glide pads, two screws, type label, ball in its turning ring. x as seen from above."""
-    disc = lambda n, rad, x, y, z, mat, k=16: geo.cylinder(n, rad, z, 0.4, "z", m[mat], (x, y), k, 0)  # noqa: E731
+    disc = lambda n, rad, x, y, z, mat, k=24: geo.face(n, geo.xy(turn(rad, x, y, k), z), (0, 0, -1), m[mat])  # noqa: E731
     out = [disc("padring", 6.0, x, y, -0.05, "void") for x in (-23.4, 23.4) for y in (14.3, 87.6)]
-    out += [disc("pad", 5.5, x, y, -0.6, "white") for x in (-23.4, 23.4) for y in (14.3, 87.6)]
-    out += [disc("well", 3.4, x, 99.8, -0.06, "void", 14) for x in (-23.2, 23.2)] + [disc("mousescrew", 2.3, x, 99.8, -0.12, "steel", 10) for x in (-23.2, 23.2)]
-    out += [disc("ring", 17.2, -1.4, 24.6, -0.05, "void", 26), disc("ring", 16.4, -1.4, 24.6, -0.15, "front", 26), disc("ring", 7.7, -1.4, 24.6, -0.2, "void", 24)]
-    ball = lambda q, z: geo.xy([(-1.4 + q * math.cos(math.pi * i / 10), 24.6 + q * math.sin(math.pi * i / 10)) for i in range(20)], z)  # noqa: E731
+    out += [pad("pad", 5.5, x, y, -0.6, m["white"]) for x in (-23.4, 23.4) for y in (14.3, 87.6)]
+    out += [disc("well", 3.4, x, 99.8, -0.06, "void", 18) for x in (-23.2, 23.2)] + [disc("mousescrew", 2.3, x, 99.8, -0.12, "steel", 16) for x in (-23.2, 23.2)]
+    out += [disc("ring", 17.2, -1.4, 24.6, -0.05, "void", 40), disc("ring", 16.4, -1.4, 24.6, -0.15, "front", 40), disc("ring", 7.7, -1.4, 24.6, -0.2, "void", 24)]
+    ball = lambda q, z: geo.xy([(-1.4 + q * math.cos(math.pi * i / 12), 24.6 + q * math.sin(math.pi * i / 12)) for i in range(24)], z)  # noqa: E731
     out.append(geo.loft("ball", [ball(6.6, -0.15), ball(5.2, -0.4), ball(2.8, -0.55)], m["bone"], False, True))
     out.append(cm.put(m, p, "mouse_label", (0.6, 67.8, -0.12), (-1, 0, 0), (0, 1, 0), 1.0, "prints"))
     return out

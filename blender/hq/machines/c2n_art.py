@@ -176,6 +176,23 @@ def rating():
     return done(im)
 
 
+def notices():
+    """The two stickers and the small black plate beside the rating plate."""
+    fcc, d, k = plate(54, 20, (206, 206, 210), 6)
+    d.rectangle((1.6 * k, 1.6 * k, 52.4 * k, 18.4 * k), outline=INK, width=round(0.35 * k))
+    word(d, 3.4 * k, 5.4 * k, 47 * k, "FCC ID: BR99VMC2N-A", INK, 3.6 * k, 0.005)
+    chicken(d, 7 * k, 8.8 * k, 4.4 * k, INK)
+    wordmark(fcc, 14.5 * k, 12.4 * k, 33 * k, INK)
+    word(d, 13.5 * k, 15.4 * k, 27 * k, "MADE IN TAIWAN", INK, 2.5 * k, 0.005)
+    note, d, k = plate(55, 21.6, (190, 190, 200), 6)
+    for i, s in enumerate(("CERTIFIED TO COMPLY WITH CLASS", "B LIMITS PART 15 OF FCC RULES.", "SEE INSTRUCTIONS IF INTERFERENCE", "TO RADIO RECEPTION IS SUSPECTED.")):
+        word(d, 2.6 * k, (4.2 + i * 4.4) * k, 49.5 * k, s, INK, 2.5 * k, 0.005)
+    tag, d, k = plate(16.2, 6.2, INK, 9)
+    word(d, 1.4 * k, 2.0 * k, 13.4 * k, "MADE IN TAIWAN", (214, 212, 206), 1.3 * k, 0.005)
+    word(d, 1.0 * k, 4.3 * k, 14.2 * k, "REPUBLIC OF CHINA", (214, 212, 206), 1.3 * k, 0.005)
+    return {"c2nfcc": done(fcc), "c2nclass": done(note), "c2norigin": done(tag)}
+
+
 def pictures():
-    return {"c2nwindow": window(), "c2nstrip": strip(), "c2nrating": rating(), "c2ndigits": digits(),
+    return {"c2nwindow": window(), "c2nstrip": strip(), "c2nrating": rating(), **notices(), "c2ndigits": digits(),
             "c2nCOUNTER": raised("COUNTER", 20.4, 3.4), "c2nSAVE": raised("SAVE", 10.8, 3.4)}  # fmt: skip

@@ -142,7 +142,7 @@ def mouse_label(k):
     """Type label under the mouse, 45 x 17.6 mm; the serial number is left blank."""
     im, d, u, t, end = sheet(45, 17.6, k, (222, 222, 220))
     word(art.ImageDraw.Draw(im), 4 * u, 1.7 * u, 2.7 * u, BLACK, (222, 222, 220))
-    for y, s, h in ((7.6, "NMS 1140/00", 2.3), (10.6, "8622 521 40009", 2.3), (13.5, "No. 00751", 2.3), (16.0, "Made in Taiwan/Fabrique en Taiwan", 1.7)):
+    for y, s, h in ((7.6, "NMS 1140/00", 2.3), (10.6, "8622 521 40009", 2.3), (13.5, "No.", 2.3), (16.0, "Made in Taiwan/Fabrique en Taiwan", 1.7)):
         t(4, y, s, h, "med")
     out = end().convert("RGBA")
     mark = shield(3.4, k, BLACK)

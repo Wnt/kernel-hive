@@ -9,6 +9,7 @@ import math
 import os
 
 import art
+from machines import c128_symbols
 
 SILVER, WHITE = (222, 220, 214), (238, 236, 226)
 RAINBOW = ((222, 74, 58), (238, 160, 44), (236, 214, 60), (84, 178, 84), (62, 146, 212))
@@ -251,7 +252,7 @@ def ink_only(s, h_mm, color, font="BarlowSemi-Medium.ttf", k=14):
 
 
 def petscii(d, x, y, s, name, ink, bg, lw):
-    """One boxed 8x8 graphics character. y runs down."""
+    """One boxed 8x8 graphics character, y down. Only plus4_art.py uses it and GFX; the brown caps have FRONTS."""
 
     def r(x0, y0, x1, y1):
         d.rectangle((x + x0 * s, y + y0 * s, x + x1 * s, y + y1 * s), fill=ink)
@@ -377,14 +378,68 @@ def top_art(key, w, h):
     return keyface(w, h, bg, draw)
 
 
+# Key fronts as printed on the brown caps of the C64 and the VIC-20, measured on "Commodore-VIC-20-FL.jpg"
+# (Evan-Amos) and checked against pictures of a C64. A number is the share of the box that a bar fills or where a line runs.
+FRONTS = {
+    "Q": "teeR disc", "W": "teeL ring", "E": "teeU h.27", "R": "teeD h.77", "T": "top.18 v.27", "Y": "top.32 v.73",
+    "U": "top.47 aSE", "I": "bot.52 aSW", "O": "bot.4 left.2+top.2", "P": "bot.3 right.22+top.2", "@": "bot.18 right.2+bot.18",
+    "*": "triUR h.5", "A": "cSE spade", "S": "cSW heart", "D": "qSE h.36", "F": "qSW h.66", "G": "left.16 v.36",
+    "H": "left.3 v.66", "J": "left.42 aNE", "K": "left.52 aNW", "L": "right.45 left.18+bot.18", "Z": "cNE diam", "X": "cNW club",
+    "C": "qNE h.5", "V": "qNW x", "B": "qNW+qSE v.5", "N": "right.33 up", "M": "right.18 dn", "+": "chk plus",
+    "-": "chkL v.5", "£": "chkD triUL",
+}  # fmt: skip
+
+
+def front_symbol(d, x, y, s, name, ink, bg, lw):
+    """One boxed symbol: light print on the dark cap, a filled suit touches its box."""
+    if name == "ring":
+        for q, col in ((0.47, ink), (0.29, bg)):
+            d.ellipse((x + (0.5 - q) * s, y + (0.5 - q) * s, x + (0.5 + q) * s, y + (0.5 + q) * s), fill=col)
+    elif name in ("disc", "spade", "heart", "diam", "club"):
+        g = 0.08 * s
+        c128_symbols.symbol(d, x - g, y - g, s + 2 * g, name, ink, bg, 0)
+    elif name[0] == "a":
+        a, b, r = "E" in name[1:], "S" in name[1:], 0.55 * s
+        cx, cy = x + a * s, y + b * s
+        start = {(0, 0): 0, (1, 0): 90, (1, 1): 180, (0, 1): 270}[(a, b)]
+        d.arc((cx - r, cy - r, cx + r, cy + r), start, start + 90, ink, lw)
+    elif name.startswith("chk"):  # small dark dots in a light ground, eight to a side
+        n = 8
+        for j in range(n):
+            for i in range(n):
+                if (name == "chkL" and i >= n / 2) or (name == "chkD" and j < n / 2):
+                    continue
+                q = (x + i * s / n, y + j * s / n, x + (i + 1) * s / n, y + (j + 1) * s / n)
+                d.rectangle(q, fill=ink)
+                if (i + j) % 2:
+                    m = 0.12 * s / n
+                    d.ellipse((q[0] + m, q[1] + m, q[2] - m, q[3] - m), fill=bg)
+    else:
+        c128_symbols.symbol(d, x, y, s, name, ink, bg, lw)
+    d.rectangle((x, y, x + s, y + s), outline=ink, width=lw)
+
+
+def front_pi(d, k, cx, ink):
+    """The bold pi under the up arrow, 3 mm high."""
+    for line in ([(-1.35, 1.5), (-1.1, 1.1), (-0.7, 0.95), (1.4, 0.95)], [(-0.5, 1.0), (-0.6, 2.4), (-0.85, 3.2), (-1.1, 3.4)],
+                 [(0.55, 1.0), (0.5, 2.6), (0.6, 3.2), (0.9, 3.4), (1.25, 3.2)]):  # fmt: skip
+        w = 0.56 * k
+        q = [((cx + a) * k, b * k) for a, b in line]
+        d.line(q, fill=ink, width=round(w), joint="curve")
+        for a, b in (q[0], q[-1]):
+            d.ellipse((a - w / 2, b - w / 2, a + w / 2, b + w / 2), fill=ink)
+
+
 def front_art(key, w, h):
     s, bg = key["front"], key["bg"]
 
     def draw(d, k):
-        if s in GFX:
+        if s == "π":
+            return front_pi(d, k, w / 2, WHITE)
+        if s in FRONTS:
             b, gap, y = 3.5, 0.9, 0.7
-            for i, n in enumerate(GFX[s].split()):
-                petscii(d, (w / 2 - b - gap / 2 + i * (b + gap)) * k, y * k, b * k, n, WHITE, bg, round(0.27 * k))
+            for i, n in enumerate(FRONTS[s].split()):
+                front_symbol(d, (w / 2 - b - gap / 2 + i * (b + gap)) * k, y * k, b * k, n, WHITE, bg, round(0.27 * k))
             return
         rows = s.split("\n")
         size = (3.6 if s[0] == "f" else 3.0) if len(rows) == 1 else 1.75
