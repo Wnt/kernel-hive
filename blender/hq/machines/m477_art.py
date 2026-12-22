@@ -7,7 +7,7 @@ import math
 
 import art
 
-INK = (34, 35, 40)
+INK = (44, 45, 50)
 SWATCH = {
     "black": "#0c0c0d", "steel": "#9b9da1", "gold": "#a8853c", "grey": "#6b6d72", "jack": "#d3d4d2", "cord": "#17171a",
     "lead": "#b9bcc0", "tongue": "#e9e9e6", "led": "#f4f6f2", "green": "#4d7f5a", "foam": "#f1f2f0", "strip": "#97978f",
@@ -261,13 +261,13 @@ def name():
     """Model name, 71.4 mm wide in the photo; the letters are Gotham, drawn with Avenir Next Medium set to its width."""
     f = art.ImageFont.truetype("/System/Library/Fonts/Avenir Next.ttc", 220, index=5) if _mac() else art.font(FACE, 200)
     # each word between its own two edges in 366679373871/03 (thousandths of the whole width)
-    words = (("Color", 0, 158), ("LaserJet", 184, 432), ("Pro", 457, 554), ("MFP", 578, 703), ("M477fdw", 727, 1000))
+    words = (("Color", 0, 160), ("LaserJet", 181, 434), ("Pro", 454, 556), ("MFP", 575, 705), ("M477fdw", 724, 1000))
     w, h = round(71.4 * K), round(330 * 3.25 * K / (0.708 * 220))
     mask = art.Image.new("L", (w, h), 0)
     for s, a, b in words:
         x0, _, x1, _ = f.getbbox(s, anchor="ls")
         im = art.Image.new("L", (x1 - x0, 330), 0)
-        art.ImageDraw.Draw(im).text((-x0, 240), s, font=f, fill=255, anchor="ls", stroke_width=2, stroke_fill=255)
+        art.ImageDraw.Draw(im).text((-x0, 240), s, font=f, fill=255, anchor="ls")
         mask.paste(im.resize((round((b - a) * w / 1000), h), art.Image.LANCZOS), (round(a * w / 1000), 0))
     out = art.Image.new("RGBA", (w, h), (*INK, 0))
     out.putalpha(mask)
@@ -299,6 +299,21 @@ def artwork(a):
     for key, fn in (("back", back), ("home", home), ("help", query)):
         put(key, inked((6, 6), fn, (226, 228, 230), 24))
     at.im.save(f"{a}/m477_decals.png")
+    # far version: the name and the rear mark get a sheet of their own, and its bake sees the case without them
+    marks = art.Image.new("RGBA", (1024, 640), (226, 228, 228, 0))
+    x = 4
+    out["far_marks"] = {}
+    blank = at.im.copy()
+    for n, w, up in (("name", 720, 550), ("bighp", 520, 8)):
+        u0, v0, u1, v1 = out[n][0]
+        box = tuple(round(q * 2048) for q in (u0, 1 - v1, u1, 1 - v0))
+        pic = at.im.crop(box)
+        h = round(w * pic.height / pic.width)
+        marks.paste(pic.resize((w, h), art.Image.LANCZOS), (x, up))
+        out["far_marks"][n] = (x / 1024, 1 - (up + h) / 640, (x + w) / 1024, 1 - up / 640)
+        blank.paste((226, 228, 228, 0), box)
+    marks.save(f"{a}/m477_farmarks.png")
+    blank.save(f"{a}/m477_decals_far.png")
     pa = art.Atlas(2048, 1024, (120, 122, 126, 255), 6)
     lab = labels()
     out["label"] = [pa.add(lab.convert("RGBA")), lab.width / lab.height]
