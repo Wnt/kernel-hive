@@ -94,6 +94,8 @@ def check(path):
     views = e.get("views", {})
     if not {"0", str(len(steps))} <= set(views) or any(not 0 <= int(k) <= len(steps) for k in views):
         bad.append(f"views in {machine}.json must cover step 0 and step {len(steps)}, no others beyond")
+    elif not any(0 < int(k) < len(steps) for k in views):
+        bad.append(f"views in {machine}.json lack the open step: the one after which one sees inside")
     near = f"{os.path.dirname(os.path.abspath(path))}/{machine}.near.glb"
     if os.path.exists(near):
         nb = boxes(load(near))
