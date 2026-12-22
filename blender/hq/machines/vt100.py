@@ -9,13 +9,23 @@ panel_keytop: undo the two screws under the keyboard, lift its upper shell and b
 """
 
 import geo
-from machines import paint, place, vt100_art, vt100_case, vt100_keys, vt100_rear
+import openable
+from machines import paint, place, vt100_art, vt100_case, vt100_keys, vt100_open, vt100_rear
 
 TERM, KEYS = (0, -90, 0), (0, -345, 0)
 
 
 def art(a):
     return vt100_art.artwork(a)
+
+
+def open_art(a):
+    return vt100_open.open_art(a)
+
+
+def open_kit(a, arts):
+    """The terminal; the keyboard opens as a unit of its own (vt100_keyboard.py)."""
+    return vt100_open.terminal(a, arts, openable.closed(build(a, arts), "terminal"), TERM)
 
 
 def shift(box):
