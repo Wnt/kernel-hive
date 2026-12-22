@@ -6,9 +6,9 @@ import art
 import keyboard as kb
 import sun
 
-INK, SILVER, TEAL = (62, 63, 68), (214, 216, 218), (72, 104, 132)
-GREY = (104, 106, 112)
-FRONT = (-66.0, 352.0, 134.0, 13.0)  # left, bottom, width, height of the port icons, mm
+INK, SILVER, TEAL = (62, 63, 68), (214, 216, 218), (62, 94, 128)
+GREY = (80, 82, 88)
+FRONT = (-66.0, 356.4, 134.0, 8.6)  # left, bottom, width, height of the port icons, mm
 IO = (59.0, 280.0, 38.0, 38.0)
 IOTOP, IOLOW = (62.0, 219.0, 34.0, 38.0), (62.0, 158.0, 36.0, 52.0)  # centre x, bottom z, w, h
 LEDS = (139.0, 5.6)
@@ -245,10 +245,10 @@ def opteron():
 
 
 def nameplate():
-    im = art.Image.new("RGB", (900, 116), (164, 165, 166))
+    im = art.Image.new("RGB", (900, 116), (140, 141, 143))
     d = art.ImageDraw.Draw(im)
     d.line((0, 3, 900, 3), fill=(200, 201, 202), width=6)
-    d.text((450, 58), "Ultra 20", font=art.font("Lato:medium", 82), fill=(92, 93, 95), anchor="mm")
+    d.text((450, 58), "Ultra 20", font=art.font("Lato:medium", 82), fill=(64, 65, 67), anchor="mm")
     return im
 
 
@@ -258,40 +258,101 @@ def leds():
     d = art.ImageDraw.Draw(im)
     f = art.font("Lato:bold", 2.0 * k * 1.36)
     y = im.height / 2
-    d.text((2.4 * k, y), "UNIX Keyboard", font=f, fill=(48, 56, 68), anchor="lm")
+    d.text((2.4 * k, y), "UNIX Keyboard", font=f, fill=(30, 36, 48), anchor="lm")
     for s, x in (("Num Lock", 68), ("Caps Lock", 86.5), ("Scroll Lock", 105), ("Compose", 123)):
         d.ellipse(((x - 0.9) * k, y - 0.9 * k, (x + 0.9) * k, y + 0.9 * k), fill=(70, 96, 72))
-        d.text(((x + 2.4) * k, y), s, font=f, fill=(48, 56, 68), anchor="lm")
+        d.text(((x + 2.4) * k, y), s, font=f, fill=(30, 36, 48), anchor="lm")
     return im
 
 
 def osd():
-    """Button strip under the screen; 111 x 9 mm."""
-    k = 10
-    im = art.Image.new("RGBA", (111 * k, 9 * k), (*GREY, 0))
+    """Legends round the buttons on the chin; 240 x 12 mm, centred on the head."""
+    k = 5
+    im = art.Image.new("RGBA", (240 * k, 12 * k), (*INK, 0))
     d = art.ImageDraw.Draw(im)
-    f, c = art.font("Lato:bold", 1.9 * k * 1.36), (*GREY, 255)
-    for s, x in (("MENU/EXIT", 14), ("SELECT/1↔2", 48), ("RESET", 72)):
-        d.text((x * k, 4.5 * k), s, font=f, fill=c, anchor="mm")
-    x, y, r = 101 * k, 4.7 * k, 1.5 * k
-    d.arc((x - r, y - r, x + r, y + r), -50, 230, fill=c, width=5)
-    d.line((x, y - 1.8 * k, x, y), fill=c, width=5)
+    c = (*INK, 255)
+
+    def at(px, y=6.0):
+        return (120 + (px - 748.5) / 2.38) * k, y * k
+
+    small = art.font("Lato:bold", 1.5 * k * 1.36)
+    d.text(at(535, 0.9), "SOURCE", font=art.font("Lato:bold", 1.1 * k * 1.36), fill=c, anchor="mm")
+    for s, x in (("1", 562), ("2", 576)):
+        d.text(at(x), s, font=small, fill=c, anchor="mm")
+    d.text(at(645, 1.4), "PIP", font=small, fill=c, anchor="mm")
+    d.text(at(898, 0.9), "MENU/SELECT", font=art.font("Lato:bold", 1.0 * k * 1.36), fill=c, anchor="mm")
+    d.line([at(838, 9.2), at(838, 10.8), at(957, 10.8), at(957, 9.2)], fill=c, width=2)
     return im
 
 
+def rating():
+    """The monitor's rating label: layout only, no numbers of the photographed one."""
+    im = art.Image.new("RGB", (960, 170), (226, 221, 203))
+    d = art.ImageDraw.Draw(im)
+    ink = (58, 56, 56)
+    b = brand(66, ink)
+    im.paste(b, (14, 10), b)
+    f = art.font("Lato:medium", 17)
+    for i, s in enumerate(("Sun 24.1-inch LCD Monitor", "Model X7197A", "PN 365-1423-01")):
+        d.text((200, 12 + 22 * i), s, font=f, fill=ink)
+    for i in range(5):
+        d.line((450, 18 + 14 * i, 650 - 30 * (i % 3), 18 + 14 * i), fill=(120, 116, 110), width=4)
+    seed = 5
+    x = 30
+    while x < 380:
+        seed = (seed * 73 + 41) % 1009
+        w = 1 + seed % 4
+        d.rectangle((x, 104, x + w, 146), fill=ink)
+        x += w + 2 + (seed // 7) % 4
+    f = art.font("Lato:black", 34)
+    for s, x, y in (("CE", 740, 34), ("UL", 830, 34), ("TCO", 915, 34), ("FC", 480, 126), ("VCCI", 600, 126)):
+        d.text((x, y), s, font=f, fill=ink, anchor="mm")
+    d.ellipse((900, 90, 950, 126), outline=ink, width=4)
+    return im
+
+
+def vent_tile(path, n=64):
+    """One 2.7 mm repeat of the monitor's square-punched grille."""
+    im = art.Image.new("RGB", (n * 4, n * 4), (182, 185, 190))
+    art.ImageDraw.Draw(im).rounded_rectangle((n * 0.7, n * 0.7, n * 3.3, n * 3.3), n * 0.5, fill=(92, 94, 98))
+    im.resize((n, n), art.Image.LANCZOS).save(path)
+
+
+def moon(d, x, y, s, ink):
+    """The sleep key's crescent."""
+    q = s * 0.36
+    d.ellipse((x, y, x + 2 * q, y + 2 * q), fill=ink)
+    d.ellipse((x + q * 0.75, y - q * 0.3, x + q * 2.75, y + q * 1.7), fill=(255, 255, 255))
+
+
 def type7_keys():
-    """The Type 5 UNIX layout with the status lights moved off the keys to the strip."""
-    keys = sun.type5_keys()
+    """The Type 5 UNIX layout with the status lights moved off the keys to the strip,
+    wider diamond keys, and a sleep key; read off photos of a 320-1367."""
+    keys, u = sun.type5_keys(), kb.U
     for k in keys:
         if any(i[0] == "t" and len(str(i[4])) > 2 for i in k.items):
             k.items = [i for i in k.items if not (i[0] == "dot" and i[3] > 1)]
+        text = k.items[0][4] if k.items and k.items[0][0] == "t" else ""
+        if text in ("Print\nScreen", "Pause"):
+            k.items = [("t", 1.2, 5.0 if text[1] == "r" else 5.4, 2.0, text)]
+            k.items.append(("t", 1.6, 13.4, 1.7, "SysRq" if text[1] == "r" else "Break"))
         if k.y < 0:
-            k.y = -kb.U - 4.8
+            k.y = -u - 4.8
+            k.tone = "m"
+            if k.items and k.items[0][0] == "fn" and k.x > 20.5 * u + 16:
+                k.items, k.tone = [("fn", 3.2, 3.4, 8, moon)], "a"
+        elif abs(k.y - 4 * u) < 1 and 0 < k.x < 15 * u:
+            if k.w > 6 * u:
+                k.x, k.w = 4.25 * u, 7.25 * u
+            elif k.items[0][0] == "dia":
+                k.w = 1.5 * u
+                k.x = 2.75 * u if k.x < 6 * u else 11.5 * u
     return keys
 
 
 def artwork(a):
     hex_tile(f"{a}/u20_mesh.png")
+    vent_tile(f"{a}/u20_vent.png")
     at, out = art.Atlas(2048, 1024), {}
 
     def put(name, pic, atlas=at):
@@ -302,17 +363,16 @@ def artwork(a):
     io.paste(b, (18, 0), b)
     art.ImageDraw.Draw(io).text((240, 216), "www.sun.com", font=art.font("Lato:bold", 44), fill=(*GREY, 255), anchor="mm")
     for name, pic in (("side", brand(440, INK)), ("iolow", io_low()), ("iotop", io_top()), ("front", front_icons()),
-                      ("teal", brand(150, TEAL)), ("osd", osd()), ("ioname", io),
-                      ("violet", brand(150, (84, 88, 160)))):  # fmt: skip
+                      ("teal", brand(150, TEAL)), ("osd", osd()), ("ioname", io)):  # fmt: skip
         put(name, pic)
     at.im.save(f"{a}/u20_decals.png")
     pr = art.Atlas(2048, 1024, (200, 200, 200, 255))
     for name, pic in (("slots", slot_strip()), ("badge", badge().resize((720, 368), art.Image.LANCZOS)),
-                      ("name", nameplate().resize((720, 93), art.Image.LANCZOS)), ("label", label()),
-                      ("leds", leds()), ("opteron", opteron())):  # fmt: skip
+                      ("label", label()), ("opteron", opteron()), ("rating", rating()),
+                      ("name", nameplate().resize((720, 93), art.Image.LANCZOS)), ("leds", leds())):  # fmt: skip
         put(name, pic, pr)
     for name, c in SWATCH.items():
         put("sw_" + name, art.Image.new("RGB", (16, 16), c), pr)
     pr.im.convert("RGB").save(f"{a}/u20_print.png")
-    out["type7"] = kb.legends(type7_keys(), f"{a}/type7.png", (52, 54, 58), "Lato:medium", sun.TOPCUT)
+    out["type7"] = kb.legends(type7_keys(), f"{a}/type7.png", (34, 36, 42), "Lato:bold", sun.TOPCUT)
     return out

@@ -57,7 +57,7 @@ def assign(keys, made):
         k.rect = r
 
 
-def caps(name, keys, mats, white, top=(6.2, 4.4), height=9.0, back=0.8, sculpt=None, r_top=1.6, fine=False):
+def caps(name, keys, mats, white, top=(6.2, 4.4), height=9.0, back=0.8, sculpt=None, r_top=1.6, fine=False, seg=3):
     """All caps as one object. `fine` shades the dish by its formula, not by its few faces. `top` = how much narrower the top is than the pitch."""
     sculpt = sculpt or {0: (1.0, 6), 1: (0.9, 6), 2: (0.2, 2), 3: (0.0, -2), 4: (0.3, -6)}
     bm = bmesh.new()
@@ -73,7 +73,7 @@ def caps(name, keys, mats, white, top=(6.2, 4.4), height=9.0, back=0.8, sculpt=N
         def ring(w, h, r, z, dy=0.0, dish=0.0, tilt=tilt, tw=tw, cx=cx, cy=cy):
             t = math.tan(math.radians(tilt))
             out = []
-            for px, py in geo.rrect(w, h, r, 3):
+            for px, py in geo.rrect(w, h, r, seg):
                 zz = z - dish * (1 - (2 * px / tw) ** 2) + (py * t if dish or z > 4 else 0)
                 out.append(Vector((cx + px, cy + dy + py, zz)))
             return out

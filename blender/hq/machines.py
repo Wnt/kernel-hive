@@ -121,7 +121,7 @@ def ultra20_art(a):
 
 def ultra20(a, arts):
     m = ultra.materials(a)
-    at_unit, at_mon, at_keys, at_mouse = (262, 40, 0), (-92, -10, 0), (-104, -232, 0), (206, -248, 0)
+    at_unit, at_mon, at_keys, at_mouse = (292, 40, 0), (-128, 10, 0), (-150, -240, 0), (172, -256, 0)
     unit = place(ultra.unit(m, arts), at_unit)
     mon, glass = ultra.monitor(m, arts)
     place([*mon, glass], at_mon)
@@ -131,19 +131,21 @@ def ultra20(a, arts):
     ux, uz = ultra.rx(131, 681.7)  # the lower pair of rear USB sockets
     vx, vz = ultra.rx(135.3, 521.7)
     cables = [
-        geo.tube("kcable", [(-164, -160, 18), (-164, -138, 8), (-150, -118, 3.2), (20, -96, 3.2), (96, 0, 3.2),
-                            (118, 200, 3.2), (170, back + 50, 3.2), (262 + ux, back + 62, 50),
-                            (262 + ux, back + 34, uz), (262 + ux, back - 4, uz)], 2.9, m["cable"]),
-        geo.tube("mcable", [(212, -193, 10), (215, -178, 6), (196, -150, 2.2), (134, -120, 2.2), (124, 20, 2.2),
-                            (134, 220, 2.2), (190, back + 40, 2.2), (262 + ux - 10, back + 58, 60),
-                            (262 + ux - 10.4, back + 30, uz), (262 + ux - 10.4, back - 4, uz)], 2.0, m["cable"]),
-        geo.tube("vcable", [(-10, 36, 158), (-14, 50, 120), (-20, 120, 40), (10, 200, 4.2), (110, back + 20, 4.2),
-                            (220, back + 86, 30), (262 + vx, back + 80, 160), (262 + vx, back + 52, vz),
-                            (262 + vx, back + 24, vz)], 4.0, m["cable"], 10),
+        geo.tube("kcable", [(-316, -176, 5), (-316, -150, 3.2), (-290, -112, 3.2), (-200, -84, 3.2), (-40, -78, 3.2),
+                            (70, -50, 3.2), (112, 60, 3.2), (128, 230, 3.2), (200, back + 40, 3.2),
+                            (292 + ux, back + 58, 60), (292 + ux, back + 32, uz), (292 + ux, back + 20, uz)],
+                 2.4, m["cable"], 8, 5),
+        geo.tube("mcable", [(177, -201, 10), (180, -186, 6), (172, -156, 2.2), (120, -122, 2.2), (20, -112, 2.2),
+                            (-70, -92, 2.2), (-102, -100, 6), (-104, -116, 14), (-104, -124, 15)],
+                 1.9, m["cable"], 8, 5),
+        geo.tube("vcable", [(-4, 50, 134), (-8, 66, 118), (-10, 110, 30), (40, 190, 4.2), (150, back + 10, 4.2),
+                            (250, back + 86, 30), (292 + vx, back + 80, 160), (292 + vx, back + 52, vz),
+                            (292 + vx, back + 24, vz)], 4.0, m["cable"], 10),
     ]  # fmt: skip
-    plug = geo.box("vplug", (15, 34, 33), (262 + vx, back + 10, vz - 16.5), m["cable"], 3, 2)
-    for x in (ux, ux - 10.4):
-        cables.append(geo.box("uplug", (8, 20, 15), (262 + x, back + 6, uz - 7.5), m["cable"], 1.6, 2))
+    plug = geo.box("vplug", (15, 34, 33), (292 + vx, back + 10, vz - 16.5), m["cable"], 3, 2)
+    cables.append(geo.box("uplug", (8, 28, 15), (292 + ux, back + 6, uz - 7.5), m["cable"], 1.6, 2))
+    cables.append(geo.box("uplug", (15, 28, 8), (-150 + ultra.KPORT, -157, 11.5), m["cable"], 1.6, 2))
+    cables.append(geo.cylinder("kboot", 3.0, -143, -124, "y", m["cable"], (-150 + ultra.KPORT, 15.3), 10, 0.6))
 
     def far():
         return [

@@ -1,18 +1,20 @@
-"""Sun Ultra 20 (2005, AMD Opteron) with the 19-inch LCD X7198A, Type 7 keyboard and mouse.
+"""Sun Ultra 20 (2005, AMD Opteron) with the 24.1-inch LCD X7197A, Type 7 keyboard and mouse.
 
 MEASURED  system unit 433.6 x 199.6 x 467.5 mm, "Just the Facts: Sun Ultra 20", table of
           dimensions, 13 Jan 2006 (Sun System Handbook 3.4). The User Guide 819-2146
           rounds the same figures to 435 x 200 x 470.
-          Monitor 412.5 wide, 220 deep, 406.5-496.5 high, head 66 deep, picture
-          376.3 x 301.1 mm: X7198A Owner's Guide and handbook page (NEC L194RH, 2005).
+          Monitor 588 wide, 277 deep, 468-513 high, picture 518.4 x 324.0 mm (1920 x 1200):
+          X7197A Owner's Guide and handbook page (part 365-1423). Sun's own list of displays
+          for the Ultra 20 has it, and it is the only 16:10 one: the guest runs 1280 x 800.
 SCALED    front and rear layout off Sun's straight-on photos Ultra20_front_zoom.jpg and
           Ultra20_rear_zoom.jpg (2.42 and 2.33 px a mm); side seams off Ultra20_leftopen_zoom;
           side logo off Commons "Sun Ultra 20 Workstation (2005).jpeg"; monitor off the
-          handbook's 365-1425 front, left and rear photos and figure 1-3 of its guide;
+          handbook's front and rear photos of 365-1423 and the guide's side view, figure 1-6;
           keyboard off deskthority "Suntype7sf.jpg" with the 19.05 mm key pitch;
           mouse proportions off a dealer's photos of 371-0788.
 ESTIMATED keyboard height and side profile, mouse size (62 x 113 x 37 mm), relief depths,
-          stand position (440 mm of the 406-496 mm range), everything behind the mesh.
+          stand position (508 mm of the 468-513 mm range), monitor's
+          foot thickness, everything behind the mesh.
 """
 
 import math
@@ -39,29 +41,31 @@ BACK = (-1, 0, 0)
 def materials(a):
     g = {"grain": a}
     m = {
-        "silver": pl.material("silver", "#c3c4c6", 0.46, 0.25, **g),
-        "galv": pl.material("galv", "#8c8d90", 0.44, 0.45, **g),
+        "silver": pl.material("silver", "#b6b7ba", 0.44, 0.25, normal=0.1, **g),
+        "galv": pl.material("galv", "#a2a3a6", 0.42, 0.4, normal=0.1, **g),
         "steel": pl.material("steel", "#c4c5c6", 0.32, 0.8),
-        "dark": pl.material("dark", "#1a191b", 0.6),
-        "door": pl.material("door", "#3b3d3d", 0.5, **g),
-        "io": pl.material("io", "#aeb0b5", 0.5, **g),
+        "dark": pl.material("dark", "#161517", 0.6),
+        "door": pl.material("door", "#29292b", 0.6),
+        "io": pl.material("io", "#bfc1c6", 0.5),
         "meshb": pl.material("meshb", "#5d5c5e", 0.5, 0.4, tex=f"{a}/u20_mesh.png", blend=True),
         "mesh": pl.material("mesh", "#cfcecb", 0.42, 0.35, tex=f"{a}/u20_mesh.png", blend=True),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/u20_decals.png", blend=True),
         "print": pl.material("print", "#ffffff", 0.42, tex=f"{a}/u20_print.png"),
-        "shell": pl.material("shell", "#c6c8cd", 0.42, 0.1, **g),
-        "neck": pl.material("neck", "#87909c", 0.45, **g),
+        "shell": pl.material("shell", "#a1aabd", 0.4, 0.2, normal=0.07, **g),
+        "indigo": pl.material("indigo", "#34356b", 0.22),
+        "vent": pl.material("vent", "#ffffff", 0.5, 0.1, tex=f"{a}/u20_vent.png"),
+        "neck": pl.material("neck", "#87909c", 0.45, normal=0.1, **g),
         "screen": pl.material("screen", "#15171a", 0.28),
         "tube": pl.material("tube", "#0b0c0d", 0.35),
-        "kcase": pl.material("kcase", "#c0c6c5", 0.56, **g),
-        "key": pl.material("key", "#d3d3cb", 0.5, tex=f"{a}/type7.png"),
-        "keymod": pl.material("keymod", "#b3b6b2", 0.52, tex=f"{a}/type7.png"),
-        "mouse": pl.material("mouse", "#b0b9b7", 0.4, 0.1, **g),
-        "mlight": pl.material("mlight", "#cdcfcc", 0.5, **g),
+        "kcase": pl.material("kcase", "#b7bcb9", 0.56, normal=0.2, **g),
+        "key": pl.material("key", "#cbcbc2", 0.5, tex=f"{a}/type7.png"),
+        "keymod": pl.material("keymod", "#a7aaa5", 0.52, tex=f"{a}/type7.png"),
+        "mouse": pl.material("mouse", "#abb1b0", 0.36, 0.1, normal=0.04, **g),
+        "mlight": pl.material("mlight", "#c3c6c3", 0.45, normal=0.05, **g),
         "cable": pl.material("cable", "#a5a8a6", 0.5),
-        "black": pl.material("black", "#1c1c1e", 0.5),
+        "black": pl.material("black", "#1c1c1e", 0.6),
     }
-    for k, c in (("mesh", "#6b6a6b"), ("meshb", "#6b6a6b")):  # the far version's average
+    for k, c in (("mesh", "#b2b1b2"), ("meshb", "#b2b1b2")):  # the far version's average
         m[k]["far"] = pl.srgb(c)[:3]
     return m
 
@@ -191,12 +195,16 @@ def front(m, arts, p):
     p.append(mesh_sheet("mesh", pts, F + 3.2, m["mesh"]))
     # dim shapes behind it: fan shroud, drive cage, cables' shadow
     p.append(block("cavity", mx0 - 1, mx1 + 1, mz0 - 1, mz1 + 1, F + 42, F + 44, m["dark"], 0, 1))
-    p.append(block("cage", -74, 40, 205, 290, F + 26, F + 43, m["door"], 1, 1))
-    p.append(block("cage", -68, 34, 214, 240, F + 22, F + 43, m["galv"], 1, 1))
-    p.append(block("cage", -68, 34, 252, 278, F + 22, F + 43, m["galv"], 1, 1))
+    p.append(block("cage", -74, 40, 205, 290, F + 26, F + 43, m["dark"], 1, 1))
+    for a in (-1, 1):  # black liner between the mesh and the drive bay
+        p.append(block("liner", a * (mx1 + 1), a * (mx1 - 0.6), mz0, mz1, F + 5, F + 43, m["dark"], 0, 1))
+        z = mz1 - 0.6 if a > 0 else mz0 - 1
+        p.append(block("liner", mx0, mx1, z, z + 1.6, F + 5, F + 43, m["dark"], 0, 1))
+    p.append(block("cage", -68, 34, 214, 240, F + 22, F + 43, m["dark"], 1, 1))
+    p.append(block("cage", -68, 34, 252, 278, F + 22, F + 43, m["dark"], 1, 1))
     ring = [geo.xz([(q * math.cos(t), 95 + q * math.sin(t)) for t in turn(28)], y)
             for q, y in ((60, F + 43), (60, F + 26), (54, F + 26), (54, F + 43))]  # fmt: skip
-    p.append(geo.loft("fan", ring, m["door"], False, False))
+    p.append(geo.loft("fan", ring, m["black"], False, False))
     # badge, nameplate, sticker
     (x0, z1), (x1, z0) = px(262, 343), px(371, 398.5)
     p.append(paint(block("badge", x0, x1, z0, z1, F - 1.2, F + 3.4, m["dark"], 0.8, 2), m, arts, "slate"))
@@ -221,7 +229,7 @@ def jack(m, arts, at, y, s, colour, r=3.6):
     """Colour-coded 3.5 mm socket; s = -1 faces the front, 1 the rear."""
 
     def rings(prof):
-        return [geo.xz([(at[0] + q * math.cos(t), at[1] + q * math.sin(t)) for t in turn(24)], y + s * d)
+        return [geo.xz([(at[0] + q * math.cos(t), at[1] + q * math.sin(t)) for t in turn(16)], y + s * d)
                 for q, d in prof]  # fmt: skip
 
     body = geo.loft("jack", rings([(r, -2), (r, 0.5), (r - 0.3, 0.8), (1.9, 0.8), (1.75, 0.5), (1.75, -4)]),
@@ -236,9 +244,12 @@ def jack(m, arts, at, y, s, colour, r=3.6):
 
 
 def screw(m, x, z, y, r=3.3):
+    def ring(q, d):
+        return geo.xz([(x + q * math.cos(t), z + q * math.sin(t)) for t in turn(12)], y + d)
+
     return [
-        geo.cylinder("sc", r, y - 1, y + 1.7, "y", m["steel"], (x, z), 14, 0.5),
-        geo.cylinder("sd", r * 0.4, y + 1.2, y + 1.85, "y", m["dark"], (x, z), 6),
+        geo.loft("sc", [ring(r, -1), ring(r, 1.1), ring(r * 0.72, 1.7)], m["steel"], False, True),
+        geo.cylinder("sd", r * 0.34, y + 1.2, y + 1.85, "y", m["dark"], (x, z), 6),
     ]
 
 
@@ -296,7 +307,7 @@ def rear(m, arts, p):
 
 
 def power(m, arts, p, psu, y):
-    p.append(mesh_sheet("psub", psu, y - 0.9, m["meshb"], 4.08, True))
+    p.append(mesh_sheet("psub", psu, y - 0.9, m["mesh"], 4.08, True))
     p.append(mesh_sheet("psu", psu, y, m["mesh"], 4.08, True))
     x0, x1 = min(q[0] for q in psu), max(q[0] for q in psu)
     z0, z1 = min(q[1] for q in psu), max(q[1] for q in psu)
@@ -436,119 +447,220 @@ def fan_grid(m, arts, p, fan, y):
         p.append(bl)
 
 
-# --- 19-inch LCD -------------------------------------------------------------
+# --- 24.1-inch LCD X7197A ------------------------------------------------------
 
-MW, MH, TOP = 412.5, 337.5, 440.0
-PIC = (376.3, 301.1)
-MZ, TILT = TOP - MH, -2.0
+MW, MH, TOP = 588.0, 388.0, 508.0
+PIC, PICZ = (518.4, 324.0), 1.5  # picture, and its centre above the head's
+BALL1, BALL2 = (85.0, 195.0), (134.0, 246.0)  # hinge axes: behind the bezel's face, below the head's top
+OUTER = ((268, 265), (266, 169), (257, 102), (232, 57), (187, 30), (112, 18), (0, 13))  # vent field, half outline
+INNER = ((176, 265), (172, 169), (167, 124), (147, 84), (112, 62), (67, 51), (0, 47))
+LEG = ((0, 240), (70, 239), (130, 234), (187, 222), (232, 198), (257, 160), (268, 118), (275, 80), (279, 52))
+FOOTY, FOOTX = 90.0, 282.0
+
+
+def sm(x, d):
+    """Pixel of Sun's front photo of the monitor -> x, z from the head's centre."""
+    return (x - 748.5) / 2.38, MH / 2 - (d - 22) / 2.38
+
+
+def curve(pts, per=4):
+    """Catmull-Rom through 2D points."""
+    p = [(2 * pts[0][0] - pts[1][0], 2 * pts[0][1] - pts[1][1]), *pts]
+    p.append((2 * pts[-1][0] - pts[-2][0], 2 * pts[-1][1] - pts[-2][1]))
+    out = []
+    for a, b, c, d in zip(p, p[1:], p[2:], p[3:], strict=False):
+        for s in range(per):
+            t = s / per
+            out.append(tuple(
+                0.5 * (2 * b[i] + (c[i] - a[i]) * t + (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i]) * t * t
+                       + (3 * b[i] - a[i] - 3 * c[i] + d[i]) * t**3) for i in (0, 1)))  # fmt: skip
+    return [*out, pts[-1]]
+
+
+def arch(half, per=4):
+    """Mirror a half outline to a whole arch, left foot to right foot, in head coordinates."""
+    c = curve(half, per)
+    return [(-x, MH / 2 - d) for x, d in c] + [(x, MH / 2 - d) for x, d in reversed(c[:-1])]
 
 
 def lcd_loops(seg, arc):
-    ow, oh = PIC[0] + 2.4, PIC[1] + 2.4
-
     def lp(w, h, r, y, cz=0.0):
         return geo.xz(geo.rrect(w, h, r, seg, 0, cz), y)
 
-    loops = [lp(ow, oh, 0.6, 5.5), lp(ow + 0.4, oh + 0.4, 0.8, 2), lp(ow + 3.2, oh + 3.2, 1.6, 0.2)]
-    loops.append(lp(ow + 4, oh + 4, 2, 0))
-    for i, y in geo.edge_arc(3.2, arc):
-        loops.append(lp(MW - 2 * i, MH - 2 * i, 6 - i * 0.6, y))
+    (w, h), z = PIC, PICZ
+    loops = [lp(w + 1, h + 1, 0.6, 8.6, z), lp(w + 2.4, h + 2.4, 0.8, 5.2, z), lp(w + 8, h + 8, 1.4, 3.4, z)]
+    loops += [lp(w + 9, h + 9, 1.6, 2.4, z), lp(w + 17, h + 16.4, 2, 0.6, z), lp(w + 18, h + 17.4, 2.2, 0, z)]
+    for i, y in geo.edge_arc(1.8, arc):
+        loops.append(lp(MW - 2 * i, MH - 2 * i, 4 - i * 0.6, y))
     return loops, lp
 
 
+def vent(rows, mat, pitch=2.7):
+    """The perforated field between the two arches; the holes stay square, as punched."""
+    bm = bmesh.new()
+    lay = bm.loops.layers.uv.new("art")
+    vs = [[bm.verts.new(p) for p in r] for r in rows]
+    for a, b in zip(vs, vs[1:], strict=False):
+        for i in range(len(a) - 1):
+            f = bm.faces.new((a[i], a[i + 1], b[i + 1], b[i]))
+            f.smooth = True
+            for c in f.loops:
+                c[lay].uv = (c.vert.co.x / pitch, c.vert.co.z / pitch)
+    me = bpy.data.meshes.new("vent")
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new("vent", me)
+    bpy.context.collection.objects.link(ob)
+    me.materials.append(mat)
+    return ob
+
+
+def housing(m, n=6, per=4, field="vent"):
+    """Electronics housing: an arch swelling from the slab's back to a flat face."""
+    a, b = arch(OUTER, per), arch(INNER, per)
+    rows = []
+    for k in range(n + 1):
+        t = k / n
+        y = 34.5 + 29.5 * math.sin(math.pi / 2 * min(1, t * 1.04)) ** 0.9
+        rows.append(geo.xz([(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t) for p, q in zip(a, b, strict=True)], y))
+    out = [vent(rows, m[field])]
+    out.append(geo.loft("hface", [rows[-1]], m["shell"], True, False))
+    ledge = [r[0] for r in rows] + [r[-1] for r in reversed(rows)]
+    out.append(geo.loft("ledge", [ledge], m["shell"], True, False))
+    return out
+
+
 def monitor(m, arts):
-    loops, lp = lcd_loops(5, 4)
-    loops += [lp(MW, MH, 6, 23), lp(MW - 1.2, MH - 1.2, 5.6, 23.5), lp(MW - 1.2, MH - 1.2, 5.6, 24.3)]
-    loops += [lp(MW - 0.2, MH - 0.2, 6, 24.8), lp(MW - 1, MH - 1, 6, 36), lp(MW - 5, MH - 5, 6, 39.5)]
-    loops += [lp(MW - 14, MH - 14, 8, 40.2)]
-    zc = 22.0  # the electronics housing sits high
-    for w, h, r, y in ((386, 262, 44, 40.6), (346, 224, 34, 44.6), (338, 216, 32, 52), (330, 208, 30, 59),
-                       (318, 196, 26, 64), (300, 178, 20, 66), (281, 169, 10, 66.2), (279, 167, 9, 67.4)):  # fmt: skip
-        loops.append(lp(w, h, r, y, zc))
+    loops, lp = lcd_loops(4, 3)
+    loops += [lp(MW, MH, 4, 11), lp(MW - 2.4, MH - 2.4, 3.4, 11.4), lp(MW - 2.4, MH - 2.4, 3.4, 13.2)]
+    loops += [lp(MW, MH, 4, 13.6), lp(MW, MH, 4, 31), lp(MW - 2, MH - 2, 3.4, 33.6), lp(MW - 6, MH - 6, 3, 34.4)]
     head = geo.loft("head", loops, m["shell"], False, True)
     geo.shade(head, math.radians(28))
-    p = [head]
-    glass, edge = geo.crt_glass(PIC[0] + 2.4, PIC[1] + 2.4, 0.0, 5.0, 0.0, PIC, m["screen"], m["tube"], 1)
-    p.append(edge)
-    # cooling slits all round the housing's foot, except along the bottom
-    path = geo.rrect(366, 243, 40, 9, 0, zc)
-    span = [(path[i], path[(i + 1) % len(path)]) for i in range(len(path))]
-    walk, step = 0.0, 4.6
-    for (xa, za), (xb, zb) in span:
-        ln = math.hypot(xb - xa, zb - za)
-        while walk < ln:
-            x, z = xa + (xb - xa) * walk / ln, za + (zb - za) * walk / ln
-            walk += step
-            if z < zc - 104:
-                continue
-            nx, nz = (zb - za) / ln, -(xb - xa) / ln
-            s = geo.box("slit", (15.5, 1.4, 1.7), (0, 0, -0.85), m["dark"], 0)
-            geo.move(s, rot=(0, 0, 5.7))  # lies on the slope of the ring
-            geo.move(s, (x, 42.7, z), (0, -math.degrees(math.atan2(nz, nx)), 0))
-            p.append(s)
-        walk -= ln
-    p.append(mark(m, arts, "teal", 7.6, (0, -0.12, MH / 2 - 9)))
-    # recess under the housing with the sockets, and the rating plate
-    zb = -MH / 2
-    for x, w, mat in ((118, 22, "black"), (102, 9, "black"), (-86, 26, "steel"), (-118, 19, "steel")):
-        p.append(geo.box("sock", (w, 8, 9), (x, 43, zb + 58), m[mat], 0.8, 1))
-        p.append(geo.box("sockh", (w - 5, 3, 1), (x, 43, zb + 57.6), m["dark"], 0, 1))
-    p.append(geo.box("rate", (118, 0.5, 44), (124, 40.3, zb + 9), m["neck"], 0.2, 1))
-    p.append(geo.decal("rl", 50, 21, (-124, 40.75, zb + 40), BACK, (0, 0, 1), m["print"], arts["label"][0]))
-    for x in (-75, 75):
-        p += screw(m, x, zb + 9, 39.6, 2.6)
-    # button strip hanging under the chin
-    for a, b in ((0, 28), (39, 58), (59, 86), (87, 111)):
-        q = geo.box("btn", (b - a - 0.5, 9, 8.2), (-55.5 + (a + b) / 2, 7.5, zb - 8.6), m["silver"], 2.6, 3)
-        p.append(q)
-    p.append(geo.box("bar", (108, 7, 7), (0, 9.4, zb - 7.6), m["neck"], 1, 1))
-    joy = geo.cylinder("joy", 4.6, 0.6, 9, "y", m["silver"], (-22, zb - 4.6), 20, 1.6)
-    p.append(joy)
-    p.append(mark(m, arts, "osd", 8, (0, 2.86, zb - 4.6)))
-    p.append(paint(geo.box("led", (2.2, 1, 1.4), (36.4, 3.1, zb - 5.3), None, 0.3, 1), m, arts, "led"))
-    p.append(geo.box("spine", (104, 14, 12), (0, 20, zb - 6), m["neck"], 1.5, 2))
+    glass, edge = geo.crt_glass(PIC[0] + 1, PIC[1] + 1, 0.0, 8.0, PICZ, PIC, m["screen"], m["tube"], 1)
+    p = [head, edge, *housing(m)]
+    p.append(mark(m, arts, "side", 17.4, (*sm(745, 0)[:1], -0.12, sm(0, 46)[1])))
+    top = MH / 2
+    p.append(geo.box("grip", (53, 9, 5), (0, 27, top - 3.4), m["steel"], 1.6, 2))
+    # buttons along the chin
+    z = sm(0, 920)[1]
+    for x, r, h in ((535, 5.4, 2.4), (645, 3.3, 1.6), (743, 7.6, 3.0), (838, 2.9, 1.6), (898, 5.0, 2.4), (957, 2.9, 1.6)):
+        x = sm(x, 0)[0]
+        p.append(geo.cylinder("btn", r, -h, 2, "y", m["silver"], (x, z), 20, 0.7))
+        p.append(geo.cylinder("ring", r + 0.7, -0.15, 1, "y", m["neck"], (x, z), 24))
+    p.append(paint(geo.cylinder("led", 1.3, -0.5, 1, "y", None, (sm(715, 0)[0], z), 10), m, arts, "led"))
+    p.append(mark(m, arts, "osd", 12, (0, -0.1, z)))
+    # back: logo, mounting plate, rating label, connector block, cable clips
+    p.append(mark(m, arts, "side", 54, (4, 64.3, top - 87), BACK))
+    p.append(block("plate", -111, 111, top - 244, top - 123, 63, 67.5, m["shell"], 0.8))
+    for x, d in ((-102, 131), (0, 131), (102, 131), (-102, 234), (102, 234)):
+        p += screw(m, x, top - d, 67.5, 3.4)
+    swell = [geo.xz(geo.rrect_n(w, h, r, 5, 5, -26, top - 316), y) for w, h, r, y in
+             ((440, 104, 50, 34), (432, 96, 47, 39), (412, 80, 39, 43.4), (370, 50, 24, 46), (330, 24, 11, 46.8))]  # fmt: skip
+    p.append(geo.loft("swell", swell, m["shell"], False, True))
+    geo.shade(p[-1], math.radians(50))
+    w = arts["rating"][1]
+    p.append(geo.decal("rating", 34 * w, 34, (0, 47.1, top - 297), BACK, (0, 0, 1), m["print"], arts["rating"][0]))
+    p.append(block("usbblk", 138, 259, top - 387, top - 297, 33, 54, m["shell"], 3, 3))
+    for d in (307, 332):
+        for y in (40, 47):
+            p.append(geo.box("usock", (1.2, 5, 13), (259, y, top - d - 14), m["dark"], 0.2, 1))
+    p.append(geo.box("usockb", (1.2, 11, 11), (259, 43.5, top - 370), m["dark"], 0.4, 1))
+    p.append(geo.box("usockt", (1.6, 6, 6), (259, 43.5, top - 367.5), m["neck"], 0.4, 1))
+    for x in (101, 51, 1, -50, -100, -152, -203):
+        q = [(x - 8.6, top - 380), (x - 10, top - 362), (x - 6, top - 338), (x - 3.4, top - 328), (x, top - 325.4),
+             (x + 3.4, top - 328), (x + 6, top - 338), (x + 10, top - 362), (x + 8.6, top - 380)]  # fmt: skip
+        p.append(geo.pipe("clip", [*q, q[0], q[1]], 0.95, 49.6, m["steel"], 5))
+        p.append(block("cliph", x - 8, x + 8, top - 382, top - 378, 34, 50, m["shell"], 0.8, 1))
     for ob in [*p, glass]:
-        geo.move(ob, (0, 0, MZ + MH / 2), (TILT, 0, 0), (0, 60, 0))
+        geo.move(ob, (0, 0, TOP - top), (TILT, 0, 0), (0, BALL1[0], top - BALL1[1]))
     p += stand(m, arts)
     return p, glass
 
 
-BASEY = 55.0  # base centre behind the bezel's face
+TILT = -2.0
+
+
+def lathe_x(name, prof, y, z, mat, n=20):
+    """Turned part on an axis along x: prof is (x, radius)."""
+    return geo.loft(name, [geo.yz([(y + r * math.cos(a), z + r * math.sin(a)) for a in turn(n)], x) for x, r in prof], mat)
+
+
+def ribbon(m, name, pts, width, thick, y0, lean, round_=1):
+    """Flat bent bar: follows pts in x, z while its depth position leans with height."""
+    loops = []
+    for i, (x, z) in enumerate(pts):
+        (xa, za), (xb, zb) = pts[max(i - 1, 0)], pts[min(i + 1, len(pts) - 1)]
+        ln = math.hypot(xb - xa, zb - za)
+        nx, nz = -(zb - za) / ln, (xb - xa) / ln
+        y = y0 + (z - LEG[-1][1]) * lean
+        sec = geo.rrect(width, thick, thick * 0.42, 2)
+        if not round_:
+            sec = [(a * width / 2, b * thick / 2) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        loops.append([(x + nx * v, y + u, z + nz * v) for u, v in sec])
+    ob = geo.loft(name, [[geo.Vector(q) for q in lp] for lp in loops], m["shell"])
+    geo.shade(ob, math.radians(50))
+    return ob
+
+
+def bow(chord, height, n=22, y=0.0, drop=0.0):
+    """Circular segment on its chord: the side view of a foot, as (y, z)."""
+    r = (chord * chord / 4 + height * height) / (2 * height)
+    a = math.asin(min(1, chord / 2 / r))
+    return [(y + r * math.sin(-a + 2 * a * i / n), height - r + r * math.cos(-a + 2 * a * i / n) + drop) for i in range(n + 1)]
+
+
+def leg_path(per):
+    c = curve(LEG, per)
+    return [(-x, z) for x, z in reversed(c)] + c[1:]
 
 
 def stand(m, arts):
-    cover = [(151, 246), (153, 243), (152.5, 225), (151, 208), (144, 190), (134, 172), (133, 160), (137, 140),
-             (157, 58), (155, 52), (113, 52), (96, 134), (90, 150), (91, 162), (112, 194), (117, 206), (123, 240),
-             (126, 246)]  # fmt: skip
-    col = geo.prism("cover", [(y, z) for y, z in reversed(cover)], "x", -61, 61, m["shell"])
-    geo.bevel(col, 2.6, 3, 40)
-    notch = geo.box("n", (38, 60, 16), (0, 150, 44), None, 2, 2)
-    geo.cut(col, [notch], m["dark"])
-    geo.shade(col, math.radians(35))
-    p = [col]
-    p.append(geo.prism("foot", [(112, 14), (100, 60), (95, 128), (118, 150), (146, 60), (150, 14)], "x", -48, 48, m["neck"]))
-    geo.bevel(p[-1], 2, 2, 40)
-    hub = [(104 + 0 * t, 0) for t in ()]
-    n = 28
-    hub = [(62 + 55 * math.cos(2 * math.pi * i / n), 214 + 55 * math.sin(2 * math.pi * i / n)) for i in range(n)]
-    p.append(geo.prism("hub", hub, "x", -52, 52, m["shell"], 1.2, 2))
-    p.append(geo.prism("web", [(100, 175), (125, 175), (135, 235), (100, 235)], "x", -50, 50, m["neck"]))
-    disc = []
-    for r, z in ((104, 0), (107.4, 1.2), (109.6, 4), (110, 7), (109.4, 10), (107, 12.6), (102, 14), (70, 15.6), (30, 16.4)):
-        disc.append(geo.xy([(r * math.cos(t), BASEY + r * math.sin(t)) for t in turn(72)], z))
-    base = geo.loft("base", disc, m["shell"])
-    geo.shade(base, math.radians(40))
-    p.append(base)
-    # logo on the sloping back of the cover: it leans from (157, 58) to (137, 140)
-    d = (137 - 157, 140 - 58)
-    t = 0.72
-    p.append(mark(m, arts, "violet", 36, (0, 157 + d[0] * t + 0.35, 58 + d[1] * t + 0.1), BACK, (0, d[0], d[1])))
+    (y1, d1), (y2, d2) = BALL1, BALL2
+    z1, z2 = TOP - d1, TOP - d2
+    p = []
+    for y, z in ((y1, z1), (y2, z2)):  # barrels with softly tapered ends
+        p.append(lathe_x("barrel", [(-88, 8), (-87, 10.6), (-83, 12.6), (-64, 15), (64, 15), (83, 12.6), (87, 10.6), (88, 8)],
+                         y, z, m["shell"]))  # fmt: skip
+        geo.shade(p[-1], math.radians(40))
+    p.append(lathe_x("arbor", [(-52, 15.5), (-51, 16), (51, 16), (52, 15.5)], y2, z2, m["silver"]))
+    # the link: a dog bone round both axes
+    ang = math.atan2(z2 - z1, y2 - y1)
+    ln, bone = math.hypot(y2 - y1, z2 - z1), []
+    for i in range(13):
+        a = math.pi / 2 + math.pi * i / 12
+        bone.append((16 * math.cos(a), 16 * math.sin(a)))
+    bone += [(ln * 0.4, -9.5), (ln * 0.7, -9.5)]
+    bone += [(ln + 12 * math.cos(-math.pi / 3 + 2 * math.pi / 3 * i / 6), 12 * math.sin(-math.pi / 3 + 2 * math.pi / 3 * i / 6)) for i in range(7)]
+    bone += [(ln * 0.7, 9.5), (ln * 0.4, 9.5)]
+    c, s = math.cos(ang), math.sin(ang)
+    p.append(geo.prism("link", [(y1 + u * c - v * s, z1 + u * s + v * c) for u, v in bone], "x", -62, 62, m["silver"], 1, 2))
+    p.append(block("carrier", -60, 60, z1 - 12, z1 + 12, 66, y1, m["neck"], 2))
+    for x in (-60, 60):
+        p.append(block("lug", x - 8, x + 8, LEG[0][1] - 1, z2 - 2, y2 - 12, y2 + 10, m["shell"], 2))
+    p.append(ribbon(m, "leg", leg_path(4), 62, 7.4, FOOTY, 0.225))
+    for sx in (-1, 1):
+        p += foot(m, arts, sx)
+    return p
+
+
+def foot(m, arts, sx):
+    x = sx * FOOTX
+    rim = geo.prism("rim", bow(277, 64, 26, FOOTY), "x", x - 11, x + 11, m["indigo"])
+    geo.bevel(rim, 5, 3, 40)
+    geo.shade(rim, math.radians(50))
+    p = [rim]
+    for s in (-1, 1):
+        q = geo.prism("cheek", bow(204, 47, 22, FOOTY, 0.6), "x", x + s * 9, x + s * 11.9, m["shell"])
+        geo.bevel(q, 0.7, 1, 40)
+        p.append(q)
+        p.append(mark(m, arts, "side", 17, (x + s * 12.1, FOOTY, 23), (0, s, 0)))
     return p
 
 
 # --- Type 7 keyboard ---------------------------------------------------------
 
 KW, KY0, KY1 = 494.0, -80.0, 73.6
+KPORT = 46.0  # hub socket the mouse is plugged into
 
 
 def keyboard(m, arts):
@@ -563,10 +675,14 @@ def keyboard(m, arts):
     def top(y):
         return zc + (y - yc) * t
 
-    prof = [(KY0 + 5, 2), (KY0 + 0.6, 7), (KY0, top(KY0) - 5), (KY0 + 3.4, top(KY0 + 3.4))]
-    prof += [(KY1 - 5, top(KY1 - 5)), (KY1, top(KY1) - 6), (KY1, 8), (KY1 - 4, 2)]
-    body = geo.prism("kbcase", prof, "x", -KW / 2, KW / 2, m["kcase"])
-    geo.bevel(body, 2.6, 4, 28)
+    lid = [(KW - 9, 6, 1.6), (KW - 5, 6, 2.6), (KW - 3.4, 6.4, -11.4), (KW - 5, 6, -11.0), (KW - 5, 6, -10.4)]
+    lid += [(KW - 1.2, 7, -10.0), (KW, 7.4, -8.8), (KW, 7.4, -2.6), (KW - 1.2, 7, -0.8), (KW - 4, 6, 0)]
+    yc0, deep, loops = (KY0 + KY1) / 2, KY1 - KY0, []
+    for w, rad, dz in lid:
+        pts = geo.rrect(w, w - KW + deep, rad, 4, 0, yc0)
+        loops.append(geo.xy(pts, dz if dz > 0 else (lambda x, y, dz=dz: top(y) + dz)))
+    body = geo.loft("kbcase", loops, m["kcase"])
+    geo.shade(body, math.radians(35))
     groups = {}
     for k in keys:
         cx = k.x + k.w / 2
@@ -581,15 +697,18 @@ def keyboard(m, arts):
         groups.setdefault(key, []).append(k)
     for g in groups.values():
         geo.cut(body, [kb.tilt_onto(kb.well(g, -9, 20), ang, yc, zc)], m["dark"])
-    capo = kb.caps("caps", keys, {"a": m["key"], "m": m["keymod"]}, white, sun.TOPCUT, 8.6)
+    capo = kb.caps("caps", keys, {"a": m["key"], "m": m["keymod"]}, white, sun.TOPCUT, 8.6, fine=True, seg=2)
     geo.move(capo, (0, 0, -4.4))
     kb.tilt_onto(capo, ang, yc, zc)
     up = (0, math.cos(math.radians(ang)), math.sin(math.radians(ang)))
     y = KY1 - 22.6
     p = [body, capo, mark(m, arts, "teal", 11.7, (1, KY1 - 9.6, top(KY1 - 9.6) + 0.15), X, up)]
     p.append(geo.decal("leds", *LEDS, (3, y, top(y) + 0.15), X, up, m["print"], arts["leds"][0]))
-    for x in (-140, 60):  # USB sockets in the back edge
-        p.append(geo.box("kusb", (13, 1.4, 5.8), (x, KY1 + 0.2, 17), m["dark"], 0.2, 1))
+    for x in (KPORT, -41):  # hub sockets in the back edge; the mouse uses one
+        p.append(geo.box("kusb", (15, 1.6, 7), (x, KY1 - 2.2, 12), m["steel"], 0.4, 1))
+        p.append(geo.box("kusbh", (13, 1.8, 5), (x, KY1 - 2.0, 13), m["dark"], 0, 1))
+    p.append(geo.box("kbay", (54, 3, 19), (154, KY1 - 3.7, 1.8), m["dark"], 0.8, 1))
+    p.append(geo.box("kdoor", (22, 1.4, 11), (-73, KY1 - 2.5, 5), m["kcase"], 0.4, 1))
     for sx in (-1, 1):
         for y in (KY0 + 14, KY1 - 14):
             p.append(geo.box("kfoot", (30, 12, 3), (sx * 195, y, 0), m["dark"], 0.8, 1))
@@ -602,31 +721,29 @@ ML = 56.5
 
 
 def egg(k=1.0, n=56):
-    """Plan outline, cable end at +y: narrow shoulders, a slight waist, full heel."""
+    """Plan outline, cable end at +y."""
     out = []
     for i in range(n):
         a = 2 * math.pi * i / n
         c, s = math.cos(a), math.sin(a)
         y = ML * math.copysign(abs(s) ** (0.8 if s > 0 else 0.92), s)
-        w = 27.6 + 3.4 * (1 / (1 + math.exp((y + 6) / 11)))  # shoulders to heel
-        w -= 1.0 * math.exp(-(((y - 12) / 15) ** 2))
+        w = 28.6 + 2.6 * math.exp(-(((y + 12) / 26) ** 2))  # fullest under the palm
         out.append((k * w * math.copysign(abs(c) ** (0.7 if s > 0 else 0.86), c), k * y))
     return out
 
 
 def seam(y):
-    """Height of the line between the light flanks and the shell."""
-    if y < -42:
-        return 2.6
-    return 2.6 + 13.4 * math.sin(math.pi / 2 * min(1.0, (y + 42) / 38)) - max(0.0, y - 10) * 0.13
+    """Height of the line between the light flanks and the shell: low at the heel, up at the waist."""
+    return 2.2 + 14.6 / (1 + math.exp(-(y + 17) / 6.5)) - 0.03 * max(0.0, y)
 
 
 def crown(y):
-    return 36.5 - 0.0062 * (y + 10) ** 2 + 0.000022 * (y + 10) ** 3
+    return 36.5 - 0.0053 * (y + 10) ** 2 + 0.000022 * (y + 10) ** 3
 
 
 def dome(k, y):
-    s = seam(y / max(k, 0.2) if k > 0.6 else y)
+    w = k**3
+    s = seam(y / max(k, 0.5)) * w + 9.0 * (1 - w)
     return s + (crown(y) - s) * max(0.0, 1 - k**2.5) ** (1 / 2.0)
 
 
@@ -676,13 +793,13 @@ def drop(k, n=28):
     for i in range(n):
         a = 2 * math.pi * i / n
         t = (1 + math.sin(a)) / 2  # 0 at the point, 1 in front
-        out.append((k * 8.8 * math.cos(a) * t**0.75, 32.5 + k * 21.5 * math.sin(a)))
+        out.append((k * 7.6 * math.cos(a) * t**0.5, 32.5 + k * 21.5 * math.sin(a)))
     return out
 
 
 def mouse(m, arts):
-    low = [geo.xy(egg(0.93), 0.8), geo.xy(egg(0.965), 1.6)]
-    low += [geo.xy(egg(0.985), lambda x, y: 1.6 + (seam(y) - 1.6) * 0.45), geo.xy(egg(0.995), lambda x, y: seam(y) - 0.1)]
+    low = [geo.xy(egg(0.97), 0.8), geo.xy(egg(1.0), 1.8)]
+    low += [geo.xy(egg(1.018), lambda x, y: 1.8 + (seam(y) - 1.8) * 0.4), geo.xy(egg(0.995), lambda x, y: seam(y) - 0.1)]
     base = geo.loft("mlow", low, m["mlight"], True, False)
     gap = [geo.xy(egg(0.995), lambda x, y: seam(y) - 0.1), geo.xy(egg(0.975), lambda x, y: seam(y) + 0.1),
            geo.xy(egg(0.975), lambda x, y: seam(y) + 0.6), geo.xy(egg(0.998), lambda x, y: seam(y) + 0.7)]  # fmt: skip
@@ -703,16 +820,16 @@ def mouse(m, arts):
                     m["mlight"], False, True)  # fmt: skip
     geo.shade(isle, math.radians(50))
     p.append(isle)
-    wy = 42.0
-    z = over(0, wy) + 1.0
-    well = [geo.xy([(4.7 * math.cos(t), wy + 8.2 * math.sin(t)) for t in turn(24)], lambda x, y: over(x, y) + h)
+    wy = 42.5
+    z = over(0, wy) + 0.2
+    well = [geo.xy([(3.9 * math.cos(t), wy + 6.2 * math.sin(t)) for t in turn(24)], lambda x, y: over(x, y) + h)
             for h in (0.2, 1.25)]  # fmt: skip
     p.append(geo.loft("wwell", well, m["dark"]))
-    pts = [(wy + (10.4 - 0.4 * (i % 2)) * math.cos(t), z - 7.6 + (10.4 - 0.4 * (i % 2)) * math.sin(t))
-           for i, t in enumerate(turn(48))]  # fmt: skip
-    p.append(geo.prism("wheel", pts, "x", -3.0, 3.0, m["black"], 0.5, 1))
+    prof = [(-3.1, 8.2), (-2.6, 9.6), (-1.2, 10.3), (1.2, 10.3), (2.6, 9.6), (3.1, 8.2)]
+    p.append(lathe_x("wheel", prof, wy, z - 7.6, m["black"], 28))
+    geo.shade(p[-1], math.radians(50))
     rect, asp = arts["teal"]
-    p.append(drape("mlogo", 35, 35 / asp, 0, -24, m["decal"], rect, 0.75))
+    p.append(drape("mlogo", 35, 35 / asp, 0, -27, m["decal"], rect, 0.75, 6))
     p.append(geo.cylinder("boot", 2.7, ML - 4, ML + 7, "y", m["cable"], (0, 10), 14, 0.6))
     return p
 
@@ -728,16 +845,20 @@ def far_unit(m):
 
 
 def far_monitor(m):
-    loops, lp = lcd_loops(2, 1)
-    loops += [lp(MW, MH, 6, 36), lp(386, 262, 44, 40.6, 22), lp(338, 216, 32, 52, 22), lp(290, 172, 18, 67, 22)]
-    p = [geo.loft("f", loops, m["shell"], False, True), geo.box("f", (112, 22, 11), (0, 14, -MH / 2 - 9), m["neck"], 0)]
+    loops, lp = lcd_loops(1, 1)
+    loops += [lp(MW, MH, 4, 34)]
+    top = MH / 2
+    p = [geo.loft("f", loops, m["shell"], False, True), *housing(m, 2, 1, "shell")]
+    p.append(geo.box("f", (120, 20, 90), (198, 44, top - 387), m["shell"], 0))
+    for w, pts in ((62, [(72, 186), (92, 183), (146, 242), (134, 255), (124, 250), (76, 202)]),
+                   (87, [(y + 13 * math.cos(t), d + 13 * math.sin(t)) for (y, d) in (BALL1,) for t in turn(6)]),
+                   (87, [(y + 13 * math.cos(t), d + 13 * math.sin(t)) for (y, d) in (BALL2,) for t in turn(6)])):  # fmt: skip
+        p.append(geo.prism("f", [(y, top - d) for y, d in pts], "x", -w, w, m["shell"]))
     for o in p:
-        geo.move(o, (0, 0, MZ + MH / 2), (TILT, 0, 0), (0, 60, 0))
-    col = [(151, 246), (151, 208), (134, 172), (133, 160), (157, 58), (150, 14), (112, 14), (100, 60), (92, 150),
-           (66, 180), (66, 240)]  # fmt: skip
-    p.append(geo.prism("f", list(reversed(col)), "x", -58, 58, m["shell"]))
-    disc = [geo.xy([(r * math.cos(t), BASEY + r * math.sin(t)) for t in turn(28)], z) for r, z in ((109, 0), (110, 7), (103, 14))]
-    p.append(geo.loft("f", disc, m["shell"]))
+        geo.move(o, (0, 0, TOP - top), (TILT, 0, 0), (0, BALL1[0], top - BALL1[1]))
+    p.append(ribbon(m, "f", leg_path(1), 62, 7.4, FOOTY, 0.225, 0))
+    for sx in (-1, 1):
+        p.append(geo.prism("f", bow(277, 64, 8, FOOTY), "x", sx * FOOTX - 11, sx * FOOTX + 11, m["indigo"]))
     return p
 
 
