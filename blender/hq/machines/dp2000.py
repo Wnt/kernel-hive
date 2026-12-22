@@ -20,6 +20,7 @@ import ports
 from machines import dp2000_art as print_art
 from machines import dp2000_kbd as kbd
 from machines import dp2000_monitor as mon
+from machines import dp2000_mouse as rodent
 from machines import dp2000_rear as rear
 from machines import dp2000_unit as unit
 from machines import paint, place
@@ -42,6 +43,7 @@ def materials(a):
         "cover": pl.material("cover", "#bfbaac", 0.55, normal=0.35, **g),
         "mon": pl.material("mon", "#cbc3ae", 0.6, normal=0.35, **g),
         "kcase": pl.material("kcase", "#cfcabb", 0.58, normal=0.3, **g),
+        "mcase": pl.material("mcase", "#cfcabb", 0.4, normal=0.07, **g),  # smooth, slightly glossy
         "galv": pl.material("galv", "#b6bab8", 0.5, 0.1, normal=0.15, **g),
         "steel": pl.material("steel", "#c2c2be", 0.32, 0.9),
         "tin": pl.material("tin", "#c6c6c2", 0.36, 0.55),
@@ -86,23 +88,25 @@ def cables(m):
                                   (side - 6, uy + 470, 2.8), (side + 90, y + 126, 2.8), (px - 14, y + 104, 4), (px, y + 62, pz - 3), (px, y + 40, pz), (px, y + 32, pz)], 2.5, m["cord"], 8, 4))  # fmt: skip
     out += ports.minidin_plug(m, px, pz, y + 1.3, "orange", 23)
     c, s = 0.990268, -0.139173  # MTURN
-    mx, my, mz = kbd.MEXIT
-    sx, sy = MOUSE[0] + mx * c - (my + 10) * s, MOUSE[1] + mx * s + (my + 10) * c
+    mx, my, mz = rodent.MEXIT
+    sx, sy = MOUSE[0] + mx * c - (my - 1) * s, MOUSE[1] + mx * s + (my - 1) * c
     qx = ux + rear.X(333)
     right = ux + unit.W / 2
-    out.append(geo.tube("mcord", [(sx, sy - 1, mz), (sx + 1, sy + 7, mz - 2), (sx + 4, sy + 30, 3), (right + 46, uy + 90, 2.4), (right + 30, uy + 300, 2.4), (right + 8, uy + 462, 2.4), (right - 90, y + 118, 2.4), (20, y + 122, 2.4),
-                                  (qx + 24, y + 104, 3), (qx, y + 64, pz - 3), (qx, y + 40, pz), (qx, y + 32, pz)], 2.1, m["cord"], 8, 4))  # fmt: skip
-    out += ports.minidin_plug(m, qx, pz, y + 1.3, "green", 23)
+    out.append(geo.tube("mcord", [(sx, sy - 1, mz), (sx + 1.4, sy + 11, mz - 0.7), (sx + 2.2, sy + 32, 7.2), (sx - 0.6, sy + 58, 2.7), (right + 46, uy + 90, 2.4), (right + 30, uy + 300, 2.4), (right + 8, uy + 462, 2.4), (right - 90, y + 118, 2.4), (20, y + 122, 2.4),
+                                  (qx + 22, y + 112, 3), (qx + 1, y + 78, pz - 4), (qx, y + 54, pz), (qx, y + 42, pz)], 2.1, m["cord"], 8, 4))  # fmt: skip
+    out += rodent.plug(m, qx, pz, y + 1.3)
     return video, out
 
 
-def hide_seams(m):
+def hide_seams(m, arts):
     """The near file is already written: joints narrower than a pixel of the far texture are closed, and
     only the plugs of the cords stay, as the far version has no cords."""
     import bmesh
     import bpy
 
     extra = {"monitor": place([mon.seam_cover(m["mon"])], MON), "system": place([unit.seam_cover(m["cover"])], UNIT)}
+    extra["mouse"] = place(rodent.far_covers(m), MOUSE, MTURN)
+    cbm.swatch(extra["mouse"], arts["swatch"], m["plate"])
     for name, obs in extra.items():
         me = bpy.data.objects[name].data
         bm = bmesh.new()
@@ -133,8 +137,8 @@ def hide_seams(m):
     bm.free()
 
 
-def far_solids(m):
-    hide_seams(m)
+def far_solids(m, arts):
+    hide_seams(m, arts)
     k = m["bezel"]
     us = (0, 4, 90, 170, 240, 300, 345, 400, unit.W - 4, unit.W)
     pts = [unit.profile(u, 2.0 if u in (0, unit.W) else 0.0) for u in us]
@@ -144,7 +148,7 @@ def far_solids(m):
     geo.cut(body, [geo.prism("s", [(rear.X(u), rear.Z(v)) for u, v in ((202, 8), (440, 8), (440, 42), (415, 42), (415, 112), (202, 112))], "y", rear.FLOOR, unit.D + 9, None)], k)
     feet = [geo.box("f", (20, 20, 5), (x, y, 0), k, 0) for x in (-203, 203) for y in (50, 404)]
     out = place([front, body, *feet], UNIT)
-    return out + place(mon.far(k), MON) + place(kbd.kbd_far(k), KEYS) + place(kbd.mouse_far(k), MOUSE, MTURN)
+    return out + place(mon.far(k), MON) + place(kbd.kbd_far(k), KEYS) + place(rodent.mouse_far(k), MOUSE, MTURN)
 
 
 def build(a, arts):
@@ -155,7 +159,7 @@ def build(a, arts):
     body = unit.pan(m, arts) + unit.innards(m) + rear.panel(m, arts)
     parts, glass = mon.monitor(m, arts)
     keys = kbd.keyboard(m, arts)
-    rat = kbd.mouse(m, arts)
+    rat = rodent.mouse(m, arts)
     video, cords = cables(m)
     for group in (front, cover, screws, body, parts, keys, rat, video, cords):
         cbm.swatch(group, arts["swatch"], m["plate"])
@@ -172,7 +176,7 @@ def build(a, arts):
         glass["axis"], glass["move"] = panels.gl((1, 0, 0)), panels.gl(LIFT, 0.001)
     return {
         "groups": {"system": body, "monitor": [], "keyboard": keys, "mouse": rat, "cables": cords},
-        "glass": glass, "ground": paint(m["bezel"]), "far": lambda: far_solids(m), "noao": (),
+        "glass": glass, "ground": paint(m["bezel"]), "far": lambda: far_solids(m, arts), "noao": (),
         "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "keyboard": (2048, 1024), "mouse": (512, 512), "cables": (512, 512)},
         "planar": {"keyboard": ("key",)},
         "panels": {

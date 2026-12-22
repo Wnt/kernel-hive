@@ -21,7 +21,7 @@ NARROW, NARROWB = "Arial Narrow", "Arial Narrow:bold"
 SWATCH = {"dark": "#17181a", "void": "#050506", "black": "#1d1d1f", "socket": "#232427", "rubber": "#26262a", "red": "#8e2320",
           "lamp": "#5dfa52", "off": "#2b2e2c", "button": "#35312d", "mbtn": "#8f8f89", "seam": "#5d5a52", "flap": "#c4bca6", "lens": "#9a9a94", "green": "#2f8a55",
           "orange": "#c9803a", "cord": "#c9c5b6", "vcord": "#2a2a2b", "gold": "#b39a5a", "steel2": "#a9aaa8", "blue": "#2c5fc4",
-          "pad": "#d8d4c0", "ball": "#8f938e"}  # fmt: skip
+          "pad": "#dacfae", "ball": "#26272a"}  # fmt: skip
 
 # (x, y, corner radius), hundredths of the word's width, y up from the base line; holes follow the outlines
 LOGO = [
@@ -151,6 +151,20 @@ def gs(s, x, y, w):
     s.arc(x + w * 0.32, y + h * 0.58, w * 0.2, 0, 300, w * 0.1, bg)
     s.text(x + w * 0.52, y + h * 0.56, h * 0.42, "S", "Nimbus Sans:bold", bg)
     s.rect(x + w * 0.5, y + h * 0.68, x + w * 0.92, y + h * 0.92, fill=bg)
+
+
+def ru(s, x, y, h):
+    """Recognized component: a mirrored R leaning into a U, `h` high, its lower left corner at x, y."""
+    k = s.k
+    w, t = round(h * 0.78 * k), round(h * k)
+    r = art.Image.new("L", (w, t * 2), 0)
+    art.ImageDraw.Draw(r).text((w / 2, t * 1.5), "R", font=art.font("Nimbus Sans:bold", h * k / 0.72), fill=255, anchor="ms")
+    r = r.transpose(art.Image.FLIP_LEFT_RIGHT)
+    u = art.Image.new("L", (w, t * 2), 0)
+    art.ImageDraw.Draw(u).text((w / 2, t * 1.5), "U", font=art.font("Nimbus Sans:bold", h * k / 0.72), fill=255, anchor="ms")
+    for im, dx in ((r, 0), (u, h * 0.7)):
+        im = im.transform(im.size, art.Image.AFFINE, (1, 0.22, -0.22 * t * 1.1, 0, 1, 0), art.Image.BICUBIC)
+        s.im.paste(INK, (round((x + dx) * k), round(y * k - t * 1.5)), im)
 
 
 def tuv(s, x, y, w):

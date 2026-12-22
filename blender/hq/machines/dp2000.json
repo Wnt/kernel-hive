@@ -462,22 +462,101 @@
   ],
   "ref_mouse": [
    [
-    0.17,
-    0.2,
-    0.33
+    0.1985,
+    0.2069,
+    0.2882
    ],
    [
-    0.286,
-    0.012,
-    0.274
+    0.2732,
+    0.058,
+    0.2716
    ],
-   24,
-   1400,
+   28.8,
+   1200,
+   900,
+   [
+    "system",
+    "monitor",
+    "keyboard"
+   ],
+   0.6
+  ],
+  "ref_mouse_top": [
+   [
+    0.2851,
+    0.0901,
+    0.2669
+   ],
+   [
+    0.2793,
+    -0.0812,
+    0.2812
+   ],
+   99.6,
+   900,
+   1200,
+   [
+    "system",
+    "monitor",
+    "keyboard"
+   ],
+   -176
+  ],
+  "ref_mouse_under": [
+   [
+    0.2601,
+    -0.1524,
+    0.3033
+   ],
+   [
+    0.2829,
+    0.0119,
+    0.282
+   ],
+   51.8,
+   900,
+   1200,
+   [
+    "system",
+    "monitor",
+    "keyboard"
+   ],
+   138.0
+  ],
+  "hiirikulma": [
+   [
+    0.18,
+    0.12,
+    0.13
+   ],
+   [
+    0.284,
+    0.012,
+    0.25
+   ],
+   20,
+   1300,
    1000,
    [
     "system",
-    "monitor"
+    "monitor",
+    "keyboard"
    ]
+  ],
+  "hiiripistoke": [
+   [
+    -0.02,
+    0.11,
+    -0.4
+   ],
+   [
+    -0.105,
+    0.027,
+    -0.29
+   ],
+   24,
+   1300,
+   900
   ],
   "merkki": [
    [
@@ -1023,7 +1102,7 @@
    ],
    [
     "Mouse",
-    "116 × 65 × 36 mm, an estimate from photos."
+    "114 × 61 × 35 mm, scaled from photos by the metal shell of its plug. Length and width are good to about 4 %; the height is an estimate."
    ],
    [
     "Left out",
