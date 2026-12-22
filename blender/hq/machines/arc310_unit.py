@@ -9,7 +9,6 @@ import math
 
 import geo
 import ports
-from commodore import plate
 
 HW, D, H = 179.2, 406.0, 97.0
 FOOT = 7.0

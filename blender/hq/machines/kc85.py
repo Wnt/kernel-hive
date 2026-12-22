@@ -51,7 +51,7 @@ def build(a, arts):
     base, lid, cover_c, cover_8 = case.build(m, arts)
     for g in (base, lid, cover_c, cover_8):
         place(g, AT_PC)
-    screen, glass, _ = tv.television(m, arts)
+    screen, glass, _ = tv.television(m, arts, raster=(261, 195.75))
     place([*screen, glass], AT_TV)
     keys = place(kbd.keyboard(m, arts), AT_KB)
     wires = kbd.cables(m, AT_PC, AT_TV, AT_KB)
