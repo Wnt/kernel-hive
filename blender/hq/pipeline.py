@@ -10,6 +10,7 @@ except ImportError:
     bpy = Vector = None
 
 GRAIN_MM = 60.0  # one grain tile covers this much plastic
+SPECK_MM = 180.0  # and one tile of granite specks
 
 
 def reset():
@@ -34,9 +35,11 @@ def image(path, data=False):
     return im
 
 
-def material(name, color, rough=0.6, metal=0.0, tex=None, grain=None, normal=0.35, blend=False):
+def material(name, color, rough=0.6, metal=0.0, tex=None, grain=None, normal=0.35, blend=False,
+             speck=None):  # fmt: skip
     """PBR material. `tex` samples UV 'art' and multiplies `color`; `grain` is the
-    art dir holding grain_n/grain_r, sampled in millimetre-true UV 'grain'."""
+    art dir holding grain_n/grain_r, sampled in millimetre-true UV 'grain'.
+    `speck` is a colour tile of SPECK_MM on the same UV: granite-look plastics."""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
@@ -57,8 +60,14 @@ def material(name, color, rough=0.6, metal=0.0, tex=None, grain=None, normal=0.3
         nt.links.new(node("ShaderNodeUVMap", uv_map=layer).outputs[0], t.inputs[0])
         return t
 
-    if tex:
-        t = tex_node(tex, "art", False)
+    if tex or speck:
+        t = tex_node(tex or speck, "art" if tex else "grain", False)
+        if speck:
+            mp = node("ShaderNodeMapping")
+            mp.inputs["Scale"].default_value = (GRAIN_MM / SPECK_MM,) * 3
+            uv = t.inputs[0].links[0].from_socket
+            nt.links.new(uv, mp.inputs["Vector"])
+            nt.links.new(mp.outputs[0], t.inputs[0])
         mix = node("ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY")
         mix.inputs["Factor"].default_value = 1.0
         nt.links.new(t.outputs["Color"], mix.inputs["A"])
