@@ -62,10 +62,10 @@ MEASURED = printed in a document or a connector standard; SCALED = measured in a
 | G42 bezel recess | 314 x 209 mm rim, side walls slope 22 mm in | M/02 | SCALED |
 | G42 badge | IBM eight bars, 29 mm wide, dark blue | M/02 | SCALED, traced bars |
 | G42 controls | 8 lamps with signs (trapezoid, pincushion, height, up-down, sideways, width, brightness, contrast), minus, plus and blue enter in dished hollows, arrows facing each other, 17 mm power button, green lamp | M/01, M/02 | SCALED |
-| G42 side | bezel 45 mm, bellied shell, two ribbed boxes, two latch notches | M/03 only, oblique | ESTIMATE of depths. PENDING: request 87 |
-| G42 rear | vertical ribs with square vents, label recess, cord recess, plain foot plate | M/04 (part of the rear) | details SCALED, whole width and height ESTIMATE. PENDING: request 87 |
+| G42 side | bezel 45 mm, bellied shell, two ribbed boxes that come straight out of the shell with no gap under it, two latch notches | M/03 only, oblique | ESTIMATE of depths. PENDING: request 87 |
+| G42 rear | vertical ribs with square vents, label recess, cord recess with two dark openings side by side and the collars of the cords, plain foot plate | M/04 (part of the rear) | details SCALED, whole width and height ESTIMATE. PENDING: request 87 |
 | G42 top and stand | plain top; low pedestal on an oblong foot | the display in the AD picture (small), which is a sister model, not a G42 | ESTIMATE. PENDING: request 87 |
-| G42 rating label | 6540-02N, main lines; serial number and date of manufacture left blank | M/04 | SCALED |
+| G42 rating label | 6540-02N, main lines; serial number and date of manufacture left blank (the photographed ones: 14 October 1997 in M/04, 12 November 1997 in `muut-lahteet-2026-12-22/pc300pl/naytto-g42-subito-3.jpg`) | M/04 | SCALED |
 | G42 cords | fixed grey mains cord with ribbed relief and Schuko plug; video cord with ferrite and HD-15 plug | M/04, M/05 | SCALED; lengths ESTIMATE |
 | KB-7953, outside | 452 x 163 mm | K/01 through the 19.05 mm key pitch | SCALED |
 | KB-7953 case | raised main plate over a wider rear plate, stepped at the left rear and at the number pad; level grooves along the rear edge | K/01, K/03; V/keyboard (rear edge, three quarter view) | SCALED; heights ESTIMATE, the side profile frame is blurred and gives no height. PENDING: request 89 |

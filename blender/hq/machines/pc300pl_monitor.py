@@ -8,6 +8,7 @@ import math
 
 import commodore as cbm
 import geo
+import pipeline as pl
 import ports
 from parts import mark
 
@@ -200,15 +201,20 @@ def rear(m, arts):
     lo, xl = ribs_box(m, 306, 120, D - BOW, z + 40, z + 205, 130, (lab, cor))
     out = up + lo
     y1 = D - BOW
-    # plain foot plate under the ribs, sloping in
-    p = [(130, z + 41), (y1 - 1, z + 41), (y1 - 2, z + 30), (y1 - 14, z + 8), (130, z + 6)]
+    # plain foot plate under the ribs, sloping in; its front end lies inside the shell (M/03 shows no gap there)
+    p = [(92, z + 41), (y1 - 1, z + 41), (y1 - 2, z + 30), (y1 - 14, z + 8), (130, z + 6), (92, z + 9)]
     out.append(geo.prism("mfoot", p, "x", -152, 152, k, 2, 2))
     cut = [geo.box("s", (a[1] - a[0], 5 if a is lab else 34, a[3] - a[2]), ((a[0] + a[1]) / 2, y1 - 2 + 1, a[2]), None, 0) for a in (lab, cor)]
     for c in cut:
         geo.cut(lo[0], [c])
     x, zz = (lab[0] + lab[1]) / 2, (lab[2] + lab[3]) / 2
     out.append(cbm.plate(m, arts, "crt_label", 156, 42, (x, y1 - 3.4, zz - 1.0), (-1, 0, 0), (0, 0, 1)))
-    out.append(geo.box("cwell", (62, 0.4, 24), ((cor[0] + cor[1]) / 2, y1 - 17.7, cor[2] + 4), m["void"], 0))
+    # floor of the recess: two dark openings side by side, the cords' collars in them (M/04)
+    for (x, h), r in ((MAINS, 7.6), (VIDEO, 5.4)):
+        out.append(geo.face("cwell", geo.xz(geo.rrect(21.5, 20, 2, 1, x, z + h), y1 - 17.6), (0, 1, 0), m["void"]))
+        ring = ports.circle(r, 12, x, z + h)
+        out.append(geo.loft("collar", [geo.xz(ring, y1 - 17.6), geo.xz(ring, y1 - 9)], m["cord"], False, True))
+        geo.shade(out[-1], math.radians(40))
     out.append(mark(m, arts, "hipot", 9, (52, y1 - 8.2, z + 20), (-1, 0, 0), (0, 0.4, 1)))
     cells = []
     f = y1 - 1.95
@@ -243,13 +249,35 @@ def stand(m):
     return [foot, saddle, geo.loft("sgap", [lp(143, 137, 60, 27), lp(143, 137, 60, 34)], m["dark"], False, False)]
 
 
+BADGE = {}  # where the badge lies on the sheet of prints, for bold_logo
+
+
 def monitor(m, arts):
+    BADGE["rect"] = arts["logo_crt"][0]
     glass, edge = geo.crt_face(GLASS_W + 12, GLASS_H + 12, TUBE_RADIUS, APEX, CZ, PICTURE, m["screen"], m["tube"], corner=2.0)
     return [*bezel(m, arts), *shell(m), *rear(m, arts), *stand(m), edge], glass
 
 
+def bold_logo():
+    """Far bake only, the near file is already written: the badge takes the print with thicker bars, or it comes out too pale."""
+    import os
+
+    x0, y0, x1, y1 = BADGE["rect"]
+    ob = geo.bpy.data.objects["monitor"]
+    me, uv = ob.data, ob.data.uv_layers["art"].data
+    ink = next(i for i, q in enumerate(me.materials) if q.blend_method == "BLEND")
+    old = next(n.image for n in me.materials[ink].node_tree.nodes if n.type == "TEX_IMAGE")
+    me.materials.append(pl.material("logofar", "#ffffff", 0.5, tex=os.path.join(os.path.dirname(old.filepath), "pc_logo_far.png"), blend=True))
+    for p in me.polygons:
+        if p.material_index == ink and all(x0 - 1e-5 <= uv[i].uv.x <= x1 + 1e-5 and y0 - 1e-5 <= uv[i].uv.y <= y1 + 1e-5 for i in p.loop_indices):
+            p.material_index = len(me.materials) - 1
+            for i in p.loop_indices:
+                uv[i].uv = ((uv[i].uv.x - x0) / (x1 - x0), (uv[i].uv.y - y0) / (y1 - y0))
+
+
 def far(k):
     """Silhouette with few triangles; faces that meet another part are left out."""
+    bold_logo()
     z = STAND
     zm, oz = z + H / 2, z + 325 - 149.3
 
@@ -261,10 +289,12 @@ def far(k):
         return geo.tube_y(x, zz, CZ, APEX, TUBE_RADIUS)
 
     loops = [lp(GLASS_W, GLASS_H, CZ, lambda x, q: glass(x, q) - 0.5), lp(314, 208, oz, lambda x, q: face(x))]
-    loops += [lp(W, H, zm, lambda x, q: face(x) + 1), lp(W, H, zm, 46)]
-    p = [(46, z + 322), (138, z + 318), (170, z + 130), (150, z + 48), (46, z + 4)]
+    loops += [lp(W, H, zm, lambda x, q: face(x) + 1), lp(W, H, zm, 46), lp(W - 12, H - 12, zm, 46)]
+    p = [(46, z + 322), (138, z + 318), (170, z + 130), (150, z + 48), (122, z + 22), (88, z + 7), (46, z + 2)]
     out = [geo.loft("f", loops, k, False, False), geo.prism("f", p, "x", -W / 2 + 4, W / 2 - 4, k)]
-    out += [geo.box("f", (262, 154, 118), (0, 197, z + 196), k, 0), geo.box("f", (306, 262, 191), (0, 251, z + 14), k, 0)]
+    y1 = D - BOW
+    low = [(88, z + 8), (y1 - 14, z + 8), (y1, z + 30), (y1, z + 205), (120, z + 205), (120, z + 60)]
+    out += [geo.box("f", (262, 154, 118), (0, 197, z + 196), k, 0), geo.prism("f", low, "x", -153, 153, k)]
     for ob in out[1:]:
         trim(ob, (0, -1, 0))
     st = [(232, 216, 0), (232, 216, 9), (164, 156, 19.5), (146, 140, 26), (182, 180, 46)]

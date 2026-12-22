@@ -471,6 +471,8 @@ def cross():
 
 
 def artwork(a):
+    from PIL import ImageFilter
+
     out = {}
     at = art.Atlas(4096, 2048, bg=(120, 120, 120, 255), pad=6)
     dt = art.Atlas(2048, 1024, pad=6)
@@ -523,6 +525,10 @@ def artwork(a):
     write(d, k, 11, 9.2, 4.4, "OK", "Nimbus Roman", (120, 118, 110, 255), "ms")
     put("hipot", done(im), dt)
     dt.im.save(f"{a}/pc_decals.png")
+    # the display's badge for the far version, bars a third thicker: baked at that size the thin ones fade (pc300pl_monitor.bold_logo)
+    thick = mark(29, (50, 58, 118), 14)
+    thick.putalpha(thick.getchannel("A").filter(ImageFilter.MaxFilter(5)))
+    thick.save(f"{a}/pc_logo_far.png")
 
     import keyboard as kb
 
