@@ -1,0 +1,98 @@
+# IBM PC 300PL type 6862 with the G42 display: what each detail is modelled from
+
+Code: `pc300pl.py`, `pc300pl_case.py`, `pc300pl_rear.py`, `pc300pl_monitor.py`, `pc300pl_input.py`, `pc300pl_legends.py`, `pc300pl_art.py`.
+Seller photos are private references for comparison only: neither in this repo nor on any page.
+Short names: A = `ebay-2026-12-22/ibm-pc300pl/158112613172` (all sides, inside; plastic badly yellowed), B = `.../267801798973` (straight front and rear, true colour),
+M = `.../287687017715` (G42 display), K = `.../407355730372` (KB-7953). UM = IBM's user guide for types 6862/6892 (rear ports p. 14, size p. 18, ScrollPoint p. 37-38). AD = IBM's announcement sheet for the 6862.
+V = `video-frames/pc300pl`: V/6862 a second 6862 (its rear agrees with A and B part for part), V/6562 the earlier Pentium MMX type. The 6562 has the same case, lock, strips and connector kinds, but two audio jacks instead of three,
+no riser window, a second D-sub knock-out and audio sockets in the blue bar; nothing was taken from it where the two differ.
+Type: the listings say 6562, but both rating labels (A/11, B/04) print MACHINE TYPE 6862, so the 6862 is modelled.
+MEASURED = printed in a document or a connector standard; SCALED = measured in a photo through a fitted camera; ESTIMATE = no source shows it well enough.
+
+| Item | Modelled | Source | Status |
+|---|---|---|---|
+| Computer, outside | 450 x 450 x 128 mm | AD; UM p. 18 gives 440 mm deep | MEASURED |
+| Ribbed front | 75 vertical ribs, pitch 6.0 mm, 3 wide, 3 deep; plain lip at the foot; split at x = -107 | B/01, A/04 | SCALED; rib depth ESTIMATE |
+| Left module | 96 mm wide, 8 mm lower than the lid; its 16 ribs turn over the top edge and run back | B/01, B/05, A/03 | SCALED |
+| Left side | 19 horizontal ribs, three groups of 4 x 14 vent dashes (two near the rear, one near the front) | A/05 | SCALED |
+| Front vents | 21 slots at the foot of the grooves, x -204..-85 | A/03, A/04, B/01 | SCALED |
+| Lid | front edge follows the bow of the bezels, 22.5 mm behind them; two rear tabs, moulded 30 mm square | B/05, A/06, A/09 | SCALED |
+| Right side | plain wall down to 28 mm, then a band with 5 ribs set in 4 mm | A/09 | SCALED |
+| Bezel bow | y = -(16.5 - 0.000335 (x - 33)^2) mm | B/01, B/05 | SCALED |
+| Diskette bezel | 180 x 59 mm; recess with one long curve at the lower left, slot 93.5 x 9 mm, raised block with the button | B/02, V/6862 | SCALED; recess depth ESTIMATE |
+| Eject button | blue, 9 mm, in a round dimple | B/02 | SCALED |
+| Diskette lamp | hole with a metal rim, 4 mm | B/02 | SCALED |
+| CD-ROM bezel | 175 x 59 mm, funnel to a 148 x 42 mm drive front | B/01, A/04 | SCALED; recess depth ESTIMATE |
+| CD-ROM drive front | tray door, "32X MAX", headphone jack and sign, volume wheel and wedge, Compact Disc mark, grey-violet lamp, pinhole, two buttons with their signs | B/01, B/03 (the drive in B); signs also V/6862 | SCALED |
+| Blank bezel and wing | 175 x 40.5 mm; sloping facet down to the ribs | B/01, B/02, A/04 | SCALED |
+| Blue bar | 146 x 18 mm, faint fold 7.5 mm (two fifths) above the lower edge, left corner rounded, right end square, "Personal Computer 300PL" across the fold | B/02, A/03, A/04, V/6862 | SCALED, fold +-1 mm; Bodoni as stand-in for IBM's Bodoni |
+| Badge | IBM eight bars, raised, blue-violet, 28 x 11.7 mm | B/02 | SCALED, traced bars |
+| Power button | white, 14 mm, in a 20 mm conical ring | B/01 | SCALED |
+| Lamps and signs | raised power sign (closed ring with a stroke through its top), disk sign (cylinder) and network sign, a 2 mm hole beside each | A/03, B/01 | SCALED |
+| Intel Inside sticker | 19 x 24 mm, silver, violet corner, hand-lettered "intel inside" in its swirl, "pentium", red-pink "II" | B/01, A/04; lettering V/6562 | SCALED, drawn as strokes |
+| Windows sticker | 17 x 20 mm at the front left of the lid | B/05 | SCALED, drawn, simplified |
+| Rear sheet | 436 mm wide, 2 mm under the lid, steps down 10 mm at the left module; painted-looking zinc grey | B/06, A/06 | SCALED, height +-1 mm |
+| Fan grille | stamped, twelve-sided opening of 99 mm with narrow even outer gaps, hub plate, two inner rings, 8 spokes | B/06, A/06 | SCALED |
+| Supply plate | one raised outline with the ring round the grille; red voltage slide switch, two small screws and a third half under the sheet, 4 black hex screws with a slot | B/06, A/06, A/07 | SCALED; height of the relief ESTIMATE |
+| Mains inlet | IEC C14, black flange 32 x 25 mm, cut corners at the top, middle blade highest; left empty | B/06, A/06; blade sizes IEC 60320 | SCALED + MEASURED |
+| Expansion slots | four horizontal places at 20.3 mm in a recess, all with blank covers, a rail with finger holes over the lower three; in A a modem sits in the uppermost, left out here | B/06, A/06, A/07, V/6862 | SCALED; recess depth ESTIMATE |
+| Bright plated parts | port plate, slot covers and riser covers brighter and glossier than the zinc sheet | A/08 (plate about 227, sheet about 120-136), B/06, V/6862 | tone by eye |
+| Knock-outs | two round, one D-sub with two screw holes, one square hole row | A/08 | SCALED |
+| Cover lock | 14 mm cylinder in a 24 mm bell collar, vertical keyway, stamped open and closed padlocks | A/08 | SCALED |
+| Riser window | 43 x 45 mm with two upright blank covers | A/08 | SCALED; depth ESTIMATE |
+| Microphone, line in, line out | three 3.5 mm jacks, black collars 8.4 mm | the 6862 itself: A/07, B/06 and V/6862 show three (the 6562 has two); order UM p. 14 | SCALED |
+| Ethernet | RJ-45, 8 contacts, latch at the top edge side as in the photo, yellow lamp left, green right | A/07; UM p. 14 | SCALED + standard |
+| Parallel | DB-25 female, 25 holes, jack posts 47.0 mm apart | A/07 | SCALED + standard |
+| USB 1, USB 2 | stacked pair of type A sockets | A/07, A/08 | SCALED + standard |
+| Serial 1, serial 2 | two DE-9 male, 9 pins, jack posts 25.0 mm apart | A/08 | SCALED + standard |
+| Mouse, keyboard | two 6-pin mini-DIN sockets, mouse above | A/08 | SCALED + standard |
+| Monitor port | HD-15 female, blue, 15 holes in three rows | A/08 | SCALED + standard |
+| Port strips | beige label strips with IBM's port signs; mouse on green, keyboard on grey | A/07, A/08 | SCALED, signs drawn |
+| Rating label | 94 x 38.5 mm underneath, main lines only; serial number and dates left out | B/04, A/10 | SCALED |
+| Drives in the open case | plain bodies: CD-ROM 146 x 194 x 41 mm, diskette 101.6 x 146 x 25.4 mm, no labels | places A/12, B/03; widths by drive standard | depth ESTIMATE |
+| Front wall of the chassis | plain sheet; the vent field and the frames round the drives seen on V/6562 are not modelled | V/6562 | simplified |
+| How it opens | cover up 320 mm and forward 52 on one slanted line, checked in the build against every chassis part; the display stands on it and rides along with its cords | latches at the rear edge B/03; no photo of the cover in motion | ESTIMATE |
+| Feet | four 26 mm rubber feet in dimples, x -142 and 153, 77 and 385 mm from the front | A/10 | SCALED |
+| Underside | 24 half-round tabs, 38 small holes (dark patches, not cut), two long embosses | A/10 | SCALED; depth of the embosses ESTIMATE |
+| G42, outside | 359 x 367 x 395 mm with the stand | sister types G40/G41 (6542), IBM data, infania.net/misc/pcpartnerinfo/ctstips/5536.html | MEASURED on the sister, taken over for the G42 |
+| G42 head | 359 x 325 mm, bezel bowed forward 16 mm | M/02 | SCALED |
+| G42 glass, visible outline | 288 x 211 mm, corner radius 6 mm | M/02; the camera fit gave about 282 x 208, set by eye beside the photo | SCALED, +-3 % |
+| G42 glass, curvature | sphere, radius 580 mm (the same sideways and up-down) | camera fitted to the oblique M/02: the bend of the picture's edges fits any radius from 480 to 700 mm equally well (6.7 px); 580, the usual one of a 14 in tube, lies in the middle | SCALED, +-20 % |
+| G42 lit picture | 274 x 203 mm, black border 7 mm at the sides, 4 mm above and below | M/02 (lit); the camera fit gave 270-273 x 200-203 | SCALED, +-2 % |
+| G42 bezel recess | 314 x 209 mm rim, side walls slope 22 mm in | M/02 | SCALED |
+| G42 badge | IBM eight bars, 29 mm wide, dark blue | M/02 | SCALED, traced bars |
+| G42 controls | 8 lamps with signs (trapezoid, pincushion, height, up-down, sideways, width, brightness, contrast), minus, plus and blue enter in dished hollows, arrows facing each other, 17 mm power button, green lamp | M/01, M/02 | SCALED |
+| G42 side | bezel 45 mm, bellied shell, two ribbed boxes that come straight out of the shell with no gap under it, two latch notches | M/03 only, oblique | ESTIMATE of depths. PENDING: request 87 |
+| G42 rear | vertical ribs with square vents, label recess, cord recess with two dark openings side by side and the collars of the cords, plain foot plate | M/04 (part of the rear) | details SCALED, whole width and height ESTIMATE. PENDING: request 87 |
+| G42 top and stand | plain top; low pedestal on an oblong foot | the display in the AD picture (small), which is a sister model, not a G42 | ESTIMATE. PENDING: request 87 |
+| G42 rating label | 6540-02N, main lines; serial number and date of manufacture left blank (the photographed ones: 14 October 1997 in M/04, 12 November 1997 in `muut-lahteet-2026-12-22/pc300pl/naytto-g42-subito-3.jpg`) | M/04 | SCALED |
+| G42 cords | fixed grey mains cord with ribbed relief and Schuko plug; video cord with ferrite and HD-15 plug | M/04, M/05 | SCALED; lengths ESTIMATE |
+| KB-7953, outside | 452 x 163 mm | K/01 through the 19.05 mm key pitch | SCALED |
+| KB-7953 case | raised main plate over a wider rear plate, stepped at the left rear and at the number pad; level grooves along the rear edge | K/01, K/03; V/keyboard (rear edge, three quarter view) | SCALED; heights ESTIMATE, the side profile frame is blurred and gives no height. PENDING: request 89 |
+| Keys | 104 keys, stepped Caps Lock, one-row Enter, US legends with Windows keys, sizes against the key pitch, the same on V/keyboard; bars on F, J and 5 printed, not raised | K/01 | SCALED +-5 %, stand-in Helvetica |
+| Keyboard badge and lamps | blue IBM 24.5 mm; three lamps with names | K/01 | SCALED |
+| Keyboard cord and plug | grey cord from the right rear, lilac-grey 6-pin mini-DIN plug | K/01, K/02 | SCALED |
+| Mouse, outline | IBM ScrollPoint 12J3618 (M-SAM-IBM5), ivory, blue stick: the mouse AD names for the 6862. Width 0.54 of the length, front 0.9 of the full width and bowed 6 mm, nearly half-round tail, buttons to 0.3 and badge at 0.435 of the length, stick 8.8 mm | V/mouse from straight above and with the base up; AD; UM p. 37-38; oldcomputer.info/pc/apmice | SCALED to an assumed length |
+| Mouse, size and height | 118 x 64 x 38 mm | nothing in the pictures gives a scale | ESTIMATE. PENDING: request 88 |
+| Mains cord of the computer | left out, inlet stands empty | - | choice |
+| Far version | rear drawn as one flat plane 10 mm inside the lid's edge, slots, ports and fan as a picture on it | - | simplified |
+
+| View | Photo |
+|---|---|
+| ref_edesta | B/01 |
+| auki_yleis, auki_edesta | A/12, B/03 (inside) |
+| logo, levy | B/02 |
+| ref_ylhaalta | B/05 |
+| ref_takaa | B/06 |
+| ref_viisto | A/01 |
+| ref_vasen | A/05 |
+| ref_oikea | A/09 |
+| ref_portit_vasen | A/07 |
+| ref_portit_oikea | A/08 |
+| ref_naytto | M/02 |
+| ref_naytto_kylki | M/03 (turned upright) |
+| ref_naytto_kilpi | M/04 |
+| ref_nappaimisto | K/01 |
+| ref_hiiri | oldcomputer.info ibm41.jpg |
+| hiiri_ylhaalta | V/mouse 12j3618-ylhaalta |
+| nappaimisto_takaa | V/keyboard takareuna |

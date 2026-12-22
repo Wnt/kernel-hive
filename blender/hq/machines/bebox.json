@@ -1,0 +1,43 @@
+{
+ "screen": "spa/public/posters/beos/desktop.webp",
+ "name": "BeBox",
+ "views": {
+  "yleis": [[-0.72, 0.62, 1.0], [0, 0.19, 0], 25, 1300, 1200],
+  "edesta": [[0, 0.22, 2.0], [0, 0.2, 0], 14, 900, 1300],
+  "kylki": [[-2.2, 0.22, 0], [0, 0.2, 0], 16, 1300, 1100],
+  "takaa": [[0, 0.22, -2.0], [0, 0.2, 0], 14, 900, 1300],
+  "takamatala": [[0.5, 0.12, -0.95], [0, 0.19, 0], 26, 1200, 1200],
+  "paalta": [[0, 1.9, 0.4], [0, 0.2, 0], 16, 900, 1300],
+  "auki": [[-1.1, 0.75, 1.1], [0, 0.19, 0.25], 32, 1500, 1200],
+  "levyke": [[0.03, 0.26, 0.38], [0, 0.224, 0.22], 18, 1500, 700],
+  "kytkin": [[0.05, 0.37, -0.40], [0.055, 0.345, -0.22], 26, 1400, 1100],
+  "ruuvi": [[-0.075, 0.23, -0.36], [-0.055, 0.2, -0.22], 26, 1400, 1000],
+  "pohja": [[0.25, -0.75, 0.35], [0, 0.1, 0], 30, 1100, 1200],
+  "ref_front03": [[0.09, 0.6365, 0.976], [0.0, 0.19, 0.18], 30, 1000, 1200],
+  "ref_front133": [[0.5, 0.48, 1.15], [0.02, 0.19, 0.0], 25, 1300, 1200],
+  "ref_side": [[-1.2, 0.42, -0.1], [0, 0.19, -0.02], 27, 1300, 1000],
+  "ref_rear": [[0.22, 0.42, -1.25], [0, 0.19, 0], 24, 1000, 1200],
+  "ref_ports": [[0.0795, 0.31, -0.4915], [0.0245, 0.292, -0.2305], 43.3, 1600, 900],
+  "ref_badge": [[0, 0.335, 0.55], [0, 0.335, 0.2], 26, 1500, 900],
+  "ref_label": [[0.03, 0.09, -0.48], [-0.015, 0.065, -0.23], 26, 1500, 900],
+  "merkki": [[0.01, 0.35, 0.36], [0, 0.346, 0.22], 16, 1000, 1000],
+  "ledit": [[0.0, 0.22, 0.6], [0, 0.11, 0.2], 26, 1400, 1100],
+  "ledi": [[-0.02, 0.09, 0.36], [0.07, 0.08, 0.22], 26, 1200, 1100],
+  "asemat": [[-0.02, 0.27, 0.46], [0, 0.236, 0.22], 26, 1500, 900],
+  "kampa": [[0.32, 0.4, 0.34], [0.09, 0.34, 0.19], 22, 1200, 1100],
+  "jalka": [[0.2, 0.07, 0.5], [0.04, 0.03, 0.2], 24, 1300, 900],
+  "virta": [[0.0, 0.36, -0.45], [0.015, 0.345, -0.21], 26, 1500, 1100],
+  "nauha": [[0.1, 0.27, -0.42], [0.078, 0.27, -0.23], 28, 900, 1300],
+  "sarjat": [[0.03, 0.25, -0.42], [0.025, 0.247, -0.21], 26, 1500, 1200],
+  "midi": [[-0.05, 0.25, -0.40], [-0.055, 0.245, -0.21], 26, 1300, 1300],
+  "paikat": [[0.1, 0.17, -0.5], [0.03, 0.1, -0.21], 26, 1300, 1200]
+ },
+ "page": {
+  "maker_year": "Be, Inc., 1995 (this Dual603 production model: 1996)",
+  "intro": "A dual-processor PowerPC tower for BeOS, with two load bars on the front that show how busy each processor is and a 37-pin GeekPort at the rear for home-built electronics. The Gateway Vivitron display beside it is a stand-in of the period, not a documented BeBox monitor.",
+  "dims": [["Tower", "210 x 398 x 461 mm (8.28 x 15.68 x 18.15 in), from Be's own specification"], ["Port positions", "read off photos scaled by the standard D-sub pitches"], ["Estimates", "depth of the front ribs, step heights of the port bezel, position of the feet, chassis openings"], ["Not shown", "its own monitor, keyboard and mouse (free choice, none identified), expansion cards, serial label"]],
+  "cams": [["Overview", [-0.233, 0.595, 1.505], [0.238, 0.148, 0.016]], ["Front", [0, 0.24, 1.25], [0, 0.2, 0]], ["Load bars", [0, 0.22, 0.6], [0, 0.11, 0.2]], ["Badge", [0.01, 0.35, 0.42], [0, 0.346, 0.22]], ["Drives", [-0.02, 0.27, 0.46], [0, 0.236, 0.22]], ["Rear", [0.22, 0.42, -1.25], [0, 0.19, 0]], ["Ports", [0.02, 0.27, -0.6], [0, 0.26, -0.21]], ["GeekPort", [0.02, 0.22, -0.4], [0.022, 0.207, -0.21]]],
+  "photo": {"file": "spa/public/posters/beos/gallery/03-production-bebox-in-use-386488165.webp", "alt": "A production BeBox in use, blue with a light front, both load bars lit", "cap": "unused"}
+ },
+ "with": [{"model": "mon_bebox", "pos": [0.385, 0, 0.06], "rotY": -0.2, "screen": true}]
+}

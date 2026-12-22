@@ -1,0 +1,138 @@
+{
+ "name": "HP Visualize B160L",
+ "screen": "spa/public/posters/hpuxvue/desktop.webp",
+ "views": {
+  "yleis": [
+   [
+    0.45,
+    0.85,
+    1.6
+   ],
+   [
+    0,
+    0.2,
+    0
+   ]
+  ],
+  "takamatala": [
+   [
+    -0.7,
+    0.55,
+    -1.1
+   ],
+   [
+    0,
+    0.12,
+    -0.1
+   ]
+  ],
+  "edesta": [
+   [
+    0,
+    0.3,
+    2.2
+   ],
+   [
+    0,
+    0.22,
+    0
+   ],
+   22
+  ],
+  "ruutu": [
+   [
+    0.36,
+    0.65,
+    0.64
+   ],
+   [
+    -0.05,
+    0.4,
+    0.05
+   ],
+   36,
+   1400,
+   1100
+  ]
+ },
+ "page": {
+  "maker_year": "1996",
+  "intro": "Hewlett-Packard PA-RISC workstation with a 20-inch monitor, keyboard and mouse.",
+  "cams": [
+   [
+    "Overview",
+    [
+     0.55,
+     0.8,
+     1.7
+    ],
+    [
+     0,
+     0.2,
+     0
+    ]
+   ],
+   [
+    "Front",
+    [
+     0,
+     0.3,
+     2.2
+    ],
+    [
+     0,
+     0.22,
+     0
+    ]
+   ],
+   [
+    "Keyboard",
+    [
+     -0.1,
+     0.45,
+     0.72
+    ],
+    [
+     -0.05,
+     0.02,
+     0.23
+    ]
+   ],
+   [
+    "Rear",
+    [
+     -0.6,
+     0.6,
+     -1.4
+    ],
+    [
+     0,
+     0.2,
+     -0.1
+    ]
+   ]
+  ],
+  "dims": [
+   [
+    "System unit",
+    "116 × 445 × 452 mm, openpa.net"
+   ],
+   [
+    "Other shapes",
+    "Measured from photos, scaled by the 445 mm width. The photos show the sister model B180L, which has the same case and a different badge."
+   ],
+   [
+    "Picture tube",
+    "The glass curves sideways only, as on a Trinitron tube, with a radius of 1500 mm: an estimate from photos taken at an angle."
+   ],
+   [
+    "Estimates",
+    "Depth and rear of the monitor, height of the mouse, depth of the raised details"
+   ]
+  ],
+  "photo": {
+   "file": "spa/public/posters/hpuxvue/gallery/01-hp-hp9000-b180-workstation-02.webp",
+   "alt": "The sister model HP B180L with its monitor and keyboard"
+  }
+ }
+}
