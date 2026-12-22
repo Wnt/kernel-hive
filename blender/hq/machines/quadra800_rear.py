@@ -69,25 +69,46 @@ def shell(m):
 
 
 def grille(m):
-    """Nineteen bars that bow outwards round 18 openings, four upright ribs behind them; the lowest five are closed."""
+    """Nineteen bars that bow outwards round 18 openings, four upright ribs behind them; the lowest five are closed.
+    Only the front of a bar has the colour of the case: its deeper part lies in the dark of the housing."""
+    import bpy
+
     x0, x1, z0, z1 = GR
-    k, n = m["case"], 8
+    k, n = m["case"], 6
     cx, hw = (x0 + x1) / 2, (x1 - x0) / 2
     xs = [x0 + (x1 - x0) * i / n for i in range(n + 1)]
 
     def y(x):
         return FACE + BOW * 0.5 * (1 + math.cos(math.pi * (x - cx) / hw))
 
-    bar = 2.5
+    bar, lit = 2.5, 3.4
     p, pitch = [], (z1 - z0 + bar) / 18.0
-    plan = [(x, y(x)) for x in xs] + [(x, 379.6) for x in (x1, x0)]
+    vs, fs, tone = [], [], []
     for i in range(19):
         z = z0 - bar + i * pitch
-        p.append(geo.prism("bar", plan, "z", z, z + bar, k))
+        a = len(vs)
+        for x in xs:
+            vs += [(x, 379.6, z + bar), (x, y(x) - lit, z + bar), (x, y(x), z + bar), (x, y(x), z), (x, y(x) - lit, z), (x, 379.6, z)]
+        for j in range(n):
+            for e in range(5):
+                q = a + 6 * j + e
+                fs.append((q, q + 6, q + 7, q + 1))
+                tone.append(0 if e in (1, 2, 3) else 1)
+    me = bpy.data.meshes.new("bar")
+    me.from_pydata(vs, [], fs)
+    me.materials.append(k)
+    me.materials.append(m["black"])
+    me.polygons.foreach_set("material_index", tone)
+    me.update()
+    ob = bpy.data.objects.new("bar", me)
+    bpy.context.collection.objects.link(ob)
+    geo.shade(ob, math.radians(38))
+    p.append(ob)
     for i in range(1, 5):
         x = x0 + (x1 - x0) * i / 5
-        p.append(geo.box("rib", (2.2, y(x) - 383.0, z1 - z0), (x, (y(x) - 2.4 + 380.6) / 2, z0), k, 0))
-    p.append(geo.box("back", (x1 - x0 + 2, 1.2, 5 * pitch), (cx, 380.4, z0 - 1), k, 0))
+        p.append(geo.box("rib", (2.2, 2.6, z1 - z0), (x, y(x) - 3.7, z0), k, 0))
+        p.append(geo.box("rib", (2.2, y(x) - 385.4, z1 - z0), (x, (y(x) - 5.0 + 380.4) / 2, z0), m["black"], 0))
+    p.append(geo.box("back", (x1 - x0 + 2, 1.2, 5 * pitch), (cx, 380.4, z0 - 1), m["back"], 0))
     p.append(geo.box("fill_grille", (x1 - x0 + 2, 0.6, 13 * pitch + 2), (cx, 378.4, z0 + 5 * pitch - 1), m["void"], 0))
     # edges of the power supply's sheet behind the openings
     for x in (x0 + 9, x0 + 41, x0 + 68, x0 + 100, x0 + 124):
@@ -117,16 +138,15 @@ def coupler(m, at, w, h, outlet):
     chamfered = ports.iec_outline(h - 3.6, w - 3.6, 5.0)
     p = [geo.box("iecbody", (h + 1.4, 3, w + 1.4), (0, y - 1.5, -(w + 1.4) / 2), m["iec"], 0)]
     if outlet:
-        p[0].data.materials[0] = m["gap"]
-        geo.cut(p[0], [geo.prism("c", ports.iec_outline(h - 6, w - 6.4, 5.4), "y", y - 1.6, y + 5, None)], m["gap"])
-        p.append(ports.turned("iecnose", [(ports.iec_outline(h - 8.6, w - 9.2, 5.0), y - 2), (ports.iec_outline(h - 8.6, w - 9.2, 5.0), y - 0.2)], m["iec"], 0, 0, False, True))
+        geo.cut(p[0], [geo.prism("c", ports.iec_outline(h - 3.6, w - 4.2, 5.8), "y", y - 1.6, y + 5, None)], m["black"])
+        p.append(ports.turned("iecnose", [(ports.iec_outline(h - 8.4, w - 9.6, 4.6), y - 2), (ports.iec_outline(h - 8.4, w - 9.6, 4.6), y - 0.2)], m["iec"], 0, 0, False, True))
         for dx, dz in ((-7, 2.0), (7, 2.0), (0, -2.0)):
             p.append(geo.box("iecslot", (2.4, 0.3, 4.8), (dx, y - 0.3, dz - 2.4), m["void"], 0))
     else:
         geo.cut(p[0], [geo.prism("c", chamfered, "y", y - 6, y + 5, None)], m["iec"])
-        ring = [(chamfered, y - 0.4), (chamfered, y - 14)]
+        ring = [(chamfered, y - 0.4), (chamfered, y - 6.7)]
         p.append(ports.turned("iecwell", ring, m["iec"], 0, 0, False, True))
-        p.append(ports.plate("iecfloor", chamfered, 0, 0, y - 13.8, m["void"]))
+        p.append(ports.plate("iecfloor", chamfered, 0, 0, y - 6.5, m["iecfloor"]))
         p += ports.blades(m, 0, 0, y - 0.6)
     for o in p:
         geo.move(o, (x, 0, z), (0, 90, 0))
@@ -136,24 +156,25 @@ def coupler(m, at, w, h, outlet):
 def sockets(m, arts):
     p = []
     m = {**m, "print": m["plate"], "dark": m["black"]}
+    chrome = {**m, "steel": m["chrome"]}
     p += turn(ports.dsub(m, arts, 15, 0, 0, SEAT - 0.6, "db15"), PORTS["video"])
     p += turn(ports.dsub(m, arts, 25, 0, 0, SEAT - 0.6, "db25"), PORTS["scsi"])
     for n, a in (("printer", "din8"), ("modem", "din8"), ("adb", "din4"), ("adb2", "din4")):
-        p += turn(ports.minidin(m, arts, 0, 0, SEAT + 1.4, a), PORTS[n])
-        p += turn([geo.box("shield", (16, 0.6, 16), (0, SEAT - 1.2, -8), m["sheet"], 0)], PORTS[n])
+        p += turn(ports.minidin(chrome, arts, 0, 0, SEAT + 1.4, a), PORTS[n])
+        p += turn([geo.box("shield", (16, 0.6, 16), (0, SEAT - 1.2, -8), m["case"], 0)], PORTS[n])
     for n in ("speaker", "mic"):
-        p += turn(ports.jack(m, 0, 0, SEAT - 0.4, 4.2, 2.2, 2.6, "steel"), PORTS[n])
+        p += turn(ports.jack(chrome, 0, 0, SEAT - 0.4, 4.2, 2.2, 2.6, "steel"), PORTS[n])
         p += turn([geo.box("shield", (13, 0.6, 13), (0, SEAT - 1.4, -6.5), m["black"], 0)], PORTS[n])
     for n, w in (("video", 44), ("scsi", 58)):
         p += turn([geo.box("shield", (w, 0.6, 14), (0, SEAT - 1.2, -7), m["black"], 0)], PORTS[n])
-    # Ethernet: the tongue in its D shell between two sheet-metal latches, all in a black well
+    # Ethernet: the tongue in its D shell between sheet-metal latches, all in a bright metal surround
     y = SEAT - 2.0
-    q = [geo.box("shield", (31, 0.8, 17), (0, y - 5.0, -8.5), m["steel"], 0), geo.box("eside", (24.4, 5, 3.0), (0, y - 3, 4.2), m["steel"], 0), geo.box("eside", (24.4, 5, 3.0), (0, y - 3, -7.2), m["steel"], 0), geo.box("ebody", (20, 6.4, 9.4), (0, y - 4.6, -4.7), m["black"], 0.4, 1)]
-    q += ports.turned("eshell", [(ports.dshape(18.2, 6.6, 1.2), y), (ports.dshape(18.2, 6.6, 1.2), y + 3.4), (ports.dshape(17.2, 5.6, 1.0), y + 3.4), (ports.dshape(17.2, 5.6, 1.0), y)], m["steel"]),  # fmt: skip
+    q = [geo.box("shield", (31, 0.8, 17), (0, y - 5.0, -8.5), m["chrome"], 0), geo.box("eside", (24.4, 5, 3.0), (0, y - 3, 4.2), m["chrome"], 0), geo.box("eside", (24.4, 5, 3.0), (0, y - 3, -7.2), m["chrome"], 0), geo.box("ebody", (20, 6.4, 9.4), (0, y - 4.6, -4.7), m["black"], 0.4, 1)]
+    q += ports.turned("eshell", [(ports.dshape(18.2, 6.6, 1.2), y), (ports.dshape(18.2, 6.6, 1.2), y + 3.4), (ports.dshape(17.2, 5.6, 1.0), y + 3.4), (ports.dshape(17.2, 5.6, 1.0), y)], m["chrome"]),  # fmt: skip
     q.append(ports.plate("eface", ports.dshape(17.2, 5.6, 1.0), 0, 0, y + 2.4, m["plate"], arts["aaui"][0], (17.4, 5.8)))
     for s in (-1, 1):
         for dz in (-3.0, 1.0):
-            q.append(geo.box("elatch", (1.5, 6, 2.0), (s * 10.9, y - 2.4, dz), m["steel"], 0.2, 1))
+            q.append(geo.box("elatch", (1.5, 6, 2.0), (s * 10.9, y - 2.4, dz), m["chrome"], 0.2, 1))
         q.append(geo.cylinder("epost", 1.5, y - 4, y + 1.4, "y", m["black"], (s * 12.6, 0), 10))
     p += turn(q, PORTS["ether"])
     # push button of the power switch, slotted so that it can be locked with a turn

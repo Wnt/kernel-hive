@@ -18,7 +18,7 @@ The rear panel drawing in SS shows the 840AV order of ports and was not used; th
 |---|---|---|---|
 | Case | 196 W x 360 H x 396 D mm | SS Physical 11 | MEASURED |
 | Drive bezels | 166.00 x 50.2, edge 5.00 thick, front bowed 6 mm in the middle, corner 2.5, edge 1.25 | DN Foldouts 5 and 6 | MEASURED |
-| CD slot (caddy) | 133 x 11.2 inside, ends flare to 145, lower edge 21.6 from the bottom, LED hole 2 mm at 13.97 / 9.13; dust door nearly in the case colour | DN Foldout 6; V/case/q800-etu-ylaosa, V/drives/applecd300i-luukku | MEASURED; flare and thumb scoop SCALED; door emblem simplified |
+| CD slot (caddy) | 133 x 11.2 inside, ends flare to 145, lower edge 21.6 from the bottom, LED hole 2 mm at 13.97 / 9.13; dust door nearly in the case colour closes it; thumb hollow runs out at the door | DN Foldout 6; V/case/q800-etu-ylaosa, V/drives/applecd300i-luukku | MEASURED; flare and thumb hollow SCALED; door emblem simplified |
 | Floppy slot (auto-inject) | 93 x 7 inside, ends flare to 112, scoop below, LED hole in the right flare | DN Fig 1-5; V/case/q800-etu-ylaosa | SCALED |
 | Lower panel, right strip | 195 high panel; strip 30 wide, set back 8 | E-840/01 rectified, E-800/01 | SCALED |
 | Power LED, two buttons | green LED 287 high; interrupt 69, reset 45 high, 6 mm in 11 mm rings | G, E-800/01, DN Fig 1-5 | SCALED; button marks ESTIMATE |
@@ -29,10 +29,10 @@ The rear panel drawing in SS shows the 840AV order of ports and was not used; th
 | Rear order of ports | power, video DA-15F, SCSI DB-25F, Ethernet AAUI-14, printer DIN-8, modem DIN-8, ADB DIN-4 x 2, sound out, sound in | DN p. 8 Fig 1-6; icons top to bottom in V/ports/q800-takaa-suoraan and V/vents/q800-takaritila-lahelta | proved |
 | Port positions | centres 279.5, 250.5, 201.5, 156.5, 129, 110, 92, 73.6, 56, 40 above the case bottom | DN Fig 1-6 rectified; agree with V/ports/q800-takaa-suoraan within about 3 mm | SCALED |
 | Port openings | plain rounded rectangles 40.4, 53.8 and 29 high for video, SCSI and Ethernet (DN draws contoured ones, the made panel has none); round on one side and square on the other for the DINs | V/ports/q800-takaa-suoraan, q800-takalevy-lahelta | SCALED |
-| Connector faces | pins, hex posts, shells, rings of the sound jacks | connector standards; colours V/ports/q800-takaa-viistosta (480p) | ESTIMATE; PENDING 159 |
+| Connector faces | light inserts in bright rings, bright surround of the Ethernet socket | colours V/ports/q800-takaa-viistosta (480p), pins from the connector standards | colours SCALED, pins ESTIMATE; PENDING 159 |
 | Port icons, twice (beside the ports, on the case side) | power, video, SCSI, Ethernet, printer, modem, ADB x 2, speaker, microphone | V/ports/q800-takalevy-lahelta, V/vents/q800-takaritila-lahelta | presence and places proved for the upper ones on the side, the lower ones there ESTIMATE |
-| Mains inlet C14, monitor outlet C13 | side by side, 20.8 x 27.8 and 25.6 x 33.2 openings, grey bodies, earth to the right | DN Fig 1-6; V/ports/q800-takaa-suoraan | SCALED |
-| Grille | 19 bowed bars, 18 openings, pitch 7.9, four upright ribs behind (DN draws 13 openings, the made panel has 18); the lowest 5 closed | V/ports/q800-takaa-suoraan, V/vents/q800-takaritila-lahelta counted | SCALED; number of closed ones ESTIMATE |
+| Mains inlet C14, monitor outlet C13 | side by side, 20.8 x 27.8 and 25.6 x 33.2 openings, light grey bodies, near-white outlet face in a dark gap, earth to the right | DN Fig 1-6; V/ports/q800-takaa-suoraan | SCALED |
+| Grille | 19 bowed bars, 18 openings, pitch 7.9, four upright ribs (DN draws 13 openings, the made panel has 18); the lowest 5 closed; the deep part of the bars is painted dark, as it looks in the photo | V/ports/q800-takaa-suoraan, V/vents/q800-takaritila-lahelta counted | SCALED; number of closed ones ESTIMATE |
 | NuBus / PDS covers | three, 77 x 17 in raised frames with a finger scoop | DN Fig 1-6, V/ports/q800-takaa-viistosta | SCALED |
 | Lock slots, blank label recess | 7 x 2.6, 6.5 x 22; 22 x 69 | DN Fig 1-6, E-840/10 | SCALED |
 | Thumbscrews | four, captive | SS Cover, E-840/09 | SCALED |
@@ -48,12 +48,13 @@ The rear panel drawing in SS shows the 840AV order of ports and was not used; th
 | Tube | cylinder of radius 940 mm, straight up and down; picture 320 x 236 | curve of the picture's top and bottom edges in E-disp/01 | SCALED |
 | Rear box | 350 to 360 wide, 264 high, rear bowed 21 | E-disp/04 to 07 | SCALED |
 | Cooling grooves | flanks 9 open, 6 blind, 9 open; rear 9; top 33 | counted E-disp/05, 06, 07 | SCALED |
-| Controls | contrast and brightness domes with wheels below, power bar, LED bar, rainbow apple | E-disp/01, 02, 03 | SCALED |
+| Controls | shallow swellings for contrast and brightness that hang below the chin, wheels behind them, power bar, LED bar, rainbow apple | E-disp/01, 02, 03 | SCALED |
 | Mains inlet | C14 upright, earth to the right, screw, wave mark | E-disp/06 | SCALED |
 | Video lead | fixed, 9 mm, leaves through a split cover; DA-15 male plug with long thumbscrews | E-disp/06, 02 | SCALED |
-| Rating label | 151 x 92, M1298; the sticker beside it left without its number | E-disp/06, 08 | SCALED |
+| Rating label | 151 x 92, M1298 | E-disp/06, 08 | SCALED |
+| Upright sticker | month of manufacture; bars that hold no number, the number itself left out | E-disp/08 | SCALED |
 | Base | round 266 mm, rear box 204 wide; front segment with microphone and headphone marks | E-disp/03, 01, 05, 06 | SCALED, heights ESTIMATE |
-| Underside, swivel dish | plain | none found | ESTIMATE |
+| Underside | five rubber pads, openings, clips and a pale label, flat | E-disp/03 | SCALED; the swivel dish itself ESTIMATE |
 | Base sockets | rear: 3.5 mm, mini-DIN, 3.5 mm; one mini-DIN on each side | E-disp/04, 05, 06 | count proved, pins ESTIMATE |
 
 ## Apple Extended Keyboard II and ADB Mouse II (apple_ext2_input.py)
@@ -62,7 +63,7 @@ The rear panel drawing in SS shows the 840AV order of ports and was not used; th
 |---|---|---|---|
 | Keyboard | 474 W x 195 D x 41 H mm, 19 at the front | support.apple.com specification | MEASURED |
 | Key layout | 105 keys, 19.05 pitch, groups placed | E-kbd/01 rectified | SCALED |
-| Legends | condensed oblique (Univers 57 Oblique on the original) | E-kbd/02 to 04 | drawn, near font |
+| Legends | condensed oblique (Univers 57 Oblique on the original), size and weight compared with the photo | E-kbd/01, 02 | drawn, near font |
 | Apple mark, lock lights, power key | | E-kbd/01 to 04 | SCALED |
 | Bus sockets | one mini-DIN-4 at each end near the rear | E-kbd/07, GA | SCALED, height and recess ESTIMATE |
 | Leads | coiled keyboard lead, straight mouse lead, plug 11 mm wide with ribs and bus mark | E-kbd/05, 09, 10 | SCALED |

@@ -31,10 +31,10 @@ def wave(x, half=61.0):
     return 0.5 * (1 + math.cos(math.pi * x / half)) if x < half else 0.0
 
 
-def slab(name, x0, x1, z0, z1, y, thick, mat, r=1.25, n=10, amp=BOW):
-    """Bowed panel: the same wave on its front and its back."""
+def slab(name, x0, x1, z0, z1, y, thick, mat, r=1.25, n=10, amp=BOW, flat=False):
+    """Bowed panel: the same wave on its front and, unless `flat`, on its back."""
     xs = [x0] + [BX - 61 + 122 * i / n for i in range(n + 1)] + [x1]
-    pts = [(x, y - amp * wave(x)) for x in xs] + [(x, y + thick - amp * wave(x)) for x in reversed(xs)]
+    pts = [(x, y - amp * wave(x)) for x in xs] + [(x, y + thick - (0 if flat else amp * wave(x))) for x in reversed(xs)]
     ob = geo.prism(name, pts, "z", z0, z1, mat)
     if r:
         geo.bevel(ob, r, 2, 40)
@@ -48,31 +48,38 @@ def funnel(x0, x1, z0, z1, out, y0=-9.0, y1=6.2):
                     [(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)], None)  # fmt: skip
 
 
-def scoop(cx, half, z, deep, n=13):
-    """Cutter of the thumb hollow under a slot."""
+def scoop(cx, half, z, deep, n=24):
+    """Cutter of the thumb hollow under a slot: deepest at the face, gone where the slot ends."""
     xs = [cx - half + 2 * half * i / n for i in range(n + 1)]
 
-    def lp(y, d):  # y from the bowed face
-        low = [Vector((x, y - BOW * wave(x), z - 0.05 - d * 0.5 * (1 + math.cos(math.pi * (x - cx) / half)))) for x in xs]
-        return low + [Vector((x, y - BOW * wave(x), z + 1.0)) for x in reversed(xs)]
+    def lp(t, d):  # t: 0 the bowed face, 1 the back
+        def y(x):
+            return (1 - t) * -BOW * wave(x) + t * 5.7
 
-    return geo.loft("c", [lp(-3, deep * 1.3), lp(0, deep), lp(3.1, deep * 0.62), lp(7.7, deep * 0.1)], None)
+        low = [Vector((x, y(x), z - 0.05 - d * 0.5 * (1 + math.cos(math.pi * (x - cx) / half)))) for x in xs]
+        return low + [Vector((x, y(x), z + 1.5)) for x in reversed(xs)]
+
+    return geo.loft("c", [lp(-0.3, deep * 1.15), lp(0, deep), lp(1.04, 0)], None)
 
 
-def bezels(m):
+def bezels(m, arts):
     k, p = m["case"], []
     x0, x1 = BX - BW, BX + BW
-    cd = slab("bezel", x0, x1, *CD, 0, 6.0, k)
+    cd = slab("bezel", x0, x1, *CD, 0, 6.0, k, flat=True)
     z = CD[0]
     geo.cut(cd, [funnel(x0 + 16.6, x0 + 149.4, z + CDS[0], z + CDS[1], 15.0)], k)
     geo.cut(cd, [scoop(x0 + 83, 51, z + CDS[0], 8.6)], k)
     geo.cut(cd, [geo.cylinder("c", 1.0, -9, 9, "y", None, (x1 - 13.97, z + 9.13), 10)], m["void"])
-    fd = slab("bezel", x0, x1, *FD, 0, 6.0, k)
+    fd = slab("bezel", x0, x1, *FD, 0, 6.0, k, flat=True)
     z = FD[0]
     geo.cut(fd, [funnel(x0 + 35.4, x0 + 128.6, z + FDS[0], z + FDS[1], 24.0)], k)
     geo.cut(fd, [scoop(x0 + 83, 37, z + FDS[0], 8.2)], k)
     p += [cd, fd, slab("bezel", x0, x1, *BL, 0, 6.0, k), slab("bezel", x0, x1, *LOW, 0, 6.0, k)]
-    p.append(geo.cylinder("fdled", 1.1, 2.4, 6.0, "y", m["void"], (x0 + 135, z + 21.7), 10))
+    # the drive's light sits in the sloping right end of its slot
+    p.append(geo.move(geo.cylinder("fdled", 1.2, -0.08, 0.3, "y", m["void"], (0, 0), 14), (x0 + 135.5, 1.83, z + 21.7), (0, 0, -32.35)))
+    # what closes the slots: the dust door of the CD drive, the dark face of the floppy drive
+    door = plate(m, arts, "cdface", 140, 12, (x0 + 83, 6.3, CD[0] + (CDS[0] + CDS[1]) / 2), (1, 0, 0), (0, 0, 1))
+    p += [door, geo.box("fdface", (100, 0.5, 11), (x0 + 82, 6.6, z + FDS[0] - 2), m["black"], 0)]
     return p
 
 
@@ -202,8 +209,8 @@ def slope(f, a, b, e=0.4):
 def dip(x, y):
     """Depth of the shallow oval dish in the top."""
     cx, cy, a, b, deep = DISH
-    q = min(1.0, max(0.0, (1 - math.hypot((x - cx) / a, (y - cy) / b)) / 0.62))
-    return deep * q * q * (3 - 2 * q)
+    q = max(0.0, 1 - math.hypot((x - cx) / a, (y - cy) / b))
+    return deep * q * (2 - q) + 0.8 * min(1.0, q / 0.03)  # a shallow bowl inside a small step
 
 
 def top_holes():
@@ -230,7 +237,7 @@ def top(m):
         pts.extend(Vector(q) for q in loop)
         edges.extend((n + i, n + (i + 1) % len(loop)) for i in range(len(loop)))
 
-    for f, n in ((1.0, 28), (0.86, 24), (0.7, 20), (0.54, 16), (0.38, 12)):
+    for f, n in ((1.0, 36), (0.97, 36), (0.76, 22), (0.52, 14), (0.26, 8)):
         loop = [(cx + a * f * math.cos(2 * math.pi * i / n), cy + b * f * math.sin(2 * math.pi * i / n)) for i in range(n)]
         for q in loop:
             if all(math.hypot(q[0] - h[0], q[1] - h[1]) > 1.9 for h in holes):
@@ -262,7 +269,7 @@ def top(m):
 
 def cover(m, arts):
     """Everything that comes away with the cover."""
-    t, p = m["sheet"], [side(m, -1), side(m, 1), top(m), *bezels(m), *front(m, arts)]
+    t, p = m["sheet"], [side(m, -1), side(m, 1), top(m), *bezels(m, arts), *front(m, arts)]
     liner = geo.box("liner", (192, 0.8, 338), (0, 16.0, 20.4), t, 0)
     x0 = BX - BW
     tools = [geo.box("c", (b - a, 8, d - c), ((a + b) / 2, 16, c), None, 0) for (a, b), (c, d) in
@@ -277,7 +284,7 @@ def cover(m, arts):
             ys = [c + BR * t for t in (-0.9, -0.6, -0.3, 0, 0.3, 0.6, 0.9)]
             pts = [(q * (HW - 2), ys[0]), *((q * (HW + bulge(y, 40) - 1.4), y) for y in ys), (q * (HW - 2), ys[-1])]
             p.append(geo.prism("fill_bulge", pts, "z", 21.0, 88.0, m["void"]))
-    p.append(geo.box("fill_holes", (116, 58, 0.6), (DISH[0], 306, Z1 - 4.6), m["void"], 0))
+    p.append(geo.box("fill_holes", (122, 92, 0.6), (DISH[0], 298, Z1 - 4.6), m["void"], 0))
     for s in (-1, 1):  # folded rear flange with its two screw holes
         f = geo.box("flange", (11, 0.8, 336), (s * 91.4, Y1 - 1.2, 21), t, 0)
         geo.cut(f, [geo.cylinder("c", 3, 360, 380, "y", None, (s * 93.6, z), 8) for z in (32, 341)], t)
@@ -313,15 +320,9 @@ def base(m, arts):
         lo, hi = (18, 370) if abs(x) < 40 else (124, 266)
         p.append(geo.box("floorrib", (2.0, hi - lo, 1.2), (x, (lo + hi) / 2, Z0 - 1.0), k, 0))
     p.append(mark(m, arts, "floorvent", 20, (-9, 316, Z0 - 0.05), (-1, 0, 0), (0, 1, 0)))
-    return p + insides(m, arts)
+    return p + insides(m)
 
 
-def insides(m, arts):
+def insides(m):
     """Stand-ins behind the slots of the bezels."""
-    x0 = BX - BW
-    z = CD[0] + (CDS[0] + CDS[1]) / 2
-    out = [geo.box("fill_cd", (150, 1, 40), (BX, 19, CD[0] + 6), m["void"], 0), geo.box("fill_fd", (125, 1, 40), (BX, 19, FD[0] + 5), m["void"], 0)]
-    face = plate(m, arts, "cdface", 140, 12, (x0 + 83, 7.2, z), (1, 0, 0), (0, 0, 1))
-    face.name = "fill_cdface"
-    drive = geo.box("fill_floppy", (96, 1, 4.6), (x0 + 83, 7.6, FD[0] + FDS[0] - 0.6), m["drive"], 0)
-    return [*out, face, drive]
+    return [geo.box("fill_cd", (150, 1, 40), (BX, 19, CD[0] + 6), m["void"], 0), geo.box("fill_fd", (125, 1, 40), (BX, 19, FD[0] + 5), m["void"], 0)]

@@ -6,7 +6,7 @@ import art
 import ports
 from apple_art import rainbow
 from machines import quadra800_word as wd
-from machines.quadra800_marks import INK, NARROW, NBOLD, SERIF, Label, din_face, icon, pressed, slots, words
+from machines.quadra800_marks import INK, NARROW, NBOLD, SERIF, Label, din_face, icon, pressed, slots, vivid, words
 
 BADGE = (47, 53, 70)
 PORT_ICONS = ("power", "video", "scsi", "ether", "printer", "modem", "adb", "speaker", "mic")
@@ -119,11 +119,11 @@ def wheel(size, spokes, hub, case=(196, 193, 184), deep=(112, 109, 101), corner=
 
 SWATCH = {"black": "#19191b", "void": "#060606", "gold": "#b8a06a", "gap": "#3a3833", "drive": "#26262a", "led": "#6fd93a", "white": "#e2e0d9",
           "cable": "#b3b2ac", "cord": "#a9a8a3", "ledoff": "#3c4030", "foot": "#a8a59d", "button": "#cfccc3", "sheet": "#a7a9ab", "wheel": "#d5d2c8",
-          "ball": "#6d6e70", "pad": "#d3cfbe", "mains": "#1b1b1c", "iec": "#96958f"}  # fmt: skip
+          "ball": "#6d6e70", "pad": "#d3cfbe", "mains": "#1b1b1c", "iec": "#dcdcd8", "iecfloor": "#c9c9c5", "back": "#8d8a80", "pad2": "#77746c"}  # fmt: skip
 
 
 def prints(put):
-    put("apple", rainbow(320))
+    put("apple", vivid(rainbow(320)))
     put("word1", outline(wd.MACINTOSH, 26))
     put("word2", outline(wd.QUADRA_800, 26, 0.928))
     for n in PORT_ICONS:

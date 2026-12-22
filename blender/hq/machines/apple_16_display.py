@@ -11,7 +11,7 @@ import geo
 import ports
 from apple_art import rainbow
 from commodore import plate
-from machines.quadra800_marks import NBOLD, SERIF, Label, icon, slots
+from machines.quadra800_marks import NBOLD, SERIF, Label, icon, slots, vivid
 from parts import mark
 
 try:
@@ -89,16 +89,17 @@ def chin(m, arts):
     p.append(bar)
     p += on_front([mark(m, arts, "d_power", 5.6, (0, -4.25 + 8.4, 0))], 152.5, 14.2, 0)
     for x, ic in ((-144.2, "d_contrast"), (-87.6, "d_sun")):
-        z, r = 11.4, 11.8
-        y = bow(x) + 5.6
-        dome = [(r, y + 2), (r, y - 0.4), (r * 0.93, y - 1.6), (r * 0.76, y - 2.6), (r * 0.5, y - 3.3), (r * 0.2, y - 3.6)]
-        ob = geo.loft("dome", [geo.xz([(x + q * math.cos(i * math.pi / 10), z + q * math.sin(i * math.pi / 10)) for i in range(20)], yy) for q, yy in dome], k)
-        p.append(ob)
-        tunnel = [(x + r * math.cos(math.radians(t)), z + r * math.sin(math.radians(t))) for t in range(200, 341, 14)]
-        p.append(geo.prism("tunnel", tunnel, "y", y + 1, SEAM - 0.5, k))
-        geo.cut(p[-1], [geo.box("c", (24, 15, 8), (x, y + 13, -6), None, 0)], m["gap"])
-        p.append(geo.cylinder("wheel", 11.6, y + 7, y + 19, "y", m["wheel"], (x, z), 22))
-        p.append(mark(m, arts, ic, 6.2, (x, y - 3.68, z)))
+        z, r, n = 7.4, 13.2, 28  # a shallow swelling of the chin; its lower part, with the wheel behind it, hangs below the chin
+        prof = [(r, 0.3), (r * 0.95, 0.0), (r * 0.86, -0.45), (r * 0.71, -1.15), (r * 0.5, -1.9), (r * 0.26, -2.4), (r * 0.08, -2.5)]
+        q = [geo.loft("dome", [geo.xz([(d * math.cos(2 * math.pi * i / n), d * math.sin(2 * math.pi * i / n)) for i in range(n)], yy) for d, yy in prof], k)]
+        geo.shade(q[0], math.radians(70))
+        back = SEAM - bow(x) - 11.0
+        tunnel = [(r * math.cos(math.radians(t)), r * math.sin(math.radians(t))) for t in range(208, 333, 12)]
+        q.append(geo.prism("tunnel", tunnel, "y", 0.4, back, k))
+        geo.cut(q[1], [geo.box("c", (20, 14, 10), (0, 14, -20), None, 0)], m["gap"])
+        q.append(geo.cylinder("wheel", 11.6, 8, 20, "y", m["wheel"], (0, -1.2), 22))
+        q.append(mark(m, arts, ic, 5.2, (0, -2.58, 0)))
+        p += on_front(q, x, z, -5.6)
     p += on_front([mark(m, arts, "d_apple", 10.4, (0, -0.1, 0)), ], -166.4, 48.8)  # fmt: skip
     p += on_front([geo.box("lamp", (10, 0.5, 1.9), (0, -0.05, -0.95), m["led"], 0)], 166.8, 47.4)
     return p
@@ -238,6 +239,23 @@ def stand(m, arts):
     p.append(plate(m, arts, "d_din", 9.6, 9.6, (0, y1 - 2.3, 13.4), (-1, 0, 0), (0, 0, 1)))
     for s in (-1, 1):
         p.append(plate(m, arts, "d_din", 9.6, 9.6, (s * 99.7, 264, 13.4), (0, s, 0), (0, 0, 1)))
+    return p + underside(m, cy)
+
+
+def underside(m, cy):
+    """Rubber pads, openings, clips and the pale label under the foot, flat."""
+    p = []
+
+    def flat(x, y, w, h, tone):
+        p.append(geo.decal("under", w, h, (x, cy + y, -0.06), (-1, 0, 0), (0, 1, 0), m[tone], (0, 0, 1, 1)))
+
+    flat(0, -51, 120, 42, "white")
+    flat(0, 0, 25, 12, "pad2")
+    for s in (-1, 1):
+        flat(s * 79, -77, 14, 29, "pad2")
+        flat(s * 77, 63, 25, 12, "pad2")
+        for x, y, w, h in ((25, -122, 10, 9), (55, -90, 10, 9), (48, -11, 9, 8), (49, 60, 9, 8), (98, -66, 11, 13), (102, 37, 11, 13)):
+            flat(s * x, y, w, h, "black")
     return p
 
 
@@ -308,14 +326,33 @@ def rating():
 
 
 def sticker():
-    """The upright label, 21 x 70 mm, with neither date nor number."""
-    a = Label(70, 21, 8, (217, 217, 219), (30, 30, 36))
-    a.text(13, 5.2, "MACINTOSH 16\" COLOR DISPLAY", 2.0, 44, "Nimbus Sans")
-    return a.done().rotate(-90, expand=True)
+    """The upright label, 70 x 21 mm: month of manufacture and bars that hold no number (no Code 39 letter has only two wide ones)."""
+    import random
+
+    ground = (207, 204, 194)
+    a = Label(70, 21, 8, (214, 215, 222), (24, 24, 28))
+    a.text(13.4, 4.4, "MANUFACTURED NOVEMBER 1992", 2.0, 45, "Nimbus Sans")
+    dice, x = random.Random(5), 14.7
+    for _letter in range(13):
+        wide = dice.sample(range(9), 2)
+        for i in range(9):
+            w = 0.62 if i in wide else 0.27
+            if i % 2 == 0:
+                a.d.rectangle([v * a.k for v in (x, 5.6, x + w, 15.4)], fill=a.ink)
+            x += w
+        x += 0.27
+    im = a.done()
+    from PIL import Image, ImageDraw
+
+    mask = Image.new("L", im.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, im.width - 1, im.height - 1), 18, fill=255)
+    out = Image.new("RGBA", im.size, (*ground, 255))
+    out.paste(im, (0, 0), mask)
+    return out.rotate(-90, expand=True)
 
 
 def prints(put):
-    put("d_apple", rainbow(260))
+    put("d_apple", vivid(rainbow(260)))
     for n, s, w in (("contrast", 5, 0.45), ("sun", 5, 0.42), ("power", 4.6, 0.4), ("mic", 6.4, 0.42), ("phones", 6.4, 0.42), ("wave", 6.8, 0.5), ("video", 6.4, 0.45), ("chain", 7, 0.45)):
         put("d_" + n, icon(n, s, w))
     put("d_rating", rating())

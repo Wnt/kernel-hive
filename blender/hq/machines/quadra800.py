@@ -22,7 +22,7 @@ from machines import apple_ext2_input as inp
 from machines import paint, place, quadra800_art, quadra800_case, quadra800_rear
 from machines.quadra800_marks import patches
 
-AT_BOX, AT_MON, AT_KBD, AT_MOUSE = (250, -160, 0), (-90, -130, 0), (-90, -400, 0), (206, -372, 0)
+AT_BOX, AT_MON, AT_KBD, AT_MOUSE = (250, -160, 0), (-90, -130, 0), (-90, -400, 0), (232, -392, 0)
 MOUSE_RZ = -6
 
 
@@ -40,23 +40,25 @@ def art(a):
 
 def materials(a):
     g = {"grain": a}
-    return {n: pl.material(n, c, 0.55) for n, c in quadra800_art.SWATCH.items()} | {
+    m = {n: pl.material(n, c, 0.55) for n, c in quadra800_art.SWATCH.items()} | {
         "case": pl.material("case", "#cfccc2", 0.56, normal=0.24, **g),
         "cover": pl.material("cover", "#c3c5c8", 0.5, normal=0.2, **g),
         "key": pl.material("key", "#dad8d1", 0.5, tex=f"{a}/quadra_keys.png", grain=a, normal=0.07),
         "steel": pl.material("steel", "#bcbdbb", 0.38, 0.88),
+        "chrome": pl.material("chrome", "#e9e9e7", 0.26, 0.6),
         "decal": pl.material("decal", "#ffffff", 0.5, tex=f"{a}/quadra_decals.png", blend=True),
         "plate": pl.material("plate", "#ffffff", 0.52, tex=f"{a}/quadra_decals.png"),
         "screen": pl.material("screen", "#1c2224", 0.1),
         "tube": pl.material("tube", "#1c2224", 0.12),
     }
+    m["chrome"]["noao"] = True  # the small bright parts sit deep in the port column
+    return m
 
 
-def thin(ob, ratio):
-    """Fewer triangles on a round, smooth part."""
-    mod = ob.modifiers.new("d", "DECIMATE")
-    mod.ratio = ratio
-    geo.apply_mods(ob)
+def round_grip(name, stations, mat, seg=4):
+    """ports.grip with more sides, for reliefs that must look round."""
+    ob = geo.loft(name, [geo.xz(geo.rrect(w, h, min(r, w * 0.49, h * 0.49), seg), y) for w, h, r, y in stations], mat)
+    geo.shade(ob, math.radians(38))
     return ob
 
 
@@ -77,7 +79,7 @@ def cables(m, arts):
 
     # video: fixed at the display, DA-15 at the computer
     q = [ports.grip("vplug", [(38, 15, 2, 6.4), (38, 15, 2, 16), (34, 14, 3, 30), (16, 13, 4, 41)], m["cable"])]
-    q.append(ports.grip("vrelief", ports.relief(12.5, 40.5, 62, 3, 10), m["cable"]))
+    q.append(round_grip("vrelief", ports.relief(12.5, 40.5, 62, 3, 10), m["cable"]))
     q.append(ports.turned("vnose", [(ports.dshape(39, 12.4, 1.6), 5.2), (ports.dshape(39, 12.4, 1.6), 6.6)], m["steel"], 0, 0, True, True))
     for s in (-1, 1):
         q.append(ports.turned("vthumb", [(ports.circle(3.2, 12), 7), (ports.circle(3.2, 12), 34), (ports.circle(2.4, 12), 35)], m["cable"], s * 16.6, 0, True, True))
@@ -111,19 +113,21 @@ def cables(m, arts):
     x, y, zz = ends[1]
     th = math.radians(MOUSE_RZ)
     mx, my = AT_MOUSE[0] - math.sin(th) * 118, AT_MOUSE[1] + math.cos(th) * 118
-    p.append(geo.tube("mlead", [(x - 1, y, zz), (x + 8, y + 1, zz - 5), (x + 16, y + 14, 5), (x + 8, y + 40, 2.2), (x + 26, y + 58, 2.2), (mx - 12, my + 34, 2.4), (mx + 1, my + 12, 6), (mx, my - 1, 9)], 2.0, m["cable"], 6, 5))
+    way = [(x - 1, y, zz), (x + 8, y + 0.5, zz - 3), (x + 20, y + 5, 7), (x + 30, y + 16, 2.4), (x + 38, y + 31, 2.0), (x + 52, y + 41, 2.0), (x + 67, y + 37, 2.0),
+           (x + 76, y + 20, 2.0), (x + 75, y - 1, 2.4), (mx + 1.5, my + 20, 4.4), (mx + 0.4, my + 8, 7.8), (mx, my - 1, 9)]  # fmt: skip
+    p.append(geo.tube("mlead", way, 2.0, m["cable"], 8, 4))
     # mains: the wall to the inlet, the switched outlet to the display
     ix, iz = quadra800_rear.INLET
     oz = quadra800_rear.OUTLET
     face = by + quadra800_rear.FACE - 5.5
     for (x, zz), male in (((ix, iz), False), (oz, True)):
-        q = [thin(ports.iec_plug(m, 0, 0, 0, male, "mains"), 0.68)]
+        q = [ports.iec_plug(m, 0, 0, 0, male, "mains")]
         for o in q:
             geo.move(o, (bx + x, face, zz), (0, 90, 0))
         p += q
     y = face + 56
     p.append(geo.tube("mains", [(bx + ix, y, iz), (bx + ix, y + 14, iz - 3), (bx + ix + 2, y + 44, iz - 60), (bx + ix + 4, y + 50, 90), (bx + ix + 8, y + 62, 8), (bx + ix + 14, y + 110, 4), (bx + ix + 16, y + 170, 4)], 3.8, m["mains"], 7, 5))
-    q = [thin(ports.iec_plug(m, 0, 0, 0, False, "mains"), 0.68)]
+    q = [ports.iec_plug(m, 0, 0, 0, False, "mains")]
     p += dis.on_rear([geo.move(o, (0, -4.0, 0), (0, 90, 0)) for o in q], *dis.INLET)
     for o in q:
         geo.move(o, on(AT_MON, (0, 0, dis.LIFT)))
