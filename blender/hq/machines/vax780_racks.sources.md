@@ -52,6 +52,7 @@ All of these are plain VAX 11/780s by their badges except lcm, a VAX 11/780-5: i
 | Blue of the cover and ledge | #3a6fac, a mid blue, hue 212 degrees; strip #4a4a50 | that it is blue: **front-03** against badge-01 (below); the shade: chm-01 (hue 218) and ci (204-212, beside a neutral white panel); checked against the cream doors as neutral in nine photos: hue 204-215, middle 207, luminance .15-.25, middle .17; the render gives 208 and .18 | by picker |
 | Other colours | cream, charcoal strip, zinc | chm-01, ci, front-02, kotelo-etu-1 | by eye beside the photos |
 | Table | 1100 wide x 800 deep x 720 high, dark top, black frame | HB86-era brochure cover shows a dark-brown top | ESTIMATE |
+| LA120 in front of the CPU cabinet | separate model `la120`, clear of the opening doors | DEC's installation manual names the LA120 as the console (`la120.sources.md`); no picture shows where this pair's stood | place is ours, ESTIMATE |
 
 Turquoise or blue? Blue. badge-01 shows turquoise (hue 174) because its light is warm: the white letters there are beige. front-03 is the same machine
 under flash, with grey-white panels, and its cover is blue (hue 204). chm-01, chm-02, front-02, and gunkies-2 are blue
