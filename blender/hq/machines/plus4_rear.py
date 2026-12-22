@@ -54,8 +54,8 @@ def slot(x0, x1, z0, z1, deep=-9):
 
 
 # mini-DIN pins as seen from outside, key way up
-MINI = {8: [(-2.1, 1.75), (0, 1.75), (2.1, 1.75), (-2.1, -0.3), (0.45, -0.3), (2.1, -0.3), (-1.0, -2.3), (1.0, -2.3)],
-        7: [(-2.1, 1.75), (0, 1.75), (2.1, 1.75), (-2.3, -0.3), (2.3, -0.3), (-1.4, -2.3), (1.4, -2.3)]}  # fmt: skip
+MINI = {8: [(-1.75, 1.6), (0, 1.6), (1.75, 1.6), (-2.1, -0.15), (0, -0.15), (2.1, -0.15), (-0.75, -1.95), (0.75, -1.95)],
+        7: [(-2.1, 1.75), (0, 1.75), (2.1, 1.75), (-2.1, -0.2), (2.1, -0.2), (-0.9, -1.95), (0.9, -1.95)]}  # fmt: skip
 
 
 def mini_din(m, x, z, pins):
@@ -78,11 +78,11 @@ def mini_din(m, x, z, pins):
         flat(a, b, 0.95, 1.05)
     if pins == 7:
         flat(0, -0.3, 1.9, 1.3)
-    else:
-        flat(-0.85, -0.3, 0.9, 1.3)
     flat(0, 3.5, 1.7, 1.1)
     for s in (-1, 1):
-        flat(s * 2.9, -2.3, 1.0, 1.0)
+        c, q = (s * 0.79, -0.61), (0.61, s * 0.79)  # a bite out of the rim, square to it
+        f.append(list(range(len(v), len(v) + 4)))
+        v.extend((x - r * c[0] - t * q[0], -0.86, z + r * c[1] + t * q[1]) for r, t in ((2.95, -0.6 * s), (2.95, 0.6 * s), (3.9, 0.6 * s), (3.9, -0.6 * s)))
     me = bpy.data.meshes.new("pins")
     me.from_pydata(v, [], f)
     me.materials.append(m["void"])
@@ -192,13 +192,13 @@ def video_lead(m, pc, mon):
     """From VIDEO to the three phono sockets on the back of the 1702. `pc`, `mon`: places on the desk."""
     p = cbm.din_plug(m, 0, 0, 0)
     for o in p:  # the socket's face leans back a little; the plug follows it
-        geo.move(o, (0, -1.6, 17.2))
+        geo.move(o, (0, -4.1, 17.2))
         geo.move(o, (0, 0, 0), (-REAR.lean, 0, 0))
         geo.move(o, (pc[0] - 127.7, pc[1] + REAR.at[1], pc[2]))
     ax, ay, az, q = pc[0] - 127.7, pc[1] + REAR.at[1], pc[2], math.radians(REAR.lean)
 
     def out(d):
-        d -= 1.6
+        d -= 4.1
         return (ax, ay + d * math.cos(q) + 17.2 * math.sin(q), az + 17.2 * math.cos(q) - d * math.sin(q))
 
     mx, my, side = mon[0] + 137, mon[1] + 373.5, mon[0] - 212

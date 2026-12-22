@@ -138,7 +138,7 @@ def upper(m, arts):
         out.append(fin(k, x, prof))
     out.append(geo.move(plate(flat(m), arts, "badge4", 145, 11, (0, 0, -0.55), (1, 0, 0), (0, 1, 0)), (bx, by, deck(by)), (tilt, 0, 0)))
     out.append(geo.move(geo.box("fill_vent", (292, 38, 1), (0, 177, 0), m["black"], 0), (0, 0, 40.5)))
-    lamp = geo.box("lamp", (6.3, 2.0, 5), (-134.6, 27.2, field(27.2) - 5.7), m["led4"], 0)
+    lamp = geo.box("lamp", (6.3, 2.0, 5), (-134.6, 27.2, field(27.2) - 5.7), m["lit4"], 0)
     out.append(lamp)
     for sx in (-1, 1):  # two hooks on the front seam
         out.append(geo.box("hook", (10, 1.6, 2.2), (sx * 48.5, 3.9, part(4) + 6.6), k, 0.3, 1))
@@ -190,9 +190,10 @@ def tray(m, arts):
         out.append(geo.cylinder("scr", 2.6, 2.7, 5.5, "z", m["steel"], (s * 141.5, 19.0), 12))
     # lip along the front, with the ribbed channel behind it
     out.append(geo.box("lip", (335, 3.8, 13.3), (0, 1.9, 6.5), k, 1.1, 2))
-    out.append(geo.box("sole", (332, 6, 1.6), (0, 6, 6.6), k, 0.2, 1))
-    for i in range(6):
-        out.append(geo.box("web", (1.4, 8, 5), ((i - 2.5) * 51.5, 6, 2.6 + 1.6), k, 0))
+    geo.cut(ob, [geo.box("chan", (326, 5.2, 8), (0, 6.0, 1.4), None, 0)], k)
+    out.append(geo.prism("sole", [(3, 9.3), (8.5, 9.3), (8.5, 6.2), (9.6, 6.2), (9.6, 10.8), (3, 10.8)], "x", -163.4, 163.4, k))
+    for i in range(6):  # they end inside the channel
+        out.append(geo.box("web", (1.4, 5.6, 2.8), ((i - 2.5) * 51.5, 6.0, 6.8), k, 0))
     for x in rib_x():  # the ribs run on below the seam
         a = part(201.8) - 0.3
         out.append(geo.box("stub", (2.7, 5.2, 3.6), (x, 199.2, a - 3.3), k, 0))

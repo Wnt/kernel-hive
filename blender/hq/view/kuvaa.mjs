@@ -5,7 +5,7 @@ const here=import.meta.dirname,repo=path.resolve(here,'../../..');
 const [,,id,out,want,ver='near']=process.argv;const N=JSON.parse(fs.readFileSync(`${here}/../machines/${id}.json`));
 const file=ver==='auki'||ver==='kiinni'?'case':ver;
 const mime={'.html':'text/html','.js':'text/javascript','.glb':'model/gltf-binary','.webp':'image/webp','.png':'image/png'};
-const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);const f=u==='/'?here+'/kuvaa.html':u.startsWith('/repo/')?repo+u.slice(5):process.cwd()+u;
+const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);const f=u==='/'?(process.env.HQ_PAGE||here+'/kuvaa.html'):u.startsWith('/repo/')?repo+u.slice(5):process.cwd()+u;
  if(u.includes('..')||!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':mime[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(0,'127.0.0.1');
 await new Promise(r=>srv.on('listening',r));
 const {browser,page:p,done}=await openTab();

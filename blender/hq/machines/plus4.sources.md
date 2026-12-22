@@ -21,8 +21,8 @@ The rear and the rating plate follow one unit, 267855432066.
 | Key legends, front and top | text, place, colour | 267855432066/02; 267678352374/01 to /03 | SCALED |
 | Function keys | four, 33 x 5.5 mm, grey: F1/F4, F2/F5, F3/F6, HELP/F7 | 267855432066/01, /02 | SCALED; travel above the deck ESTIMATE |
 | Cursor keys | four arrows, tips 17 mm from the centre | 267855432066/01 | SCALED; height ESTIMATE |
-| Power light | red window 6.6 x 2.3 mm, front left | 267855432066/01 | SCALED |
-| Name strip | 145 x 10.5 mm, sunk, C= commodore, 37 stripes, plus/4 | 267855432066/01 | SCALED, stripes counted |
+| Power light | red window 6.6 x 2.3 mm, front left | 267855432066/01; lit: 860184880762/12 | SCALED |
+| Name strip | 145 x 10.5 mm, sunk, C= commodore, 37 stripes, plus/4 in lighter letters than on the rating plate | 267855432066/01; 267875797911/01; 267810772787/01 | SCALED, stripes counted |
 | Mark "plus/4", emblem | drawn outlines | 267855432066/12 | SCALED |
 | Rating plate | 50 x 50 mm, white, number left blank | 267855432066/12, place from /10 | SCALED |
 | POWER | 7-pin DIN in a square body | 267855432066/07 | SCALED |
@@ -30,7 +30,7 @@ The rear and the rating plate follow one unit, 267855432066.
 | CASSETTE | 7-pin mini-DIN | 267855432066/07 | SCALED |
 | USER PORT | board edge, 12 ways a side in tongues of 2, 8 and 2 | 267855432066/08; 257884241295/05, /06 | SCALED |
 | MEMORY EXPANSION | edge socket, 25 ways a side | 267855432066/08; 257884241295/05, /06 | SCALED |
-| JOY 0, JOY 1 | 8-pin mini-DIN | 267855432066/09 | SCALED |
+| JOY 0, JOY 1 | 8-pin mini-DIN, holes 3 + 3 + 2 | 267855432066/09; 257884241295/06 | SCALED |
 | VIDEO | 8-pin DIN | 267855432066/09 | SCALED |
 | RESET button, power switch | right side, white button; rocker OFF ON | 267855432066/04 | SCALED |
 | RF socket, H-L switch | left side, phono and slide switch | 267855432066/05 | SCALED |
@@ -38,7 +38,8 @@ The rear and the rating plate follow one unit, 267855432066.
 | Vents underneath | 17 at the side, 18 and 18 in front | 267855432066/10 | SCALED, counted |
 | Feet | four, 13.4 mm, in square recesses | 267855432066/10 | SCALED |
 | Screws | three under the rear ledge, two at the front corners | kotelo-takaa-1; 267855432066/10 | SCALED |
-| Keyboard plate | steel, 310 x 127 mm | 860184880762 (opened) | SCALED; its depth below the keys ESTIMATE |
+| Front lip | plain outside, six webs in the channel behind it | 267855432066/03, /10, /11 | SCALED; depth ESTIMATE |
+| Keyboard plate | bright steel, 318 x 119 mm | 257884241295/20; 860184880762 (opened) | SCALED; its depth below the keys ESTIMATE |
 
 ## 1551 disk drive
 
@@ -49,6 +50,7 @@ The rear and the rating plate follow one unit, 267855432066.
 | Ribs | 23 grooves, pitch 4.21 mm, over the rear | `video-frames/plus4/drives/1551-ylhaalta-*` (square from above); 168939079813/06 | SCALED, counted |
 | Name strip | C= commodore, 41 stripes, 1551 | ch-32124-105735 | SCALED, stripes counted |
 | Mechanism front | 149 x 43 mm, round latch with lever | ch-32124-105735 | SCALED; depths ESTIMATE |
+| Underside | 20 and 21 rows of three slots, round knob between them; drawn, not cut | 257830355491/13; 168939079813/04 | SCALED, counted; rows ESTIMATE near the feet |
 | Lights | green power, red drive | ch-32124-105735 | SCALED |
 | Switch, mains inlet, fuse, cable outlet | rocker in a frame marked I-on and O-off, IEC C14, bayonet holder, strain relief | ch-32124-119799 | SCALED |
 | Rating plate, warning, radio label | text; number left blank | ch-32124-119799 | SCALED |
