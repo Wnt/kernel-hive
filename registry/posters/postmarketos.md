@@ -1,6 +1,6 @@
 ---
 title: postmarketOS
-subtitle: 2017 · Alpine Linux mobile
+subtitle: 2026 · Alpine Linux mobile
 hero: /posters/postmarketos/desktop.webp
 images:
   - src: /posters/postmarketos/desktop.webp
@@ -20,6 +20,8 @@ postmarketOS treats device longevity as an operating-system problem. Mainline ke
 Its importance therefore lies as much in infrastructure as in finished daily-driver devices. The project creates test methods, packaging conventions, and upstream pressure that benefit mobile Linux broadly. It asks whether pocket computers can enter the same maintainable commons as servers and laptops.
 
 ## What you're looking at
+
+The project dates from 2017, but the copy running here is postmarketOS v26.06, released in June 2026, and the exhibit is dated by it.
 
 postmarketOS v26.06 uses Phosh, the GNOME-derived phone shell. Firefox or GNOME Web can serve as browsers in a fuller installation, while Settings and other adaptive applications follow the narrow screen geometry.
 

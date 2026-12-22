@@ -117,29 +117,29 @@ export interface OSBinding {
 // One entry per OS. 124 rows are streamhost; 2 are showcase posters.
 export const OS_BINDINGS: Record<string, OSBinding> = {
   // ---- streamhost tiles (WebTransport + WebCodecs; signaled via /signal/<osId>.json) ----
-  freedos:     { osId: 'freedos', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#5fa85f', eraLabel: '1994 · DOS era', pointerRel: true },
+  freedos:     { osId: 'freedos', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#5fa85f', eraLabel: '2022 · FreeDOS 1.3', pointerRel: true },
   kolibrios:   { osId: 'kolibrios', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#39c6d6', eraLabel: '2004 · asm GUI OS' },
-  toaruos:     { osId: 'toaruos', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#c98b3a', eraLabel: '2011 · hobby UNIX' },
+  toaruos:     { osId: 'toaruos', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#c98b3a', eraLabel: '2026 · ToaruOS 2.3.2' },
   win311:      { osId: 'win311', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#7fb0d6', eraLabel: '1993 · Windows 3.11' },
   win95:       { osId: 'win95', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#2f8f5b', eraLabel: '1995 · Windows 95', bootVideo: '/boot/win95/boot.mp4' },
   win98se:     { osId: 'win98se', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#3a7fc9', eraLabel: '1999 · Windows 98 SE', bootVideo: '/boot/win98se/boot.mp4' },
   win2000:     { osId: 'win2000', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#5b6fc9', eraLabel: '2000 · Windows 2000', bootVideo: '/boot/win2000/boot.mp4' },
   winxp:       { osId: 'winxp', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#5aa832', eraLabel: '2001 · Windows XP' },
   alpine:      { osId: 'alpine', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#0d597f', eraLabel: '2026 · Alpine Linux 3.24' },
-  tinycore:    { osId: 'tinycore', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#4a9fd6', eraLabel: '2009 · Tiny Core' },
-  ninefront:   { osId: 'ninefront', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#c9c05b', eraLabel: '2011 · 9front (Plan 9)', bootVideo: '/boot/ninefront/boot.mp4' },
-  helenos:     { osId: 'helenos', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#b58fd6', eraLabel: '2006 · HelenOS' },
+  tinycore:    { osId: 'tinycore', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#4a9fd6', eraLabel: '2026 · Tiny Core 17.0' },
+  ninefront:   { osId: 'ninefront', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#c9c05b', eraLabel: '2026 · 9front (Plan 9)', bootVideo: '/boot/ninefront/boot.mp4' },
+  helenos:     { osId: 'helenos', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#b58fd6', eraLabel: '2024 · HelenOS 0.14.1' },
   solaris:     { osId: 'solaris', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#d68a3a', eraLabel: '2005 · Solaris 10 — CDE', hardwareInput: true, bootVideo: '/boot/solaris/boot.mp4' },
   nt351:       { osId: 'nt351', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#3a6ea5', eraLabel: '1995 · Windows NT 3.51' },
-  serenityos:  { osId: 'serenityos', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#c95a8f', eraLabel: '2018 · SerenityOS' },
+  serenityos:  { osId: 'serenityos', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#c95a8f', eraLabel: '2026 · SerenityOS' },
   android:     { osId: 'android', archetypeId: 'touch-phone', transport: 'streamhost', accentColor: '#3ddc84', eraLabel: '2018 · Android 9' },
-  postmarketos:{ osId: 'postmarketos', archetypeId: 'touch-phone', transport: 'streamhost', accentColor: '#008b4b', eraLabel: '2017 · postmarketOS' },
-  sailfishos:  { osId: 'sailfishos', archetypeId: 'touch-phone', transport: 'streamhost', accentColor: '#e60d42', eraLabel: '2013 · Sailfish (Jolla)' },
-  templeos:    { osId: 'templeos', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#f2c14e', eraLabel: '2013 · TempleOS' },
-  reactos:     { osId: 'reactos', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#2f6fba', eraLabel: '2024 · ReactOS 0.4.14' },
+  postmarketos:{ osId: 'postmarketos', archetypeId: 'touch-phone', transport: 'streamhost', accentColor: '#008b4b', eraLabel: '2026 · postmarketOS v26.06' },
+  sailfishos:  { osId: 'sailfishos', archetypeId: 'touch-phone', transport: 'streamhost', accentColor: '#e60d42', eraLabel: '2026 · Sailfish OS 5.1 (Jolla)' },
+  templeos:    { osId: 'templeos', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#f2c14e', eraLabel: '2017 · TempleOS 5.03' },
+  reactos:     { osId: 'reactos', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#2f6fba', eraLabel: '2021 · ReactOS 0.4.14' },
   haiku:       { osId: 'haiku', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#ffca3a', eraLabel: '2024 · Haiku R1/beta5', bootVideo: '/boot/haiku/boot.mp4' }, // ideal: BeBox
   os2warp:     { osId: 'os2warp', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#1e5aa8', eraLabel: '1996 · OS/2 Warp 4', bootVideo: '/boot/os2warp/boot.mp4' },
-  aros:        { osId: 'aros', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#e87a17', eraLabel: '2024 · AROS (Amiga)' }, // ideal: Amiga wedge
+  aros:        { osId: 'aros', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#e87a17', eraLabel: '2026 · AROS (Amiga)' }, // ideal: Amiga wedge
   qnx:         { osId: 'qnx', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#1b6fb5', eraLabel: '2010 · QNX Neutrino 6.5', pointerRel: true },
   msdoswin1:   { osId: 'msdoswin1', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#c8a24a', eraLabel: '1994 · MS-DOS 6.22 + Win 1.0', pointerRel: true },
 
