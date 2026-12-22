@@ -17,15 +17,17 @@ try:
 except ImportError:
     bmesh = bpy = None
 
-W, D, H = 711.0, 762.0, 1524.0  # 28 x 30 x 60 in
-SIDE = 25.5  # thickness of an end panel
+W, D, H = 700.0, 762.0, 1524.0  # W scaled off four photos, D and H from DEC's table (its 27 in, 686, is too little)
+SIDE = 20.0  # thickness of an end panel
 IN = W / 2 - SIDE  # half the clear width between the end panels
-DOOR = (-327.0, 326.0, 82.0, 1324.0)
-BACK = (-327.0, 327.0, 79.0, 1498.0)
+DOOR = (-323.0, 324.0, 82.0, 1324.0)
+BACK = (-320.5, 319.5, 79.0, 1498.0)
+PITCH = 12.7  # slots stand half an inch apart in both doors
+KNUCKLE = (325.2, -6.0)  # hinge line of the rear door from its middle and face
 HEAD, CTRL = 47.0, 26.0  # how far the header lies behind the door: left part, control part
-FRONT_ROWS = [(z, z + 55.3, [12.85 * (i - 23) for i in range(47)]) for z in (642.0, 702.0)]
+FRONT_ROWS = [(z, z + 55.3, [PITCH * (i - 23) for i in range(47)]) for z in (642.0, 702.0)]
 BAND_TOPS = (1473.0, 1319.5, 1075.0, 921.0, 767.0, 613.0, 370.5, 217.0)
-BACK_ROWS = [(t - 55.8 - d, t - d, [12.95 * (i - 22.5) for i in range(46)]) for t in BAND_TOPS for d in (0.0, 61.0)]
+BACK_ROWS = [(t - 55.8 - d, t - d, [PITCH * (i - 22.5) for i in range(46)]) for t in BAND_TOPS for d in (0.0, 61.0)]
 RACK_FRONT, RACK_BACK = 64.0, 700.0  # planes of the rack posts
 
 
@@ -59,7 +61,7 @@ def end_panel(m, s):
     def ring(inset, x):
         return geo.yz(geo.rrect(D - 2 * inset, hz - 2 * inset, max(35 - inset, 4), 6, cy, cz), x)
 
-    r = 10.0
+    r = 7.0
     prof = [(r * (1 - math.sin(t)), r * (1 - math.cos(t))) for t in (math.pi / 6 * i for i in range(4))]
     rings = [ring(i, out - s * a) for i, a in prof]
     rings += [ring(0, s * (IN + 2.5)), ring(0.8, s * (IN + 0.6)), ring(2.5, s * IN), ring(18, s * IN), ring(18, s * (IN + 1.5)),
@@ -101,21 +103,22 @@ def cap(m):
     bpy.context.collection.objects.link(ob)
     me.materials.append(m["orange"])
     geo.shade(ob)
-    return [ob, sh.box("capback", -329, 329, 736, 738, 1470, 1515, m["char"])]
+    return [ob, sh.box("fill_capback", -329, 329, 736, 738, 1470, 1515, m["char"])]
 
 
 # --- header -------------------------------------------------------------------
 
-LEDS = [181.9 + 42.55 * i for i in range(4)]
-SWITCHES = [181.5 + 23.2 * i for i in range(4)]
-LED_Z, SW_Z, LOCK_X = 1432.0, 1383.5, 282.2
+K = 0.99  # the header was first scaled for a cabinet 711 wide
+LEDS = [K * (181.9 + 42.55 * i) for i in range(4)]
+SWITCHES = [K * (181.5 + 23.2 * i) for i in range(4)]
+LED_Z, SW_Z, LOCK_X = 1432.0, 1383.5, K * 282.2
 
 
 def header(m, arts):
     z0, z1 = 1334.8, 1467.0
     front = [(-328.6, CTRL + 8), (-328.6, CTRL), (-323.4, CTRL), (-321, CTRL + 1), (-318.6, CTRL + 4), (-311.6, HEAD - 5), (-308.6, HEAD - 1.6),
-             (-303.5, HEAD), (128, HEAD), (133, HEAD - 1.3),
-             (137, HEAD - 4), (148, CTRL + 5), (152, CTRL + 1.6), (157, CTRL), (326.5, CTRL), (328.2, CTRL + 0.6), (328.6, CTRL + 2.4),
+             (-303.5, HEAD), (K * 128, HEAD), (K * 133, HEAD - 1.3),
+             (K * 137, HEAD - 4), (K * 148, CTRL + 5), (K * 152, CTRL + 1.6), (K * 157, CTRL), (326.5, CTRL), (328.2, CTRL + 0.6), (328.6, CTRL + 2.4),
              (328.6, CTRL + 18)]  # fmt: skip
     back = []
     for i, p in enumerate(front):  # the same line 2 mm behind
@@ -149,12 +152,12 @@ def header(m, arts):
     parts.append(sh.rod("lockback", 12.5, y + 3, y + 5, LOCK_X, SW_Z, m["black"], 20))
 
     def put(n, h, x, z, plane=y):
-        parts.append(mark(m, arts, n, h, (x, plane - 0.15, z)))
+        parts.append(mark(m, arts, n, K * h, (x, plane - 0.15, z)))
 
-    put("digital", 37.8, -218.9, 1433.0, HEAD)
-    put("dec2020", 312 * 0.130, -87.9, 1386.0, HEAD)
-    put("lights", 4, 181.9 - 6 + 72, LED_Z + 11.4)
-    put("switches", 4, 181.5 - 8 + 43.5, SW_Z + 19.2)
+    put("digital", 37.8, K * -218.9, 1433.0, HEAD)
+    put("dec2020", 312 * 0.130, K * -87.9, 1386.0, HEAD)
+    put("lights", 4, K * (181.9 - 6 + 72), LED_Z + 11.4)
+    put("switches", 4, K * (181.5 - 8 + 43.5), SW_Z + 19.2)
     put("remote", 9.2, LOCK_X - 0.4, SW_Z + 21.7)
     for n, dz in (("disable", 15.7), ("protect", 0.2), ("enable", -15.6)):
         put(n, 4, LOCK_X + 18.7 + 11, SW_Z + dz)
@@ -202,18 +205,18 @@ def front_door(m):
 
 def back_door(m, arts):
     """Made facing the viewer like the front one, then turned round to the rear."""
-    parts = [sh.pan("backdoor", *BACK, BACK_ROWS, m["grey"]), *latch(m, -276, 1137)]
+    parts = [sh.pan("backdoor", *BACK, BACK_ROWS, m["grey"]), *latch(m, -270, 1137)]
     for z0, z1 in ((1108, 1172), (412, 468)):
         prof = [(1.0, z0 - 14), (2.2, z0 - 14), (2.2, z0 - 1), (15, z0), (15, z1), (2.2, z1 + 1), (2.2, z1 + 14), (1.0, z1 + 14)]
         parts.append(geo.prism("hat", prof, "x", -300, 300, m["grey"]))
     for z in (1346, 227):  # lift-off hinges, half on the door
         for a, b in ((-33.5, -0.4), (0.4, 33.5)):
-            parts.append(geo.cylinder("knuckle", 6.6, z + a, z + b, "z", m["grey"], (330.5, -3.5), 16, 0.8))
+            parts.append(geo.cylinder("knuckle", 6.2, z + a, z + b, "z", m["grey"], KNUCKLE, 16, 0.8))
     # pocket with the user information card, over the last slots of the top pair
-    parts.append(sh.box("card", 238.6, 313.4, -1.0, 0.1, 1359.6, 1489.4, m["white"]))
-    parts.append(mark(m, arts, "pouch", 134, (276, -1.2, 1423.5)))
-    parts.append(mark(m, arts, "rating", 19.6, (246.5, -0.2, 90.0)))
-    parts.append(mark(m, arts, "approval", 14, (180.5, -0.2, 90.6)))
+    parts.append(sh.box("card", 234.1, 308.9, -1.0, 0.1, 1359.6, 1489.4, m["white"]))
+    parts.append(mark(m, arts, "pouch", 134, (271.5, -1.2, 1423.5)))
+    parts.append(mark(m, arts, "rating", 19.6, (243.5, -0.2, 90.0)))
+    parts.append(mark(m, arts, "approval", 14, (179.0, -0.2, 90.6)))
     for p in parts:
         geo.move(p, (0, D, 0), (0, 0, 180))
     return parts
@@ -227,22 +230,22 @@ def frame(m, arts):
     g, parts = m["gold"], []
     z0, z1 = 92.0, 1502.0
 
-    def post(x0, x1, plane, web, hole):
-        """Flange x0..x1 in the rack plane, web at the edge `web`; holes on the line x = hole."""
+    def post(x0, x1, plane, web, hole, low=z0):
+        """Flange x0..x1 in the rack plane from z = low up, web at the edge `web`; holes on the line x = hole."""
         s = 1 if plane < D / 2 else -1  # inwards
         ya, yb = sorted((plane, plane + s * 2))
-        parts.append(sh.box("post", x0, x1, ya, yb, z0, z1 - 37, g))
+        parts.append(sh.box("post", x0, x1, ya, yb, low, z1 - 37, g))
         wa, wb = (web, web + 2) if web == x0 else (web - 2, web)
         ya, yb = sorted((plane + s * 2, plane + s * 32))
-        parts.append(sh.box("post", wa, wb, ya, yb, z0, z1 - 37, g))
+        parts.append(sh.box("post", wa, wb, ya, yb, low, z1 - 37, g))
         for i in range(6):
             z = 130 + 222.25 * i
             off = 3.8 if s > 0 else -3.8
-            if z + 222.25 < z1 - 30:
+            if low < z and z + 222.25 < z1 - 30:
                 parts.append(mark(m, arts, "rail", 222.25, (hole + off, plane - s * 0.15, z + 111.1), (s, 0, 0)))
 
     post(-324, -281, RACK_FRONT, -324, -289)
-    post(166, 194, RACK_FRONT, 194, 177)
+    post(166, 194, RACK_FRONT, 194, 177, 795)  # stands on the middle rail
     post(292, 327, RACK_FRONT, 327, 300)
     post(-321, -281, RACK_BACK, -321, -288)
     post(172, 221, RACK_BACK, 221, 179)
@@ -257,6 +260,7 @@ def frame(m, arts):
         y = plane - s * 0.6
         for x in (-228, -118, -20, 115):  # hexagon bolts along the foot
             parts.append(sh.rod("bolt", 6.5, *sorted((y - s * 4, y + s * 0.6)), -x if s < 0 else x, 107, m["steel"], 6))
+    parts.append(mark(m, arts, "rating", 19.6, (-222, RACK_BACK + 0.15, 1483.5), (-1, 0, 0)))
     parts.append(sh.box("midrail", -324, 327, RACK_FRONT - 2, RACK_FRONT, 765, 795, g))
     for x0, x1 in ((-326, -324), (326, 328)):
         for a, b in ((1466, 1500), (94, 126), (770, 800)):

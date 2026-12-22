@@ -151,7 +151,6 @@ def build(a, arts):
     edge = [p for p in parts if p.name.startswith("tube_edge")]
     rest = [p for p in parts if not p.name.startswith("tube_edge")]
     if opens:  # the picture rides with the display
-        geo.one_surface([glass, *edge])
         glass["group"], glass["order"], glass["deg"] = "monitor", 1, 0.0
         glass["axis"], glass["move"] = panels.gl((1, 0, 0)), panels.gl(LIFT, 0.001)
     up = {"pivot": (0, uy + case.D, 70), "move": LIFT, "order": 1}
