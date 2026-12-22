@@ -41,6 +41,11 @@ its own photos; there is no shared parts library. A small helper is fine only fo
 connector that repeats unchanged. Render each item from 10-20 cm beside a photo before the
 final bake.
 
+- **Every choice has a source**: keep a table in the machine's module docstring, one line for
+  each connector, plug, cable, vent and logo, naming the photo or manual page it was drawn from.
+  No photo: add a line to `~/scene-v2-reference/KUVAPYYNNOT.md` on the lab box (machine, detail,
+  camera direction) and go on with something else. If none turns up, mark it ESTIMATED in the
+  table and on the viewer page.
 - **Every port is the right kind, in the right place and order**: count them against a rear
   photo or the service manual. Real shell size, a recess with depth, the right number of pins
   or holes in the right rows, the key or notch, and jackscrews, latches or clips where the
