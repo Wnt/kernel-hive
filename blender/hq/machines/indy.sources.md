@@ -1,6 +1,6 @@
 # SGI Indy: what each detail is modelled from
 
-Code: `blender/hq/sgi.py`, `sgi_rear.py`, `sgi_input.py`, `sgi_art.py`, `indy.py`,
+Code: `sgi.py`, `sgi_rear.py`, `sgi_input.py`, `sgi_art.py`, `indy.py`,
 `indy_inside.py`, `indy_layout.py`, `indy_inside_art.py`. Seller photos are private references:
 they are named here by what they show and are neither in this repo nor on any page.
 

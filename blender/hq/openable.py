@@ -59,6 +59,7 @@ def build(kit, a, path, quick=False):
     # bits are small and already flat
     geo.weigh([o for p in kit["parts"] for o in p.objs if not o.name.startswith(("caps", "bits"))])
     for p in kit["parts"]:
+        geo.weigh([o for o in p.objs if not o.name.startswith(("caps", "bits"))])  # bits are already flat
         for o in p.objs:
             pl.grain_uv(o)
             pl.order_layers(o)

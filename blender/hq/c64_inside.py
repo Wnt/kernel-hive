@@ -347,7 +347,14 @@ def cartridge(m):
     x0, x1, y1, y0 = X(2700), X(3405), Y(95), Y(415)
     z = ZB + 15
     prof = [(x0, ZB - 1), (x0, z - 1), (x0 + 1, z), (x1 - 1, z), (x1, z - 1), (x1, ZB - 1)]  # open to the rear
-    under = [(x1 - 0.8, ZB - 1), (x1 - 0.8, z - 1.2), (x1 - 1.2, z - 0.8), (x0 + 1.2, z - 0.8), (x0 + 0.8, z - 1.2), (x0 + 0.8, ZB - 1)]
+    under = [
+        (x1 - 0.8, ZB - 1),
+        (x1 - 0.8, z - 1.2),
+        (x1 - 1.2, z - 0.8),
+        (x0 + 1.2, z - 0.8),
+        (x0 + 0.8, z - 1.2),
+        (x0 + 0.8, ZB - 1),
+    ]
     out = [geo.prism("cartcan", prof + under, "y", y0, y1, m["tin"], 0, 1),
            geo.box("cartback", (x1 - x0 - 1, 0.8, 13.6), ((x0 + x1) / 2, y0 + 0.4, ZB + 1), m["tin"], 0)]  # fmt: skip
     for px in (2835, 3295):
