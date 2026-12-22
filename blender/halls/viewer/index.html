@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="fi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<title>Kernel Hive: kolme salia</title>
+<title>Kernel Hive: three halls</title>
 <meta name="claude:search" content="A walkable 3D comparison of three candidate halls for a computer museum: a daylit museum with era rooms, a spiral ramp at night, and an open doll's house. Visitors switch halls, move from machine to machine, and look at 119 old computers. three.js scenes with light baked in Blender.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap">
 <style>
 :root { --panel: #fffdf6; --ink: #221f1a; --soft: #5f5a50; --line: #d8d2c4; --accent: #b3202a; --back: #d9dcdc; }
-body[data-hall='kierre'] { --panel: #111a30; --ink: #f3efe6; --soft: #b0b6c6; --line: #33405f; --accent: #d9691f; --back: #0a1226; }
-body[data-hall='nukkekoti'] { --accent: #2b7a68; --back: #bcd3e6; }
+body[data-hall='spiral'] { --panel: #111a30; --ink: #f3efe6; --soft: #b0b6c6; --line: #33405f; --accent: #d9691f; --back: #0a1226; }
+body[data-hall='house'] { --accent: #2b7a68; --back: #bcd3e6; }
 * { box-sizing: border-box; min-width: 0; }
 html, body { height: 100%; }
 body { margin: 0; background: var(--back); color: var(--ink); overflow: hidden; font: 16px/1.4 'Familjen Grotesk', 'Helvetica Neue', Arial, sans-serif; }
@@ -51,25 +51,25 @@ footer > * { pointer-events: auto; max-width: 100%; }
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js" } }
 </script>
 </head>
-<body data-hall="museo">
-<main><canvas id="view" aria-label="3D-näkymä salista"></canvas></main>
-<p id="loading"><span id="bytes">Ladataan salia</span></p>
+<body data-hall="museum">
+<main><canvas id="view" aria-label="3D view of the hall"></canvas></main>
+<p id="loading"><span id="bytes">Loading the hall</span></p>
 <p id="error" role="alert" hidden></p>
 <header>
-  <nav id="halls" class="panel" aria-label="Vaihtoehdot">
-    <button type="button" data-hall="museo" aria-pressed="true">Museo</button>
-    <button type="button" data-hall="kierre" aria-pressed="false">Kierre</button>
-    <button type="button" data-hall="nukkekoti" aria-pressed="false">Nukkekoti</button>
+  <nav id="halls" class="panel" aria-label="Halls">
+    <button type="button" data-hall="museum" aria-pressed="true">Museum</button>
+    <button type="button" data-hall="spiral" aria-pressed="false">Spiral</button>
+    <button type="button" data-hall="house" aria-pressed="false">Doll’s house</button>
   </nav>
   <p id="idea" class="panel"></p>
 </header>
 <footer>
   <section id="card" class="panel" aria-live="polite">
-    <button type="button" id="previous" aria-label="Edellinen">‹</button>
+    <button type="button" id="previous" aria-label="Previous">‹</button>
     <div><p id="kicker"></p><h1 id="name"></h1></div>
-    <button type="button" id="next" aria-label="Seuraava">›</button>
+    <button type="button" id="next" aria-label="Next">›</button>
   </section>
-  <nav id="eras" class="panel" aria-label="Aikakaudet"></nav>
+  <nav id="eras" class="panel" aria-label="Eras"></nav>
 </footer>
 <script type="module" src="app.js"></script>
 </body>

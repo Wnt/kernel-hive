@@ -1,0 +1,387 @@
+"""Bake one part of a concept for the walkable museum.
+
+    blender -b --python blender/halls/cook.py -- <concept> <aula|room0..room7> <out-dir>
+        [--size 4096] [--samples 96] [--gpu METAL] [--threads 8] [--font file.ttf] [--hq dir]
+
+out-dir holds what bake.py needs too: layout.json, exhibits.bin, atlas.png, tex/.
+Writes <part>.json, <part>.bin and <part>-light.png. Every part is complete in
+itself (its machines are in the .bin), so the page can fetch them one by one.
+
+--hq names a directory with <machine>.far.glb files. A station that has an exact
+model there (HQ below) casts the shadow of that model, and the page shows the
+exact model instead of the old exhibit.
+"""
+
+import argparse
+import importlib
+import json
+import math
+import sys
+import time
+from pathlib import Path
+
+import bpy
+import mathutils
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE / "concepts")]
+import bake  # noqa: E402
+import collection  # noqa: E402
+from kit import Kit  # noqa: E402
+
+# Station: its exact model in blender/hq/machines.
+HQ = {"sunos414": "ss5", "hpuxvue": "b160l", "indyr4400": "indy", "macsys1": "mac128k",
+      "c64": "c64", "solaris": "ultra20"}
+DESK = 0.72  # the old exhibits are modelled on a desk, the exact ones from their feet up
+AIM = 99.9  # percentile of the light that is still told apart from white
+UNEVEN = 0.14  # how far inside its corners a loose flat face takes its light
+
+
+def rows_of(piece):
+    return piece[5] if len(piece) > 5 else 2
+
+
+def grid_faces(count, rows, base):
+    n = count // rows
+    low = (np.arange(rows - 1)[:, None] * n + np.arange(n - 1)).ravel() + base
+    return np.column_stack([low, low + 1, low + n + 1, low + n])
+
+
+def grid_uv(rect, swap, size, points, rows):
+    """Along the rows and across them the light runs by distance."""
+    grid = points.reshape(rows, -1, 3)
+
+    def share(line):
+        run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))])
+        return run / max(run[-1], 1e-9)
+
+    across = np.tile(share(grid.mean(0)), rows)
+    up = np.repeat(share(grid.mean(1)), grid.shape[1])
+    x, y, w, h = rect
+    if swap:
+        across, up = up, across
+    return np.column_stack([(x + 0.5 + across * (w - 1)) / size, (y + 0.5 + up * (h - 1)) / size])
+
+
+def big_pieces(kit, number, size):
+    rects, swap = bake.pack_lightmap(kit.big, size)
+    faces, which, light, base = [], [], [], 0
+    for piece, rect, turned in zip(kit.big, rects, swap):
+        made = grid_faces(len(piece[1]), rows_of(piece), base)
+        faces.append(made)
+        which.append(np.full(len(made), number[piece[0]]))
+        light.append(grid_uv(rect, turned, size, piece[1], rows_of(piece)))
+        base += len(piece[1])
+    return {"points": np.concatenate([p[1] for p in kit.big]), "tile": np.concatenate([p[2] for p in kit.big]),
+            "light": np.concatenate(light), "faces": np.concatenate(faces), "which": np.concatenate(which)}
+
+
+def small_pieces(kit, number):
+    points, sample, tile, faces, which, base = [], [], [], [], [], 0
+    for name, p, group, uv, flat in kit.small:
+        faces += [[base + i for i in face] for face in group]
+        which += [number[name]] * len(group)
+        points.append(p)
+        # The corners themselves mostly touch another surface, where it is pitch dark.
+        sample.append(p + (p.mean(0) - p) * UNEVEN if flat else p)
+        tile.append(uv)
+        base += len(p)
+    return {"points": np.concatenate(points), "sample": np.concatenate(sample), "tile": np.concatenate(tile),
+            "faces": faces, "which": np.array(which)}
+
+
+def exhibit_pieces(helper, out, exact, cards):
+    index, read = bake.read_exhibits(out)
+    raw = (out / "exhibits.bin").read_bytes()
+    pieces = []
+    for order, (station, frame) in enumerate(helper.machines):
+        for part in ("body", "card") if cards else ("body",):
+            if part == "body" and HQ.get(station) in exact:
+                continue
+            entry = index[station][part]
+            p, uv, colour, faces = read(entry)
+            length = entry["vertices"] * 16 + entry["triangles"] * 6
+            pieces.append({"order": order, "part": part, "points": p @ frame[:3, :3].T + frame[:3, 3],
+                           "uv": np.column_stack([uv[:, 0], 1 - uv[:, 1]]), "colour": colour, "faces": faces,
+                           "raw": raw[entry["offset"]:entry["offset"] + length]})
+    return pieces
+
+
+# -- in Blender ---------------------------------------------------------------
+def sign_piece(kit, sign, font, order):
+    """Letters become a small mesh of their own, so they are lit like the rest."""
+    curve = bpy.data.curves.new("sign", "FONT")
+    curve.body = sign["text"]
+    curve.align_x, curve.align_y = "CENTER", "CENTER"
+    curve.size = sign["height"] * 1.4  # letters are about 0.7 of the size
+    curve.extrude = sign.get("depth", 0.02) / 2
+    curve.resolution_u = 4
+    if font:
+        curve.font = font
+    ob = bpy.data.objects.new("sign", curve)
+    bpy.context.scene.collection.objects.link(ob)
+    mesh = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    p = np.empty(len(mesh.vertices) * 3)
+    mesh.vertices.foreach_get("co", p)
+    faces = [tuple(polygon.vertices) for polygon in mesh.polygons]
+    bpy.data.objects.remove(ob)
+    name = kit.material(f"sign{order}", sign.get("color", "#ffffff"), emit=sign.get("emit", 0))
+    with kit.at(*sign["pos"], sign.get("rotY", 0)):
+        # A curve lies in x, y with its thickness along z: already the viewer's frame.
+        kit.mesh(name, p.reshape(-1, 3), faces)
+
+
+def see_through(material, alpha):
+    tree = material.node_tree
+    output = next(n for n in tree.nodes if n.type == "OUTPUT_MATERIAL")
+    clear = tree.nodes.new("ShaderNodeBsdfTransparent")
+    mix = tree.nodes.new("ShaderNodeMixShader")
+    mix.inputs[0].default_value = 1 - alpha
+    tree.links.new(output.inputs[0].links[0].from_socket, mix.inputs[1])
+    tree.links.new(clear.outputs[0], mix.inputs[2])
+    tree.links.new(mix.outputs[0], output.inputs[0])
+
+
+def start(args, spec):
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    if args.gpu:
+        preferences = bpy.context.preferences.addons["cycles"].preferences
+        preferences.compute_device_type = args.gpu
+        preferences.get_devices()
+        for device in preferences.devices:
+            device.use = device.type != "CPU"  # the CPU beside it gains nothing
+        scene.cycles.device = "GPU"
+    scene.cycles.use_adaptive_sampling = False
+    scene.cycles.max_bounces = 6
+    scene.cycles.diffuse_bounces = 5  # white shells live on light passed around
+    scene.cycles.transparent_max_bounces = 24
+    scene.cycles.sample_clamp_indirect = 8
+    scene.cycles.use_light_tree = True
+    scene.render.threads_mode = "FIXED"
+    scene.render.threads = args.threads
+    world = bpy.data.worlds.new("sky")
+    scene.world = world
+    world.use_nodes = True
+    world.node_tree.nodes["Background"].inputs[0].default_value = (*spec.get("sky", (0, 0, 0)), 1)
+    return scene
+
+
+def add_lights(scene, kit, spec):
+    def add(kind, facing=None, at=(0, 0, 0), **settings):
+        data = bpy.data.lights.new("light", kind)
+        for name, value in settings.items():
+            setattr(data, name, value)
+        ob = bpy.data.objects.new("light", data)
+        ob.location = bake.turned(at)
+        if facing is not None:
+            ob.rotation_euler = mathutils.Vector(bake.turned(facing)).to_track_quat("-Z", "Y").to_euler()
+        scene.collection.objects.link(ob)
+
+    for centre, facing, w, h, watts, colour in kit.lights:
+        add("AREA", facing, centre, shape="RECTANGLE", size=w, size_y=h, energy=watts, color=colour)
+    for centre, radius, watts, colour in kit.points:
+        add("POINT", None, centre, shadow_soft_size=radius, energy=watts, color=colour)
+    if "sun" in spec:  # facing, watts per square metre, colour
+        facing, strength, colour = spec["sun"]
+        add("SUN", facing, energy=strength, color=colour, angle=math.radians(1.5))
+    for i, (points, colour, strength) in enumerate(kit.glow):
+        material = bake.surface_material(f"glow{i}", {"color": "#ffffff", "emit": strength, "tex": None})
+        material.node_tree.nodes["Emission"].inputs["Color"].default_value = (*colour, 1)
+        bake.make_object(f"glow{i}", points, [tuple(range(len(points)))], [material], [0])
+
+
+def add_exact(folder, name, frame):
+    """The far version of an exact model, there only to cast its shadow."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(folder / f"{name}.far.glb"))
+    to_blender = mathutils.Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
+    lifted = frame.copy()
+    lifted[:3, 3] += frame[:3, 1] * DESK
+    # The importer has turned the model to z up already.
+    turn = to_blender @ mathutils.Matrix(lifted.tolist()) @ to_blender.inverted()
+    for ob in set(bpy.data.objects) - before:
+        if ob.parent is None:
+            ob.matrix_world = turn @ ob.matrix_world
+
+
+def cook(args, kit, spec, names, big, small, exhibits, exact, helper, log):
+    """Light for the big pieces' picture, the small ones' and the machines' vertices."""
+    scene = start(args, spec)
+    materials = [bake.surface_material(name, kit.materials[name], args.out) for name in names]
+    for material, name in zip(materials, names):
+        alpha = kit.materials[name].get("alpha", 1)
+        if alpha < 1:
+            see_through(material, alpha)
+    ob = bake.make_object("big", big["points"], big["faces"].tolist(), materials, big["which"], big["tile"])
+    layer = ob.data.uv_layers.new(name="light")
+    layer.data.foreach_set("uv", big["light"][big["faces"].ravel()].astype(np.float32).ravel())
+    ob.data.polygons.foreach_set("use_smooth", np.ones(len(big["faces"]), bool))
+    small_ob = bake.make_object("small", small["sample"], small["faces"], materials, small["which"], small["tile"])
+    machines = None
+    if exhibits:
+        lit, screen = bake.exhibit_materials(args.out, spec.get("screens", 1.0))
+        starts = np.cumsum([0] + [len(e["points"]) for e in exhibits])
+        faces = np.concatenate([e["faces"] + s for e, s in zip(exhibits, starts)])
+        colour = np.concatenate([e["colour"] for e in exhibits])
+        machines = bake.make_object("machines", np.concatenate([e["points"] for e in exhibits]), faces.tolist(),
+                                    [lit, screen], (colour[faces[:, 0], 3] > 0.5).astype(int),
+                                    np.concatenate([e["uv"] for e in exhibits]))
+        machines.data.polygons.foreach_set("use_smooth", np.ones(len(faces), bool))
+        albedo = machines.data.color_attributes.new("albedo", "BYTE_COLOR", "POINT")
+        albedo.data.foreach_set("color_srgb", colour.astype(np.float32).ravel())
+    for station, frame in helper.machines:
+        if HQ.get(station) in exact:
+            add_exact(args.hq, HQ[station], frame)
+    add_lights(scene, kit, spec)
+
+    target = bpy.data.images.new("target", args.size, args.size, float_buffer=True)
+    target.colorspace_settings.name = "Non-Color"
+    for material in materials:
+        node = material.node_tree.nodes.new("ShaderNodeTexImage")
+        node.image = target
+        material.node_tree.nodes.active = node
+    ob.data.uv_layers.active = ob.data.uv_layers["light"]
+    scene.render.bake.margin = 2
+    scene.render.bake.margin_type = "EXTEND"
+    scene.cycles.samples = args.samples
+    bake.select(ob)
+    bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, target="IMAGE_TEXTURES")
+    pixels = np.empty(args.size * args.size * 4, np.float32)
+    target.pixels.foreach_get(pixels)
+    log("lightmap baked")
+    pixels = bake.denoise(pixels.reshape(args.size, args.size, 4)[..., :3])
+    bpy.context.window.scene = scene
+    small_light = bake.bake_vertices(small_ob)
+    log("furniture baked")
+    # Several face corners meet in each vertex and are averaged, so few samples do.
+    scene.cycles.samples = max(8, args.samples // 4)
+    machine_light = bake.bake_vertices(machines) if machines else np.zeros((0, 3))
+    log("machines baked")
+    return pixels, small_light, machine_light
+
+
+def save_light(path, encoded):
+    size = encoded.shape[0]
+    image = bpy.data.images.new("light8", size, size)
+    image.colorspace_settings.name = "Non-Color"
+    pixels = np.ones((size, size, 4), np.float32)
+    pixels[..., :3] = encoded / 255
+    image.pixels.foreach_set(pixels.ravel())
+    image.filepath_raw = str(path)
+    image.file_format = "PNG"
+    image.save()
+
+
+# -- the files ----------------------------------------------------------------
+def write(args, kit, spec, names, big, small, exhibits, exact, helper, lights, save=save_light):
+    pixels, small_light, machine_light = lights
+    everything = np.concatenate([pixels.reshape(-1, 3)[::7], small_light])
+    top = float(np.clip(np.percentile(everything, AIM), 1, 16))
+    print("light", np.percentile(everything, (5, 25, 50, 75, 95, 99, AIM)).round(2), "range", round(top, 2))
+
+    def pack(light):
+        return np.round(np.sqrt(np.clip(light / top, 0, 1)) * 255).astype("u1")
+
+    save(args.out / f"{args.part}-light.png", pack(pixels))
+    blob, meshes = bytearray(), []
+
+    def put(array):
+        offset = len(blob)
+        raw = array if isinstance(array, bytes) else array.tobytes()
+        blob.extend(raw + b"\0" * (-len(raw) % 4))
+        return offset
+
+    def squeeze(values):
+        """16 bits a number, between the least and the greatest of its column."""
+        low, high = values.min(0), values.max(0)
+        step = np.maximum(high - low, 1e-9) / 65535
+        return {"offset": put(np.round((values - low) / step).astype("<u2")),
+                "low": low.tolist(), "step": step.tolist()}
+
+    def add(name, kind, points, tile, light, triangles):
+        used, corner = np.unique(triangles, return_inverse=True)
+        meshes.append({"material": name, "kind": kind, "vertices": len(used), "indices": int(triangles.size),
+                       "position": squeeze(points[used]), "uv": squeeze(tile[used]),
+                       "light": squeeze(light[used]) if kind == "big" else put(light[used]),
+                       "index": put(corner.reshape(-1).astype("<u2" if len(used) < 65536 else "<u4"))})
+
+    def with_alpha(light):
+        return np.column_stack([light, np.zeros(len(light), "u1")])
+
+    small_bytes = with_alpha(pack(small_light))
+    for i, name in enumerate(names):
+        chosen = big["faces"][big["which"] == i]
+        if len(chosen):
+            add(name, "big", big["points"], big["tile"], big["light"], chosen[:, [0, 1, 2, 0, 2, 3]])
+        fans = [(f[0], f[k], f[k + 1]) for f, m in zip(small["faces"], small["which"]) if m == i
+                for k in range(1, len(f) - 1)]
+        if fans:
+            add(name, "small", small["points"], small["tile"], small_bytes, np.array(fans))
+
+    machines = []
+    for station, frame in helper.machines:
+        about = helper.about[station]
+        machines.append({"id": station, "name": about["name"], "year": about["year"],
+                         "matrix": frame.T.ravel().round(5).tolist()})  # column by column, as three.js has it
+        if HQ.get(station) in exact:
+            machines[-1]["hq"] = HQ[station]
+    start = 0
+    for piece in exhibits:
+        n = len(piece["points"])
+        machines[piece["order"]][piece["part"]] = {
+            "offset": put(piece["raw"]), "vertices": n, "triangles": len(piece["faces"]),
+            "light": put(with_alpha(pack(machine_light[start:start + n])))}
+        start += n
+    materials = {}
+    for name, material in kit.materials.items():
+        tex = material["tex"]
+        materials[name] = material | {"tex": bake.texture_file(args.out, tex).name if tex else None}
+    (args.out / f"{args.part}.bin").write_bytes(bytes(blob))
+    (args.out / f"{args.part}.json").write_text(json.dumps({
+        "range": top, "scale": helper.scale, "materials": materials, "meshes": meshes, "machines": machines,
+        "exposure": spec.get("exposure", 0), "sky": spec.get("sky", (0, 0, 0)), "screens": spec.get("screens", 1),
+        "place": spec.get("place", {"pos": [0, 0, 0], "rotY": 0}), "walk": spec.get("walk")}))
+    return len(blob)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("concept")
+    parser.add_argument("part", help="aula, or room0 to room7")
+    parser.add_argument("out", type=Path)
+    parser.add_argument("--size", type=int, default=4096)
+    parser.add_argument("--samples", type=int, default=96)
+    parser.add_argument("--threads", type=int, default=8)
+    parser.add_argument("--gpu", choices=("METAL", "OPTIX", "CUDA", "HIP"))
+    parser.add_argument("--font", help="a .ttf for the signs")
+    parser.add_argument("--hq", type=Path, help="directory with <machine>.far.glb")
+    args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
+    started = time.time()
+
+    def log(*words):
+        print(f"[{time.time() - started:5.0f}s]", *words, flush=True)
+
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    helper = collection.Helper(args.out)
+    kit = Kit()
+    concept = importlib.import_module(args.concept)
+    spec = concept.aula(kit, helper) if args.part == "aula" else concept.room(kit, helper, int(args.part[4:]))
+    font = bpy.data.fonts.load(args.font) if args.font else None
+    for order, sign in enumerate(spec.get("signs", [])):
+        sign_piece(kit, sign, font, order)
+    exact = {path.name.split(".")[0] for path in args.hq.glob("*.far.glb")} if args.hq else set()
+
+    names = list(kit.materials)
+    number = {name: i for i, name in enumerate(names)}
+    big, small = big_pieces(kit, number, args.size), small_pieces(kit, number)
+    exhibits = exhibit_pieces(helper, args.out, exact, spec.get("cards", True))
+    log(len(kit.big), "big,", len(small["faces"]), "small faces,", len(helper.machines), "machines")
+    lights = cook(args, kit, spec, names, big, small, exhibits, exact, helper, log)
+    size = write(args, kit, spec, names, big, small, exhibits, exact, helper, lights)
+    log("written", round(size / 1e6, 1), "MB")
+
+
+if __name__ == "__main__":
+    main()

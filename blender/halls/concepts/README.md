@@ -115,3 +115,6 @@ give those a top exactly 0.72 m above its own platform, with the right end open.
 Draw small and often, look at every picture, and compare it with the paragraph
 above. Finished means: stills at 1920 px and a panorama for both parts, with no
 black patches, light leaks, flat facets on curves or blown-out whites.
+
+`viewer.html` shows the panoramas to look around in: save it as `index.html`
+beside `<concept>-<part>-pano.jpg` files.
