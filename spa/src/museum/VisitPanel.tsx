@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useMuseum } from '../state/store';
 import FloorPlan from './FloorPlan';
@@ -45,6 +45,10 @@ export default function VisitPanel({
     const shown = new Set(machines.map((one) => one.vm.id));
     return lineup.filter(({ id }) => !shown.has(id));
   }, [lineup, machines]);
+  const eras = useRef<HTMLElement>(null);
+  useEffect(() => {
+    eras.current?.children[part]?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  }, [part]);
   const { label } = tour.parts[part];
   const vm = stop?.station ? lineup.find(({ id }) => id === stop.station) : undefined;
   const hardware = tour.parts[part].machines.find(({ id }) => id === stop?.station)?.machine;
@@ -65,6 +69,7 @@ export default function VisitPanel({
           aria-label="Go to a machine"
           value={vm?.id ?? ''}
           onChange={({ target }) => {
+            target.blur(); // or the next letter would pick another machine
             const found = machines.find((one) => one.vm.id === target.value);
             if (found) onGo(found.at);
             else onUse(target.value);
@@ -84,7 +89,7 @@ export default function VisitPanel({
         {planOpen && <FloorPlan tour={tour} stop={stop} part={part} onGo={onGo} />}
       </nav>
 
-      {!stop && <Sight tour={tour} thing={thing} onRead={onRead} onUse={onUse} onList={onList} />}
+      {!stop && <span className={`museum-cross${thing ? ' is-on' : ''}`} aria-hidden="true" />}
 
       <footer className="museum-dock">
         {stop ? (
@@ -104,8 +109,9 @@ export default function VisitPanel({
             </div>
             <button type="button" className="museum-step" aria-label="Next stop" onClick={() => onStep(1)}>›</button>
           </section>
-        ) : <FreeHint mouse={mouse} label={waiting ? 'Opening the room…' : label} />}
-        <nav className="museum-eras" aria-label="Rooms">
+        ) : thing ? <Sight tour={tour} thing={thing} onRead={onRead} onUse={onUse} onList={onList} />
+          : <FreeHint mouse={mouse} label={waiting ? 'Opening the room…' : label} />}
+        <nav className="museum-eras" aria-label="Rooms" ref={eras}>
           {tour.parts.map((one, i) => (
             <button
               key={one.file}
@@ -139,32 +145,27 @@ function FreeHint({ mouse, label }: { mouse: 'held' | 'free' | 'refused'; label:
   );
 }
 
-/** The middle of the picture and what can be done with the thing there. */
+/** What is in the middle of the picture, and what can be done with it. */
 function Sight({ tour, thing, onRead, onUse, onList }: {
   tour: Tour;
-  thing: Thing | null;
+  thing: Thing;
   onRead: (station: string) => void;
   onUse: (station: string) => void;
   onList: (part: number) => void;
 }) {
   const lineup = useMuseum((state) => state.listedVms);
-  const vm = thing && thing.kind !== 'board' ? lineup.find(({ id }) => id === thing.station) : undefined;
+  const vm = thing.kind !== 'board' ? lineup.find(({ id }) => id === thing.station) : undefined;
   return (
-    <>
-      <span className={`museum-cross${thing ? ' is-on' : ''}`} aria-hidden="true" />
-      {thing && (
-        <div className="museum-sight" aria-live="polite">
-          <b>{vm ? `${vm.displayName}, ${vm.era_year ?? vm.year}` : tour.parts[thing.part].label}</b>
-          <span>
-            {vm ? (
-              <>
-                <button type="button" onClick={() => onRead(vm.id)}>{!touch && <kbd>E</kbd>} Read about it</button>
-                <button type="button" onClick={() => onUse(vm.id)}>{!touch && <kbd>Enter</kbd>} Use this machine</button>
-              </>
-            ) : <button type="button" onClick={() => onList(thing.part)}>{!touch && <kbd>E</kbd>} Machines in this room</button>}
-          </span>
-        </div>
-      )}
-    </>
+    <div className="museum-sight" aria-live="polite">
+      <b>{vm ? `${vm.displayName}, ${vm.era_year ?? vm.year}` : tour.parts[thing.part].label}</b>
+      <span>
+        {vm ? (
+          <>
+            <button type="button" onClick={() => onRead(vm.id)}>{!touch && <kbd>E</kbd>} Read about it</button>
+            <button type="button" onClick={() => onUse(vm.id)}>{!touch && <kbd>Enter</kbd>} Use this machine</button>
+          </>
+        ) : <button type="button" onClick={() => onList(thing.part)}>{!touch && <kbd>E</kbd>} Machines in this room</button>}
+      </span>
+    </div>
   );
 }

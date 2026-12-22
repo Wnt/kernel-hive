@@ -12,6 +12,7 @@ import { Outline } from './outline';
 import { drawBoard, drawCard, fontsReady, type Label } from './paper';
 import { buildPlace, gainOf, printCard, type HallMachine, type Place, type TourPart } from './place';
 import { liveQuad } from './liveQuad';
+import { warm } from './warm';
 import { aim, Visitor, type View } from './visitor';
 
 export interface Stop {
@@ -105,7 +106,8 @@ export class Hall {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.toneMapping = AgXToneMapping;
     this.scene.add(this.sky);
-    this.exact = new ExactModels(this.renderer, this.scene, this.shelf, () => this.redraw());
+    const warmed = (root: Object3D) => warm(root, this.renderer, this.camera, () => this.closed);
+    this.exact = new ExactModels(this.renderer, this.scene, this.shelf, () => this.redraw(), warmed);
     this.ground = new Ground(tour.parts);
     this.visitor = new Visitor(this.ground);
     this.places = tour.parts.map(() => null);
@@ -148,6 +150,8 @@ export class Hall {
       for (const machine of place.machines) machine.holder.visible = this.labels.has(machine.id);
       // The room opens with its machines in it, not with their shadows only.
       if (!this.closed) await this.exact.add(place);
+      // The part one waits for comes at once; one that comes ahead of the visitor, without a jerk.
+      if (this.places[0] && !this.visitor.moving) await warm(place.group, this.renderer, this.camera, () => this.closed);
       if (this.closed) { disposeTree(place.group); return; }
       this.scene.add(place.group);
       this.places[index] = place;
@@ -181,14 +185,16 @@ export class Hall {
   private async printCards(part: number, place: Place) {
     const { color } = this.tour.parts[part];
     await fontsReady();
-    for (const { id, card } of place.machines) {
+    const [x, z] = this.visitor.at;
+    const far = ({ holder: { matrixWorld: { elements } } }: HallMachine) => Math.hypot(elements[12] - x, elements[14] - z);
+    for (const { id, card } of [...place.machines].sort((a, b) => far(a) - far(b))) {
       const label = this.labels.get(id);
       if (!card || !label) continue;
       const picture = await this.shelf.get(posterOf(id), { repeat: false }).catch(() => null);
       if (this.closed || this.printedPart !== part) return;
       printCard(card, drawCard(label, color ?? CRIMSON, (picture?.image ?? null) as CanvasImageSource | null));
       this.redraw();
-      await new Promise(requestAnimationFrame);
+      await new Promise((resolve) => { setTimeout(resolve, 50); });
     }
   }
 
@@ -290,14 +296,21 @@ export class Hall {
       .map(({ object, distance }) => ({ thing: targets.get(object)!, distance }))
       .filter(({ thing, distance }) => !this.free || distance < REACH[thing.kind]);
     if (!hits.length) return null;
-    // A card stands within its machine's box, so it goes first.
-    const [first] = hits;
-    const found = hits.find(({ thing, distance }) => thing.kind === 'card' && distance < first.distance + 1) ?? first;
+    // A machine's box is roomy, to be easy to hit. With something else behind it,
+    // such as its card or a board, only the machine itself is in the way.
+    const found = hits.length < 2 ? hits[0]
+      : hits.find(({ thing }) => thing.kind !== 'machine' || this.touches(thing)) ?? hits[0];
     if (!this.free) {
       const wall = this.wallAhead();
       if (wall && wall.distance < found.distance - 0.35) return null;
     }
     return found.thing;
+  }
+
+  private touches({ part, station }: { part: number; station: string }) {
+    const machine = this.machine(part, station);
+    const shape = machine && (machine.body ?? this.exact.shape(machine));
+    return Boolean(shape) && this.ray.intersectObject(shape!, true).length > 0;
   }
 
   /** The spot on the floor under a point of the page. */

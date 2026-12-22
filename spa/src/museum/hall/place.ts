@@ -177,7 +177,8 @@ function exhibitGeometry(raw: ArrayBuffer, { offset, vertices, triangles, light 
 }
 
 const TARGET = new BoxGeometry(1.1, 0.7, 0.8);
-const CARD_TARGET = new BoxGeometry(0.24, 0.27, 0.16);
+const CARD_TARGET = new BoxGeometry(0.26, 0.32, 0.18);
+const CARD_SCALE = 1.4;
 const BLANK = new DataTexture(new Uint8Array([255, 253, 248, 255]), 1, 1);
 BLANK.colorSpace = SRGBColorSpace;
 BLANK.needsUpdate = true;
@@ -189,6 +190,14 @@ function buildCard(geometry: BufferGeometry, paper: ShaderMaterial, face: Shader
   geometry.addGroup(count - 6, 6, 1);
   const { uv, position } = geometry.attributes;
   [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([u, v], i) => uv.setXY(uv.count - 4 + i, u, v));
+  // Half as big again as it was baked, so that its title is read from the table's edge.
+  const foot = [0, 1, 2].map((k) => {
+    const all = Array.from({ length: position.count }, (_, i) => position.getComponent(i, k));
+    return k === 1 ? Math.min(...all) : (Math.min(...all) + Math.max(...all)) / 2;
+  });
+  for (let i = 0; i < position.count; i += 1) {
+    for (const k of [0, 1, 2]) position.setComponent(i, k, foot[k] + (position.getComponent(i, k) - foot[k]) * CARD_SCALE);
+  }
   const mesh = new Mesh(geometry, [paper, face]);
   const target = new Mesh(CARD_TARGET);
   target.visible = false;

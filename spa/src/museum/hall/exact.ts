@@ -86,6 +86,7 @@ export class ExactModels {
     private scene: Scene,
     private shelf: TextureShelf,
     private changed: () => void,
+    private warmed: (root: Object3D) => Promise<void>,
   ) {
     this.pmrem = new PMREMGenerator(renderer);
   }
@@ -148,6 +149,11 @@ export class ExactModels {
     if (exact.near instanceof Object) this.dress(exact, exact.near);
   }
 
+  /** Its simpler model, to find out what a ray hits. */
+  shape(machine: HallMachine): Object3D | null {
+    return this.all.find((exact) => exact.machine === machine)?.far ?? null;
+  }
+
   /** Lights a place's machines now, before anybody sees them. */
   light(place: Place) {
     for (const exact of this.all) if (exact.place === place && !exact.light) this.catchLight(exact);
@@ -171,9 +177,10 @@ export class ExactModels {
 
   private fetchNear(exact: Exact) {
     exact.near = 'coming';
-    fetchWhole(exact.machine, 'near').then((near) => {
-      if (this.closed) { disposeTree(near); return; }
+    fetchWhole(exact.machine, 'near').then(async (near) => {
       this.dress(exact, near);
+      await this.warmed(near);
+      if (this.closed) { disposeTree(near); return; }
       exact.near = near;
       exact.stand.add(near);
       near.updateMatrixWorld(true);

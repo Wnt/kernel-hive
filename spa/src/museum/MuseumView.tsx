@@ -95,6 +95,7 @@ function Visit({ tour, onError }: {
   const [planOpen, setPlanOpen] = useState(() => window.innerWidth >= 1000);
   // The mouse was captured when something was opened, so closing it takes it back.
   const resume = useRef(false);
+  const planHeld = useRef(false);
 
   // The address bar is the source of truth, so reload and Back land on the spot.
   const wanted = params.get('at') ?? ENTRANCE;
@@ -104,7 +105,7 @@ function Visit({ tour, onError }: {
 
   useEffect(() => {
     const labels = new Map(lineup.map((vm) => [vm.id, {
-      name: vm.displayName, year: vm.era_year ?? vm.year, blurb: vm.blurb, machine: hardwareOf(tour, vm.id),
+      name: vm.displayName, year: vm.era_year ?? vm.year, machine: hardwareOf(tour, vm.id),
     }]));
     const made = new Hall(canvas.current!, tour, labels, {
       onMove: setState, onThing: setThing, onError: (error) => console.warn('[museum]', error),
@@ -198,14 +199,25 @@ function Visit({ tour, onError }: {
     enter,
     list: () => { if (listed === null) showList(state.part); else close(); },
     plan: () => {
-      controls.current?.release();
-      setPlanOpen((shown) => !shown);
+      // Behind a captured mouse the plan is hidden: show it, and next time go on.
+      if (controls.current?.release()) {
+        planHeld.current = true;
+        setPlanOpen(true);
+        return;
+      }
+      if (planOpen && planHeld.current && free) controls.current?.capture();
+      planHeld.current = false;
+      setPlanOpen(!planOpen);
     },
     escape: () => {
       if (listed !== null) close();
       else if (free && hall.current) go(hall.current.nearestStop());
     },
-    onCapture: setMouse,
+    onCapture: (state) => {
+      setMouse(state);
+      // With the mouse captured a list could not be clicked.
+      if (state === 'held') setListed(null);
+    },
   };
   const latest = useRef(page);
   useEffect(() => { latest.current = page; });
@@ -275,6 +287,8 @@ function Visit({ tour, onError }: {
           part={listed}
           here={station}
           onGo={(next) => {
+            // Enter is for the machine now, not for the list again.
+            (document.activeElement as HTMLElement | null)?.blur();
             // On a small screen the list would hide the machine one chose.
             if (window.innerWidth < 760) setListed(null);
             go(next);

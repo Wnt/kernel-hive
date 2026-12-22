@@ -27,7 +27,7 @@ export default function FloorPlan({ tour, stop, part, onGo }: {
           key={tour.parts[i].file}
           className={`museum-plan-room${i === part ? ' is-here' : ''}`}
           points={points}
-          fill={tour.parts[i].color ?? undefined}
+          fill={tour.parts[i].color ?? '#f6f1e8'}
           onClick={() => onGo(tour.stops.find((one) => one.part === i)!)}
         >
           <title>{tour.parts[i].label}</title>
