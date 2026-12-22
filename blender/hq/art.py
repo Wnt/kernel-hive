@@ -72,7 +72,7 @@ def grain(path, size=512, seed=7):
     n = np.dstack([-dx, dy, np.ones_like(h)])
     n /= np.linalg.norm(n, axis=2, keepdims=True)
     Image.fromarray(((n * 0.5 + 0.5) * 255).round().astype("uint8")).save(f"{path}/grain_n.png")
-    m = 0.5 + 0.02 * noise(1, 6, 1.0) + 0.012 * noise(20, 90)
+    m = 0.5 + 0.004 * noise(2, 9, 1.0) + 0.012 * noise(20, 90)  # stronger clouds read as stains
     g = (np.clip(m, 0, 1) * 255).astype("uint8")
     Image.fromarray(np.dstack([g * 0 + 255, g, g * 0])).save(f"{path}/grain_r.png")
 

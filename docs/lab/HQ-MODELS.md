@@ -14,8 +14,10 @@ These models are **not wired into the hall**: they are judged in a separate view
    its own: system unit, monitor, keyboard, mouse, cables. No sharing of generic cases.
 3. **Artwork** (logos, badges, key legends) is drawn by `art.py`, in the system Python.
 4. **Build**: `blender -b -t 6 --python blender/hq/build.py -- <machine> <outdir>`.
-   `--quick` skips the bakes; `HQ_DRAFT=2` halves them. Cap it on the shared box:
-   `nice -n 19 taskset -c 0-5`. An uncapped bake takes all cores and starves others.
+   `--quick` skips the bakes; `HQ_DRAFT=2` halves them. `--quick` writes to the same
+   file names, so give it another outdir than the finished bake.
+   **Bake on the operator's M5 Mac, not on the lab box**: the box also runs the public
+   stations, and even a capped bake (`nice -n 19 taskset -c 0-5`) loads it for 5-15 minutes.
 5. **Look, list the faults, fix, look again**, at least twice. Render in three.js, not
    only Blender: front, photo angle, keyboard close-up, side, rear, and the far version.
    Judge beside the photo and the old model from the same camera.
@@ -30,6 +32,23 @@ These models are **not wired into the hall**: they are judged in a separate view
 - Add the id to `MACHINES` in `build.py`.
 - Order that works: outer shells and front, `--quick` render, compare with the photo, then
   controls, legends, rear, cables. About 28 materials in five groups fits the 30 draws.
+
+## Leave room for the insides
+
+Some machines will later open their panels and come apart into components, so model every
+new one so that this can be added without starting over. Not yet tried on a finished machine.
+
+- Keep what comes off (lid, front bezel, side covers, drive bezels) in lists of their own,
+  not fused with the chassis by a boolean. A key in `groups` becomes one glTF node, so a
+  removable panel gets its own key, named `panel_<what>`.
+- Give shells a wall thickness and a hollow where the insides go; no solid blocks. The rear
+  panel belongs to the chassis, with its connectors at their real places.
+- Note in the module's docstring how each panel opens (hinge line or slide direction) and
+  which photos show the inside. B160L: Commons 19, 21, 85 and 90.
+- Every group adds draws. Put the insides in a separate file, loaded when the machine opens,
+  and keep the closed near version inside the bar below.
+
+`ss5` and `b160l` predate this: their covers are joined into `system`, and the body is solid.
 
 ## Test renders
 
@@ -46,10 +65,12 @@ Shrink textures for the browser with
 
 ## Output
 
-| File | Use | SPARCstation 5 |
-|---|---|---|
-| `<machine>.near.glb` | the machine in focus | 48 000 triangles, 30 draws, 2.9 MB with WebP textures |
-| `<machine>.far.glb` | everything further away | 462 triangles plus the 800 of the screen, 2 draws |
+| File | Use | SPARCstation 5 | HP Visualize B160L |
+|---|---|---|---|
+| `<machine>.near.glb` | the machine in focus | 47 822 triangles, 33 draws, 2.9 MB with WebP textures | 48 846 triangles, 26 draws, 3.2 MB |
+| `<machine>.far.glb` | everything further away | 462 triangles plus the 800 of the screen, 2 draws | 460 plus 800, 2 draws |
+
+The SPARCstation 5 is three draws over the bar below; merge its small materials when it is next baked.
 
 The Commodore 64 set (`c64.py`, `commodore.py`, `c64_art.py`: computer, 1702, 1541) comes to
 46 000 triangles in 24 draws. Two things there are worth copying: `commodore.swatch()` merges all
@@ -88,13 +109,19 @@ Use the Blender kit. 3D Builds is useful for trying a shape, not for the finishe
 - This Blender has no denoiser: with `use_denoising` on, bakes come out black.
 - Booleans with touching cutters delete the body; cut one at a time.
 - Metal and see-through ink bake to black in the far version; `flat_colour` handles both.
+- See-through prints shade the surface under their own ink and blur the text;
+  `_hide_prints` takes them out of the AO bake.
+- `fc-match` silently picks another font when Lato, Nimbus Sans or P052 is missing; look at
+  the artwork PNGs in `<outdir>/<machine>-art/` first on a new computer.
+- Clouds on large flat covers, seen from behind at a low angle, came from a too strong roughness
+  mottle (`art.grain`) and from AO sampling noise (`even_out`). Check that view on every machine.
 - `smart_project` can place islands outside the texture; pack them afterwards.
 
 ## Next machines: sizes found
 
 | Machine | Height x width x depth | Source |
 |---|---|---|
-| HP Visualize B160L (`hpuxvue`) | 116 x 445 x 452 mm | openpa.net, B132L/B160L/B180L page |
+| HP Visualize B160L (`hpuxvue`), modelled as `b160l` | 116 x 445 x 452 mm | openpa.net, B132L/B160L/B180L page |
 | SGI Indy (`irix`, `indyr4400`) | 3 x 16 x 14 in | SGI Indy guide 1994, archive.org; whole inches only |
 | SGI 20-inch monitor | 18.5 x 18.5 x 19.7 in | same guide |
 | SGI 17-inch monitor | 16.1 x 15.7 x 17.7 in | same guide |

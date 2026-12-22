@@ -5,7 +5,7 @@ import math
 import art
 import keyboard as kb
 
-GREY, INK = (120, 118, 114), (38, 38, 42)
+GREY, INK = (98, 96, 92), (38, 38, 42)
 NAVY, MAROON = (44, 48, 68), (92, 38, 48)
 CTRL = (50.0, 7.0, 154.0, 23.0)  # x, z, width, height of the control legends, mm
 REAR = (64.0, 63.8, 232.0, 8.6)  # centre x, z, width, height of the port legends
