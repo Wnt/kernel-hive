@@ -36,13 +36,10 @@ export const ASSEMBLIES_BY_TILE_2 = {
   // The three DEC minicomputers are RACK PLUS TERMINAL, not bare glass TTYs.
   // That is both historically right — a PDP-11 filled cabinets and you sat at a
   // VT in front of it — and forced: every exhibit needs a distinct hardware
-  // signature, `terminalA/B/C` are already taken by openvms, cbm8032 and
+  // signature, `terminalB/C` are already taken by cbm8032 and
   // pet2001, and three identical terminals would read as one exhibit cloned
   // three times. Each takes a different cabinet so they stay distinct from each
   // other too.
-  //
-  // openvms deliberately stays a bare terminal: it is x86 VMS on modern iron,
-  // with no rack to draw.
   pdp11: { kind: 'towerSetup', body: 'towerC', monitor: 'terminalA' },
   // The GT40 is really one cabinet — a PDP-11/05, a VT11 and the CRT above it —
   // so the tower stands in for that cabinet and the round CRT for the vector
@@ -77,11 +74,11 @@ export const ASSEMBLIES_BY_TILE_2 = {
   // been paired with (homeCrtA is otherwise only under the Amiga's separate
   // desktop case). No keyboard and no mouse: the keys are in the machine, and
   // the Dragon's only other port took a pair of analogue joysticks.
-  // The BBC Micro takes the Acorn wedge that riscos also uses, because it is
+  // The BBC Micro takes the Acorn wedge that armeval also uses, because it is
   // Acorn's own case language and the closest silhouette in the kit to a Model
   // B: a deep beige wedge with a full-travel keyboard in the chassis. The two
-  // stay distinct through the monitor — riscos pairs it with the boxy office
-  // crtA, this one with homeCrtE, the largest home CRT, which is what a
+  // stay distinct through the monitor — armeval pairs it with the boxy office
+  // crtE, this one with homeCrtE, the largest home CRT, which is what a
   // Microvitec Cub was next to a school BBC. No mouse: the Model B had no
   // pointing device and no port for one (its analogue port took joysticks).
   bbcmicro: {
@@ -139,7 +136,7 @@ export const ASSEMBLIES_BY_TILE_2 = {
   // separates them is the DESK: bbcmicro is the school machine with the largest
   // home set (a Microvitec Cub), and this one was a £4,500 developer's tool, so
   // it gets crtE, the boxy office monitor. That keeps the signature distinct
-  // from both Acorn siblings (riscos holds acornA3000|crtA and has a mouse) and
+  // from its Acorn sibling (bbcmicro holds acornA3000|homeCrtE) and
   // from every crtE user (hpuxvue pizzaBoxA, nextstep towerE). No keyboard and
   // no mouse for the same reason as bbcmicro: the keys are in the chassis and
   // the Model B had no pointing device or port for one.

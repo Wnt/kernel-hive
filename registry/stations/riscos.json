@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "riscos",
-  "era_year": 2022,
+  "era_year": 2024,
   "enabled": true,
   "build": {
     "rows": []
@@ -33,12 +33,12 @@
     "archetypeId": "beige-tower-crt",
     "transport": "showcase",
     "accentColor": "#4a7c3a",
-    "eraLabel": "2022 · RISC OS 5.30"
+    "eraLabel": "2024 · RISC OS 5.30"
   },
   "museum": {
     "id": "riscos",
     "displayName": "RISC OS 5.30",
-    "year": 2022,
+    "year": 2024,
     "lineage": "Acorn RISC OS",
     "arch": "ARM",
     "ramMB": 256,

@@ -23,6 +23,8 @@ Its command language, DCL, gave operators a consistent and scriptable vocabulary
 
 The DECwindows Motif desktop hosts several of the system's bundled applications at once. A DECterm terminal sits at the interactive `$` prompt of DCL, ready to accept commands. The FileView browser lists the contents of a system directory using OpenVMS file specifications. An analog Clock and a Calculator round out the classic accessory set. The distinctive window borders, scroll bars, and menu bars are the Motif look that defined professional Unix and VMS workstations of the era.
 
+The copy running here is V9.2-3, released in November 2024. The machine chosen to represent it is the **HPE ProLiant DL380 Gen9**, a rack server from 2014 in the DL380 line that VMS Software targeted with its x86-64 port, shown with a flat-panel display. The station does not emulate that server: OpenVMS runs in a generic x86-64 virtual machine, and a second small virtual machine supplies the screen its windows are drawn on.
+
 ## Legacy
 
 The ideas VMS refined — clustering for availability, integrated security, and an operating system engineered for uninterrupted service — shaped expectations for serious computing far beyond Digital's own machines; several of its architects went on to lead the design of Windows NT — the system this museum exhibits in its own NT 3.51 and NT 4.0 cases. That the same system now runs on ordinary x86-64 hardware, still speaking DCL and still drawing its DECwindows desktop, is a rare case of an operating system reaching its fifth processor architecture while keeping faith with the design it was given in 1977.
