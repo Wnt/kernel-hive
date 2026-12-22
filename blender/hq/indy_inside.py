@@ -11,8 +11,10 @@ ESTIMATED every height above the chassis floor, the ribbon's path, solder sides 
 import math
 
 import geo
+import indy_inside_art
 import indy_layout as lay
 import pipeline as pl
+from openable import Part, move
 import sgi
 import sgi_rear
 
@@ -489,3 +491,46 @@ def parts(a, arts):
     for i in range(1, 9):
         out[f"ram_{i}"] = simm(m, arts, i)
     return out
+
+
+STEPS = (
+    ("Salpa auki ja kuori eteenpäin", "Release the latch, slide the cover forward"),
+    ("Kuori pois", "Lift the cover off"),
+    ("Ylempi levykehikko", "Upper drive bracket"),
+    ("SCSI- ja virtakaapeli", "SCSI and power cable"),
+    ("Kiintolevy", "Hard disk"),
+    ("Alempi levykehikko", "Lower drive bracket"),
+    ("Suoritinkortti", "CPU module"),
+    ("Muistikammat", "Memory modules"),
+    ("Näytönohjain", "Graphics board"),
+    ("Virtalähde", "Power supply"),
+    ("Emolevy", "Main board"),
+)
+BIG = ("panel_lid", "base", "psu", "mainboard", "card_graphics")
+
+
+def motions(moves):
+    """Moves of one step follow each other."""
+    out = []
+    for step in sorted({s for s, _ in moves}):
+        run = [by for s, by in moves if s == step]
+        far = [max(math.dist(by, (0, 0, 0)), 40) for by in run]
+        t = 0.0
+        for by, d in zip(run, far, strict=True):
+            out.append(move(step, by, (round(t, 3), round(t + d / sum(far), 3))))
+            t += d / sum(far)
+    return out
+
+
+def indy_open_art(a):
+    return indy_inside_art.artwork(a)
+
+
+def indy_open(a, arts):
+    made = []
+    for name, objs in parts(a, arts).items():
+        fi, en, note, moves = INFO[name]
+        size = 2048 if name in BIG else 256 if name.startswith("ram") else 1024
+        made.append(Part(name, fi, en, objs, motions(moves), ao=(size, size), note=note or ""))
+    return {"parts": made, "steps": STEPS, "at": (-60, 95, 0),
+            "replaces": ["system", "monitor", "keyboard", "mouse", "cables"]}  # fmt: skip

@@ -34,25 +34,86 @@ These models are **not wired into the hall**: they are judged in a separate view
 - Order that works: outer shells and front, `--quick` render, compare with the photo, then
   controls, legends, rear, cables. About 28 materials in five groups fits the 30 draws.
 
+## Machines that open
+
+`build.py --open <machine>` writes `<machine>.open.glb`: the whole unit that opens, with walls
+and insides, as separate named parts. `view/exploder.js` plays it. The closed near and far files
+stay as they are; a page loads the open file on the first "open" and then hides the near groups
+listed in `replaces`. First example: `c64_inside.py`, 26 parts.
+
+Model the closed machine so that this can be added later:
+
+- Every real moulding or sheet is an object of its own. Keep what comes off (lid, bezel, side
+  covers) in separate lists; do not fuse it with the chassis by a boolean. In near they may
+  share a group, because each group costs draws.
+- Build a shell with a function that takes an inset, so the hollow is the same shape again:
+  2.5 mm for plastic, 1.0 mm for sheet metal (`c64.shell(wall=...)`). Cut the hollow before
+  ribs, posts and other small features; then the openings go through the wall by themselves.
+- What only hides the emptiness (black back plates, cores) goes into a list of its own, named
+  `fill_<what>`, and is left out of the open version.
+- Drives, cards and connector panels get functions of their own around their own origin.
+
+The open version is a dict from a function registered in `OPENS` in `build.py`:
+
+| key | contents |
+|---|---|
+| `parts` | list of `openable.Part`: id, Finnish and English name, objects, motions, parent, AO size, note |
+| `steps` | (Finnish, English) name of each step |
+| `replaces` | near groups to hide while the open version shows |
+| `at` | mm, where the unit stands on the desk |
+| `cables` | optional loose wires between two parts, drawn by the player (`openable.end`) |
+| `motions` | optional motions of the whole unit |
+
+- Ids: `panel_<what>` for outer parts that come off; else `mainboard`, `shield`, `psu`, `fan`,
+  `keyboard`, `ic_cpu`, `ram_1`, `connector_<x>`, `cable_<x>`, `screws_<x>`. Underscores only.
+- Motions: `move(step, (x, y, z))` in mm and `hinge(step, point, axis, degrees)`, in model axes;
+  `span=(from, to)` uses a part of the step. The exporter turns them into glTF axes in the
+  node's `hq` extra. Motions add up, so a lid that swings open in step 2 can swing back in 3.
+- A part moves with its `parent`, on top of its own motions: chips and cans hang on the board.
+- Order: screws or latches, lid, large units, shields, main board, chips last. Lift the unit
+  first if screws leave downwards. Nothing may pass through anything else; reassembly is the
+  same timeline backwards.
+- AO: give a size only to large parts, and name in `mates` the parts that may shade it. All
+  others are hidden in its bake, or their shadows stay behind when they move.
+- Small electronics come from `bits.Kit`: chips, sockets, resistors, capacitors, screws and
+  leads in one mesh and one material, coloured from an atlas. A board of 150 parts is one draw.
+  Name such objects `bits_...`; they skip the bevel shading that would cost triangles.
+- The board itself is a picture drawn in the art stage in the pixel frame of a straight photo
+  from above, from the same table of places that positions the parts.
+- Target: under 120 000 triangles and 80 draws, 4 MB with WebP.
+- Mark inner sizes MEASURED, SCALED or ESTIMATED like the outer ones, and say in the docstring
+  which photos show the inside. B160L: Commons 19, 21, 85 and 90.
+
+`ss5` and `b160l` predate this: their covers are joined into `system`, and the body is solid.
+
 ## Test renders
 
 `blender/hq/view/shot.cjs` renders GLBs with the light of the comparison page. In a scratch
-directory: `npm i three@0.185.1 esbuild playwright`, copy both files of `view/` there,
+directory: `npm i three@0.185.1 esbuild playwright`, copy the files of `view/` there,
 `npx esbuild shot.js --bundle --outfile=b.js`, then `node shot.cjs jobs.json`
 (`CHROME=<path>` picks a browser). A job, in metres with +y up and +z to the front:
 
     [{"out": "/abs/a.png", "w": 1500, "h": 1200, "cam": [0.55, 1, 1.35], "at": [0, 0.22, 0],
       "fov": 30, "models": [{"url": "/abs/ss5.near.glb", "screen": "/abs/desktop.png"}]}]
 
+For an open file add `"t": 2` to the model (steps done, fractions allowed) and, to see some parts
+only, `"only": ["mainboard", "ic_cpu"]`.
+
 Shrink textures for the browser with
 `npx @gltf-transform/cli webp in.glb out.glb --quality 90`.
 
 ## Output
 
-| File | Use | SPARCstation 5 |
-|---|---|---|
-| `<machine>.near.glb` | the machine in focus | 48 000 triangles, 30 draws, 2.9 MB with WebP textures |
-| `<machine>.far.glb` | everything further away | 462 triangles plus the 800 of the screen, 2 draws |
+| File | Use | SPARCstation 5 | HP Visualize B160L |
+|---|---|---|---|
+| `<machine>.near.glb` | the machine in focus | 47 822 triangles, 33 draws, 2.9 MB with WebP textures | 48 846 triangles, 26 draws, 3.2 MB |
+| `<machine>.far.glb` | everything further away | 462 triangles plus the 800 of the screen, 2 draws | 460 plus 800, 2 draws |
+
+The SPARCstation 5 is three draws over the bar below; merge its small materials when it is next baked.
+
+The Commodore 64 set (`c64.py`, `commodore.py`, `c64_art.py`: computer, 1702, 1541) comes to
+46 000 triangles in 24 draws. Two things there are worth copying: `commodore.swatch()` merges all
+plain-coloured small parts into one material, and `HQ_PYTHON` names the Python that has Pillow.
 
 The `screen` mesh is exactly the picture area, curved like the tube, with 0..1 UVs in
 `TEXCOORD_0`, so a live texture goes straight on it. `tube_edge` is the unlit glass round it.
@@ -101,13 +162,15 @@ Use the Blender kit. 3D Builds is useful for trying a shape, not for the finishe
   compare with a second direction before narrowing the part.
 - `fc-match` silently picks another font when Lato, Nimbus Sans or P052 is missing; look at
   the artwork PNGs in `<outdir>/<machine>-art/` first on a new computer.
+- Clouds on large flat covers, seen from behind at a low angle, came from a too strong roughness
+  mottle (`art.grain`) and from AO sampling noise (`even_out`). Check that view on every machine.
 - `smart_project` can place islands outside the texture; pack them afterwards.
 
 ## Next machines: sizes found
 
 | Machine | Height x width x depth | Source |
 |---|---|---|
-| HP Visualize B160L (`hpuxvue`), modelled as `b160l`, final bake pending | 116 x 445 x 452 mm | openpa.net, B132L/B160L/B180L page |
+| HP Visualize B160L (`hpuxvue`), modelled as `b160l` | 116 x 445 x 452 mm | openpa.net, B132L/B160L/B180L page |
 | Macintosh 128K (`macsys1`), modelled as `mac128k` | 345 x 244 x 277 mm | everymac.com, Mac 128K specification |
 | Macintosh keyboard M0110 | 57 x 337 x 171 mm with its cord socket | Computer History Museum, 102672987 |
 | Macintosh mouse M0100 | 97 x 62 x 37 mm | Museums Victoria, item 1223787 |

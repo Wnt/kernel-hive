@@ -198,14 +198,32 @@ def _bake_target(ob, img):
 
 
 def soften(img, w, h):
-    """3x3 blur (the bake margin is wider) to take the sampling grain out."""
+    """3x3 blur (the bake margin is wider), then `even_out`, to take the sampling grain out."""
     import numpy as np
 
     a = np.array(img.pixels[:], dtype="f4").reshape(h, w, 4)
     b = sum(np.roll(a, (i, j), (0, 1)) for i in (-1, 0, 1) for j in (-1, 0, 1)) / 9
     b[..., :3] = b[..., :3] ** 0.85
     b[..., 3] = 1
-    img.pixels = b.ravel().tolist()
+    img.pixels = even_out(b).ravel().tolist()
+
+
+def even_out(b, r=4, step=0.055):
+    """Average each texel with near neighbours of about its own value: clears the cloudy
+    sampling noise off flat covers and leaves contact shadows sharp."""
+    import numpy as np
+
+    v = b[..., 0]
+    total, count = np.zeros_like(v), np.zeros_like(v)
+    for i in range(-r, r + 1):
+        for j in range(-r, r + 1):
+            n = np.roll(v, (i, j), (0, 1))
+            near = np.abs(n - v) <= step
+            total += np.where(near, n, 0)
+            count += near
+    out = b.copy()
+    out[..., :3] = (total / count)[..., None]
+    return out
 
 
 def bake_ao(ob, path, size=(1024, 1024), samples=40, distance=90.0):
