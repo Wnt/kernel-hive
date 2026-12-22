@@ -74,7 +74,12 @@ def _dash_arrow(way):
 
 
 def _bar(d, x, y, s, ink):
-    d.line((x + s * 0.04, y, x, y + s), fill=ink, width=max(1, round(s * 0.11)))
+    """Drawn, not typed: in the slanted font the backslash stands upright and the pair reads as two bars."""
+    d.line((x + s * 0.05, y, x, y + s), fill=ink, width=max(1, round(s * 0.11)))
+
+
+def _backslash(d, x, y, s, ink):
+    d.line((x, y, x + s * 0.55, y + s), fill=ink, width=max(1, round(s * 0.12)))
 
 
 def _fwd_delete(d, x, y, s, ink):
@@ -115,7 +120,7 @@ def keys():
     nums = "~` !1 @2 #3 $4 %5 ^6 &7 *8 (9 )0 \u2014- +=".split()
     add(0, 1, [*[(1, two(c[0], c[1])) for c in nums], (2, word("delete"))], row=1)
     qwe = [(1, let(c)) for c in "QWERTYUIOP"]
-    add(0, 2, [(1.5, word("tab")), *qwe, (1, two("{", "[")), (1, two("}", "]")), (1.5, [("fn", 2.6, 1.6, 3.6, _bar), (t, 1.7, 12.0, 3.9, "\\")])], row=2)
+    add(0, 2, [(1.5, word("tab")), *qwe, (1, two("{", "[")), (1, two("}", "]")), (1.5, [("fn", 2.6, 1.6, 3.6, _bar), ("fn", 2.5, 8.6, 3.2, _backslash)])], row=2)
     asd = [(1, let(c)) for c in "ASDFGHJKL"]
     add(0, 3, [(1.5, word("caps lock")), (0.25, None), *asd, (1, two(":", ";")), (1, two('"', "'")), (2.25, word("return"))], row=3)
     zxc = [(1, let(c)) for c in "ZXCVBNM"]
@@ -167,10 +172,11 @@ def ramp(a):
 
 def _marks(k=26):
     """Approval marks below the lens of the mouse (no serial number)."""
-    im = art.Image.new("RGBA", (30 * k, 17 * k), (214, 218, 222, 0))
+    im = art.Image.new("RGBA", (34 * k, 13 * k), (214, 218, 222, 0))
     ink = (214, 218, 222)
 
     def t(s, x, y, h, spec="Nimbus Sans:bold"):
+        x += 1.5
         im.alpha_composite(art.text(s, spec, round(h * k), ink, 0), (round(x * k), round(y * k)))
 
     t("FC", 9.4, 0.4, 5.4)
@@ -178,8 +184,27 @@ def _marks(k=26):
     t("with FCC standards", 17, 2.7, 1.5)
     t("FOR HOME OR OFFICE USE", 9.4, 5.0, 1.4)
     t("CE", 3.5, 7.2, 5.6)
-    t("Assembled in Malaysia", 6.8, 12.6, 1.9)
-    t("Model M5769", 10.2, 14.8, 1.9)
+    return im
+
+
+def _curved(s, low, h=1.75, k=24):
+    """Line of print bent along the round end of the mouse's underside, 38 x 14 mm; `low` for the lower end."""
+    im = art.Image.new("RGBA", (38 * k, 14 * k), (200, 204, 208, 0))
+    a, b = 15.6, 15.6  # radii of the path
+    glyph = [art.text(c, "Nimbus Sans", round(h * k), (200, 204, 208), 2) if c != " " else None for c in s]
+    step = [(g.width - 4) / k + 0.12 if g else h * 0.3 for g in glyph]
+    at = -sum(step) / 2
+    base = art.text("Mg", "Nimbus Sans", round(h * k), (200, 204, 208), 2).height
+    for g, w in zip(glyph, step, strict=True):
+        q = (at + w / 2) / a
+        at += w
+        if g is None:
+            continue
+        cell = art.Image.new("RGBA", (base * 2, base * 2), (200, 204, 208, 0))
+        cell.alpha_composite(g, (base - g.width // 2, base - base // 2))
+        cell = cell.rotate(math.degrees(q) * (1 if low else -1), resample=art.Image.BICUBIC)
+        x, y = 19 + a * math.sin(q), (b * math.cos(q) - 3.6) if low else (17.6 - b * math.cos(q))
+        im.alpha_composite(cell, (round(x * k - cell.width / 2), round(y * k - cell.height / 2)))
     return im
 
 
@@ -215,6 +240,8 @@ def prints(put):
         im.putalpha(apple_art.apple_mask(n))
         put(name, im)
     put("pro_marks", _marks())
+    put("pro_low", _curved("Assembled in Malaysia Model M5769", True))
+    put("pro_top", _curved("Designed by Apple in California", False))
     put("pro_kl", _kprint("l"))
     put("pro_kr", _kprint("r"))
     put("pro_kname", art.text("Pro Keyboard", SERIF, 90, (170, 173, 176), squeeze=0.86))
@@ -284,8 +311,8 @@ def keyboard(m, arts):
         a, b = sorted((s * 150, s * 181))
         parts.append(glaze(geo.cylinder("k_barend", 5.6, a, b, "x", m["clear"], (by, 9.4), 14), 0.35, 0.8, 200))
         a, b = sorted((s * 152, s * 182.5))
-        parts.append(geo.cylinder("k_hub", 4.0, a, b, "x", m["k_white"], (by, 9.4), 10))
-        parts.append(geo.cylinder("k_screw", 2.6, 12.6, 15.2, "z", m["k_silver"], (s * 160, ny + 7.5), 12))
+        parts.append(geo.cylinder("k_hub", 4.0, a, b, "x", m.get("bright", m["k_white"]), (by, 9.4), 10))
+        parts.append(geo.cylinder("k_screw", 2.6, 12.6, 15.2, "z", m.get("bright", m["k_silver"]), (s * 160, ny + 7.5), 12))
         parts.append(geo.cylinder("k_hex", 1.0, 15.1, 15.3, "z", m["k_dark"], (s * 160, ny + 7.5), 6))
         px = s * 171.0  # USB socket in the flank of the neck
         parts.append(geo.box("k_usb", (4, 13.4, 6.0), (px, ny + 8.9, 6.4), m["steel"], 0.5, 1))
@@ -301,11 +328,18 @@ def keyboard(m, arts):
         parts.append(geo.box("k_blank", (BLANK * u - 0.9, u - 1.2, 7), (cx, KY - u / 2, 9.2), m["k_dark"], 0.8, 1))
     parts.append(geo.box("k_blank", (0.25 * u + 2.6, u - 1.4, 5), (KX + 1.56 * u, KY - 3.5 * u, 9.2), m["k_dark"], 0.8, 1))
     dn = ((-1, 0, 0), (0, 1, 0))  # the underside, read with the cord away from you
-    parts.append(_mark(m, arts, "pro_blue", 34, (0, -12, 1.3), *dn))
-    for i in range(6):  # long clear ribs, the feet of the pan
-        rib = geo.box("k_rib", (7, 56, 1.6), (-187 + 74.8 * i, -14, 0), m["clear"], 0.7, 1)
-        parts.append(glaze(rib, 0.25, 0.7, 300))
-    parts.append(geo.box("k_step", (300, 37, 2.4), (0, 54.5, 0.6), m["k_white"], 0.6, 1))
+    parts.append(_mark(m, arts, "pro_blue", 34, (0, 0, 1.3), *dn))
+    for i in range(6):  # long clear feet of the pan: raised rims with round ends, 80 mm apart
+        o, q = geo.rrect(8, 74, 3.95, 3), geo.rrect(4.6, 70.6, 2.25, 3)
+        rib = geo.loft("k_rib", [geo.xy([(-200 + 80 * i + x, y + 1) for x, y in p], z) for p, z in ((o, 1.4), (o, 0.1), (q, 0.1), (q, 1.35))], m["clear"], False, True)
+        parts.append(glaze(rib, 0.45, 0.97, 60))
+    parts.append(geo.box("k_ledge", (440, 0.9, 0.5), (0, -36.5, 1.2), m["k_silver"], 0))  # step across the pan, near the user
+    for s in (-1, 1):
+        parts.append(geo.prism("k_slot", geo.rrect(15, 4.4, 2.1, 2, s * 165, -45), "z", 1.0, 1.3, m["k_silver"]))
+        parts.append(geo.prism("k_pan", [(s * 200 + 2.2 * math.cos(math.pi * i / 4), 15 + 2.2 * math.sin(math.pi * i / 4)) for i in range(8)], "z", 1.0, 1.2, m["k_dark"]))
+    parts.append(geo.box("k_step", (300, 37, 2.4), (0, 54.5, 0.6), m["k_silver"], 0.6, 1))
+    for s in (-1, 1):
+        parts.append(geo.box("k_under", (20, 24, 0.1), (s * 160.6, ny + 1, 5.8), m.get("bright", m["k_white"]), 0))
     parts.append(geo.prism("k_tray", geo.rrect(182, 15, 7.4, 4, 0, 51), "z", 0.3, 0.7, m["k_label"]))
     parts.append(geo.box("k_plate2", (44, 5, 0.3), (0, 45.6, 0.1), m["k_silver"], 0))
     parts += [_mark(m, arts, "pro_grey", 5.0, (0, 56.2, 0.24), *dn), _mark(m, arts, "pro_kname", 3.0, (0, 51.6, 0.24), *dn)]
@@ -318,15 +352,13 @@ ML, MW = 111.0, 62.0
 MOUSE_CORD = (0.0, ML / 2 + 1.0, 9.5)
 
 
-def _oval(w, ln, z, n=34, p=2.45):
-    """Plan of the mouse: a rounded ellipse."""
-    out = []
-    for i in range(n):
-        c, s = math.cos(2 * math.pi * i / n), math.sin(2 * math.pi * i / n)
-        x = math.copysign(abs(c) ** (2 / 2.2), c) * w / 2
-        y = math.copysign(abs(s) ** (2 / p), s) * ln / 2
-        out.append(geo.Vector((x, y, z)))
-    return out
+def _oval(w, ln, z, n=34):
+    """Plan of the mouse: nearly straight, parallel sides between two round ends, measured from straight above."""
+    k = n // 2 - 1
+    s, r = 0.2 * ln, 0.3 * ln  # half of the straight run, height of an end
+    end = [(w / 2 * math.cos(math.pi * i / (k - 1)), s + r * max(0.0, math.sin(math.pi * i / (k - 1))) ** (2 / 2.15)) for i in range(k)]
+    out = [*end, (-w / 2 * 1.012, 0.0), *[(-x, -y) for x, y in end], (w / 2 * 1.012, 0.0)]
+    return [geo.Vector((x, y, z)) for x, y in out]
 
 
 def _egg(foot, w, ln, zw, h, rings=8):
@@ -367,8 +399,9 @@ def mouse(m, arts):
     parts.append(geo.cylinder("m_lens", 9.5, 0.7, 1.0, "z", m["k_label"], (0, 4), 20))
     parts.append(geo.box("m_eye", (5.5, 13, 0.4), (0, 4, 0.4), m["k_dark"], 0.2, 1))
     dn = ((-1, 0, 0), (0, 1, 0))  # read with the cord away from you
-    parts += [_mark(m, arts, "pro_white", 8.6, (0, 33, 1.3), *dn), _mark(m, arts, "pro_mname", 4.4, (0, 25, 1.3), *dn)]
-    parts.append(_mark(m, arts, "pro_marks", 17, (0, -26, 1.3), *dn))
+    parts += [_mark(m, arts, "pro_white", 8.0, (0, 31.5, 1.3), *dn), _mark(m, arts, "pro_mname", 4.4, (0, 25, 1.3), *dn)]
+    parts.append(_mark(m, arts, "pro_marks", 13, (0, -24, 1.3), *dn))
+    parts += [_mark(m, arts, "pro_low", 14, (0, -34.2, 1.32), *dn), _mark(m, arts, "pro_top", 14, (0, 35.4, 1.32), *dn)]
     parts.append(_mark(m, arts, "pro_white", 11.5, (0, -11, 28.35), (1, 0, 0), (0, 1, 0)))
     parts.append(geo.cylinder("m_relief", 2.6, ML / 2 - 6, ML / 2 + 1.5, "y", m["k_cord"], (0, 9.5), 10))
     return parts

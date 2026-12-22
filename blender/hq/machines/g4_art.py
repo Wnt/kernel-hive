@@ -138,12 +138,14 @@ def firewire(s, ink):
     c, r, w, f = s * 0.42, s * 0.13, max(2, round(s * 0.055)), (*ink, 255)
     d.ellipse((c - r, c + s * 0.06 - r, c + r, c + s * 0.06 + r), outline=f, width=w)
     e, g = c + r * 0.66, c + s * 0.06 - r * 0.66
-    d.line((e, g, s * 0.8, s * 0.16), fill=f, width=w)
-    d.rectangle((s * 0.72, s * 0.08, s * 0.88, s * 0.24), fill=f)
-    d.ellipse((s * 0.08, s * 0.12, s * 0.22, s * 0.26), fill=f)
-    d.line((s * 0.15, s * 0.19, c - r * 0.66, g), fill=f, width=w)
-    d.line((c, c + s * 0.06 + r * 0.8, c, s * 0.86), fill=f, width=w)
-    d.line((c - s * 0.09, s * 0.86, c + s * 0.09, s * 0.86), fill=f, width=w)
+    cy = c + s * 0.06
+    for ang, marks in ((-45, (0.24, 0.34)), (-135, (0.24, 0.34, 0.44)), (90, (0.24, 0.34, 0.44))):  # each arm is a row of dashes
+        ux, uy = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+        for k in marks:
+            x, y, b = c + ux * k * s, cy + uy * k * s, s * 0.075
+            d.line((x - uy * b, y + ux * b, x + uy * b, y - ux * b), fill=f, width=w)
+    x, y, b = c + 0.47 * s * 0.707, cy - 0.47 * s * 0.707, s * 0.105
+    d.polygon([(x, y - b), (x + b, y), (x, y + b), (x - b, y)], fill=f)
     return im
 
 
@@ -254,11 +256,12 @@ def io_print(k=13):
     return im.convert("RGB")
 
 
-def label(k=14):
+def label(k=12):
     """White configuration label. The two bar codes are neutral; no serial number, no Ethernet address."""
     w, h = 63.0, 21.0
-    im = art.Image.new("RGBA", (round(w * k), round(h * k)), (228, 229, 226, 255))
+    im = art.Image.new("RGBA", (round(w * k), round(h * k)), (228, 229, 226, 0))
     d = art.ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, im.width - 1, im.height - 1), 1.9 * k, fill=(228, 229, 226, 255))
     ink = (28, 30, 34)
 
     def t(s, x, y, size=3.0):
@@ -276,7 +279,7 @@ def label(k=14):
             x += b + (0.22, 0.44)[seed >> 18 & 1]
     t("400 MHz/1M CACHE/DVD-V", 5.8, 13.4)
     t("64MB SDRAM/HD 20G/56K MDM", 5.8, 16.8)
-    return im.convert("RGB")
+    return im
 
 
 def under(k=5):
@@ -339,7 +342,7 @@ def vga_face(k=30):
     for z, s in ((2.05, 0), (0, -1.1), (-2.05, 0)):
         for i in range(5):
             x, y = (w / 2 + (i - 2) * 2.29 + s) * k, (h / 2 - z) * k
-            for r, c in ((0.9, (226, 146, 96)), (0.52, (10, 8, 8))):
+            for r, c in ((0.8, (138, 88, 60)), (0.62, (9, 8, 8))):
                 d.ellipse((x - r * k, y - r * k, x + r * k, y + r * k), fill=c)
     return im
 
@@ -366,8 +369,8 @@ def adc_face(k=26):
 
 def artwork(a):
     out = {}
-    at = art.Atlas(4096, 2560, bg=(110, 116, 122, 255), pad=6)
-    dt = art.Atlas(2048, 2560, pad=6)
+    at = art.Atlas(4096, 2720, bg=(110, 116, 122, 255), pad=6)
+    dt = art.Atlas(2048, 2816, pad=6)
 
     def put(name, pic, atlas=dt):
         out[name] = (atlas.add(pic), pic.width / pic.height)
@@ -388,7 +391,7 @@ def artwork(a):
     for n, a0, a1 in spans:
         out[n] = ((u0, v1 - (v1 - v0) * a1, u1, v1 - (v1 - v0) * a0), 1.0)
     put("speaker", speaker(), at)
-    put("label", label(), at)
+    put("label", label())
     put("de15", vga_face(), at)
     put("adc", adc_face(), at)
     sd.sheets(lambda n, p: put(n, p, at))
