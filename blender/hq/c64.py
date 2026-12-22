@@ -27,6 +27,7 @@ except ImportError:
 U = 19.05
 W, FRONT, REAR, PART = 404.0, -103.0, 103.0, 28.0
 SLOPE, REARSLOPE = 8.6, 3.0
+WALL = 2.5  # ESTIMATED, in line with the edges seen in "C64 open.jpg"
 GAP, CORNER = 0.3, 4.5  # half the parting line, vertical corner radius
 BREAK = 62.0  # where the key slope meets the flatter ribbed strip
 TOP_ROW = 31.5  # y of the upper edge of the number row
@@ -172,7 +173,9 @@ def spacebar(m, blank):
     rows = []
     for n, (x, i) in enumerate(ends):
         s = -1 if n < 3 else 1
-        rows.append([Vector((x - s * max(0, z - SKIRT) * 0.27, yc + y * (1 - i / 9), z - i * (z > 0))) for y, z in prof])
+        rows.append(
+            [Vector((x - s * max(0, z - SKIRT) * 0.27, yc + y * (1 - i / 9), z - i * (z > 0))) for y, z in prof]
+        )
     ob = geo.loft("space", rows, m["key"])
     bm = bmesh.new()  # its underside would share the top's place in the planar AO map
     bm.from_mesh(ob.data)
@@ -191,17 +194,22 @@ def spacebar(m, blank):
 
 def arc(cx, cy, r, a0, a1, n):
     return [
-        (cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cy + r * math.sin(math.radians(a0 + (a1 - a0) * i / n)))
+        (
+            cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)),
+            cy + r * math.sin(math.radians(a0 + (a1 - a0) * i / n)),
+        )
         for i in range(n + 1)
     ]
 
 
-def shell(name, prof, mat, flat_z, r, draft):
+def shell(name, prof, mat, flat_z, r, draft, wall=0.0, over=0.0):
     """Side profile run across the width; the flanks round over by r except at flat_z,
-    the parting line, and lean by draft(z)."""
+    the parting line, and lean by draft(z). With `wall` it is the hollow of that shell,
+    running past the parting line by `over`."""
     n = len(prof)
 
     def inset(d):
+        d += wall
         out = []
         for i, p in enumerate(prof):
             a, b = Vector(prof[i - 1]), Vector(prof[(i + 1) % n])
@@ -209,7 +217,7 @@ def shell(name, prof, mat, flat_z, r, draft):
             ea, eb = (q - a).normalized(), (b - q).normalized()
             na, nb = Vector((ea.y, -ea.x)), Vector((eb.y, -eb.x))
             if abs(p[1] - flat_z) < 0.01:
-                out.append((p[0] - d * (1 if p[0] > 0 else -1), p[1]))
+                out.append((p[0] - d * (1 if p[0] > 0 else -1), p[1] + over))
                 continue
             v = na + nb
             v = v / max(v.dot(na), 0.4)
@@ -219,7 +227,7 @@ def shell(name, prof, mat, flat_z, r, draft):
 
     rows = []
     for i, adv in geo.edge_arc(r, 4):
-        rows.append((W / 2 - adv, inset(i)))
+        rows.append((W / 2 - wall - adv, inset(i)))
     rows = [(-x, p) for x, p in rows] + list(reversed(rows))
     loops = [[Vector((x * draft(z), y, z)) for y, z in p] for x, p in rows]
     return geo.loft(name, loops, mat)
@@ -242,9 +250,18 @@ def lower_profile():
     return p
 
 
-def case(m):
-    up = shell("upper", upper_profile(), m["case"], PART + GAP, CORNER, lambda z: 1 - (z - PART) * 0.00036)
-    low = shell("lower", lower_profile(), m["case"], PART - GAP, CORNER, lambda z: 1 - (PART - z) * 0.0006)
+def case(m, hollow=False):
+    kinds = (("upper", upper_profile(), PART + GAP, lambda z: 1 - (z - PART) * 0.00036, -6),
+             ("lower", lower_profile(), PART - GAP, lambda z: 1 - (PART - z) * 0.0006, 6))  # fmt: skip
+    up, low = (shell(n, p, m["case"], z, CORNER, lean) for n, p, z, lean, _ in kinds)
+    if hollow:
+        for ob, (_, p, z, lean, over) in zip((up, low), kinds, strict=True):
+            geo.cut(ob, [shell("in", p, None, z, CORNER, lean, WALL, over)], m["case"])
+        lip = [geo.xy(geo.rrect(W - 2 * WALL - d, REAR - FRONT - 1.2 - 2 * WALL - d, 3, 3), z)
+               for d, z in ((0.4, PART - 4), (0.4, PART + 2.4), (3.2, PART + 2.4), (3.2, PART - 4))]  # fmt: skip
+        lip = geo.loft("lip", lip, m["case"], closed=True)
+        cbm.paint(lip, m["groove"], lambda f: abs(f.normal.z) < 0.5 and f.normal.dot(f.center) > 0)
+        return up, low, lip
     cbm.paint(low, m["seam"], lambda f: f.normal.z > 0.9 and f.center.z > PART - 1)
     core = geo.prism("core", geo.rrect(W - 1.6, REAR - FRONT - 2.2, 3, 3), "z", PART - 2.5, PART + 2.5, m["seam"])
     return up, low, core
@@ -256,14 +273,14 @@ def tilted(ob, y=TOP_ROW):
     return ob
 
 
-def ribs(up, m):
+def ribs(up, m, end=5.2):
     """Six grooves over the full width that run a little way down both flanks."""
     x, tools = W / 2, []
     for i in range(6):
         y = 68.3 + i * 3.45
         z = ztop(y)
-        pts = [(-x - 2, z + 4), (-x - 2, z - 9), (-x + 5.2, z - 9), (-x + 5.2, z - 1.5), (x - 5.2, z - 1.5),
-               (x - 5.2, z - 9), (x + 2, z - 9), (x + 2, z + 4)]  # fmt: skip
+        pts = [(-x - 2, z + 4), (-x - 2, z - 9), (-x + end, z - 9), (-x + end, z - 1.5), (x - end, z - 1.5),
+               (x - end, z - 9), (x + 2, z - 9), (x + 2, z + 4)]  # fmt: skip
         tools.append(geo.prism("rib", pts, "y", y - 0.72, y + 0.72, None))
     geo.cut(up, tools, m["groove"])
     vents = []
@@ -301,10 +318,12 @@ def planar_uv(ob, rect, cx, cy, w, h):
         lay.data[lp.index].uv = (u0 + (u1 - u0) * s, v0 + (v1 - v0) * t)
 
 
-def computer(m, arts):
-    up, low, core = case(m)
-    parts = [up, low, core]
-    parts += ribs(up, m)
+def computer(m, arts, hollow=False):
+    """Lists of objects: lid, base, side and rear connectors, and `fill`, which only the
+    closed model needs. `hollow` gives the shells walls, for the model that opens."""
+    up, low, core = case(m, hollow)
+    parts = [up]
+    parts += ribs(up, m, 1.9 if hollow else 5.2)
     # key wells: one stepped outline for the main block, one slot for the function keys
     r, g = [-i * U for i in range(6)], 0.9
     a0, b0, a1, b1 = XA - g, XB - g, XA + 16 * U + g, XB + 16 * U + g
@@ -329,12 +348,13 @@ def computer(m, arts):
     dome = [geo.xy([(x + q * math.cos(2 * math.pi * i / 20), y + q * math.sin(2 * math.pi * i / 20)) for i in range(20)],
                    ztop(y) + 1.5 + z) for q, z in ((2.6, 0), (2.6, 1.3), (2.3, 2.3), (1.6, 3.1), (0.6, 3.5))]  # fmt: skip
     parts.append(geo.loft("led", dome, m["led"]))
-    parts += side_ports(m, arts, up, low, core)
-    parts += rear_ports(m, up, low, core)
+    side = side_ports(m, arts, up, low, core)
+    base, rear, fill = rear_ports(m, up, low, core)
+    base += [low, core]
     for sx in (-1, 1):
         for sy in (-1, 1):
-            parts.append(geo.cylinder("foot", 6.5, 0, 5, "z", m["dark"], (sx * 172, sy * 76 + 2), 18, 0.8))
-    return parts
+            base.append(geo.cylinder("foot", 6.5, 0, 5, "z", m["dark"], (sx * 172, sy * 76 + 2), 18, 0.8))
+    return {"lid": parts, "base": base, "side": side, "rear": rear, "fill": fill}
 
 
 def keys(m, arts):
@@ -349,7 +369,7 @@ def cut_both(up, low, make, inner):
 
 def side_ports(m, arts, up, low, core):
     """Right flank: two joystick ports, mains switch and power DIN in one black recess."""
-    y0, y1, z0, z1 = -13.0, 88.0, 8.0, 32.5
+    y0, y1, z0, z1 = -16.3, 84.0, 8.2, 31.2
     x = W / 2
     cy, cz, w, h = (y0 + y1) / 2, (z0 + z1) / 2, y1 - y0, z1 - z0
 
@@ -366,43 +386,31 @@ def side_ports(m, arts, up, low, core):
         rect, asp = arts[s]
         p.append(geo.decal("d", hh * asp, hh, (xf + 0.08, y, z), (0, 1, 0), (0, 0, 1), m["decal"], rect))
 
-    for i, y in enumerate((4.0, 36.0)):
-        out = [geo.yz([(y + q * (a if b > 0 else a * 0.86), 17 + q * b) for a, b in geo.rrect(18.5, 10.5, 2.2, 3)], xx)
-               for q, xx in ((1.0, xf - 1), (1.0, xf + 2.6), (0.94, xf + 3.0), (0.86, xf + 3.0), (0.84, xf + 0.4))]  # fmt: skip
-        p.append(geo.loft("dsub", out, m["black"]))
+    # places of the sockets from the board photo, heights and shapes from the picture of the panel
+    for i, y in enumerate((1.8, 32.5)):
+        def dee(q, y=y):  # the wide row of five is on top
+            pts = [(-8.9, 3.3), (-7.9, 4.6), (7.9, 4.6), (8.9, 3.3), (7.5, -3.6), (6.2, -4.7), (-6.2, -4.7), (-7.5, -3.6)]
+            return [(y + a - math.copysign(q, a), 16 + b - math.copysign(q, b)) for a, b in pts]
+
+        p.append(geo.loft("dsub", [geo.yz(dee(q), xx) for q, xx in ((-0.4, xf - 1), (-0.4, xf + 0.9), (0, xf + 1.3), (0.75, xf + 1.3), (0.95, xf - 3.2))], m["socket"]))
         for k in range(9):
             top = k < 5
-            yy = y + ((k - 2) * 2.75 if top else (k - 6.5) * 2.75)
-            p.append(geo.cylinder("pin", 0.45, xf + 0.3, xf + 1.5, "x", m["steel"], (yy, 18.6 if top else 15.6), 6))
-        put("CONTROL", y, 28.4, 2.1)
-        put(f"PORT {i + 1}", y, 25.4, 2.1)
-    p.append(geo.box("swf", (1.2, 14, 14.5), (xf + 0.4, 57.5, 10), m["void"], 0.4, 1))
-    rock = geo.prism("rocker", [(51.6, 11), (63.4, 11), (63.4, 23.6), (51.6, 23.6)], "x", xf - 1, xf + 3.4, m["black"], 0.6, 2)
-    geo.move(rock, (0, 0, 0), (0, 7, 0), (xf, 57.5, 17))
-    p.append(rock)
-    put("ON", 57.5, 27.2, 2.1)
-    p += din(m, xf, 75.5, 19.0, 8.6, "x", 7)
+            yy = y + ((k - 2) * 2.77 if top else (k - 6.5) * 2.77)
+            p.append(geo.cylinder("pin", 0.5, xf - 3.2, xf + 0.7, "x", m["steel"], (yy, 17.4 if top else 14.6), 6))
+        put("CONTROL", y, 26.6, 1.95)
+        put(f"PORT {i + 1}", y, 23.6, 1.95)
+    p.append(geo.box("swf", (0.4, 12.2, 11.6), (xf + 0.1, 54.3, 10.8), m["void"], 0))
+    rock = [(xf - 1, 11.3), (xf + 1.0, 11.3), (xf + 1.4, 16.6), (xf + 4.2, 21.4), (xf + 3.6, 22), (xf - 1, 22)]
+    p.append(geo.loft("rocker", [[geo.Vector((x, y, z)) for x, z in rock] for y in (48.8, 59.8)], m["black"]))
+    put("ON", 54.3, 24.8, 1.95)
+    put("dPWR", 72.0, 28.4, 1.95)
+    p += cbm.din(m, (xf + 1.6, 72.0, 18.9), "x", 7, 7.9)
     return p
-
-
-def din(m, at, u, z, r, axis, pins, s=1):
-    """DIN socket: dark collar, sunken face and pin holes. Axis x faces +x, y faces +y."""
-    o = []
-    for q0, d0, d1, mat in ((r, -1, 2.0, "black"), (r * 0.80, -1, 2.15, "void")):
-        o.append(geo.cylinder("din", q0, at + d0, at + d1, axis, m[mat], (u, z), 28, 0.0))
-    o.append(geo.cylinder("dinf", r * 0.72, at, at + 2.3, axis, m["socket"], (u, z), 24, 0.3))
-    for i in range(pins):
-        a = math.radians(-30 + 240 * i / max(1, pins - 1))
-        o.append(geo.cylinder("ph", 0.75, at + 2, at + 2.5, axis, m["void"],
-                              (u + r * 0.46 * math.cos(a), z + r * 0.46 * math.sin(a)), 8))  # fmt: skip
-    o.append(geo.box("key", (2.4, 0.5, 1.6) if axis == "y" else (0.5, 2.4, 1.6),
-                     (u, at + 2.3, z - r * 0.66) if axis == "y" else (at + 2.3, u, z - r * 0.66), m["void"], 0))  # fmt: skip
-    return o
 
 
 def rear_ports(m, up, low, core):
     """Rear face at +y; seen from behind +x is on the left."""
-    p = []
+    base, p, fill = [], [], []
     b = REAR
 
     def hole(x0, x1, z0, z1, depth, r=0.6):
@@ -416,28 +424,57 @@ def rear_ports(m, up, low, core):
     for x0, x1, z1 in ((83.3, 161.5, 28.0), (-99.0, -43.7, 21.5), (-189.8, -103.5, 21.5)):
         hole(x0 + 2.6, x1 - 2.6, 6.2, z1, 34)
         for x in (x0 + 1.3, x1 - 1.3):
-            p.append(geo.box("wall", (2.6, 14, z1 - 3.6), (x, b + 1, 3.6), m["case"], 0.5, 2))
-        p.append(geo.box("sill", (x1 - x0, 14, 2.6), ((x0 + x1) / 2, b + 1, 3.6), m["case"], 0.5, 2))
-    p.append(geo.box("cart", (66, 8, 9), (122.4, b - 20, 13), m["socket"], 0.6, 1))
-    p.append(geo.box("cartslot", (60, 1, 3), (122.4, b - 15.8, 16), m["void"], 0))
+            base.append(geo.box("wall", (2.6, 14, z1 - 3.6), (x, b + 1, 3.6), m["case"], 0.5, 2))
+        base.append(geo.box("sill", (x1 - x0, 14, 2.6), ((x0 + x1) / 2, b + 1, 3.6), m["case"], 0.5, 2))
+    fill.append(geo.box("fill_cart", (62, 9, 11), (119, b - 20, 15), m["socket"], 0.6, 1))
+    fill.append(geo.box("fill_cartslot", (57.5, 1, 3), (119, b - 15.9, 19), m["void"], 0))
+    for i in range(22):
+        for z in (18.2, 22.0):
+            fill.append(geo.decal("fill_pin", 1.1, 1.5, (119 + (i - 10.5) * 2.54, b - 15.36, z + 0.4), (-1, 0, 0), (0, 0, 1), m["gold"], (0, 0, 0, 0)))
     for i in range(12):
-        p.append(geo.box("shield", (1.5, 24, 4), (91.5 + i * 5.6, b - 13, 6.4), m["gold"], 0))
+        fill.append(geo.box("fill_floor", (1.6, 24, 0.2), (91.5 + i * 5.6, b - 13, 6.3), m["void"], 0))
     for x0, x1, n, pitch in ((-90, -52, 6, 3.96), (-178, -115, 12, 3.96)):
         cx = (x0 + x1) / 2
-        p.append(geo.box("pcb", (x1 - x0, 32, 1.6), (cx, b - 16, 13.4), m["pcb"], 0))
+        fill.append(geo.box("fill_pcb", (x1 - x0, 32, 1.6), (cx, b - 16, 13.4), m["pcb"], 0))
         for i in range(n):
             x = cx + (i - (n - 1) / 2) * pitch
-            p.append(geo.box("finger", (2.6, 9, 0.12), (x, b - 5.4, 15.0), m["gold"], 0))
-    hole(58.5, 69.5, 15, 29.0, 4)
-    p.append(geo.box("rfsw", (5, 3, 6), (62.5, b - 2.5, 17), m["black"], 0.5, 1))
-    hole(34, 46, 13, 27.5, 6, 5.6)
-    p.append(geo.cylinder("rf", 4.6, b - 6, b + 1.5, "y", m["steel"], (40, 20), 20, 0.4))
-    p.append(geo.cylinder("rfi", 3.2, b - 5, b + 1.7, "y", m["void"], (40, 20), 16))
-    p.append(geo.cylinder("rfc", 1.3, b - 5, b + 1.9, "y", m["steel"], (40, 20), 10))
-    for x, n in ((2, 8), (-27.5, 6)):
-        hole(x - 9.8, x + 9.8, 9.4, 29.4, 7, 9.0)
-        p += din(m, b - 5.6, x, 19.0, 8.8, "y", n)
-    return p
+            fill.append(geo.box("fill_finger", (2.6, 11, 0.1), (x, b - 5.7, 15.0), m["gold"], 0))
+        for i in (1,) if n == 6 else (1, 10):  # key ways between the contacts
+            x = cx + (i + 0.5 - (n - 1) / 2) * pitch * -1
+            fill.append(geo.box("fill_key", (1.1, 7, 1.8), (x, b - 3.4, 13.3), m["void"], 0))
+    hole(57.3, 68.6, 15.4, 28.6, 6, 0.4)
+    fill.append(geo.box("fill_can", (38, 1, 15.6), (53, b - 6.6, 13.5), m["steel"], 0))
+    p.append(geo.box("rfsw", (8.4, 1.4, 3.2), (62.9, b - 6.6, 17.4), m["void"], 0))  # slot of the channel switch in the can
+
+    def arch(x, z, w, top, d):
+        """U-shaped opening, flat on top: half a circle under straight flanks."""
+        q = w / 2 + d
+        return [(x + q, top + d), (x - q, top + d)] + arc(x, z, q, 180, 360, 14)
+
+    for ob in (up, low, core):
+        zs = [v.co.z for v in ob.data.vertices]
+        if min(zs) < 28:
+            geo.cut(ob, [geo.prism("h", arch(39, 22.2, 13.6, 27.6, 0), "y", b - 7, b + 5, None)], m["case"])
+    p.append(geo.cylinder("rf", 4.2, b - 7.4, b - 0.8, "y", m["steel"], (39, 23.4), 22, 0.5))
+    p.append(geo.cylinder("rfi", 3.1, b - 6, b - 0.7, "y", m["groove"], (39, 23.4), 18))
+    p.append(geo.cylinder("rfc", 1.7, b - 5, b - 0.6, "y", m["void"], (39, 23.4), 12))
+    for x, n in ((2.5, 8), (-28.7, 6)):
+        for ob in (up, low, core):  # bevelled lip round the black housing
+            geo.cut(ob, [geo.loft("h", [geo.xz(arch(x, 18.8, 19.2, 28.9, d), y) for d, y in ((0, b - 9), (0, b - 2.8), (2.3, b + 0.2), (2.3, b + 5))], None)], m["case"])
+        z = 19.5
+        face = [[geo.Vector((x + 7.3 * math.cos(math.tau * (i + 0.5) / 28), b - 2.9, z + 7.3 * math.sin(math.tau * (i + 0.5) / 28))) for i in range(28)]]
+        rim = []
+        for v in face[0]:  # housing: from the ring groove out to the U
+            dx, dz = v.x - x, v.z - z
+            k = min([9.6 / abs(dx)] + ([9.4 / dz] if dz > 0 else []))
+            if dz < 0:  # the half circle is centred 0.7 mm lower
+                e = -0.7
+                bb, cc = dz * -e * 2 / 7.3**2, (e * e - 9.6**2) / 7.3**2
+                k = min(k, (-bb + math.sqrt(bb * bb - 4 * cc)) / 2) if dz * 9.6 / max(abs(dx), 0.01) < e else k
+            rim.append(geo.Vector((x + dx * k, b - 2.9, z + dz * k)))
+        p.append(geo.loft("dinhouse", [face[0], rim, [q + geo.Vector((0, -6, 0)) for q in rim]], m["socket"], False, True))
+        p += cbm.din(m, (x, b - 2.9, z), "y", n)
+    return base, p, fill
 
 
 # --- desk set ---------------------------------------------------------------
@@ -468,7 +505,7 @@ AT_C64, AT_MON, AT_DRIVE = (-90, -190, 0), (-90, -30, 0), (236, 66, 0)
 
 def c64(a, arts):
     m = materials(a)
-    unit = place(computer(m, arts), AT_C64)
+    unit = place([o for part in computer(m, arts).values() for o in part], AT_C64)
     caps = place(keys(m, arts), AT_C64)
     mon, glass = cbm.monitor1702(m, arts)
     place([*mon, glass], AT_MON)
@@ -477,7 +514,17 @@ def c64(a, arts):
 
     def far():
         mat = m["case"]
-        up = [(FRONT, 28), (FRONT, 34), (FRONT + 6, 45), (FRONT + 17, 50.8), (BREAK, ztop(62)), (94, 74.5), (REAR, 28), (98, 3), (-98, 3)]
+        up = [
+            (FRONT, 28),
+            (FRONT, 34),
+            (FRONT + 6, 45),
+            (FRONT + 17, 50.8),
+            (BREAK, ztop(62)),
+            (94, 74.5),
+            (REAR, 28),
+            (98, 3),
+            (-98, 3),
+        ]
         out = [geo.prism("f", up, "x", -W / 2 + 1, W / 2 - 1, mat)]
         for x0, x1, r0, r1 in ((-189, 115, 0, 4), (-137, 33, 4, 5), (140, 168, 0, 4)):
             k = geo.box("f", (x1 - x0, (r1 - r0) * U - 1, 14), ((x0 + x1) / 2, -(r0 + r1) / 2 * U, SKIRT), mat, 0)

@@ -361,7 +361,9 @@ def artwork(a):
     io = art.Image.new("RGBA", (480, 250), (*GREY, 0))
     b = brand(170, GREY)
     io.paste(b, (18, 0), b)
-    art.ImageDraw.Draw(io).text((240, 216), "www.sun.com", font=art.font("Lato:bold", 44), fill=(*GREY, 255), anchor="mm")
+    art.ImageDraw.Draw(io).text(
+        (240, 216), "www.sun.com", font=art.font("Lato:bold", 44), fill=(*GREY, 255), anchor="mm"
+    )
     for name, pic in (("side", brand(440, INK)), ("iolow", io_low()), ("iotop", io_top()), ("front", front_icons()),
                       ("teal", brand(150, TEAL)), ("osd", osd()), ("ioname", io)):  # fmt: skip
         put(name, pic)

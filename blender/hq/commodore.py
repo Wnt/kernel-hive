@@ -35,7 +35,7 @@ def materials(a):
         "monrib": pl.material("monrib", "#8a8277", 0.7),
         "monline": pl.material("monline", "#6f685d", 0.7),
         "bezel": pl.material("bezel", "#2b2725", 0.5, normal=0.2, **g),
-        "back": pl.material("back", "#3d3834", 0.6, **g),
+        "back": pl.material("back", "#4a433d", 0.6, **g),
         "fd": pl.material("fd", "#c6bca6", 0.56, normal=0.2, **g),
         "brown": pl.material("brown", "#403633", 0.6, normal=0.12, **g),
         "black": pl.material("black", "#1f1f20", 0.5),
@@ -141,6 +141,59 @@ def rca(m, x, z, y, d, core, r=6.2):
     return [*o, geo.cylinder("rh", 1.4, a, b, "y", m["void"], (x, z), 10)]
 
 
+# DIN sockets as seen from outside, key way up: (angle of the pin, angle of its spring slot).
+# 6 and 8 pins from Commons "Video + Serial Port C64.jpg" and "Commodore serial bus DIN socket
+# pinout.png"; 7 pins from "Commodore 64 - Joystickports, EinAus-Schalter, Poweranschluss.jpg".
+DIN = {
+    6: [(30, 135), (-30, 90), (-90, 90), (-150, 90), (150, 45), (None, 0)],
+    8: [(131, 131), (49, 49), (177, 0), (3, 0), (-134, -134), (-46, -46), (-90, 90), (None, 90)],
+    7: [(a, a) for a in (45, 0, -45, -90, -135, 180, 135)],
+}  # fmt: skip
+
+
+def din(m, at, out, pins, flange=None, n=28):
+    """Socket face at `at` looking along `out` ("x" or "y"): ring groove, key way, pin slots.
+    `flange` adds a round collar of that radius; without it the face around is the caller's."""
+    o = Vector(at)
+    w = Vector((1, 0, 0) if out == "x" else (0, 1, 0))
+    u = Vector((0, 1, 0) if out == "x" else (-1, 0, 0))
+
+    def ring(q, d):
+        return [o + (u * math.cos(math.tau * i / n) + Vector((0, 0, 1)) * math.sin(math.tau * i / n)) * q + w * d for i in range(n)]
+
+    parts = []
+    if flange:
+        parts.append(geo.loft("dinring", [ring(flange, -4), ring(flange, -0.5), ring(flange - 0.5, 0), ring(7.3, 0)], m["socket"], False, False))
+    parts.append(geo.loft("dingroove", [ring(7.3, 0.01), ring(7.3, -4), ring(6.1, -4)], m["void"], False, False))
+    parts.append(geo.loft("dinface", [ring(6.1, -4), ring(6.1, -0.25), ring(5.85, 0)], m["socket"], False, True))
+    v, f = [], []
+
+    def flat(pts):
+        f.append(list(range(len(v), len(v) + len(pts))))
+        v.extend(o + u * x + Vector((0, 0, 1)) * y + w * 0.05 for x, y in pts)
+
+    flat([(-1.25, 4.3), (1.25, 4.3), (1.25, 5.9), (-1.25, 5.9)])
+    for a, s in DIN[pins]:
+        x, y = (0, 0.1) if a is None else (3.6 * math.cos(math.radians(a)), 3.6 * math.sin(math.radians(a)))
+        c, e = math.cos(math.radians(s)), math.sin(math.radians(s))
+        flat([(x + 0.72 * math.cos(math.tau * i / 8), y + 0.72 * math.sin(math.tau * i / 8)) for i in range(8)])
+        flat([(x + c * p - e * q, y + e * p + c * q) for p, q in ((-1.35, -0.36), (1.35, -0.36), (1.35, 0.36), (-1.35, 0.36))])
+    me = bpy.data.meshes.new("dinpins")
+    me.from_pydata(v, [], f)
+    me.materials.append(m["void"])
+    ob = bpy.data.objects.new("dinpins", me)
+    bpy.context.collection.objects.link(ob)
+    return [*parts, ob]
+
+
+def phillips(m, x, z, y, q=5.0):
+    """Domed Phillips screw facing +y."""
+    o = [geo.cylinder("scr", q, y - 1.5, y + 1.0, "y", m["steel"], (x, z), 18, 0.7)]
+    for w, h in ((q * 1.0, 0.9), (0.9, q * 1.0)):
+        o.append(geo.decal("cross", w, h, (x, y + 1.04, z), (-1, 0, 0), (0, 0, 1), m["void"], (0, 0, 0, 0)))
+    return o
+
+
 # --- 1702 -------------------------------------------------------------------
 
 
@@ -215,14 +268,18 @@ def body(m, oz):
     def lp(i, y):
         return geo.xz(geo.rrect(MW - 2 * i, z1 - z0 - 2 * i, 5, 4, 0, (z0 + z1) / 2), y)
 
-    ob = geo.loft("shell", [lp(3, y0), lp(0.8, y0), lp(0.2, y0 + 0.7), lp(0.6, y1 - 1), lp(1.6, y1)], m["mon"], False, True)
+    ob = geo.loft(
+        "shell", [lp(3, y0), lp(0.8, y0), lp(0.2, y0 + 0.7), lp(0.6, y1 - 1), lp(1.6, y1)], m["mon"], False, True
+    )
     zc = (z0 + z1) / 2
     neck = [geo.xz(geo.rrect(w, h, 4, 4, 0, zc), y) for w, h, y in
             ((MW - 5, z1 - z0 - 5, y0 - 3), (MW - 5, z1 - z0 - 5, y0 + 3), (MW - 40, z1 - z0 - 60, y0 + 3))]  # fmt: skip
     p.append(geo.loft("neck", neck, m["monline"], False, False))
     for s in (-1, 1):
         x = s * MW / 2
-        band = [geo.box("g", (3.4, y1 - y0 + 6, 1.5), (x, (y0 + y1) / 2, 253 + oz + i * 6.1), None, 0) for i in range(10)]
+        band = [
+            geo.box("g", (3.4, y1 - y0 + 6, 1.5), (x, (y0 + y1) / 2, 253 + oz + i * 6.1), None, 0) for i in range(10)
+        ]
         geo.cut(ob, band, m["monrib"])
         pts = [(x + s * 2, 122), (x + s * 2, 222), (x - s * 15, 214), (x - s * 1.0, 122)]
         geo.cut(ob, [geo.prism("grip", pts, "z", 263 + oz, 303 + oz, None)], m["mon"])
@@ -273,38 +330,41 @@ def rear1702(m, arts, oz):
     tub += [tb(186 - 2 * i, 102 + i, 284 - i, MD - y) for i, y in reversed(geo.edge_arc(6, 3))]
     p.append(geo.loft("tub", tub, m["back"]))
     left, y = (-1, 0, 0), 372.3
-    p.append(plate(m, arts, "rear1702", 138, 124, (tx, MD + 0.15, 192 + oz), left))
-    for i in range(17):  # vents on the sloping top of the tub
-        q = geo.box("v", (3.4, 13, 0.8), (0, 0, -0.5), m["void"], 0)
-        p.append(geo.move(q, (tx + (i - 8) * 9.6, 385, 294.4 + oz), (-37.9, 0, 0)))
+    p.append(rounded(m, arts, "rear1702", 138, 124, 4, (tx, MD + 0.15, 192 + oz), left, (0, 0, 1)))
+    tubob = p[-2]
+    geo.cut(tubob, [geo.box("v", (4.6, 26, 9), (tx + (9.5 - i) * 8.1, 387, 291 + oz), None, 0) for i in range(20)], m["void"])
+    geo.shade(tubob, math.radians(30))
     # signal panel, left as seen from behind
-    x, zp = 133.0, 293
-    p.append(geo.box("panel", (64, 2.4, 124), (x, y - 0.4, zp - 123 + oz), m["black"], 1.2, 2))
+    x, zp = 137.0, 293
+    p.append(geo.prism("panel", geo.rrect(63, 123, 5, 4, x, zp - 61.5 + oz), "y", y - 2, y + 0.8, m["black"]))
     y += 0.95
-    p.append(plate(m, arts, "jacks1702", 62, 122, (x, y, zp - 61 + oz), left))
-    for px, dz, c in ((x, 23, "white"), (x + 17, 62, "yellow"), (x - 15, 62, "red")):
+    p.append(rounded(m, arts, "jacks1702", 62, 122, 4.6, (x, y, zp - 61.5 + oz), left, (0, 0, 1)))
+    for px, dz, c in ((x + 1.6, 29, "white"), (x + 18.3, 65, "yellow"), (x - 15.1, 65, "red")):
         p += rca(m, px, zp - dz + oz, y, 1, c, 5.4)
-    p.append(geo.box("sel", (11, 0.8, 6), (x, y, zp - 89 + oz), m["void"], 0))
-    p.append(geo.box("selk", (5, 3, 4), (x - 2.4, y + 1, zp - 88 + oz), m["socket"], 0.4, 1))
-    # vents: three rows on the sloping top, more low on the face and the skirt
-    for r in range(3):
-        yy = 289 + r * 15.5
-        for i in range(29):
-            q = geo.box("v", (3.8, 12.6, 0.8), (125 - i * 9.6, yy, 0), m["void"], 0)
-            zt = 342 - (yy - 280) * 20 / 50 if yy < 330 else 322 - (yy - 330) * 16 / 31
-            p.append(geo.move(q, (0, 0, zt + oz + 0.1), (-21.8, 0, 0), (0, yy, 0)))
-    for z, h, at in ((76, 20, [*range(-22, -15), *range(15, 22)]),
-                         (54, 20, [*range(-22, -1), *range(3, 23)]), (30, 17, [*range(-21, -5), *range(7, 21)])):  # fmt: skip
-        for i in at:
-            p.append(geo.box("v", (4.0, 0.9, h), (i * 7.0, y - 1.0, z + oz), m["void"], 0))
-    for g0 in (-120, -72, -14, 36, 84):  # groups in the skirt
-        for i in range(5):
-            p.append(geo.box("v", (3.6, 0.9, 13), (g0 + i * 7.0, 366.9, 9), m["void"], 0))
-    p.append(geo.box("foot2", (44, 5, 30), (0, y - 2.6, 22 + oz), m["back"], 2, 2))
-    for px, z in ((x, 300), (x + 12, 146), (0, 36)):
-        dy = 2.4 if px == 0 else 0
-        p.append(geo.cylinder("scr", 5, y - 1.5, y + 0.6 + dy, "y", m["steel"], (px, z + oz), 18, 0.4))
-        p.append(geo.box("slot", (5, 0.4, 0.9), (px, y + 0.5 + dy, z + oz - 0.4), m["void"], 0))
+    p.append(geo.box("sel", (11, 0.8, 6), (x, y, zp - 90 + oz), m["void"], 0))
+    p.append(geo.box("selk", (5, 3, 4), (x - 2.4, y + 1, zp - 89 + oz), m["socket"], 0.4, 1))
+    # vents, every slot counted in "... back.jpg": 4 x 39 on the slope, then rows low on the face
+    top = []
+    for y0 in (283.5, 299, 315, 333):
+        ln = 12.6
+        zt = 342 - (y0 - 280) * 0.4 if y0 < 330 else 322 - (y0 - 330) * 16 / 31
+        top += [geo.box("v", (3.1, ln, 14), (113 - i * 7.0, y0 + ln / 2, zt - 9 + oz), None, 0) for i in range(39)]
+    geo.cut(ob, top, m["void"])
+    geo.cut(ob, [geo.prism("pocket", [(284, 322 + oz), (284, 352 + oz), (322, 352 + oz), (322, 322 + oz)], "x", 121, 157, None)], m["back"])
+    p.append(geo.box("hole", (11, 6, 0.3), (138, 292, 322 + oz), m["void"], 0))
+    low = []
+    for z, h, runs in ((110, 18, ((157, 8), (-107, 8))), (88, 20, ((157, 22), (14, 30))),
+                       (62, 15, ((152, 15), (52, 3), (-33, 13))), (44, 17, ((152, 15), (52, 3), (-33, 19)))):  # fmt: skip
+        for x0, n in runs:
+            low += [geo.box("v", (2.9, 14, h), (x0 - i * 5.45, 366, z - h / 2 + oz), None, 0) for i in range(n)]
+    geo.cut(ob, low, m["void"])
+    geo.shade(ob, math.radians(28))
+    for g0, n in ((119, 5), (67, 6), (15, 7), (-44, 6), (-95, 5)):  # groups in the skirt
+        for i in range(n):
+            p.append(geo.decal("v", 2.9, 13, (g0 - i * 5.4, 367.4, 15), left, (0, 0, 1), m["void"], (0, 0, 0, 0)))
+    p.append(geo.box("foot2", (40, 5, 40), (-1, 369.7, 30 + oz), m["back"], 2, 2))
+    p += phillips(m, 139, 300 + oz, 372.0) + phillips(m, 153, 146 + oz, 372.0) + phillips(m, -5, 48 + oz, 374.8)
+    p.append(geo.cylinder("well", 9, 371, 372.25, "y", m["black"], (153, 146 + oz), 22, 0.5))
     return p
 
 
@@ -380,14 +440,29 @@ def front1541(m, arts, f, hull):
         return [(y0 - 1, za), (y0 - 1, zb), (y0 + d, zb), (y0 + d, za)]
 
     # flared mouth at both ends of the slot, then the sunk panel round the latch
-    mouth = [(y0 - 1, slot + 4.6), (y0 + 2.4, slot + 4.6), (y0 + 2.4, slot - 0.6), (y0 - 0.02, slot - 4.6), (y0 - 1, slot - 4.6)]
+    mouth = [
+        (y0 - 1, slot + 4.6),
+        (y0 + 2.4, slot + 4.6),
+        (y0 + 2.4, slot - 0.6),
+        (y0 - 0.02, slot - 4.6),
+        (y0 - 1, slot - 4.6),
+    ]
     carve(6, 25, mouth)
     carve(109.9, 143, mouth)
     carve(25.3, 68.2, sunk(1.3, z0 + 4.6, z0 + 39.7))
     carve(25.6, 33.5, sunk(2.6, z0 + 4.8, slot + 1))
     # finger scoop: a deep pocket above the slot that runs out to the front below it
-    carve(68.5, 109.6, [(y0 - 1, z0 + 40), (y0 + 13, z0 + 40), (y0 + 13, slot - 2), (y0 - 0.02, z0 + 4.6), (y0 - 1, z0 + 4.6)])
-    carve(6.5, 142.5, [(y0 - 2, slot - 1.3), (y0 - 2, slot + 1.3), (y0 + 14.5, slot + 1.3), (y0 + 14.5, slot - 1.3)], "void")
+    carve(
+        68.5,
+        109.6,
+        [(y0 - 1, z0 + 40), (y0 + 13, z0 + 40), (y0 + 13, slot - 2), (y0 - 0.02, z0 + 4.6), (y0 - 1, z0 + 4.6)],
+    )
+    carve(
+        6.5,
+        142.5,
+        [(y0 - 2, slot - 1.3), (y0 - 2, slot + 1.3), (y0 + 14.5, slot + 1.3), (y0 + 14.5, slot - 1.3)],
+        "void",
+    )
     geo.shade(face, math.radians(28))
     p.append(face)
     p.append(geo.box("busy", (6.6, 1.2, 1.9), (x + 29.5, y0 + 2.4, z0 + 5.2), m["red"], 0.2, 1))
@@ -411,37 +486,37 @@ def rear1541(m, arts, b, shell, tray, core):
     def tag(name, w, h, x, z):
         yy = b - max(0, z - DP) * 5.0 / (DH - 9 - DP) + 0.35 if z > DP else b - (DP - z) * 4 / 26 + 0.5
         up = (0, -math.sin(math.radians(lean)), 1) if z > DP else (0, 0.15, 1)
-        p.append(plate(m, arts, name, w, h, (x, yy, z), left, up))
+        p.append(rounded(m, arts, name, w, h, 1.6, (x, yy, z), left, up))
 
-    tag("rear1541", 45, 38, 17, 69)
-    tag("fuse1541", 34, 18, -68, 52)
-    tag("made1541", 34, 13.5, -68, 28)
-    for s, z in (("1-on", 50), ("0-off", 24.5)):
-        p.append(mark(m, arts, s, 3.4, (60, b - 1.35, z), left))
-    for ob in (shell, tray, core):
-        geo.cut(ob, [geo.box("t", (17, 14, 34), (60, b, 21), None, 0)], m["void"])
-        geo.cut(ob, [geo.box("t", (28, 26, 21), (20, b, 21), None, 1.5, 2)], m["void"])
-    pad = geo.loft("inlet", [geo.xz(geo.rrect(42 - q, 34 - q, 3, 3, 20, 32), b + e) for e, q in ((-4, 0), (1.0, 0), (1.8, 1.4))], m["fd"])
-    geo.cut(pad, [geo.box("t", (28, 26, 21), (20, b, 21), None, 1.5, 2)], m["void"])
+    tag("rear1541", 51.8, 40, 15.6, 67)
+    for s, z in (("1-on", 47.6), ("0-off", 24.4)):
+        p.append(mark(m, arts, s, 3.6, (61.4, b - 2.2, z), left))
+    c14 = [(-14, -7.4), (-12.6, -8.8), (12.6, -8.8), (14, -7.4), (14, 5.6), (10.8, 8.8), (-10.8, 8.8), (-14, 5.6)]
+    ix, iz = 20.9, 31.2
+    # the frame round the inlet is moulded on the case; its hole has round corners
+    pad = geo.loft("inlet", [geo.xz(geo.rrect(55.6 - q, 30.1 - q, 4, 4, 21, 30.5), b + e) for e, q in ((-5, 0), (2.2, 0), (3.0, 1.6))], m["fd"])
+    for ob in (shell, tray, core, pad):
+        if ob is not pad:
+            geo.cut(ob, [geo.box("t", (17.2, 16, 29.2), (61.4, b, 21.4), None, 0)], m["void"])
+        geo.cut(ob, [geo.prism("t", geo.rrect(28.8, 18.4, 3, 3, ix, iz), "y", b - 14, b + 6, None)], m["black"])
     p.append(pad)
-    p.append(geo.box("sw", (15.6, 8, 32), (60, b - 5.5, 22), m["black"], 0.5, 1))
-    rock = geo.box("rock", (10.4, 6, 18), (60, b - 0.6, 28), m["black"], 0.8, 2)
-    p.append(geo.move(rock, (0, 0, 0), (9, 0, 0), (60, b, 37)))
-    p.append(geo.box("iec", (26, 4, 19), (20, b - 10, 22), m["socket"], 1.5, 2))
-    for dx, z in ((-7, 28), (7, 28), (0, 33)):
-        p.append(geo.box("pin", (2, 9, 5), (20 + dx, b - 5, z), m["steel"], 0.3, 1))
-    p.append(geo.cylinder("fuse", 8.8, b - 4, b + 3, "y", m["black"], (-21, 37), 28, 0.8))
-    p.append(geo.cylinder("fuse2", 6.2, b - 4, b + 9, "y", m["black"], (-21, 37), 24, 1.0))
-    p.append(geo.box("fs", (8, 0.5, 1.4), (-21, b + 9, 36.3), m["void"], 0))
-    for x in (-24.0, -45.0):
-        for ob in (shell,):
-            geo.cut(ob, [geo.cylinder("t", 8.6, b - 12, b + 4, "y", None, (x, 69), 28)], m["void"])
-        p.append(geo.cylinder("din", 8.0, b - 12, b - 4.4, "y", m["black"], (x, 69), 26, 0.4))
-        p.append(geo.cylinder("dinf", 5.6, b - 12, b - 4.1, "y", m["socket"], (x, 69), 22))
-        for i in range(6):
-            t = math.radians(-30 + 48 * i)
-            at = (x + 3.6 * math.cos(t), 69 + 3.6 * math.sin(t))
-            p.append(geo.cylinder("ph", 0.7, b - 6, b - 3.9, "y", m["void"], at, 8))
+    p.append(geo.box("sw", (16.6, 6, 28.8), (61.4, b - 8.4, 21.6), m["black"], 0.4, 1))
+    side = [(b - 4, 44.6), (b + 2.2, 43.4), (b + 1.4, 38.6), (b - 1.6, 35.6), (b - 2.2, 29), (b - 4, 28)]  # pressed at 0
+    p.append(geo.prism("rock", side, "x", 55.6, 67.2, m["black"], 0.5, 2))
+    outer = geo.rrect(28.4, 18, 2.8, 3, ix, iz)
+    p.append(geo.loft("iecrim", [geo.xz(q, b + e) for q, e in ((outer, -2), (outer, 1.2), (geo.rrect(26.4, 16, 2, 3, ix, iz), 1.2), (geo.rrect(26.2, 15.8, 2, 3, ix, iz), -3))], m["black"], False, False))
+    p.append(geo.prism("iecback", [(ix + q * 0.93, iz + z * 0.9) for q, z in c14], "y", b - 14, b - 12.6, m["socket"]))
+    for s in (-1, 1):  # the chamfered corners sit beside the earth pin
+        p.append(geo.prism("iecc", [(ix + s * 13.4, iz + 8.2), (ix + s * 8.6, iz + 8.2), (ix + s * 13.4, iz + 3.4)], "y", b - 13, b - 3, m["black"]))
+    for dx, z in ((-7, -2.0), (7, -2.0), (0, 2.0)):
+        p.append(geo.box("pin", (2, 10, 4), (ix + dx, b - 8, iz + z - 2), m["steel"], 0.3, 1))
+    fx, fz = -24.0, 37.0
+    p.append(geo.cylinder("fuse", 9.8, b - 4, b + 1.6, "y", m["black"], (fx, fz), 30, 0.5))
+    p.append(geo.cylinder("fuse2", 8.8, b + 1, b + 11, "y", m["black"], (fx, fz), 30, 1.2))
+    p.append(mark(m, arts, "fusecap", 16.4, (fx, b + 11.06, fz), left))
+    for x in (-27.0, -48.5):
+        geo.cut(shell, [geo.cylinder("t", 9.8, b - 12, b + 4, "y", None, (x, 75.7), 32)], m["fd"])
+        p += din(m, (x, b - 6.4, 75.7), "y", 6, 9.75)
     del y
     return p
 
@@ -450,30 +525,36 @@ def rear1541(m, arts, b, shell, tray, core):
 
 
 def din_plug(m, x, y, z):
-    return [
-        geo.cylinder("plug", 7.4, y, y + 24, "y", m["cable"], (x, z), 20, 1.2),
-        geo.cylinder("relief", 4.6, y + 22, y + 34, "y", m["cable"], (x, z), 14, 1.0),
-    ]
+    """Moulded plug pushed home: only a sliver of its metal sleeve shows. Sleeve and body width
+    from Commons "Eight-pin DIN connector.jpg"; the strain relief is ESTIMATED."""
+    turn = [(8.0, 3.0), (8.6, 3.6), (8.6, 20), (7.4, 22.5), (5.0, 23.5), (4.4, 24.2), (4.4, 26), (3.7, 26.4), (3.7, 27.6), (4.3, 28), (4.2, 29.6),
+            (3.5, 30), (3.5, 31.2), (4.0, 31.6), (3.9, 34)]  # fmt: skip
+    rings = [geo.xz([(x + q * math.cos(math.tau * i / 16), z + q * math.sin(math.tau * i / 16)) for i in range(16)], y + d) for q, d in turn]
+    return [geo.cylinder("sleeve", 7.0, y - 1, y + 3.4, "y", m["steel"], (x, z), 16), geo.loft("plug", rings, m["cable"])]
 
 
 def cables(m, c, mon, d):
     """Serial bus, video lead (three phono plugs) and the two mains leads' first stretch."""
     p = []
-    rear = c[1] + 98.6
-    ser, av = c[0] - 27.5, c[0] + 2
-    p += din_plug(m, ser, rear, 19) + din_plug(m, av, rear, 19)
-    dy, dx = d[1] + DD / 2 - 5, d[0] - 24
-    p += din_plug(m, dx, dy, 69)
-    p.append(geo.tube("serial", [(ser, rear + 33, 19), (ser + 2, rear + 40, 12), (ser + 60, rear + 47, 3.4), (ser + 170, rear + 40, 3.4),
+    rear = c[1] + 100.2
+    ser, av = c[0] - 28.7, c[0] + 2.5
+    p += din_plug(m, ser, rear, 19.5) + din_plug(m, av, rear, 19.5)
+    dy, dx = d[1] + DD / 2 - 6.4, d[0] - 27
+    p += din_plug(m, dx, dy, 75.7)
+    p.append(geo.tube("serial", [(ser, rear + 33, 19.5), (ser + 2, rear + 40, 12), (ser + 60, rear + 47, 3.4), (ser + 170, rear + 40, 3.4),
                                  (c[0] + 212, c[1] + 142, 3.4), (c[0] + 214, 60, 3.4), (c[0] + 214, 250, 3.4), (c[0] + 236, 330, 8),
-                                 (dx, dy + 64, 44), (dx, dy + 33, 69)], 3.0, m["cable"], 7, 9))  # fmt: skip
-    my, mx = mon[1] + 373.5, mon[0] + 133
+                                 (dx, dy + 64, 48), (dx, dy + 34, 75.7)], 3.0, m["cable"], 6, 7))  # fmt: skip
+    my, mx = mon[1] + 373.5, mon[0] + 137
     mid = Vector((c[0] + 205, mon[1] + 440, 40))
-    p.append(geo.tube("av", [(av, rear + 33, 19), (av + 4, rear + 41, 11), (av + 70, rear + 45, 3), (c[0] + 190, c[1] + 134, 3),
-                             (c[0] + 203, 30, 3), (c[0] + 203, 260, 3), (c[0] + 206, mon[1] + 420, 5), tuple(mid)], 2.6, m["cable"], 7, 9))  # fmt: skip
-    for px, z in ((0, 270), (17, 231), (-15, 231)):
+    p.append(geo.tube("av", [(av, rear + 33, 19.5), (av + 4, rear + 41, 11), (av + 70, rear + 45, 3), (c[0] + 190, c[1] + 134, 3),
+                             (c[0] + 203, 30, 3), (c[0] + 203, 260, 3), (c[0] + 206, mon[1] + 420, 5), tuple(mid)], 2.6, m["cable"], 6, 7))  # fmt: skip
+    for px, z, c in ((1.6, 264, "white"), (18.3, 228, "yellow"), (-15.1, 228, "red")):
         at = Vector((mx + px, my, z + 7))
-        p.append(geo.cylinder("ph", 4.6, my + 3, my + 24, "y", m["cable"], (at.x, at.z), 16, 0.8))
+        turn = [(4.9, 1.6), (5.3, 2.2), (5.3, 14), (4.2, 18), (3.0, 24), (2.6, 30)]
+        rings = [geo.xz([(at.x + q * math.cos(math.tau * i / 12), at.z + q * math.sin(math.tau * i / 12)) for i in range(12)], my + d) for q, d in turn]
+        p.append(geo.loft("phono", rings, m["cable"]))
+        band = [geo.xz([(at.x + q * math.cos(math.tau * i / 12), at.z + q * math.sin(math.tau * i / 12)) for i in range(12)], my + d) for q, d in ((5.45, 4), (5.45, 6.5))]
+        p.append(geo.loft("band", band, m[c], False, False))
         p.append(geo.tube("lead", [tuple(mid), (mid.x - 6, mid.y + 8, 100), (at.x + 12, my + 62, at.z - 24), (at.x, my + 40, at.z),
                                    (at.x, my + 22, at.z)], 1.7, m["cable"], 6))  # fmt: skip
     return p
