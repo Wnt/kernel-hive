@@ -37,8 +37,7 @@ def _up(p):
 @dataclass
 class Part:
     id: str
-    fi: str
-    en: str
+    name: str  # what the visitor reads: English, like everything in the hall
     objs: list
     motions: list = field(default_factory=list)
     parent: str = None
@@ -54,12 +53,12 @@ def end(node, at, out, spread):
 
 
 def build(kit, a, path, quick=False):
-    """kit: parts, steps [(fi, en)], replaces (near groups), cables, root motions, at (mm)."""
+    """kit: parts, steps [name], replaces (near groups), cables, root motions, at (mm)."""
     obs = {}
+    # bits are small and already flat
+    geo.weigh([o for p in kit["parts"] for o in p.objs if not o.name.startswith(("caps", "bits"))])
     for p in kit["parts"]:
         for o in p.objs:
-            if not o.name.startswith(("caps", "bits")):  # bits are small and already flat
-                geo.weigh([o])
             pl.grain_uv(o)
             pl.order_layers(o)
         obs[p.id] = geo.join(p.objs, p.id)
@@ -76,14 +75,14 @@ def build(kit, a, path, quick=False):
     root.scale = (0.001,) * 3
     root.location = [c / 1000 for c in kit["at"]]
     root["hq"] = json.dumps({
-        "steps": [{"fi": f, "en": e} for f, e in kit["steps"]], "replaces": kit["replaces"],
+        "steps": list(kit["steps"]), "replaces": kit["replaces"],
         "cables": kit.get("cables", []), "motions": kit.get("motions", []),
     }, ensure_ascii=False)  # fmt: skip
     for p in kit["parts"]:
         o = obs[p.id]
         o.hide_render = False
         o.parent = obs[p.parent] if p.parent else root
-        o["hq"] = json.dumps({"fi": p.fi, "en": p.en, "note": p.note, "motions": p.motions}, ensure_ascii=False)
+        o["hq"] = json.dumps({"name": p.name, "note": p.note, "motions": p.motions}, ensure_ascii=False)
     count = {k: pl.tris(o) for k, o in obs.items()}
     draws = sum(len({f.material_index for f in o.data.polygons}) for o in obs.values())
     print("[hq] open tris", json.dumps(count), sum(count.values()), "draws", draws, flush=True)

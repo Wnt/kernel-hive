@@ -5,7 +5,7 @@ import random
 import art
 import bits
 import c64_inside as lay
-from c64_art import chicken, face
+from c64_art import face
 
 SCALE = 3072 / (lay.BW[1] - lay.BW[0])
 PPM = 9.0
@@ -74,6 +74,7 @@ def board(out):
               (2900, 640, 3080, 800), (3130, 430, 3440, 690), (2930, 820, 3280, 1240), (3400, 95, 3700, 420), (3460, 1380, 3700, 1740),
               (3080, 1240, 3420, 1420), (250, 190, 335, 240), (2070, 805, 2900, 1460)):  # fmt: skip
         rect(*r, fill=pour)
+
     # traces: bundles that run along the rows of chips and drop between them
     def path(pts, w=3, c=line):
         d.line([P(*p) for p in pts], fill=c, width=max(1, round(w * k)), joint="curve")
@@ -87,7 +88,7 @@ def board(out):
             path([(a, y), (m, y), (m + abs(j), y + j), (b, y + j)])
     rows = [(x, y, n, w) for _, _, x, y, n, w, _, _ in lay.CHIPS]
     for x, y, n, wide in rows:
-        half = (72 if wide else 36)
+        half = 72 if wide else 36
         for i in range(n // 2):
             py = y + (i - (n / 2 - 1) / 2) * 24
             for s in (-1, 1):
@@ -193,21 +194,36 @@ def artwork(a):
     chip = bits.PATCHES["chip"]
     for _, ref, _, _, pins, wide, _, text in lay.CHIPS:
         w = (15.24 if wide else 7.62) - 2.0
-        ink = (206, 206, 202) if text[0] == "MOS" else (196, 120, 116) if text[0].startswith("9012") else (164, 164, 162)
+        ink = (
+            (206, 206, 202) if text[0] == "MOS" else (196, 120, 116) if text[0].startswith("9012") else (164, 164, 162)
+        )
         put(ref, rotated(w, pins / 2 * 2.54 + 0.3, text, chip, ink, 2.6 if wide else 1.7))
     tan, gold = (196, 150, 100), (186, 150, 70)
     sets = [((150, 40, 32), (150, 40, 32), (110, 30, 24)), ((90, 54, 30), (24, 22, 22), (196, 96, 36)),
             ((214, 120, 40), (214, 120, 40), (90, 54, 30)), ((226, 190, 50), (110, 60, 130), (24, 22, 22))]  # fmt: skip
     for i, s in enumerate(sets):
-        put(f"res{i}", strip(72, 16, tan, [(0.2 + j * 0.15, 0.28 + j * 0.15, c) for j, c in enumerate(s)] + [(0.74, 0.82, gold)]))
-    put("resg", strip(72, 16, (206, 214, 160), [(0.2, 0.3, (60, 110, 70)), (0.42, 0.52, (190, 90, 50)), (0.64, 0.74, (60, 110, 70))]))
+        put(
+            f"res{i}",
+            strip(72, 16, tan, [(0.2 + j * 0.15, 0.28 + j * 0.15, c) for j, c in enumerate(s)] + [(0.74, 0.82, gold)]),
+        )
+    put(
+        "resg",
+        strip(
+            72,
+            16,
+            (206, 214, 160),
+            [(0.2, 0.3, (60, 110, 70)), (0.42, 0.52, (190, 90, 50)), (0.64, 0.74, (60, 110, 70))],
+        ),
+    )
     put("diode", strip(72, 16, (168, 86, 60), [(0.66, 0.82, (24, 24, 26))]))
     put("can", strip(64, 64, (28, 28, 32), []))
     put("cap50", sleeve((156, 152, 146), (34, 32, 32), ("Nitsuko", "CE02W", "50V 470µF")))
     put("cap16", sleeve((26, 26, 30), (206, 206, 204), ("CE02W", "85°C", "16V 2200µF")))
     for n, s in (("D880", "D880"), ("7812", "AN7812"), ("7805", "AN7805")):
         im = art.Image.new("RGB", (94, 80), bits.PATCHES["transistor"])
-        art.ImageDraw.Draw(im).text((47, 40), s, font=face("BarlowSemi-Medium.ttf", 24), fill=(190, 190, 188), anchor="mm")
+        art.ImageDraw.Draw(im).text(
+            (47, 40), s, font=face("BarlowSemi-Medium.ttf", 24), fill=(190, 190, 188), anchor="mm"
+        )
         put("reg" + n, im)
     at.im.convert("RGB").save(f"{a}/c64_inside.png")
     return {"in_uv": uv, "in": rects}

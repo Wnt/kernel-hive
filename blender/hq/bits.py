@@ -56,7 +56,15 @@ class Kit:
 
     def label(self, name, w, h, x=0, y=0, z=0):
         """Printed face looking up."""
-        self.quad([(x - w / 2, y - h / 2, z), (x + w / 2, y - h / 2, z), (x + w / 2, y + h / 2, z), (x - w / 2, y + h / 2, z)], name)
+        self.quad(
+            [
+                (x - w / 2, y - h / 2, z),
+                (x + w / 2, y - h / 2, z),
+                (x + w / 2, y + h / 2, z),
+                (x - w / 2, y + h / 2, z),
+            ],
+            name,
+        )
 
     def box(self, w, d, h, col, x=0, y=0, z=0, top=None, taper=0.0, floor=False):
         """Box standing on z, `taper` narrower at the top."""
@@ -109,7 +117,14 @@ class Kit:
             d = Vector(pts[min(i + 1, len(pts) - 1)]) - Vector(pts[max(i - 1, 0)])
             s = d.cross(Vector((0.31, 0.52, 0.79))).normalized()
             u = s.cross(d).normalized()
-            rings.append(self._add([Vector(p) + (s * math.cos(2 * math.pi * k / n) + u * math.sin(2 * math.pi * k / n)) * r for k in range(n)]))
+            rings.append(
+                self._add(
+                    [
+                        Vector(p) + (s * math.cos(2 * math.pi * k / n) + u * math.sin(2 * math.pi * k / n)) * r
+                        for k in range(n)
+                    ]
+                )
+            )
         for a, b in zip(rings, rings[1:], strict=False):
             for i in range(n):
                 j = (i + 1) % n
@@ -168,15 +183,38 @@ class Kit:
         keep = self.m
         for s in (-1, 1):
             self.wire([(s * 2.5, 0, -0.2), (s * 2.1, 0.3, 1.9)], 0.3)
-        self.m = keep @ Matrix.Translation((0, 0, 1.6)) @ Matrix.Rotation(math.radians(-lean), 4, "X") @ Matrix.Translation((0, 0, dia * 0.45))
+        self.m = (
+            keep
+            @ Matrix.Translation((0, 0, 1.6))
+            @ Matrix.Rotation(math.radians(-lean), 4, "X")
+            @ Matrix.Translation((0, 0, dia * 0.45))
+        )
         r = dia / 2
-        self.tube([(r * 0.55, -th / 2), (r * 0.93, -th * 0.33), (r, 0), (r * 0.93, th * 0.33), (r * 0.55, th / 2)], "disc", "y", 12)
+        self.tube(
+            [(r * 0.55, -th / 2), (r * 0.93, -th * 0.33), (r, 0), (r * 0.93, th * 0.33), (r * 0.55, th / 2)],
+            "disc",
+            "y",
+            12,
+        )
         self.m = keep
 
     def can(self, dia, h, col="cap", strip=None, z=0.4):
         """Upright electrolytic capacitor."""
         r = dia / 2
-        self.tube([(r * 0.9, z), (r, z + 0.5), (r * 0.93, z + 1.3), (r, z + 1.9), (r, z + h - 0.5), (r * 0.86, z + h, "captop")], col, "z", 14, strip)
+        self.tube(
+            [
+                (r * 0.9, z),
+                (r, z + 0.5),
+                (r * 0.93, z + 1.3),
+                (r, z + 1.9),
+                (r, z + h - 0.5),
+                (r * 0.86, z + h, "captop"),
+            ],
+            col,
+            "z",
+            14,
+            strip,
+        )
 
     def screw(self, r=2.6, z=0.0, h=1.8):
         self.tube([(r, z), (r, z + h * 0.5), (r * 0.6, z + h)], "solder", "z", 12)

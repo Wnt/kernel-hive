@@ -47,7 +47,9 @@ def keyboard(m, arts):
         groups.setdefault(g, []).append(k)
     for g in groups.values():
         geo.cut(body, [kb.tilt_onto(kb.well(g, -10, 20, 0.6), ang, yc, zc)], m["plate"])
-    capo = kb.caps("caps", keys, {"a": m["key"], "m": m["keymod"]}, arts["at101"]["white"], TOPCUT, 9.6, 0.9, fine=True)
+    capo = kb.caps(
+        "caps", keys, {"a": m["key"], "m": m["keymod"]}, arts["at101"]["white"], TOPCUT, 9.6, 0.9, fine=True, seg=2
+    )
     geo.move(capo, (0, 0, -3.2))
     kb.tilt_onto(capo, ang, yc, zc)
     parts = [body, capo]

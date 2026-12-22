@@ -29,6 +29,7 @@ try:
 except ImportError:
     bpy = None
 
+
 def art_stage(name, a):
     art.grain(a)
     mac = importlib.import_module("machines." + name)

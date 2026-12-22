@@ -436,7 +436,6 @@ def bake_far(highs, far, art_dir, size=1024):
         img.save()
         maps[kind] = img
     sc.render.bake.use_selected_to_active = False
-    import numpy as np
 
     px = {k: fill_misses(pixels(v)) for k, v in maps.items()}
     out = px["DIFFUSE"].copy()

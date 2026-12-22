@@ -4,6 +4,7 @@ import geo
 import sgi
 import sgi_art
 import sgi_input
+import sgi_rear
 from machines import place
 
 UNIT, MON = (-60, 95, 0), (-60, -98, sgi.H)
@@ -32,20 +33,20 @@ def indy(a, arts):
         geo.move(o, (MON[0], MON[1] + cy, MON[2] + cz), (sgi.TILT, 0, 0))
     keys = place(sgi_input.keyboard(m, arts), KEYS, 1.0)
     mouse = place(sgi_input.mouse(m, arts), MOUSE, -5)
-    port = (-66, 276)  # keyboard below mouse on the rear panel
+    # sockets in the desk frame: keyboard below mouse, video on the graphics board
+    ry = UNIT[1] + sgi.D / 2
+    kp, mp, vp = (-66.0, ry, 19.5), (-66.0, ry, 32.0), (UNIT[0] + 138.5, ry + 7, 35.6)
+    up = (-50.0, 334.0, 141.5)
     cables = [
         geo.tube("kcable", [(-140, -122, 24), (-150, -108, 20), (-200, -92, 6), (-290, -60, 3), (-312, 60, 3),
-                            (-306, 220, 3), (-240, 330, 3), (-140, 352, 3), (-78, 330, 8), (-66, 300, 19), (*port, 19.5)],
-                 2.5, m["cable"], 6),
+                            (-306, 220, 3), (-250, 350, 3), (-140, 384, 3), (-82, 362, 7), (-66, 330, 17), (kp[0], ry + 31, 19.5)],
+                 2.0, m["cable"], 6),
         geo.tube("mcable", [(267, -150, 11), (270, -132, 8), (282, -70, 2.6), (256, 40, 2.4), (262, 180, 2.4),
-                            (190, 330, 2.4), (60, 372, 2.4), (-40, 350, 10), (-66, 304, 31), (*port, 32)],
-                 1.9, m["cable"], 6),
-        geo.tube("vcable", [(-50, 322, 148), (-49, 352, 144), (-30, 380, 100), (10, 384, 50), (56, 356, 34),
-                            (77, 318, 35.5), (78, 276, 35.5)], 4.0, m["cable"], 8),
-        geo.box("vplug", (40, 26, 13), (78, 292, 29), m["cable"], 2.5, 2),
-        geo.box("vplug", (40, 24, 13), (-50, 338, 141.5), m["cable"], 2.5, 2),
-        geo.cylinder("kplug", 5, 276, 296, "y", m["cable"], (port[0], 19.5), 12, 1),
-        geo.cylinder("mplug", 5, 276, 296, "y", m["cable"], (port[0], 32), 12, 1),
+                            (200, 350, 2.4), (60, 402, 2.4), (-36, 386, 10), (-64, 336, 29), (mp[0], ry + 31, 32)],
+                 1.7, m["cable"], 6),
+        geo.tube("vcable", [(-50, 384, 141.5), (-49, 404, 139), (-34, 424, 112), (6, 430, 66), (52, 408, 40),
+                            (76, 370, 35.6), (vp[0], ry + 58, 35.6)], 4.0, m["cable"], 8),
+        *sgi_rear.video_plug(m, vp), *sgi_rear.video_plug(m, up), *sgi_rear.din_plug(m, kp), *sgi_rear.din_plug(m, mp),
     ]  # fmt: skip
 
     def far():

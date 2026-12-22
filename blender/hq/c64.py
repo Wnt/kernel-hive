@@ -173,7 +173,9 @@ def spacebar(m, blank):
     rows = []
     for n, (x, i) in enumerate(ends):
         s = -1 if n < 3 else 1
-        rows.append([Vector((x - s * max(0, z - SKIRT) * 0.27, yc + y * (1 - i / 9), z - i * (z > 0))) for y, z in prof])
+        rows.append(
+            [Vector((x - s * max(0, z - SKIRT) * 0.27, yc + y * (1 - i / 9), z - i * (z > 0))) for y, z in prof]
+        )
     ob = geo.loft("space", rows, m["key"])
     bm = bmesh.new()  # its underside would share the top's place in the planar AO map
     bm.from_mesh(ob.data)
@@ -192,7 +194,10 @@ def spacebar(m, blank):
 
 def arc(cx, cy, r, a0, a1, n):
     return [
-        (cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cy + r * math.sin(math.radians(a0 + (a1 - a0) * i / n)))
+        (
+            cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)),
+            cy + r * math.sin(math.radians(a0 + (a1 - a0) * i / n)),
+        )
         for i in range(n + 1)
     ]
 
@@ -509,7 +514,17 @@ def c64(a, arts):
 
     def far():
         mat = m["case"]
-        up = [(FRONT, 28), (FRONT, 34), (FRONT + 6, 45), (FRONT + 17, 50.8), (BREAK, ztop(62)), (94, 74.5), (REAR, 28), (98, 3), (-98, 3)]
+        up = [
+            (FRONT, 28),
+            (FRONT, 34),
+            (FRONT + 6, 45),
+            (FRONT + 17, 50.8),
+            (BREAK, ztop(62)),
+            (94, 74.5),
+            (REAR, 28),
+            (98, 3),
+            (-98, 3),
+        ]
         out = [geo.prism("f", up, "x", -W / 2 + 1, W / 2 - 1, mat)]
         for x0, x1, r0, r1 in ((-189, 115, 0, 4), (-137, 33, 4, 5), (140, 168, 0, 4)):
             k = geo.box("f", (x1 - x0, (r1 - r0) * U - 1, 14), ((x0 + x1) / 2, -(r0 + r1) / 2 * U, SKIRT), mat, 0)
