@@ -60,11 +60,13 @@ export class ExactModels {
     group.traverse((part) => {
       if (!part.isMesh) return;
       if (part.name === 'screen' || part.parent.name === 'screen') {
-        part.material = new THREE.MeshPhysicalMaterial({ color: '#050807', roughness: 0.12, emissive: '#fff', emissiveMap: screen });
+        // The glass stays the model's own; only the picture is lit into it.
+        part.material.emissive.set('#fff');
+        part.material.emissiveMap = screen;
+        part.material.emissiveIntensity = place.spec.screens * gainOf(place.spec);
       }
       part.material.envMap = light;
-      part.material.envMapIntensity = part.name === 'screen' ? gain * 0.5 : gain;
-      if (part.material.emissiveMap === screen) part.material.emissiveIntensity = place.spec.screens * gain;
+      part.material.envMapIntensity = gain;
       for (const kind of ['map', 'normalMap', 'roughnessMap']) if (part.material[kind]) part.material[kind].anisotropy = 8;
       part.material.needsUpdate = true;
     });

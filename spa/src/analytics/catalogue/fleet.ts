@@ -69,7 +69,7 @@ export const FLEET_PROBES = {
   // Read it as a floor on how much of the audience the hall ever reaches.
   'hall.entered': {
     area: 'hall',
-    owner: 'src/scene/hallEngagement.ts',
+    owner: 'src/museum/hallEngagement.ts',
     what: 'the 3D hall was mounted in front of somebody, in a visible tab',
     grades: ['show'],
     consumes: 'boot.index.fetch',
@@ -96,7 +96,7 @@ export const FLEET_FLOWS = {
   // `approach` is not a proximity model invented for this metric: it is the
   // scene's OWN focus state (scene/screenTiers.ts), the same signal that
   // decides whether to spend a live stream texture on a screen. See
-  // scene/hallEngagement.ts for the exact condition and its limits.
+  // museum/hallEngagement.ts for the exact condition and its limits.
   'hall.navigate': {
     area: 'hall',
     what: 'entering the 3D hall and leaving it by opening a machine',
@@ -171,16 +171,16 @@ export const FLEET_METRICS = {
   // everything else in the SPA combined; this says what it converts.
   'hall.navigate.toFirstStationMs': {
     area: 'hall',
-    owner: 'src/scene/hallEngagement.ts',
+    owner: 'src/museum/hallEngagement.ts',
     what: 'a high value means the hall is scenery people wander rather than a way to reach a machine — spend the next hour on the grid instead',
     scale: 'ms',
   },
   // Approached-but-not-opened. The nearest thing to "they looked and moved on"
-  // that is observable without eye tracking; see scene/hallEngagement.ts for
+  // that is observable without eye tracking; see museum/hallEngagement.ts for
   // what "approached" is defined as and what it cannot tell you.
   'hall.navigate.stationsApproached': {
     area: 'hall',
-    owner: 'src/scene/hallEngagement.ts',
+    owner: 'src/museum/hallEngagement.ts',
     what: 'a high value means visitors stand in front of machine after machine without opening any — the placards are not telling people what they are looking at',
     scale: 'count',
   },

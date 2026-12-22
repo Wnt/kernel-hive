@@ -4,7 +4,7 @@
 #
 # Adding a station to the registry is the easy half. The other half is a scatter of
 # places the generator does not write, and every one of them has been forgotten
-# at least once: the UI scene bindings, the poster prose, the hero image, the
+# at least once: the poster prose, the hero image, the
 # keyboard map, the pacing knobs, the checkpoint, the operator CLI matrix.
 # The MPF-II shipped to `lifecycle: production` missing several, and each was
 # found by looking at the exhibit and noticing it was wrong.
@@ -108,15 +108,8 @@ PYEOF
 
 echo
 echo "SPA WIRING (hand-maintained — the generator does not write these)"
-for pair in \
-  "spa/src/ui/keyboard/keyboardProfiles.ts:keyboard profile (OS_FAMILY)" \
-  "spa/src/scene/assembliesByTile.ts:machine assembly" \
-  "spa/src/scene/machineIdentity.ts:exhibit identity (build-only type check!)"; do
-  f="${pair%%:*}"
-  what="${pair#*:}"
-  # The scene tables are sharded (assembliesByTile.4.ts …): look in every shard.
-  if grep -qsE "^\s+$TILE:" "$REPO/$f" "$REPO/${f%.ts}".[0-9]*.ts; then ok "$what"; else bad "$what" "add '$TILE' to $f (or its open shard)"; fi
-done
+f=spa/src/ui/keyboard/keyboardProfiles.ts
+if grep -qsE "^\s+$TILE:" "$REPO/$f"; then ok "keyboard profile (OS_FAMILY)"; else bad "keyboard profile (OS_FAMILY)" "add '$TILE' to $f"; fi
 
 echo
 echo "INPUT"

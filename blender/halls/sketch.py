@@ -52,7 +52,7 @@ def add_geometry(kit, out):
     names = list(kit.materials)
     materials = []
     for name in names:
-        materials.append(bake.surface_material(name, kit.materials[name], out))
+        materials.append(bake.surface_material(name, kit.materials[name]))
         finish(materials[-1], kit.materials[name])
     number = {name: i for i, name in enumerate(names)}
     vertices, faces, which, tile, base = [], [], [], [], 0

@@ -1,7 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Routes, Route, Navigate, NavLink, useLocation, useParams, useNavigate } from 'react-router-dom';
-import MuseumView from './museum/MuseumView';
-import SceneV2 from './scene/SceneV2';
 import GridView from './ui/grid/GridView';
 import StreamView from './ui/grid/StreamView';
 import ExhibitPoster from './ui/ExhibitPoster';
@@ -26,6 +24,9 @@ import { useMuseum } from './state/store';
 import { bindingFromManifest, type OSBinding } from './three/archetypeRegistry';
 import { MUSEUM_NAME, MUSEUM_TAGLINES } from './config';
 import { useNavigationTelemetry } from './analytics/navigation';
+
+// three.js and the hall come only when somebody opens the museum.
+const MuseumView = lazy(() => import('./museum/MuseumView'));
 
 // Dev-only: expose the store so headless verification can read hover/select state.
 if (import.meta.env.DEV) (window as any).__museum = useMuseum;
@@ -171,9 +172,15 @@ export default function App() {
         <Route path="/admin/observability" element={<ObservabilityPage />} />
 
         {/* ---------- 3D museum ---------- */}
-        <Route path="/museum" element={<SceneV2 />} />
-        {/* The new hall, unlinked while its alternatives are being compared. */}
-        <Route path="/museum/next" element={<MuseumView />} />
+        <Route
+          path="/museum"
+          element={(
+            <Suspense fallback={<div className="grid-empty">Opening the museum…</div>}>
+              <MuseumView />
+            </Suspense>
+          )}
+        />
+        <Route path="/museum/next" element={<MuseumRedirect />} />
         <Route path="/museum2" element={<MuseumRedirect />} />
 
         {/* ---------- the walk-in surfaces, in the SAME router ----------

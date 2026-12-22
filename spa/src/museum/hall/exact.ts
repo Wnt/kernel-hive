@@ -1,0 +1,184 @@
+// The exact machine models (blender/hq). The far version stands there from the
+// start; the near one is fetched when the visitor comes close. Their light is a
+// picture of the baked hall taken from where the machine stands, lamps included.
+import {
+  Color, CubeCamera, Group, HalfFloatType, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry,
+  PMREMGenerator, SphereGeometry, Vector3, WebGLCubeRenderTarget,
+  type Object3D, type Scene, type Texture, type WebGLRenderer,
+} from 'three';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { fetchPacked, type TextureShelf } from './files';
+import { gainOf, type HallMachine, type Lamp, type Place } from './place';
+
+const DESK = 0.72;
+const NEAR = 6.5;
+const MOST = 3; // near versions shown at once, some 30 draws each
+
+interface Exact {
+  machine: HallMachine;
+  place: Place;
+  stand: Group;
+  far: Object3D;
+  near: Object3D | 'coming' | 'failed' | null;
+  screen: Texture;
+  light: Texture | null;
+  at: Vector3;
+}
+
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const fetchModel = async (name: string) =>
+  (await loader.parseAsync(await fetchPacked(name), '')).scene;
+
+function lampMesh({ at, facing, size, radius, watts, color }: Lamp, gain: number) {
+  // Watts to radiance: an even emitter sends pi x radiance from each square metre.
+  const [w, h] = size ?? [0.1, 0.1];
+  const area = radius ? 4 * Math.PI * radius ** 2 : w * h;
+  const mesh = new Mesh(
+    radius ? new SphereGeometry(radius, 12, 8) : new PlaneGeometry(w, h),
+    new MeshBasicMaterial({ color: new Color(...color).multiplyScalar(watts / area / Math.PI * gain), toneMapped: false }),
+  );
+  mesh.position.set(...at);
+  if (facing) mesh.quaternion.setFromUnitVectors(new Vector3(0, 0, 1), new Vector3(...facing).normalize());
+  return mesh;
+}
+
+export function disposeTree(root: Object3D) {
+  root.traverse((part) => {
+    if (!(part instanceof Mesh)) return;
+    part.geometry.dispose();
+    for (const material of [part.material].flat()) {
+      for (const value of Object.values(material)) if ((value as Texture | null)?.isTexture) (value as Texture).dispose();
+      material.dispose();
+    }
+  });
+}
+
+export class ExactModels {
+  readonly all: Exact[] = [];
+  private pmrem: PMREMGenerator;
+  private live = new Map<HallMachine, Texture>();
+  private closed = false;
+
+  constructor(
+    private renderer: WebGLRenderer,
+    private scene: Scene,
+    private shelf: TextureShelf,
+    private changed: () => void,
+  ) {
+    this.pmrem = new PMREMGenerator(renderer);
+  }
+
+  async add(place: Place) {
+    await Promise.all(place.machines.map(async (machine) => {
+      if (!machine.hq) return;
+      const [far, screen] = await Promise.all([
+        fetchModel(`hq/${machine.hq}.far.glb`),
+        this.shelf.get(`/posters/${machine.id}/desktop.webp`, { repeat: false }),
+      ]);
+      if (this.closed) { disposeTree(far); return; }
+      const stand = new Group();
+      stand.position.y = DESK;
+      machine.holder.add(stand);
+      stand.add(far);
+      const at = stand.getWorldPosition(new Vector3()).add(new Vector3(0, 0.3, 0));
+      const exact: Exact = { machine, place, stand, far, near: null, screen, light: null, at };
+      this.dress(exact, far);
+      this.all.push(exact);
+    }));
+    place.group.updateMatrixWorld(true);
+  }
+
+  private dress({ screen, light, place, machine }: Exact, group: Object3D) {
+    const gain = gainOf(place.spec);
+    group.traverse((part) => {
+      if (!(part instanceof Mesh) || !(part.material instanceof MeshStandardMaterial)) return;
+      const { material } = part;
+      if (part.name === 'screen' || part.parent?.name === 'screen') {
+        // The glass stays the model's own; only the picture is lit into it.
+        material.emissive.set('#fff');
+        material.emissiveMap = this.live.get(machine) ?? screen;
+        material.emissiveIntensity = place.spec.screens * gain;
+      }
+      // Until the light has been caught a neighbour's will do, rather than none.
+      material.envMap = light ?? this.all.find((other) => other.light)?.light ?? null;
+      // The picture of the hall was drawn with its exposure in it.
+      material.envMapIntensity = 1;
+      for (const map of [material.map, material.normalMap, material.roughnessMap]) if (map) map.anisotropy = 8;
+      material.needsUpdate = true;
+    });
+  }
+
+  /** The station's running picture on the machine's own glass, or its poster again. */
+  show(machine: HallMachine, picture: Texture | null) {
+    if (picture) this.live.set(machine, picture);
+    else this.live.delete(machine);
+    const exact = this.all.find((candidate) => candidate.machine === machine);
+    if (!exact) return;
+    this.dress(exact, exact.far);
+    if (exact.near instanceof Object) this.dress(exact, exact.near);
+  }
+
+  /** One light picture a frame at most, so that nothing stutters. */
+  update(eye: Vector3) {
+    const dark = this.all.find((exact) => !exact.light);
+    if (dark) { this.catchLight(dark); this.changed(); }
+    const nearest = this.all.map((exact) => ({ exact, distance: eye.distanceTo(exact.at) }))
+      .filter(({ distance }) => distance < NEAR)
+      .sort((a, b) => a.distance - b.distance).slice(0, MOST).map(({ exact }) => exact);
+    for (const exact of this.all) {
+      const wanted = nearest.includes(exact);
+      if (wanted && !exact.near) this.fetchNear(exact);
+      const near = exact.near instanceof Object ? exact.near : null;
+      if (near) near.visible = wanted;
+      exact.far.visible = !(wanted && near);
+    }
+  }
+
+  private fetchNear(exact: Exact) {
+    exact.near = 'coming';
+    fetchModel(`hq/${exact.machine.hq}.near.glb`).then((near) => {
+      if (this.closed) { disposeTree(near); return; }
+      this.dress(exact, near);
+      exact.near = near;
+      exact.stand.add(near);
+      near.updateMatrixWorld(true);
+      this.changed();
+    }).catch((error: unknown) => {
+      exact.near = 'failed';
+      console.warn('[museum]', error);
+    });
+  }
+
+  private catchLight(exact: Exact) {
+    const { place } = exact;
+    const target = new WebGLCubeRenderTarget(256, { type: HalfFloatType });
+    const eye = new CubeCamera(0.05, 120, target);
+    eye.position.copy(exact.at);
+    const lamps = new Group();
+    const gain = gainOf(place.spec);
+    for (const lamp of place.spec.lamps) lamps.add(lampMesh(lamp, gain));
+    place.group.add(lamps);
+    const { visible } = place.group;
+    place.group.visible = true;
+    exact.machine.holder.visible = false;
+    eye.update(this.renderer, this.scene);
+    exact.machine.holder.visible = true;
+    place.group.visible = visible;
+    place.group.remove(lamps);
+    disposeTree(lamps);
+    exact.light = this.pmrem.fromCubemap(target.texture).texture;
+    target.dispose();
+    this.dress(exact, exact.far);
+    if (exact.near instanceof Object) this.dress(exact, exact.near);
+  }
+
+  dispose() {
+    this.closed = true;
+    this.pmrem.dispose();
+    for (const exact of this.all) {
+      exact.light?.dispose();
+      disposeTree(exact.stand);
+    }
+  }
+}

@@ -1,11 +1,12 @@
 """What a concept needs to know about the machines: ids, eras, names, cabinets."""
 
 import json
+import subprocess
+from pathlib import Path
 
 import numpy as np
 
-# Stations whose year is about to change in the registry: id -> (year, name).
-MOVED = {"solaris": (2005, None)}
+REGISTRY = Path(__file__).resolve().parents[2] / "scripts/stations-registry.py"
 FIRST = (1980, 1984, 1990, 1995, 2000, 2010, 2020)  # the first year of era 1, 2, ...
 
 
@@ -15,30 +16,36 @@ def exact_models(folder):
     return {station: model for model in manifest["machines"] for station in model["stations"]}
 
 
+def lineup():
+    """Every station the gallery announces, oldest first."""
+    manifest = json.loads(subprocess.check_output(["python3", REGISTRY, "emit", "gallery-manifest.json"]))
+    listed = [entry for entry in manifest["entries"] if entry.get("listed") is not False]
+    return sorted(listed, key=lambda entry: (entry["era_year"], entry["order"]))
+
+
 class Helper:
-    def __init__(self, out):
-        self.layout = json.loads((out / "layout.json").read_text())
-        self.rooms = self.layout["museum"]["rooms"]
-        machines = self.layout["museum"]["machines"]
-        for machine in machines:
-            if machine["id"] in MOVED:
-                machine["year"], name = MOVED[machine["id"]]
-                machine["name"] = name or machine["name"]
-                if machine["room"] is not None:
-                    machine["room"] = sum(machine["year"] >= year for year in FIRST)
-        machines.sort(key=lambda m: m["year"])
-        self.by_key = {m["key"]: m for m in machines}
-        self.about = {m["id"]: m for m in machines}
+    def __init__(self, out, exact=()):
+        """exact: the stations that have an exact model. The others need an old
+        exhibit; a station with neither has no place in the hall yet."""
+        index = json.loads((out / "exhibits-index.json").read_text())
+        self.about, self.by_key = {}, {}
+        for entry in lineup():
+            station, year = entry["id"], entry["era_year"]
+            if station in exact or station in index["exhibits"]:
+                self.about[station] = self.by_key[station] = {
+                    "id": station, "name": entry["displayName"], "year": year,
+                    "room": sum(year >= first for first in FIRST)}
+            else:
+                print("no model yet:", station)
         self.machines = []  # (id, 4 x 4 frame), in the order they were placed
         self.placed = []  # their keys, in the same order
-        index = json.loads((out / "exhibits-index.json").read_text())
         self.scale = index["scale"]
         raw = np.memmap(out / "exhibits.bin", "u1", "r")
         self.towers = set()  # ids of machines with a cabinet standing on the floor
         for exhibit, parts in index["exhibits"].items():
             body = parts["body"]
             p = np.frombuffer(raw, "<i2", body["vertices"] * 4, body["offset"]).reshape(-1, 4)
-            if p[:, 1].min() / self.scale < 0.6:
+            if exhibit not in exact and p[:, 1].min() / self.scale < 0.6:
                 self.towers.add(exhibit)
 
     def keys(self, room):

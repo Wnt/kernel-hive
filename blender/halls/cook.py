@@ -3,7 +3,7 @@
     blender -b --python blender/halls/cook.py -- <concept> <aula|room0..room7> <out-dir>
         [--size 4096] [--samples 96] [--gpu METAL] [--threads 8] [--font file.ttf] [--hq dir]
 
-out-dir holds what bake.py needs too: layout.json, exhibits.bin, atlas.png, tex/.
+out-dir holds the old exhibits: exhibits.bin, exhibits-index.json, atlas.png.
 Writes <part>.json, <part>.bin and <part>-light.png. Every part is complete in
 itself (its machines are in the .bin), so the page can fetch them one by one.
 
@@ -95,9 +95,9 @@ def exhibit_pieces(helper, out, exact, cards):
     pieces = []
     for order, (station, frame) in enumerate(helper.machines):
         for part in ("body", "card") if cards else ("body",):
-            if part == "body" and station in exact:
+            entry = index.get(station, {}).get(part)
+            if entry is None or (part == "body" and station in exact):
                 continue
-            entry = index[station][part]
             p, uv, colour, faces = read(entry)
             length = entry["vertices"] * 16 + entry["triangles"] * 6
             pieces.append({"order": order, "part": part, "points": p @ frame[:3, :3].T + frame[:3, 3],
@@ -213,7 +213,7 @@ def add_exact(path, frame):
 def cook(args, kit, spec, names, big, small, exhibits, exact, helper, log):
     """Light for the big pieces' picture, the small ones' and the machines' vertices."""
     scene = start(args, spec)
-    materials = [bake.surface_material(name, kit.materials[name], args.out) for name in names]
+    materials = [bake.surface_material(name, kit.materials[name]) for name in names]
     for material, name in zip(materials, names):
         alpha = kit.materials[name].get("alpha", 1)
         if alpha < 1:
@@ -339,7 +339,7 @@ def write(args, kit, spec, names, big, small, exhibits, helper, lights, save=sav
     materials = {}
     for name, material in kit.materials.items():
         tex = material["tex"]
-        materials[name] = material | {"tex": bake.texture_file(args.out, tex).name if tex else None}
+        materials[name] = material | {"tex": bake.texture_file(tex).name if tex else None}
     # The page draws the lamps, which have no geometry, into the exact models' surroundings.
     lamps = [{"at": centre.round(3).tolist(), "facing": np.asarray(facing).round(4).tolist(), "size": [w, h],
               "watts": watts, "color": list(colour)} for centre, facing, w, h, watts, colour in kit.lights]
@@ -371,15 +371,15 @@ def main():
         print(f"[{time.time() - started:5.0f}s]", *words, flush=True)
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    helper = collection.Helper(args.out)
+    exact = collection.exact_models(args.hq) if args.hq else {}
+    exact = {station: model["far"] for station, model in exact.items()}
+    helper = collection.Helper(args.out, exact)
     kit = Kit()
     concept = importlib.import_module(args.concept)
     spec = concept.aula(kit, helper) if args.part == "aula" else concept.room(kit, helper, int(args.part[4:]))
     font = bpy.data.fonts.load(args.font) if args.font else None
     for order, sign in enumerate(spec.get("signs", [])):
         sign_piece(kit, sign, font, order)
-    exact = collection.exact_models(args.hq) if args.hq else {}
-    exact = {station: model["far"] for station, model in exact.items()}
 
     names = list(kit.materials)
     number = {name: i for i, name in enumerate(names)}

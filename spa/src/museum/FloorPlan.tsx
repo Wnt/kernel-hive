@@ -1,95 +1,50 @@
 import { useMemo } from 'react';
-import {
-  AULA_FRONT,
-  AULA_WIDTH,
-  DESK,
-  ROOM_WIDTH,
-  toWorld,
-  type Museum,
-} from './plan';
-import { AULA, placePose, roomPlace } from './visit';
+import type { Stop, Tour } from './hall/engine';
+import { placed } from './hall/ground';
 
 // The building seen from above, drawn with the front door at the bottom. Every
-// room and every desk on it is a place to walk to.
+// room and every machine in it is a place to walk to.
 
-export default function FloorPlan({
-  museum,
-  at,
-  onGo,
-}: {
-  museum: Museum;
-  at: string;
-  onGo: (at: string) => void;
+export default function FloorPlan({ tour, stop, part, onGo }: {
+  tour: Tour;
+  stop: Stop | null;
+  part: number;
+  onGo: (stop: Stop) => void;
 }) {
-  const reach = Math.max(0, ...museum.rooms.map((room) => room.depth)) + AULA_WIDTH / 2;
-  const rooms = useMemo(() => museum.rooms.map((room) => {
-    const a = toWorld(room, [-ROOM_WIDTH / 2, 0, 0]);
-    const b = toWorld(room, [ROOM_WIDTH / 2, 0, -room.depth]);
-    return {
-      room,
-      x: Math.min(a[0], b[0]),
-      z: Math.min(a[2], b[2]),
-      width: Math.abs(a[0] - b[0]),
-      depth: Math.abs(a[2] - b[2]),
-    };
-  }), [museum]);
-  const here = placePose(museum, at, 1.6);
-  const heading = -here.yaw * 180 / Math.PI;
+  const rooms = useMemo(() => tour.parts.map((one) => {
+    const outline = one.walk.outline.map(placed(one.place));
+    return { outline, points: outline.map(([x, z]) => `${x.toFixed(2)},${z.toFixed(2)}`).join(' ') };
+  }), [tour]);
+  const box = useMemo(() => {
+    const [xs, zs] = [0, 1].map((k) => rooms.flatMap(({ outline }) => outline.map((point) => point[k])));
+    const [x, z] = [Math.min(...xs) - 1, Math.min(...zs) - 1];
+    return [x, z, Math.max(...xs) + 1 - x, Math.max(...zs) + 1 - z].join(' ');
+  }, [rooms]);
   return (
-    <svg
-      className="museum-plan"
-      viewBox={`${-reach - 0.3} ${-museum.length - 0.3} ${reach * 2 + 0.6} ${museum.length + AULA_FRONT + 0.6}`}
-      role="group"
-      aria-label="Floor plan"
-    >
-      <rect
-        className="museum-plan-aula"
-        x={-AULA_WIDTH / 2}
-        y={-museum.length}
-        width={AULA_WIDTH}
-        height={museum.length + AULA_FRONT}
-        onClick={() => onGo(AULA)}
-      />
-      {rooms.map(({ room, x, z, width, depth }) => (
-        <g key={room.key} className="museum-plan-room" onClick={() => onGo(roomPlace(room))}>
-          <title>{room.label}</title>
-          <rect x={x} y={z} width={width} height={depth} />
-        </g>
-      ))}
-      {museum.stops.map((stop) => {
-        const lengthwise = Math.abs(Math.cos(stop.rotY)) > 0.5;
-        const [w, d] = lengthwise ? [DESK.width, DESK.depth] : [DESK.depth, DESK.width];
-        return (
-          <rect
-            key={stop.key}
-            className={`museum-plan-desk${stop.key === at ? ' is-here' : ''}`}
-            x={stop.world[0] - w / 2 + 0.06}
-            y={stop.world[2] - d / 2 + 0.06}
-            width={w - 0.12}
-            height={d - 0.12}
-            onClick={() => onGo(stop.key)}
-          >
-            <title>{`${stop.entry.displayName} (${stop.entry.era_year})`}</title>
-          </rect>
-        );
-      })}
-      {rooms.map(({ room, x, z, width, depth }) => (
-        <text
-          key={room.key}
-          className="museum-plan-label"
-          x={x + width / 2}
-          y={z + depth / 2}
-          dominantBaseline="middle"
-          textAnchor="middle"
+    <svg className="museum-plan" viewBox={box} role="group" aria-label="Floor plan">
+      {rooms.map(({ points }, i) => (
+        <polygon
+          key={tour.parts[i].file}
+          className={`museum-plan-room${i === part ? ' is-here' : ''}`}
+          points={points}
+          fill={tour.parts[i].color ?? undefined}
+          onClick={() => onGo(tour.stops.find((one) => one.part === i)!)}
         >
-          {room.label}
-        </text>
+          <title>{tour.parts[i].label}</title>
+        </polygon>
       ))}
-      <path
-        className="museum-plan-you"
-        d="M0 -1 L0.72 0.8 L0 0.4 L-0.72 0.8 Z"
-        transform={`translate(${here.position[0]} ${here.position[2]}) rotate(${heading})`}
-      />
+      {tour.stops.map((one) => one.station && (
+        <circle key={one.key} className="museum-plan-desk" cx={one.at[0]} cy={one.at[1]} r={0.65} onClick={() => onGo(one)}>
+          <title>{tour.parts[one.part].machines.find(({ id }) => id === one.station)?.name}</title>
+        </circle>
+      ))}
+      {stop && (
+        <path
+          className="museum-plan-you"
+          d="M0 -2.4 L1.7 1.9 L0 1 L-1.7 1.9 Z"
+          transform={`translate(${stop.at[0]} ${stop.at[1]}) rotate(${(-stop.view.yaw * 180) / Math.PI})`}
+        />
+      )}
     </svg>
   );
 }

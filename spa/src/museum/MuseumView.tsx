@@ -1,162 +1,175 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Canvas } from '@react-three/fiber';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { AgXToneMapping, PCFShadowMap } from 'three';
-import { beginHallEpisode, endHallEpisode, noteHallOpen } from '../scene/hallEngagement';
-import ScreenTierManager from '../scene/ScreenTierManager';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMuseum } from '../state/store';
-import { HIGHLIGHT_IDS } from './highlights';
-import { planMuseum, type Museum } from './plan';
-import Building from './Building';
-import VisitorRig from './VisitorRig';
+import { Hall, loadTour, type Stop, type Tour } from './hall/engine';
+import { HallMissing } from './hall/files';
+import { watchStation } from './hall/liveStream';
+import { beginHallEpisode, endHallEpisode, noteHallApproach, noteHallOpen } from './hallEngagement';
+import { listenToHall } from './input';
 import VisitPanel from './VisitPanel';
-import { AULA, itinerary, neighbour, resolvePlace, useVisit } from './visit';
 import './museum.css';
 
 // ============================================================================
-//  /museum/next — the new 3D museum
+//  /museum — the walkable museum
 //  ---------------------------------------------------------------------------
-//  plan.ts lays the building out from the listed lineup, walk.ts knows where to
-//  stand and how to get there, visit.ts holds where the visitor is. Everything
-//  drawn is derived from those. The machines themselves come from ../scene
-//  (machines.ts and MachineAssembly), so a model can be replaced there without
-//  touching the building.
+//  An entrance hall and a room for each era. The building, where its machines
+//  stand and the light on them are made in Blender (blender/halls) and fetched
+//  from /hall/<version>/ (hall/files.ts). hall/engine.ts draws them and walks
+//  the visitor. This component ties that to the lineup, the address bar, the
+//  words on the page and the station whose picture runs on its own screen.
 // ============================================================================
 
-const WHEEL_STEP = 60;
-const WHEEL_REST_MS = 420;
+/** The visitor stands still this long before a station's stream is opened. */
+const DWELL_MS = 1200;
+const ENTRANCE = 'aula';
 
 export default function MuseumView() {
-  // The ANNOUNCED lineup only: a soft-hidden station gets no desk.
+  // The ANNOUNCED lineup only: a soft-hidden station is not shown.
   const lineup = useMuseum((state) => state.listedVms);
-  const museum = useMemo(
-    () => (lineup.length > 0 ? planMuseum(lineup, HIGHLIGHT_IDS) : null),
-    [lineup],
-  );
+  const listed = useMemo(() => new Set(lineup.map(({ id }) => id)), [lineup]);
+  const [tour, setTour] = useState<Tour | null>(null);
+  const [error, setError] = useState<unknown>(null);
   useEffect(() => {
     beginHallEpisode();
     return endHallEpisode;
   }, []);
-  if (!museum) return <div className="grid-empty">Loading the collection…</div>;
-  return <Visit museum={museum} />;
+  useEffect(() => {
+    if (!listed.size) return undefined;
+    let left = false;
+    loadTour(listed).then(
+      (loaded) => { if (!left) setTour(loaded); },
+      (reason: unknown) => { if (!left) setError(reason); },
+    );
+    return () => { left = true; };
+  }, [listed]);
+  if (error) return <Closed error={error} />;
+  if (!tour) return <div className="grid-empty">Opening the museum…</div>;
+  return <Visit tour={tour} listed={listed} onError={setError} />;
 }
 
-function Visit({ museum }: { museum: Museum }) {
-  const lineup = useMuseum((state) => state.listedVms);
-  const blurbs = useMemo(
-    () => new Map(lineup.flatMap((vm) => (vm.blurb ? [[vm.id, vm.blurb] as const] : []))),
-    [lineup],
+function Closed({ error }: { error: unknown }) {
+  return (
+    <div className="grid-empty museum-closed" role="alert">
+      <p>
+        {error instanceof HallMissing
+          ? 'The 3D museum is not set up on this server. Every machine is still in the grid.'
+          : 'The 3D museum did not load. Reload the page to try again.'}
+      </p>
+      <Link to="/">Go to the grid</Link>
+    </div>
   );
-  const route = useMemo(() => itinerary(museum), [museum]);
-  const [params, setParams] = useSearchParams();
+}
+
+function Visit({ tour, listed, onError }: {
+  tour: Tour;
+  listed: ReadonlySet<string>;
+  onError: (error: unknown) => void;
+}) {
+  const lineup = useMuseum((state) => state.listedVms);
   const navigate = useNavigate();
-  const wanted = params.get('at') ?? AULA;
-  const target = route.includes(wanted) ? wanted : AULA;
-  const { at, arrived, veiled } = useVisit();
-  const root = useRef<HTMLDivElement>(null);
+  const [params, setParams] = useSearchParams();
+  const { stops } = tour;
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const hall = useRef<Hall | null>(null);
+  const [open, setOpen] = useState(false);
+  const [state, setState] = useState({ part: 0, arrived: false, waiting: false });
+  // Strolling about, the visitor is at no stop until the tour is picked up again.
+  const [strolling, setStrolling] = useState(false);
 
-  // The address bar is the source of truth; the store follows it.
-  const [entered] = useState(() => {
-    useVisit.setState({ at: target, arrived: false, veiled: false });
-    return target;
-  });
-  useEffect(() => useVisit.getState().goTo(target), [target]);
-  const place = target === entered && at === AULA ? entered : at;
+  // The address bar is the source of truth, so reload and Back land on the spot.
+  const wanted = params.get('at') ?? ENTRANCE;
+  const stop = stops.find(({ key }) => key === wanted)
+    ?? stops.find(({ station }) => station === wanted) ?? stops[0];
+  const first = useRef(stop);
 
-  const go = useCallback((next: string) => {
+  useEffect(() => {
+    const made = new Hall(canvas.current!, tour, listed, { onMove: setState, onError: (error) => console.warn('[museum]', error) });
+    hall.current = made;
+    if (import.meta.env.DEV) Object.assign(window, { __museumHall: made });
+    made.open(first.current).then(() => setOpen(true), onError);
+    return () => {
+      hall.current = null;
+      setOpen(false);
+      made.dispose();
+    };
+  }, [listed, onError, tour]);
+
+  const walked = useRef(first.current);
+  useEffect(() => {
+    if (!open || walked.current === stop) return;
+    walked.current = stop;
+    hall.current?.go(stop);
+  }, [open, stop]);
+
+  const go = useCallback((next: Stop) => {
+    setStrolling(false);
+    // Coming back from a stroll the address may not change at all.
+    if (walked.current === next) hall.current?.go(next);
     setParams((current) => {
       const updated = new URLSearchParams(current);
-      if (next === AULA) updated.delete('at');
-      else updated.set('at', next);
+      if (next.key === ENTRANCE) updated.delete('at');
+      else updated.set('at', next.key);
       return updated;
     }, { replace: true });
   }, [setParams]);
-  const step = useCallback(
-    (by: 1 | -1) => go(neighbour(route, useVisit.getState().at, by)),
-    [go, route],
-  );
-  const open = useCallback((tileId: string) => {
+  const step = useCallback((by: 1 | -1) => {
+    go(stops[(stops.indexOf(stop) + by + stops.length) % stops.length]);
+  }, [go, stop, stops]);
+  const enter = useCallback((station: string) => {
     // Before the navigate: it unmounts the museum, and the episode has to know
     // the machine was opened before it settles its counts.
-    noteHallOpen(tileId);
-    navigate(`/os/${tileId}`, { state: { fromMuseum: true } });
+    noteHallOpen(station);
+    navigate(`/os/${station}`, { state: { fromMuseum: true } });
   }, [navigate]);
-  /** First click walks to a machine; a click on the one in front opens it. */
-  const select = useCallback((key: string) => {
-    const now = useVisit.getState();
-    const chosen = resolvePlace(museum, key);
-    if (key === now.at && now.arrived && chosen.kind === 'stop') open(chosen.stop.entry.id);
-    else go(key);
-  }, [go, museum, open]);
 
+  const here = !strolling && state.arrived ? stop : null;
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.altKey || event.ctrlKey || event.metaKey) return;
-      if (event.target instanceof HTMLElement && event.target.closest('select, input, button, a')
-        && !event.key.startsWith('Arrow')) return;
-      if (event.target instanceof HTMLSelectElement) return;
-      const here = resolvePlace(museum, useVisit.getState().at);
-      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') step(1);
-      else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') step(-1);
-      else if (event.key === 'Enter' && here.kind === 'stop') open(here.stop.entry.id);
-      else if (event.key === 'Home') go(AULA);
-      else return;
-      event.preventDefault();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [go, museum, open, step]);
+    if (!open || !canvas.current || !hall.current) return undefined;
+    return listenToHall(canvas.current, hall.current, {
+      step,
+      home: () => go(stops[0]),
+      enter: () => { if (here?.station) enter(here.station); },
+      // First click walks to a machine; a click on the one in front opens it.
+      choose: (chosen) => {
+        if (chosen === here && chosen.station) enter(chosen.station);
+        else go(chosen);
+      },
+      stroll: () => setStrolling(true),
+    });
+  }, [enter, go, here, open, step, stops]);
 
+  const station = open && here ? here.station : null;
+  const vm = lineup.find(({ id }) => id === station);
+  const part = here?.part ?? 0;
   useEffect(() => {
-    const element = root.current;
-    if (!element) return undefined;
-    let pulled = 0;
-    let restUntil = 0;
-    let lastAt = 0;
-    const onWheel = (event: WheelEvent) => {
-      if (!(event.target instanceof HTMLCanvasElement)) return;
-      event.preventDefault();
-      const now = performance.now();
-      // One notch, or one trackpad flick, is one machine: the flick's long tail
-      // keeps extending the rest instead of carrying on down the row.
-      if (now < restUntil) {
-        if (now - lastAt < 120) restUntil = Math.max(restUntil, now + 120);
-        lastAt = now;
-        return;
-      }
-      if (now - lastAt > 300) pulled = 0;
-      lastAt = now;
-      pulled += event.deltaMode === 1 ? event.deltaY * 24 : event.deltaY;
-      if (Math.abs(pulled) < WHEEL_STEP) return;
-      step(pulled > 0 ? 1 : -1);
-      pulled = 0;
-      restUntil = now + WHEEL_REST_MS;
+    if (!vm) return undefined;
+    let stop = () => {};
+    const timer = window.setTimeout(() => {
+      noteHallApproach(vm.id);
+      stop = watchStation(vm, {
+        onPicture: (picture) => hall.current?.show(part, vm.id, picture),
+        onFrame: () => hall.current?.redraw(),
+      });
+    }, DWELL_MS);
+    return () => {
+      window.clearTimeout(timer);
+      stop();
     };
-    element.addEventListener('wheel', onWheel, { passive: false });
-    return () => element.removeEventListener('wheel', onWheel);
-  }, [step]);
+  }, [part, vm]);
 
   return (
-    <div className="museum" ref={root}>
-      <Canvas
-        frameloop="demand"
-        dpr={[1, 1.75]}
-        shadows={{ type: PCFShadowMap }}
-        gl={{ antialias: true, powerPreference: 'high-performance' }}
-        camera={{ fov: 50, near: 0.05, far: 70 }}
-        onCreated={({ gl, get }) => {
-          if (import.meta.env.DEV) Object.assign(window, { __museumScene: get });
-          gl.toneMapping = AgXToneMapping;
-          gl.toneMappingExposure = 1.15;
-        }}
-      >
-        <color attach="background" args={['#c9c8c4']} />
-        <VisitorRig museum={museum} />
-        <ScreenTierManager settled={arrived} />
-        <Building museum={museum} at={place} onSelect={select} />
-      </Canvas>
-      <div className={`museum-veil${veiled ? ' is-shut' : ''}`} aria-hidden="true" />
-      <VisitPanel museum={museum} route={route} at={at} blurbs={blurbs} onGo={go} onOpen={open} />
+    <div className="museum">
+      <canvas ref={canvas} aria-label="3D view of the museum" />
+      {!open && <div className="museum-loading grid-empty">Opening the museum…</div>}
+      <VisitPanel
+        tour={tour}
+        stop={strolling ? null : stop}
+        part={strolling ? state.part : stop.part}
+        waiting={state.waiting}
+        onGo={go}
+        onStep={step}
+        onEnter={enter}
+      />
     </div>
   );
 }

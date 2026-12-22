@@ -1,10 +1,7 @@
 .museum { position: absolute; inset: 0; overflow: hidden; background: #d9d8d4; }
-.museum canvas { outline: none; }
-.museum-veil {
-  position: absolute; inset: 0; background: #23262b; opacity: 0;
-  pointer-events: none; transition: opacity 0.22s ease;
-}
-.museum-veil.is-shut { opacity: 1; }
+.museum canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; cursor: grab; }
+.museum-loading { position: absolute; inset: 0; background: #e9e5dd; }
+.museum-closed a { color: var(--accent); font-weight: 600; }
 
 .museum-button, .museum-eras button {
   min-height: 36px; padding: 0 13px; border: 1px solid var(--line-strong);
@@ -65,18 +62,12 @@
   width: 210px; max-height: 46vh; padding: 8px; border: 1px solid var(--line-strong);
   border-radius: 10px; background: var(--paper-raised); box-shadow: var(--shadow-1);
 }
-.museum-plan rect { cursor: pointer; }
-.museum-plan-aula, .museum-plan-room rect { fill: var(--paper-sunken); stroke: var(--ink-soft); stroke-width: 0.16; }
-.museum-plan-aula { fill: #fff; }
-.museum-plan-room:hover rect { fill: #dcd4c2; }
-.museum-plan-desk { fill: #c39a62; }
-.museum-plan-desk:hover { fill: var(--accent-ink); }
-.museum-plan-desk.is-here { fill: var(--accent); }
-.museum-plan-label {
-  fill: var(--ink); font: 700 1.75px var(--font-ui); pointer-events: none;
-  paint-order: stroke; stroke: var(--paper-raised); stroke-width: 0.5px;
-}
-.museum-plan-you { fill: var(--info); stroke: #fff; stroke-width: 0.22; pointer-events: none; }
+.museum-plan-room { cursor: pointer; fill: #f6f1e8; stroke: var(--paper-raised); stroke-width: 0.4; opacity: 0.75; }
+.museum-plan-room:first-child { stroke: var(--ink-muted); }
+.museum-plan-room:hover, .museum-plan-room.is-here { opacity: 1; }
+.museum-plan-desk { cursor: pointer; fill: #fff; stroke: var(--ink-soft); stroke-width: 0.12; }
+.museum-plan-desk:hover { fill: var(--accent); }
+.museum-plan-you { fill: var(--accent); stroke: #fff; stroke-width: 0.4; pointer-events: none; }
 
 @media (max-width: 760px) {
   .museum-bar { flex-wrap: wrap; gap: 8px; }

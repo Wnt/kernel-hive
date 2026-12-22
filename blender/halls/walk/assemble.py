@@ -66,7 +66,7 @@ def main():
                       "machines": machines})
     (args.site / "tour.json").write_text(json.dumps({"parts": parts}))
     for name in tex:
-        shutil.copy(args.out / "tex" / name, args.site / "tex")
+        shutil.copy(HERE.parent / "tex" / name, args.site / "tex")
     for name, model in used_models.items():
         for kind in ("near", "far"):
             shutil.copy(args.hq / model[kind], args.site / "hq" / f"{name}.{kind}.glb")
