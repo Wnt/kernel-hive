@@ -253,7 +253,9 @@ def tube(name, pts, rad, mat, n=8, per=6):
                 for k in range(n)
             ]
         )
-    return loft(name, loops, mat)
+    ob = loft(name, loops, mat)
+    shade(ob, math.radians(60))  # few sides, still round
+    return ob
 
 
 def decal(name, w, h, centre, right, up, mat, rect):
@@ -266,6 +268,22 @@ def decal(name, w, h, centre, right, up, mat, rect):
     u0, v0, u1, v1 = rect
     for lp, uv in zip(f.loops, ((u0, v0), (u1, v0), (u1, v1), (u0, v1)), strict=True):
         lp[lay].uv = uv
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(ob)
+    me.materials.append(mat)
+    return ob
+
+
+def face(name, pts, normal, mat):
+    """One flat polygon that looks along `normal`."""
+    bm = bmesh.new()
+    f = bm.faces.new([bm.verts.new(p) for p in pts])
+    f.normal_update()
+    if f.normal.dot(Vector(normal)) < 0:
+        f.normal_flip()
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()

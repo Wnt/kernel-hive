@@ -42,7 +42,7 @@
  },
  "page": {
   "maker_year": "1996",
-  "intro": "Hewlett-Packard's PA-RISC workstation with a 20-inch monitor, keyboard and mouse.",
+  "intro": "Hewlett-Packard PA-RISC workstation with a 20-inch monitor, keyboard and mouse.",
   "cams": [
    [
     "Overview",
@@ -104,11 +104,11 @@
    ],
    [
     "Other shapes",
-    "Measured from photos using the 445 mm width. The photos show the sister model B180L, which has the same case and a different badge."
+    "Measured from photos, scaled by the 445 mm width. The photos show the sister model B180L, which has the same case and a different badge."
    ],
    [
     "Estimates",
-    "Depth and back of the monitor, height of the mouse, depth of the raised details"
+    "Depth and rear of the monitor, height of the mouse, depth of the raised details"
    ]
   ],
   "photo": {

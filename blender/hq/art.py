@@ -13,11 +13,15 @@ except ImportError:  # inside a Blender without Pillow only the geometry stage r
 
 @lru_cache(None)
 def font_file(spec):
-    return subprocess.run(["fc-match", "-f", "%{file}", spec], capture_output=True, text=True, check=True).stdout
+    """(file, face): macOS keeps the italic and the bold as later faces of one .ttc file."""
+    found = subprocess.run(["fc-match", "-f", "%{file}\t%{index}", spec], capture_output=True, text=True, check=True)
+    path, face = found.stdout.split("\t")
+    return path, int(face) & 0xFFFF
 
 
 def font(spec, px):
-    return ImageFont.truetype(font_file(spec), round(px))
+    path, face = font_file(spec)
+    return ImageFont.truetype(path, round(px), index=face)
 
 
 class Atlas:

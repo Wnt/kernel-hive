@@ -57,8 +57,8 @@ def assign(keys, made):
         k.rect = r
 
 
-def caps(name, keys, mats, white, top=(6.2, 4.4), height=9.0, back=0.8, sculpt=None, r_top=1.6, fine=False, seg=3):
-    """All caps as one object. `fine` shades the dish by its formula, not by its few faces. `top` = how much narrower the top is than the pitch."""
+def caps(name, keys, mats, white, top=(6.2, 4.4), height=9.0, back=0.8, sculpt=None, r_top=1.6, fine=False, seg=3, skirt=True):
+    """All caps as one object. `skirt=False` leaves out the step at the foot, for keys sunk in a well. `fine` shades the dish by its formula, not by its few faces. `top` = how much narrower the top is than the pitch."""
     sculpt = sculpt or {0: (1.0, 6), 1: (0.9, 6), 2: (0.2, 2), 3: (0.0, -2), 4: (0.3, -6)}
     bm = bmesh.new()
     dished = []
@@ -87,18 +87,21 @@ def caps(name, keys, mats, white, top=(6.2, 4.4), height=9.0, back=0.8, sculpt=N
             ring(tw * 0.8, th - 1.6, r_top, zt, back, k.dish),
             ring(tw * 0.42, th - 2.4, r_top * 0.6, zt, back, k.dish),
         ]
+        if not skirt:
+            del rings[1]
+        top_ring = len(rings) - 3
         vs = [[bm.verts.new(p) for p in r] for r in rings]
         slope = math.tan(math.radians(tilt))
-        for ring_vs in vs[5:] if k.dish else ():
+        for ring_vs in vs[top_ring + 1 :] if k.dish else ():
             dished += [(v, (-8 * k.dish * (v.co.x - cx) / tw**2, -slope, 1)) for v in ring_vs]
-        for v in vs[4]:
+        for v in vs[top_ring]:
             dished.append((v, (-5 * k.dish * (v.co.x - cx) / tw**2, -slope, 1)))
         n = len(vs[0])
         faces = []
         for i, (a, b) in enumerate(zip(vs, vs[1:], strict=False)):
             for j in range(n):
                 q = (j + 1) % n
-                faces.append((bm.faces.new((a[j], a[q], b[q], b[j])), i >= 2))
+                faces.append((bm.faces.new((a[j], a[q], b[q], b[j])), i >= top_ring - 2))
         faces.append((bm.faces.new(vs[-1]), True))
         u0, v0, u1, v1 = k.rect
         for f, is_top in faces:
