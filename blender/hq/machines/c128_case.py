@@ -64,8 +64,8 @@ def upper_solid(w=0.0):
 def lower_solid(w=0.0):
     """Lower half as sections from the rear to the front: upright to the break line, chamfered under it."""
     rows = []
-    for y, zs, zb, xs, xb in ((REAR, 19.7, FLOOR, 213.6, 203.8), (BEND, 19.7, FLOOR, 213.6, 203.8), (-88.0, 19.7, FLOOR, 213.8, 204.0), (-129.5, 8.2, FLOOR, 215.1, 211.2), (-139.0, 5.6, 4.1, 215.4, 213.6),
-                              (-156.5, 1.0, 0.7, 215.8, 214.6), (-160.6, 1.5, 1.3, 215.8, 214.6), (FRONT, 3.3, 3.1, 215.8, 214.8)):  # fmt: skip
+    for y, zs, zb, xs, xb in ((REAR, 19.7, FLOOR, 213.6, 203.8), (BEND, 19.7, FLOOR, 213.6, 203.8), (-88.0, 19.7, FLOOR, 213.8, 204.0), (-129.5, 8.2, FLOOR, 215.1, 211.2), (-139.0, 5.6, 4.1, 215.4, 214.6),
+                              (-156.5, 1.0, 0.7, 215.8, 215.65), (-160.6, 1.5, 1.3, 215.8, 215.7), (FRONT, 3.3, 3.1, 215.8, 215.7)):  # fmt: skip
         if w:
             if y < -150:
                 continue
