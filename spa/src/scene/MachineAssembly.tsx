@@ -458,7 +458,7 @@ export default function MachineAssembly({
   );
   return (
     <ExhibitErrorBoundary fallback={fallback} onError={onError}>
-      <Suspense fallback={<DustCover />}>
+      <Suspense fallback={null}>
         <MachineParts
           assembly={assembly}
           tileId={tileId}

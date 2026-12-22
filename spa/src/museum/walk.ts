@@ -187,3 +187,41 @@ export function walkRoute(museum: Museum, graph: Graph, from: Point3, to: Point3
 export function routeLength(points: readonly Point3[]) {
   return points.slice(1).reduce((sum, point, index) => sum + distance(points[index], point), 0);
 }
+
+const CORNER = 0.75;
+
+/** The route with its corners rounded off, as closely spaced floor points. */
+export function smoothPath(points: readonly Point3[]): Point3[] {
+  const path: Point3[] = [points[0]];
+  const mix = (a: Point3, b: Point3, t: number): Point3 => [
+    a[0] + (b[0] - a[0]) * t, 0, a[2] + (b[2] - a[2]) * t,
+  ];
+  for (let index = 1; index < points.length - 1; index += 1) {
+    const [before, corner, after] = [points[index - 1], points[index], points[index + 1]];
+    const [inLength, outLength] = [distance(before, corner), distance(corner, after)];
+    if (inLength < 0.01 || outLength < 0.01) continue;
+    const cut = Math.min(CORNER, inLength / 2, outLength / 2);
+    const enter = mix(corner, before, cut / inLength);
+    const leave = mix(corner, after, cut / outLength);
+    for (let step = 0; step <= 8; step += 1) {
+      const t = step / 8;
+      path.push(mix(mix(enter, corner, t), mix(corner, leave, t), t));
+    }
+  }
+  path.push(points[points.length - 1]);
+  return path;
+}
+
+export function pointAlong(path: readonly Point3[], travelled: number): Point3 {
+  let left = Math.max(0, travelled);
+  for (let index = 1; index < path.length; index += 1) {
+    const [a, b] = [path[index - 1], path[index]];
+    const length = distance(a, b);
+    if (left <= length && length > 0) {
+      const t = left / length;
+      return [a[0] + (b[0] - a[0]) * t, 0, a[2] + (b[2] - a[2]) * t];
+    }
+    left -= length;
+  }
+  return path[path.length - 1];
+}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Routes, Route, Navigate, NavLink, useLocation, useParams, useNavigate } from 'react-router-dom';
-import SceneV2 from './scene/SceneV2';
+import MuseumView from './museum/MuseumView';
 import GridView from './ui/grid/GridView';
 import StreamView from './ui/grid/StreamView';
 import ExhibitPoster from './ui/ExhibitPoster';
@@ -170,7 +170,7 @@ export default function App() {
         <Route path="/admin/observability" element={<ObservabilityPage />} />
 
         {/* ---------- 3D museum ---------- */}
-        <Route path="/museum" element={<SceneV2 />} />
+        <Route path="/museum" element={<MuseumView />} />
         <Route path="/museum2" element={<MuseumRedirect />} />
 
         {/* ---------- the walk-in surfaces, in the SAME router ----------

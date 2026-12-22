@@ -17,15 +17,18 @@ import {
 
 const NEAR_DISTANCE = 4;
 const MAX_PLAYING_VIDEOS = 6;
-const FOCUS_WINDOW_X = 0.55;
-const FOCUS_WINDOW_Y = 0.65;
+// The visitor stands at most 2.05 m from the machine they came to see
+// (museum/walk.ts); the next desk along is further off than its centre line.
+const FOCUS_DISTANCE = 2.6;
+const FOCUS_WINDOW = 0.45;
 
 /**
- * One small demand-loop coordinator for every screen. It chooses exactly one
- * visible focus, limits decoded boot loops to six, and only changes React
- * state when a screen crosses a tier boundary.
+ * One small demand-loop coordinator for every screen. The machine the visitor
+ * has stopped in front of (`settled`) is the one focus. It also limits decoded
+ * boot loops to six, and only changes React state when a screen crosses a tier
+ * boundary.
  */
-export default function ScreenTierManager() {
+export default function ScreenTierManager({ settled = true }: { settled?: boolean }) {
   const point = new Vector3();
   const ndcPoint = new Vector3();
   const toScreen = new Vector3();
@@ -69,14 +72,11 @@ export default function ScreenTierManager() {
         ndc: [ndcX, ndcY],
       })));
     }
-    const focusable = visible.filter(({ ndcX, ndcY }) =>
-      Math.abs(ndcX) <= FOCUS_WINDOW_X && Math.abs(ndcY) <= FOCUS_WINDOW_Y,
-    );
-    focusable.sort((a, b) =>
-      Math.hypot(a.ndcX, a.ndcY) - Math.hypot(b.ndcX, b.ndcY)
-      || a.distance - b.distance,
-    );
-    const focused = focusable[0]?.registration ?? visible[0]?.registration ?? null;
+    const focused = settled
+      ? visible.find(({ distance, ndcX, ndcY }) => distance <= FOCUS_DISTANCE
+        && Math.abs(ndcX) <= FOCUS_WINDOW
+        && Math.abs(ndcY) <= FOCUS_WINDOW)?.registration ?? null
+      : null;
     let playingVideos = 0;
     visible.forEach(({ registration, distance }) => {
       if (registration === focused) {

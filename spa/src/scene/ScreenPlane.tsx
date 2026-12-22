@@ -7,7 +7,6 @@ import {
   useState,
 } from 'react';
 import { invalidate, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
-import { useLocation, useNavigate } from 'react-router-dom';
 import {
   CanvasTexture,
   LinearFilter,
@@ -17,7 +16,6 @@ import {
   TextureLoader,
   VideoTexture,
   type Group,
-  Vector3,
 } from 'three';
 import { posterFor } from '../data/posterIndex';
 import type { MachineModel } from './machines';
@@ -25,8 +23,6 @@ import {
   registerScreen,
   type ScreenTier,
 } from './screenTiers';
-import { getCurrentRailT, requestRailApproach } from './railNavigation';
-import { noteHallOpen } from './hallEngagement';
 import { useFocusedLiveTexture } from './useFocusedLiveTexture';
 
 interface Props {
@@ -60,8 +56,6 @@ export default function ScreenPlane({
   const video = useBootVideo(bootVideo);
   const live = useFocusedLiveTexture(tileId, liveFocused);
   const hintTexture = useMemo(createUseHintTexture, []);
-  const navigate = useNavigate();
-  const location = useLocation();
   const { gl } = useThree();
   const screenMode = import.meta.env.DEV
     ? new URLSearchParams(window.location.search).get('screens')
@@ -113,17 +107,7 @@ export default function ScreenPlane({
   const onClick = (event: ThreeEvent<MouseEvent>) => {
     event.stopPropagation();
     if (event.delta > 5) return;
-    if (!focused) {
-      const point = group.current?.getWorldPosition(new Vector3());
-      if (point) requestRailApproach(point.toArray());
-      onOpenInfo?.();
-      return;
-    }
-    preserveMuseumRailPosition(location.state);
-    // Before the navigate, not after: this unmounts the hall, and the episode
-    // has to know the machine was opened before it settles its counts.
-    noteHallOpen(tileId);
-    navigate(`/os/${tileId}`, { state: { fromMuseum: true } });
+    onOpenInfo?.();
   };
   const onPointerOver = (event: ThreeEvent<PointerEvent>) => {
     event.stopPropagation();
@@ -155,22 +139,21 @@ export default function ScreenPlane({
           <meshBasicMaterial color="#ff00ff" />
         ) : videoActive ? (
           <meshStandardMaterial
-            color="#a4b0aa"
+            color="#20262a"
             map={texture}
-            emissive="#a4d0b5"
+            emissive="#ffffff"
             emissiveMap={texture}
-            emissiveIntensity={0.36}
-            roughness={0.34}
+            emissiveIntensity={1.15}
+            roughness={0.3}
           />
         ) : (
           <meshStandardMaterial
-            color="#56635e"
-            emissive="#86aa91"
-            emissiveIntensity={0.12}
+            color="#20262a"
+            emissive="#ffffff"
+            emissiveIntensity={0.95}
             emissiveMap={texture}
             map={texture}
-            metalness={0.03}
-            roughness={0.32}
+            roughness={0.3}
           />
         )}
       </mesh>
@@ -217,19 +200,6 @@ export default function ScreenPlane({
         </mesh>
       )}
     </group>
-  );
-}
-
-function preserveMuseumRailPosition(locationState: unknown) {
-  const state = window.history.state;
-  const routerState = typeof state === 'object' && state !== null ? state : {};
-  const prior = typeof locationState === 'object' && locationState !== null ? locationState : {};
-  window.history.replaceState(
-    {
-      ...routerState,
-      usr: { ...prior, museumRailT: getCurrentRailT() },
-    },
-    '',
   );
 }
 
@@ -335,8 +305,8 @@ function configureTexture<T extends Texture>(texture: T): T {
 function downsamplePoster(source: Texture) {
   const image = source.image as CanvasImageSource & { width: number; height: number };
   const canvas = document.createElement('canvas');
-  canvas.width = 320;
-  canvas.height = Math.max(1, Math.round(320 * image.height / image.width));
+  canvas.width = 640;
+  canvas.height = Math.max(1, Math.round(640 * image.height / image.width));
   canvas.getContext('2d')?.drawImage(image, 0, 0, canvas.width, canvas.height);
   return configureTexture(new CanvasTexture(canvas));
 }
