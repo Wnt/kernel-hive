@@ -17,8 +17,8 @@ D-sub screw spacings; scale of the monitor: the catalogue width.
 | Side profile | deck 12.8 degrees, strip 12.0 degrees, seam from z 24.5 to 50.9, grooves 2.2 mm | fit A 08, A 09 | SCALED |
 | Case halves | top moulding (rear block, strip and deck in one), lower tray; seam round the deck, step at the rear panel | A 08-12, D 01-06 | SCALED; wall thickness ESTIMATE |
 | Top grille | diagonal ribs at 45 degrees, 7.17 mm pitch, 3.0 mm deep, flat flank towards the user and steep back with the openings, so that slots show from the rear and left only; wraps over the rear edge; three rows of slots, rows two and three with solid stripes of three grooves | A 01, 04, 08, 10-12, 15, C 03, L nappaimisto-1040stf; pitch by autocorrelation | SCALED; depth ESTIMATE |
-| Key block | US layout, 94 keys, 19.05 mm pitch, one-piece L-shaped Return | A 01-07, 13 | SCALED on the pitch |
-| Key legends | grey-brown grotesque, top left | A 01-07, 13 | SCALED |
+| Key block | US layout, 94 keys, 19.05 mm pitch, one-piece L-shaped Return; tops hollowed across by 1.2 mm, which bends the front edge, space bar plain | A 01-07, 13 | SCALED on the pitch; depth of the hollow and the Return key's hollow ESTIMATE |
+| Key legends | grey-brown grotesque, top left; eight-armed asterisk, keypad signs 4.2 mm wide | A 01-07, 13 | SCALED |
 | Function keys | ten slanted keys F1-F10, 29.4 mm pitch, 45 degrees, wrapping over the strip's front edge, cream legends | A 01, C 03 rectified, L nappaimisto-1040stf | SCALED |
 | Badge | silver parallelogram 102 x 10 mm, silver fuji, blue ATARI, silver 1040ST with a raised F | A 03 straightened and traced | SCALED |
 | Lamps | slanted 10.5 x 1.8 mm slots: power (deck, lower left), drive (strip, right) with a moulded disk mark | A 01-03, C 03 | SCALED |
@@ -32,9 +32,9 @@ D-sub screw spacings; scale of the monitor: the catalogue width.
 | Reset | cream square button in a 7 x 7 mm hole | A 11, 16 | SCALED |
 | Rear marks | moulded picture above and name below each port: Modem, Printer, Hard Disk, Floppy Disk, Monitor, Power, Power, Reset | A 11-12, 14-17 | SCALED |
 | MIDI | two 5-pin DIN sockets, 18 mm, Out at the rear, In in front; moulded Out, note, arrow, Midi, note, arrow, In | A 08, 23 | SCALED |
-| Cartridge | 58 mm opening, 43 mm edge connector with 40 contacts (2 x 20, 2 mm pitch), metal shield round it | A 08, 23, B 07, 16 | SCALED; depth ESTIMATE |
+| Cartridge | 58 mm opening, 43 mm edge connector with 40 contacts (2 x 20, 2 mm pitch), open downwards and to the side; metal cheeks and a metal plate under the connector | A 08, 23, B 07, 16 | SCALED; depth ESTIMATE |
 | Drive front | two stepped finger notches round the disk slot, light rim, slanted eject button, moulded disk mark (B has another make of drive with a slanted notch; A is followed) | A 09, 18 | SCALED |
-| Mouse and joystick | two DB-9 male in a recess of the underside, facing forward; 1 (joystick) nearest the side, 0 (mouse or joystick) beside it | A 19-20, B 15 | SCALED |
+| Mouse and joystick | two DB-9 male in a recess of the underside, facing forward; 1 (joystick) nearest the side, 0 (mouse or joystick) beside it, 32 mm apart; bay 69 mm wide, 3.3 mm inside the front foot's middle; sockets sunk in openings that reach the metal roof; foot on a rounded boss | A 19-20, B 15, L kotelo-pohja-1040stf | SCALED |
 | Underside | 45 degree slots, three rows, 5.6 mm pitch; 4 feet 13.5 mm; 7 square and 4 round screw holes | A 19 rectified; L kotelo-pohja-1040stf | SCALED |
 | Rating label | 201 x 49 mm in a recess, US text; serial number left blank | A 19, 21-22 | SCALED |
 
@@ -43,10 +43,11 @@ D-sub screw spacings; scale of the monitor: the catalogue width.
 | Item | Modelled | Source | Kind |
 |---|---|---|---|
 | Size | 325 W x 282 H x 307 D mm | crtdatabase.com atari-sm124-mt-9 gives 325 x 307 x 282 as W x H x D; the fit over M 03-05, 08 and N 02-04 shows the last two are exchanged there | MEASURED (catalogue), order by fit |
+| Front frame | outer edge rolls into the face, 12 mm round, corners 22 mm | M 04, 08, L naytto-sm124-edesta | SCALED by eye |
 | Tube | 12 in (310KAB4), glass radius 505 mm, leaning back 5 degrees; bezel lip runs back to the glass; opening 222 x 160 mm | crtdatabase.com; camera fit on the lit monitor in B 03, whose picture edges bend: radius 488-520 mm over the assumed depths and leans, 0.5-0.7 px left over; opening M 05 rectified | tube size MEASURED, radius and opening SCALED, depth of the glass ESTIMATE |
 | Picture | 196.4 x 119.5 mm on the curved glass, dark border round it | same fit, B 03; also B 02, N 05 | SCALED |
 | Badge | sunk slanted panel 118 x 11.7 mm: silver fuji and SM124, blue ATARI; green lamp at the right | B 03 fitted, N 05, L naytto-sm124-edesta; letters traced from M 06-07 | SCALED; panel is a drawn line, not sunk |
-| Controls | Brightness, Contrast, On/Volume wheels, 28 mm, 38 mm pitch | N 02 rectified, L naytto-sm124-sivu | SCALED |
+| Controls | Brightness, Contrast, On/Volume wheels, 28 mm, 38 mm pitch, finely knurled | N 02 rectified, L naytto-sm124-sivu, naytto-sm124-nupit | SCALED |
 | Vents | side (user's left) 6 x 16; rear 2 blocks of 3 x 21; step behind the front box 2 rows of slots | N 03-04, M 03, 08, L naytto-sm124-takaa | SCALED |
 | Rear | label recess, stepped recess with screw, IEC inlet, square strain relief of the captive video cable, moulded Power and Video | N 03 rectified, L naytto-sm124-takaa | SCALED |
 | Rear label | 243 x 65 mm, grey with white text; serial number and date left blank | N 03, L naytto-sm124-takaa | SCALED |
@@ -58,7 +59,7 @@ D-sub screw spacings; scale of the monitor: the catalogue width.
 | Item | Modelled | Source | Kind |
 |---|---|---|---|
 | Size | 62 x 100 x 34 mm | proportions Q 03, L hiiri-stm1-*; scale from the DE-9 plug in Q 01 | SCALED, height ESTIMATE |
-| Shape | two flat slopes meeting at the button seam, two buttons, slanting side seam, top overhanging at the palm end, moulded fuji, ribbed strain relief | P 02, 04, Q 02, R 09, L hiiri-stm1-sivu, -ylhaalta, pistoke-stm1-de9 | SCALED |
+| Shape | two flat slopes meeting at the button seam, two buttons, slanting side seam that runs on round the palm end, long edges rounded by about 6.5 mm, palm end rolling down to the seam, moulded fuji, ribbed strain relief | P 02, 04, Q 02, R 09, L hiiri-stm1-sivu, -ylhaalta, pistoke-stm1-de9 | SCALED |
 | Underside | 4 white pads, 2 screws, label (serial number blank), ball ring and door drawn as relief, two ribbed grips | P 01, Q 03, L hiiri-stm1-pohja | SCALED |
 | Plug | 9-hole D plug, moulded grey-beige body with fuji, five grip ribs and slotted strain relief | P 03-04, Q 01, L pistoke-stm1-de9, hiiri-stm1-ylhaalta-pistoke | SCALED |
 

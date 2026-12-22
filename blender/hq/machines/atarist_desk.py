@@ -3,7 +3,6 @@
 import math
 
 import geo
-from machines.atarist_case import bar
 from machines.atarist_ports import dee, mark, pic
 from ultra_ports import chamfer
 
@@ -34,22 +33,46 @@ def relief(y0, y1, r0, r1, n=6):
     return out
 
 
+def cubic(a, b, c, d, n):
+    return [tuple((1 - t) ** 3 * a[k] + 3 * t * (1 - t) ** 2 * b[k] + 3 * t * t * (1 - t) * c[k] + t**3 * d[k] for k in (0, 1)) for t in (i / n for i in range(n + 1))]
+
+
+def palm_side(d):
+    """Side view (y, z) of the palm shell, its top lowered by d: the end rolls down to the seam."""
+    e = 0.2 * d
+    roll = cubic((-50 + e, 10.5), (-50.4 + e, 17.4 - 0.7 * d), (-48 + e, 20.5 - d), (-42.6, 21.67 - d), 6)
+    return [*roll[::-1], (SEAM_Y - 0.35, 16.6), (SEAM_Y - 0.35, 34.2 - d)]
+
+
+def button_side(d):
+    e = 0.3 * d
+    nose = cubic((49.9 - e, 18.6 - 0.8 * d), (49.7 - e, 21.4 - 0.95 * d), (48.6 - e, 22.6 - d), (46.2, 23.5 - d), 3)
+    return [(SEAM_Y + 0.35, 16.6), (50 - e, 10.4), *nose, (SEAM_Y + 0.35, 34.2 - d)]
+
+
+def shell(name, side, x0, x1, r0, r1, mat, n=5):
+    """Moulding between x0 and x1 whose long upper edges are rounded by r0 and r1."""
+    rows = [(x0 + r0 * (1 - math.cos(math.pi / 2 * i / n)), r0 * (1 - math.sin(math.pi / 2 * i / n))) for i in range(n + 1)]
+    rows += [(x1 - r1 * (1 - math.cos(math.pi / 2 * i / n)), r1 * (1 - math.sin(math.pi / 2 * i / n))) for i in range(n, -1, -1)]
+    return geo.loft(name, [[Vector((x, y, z)) for y, z in side(d)] for x, d in rows], mat)
+
+
 def mouse(m, arts):
     """Palm end -y, cable end +y, on its pads at z 0."""
     c = m["mouse"]
     rect = lambda w, y0, y1, r: geo.rrect(w, y1 - y0, r, 2, 0, (y0 + y1) / 2)  # noqa: E731
     top = lambda x, y: 16.6 - (SEAM_Y - y) * 0.092  # noqa: E731
-    low = geo.loft("mlow", [geo.xy(rect(56, -41.5, 46, 1.5), 0.8), geo.xy(rect(60.6, -45, 49, 2), 3.4), geo.xy(rect(60.6, -45, 49, 2), 9)], c)
-    side = [(-45, 8.9), (49, 8.9), (49, 10.2), (SEAM_Y, top(0, SEAM_Y) - 0.4), (-45, top(0, -45) - 0.4)]
-    mid = geo.prism("mlow", side, "x", -30.3, 30.3, c)
-    fill = geo.prism("mfill", [(-44, 9.5), (48.5, 9.5), (16.9, 32)], "x", -28.5, 28.5, m["void"])
-    palm = bar("mtop", [(-50, 10.4), (SEAM_Y - 0.35, 16.6), (SEAM_Y - 0.35, 34.2), (-48.6, 20.4)], 31, c, 2.6)
-    out = [low, mid, fill, palm]
-    for s in (-1, 1):
-        half = bar("mbutton", [(SEAM_Y + 0.35, 16.6), (50, 10.4), (49.2, 22.4), (SEAM_Y + 0.35, 34.2)], 15.35, c, 1.6)
-        out.append(geo.move(half, (s * 15.65, 0, 0)))
+    low = geo.loft("mlow", [geo.xy(rect(56, -41.5, 46, 1.5), 0.8), geo.xy(rect(59.4, -44, 48.4, 2), 3.4), geo.xy(rect(59.4, -44, 48.4, 2), 5)], c)
+    side = [(-50.2, 7.8), (-49.2, 5.6), (-47, 4.1), (-44.6, 3.2), (49, 3.2), (49, 10.2), (SEAM_Y, top(0, SEAM_Y) - 0.4), (-50.2, top(0, -50.2) - 0.65)]
+    mid = geo.prism("mlow", side, "x", -30.4, 30.4, c, 1.2, 2)
+    # what is dark in the gaps between the mouldings: along the sides and across, behind the buttons
+    fill = [geo.prism("mfill", [(-49.6, 9), (48.8, 9), (48.8, 10.6), (SEAM_Y, 16.7), (-49.6, 10.8)], "x", -30.1, 30.1, m["void"]), geo.box("mfill", (0.6, 30, 12), (0, 32, 9.5), m["void"], 0, 0)]
+    fill.append(geo.prism("mfill", geo.rrect(60.6, 16.8, (0.1, 6.3, 6.3, 0.1), 5, 0, 25.0), "y", SEAM_Y - 0.4, SEAM_Y + 0.4, m["void"]))
+    out = [low, mid, *fill, shell("mtop", palm_side, -31, 31, 6.5, 6.5, c)]
+    for a, b, ra, rb in ((-31, -0.35, 6.5, 0.4), (0.35, 31, 0.4, 6.5)):
+        out.append(shell("mbutton", button_side, a, b, ra, rb, c))
     up = Vector((0, 65.25, 13.8)).normalized()
-    out.append(mark(m, arts, "i_fuji", Vector((0, -39.6, 22.4)) + Vector((0, -up.z, up.y)) * 0.12, (1, 0, 0), up))
+    out.append(mark(m, arts, "i_fuji", Vector((0, -38.4, 22.55)) + Vector((0, -up.z, up.y)) * 0.12, (1, 0, 0), up))
     out.append(ringed("mrelief", (0, 48.5, 13.4), [*relief(0, 17, 7.1, 4.3), (19, 2.3)], c))
     for x, y in ((-20.4, 38), (20.4, 38), (-20.4, -32), (20.4, -32)):
         out.append(geo.loft("mpad", [circle(6.4, x, y, 0.9), circle(6.4, x, y, 0)], m["pad"], False, True))

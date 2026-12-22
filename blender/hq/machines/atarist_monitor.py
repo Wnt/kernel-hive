@@ -45,13 +45,17 @@ def rear(z):
     return 298 + 9 * (z - 43) / 192
 
 
-def outline(hw, z0, z1, r, y, n=6, seg=4):
-    return [Vector((x, y(x, z) if y.__code__.co_argcount == 2 else y(z), z)) for x, z in geo.rrect_n(2 * hw, z1 - z0, r, seg, n, 0, (z0 + z1) / 2)]
+def outline(hw, z0, z1, r, y, n=6, seg=7):
+    return [Vector((x, y(x, z) if y.__code__.co_argcount > 1 else y(z), z)) for x, z in geo.rrect_n(2 * hw, z1 - z0, r, seg, n, 0, (z0 + z1) / 2)]
 
 
 def bezel(m, arts):
-    loops = [outline(HW - 1.5, 26.5, 280.5, 21, lambda z: seam(z) - 0.2), outline(HW, 25, 282, 22, lambda z: seam(z) - 0.9), outline(156.5, 29, 277.5, 22, lambda x, z: face(x, z) + 9),
-             outline(153.4, 31.2, 274.6, 21, lambda x, z: face(x, z) + 2.2), outline(150.4, 34, 271.8, 19, face),
+    loops = [outline(HW - 2.4, 27.4, 279.6, 20, lambda z: seam(z) - 0.45), outline(HW, 25, 282, 22, lambda z: seam(z) - 0.45)]
+    for i in range(6):  # the edge rolls over into the face, 12 mm round
+        a = math.pi / 2 * i / 5
+        q, d = 12 * (1 - math.cos(a)), 12 * (1 - math.sin(a))
+        loops.append(outline(158.2 - q, 28 + q, 278.6 - q, 22 - q, lambda x, z, d=d: face(x, z) + d))
+    loops += [
              outline(119.6, 65.6, 241.4, 9, face), outline(118, 67.2, 239.8, 8, lambda x, z: face(x, z) + 1.0), outline(112.8, 72, 236.2, 8, lambda x, z: glass(x, z) - 3.6), outline(111.8, 73, 235.2, 9, lambda x, z: glass(x, z) - 2.8)]  # fmt: skip
     ob = geo.loft("bezel", loops, m["cab"], False, False)
     inner = geo.loft("surround", [loops[-1], outline(108.8, 76, 232.2, 14, lambda x, z: glass(x, z) + 1)], m["black"], False, False)
@@ -67,25 +71,35 @@ def bezel(m, arts):
 
 def box(m, arts):
     """Front box with the wheels and, behind it, the narrower tapering body."""
-    loops = [outline(HW - 1.6, 26.6, 280.4, 21, lambda z: seam(z) + 0.3), outline(HW, 25, 282, 22, lambda z: seam(z) + 0.7),
+    loops = [outline(HW - 2.4, 27.4, 279.6, 20, lambda z: seam(z) + 0.45), outline(HW, 25, 282, 22, lambda z: seam(z) + 0.45),
              outline(HW - 0.6, 24.2, 276, 21, lambda z: back(z) - 2.6), outline(HW - 1.6, 25.2, 275, 20, lambda z: back(z) - 0.7), outline(HW - 3.4, 27, 273.2, 18.5, back)]  # fmt: skip
     ob = geo.loft("box", loops, m["cab"])
     cuts = [slab(s * (20 + 5.15 * i) - 1.35, s * (20 + 5.15 * i) + 1.35, 112, 130, 261.4, 267.4) for s in (-1, 1) for i in range(21)]
     cuts += [slab(148.5, 158, 112, 130, 224, 234), slab(-158, -148.5, 112, 130, 224, 234)]
     geo.cut(ob, cuts, m["void"])
-    line = geo.loft("seam", [outline(HW - 1.6, 26.6, 280.4, 21, y) for y in (lambda z: seam(z) + 0.8, lambda z: seam(z) - 0.6)], m["seam"], False, False)
+    line = geo.loft("seam", [outline(HW - 1.2, 26.2, 280.8, 21, y) for y in (lambda z: seam(z) + 1.2, lambda z: seam(z) - 1.2)], m["seam"], False, False)
     out = [ob, line]
     for name, z in (("Brightness", 138.6), ("Contrast", 101.6), ("On/Volume", 64.6)):
         out.append(wheel(m, back(z) - 0.5, z))
+        pocket = [(x, back(q) + 0.1, q) for x, q in ((144.8, z - 15.4), (158.4, z - 15.4), (158.4, z + 15.4), (144.8, z + 15.4))]
+        out.append(geo.face("pocket", pocket, (0, 1, 0), m["void"]))
         w = arts["p"]["w_" + name][1]
         out.append(mark(m, arts, "w_" + name, (HW + 0.12 - 0.35, back(z) - 5.5 - w / 2, z + 3.4), (0, 1, 0), (0, 0, 1)))
     return out
 
 
-def wheel(m, y, z, r=14.0, n=36):
-    ring = lambda q, x, k=0.0: [Vector((x, y + (q - k * (i % 2)) * math.cos(i * math.tau / n), z + (q - k * (i % 2)) * math.sin(i * math.tau / n))) for i in range(n)]  # noqa: E731
-    ob = geo.loft("wheel", [ring(r, 146, 0.55), ring(r, 158.6, 0.55), ring(r - 0.8, 159.6), ring(r - 1.6, 159.8)], m["cream"], False, True)
-    geo.shade(ob, math.radians(25))
+def wheel(m, y, z, r=14.0, n=72):
+    """Finely knurled wheel; only the half that shows behind the box is made."""
+
+    def row(q, x, cut=0.0):
+        out = []
+        for i in range(n + 1):
+            a, p = math.pi * (i / n - 0.5) * 1.06, q - cut * (i % 2)
+            out.append(Vector((x, y + p * math.cos(a), z + p * math.sin(a))))
+        return out
+
+    ob = geo.loft("wheel", [row(r, 146, 0.6), row(r, 158.9, 0.6), row(r - 0.9, 159.8)], m["cream"], False, True)
+    geo.shade(ob, math.radians(20))
     return ob
 
 
@@ -114,7 +128,7 @@ def rear_parts(m, arts):
     window = lambda: [geo.prism("k", geo.rrect(31.2, 22.2, 2.3, 3, MAINS[0], MAINS[2]), "y", 256, 290, None)]  # noqa: E731
     geo.cut(ob, window())
     stand = geo.hull("stand", [(-138, 34, 3), (138, 34, 3), (138, 272.4, 3), (-138, 272.4, 3)], [(-140, 36, 34), (140, 36, 34), (140, 272.8, 46), (-140, 272.8, 46)], m["cab"], 1.2, 2)
-    panel = block("panel", -99.5, 99.5, 262, 273, 5, 96, m["cab"])
+    panel = block("panel", -101.3, 101.3, 262, 273, 5, 96, m["cab"])
     for q in (stand, panel):
         geo.cut(q, window())
     out += [stand, panel]
@@ -129,7 +143,7 @@ def rear_parts(m, arts):
     screw = [Vector((68.5 + 4.6 * math.cos(i * math.tau / 14), 0, 76 + 4.6 * math.sin(i * math.tau / 14))) for i in range(14)]
     out.append(geo.loft("rscrew", [[p + Vector((0, 272, 0)) for p in screw], [p + Vector((0, 273.5, 0)) for p in screw]], m["screwred"]))
     out.append(pic(m, arts, "cross", [p + Vector((0, 273.6, 0)) for p in screw][::2], (68.5, 273.6, 76), (-1, 0, 0), (0, 0, 1)))
-    for n, px in (("w_Power", 68.5), ("w_Video", 14)):
+    for n, px in (("m_Power", 68.5), ("m_Video", 14)):
         out.append(mark(m, arts, n, (px, 273.08, 31), (-1, 0, 0), (0, 0, 1)))
     return out
 
@@ -141,6 +155,10 @@ def monitor(m, arts):
 
 def far(m):
     c = m["cab"]
-    a = geo.loft("f", [outline(108, 78, 230, 8, lambda x, z: glass(x, z) + 1, 2, 1), outline(118, 67, 240, 8, face, 2, 1), outline(150, 34, 272, 18, lambda x, z: face(x, z) + 1, 2, 1), outline(HW, 25, 282, 18, seam, 2, 1), outline(HW - 1, 25, 275, 18, back, 2, 1)], c, False, True)
-    b = geo.loft("f", [outline(146, 33, 257, 8, lambda z: back(z) - 4, 1, 1), outline(145, 43, 236, 8, rear, 1, 1)], c)
-    return [a, b, geo.hull("f", [(-140, 34, 1), (140, 34, 1), (140, 273, 1), (-140, 273, 1)], [(-140, 34, 40), (140, 34, 40), (140, 273, 48), (-140, 273, 48)], c)]
+    a = geo.loft("f", [outline(108, 78, 230, 8, lambda x, z: glass(x, z) + 1, 2, 1), outline(118, 67, 240, 8, face, 2, 1), outline(150, 34, 272, 18, lambda x, z: face(x, z) + 1, 2, 1), outline(HW, 25, 282, 18, lambda z: seam(z) - 7, 2, 1), outline(HW - 1, 25, 275, 18, back, 2, 1)], c, False, True)
+    # the rear body ends in the plane of the connectors; its upper part and two cheeks reach further back
+    b = geo.loft("f", [outline(146, 33, 257, 8, lambda z: back(z) - 4, 1, 1), outline(145.1, 41.4, 238.8, 8, lambda z: 272.8, 1, 1)], c)
+    out = [a, b, geo.loft("f", [outline(145.1, 97, 238.8, 8, lambda z: 272.6, 1, 1), outline(145, 97, 236, 8, rear, 1, 1)], c)]
+    for x0, x1, z0, z1 in ((-145, -109, 43, 105), (109, 145, 43, 105)):
+        out.append(geo.hull("f", [(x0, 272, z0), (x1, 272, z0), (x1, 272, z1), (x0, 272, z1)], [(x0, rear(z0), z0), (x1, rear(z0), z0), (x1, rear(z1), z1), (x0, rear(z1), z1)], c))
+    return [*out, geo.hull("f", [(-140, 34, 1), (140, 34, 1), (140, 273, 1), (-140, 273, 1)], [(-140, 34, 40), (140, 34, 40), (140, 273, 48), (-140, 273, 48)], c)]

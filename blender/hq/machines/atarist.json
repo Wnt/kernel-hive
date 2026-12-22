@@ -349,16 +349,16 @@
   ],
   "hiiriportti": [
    [
-    0.184,
-    -0.15,
-    0.37
+    0.177,
+    -0.12,
+    0.42
    ],
    [
-    0.184,
-    0.015,
-    0.25
+    0.177,
+    0.018,
+    0.236
    ],
-   32,
+   34,
    1300,
    1100,
    [
@@ -778,6 +778,178 @@
     0.1
    ],
    32
+  ],
+  "ohjainkuoppa": [
+   [
+    0.21,
+    -0.17,
+    0.36
+   ],
+   [
+    0.18,
+    0.012,
+    0.255
+   ],
+   32,
+   1300,
+   1100,
+   [
+    "monitor",
+    "cables",
+    "mouse"
+   ]
+  ],
+  "moduuli": [
+   [
+    -0.36,
+    -0.09,
+    0.16
+   ],
+   [
+    -0.222,
+    0.016,
+    0.125
+   ],
+   36,
+   1500,
+   900,
+   [
+    "monitor",
+    "cables",
+    "mouse"
+   ]
+  ],
+  "moduuli2": [
+   [
+    -0.44,
+    0.03,
+    0.128
+   ],
+   [
+    -0.23,
+    0.018,
+    0.128
+   ],
+   30,
+   1500,
+   900,
+   [
+    "monitor",
+    "cables",
+    "mouse"
+   ]
+  ],
+  "hiirikulma": [
+   [
+    0.3,
+    0.1,
+    0.41
+   ],
+   [
+    0.322,
+    0.018,
+    0.22
+   ],
+   30,
+   1400,
+   1000,
+   [
+    "monitor"
+   ]
+  ],
+  "hiirisivu": [
+   [
+    0.1,
+    0.06,
+    0.23
+   ],
+   [
+    0.322,
+    0.018,
+    0.215
+   ],
+   30,
+   1400,
+   900,
+   [
+    "monitor",
+    "computer",
+    "keys"
+   ]
+  ],
+  "kaukotakaa": [
+   [
+    0,
+    0.28,
+    -0.95
+   ],
+   [
+    0,
+    0.13,
+    -0.3
+   ],
+   30
+  ],
+  "fkirjain": [
+   [
+    -0.06,
+    0.17,
+    0.27
+   ],
+   [
+    -0.06,
+    0.065,
+    0.19
+   ],
+   28,
+   1500,
+   900,
+   [
+    "monitor",
+    "cables",
+    "mouse"
+   ]
+  ],
+  "nappilahi": [
+   [
+    0.1,
+    0.13,
+    0.46
+   ],
+   [
+    0.16,
+    0.04,
+    0.28
+   ],
+   26,
+   1500,
+   1000,
+   [
+    "monitor",
+    "cables",
+    "mouse"
+   ]
+  ],
+  "mkulma": [
+   [
+    0.4,
+    0.38,
+    0.3
+   ],
+   [
+    0.13,
+    0.24,
+    -0.05
+   ],
+   22,
+   1400,
+   1100,
+   [
+    "computer",
+    "keys",
+    "cables",
+    "mouse"
+   ]
   ]
  },
  "page": {
@@ -802,7 +974,11 @@
    ],
    [
     "Estimated",
-    "wall thickness, depth of the grille's grooves and of the cartridge bay, pin side of the video plug, course of the cables"
+    "wall thickness, depth of the grille's grooves, of the cartridge bay and of the mouse and joystick bay, pin side of the video plug, course of the cables"
+   ],
+   [
+    "Left out",
+    "the rows of slots underneath the monitor"
    ]
   ],
   "cams": [
@@ -884,6 +1060,11 @@
      0.205
     ]
    ]
-  ]
+  ],
+  "photo": {
+   "file": "spa/public/posters/atarist/gallery/01-atari-520-st-with-monochrome-monitor-sm-124.webp",
+   "alt": "Atari 520ST+ with an SM124 monochrome monitor, a separate disk drive and a mouse",
+   "cap": "An Atari 520ST+ with the same SM124 monitor, not the 1040STF of the model. Photo: Felix Winkelnkemper, <a href=\"https://commons.wikimedia.org/wiki/File:Atari_520_ST_%2B_with_monochrome_monitor_SM_124.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\">CC BY-SA 4.0</a>."
+  }
  }
 }

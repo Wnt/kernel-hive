@@ -10,14 +10,14 @@ HELV = "/System/Library/Fonts/Helvetica.ttc"
 FACES = {"r": (HELV, 0), "b": (HELV, 1)}
 FALLBACK = {"r": "Nimbus Sans", "b": "Nimbus Sans:bold"}
 BLUE, SILVER, INK = (44, 66, 158), (226, 230, 234), (104, 96, 88)
-KEYBG, FBG, FINK = (211, 205, 188), (190, 186, 174), (232, 229, 216)
+KEYBG, FINK = (211, 205, 188), (236, 232, 216)
 
 # colours that need no texture: one patch each in the atlas
 SWATCH = {
     "black": "#1b1b1d", "socket": "#26262a", "void": "#0b0b0c", "rubber": "#232326", "seam": "#3c3930",
     "reset": "#d2cdbd", "pad": "#dedcd4", "lens": "#8c2529", "green": "#2f7a3c", "cream": "#cfc4a4",
     "cord": "#c4bfb1", "mcord": "#b9b4a4", "power": "#2b2b2d", "fkey": "#beb9ab", "screwred": "#8d2f28",
-    "deep": "#55524a", "ball": "#8d8a82", "rim": "#cbc8bd",
+    "deep": "#55524a", "ball": "#8d8a82", "rim": "#cbc8bd", "pin": "#e2dcc6",
 }  # fmt: skip
 
 
@@ -209,7 +209,7 @@ def iso(kind):
     if kind == "harddisk":
         return [("p", top), ("h", [(1.5, 3.4), ("c", (2.3, 1.8), (4.6, 1.8), (5.4, 3.2)), ("c", (5.7, 3.9), (5.2, 4.7), (4.0, 6.0))]), ("p", lf(4.1, 2.2)), ("p", rt(4.1, 2.2)), ("h", [(2.6, 7.2), (3.0, 7.5), (3.0, 7.9), (2.6, 7.6)])]
     if kind == "floppy":
-        return [("p", top), ("h", [(1.6, 3.6), (3.9, 1.7), (5.9, 3.7), (4.0, 5.8)]), ("p", [(3.6 + 0.6 * math.cos(t / 2), 3.9 + 0.6 * math.sin(t / 2)) for t in range(13)]),
+        return [("p", top), ("h", [(1.6, 3.6), (3.9, 1.7), (5.9, 3.7), (4.0, 5.8)]), ("p", [(3.45 + 0.85 * math.cos(t / 2), 3.35 + 0.85 * math.sin(t / 2)) for t in range(13)]), ("p", [(3.5, 4.1), (4.2, 3.4), (5.1, 4.3), (4.4, 5.0)]), ("h", [(3.45 + 0.4 * math.cos(t / 2), 3.35 + 0.4 * math.sin(t / 2)) for t in range(13)]),
                 ("p", lf(4.1, 0.7)), ("p", [(0.6, 5.5), (1.3, 6.7), (2.6, 7.4), (3.7, 8.7), (3.7, 9.3), (0.6, 6.3)]), ("p", rt(4.1, 2.2))]  # fmt: skip
     if kind == "monitor":
         return [("p", rhomb(c, 2.9, 2.8, 2.7)), ("p", [(1.0, 3.5), (3.8, 6.2), (3.8, 8.8), (1.0, 6.3)]), ("h", [(1.3, 4.2), (3.4, 6.2), (3.4, 7.9), (1.3, 6.0)]), ("p", [(4.2, 6.2), (7.0, 3.5), (7.0, 6.3), (4.2, 8.8)])]
@@ -372,7 +372,7 @@ def sm_rating(k):
     p.text(91, 30.4, "POWER:  220V ~  50Hz 0.26A", 1.8)
     p.text(91, 34.8, "SERIAL NO:", 1.8)
     p.text(91, 40.2, "ATARI CORP", 1.8)
-    p.text(91, 43.8, "1196 BORREGAS AVENUE SUNNYVALE", 1.8, width=58)
+    p.text(91, 43.8, "1196 BORREGAS AVENUE SUNNYVALE", 1.8, width=54.5)
     p.text(91, 47.3, "CA 94086", 1.8)
     p.text(91, 52.4, "MANUFACTURED", 1.8)
     p.text(91, 60.0, "MADE IN KOREA", 1.8)
@@ -460,8 +460,19 @@ def edge_slot(k):
         x = 21.5 + (i - 9.5) * 2.0
         for y0, y1 in ((2.0, 4.0), (5.6, 7.6)):
             d.rectangle([v * kk for v in (x - 0.65, y0, x + 0.65, y1)], fill=(12, 12, 13))
-            d.rectangle([v * kk for v in (x - 0.36, y0 + 0.2, x + 0.36, y1 - 0.2)], fill=(172, 158, 112))
+            d.rectangle([v * kk for v in (x - 0.36, y0 + 0.2, x + 0.36, y1 - 0.2)], fill=(128, 118, 90))
     return small(im)
+
+
+def lamp(k):
+    """Drive or power lamp, 11 x 2 mm: a dark window that glows in the middle."""
+    im = art.Image.new("RGB", (round(11 * k), round(2 * k)))
+    px = im.load()
+    for x in range(im.width):
+        t = math.exp(-(((x / k - 5.5) / 1.9) ** 2))
+        for y in range(im.height):
+            px[x, y] = tuple(round(a + (b - a) * t) for a, b in zip((62, 48, 50), (232, 74, 104), strict=True))
+    return im
 
 
 def cross(k):
@@ -536,13 +547,15 @@ def artwork(a, keys, size):
     put("db25m", dsub(12, 38.4, 7.9, (13, 12), True), 12)
     put("db25f", dsub(12, 38.4, 7.9, (13, 12), False), 12)
     put("db19f", dsub(12, 30.1, 7.9, (10, 9), False), 12)
-    put("db9m", dsub(14, 16.9, 7.9, (5, 4), True), 14)
     put("db9f", dsub(14, 16.3, 7.6, (5, 4), False, (112, 108, 98)), 14)
     put("din5", dinface(14, 6.1, 5), 14)
     put("din13", dinface(14, 6.1, 13), 14)
     put("din14", dinface(14, 7.7, 14), 14)
     put("edge", edge_slot(9), 9)
     put("cross", cross(12), 12)
+    put("lamp", lamp(16), 16)
+    for s in ("Power", "Video"):  # cut deeper on the monitor
+        put("m_" + s, relief(textmask(s, 2.6, k, squeeze=1.08), k, 0.2, 250, 250, 40), k)
     put("grip", grip(16), 16)
     put("ballring", ballring(9), 9)
     for i, pic in enumerate(fkeys(20)):

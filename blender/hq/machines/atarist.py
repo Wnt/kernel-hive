@@ -66,10 +66,10 @@ def cables(m, arts):
     px, py = AT_PC[:2]
     mx, my = AT_MON[:2]
     # mouse: port 0 of the bay underneath, out by the channel in the front edge
-    out = place(desk.mouse_plug(m, arts), (px + 165, py + 103.0, 19.5))
+    out = place(desk.mouse_plug(m, arts), (px + case.SOCKETS[1], py + 111.0, 22))
     a = math.radians(MOUSE_TURN)
     end = lambda d, z: (AT_MOUSE[0] - d * math.sin(a), AT_MOUSE[1] + d * math.cos(a), z)  # noqa: E731
-    out.append(geo.tube("mcable", [(px + 165, py + 48.6, 19.5), (px + 166, py + 42, 15.5), (px + 173, py + 24, 4.5), (px + 190, py + 4, 2.3), (px + 222, py - 14, 2.3), (px + 256, py + 4, 2.3),
+    out.append(geo.tube("mcable", [(px + 160.5, py + 57, 22), (px + 161, py + 51, 19.6), (px + 163, py + 43, 13.8), (px + 171, py + 26, 4), (px + 190, py + 4, 2.3), (px + 222, py - 14, 2.3), (px + 256, py + 4, 2.3),
                                    (px + 268, py + 70, 2.3), (px + 270, py + 190, 2.3), (px + 288, py + 258, 2.3), (px + 312, py + 278, 2.3), (px + 334, py + 258, 2.3), end(102, 4), end(83, 10), end(66, 13.4)], 2.2, m["mcord"], 6, 5))  # fmt: skip
     # video: captive at the monitor, 13-pin DIN at the computer
     vx, vz = px - 53, 20.8
@@ -90,9 +90,10 @@ def build(a, arts):
     m = materials(a)
     top = [*case.lid(m), *ports.front_marks(m, arts)]
     tray = case.tray(m)
-    case_recess, side = case.recess(m), ports.side_ports(m, arts)
+    case_recess, side = case.recess(m), ports.side_ports(m)
     below = [tray[0], *ports.under(m, arts)]
-    pc = [*tray[1:], *below, *case.port_wall(m), *ports.rear(m, arts), *ports.left(m, arts), *ports.right(m, arts), *case_recess, *side, *ports.fills(m)]
+    ports_left = case.port_wall(m)
+    pc = [*tray[1:], *below, *ports_left, *ports.rear(m, arts), *ports.left(m, arts), *ports.right(m, arts), *case_recess, *side, *ports.fills(m)]
     caps = [keys.caps(m, arts), *keys.plate(m), *keys.fkeys(m, arts, ports.mark)]
     mon, glass = sm124.monitor(m, arts)
     mouse = desk.mouse(m, arts)
@@ -102,7 +103,7 @@ def build(a, arts):
     for parts in (top, pc, caps, mon, mouse, leads):
         swatch(parts, arts["swatch"], m["prints"])
     sunk = case_recess + side
-    for ob in [*sunk, *below, *tray[1:], *mouse]:
+    for ob in [*sunk, *below, *tray[1:], *ports_left, *mouse]:
         me = ob.data
         for i in range(len(me.materials)):
             low = m.get("under_" + me.materials[i].name)
@@ -113,7 +114,7 @@ def build(a, arts):
                 continue
             me.materials.append(low)
             for p in me.polygons:
-                if p.material_index == i and p.center.z < 27 and p.normal.z < -0.25:
+                if p.material_index == i and p.center.z < 30 and p.normal.z < -0.25:
                     p.material_index = len(me.materials) - 1
 
     def far():
