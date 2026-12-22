@@ -2,6 +2,8 @@
 
 import geo
 import sgi
+import sgi_art
+import sgi_input
 from machines import place
 
 UNIT, MON = (-60, 95, 0), (-60, -98, sgi.H)
@@ -9,7 +11,7 @@ KEYS, MOUSE = (-70, -225, 0), (262, -215, 0)
 
 
 def indy_art(a):
-    return sgi.artwork(a)
+    return sgi_art.artwork(a)
 
 
 def cam_top():
@@ -24,12 +26,12 @@ def indy(a, arts):
     unit = place(sgi.system(m, arts), UNIT)
     mon, glass = sgi.monitor(m, arts)
     place([*mon, glass], MON)
-    cam = sgi.indycam(m, arts)
+    cam = sgi_input.indycam(m, arts)
     cy, cz = cam_top()
     for o in cam:
         geo.move(o, (MON[0], MON[1] + cy, MON[2] + cz), (sgi.TILT, 0, 0))
-    keys = place(sgi.keyboard(m, arts), KEYS, 1.0)
-    mouse = place(sgi.mouse(m, arts), MOUSE, -5)
+    keys = place(sgi_input.keyboard(m, arts), KEYS, 1.0)
+    mouse = place(sgi_input.mouse(m, arts), MOUSE, -5)
     port = (-66, 276)  # keyboard below mouse on the rear panel
     cables = [
         geo.tube("kcable", [(-140, -122, 24), (-150, -108, 20), (-200, -92, 6), (-290, -60, 3), (-312, 60, 3),
@@ -84,10 +86,12 @@ def indy(a, arts):
         cam_f += [geo.box("f", (6.4, 40, 56), (s * 79, 4, 1), mat, 0) for s in (-1, 1)]
         for o in cam_f:
             geo.move(o, (MON[0], MON[1] + cy, MON[2] + cz), (sgi.TILT, 0, 0))
-        kb_f = geo.prism("f", [(-103, 2), (-103, 21), (-95, 24), (68, 47), (98, 47), (103, 41), (103, 2)], "x", -233, 233, mat)
+        kb_f = geo.prism(
+            "f", [(-103, 2), (-103, 21), (-95, 24), (68, 47), (98, 47), (103, 41), (103, 2)], "x", -233, 233, mat
+        )
         out += [*cam_f, *place([kb_f], KEYS, 1.0)]
-        mo = [geo.xy(sgi.outline(63, 112)[::3], 1), geo.xy(sgi.outline(63, 112)[::3], 18),
-              geo.xy(sgi.outline(52, 98)[::3], 28), geo.xy(sgi.outline(26, 60)[::3], 34)]  # fmt: skip
+        mo = [geo.xy(sgi_input.outline(63, 112)[::3], 1), geo.xy(sgi_input.outline(63, 112)[::3], 18),
+              geo.xy(sgi_input.outline(52, 98)[::3], 28), geo.xy(sgi_input.outline(26, 60)[::3], 34)]  # fmt: skip
         return out + place([geo.loft("f", mo, mat)], MOUSE, -5)
 
     ground = m["blue"].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value[:]

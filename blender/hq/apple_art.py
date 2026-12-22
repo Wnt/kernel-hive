@@ -72,7 +72,7 @@ WORD = (
      (2377, 762), (2403, 779)),
     ((957, 765), (985, 753), (1016, 722), (1031, 697), (1037, 638), (1033, 602), (1023, 588), (975, 615), (935,
      659), (925, 682), (918, 714), (923, 742), (939, 762)),
-)
+)  # fmt: skip
 
 COUNTERS = (10, 11)  # the bowls of o and a
 
@@ -161,7 +161,9 @@ def rating(k=8):
     """Rating plate of a US machine, 78 x 82 mm. Set from a seller photo of an M0001; no serial."""
     im = art.Image.new("RGBA", (78 * k, 82 * k), (208, 200, 172, 0))
     d = art.ImageDraw.Draw(im)
-    d.rounded_rectangle((2, 2, 78 * k - 3, 82 * k - 3), radius=3 * k, fill=(208, 200, 172), outline=(166, 158, 134), width=2)
+    d.rounded_rectangle(
+        (2, 2, 78 * k - 3, 82 * k - 3), radius=3 * k, fill=(208, 200, 172), outline=(166, 158, 134), width=2
+    )
 
     def put(x, y, s, px=2.0, spec="Nimbus Sans:bold", anchor="ls"):
         d.text((x * k, y * k), s, font=art.font(spec, px * k * 1.36), fill=INK, anchor=anchor)
@@ -262,7 +264,9 @@ def command(d, x, y, s, ink):
     w = max(1, round(s * 0.11))
     r, a, b = s * 0.17, s * 0.33, s * 0.67
     for cx, cy in ((a - r, a - r), (b + r, a - r), (a - r, b + r), (b + r, b + r)):
-        d.ellipse((x + cx - r - w / 2, y + cy - r - w / 2, x + cx + r + w / 2, y + cy + r + w / 2), outline=ink, width=w)
+        d.ellipse(
+            (x + cx - r - w / 2, y + cy - r - w / 2, x + cx + r + w / 2, y + cy + r + w / 2), outline=ink, width=w
+        )
     for q in (a, b):
         d.line((x + q, y + a - r, x + q, y + b + r), fill=ink, width=w)
         d.line((x + a - r, y + q, x + b + r, y + q), fill=ink, width=w)

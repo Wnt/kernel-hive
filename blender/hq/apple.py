@@ -37,7 +37,7 @@ def materials(a):
         "cable": pl.material("cable", "#8f897c", 0.5),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/apple_decals.png", blend=True),
         "screen": pl.material("screen", "#1c211f", 0.12),
-        "tube": pl.material("tube", "#474d4a", 0.12),
+        "tube": pl.material("tube", "#474a48", 0.12),
     }
 
 
@@ -68,14 +68,20 @@ def bezel(m):
     slab = geo.loft("bezel", [lp(6, H - 12.5, 57.5, 3, 0), lp(0, H, 45, 8, 6), lp(0, H, 45, 8, 18.6)], m["case"])
     geo.bevel(slab, 1.1, 2, 12)
     # recess: square at the face, tube-shaped at the bottom
-    rec = [[geo.Vector((x, y, OZ + 0.3 + z)) for x, z in geo.rrect_n(w, h, r, 5, 12)] for w, h, r, y in ((212, 172, 6.5, -4), (204, 164.5, 6, 0))]
+    rec = [
+        [geo.Vector((x, y, OZ + 0.3 + z)) for x, z in geo.rrect_n(w, h, r, 5, 12)]
+        for w, h, r, y in ((212, 172, 6.5, -4), (204, 164.5, 6, 0))
+    ]
     geo.cut(slab, [geo.loft("s", [*rec, barrel(188, 149, 13, 15), barrel(186, 147, 12, 16.4)], None)], m["case"])
     geo.cut(slab, [geo.loft("s", [barrel(186, 147, 12, 14), barrel(186, 147, 12, 30)], None)], m["dark"])
     # floppy mouth: a shallow funnel, wider where the fingers go
     q = [((-6.5, 68, 97.8, 109.4), (3, 69, 101.4, 107), 5.5), ((59.5, 101.6, 92.8, 116.2), (66, 97.5, 97.8, 108.6), 6)]
     for (a0, a1, b0, b1), (c0, c1, d0, d1), dep in q:
         k = 1.0 / dep
-        o = [(a0 - (c0 - a0) * k, a1 + (a1 - c1) * k, b0 - (d0 - b0) * k, b1 + (b1 - d1) * k, -1), (c0, c1, d0, d1, dep)]
+        o = [
+            (a0 - (c0 - a0) * k, a1 + (a1 - c1) * k, b0 - (d0 - b0) * k, b1 + (b1 - d1) * k, -1),
+            (c0, c1, d0, d1, dep),
+        ]
         lps = [[geo.Vector(p) for p in ((x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1))] for x0, x1, z0, z1, y in o]
         tool = geo.loft("s", lps, None)
         geo.bevel(tool, 0.9, 2, 30)
@@ -94,7 +100,10 @@ def bezel(m):
     # the bezel's underside carried back over the foot, up to the seam
     c8 = [(W / 2 - 8 + 8 * math.cos(a), 53 - 8 * math.sin(a)) for a in (0, 0.39, 0.79, 1.18, 1.57)]
     u = [*c8, *[(-x, z) for x, z in reversed(c8)]]
-    arm = [geo.xz([(W / 2, zt), *u, (-W / 2, zt)], y) for y, zt in ((18.2, 58.3), (43, 58.3), (46.7, 57.3), (49.3, 55.2), (50.2, 53.2))]
+    arm = [
+        geo.xz([(W / 2, zt), *u, (-W / 2, zt)], y)
+        for y, zt in ((18.2, 58.3), (43, 58.3), (46.7, 57.3), (49.3, 55.2), (50.2, 53.2))
+    ]
     arm = geo.loft("arm", arm, m["case"])
     geo.shade(arm)
     # phone-plug jack in its shallow tray
@@ -124,7 +133,18 @@ def shell(m, arts):
     c, d = m["case"], m["dark"]
     hw = W / 2 - 0.5
     top0 = 343.6
-    prof = [(12, 59.3), (12, top0), CH0, CH1, (243, 5), (50.9, 5), (50.9, 53.2), (49.9, 55.8), (47.4, 58.1), (43.2, 58.95)]
+    prof = [
+        (12, 59.3),
+        (12, top0),
+        CH0,
+        CH1,
+        (243, 5),
+        (50.9, 5),
+        (50.9, 53.2),
+        (49.9, 55.8),
+        (47.4, 58.1),
+        (43.2, 58.95),
+    ]
     ob = geo.prism("shell", prof, "x", -hw, hw, c)
     geo.bevel(ob, 4.2, 4, 18)
     geo.cut(ob, [geo.box("s", (206, 40, 166), (0, 12, OZ - 82), None, 0)], d)
@@ -151,7 +171,13 @@ def shell(m, arts):
     # top vents: a shallow panel of 47 slots each side
     pan = [lay(geo.box("s", (51, 211, 4), (0, 0, -0.45), None, 0), 136, s * 88) for s in (-1, 1)]
     geo.cut(ob, pan, c)
-    slots = [lay(geo.move(geo.box("s", (44.5, 1.5, 7), (0, 0, -4.4), None, 0), rot=(38, 0, 0)), 136 + 4.35 * (i - 23), s * 88) for s in (-1, 1) for i in range(47)]
+    slots = [
+        lay(
+            geo.move(geo.box("s", (44.5, 1.5, 7), (0, 0, -4.4), None, 0), rot=(38, 0, 0)), 136 + 4.35 * (i - 23), s * 88
+        )
+        for s in (-1, 1)
+        for i in range(47)
+    ]
     geo.cut(ob, slots, c)
     # six slots each side of the chamfer
     cy, cz = CH1[0] - CH0[0], CH1[1] - CH0[1]
@@ -166,11 +192,24 @@ def shell(m, arts):
     geo.cut(ob, cuts, d)
     del ln
     # five long slots low on each flank
-    geo.cut(ob, [geo.box("s", (9, 169, 1.5), (s * hw, 148.5, 9 + 4.3 * i), None, 0) for s in (-1, 1) for i in range(5)], d)
+    geo.cut(
+        ob, [geo.box("s", (9, 169, 1.5), (s * hw, 148.5, 9 + 4.3 * i), None, 0) for s in (-1, 1) for i in range(5)], d
+    )
     # joint between bezel and bucket
     ring = geo.prism("gap", geo.rrect(W - 0.6, 285.2, 5, 4, 0, 343.3 - 142.6), "y", 18.3, 19.25, d)
     geo.cut(ring, [geo.box("s", (214, 20, 262), (0, 19, 70), None, 0)], d)
-    low = [(18.3, 57), (18.3, 59.6), (43.6, 59.6), (48, 58.4), (50.4, 56), (51.6, 53), (51.6, 5.6), (49, 5.6), (49, 52), (46, 57)]
+    low = [
+        (18.3, 57),
+        (18.3, 59.6),
+        (43.6, 59.6),
+        (48, 58.4),
+        (50.4, 56),
+        (51.6, 53),
+        (51.6, 5.6),
+        (49, 5.6),
+        (49, 52),
+        (46, 57),
+    ]
     parts += [ring, geo.prism("gap", low, "x", -W / 2 + 1.1, W / 2 - 1.1, d)]
     parts += back(m, arts, ob)
     for s in (-1, 1):
@@ -277,7 +316,7 @@ def keyboard(m, arts):
     main = [k for k in keys if k.y < 3.5 * kb.U]
     last = [k for k in keys if k.y > 3.5 * kb.U]
     for grp in (main, last):
-        w = kb.well(grp, 19, 50, 0.7)
+        w = kb.well(grp, 19, 50, 0.35)
         geo.move(w, (0, ky, 0))
         geo.cut(top, [w], m["dark"])
     capo = kb.caps("caps", keys, {"a": m["key"]}, arts["m0110"]["white"], TOPCUT, 11.4, 1.0, fine=True,
@@ -311,7 +350,9 @@ def mouse(m, arts):
         pts = geo.rrect(w - 2 * dx, (ln / 2 - y1) - (-ln / 2 + y0), r, 4, 0, (y0 - y1) / 2)
         return geo.xy(pts, z)
 
-    low = geo.loft("mlow", [lp(3, 3, 3, 6, 1), lp(0.4, 0.4, 0.4, 7, 4), lp(0, 0, 0, 7, 6), lp(0, 0, 0, 7, 12)], m["case"])
+    low = geo.loft(
+        "mlow", [lp(3, 3, 3, 6, 1), lp(0.4, 0.4, 0.4, 7, 4), lp(0, 0, 0, 7, 6), lp(0, 0, 0, 7, 12)], m["case"]
+    )
     gap = geo.loft("mgap", [lp(0.8, 0.8, 0.8, 6.5, 11), lp(0.8, 0.8, 0.8, 6.5, 13.4)], m["dark"])
     top = geo.loft("mtop", [lp(0, 0, 0, 7, 12.8), lp(0.5, 0.5, 0.5, 7, 20),
                             lp(5, 13, 6.5, 3, lambda x, y: 32.5 - 0.02 * max(0, y))], m["case"])  # fmt: skip
@@ -323,7 +364,19 @@ def mouse(m, arts):
     geo.cut(top, [geo.box("s", (10.6, 10.6, 1.0), (-13, -ln / 2 + 22.5, 32.15), None, 0)], m["case"])
     parts = [low, gap, top, btn, mark(m, arts, "apple", 9.6, (-13, -ln / 2 + 22.5, 32.25), (1, 0, 0), (0, 1, 0))]
     for i in range(6):
-        parts.append(geo.cylinder("relief", 5.2 - 0.35 * i, ln / 2 - 1 + 3.4 * i, ln / 2 + 1.4 + 3.4 * i, "y", m["cable"], (0, 14), 12, 0.4))
+        parts.append(
+            geo.cylinder(
+                "relief",
+                5.2 - 0.35 * i,
+                ln / 2 - 1 + 3.4 * i,
+                ln / 2 + 1.4 + 3.4 * i,
+                "y",
+                m["cable"],
+                (0, 14),
+                12,
+                0.4,
+            )
+        )
     parts.append(geo.cylinder("relin", 2.7, ln / 2 - 2, ln / 2 + 22, "y", m["cable"], (0, 14), 10))
     return parts
 
@@ -337,7 +390,9 @@ def coil(name, pts, big, wire, turns, mat, n=6, per=12):
         a, b, c, d = p[i - 1 : i + 3]
         for s in range(24):
             t = s / 24
-            path.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t**3))
+            path.append(
+                0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t**3)
+            )
     path.append(p[-2])
     run = [0.0]
     for a, b in zip(path, path[1:], strict=False):

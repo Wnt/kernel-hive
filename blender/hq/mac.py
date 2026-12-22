@@ -22,7 +22,9 @@ def mac128k(a, arts):
     jx, jy, jz = 83.0, CPU[1] + 34, 25.5
     path = [(kx - 4, ky + 22, 9), (kx + 10, ky + 46, 9), (kx + 62, ky + 52, 9), (kx + 112, ky + 34, 9),
             (kx + 150, ky + 40, 9), (jx - 14, ky + 48, 10), (jx - 3, ky + 58, 15)]  # fmt: skip
-    rear = apple.on_back(geo.box("mplug", (32, 26, 14), (apple.X(1422, 1104), apple.CH1[0] + 14, apple.Z(1104) - 7), m["cable"], 2.5, 2))
+    rear = apple.on_back(
+        geo.box("mplug", (32, 26, 14), (apple.X(1422, 1104), apple.CH1[0] + 14, apple.Z(1104) - 7), m["cable"], 2.5, 2)
+    )
     place([rear], CPU)
     px, py = apple.X(1422, 1104), CPU[1] + 277
     cables = [
@@ -42,7 +44,10 @@ def mac128k(a, arts):
         w = apple.W / 2
         prof = [(0, 57), (0, 332), (6, 345), (19, 345), apple.CH0, apple.CH1, (243, 5), (34, 5), (34, 45), (6, 45)]
         body = geo.prism("f", prof, "x", -w, w, c)
-        rec = [[geo.Vector((x, y, apple.OZ + z)) for x, z in geo.rrect(a_, b_, 6, 1)] for a_, b_, y in ((212, 172, -4), (182, 143, 25))]
+        rec = [
+            [geo.Vector((x, y, apple.OZ + z)) for x, z in geo.rrect(a_, b_, 6, 1)]
+            for a_, b_, y in ((212, 172, -4), (182, 143, 25))
+        ]
         geo.cut(body, [geo.loft("s", rec, None)], c)
         well = geo.hull("s", [(-44, 162, 262), (44, 162, 262), (44, 300, 259), (-44, 300, 259)],
                         [(-53, 162, 360), (53, 162, 360), (53, 300, 360), (-53, 300, 360)], None)  # fmt: skip
@@ -52,10 +57,15 @@ def mac128k(a, arts):
         def lp(dx, dy, z):
             return geo.xy(geo.rrect(k - 2 * dx, r - 2 * dy, 10, 1), z)
 
-        kbd = geo.loft("f", [lp(3, 3, 0), lp(0, 0, 4), lp(0, 0, 24), lp(5.5, 13.5, 33.5), lp(26, 20, 34.5), lp(29, 24, 41)], c)
+        kbd = geo.loft(
+            "f", [lp(3, 3, 0), lp(0, 0, 4), lp(0, 0, 24), lp(5.5, 13.5, 33.5), lp(26, 20, 34.5), lp(29, 24, 41)], c
+        )
         geo.move(kbd, (0, 0, 9), (apple.KANG, 0, 0), (0, -r / 2, 0))
         base = geo.box("f", (k - 28, r - 24, 20), (0, 0, 0.5), c, 0)
-        mo = [geo.xy(geo.rrect(62 - 2 * i, 97 - 2 * j, 6, 1, 0, (j - 6) / 2 if j > 1 else 0), z) for i, j, z in ((1, 1, 0.5), (0, 0, 20), (5, 10, 32.5))]
+        mo = [
+            geo.xy(geo.rrect(62 - 2 * i, 97 - 2 * j, 6, 1, 0, (j - 6) / 2 if j > 1 else 0), z)
+            for i, j, z in ((1, 1, 0.5), (0, 0, 20), (5, 10, 32.5))
+        ]
         return [*place([body], CPU), *place([kbd, base], KEYS), *place([geo.loft("f", mo, c)], MOUSE, -6)]
 
     return {
