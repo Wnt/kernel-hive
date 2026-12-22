@@ -195,6 +195,19 @@ REAR_ICONS = "screen mouse keys 1 2 phones mic line cam phone net par scsi".spli
 STRIP = ("RESET", "CTRL", "C.TEMP", "CONV.", "GEOM.", "SIZE", "CENT.", "SELECT", "POWER\nSAVING")
 
 
+def type_plate():
+    """Monitor's rating plate. Layout ESTIMATED: no legible photo; only facts printed."""
+    im = art.Image.new("RGBA", (624, 180), (226, 224, 214, 255))
+    d = art.ImageDraw.Draw(im)
+    d.rectangle((3, 3, 620, 176), outline=INK, width=2)
+    rows = (("COLOR GRAPHIC DISPLAY", 30, 16), ("MODEL NO.  GDM-17E11", 26, 56), ("SONY CORPORATION", 22, 96),
+            ("MADE IN JAPAN", 22, 126))  # fmt: skip
+    for s, px, y in rows:
+        d.text((20, y), s, font=art.font("Nimbus Sans", px), fill=(*INK, 255))
+    d.rectangle((440, 90, 600, 160), outline=INK, width=2)
+    return im
+
+
 def artwork(a):
     white = (236, 238, 238)
     at = art.Atlas(2048, 1024)
@@ -220,7 +233,7 @@ def artwork(a):
     put("cube", cube_flat(220, INK))
     for k in REAR_ICONS:
         put("r_" + k, rear_icon(k))
-    grey = (92, 92, 88)
+    grey = (74, 74, 72)
     for s in STRIP:
         rows = [art.text(t, "Nimbus Sans", 30, grey, 3) for t in s.split("\n")]
         w = max(r.width for r in rows)
@@ -242,8 +255,9 @@ def artwork(a):
         d.rectangle((22, x, 62, x + w), fill=INK)
         x += w + 2 + (x * 104729) % 4
     put("label", im)
+    put("type", type_plate())
     at.im.save(f"{a}/sgi_decals.png")
-    specks(f"{a}/speck_blue.png", (165, 165, 165), [(56, 30, 90), (38, 38, 60), (50, 40, 76)],
+    specks(f"{a}/speck_blue.png", (165, 165, 165), [(66, 40, 110), (52, 56, 84), (70, 62, 104)],
            [(255, 255, 235), (215, 255, 240)], seed=5, dens=1.5)  # fmt: skip
     specks(f"{a}/speck_gran.png", (226, 226, 226), [(96, 104, 128), (120, 118, 116), (80, 84, 110)],
            [(255, 255, 255), (250, 250, 240)], seed=9)  # fmt: skip
@@ -255,24 +269,22 @@ def materials(a):
     g = {"grain": a}
     blue, gran = f"{a}/speck_blue.png", f"{a}/speck_gran.png"
     return {
-        "blue": pl.material("blue", "#48a4dc", 0.5, speck=blue, normal=0.6, **g),
+        "blue": pl.material("blue", "#48a4dc", 0.56, speck=blue, normal=0.6, **g),
         "bluein": pl.material("blue_in", "#17486b", 0.7),
         "gran": pl.material("granite", "#bbbcb4", 0.56, speck=gran, **g),
         "kcase": pl.material("kcase", "#b3b6b3", 0.56, speck=gran, **g),
-        "ridge": pl.material("ridge", "#a9aaa2", 0.62),
-        "zinc": pl.material("zinc", "#b9b9b3", 0.42, 0.5, **g),
+        "zinc": pl.material("zinc", "#c4c3bc", 0.42, 0.35, **g),
         "steel": pl.material("steel", "#c9c6bb", 0.3, 0.9),
-        "gold": pl.material("gold", "#c08a3a", 0.3, 0.9),
-        "chrome": pl.material("chrome", "#f0e6d8", 0.24, 1.0),
+        "gold": pl.material("gold", "#d3a02c", 0.35, 0.6),
+        "chrome": pl.material("chrome", "#f4e9de", 0.3, 0.8),
         "dark": pl.material("dark", "#17171a", 0.6),
         "black": pl.material("black", "#232326", 0.42, **g),
-        "yellow": pl.material("yellow", "#d8b520", 0.45),
         "cable": pl.material("cable", "#c3bfb0", 0.5),
         "ivory": pl.material("ivory", "#d9d6c6", 0.45),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/sgi_decals.png", blend=True),
         "screen": pl.material("screen", "#14181c", 0.1),
         "tube": pl.material("tube", "#090b0d", 0.1),
-        "plate": pl.material("plate", "#55564f", 0.5),
+        "plate": pl.material("plate", "#77786f", 0.5),
         "led": pl.material("led", "#3c5c46", 0.3),
         "key": pl.material("key", "#d6d2c5", 0.5, tex=f"{a}/at101.png"),
         "keymod": pl.material("keymod", "#9b9f9e", 0.5, tex=f"{a}/at101.png"),
@@ -288,7 +300,8 @@ def badge(m, x, z, r, y):
     """Plated cube badge: round bars standing just proud of the case."""
     out = []
     for p in cube_paths(r * 0.93):
-        out.append(geo.pipe("cube", [(x + a, z + b) for a, b in p], r * 0.095, y - r * 0.03, m["chrome"], 8, 1.0))
+        out.append(geo.pipe("cube", [(x + a, z + b) for a, b in p], r * 0.112, y - r * 0.03, m["chrome"], 10, 0.9))
+        geo.shade(out[-1], math.radians(50))
     return out
 
 
@@ -346,7 +359,7 @@ def system(m, arts):
     geo.cut(body, [geo.box("s", (391, 30, 80), (0, b + 9, -4), None, 0)], m["blue"])
     parts += [body, top]
     yf = f - 0.25
-    parts += badge(m, 73, 60.5, 8.6, f - 0.4)
+    parts += badge(m, 104, 60, 9.0, f - 0.4)  # one Commons unit has it reglued further left
     parts.append(wide(m, arts, "indy", 48.5, (152.5, yf, 59.6)))
     base_y = f - 6 * (165 + 84) / 287 - 0.3
     parts.append(wide(m, arts, "sgw", 42.5, (164.5, base_y, 14), (1, -0.021, 0)))
@@ -438,7 +451,7 @@ def rear(m, arts, b):
         p.append(flat(px, 1301, 4.3, 1.4, "dark", 0.12, 0))
     for px in (197, 265, 331, 400, 467):
         p += [rnd(px, 1336, 3.7, "steel", 1.6, 18), rnd(px, 1336, 1.8, "dark", 1.8, 12)]
-    p += [rnd(546, 1330, 4.4, "steel", 7.5, 18), rnd(546, 1330, 2.9, "yellow", 7.8, 16), rnd(546, 1330, 1.2, "dark", 8, 10)]
+    p += [rnd(546, 1330, 4.4, "steel", 7.5, 18), rnd(546, 1330, 2.9, "gold", 7.8, 16), rnd(546, 1330, 1.2, "dark", 8, 10)]
     p += din(626, 1322)
     p += dsub(777, 1336, 24, 9, pins=10)
     for px in (954, 1067):
@@ -511,8 +524,20 @@ def monitor(m, arts):
     parts.append(edge)
     parts += housing(m, arts)
     lo = -MH / 2
+    # the case tapers in under the bezel, with two slanted vents a side
+    chin = geo.hull("chin", [(-168, 24, lo - 19), (168, 24, lo - 19), (176, SHELL + 20, lo - 19), (-176, SHELL + 20, lo - 19)],
+                    [(-196, 7, lo + 3), (196, 7, lo + 3), (196, SHELL - 2, lo + 3), (-196, SHELL - 2, lo + 3)],
+                    m["gran"], 2.0)  # fmt: skip
+    vents = []
+    for s in (-1, 1):
+        v = geo.box("s", (2.6, 12, 13), (0, 0, -6.5), None, 0)
+        vents.append(geo.move(v, (s * 173, 12, lo - 7.5), (0, s * -18, 0)))
+        v = geo.box("s", (12, 60, 3), (0, 0, -1.5), None, 0)
+        vents.append(geo.move(v, (s * 184, 75, lo - 7), (0, 0, 0)))
+    geo.cut(chin, vents, m["dark"])
+    parts.append(chin)
     # control strip under the bezel
-    prof = [(3, lo + 4), (3, lo - 10), (7, lo - 15), (60, lo - 17), (60, lo + 4)]
+    prof = [(3, lo + 4), (3, lo - 13.6), (8, lo - 18), (60, lo - 19.5), (60, lo + 4)]
     st = geo.prism("strip", prof, "x", -157, 157, m["gran"])
     geo.bevel(st, 1.6, 2, 40)
     parts.append(st)
@@ -529,7 +554,7 @@ def monitor(m, arts):
     parts.append(geo.box("sp", (0.7, 1, 12), (at(1345), yy + 0.4, lo - 11), m["dark"], 0))
     for s, px in zip(("RESET", "CTRL", "C.TEMP", "CONV.", "GEOM.", "SIZE", "CENT.", "SELECT"),
                      (297, 357, 465, 513, 562, 612, 660, 797), strict=True):  # fmt: skip
-        parts.append(mark(m, arts, "m_" + s, 2.5, (at(px), yy - 0.1, lo - 9)))
+        parts.append(mark(m, arts, "m_" + s, 2.5, (at(px), yy - 0.1, lo - 10)))
     parts.append(mark(m, arts, "m_POWER", 4.6, (at(1285), yy - 0.1, lo - 4.6)))
     z = lo + 24
     parts += badge(m, -2.7, z, 9.6, bow(0) - 0.4)
@@ -604,12 +629,12 @@ def housing(m, arts):
     geo.shade(box, math.radians(28))
     p.append(box)
     yb = y1 - 29.5
-    p.append(geo.box("rpan", (188, 2, 24), (0, yb, lo + 4), m["ridge"], 0.3, 1))
+    p.append(geo.box("rpan", (188, 2, 24), (0, yb, lo + 4), m["ivory"], 0.3, 1))
     p.append(geo.box("iec", (28, 6, 21), (72, yb + 3, lo + 5.5), m["black"], 1.5, 2))
     p.append(geo.box("iecin", (21, 6, 14), (72, yb + 3.5, lo + 9), m["dark"], 2, 2))
     p += connector(m, 10, lo + 16, 38, 10, yb + 2)
     p.append(geo.cylinder("knob", 3.4, yb, yb + 5, "y", m["black"], (-62, lo + 16), 16))
-    p.append(geo.box("plate", (104, 0.8, 30), (-22, y1 + 0.2, lo + 58), m["ivory"], 0.4, 1))
+    p.append(mark(m, arts, "type", 30, (-22, y1 + 0.25, lo + 73), (-1, 0, 0)))
     return p
 
 
@@ -757,7 +782,7 @@ def keyboard(m, arts):
     on("cube", 15.5, -205, 84, 2.0)
     on("sgk", 55 / arts["sgk"][1], -166, 83.5, 1.9)
     yl = yc + 1.5 * kb.U
-    panel = geo.box("ledp", (75, 19.5, 0.8), (0, 0, 0), m["ridge"], 0.2, 1)
+    panel = geo.box("ledp", (75, 19.5, 0.8), (0, 0, 0), m["kcase"], 0.2, 1)
     kb.tilt_onto(geo.move(panel, (176, yl - yc, -0.55)), ang, yc, zc)
     parts.append(panel)
     for i, s in enumerate(("Num", "Caps", "Scroll")):
@@ -769,7 +794,7 @@ def keyboard(m, arts):
     parts.append(geo.box("kseam", (462, 0.5, 0.45), (0, f + 0.05, 9.4), m["plate"], 0))
     for s in (-1, 1):
         for y in (f + 14, r - 14):
-            parts.append(geo.box("kfoot", (24, 12, 3), (s * 180, y, 0), m["dark"], 0.6, 1))
+            parts.append(geo.box("kfoot", (24, 12, 3), (s * 180, y, 0), m["plate"], 0.6, 1))
     return parts
 
 
@@ -835,21 +860,27 @@ def indycam(m, arts):
 
     b = barrel("cam", -w / 2 + 9, w / 2 - 9, 0, "gran")
     cav = geo.box("s", (50, 40, 41), (-5, -27, 22), None, 9, 3)
-    geo.cut(b, [cav], m["ridge"])
+    geo.cut(b, [cav], m["gran"])
+    # moulding joints along the barrel, as on "IndyCam (1993).jpg"
+    joints = [geo.box("s", (w, 4, 0.7), (0, -28.5, 55), None, 0), geo.box("s", (46, 4, 0.7), (50, -27.5, 23), None, 0)]
+    geo.cut(b, joints, m["dark"])
     geo.shade(b, math.radians(40))
     p.append(b)
     sh = barrel("shutter", 21, 71, 1.3, "gran")
     p.append(sh)
     p.append(geo.cylinder("lens", 10.5, -24, -5, "y", m["black"], (-5, 41), 28, 1))
     p.append(geo.cylinder("lring", 8, -24.4, -20, "y", m["dark"], (-5, 41), 24))
-    p.append(geo.cylinder("lglass", 5, -24.6, -20, "y", m["tube"], (-5, 41), 20))
+    p.append(geo.cylinder("lglass", 5, -24.6, -20, "y", m["dark"], (-5, 41), 20))
     base = [(-w / 2, 28), (-w / 2, -22), (-w / 4, -33), (0, -37), (w / 4, -33), (w / 2, -22), (w / 2, 28)]
     p.append(geo.prism("cbase", base, "z", 0, 7, m["gran"], 1.6, 2))
     for s in (-1, 1):
         x = s * (w / 2 - 3.4)
         arm = [(-22, 2), (28, 2), (22, 50), (14, 57), (-4, 57), (-12, 50)]
         p.append(geo.prism("arm", arm, "x", x - 3.2, x + 3.2, m["gran"], 1.6, 2))
-    p.append(geo.cylinder("mic", 4.2, w / 2, w / 2 + 11, "x", m["black"], (-2, 12), 14, 0.6))
+    p.append(geo.cylinder("mic", 4.2, w / 2, w / 2 + 11, "x", m["ivory"], (-2, 12), 18, 0.6))
+    p.append(geo.cylinder("micf", 3.3, w / 2 + 10, w / 2 + 11.15, "x", m["black"], (-2, 12), 16))
+    for x in (-30, 30):
+        p.append(geo.box("fin", (2.4, 34, 12), (x, -4, 6), m["gran"], 0.6, 1))
 
     def on(name, h, a0):
         """Print on the shutter: wrapped round the barrel about angle a0."""
