@@ -518,6 +518,42 @@
    29,
    1700,
    780
+  ],
+  "putkisivu": [
+   [
+    -0.4,
+    0.27,
+    0.42
+   ],
+   [
+    -0.056,
+    0.235,
+    -0.06
+   ],
+   26,
+   1400,
+   1000,
+   [
+    "cables"
+   ]
+  ],
+  "putkioik": [
+   [
+    0.36,
+    0.3,
+    0.4
+   ],
+   [
+    -0.056,
+    0.235,
+    -0.06
+   ],
+   24,
+   1400,
+   1000,
+   [
+    "cables"
+   ]
   ]
  },
  "page": {
@@ -542,7 +578,7 @@
    ],
    [
     "Picture",
-    "196 x 147 mm, so that the station's 4:3 picture keeps its shape; the real character field is 203 x 127 mm. The curve of the tube is an estimate."
+    "Drawn on the curved glass, 204 x 153 mm: the station's 4:3 picture, as wide as the real 203 x 127 mm character field. The radius of the glass, about 540 mm, is measured from a side photo of the bare tube."
    ],
    [
     "Labels",

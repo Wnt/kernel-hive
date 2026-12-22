@@ -16,7 +16,8 @@ WALL = 2.5
 LEAN = math.degrees(math.atan2(35.0, TOP - SEAM))
 SLOPE = 8.2
 CX, CV = -56.5, 121.0  # middle of the picture, across and up the front
-RASTER = (196.0, 147.0)  # 4:3, the shape of the station's picture
+RASTER = (204.0, 153.0)  # 4:3 like the station's picture; as wide as the real 203 mm character field
+RADIUS, APEX = 540.0, 30.0  # curve of the glass, and how deep its middle lies behind the front
 DOOR = (88.0, 204.0, 24.0, 297.5)  # opening in the rear wall
 
 
@@ -181,15 +182,19 @@ def moulding(m):
     def lp(dw, y, w=267.0, h=178.6, cz=135.7, r=14.0, k=0.0):
         return bowed(w + 2 * dw, h + 2 * dw, r + dw, y, k, CX, cz)
 
+    def back(dw, d, w, h):
+        """The same outline laid on the curved glass, d mm behind its surface."""
+        return [geo.Vector((p.x, geo.tube_y(p.x - CX, p.z, CV, APEX, RADIUS) + d, p.z)) for p in lp(dw, 0, w, h, CV, 15, 1)]
+
     funnel = geo.loft("funnel", [lp(1.6, 1.4), lp(1.6, -1.9), lp(0.9, -2.7), lp(-0.4, -2.7), lp(-1.3, -1.8),
-                                 lp(-1.8, 0.5), lp(0, 34, 249, 157, CV, 15, 1), lp(0, 36.4, 247, 153, CV, 15, 1),
-                                 lp(2.2, 37.6, 247, 153, CV, 15, 1), lp(3.4, 34, 249, 157, CV, 15, 1)],
+                                 lp(-1.8, 0.5), back(0, -2.4, 249, 157), back(0, 0.5, 247, 153),
+                                 back(2.2, 1.4, 247, 153), back(3.4, -2.4, 249, 157)],
                       m["black"], closed=True)  # fmt: skip
     return [plate, lean(funnel)], far
 
 
 def tube(m):
-    glass, edge = geo.crt_glass(264, 172, 17, 47, CV, RASTER, m["screen"], m["tube"], 14)
+    glass, edge = geo.crt_face(264, 172, RADIUS, APEX, CV, RASTER, m["screen"], m["tube"], 14)
     for g in (glass, edge):
         geo.move(g, (CX, 0, 0))
         lean(g)
