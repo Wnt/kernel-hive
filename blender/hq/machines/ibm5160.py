@@ -41,7 +41,7 @@ def materials(a):
         "black": pl.material("black", "#222429", 0.6),
         "drive": pl.material("drive", "#232529", 0.8, normal=0.8, **g),
         "pit": pl.material("pit", "#101113", 1.0),
-        "bracket": pl.material("bracket", "#b3aa8b", 0.5, 0.15),
+        "bracket": pl.material("bracket", "#bdb9b1", 0.42, 0.55),
         "steel": pl.material("steel", "#c2c2be", 0.32, 0.9),
         "key": pl.material("key", "#cfcaba", 0.55, tex=f"{a}/ibm_keys.png"),
         "keydark": pl.material("keydark", "#918c80", 0.55, tex=f"{a}/ibm_keys.png"),
