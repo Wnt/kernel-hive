@@ -40,7 +40,7 @@ def materials(a):
         "print": pl.material("print", "#ffffff", 0.5, tex=f"{a}/sun_print.png"),
         **{n: pl.material(n, c, 0.5) for n, c in sp.SWATCH.items()},  # `finish` moves these to "print"
         "screen": pl.material("screen", "#1a2420", 0.1),
-        "tube": pl.material("tube", "#0a0e0d", 0.1),
+        "tube": pl.material("tube", "#1c2120", 0.1),
         "case": pl.material("case", "#bdb7a9", 0.6, **g),
         "key": pl.material("key", "#cfcbc0", 0.5, tex=f"{a}/type5.png"),
         "keymod": pl.material("keymod", "#b0ab9f", 0.52, tex=f"{a}/type5.png"),
@@ -115,7 +115,8 @@ def sparcstation(m, arts):
 # --- 20-inch monitor -------------------------------------------------------
 
 MW, MH, SEAM = 475.0, 425.0, 74.0
-SCREEN = (370.0, 277.5)  # 4:3 raster inside the visible glass
+SCREEN = (380.0, 285.0)  # 4:3 raster, a few mm short of the bezel as in photos of a lit unit
+TUBE = (14.0, 1500.0, 0.0)  # middle of the glass, its radius, no curve top to bottom (Trinitron): machines/ss5.sources.md
 MZ, TILT = 46.0, -3.0  # bezel bottom above the foot; back-tilt
 
 
@@ -125,7 +126,7 @@ def frame_loops(seg, arc, ow, oh, oz, fillet=4.5):
     def lp(w, h, r, y, cz=0.0):
         return geo.xz(geo.rrect(w, h, r, seg, 0, cz), y)
 
-    loops = [lp(ow - 26, oh - 24, 8, 27, oz), lp(ow - 23, oh - 21, 7, 17, oz)]
+    loops = [lp(ow - 26, oh - 24, 8, 32, oz), lp(ow - 23, oh - 21, 7, 17, oz)]
     loops += [lp(ow - 21.5, oh - 19.5, 6, 15.6, oz)]
     loops += [lp(ow - 1.6, oh - 1.6, 2.5, 1.2, oz), lp(ow + 0.6, oh + 0.6, 3, 0, oz)]
     for inset, y in geo.edge_arc(fillet, arc):
@@ -142,10 +143,11 @@ def monitor(m, arts):
     parts.append(geo.loft("bezel", loops, m["cream"], cap0=False, cap1=False))
     for ob in parts:
         geo.shade(ob, math.radians(24))
-    # gasket ring behind the bezel lip, then the tube
-    ring = [lp(ow - 18, oh - 16, 16, 21, oz), lp(ow - 40, oh - 38, 16, 23.5, oz)]
-    parts.append(geo.loft("gasket", ring, m["dark"], False, False))
-    glass, edge = geo.crt_glass(ow - 23, oh - 21, 15, 23, oz, SCREEN, m["screen"], m["tube"])
+    # the glass runs on into the bezel's wall, so the two meet on the tube's own curve
+    seal = [[geo.Vector((x, geo.tube_y(x, z, oz, *TUBE) + dy, z)) for x, z in geo.rrect_n(w, h, r, 4, 14, 0, oz)]
+            for w, h, r, dy in ((ow - 19, oh - 17, 4, -0.35), (ow - 29, oh - 26.5, 4, -0.35), (ow - 29.4, oh - 26.9, 4, 0.4))]  # black seal lying on the glass
+    parts.append(geo.loft("gasket", seal, m["dark"], False, False))
+    glass, edge = geo.crt_face(ow - 18, oh - 16, TUBE[1], TUBE[0], oz, SCREEN, m["screen"], m["tube"], vert=TUBE[2], corner=1.5)
     parts.append(edge)
     # rear housing
     prof = [

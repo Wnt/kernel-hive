@@ -255,8 +255,39 @@ def even_out(b, r=4, step=0.055):
     return out
 
 
-def bake_ao(ob, path, size=(1024, 1024), samples=40, distance=90.0):
-    """Contact and cavity darkening for one part, everything else in the scene occludes."""
+def _bake_underside(ob, floor):
+    """Bake again, without the desk, what lies on it face down: a machine lifted for a look has light under it."""
+    import bmesh
+
+    def piece(low):
+        o = ob.copy()
+        o.data = ob.data.copy()
+        bpy.context.collection.objects.link(o)
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        turn = o.matrix_world.to_3x3()
+        gone = [f for f in bm.faces if ((turn @ f.normal).z < -0.6 and (o.matrix_world @ f.calc_center_median()).z < 25) != low]
+        bmesh.ops.delete(bm, geom=gone, context="FACES")
+        bm.to_mesh(o.data)
+        bm.free()
+        return o
+
+    low, rest = piece(True), piece(False)  # the rest still shades it
+    ob.hide_render = floor.hide_render = True
+    if low.data.polygons:
+        bpy.ops.object.select_all(action="DESELECT")
+        low.select_set(True)
+        bpy.context.view_layer.objects.active = low
+        bpy.ops.object.bake(type="AO", margin=3, uv_layer="ao", use_clear=False)
+    ob.hide_render = floor.hide_render = False
+    for o in (low, rest):
+        me = o.data
+        bpy.data.objects.remove(o)
+        bpy.data.meshes.remove(me)
+
+
+def bake_ao(ob, path, size=(1024, 1024), samples=40, distance=90.0, floor=None):
+    """Contact and cavity darkening for one part, everything else in the scene occludes; `floor` is the desk it stands on."""
     sc = bpy.context.scene
     if not sc.world:
         sc.world = bpy.data.worlds.new("w")
@@ -271,6 +302,8 @@ def bake_ao(ob, path, size=(1024, 1024), samples=40, distance=90.0):
     ob.select_set(True)
     bpy.context.view_layer.objects.active = ob
     bpy.ops.object.bake(type="AO", margin=6, uv_layer="ao")
+    if floor:
+        _bake_underside(ob, floor)
     undo()
     show()
     soften(img, *size)

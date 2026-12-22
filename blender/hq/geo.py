@@ -162,6 +162,8 @@ def cut(ob, cutters, inner=None):
     m.object, m.operation, m.solver = tool, "DIFFERENCE", "EXACT"
     apply_mods(ob)
     bpy.data.objects.remove(tool)
+    if not ob.data.polygons:  # an open or self-crossing shell can vanish without a word
+        raise ValueError(f"cut() left nothing of '{ob.name}': is it, or its cutter, an open or self-crossing shell?")
     shade(ob)
 
 
