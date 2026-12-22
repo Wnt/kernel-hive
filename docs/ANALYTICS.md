@@ -279,25 +279,20 @@ can tell them apart. Move one boundary and the pair stops being comparable.
 **`hall.entered` is the ratio worth having.** It is paired with
 `boot.index.fetch`, which every visit fetches once, so the report divides them
 into "of the visits that loaded the gallery, how many entered the 3D hall".
-That pairing is not a convenience: the hall genuinely consumes that document —
-`entriesForHall` carries `bootVideo` through and `ScreenPlane` decodes those
-loops onto the CRTs. What it is NOT is a head-to-head against the 2D grid,
+What it is NOT is a head-to-head against the 2D grid,
 which is not separately instrumented; read it as a floor on how much of the
 audience the hall ever reaches.
 
 **What "approached" is, exactly.** Not a proximity model invented for the
-metric — it is the scene's OWN focus state (`spa/src/scene/screenTiers.ts`): the
-nearest visible screen to the centre of the view, inside the focus window, held
-there for the full `SCREEN_FOCUS_DWELL_MS` dwell. Three things make that the
-honest choice rather than the convenient one. It is already load-bearing (the
-same edge decides whether to spend a live WebTransport texture on that screen).
-It is the UI's own gate for opening a machine (clicking a screen that is *not*
-focused walks the camera over instead of opening it, so "approached but not
-opened" is literally "they were in the one state from which opening was
-possible, and did not"). And the dwell is what keeps it from counting the
-corridor — desks swept past during a rail move never become the active focus.
+metric — it is the hall's OWN idea of where the visitor is
+(`spa/src/museum/MuseumView.tsx`): they have walked to a machine's stop and stood
+still there for `DWELL_MS`. The same edge decides whether to open a live stream
+for that machine's screen, and only a machine one stands at is opened by a click
+or Enter, so "approached but not opened" is literally "they were in the one state
+from which opening was possible, and did not". The dwell keeps the machines one
+steps past on the tour out of the count.
 Its limit, stated beside it: it is a CAMERA fact, not an attention fact. It says
-a machine was centred in the view for a second and a half. It does not say
+a machine was in front of the visitor for over a second. It does not say
 anybody looked at it, read its placard, or considered it.
 
 ### 5.2 These are behavioural proxies, not measurements of cognition
@@ -951,7 +946,7 @@ either into `DEAD` is how working code gets deleted:
 A first real run (one probe-class session that loaded the grid and clicked
 about) placed 183 files: **8,177 instrumented lines, 2,025 executed (25%)**,
 with **47 modules at exactly zero** — `src/admin/AdminPage.tsx`,
-`src/three/streamClient/*`, `src/scene/ExhibitInfoCard.tsx` and the rest of the
+`src/three/streamClient/*`, the 3D hall and the rest of the
 stream path, which that session never opened. Read that as the report intends:
 `never executed` is a fact about the window and the sessions in it, not a
 verdict, and one session is not a window.
@@ -2353,7 +2348,7 @@ real wire from one credentialed page load, which is where to look next.
 | `spa/src/three/streamClient/vitalsSample.ts` | one ABR tick → one vitals row; the file that changes when a vital is added, with no I/O in it |
 | `scripts/test_vitals_plane.py` | the migration crash-loop test, the intake rules, and the OTLP resource/instrument-kind pins |
 | `spa/src/ui/fleetFindEpisode.ts` | the `fleet.find` episode |
-| `spa/src/scene/hallEngagement.ts` | the `hall.navigate` episode, and what "approached" means |
+| `spa/src/museum/hallEngagement.ts` | the `hall.navigate` episode, and what "approached" means |
 | `spa/src/ui/posterReadEpisode.ts` | the `poster.read` episode and the reversal counter |
 | `spa/src/analytics/errors.ts` | fingerprinting and grouping |
 | `spa/src/analytics/sink.ts` | batching transport (counts, not events) |

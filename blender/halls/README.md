@@ -1,31 +1,62 @@
-# Hall prototypes
+# The 3D museum (`/museum`)
 
-Three ways to lay out the museum, built to be compared before any of them goes
-into the SPA. They show today's machine models; none of this is deployed.
+One building, **the arc**: a white shell of an entrance hall with a red carpet
+that splits into eight tunnels, and behind each a rounded room for one era. Key
+machines stand on pedestals in the hall, everything else in its era's room.
 
-| Hall | Idea | Moving |
-|---|---|---|
-| `museum` | An aula with one daylit room per era (the plan in `spa/src/museum/plan.ts`) | Walk from machine to machine |
-| `spiral` | One ramp winding up a round tower at night | Glide along the ramp, or fly across the void |
-| `house` | A doll's house with its front wall removed | Lean in: house, room, machine |
+`concepts/kaari.py` draws it. All light is computed once by Cycles and stored: in
+a lightmap for large surfaces, in the vertices for furniture. The page multiplies
+colour by light, so it runs on weak graphics hardware too. `spa/src/museum/` is
+the page: `hall/` draws and walks, the rest is React around it.
 
-All light is computed once by Cycles and stored: large surfaces in a lightmap,
-furniture and machines in their vertices. The page only multiplies colour by
-light, so it runs on weak graphics hardware too.
+## Machines
+
+- **Exact models** come from their own project as a folder with `manifest.json`.
+  It says which stations each model stands for (`stations`) and what else belongs
+  to the machine (`with`: another model, its place, and whether the station's
+  picture runs on *its* screen). The page lights them with a picture of the baked
+  hall taken from where they stand. The station's picture goes on the model's own
+  `screen` surface, which is as curved as the glass was.
+- **Old exhibits**, for stations without an exact model yet, are packed in three
+  files: `exhibits.bin`, `exhibits-index.json`, `atlas.png`. Nothing makes them
+  any more; they are in the media archive under `hall/exhibits/`.
+
+A station gets its place at the next bake. Until then `/museum` lists it under
+"Not in the hall yet", and one hidden or removed since the bake is not shown.
+
+## Making a release
 
 ```sh
-scripts/dev/scene-v2-server.sh start 5250                 # the gallery with its machines
-node blender/halls/export_exhibits.mjs exhibits.json      # machines as triangles + images
-python3 blender/halls/make_textures.py out
-node blender/halls/make_layout.mjs exhibits.json out      # where everything stands
-blender -b --python blender/halls/pack_exhibits.py -- exhibits.json out
-blender -b --python blender/halls/bake.py -- museum out --size 2048 --samples 32
-blender/halls/assemble.sh out site                        # a folder to serve or publish
+# in out/: the three files of the old exhibits. For each part, aula and room0 to room7:
+blender -b --python blender/halls/cook.py -- kaari aula out --size 4096 --samples 96 \
+    --gpu METAL --hq models/
+python3 blender/halls/walk/assemble.py out site --hq models/
+scripts/dev/publish-hall.py pack site     # build/hall/<version>/ and release.json
+cd spa && npm run dev                     # /museum serves it from build/hall/
+scripts/dev/publish-hall.py push          # to the server and the media archive
 ```
 
-`bake.py` needs a Blender with OpenImageDenoise (the blender.org build has it,
-the Ubuntu package does not). `halls.py` is where a hall's shape, materials and
-lamps are written; `viewer/visits.js` is how one moves in it.
+Commit `release.json` with the change, and push the release before the SPA is
+deployed: the deploy refuses a bundle whose release is not on the server. A new
+or better exact model needs no bake, only `assemble.py` and the steps after it;
+the shadow under it waits for the next one. Without a release, or without its
+files, `/museum` says so and links to the grid.
 
-`concepts/` holds four looks for the `museum` hall as sketches, drawn by
-`sketch.py`; see [concepts/README.md](concepts/README.md).
+`cook.py` needs a Blender with OpenImageDenoise: the blender.org build has it, the
+Ubuntu package does not. `sketch.py` draws quick stills of a part instead of
+baking it.
+
+## Changing the building
+
+`concepts/kaari.py` has `aula(kit, helper)` and `room(kit, helper, era)`. Frame:
+metres, y up, the visitor walks towards -z. `kit.py` has the pieces, `helper`
+stands the machines (`helper.keys(era)`, `helper.machine(...)`). Each returns its
+signs, sky, sun and exposure, and how to move in it:
+
+- `place`: where the room stands in the building, and its turn;
+- `walk.outline`, `walk.obstacles` (circles that include the visitor's own width)
+  and `walk.door`: where one may go;
+- `walk.stops`: for each machine, where one stands and what one looks at.
+
+`walk/check.mjs` takes the whole tour in a browser, times it and photographs
+every stop.

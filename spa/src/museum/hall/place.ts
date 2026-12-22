@@ -40,7 +40,7 @@ interface Spec {
   machines: { key: string; matrix: number[]; body?: PackedExhibit; card?: PackedExhibit }[];
 }
 /** A second model that belongs to a machine, in the machine's own coordinates. */
-export interface Joined { model: string; pos: [number, number, number]; rotY: number; screen?: boolean }
+interface Joined { model: string; pos: [number, number, number]; rotY: number; screen?: boolean }
 interface TourMachine { key: string; id: string; name: string; year: number; hq?: string; machine?: string; with?: Joined[] }
 export interface TourPart {
   file: string;

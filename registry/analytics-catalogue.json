@@ -88,7 +88,7 @@
     },
     "hall.entered": {
       "area": "hall",
-      "owner": "src/scene/hallEngagement.ts",
+      "owner": "src/museum/hallEngagement.ts",
       "what": "the 3D hall was mounted in front of somebody, in a visible tab",
       "grades": [
         "show"
@@ -540,13 +540,13 @@
     },
     "hall.navigate.stationsApproached": {
       "area": "hall",
-      "owner": "src/scene/hallEngagement.ts",
+      "owner": "src/museum/hallEngagement.ts",
       "what": "a high value means visitors stand in front of machine after machine without opening any — the placards are not telling people what they are looking at",
       "scale": "count"
     },
     "hall.navigate.toFirstStationMs": {
       "area": "hall",
-      "owner": "src/scene/hallEngagement.ts",
+      "owner": "src/museum/hallEngagement.ts",
       "what": "a high value means the hall is scenery people wander rather than a way to reach a machine — spend the next hour on the grid instead",
       "scale": "ms"
     },

@@ -1,50 +1,33 @@
 // ============================================================================
 //  hallEngagement — does the 3D hall convert, or is it scenery?
 //  ---------------------------------------------------------------------------
-//  The hall (`/museum`, SceneV2) is the most expensive thing in this UI: a
-//  parametric room, a dressing layer, grounding shadows, a machine assembly and
-//  a live-textured screen per station. Nothing in the repo has ever answered
-//  whether anybody reaches a machine THROUGH it, which makes "should we keep
-//  spending on the hall" a question that has only ever been answered by taste.
+//  The hall (`/museum`) is the most expensive thing in this UI: tens of
+//  megabytes of models and baked light, and a live picture on the machine one
+//  stands at. This says whether anybody reaches a machine THROUGH it.
 //
 //  WHAT "APPROACHED" MEANS HERE, AND WHY IT IS HONEST
 //  --------------------------------------------------
-//  It is not a proximity model invented for this metric. It is the scene's OWN
-//  focus state, exactly as `screenTiers.ts` already computes it every frame:
+//  A machine is APPROACHED when the visitor has walked to its stop and stood
+//  still there for MuseumView's DWELL_MS. Not a proximity model invented for
+//  this metric:
 //
-//    a screen is APPROACHED when it becomes the ACTIVE focus — the nearest
-//    visible screen to the centre of the view (inside the +/-0.55 x +/-0.65 NDC
-//    focus window) AND it stayed that way for SCREEN_FOCUS_DWELL_MS.
-//
-//  Three reasons that definition is the right one and not a convenient one:
-//
-//   1. It is ALREADY LOAD-BEARING. The same condition decides whether the
-//      gallery spends a live WebTransport texture on that screen. The scene
-//      already believes this means "the visitor is at this machine"; the metric
-//      does not get to believe something softer.
-//   2. It is the UI's OWN gate for opening a machine. In ScreenPlane, clicking
-//      a screen that is NOT focused does not open it — it walks the camera over
-//      and shows the info card. Only a click on a FOCUSED screen navigates to
-//      /os/<id>. So "approached but not opened" is literally "they were in the
-//      one state from which opening was possible, and did not".
-//   3. The 1.5 s dwell is what keeps it from counting the corridor. Machines
-//      swept past during a rail move become the focus CANDIDATE for a few
-//      frames and never become active, so passing a row of desks is not eleven
-//      approaches.
+//   1. The same edge opens a live stream for that machine's screen. The hall
+//      already believes this means "the visitor is at this machine".
+//   2. Only the machine one stands at is opened by a click or Enter; a click on
+//      any other walks there. So "approached but not opened" is literally "they
+//      were in the one state from which opening was possible, and did not".
+//   3. The dwell keeps the machines one steps past on the tour out of the count.
 //
 //  WHAT IT CANNOT TELL YOU, stated beside it because this plane's rule is that
 //  a measurement's limits travel with it:
-//   - It is a CAMERA fact, not an attention fact. It says a machine was centred
-//     in the view for a second and a half. It does not say anybody looked at
+//   - It is a CAMERA fact, not an attention fact. It says a machine was in
+//     front of the visitor for over a second. It does not say anybody looked at
 //     it, read its placard, or considered it. Approached-but-not-opened is
 //     evidence that the labels are not converting; it is not a measurement of
 //     interest, and nothing without eye tracking would be.
 //   - A visitor who parks the camera and walks away accrues one approach, not
 //     zero and not many. The distinct-set below is what stops an idle tab from
 //     accruing hundreds.
-//   - `hallTest`/`lineup` debug URLs mount synthetic desks. Those sessions are
-//     driven by the probe fleet, which the plane already separates by client
-//     class, so they do not need a second exclusion here.
 // ============================================================================
 
 import { accumulator, beginFlow, reach, startTiming, type Timing } from '../analytics';
@@ -52,8 +35,8 @@ import { accumulator, beginFlow, reach, startTiming, type Timing } from '../anal
 interface Episode {
   flow: ReturnType<typeof beginFlow>;
   toFirstStation: Timing | null;
-  /** Distinct tile ids that reached the active-focus state this episode. A SET,
-   *  not a counter: a visitor drifting back and forth between two desks has
+  /** Distinct tile ids that were approached this episode. A SET,
+   *  not a counter: a visitor walking back and forth between two machines has
    *  approached two machines, not nine. */
   approached: Set<string>;
   /** Distinct tile ids actually opened, removed from the count at the end. */
@@ -61,13 +44,13 @@ interface Episode {
 }
 
 /** At most one hall is mounted at a time; a module-level episode is what lets
- *  screenTiers report an approach without every screen knowing about analytics.
+ *  the hall report an approach without holding the episode itself.
  *  Bounded by `MAX_APPROACHED` so a tab left running overnight cannot grow it. */
 let episode: Episode | null = null;
 const MAX_APPROACHED = 128;
 
 /**
- * The hall was mounted. Called from SceneV2's mount effect — NOT from a render
+ * The hall was mounted. Called from MuseumView's mount effect — NOT from a render
  * body and NOT from a `setState` updater, both of which StrictMode runs twice.
  * A second call without an `endHallEpisode` is ignored rather than stacking.
  */
@@ -89,7 +72,7 @@ export function beginHallEpisode(): void {
 
 /**
  * A screen became the scene's ACTIVE focus — see the header for exactly what
- * that is. Called from screenTiers.ts at the one place the dwell completes.
+ * that is. Called from MuseumView where the dwell completes.
  */
 export function noteHallApproach(tileId: string): void {
   try {
@@ -101,7 +84,7 @@ export function noteHallApproach(tileId: string): void {
   } catch { /* noop */ }
 }
 
-/** A machine was opened FROM the hall (ScreenPlane navigates to /os/<id>). */
+/** A machine was opened FROM the hall (MuseumView navigates to /os/<id>). */
 export function noteHallOpen(tileId: string): void {
   try {
     if (!episode) return;

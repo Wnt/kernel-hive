@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest';
+import { Ground, type Walk } from './ground';
+
+// A hall of 8 x 8 m with a pillar in the middle, and a room behind a door in
+// its far wall. The room is written about its own origin, turned half round.
+const box = (x0: number, z0: number, x1: number, z1: number): [number, number][] =>
+  [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+const hall: Walk = { outline: box(-4, -4, 4, 4), obstacles: [[0, 0, 1]], stops: [] };
+const room: Walk = {
+  outline: [[-3, -3], [3, -3], [3, 3], [0.8, 3], [0.8, 4.5], [-0.8, 4.5], [-0.8, 3], [-3, 3]],
+  obstacles: [],
+  stops: [],
+  door: [0, 4],
+};
+const ground = new Ground([
+  { place: { pos: [0, 0, 0], rotY: 0 }, walk: hall },
+  { place: { pos: [0, 0, -8], rotY: 0 }, walk: room },
+]);
+
+describe('the museum floor', () => {
+  it('knows which part a spot is in', () => {
+    expect(ground.part(3, 3)).toBe(0);
+    expect(ground.part(2, -9)).toBe(1);
+    expect(ground.part(20, 20)).toBe(-1);
+  });
+
+  it('walks round the pillar and through the door, never off the floor', () => {
+    const path = ground.path([0, 3], [2, -9])!;
+    expect(path[0]).toEqual([0, 3]);
+    expect(path.at(-1)).toEqual([2, -9]);
+    for (let i = 1; i < path.length; i += 1) {
+      for (let k = 0; k <= 10; k += 1) {
+        const [x, z] = [0, 1].map((n) => path[i - 1][n] + ((path[i][n] - path[i - 1][n]) * k) / 10);
+        expect(Math.hypot(x, z)).toBeGreaterThan(0.9);
+        expect(ground.part(x, z)).toBeGreaterThanOrEqual(0);
+      }
+    }
+  });
+});
