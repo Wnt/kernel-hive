@@ -16,8 +16,8 @@ LABEL = (224, 212, 148)
 RED, YELLOW = (206, 62, 44), (240, 186, 40)
 # plain small parts share the `plate` atlas and sample a flat patch each: fewer draws
 SWATCH = {"black": "#19191b", "dark": "#101011", "void": "#050505", "socket": "#232326", "gold": "#b79a55", "cord": "#b9b6aa",
-          "rubber": "#1d1d1f", "amber": "#6d4a1c", "green": "#2f7d3a", "white": "#e6e4dc", "mbutton": "#c3c0b4", "sheet": "#a9a89f",
-          "grout": "#5d5850", "blackcord": "#1c1c1e", "teal": "#1f6a6c", "tube": "#39413f", "tin": "#a8a8a4", "reset": "#8f8b80"}  # fmt: skip
+          "rubber": "#1d1d1f", "amber": "#6d4a1c", "white": "#e6e4dc", "mbutton": "#c3c0b4", "sheet": "#a9a89f",
+          "grout": "#5d5850", "blackcord": "#1c1c1e", "tube": "#39413f", "tin": "#a8a8a4", "reset": "#8f8b80"}  # fmt: skip
 
 
 def blank(w, h, k, bg=(0, 0, 0, 0)):
@@ -64,7 +64,7 @@ def mark(k, field=TEAL, letters=CREAM, gap=LABEL):
     xh, base, slant = 3.5, 7.95, 0.05
     for c, x in RUN:
         lines = [[(a * xh * 0.93 + b * xh * slant, b * xh) for a, b in ln] for ln in RCH[c]]
-        font.lay(d, u, lines, 8.2 + x + 0.25, base, 0.55, (*letters, 255))
+        font.lay(d, u, lines, 8.2 + x + 0.25, base, 0.42, (*letters, 255))
     return shrink(im, ss)
 
 
@@ -89,7 +89,7 @@ def label(k):
 def strip(k):
     """Label on the right-hand box of the keyboard, 110.6 x 16.2 mm: MOUSE, RESET and the mark."""
     im, d = blank(110.6, 16.2, k, (*LABEL, 255))
-    for s, x in (("MOUSE", 12.6), ("RESET", 29.6)):
+    for s, x in (("MOUSE", 8.9), ("RESET", 30.6)):
         p = pointer(s, k)
         im.alpha_composite(p, (round((x - 6) * k), round(3.4 * k)))
     im.paste(mark(k), (round(66.6 * k), round(3.4 * k)))
@@ -270,18 +270,6 @@ def legend(s, w, h):
 # --- monitor --------------------------------------------------------------------
 
 
-def acorn(d, u, x, y, h, ink):
-    """The Acorn nut: cup, gap and nut in one ink, h high, centred on x with its top at y."""
-    s = h / 10.0
-
-    def p(pts):
-        d.polygon([((x + a * s) * u, (y + b * s) * u) for a, b in pts], fill=(*ink, 255))
-
-    p([(-0.5, 1.6), (-0.9, 0.2), (0.2, 0), (0.5, 1.6)])
-    p([*((3.7 * math.cos(math.radians(t)), 4.6 + 3.2 * math.sin(math.radians(t))) for t in range(180, 361, 12)), (3.7, 5.0), (-3.7, 5.0)])
-    p([(-3.0, 5.6), (3.0, 5.6), (2.7, 7.4), (1.5, 9.0), (0, 10), (-1.5, 9.0), (-2.7, 7.4)])
-
-
 def fit(s, spec, cap, w, u, ink):
     """One word of cap height `cap` set to a printed width `w`, both mm."""
     f = art.font(spec, 100 * cap * u / -art.font(spec, 100).getbbox("H", anchor="ls")[1])
@@ -294,23 +282,80 @@ def fit(s, spec, cap, w, u, ink):
     return out
 
 
+def acorn_logo(d, u, x0, y0, width, ink, green, bg):
+    """The Acorn word and mark, outlines traced point by point from the large print on brochure APP147 p. 1.
+    Traced on a 1594 x 550 unit field (x 42..1636, y 40..590); `width` is its width in mm."""
+    s = width / 1594 * u
+
+    def t(pts):
+        return [(x0 * u + (x - 42) * s, y0 * u + (y - 40) * s) for x, y in pts]
+
+    def poly(*pts, c=ink):
+        d.polygon(t(pts), fill=(*c, 255))
+
+    def oval(cx, cy, rx, ry, c=ink):
+        d.ellipse([q for p in t([(cx - rx, cy - ry), (cx + rx, cy + ry)]) for q in p], fill=(*c, 255))
+
+    def foot(a, b, y=478):
+        poly((a, y - 5), (b, y - 5), (b, y + 5), (a, y + 5))
+
+    # A
+    poly((213, 72), (360, 466), (390, 479), (390, 488), (238, 488), (238, 479), (288, 468), (188, 180), (200, 110))
+    poly((213, 72), (80, 474), (98, 474), (205, 150))
+    foot(42, 148, 483)
+    poly((126, 342), (250, 342), (255, 357), (122, 357))
+    # c
+    oval(478, 365, 116, 127)
+    oval(505, 365, 82, 118, bg)
+    poly((512, 285), (610, 285), (610, 408), (512, 408), c=bg)
+    oval(533, 300, 31, 30)
+    # o
+    oval(696, 365, 115, 127)
+    oval(696, 365, 58, 118, bg)
+    # r
+    poly((808, 243), (892, 238), (892, 478), (848, 478), (848, 253), (808, 250))
+    foot(806, 936)
+    poly((890, 350), (890, 300), (912, 264), (938, 242), (966, 235), (970, 250), (945, 258), (920, 288), (904, 322))
+    oval(965, 268, 31, 33)
+    # n
+    poly((1010, 243), (1090, 238), (1090, 478), (1040, 478), (1040, 253), (1010, 250))
+    foot(1005, 1122)
+    poly((1088, 308), (1110, 268), (1140, 245), (1172, 237), (1210, 243), (1234, 262), (1243, 295), (1243, 478), (1188, 478),
+         (1188, 300), (1182, 272), (1165, 257), (1140, 260), (1115, 282), (1097, 322), (1088, 350))  # fmt: skip
+    foot(1155, 1275)
+    # the acorn: tall dome, white line, cup, stalk and the slanting twig
+    arc = [math.radians(q) for q in range(0, 181, 6)]
+    poly(*((1454 + 152 * math.cos(q), 310 - 270 * math.sin(q)) for q in arc), c=green)
+    poly(*((1454 + 161 * math.cos(q), 338 + 144 * math.sin(q)) for q in arc), c=green)
+    poly((1440, 476), (1470, 476), (1464, 520), (1444, 512), c=green)
+    poly((1284, 465), (1292, 462), (1636, 570), (1610, 590), (1440, 520), (1284, 475), c=green)
+
+
+def mouse_socket(k):
+    """Nine-way mini-DIN of the keyboard's rear, 12 x 12 mm of black plastic: rows of 3, 4 and 2, key on top."""
+    sq = [(-2.5, 1.27), (-0.5, 1.27), (2.5, 1.27), (-2.7, -0.55), (-0.8, -0.55), (1.05, -0.55), (2.9, -0.55), (-0.75, -2.4), (1.2, -2.4)]
+    im = ports.face_art(12, 12, slots=[(x, z, 1.1, 1.1, (6, 6, 7)) for x, z in sq] + [(0.1, 4.0, 1.0, 1.5, (6, 6, 7))], bg=(58, 59, 62))
+    d = art.ImageDraw.Draw(im)
+    q = im.width / 12
+    d.ellipse((0.95 * q, 0.95 * q, 11.05 * q, 11.05 * q), outline=(150, 151, 154), width=round(0.22 * q))
+    return im.resize((12 * k, 12 * k), art.Image.LANCZOS)
+
+
 def badge(k):
     """Silver Acorn plate on the monitor, 37 x 10.6 mm."""
     ss = 3
     u = k * ss
     im, d = blank(37, 10.6, u, (206, 207, 202, 255))
     d.rectangle((0, 0, im.width - 1, im.height - 1), outline=(150, 150, 146, 255), width=round(0.25 * u))
-    t = fit("Acorn", "C059", 5.8, 22.5, u, (30, 32, 34))
-    im.alpha_composite(t, (round(2.6 * u), round(2.3 * u)))
-    acorn(d, u, 31.2, 1.4, 7.8, (40, 120, 62))
+    acorn_logo(d, u, 7.0, 1.5, 21.8, (12, 13, 15), (24, 158, 84), (206, 207, 202))
     return shrink(im, ss)
 
 
 def power_sign(k):
     im, d = blank(6, 6, k * 4)
     u = k * 4
-    d.arc((0.8 * u, 0.8 * u, 5.2 * u, 5.2 * u), -60, 240, fill=(*INK, 255), width=round(0.5 * u))
-    d.line([(3 * u, 0.3 * u), (3 * u, 2.9 * u)], fill=(*INK, 255), width=round(0.5 * u))
+    d.ellipse((0.9 * u, 0.9 * u, 5.1 * u, 5.1 * u), outline=(*INK, 105), width=round(0.42 * u))
+    d.line([(3 * u, 1.9 * u), (3 * u, 4.1 * u)], fill=(*INK, 105), width=round(0.42 * u))
     return shrink(im, 4)
 
 
@@ -346,7 +391,7 @@ def artwork(a):
     for n, pins in (("de9f", 9), ("db25f", 25)):
         w, h, _ = ports.DSUB[pins]
         put(plates, n, ports.face_art(w + 0.4, h + 0.4, [(-x, z, r) for x, z, r in ports.rows(pins)], bg=(20, 20, 22)))
-    put(plates, "minidin", ports.minidin_art(9.6, 6))
+    put(plates, "minidin", mouse_socket(20))
     put(plates, "scart", scart(20))
     din = [(5.0 * math.cos(math.radians(t)) * 0.8, 5.0 * math.sin(math.radians(t)) * 0.8, 0.75) for t in (0, 45, 90, 135, 180, 225, 315)]
     put(plates, "din", ports.face_art(13, 13, din))
@@ -365,7 +410,7 @@ def artwork(a):
         put(inks, n, whole.crop(tuple(round(q * 14) for q in (x0, y0, x1, y1))))
     put(inks, "cross", cross(24))
     put(inks, "rocker", rocker(12))
-    put(inks, "rgbmon", fit("RGB Colour Monitor", "C059", 5.0, 64, 14, (88, 100, 116)))
+    put(inks, "rgbmon", fit("RGB Colour Monitor", "C059", 5.0, 64, 14, (124, 126, 131)))
     put(inks, "power", power_sign(18))
     for n, s in (("m_audio", "AUDIO IN"), ("m_ttl", "TTL.RGB"), ("m_euro", "EURO CONNECTOR"), ("m_vh", "V.HEIGHT"), ("m_vc", "V.CENTERING"), ("m_hw", "H.WIDTH")):
         put(inks, n, gothic(s, 2.2, 14, None, INK, "Nimbus Sans"))

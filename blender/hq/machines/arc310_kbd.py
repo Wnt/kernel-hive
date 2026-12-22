@@ -23,7 +23,8 @@ RISE = 2.0  # key panel above the deck
 PX0, PX1, PY0, PY1 = -4.5, 435.0, -5.6, 136.0  # foot of the key panel
 TOP = (6.2, 4.6)
 NAV, PAD = 292.5, 356.2
-SOCKET, RESET, CORD = 331.0, 347.0, 236.0  # rear: mouse socket, reset button, cord
+SOCKET, RESET, CORD = 327.1, 348.8, 75.5  # rear: mouse socket, reset button, cord (behind F2 to F4)
+TRAY, SZ = (316.2, 360.4, -13.6, 10.7), -0.5  # shallow recess round socket and button; height of the socket
 BOX = 13.4  # height of the boxes at the rear
 
 
@@ -107,8 +108,8 @@ def case(m):
     geo.shade(ob, math.radians(28))
     # the middle of the rear reaches back past the two ears
     ya, yb = Y1 - 8, Y2
-    prof = [(ya, ground(ya) + 1.6), (yb - 6, ground(yb) + 1.6), (yb, ground(yb) + 7), (yb, ground(yb) + 7.1), (yb, 0.4), (yb - 1.5, 2.2), (143.5, 1.4), (142, 3.0), (139.5, 3.0), (137.5, 0), (137.5, -3), (ya, -3)]
-    parts = [ob, geo.prism("shelf", prof, "x", 9.6, 308.6, k, 0.4, 1)]
+    prof = [(ya, ground(ya) + 1.6), (yb - 6, ground(yb) + 1.6), (yb, ground(yb) + 7), (yb, ground(yb) + 7.1), (yb, 0.6), (yb - 1.5, 2.2), (145, 1.4), (142, 3.0), (139.5, 3.0), (137.5, 0), (137.5, -3), (ya, -3)]
+    parts = [ob, geo.prism("shelf", prof, "x", 9.6, 308.6, k)]
     top = [(133.8, -1), (141.6, BOX - 1.0), (143.0, BOX), (yb - 0.6, BOX - 0.8), (yb + 1, BOX - 2.4), (yb + 1, ground(yb) + 7), (yb - 5, ground(yb) + 1.6), (ya, ground(ya) + 1.6), (ya, -1)]
     left = geo.prism("kboxl", top, "x", -5.6, 10, k, 0.8, 2)
     right = geo.prism("kboxr", top, "x", 308, 436, k, 0.8, 2)
@@ -117,7 +118,10 @@ def case(m):
     geo.cut(right, [geo.cylinder("s", 1.7, 304, 311, "x", None, (146.4, 5.6), 12)], m["void"])
     lx0, lx1, ly0, ly1 = 318.0, 429.0, 159.0, 175.5
     geo.cut(right, [geo.box("s", (lx1 - lx0, ly1 - ly0, 4), ((lx0 + lx1) / 2, (ly0 + ly1) / 2, BOX - 0.85), None, 0)], k)
-    geo.cut(right, [geo.cylinder("s", 6.2, yb - 8, yb + 5, "y", None, (SOCKET, -6), 20), geo.cylinder("s", 2.6, yb - 8, yb + 5, "y", None, (RESET, -6), 12)], m["void"])
+    x0, x1, z0, z1 = TRAY
+    geo.cut(right, [geo.prism("s", geo.rrect(x1 - x0, z1 - z0, 2.0, 2, (x0 + x1) / 2, (z0 + z1) / 2), "y", yb - 0.5, yb + 5, None)], k)
+    geo.cut(right, [geo.prism("s", geo.rrect(11.9, 11.9, 0.8, 1, SOCKET, SZ), "y", yb - 9, yb + 3, None),
+                    geo.box("s", (22.0, 12, 22.6), (348.3, yb - 3, z0 + 0.9), None, 0)], m["void"])  # fmt: skip
     parts += [left, right]
     # blank places in the bottom row
     for x in (1.5 * U, 12.5 * U):
@@ -159,7 +163,7 @@ def keyboard(m, arts):
     ks = keys()
     kb.assign(ks, arts["keys"])
     mats = {"light": m["key"], "dark": m["keydark"], "red": m["keyred"]}
-    caps = kb.caps("caps", ks, mats, arts["keys"]["white"], TOP, CAPH, 0.9, SCULPT, 1.7, True, 2)
+    caps = kb.caps("caps", ks, mats, arts["keys"]["white"], TOP, CAPH, 0.9, SCULPT, 1.7, True, 2, skirt=False)
     geo.move(caps, (0, 0, RISE - 0.6))
     out = [*case(m), *ribs(m), caps]
     r, u = (1, 0, 0), (0, 1, 0)
@@ -175,10 +179,21 @@ def keyboard(m, arts):
         at = (x + (w * U / 2 if w == 1 else 9.0), y + a[0] + (b[0] - a[0]) * t - 0.14, RISE - 0.6 + a[1] + (b[1] - a[1]) * t)
         out.append(mark(m, arts, "f_" + s, 2.8 if s == "Pause" or s == "End" else 2.8, at, r, (0, b[0] - a[0], b[1] - a[1])))
     # rear: mouse socket, reset button, cord grommet
-    out += [geo.cylinder("reset", 2.2, Y2 - 6, Y2 + 0.2, "y", m["reset"], (RESET, -6), 12, 0.3)]
-    out += ports.minidin(m, arts, SOCKET, -6, Y2 - 2.4)
+    out += button(m)
+    out.append(ports.plate("mdface", geo.rrect(12.2, 12.2, 0.8, 1), SOCKET, SZ, Y2 - 3.6, m["plate"], arts["minidin"][0], (12, 12)))
     out.append(ports.grip("kgrommet", ports.relief(9, Y2 - 1, Y2 + 14, 4, 6.4), m["cord"], CORD, -9))
     return [seat(o) for o in out] + feet(m)
+
+
+def button(m):
+    """RESET: a square dished cap with four small bars."""
+    y, z = Y2 + 1.2, -0.1
+
+    def ring(g, d, r):
+        return geo.xz(geo.rrect(19.4 - 2 * g, 20.0 - 2 * g, r, 1, RESET, z), y + d)
+
+    out = [geo.loft("reset", [ring(0, -6, 1.6), ring(0, -0.6, 1.6), ring(0.6, 0, 1.4), ring(1.9, 0, 1.2), ring(2.6, -0.9, 1.0)], m["kcase"], False, True)]
+    return out + [geo.box("resetbar", (7.0, 0.7, 0.7), (RESET, y - 0.65, z + 1.8 * i), m["kcase"], 0) for i in (-1.4, -0.4, 0.6, 1.6)]
 
 
 def feet(m):
@@ -190,7 +205,7 @@ def cord_end():
 
 
 def socket_at():
-    return spot(SOCKET, Y2 - 2.4, -6)
+    return spot(SOCKET, Y2 - 4.9, SZ)
 
 
 def far(mat):

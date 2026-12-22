@@ -84,6 +84,20 @@ def lower_solid(name, mat, d=0.0, r=2.2):
     return ob
 
 
+PAD = 140.3  # the seal pads start here; between them the front strip is sunk
+
+
+def channel(d=0.0):
+    """Cutter for the sunk strip in front of the belly. Its sloping end walls are highest at the belly and run out at the front edge."""
+    loops = []
+    for y, less in ((-4.5, 0), (19.3 + 0.4 * d, 0), (22.0 + d, 2.8)):  # the corner under the belly is eased
+        s = SKIRT[2][1] + (SKIRT[1][1] - SKIRT[2][1]) * y / SKIRT[1][0]
+        k = (y + 2.5) / 24.5  # 1 at the belly
+        deep, a, b = max(0.05, 0.4 + 4.6 * k) - less, PAD + d, 137.4 - 2.0 * k + d
+        loops.append([Vector((x, y, z)) for x, z in ((-a, s - 6), (a, s - 6), (a, s), (b, s + deep + d), (-b, s + deep + d), (-a, s))])
+    return geo.loft("channel", loops, None)
+
+
 # --- the keyboard panel: drawn flat (x, along the slope, height over it), then laid on it ----------------------
 
 
@@ -138,6 +152,7 @@ def on_upper(m, arts):
     from commodore import rounded
 
     p = [rounded(m, arts, "badge", *prints.BADGE, 2.2, (*BADGE_AT, 87.35), (1, 0, 0), (0, 1, 0))]
+    p.append(on_panel(geo.box("fill_gap", (284, 101, 0.3), (0, 70.6, -5.9), m["void"], 0)))  # closed, the gaps round the keys are black in every photo
     p += on_slope([geo.box("fill_vent", (104, 44, 0.4), (s * 73.1, 27.3, -9.5), m["void"], 0) for s in (-1, 1)])
     p += on_slope([geo.box("rib", (0.9, 41, 6.4), (x + (1.7 if x > 0 else -1.7), 27.3, -8.6), m["smooth"], 0) for x in VENTS])
     return p
@@ -148,13 +163,16 @@ def pegs():
 
 
 FEET = [(122.8, 342.4), (-123.8, 342.0), (123.6, 52.5), (-123.8, 52.2)]
-SEALS = [(1, 341, 31.2), (-1, 341, 31.2), (1, 27, None), (-1, 27, None)]
+SEALS = [(1, 341, 31.2), (-1, 341, 31.2), (1, 18.7, None), (-1, 18.7, None)]
 
 
 def lower(m, cutters):
     """`cutters`: list of lists of tools for the openings, from dragon32_ports."""
     ob = lower_solid("lower", m["case"])
-    geo.cut(ob, [lower_solid("in", None, WALL, 0)], m["case"])
+    room = lower_solid("in", None, WALL, 0)
+    geo.cut(room, [channel(WALL)], None)
+    geo.cut(ob, [room], m["case"])
+    geo.cut(ob, [channel()], m["case"])
     for tools in cutters:
         geo.cut(ob, tools, m["case"])
     geo.cut(ob, [geo.box("t", (61.0, 43.0, 3), (-0.7, 177.8, -2.4), None, 0)], m["case"])  # bed of the rating label
@@ -163,6 +181,25 @@ def lower(m, cutters):
         geo.cut(ob, [geo.box("t", (20.6, 20.6, 3), (x, y, -1.6), None, 0)], m["case"])
     geo.shade(ob, math.radians(30))
     return ob
+
+
+def disc(name, steps, at, mat, n):
+    """Turned part standing on (x, y): (radius, z) pairs."""
+    ob = geo.loft(name, [geo.xy([(at[0] + r * math.cos(2 * math.pi * i / n), at[1] + r * math.sin(2 * math.pi * i / n)) for i in range(n)], z) for r, z in steps], mat)
+    geo.shade(ob, math.radians(30))
+    return ob
+
+
+def posts(m):
+    """Screw posts of the lower half: four over the seals, two small ones in front of the space bar."""
+    p = []
+    for x, y, r, bore, z in [(s * 151.0, y, 5.0, 2.3, z) for s in (-1, 1) for y, z in ((14.0, 13.5), (341.0, 32.0))] + [(x, 13.0, 3.9, 1.9, 17.9) for x in (-39.0, 40.0)]:
+        top = seam(y) - 1.2
+        c = [(x + math.cos(math.pi * i / 8), y + math.sin(math.pi * i / 8)) for i in range(16)]
+        at = lambda q, h: geo.xy([(x + (a - x) * q, y + (b - y) * q) for a, b in c], h)  # noqa: B023, E731
+        p.append(geo.loft("post", [at(r + 0.4, z), at(r, top), at(bore, top), at(bore, z + 2)], m["case"], False, True))
+        geo.shade(p[-1], math.radians(30))
+    return p
 
 
 def frame(name, w, h, r, t, z0, z1, at, mat):
@@ -177,16 +214,15 @@ def underside(m, arts):
     p, left, up = [], (-1, 0, 0), (0, 1, 0)
     for x, y in FEET:
         p.append(frame("rim", 20.6, 20.6, 1.5, 2.6, 0.4, -1.2, (x, y), m["case"]))
-        p.append(geo.loft("foot", [geo.xy(geo.rrect(w, w, 0.8, 2, x, y), z) for w, z in ((19.8, 1.2), (19.8, -1.6), (18.6, -2.4), (11.0, -4.0))], m["rubber"]))
+        p.append(geo.loft("foot", [geo.xy(geo.rrect(w, w, 0.8, 2, x, y), z) for w, z in ((19.8, 1.2), (19.8, -0.9), (10.8, -3.8), (10.0, -4.0))], m["rubber"]))
     p.append(frame("rim", 61.0, 43.0, 1.2, 2.0, 0.4, -0.7, (-0.7, 177.8), m["case"]))
     p.append(rounded(m, arts, "rating", 59.5, 41.6, 0.5, (-0.7, 177.8, 0.55), left, up))
-    p += [geo.cylinder("peg", 2.6, -0.9, 0.5, "z", m["case"], q, 14, 0.3) for q in pegs()]
+    p += [disc("peg", ((2.6, 0.5), (2.6, -0.65), (2.3, -0.9)), q, m["case"], 16) for q in pegs()]
     tilt = (SKIRT[1][1] - SKIRT[2][1]) / SKIRT[1][0]
     for s, y, z in SEALS:
-        ln = 27.0 if z else 35.0
-        q = [frame("rim", 17.0, ln + 1.4, 1.0, 1.6, 0.4, -0.6, (s * 151.0, y), m["case"]), geo.box("seal", (14.6, ln, 0.3), (s * 151.0, y, -0.15), m["red"], 0)]
-        rect, asp = arts["seal"]
-        q.append(geo.decal("d_seal", 14 * ln / 27 * 35 / 32 if ln < 30 else 35.0, 14.4 if ln < 30 else 15.4, (s * 150.8, y, -0.17), (0, s, 0), (s, 0, 0), m["plate"], rect))
+        ln, art = (27.0, "sealrear") if z else (32.0, "seal")
+        q = [frame("rim", 16.6, ln + 1.0, 1.0, 1.6, 0.4, -0.6, (s * 151.2, y), m["case"])]
+        q.append(geo.decal("d_seal", ln, 15.6, (s * 151.2, y, -0.15), (0, -s, 0), (-s, 0, 0), m["plate"], arts[art][0]))  # first line nearest the belly
         for o in q:
             if z:
                 geo.move(o, (0, 0, z + 0.0))
@@ -216,10 +252,16 @@ def keyboard(m, arts):
     bar = geo.loft("caps_space", [lean(q(1, x0), -1), lean(q(0, x0 + 0.6), -1), lean(q(0, x1 - 0.6), 1), lean(q(1, x1), 1)], m["bar"])
     geo.shade(bar, math.radians(34))
     p.append(bar)
-    # steel plate under the keys and the board below it, held at both ends
-    p.append(geo.box("keyplate", (284, 98, 1.5), (0, 69.5, -9.5), m["soft"], 0))
-    p.append(geo.box("keyboardpcb", (270, 100, 1.6), (-2, 70, -13.0), m["tan"], 0))
-    p += [geo.box("bracket", (12, 60, 9), (s * 146.5, 76, -17.5), m["soft"], 0.6, 1) for s in (-1, 1)]
+    # the tan board under the keys, their black switches on it, and a small bracket with a screw at each end
+    p.append(geo.box("keyboardpcb", (301, 96, 1.6), (-1, 74, -11.0), m["tan"], 0))
+    for v in (prints.ROW1, prints.ROW2, prints.ROW3, prints.ROW4):
+        row = [(x - w / 2, x + w / 2) for _, x, r, w in prints.keys() if r == v]
+        a, b = min(q[0] for q in row) + 3, max(q[1] for q in row) - 3
+        p.append(geo.box("switches", (b - a, 17.5, 4.6), ((a + b) / 2, v, -9.4), m["void"], 0))
+    p.append(geo.box("switches", (146, 13, 4.6), (-8.1, 34.2, -9.4), m["void"], 0))
+    for x, y0, y1, w in ((-148.5, 60, 101, 13), (146.5, 38, 82, 13)):
+        p.append(geo.box("bracket", (w, y1 - y0, 1.4), (x, (y0 + y1) / 2, -9.4), m["soft"], 0))
+        p.append(disc("screw", ((2.8, -8.0), (2.8, -7.3), (1.8, -6.7)), (x, (y0 + y1) / 2), m["nickel"], 14))
     for o in p:
         on_panel(o)
     return p
@@ -270,6 +312,9 @@ SIDE_BOXES = [("L", 246.4, 39.2), ("R", 206.0, 39.4)]
 REAR_WORDS = [("TRANS.", -7.4, 14.8, 34.3, 3.0), ("SUPPLY", -6.8, 15.7, 28.2, 3.0), ("ON", -36.0, 5.7, 28.0, 3.0), ("OFF", -46.6, 7.9, 24.7, 3.0), ("MONITOR", -70.2, 20.2, 30.7, 3.0)]
 
 
+MOULD_SIDE = [[(-111.2, 24.6), (-107.4, 41.4)], [(-315.7, 32.0), (-319.0, 51.5)]]  # (-y, z)
+
+
 def labels(m):
     def side(u, v, h):
         return (-(164.7 - 0.045 * (53 - v)) - h, -u, v)
@@ -291,4 +336,7 @@ def labels(m):
         ls, _ = font.lines(s, cap, w)
         p.append(ridge("word", [[(-x + a, base + b) for a, b in q] for q in ls], rear, m["case"]))
     p.append(ridge("word", [[(42.2, 25.4), (46.6, 29.8)]], rear, m["case"]))
+    # joints of the mould: hair lines that lean outwards at the top
+    p += [ridge("joint", [[(-11.0, 1.5), (-19.3, 51.5)]], rear, m["case"], 0.4, 0.14), ridge("joint", [[(97.0, 1.5), (105.0, 51.5)]], rear, m["case"], 0.4, 0.14)]
+    p += [ridge("joint", [q], side, m["case"], 0.4, 0.14) for q in MOULD_SIDE]
     return p

@@ -14,8 +14,9 @@ except ImportError:
 LEAN = math.degrees(math.atan(0.0712))  # the rear wall leans out at the top
 PIO = (144.6, 10.0, 44.0, 11.7)  # printer port: middle along the case, height, size
 DINS, DIN_Z = (204.8, 225.0, 245.2), 17.2
+TV_END = -1.0  # the aerial socket ends just inside the wall
 SLOT = (223.6, 16.6, 61.2, 18.4)
-RESET, TV, TUNE = (272.9, 14.2), (299.3, 17.2), (320.9, 16.2)
+RESET, TV = (272.9, 14.2), (299.3, 17.2)
 POWER, POWER_HOLE = (-14.5, 13.7), (-14.6, 13.8, 33.4, 18.0)
 SWITCH, MONITOR = (-45.4, 13.2), (-80.7, 14.8)
 
@@ -46,7 +47,7 @@ def collar(name, outer, inner, y0, y1, mat, n=24, at=(0, 0)):
 
 def cutters():
     a = [geo.prism("t", geo.rrect(PIO[2], PIO[3], 0.6, 2, PIO[0], PIO[1]), "y", -8, 6, None), geo.prism("t", geo.rrect(SLOT[2], SLOT[3], 9.19, 7, SLOT[0], SLOT[1]), "y", -8, 6, None),
-         geo.cylinder("t", 5.6, -8, 6, "y", None, RESET, 28), geo.cylinder("t", 8.4, -8, 6, "y", None, TV, 32), geo.cylinder("t", 2.9, -8, 6, "y", None, TUNE, 18)]  # fmt: skip
+         geo.cylinder("t", 5.6, -8, 6, "y", None, RESET, 28), geo.cylinder("t", 7.25, -8, 6, "y", None, TV, 32)]  # fmt: skip
     b = [geo.prism("t", geo.rrect(POWER_HOLE[2], POWER_HOLE[3], 1.4, 3, *POWER_HOLE[:2]), "y", -8, 6, None), geo.cylinder("t", 5.95, -8, 6, "y", None, SWITCH, 28),
          geo.cylinder("t", 9.6, -8, 6, "y", None, MONITOR, 36)]  # fmt: skip
     bay = geo.prism("t", [(157.6, 5.4), (266.6, 5.4), (266.6, 30.0), (157.6, 28.4)], "x", 120, 159, None)
@@ -71,13 +72,13 @@ def d_shape(w, h, r, x, z, seg=3):
     return out
 
 
-def din(m, at, y, holes, body=True):
+def din(m, at, y, holes, body=True, face="dinface", block="bay"):
     """Female DIN socket in a black block, its face at depth y; contacts at `holes` degrees from the point opposite the key."""
     x, z = at
-    p = [geo.box("dinblock", (20.1, 13, 18.6), (x, y - 6.5 - 0.6, z - 9.3), m["bay"], 0, 1)] if body else []
-    p.append(collar("shield", 7.7, 7.0, y - 0.8, y + 0.1, m["bay"], 22, at))
+    p = [geo.box("dinblock", (20.1, 13, 18.6), (x, y - 6.5 - 0.6, z - 9.3), m[block], 0, 1)] if body else []
+    p.append(collar("shield", 7.7, 7.0, y - 0.8, y + 0.1, m[block], 22, at))
     p.append(geo.cylinder("gap", 6.95, y - 0.75, y - 0.5, "y", m["void"], at, 20))
-    p.append(geo.cylinder("face", 6.2, y - 0.8, y + 0.0, "y", m["dinface"], at, 20, 0.25))
+    p.append(geo.cylinder("face", 6.2, y - 0.8, y + 0.0, "y", m[face], at, 20, 0.25))
     p.append(geo.box("key", (2.6, 0.8, 1.7), (x, y - 0.3, z + 5.0), m["void"], 0))
     for a in holes:
         r = math.radians(a)
@@ -111,16 +112,17 @@ def left_side(m):
             p.append(geo.box("ledge", (14.5, 1.0, 1.7), (q + (1.6 if i else -1.6), -3.2, z - h / 2 + 0.7), m["white"], 0))
     # reset button
     p.append(collar("rim", 7.0, 5.6, -2, 0.8, m["case"], 28, RESET))
-    p.append(geo.cylinder("button", 5.0, -8, 1.8, "y", m["black"], RESET, 24, 0.7))
+    p.append(geo.cylinder("button", 4.25, -9, 7.5, "y", m["black"], RESET, 24, 0.6))
+    p.append(geo.cylinder("plunger", 5.55, -9.4, -9, "y", m["void"], RESET, 20))
     # television: phono socket on the modulator's tin box
     x, z = TV
-    p.append(collar("rim", 9.8, 8.4, -2, 0.8, m["case"], 32, TV))
-    p.append(geo.box("modulator", (30, 1.2, 24), (x + 4, -4.6, z - 12), m["iron"], 0))
-    p.append(geo.loft("sleeve", [ring(5.4, -4.0, TV, 20), ring(5.4, -3.4, TV, 20), ring(4.15, -3.4, TV, 20), ring(4.15, 3.6, TV, 20), ring(3.8, 4.0, TV, 20), ring(3.2, 4.0, TV, 20),
-                                 ring(3.2, -4, TV, 20)], m["nickel"], closed=True))  # fmt: skip
-    p.append(geo.cylinder("insul", 3.25, -4, 3.3, "y", m["white"], TV, 18))
-    p.append(geo.cylinder("bore", 1.6, 0, 3.36, "y", m["void"], TV, 12))
-    p.append(geo.cylinder("bore", 2.8, -7.6, -7.2, "y", m["void"], TUNE, 14))
+    p.append(collar("rim", 8.7, 7.25, -2, 0.8, m["case"], 32, TV))
+    p.append(geo.box("modulator", (36, 1.2, 24), (x + 4, -9.6, z - 12), m["tvnickel"], 0))
+    a, b = TV_END, -9.0
+    p.append(geo.loft("sleeve", [ring(5.6, b, TV, 20), ring(5.6, b + 1.2, TV, 20), ring(4.15, b + 1.2, TV, 20), ring(4.15, a - 0.4, TV, 20), ring(3.8, a, TV, 20), ring(3.2, a, TV, 20),
+                                 ring(3.2, b, TV, 20)], m["tvnickel"], closed=True))  # fmt: skip
+    p.append(geo.cylinder("insul", 3.25, b, a - 0.7, "y", m["grey"], TV, 18))
+    p.append(geo.cylinder("bore", 1.6, b + 1, a - 0.64, "y", m["void"], TV, 12))
     p.append(geo.box("fill_shade", (236, 0.4, 25), (232, -14.4, 3.2), m["void"], 0))
     return left(p)
 
@@ -147,7 +149,7 @@ def rear_side(m):
     p.append(geo.cylinder("plunger", 5.9, -9.4, -9, "y", m["void"], SWITCH, 20))
     # monitor
     p.append(collar("rim", 11.7, 9.6, -6, 0.9, m["case"], 36, MONITOR))
-    p += din(m, MONITOR, -6.4, FIVE)
+    p += din(m, MONITOR, -6.4, FIVE, face="dinlight", block="grey")
     p.append(geo.box("dinback", (21, 0.4, 21), (MONITOR[0], -7.4, MONITOR[1] - 10.5), m["void"], 0))
     p.append(geo.box("fill_shade", (112, 0.4, 25), (-42, -14.4, 3.2), m["void"], 0))
     return rear(p)
@@ -190,7 +192,7 @@ DIN_END, PHONO_END, HOOD_LEAD = 53.0, 40.0, (-9.4, 21.4)
 
 
 def din_plug(m):
-    p = [geo.loft("sleeve", [ring(q, y, (0, 0), 20) for q, y in ((6.6, 12.0), (6.6, -4.2), (6.1, -4.2), (6.1, 0))], m["nickel"], False, False)]
+    p = [geo.loft("sleeve", [ring(q, y, (0, 0), 20) for q, y in ((6.6, 12.0), (6.6, -4.2), (6.1, -4.2), (6.1, 0))], m["tvnickel"], False, False)]
     p.append(cone(m["lead"], [(7.4, 9.6), (7.9, 10.2), (8.1, 25.5), (8.4, 26), (8.4, 32), (7.4, 33), (5.6, 34.6), (4.4, 36.6), (4.2, 38), (4.7, 39), (3.4, DIN_END), (2.2, DIN_END)], 22))
     p += [cone(m["lead"], [(8.45, 27 + i * 1.5), (8.75, 27.4 + i * 1.5), (8.45, 27.8 + i * 1.5)], 22, "rib") for i in range(3)]
     p.append(geo.box("latch", (4.4, 4.4, 1.6), (0, 16, 7.4), m["void"], 0.4, 1))
@@ -199,14 +201,14 @@ def din_plug(m):
 
 def phono_plug(m):
     """Grey moulded plug with a metal cup, widening towards the lead as in the photo of the leads."""
-    p = [geo.loft("cup", [ring(r, y, (0, 0), 18) for r, y in ((4.25, -0.4), (4.25, 4.5), (4.8, 4.8), (4.8, 10), (3, 10))], m["nickel"], False, False)]
+    p = [geo.loft("cup", [ring(r, y, (0, 0), 18) for r, y in ((4.3, -0.4), (4.3, 4.5), (4.8, 4.8), (4.8, 10), (3, 10))], m["tvnickel"], False, False)]
     p.append(cone(m["leadgrey"], [(5.4, 8.8), (5.9, 9.3), (6.2, 17), (8.2, 27), (8.9, 32), (8.6, 33.4), (4.4, 34.2), (3.4, PHONO_END), (2.4, PHONO_END)], 20))
     return p
 
 
 def coax_plug(m):
     """Bare metal aerial plug on the grey lead."""
-    return [geo.cylinder("nose", 4.45, -5.5, 4, "y", m["nickel"], (0, 0), 18), cone(m["nickel"], [(5.6, 1.6), (6.4, 2.2), (6.4, 17), (5.8, 18.4), (3.4, 20.2), (3.0, 26), (2.2, 26)], 20)]
+    return [geo.cylinder("nose", 4.45, -5.5, 4, "y", m["tvnickel"], (0, 0), 18), cone(m["tvnickel"], [(5.6, 1.6), (6.4, 2.2), (6.4, 17), (5.8, 18.4), (3.4, 20.2), (3.0, 26), (2.2, 26)], 20)]
 
 
 COAX_END = 26.0

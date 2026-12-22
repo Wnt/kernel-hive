@@ -11,9 +11,9 @@ KEY = (38, 41, 44)
 INK = (232, 232, 228)
 RED = (216, 48, 42)
 # plain small parts sample a flat patch of the decal atlas each: fewer draws
-SWATCH = {"void": "#050506", "black": "#161618", "soft": "#242426", "rubber": "#3a3d42", "nickel": "#bdbcb6", "gold": "#c2a058", "white": "#e4e1d8",
+SWATCH = {"void": "#050506", "black": "#161618", "soft": "#242426", "rubber": "#5b626b", "nickel": "#bdbcb6", "gold": "#c2a058", "white": "#e4e1d8",
           "grey": "#85898c", "hood": "#4d565e", "lead": "#18181a", "leadgrey": "#8b8e90", "leadwhite": "#dcdad2", "red": "#c9302a", "iron": "#6d6d6a",
-          "blackrib": "#1d1d20", "bay": "#373c41", "dinface": "#34363a", "zinc": "#a39a6c", "dull": "#8a7443"}  # fmt: skip
+          "blackrib": "#1d1d20", "bay": "#373c41", "dinface": "#34363a", "zinc": "#a39a6c", "dull": "#8a7443", "dinlight": "#74787d", "tan": "#cdac74"}  # fmt: skip
 
 U = 19.05
 SLOPE = math.degrees(math.atan2(35.4, 163.5))  # of the keyboard panel
@@ -278,11 +278,11 @@ def rating(k=12.0):
     return im
 
 
-def seal(k=12.0):
-    """Red seal over a case screw, 35 x 16 mm."""
-    im = art.Image.new("RGBA", (round(35 * k), round(16 * k)), (204, 22, 52, 255))
-    for i, (s, w) in enumerate((("Breaking this seal", 27.0), ("invalidates", 16.0), ("the guarantee.", 21.5))):
-        g = words(s, 2.0, (250, 232, 234), k, w, "Nimbus Sans:bold")
+def seal(length, k=12.0):
+    """Red seal over a case screw, 15.6 mm wide; the print is the same on the longer front ones and the rear ones."""
+    im = art.Image.new("RGBA", (round(length * k), round(15.6 * k)), (204, 22, 52, 255))
+    for i, (s, w) in enumerate((("Breaking this seal", 24.0), ("invalidates", 14.2), ("the guarantee.", 19.4))):
+        g = words(s, 1.85, (250, 232, 234), k, w, "Nimbus Sans:bold")
         im.paste(g, ((im.width - g.width) // 2, round((1.9 + 4.8 * i) * k)), g)
     return im
 
@@ -299,7 +299,7 @@ def artwork(a, tv):
         out["rects"].append(at.add(keytop(name, w)))
     at.im.convert("RGB").save(f"{a}/dragon32_keys.png")
     pics = dict(tv) | {"badge": (badge(), BADGE[1]), "stick": (stick_label(), 44.0), "stickbadge": (stick_badge(), 16.5), "psu": (psu_text(), 31.0), "rating": (rating(), 42.0),
-                       "seal": (seal(), 16.0)}  # fmt: skip
+                       "seal": (seal(32.0), 15.6), "sealrear": (seal(27.0), 15.6)}  # fmt: skip
     at = art.Atlas(4096, 1280)
     for n, (pic, _) in sorted(pics.items(), key=lambda q: (q[0] != "badge", -q[1][0].height)):
         out[n] = (at.add(pic), pic.width / pic.height)

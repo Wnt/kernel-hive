@@ -1,4 +1,4 @@
-"""Commodore CBM 610 (1983), the low-profile CBM-II, with a separate 12-inch green monitor and leads.
+"""Commodore CBM 610 (1983), the low-profile CBM-II, with a separate 12-inch green Philips monitor and leads.
 
 Sources and the state of every dimension: cbm610.sources.md. The computer is 454 x 383 x 104 mm (ESTIMATE, solved from eleven
 photographs with the 19.05 mm key pitch, the 47.04 mm screw pitch of the RS-232 socket and the 40 mm of the mains inlet as scale).
@@ -34,19 +34,22 @@ def materials(a):
     tex = f"{a}/cbm_prints.png"
     m = {
         "case": pl.material("case", "#d6d1c4", 0.5, normal=0.42, **g),
+        "tray": pl.material("tray", "#c6c1b4", 0.5, normal=0.42, **g),
         "band": pl.material("band", "#2a2523", 0.55, normal=0.3, **g),
         "panel": pl.material("panel", "#483d3b", 0.5, normal=0.1, **g),
-        "mon": pl.material("mon", "#cbc2b0", 0.52, normal=0.2, **g),
-        "monmask": pl.material("monmask", "#2c2723", 0.55),
+        "mon": pl.material("mon", "#958e82", 0.42, normal=0.12, **g),
+        "monmask": pl.material("monmask", "#1c1917", 0.5),
         "steel": pl.material("steel", "#c3c4c3", 0.32, 0.9),
         "plate": pl.material("plate", "#ffffff", 0.42, tex=tex),
         "deep": pl.material("deep", "#ffffff", 1.0, tex=tex),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=tex, blend=True),
         "key": pl.material("key", "#ffffff", 0.48, tex=f"{a}/cbm_keys.png"),
         "screen": pl.material("screen", "#0f1a13", 0.14),
-        "tube": pl.material("tube", "#16211a", 0.14),
-        "badge": pl.material("badge", "#4b443d", 0.4),
+        "tube": pl.material("tube", "#1f2922", 0.14),
     }
+    # The tray curves under into the shade of the desk. A baked shade there left dark patches with hard ends when one looks at it from
+    # below, so it has none, and a tone a little darker than the upper shell instead.
+    m["tray"]["noao"] = 1
     for n in ("deep", "decal"):
         m[n].node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.05 if n == "deep" else 0.3
     for n, c in cbm610_art.SWATCH.items():
@@ -56,9 +59,9 @@ def materials(a):
 
 def badge(m, arts):
     """Raised foil word mark on the curve of the hood: a silver edge in two layers under the blue face."""
-    w = 91.5
+    w = 91.5 * 77.6 / 76  # the art has 0.8 of 76 clear on every side
     out = []
-    for name, lift, mat in (("mark_edge", 0.12, m["decal"]), ("mark_edge", 0.5, m["decal"]), ("mark", 0.9, m["decal"])):
+    for name, lift, mat in (("mark_foot", 0.12, m["decal"]), ("mark_edge", 0.5, m["decal"]), ("mark", 0.9, m["decal"])):
         rect, asp = arts[name]
         h = w / asp
 
@@ -121,7 +124,7 @@ def build(a, arts):
     hinge = {"pivot": (x, y + case.REAR - 6, z + 30), "axis": (1, 0, 0), "deg": -75, "order": 1}
     return {
         "groups": {"system": system, "keyboard": [], "monitor": screen_parts, "cables": leads},
-        "glass": glass, "ground": paint(m["case"]), "far": far, "noao": ("cables",),
+        "glass": glass, "ground": paint(m["case"]), "far": far, "noao": ("cables",), "under": 9.8, "far_size": 2048,
         "ao_size": {"system": (2048, 2048), "keyboard": (2048, 1024), "monitor": (1024, 1024)},
         "planar": {"keyboard": ("key",)},
         "panels": {"panel_top": {"of": "system", "parts": lid, **hinge}, "panel_keyboard": {"of": "keyboard", "parts": caps, **hinge}},

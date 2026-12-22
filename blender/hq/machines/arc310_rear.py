@@ -4,9 +4,11 @@ Case frame of arc310_unit.py. Everything looks towards +Y, so the viewer has +x 
 were read off a square view computed from photographs 198715282909/06.jpg and /07.jpg.
 """
 
+import math
+
 import geo
 import ports
-from commodore import plate
+from commodore import paint, plate
 from parts import mark
 
 from machines import arc310_art as print_art
@@ -40,7 +42,7 @@ def bezel(m):
     x0, x1 = -165.6, -95.9
     geo.cut(ob, [block(x0, x1, 82.7, 87.3, D - 0.9, D + 3, None), block(x0, x1, 9.9, 16.2, D - 0.9, D + 3, None)], k)
     for x in unit.RECESS:  # foot of the lid's screw recesses
-        w = [(x + 4.9, 99), (x + 4.9, 91.5), (x + 6.4, 88.9), (x - 6.4, 88.9), (x - 4.9, 91.5), (x - 4.9, 99)]
+        w = unit.recess(x, 99, 0.12)
         geo.cut(ob, [geo.prism("s", w, "y", D - 5.6, D + 4, None)], k)
     out = [ob]
     for z0, z1 in ((82.7, 87.3), (9.9, 16.2)):
@@ -72,7 +74,9 @@ def plates(m, arts):
         w, h, sp = ports.DSUB[n]
         flange = geo.prism("flange", geo.rrect(sp + 6, 12.6, 1.5, 2, cx, cz), "y", PF - 2.6, PF - 1.8, m["steel"])
         out.append(flange)
-        out += ports.dsub(m, arts, n, cx, cz, PF - 1.8, name, male=name is None, posts=False)
+        sub = ports.dsub(m, arts, n, cx, cz, PF - 1.8, name, male=name is None, posts=False)
+        paint(sub[0], m["dark"], lambda f, me=sub[0].data: min(me.vertices[v].co.y for v in f.vertices) < PF - 2.2)  # inside of the shell
+        out += sub
         for s in (-1, 1):
             c = ports.circle
             p = [(c(2.6, 10), PF - 1.8), (c(2.6, 10), PF + 5.6), (c(2.1, 10), PF + 6.2), (c(1.3, 10), PF + 6.2), (c(1.3, 10), PF + 3)]
@@ -82,6 +86,9 @@ def plates(m, arts):
     c = ports.circle
     out.append(ports.turned("hjack", [(c(5.6, 15), PF - 6), (c(5.6, 15), PF - 5.4), (c(3.3, 15), PF - 5.4), (c(3.3, 15), PF - 0.6), (c(2.9, 15), PF - 0.2), (c(1.8, 15), PF - 0.2), (c(1.8, 15), PF - 6)],
                             m["steel"], x, z, False, False))  # fmt: skip
+    ob = out[-1]  # black body with a bright collar round the hole
+    paint(ob, m["black"], lambda f: max(math.hypot(ob.data.vertices[v].co.x - HEAD[0], ob.data.vertices[v].co.z - HEAD[1]) for v in f.vertices) > 3.5)
+    paint(ob, m["dark"], lambda f: max(math.hypot(ob.data.vertices[v].co.x - HEAD[0], ob.data.vertices[v].co.z - HEAD[1]) for v in f.vertices) < 2.0)
     out.append(ports.plate("hhole", c(1.8, 16), x, z, PF - 5, m["void"]))
     out.append(ports.plate("hback", c(7.5, 20), x, z, PF - 6.1, m["black"]))
     x, z = MONO

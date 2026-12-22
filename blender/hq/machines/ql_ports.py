@@ -67,7 +67,8 @@ def sockets(m, arts):
         o = [(-6.2, 15.2), (4.9, 15.2), (4.9, 16.3), (6.6, 16.3), (6.6, 18.9), (4.9, 18.9), (4.9, 20.1), (-6.2, 20.1)]
         geo.cut(b, [geo.prism("t", [(x + u, v) for u, v in o], "y", 118, 140, None)], m["void"])
         p.append(b)
-        p += [bx(x - 4.6 + i * 1.5, x - 4.1 + i * 1.5, 119, 127.0, 15.25, 15.5, m["tan"], 0, "contact") for i in range(6)]
+        # six thin springs deep inside, rising to the rear
+        p += [geo.move(bx(x - 4.45 + i * 1.5, x - 4.15 + i * 1.5, 119.5, 126.5, 17.0, 17.25, m["wire"], 0, "contact"), (0, 0, 0), (-28, 0, 0), (0, 123, 17.1)) for i in range(6)]
     return p
 
 
@@ -80,12 +81,49 @@ def case_layer(ob):
 # --- plugs -------------------------------------------------------------------------------
 
 
+PLUG_END = 40.0
+
+
 def power_plug(m, x, y, z):
-    """Three-way in-line connector; the cord leaves at y + 27."""
-    a = [(4.8, -2.5), (4.8, 1.5), (3.7, 2.7), (-3.7, 2.7), (-4.8, 1.5), (-4.8, -2.5)]
-    q = lambda k, d: geo.xz([(x + u * k, z + v * k) for u, v in a], y + d)  # noqa: E731
-    body = geo.loft("plug", [q(1, -7), q(1, 1.5), q(1.12, 1.6), q(1.12, 15), q(0.95, 16.5), q(0.6, 21), q(0.55, 27)], m["black"])
-    return [body, bx(x - 2.5, x + 2.5, y + 5, y + 12, z + 2.9, z + 4.0, m["black"], 0.3, "latch", 1)]
+    """Three-way in-line connector: a flat rectangular body with a cross-ridged grip, then a ribbed, tapering
+    strain relief; the cord leaves at y + PLUG_END."""
+    def q(w, h, d, c=0.9):
+        w, h = w / 2, h / 2
+        return geo.xz([(x + u, z + v) for u, v in ((w, c - h), (w, h - c), (w - c, h), (c - w, h), (-w, h - c), (-w, c - h), (c - w, -h), (w - c, -h))], y + d)
+
+    st = [q(9.4, 5.0, -7), q(9.4, 5.0, 0.4), q(11.4, 8.2, 0.5), q(12, 8.8, 1.1), q(12, 8.8, 4.0)]
+    for i in range(7):  # ridges of the grip
+        d = 4.2 + i * 1.5
+        st += [q(12, 8.0, d + 0.1), q(12, 8.0, d + 0.55), q(12, 8.9, d + 0.75), q(12, 8.9, d + 1.3)]
+    st += [q(12, 8.8, 17.4), q(11.2, 8.0, 18)]
+    body = geo.loft("plug", st, m["black"])
+    st = [q(6.6, 5.2, 17)]
+    for i in range(6):
+        w, h, d = 9.6 - 0.62 * i, 7.0 - 0.3 * i, 18.6 + i * 3.5
+        st += [q(w * 0.7, h * 0.76, d), q(w, h, d + 0.15), q(w - 0.2, h - 0.1, d + 1.9), q(w * 0.7, h * 0.76, d + 2.05)]
+    relief = geo.loft("relief", [*st, q(4.6, 4.6, PLUG_END - 0.2)], m["black"])
+    for o in (body, relief):
+        geo.shade(o, math.radians(25))
+    return [body, relief]
+
+
+def old_plug(m, at, rz):
+    """British plug of the older pattern on its back, pins up: corners cut off, two small screws of the cord grip and
+    the big one that holds the cover."""
+    def lp(i, z):
+        half = [(10.0, 19.8), (17.2, 12.3), (22.8, -16.2), (10.0, -28.2)]
+        pts = [*half[::-1], *((-x, y) for x, y in half)]
+        return geo.xy([(x * (1 - i / 22), y * (1 - i / 24)) for x, y in pts], z)
+
+    p = [geo.loft("mainsplug", [lp(3.4, 0), lp(1.6, 1.2), lp(1.0, 9), lp(0.7, 9.3), lp(0, 9.6), lp(0, 25.6), lp(0.8, 26.4)], m["plug"]),
+         geo.box("earth", (8, 4, 22.7), (0, 14, 26), m["brass"], 0.5, 1), *(geo.box("pin", (6.4, 4, 17.7), (s * 11.1, -8.2, 26), m["brass"], 0.5, 1) for s in (-1, 1))]  # fmt: skip
+    for r, x, y, a in ((2.0, -7.5, -20.2, 30), (2.0, 7.5, -20.2, -50), (3.0, 0, 3.0, 20)):
+        geo.cut(p[0], [geo.cylinder("t", r + 0.5, 25.4, 28, "z", None, (x, y), 16)], m["grey"])
+        p.append(geo.cylinder("screw", r, 24.8, 26.2, "z", m["steel"], (x, y), 14, 0.3))
+        p.append(geo.move(geo.box("slot", (2 * r - 0.5, 0.6, 0.1), (x, y, 26.16), m["void"], 0), (0, 0, 0), (0, 0, a), (x, y, 0)))
+    for o in p:
+        geo.move(o, at, (0, 0, rz))
+    return p
 
 
 # --- power supply -----------------------------------------------------------------------------
@@ -180,9 +218,9 @@ def cables(m, pc, psu, mon):
     x, y, z = pc[0] + POWER[0], pc[1] + POWER_Y, pc[2] + POWER[1]
     p += power_plug(m, x, y, z)
     sx, sy, sz = psu[0] + LOW[0], psu[1] + LOW[1] - 23, LOW[2]
-    p.append(geo.tube("low", [(x, y + 25, z), (x + 2, y + 34, z - 3), (x + 14, y + 46, 3.2), (x + 50, y + 54, 2.2), (sx - 34, sy - 34, 2.2), (sx - 6, sy - 26, 3.4), (sx, sy - 10, sz - 7), (sx, sy + 3, sz)], 2.1, m["lead"], 8, 5))
+    p.append(geo.tube("low", [(x, y + PLUG_END - 2, z), (x + 2, y + PLUG_END + 7, z - 3), (x + 16, y + PLUG_END + 17, 3.2), (x + 50, y + PLUG_END + 20, 2.2), (sx - 34, sy - 34, 2.2), (sx - 6, sy - 26, 3.4), (sx, sy - 10, sz - 7), (sx, sy + 3, sz)], 2.1, m["lead"], 8, 5))
     # mains of the supply to its plug
     x, y, z = psu[0] + MAINS[0] - 26, psu[1] + MAINS[1], MAINS[2]
     p.append(geo.tube("mains", [(x + 3, y, z), (x - 12, y + 4, z - 9), (x - 22, y + 20, 4), (x - 14, y + 58, 3.2), (x + 30, y + 84, 3.2), (x + 74, y + 92, 3.4), (x + 100, y + 100, 8)], 3.0, m["grey"], 8, 5))
-    p += mains_plug(m, (x + 126, y + 108, 0), 107)
+    p += old_plug(m, (x + 126, y + 108, 0), 107)
     return p

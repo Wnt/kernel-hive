@@ -44,6 +44,13 @@ def slab(i, z, r=5.5, grow=0.0):
     return geo.xy(geo.rrect(W - 2 * i + grow, D - 2 * i + grow, max(r - i * 0.4, 1), 5, 0, D / 2), z)
 
 
+def stud(name, r, a, b, axis, mat, at, n, c):
+    """Round head from its face a to b, chamfered at a and open at b, where it goes into something."""
+    f = {"z": geo.xy, "y": geo.xz}[axis]
+    rg = lambda q, d: f([(at[0] + q * math.cos(2 * math.pi * i / n), at[1] + q * math.sin(2 * math.pi * i / n)) for i in range(n)], d)  # noqa: E731
+    return geo.loft(name, [rg(r - abs(c), a), rg(r, a + c), rg(r, b)], mat, True, False)
+
+
 def shell(m):
     e = 5.0
     up = [slab(1.4, SEAM + 0.1), slab(0.2, SEAM + 0.1), slab(0, SEAM + 0.5)]
@@ -67,7 +74,7 @@ def shell(m):
     for x, y in ((-129.6, 14.0), (131.5, 14.6), (-129.0, 133.0), (129.0, 133.0)):
         p.append(geo.move(geo.cylinder("pad", 3.7, -PAD, 0.4, "z", m["rubber"], n=14, r=0), (x, y, zt(y)), (-SLOPE, 0, 0)))
     for x in (-134.0, 0.6, 134.0):  # slotted screws in the ledge behind the tub
-        p.append(geo.cylinder("screw", 2.8, -1.0, 0.3, "z", m["screw"], (x, 145.5), 12, 0.3))
+        p.append(stud("screw", 2.8, -1.0, 0.3, "z", m["screw"], (x, 145.5), 12, 0.3))
         p.append(geo.box("slot", (4.6, 0.7, 0.2), (x, 145.5, -1.06), m["void"], 0))
     return p
 
@@ -126,7 +133,7 @@ def caps(m, arts):
 def keyboard(m, arts):
     p = [*shell(m), *foil(m, arts), *caps(m, arts)]
     x, y, z = CORD
-    p.append(geo.cylinder("grommet", 4.2, y - 0.6, y + 2.0, "y", m["black"], (x, z), 16, 0.5))
+    p.append(stud("grommet", 4.2, y + 2.0, y - 0.6, "y", m["black"], (x, z), 16, -0.5))
     return settle(p)
 
 
@@ -142,7 +149,7 @@ def far(m):
 # --- leads ---------------------------------------------------------------------------
 
 
-def snake(name, path, radii, mat, n=8):
+def snake(name, path, radii, mat, n=8, angle=45):
     """Lofted round body along points, a radius at each: strain reliefs that bend."""
     p = [Vector(q) for q in path]
     loops, side = [], None
@@ -153,7 +160,7 @@ def snake(name, path, radii, mat, n=8):
         up = side.cross(d)
         loops.append([q + (side * math.cos(2 * math.pi * k / n) + up * math.sin(2 * math.pi * k / n)) * radii[i] for k in range(n)])
     ob = geo.loft(name, loops, mat)
-    geo.shade(ob, math.radians(45))
+    geo.shade(ob, math.radians(angle))
     return ob
 
 
@@ -176,18 +183,20 @@ def circle(r, y, x, z, n=16):
 def din_plug(m, at):
     """Moulded DIN plug in the KEYBOARD socket, y0 the panel; returns the parts and where the lead leaves it."""
     x, y, z = at
-    c = lambda r, d: circle(r, y - d, x, z, 20)  # noqa: E731
-    p = [geo.loft("shell", [c(6.6, -3), c(6.6, 1.2)], m["nickel"], False, False)]
-    rows = [(7.2, 0.6), (7.4, 1.0), (7.4, 9.0), (8.3, 10.0)]
+    c = lambda r, d: circle(r, y - d, x, z, 16)  # noqa: E731
+    p = [geo.loft("shell", [c(6.2, -3), c(6.2, -1)], m["nickel"], False, False)]
+    rows = [(7.4, -1.6), (7.4, 9.0), (8.3, 10.0)]
     for i in range(6):  # grooved grip
         d = 10.6 + 2.3 * i
         rows += [(8.5, d), (8.5, d + 1.6), (8.0, d + 1.8), (8.0, d + 2.2)]
     rows += [(8.3, 25.2), (6.6, 28.5), (6.4, 33.0), (4.9, 34.0)]
     p.append(geo.loft("grip", [c(*q) for q in rows], m["black"]))
-    path = smooth([(x, y - 33, z), (x - 1, y - 42, z - 1.6), (x - 5, y - 51, z - 6.5), (x - 13, y - 58, z - 13.5)], 8)
-    n = len(path)
-    p.append(snake("caps_relief", path, [(4.7 if i % 3 else 3.5) - 1.0 * i / n for i in range(n)], m["black"], 11))
-    return p, path[-1]
+    # tapered sleeve of the bending relief, 25 mm, with ten shallow ribs; it hardly bends
+    a, b, e = (Vector(q) for q in ((x, y - 33.5, z), (x, y - 46, z), (x - 4, y - 58, z - 5)))
+    ribs = [((i + d) / 10, g) for i in range(10) for d, g in ((0, 0.5), (0.15, 0), (0.7, 0))] + [(0.985, 0.5), (1, 0.9)]
+    path = [a * (1 - t) ** 2 + b * 2 * t * (1 - t) + e * t * t for t, _ in ribs]
+    p.append(snake("caps_relief", path, [4.9 - 1.4 * t - g for t, g in ribs], m["black"], 12, 38))
+    return p, path[-1], path[-8]
 
 
 def balun(m):
@@ -197,11 +206,11 @@ def balun(m):
     body = geo.box("block", (50, 17, 27.5), (15, 17.6, -13.75), m["white"], 1.2, 2)
     geo.cut(body, [geo.box("t", (46, 3, 24.6), (15, 9.0, -12.3), None, 0)], m["white"])
     p.append(body)
-    p += [geo.box("rib", (1.5, 16, 28.7), (-8 + 3.0 * i, 18.6, -14.35), m["white"], 0.3, 1) for i in range(8)]
+    p += [geo.box("rib", (1.5, 16, 28.7), (-8 + 3.0 * i, 18.6, -14.35), m["white"], 0) for i in range(8)]
     for x, z in ((17, 4.4), (29, -4.4)):
-        p.append(geo.cylinder("screw", 3.0, 7.7, 8.6, "y", m["screw"], (x, z), 14, 0.3))
+        p.append(stud("screw", 3.0, 7.7, 8.6, "y", m["screw"], (x, z), 14, 0.3))
         p.append(geo.box("slot", (5.2, 0.2, 0.7), (x, 7.68, z - 0.35), m["void"], 0))
-    p.append(geo.cylinder("collar", 4.2, 39.6, 42.0, "x", m["black"], (17.6, 0), 14, 0.5))
+    p.append(geo.cylinder("collar", 4.2, 39.6, 42.0, "x", m["black"], (17.6, 0), 14))
     return p
 
 
@@ -215,29 +224,29 @@ def cables(m, at_pc, at_tv, at_kb):
     # names in caps_: build.py leaves their smooth normals alone
     ax, ay, az = at_pc
     # keyboard: out of the tub's rear, across the gap, into the KEYBOARD socket
-    p, end = din_plug(m, (ax + case.KEYB[0], ay + case.PF, az + case.KEYB[1]))
+    p, end, before = din_plug(m, (ax + case.KEYB[0], ay + case.PF, az + case.KEYB[1]))
     x, y, z = settled(CORD)
     x, y = x + at_kb[0], y + at_kb[1]
     p.append(snake("caps_sleeve", smooth([(x, y, z), (x, y + 8, z - 0.8), (x + 3, y + 17, max(z - 3.5, 3.2))], 4), [2.9] * 9, m["black"]))
-    p.append(geo.tube("caps_kbcord", [(x + 3, y + 17, max(z - 3.5, 3.2)), (x + 6.5, y + 24, 2.7), (x + 16, y + 36, 2.5), (x + 60, y + 53, 2.4), (x + 124, y + 50, 2.4), (end.x - 22, end.y - 7, 4.2), (end.x, end.y, end.z), (end.x + 3.4, end.y + 3, end.z + 3)], 2.3, m["tape"], 8, 6))
+    p.append(geo.tube("caps_kbcord", [(x + 3, y + 17, max(z - 3.5, 3.2)), (x + 6.5, y + 24, 2.7), (x + 16, y + 36, 2.5), (x + 60, y + 53, 2.4), (x + 124, y + 47, 2.4), (end.x - 42, end.y - 26, 2.6), (end.x - 14, end.y - 23, 11), onward(before, end, 9), tuple(end), onward(end, before, 0)], 2.3, m["tape"], 8, 5))
     # aerial lead: black sleeve, thin grey lead round the back of the set, black sleeve, white block
     x, y, z = ax + case.AERIAL[0], ay + case.PR, az + case.AERIAL[1]
     s1 = [(x, y - 2, z), (x, y + 9, z - 1.5), (x - 3, y + 27, z - 14), (x - 7, y + 37, z - 32)]
-    p.append(geo.tube("caps_sleeve", s1, 2.1, m["black"], 8, 5))
+    p.append(geo.tube("caps_sleeve", s1, 2.1, m["black"], 8, 4))
     (tx, ty, tz), _ = tv.AERIAL
     tx, ty, tz = tx + at_tv[0], ty + at_tv[1], tz + at_tv[2]
     for o in balun(m):
         geo.move(o, (tx, ty, tz))
         p.append(o)
     s2 = [(tx + 39, ty + 17.6, tz), (tx + 52, ty + 20, tz - 2), (tx + 66, ty + 38, tz - 9), (tx + 70, ty + 62, tz - 19)]
-    p.append(geo.tube("caps_sleeve", s2, 2.3, m["black"], 8, 5))
+    p.append(geo.tube("caps_sleeve", s2, 2.3, m["black"], 8, 4))
     e, f = s1[-1], s2[-1]
-    p.append(geo.tube("caps_aerial", [e, onward(s1[-2], e), (e[0] - 14, e[1] + 26, 4), (e[0] - 60, e[1] + 48, 1.6), (e[0] - 170, e[1] + 66, 1.6), (e[0] - 300, 292, 1.6), (f[0] + 40, 286, 1.6), (f[0] + 8, 262, 9), onward(s2[-2], f), f], 1.45, m["tape"], 7, 6))
+    p.append(geo.tube("caps_aerial", [e, onward(s1[-2], e), (e[0] - 14, e[1] + 26, 4), (e[0] - 60, e[1] + 48, 1.6), (e[0] - 170, e[1] + 66, 1.6), (e[0] - 300, 292, 1.6), (f[0] + 40, 286, 1.6), (f[0] + 8, 262, 9), onward(s2[-2], f), f], 1.45, m["tape"], 7, 4))
     # mains leads over the rear edge of the desk
     x, y, z = ax + case.MAINS[0], ay + case.PR, az + case.MAINS[1]
     s = [(x, y - 2, z), (x, y + 10, z - 0.5), (x + 3, y + 30, z - 9), (x + 6, y + 50, 4.2)]
-    p.append(geo.tube("caps_sleeve", s, 3.9, m["black"], 10, 5))
-    p.append(geo.tube("caps_mains", [s[-1], (x + 6.6, y + 57, 3.6), (x + 6, y + 72, 3.4), (x + 2, y + 100, 3.4), (x + 1, 330, 3.4)], 3.2, m["black"], 8, 5))
+    p.append(geo.tube("caps_sleeve", s, 3.9, m["black"], 10, 4))
+    p.append(geo.tube("caps_mains", [s[-1], (x + 6.6, y + 57, 3.6), (x + 6, y + 72, 3.4), (x + 2, y + 100, 3.4), (x + 1, 330, 3.4)], 3.2, m["black"], 8, 4))
     q = tv.mains(m, [(tv.CORD[0] + 3, tv.CORD[1] + 26, 10), (tv.CORD[0] + 14, tv.CORD[1] + 60, 3.4), (tv.CORD[0] + 12, 330 - at_tv[1], 3.4)])
     for o in q:
         geo.move(o, at_tv)

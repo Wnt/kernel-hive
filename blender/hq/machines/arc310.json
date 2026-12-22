@@ -777,6 +777,64 @@
    1300,
    1000,
    []
+  ],
+  "ruuvit": [
+   [
+    0.05,
+    0.17,
+    -0.44
+   ],
+   [
+    0.0,
+    0.098,
+    -0.296
+   ],
+   38,
+   1400,
+   900,
+   [
+    "monitor",
+    "keyboard",
+    "mouse",
+    "cables"
+   ]
+  ],
+  "jalka": [
+   [
+    0.5,
+    0.24,
+    0.42
+   ],
+   [
+    0.12,
+    0.13,
+    0.0
+   ],
+   24,
+   1500,
+   900,
+   []
+  ],
+  "reuna": [
+   [
+    0.1,
+    0.11,
+    -0.02
+   ],
+   [
+    0.13,
+    0.03,
+    0.19
+   ],
+   26,
+   1400,
+   800,
+   [
+    "monitor",
+    "system",
+    "mouse",
+    "cables"
+   ]
   ]
  },
  "page": {
@@ -789,7 +847,7 @@
    ],
    [
     "Keyboard",
-    "485 x 205 x 46 mm (service documentation); layout solved from photographs"
+    "485 x 205 x 46 mm (service documentation); layout solved from photographs. Mouse socket and reset button after the same keyboard of a sister machine"
    ],
    [
     "Monitor",

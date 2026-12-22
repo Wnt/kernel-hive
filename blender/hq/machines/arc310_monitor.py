@@ -57,8 +57,8 @@ def front(m, arts):
     ob = geo.loft("mfront", loops, k, False, False)
     shear(ob)
     bottom = 10.6
-    a = [geo.Vector((p.x, p.y + LEAN * (p.z - H), p.z)) for p in rr(-w, w, CH0, H, 6, 5.0)]
-    b, c = rr(-w, w, bottom, H, 6, JOINT - 0.8), rr(-w + 0.8, w - 0.8, bottom + 0.8, H - 0.8, 5.2, JOINT)
+    a = [geo.Vector((p.x, p.y + LEAN * (p.z - H), p.z)) for p in rr(-w, w, CH0, H, (2, 6, 6, 2), 5.0)]
+    b, c = rr(-w, w, bottom, H, (4, 6, 6, 4), JOINT - 0.8), rr(-w + 0.8, w - 0.8, bottom + 0.8, H - 0.8, (3.2, 5.2, 5.2, 3.2), JOINT)
     side = geo.loft("mside", [a, b, c], k, False, False)
     geo.shade(side, math.radians(26))
     out = [ob, side]
@@ -67,7 +67,7 @@ def front(m, arts):
     edges = (-w, -59.2, 113.0, 141.0, w)
     for i, (p, q) in enumerate(zip(edges, edges[1:], strict=False)):
         g = 0.4
-        out.append(shear(geo.box("chin", (q - p - (g if 0 < i < 3 else g / 2), 26, CH1 - CH0), ((p + q) / 2, y0 + 13, CH0), k, 1.6, 2)))
+        out.append(shear(geo.box("chin", (q - p - (g if 0 < i < 3 else g / 2), 10.6, CH1 - CH0), ((p + q) / 2, y0 + 5.3, CH0), k, 1.6, 2)))  # ends inside the frame's own rounding
     # mauve insert: flat frame, then the funnel to the glass
     n = 8
 
@@ -95,7 +95,7 @@ def front(m, arts):
     out.append(shear(plate(m, arts, "badge", 37, 10.6, (-145.5, y, 37.6), r, u)))
     rect, asp = arts["rgbmon"]
     out.append(shear(geo.decal("d_rgbmon", 64.1, 64.1 / asp, (70.8, y, 35.4), r, u, m["decal"], rect)))
-    out.append(shear(geo.box("mled", (5.8, 1.6, 3.2), (124.4, y0 + 0.5, 44.6), m["teal"], 0.2, 1)))
+    out.append(shear(geo.box("mled", (5.8, 1.6, 3.2), (124.4, y0 + 0.5, 44.6), m["lamp"], 0.2, 1)))
     out.append(shear(mark(m, arts, "power", 5.2, (124.6, y, 36.0), r, u)))
     return out, screen
 
@@ -121,8 +121,25 @@ def body(m):
             for a, b in spans:
                 slots.append(geo.box("s", (14, ln * (b - a), 2.0), (s * (W / 2 - 5.6), y0 + 0.3 + ln * (a + b) / 2, z0 - 1.0 + p * (i + 0.0)), None, 0))
         geo.cut(ob, slots, m["void"])
-    base = geo.box("mbase", (300, 253, 12), (0, 145.5, 0.0), k, 1.5, 2)
-    return ob, [joint, base]
+    base = [foot(k, -12.0, 53.8, 18, 4), foot(k, 54.6, 272.0, 2, 1), geo.box("mseam", (298, 4, 10), (0, 54.2, 1.0), m["dark"], 0)]
+    return ob, [joint, *base]
+
+
+def under(y):
+    """Height of the housing's underside: it falls from the chin to the joint."""
+    return max(10.6, CH0 - (CH0 - 10.6) * (y + 21) / (JOINT + 20))
+
+
+def foot(k, y0, y1, r, seg):
+    """Foot, 314 mm wide at the housing and a little narrower on the desk; its front corners are round and lean in."""
+    front = y0 < 0
+
+    def lp(g, dy, z):
+        a, b = y0 + (dy if front else 0), y1
+        q = max(r - g / 2, 1)
+        return geo.xy(geo.rrect(314 - 2 * g, b - a, (q, 0.01, 0.01, q) if front else (0.01, q, q, 0.01), seg, 0, (a + b) / 2), z)
+
+    return geo.loft("mbase", [lp(4.6, 11, 0), lp(3.6, 9.5, 1.0), lp(0, 0, lambda x, y: under(y) + 0.8)], k)
 
 
 def trimmer(m, x, z, y, arts):
@@ -196,4 +213,4 @@ def far(mat):
     tool = geo.loft("s", [hole(143, 107.5, -9), hole(142, 107, 0.5), hole(136.6, 102.4, depth)], None)
     geo.cut(ob, [shear(tool)], mat)
     chin = shear(geo.box("f", (W, 8, CH1 - CH0), (0, -1, CH0), mat, 0))
-    return [ob, chin, geo.box("f", (300, 253, 12), (0, 145.5, 0), mat, 0)]
+    return [ob, chin, foot(mat, -12.0, 272.0, 18, 1)]

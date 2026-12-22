@@ -46,6 +46,7 @@ def supply(m, arts):
     return p
 
 
+PUSHED = 6.5  # how far the cup of the aerial plug goes into the hole, over the socket
 STICK_LEAD = (4.0, 72.6, 17.0)
 
 
@@ -114,26 +115,26 @@ def cables(m, at_pc, at_tv, at_psu, at_stick):
     sx, sy, sz = (a + b for a, b in zip(at_stick, STICK_LEAD, strict=True))
     e = wall - 2.2 - ports.DIN_END + 2
     p.append(geo.tube("sticklead", [(e, y, z), (e - 12, y, z - 3), (e - 34, y + 12, 3.0), (e - 48, y + 46, 2.2), (e - 82, y + 62, 2.2), (e - 112, y + 40, 2.2), (e - 104, y + 6, 2.4),
-                                    (sx + 8, sy + 44, 3.0), (sx, sy + 20, 9), (sx, sy, sz)], 2.1, m["lead"], 8, 6))  # fmt: skip
+                                    (sx + 8, sy + 44, 3.0), (sx, sy + 20, 9), (sx, sy, sz)], 2.1, m["lead"], 7, 5))  # fmt: skip
     # aerial lead: modulator to the aerial socket of the set, round its left side
     y, z = at_pc[1] + ports.TV[0], at_pc[2] + ports.TV[1]
-    p += shift(ports.phono_plug(m), (wall - 0.2, y, z), (0, 0, 90))
+    p += shift(ports.phono_plug(m), (wall + PUSHED, y, z), (0, 0, 90))
     (ax, ay, az), _ = tv.AERIAL
     ax, ay, az = ax + at_tv[0], ay + at_tv[1], az + at_tv[2]
     p += shift(ports.coax_plug(m), (ax, ay, az))
-    s, e = wall - 0.2 - ports.PHONO_END + 1, ay + ports.COAX_END - 1
+    s, e = wall + PUSHED - ports.PHONO_END + 1, ay + ports.COAX_END - 1
     ty = at_tv[1]
     p.append(geo.tube("aerial", [(s, y, z), (s - 14, y + 2, z - 5), (s - 34, y + 20, 3.2), (s - 44, y + 70, 2.5), (-222, ty + 10, 2.5), (-216, ty + 130, 2.5), (-206, ty + 236, 2.5), (-168, ty + 290, 2.5),
-                                 (-104, ty + 298, 2.6), (ax + 30, ty + 288, 16), (ax + 28, ty + 262, 46), (ax + 13, ty + 240, 65), (ax + 2, e + 9, az), (ax, e, az)], 2.4, m["leadgrey"], 8, 6))  # fmt: skip
+                                 (-104, ty + 298, 2.6), (ax + 30, ty + 288, 16), (ax + 28, ty + 262, 46), (ax + 13, ty + 240, 65), (ax + 2, e + 9, az), (ax, e, az)], 2.4, m["leadgrey"], 7, 5))  # fmt: skip
     # low voltage: into the rear, TRANS. SUPPLY
     x, y, z = at_pc[0] + ports.POWER[0], at_pc[1] + 372.9, at_pc[2] + ports.POWER[1]
     p += shift(ports.d_plug(m), (x, y - 7.6, z))
     lx, ly = x - 8.6, y - 7.6 + 23
     q = at_psu[0] - PW / 2
     p.append(geo.tube("lowvolt", [(lx, ly, z), (lx - 0.5, ly + 10, z - 1), (lx + 12, ly + 24, z - 8), (lx + 50, ly + 24, 3.4), (lx + 110, ly + 6, 3.2), (q - 54, at_psu[1] - 10, 3.2), (q - 20, at_psu[1] - 3, 7.5),
-                                  (q - 1, at_psu[1], 12.0)], 2.9, m["leadwhite"], 8, 6))  # fmt: skip
+                                  (q - 1, at_psu[1], 12.0)], 2.9, m["leadwhite"], 7, 5))  # fmt: skip
     # mains of the supply and of the set, over the rear edge of the desk
     q, back = at_psu[0] + PW / 2, at_tv[1] + 340
-    p.append(geo.tube("psumains", [(q + 1, at_psu[1], 12.0), (q + 16, at_psu[1] + 3, 8), (q + 38, at_psu[1] + 30, 3.6), (q + 34, at_psu[1] + 110, 3.6), (q + 14, at_psu[1] + 230, 3.6), (q + 8, back, 3.6)], 3.4, m["leadwhite"], 8, 6))
+    p.append(geo.tube("psumains", [(q + 1, at_psu[1], 12.0), (q + 16, at_psu[1] + 3, 8), (q + 38, at_psu[1] + 30, 3.6), (q + 34, at_psu[1] + 110, 3.6), (q + 14, at_psu[1] + 230, 3.6), (q + 8, back, 3.6)], 3.4, m["leadwhite"], 7, 5))
     p += shift(tv.mains(m, [(tv.CORD[0] + 3, tv.CORD[1] + 26, 10), (tv.CORD[0] + 14, tv.CORD[1] + 60, 3.4), (tv.CORD[0] + 12, back - at_tv[1], 3.4)]), at_tv)
     return p

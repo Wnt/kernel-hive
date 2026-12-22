@@ -11,7 +11,7 @@ INK, BROWN = (26, 26, 28), (92, 84, 72)
 PLASTIC, FOIL = (202, 198, 182), (172, 177, 178)
 # plain small parts sample a flat patch of the decal atlas each: fewer draws
 SWATCH = {"void": "#060607", "ink": "#1c1c1e", "black": "#17171a", "soft": "#242427", "cream": "#dcdacd", "tape": "#a9a8a2", "nickel": "#b4b2ab", "screw": "#8f8d86",
-          "green": "#2f6b52", "red": "#d6213a", "board": "#8c946a", "rubber": "#161617", "white": "#dcdcd6", "pcb": "#14260f", "tin": "#a7aaa8", "strip": "#b9bab7"}  # fmt: skip
+          "green": "#2f6b52", "red": "#d6213a", "board": "#8c946a", "rubber": "#161617", "white": "#dcdcd6", "mask": "#74b265", "tin": "#a7aaa8", "strip": "#b9bab7"}  # fmt: skip
 
 P = 19.05  # key pitch
 KEYW, KEYH = 13.8, 9.2  # a key at its top
@@ -110,19 +110,57 @@ def foil(k=8.0):
 
 
 def din(k=22.0):
-    """Face of a five-pole DIN socket, 12.6 mm across: contacts over 180 degrees, key at the top."""
+    """Face of a five-pole DIN socket, 12.6 mm across: keyhole contacts over 180 degrees on a 7.5 mm circle, key at the top."""
     r = 6.3
-    p, q = Pen(2 * r, 2 * r, k), Pen(2 * r, 2 * r, k)
+    p, q, c = Pen(2 * r, 2 * r, k), Pen(2 * r, 2 * r, k), Pen(2 * r, 2 * r, k)
     p.disc(r, r, r)
     for i in range(5):
         a = math.radians(180 + 45 * i)
         x, y = math.cos(a), math.sin(a)
-        q.disc(r + 4.1 * x, r + 4.1 * y, 0.8)
-        q.line([(r + 3.3 * x, r + 3.3 * y), (r + 5.2 * x, r + 5.2 * y)], 0.7)
-    q.poly([(r - 1.3, 2 * r + 1), (r + 1.3, 2 * r + 1), (r + 1.3, 2 * r - 1.5), (r - 1.3, 2 * r - 1.5)])
-    im = p.done((40, 41, 45))
-    im.alpha_composite(q.done((4, 4, 5)))
+        b = math.radians((20, 13, 0, -13, -20)[i])  # the slots lean like a fan: 3.3 mm long, wider in the middle
+        px, py, u, v = r + 3.75 * x, r + 3.75 * y, math.sin(b), math.cos(b)
+        q.disc(px, py, 0.95)
+        q.line([(px - 1.15 * u, py - 1.15 * v), (px + 1.15 * u, py + 1.15 * v)], 1.05)
+        c.line([(px - 0.5 * u, py - 0.5 * v), (px + 0.3 * u, py + 0.3 * v)], 0.4)
+    q.poly([(r - 1.35, 2 * r + 1), (r + 1.35, 2 * r + 1), (r + 1.35, 2 * r - 1.9), (r - 1.35, 2 * r - 1.9)])
+    im = p.done((38, 39, 42))
+    im.alpha_composite(q.done((3, 3, 4)))
+    im.alpha_composite(c.done((74, 72, 66)))
     im.putalpha(p.done((0, 0, 0)).getchannel("A"))
+    return im
+
+
+def boards(light, k=2.5):
+    """What lies behind the vents, 372 x 96 mm, seen from above: the solder side of the boards with rows of chip legs up
+    to the partition, then the dark power supply with its transformer. A free drawing in the manner of the real one.
+    `light` makes up for the shade that is baked over it, which is deeper below."""
+    import random
+
+    rnd = random.Random(854)
+    w, h, edge = 372.0, 96.0, 276.0
+    copper, solder, dark, coil, cap = (Pen(w, h, k, 2) for _ in range(5))
+    dark.poly([(edge, 0), (w, 0), (w, h), (edge, h)])
+    for y in range(3, 94, 3):
+        x = 3.0
+        while x < edge - 12:
+            ln = rnd.uniform(8, 46)
+            e = min(x + ln, edge - 4)
+            copper.line([(x, y), (e - 2, y), (e, y + rnd.choice((-1.5, 0, 1.5)))], 0.8)
+            x = e + rnd.uniform(2, 9)
+    for cy in (12, 36, 60, 84):
+        for cx in range(8, int(edge) - 22, 27):
+            cy += rnd.choice((-2, 0, 1, 3))
+            if rnd.random() < 0.7:
+                for i in range(8):
+                    for d in (-3.8, 3.8):
+                        solder.disc(cx + 2.5 * i, cy + d + rnd.uniform(-0.3, 0.3), rnd.uniform(0.35, 0.65))
+    for x0, y0, x1, y1, pen in ((294, 22, 342, 70, cap), (302, 34, 334, 58, coil)):
+        pen.poly([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
+    for x, y in ((290, 10), (303, 8), (352, 14), (356, 82)):
+        cap.disc(x, y, 4.5)
+    im = art.Image.new("RGBA", (round(w * k), round(h * k)), (*(round(v * light) for v in (30, 66, 28)), 255))
+    for pen, c in ((copper, (62, 102, 48)), (solder, (128, 132, 118)), (dark, (13, 12, 12)), (cap, (38, 35, 32)), (coil, (118, 68, 32))):
+        im.alpha_composite(pen.done(tuple(min(255, round(v * light)) for v in c)))
     return im
 
 
@@ -221,19 +259,8 @@ def pictures():
     add("badge", badge(), 20.0)
     add("label", label(), 14.0)
     add("ribs", ribs(33, 6, 1.27), 16.0)
-    p = Pen(82.2, 87.12, 5.0)
-    for i in range(4):
-        for j in range(12):
-            (x0, y0), (x1, y1) = p.at(20.55 * i + 2.68, 7.26 * j + 5.38), p.at(20.55 * i + 17.88, 7.26 * j + 1.88)
-            p.d.rounded_rectangle((x0, y0, x1, y1), radius=1.74 * p.s, fill=255)
-    add("vents", p.done((8, 8, 9)), 5.0)
-    p = Pen(77, 5, 12.0)
-    for i in range(29):
-        if i % 10 not in (8, 9):
-            p.line([(2.4 + i * 2.6, -1), (2.4 + i * 2.6, 4.0)], 1.4)
-    f = art.Image.new("RGBA", (77 * 12, 60), (120, 128, 74, 255))
-    f.alpha_composite(p.done((152, 116, 74)))
-    add("edge", f, 12.0)
+    add("boards", boards(1.25), 2.5)
+    add("boards_low", boards(2.2), 2.5)
     return out
 
 

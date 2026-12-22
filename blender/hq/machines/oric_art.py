@@ -1,4 +1,4 @@
-"""Printed matter of the Oric Atmos and its mains adaptor (Pillow only; no photo is used).
+"""Printed matter of the Oric Atmos (Pillow only; no photo is used).
 Places in millimetres come from a camera fit over eight photos: oric.sources.md.
 Case frame: x = 0 the middle, y = 0 the front edge, z = 0 the seam between the black and the red half.
 """
@@ -9,8 +9,8 @@ import art
 from machines import vt100_font as pen
 from machines.spectrum_art import ink, outlines
 
-SWATCH = {"void": "#050506", "black": "#151517", "soft": "#222224", "face": "#3a3a3e", "rubber": "#17171a", "plate_dark": "#141312", "gold": "#b99b55", "lead": "#1a1a1c",
-          "stripe": "#c9c9c4", "nickel": "#b9b9b6", "screw": "#b4b4b2", "white": "#d6d0c0", "tin": "#a9a9a6"}  # fmt: skip
+SWATCH = {"void": "#050506", "black": "#151517", "soft": "#222224", "face": "#424246", "rubber": "#17171a", "plate_dark": "#141312", "gold": "#b99b55", "lead": "#1a1a1c",
+          "stripe": "#c9c9c4", "nickel": "#b9b9b6", "glint": "#77777a", "screw": "#b4b4b2", "white": "#d6d0c0", "tin": "#a9a9a6"}  # fmt: skip
 KEY, KEYRED = (30, 30, 32), (208, 44, 28)
 CREAM = (238, 232, 206)
 U = 19.05
@@ -31,7 +31,7 @@ ROWS = ("1234567890-=\\", "QWERTYUIOP[]", "ASDFGHJKL;'", "ZXCVBNM,./")
 
 def keys():
     """(name, left edge, right edge, row, tone, ledge): edges in key units from the middle of Q; row 1 at the rear.
-    ledge: -1 or 1 for the side on which the wide keys have their lower step."""
+    ledge: -1 or 1 for the side on which the wide keys have their wider low step."""
     out = []
     for r, (row, x) in enumerate(zip(ROWS, (-1.0, -0.5, -0.25, 0.25), strict=True), 1):
         out += [(c, x + i, x + i + 1, r, "k", 0) for i, c in enumerate(row)]
@@ -41,27 +41,40 @@ def keys():
     return out
 
 
-STEP = 0.2  # the raised part of a wide key is this much narrower than the key (units)
+RAISED, WIDE_TOP, ASIDE = 20.0, (2.2, 5.0), 1.0  # wide keys: foot of the raised part, how much narrower its top is, how far it stands from the middle
 
 
 def cap_span(a, b, ledge):
-    return (a + STEP * (ledge < 0), b - STEP * (ledge > 0))
+    """Edges of the part with the legend. RETURN and SHIFT have a low step at both ends, the wider one on the inner side."""
+    if not ledge:
+        return a, b
+    c, h = (a + b) / 2 - ledge * ASIDE / U, RAISED / U / 2
+    return c - h, c + h
 
 
-def write(d, s, cx, base, cap, k, weight, gap=1.7):
-    """vt100_font.draw with this machine's extra glyphs."""
+def write(d, s, cx, base, cap, k, weight, gap=1.7, slim=1.0, wide=None):
+    """vt100_font.draw with this machine's extra glyphs. `slim` narrows the letters, `wide` (mm) sets the gaps by the length of the word."""
     u = cap / 6
-    x = cx - (sum(G[c][0] for c in s) + gap * (len(s) - 1)) * u / 2
+    if wide:
+        gap = (wide / u - sum(G[c][0] * slim for c in s)) / (len(s) - 1)
+    x = cx - (sum(G[c][0] * slim for c in s) + gap * (len(s) - 1)) * u / 2
     w = weight * k
     for c in s:
         adv, strokes = G[c]
+        if c in "'\"":  # marks that taper downwards
+            for i in range(1 + (c == '"')):
+                q, y0, y1 = x + (0.2 + 2.0 * i) * u, base - 5.9 * u, base - 2.9 * u
+                d.polygon([(a * k, b * k) for a, b in ((q - weight * 0.58, y0), (q + weight * 0.58, y0), (q + weight * 0.3, y1), (q - weight * 0.3, y1))], fill=CREAM)
+                d.ellipse([v * k for v in (q - weight * 0.58, y0 - weight * 0.4, q + weight * 0.58, y0 + weight * 0.4)], fill=CREAM)
+            x += (adv + gap) * u
+            continue
         for st in strokes:
-            p = [((x + a * u) * k, (base - b * u) * k) for a, b in pen.path(st)]
+            p = [((x + a * slim * u) * k, (base - b * u) * k) for a, b in pen.path(st)]
             d.line(p, fill=CREAM, width=max(1, round(w)), joint="curve")
             r = w * (0.85 if len(p) == 2 and math.dist(*p) < 0.05 * k else 0.5)
             for q in (p[0], p[-1]):
                 d.ellipse((q[0] - r, q[1] - r, q[0] + r, q[1] + r), fill=CREAM)
-        x += (adv + gap) * u
+        x += (adv * slim + gap) * u
 
 
 def keytop(name, w, h, bg, ppm):
@@ -77,13 +90,13 @@ def keytop(name, w, h, bg, ppm):
         d.line([((cx - dx * s / 2) * k, (cy - dy * s / 2) * k), (neck[0] * k, neck[1] * k)], fill=CREAM, width=round(0.8 * k))
         d.polygon([(a * k, b * k) for a, b in ((cx + dx * s / 2, cy + dy * s / 2), (neck[0] - dy * t, neck[1] + dx * t), (neck[0] + dy * t, neck[1] - dx * t))], fill=CREAM)
     elif len(name) > 1:
-        write(d, name.rstrip("2"), cx, cy + 0.95, 2.45, k, 0.42, 1.0 if name == "FUNCT" else 1.7)
+        write(d, name.rstrip("2"), cx, cy + 0.95, 2.45, k, 0.42, 1.7, *{"FUNCT": (0.8, 9.6), "RETURN": (0.85, 13.2)}.get(name, ()))
     elif name.isalpha():
         write(d, name, cx, cy + 2.95, 5.7, k, 0.7)
     else:
         small = name in "1234567890"
-        low = {"-": cy + 5.0, "=": cy + 5.2}.get(name, cy + (4.9 if small else 5.0))
-        write(d, SIGNS[name], cx, cy - 1.7, 3.5, k, 0.62)
+        low = {"-": cy + 5.0, "=": cy + 5.2, "'": cy + 6.1}.get(name, cy + (4.9 if small else 5.0))
+        write(d, SIGNS[name], cx, cy - (0.35 if name == "'" else 1.7), 3.5, k, 0.62)
         write(d, name, cx, low, 4.4 if small or name in "-=" else 3.9, k, 0.7)
     return im.resize((round(w * ppm), round(h * ppm)), art.Image.LANCZOS)
 
@@ -150,49 +163,6 @@ def put(im, s, font, cap, color, x, base, width, gap=0.0):
     im.paste(color, (round(x), round(base + (b[3] - cap * 6) / 4) - t.height), t)
 
 
-ADAPTOR = (53.0, 34.7)
-
-
-def adaptor_label():
-    """Rating label of the mains adaptor, blue on silver; units are pixels of a straight photo, 21.2 a mm."""
-    blue, sans = (40, 88, 168), "Nimbus Sans:bold"
-    im = art.Image.new("RGB", (1125, 737), (206, 208, 206))
-    d = art.ImageDraw.Draw(im)
-    ox, oy = 80, 78
-    put(im, "ORIC", "P052:bold", 118, blue, 118 - ox, 252 - oy, 412)
-    rows = [("PRODUCTS", 566, 156, 292, 32), ("INTERNATIONAL LTD.", 566, 210, 588, 32), ("ASCOT, BERKS.", 566, 259, 372, 32), ("MAINS ADAPTOR", 448, 342, 404, 28),
-            ("FOR INDOOR USE ONLY", 372, 390, 560, 28), ("INPUT:", 405, 437, 156, 28), ("220V", 594, 437, 112, 28), ("50Hz", 790, 437, 108, 28), ("OUTPUT:", 403, 484, 205, 28),
-            ("9V", 629, 484, 58, 28), ("5.4VA", 776, 484, 128, 28), ("PRODUCED TO BS 415", 394, 530, 522, 28), ("DISCONNECT THE MAINS PLUG FROM", 220, 576, 866, 28),
-            ("THE SUPPLY SOCKET WHEN NOT IN USE", 177, 622, 955, 28), ("MADE IN", 717, 713, 213, 28), ("UNITED KINGDOM", 609, 757, 428, 28), ("C", 1148, 773, 19, 17)]  # fmt: skip
-    for s, x, base, w, cap in rows:
-        put(im, s, sans, cap, blue, x - ox, base - oy, w, 0.12)
-    for y in (283, 648):
-        d.rectangle((0, y - oy - 6, 1125, y - oy + 5), fill=blue)
-    # wave and direct current signs
-    d.line([(715 - ox + 57 * i / 24, 425 - oy - 13 * math.sin(2 * math.pi * i / 24)) for i in range(25)], fill=blue, width=5, joint="curve")
-    d.line((702 - ox, 463 - oy, 752 - ox, 463 - oy), fill=blue, width=5)
-    for x in (702, 724, 746):
-        d.rectangle((x - ox, 474 - oy, x + 7 - ox, 480 - oy), fill=blue)
-    for x0, y0, x1, y1 in ((170, 681, 260, 765), (189, 698, 241, 746)):
-        d.rectangle((x0 - ox, y0 - oy, x1 - ox, y1 - oy), outline=blue, width=4)
-    d.line([(x - ox, y - oy) for x, y in ((305, 681), (393, 681), (393, 715), (380, 738), (350, 755), (318, 738), (305, 715), (305, 681))], fill=blue, width=4)
-    for y in (698, 724):
-        d.ellipse((335 - ox, y - 14 - oy, 365 - ox, y + 16 - oy), outline=blue, width=4)
-    lens = art.Image.new("L", im.size, 0)
-    e = art.ImageDraw.Draw(lens)
-    e.ellipse((442 - ox, 680 - oy, 526 - ox, 762 - oy), fill=255)
-    other = art.Image.new("L", im.size, 0)
-    art.ImageDraw.Draw(other).ellipse((488 - ox, 680 - oy, 572 - ox, 762 - oy), fill=255)
-    from PIL import ImageChops
-
-    im.paste(blue, (0, 0), ImageChops.multiply(lens, other))
-    for x in (442, 488):
-        d.ellipse((x - ox, 680 - oy, x + 84 - ox, 762 - oy), outline=blue, width=4)
-    put(im, "T", sans, 22, blue, 460 - ox, 732 - oy, 20)
-    put(im, "d", sans, 22, blue, 538 - ox, 732 - oy, 18)
-    return im.convert("RGBA")
-
-
 WARRANTY = (129.0, 8.6)
 
 
@@ -206,9 +176,13 @@ def warranty():
     black, f = (26, 26, 28), "Nimbus Sans:bold"
     rows = [("WARRANTY INVALID", 0.173, 0.40, 0.194, 1.75), ("IF THIS CASE IS OPENED", 0.381, 0.40, 0.212, 1.45), ("FOR SERVICE", 0.012, 0.84, 0.137, 1.75), ("RETURN TO:", 0.160, 0.84, 0.101, 1.45),
             ("ORIC P.I. LTD", 0.282, 0.84, 0.115, 1.45), ("PO BOX 162", 0.420, 0.84, 0.105, 1.45), ("CAMBRIDGE", 0.549, 0.84, 0.103, 1.45), ("CB4 1PH", 0.674, 0.84, 0.077, 1.45),
-            ("SERIAL No:", 0.828, 0.36, 0.106, 1.3)]  # fmt: skip
+            ("SERIAL N", 0.828, 0.36, 0.086, 1.3), (":", 0.9315, 0.36, 0.0025, 0.85)]  # fmt: skip
     for s, x, y, wide, cap in rows:
         put(im, s, f, cap * k, black, x * w, y * h, wide * w, 0.06)
+    # the small o of "number": raised and underlined
+    x, y, r = 0.921 * w, (0.36 * h) - 0.9 * k, 0.42 * k
+    d.ellipse((x - r * 0.85, y - r, x + r * 0.85, y + r), outline=black, width=round(0.2 * k))
+    d.rectangle((x - r * 0.85, y + r + 0.2 * k, x + r * 0.85, y + r + 0.36 * k), fill=black)
     return im.convert("RGBA")
 
 
@@ -228,10 +202,10 @@ def artwork(a, tv):
     for name, x0, x1, _, tone, ledge in keys():
         x0, x1 = cap_span(x0, x1, ledge)
         if name != "SPACE":
-            out["keys"][name] = at.add(keytop(name, (x1 - x0) * U - CAP_TOP[0], U - CAP_TOP[1], KEY if tone == "k" else KEYRED, ppm))
+            out["keys"][name] = at.add(keytop(name, (x1 - x0) * U - (WIDE_TOP if ledge else CAP_TOP)[0], U - CAP_TOP[1], KEY if tone == "k" else KEYRED, ppm))
     at.im.convert("RGB").save(f"{a}/oric_keys.png")
 
-    pics = {**tv.pictures(), "badge": (badge(), BADGE[1]), "adaptor": (adaptor_label(), ADAPTOR[1]), "warranty": (warranty(), WARRANTY[1])}
+    pics = {**tv.pictures(), "badge": (badge(), BADGE[1]), "warranty": (warranty(), WARRANTY[1])}
     at = art.Atlas(2048, 2048)
     for n, c in {**SWATCH, **tv.SWATCH}.items():
         u0, v0, u1, v1 = at.add(art.Image.new("RGBA", (18, 18), c))

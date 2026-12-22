@@ -13,9 +13,9 @@ LIGHT, DARK = (172, 165, 150), (122, 114, 104)  # key plastics
 LIGHT_SIDE, DARK_SIDE = (138, 130, 116), (98, 90, 81)
 LEGEND = (44, 40, 38)
 PPM = 9.0
-SWATCH = {"void": "#060606", "black": "#1b1a1b", "socket": "#2c2b2c", "rubber": "#1c1c1e", "pcb": "#27503c", "gold": "#a98f58",
+SWATCH = {"void": "#060606", "black": "#1b1a1b", "socket": "#2c2b2c", "fusecap": "#3b393a", "rubber": "#1c1c1e", "pcb": "#27503c", "gold": "#a98f58",
           "shield": "#5f635b", "red": "#b5232b", "ledred": "#7a1218", "cable": "#1c1c1d", "white": "#d8d6cf", "yellow": "#c9a52c", "knob": "#4a4540",
-          "steelgrey": "#9a9b98", "green": "#2d8a3c"}  # fmt: skip
+          "steelgrey": "#9a9b98", "green": "#63dc4e"}  # fmt: skip
 
 
 # --- the Commodore marks -------------------------------------------------------
@@ -116,6 +116,17 @@ def mark(w_mm, k, inks, ratio=(10.1, 9.1, 12.6, 75.2, 5.7, 2.2)):
     return im
 
 
+def raised(inks, k, grow=0.0, pad=0.8):
+    """The mark with `pad` mm of clear ground round it, its shapes `grow` mm fatter: the silver flank round the blue face."""
+    lg = mark(76, k, inks)
+    p = round(pad * k)
+    im = art.Image.new("RGBA", (lg.width + 2 * p, lg.height + 2 * p), (*inks[0], 0))
+    for i in range(16 if grow else 1):
+        a = math.tau * i / 16
+        im.alpha_composite(lg, (round(p + math.cos(a) * grow * k * bool(grow)), round(p + math.sin(a) * grow * k * bool(grow))))
+    return im
+
+
 def solid(im, bg):
     out = art.Image.new("RGB", im.size, bg)
     out.paste(im, (0, 0), im)
@@ -160,12 +171,12 @@ def label610():
 
 
 def label_fuse():
-    d = plate(69, 15.6, (206, 206, 204), 12)
-    art.ImageDraw.Draw(d[0]).line((19.8 * 12, 0, 19.8 * 12, 15.6 * 12), fill=INK, width=4)
-    text(d, 1.9, 9.0, "T 400mA", 2.7, 16.4)
-    text(d, 44.6, 4.0, "WARNING", 2.6, 20, anchor="m")
+    d = plate(62, 15.4, (206, 206, 204), 13)
+    art.ImageDraw.Draw(d[0]).line((18.2 * 13, 0, 18.2 * 13, 15.4 * 13), fill=INK, width=4)
+    text(d, 1.6, 9.0, "T 400mA", 2.7, 15.1)
+    text(d, 40.1, 4.0, "WARNING", 2.5, 17.6, anchor="m")
     for i, s in enumerate(("For continued protection", "against fire, replace only with", "same type and ratings of fuse.")):
-        text(d, 44.6, 7.8 + i * 3.2, s, 1.95, (34, 41.4, 43.2)[i], anchor="m")
+        text(d, 40.1, 7.7 + i * 3.15, s, 1.95, (29.4, 37, 39)[i], anchor="m")
     return d[0]
 
 
@@ -179,13 +190,124 @@ def label_bottom():
     return d[0]
 
 
+def philips(w, k, ink):
+    """The word PHILIPS as on the badge: heavy upright capitals, all of one stroke. Drawn, w mm wide."""
+    adv, gap, st, tall = {"P": 0.74, "H": 0.8, "I": 0.27, "L": 0.62, "S": 0.7}, 0.15, 0.27, 1.0
+    word = "PHILIPS"
+    total = sum(adv[c] for c in word) + gap * (len(word) - 1)
+
+    def draw(d, ss):
+        u = w * k * ss / total
+
+        def box(x0, y0, x1, y1, fill=255, r=0.0, corners=(True,) * 4):
+            d.rounded_rectangle((x0 * u, y0 * u, x1 * u, y1 * u), r * u, fill=fill, corners=corners)
+
+        x = 0.0
+        for c in word:
+            a = adv[c]
+            if c in "PHIL":
+                box(x, 0, x + st, tall)
+            if c == "P":
+                box(x, 0, x + a, 0.64, 255, 0.31, (False, True, True, False))
+                box(x + st, 0.19, x + a - st * 0.95, 0.45, 0, 0.12, (False, True, True, False))
+            elif c == "H":
+                box(x + a - st, 0, x + a, tall)
+                box(x, 0.39, x + a, 0.61)
+            elif c == "L":
+                box(x, tall - 0.21, x + a, tall)
+            elif c == "S":  # an upper and a lower bow that share the middle stroke
+                box(x, 0, x + a, 0.6, 255, 0.29)
+                box(x, 0.4, x + a, tall, 255, 0.29)
+                box(x + st * 0.95, 0.19, x + a + 0.01, 0.4, 0, 0.09, (True, False, False, True))
+                box(x - 0.01, 0.6, x + a - st * 0.95, 0.81, 0, 0.09, (False, True, True, False))
+                box(x + a * 0.5, 0.19, x + a + 0.01, 0.32, 0)
+                box(x - 0.01, 0.68, x + a * 0.5, 0.81, 0)
+            x += a + gap
+
+    mask = _mask(w * k, w * k * tall / total, draw)
+    im = art.Image.new("RGBA", mask.size, (*ink, 0))
+    im.paste((*ink, 255), (0, 0), mask)
+    return im
+
+
+def mon_badge(k=16):
+    """Black plate at the left of the chin: the word, and the small shield in outline at the right end."""
+    im = art.Image.new("RGB", (round(43.5 * k), round(8.2 * k)), (24, 22, 21))
+    lg = philips(18.6, k, (176, 172, 164))
+    im.paste(lg, (round(2.3 * k), round(1.7 * k)), lg)
+    d = art.ImageDraw.Draw(im)
+    x, y, g = 35.6 * k, 1.8 * k, (112, 107, 100)
+    d.rounded_rectangle((x, y, x + 5.0 * k, y + 4.9 * k), 0.9 * k, outline=g, width=5, corners=(False, False, True, True))
+    for i in range(3):  # its waves
+        yy = y + (1.75 + i * 0.75) * k
+        d.line([(x + 0.8 * k + j * k * 3.4 / 16, yy - math.sin(j * math.tau / 16) * 0.24 * k) for j in range(17)], fill=g, width=4)
+    return im
+
+
+def mon_name(w=50.4, k=20, ink=(38, 34, 32)):
+    """"COMPUTER MONITOR" in the thin square letters of the chin: every letter as tall as the next, open strokes."""
+    h, lw = 3.5, 0.5
+    # strokes in letter widths and heights, y downwards; "q" = corners that are rounded
+    glyph = {"c": [[(1, 0), (0, 0), (0, 1), (1, 1)]], "o": [[(0, 0), (1, 0), (1, 1), (0, 1), (0, 0), (0.2, 0)]], "m": [[(0, 1), (0, 0), (1, 0), (1, 1)], [(0.5, 0), (0.5, 1)]],
+             "p": [[(0, 1), (0, 0), (1, 0), (1, 0.62), (0, 0.62)]], "u": [[(0, 0), (0, 1), (1, 1), (1, 0)]], "t": [[(0, 0), (1, 0)], [(0.5, 0), (0.5, 1)]],
+             "e": [[(1, 1), (0, 1), (0, 0), (1, 0), (1, 0.52), (0, 0.52)]], "r": [[(0, 1), (0, 0), (1, 0)]], "n": [[(0, 1), (0, 0), (1, 0), (1, 1)]], "i": [[(0, 0), (0, 1)]]}  # fmt: skip
+    wide = {"m": 4.1, "r": 2.0, "t": 2.6, "i": 0.0, " ": 0.8}
+    word = "computer monitor"
+    natural = sum(wide.get(c, 2.8) for c in word) + 0.95 * (len(word) - 1)
+
+    def draw(d, ss):
+        q = k * ss
+        sx = (w - 2 * lw) / natural
+        x = lw
+        for c in word:
+            a = wide.get(c, 2.8) * sx
+            for line in glyph.get(c, ()):
+                pts = [((x + px * a) * q, (lw + py * h) * q) for px, py in line]
+                d.line(pts, fill=255, width=round(lw * q), joint="curve")
+            x += a + 0.95 * sx
+
+    mask = _mask(w * k, (h + 2 * lw) * k, draw)
+    im = art.Image.new("RGBA", mask.size, (*ink, 0))
+    im.paste((*ink, 255), (0, 0), mask)
+    return im
+
+
+def mon_sign(name, k=26, ink=(38, 34, 32)):
+    """Signs over the three knobs: on/off, volume wedge, brightness sun, contrast disc; 4.4 mm squares."""
+
+    def draw(d, ss):
+        q = k * ss
+        c, lw = 2.2 * q, round(0.36 * q)
+        ring = lambda r: (c - r * q, c - r * q, c + r * q, c + r * q)  # noqa: E731
+        if name == "on":
+            d.arc(ring(1.5), -55, 235, fill=255, width=lw)
+            d.line((c, 0.35 * q, c, 2.2 * q), fill=255, width=lw)
+        elif name == "vol":
+            p = [(0.3 * q, 3.4 * q), (4.0 * q, 3.4 * q), (4.0 * q, 1.4 * q)]
+            d.line([*p, p[0], p[1]], fill=255, width=lw, joint="curve")
+        elif name == "sun":
+            d.ellipse(ring(1.05), outline=255, width=lw)
+            for i in range(8):
+                a = math.tau * i / 8
+                d.line((c + 1.4 * q * math.cos(a), c + 1.4 * q * math.sin(a), c + 2.15 * q * math.cos(a), c + 2.15 * q * math.sin(a)), fill=255, width=round(0.3 * q))
+        else:
+            d.ellipse(ring(1.55), outline=255, width=lw)
+            d.pieslice(ring(1.5), -90, 90, fill=255)
+
+    mask = _mask(4.4 * k, 4.4 * k, draw)
+    im = art.Image.new("RGBA", mask.size, (*ink, 0))
+    im.paste((*ink, 255), (0, 0), mask)
+    return im
+
+
 def label_monitor():
+    """The rear of this monitor is seen in no photo: a plain plate with what its front says."""
     d = plate(74, 40, (30, 29, 30), 9)
     w = (214, 214, 210)
     art.ImageDraw.Draw(d[0]).rectangle((9, 9, 657, 351), outline=w, width=4)
-    lg = mark(42, 9, (w, w, w))
-    d[0].paste(lg, (32, 30), lg)
-    text(d, 4, 17, "MONOCHROME MONITOR", 2.3, 38, w)
+    lg = philips(26, 9, w)
+    d[0].paste(lg, (36, 36), lg)
+    text(d, 4, 17, "COMPUTER MONITOR", 2.3, 34, w)
     text(d, 4, 22.4, "220 V~  50 Hz", 2.3, None, w)
     return d[0]
 
@@ -213,8 +335,8 @@ def ink(s, size, w, color=WHITE, k=14, spec="Nimbus Sans", bold=0.03):
 # rear lettering: text, height of capitals, width, x and z of its middle (mm on the panel), read from the squared-up photo
 REAR = [("RESET", 2.7, 12.3, 175.6, 52.6), ("RS 232 C", 2.7, 17.4, 148.4, 29.0), ("VIDEO", 2.6, 12.0, 111.6, 35.8), ("CASSETTE", 2.7, 21.6, 70.0, 23.9),
         ("CARTRIDGE", 2.7, 25.2, 7.8, 34.2), ("GND", 2.7, 9.4, -37.6, 12.3), ("AUDIO", 2.7, 14.0, -50.9, 10.3), ("POWER", 2.7, 16.4, -82.7, 53.8),
-        ("I", 2.4, 0.6, -94.0, 50.6), ("O", 2.6, 2.6, -118.0, 50.4), ("ON", 2.6, 6.2, -92.8, 31.2), ("OFF", 2.6, 8.2, -116.2, 31.2), ("IEEE - 488", 2.7, 20.6, -100.3, 23.7),
-        ("sI", 2.3, 0.6, -91.9, 40.2), ("s0", 2.5, 1.7, -116.9, 40.2)]  # fmt: skip
+        ("I", 2.4, 1.0, -92.6, 50.8), ("O", 2.6, 2.7, -116.0, 50.8), ("ON", 2.6, 6.2, -92.8, 31.2), ("OFF", 2.6, 8.2, -116.2, 31.2), ("IEEE - 488", 2.7, 20.6, -100.3, 23.7),
+        ("sI", 2.3, 0.9, -91.9, 40.2), ("s0", 2.5, 1.7, -116.9, 40.2)]  # fmt: skip
 
 
 # --- keys ------------------------------------------------------------------------
@@ -236,6 +358,14 @@ def graphics(d, s, name, lw):
             d.rectangle((o + x0 * q, o + y0 * q, o + x1 * q, o + y1 * q), fill=WHITE)
         if name in tri:
             d.polygon([(o + x * q, o + y * q) for x, y in tri[name]], fill=WHITE)
+    elif name in ("disc", "ring"):  # white disc or ring that nearly fills its white frame: only the corners stay dark
+        d.rectangle((o, o, o + q, o + q), outline=WHITE, width=lw)
+        r = q * 0.485
+        c = o + q / 2
+        d.ellipse((c - r, c - r, c + r, c + r), fill=WHITE)
+        if name == "ring":
+            r *= 0.6
+            d.ellipse((c - r, c - r, c + r, c + r), fill=(*WHITE, 0))
     elif name in ("spade", "heart", "club", "diam"):  # white on the bare key
         suit(d, o, q, name)
     else:
@@ -319,38 +449,33 @@ def keytop(k):
 def artwork(a):
     art.grain(a)
     out = {}
-    at = art.Atlas(2048, 1536, pad=5)
+    at = art.Atlas(2048, 1792, pad=5)
 
     def put(name, pic):
         pic = pic.convert("RGBA")
         out[name] = (at.add(pic), pic.width / pic.height)
 
-    silver = (150, 156, 160)
-    put("mark", mark(76, 15, (BLUE, BLUE, RED)))
-    put("mark_edge", mark(76, 9, (silver, silver, silver)))
+    put("mark", raised((BLUE, BLUE, RED), 15))
+    put("mark_edge", raised(((214, 217, 219),) * 3, 12, 0.42))
+    put("mark_foot", raised(((120, 124, 128),) * 3, 8, 0.42))
     put("label610", label610())
     put("label_fuse", label_fuse())
     put("label_bottom", label_bottom())
     put("label_mon", label_monitor())
     put("mesh", mesh())
-    put("mark_mon", mark(38, 16, ((222, 220, 214),) * 3))
+    put("mon_badge", mon_badge())
+    put("mon_name", mon_name())
+    for s in ("on", "vol", "sun", "con"):
+        put("mon_" + s, mon_sign(s))
     for s, size, w, *_ in REAR:
         put("t" + s, ink(s.lstrip("s") if len(s) == 2 and s[0] == "s" else s, size, w))
-    grey = (92, 86, 78)
-    for s, w in (("CONTRAST", 9.6), ("BRIGHTNESS", 11.8), ("POWER", 6.6), ("VIDEO IN", 9.5), ("V-HOLD", 8.4), ("HEIGHT", 8.2), ("WIDTH", 7.4)):
-        rear = s in ("VIDEO IN", "V-HOLD", "HEIGHT", "WIDTH")
-        put("n" + s, ink(s, 1.6 if not rear else 2.0, w, grey if not rear else (70, 65, 58), 16, "Nimbus Sans:bold" if not rear else "Nimbus Sans", 0.0))
+    for s, w in (("VIDEO IN", 9.5), ("V-HOLD", 8.4), ("HEIGHT", 8.2), ("WIDTH", 7.4)):
+        put("n" + s, ink(s, 2.0, w, (60, 55, 50), 16, "Nimbus Sans", 0.0))
     for name in {k["front"] for k in keys.key_list() if k["front"]}:
         n = 132
         im = art.Image.new("RGBA", (round(n * 1.2), n), (*WHITE, 0))
         sq = art.Image.new("RGBA", (n, n), (*WHITE, 0))
         graphics(art.ImageDraw.Draw(sq), n, name, 7)
-        if name in ("disc", "ring"):  # petscii filled the ground with the key's colour
-            px = sq.load()
-            for i in range(n):
-                for j in range(n):
-                    if px[i, j][:3] == LIGHT_SIDE:
-                        px[i, j] = (*WHITE, 0)
         im = sq.resize((round(n * 1.2), n), art.Image.LANCZOS)
         put("g_" + name, im.resize((58, 48), art.Image.LANCZOS))
     out["swatch"] = {}

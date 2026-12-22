@@ -135,11 +135,12 @@ def upper(m, arts):
     ring = [plan(HW - 1.4, 1.4, D - 1.4, 3, z) if o else plan(HW - WALL - 0.2, WALL + 0.2, D - WALL - 0.2, 2, z) for o, z in ((1, -1.6), (1, 1.2), (0, 1.2), (0, -1.6))]
     p.append(geo.loft("lip", ring, m["black"], closed=True))  # the dark line between the halves
     for n, (x0, x1, _, _) in HOLES.items():  # tongues that close the upper part of each opening
-        low = {"uhf": -15.0, "din": -14.9, "bus": -12.7}[n]
-        p.append(geo.box("tongue", (x1 - x0 - 0.5, 1.8, 1.5 - low), ((x0 + x1) / 2, 156.1, low), m["black"], 0.4, 1))
+        low = {"uhf": -15.0, "din": -14.8, "bus": -13.7}[n]
+        p.append(geo.box("tongue", (x1 - x0 - 0.5, TONGUE[1] - TONGUE[0], 1.5 - low), ((x0 + x1) / 2, sum(TONGUE) / 2, low), m["case"], 0.3, 1))
     return p
 
 
+TONGUE = (158.5, 159.5)  # plates in front of the sockets (158.4), about flush with the wall (159.8)
 # openings of the rear: x0, x1, lower edge, radius of the lower corners
 HOLES = {"uhf": (81.7, 93.4, -26.9, 5.4), "din": (13.4, 50.2, -30.7, 7.5), "bus": (-94.9, 0.1, -22.9, 2.2)}
 SCREWS = ((-111.4, 12.3), (111.4, 12.3), (6.8, 12.3), (-111.4, 165.9), (111.4, 165.9), (6.8, 165.9))
@@ -183,6 +184,7 @@ def lower(m, arts):
     geo.cut(ob, [geo.box("t", (130.4, 9.0, 2), (0, 12.25, RED - 1.7), None, 0)], m["red"])  # sunk field of the label
     for x0, x1, z, r in HOLES.values():
         geo.cut(ob, [geo.prism("t", geo.rrect(x1 - x0, -8.0 - z, (r, 0.3, 0.3, r), 7, (x0 + x1) / 2, (z - 8.0) / 2), "y", 150, 165, None)], m["red"])
+        geo.cut(ob, [geo.box("t", (x1 - x0, 4.6, 6), ((x0 + x1) / 2, 157.4, -8.4), None, 0)], m["red"])  # way down for the tongue through the flange
     geo.shade(ob, math.radians(35))
     p = [ob]
     for q in SCREWS:
@@ -207,7 +209,7 @@ SCULPT = {1: (1.2, 8), 2: (0.7, 4), 3: (-0.1, 0), 4: (-0.3, -5), 5: (-0.1, -7)}
 def caps(m, arts):
     out = []
     for tone in "kr":
-        ks = []
+        ks, wide = [], []
         for name, a, b, r, t, step in prints.keys():
             if t != tone:
                 continue
@@ -215,18 +217,20 @@ def caps(m, arts):
             y = prints.QY + (2 - r) * prints.U
             k = keyboard.Key(prints.QX + ca * prints.U, -y - prints.U / 2, (cb - ca) * prints.U, prints.U, (), "a", r, 0.0 if name == "SPACE" else 0.75)
             k.rect = arts["keys"].get(name, arts["patch"][tone])
-            ks.append(k)
+            (wide if step else ks).append(k)
             if step:
                 w, h = (b - a) * prints.U, prints.U
                 cx = prints.QX + (a + b) / 2 * prints.U
                 z = 5.6 + SCULPT[r][0]
-                lp = [geo.xy(geo.rrect(w - i, h - j, q, 3, cx, y + e), v) for i, j, q, e, v in ((0.95, 0.95, 0.7, 0, 0), (2.6, 3.0, 1.2, 0.4, z - 0.6), (3.0, 3.4, 1.2, 0.4, z - 0.12), (3.8, 4.2, 1.0, 0.4, z))]
+                lp = [geo.xy(geo.rrect(w - i, h - j, q, 3, cx, y + e), v) for i, j, q, e, v in ((0.95, 0.95, 0.7, 0, 0), (1.9, 3.0, 1.0, 0.4, z - 0.6), (2.2, 3.4, 1.0, 0.4, z - 0.12), (2.9, 4.2, 0.8, 0.4, z))]
                 o = geo.loft("caps", lp, m["key"], False)
                 lay = o.data.uv_layers.new(name="art")
                 for d in lay.data:
                     d.uv = arts["patch"][tone][:2]
                 out.append(o)
         out.append(keyboard.caps("caps", ks, {"a": m["key"]}, arts["patch"][tone], prints.CAP_TOP, 9.0, 0.5, SCULPT, 1.7, True, 3, False))
+        if wide:
+            out.append(keyboard.caps("caps", wide, {"a": m["key"]}, arts["patch"][tone], prints.WIDE_TOP, 9.0, 0.5, SCULPT, 1.7, True, 3, False))
     for o in out:
         geo.move(o, (0, 0, BASE))
     return out

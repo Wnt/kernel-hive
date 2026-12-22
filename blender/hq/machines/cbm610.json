@@ -3,11 +3,11 @@
   "screen": "spa/public/posters/cbm2/desktop.webp",
   "page": {
     "maker_year": "Commodore, 1983",
-    "intro": "The low-profile business machine of Commodore's CBM-II line: a wedge with a full keyboard and number pad, 128 KB of memory and an IEEE-488 port for its disk drives, here with a separate green monitor.",
+    "intro": "The low-profile business machine of Commodore's CBM-II line: a wedge with a full keyboard and number pad, 128 KB of memory and an IEEE-488 port for its disk drives, here with a green Philips monitor, as one owner uses it today.",
     "dims": [
       [
         "Computer",
-        "454 x 383 x 104 mm: estimate, solved from eleven photographs with the key pitch and the connector screws as scale; no published size found"
+        "454 x 383 x 104 mm: estimate, solved from eleven photographs with the key pitch and the connector screws as scale. A hobbyist page gives 460 x 380 x 110 mm; no maker's figure was found"
       ],
       [
         "Keyboard",
@@ -15,7 +15,7 @@
       ],
       [
         "Monitor",
-        "305 x 280 x 305 mm (Philips leaflet for the same cabinet). A Commodore DM 602; that it stood with a 610 is not confirmed, and its rear is an estimate"
+        "305 x 262 x 305 mm: estimate. A 12-inch Philips Computer Monitor, drawn from a film of a present-day owner's 610; not a documented original pairing, and its rear is an estimate"
       ]
     ],
     "cams": [

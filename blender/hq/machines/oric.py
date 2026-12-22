@@ -1,5 +1,5 @@
 """Oric Atmos 48K (1984) for the station oricatmos, on a Fidelity 14 inch colour television (tv_fidelity14.py),
-with its mains adaptor and leads. All sizes and their sources, part by part: oric.sources.md.
+with its leads. All sizes and their sources, part by part: oric.sources.md.
 
 SCALED     computer 279.4 W x 177.8 D mm, 52 mm over its two halves; a camera fit over eight photos with the key pitch
            (19.05 mm) as the scale gives 278.2 x 175.8. The published 11 x 7 x 2 in are the Oric-1's.
@@ -22,7 +22,7 @@ from machines import paint, place
 from machines import tv_fidelity14 as tv
 from machines import tv_fidelity14_art as tvprints
 
-AT_PC, AT_TV, AT_PSU = (0, -322, 0), (0, -48, 0), (-216, -62, 0)
+AT_PC, AT_TV = (0, -322, 0), (0, -48, 0)
 
 
 def art(a):
@@ -35,7 +35,7 @@ def materials(a):
     return {n: pl.material(n, c, 0.5) for n, c in prints.SWATCH.items()} | tv.materials(a, decals) | {
         "case": pl.material("case", "#232326", 0.52, normal=0.2, **g),
         "gloss": pl.material("gloss", "#101012", 0.16),
-        "red": pl.material("red", "#d4341c", 0.46, normal=0.18, **g),
+        "red": pl.material("red", "#de4824", 0.46, normal=0.18, **g),
         "key": pl.material("key", "#ffffff", 0.42, tex=f"{a}/oric_keys.png"),
         "decal": pl.material("decal", "#ffffff", 0.5, tex=decals, blend=True),
         "plate": pl.material("plate", "#ffffff", 0.45, tex=decals),
@@ -61,9 +61,47 @@ def far_box(m):
     return p
 
 
-def far_psu(m):
-    f = lambda y, z0, z1, b: [geo.Vector((s * ports.half(z, b), y + (0 if b else ports.front(z)), z)) for s, z in ((1, z0), (1, z1), (-1, z1), (-1, z0))]  # noqa: E731
-    return [geo.loft("f", [f(0, 7.5, 92.5, False), f(24, 2.6, 95.6, True), f(ports.DEEP, 0.3, ports.AH, True)], m["case"])]
+def bake_far(highs, far, art_dir):
+    """The rays for the flank of a key start over its neighbour and bring bits of that one's legend: such faces get the
+    colour of the top of their own key instead."""
+    import numpy as np
+
+    tv.bake_far(highs, far, art_dir)
+    back, me = case.matrix(AT_PC).inverted(), far.data
+    img = next(n.image for n in me.materials[0].node_tree.nodes if n.type == "TEX_IMAGE")
+    w, h = img.size
+    px = np.empty(w * h * 4, "f4")
+    img.pixels.foreach_get(px)
+    px = px.reshape(h, w, 4)
+    uv = me.uv_layers["ao"].data
+    tops, flanks = {}, []
+    for p in me.polygons:
+        c = back @ far.matrix_world @ p.center
+        n = back.to_3x3() @ p.normal
+        if not (case.TOP - 0.1 < c.z < case.TOP + 12 and abs(c.x) < 134):
+            continue
+        for i, (_, a, b, row, _, _) in enumerate(prints.keys()):
+            if prints.QX + a * prints.U <= c.x <= prints.QX + b * prints.U and abs(c.y - prints.QY - (2 - row) * prints.U) <= prints.U / 2:
+                q = np.array([uv[k].uv for k in p.loop_indices]) * (w, h)
+                lo, hi = np.floor(q.min(0)).astype(int) - 2, np.ceil(q.max(0)).astype(int) + 3
+                gx, gy = np.meshgrid(np.arange(lo[0], hi[0]), np.arange(lo[1], hi[1]))
+                e = np.roll(q, -1, 0) - q
+                side = np.stack([(e[k, 0] * (gy + 0.5 - q[k, 1]) - e[k, 1] * (gx + 0.5 - q[k, 0])) / max(np.hypot(*e[k]), 1e-6) for k in range(len(q))])
+                if e[0, 0] * e[1, 1] - e[0, 1] * e[1, 0] < 0:
+                    side = -side
+                m = (side > (0 if n.z > 0.9 else -1.5)).all(0) & (gx >= 0) & (gx < w) & (gy >= 0) & (gy < h)
+                spot = gy[m], gx[m]
+                if n.z > 0.9:
+                    tops.setdefault(i, []).append(px[spot][:, :3])
+                else:
+                    flanks.append((i, spot))
+                break
+    for i, spot in flanks:
+        px[spot[0], spot[1], :3] = np.median(np.concatenate(tops[i]), 0) * 0.72
+    print(f"[hq] far: {len(flanks)} key flanks painted plain")
+    img.pixels.foreach_set(px.ravel())
+    img.save()
+    return far
 
 
 def build(a, arts):
@@ -75,29 +113,24 @@ def build(a, arts):
         case.stand(g, AT_PC)
     screen, glass, _ = tv.television(m, arts)
     place([*screen, glass], AT_TV)
-    psu = ports.adaptor(m, arts)
-    for o in psu:
-        o.data.transform(ports.lying(AT_PSU))
-    wires = ports.cables(m, AT_PC, AT_TV, AT_PSU)
-    for g in (top, base, keys, screen, psu, wires):
+    wires = ports.cables(m, AT_PC, AT_TV)
+    for g in (top, base, keys, screen, wires):
         swatch(g, arts["swatch"], m["plate"])
 
     def far():
-        p = far_psu(m)
-        for o in p:
-            o.data.transform(ports.lying(AT_PSU))
-        return [*case.stand(far_box(m), AT_PC), *place(tv.far(m), AT_TV), *p]
+        pl.bake_far = bake_far
+        return [*case.stand(far_box(m), AT_PC), *place(tv.far(m), AT_TV)]
 
     x, y, z = AT_PC
     up = case.matrix().to_3x3() @ geo.Vector((0, 0, 110))
     lift = {"pivot": (x, y + 88, z + 34), "move": tuple(up), "order": 1}
     return {
-        "groups": {"system": base, "keys": [], "monitor": screen, "psu": psu, "cables": wires},
+        "groups": {"system": base, "keys": [], "monitor": screen, "cables": wires},
         "glass": glass,
         "ground": paint(m["case"]),
         "far": far,
         "noao": ("cables",),
-        "ao_size": {"system": (2048, 2048), "keys": (2048, 1024), "monitor": (1024, 1024), "psu": (512, 512)},
+        "ao_size": {"system": (2048, 2048), "keys": (2048, 1024), "monitor": (1024, 1024)},
         "planar": {"keys": ("key",)},
         "panels": {
             "panel_top": {"of": "system", "parts": top, **lift},

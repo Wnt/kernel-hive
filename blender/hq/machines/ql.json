@@ -22,22 +22,30 @@
   "reuna": [[0.36, 0.03, 0.25], [0.22, 0.018, 0.262], 23, 1500, 600],
   "pohja": [[0, -1.5, 0.262], [0, 0, 0.261], 5.6, 1600, 502],
   "logo": [[-0.18, 0.16, 0.23], [-0.18, 0.04, 0.2], 22, 1500, 600],
-  "naytto": [[-0.55, 0.36, 0.62], [0, 0.13, 0], 27, 1500, 1235],
-  "nayttoetu": [[0, 0.32, 1.0], [0, 0.14, 0.07], 20, 1500, 1200],
+  "naytto": [[-0.55, 0.36, 0.62], [0, 0.15, 0], 27, 1500, 1235],
+  "nayttoetu": [[0, 0.34, 1.0], [0, 0.155, 0.07], 20, 1500, 1200],
   "nayttosivu": [[1.2, 0.15, 0.1], [0.1, 0.14, 0.0], 20, 1500, 1100],
-  "saatimet": [[0.03, 0.09, 0.38], [0.05, 0.02, 0.12], 21, 1500, 700],
-  "merkki": [[-0.115, 0.07, 0.28], [-0.112, 0.022, 0.12], 20, 1500, 700],
+  "saatimet": [[0.04, 0.14, 0.36], [0.09, 0.063, 0.11], 15, 1500, 700],
+  "merkki": [[-0.115, 0.12, 0.28], [-0.109, 0.062, 0.12], 18, 1500, 700],
   "psu": [[0.42, 0.25, 0.35], [0.32, 0.03, 0.04], 25, 1500, 1100],
   "psutakaa": [[0.55, 0.22, -0.2], [0.32, 0.03, 0.04], 25, 1500, 1100],
   "kasetti": [[0.3, 0.13, 0.36], [0.297, 0.004, 0.24], 25, 1500, 1100],
   "yla": [[0.05, 0.75, 0.62], [0.02, 0.03, 0.2], 27, 1500, 1000],
-  "nayttokuva": [[0.3173, 0.3723, 0.2795], [0.1023, 0.1449, 0.0304], 49.1, 1600, 1317]
+  "nayttokuva": [[0.3077, 0.3911, 0.2746], [0.0926, 0.1638, 0.0255], 49.1, 1600, 1317],
+  "nayttotaka": [[0.05, 0.17, -1.35], [0.0, 0.16, -0.3], 13, 1500, 1300, ["psu"]],
+  "liitanta": [[0.2, 0.2, -0.62], [0.1, 0.16, -0.2], 20, 1500, 1200, ["psu"]],
+  "saadot": [[-0.02, 0.15, -0.62], [-0.005, 0.115, -0.2], 14, 1500, 600, ["psu", "cables"]],
+  "pistoke": [[0.23, 0.075, 0.09], [0.165, 0.012, 0.176], 18, 1500, 900, ["monitor"]],
+  "kanta": [[0.42, 0.33, -0.1], [0.39, 0.02, -0.068], 20, 1500, 1000, ["monitor"]],
+  "aukko": [[0.17, 0.09, 0.5], [0.13, 0.037, 0.315], 14, 1600, 700],
+  "ser": [[0.03, 0.05, 0.03], [0.005, 0.019, 0.193], 19, 1500, 600, ["monitor", "psu", "cables"]],
+  "teksti": [[0.13, -0.2, 0.24], [0.158, 0, 0.236], 25, 1500, 700]
  },
  "page": {
   "maker_year": "Sinclair Research, 1984",
-  "intro": "The Sinclair QL with its two built-in Microdrives, shown with the QL Vision monitor, its power supply and a Microdrive cartridge, all modelled from photographs.",
-  "dims": [["Computer", "472 x 138 x 46 mm with feet (published size; details scaled from photos)"], ["Keys", "18.85 mm pitch, scaled from a photo; key travel and dish estimated"], ["Monitor", "330 x 266 x 288 mm cabinet (proportions from one photo; scale estimated from a 12 inch tube; rear and underside estimated)"], ["Power supply", "112 x 84 x 60 mm (scaled from photos; height estimated)"], ["Microdrive cartridge", "34 x 44 mm, estimated from the drive slot"]],
-  "cams": [["Overview", [-0.55, 0.62, 1.2], [0.05, 0.08, 0.1]], ["Keyboard", [-0.12, 0.3, 0.5], [-0.09, 0.03, 0.262]], ["Microdrives", [0.3, 0.13, 0.52], [0.16, 0.03, 0.3]], ["Ribbed end", [0.4, 0.13, 0.38], [0.21, 0.025, 0.27]], ["Rear", [0.55, 0.6, -1.25], [0.08, 0.08, 0]], ["Ports", [0.13, 0.07, -0.03], [0.165, 0.018, 0.193]], ["Monitor", [-0.55, 0.36, 0.62], [0, 0.13, 0]], ["Power supply", [0.42, 0.25, 0.35], [0.32, 0.03, 0.04]], ["Cartridge", [0.3, 0.13, 0.36], [0.297, 0.004, 0.24]]],
+  "intro": "The Sinclair QL with its two built-in Microdrives, shown with the Vision QL monitor, its power supply and a Microdrive cartridge, modelled from photographs and the monitor's owner's manual.",
+  "dims": [["Computer", "472 x 138 x 46 mm with feet (published size; details scaled from photos)"], ["Keys", "18.85 mm pitch, scaled from a photo; key travel and dish estimated"], ["Monitor", "320 x 393 x 303 mm (width x depth x height, published in the Vision QL owner's manual; cabinet proportions from one photo, rear from the manual's drawing, about 10 %; depth of the plinth and the lamp's colour estimated)"], ["Power supply", "112 x 84 x 60 mm (scaled from photos; height estimated)"], ["Microdrive cartridge", "34 x 44 mm, estimated from the drive slot"]],
+  "cams": [["Overview", [-0.55, 0.62, 1.2], [0.05, 0.08, 0.1]], ["Keyboard", [-0.12, 0.3, 0.5], [-0.09, 0.03, 0.262]], ["Microdrives", [0.3, 0.13, 0.52], [0.16, 0.03, 0.3]], ["Ribbed end", [0.4, 0.13, 0.38], [0.21, 0.025, 0.27]], ["Rear", [0.55, 0.6, -1.25], [0.08, 0.08, 0]], ["Ports", [0.13, 0.07, -0.03], [0.165, 0.018, 0.193]], ["Monitor", [-0.55, 0.4, 0.62], [0, 0.15, 0]], ["Power supply", [0.42, 0.25, 0.35], [0.32, 0.03, 0.04]], ["Cartridge", [0.3, 0.13, 0.36], [0.297, 0.004, 0.24]], ["Monitor rear", [0.4, 0.35, -1.1], [0.02, 0.15, -0.25]]],
   "photo": {"file": "spa/public/posters/sinclairql/gallery/03-sinclair-ql-top.webp", "alt": "Sinclair QL seen from above, with its black keyboard on the left and the Microdrive housing on the right", "cap": "unused"}
  }
 }

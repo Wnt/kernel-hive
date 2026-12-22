@@ -48,7 +48,7 @@ def panel(m, arts):
         flat = 2.3 if t in ("sI", "s0") else 0.12
         o.append(geo.decal("d_t", w, hh, (x, Y + flat, z), LEFT, (0, 0, 1), m["decal"], rect))
     o.append(commodore.rounded(m, arts, "label610", 58, 28.6, 2.2, (75.5, Y + 0.16, 43.3), LEFT, (0, 0, 1)))
-    o.append(geo.decal("p_fuse", 69, 15.6, (-153.3, Y + 0.16, 54.4), LEFT, (0, 0, 1), m["plate"], arts["label_fuse"][0]))
+    o.append(geo.decal("p_fuse", 62, 15.4, (-151.2, Y + 0.16, 54.6), LEFT, (0, 0, 1), m["plate"], arts["label_fuse"][0]))
     return [*o, *reset(m), *rs232(m), *video(m), *mains(m), *audio(m), *switch(m), *fuse(m)]
 
 
@@ -121,12 +121,12 @@ def switch(m, x=-104.4, z=39.8):
     return o
 
 
-def fuse(m, x=-130.4, z=39.6):
-    o = [turn("fusebase", [(8.0, 0), (8.0, 3.2), (7.4, 4.0), (6.2, 4.1), (6.2, 3.4)], x, z, m["black"], 28, False),
-         turn("fusecap", [(6.0, 3.2), (5.9, 5.6), (5.4, 6.1), (3.8, 6.1), (3.6, 5.2)], x, z, m["black"], 28)]  # fmt: skip
-    slot = geo.box("t", (7.4, 0.8, 1.3), (0, 0, -0.65), m["void"], 0)
-    o.append(geo.move(slot, (x, Y + 5.0, z), (0, 12, 0)))
-    return o
+def fuse(m, x=-131.4, z=39.6):
+    """A flat round cap with one screwdriver slot, in a wide collar."""
+    cap = turn("fusecap", [(4.55, 3.4), (4.55, 5.2), (4.2, 5.5)], x, z, m["fusecap"], 26)
+    tool = geo.box("t", (6.6, 3.0, 1.25), (0, 0, -0.62), None, 0)
+    geo.cut(cap, [geo.move(tool, (x, Y + 5.9, z), (0, 38, 0))], m["void"])
+    return [turn("fusebase", [(7.5, 0), (7.5, 4.3), (7.0, 4.9), (5.1, 4.9), (4.9, 3.6)], x, z, m["black"], 28), cap]
 
 
 def contacts(m, x, z, n, y, w, up, gaps=()):
@@ -139,7 +139,7 @@ def contacts(m, x, z, n, y, w, up, gaps=()):
         o.append(geo.box("fill_tongue", ((b - a) * p - 0.9, 12, 1.6), (x0 - (a + b) / 2 * p, y - 6, z), m["pcb"], 0))
     for i in range(n):
         for dz in (1.62, -0.06):
-            o.append(geo.box("fill_finger", (2.3, 9.4, 0.06), (x0 - (i + 0.5) * p, y - 4.8, z + dz), m["gold"], 0))
+            o.append(geo.box("fill_finger", (2.85, 9.4, 0.06), (x0 - (i + 0.5) * p, y - 4.8, z + dz), m["gold"], 0))
     return o
 
 

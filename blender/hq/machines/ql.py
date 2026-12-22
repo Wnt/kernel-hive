@@ -1,7 +1,7 @@
-"""Sinclair QL (1984, British version) for the station sinclairql, with the QL monitor, its power supply, a
+"""Sinclair QL (1984, British version) for the station sinclairql, with the Vision QL monitor, its power supply, a
 Microdrive cartridge and the leads. All sizes and their sources, part by part: ql.sources.md.
 
-PUBLISHED  computer 472 W x 138 D x 46 H mm with its feet.
+PUBLISHED  computer 472 W x 138 D x 46 H mm with its feet; monitor 320 W x 303 H x 393 D mm.
 
 How the case comes apart (group "system"):
   panel_expansion  the plate over the expansion slot in the left end: slides out to the left, 60 mm.
@@ -36,7 +36,7 @@ def materials(a):
     m = {n: pl.material(n, c, 0.55) for n, c in prints.SWATCH.items()} | {
         "case": pl.material("case", "#1d1e20", 0.55, normal=0.3, **g),
         "gloss": pl.material("gloss", "#0e0e10", 0.28),
-        "key": pl.material("key", "#ffffff", 0.36, tex=f"{a}/ql_keys.png"),
+        "key": pl.material("key", "#ffffff", 0.5, tex=f"{a}/ql_keys.png"),
         "skirt": pl.material("skirt", "#191a1c", 0.6),
         "decal": pl.material("decal", "#ffffff", 0.5, tex=decals, blend=True),
         "plate": pl.material("plate", "#ffffff", 0.5, tex=decals),
@@ -53,14 +53,6 @@ def materials(a):
     return m
 
 
-def slabs():
-    """Key blocks of the far version, in key pitches: x from, x to, row from, row to."""
-    ks = [(x, x + w, r) for _, x, r, w in prints.keys()]
-    f, main = [q for q in ks if q[1] <= 0], [q for q in ks if q[1] > 0]
-    span = lambda s, r0, r1: (min(q[0] for q in s if r0 <= q[2] < r1), max(q[1] for q in s if r0 <= q[2] < r1), r0, r1)  # noqa: E731
-    return span(f, 0, 5), span(main, 0, 1), span(main, 1, 5)
-
-
 def far_box(m):
     c, k = m["case"], case
     b = lambda *q: k.bx(*q, c, 0, "f")  # noqa: E731
@@ -68,10 +60,13 @@ def far_box(m):
     x0, x1, y0, y1 = k.BASE
     lp = lambda i, z: geo.xy([(x0 + i, y0 + i), (x1 - i, y0 + i), (x1 - i, y1 - i), (x0 + i, y1 - i)], z)  # noqa: E731
     out.append(geo.loft("f", [lp(1.6, 0), lp(0, 21.5)], c))
-    # three slabs under the baked keytops: the function keys, the top row, the other four rows
-    for kx0, kx1, r0, r1 in slabs():
-        q = lambda i, z, e=(kx0, kx1, r0, r1): geo.xy([(k.KX + e[0] * k.P + i, k.KY - e[3] * k.P + i), (k.KX + e[1] * k.P - i, k.KY - e[3] * k.P + i), (k.KX + e[1] * k.P - i, k.KY - e[2] * k.P - i), (k.KX + e[0] * k.P + i, k.KY - e[2] * k.P - i)], z)  # noqa: E731
-        out.append(geo.loft("f", [q(0.4, k.DECK - 0.2), q(1.6, 41.8)], c, False))
+    # two slabs under the baked keytops. The main block is one L: with a step of its own the number row's side would
+    # catch the letters of the row below as white specks.
+    lift = lambda f: out.append(geo.loft("f", [f(0.4, k.DECK - 0.2), f(1.6, 41.8)], c, False))  # noqa: E731
+    (x0, y0), (x1, _), (_, y1), (x2, _), (_, y2), _ = k.key_field()
+    lift(lambda i, z: geo.xy([(x0 + i, y0 + i), (x1 - i, y0 + i), (x1 - i, y1 + i), (x2 - i, y1 + i), (x2 - i, y2 - i), (x0 + i, y2 - i)], z))
+    fx = k.KX - 1.363 * k.P
+    lift(lambda i, z: geo.xy([(fx + i, y0 + i), (fx + k.P - i, y0 + i), (fx + k.P - i, y2 - i), (fx + i, y2 - i)], z))
     return out
 
 
@@ -112,6 +107,7 @@ def build(a, arts):
         "ground": paint(m["case"]),
         "far": far,
         "noao": ("cables",),
+        "far_size": 2048,
         "ao_size": {"system": (2048, 2048), "keys": (2048, 1024), "monitor": (1024, 1024), "psu": (1024, 1024)},
         "planar": {"keys": ("key",)},
         "panels": {

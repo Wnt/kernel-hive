@@ -47,7 +47,7 @@ def deck(m):
     lp = lambda i, z, r: geo.xy(geo.rrect(DX1 + 2 * i, D + 2 * i, r, 2, DX1 / 2, D / 2), z)  # noqa: E731
     ob = geo.loft("deck", [lp(0.5, LIP, 0.9), lp(0, DECK - 0.4, 0.7), lp(-0.12, DECK - 0.12, 0.6), lp(-0.4, DECK, 0.5)], m["case"])
     cut = lambda *t: geo.cut(ob, list(t), m["case"])  # noqa: E731
-    cut(bx(HX0, 480, -5, HY0, LEDGE, 60))  # ledge before the drives
+    cut(bx(HX0, 480, -5, HY0 + 5, LEDGE, 60))  # ledge before the drives; it runs on below the housing, whose own front closes the end
     cut(bx(WALL, DX1 - 2, 17, D - WALL, 0, DECK - 2.5))
     cut(bx(WALL, HX0 - 2.5, WALL, 17.4, 0, DECK - 2.5))
     cut(bx(HX0 - 3, DX1 - 2, WALL, 17.4, 0, LEDGE - 2.5))
@@ -200,14 +200,14 @@ def drives(m):
     for a, b in SLOTS:
         p.append(bx(a - 0.5, b + 0.5, HY0 + 2.3, HY0 + 9.4, LEDGE - 2.2, LEDGE - 0.4, m["black"], 0, "sill"))
         for x0, x1 in ((a - 1.4, a + 1.2), (b - 1.2, b + 1.4)):
-            p.append(bx(x0, x1, HY0 + 2.3, HY0 + 9.4, LEDGE - 0.4, 40.2, m["soft"], 0, "guide"))
-        p.append(geo.cylinder("roller", 2.2, LEDGE - 0.4, LEDGE + 2.2, "z", m["grey"], (a + 21.5, HY0 + 8.0), 12, 0.3))
+            p.append(bx(x0, x1, HY0 + 2.3, HY0 + 9.4, LEDGE - 0.4, 40.2, m["black"], 0, "guide"))
+        p.append(geo.cylinder("roller", 2.2, LEDGE - 0.4, LEDGE + 2.2, "z", m["soft"], (a + 21.5, HY0 + 8.6), 12, 0))
     return p
 
 
 # --- keyboard -------------------------------------------------------------------------
 
-CAP, TOP, DISH, KN = 39.7, 42.4, 1.35, 22
+CAP, TOP, DISH, KN = 39.7, 42.4, 0.8, 22
 
 
 def stadium(half, i, chord):
@@ -257,7 +257,7 @@ def caps(m, arts):
             else:
                 disc = lambda i, h=max(half, 0.001): stadium(h, i, prints.CHORD)  # noqa: E731
             deep = 6.0
-        dish = {"SPACE": 0.45, "ENTER": 0.95}.get(name, DISH)
+        dish = {"SPACE": 0.35, "ENTER": 0.6}.get(name, DISH)
         base = rings(skirt, ((g, 32.5), (g, CAP - 0.55), (g + 0.55, CAP)))
         bowl = lambda i: TOP - dish * (1 - (1 - min(i / deep, 1)) ** 2)  # noqa: E731
         top = rings(disc, [(-0.25, CAP - 0.05), (0, TOP - 0.45), (0.12, TOP - 0.12), (0.45, TOP), *((i, bowl(i)) for i in ((1.1, 1.9, 2.8, 3.8, 4.9, 5.9, 6.7) if name == "ENTER" else (1.7, 3.6, deep - 0.6)))])

@@ -7,7 +7,7 @@ ESTIMATE: no source gives it. All photos were compared locally only; none is in 
 Photo names: "more" = `dragon32-refs/more/` (kotelo-ylhaalta-logo, kotelo-sivu-vasen, kotelo-sivu-oikea, kotelo-takaa,
 kotelo-edesta, kotelo-pohja, kotelo-pakkauksessa-johdot, pistoke-virtalahde, pistoke-joystickit). Numbers =
 `dragon32-refs/photos/<listing>/<picture>`. "gallery" = `spa/public/posters/dragon32/gallery/`.
-"open" = `dragon32-refs/open-sources/`.
+"open" = `dragon32-refs/open-sources/`. "video" = `dragon32-video-refs/dragon32/` (frames of three British machines).
 
 ## Computer
 
@@ -25,18 +25,23 @@ kotelo-edesta, kotelo-pohja, kotelo-pakkauksessa-johdot, pistoke-virtalahde, pis
 | Badge | 172.8 x 22.4 mm; dragon, DRAGON 32 in rainbow colours, DATA LTD. | more/kotelo-ylhaalta-logo; dragon traced from 287771296325/18 | SCALED, drawn |
 | Keys | 53, pitch 19.05 mm, stepped 0.5, 0.25, 0.5; legends | more/kotelo-ylhaalta-logo, -edesta; gallery 05 | SCALED, drawn with a stroke font |
 | Space bar | 152 mm, off centre by 8 mm | same | SCALED |
-| Keyboard plate, board and brackets | seen only with the case open | open/muu-sisus-nappaimisto-1 | ESTIMATE |
+| Board under the keys | light tan, 301 x 96 mm, black switches on it, a small black bracket with a screw at each end | video/internals/avattu-suoraan; open/muu-sisus-nappaimisto-1 | SCALED about 3 mm; thickness and depth under the keys ESTIMATE |
+| Black sheet under the key opening (`fill_gap`) | goes up with the lid, absent in the open version | more/kotelo-ylhaalta-logo: the gaps round the keys look black | stand-in |
+| Screw posts in the lower half | four in the corners (x 151), two small ones in front of the space bar (x -39 and 40, y 13) | same two photos as the board | SCALED about 2 mm; heights ESTIMATE |
 | TRANS. SUPPLY | 9 way D plug, pins, in a sunk field | more/kotelo-takaa; 287771296325/13 | SCALED |
 | ON/OFF | black push button | same | SCALED; travel ESTIMATE |
-| MONITOR | 5 pin DIN, 180 degrees, set back | same | SCALED |
+| MONITOR | 5 pin DIN, 180 degrees, set back, dark grey face | more/kotelo-takaa; 287771296325/13 | SCALED; colour by eye |
 | J.STK left and right, TAPE | 5 pin DIN behind one long opening; joysticks 240 degrees, tape 180 | 287771296325/17 | SCALED about 1.5 mm |
-| RESET, small adjusting hole, P I/O (2 x 10 pins) | holes, button, header | 287771296325/17 | SCALED; depth ESTIMATE |
-| TV | phono socket of the modulator | place from 287771296325/17 (a French machine with a round 8 way socket there); that British machines have a phono socket: open/muu-sisus-nappaimisto-1 and the lead in more/kotelo-pakkauksessa-johdot | place SCALED, look of the socket in its hole ESTIMATE |
+| RESET | black button, 8.5 mm, stands 7.5 mm out of an 11.2 mm hole | video/ports/vasen-kylki-din-lahelta, -liittimet; more/kotelo-pohja | SCALED, about 1 mm |
+| P I/O | 2 x 10 pins in a black shroud | 287771296325/17; video/ports/vasen-kylki-kokonaan | SCALED; depth ESTIMATE |
+| TV | phono socket, 8.3 mm, ends 1 mm inside the wall in a 14.5 mm hole; grey insulation, bright tin of the modulator behind it | place 287771296325/17; look and depth video/ports/vasen-kylki-liittimet, -kokonaan, -suoraan | SCALED, about 1 mm |
 | Moulded words on the skirt and the rear | TV, RESET, L J.STK, TAPE, R J.STK, P I/O; TRANS. SUPPLY, ON/OFF, MONITOR | 287771296325/13, /17; more/kotelo-sivu-vasen, -takaa | SCALED; relief 0.4 mm ESTIMATE |
 | Cartridge port | mouth, black guide, 40 way edge socket | more/kotelo-sivu-oikea; 287771296325/14 | SCALED; depth of the guide ESTIMATE |
-| Underside: feet, pegs, hole, label | `dragon32_case.py` | more/kotelo-pohja | SCALED |
+| Underside: feet, pegs, hole, label | feet of grey blue rubber, sloping sides, flat top half as wide | more/kotelo-pohja; video/case/pohja-jalka-ja-sinetti | SCALED |
+| Sunk strip in front of the belly | 21 mm front to back, between sloping walls at x 135 to 140, which run out at the front edge | more/kotelo-pohja (through the camera fit); video/case/pohja-jalka-ja-sinetti, -kokonaan | SCALED; depth 4.5 mm near the belly and the eased corner ESTIMATE |
+| Joints of the mould | hair lines: rear x 11 to 19 and -97 to -105, left side y 111 to 107 and 316 to 319, all leaning (lower end to upper end) | more/kotelo-takaa, -sivu-vasen (through the camera fit) | SCALED; the line at y 316 is faint; relief 0.14 mm ESTIMATE |
 | Rating label | text; the serial number is left out | 287771296325/12 | SCALED, drawn |
-| Red seals over the four screws | text | more/kotelo-pohja | SCALED, drawn |
+| Red seals over the four screws | 15.6 mm wide, 32 mm long in front (y 2.7 to 34.7), 27 mm at the rear; the first line of the text nearest the belly | more/kotelo-pohja (through the camera fit); video/case/pohja-jalka-ja-sinetti | SCALED, drawn |
 | How the case opens | four screws under the seals, top half lifts off, keyboard stays | screws: more/kotelo-pohja; keyboard on the lower half: open/muu-sisus-nappaimisto-1 | order of steps SCALED from photos, lift height free |
 
 ## Power supply, joystick, leads
@@ -49,7 +54,7 @@ kotelo-edesta, kotelo-pohja, kotelo-pakkauksessa-johdot, pistoke-virtalahde, pis
 | Joystick | head 65 x 73 x 34, 166 mm long, label, red button, dragon in relief | more/pistoke-joystickit; open/muu-joystick-1 | SCALED, about 5 % |
 | Joystick underside | plain | none | ESTIMATE |
 | DIN plug | metal sleeve, black grip | more/pistoke-joystickit | SCALED; pins not visible and not modelled |
-| Aerial lead | grey, moulded phono plug, metal aerial plug | more/kotelo-pakkauksessa-johdot | SCALED roughly |
+| Aerial lead | grey, moulded phono plug pushed 6.5 mm into the hole over the socket, metal aerial plug | more/kotelo-pakkauksessa-johdot | SCALED roughly; how far it goes in follows from the depth of the socket |
 | Mains plugs | leads run over the rear edge of the desk | more/pistoke-virtalahde shows the plug | left out on purpose |
 | Colours | case, keys, supply | more/*, gallery 01, 03, 05 | by eye |
 

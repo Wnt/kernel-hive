@@ -13,7 +13,7 @@ R, CHORD, LIFT = 7.65, 5.1, 0.7  # round keytop: radius, flat rear side above it
 BLACK = (20, 21, 23)
 WHITE = (232, 231, 224)
 KPPM = 13.5
-SWATCH = {"void": "#040405", "black": "#151517", "soft": "#232426", "rubber": "#4a4b4a", "gold": "#a58c4c", "tan": "#6f6443", "steel": "#8e8f8d", "ivory": "#cdc39a",
+SWATCH = {"void": "#040405", "black": "#151517", "soft": "#232426", "rubber": "#4a4b4a", "gold": "#a58c4c", "wire": "#6b5539", "tan": "#6f6443", "steel": "#8e8f8d", "ivory": "#cdc39a",
           "led": "#6d1218", "amber": "#4a4318", "lead": "#17181a", "grey": "#55585b", "plug": "#dcdad2", "red": "#a3231d", "brass": "#b9a060", "white": "#d8d7d0"}  # fmt: skip
 
 
@@ -64,6 +64,26 @@ def arrow(way, k):
     return im.resize((round(im.width / ss), round(im.height / ss)), art.Image.LANCZOS)
 
 
+def strokes(lines, k, t):
+    """White straight strokes, `t` mm thick with cut ends; points in mm, y up, from the middle."""
+    ss, h = 6, 2.4
+    im = art.Image.new("L", (round(2 * h * k * ss),) * 2, 0)
+    d = art.ImageDraw.Draw(im)
+    for ln in lines:
+        d.line([((x + h) * k * ss, (h - y) * k * ss) for x, y in ln], fill=255, width=round(t * k * ss), joint="curve")
+    return im.resize((round(im.width / ss),) * 2, art.Image.LANCZOS)
+
+
+def slants(xs, k):
+    """The slanted ticks of ' and ": broad above, narrow below."""
+    ss, h = 6, 2.4
+    im = art.Image.new("L", (round(2 * h * k * ss),) * 2, 0)
+    d = art.ImageDraw.Draw(im)
+    for x in xs:
+        d.polygon([((x + u + h) * k * ss, (h - v) * k * ss) for u, v in ((-0.05, 0.8), (0.72, 0.8), (-0.1, -0.8), (-0.55, -0.8))], fill=255)
+    return im.resize((round(im.width / ss),) * 2, art.Image.LANCZOS)
+
+
 def top_box(name, w):
     """Part of the keytop that is drawn: x0, y0, x1, y1 from the middle of the key (y up)."""
     if name == "ENTER":
@@ -88,14 +108,21 @@ def keytop(name, w):
             put(glyph(name, 2.5, k, bold=True, width=WORDS[name])[0], 0, 0)
     elif name in ("left", "right", "up", "down"):
         put(arrow(name, k), 0, 0)
+    elif name == "'":
+        put(slants((-0.65, 0.6), k), 0, 3.3)
+        put(slants((0,), k), 0, -1.7)
     elif name in UPPER:
         up = UPPER[name]
         dy = {"_": 4.2, "~": 3.6, '"': 4.0, "*": 3.4}.get(up, 3.1)
         cap = {"*": 5.4, "^": 5.0, "@": 3.1, "(": 3.0, ")": 3.0, "{": 3.0, "}": 3.0, "|": 3.0, "<": 4.2, ">": 4.2, "~": 5.0, "_": 5.2, "+": 4.2}.get(up, 3.3)
-        put(glyph(up, cap, k, 0.0)[0], 0, dy)
+        put(glyph(up, cap, k, 0.075)[0], 0, dy)
+        if name in "[]":
+            s = 1 if name == "[" else -1
+            put(strokes([[(s * 1.05, 1.15), (-s * 0.7, 1.15), (-s * 0.7, -1.15), (s * 1.05, -1.15)]], k, 0.6), 0, -2.4)
+            return im
         low = "–" if name == "-" else name
         cap = {"[": 3.0, "]": 3.0, "\\": 3.2, "/": 3.2, "=": 4.0, "'": 3.6, ",": 4.4, ".": 4.4}.get(name, 3.45)
-        put(glyph(low, cap, k, 0.0)[0], 0, {"'": -1.6, ",": -2.6, ".": -2.0}.get(name, -2.5))
+        put(glyph(low, cap, k, 0.05)[0], 0, {"'": -1.6, ",": -2.6, ".": -2.0}.get(name, -2.5))
     else:
         put(glyph(name, 5.45, k, 0.04)[0], 0, 0)
     return im
@@ -183,8 +210,8 @@ def onoff():
     return im
 
 
-UNDER = ("SINCLAIR QL Professional Computer", "No user serviceable parts inside", "Use only approved A.C. adaptor", "Designed in Cambridge, England", "by SINCLAIR Research Ltd made in UK",
-         "© 1983 SINCLAIR Research Ltd", "Patent Applications. Design Applications")  # fmt: skip
+UNDER = ("SINCLAIR QL Professional Computer.", "No user serviceable parts inside.", "Use only approved AC adaptor.", "Designed in Cambridge, England", "by SINCLAIR Research Ltd. made in UK",
+         "© 1983 SINCLAIR Research Ltd.", "Patent Applications, Design Applications")  # fmt: skip
 
 
 def underside():
@@ -200,10 +227,10 @@ def underside():
         mask.paste(255, (0, round((h - low) * k) - pic.height), pic.getchannel("A"))
     d = 2
     soft = mask.filter(ImageFilter.GaussianBlur(0.6))
-    out = art.Image.new("RGBA", mask.size, (128, 128, 130, 0))
-    out.putalpha(ImageChops.subtract(soft, ImageChops.offset(soft, d, d)).point(lambda v: round(v * 0.75)))
+    out = art.Image.new("RGBA", mask.size, (205, 205, 207, 0))
+    out.putalpha(ImageChops.subtract(soft, ImageChops.offset(soft, d, d)).point(lambda v: min(255, round(v * 1.1))))
     low = art.Image.new("RGBA", mask.size, (3, 3, 4, 0))
-    low.putalpha(ImageChops.subtract(soft, ImageChops.offset(soft, -d, -d)).point(lambda v: round(v * 0.9)))
+    low.putalpha(ImageChops.subtract(soft, ImageChops.offset(soft, -d, -d)).point(lambda v: min(255, round(v * 1.2))))
     return art.Image.alpha_composite(low, out)
 
 

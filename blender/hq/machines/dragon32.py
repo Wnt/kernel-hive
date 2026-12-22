@@ -42,7 +42,6 @@ def materials(a):
         "stickcase": pl.material("stickcase", "#1f2124", 0.6, normal=0.28, **g),
         "key": pl.material("key", "#ffffff", 0.36, tex=f"{a}/dragon32_keys.png"),
         "bar": pl.material("bar", "#26292c", 0.4),
-        "tan": pl.material("tan", "#b9935a", 0.6),
         "decal": pl.material("decal", "#ffffff", 0.5, tex=decals, blend=True),
         "plate": pl.material("plate", "#ffffff", 0.42, tex=decals),
         "screen": pl.material("screen", "#1a2420", 0.12),
@@ -84,7 +83,7 @@ def far_rest(m):
 def build(a, arts):
     m = materials(a)
     top = [case.upper(m), *case.on_upper(m, arts)]
-    base = [case.lower(m, ports.cutters()), *case.underside(m, arts), *ports.left_side(m), *ports.rear_side(m), *ports.cartridge(m), *core(m)]
+    base = [case.lower(m, ports.cutters()), *case.underside(m, arts), *case.posts(m), *ports.left_side(m), *ports.rear_side(m), *ports.cartridge(m), *core(m)]
     keys = case.keyboard(m, arts)
     words = case.labels(m)  # thin ridges: no room for them in the shadow bake
     for g in (top, base, keys, words):
@@ -98,6 +97,7 @@ def build(a, arts):
         swatch(g, arts["swatch"], m["plate"])
 
     def far():
+        pl.bake_far = tv.bake_far
         return [*place(far_box(m), AT_PC), *place(tv.far(m), AT_TV), *far_rest(m)]
 
     x, y, z = AT_PC

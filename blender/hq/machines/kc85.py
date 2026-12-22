@@ -59,6 +59,7 @@ def build(a, arts):
         swatch(g, arts["swatch"], m["plate"])
 
     def far():
+        pl.bake_far = tv.bake_far
         return [*place(case.far(m), AT_PC), *place(tv.far(m), AT_TV), *place(kbd.far(m), AT_KB)]
 
     x, y, z = AT_PC

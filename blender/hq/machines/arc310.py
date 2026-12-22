@@ -1,15 +1,21 @@
 """Acorn Archimedes 310 desk set for the station riscos3: system unit, Archimedes keyboard, three-button
 mouse, Acorn 14-inch RGB monitor and their cables. Desk frame: origin at the desk-top centre, front -Y, mm.
 
-How the unit opens, in this order (the monitor is lifted off first, it is its own group):
-  1 panel_screws   three screws in the rear edge of the lid and one in each flank come out, shown 40 mm up and clear
-  2 panel_lid      the steel lid, top and both sides in one sheet, slides back 60 mm out from behind the front
+How the unit opens, in this order:
+  1 panel_leads    picture lead and both mains leads are pulled off and drawn back 250 mm
+  1 panel_monitor  the monitor lifts off the lid, straight up 420 mm
+  2 panel_screws   three screws in the rear edge of the lid and one in each flank come out, shown 40 mm up and clear
+  3 panel_lid      the steel lid, top and both sides in one sheet, slides back 60 mm out from behind the front
                    moulding and is then lifted off; shown as one move straight up, 260 mm
 """
+
+import math
+import sys
 
 import apple
 import commodore as cbm
 import geo
+import panels
 import pipeline as pl
 import ports
 
@@ -25,6 +31,7 @@ UNIT = (0, -110, unit.FOOT)
 MON = (0, UNIT[1] + 84, unit.FOOT + unit.H)
 KEYS = (-20, -390, 0)
 MOUSE = (292, -385, 0)
+LIFT = 420  # how far the monitor rises when the case is opened
 
 
 def art(a):
@@ -41,7 +48,7 @@ def materials(a):
         "mon": pl.material("mon", "#cfccbf", 0.56, normal=0.3, **g),
         "insert": pl.material("insert", "#b4aeb4", 0.56, normal=0.25, **g),
         "mousec": pl.material("mousec", "#d9d6c8", 0.5, normal=0.2, **g),
-        "psu": pl.material("psu", "#cfd0cc", 0.45),
+        "psu": pl.material("psu", "#f6f7f4", 0.5),
         "button": pl.material("button", "#d8d5cd", 0.5),
         "steel": pl.material("steel", "#a5a5a2", 0.45, 0.85),
         "key": pl.material("key", "#d3cdbc", 0.55, tex=f"{a}/arc_keys.png"),
@@ -53,6 +60,11 @@ def materials(a):
         "tubemat": pl.material("tubemat", "#2a3433", 0.12),
     }
     m["print"] = m["plate"]
+    for n in ("plate", "decal"):  # less mirror light, so that near-black print stays near black
+        m[n].node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.25
+    m["lamp"] = pl.material("lamp", "#4a9a12", 0.4)  # both power lamps, lit
+    p = m["lamp"].node_tree.nodes["Principled BSDF"].inputs
+    p["Emission Color"].default_value, p["Emission Strength"].default_value = pl.srgb("#6ad808"), 0.8
     for n, c in print_art.SWATCH.items():  # all end up in `plate`, see cbm.swatch
         m[n] = pl.material(n, c, 0.5)
     return m
@@ -74,16 +86,19 @@ def cables(m):
     kx, ky, kz = (p + q for p, q in zip(kbd.cord_end(), KEYS, strict=True))
     px, pz = ux + unit.KEY[0], uz + unit.KEY[1]
     py = uy + 48
-    st = [(14.0, 14.0, 7, -(py + 4)), (14.0, 14.0, 7, -(py - 7)), (12.4, 12.4, 6, -(py - 9))] + ports.relief(10.6, -(py - 9.2), -(py - 27), 5, 6.4)
-    plug = ports.grip("kplug", st, c, -px, pz)
-    geo.move(plug, (0, 0, 0), (0, 0, 180))
+    st = [(7.0, 4), (7.0, -7), (6.2, -9)]
+    for i in range(4):  # ribs of the strain relief
+        q, d = 5.4 - 0.5 * i, -9.4 - 4.4 * i
+        st += [(q, d), (q, d - 2.7), (q * 0.86, d - 3.0), (q * 0.86, d - 4.3)]
+    plug = ports.turned("kplug", [(ports.circle(r, 18), py + d) for r, d in st], c, px, pz, False, True)
+    geo.shade(plug, math.radians(38))
     out.append(plug)
-    a, e = (kx + 26, ky + 24, 9.6), (px - 34, py - 44, 9.6)
+    a, e = (kx + 18, ky + 24, 9.6), (60, py - 58, 9.6)
     r = 6.6
     out += [
         geo.tube("kcord", [(kx, ky - 4, kz), (kx, ky + 5, kz - 1), (kx + 6, ky + 16, kz - 6), (a[0] - 9, a[1] - r + 2, a[2]), (a[0], a[1] - r, a[2])], 2.5, c, 8, 4),
-        apple.coil("coil", [a, ((a[0] + e[0]) / 2, (a[1] + e[1]) / 2 + 3, 9.4), e], r, 2.45, 13, c, 6, 10),
-        geo.tube("kcord", [(e[0], e[1] - r, e[2]), (e[0] + 10, e[1] - r + 2, e[2]), (px - 6, py - 48, pz - 6), (px, py - 34, pz - 1), (px, py - 25, pz)], 2.5, c, 8, 4),
+        apple.coil("coil", [a, ((a[0] + e[0]) / 2, (a[1] + e[1]) / 2 + 3, 9.4), e], r, 2.45, 24, c, 7, 11),
+        geo.tube("kcord", [(e[0], e[1] - r, e[2]), (e[0] + 10, e[1] - r + 2, e[2]), (e[0] + 40, e[1] + 4, 5), (px - 9, py - 52, pz - 8), (px, py - 34, pz - 1), (px, py - 25, pz)], 2.5, c, 8, 4),
     ]  # fmt: skip
     # mouse: plug at the rear of the keyboard, a loop round its right-hand end
     sx, sy, sz = (p + q for p, q in zip(kbd.socket_at(), KEYS, strict=True))
@@ -92,6 +107,14 @@ def cables(m):
     ex, ey = KEYS[0] + 243, sy + 32
     out.append(geo.tube("mcord", [(sx, sy + 28, sz), (sx, sy + 34, sz), (sx + 14, sy + 50, sz + 4), (sx + 44, sy + 48, 26), (sx + 62, sy + 32, 9), (ex - 30, ey - 24, 2.6), (ex + 20, ey - 22, 2.6),
                                   (mx - 26, my + 56, 2.6), (mx - 4, my + 40, 4), (mx, my + 24, mz), (mx, my + 15, mz)], 2.2, c, 8, 5))  # fmt: skip
+    return out
+
+
+def leads(m):
+    """What comes off before the monitor is lifted: its picture lead and both mains leads."""
+    ux, uy, uz = UNIT
+    b = m["blackcord"]
+    out = []
     # picture: nine-way plug on ANALOGUE RGB, SCART on the monitor
     gx, gz, gy = ux + rear.RGB[0], uz + rear.RGB[1], uy + rear.PF
     out += ports.dsub_plug(m, gx, gz, gy, 31.0, 13.4, 34, "blackcord", 24.99, 6.6, 2.6, 6)
@@ -120,27 +143,95 @@ def far_solids(m):
     return place(unit.far(k), UNIT) + place(mon.far(k), MON) + place(kbd.far(k), KEYS) + place(mou.far(k), MOUSE)
 
 
+def smooth_far(plain):
+    """The far bake takes 24 samples of shade, which leaves grey grain where the shade is deep, under the monitor:
+    average it out before it is laid over the colours."""
+
+    import numpy as np
+
+    def bake(highs, far, art_dir, size=1024):
+        fill, n = pl.fill_misses, [0]
+
+        def wrapped(px, *k):
+            n[0] += 1
+            px = fill(px, *k)
+            if n[0] != 2:  # colour first, then shade
+                return px
+            even = pl.even_out(pl.even_out(px, 4, 0.3), 3, 0.2)
+            mean = sum(np.roll(px[..., :1], (i, j), (0, 1)) for i in range(-6, 7, 2) for j in range(-6, 7, 2)) / 49
+            broad = sum(np.roll(np.abs(px[..., :1] - mean), (i, j), (0, 1)) for i in range(-6, 7, 2) for j in range(-6, 7, 2)) / 49
+            grain = np.clip((0.62 - mean) / 0.1, 0, 1) * np.clip((0.2 - broad) / 0.05, 0, 1)  # deep, even shade only: slots and prints stay
+            return px * (1 - grain) + even * grain
+
+        pl.fill_misses = wrapped
+        try:
+            return plain(highs, far, art_dir, size)
+        finally:
+            pl.fill_misses = fill
+
+    return bake
+
+
+def light_ground(plain):
+    """The empty part of a shade map is black, and a renderer that reads it through a coarse mip level leaves dark specks along
+    the edges of large faces: paint white whatever no face uses."""
+    import numpy as np
+
+    def bake(ob, path, size=(1024, 1024), **kw):
+        img = plain(ob, path, size, **kw)
+        w, h = size
+        me = ob.data
+        me.calc_loop_triangles()
+        uv = np.zeros(len(me.loops) * 2, "f4")
+        me.uv_layers["ao"].data.foreach_get("uv", uv)
+        uv = uv.reshape(-1, 2) * (w, h)
+        used = np.zeros((h, w), bool)
+        for t in me.loop_triangles:
+            p = uv[list(t.loops)]
+            lo, hi = np.floor(p.min(0) - 1).astype(int).clip(0, (w - 1, h - 1)), np.ceil(p.max(0) + 1).astype(int).clip(1, (w, h))
+            x, y = np.meshgrid(np.arange(lo[0], hi[0]) + 0.5, np.arange(lo[1], hi[1]) + 0.5)
+            ends = ((p[0], p[1]), (p[1], p[2]), (p[2], p[0]))
+            away = [((x - q[0]) * (r[1] - q[1]) - (r[0] - q[0]) * (y - q[1])) / max(np.hypot(*(r - q)), 1e-6) for r, q in ends]
+            used[lo[1] : hi[1], lo[0] : hi[0]] |= np.logical_and.reduce([a > -1.5 for a in away]) | np.logical_and.reduce([a < 1.5 for a in away])
+        px = pl.pixels(img)
+        px[~used] = 1
+        img.pixels.foreach_set(px.astype("f4").ravel())
+        img.save()
+        return img
+
+    return bake
+
+
+BAKE, SHADE = pl.bake_far, pl.bake_ao
+
+
 def build(a, arts):
     m = materials(a)
     lid, screws = unit.lid(m), unit.screws(m, arts)
     body = unit.fascia(m, arts) + unit.front(m) + unit.base(m) + rear.rear(m, arts) + unit.fills(m, arts)
     parts, glass = mon.monitor(m, arts)
-    keys, mouse, cords = kbd.keyboard(m, arts), mou.mouse(m), cables(m)
-    for group in (lid, screws, body, parts, keys, mouse, cords):
+    keys, mouse, cords, rear_leads = kbd.keyboard(m, arts), mou.mouse(m), cables(m), leads(m)
+    pl.bake_far, pl.bake_ao = smooth_far(BAKE), light_ground(SHADE)
+    for group in (lid, screws, body, parts, keys, mouse, cords, rear_leads):
         cbm.swatch(group, arts["swatch"], m["plate"])
     place([*lid, *screws, *body], UNIT)
     place([*parts, glass], MON)
     place(keys, KEYS)
     place(mouse, MOUSE)
     ux, uy, uz = UNIT
+    if "--case" in sys.argv:  # the picture rides with the monitor
+        glass["group"], glass["order"], glass["deg"] = "monitor", 1, 0.0
+        glass["axis"], glass["move"] = panels.gl((1, 0, 0)), panels.gl((0, 0, LIFT), 0.001)
     return {
-        "groups": {"system": body, "monitor": parts, "keyboard": keys, "mouse": mouse, "cables": cords},
+        "groups": {"system": body, "monitor": [], "keyboard": keys, "mouse": mouse, "cables": cords},
         "glass": glass, "ground": paint(m["cream"]), "far": lambda: far_solids(m), "noao": (),
         "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "keyboard": (2048, 1024), "mouse": (512, 512), "cables": (512, 512)},
         "planar": {"keyboard": ("key", "keydark", "keyred")},
         "panels": {
-            "panel_screws": {"of": "system", "parts": screws, "pivot": (0, uy + unit.D, uz + 90), "move": (0, 40, 40), "order": 1},
-            "panel_lid": {"of": "system", "parts": lid, "pivot": (0, uy + 240, uz + 60), "move": (0, 0, 260), "order": 2},
+            "panel_leads": {"of": "cables", "parts": rear_leads, "pivot": (0, uy + unit.D, uz + 40), "move": (0, 250, 0), "order": 1},
+            "panel_monitor": {"of": "monitor", "parts": parts, "pivot": (0, 0, 0), "move": (0, 0, LIFT), "order": 1},
+            "panel_screws": {"of": "system", "parts": screws, "pivot": (0, uy + unit.D, uz + 90), "move": (0, 40, 40), "order": 2},
+            "panel_lid": {"of": "system", "parts": lid, "pivot": (0, uy + 240, uz + 60), "move": (0, 0, 260), "order": 3},
         },
         "bays": {"system": ((ux - 170, uy + 76, uz + 4), (ux + 170, uy + 384, uz + 92))},
     }  # fmt: skip

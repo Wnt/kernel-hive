@@ -60,7 +60,7 @@ def mouse(m):
         p = [(-7.9, -0.3), (-7.9, 1.0), (-7.5, 1.5), (3.0, 1.9), (7.5, 1.1), (7.9, 0.7), (7.9, -0.3)]
         out.append(lay(geo.prism("mbtn", p, "x", x - 6.75, x + 6.75, m["mbutton"], 0.35, 1), 74.5))
     x, y, z = CORD
-    out.append(ports.grip("mrelief", ports.relief(8.6, y - 1, y + 17, 6, 5.8), m["cord"], x, z))
+    out.append(ports.grip("mrelief", ports.relief(8.6, y - 1, y + 17, 4, 5.8), m["cord"], x, z))
     return out
 
 

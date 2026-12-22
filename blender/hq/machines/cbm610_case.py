@@ -17,6 +17,7 @@ PANEL = 159.4  # rear face of the connector panel
 TOP, BAND = 72.0, 80.0  # upper shell's ledge, lower edge of the hood
 FEET = 5.5
 WALL = 2.5
+GAP = 1.0  # the parting line
 SLOPE = 16.13  # keyboard deck, degrees
 DECK0 = (-23.7, 67.6)  # y, z of the rear edge of the F key opening
 SLOT = 6.25  # pitch of the top slots
@@ -55,30 +56,52 @@ def bow(x, w, y):
 
 
 def seam(y):
-    return 13.0 + max(0.0, y + 190) * 16 / 360
+    return 11.4 + max(0.0, y + 190) * 17 / 360
 
 
-def stations(y0, y1):
+def ledge(y):
+    """Height of the shell's top: the keyboard deck, rounded over into the ledge round the dark band."""
+    yc, h = DECK0[0] + (TOP - DECK0[1]) / math.tan(math.radians(SLOPE)), 9.0
+    e = max(0.0, h - abs(y - yc))
+    return min(deck(y), TOP) - e * e * math.tan(math.radians(SLOPE)) / (4 * h)
+
+
+def swell(y):
+    """0 beside the hood, where the ledge has a small edge, to 1 along the deck, where the flank rolls over in one wide curve."""
+    t = min(1.0, max(0.0, (26 - y) / 84))
+    return t * t * (3 - 2 * t)
+
+
+def stations(y0, y1, coarse=False):
     f = [0, 0.6, 1.8, 3.8, 6.5, 10, 15, 21]
     b = [22, 13, 9, 6, 3.5, 1.6, 0.5, 0]
-    mid = [-170, -163, -140, -125, -100, -75, -50, -25, -8.5, 0, 25, 50, 75, 100, 122, 140]
+    mid = [-170, -163, -140, -125, -100, -75, -58, -44, -32, -22, -14, -7.5, -1, 6, 14, 26, 50, 75, 100, 122, 140]
+    if coarse:
+        f, b = [0, 2, 6.5, 14], [14, 5, 1, 0]
+        mid = [-163, -140, -100, -50, -8.5, 26, 75, 122, 140]
     return [y0 + q for q in f] + [y for y in mid if y0 + 22 < y < y1 - 23] + [y1 - q for q in b]
 
 
 def section(y, w, z0, d, over=0.0):
     """Half contour of the upper shell at y from the parting line up to the middle of its top."""
     h = d - z0
-    flat = y > -8
-    rz = 3.0 if flat else min(12.0, h * 0.75)
-    rx = 3.2 if flat else 24.0
+    q = swell(y)
+    front = min(1.0, max(0.0, (-130 - y) / 60))  # tighter towards the front corners
+    rz = min(3.0 + 13 * q, h * (0.8 + 0.08 * front))
+    rx = 3.2 + (25 - 15 * front) * q
     pts = [(w, z0 - over)]
-    for i in range(6):
-        z = z0 + (h - rz) * i / 5
-        pts.append((w - 10.5 * max(0.0, (z - 20) / 52) ** 1.5, z))
+    tilt = lambda z: 10.5 * max(0.0, (z - 20) / 52) ** 1.5  # noqa: E731 - how far the flank leans in
+    for i in range(5):
+        z = z0 + (h - rz) * i / 4
+        pts.append((w - tilt(z) + tilt(z0), z))
+    # one bow, tangent to the leaning flank below and to the level top: no edge where it starts
     x1, z1 = pts[-1]
-    for i in range(1, 7):
-        t = math.pi / 2 * i / 6
-        pts.append((x1 - rx * (1 - math.cos(t)), z1 + rz * math.sin(t)))
+    lean = 10.5 * 1.5 / 52 * math.sqrt(max(0.0, (z1 - 20) / 52))
+    for i in range(1, 8):
+        t = i / 7
+        t = t * (1.25 - 0.25 * t) if t < 1 else 1.0
+        k = 2 * t * (1 - t)
+        pts.append((x1 - k * lean * rz - t * t * rx, z1 + (k + t * t) * rz))
     return pts
 
 
@@ -108,13 +131,13 @@ def loops(rows, mids=True):
 def upper_body(mat, wall=0.0):
     y0, y1 = FRONT + wall, REAR - wall * 8.8  # the wings beside the panel are left solid
     rows = []
-    for y in stations(y0, y1):
+    for y in stations(y0, y1, bool(wall)):
         w = half(y) - corner(y, y0, y1) - wall
-        nose = y0 + 13
-        d = min(deck(y), TOP) - wall
+        nose = y0 + 9
+        d = ledge(y) - wall
         z0 = seam(y)
         if y < nose:
-            d = z0 + 1.6 + (d - z0 - 1.6) * math.sqrt(max(0.0, 1 - ((nose - y) / 13) ** 2))
+            d = z0 + 2.2 + (d - z0 - 2.2) * math.sqrt(max(0.0, 1 - ((nose - y) / 9) ** 2))
         if y > y1 - 3:
             d -= 3 - math.sqrt(max(0.0, 9 - (y - y1 + 3) ** 2))
         rows.append((y, section(y, w, z0, max(d, z0 + 1.2), 7.0 if wall else 0.0), w))
@@ -125,20 +148,21 @@ def tray_body(mat, wall=0.0):
     """Lower shell: flat floor, a groove along both sides, then the round flank up to the parting line."""
     y0, y1 = FRONT + wall * 4.4, REAR - wall * 8.8
     rows = []
-    for y in stations(y0, y1):
+    for y in stations(y0, y1, bool(wall)):
         cut = corner(y, y0, y1)
-        w, z1 = half(y) - cut - wall, seam(y) - 0.8
-        floor = 0.0 if y > -140 else min(5.4, (-140 - y) * 5.4 / 23)
-        sk = max(z1 - 15, floor + 2.2)
-        end = min(1.0, (y - y0) / 10)
-        if y < y0 + 10 and not wall:
+        w, z1 = half(y) - cut - wall, seam(y) - GAP
+        floor = 0.0 if y > -140 else min(4.2, (-140 - y) * 4.2 / 23)
+        sk = max(z1 - 15, 4.4)
+        rx = 11 - 5 * min(1.0, max(0.0, (-100 - y) / 60))
+        end = min(1.0, (y - y0) / 7)
+        if y < y0 + 7 and not wall:
             r = math.sqrt(max(0.0, 1 - (1 - end) ** 2))
-            floor, sk = [z1 - 1.5 - (z1 - 1.5 - q) * r for q in (floor, sk)]
-        xb = min(207 - 7 * max(0.0, (y - 20) / 140) ** 1.6, w - 12, 200 - max(0.0, y - 150) * 0.38)
+            floor, sk = [z1 - 4 - (z1 - 4 - q) * r for q in (floor, sk)]
+        xb = min(207 - 7 * max(0.0, (y - 20) / 140) ** 1.6, w - rx - 2.4, 200 - max(0.0, y - 150) * 0.38)
         pts = [(w, z1 + (7 if wall else 0)), (w, z1)]
         for i in range(1, 7):
             t = math.pi / 2 * i / 6
-            pts.append((w - 13 * (1 - math.cos(t)), z1 - (z1 - sk) * math.sin(t)))
+            pts.append((w - rx * (1 - math.cos(t) ** 0.75), z1 - (z1 - sk) * math.sin(t)))
         pts += [(xb + 1.4, sk + 0.02), (xb, floor + (sk - floor) * 0.45), (xb - 1.2, floor)]
         if wall:
             pts = [(w, z1 + 9), (w, z1 - 1.0), (w - 5, sk + wall + 1.5), (w - 13, sk + wall), (xb - 3, sk + wall), (xb - 3.6, floor + wall)]
@@ -278,7 +302,7 @@ def shells(m):
     pts = [(-183, -20), (183, -20), *[(183 - 6 + 6 * math.cos(a), 56.5 + 6 * math.sin(a)) for a in [math.pi / 2 * i / 5 for i in range(6)]],
            *[(-183 + 6 - 6 * math.sin(a), 56.5 + 6 * math.cos(a)) for a in [math.pi / 2 * i / 5 for i in range(6)]]]  # fmt: skip
     geo.cut(top, [geo.prism("t", pts, "y", 150, 200, None)])
-    tray = tray_body(m["case"])
+    tray = tray_body(m["tray"])
     geo.cut(tray, [tray_body(None, WALL)])
     geo.cut(tray, [geo.box("t", (366, 40, 60), (0, PANEL + 20.2, -20), None, 0)])
     geo.cut(tray, [geo.box("t", (378.4, 16.6, 62), (0, PANEL - 6.5, -21), None, 0)])
@@ -290,17 +314,20 @@ def shells(m):
 
 
 def seam_strip(m):
-    """Dark strip behind the parting line, so that the gap reads as a groove."""
-    side = [(half(y) - corner(y, FRONT, REAR) - 1.4, y) for y in (FRONT + 0.6, FRONT + 6.5, -188, -170, -125, -50, 25, 100, 150, 163)]
-    side[0] = (side[1][0] - 12, FRONT + 1.6)
-    pts = [(-x, y) for x, y in reversed(side)] + [(x, FRONT + 1.6) for x in (-100, 0, 100)] + side
-    row = lambda dz: [Vector((x, y + bow(x, half(y), y) + (4.4 if y < -202 else 1.4 if y < -198 else 0), seam(y) + dz)) for x, y in pts]  # noqa: E731
-    lo, hi = row(-1.7), row(0.9)
-    mid = Vector((0, 60, 20))
+    """Dark strip in the parting line, 0.35 mm behind both shells, so that it reads as a line from above too."""
+    q = 0.35
+    side = []
+    for y in stations(FRONT, REAR):
+        w = half(y) - corner(y, FRONT, REAR)
+        side.append(Vector((w - q, min(max(y, FRONT + q), REAR - q) + bow(1, 1, y), seam(y))))
+    a, b = side[0], side[-1]
+    left = [Vector((-p.x, p.y, p.z)) for p in reversed(side)]
+    front = [Vector((x, FRONT + q + 7 * (x / a.x) ** 2, a.z)) for x in (-a.x / 2, 0, a.x / 2)]
+    pts = [Vector((-184, b.y, b.z)), *left, *front, *side, Vector((184, b.y, b.z))]
     out = []
-    for i in range(len(pts) - 1):
-        f = [lo[i], lo[i + 1], hi[i + 1], hi[i]]
-        out.append(geo.face("seamline", f, (f[0] + f[1]) / 2 - mid, m["void"]))
+    for p, r in zip(pts, pts[1:], strict=False):
+        lo, hi = Vector((0, 0, -GAP - 0.3)), Vector((0, 0, 0.3))
+        out.append(geo.face("seamline", [p + lo, r + lo, r + hi, p + hi], Vector((r.y - p.y, p.x - r.x, 0)), m["void"]))
     return out
 
 
@@ -309,7 +336,7 @@ def underside(m):
     for x, y in ((181, 130), (-181, 130), (184.5, -132), (-184.5, -132)):
         ring = lambda r, z, x=x, y=y: [Vector((x + r * math.cos(math.tau * i / 24), y + r * math.sin(math.tau * i / 24), z)) for i in range(24)]  # noqa: E731
         o.append(geo.loft("foot", [ring(10.6, 0.2), ring(10.6, -4.3), ring(9.4, -FEET)], m["rubber"]))
-    for x, y, z in ((195, -172, 4.4), (-195, -172, 4.4), (0, -179, 4.8), (150, 151, -1.0), (-50, 151, -1.0), (-150, 151, -1.0)):
+    for x, y, z in ((195, -172, 3.6), (-195, -172, 3.6), (0, -179, 3.8), (150, 151, -1.0), (-50, 151, -1.0), (-150, 151, -1.0)):
         o += screw(m, (x, y, z), "-z", 3.9 if z > 0 else 2.6)
     return o
 
@@ -332,7 +359,7 @@ def far(m):
     rows = []
     for y in (-205, -201, -188, -100, -8, 40, 140, 170, 178):
         w = half(y) - corner(y, FRONT, REAR)
-        d = min(deck(max(y, -196)), TOP) if y > -204 else 15.5
+        d = min(deck(max(y, -196)), TOP) if y > -204 else 14.5
         rows.append((y, [(w - 14, 0.5 if y > -190 else 6), (w, seam(y)), (w - 4, seam(y) + (d - seam(y)) * 0.7), (w - 13, d)], w))
     out = [geo.loft("f", loops(rows, False), k)]
 
@@ -340,5 +367,5 @@ def far(m):
         y0, y1 = 1.6 + i[1], 174 - i[2]
         return [Vector((x, y, z)) for x, y in ((-198 + i[0], y0), (198 - i[0], y0), (213 - i[0], y0 + 14), (206 - i[0], y1 - 14), (194 - i[0], y1), (-194 + i[0], y1), (-206 + i[0], y1 - 14), (-213 + i[0], y0 + 14))]
 
-    out.append(geo.loft("f", [ring((2, 0, 2), 72), ring((0, 0, 0), 80), ring((7, 10, 5), 91.5), ring((17, 40, 24), 98)], k, False))
+    out.append(geo.loft("f", [ring((2, 0, 2), 72), ring((0, 0, 0), 80), ring((2, 2.4, 0.8), 85.2), ring((8.5, 13.4, 7), 93.2), ring((17, 40, 24), 98)], k, False))
     return out
