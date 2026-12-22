@@ -512,7 +512,7 @@
  },
  "page": {
   "maker_year": "Siemens, 2010 (the date of its manual)",
-  "intro": "A small industrial computer with no fan, built to run a machine day and night from inside a control cabinet.",
+  "intro": "A small industrial computer with no fan, built to run a machine day and night from inside a control cabinet. The HP L1950g monitor beside it is a stand-in of the period: the box has no screen of its own.",
   "dims": [
    [
     "Computer",
@@ -547,14 +547,14 @@
    [
     "Overview",
     [
-     0.199,
-     0.3384,
-     0.3965
+     0.155,
+     0.752,
+     1.475
     ],
     [
-     0.0,
-     0.0264,
-     0.0065
+     -0.268,
+     0.176,
+     -0.062
     ]
    ],
    [
@@ -662,5 +662,17 @@
     ]
    ]
   ]
- }
+ },
+ "with": [
+  {
+   "model": "mon_l1950g",
+   "pos": [
+    -0.432,
+    0,
+    -0.06
+   ],
+   "rotY": 0.2,
+   "screen": true
+  }
+ ]
 }
