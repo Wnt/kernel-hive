@@ -137,8 +137,8 @@
       "what": "Iris patches for the SGI Indy R4400 station (indyr4400) \u2014 the three host-native planes upstream has no equivalent of",
       "branches": [
         {
-          "name": "kh-native",
-          "what": "IFB1 shm frame publisher on the no-window branch, a mamectl/1 input listener, and the snapshot stack exposed as reset verbs \u2014 plus a dated-nightly toolchain pin",
+          "name": "kh-native-2612",
+          "what": "IFB1 shm frame publisher on the no-window branch, a mamectl/1 input listener, and the snapshot stack exposed as reset verbs, a FIFO audio sink, HAL2 state in snapshots, an idle-park fix for the IP22 idle loop \u2014 plus a dated-nightly toolchain pin",
           "pinnedBy": [
             "scripts/build-guests/emulators/build-iris-native.sh"
           ],

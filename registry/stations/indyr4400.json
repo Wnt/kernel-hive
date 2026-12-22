@@ -41,7 +41,7 @@
       "exec_key": null,
       "console": "x11",
       "udp_port": 54136,
-      "notes": "HOST-NATIVE since the 2026-09 de-bridging (docs/lab/IRIS-DEBRIDGE-LEDGER.md): the museum's fork of Iris runs on the host inside a systemd-nspawn container -- no captured Debian, no QEMU, no QMP, no X server, no window. Frames IFB1 shm, input mamectl/1, audio off. `labctl exec` has no ssh channel here: the bridge era's port 5839 reached the Debian kiosk, not the emulated Indy, and the kiosk is gone. The machine's own exec is Iris's ci socket at /data/vms/streamhost/stations/indyr4400/run/iris-ci.sock (serial-send / wait-serial / serial-read). It carries ONLY the exec channel: the reset verbs ride the station's one mamectl/1 socket at run/ctl.sock, with the pointer and the keys. Iris's monitor console listens on IRIS_MONITOR_ADDR (127.0.0.1:18136 here; upstream hardcodes 8888) inside the container's private netns: reach it with `nsenter -t $(cat /data/vms/streamhost/stations/indyr4400/mame.pid) -n`, never from the host directly. Pointer is ABSOLUTE through a closed loop against Iris's VC2 hardware-cursor registers -- the mechanism the MAME `irix` sibling already runs against this same IRIX 6.5 X server. See docs/guests/indyr4400.md."
+      "notes": "HOST-NATIVE since the 2026-09 de-bridging (docs/lab/IRIS-DEBRIDGE-LEDGER.md): the museum's fork of Iris runs on the host inside a systemd-nspawn container -- no captured Debian, no QEMU, no QMP, no X server, no window. Frames IFB1 shm, input mamectl/1, audio FIFO. `labctl exec` has no ssh channel here: the bridge era's port 5839 reached the Debian kiosk, not the emulated Indy, and the kiosk is gone. The machine's own exec is Iris's ci socket at /data/vms/streamhost/stations/indyr4400/run/iris-ci.sock (serial-send / wait-serial / serial-read). It carries ONLY the exec channel: the reset verbs ride the station's one mamectl/1 socket at run/ctl.sock, with the pointer and the keys. Iris's monitor console listens on IRIS_MONITOR_ADDR (127.0.0.1:18136 here; upstream hardcodes 8888) inside the container's private netns: reach it with `nsenter -t $(cat /data/vms/streamhost/stations/indyr4400/mame.pid) -n`, never from the host directly. Pointer is ABSOLUTE through a closed loop against Iris's VC2 hardware-cursor registers -- the mechanism the MAME `irix` sibling already runs against this same IRIX 6.5 X server. See docs/guests/indyr4400.md."
     }
   },
   "render": {
@@ -56,8 +56,8 @@
   "stream": {
     "transport": "streamhost",
     "udpPort": 54136,
-    "fps": 30,
-    "audio": false,
+    "fps": 60,
+    "audio": true,
     "touch": false,
     "pointer": {
       "transport": "abs",
@@ -85,11 +85,11 @@
       "SH_X11_CMD_FILE": "/data/vms/streamhost/stations/indyr4400/indyr4400_cmd",
       "SH_SHM_PATH": "/data/vms/streamhost/stations/indyr4400/run/fb.shm",
       "SH_PORT": "54136",
-      "SH_FPS": "30",
+      "SH_FPS": "60",
       "SH_HOST_IP": "192.0.2.10",
       "SH_ADVERTISE_HOST": "192.0.2.10",
       "SH_INPUT_BACKEND": "mamesock",
-      "SH_AUDIO": "off",
+      "SH_AUDIO": "on",
       "SH_AUDIO_BITRATE": "96000",
       "SH_HASH_FILE": "/data/vms/streamhost/stations/indyr4400/cert_hash_b64.txt",
       "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/indyr4400/signaling.json",
@@ -120,9 +120,9 @@
         "--input-backend",
         "mamesock",
         "--audio",
-        "off",
+        "on",
         "--fps",
-        "30",
+        "60",
         "--x11-runtime-file",
         "$T/indyr4400/x11-runtime.sh",
         "--aux-file",
@@ -178,12 +178,12 @@
       "File System Navigator"
     ],
     "blurb": "The other Indy. SGI sold the 1993 pizza-box in several MIPS grades, and this is the R4400 \u2014 the faster, larger-cache sibling of the R4600 next to it in the hall, and the chip SGI put in the Indigo\u00b2 and the Challenge servers. Same blue case, same 24-bit XL graphics, same IRIX 6.5 \u2014 a different processor inside, and the reason the two sit side by side.",
-    "notes": "Live streamhost station, HOST-NATIVE since the 2026-09 de-bridging (rule 13). Iris (github.com/techomancer/iris, BSD-3; the museum runs a fork), a userspace Rust SGI Indy emulator, runs directly on the host inside a systemd-nspawn container and publishes its own framebuffer and input planes -- there is no captured Debian kiosk, no QEMU, no X server and no window left in the path. It was a bridge until then, and the conversion is why: one pointer move took 361 ms to reach the framebuffer through QEMU PS/2 -> guest X -> winit -> llvmpipe -> dbus, against 68 ms for the host-native MAME `irix` sibling. The DELIBERATE pair to that station: same museum machine, different silicon (R4400 vs R4600) and a different emulator. Pointer is absolute through a closed loop on Iris's VC2 hardware-cursor registers; audio and networking are still off. archetype beige-tower-crt. See docs/guests/indyr4400.md."
+    "notes": "Live streamhost station, HOST-NATIVE since the 2026-09 de-bridging (rule 13). Iris (github.com/techomancer/iris, BSD-3; the museum runs a fork), a userspace Rust SGI Indy emulator, runs directly on the host inside a systemd-nspawn container and publishes its own framebuffer and input planes -- there is no captured Debian kiosk, no QEMU, no X server and no window left in the path. It was a bridge until then, and the conversion is why: one pointer move took 361 ms to reach the framebuffer through QEMU PS/2 -> guest X -> winit -> llvmpipe -> dbus, against 68 ms for the host-native MAME `irix` sibling. The DELIBERATE pair to that station: same museum machine, different silicon (R4400 vs R4600) and a different emulator. Pointer is absolute through a closed loop on Iris's VC2 hardware-cursor registers; sound comes from the emulated HAL2 over a named pipe; networking is still off. archetype beige-tower-crt. See docs/guests/indyr4400.md."
   },
   "emulator": {
     "family": "Iris",
-    "version": "fork Wnt/iris, branch kh-native @ 8cbb689 (upstream base techomancer/iris@0540991)",
-    "source": "scripts/build-guests/emulators/build-iris-native.sh (features lightning,rex-jit,chd \u2014 jitv2 is DELIBERATELY OFF: it miscompiles 4Dwm and fm into SIGSEGV, which is what kept the desktop's icon column off the cold boot, see docs/guests/indyr4400.md Known gaps; toolchain nightly-2026-08-02 pinned on the fork); scripts/build-guests/tiles/indyr4400.sh stages it beside the container rootfs",
+    "version": "fork Wnt/iris, branch kh-native-2612 @ 8f2f81a9 (upstream base techomancer/iris@9c3e10b4)",
+    "source": "scripts/build-guests/emulators/build-iris-native.sh (features lightning,jitv2,gpujit,idle-pause: CPU and graphics JIT on, the CPU thread parks while IRIX idles; toolchain nightly-2026-12-21 pinned on the fork); scripts/build-guests/tiles/indyr4400.sh stages it beside the container rootfs",
     "driver": "SGI Indy R4400"
   },
   "ui": "desktop",
@@ -195,7 +195,7 @@
     "snapshot": null,
     "mouse": "verified",
     "keyboard": "verified",
-    "fixture": "SGI Indy (MIPS R4400, 256 MB, XL 24-bit) IRIX 6.5.22 on the Indigo Magic Desktop (4Dwm, demos session) in the museum's fork of Iris, HOST-NATIVE at 1280x1024: no kiosk, no QEMU, no X server, no window. The scene is the Toolchest docked upper-left and the camera / Start.Demos / buttonfly / buttonflyAudio / fsn / demos / dumpster / Welcome_to_SGI icon column down the right edge over the textured background, nothing else open. Reset is an in-process restore of the IRIS_STATE snapshot over the station's one mamectl/1 socket (LOADST golden, measured 0.31-1.3 s), with a cold boot as the loud bounded fallback after two launches that restore and never ack. Converted from the QEMU bridge on 2026-09-10; the bridge's loadvm-golden checkpoint is retired with the kiosk that held it. mouse/keyboard verified 2026-09-10 from a real Chrome against the public gallery: 5/5 pointer targets within 1 px judged by the guest's own VC2 cursor, a Toolchest menu opened and drag-navigated, `uname -aRs` typed with no dropped characters, and the SPA's own 'Restore to golden snapshot' bringing the scene back with the pointer live 1 px from target."
+    "fixture": "SGI Indy (MIPS R4400, 256 MB, XL 24-bit) IRIX 6.5.22 on the Indigo Magic Desktop (4Dwm, demos session) in the museum's fork of Iris, HOST-NATIVE at 1280x1024: no kiosk, no QEMU, no X server, no window. The scene is the Toolchest docked upper-left and the microphone / camera / Start.Demos / buttonfly / buttonflyAudio / fsn / demos / dumpster / Welcome_to_SGI icon column down the right edge over the textured background, nothing else open. Reset is an in-process restore of the IRIS_STATE snapshot over the station's one mamectl/1 socket (LOADST golden, measured 0.7-1.5 s), with a cold boot as the loud bounded fallback after two launches that restore and never ack. Converted from the QEMU bridge on 2026-09-10; the bridge's loadvm-golden checkpoint is retired with the kiosk that held it. mouse/keyboard verified 2026-09-10 from a real Chrome against the public gallery: 5/5 pointer targets within 1 px judged by the guest's own VC2 cursor, a Toolchest menu opened and drag-navigated, `uname -aRs` typed with no dropped characters, and the SPA's own 'Restore to golden snapshot' bringing the scene back with the pointer live 1 px from target."
   },
   "migrationExceptions": []
 }

@@ -25,8 +25,8 @@
 #          frames  IRIS_SHM_PATH  -> SH_CAPTURE=shm  (IFB1, the producer's own
 #                  dirty rect, hence SH_SHM_DAMAGE=0)
 #          input   IRIS_CTL_SOCK  -> SH_INPUT_BACKEND=mamesock (mamectl/1)
-#          audio   off (IRIX HAL2 through Iris is unexercised; docs/lab/
-#                  IRIS-DEBRIDGE-BRIEF.md §5 Q4)
+#          audio   SH_AUDIO_FIFO  -> SH_AUDIO_SOURCE=fifo (HAL2 codec A, 48 kHz
+#                  s16le stereo; Iris drops what nobody reads and never blocks)
 #        Requires the fork (github.com/Wnt/iris) — stock Iris installs no
 #        Renderer on its no-window branch and publishes a black frame.
 #
@@ -136,6 +136,9 @@ X11DIR="$BASE/x11"
 STATE_DIR="$BASE/state"
 SHM="${SH_SHM_PATH:-$RUN/fb.shm}"
 CTL="${SH_MAMECTL_SOCK:-$RUN/ctl.sock}"
+# In run/ with the mapping and the sockets: that directory is already bound
+# read-write at its host path, and the read-only skeleton needs no mount point.
+AFIFO="${SH_AUDIO_FIFO:-$RUN/audio.fifo}"
 # The monitor console binds a HARDCODED 127.0.0.1:8888 upstream, which is a
 # process-wide singleton: a rig beside the station silently loses it. Inside
 # --private-network this is the container's own loopback, so the port is
@@ -257,6 +260,7 @@ fi
 # socket can never be mistaken for a live one.
 rm -rf "$WORK" "$RUN" "$X11DIR"
 mkdir -p "$WORK/tmp" "$RUN" "$X11DIR" "$STATE_DIR"
+mkfifo -m 660 "$AFIFO"
 ln -sfn "$DISK" "$WORK/disk.raw"
 # /work/saves -> the persistent state dir. Dangling from the host's point of
 # view (the target is a container path) and correct from inside, the same shape
@@ -267,10 +271,18 @@ cat >"$WORK/iris.toml" <<TOML
 # launcher, not this file. disk.raw is a SYMLINK to the read-only asset and
 # overlay = true keeps every guest write in /work/disk.raw.overlay.
 headless = false
-no_audio = true
 scale    = 1
 banks    = $BANKS
 nvram    = "/work/nvram.bin"
+monitor_port = ${MONITOR##*:}
+
+# The backend is Iris's file: sink, which plays bare samples into a FIFO. HAL2
+# has to be PRESENT for the golden to restore: IRIX builds its kernel for the
+# hardware it finds, and the golden's kernel carries the a2 audio driver.
+[[devices]]
+type    = "audio"
+at      = "audio"
+backend = "file:$AFIFO"
 
 [scsi.1]
 path    = "/work/disk.raw"
@@ -413,7 +425,7 @@ else
   [ -n "$XV" ] && echo "$XV" >"$XPIDFILE"
 fi
 
-say "pid=$IPID nspawn=$(cat "$NPIDFILE") uidbase=$UIDBASE capture=$CAPTURE geom=$GEOM ptr=$PTR_MODE state=${STATE:-<none: COLD BOOT, ~7 min through PROM + IRIX autoconfig — the exhibit is degraded until it reaches the login>}"
+say "pid=$IPID nspawn=$(cat "$NPIDFILE") uidbase=$UIDBASE capture=$CAPTURE audio=$AFIFO geom=$GEOM ptr=$PTR_MODE state=${STATE:-<none: COLD BOOT, ~7 min through PROM + IRIX autoconfig — the exhibit is degraded until it reaches the login>}"
 
 # A restore that produced a frame has still not proven the guest SERVICES its
 # queue — a restored MIPS with a dead i8042 repaints happily and takes no input
@@ -423,8 +435,8 @@ if [ -n "$STATE" ]; then kh_reset_confirm 180; fi
 
 # --- standby: freeze once the scene has settled. The daemon owns the steady
 # state through SH_IDLE_PAUSE_PIDFILE and SIGCONTs on the first session; without
-# a pidfile it cannot freeze a non-QEMU station at all and Iris — the most
-# expensive emulator in the lineup, ~320-360 % CPU — burns cores forever.
+# a pidfile it cannot freeze a non-QEMU station at all and Iris goes on spending
+# about a third of a core (more while the JIT warms up) on a desktop nobody sees.
 if [ -n "${SH_IDLE_PAUSE_PIDFILE:-}" ] && [ "${SH_IDLE_PAUSE_SECS:-60}" != 0 ]; then
   (
     sleep "${IRIS_STANDBY_DELAY_S:-120}"
