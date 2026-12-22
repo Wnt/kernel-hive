@@ -18,7 +18,7 @@ SWATCH = {"void": (7, 7, 8), "black": (24, 24, 26), "socket": (34, 34, 37), "rub
           "led": (196, 28, 40), "red": (120, 22, 24), "umber": (19, 16, 15)}  # fmt: skip
 
 # what lies deep in the sockets: matt, and left out of the baked shade, which swallowed it
-INLAY = {"pit": (4, 4, 5), "shell": (21, 21, 23), "insert": (72, 72, 76), "bright": (142, 139, 130)}
+INLAY = {"pit": (4, 4, 5), "shell": (21, 21, 23), "insert": (72, 72, 76), "bright": (142, 139, 130), "cone": (177, 170, 150)}
 
 
 def ink(s, font, cap, color, k, width=None, fat=0.0):

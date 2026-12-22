@@ -48,12 +48,15 @@ def materials(a):
         "mclear": pro.clear_material(a, far=(0.03, 0.03, 0.035), name="mclear"),
         "prokey": pro.key_material(a),
         "screen": pl.material("screen", "#17191b", 0.1),
+        "pit": pl.material("pit", "#0c0d0f", 0.95),  # inside the mains inlet: dull, so that no light glares in it
+        "bright": pl.material("bright", "#c9cdcf", 0.3),
         "tube": pl.material("tube", "#1b1d1f", 0.12),
     }
     for n, c in (ga.SWATCH | pro.SWATCH | sd.SWATCH).items():  # all end up in `sheet`, see cbm.swatch
         if n not in m:
             m[n] = pl.material(n, c, 0.4)
     m["latchc"] = m["rim"]
+    m["bright"]["noao"] = 1  # small silver screws in deep recesses would bake black
     m["print"] = m["sheet"]
     return m
 
@@ -64,13 +67,13 @@ def steelwork(m, arts):
     out = [geo.prism("c_wall", wall, "x", -89, -88, m["steel"])]
     out.append(geo.box("c_front", (176, 1.0, 252), (0, -180, 90), m["steel"], 0))
     out.append(geo.box("c_top", (160, 280, 1.0), (0, 0, 386), m["steel"], 0))
-    ys = [-158, -120, -60, 0, 60, 120, 158]
+    ys = [-150, -120, -60, 0, 60, 120, 150]
 
     def half(y):
         return sh.side_x(sh.MID - 37, y) - 4.5
 
     out.append(geo.prism("c_floor", [(half(y), y) for y in ys] + [(-half(y), y) for y in reversed(ys)], "z", 38.0, 39.0, m["steel"]))
-    out.append(geo.wrap_decal("c_under", lambda u, v: geo.Vector((2 * u * half(316 * v), -316 * v, 37.4)), m["sheet"], arts["under"][0], 1, 6))
+    out.append(geo.wrap_decal("c_under", lambda u, v: geo.Vector((2 * u * half(300 * v), -300 * v, 37.4)), m["sheet"], arts["under"][0], 1, 6))
     for z in (52, 372):
         out.append(geo.box("c_rail", (8, 270, 12), (84, 0, z), m["steel"], 0.8, 1))
     return out
@@ -87,15 +90,18 @@ def door_lining(m):
 def tower(m, arts):
     """(parts that stay, parts of the door)"""
     body = [sh.blue("front", "end", -1, m["blue"]), sh.blue("lid", "lid", 1, m["blue"])]
-    body += [sh.blue("foot", "lid", -1, m["blue"], -1, -0.8), sh.blue("foot", "lid", -1, m["blue"], 0.8, 1)]
+    body += [sh.blue("foot", "lid", -1, m["blue"], -1, -0.71), sh.blue("foot", "lid", -1, m["blue"], 0.71, 1)]
     fixed, door = rear.face(m)
-    body.append(fixed)
+    body += fixed
+    sh.gut(body[0], lambda p: abs(p.x) < 85 and 113 < p.z < 316)  # behind the front insert
+    sh.gut(body[1], lambda p: abs(p.x) < 79 and abs(p.y) < 138 and p.z < sh.MID + sh.face("lid", p.x, p.y) - 1.6)
     body += front.front(m, arts) + rear.fixed_face(m, arts) + steelwork(m, arts)
     body += sh.side_panel(m, arts, -1, False)
     for sy in (-1, 1):
         for sz in (-1, 1):
             body += sh.handle(m, sy, sz)
-            body += [sh.cheek(sx, sy, sz, m["blueb" if sy > 0 else "blue"]) for sx in (-1, 1)]
+            for sx in (-1, 1):
+                body += [fn(sx, sy, sz, m["blueb" if sy > 0 else "blue"]) for fn in (sh.cheek, sh.curtain)]
     door += sh.side_panel(m, arts, 1, True) + rear.port_plate(m, arts) + rear.slots(m, arts) + door_lining(m)
     return body, door
 
@@ -190,12 +196,16 @@ def build(a, arts):
     place([*parts, glass], MON)
     place(keys, KEYS)
     place(rat, MOUSE)
+    # the clear tray unwraps into one huge strip that squeezes everything else out of the keyboard's shade map; it takes no
+    # shade itself, so it goes with the caps, whose map is projected from above
+    caps = [o for o in keys if o.name.startswith(("caps", "k_clear"))]
+    keys = [o for o in keys if o not in caps]
     ux, uy = UNIT[:2]
     return {
-        "groups": {"system": body, "monitor": parts, "keyboard": keys, "mouse": rat, "cables": cords},
+        "groups": {"system": body, "monitor": parts, "keyboard": keys, "caps": caps, "mouse": rat, "cables": cords},
         "glass": glass, "ground": paint(m["blue"]), "far": lambda: far_solids(m), "noao": ("cables",), "under": 40,
-        "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "keyboard": (2048, 1024), "mouse": (512, 512)},
-        "planar": {"keyboard": ("prokey",)},
+        "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "keyboard": (1024, 1024), "caps": (2048, 1024), "mouse": (512, 512)},
+        "planar": {"caps": ("prokey",)},
         "panels": {"panel_door": {"of": "system", "parts": door, "pivot": (ux + 88, uy, 36), "axis": (0, 1, 0), "deg": 90, "order": 1}},
         "bays": {"system": ((ux - 84, uy - 160, 58), (ux + 76, uy + 148, 358))},
     }  # fmt: skip

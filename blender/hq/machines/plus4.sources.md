@@ -19,6 +19,7 @@ The rear and the rating plate follow one unit, 267855432066.
 | Wall thickness | 2.5 mm | none | ESTIMATE |
 | Keys (66 and space) | pitch 19.05 mm, tops 13.7 x 12.5 mm | 267855432066/01, /02; 267678352374/01 | SCALED; the pitch is the standard |
 | Key legends, front and top | text, place, colour | 267855432066/02; 267678352374/01 to /03 | SCALED |
+| Graphic symbols on the key fronts | 31 pairs, the set of `c128_symbols.py`, compared key by key; suits, disc and ring free of a box on this machine; script pi beside a line arrow | 267855432066/02; 128023601928/01 | SCALED; checker dots simplified |
 | Function keys | four, 33 x 5.5 mm, grey: F1/F4, F2/F5, F3/F6, HELP/F7 | 267855432066/01, /02 | SCALED; travel above the deck ESTIMATE |
 | Cursor keys | four arrows, tips 17 mm from the centre | 267855432066/01 | SCALED; height ESTIMATE |
 | Power light | red window 6.6 x 2.3 mm, front left | 267855432066/01; lit: 860184880762/12 | SCALED |

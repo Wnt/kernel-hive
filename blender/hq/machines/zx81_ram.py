@@ -53,7 +53,7 @@ def front(m, arts):
     p = [ob, geo.box("ramskirt", (W - 1.0, 2.0, FOOT + 2.0), (0, 8.0, 0.3), m["case"], 0)]
     p.append(geo.box("ramlip", (62.0, 6.4, 2.45), (4.0, -1.2, 0), m["case"], 0.5, 2))
     # connector: a block with one long mouth, 23 ways above and below, the key at the third
-    x0, y0, z0 = CX - 30.15, -15.7, 2.4
+    y0, z0 = -15.7, 2.4
     b = geo.box("edgeblock", (60.3, 19.7, 10.0), (CX, y0 + 9.85, z0), m["black"], 0.3, 1)
     first = CX - 11 * 2.54
     ways = [first + i * 2.54 for i in range(23) if i != 2]

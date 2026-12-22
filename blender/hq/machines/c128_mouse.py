@@ -95,7 +95,7 @@ def cables(m, c, mon, drv, mou, yaw):
     from machines import c1571
     from machines import commodore_1902 as c19
 
-    p, k = [], m["cable"]
+    p = []
     rear = c[1] + cc.REAR
     # serial bus: 6-pin DIN at both ends
     x, z = c[0] + cp.SERIAL[0], cp.SERIAL[1]

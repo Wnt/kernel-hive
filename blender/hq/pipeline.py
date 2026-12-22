@@ -72,6 +72,8 @@ def material(name, color, rough=0.6, metal=0.0, tex=None, grain=None, normal=0.3
         px = image(speck).pixels[:]
         mean = sum(px[0::4097]) / len(px[0::4097])
     m["flat"] = [c * mean for c in srgb(color)[:3]]
+    if tex and blend:
+        m["print"] = 1  # see-through ink on a surface of its own, just clear of the case
     if tex and not blend:
         m["sheet_tex"], m["sheet_flat"] = tex, m["flat"]  # tint_ground reads the sheet, unless the machine sets "flat"
 
@@ -631,6 +633,39 @@ def _face_out(highs, far):
     bm.free()
 
 
+def _without_prints(highs):
+    """Copies of the machine without its see-through prints, for the far version's shade: the rim of every print sheet would
+    show as a thin dark outline. Returns (objects, undo)."""
+    import bmesh
+
+    out, hidden = [], []
+    for ob in highs:
+        ink = {i for i, m in enumerate(ob.data.materials) if m.get("print") and not m.get("far")}
+        if not ink:
+            out.append(ob)
+            continue
+        o = ob.copy()
+        o.data = ob.data.copy()
+        bpy.context.collection.objects.link(o)
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in ink], context="FACES")
+        bm.to_mesh(o.data)
+        bm.free()
+        ob.hide_render = True
+        hidden.append((ob, o))
+        out.append(o)
+
+    def undo():
+        for ob, o in hidden:
+            me = o.data
+            bpy.data.objects.remove(o)
+            bpy.data.meshes.remove(me)
+            ob.hide_render = False
+
+    return out, undo
+
+
 def bake_far(highs, far, art_dir, size=1024):
     """Bake the finished machine's colour (x AO) onto its silhouette mesh, 1 material."""
     from pathlib import Path
@@ -655,13 +690,17 @@ def bake_far(highs, far, art_dir, size=1024):
         undo = _bake_target(far, img)
         sc.cycles.samples = samples
         bpy.ops.object.select_all(action="DESELECT")
-        for o in highs:
-            o.select_set(True)
+        plain, back = _without_prints(highs) if kind == "AO" else (highs, None)
+        for o in plain:
+            if o.data.polygons:
+                o.select_set(True)
         far.select_set(True)
         bpy.context.view_layer.objects.active = far
         kw = {"pass_filter": {"COLOR"}} if kind == "DIFFUSE" else {}
         bpy.ops.object.bake(type=kind, margin=4, uv_layer="ao", **kw)  # hidden prints would bake black here
         undo()
+        if back:
+            back()
         img.filepath_raw = str(Path(art_dir) / f"far_{kind}.png")
         img.file_format = "PNG"
         img.save()
