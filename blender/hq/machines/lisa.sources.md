@@ -63,3 +63,26 @@ SCALED = measured on a rectified photo against a MEASURED size.
 | Colours | case, keys, button as on the least yellowed units | B/06, C1, K caps, M1, V LlrTlbFl5dE, 7TOh_W6EUOc | sampled, then judged by eye |
 | Removal of front, back, card cage | see lisa.py | G p. 70-71, 91-92 | documented; distances ESTIMATE |
 | Removal of the top cover | lifted | not documented in G | ESTIMATE |
+
+## Insides (`lisa.open.glb`)
+
+Built by `lisa_inside.py` (parts, steps), `lisa_chassis.py`, `lisa_boards.py`, `lisa_layout.py` (tables), `lisa_board_art.py` and `lisa_inside_art.py`.
+**P** = Apple, Lisa 2 Illustrated Parts List, exploded drawings S2-2 and S2-4. **S** = seller photos of a bare chassis and loose parts (N 377595977874 and others,
+same rule: looked at and measured, never used as a texture).
+
+| Item | Modelled | Source | Kind |
+|---|---|---|---|
+| Steps 1-2, 4 | front panel, back panel, card cage | G p. 70-71, 91-92 | documented |
+| Steps 3, 5-7 | power supply, boards and disk drive slide out | V 7TOh_W6EUOc, _hxdz6c8bHg | seen; distances ESTIMATE |
+| Steps 8-11 | cover, side panels, tube, video board | P | order ESTIMATE |
+| Processor board 820-4009-B | 279 x 237 mm; chips, resistors, capacitors, solder points | S, V, rectified on the 2.54 mm pin pitch | SCALED; tracks between the points and date codes ESTIMATE |
+| System I/O board 820-4008-A | same outline; four batteries, crystals, choke, repair wires | S, V, rectified | SCALED; heights by eye |
+| Memory board 820-4010-A | 279 x 162 mm, stepped; 72 chips of 64 Kbit | V, rectified, a little skewed | SCALED to about 1.5 mm; both boards alike |
+| Motherboard | 366 x 112 mm, four card and three expansion connectors | S, V | SCALED; tracks ESTIMATE |
+| Card cage | black guides, rods, guard with coloured arrows | V; W sisus-korttihylly-irrallaan | SCALED by eye |
+| Levers | memory yellow, processor blue, I/O red, the other corner brown | V | colours seen, form by eye |
+| Chassis | wall, box for the tube's neck, slots, grids, partition | S from the rear, above and below | SCALED against the back opening, about 5 mm |
+| Power supply Apple 699-0189 | Datapower 15A0202, board with its parts, labels | W sisus-virtalahde, liittimet-takaa-virtaliitin-psu; V | SCALED; wires and small parts by eye |
+| Picture tube Clinton CE727M12C104GR | funnel, yoke, anode, labels | S from above and from the side | outline by eye; small print of the label shortened |
+| Video board | 88 x 186 mm; six trimmers, two 2200 uF capacitors | S from above only | large parts seen, the rest and their places ESTIMATE |
+| Disk drive and cage | Sony 3.5-inch drive, cage 805-4054 | V | SCALED against the slot; back of the drive ESTIMATE |

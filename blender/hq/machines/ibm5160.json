@@ -766,6 +766,14 @@
     "Serial port (DB-25), diskette adapter (DC-37), fixed-disk adapter and Color/Graphics Adapter (DE-9 and RCA). The first three are from one rear photo, the graphics card is from a photo of IBM's own card."
    ],
    [
+    "Inside",
+    "Tandon TM100-2 diskette drive, Seagate ST-412 fixed disk, 130 W Astec power supply and four adapters, as in photos of one opened machine. The place and marking of nearly every chip on the system board and the cards is measured from photos of each board."
+   ],
+   [
+    "Estimates inside",
+    "The tracks on the boards are drawn, not copied. The undersides of the boards and drives, the inside of the fixed disk below its discs, and the hidden parts of the cables are estimates."
+   ],
+   [
     "Left out",
     "The Mouse Systems M-1 mouse, as no photo of one was found, and the mains cords."
    ],
@@ -898,5 +906,61 @@
    "alt": "IBM Personal Computer XT with a 5153 colour display on a museum table",
    "cap": "Photo: Ethan Long, <a href=\"https://commons.wikimedia.org/wiki/File:IBM_Personal_Computer_XT_with_5153_Color_Monitor_(53998049768).jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/2.0\">CC BY-SA 2.0</a>."
   }
- }
+ },
+ "open": [
+  {
+   "unit": "ibm5160",
+   "name": "Computer",
+   "views": {
+    "0": [
+     [
+      -0.62,
+      0.66,
+      1.05
+     ],
+     [
+      0,
+      0.17,
+      -0.02
+     ]
+    ],
+    "1": [
+     [
+      -0.62,
+      0.66,
+      0.95
+     ],
+     [
+      0,
+      0.08,
+      -0.06
+     ]
+    ],
+    "4": [
+     [
+      -0.85,
+      0.95,
+      1.35
+     ],
+     [
+      0.0,
+      0.12,
+      -0.02
+     ]
+    ],
+    "8": [
+     [
+      -0.92,
+      1.42,
+      1.86
+     ],
+     [
+      -0.05,
+      0.06,
+      0.11
+     ]
+    ]
+   }
+  }
+ ]
 }
