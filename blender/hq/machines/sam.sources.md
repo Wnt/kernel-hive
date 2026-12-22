@@ -19,7 +19,7 @@ two drives, 512K; its own rear and underside. Sharper photos of the same parts o
 | Rear ledge | 30 grooves, pitch 13.9 mm, open for their front 20 mm | O nappaimisto-ylhaalta-1, kotelo-takaa-1 to -3 | SCALED; two neighbouring grooves with a bridge, the 13th and 14th from the left: E 237154628735/04 |
 | Keyboard frame | raised lip 2 mm, opening 358 x 107 mm | O nappaimisto-ylhaalta-1; E 198704512931/18 | SCALED |
 | Keys | 72, pitch 20.1 x 20.3 mm; L-shaped RETURN | O nappaimisto-ylhaalta-1 | SCALED; height of the caps 7.5 mm over the slope SCALED; tops hollowed about 1 mm from side to side (O kotelo-takaa-1, E 237154628735/08), tilt of the rows ESTIMATE |
-| Legends | text, place, size | O nappaimisto-ylhaalta-1 | SCALED |
+| Legends | text, place, size; braces over F and G, a slanted stroke over 7 | O nappaimisto-ylhaalta-1; E 237154628735/01, /07 | SCALED |
 | SAM coupé mark | 78.4 x 17 mm, blue and red | outline traced from O muu-logo-samcoupe-1, E 198704512931/07, E 237154628735/18 | SCALED |
 | M.G.T mark | 39.5 mm wide, blue with three red points | O muu-logo-mgt-1 | SCALED |
 | Name line under it | 33.6 mm wide, 0.11 of the height of the mark below it; the same lettering on the label underneath and on that of the supply | outline traced from E 237154628735/12 (its scratched R redrawn), spacing and place from O muu-logo-mgt-1 | SCALED |
