@@ -345,7 +345,11 @@ def modulator(m, rear):
 
 def cartridge(m):
     x0, x1, y1, y0 = X(2700), X(3405), Y(95), Y(415)
-    out = hollow_well(x0, x1, y0, y1, ZB - 1, ZB + 15, m["tin"], "cartcan", r=1.6)
+    z = ZB + 15
+    prof = [(x0, ZB - 1), (x0, z - 1), (x0 + 1, z), (x1 - 1, z), (x1, z - 1), (x1, ZB - 1)]  # open to the rear
+    under = [(x1 - 0.8, ZB - 1), (x1 - 0.8, z - 1.2), (x1 - 1.2, z - 0.8), (x0 + 1.2, z - 0.8), (x0 + 0.8, z - 1.2), (x0 + 0.8, ZB - 1)]
+    out = [geo.prism("cartcan", prof + under, "y", y0, y1, m["tin"], 0, 1),
+           geo.box("cartback", (x1 - x0 - 1, 0.8, 13.6), ((x0 + x1) / 2, y0 + 0.4, ZB + 1), m["tin"], 0)]  # fmt: skip
     for px in (2835, 3295):
         out.append(geo.box("rib", (1.4, 19, 0.6), (X(px), Y(255), ZB + 14.9), m["tin"], 0.25, 1))
     k = bits.Kit(PATCH)
@@ -395,7 +399,7 @@ def c64_open(a, arts):
     for g in (lid, base, c["side"], jack, dins):
         cbm.swatch(g, arts["swatch"], m["flat"])
     for x in (2, -27.5):  # bodies behind the two round sockets
-        dins.append(geo.box("dinbody", (18.6, 13, 17), (x, c64.REAR - 19, ZB), m["socket"], 0.8, 1))
+        dins.append(geo.box("dinbody", (19.6, 14.4, 20.5), (x, c64.REAR - 13.4, ZB), m["socket"], 0.8, 1))
     side = c["side"]
     x = c64.W / 2
     for y, w in ((4, 15), (36, 15), (57.5, 10), (75.5, 15.5)):

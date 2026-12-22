@@ -1,8 +1,8 @@
 """Build one HQ machine: blender -b --python blender/hq/build.py -- <machine> <outdir>
 
 Writes <outdir>/<machine>.near.glb and .far.glb, uncompressed. `--quick` skips the bakes and
-the far version; `--open` writes <machine>.open.glb, the parts of a machine that comes apart;
-`--case` writes only <machine>.case.glb, to check that the case opens.
+the far version; `--case` writes only <machine>.case.glb, to check that the case opens; `--open`
+only <machine>.open.glb, the named parts of a machine that comes apart (openable.py).
 See docs/lab/HQ-MODELS.md for the method. <machine> is a file in machines/.
 
 Pillow's FreeType clashes with Blender's, so artwork is drawn by the system
@@ -29,16 +29,10 @@ try:
 except ImportError:
     bpy = None
 
-# machines that come apart -> (module, function returning the parts), built with --open
-OPENS = {"c64": ("c64_inside", "c64_open"), "indy": ("indy_inside", "indy_open")}
-
-
 def art_stage(name, a):
     art.grain(a)
-    made = importlib.import_module("machines." + name).art(a)
-    if name in OPENS:
-        mod, fn = OPENS[name]
-        made |= getattr(importlib.import_module(mod), fn + "_art")(a)
+    mac = importlib.import_module("machines." + name)
+    made = mac.art(a) | (mac.open_art(a) if hasattr(mac, "open_art") else {})
     with open(f"{a}/art.json", "w") as f:
         json.dump(made, f)
 
@@ -54,12 +48,12 @@ def main():
     with open(f"{a}/art.json") as f:
         arts = json.load(f)
     pl.reset()
+    mac = importlib.import_module("machines." + name)
     if "--open" in sys.argv:
-        mod, fn = OPENS[name]
-        openable.build(getattr(importlib.import_module(mod), fn)(a, arts), a, f"{out}/{name}.open.glb", quick)
+        openable.build(mac.open_kit(a, arts), a, f"{out}/{name}.open.glb", quick)
         print(f"[hq] done {time.time() - t0:.1f}s", flush=True)
         return
-    kit = importlib.import_module("machines." + name).build(a, arts)
+    kit = mac.build(a, arts)
     print(f"[hq] modelled {time.time() - t0:.1f}s", flush=True)
     groups = []
     doors = kit.get("panels", {})  # what opens: see panels.py

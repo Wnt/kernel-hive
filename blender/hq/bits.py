@@ -19,10 +19,10 @@ import geo
 # colour name -> sRGB; the artwork stage paints one patch for each
 PATCHES = {
     "chip": (43, 42, 44), "socket": (27, 27, 29), "pin": (186, 186, 180), "solder": (205, 207, 204),
-    "disc": (158, 78, 34), "cap": (26, 26, 30), "captop": (196, 198, 200), "capgrey": (150, 146, 140),
+    "disc": (150, 86, 48), "cap": (26, 26, 30), "captop": (196, 198, 200), "capgrey": (150, 146, 140),
     "bead": (58, 60, 66), "resistor": (190, 142, 92), "white": (226, 224, 214), "red": (150, 40, 34),
     "black": (30, 30, 31), "gold": (196, 170, 104), "plate": (178, 180, 178), "glass": (176, 186, 184),
-    "crystal": (188, 190, 190), "pcbedge": (92, 104, 62), "pcbback": (30, 78, 52), "phenol": (142, 66, 30),
+    "crystal": (188, 190, 190), "pcbedge": (92, 104, 62), "pcbback": (30, 78, 52), "phenol": (104, 54, 32),
     "brass": (176, 150, 92), "transistor": (36, 36, 38), "blue": (52, 92, 150), "darkgreen": (20, 52, 44),
 }  # fmt: skip
 

@@ -56,7 +56,8 @@ Model the closed machine so that this can be added later:
   `fill_<what>`, and is left out of the open version.
 - Drives, cards and connector panels get functions of their own around their own origin.
 
-The open version is a dict from a function registered in `OPENS` in `build.py`:
+The open version is a dict from `open_kit(a, arts)` in `machines/<id>.py`; `open_art(a)` there
+draws its artwork:
 
 | key | contents |
 |---|---|
@@ -83,7 +84,8 @@ The open version is a dict from a function registered in `OPENS` in `build.py`:
   Name such objects `bits_...`; they skip the bevel shading that would cost triangles.
 - The board itself is a picture drawn in the art stage in the pixel frame of a straight photo
   from above, from the same table of places that positions the parts.
-- Target: under 120 000 triangles and 80 draws, 4 MB with WebP.
+- Target: under 120 000 triangles and 80 draws, 4 MB with WebP. Pack with `view/pack.mjs`, which leaves
+  positions alone: ordinary quantising rescales the nodes and breaks the motions.
 - Mark inner sizes MEASURED, SCALED or ESTIMATED like the outer ones, and say in the docstring
   which photos show the inside. B160L: Commons 19, 21, 85 and 90.
 
