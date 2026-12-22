@@ -14,122 +14,11 @@ import math
 import geo
 import openable as op
 import pipeline as pl
-import ultra_ports as ports
 import ultra
 import ultra_in_art
-from parts import mark
-from ultra import FOOT, SLAB, B, D, F, H, W, block, mesh_sheet, px, rx, turn
-
-CX = 88.0  # component face of the motherboard; it faces the open side, -X
-XO = W / 2
-
-
-def uv1(x, y):
-    """Pixel of the upper board crop (100,270, four times enlarged) -> mm on the board."""
-    return (x / 4 - 18) / 1.6803, (y / 4 - 18) / 1.6623
-
-
-def uv2(x, y):
-    """The same for the lower crop (100,540)."""
-    return (x / 4 - 18) / 1.6803, (y / 4 + 252) / 1.6623
-
-
-def yz(u, v):
-    return 209.6 - u, 315.0 - v
-
-
-def near(x, y):
-    """Pixel of the drive crop (400,120, four times enlarged) -> y, z on the plane of the drive fronts."""
-    return (68 - x / 4) / 1.73, 218.8 + (328 - y / 4) / 1.73
-
-
-class Kit:
-    def __init__(self, m, arts):
-        self.m, self.arts = m, arts
-
-    def ink(self, ob, colour):
-        """Plain colour from the atlas: no draw call of its own."""
-        u0, v0, u1, v1 = self.arts["in_c_" + colour][0]
-        ob.data.materials.clear()
-        ob.data.materials.append(self.m["ins"])
-        lay = pl.layer(ob.data, "art")
-        for p in ob.data.polygons:
-            p.material_index = 0
-        for lp in lay.data:
-            lp.uv = ((u0 + u1) / 2, (v0 + v1) / 2)
-        return ob
-
-    def box(self, x0, x1, y0, y1, z0, z1, colour, r=0.0, seg=1):
-        ob = block("b", x0, x1, min(z0, z1), max(z0, z1), min(y0, y1), max(y0, y1), None, r, seg)
-        return self.metal(ob, colour)
-
-    def metal(self, ob, colour):
-        if colour in self.m:
-            ob.data.materials.clear()
-            ob.data.materials.append(self.m[colour])
-            for p in ob.data.polygons:
-                p.material_index = 0
-            return ob
-        return self.ink(ob, colour)
-
-    def chip(self, u, v, w, h, t, colour, base=0.0, r=0.0):
-        """Box on the motherboard: centre, size along and down the board, height."""
-        y, z = yz(u, v)
-        return self.box(CX - base - t, CX - base, y - w / 2, y + w / 2, z - h / 2, z + h / 2, colour, r)
-
-    def can(self, u, v, r, t0, t1, colour, n=12):
-        return self.metal(geo.cylinder("c", r, CX - t1, CX - t0, "x", None, yz(u, v), n), colour)
-
-    def pic(self, name, x, y, z, w, h, right=(0, -1, 0), up=(0, 0, 1)):
-        return geo.decal("p", w, h, (x, y, z), right, up, self.m["ins"], self.arts["in_" + name][0])
-
-    def disc(self, name, x, y, z, r):
-        """Round label facing the open side."""
-        ob = geo.loft(
-            "disc", [geo.yz([(y - r * math.cos(t), z + r * math.sin(t)) for t in turn(28)], x)], None, True, False
-        )
-        ob = self.ink(ob, "white")
-        u0, v0, u1, v1 = self.arts["in_" + name][0]
-        lay = ob.data.uv_layers["art"].data
-        for lp in ob.data.loops:
-            c = ob.data.vertices[lp.vertex_index].co
-            lay[lp.index].uv = (u0 + (u1 - u0) * ((y - c.y) / r / 2 + 0.5), v0 + (v1 - v0) * ((c.z - z) / r / 2 + 0.5))
-        return ob
-
-    def on_board(self, name, u, v, w, h, t):
-        y, z = yz(u, v)
-        return self.pic(name, CX - t - 0.08, y, z, w, h)
-
-    def wire(self, pts, r, colour, n=5, per=4):
-        return self.metal(geo.tube("w", pts, r, None, n, per), colour)
-
-    def screw(self, x, y, z, r=3.2):
-        """Pan head facing the open side."""
-        rings = [geo.yz([(y + q * math.cos(t), z + q * math.sin(t)) for t in turn(10)], x - d)
-                 for q, d in ((r, 0), (r, 1.4), (r * 0.7, 2.1))]  # fmt: skip
-        head = geo.loft("s", rings, self.m["steel"], False, True)
-        return [head, self.box(x - 2.3, x - 1.9, y - r * 0.5, y + r * 0.5, z - 0.4, z + 0.4, "black"),
-                self.box(x - 2.3, x - 1.9, y - 0.4, y + 0.4, z - r * 0.5, z + r * 0.5, "black")]  # fmt: skip
-
-    def strap(self, pts, w, t, side, colour, per=5, flat=None):
-        """Flat cable of width w along pts, its width along `side`, or square to the normal `flat`."""
-        path = geo.tube("path", pts, 0.01, None, 4, per)  # only for its smooth centre line
-        co = [v.co.copy() for v in path.data.vertices]
-        geo.bpy.data.objects.remove(path)
-        mid = [sum(co[i : i + 4], geo.Vector()) / 4 for i in range(0, len(co), 4)]
-        s = geo.Vector(side).normalized()
-        loops = []
-        for i, q in enumerate(mid):
-            d = (mid[min(i + 1, len(mid) - 1)] - mid[max(i - 1, 0)]).normalized()
-            if flat:
-                n = geo.Vector(flat)
-                s = n.cross(d).normalized()
-            else:
-                n = d.cross(s)
-                n = n.normalized() if n.length > 1e-3 else geo.Vector((1, 0, 0))
-            loops.append([q + s * a * w / 2 + n * b * t / 2 for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
-        return self.metal(geo.loft("strap", loops, None), colour)
-
+import ultra_units as units
+from ultra import FOOT, SLAB, B, F, H, block, mesh_sheet, px, rx, turn
+from ultra_kit import CX, XO, Kit, near, uv1, uv2, yz
 
 # --- chassis -------------------------------------------------------------------
 
@@ -151,32 +40,78 @@ def case(k):
     out.append(k.box(XO - 3.2, XO - 2, y0 + 3, B - 6, 8, H - 24, "sheet"))
     field = geo.prism("f", geo.rrect(152, 300, 12, 4, -127, 178), "x", XO - 5.4, XO - 3, None)
     out.append(k.ink(field, "sheet"))
-    out += [k.box(XO - 5.7, XO - 5.3, y - 6, y + 6, z - 6, z + 6, "grey") for y, z in ((-176, 134), (-176, 44))]
+    for y, z in ((-176, 134), (-176, 44)):  # lanced tongues
+        out += [k.box(XO - 5.7, XO - 5.3, y - 6, y + 6, z - 6, z + 6, "char"),
+                k.box(XO - 6.4, XO - 5.6, y - 3.4, y + 6, z - 4.6, z + 4.6, "sheet")]  # fmt: skip
+    out += floor(k)
     # frame round the opening: top rail with its gasket, bottom rail, rear and front strips
     fx = -XO + 2.6
-    out.append(k.box(fx, fx + 1, y0, B - 1.5, 399, H - 24, "silver"))
-    out.append(k.box(fx, fx + 14, y0, B - 1.5, H - 24.6, H - 23.6, "silver"))
-    out.append(k.box(fx, fx + 1, y0, B - 1.5, z0 + 1, 21, "silver"))
-    out.append(k.box(fx, fx + 1, B - 20, B - 1.5, 21, 399, "silver"))
-    out.append(k.box(fx, fx + 1, y0, y0 + 20, 21, 399, "silver"))
-    out.append(k.box(fx, fx + 9, B - 20.8, B - 20, 21, 399, "silver"))
+    for x0, x1, a, b, c, d in ((0, 1, y0, B - 1.5, 399, H - 24), (0, 14, y0, B - 1.5, H - 24.6, H - 23.6), (0, 1, y0, B - 1.5, z0 + 1, 21),
+                               (0, 1, B - 20, B - 1.5, 172, 399), (0, 1, B - 9, B - 1.5, 21, 172), (0, 1, y0, y0 + 20, 21, 399),
+                               (0, 9, B - 20.8, B - 20, 172, 399), (0, 9, B - 9.8, B - 9, 21, 172), (0, 9, y0 + 20, y0 + 20.8, 21, 399)):  # fmt: skip
+        out.append(k.box(fx + x0, fx + x1, a, b, c, d, "galv"))
+    # screw rail of the card brackets, with a tab for every slot
+    out.append(k.box(-52, -51, 205, 216, 20, 168, "galv", 0.3))
+    out.append(k.box(-52, -36, 216, 217, 20, 168, "galv", 0.3))
+    for i in range(7):
+        z = 151 - 20.6 * i
+        out.append(k.box(-53.2, -52, 204, 216.5, z - 8.6, z + 6, "steel", 0.4))
+        out += k.screw(-53.1, 210.3, z - 9.4 + 8, 3.3)
     for a, b in ((30, 180), (-150, -10)):
         out.append(k.box(fx - 0.5, fx, a, b, 400, 404.5, "gasket"))
         out.append(k.box(fx - 0.5, fx, a, b, 7, 11, "gasket"))
-    for i in range(9):  # catches the side panel hooks into
-        z = 46 + 40 * i
-        for y in (B - 10.5, y0 + 9):
-            out.append(k.box(fx - 0.15, fx, y - 3.6, y + 3.6, z - 3.4, z + 3.4, "char"))
-            out.append(k.box(fx - 0.5, fx - 0.1, y - 3.6, y + 1.4, z - 2, z + 2, "silver"))
-    for i in range(7):
-        y = -178 + 60 * i
-        out.append(k.box(fx - 0.15, fx, y - 6, y + 6, 14, 18, "char"))
-        out.append(k.box(fx - 0.5, fx - 0.1, y - 6, y + 3, 14.8, 17.2, "silver"))
+    catches = [(-199.4, 366.4 - 24 * i) for i in range(15)] + [(213.7, 366.4 - 23.1 * i) for i in range(9)]
+    for y, z in catches:  # pressed square cups with a tongue; the side panel hooks into the front ones
+        out.append(k.box(fx - 0.12, fx, y - 3.9, y + 3.9, z - 4, z + 4, "char"))
+        out.append(k.box(fx - 0.5, fx - 0.1, y - 3, y + 4, z - 3.1, z + 3.1, "galv", 0.2))
+    for i in range(8):
+        y = -178 + 53 * i
+        out.append(k.box(fx - 0.15, fx, y - 7, y + 7, 13, 18, "char"))
+        out.append(k.box(fx - 0.5, fx - 0.1, y - 6, y + 7, 13.7, 17.3, "galv"))
+        out.append(k.box(fx - 0.15, fx, y - 7, y + 7, 405.4, 407.6, "char"))
     out += front_sheet(k)
     out += bay(k)
     for u, v in HOLES:
         y, z = yz(u, v)
         out.append(k.metal(geo.cylinder("st", 3, CX + 1.7, XO - 3, "x", None, (y, z), 6), "gold"))
+    return out
+
+
+def floor(k):
+    """Pressed field and rings of the bottom, adhesive cable saddles, the coil of the front lead."""
+    out = []
+    rim = [
+        geo.xy(geo.rrect(178 - 2 * e, 372 - 2 * e, 14, 4, -4, 2), FOOT + 1.2 + d)
+        for e, d in ((0, 0.1), (1.6, 1.1), (3.4, 1.1), (5, 0.1))
+    ]
+    out.append(k.metal(geo.loft("rim", rim, None, False, False), "galv"))
+    for x, y in ((-62, 198), (-62, -190), (70, 198), (70, -190)):
+        ring = [
+            geo.xy([(x + r * math.cos(t), y + r * math.sin(t)) for t in turn(20)], FOOT + 1.2 + d)
+            for r, d in ((11, 0.1), (9.6, 0.9), (8, 0.9), (6.6, 0.1))
+        ]
+        out.append(k.metal(geo.loft("ring", ring, None, False, False), "galv"))
+    for y in (54, -17):  # two saddles hold the front panel's leads at the bottom
+        z = FOOT + 1.2
+        out.append(k.box(56, 84, y - 11, y + 11, z, z + 3.4, "clip", 0.8))
+        band = [(56, y, z + 3), (55, y, z + 12), (62, y, z + 17), (76, y, z + 17), (82, y, z + 12), (82, y, z + 3)]
+        out.append(k.strap(band, 6, 1.0, (0, 1, 0), "clip", 3))
+        out.append(k.box(20, 57, y - 2.6, y + 2.6, z + 1.5, z + 2.6, "clip"))
+        for i in range(7):
+            out.append(k.box(23 + 4 * i, 25 + 4 * i, y - 1.5, y + 1.5, z + 2.5, z + 2.75, "grey"))
+    for y, z, up in ((-90, 101, 1), (-60, 62, 0)):  # and two on the wall
+        x = XO - 5.4
+        a, b = (6, 11) if up else (11, 6)
+        out.append(k.box(x - 3.4, x, y - 11, y + 11, z - 9, z + 9, "clip", 0.8))
+        out.append(k.box(x - 6, x - 3.2, y - a, y + a, z - b, z + b, "clip", 0.8))
+        out.append(
+            k.box(
+                x - 4.4,
+                x - 3.2,
+                *((y - 2.6, y + 2.6, z + 8, z + 38) if up else (y - 38, y - 10, z - 2.6, z + 2.6)),
+                "clip",
+            )
+        )
     return out
 
 
@@ -187,17 +122,19 @@ HOLES = [uv1(305, 105), uv1(1188, 103), uv1(1668, 100), uv2(160, 912), uv2(1195,
 def front_sheet(k):
     """Steel front of the chassis behind the bezel, with the two bays and the air holes."""
     m, y = k.m, F + SLAB + 0.9
-    sheet = block("sheet", -XO + 2.6, XO - 2.6, 8, H - 5, y, y + 1, m["silver"], 0, 1)
+    sheet = block("sheet", -XO + 2.6, XO - 2.6, 8, H - 5, y, y + 1, m["galv"], 0, 1)
 
     def hole(x0, x1, z0, z1, r=2):
         return geo.prism("h", geo.rrect(x1 - x0, z1 - z0, r, 3, (x0 + x1) / 2, (z0 + z1) / 2), "y", y - 5, y + 5, None)
 
-    air = [(-78, 78, 24, 92), (-78, 78, 100, 180), (-60, 78, 190, 290)]
+    air = [(-60, 78, 200, 290)]
     geo.cut(sheet, [hole(-74, 74, 370.5, 412.5, 1), hole(-70, 74, 341, 364, 1), *(hole(*a) for a in air)])
     out = [sheet]
     for x0, x1, z0, z1 in air:
         pts = [(x0 - 1, z0 - 1), (x1 + 1, z0 - 1), (x1 + 1, z1 + 1), (x0 - 1, z1 + 1)]
         out.append(mesh_sheet("air", pts, y + 0.5, m["mesh"], 5.6))
+    out.append(k.pic("perf", 0, y + 1.1, 109, 144, 129, (1, 0, 0)))
+    out.append(k.pic("perf", 0, y - 0.1, 109, 144, 129, (-1, 0, 0)))
     return out
 
 
@@ -207,15 +144,33 @@ def bay(k):
     (ya, z1), (yb, _), (_, za), (_, zb) = near(690, 95), near(1115, 0), near(0, 295), near(0, 488)
     z1 = 411.0
     pts = [(ya, za), (yb + 3, za), (yb, za - 3), (yb, zb), (yf, zb), (yf, z1), (ya, z1)]
-    out = [k.metal(geo.prism("bay", pts, "x", x - 0.6, x + 0.6, None), "silver"),
-           k.metal(geo.prism("bay", pts, "x", -x - 0.6, -x + 0.6, None), "silver"),
-           k.box(x, -x, yf, yb, zb - 0.6, zb + 0.6, "silver"), k.box(x, -x, yf, ya, 367.6, 368.8, "silver")]  # fmt: skip
+    out = [k.metal(geo.prism("bay", pts, "x", x - 0.6, x + 0.6, None), "galv"),
+           k.metal(geo.prism("bay", pts, "x", -x - 0.6, -x + 0.6, None), "galv"),
+           k.box(x, -x, yf, yb, zb - 0.6, zb + 0.6, "galv"), k.box(x, -x, yf, ya, 367.6, 368.8, "galv")]  # fmt: skip
     # foot flange screwed to the tray
-    out.append(k.box(75, XO - 3, yf, -100, zb - 1.2, zb, "silver"))
+    out.append(k.box(75, XO - 3, yf, -100, zb - 1.2, zb, "galv"))
+
+    def slot(u, v, w, h, r, d=0.65, colour="char"):  # rounded hole, or a pressed field when it is lighter
+        y, z = near(u, v)
+        return k.metal(geo.loft("slot", [geo.yz(geo.rrect(w, h, r, 5, y, z), x - d)], None, True, False), colour)
+
     w = [near(888, 230), near(888, 145), near(905, 138), near(1125, 138), near(1135, 160)]
     v = [near(1200, 160), near(1212, 138), near(1430, 138), near(1445, 150), near(1445, 230)]
     for path in (w, v):
         out.append(k.wire([(x - 2.4, a, b) for a, b in path], 1.1, "steel", 6, 3))
+    for a in (888, 1445):
+        y, z = near(a, 190)
+        out.append(slot(a + (-22 if a == 888 else 22), 175, 13, 10, 4.9))
+        out.append(slot(a, 232, 3, 5, 1.4))
+        out.append(k.box(x - 3.6, x - 0.6, y - 0.8, y + 0.8, z - 3.4, z + 5, "steel", 0.3))
+    for a in (965, 1370):
+        y, z = near(a, 150)
+        out.append(slot(a, 168, 8, 12, 1.4))
+        out.append(k.box(x - 4, x - 0.6, y - 2.8, y + 2.8, z - 3, z + 3.4, "steel", 0.4))
+    y, z = near(1180, 372)
+    out.append(k.metal(geo.cylinder("stud", 2.8, x - 1.4, x - 0.5, "x", None, (y, z), 14), "steel"))
+    (p1, q0), (p0, q1) = near(1560, 330), near(1330, 312)
+    out.append(k.box(x - 0.9, x - 0.5, p1, p0, q0, q1, "steel", 0.15))
     (y0, z0), (y1, z2) = near(1120, 208), near(1222, 152)
     out.append(k.box(x - 5, x - 1, y1, y0, z0, z2, "lime", 1.2, 2))
     y, z = near(1275, 366)
@@ -223,23 +178,9 @@ def bay(k):
     out += k.screw(x - 5.4, y, z, 3)
     for a, b in ((1420, 1560),):
         (p0, q0), (p1, q1) = near(a, 440), near(b, 403)
-        out.append(k.box(x - 0.9, x - 0.5, p1, p0, q0, q1, "steel", 0.2))
-        out.append(k.box(x - 1.1, x - 0.7, p1 + 10, p0, q0, q1, "char"))
-    return out
-
-
-def side_panel(k):
-    """Left cover: a sheet with folded edges, the logo outside, two captive thumbscrews."""
-    y0, y1, z0, z1 = F + SLAB + 1.1, B, FOOT + 15.3, H - 26.2
-    pan = block("panel", -XO, -XO + 2.4, z0, z1, y0, y1, k.m["silver"], 0.8, 2)
-    geo.cut(pan, [block("h", -XO + 1.1, -XO + 8, z0 + 1.2, z1 - 1.2, y0 + 1.2, y1 - 1.2, None, 0, 1)])
-    out = [pan, mark(k.m, k.arts, "side", 86, (-XO - 0.15, F + 0.485 * D, 236), (0, -1, 0))]
-    x = -XO + 1.7
-    for z in (62, 230, 392):  # stiffening strips and hooks on the inside
-        out.append(k.box(x - 0.6, x, y0 + 30, y1 - 30, z - 4, z + 4, "silver"))
-    for i in range(8):
-        z = 52 + 45 * i
-        out.append(k.box(x - 0.6, x + 0.6, y0 + 3, y0 + 9, z - 4, z + 4, "galv"))
+        out.append(slot((a + b) / 2 - 8, 421, abs(p0 - p1) + 5, abs(q1 - q0) + 2.6, 5, 0.65))
+        out.append(slot((a + b) / 2 - 8, 421, abs(p0 - p1) + 3.4, abs(q1 - q0) + 1, 4.3, 0.75, "steel"))
+        out.append(k.box(x - 0.9, x - 0.5, p1 - 3, p0 - 7, q0 + 1.4, q1 - 1.4, "galv", 0.2))
     return out
 
 
@@ -256,9 +197,10 @@ def psu(k):
     can = geo.loft("can", [ring(t, y1), ring(0, y1), ring(0, y0), ring(t, y0)], None, False, False)
     out = [k.metal(can, "galv"), k.box(x0 + t, x1 - t, y0, y0 + 1, z0 + t, z1 - t, "galv")]
     f = x0 - 0.1
-    out.append(k.pic("psu", f, 126, 366, 66, 68))
-    out.append(k.pic("warn", f, 178, 353, 15.6, 32.4))
-    out.append(k.pic("bar", f, 164.5, 362, 8, 54))
+    out.append(k.pic("psu", f, 122.5, 367.5, 64, 70))
+    out.append(k.pic("bar", f, 160.3, 362.5, 6.4, 57))
+    out.append(k.pic("warn", f, 172, 351, 15.8, 32.6))
+    out.append(k.pic("psufru", f, 188.6, 350.5, 15.4, 34.5))
     cx, cz = 42, 367  # intake fan in the front end
     out += fan_face(k, (cx, y0, cz), 36)
     out.append(k.box(-16, 10, y0 - 1.5, y0, 338, 362, "black", 0.8))
@@ -280,129 +222,6 @@ def fan_face(k, at, r):
     return out
 
 
-def fan(k):
-    """92 mm rear fan, 370-7956, in its white snap-in bracket."""
-    cx, cz, y0, y1, h = -31, 241, 194, 219, 46
-    ang = [math.radians(-90 + 360 * (i + 0.5) / 28) for i in range(28)]
-    out = []
-
-    def sq(y, e=0.0):
-        return geo.xz(geo.rrect(2 * h - 2 * e, 2 * h - 2 * e, 5, 6, cx, cz), y)
-
-    def ro(y, r=43.0):
-        return geo.xz([(cx + r * math.cos(t), cz + r * math.sin(t)) for t in ang], y)
-
-    body = geo.loft("fan", [ro(y0), sq(y0), sq(y0 + 4), sq(y0 + 4.1, 2.5), sq(y1 - 4.1, 2.5), sq(y1 - 4), sq(y1), ro(y1)],
-                    None, closed=True)  # fmt: skip
-    out.append(k.metal(body, "char"))
-    out += rotor(k, (cx, y0 + 6, cz), 42, "y")
-    for a in (30, 150, 270):  # struts that carry the motor
-        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
-        out.append(k.wire([(cx + 14 * c, y1 - 3, cz + 14 * s), (cx + 43 * c, y1 - 3, cz + 43 * s)], 1.8, "char", 4, 1))
-    out.append(k.metal(geo.cylinder("mot", 17, y1 - 5, y1 - 1, "y", None, (cx, cz), 20), "char"))
-    disc = [(cx + 14.2 * math.cos(t), cz + 14.2 * math.sin(t)) for t in turn(24)]
-    out.append(ports.plate(k.m, {"fanlbl": k.arts["in_fanlbl"]}, "fanlbl", disc, y1 - 0.9, mat="ins"))
-    x0 = cx - h
-    for a, b in ((-45, -28), (-14, 16), (30, 45)):
-        out.append(k.box(x0 - 3.5, x0 - 0.5, y0 + 10, y1 + 5, cz + a, cz + b, "white", 0.5))
-    out.append(k.box(x0 - 3.5, x0 + 2 * h, y1, y1 + 2, cz - 47, cz - 41, "white", 0.5))
-    out.append(k.box(x0 - 3.5, x0 + 2 * h, y1, y1 + 2, cz + 41, cz + 47, "white", 0.5))
-    for z in (cz - 35, cz + 35):
-        out.append(k.box(x0 - 5.5, x0 - 3, y1 - 12, y1 + 4, z - 8, z + 8, "white", 0.8))
-    for i, c in enumerate(("red", "blue", "gold", "black")):  # lead with its plug, coiled at the frame
-        o = i * 1.3
-        out.append(k.wire([(x0 + 4, y0 - 1, cz + 30 + o), (x0 + 2, y0 - 8, cz + 44 + o), (x0 + 16, y0 - 14, cz + 56),
-                           (x0 + 36, y0 - 18 - o, cz + 54), (x0 + 50, y0 - 24 - o, cz + 40)], 0.7, c, 4, 4))  # fmt: skip
-    out.append(k.box(x0 + 48, x0 + 55, y0 - 31, y0 - 20, cz + 34, cz + 41, "white", 0.4))
-    return out
-
-
-def rotor(k, at, r, axis, blades=7, hub=15.0, colour="black"):
-    """Fan wheel: hub plus twisted blades. axis y faces the front, axis x the open side."""
-    cx, cy, cz = at
-    out = []
-
-    def put(q, a, d):
-        u, v = q * math.cos(a), q * math.sin(a)
-        return (cx + u, cy + d, cz + v) if axis == "y" else (cx + d, cy + u, cz + v)
-
-    rim = [[put(q, t, d) for t in turn(20)] for q, d in ((hub, 12), (hub, 1), (hub - 1.5, 0))]
-    out.append(k.metal(geo.loft("hub", [[geo.Vector(p) for p in lp] for lp in rim], None), colour))
-    for i in range(blades):
-        a0, loops = 2 * math.pi * i / blades, []
-        for j in range(5):
-            q = hub - 1 + (r - 1 - hub) * j / 4
-            a = a0 + 0.10 * j
-            wide, lift = 0.80, 9.5
-            lp = [put(q, a, 1), put(q, a + wide * 0.5, 3.4), put(q, a + wide, lift),
-                  put(q, a + wide, lift + 1), put(q, a + wide * 0.5, 4.6), put(q, a, 2)]  # fmt: skip
-            loops.append([geo.Vector(p) for p in lp])
-        out.append(k.metal(geo.loft("blade", loops, None), colour))
-    return out
-
-
-def heatsink(k):
-    """Heat-pipe cooler 310-0036: copper base, aluminium fins, fan in a deep black frame."""
-    cy, cz = 36.5, 208.6
-    out = [k.box(76, 80.2, cy - 21, cy + 21, cz - 21, cz + 21, "copper", 0.6),
-           k.box(71, 76, cy - 34, cy + 34, cz - 36, cz + 36, "alu", 0.5)]  # fmt: skip
-    for i in range(24):
-        y = cy - 36.8 + i * 3.2
-        out.append(k.box(34, 71, y - 0.35, y + 0.35, cz - 39, cz + 39, "alu"))
-    for z in (-24, -8, 8, 24):
-        s = 1 if z in (-24, 8) else -1
-        pts = [(73.5, cy - s * 30, cz + z), (73.5, cy + s * 34, cz + z), (68, cy + s * 47, cz + z),
-               (56, cy + s * 51, cz + z), (45, cy + s * 46, cz + z), (42, cy + s * 34, cz + z), (42, cy - s * 39, cz + z)]  # fmt: skip
-        out.append(k.wire(pts, 3.0, "copper", 8, 3))
-    ang = [math.radians(-90 + 360 * (i + 0.5) / 40) for i in range(40)]
-
-    def sq(x, e=0.0, r=13):
-        return geo.yz(geo.rrect(92 - 2 * e, 92 - 2 * e, r, 9, cy, cz), x)
-
-    def ro(x, r):
-        return geo.yz([(cy + r * math.cos(t), cz + r * math.sin(t)) for t in ang], x)
-
-    loops = [
-        ro(33, 41),
-        sq(33),
-        sq(12),
-        sq(11.8, 1.5),
-        sq(8.2, 1.5),
-        sq(8),
-        sq(-16),
-        sq(-18, 1.6, 12),
-        ro(-18, 41.5),
-        ro(-12, 40.5),
-    ]
-    out.append(k.metal(geo.loft("frame", loops, None, closed=True), "char"))
-    out += rotor(k, (0, cy, cz), 39.5, "x", 7, 16)
-    out.append(k.disc("hub", -0.4, cy, cz, 14.5))
-    x = -18.6
-    for q in (37.5, 31, 24, 16.5):
-        pts = [(x, cy + q * math.cos(t), cz + q * math.sin(t)) for t in [*turn(28), 0.0]]
-        out.append(k.wire(pts, 0.75, "steel", 5, 1))
-    for a in (45, 135, 225, 315):
-        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
-        out.append(
-            k.wire([(x - 0.8, cy + 9 * c, cz + 9 * s), (x - 0.8, cy + 50 * c, cz + 50 * s)], 0.75, "steel", 5, 1)
-        )
-        out.append(
-            k.metal(geo.cylinder("scr", 3.6, x - 1.6, x + 1, "x", None, (cy + 50.5 * c, cz + 50.5 * s), 10), "black")
-        )
-    for s in (-1, 1):  # spring clip over the retention frame
-        out.append(k.box(60, 80, cy + s * 41, cy + s * 42.4, cz - 9, cz + 9, "steel", 0.3))
-    out.append(k.box(34, 58, cy - 47, cy - 43, cz + 6, cz + 14, "black", 1))
-    return out
-
-
-def cpu(k):
-    cy, cz = 36.5, 208.6
-    return [k.box(82.4, 83.8, cy - 20, cy + 20, cz - 20, cz + 20, "green"),
-            k.box(80.2, 82.4, cy - 18, cy + 18, cz - 18, cz + 18, "steel", 0.5),
-            k.pic("lid", 80.1, cy, cz, 34, 34),
-            k.box(83.8, 86.4, cy - 17.6, cy + 17.6, cz - 17.6, cz + 17.6, "gold")]  # fmt: skip
-
-
 def dimm(k, n):
     """184-pin memory module n, pulled straight out of its slot."""
     z = 315 - (388 / 4 - 18) / 1.6623 + (n - 1) * 9.93
@@ -416,200 +235,6 @@ def dimm(k, n):
             y = cy - 57 + i * 14.2
             a, b = sorted((z + s * 0.6, z + s * 1.7))
             out.append(k.box(cx - 5.5, cx + 5.5, y - 5.6, y + 5.6, a, b, "char"))
-    return out
-
-
-def graphics(k):
-    """nVidia Quadro FX 1400: the card's own bracket and sockets come from the rear panel.
-
-    Laid out on a photograph of the card, squared up: u runs from the bracket, v towards the
-    edge connector, h away from the component side, which faces down in a tower.
-    """
-    z, y1, y0, x1, x0 = 151.0, 210.5, 9.5, 78.0, -24.0
-    zf = z - 0.8
-
-    def bit(u, v, w, d, h0, h1, colour, r=0.0, seg=1):
-        return k.box(x0 + v - d / 2, x0 + v + d / 2, y1 - u - w / 2, y1 - u + w / 2, zf - h1, zf - h0, colour, r, seg)
-
-    def tilted(u, v, w, d, h, deg, colour):
-        ob = bit(u, v, w, d, 0, h, colour)
-        return geo.move(ob, rot=(0, 0, deg), about=(x0 + v, y1 - u, 0))
-
-    def can(u, v, r, h, colour, h0=0.0, n=14):
-        return k.metal(geo.cylinder("cap", r, zf - h, zf - h0, "z", None, (x0 + v, y1 - u), n), colour)
-
-    out = [k.box(x0, x1, y0, y1, zf, z + 0.8, "green")]
-    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-    out.append(k.pic("gpu", cx, cy, z + 0.86, y1 - y0, x1 - x0, (0, 1, 0), (-1, 0, 0)))
-    out.append(k.pic("gpuf", cx, cy, zf - 0.06, y1 - y0, x1 - x0, (0, -1, 0), (-1, 0, 0)))
-    for a, b in ((40, 51), (53, 130)):  # edge connector, its hook and the SLI fingers
-        out.append(k.box(x1, x1 + 6.5, y1 - b, y1 - a, z - 0.7, z + 0.7, "gold"))
-    out.append(k.box(x1, x1 + 5, y1 - 145, y1 - 133, z - 0.7, z + 0.7, "gold"))
-    out.append(k.box(x0 - 4, x0 + 3, y1 - 49, y1 - 36, z - 0.85, z + 0.85, "gold"))
-    # cooler: black duct, silver cover with a round opening, fan with nVidia's hub
-    fu, fv, fr = 62, 62, 24.5
-    hole = (x0 + fv, y1 - fu)
-    plate = [
-        (41, 28),
-        (113, 28),
-        (125, 33),
-        (132, 43),
-        (132, 84),
-        (122, 84),
-        (122, 93),
-        (57, 91),
-        (45, 86),
-        (35, 70),
-        (36, 51),
-    ]
-    duct = [(34, 32), (44, 24), (116, 24), (130, 36), (130, 97), (46, 97), (31, 84)]
-    for name, pts, h0, h1, colour in (("duct", duct, 1.2, 10.4, "black"), ("cover", plate, 10.4, 11.4, "alu")):
-        ob = geo.prism(name, [(x0 + v, y1 - u) for u, v in pts], "z", zf - h1, zf - h0, k.m["dark"])
-        geo.cut(ob, [geo.cylinder("h", fr, zf - 40, zf - max(h0, 3), "z", None, hole, 36)])
-        out.append(k.metal(ob, colour))
-    out.append(can(fu, fv, 10.8, 10.9, "char", 3, 24))
-    out.append(k.pic("nvhub", *hole, zf - 11.0, 15.2, 15.2, (0, -1, 0), (-1, 0, 0)))
-    for i in range(9):
-        t = 2 * math.pi * i / 9
-        loops = []
-        for q, o in ((10.4, 0.0), (17, 0.14), (23.6, 0.34)):
-            pts = [(q, o, 9.6), (q, o + 0.52, 5.0), (q, o + 0.52, 4.4), (q, o, 9.0)]
-            loops.append(
-                [geo.Vector((hole[0] + r * math.cos(t + a), hole[1] + r * math.sin(t + a), zf - h)) for r, a, h in pts]
-            )
-        out.append(k.metal(geo.loft("bl", loops, None), "grey"))
-    out.append(k.pic("nvbadge", x0 + 60, y1 - 110, zf - 11.5, 25, 25 * 27 / 24, (0, -1, 0), (-1, 0, 0)))
-    for u, v in ((39, 34), (119, 34), (45, 86), (118, 91)):
-        out.append(can(u, v, 1.7, 12.0, "steel", 11, 10))
-    # memory, chokes, polymer capacitors with their coloured half-moon
-    for u, v, w, d in ((82, 17, 12, 9), (98, 17, 12, 9), (149, 64, 12, 11), (149, 80, 12, 11)):
-        out.append(bit(u, v, w, d, 0, 1.2, "black"))
-    for u, v, deg in ((45, 22, 45), (34, 35, 45), (131, 21, -45), (146, 34, -45)):
-        out.append(tilted(u, v, 12, 9, 1.2, deg, "black"))
-    for u, v in ((184, 42), (186, 58)):
-        out.append(bit(u, v, 13, 12, 0, 4.2, "ribbon", 0.6))
-    for u, v, r, h, c in ((142, 12, 4.8, 9, "teal"), (155, 20, 4.8, 9, "teal"), (166, 29, 4.2, 8, "blue"), (165, 40, 4.6, 9, "purple"),
-                          (153, 51, 4.6, 9, "purple"), (166, 58, 4.8, 9, "purple"), (164, 73, 5, 10, "purple"),
-                          (177, 75, 5, 10, "purple"), (194, 74, 5, 10, "purple"), (169, 9, 4, 5, "purple"),
-                          (186, 28, 4.2, 6, "blue"), (183, 19, 2.8, 5, "purple"), (60, 10, 3.2, 5, "char"),
-                          (37, 90, 3.2, 5, "char")):  # fmt: skip
-        out.append(can(u, v, r, h, "alu"))
-        moon = [(x0 + v + r * 0.96 * math.sin(t), y1 - u + r * 0.96 * math.cos(t)) for t in
-                (math.radians(-70 + 20 * i) for i in range(8))]  # fmt: skip
-        out.append(k.metal(geo.prism("moon", moon, "z", zf - h - 0.08, zf - h, None), c))
-    # bracket end: bridge guide, S-video can, fan plug with its lead
-    out.append(bit(23, 5, 24, 3.4, 0, 4.5, "ivory", 0.4))
-    out.append(bit(10.5, 13.5, 12, 13, 0, 11, "alu", 0.4))
-    out.append(bit(29, 47, 6.5, 11, 0, 5, "white", 0.4))
-    out.append(bit(27, 80, 9, 6, 0, 6, "white", 0.4))
-    for c, o in (("red", 0.0), ("black", 1.5)):
-        pts = [
-            (27, 78, 6),
-            (16, 80 - o, 7),
-            (12, 71, 7),
-            (17, 65 + o, 7),
-            (27, 64, 7),
-            (32, 72 + o, 8),
-            (38, 71 + o, 8),
-        ]
-        out.append(k.wire([(x0 + v, y1 - u, zf - h) for u, v, h in pts], 0.6, c, 5, 4))
-    zc = rx(0, 560 + 552 / 3)[1]
-    for a in (350, 636):  # DVI bodies behind the bracket
-        x = rx(70 + a / 3, 0)[0]
-        out.append(k.box(x - 13, x + 13, 199, B - 8, zc - 5, zf, "white", 0.4))
-        out.append(k.box(x - 18, x + 18, 205, B - 8, zc - 4.5, zf, "alu", 0.4))
-    return out
-
-
-def hdd(k, n):
-    """Seagate SATA drive in Sun's bracket 540-3024; the front faces the open side."""
-    z = near(0, 1028 if n == 1 else 1270)[1]
-    ya, yb = near(655, 0)[0], near(1428, 0)[0]
-    y0, y1, x = -111 - 50.8, -111 + 50.8, -76.0
-    out = [
-        k.box(x + 9, x + 156, y0, y1, z - 9, z + 12.7, "alu", 1.0),
-        k.box(x + 12, x + 150, y0 + 2, y1 - 2, z + 12.6, z + 13.2, "steel"),
-    ]
-    out.append(k.pic("disk", x + 74, -111, z + 13.3, 76, 53, (0, 1, 0), (-1, 0, 0)))
-    out.append(k.metal(geo.cylinder("hub", 11, z + 13.1, z + 13.6, "z", None, (x + 128, -111), 20), "alu"))
-    out.append(k.box(x + 60, x + 154, y0 + 1, y1 - 1, z - 11.4, z - 10.2, "green"))
-    out.append(k.pic("diskpcb", x + 107, -111, z - 11.5, 98, 92, (0, 1, 0), (1, 0, 0)))
-    for u, v, a, b in ((80, -100, 18, 18), (110, -130, 14, 20), (128, -90, 10, 8)):
-        out.append(k.box(x + u, x + u + a, v - b / 2, v + b / 2, z - 12.7, z - 11.4, "black"))
-    out.append(k.box(x + 154, x + 160, -135, -95, z - 11, z - 6, "black"))
-    for y, s in ((y0, -1), (y1, 1)):  # arms along the sides
-        out.append(k.box(x + 1, x + 130, y, y + s * 1.1, z - 7, z + 7, "steel"))
-        for u in (24, 66, 112):
-            out.append(
-                k.metal(
-                    geo.cylinder("s", 2.8, min(y + s, y + s * 2.4), max(y + s, y + s * 2.4), "y", None, (x + u, z), 8),
-                    "steel",
-                )
-            )
-    # front: logo end, embossed plate with its latch window, handle
-    p0, p1, w0, w1 = near(735, 0)[0], near(1212, 0)[0], near(1125, 0)[0], near(1178, 0)[0]
-    out.append(k.box(x, x + 9, p0, ya, z - 13, z + 13, "latch", 0.8))
-    out.append(k.pic("logo", x - 0.1, (ya + p0) / 2, z, abs(ya - p0) - 0.6, 15.6))
-    out.append(k.box(x - 0.8, x + 9, p1, p0 + 1.5, z - 13.4, z + 13.4, "steel", 0.5, 2))
-    out.append(k.pic("spud", x - 0.9, (w0 + p0) / 2, z, abs(p0 - w0) - 2, 13.6))
-    out.append(k.box(x - 1.0, x, w1, w0, z - 5.4, z + 5.4, "white", 0.4))
-    out.append(k.box(x - 1.4, x, w1 + 1, w0 - 1, z - 3.2, z + 3.2, "black", 0.3))
-    out.append(k.box(x, x + 9, yb, p1, z - 13, z + 13, "latch", 1.2, 2))
-    d0, d1 = near(1228, 0)[0], near(1335, 0)[0]
-    ring = [
-        (d0, z + 9),
-        (d0, z - 9),
-        (d1 + 8, z - 9),
-        (d1 + 2.5, z - 6.4),
-        (d1, z),
-        (d1 + 2.5, z + 6.4),
-        (d1 + 8, z + 9),
-        (d0, z + 9),
-    ]
-    out.append(k.wire([(x - 0.2, a, b) for a, b in ring], 0.9, "char", 5, 2))
-    return out
-
-
-def cage(k):
-    """Folded steel cage of the two disks; the flanges beside the drives face the open side."""
-    x0, x1 = -74, 79
-    ya, yb, z0, z1 = -52.5, -171, 196.5, 283.5
-    out = []
-    for z, e in ((z1, 0), (z0, 0)):
-        out.append(k.box(x0 + e, x1, yb, ya, z - 0.6, z + 0.6, "galv"))
-    out.append(k.box(x0, x0 + 1, ya, ya + 8, z0, z1, "silver"))
-    out.append(k.box(x0, x1, ya - 0.6, ya + 0.6, z0, z1, "galv"))
-    out.append(k.box(x0, x0 + 1, yb - 25, yb, z0, z1, "silver"))
-    out.append(k.box(x0, x1, yb - 0.6, yb + 0.6, z0, z1, "galv"))
-    for z in (near(0, 1028)[1], near(0, 1270)[1]):  # runners
-        for y, s in ((ya, -1), (yb, 1)):
-            for d in (-9, 9):
-                out.append(
-                    k.box(x0 + 6, x1 - 4, min(y, y + s * 2.6), max(y, y + s * 2.6), z + d - 0.4, z + d + 0.4, "galv")
-                )
-    out.append(k.box(x0 + 4, x1 - 20, yb + 4, ya - 4, z1 - 3.6, z1 - 0.7, "black", 0.8))
-    out.append(k.box(86, XO - 6, -78, -160, z1 + 0.6, z1 + 9, "silver"))
-    out.append(k.box(x1 - 0.6, 87, -78, -160, z1 - 0.6, z1 + 0.6, "silver"))
-    for y in (-85, -154):
-        out += k.screw(86, y, z1 + 5, 2.4)
-    return out
-
-
-def backplane(k):
-    y0, y1, z0, z1, x = -157, -57, 176, 285, 85.0
-    out = [k.box(x, x + 1.6, y0, y1, z0, z1, "green"), k.pic("bkpln", x - 0.08, -107, 230.5, 100, 109)]
-    for z in (near(0, 1028)[1], near(0, 1270)[1]):
-        out.append(k.box(x - 6, x, -138, -92, z - 11.5, z - 5.5, "char", 0.4))
-    y, z = -86, 182
-    out.append(k.box(x - 9, x, y - 11, y + 11, z - 5, z + 5, "ivory", 0.6))
-    for y, c in ((-118.8, "sata"), (-139, "sgreen")):
-        out.append(k.box(x - 9, x, y - 6.5, y + 6.5, z - 2.8, z + 3.2, c, 0.6))
-    for y, z in ((-98, 204), (-96, 186), (-70, 196)):
-        out.append(k.metal(geo.cylinder("cap", 3.4, x - 8, x, "x", None, (y, z), 12), "steel"))
-    for y, z, a, b in ((-86, 203, 10, 9), (-135, 206, 4, 9), (-146, 206, 8, 8), (-146, 196, 8, 6)):
-        out.append(k.box(x - 2, x, y - a / 2, y + a / 2, z - b / 2, z + b / 2, "char"))
-    for y in (-61.5, -152.5):
-        out += k.screw(x, y, 181, 2.8)
     return out
 
 
@@ -683,20 +308,22 @@ def cap(k, u, v, r, tag):
 
 
 def coil(k, u, v, flat):
-    """Ring choke standing on edge: ribbed copper winding."""
+    """Ring choke standing on edge: copper turns over a yellow core."""
     y, z = yz(u, v)
-    loops, n = [], 36
-    for i in range(n):
-        a, r = 2 * math.pi * i / n, 3.5 if i % 2 else 4.3
-        c, s, ring = math.cos(a), math.sin(a), []
-        for j in range(6):
-            b = math.pi / 3 * j
-            q, d = 8.2 + r * math.cos(b), r * math.sin(b) * 0.95
-            ring.append(
-                geo.Vector((CX - 11.5 + q * s, y + q * c, z + d) if flat else (CX - 11.5 + q * s, y + d, z + q * c))
-            )
-        loops.append(ring)
-    return k.metal(geo.loft("coil", loops, None, closed=True), "copper")
+    ellipse = [(8.2 * math.cos(a), 8.2 * math.sin(a)) for a in [*turn(20), 0.0]]
+
+    def at(c, s, d):
+        return (CX - 11.5 + s, y + c, z + d) if flat else (CX - 11.5 + s, y + d, z + c)
+
+    out = [k.wire([at(c, s, 0) for c, s in ellipse], 2.7, "coil", 6, 1)]
+    for i in range(15):
+        a = 2 * math.pi * i / 15
+        turn_ = [
+            at((8.2 + 3.5 * math.cos(b)) * math.cos(a), (8.2 + 3.5 * math.cos(b)) * math.sin(a), 3.4 * math.sin(b))
+            for b in [*turn(7), 0.0]
+        ]
+        out.append(k.wire(turn_, 0.72, "copper", 3, 1))
+    return out
 
 
 def mainboard(k):
@@ -706,9 +333,9 @@ def mainboard(k):
         out += cap(k, *uv1(x, y), r, tag)
     for x, y, r, tag in CAPS2:
         out += cap(k, *uv2(x, y), r, tag)
-    out.append(coil(k, *uv1(718, 547), True))
+    out += coil(k, *uv1(718, 547), True)
     for x, y in ((753, 660), (760, 793), (765, 922), (520, 590)):
-        out.append(coil(k, *uv1(x, y), False))
+        out += coil(k, *uv1(x, y), False)
     # memory sockets with their latches: two black, two blue
     for y, c in ((190, "black"), (255, "black"), (322, "blue"), (388, "blue")):
         u, v = uv1(1140, y)
@@ -716,22 +343,25 @@ def mainboard(k):
             out.append(k.chip(u, v + s * 2.1, 139, 2.6, 8, c))
             out.append(k.chip(u + s * 71.5, v, 6.5, 6.4, 13, "white", 0, 0.6))
         out.append(k.chip(u, v, 139, 2, 3, c))
-    # Socket 939 in its retention frame
+    # Socket 939 in its black retention frame, both scaled from close-ups
     u, v = 209.6 - 36.5, 315 - 208.6
-    out.append(k.chip(u, v, 43, 46, 2.6, "ivory", 0, 0.4))
-    out.append(
-        k.wire(
-            [(CX - 3, 36.5 - 23.5, 208.6 + 22), (CX - 3, 36.5 - 23.5, 208.6 - 24), (CX - 3, 36.5 - 18, 208.6 - 25)],
-            0.9,
-            "steel",
-            5,
-            1,
-        )
-    )
+    y, z = yz(u, v)
+    out.append(k.chip(u, v - 5.4, 49, 56, 4.4, "ivory", 0, 0.5))
+    out.append(k.pic("sock", CX - 4.45, y, z + 5.4, 48.6, 55.5))
+    lever = [
+        (CX - 4.5, y - 25.6, z + 32),
+        (CX - 5.5, y - 25.8, z + 29),
+        (CX - 5.5, y - 25.8, z - 26),
+        (CX - 7, y - 25.8, z - 30),
+    ]
+    out.append(k.wire(lever, 1.0, "steel", 6, 2))
     for s in (-1, 1):
-        out.append(k.chip(u, v + s * 33, 76, 6, 11, "black", 0, 0.8))
-        out.append(k.chip(u + s * 35, v, 6, 60, 9, "black", 0, 0.8))
-        out.append(k.chip(u + s * 39, v, 3, 14, 7, "black", 0, 0.5))
+        out.append(k.chip(u + s * 39.5, v, 13, 76, 10, "black", 0, 0.8))
+        out.append(k.pic("lotes", CX - 10.06, y - s * 39.5, z, 62, 11, (0, 0, s), (0, s, 0)))
+        out.append(k.chip(u, v + s * 36.6, 70, 3.6, 9, "black", 0, 0.6))
+        for dv in (-24, 0, 24):
+            out.append(k.chip(u + s * 49, v + dv, 7, 12, 7, "black", 0, 0.6))
+        out += k.screw(CX - 7, y - s * 50, z, 3.4)
     # expansion slots
     for y in (207, 341, 478, 613):
         u, v = uv2(623.5, y)
@@ -761,12 +391,14 @@ def mainboard(k):
         out.append(k.pic(name, CX - 9.08, yy, zz, w - 4, h - 3.6, r, up))
 
     header(1597, 310, 58, 9, "white", "ide", True)
-    header(1672, 310, 58, 9, "black", "ide", True)
+    header(1672, 310, 58, 9, "blue", "ide", True)
     header(1675, 728, 40, 9, "black", "fdd", True)
     header(1470, 963, 50, 9, "black", "fdd", False)
     header(1255, 640, 20, 8, "ivory", "eps", False)
     header(1222, 578, 12, 6, "yellow", "eps", False)
-    header(990, 928, 20, 6, "black", "eps", False)
+    header(870, 940, 11, 9, "red", "eps", False)
+    header(960, 940, 11, 9, "white", "eps", False)
+    header(1060, 940, 18, 8, "black", "fdd", False)
     for y in (535, 622, 820, 935, 1045):
         u, v = uv1(1660, y)
         out += [k.chip(u, v, 10, 5.6, 6, "white", 0, 0.3), k.on_board("fanhdr", u, v, 9, 2.6, 6)]
@@ -835,40 +467,82 @@ def battery(k):
 # --- wiring ---------------------------------------------------------------------------
 
 
+def bundle(k, colours, path, r=0.95, gap=2.1, per=4, n=5):
+    """Wires side by side along one path, packed round like a laced loom."""
+    out, rows = [], math.ceil(math.sqrt(len(colours)))
+    for i, c in enumerate(colours):
+        a, b = (i % rows - (rows - 1) / 2) * gap, (i // rows - (rows - 1) / 2) * gap
+        turn_ = 0.35 * i
+        out.append(
+            k.wire(
+                [
+                    (x + a, y + b * 0.8 + 0.5 * math.sin(turn_ + j), z + b * 0.6 - a * 0.4)
+                    for j, (x, y, z) in enumerate(path)
+                ],
+                r,
+                c,
+                n,
+                per,
+            )
+        )
+    return out
+
+
+def tie(k, x, y, z, r, axis="y", colour="clip"):
+    pts = []
+    for t in [*turn(12), 0.0]:
+        c, d = r * math.cos(t), r * math.sin(t)
+        pts.append((x + c, y, z + d) if axis == "y" else (x + c, y + d, z))
+    return k.wire(pts, 1.1, colour, 5, 1)
+
+
 def cable_power(k):
+    """Loom of the supply, routed as in the two straight-on photos."""
     out = []
     ya, za = yz(*uv1(517, 100))
-    cols = ("orange", "orange", "black", "red", "black", "red", "black", "blue", "teal", "black", "yellow", "red")
+    cols = ("orange", "orange", "red", "orange", "black", "red", "orange", "red", "teal", "black", "yellow", "orange")
     for i, c in enumerate(cols):
         t = (i - 5.5) / 5.5
         y = ya + 22.5 - i * 4.1
         for r in (0, 1):
             col = c if r == 0 else cols[(i * 5 + 3) % 12]
-            z = za + 2.1 - 4.2 * r
-            out.append(k.wire([(0 + 6 * t, 84, 350 + 3 * t - 2 * r), (-4 + 5 * t, 66, 340 + 3 * r), (22 + 4 * t, 74 + 4 * t, 320 - r),
-                               (44 + 3 * t, (y + 88) / 2, 300 - 2 * r + 4 * t), (60, y - 5, z - 7), (66, y, z), (77, y, z)], 0.95, col, 5, 4))  # fmt: skip
+            z, q, w = za + 2.1 - 4.2 * r, 5.4 * t, 4 * r - 2
+            out.append(k.wire([(-6 + q, 84, 348 + w), (-8 + q, 66, 343 + w), (6 + w, 62 + q, 330 - q), (24 + w, 78 + q * 0.8, 318 - 0.6 * q),
+                               (42 + w, 102 + q, 306 - 0.7 * q), (57, (y + 116) / 2, z + 1), (66, y, z), (77, y, z)], 0.95, col, 5, 4))  # fmt: skip
     out.append(k.box(64, 75.8, ya - 25.4, ya + 25.4, za - 4.6, za + 4.6, "ivory", 0.8))
+    out += [tie(k, 7, 64, 330, 10.4, "z"), tie(k, 42, 103, 306, 9.4)]
     yb, zb = yz(*uv1(515, 445))
     for i in range(8):
         a, r = i % 4, i // 4
         y, z = yb + 6.3 - a * 4.2, zb + 2.1 - 4.2 * r
-        out.append(k.wire([(4 + i, 84, 344), (2 + i, 64, 330), (30, 88 + i, 310), (52, 122 + a, 284 + 2 * r), (64, y, z + 4),
+        out.append(k.wire([(4 + i, 84, 342), (0 + i, 64, 330), (24, 78 + i, 306), (46, 112 + a, 286 + 2 * r), (62, y, z + 7),
                            (77, y, z)], 0.95, "yellow" if r == 0 else "black", 5, 4))  # fmt: skip
     out.append(k.box(64, 75.8, yb - 8.8, yb + 8.8, zb - 4.6, zb + 4.6, "ivory", 0.8))
-    for i, c in enumerate(("yellow", "black", "black", "red")):  # to the disk backplane
+    four = ("yellow", "black", "black", "red")
+    for i, c in enumerate(four):  # to the disk backplane, down behind the grey ribbon
         o = i * 2.2
-        out.append(k.wire([(-6, 84, 356 - o), (-2, 50, 350 - o), (10, 0, 340 - o), (34, -32, 322), (60, -40 - o, 280), (68, -40 - o, 200),
-                           (66, -44 - o, 172), (60, -62, 160 + o), (62, -80 - o, 160), (74, -79.6 - i * 4.3, 178), (77, -79.6 - i * 4.3, 182)],
-                          0.95, c, 5, 4))  # fmt: skip
-        out.append(k.wire([(-10, 84, 358 - o), (-12, 60, 366 - o), (-10, 20, 378 - o), (-6 + i, 0, 380), (-10 + i * 4.8, -14, 380.5),
+        out.append(k.wire([(-14, 84, 356 - o), (-10, 62, 352 - o), (8, 40, 360 - o), (20, 0, 361 - o), (34, -36, 354 - o), (56, -55 - 0.5 * o, 326),
+                           (64, -56 - 0.5 * o, 260), (66, -54 - 0.5 * o, 200), (62, -50 - o, 168 - o), (58, -62 - o, 152 - o), (62, -78 - o, 158 - o),
+                           (74, -79.6 - i * 4.3, 177), (77, -79.6 - i * 4.3, 182)], 0.95, c, 5, 4))  # fmt: skip
+        out.append(k.wire([(-16, 84, 362 - o), (-20, 66, 354 - o), (-22, 68, 370 - o), (-18, 56 - o, 384 - o), (-14, 24, 384.5 - o), (-10 + i * 4.8, -8, 380.5),
                            (-10 + i * 4.8, -22, 380.5)], 0.95, c, 5, 4))  # fmt: skip
+        # spare drive lead that hangs unused beside the board
+        out.append(k.wire([(20 + i, 0, 358), (34, -34, 350), (58 + 0.4 * o, -52, 318), (74, -53, 240), (78, -53, 120), (72, -56 - 0.4 * o, 66),
+                           (66, -62 - 0.5 * o, 52), (62 + 0.6 * o, -70, 42 + 0.5 * o)], 0.95, ("yellow", "black", "black", "yellow")[i], 4, 3))  # fmt: skip
+    plug = k.box(58, 70, -84, -68, 30, 40, "black", 0.8)
+    out.append(geo.move(plug, rot=(-40, 0, 0), about=(64, -70, 40)))
     out.append(k.box(64, 75.9, -97, -75, 177.6, 186.4, "ivory", 0.8))
     out.append(k.box(-14, 8, -23.4, -12, 376.4, 384.6, "white", 0.8))
-    for at, r in (((-3, 66, 341), 9.5),):
-        pts = [
-            (at[0] + r * math.cos(t), at[1] + 0.1 * r * math.sin(t), at[2] + r * math.sin(t)) for t in [*turn(12), 0.0]
-        ]
-        out.append(k.wire(pts, 1.0, "white", 5, 1))
+    path = [
+        (-22, 84, 344),
+        (-20, 62, 350),
+        (-4, 46, 352),
+        (10, 30, 350),
+        (24, -6, 352),
+        (40, -34, 344),
+    ]  # the loom's common run
+    out += bundle(k, ("black", "yellow", "black", "red", "black", "orange", "black", "yellow", "black"), path, 0.95)
+    out += [tie(k, -20, 63, 350, 8.4, "y", "black"), tie(k, 10, 30, 352, 7.4, "y", "clip")]
     return out
 
 
@@ -888,37 +562,71 @@ def cable_sata(k):
 def cable_ide(k):
     """The ribbon folded lengthwise between the DVD drive and the primary header, with its green tab."""
     y0, z0 = yz(*uv2(1672, 310))
-    out = [k.strap([(40, -16, 380), (42, -6, 368), (56, -10, 348), (70, -30, 330), (75, -40, 300), (76, -41, 220), (75, -41, 160),
-                    (72, -34, z0 + 8), (74, y0, z0)], 17, 2.6, (0.25, 1, 0), "ribbon", 5)]  # fmt: skip
+    out = [k.strap([(40, -22, 380), (40, -8, 372), (41, 12, 356), (44, 14, 346), (50, -4, 342), (57, -28, 340), (64, -42, 326), (66, -46, 300),
+                    (66, -46, 220), (67, -45, 160), (68, -42, z0 + 14), (74, y0, z0)], 18, 3.0, (0.25, 1, 0), "ribbon", 5)]  # fmt: skip
     out.append(k.box(20, 60, -23, -14, 376, 385.5, "black", 0.5))
     out.append(k.box(71, 78.9, y0 - 4.4, y0 + 4.4, z0 - 28, z0 + 28, "black", 0.5))
-    out.append(
-        k.strap(
-            [(69.5, y0 + 15, z0 + 20), (64, y0 + 16, z0 + 6), (60, y0 + 15, z0 - 16)], 28, 0.8, (0, 1, 0), "sgreen", 4
-        )
-    )
-    for z in (300, 210):
-        out.append(k.box(71, 81, -51, -31, z - 12, z + 12, "char", 1))
+    tab = [
+        (69.5, y0 + 3, z0 + 25),
+        (60, y0 + 1, z0 + 22),
+        (55, y0 - 2, z0 + 2),
+        (62, y0 + 1, z0 - 20),
+        (69.5, y0 + 3, z0 - 25),
+    ]
+    out.append(k.strap(tab, 30, 0.9, (0, 1, 0), "tab", 4))
+    for z, dy in ((322, 0), (190, 0)):  # hinged black cable clips on the wall
+        out.append(k.box(60, 90, -62, -34, z - 7, z + 7, "char", 1.2))
+        for q in (-56, -48, -40):
+            out.append(k.box(59.6, 60.1, q - 2.4, q + 2.4, z - 5.6, z + 5.6, "black", 0.0))
     return out
 
 
 def cable_front(k):
-    """Leads of the front I/O board: two blue FireWire cables, black USB, grey audio."""
+    """Leads of the front I/O board: two blue FireWire cables, black USB, grey audio, thin switch wires."""
     y0, y1 = yz(*uv2(1000, 0))[0], F + 92
     out = []
     for i in (0, 1):
         o = 8 * i
-        out.append(k.wire([(26 + o, y1 - 2, 349), (24 + o, -120, 351), (40, -84, 350 - o), (70, -56 - 0.6 * o, 330 - o), (83, -52 - o, 280),
-                           (84, -52 - o, 160), (84, -52 - o, 60), (82, -46 - o, 24 - 0.4 * o), (76, -20, 15 - 0.2 * o), (72 - o, 40, 15),
-                           (72 - o, 92, 17), (74 - o, y0 + 16, 24)], 3.4, "sky", 8, 4))  # fmt: skip
+        out.append(k.wire([(26 + o, y1 - 2, 349), (24 + o, y1 + 24, 354), (36, -70, 354 - o), (62, -44, 340 - o), (82, -41 - 0.9 * o, 300),
+                           (86, -41 - 0.9 * o, 160), (86, -42 - 0.9 * o, 70), (82, -44 - 0.6 * o, 34 - 0.4 * o), (74, -24, 15 - 0.2 * o), (72 - o, 40, 15),
+                           (72 - o, 74, 17), (76 - o, y0 + 18 - 1.6 * o, 23)], 3.4, "sky", 8, 4))  # fmt: skip
+        out.append(k.box(68, 78.9, y0 + 12 - 11 * i, y0 + 22 - 11 * i, 19, 27, ("red", "white")[i], 0.5))
     yu, zu = yz(*uv2(1222, 578))
-    out.append(k.wire([(-6, y1 - 2, 349), (0, -118, 346), (30, -80, 338), (66, -50, 310), (76, -47, 240), (76, -46, 130), (72, -38, 84),
-                       (66, -8, 66), (66, yu - 14, zu - 2), (75, yu, zu)], 2.6, "black", 7, 4))  # fmt: skip
+    for o in (0, 4.6):
+        out.append(k.wire([(-6, y1 - 2, 349), (0, -118, 346), (30, -80, 338), (66, -50, 310), (76, -46, 240), (76, -45, 130), (70, -38, 80),
+                           (62 - o * 0.4, -12, 60 - o), (62, yu - 16, zu - 6 - o), (75, yu - 2 + o * 0.7, zu)], 2.1, "black", 7, 4))  # fmt: skip
     ya, za = yz(*uv1(400, 455))
-    out.append(k.wire([(-40, y1 - 2, 349), (-34, -112, 342), (0, -60, 334), (20, 10, 326), (30, 60, 319), (44, 118, 317), (52, 158, 306),
+    out.append(k.wire([(-40, y1 - 2, 349), (-34, -112, 342), (0, -60, 336), (20, 10, 330), (30, 60, 320), (44, 118, 317), (52, 158, 306),
                        (62, 164, 276), (76, ya, za)], 1.9, "grey", 6, 4))  # fmt: skip
-    for (y, z), w in (((yu, zu), 12), ((ya, za), 12), ((y0 + 16, 24), 24)):
-        out.append(k.box(68, 78.9, y - w / 2, y + w / 2, z - 3, z + 3, "black", 0.5))
+    yh, zh = yz(*uv1(1660, 535))
+    for i, c in enumerate(("yellow", "red", "blue", "black")):
+        o = 1.3 * i
+        out.append(k.wire([(62, -42, 312), (72, -32 - o, 296), (76, -25 - o, 270), (74, -30 - o, 250), (75, yh - 3.6 + 2.4 * i, zh + 5), (81, yh - 3.6 + 2.4 * i, zh)],
+                          0.6, c, 4, 4))  # fmt: skip
+    for i, c in enumerate(("yellow", "white", "blue", "teal", "black")):  # twisted wires above the memory
+        w = [
+            (
+                60 + 1.5 * math.sin(1.4 * j + i * 1.26),
+                60 - 11.5 * j,
+                312 + 1.8 * math.cos(1.4 * j + i * 1.26) - 0.25 * j,
+            )
+            for j in range(10)
+        ]
+        out.append(k.wire([(30, 74, 322), *w[:-1], (66, -44, 320)], 0.6, c, 4, 3))
+    ye = yz(*uv2(1060, 940))[0]
+    for i, c in enumerate(
+        ("white", "red", "yellow", "teal", "blue", "orange")
+    ):  # switch and light wires with the blue pair
+        o = 1.1 * i
+        out.append(k.wire([(80 - o, -50, 150), (80 - o, -52, 70), (76 - o, -44, 30), (68 - o, -20, 23), (64 - o * 0.6, 40, 21), (66, ye - 6 + o, 17 + 0.4 * o),
+                           (72, ye - 6 + 2.4 * i, 24)], 0.6, c, 4, 4))  # fmt: skip
+    out.append(k.box(70, 78.9, ye - 9, ye + 9, 20, 27, "black", 0.5))
+    # the plugs at the I/O board's back edge
+    out.append(k.box(18, 44, y1 - 8, y1 + 6, 345, 353, "black", 0.6))
+    for (y, z), w in (((yu, zu), 12), ((ya, za), 12)):
+        out.append(
+            k.box(68, 78.9, y - w / 2, y + w / 2, z - 3, z + 3, "gold2" if w == 12 and y == yu else "black", 0.5)
+        )
     return out
 
 
@@ -983,6 +691,7 @@ def ultra20_open(a, arts):
     pts = [(x0 - 1, z0 - 1), (x1 + 1, z0 - 1), (x1 + 1, z1 + 1), (x0 - 1, z1 + 1)]
     by["bezel"] += [mesh_sheet("screen", pts, F + y, m["meshd"], 1.9, at=(y, y / 2)) for y in (9, 11.5)]
     parts = []
+    inky = Kit({c: v for c, v in m.items() if c != "black"}, arts)  # black from the atlas: one draw call less
 
     def add(pid, objs, name, moves=(), note="", parent=None, ao=(512, 512), mates=()):
         parts.append(op.Part(pid, name, objs, spread(moves), parent, ao, mates, note=note))
@@ -994,7 +703,7 @@ def ultra20_open(a, arts):
         note="Zinc-coated steel. The motherboard is fixed to the right-hand wall.",
         ao=(1024, 1024),
     )
-    add("panel_side", [*side_panel(k), *by["thumbs"]], "Side panel",
+    add("panel_side", [*units.side_panel(k), *by["thumbs"]], "Side panel",
         [shift(1, 0, 24, 0), hinge(1, (lid, 0, 19.3), (0, 1, 0), -90), shift(1, -70, -24, -16)],
         "Two green thumbscrews at the back; then the panel slides back and tilts away.")  # fmt: skip
     add(
@@ -1006,7 +715,7 @@ def ultra20_open(a, arts):
     )
     add(
         "cable_sata",
-        cable_sata(k),
+        cable_sata(inky),
         "SATA cables",
         [during(0.3, 0.55, shift(3, -190, 0, 0)), during(0.55, 0.8, shift(3, 0, -70, 390))],
         "From the motherboard to the SATA backplane.",
@@ -1014,7 +723,7 @@ def ultra20_open(a, arts):
     )
     add(
         "cable_ide",
-        cable_ide(k),
+        cable_ide(inky),
         "IDE ribbon cable",
         [during(0.2, 0.45, shift(3, -250, 0, 0)), during(0.45, 0.75, shift(3, 0, -25, 330))],
         "Connects the DVD drive to the motherboard.",
@@ -1022,15 +731,19 @@ def ultra20_open(a, arts):
     )
     add(
         "cable_front",
-        cable_front(k),
+        cable_front(inky),
         "Front panel cables",
         # last of the three: back from behind the drive cage first, then out past it
-        [during(0.4, 0.52, shift(3, 0, 15, 0)), during(0.52, 0.8, shift(3, -200, 0, 0)), during(0.8, 1, shift(3, 0, -275, 150))],
+        [
+            during(0.4, 0.52, shift(3, 0, 15, 0)),
+            during(0.52, 0.8, shift(3, -200, 0, 0)),
+            during(0.8, 1, shift(3, 0, -275, 150)),
+        ],
         "USB, FireWire, audio and the power button to the motherboard.",
         ao=None,
     )
     for n in (1, 2):
-        add(f"hdd_{n}", hdd(k, n), f"Hard disk {n}", [shift(4, -250 - 40 * (n - 1), 0, 0)],
+        add(f"hdd_{n}", units.hdd(inky, n), f"Hard disk {n}", [shift(4, -250 - 40 * (n - 1), 0, 0)],
             "250 GB SATA disk in Sun's bracket. It pulls out of the side.")  # fmt: skip
     add(
         "cdrom",
@@ -1045,7 +758,7 @@ def ultra20_open(a, arts):
         [shift(5, 0, -14, -9), shift(5, -230, 0, 0), shift(5, 0, 150, 215)], "AcBel 400 W, Sun part number 300-1794.")  # fmt: skip
     add(
         "cable_power",
-        cable_power(k),
+        cable_power(inky),
         "Power cables",
         # the leads swing back about their exit from the supply, so that they clear the drive cage in step 5
         [during(0, 0.1, shift(3, -26, 0, 0)), during(0.1, 0.2, hinge(3, (-6, 84, 350), (1, 0, 0), 8))],
@@ -1053,16 +766,16 @@ def ultra20_open(a, arts):
         parent="psu",
         ao=None,
     )
-    add("card_quadro", [*by["card"], *graphics(k)], "Graphics card", [shift(6, 0, -11, 0), shift(6, -60, -9, 0), shift(6, -280, 0, -40), hinge(6, (27, 110, 150), (0, 1, 0), 70)],
+    add("card_quadro", [*by["card"], *units.graphics(k)], "Graphics card", [shift(6, 0, -11, 0), shift(6, -60, -9, 0), shift(6, -380, 56, -40), hinge(6, (27, 110, 150), (0, 1, 0), 70)],
         "nVidia Quadro FX 1400, PCI Express x16.")  # fmt: skip
     add(
         "fan",
-        fan(k),
+        units.fan(k),
         "System fan",
         [during(0, 0.3, shift(6, 0, -13, 0)), during(0.3, 1, shift(6, -220, 0, 0))],
         "92 mm Delta fan that blows out of the back.",
     )
-    add("heatsink", heatsink(k), "CPU heatsink and fan", [shift(7, -350, 0, 0)],
+    add("heatsink", units.heatsink(k), "CPU heatsink and fan", [shift(7, -350, 0, 0)],
         "Heat pipes, aluminium fins and an AVC fan.")  # fmt: skip
     for n in (1, 2):
         add(
@@ -1074,21 +787,25 @@ def ultra20_open(a, arts):
         )
     add(
         "drive_cage",
-        cage(k),
+        units.cage(k),
         "Drive cage",
-        [during(0, 0.1, shift(8, 0, 3, 0)), during(0.1, 0.5, shift(8, -60, 0, 0)), during(0.5, 1, shift(8, -90, -3, 0))],
+        [
+            during(0, 0.1, shift(8, 0, 3, 0)),
+            during(0.1, 0.5, shift(8, -60, 0, 0)),
+            during(0.5, 1, shift(8, -90, -3, 0)),
+        ],
         "Holds the two hard disks above the lower grille.",
     )
     add(
         "backplane",
-        backplane(k),
+        units.backplane(inky),
         "SATA backplane",
         [shift(8, -60, 0, 0)],
         "The disks plug straight into its connectors.",
     )
     add("mainboard", [*by["ports"], *mainboard(k)], "Motherboard", [shift(9, 0, -16, 0), shift(9, -200, 0, 0)],
         "Tyan Tomcat K8E (S2865) with the nVidia nForce4 Ultra chipset.", ao=(1024, 1024))  # fmt: skip
-    add("ic_opteron", cpu(k), "AMD Opteron processor", [shift(10, -70, 0, 0)],
+    add("ic_opteron", units.cpu(k), "AMD Opteron processor", [shift(10, -70, 0, 0)],
         "Socket 939, one 64-bit core.", "mainboard")  # fmt: skip
     add(
         "heatsink_chipset",
@@ -1115,7 +832,7 @@ def ultra20_open(a, arts):
         parent="mainboard",
     )
     return {"parts": parts, "steps": STEPS, "at": (292, 40, 0),
-            "replaces": ["system", "cables", "monitor", "keyboard", "mouse", "screen"]}  # fmt: skip
+            "replaces": ["system"]}  # fmt: skip
 
 
 def materials(a):
