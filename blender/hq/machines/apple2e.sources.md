@@ -21,8 +21,8 @@ the views `foto*` in apple2e.json repeat them.
 | Side profile | lip 41.5 to 47.7 above the desk, deck slope 13.4 degrees, valley, raised part with a crease at 240 mm | solve of unit A, checked on G01 | MEASURED |
 | Underside | flat from 65 mm behind the lip, rising to the lip | G01 (corner of the lower edge), tO5s0pSviOg 01m40s and 07m45s, dxl8DjTFuJc 22m45s (side, partly behind a hand). No straight sharp side view exists | SCALED |
 | Lid | 295 to 298 wide between seams, front edge in the valley, two lifting tabs 53 wide with a slot above each | A01, A05, A06, A07; tO5s0pSviOg 00m45s | MEASURED |
-| Sunken fields | round the keyboard 336 x 97, on top 334 x 167, 1.2 to 1.3 deep | A01, A03, G01; depth by eye | SCALED, depth ESTIMATE |
-| Side vents | 18 slots a side, pitch 10.55, 4.4 wide, over the edge and down to a slanting line, open through the wall | A01, G01, light through them in B11 | MEASURED, width SCALED |
+| Sunken fields | round the keyboard 336 x 97, on top 334 x 167, 1.6 and 1.3 deep; the step round the keyboard slopes over 3 mm | A01, A03, G01; depth by eye | SCALED, depth ESTIMATE |
+| Side vents | 18 slots a side, pitch 10.55, 4.4 wide, over the edge and down to a slanting line, open through the wall, walls darkening inwards | A01, G01, light through them in B11 | MEASURED, width SCALED |
 | Badge | two plates 61.9 and 25.0 x 23.5; "apple" and "//e" traced, six-stripe apple | A02 straight view, traced with the perspective taken out | MEASURED, letters traced |
 | Keys | 63 keys and Reset, US legends, 14.5 units wide, 19.05 pitch; pips on D, K and the right arrow; two wire ends at the space bar | A01, A03 | MEASURED, cap height ESTIMATE |
 | Reset | wide flat top 14.4 x 14.2 in a hole 17.6 x 17.2, legend in the middle | A03 | SCALED |
@@ -36,7 +36,7 @@ the views `foto*` in apple2e.json repeat them.
 | Cassette | two 3.5 mm jacks, in then out, with pictograms | A06 | MEASURED |
 | Game | DE-9 female on a brass-coloured bracket, posts 25 apart, pictogram of two paddles | A06 | MEASURED |
 | Power supply | gold plate 65.5 x 40, "ASTEC COMPONENTS LTD, AA11040B, 115 VAC", component and CSA marks, IEC inlet with two screws 40 apart, third screw low, black rocker | A07 | MEASURED, wording read from the photo |
-| Inlet inside | plain dark recess; the three blades are hidden by the plug in every photo | none | ESTIMATE |
+| Inlet inside | hole in the gold plate, dark socket 9 deep, three contacts at the usual places of such an inlet; the plug hides them in every photo | none | ESTIMATE |
 | Base plate | dark grained sheet, 4 + 25 slots of 34 x 3.2, 4 square feet (one askew), 6 domes, 4 hexagons, 9 screws | tO5s0pSviOg 01m40s, rectified; about 3 % uncertain | SCALED |
 | Base label | olive and white, 84 x 76, wording as on unit A, no serial number | A08 | SCALED |
 | Colours | beige gently aged, brown keys, dark brown-grey base | G01, A01 | by eye |
@@ -49,13 +49,13 @@ the views `foto*` in apple2e.json repeat them.
 | Case | frame 28 deep, seam, flat top to 143, slope to a knee at 138 high | solve of photos 01, 04, 05, 06, 09 | MEASURED on that scale |
 | Bezel | taupe, tilts, off centre to the left, wider gap on the left, tilt signs above and below | 01, 04 | SCALED |
 | Tube | glass radius 430, fitted to the edge of the glass in photo 04 (fits gave 350 to 440); picture 239 x 179; corner radius 14, or 5.5 % of the width; black edge 2 to 4 wide round the glass | 04, G03 lit; corners 01 and i34CjTJsqqg 03m15s | SCALED, radius of the glass ESTIMATE |
-| Seam of the control strip | groove 0.8 wide, 1.5 deep, down the front and over the top edge to the case seam | upJd9Q_nEyU 04m55s | SCALED, depth ESTIMATE |
+| Seam of the control strip | groove 0.7 wide, 1.4 deep, with eased edges, down the front and over the top edge to the case seam | upJd9Q_nEyU 04m55s | SCALED, depth ESTIMATE |
 | Contrast wheel | bowed roller 17 x 17.4 in an opening 18.8 high that runs forward from the seam, in a shallow field 22.6 high | 09 | SCALED, bow ESTIMATE |
 | Controls | taupe push switch in a notch open to the front, top and right, green lamp on the notch's back wall, contrast wheel on the right side, two moulded signs | 01, 04, 09; i34CjTJsqqg 03m15s; upJd9Q_nEyU 04m55s | SCALED |
 | Apple badge | silver plate 19.4 x 15.6 with a dark edge on the front and one on the rear box; apple 66 % of its width | 01, 06, i34CjTJsqqg 03m15s | SCALED |
 | Rear | grey wall with two groups of ten slots, green and black label 93 x 44, box | 05, 06, 09 | SCALED |
 | Label | wording read from the photo, no serial number | 06 | SCALED |
-| Lower rear field | grey plate 251 wide just inside the case; raised field 114 x 60 with three trimmers and the phono video input, 26 apart; five moulded signs 12.4 square | i34CjTJsqqg 04m10s (straight, 4K), knobs also upJd9Q_nEyU 05m15s | SCALED |
+| Lower rear field | grey plate 251 wide just inside the case; raised field 114 x 60 with three trimmers and the phono video input (black collar, bare metal ring, dark core), 26 apart; five moulded signs 12.4 square | i34CjTJsqqg 04m10s (straight, 4K), knobs also upJd9Q_nEyU 05m15s | SCALED |
 | Warning label | green, 67 x 59, English and French, P/N 825-0561-A, spelling as printed | i34CjTJsqqg 04m10s | SCALED |
 | Finger grip and two deep screw holes | at the top edge of the slotted wall | i34CjTJsqqg 04m10s | SCALED, depth ESTIMATE |
 | Mains lead | captive, through a black six-sided plate 52 x 23 with two screws, sign above. Black lead as on unit 257798870504; the video's unit has a grey one, another an IEC inlet | i34CjTJsqqg 04m10s; 04, 05, 09 | SCALED |
@@ -78,11 +78,12 @@ the views `foto*` in apple2e.json repeat them.
 
 | item | what is modelled | source | state |
 |---|---|---|---|
-| Mouse | Apple Mouse IIe body, the same moulding as the Macintosh M0100: 62 x 97; beige as sold with the beige machine; seam 7 above the desk | -NN1C_JXUDQ 00m40s and 00m30s, G04 | SCALED, height ESTIMATE |
+| Mouse | Apple Mouse IIe body, the same moulding as the Macintosh M0100: 62 x 97; beige as sold with the beige machine; seam 7 above the desk; a collar where the lead leaves the body | -NN1C_JXUDQ 00m40s and 00m30s, G04 | SCALED, height ESTIMATE |
 | Mouse underside | ribbed grey ring 40 with ball, O and L marks, label 45.5 x 17.2 "Apple Mouse IIe, A2M2070" without its serial number, two pads, one screw | -NN1C_JXUDQ 01m00s | SCALED |
 | Mouse plug | DE-9 with ribbed grip, two thumbscrews and an apple in a square, on the shared Macintosh plug | -NN1C_JXUDQ 00m55s: same ribs, thumbscrews, shape and sign | SCALED |
 | Video lead | black, phono plug at both ends | the two jacks; the lead itself is not photographed | ESTIMATE |
 | Unplugged | in the opened case all leads are drawn back 250 mm, and the mouse with its own | presentation only | - |
-| Mains plugs | US three-pin | 115 V machine; the plugs are not photographed | ESTIMATE |
+| Mains plug of the monitor | black moulded US three-pin plug, flat blades and round earth pin | 257798870504/06 shows it | SCALED |
+| Mains plug of the computer | the same plug | 115 V machine; its plug is not photographed | ESTIMATE |
 | Layout | two drives side by side on the lid, 52 apart, drive 1 left, monitor on both | G03 | SCALED |
 | Feet of the drives on the lid | tilted 0.74 degrees with the lid's field | follows from the two solves | ESTIMATE |

@@ -76,7 +76,7 @@ def swatches(m, arts, parts, leads=False):
                 if x is m["sheet"]:
                     o.data.materials[i] = m["deep"]
         return commodore.swatch(parts, {**sw, "sw_black": sw["sw_matt"]}, m["deep"])
-    inner = ("sw_void", "sw_dark", "sw_socket")
+    inner = ("sw_void", "sw_dark", "sw_socket", "sw_groove", "sw_neck", "sw_step")
     commodore.swatch(parts, {k: v for k, v in sw.items() if k in inner}, m["deep"])
     commodore.swatch(parts, {k: v for k, v in sw.items() if k not in inner}, m["sheet"])
 
@@ -107,7 +107,7 @@ def badges(m, arts):
 
 def build(a, arts):
     m = materials(a)
-    shell, lid, fill = case.shell(m)
+    shell, lid, fill = case.shell(m, arts)
     lid += badges(m, arts)
     keys = kbd.keyboard(m, arts)
     system = [*case.base(m, arts), *rear.panel(m, arts), *rear.ports(m, arts), *rear.supply(m, arts), *fill]

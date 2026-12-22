@@ -89,6 +89,7 @@ def mouse(m, arts):
     for i in range(6):
         a = LN / 2 - 1 + 3.4 * i
         p.append(geo.cylinder("relief", 5.2 - 0.35 * i, a, a + 2.4, "y", m["case"], (0, 14), 12))
+    p.append(geo.cylinder("collar", 6.4, LN / 2 - 2.5, LN / 2 + 1.0, "y", m["case"], (0, 14), 16, 0.5))  # where the lead leaves the body
     rt, up, z = (-1, 0, 0), (0, 1, 0), 0.94
     p.append(label(m, arts, "ms_plate", 45.5, 17.2, 1.2, (0, 25.5, z), rt, up))
     p.append(label(m, arts, "ms_ring", 40, 40, 19.9, (0, BALL, z), rt, up))

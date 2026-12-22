@@ -133,9 +133,10 @@ def frame(m):
     loops += [lp(i, y, 5) for i, y in reversed(geo.edge_arc(2.4, 3))] + [op(3.2, 0), op(0.8, 1.6), op(0, 2.6), op(0, 26)]
     p = [geo.loft("frame", loops, m["case"], closed=True)]
     # seam of the control strip: one groove down the front and over the top
-    t, d = FOOT + H, 1.5
-    path = [(-3, FOOT - 3), (d, FOOT - 3), (d, t - 3.4), (d + 0.6, t - 2.1), (d + 1.9, t - d), (SEAM + 3, t - d), (SEAM + 3, t + 3), (-3, t + 3)]
-    geo.cut(p[0], [geo.prism("s", path, "x", 154.2, 155.0, None)], m["seam"])
+    t = FOOT + H
+    for d, w, mat in ((0.35, 0.75, m["case"]), (1.4, 0.35, m["groove"])):  # eased edges, then the groove itself
+        path = [(-3, FOOT - 3), (d, FOOT - 3), (d, t - 3.4), (d + 0.6, t - 2.1), (d + 1.9, t - d), (SEAM + 3, t - d), (SEAM + 3, t + 3), (-3, t + 3)]
+        geo.cut(p[0], [geo.prism("s", path, "x", 154.6 - w, 154.6 + w, None)], mat)
     return p
 
 
@@ -196,7 +197,7 @@ def shell(m):
     hole = geo.rrect(R1 - R0, 254 - 17, 4, 4, (R0 + R1) / 2, f + (254 + 17) / 2)
     geo.cut(ob, [geo.prism("s", hole, "y", 100, 260, None)], m["case"])
     neck = [geo.xz(geo.rrect(W - 5, H - 5, 4, 5, 0, f + H / 2), y) for y in (SEAM - 3, SEAM + 4)]
-    return [ob, geo.loft("neck", neck, m["seam"], False, False)]
+    return [ob, geo.loft("neck", neck, m["neck"], False, False)]
 
 
 def housing(m, arts):
@@ -212,7 +213,7 @@ def housing(m, arts):
         return Vector((x, 0, 0)) + o + down * t + n * d
 
     a, b = R0 + 0.6, R1 - 0.6
-    wall = geo.hull("wall", [on(a, 262), on(b, 262), on(b, 115), on(a, 115)], [on(a, 262, -2), on(b, 262, -2), on(b, 115, -2), on(a, 115, -2)], m["grey"])
+    wall = geo.hull("wall", [on(a, 262), on(b, 262), on(b, 113), on(a, 113)], [on(a, 262, -2), on(b, 262, -2), on(b, 113, -2), on(a, 113, -2)], m["grey"])
     slots = []
     for xs in ([79.8 - 6.58 * i for i in range(10)], [-73.4 - 6.8 * i for i in range(10)]):
         for x in xs:
@@ -232,6 +233,7 @@ def housing(m, arts):
     p += low.lower(m, arts)
     for x, s in ((a, 1), (b, -1)):  # cheeks between the wall and the edge of the opening
         p.append(geo.face("cheek", [on(x, 262), on(x, 138), on(x, 138, 15), on(x, 262, 15)], (s, 0, 0), m["grey"]))
+        p.append(geo.face("cheek", [(x, 150, f + 96), (x, BACK - 1, f + 96), (x, BACK - 1, f + 142), (x, 150, f + 142)], (s, 0, 0), m["grey"]))
     x0, x1 = -142.0, 86.5
     y = [150.0, 313.0, 316.0]
     lo = [[(a + 2, y[0], 66), (b - 2, y[0], 66), (b - 2, y[0], 198), (a + 2, y[0], 198)], [(x0, y[2], 93.5), (x1, y[2], 93.5), (x1, y[1], 175), (x0, y[1], 175)]]
@@ -276,7 +278,7 @@ def far(mat):
     """Silhouette solids. The front lies 1 mm back, or the signs would take their ground colour from it."""
     f = FOOT
     body = geo.prism("f", [(1, f), (1, f + H), (TOP, f + H), (BACK, f + KNEE), (BACK, f)], "x", -W / 2, W / 2, mat)
-    r = [geo.xz(geo.rrect(a, b, c, 1, CX, CZ), y) for a, b, c, y in ((281, 208, 5, -2), (258, 199, 14, 12), (258, 199, 14, 34))]
+    r = [geo.xz(geo.rrect(a, b, c, 3, CX, CZ), y) for a, b, c, y in ((281, 208, 5, -2), (258, 199, 14, 12), (258, 199, 14, 34))]
     geo.cut(body, [geo.loft("s", r, None)], mat)
     lo = [[(R0, 150, 58 + f), (R1, 150, 58 + f), (R1, 150, 198 + f), (R0, 150, 198 + f)], [(-142, 316, 93 + f), (86, 316, 93 + f), (86, 313, 175 + f), (-142, 313, 175 + f)]]
     return [body, geo.loft("f", [[Vector(q) for q in r] for r in lo], mat)]

@@ -83,21 +83,31 @@ def supply(m, arts):
     """Gold power supply plate with mains inlet and rocker switch."""
     x, z = SUPPLY
     y = PANEL - 1.2
-    p = [commodore.rounded({"plate": m["sheet"]}, arts, "supply", 65.4, 39.9, 1.0, (x, y, z), (-1, 0, 0), (0, 0, 1))]
     ix, iz = INLET
+    hole = [(ix + a, iz + b) for a, b in pt.iec_outline(27, 20, 5)]
+    plate = geo.prism("supply", geo.rrect(65.4, 39.9, 1.0, 4, x, z), "y", y - 0.8, y, m["sheet"])
+    geo.cut(plate, [geo.prism("s", hole, "y", y - 9, y + 9, None)], m["black"])
+    lay, (u0, v0, u1, v1) = (plate.data.uv_layers.get("art") or plate.data.uv_layers.new(name="art")).data, arts["supply"][0]
+    for lp in plate.data.loops:
+        c = plate.data.vertices[lp.vertex_index].co
+        lay[lp.index].uv = (u0 + (u1 - u0) * (0.5 - (c.x - x) / 65.4), v0 + (v1 - v0) * (0.5 + (c.z - z) / 39.9))
+    p = [plate]
+    # the socket behind the hole: open tube, floor, three contacts
+    p.append(geo.loft("socket", [geo.xz(hole, y + 1), geo.xz(hole, y - 9.4)][::-1], m["void"], False, False))
+    p.append(geo.face("socketback", [(a, y - 9.3, b) for a, b in hole], (0, 1, 0), m["void"]))
+    p += [geo.box("contact", (2.0, 8, 4.0), (ix + a, y - 5.4, iz + b - 2), m["steel"], 0.4, 1) for a, b in ((-7, 2), (7, 2), (0, -2))]
     ear = [(q * 25.5, s * 4.2) for q, s in ((1, -1), (1, 1))] + [(14, 11), (-14, 11)] + [(q * 25.5, s * 4.2) for q, s in ((-1, 1), (-1, -1))] + [(-14, -12.0), (14, -12.0)]
     flange = geo.prism("inlet", [(ix + a, iz + b) for a, b in ear], "y", y, y + 2.6, m["black"])
     geo.bevel(flange, 1.0, 2, 30)
-    hole = [(ix + a, iz + b) for a, b in pt.iec_outline(27, 20, 5)]
     geo.cut(flange, [geo.prism("s", hole, "y", y - 1, y + 9, None)], m["black"])
-    p += [flange, geo.prism("fill_inlet", hole, "y", y - 0.4, y + 0.5, m["void"])]
+    p.append(flange)
     for s in (-1, 1):
         p += pt.screw(m, arts, ix + s * 20.4, iz, y + 2.5, 3.0, 1.4)
     p += pt.screw(m, arts, -81.8, 9.3, y, 2.8, 1.4)
     sx, sz = SWITCH
     frame = geo.prism("bezel", geo.rrect(13.4, 29.6, 0.8, 2, sx, sz), "y", y, y + 2.2, m["black"])
     geo.cut(frame, [geo.box("s", (9.8, 9, 23.4), (sx, y + 2, sz - 11.7), None, 0)], m["black"])
-    rock = [(sz - 11.4, y - 1), (sz - 11.4, y + 4.6), (sz - 10.2, y + 4.7), (sz, y + 1.4), (sz + 11.4, y + 0.8), (sz + 11.4, y - 1)]
+    rock = [(sz - 11.4, y - 1), (sz - 11.4, y + 6.0), (sz - 10.4, y + 6.4), (sz, y + 3.4), (sz + 10.6, y + 3.6), (sz + 11.4, y + 3.0), (sz + 11.4, y - 1)]
     p += [frame, geo.prism("rocker", [(b, a) for a, b in rock], "x", sx - 4.6, sx + 4.6, m["dark"], 0.4, 1)]
     return p
 

@@ -10,7 +10,7 @@ from machines import apple2_monitor2, apple2e_mouse, disk2
 from machines import apple2e_marks as mk
 
 SWATCH = {"black": "#1f2022", "dark": "#2a2a29", "void": "#060606", "rubber": "#18181a", "red": "#a5161c", "pink": "#c1766c",
-          "seam": "#3a342a", "lamp": "#5d6b45", "window": "#8ba679", "socket": "#26282c", "matt": "#131314", "brass": "#b3904c", "zinc": "#c4c4c0"}  # fmt: skip
+          "seam": "#3a342a", "lamp": "#5d6b45", "window": "#8ba679", "socket": "#26282c", "matt": "#131314", "groove": "#6e6149", "neck": "#8f8468", "step": "#a79b78", "brass": "#b3904c", "zinc": "#c4c4c0"}  # fmt: skip
 SIGN = (150, 151, 146)
 TOP = (6.0, 4.6)  # how much smaller a key top is than the pitch
 INK = (46, 41, 36)
@@ -234,6 +234,12 @@ def artwork(a):
     stick("supply", supply())
     stick("lamp", lamp())
     stick("ribbon", ribbon())
+    im = art.Image.new("RGB", (96, 16))  # walls of the side slots: case colour at the outer edge, near black inside
+    d = art.ImageDraw.Draw(im)
+    for x in range(96):
+        t = min(x / 60, 1) ** 0.6
+        d.line((x, 0, x, 15), fill=tuple(round(a + (b - a) * t) for a, b in ((134, 24), (124, 21), (96, 16))))
+    stick("slotwall", im)
     import ports as pt
 
     for n in (9, 19):
