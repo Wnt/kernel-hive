@@ -75,6 +75,12 @@ VENTS = {313: (2, 3, *B, *C, *DD, *E, 22, 23), 278: (*A, 5, 7, 8, *C, 13, 14, 15
          101.4: (2, 3, 20, 21, 22, 23), 67.4: (2, 3, *B, 11, 12, 14, 15, 16, 17, 18, 19, *F), 39: (*B, *C, *DD, 17, 19, 20)}  # fmt: skip
 
 
+def pill(x, y, w=5.2, h=13.0):
+    """Round-ended vent."""
+    r = w / 2
+    return [(x + r * math.cos(math.radians(t)), y + (h / 2 - r) * s + r * math.sin(math.radians(t))) for s, t0 in ((1, 0), (-1, 180)) for t in range(t0, t0 + 181, 45)]
+
+
 def base(m):
     """Nose, ridge along the sides, parting groove, walls and floor in one moulding."""
     k = m["case"]
@@ -91,7 +97,7 @@ def base(m):
     geo.cut(ob, [geo.box("bay", (268, 290.5, 120), (0, 192.75, 8), None, 0)], k)
     geo.cut(ob, [geo.box("nose", (260, 30, 11.5), (0, 34, 8.4), None, 0)], k)
     geo.cut(ob, [geo.box("rear", (263, 24, 90), (0, 347, 8), None, 0)], k)
-    geo.cut(ob, [geo.prism("v", geo.rrect(5.2, 13, 1.9, 1, COLS[c], y), "z", 2, 12, None) for y, cs in VENTS.items() for c in cs], k)
+    geo.cut(ob, [geo.prism("v", pill(COLS[c], y), "z", 2, 12, None) for y, cs in VENTS.items() for c in cs], k)
     geo.cut(ob, [geo.prism("r", geo.rrect(9.4, 9.4, 4.6, 3, s * 130, 30), "z", 2, 11, None) for s in (-1, 1)], k)
     geo.cut(ob, [geo.box("c", (w, 12, 6), (x, y, 3), None, 0) for x, y, w in ((104.5, 36, 16), (2, 30, 14), (-103, 36, 16))], k)
     geo.shade(ob, math.radians(28))
@@ -108,6 +114,12 @@ def underside(m, arts):
         p.append(geo.cylinder("screw", 3.2, 6.6, 9, "z", m["steel"], (s * 130, 30), 12))
     for x, y, w in ((104.5, 34, 13), (2, 28, 11), (-103, 34, 13)):
         p.append(geo.box("clip", (w, 5, 3), (x, y, 5.8), k, 0.8, 1))
+    # small square holes over the clips of the inner shield
+    for x, y, w, h, turn in ((87.9, 232.8, 7.6, 4.2, 0), (41.1, 232.8, 7.6, 4.2, 0), (6.3, 236, 7.6, 4.2, 0), (125.5, 210.7, 7.6, 4.2, 0), (-79.8, 85.2, 7.8, 4.2, 0),
+                             (124.1, 74.3, 7.8, 4.2, 0), (38.7, 75, 7.8, 4.2, 0), (-81.6, 62.8, 17, 5, 0), (-94.2, 133.7, 7.6, 4.2, 35), (-125.1, 133.7, 7.6, 4.2, -35), (-104, 84, 20, 5, 4)):  # fmt: skip
+        c, q = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+        p.append(geo.decal("cliphole", w, h, (x, y, 5.43), (-c, q, 0), (q, c, 0), m["void"], (0, 0, 0, 0)))
+    p.append(disc("cliphole", 3.0, 5.43, m["void"], (1, 315), 12))
     p.append(geo.box("nub", (2, 26, 2), (0.8, 277, 3.8), k, 0.4, 1))
     p.append(disc("gate", 9.8, 5.42, m["groove"], (0.6, 205), 24))
     p.append(disc("gate", 9.3, 5.36, k, (0.6, 205), 24))
@@ -128,4 +140,4 @@ def lamp(m):
 
 def insides(m):
     """Black stand-ins: what the open grooves and the floor vents show while the bay is empty."""
-    return [geo.box("fill_top", (270, 292, 1), (0, 191, 110), m["black"], 0), geo.box("fill_floor", (262, 280, 1), (0, 190, 12), m["black"], 0)]
+    return [geo.box("fill_top", (270, 292, 1), (0, 191, 110), m["black"], 0), geo.box("fill_floor", (262, 280, 1), (0, 190, 12), m["black"], 0), geo.box("fill_nose", (256, 26, 0.6), (0, 34, 9), m["black"], 0)]

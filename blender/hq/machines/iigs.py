@@ -3,16 +3,22 @@
 
 MEASURED   computer 284 W x 348 D x 117 H mm, drive 121 W x 210 D x 54 H mm. The rest, item by item: iigs.sources.md.
 
-How the case comes apart (group "system"; take the monitor away first):
-  panel_lid     grooved cover. Press the two latches at the rear corners, then straight up 190 mm. Order 1.
-  panel_rear    port panel with its slot covers and latches: straight up 150 mm, out of the base. Order 2.
+How it comes apart (groups "monitor", "desk", "cables" and "system"):
+  panel_monitor     first the monitor, with its picture and its fixed mains lead (panel_mains): straight up 330 mm. Order 1.
+  panel_leads       video lead and the computer's mains lead: pulled back 200 mm. Order 1.
+  panel_drive       the 3.5 Drive with its own lead (panel_drive_lead), back 200 mm. Order 1.
+  panel_bus         keyboard lead, out to the left and back. Order 1.
+  panel_lid         grooved cover. Press the two latches at the rear corners, then straight up 190 mm. Order 2.
+  panel_rear        port panel with its slot covers and latches: straight up 150 mm, out of the base. Order 3.
 The base keeps the nose, the walls and the floor. Inside is one empty bay for power supply, board and cards.
 """
 
 import math
+import sys
 
 import art as art2d
 import geo
+import panels
 import pipeline as pl
 from commodore import swatch
 from machines import iigs_rear as ports
@@ -23,6 +29,7 @@ from machines import iigs_art, iigs_case, iigs_rear, paint, place
 
 AT_BOX, AT_MON, AT_KBD, AT_MOUSE, AT_DRV = (0, -130, 0), (0, -86, 117.0), (-8, -312, 0), (244, -300, 0), (232, -112, 0)
 MOUSE_RZ = -7
+UP = 330  # the monitor is lifted this far in the open view
 
 
 def art(a):
@@ -54,21 +61,31 @@ def on(at, x, y, z):
     return (at[0] + x, at[1] + y, at[2] + z)
 
 
+def glow(m, colour, strength):
+    """A lit lamp: its own colour, and some light of its own."""
+    q = m.node_tree.nodes["Principled BSDF"]
+    q.inputs["Emission Color"].default_value = pl.srgb(colour)
+    q.inputs["Emission Strength"].default_value = strength
+    return m
+
+
 def cables(m, arts):
-    p, lead = [], m["lead"]
+    """The leads as lists: those that are pulled back, the drive's, the keyboard's, the mouse's, the monitor's mains."""
+    p, lead, video = [], m["lead"], m["video"]
     bx, by, _ = AT_BOX
     seat = by + iigs_rear.SEAT
     # video: DA-15 at both ends
-    q, e = rgb.dsub_plug(m, arts, 15, "plug_apple")
+    q, e = rgb.dsub_plug(m, arts, 15, "plug_apple", video, "videoline")
     x, z = iigs_rear.RGB[0] + bx, iigs_rear.PZ
     p += ports.move(q, (x, seat, z))
     a = (x, seat + e, z)
-    q, e = rgb.dsub_plug(m, arts, 15, "plug_apple")
-    s2 = on(AT_MON, rgb.RGB[0], rgb.YB - 6.4, rgb.RGB[1])
-    p += ports.move(q, s2)
+    q, e = rgb.dsub_plug(m, arts, 15, "plug_apple", video, "videoline")
+    s2 = on(AT_MON, *rgb.leant(rgb.RGB[0], rgb.YB - 6.4, rgb.RGB[1]))
+    p += [geo.move(o, s2, (-rgb.TILT, 0, 0)) for o in q]
     b = (s2[0], s2[1] + e, s2[2])
     p.append(geo.tube("video", [(a[0], a[1] - 2, a[2]), (a[0], a[1] + 16, a[2] - 3), (a[0] + 6, a[1] + 60, 8), (a[0] + 40, a[1] + 100, 5), (a[0] + 95, a[1] + 98, 12), (b[0] + 10, b[1] + 78, 60),
-                                (b[0] + 4, b[1] + 46, 118), (b[0], b[1] + 18, b[2] - 6), (b[0], b[1] - 2, b[2])], 4.2, lead, 7, 5))  # fmt: skip
+                                (b[0] + 4, b[1] + 46, 118), (b[0], b[1] + 18, b[2] - 6), (b[0], b[1] - 2, b[2])], 4.2, video, 7, 5))  # fmt: skip
+    back, p = p, []
     # drive lead: DB-19 at the computer
     q, e = rgb.dsub_plug(m, arts, 19, "plug_disk")
     x = iigs_rear.DISK[0] + bx
@@ -76,19 +93,22 @@ def cables(m, arts):
     d = on(AT_DRV, *drv.EXIT)
     p.append(geo.tube("disk", [(x, seat + e - 2, z), (x + 1, seat + e + 16, z - 3), (x + 16, seat + e + 48, 7), (x + 66, seat + e + 62, 5), (x + 128, seat + e + 30, 5), (d[0] - 12, d[1] + 70, 6),
                                (d[0] - 1, d[1] + 28, 18), (d[0], d[1] - 3, d[2])], 4.2, m["lead"], 7, 5))  # fmt: skip
+    drive, p = p, []
     # keyboard: coiled lead from its left end to the bus port
     face = by + iigs_rear.FACE - 1.4
-    ends = []
+    ends, mouse = [], []
     for (px, py, pz), rz in zip(adb.PORT, (90, -90), strict=True):
         q, e = iigs_rear.din_plug(m, arts)
+        ends_q = p if px < 0 else mouse
         for o in q:
-            geo.move(o, (px - math.copysign(1.2, px), py, pz), (0, 0, rz))
+            geo.move(o, (px - math.copysign(5.0, px), py, pz), (0, 0, rz))
             adb.lay(o)
-        p += place(q, AT_KBD)
-        tip = adb.slope(px + math.copysign(e - 3, px), py, pz)
+        ends_q += place(q, AT_KBD)
+        tip = adb.slope(px + math.copysign(e - 6.8, px), py, pz)
         ends.append(on(AT_KBD, *tip))
     q, e = iigs_rear.din_plug(m, arts)
     x, z = iigs_rear.ADB[0] + bx, iigs_rear.ADB[1]
+    face -= 3.4  # the moulding goes into the opening
     p += ports.move(q, (x, face, z))
     kx, ky, kz = ends[0]
     ca, cb = (-214, -118, 9.0), (-206, 92, 9.0)
@@ -99,20 +119,24 @@ def cables(m, arts):
     kx, ky, kz = ends[1]
     th = math.radians(MOUSE_RZ)
     mx, my = AT_MOUSE[0] - math.sin(th) * (adb.ML + 10), AT_MOUSE[1] + math.cos(th) * (adb.ML + 10)
-    p.append(geo.tube("mlead", [(kx, ky, kz), (kx + 10, ky + 1, kz - 4), (kx + 22, ky + 14, 5), (kx + 21, ky + 36, 2.4), (kx + 32, ky + 54, 2.4), (mx - 5, my + 32, 3), (mx + 2, my + 12, 8), (mx, my, 10.5)], 2.1, m["leadmouse"], 7, 5))
+    mouse.append(geo.tube("mlead", [(kx, ky, kz), (kx + 10, ky + 1, kz - 4), (kx + 22, ky + 14, 5), (kx + 21, ky + 36, 2.4), (kx + 32, ky + 54, 2.4), (mx - 5, my + 32, 3), (mx + 2, my + 12, 8), (mx, my, 10.5)], 2.1, m["leadmouse"], 7, 5))
     # mains leads
-    x, z = AT_MON[0] + rgb.CORD[0], AT_MON[2] + rgb.CORD[1]
-    y = AT_MON[1] + rgb.YB
-    p.append(geo.tube("mains", [(x, y + 6, z), (x + 1, y + 26, z - 6), (x + 6, y + 58, 104), (x + 10, y + 82, 40), (x + 12, y + 104, 6), (x + 14, 400, 4), (x + 14, 450, 4)], 3.8, m["cable"], 7, 5))
+    bus = p
+    x, y, z = on(AT_MON, *rgb.leant(rgb.CORD[0], rgb.YB, rgb.CORD[1]))
+    mains = rgb.nema(m, "cable", (190, 384, 8.6), -90)
+    mains.append(geo.tube("mains", [(x, y + 6, z), (x + 1, y + 26, z - 6), (x + 6, y + 58, 104), (x + 10, y + 82, 40), (x + 14, y + 108, 6), (x + 22, 366, 4.5), (x + 40, 382, 7.4), (158, 384, 8.6)], 3.8, m["cable"], 7, 5))
     x, z = iigs_rear.IEC[0] + bx, iigs_rear.IEC[1]
     y = by + iigs_rear.FACE
     body = [geo.xz(geo.rrect(w, h, r, 3, x, z), y + d) for w, h, r, d in ((21.4, 14.2, 2, -8), (21.4, 14.2, 2, 2), (26, 18.6, 3, 2.6), (26, 18.6, 3, 19), (17, 14, 4, 29))]
+    p = back
+    p += rgb.nema(m, "black", (-164, 384, 8.6), 90)
     p.append(geo.loft("iecplug", body, m["black"]))
     p += ports.move(ports.relief(m["black"], 28, 20, 6.4, 4.6, 5), (x, y, z))
-    p.append(geo.tube("mainsb", [(x, y + 46, z), (x - 1, y + 62, z - 5), (x - 8, y + 88, 34), (x - 14, y + 112, 6), (x - 18, 400, 3.8), (x - 20, 450, 3.8)], 3.6, m["black"], 7, 5))
-    for o in p:
+    p.append(geo.tube("mainsb", [(x, y + 46, z), (x - 1, y + 62, z - 5), (x - 8, y + 88, 34), (x - 14, y + 112, 6), (x - 22, 364, 4.5), (x - 40, 382, 7.4), (-132, 384, 8.6)], 3.6, m["black"], 7, 5))
+    sets = back, drive, bus, mouse, mains
+    for o in sum(sets, []):
         geo.shade(o, math.radians(62 if o.name.split(".")[0] in ("video", "disk", "bus", "mlead", "mains", "mainsb") else 38))
-    return p
+    return sets
 
 
 def far_box(m):
@@ -126,6 +150,7 @@ def far_box(m):
 def build(a, arts):
     m = materials(a)
     m["lampon"] = m["lampoff"]
+    m["glow"] = glow(pl.material("glow", "#0b8a00", 0.8), "#20f000", 0.22)
     m["leadmouse"] = m["cable"]
     base = [iigs_case.base(m), *iigs_case.underside(m, arts), *iigs_case.lamp(m), *iigs_case.insides(m), *iigs_rear.fills(m)]
     lid = [iigs_case.lid(m), *iigs_case.badge(m, arts)]
@@ -136,9 +161,9 @@ def build(a, arts):
     keys = place([*q["keys"], *q["case"]], AT_KBD)
     mon, glass = rgb.monitor(m, arts)
     place([*mon, glass], AT_MON)
-    desk = [*place(adb.mouse(m, arts), AT_MOUSE, MOUSE_RZ), *place(drv.drive(m, arts), AT_DRV)]
-    wires = cables(m, arts)
-    for g in (base, lid, rear, keys, mon, desk, wires):
+    mouse, drive = place(adb.mouse(m, arts), AT_MOUSE, MOUSE_RZ), place(drv.drive(m, arts), AT_DRV)
+    back, dlead, bus, wires, mains = cables(m, arts)
+    for g in (base, lid, rear, keys, mon, mouse, drive, back, dlead, bus, wires, mains):
         swatch(g, arts["swatch"], m["plate"])
 
     def far():
@@ -146,8 +171,12 @@ def build(a, arts):
                 *place(adb.far_mouse(m), AT_MOUSE, MOUSE_RZ), *place(drv.far(m), AT_DRV)]  # fmt: skip
 
     x, y, _ = AT_BOX
-    return {
-        "groups": {"system": base, "keys": keys, "monitor": mon, "desk": desk, "cables": wires},
+
+    def off(group, parts, order, *move):
+        return {"of": group, "parts": parts, "pivot": (0, 0, 0), "move": move, "order": order}
+
+    kit = {
+        "groups": {"system": base, "keys": keys, "monitor": [], "desk": mouse, "cables": wires},
         "glass": glass,
         "ground": paint(m["case"]),
         "far": far,
@@ -155,8 +184,18 @@ def build(a, arts):
         "ao_size": {"system": (2048, 2048), "keys": (2048, 1024), "monitor": (2048, 1024), "desk": (1024, 1024)},
         "planar": {"keys": ("key",)},
         "panels": {
-            "panel_lid": {"of": "system", "parts": lid, "pivot": (x, y + 190, 66), "move": (0, 0, 190), "order": 1},
-            "panel_rear": {"of": "system", "parts": rear, "pivot": (x, y + 338, 8), "move": (0, 0, 150), "order": 2},
+            "panel_monitor": off("monitor", mon, 1, 0, 0, UP),
+            "panel_mains": off("cables", mains, 1, 0, 0, UP),
+            "panel_leads": off("cables", back, 1, 0, 200, 0),
+            "panel_drive": off("desk", drive, 1, 0, 200, 0),
+            "panel_drive_lead": off("cables", dlead, 1, 0, 200, 0),
+            "panel_bus": off("cables", bus, 1, -70, 200, 0),
+            "panel_lid": off("system", lid, 2, 0, 0, 190),
+            "panel_rear": off("system", rear, 3, 0, 0, 150),
         },
         "bays": {"system": ((x - 130, y + 50, 10), (x + 130, y + 322, 112))},
     }
+    if "--case" in sys.argv:  # the picture rides with the monitor
+        glass["group"], glass["order"], glass["deg"] = "monitor", 1, 0.0
+        glass["axis"], glass["move"] = panels.gl((1, 0, 0)), panels.gl((0, 0, UP), 0.001)
+    return kit

@@ -14,7 +14,7 @@ from parts import mark
 W, D, H = 120.7, 209.6, 54.0
 Z0, SEAM = 4.0, 36.6
 EXIT = (-41.0, D + 15.5, 27.0)
-CHAIN = (18.0, 24.4)
+CHAIN = (18.0, 16.6)
 
 
 def drive(m, arts):
@@ -43,10 +43,10 @@ def drive(m, arts):
     p.append(mark(m, arts, "apple", n, (-42.4, -0.07, 13.4)))
     # rear: second drive's socket in a stepped recess
     x, z = CHAIN
-    geo.cut(low, [geo.prism("r", geo.rrect(63, 19.6, 3, 3, x, z - 1), "y", D - 7, D + 5, None)], k)
+    geo.cut(low, [geo.prism("r", geo.rrect(63, 17.6, 3, 3, x, z), "y", D - 7, D + 5, None)], k)
     p.append(geo.box("rfloor", (58, 0.6, 15), (x, D - 6.8, z - 7.4), k, 0))
-    p += ports.move(ports.socket(m, 19, False, "case"), (x, D - 6.4, z))
-    p.append(mark(m, arts, "drv_disk", 6.2, (x, D + 0.07, 10.2), (-1, 0, 0)))
+    p += ports.move(ports.socket(m, arts, 19, False, "case"), (x, D - 6.4, z))
+    p.append(mark(m, arts, "drv_disk", 6.4, (x, D + 0.07, 29.6), (-1, 0, 0)))
     loop = geo.box("loop", (21, 13.5, 9), (-19.6, D + 6.2, SEAM - 9.2), k, 0.9, 2)
     geo.cut(loop, [geo.box("h", (14, 7, 20), (-19.6, D + 5.4, 15), None, 0)], k)
     p.append(loop)
@@ -61,6 +61,7 @@ def drive(m, arts):
     for sx, y in ((-24.25, 30), (24.25, 30), (-24.25, 170), (24.25, 170)):
         p.append(ports.disc("hole", 4, Z0 - 0.1, m["groove"], (sx, y), 16))
         p.append(ports.disc("screw", 3.0, Z0 - 0.2, m["steel"], (sx, y), 14))
+        p += [geo.decal("cross", w, h, (sx, y, Z0 - 0.24), (-1, 0, 0), (0, 1, 0), m["void"], (0, 0, 0, 0)) for w, h in ((3.4, 0.7), (0.7, 3.4))]
     p.append(plate(m, arts, "drv_label", 108, 15, (0, 11, Z0 - 0.08), (-1, 0, 0), (0, 1, 0)))
     for o in (low, top):
         geo.shade(o, math.radians(28))
@@ -92,7 +93,7 @@ def prints(put):
     from machines.apple_rgb_a2m6014 import framed
 
     put("drv_one", ia.printed("bar", 48, (70, 68, 72)))
-    put("drv_disk", ia.icon("disk", 5.0, 0.4, solid=True))
+    put("drv_disk", ia.icon("disk", 5.0, 0.4, fill=190))
     put("drv_chain", ia.icon("chain", 4.4, 0.45))
     put("drv_label", label())
     put("plug_disk", framed("disk"))

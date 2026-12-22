@@ -36,7 +36,7 @@ def dee(w, h, r=2.2, n=3):
     return [(x * (1 - 2 * lean / w * (0.5 - z / h)), z) for x, z in geo.rrect(w, h, r, n)]
 
 
-def socket(m, pins, male, flange_mat="alu"):
+def socket(m, arts, pins, male, flange_mat="alu"):
     """Panel D-sub, face plane at y = 0."""
     w, screws, flange, n = DSUB[pins]
     w = w if male else w - 0.6
@@ -46,14 +46,12 @@ def socket(m, pins, male, flange_mat="alu"):
     ring += [(w - 0.4, h - 0.4, 1.0)] if male else []
     p.append(geo.loft("shell", [geo.xz(dee(a, b), y) for a, b, y in ring], m["steel"], False, False))
     p.append(geo.loft("face", [geo.xz(dee(w - 0.5, h - 0.5), y) for y in (0.4, 1.2 if male else 5.7)], m["socket"], False, True))
-    for k, z in ((n, ROWS / 2), (pins - n, -ROWS / 2)):
-        for i in range(k):
-            x = (i - (k - 1) / 2) * PITCH
-            if male:
-                p.append(geo.cylinder("pin", 0.5, 1.0, 5.2, "y", m["gold"], (x, z), 6))
-            else:
-                hexa = [(x + 0.85 * math.cos(math.radians(a)), z + 0.85 * math.sin(math.radians(a))) for a in range(0, 360, 60)]
-                p.append(geo.face("hole", geo.xz(hexa, 5.76), (0, 1, 0), m["void"]))
+    if male:
+        for k, z in ((n, ROWS / 2), (pins - n, -ROWS / 2)):
+            p += [geo.cylinder("pin", 0.5, 1.0, 5.2, "y", m["gold"], ((i - (k - 1) / 2) * PITCH, z), 6) for i in range(k)]
+    else:
+        dw, dh = w - 0.4, 7.0
+        p.append(geo.decal("d_contacts", dw, dh, (0, 5.75, 0), (-1, 0, 0), (0, 0, 1), m["decal"], arts[f"dsub{pins}"][0]))
     for s in (-1, 1):
         p.append(geo.cylinder("nut", 2.75, 0, 5.0, "y", m["steel"], (s * screws / 2, 0), 6))
         p.append(geo.cylinder("bore", 1.35, 4.9, 5.06, "y", m["void"], (s * screws / 2, 0), 8))
@@ -106,8 +104,13 @@ def din_plug(m, arts, mat="lead", length=27.0):
     geo.cut(body, [geo.box("rib", (7.4, 0.8, 2), (0, 15.6 + i * 1.75, 4.4), None, 0) for i in range(9)], m["leadline"])
     p.append(body)
     p.append(mark(m, arts, "plug_adb", 8.6, (0, 10.4, 4.86), (0, -1, 0), (1, 0, 0)))
-    p.append(geo.cylinder("neck", 3.5, e - 0.4, e + 9, "y", k, (0, 0), 13, 0.6))
+    p.append(post("neck", 3.5, e - 0.4, e + 9, k, ch=0.6))
     return p, e + 8.6
+
+
+def post(name, r, y0, y1, mat, x=0.0, z=0.0, n=12, ch=0.9):
+    """Round part facing +y with one chamfered end."""
+    return geo.loft(name, [[(x + p.x, p.y, z + p.z) for p in map(geo.Vector, ring_of(q, y, n))] for q, y in ((r, y0), (r, y1 - ch), (r - ch, y1))], mat)
 
 
 def lobes(pins):
@@ -168,18 +171,20 @@ def panel(m, arts):
         p.append(geo.prism("cheek", side, "x", a, b, k, 0.4, 1))
         a, b = sorted((s * 126.8, s * 130.0))
         lever = [(334, 79), (344.6, 79), (347.2, 88), (347.6, 103.6), (346.4, 105), (334, 105)]
-        p.append(geo.prism("lever", lever, "x", a, b, k, 0.7, 2))
+        p.append(geo.prism("lever", lever, "x", a, b, k, 0.7, 1))
+        a, b = sorted((s * 125.5, s * 130.4))
+        p.append(geo.box("web", (b - a, 1.5, 40.5), ((a + b) / 2, 336.6, 64.0), k, 0))  # closes the gap behind the lever
         p.append(geo.box("hook", (6, 4, 5.4), (s * 134.4, 338, 79.4), k, 0.6, 1))
-    p += sockets(m)
+    p += sockets(m, arts)
     p += marks(m, arts)
     return p
 
 
-def sockets(m):
+def sockets(m, arts):
     p = []
     for x, z, n in (JOY, DISK, RGB):
         w, s, _f, _n = DSUB[n]
-        q = [geo.box("shield", (s + 10, 1, 13.4), (0, -1.2, -6.7), m["black"], 0), *socket(m, n, False, "black")]
+        q = [geo.box("shield", (s + 10, 1, 13.4), (0, -1.2, -6.7), m["black"], 0), *socket(m, arts, n, False, "black")]
         p += move(q, (x, SEAT, z))
     for n, (x, z) in ((8, MODEM), (8, PRINTER), (4, ADB)):
         q = [geo.box("shield", (17, 1, 17.6), (0, -5.0, -9.4), m["case"], 0), *mini_din(m, n)]
@@ -198,17 +203,17 @@ def inlet(m):
     p = [geo.loft("iec", [geo.xz(geo.rrect(a, b, (2.2, 4.4, 4.4, 2.2), 2, x, z), y) for a, b, y in ring], m["black"], False, False),
          geo.box("iecb", (23, 1, 16), (x, 324.6, z - 8), m["void"], 0)]  # fmt: skip
     for dx, dz in ((0, 2.2), (7, -1.8), (-7, -1.8)):
-        p.append(geo.box("blade", (2.0, 11, 4.0), (x + dx, 330.6, z + dz - 2), m["steel"], 0.3, 1))
+        p.append(geo.box("blade", (2.0, 9, 4.0), (x + dx, 330.0, z + dz - 2), m["steel"], 0))
     return p
 
 
 def switch(m):
-    """Black rocker, off half pressed in as in the photo: its I and O printed white."""
+    """Black rocker, its upper half standing out as in the photo: its I and O printed white."""
     x, z = SWITCH
     ring = [(13.5, 19.1, 338.6), (13.5, 19.1, 339.7), (10.9, 16.5, 339.7), (10.9, 16.5, 334)]
     p = [geo.loft("swframe", [geo.xz(geo.rrect(a, b, 1.0, 2, x, z), y) for a, b, y in ring], m["black"], False, True)]
-    prof = [(334, -8.0), (341.6, -8.0), (339.2, 0.4), (337.2, 8.0), (334, 8.0)]
-    p.append(geo.prism("rocker", [(y, z + q) for y, q in prof], "x", x - 5.2, x + 5.2, m["rocker"], 0.4, 1))
+    prof = [(334, -8.0), (338.4, -8.0), (339.2, 0.0), (342.8, 5.0), (339.4, 8.0), (334, 8.0)]
+    p.append(geo.prism("rocker", [(y, z + q) for y, q in prof], "x", x - 5.2, x + 5.2, m["rocker"], 0.25, 1))
     return p
 
 
@@ -223,9 +228,8 @@ def marks(m, arts):
                        ("bar", -101.8, 76.7, 6.0), ("ring", -101.7, 46.2, 6.2)):  # fmt: skip
         put("i_" + n, x, z, h)
     x, z = SWITCH
-    lean = (0, -2.4, 8.4)
-    put("sw_bar", x, z - 1.8, 3.6, 339.95, lean)
-    put("sw_ring", x, z - 5.6, 3.4, 341.0, lean)
+    put("sw_bar", x, z + 2.3, 3.2, 340.95, (0, 3.6, 5.0))
+    put("sw_ring", x, z - 4.0, 3.4, 338.9, (0, 0.8, 8.0))
     return p
 
 

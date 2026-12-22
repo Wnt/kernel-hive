@@ -900,6 +900,91 @@
    28,
    1400,
    900
+  ],
+  "kylkihiiri": [
+   [
+    0.36,
+    0.05,
+    0.4
+   ],
+   [
+    0.244,
+    0.014,
+    0.26
+   ],
+   20,
+   1400,
+   800,
+   [
+    "cables",
+    "keys"
+   ]
+  ],
+  "johdot": [
+   [
+    0.1,
+    0.35,
+    -0.95
+   ],
+   [
+    0.03,
+    0.03,
+    -0.33
+   ],
+   34,
+   1500,
+   900
+  ],
+  "auki": [
+   [
+    -0.9,
+    0.75,
+    1.15
+   ],
+   [
+    0.02,
+    0.25,
+    -0.1
+   ],
+   40,
+   1500,
+   1300
+  ],
+  "aukitakaa": [
+   [
+    0.75,
+    0.7,
+    -1.35
+   ],
+   [
+    0.0,
+    0.25,
+    -0.1
+   ],
+   42,
+   1500,
+   1300
+  ],
+  "monala": [
+   [
+    0,
+    0.02,
+    -0.7
+   ],
+   [
+    0,
+    0.2,
+    -0.25
+   ],
+   30,
+   1500,
+   1000,
+   [
+    "system",
+    "keys",
+    "desk",
+    "cables"
+   ]
   ]
  },
  "page": {
@@ -912,11 +997,11 @@
    ],
    [
     "Monitor",
-    "310 × 373 × 257 mm (no reliable published size: scaled from its DA-15 socket)"
+    "310 × 373 × 257 mm (no reliable published size: scaled from its DA-15 socket; curve of the glass, radius 500 mm, estimated)"
    ],
    [
     "Keyboard",
-    "380 × 124 mm, 19.05 mm key pitch, US layout; side profile estimated"
+    "380 × 124 mm, 19.05 mm key pitch, US layout; key height and side profile estimated"
    ],
    [
     "Mouse",
