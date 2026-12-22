@@ -346,3 +346,8 @@ def helix(pts, big, turns, per=12):
         a = 2 * math.pi * i / per
         out.append(q + u * big * math.cos(a) + v * big * math.sin(a))
     return out
+
+
+def coil(name, pts, big, wire, turns, mat, n=6, per=12):
+    """Coiled cord: a tube along the helix. Used by other machines too."""
+    return geo.tube(name, helix(pts, big, turns, per), wire, mat, n, 1)
