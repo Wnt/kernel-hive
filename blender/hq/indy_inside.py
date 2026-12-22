@@ -456,7 +456,7 @@ INFO = {
                        [(3, (-6, 0, 0)), (3, (0, 0, 150)), (3, (190, 0, 0))]),
     "cable_scsi": ("SCSI-kaapeli", "SCSI cable", "Lattakaapeli, sen päätevastus ja levyn virtajohto.", [(4, (0, 0, 130)), (4, (70, -210, 0))]),
     "hdd": ("Kiintolevy", "Hard disk", "3,5 tuuman SCSI-levy, jolta IRIX käynnistyy.", [(5, (0, 0, 95)), (5, (190, -30, 0))]),
-    "drive_cage": ("Alempi levykehikko", "Lower drive bracket", None, [(6, (-6, 0, 0)), (6, (0, 0, 70)), (6, (196, -30, -48))]),
+    "drive_cage": ("Alempi levykehikko", "Lower drive bracket", None, [(6, (-6, 6, 0)), (6, (0, 0, 70)), (6, (196, -36, 0)), (6, (0, 0, -48))]),
     "card_cpu": ("Suoritinkortti", "CPU module", "MIPS-suoritin nastajäähdyttimen alla, irtoaa kahdella ruuvilla.",
                  [(7, (0, 0, 110)), (7, (-20, -205, 0))]),
     "ram": ("Muistikammat", "Memory modules", "Kahdeksan 72-nastaista kampaa, neljän ryhmissä.", [(8, (0, 0, 120))]),
@@ -531,4 +531,4 @@ def indy_open(a, arts):
         size = 2048 if name in BIG else 512 if name == "ram" else 1024
         made.append(Part(name, en, objs, motions(moves), ao=(size, size), note=note or ""))
     return {"parts": made, "steps": [en for _, en in STEPS], "at": (-60, 95, 0),
-            "replaces": ["system", "monitor", "keyboard", "mouse", "cables"]}  # fmt: skip
+            "replaces": ["system", "monitor", "keyboard", "mouse", "cables", "screen"]}  # fmt: skip
