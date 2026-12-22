@@ -7,8 +7,8 @@ Text follows Sun's photo of the open machine; serial numbers are left out.
 import random
 
 import art
-import sun_mark
 import ultra_ports_art as pa
+import ultra_units_art as ua
 from ultra_art import brand
 
 try:
@@ -16,16 +16,18 @@ try:
 except ImportError:
     Image = ImageDraw = None
 
-SH = 2800  # height of the atlas, pixels
+SH = 3400  # height of the atlas, pixels
 BU, BV, BPX = 244.0, 305.0, 6  # motherboard, mm, and pixels a millimetre
 COL = {
     "green": (24, 74, 48), "edge": (70, 96, 60), "black": (24, 24, 26), "char": (44, 44, 47), "grey": (120, 121, 124),
     "ivory": (222, 220, 208), "white": (226, 227, 226), "blue": (34, 58, 140), "sata": (40, 78, 190),
     "sgreen": (52, 122, 62), "red": (196, 26, 34), "yellow": (222, 184, 28), "copper": (150, 88, 44),
     "gold": (200, 160, 70), "purple": (98, 66, 160), "cyan": (92, 180, 210), "sky": (112, 160, 206),
-    "orange": (196, 92, 36), "lime": (148, 200, 40), "latch": (86, 84, 100), "ribbon": (134, 135, 138),
-    "alu": (190, 192, 195), "sheet": (176, 178, 181), "gasket": (110, 106, 92), "socket": (196, 190, 160),
-    "teal": (28, 128, 124), "tan": (190, 170, 120),
+    "orange": (196, 92, 36), "lime": (148, 200, 40), "latch": (82, 78, 94), "ribbon": (134, 135, 138),
+    "alu": (190, 192, 195), "sheet": (150, 157, 160), "gasket": (110, 106, 92), "socket": (196, 190, 160),
+    "teal": (28, 128, 124), "tan": (190, 170, 120), "pcb": (22, 112, 78), "smoke": (112, 112, 112),
+    "taupe": (104, 101, 103), "tan2": (150, 146, 138), "bpgreen": (18, 118, 70), "clip": (214, 215, 208), "coil": (204, 142, 46), "tab": (22, 142, 78),
+    "gold2": (196, 176, 84),
 }  # fmt: skip
 
 
@@ -54,17 +56,20 @@ def pcb(w, h, k, seed, base=(32, 88, 57), busy=1.0):
         x, y = r.uniform(1, w - 1) * k, r.uniform(1, h - 1) * k
         q = 0.28 * k
         d.ellipse([x - q, y - q, x + q, y + q], fill=(150, 160, 140))
-    for _ in range(int(area / 30)):  # chip resistors and capacitors, in rows
+    for _ in range(int(area / 21)):  # chip resistors and capacitors, in rows
         x, y, n, up = r.uniform(3, w - 6), r.uniform(3, h - 6), r.randint(1, 5), r.random() < 0.5
         body = r.choice(((26, 26, 28), (26, 26, 28), (150, 122, 84), (122, 104, 78)))
         for i in range(n):
             u, v = (x + i * 1.5, y) if up else (x, y + i * 1.5)
             a, b = (0.8, 1.7) if up else (1.7, 0.8)
-            d.rectangle([u * k, v * k, (u + a) * k, (v + b) * k], fill=(196, 198, 196))
-            e = 0.38
+            d.rectangle([u * k, v * k, (u + a) * k, (v + b) * k], fill=(214, 216, 210))
+            e = 0.42
             box = [u, v + e, u + a, v + b - e] if up else [u + e, v, u + a - e, v + b]
             d.rectangle([q * k for q in box], fill=body)
-        if r.random() < 0.5:
+        if r.random() < 0.12:
+            q = [x - 0.6, y - 0.6, x + (n * 1.5 if up else 2.3), y + (2.3 if up else n * 1.5)]
+            d.rectangle([e * k for e in q], outline=(196, 212, 198), width=max(1, k // 6))
+        if r.random() < 0.3:
             f = art.font("Nimbus Sans:bold", 1.5 * k)
             d.text((x * k, (y - 1.8) * k), f"{r.choice('RCLUQ')}{r.randint(10, 999)}", font=f, fill=(196, 208, 196))
     return im
@@ -123,7 +128,7 @@ def roundel(px, bg, s, ink=(40, 36, 20)):
 def board(uv1, uv2):
     """The Tyan-made motherboard, looking at the component side with the rear edge at the left."""
     k = BPX
-    im = pcb(BU, BV, k, 20, busy=1.0)
+    im = pcb(BU, BV, k, 20, (44, 106, 70), 1.0)
     d = ImageDraw.Draw(im)
     silk = (206, 216, 206)
 
@@ -135,6 +140,19 @@ def board(uv1, uv2):
         u, v = uv1(x, y)
         d.rectangle([(u - 3.4) * k, (v - 4.6) * k, (u + 3.4) * k, (v + 4.6) * k], fill=(170, 172, 170))
         d.rectangle([(u - 3.2) * k, (v - 3.4) * k, (u + 3.2) * k, (v + 2.6) * k], fill=(26, 26, 29))
+    r = random.Random(77)
+    for u0, u1, v0, n, gap in (
+        (150, 238, 10.5, 46, 0),
+        (150, 238, 14.5, 46, 0),
+        (150, 238, 21.4, 62, 0),
+        (152, 236, 55.6, 40, 0),
+    ):
+        for i in range(n):  # terminators above and below the memory, in even rows
+            x = u0 + (u1 - u0) * i / n
+            d.rectangle([x * k, v0 * k, (x + 0.8) * k, (v0 + 1.7) * k], fill=(204, 208, 200))
+            d.rectangle(
+                [x * k, (v0 + 0.45) * k, (x + 0.8) * k, (v0 + 1.25) * k], fill=r.choice(((40, 40, 42), (120, 104, 78)))
+            )
     for x, y, a, b in ((370, 665, 9, 8), (345, 882, 9, 9), (520, 850, 10, 5), (615, 400, 10, 5), (525, 752, 5, 5)):
         u, v = uv1(x, y)
         soic(d, k, u - a / 2, v - b / 2, a, b, pitch=0.8, sides="lt")
@@ -168,49 +186,6 @@ def board(uv1, uv2):
     return im
 
 
-def psu_label():
-    w, h = 620, 640
-    im = Image.new("RGB", (w, h), (232, 233, 233))
-    d = ImageDraw.Draw(im)
-    ink = (34, 34, 38)
-
-    def t(x, y, s, px, spec="Nimbus Sans", anchor="lm"):
-        d.text((x, y), s, font=art.font(spec, px), fill=ink, anchor=anchor)
-
-    d.rectangle([14, 12, 130, 66], fill=ink)
-    d.rectangle([17, 15, 72, 63], fill=(232, 233, 233))
-    t(22, 40, "Ac", 40, "Nimbus Sans:bold")
-    d.text((76, 40), "Bel", font=art.font("Nimbus Sans:bold", 36), fill=(232, 233, 233), anchor="lm")
-    d.rectangle([140, 12, 270, 66], outline=ink, width=2)
-    d.polygon([(152, 56), (166, 28), (180, 56)], outline=ink)
-    for i in range(4):
-        d.line([190, 24 + i * 9, 262, 24 + i * 9], fill=(120, 120, 124), width=2)
-    t(300, 40, "RU", 48, "Nimbus Sans:bold")
-    d.ellipse([408, 10, 466, 68], outline=ink, width=4)
-    t(437, 40, "N", 34, "Nimbus Sans:bold", "mm")
-    t(500, 40, "CE", 58, "Nimbus Sans:bold")
-    d.ellipse([420, 78, 500, 140], fill=(52, 62, 140))
-    d.ellipse([524, 80, 580, 136], outline=ink, width=4)
-    d.line([536, 108, 568, 108], fill=ink, width=4)
-    for i, s in enumerate(("MODEL : API4PC01", "CUSTOMER ID : 470", "SUN P/N : 300-1794-01", "AC INPUT",
-                           "100-240V~ 8A-4A, 50-60Hz", "DC OUTPUT")):  # fmt: skip
-        t(16, 104 + i * 32, s, 25)
-    for i, (a, b) in enumerate((("+5V", "30A"), ("+3.3V", "30A"), ("+12V1", "18A"), ("+12V2", "16A"), ("-12V", "1.0A"),
-                                ("+5Vsb", "2.0A"))):  # fmt: skip
-        y = 314 + i * 36
-        t(98, y, a, 25)
-        d.line([200, y - 4, 262, y - 4], fill=ink, width=2)
-        d.line([200, y + 5, 262, y + 5], fill=ink, width=1)
-        t(280, y, b, 25)
-    for y, s in ((330, "150W MAX"), (400, "336W MAX")):
-        t(372, y, s, 22, "Nimbus Sans:bold")
-    d.line([496, 330, 512, 330, 512, 400, 496, 400], fill=ink, width=2)
-    t(520, 365, "370W", 24, "Nimbus Sans:bold")
-    t(60, 554, "TOTAL 400W MAX", 28)
-    t(130, 594, "MADE IN CHINA", 26)
-    return im
-
-
 def warning():
     im = Image.new("RGB", (140, 290), (232, 204, 20))
     d = ImageDraw.Draw(im)
@@ -223,43 +198,11 @@ def warning():
     return im
 
 
-def spud():
-    """Drive bracket front: plate with embossed number between the logo end and the latch."""
-    im = Image.new("RGB", (900, 220), (178, 180, 182))
-    d = ImageDraw.Draw(im)
-    d.text((170, 118), "340 3661 01 REV 50", font=art.font("Nimbus Sans", 38), fill=(136, 138, 142), anchor="lm")
-    d.ellipse([112, 92, 152, 132], outline=(110, 112, 116), width=6)
-    return im
-
-
-def disk_label():
-    im = Image.new("RGB", (600, 420), (236, 236, 233))
-    d = ImageDraw.Draw(im)
-    k = (30, 32, 36)
-    d.rectangle([0, 0, 600, 84], fill=(36, 92, 74))
-    d.text((24, 44), "Seagate", font=art.font("Lato:bold", 56), fill=(238, 240, 238), anchor="lm")
-    d.text((24, 122), "Barracuda 7200.8", font=art.font("Nimbus Sans:bold", 42), fill=k, anchor="lm")
-    for i, s in enumerate(("ST3250823AS", "250 Gbytes   SATA", "+5V 0.72A   +12V 0.35A")):
-        d.text((24, 178 + i * 40), s, font=art.font("Nimbus Sans", 32), fill=k, anchor="lm")
-    im.paste(bars(552, 84, 11), (24, 316))
-    return im
-
-
 def fan_hub():
     im = Image.new("RGB", (240, 240), (196, 199, 202))
     d = ImageDraw.Draw(im)
     d.ellipse([14, 14, 226, 226], outline=(120, 124, 130), width=5)
     d.text((120, 120), "AVC", font=art.font("Nimbus Sans:bold:italic", 88), fill=(46, 96, 158), anchor="mm")
-    return im
-
-
-def opteron_lid():
-    im = Image.new("RGB", (400, 400), (186, 188, 190))
-    d = ImageDraw.Draw(im)
-    k = (84, 86, 90)
-    d.text((200, 120), "AMD Opteron", font=art.font("Lato:bold:italic", 52), fill=k, anchor="mm")
-    for i, s in enumerate(("OSA144DAA5BN", "CABNE", "ASSEMBLED IN MALAYSIA")):
-        d.text((200, 190 + 44 * i), s, font=art.font("Nimbus Sans", 28), fill=k, anchor="mm")
     return im
 
 
@@ -272,41 +215,6 @@ def dimm():
         d.rectangle([x * k, 27.4 * k, (x + 0.95) * k, 30.5 * k], fill=(206, 168, 76))
     lab = bars(250, 78, 14, ("512MB DDR400 ECC",))
     im.paste(lab, (270, 6))
-    return im
-
-
-def gpu_back():
-    im = pcb(204, 98, 4, 9, (20, 66, 42), 0.9)
-    d = ImageDraw.Draw(im)
-    d.text((560, 60), "nVIDIA", font=art.font("Lato:bold", 44), fill=(206, 216, 206), anchor="mm")
-    d.text((560, 100), "QUADRO FX 1400", font=art.font("Nimbus Sans:bold", 22), fill=(206, 216, 206), anchor="mm")
-    im.paste(bars(180, 60, 21, ("370-7946",)), (90, 300))
-    return im
-
-
-def gpu_front():
-    """Component side, bracket at the left; only what a photograph of the card shows for certain."""
-    im = pcb(204, 98, 4, 23, (22, 104, 70), 1.0)
-    d, r = ImageDraw.Draw(im), random.Random(5)
-    for u0, u1, v0, v1, n in ((8, 24, 20, 74, 190), (20, 34, 8, 20, 60), (8, 40, 82, 94, 90), (120, 128, 4, 18, 20),
-                              (150, 200, 82, 97, 60)):  # fmt: skip
-        for _ in range(n):
-            x, y = r.uniform(u0, u1) * 4, r.uniform(v0, v1) * 3.9
-            w, h = r.choice(((6, 3), (3, 6), (8, 4)))
-            d.rectangle((x - w - 1, y - h - 1, x + w + 1, y + h + 1), fill=(188, 190, 180))
-            d.rectangle(
-                (x - w + 1, y - h + 1, x + w - 1, y + h - 1),
-                fill=r.choice(((40, 38, 36), (120, 100, 74), (60, 58, 56))),
-            )
-    d.rectangle((282, 14, 424, 44), outline=(214, 224, 214), width=2)
-    d.rounded_rectangle((316, 17, 390, 41), 8, fill=(236, 236, 232))
-    for x, t in ((299, "FC"), (407, "CE")):
-        d.text((x, 29), t, font=art.font("Lato:black", 20), fill=(214, 224, 214), anchor="mm")
-    for x, y in ((456, 38), (752, 48)):  # bare pads
-        for i in range(9):
-            d.rectangle(
-                (x + i % 3 * 13, y + i // 3 * 13, x + i % 3 * 13 + 11, y + i // 3 * 13 + 11), fill=(204, 204, 188)
-            )
     return im
 
 
@@ -352,49 +260,48 @@ def battery():
     return im
 
 
-def logo_end():
-    im = Image.new("RGB", (160, 220), (92, 92, 98))
-    logo = sun_mark.brand(110, (70, 70, 76), part="diamond")
-    im.paste(logo, (25, 55), logo)
-    return im
-
-
 def artwork(a, uv1, uv2):
     """Write u20_in.png; returns the atlas rectangles, all prefixed `in_`."""
     left = board(uv1, uv2)
-    side = art.Atlas(1096, SH, (90, 92, 94, 255))
+    side = art.Atlas(2000, SH, (90, 92, 94, 255))
     out = {}
 
     def put(name, pic):
         out[name] = (side.add(pic.convert("RGB")), pic.width / pic.height)
 
     pics = (
-        ("dimm", dimm().resize((667, 153), Image.LANCZOS)), ("gpu", gpu_back().resize((680, 327), Image.LANCZOS)), ("gpuf", gpu_front().resize((680, 327), Image.LANCZOS)), ("spud", spud().resize((630, 154), Image.LANCZOS)), ("psu", psu_label().resize((465, 480), Image.LANCZOS)),
-        ("bkpln", pcb(100, 109, 4, 31)), ("warn", warning()), ("io", pcb(140, 62, 4, 41)),
-        ("disk", disk_label().resize((400, 280), Image.LANCZOS)), ("lid", opteron_lid().resize((260, 260), Image.LANCZOS)),
+        ("dimm", dimm().resize((667, 153), Image.LANCZOS)), 
+        ("warn", warning()), ("io", pcb(140, 62, 4, 41)),
+        
         ("pci", pci_top()), ("diskpcb", pcb(101, 60, 4, 51, (30, 64, 40))), ("hub", fan_hub()), ("battery", battery()),
         ("ati", chip(200, 200, ("ATI", "RAGE XL", "215R3LASB41"), size=0.12)),
         ("via", chip(140, 210, ("VIA", "VT6307", "0522CD"), size=0.09)),
         ("smsc", chip(200, 150, ("SMSC", "DME1737", "0520"), (92, 93, 96), (206, 208, 208), 0.14)),
         ("bios", chip(130, 130, ("BIOS", "V2.1.4", "S2865"), (226, 226, 222), (40, 40, 44), 0.13)),
-        ("ram", chip(220, 90, ("8MB SDRAM", "143MHz"), size=0.18)), ("seg", segments()), ("logo", logo_end()),
+        ("ram", chip(220, 90, ("8MB SDRAM", "143MHz"), size=0.18)), ("seg", segments()), ("logo", ua.sun_end()),
         ("ide", pins(20, 2)), ("fdd", pins(17, 2)), ("atx", pins(12, 2, (214, 212, 198), (70, 62, 40))),
         ("eps", pins(4, 2, (214, 212, 198), (70, 62, 40))), ("fanhdr", pins(4, 1, (226, 226, 222), (120, 112, 90))),
-        ("bar", bars(330, 60, 17, upright=True)), ("nvhub", pa.nv_hub()), ("nvbadge", pa.nv_badge()),
+        
         ("fanlbl", pa.fan_label()), ("sun", _on(brand(90, (62, 94, 128)), (178, 180, 182))),
+        *ua.pictures(),
     )  # fmt: skip
     for name, pic in sorted(pics, key=lambda q: -q[1].height):
         put(name, pic)
     for name, c in COL.items():
         put("c_" + name, Image.new("RGB", (14, 14), c))
+    print("[hq] inside atlas", left.width + side.im.width, SH, "used", side.y + side.shelf)
     W = left.width + side.im.width
     sheet = Image.new("RGB", (W, SH), (90, 92, 94))
     sheet.paste(left, (0, 0))
+    page = ua.service()
+    sheet.paste(page, (0, left.height + 6))
     sheet.paste(side.im.convert("RGB"), (left.width, 0))
     sheet.save(f"{a}/u20_in.png")
     f, g = side.im.width / W, left.width / W
     done = {f"in_{n}": ((r[0] * f + g, r[1], r[2] * f + g, r[3]), asp) for n, (r, asp) in out.items()}
     done["in_board"] = ((0, 1 - left.height / SH, g, 1), BU / BV)
+    y = left.height + 6
+    done["in_service"] = ((0, 1 - (y + page.height) / SH, page.width / W, 1 - y / SH), page.width / page.height)
     return done
 
 
