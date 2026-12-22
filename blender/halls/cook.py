@@ -32,6 +32,7 @@ from kit import Kit  # noqa: E402
 
 DESK = 0.72  # the old exhibits are modelled on a desk, the exact ones from their feet up
 AIM = 99.9  # percentile of the light that is still told apart from white
+BRIGHTEST = 5  # a lamp's own patch may burn out; 256 steps stretched over it would leave bands elsewhere
 UNEVEN = 0.14  # how far inside its corners a loose flat face takes its light
 
 
@@ -121,12 +122,18 @@ def sign_piece(kit, sign, font, order):
     mesh = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
     p = np.empty(len(mesh.vertices) * 3)
     mesh.vertices.foreach_get("co", p)
-    faces = [tuple(polygon.vertices) for polygon in mesh.polygons]
+    p = p.reshape(-1, 3)
+    # The faces of a letter must not share corners with its edges, or their light runs together.
+    corners, faces = {}, []
+    for polygon in mesh.polygons:
+        side = round(polygon.normal.z) or f"edge {polygon.index}"
+        faces.append(tuple(corners.setdefault((side, v), len(corners)) for v in polygon.vertices))
+    p = p[[v for _, v in corners]]
     bpy.data.objects.remove(ob)
     name = kit.material(f"sign{order}", sign.get("color", "#ffffff"), emit=sign.get("emit", 0))
     with kit.at(*sign["pos"], sign.get("rotY", 0)):
         # A curve lies in x, y with its thickness along z: already the viewer's frame.
-        kit.mesh(name, p.reshape(-1, 3), faces)
+        kit.mesh(name, p, faces)
 
 
 def see_through(material, alpha):
@@ -275,7 +282,7 @@ def save_light(path, encoded):
 def write(args, kit, spec, names, big, small, exhibits, helper, lights, save=save_light):
     pixels, small_light, machine_light = lights
     everything = np.concatenate([pixels.reshape(-1, 3)[::7], small_light])
-    top = float(np.clip(np.percentile(everything, AIM), 1, 16))
+    top = float(np.clip(np.percentile(everything, AIM), 1, BRIGHTEST))
     print("light", np.percentile(everything, (5, 25, 50, 75, 95, 99, AIM)).round(2), "range", round(top, 2))
 
     def pack(light):

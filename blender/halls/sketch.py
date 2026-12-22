@@ -56,10 +56,9 @@ def add_geometry(kit, out):
         finish(materials[-1], kit.materials[name])
     number = {name: i for i, name in enumerate(names)}
     vertices, faces, which, tile, base = [], [], [], [], 0
-    for name, points, uv, *_ in kit.big:
-        n = len(points) // 2
-        faces += [(base + i, base + i + 1, base + n + i + 1, base + n + i) for i in range(n - 1)]
-        which += [number[name]] * (n - 1)
+    for name, points, uv, _, _, rows in kit.big:
+        faces += bake.band_faces(points, rows, base)
+        which += [number[name]] * (len(faces) - len(which))
         vertices.append(points)
         tile.append(uv)
         base += len(points)
@@ -74,7 +73,9 @@ def add_geometry(kit, out):
         tile.append(uv)
         base += len(points)
     if faces:
-        bake.make_object("small", np.concatenate(vertices), faces, materials, which, np.concatenate(tile))
+        small = bake.make_object("small", np.concatenate(vertices), faces, materials, which, np.concatenate(tile))
+        small.data.polygons.foreach_set("use_smooth", np.ones(len(faces), bool))
+        small.data.set_sharp_from_angle(angle=math.radians(35))
 
 
 def add_machines(helper, out, screens, cards):
@@ -140,6 +141,7 @@ def main():
     parser.add_argument("concept")
     parser.add_argument("out", type=Path)
     parser.add_argument("--part", choices=("aula", "room"), default="aula")
+    parser.add_argument("--era", type=int, help="which era's room, 0 to 7")
     parser.add_argument("--only", help="views to draw, separated by commas")
     parser.add_argument("--width", type=int, default=960)
     parser.add_argument("--samples", type=int, default=48)
@@ -154,10 +156,15 @@ def main():
     scene = bpy.context.scene
     helper = Helper(args.out)
     kit = Kit()
-    spec = getattr(importlib.import_module(args.concept), args.part)(kit, helper)
+    spec = getattr(importlib.import_module(args.concept), args.part)(
+        kit, helper, *([] if args.era is None else [args.era]))
     add_geometry(kit, args.out)
     add_machines(helper, args.out, spec.get("screens", 1.0), spec.get("cards", True))
     add_lights(kit)
+    for i, (points, colour, strength) in enumerate(kit.glow):  # light through a doorway to the next hall
+        material = bake.surface_material(f"glow{i}", {"color": "#ffffff", "emit": strength, "tex": None})
+        material.node_tree.nodes["Emission"].inputs["Color"].default_value = (*colour, 1)
+        bake.make_object(f"glow{i}", points, [(0, 1, 2, 3)], [material], [0])
     font = bpy.data.fonts.load(args.font) if args.font else None
     for sign in spec.get("signs", []):
         add_sign(sign, font)
@@ -224,7 +231,7 @@ def main():
         scene.render.resolution_y = args.width // 2 if args.pano else args.width * 9 // 16
         scene.render.resolution_percentage = 100
         scene.render.image_settings.file_format = "PNG"
-        scene.render.filepath = str(folder / f"{args.concept}-{args.part}-{'pano' if args.pano else name}.png")
+        scene.render.filepath = str(folder / f"{args.concept}-{args.part}{'' if args.era is None else args.era}-{'pano' if args.pano else name}.png")
         bpy.ops.render.render(write_still=True)
         print(f"[{time.time() - started:5.0f}s] {scene.render.filepath}", flush=True)
 
