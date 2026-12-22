@@ -174,9 +174,9 @@ def label(m, arts, name, w, h, r, at, turn=0.0):
     return commodore.rounded(m, arts, name, w, h, r, at, (-math.cos(t), 0, math.sin(t)), (math.sin(t), 0, math.cos(t)))
 
 
-def foot(m, x, y, z0, r=13.6, h=13.0):
+def foot(m, x, y, z0, r=13.6, h=13.0, mat="rubber"):
     prof = [(r + 0.2, 0.2), (r, -h * 0.7), (r - 1.2, -h * 0.94), (r - 2.6, -h), (5.2, -h), (4.6, -h * 0.7)]
-    return geo.loft("foot", [[Vector((x + q * math.cos(a), y + q * math.sin(a), z0 + d)) for a in ring(12)] for q, d in prof], m["rubber"])  # fmt: skip
+    return geo.loft("foot", [[Vector((x + q * math.cos(a), y + q * math.sin(a), z0 + d)) for a in ring(12)] for q, d in prof], m[mat])  # fmt: skip
 
 
 # --- cords ------------------------------------------------------------------

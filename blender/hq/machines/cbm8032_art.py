@@ -1,18 +1,31 @@
 """Printed matter of the CBM 8032: badge strip, labels, key legends (Pillow only). Everything is drawn; wording and
 positions are read from the photos in cbm8032.sources.md. The 8050 drive shares the atlas (cbm8050_art.pictures)."""
 
+import math
+
 import art
-from c64_art import chicken, done, face, plate
+from c64_art import _arc, done, face, plate
 
 SILVER, INK, PAPER = (226, 227, 226), (40, 39, 46), (221, 219, 222)
 KEY, LEGEND = (31, 32, 36), (226, 226, 224)
 SWATCH = {"void": "#050505", "dark": "#17171a", "gold": "#94835c", "pcb": "#56605a", "ivory": "#d9d5c4", "white": "#d8d6d0",
-          "led": "#3a8f80", "power": "#c6e81e", "inner": "#6d6a66", "alu": "#8f8d90", "blade": "#5c5a5e", "edge": "#8a8470", "teal": "#1c8f7c", "hood": "#8e8d86", "beige": "#a9a390", "lead": "#85837a"}  # fmt: skip
+          "led": "#3a8f80", "power": "#c6e81e", "inner": "#6d6a66", "alu": "#8f8d90", "blade": "#5c5a5e", "edge": "#8a8470", "teal": "#1c8f7c", "hood": "#8e8d86", "beige": "#a9a390", "lead": "#85837a", "foot": "#76726c"}  # fmt: skip
 
 
 def text(d, k, x, y, size, t, ink=INK, anchor="ls", font="BarlowSemi-Medium.ttf", fat=0.0):
     st = round(fat * size * k)
     d.text((x * k, y * k), t, font=face(font, size * k), fill=ink, anchor=anchor, stroke_width=st, stroke_fill=ink)
+
+
+def emblem(d, x, y, s, ink):
+    """The C= emblem in an s-high box; the two halves of its flag stand a sixth of the flag's height apart."""
+    r = s / 2
+    cx, cy = x + r, y + r
+    pts = [(cx + r * math.cos(a), cy + r * math.sin(a)) for a in _arc(78, 282)]
+    pts += [(cx + 0.52 * r * math.cos(a), cy + 0.52 * r * math.sin(a)) for a in reversed(_arc(66, 294))]
+    d.polygon(pts, fill=ink)
+    for f in (-1, 1):
+        d.polygon([(cx + a * r, cy + f * b * r) for a, b in ((0.30, 0.078), (0.30, 0.46), (1.18, 0.46), (0.82, 0.078))], fill=ink)
 
 
 def word(d, x, y, w, s, ink, h, bold=0.03, gap=0.0, thin=0.012):
@@ -72,16 +85,16 @@ def badge():
     def at(x, v):
         return (187 + x) * k, (32.6 - v) * k
 
-    chicken(d, *at(-177.2, 26.2), 14.2 * k, SILVER)
+    emblem(d, *at(-177.2, 26.2), 14.2 * k, SILVER)
     x, y = at(-157.2, 19.0)
-    word(d, x, y, 89.0 * k, "commodore", SILVER, 9.6 * k, 0.09, -0.01)
+    word(d, x, y, 89.0 * k, "commodore", SILVER, 9.6 * k, 0.09, -0.035)
     mark(d, *at(-8.6, 29.6), 57.4 * k, 13.2 * k)
     x, y = at(-8.7, 8.9)
     word(d, x, y, 59.6 * k, "Model 8032", SILVER, 6.4 * k, 0.05)
     x, y = at(108.4, 17.4)
     word(d, x, y, 68.6 * k, "computer", SILVER, 9.4 * k, 0.06)
-    x, y = at(50.4, 27.6)
-    text(d, k, x / k, y / k, 3.0, "TM", SILVER, "ls", fat=0.03)
+    x, y = at(50.4, 26.8)
+    text(d, k, x / k, y / k, 4.0, "TM", SILVER, "ls")
     return done(im)
 
 
@@ -98,7 +111,7 @@ def rating(w, h, model, volts, amps, hz="60 Hz"):
     c = x0 + (x1 - x0) * 0.825
     d.line([(c * k, y[0] * k), (c * k, y[2] * k)], fill=INK, width=round(0.3 * k))
     s, big = (w - 3) / 63.0, h > 40
-    chicken(d, (x0 + 7.4 * s) * k, (y0 + 1.5 * u) * k, 6.4 * u * k, INK)
+    emblem(d, (x0 + 7.4 * s) * k, (y0 + 1.5 * u) * k, 6.4 * u * k, INK)
     word(d, (x0 + 16.4 * s) * k, (y0 + 4.8 * u) * k, 39.6 * s * k, "commodore", INK, 5.6 * u * k, *((0.09, 0.0) if h > 40 else (0.14, 0.1)))
     f = "Barlow-Medium.ttf"
     m = (x0 + c) / 2
@@ -123,18 +136,18 @@ def rating(w, h, model, volts, amps, hz="60 Hz"):
 def ul():
     im, d, k = plate(53.5, 34, PAPER, 16)
     f, g = "Barlow-Medium.ttf", (110, 106, 116)
-    text(d, k, 17.0, 5.6, 3.4, "LISTED", g, "ms", f)
-    text(d, k, 14.2, 32.0, 3.2, "800J", g, "ms", f)
-    d.ellipse((5.6 * k, 6.8 * k, 28.4 * k, 29.6 * k), outline=g, width=round(0.4 * k))
+    text(d, k, 17.0, 4.7, 3.2, "LISTED", g, "ms", f)
+    text(d, k, 13.4, 32.7, 3.1, "800J", g, "ms", f)
+    d.ellipse((5.9 * k, 5.9 * k, 28.1 * k, 28.1 * k), outline=g, width=round(0.4 * k))
     w = round(1.0 * k)
-    d.line([(12.0 * k, 11.2 * k), (12.0 * k, 18.0 * k)], fill=g, width=w)
-    d.line([(16.4 * k, 11.2 * k), (16.4 * k, 18.0 * k)], fill=g, width=w)
-    d.arc((11.5 * k, 15.6 * k, 16.9 * k, 20.6 * k), 0, 180, g, w)
-    d.line([(18.8 * k, 15.6 * k), (18.8 * k, 24.4 * k), (22.8 * k, 24.4 * k)], fill=g, width=w)
-    d.ellipse((13.2 * k, 23.2 * k, 16.2 * k, 26.2 * k), outline=g, width=round(0.25 * k))
-    text(d, k, 14.7, 25.5, 2.2, "R", g, "ms", f)
-    text(d, k, 41.6, 17.6, 3.2, "BUSINESS", g, "ms", f)
-    text(d, k, 41.6, 20.8, 3.2, "EQUIPMENT", g, "ms", f)
+    d.line([(12.0 * k, 10.0 * k), (12.0 * k, 16.8 * k)], fill=g, width=w)
+    d.line([(16.4 * k, 10.0 * k), (16.4 * k, 16.8 * k)], fill=g, width=w)
+    d.arc((11.5 * k, 14.4 * k, 16.9 * k, 19.4 * k), 0, 180, g, w)
+    d.line([(18.8 * k, 14.4 * k), (18.8 * k, 23.2 * k), (22.8 * k, 23.2 * k)], fill=g, width=w)
+    d.ellipse((13.2 * k, 21.8 * k, 16.2 * k, 24.8 * k), outline=g, width=round(0.25 * k))
+    text(d, k, 14.7, 24.1, 2.2, "R", g, "ms", f)
+    text(d, k, 41.6, 16.6, 3.2, "BUSINESS", g, "ms", f)
+    text(d, k, 41.6, 19.8, 3.2, "EQUIPMENT", g, "ms", f)
     return done(im)
 
 
@@ -282,13 +295,13 @@ def key_art(t, w, h, k=15):
         d.line([_turn(cx, y, -a, 0, way), _turn(cx, y, a * 0.3, 0, way)], fill=LEGEND, width=round(0.5 * k))
         d.polygon([_turn(cx, y, *v, way) for v in ((a * 0.05, -1.15 * k), (a, 0), (a * 0.05, 1.15 * k))], fill=LEGEND)
     elif t[:4] == "CRSR":
-        wide(d, cx, 5.3 * k, "CRSR", 2.6 * k, fat=0, wmax=(w - 2.0) * k)
+        wide(d, cx, 5.3 * k, "CRSR", 2.6 * k, fat=0.015, wmax=(w - 2.0) * k)
         for way, y in ((("l", 1.9), ("r", 8.8)) if t[-1] == "h" else (("u", 1.6), ("d", 9.0))):
             arrow(d, cx, y * k, 2.0 * k if way in "lr" else 1.35 * k, 1.05 * k if way in "lr" else 1.75 * k, way, round(0.36 * k))
     elif "\n" in t or t == "REPEAT":
         rows = t.split("\n")
         for i, s in enumerate(rows):
-            wide(d, cx, (3.0 + i * 4.5 if len(rows) > 1 else 5.6) * k, s, 2.9 * k if len(rows) > 1 else 2.6 * k, fat=0, wmax=(w - 2.0) * k)
+            wide(d, cx, (3.0 + i * 4.5 if len(rows) > 1 else 5.6) * k, s, 2.9 * k if len(rows) > 1 else 2.6 * k, fat=0.015 if len(rows) > 1 else 0, wmax=(w - 2.0) * k)
     elif "|" in t:
         a, b = t.split("|")
         for s, y in ((a, 2.9), (b, 7.7)):
@@ -299,13 +312,18 @@ def key_art(t, w, h, k=15):
             elif s == '"':
                 for q in (-1, 1):
                     d.line([(cx + q * 0.85 * k, (y - 1.6) * k), (cx + q * 0.85 * k, (y + 1.5) * k)], fill=LEGEND, width=lw)
+            elif s in "=-":
+                for q in ((-0.75, 0.75) if s == "=" else (0,)):
+                    d.line([(cx - 1.75 * k, (y + q) * k), (cx + 1.75 * k, (y + q) * k)], fill=LEGEND, width=round(0.48 * k))
             elif s == "'":
                 d.line([(cx + 0.4 * k, (y - 1.2) * k), (cx - 0.4 * k, (y + 0.7) * k)], fill=LEGEND, width=lw)
             else:
                 wide(d, cx, y * k, s, (3.3 if s.isdigit() else 3.1) * k, wmax=5.2 * k)
+    elif t == "\\":
+        d.line([(cx - 1.5 * k, 3.4 * k), (cx + 1.5 * k, 7.8 * k)], fill=LEGEND, width=round(0.5 * k))
     elif len(t) > 1:
-        f = (w - 2.2) * k if t == "ESC" else {"TAB": 11.6, "SHIFT": 15.6, "RETURN": 18.6}[t] * k
-        word(d, cx - f / 2, 5.6 * k, f, t, LEGEND, 4.1 * k, 0.02, 0.05)
+        f = (w - 2.2) * k if t == "ESC" else {"TAB": 12.4, "SHIFT": 17.4, "RETURN": 20.8}[t] * k
+        word(d, cx - f / 2, 5.6 * k, f, t, LEGEND, 4.1 * k, 0.05, 0.05)
     else:
         wide(d, cx, top, t, (4.2 if t.isalpha() else 3.3) * k)
     return done(im)
