@@ -44,9 +44,12 @@ class Kit:
     def turn(self, vector):
         return self.stack[-1][:3, :3] @ np.asarray(vector, float)
 
-    def material(self, name, color="#ffffff", tex=None, metres=1.0, emit=0.0, bake=1.0):
+    def material(self, name, color="#ffffff", tex=None, metres=1.0, emit=0.0, bake=1.0, gloss=0.0, alpha=1.0):
+        """gloss (0..1, a mirror on top) and alpha are drawn by sketch.py only."""
         self.materials[name] = {"color": color, "tex": tex, "metres": metres,
                                 "emit": emit, "bakeEmit": bake}
+        if gloss or alpha < 1:
+            self.materials[name] |= {"gloss": gloss, "alpha": alpha}
         return name
 
     # -- big pieces -----------------------------------------------------------

@@ -456,4 +456,5 @@ def main():
     log("written", round(len(blob) / 1e6, 1), "MB")
 
 
-main()
+if __name__ == "__main__":
+    main()

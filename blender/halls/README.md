@@ -26,3 +26,6 @@ blender/halls/assemble.sh out site                        # a folder to serve or
 `bake.py` needs a Blender with OpenImageDenoise (the blender.org build has it,
 the Ubuntu package does not). `halls.py` is where a hall's shape, materials and
 lamps are written; `viewer/visits.js` is how one moves in it.
+
+`concepts/` holds four looks for the `museum` hall as sketches, drawn by
+`sketch.py`; see [concepts/README.md](concepts/README.md).
