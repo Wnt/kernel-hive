@@ -2,7 +2,7 @@
 
 Main reference: **listing 407218902937** (`ebay-2026-12-22/presario-5000/`), 20 photos of a tower whose label behind the CD lid reads **5320US** (Pentium 4, 1.5 GHz). Numbers such as "photo 14" mean that listing.
 Same case generation, used to check it: **5311AP** (`muut-lahteet-2026-12-22/presario5000/`, "5311AP" below; front, hood, side print, latch, vent and chin are the same mouldings, while its power supply,
-port shield and left side panel are other variants and are **not** copied), gallery photo `posters/win98se/gallery/02` (same front, printed mark instead of the round badge, other drives), and Compaq's own
+port shield and left side panel are other variants and are **not** copied), gallery photo `posters/win98se/gallery/02-compaq-presario-5000.webp` (same front, printed mark instead of the round badge, other drives), and Compaq's own
 CD "My Presario - Learning More" for the 5000 series (archive.org `cpq5000seriesusermanual`, pictures `remfront.jpg`, `remback.gif`; "CD" below).
 Video frames in `video-frames/presario5000/`, private comparison only ("VF" below): a sister model 5008US (video ClSwD4_vyXs; used only for the mouldings it shares: hood, tongue, side moulding, chin, "5000" tab) and the
 Compaq Internet Keyboard in its smart card version (41QVklCBflc; its card reader, card marks and stickers are **not** copied). The other Presario videos there show machines with other ports, power supplies and front marks: not used.
@@ -96,6 +96,6 @@ No published case size was found; the 15.50 x 8.63 x 12.00 in of the 4900/5000/5
 | `ref_left` | listing photo 12 |
 | `ref_rear` | listing photo 14 |
 | `ref_ports` | listing photo 13 |
-| `ref_gallery` | `posters/win98se/gallery/02` |
+| `ref_gallery` | `posters/win98se/gallery/02-compaq-presario-5000.webp` |
 | `ref_top` | 5311AP `kotelo-ylhaalta-tm.jpg` |
 | `ref_poster_keys` | poster page 2, picture of the keyboard |
