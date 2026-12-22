@@ -26,8 +26,13 @@ except ImportError:
     bpy = None
 
 # machine -> (module, function returning a Set)
-MACHINES = {"ss5": ("machines", "ss5"), "b160l": ("machines", "b160l"), "indy": ("indy", "indy"),
-            "mac128k": ("mac", "mac128k")}  # fmt: skip
+MACHINES = {
+    "ss5": ("machines", "ss5"),
+    "b160l": ("machines", "b160l"),
+    "indy": ("indy", "indy"),
+    "ultra20": ("machines", "ultra20"),
+    "mac128k": ("mac", "mac128k"),
+}
 
 
 def art_stage(name, a):
@@ -58,6 +63,11 @@ def main():
                 geo.weigh(p)
             pl.grain_uv(p)
             pl.order_layers(p)
+        if os.environ.get("HQ_STATS"):
+            n = {}
+            for p in parts:
+                n[p.name.split(".")[0]] = n.get(p.name.split(".")[0], 0) + pl.tris(p)
+            print("[hq]", gname, sorted(n.items(), key=lambda q: -q[1])[:14])
         groups.append(geo.join(parts, gname))
     glass = kit["glass"]
     pl.order_layers(glass, ("art",))  # its picture UV must be TEXCOORD_0

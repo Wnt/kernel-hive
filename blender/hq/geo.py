@@ -148,6 +148,9 @@ def cut(ob, cutters, inner=None):
     if inner and inner.name not in ob.data.materials:
         ob.data.materials.append(inner)
     tool = join(cutters, "cutter") if len(cutters) > 1 else cutters[0]
+    if not inner and ob.data.materials:  # a bare cutter would leave an empty slot
+        tool.data.materials.clear()
+        tool.data.materials.append(ob.data.materials[0])
     if inner:
         tool.data.materials.clear()
         for mat in ob.data.materials:  # INDEX transfer: same slots on both sides
