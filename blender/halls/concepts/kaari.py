@@ -4,7 +4,7 @@ Aula: a pleated concrete shell grows out of the mosaic floor. Lens-shaped slots
 swirl up it, one above each era's tunnel, and meet in a round eye. On the floor
 a bus of red carpet lanes enters, parts round the sunken pit in 45 degree turns
 like tracks on a board and gives every era a lane of its own.
-Room: a capsule of the same shell, blue to the counter and white above it.
+Room: a capsule of the same shell with a hollow in its era's colour for each machine.
 
 Angles run clockwise seen from above: 0 is straight ahead (-z), a quarter turn is
 the right hand side (+x). "s" is the distance along a shell's profile, from the
@@ -16,7 +16,8 @@ import math
 import numpy as np
 
 COPPER_EDGE = 0.022
-ROWS = 28  # points up each side of an opening
+ROWS = 40  # points up each side of an opening
+FOOT = 0.004  # walls are lit this far above the floor; cook.py draws them down into it
 LANE_Y = 0.012  # the carpet lies this much above the mosaic
 UNDER = -0.007  # and a branch this much below the lane that covers its start
 
@@ -65,11 +66,11 @@ def route(corners, radius=1.0):
 
 
 # -- pieces -------------------------------------------------------------------
-def turned(kit, material, profile, x=0.0, z=0.0, start=0.0, end=math.tau, sx=1.0, sz=1.0, sides=80):
+def turned(kit, material, profile, x=0.0, z=0.0, start=0.0, end=math.tau, sx=1.0, sz=1.0, sides=96):
     """A profile of (radius, height) turned about the vertical axis at x, z. Written
     upwards on the outside of a solid, or inwards along a floor, it faces outwards."""
     (r, y), (last, top) = profile[-2:]
-    if last == 0 and y == top and r > 0.5 and end - start == math.tau:
+    if last == 0 and y == top and r > 0.2 and end - start == math.tau:
         disc(kit, material, x, y, z, r * sx, r * sz, sides)
         profile = profile[:-1]
         if len(profile) == 1:
@@ -119,7 +120,8 @@ def track(kit, line, wide, material="carpet", y=0.0, edge="copper"):
     line = np.asarray(line, float)
     if len(wide) == 2:
         wide = np.interp(lengths(line), (0, lengths(line)[-1]), wide)
-    line, wide = np.hsplit(dense(np.column_stack([line, wide])), [2])
+    # A branch starts and ends in the dark under something: keep that short.
+    line, wide = np.hsplit(dense(np.column_stack([line, wide]), 0.12 if y < 0 else 0.5), [2])
     along = unit(np.gradient(line, axis=0))
     side = np.column_stack([-along[:, 1], along[:, 0]])
     half = wide / 2
@@ -196,8 +198,6 @@ class Shell:
         self.length = self.s[-1]
         self.seams, self.plan, self.twist, self.swell = seams, plan, twist, swell
         self.openings = [[] for _ in seams]
-        self.foot = self.reach(0.5)  # above this the wall is a wall
-        self.wall = float(np.interp(self.foot, self.s, self.r))
 
     def height(self, s):
         return np.interp(s, self.s, self.y)
@@ -218,18 +218,14 @@ class Shell:
         share = np.clip((angle - a) / (b - a), 0, 1)
         lift = self.swell(s / self.length) * np.sin(math.pi * share) ** 2 + off
         r = np.interp(s, self.s, self.r)
-        # The cove at the foot dies out beside a doorway, so that the jamb meets the floor upright.
-        edge = np.minimum(angle - a - self.doorway(k), b - angle - self.doorway(k + 1)) * self.wall
-        fade = np.clip(1 - edge / 1.3, 0, 1)
-        r = r + np.where(s < self.foot, (self.wall - r) * fade**2 * (3 - 2 * fade), 0)
         r = r + lift * np.interp(s, self.s, self.inward[:, 0])
         y = self.height(s) + lift * np.interp(s, self.s, self.inward[:, 1])
-        return self.plan(angle, r, np.maximum(y, 0.004))
+        return self.plan(angle, r, np.maximum(y, FOOT))
 
     def doorway(self, k):
         """Half the opening at floor level, as an angle; far away if there is none."""
         doors = [hole for hole in self.openings[k % len(self.seams)] if hole.s0 == 0]
-        return doors[0].half(np.array(0.0)) / self.wall if doors else -math.tau
+        return doors[0].half(np.array(0.0)) / self.r[0] if doors else -math.tau
 
     def gap(self, k, s):
         """Half the opening on seam k at s, as an angle."""
@@ -239,9 +235,8 @@ class Shell:
             wide = np.where(inside, hole.half(np.clip(s, hole.s0, hole.s1)), wide)
         return wide / np.interp(s, self.s, self.r)
 
-    def draw(self, kit, material, turn=4.0, step=1.2, columns=16):
-        """Bands round the shell, each turned at most `turn` degrees from the last.
-        material(s) names what a band is made of."""
+    def draw(self, kit, material, turn=2.5, step=0.6, columns=25):
+        """Bands round the shell, each turned at most `turn` degrees from the last."""
         cost = np.abs(np.gradient(self.lean, self.s)) / math.radians(turn) + 1 / step
         cost = np.concatenate([[0], np.cumsum((cost[1:] + cost[:-1]) / 2 * np.diff(self.s))])
         rows = np.interp(np.linspace(0, cost[-1], math.ceil(cost[-1]) + 1), cost, self.s)
@@ -258,13 +253,13 @@ class Shell:
         # Bands with the same holes and the same material make one piece, up to 5 m high.
         pieces = []
         for s0, s1 in zip(rows, rows[1:]):
-            kind = (open_at(s0, s1), material(s0))
+            kind = open_at(s0, s1)
             if pieces and pieces[-1][0] == kind and s1 - pieces[-1][1][0] < 5:
                 pieces[-1][1].append(s1)
             else:
                 pieces.append((kind, [s0, s1]))
         share = np.linspace(0, 1, columns)
-        for (open_, name), levels in pieces:
+        for open_, levels in pieces:
             first = open_.index(True) if any(open_) else 0
             start = first
             for k in range(first, first + n):
@@ -282,7 +277,7 @@ class Shell:
                 middle = grid.shape[1] // 2
                 across = np.cross(grid[0, middle] - grid[0, middle - 1], grid[1, middle] - grid[0, middle])
                 inwards = np.array([0, 3.0, 0]) - grid[0, middle]  # any point well inside will do
-                kit.grid(name, grid, tuple(grid[0, middle] + unit(across if across @ inwards > 0 else -across)),
+                kit.grid(material, grid, tuple(grid[0, middle] + unit(across if across @ inwards > 0 else -across)),
                          crease=180)
                 start = k + 1
 
@@ -333,6 +328,7 @@ PIT_R = 4.6
 DOOR_HALF, DOOR_HIGH = 1.0, 2.35
 WALL = 0.15  # half of the wall between a tunnel and its room
 TUNNEL_END = 25.5  # from the middle of the aula
+FLOOR_R = 20.4  # the round mosaic, about the pit
 EYE = 1.6  # a visitor's eyes
 
 
@@ -340,17 +336,17 @@ def materials(kit):
     kit.material("shell", "#e9e7e1")  # plain: a texture would start anew on each narrow band
     kit.material("cove", "#e6e2d9")
     kit.material("mosaic", "#e6e0d4", "room/tile-albedo.jpg", 0.26)
-    kit.material("plaza", "#a9a59d", "room/tile-albedo.jpg", 3.0)
+    kit.material("plaza", "#a9a59d", "room/tile-albedo.jpg", 3.0, fine=0.2)
     kit.material("carpet", "#94131a", "room/carpet-albedo.jpg", 1.2)
     kit.material("seat", "#a3161c", "room/carpet-albedo.jpg", 0.7)
     kit.material("copper", "#b8703c", gloss=0.3)
-    kit.material("dark", "#2a2320")
-    kit.material("leaf", "#5f7a45")
+    kit.material("dark", "#2a2320", fine=0.3)
+    kit.material("leaf", "#5f7a45", fine=0.3)
     kit.material("bark", "#5a4636")
     kit.material("shade", "#ece7dd")
     kit.material("white", "#ece7dd", gloss=0.04)
     kit.material("lamp", "#ffe3bd", emit=9.0)
-    kit.material("glass", "#dfeaf0", gloss=0.06, alpha=0.06)
+    kit.material("glass", "#dfeaf0", gloss=0.06, alpha=0.06, fine=0.05)
 
 
 def radial(angle):
@@ -358,7 +354,7 @@ def radial(angle):
 
 
 def aula_shell():
-    profile = [(16.3, 0.0), (17.2, 0.0), (17.95, 0.12), (18.1, 1.4), (18.15, 4.6), (18.0, 8.2),
+    profile = [(18.1, 0.0), (18.1, 0.5), (18.1, 1.4), (18.15, 4.6), (18.0, 8.2),
                (16.6, 12.0), (13.0, 14.9), (8.0, 16.3), (4.5, 16.7), (2.3, 16.75)]
 
     def plan(angle, r, y):
@@ -384,17 +380,20 @@ def aula_shell():
     return shell
 
 
-def skylight(kit, shell, k, hole, roll=0.22, deep=1.0):
+def skylight(kit, shell, k, hole, roll=0.22, deep=1.0, bar=0.025):
     edge, out, half = shell.outline(k, hole)
     far = reveal(kit, "shell", edge, out, np.minimum(roll, half * 0.6), deep)
-    # The pane sits deep in the slot, held by bars about a metre apart.
     n = len(edge) // 2
     left, right = far[:n + 1] - out[:n + 1] * 0.25, far[n:][::-1] - out[:n + 1] * 0.25
     kit.strip("glass", left, right, (0, 0, 0))
+    if not bar:
+        return
+    # The pane sits deep in the slot in a copper frame, held by bars about a metre apart.
+    pipe(kit, "copper", far - out * 0.25, bar)
     run = lengths((left + right) / 2)
     for at in np.arange(1.0, run[-1] - 0.8, 1.05):
         a, b = (np.array([np.interp(at, run, side[:, i]) for i in range(3)]) for side in (left, right))
-        kit.tube("shade", a, b, 0.03, 8)
+        pipe(kit, "copper", dense(np.array([a, b]), 0.2), bar * 0.8)
 
 
 def doorway(kit, end, out, colour, glow):
@@ -443,13 +442,17 @@ def tunnel(kit, shell, k, hole, signs):
     def section(distance):
         return far + out * (distance - far @ out)[:, None]
 
-    colour = kit.material(f"era{k}", ERA_COLORS[k], "room/plaster-albedo.jpg", 2.0)
+    colour = kit.material(f"era{k}", ERA_COLORS[k])
     for material, a, b in (("shell", None, 20.4), ("copper", 20.4, 20.48), (colour, 20.48, TUNNEL_END)):
         tube_between(kit, material, far if a is None else section(a), section(b))
     doorway(kit, section(TUNNEL_END), out, colour, ((1.0, 0.93, 0.84), 1.1))
-    a = np.array([[-2.3, 0, -20.0], [2.3, 0, -20.0]])
-    with kit.at(ry=-angle):  # the mosaic runs on to the middle of the wall
-        kit.grid("mosaic", [a - (0, 0.002, 0), a - (0, 0.002, TUNNEL_END + WALL - 20)], "up", plan=True)
+    # The mosaic runs on to the middle of the wall from the very points where the round floor ends.
+    around = np.linspace(0, math.tau, 129)
+    rim = np.column_stack([np.sin(around) * FLOOR_R + PIT[0], 0 * around, PIT[1] - np.cos(around) * FLOOR_R])
+    aside = np.array([math.cos(angle), 0.0, math.sin(angle)])
+    near = rim[(np.abs(rim @ aside) < 2.6) & (rim @ out > 0)]
+    near = near[np.argsort(near @ aside)]
+    kit.strip("mosaic", near, near + out * (TUNNEL_END + WALL - near @ out)[:, None], "up")
     # A round ceiling lamp lights the coloured end.
     lamp = out * 23.0
     turned(kit, "lamp", [(0.0, 3.12), (0.42, 3.12)], lamp[0], lamp[2], sides=28)
@@ -457,24 +460,27 @@ def tunnel(kit, shell, k, hole, signs):
     kit.area(lamp[0], 3.08, lamp[2], (0, -1, 0), 0.7, 0.7, 170, (1, 0.88, 0.72))
     # The year stands on a lens-shaped ledge over the mouth.
     wall = shell.point(k, shell.seam(k, shell.reach(4.5)), shell.reach(4.5))
-    ledge(kit, wall, angle, 4.35, 2.6, 1.25)
+    ledge(kit, wall, angle, 4.35, 2.7, 1.25)
     signs.append({"text": ERAS[k], "pos": tuple(wall - out * 0.95 + (0, 0.26, 0)), "rotY": -angle,
                   "height": 0.78, "color": "#8c1016", "depth": 0.1})
 
 
-def ledge(kit, wall, angle, y, half, deep, watts=None):
-    """A blade out of the shell, lens-shaped in plan, its back buried in the wall."""
-    t = np.linspace(-1, 1, 33)
-    x, z = t * half, deep * np.cos(t * math.pi / 2)
+def ledge(kit, wall, angle, y, half, deep, watts=None, back=1.2, thick=1.0):
+    """A blade out of the shell, rounded in plan. It reaches `back` behind the wall's
+    middle, so that both its ends run into the wall however that bends away."""
+    t = np.linspace(-math.pi / 2, math.pi / 2, 81)
+    x = half * np.sign(t) * np.abs(np.sin(t)) ** 0.8
+    z = (deep + back) * np.cos(t).clip(0) ** 0.8 - back
     with kit.at(wall[0], y, wall[2], -angle):
         def row(shrink, h):
-            return np.column_stack([x, np.full(len(t), h), z - shrink])
+            return np.column_stack([x * (1 - shrink / half), np.full(len(t), h * thick), z - shrink])
 
-        back = np.column_stack([x, np.zeros(len(t)), np.full(len(t), -1.2)])
-        nose = [(0.03, 0.0), (0.008, -0.015), (0.0, -0.045), (0.012, -0.08), (0.06, -0.12), (0.3, -0.19)]
-        kit.strip("shell", row(*nose[0]), back, "up")
+        nose = [(0.04, 0.0), (0.02, -0.004), (0.006, -0.017), (0.0, -0.038), (0.002, -0.062), (0.012, -0.086),
+                (0.035, -0.11), (0.08, -0.13), (0.3, -0.17)]
+        top, foot = row(*nose[0]), row(*nose[-1])
+        kit.strip("shell", top, top * (1, 1, 0) - (0, 0, back), "up")
         kit.grid("shell", [row(*n) for n in nose], (0, -0.2, 9), crease=180)
-        kit.strip("shell", row(*nose[-1]), back - (0, 0.5, 0), "down")
+        kit.strip("shell", foot, foot * (1, 1, 0) - (0, 0.35 * thick, back), "down")
         # A hidden line of light behind the letters washes the wall.
         kit.area(0, 0.06, deep * 0.35, (0, 1, -0.55), half * 1.5, 0.08, watts or half * 45, (1, 0.86, 0.7))
 
@@ -494,9 +500,9 @@ def alcove(kit, shell, k, hole):
         for s in (-1, 1):
             kit.slab("seat", 1.44, 0.12, 0.84, r=0.08, bevel=0.03, x=s * 0.735, y=0.362, z=0.03)
         kit.box("lamp", 0, 0.02, 0.436, 2.6, 0.02, 0.008, skip="n", big=False)
-        kit.box("lamp", 0, 2.215, 0.35, 0.9, 0.02, 0.05, big=False)
-        kit.box("white", 0, 2.235, 0.35, 0.96, 0.5, 0.09, big=False)
-        kit.area(0, 2.2, 0.35, (0, -1, -0.2), 0.9, 0.05, 35, (1, 0.84, 0.64))
+        turned(kit, "lamp", [(0, 2.245), (0.15, 2.245)], 0, -0.02, sides=32)
+        turned(kit, "copper", [(0.15, 2.24), (0.175, 2.24), (0.18, 2.4)], 0, -0.02, sides=32)
+        kit.area(0, 2.22, -0.02, (0, -1, 0), 0.26, 0.26, 35, (1, 0.84, 0.64))
 
 
 def entrance(kit, shell, k, hole):
@@ -541,27 +547,28 @@ def climb(kit, shell, k):
     """Copper tracks that leave the floor, run up a pier and end in lands, jogging
     sideways like tracks round a component."""
     for lane, top in zip((-1, 0, 1), (6.2, 8.8, 7.5)):
-        s = np.arange(0.1, shell.reach(top), 0.12)
-        # A 45 degree jog of 0.6 m; the lanes turn one after another and so stay parallel.
-        jog = np.clip((s - shell.reach(2.4) + lane * 0.1) / 0.6, 0, 1)
+        s = np.arange(0.0, shell.reach(top), 0.05)
+        # A 45 degree jog of 0.6 m, its corners rounded; the lanes turn one after another and so stay parallel.
+        soft = np.linspace(-0.3, 0.3, 13)
+        jog = np.clip((s[:, None] + soft - shell.reach(2.4) + lane * 0.1) / 0.6, 0, 1).mean(axis=1)
         shift = (lane * 0.24 + jog * 0.6) / np.interp(s, shell.s, shell.r)
         middle = (shell.seam(k, s) + shell.seam(k + 1, s)) / 2 + shift
 
         def row(sideways, off):
             return shell.point(k, middle + sideways / 17, s, off)
 
-        kit.grid("copper", [row(-0.035, 0.014), row(0.035, 0.014)], (0, 2, 0), small=True)
-        # The land: a flat copper ring on the surface.
-        c = shell.point(k, middle[-1], s[-1], 0.02)
-        side = unit(shell.point(k, middle[-1] + 0.01, s[-1], 0.02) - c)
-        up = unit(c - shell.point(k, middle[-1], s[-1] - 0.2, 0.02))
-        a = np.linspace(0, math.tau, 25)[:, None]
-        ring = side * np.cos(a) + up * np.sin(a)
-        kit.grid("copper", [c + ring * 0.07, c + ring * 0.18], (0, 3, 0), small=True)
+        # Its edges run into the wall, or it would seem to hover before it.
+        kit.grid("copper", [row(-0.037, -0.03), row(-0.035, 0.012), row(0.035, 0.012), row(0.037, -0.03)],
+                 (0, 2, 0), small=True, crease=180)
+        # The land: a copper ring that follows the surface.
+        a = np.linspace(0, math.tau, 33)
+        ring = [shell.point(k, middle[-1] + np.sin(a) * r / 17, s[-1] + np.cos(a) * r, off)
+                for r, off in ((0.07, -0.03), (0.075, 0.018), (0.175, 0.018), (0.18, -0.03))]
+        kit.grid("copper", ring, (0, 3, 0), small=True, crease=180)
         foot = row(0, 0)[0][[0, 2]]
         inwards = -unit(foot)
         stop = foot + inwards * (1.3 + 0.35 * lane)
-        track(kit, [foot - inwards * 0.1, stop], (0.07, 0.07), "copper", edge=None)
+        track(kit, [foot, stop], (0.07, 0.07), "copper", edge=None)
         via(kit, *stop, 0.16)
 
 
@@ -578,7 +585,7 @@ def eye(kit, shell, r, y):
     for f in (0.94, 0.42):
         pipe(kit, "copper", pane + ring * f - (0, 0.05, 0), 0.02 * r)
     for a in range(0, 64, 8):
-        kit.tube("copper", pane + ring[a] * 0.42 - (0, 0.05, 0), pane + ring[a] * 0.94 - (0, 0.05, 0), 0.015 * r, 8)
+        kit.tube("shade", pane + ring[a] * 0.42 - (0, 0.05, 0), pane + ring[a] * 0.94 - (0, 0.05, 0), 0.015 * r, 8)
 
 
 def pit(kit):
@@ -631,7 +638,7 @@ def aula(kit, helper):
     materials(kit)
     signs = []
     shell = aula_shell()
-    shell.draw(kit, lambda s: "cove" if shell.height(s) < 0.95 else "shell")
+    shell.draw(kit, "shell")
     for k, holes in enumerate(shell.openings):
         for hole in holes:
             if hole.s0 > 0:
@@ -647,7 +654,7 @@ def aula(kit, helper):
     eye(kit, shell, 2.3, 16.75)
 
     # The floor, in rings round the pit; the outer ones carry the tunnels.
-    rings = [PIT_R + 0.4, 6.5, 8.5, 10.5, 13, 16, 20.4]
+    rings = [PIT_R + 0.4, 6.5, 8.5, 10.5, 13, 16, FLOOR_R]
     turned(kit, "mosaic", [(r, 0.0) for r in reversed(rings)], *PIT, sides=128)
     # Dark covers over the floor behind the wall, or its daylight shows as a pale line inside.
     for k in range(len(shell.seams)):
@@ -697,7 +704,7 @@ def aula(kit, helper):
     # The name, on the pier between the two middle tunnels.
     s = shell.reach(5.6)
     wall = shell.point(3, 0.0, s)
-    ledge(kit, wall, 0.0, 5.75, 3.6, 1.2)
+    ledge(kit, wall, 0.0, 5.75, 3.7, 1.2, back=2.8)
     signs.append({"text": "Kernel Hive", "pos": (0, 5.76 + 0.52, wall[2] + 0.75), "rotY": 0, "height": 1.0,
                   "color": "#8c1016", "depth": 0.16})
     return {
@@ -772,7 +779,7 @@ def room_shell(plan, niches):
     run = lengths(plan(fine, ROOM_R, 0.0))
     pitch = run[-1] / (niches + 2)
     seams = np.interp([(i + 1.5) * pitch for i in range(niches)] + [run[-1]], run, fine)
-    profile = [(5.6, 0.0), (5.9, 0.0), (5.99, 0.05), (6.0, 0.5), (6.0, 1.9), (5.9, 2.75), (5.3, 3.4),
+    profile = [(6.0, 0.0), (6.0, 0.5), (6.0, 1.9), (5.9, 2.75), (5.3, 3.4),
                (4.2, 3.72), (3.0, 3.85), (2.0, 3.88)]
     shell = Shell(profile, list(seams), plan, twist=lambda t: 0.3 * np.clip((t - 0.45) / 0.55, 0, 1) ** 1.5,
                   swell=lambda t: 0.3 * np.sin(math.pi * np.clip(t, 0, 1)) ** 1.5)
@@ -809,22 +816,24 @@ def niche(kit, helper, stops, shell, k, key):
     n = len(end) // 2
     kit.strip("era", end[:n + 1], end[n:][::-1], tuple(end[n // 2] + into))
     with kit.at(foot[0], 0, foot[2], turn):
-        t = np.linspace(-1, 1, 41)
-        front = np.column_stack([t * 0.86, np.zeros(41), 0.46 * (1 - np.abs(t) ** 4)])
-        back = np.column_stack([t * 0.86, np.zeros(41), np.full(41, -0.6)])
-        nose = [(0.02, 0.72), (0.005, 0.712), (0, 0.695), (0.01, 0.675), (0.05, 0.665)]
+        # As wide as the hollow is behind its rounded edge, so it never cuts into the wall beside.
+        t = np.linspace(-math.pi / 2, math.pi / 2, 61)
+        x = 0.817 * np.sign(t) * np.abs(np.sin(t)) ** 0.62
+        front = np.column_stack([x, np.zeros(61), 0.56 * np.cos(t).clip(0) ** 0.62 - 0.1])
+        back = np.column_stack([x, np.zeros(61), np.full(61, -0.6)])
+        nose = [(0.03, 0.7194), (0.0195, 0.7201), (0.005, 0.712), (0, 0.695), (0.01, 0.675), (0.05, 0.665)]
 
         def row(shrink, h):
             return front + (0, h, -shrink)
 
-        kit.strip("white", row(*nose[0]), back + (0, 0.72, 0), "up")
+        kit.strip("white", row(0.02, 0.72), back + (0, 0.72, 0), "up")
         kit.grid("white", [row(*n) for n in nose], (0, 0.6, 9), crease=180, small=True)
         kit.strip("white", row(*nose[-1]), back + (0, 0.665, 0), "down")
         exhibit(kit, helper, stops, key, 0, -0.08, away=1.2)
         # The lamp hides behind the brow of the niche.
-        kit.box("white", 0, 1.98, -0.2, 0.9, 0.05, 0.1, big=False)
-        kit.box("lamp", 0, 1.972, -0.2, 0.84, 0.008, 0.06, skip="t", big=False)
-        kit.area(0, 1.96, -0.2, (0, -1, 0.08), 0.84, 0.06, 26, (1, 0.88, 0.72))
+        turned(kit, "lamp", [(0, 1.985), (0.13, 1.985)], 0, -0.24, sides=32)
+        turned(kit, "copper", [(0.13, 1.98), (0.15, 1.98), (0.155, 2.1)], 0, -0.24, sides=32)
+        kit.area(0, 1.965, -0.24, (0, -1, 0.08), 0.24, 0.24, 26, (1, 0.88, 0.72))
 
 
 def cornice(kit, shell):
@@ -834,7 +843,7 @@ def cornice(kit, shell):
     def ring(off, height):
         rows = []
         for k in range(len(shell.seams)):
-            a = np.linspace(shell.seam(k, s), shell.seam(k + 1, s), 15)
+            a = np.linspace(shell.seam(k, s), shell.seam(k + 1, s), 17)
             rows.append(shell.point(k, a, s, off)[:-1])
         rows = np.concatenate(rows)
         return np.concatenate([rows, rows[:1]]) + (0, height, 0)
@@ -881,20 +890,20 @@ def seat(kit):
 
 def room(kit, helper, era=2):
     materials(kit)
-    kit.material("era", ERA_COLORS[era], "room/plaster-albedo.jpg", 2.0)
+    kit.material("era", ERA_COLORS[era])
     kit.material("ground", GROUNDS[era], "room/carpet-albedo.jpg", 1.4)
     keys = helper.keys(era)
     around, middle = share_out(keys, {key for key in keys if helper.by_key[key]["id"] in helper.towers})
     niches = len(around)
     plan = Plan(niches)
     shell = room_shell(plan, niches)
-    shell.draw(kit, lambda s: "era" if shell.height(s) < 0.94 else "shell", step=0.6, columns=14)
+    shell.draw(kit, "shell", turn=3, step=0.4, columns=17)
     stops = [entrance_stop(plan.z - 1.0)]
     for k, key in enumerate(around):
         niche(kit, helper, stops, shell, k, key)
     for k, holes in enumerate(shell.openings):
         for hole in holes[1:]:
-            skylight(kit, shell, k, hole, 0.09, 0.5)
+            skylight(kit, shell, k, hole, 0.09, 0.5, 0)
     core = island(kit, helper, stops, middle) if middle else seat(kit)
     eye(kit, shell, 2.0, 3.88)
     size = plan.x / 5.1
@@ -918,8 +927,10 @@ def room(kit, helper, era=2):
     turns = np.linspace(0, math.tau, 257)
     rows = [plan(turns, r, 0.0) for r in (0.01, 2.0, 4.0, 5.6)] + [plan.inside(turns, -0.95)]
     kit.grid("ground", rows, "up", plan=True)
-    a = np.array([[-1.6, -0.002, plan.z - 0.3], [1.6, -0.002, plan.z - 0.3]])
-    kit.grid("ground", [a, a + (0, 0, threshold - a[0, 2])], "up", plan=True)
+    rim = rows[-1]
+    near = rim[(np.abs(rim[:, 0]) < 1.9) & (rim[:, 2] > 0)]
+    near = near[np.argsort(near[:, 0])]
+    kit.grid("ground", [near, near * (1, 1, 0) + (0, 0, threshold)], "up", plan=True)
 
     # The aula's lane comes in, runs a loop and sends a branch to every niche.
     loop = plan.inside(turns, 1.75)[:, [0, 2]]
@@ -929,7 +940,7 @@ def room(kit, helper, era=2):
         foot, into, _ = wall_frame(shell, k)
         stop = (foot + into * 1.0)[[0, 2]]
         near = loop[np.argmin(np.linalg.norm(loop - stop, axis=1))]
-        track(kit, [near, stop], (0.3, 0.3), y=UNDER)
+        track(kit, [near, stop], (0.3, 0.3), y=UNDER, edge=None)
         pad(kit, *stop, 0.36)
     # The year stands on a ledge over the cornice, like the ones in the aula, so far
     # out that the letters clear the vault leaning in above it.
@@ -938,15 +949,15 @@ def room(kit, helper, era=2):
     bay = int(np.searchsorted(shell.seams, 0.0)) - 1
     vault = np.concatenate([shell.point(k, np.linspace(shell.seam(k, s), shell.seam(k + 1, s), 30), s)
                             for k in (bay - 1, bay, bay + 1)
-                            for s in np.linspace(shell.reach(2.45), shell.reach(2.5 + height), 5)])
+                            for s in np.linspace(shell.reach(2.55), shell.reach(2.6 + height), 5)])
     front = max(z for x, _, z in vault if abs(x) < half + 0.1 and z < 0) + 0.06
     wall = plan(0.0, ROOM_R, 0.0)
-    ledge(kit, wall, 0.0, 2.47, half + 0.35, (front + 0.12 - wall[2]) / 0.8, 18)
+    ledge(kit, wall, 0.0, 2.56, half + 0.45, front + 0.12 - wall[2], 18, thick=0.45)
     k = ERA_ANGLES[era]
     return {
         "views": {"entrance": ((0, EYE, plan.z - 1.0), (0, 1.35, 0), 66),
                   "along": ((-plan.x * 0.57, EYE, plan.z * 0.49), (0.6, 1.2, -plan.z * 0.58), 62)},
-        "signs": [{"text": ERAS[era], "pos": (0, 2.49 + height / 2, front), "rotY": 0, "height": height,
+        "signs": [{"text": ERAS[era], "pos": (0, 2.58 + height / 2, front), "rotY": 0, "height": height,
                    "color": "#8c1016", "depth": 0.06}],
         "sky": (1.6, 1.85, 2.15),
         "exposure": -0.15, "screens": 1.3, "background": "#dfe8ef",
