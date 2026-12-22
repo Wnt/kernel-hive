@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { load, reportBytes } from './files.js';
 import { Ground, placed } from './ground.js';
 import { Visitor, aim } from './visitor.js';
-import { buildPlace } from './place.js';
+import { buildPlace, gainOf } from './place.js';
 import { ExactModels } from './exact.js';
 
 const $ = (id) => document.getElementById(id);
@@ -61,15 +61,18 @@ const veils = parts.map((part) => {
 function fetchPart(index) {
   coming[index] ??= buildPlace(parts[index]).then(async (place) => {
     scene.add(place.group);
-    await exact.add(place).catch((error) => console.warn(error));
     places[index] = place;
     if (veils[index]) scene.remove(veils[index]);
     redraw();
     describe();
+    await exact.add(place).catch((error) => console.warn(error));
+    redraw();
   }).catch((error) => { coming[index] = null; throw error; });
   return coming[index];
 }
+/** On a phone a room comes when one heads for it; elsewhere all come in time. */
 async function fetchRest() {
+  if (matchMedia('(pointer: coarse)').matches || navigator.connection?.saveData) return;
   for (let i = 1; i < parts.length; i += 1) {
     await fetchPart(i).catch((error) => console.warn(error)); // eslint-disable-line no-await-in-loop
   }
@@ -233,7 +236,13 @@ function show() {
   const inside = ground.part(...visitor.at);
   places.forEach((place, i) => { if (place) place.group.visible = inside <= 0 || i === 0 || i === inside; });
   const { spec } = places[0];
-  sky.material.color.setRGB(...spec.sky).multiplyScalar(2 ** spec.exposure);
+  sky.material.color.setRGB(...spec.sky).multiplyScalar(gainOf(spec));
+  // Whoever walks towards a door on their own finds the room open too.
+  parts.forEach((part, i) => {
+    if (coming[i] || !veils[i]) return;
+    const { x, z } = veils[i].position;
+    if (Math.hypot(x - camera.position.x, z - camera.position.z) < 13) fetchPart(i).catch((error) => console.warn(error));
+  });
   exact.update(camera.position);
 }
 

@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { load, texture } from './files.js';
+import { gainOf } from './place.js';
 
 const DESK = 0.72;
 const NEAR = 6.5;
@@ -39,7 +40,7 @@ export class ExactModels {
   }
 
   async add(place) {
-    const gain = 2 ** place.spec.exposure;
+    const gain = gainOf(place.spec);
     await Promise.all(place.machines.filter((m) => m.hq).map(async (machine) => {
       const stand = new THREE.Group();
       stand.position.y = DESK;
@@ -99,14 +100,16 @@ export class ExactModels {
     const eye = new THREE.CubeCamera(0.05, 120, target);
     eye.position.copy(exact.at);
     const lamps = new THREE.Group();
-    lamps.add(...place.spec.lamps.map(lampMesh));
+    for (const lamp of place.spec.lamps) lamps.add(lampMesh(lamp));
     place.group.add(lamps);
-    const shown = place.machines.map(({ holder }) => holder.visible);
+    const { visible } = place.group;
+    place.group.visible = true;
     exact.machine.holder.visible = false;
     // The hall is drawn with its exposure in, so the lamps get it too, and it comes off again below.
     lamps.children.forEach((lamp) => lamp.material.color.multiplyScalar(gain));
     eye.update(this.renderer, this.scene);
-    place.machines.forEach(({ holder }, i) => { holder.visible = shown[i]; });
+    exact.machine.holder.visible = true;
+    place.group.visible = visible;
     place.group.remove(lamps);
     lamps.children.forEach((lamp) => { lamp.geometry.dispose(); lamp.material.dispose(); });
     exact.light = this.pmrem.fromCubemap(target.texture).texture;
