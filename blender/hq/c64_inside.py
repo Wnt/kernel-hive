@@ -24,7 +24,8 @@ import pipeline as pl
 
 PXMM, CX, CY = 9.45, 1926.0, 1000.0
 ZB = 15.0  # top of the board, where the finger strips of the closed model lie
-BOARD = [(122, 182), (312, 182), (312, 78), (788, 78), (788, 188), (1110, 188), (1110, 78), (1360, 78), (1360, 190),
+BOARD = [(122, 182), (312, 182), (312, 78), (347, 78), (347, 142), (357, 142), (357, 78), (724, 78), (724, 142),
+         (734, 142), (734, 78), (788, 78), (788, 188), (1110, 188), (1110, 78), (1182, 78), (1182, 142), (1192, 142), (1192, 78), (1360, 78), (1360, 190),
          (1475, 190), (1475, 95), (3700, 95), (3700, 1736), (122, 1740)]  # fmt: skip
 BW, BH = (122, 3700), (78, 1740)
 
@@ -97,10 +98,8 @@ SCREWS = [
 ]
 BOSSES = [(-183.7, -88.4), (1.7, -88.4), (183.5, -87.3)]
 
-STEPS = [("Ruuvit irti", "Remove the screws"), ("Kansi auki", "Open the lid"), ("Kansi pois", "Lift the lid off"),
-         ("Näppäimistö irti", "Take the keyboard out"), ("Emolevy ja suojapahvi ylös", "Lift the main board and shield"),
-         ("Pellit auki", "Open the metal cans"),
-         ("Piirit irti", "Pull the chips"), ("Liittimet irti", "Take the connectors off")]  # fmt: skip
+STEPS = ["Remove the screws", "Open the lid", "Lift the lid off", "Take the keyboard out", "Lift the main board and shield",
+         "Open the metal cans", "Pull the chips", "Take the connectors off"]  # fmt: skip
 
 
 def X(px):
@@ -361,8 +360,11 @@ def cartridge(m):
         out.append(geo.box("rib", (1.4, 19, 0.6), (X(px), Y(255), ZB + 14.9), m["tin"], 0.25, 1))
     k = bits.Kit(PATCH)
     cx = (x0 + x1) / 2
-    k.at(cx, y1 - 14, ZB + 0.6).box(62, 9, 10, "socket")
-    k.at(cx, y1 - 9.4, ZB + 4.6).box(58, 0.3, 2.6, "black")
+    k.at(cx, y1 - 14, ZB).box(62, 9, 11, "socket")
+    k.at(cx, y1 - 9.4, ZB + 4).box(57.5, 0.3, 3, "chip")
+    for i in range(22):
+        for z in (3.2, 7.0):
+            k.at(cx + (i - 10.5) * 2.54, y1 - 9.3, ZB + z).box(1.1, 0.3, 1.5, "gold")
     for i in range(22):
         k.at(cx + (i - 10.5) * 2.54, Y(425), ZB).wire([(0, 9, 5), (0, 2, 5), (0, 0, -0.2)], 0.35)
     return [*out, k.make("bits_cart", m["bits"])]
@@ -405,11 +407,11 @@ def c64_open(a, arts):
     dins = [o for o in c["rear"] if o not in jack]
     for g in (lid, base, c["side"], jack, dins):
         cbm.swatch(g, arts["swatch"], m["flat"])
-    for x in (2, -27.5):  # bodies behind the two round sockets
-        dins.append(geo.box("dinbody", (19.6, 14.4, 20.5), (x, c64.REAR - 13.4, ZB), m["socket"], 0.8, 1))
+    for x in (2.5, -28.7):  # bodies behind the two round sockets
+        dins.append(geo.box("dinbody", (19, 15, 19), (x, c64.REAR - 16.4, ZB - 5.4), m["socket"], 0.8, 1))
     side = c["side"]
     x = c64.W / 2
-    for y, w in ((4, 15), (36, 15), (57.5, 10), (75.5, 15.5)):
+    for y, w in ((1.8, 15), (32.5, 15), (54.3, 10), (72.0, 15.5)):
         side.append(geo.box("body", (14, w, 11), (x - 13.4, y, ZB), m["socket"], 0.6, 1))
     for g in (dins, side):
         cbm.swatch(g, arts["swatch"], m["flat"])
@@ -430,47 +432,47 @@ def c64_open(a, arts):
     P, up = op.Part, op.move
     back = (0, c64.REAR - 1.5, c64.PART)
     parts = [
-        P("base", "Pohja", "Base", base, ao=(1024, 1024), mates=(), note="Kolme ruuvitornia, tuuletusraot ja porttien aukot."),
-        P("screws_base", "Kotelon ruuvit", "Case screws", [screws], [up(1, (0, 0, -38), (0.4, 1))], note="Kolme ruuvia pohjan etureunassa."),
-        P("panel_lid", "Kansi", "Lid", lid, [op.hinge(2, back, (1, 0, 0), -92), op.hinge(3, back, (1, 0, 0), 92, (0, 0.9)), up(3, (0, 0, 330))],
-          ao=(2048, 1024), mates=("keycaps", "keyboard"), note="Kääntyy auki takareunan kielekkeiden varassa."),
-        P("keyboard", "Näppäimistön runko", "Keyboard frame", keyboard(m, uv, rects), [up(4, (0, 0, -92))], "panel_lid",
-          note="Ruskea piirilevy pohjassa. 66 näppäintä luetaan 8 × 8 -matriisina, RESTORE erikseen."),
-        P("keycaps", "Näppäinhatut", "Keycaps", caps, [up(4, (0, 0, 40), (0.45, 1))], "keyboard", ao=(2048, 1024), mates=("panel_lid", "keyboard"), planar=("key",),
-          note="PETSCII-merkit on painettu hattujen etureunaan."),
-        P("shield", "Suojapahvi", "RF shield", shield(m), [up(5, (0, 0, 48), (0.25, 1))], note="Foliopintainen pahvi emolevyn alla vaimentaa radiohäiriöitä."),
-        P("mainboard", "Emolevy", "Main board", [*board(m, uv, rects), sockets(m, uv)], [up(5, (0, 0, 100), (0, 0.8))], ao=(2048, 1024),
-          note="ASSY 250407, vuosi 1983."),
-        P("vic_shield", "VIC-II:n suojapelti", "VIC-II shield can", vic_shield(m), [up(6, (0, 0, 72))], "mainboard",
-          note="Peittää näyttöpiirin ja kellopiirit ja johtaa lämpöä."),
-        P("rf_modulator", "RF-modulaattori", "RF modulator", modulator(m, jack), [up(6, (0, 0, 72), (0.15, 1))], "mainboard",
-          note="Tekee kuvasta ja äänestä television antennisignaalin."),
-        P("connector_cartridge", "Moduuliportti", "Cartridge port", cartridge(m), [up(8, (0, 0, 72))], "mainboard",
-          note="44-napainen laajennusportti pelimoduuleille."),
-        P("connector_side", "Peliohjainportit ja virta", "Joystick ports and power", side, [up(8, (52, 0, 0))], "mainboard",
-          note="Kaksi ohjainporttia, virtakytkin ja virtaliitin."),
-        P("connector_rear", "Sarja- ja AV-liitin", "Serial and A/V sockets", dins, [up(8, (0, 46, 0))], "mainboard",
-          note="Levyasema kytketään sarjaväylään, näyttö AV-liittimeen."),
-        P("cable_keyboard", "Näppäimistön johto", "Keyboard cable", [plug], [up(3, (0, 0, 222))]),
-        P("cable_led", "Merkkivalon johto", "Power lamp cable", [plug2], [up(3, (0, 0, 318))]),
+        P("base", "Base", base, ao=(1024, 1024), mates=(), note="Three screw posts, the cooling slots and the openings for the ports."),
+        P("screws_base", "Case screws", [screws], [up(1, (0, 0, -38), (0.4, 1))], note="Three screws along the front edge of the base."),
+        P("panel_lid", "Lid", lid, [op.hinge(2, back, (1, 0, 0), -92), op.hinge(3, back, (1, 0, 0), 92, (0, 0.9)), up(3, (0, 0, 330))],
+          ao=(2048, 1024), mates=("keycaps", "keyboard"), note="Hinges on tabs along the rear edge."),
+        P("keyboard", "Keyboard frame", keyboard(m, uv, rects), [up(4, (0, 0, -92))], "panel_lid",
+          note="Brown circuit board underneath. The keys are read as an 8 × 8 matrix, RESTORE on a line of its own."),
+        P("keycaps", "Keycaps", caps, [up(4, (0, 0, 40), (0.45, 1))], "keyboard", ao=(2048, 1024), mates=("panel_lid", "keyboard"), planar=("key",),
+          note="PETSCII graphics are printed on the front of the caps."),
+        P("shield", "RF shield", shield(m), [up(5, (0, 0, 48), (0.25, 1))], note="Foil-faced card under the main board that keeps radio noise in."),
+        P("mainboard", "Main board", [*board(m, uv, rects), sockets(m, uv)], [up(5, (0, 0, 100), (0, 0.8))], ao=(2048, 1024),
+          note="ASSY 250407, from 1983."),
+        P("vic_shield", "VIC-II shield can", vic_shield(m), [up(6, (0, 0, 72))], "mainboard",
+          note="Covers the video chip and the clock circuit and carries heat away."),
+        P("rf_modulator", "RF modulator", modulator(m, jack), [up(6, (0, 0, 72), (0.15, 1))], "mainboard",
+          note="Turns picture and sound into a TV aerial signal."),
+        P("connector_cartridge", "Cartridge port", cartridge(m), [up(8, (0, 0, 72))], "mainboard",
+          note="44-contact expansion port for game cartridges."),
+        P("connector_side", "Joystick ports and power", side, [up(8, (52, 0, 0))], "mainboard",
+          note="Two control ports, the power switch and the power socket."),
+        P("connector_rear", "Serial and A/V sockets", dins, [up(8, (0, 46, 0))], "mainboard",
+          note="The disk drive plugs into the serial bus, the monitor into the A/V socket."),
+        P("cable_keyboard", "Keyboard cable", [plug], [up(3, (0, 0, 222))]),
+        P("cable_led", "Power lamp cable", [plug2], [up(3, (0, 0, 318))]),
     ]  # fmt: skip
     names = {
-        "ic_cpu": ("Suoritin 6510", "6510 CPU", 44, "Noin 1 MHz:n 8-bittinen suoritin, 6502:n sukua."),
-        "ic_vic2": ("Näyttöpiiri VIC-II 6569", "6569 VIC-II", 34, "Piirtää kuvan: 16 väriä ja kahdeksan spriteä."),
-        "ic_sid": ("Äänipiiri SID 6581", "6581 SID", 44, "Kolme ääntä ja säädettävä suodin."),
-        "ic_cia1": ("CIA 1 6526", "6526 CIA 1", 30, "Lukee näppäimistön ja peliohjaimet."),
-        "ic_cia2": ("CIA 2 6526", "6526 CIA 2", 42, "Hoitaa sarjaväylän ja käyttäjäportin."),
-        "ic_basic": ("BASIC-ROM", "BASIC ROM", 30, "BASIC V2 -tulkki, 8 kt."),
-        "ic_kernal": ("KERNAL-ROM", "KERNAL ROM", 38, "Käyttöjärjestelmä, 8 kt."),
-        "ic_chargen": ("Merkistö-ROM", "Character ROM", 30, "Ruudun merkkien kuvat, 4 kt."),
-        "ic_pla": ("PLA", "PLA", 34, "Valitsee, mikä muistipiiri vastaa mihinkin osoitteeseen."),
-        "ram": ("Muisti 64 kt", "64 KB RAM", 24, "Kahdeksan 64 kilobitin piiriä."),
-        "ram_color": ("Värimuisti", "Color RAM", 30, "1 024 neljän bitin paikkaa merkkien väreille."),
-        "ic_logic": ("Apulogiikka", "Support logic", 14, "Osoitteiden, ohjainten ja kellon apupiirit."),
+        "ic_cpu": ("6510 CPU", 44, "8-bit processor at about 1 MHz, a relative of the 6502."),
+        "ic_vic2": ("6569 VIC-II", 34, "Draws the picture: 16 colours and eight sprites."),
+        "ic_sid": ("6581 SID", 44, "Three voices and an adjustable filter."),
+        "ic_cia1": ("6526 CIA 1", 30, "Reads the keyboard and the joysticks."),
+        "ic_cia2": ("6526 CIA 2", 42, "Runs the serial bus and the user port."),
+        "ic_basic": ("BASIC ROM", 30, "The BASIC V2 interpreter, 8 KB."),
+        "ic_kernal": ("KERNAL ROM", 38, "The operating system, 8 KB."),
+        "ic_chargen": ("Character ROM", 30, "Shapes of the characters on screen, 4 KB."),
+        "ic_pla": ("PLA", 34, "Decides which memory chip answers to each address."),
+        "ram": ("64 KB RAM", 24, "Eight chips of 64 kilobits."),
+        "ram_color": ("Colour RAM", 30, "1,024 four-bit cells for character colours."),
+        "ic_logic": ("Support logic", 14, "Helper chips for addresses, joysticks and the clock."),
     }
-    for n, (fi, en, dz, note) in names.items():
+    for n, (en, dz, note) in names.items():
         parts.append(
-            P(n, fi, en, ic[n], [up(7, (0, 0, dz), (0, 0.8) if dz > 30 else (0.2, 1))], "mainboard", note=note)
+            P(n, en, ic[n], [up(7, (0, 0, dz), (0, 0.8) if dz > 30 else (0.2, 1))], "mainboard", note=note)
         )
     rainbow = [
         "#3a2a20",
