@@ -1,0 +1,275 @@
+"""Geometry kit for the HQ hero machines. Units are MILLIMETRES, front is -Y,
++Z is up; `finish()` in pipeline.py converts to metres on export.
+
+The rule that makes these read as real plastic: a machine is a set of separate
+mouldings with real gaps between them, and every visible edge has a radius.
+Prefer `loft` (clean quads, exact profile) over booleans; use `cut` only for
+holes in otherwise plain slabs.
+"""
+
+import math
+
+try:
+    import bmesh
+    import bpy
+    from mathutils import Matrix, Vector
+except ImportError:  # the repo's Python gate parses this without Blender
+    bmesh = bpy = Matrix = Vector = None
+
+SMOOTH = math.radians(32)
+
+
+def _link(name, bm, mat):
+    me = bpy.data.meshes.new(name)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(ob)
+    if mat:
+        me.materials.append(mat)
+    shade(ob)
+    return ob
+
+
+def shade(ob, angle=SMOOTH):
+    for p in ob.data.polygons:
+        p.use_smooth = True
+    ob.data.use_auto_smooth = True
+    ob.data.auto_smooth_angle = angle
+
+
+def rrect(w, h, r, seg=5, cx=0.0, cy=0.0):
+    """Rounded rectangle, CCW, 4*(seg+1) points. `r` may be 4 radii: BR TR TL BL."""
+    rs = r if isinstance(r, (list, tuple)) else (r,) * 4
+    out = []
+    corners = ((1, -1, -90), (1, 1, 0), (-1, 1, 90), (-1, -1, 180))
+    for (sx, sy, a0), rad in zip(corners, rs, strict=True):
+        rad = max(rad, 0.01)
+        ox, oy = cx + sx * (w / 2 - rad), cy + sy * (h / 2 - rad)
+        for i in range(seg + 1):
+            a = math.radians(a0 + 90 * i / seg)
+            out.append((ox + rad * math.cos(a), oy + rad * math.sin(a)))
+    return out
+
+
+def xz(pts, y):
+    """2D points -> loop in the front plane at depth y."""
+    return [Vector((x, y, z)) for x, z in pts]
+
+
+def xy(pts, z):
+    """2D points -> loop in plan at height z (z may be a function of x, y)."""
+    return [Vector((x, y, z(x, y) if callable(z) else z)) for x, y in pts]
+
+
+def yz(pts, x):
+    return [Vector((x, y, z)) for y, z in pts]
+
+
+def loft(name, loops, mat, cap0=True, cap1=True, closed=False):
+    """Skin equal-length closed loops. The workhorse: bezels, shells, keycaps."""
+    bm = bmesh.new()
+    vs = [[bm.verts.new(p) for p in lp] for lp in loops]
+    n = len(loops[0])
+    pairs = list(zip(vs, vs[1:], strict=False))
+    if closed:
+        pairs.append((vs[-1], vs[0]))
+    for a, b in pairs:
+        for i in range(n):
+            j = (i + 1) % n
+            bm.faces.new((a[i], a[j], b[j], b[i]))
+    if cap0 and not closed:
+        bm.faces.new(vs[0])
+    if cap1 and not closed:
+        bm.faces.new(vs[-1])
+    return _link(name, bm, mat)
+
+
+def edge_arc(r, seg=4):
+    """(inset, advance) pairs that round an edge: 0,0 is the face, r,r the side."""
+    return [
+        (r * (1 - math.sin(math.pi / 2 * i / seg)), r * (1 - math.cos(math.pi / 2 * i / seg))) for i in range(seg + 1)
+    ]
+
+
+def box(name, size, at, mat, r=1.0, seg=3):
+    """Rounded box; `at` is the centre of its base."""
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.scale(bm, vec=size, verts=bm.verts)
+    bmesh.ops.translate(bm, vec=(at[0], at[1], at[2] + size[2] / 2), verts=bm.verts)
+    if r > 0:
+        r = min(r, min(size) * 0.49)
+        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=r, segments=seg, profile=0.5, affect="EDGES")
+    return _link(name, bm, mat)
+
+
+def prism(name, pts, axis, a, b, mat, r=0.0, seg=3):
+    """Extrude a 2D polygon from a to b along axis 'x' (pts=y,z), 'y' (x,z), 'z' (x,y)."""
+    place = {"x": yz, "y": xz, "z": xy}[axis]
+    ob = loft(name, [place(pts, a), place(pts, b)], mat)
+    if r > 0:
+        bevel(ob, r, seg)
+    return ob
+
+
+def cylinder(name, rad, a, b, axis, mat, at=(0, 0), n=24, r=0.0):
+    pts = [(at[0] + rad * math.cos(2 * math.pi * i / n), at[1] + rad * math.sin(2 * math.pi * i / n)) for i in range(n)]
+    return prism(name, pts, axis, a, b, mat, r, 2)
+
+
+def apply_mods(ob):
+    bpy.context.view_layer.update()
+    dep = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(ob.evaluated_get(dep))
+    old = ob.data
+    ob.modifiers.clear()
+    ob.data = me
+    bpy.data.meshes.remove(old)
+
+
+def bevel(ob, r, seg=3, angle=30):
+    m = ob.modifiers.new("b", "BEVEL")
+    m.width, m.segments = r, seg
+    m.limit_method, m.angle_limit = "ANGLE", math.radians(angle)
+    m.miter_outer = "MITER_ARC"
+    m.harden_normals = False
+    apply_mods(ob)
+    shade(ob)
+
+
+def cut(ob, cutters, inner=None):
+    """Boolean-subtract cutters (consumed). `inner` is the material of the cavity.
+    Cutters must not touch each other: call once per cutter when they do."""
+    if inner and inner.name not in ob.data.materials:
+        ob.data.materials.append(inner)
+    tool = join(cutters, "cutter") if len(cutters) > 1 else cutters[0]
+    if inner:
+        tool.data.materials.clear()
+        for mat in ob.data.materials:  # INDEX transfer: same slots on both sides
+            tool.data.materials.append(mat)
+        slot = ob.data.materials.find(inner.name)
+        for p in tool.data.polygons:
+            p.material_index = slot
+    m = ob.modifiers.new("c", "BOOLEAN")
+    m.object, m.operation, m.solver = tool, "DIFFERENCE", "EXACT"
+    apply_mods(ob)
+    bpy.data.objects.remove(tool)
+    shade(ob)
+
+
+def join(obs, name):
+    """Merge objects, keeping materials and all UV layers."""
+    obs = [o for o in obs if o]
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in obs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = obs[0]
+    bpy.ops.object.join()
+    obs[0].name = name
+    return obs[0]
+
+
+def move(ob, loc=(0, 0, 0), rot=(0, 0, 0), about=(0, 0, 0)):
+    """Rotate (degrees, XYZ) about a point, then translate; bakes into the mesh."""
+    m = Matrix.Translation(Vector(loc) + Vector(about))
+    for ax, deg in zip("XYZ", rot, strict=True):
+        if deg:
+            m = m @ Matrix.Rotation(math.radians(deg), 4, ax)
+    ob.data.transform(m @ Matrix.Translation(-Vector(about)))
+    return ob
+
+
+def tube(name, pts, rad, mat, n=8, per=6):
+    """Cable: Catmull-Rom through pts, ring of n."""
+    p = [Vector(q) for q in pts]
+    p = [p[0] * 2 - p[1], *p, p[-1] * 2 - p[-2]]
+    path = []
+    for i in range(1, len(p) - 2):
+        a, b, c, d = p[i - 1 : i + 3]
+        for s in range(per):
+            t = s / per
+            path.append(
+                0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t**3)
+            )
+    path.append(p[-2])
+    loops = []
+    side = None
+    for i, q in enumerate(path):
+        d = (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized()
+        if side is None:
+            side = d.cross(Vector((0, 0, 1)))
+            if side.length < 1e-3:
+                side = Vector((1, 0, 0))
+        side = (side - d * side.dot(d)).normalized()
+        up = side.cross(d)
+        loops.append(
+            [
+                q + side * rad * math.cos(2 * math.pi * k / n) + up * rad * math.sin(2 * math.pi * k / n)
+                for k in range(n)
+            ]
+        )
+    return loft(name, loops, mat)
+
+
+def decal(name, w, h, centre, right, up, mat, rect):
+    """Printed marking: a quad `rect`=(u0,v0,u1,v1) of the decal atlas."""
+    c, r, u = Vector(centre), Vector(right).normalized(), Vector(up).normalized()
+    bm = bmesh.new()
+    lay = bm.loops.layers.uv.new("art")
+    vs = [bm.verts.new(c + r * sx * w / 2 + u * sy * h / 2) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    f = bm.faces.new(vs)
+    u0, v0, u1, v1 = rect
+    for lp, uv in zip(f.loops, ((u0, v0), (u1, v0), (u1, v1), (u0, v1)), strict=True):
+        lp[lay].uv = uv
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(ob)
+    me.materials.append(mat)
+    return ob
+
+
+def weigh(ob):
+    """Face-area weighted normals: big flats stay flat, only the radii shade."""
+    m = ob.modifiers.new("w", "WEIGHTED_NORMAL")
+    m.keep_sharp, m.weight = True, 100
+    apply_mods(ob)
+
+
+def crt_glass(w, h, bulge, y, cz, raster, screen_mat, edge_mat, n=20):
+    """Curved tube face as [screen, border]. `screen` holds exactly the picture (the
+    raster), with 0..1 UVs; the border is the unlit glass every real tube shows."""
+    rw, rh = raster
+    xs = [-w / 2, *(-rw / 2 + rw * i / n for i in range(n + 1)), w / 2]
+    zs = [-h / 2, *(-rh / 2 + rh * i / n for i in range(n + 1)), h / 2]
+
+    def at(x, z):
+        k = 1 - (4 * x * x + 4 * z * z) / (w * w + h * h)
+        return (x, y - bulge * k, cz + z)
+
+    out = []
+    for name, mat, inner in (("screen", screen_mat, True), ("tube_edge", edge_mat, False)):
+        bm = bmesh.new()
+        lay = bm.loops.layers.uv.new("art")
+        grid = [[bm.verts.new(at(x, z)) for x in xs] for z in zs]
+        for j in range(n + 2):
+            for i in range(n + 2):
+                if (1 <= i <= n and 1 <= j <= n) != inner:
+                    continue
+                f = bm.faces.new((grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]))
+                f.smooth = True
+                for lp in f.loops:
+                    c = lp.vert.co
+                    lp[lay].uv = (c.x / rw + 0.5, (c.z - cz) / rh + 0.5)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+        me = bpy.data.meshes.new(name)
+        bm.to_mesh(me)
+        bm.free()
+        ob = bpy.data.objects.new(name, me)
+        bpy.context.collection.objects.link(ob)
+        me.materials.append(mat)
+        out.append(ob)
+    return out

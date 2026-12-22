@@ -1,0 +1,291 @@
+"""Materials, UVs, AO bake, LOD bake and GLB export for the HQ hero machines."""
+
+import math
+import os
+
+try:
+    import bpy
+    from mathutils import Vector
+except ImportError:
+    bpy = Vector = None
+
+GRAIN_MM = 60.0  # one grain tile covers this much plastic
+
+
+def reset():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene
+    sc.render.engine = "CYCLES"
+    sc.cycles.device = "CPU"
+    sc.render.threads_mode = "FIXED"
+    sc.render.threads = 6
+    sc.cycles.use_denoising = False  # this build has no OIDN; leaving it on bakes black
+
+
+def srgb(hexa):
+    c = [int(hexa[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c) + (1.0,)
+
+
+def image(path, data=False):
+    im = bpy.data.images.load(path, check_existing=True)
+    if data:
+        im.colorspace_settings.name = "Non-Color"
+    return im
+
+
+def material(name, color, rough=0.6, metal=0.0, tex=None, grain=None, normal=0.35, blend=False):
+    """PBR material. `tex` samples UV 'art' and multiplies `color`; `grain` is the
+    art dir holding grain_n/grain_r, sampled in millimetre-true UV 'grain'."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    p = nt.nodes["Principled BSDF"]
+    p.inputs["Base Color"].default_value = srgb(color)
+    p.inputs["Roughness"].default_value = rough
+    p.inputs["Metallic"].default_value = metal
+    m["hq"] = {"rough": rough}
+
+    def node(kind, **kw):
+        n = nt.nodes.new(kind)
+        for k, v in kw.items():
+            setattr(n, k, v)
+        return n
+
+    def tex_node(path, layer, data):
+        t = node("ShaderNodeTexImage", image=image(path, data))
+        nt.links.new(node("ShaderNodeUVMap", uv_map=layer).outputs[0], t.inputs[0])
+        return t
+
+    if tex:
+        t = tex_node(tex, "art", False)
+        mix = node("ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY")
+        mix.inputs["Factor"].default_value = 1.0
+        nt.links.new(t.outputs["Color"], mix.inputs["A"])
+        mix.inputs["B"].default_value = srgb(color)
+        nt.links.new(mix.outputs["Result"], p.inputs["Base Color"])
+        if blend:
+            nt.links.new(t.outputs["Alpha"], p.inputs["Alpha"])
+            m.blend_method = "BLEND"
+    if grain:
+        n = node("ShaderNodeNormalMap", uv_map="grain")
+        n.inputs["Strength"].default_value = normal
+        nt.links.new(tex_node(f"{grain}/grain_n.png", "grain", True).outputs[0], n.inputs["Color"])
+        nt.links.new(n.outputs[0], p.inputs["Normal"])
+        sep = node("ShaderNodeSeparateColor")
+        nt.links.new(tex_node(f"{grain}/grain_r.png", "grain", True).outputs[0], sep.inputs["Color"])
+        mul = node("ShaderNodeMath", operation="MULTIPLY")
+        mul.inputs[1].default_value = min(1.0, rough * 2)  # mottle is centred on 0.5
+        nt.links.new(sep.outputs["Green"], mul.inputs[0])
+        nt.links.new(mul.outputs[0], p.inputs["Roughness"])
+    return m
+
+
+def layer(me, name):
+    return me.uv_layers.get(name) or me.uv_layers.new(name=name)
+
+
+def grain_uv(ob):
+    """Box projection at true scale, so the moulded texture is the same size everywhere."""
+    me = ob.data
+    lay = layer(me, "grain")
+    for p in me.polygons:
+        n = [abs(c) for c in p.normal]
+        ax = n.index(max(n))
+        a, b = ((1, 2), (0, 2), (0, 1))[ax]
+        for li in p.loop_indices:
+            co = me.vertices[me.loops[li].vertex_index].co
+            lay.data[li].uv = (co[a] / GRAIN_MM, co[b] / GRAIN_MM)
+
+
+def order_layers(ob, names=("grain", "ao", "art")):
+    """glTF TEXCOORD index is layer order, and join() needs matching layers."""
+    me = ob.data
+    keep = {}
+    for n in names:
+        lay = me.uv_layers.get(n)
+        buf = [0.0] * (2 * len(me.loops))
+        if lay:
+            lay.data.foreach_get("uv", buf)
+        keep[n] = buf
+    while me.uv_layers:
+        me.uv_layers.remove(me.uv_layers[0])
+    for n in names:
+        me.uv_layers.new(name=n)
+    for n in names:
+        me.uv_layers[n].data.foreach_set("uv", keep[n])
+
+
+def tris(ob):
+    ob.data.calc_loop_triangles()
+    return len(ob.data.loop_triangles)
+
+
+def ao_unwrap(ob, margin=0.004, planar=()):
+    """Smart-project UVs for the AO map. Faces whose material is in `planar` (keycaps:
+    thousands of slivers) take a straight-down projection in the upper two thirds."""
+    me = ob.data
+    me.uv_layers.active = me.uv_layers["ao"]
+    bpy.ops.object.select_all(action="DESELECT")
+    ob.select_set(True)
+    bpy.context.view_layer.objects.active = ob
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=margin)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    if not planar:
+        return
+    lay = me.uv_layers["ao"].data
+    top = [p for p in me.polygons if me.materials[p.material_index].name in planar]
+    ids = {p.index for p in top}
+    co = [me.vertices[v].co for p in top for v in p.vertices]
+    x0, x1 = min(c.x for c in co) - 1, max(c.x for c in co) + 1
+    y0, y1 = min(c.y for c in co) - 1, max(c.y for c in co) + 1
+    for p in me.polygons:
+        for li in p.loop_indices:
+            if p.index in ids:
+                c = me.vertices[me.loops[li].vertex_index].co
+                lay[li].uv = ((c.x - x0) / (x1 - x0), 0.35 + 0.65 * (c.y - y0) / (y1 - y0))
+            else:
+                lay[li].uv.y *= 0.34
+
+
+def _bake_target(ob, img):
+    """Point every material of `ob` at `img` for baking; returns an undo."""
+    added = []
+    for m in ob.data.materials:
+        n = m.node_tree.nodes.new("ShaderNodeTexImage")
+        n.image = img
+        m.node_tree.nodes.active = n
+        added.append((m, n))
+    return lambda: [m.node_tree.nodes.remove(n) for m, n in added]
+
+
+def soften(img, w, h):
+    """3x3 blur (the bake margin is wider) to take the sampling grain out."""
+    import numpy as np
+
+    a = np.array(img.pixels[:], dtype="f4").reshape(h, w, 4)
+    b = sum(np.roll(a, (i, j), (0, 1)) for i in (-1, 0, 1) for j in (-1, 0, 1)) / 9
+    b[..., :3] = b[..., :3] ** 0.85
+    b[..., 3] = 1
+    img.pixels = b.ravel().tolist()
+
+
+def bake_ao(ob, path, size=(1024, 1024), samples=40, distance=90.0):
+    """Contact and cavity darkening for one part, everything else in the scene occludes."""
+    sc = bpy.context.scene
+    if not sc.world:
+        sc.world = bpy.data.worlds.new("w")
+    sc.world.light_settings.distance = distance
+    sc.cycles.samples = samples
+    ob.data.uv_layers.active = ob.data.uv_layers["ao"]
+    img = bpy.data.images.new(ob.name + "_ao", *size)
+    img.colorspace_settings.name = "Non-Color"
+    undo = _bake_target(ob, img)
+    bpy.ops.object.select_all(action="DESELECT")
+    ob.select_set(True)
+    bpy.context.view_layer.objects.active = ob
+    bpy.ops.object.bake(type="AO", margin=6, uv_layer="ao")
+    undo()
+    soften(img, *size)
+    img.filepath_raw, img.file_format = path, "PNG"
+    img.save()
+    return img
+
+
+def _occlusion_group():
+    g = bpy.data.node_groups.get("glTF Material Output")
+    if not g:
+        g = bpy.data.node_groups.new("glTF Material Output", "ShaderNodeTree")
+        g.interface.new_socket("Occlusion", in_out="INPUT", socket_type="NodeSocketFloat")
+    return g
+
+
+def attach_ao(ob, img):
+    """Give `ob` its own copies of its materials, wired to its AO map."""
+    for slot in ob.material_slots:
+        m = slot.material.copy()
+        m.name = f"{ob.name}.{slot.material.name.split('.')[-1]}"
+        slot.material = m
+        if m.blend_method == "BLEND" or m.get("noao"):
+            continue
+        nt = m.node_tree
+        uv = nt.nodes.new("ShaderNodeUVMap")
+        uv.uv_map = "ao"
+        t = nt.nodes.new("ShaderNodeTexImage")
+        t.image = img
+        sep = nt.nodes.new("ShaderNodeSeparateColor")
+        out = nt.nodes.new("ShaderNodeGroup")
+        out.node_tree = _occlusion_group()
+        nt.links.new(uv.outputs[0], t.inputs[0])
+        nt.links.new(t.outputs[0], sep.inputs[0])
+        nt.links.new(sep.outputs["Red"], out.inputs["Occlusion"])
+
+
+def export(obs, path):
+    root = bpy.data.objects.new("machine", None)
+    bpy.context.collection.objects.link(root)
+    root.scale = (0.001,) * 3
+    for o in obs:
+        o.parent = root
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in [root, *obs]:
+        o.select_set(True)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    bpy.ops.export_scene.gltf(
+        filepath=path, export_format="GLB", use_selection=True, export_apply=True,
+        export_yup=True, export_animations=False, export_skins=False, export_morph=False,
+        export_lights=False, export_cameras=False, export_image_format="AUTO",
+    )  # fmt: skip
+
+
+def bake_far(highs, far, art_dir, size=1024):
+    """Bake the finished machine's colour (x AO) onto its silhouette mesh, 1 material."""
+    from pathlib import Path
+
+    sc = bpy.context.scene
+    order_layers(far, ("ao",))
+    ao_unwrap(far, 0.006)
+    sc.render.bake.use_selected_to_active = True
+    sc.render.bake.cage_extrusion = 14
+    sc.render.bake.max_ray_distance = 40
+    maps = {}
+    m = bpy.data.materials.new("far")
+    m.use_nodes = True
+    far.data.materials.clear()
+    far.data.materials.append(m)
+    for p in far.data.polygons:
+        p.material_index = 0
+    for kind, samples in (("DIFFUSE", 1), ("AO", 24)):
+        img = bpy.data.images.new("far_" + kind, size, size)
+        undo = _bake_target(far, img)
+        sc.cycles.samples = samples
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in highs:
+            o.select_set(True)
+        far.select_set(True)
+        bpy.context.view_layer.objects.active = far
+        kw = {"pass_filter": {"COLOR"}} if kind == "DIFFUSE" else {}
+        bpy.ops.object.bake(type=kind, margin=4, uv_layer="ao", **kw)
+        undo()
+        img.filepath_raw = str(Path(art_dir) / f"far_{kind}.png")
+        img.file_format = "PNG"
+        img.save()
+        maps[kind] = img
+    sc.render.bake.use_selected_to_active = False
+    import numpy as np
+
+    px = {k: np.array(v.pixels[:]).reshape(-1, 4) for k, v in maps.items()}
+    out = px["DIFFUSE"].copy()
+    out[:, :3] *= 0.35 + 0.65 * px["AO"][:, :3]
+    img = bpy.data.images.new("far_color", size, size)
+    img.pixels = out.ravel().tolist()
+    img.filepath_raw, img.file_format = str(Path(art_dir) / "far_color.png"), "PNG"
+    img.save()
+    p = m.node_tree.nodes["Principled BSDF"]
+    p.inputs["Roughness"].default_value = 0.6
+    t = m.node_tree.nodes.new("ShaderNodeTexImage")
+    t.image = img
+    m.node_tree.links.new(t.outputs[0], p.inputs["Base Color"])
+    return far

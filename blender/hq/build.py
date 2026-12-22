@@ -1,0 +1,94 @@
+"""Build one HQ machine: blender -b --python blender/hq/build.py -- <machine> <outdir>
+
+Writes <outdir>/<machine>.near.glb and .far.glb (uncompressed; run
+scripts/dev/hq-pack.mjs on them). See docs/lab/HQ-MODELS.md for the method.
+
+Pillow's FreeType clashes with Blender's, so artwork is drawn by the system
+Python first: this file re-runs itself there as `build.py --art <machine> <dir>`.
+"""
+
+import importlib
+import json
+import os
+import subprocess
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import art
+import geo
+import pipeline as pl
+
+try:
+    import bpy
+except ImportError:
+    bpy = None
+
+# machine -> (module, function returning a Set)
+MACHINES = {"ss5": ("machines", "ss5")}
+
+
+def art_stage(name, a):
+    art.grain(a)
+    mod, fn = MACHINES[name]
+    made = getattr(importlib.import_module(mod), fn + "_art")(a)
+    with open(f"{a}/art.json", "w") as f:
+        json.dump(made, f)
+
+
+def main():
+    name, out = sys.argv[sys.argv.index("--") + 1 :][:2]
+    quick = "--quick" in sys.argv  # skip AO/far for shape checks
+    os.makedirs(f"{out}/{name}-art", exist_ok=True)
+    a = os.path.abspath(f"{out}/{name}-art")
+    t0 = time.time()
+    subprocess.run(["python3", os.path.abspath(__file__), "--art", name, a], check=True)
+    with open(f"{a}/art.json") as f:
+        arts = json.load(f)
+    pl.reset()
+    mod, fn = MACHINES[name]
+    kit = getattr(importlib.import_module(mod), fn)(a, arts)
+    print(f"[hq] modelled {time.time() - t0:.1f}s", flush=True)
+    groups = []
+    for gname, parts in kit["groups"].items():
+        for p in parts:
+            if len(p.data.polygons) > 1 and not p.name.startswith("caps"):
+                geo.weigh(p)
+            pl.grain_uv(p)
+            pl.order_layers(p)
+        groups.append(geo.join(parts, gname))
+    glass = kit["glass"]
+    pl.order_layers(glass, ("art",))  # its picture UV must be TEXCOORD_0
+    floor = geo.box("floor", (4000, 4000, 2), (0, 0, -2.2), None, 0)
+    if not quick:
+        for ob in groups:
+            if ob.name in kit.get("noao", ()):
+                continue
+            pl.ao_unwrap(ob, planar=kit.get("planar", {}).get(ob.name, ()))
+            draft = int(os.environ.get("HQ_DRAFT", "1"))
+            size = [n // draft for n in kit.get("ao_size", {}).get(ob.name, (1024, 1024))]
+            img = pl.bake_ao(ob, f"{a}/{ob.name}_ao.png", size)
+            pl.attach_ao(ob, img)
+            print(f"[hq] ao {ob.name} {time.time() - t0:.1f}s", flush=True)
+    count = {o.name: pl.tris(o) for o in [*groups, glass]}
+    print("[hq] tris", json.dumps(count), sum(count.values()))
+    bpy.data.objects.remove(floor)
+    far = None
+    if not quick:
+        far = geo.join(kit["far"](), "far")
+        pl.bake_far([*groups, glass], far, a)
+        print(f"[hq] far {pl.tris(far)} tris {time.time() - t0:.1f}s", flush=True)
+    pl.export([*groups, glass], f"{out}/{name}.near.glb")
+    if far:
+        bpy.data.objects.remove(bpy.data.objects["machine"])
+        for o in groups:
+            bpy.data.objects.remove(o)
+        pl.export([far, glass], f"{out}/{name}.far.glb")
+    print(f"[hq] done {time.time() - t0:.1f}s", flush=True)
+
+
+if "--art" in sys.argv:
+    art_stage(*sys.argv[sys.argv.index("--art") + 1 :][:2])
+elif bpy:
+    main()
