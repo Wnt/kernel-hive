@@ -116,7 +116,7 @@ class Kit:
         for i, p in enumerate(pts):
             d = Vector(pts[min(i + 1, len(pts) - 1)]) - Vector(pts[max(i - 1, 0)])
             s = d.cross(Vector((0.31, 0.52, 0.79))).normalized()
-            u = s.cross(d).normalized()
+            u = d.cross(s).normalized()  # this way round the faces look outwards
             rings.append(
                 self._add(
                     [

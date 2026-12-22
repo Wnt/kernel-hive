@@ -5,6 +5,7 @@ import math
 
 import geo
 import ports as pt
+from geo import Vector
 from machines.m477_case import YB, X, block, cuts, sign
 
 NET = (-187.9, 218.0)
@@ -22,11 +23,12 @@ def cut_shell(shell, m):
     """Openings of the rear corners, cut through the wall; returns the parts that sit behind them."""
     out = []
     for z0, z1, holes, blind in VENTS:
-        geo.cut(shell, [block(x - 1.0, x + 1.0, YB - 6, YB + 3, z0, z1) for x in holes])
+        geo.cut(shell, [block(x - 1.0, x + 1.0, YB - 6, YB + 3, z0, z1) for x in holes], m["black"])
         geo.cut(shell, [block(x - 0.5, x + 0.5, YB - 0.9, YB + 3, z0, z1) for x in blind])
-        out.append(block(min(holes) - 4, max(holes) + 4, YB - 6.5, YB - 6, z0 - 3, z1 + 3, m["black"], 0, "fill_vent"))
+        out.append(block(min(holes) - 4, max(holes) + 4, YB - 3.1, YB - 2.6, z0 - 3, z1 + 3, m["black"], 0, "fill_vent"))
     x, z = INLET
-    cuts(shell, block(x - 10.2, x + 10.2, YB - 6, YB + 3, z - 14.2, z + 14.2))
+    edge = pt.iec_outline(28.9, 20.9, 5.6)
+    cuts(shell, geo.move(geo.loft("c", [geo.xz(edge, -6), geo.xz(edge, 3)], None), (x, YB, z), (0, 90, 0)))
     cuts(shell, block(-230, -176.2, YB - 26, YB + 3, 197, 276), block(-230, -156, YB - 26, YB + 3, 299, 327.4))
     return out
 
@@ -121,19 +123,87 @@ def inlet(m):
 # --- leads -----------------------------------------------------------------
 
 
+def lead(name, pts, rad, mat, n=10, turn=5.5, longest=45.0):
+    """As in sam_psu.py. Cable through pts without pinches: a centripetal Catmull-Rom curve, cut anew where it has turned `turn` degrees or
+    run `longest` mm, and a ring of n carried along it without twist."""
+    p = [Vector(q) for q in pts]
+    p = [p[0] * 2 - p[1], *p, p[-1] * 2 - p[-2]]
+    fine = []
+    for a, b, c, d in zip(p, p[1:], p[2:], p[3:], strict=False):
+        t = [0.0]
+        for u, v in ((a, b), (b, c), (c, d)):
+            t.append(t[-1] + math.sqrt((v - u).length))
+        for i in range(40):
+            s = t[1] + (t[2] - t[1]) * i / 40
+            k = [q + (r - q) * ((s - t[j]) / (t[j + 1] - t[j])) for j, (q, r) in enumerate(((a, b), (b, c), (c, d)))]
+            k = [k[j] + (k[j + 1] - k[j]) * ((s - t[j]) / (t[j + 2] - t[j])) for j in (0, 1)]
+            fine.append(k[0] + (k[1] - k[0]) * ((s - t[1]) / (t[2] - t[1])))
+    fine.append(p[-2])
+    way = [(fine[min(i + 1, len(fine) - 1)] - fine[max(i - 1, 0)]).normalized() for i in range(len(fine))]
+    keep, run, bent = [0], 0.0, 0.0
+    for i in range(1, len(fine)):
+        run += (fine[i] - fine[i - 1]).length
+        bent += math.degrees(way[i].angle(way[i - 1], 0.0))
+        if bent >= turn or run >= longest or i == len(fine) - 1:
+            keep.append(i)
+            run = bent = 0.0
+    side = way[0].orthogonal().normalized()
+    loops = []
+    for i in keep:
+        side = (side - way[i] * side.dot(way[i])).normalized()
+        up = way[i].cross(side)
+        loops.append([fine[i] + (side * math.cos(math.tau * j / n) + up * math.sin(math.tau * j / n)) * rad for j in range(n)])
+    ob = geo.loft(name, loops, mat)
+    geo.shade(ob, math.radians(60))
+    return ob
+
+
+def moulded(name, stations, mat, seg=6):
+    """Plug body as ports.grip, with finer corners: (width, height, radius, y) stations."""
+    ob = geo.loft(name, [geo.xz(geo.rrect(w, h, min(r, w * 0.495, h * 0.495), seg), y) for w, h, r, y in stations], mat)
+    geo.shade(ob, math.radians(50))
+    return ob
+
+
+def ribbed(d0, d1, y0, y1, n):
+    """Stations of a round strain relief: soft shallow grooves between n ribs, tapering from d0 to d1."""
+    out, step = [], (y1 - y0) / n
+    for i in range(n):
+        for t, k in ((0.0, 0.92), (0.12, 0.98), (0.24, 1.0), (0.7, 1.0), (0.82, 0.98), (0.94, 0.92)):
+            d = (d0 + (d1 - d0) * (i + t) / n) * k
+            out.append((d, d, d, y0 + (i + t) * step))
+    return out
+
+
+def eased(a, b, n=7):
+    """Stations from a to b on a smooth S."""
+    return [tuple(p + (q - p) * (t * t * (3 - 2 * t) if i < 3 else t) for i, (p, q) in enumerate(zip(a, b, strict=True))) for t in (k / n for k in range(1, n + 1))]
+
+
 def leads(m):
     x, z = INLET
-    out = [geo.move(pt.iec_plug(m, 0, 0, YB + 0.5, mat="cord"), (x, 0, z), (0, 90, 0))]
-    y = YB + 58
-    out.append(geo.tube("mains", [(x, y - 1, z), (x, y + 14, z - 3), (x + 1, y + 34, 34), (x + 6, y + 46, 8), (x + 14, y + 66, 3.6), (x + 22, y + 120, 3.6)], 3.6, m["cord"], 8, 6))
+    y = YB + 0.5
+    s = [(23.5, 16.5, 3, y - 6), (23.5, 16.5, 3, y + 2.6), (24.2, 18.7, 4, y + 3), (25, 19.5, 4.4, y + 3.8), (25, 19.5, 4.6, y + 15)]
+    s += eased(s[-1], (12.6, 12.6, 6.3, y + 38)) + ribbed(11.6, 8.8, y + 38.4, y + 58, 6)
+    out = [geo.move(moulded("iecplug", s, m["cord"]), (x, 0, z), (0, 90, 0))]
+    e = YB + 56
+    r, t = 36.0, math.acos(1 - (z - 3.6) / 72)  # two equal arcs from the inlet's height down to the table
+    way = [(r * math.sin(t * i / 6), z - r * (1 - math.cos(t * i / 6))) for i in range(7)]
+    way += [(2 * r * math.sin(t) - a, z + 3.6 - c) for a, c in way[-2::-1]]
+    way = [(-1.5, z), *way, (way[-1][0] + 40, 3.6), (way[-1][0] + 85, 3.6)]
+    out.append(lead("mains", [(x + a * 0.13, e + a, c) for a, c in way], 3.6, m["cord"], 14))
     # network lead: clear plug with its catch to the viewer's right, short boot
     x, z = NET
     f = IO - 0.9
-    plug = [block(-5.8, 5.8, f - 9, f + 9.5, -3.6, 4.3, m["lead"], 0.4, "rjplug", 1), block(-3.0, 3.0, f - 8, f + 7, -5.9, -4.8, m["lead"], 0.3, "rjcatch", 1)]
-    plug.append(pt.grip("rjboot", [(11.8, 8.2, 1.2, f + 8), (11.8, 8.2, 1.2, f + 13), (9, 7.6, 2.6, f + 17), (7.4, 7.2, 3.4, f + 28)], m["cord"], 0, 0.3))
+    plug = [block(-5.8, 5.8, f - 9, f + 9.5, -3.6, 4.3, m["lead"], 0.4, "rjplug", 2), block(-3.0, 3.0, f - 8, f + 7, -5.9, -4.8, m["lead"], 0.4, "rjcatch", 2)]
+    s = [(11.0, 7.6, 1.6, f + 7.8), (11.8, 8.4, 2.0, f + 8.4), (11.8, 8.4, 2.2, f + 13)]
+    plug.append(moulded("rjboot", s + eased(s[-1], (7.6, 7.6, 3.8, f + 24)) + ribbed(7.6, 6.8, f + 24.3, f + 31, 3), m["cord"]))
     for q in plug:
         geo.move(q, (x, 0, z), (0, 90, 0))
     out += plug
-    y = f + 27
-    out.append(geo.tube("network", [(x, y, z), (x, y + 12, z - 1), (x - 1, y + 38, z - 24), (x - 2, y + 52, 110), (x - 2, y + 56, 30), (x + 2, y + 66, 3.0), (x + 10, y + 100, 2.8), (x + 14, y + 150, 2.8)], 2.8, m["cord"], 8, 6))
+    e = f + 29
+    r, q = 46.0, [math.pi / 2 * i / 6 for i in range(7)]
+    way = [(-1.5, z), *((r * math.sin(a), z - r + r * math.cos(a)) for a in q), (r + 1, 130), (r + 1, 90)]
+    way += [(2 * r + 1 - r * math.cos(a), 2.8 + r - r * math.sin(a)) for a in q] + [(2 * r + 40, 2.8), (2 * r + 80, 2.8)]
+    out.append(lead("network", [(x + max(0.0, a - 40) * 0.12, e + a, c) for a, c in way], 2.8, m["cord"], 14))
     return out

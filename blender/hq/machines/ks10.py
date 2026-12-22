@@ -22,7 +22,7 @@ except ImportError:
     bmesh = bpy = None
 
 CAB = (0, 700, 0)  # the cabinet's own origin (middle of its door's face, on the floor)
-TABLE = (595.0, 1495.0, 700.0, 1410.0, 730.0)  # x from, to, y front, rear, height: clear of the opened end panel
+TABLE = (595.0, 1495.0, 650.0, 1410.0, 730.0)  # x from, to, y front, rear, height: clear of the opened end panel
 SPOT = ((TABLE[0] + TABLE[1]) / 2, 1105.0, TABLE[4])  # where the VT100's own origin stands on it
 COMM = (186, 259.5, 128.5)  # face of the VT100's COMM. connector from that origin
 
@@ -92,7 +92,8 @@ def cabinet(a, arts):
     k = m["dark"]
     cab += [geo.box("fill_front", (640, 188, 1360), (0, 194, 95), k, 0), geo.box("fill_cages", (440, 330, 900), (-60, 455, 320), k, 0),
             geo.box("fill_side", (0.6, 630, 1400), (-329.2, 385, 100), k, 0), geo.box("fill_side", (0.6, 630, 1400), (329.2, 385, 100), k, 0),
-            geo.box("fill_lid", (640, 650, 2), (0, 400, 1503), k, 0), geo.box("fill_duct", (400, 30, 136), (20, 46, 632), k, 0), geo.box("fill_top", (640, 200, 142), (0, 400, 1318), k, 0)]  # fmt: skip
+            geo.box("fill_lid", (640, 650, 2), (0, 400, 1503), k, 0), geo.box("fill_duct", (400, 30, 136), (20, 46, 632), k, 0), geo.box("fill_top", (640, 200, 142), (0, 400, 1318), k, 0),
+            geo.box("fill_shaft", (150, 618, 1), (246, 381, 91), k, 0)]  # the cable space has no floor: lit ground showed through the rear slots  # fmt: skip
     desk = table(m["table"], m["char"])
     line = ks10_rear.cable(m, COMM, CAB, SPOT, TABLE[3])
     for g in (front, back, left, right, cab):
@@ -112,15 +113,16 @@ def cabinet(a, arts):
             obs += [b("f", *sorted((s * 298, s * 340)), 2, 42, 0, 76, c), b("f", *sorted((s * 312, s * 344)), 42, 716, 44, 90, c),
                     b("f", *sorted((s * 205, s * 240)), 62, 130, 3, 85, c), b("f", *sorted((s * 205, s * 240)), 634, 702, 3, 85, c),
                     b("f", *sorted((s * 258, s * 296)), 694, 731, 0, 76, c)]  # fmt: skip
-        obs += [b("f", -326, 326, 0, 25, 82, 1324, c), b("f", -326, 326, 737, 762, 79, 1498, c), b("f", -326, 326, 25, 737, 88, 1332, c),
+        # the doors run on over the joints at their sides, which the bake paints dark
+        obs += [b("f", -327, 327, 0, 25, 82, 1324, c), b("f", -327, 327, 737, 762, 79, 1498, c), b("f", -326, 326, 25, 737, 88, 1332, c),
                 b("f", -328, -314, 26, 60, 1332, 1467, c), b("f", -328, 142, 47, 737, 1332, 1467, c), b("f", 142, 328, 26, 737, 1332, 1467, c), b("f", -326, 326, 14, 752, 1470, 1522, c)]  # fmt: skip
         obs += slots(c)
         return [*place(obs, CAB), *table(c, c, False)]
 
     of = {"of": "cabinet"}
     panels = {
-        "panel_frontdoor": {**of, "parts": front, "pivot": put((-327, 14, 700)), "axis": (0, 0, 1), "deg": -110, "order": 1},
-        "panel_backdoor": {**of, "parts": back, "pivot": put((-330.5, 765.5, 790)), "axis": (0, 0, 1), "deg": 110, "order": 2},
+        "panel_frontdoor": {**of, "parts": front, "pivot": put((ks10_case.DOOR[0], 14, 700)), "axis": (0, 0, 1), "deg": -110, "order": 1},
+        "panel_backdoor": {**of, "parts": back, "pivot": put((-ks10_case.KNUCKLE[0], ks10_case.D - ks10_case.KNUCKLE[1], 790)), "axis": (0, 0, 1), "deg": 110, "order": 2},
         "panel_left": {**of, "parts": left, "pivot": put((-340, 381, 790)), "move": (-180, 0, 0), "order": 3},
         "panel_right": {**of, "parts": right, "pivot": put((340, 381, 790)), "move": (180, 0, 0), "order": 3},
     }

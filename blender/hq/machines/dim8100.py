@@ -104,7 +104,7 @@ def far_tower(m):
     for v in skin.data.vertices:
         if v.co.y < 13:
             v.co.y += front.C(v.co.z)
-    foot = geo.box("f", (212, 412, 9.4), (0, 221, -case.FOOT), k, 0)
+    foot = geo.box("f", (212, 381, 9.4), (0, 200.5, -case.FOOT), k, 0)
     return [body, skin, foot]
 
 
@@ -164,8 +164,8 @@ def build(a, arts):
         "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "keyboard": (2048, 1024), "mouse": (512, 512)},
         "planar": {"keyboard": ("key",)},
         "panels": {
-            "panel_cover": {"of": "system", "parts": left, "pivot": (x, y + 228, z + case.H), "axis": (0, 1, 0), "deg": 58, "move": (-160, 0, 200), "order": 1},
+            "panel_cover": {"of": "system", "parts": left, "pivot": (x, y + 214, z + case.H), "axis": (0, 1, 0), "deg": 58, "move": (-160, 0, 200), "order": 1},
             "panel_front": {"of": "system", "parts": face, "pivot": (x, y, z), "axis": (1, 0, 0), "deg": 35, "move": (0, -120, 60), "order": 2},
         },
-        "bays": {"system": ((x - 87, y + 30, z + 6), (x + 94, y + 412, z + 430))},
+        "bays": {"system": ((x - 87, y + 30, z + 6), (x + 94, y + 376, z + 430))},
     }  # fmt: skip

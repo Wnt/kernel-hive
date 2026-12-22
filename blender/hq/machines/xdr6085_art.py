@@ -341,13 +341,12 @@ SMALL = (":", ";", ",", ".")
 
 
 def crop_screen():
-    """The museum's still shows the emulator's own window: tool bar in rows 0-32, status line from row 894. What is
-    left is 1152 x 861, the full raster of the real 19-inch display, pixel for pixel."""
+    """The museum's still is 1152 x 861, the full raster of the real 19-inch display, pixel for pixel."""
     here = Path(__file__).resolve().parent
     pic = art.Image.open(here.parents[2] / "spa/public/posters/daybreak/desktop.webp").convert("RGB")
-    if pic.size != (1152, 914):
-        raise SystemExit(f"daybreak/desktop.webp has changed to {pic.size}: find the tool bar and status line again")
-    pic.crop((0, 33, 1152, 894)).save(here / "xdr6085_screen.webp", lossless=True)
+    if pic.size != (1152, 861):
+        raise SystemExit(f"daybreak/desktop.webp has changed to {pic.size}: is it still the bare raster?")
+    pic.save(here / "xdr6085_screen.webp", lossless=True)
 
 
 def artwork(a):

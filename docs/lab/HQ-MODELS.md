@@ -78,7 +78,8 @@ A **unit** is one thing that opens: the computer, or a disk drive beside it. Eve
 
    `unit` gives the file name and, when it is not the machine itself, its own `machines/<unit>.py` with `open_art` and
    `open_kit`. `name` is the button. `views` are metres in the machine's own frame, from the step named by the key until the next
-   key; 0 and the last step are required.
+   key. Three are required: 0, the **open step** and the last step. The open step is the smallest key above 0: the step after which
+   one sees inside, like the C64's 2. The hall's opening stops there first.
 
 Rules for whoever shows it:
 
@@ -93,6 +94,9 @@ checks the file against all of this; with `<machine>.near.glb` in the same folde
 a unit goes to main.
 
 ### Building one
+
+`openable.closed(build(a, arts), "system", ...)` hands over the closed machine's own objects, sorted by near group and by panel and without
+the `fill_` stand-ins, so that both files are the same machine. The picture of a built-in tube is a part of its own with the id `screen`: a live picture goes on it.
 
 The open version is a dict from `open_kit(a, arts)` in `machines/<id>.py`; `open_art(a)` there
 draws its artwork:
@@ -128,12 +132,23 @@ draws its artwork:
 - Mark inner sizes MEASURED, SCALED or ESTIMATED like the outer ones, and say in the docstring
   which photos show the inside. B160L: Commons 19, 21, 85 and 90.
 
-The Ultra 20 (`ultra_open.py`, 24 parts, 10 steps, 55 903 triangles, 80 draws, 3.4 MB) is the example
-for a PC tower. `ultra.Parts` sorts the objects of the closed machine by real part as they are made,
+The Ultra 20 (`ultra_open.py`, `ultra_units.py`, 24 parts, 10 steps, 84 319 triangles, 75 draws, 3.9 MB)
+is the example for a PC tower. Depths inside came from two photos of the open machine: solve each camera
+(position, direction, focal length) from points whose place is known, such as board screws and case
+corners, then cross the rays of a point seen in both. Rendering the model from the solved cameras shows
+errors at once when laid beside the photo: a missing cooler duct and a fan 20 mm off were found this way.
+Rounding positions to 1/65536 m and texture places to 1/16384 before meshopt packing saved 4 %.
+
+`ultra.Parts` sorts the objects of the closed machine by real part as they are made,
 so both files share one drawing; what only fakes the inside goes to `fake` and is dropped when open.
 Sockets and plugs are in `ultra_ports.py`: a lofted steel shell round a face drawn in the art stage
 costs a tenth of modelled pins. A card seen only at an angle was laid out by squaring its photo up
 with a homography. `sun_mark.py` has the true outline of the Sun mark.
+
+The IBM 5160 (`ibm5160_open.py`, 19 parts, 8 steps, 103 802 triangles, 58 draws, 4.1 MB) is the example for a desktop PC with
+adapter cards. `ibm5160_layout.py` lists every chip in the pixels of one photo a board and turns them into millimetres with
+four known points; the art stage draws pads, tracks and print from that table and `ibm5160_boards.py` stands the chips on them.
+Four board photos and one of the open machine took three rounds this way.
 
 `b160l` predates this: its cover is joined into `system`, and the body is solid.
 
@@ -303,8 +318,8 @@ Use the Blender kit. 3D Builds is useful for trying a shape, not for the finishe
 
 ## Sun Ultra 20 (`ultra20`)
 
-For the Solaris 10 station; `ultra.py`, `ultra_art.py`. 49 919 triangles, 29 draws, 3.5 MB;
-far version 673 and the 2 of the screen. Nine look-and-fix rounds. A full build takes 35-60 s on the M5.
+For the Solaris 10 station; `ultra.py`, `ultra_art.py`. 49 906 triangles, 30 draws, 1.7 MB;
+far version 673 and the 2 of the screen. Sixteen look-and-fix rounds. A full build takes 1-6 min on the M5, by its load.
 
 - The monitor is the 24.1-inch X7197A (part 365-1423), one of the four displays Sun listed for
   the machine. The 19-inch X7198A is 5:4 and would distort the station's 1280 x 800 picture.

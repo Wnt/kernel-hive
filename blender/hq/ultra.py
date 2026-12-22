@@ -33,7 +33,7 @@ try:
 except ImportError:
     bmesh = bpy = None
 
-W, D, H = 199.6, 467.5, 433.6
+W, D, H = 199.6, 456.0, 433.6  # Sun gives 467.5 deep, thumbscrews included; the body scales to 456 in side photos
 F, B = -D / 2, D / 2
 X = (1, 0, 0)
 BACK = (-1, 0, 0)
@@ -64,8 +64,8 @@ def materials(a):
         "mouse": pl.material("mouse", "#abb1b0", 0.36, 0.1, normal=0.04, **g),
         "mlight": pl.material("mlight", "#c3c6c3", 0.45, normal=0.05, **g),
         "cable": pl.material("cable", "#a5a8a6", 0.5),
-        "black": pl.material("black", "#1c1c1e", 0.6),
     }
+    m["black"] = m["dark"]  # one draw call less
     for k, c in (("mesh", "#b2b1b2"), ("meshb", "#b2b1b2")):  # the far version's average
         m[k]["far"] = pl.srgb(c)[:3]
     return m
@@ -152,7 +152,7 @@ def shell(m, arts, p):
         p.append(block("rail", a - s * 0.6, b, z0, z0 + 14.8, y0, y1, m["silver"], 0.8, 2))
     p.append(block("floor", -xo + 5, xo - 5, z0 + 0.4, z0 + 10, y0, y1 - 1, m["galv"], 0.5, 1))
     p.append(block("core", -xo + 1.4, xo - 1.4, z0 + 9, H - 8, F + 60, B - 34, m["dark"], 0, 1))
-    p.append(mark(m, arts, "side", 86, (-xo - 0.15, F + 0.485 * D, 236), (0, -1, 0)))
+    p.append(mark(m, arts, "side", 86, (-xo - 0.15, 0, 236), (0, -1, 0)))
 
 
 def hole(xa, ya, xb, yb, r=0.6):
@@ -321,8 +321,10 @@ def rear(m, arts, by):
             p += ports.rivet(m, *at, y + d)
     for a, b in ((1370, 545), (1363, 2668)):  # captive thumbscrews with their lime collar
         x, z = rx(70 + a / 3, 60 + b / 3)
-        by["thumbs"].append(paint(geo.cylinder("lime", 5.7, B - 1, B + 5, "y", None, (x, z), 26, 0.7), m, arts, "lime"))
-        by["thumbs"] += ports.phillips(m, arts, x, z, B + 5, 3.6, 0.9)
+        by["thumbs"].append(
+            paint(geo.cylinder("lime", 5.7, B - 1, B + 10.5, "y", None, (x, z), 26, 0.7), m, arts, "lime")
+        )
+        by["thumbs"] += ports.phillips(m, arts, x, z, B + 10.5, 3.6, 0.9)
     x, z = rx(523.5, 595)
     p.append(block("lock", x - 1.6, x + 1.6, z - 4.5, z + 4.5, B - 1, B - 0.55, m["dark"], 0, 1))
     (x0, z1), (x1, z0) = rx(70 + 563 / 3, 60 + 793 / 3), rx(70 + 917 / 3, 60 + 1072 / 3)
