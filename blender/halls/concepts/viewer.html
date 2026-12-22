@@ -21,6 +21,7 @@ nav > div, footer > div { background: var(--panel); border-radius: 10px; pointer
 .row { display: flex; overflow: hidden; }
 button { font: inherit; color: inherit; background: none; border: 0; min-height: 44px; padding: 0 16px; cursor: pointer; }
 button[aria-pressed=true] { background: var(--accent); color: #fff; }
+button:disabled { color: #a39d90; cursor: default; }
 button:focus-visible, canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 #about { max-width: 34rem; padding: 12px 16px; }
 #about h1 { font-size: 20px; line-height: 1.2; margin: 0 0 4px; }
@@ -48,6 +49,8 @@ const LOOKS = {
   terminaali: ['Terminal', 'A railway hall. The years are on the departure board, and each era has its platform.'],
   kaari: ['Arc', 'One flowing white shell. A red carpet leads to every era.'],
 };
+const READY = ['kenno', 'aukio', 'terminaali', 'kaari'];
+const ROUGH = ['aukio']; // sharper pictures are on their way
 const PARTS = { aula: 'Entrance hall', room: '1984–1989 room' };
 const $ = (selector) => document.querySelector(selector);
 const canvas = $('#view');
@@ -61,7 +64,7 @@ ball.rotation.y = -Math.PI / 2;
 ball.visible = false;
 scene.add(ball);
 
-let look = 'kenno';
+let look = READY[0];
 let part = 'aula';
 let yaw = 0;
 let pitch = 0;
@@ -88,6 +91,7 @@ async function show(nextLook, nextPart) {
     button.setAttribute('aria-pressed', String([look, part].includes(button.value)));
   }
   [$('#about h1').textContent, $('#about p').textContent] = LOOKS[look];
+  if (ROUGH.includes(look)) $('#about p').textContent += ' Rough draft, sharper pictures are coming.';
   $('#state').hidden = loaded.has(name);
   $('#state').textContent = 'Loading';
   try {
@@ -118,6 +122,10 @@ function buttons(row, names, pick) {
   }
 }
 buttons('#looks', Object.entries(LOOKS).map(([key, [name]]) => [key, name]), (key) => show(key, part));
+for (const button of $('#looks').children) {
+  button.disabled = !READY.includes(button.value);
+  if (button.disabled) button.title = 'Still being rendered';
+}
 buttons('#parts', Object.entries(PARTS), (key) => show(look, key));
 
 function turn(dx, dy) {
@@ -152,7 +160,7 @@ canvas.onkeydown = ({ key }) => {
 addEventListener('resize', draw);
 function fromHash() {
   const [a, b] = location.hash.slice(1).split('-');
-  show(LOOKS[a] ? a : 'kenno', PARTS[b] ? b : 'aula');
+  show(READY.includes(a) ? a : READY[0], PARTS[b] ? b : 'aula');
 }
 addEventListener('hashchange', fromHash);
 fromHash();
