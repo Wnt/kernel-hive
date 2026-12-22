@@ -24,6 +24,12 @@ from machines import atarist_keys as keys
 from machines import atarist_monitor as sm124
 from machines import atarist_ports as ports
 from machines import paint, place
+from ultra_ports import grow
+
+try:
+    import bpy
+except ImportError:
+    bpy = None
 
 AT_PC, AT_MON, AT_MOUSE = (0, -330, 0), (0, 45, 0), (322, -215, 0)
 MOUSE_TURN = -8.0
@@ -51,7 +57,6 @@ def materials(a):
         "prints": pl.material("prints", "#ffffff", 0.5, tex=atlas),
         "badge": pl.material("badge", "#ffffff", 0.32, 0.35, tex=atlas),
     }
-    m["prints"]["flat"] = m["socket"]["flat"]
     m["badge"]["flat"] = pl.srgb("#b2b7bd")[:3]
     # the desk would shade the underside to black: these copies take no baked shadow
     for n in ("base", "prints", "galv", "mouse"):
@@ -109,6 +114,8 @@ def build(a, arts):
             low = m.get("under_" + me.materials[i].name)
             if low is None:
                 continue
+            if ob.name.split(".")[0] == "db9":  # the dark wells keep their baked shadow
+                continue
             if ob in sunk:
                 me.materials[i] = low
                 continue
@@ -118,17 +125,25 @@ def build(a, arts):
                     p.material_index = len(me.materials) - 1
 
     def far():
+        for name, lines, at, turn in (("computer", case.far_lines, AT_PC, 0), ("monitor", sm124.far_lines, AT_MON, 0), ("mouse", desk.far_lines, AT_MOUSE, MOUSE_TURN)):
+            swatch(parts := place(lines(m), at, turn), arts["swatch"], m["prints"])
+            whole = bpy.data.objects[name]
+            whole.parent = None  # back to millimetres; the near version is written already
+            bpy.context.view_layer.update()
+            geo.join([whole, *parts], name)
         c, k = m["case"], m["key"]
         prof = [(36, 1), (291, 1), (291.5, 69), (159, 69.8), (119, 60.5), (115, 57), (1, 31.5), (0, 19)]
         out = [geo.prism("f", prof, "x", -237, 237, c)]
-        for x0, x1, s0, s1 in ((-222, 74, 34, 111), (-198, 32, 15.4, 34), (81.6, 138, 53.5, 111), (145.6, 222, 15.4, 111)):
+        block = [(-222, 111), (-222, 35.4), (-198.4, 35.4), (-198.4, 15.4), (31.6, 15.4), (31.6, 35.4), (40.6, 35.4), (40.6, 54.4), (73.6, 54.4), (73.6, 111)]
+        out.append(geo.loft("f", [[case.deck(x, s, n) for x, s in (grow(block, -d) if d else block)] for n, d in ((-1, 0), (7.6, 2))], k))
+        for x0, x1, s0, s1 in ((81.6, 138, 53.5, 111), (145.6, 222, 15.4, 111)):
             out.append(geo.loft("f", [[case.deck(x, s, n) for x, s in ((x0 + d, s0 + d), (x1 - d, s0 + d), (x1 - d, s1 - d), (x0 + d, s1 - d))] for n, d in ((-1, 0), (7.6, 2))], k))
         return [*place(out, AT_PC), *place(sm124.far(m), AT_MON), *place(desk.far_mouse(m), AT_MOUSE, MOUSE_TURN)]
 
     x, y = AT_PC[:2]
     return {
         "groups": {"computer": pc, "keys": caps, "monitor": mon, "mouse": mouse, "cables": leads},
-        "glass": glass, "ground": paint(m["case"]), "far": far, "noao": ("cables",),
+        "glass": glass, "ground": paint(m["case"]), "far": far, "far_size": 2048, "noao": ("cables",),
         "ao_size": {"keys": (2048, 1024), "computer": (2048, 2048), "monitor": (2048, 1024), "mouse": (512, 512)},
         "planar": {"keys": ("key",)},
         "panels": {"panel_top": {"of": "computer", "parts": top, "pivot": (x, y + 292, 70), "move": (0, 0, 160), "order": 1}},

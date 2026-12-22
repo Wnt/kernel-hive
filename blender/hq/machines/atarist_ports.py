@@ -131,10 +131,12 @@ def left(m, arts):
     cheek = [(-223.6, 27.3), (-223.6, 11), (-207, 11), (-207, 27.3)]
     hem = [(-223.6, 11), (-223.6, 8.6), (-218.2, 3.1), (-207, 3.1), (-207, 11)]
     for y, face in ((y0, 1), (y1, -1)):
-        out.append(geo.face("shield", [(p, y, q) for p, q in cheek], (0, face, 0), m["galv"]))
+        out.append(geo.face("shield", [(p, y, q) for p, q in cheek], (0, face, 0), m["under_galv"]))
         out.append(geo.face("hem", [(p, y, q) for p, q in hem], (0, face, 0), m["base"]))
     out.append(geo.face("bay_top", [(-223.6, y0, 27.2), (-207, y0, 27.2), (-207, y1, 27.2), (-223.6, y1, 27.2)], (0, 0, -1), m["void"]))
     out.append(geo.face("bay_back", [(-207, y0, 8.5), (-207, y1, 8.5), (-207, y1, 27.2), (-207, y0, 27.2)], (-1, 0, 0), m["void"]))
+    for a, b in ((y0, 179.2), (224.6, y1)):  # the shield shows on both sides of the connector
+        out.append(geo.face("shield", [(-211, a, 11), (-211, b, 11), (-211, b, 27.2), (-211, a, 27.2)], (-1, 0, 0), m["under_galv"]))
     out.append(geo.face("hem", [(-207, y0, 3.1), (-207, y1, 3.1), (-207, y1, 8.5), (-207, y0, 8.5)], (-1, 0, 0), m["base"]))
     out.append(block("edge", -216.5, -206, 180.4, 223.4, 13.6, 23.2, m["black"]))
     out.append(block("shield", -214.8, -206, 179.0, 224.8, 12.2, 13.3, m["galv"]))
@@ -211,8 +213,8 @@ def under(m, arts):
     for n, x, y, s in (("i_joystick", 195.3, 117.4, 0.8), ("i_I", 195.3, 109.8, 0.7), ("i_joystick", 166.5, 117.4, 0.8), ("i_mouse", 156.9, 117.2, 0.8), ("i_O", 162.7, 109.8, 0.7)):
         out.append(mark(m, arts, n, (x, y, 2.92), r, u, s))
     for x, y in ((-209, 283), (207.5, 282.5), (-210.5, 47.6), (210.8, 47.6)):
-        ring = lambda q, z, x=x, y=y: [Vector((x + q * math.cos(i * math.tau / 16), y + q * math.sin(i * math.tau / 16), z)) for i in range(16)]  # noqa: E731
-        out.append(geo.loft("foot", [ring(6.8, 4), ring(6.8, 1.0), ring(6.0, 0)], m["rubber"], False, True))
+        ring = lambda q, z, x=x, y=y: [Vector((x + q * math.cos(i * math.tau / 28), y + q * math.sin(i * math.tau / 28), z)) for i in range(28)]  # noqa: E731
+        out.append(geo.loft("foot", [ring(6.8, 4), ring(6.8, 1.2), ring(6.4, 0.4), ring(5.6, 0)], m["rubber"], False, True))
     for a, y in ((-157, 283), (-49.5, 273), (56, 254.5), (188, 261), (-228, 28), (-45.5, 17.5), (228, 28), (-127.5, 271), (-199, 178), (-128, 178)):
         z = 6.4 if y > 40 else 16.8
         pts = [(-a + 2.8 * math.cos(i * math.tau / 10), y + 2.8 * math.sin(i * math.tau / 10), z) for i in range(10)]

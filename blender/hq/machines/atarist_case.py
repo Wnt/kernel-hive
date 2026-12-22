@@ -376,6 +376,16 @@ def recess(m):
     return out
 
 
+def far_lines(m):
+    """Bake helpers of the far version: a broad seam under the deck, and a sheet in the case colour
+    just under the grooves, whose slots do not show from the front."""
+    x = HW + 0.12
+    run = [(-x, 117), (-x, -0.12), (x, -0.12), (x, 117)]
+    seam = [[(*a, seam_z(a[1]) - 0.8), (*b, seam_z(b[1]) - 0.8), (*b, seam_z(b[1]) + 0.8), (*a, seam_z(a[1]) + 0.8)] for a, b in zip(run, run[1:], strict=False)]
+    sheet = [[(-FIELD[1], a, 67.4), (FIELD[1], a, 67.4), (FIELD[1], b, 67.4), (-FIELD[1], b, 67.4)] for a, b in ((FIELD[0], 287.0),)]
+    return [quads("line", seam, m["seam"]), quads("line", sheet, m["case"])]
+
+
 def port_wall(m):
     """The sunk wall of the MIDI and cartridge bay on the left, with its two side returns."""
     x0, x1 = PORTWALL - 0.05, PORTWALL + 2.5

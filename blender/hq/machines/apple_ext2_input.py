@@ -82,18 +82,18 @@ def key_list():
         keys.append(kb.Key(x, -y, w * U, h * U, items, "key", row, dish))
 
     def ch(c):
-        return [("t", 1.9, 10.0, 3.9, c)]
+        return [("t", 1.1, 12.0, 3.9, c)]
 
     def two(a, b):
-        return [("t", 1.7, 4.9, 3.4, a), ("t", 1.7, 10.7, 3.6, b)]
+        return [("t", 1.1, 5.0, 3.4, a), ("t", 1.1, 11.4, 3.6, b)]
 
     def word(s, small=None, x=0.5):
         lines = s.count("\n")
-        it = [("t", x, 9.9 - 3.6 * lines, 2.85, s)]
+        it = [("t", x, 11.6 - 3.6 * lines, 2.85, s)]
         return it + ([("t", 0.8, 1.9 if small.count("\n") else 2.2, 1.6, small)] if small else [])
 
     def cmd():
-        return [("fn", 1.6, 4.4, 4.6, _apple), ("fn", 13.2, 5.2, 4.0, command)]
+        return [("fn", 1.6, 6.4, 4.6, _apple), ("fn", 13.2, 7.4, 4.0, command)]
 
     def line(x, y, row, ents):
         for w, it in ents:
@@ -111,12 +111,12 @@ def key_list():
     line(KX + 10.75 * U, y, 4, [(1.5, cmd()), (1.25, word("option", "alt")), (1.5, word("control"))])
     one(KX, FY, 1, 1, word("esc"), 6)
     for i in range(12):
-        one(KX + (2 + i + i // 4 * 0.5) * U, FY, 1, 1, [("t", 1.2, 9.6, 3.3, f"F{i + 1}")], 6)
+        one(KX + (2 + i + i // 4 * 0.5) * U, FY, 1, 1, [("t", 0.8, 11.6, 3.3, f"F{i + 1}")], 6)
     for i, s in enumerate(("print\nscreen", "scroll\nlock", "pause")):
-        one(NAV + i * U, FY, 1, 1, [("t", 1.0, 9.6, 3.3, f"F{13 + i}"), ("t", 0.8, 1.9, 1.6, s)], 6)
+        one(NAV + i * U, FY, 1, 1, [("t", 0.8, 11.6, 3.3, f"F{13 + i}"), ("t", 0.8, 1.9, 1.6, s)], 6)
     one(PAD + 3 * U, FY, 1, 1, [("fn", 4.0, 4.0, 3.6, _power)], 6)
     line(NAV, KY, 0, [(1, word("help", "ins", 1.2)), (1, word("home", None, 1.4)), (1, word("page\nup", None, 1.8))])
-    line(NAV, KY - U, 1, [(1, [("fn", 1.6, 6.0, 5.2, _forward_delete), ("t", 0.8, 2.2, 1.6, "del")]), (1, word("end", None, 1.8)), (1, word("page\ndown", None, 1.8))])
+    line(NAV, KY - U, 1, [(1, [("fn", 1.4, 7.8, 5.2, _forward_delete), ("t", 0.8, 2.2, 1.6, "del")]), (1, word("end", None, 1.8)), (1, word("page\ndown", None, 1.8))])
     one(NAV + U, KY - 3 * U, 1, 1, [("fn", 3.2, 4.0, 5.0, _dash_arrow("u"))], 3)
     for i, w in enumerate("ldr"):
         one(NAV + i * U, y, 1, 1, [("fn", 3.2, 4.4, 5.0, _dash_arrow(w))], 4)
@@ -125,7 +125,7 @@ def key_list():
         line(PAD, KY - (r + 1) * U, r + 1, [(1, ch(c)) for c in s])
     one(PAD, y, 2, 1, ch("0"), 4)
     one(PAD + 2 * U, y, 1, 1, ch("."), 4)
-    one(PAD + 3 * U, KY - 3 * U, 1, 2, [("t", 1.6, 28.4, 2.85, "enter")], 3)
+    one(PAD + 3 * U, KY - 3 * U, 1, 2, [("t", 1.0, 30.4, 2.85, "enter")], 3)
     return keys
 
 
@@ -271,12 +271,18 @@ def mouse(m, arts):
     for y, hw in STATIONS:
         arc = [Vector((-hw * u, y, hump(hw * u, y))) for u in us]
         top.append([Vector((hw, y, EDGE)), *arc[1:-1], Vector((-hw, y, EDGE))])
-    low = []
-    for y, hw in STATIONS:
-        q = 4.4 if 6 < y < 106 else 2.6
-        yy = min(y + 4.0 * max(0.0, 1 - y / 14), 106.6)
-        low.append([Vector((hw, y, EDGE)), Vector((hw - 0.5, y, EDGE - 0.5)), Vector((hw - 0.7, y + 1.2 * max(0.0, 1 - y / 14), 6)), Vector((max(hw - q, 1), yy, 1.0)), Vector((-max(hw - q, 1), yy, 1.0)), Vector((-hw + 0.7, y + 1.2 * max(0.0, 1 - y / 14), 6)), Vector((-hw + 0.5, y, EDGE - 0.5)), Vector((-hw, y, EDGE))])
-    p = [geo.loft("mtop", top, k), geo.loft("mlow", low, k)]
+    rim = [(hw, y) for y, hw in STATIONS] + [(-hw, y) for y, hw in reversed(STATIONS)]
+    n = len(rim)
+
+    def ring(inset, z):  # the outline drawn in evenly all round, so that the edge under the palm is one smooth curve
+        out = []
+        for i, (x, y) in enumerate(rim):
+            (ax, ay), (bx, by) = rim[i - 1], rim[(i + 1) % n]
+            d = math.hypot(bx - ax, by - ay)
+            out.append(Vector((x - inset * (by - ay) / d, y + inset * (bx - ax) / d, z)))
+        return out
+
+    p = [geo.loft("mtop", top, k), geo.loft("mlow", [ring(0, EDGE), ring(0.4, 6.0), ring(1.4, 2.4), ring(3.0, 1.0)], k, False, True)]
     for o in p:
         geo.shade(o, math.radians(50))
 
@@ -289,13 +295,13 @@ def mouse(m, arts):
     p.append(geo.wrap_decal("mseam", seam, m["plate"], arts["k_dark"][0], 22, 1))
     a = 9.2
     p.append(geo.wrap_decal("d_mapple", lambda u, v: (-u * a, 22.5 - v * a, hump(u * a, 22.5 - v * a) + 0.1), m["decal"], arts["k_mapple"][0], 3, 3))
-    p.append(geo.cylinder("ball", 9.5, 0.7, 0.9, "z", m["ball"], (0, 64), 20))
-    p.append(geo.loft("ring", [geo.xy(ports.circle(r, 24, 0, 64), z) for r, z in ((22, 0.95), (22, 0.6), (21.4, 0.6), (21.4, 0.95))], k, False, False))
-    p.append(plate(m, arts, "k_mlabel", 46, 24, (0, 29, 0.94), (-1, 0, 0), (0, 1, 0)))
-    p.append(geo.box("pad", (31, 6, 0.9), (0, 95, 0.1), m["pad"], 0.4, 1))
-    p.append(geo.box("pad", (22, 5, 0.9), (0, 11.5, 0.1), m["pad"], 0.4, 1))
-    for i, (r, y) in enumerate(((4.2, 107), (4.2, 109.4), (3.4, 109.8), (3.4, 111.2))):
-        del r, y, i
+    p.append(geo.cylinder("ball", 9.5, 0.7, 0.9, "z", m["ball"], (0, 68), 20))
+    p.append(geo.loft("ring", [geo.xy(ports.circle(r, 24, 0, 68), z) for r, z in ((22, 0.95), (22, 0.6), (21.4, 0.6), (21.4, 0.95))], k, False, False))
+    p.append(plate(m, arts, "k_mlabel", 46, 24, (0, 33.6, 0.94), (-1, 0, 0), (0, 1, 0)))
+    p.append(geo.box("pad", (31, 6, 0.9), (0, 97, 0.1), m["pad"], 0.4, 1))
+    ends = [math.radians(206 + 128 * i / 12) for i in range(13)]  # the rear pad is a crescent along the palm end
+    pad = [(26.6 * math.cos(t), 31 + 26.6 * math.sin(t)) for t in ends] + [(20.8 * math.cos(t), 31 + 20.8 * math.sin(t)) for t in reversed(ends)]
+    p.append(geo.prism("pad", pad, "z", 0.1, 1.0, m["pad"]))
     p.append(geo.loft("mrelief", [geo.xz(ports.circle(r, 12, 0, 9), y) for r, y in ((4.3, 106), (4.3, 109.6), (3.2, 109.8), (3.2, 111.2), (3.8, 111.4), (3.8, 113.6), (2.9, 113.8), (2.9, 115.2), (3.3, 115.4), (3.0, 118.4))], m["cable"]))
     return p
 

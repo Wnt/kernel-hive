@@ -19,6 +19,7 @@ from apple import coil
 from commodore import swatch
 from machines import apple_16_display as dis
 from machines import apple_ext2_input as inp
+from machines.apple_rgb_a2m6014 import nema
 from machines import paint, place, quadra800_art, quadra800_case, quadra800_rear
 from machines.quadra800_marks import patches
 
@@ -107,8 +108,8 @@ def cables(m, arts):
     lx = x - 30
     p.append(geo.tube("bus", [(x + 1, y, zz), (x - 12, y + 1, zz - 5), (x - 26, y + 16, 7), (lx, y + 40, 3), (lx, -170, 5.0), (lx, -160, 8.4)], 2.4, m["cable"], 7, 5))
     p.append(coil("coil", [(lx, -160, 8.4), (lx + 1, -40, 8.4), (lx + 4, 90, 8.4)], 5.9, 2.4, 39, m["cable"], 4, 7))
-    p.append(geo.tube("bus", [(lx + 4, 90, 8.4), (lx + 5, 104, 4), (lx + 10, 220, 2.6), (lx + 60, 330, 2.6), (-60, 392, 2.6), (120, 372, 2.6), (a[0] - 50, a[1] + 40, 4), (a[0] - 4, a[1] + 40, 40),
-                              (a[0], a[1] + 14, a[2] - 10), (a[0], a[1] + 3, a[2] - 1), (a[0], a[1] - 1, a[2])], 2.4, m["cable"], 6, 5))  # fmt: skip
+    p.append(geo.tube("bus", [(lx + 4, 90, 8.4), (lx + 5, 104, 4), (lx + 12, 200, 2.6), (lx + 70, 280, 2.6), (-60, 312, 2.6), (120, 306, 2.6), (a[0] - 50, a[1] + 40, 4), (a[0] - 4, a[1] + 40, 40),
+                              (a[0], a[1] + 14, a[2] - 10), (a[0], a[1] + 3, a[2] - 1), (a[0], a[1] - 1, a[2])], 2.4, m["cable"], 6, 4))  # fmt: skip
     # mouse, chained to the right end of the keyboard
     x, y, zz = ends[1]
     th = math.radians(MOUSE_RZ)
@@ -126,7 +127,8 @@ def cables(m, arts):
             geo.move(o, (bx + x, face, zz), (0, 90, 0))
         p += q
     y = face + 56
-    p.append(geo.tube("mains", [(bx + ix, y, iz), (bx + ix, y + 14, iz - 3), (bx + ix + 2, y + 44, iz - 60), (bx + ix + 4, y + 50, 90), (bx + ix + 8, y + 62, 8), (bx + ix + 14, y + 110, 4), (bx + ix + 16, y + 170, 4)], 3.8, m["mains"], 7, 5))
+    p.append(geo.tube("mains", [(bx + ix, y, iz), (bx + ix, y + 14, iz - 3), (bx + ix + 2, y + 44, iz - 60), (bx + ix + 4, y + 62, 110), (bx + ix + 8, y + 78, 36), (bx + ix + 12, y + 108, 5), (bx + ix + 16, y + 150, 6), (bx + ix + 16, y + 172, 8.5)], 3.8, m["mains"], 7, 4))
+    p += nema(m, "mains", (bx + ix + 16, y + 202, 8.6), 0)
     q = [ports.iec_plug(m, 0, 0, 0, False, "mains")]
     p += dis.on_rear([geo.move(o, (0, -4.0, 0), (0, 90, 0)) for o in q], *dis.INLET)
     for o in q:
@@ -134,8 +136,8 @@ def cables(m, arts):
     r = dis.INLET
     d = (AT_MON[0] + r[0] + 8, AT_MON[1] + dis.rear(r[0]) + 51, dis.LIFT + r[1])
     x, zz = oz
-    p.append(geo.tube("mains", [(bx + x, y, zz), (bx + x, y + 14, zz - 3), (bx + x - 6, y + 42, zz - 70), (bx + x - 20, y + 48, 70), (bx + x - 50, y + 60, 6), (d[0] + 60, d[1] + 92, 4), (d[0] + 14, d[1] + 74, 12),
-                                (d[0] + 6, d[1] + 46, 90), (d[0] + 2, d[1] + 14, d[2] - 5), d], 3.8, m["mains"], 7, 5))  # fmt: skip
+    p.append(geo.tube("mains", [(bx + x, y, zz), (bx + x, y + 14, zz - 3), (bx + x - 4, y + 44, zz - 60), (bx + x - 12, y + 66, 105), (bx + x - 26, y + 88, 32), (bx + x - 60, y + 128, 4), (d[0] + 60, d[1] + 104, 4), (d[0] + 20, d[1] + 90, 12),
+                                (d[0] + 8, d[1] + 66, 70), (d[0] + 2, d[1] + 18, d[2] - 5), d], 3.8, m["mains"], 7, 4))  # fmt: skip
     for o in p:
         geo.shade(o, math.radians(62 if o.name.split(".")[0] in ("video", "bus", "coil", "mlead", "mains") else 38))
     return p

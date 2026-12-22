@@ -43,7 +43,7 @@ D-sub screw spacings; scale of the monitor: the catalogue width.
 | Item | Modelled | Source | Kind |
 |---|---|---|---|
 | Size | 325 W x 282 H x 307 D mm | crtdatabase.com atari-sm124-mt-9 gives 325 x 307 x 282 as W x H x D; the fit over M 03-05, 08 and N 02-04 shows the last two are exchanged there | MEASURED (catalogue), order by fit |
-| Front frame | outer edge rolls into the face, 12 mm round, corners 22 mm | M 04, 08, L naytto-sm124-edesta | SCALED by eye |
+| Front frame | nearly flat, slightly bowed face with a tight edge, 4 mm round; corners 20.5 mm, 22 mm at the seam | M 04, 08, L naytto-sm124-edesta, naytto-sm124-sivu-ja-din-pistoke | SCALED by eye |
 | Tube | 12 in (310KAB4), glass radius 505 mm, leaning back 5 degrees; bezel lip runs back to the glass; opening 222 x 160 mm | crtdatabase.com; camera fit on the lit monitor in B 03, whose picture edges bend: radius 488-520 mm over the assumed depths and leans, 0.5-0.7 px left over; opening M 05 rectified | tube size MEASURED, radius and opening SCALED, depth of the glass ESTIMATE |
 | Picture | 196.4 x 119.5 mm on the curved glass, dark border round it | same fit, B 03; also B 02, N 05 | SCALED |
 | Badge | sunk slanted panel 118 x 11.7 mm: silver fuji and SM124, blue ATARI; green lamp at the right | B 03 fitted, N 05, L naytto-sm124-edesta; letters traced from M 06-07 | SCALED; panel is a drawn line, not sunk |
@@ -59,8 +59,8 @@ D-sub screw spacings; scale of the monitor: the catalogue width.
 | Item | Modelled | Source | Kind |
 |---|---|---|---|
 | Size | 62 x 100 x 34 mm | proportions Q 03, L hiiri-stm1-*; scale from the DE-9 plug in Q 01 | SCALED, height ESTIMATE |
-| Shape | two flat slopes meeting at the button seam, two buttons, slanting side seam that runs on round the palm end, long edges rounded by about 6.5 mm, palm end rolling down to the seam, moulded fuji, ribbed strain relief | P 02, 04, Q 02, R 09, L hiiri-stm1-sivu, -ylhaalta, pistoke-stm1-de9 | SCALED |
-| Underside | 4 white pads, 2 screws, label (serial number blank), ball ring and door drawn as relief, two ribbed grips | P 01, Q 03, L hiiri-stm1-pohja | SCALED |
+| Shape | two flat slopes meeting at the button seam, two buttons, slanting side seam, long edges rounded by about 6.5 mm, palm shell with an upright end that overhangs the set-back base by about 6 mm, moulded fuji, ribbed strain relief | P 02, 04, Q 02, R 09, L hiiri-stm1-sivu, -ylhaalta, pistoke-stm1-de9 | SCALED |
+| Underside | 4 white pads, 2 screws, label (serial number blank), stepped ball ring and door with its notch drawn as relief, two ribbed grips | P 01, Q 03, L hiiri-stm1-pohja | SCALED |
 | Plug | 9-hole D plug, moulded grey-beige body with fuji, five grip ribs and slotted strain relief | P 03-04, Q 01, L pistoke-stm1-de9, hiiri-stm1-ylhaalta-pistoke | SCALED |
 
 The joystick bay's wall slopes and depth are ESTIMATE from B 15 and A 19-20.

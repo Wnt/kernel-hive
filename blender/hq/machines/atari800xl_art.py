@@ -107,7 +107,7 @@ PRESSED = {
     "PARALLEL": ([("PARALLEL  BUS", 1.9, 46, 2.6, 27.6)], 92, 3.6, [(0.4, 1.7, 29.5, 1.7), (62.5, 1.7, 91.6, 1.7), (0.4, 1.7, 0.4, 3.5), (91.6, 1.7, 91.6, 3.5)]),
     "MONITOR": ([("MONITOR", 1.9, 7.5, 2.6, 13.9)], 15, 3.2),
     "TVOUT": ([("TV", 1.9, 3, 2.6)], 6, 3.2),
-    "POWERIN": ([("POWER  IN", 1.9, 10, 2.6, 18.6), ("(DC)", 1.8, 10, 5.4)], 20, 6.2),
+    "POWERIN": ([("POWER  IN", 1.9, 10, 2.6, 18.6), ("(D.C.)", 1.8, 10, 5.5)], 20, 6.2),
     "PON": ([("POWER", 1.7, 5.5, 2.3), ("ON", 1.7, 5.5, 5.0)], 11, 5.8),
     "POFF": ([("OFF", 1.9, 4, 2.6)], 8, 3.2),
     "CTRL": ([("1", 1.9, 2, 2.6), ("CONTROLLERS", 1.9, 20.6, 2.6, 18.2), ("2", 1.9, 39.4, 2.6)], 41.5, 3.2, [(6.2, 1.75, 8.8, 1.75), (32.4, 1.75, 35.0, 1.75)]),
@@ -147,7 +147,7 @@ def fuji(w, h, k, c):
     return out
 
 
-def underlabel(k=14.0):
+def underlabel(k=12.0):
     """Label of the underside; the serial number is left blank."""
     w, h, c = 69.0, 46.0, (38, 36, 34)
     im = art.Image.new("RGBA", (round(w * k), round(h * k)), (0, 0, 0, 0))
@@ -164,7 +164,7 @@ def underlabel(k=14.0):
     im.alpha_composite(fuji(7.8, 6.6, k, c), (round(56.6 * k), round(1.7 * k)))
     t("ATARI", 2.0, 56.4, 11.2, width=8.4)
     rows = ["COMPLIES WITH THE LIMITS FOR A CLASS B COMPUTING DEVICE PURSUANT", "TO VDE 0871/6.78. SEE INSTRUCTIONS IF INTERFERENCE TO RADIO", "RECEPTION IS SUSPECTED.", "",
-            "THIS PRODUCT AND THE ASSOCIATED JOYSTICKS ARE COVERED BY", "PENDING AND ISSUED U.S. PATENTS INCLUDING 3,723,652; 3,728,480;", "3,793,483; 3,900,886; 4,026,555; 4,045,789; 4,112,422; 4,139,099;", "4,152,671; 4,214,360; 4,296,476; 4,314,236; 4,349,708; RE28507;", "RE28598; D254,544; D255,319; D255,565."]  # fmt: skip
+            "THIS PRODUCT AND THE ASSOCIATED JOYSTICKS ARE COVERED BY", "PENDING AND ISSUED U.S. PATENTS INCLUDING: 3,723,652; 3,728,480;", "3,793,483; 3,900,886; 4,026,555; 4,045,789; 4,112,422; 4,139,099; 4,149,027;", "4,152,671; 4,214,360; 4,296,476; 4,314,236; 4,337,444; 4,349,708; RE28507;", "RE28598; D254,544; D255,315; D255,565."]  # fmt: skip
     y = 18.6
     for s in rows:
         if s:
@@ -173,6 +173,42 @@ def underlabel(k=14.0):
         else:
             y += 1.0
     t("SERIAL NO.", 1.6, 3.0, 40.0)
+    return im
+
+
+def label1050(k=8.5):
+    """Label under the drive; the serial number is left blank."""
+    w, h, c = 73.0, 52.5, (40, 40, 42)
+    im = art.Image.new("RGBA", (round(w * k), round(h * k)), (221, 222, 219, 255))
+    d = art.ImageDraw.Draw(im)
+
+    def t(s, cap, x, low, font=SANSB, width=None):
+        paste(im, ink(s, font, cap, c, k, width), x, low, k)
+
+    t("ATARI 1050", 1.8, 2.8, 8.0, width=13.0)
+    d.rounded_rectangle((2.6 * k, 10.0 * k, 29.8 * k, 18.6 * k), 0.7 * k, outline=(*c, 255), width=round(0.35 * k))
+    t("ATARI, INC.", 1.5, 5.8, 13.6, width=11.6)
+    t("MADE IN Singapore", 1.5, 5.8, 16.0, width=20.6)
+    im.alpha_composite(fuji(9.0, 7.0, k, c), (round(60.2 * k), round(4.9 * k)))
+    t("ATARI", 2.7, 60.2, 15.6, width=9.0)
+    d.ellipse((42.0 * k, 16.2 * k, 44.4 * k, 18.4 * k), outline=(*c, 255), width=round(0.5 * k))
+    t("A Warner Communications Company", 1.0, 45.0, 17.9, SANS, 24.0)
+    for i, (s, x) in enumerate((("DESIGNED TO COMPLY WITH THE LIMITS FOR A CLASS B COMPUTING", 67.0), ("DEVICE PURSUANT TO VDE 0871/6.78. SEE INSTRUCTIONS IF INTERFERENCE", 67.0), ("TO RADIO RECEPTION IS SUSPECTED.", 34.0))):
+        t(s, 1.2, 2.8, 27.8 + 2.05 * i, SANS, x)
+    t("SERIAL NO.", 1.7, 2.8, 41.8, width=14.0)
+    return im
+
+
+def glow(k=14.0):
+    """The red light as it shines through the smoked strip: a bright middle that fades out."""
+    n = round(6.4 * k)
+    im = art.Image.new("RGBA", (n, n), (226, 34, 44, 0))
+    px = im.load()
+    for y in range(n):
+        for x in range(n):
+            r = 2 * ((x - n / 2 + 0.5) ** 2 + (y - n / 2 + 0.5) ** 2) ** 0.5 / n
+            v = 1 / (1 + (r / 0.5) ** 5) * max(0.0, 1 - r**4)
+            px[x, y] = (226, 34 + round(40 * max(0, 1 - 2.6 * r)), 44 + round(30 * max(0, 1 - 2.6 * r)), round(235 * v))
     return im
 
 
@@ -201,7 +237,7 @@ def keys():
     for r, spec in enumerate(rows):
         x = LEFT
         for w, s in spec:
-            k = Key(x, r * U, w * U, U, (), "a", r, 0.75)
+            k = Key(x, r * U, w * U, U, (), "a", r, 0.55)
             k.name = s
             out.append(k)
             x += w * U
@@ -248,10 +284,10 @@ def legend(k, ppm=11.0):
         d.rectangle((a * q, b * q, e * q, f * q), fill=255)
         d.polygon([(x * q, y * q) for x, y in ((a + 1.3, f - 0.5), (e - 0.5, b + 0.9), (e - 0.5, f - 0.5))], fill=0)
     elif s == "TAB":  # CLR and SET stand over TAB
-        d.rounded_rectangle(((c - 7.4) * q, 2.0 * q, (c - 0.6) * q, 5.3 * q), 0.3 * q, fill=255)
-        word("CLR", c - 4.0, 4.6, WORD, 0.17, col=0)
-        word("SET", c + 3.6, 4.6, WORD, 0.17)
-        word("TAB", c, 9.6, WORD, 0.17)
+        d.rounded_rectangle(((c - 7.4) * q, 3.1 * q, (c - 0.6) * q, 6.4 * q), 0.3 * q, fill=255)
+        word("CLR", c - 4.0, 5.7, WORD, 0.17, col=0)
+        word("SET", c + 3.6, 5.7, WORD, 0.17)
+        word("TAB", c, 9.1, WORD, 0.17)
     elif s == "CONTROL":
         d.rounded_rectangle(((c - 8.6) * q, 4.0 * q, (c + 8.6) * q, 8.6 * q), 0.3 * q, fill=255)
         word(s, c, 7.35, 2.1, 0.17, col=0)
@@ -265,7 +301,10 @@ def legend(k, ppm=11.0):
             word(rows[1], c, 11.0, 4.6, 0.09)
     elif "\n" in s:
         a, b = s.split("\n")
-        word(a, c, 5.2, 3.6, 0.12)
+        if a == "'":  # a long slanting stroke
+            d.line([((c - 1.15) * q, 5.1 * q), ((c + 1.15) * q, 1.5 * q)], fill=255, width=round(0.42 * q))
+        else:
+            word(a, c, 5.2, 3.6, 0.12)
         word(b, c, 10.9, CAP if b.isdigit() else 3.8, 0.11)
     elif len(s) == 1:
         word(s, c, 8.7, 5.3, 0.105)
@@ -293,6 +332,8 @@ def artwork(a, tv, tv_swatch):
     pics["strip1050"] = (strip1050(), 8.4)
     pics["underlabel"] = (underlabel(), 46.0)
     pics["tab1050"] = (tab1050(), 3.4)
+    pics["label1050"] = (label1050(), 52.5)
+    pics["glow"] = (glow(), 6.4)
     for n, (rows, w, h, *ln) in PRESSED.items():
         pics[n] = (sunk(rows, w, h, 20.0, lines=ln[0] if ln else ()), h)
     widths = {"RESET": 7.9, "OPTION": 9.7, "SELECT": 9.0, "START": 8.0, "HELP": 6.5, "POWER": 9.7}

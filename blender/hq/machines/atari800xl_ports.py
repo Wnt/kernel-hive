@@ -47,14 +47,16 @@ def sio_socket(m, x, z, y, gold="gold", flip=1):
 
 
 def din(m, x, z, y, pins):
-    """Round socket: `pins` angles on a 7 mm circle, with its keyway."""
+    """Round socket: a radial contact slot at each angle of `pins`, the key notch at the top."""
     p = [geo.loft("din", [circle(9.6, y - 3.2, (x, z)), circle(7.9, y - 3.2, (x, z)), circle(7.6, y - 2.8, (x, z)), circle(6.9, y - 2.8, (x, z)), circle(6.7, y - 3.4, (x, z)), circle(6.7, y - 8, (x, z)), circle(9.6, y - 8, (x, z))], m["socket"], False, False)]
-    p.append(geo.cylinder("dincore", 6.75, y - 8.5, y - 5.6, "y", m["black"], (x, z), 24))
-    p.append(geo.box("key", (2.6, 3.4, 1.7), (x, y - 5.0, z - 6.7), m["socket"], 0))
+    p.append(geo.cylinder("dincore", 6.75, y - 8.5, y - 5.6, "y", m["socket"], (x, z), 24))
+    p.append(geo.face("dinkey", [(x + a, y - 5.55, z + b) for a, b in ((-1.35, 4.9), (1.35, 4.9), (1.35, 6.75), (-1.35, 6.75))], (0, 1, 0), m["void"]))
+    slot = ((1.8, 0.45), (2.7, 0.45), (3.0, 0.95), (4.1, 0.95), (4.5, 0.5), (5.6, 0.5))  # distance from the middle, half width
     for a in pins:
-        q = (x + 3.5 * math.cos(math.radians(a)), z + 3.5 * math.sin(math.radians(a)))
-        p.append(geo.face("contact", circle(0.95, y - 5.55, q, 8), (0, 1, 0), m["void"]))
-        p.append(geo.loft("contactring", [circle(1.25, y - 5.56, q, 8), circle(0.95, y - 5.5, q, 8)], m["tin"], False, False))
+        u, v = math.cos(math.radians(a)), math.sin(math.radians(a))
+        q = [(r, h) for r, h in slot] + [(r, -h) for r, h in reversed(slot)]
+        p.append(geo.face("contact", [(x + r * u - h * v, y - 5.55, z + r * v + h * u) for r, h in q], (0, 1, 0), m["void"]))
+        p.append(geo.face("contactpin", [(x + r * u - h * v, y - 5.5, z + r * v + h * u) for r, h in ((4.2, -0.3), (5.1, -0.3), (5.1, 0.3), (4.2, 0.3))], (0, 1, 0), m["pin"]))
     return p
 
 
@@ -74,10 +76,12 @@ def dsub(yw, h, r=2.2):
     return [(a - math.copysign(1.5 * (0.5 - b / h), a), b) for a, b in p]
 
 
-def controllers(m, low):
+def controllers(m, panel):
     x = case.HW - 0.7
-    geo.cut(low, [geo.prism("t", geo.rrect(19.7, 10.4, 1.6, 3, y, z), "x", x - 8, x + 4, None) for y, z in JOY])
-    p = []
+    geo.cut(panel, [geo.prism("t", geo.rrect(19.7, 10.4, 1.6, 3, y, z), "x", x - 8, x + 4, None) for y, z in JOY])
+    # dark behind the hairlines at the panel's ends
+    back = [(186.8, 23.0), (186.8, 5.8), (183.0, 1.8), (181.6, 1.8), (184.4, 6.0), (184.4, 23.0)]
+    p = [geo.prism("fill_seam", back, "y", y - 1.0, y + 1.0, m["void"]) for y in case.PORTS[:2]]
     at = lambda s, q, xx: geo.yz([(q[0] + a, q[1] + b) for a, b in s], xx)  # noqa: E731
     for q in JOY:
         out, rim, inn = dsub(19.0, 10.0), dsub(17.6, 9.0), dsub(16.4, 7.9)
@@ -96,7 +100,7 @@ def rear(m, arts, low):
     geo.bevel(frame, 0.35, 1)
     geo.cut(frame, [geo.box("t", (b - a - 3.6, 40, d - 1.8 + 0.4), ((a + b) / 2, 200, -0.4), None, 0)])
     geo.cut(low, openings())
-    p = [frame, *sio_socket(m, *SIO, Y, flip=-1), *din(m, *MON, Y, (0, 45, 90, 135, 180)), *din(m, *PWR, Y, (0, 36, 72, 108, 144, 180, 270))]
+    p = [frame, *sio_socket(m, *SIO, Y, flip=-1), *din(m, *MON, Y, range(180, 361, 45)), *din(m, *PWR, Y, range(135, 406, 45))]
     # aerial output: phono on the tin box of the modulator
     x, z = TV
     p.append(geo.box("modulator", (15, 1.0, 14), (x, Y - 4.4, z - 7), m["tin"], 0))
@@ -122,9 +126,9 @@ def rear(m, arts, low):
             p.append(geo.face("way", [(mid + (i - 12) * 2.54 + u, Y - 7.4 + v, zz) for u, v in ((-0.8, -3), (0.8, -3), (0.8, 3), (-0.8, 3))], (0, 0, 1 if zz > 6 else -1), m["gold"]))
     p.append(geo.box("fill_shade", (344, 0.4, 28), (0, 191.4, 3.0), m["void"], 0))
     y = Y + 0.05
-    for s, px, pz in (("PERIPHERAL", 139.4, 2.6), ("MONITOR", -11.4, 4.6), ("TVOUT", -63.2, 4.6), ("POWERIN", -134.4, 3.2), ("PON", -163.6, 28.4), ("POFF", -163.6, 3.4), ("PARALLEL", 49.1, 18.8)):
+    for s, px, pz in (("PERIPHERAL", 139.4, 2.6), ("MONITOR", -11.4, 4.6), ("TVOUT", -63.2, 4.6), ("POWERIN", -134.4, 4.6), ("PON", -163.6, 28.4), ("POFF", -163.6, 3.4), ("PARALLEL", 49.1, 18.8)):
         p.append(mark(m, arts, s, arts["h"][s], (px, y, pz), LEFT))
-    p.append(mark(m, arts, "CTRL", arts["h"]["CTRL"], (case.HW - 0.65, 110.9, 6.5), (0, 1, 0)))
+    p.append(mark(m, arts, "CTRL", arts["h"]["CTRL"], (case.HW - 0.65, 110.9, 6.9), (0, 1, 0)))
     return p
 
 

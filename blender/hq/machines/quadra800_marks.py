@@ -206,7 +206,7 @@ def vivid(im):
     from PIL import ImageEnhance
 
     a = im.getchannel("A")
-    im = ImageEnhance.Brightness(ImageEnhance.Color(im.convert("RGB")).enhance(1.3)).enhance(0.84).convert("RGBA")
+    im = ImageEnhance.Brightness(ImageEnhance.Color(im.convert("RGB")).enhance(1.6)).enhance(0.74).convert("RGBA")
     im.putalpha(a)
     return im
 

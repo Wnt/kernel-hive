@@ -22,7 +22,7 @@ The rear panel drawing in SS shows the 840AV order of ports and was not used; th
 | Floppy slot (auto-inject) | 93 x 7 inside, ends flare to 112, scoop below, LED hole in the right flare | DN Fig 1-5; V/case/q800-etu-ylaosa | SCALED |
 | Lower panel, right strip | 195 high panel; strip 30 wide, set back 8 | E-840/01 rectified, E-800/01 | SCALED |
 | Power LED, two buttons | green LED 287 high; interrupt 69, reset 45 high, 6 mm in 11 mm rings | G, E-800/01, DN Fig 1-5 | SCALED; button marks ESTIMATE |
-| Badge | rainbow apple 10.4 high; words 25.4 and 23.1 wide, baselines 5.6 apart; the apple is drawn flat, the original is a moulded inlay | E-800/01 (sizes, spacing), E-840/02 (outlines), V/logos/q800-kilpi | SCALED, traced |
+| Badge | rainbow apple about 0.41 of the word's width in height; words 25.4 and 23.1 wide, baselines 5.6 apart; the apple is drawn flat, the original is a moulded inlay | E-800/01 (sizes, spacing), E-840/02 (outlines), V/logos/q800-kilpi | SCALED, traced |
 | Cover | 1 mm sheet, y 17 to 372; 4 bulges 60 wide, 14 deep, 139 high | E-840/12, 08, 09 | SCALED, bulge depth ESTIMATE |
 | Side louvres | 9 rows x 27 slots, 9.6 x 1.6, pitch 12.4 x 6.06 | E-840/12 counted | SCALED |
 | Top dish and holes | 144 x 94 oval, holes 2.8 mm in a smile | E-840/05 rectified; present on the 800 in V/internals/q800-kuori-irti | SCALED, dish depth ESTIMATE |
@@ -48,10 +48,11 @@ The rear panel drawing in SS shows the 840AV order of ports and was not used; th
 | Tube | cylinder of radius 940 mm, straight up and down; picture 320 x 236 | curve of the picture's top and bottom edges in E-disp/01 | SCALED |
 | Rear box | 350 to 360 wide, 264 high, rear bowed 21 | E-disp/04 to 07 | SCALED |
 | Cooling grooves | flanks 9 open, 6 blind, 9 open; rear 9; top 33 | counted E-disp/05, 06, 07 | SCALED |
-| Controls | shallow swellings for contrast and brightness that hang below the chin, wheels behind them, power bar, LED bar, rainbow apple | E-disp/01, 02, 03 | SCALED |
+| Controls | two swellings in the chin's own skin (contrast, brightness) that run out to nothing and dip below its lower edge, wheels behind them, power bar, LED bar, rainbow apple | E-disp/01, 02, 03 | SCALED, height of the swellings ESTIMATE |
 | Mains inlet | C14 upright, earth to the right, screw, wave mark | E-disp/06 | SCALED |
 | Video lead | fixed, 9 mm, leaves through a split cover; DA-15 male plug with long thumbscrews | E-disp/06, 02 | SCALED |
 | Rating label | 151 x 92, M1298 | E-disp/06, 08 | SCALED |
+| Mains lead of the computer | ends in a plug on the desk; US pattern chosen | - | ESTIMATE |
 | Upright sticker | month of manufacture; bars that hold no number, the number itself left out | E-disp/08 | SCALED |
 | Base | round 266 mm, rear box 204 wide; front segment with microphone and headphone marks | E-disp/03, 01, 05, 06 | SCALED, heights ESTIMATE |
 | Underside | five rubber pads, openings, clips and a pale label, flat | E-disp/03 | SCALED; the swivel dish itself ESTIMATE |

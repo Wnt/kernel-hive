@@ -75,6 +75,8 @@ def bezels(m, arts):
     geo.cut(fd, [funnel(x0 + 35.4, x0 + 128.6, z + FDS[0], z + FDS[1], 24.0)], k)
     geo.cut(fd, [scoop(x0 + 83, 37, z + FDS[0], 8.2)], k)
     p += [cd, fd, slab("bezel", x0, x1, *BL, 0, 6.0, k), slab("bezel", x0, x1, *LOW, 0, 6.0, k)]
+    for z1 in (FD[0], BL[0], CD[0]):  # dark depth of the seams between the bezels
+        p.append(geo.wrap_decal("seamdark", lambda u, v, z=z1: (BX + u * 164, (0.6 if z == FD[0] else 2.4) - BOW * wave(BX + u * 164), z - 0.45 + v * 1.7), m["plate"], arts["k_dark"][0], 14, 1))
     # the drive's light sits in the sloping right end of its slot
     p.append(geo.move(geo.cylinder("fdled", 1.2, -0.08, 0.3, "y", m["void"], (0, 0), 14), (x0 + 135.5, 1.83, z + 21.7), (0, 0, -32.35)))
     # what closes the slots: the dust door of the CD drive, the dark face of the floppy drive
@@ -118,7 +120,7 @@ def front(m, arts):
 def badge(m, arts):
     y = -BOW - 0.08
     x = BX + 0.3
-    pc = [mark(m, arts, "apple", 10.4, (x, y, Z0 + 57.4))]
+    pc = [mark(m, arts, "apple", 12.2, (x, y, Z0 + 58.0))]
     for n, w, base, drop in (("word1", 25.4, 40.0, 5 / 30), ("word2", 23.1, 34.4, 42 / 32.3)):
         h = w / arts[n][1]
         pc.append(mark(m, arts, n, h, (x, y, Z0 + base - drop + h / 2)))
@@ -313,7 +315,7 @@ def base(m, arts):
     p = [lip]
     for c in BUMPS:
         for s in (-1, 1):
-            p.append(geo.cylinder("foot", 35.0, 0.0, Z0 + 0.6, "z", k, (s * (HW + BD - 36.5), c), 28))
+            p.append(geo.cylinder("foot", 35.0, 0.0, Z0 + 0.6, "z", k, (s * (HW + BD - 36.5), c), 24))
             # the open wheel under each foot, its hub and eight spokes, is drawn
             p.append(mark(m, arts, "footface", 68, (s * (HW + BD - 36.5), c, -0.04), (-1, 0, 0), (0, 1, 0)))
     for x in (51, 12, -27, -61):

@@ -113,9 +113,9 @@ def vents(ob, m):
     geo.cut(ob, t)
     # the blind ones are only sunk into the chamfer
     lo, hi = 46.2, 55.5
-    b = [geo.prism("t", [(213.0, lo), (213.0, hi), (202.6, hi), (210.6, lo)], "x", x - 1.85, x + 1.85, None) for x, blind in rear_slots() if blind]
+    b = [geo.prism("t", [(213.0, lo), (213.0, hi), (201.8, hi), (210.7, 48.1), (210.7, lo)], "x", x - 1.85, x + 1.85, None) for x, blind in rear_slots() if blind]
     for s in (-1, 1):
-        b += [geo.prism("t", [(s * 191.0, lo), (s * 191.0, hi), (s * 181.6, hi), (s * 188.6, lo)], "y", y - 1.95, y + 1.95, None) for y, blind in side_slots() if blind]
+        b += [geo.prism("t", [(s * 191.0, lo), (s * 191.0, hi), (s * 181.45, hi), (s * 188.95, 48.15), (s * 188.95, lo)], "y", y - 1.95, y + 1.95, None) for y, blind in side_slots() if blind]
     geo.cut(ob, b)
 
 
@@ -150,7 +150,7 @@ def upper(m):
 
 def lower(m):
     ob = body("lower", m["case"])
-    geo.cut(ob, [geo.prism("t", [(LIP, 230), (LIP, D + 0.1), (171.5, PANEL_Y), (-171.5, PANEL_Y), (-LIP, D + 0.1), (-LIP, 230)], "z", -20, 80, None)])
+    geo.cut(ob, [geo.prism("t", [(LIP, 230), (LIP, D + 0.1), (184.7, D + 0.1), (179.3, PANEL_Y), (-179.3, PANEL_Y), (-184.7, D + 0.1), (-LIP, D + 0.1), (-LIP, 230)], "z", -20, 80, None)])
     # above the parting line, but for the connector panel at the rear and the one for the controllers
     front = 204.6
     line = [(y, z - 0.15) for y, z in SEAM[:3]] + [(front, 20.8)]
@@ -163,10 +163,20 @@ def lower(m):
         geo.cut(ob, [geo.box("t", (40, 30, 30), (s * (LIP - 0.15 + 20), 219, 20.8), None, 0)])
     room = [q for q in planes(204.5 + WALL)]
     geo.cut(ob, [convex("in", room, None, WALL)])
-    # the controller panel stands a little back
-    geo.cut(ob, [geo.box("t", (4, b - a, 30), (HW - 0.7 + 2, (a + b) / 2, 3.9), None, 0)])
+    geo.cut(ob, [geo.box("t", (30, b - a, 30), (183.2 + 15, (a + b) / 2, 1.2), None, 0)])  # room for the controller panel
     geo.cut(ob, [geo.box("t", (342.4, 181, 8), (0, 103, -2), None, 0)])  # the raised field takes the place of this floor
-    return [ob, field(m)]
+    geo.cut(ob, rear_bottom())
+    return [ob, field(m), joypanel(m)]
+
+
+def joypanel(m):
+    """Upright panel of the controller ports: it runs down to the lower edge, clear of the slanting flank."""
+    a, b, h = PORTS
+    x = HW - 0.7
+    s = [(x, h - 0.15), (x, 3.6), (186.4, 0.7), (183.3, 0.7), (183.3, 3.0), (x - WALL, 5.0), (x - WALL, h - 0.15)]
+    ob = geo.prism("joypanel", s, "y", a + 0.18, b - 0.18, m["case"])
+    geo.bevel(ob, 0.25, 1, 40)
+    return ob
 
 
 # --- underside -----------------------------------------------------------------------------
@@ -185,21 +195,26 @@ def bottom_slots():
     out = [geo.box("t", (40.4, 3.9, hi - lo), (s * 125.6, 161.9 - 7.5 * i, lo), None, 0) for s in (-1, 1) for i in range(10)]
     g = LOW + 1.8  # floor of the grooves
     for s in (-1, 1):
-        prof = [(s * 163.1, lo), (s * 173.4, lo), (s * 173.4, g), (s * 168.5, g), (s * 168.5, hi), (s * 163.1, hi)]
+        prof = [(s * 163.1, lo), (s * 175.4, lo), (s * 175.4, g), (s * 168.5, g), (s * 168.5, hi), (s * 163.1, hi)]
         out += [geo.prism("t", prof, "y", 161.9 - 7.37 * i - 1.75, 161.9 - 7.37 * i + 1.75, None) for i in range(17)]
-    front = [(19.8, lo), (9.4, lo), (9.4, g), (13.4, g), (13.4, hi), (19.8, hi)]
-    rear = [(186.4, lo), (202.0, lo), (202.0, g), (193.2, g), (193.2, hi), (186.4, hi)]
-    for x0, n, step, prof in ((142.5, 8, 7.55, front), (72.2, 20, 7.55, front), (-88.8, 7, 7.55, front), (133.0, 5, 7.5, rear), (-0.5, 18, 7.5, rear)):
+    front = [(19.8, lo), (8.4, lo), (8.4, g), (13.4, g), (13.4, hi), (19.8, hi)]
+    for x0, n, step, prof in ((142.5, 8, 7.55, front), (72.2, 20, 7.55, front), (-88.8, 7, 7.55, front)):
         out += [geo.prism("t", prof, "x", x0 - step * i - 1.8, x0 - step * i + 1.8, None) for i in range(n)]
     return out
+
+
+def rear_bottom():
+    """The long slots along the rear run right over the step, through the raised floor and the rim behind it."""
+    return [geo.box("t", (3.7, 15.6, 30), (x, 194.2, -20), None, 0) for x in (*(133.2 - 7.5 * i for i in range(6)), *(2.4 - 7.46 * i for i in range(19)))]
 
 
 def field(m):
     w, y0, y1 = FIELD
     lp = lambda i, z: geo.xy(geo.rrect(2 * (w - i), y1 - y0 - 2 * i, 0.8, 1, 0, (y0 + y1) / 2), z)  # noqa: E731
-    ob = geo.loft("field", [lp(5.2, WALL), lp(-1.5, WALL), lp(-1.5, 0.3), lp(-3.0, 0.02), lp(-0.4, LOW + 0.5), lp(0.2, LOW)], m["case"], True, True)
+    ob = geo.loft("field", [lp(5.2, WALL), lp(-1.5, WALL), lp(-1.5, 0.3), lp(-4.2, 0.02), lp(-0.4, LOW + 0.5), lp(0.2, LOW)], m["case"], True, True)
     geo.cut(ob, [geo.box("t", (2 * w - 10.6, y1 - y0 - 10.6, 20), (0, (y0 + y1) / 2, LOW + WALL), None, 0)])
     geo.cut(ob, bottom_slots())
+    geo.cut(ob, rear_bottom())
     a, b, c, d = LABEL
     geo.cut(ob, [geo.box("t", (b - a, d - c, 4), ((a + b) / 2, (c + d) / 2, LOW - 3.5), None, 0)])
     geo.cut(ob, [geo.cylinder("t", 5.6, LOW - 2, LOW + 1.0, "z", None, q, 20) for q in FEET] + [geo.cylinder("t", 3.4, LOW - 2, 6, "z", None, (-157.3, 49.3), 18)])
@@ -208,14 +223,14 @@ def field(m):
 
 def underside(m, low):
     p = []
-    for ob in low:
+    for ob in low[:2]:
         geo.cut(ob, [geo.cylinder("t", 3.7, -12, 1.7, "z", None, q, 18) for q in SCREWS])
     for x, y in SCREWS:
         p.append(geo.cylinder("screw", 3.0, 0.5, 2.6, "z", m["steel"], (x, y), 14))
         p += [geo.face("cross", [(x + a * u, y + b * v, 0.45 - e) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], (0, 0, -1), m["void"]) for u, v, e in ((1.7, 0.4, 0), (0.4, 1.7, 0.02))]
     for q in FEET:
         p.append(geo.cylinder("foot", 4.9, LOW - 1.6, LOW + 1.4, "z", m["rubber"], q, 18))
-    p.append(geo.box("fill_dark", (341, 180, 0.4), (0, 103, 2.55), m["void"], 0))
+    p.append(geo.box("fill_dark", (341, 190, 0.4), (0, 108, 2.55), m["void"], 0))
     return p
 
 
@@ -257,9 +272,7 @@ def fittings(m, arts):
     up = (0, math.cos(math.radians(TILT)), math.sin(math.radians(TILT)))
     for s, y in (("RESET", 109.6), ("OPTION", 91.0), ("SELECT", 72.6), ("START", 54.4), ("HELP", 36.2), ("POWER", 15.3)):
         p.append(wide(m, arts, s, arts["w"][s], (174.4, y, deck(y) + 0.31), (1, 0, 0), up))
-    led = geo.cylinder("led", 2.3, 0, 1.0, "z", m["led"], (0, 0), 14, 0.6)
-    geo.move(led, (173.7, 25.4, deck(25.4) + 0.05), (TILT, 0, 0))
-    p.append(led)
+    p.append(wide(m, arts, "glow", 6.4, (173.7, 25.4, deck(25.4) + 0.31), (1, 0, 0), up))  # the light shines through the strip
     floor = [(2.6, 20.6), (3.4, 20.6), (3.4, deck(3.4) - 4.6), (e + 1, deck(e + 1) - 4.6), (e + 1, deck(e + 1) - 3.9), (2.6, deck(2.6) - 3.9)]
     p.append(geo.prism("fill_floor", floor, "x", a - 1, b + 1, m["void"]))
     p.append(geo.box("fill_shade", (372, 0.5, 14), (0, 201.6, 37.5), m["void"], 0))

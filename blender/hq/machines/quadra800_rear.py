@@ -108,7 +108,7 @@ def grille(m):
         x = x0 + (x1 - x0) * i / 5
         p.append(geo.box("rib", (2.2, 2.6, z1 - z0), (x, y(x) - 3.7, z0), k, 0))
         p.append(geo.box("rib", (2.2, y(x) - 385.4, z1 - z0), (x, (y(x) - 5.0 + 380.4) / 2, z0), m["black"], 0))
-    p.append(geo.box("back", (x1 - x0 + 2, 1.2, 5 * pitch), (cx, 380.4, z0 - 1), m["back"], 0))
+    p.append(geo.box("back", (x1 - x0 + 2, 1.2, 5 * pitch), (cx, 383.4, z0 - 1), m["back"], 0))
     p.append(geo.box("fill_grille", (x1 - x0 + 2, 0.6, 13 * pitch + 2), (cx, 378.4, z0 + 5 * pitch - 1), m["void"], 0))
     # edges of the power supply's sheet behind the openings
     for x in (x0 + 9, x0 + 41, x0 + 68, x0 + 100, x0 + 124):
@@ -163,7 +163,7 @@ def sockets(m, arts):
         p += turn(ports.minidin(chrome, arts, 0, 0, SEAT + 1.4, a), PORTS[n])
         p += turn([geo.box("shield", (16, 0.6, 16), (0, SEAT - 1.2, -8), m["case"], 0)], PORTS[n])
     for n in ("speaker", "mic"):
-        p += turn(ports.jack(chrome, 0, 0, SEAT - 0.4, 4.2, 2.2, 2.6, "steel"), PORTS[n])
+        p += turn(ports.jack(m, 0, 0, SEAT - 0.4, 4.2, 2.9, 2.6, "steel"), PORTS[n])
         p += turn([geo.box("shield", (13, 0.6, 13), (0, SEAT - 1.4, -6.5), m["black"], 0)], PORTS[n])
     for n, w in (("video", 44), ("scsi", 58)):
         p += turn([geo.box("shield", (w, 0.6, 14), (0, SEAT - 1.2, -7), m["black"], 0)], PORTS[n])

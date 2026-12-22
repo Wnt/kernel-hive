@@ -460,7 +460,8 @@ def edge_slot(k):
         x = 21.5 + (i - 9.5) * 2.0
         for y0, y1 in ((2.0, 4.0), (5.6, 7.6)):
             d.rectangle([v * kk for v in (x - 0.65, y0, x + 0.65, y1)], fill=(12, 12, 13))
-            d.rectangle([v * kk for v in (x - 0.36, y0 + 0.2, x + 0.36, y1 - 0.2)], fill=(128, 118, 90))
+            d.rectangle([v * kk for v in (x - 0.36, y0 + 0.2, x + 0.36, y1 - 0.2)], fill=(50, 49, 46))
+            d.rectangle([v * kk for v in (x - 0.36, y0 + 0.5, x + 0.36, y0 + 0.8)], fill=(112, 107, 94))
     return small(im)
 
 
@@ -501,8 +502,13 @@ def ballring(k):
     im = mask(50 * kk, 50 * kk)
     d = art.ImageDraw.Draw(im)
     d.ellipse([0.6 * kk, 0.6 * kk, 49.4 * kk, 49.4 * kk], outline=255, width=round(0.55 * kk))
-    pts = [(-19.8, -12.8), (-19.8, 4), (-17.5, 9.5), (-13.5, 14), (-9, 16.8), (9, 16.8), (13.5, 14), (17.5, 9.5), (19.8, 4), (19.8, -12.8), (-19.8, -12.8)]
-    d.line([((25 + x) * kk, (25 - y) * kk) for x, y in pts], fill=255, width=round(0.5 * kk), joint="curve")
+    d.ellipse([2.2 * kk, 2.2 * kk, 47.8 * kk, 47.8 * kk], outline=255, width=round(0.4 * kk))
+    bulge = lambda r, y: [(r * math.sin(a), y - r * math.cos(a)) for a in (math.radians(i) for i in range(-48, 49, 6))]  # noqa: E731
+    # the door with the notch of its catch, and below it the opening it slides in
+    door = [(-17.8, -10.6), (-17.8, 5), (-16.6, 8.6), (-11, 15.4), (-8.6, 16.6), (-3.4, 16.6), (-3.4, 15.2), (3.4, 15.2), (3.4, 16.6), (8.6, 16.6), (11, 15.4), (16.6, 8.6), (17.8, 5), (17.8, -10.6), *bulge(14.6, 0)[::-1], (-17.8, -10.6)]
+    slot = [(-17.8, -10.6), (-17.8, -13.8), *bulge(16.4, -2.8), (17.8, -13.8), (17.8, -10.6)]
+    for pts in (door, slot):
+        d.line([((25 + x) * kk, (25 - y) * kk) for x, y in pts], fill=255, width=round(0.5 * kk), joint="curve")
     return relief(im, k, 0.2)
 
 
