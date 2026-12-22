@@ -156,9 +156,11 @@ export class Visitor {
   place(camera: PerspectiveCamera) {
     camera.position.set(this.at[0], EYE, this.at[1]);
     camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
-    // A tall narrow screen needs a taller view to keep the width.
-    const fov = camera.aspect >= 1.3 ? this.fov
-      : (2 * Math.atan(Math.tan(this.fov * Math.PI / 360) * Math.min(1.3 / camera.aspect, 1.75)) * 180) / Math.PI;
+    // A tall narrow screen needs a taller view to keep the width,
+    // but not one so tall that it bends.
+    const half = Math.tan((this.fov * Math.PI) / 360);
+    const taller = Math.max(half, Math.min((half * 1.3) / camera.aspect, 1.1));
+    const fov = (2 * Math.atan(taller) * 180) / Math.PI;
     if (Math.abs(camera.fov - fov) > 1e-3) { camera.fov = fov; camera.updateProjectionMatrix(); }
   }
 }

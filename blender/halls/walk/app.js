@@ -266,6 +266,7 @@ window.museum = {
   go,
   jump(name) {
     const stop = stops[this.stops.indexOf(name)];
+    begun();
     here = stops.indexOf(stop);
     free = false;
     visitor.stand(stop.at, stop.view);
