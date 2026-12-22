@@ -21,6 +21,8 @@ import time
 from pathlib import Path
 
 import bpy
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 import mathutils
 import numpy as np
 
@@ -147,6 +149,47 @@ def split_long(p, uv, colour, faces, longest=0.11):
     return p, uv, colour, faces
 
 
+def buried(p, faces, rays=20):
+    """Which corners lie inside or right under another part of the same machine. No light
+    gets there, and their dark would spread over the face they belong to."""
+    tree = BVHTree.FromPolygons(p.tolist(), faces.tolist())
+    a, b, c = (p[faces[:, i]] for i in range(3))
+    across = np.cross(b - a, c - a)
+    normal = np.zeros_like(p)
+    for i in range(3):
+        np.add.at(normal, faces[:, i], across)
+    normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-12)
+    rng = np.random.default_rng(3)
+    ball = rng.normal(size=(rays, 3))
+    ball /= np.linalg.norm(ball, axis=1, keepdims=True)
+    out = np.zeros(len(p), bool)
+    for i, (at, n) in enumerate(zip(p, normal)):
+        start, blocked = Vector(at + n * 0.0008), 0
+        for way in ball * 0.98 + n:
+            _, facing, _, far = tree.ray_cast(start, Vector(way).normalized(), 0.6)
+            blocked += far is not None and (far < 0.012 or facing.dot(Vector(way)) > 0)
+        out[i] = blocked > rays * 0.45
+    return out
+
+
+def spread(light, faces, dark):
+    """Gives the buried corners the light of the nearest others on the same surface."""
+    ends = np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]])
+    ends = np.concatenate([ends, ends[:, ::-1]])
+    light, dark = light.copy(), dark.copy()
+    for _ in range(12):
+        near = ends[dark[ends[:, 0]] & ~dark[ends[:, 1]]]
+        if not len(near):
+            break
+        total, count = np.zeros_like(light), np.zeros(len(light))
+        np.add.at(total, near[:, 0], light[near[:, 1]])
+        np.add.at(count, near[:, 0], 1)
+        got = count > 0
+        light[got] = total[got] / count[got, None]
+        dark[got] = False
+    return light
+
+
 def exhibit_pieces(helper, out, exact, cards):
     index, read = bake.read_exhibits(out)
     pieces = []
@@ -164,6 +207,7 @@ def exhibit_pieces(helper, out, exact, cards):
                              faces.astype("<u2").tobytes()])
             pieces.append({"order": order, "part": part, "points": p @ frame[:3, :3].T + frame[:3, 3],
                            "uv": np.column_stack([uv[:, 0], 1 - uv[:, 1]]), "colour": colour, "faces": faces,
+                           "buried": buried(p, faces) if part == "body" else np.zeros(len(p), bool),
                            "raw": data})
     return pieces
 
@@ -466,8 +510,10 @@ def cook(args, kit, spec, names, big, small, exhibits, exact, helper, log):
     small_light = bake.bake_vertices(small_ob)
     log("furniture baked")
     # Several face corners meet in each vertex and are averaged, so few samples do.
-    scene.cycles.samples = max(8, args.samples // 4)
+    scene.cycles.samples = max(8, args.samples // 2)
     machine_light = bake.bake_vertices(machines) if machines else np.zeros((0, 3))
+    if machines:
+        machine_light = spread(machine_light, faces, np.concatenate([e["buried"] for e in exhibits]))
     log("machines baked")
     return pixels, small_light, machine_light
 

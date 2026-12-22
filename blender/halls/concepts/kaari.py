@@ -105,7 +105,10 @@ def disc(kit, material, x, y, z, rx, rz, sides):
 def pipe(kit, material, line, r, sides=8):
     """A round bar along a line in space."""
     line = np.asarray(line, float)
-    along = unit(np.gradient(line, axis=0))
+    along = np.gradient(line, axis=0)
+    if np.linalg.norm(line[0] - line[-1]) < 1e-6:  # a ring: its two ends must not run into each other
+        along[[0, -1]] = line[1] - line[-2]
+    along = unit(along)
     side = np.cross(along, (0.0, 1.0, 0.0))
     if np.linalg.norm(side, axis=1).min() < 0.05:
         side = np.cross(along, (0.36, 0.0, 0.93))
@@ -113,9 +116,7 @@ def pipe(kit, material, line, r, sides=8):
     up = np.cross(side, along)
     angles = np.linspace(0, math.tau, sides + 1)
     rows = [line + (side * math.cos(a) + up * math.sin(a)) * r for a in angles]
-    middle, a = len(line) // 2, math.pi / sides
-    kit.grid(material, rows, tuple(line[middle] + (side * math.cos(a) + up * math.sin(a))[middle] * 9),
-             small=True, crease=180)
+    kit.grid(material, rows, None, small=True, crease=180)  # turned this way round, it faces outwards
 
 
 def track(kit, line, wide, material="carpet", y=0.0, edge="copper"):
@@ -335,11 +336,11 @@ def reveal(kit, material, edge, out, round_, depth):
     round_ = np.broadcast_to(round_, len(edge))[:, None]
     rows = [edge + into * round_ * math.sin(a) + out * round_ * (1 - math.cos(a))
             for a in np.linspace(0, math.pi / 2, 9)]
-    rows.append(edge + into * round_ + out * depth)
-    m = len(edge) // 2
-    across = unit(np.cross(edge[m] - edge[m - 1], rows[1][m] - edge[m]))
-    across = across if across @ (into[m] - out[m]) > 0 else -across
-    kit.grid(material, rows, tuple(edge[m] + across), crease=180)
+    rows.append(edge + into * round_ + out * np.broadcast_to(depth, len(edge))[:, None])
+    across = unit(np.cross(edge[middle] - edge[middle - 1], rows[1][middle] - edge[middle]))
+    # The way it faces is told by its side: at the middle, the tip of a slot, it has no area.
+    faces = rows if across @ (into[middle] - out[middle]) > 0 else [row[::-1] for row in rows]
+    kit.grid(material, faces, None, crease=180)
     return rows[-1]
 
 
@@ -356,7 +357,7 @@ STEP = math.radians(22.4)  # from one tunnel to the next
 ERA_ANGLES = [(i - 3.5) * STEP for i in range(8)]
 PIT = (0.0, -0.6)  # its centre, x and z
 PIT_R = 4.6
-DOOR_HALF, DOOR_HIGH = 1.0, 2.35
+DOOR_HALF, DOOR_HIGH, DOOR_ROUND = 1.0, 2.2, 2.6  # its corners stay inside the arch of the tunnels
 WALL = 0.15  # half of the wall between a tunnel and its room
 TUNNEL_END = 25.5  # from the middle of the aula
 FLOOR_R = 20.4  # the round mosaic, about the pit
@@ -411,17 +412,20 @@ def aula_shell():
     return shell
 
 
-def skylight(kit, shell, k, hole, roll=0.22, deep=1.0, bar=0.025, pane="glass"):
+def skylight(kit, shell, k, hole, roll=0.22, deep=1.0, bar=0.025, glazing="glass"):
     edge, out, half = shell.outline(k, hole)
-    far = reveal(kit, "shell", edge, out, np.minimum(roll, half * 0.6), deep)
+    # As deep as it is wide, or its narrow ends would be black clefts.
+    depth = np.clip(half * 1.6, 0.03, deep)
+    far = reveal(kit, "shell", edge, out, np.minimum(np.minimum(roll, half * 0.6), depth * 0.6), depth)
     n = len(edge) // 2
-    left, right = far[:n + 1] - out[:n + 1] * 0.25, far[n:][::-1] - out[:n + 1] * 0.25
-    kit.strip(pane, left, right, (0, 0, 0))
+    pane = far - out * (depth * 0.25)[:, None]
+    left, right = pane[:n + 1], pane[n:][::-1]
+    kit.strip(glazing, left, right, (0, 0, 0))
     if not bar:
         return
     # The pane sits deep in the slot in a copper frame, held by bars about a metre apart.
     # Clear of the wall: points of it inside would be black and darken their neighbours.
-    line = far - out * 0.25
+    line = pane
     across = np.concatenate([right, left[-2::-1]]) - line
     wide = np.linalg.norm(across, axis=1, keepdims=True)
     pipe(kit, "copper", dense(line + across / np.maximum(wide, 1e-6) * np.minimum(wide * 0.45, bar * 1.15), 0.4), bar)
@@ -438,7 +442,7 @@ def doorway(kit, end, out, colour, glow):
     side = unit(end[-1] - end[0])
     foot = (end[0] + end[-1]) / 2
     x, y = (end - foot) @ side, end[:, 1]
-    grow = (np.abs(x / DOOR_HALF) ** 3.5 + np.abs(y / DOOR_HIGH) ** 3.5) ** (-1 / 3.5)
+    grow = (np.abs(x / DOOR_HALF) ** DOOR_ROUND + np.abs(y / DOOR_HIGH) ** DOOR_ROUND) ** (-1 / DOOR_ROUND)
     hole = foot + side * (x * grow)[:, None] + np.column_stack([0 * y, y * grow, 0 * y])
     m = len(end) // 2
     kit.strip(colour, end, hole, tuple(end[m] - out))
@@ -627,7 +631,7 @@ def eye(kit, shell, r, y):
     for f in (0.94, 0.42):
         pipe(kit, "copper", pane + ring * f - (0, 0.05, 0), 0.02 * r)
     for a in range(0, 64, 8):
-        spoke = np.array([pane + ring[a] * f - (0, 0.05, 0) for f in np.linspace(0.445, 0.915, 9)])
+        spoke = np.array([pane + ring[a] * f - (0, 0.05, 0) for f in np.linspace(0.46, 0.9, 9)])
         pipe(kit, "copper", spoke, 0.013 * r)
 
 
@@ -978,7 +982,8 @@ def room(kit, helper, era=2):
     kit.grid("ground", [near, near * (1, 1, 0) + (0, 0, threshold)], "up", plan=True)
 
     # The aula's lane comes in, runs a loop and sends a branch to every niche.
-    loop = plan.inside(turns, 1.75)[:, [0, 2]]
+    # A line at one distance from the wall would fold over itself in the corners of a small room.
+    loop = plan(turns, ROOM_R, 0.0)[:, [0, 2]] * (1 - 1.68 / plan.x, 1 - 1.68 / plan.z)
     track(kit, loop, (0.5, 0.5))
     track(kit, [(0, threshold), (0, loop[128][1] + 0.27)], (1.3, 1.3))
     for k in range(niches):
