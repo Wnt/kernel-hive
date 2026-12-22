@@ -70,3 +70,12 @@ needs no bake. A baked card's last two triangles are its printed face. The board
 stand beside each tunnel's mouth (`hall/board.ts`), reckoned from the room's `door`.
 One is on the guided tour or walks freely as in a first-person game; `input.ts` has
 the keys.
+
+## Machines that come apart
+
+`assemble.py` copies `<unit>.open.glb` for every machine whose `blender/hq/machines/<id>.json`
+has `open` (docs/lab/HQ-MODELS.md, "The shared form") and lists its units in `tour.json`.
+Only those machines get "Take it apart" in the hall; the file is fetched when it is pressed.
+`hall/kit.ts` plays the steps, `hall/bench.ts` circles the camera round the table and makes
+room for the parts, `TakeApart.tsx` is the panel. The hall fits the picture to the parts
+itself, so of `views` it reads only the step after which one sees inside.

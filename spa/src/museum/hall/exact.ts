@@ -9,6 +9,7 @@ import {
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { fetchPacked, fetchTexture, posterOf, SMALL, type TextureShelf } from './files';
+import { Kit } from './kit';
 import { gainOf, type HallMachine, type Lamp, type Place } from './place';
 
 /** The part of a station's picture that fills its glass, where the emulator draws a wide
@@ -30,8 +31,8 @@ interface Exact {
   screen: Texture;
   /** The same picture whole, while the near version is there. */
   sharp: Texture | null;
-  /** Groups of the near version that a kit of parts stands for. */
-  replaced: string[];
+  /** A kit of its parts stands in its place. */
+  replaced: boolean;
   light: Texture | null;
   at: Vector3;
 }
@@ -114,7 +115,7 @@ export class ExactModels {
       machine.holder.add(stand);
       stand.add(far);
       const at = stand.getWorldPosition(new Vector3()).add(new Vector3(0, 0.3, 0));
-      const exact: Exact = { machine, place, stand, far, near: null, screen, sharp: null, replaced: [], light: null, at };
+      const exact: Exact = { machine, place, stand, far, near: null, screen, sharp: null, replaced: false, light: null, at };
       this.dress(exact, far);
       this.all.push(exact);
     }));
@@ -177,8 +178,8 @@ export class ExactModels {
       const wanted = nearest.includes(exact);
       if (wanted && !exact.near) this.fetchNear(exact);
       const near = exact.near instanceof Object ? exact.near : null;
-      if (near) near.visible = wanted;
-      exact.far.visible = !(wanted && near) && !exact.replaced.length;
+      if (near) near.visible = wanted && !exact.replaced;
+      exact.far.visible = !(wanted && near) && !exact.replaced;
     }
   }
 
@@ -192,7 +193,6 @@ export class ExactModels {
       await this.warmed(near);
       if (this.closed) { disposeTree(near); return; }
       exact.near = near;
-      this.hideReplaced(exact);
       exact.stand.add(near);
       near.updateMatrixWorld(true);
       this.changed();
@@ -211,28 +211,23 @@ export class ExactModels {
   }
 
   /** The parts of a machine that opens, lit like the machine itself. */
-  async fetchKit(machine: HallMachine, unit: string): Promise<Object3D> {
+  async fetchKit(machine: HallMachine, unit: string): Promise<Kit> {
     const exact = this.all.find((candidate) => candidate.machine === machine);
     if (!exact) throw new Error(`${machine.id} is not there to open`);
-    const kit = await fetchModel(`hq/${unit}.open.glb`);
-    this.dress(exact, kit);
-    await this.warmed(kit);
+    const kit = new Kit(await fetchModel(`hq/${unit}.open.glb`));
+    this.dress(exact, kit.scene);
+    await this.warmed(kit.scene);
     return kit;
   }
 
-  /** Stands a kit in the place of the closed groups; null puts these back. */
-  standKit(machine: HallMachine, kit: Object3D | null, replaces: string[]) {
-    const exact = this.all.find((candidate) => candidate.machine === machine)!;
-    exact.replaced = replaces;
-    this.hideReplaced(exact);
-    if (!kit) return;
-    exact.stand.add(kit);
+  standKit(machine: HallMachine, kit: Object3D) {
+    this.all.find((candidate) => candidate.machine === machine)!.stand.add(kit);
     kit.updateMatrixWorld(true);
   }
 
-  private hideReplaced({ near, replaced }: Exact) {
-    if (!(near instanceof Object)) return;
-    for (const group of near.children) group.visible = !replaced.includes(group.name);
+  /** The parts need the room of the whole machine, its screen and leads too. */
+  hide(machine: HallMachine, hidden: boolean) {
+    this.all.find((candidate) => candidate.machine === machine)!.replaced = hidden;
   }
 
   dropKit(kit: Object3D) {

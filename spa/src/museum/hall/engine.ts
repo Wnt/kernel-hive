@@ -11,7 +11,7 @@ import { fetchFile, posterOf, SMALL, TextureShelf } from './files';
 import { Ground, placed } from './ground';
 import { Outline } from './outline';
 import { drawBoard, drawCard, fontsReady, type Label } from './paper';
-import { buildPlace, gainOf, printCard, type HallMachine, type Place, type TourPart } from './place';
+import { buildPlace, gainOf, printCard, type HallMachine, type Place, type TourPart, type Unit } from './place';
 import { liveQuad } from './liveQuad';
 import { warm } from './warm';
 import { aim, Visitor, type View } from './visitor';
@@ -270,7 +270,7 @@ export class Hall {
     this.redraw();
   }
 
-  takeApart(part: number, station: string, unit: string, say: (state: BenchState) => void) {
+  takeApart(part: number, station: string, unit: Unit, say: (state: BenchState) => void) {
     const [place, machine] = [this.places[part], this.machine(part, station)];
     if (!place || !machine) return Promise.reject(new Error(`${station} is not there to open`));
     return this.bench.open(machine, place, unit, say);

@@ -18,7 +18,7 @@ interface Motion {
 }
 interface CableEnd { node: string; at: Three; dir: Three; spread: Three }
 interface CableInfo { wires: string[]; r: number; a: CableEnd; b: CableEnd }
-interface RootInfo { steps: string[]; replaces: string[]; cables?: CableInfo[]; motions: Motion[] }
+interface RootInfo { steps: string[]; cables?: CableInfo[]; motions: Motion[] }
 interface PartInfo { name: string; note?: string; motions: Motion[] }
 
 interface Moving { node: Object3D; rest: Vector3; scale: number; motions: Motion[] }
@@ -39,8 +39,6 @@ const read = (node: Object3D): unknown => {
 
 export class Kit {
   readonly steps: string[];
-  /** The groups of the closed model that this one stands for. */
-  readonly replaces: string[];
   readonly parts: KitPart[] = [];
   private moving: Moving[] = [];
   private wires: Cable[];
@@ -57,9 +55,8 @@ export class Kit {
       else this.parts.push({ id: node.name, name: about.name, note: about.note ?? '', node });
     });
     if (!root || !info) throw new Error('not a machine that opens');
-    const { steps, replaces, cables = [] } = info as RootInfo;
+    const { steps, cables = [] } = info as RootInfo;
     this.steps = steps;
-    this.replaces = replaces;
     this.wires = cables.map((cable) => new Cable(cable, root!, (id) => {
       const part = this.parts.find((one) => one.id === id);
       if (!part) throw new Error(`a cable ends in ${id}, which is not there`);

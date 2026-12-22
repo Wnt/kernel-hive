@@ -21,12 +21,18 @@ export interface Asked {
   reading: boolean;
   /** The machine the visitor stands at or looks at. */
   station: string | null;
+  /** A machine is being taken apart. */
+  apart: boolean;
   step: (by: 1 | -1) => void;
   home: () => void;
   wander: () => void;
   open: (thing: Thing) => void;
   read: (station: string) => void;
   enter: (station: string) => void;
+  /** Takes the machine the visitor is at apart, if it can be. */
+  takeApart: () => void;
+  /** One step further apart, or back together. */
+  part: (by: 1 | -1) => void;
   list: () => void;
   plan: () => void;
   /** Escape with a free mouse. */
@@ -99,10 +105,17 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
 
   // --- mouse and touch --------------------------------------------------------
   let grip: { id: number; x: number; y: number; moved: number } | null = null;
+  const fingers = new Map<number, [number, number]>();
+  const spread = () => {
+    const [a, b] = [...fingers.values()];
+    return Math.hypot(a[0] - b[0], a[1] - b[1]);
+  };
   canvas.addEventListener('pointerdown', (event) => {
-    if (grip || held()) return;
-    grip = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: 0 };
+    if (held()) return;
+    fingers.set(event.pointerId, [event.clientX, event.clientY]);
     canvas.setPointerCapture(event.pointerId);
+    if (grip) { grip.moved = Infinity; return; }
+    grip = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: 0 };
   }, { signal });
   canvas.addEventListener('pointermove', (event) => {
     if (held()) return;
@@ -110,12 +123,21 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
       if (event.pointerType === 'mouse') hall.pointer = [event.clientX, event.clientY];
       return;
     }
+    const page = ask();
+    if (page.apart && fingers.size === 2 && fingers.has(event.pointerId)) {
+      const before = spread();
+      fingers.set(event.pointerId, [event.clientX, event.clientY]);
+      if (before > 0) hall.bench.zoom(before / Math.max(1, spread()));
+      if (event.pointerId === grip.id) grip = { ...grip, x: event.clientX, y: event.clientY };
+      return;
+    }
     if (event.pointerId !== grip.id) return;
     const [dx, dy] = [event.clientX - grip.x, event.clientY - grip.y];
     grip = { ...grip, x: event.clientX, y: event.clientY, moved: grip.moved + Math.abs(dx) + Math.abs(dy) };
     if (grip.moved <= CLICK_PX) return;
     // On one's own the head turns the way of the hand; on the tour one drags the picture.
-    if (ask().free) hall.aim(dx, dy, event.pointerType === 'mouse' ? 0.004 : 0.006);
+    if (page.apart) hall.bench.orbit(dx, dy);
+    else if (page.free) hall.aim(dx, dy, event.pointerType === 'mouse' ? 0.004 : 0.006);
     else hall.turn(dx, dy);
   }, { signal });
   canvas.addEventListener('pointerleave', () => { if (!grip) hall.pointer = null; }, { signal });
@@ -124,12 +146,14 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
     if (held() && Math.abs(event.movementX) + Math.abs(event.movementY) < 600) hall.aim(event.movementX, event.movementY);
   }, { signal });
   const lift = (event: PointerEvent) => {
+    fingers.delete(event.pointerId);
     if (!grip || event.pointerId !== grip.id) return;
     const clicked = event.type === 'pointerup' && grip.moved <= CLICK_PX;
     grip = null;
     if (!clicked) return;
     const page = ask();
     const spot: [number, number] = [event.clientX, event.clientY];
+    if (page.apart) { hall.pickPart(spot); return; }
     const thing = hall.thingAt(spot);
     if (thing) { page.open(thing); return; }
     if (touch || event.pointerType !== 'mouse') {
@@ -155,6 +179,10 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
   let last = 0;
   canvas.addEventListener('wheel', (event) => {
     event.preventDefault();
+    if (ask().apart) {
+      hall.bench.zoom(Math.exp((event.deltaMode === 1 ? event.deltaY * 24 : event.deltaY) * 0.0015));
+      return;
+    }
     if (ask().free) return;
     const now = performance.now();
     // One notch, or one trackpad flick, is one stop: the flick's long tail keeps
@@ -177,9 +205,17 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
   window.addEventListener('keydown', (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey) { letGo(); return; }
     const { target, key, code } = event;
-    if (target instanceof HTMLElement && target.closest('select, input')) return;
+    if (target instanceof HTMLElement && target.closest('select, input') && event.key !== 'Escape') return;
     const page = ask();
     if (page.reading) return;
+    if (page.apart) {
+      if (key === 'Escape') page.escape();
+      else if (key === 'ArrowRight' || key === 'ArrowUp') page.part(1);
+      else if (key === 'ArrowLeft' || key === 'ArrowDown') page.part(-1);
+      else return;
+      event.preventDefault();
+      return;
+    }
     if (key === 'Shift') { if (down.size) push(true); return; }
     const onControl = target instanceof HTMLElement && target.closest('button, a') !== null;
     if (code in MOVES && (page.free || code.startsWith('Key'))) {
@@ -197,7 +233,8 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
       const thing = page.free ? hall.thingAt(hall.pointer) : null;
       if (thing) page.open(thing);
       else if (page.station) page.read(page.station);
-    } else if (code === 'KeyL') page.list();
+    } else if (code === 'KeyO') page.takeApart();
+    else if (code === 'KeyL') page.list();
     else if (code === 'KeyM') page.plan();
     else return;
     event.preventDefault();

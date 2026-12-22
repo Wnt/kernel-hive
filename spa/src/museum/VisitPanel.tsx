@@ -9,7 +9,7 @@ const touch = window.matchMedia('(pointer: coarse)').matches;
 /** Everything around the picture: where am I, what is this, open it, move on. */
 export default function VisitPanel({
   tour, stop, part, waiting, mouse, thing, listed, planOpen,
-  onPlan, onGo, onRoom, onStep, onRead, onUse, onList, onFree, onTour,
+  onPlan, onGo, onRoom, onStep, onRead, onUse, onApart, onList, onFree, onTour,
 }: {
   tour: Tour;
   /** null while walking freely. */
@@ -28,6 +28,8 @@ export default function VisitPanel({
   onStep: (by: 1 | -1) => void;
   onRead: (station: string) => void;
   onUse: (station: string) => void;
+  /** Takes the machine in front apart. */
+  onApart: () => void;
   onList: (part: number) => void;
   onFree: () => void;
   onTour: () => void;
@@ -51,7 +53,8 @@ export default function VisitPanel({
   }, [part]);
   const { label } = tour.parts[part];
   const vm = stop?.station ? lineup.find(({ id }) => id === stop.station) : undefined;
-  const hardware = tour.parts[part].machines.find(({ id }) => id === stop?.station)?.machine;
+  const machine = tour.parts[part].machines.find(({ id }) => id === stop?.station);
+  const hardware = machine?.machine;
   const count = tour.stops.filter((one) => one.part === part && one.station).length;
   const kicker = waiting ? 'Opening the room…'
     : vm ? [hardware === vm.displayName ? null : hardware, vm.era_year ?? vm.year].filter(Boolean).join(', ')
@@ -102,6 +105,7 @@ export default function VisitPanel({
                 {vm ? (
                   <>
                     <button type="button" onClick={() => onRead(vm.id)}>Read about it</button>
+                    {machine?.open && <button type="button" onClick={onApart}>Take it apart</button>}
                     <button type="button" className="is-main" onClick={() => onUse(vm.id)}>Use this machine</button>
                   </>
                 ) : <button type="button" onClick={() => onList(part)}>{part ? 'Machines in this room' : 'Highlights'}</button>}
@@ -109,7 +113,7 @@ export default function VisitPanel({
             </div>
             <button type="button" className="museum-step" aria-label="Next stop" onClick={() => onStep(1)}>›</button>
           </section>
-        ) : thing ? <Sight tour={tour} thing={thing} onRead={onRead} onUse={onUse} onList={onList} />
+        ) : thing ? <Sight tour={tour} thing={thing} onRead={onRead} onUse={onUse} onApart={onApart} onList={onList} />
           : <FreeHint mouse={mouse} label={waiting ? 'Opening the room…' : label} />}
         <nav className="museum-eras" aria-label="Rooms" ref={eras}>
           {tour.parts.map((one, i) => (
@@ -146,15 +150,18 @@ function FreeHint({ mouse, label }: { mouse: 'held' | 'free' | 'refused'; label:
 }
 
 /** What is in the middle of the picture, and what can be done with it. */
-function Sight({ tour, thing, onRead, onUse, onList }: {
+function Sight({ tour, thing, onRead, onUse, onApart, onList }: {
   tour: Tour;
   thing: Thing;
   onRead: (station: string) => void;
   onUse: (station: string) => void;
+  /** Takes the machine in front apart. */
+  onApart: () => void;
   onList: (part: number) => void;
 }) {
   const lineup = useMuseum((state) => state.listedVms);
   const vm = thing.kind !== 'board' ? lineup.find(({ id }) => id === thing.station) : undefined;
+  const opens = vm && tour.parts[thing.part].machines.find(({ id }) => id === vm.id)?.open;
   return (
     <div className="museum-sight" aria-live="polite">
       <b>{vm ? `${vm.displayName}, ${vm.era_year ?? vm.year}` : tour.parts[thing.part].label}</b>
@@ -162,6 +169,7 @@ function Sight({ tour, thing, onRead, onUse, onList }: {
         {vm ? (
           <>
             <button type="button" onClick={() => onRead(vm.id)}>{!touch && <kbd>E</kbd>} Read about it</button>
+            {opens && <button type="button" onClick={onApart}>{!touch && <kbd>O</kbd>} Take it apart</button>}
             <button type="button" onClick={() => onUse(vm.id)}>{!touch && <kbd>Enter</kbd>} Use this machine</button>
           </>
         ) : <button type="button" onClick={() => onList(thing.part)}>{!touch && <kbd>E</kbd>} Machines in this room</button>}

@@ -32,7 +32,12 @@ def openable(hq, model):
     """What of a machine comes apart: the units its page names and whose parts are there."""
     about = MACHINES / f"{model}.json"
     units = json.loads(about.read_text()).get("open", []) if about.exists() else []
-    return [{"unit": u["unit"], "name": u["name"]} for u in units if (hq / f"{u['unit']}.open.glb").exists()]
+    return [
+        # Its views are named after steps: closed, open to look inside, all apart.
+        {"unit": u["unit"], "name": u["name"], "open": min(int(step) for step in u["views"] if step != "0")}
+        for u in units
+        if (hq / f"{u['unit']}.open.glb").exists()
+    ]
 
 
 def main():

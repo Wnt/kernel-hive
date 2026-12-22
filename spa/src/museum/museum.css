@@ -97,6 +97,21 @@
 .museum-sight button { min-height: 28px; padding: 0; border: 0; background: none; color: #fff; font: inherit; cursor: pointer; }
 .museum-sight button:hover { text-decoration: underline; }
 
+.museum.is-apart :is(.museum-bar, .museum-dock, .museum-cross, .museum-stick) { display: none; }
+.museum-apart {
+  position: absolute; z-index: 6; left: 50%; bottom: 14px; width: min(640px, calc(100% - 24px)); transform: translateX(-50%);
+  display: grid; gap: 9px; padding: 11px 14px 13px; border-radius: 12px;
+  background: var(--paper-raised); color: var(--ink); box-shadow: var(--shadow-2);
+}
+.museum-apart header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.museum-apart h1 { flex: 1 1 130px; margin: 0; font: 700 19px/1.2 var(--font-ui); }
+.museum-apart-words { min-height: 2.9em; margin: 0; color: var(--ink-soft); font: 500 14px/1.45 var(--font-ui); }
+.museum-apart-words b { color: var(--ink); }
+.museum-apart-steps { display: flex; align-items: center; gap: 10px; }
+.museum-apart-steps > :is(input, select) { flex: 1; min-width: 0; }
+.museum-apart-steps input { height: 40px; accent-color: var(--accent); }
+.museum-apart .museum-button:disabled { opacity: 0.45; cursor: default; }
+
 .museum-list {
   --era: var(--accent);
   position: absolute; z-index: 6; left: 12px; top: 64px; bottom: 14px; width: min(350px, calc(100% - 24px));

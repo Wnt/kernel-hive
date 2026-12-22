@@ -16,7 +16,8 @@ export default function RoomList({ tour, part, here, onGo, onClose }: {
   const { label, color } = tour.parts[part];
   const machines = useMemo(() => tour.stops.flatMap((stop) => {
     const vm = stop.part === part && lineup.find(({ id }) => id === stop.station);
-    return vm ? [{ vm, stop, year: vm.era_year ?? vm.year }] : [];
+    const opens = Boolean(tour.parts[part].machines.find(({ id }) => id === stop.station)?.open);
+    return vm ? [{ vm, stop, opens, year: vm.era_year ?? vm.year }] : [];
   }).sort((a, b) => Number(a.year) - Number(b.year) || a.vm.displayName.localeCompare(b.vm.displayName)), [lineup, part, tour]);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus({ preventScroll: true }), [part]);
@@ -30,13 +31,13 @@ export default function RoomList({ tour, part, here, onGo, onClose }: {
         <button type="button" className="museum-close" aria-label="Close the list" onClick={onClose}>×</button>
       </header>
       <ul>
-        {machines.map(({ vm, stop, year }) => (
+        {machines.map(({ vm, stop, opens, year }) => (
           <li key={stop.key}>
             <button type="button" aria-current={vm.id === here || undefined} onClick={() => onGo(stop)}>
               <img src={publicAssetUrl(`/posters/${vm.id}/desktop.webp`)} alt="" loading="lazy" />
               <span>
                 <b>{vm.displayName}</b>
-                {year}
+                {opens ? `${year}, can be taken apart` : year}
               </span>
             </button>
           </li>

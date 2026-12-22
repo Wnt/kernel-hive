@@ -3,8 +3,8 @@
 // goes back the same way.
 import { Box3, MathUtils, PerspectiveCamera, Vector3, type Object3D, type Raycaster } from 'three';
 import type { ExactModels } from './exact';
-import { Kit, type KitPart } from './kit';
-import type { HallMachine, Place } from './place';
+import type { Kit, KitPart } from './kit';
+import type { HallMachine, Place, Unit } from './place';
 
 /** What the page shows of it. */
 export interface BenchState {
@@ -48,32 +48,31 @@ export class Bench {
   get chosen(): Object3D[] { return this.part ? [this.part.node] : []; }
 
   /** Fetches the parts and begins; false when something else was asked for meanwhile. */
-  async open(machine: HallMachine, place: Place, unit: string, say: (state: BenchState) => void) {
+  async open(machine: HallMachine, place: Place, { unit, open }: Unit, say: (state: BenchState) => void) {
     this.asked += 1;
     const { asked } = this;
-    const scene = await this.exact.fetchKit(machine, unit);
-    if (asked !== this.asked) { this.exact.dropKit(scene); return false; }
+    const kit = await this.exact.fetchKit(machine, unit);
+    if (asked !== this.asked) { this.exact.dropKit(kit.scene); return false; }
     const { near } = this;
     this.clear();
-    const kit = new Kit(scene);
-    this.exact.standKit(machine, scene, kit.replaces);
+    this.exact.standKit(machine, kit.scene);
     Object.assign(this, { machine, kit, say, near, leaving: false, turn: { ...HOME } });
     this.boxes = Array.from({ length: kit.steps.length + 1 }, (_, step) => {
       kit.set(step);
-      return new Box3().setFromObject(scene);
+      return new Box3().setFromObject(kit.scene);
     });
-    kit.set(0);
     this.center.copy(this.boxes[0].getCenter(new Vector3()));
     // What the parts would run into makes room: neighbours and the card.
     const room = this.boxes.reduce((all, box) => all.union(box), new Box3()).expandByScalar(0.04);
-    this.put = place.machines.flatMap(({ holder, body, card, target }) => {
+    this.put = place.machines.flatMap(({ holder, body, card, target }): Object3D[] => {
       if (holder === machine.holder) return card ? [card.mesh] : [];
       if (!holder.visible) return [];
       const other = place.machines.find((one) => one.target === target)!;
       return new Box3().setFromObject(body ?? this.exact.shape(other) ?? target).intersectsBox(room) ? [holder] : [];
     });
     for (const thing of this.put) thing.visible = false;
-    this.to(Math.min(2, kit.steps.length));
+    this.show(0);
+    this.to(open);
     return true;
   }
 
@@ -93,11 +92,13 @@ export class Bench {
     this.tell();
   }
 
+  step(by: 1 | -1) { this.to(by > 0 ? Math.floor(this.goal) + 1 : Math.ceil(this.goal) - 1); }
+
   /** Follows a hand on the slider. */
   jump(t: number) {
     if (!this.kit) return;
-    this.goal = this.t = t;
-    this.kit.set(t);
+    this.goal = t;
+    this.show(t);
     this.tell();
   }
 
@@ -125,6 +126,15 @@ export class Bench {
     this.redraw();
   }
 
+  private show(t: number) {
+    if (!this.kit || !this.machine) return;
+    this.t = t;
+    this.kit.set(t);
+    // Whole, it is the closed model again, with its picture and its leads.
+    this.kit.scene.visible = t > 0;
+    this.exact.hide(this.machine, t > 0);
+  }
+
   private tell() {
     const { kit, t, goal, part } = this;
     if (kit && !this.leaving) {
@@ -143,14 +153,13 @@ export class Bench {
     let moved = false;
     if (this.t !== this.goal) {
       const left = this.goal - this.t;
-      const stride = (Math.abs(left) > 3 || this.leaving ? 2 : 0.9) * dt;
-      this.t = still || Math.abs(left) <= stride ? this.goal : this.t + Math.sign(left) * stride;
-      this.kit.set(this.t);
+      const stride = (this.leaving ? this.kit.steps.length / 1.2 : Math.abs(left) > 3 ? 2 : 0.9) * dt;
+      this.show(still || Math.abs(left) <= stride ? this.goal : this.t + Math.sign(left) * stride);
       this.tell();
       moved = true;
     }
-    // On the way out the machine is almost whole again before the eye turns away.
-    const wanted = this.leaving && this.t < 1 ? 0 : 1;
+    // On the way out the machine is half together before the eye turns away.
+    const wanted = this.leaving && this.t < this.kit.steps.length / 2 ? 0 : 1;
     if (this.near !== wanted) {
       const stride = still ? 1 : dt / LOOK_S;
       this.near = wanted ? Math.min(1, this.near + stride) : Math.max(0, this.near - stride);
@@ -207,7 +216,7 @@ export class Bench {
   private clear() {
     if (!this.kit || !this.machine) return;
     for (const thing of this.put) thing.visible = true;
-    this.exact.standKit(this.machine, null, []);
+    this.exact.hide(this.machine, false);
     this.exact.dropKit(this.kit.scene);
     Object.assign(this, { kit: null, machine: null, part: null, put: [], t: 0, goal: 0, near: 0 });
     this.redraw();
