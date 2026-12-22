@@ -165,9 +165,7 @@ def front(m, arts, by):
     slab = geo.prism("slab", geo.rrect(W, H - FOOT, 2.6, 4, 0, (H + FOOT) / 2), "y", F, F + SLAB, m["silver"])
     geo.bevel(slab, 1.5, 3, 50)
     mx0, mx1, mz0, mz1 = MESH
-    mesh_hole = geo.prism(
-        "h", geo.rrect(mx1 - mx0, mz1 - mz0, 1.6, 3, 0, (mz0 + mz1) / 2), "y", F - 3, F + 40, None
-    )
+    mesh_hole = geo.prism("h", geo.rrect(mx1 - mx0, mz1 - mz0, 1.6, 3, 0, (mz0 + mz1) / 2), "y", F - 3, F + 40, None)
     geo.cut(slab, [mesh_hole])
     geo.cut(slab, [hole(155, 146, 480, 199, 1.0)])
     fire = []
@@ -205,7 +203,9 @@ def front(m, arts, by):
         io.append(block("usb", x0 + 0.8, x1 - 0.8, z0 + 2.7, z0 + 4.6, F + 1.0, F + 9, m["door"], 0.2, 1))
         for u in (0.3, 0.62):  # what shows of the contacts
             q = x0 + (x1 - x0) * u
-            io.append(paint(block("pin", q, q + 1.1, z0 + 0.3, z0 + 0.8, F + 1.6, F + 6, None, 0, 1), m, arts, "copper"))
+            io.append(
+                paint(block("pin", q, q + 1.1, z0 + 0.3, z0 + 0.8, F + 1.6, F + 6, None, 0, 1), m, arts, "copper")
+            )
     for x, c in ((436, "pink"), (467.5, "green")):
         io += jack(m, arts, px(x, 273), F, -1, c, 3.3)
     x, z, w, h = FRONT
@@ -418,7 +418,9 @@ def cards(m, arts, by, slots):
     for i in range(7):
         zt = rx(0, 560 + (511 + 141.6 * i) / 3)[1]
         zb = zt - 12.4
-        (p if i else card).append(block("slot", xa, xb, zb, zt, y - 2, y + (0.9 if i else 1.2), m["galv" if i else "black"], 0.5, 1))
+        (p if i else card).append(
+            block("slot", xa, xb, zb, zt, y - 2, y + (0.9 if i else 1.2), m["galv" if i else "black"], 0.5, 1)
+        )
         u0, u1 = rx(70 + 695 / 3, 0)[0], rx(70 + 228 / 3, 0)[0]
         if i < 6:
             rib = [(u0, y, zb - 3.4), (u1, y, zb - 3.4)]
@@ -452,14 +454,20 @@ def fan_grid(m, arts, by, fan, y):
     for b in (100, 912):  # the fan bracket's snaps come through four openings
         (u0, v1), (u1, v0) = at(866, b - 55), at(950, b + 52)
         p.append(paint(block("snap", u1, u0, v0 + 1, v1, y - 0.5, y + 0.9, None, 0.6, 1), m, arts, "white"))
-        pts = [at(*q) for q in ((1888, b - 30), (1910, b - 57), (1954, b - 57), (1954, b + 55), (1908, b + 55), (1888, b + 24))]
+        pts = [
+            at(*q)
+            for q in ((1888, b - 30), (1910, b - 57), (1954, b - 57), (1954, b + 55), (1908, b + 55), (1888, b + 24))
+        ]
         p.append(geo.prism("snaph", pts, "y", y - 0.3, y + 0.08, m["dark"]))
         (u0, v1), (u1, v0) = at(1840, b - 35), at(1893, b + 34)
         p.append(paint(block("snap", u1, u0, v0, v1, y - 0.5, y + 0.9, None, 0.5, 1), m, arts, "white"))
     fake.append(block("fanw", x0 - 2, x1 + 2, z0 - 2, z1 + 2, B - 30, B - 28, m["dark"], 0, 1))
     r = 46.0
     out = geo.rrect(92, 92, 5, 6, cx, cz)
-    ring = [(cx + r * math.cos(t), cz + r * math.sin(t)) for t in (math.radians(-90 + 360 * (i + 0.5) / 28) for i in range(28))]
+    ring = [
+        (cx + r * math.cos(t), cz + r * math.sin(t))
+        for t in (math.radians(-90 + 360 * (i + 0.5) / 28) for i in range(28))
+    ]
     fake.append(paint(geo.loft("frame", [geo.xz(out, B - 9), geo.xz(ring, B - 9), geo.xz(ring, B - 28)], None, False, False),
                    m, arts, "white"))  # fmt: skip
     fake.append(geo.cylinder("hub", 17, B - 26, B - 11, "y", m["black"], (cx, cz), 24))
@@ -547,7 +555,9 @@ def housing(m, n=6, per=4, field="vent"):
     for k in range(n + 1):
         t = k / n
         y = 34.5 + 29.5 * math.sin(math.pi / 2 * min(1, t * 1.04)) ** 0.9
-        rows.append(geo.xz([(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t) for p, q in zip(a, b, strict=True)], y))
+        rows.append(
+            geo.xz([(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t) for p, q in zip(a, b, strict=True)], y)
+        )
     out = [vent(rows, m[field])]
     out.append(geo.loft("hface", [rows[-1]], m["shell"], True, False))
     ledge = [r[0] for r in rows] + [r[-1] for r in reversed(rows)]
@@ -568,7 +578,14 @@ def monitor(m, arts):
     p.append(geo.box("grip", (53, 9, 5), (0, 27, top - 3.4), m["steel"], 1.6, 2))
     # buttons along the chin
     z = sm(0, 920)[1]
-    for x, r, h in ((535, 5.4, 2.4), (645, 3.3, 1.6), (743, 7.6, 3.0), (838, 2.9, 1.6), (898, 5.0, 2.4), (957, 2.9, 1.6)):
+    for x, r, h in (
+        (535, 5.4, 2.4),
+        (645, 3.3, 1.6),
+        (743, 7.6, 3.0),
+        (838, 2.9, 1.6),
+        (898, 5.0, 2.4),
+        (957, 2.9, 1.6),
+    ):
         x = sm(x, 0)[0]
         p.append(geo.cylinder("btn", r, -h, 2, "y", m["silver"], (x, z), 20, 0.7))
         p.append(geo.cylinder("ring", r + 0.7, -0.15, 1, "y", m["neck"], (x, z), 24))
@@ -607,7 +624,9 @@ TILT = -2.0
 
 def lathe_x(name, prof, y, z, mat, n=20):
     """Turned part on an axis along x: prof is (x, radius)."""
-    return geo.loft(name, [geo.yz([(y + r * math.cos(a), z + r * math.sin(a)) for a in turn(n)], x) for x, r in prof], mat)
+    return geo.loft(
+        name, [geo.yz([(y + r * math.cos(a), z + r * math.sin(a)) for a in turn(n)], x) for x, r in prof], mat
+    )
 
 
 def ribbon(m, name, pts, width, thick, y0, lean, round_=1):
@@ -631,7 +650,10 @@ def bow(chord, height, n=22, y=0.0, drop=0.0):
     """Circular segment on its chord: the side view of a foot, as (y, z)."""
     r = (chord * chord / 4 + height * height) / (2 * height)
     a = math.asin(min(1, chord / 2 / r))
-    return [(y + r * math.sin(-a + 2 * a * i / n), height - r + r * math.cos(-a + 2 * a * i / n) + drop) for i in range(n + 1)]
+    return [
+        (y + r * math.sin(-a + 2 * a * i / n), height - r + r * math.cos(-a + 2 * a * i / n) + drop)
+        for i in range(n + 1)
+    ]
 
 
 def leg_path(per):
@@ -655,10 +677,18 @@ def stand(m, arts):
         a = math.pi / 2 + math.pi * i / 12
         bone.append((16 * math.cos(a), 16 * math.sin(a)))
     bone += [(ln * 0.4, -9.5), (ln * 0.7, -9.5)]
-    bone += [(ln + 12 * math.cos(-math.pi / 3 + 2 * math.pi / 3 * i / 6), 12 * math.sin(-math.pi / 3 + 2 * math.pi / 3 * i / 6)) for i in range(7)]
+    bone += [
+        (
+            ln + 12 * math.cos(-math.pi / 3 + 2 * math.pi / 3 * i / 6),
+            12 * math.sin(-math.pi / 3 + 2 * math.pi / 3 * i / 6),
+        )
+        for i in range(7)
+    ]
     bone += [(ln * 0.7, 9.5), (ln * 0.4, 9.5)]
     c, s = math.cos(ang), math.sin(ang)
-    p.append(geo.prism("link", [(y1 + u * c - v * s, z1 + u * s + v * c) for u, v in bone], "x", -62, 62, m["silver"], 1, 2))
+    p.append(
+        geo.prism("link", [(y1 + u * c - v * s, z1 + u * s + v * c) for u, v in bone], "x", -62, 62, m["silver"], 1, 2)
+    )
     p.append(block("carrier", -60, 60, z1 - 12, z1 + 12, 66, y1, m["neck"], 2))
     for x in (-60, 60):
         p.append(block("lug", x - 8, x + 8, LEG[0][1] - 1, z2 - 2, y2 - 12, y2 + 10, m["shell"], 2))
@@ -723,6 +753,14 @@ def keyboard(m, arts):
     for g in groups.values():
         geo.cut(body, [kb.tilt_onto(kb.well(g, -9, 20), ang, yc, zc)], m["dark"])
     capo = kb.caps("caps", keys, {"a": m["key"], "m": m["keymod"]}, white, sun.TOPCUT, 8.6, fine=True, seg=2)
+    bm = geo.bmesh.new()  # one band less round each cap's foot, which the well hides: 2 500 triangles
+    bm.from_mesh(capo.data)
+    geo.bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < 0.01], context="VERTS")
+    for v in bm.verts:
+        if v.co.z < 2.01:
+            v.co.z = 0
+    bm.to_mesh(capo.data)
+    bm.free()
     geo.move(capo, (0, 0, -4.4))
     kb.tilt_onto(capo, ang, yc, zc)
     up = (0, math.cos(math.radians(ang)), math.sin(math.radians(ang)))
@@ -824,7 +862,10 @@ def drop(k, n=28):
 
 def mouse(m, arts):
     low = [geo.xy(egg(0.97), 0.8), geo.xy(egg(1.0), 1.8)]
-    low += [geo.xy(egg(1.018), lambda x, y: 1.8 + (seam(y) - 1.8) * 0.4), geo.xy(egg(0.995), lambda x, y: seam(y) - 0.1)]
+    low += [
+        geo.xy(egg(1.018), lambda x, y: 1.8 + (seam(y) - 1.8) * 0.4),
+        geo.xy(egg(0.995), lambda x, y: seam(y) - 0.1),
+    ]
     base = geo.loft("mlow", low, m["mlight"], True, False)
     gap = [geo.xy(egg(0.995), lambda x, y: seam(y) - 0.1), geo.xy(egg(0.975), lambda x, y: seam(y) + 0.1),
            geo.xy(egg(0.975), lambda x, y: seam(y) + 0.6), geo.xy(egg(0.998), lambda x, y: seam(y) + 0.7)]  # fmt: skip

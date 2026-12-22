@@ -318,5 +318,167 @@
     -0.1
    ]
   ]
+ },
+ "page": {
+  "maker_year": "1984",
+  "intro": "Applen ensimmäinen Macintosh, näppäimistö ja hiiri.",
+  "dims": [
+   [
+    "Tietokone",
+    "345 × 244 × 277 mm, julkaistu tekninen tieto. Muodot, aukot ja liittimet mitattu suoraan edestä, sivulta, takaa ja päältä otetuista valokuvista."
+   ],
+   [
+    "Näppäimistö",
+    "Leveys 336 mm (Computer History Museum), syvyys ja näppäimet laskettu valokuvista 19,05 mm:n näppäinvälin mukaan. Pohjan muoto on arvio."
+   ],
+   [
+    "Hiiri",
+    "97 × 62 mm (Museums Victoria). Korkeus ja kylkien muoto ovat arvio."
+   ],
+   [
+    "Kuva-ala",
+    "174 × 116 mm, arvio. Kuvaputken kaarevuus ja syvyys ovat arvio."
+   ],
+   [
+    "Takakyltti",
+    "Logo ja teksti piirretty Marcin Wicharyn <a href=\"https://commons.wikimedia.org/wiki/File:Macintosh_128K_-_Badge_direct_(3655727515).jpg\">valokuvasta</a> (CC BY 2.0)"
+   ],
+   [
+    "Näytön kuva",
+    "Pysäytyskuva museon Macintosh System 1 -koneesta"
+   ]
+  ],
+  "cams": [
+   [
+    "Yleiskuva",
+    [
+     -0.5,
+     0.62,
+     1.0
+    ],
+    [
+     0.03,
+     0.14,
+     0.02
+    ]
+   ],
+   [
+    "Kuten valokuvassa",
+    [
+     0.36,
+     0.72,
+     0.98
+    ],
+    [
+     0.03,
+     0.13,
+     0.03
+    ]
+   ],
+   [
+    "Edestä",
+    [
+     0.03,
+     0.25,
+     1.4
+    ],
+    [
+     0.03,
+     0.16,
+     0
+    ]
+   ],
+   [
+    "Viistosti",
+    [
+     0.72,
+     0.5,
+     0.85
+    ],
+    [
+     0.02,
+     0.15,
+     -0.03
+    ]
+   ],
+   [
+    "Levyasema",
+    [
+     0.1,
+     0.2,
+     0.45
+    ],
+    [
+     0.03,
+     0.1,
+     0.06
+    ]
+   ],
+   [
+    "Näppäimistö",
+    [
+     -0.1,
+     0.42,
+     0.52
+    ],
+    [
+     -0.01,
+     0.02,
+     0.2
+    ]
+   ],
+   [
+    "Hiiri",
+    [
+     0.33,
+     0.2,
+     0.42
+    ],
+    [
+     0.22,
+     0.01,
+     0.19
+    ]
+   ],
+   [
+    "Kahva",
+    [
+     0.35,
+     0.7,
+     -0.55
+    ],
+    [
+     0,
+     0.28,
+     -0.1
+    ]
+   ],
+   [
+    "Takaa",
+    [
+     0.05,
+     0.3,
+     -0.95
+    ],
+    [
+     0,
+     0.17,
+     -0.1
+    ]
+   ],
+   [
+    "Liittimet",
+    [
+     0.0,
+     0.15,
+     -0.7
+    ],
+    [
+     0,
+     0.08,
+     -0.2
+    ]
+   ]
+  ]
  }
 }

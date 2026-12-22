@@ -39,5 +39,81 @@
    ],
    22
   ]
+ },
+ "page": {
+  "maker_year": "1994",
+  "intro": "Sunin litteä työasema, 20 tuuman näyttö, Type 5 -näppäimistö ja optinen hiiri alustoineen.",
+  "cams": [
+   [
+    "Yleiskuva",
+    [
+     0.55,
+     0.8,
+     1.7
+    ],
+    [
+     0,
+     0.2,
+     0
+    ]
+   ],
+   [
+    "Edestä",
+    [
+     0,
+     0.3,
+     2.2
+    ],
+    [
+     0,
+     0.22,
+     0
+    ]
+   ],
+   [
+    "Näppäimistö",
+    [
+     -0.1,
+     0.45,
+     0.72
+    ],
+    [
+     -0.05,
+     0.02,
+     0.23
+    ]
+   ],
+   [
+    "Takaa",
+    [
+     -0.6,
+     0.6,
+     -1.4
+    ],
+    [
+     0,
+     0.2,
+     -0.1
+    ]
+   ]
+  ],
+  "dims": [
+   [
+    "Keskusyksikkö",
+    "78 × 417 × 409 mm, Sunin huoltokirja 801-6396-11"
+   ],
+   [
+    "Näyttö",
+    "471 × 475 × 495 mm jalustoineen, SPARCstation 5:n esite. Takaosan muoto on arvio."
+   ],
+   [
+    "Näppäimistö",
+    "44 × 510 × 182 mm, huoltokirja"
+   ],
+   [
+    "Arviot",
+    "Hiirialustan koko ja kohokuvioiden syvyydet"
+   ]
+  ]
  }
 }

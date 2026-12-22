@@ -56,10 +56,10 @@ def end(node, at, out, spread):
 def build(kit, a, path, quick=False):
     """kit: parts, steps [(fi, en)], replaces (near groups), cables, root motions, at (mm)."""
     obs = {}
+    # bits are small and already flat
+    geo.weigh([o for p in kit["parts"] for o in p.objs if not o.name.startswith(("caps", "bits"))])
     for p in kit["parts"]:
         for o in p.objs:
-            if not o.name.startswith(("caps", "bits")):  # bits are small and already flat
-                geo.weigh([o])
             pl.grain_uv(o)
             pl.order_layers(o)
         obs[p.id] = geo.join(p.objs, p.id)

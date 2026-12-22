@@ -39,5 +39,81 @@
    ],
    22
   ]
+ },
+ "page": {
+  "maker_year": "2005",
+  "intro": "Sunin Opteron-työasema, 24 tuuman näyttö, Type 7 -näppäimistö ja hiiri.",
+  "cams": [
+   [
+    "Yleiskuva",
+    [
+     0.55,
+     0.8,
+     1.7
+    ],
+    [
+     0,
+     0.2,
+     0
+    ]
+   ],
+   [
+    "Edestä",
+    [
+     0,
+     0.3,
+     2.2
+    ],
+    [
+     0,
+     0.22,
+     0
+    ]
+   ],
+   [
+    "Näppäimistö",
+    [
+     -0.1,
+     0.45,
+     0.72
+    ],
+    [
+     -0.05,
+     0.02,
+     0.23
+    ]
+   ],
+   [
+    "Takaa",
+    [
+     -0.6,
+     0.6,
+     -1.4
+    ],
+    [
+     0,
+     0.2,
+     -0.1
+    ]
+   ]
+  ],
+  "dims": [
+   [
+    "Keskusyksikkö",
+    "433,6 × 199,6 × 467,5 mm, Sun Just the Facts 2006"
+   ],
+   [
+    "Näyttö",
+    "X7197A: leveys 588 mm, syvyys 277 mm, kuva-ala 518 × 324 mm, Sunin ohjekirja"
+   ],
+   [
+    "Muut muodot",
+    "Mitattu Sunin suorista tuotekuvista ja 19,05 mm:n näppäinvälistä"
+   ],
+   [
+    "Arviot",
+    "Näppäimistön korkeus, hiiren koko 62 × 113 × 37 mm, kohokuvioiden syvyydet"
+   ]
+  ]
  }
 }

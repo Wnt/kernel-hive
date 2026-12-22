@@ -1,8 +1,8 @@
 """Build one HQ machine: blender -b --python blender/hq/build.py -- <machine> <outdir>
 
 Writes <outdir>/<machine>.near.glb and .far.glb, uncompressed. `--quick` skips the bakes and
-the far version; `--case` writes only <machine>.case.glb, to check that the case opens;
-`--open` writes <machine>.open.glb, the parts of a machine that comes apart.
+the far version; `--case` writes only <machine>.case.glb, to check that the case opens; `--open`
+only <machine>.open.glb, the named parts of a machine that comes apart (openable.py).
 See docs/lab/HQ-MODELS.md for the method. <machine> is a file in machines/.
 
 Pillow's FreeType clashes with Blender's, so artwork is drawn by the system
@@ -29,12 +29,11 @@ try:
 except ImportError:
     bpy = None
 
+
 def art_stage(name, a):
     art.grain(a)
-    mod = importlib.import_module("machines." + name)
-    made = mod.art(a)
-    if hasattr(mod, "open_art"):
-        made |= mod.open_art(a)
+    mac = importlib.import_module("machines." + name)
+    made = mac.art(a) | (mac.open_art(a) if hasattr(mac, "open_art") else {})
     with open(f"{a}/art.json", "w") as f:
         json.dump(made, f)
 
@@ -50,12 +49,12 @@ def main():
     with open(f"{a}/art.json") as f:
         arts = json.load(f)
     pl.reset()
-    mod = importlib.import_module("machines." + name)
+    mac = importlib.import_module("machines." + name)
     if "--open" in sys.argv:
-        openable.build(mod.opened(a, arts), a, f"{out}/{name}.open.glb", quick)
+        openable.build(mac.open_kit(a, arts), a, f"{out}/{name}.open.glb", quick)
         print(f"[hq] done {time.time() - t0:.1f}s", flush=True)
         return
-    kit = mod.build(a, arts)
+    kit = mac.build(a, arts)
     print(f"[hq] modelled {time.time() - t0:.1f}s", flush=True)
     groups = []
     doors = kit.get("panels", {})  # what opens: see panels.py

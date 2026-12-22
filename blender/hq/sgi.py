@@ -11,14 +11,15 @@ SCALED    front, seam, louvres and badges from Commons "SGI indy front.jpg" and 
           (part 9500900) from deskthority.net "Sgi granite 101.jpg", scaled by the 19.05 mm
           key pitch; IndyCam from Commons "IndyCam (1993).jpg".
 ESTIMATED monitor depths behind the bezel (axonometric drawing), stand depth, mouse size
-          and all relief. The museum's keyboard has Ctrl outside and Alt inside.
+          and all relief. Detail by detail: machines/indy.sources.md. The museum's keyboard has Ctrl outside and Alt inside.
 """
 
 import math
 
 import geo
 import pipeline as pl
-from parts import connector, mark
+import sgi_rear
+from parts import connector, mark, wide
 from sgi_art import cube_paths
 
 W, D, H = 406.0, 356.0, 76.0
@@ -42,17 +43,13 @@ def materials(a):
         "ivory": pl.material("ivory", "#d9d6c6", 0.45),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/sgi_decals.png", blend=True),
         "screen": pl.material("screen", "#14181c", 0.1),
+        "yellow": pl.material("yellow", "#d8b21e", 0.4),
         "tube": pl.material("tube", "#090b0d", 0.1),
         "plate": pl.material("plate", "#77786f", 0.5),
         "led": pl.material("led", "#3c5c46", 0.3),
         "key": pl.material("key", "#d6d2c5", 0.5, tex=f"{a}/at101.png"),
         "keymod": pl.material("keymod", "#9b9f9e", 0.5, tex=f"{a}/at101.png"),
     }
-
-
-def wide(m, arts, name, w, at, *axes):
-    """`mark` by the width of the print, which is what a photo gives."""
-    return mark(m, arts, name, w / arts[name][1], at, *axes)
 
 
 def badge(m, x, z, r, y):
@@ -73,14 +70,32 @@ def seam(x, y):
 
 
 def system(m, arts):
+    """The closed unit: a solid block behind the skin."""
+    f, b = -D / 2, D / 2
+    core = [(-192, f + 4), (192, f + 4), (192, b - 4), (-192, b - 4)]
+    core = geo.hull("fill_core", [(x, y, 20) for x, y in core], [(x, y, 62) for x, y in core], m["dark"])
+    parts = [core, *cover(m, arts)]
+    for made in sgi_rear.rear(m, arts, b).values():
+        parts += made
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            parts.append(geo.cylinder("foot", 9, 0, 3, "z", m["dark"], (sx * 170, sy * 145), 16))
+    return parts
+
+
+def cover(m, arts, wall=0.0):
+    """The blue plastic: lid and base with their openings, badges and buttons. With `wall`
+    it is hollow, that thick at the front and on top; the flanks keep what the 391 mm wide
+    metal box leaves them."""
     f, b = -D / 2, D / 2
     parts = []
     lid = [(-203, f), (196.5, f), (196.5, b + 5), (-203, b + 5)]
     base = [(-197, f), (-84, f), (203, f - 6), (199.5, b), (-197, b)]
     body = geo.hull("base", [(x, y, 2.5) for x, y in base], [(x, y, seam(x, y)) for x, y in base], m["blue"], 1.3)
     top = geo.hull("lid", [(x, y, seam(x, y) + 0.7) for x, y in lid], [(x, y, H) for x, y in lid], m["blue"], 1.5)
-    core = [(-192, f + 4), (192, f + 4), (192, b - 4), (-192, b - 4)]
-    parts.append(geo.hull("core", [(x, y, 20) for x, y in core], [(x, y, 62) for x, y in core], m["dark"]))
+    if wall:
+        geo.cut(top, [geo.box("s", (391, D + 20, 60), (0, wall + 10, H - wall - 60), None, 0)], m["bluein"])
+        geo.cut(body, [geo.box("s", (391, D + 20, 60), (0, wall + 10, -10), None, 0)], m["bluein"])
     # louvres: five in the lid, five in the base
     geo.cut(
         top,
@@ -124,136 +139,10 @@ def system(m, arts):
     parts.append(wide(m, arts, "indy", 48.5, (152.5, yf, 59.6)))
     base_y = f - 6 * (165 + 84) / 287 - 0.3
     parts.append(wide(m, arts, "sgw", 42.5, (164.5, base_y, 14), (1, -0.021, 0)))
-    parts += rear(m, arts, b)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            parts.append(geo.cylinder("foot", 9, 0, 3, "z", m["dark"], (sx * 170, sy * 145), 16))
+    # rear lip: two pull tabs
+    parts.append(geo.box("tab", (36, 8, 5), (13.9, b + 5.5, 65.5), m["blue"], 1, 2))
+    parts.append(geo.box("tab", (23, 9, 6.5), (-18.3, b + 4.5, 70.5), m["blue"], 1, 2))
     return parts
-
-
-def rear(m, arts, b):
-    """Metal rear, laid out in the pixels of "SGI indy back.jpg" (2353 wide). Seen from
-    behind, so +x is on the left."""
-    y = b
-    p = []
-
-    def X(px, row=1250):
-        return -(px - 1127) * (0.180 + 0.006 * (row - 1100) / 300)
-
-    def Z(py):
-        return 4.2 + (1400 - py) * 0.207
-
-    def slab(x0, x1, z0, z1, yy, mat, t=2.0, r=0.4):
-        return geo.box("p", (abs(x1 - x0), t, z1 - z0), ((x0 + x1) / 2, yy - t / 2, z0), m[mat], r, 1)
-
-    def flat(px, py, w, h, mat, out=0.3, r=0.3, t=2.5):
-        return geo.box("p", (w, t, h), (X(px, py), y + out + 0.4 - t / 2, Z(py) - h / 2), m[mat], r, 1)
-
-    def rnd(px, py, rad, mat, out, n=14, t=3):
-        return geo.cylinder("r", rad, y + 0.4 - t, y + 0.4 + out, "y", m[mat], (X(px, py), Z(py)), n)
-
-    def din(px, py):
-        out = [rnd(px, py, 5.6, "steel", 0.9, 20), rnd(px, py, 4.5, "dark", 1.1, 18)]
-        for a in (35, 90, 145, 215, 325):
-            x, z = X(px, py) + 2.6 * math.cos(math.radians(a)), Z(py) + 2.6 * math.sin(math.radians(a))
-            out.append(geo.box("pin", (1.1, 1, 1.1), (x, y + 1.2, z - 0.5), m["steel"], 0))
-        return out
-
-    def dsub(px, py, w, h, inner="dark", nuts=True, pins=0):
-        out = [flat(px, py, w + 13, h + 3.5, "steel", 0.6, 0.5), flat(px, py, w, h, "steel", 5.4, 1.4, 7)]
-        out.append(flat(px, py, w - 1.6, h - 1.8, inner, 5.7, 0.9, 7))
-        if nuts:
-            for s in (-1, 1):
-                q = geo.cylinder("nut", 2.3, y, y + 5.5, "y", m["steel"], (X(px, py) + s * (w / 2 + 4), Z(py)), 6)
-                out.append(q)
-        for i in range(pins):
-            x = X(px, py) + ((i + 0.5) / pins - 0.5) * (w - 6)
-            for dz in (-1.3, 1.3):
-                out.append(geo.box("pin", (1, 1, 1), (x + dz * 0.5, y + 6, Z(py) + dz - 0.5), m["steel"], 0))
-        return out
-
-    split = X(1646)
-    p.append(slab(194.5, split + 0.5, 3.5, 67.4, y + 0.4, "zinc", 5))
-    psu = slab(split - 0.5, -194.5, 3.5, 67.4, y + 0.4, "zinc", 3)
-    vents = []
-    for j, py in enumerate((1234, 1263, 1293, 1325, 1353, 1383)):
-        for i, px in enumerate((1682, 1748, 1829, 1909, 1990, 2072, 2153)):
-            if j > 1 and i < 2:
-                continue
-            w = 6 if i == 0 else 12.6
-            vents.append(geo.box("s", (w, 8, 3.6), (X(px, py), y, Z(py) - 1.8), None, 0))
-    geo.cut(psu, vents, m["dark"])
-    p.append(psu)
-    p.append(geo.box("in", (105, 2, 56), ((split - 194.5) / 2, y - 4.6, 6), m["dark"], 0))
-    # mains inlet
-    p.append(flat(1716, 1339, 22.5, 27.5, "black", 1.6, 1.6, 6))
-    p.append(flat(1716, 1337, 17, 20, "dark", 1.9, 2.2, 6))
-    for dx, dz in ((-3.6, -1.5), (3.6, -1.5), (0, 4.5)):
-        p.append(geo.box("pin", (2, 3, 5.5), (X(1716, 1337) + dx, y + 1.4, Z(1337) + dz - 2.7), m["steel"], 0.2, 1))
-    # option slots, their finger tabs and screws
-    for a, c, h, s in ((126, 509, 98, 525), (644, 1035, 616, 1048)):
-        p.append(slab(X(a, 1158), X(c, 1158), Z(1186), Z(1130), y + 1.0, "zinc", 1.5, 0.3))
-        p.append(rnd(h, 1158, 5.6, "zinc", 0.45, 20, 1))
-        p.append(rnd(s, 1168, 2.9, "steel", 1.8, 14))
-    p += din(176, 1244)
-    p += dsub(370, 1248, 37, 9.5, pins=0)
-    for px in (281, 404, 440):
-        p.append(rnd(px, 1262, 2.3, "gold", 5.9, 12))
-        p.append(rnd(px, 1262, 1.0, "dark", 6.1, 8))
-    for i in range(5):
-        for dz in (-1.3, 1.3):
-            x = X(312 + 14 * i, 1262)
-            p.append(geo.box("pin", (1, 1, 1), (x, y + 6, Z(1258) + dz), m["steel"], 0))
-    for px in (591, 647, 903, 958, 1014, 1070):
-        p += [rnd(px, py, 2.3, "dark", 0.12, 14) for py in (1229, 1265)]
-    p.append(flat(771, 1255, 41, 11, "steel", 1.0, 0.6))
-    p += dsub(774, 1258, 24, 9, nuts=False, pins=8)
-    for px in (158, 225, 292, 359, 427, 495):
-        p.append(flat(px, 1301, 4.3, 1.4, "dark", 0.12, 0))
-    for px in (197, 265, 331, 400, 467):
-        p += [rnd(px, 1336, 3.7, "steel", 1.6, 18), rnd(px, 1336, 1.8, "dark", 1.8, 12)]
-    p += [
-        rnd(546, 1330, 4.4, "steel", 7.5, 18),
-        rnd(546, 1330, 2.9, "gold", 7.8, 16),
-        rnd(546, 1330, 1.2, "dark", 8, 10),
-    ]
-    p += din(626, 1322)
-    p += dsub(777, 1336, 24, 9, pins=10)
-    for px in (954, 1067):
-        p.append(flat(px, 1330, 15.5, 13.5, "steel", 0.7, 0.4))
-        p.append(flat(px, 1330, 12.6, 8.6, "dark", 0.9, 0))
-        p.append(flat(px, 1347, 5, 3.4, "dark", 0.9, 0))
-    for px in (671, 719, 845, 893, 1010, 1116, 1276, 1323, 1370, 1481, 1527):
-        p.append(rnd(px, 1379, 2.2, "dark", 0.12, 14))
-    for px in (1160, 1237):
-        for py in (1266, 1326):
-            p += din(px, py)
-    p += dsub(1430, 1258, 39, 9, pins=13)
-    p += dsub(1430, 1340, 37, 7, pins=16)
-    # latch with its padlock ring
-    p.append(flat(1225, 1146, 28, 17, "black", 2.0, 2.5, 5))
-    p.append(flat(1225, 1108, 33, 3.2, "black", 3.2, 0.6, 6))
-    ring = geo.cylinder("ring", 7.6, y + 2, y + 4, "y", m["steel"], (X(1227, 1160), Z(1168)), 24, 0.4)
-    geo.cut(ring, [geo.cylinder("s", 4.3, y, y + 9, "y", None, (X(1227, 1160), Z(1168)), 20)], m["steel"])
-    p.append(ring)
-    # the lid's rear lip: two pull tabs
-    p.append(geo.box("tab", (36, 8, 5), (X(1050, 1080), b + 5.5, 65.5), m["blue"], 1, 2))
-    p.append(geo.box("tab", (23, 9, 6.5), (X(1229, 1080), b + 4.5, 70.5), m["blue"], 1, 2))
-    lf, q = (-1, 0, 0), y + 0.62
-
-    def pic(name, px, py, h):
-        p.append(mark(m, arts, name, h, (X(px, py), q, Z(py)), lf))
-
-    pic("cube", 1376, 1158, 7.4)
-    p.append(wide(m, arts, "sgk", 27, (X(1480, 1160), q, Z(1160)), lf))
-    pic("label", 1588, 1274, 43)
-    for n, px, py in (("screen", 540, 1252), ("mouse", 1157, 1216), ("1", 1236, 1222), ("keys", 1158, 1375),
-                      ("2", 1234, 1378), ("phones", 199, 1373), ("mic", 267, 1373), ("line", 335, 1372),
-                      ("line", 402, 1372), ("line", 470, 1372), ("cam", 549, 1376), ("cam", 630, 1376),
-                      ("cam", 778, 1377), ("phone", 953, 1376), ("net", 1065, 1378), ("par", 1428, 1299),
-                      ("scsi", 1428, 1376)):  # fmt: skip
-        pic("r_" + n, px, py, 5.4 if n != "screen" else 7.6)
-    return p
 
 
 # --- 17-inch monitor (Sony GDM-17E11) ---------------------------------------

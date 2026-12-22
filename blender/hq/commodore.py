@@ -215,14 +215,18 @@ def body(m, oz):
     def lp(i, y):
         return geo.xz(geo.rrect(MW - 2 * i, z1 - z0 - 2 * i, 5, 4, 0, (z0 + z1) / 2), y)
 
-    ob = geo.loft("shell", [lp(3, y0), lp(0.8, y0), lp(0.2, y0 + 0.7), lp(0.6, y1 - 1), lp(1.6, y1)], m["mon"], False, True)
+    ob = geo.loft(
+        "shell", [lp(3, y0), lp(0.8, y0), lp(0.2, y0 + 0.7), lp(0.6, y1 - 1), lp(1.6, y1)], m["mon"], False, True
+    )
     zc = (z0 + z1) / 2
     neck = [geo.xz(geo.rrect(w, h, 4, 4, 0, zc), y) for w, h, y in
             ((MW - 5, z1 - z0 - 5, y0 - 3), (MW - 5, z1 - z0 - 5, y0 + 3), (MW - 40, z1 - z0 - 60, y0 + 3))]  # fmt: skip
     p.append(geo.loft("neck", neck, m["monline"], False, False))
     for s in (-1, 1):
         x = s * MW / 2
-        band = [geo.box("g", (3.4, y1 - y0 + 6, 1.5), (x, (y0 + y1) / 2, 253 + oz + i * 6.1), None, 0) for i in range(10)]
+        band = [
+            geo.box("g", (3.4, y1 - y0 + 6, 1.5), (x, (y0 + y1) / 2, 253 + oz + i * 6.1), None, 0) for i in range(10)
+        ]
         geo.cut(ob, band, m["monrib"])
         pts = [(x + s * 2, 122), (x + s * 2, 222), (x - s * 15, 214), (x - s * 1.0, 122)]
         geo.cut(ob, [geo.prism("grip", pts, "z", 263 + oz, 303 + oz, None)], m["mon"])
@@ -380,14 +384,29 @@ def front1541(m, arts, f, hull):
         return [(y0 - 1, za), (y0 - 1, zb), (y0 + d, zb), (y0 + d, za)]
 
     # flared mouth at both ends of the slot, then the sunk panel round the latch
-    mouth = [(y0 - 1, slot + 4.6), (y0 + 2.4, slot + 4.6), (y0 + 2.4, slot - 0.6), (y0 - 0.02, slot - 4.6), (y0 - 1, slot - 4.6)]
+    mouth = [
+        (y0 - 1, slot + 4.6),
+        (y0 + 2.4, slot + 4.6),
+        (y0 + 2.4, slot - 0.6),
+        (y0 - 0.02, slot - 4.6),
+        (y0 - 1, slot - 4.6),
+    ]
     carve(6, 25, mouth)
     carve(109.9, 143, mouth)
     carve(25.3, 68.2, sunk(1.3, z0 + 4.6, z0 + 39.7))
     carve(25.6, 33.5, sunk(2.6, z0 + 4.8, slot + 1))
     # finger scoop: a deep pocket above the slot that runs out to the front below it
-    carve(68.5, 109.6, [(y0 - 1, z0 + 40), (y0 + 13, z0 + 40), (y0 + 13, slot - 2), (y0 - 0.02, z0 + 4.6), (y0 - 1, z0 + 4.6)])
-    carve(6.5, 142.5, [(y0 - 2, slot - 1.3), (y0 - 2, slot + 1.3), (y0 + 14.5, slot + 1.3), (y0 + 14.5, slot - 1.3)], "void")
+    carve(
+        68.5,
+        109.6,
+        [(y0 - 1, z0 + 40), (y0 + 13, z0 + 40), (y0 + 13, slot - 2), (y0 - 0.02, z0 + 4.6), (y0 - 1, z0 + 4.6)],
+    )
+    carve(
+        6.5,
+        142.5,
+        [(y0 - 2, slot - 1.3), (y0 - 2, slot + 1.3), (y0 + 14.5, slot + 1.3), (y0 + 14.5, slot - 1.3)],
+        "void",
+    )
     geo.shade(face, math.radians(28))
     p.append(face)
     p.append(geo.box("busy", (6.6, 1.2, 1.9), (x + 29.5, y0 + 2.4, z0 + 5.2), m["red"], 0.2, 1))
@@ -421,7 +440,11 @@ def rear1541(m, arts, b, shell, tray, core):
     for ob in (shell, tray, core):
         geo.cut(ob, [geo.box("t", (17, 14, 34), (60, b, 21), None, 0)], m["void"])
         geo.cut(ob, [geo.box("t", (28, 26, 21), (20, b, 21), None, 1.5, 2)], m["void"])
-    pad = geo.loft("inlet", [geo.xz(geo.rrect(42 - q, 34 - q, 3, 3, 20, 32), b + e) for e, q in ((-4, 0), (1.0, 0), (1.8, 1.4))], m["fd"])
+    pad = geo.loft(
+        "inlet",
+        [geo.xz(geo.rrect(42 - q, 34 - q, 3, 3, 20, 32), b + e) for e, q in ((-4, 0), (1.0, 0), (1.8, 1.4))],
+        m["fd"],
+    )
     geo.cut(pad, [geo.box("t", (28, 26, 21), (20, b, 21), None, 1.5, 2)], m["void"])
     p.append(pad)
     p.append(geo.box("sw", (15.6, 8, 32), (60, b - 5.5, 22), m["black"], 0.5, 1))

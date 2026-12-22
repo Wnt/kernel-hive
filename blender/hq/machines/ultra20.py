@@ -16,7 +16,7 @@ def open_art(a):
     return ultra_open.ultra20_open_art(a)
 
 
-def opened(a, arts):
+def open_kit(a, arts):
     return ultra_open.ultra20_open(a, arts)
 
 

@@ -8,6 +8,11 @@ def mark(m, arts, name, h, at, right=(1, 0, 0), up=(0, 0, 1)):
     return geo.decal("d_" + name, h * asp, h, at, right, up, m["decal"], rect)
 
 
+def wide(m, arts, name, w, at, *axes):
+    """`mark` by the width of the print, which is what a photo gives."""
+    return mark(m, arts, name, w / arts[name][1], at, *axes)
+
+
 def connector(m, x, z, w, h, y, inner="dark"):
     """D-sub style: steel surround, dark mating face, two jackscrews."""
     return [

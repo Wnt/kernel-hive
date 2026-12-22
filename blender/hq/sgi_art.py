@@ -177,6 +177,82 @@ REAR_ICONS = "screen mouse keys 1 2 phones mic line cam phone net par scsi".spli
 STRIP = ("RESET", "CTRL", "C.TEMP", "CONV.", "GEOM.", "SIZE", "CENT.", "SELECT", "POWER\nSAVING")
 
 
+def d_outline(w, h, k, r=1.7):
+    """Corners of a D-sub face, wide side up, rounded; pixels at k a millimetre."""
+    dx = (h - 2 * r) * math.tan(math.radians(10))
+    c = ((r, r), (w - r, r), (w - r - dx, h - r), (r + dx, h - r))
+    arcs = ((180, 270), (270, 360), (0, 80), (100, 180))
+    pts = []
+    for (x, y), (a, b) in zip(c, arcs, strict=True):
+        for i in range(7):
+            t = math.radians(a + (b - a) * i / 6)
+            pts.append(((x + r * math.cos(t)) * k, (y + r * math.sin(t)) * k))
+    return pts
+
+
+def holes(d, pts, rad, k, slot=False):
+    """Contact openings: pale moulded rim below, black inside."""
+    for x, y in pts:
+        x, y, r = x * k, y * k, rad * k
+        d.ellipse((x - r * 1.35, y - r * 1.35, x + r * 1.35, y + r * 1.35), fill=(104, 104, 106, 255))
+        d.ellipse((x - r * 1.3, y - r * 1.45, x + r * 1.3, y + r * 1.1), fill=(34, 34, 36, 255))
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(4, 4, 5, 255))
+        if slot:
+            d.rectangle((x - r * 0.35, y - r * 0.1, x + r * 0.35, y + r * 0.6), fill=(150, 122, 62, 255))
+
+
+def faces():
+    """Mating faces of the rear connectors, name -> picture. Sizes are the connector standards'."""
+    out, up = {}, 3
+
+    def dsub(name, w, h, rows, rad, k=14):
+        k *= up
+        im = art.Image.new("RGBA", (round(w * k), round(h * k)), (34, 34, 36, 0))
+        d = art.ImageDraw.Draw(im)
+        d.polygon(d_outline(w, h, k), fill=(34, 34, 36, 255))
+        for n, pitch, x0, y in rows:
+            holes(d, [(x0 + pitch * i, y) for i in range(n)], rad, k)
+        out[name] = im.resize((im.width // up, im.height // up), art.Image.LANCZOS)
+
+    def row(n, pitch, w, y, off=0.0):
+        return n, pitch, (w - pitch * (n - 1)) / 2 + off, y
+
+    dsub("f_d15", 24.2, 8.0, [row(8, 2.77, 24.2, 2.6), row(7, 2.77, 24.2, 5.44)], 0.62)
+    dsub("f_d25", 38.0, 8.0, [row(13, 2.77, 38, 2.6), row(12, 2.77, 38, 5.44)], 0.62)
+    dsub("f_13w3", 38.0, 8.0, [row(5, 2.3, 38, 2.6, -3.3), row(5, 2.3, 38, 5.44, -4.4)], 0.62)
+    dsub("f_d60", 24.2, 8.0, [row(15, 1.4, 24.2, 1.6 + 1.6 * i, 0.35 * (-1) ** i) for i in range(4)], 0.4, 18)
+    dsub("f_scsi", 36.0, 6.2, [row(25, 1.27, 36, 2.1), row(25, 1.27, 36, 4.1)], 0.38, 16)
+
+    def din(name, pins, key):
+        k = 16 * up
+        im = art.Image.new("RGBA", (10 * k, 10 * k), (42, 42, 45, 0))
+        d = art.ImageDraw.Draw(im)
+        d.ellipse((0.4 * k, 0.4 * k, 9.6 * k, 9.6 * k), fill=(42, 42, 45, 255))
+        for a in (90, 215, 325):  # guides in the shell
+            x, y = 5 + 4.5 * math.cos(math.radians(a)), 5 + 4.5 * math.sin(math.radians(a))
+            d.ellipse(((x - 0.75) * k, (y - 0.75) * k, (x + 0.75) * k, (y + 0.75) * k), fill=(168, 166, 158, 255))
+        d.rectangle([v * k for v in key], fill=(4, 4, 5, 255))
+        holes(d, pins, 0.5, k)
+        out[name] = im.resize((160, 160), art.Image.LANCZOS)
+
+    din("f_ps2", [(3.3, 6.9), (6.7, 6.9), (2.4, 4.7), (7.6, 4.7), (3.9, 2.7), (6.1, 2.7)], (4.3, 3.9, 5.7, 5.4))
+    din(
+        "f_ser",
+        [(3.9, 7.4), (6.1, 7.4), (2.4, 5.2), (5, 5.2), (7.6, 5.2), (3, 3.0), (5, 3.0), (7, 3.0)],
+        (4.4, 1.1, 5.6, 1.9),
+    )
+    din("f_svid", [(3.4, 6.6), (6.6, 6.6), (3, 4.2), (7, 4.2)], (4.0, 7.4, 6.0, 8.2))
+    # 8-way jack seen into its mouth: gold springs under the roof
+    im = art.Image.new("RGBA", (260, 230), (10, 10, 11, 255))
+    d = art.ImageDraw.Draw(im)
+    for i in range(8):
+        x = 48 + i * 22
+        d.polygon([(x, 0), (x + 9, 0), (x + 9, 96), (x, 96)], fill=(176, 138, 62, 255))
+        d.rectangle((x, 96, x + 9, 108), fill=(92, 70, 34, 255))
+    out["f_rj"] = im
+    return out
+
+
 def type_plate():
     """Monitor's rating plate. Layout ESTIMATED: no legible photo; only facts printed."""
     im = art.Image.new("RGBA", (624, 180), (226, 224, 214, 255))
@@ -192,7 +268,7 @@ def type_plate():
 
 def artwork(a):
     white = (236, 238, 238)
-    at = art.Atlas(2048, 1024)
+    at = art.Atlas(2048, 1536)
     out = {}
 
     def put(name, pic):
@@ -237,6 +313,13 @@ def artwork(a):
         d.rectangle((22, x, 62, x + w), fill=INK)
         x += w + 2 + (x * 104729) % 4
     put("label", im)
+    for name, pic in faces().items():
+        put(name, pic)
+    im = art.Image.new("RGBA", (560, 70), (*INK, 0))  # corner marks round the rear logo
+    d = art.ImageDraw.Draw(im)
+    d.line((3, 60, 3, 3, 50, 3), fill=(*INK, 255), width=5)
+    d.line((510, 3, 556, 3, 556, 60), fill=(*INK, 255), width=5)
+    put("corners", im)
     put("type", type_plate())
     at.im.save(f"{a}/sgi_decals.png")
     specks(f"{a}/speck_blue.png", (165, 165, 165), [(66, 40, 110), (52, 56, 84), (70, 62, 104)],

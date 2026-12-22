@@ -149,7 +149,7 @@ def board(uv1, uv2):
     for x, y, s in ((760, 145, "TYAN"), (560, 1030, "TOMCAT K8E"), (560, 1075, "S2865")):
         u, v = uv1(x, y)
         d.text((u * k, v * k), s, font=f, fill=silk, anchor="mm")
-    for (x, y), pic in (((823, 530), roundel(46, (214, 178, 26), "ADI")), ):
+    for (x, y), pic in (((823, 530), roundel(46, (214, 178, 26), "ADI")),):
         u, v = uv1(x, y)
         im.paste(pic, (int(u * k) - 23, int(v * k) - 23), pic)
     for x, y, bg, s in ((956, 165, (214, 178, 26), "ATE"), (977, 365, (214, 178, 26), "FIT"),
@@ -294,14 +294,19 @@ def gpu_front():
             x, y = r.uniform(u0, u1) * 4, r.uniform(v0, v1) * 3.9
             w, h = r.choice(((6, 3), (3, 6), (8, 4)))
             d.rectangle((x - w - 1, y - h - 1, x + w + 1, y + h + 1), fill=(188, 190, 180))
-            d.rectangle((x - w + 1, y - h + 1, x + w - 1, y + h - 1), fill=r.choice(((40, 38, 36), (120, 100, 74), (60, 58, 56))))
+            d.rectangle(
+                (x - w + 1, y - h + 1, x + w - 1, y + h - 1),
+                fill=r.choice(((40, 38, 36), (120, 100, 74), (60, 58, 56))),
+            )
     d.rectangle((282, 14, 424, 44), outline=(214, 224, 214), width=2)
     d.rounded_rectangle((316, 17, 390, 41), 8, fill=(236, 236, 232))
     for x, t in ((299, "FC"), (407, "CE")):
         d.text((x, 29), t, font=art.font("Lato:black", 20), fill=(214, 224, 214), anchor="mm")
     for x, y in ((456, 38), (752, 48)):  # bare pads
         for i in range(9):
-            d.rectangle((x + i % 3 * 13, y + i // 3 * 13, x + i % 3 * 13 + 11, y + i // 3 * 13 + 11), fill=(204, 204, 188))
+            d.rectangle(
+                (x + i % 3 * 13, y + i // 3 * 13, x + i % 3 * 13 + 11, y + i // 3 * 13 + 11), fill=(204, 204, 188)
+            )
     return im
 
 

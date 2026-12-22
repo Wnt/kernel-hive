@@ -16,7 +16,16 @@ def ring(n, a=0.0):
 def chamfer(cx, cz, w, h, top, low):
     """Eight-cornered outline with different corner cuts above and below."""
     x, z = w / 2, h / 2
-    pts = [(-x + low, -z), (x - low, -z), (x, -z + low), (x, z - top), (x - top, z), (-x + top, z), (-x, z - top), (-x, -z + low)]
+    pts = [
+        (-x + low, -z),
+        (x - low, -z),
+        (x, -z + low),
+        (x, z - top),
+        (x - top, z),
+        (-x + top, z),
+        (-x, z - top),
+        (-x, -z + low),
+    ]
     return [(cx + a, cz + b) for a, b in pts]
 
 
@@ -36,7 +45,12 @@ def plate(m, arts, name, pts, y, right=-1, box=None, mat="print"):
     """Flat outline in the front plane that carries a whole picture of the atlas."""
     rect = arts[name][0]
     ob = geo.loft(name, [geo.xz(pts, y)], m[mat], True, False)
-    x0, x1, z0, z1 = box or (min(p[0] for p in pts), max(p[0] for p in pts), min(p[1] for p in pts), max(p[1] for p in pts))
+    x0, x1, z0, z1 = box or (
+        min(p[0] for p in pts),
+        max(p[0] for p in pts),
+        min(p[1] for p in pts),
+        max(p[1] for p in pts),
+    )
     if ob.data.polygons[0].normal.y * right > 0:
         ob.data.flip_normals()
     lay = pl.layer(ob.data, "art")
@@ -52,16 +66,22 @@ def plate(m, arts, name, pts, y, right=-1, box=None, mat="print"):
 def shell(m, pts, t, y0, y1, depth, mat="steel", lip=0.3):
     """Thin-walled socket: outline pts is the opening, t the wall, depth how far one sees in."""
     out = grow(pts, t)
-    loops = [geo.xz(out, y0), geo.xz(out, y1 - lip), geo.xz(grow(out, -lip), y1), geo.xz(pts, y1), geo.xz(pts, y1 - depth)]
+    loops = [
+        geo.xz(out, y0),
+        geo.xz(out, y1 - lip),
+        geo.xz(grow(out, -lip), y1),
+        geo.xz(pts, y1),
+        geo.xz(pts, y1 - depth),
+    ]
     return geo.loft("shell", loops, m[mat], False, False)
 
 
 def phillips(m, arts, x, z, y, r=3.6, tall=1.8):
     """Pan-head screw with its cross recess."""
-    loops = [geo.xz([(x + q * math.cos(t), z + q * math.sin(t)) for t in ring(14)], y + d)
+    loops = [geo.xz([(x + q * math.cos(t), z + q * math.sin(t)) for t in ring(11)], y + d)
              for q, d in ((r, -0.6), (r, tall * 0.45), (r * 0.86, tall * 0.8), (r * 0.62, tall))]  # fmt: skip
     head = geo.loft("ph", loops, m["steel"], False, False)
-    top = [(x + r * 0.62 * math.cos(t), z + r * 0.62 * math.sin(t)) for t in ring(14)]
+    top = [(x + r * 0.62 * math.cos(t), z + r * 0.62 * math.sin(t)) for t in ring(11)]
     return [head, plate(m, arts, "cross", top, y + tall, box=(x - r * 0.62, x + r * 0.62, z - r * 0.62, z + r * 0.62))]
 
 
@@ -70,7 +90,10 @@ def rivet(m, x, z, y, r=2.9):
     loops = [geo.xz([(x + q * math.cos(t), z + q * math.sin(t)) for t in ring(10)], y + d)
              for q, d in ((r, -0.2), (r * 0.8, 0.8), (r * 0.36, 0.9))]  # fmt: skip
     hole = [(x + r * 0.36 * math.cos(t), z + r * 0.36 * math.sin(t)) for t in ring(10)]
-    return [geo.loft("rv", loops, m["steel"], False, False), geo.loft("rh", [geo.xz(hole, y + 0.9)], m["dark"], True, False)]
+    return [
+        geo.loft("rv", loops, m["steel"], False, False),
+        geo.loft("rh", [geo.xz(hole, y + 0.9)], m["dark"], True, False),
+    ]
 
 
 def standoff(m, x, z, y, tall=4.6):
@@ -98,7 +121,10 @@ def vga(m, arts, x, z, y):
     face = [(x - w, z - a + 0.8), (x - w + 0.9, z - a), (x + w - 0.8, z - b), (x + w, z - b + 0.9),
             (x + w, z + b - 0.9), (x + w - 0.8, z + b), (x - w + 0.9, z + a), (x - w, z + a - 0.8)]  # fmt: skip
     face = [face[i] for i in (0, 1, 2, 3, 4, 5, 6, 7)]
-    out += [shell(m, face, 0.8, y, y + 5.6, 1.0), plate(m, arts, "vga", face, y + 4.8, box=(x - 3.5, x + 3.5, z - 7.8, z + 7.8))]
+    out += [
+        shell(m, face, 0.8, y, y + 5.6, 1.0),
+        plate(m, arts, "vga", face, y + 4.8, box=(x - 3.5, x + 3.5, z - 7.8, z + 7.8)),
+    ]
     for s in (-1, 1):
         out += phillips(m, arts, x, z + s * 12.4, y + 0.7, 2.7, 1.7)
     return out
@@ -138,7 +164,13 @@ def inlet(m, x, z, y):
 def mains_switch(m, arts, x, z, y):
     """Rocker in its frame, resting on I (the viewer's left, +X)."""
     hole, rim = chamfer(x, z, 16.2, 11.6, 0.3, 0.3), chamfer(x, z, 21.5, 14.8, 0.7, 0.7)
-    loops = [geo.xz(rim, y - 1), geo.xz(rim, y + 1.6), geo.xz(grow(rim, -0.5), y + 2.1), geo.xz(hole, y + 2.1), geo.xz(hole, y - 3)]
+    loops = [
+        geo.xz(rim, y - 1),
+        geo.xz(rim, y + 1.6),
+        geo.xz(grow(rim, -0.5), y + 2.1),
+        geo.xz(hole, y + 2.1),
+        geo.xz(hole, y - 3),
+    ]
     prof = [(x - 7.8, y - 2), (x + 7.8, y - 2), (x + 7.8, y + 0.9), (x, y + 2.3), (x - 7.8, y + 5.0)]
     out = [geo.loft("sw", loops, m["black"], False, False)]
     rock = geo.loft("rock", [geo.xy(prof, z - 5.5), geo.xy(prof, z + 5.5)], m["black"])
@@ -185,21 +217,23 @@ def fan_grille(m, x0, z0, st, y, hole=6.2, r=0.9):
     """Square-punched guard, twelve by twelve with the corner cells left solid."""
     bm = geo.bmesh.new()
     hub = geo.rrect(hole, hole, r, 1)
-    a0 = [math.atan2(p[1], p[0]) for p in hub]
     for i in range(12):
         for j in range(12):
             cx, cz, h = x0 + st * (i + 0.5), z0 + st * (j + 0.5), st / 2
             solid = i in (0, 11) and j in (0, 1, 10, 11)
-            sq = [(h * max(-1, min(1, 4 * math.cos(a))), h * max(-1, min(1, 4 * math.sin(a)))) for a in a0]
-            outer = [bm.verts.new((cx + p[0], y, cz + p[1])) for p in sq]
+            corner = {(a, b): bm.verts.new((cx + a * h, y, cz + b * h)) for a in (-1, 1) for b in (-1, 1)}
+            sq = [corner[c] for c in ((1, -1), (1, 1), (-1, 1), (-1, -1))]
             if solid:
-                bm.faces.new(outer)
+                bm.faces.new(sq)
                 continue
             inner = [bm.verts.new((cx + p[0], y, cz + p[1])) for p in hub]
             deep = [bm.verts.new((cx + p[0], y - 1.2, cz + p[1])) for p in hub]
+            for k in range(4):  # hub runs in pairs: the two ends of each corner's cut
+                a, b, c = inner[2 * k], inner[2 * k + 1], inner[(2 * k + 2) % 8]
+                bm.faces.new((sq[k], b, a))
+                bm.faces.new((sq[k], sq[(k + 1) % 4], c, b))
             for k in range(8):
                 n = (k + 1) % 8
-                bm.faces.new((outer[k], outer[n], inner[n], inner[k]))
                 bm.faces.new((inner[k], inner[n], deep[n], deep[k]))
     geo.bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.02)
     return geo._link("grille", bm, m["galv"])

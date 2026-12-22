@@ -208,24 +208,24 @@ def petscii(d, x, y, s, name, ink, bg, lw):
         d.polygon([(x + p * s, y + q * s) for p, q in a], fill=ink)
     if name in ("disc", "ring", "spade", "heart", "diam", "club"):
         r(0, 0, 1, 1)
-        el = [((.5, .5), .38)] if name in ("disc", "ring") else []
+        el = [((0.5, 0.5), 0.38)] if name in ("disc", "ring") else []
         poly = []
         if name == "heart":
-            el, poly = [((.33, .36), .2), ((.67, .36), .2)], [(.14, .43), (.86, .43), (.5, .88)]
+            el, poly = [((0.33, 0.36), 0.2), ((0.67, 0.36), 0.2)], [(0.14, 0.43), (0.86, 0.43), (0.5, 0.88)]
         if name == "spade":
-            el, poly = [((.33, .56), .19), ((.67, .56), .19)], [(.14, .5), (.86, .5), (.5, .1)]
+            el, poly = [((0.33, 0.56), 0.19), ((0.67, 0.56), 0.19)], [(0.14, 0.5), (0.86, 0.5), (0.5, 0.1)]
         if name == "club":
-            el = [((.5, .29), .18), ((.29, .57), .18), ((.71, .57), .18)]
+            el = [((0.5, 0.29), 0.18), ((0.29, 0.57), 0.18), ((0.71, 0.57), 0.18)]
         if name == "diam":
-            poly = [(.5, .08), (.88, .5), (.5, .92), (.12, .5)]
+            poly = [(0.5, 0.08), (0.88, 0.5), (0.5, 0.92), (0.12, 0.5)]
         for (a, b), q in el:
             d.ellipse((x + (a - q) * s, y + (b - q) * s, x + (a + q) * s, y + (b + q) * s), fill=bg)
         if poly:
             d.polygon([(x + a * s, y + b * s) for a, b in poly], fill=bg)
         if name in ("spade", "club"):
-            d.polygon([(x + a * s, y + b * s) for a, b in ((.5, .5), (.64, .9), (.36, .9))], fill=bg)
+            d.polygon([(x + a * s, y + b * s) for a, b in ((0.5, 0.5), (0.64, 0.9), (0.36, 0.9))], fill=bg)
         if name == "ring":
-            d.ellipse((x + .24 * s, y + .24 * s, x + .76 * s, y + .76 * s), fill=ink)
+            d.ellipse((x + 0.24 * s, y + 0.24 * s, x + 0.76 * s, y + 0.76 * s), fill=ink)
     d.rectangle((x, y, x + s, y + s), outline=ink, width=lw)
 
 
@@ -341,7 +341,10 @@ def artwork(a, keys, top, front):
     put("fuse1541", lines([(9, 5.6, 4, "WARNING"), (2.2, 10, 2.25, "FOR CONTINUED PROTECTION AGAINST"),
         (2.2, 13.2, 2.25, "FIRE, REPLACE ONLY WITH SAME TYPE"), (2.2, 16.4, 2.25, "AND RATINGS OF FUSE."),
     ], 36, 19, silver, dark, 8))  # fmt: skip
-    put("made1541", lines([(7, 6, 4, "commodore", "logo"), (9, 11.5, 2.8, "MADE IN JAPAN")], 36, 14.5, silver, dark, 8, 0.25))
+    put(
+        "made1541",
+        lines([(7, 6, 4, "commodore", "logo"), (9, 11.5, 2.8, "MADE IN JAPAN")], 36, 14.5, silver, dark, 8, 0.25),
+    )
     ink = (150, 150, 148)
     for s in ("1-on", "0-off"):
         put(s, ink_only(s, 4.4, (226, 226, 222)))
