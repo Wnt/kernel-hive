@@ -26,7 +26,12 @@ except ImportError:
     bpy = None
 
 # machine -> (module, function returning a Set)
-MACHINES = {"ss5": ("machines", "ss5"), "b160l": ("machines", "b160l"), "ultra20": ("machines", "ultra20")}
+MACHINES = {
+    "ss5": ("machines", "ss5"),
+    "b160l": ("machines", "b160l"),
+    "indy": ("indy", "indy"),
+    "ultra20": ("machines", "ultra20"),
+}
 
 
 def art_stage(name, a):

@@ -35,8 +35,11 @@ def _link(name, bm, mat):
 def shade(ob, angle=SMOOTH):
     for p in ob.data.polygons:
         p.use_smooth = True
-    ob.data.use_auto_smooth = True
-    ob.data.auto_smooth_angle = angle
+    if hasattr(ob.data, "use_auto_smooth"):  # Blender 4.0
+        ob.data.use_auto_smooth = True
+        ob.data.auto_smooth_angle = angle
+    else:  # 4.1 on: sharp edges are stored in the mesh
+        ob.data.set_sharp_from_angle(angle=angle)
 
 
 def rrect(w, h, r, seg=5, cx=0.0, cy=0.0):
@@ -232,6 +235,68 @@ def decal(name, w, h, centre, right, up, mat, rect):
     return ob
 
 
+def rrect_n(w, h, r, seg=4, n=8, cx=0.0, cy=0.0):
+    """rrect with every straight side cut in n, for faces that are gently bowed."""
+    p = rrect(w, h, r, seg, cx, cy)
+    out = []
+    for i, a in enumerate(p):
+        b = p[(i + 1) % len(p)]
+        out.append(a)
+        if (i + 1) % (seg + 1) == 0:
+            out += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(1, n)]
+    return out
+
+
+def hull(name, bottom, top, mat, r=0.0, seg=3):
+    """Slab between two polygons of 3D points: walls and ends may all slope."""
+    ob = loft(name, [[Vector(p) for p in bottom], [Vector(p) for p in top]], mat)
+    if r > 0:
+        bevel(ob, r, seg, 20)
+    return ob
+
+
+def pipe(name, pts, rad, y, mat, n=8, flat=1.0):
+    """Mitred round bar along a 2D path (x, z) lying in the front plane at depth y."""
+    loops = []
+    for i, p in enumerate(pts):
+        p = Vector(p)
+        a = (p - Vector(pts[i - 1])).normalized() if i else None
+        b = (Vector(pts[i + 1]) - p).normalized() if i + 1 < len(pts) else None
+        a, b = a or b, b or a
+        na, nb = Vector((-a.y, a.x)), Vector((-b.y, b.x))
+        m = (na + nb).normalized()
+        m = m / max(m.dot(na), 0.3)
+        ring = []
+        for k in range(n):
+            t = 2 * math.pi * k / n
+            q = p + m * rad * math.cos(t)
+            ring.append(Vector((q.x, y - rad * flat * math.sin(t), q.y)))
+        loops.append(ring)
+    return loft(name, loops, mat)
+
+
+def wrap_decal(name, at, mat, rect, nu=1, nv=8):
+    """Printed marking on a curved surface: at(u, v), u and v in -0.5..0.5, gives the point.
+    v runs up the art when `at` moves up the surface; flip its sign otherwise."""
+    bm = bmesh.new()
+    lay = bm.loops.layers.uv.new("art")
+    u0, v0, u1, v1 = rect
+    grid = [[bm.verts.new(at(i / nu - 0.5, j / nv - 0.5)) for i in range(nu + 1)] for j in range(nv + 1)]
+    for j in range(nv):
+        for i in range(nu):
+            f = bm.faces.new((grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]))
+            f.smooth = True
+            for lp, (a, b) in zip(f.loops, ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)), strict=True):
+                lp[lay].uv = (u0 + (u1 - u0) * a / nu, v0 + (v1 - v0) * b / nv)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(ob)
+    me.materials.append(mat)
+    return ob
+
+
 def weigh(ob):
     """Face-area weighted normals: big flats stay flat, only the radii shade."""
     m = ob.modifiers.new("w", "WEIGHTED_NORMAL")
@@ -239,15 +304,15 @@ def weigh(ob):
     apply_mods(ob)
 
 
-def crt_glass(w, h, bulge, y, cz, raster, screen_mat, edge_mat, n=20):
-    """Curved tube face as [screen, border]. `screen` holds exactly the picture (the
+def crt_glass(w, h, bulge, y, cz, raster, screen_mat, edge_mat, n=20, vert=1.0):
+    """Curved tube face as [screen, border]. `vert` 0 is a Trinitron: flat top to bottom. `screen` holds exactly the picture (the
     raster), with 0..1 UVs; the border is the unlit glass every real tube shows."""
     rw, rh = raster
     xs = [-w / 2, *(-rw / 2 + rw * i / n for i in range(n + 1)), w / 2]
     zs = [-h / 2, *(-rh / 2 + rh * i / n for i in range(n + 1)), h / 2]
 
     def at(x, z):
-        k = 1 - (4 * x * x + 4 * z * z) / (w * w + h * h)
+        k = 1 - (4 * x * x + vert * 4 * z * z) / (w * w + vert * h * h)
         return (x, y - bulge * k, cz + z)
 
     out = []

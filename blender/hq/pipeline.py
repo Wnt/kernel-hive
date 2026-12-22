@@ -10,6 +10,7 @@ except ImportError:
     bpy = Vector = None
 
 GRAIN_MM = 60.0  # one grain tile covers this much plastic
+SPECK_MM = 180.0  # and one tile of granite specks
 
 
 def reset():
@@ -34,9 +35,11 @@ def image(path, data=False):
     return im
 
 
-def material(name, color, rough=0.6, metal=0.0, tex=None, grain=None, normal=0.35, blend=False):
+def material(name, color, rough=0.6, metal=0.0, tex=None, grain=None, normal=0.35, blend=False,
+             speck=None):  # fmt: skip
     """PBR material. `tex` samples UV 'art' and multiplies `color`; `grain` is the
-    art dir holding grain_n/grain_r, sampled in millimetre-true UV 'grain'."""
+    art dir holding grain_n/grain_r, sampled in millimetre-true UV 'grain'.
+    `speck` is a colour tile of SPECK_MM on the same UV: granite-look plastics."""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
@@ -44,7 +47,11 @@ def material(name, color, rough=0.6, metal=0.0, tex=None, grain=None, normal=0.3
     p.inputs["Base Color"].default_value = srgb(color)
     p.inputs["Roughness"].default_value = rough
     p.inputs["Metallic"].default_value = metal
-    m["hq"] = {"rough": rough}
+    mean = 1.0
+    if speck:
+        px = image(speck).pixels[:]
+        mean = sum(px[0::4097]) / len(px[0::4097])
+    m["flat"] = [c * mean for c in srgb(color)[:3]]
 
     def node(kind, **kw):
         n = nt.nodes.new(kind)
@@ -57,8 +64,14 @@ def material(name, color, rough=0.6, metal=0.0, tex=None, grain=None, normal=0.3
         nt.links.new(node("ShaderNodeUVMap", uv_map=layer).outputs[0], t.inputs[0])
         return t
 
-    if tex:
-        t = tex_node(tex, "art", False)
+    if tex or speck:
+        t = tex_node(tex or speck, "art" if tex else "grain", False)
+        if speck:
+            mp = node("ShaderNodeMapping")
+            mp.inputs["Scale"].default_value = (GRAIN_MM / SPECK_MM,) * 3
+            uv = t.inputs[0].links[0].from_socket
+            nt.links.new(uv, mp.inputs["Vector"])
+            nt.links.new(mp.outputs[0], t.inputs[0])
         mix = node("ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY")
         mix.inputs["Factor"].default_value = 1.0
         nt.links.new(t.outputs["Color"], mix.inputs["A"])
@@ -242,8 +255,35 @@ def export(obs, path):
     )  # fmt: skip
 
 
+def tint_ground(obs, ground):
+    """Corner colour "ground" on every print: the paint found just behind it."""
+    bpy.context.view_layer.update()
+    sc, dg = bpy.context.scene, bpy.context.evaluated_depsgraph_get()
+    for ob in obs:
+        me = ob.data
+        blend = {i for i, m in enumerate(me.materials) if m.blend_method == "BLEND"}
+        if not blend:
+            continue
+        col = me.color_attributes.new("ground", "FLOAT_COLOR", "CORNER")
+        for f in me.polygons:
+            if f.material_index not in blend:
+                continue
+            at, n, tint = ob.matrix_world @ f.center, f.normal, ground[:3]
+            for _ in range(4):  # step through other prints
+                ok, at, _n, i, hit, _m = sc.ray_cast(dg, at - n * 0.02, -n, distance=12)
+                if not ok:
+                    break
+                m = hit.data.materials[hit.data.polygons[i].material_index]
+                if m.blend_method != "BLEND":
+                    tint = m["flat"]
+                    break
+            for li in f.loop_indices:
+                col.data[li].color = (*tint, 1)
+
+
 def flat_colour(obs, ground):
     """Colour bakes read metal and see-through ink as black: make both plain paint."""
+    tint_ground(obs, ground)
     for m in {m for o in obs for m in o.data.materials}:
         nt = m.node_tree
         p = nt.nodes["Principled BSDF"]
@@ -260,12 +300,32 @@ def flat_colour(obs, ground):
             alpha, colour = ln.from_socket, p.inputs["Base Color"].links[0].from_socket
             mix = nt.nodes.new("ShaderNodeMix")
             mix.data_type = "RGBA"
-            mix.inputs["A"].default_value = ground
+            under = nt.nodes.new("ShaderNodeAttribute")
+            under.attribute_name = "ground"
+            nt.links.new(under.outputs["Color"], mix.inputs["A"])
             nt.links.new(alpha, mix.inputs["Factor"])
             nt.links.new(colour, mix.inputs["B"])
             nt.links.new(mix.outputs["Result"], p.inputs["Base Color"])
             nt.links.remove(ln)
         p.inputs["Alpha"].default_value = 1
+
+
+def fill_misses(a, steps=60):
+    """Where the silhouette had nothing behind it, spread the neighbouring paint inwards."""
+    import numpy as np
+
+    on = a[..., 3:] > 0.5
+    a = a * on
+    for _ in range(steps):
+        if on.all():
+            break
+        shifts = ((0, 1), (0, -1), (1, 0), (-1, 0))
+        n = sum(np.roll(on, s, (0, 1)).astype("f4") for s in shifts)
+        b = sum(np.roll(a, s, (0, 1)) for s in shifts) / np.maximum(n, 1)
+        a = np.where(on, a, b)
+        on = on | (n > 0)
+    a[..., 3] = 1
+    return a
 
 
 def bake_far(highs, far, art_dir, size=1024):
@@ -285,8 +345,9 @@ def bake_far(highs, far, art_dir, size=1024):
     far.data.materials.append(m)
     for p in far.data.polygons:
         p.material_index = 0
-    for kind, samples in (("DIFFUSE", 1), ("AO", 24)):
-        img = bpy.data.images.new("far_" + kind, size, size)
+    for kind, samples in (("DIFFUSE", 12), ("AO", 24)):
+        img = bpy.data.images.new("far_" + kind, size, size, alpha=True)
+        img.generated_color = (0, 0, 0, 0)
         undo = _bake_target(far, img)
         sc.cycles.samples = samples
         bpy.ops.object.select_all(action="DESELECT")
@@ -304,9 +365,9 @@ def bake_far(highs, far, art_dir, size=1024):
     sc.render.bake.use_selected_to_active = False
     import numpy as np
 
-    px = {k: np.array(v.pixels[:]).reshape(-1, 4) for k, v in maps.items()}
+    px = {k: fill_misses(np.array(v.pixels[:], dtype="f4").reshape(size, size, 4)) for k, v in maps.items()}
     out = px["DIFFUSE"].copy()
-    out[:, :3] *= 0.35 + 0.65 * px["AO"][:, :3]
+    out[..., :3] *= 0.35 + 0.65 * px["AO"][..., :3]
     img = bpy.data.images.new("far_color", size, size)
     img.pixels = out.ravel().tolist()
     img.filepath_raw, img.file_format = str(Path(art_dir) / "far_color.png"), "PNG"

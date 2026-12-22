@@ -57,10 +57,11 @@ def assign(keys, made):
         k.rect = r
 
 
-def caps(name, keys, mats, white, top=(6.2, 4.4), height=9.0, back=0.8, sculpt=None, r_top=1.6):
-    """All caps as one object. `top` = how much narrower the top is than the pitch."""
+def caps(name, keys, mats, white, top=(6.2, 4.4), height=9.0, back=0.8, sculpt=None, r_top=1.6, fine=False):
+    """All caps as one object. `fine` shades the dish by its formula, not by its few faces. `top` = how much narrower the top is than the pitch."""
     sculpt = sculpt or {0: (1.0, 6), 1: (0.9, 6), 2: (0.2, 2), 3: (0.0, -2), 4: (0.3, -6)}
     bm = bmesh.new()
+    dished = []
     lay = bm.loops.layers.uv.new("art")
     tones = list(mats)
     for k in keys:
@@ -87,6 +88,11 @@ def caps(name, keys, mats, white, top=(6.2, 4.4), height=9.0, back=0.8, sculpt=N
             ring(tw * 0.42, th - 2.4, r_top * 0.6, zt, back, k.dish),
         ]
         vs = [[bm.verts.new(p) for p in r] for r in rings]
+        slope = math.tan(math.radians(tilt))
+        for ring_vs in vs[5:] if k.dish else ():
+            dished += [(v, (-8 * k.dish * (v.co.x - cx) / tw**2, -slope, 1)) for v in ring_vs]
+        for v in vs[4]:
+            dished.append((v, (-5 * k.dish * (v.co.x - cx) / tw**2, -slope, 1)))
         n = len(vs[0])
         faces = []
         for i, (a, b) in enumerate(zip(vs, vs[1:], strict=False)):
@@ -107,6 +113,8 @@ def caps(name, keys, mats, white, top=(6.2, 4.4), height=9.0, back=0.8, sculpt=N
                     lp[lay].uv = white[:2]
     me = bpy.data.meshes.new(name)
     bm.normal_update()
+    bm.verts.index_update()
+    dished = {v.index: n for v, n in dished}
     bm.to_mesh(me)
     bm.free()
     ob = bpy.data.objects.new(name, me)
@@ -114,6 +122,13 @@ def caps(name, keys, mats, white, top=(6.2, 4.4), height=9.0, back=0.8, sculpt=N
     for t in tones:
         me.materials.append(mats[t])
     geo.shade(ob, math.radians(50))
+    if fine:
+        nor = [Vector(c.vector) for c in me.corner_normals]
+        for p in me.polygons:
+            if all(v in dished for v in p.vertices):
+                for li in p.loop_indices:
+                    nor[li] = Vector(dished[me.loops[li].vertex_index]).normalized()
+        me.normals_split_custom_set(nor)
     return ob
 
 
