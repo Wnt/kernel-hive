@@ -752,7 +752,7 @@ def ultra20_open(a, arts):
         parent="psu",
         ao=None,
     )
-    add("card_quadro", [*by["card"], *units.graphics(k)], "Graphics card", [shift(6, -10, -4, 0), shift(6, -330, 0, -40), hinge(6, (27, 110, 150), (0, 1, 0), 70)],
+    add("card_quadro", [*by["card"], *units.graphics(k)], "Graphics card", [shift(6, -10, -4, 0), shift(6, -440, 40, -40), hinge(6, (27, 110, 150), (0, 1, 0), 70)],
         "nVidia Quadro FX 1400, PCI Express x16.")  # fmt: skip
     add(
         "fan",
