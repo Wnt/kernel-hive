@@ -1,0 +1,415 @@
+"""Dell Dimension XPS T500: front bezel, removable cover, fixed shell and foot. Local frame: x 0 the middle
+of the bezel, y 0 its foremost point, z 0 the desk. The rear panel is in xpst_rear.py.
+
+Every place on the front was solved from six photos at once (xpst.sources.md): FZ turns the measured
+"millimetres below the bezel's top edge" into heights.
+"""
+
+import math
+
+import geo
+import ports
+from commodore import plate, rounded
+
+from machines import xpst_art as print_art
+
+TOP, FOOT = 433.0, 24.0  # bezel
+BW, R = 81.0, 469.0  # half width; plan radius of the bowed front
+BACK = 30.0  # rear plane of the bezel
+D, SHEET = 444.5, 430.0  # rear edge of the shell; face of the steel rear panel
+SL, SR = -64.7, 63.5  # seams along the top
+SIDE_L, SIDE_R = -82.0, 91.0
+WALL = 27.4  # the raised panel's right wall
+RD = 16.0  # depth of the recess round the raised panel
+BAY = (-74.8, 74.0, 418.0, 332.4)  # 5.25 in opening: x0, x1, top, bottom
+STEP_X, BAY2 = 28.0, 278.7
+
+
+def fz(d):
+    return TOP - d
+
+
+def yf(x):
+    return R - math.sqrt(R * R - x * x)
+
+
+def bowed(x0, x1, n=10):
+    return [x0 + (x1 - x0) * i / n for i in range(n + 1)]
+
+
+def recess(n=9):
+    """Cutter of the sunken L right of and below the raised panel: two sloping faces that meet in a diagonal."""
+    bm = geo.bmesh.new()
+    z1, z0, zt = fz(364.5), FOOT + 1.2, fz(230.3)
+    xl, xr = -77.6, 79.4
+
+    def v(x, y, z):
+        return bm.verts.new((x, y, z))
+
+    top = [v(x, yf(x) + RD, z1) for x in bowed(xl, WALL, n)]
+    low = [v(x, yf(x) + 0.1, z0) for x in bowed(xl, xr, n)]
+    right = [v(xr, yf(xr) + 0.1, zt), low[-1]]
+    inner = [v(WALL, yf(WALL) + RD, zt), top[-1]]
+    fronts = {}
+
+    def fr(p):
+        if p not in fronts:
+            fronts[p] = v(p.co.x, -6, p.co.z)
+        return fronts[p]
+
+    for i in range(n):
+        bm.faces.new((top[i], top[i + 1], low[i + 1], low[i]))
+    bm.faces.new((inner[0], right[0], right[1], inner[1]))
+    ring = [*low, right[0], inner[0], *reversed(top)]
+    for i, p in enumerate(ring):
+        q = ring[(i + 1) % len(ring)]
+        bm.faces.new((p, q, fr(q), fr(p)))
+    bm.faces.new([fr(p) for p in ring])
+    geo.bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return geo._link("cut", bm, None)
+
+
+def cone(x, z, r0, r1, depth, y=None):
+    y = yf(x) if y is None else y
+    n = 24
+    return geo.loft("c", [geo.xz(ports.circle(q, n, x, z), yy) for q, yy in ((r0 + 0.25, y - 0.6), (r0, y), (r1, y + depth), (r1, 16))], None)
+
+
+def floppy_cutter():
+    """Slot mouth with the finger scallops above and below, narrowing to the slot six millimetres in."""
+    zc, xc, h = fz(182.8), -22.8, 18.0
+    a = [i / 8 for i in range(9)]
+
+    def loop(hw, hh, up, down, y, x0, x1):
+        arc = [1 - 0.985 * (2 * t - 1) ** 2 for t in a]
+        p = [(x0, zc - hh), *[(xc - hw + 2 * hw * t, zc - hh - down * q) for t, q in zip(a, arc, strict=True)], (x1, zc - hh)]
+        p += [(x1, zc + hh), *[(xc + hw - 2 * hw * t, zc + hh + up * q) for t, q in zip(a, arc, strict=True)], (x0, zc + hh)]
+        return [geo.Vector((x, (yf(x) if y < 5 else 0) + y, z)) for x, z in p]
+
+    return geo.loft("c", [loop(h, 5.0, 4.8, 8.2, -0.8, -71.4, 24.9), loop(h, 4.8, 4.6, 7.8, 0.0, -71.0, 24.5), loop(h, 3.6, 1.6, 2.4, 4.4, -67.5, 21.0),
+                          loop(h, 2.7, 0.0, 0.0, 7.6, -65.3, 19.2), loop(h, 2.7, 0.0, 0.0, 16, -65.3, 19.2)], None)  # fmt: skip
+
+
+def bezel(m, arts):
+    mat = m["beige"]
+    xs = bowed(-BW, BW, 18)
+    plan = [(x, yf(x)) for x in xs] + [(BW, BACK), (-BW, BACK)]
+    ob = geo.prism("bezel", plan, "z", FOOT, TOP, mat, 1.8, 3)
+    # hollow from behind, except where the recess comes in
+    cav = [(-77.5, 80.5), (WALL - 4, 80.5), (WALL - 4, fz(224)), (77.5, fz(224)), (77.5, TOP - 5), (-77.5, TOP - 5)]
+    geo.cut(ob, [geo.prism("c", cav, "y", 10.5, BACK + 2, None)], mat)
+    x0, x1, z1, z0 = BAY
+    open_ = [(x0, BAY2), (STEP_X, BAY2), (STEP_X, z0), (x1, z0), (x1, z1), (x0, z1)]
+    geo.cut(ob, [geo.prism("c", ports.rounded(open_, 0.8, 1), "y", -4, 14, None), recess(), floppy_cutter()], mat)
+    # vent slots in the wall of the raised panel, their ends cut on a slant
+    vents = []
+    for i in range(7):
+        zc, y = fz(240.5 + 18.6 * i), yf(WALL)
+        vents.append(geo.prism("c", [(y + 5.2, zc - 8.4), (y + 13.6, zc - 6.2), (y + 13.6, zc + 7.8), (y + 5.2, zc + 5.6)], "x", 20, WALL + 1.5, None))
+    geo.cut(ob, vents, m["void"])
+    ex, ez = 5.4, fz(194.6)
+    lens = [(ex + 5.35 * math.copysign(abs(math.cos(t)) ** 0.8, math.cos(t)), ez + 2.8 * math.sin(t)) for t in [2 * math.pi * i / 24 for i in range(24)]]
+    holes = [cone(-24.5, fz(229.4), 11.8, 8.3, 3.2), cone(-25.4, fz(267.3), 7.8, 5.0, 2.6), cone(-51.3, fz(194), 2.8, 1.15, 1.5),
+             cone(-25.3, fz(250.6), 3.0, 1.2, 1.5), geo.prism("c", lens, "y", -4, 14, None)]  # fmt: skip
+    geo.cut(ob, holes, mat)
+    geo.shade(ob, math.radians(24))
+    return [ob, *fillers(m), *buttons(m, arts, lens), *badge(m, arts)]
+
+
+def panel(name, x0, x1, z0, z1, mat, inset=0.9):
+    """Blank cover following the bow of the front."""
+    pts = [(x, yf(x) + inset) for x in bowed(x0, x1, 8)] + [(x1, 13), (x0, 13)]
+    return geo.prism(name, pts, "z", z0, z1, mat, 0.6, 2)
+
+
+def fillers(m):
+    g = 0.6
+    x0, x1, _z1, z0 = BAY
+    s = fz(127.3)
+    out = [panel("blank5", x0 + g, x1 - g, z0 + g, fz(57.8) - g, m["beige"]), panel("blank3", x0 + g, STEP_X - g, s + g, z0 - g - 0.4, m["beige"]),
+           panel("blank3", x0 + g, STEP_X - g, BAY2 + g, s - g, m["beige"])]  # fmt: skip
+    # nothing but dark behind the joints
+    out.append(geo.box("shadow", (x1 - x0 + 2, 1, 139), (0, 14.5, BAY2 - 0.5), m["void"], 0))
+    out.append(geo.box("shadow", (98, 1, 150), (-26.5, 14.6, 81), m["void"], 0))
+    out.append(geo.box("shadow", (0.4, 4.0, 150), (WALL - 4.4, 12.6, 80.6), m["void"], 0))
+    return out
+
+
+def disc(m, x, z, r, y0, key="beige", dome=0.9, n=24):
+    y = yf(x) + y0
+    prof = ((r, y + 9), (r, y + 0.7), (r - 0.3, y + 0.2), (r - 0.9, y), (r * 0.55, y - dome * 0.7), (r * 0.2, y - dome))
+    ob = geo.loft("button", [geo.xz(ports.circle(q, n, x, z), yy) for q, yy in prof], m[key], False, True)
+    geo.shade(ob, math.radians(40))
+    return ob
+
+
+def buttons(m, arts, lens):
+    out = []
+    x, z, rt, up = -24.5, fz(229.4), (1, 0, 0), (0, 0, 1)
+    out.append(disc(m, x, z, 7.75, 0.9))
+    y = yf(x) - 0.13
+    out.append(geo.decal("d_parc", 16, 16, (x, y, z), rt, up, m["decal"], arts["parc"][0]))
+    out.append(geo.box("bar", (1.8, 0.5, 7.6), (x, y + 0.14, z - 3.4), m["led"], 0.2, 1))
+    out.append(geo.cylinder("gap", 8.6, yf(x) + 3.6, yf(x) + 4.2, "y", m["void"], (x, z), 24))
+    x, z = -25.4, fz(267.3)
+    out.append(geo.cylinder("gap", 5.3, yf(x) + 2.9, yf(x) + 3.5, "y", m["void"], (x, z), 20))
+    out.append(disc(m, x, z, 4.45, 0.4, dome=0.7))
+    out.append(geo.decal("d_reset", 9, 9, (x, yf(x) - 0.38, z), rt, up, m["decal"], arts["reset"][0]))
+    cx, cz = 5.4, fz(194.6)
+
+    def lp(k, y):
+        return [geo.Vector((cx + (a - cx) * k, y, cz + (b - cz) * k)) for a, b in lens]
+
+    e = geo.loft("eject", [lp(0.93, 12), lp(0.93, -1.2), lp(0.86, -2.2), lp(0.6, -3.0)], m["beige"], False, True)
+    geo.shade(e, math.radians(40))
+    out.append(e)
+    for x, z, key in ((-51.3, fz(194), "dark"), (-25.3, fz(250.6), "dark")):
+        out.append(geo.cylinder("lamp", 1.2, yf(x) + 2.4, yf(x) + 4, "y", m[key], (x, z), 12))
+    out.append(geo.decal("d_disk", 4.6, 5.6, (-13.3, yf(13.3) - 0.05, fz(251)), rt, up, m["decal"], arts["disk"][0]))
+    return out
+
+
+def badge(m, arts):
+    """Raised Dell letters with bright sides, the silver name plate and the three stickers."""
+    w, x0, zt = 32.0, -26.5 - 16.0, fz(314) + 4.3
+    k = w / 1000
+    out = []
+    for name, pts in (("D", print_art.D_OUT), ("E", print_art.E_OUT), ("L", print_art.L1), ("L", print_art.L2)):
+        o = [(x0 + a * k, zt - b * k) for a, b in pts]
+        y = yf(x0 + sum(p[0] for p in pts) / len(pts) * k)
+        lp = [[geo.Vector((x, yy, z)) for x, z in o] for yy in (y + 0.5, y - 1.7)]
+        if name != "D":
+            out.append(geo.loft("letter", lp, m["silver"], False, True))
+            face = [geo.Vector((x, y - 1.73, z)) for x, z in inset([(x0 + a * k, zt - b * k) for a, b in reach(pts)], 0.24)]
+            out.append(geo.face("letterf", face, (0, -1, 0), m["blue"]))
+            continue
+        i = [(x0 + a * k, zt - b * k) for a, b in print_art.D_IN]
+        d = geo.prism("letter", o, "y", y - 1.7, y + 0.5, m["silver"])
+        geo.cut(d, [geo.prism("c", i, "y", y - 3, y + 3, None)], m["silver"])
+        out.append(d)
+        f = geo.prism("letterf", inset(o, 0.24), "y", y - 1.73, y - 1.6, m["blue"])
+        geo.cut(f, [geo.prism("c", inset(i, -0.3), "y", y - 3, y + 3, None)], m["blue"])
+        out.append(f)
+    cz, rt, up = fz(327.2), (1, 0, 0), (0, 0, 1)
+
+    def bent(name, w, h, xc, zc, lift):
+        q = 8
+
+        def at(u, v):
+            x = xc + u * w
+            return geo.Vector((x, yf(x) - lift, zc + v * h))
+
+        ob = geo.wrap_decal("p_" + name, at, m["plate"], arts[name][0], q, 1)
+        return ob
+
+    out.append(bent("badge", 32.4, 11.2, -26.4, cz, 0.12))
+    out.append(bent("intel", 19, 25.4, -62.3, fz(348.6), 0.1))
+    out.append(bent("windows", 19, 25.4, 10.6, fz(349.6), 0.1))
+    # the round one: a fan cut to a circle
+    xc, zc, rr = -26.6, fz(349.4), 12.4
+    ob = rounded(m, arts, "europe", 2 * rr, 2 * rr, rr - 0.05, (xc, 0, zc), rt, up)
+    for v in ob.data.vertices:
+        v.co.y = yf(v.co.x) - 0.16
+    out.append(ob)
+    return out
+
+
+def reach(pts):
+    """The face of the E runs on into its neighbours, whose bright edges would else cut it off."""
+    return [(a - 14 if a < 263 else a + 14 if a > 611 else a, b) for a, b in pts] if pts is print_art.E_OUT else pts
+
+
+def inset(pts, d):
+    """The outline moved inwards by d, for either winding."""
+    area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, [*pts[1:], pts[0]], strict=True))
+    s, out, n = (1 if area > 0 else -1), [], len(pts)
+    for i, p in enumerate(pts):
+        a, b = pts[i - 1], pts[(i + 1) % n]
+        u = geo.Vector((p[0] - a[0], p[1] - a[1])).normalized()
+        v = geo.Vector((b[0] - p[0], b[1] - p[1])).normalized()
+        n1, n2 = geo.Vector((-u.y, u.x)), geo.Vector((-v.y, v.x))
+        q = (n1 + n2) / max(0.35, 1 + n1.dot(n2))
+        out.append((p[0] + s * d * q.x, p[1] + s * d * q.y))
+    return out
+
+
+def drives(m, arts):
+    """DVD-ROM drive of the period in the top bay, and the floppy drive behind the slot."""
+    out, rt, up = [], (1, 0, 0), (0, 0, 1)
+    x0, x1, z1, _ = BAY
+    z0, xm = fz(57.8) + 0.5, (x0 + x1) / 2
+    y = 2.6
+    mat = m["drive"]
+    face = geo.box("dvd", (x1 - x0 - 1.4, 26, z1 - z0 - 1.2), (xm, y + 14.6, z0 + 0.4), mat, 0.5, 1)
+    front = geo.box("dvd", (135, 6, 39.6), (xm - 0.4, y + 3, z0 + 1.6), mat, 0.7, 2)
+    zt = z1 - 4.8  # top of the tray
+    geo.cut(front, [geo.prism("c", geo.rrect(134.2, 20.2, 1.0, 2, xm - 0.4, zt - 10.1), "y", y - 2, y + 5, None)], m["void"])
+    jx, zl = xm - 57, z1 - 32.4
+    wx = xm - 35
+    geo.cut(front, [geo.prism("c", ports.circle(3.5, 20, jx, zl), "y", y - 2, y + 5, None), geo.prism("c", geo.rrect(16.4, 4.6, 0.6, 1, wx, zl - 0.6), "y", y - 2, y + 5, None),
+                    geo.prism("c", geo.rrect(17.8, 6.8, 0.5, 1, xm + 50.4, zl), "y", y - 2, y + 5, None)], m["void"])  # fmt: skip
+    out += [face, front, geo.box("tray", (132.8, 6, 18.8), (xm - 0.4, y + 2.4, zt - 19.5), mat, 0.8, 2)]
+    out.append(geo.box("ejectd", (16.9, 6, 5.9), (xm + 50.4, y + 2.3, zl - 2.95), mat, 0.7, 2))
+    n = 34
+    rim = [[geo.Vector((wx + (q - 0.35 * (i % 2)) * math.cos(2 * math.pi * i / n), y + 6.2 + (q - 0.35 * (i % 2)) * math.sin(2 * math.pi * i / n), zl - 0.6 + dz)) for i in range(n)]
+           for q, dz in ((8.6, -1.9), (8.9, -1.5), (8.9, 1.5), (8.6, 1.9))]  # fmt: skip
+    out.append(geo.loft("volume", rim, m["wheel"]))
+    ring = [(ports.circle(3.45, 20), y - 0.35), (ports.circle(2.3, 20), y - 0.35), (ports.circle(1.8, 20), y + 0.2), (ports.circle(1.8, 20), y + 4)]
+    out.append(ports.turned("jackd", ring, m["black"], jx, zl))
+    out.append(geo.cylinder("jackv", 1.85, y - 0.12, y + 0.4, "y", m["void"], (jx, zl), 12))
+    out.append(geo.box("busy", (4.4, 0.6, 2.7), (xm + 31.5, y - 0.02, zl - 1.4), m["ledoff"], 0.2, 1))
+    out.append(geo.cylinder("pinhole", 0.6, y - 0.03, y + 0.4, "y", m["void"], (xm + 64.2, zl + 3.4), 10))
+    f = y - 0.06
+    for name, x, z, h in (("disc", xm - 55, zt - 9.4, 8.6), ("dvd", xm + 2, zt - 11, 10.4), ("phones", jx, zl + 5.6, 3.6), ("wedge", wx, zl + 4.2, 2.2), ("eject", xm + 50.4, zl + 4.9, 2.1)):
+        r, asp = arts[name]
+        d = -0.66 if name in ("disc", "dvd") else 0.0
+        out.append(geo.decal("d_" + name, h * asp, h, (x, f + d, z), rt, up, m["decal"], r))
+    # floppy: black mouth, pale flap with its two lower corners cut away
+    zc, y = fz(182.8), 8.4
+    out.append(geo.box("fdd", (101, 20, 25), (-22.9, y + 13, zc - 13), m["dark"], 0.4, 1))
+    flap = [(-63.6, zc - 1.1), (-49, zc - 1.1), (-47.6, zc - 2.5), (1.5, zc - 2.5), (3, zc - 1.1), (17.6, zc - 1.1), (17.6, zc + 2.7), (-63.6, zc + 2.7)]
+    out.append(geo.prism("flap", flap, "y", y - 0.4, y + 3.5, mat, 0.2, 1))
+    return out
+
+
+# --- shell -----------------------------------------------------------------
+
+
+def outline(k=0.0):
+    """Section of the shell, seen from the front; the fixed right side stands proud and starts lower."""
+    z0 = 27.0
+    return [(SIDE_L + k, z0 + k), (SIDE_R - k, z0 + k), (SIDE_R - k, TOP - 13 - k), (82 - k, TOP - 13 - k), (82 - k, TOP - k), (SIDE_L + k, TOP - k)]
+
+
+def lip_opening():
+    """What the lips leave open at the rear, as measured from behind (u to the right, z up)."""
+    left = [(-11, 2), (-11, 112), (-14.5, 113.5), (-18.4, 117), (-18.8, 122), (-18.4, 127), (-14.5, 130.5), (-10, 132), (-9.5, 145), (-7.6, 300), (-5.6, 336), (-8, 344), (-12, 352), (-13.4, 362), (-13.6, 396)]
+    right = [(134.5, 396)]
+    right += [(87.4 + 49.5 * math.cos(math.radians(a)), 357 + 49.5 * math.sin(math.radians(a))) for a in (20, 5, -10, -25, -38, -48)]
+    right += [(114.5, 311), (112, 306), (112, 294.5)]
+    right += [(83.8 + 47.5 * math.cos(math.radians(a)), 254 + 47.5 * math.sin(math.radians(a))) for a in (46, 32, 16, 0, -16, -32, -48, -62)]
+    right += [(104.5, 206), (103.4, 150), (104, 60), (106, 2)]
+    pts = [(64 - u, z + 27) for u, z in [*left, *right]]
+    return ports.rounded(pts, 2.5, 2)
+
+
+def shell(m):
+    """(removable cover, fixed parts): one moulding cut along its seams."""
+    mat = m["beige"]
+    r = [(outline()[i], q) for i, q in enumerate((2.0, 2.0, 5.0, 1.0, 3.5, 3.5))]
+    pts = round_each([p for p, _ in r], [q for _, q in r], 4)
+    y0 = BACK + 0.6
+    ob = geo.prism("shell", pts, "y", y0, D, mat, 1.0, 2)
+    geo.cut(ob, [geo.prism("c", lip_opening(), "y", SHEET - 3, D + 3, None)], mat)
+    k = 2.6
+    cav = [(SIDE_L + k, 27 + k), (SIDE_R - k, 27 + k), (SIDE_R - k, TOP - 13 - k), (82 - k, TOP - 13 - k), (82 - k, TOP - k), (SIDE_L + k, TOP - k)]
+    geo.cut(ob, [geo.prism("c", cav, "y", y0 - 2, SHEET - 1.4, None)], mat)
+    # ring mark in the middle of either side
+    yc, zc = (y0 + D) / 2, (27 + TOP) / 2 - 2
+    for x, s in ((SIDE_L, 1), (SIDE_R, -1)):
+        n = 40
+        rings = [[geo.Vector((x + s * d, yc + q * math.cos(2 * math.pi * i / n), zc + q * math.sin(2 * math.pi * i / n))) for i in range(n)] for q, d in ((19.6, -1), (19.6, 0.7), (18.5, 0.7), (18.5, -1))]
+        geo.cut(ob, [geo.loft("c", rings, None, closed=True)], mat)
+    # finger slot in the cover's lip
+    kx, kz = 64 - 137.4, 312.4 + 27
+    geo.cut(ob, [geo.prism("c", geo.rrect(6.4, 20, 3.1, 4, kx, kz), "y", D - 9, D + 3, None)], m["void"])
+    g = 0.3
+    cover_zone = geo.box("s", (60, 460, 460), (SL - 30, 240, 0), None, 0)
+    fixed, cover = geo.part(ob, cover_zone, mat)
+    seam = [geo.box("s", (g * 2, 420, 30), (SR, y0 + 200, TOP - 9), None, 0), geo.box("s", (0.7, 420, 30), (SL - 0.1, y0 + 200, TOP - 9), None, 0)]
+    geo.cut(fixed, seam, m["void"])
+    geo.cut(cover, [geo.box("s", (30, 0.7, 30), (SL - 9, 318, TOP - 1.0), None, 0)], m["void"])
+    for o in (fixed, cover):
+        geo.shade(o, math.radians(28))
+    # raised step along the rear of the top
+    hump = geo.hull("hump", [(-33, 408, TOP - 1), (SR - 2, 408, TOP - 1), (SR - 2, D - 0.6, TOP - 1), (-33, D - 0.6, TOP - 1)],
+                    [(-31, 414, 436.9), (SR - 4, 414, 436.9), (SR - 4, D - 1.4, 436.9), (-31, D - 1.4, 436.9)], mat, 0.8, 2)  # fmt: skip
+    return [cover], [fixed, hump]
+
+
+def round_each(poly, radii, seg):
+    out = []
+    n = len(poly)
+    for i, p in enumerate(poly):
+        a, b, r = geo.Vector(poly[i - 1]), geo.Vector(poly[(i + 1) % n]), radii[i]
+        q = geo.Vector(p)
+        s, e = q + (a - q).normalized() * r, q + (b - q).normalized() * r
+        for j in range(seg + 1):
+            t = j / seg
+            c = (1 - t) ** 2 * s + 2 * t * (1 - t) * q + t * t * e
+            out.append((c.x, c.y))
+    return out
+
+
+def foot(m, arts):
+    """Barrel-shaped base, hollow underneath, with two windows to the steel floor."""
+    mat = m["beige"]
+    y0, y1, xc = 36.0, 431.0, 3.5
+
+    def plan(d, n=14):
+        ys = [y0 + d + (y1 - y0 - 2 * d) * i / n for i in range(n + 1)]
+        half = [88.5 - d + 13.1 * (1 - ((2 * (y - y0) / (y1 - y0) - 1) ** 2)) for y in ys]
+        p = [(xc + h, y) for h, y in zip(half, ys, strict=True)] + [(xc - h, y) for h, y in zip(reversed(half), reversed(ys), strict=True)]
+        return ports.rounded(p, 6, 1)
+
+    lo = [geo.xy(plan(q), z) for q, z in ((0.8, 0), (0, 0.9), (0, 13), (1.2, 16.4), (4.5, 18.4), (9.5, 19.2), (12, 22.5))]
+    ob = geo.loft("foot", lo, mat)
+    geo.shade(ob, math.radians(35))
+    zf = 16.0
+    cells = []
+    wx = 62.0
+    for x0, x1 in ((-88, -wx - 2), (wx + 9, 95)):  # pockets along both sides
+        for i in range(5):
+            a = 52 + 73.5 * i
+            cells.append(geo.box("c", (x1 - x0, 69.5, zf + 5), ((x0 + x1) / 2, a + 34.7, -5), None, 0))
+    for a, b in ((42, 78), (394, 425)):
+        for i in range(3):
+            w = 42.0
+            cells.append(geo.box("c", (w - 4, b - a, zf + 5), (xc + (i - 1) * w, (a + b) / 2, -5), None, 0))
+    for i in range(3):
+        cells.append(geo.box("c", (38, 26, zf + 5), (xc + (i - 1) * 42, 236, -5), None, 0))
+    geo.cut(ob, cells, mat)
+    win = [geo.prism("c", ports.rounded([(-56, a), (64, a), (64, b), (-56, b)], 6, 2), "z", -3, 30, None) for a, b in ((84, 218), (254, 388))]
+    geo.cut(ob, win, mat)
+    out = [ob]
+    for x, y in ((xc, 60), (xc, 410), (-76, 88), (83, 88), (-76, 378), (83, 378)):
+        n = 12
+        ring = [geo.Vector((x, y, 0)) + geo.Vector((q * math.cos(2 * math.pi * i / n), q * math.sin(2 * math.pi * i / n), 0)) for q in (7, 5.2, 3) for i in range(n)]
+        loops = [ring[:n], ring[n : 2 * n], ring[2 * n :]]
+        prof = [(0, 17), (0, 0.2), (1, 0.2), (1, 1.6), (2, 1.6)]
+        p = geo.loft("pad", [[v + geo.Vector((0, 0, z)) for v in loops[j]] for j, z in prof], mat, False, True)
+        out.append(p)
+    return out
+
+
+def under(m, arts):
+    """Steel floor with the tower's own label, seen through the foot."""
+    floor = geo.box("floor", (163, SHEET - BACK - 4, 1.4), (4, (SHEET + BACK) / 2 + 1, 26.8), m["steel"], 0)
+    lab = plate(m, arts, "rating_t", 78, 46, (4, 322, 26.72), (0, 1, 0), (1, 0, 0))
+    return [floor, lab]
+
+
+def frame(m):
+    """Bare steel box that is left when the cover is off."""
+    y0, y1 = BACK + 3, SHEET - 1.2
+    w = y1 - y0
+    out = [geo.box("wall", (1.2, w, 402), (80.5, (y0 + y1) / 2, 27.6), m["steel"], 0), geo.box("roof", (159, w, 1.2), (1, (y0 + y1) / 2, 428.4), m["steel"], 0)]
+    face = geo.box("fwall", (163, 1.4, 401), (-0.8, y0 + 0.7, 28), m["steel"], 0)
+    x0, x1, z1, z0 = BAY
+    holes = [geo.prism("c", [(x0 + 1, z0 + 1), (x1 - 1, z0 + 1), (x1 - 1, z1 - 1), (x0 + 1, z1 - 1)], "y", y0 - 3, y0 + 6, None),
+             geo.prism("c", [(x0 + 1, 236), (STEP_X, 236), (STEP_X, z0 - 5), (x0 + 1, z0 - 5)], "y", y0 - 3, y0 + 6, None)]  # fmt: skip
+    geo.cut(face, holes, m["steel"])
+    for z in (300, 120):  # the edges the cover hooks on to
+        out.append(geo.box("rail", (1.4, w - 20, 9), (-77.6, (y0 + y1) / 2, z + 119 if z > 200 else 30), m["steel"], 0))
+    return [*out, face]
+
+
+def far(mat, dark):
+    n = 4
+    plan = [(x, yf(x)) for x in bowed(-BW, BW, n)] + [(SIDE_R, 31), (SIDE_R, D), (SIDE_L, D), (SIDE_L, 31)]
+    ob = geo.prism("f", plan, "z", 24, TOP, mat)
+    geo.cut(ob, [recess(3)], mat)
+    geo.cut(ob, [geo.prism("c", [(64 - u, z + 27) for u, z in ((-9, 3), (-8, 345), (-13, 355), (-13, 395), (134, 395), (134, 330), (104, 300), (128, 270), (128, 235), (104, 200), (105, 3))], "y", SHEET, D + 5, None)], dark)
+    xc = 3.5
+    pts = [(xc + s * h, y) for s, h, y in ((1, 88, 36), (1, 101, 233), (1, 88, 431), (-1, 88, 431), (-1, 101, 233), (-1, 88, 36))]
+    return [ob, geo.prism("f", pts, "z", 0, 22, mat)]

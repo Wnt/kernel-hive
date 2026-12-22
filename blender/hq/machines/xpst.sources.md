@@ -1,0 +1,69 @@
+# Dell Dimension XPS T500 desk set: what each detail is modelled from
+
+Code: `xpst.py`, `xpst_case.py`, `xpst_rear.py`, `xpst_labels.py`, `xpst_monitor.py`, `xpst_keys.py`, `xpst_mouse.py`, `xpst_art.py`, `xpst_input_art.py`.
+The photos are private references for comparison only: neither in this repo nor on any page, and never a texture.
+Short names, by the video still's id: U1 = `jmEHfbY7rZA` (a T500 with this monitor, keyboard and mouse; the machine modelled), U2 = `q26EMlCQs1U` (another T500),
+U3 = `d3ZWu4Y02LY` (same case, model not shown), U4 = `-E7q5U7LlPY` (a T700r, same case family). `k7DFOExcAQs` shows another monitor and keyboard and was not used.
+SR = Dell Dimension XPS T Systems reference / owner's manual (dl.dell.com). CRT = crtdatabase.com, Dell M770. IM = Microsoft IntelliMouse data sheet (manualmachine.com).
+MEASURED = printed in a document or a connector standard; SCALED = solved from photos against a known size; ESTIMATE = no source shows it well enough; PENDING = unknown, needs a photo.
+
+How the scaling was done: the front (six photos of U1), the rear (seven) and the monitor front (four) were each solved as one set of camera and
+point positions. Mean error 4, 5 and 5 pixels in pictures 2000 pixels wide. The upper row of the rear panel is only good to 3 or 4 mm.
+
+| Item | Modelled | Source | Status |
+|---|---|---|---|
+| Tower, outside | 436.9 high, 203.2 wide with foot, 444.5 mm deep | SR | MEASURED |
+| Body and bezel | bezel 162 x 409 mm; right side stands 9 mm proud, its top 13 mm lower | U1, U2 | SCALED |
+| Front plan curve | radius 469 mm (7 mm over the width) | U1 | SCALED |
+| Bezel depth | 30 mm at the middle, 23 at the sides | U1 from above | ESTIMATE |
+| Sunken L right of and below the badge panel | outline measured; 16 mm deep, sloping out to the edges | U1, U2 | outline SCALED, depth ESTIMATE |
+| Air slots in its wall | seven, slanted ends, z 240 to 352 mm below the top | U2, U3, U4 | SCALED; size within a slot ESTIMATE |
+| Bays and blanks | 148.8 x 85.6 and 102.8 x 53.7 mm openings; joints at the 42.5 mm bay pitch | U1 | SCALED, checks against the drive standard |
+| DVD-ROM drive | tray, jack, volume wheel, lamp, eject, pinhole, moulded marks | U2 | SCALED |
+| U1's own optical drive | not modelled: a Lite-On DVD/CD-RW of 2002 or later is a replacement | U1 | decision |
+| U2's Zip drive | not modelled, an option; U1 has blanks there | U1, U2 | decision |
+| Floppy slot | 95.5 mm mouth, finger scallops, pale flap with dark corners, lamp hole, oval button | U1 | SCALED; depths ESTIMATE |
+| Power, disk lamp, reset | 15.5 and 9 mm buttons in cones of 23.6 and 15.6 mm, green bar, moulded symbols | U1 | SCALED |
+| Dell badge | 32 mm wide raised letters, blue with bright edge | U1 | SCALED, letters traced |
+| "Dimension XPS T500" plate | 32.4 x 11.2 mm | U1 | SCALED, stand-in Helvetica |
+| Stickers | Intel Pentium III, "Made in Europe", "Designed for Windows NT / 98" | U1; the same three on U3 | places SCALED; 19 x 25.4 mm and 25 mm sizes ESTIMATE |
+| Marks of wear on U1 | left out | U1 | decision |
+| Ring mark on both sides | 39 mm, in the middle of the panel | U1, U2, U4 | SCALED; groove depth ESTIMATE |
+| Top seams and rear lump | seams at -64.7 and +63.5 mm; lump to the full 436.9 mm | U1, U3 | SCALED; lump's outline ESTIMATE |
+| Removable cover | left side, strip of the top and rear lip in one; slides back 25 mm, then off sideways | SR p. 14, U3 | MEASURED order, SCALED outline |
+| Rear lips | 14.5 mm proud of the sheet; round cut-outs at both fans | U1 | outline SCALED, depth ESTIMATE |
+| Thumbscrew, finger slot, case screw | knurled 13.6 mm knob with hexagon socket; 6.4 x 20 slot; black cross-head screw in its notch | U1 | SCALED |
+| Case-fan guard | 86 x 84 mm, seven by seven at 12.55 mm, solid middle with four cut corners | U1 | SCALED |
+| Supply-fan guard | three slotted rings, four arms, outer 45 mm radius | U1 | SCALED |
+| Mains inlet | IEC C14, left empty | U1; pins IEC 60320 | SCALED + MEASURED |
+| Voltage slide | red, 18 x 8 mm, "230" | U1 | SCALED |
+| Port label | 38 x 115 mm, purple and green fields, symbols, lamps A to D | U1 | SCALED, stand-in Helvetica |
+| PS/2, USB, serial, parallel, game port | places from photos, faces to the connector standards | U1, U2 | SCALED + MEASURED |
+| Audio | green, blue, red bands with three 3.5 mm jacks | U1 | SCALED |
+| Slots | seven at 20.32 mm, beaded covers, raised bridges; graphics card in the second, modem in the sixth | U1 | SCALED; pitch MEASURED |
+| Tag label | bars drawn at random, tag and number left out on purpose | U1 | SCALED |
+| Foot | 203 mm at the middle, barrel-shaped, hollow, two windows, six rings | U1, U2, U4 | outline SCALED; rib plan simplified, ESTIMATE |
+| Label under the tower | 78 x 46 mm; wording as far as it can be read, no numbers | U2, U4 | partly read, ESTIMATE |
+| Inside | bare steel box; walls only | U1, U3 | ESTIMATE, to be replaced by the interior |
+| Monitor, identity | Dell M770, chassis CM2317, June 1999 | rating plate, U1 | read off the plate |
+| Monitor front | 410 x 329 mm, opening 327 x 242, top 400 mm above the desk | U1 | SCALED |
+| Picture tube | 325 x 244 mm visible (CRT); radius 930 mm, a third of that curve top to bottom | U1: the tube's lower edge sags 6.6 px and its right edge 2.5 to 3 px in the oblique photo; 900 mm would give 6.8, 1000 mm 6.1 | SCALED |
+| Picture on it | 316 x 237 mm | U1 | SCALED |
+| Controls | five 8 mm buttons, green lamp, 18.6 mm power button, on a set-back strip | U1 | SCALED; symbols partly read, ESTIMATE |
+| Monitor depth | 420 mm | none | ESTIMATE |
+| Step, plateau, crease, top and rear grille | 31 columns at 7.8 mm, five rows at the rear, blind columns by the middle | U1 | SCALED; how many are blind ESTIMATE |
+| Side slits | five low slits | U1, one corner in view | ESTIMATE |
+| Rating plate | 140 x 73 mm, full wording and marks; the serial label left out | U1 | text read, size ESTIMATE |
+| Monitor's mains inlet, cord exit, lower rear | an inlet and a relief low on the back | none | PENDING, stand-ins |
+| Swivel base | 228 mm across | U1 | SCALED; underside PENDING |
+| Keyboard, identity | Dell QuietKey, UK layout with the euro sign on 4 | U1 | seen |
+| Keyboard plan | 462 x 167 mm, keys at 19.05 mm | U1 | SCALED |
+| Keyboard heights, slope | 15 mm front, 5.2 degrees, 10 mm caps | U1 at an angle | ESTIMATE |
+| Keyboard underside, rear edge | plain | none | PENDING |
+| Mouse, identity | print reads only "Microsoft"; the body with a grey wheel is the one sold as IntelliMouse. The label underneath was not seen, so no version is claimed | U1 | ESTIMATE |
+| Mouse size | 115 x 66 x 40 mm | IM | MEASURED for the IntelliMouse; outline SCALED, side profile ESTIMATE |
+| Keyboard and mouse plugs | purple stepped, green smooth, both PS/2 | U1 | SCALED |
+| Video plug and ferrite | blue HD-15 with thumbscrews, white bead | U1 | shape SCALED; bead's distance from the plug ESTIMATE |
+| Places on the desk | tower on the left, so that the side that opens is free; U1 has it on the right | layout | decision |
+| Loudspeakers, mains cords, CD writer of the photos | left out | | decision |
+| Colours | warm light grey, white and grey keys | U1 in daylight | SCALED by eye |
