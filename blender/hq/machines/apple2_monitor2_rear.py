@@ -115,7 +115,12 @@ def lower(m, arts):
         p.append(geo.cylinder("trimmer", 3.4, Y - 4, top + 5.5, "y", m["black"], (x, LOW), 14))
         p.append(geo.box("slit", (4.6, 0.5, 0.9), (x, top + 5.45, LOW - 0.45), m["void"], 0))
     p.append(disc("fill_hole", 5.9, ROW[3], LOW, top + 0.1, m["void"]))
-    p.append(geo.cylinder("m2jack", 4.2, Y - 4, top + 3.0, "y", m["zinc"], (ROW[3], LOW), 16))
+    from ports import circle, turned  # phono jack: metal barrel, light insulator, dark bore
+
+    s = [(circle(r, 16), top + d) for r, d in ((4.2, -4), (4.2, 3.0), (3.4, 3.0), (3.4, 1.4))]
+    p.append(turned("m2jack", s, m["zinc"], ROW[3], LOW))
+    p.append(turned("m2core", [(circle(r, 12), top + d) for r, d in ((3.4, 1.4), (1.7, 1.4))], m["pink"], ROW[3], LOW, False, False))
+    p.append(disc("fill_hole", 1.8, ROW[3], LOW, top + 0.2, m["void"]))
     x, z = MAINS
     p.append(geo.decal("d", 12.4, 12.4, (x, Y + 0.08, SIGNS + 0.6), (-1, 0, 0), (0, 0, 1), m["decal"], arts["m2s_mains"][0]))
     half = [(26, 0), (25.2, -3.4), (22.4, -5.2), (10.6, -11.6), (-10.6, -11.6), (-22.4, -5.2), (-25.2, -3.4), (-26, 0)]

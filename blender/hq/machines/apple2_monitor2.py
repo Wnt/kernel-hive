@@ -23,7 +23,7 @@ except ImportError:
 W, H, FOOT = 376.0, 274.0, 4.0
 SEAM, TOP, KNEE, BACK = 28.0, 143.0, 138.0, 209.0  # depth of the seam, end of the flat top, height and depth of the knee
 CX, CZ = -15.5, 136.5 + FOOT  # middle of the tube
-OPEN = (252.0, 193.0, 24.0, 4.0)  # tube opening: w, h, corner radius, bow of the sides
+OPEN = (252.0, 193.0, 14.0, 4.0)  # tube opening: w, h, corner radius, bow of the sides
 RADIUS, APEX = 430.0, 3.0  # the glass
 RASTER = (239.0, 179.0)
 CORD = (low.MAINS[0], BACK + 5.5, low.MAINS[1])
@@ -84,8 +84,9 @@ def prints(put, stick):
     low.signs(moulded, put)
     im = art.Image.new("RGB", (660, 528), (196, 194, 188))
     d = art.ImageDraw.Draw(im)
-    d.rounded_rectangle((8, 8, 651, 519), 50, outline=(150, 147, 140), width=10)
-    mk.paste_apple(im, 116, 38, 460)
+    d.rounded_rectangle((0, 0, 659, 527), 58, outline=(66, 60, 48), width=17)  # the plate lies a little below the case
+    pic = mk.rainbow(1100).resize((590, 520), art.Image.LANCZOS)  # a little broader than on the Disk II, as photographed
+    im.paste(pic, (330 - 292, 264 - 256), pic)
     stick("m2_badge", mk.corners(im.resize((330, 264), art.Image.LANCZOS), 30))
 
     def line(d, q, *p, w=0.35):
@@ -131,9 +132,10 @@ def frame(m):
     loops = [lp(2.4, SEAM, 5), lp(0.6, SEAM, 5), lp(0, SEAM - 0.6, 5)]
     loops += [lp(i, y, 5) for i, y in reversed(geo.edge_arc(2.4, 3))] + [op(3.2, 0), op(0.8, 1.6), op(0, 2.6), op(0, 26)]
     p = [geo.loft("frame", loops, m["case"], closed=True)]
-    # seam of the control strip: a dark line let into the front and the top
-    p.append(geo.box("line", (1.0, 0.5, H - 3), (154.6, 0.12, FOOT + 1.5), m["seam"], 0))
-    p.append(geo.box("line", (1.0, SEAM - 3, 0.5), (154.6, SEAM / 2 + 1, FOOT + H - 0.38), m["seam"], 0))
+    # seam of the control strip: one groove down the front and over the top
+    t, d = FOOT + H, 1.5
+    path = [(-3, FOOT - 3), (d, FOOT - 3), (d, t - 3.4), (d + 0.6, t - 2.1), (d + 1.9, t - d), (SEAM + 3, t - d), (SEAM + 3, t + 3), (-3, t + 3)]
+    geo.cut(p[0], [geo.prism("s", path, "x", 154.2, 155.0, None)], m["seam"])
     return p
 
 
@@ -171,7 +173,11 @@ def bezel(m, arts):
         p.append(geo.face("fill_gap", [(x0, 24.5, FOOT + z0), (x1, 24.5, FOOT + z0), (x1, 24.5, FOOT + z1), (x0, 24.5, FOOT + z1)], (0, -1, 0), m["void"]))
     for n, z in (("m2_up", 246.9), ("m2_down", 25.6)):
         p.append(geo.decal("d", 14.2, 8.0, (-14.8, -0.06, z + FOOT), (1, 0, 0), (0, 0, 1), m["decal"], arts[n][0]))
-    glass, edge = geo.crt_face(w + 8, h + 8, RADIUS, APEX, CZ, RASTER, m["screen"], m["tube"], 16, corner=13)
+    def rim(dw, r, d):
+        return [Vector((a.x + CX, geo.tube_y(a.x, a.z, CZ, APEX, RADIUS) + d, a.z)) for a in bowed(w - dw, h - dw, r, 0, CZ, bow, 8, 8)]
+
+    p.append(geo.loft("mask", [rim(-1.4, 14, -0.5), rim(4.4, 17, -0.45)], m["void"], False, False))  # dark edge of the glass
+    glass, edge = geo.crt_face(w + 26, h + 26, RADIUS, APEX, CZ, RASTER, m["screen"], m["tube"], 16, corner=11)
     for o in (glass, edge):
         geo.move(o, (CX, 0, 0))
     p.append(edge)
@@ -186,6 +192,7 @@ def shell(m):
     geo.bevel(ob, 4.0, 4, 20)
     inner = [(y0 + 3, f + 3), (y0 + 3, f + H - 3), (TOP - 2, f + H - 3), (BACK - 3, f + KNEE - 1), (BACK - 3, f + 3)]
     geo.cut(ob, [geo.prism("s", inner, "x", -W / 2 + 3, W / 2 - 3, None)], m["grey"])
+    geo.cut(ob, [geo.box("s", (300, 20, 240), (CX, SEAM + 2, CZ - 120), None, 0)], m["grey"])  # the tube reaches through its front
     hole = geo.rrect(R1 - R0, 254 - 17, 4, 4, (R0 + R1) / 2, f + (254 + 17) / 2)
     geo.cut(ob, [geo.prism("s", hole, "y", 100, 260, None)], m["case"])
     neck = [geo.xz(geo.rrect(W - 5, H - 5, 4, 5, 0, f + H / 2), y) for y in (SEAM - 3, SEAM + 4)]
@@ -220,7 +227,8 @@ def housing(m, arts):
     for x in (78, -129):  # deep screw holes
         p.append(geo.face("fill_screw", [on(x + u, 227, 0.1) + down * (v - 29.5) for u, v in geo.rrect(8.4, 8.4, 4.1, 3)], n, m["void"]))
     p.append(wall)
-    p.append(geo.face("fill_vent", [on(a, 262, -9), on(b, 262, -9), on(b, 198, -9), on(a, 198, -9)], n, m["void"]))
+    for u0, u1 in ((a, -71.0), (18.0, b)):  # close behind the slots, so that the far version finds it
+        p.append(geo.face("fill_vent", [on(u0, 262, -3.4), on(u1, 262, -3.4), on(u1, 198, -3.4), on(u0, 198, -3.4)], n, m["void"]))
     p += low.lower(m, arts)
     for x, s in ((a, 1), (b, -1)):  # cheeks between the wall and the edge of the opening
         p.append(geo.face("cheek", [on(x, 262), on(x, 138), on(x, 138, 15), on(x, 262, 15)], (s, 0, 0), m["grey"]))
@@ -238,21 +246,23 @@ def housing(m, arts):
     return p
 
 
-def side(m):
-    """Contrast wheel in its square opening on the right flank."""
-    x, z, y = W / 2, FOOT + 131.4, 14.0
-    p = [geo.face("wheelhole", [(x + 0.08, y - 10.6, z - 12.6), (x + 0.08, y + 10.6, z - 12.6), (x + 0.08, y + 10.6, z + 12.6), (x + 0.08, y - 10.6, z + 12.6)], (1, 0, 0), m["void"])]
-    arc = [(z + 11.4 * math.sin(math.radians(q)), x - 1.6 + 2.6 * math.cos(math.radians(q))) for q in range(-90, 91, 15)]
-    pts = [(b, a) for a, b in arc] + [(x - 3, z + 11.4), (x - 3, z - 11.4)]
-    p.append(geo.prism("wheel", pts, "y", y - 9.4, y + 9.6, m["taupe"]))
-    return p
+def side(m, ob):
+    """Contrast wheel: a bowed roller nearly filling an opening that runs from the seam forward, in a shallow field."""
+    x, z = W / 2, FOOT + 131.4
+    geo.cut(ob, [geo.box("s", (4, 24, 22.6), (x + 1.2, 18.2, z - 11.3), None, 0)], m["case"])
+    geo.cut(ob, [geo.box("s", (20, 22, 18.8), (x, 20.4, z - 9.4), None, 0)], m["void"])
+    r = 22.0
+    arc = [(x + 0.5 - r + r * math.cos(q), z + r * math.sin(q)) for q in (math.asin(8.7 / r) * k / 6 for k in range(-6, 7))]
+    ob = geo.prism("wheel", [*arc, (x - 6, z + 8.7), (x - 6, z - 8.7)], "y", 10.2, 27.2, m["taupe"])
+    geo.shade(ob, math.radians(20))
+    return [ob]
 
 
 def monitor(m, arts):
     p = frame(m)
     p += notch(m, p[0])
     bez, glass = bezel(m, arts)
-    p += bez + shell(m) + housing(m, arts) + side(m)
+    p += bez + shell(m) + housing(m, arts) + side(m, p[0])
     for n, z in (("m2_power", 254.6), ("m2_contrast", 137.4)):
         p.append(geo.decal("d", 14.2, 13.6, (172.8, -0.06, z + FOOT), (1, 0, 0), (0, 0, 1), m["decal"], arts[n][0]))
     p.append(label(m, arts, "m2_badge", 19.4, 15.6, 1.6, (172.6, -0.08, 23.4 + FOOT), (1, 0, 0), (0, 0, 1)))
@@ -263,9 +273,9 @@ def monitor(m, arts):
 
 
 def far(mat):
-    """Silhouette solids."""
+    """Silhouette solids. The front lies 1 mm back, or the signs would take their ground colour from it."""
     f = FOOT
-    body = geo.prism("f", [(0, f), (0, f + H), (TOP, f + H), (BACK, f + KNEE), (BACK, f)], "x", -W / 2, W / 2, mat)
+    body = geo.prism("f", [(1, f), (1, f + H), (TOP, f + H), (BACK, f + KNEE), (BACK, f)], "x", -W / 2, W / 2, mat)
     r = [geo.xz(geo.rrect(a, b, c, 1, CX, CZ), y) for a, b, c, y in ((281, 208, 5, -2), (258, 199, 14, 12), (258, 199, 14, 34))]
     geo.cut(body, [geo.loft("s", r, None)], mat)
     lo = [[(R0, 150, 58 + f), (R1, 150, 58 + f), (R1, 150, 198 + f), (R0, 150, 198 + f)], [(-142, 316, 93 + f), (86, 316, 93 + f), (86, 313, 175 + f), (-142, 313, 175 + f)]]

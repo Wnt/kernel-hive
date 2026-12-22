@@ -14,17 +14,22 @@ def keyboard(m, arts):
     kb.assign(ks, arts["keys"])
     space = max(ks, key=lambda k: k.w)
     space.dish = 0.0
-    rest = [k for k in ks if k is not space]
-    p = [kb.caps("caps", rest, {"a": m["key"]}, arts["keys"]["white"], (7.2, 5.2), 11.6, 0.9, SCULPT, 1.5, True)]
+    reset = ks[-1]  # its legend was drawn for the wider top it has here
+    reset.x, reset.y, reset.w, reset.h = 290 - 8.5, 8.5 - 8.3, 17.0, 16.6
+    rest = [k for k in ks if k not in (space, reset)]
+    p = [kb.caps("caps", rest, {"a": m["key"]}, arts["keys"]["white"], (7.2, 5.2), 11.6, 0.9, SCULPT, 1.5, True, plain=True)]
+    p.append(kb.caps("caps", [reset], {"a": m["key"]}, arts["keys"]["white"], (2.6, 2.4), 11.6, 0.2, SCULPT, 1.3))
     p.append(kb.caps("caps", [space], {"a": m["key"]}, arts["keys"]["white"], (3.4, 6.4), 11.0, 1.2, SCULPT, 1.8))
-    bumps = [k for k in ks if k.items and k.items[0][-1] in ("D", "K")]
+    bumps = [k for k in ks if k.items and k.items[0][-1] in ("D", "K", "r")]
     for k in bumps:
         p.append(geo.cylinder("bump", 0.7, 10.6, 11.9, "z", m["key"], (k.x + k.w / 2, -(k.y + k.h / 2 + 0.6)), 8))
     for s in (-1, 1):  # wire of the space bar showing at its front edge
         p.append(geo.cylinder("wire", 0.6, 3, 9.6, "z", m["steel"], (space.x + space.w / 2 + (31 if s > 0 else -38), -(space.y + space.h - 0.9)), 8))
     x, y = 2.5 * kb.U, -4.5 * kb.U  # the lamp's plate fills the third place of the front row
-    p.append(geo.box("lampbox", (17.4, 17.4, 7.2), (x, y, 0), m["case"], 0.6, 2))
-    p.append(geo.decal("lampart", 15.0, 15.0, (x, y, 7.26), (1, 0, 0), (0, 1, 0), m["sheet"], arts["lamp"][0]))
+    box = geo.box("lampbox", (17.4, 17.4, 7.6), (x, y, 0), m["case"], 0.6, 2)
+    geo.cut(box, [geo.box("s", (13.2, 18, 3), (x, y - 2.0, 6.4), None, 0)], m["case"])  # sunk field, open to the front
+    p.append(box)
+    p.append(geo.decal("lampart", 13.0, 14.6, (x, y - 0.9, 6.46), (1, 0, 0), (0, 1, 0), m["sheet"], arts["lamp"][0]))
     p.append(geo.box("kbplate", (322, 104, 1.2), (-7.3 + 138.1, -47.6, -1.4), m["void"], 0))
     y1 = CUT[3] - 0.2
     for o in p:

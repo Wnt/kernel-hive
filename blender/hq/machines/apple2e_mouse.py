@@ -76,6 +76,16 @@ def mouse(m, arts):
         else:
             keep.append(o)
     p = keep
+    for o in p:  # the seam of this mouse lies lower than on the shared body
+        n = o.name
+        for v in o.data.vertices:
+            z = v.co.z
+            if n.startswith("mlow") and z > 3:
+                v.co.z = 3 + (z - 3) * 0.42
+            elif n.startswith("mgap"):
+                v.co.z = z - 5.2
+            elif n.startswith("mtop") and z < 13.5:
+                v.co.z = z - 5.2
     for i in range(6):
         a = LN / 2 - 1 + 3.4 * i
         p.append(geo.cylinder("relief", 5.2 - 0.35 * i, a, a + 2.4, "y", m["case"], (0, 14), 12))

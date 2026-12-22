@@ -1,6 +1,6 @@
 {
  "name": "Apple IIe",
- "screen": "spa/public/posters/apple2e/desktop.webp",
+ "screen": "spa/public/posters/apple2/desktop.webp",
  "views": {
   "fotoA01": [
    [
@@ -854,6 +854,51 @@
    900,
    1300
   ],
+  "pyora": [
+   [
+    0.42,
+    0.4,
+    0.285
+   ],
+   [
+    0.188,
+    0.338,
+    -0.037
+   ],
+   9,
+   1200,
+   1000
+  ],
+  "nollaus": [
+   [
+    0.152,
+    0.2,
+    0.205
+   ],
+   [
+    0.152,
+    0.072,
+    0.118
+   ],
+   18,
+   1200,
+   1000
+  ],
+  "kuvakulma": [
+   [
+    -0.14,
+    0.43,
+    0.475
+   ],
+   [
+    -0.13,
+    0.43,
+    -0.021
+   ],
+   9,
+   1200,
+   1000
+  ],
   "hiiri": [
    [
     0.18,
@@ -916,20 +961,20 @@
   ]
  },
  "page": {
-  "maker_year": "Apple Computer, 1983 · Monitor II and Disk II",
-  "intro": "The beige Apple IIe with two Disk II drives, the green Monitor II and the Apple mouse.",
+  "maker_year": "Apple Computer, 1983, here as the Enhanced IIe of 1985",
+  "intro": "The beige Apple IIe with two Disk II drives, the green Monitor II and the Apple Mouse IIe, modelled from photographs with every port and lead in place.",
   "dims": [
    [
     "Computer",
-    "387 × 451 × 108 mm"
+    "387 × 451 × 108 mm (details scaled from photos; the slot of the mouse card, number 6, is an estimate)"
    ],
    [
     "Monitor II",
-    "376 × 274 mm front, 12-inch tube"
+    "376 × 274 × 209 mm, rear housing 316 mm deep (no published size found: scaled from photos; size and curve of the 12-inch tube, radius 430 mm, estimated)"
    ],
    [
     "Disk II",
-    "155 × 220 × 96 mm each"
+    "155 × 220 × 96 mm each (details scaled from photos)"
    ]
   ],
   "cams": [

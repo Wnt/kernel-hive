@@ -860,6 +860,90 @@
     "psu"
    ]
   ],
+  "tvsauma": [
+   [
+    0.5,
+    0.09,
+    0.098
+   ],
+   [
+    0.172,
+    0.045,
+    -0.042
+   ],
+   26,
+   1500,
+   900,
+   [
+    "system",
+    "keys",
+    "cables",
+    "psu"
+   ]
+  ],
+  "tvura": [
+   [
+    -0.16,
+    0.46,
+    -0.272
+   ],
+   [
+    -0.09,
+    0.31,
+    -0.112
+   ],
+   26,
+   1400,
+   1000,
+   [
+    "system",
+    "keys",
+    "cables",
+    "psu"
+   ]
+  ],
+  "silmukka": [
+   [
+    -0.19,
+    0.13,
+    -0.312
+   ],
+   [
+    -0.12,
+    0.09,
+    -0.202
+   ],
+   24,
+   1400,
+   1000,
+   [
+    "system",
+    "keys",
+    "cables",
+    "psu"
+   ]
+  ],
+  "tvala": [
+   [
+    0.05,
+    0.03,
+    -0.502
+   ],
+   [
+    0.09,
+    0.03,
+    -0.142
+   ],
+   28,
+   1500,
+   800,
+   [
+    "system",
+    "keys",
+    "cables",
+    "psu"
+   ]
+  ],
   "psu": [
    [
     0.24,
@@ -1018,7 +1102,7 @@
   "photo": {
    "file": "spa/public/posters/zxspectrum/gallery/01-zxspectrum48k.webp",
    "alt": "ZX Spectrum 48K seen from above",
-   "cap": "unused"
+   "cap": "Photo: Bill Bertram, CC BY-SA 2.5"
   }
  }
 }

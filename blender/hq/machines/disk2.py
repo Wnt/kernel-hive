@@ -96,7 +96,10 @@ def prints(put, stick):
         im = art.Image.new("RGB", (round(30.2 * k), round(29.2 * k)), (37, 38, 42))
         d = art.ImageDraw.Draw(im)
         mk.txt(d, 6.6 * k, 16.4 * k, "DRIVE", 2.9 * k, mk.WHITE, "Futura:bold", fit=10.4 * k)
-        mk.txt(d, 21.6 * k, 19.5 * k, n, 7.6 * k, mk.WHITE, "Futura", fit=(3.0 if n == "1" else 5.0) * k)
+        if n == "1":  # broad stem with a square flag
+            d.polygon([((21.8 + a) * k, (12.0 + b) * k) for a, b in ((0, 0.6), (0.7, 0), (2.8, 0), (2.8, 7.5), (1.15, 7.5), (1.15, 1.7), (0, 1.7))], fill=mk.WHITE)
+        else:
+            mk.txt(d, 21.0 * k, 19.5 * k, n, 7.6 * k, mk.WHITE, "Futura:bold", fit=5.2 * k)
         stick("d2_no" + n, im.resize((im.width // 2, im.height // 2), art.Image.LANCZOS))
 
 
@@ -139,7 +142,7 @@ def front(m, arts, number):
 
     f, x = 1.6, W / 2 - 1.9
     z0, z1 = 5.4, H - 1.6
-    body = [(f + 13, z0), (f, z0), (f, 49.9), (f - 1.0, 50.6), (f - 1.0, 52.6), (f + 6.4, 57.2), (f + 6.4, 60.0), (f - 1.0, 63.6), (f - 1.0, 65.8), (f, 66.4), (f, z1), (f + 13, z1)]
+    body = [(f + 13, z0), (f, z0), (f, 49.9), (f - 1.0, 50.6), (f - 1.0, 52.6), (f + 4.6, 56.2), (f + 12, 56.2), (f + 12, 60.6), (f + 3.6, 60.6), (f - 1.0, 63.2), (f - 1.0, 65.8), (f, 66.4), (f, z1), (f + 13, z1)]
     face = geo.prism("face", body, "x", -x, x, m["bface"])
     p = [face]
     for s in (-1, 1):  # the bevelled pocket ends short of the edges
@@ -149,18 +152,18 @@ def front(m, arts, number):
     # finger recess under the door
     geo.cut(face, [geo.box("s", (39.0, 30, 41), (-0.9, f + 14.6, 25), None, 1.2, 2)], m["bface"])
     paint(face, m["black"], lambda q: q.center.z < 49.8)  # smooth below the slot, crackled above
+    paint(face, m["void"], lambda q: q.center.y > f + 6 and 55.8 < q.center.z < 61)  # the slit itself
     curve = [(f + 0.3, 25), (f + 6, 26.4), (f + 12, 30), (f + 17, 35.6), (f + 20, 42)]
     p.append(geo.prism("ramp", [*curve, (f + 24, 42), (f + 24, 23.6), (f + 0.3, 23.6)], "x", -20.4, 18.6, m["bface"]))
     for x0, x1 in ((-22.4, -20.4), (18.6, 20.6)):
         p.append(geo.box("jamb", (x1 - x0, 11.6, 27), ((x0 + x1) / 2, f + 18.4, 24), m["black"], 0))
     p.append(geo.box("throat", (44, 1, 30), (-0.9, f + 24.5, 24), m["void"], 0))
-    p.append(geo.box("slotback", (139, 1, 4.4), (0, f + 7.0, 56.4), m["void"], 0))
     # door, hinged at the top, with the crease that runs on from the face
     door = [(f + 6, 88.4), (f - 0.5, 88.4), (f - 0.5, 66.6), (f - 1.5, 65.8), (f - 1.5, 51.2), (f - 0.8, 50.4), (f + 6, 50.4)]
-    geo.cut(face, [geo.box("s", (39.2, 5, 40), (-0.9, f + 0.9, 49.6), None, 0)], m["void"])
+    geo.cut(face, [geo.box("s", (40.2, 5, 40), (-0.9, f + 0.9, 49.6), None, 0)], m["void"])
     p.append(geo.prism("door", door, "x", -20.0, 18.2, m["bface"], 0.5, 2))
     for cx in (-26.4, 25.2):  # disk guides seen through the slot
-        p.append(geo.box("guide", (4.2, 3, 2.8), (cx, f + 5, 57.4), m["dark"], 0.3, 1))
+        p.append(geo.box("guide", (4.6, 3, 2.6), (cx, f + 6.0, 58.0), m["bface"], 0.3, 1))
     led = [(q, y) for q, y in ((3.2, f + 0.2), (3.2, f - 0.5), (2.9, f - 0.9), (2.4, f - 0.9), (2.3, f + 0.4))]
     lx, lz = -44.6, 30.6
     p.append(geo.loft("ledring", [geo.xz(geo.rrect(2 * q, 2 * q, q, 5, lx, lz), y) for q, y in led], m["black"], False, False))

@@ -3,6 +3,8 @@
 Sources and the state of every size: apple2e.sources.md. Origin: middle of the computer's footprint.
 
 How it opens (nothing inside is modelled yet):
+  order 1  panel_leads     every cord and ribbon is pulled off and drawn back 250 mm,
+           panel_mouse     and the mouse goes with its lead
   order 1  panel_monitor   lifts off the drives, straight up 330 mm
   order 1  panel_drives    both drives lift off the lid, 250 mm
   order 2  panel_lid       no screws: pull the two rear tabs up, the lid comes up 130 mm
@@ -59,17 +61,21 @@ def materials(a):
         "tube": pl.material("tube", "#1f2827", 0.1),
     }
     m["gold"] = pl.material("sw_brass", "#808080", 0.5)
-    m["sheet"]["flat"] = pl.srgb(apple2e_art.SWATCH["black"])[:3]  # what lies behind the see-through marks in the far bake
-    m["deep"]["flat"] = m["pan"]["flat"]
     m["print"] = m["plate"] = m["sheet"]
     for n in set(apple2e_art.SWATCH) - {"brass"}:
         m[n] = pl.material("sw_" + n, "#808080", 0.5)
     return m
 
 
-def swatches(m, arts, parts):
+def swatches(m, arts, parts, leads=False):
     """Plain colours go to one glossy and one matt material; what lies in the shade behind openings must not shine."""
     sw = {"sw_" + k: tuple(v) for k, v in arts["swatch"].items()}
+    if leads:  # rubber and flat cable: all matt, and blacker, for they have no baked shade
+        for o in parts:
+            for i, x in enumerate(o.data.materials):
+                if x is m["sheet"]:
+                    o.data.materials[i] = m["deep"]
+        return commodore.swatch(parts, {**sw, "sw_black": sw["sw_matt"]}, m["deep"])
     inner = ("sw_void", "sw_dark", "sw_socket")
     commodore.swatch(parts, {k: v for k, v in sw.items() if k in inner}, m["deep"])
     commodore.swatch(parts, {k: v for k, v in sw.items() if k not in inner}, m["sheet"])
@@ -127,7 +133,7 @@ def build(a, arts):
     sets = (shell, lid, keys, system, drives, screen, cables, mouse)
     for s in sets:
         case.desk(s)
-        swatches(m, arts, [o for o in s if o is not edge])
+        swatches(m, arts, [o for o in s if o is not edge], s is cables)
     case.desk([glass])
 
     def far():
@@ -135,7 +141,7 @@ def build(a, arts):
         mat = m["case"]
         out = case.far(mat)
         for s in (-1, 1):
-            d = geo.box("f", (155, 220, 93), (0, 110, 3), mat, 0)
+            d = geo.box("f", (155, 220, 97), (0, 110, -1), mat, 0)  # down to the lid: no view in under it
             stand([d], (s * DRIVE[0], DRIVE[1], DRIVE[2]))
             out.append(d)
         f = mon.far(mat)
@@ -149,11 +155,14 @@ def build(a, arts):
 
     up = lambda z: {"pivot": (0, 0, 0), "move": (0, 0, z)}  # noqa: E731
     kit = {
-        "groups": {"system": system, "drives": [], "monitor": [], "cables": cables, "mouse": mouse},
+        "groups": {"system": system, "drives": [], "monitor": [], "cables": [], "mouse": []},
         "glass": glass, "ground": paint(m["case"]), "far": far, "noao": ("cables",),
         "ao_size": {"system": (2048, 2048), "drives": (2048, 1024), "monitor": (2048, 1024), "mouse": (512, 512)},
         "planar": {"system": ("key",)},
+        "far_size": 2048,
         "panels": {
+            "panel_leads": {"of": "cables", "parts": cables, "pivot": (0, 0, 0), "move": (0, 250, 0), "order": 1},
+            "panel_mouse": {"of": "mouse", "parts": mouse, "pivot": (0, 0, 0), "move": (0, 250, 0), "order": 1},
             "panel_monitor": {"of": "monitor", "parts": screen, **up(330), "order": 1},
             "panel_drives": {"of": "drives", "parts": drives, **up(250), "order": 1},
             "panel_lid": {"of": "system", "parts": lid, **up(130), "order": 2},
