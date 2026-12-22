@@ -1,6 +1,7 @@
 """Build one HQ machine: blender -b --python blender/hq/build.py -- <machine> <outdir>
 
-Writes <outdir>/<machine>.near.glb and .far.glb, uncompressed.
+Writes <outdir>/<machine>.near.glb and .far.glb, uncompressed; with --open
+<outdir>/<machine>.open.glb, the parts of a machine that comes apart.
 See docs/lab/HQ-MODELS.md for the method.
 
 Pillow's FreeType clashes with Blender's, so artwork is drawn by the system
@@ -18,6 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import art
 import geo
+import openable
 import pipeline as pl
 
 try:
@@ -33,11 +35,17 @@ MACHINES = {
     "ultra20": ("machines", "ultra20"),
 }
 
+# machines that come apart -> (module, function returning the parts), built with --open
+OPENS = {"ultra20": ("ultra_open", "ultra20_open")}
+
 
 def art_stage(name, a):
     art.grain(a)
     mod, fn = MACHINES[name]
     made = getattr(importlib.import_module(mod), fn + "_art")(a)
+    if name in OPENS:
+        mod, fn = OPENS[name]
+        made |= getattr(importlib.import_module(mod), fn + "_art")(a)
     with open(f"{a}/art.json", "w") as f:
         json.dump(made, f)
 
@@ -52,6 +60,11 @@ def main():
     with open(f"{a}/art.json") as f:
         arts = json.load(f)
     pl.reset()
+    if "--open" in sys.argv:
+        mod, fn = OPENS[name]
+        openable.build(getattr(importlib.import_module(mod), fn)(a, arts), a, f"{out}/{name}.open.glb", quick)
+        print(f"[hq] done {time.time() - t0:.1f}s", flush=True)
+        return
     mod, fn = MACHINES[name]
     kit = getattr(importlib.import_module(mod), fn)(a, arts)
     print(f"[hq] modelled {time.time() - t0:.1f}s", flush=True)

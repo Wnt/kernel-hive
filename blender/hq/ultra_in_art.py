@@ -27,7 +27,7 @@ COL = {
 }  # fmt: skip
 
 
-def pcb(w, h, k, seed, base=(22, 72, 46), busy=1.0):
+def pcb(w, h, k, seed, base=(32, 88, 57), busy=1.0):
     """A plausible printed circuit board: trace bundles, vias, pads and small parts."""
     r = random.Random(seed)
     im = Image.new("RGB", (round(w * k), round(h * k)), base)
