@@ -19,7 +19,7 @@ except ImportError:
 
 W, H, D = 360.0, 342.0, 376.0
 LOW, EDGE = 7.0, 34.0  # underside of the case; where the front starts to slope back
-RING, STEP, BACK, PANEL = 28.0, 178.0, 300.0, 297.0  # joint behind the front, end of the square body, rear face, connector panel
+RING, STEP, BACK, PANEL = 28.0, 178.0, 300.0, 288.0  # joint behind the front, end of the square body, rear face, connector panel
 BOW = 12.0  # the middle of the front stands this much before its sides
 CZ = 196.5  # middle of the picture
 RASTER = (264.0, 198.0)
@@ -147,11 +147,12 @@ def body(m):
 
 
 def slats(m, y0, y1, half, z, n):
-    """Cross bars behind a row of slots: they cut each slot in dashes."""
+    """Cross bars just under the surface of a row of slots: they cut each slot in short cells."""
     out = []
     for i in range(n):
         y = y0 + (y1 - y0) * (i + 0.5) / n
-        out.append(geo.box("slat", (2 * half, 2.6, 2), (0, y, z(y) - 4.6), m["case"], 0))
+        bar = geo.box("slat", (2 * half, 3.0, 2.4), (0, y, z(y) - 3.0), m["case"], 0)
+        out.append(geo.move(bar, (0, 0, 0), (math.degrees(math.atan(z(y + 1) - z(y))), 0, 0), (0, y, z(y))))
     return out
 
 
@@ -163,7 +164,11 @@ def hump(m, arts):
         return slab(w, z0, z1, r, y)
 
     ob = geo.loft("aft", [part(348, 11, 336, STEP - 1), part(314, 18, 280, BACK - 3), part(312.4, 18.8, 278.8, BACK - 0.9), part(308, 21, 276.5, BACK, 7)], c)
-    geo.cut(ob, [geo.box("s", (300, 60, 120), (0, 270 + 30, -23), None, 0)], c)  # recess of the connector panel
+
+    def mouth(w, z1, y):  # recess of the connector panel: round upper corners, a soft lip
+        return geo.xz(geo.rrect(w, z1 + 23, (1, 11, 11, 1), 5, 0, (z1 - 23) / 2), y)
+
+    geo.cut(ob, [geo.loft("s", [mouth(296, 97, 266), mouth(296, 97, BACK - 4), mouth(296.8, 97.4, BACK - 2.2), mouth(298.6, 98.3, BACK - 0.8), mouth(301.4, 99.7, BACK + 0.2), mouth(302, 100, BACK + 3)], None)], c)
     f = top(210)
     geo.cut(ob, [geo.prism("s", [(STEP + 3, f), (210, f), (210, f + 40), (STEP + 3, f + 40)], "x", s * 129 - 10, s * 129 + 10, None) for s in (-1, 1)], c)
     a, b = 223.0, 291.0
@@ -171,7 +176,7 @@ def hump(m, arts):
     for g in (-107, -36, 36, 107):
         for i in range(10):
             x = g + (i - 4.5) * 5.7
-            cuts.append(geo.prism("s", [(a, top(a) - 10), (b, top(b) - 10), (b, top(b) + 6), (a, top(a) + 6)], "x", x - 1.35, x + 1.35, None))
+            cuts.append(geo.prism("s", [(a, top(a) - 10), (b, top(b) - 10), (b, top(b) + 6), (a, top(a) + 6)], "x", x - 1.2, x + 1.2, None))
     geo.cut(ob, cuts, m["void"])
     out = [ob, *slats(m, a, b, 137, top, 9)]
 
@@ -181,8 +186,8 @@ def hump(m, arts):
     up = [(308, crest(308) - 10), (e, crest(e) - 10), (e, 241), (D + 5, 241), (D + 5, 275), (308, 292)]
     down = [(318, 104), (318, 118), (e, 126), (e, 133), (D + 5, 133), (D + 5, 104)]
     for p in (up, down):
-        geo.cut(ob, [geo.prism("s", p, "x", x - 1.7, x + 1.7, None) for x in xs], m["void"])
-    out += [ob, *slats(m, 308, e, 87, crest, 6)]
+        geo.cut(ob, [geo.prism("s", p, "x", x - 1.45, x + 1.45, None) for x in xs], m["void"])
+    out += [ob, *slats(m, 308, e, 87, crest, 7)]
     out.append(mark(m, arts, "warn", 36, (0, D + 0.06, 215), RIGHT, UP))
     out.append(plate(m, arts, "hazard", 88, 60, (0, D + 0.1, 166), RIGHT, UP))
     return out
@@ -193,14 +198,19 @@ def hump(m, arts):
 
 def panel(m, arts):
     c, y = m["case"], PANEL
-    box = geo.loft("rear", [slab(299, 9, 96, 1, y) for y in (268, PANEL)], c)
+    box = geo.loft("rear", [slab(303, 9, 101, 1, y) for y in (262, PANEL)], c)
     geo.cut(box, [geo.prism("s", geo.rrect(17.5, 53, 8.6, 6, X(68), Z(34.5)), "y", y - 5, y + 5, None)], m["dark"])
     geo.cut(box, [geo.box("s", (43, 10, 22), (X(149.5), y, Z(60)), None, 0)], m["dark"])
     geo.cut(box, [geo.box("s", (17.6, 14, 9), (X(104), y, Z(52)), None, 0), geo.prism("s", geo.rrect(7, 9.6, 3.4, 5, X(200), Z(55)), "y", y - 14, y + 2, None)], m["void"])
     geo.cut(box, [geo.box("s", (26, 40, 35), (X(29.5), y, Z(30) - 17.5), None, 0)], m["void"])
     out = [box, geo.box("tuner", (4, 3, 6), (X(200) + 1, y - 10, Z(58)), m["white"], 0.5, 1)]
     out += rear.phono(m, X(68), y - 3.4, Z(16), "white") + rear.phono(m, X(68), y - 3.4, Z(34.2), "yellow") + rear.phono(m, X(68), y - 3.4, Z(52.6), "red")
-    out += rear.put(rear.dsub(m, 9, True), (X(149.5), y - 3.6, Z(49)))
+    out.append(geo.box("rgbplate", (43.4, 1.2, 22.4), (X(149.5), y - 3.4, Z(60) - 0.2), m["black"], 0))
+    out += rear.put(rear.dsub(m, 9, True, False), (X(149.5), y - 3.6, Z(49)))
+    for s in (-1, 1):
+        out += [geo.cylinder("nut", 2.75, y - 3, y + 1.4, "y", m["steel"], (X(149.5) + s * 12.5, Z(49)), 6, 0.3), rear.flats(m["void"], [rear.disc(X(149.5) + s * 12.5, Z(49), 1.35)], y + 1.45)]
+    line = [geo.xz(geo.rrect(292 - 2 * q, 77 - 2 * q, 5 - q, 3, 0, 53), y + d) for q, d in ((0, -0.2), (0.25, 0.5), (1.0, 0.5), (1.25, -0.2))]
+    out.append(geo.loft("frame", line, c, False, False))  # raised line round the panel
     out += [geo.box("tab", (7, 6, 6.6), (X(109.4), y - 3.4, Z(50.8)), m["black"], 0.4, 1), geo.box("cup", (17, 1, 8.4), (X(104), y - 5, Z(51.7)), m["socket"], 0)]
     # mains inlet standing on end
     f = geo.box("flange", (38, 5, 29), (0, 1.0, -14.5), m["black"], 2.4, 2)
@@ -222,7 +232,7 @@ def panel(m, arts):
 
 def feet(m):
     """The tray below the case, on four feet."""
-    out = [geo.loft("tray", [slab(w, 2.4, 20, 1, y) for w, y in ((318, 46), (318, STEP), (304, BACK - 5))], m["case"])]
+    out = [geo.loft("tray", [slab(w, 2.4, 20, 1, y) for w, y in ((318, 46), (318, STEP), (304, PANEL - 1.5))], m["case"])]
     for s in (-1, 1):
         for y in (62, 280):
             out.append(geo.box("foot", (24, 16, 3), (s * 132, y, 0), m["rubber"], 0.6, 1))
@@ -234,6 +244,6 @@ def far(mat):
         p = [(-w / 2, z0), (0, z0), (w / 2, z0), (w / 2, z1), (0, z1), (-w / 2, z1)]
         return [Vector((x, y + (back if x else 0), z)) for x, z in p]
 
-    ring = geo.loft("f", [bent(284, CZ - 105.5, CZ + 105.5, 14, 4), bent(286, CZ - 106, CZ + 106, 1, 8), bent(W - 3, EDGE, H - 1, 0, BOW), bent(W, EDGE - 3, H, 3, BOW), bent(W, LOW, H, 21, 4), bent(W, LOW, H, RING, 0), bent(BW, LOW + 1, H - 2, RING + 1, 0), bent(BW, LOW + 1, H - 2, STEP, 0)], mat, False, True)
+    ring = geo.loft("f", [bent(273, CZ - 102.5, CZ + 102.5, 22.4, 15.6), bent(286, CZ - 106, CZ + 106, 1, 8), bent(W - 3, EDGE, H - 1, 0, BOW), bent(W, EDGE - 3, H, 3, BOW), bent(W, LOW, H, 21, 4), bent(W, LOW, H, RING, 0), bent(BW, LOW + 1, H - 2, RING + 1, 0), bent(BW, LOW + 1, H - 2, STEP, 0)], mat, False, True)
     return [ring, geo.loft("f", [slab(348, 11, 336, 6, STEP - 1, 1), slab(312, 12, 279, 6, BACK, 1)], mat),
             geo.loft("f", [slab(226, 106, 278, 6, BACK - 2, 1), slab(196, 119, 253, 6, D, 1)], mat), geo.box("f", (304, 240, 14), (0, 170, 0.4), mat, 0)]

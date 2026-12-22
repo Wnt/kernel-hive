@@ -5,7 +5,7 @@ of the front (`X`) and depth below the top (`Z`). Sources: a1000.sources.md."""
 import math
 
 import geo
-from commodore import plate, rounded
+from commodore import paint, plate, rounded
 
 W, D, H = 451.0, 330.0, 108.0
 SEAM, LOW, LIP = 72.0, 35.5, 18.2  # joint of cover and base, underside, depth of the front moulding
@@ -90,23 +90,19 @@ RAIL = 218.5  # outer face of the rails
 
 
 def ribbed_rail(m, s):
-    """Rail with fine upright ribs on its outer side and front."""
-    y0, y1, p = 36.5, 326.0, 2.8
-    n = int((y1 - y0 - 6) / p)
+    """Rail; the fine upright ribs of its outer side and front are in the material's normal map."""
+    y0, y1 = 36.5, 326.0
 
     def lp(z):
         k = z / LOW
         o, i = RAIL - 1.0 * (1 - k), RAIL - 10 + 0.6 * (1 - k)
         f = y0 + 1.5 * k
-        pts = [(i, f), (o - 1.5, f), (o, f + 1.5)]
-        for j in range(n):
-            y = f + 3 + j * p
-            pts += [(o, y), (o - 0.45, y + p / 2)]
-        pts += [(o, y1), (i, y1)]
+        pts = [(i, f), (o - 1.5, f), (o, f + 1.5), (o, y1), (i, y1)]
         return [geo.Vector((s * a, b, z)) for a, b in pts]
 
     ob = geo.loft("rail", [lp(0), lp(LOW + 0.6)], m["case"])
     geo.shade(ob, math.radians(15))
+    paint(ob, m["ribs"], lambda f: f.normal.x * s > 0.5 or f.normal.y < -0.5)
     holes = [geo.prism("s", geo.rrect(2.4, 9, 1.2, 2, s * (RAIL - 5.4), y), "z", -1, 5, None) for y in (97, 146, 208, 257)]
     geo.cut(ob, holes, m["void"])
     out = [ob]
@@ -164,7 +160,20 @@ def base(m, arts):
     # low ribs on the floor inside, seen when the cover is off
     for x, y, w, d in ((-30, 62, 330, 1.6), (-30, 196, 400, 1.6), (60, 262, 240, 1.6), (-121, 126, 1.6, 138), (87, 126, 1.6, 138), (19, 229, 1.6, 66), (120, 229, 1.6, 66)):
         out.append(geo.box("rib", (w, d, 3.2), (x, y, LOW + 1.9), c, 0))
-    return [*out, mould]
+    for y, d in ((54, 15), (238.6, 9)):  # metal clips on the inner face of the left rail
+        out.append(geo.box("clip", (1.6, d, 7.5), (-RAIL + 10.4, y, LOW - 7.6), m["steel"], 0.3, 1))
+    return [*out, mould, *slot(m)]
+
+
+def slot(m):
+    """Connector for the memory cartridge, at the front edge of the main board, between two brackets."""
+    cx, z0 = X((C0 + C1) / 2), LOW + WALL
+    out = [geo.box("slot", (126, 9, 9.6), (cx, 24.5, Z(62.2)), m["socket"], 0.4, 1), geo.box("slotmouth", (122, 0.4, 2.6), (cx, 19.9, Z(58.6)), m["void"], 0)]
+    out += [geo.box("strip", (122, 0.6, 1.1), (cx, 19.9, Z(d)), m["steel"], 0) for d in (54.6, 61.6)]
+    for s in (-1, 1):
+        out.append(geo.box("bracket", (9, 10, Z(50) - z0), (cx + s * 67.5, 24.4, z0), m["fan"], 0.5, 1))
+        out.append(geo.cylinder("pivot", 1.9, *sorted((cx + s * 72, cx + s * 78)), "x", m["fan"], (22.5, Z(57)), 10))
+    return out
 
 
 def head(m, x, y):
@@ -237,7 +246,7 @@ def front(m, arts):
 
 
 def behind(m):
-    """What the clip-on cover hides: a sunk plate with vents and the memory cartridge connector."""
+    """What the clip-on cover hides: a sunk plate with vents and the opening of the memory slot."""
     c = m["case"]
     w, cx = C1 - C0, X((C0 + C1) / 2)
 
@@ -245,11 +254,11 @@ def behind(m):
         return geo.xz(geo.rrect(w + 2 - 2 * q, H - LOW - 7 - 2 * q, 1, 2, cx, (H + LOW) / 2), y)
 
     ob = geo.loft("sunk", [lp(0, 7), lp(0, LIP), lp(2.2, LIP), lp(2.2, 9.4)], c)
-    cuts = [geo.box("s", (52, 12, 2.6), (cx + s * 45, 8, Z(dz)), None, 0) for s in (-1, 1) for dz in (22, 28)]
-    cuts.append(geo.box("s", (82, 12, 12), (cx, 8, Z(56)), None, 0))
+    cuts = [geo.box("s", (45, 12, 2.6), (cx + s * 28.4, 8, Z(dz)), None, 0) for s in (-1, 1) for dz in (10.6, 17.6)]
+    cuts.append(geo.box("s", (171, 12, 18), (cx, 8, Z(66.5)), None, 0))
     geo.cut(ob, cuts, m["void"])
-    edge = geo.box("board", (74, 7, 1.6), (cx, 11.5, Z(50.8)), m["green"], 0)
-    return [ob, edge, geo.box("fill_low", (54, 11.4, 0.3), (X(259), 9, LOW + 3.05), m["void"], 0), geo.box("fill_mem", (90, 1, 30), (cx, 17, Z(62)), m["void"], 0), geo.box("fill_vent", (150, 1, 16), (cx, 17, Z(32)), m["void"], 0)]
+    latch = [geo.box("latch", (12, 2.4, 3.2), (cx, 8.6, z), m["void"], 0) for z in (Z(6.7), Z(70))]
+    return [ob, *latch, geo.box("fill_low", (54, 11.4, 0.3), (X(259), 9, LOW + 3.05), m["void"], 0), geo.box("fill_vent", (150, 1, 16), (cx, 17, Z(22)), m["void"], 0)]
 
 
 def drive(m, body):

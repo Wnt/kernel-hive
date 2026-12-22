@@ -103,15 +103,17 @@ def panel(m, arts):
     geo.cut(ob, slits, c)
     p = [ob]
     for d in (17.5, 35, 52, 69.5, 88):
-        p.append(geo.box("bar", (99 if d < 60 else 82, 2.2, 2.4), (X(392.5), FACE - 4.0, Z(d) - 1.2), c, 0))
+        p.append(geo.box("bar", (99 if d < 60 else 82, 2.2, 3.4), (X(392.5), FACE - 2.6, Z(d) - 1.7), c, 0))
     fan(m, p)
     for s, n, male in (("PARALLEL PORT", 25, True), ("DISK DRIVE", 23, False), ("SERIAL PORT", 25, False), ("RGB", 23, True)):
         p += put(dsub(m, n, male), (X(PORTS[s]), FACE - 1.6, Z(DEPTH)))
-        p.append(geo.box("fill_d", (54, 0.6, 12), (X(PORTS[s]), FACE - 3.2, Z(DEPTH) - 6), m["void"], 0))
+        p += [geo.box("dback", (DSUB[n][2] + 0.8, 1.6, 12.0), (X(PORTS[s]), FACE - 3.4, Z(DEPTH) - 6), m["steel"], 0),
+              geo.box("dbody", (DSUB[n][0] + 1.5, 7, 10.6), (X(PORTS[s]), FACE - 7.6, Z(DEPTH) - 5.3), m["black"], 0.4, 1)]
     for s, core in (("RIGHT", "red"), ("LEFT", "white"), ("VIDEO", "yellow")):
         p += phono(m, X(PORTS[s]), FACE - 1.8, Z(50), core)
+        p.append(geo.box("phonobody", (13, 8, 14), (X(PORTS[s]), FACE - 7.4, Z(50) - 7), m["black"], 0.4, 1))
     p += cbm.din(m, (X(PORTS["TV MOD"]), FACE - 1.4, Z(47.5)), "y", 8)
-    p.append(geo.cylinder("fill_din", 8.2, FACE - 6, FACE - 5.4, "y", m["void"], (X(PORTS["TV MOD"]), Z(47.5)), 20))
+    p.append(geo.box("dinbody", (19, 7, 19), (X(PORTS["TV MOD"]), FACE - 9.6, Z(47.5) - 9.5), m["black"], 0.4, 1))
     p += keyjack(m, X(ku), Z(kd))
     for s, u in PORTS.items():
         w = arts[s][1] * 3.7
@@ -121,11 +123,12 @@ def panel(m, arts):
 
 
 def fan(m, p):
-    """The fan behind the grille: only its hub plate catches light."""
+    """The fan behind the grille: only the pale label on its hub catches light."""
     x, z = X(388), Z(53)
     p.append(geo.box("fill_dark", (104, 0.6, 66), (X(392), FACE - 9, Z(71)), m["void"], 0))
     p.append(geo.box("fill_dark", (88, 0.6, 36), (X(395.6), FACE - 9, 3), m["void"], 0))
-    p.append(geo.cylinder("fill_hub", 17, FACE - 8.8, FACE - 6.6, "y", m["fan"], (x, z), 28, 0.6))
+    p.append(geo.cylinder("fill_hub", 24, FACE - 8.8, FACE - 6.6, "y", m["black"], (x, z), 28, 0.6))
+    p.append(geo.cylinder("fill_label", 17.5, FACE - 6.8, FACE - 6.2, "y", m["white"], (x, z), 28))
     for i in range(5):
         b = geo.box("fill_blade", (15, 1.2, 24), (x, FACE - 8.4, z + 16), m["socket"], 0)
         p.append(geo.move(b, (0, 0, 0), (0, i * 72 + 20, 0), (x, 0, z)))
