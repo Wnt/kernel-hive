@@ -6,6 +6,8 @@ import geo
 import hp
 import hp_art
 import sun
+import ultra
+import ultra_art
 
 
 def place(parts, loc, rz=0.0):
@@ -110,4 +112,53 @@ def b160l(a, arts):
         "noao": ("cables",),
         "ao_size": {"mouse": (512, 512), "keyboard": (2048, 1024)},
         "planar": {"keyboard": ("key",)},
+    }
+
+
+def ultra20_art(a):
+    return ultra_art.artwork(a)
+
+
+def ultra20(a, arts):
+    m = ultra.materials(a)
+    at_unit, at_mon, at_keys, at_mouse = (262, 40, 0), (-92, -10, 0), (-104, -232, 0), (206, -248, 0)
+    unit = place(ultra.unit(m, arts), at_unit)
+    mon, glass = ultra.monitor(m, arts)
+    place([*mon, glass], at_mon)
+    keys = place(ultra.keyboard(m, arts), at_keys)
+    mouse = place(ultra.mouse(m, arts), at_mouse, -6)
+    back = 40 + ultra.B
+    ux, uz = ultra.rx(131, 681.7)  # the lower pair of rear USB sockets
+    vx, vz = ultra.rx(135.3, 521.7)
+    cables = [
+        geo.tube("kcable", [(-164, -160, 18), (-164, -138, 8), (-150, -118, 3.2), (20, -96, 3.2), (96, 0, 3.2),
+                            (118, 200, 3.2), (170, back + 50, 3.2), (262 + ux, back + 62, 50),
+                            (262 + ux, back + 34, uz), (262 + ux, back - 4, uz)], 2.9, m["cable"]),
+        geo.tube("mcable", [(212, -193, 10), (215, -178, 6), (196, -150, 2.2), (134, -120, 2.2), (124, 20, 2.2),
+                            (134, 220, 2.2), (190, back + 40, 2.2), (262 + ux - 10, back + 58, 60),
+                            (262 + ux - 10.4, back + 30, uz), (262 + ux - 10.4, back - 4, uz)], 2.0, m["cable"]),
+        geo.tube("vcable", [(-10, 36, 158), (-14, 50, 120), (-20, 120, 40), (10, 200, 4.2), (110, back + 20, 4.2),
+                            (220, back + 86, 30), (262 + vx, back + 80, 160), (262 + vx, back + 52, vz),
+                            (262 + vx, back + 24, vz)], 4.0, m["cable"], 10),
+    ]  # fmt: skip
+    plug = geo.box("vplug", (15, 34, 33), (262 + vx, back + 10, vz - 16.5), m["cable"], 3, 2)
+    for x in (ux, ux - 10.4):
+        cables.append(geo.box("uplug", (8, 20, 15), (262 + x, back + 6, uz - 7.5), m["cable"], 1.6, 2))
+
+    def far():
+        return [
+            *place(ultra.far_unit(m), at_unit),
+            *place(ultra.far_monitor(m), at_mon),
+            *place(ultra.far_keyboard(m), at_keys),
+            *place(ultra.far_mouse(m), at_mouse, -6),
+        ]
+
+    return {
+        "groups": {"system": unit, "monitor": mon, "keyboard": keys, "mouse": mouse, "cables": [*cables, plug]},
+        "glass": glass,
+        "ground": paint(m["silver"]),
+        "far": far,
+        "noao": ("cables",),
+        "ao_size": {"mouse": (512, 512), "keyboard": (2048, 1024)},
+        "planar": {"keyboard": ("key", "keymod")},
     }

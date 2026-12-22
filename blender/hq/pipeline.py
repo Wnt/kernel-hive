@@ -250,6 +250,12 @@ def flat_colour(obs, ground):
         p.inputs["Metallic"].default_value = 0
         if m.blend_method != "BLEND":
             continue
+        if m.get("far"):  # perforated metal: one average tone, not ink on the case colour
+            for ln in [*p.inputs["Base Color"].links, *p.inputs["Alpha"].links]:
+                nt.links.remove(ln)
+            p.inputs["Base Color"].default_value = (*m["far"], 1)
+            p.inputs["Alpha"].default_value = 1
+            continue
         for ln in list(p.inputs["Alpha"].links):
             alpha, colour = ln.from_socket, p.inputs["Base Color"].links[0].from_socket
             mix = nt.nodes.new("ShaderNodeMix")
