@@ -8,7 +8,7 @@ const k=new T.DirectionalLight('#fff4e4',1.7);k.position.set(-1.6,2.6,1.9);k.cas
 const f=new T.Mesh(new T.PlaneGeometry(200,200),new T.MeshStandardMaterial({color:'#8d8f90',roughness:.75}));f.rotation.x=-Math.PI/2;f.position.y=-.0005;f.receiveShadow=true;s.add(f);
 let cur;const L=new GLTFLoader();
 window.lataa=async(u,kuva)=>{if(cur)s.remove(cur);cur=(await L.loadAsync(u)).scene;s.add(cur);const t=kuva&&await new T.TextureLoader().loadAsync(kuva);
- cur.traverse(x=>{if(x.isMesh){x.castShadow=x.receiveShadow=true;for(const q of[x.material.map,x.material.normalMap])if(q)q.anisotropy=8;if(x.name==='screen'&&t){t.colorSpace=T.SRGBColorSpace;t.flipY=false;x.material=new T.MeshPhysicalMaterial({color:'#050807',roughness:.12,emissive:'#fff',emissiveMap:t,emissiveIntensity:.85})}}})};
+ cur.traverse(x=>{if(x.isMesh){x.castShadow=x.receiveShadow=true;for(const q of[x.material.map,x.material.normalMap])if(q)q.anisotropy=8;if(x.name==='screen'&&t){t.colorSpace=T.SRGBColorSpace;t.flipY=false;x.material=new T.MeshPhysicalMaterial({color:x.material.color,roughness:x.material.roughness,emissive:'#fff',emissiveMap:t,emissiveIntensity:.85})}}})};
 // opens or closes the panels of a .case.glb; a node's origin is its pivot
 window.avaa=(k)=>cur.traverse(x=>{const u=x.userData;if(u.order===undefined)return;x.userData.home??=x.position.clone();const s=.001;
  x.quaternion.setFromAxisAngle(new T.Vector3(...u.axis).normalize(),k*u.deg*Math.PI/180);x.position.copy(x.userData.home).addScaledVector(new T.Vector3(...u.move),k/s)});

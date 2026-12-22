@@ -172,8 +172,28 @@ The Commodore 64 set (`c64.py`, `commodore.py`, `c64_art.py`: computer, 1702, 15
 plate and grille. Keep such a table for every machine. Two things there are worth copying: `commodore.swatch()` merges all
 plain-coloured small parts into one material, and `HQ_PYTHON` names the Python that has Pillow.
 
-The `screen` mesh is exactly the picture area, curved like the tube, with 0..1 UVs in
-`TEXCOORD_0`, so a live texture goes straight on it. `tube_edge` is the unlit glass round it.
+### Picture tubes
+
+The picture is drawn ON the curved glass, never on a flat rectangle in front of it or inset in the middle of it.
+`geo.crt_face(w, h, radius, apex, cz, raster, screen, tube)` makes the whole face as one curved surface in two meshes:
+
+- `screen` is exactly the picture area with 0..1 UVs in `TEXCOORD_0` and rounded corners, so a live texture goes straight on it.
+- `tube_edge` is the unlit phosphor round it. It has the same material and, through `build.py`, common normals at the seam,
+  so black in the picture and the border look alike and reflections run across. The far version carries it as a third draw.
+
+A page that lights the picture must keep the material's own colour and roughness and only add the emission:
+`{color: old.color, roughness: old.roughness, emissive: '#fff', emissiveMap: picture}`.
+
+Per machine, from its own photos:
+
+- `radius`, the glass's radius in mm. Early tubes: 9 in about 380, 12 in 500, 14 in 580; "flat square" ones 1.5 to 2 times that. A Trinitron is
+  curved sideways only (`vert=0`). Check it in an oblique photo: the edge of the glass and the lines of the picture bend. The first models
+  were about half as curved as the real tubes, which is what made the picture look like a flat card.
+- `apex`, the depth of the middle of the glass. `geo.tube_y` gives the depth elsewhere: run the bezel's inner lip back to it so that no gap opens at the corners.
+- `raster`: as large as in photos of the lit machine. Home computers on a television fill the glass and the mask hides the edge; monitors leave a narrow dark border.
+- The colour of `tube` is the phosphor's look with the machine on: dark, tinted as in the photos.
+
+Flat panels use `crt_glass(..., bulge=0)`. `crt_glass` with a bulge still works and is the same surface described by its height.
 
 ## Quality bar
 

@@ -369,37 +369,86 @@ def weigh(obs):
         ob.data = me
 
 
-def crt_glass(w, h, bulge, y, cz, raster, screen_mat, edge_mat, n=20, vert=1.0):
-    """Curved tube face as [screen, border]. `vert` 0 is a Trinitron: flat top to bottom. `screen` holds exactly the picture (the
-    raster), with 0..1 UVs; the border is the unlit glass every real tube shows."""
+def tube_y(x, z, cz, apex, radius, vert=1.0):
+    """Depth of a picture tube's face at (x, z): `apex` in the middle, falling back by `radius` (mm) from there."""
+    return apex + (x * x + vert * (z - cz) ** 2) / (2 * radius)
+
+
+def crt_glass(w, h, bulge, y, cz, raster, screen_mat, edge_mat, n=16, vert=1.0, corner=None):
+    """`crt_face` by the height of its dome: `bulge` from the corners of the w x h glass, which lie at depth y, to the middle."""
+    if not bulge:
+        return crt_face(w, h, None, y, cz, raster, screen_mat, edge_mat, 1, vert, 0)
+    return crt_face(w, h, (w * w + vert * h * h) / (8 * bulge), y - bulge, cz, raster, screen_mat, edge_mat, n, vert, corner)
+
+
+def crt_face(w, h, radius, apex, cz, raster, screen_mat, edge_mat, n=16, vert=1.0, corner=None):
+    """Face of a picture tube as [screen, border], one curved surface in one material. `radius` is the glass's own (mm): early 14 in
+    tubes about 580, 12 in 500, 9 in 380, "flat square" ones 1.5 to 2 times that; None is a flat panel. `vert` scales the curve top
+    to bottom: 1 a sphere, 0 a Trinitron. `screen` holds the picture (the raster) with 0..1 UVs and corners rounded by `corner` mm;
+    the border is the same phosphor, unlit, so both take the colour of `edge_mat`. build.py gives them common normals."""
     rw, rh = raster
-    xs = [-w / 2, *(-rw / 2 + rw * i / n for i in range(n + 1)), w / 2]
-    zs = [-h / 2, *(-rh / 2 + rh * i / n for i in range(n + 1)), h / 2]
+    flat = radius is None
+    r = 0 if flat else 0.05 * rh if corner is None else corner
 
     def at(x, z):
-        k = 1 - (4 * x * x + vert * 4 * z * z) / (w * w + vert * h * h)
-        return (x, y - bulge * k, cz + z)
+        return (x, apex if flat else tube_y(x, z, 0, apex, radius, vert), cz + z)
 
-    out = []
-    for name, mat, inner in (("screen", screen_mat, True), ("tube_edge", edge_mat, False)):
+    arc = [r * (1 - math.cos(math.pi / 2 * i / 4)) for i in range(4)] if r else [0.0]  # rows closer together at the corners
+    mid = [r + (rh - 2 * r) * i / n for i in range(n + 1)]
+    up = sorted({round(q, 6) for q in [*arc, *mid, *(rh - q for q in arc)]})
+    rows = []
+    for q in up:
+        d = max(0.0, r - min(q, rh - q))
+        half = rw / 2 - (r - math.sqrt(max(0.0, r * r - d * d)))
+        rows.append([(-half + 2 * half * i / n, q - rh / 2) for i in range(n + 1)])
+    rim = [*rows[0][:-1], *(p[-1] for p in rows[:-1]), *rows[-1][:0:-1], *(p[0] for p in rows[:0:-1])]
+    # the border runs from the picture's outline to the edge of the glass
+    away = [(x * k, z * k) for x, z in rim for k in [min(w / 2 / max(abs(x), 1e-6), h / 2 / max(abs(z), 1e-6))]]
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            i = min(range(len(away)), key=lambda i: math.dist(away[i], (sx * w / 2, sz * h / 2)))
+            away[i] = (sx * w / 2, sz * h / 2)
+    rings = [[(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t) for a, b in zip(rim, away, strict=True)] for t in (0, 0.5, 1)]
+
+    def mesh(name, mat, grid, closed):
         bm = bmesh.new()
         lay = bm.loops.layers.uv.new("art")
-        grid = [[bm.verts.new(at(x, z)) for x in xs] for z in zs]
-        for j in range(n + 2):
-            for i in range(n + 2):
-                if (1 <= i <= n and 1 <= j <= n) != inner:
-                    continue
-                f = bm.faces.new((grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]))
+        vs = [[bm.verts.new(at(*p)) for p in row] for row in grid]
+        for a, b in zip(vs, vs[1:], strict=False):
+            for i in range(len(a) - (not closed)):
+                k = (i + 1) % len(a)
+                q = (a[i], b[i], b[k], a[k]) if closed else (a[i], a[k], b[k], b[i])
+                f = bm.faces.new(q)
                 f.smooth = True
                 for lp in f.loops:
                     c = lp.vert.co
                     lp[lay].uv = (c.x / rw + 0.5, (c.z - cz) / rh + 0.5)
-        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
         me = bpy.data.meshes.new(name)
         bm.to_mesh(me)
         bm.free()
         ob = bpy.data.objects.new(name, me)
         bpy.context.collection.objects.link(ob)
         me.materials.append(mat)
-        out.append(ob)
-    return out
+        return ob
+
+    if flat:
+        return [mesh("screen", screen_mat, rows, False), mesh("panel_edge", edge_mat, rings, True)]
+    p, q = (m.node_tree.nodes["Principled BSDF"].inputs for m in (screen_mat, edge_mat))
+    for k in ("Base Color", "Roughness"):
+        p[k].default_value = q[k].default_value
+    screen_mat["flat"], screen_mat["noao"] = edge_mat["flat"], 1
+    return [mesh("screen", screen_mat, rows, False), mesh("tube_edge", screen_mat, rings, True)]
+
+
+def one_surface(obs):
+    """Common normals where the meshes meet, so that a reflection runs across the seam. Call it when they are in place."""
+    sums = {}
+    key = lambda v: tuple(round(c, 2) for c in v.co)  # noqa: E731
+    for ob in obs:
+        for p in ob.data.polygons:
+            for i in p.vertices:
+                k = key(ob.data.vertices[i])
+                sums[k] = sums.get(k, Vector()) + p.normal * p.area
+    for ob in obs:
+        me = ob.data
+        me.normals_split_custom_set([sums[key(me.vertices[lp.vertex_index])].normalized() for lp in me.loops])

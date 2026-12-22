@@ -59,9 +59,14 @@ def main():
     groups = []
     doors = kit.get("panels", {})  # what opens: see panels.py
     panels.check_bays(kit)
+    tube = [p for parts in kit["groups"].values() for p in parts if p.name.startswith("tube_edge")]
+    if tube:  # unlit border of a picture tube, the same surface as the picture
+        geo.one_surface([kit["glass"], *tube])
+        border = tube[0].copy()
+        border.data = tube[0].data.copy()
     for gname, parts in kit["groups"].items():
         parts = panels.tag(parts, doors, gname)
-        geo.weigh([p for p in parts if len(p.data.polygons) > 1 and not p.name.startswith("caps")])
+        geo.weigh([p for p in parts if len(p.data.polygons) > 1 and not p.name.startswith(("caps", "tube_edge"))])
         for p in parts:
             pl.grain_uv(p)
             pl.order_layers(p)
@@ -105,7 +110,10 @@ def main():
         print(f"[hq] far {pl.tris(far)} tris {time.time() - t0:.1f}s", flush=True)
         for o in groups:
             bpy.data.objects.remove(o)
-        pl.export([far, glass], f"{out}/{name}.far.glb")
+        if tube:
+            bpy.context.collection.objects.link(border)
+            pl.order_layers(border, ("art",))
+        pl.export([far, glass, *([border] if tube else [])], f"{out}/{name}.far.glb")
     print(f"[hq] done {time.time() - t0:.1f}s", flush=True)
 
 

@@ -21,7 +21,7 @@ window.shot=async(o)=>{
     g.traverse(x=>{if(x.isMesh){x.castShadow=x.receiveShadow=true;for(const t of [x.material.map,x.material.normalMap,x.material.roughnessMap])if(t)t.anisotropy=8;}
     });
     if(m.screen){const t=await new T.TextureLoader().loadAsync(m.screen);t.colorSpace=T.SRGBColorSpace;t.flipY=false;
-      const a=g.getObjectByName('screen');if(a){t.flipY=false;a.material=new T.MeshPhysicalMaterial({color:'#050807',roughness:.12,emissive:'#fff',emissiveMap:t,emissiveIntensity:o.glow??0.85});}}
+      const a=g.getObjectByName('screen');if(a){t.flipY=false;a.material=new T.MeshPhysicalMaterial({color:a.material.color,roughness:a.material.roughness,emissive:'#fff',emissiveMap:t,emissiveIntensity:o.glow??0.85});}}
     if(m.plane){const t=await new T.TextureLoader().loadAsync(m.plane.tex);t.colorSpace=T.SRGBColorSpace;const p=new T.Mesh(new T.PlaneGeometry(...m.plane.size),new T.MeshStandardMaterial({color:'#222',emissive:'#fff',emissiveMap:t,emissiveIntensity:.85,roughness:.3}));p.position.set(...m.plane.at);s.add(p);}
     s.add(g);if(m.t!=null){const e=new Exploder(g);e.set(m.t);if(m.only)g.traverse(o=>{if(!o.isMesh)return;let y=o;while(y&&!y.userData.part)y=y.parent;if(y&&!m.only.includes(y.name))o.layers.disableAll()})}}
   const cam=new T.PerspectiveCamera(o.fov??28,o.w/o.h,.02,60);cam.position.set(...o.cam);cam.lookAt(...o.at);

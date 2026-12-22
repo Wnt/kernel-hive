@@ -214,10 +214,12 @@ def monitor1702(m, arts):
     b = [(271, 205, 13, 47, gz, 5.0), (274, 208, 13, 39, gz, 5.0), (285, 219, 8, 36.5, gz, 1.5),
          (301, 231, 6, 33.5, fz + 1, 0), (303, 233, 6, 31.5, fz + 1, 0), (331, 243, 5, 5.2, fz + 1, 0),
          (334, 245.5, 5, 3.6, fz + 1, 0), (355, 275, 4, 3.4, fz, 0), (357, 277, 4, 5.0, fz, 0), (357, 277, 4, 9, fz, 0)]  # fmt: skip
-    bez = geo.loft("bezel", [bowed(w, h, r, y, cz, bow) for w, h, r, y, cz, bow in b], m["bezel"], False, False)
+    face = (gz, 38.0, 570.0)  # centre, middle of the glass, radius of a 13 in tube: bulges out of the mask as in 1702-front.jpg
+    lip = [(p[0], geo.tube_y(p[0], p[2], *face) + 1, p[2]) for p in bowed(*b[0])]  # the mask runs back to the glass
+    bez = geo.loft("bezel", [lip, *(bowed(w, h, r, y, cz, bow) for w, h, r, y, cz, bow in b)], m["bezel"], False, False)
     geo.shade(bez, math.radians(26))
     parts.append(bez)
-    glass, edge = geo.crt_glass(292, 226, 17, 58, gz, RASTER, m["screen"], m["tube"])
+    glass, edge = geo.crt_face(292, 226, 570, 38, gz, RASTER, m["screen"], m["tube"])
     parts.append(edge)
     parts += chin(m, arts, oz)
     parts += body(m, oz)
