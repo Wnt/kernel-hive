@@ -11,10 +11,12 @@ only the shadow under it then waits for the next bake.
 import argparse
 import json
 import shutil
+import sys
 from pathlib import Path
 
-from collection import exact_models
+from collection import exact_models, lineup
 from PIL import Image
+from rooms import set_years
 
 HERE = Path(__file__).resolve().parent
 MACHINES = HERE.parent / "hq/machines"
@@ -78,6 +80,9 @@ def main():
         parts.append({"file": name, "label": label, "color": spec["materials"].get("era", {}).get("color"),
                       "place": spec["place"], "walk": spec["walk"],
                       "machines": machines})
+    if moved := set_years([part["machines"] for part in parts], lineup()):
+        sys.exit("these belong in another room by now, cook the rooms again:\n" + "\n".join(
+            f"  {station}: baked {baked}, now {year}" for station, baked, year in moved))
     (args.site / "tour.json").write_text(json.dumps({"parts": parts}))
     for name in tex:
         shutil.copy(HERE / "tex" / name, args.site / "tex")

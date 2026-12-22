@@ -5,9 +5,9 @@ import subprocess
 from pathlib import Path
 
 import numpy as np
+from rooms import room_of, year_of
 
 REGISTRY = Path(__file__).resolve().parents[2] / "scripts/stations-registry.py"
-FIRST = (1980, 1984, 1990, 1995, 2000, 2010, 2020)  # the first year of era 1, 2, ...
 
 
 def exact_models(folder):
@@ -45,11 +45,11 @@ class Helper:
         index = json.loads((out / "exhibits-index.json").read_text())
         self.about, self.by_key = {}, {}
         for entry in lineup():
-            station, year = entry["id"], entry["era_year"]
+            station, year = entry["id"], year_of(entry)
             if station in exact or station in index["exhibits"]:
                 self.about[station] = self.by_key[station] = {
                     "id": station, "name": entry["displayName"], "year": year,
-                    "room": sum(year >= first for first in FIRST)}
+                    "room": room_of(year)}
             else:
                 print("no model yet:", station)
         self.machines = []  # (id, 4 x 4 frame), in the order they were placed
