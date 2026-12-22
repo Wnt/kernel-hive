@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Kernel Hive: neljä aulaa</title>
+<meta name="claude:search" content="Four look-around sketches for the grand hall of a computer museum: a honeycomb hall, a night square with pixel facades, a railway terminal and a white shell. Visitors switch looks, step between the hall and an era room, and drag to look around in a panorama.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root { --panel: #fffdf6; --ink: #221f1a; --soft: #5f5a50; --line: #d8d2c4; --accent: #a34a12; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #22201d; }
+body { font: 500 16px/1.4 "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif; color: var(--ink); }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+canvas:active { cursor: grabbing; }
+nav, footer { position: fixed; left: 12px; right: 12px; display: flex; gap: 10px; flex-wrap: wrap; pointer-events: none; }
+nav { top: 12px; }
+footer { bottom: 12px; align-items: flex-end; }
+nav > div, footer > div { background: var(--panel); border-radius: 10px; pointer-events: auto; }
+.row { display: flex; overflow: hidden; }
+button { font: inherit; color: inherit; background: none; border: 0; min-height: 44px; padding: 0 16px; cursor: pointer; }
+button[aria-pressed=true] { background: var(--accent); color: #fff; }
+button:focus-visible, canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+#about { max-width: 34rem; padding: 12px 16px; }
+#about h1 { font-size: 20px; line-height: 1.2; margin: 0 0 4px; }
+#about p { margin: 0; color: var(--soft); font-size: 15px; }
+#state { position: fixed; inset: 0; display: grid; place-items: center; color: #fffdf6; pointer-events: none; }
+[hidden] { display: none !important; }
+@media (max-width: 600px) {
+  #looks { width: 100%; } #looks button { flex: 1; padding: 0 4px; font-size: 15px; }
+  #about { width: 100%; }
+}
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="Näkymä salissa. Katsele ympärille vetämällä tai nuolinäppäimillä."></canvas>
+<p id="state">Ladataan</p>
+<nav><div class="row" id="looks"></div><div class="row" id="parts"></div></nav>
+<footer><div id="about"><h1></h1><p></p></div></footer>
+<script type="module">
+import * as THREE from 'three';
+
+const LOOKS = {
+  kenno: ['Kenno', 'Valo siivilöityy hunajakennokatosta. Keskellä riippuu jättimäinen ferriittirengasmuisti.'],
+  aukio: ['Aukio', 'Öinen sisäkaupunki. Jokainen aikakausi on hohtava talo, jonka julkisivu on karkea pikselinäyttö.'],
+  terminaali: ['Terminaali', 'Asemahalli, jossa vuosiluvut ovat lähtötaululla ja aikakaudet laitureita.'],
+  kaari: ['Kaari', 'Yksi virtaava valkoinen kuori. Punainen matto johtaa jokaiseen aikakauteen.'],
+};
+const PARTS = { aula: 'Aula', room: 'Huone 1984–1989' };
+const $ = (selector) => document.querySelector(selector);
+const canvas = $('#view');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 10);
+const scene = new THREE.Scene();
+const material = new THREE.MeshBasicMaterial({ side: THREE.BackSide });
+const ball = new THREE.Mesh(new THREE.SphereGeometry(5, 96, 48), material);
+ball.scale.x = -1; // seen from inside, and the middle of the picture lies ahead
+ball.rotation.y = -Math.PI / 2;
+ball.visible = false;
+scene.add(ball);
+
+let look = 'kenno';
+let part = 'aula';
+let yaw = 0;
+let pitch = 0;
+let zoom = 70;
+const loaded = new Map();
+const loader = new THREE.TextureLoader();
+
+function draw() {
+  camera.aspect = innerWidth / innerHeight;
+  camera.fov = innerWidth < innerHeight ? Math.min(95, zoom + 12) : zoom;
+  camera.updateProjectionMatrix();
+  camera.rotation.set(pitch, yaw, 0, 'YXZ');
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(innerWidth, innerHeight, false);
+  renderer.render(scene, camera);
+}
+
+async function show(nextLook, nextPart) {
+  look = nextLook;
+  part = nextPart;
+  const name = `${look}-${part}-pano.jpg`;
+  history.replaceState(null, '', `#${look}-${part}`);
+  for (const button of document.querySelectorAll('nav button')) {
+    button.setAttribute('aria-pressed', String([look, part].includes(button.value)));
+  }
+  [$('#about h1').textContent, $('#about p').textContent] = LOOKS[look];
+  $('#state').hidden = loaded.has(name);
+  $('#state').textContent = 'Ladataan';
+  try {
+    if (!loaded.has(name)) {
+      const texture = await loader.loadAsync(name);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = 8;
+      loaded.set(name, texture);
+    }
+  } catch {
+    if (name === `${look}-${part}-pano.jpg`) $('#state').textContent = 'Kuva ei latautunut. Lataa sivu uudelleen.';
+    return;
+  }
+  if (name !== `${look}-${part}-pano.jpg`) return; // another one was picked meanwhile
+  const first = !material.map;
+  material.map = loaded.get(name);
+  if (first) material.needsUpdate = true;
+  ball.visible = true;
+  $('#state').hidden = true;
+  draw();
+}
+
+function buttons(row, names, pick) {
+  for (const [value, label] of names) {
+    const button = Object.assign(document.createElement('button'), { value, textContent: label });
+    button.onclick = () => { yaw = pitch = 0; pick(value); };
+    $(row).append(button);
+  }
+}
+buttons('#looks', Object.entries(LOOKS).map(([key, [name]]) => [key, name]), (key) => show(key, part));
+buttons('#parts', Object.entries(PARTS), (key) => show(look, key));
+
+function turn(dx, dy) {
+  yaw += dx;
+  pitch = Math.max(-1.4, Math.min(1.4, pitch + dy));
+  draw();
+}
+const fingers = new Map();
+canvas.onpointerdown = (event) => {
+  canvas.setPointerCapture(event.pointerId);
+  fingers.set(event.pointerId, [event.clientX, event.clientY]);
+};
+const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+const scale = (by) => { zoom = Math.max(30, Math.min(95, zoom * by)); draw(); };
+canvas.onpointermove = (event) => {
+  const last = fingers.get(event.pointerId);
+  if (!last) return;
+  const before = fingers.size === 2 ? spread() : 0;
+  fingers.set(event.pointerId, [event.clientX, event.clientY]);
+  if (fingers.size === 2) scale(before / Math.max(1, spread()));
+  else {
+    const per = camera.fov * Math.PI / 180 / innerHeight;
+    turn((event.clientX - last[0]) * per, (event.clientY - last[1]) * per);
+  }
+};
+canvas.onpointerup = canvas.onpointercancel = (event) => fingers.delete(event.pointerId);
+canvas.addEventListener('wheel', (event) => { event.preventDefault(); scale(Math.exp(event.deltaY * 0.001)); }, { passive: false });
+canvas.onkeydown = ({ key }) => {
+  const by = { ArrowLeft: [0.12, 0], ArrowRight: [-0.12, 0], ArrowUp: [0, 0.12], ArrowDown: [0, -0.12] }[key];
+  if (by) turn(...by);
+};
+addEventListener('resize', draw);
+function fromHash() {
+  const [a, b] = location.hash.slice(1).split('-');
+  show(LOOKS[a] ? a : 'kenno', PARTS[b] ? b : 'aula');
+}
+addEventListener('hashchange', fromHash);
+fromHash();
+</script>
+</body>
+</html>
