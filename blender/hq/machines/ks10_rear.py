@@ -9,7 +9,7 @@ from machines import ks10_sheet as sh
 from machines.ks10_case import RACK_BACK
 from parts import mark
 
-PLATE_Y, PLATE_X, PLATE_Z = 480.0, -54.0, 1278.0  # face and middle of the transition plate
+PLATE_Y, PLATE_X, PLATE_Z = 480.0, -54.0, 1228.0  # face and middle of the transition plate; height from C2 and C6
 CTL_Y, CTL_X, CTL_Z = 732.0, -56.0, 233.0
 STEP = 30.0  # how far the 861C's box stands out of its mounting ears
 CTY = (34.3 - 241.3, 19.5 - 35.0 - 0.0)  # middle of the CTY socket from the plate's middle, rear view
