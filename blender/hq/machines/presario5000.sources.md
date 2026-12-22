@@ -1,0 +1,101 @@
+# Compaq Presario 5000 series desk set: what each part is copied from
+
+Main reference: **listing 407218902937** (`ebay-2026-12-22/presario-5000/`), 20 photos of a tower whose label behind the CD lid reads **5320US** (Pentium 4, 1.5 GHz). Numbers such as "photo 14" mean that listing.
+Same case generation, used to check it: **5311AP** (`muut-lahteet-2026-12-22/presario5000/`, "5311AP" below; front, hood, side print, latch, vent and chin are the same mouldings, while its power supply,
+port shield and left side panel are other variants and are **not** copied), gallery photo `posters/win98se/gallery/02` (same front, printed mark instead of the round badge, other drives), and Compaq's own
+CD "My Presario - Learning More" for the 5000 series (archive.org `cpq5000seriesusermanual`, pictures `remfront.jpg`, `remback.gif`; "CD" below).
+Video frames in `video-frames/presario5000/`, private comparison only ("VF" below): a sister model 5008US (video ClSwD4_vyXs; used only for the mouldings it shares: hood, tongue, side moulding, chin, "5000" tab) and the
+Compaq Internet Keyboard in its smart card version (41QVklCBflc; its card reader, card marks and stickers are **not** copied). The other Presario videos there show machines with other ports, power supplies and front marks: not used.
+Not used, other and earlier cases: gallery 03, the 1999 set-up poster in `open-sources-2026-12-22/presario5000/`. The listing's eMachines monitor and keyboard and Creative speakers do not belong to the set.
+Desk set: Compaq "My Presario - Quick Setup, 7000 Series", part 237469-372, July 2001 (archive.org `manualzz-id-874619`; "poster" below), which draws the same case with the MV540 monitor, Internet keyboard and wheel mouse.
+
+MEASURED = read from a photo through a fitted camera, or a standard size. SCALED = from one picture with a known length in it. ESTIMATE = no usable source.
+Case dimensions come from one joint camera fit of nine photos (residuals mostly under 5 of 1600 pixels), scaled by the 82.5 mm screw pitch of the 92 mm fan, the 146.4 mm drive fronts and the 41.7 mm drive pitch.
+No published case size was found; the 15.50 x 8.63 x 12.00 in of the 4900/5000/5100 service guide is the earlier case.
+
+## Tower
+
+| Item | Modelled | Source | Basis |
+|---|---|---|---|
+| Overall size | 412 H x 206 W x 407 D mm, latch 13 mm more at the rear | photos 05, 12, 14, 15 | MEASURED, about 1 %; the middle of the hood reads 388 to 410 mm above the chassis in single photos, 395.5 used |
+| Sheet body | 178 x 368 mm, 1 mm sheet, top edges rounded 4 mm, joint of cover and left panel at 331 mm | photos 12, 14, 15 | MEASURED |
+| Stance | leans back 2.6 degrees: chin of the front and rear edge touch the desk | photos 12, 15 | MEASURED |
+| Rubber feet | two, 22 mm square in 34 mm stamped seats, near the rear edge | 5311AP bottom | SCALED |
+| Two grooves under the chin | not modelled, out of sight on the desk | 5311AP bottom | - |
+| Front frame, side moulding, chin | outline, lip, crease, joint and foot as tables by height; side, chin and other side are one skin | photos 01, 05, 12, 15, 5311AP front and bottom, VF 5008US corner | MEASURED; rear edge of the chin SCALED from 5311AP bottom |
+| Blue window | outline 182 x 371.5 mm, funnel round the drives, seam 144.5 mm at the middle rising to 174 mm | photos 01, 05, gallery 02 | MEASURED |
+| Ripples behind it | rings round the badge, pitch 9.4 mm, printed | photo 05, 5311AP front | SCALED |
+| Hood | own moulding, half round in plan, 395.5 mm at the middle, 374 mm at its corners | photos 05, 12, 15, 5311AP front and top | MEASURED |
+| Grey tongue at the hood's rear | thick rounded button 45 x 25 mm in a close notch, rear edge on the hood's arc, raised Q with its top to the rear; pale grey stepped lip on both sides | 5311AP top, photos 14, 15, VF 5008US tongue | SCALED; what it opens is not modelled |
+| Power button | 18 mm, in a pale keyhole-shaped frame 28 mm wide, lamp above it | photos 05, 01 | MEASURED |
+| Drive lamp symbol | left of the button, 6.4 mm | photo 05 | MEASURED |
+| Lid catch | 9.6 mm stud, slot above it | photo 05, gallery 02 | MEASURED |
+| Round badge | 56 mm, bright ring, navy disc, COMPAQ 45 mm and Presario 24 mm wide | photo 05, 5311AP front | MEASURED |
+| COMPAQ wordmark | traced outline | poster page 1 (vector print) | MEASURED |
+| "Presario" | traced TheMix italic | poster page 1 | MEASURED |
+| "5000" tab | 44 x 10 mm U-shaped groove; zeros traced from the poster's 7000, the 5 drawn to match | photo 05, 5311AP front, gallery 02 | SCALED |
+| DVD-ROM drive (upper) | front 146.4 x 41.2, tray door, lamp, pinhole, eject button, raised DVD ROM and disc marks | photo 05 | MEASURED |
+| CD-RW drive (lower) | same, printed CD-R/RW mark, raised disc mark | photo 05 | MEASURED |
+| Disc and DVD marks | redrawn freehand after the photo | photo 05 | SCALED |
+| Floppy drive, blank below it | 101.2 x 26 and 101.2 x 25.4 mm | photo 05 | MEASURED |
+| USB door | 43.6 x 50.4 mm, closed, half-round finger dimple | photos 05, 5311AP front | MEASURED |
+| Store behind the lid | not modelled | photos 10, 11 | - |
+| Left flank behind the moulding | dark channel with one raised strip in it, 13 mm wide | photo 12 | SCALED |
+| Big Q on the right side | traced outline, 125 x 140 mm, cut by the rear edge | photo 15 | MEASURED |
+| Vent in the left panel | 39 slots 3.1 x 28 mm, pitch 6.3 mm | photo 12 | MEASURED |
+| Open case | chassis walls only, no drives or boards inside | 5311AP `sisus-kylki-auki-tm.jpg` shows the open side | SCALED |
+| Seller drop-outs left out | serial and licence labels, bar codes, red sticker, wireless card in slot 3, open slots 1 and 4, dent and scratches | photos 13, 14 | - |
+
+## Rear
+
+| Item | Modelled | Source | Basis |
+|---|---|---|---|
+| Fan | 92 mm, hub with gold label (print left out), wire guard of five rings and four arms, four cross-head screws at 82.5 mm; seven blades | photo 14 | MEASURED; number of blades ESTIMATE |
+| Mains inlet | IEC 60320 C14 on its side, 31 x 23.2 mm, bevels to the right, two screws | photo 14 | MEASURED |
+| Power supply edge | eight rolled teeth, four of them welded | photo 14 | MEASURED, tooth shape SCALED |
+| Sheet metal | bright bluish zinc with crystals, drawn | photos 13, 14 | colour by eye |
+| Case screws | four black round-head screws with a cross | photo 14 | MEASURED |
+| Round vent | 87 holes of 6.3 mm in eleven rows, 4-7-8-9-10-11-10-9-8-7-4, plus four large and four small screw holes | photo 14 | MEASURED; counted |
+| Port shield | 49 x 154 mm, set back 3.4 mm | photos 13, 14 | MEASURED, depth ESTIMATE |
+| PS/2 | keyboard purple (left), mouse green (right), 6 pins, key slot to the right | photos 13, 14 | MEASURED |
+| Serial A, B | DE-9 male, teal insert, nine gilt pins, on end | photos 13, 14 | MEASURED |
+| Parallel | DB-25 female, burgundy, 25 holes, on end | photos 13, 14 | MEASURED |
+| Audio | green, blue, pink 3.5 mm jacks on a raised tongue | photos 13, 14 | MEASURED |
+| USB, network | two USB A on end, one RJ45, latch to the right | photos 13, 14 | MEASURED |
+| Port marks | keyboard, mouse, A, B, IOIOI, printer, audio arrows, microphone, USB, network, all turned 90 degrees | photo 13 | SCALED |
+| Graphics card | in the second slot, blue DE-15 female between two posts | photo 14 | MEASURED |
+| Slots 1, 3, 4 | closed by plain covers | CD `remback.gif` | SCALED |
+| "Powered speakers required" label | 32 x 16 mm, wording and layout as printed, 225002-001 is Compaq's print number | photo 13 | MEASURED |
+| Thumb latch | twelve ribs and a triangle, 43 mm high, 13 mm proud; embossed directions 1 and 2 to its left, 22 x 70 mm | photos 12, 13, 14 | MEASURED, profile ESTIMATE |
+| Way the panels come off | side: latch down, slide, take off; front: straight forward | photo 14 marks; CD chapter 9 (8000 series) | side SCALED, front ESTIMATE |
+
+## Monitor, keyboard, mouse, cables
+
+| Item | Modelled | Source | Basis |
+|---|---|---|---|
+| Monitor | Compaq MV540, shared model `deskproen_mv540.py`; the poster draws this type | poster page 2; rows in `deskproen.sources.md` | see there |
+| Monitor, thinned | small repeated parts have fewer triangles here than in the Deskpro set | - | - |
+| Curved picture | glass 287.7 x 215.9 mm, radius 1083 mm across and 819 mm up and down, lit area 279.3 x 212.0 mm, drawn on the glass itself | `deskproen.sources.md` | MEASURED there |
+| JBL speakers | left out: not part of this set | - | - |
+| Keyboard plan | 104 keys on 19.05 mm pitch, function row 14.6 mm deep, body 456 x 156 mm, media strip 377 mm; bowed front edge as on the poster | poster page 2, picture straightened with the key pitch; VF keyboard from above | SCALED, about 2 % |
+| Keyboard section | slim body with a softly rolled front, strip growing out of it, rounded roll at the rear | VF keyboard low from the side, underside | shape SCALED; heights in mm and 5 degrees ESTIMATE, no frame is square to the side (request 169) |
+| Media buttons | play, rewind and forward joined, stop, eject; seven cream buttons on the slate blue panel; help, person, volume group with curved mute key, standby | VF keyboard panel and from above, poster page 2 | SCALED |
+| Marks on the buttons | redrawn; the card mark of the smart card version is replaced by the poster's | same | SCALED, small detail ESTIMATE |
+| Lamp field | five small lamps with their marks above them: mail, standby, 1, A, arrow; order of the poster (the smart card version has the marks below) | poster page 2 | SCALED |
+| Legends | US layout, upright grotesque, capitals a quarter of the key pitch high; hooked Enter arrow, end bars on Tab, bars on F, J and 5 | VF keyboard from above | size SCALED, exact typeface ESTIMATE |
+| Keyboard plug | PS/2, purple; the poster shows PS/2 and USB variants | poster page 1 | SCALED |
+| Mouse | Compaq wheel mouse by Logitech, M-S69: seam, split, oval wheel slot, mark on the left, pads, ball ring | photos 07, 08, 16 | plan SCALED, 117 mm length and height ESTIMATE |
+| Cords | PS/2 plugs, moulded; blue DE-15 plug on the monitor's fixed cable | poster page 1, listing photo 12 (blue video plug) | SCALED, routes free |
+
+## Views that match photos
+
+| View | Photo |
+|---|---|
+| `ref_front` | listing 407218902937 photo 05 |
+| `ref_right` | listing photo 15 |
+| `ref_left` | listing photo 12 |
+| `ref_rear` | listing photo 14 |
+| `ref_ports` | listing photo 13 |
+| `ref_gallery` | `posters/win98se/gallery/02` |
+| `ref_top` | 5311AP `kotelo-ylhaalta-tm.jpg` |
+| `ref_poster_keys` | poster page 2, picture of the keyboard |
