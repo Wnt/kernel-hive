@@ -48,10 +48,12 @@ Shrink textures for the browser with
 
 ## Output
 
-| File | Use | SPARCstation 5 |
-|---|---|---|
-| `<machine>.near.glb` | the machine in focus | 48 000 triangles, 30 draws, 2.9 MB with WebP textures |
-| `<machine>.far.glb` | everything further away | 462 triangles plus the 800 of the screen, 2 draws |
+| File | Use | SPARCstation 5 | HP Visualize B160L |
+|---|---|---|---|
+| `<machine>.near.glb` | the machine in focus | 47 822 triangles, 33 draws, 2.9 MB with WebP textures | 48 846 triangles, 26 draws, 3.2 MB |
+| `<machine>.far.glb` | everything further away | 462 triangles plus the 800 of the screen, 2 draws | 460 plus 800, 2 draws |
+
+The SPARCstation 5 is three draws over the bar below; merge its small materials when it is next baked.
 
 The `screen` mesh is exactly the picture area, curved like the tube, with 0..1 UVs in
 `TEXCOORD_0`, so a live texture goes straight on it. `tube_edge` is the unlit glass round it.
@@ -90,13 +92,15 @@ Use the Blender kit. 3D Builds is useful for trying a shape, not for the finishe
   `_hide_prints` takes them out of the AO bake.
 - `fc-match` silently picks another font when Lato, Nimbus Sans or P052 is missing; look at
   the artwork PNGs in `<outdir>/<machine>-art/` first on a new computer.
+- Clouds on large flat covers, seen from behind at a low angle, came from a too strong roughness
+  mottle (`art.grain`) and from AO sampling noise (`even_out`). Check that view on every machine.
 - `smart_project` can place islands outside the texture; pack them afterwards.
 
 ## Next machines: sizes found
 
 | Machine | Height x width x depth | Source |
 |---|---|---|
-| HP Visualize B160L (`hpuxvue`), modelled as `b160l`, final bake pending | 116 x 445 x 452 mm | openpa.net, B132L/B160L/B180L page |
+| HP Visualize B160L (`hpuxvue`), modelled as `b160l` | 116 x 445 x 452 mm | openpa.net, B132L/B160L/B180L page |
 | SGI Indy (`irix`, `indyr4400`) | 3 x 16 x 14 in | SGI Indy guide 1994, archive.org; whole inches only |
 | SGI 20-inch monitor | 18.5 x 18.5 x 19.7 in | same guide |
 | SGI 17-inch monitor | 16.1 x 15.7 x 17.7 in | same guide |

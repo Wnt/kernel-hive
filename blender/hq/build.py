@@ -43,7 +43,7 @@ def main():
     os.makedirs(f"{out}/{name}-art", exist_ok=True)
     a = os.path.abspath(f"{out}/{name}-art")
     t0 = time.time()
-    subprocess.run(["python3", os.path.abspath(__file__), "--art", name, a], check=True)
+    subprocess.run([os.environ.get("HQ_PYTHON", "python3"), os.path.abspath(__file__), "--art", name, a], check=True)
     with open(f"{a}/art.json") as f:
         arts = json.load(f)
     pl.reset()
