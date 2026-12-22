@@ -36,9 +36,6 @@
 # is installed from a commit by scripts/dev/box-deploy.sh). Probe-gated on
 # `ssh lab` reachability. "Box behind main" is a note, not a failure.
 #
-# OPTIONAL MANUAL polish gate (needs the box; deliberately never blocking here):
-#   npm --prefix tests/e2e-live run qa:lap
-#
 # Enable once per clone (git allows only one pre-push hook, so pick one):
 #   ln -sf ../../.claude/hooks/pre-push-gate.sh .git/hooks/pre-push
 #   #  or:  git config core.hooksPath .claude/hooks   (then the file must be

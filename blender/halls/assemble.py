@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Collect the walkable museum into one folder to serve or publish.
+"""Collect the walkable museum into one folder to pack.
 
-    python3 blender/halls/walk/assemble.py <out-dir> <site-dir> [--hq dir]
+    python3 blender/halls/assemble.py <out-dir> <site-dir> [--hq dir]
 
 out-dir holds cook.py's files; parts that are missing are left out of the tour.
 A machine with an exact model is swapped here even if it was baked without one:
@@ -11,14 +11,12 @@ only the shadow under it then waits for the next bake.
 import argparse
 import json
 import shutil
-import sys
 from pathlib import Path
 
+from collection import exact_models
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
-from collection import exact_models  # noqa: E402
 
 ERAS = ["1960s–70s", "1980–1983", "1984–1989", "1990–1994", "1995–1999", "2000s", "2010s", "2020s"]
 SHOWN = ("key", "id", "name", "year")
@@ -38,9 +36,6 @@ def main():
     Image.MAX_IMAGE_PIXELS = None
     for folder in ("tex", "hq"):
         (args.site / folder).mkdir(parents=True, exist_ok=True)
-    for file in HERE.iterdir():
-        if file.suffix in (".js", ".html"):  # not check.mjs
-            shutil.copy(file, args.site)
     webp(args.out / "atlas.png", args.site / "atlas.webp", 90)
 
     models = exact_models(args.hq) if args.hq else {}
@@ -71,11 +66,10 @@ def main():
                       "machines": machines})
     (args.site / "tour.json").write_text(json.dumps({"parts": parts}))
     for name in tex:
-        shutil.copy(HERE.parent / "tex" / name, args.site / "tex")
+        shutil.copy(HERE / "tex" / name, args.site / "tex")
     for name, model in used_models.items():
         for kind in ("near", "far"):
             shutil.copy(args.hq / model[kind], args.site / "hq" / f"{name}.{kind}.glb")
-        shutil.copy(HERE.parents[2] / model["screen"], args.site / "hq" / f"{name}.screen.webp")
     total = sum(f.stat().st_size for f in args.site.rglob("*") if f.is_file())
     print(len(parts), "parts,", len(used_models), "exact models,", round(total / 1e6, 1), "MB")
 

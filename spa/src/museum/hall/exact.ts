@@ -8,8 +8,12 @@ import {
 } from 'three';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { fetchPacked, type TextureShelf } from './files';
+import { fetchPacked, posterOf, type TextureShelf } from './files';
 import { gainOf, type HallMachine, type Lamp, type Place } from './place';
+
+/** The part of a station's picture that fills its glass, where the emulator draws a wide
+ *  black border round it: left, top, width, height as shares of the picture. */
+const PICTURE: Record<string, [number, number, number, number]> = { amiga: [0.148, 0.13, 0.704, 0.74] };
 
 const DESK = 0.72;
 const NEAR = 6.5;
@@ -91,8 +95,12 @@ export class ExactModels {
       if (!machine.hq) return;
       const [far, screen] = await Promise.all([
         fetchWhole(machine, 'far'),
-        this.shelf.get(`/posters/${machine.id}/desktop.webp`, { repeat: false }),
-      ]);
+        this.shelf.get(posterOf(machine.id), { repeat: false }),
+      ]).catch((error: unknown) => {
+        console.warn('[museum]', error); // one missing model leaves the others standing
+        return [];
+      });
+      if (!far || !screen) return;
       if (this.closed) { disposeTree(far); return; }
       const stand = new Group();
       stand.position.y = DESK;
@@ -114,7 +122,11 @@ export class ExactModels {
       if (part.name === 'screen' || part.parent?.name === 'screen') {
         // The glass stays the model's own; only the picture is lit into it.
         material.emissive.set('#fff');
-        material.emissiveMap = this.live.get(machine) ?? screen;
+        const picture = this.live.get(machine) ?? screen;
+        const [left, top, width, height] = PICTURE[machine.id] ?? [0, 0, 1, 1];
+        picture.offset.set(left, top);
+        picture.repeat.set(width, height);
+        material.emissiveMap = picture;
         material.emissiveIntensity = place.spec.screens * gain;
       }
       // Until the light has been caught a neighbour's will do, rather than none.
@@ -136,9 +148,14 @@ export class ExactModels {
     if (exact.near instanceof Object) this.dress(exact, exact.near);
   }
 
+  /** Lights a place's machines now, before anybody sees them. */
+  light(place: Place) {
+    for (const exact of this.all) if (exact.place === place && !exact.light) this.catchLight(exact);
+  }
+
   /** One light picture a frame at most, so that nothing stutters. */
   update(eye: Vector3) {
-    const dark = this.all.find((exact) => !exact.light);
+    const dark = this.all.find((exact) => !exact.light && exact.place.group.parent);
     if (dark) { this.catchLight(dark); this.changed(); }
     const nearest = this.all.map((exact) => ({ exact, distance: eye.distanceTo(exact.at) }))
       .filter(({ distance }) => distance < NEAR)

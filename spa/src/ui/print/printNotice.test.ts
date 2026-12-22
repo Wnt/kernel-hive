@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   finishedKeys, noticeFrom, noticeText, pollUrl, stageOf, type PrintActivityAnswer, type PrintJob,
-} from './printActivity';
+} from './printNotice';
 import { printerPath } from '../grid/printPlane';
 import { isDeviceKeyActivation, isDeviceKeyTabNav, LOCAL_KEYS_ATTR } from '../grid/StreamView/keyboardLock';
 

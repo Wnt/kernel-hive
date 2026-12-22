@@ -54,14 +54,11 @@ export const FLEET_PROBES = {
     grades: ['act'],
   },
   // ---- the WebGL hall ------------------------------------------------------
-  // The hall is the most expensive surface in the gallery — a parametric room,
-  // dressing, grounding shadows, a machine assembly per station — and nothing
-  // has ever said how often anybody opens it. Paired against `boot.index.fetch`
-  // (fetched once per catalog load, i.e. once per visit, by every surface)
-  // this reads as "of the visits that loaded the gallery, how many entered the
-  // 3D hall". The pairing is honest in both directions: the hall genuinely
-  // consumes that document — `entriesForHall` carries `bootVideo` through and
-  // ScreenPlane decodes those loops onto the CRTs.
+  // The hall is the most expensive surface in the gallery — tens of megabytes
+  // of models and baked light — and nothing else says how often anybody opens
+  // it. Paired against `boot.index.fetch` (fetched once per catalog load, i.e.
+  // once per visit, by every surface) this reads as "of the visits that loaded
+  // the gallery, how many entered the 3D hall".
   //
   // WHAT IT IS NOT: a head-to-head against the 2D grid. The grid is not
   // separately instrumented (its files belong to another instrumentation
@@ -93,9 +90,8 @@ export const FLEET_FLOWS = {
     steps: ['open', 'narrow', 'chooseStation'],
   },
   // ---- getting from the hall to a machine ----------------------------------
-  // `approach` is not a proximity model invented for this metric: it is the
-  // scene's OWN focus state (scene/screenTiers.ts), the same signal that
-  // decides whether to spend a live stream texture on a screen. See
+  // `approach` is standing still at a machine's stop, the same signal that
+  // decides whether to open a live stream for its screen. See
   // museum/hallEngagement.ts for the exact condition and its limits.
   'hall.navigate': {
     area: 'hall',

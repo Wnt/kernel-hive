@@ -2,7 +2,8 @@
 // is in the files: every surface is colour x light, with nothing left to
 // compute per frame.
 import {
-  BoxGeometry, BufferAttribute, BufferGeometry, Color, DoubleSide, Group, Mesh, ShaderMaterial,
+  BoxGeometry, BufferAttribute, BufferGeometry, Color, DataTexture, DoubleSide, Group, Mesh,
+  SRGBColorSpace, ShaderMaterial,
   type IUniform, type Texture,
 } from 'three';
 import { fetchFile, fetchPacked, type TextureShelf } from './files';
@@ -40,7 +41,7 @@ interface Spec {
   machines: { key: string; matrix: number[]; body?: PackedExhibit; card?: PackedExhibit }[];
 }
 /** A second model that belongs to a machine, in the machine's own coordinates. */
-export interface Joined { model: string; pos: [number, number, number]; rotY: number; screen?: boolean }
+interface Joined { model: string; pos: [number, number, number]; rotY: number; screen?: boolean }
 interface TourMachine { key: string; id: string; name: string; year: number; hq?: string; machine?: string; with?: Joined[] }
 export interface TourPart {
   file: string;
@@ -50,7 +51,14 @@ export interface TourPart {
   walk: Walk;
   machines: TourMachine[];
 }
-export interface HallMachine extends TourMachine { holder: Group; target: Mesh; body: Mesh | null }
+export interface HallMachine extends TourMachine {
+  holder: Group;
+  target: Mesh;
+  body: Mesh | null;
+  /** The card beside it, with a face of its own to print on. */
+  card: Card | null;
+}
+export interface Card { mesh: Mesh; target: Mesh; face: ShaderMaterial }
 export interface Place { group: Group; machines: HallMachine[]; spec: Spec; walls: Mesh[] }
 
 const VERTEX = `
@@ -169,6 +177,30 @@ function exhibitGeometry(raw: ArrayBuffer, { offset, vertices, triangles, light 
 }
 
 const TARGET = new BoxGeometry(1.1, 0.7, 0.8);
+const CARD_TARGET = new BoxGeometry(0.24, 0.27, 0.16);
+const BLANK = new DataTexture(new Uint8Array([255, 253, 248, 255]), 1, 1);
+BLANK.colorSpace = SRGBColorSpace;
+BLANK.needsUpdate = true;
+
+/** The last two triangles of a baked card are its printed face, corners in reading order. */
+function buildCard(geometry: BufferGeometry, paper: ShaderMaterial, face: ShaderMaterial): Card {
+  const { count } = geometry.index!;
+  geometry.addGroup(0, count - 6, 0);
+  geometry.addGroup(count - 6, 6, 1);
+  const { uv, position } = geometry.attributes;
+  [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([u, v], i) => uv.setXY(uv.count - 4 + i, u, v));
+  const mesh = new Mesh(geometry, [paper, face]);
+  const target = new Mesh(CARD_TARGET);
+  target.visible = false;
+  const middle = (k: number) => (position.getComponent(position.count - 4, k) + position.getComponent(position.count - 1, k)) / 2;
+  target.position.set(middle(0), middle(1), middle(2));
+  return { mesh, target, face };
+}
+
+/** Prints a picture on a card, or leaves it blank. */
+export function printCard({ face }: Card, picture: Texture | null) {
+  face.uniforms.map.value = picture ?? BLANK;
+}
 
 export async function buildPlace(part: TourPart, shelf: TextureShelf): Promise<Place> {
   const name = part.file;
@@ -221,13 +253,19 @@ export async function buildPlace(part: TourPart, shelf: TextureShelf): Promise<P
       body = new Mesh(exhibitGeometry(raw, baked.body, spec.scale), exhibitMaterial);
       holder.add(body);
     }
-    if (baked.card) holder.add(new Mesh(exhibitGeometry(raw, baked.card, spec.scale), exhibitMaterial));
+    let card: Card | null = null;
+    if (baked.card) {
+      card = buildCard(exhibitGeometry(raw, baked.card, spec.scale), exhibitMaterial, shader(
+        { LIGHT_IN_VERTEX: '', HAS_MAP: '', EXHIBIT: '' }, { ...shared, map: { value: BLANK } },
+      ));
+      holder.add(card.mesh, card.target);
+    }
     const target = new Mesh(TARGET);
     target.visible = false;
     target.position.y = 1.02;
     holder.add(target);
     group.add(holder);
-    return { ...about, holder, target, body };
+    return { ...about, holder, target, body, card };
   });
   group.updateMatrixWorld(true);
   return { group, machines, spec, walls };
