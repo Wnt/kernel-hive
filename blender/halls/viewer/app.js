@@ -19,14 +19,14 @@ const HALLS = {
     file: 'house', visit: houseVisit, title: 'Nukkekoti',
     idea: 'Talon julkisivu on poissa, joten näet joka aikakauden yhdellä silmäyksellä.',
     hint: 'Klikkaa huonetta ja sitten konetta. Rulla vie sisään ja ulos.',
-    look: { screens: 1.15, exposure: 1.0, contrast: 1.08, richness: 0.98, tone: THREE.AgXToneMapping },
+    look: { lawn: '#8ea36b', screens: 1.15, exposure: 1.0, contrast: 1.08, richness: 0.98, tone: THREE.AgXToneMapping },
   },
 };
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-const camera = new THREE.PerspectiveCamera(50, 1, 0.06, 120);
+const camera = new THREE.PerspectiveCamera(50, 1, 0.06, 200);
 const scene = new THREE.Scene();
 let layout;
 let hall = null;

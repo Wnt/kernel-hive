@@ -217,6 +217,14 @@ export async function buildHall(name, look, layout) {
     group.add(holder);
   });
   for (const sign of spec.signs) group.add(...drawSign(sign));
+  if (look.lawn) { // the baked grass ends; this carries its colour to the horizon
+    const lawn = new THREE.Mesh(
+      new THREE.PlaneGeometry(500, 500), new THREE.MeshBasicMaterial({ color: look.lawn, toneMapped: false }),
+    );
+    lawn.rotation.x = -Math.PI / 2;
+    lawn.position.y = -layout.slab - 0.06;
+    group.add(lawn);
+  }
   group.updateMatrixWorld(true);
   return { group, targets, walls, spec };
 }

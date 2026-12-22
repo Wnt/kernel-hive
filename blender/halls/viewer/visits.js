@@ -17,10 +17,14 @@ const turn = (from, to, t) => {
 };
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+const NEAR = 0.06;
 function apply(camera, { position, yaw, pitch, fov }) {
   camera.position.set(...position);
   camera.rotation.set(pitch, yaw, 0, 'YXZ');
-  if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
+  if (camera.fov !== fov || camera.near !== NEAR) {
+    Object.assign(camera, { fov, near: NEAR });
+    camera.updateProjectionMatrix();
+  }
 }
 
 function stopList(layout, machines, all) {
@@ -208,14 +212,15 @@ export function houseVisit(layout) {
   let from = null;
   let time = 1;
   let shift = { x: 0, y: 0 };
-  const FOV = 24;
+  // A long lens keeps the house a model; a tall screen needs a wider one to stay near it.
+  const lens = () => (aspect >= 1 ? 24 : 38);
   const fit = (width, height) => {
-    const v = Math.tan(FOV * Math.PI / 360);
+    const v = Math.tan(lens() * Math.PI / 360);
     return Math.max(height / 2 / v, width / 2 / (v * aspect));
   };
   /** A view is the point looked at, the distance to it, and the height above it. */
   const viewOf = (stop) => {
-    if (stop.kind === 'all') return { x: 0, y: total / 2 + 0.95, z: -1.5, away: fit(25.8, 19.5), up: 0.05, side: 0.1 };
+    if (stop.kind === 'all') return { x: 0, y: total / 2 - (aspect >= 1 ? 0.5 : 0), z: -1.5, away: fit(aspect >= 1 ? 25.8 : 23.4, 22.6), up: 0.05, side: 0.1 };
     if (stop.kind === 'era') {
       const room = rooms[stop.room];
       return { x: room.x, y: room.y + h / 2 + 0.05, z: -1.4, away: fit(w + 0.3, h + 0.9) + 0.6, up: 0.1, side: 0 };
@@ -258,7 +263,11 @@ export function houseVisit(layout) {
         view.x + Math.sin(side) * flat, view.y + Math.sin(up) * view.away, view.z + Math.cos(side) * flat,
       );
       camera.lookAt(view.x, view.y, view.z);
-      if (camera.fov !== FOV) { camera.fov = FOV; camera.updateProjectionMatrix(); }
+      const near = view.away * 0.2; // far away, a fixed one would make surfaces flicker
+      if (camera.fov !== lens() || camera.near !== near) {
+        Object.assign(camera, { fov: lens(), near });
+        camera.updateProjectionMatrix();
+      }
       return time < 1;
     },
   };
