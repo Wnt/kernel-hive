@@ -11,7 +11,7 @@ SCALED    front, seam, louvres and badges from Commons "SGI indy front.jpg" and 
           (part 9500900) from deskthority.net "Sgi granite 101.jpg", scaled by the 19.05 mm
           key pitch; IndyCam from Commons "IndyCam (1993).jpg".
 ESTIMATED monitor depths behind the bezel (axonometric drawing), stand depth, mouse size
-          and all relief. The museum's keyboard has Ctrl outside and Alt inside.
+          and all relief. Detail by detail: docs/lab/hq-sources/indy.md. The museum's keyboard has Ctrl outside and Alt inside.
 """
 
 import math

@@ -194,7 +194,7 @@ def holes(d, pts, rad, k, slot=False):
     """Contact openings: pale moulded rim below, black inside."""
     for x, y in pts:
         x, y, r = x * k, y * k, rad * k
-        d.ellipse((x - r * 1.35, y - r * 1.35, x + r * 1.35, y + r * 1.35), fill=(66, 66, 68, 255))
+        d.ellipse((x - r * 1.35, y - r * 1.35, x + r * 1.35, y + r * 1.35), fill=(104, 104, 106, 255))
         d.ellipse((x - r * 1.3, y - r * 1.45, x + r * 1.3, y + r * 1.1), fill=(34, 34, 36, 255))
         d.ellipse((x - r, y - r, x + r, y + r), fill=(4, 4, 5, 255))
         if slot:
@@ -225,9 +225,9 @@ def faces():
 
     def din(name, pins, key):
         k = 16 * up
-        im = art.Image.new("RGBA", (10 * k, 10 * k), (30, 30, 32, 0))
+        im = art.Image.new("RGBA", (10 * k, 10 * k), (42, 42, 45, 0))
         d = art.ImageDraw.Draw(im)
-        d.ellipse((0.4 * k, 0.4 * k, 9.6 * k, 9.6 * k), fill=(30, 30, 32, 255))
+        d.ellipse((0.4 * k, 0.4 * k, 9.6 * k, 9.6 * k), fill=(42, 42, 45, 255))
         for a in (90, 215, 325):  # guides in the shell
             x, y = 5 + 4.5 * math.cos(math.radians(a)), 5 + 4.5 * math.sin(math.radians(a))
             d.ellipse(((x - 0.75) * k, (y - 0.75) * k, (x + 0.75) * k, (y + 0.75) * k), fill=(168, 166, 158, 255))
@@ -268,7 +268,7 @@ def type_plate():
 
 def artwork(a):
     white = (236, 238, 238)
-    at = art.Atlas(2048, 1024)
+    at = art.Atlas(2048, 1536)
     out = {}
 
     def put(name, pic):

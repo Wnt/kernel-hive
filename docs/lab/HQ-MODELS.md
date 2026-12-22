@@ -49,6 +49,9 @@ Model the closed machine so that this can be added later:
 - Build a shell with a function that takes an inset, so the hollow is the same shape again:
   2.5 mm for plastic, 1.0 mm for sheet metal (`c64.shell(wall=...)`). Cut the hollow before
   ribs, posts and other small features; then the openings go through the wall by themselves.
+- A connector panel is sheet metal with real holes: thin sheet, a dark `fill_` plate 4 mm behind it,
+  and pictures of the mating faces (`sgi_art.faces`) in drawn shells. Keep a table of what each
+  detail is modelled from in `hq-sources/<machine>.md` and request the photos that are missing.
 - What only hides the emptiness (black back plates, cores) goes into a list of its own, named
   `fill_<what>`, and is left out of the open version.
 - Drives, cards and connector panels get functions of their own around their own origin.
@@ -165,6 +168,24 @@ Use the Blender kit. 3D Builds is useful for trying a shape, not for the finishe
 - Clouds on large flat covers, seen from behind at a low angle, came from a too strong roughness
   mottle (`art.grain`) and from AO sampling noise (`even_out`). Check that view on every machine.
 - `smart_project` can place islands outside the texture; pack them afterwards.
+
+- An open sheet (the monitor's grille) baked from its back side comes out black: check that
+  its faces look outward.
+- A cutter without a material leaves an empty slot that stops the bake; `geo.cut` now fills it.
+- A print that overlaps a hole hides the hole in the far version: keep the art's box clear of it.
+
+## Sun Ultra 20 (`ultra20`)
+
+For the Solaris 10 station; `ultra.py`, `ultra_art.py`. 49 919 triangles, 29 draws, 3.5 MB;
+far version 673 and the 2 of the screen. Nine look-and-fix rounds. A full build takes 35-60 s on the M5.
+
+- The monitor is the 24.1-inch X7197A (part 365-1423), one of the four displays Sun listed for
+  the machine. The 19-inch X7198A is 5:4 and would distort the station's 1280 x 800 picture.
+- The keyboard is the Type 7 with the UNIX layout (320-1367), the mouse its 371-0788, plugged
+  into the keyboard's hub. The Type 6 USB mouse was not supported on this machine.
+- Labels carry no serial numbers. Sources and estimates are in the docstring of `ultra.py`.
+- Photos show Sun's logo on the left side panel; one rendering has it on the right too, which
+  is not modelled.
 
 ## Next machines: sizes found
 

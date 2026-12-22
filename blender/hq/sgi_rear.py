@@ -14,7 +14,7 @@ from parts import mark, wide
 SLOPE = math.tan(math.radians(10))
 
 
-def dee(w, h, r=1.7, seg=3):
+def dee(w, h, r=1.7, seg=2):
     """D-sub outline about its centre, x/z, wide side up."""
     dx = (h - 2 * r) * SLOPE
     out = []
@@ -27,7 +27,7 @@ def dee(w, h, r=1.7, seg=3):
     return out
 
 
-def dsub(m, arts, x, y, z, size, face, out=5.4, nuts=7.0, sheet=True, gold=False):
+def dsub(m, arts, x, y, z, size, face, out=5.4, nuts=7.0, gold=False):
     """Female connector looking +Y: folded flange, drawn shell, insulator with its contacts,
     and hollow hexagonal standoffs `nuts` long."""
     w, h = size
@@ -39,18 +39,15 @@ def dsub(m, arts, x, y, z, size, face, out=5.4, nuts=7.0, sheet=True, gold=False
              at(0.9, y + out - 0.3), at(0.5, y + out), at(0.1, y + out), at(0, y + out - 0.8)]  # fmt: skip
     made = [geo.loft("shell", loops, m["steel"], False, True)]
     made.append(mark(m, arts, face, h, (x, y + out - 0.72, z), (-1, 0, 0)))
-    if sheet:
-        flange = geo.box("flange", (w + 13, 0.7, h + 2.6), (x, y + 0.2, z - h / 2 - 1.3), m["steel"], 0.3, 1)
-        made.append(flange)
     if nuts:
         for s in (-1, 1):
             c = (x + s * (w / 2 + 4.6), z)
-            made.append(geo.cylinder("nut", 2.4, y, y + nuts, "y", m["gold" if gold else "steel"], c, 6, 0.25))
+            made.append(geo.cylinder("nut", 2.4, y, y + nuts, "y", m["gold" if gold else "steel"], c, 6))
             made.append(geo.cylinder("bore", 1.25, y + nuts, y + nuts + 0.06, "y", m["dark"], c, 10))
     return made
 
 
-def ring(name, r1, r0, y0, y1, c, mat, n=22, depth=2.0):
+def ring(name, r1, r0, y0, y1, c, mat, n=16, depth=2.0):
     """Turned collar with a real bore."""
 
     def at(r, y):
@@ -64,13 +61,13 @@ def ring(name, r1, r0, y0, y1, c, mat, n=22, depth=2.0):
 
 def din(m, arts, x, y, z, face):
     return [
-        ring("din", 5.6, 4.7, y - 0.4, y + 1.3, (x, z), m["steel"], 24, 1.2),
+        ring("din", 5.6, 4.7, y - 0.4, y + 1.3, (x, z), m["steel"], 18, 1.2),
         mark(m, arts, face, 9.8, (x, y + 0.2, z), (-1, 0, 0)),
     ]
 
 
 def slot(w, h, x, y, z, r=1.2):
-    return geo.prism("s", geo.rrect(w, h, min(r, h * 0.49), 2, x, z), "y", y - 6, y + 4, None)
+    return geo.prism("s", geo.rrect(w, h, min(r, h * 0.49), 1 if h < 5 else 2, x, z), "y", y - 6, y + 4, None)
 
 
 def rear(m, arts, b, thin=False):
@@ -88,12 +85,12 @@ def rear(m, arts, b, thin=False):
     def slab(x0, x1, z0, z1, yy, mat, t=2.0, r=0.4):
         return geo.box("p", (abs(x1 - x0), t, z1 - z0), ((x0 + x1) / 2, yy - t / 2, z0), m[mat], r, 1)
 
-    def hole(px, py, rad, n=12):
+    def hole(px, py, rad, n=10):
         return geo.cylinder("s", rad, y - 6, y + 4, "y", None, (X(px, py), Z(py)), n)
 
     def screw(px, py, rad=2.9):
         c = (X(px, py), Z(py))
-        head = geo.cylinder("screw", rad, y + 0.8, y + 2.6, "y", m["steel"], c, 14, 0.7)
+        head = geo.cylinder("screw", rad, y + 0.8, y + 2.6, "y", m["steel"], c, 12, 0.7)
         cross = [
             geo.box("x", (*q,), (c[0], y + 2.62, c[1] - q[2] / 2), m["dark"], 0) for q in ((3, 0.1, 0.7), (0.7, 0.1, 3))
         ]
@@ -102,44 +99,53 @@ def rear(m, arts, b, thin=False):
     split = X(1646)
     dots = [(px, py) for px in (591, 647, 903, 958, 1014, 1070) for py in (1229, 1265)]
     dots += [(px, 1379) for px in (671, 719, 845, 893, 1010, 1116, 1276, 1323, 1370, 1481, 1527)]
-    cuts = [hole(px, py, 2.3) for px, py in dots if not (px == 647 and thin)]
+    cuts = [hole(px, py, 2.3) for px, py in dots if px != 647]
     cuts += [slot(4.6, 1.7, X(px, 1301), y, Z(1301), 0.8) for px in (158, 225, 292, 359, 427, 495)]
     jacks = (954, 1067)
     mouth = [(-6, -4.6), (-3.1, -4.6), (-3.1, -6.6), (3.1, -6.6), (3.1, -4.6), (6, -4.6), (6, 4.2), (-6, 4.2)]
-    plate = slab(194.5, split + 0.5, 3.5, 67.4, y + 0.4, "zinc", 1.2 if thin else 5, 0 if thin else 0.4)
-    geo.cut(plate, cuts, m["zinc" if thin else "dark"])
-    if thin:  # clearances for the parts that lift out
-        gaps = [
-            (370, 1248, 51.5, 11.5),
-            (772, 1257, 42, 12.6),
-            (777, 1336, 36, 11.5),
-            (1430, 1258, 52, 11.6),
-            (1430, 1340, 50, 9.8),
-        ]
-        gaps += [(px, 1330, 16, 13.6) for px in jacks]
-        rounds = [
-            (176, 1244, 6),
-            (626, 1322, 6),
-            (546, 1330, 5),
-            *((px, 1336, 4.2) for px in (197, 265, 331, 400, 467)),
-        ]
-        rounds += [(px, py, 6) for px in (1160, 1237) for py in (1266, 1326)]
-        for px, py, w, h in gaps:
-            geo.cut(plate, [slot(w, h, X(px, py), y, Z(py), 1)], m["zinc"])
-        for q in rounds:
-            geo.cut(plate, [hole(*q, 18)], m["zinc"])
+    plate = slab(194.5, split + 0.5, 3.5, 67.4, y + 0.4, "zinc", 1.2, 0)
+    geo.cut(plate, cuts, m["zinc"])
+    # clearances for the connectors
+    gaps = [
+        (370, 1248, 41.6, 11.8),
+        (772, 1257, 41, 11),
+        (777, 1336, 27.8, 11.6),
+        (1430, 1258, 41.6, 11.8),
+        (1430, 1340, 43.4, 9.8),
+    ]
+    gaps += [(px, 1330, 15.6, 13.2) for px in jacks]
+    for px, py, hw in ((370, 1248, 23.6), (777, 1336, 16.7), (1430, 1258, 23.6)):
+        geo.cut(
+            plate,
+            [geo.cylinder("s", 2.3, y - 6, y + 4, "y", None, (X(px, py) + s * hw, Z(py)), 8) for s in (-1, 1)],
+            m["zinc"],
+        )
+    rounds = [
+        (176, 1244, 6),
+        (626, 1322, 6),
+        (546, 1330, 5),
+        *((px, 1336, 4.2) for px in (197, 265, 331, 400, 467)),
+    ]
+    rounds += [(px, py, 6) for px in (1160, 1237) for py in (1266, 1326)]
+    for px, py, w, h in gaps:
+        geo.cut(plate, [slot(w, h, X(px, py), y, Z(py), 1)], m["zinc"])
+    for q in rounds:
+        geo.cut(plate, [hole(*q, 18)], m["zinc"])
     p.append(plate)
     # power supply: punched grille and C14 inlet
     case = slab(split - 0.5, -194.5, 3.5, 67.4, y + 0.4, "zinc", 3)
     vents = []
     for j, py in enumerate((1234, 1263, 1293, 1325, 1353, 1383)):
-        for i, px in enumerate((1682, 1748, 1829, 1909, 1990, 2072, 2153)):
+        for i, px in enumerate((1682, 1748, 1829, 1909, 1990, 2072, 2148)):
             if j < 1 or i > 1:
                 vents.append(slot(6.4 if i == 0 else 12.8, 3.9, X(px, py), y, Z(py)))
     geo.cut(case, vents, m["zinc"])
     ps.append(case)
-    ps.append(geo.box("in", (97, 1, 56), ((split - 194.5) / 2, y - 9, 6), m["dark"], 0))
+    ps.append(geo.box("in", (97, 1, 56), ((split - 194.5) / 2, y - (12 if thin else 3.6), 6), m["dark"], 0))
+    if not thin:
+        p.append(geo.box("fill_dark", (388.6, 1, 63), (0, y - 3.9, 3.6), m["dark"], 0))
     cx, cz = X(1716, 1339), Z(1339)
+    geo.cut(case, [geo.box("s", (20, 12, 25), (cx, y, cz - 12.5), None, 0)], m["zinc"])
     body = geo.prism("inlet", geo.rrect(22.8, 28, 1.6, 3, cx, cz), "y", y - 6, y + 2.2, m["black"], 0.6, 2)
     keyed = [(-8.6, -9.8), (8.6, -9.8), (8.6, 6), (5, 10.2), (-5, 10.2), (-8.6, 6)]
     geo.cut(body, [geo.prism("s", [(cx + a, cz + c) for a, c in keyed], "y", y - 5, y + 6, None)], m["black"])
@@ -162,19 +168,19 @@ def rear(m, arts, b, thin=False):
     vx, vz = X(370), Z(1248)
     gf += dsub(m, arts, vx, y, vz, (38, 8.3), "f_13w3", 6.2, 9)
     for k in (-14.6, 8.6, 14.6):  # coaxial contacts, first one on the photo's left
-        gf.append(ring("coax", 2.6, 1.7, y + 5.3, y + 5.8, (vx - k, vz), m["gold"], 14, 0.4))
+        gf.append(ring("coax", 2.6, 1.7, y + 5.3, y + 5.8, (vx - k, vz), m["gold"], 12, 0.4))
         gf.append(geo.cylinder("core", 0.75, y + 5.3, y + 6, "y", m["gold"], (vx - k, vz), 8))
     # main board, upper row
     bd.append(geo.box("yoke", (42, 1.4, 11.8), (X(771, 1255), y + 0.5, Z(1257) - 5.9), m["steel"], 0.4, 1))
-    bd += dsub(m, arts, X(774), y + 0.8, Z(1259), (24.2, 8.3), "f_d15", 6.4, 0, sheet=False)
+    bd += dsub(m, arts, X(774), y + 0.8, Z(1259), (24.2, 8.3), "f_d15", 6.4, 0)
     for s in (-1, 1):
-        bd.append(geo.cylinder("lock", 2.5, y + 1, y + 2.2, "y", m["steel"], (X(774) + s * 17, Z(1257)), 14, 0.4))
+        bd.append(geo.cylinder("lock", 2.5, y + 1, y + 2.2, "y", m["steel"], (X(774) + s * 17, Z(1257)), 14))
         bd.append(geo.box("cut", (4, 0.1, 0.8), (X(774) + s * 17, y + 2.22, Z(1257) - 0.4), m["dark"], 0))
     # lower row
     for px in (197, 265, 331, 400, 467):
         c = (X(px, 1336), Z(1336))
-        bd.append(ring("jack", 3.7, 1.75, y - 0.4, y + 2.2, c, m["steel"], 18, 1.4))
-        bd.append(geo.cylinder("bore", 1.75, y + 0.7, y + 0.85, "y", m["dark"], c, 14))
+        bd.append(ring("jack", 3.7, 1.75, y - 0.4, y + 2.2, c, m["steel"], 12, 1.4))
+        bd.append(geo.cylinder("bore", 1.75, y + 0.7, y + 0.85, "y", m["dark"], c, 12))
     c = (X(546, 1330), Z(1330))
     bd.append(ring("rca", 4.5, 3.6, y - 0.4, y + 9, c, m["steel"], 22, 1.2))
     bd.append(ring("ins", 3.55, 1.6, y + 6, y + 8.4, c, m["yellow"], 20, 1.0))
@@ -202,8 +208,10 @@ def rear(m, arts, b, thin=False):
     for s in (-1, 1):
         p.append(geo.box("ear", (4.4, 4.6, 7), (lx + s * 13.4, y + 1.6, lz + 3.4), m["black"], 0.9, 2))
     p.append(geo.box("bar", (33, 5, 2.6), (lx, y + 1.4, lz + 9), m["black"], 0.7, 2))
-    p.append(ring("eye", 8, 4.6, y + 0.6, y + 4.2, (X(1227, 1160), Z(1166)), m["steel"], 26, 3.4))
-    p.append(geo.cylinder("eyeback", 4.6, y + 0.5, y + 0.86, "y", m["dark"], (X(1227, 1160), Z(1166)), 20))
+    eye = geo.move(
+        ring("eye", 8, 4.6, -1.6, 1.6, (0, 0), m["steel"], 24, 3.2), (X(1227, 1160), y + 3.4, Z(1164)), (34, 0, 0)
+    )
+    p.append(eye)
     lf, q = (-1, 0, 0), y + 0.46
 
     def pic(name, px, py, h):
@@ -227,7 +235,7 @@ def rear(m, arts, b, thin=False):
 
 def sleeve(m, x, y, z, r, length, ribs=5):
     """Tapered, ribbed strain relief."""
-    loops, n = [], 10
+    loops, n = [], 8
     for i in range(ribs * 2 + 1):
         t = i / (ribs * 2)
         rad = r * (1 - 0.38 * t) - (0.55 if i % 2 else 0)
@@ -258,8 +266,8 @@ def video_plug(m, at, w=46.0, h=15.0):
     out = [geo.loft("hood", hood, m["cable"]), sleeve(m, x, y + 36, z, 6.4, 18)]
     for s in (-1, 1):
         c = (x + s * (w / 2 - 4.6), z)
-        out.append(geo.cylinder("stem", 1.5, y - 1, y + 21, "y", m["steel"], c, 8))
-        out.append(geo.cylinder("thumb", 3.4, y + 21, y + 30, "y", m["cable"], c, 12, 0.6))
+        out.append(geo.cylinder("stem", 1.5, y - 1, y + 21, "y", m["cable"], c, 8))
+        out.append(geo.cylinder("thumb", 3.4, y + 21, y + 30, "y", m["cable"], c, 10))
     for i in range(3):  # finger ridges on top and below
         out.append(geo.box("grip", (w - 18, 1.4, h + 0.9), (x, y + 6 + i * 4, z - h / 2 - 0.45), m["cable"], 0.4, 1))
     return out
@@ -268,12 +276,12 @@ def video_plug(m, at, w=46.0, h=15.0):
 def din_plug(m, at):
     """Moulded mini-DIN plug, flat on top; the cable leaves it at y + 34."""
     x, y, z = at
-    pts = [(6.1 * math.cos(q * math.pi / 8), 6.1 * math.sin(q * math.pi / 8)) for q in range(16)]
+    pts = [(6.1 * math.cos(q * math.pi / 6), 6.1 * math.sin(q * math.pi / 6)) for q in range(12)]
     pts = [(x + a, z + min(c, 5.2)) for a, c in pts]
     body = geo.prism("dinplug", pts, "y", y + 1.6, y + 20, m["cable"], 0.8, 2)
     out = [
         body,
-        geo.cylinder("skirt", 4.5, y - 1, y + 2, "y", m["steel"], (x, z), 14),
+        geo.cylinder("skirt", 4.5, y - 1, y + 2, "y", m["cable"], (x, z), 14),
         sleeve(m, x, y + 19.6, z, 3.9, 14, 4),
     ]
     for i in range(3):

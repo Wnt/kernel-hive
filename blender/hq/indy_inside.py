@@ -451,7 +451,7 @@ def scsi(m, arts):
 # name: Finnish, English, one sentence, moves (step, (x, y, z) in mm)
 INFO = {
     "panel_lid": ("Muovikuori", "Plastic cover", "Yksi kuori ilman ruuveja: takana oleva salpa vapauttaa sen.",
-                  [(1, (0, -46, 0)), (2, (0, 0, 400)), (2, (0, 190, 0))]),
+                  [(1, (0, -46, 0)), (2, (0, 0, 330)), (2, (0, 190, 0))]),
     "drive_cage_top": ("Ylempi levykehikko", "Upper drive bracket", "Tyhjänäkin mukana, koska se tukee kannen päällä seisovaa näyttöä.",
                        [(3, (-6, 0, 0)), (3, (0, 0, 150)), (3, (190, 0, 0))]),
     "cable_scsi": ("SCSI-kaapeli", "SCSI cable", "Lattakaapeli, sen päätevastus ja levyn virtajohto.", [(4, (0, 0, 130)), (4, (70, -210, 0))]),
@@ -459,10 +459,9 @@ INFO = {
     "drive_cage": ("Alempi levykehikko", "Lower drive bracket", None, [(6, (-6, 0, 0)), (6, (0, 0, 70)), (6, (196, -30, -48))]),
     "card_cpu": ("Suoritinkortti", "CPU module", "MIPS-suoritin nastajäähdyttimen alla, irtoaa kahdella ruuvilla.",
                  [(7, (0, 0, 110)), (7, (-20, -205, 0))]),
-    **{f"ram_{i}": ("Muistikampa", "Memory module", "Kahdeksan 72-nastaista kampaa, neljän ryhmissä.",
-                    [(8, (0, 0, 120)), (8, (-9 * (4.5 - i), 0, 0))]) for i in range(1, 9)},
+    "ram": ("Muistikammat", "Memory modules", "Kahdeksan 72-nastaista kampaa, neljän ryhmissä.", [(8, (0, 0, 120))]),
     "card_graphics": ("Näytönohjain", "Graphics board", "Newport-kortti, jonka REX3-piiri on mustan jäähdyttimen alla.",
-                      [(9, (0, 0, 190)), (9, (60, 40, 0))]),
+                      [(9, (0, -16, 0)), (9, (0, 0, 165)), (9, (60, 36, 0))]),
     "psu": ("Virtalähde", "Power supply", "Sonyn 171 W:n virtalähde, jossa ovat myös etupaneelin painikkeet.",
             [(10, (0, -7, 0)), (10, (0, 0, 80)), (10, (-150, 0, -40))]),
     "mainboard": ("Emolevy", "Main board", "Ohjainpiiri MC, videopiiri VINO, äänipiiri HAL2 ja kaikki takaliittimet näyttöä lukuun ottamatta.",
@@ -488,8 +487,7 @@ def parts(a, arts):
         "drive_cage_top": bracket(m, 35.5, 29, True),
         "cable_scsi": scsi(m, arts),
     }
-    for i in range(1, 9):
-        out[f"ram_{i}"] = simm(m, arts, i)
+    out["ram"] = [q for i in range(1, 9) for q in simm(m, arts, i)]
     return out
 
 
@@ -530,7 +528,7 @@ def indy_open(a, arts):
     made = []
     for name, objs in parts(a, arts).items():
         fi, en, note, moves = INFO[name]
-        size = 2048 if name in BIG else 256 if name.startswith("ram") else 1024
+        size = 2048 if name in BIG else 512 if name == "ram" else 1024
         made.append(Part(name, fi, en, objs, motions(moves), ao=(size, size), note=note or ""))
     return {"parts": made, "steps": STEPS, "at": (-60, 95, 0),
             "replaces": ["system", "monitor", "keyboard", "mouse", "cables"]}  # fmt: skip

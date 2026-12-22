@@ -1,0 +1,43 @@
+{
+ "name": "HP Visualize B160L",
+ "screen": "spa/public/posters/hpuxvue/desktop.webp",
+ "views": {
+  "yleis": [
+   [
+    0.45,
+    0.85,
+    1.6
+   ],
+   [
+    0,
+    0.2,
+    0
+   ]
+  ],
+  "takamatala": [
+   [
+    -0.7,
+    0.55,
+    -1.1
+   ],
+   [
+    0,
+    0.12,
+    -0.1
+   ]
+  ],
+  "edesta": [
+   [
+    0,
+    0.3,
+    2.2
+   ],
+   [
+    0,
+    0.22,
+    0
+   ],
+   22
+  ]
+ }
+}

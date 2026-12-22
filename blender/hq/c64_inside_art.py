@@ -5,7 +5,7 @@ import random
 import art
 import bits
 import c64_inside as lay
-from c64_art import chicken, face
+from c64_art import face
 
 SCALE = 3072 / (lay.BW[1] - lay.BW[0])
 PPM = 9.0
