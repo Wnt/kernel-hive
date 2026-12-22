@@ -128,7 +128,8 @@ draws its artwork:
 - The board itself is a picture drawn in the art stage in the pixel frame of a straight photo
   from above, from the same table of places that positions the parts.
 - Target: under 120 000 triangles and 80 draws, 4 MB with WebP (6 MB is refused). Pack with `view/pack.mjs`, which leaves
-  positions alone: ordinary quantising rescales the nodes and breaks the motions.
+  positions alone: ordinary quantising rescales the nodes and breaks the motions. It also leaves out texture coordinates
+  that no material reads; `--trim` does only that to a file that is packed already.
 - Mark inner sizes MEASURED, SCALED or ESTIMATED like the outer ones, and say in the docstring
   which photos show the inside. B160L: Commons 19, 21, 85 and 90.
 
