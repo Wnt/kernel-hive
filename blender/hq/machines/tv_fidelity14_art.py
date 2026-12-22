@@ -11,7 +11,7 @@ import art
 
 SYS = "/System/Library/Fonts/"
 # plain small parts of the set; names start with tv so that they do not meet the machine's own
-SWATCH = {"tvvoid": "#060606", "tvblack": "#101012", "tvsoft": "#161617", "tvpanel": "#120a0d", "tvred": "#e8203c", "tvcloth": "#2a2620", "tvnickel": "#b7b6b1",
+SWATCH = {"tvvoid": "#060606", "tvblack": "#101012", "tvsoft": "#161617", "tvpanel": "#120a0d", "tvred": "#e8203c", "tvcloth": "#2a2620",
           "tvscrew": "#6d6c6a", "tvlead": "#1d1d1f", "tvtan": "#8a4a30", "tvrubber": "#101011"}  # fmt: skip
 CREAM, WHITE = (216, 212, 196), (232, 232, 228)
 PPM = 18.0

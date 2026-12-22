@@ -14,6 +14,6 @@ await p.goto(`http://127.0.0.1:${srv.address().port}/`);await p.waitForFunction(
 await p.evaluate((u,k)=>lataa(u,k),`/ulos/${id}.${file}.glb`,N.screen&&'/repo/'+N.screen);
 if(file==='case')await p.evaluate(k=>avaa(k),ver==='auki'?1:0);
 for(const n of want==='kaikki'?Object.keys(N.views):want.split(',')){if(!N.views[n]){console.log('no view',n);continue}
- const [pos,at,fov=29,w=1500,h=1100,hide=[]]=N.views[n];await p.evaluate((...a)=>ota(...a),pos,at,fov,w,h,hide);
+ const [pos,at,fov=29,w=1500,h=1100,hide=[],roll=0]=N.views[n];await p.evaluate((...a)=>ota(...a),pos,at,fov,w,h,hide,roll);
  const d=await p.evaluate(()=>c.toDataURL('image/jpeg',.92));fs.writeFileSync(`${out}-${n}${ver==='near'?'':'-'+ver}.jpg`,Buffer.from(d.split(',')[1],'base64'));await showPicture(browser,`${id} ${n} ${ver}`,d)}}
 finally{await done();srv.close()}

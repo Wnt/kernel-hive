@@ -72,6 +72,8 @@ def material(name, color, rough=0.6, metal=0.0, tex=None, grain=None, normal=0.3
         px = image(speck).pixels[:]
         mean = sum(px[0::4097]) / len(px[0::4097])
     m["flat"] = [c * mean for c in srgb(color)[:3]]
+    if tex and not blend:
+        m["sheet_tex"], m["sheet_flat"] = tex, m["flat"]  # tint_ground reads the sheet, unless the machine sets "flat"
 
     def node(kind, **kw):
         n = nt.nodes.new(kind)
@@ -154,6 +156,63 @@ def tris(ob):
     return len(ob.data.loop_triangles)
 
 
+def _part_overlaps(ob, size=2048):
+    """Smart-project lays parallel faces of one connected part (a step, the floor of a recess) over each other, and each then
+    wears the other's shade as a dark stripe. Gives such faces an island of their own; returns how many there were."""
+    import numpy as np
+
+    me = ob.data
+    me.calc_loop_triangles()
+    lay = me.uv_layers["ao"]
+    uv = np.zeros(len(me.loops) * 2, "f4")
+    lay.data.foreach_get("uv", uv)
+    uv = uv.reshape(-1, 2)
+    px = uv * size
+    own = np.full((size, size), -1, "i4")
+    clash = {}
+    for t in me.loop_triangles:
+        p = px[list(t.loops)]
+        lo, hi = np.floor(p.min(0)).astype(int).clip(0, size - 1), np.ceil(p.max(0)).astype(int).clip(1, size)
+        if (hi <= lo).any():
+            continue
+        x, y = np.meshgrid(np.arange(lo[0], hi[0]) + 0.5, np.arange(lo[1], hi[1]) + 0.5)
+        side = [(x - q[0]) * (r[1] - q[1]) - (r[0] - q[0]) * (y - q[1]) for r, q in ((p[0], p[1]), (p[1], p[2]), (p[2], p[0]))]
+        eps = 0.3 * max(1.0, float(np.ptp(p, 0).max()))
+        inside = np.logical_and.reduce([s > eps for s in side]) | np.logical_and.reduce([s < -eps for s in side])
+        cell = own[lo[1] : hi[1], lo[0] : hi[0]]
+        for k in cell[inside & (cell >= 0) & (cell != t.polygon_index)]:
+            pair = (int(k), t.polygon_index)
+            clash[pair] = clash.get(pair, 0) + 1
+        cell[inside] = t.polygon_index
+    move = set()  # the smaller of each pair moves
+    for (a, b), n in sorted(clash.items(), key=lambda q: -q[1]):
+        if n >= 6 and a not in move and b not in move:
+            move.add(min(a, b, key=lambda i: me.polygons[i].area))
+    if not move:
+        return 0
+    edges = {}
+    for i in move:
+        for e in me.polygons[i].edge_keys:
+            edges.setdefault(e, []).append(i)
+    seen, k = set(), 0
+    for i in sorted(move):  # neighbours in one plane stay together
+        if i in seen:
+            continue
+        k += 1
+        todo, n0 = [i], me.polygons[i].normal
+        seen.add(i)
+        while todo:
+            p = me.polygons[todo.pop()]
+            for li in p.loop_indices:
+                lay.data[li].uv.x += 2 * k
+            for j in (j for e in p.edge_keys for j in edges[e]):
+                if j not in seen and me.polygons[j].normal.dot(n0) > 0.99:
+                    seen.add(j)
+                    todo.append(j)
+    print(f"[hq] {ob.name}: {len(move)} overlapping faces moved apart in the shade map", flush=True)
+    return len(move)
+
+
 def ao_unwrap(ob, margin=0.004, planar=()):
     """Smart-project UVs for the AO map. Faces whose material is in `planar` (keycaps:
     thousands of slivers) take a straight-down projection in the upper two thirds."""
@@ -168,6 +227,11 @@ def ao_unwrap(ob, margin=0.004, planar=()):
     bpy.ops.uv.select_all(action="SELECT")
     bpy.ops.uv.pack_islands(margin=margin)  # smart_project alone spills over the edge
     bpy.ops.object.mode_set(mode="OBJECT")
+    if _part_overlaps(ob):
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.uv.select_all(action="SELECT")
+        bpy.ops.uv.pack_islands(margin=margin)
+        bpy.ops.object.mode_set(mode="OBJECT")
     if not planar:
         return
     lay = me.uv_layers["ao"].data
@@ -255,8 +319,39 @@ def even_out(b, r=4, step=0.055):
     return out
 
 
-def bake_ao(ob, path, size=(1024, 1024), samples=40, distance=90.0):
-    """Contact and cavity darkening for one part, everything else in the scene occludes."""
+def _bake_underside(ob, floor, under):
+    """Bake again, without the desk, what lies on it face down: a machine lifted for a look has light under it."""
+    import bmesh
+
+    def piece(low):
+        o = ob.copy()
+        o.data = ob.data.copy()
+        bpy.context.collection.objects.link(o)
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        turn = o.matrix_world.to_3x3()
+        gone = [f for f in bm.faces if ((turn @ f.normal).z < -0.6 and (o.matrix_world @ f.calc_center_median()).z < under) != low]
+        bmesh.ops.delete(bm, geom=gone, context="FACES")
+        bm.to_mesh(o.data)
+        bm.free()
+        return o
+
+    low, rest = piece(True), piece(False)  # the rest still shades it
+    ob.hide_render = floor.hide_render = True
+    if low.data.polygons:
+        bpy.ops.object.select_all(action="DESELECT")
+        low.select_set(True)
+        bpy.context.view_layer.objects.active = low
+        bpy.ops.object.bake(type="AO", margin=3, uv_layer="ao", use_clear=False)
+    ob.hide_render = floor.hide_render = False
+    for o in (low, rest):
+        me = o.data
+        bpy.data.objects.remove(o)
+        bpy.data.meshes.remove(me)
+
+
+def bake_ao(ob, path, size=(1024, 1024), samples=40, distance=90.0, floor=None, under=40):
+    """Contact and cavity darkening for one part, everything else in the scene occludes; `floor` is the desk it stands on, `under` how high (mm) its underside reaches."""
     sc = bpy.context.scene
     if not sc.world:
         sc.world = bpy.data.worlds.new("w")
@@ -271,6 +366,8 @@ def bake_ao(ob, path, size=(1024, 1024), samples=40, distance=90.0):
     ob.select_set(True)
     bpy.context.view_layer.objects.active = ob
     bpy.ops.object.bake(type="AO", margin=6, uv_layer="ao")
+    if floor:
+        _bake_underside(ob, floor, under)
     undo()
     show()
     soften(img, *size)
@@ -328,10 +425,33 @@ def export(obs, path, extras=None):
     )  # fmt: skip
 
 
+def _paint_at(ob, face, at, m, sheets):
+    """Colour of an opaque material at a world point of a face: read from its printed sheet or swatches, else its "flat"."""
+    import numpy as np
+    from mathutils.interpolate import poly_3d_calc
+
+    lay = ob.data.uv_layers.get("art")
+    if not m.get("sheet_tex") or not lay or list(m["flat"]) != list(m["sheet_flat"]):
+        return m["flat"]
+    if m["sheet_tex"] not in sheets:
+        sheets[m["sheet_tex"]] = pixels(image(m["sheet_tex"], False))[..., :3]
+    px = sheets[m["sheet_tex"]]
+    w = poly_3d_calc([ob.data.vertices[v].co for v in face.vertices], ob.matrix_world.inverted() @ at)
+    u = sum(k * lay.data[li].uv.x for k, li in zip(w, face.loop_indices, strict=True))
+    v = sum(k * lay.data[li].uv.y for k, li in zip(w, face.loop_indices, strict=True))
+    y, x = int(v * px.shape[0]), int(u * px.shape[1])
+    if not (0 <= y < px.shape[0] and 0 <= x < px.shape[1]):
+        return m["flat"]
+    c = np.median(px[max(0, y - 2) : y + 3, max(0, x - 2) : x + 3].reshape(-1, 3), 0)
+    c = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    return [float(a * b) for a, b in zip(c, m["flat"], strict=True)]
+
+
 def tint_ground(obs, ground):
     """Corner colour "ground" on every print: the paint found just behind it."""
     bpy.context.view_layer.update()
     sc, dg = bpy.context.scene, bpy.context.evaluated_depsgraph_get()
+    sheets = {}
     for ob in obs:
         me = ob.data
         blend = {i for i, m in enumerate(me.materials) if m.blend_method == "BLEND"}
@@ -346,9 +466,10 @@ def tint_ground(obs, ground):
                 ok, at, _n, i, hit, _m = sc.ray_cast(dg, at - n * 0.02, -n, distance=12)
                 if not ok:
                     break
-                m = hit.data.materials[hit.data.polygons[i].material_index]
+                face = hit.data.polygons[i]
+                m = hit.data.materials[face.material_index]
                 if m.blend_method != "BLEND":
-                    tint = m["flat"]
+                    tint = _paint_at(hit, face, at, m, sheets)
                     break
             for li in f.loop_indices:
                 col.data[li].color = (*tint, 1)
@@ -429,7 +550,7 @@ def bake_far(highs, far, art_dir, size=1024):
         far.select_set(True)
         bpy.context.view_layer.objects.active = far
         kw = {"pass_filter": {"COLOR"}} if kind == "DIFFUSE" else {}
-        bpy.ops.object.bake(type=kind, margin=4, uv_layer="ao", **kw)
+        bpy.ops.object.bake(type=kind, margin=4, uv_layer="ao", **kw)  # hidden prints would bake black here
         undo()
         img.filepath_raw = str(Path(art_dir) / f"far_{kind}.png")
         img.file_format = "PNG"

@@ -128,21 +128,17 @@ def build(a, arts):
         out.append(geo.tube("f", [(-116, 474, 25), (-112, 508, -4), (-82, 556, -9), (-20, 584, -9), (40, 610, -9), (98, 563, -9), (40, 515, -9), (-18, 555, -9), (40, 611, -3), (-40, 612, 4)], 3.6, mat, 5, 2))
         return case.desk(out)
 
-    # build.py finds the border of the tube in `groups` (near and far); only the case that opens has it on its panel
-    opens = "--case" in sys.argv
-    if opens:
-        geo.one_surface([glass, edge])
     turn = {"pivot": HINGE, "axis": (1, 0, 0), "deg": -OPEN, "order": 1}
     r = math.radians(OPEN)
     kit = {
-        "groups": {"system": system, "deck": [], "monitor": [] if opens else [edge], "cables": cables},
-        "glass": glass, "ground": paint(m["paint"]), "far": far, "noao": ("cables",),
+        "groups": {"system": system, "deck": [], "monitor": [], "cables": cables},
+        "glass": glass, "ground": paint(m["paint"]), "far": far, "far_cables": True, "noao": ("cables",),
         "ao_size": {"system": (2048, 2048), "deck": (1024, 1024), "monitor": (1024, 1024)},
         "planar": {"deck": ("key",)},
         "panels": {
             "panel_cover": {"of": "system", "parts": lid, **turn},
             "panel_deck": {"of": "deck", "parts": deck, **turn},
-            "panel_monitor": {"of": "monitor", "parts": [*mon, edge] if opens else mon, **turn},
+            "panel_monitor": {"of": "monitor", "parts": [*mon, edge], **turn},
             "panel_monback": {"of": "monitor", "parts": back, **turn, "move": (0, 140 * math.cos(r), -140 * math.sin(r))},
         },
         "bays": {
@@ -151,7 +147,7 @@ def build(a, arts):
             "monitor": ((-100, 255 + case.Y0, 186 + case.FEET), (100, 425 + case.Y0, 335 + case.FEET)),
         },
     }  # fmt: skip
-    if opens:  # the picture belongs to a panel too: let it ride with the monitor
+    if "--case" in sys.argv:  # the picture belongs to a panel too: let it ride with the monitor
         glass.data.transform(Matrix.Translation(-Vector(HINGE)))
         glass.location = HINGE
         glass["group"], glass["order"], glass["deg"] = "monitor", 1, float(-OPEN)

@@ -142,6 +142,15 @@ def bevel(ob, r, seg=3, angle=30):
     shade(ob)
 
 
+def open_edges(ob):
+    """How many edges of the mesh do not have a face on both sides."""
+    n = {}
+    for p in ob.data.polygons:
+        for e in p.edge_keys:
+            n[e] = n.get(e, 0) + 1
+    return sum(v == 1 for v in n.values())
+
+
 def cut(ob, cutters, inner=None):
     """Boolean-subtract cutters (consumed). `inner` is the material of the cavity.
     Cutters must not touch each other: call once per cutter when they do."""
@@ -158,10 +167,15 @@ def cut(ob, cutters, inner=None):
         slot = ob.data.materials.find(inner.name)
         for p in tool.data.polygons:
             p.material_index = slot
+    whole = not open_edges(ob) and not open_edges(tool)
     m = ob.modifiers.new("c", "BOOLEAN")
     m.object, m.operation, m.solver = tool, "DIFFERENCE", "EXACT"
     apply_mods(ob)
     bpy.data.objects.remove(tool)
+    if whole and (n := open_edges(ob)) > 20:  # a few are harmless; many: slivers fell out: often cured by making all the slots in one cut
+        print(f"[hq] WARNING: cut() left {n} open edges in '{ob.name}'", flush=True)
+    if not ob.data.polygons:  # an open or self-crossing shell can vanish without a word
+        raise ValueError(f"cut() left nothing of '{ob.name}': is it, or its cutter, an open or self-crossing shell?")
     shade(ob)
 
 
@@ -291,6 +305,32 @@ def face(name, pts, normal, mat):
     bpy.context.collection.objects.link(ob)
     me.materials.append(mat)
     return ob
+
+
+def ell(w, h, notch, r, seg=5):
+    """L outline, CCW and rounded: a w x h box round the origin without `notch` = (width, height, corner), the corner one of
+    "bl" "br" "tl" "tr". Every ring of one shape may take the same notch: an L that shrinks evenly keeps it."""
+    nw, nh, corner = notch
+    x, y = w / 2, h / 2
+    box = {"br": (x, -y), "tr": (x, y), "tl": (-x, y), "bl": (-x, -y)}
+    pts = []
+    for k, (cx, cy) in box.items():
+        if k != corner:
+            pts.append((cx, cy))
+            continue
+        ix, iy = cx - math.copysign(nw, cx), cy - math.copysign(nh, cy)
+        step = [(ix, cy), (ix, iy), (cx, iy)]
+        pts += step if k in ("br", "tl") else step[::-1]
+    out = []
+    for i, p in enumerate(pts):
+        a, b = pts[i - 1], pts[(i + 1) % len(pts)]
+        la, lb = math.dist(a, p), math.dist(p, b)
+        a, b = ((p[0] - a[0]) / la, (p[1] - a[1]) / la), ((b[0] - p[0]) / lb, (b[1] - p[1]) / lb)
+        q = max(0.01, min(r, la / 2, lb / 2))
+        for j in range(seg + 1):
+            s, c = q * (1 - math.sin(math.pi / 2 * j / seg)), q * (1 - math.cos(math.pi / 2 * j / seg))
+            out.append((p[0] - a[0] * s + b[0] * c, p[1] - a[1] * s + b[1] * c))
+    return out
 
 
 def rrect_n(w, h, r, seg=4, n=8, cx=0.0, cy=0.0):

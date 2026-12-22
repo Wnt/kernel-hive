@@ -33,9 +33,9 @@ def build(a, arts):
     dark = m["void"]
     core = [geo.box("fill_core", (426, 234, 282), (0, 217, 17), dark, 0),
             geo.box("fill_front", (404, 26, 173), (0, 86, 17), dark, 0)]
-    prof = [(62, 300), (62, 359.5), (330, 321), (347, 311), (352, 300)]  # up under the slots
+    prof = [(62, 300), (62, 359.5), (330, 324), (344, 311), (349, 300)]  # up under the slots
     core.append(geo.prism("fill_roof", prof, "x", 95, 213, dark))
-    core.append(geo.prism("fill_roof", [(236, 300), (236, 328), (330, 314), (347, 311), (352, 300)], "x", -213, 95, dark))
+    core.append(geo.prism("fill_roof", [(236, 300), (236, 328), (330, 320), (344, 311), (349, 300)], "x", -213, 95, dark))
     # close behind the rear slots and the door gap, so that the far bake reaches them
     core.append(geo.box("fill_slots", (308, 14, 72), (-59, 341, 230), dark, 0))
     core.append(geo.box("fill_gap", (112, 9, 272), (148, 336, 22), dark, 0))
@@ -55,11 +55,11 @@ def build(a, arts):
         def body(prof):
             return vt100_case.across("f", prof, c)
 
-        term = body([(0, 110), (31, 345), (37, 361), (62, 365), (335, 326), (354, 316), (360, 298), (360, 110)])
+        term = body([(0, 116.5), (36, 348), (41, 361), (66, 366), (331, 330.5), (350, 320), (355.6, 301), (360, 116.5)])
         rec = [[geo.Vector((x, y, z)) for x, z in geo.rrect(w, h, 10, 1, vt100_case.CX, cv)]
-               for w, h, y, cv in ((279, 188, -4, 137), (267, 178, 0, 135.7), (247, 153, 36, 121), (247, 153, 52, 121))]  # fmt: skip
+               for w, h, y, cv in ((279, 188, -4, 130.5), (267, 178, 0, 129.2), (247, 153, 36, 114.5), (247, 153, 52, 114.5))]  # fmt: skip
         geo.cut(term, [vt100_case.lean(geo.loft("s", rec, None))], c)
-        base = body([(0, 110), (0, 97), (8, 90), (43, 84), (54, 74), (60, 20), (72, 12), (336, 12), (352, 24), (360, 110)])
+        base = body([(0, 116.5), (0, 104), (8, 96.5), (39, 91.5), (49.5, 80), (54, 20), (66, 12), (337, 12), (353, 24), (360, 116.5)])
         kbd = vt100_keys.flank("f", [(0, 32), (3, 43), (12, 50), (184, 88), (198, 82), (203, 70), (203, 28), (190, 12), (18, 12), (4, 20)], c)
         u, mid = vt100_keys.U, vt100_keys.MID
         rows = [vt100_keys.lay(geo.box("f", ((x1 - x0) * u, (r1 - r0) * u, h + 3), (((x0 + x1) / 2 - mid) * u, -(r0 + r1) / 2 * u, -3), c, 0))
@@ -73,7 +73,7 @@ def build(a, arts):
         "groups": {"terminal": system, "keyboard": keys, "cables": cables},
         "panels": {
             "panel_door": {"of": "terminal", "parts": door, "pivot": (147, 250, 160), "move": (0, 160, 0), "order": 1},
-            "panel_top": {"of": "terminal", "parts": top, "pivot": (0, 90, 110), "move": (0, 0, 330), "order": 2},
+            "panel_top": {"of": "terminal", "parts": top, "pivot": (0, 90, 116.5), "move": (0, 0, 330), "order": 2},
             "panel_keytop": {"of": "keyboard", "parts": lid, "pivot": (0, -243, 31), "move": (0, 0, 90), "order": 1},
         },
         "bays": {"terminal": shift(room)},

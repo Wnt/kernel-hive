@@ -30,7 +30,7 @@ except ImportError:
     bmesh = bpy = Vector = None
 
 U = 19.05
-AT_PC, AT_MON = (0, -330, 8), (0, 128, 8)
+AT_PC, AT_MON = (0, -330, 8), (0, 128, 14)
 ESC = -129.05  # x of the ESCAPE key's middle
 EDGE = 115.3 / case.COS  # upper edge of the number row, measured up the slope
 SKIRT, TOP_Z, BACK = -3.5, 9.0, 0.7
@@ -140,7 +140,7 @@ def spacebar(m, blank):
     return ob
 
 
-GLOSS = ("backing", "clear", "acryl", "lampred")  # shiny plastics; all other swatches are satin
+GLOSS = ("glassblack", "backing", "clear", "acryl", "lampred")  # shiny plastics; all other swatches are satin
 
 
 def materials(a):
@@ -158,8 +158,8 @@ def materials(a):
         "bezel": pl.material("bezel", "#3b322c", 0.55, normal=0.2, **g),
         "cable": pl.material("cable", "#1d1d1e", 0.5),
         "lampon": pl.material("lampon", "#c4231c", 0.25),
-        "screen": pl.material("screen", "#1a2420", 0.1),
-        "tube": pl.material("tube", "#16191a", 0.12),
+        "screen": pl.material("screen", "#2a2c2e", 0.12),
+        "tube": pl.material("tube", "#2a2c2e", 0.12),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=atlas, blend=True),
         "prints": pl.material("prints", "#ffffff", 0.5, tex=atlas),
         "gloss": pl.material("gloss", "#ffffff", 0.1, tex=atlas),
@@ -169,7 +169,7 @@ def materials(a):
         m[n]["flat"] = m[under]["flat"]
     # The desk would shade the underside to black, and it is there to be looked at with the
     # machine turned over: these copies take no baked shadow.
-    for n in ("case", "film", "prints"):
+    for n in ("case", "film", "prints", "cab", "bezel"):
         m["under_" + n] = m[n].copy()
         m["under_" + n].name = "under_" + n
         m["under_" + n]["noao"] = True
@@ -200,6 +200,11 @@ def build(a, arts):
         swatch(parts, {n: uv[n] for n in GLOSS}, m["gloss"])
         swatch(parts, {n: v for n, v in uv.items() if n not in GLOSS}, m["prints"])
     unshaded(m, [*below, *(p for p in rest if p.name.split(".")[0] in ("insert", "contact", "key"))])
+    unshaded(m, [p for p in mon if p.name.startswith("under_")])
+    for ob in mon:
+        n = {"cabinet": "under_cab", "bezel": "under_bezel", "badgeblock": "under_bezel", "lampblock": "under_bezel"}.get(ob.name.split(".")[0])
+        if n:
+            paint_faces(ob, m[n], lambda f: f.normal.z < -0.7 and f.center.z < AT_MON[2] + 8)
     # the underside, and the rim of the recess, which lies in the same plane as the deck's walls
     rim = lambda c: abs(c.x) < 201 and AT_PC[1] + 43 < c.y < AT_PC[1] + 167  # noqa: E731
     paint_faces(low, m["under_case"], lambda f: f.center.z < 13 and (f.normal.z < -0.25 or (abs(f.normal.z) < 0.25 and rim(f.center))))

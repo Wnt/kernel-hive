@@ -17,7 +17,7 @@ PPM = 11.0  # keycaps
 SWATCH = {"black": "#1b1b1d", "dark": "#141416", "void": "#060606", "socket": "#2b2b2d", "panel": "#202127",
           "grey": "#a9abab", "header": "#adb7c1", "pcb": "#1f6f58", "gold": "#b79a55", "lead": "#54565a", "bronze": "#2a2826", "cord": "#dcdad2", "plug": "#e4e2da", "red": "#b3221d",
           "brass": "#b08d4a", "ctrl": "#7d7468", "white": "#dedcd4", "acryl": "#565960", "backing": "#1a1b22",
-          "slotdeep": "#565248", "clear": "#34363d", "lampred": "#7c1512", "tin": "#a6a8a8"}  # fmt: skip
+          "slotdeep": "#565248", "clear": "#34363d", "lampred": "#7c1512", "glassblack": "#0d0e10", "tin": "#a6a8a8"}  # fmt: skip
 SYS = "/System/Library/Fonts/"
 FACES = {
     "helv": (SYS + "Helvetica.ttc", 0, "Nimbus Sans"),
@@ -235,7 +235,7 @@ def words(runs, cap, k, ink, width=None, track=0.0, lead=1.5, align="l", keep=Fa
 
 # --- cub ----------------------------------------------------------------------
 
-CUBK = ((214, 52, 56), (62, 160, 58), (74, 140, 126))
+CUBK = ((205, 62, 34), (20, 142, 80), (18, 86, 178))
 
 
 def cub(k, inks, gold, name="653", foot=None):
@@ -316,7 +316,7 @@ def artwork(a, keys, top):
     put("owl", owl(k, CREAM), k)
     put("bbc1", words([[("slab", "BRITISH BROADCASTING CORPORATION")]], 2.75, k, CREAM, 59.0, 0.05, keep=True), k)
     put("bbc2", words([[("slabb", "MICROCOMPUTER SYSTEM")]], 3.7, k, CREAM, 59.2, 0.08, keep=True), k)
-    put("badge", cub(0.5, CUBK, (196, 158, 108)))
+    put("badge", cub(0.5, CUBK, (176, 172, 164)))
     k = 16
     put("rating", rating(10).convert("RGBA"), 10)
     black = (20, 20, 22)
@@ -354,10 +354,43 @@ def artwork(a, keys, top):
     return out
 
 
+def pieces(runs, w, h, base, k, ink):
+    """Text runs (string, x, size as cap height, drop) in mm on one line, for the two names set by hand."""
+    ss = 4
+    u = k * ss
+    im = art.Image.new("L", (round(w * u), round(h * u)), 0)
+    d = art.ImageDraw.Draw(im)
+    x = 0.1
+    for s, cap, drop, gap in runs:
+        f = face("light", cap * u / 0.72)
+        d.text(((x + gap) * u, (base + drop) * u), s, font=f, fill=255, anchor="ls")
+        x += gap + d.textlength(s, font=f) / u
+    return im, d, x, u
+
+
+def tube_mark(k, ink):
+    """tube with a large ringed R standing a little high."""
+    w, h, base = 12.6, 3.7, 3.1
+    im, d, x, u = pieces([("tube", 2.6, 0, 0)], w, h, base, k, ink)
+    r, cx, cy = 1.72, x + 1.95, 1.78
+    d.ellipse(((cx - r) * u, (cy - r) * u, (cx + r) * u, (cy + r) * u), outline=255, width=round(0.26 * u))
+    d.text((cx * u, cy * u), "R", font=face("light", 2.3 * u / 0.72), fill=255, anchor="mm")
+    return inked(im.resize((round(w * k), round(h * k)), art.Image.LANCZOS), ink)
+
+
+def mhz(k, ink):
+    """1MHz BUS with the z small and below the line."""
+    w, h, base = 16.4, 3.7, 2.9
+    im, _, _, _ = pieces([("1MH", 2.6, 0, 0), ("z", 1.5, 0.6, 0.1), ("BUS", 2.6, 0, 0.9)], w, h, base, k, ink)
+    return inked(im.resize((round(w * k), round(h * k)), art.Image.LANCZOS), ink)
+
+
 def under(put, k):
     """The black label in the recess below; names after the ports, then the small print."""
     ink = SILVER
-    for s in ("tube®", "1MHz BUS", "user port", "printer", "disc drive", "serial number"):
+    put("u_tube®", tube_mark(k, ink), k)
+    put("u_1MHz BUS", mhz(k, ink), k)
+    for s in ("user port", "printer", "disc drive", "serial number"):
         put("u_" + s, words([[("light", s)]], 2.6, k, ink, track=0.12), k)
     tri = art.Image.new("L", (90, 60), 0)
     art.ImageDraw.Draw(tri).polygon([(2, 58), (45, 2), (88, 58)], fill=255)
@@ -371,7 +404,7 @@ def under(put, k):
     para("u_caution", "caution", ["before opening this case ensure that the", "product is disconnected from the mains",
          [("light", "power and that all "), ("helvb", "four"), ("light", " fixing screws")], "are removed."], 68.5)  # fmt: skip
     para("u_warning", "warning", ["this product must have sufficient", "ventilation around the base grille", "and at the rear."], 57)
-    para("u_power", None, ["auxiliary power output", "+5v DC  @  1.25A", "+12v DC  @  1.25A", "-5v DC  @   75ma"], 36)
+    para("u_power", None, ["auxiliary power output", "+   5v DC @ 1·25A", "+ 12v DC @ 1·25A", "–   5v DC @    75ma"], 36)
     para("u_design", None, ["Industrial design by Allen Boothroyd", "Assembled in United Kingdom."], 59)
     k = 6
     sticker = art.Image.new("RGBA", (round(50 * k), round(13.4 * k)), (38, 34, 36, 255))

@@ -252,13 +252,19 @@ GLASS = {"radius": 500.0, "apex": MF + 10.7, "cz": OPEN_Z - 1}  # fitted to the 
 
 def bezel(m):
     """Grained plastic mask with the stepped, bowed lip round the tube."""
-    from commodore import bowed
-
     y = MF + 1.8
 
     def ring(g, dy):
         k = max(g, -12)
-        return bowed(OPEN_W + 2 * g, OPEN_H + 2 * g, 11 + k * 0.35, y + dy, OPEN_Z, 5.6, 6, 5)
+        w, h, seg, n = OPEN_W + 2 * g, OPEN_H + 2 * g, 8, 6
+        p, out = geo.rrect(w, h, 11 + k * (0.9 if k > 0 else 0.35), seg), []
+        for i, a in enumerate(p):
+            b = p[(i + 1) % len(p)]
+            m = n if (i + 1) % (seg + 1) == 0 else 1
+            out += [(a[0] + (b[0] - a[0]) * j / m, a[1] + (b[1] - a[1]) * j / m) for j in range(m)]
+        # both ways at every point, so that the bulge runs through the corners without a kink
+        bow = lambda u, v, a, b: u * (1 + 11.2 / a * (1 - (2 * v / b) ** 2))  # noqa: E731
+        return geo.xz([(bow(x, z, w, h), bow(z, x, h, w) + OPEN_Z) for x, z in out], y + dy)
 
     a = geo.loft("mask", [trap(0, 4.7, 4, 3, y), trap(0, 4.7, 4, 3, y + 2.5)], m["bezel"])
     geo.cut(a, [geo.loft("c", [ring(9.5, -4), ring(9.5, 8)], None)])

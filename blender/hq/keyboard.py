@@ -17,9 +17,11 @@ U = 19.05
 
 
 class Key:
-    """x, y: top-left corner in key units-mm (y grows toward the typist)."""
+    """x, y: top-left corner in key units-mm (y grows toward the typist). `notch` = (width, height, corner) makes an L of
+    the w x h box, e.g. (4.8, 19.05, "bl") for an ISO Return."""
 
-    def __init__(self, x, y, w=U, h=U, items=(), tone="a", row=2, dish=0.9):
+    def __init__(self, x, y, w=U, h=U, items=(), tone="a", row=2, dish=0.9, notch=None):
+        self.notch = notch
         self.x, self.y, self.w, self.h = x, y, w, h
         self.items, self.tone, self.row, self.dish = items, tone, row, dish
 
@@ -57,8 +59,8 @@ def assign(keys, made):
         k.rect = r
 
 
-def caps(name, keys, mats, white, top=(6.2, 4.4), height=9.0, back=0.8, sculpt=None, r_top=1.6, fine=False, seg=3, skirt=True):
-    """All caps as one object. `skirt=False` leaves out the step at the foot, for keys sunk in a well. `fine` shades the dish by its formula, not by its few faces. `top` = how much narrower the top is than the pitch."""
+def caps(name, keys, mats, white, top=(6.2, 4.4), height=9.0, back=0.8, sculpt=None, r_top=1.6, fine=False, seg=3, skirt=True, plain=False):
+    """All caps as one object. `plain` leaves out two of the rings, about a third of the triangles, for keys never seen close. `skirt=False` leaves out the step at the foot, for keys sunk in a well. `fine` shades the dish by its formula, not by its few faces. `top` = how much narrower the top is than the pitch."""
     sculpt = sculpt or {0: (1.0, 6), 1: (0.9, 6), 2: (0.2, 2), 3: (0.0, -2), 4: (0.3, -6)}
     bm = bmesh.new()
     dished = []
@@ -73,7 +75,7 @@ def caps(name, keys, mats, white, top=(6.2, 4.4), height=9.0, back=0.8, sculpt=N
         def ring(w, h, r, z, dy=0.0, dish=0.0, tilt=tilt, tw=tw, cx=cx, cy=cy):
             t = math.tan(math.radians(tilt))
             out = []
-            for px, py in geo.rrect(w, h, r, seg):
+            for px, py in geo.ell(w, h, k.notch, r, seg) if k.notch else geo.rrect(w, h, r, seg):
                 zz = z - dish * (1 - (2 * px / tw) ** 2) + (py * t if dish or z > 4 else 0)
                 out.append(Vector((cx + px, cy + dy + py, zz)))
             return out
@@ -87,7 +89,11 @@ def caps(name, keys, mats, white, top=(6.2, 4.4), height=9.0, back=0.8, sculpt=N
             ring(tw * 0.8, th - 1.6, r_top, zt, back, k.dish),
             ring(tw * 0.42, th - 2.4, r_top * 0.6, zt, back, k.dish),
         ]
-        if not skirt:
+        if k.notch:  # its middle is no rectangle: the dish keeps to the outline instead
+            rings[5:] = [ring(tw - 1.6, th - 1.6, r_top, zt, back, k.dish), ring(tw - 3.4, th - 3.4, r_top * 0.6, zt, back, k.dish)]
+        if plain:
+            del rings[4], rings[1]
+        elif not skirt:
             del rings[1]
         top_ring = len(rings) - 3
         vs = [[bm.verts.new(p) for p in r] for r in rings]

@@ -13,7 +13,7 @@ import art
 INK, SILVER, CREAM = (24, 25, 28), (168, 169, 170), (186, 180, 158)
 # plain small parts sample one patch each of the plate atlas: fewer materials, fewer draws
 SWATCH = {"dark": "#17181a", "void": "#060607", "socket": "#232427", "cable": "#1b1b1d", "red": "#b3241c", "led": "#7d1a1c",
-          "ledrim": "#b98f8f", "green": "#1f6d3a", "ivory": "#c9b98d", "gold": "#b39a5a", "white": "#d9d8d2", "felt": "#8d7f63",
+          "ledrim": "#b98f8f", "green": "#1f6d3a", "ivory": "#c9b98d", "gold": "#b39a5a", "white": "#d9d8d2", "cork": "#c39c68",
           "hood": "#55585c", "rubber": "#c9bd8e", "knob": "#222326", "rivet": "#8fb0ae", "lever": "#a9a390", "deck": "#2a2c31"}  # fmt: skip
 
 # bar by bar: (x at top left, x at top right, x at bottom right, x at bottom left)
@@ -80,10 +80,10 @@ def edge(d, im, k, light=(222, 222, 222), low=(120, 120, 120)):
     d.line((0, im.height - t, im.width, im.height - t), fill=low, width=t)
 
 
-def badge(rows, w, h, k, spec, size, colours=False):
+def badge(rows, w, h, k, spec, size, colours=False, top=0.0):
     im, d, k = sheet(w, h, SILVER, k, 5)
     edge(d, im, k)
-    logo(d, w * 0.063 * k, w * 0.085 * k, w * 0.89 * k, INK)
+    logo(d, w * 0.063 * k, (top or w * 0.085) * k, w * 0.89 * k, INK)
     for y, s in rows:
         write(d, k, w * 0.068, y, size, s, spec if s != "XT" else spec.replace(":italic", ""), track=0.06)
     if colours:
@@ -354,7 +354,7 @@ def artwork(a):
 
     put("type5160", type_label())
     put("type5153", type_label_5153())
-    put("bxt", badge(((18.6, "Personal"), (21.6, "Computer"), (24.6, "XT")), 26, 27, 20, "Nimbus Roman:bold:italic", 3.5))
+    put("bxt", badge(((19.4, "Personal"), (22.3, "Computer"), (25.7, "XT")), 26, 27, 20, "Nimbus Roman:bold:italic", 3.2, top=1.45))
     put("bkbd", badge(((19.6, "Personal"), (23.3, "Computer")), 26, 26, 20, "P052:italic", 4.1))
     put("b5153", badge(((12.6, "Personal"), (15.2, "Computer"), (17.8, "Color Display")), 20.5, 27, 22, "P052:italic", 3.0, True))
     put("n5160", number_plate("5160", 25, 26, 18))

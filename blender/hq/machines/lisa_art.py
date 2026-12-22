@@ -17,8 +17,8 @@ SHADE = (104, 97, 78)
 # lower edge of each stripe, thousandths from the leaf's tip to the foot
 STRIPES = ((392, "#4a9f4d"), (520, "#f4b934"), (635, "#ea7c2c"), (757, "#d93f48"), (878, "#6f3c96"), (1000, "#2b83cc"))
 SWATCH = {"dark": "#131312", "void": "#060606", "white": "#d6d3c6", "cover": "#dad6c6",
-          "taupe": "#7d7058", "pinhole": "#1a1917", "ivory": "#cfcab9", "lamp": "#ffc890", "led": "#8ee02e",
-          "rubber": "#4b4741", "grey": "#87837a", "pink": "#c08a84", "brown": "#6a5a43", "brass": "#a5834a", "shade": "#2f2a20", "olive": "#80745a"}  # fmt: skip
+          "taupe": "#857b69", "pinhole": "#1a1917", "ivory": "#cfcab9", "lamp": "#ffc890", "led": "#8ee02e",
+          "rubber": "#4b4741", "grey": "#87837a", "pink": "#c08a84", "brown": "#6c6252", "brass": "#a5834a", "shade": "#2f2a20", "olive": "#7c7362"}  # fmt: skip
 TOPCUT = (6.4, 5.8)
 
 
