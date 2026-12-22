@@ -1,6 +1,6 @@
 ---
 title: TempleOS
-subtitle: 2013 · From-scratch personal system
+subtitle: 2017 · From-scratch personal system
 hero: /posters/templeos/desktop.webp
 images:
   - src: /posters/templeos/desktop.webp
@@ -18,6 +18,8 @@ The system fixes its display at 640 × 480 with sixteen colors, uses a single ad
 TempleOS is technically remarkable as the integrated work of one author. Few operating systems include such a complete self-hosted toolchain and application environment written to a singular design. Its immediacy recalls early personal computers, where the machine opened into a programming language and the distance between user and system was small.
 
 ## What you're looking at
+
+The name dates from 2013, but the copy running here is TempleOS 5.03 of November 2017, the last version Davis released, and the exhibit is dated by it.
 
 The 640 × 480 sixteen-color desktop shows the HolyC environment, built-in editor, The Oracle, and After Egypt.
 
