@@ -141,6 +141,11 @@ Sockets and plugs are in `ultra_ports.py`: a lofted steel shell round a face dra
 costs a tenth of modelled pins. A card seen only at an angle was laid out by squaring its photo up
 with a homography. `sun_mark.py` has the true outline of the Sun mark.
 
+The IBM 5160 (`ibm5160_open.py`, 19 parts, 8 steps, 103 802 triangles, 58 draws, 4.1 MB) is the example for a desktop PC with
+adapter cards. `ibm5160_layout.py` lists every chip in the pixels of one photo a board and turns them into millimetres with
+four known points; the art stage draws pads, tracks and print from that table and `ibm5160_boards.py` stands the chips on them.
+Four board photos and one of the open machine took three rounds this way.
+
 `b160l` predates this: its cover is joined into `system`, and the body is solid.
 
 ## Close-up checklist: ports, plugs, vents, logos
