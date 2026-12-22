@@ -142,3 +142,6 @@ def build(a, arts):
         "panels": {"panel_top": {"of": "system", "parts": lid, **hinge}, "panel_keys": {"of": "keys", "parts": caps, **hinge}},
         "bays": {"system": ((x - 184, y - 80, 6.5), (x + 184, y + 52, 26))},
     }
+
+
+from machines.vic20_open import open_art, open_kit  # noqa: E402, F401
