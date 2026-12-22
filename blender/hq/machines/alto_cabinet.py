@@ -20,7 +20,8 @@ ROWS = [336 - 25.8 * k for k in range(13)]
 def materials(a):
     g = {"grain": a}
     return {
-        "case": pl.material("case", "#d0c7b1", 0.6, normal=0.8, **g),
+        "case": pl.material("case", "#c5bba7", 0.6, normal=0.8, **g),  # paint of the steel cabinet
+        "cream": pl.material("cream", "#dcd1b6", 0.6, normal=0.8, **g),  # display, keyboard, keyset: lighter and yellower
         "black": pl.material("black", "#1c1b1b", 0.55, normal=0.8, **g),
         "void": pl.material("void", "#040404", 1.0),
         "smoke": pl.material("smoke", "#0b0a0b", 0.13),
@@ -71,30 +72,43 @@ def slots(cols, rows, y0, y1, w=51.0, h=12.0):
     return [geo.prism("s", geo.rrect(w, h, h / 2 - 0.05, 3, x, z), "y", y0, y1, None) for x in cols for z in rows]
 
 
+def grip(m, wall, s):
+    """Sunk grip in one side: raised bead round a nearly square opening, sloping frame, pocket, finger strip along the top."""
+    c, y, z, w, h = m["case"], 318.5, 355.0, 227.0, 72.0
+
+    def ring(out, d, r, low=0.0):
+        """Outline `out` mm outside the opening, d mm inside the wall's face; `low` lifts its lower edge."""
+        a = geo.rrect(w + 2 * out, h + 2 * out - low, r, 2, y, z + low / 2)
+        return [geo.Vector((s * (W / 2 - d), p, q)) for p, q in (a if s > 0 else a[::-1])]
+
+    geo.cut(wall, [geo.prism("s", geo.rrect(w, h, 2.5, 3, y, z), "x", s * (W / 2 - 9), s * (W / 2 + 9), None)], c)
+    bead = geo.loft("gripbead", [ring(3.4, 0.3, 5.5), ring(2.6, -1.1, 5.0), ring(0.8, -1.1, 3.2), ring(0.1, 2.4, 2.5)], c, cap0=False, cap1=False)
+    tray = geo.loft("grip", [ring(0.3, 2.0, 2.5), ring(-10.5, 5.5, 1.0, 2.0), ring(-13.0, 8.0, 1.0, 3.0), ring(-13.0, 16.0, 1.0, 3.0)], c, cap0=False)
+    x = [s * (W / 2 - d) for d in (2.6, 3.6, 5.0, 14.0)]
+    strip = geo.prism("gripstrip", [(x[0], z + h / 2 + 0.3), (x[1], z + h / 2 - 11), (x[2], z + h / 2 - 22), (x[3], z + h / 2 - 22), (x[3], z + h / 2 + 0.3)], "y", y - w / 2 + 11, y + w / 2 - 11, c)
+    return [bead, tray, strip]
+
+
 def shell(m):
     c = m["case"]
     ob = geo.box("shell", (W, D, H), (0, D / 2, 0), c, 2.6, 3)
     geo.cut(ob, [geo.box("s", (W - 2 * LIP, D + 60, H - 2 * LIP), (0, D / 2, LIP), None, 0)], c)
     geo.cut(ob, [geo.box("s", (W - 2 * SHEET, D - 40, H - 2 * SHEET), (0, D / 2, SHEET), None, 0)], c)
     # joints of the top plate and of the side sheets
-    j = 1.1
+    j, front, rear, low, high = 0.8, 46, 600, 10, H - 12
     for x in (-239.6, 239.6):
-        geo.cut(ob, [geo.box("s", (j, D - 46 - 12, 4), (x, (46 + D - 12) / 2, H - 0.9), None, 0)], c)
-    geo.cut(ob, [geo.box("s", (W + 20, j, 4), (0, 46, H - 0.9), None, 0)], c)
-    for s in (-1, 1):
-        for y in (18, 600):
-            geo.cut(ob, [geo.box("s", (4, j, H - 30), (s * (W / 2 + 1.1), y, 8), None, 0)], c)
+        geo.cut(ob, [geo.box("s", (j, rear - front, 4), (x, (front + rear) / 2, H - 0.9), None, 0)], m["black"])
+    for y in (front, rear):
+        geo.cut(ob, [geo.box("s", (W + 20, j, 4), (0, y, H - 0.9), None, 0)], m["black"])
+    for s in (-1, 1):  # each side sheet is let into a frame: a joint on all four sides
+        x = s * (W / 2 + 1.1)
+        for y in (front, rear):
+            geo.cut(ob, [geo.box("s", (4, j, high - low), (x, y, low), None, 0)], m["black"])
+        for z in (low, high):
+            geo.cut(ob, [geo.box("s", (4, rear - front, j), (x, (front + rear) / 2, z - j / 2), None, 0)], m["black"])
     parts = [ob]
     for s in (-1, 1):
-        hole = geo.prism("s", geo.rrect(227, 72, 9, 4, 318.5, 355), "x", s * (W / 2 - 9), s * (W / 2 + 9), None)
-        geo.cut(ob, [hole], c)
-        # pocket: a solid tray behind the wall, deeper at the top where the fingers go
-        x0 = W / 2 - 1.6
-        tray = geo.box("grip", (15.4, 236, 84), (s * (x0 - 7.7), 318.5, 313), c, 0)
-        y0, y1 = 206, 431
-        geo.cut(tray, [geo.prism("s", [(s * (x0 + 5), 320), (s * (x0 - 9), 324), (s * (x0 - 14), 388), (s * (x0 + 5), 390)], "y", y0, y1, None)], c)
-        lip = geo.prism("griplip", [(s * (W / 2 - 1.2), 390), (s * (W / 2 - 1.2), 372), (s * (W / 2 - 3.4), 370), (s * (W / 2 - 6), 390)], "y", 206, 431, c)
-        parts += [tray, lip]
+        parts += grip(m, ob, s)
     return parts
 
 
@@ -107,7 +121,7 @@ def caster(m, x, y, s):
         t = math.radians(deg)
         k = r - (1.4 if abs(deg) < 2.95 else 0)
         rings.append((k * math.cos(t), k * math.sin(t)))
-    ball = turned("caps_ball", rings, c, m["chrome"], 32)
+    ball = turned("caps_ball", rings, c, m["chrome"], 29)
     geo.move(ball, rot=(0, 52 * s, 0), about=c)
     return [ball, geo.cylinder("stem", 8, FLOOR + 2 * r - 3, SKID - 2, "z", m["steel"], (x, y), 12, 0)]
 
@@ -165,6 +179,10 @@ def front_panel(m, arts):
     for s in (-1, 1):  # catch: flat plate, a raised edge down both long sides, set in from the edge of the panel
         parts.append(geo.box("catch", (25, 1.4, 44), (s * 226, y + 1.4, 158.5), m["alu"], 0))
         parts += [geo.box("catchbar", (2.6, 3.2, 43), (s * 226 + d, y + 0.6, 159), m["alu"], 0.6, 1) for d in (-10.7, 10.7)]
+    for s in (-1, 1):  # two screws in each folded side
+        for z in (80, 265):
+            head = turned("screw", [(4.2, 0), (4.2, 0.9), (2.4, 2.1)], (0, 0, 0), m["steel"], 12, "y")
+            parts.append(geo.move(head, (s * w / 2, y / 2, z), (0, 0, -90 * s)))
     for x in COLS:
         for z in ROWS:
             parts.append(mark(m, arts, "mesh", 15.0, (x, y + 3.2, z)))

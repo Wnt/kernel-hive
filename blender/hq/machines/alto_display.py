@@ -22,7 +22,8 @@ MW, MH = 290.0, 371.0  # outside of the front
 RIM = (279.0, 360.0)  # inner edge of the pale rim
 GLASS = (212.0, 272.0)  # visible glass, corner to corner
 RADIUS, APEX = 700.0, 19.0
-RASTER = (195.0, 260.0)
+RASTER = (204.0, 270.0)
+LOW = 6.0  # the base stands on four rubber feet
 
 
 def half(y):
@@ -57,23 +58,21 @@ def section(y, less, down, low, seg=4, r=None, high=None):
 def base(m, arts):
     c = m["case"]
     ys = (0, 30, 60, 95, 130, 165, 200, 240, 280, 315, 350, 390, D)
-    ob = geo.loft("base", [section(y, 0, 0, 0) for y in ys], c)
+    ob = geo.loft("base", [section(y, 0, 0, LOW) for y in ys], c)
     geo.bevel(ob, 1.8, 2, 45)
     inner = [section(y, ARM, 0, -20, 4, 5, 220) for y in (-30, 0, 65, SHELF)]
     inner += [section(y, ARM if y < 170 else 3.0 if y > 190 else 10, 3.0, -20, 4, 5) for y in (SHELF + 0.1, 170, 200, 280, 350, 418)]
     geo.cut(ob, [geo.loft("s", inner, None)], c)
     geo.cut(ob, [geo.loft("s", [section(y, 6.5, 7.0, -20, 4, 7) for y in (410, 460)], None)], c)
     lip = geo.box("shelflip", (2 * (half(SHELF) - ARM) + 1, 2.4, 9), (0, SHELF + 1.2, top(SHELF) - 11.2), c, 0.6, 1)
-    # black bottom sheet, its front edge an arc from arm to arm
-    n = 12
-    arc = [(212 * math.cos(math.pi * i / n), 14 + 92 * math.sin(math.pi * i / n) ** 0.55) for i in range(n + 1)]
-    rim = [(-s * (half(y) - 3), y) for s, ys2 in ((1, (4, 130, 280, 428)), (-1, (428, 280, 130, 4))) for y in ys2]
-    sheet = geo.prism("bottom", [*arc, *rim], "z", 0.2, 3.2, m["black"])
-    parts = [ob, lip, sheet]
+    parts = [ob, lip]  # open below: the cabinet's top shows under the shelf
+    for s in (-1, 1):
+        for y in (26, 400):
+            parts += tint(m, arts, "rubber", geo.cylinder("foot", 9, 0, LOW + 4, "z", None, (s * (half(y) - 10.5), y), 14))
     # dark rear panel with its connectors, set back in the frame
     y = 421.0
     pan = geo.prism("rearpanel", geo.rrect(2 * (half(420) - 7.2), top(420) - 16, (0.5, 6, 6, 0.5), 4, 0, 8 + (top(420) - 16) / 2), "y", y - 2, y, m["black"])
-    foot = geo.box("rearfoot", (2 * (half(420) - 7.2), 3, 7.5), (0, y - 0.5, 0.6), m["alu"], 0.3, 1)
+    foot = geo.box("rearfoot", (2 * (half(420) - 7.2), 3, 2.6), (0, y - 0.5, LOW), m["alu"], 0.3, 1)
     parts += [pan, foot]
     for x, w, face, f in ((61.5, 26, "d15", 40), (14.5, 26, "d15", 40), (-47.5, 52.6, "d50b", 67)):
         parts += dsub(m, arts, x, 38, y, w, face, 8.4 if w < 40 else 10.4, f, True, "black")
@@ -156,6 +155,8 @@ def case(m, arts):
     cover = geo.loft("cover", loops, c)
     inner = [shell_ring(40, 142, 182.5, -182.5, 3)] + [shell_ring(b[0] - 3, b[1] - 3, b[2] - 3, b[3] + 3, max(b[4] - 3, 2)) for b in BODY[1::2]]
     geo.cut(cover, [geo.loft("s", inner, None)], c)
+    # the joint behind the front moulding is dark
+    joint = geo.loft("joint", [ring(MW - 2, MH - 2, 4.6, y, 2.6) for y in (48.9, 50.8)], m["black"], cap0=False, cap1=False)
     # vent recess high on the back
     geo.cut(cover, [geo.box("s", (196, 120, 92), (0, 392, 24), None, 3, 2)], c)
     grille = mark(m, arts, "perf", 56, (0, 340.6, 52), (-1, 0, 0))
@@ -163,7 +164,7 @@ def case(m, arts):
     roof = geo.prism("ventroof", [(338.3, 20), (340.4, 80), (316, 114), (290, 114), (290, 20)], "x", -107, 107, m["black"])
     ledge = geo.box("ventledge", (214, 14, 4), (0, 345, 19.5), m["black"], 0)
     ends = [geo.box("ventend", (8, 12, 72), (s * 103, 344.5, 20), m["black"], 0) for s in (-1, 1)]
-    parts = [bezel, cover, plate, grille, roof, ledge, *ends]
+    parts = [bezel, joint, cover, plate, grille, roof, ledge, *ends]
     for x, z, y in ((92, -16, 355.4), (-92, -16, 355.4), (0, 64, 340.4)):
         parts += screw(m, arts, x, z, y, 4.4)
     # dark channel inside the rim, a rolled lip all round, then the slope to the glass
@@ -181,7 +182,7 @@ def case(m, arts):
 
 
 def tube(m):
-    pair = geo.crt_face(GLASS[0] + 14, GLASS[1] + 14, RADIUS, APEX, 0, RASTER, m["screen"], m["tube"], 8)
+    pair = geo.crt_face(GLASS[0] + 14, GLASS[1] + 14, RADIUS, APEX, 0, RASTER, m["screen"], m["tube"], 8, corner=2.0)
     return [lean(p) for p in pair]
 
 

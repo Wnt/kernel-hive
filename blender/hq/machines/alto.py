@@ -72,10 +72,12 @@ def build(a, arts):
     drive = alto_drive.drive(m, arts)
     cords, leads = cables(m, arts)
     place([*fixed, *front, *rear, *drive], CAB)
-    disp, glass = alto_display.display(m, arts)
+    cream = {**m, "case": m["cream"]}
+    disp, glass = alto_display.display(cream, arts)
     place([*disp, glass], DISP)
-    keys = place(alto_desk.keyboard(m, arts), KEYS)
-    small = place(alto_desk.mouse(m, arts), MOUSE) + place(alto_desk.keyset(m, arts), KEYSET)
+    keys = place(alto_desk.keyboard(cream, arts), KEYS)
+    # the keyset first: with a tinted part in front, the unwrap for the shade map packs every face into a thin strip
+    small = place(alto_desk.keyset(cream, arts), KEYSET) + place(alto_desk.mouse(m, arts), MOUSE)
     room = ((-205, 40, 24), (205, 600, 380))
 
     def far():
@@ -91,12 +93,14 @@ def build(a, arts):
         d = alto_display
         w, h = alto_cabinet.W, alto_cabinet.H
         body = [geo.box("f", (w, 634, h), (0, 319, 0), c, 0), geo.box("f", (486, 38, 358), (0, -19, 4), c, 0), geo.box("f", (486, 8, 404), (0, 642, 136), c, 0),
-                geo.box("f", (452, 70, 140), (0, -35, 402), c, 0)]  # fmt: skip
+                geo.box("f", (404, 17, 11), (0, -61.5, 529.5), c, 0)]  # fmt: skip
+        body.append(geo.prism("f", [(0, 402), (-70, 402), (-70, 468), (-61, 469), (-61, 496), (-23, 536), (0, 541)], "x", -203, 203, c))
+        body += [geo.box("f", (23, 70, 140), (s * 214.5, -35, 402), c, 0) for s in (-1, 1)]
         for s in (-1, 1):
             sheet = [(350, 48), (279, 48), (264.5, 39), (256, 4), (249, -2.5), (257.5, 2), (275, 44.8), (350, 45)]
             body.append(geo.loft("f", [[geo.Vector((s * min(x, far_x), y, z)) for x, z in sheet] for y, far_x in ((6, 344), (12, 350), (621, 350), (627, 344))], c))
             for y in (29, 604):
-                ball = alto_cabinet.turned("f", [(11, -26.5), (25.5, -14), (29, 0), (25.5, 14), (17, 23.5)], (s * 310, y, 12), c, 8)
+                ball = alto_cabinet.turned("f", [(11, -26.5), (27.5, -10.5), (27.5, 10.5), (17, 23.5)], (s * 310, y, 12), c, 8)
                 geo.shade(ball, 1.3)
                 body.append(ball)
         ys = (0, 130, 280, d.D)

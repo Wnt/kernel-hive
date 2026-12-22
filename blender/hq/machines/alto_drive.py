@@ -37,7 +37,9 @@ def drive(m, arts):
     parts = []
     for s in (-1, 1):
         cast = geo.box("endcast", (23, 68, Z1 - Z0), (s * 214.6, Y + 34, Z0), None, 1.6, 3)
+        geo.cut(cast, [geo.box("s", (4, 57, 129), (s * (214.6 + 11.5 + 0.8), Y + 35, Z0 + 5.5), None, 0)], None)
         parts += tint(m, arts, "cast", cast)
+        parts += tint(m, arts, "castside", geo.box("castside", (0.6, 56.6, 128.6), (s * (214.6 + 10.5), Y + 35, Z0 + 5.7), None, 0))
         ear = geo.box("ear", (24, 2, 138), (s * 231, -1.0, 403), al, 0.4, 1)
         parts.append(ear)
         for z in (418, 526):
@@ -51,9 +53,9 @@ def drive(m, arts):
     parts.append(bar("doorrear", [(-22, 533), (-22, 541), (0, 541), (0, 533)], al))
     parts.append(bar("doorfront", [(Y - 1, 529), (Y - 1, 540), (Y, 541), (Y + 17, 541), (Y + 17, 538.6), (Y + 3, 538.6), (Y + 3, 529)], al))
     parts.append(bar("doorlow", [(Y - 1, 452), (Y - 1, 468.5), (Y + 5, 468.5), (Y + 5, 452)], al))
-    # smoked window: flat on top, bent down the front
-    win = [(-20, 538.2), (Y + 15, 538.2), (Y + 8, 536.5), (Y + 3.4, 531), (Y + 3.4, 494), (Y + 5.4, 491), (Y + 5.4, 464),
-           (Y + 8, 464), (Y + 8, 492), (Y + 6, 495), (Y + 6, 530), (Y + 10, 534), (-20, 535.6)]  # fmt: skip
+    # smoked window: slopes down and forward from the rear bar, behind the front bar, to a bend, then upright to the low bar
+    win = [(-18, 537.5), (-23.5, 536.5), (Y + 10.4, 497.6), (Y + 8.6, 495), (Y + 8, 492), (Y + 8, 464),
+           (Y + 10.6, 464), (Y + 10.6, 491.5), (Y + 12.4, 496), (-22.4, 533), (-18, 534.5)]  # fmt: skip
     parts.append(geo.prism("window", win, "x", -IN, IN, sm))
     parts.append(bar("panel", [(Y + 3.5, 413), (Y + 3.5, 452), (Y + 6.5, 452), (Y + 6.5, 413)], bk, 202, 0))
     parts.append(bar("lip", [(Y - 3, 402.5), (Y - 3, 406.6), (Y - 2.4, 407.2), (Y + 3.6, 414.2), (Y + 15, 414.4), (Y + 15, 402.5)], al, 202.4))

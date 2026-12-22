@@ -12,8 +12,8 @@ LIGHT, DARK = (160, 151, 139), (63, 60, 56)
 TOPCUT = (7.0, 6.4)
 # plain colours for small parts, all in one material
 SWATCH = {
-    "white": "#e6e2d4", "yellow": "#d9a11f", "orange": "#dd4a1c", "red": "#b3171c", "plug": "#7d858b", "maroon": "#6b1f22",
-    "socket": "#c9c8bf", "black": "#171717", "grey": "#6f6f6c", "cast": "#9b9992", "mouse": "#d9c078", "rubber": "#1d1d1e", "key": "#26262a", "foam": "#0f0e0d",
+    "white": "#e6e2d4", "yellow": "#d8c322", "orange": "#dd4a1c", "red": "#b3171c", "plug": "#7d858b", "maroon": "#6b1f22",
+    "socket": "#c9c8bf", "black": "#171717", "grey": "#6f6f6c", "cast": "#9b9992", "castside": "#838581", "mouse": "#d9c078", "rubber": "#1d1d1e", "key": "#26262a", "foam": "#0f0e0d",
 }  # fmt: skip
 
 
@@ -255,7 +255,7 @@ def top(k, what, ppm):
 def artwork(a):
     at = art.Atlas(2048, 1024)
     pics = {
-        "xerox": plate_xerox(), "diablo": plate_diablo(), "mesh": mesh(), "perf": perf(194, 56), "cross": screw("cross"), "slot": screw("slot"), "hole": pins((1,), 1, 1, 7, 7, (208, 199, 177), (18, 18, 18), 2.9),
+        "xerox": plate_xerox(), "diablo": plate_diablo(), "mesh": mesh(), "perf": perf(194, 56), "cross": screw("cross"), "slot": screw("slot"), "hole": pins((1,), 1, 1, 7, 7, (197, 188, 170), (18, 18, 18), 2.9),
         "d25": pins((13, 12), 2.76, 2.84, 38.2, 7.6, (196, 194, 184), (30, 28, 26), 0.62),
         "d50": pins((17, 16, 17), 2.76, 2.5, 51.6, 9.2, (92, 24, 28), (214, 190, 140), 0.45),
         "d15": pins((8, 7), 2.76, 2.84, 24.4, 7.6, (44, 44, 46), (150, 140, 110), 0.55),

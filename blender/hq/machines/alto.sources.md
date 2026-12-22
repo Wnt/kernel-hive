@@ -6,6 +6,8 @@ Short names used below:
   209962B (keyset), 209920A (mouse), 217166B (keyboard), 216410C and 216414D (cables). Read only, not copied into the repository.
 - **G01-G04** = `posters/alto/gallery/01` to `04` (openly licensed, see `posters/CREDITS.md`).
 - **DB** = `open-sources-2026-12-22/alto/`, photos for local comparison only. Files named `sisar-alto1` show the Alto I, a sister model.
+- **VF** = `video-frames/alto/`, 40 frames of CuriousMarc's restoration videos, private comparison only. Two machines: **VF-R** (videos YupOC_6bfMI, MDKxOmVDapQ,
+  xPyqQXFC2yw, Grl0KCFiJLs) and **VF-D**, the Digibarn machine (JSPlr4AZsKQ, BfvzE4wmk2Y). Both have the 13 x 6 slot panel, so both are Alto II like the model.
 - **FIT** = scaled with a camera fitted to several known sizes in the photo.
 
 MEASURED = figure in a document. SCALED = from a photo or an undimensioned drawing. ESTIMATE = not proven.
@@ -19,6 +21,8 @@ MEASURED = figure in a document. SCALED = from a photo or an undimensioned drawi
   stand 35 mm further back than in G02. Both are my placement (ESTIMATE).
 - The display leans back 8.6 degrees, as in G01, G03 and DWG 209911 sheet 3. In G02 it leans back further, about 20 degrees.
 
+- VF-R stands on a modern black dolly and VF-D without its skids; the side sheets with ball casters stay as in G02 and DB `kotelo-edesta-2`.
+
 ## Main sizes
 
 | Item | Modelled | Source | Kind |
@@ -26,6 +30,7 @@ MEASURED = figure in a document. SCALED = from a photo or an undimensioned drawi
 | Cabinet | 501.7 x 551 x 638 mm without feet; the drive and front panel stand out | DWG 216362 sheet 3: 19.75 x 22.12 (with feet) x 25.12 in, 27.88 in with the drive | MEASURED; height without feet SCALED from G02 |
 | Side sheets and casters | one bent 3 mm sheet a side, 700 mm wide over all, top at 48 mm, corner radius 13 mm, bend 20 mm; four chromed ball casters 58 mm, their tops hidden under the corners | G02, DB `kotelo-edesta-2`, `muu-diablo-levyasema`, `muu-kaappi-avoin-etuviisto` | SCALED; form under the cabinet ESTIMATE |
 | Display base | 469.9 x 431.8 mm, arms 47 mm high at the front, 121 mm at the rear | DWG 216362 sheet 3: 18.50 x 17.00 in; heights FIT over G01, G02, G03, DB `naytto-sivu-1`, `naytto-takaa-1` | MEASURED plan, SCALED heights |
+| Feet of the display base | four black rubber feet, 18 mm across, base 6 mm off the table; its top stays at the same height; open underneath, no bottom sheet | front right foot: VF-D `monitor/naytto-kylki-b`, VF-R `case/kylkilevy-ja-kahva`; no sheet: G01, G03, VF-R `monitor/naytto-suoraan`, VF-D `keyboard/nappaimisto-edesta` | SCALED; rear feet ESTIMATE |
 | Display, total height | about 495 mm at this lean | drawing 19.00 in; Computer History Museum catalogue 102646993 gives 19 1/2 in | MEASURED range |
 | Display case | front 290 x 371 mm, depth 355 mm | FIT over five photos: 288 to 297 x 370 to 378 mm | SCALED, about 3 % |
 | Keyboard | 431.8 wide, 73 high at the ridge (keytops about 79), 177 deep | width and height DWG 216362: 17.00 x 3.12 in | MEASURED |
@@ -42,7 +47,7 @@ MEASURED = figure in a document. SCALED = from a photo or an undimensioned drawi
 | Radius | 700 mm, the same both ways | G01 and G03: the long edges of the mask bend 5 and 6.5 mm sideways at view angles of 24 and 29 degrees, which is 12.7 and 13 mm of depth over a half height of 135 mm; 135 x 135 / (2 x 13) = 700 | SCALED, two photos agree |
 | Curve across the width | taken as the same radius | top edge in G03 fits it | ESTIMATE |
 | Depth of the glass | corners 40 mm behind the front edge | FIT: 35 to 36 mm at the mask | SCALED |
-| Lit picture | 195 x 260 mm, dark border about 6 to 8 mm | No photo shows this display lit. G03 shows the phosphor ending 5 to 13 mm inside the mask | ESTIMATE |
+| Lit picture | 204 x 270 mm, square corners; fills the opening of the mask to within about 4 mm at the sides and 1 mm at the top and bottom | VF-R `case/edesta-koko` (lit area 520 x 688 pixels = 0.756, no dark border seen), `monitor/naytto-jalustalla` (square corners), VF-D `keyboard/nappaimisto-edesta` | SCALED |
 | Station picture | 1216 x 1616 pixels = 606 x 808 dots doubled plus a 2 pixel margin, ratio 0.7525 on a 0.75 raster | `posters/alto/desktop.webp`; 606 x 808: Alto Hardware Manual, August 1976 | MEASURED |
 
 ## Cabinet front
@@ -54,17 +59,20 @@ MEASURED = figure in a document. SCALED = from a photo or an undimensioned drawi
 | Strip under the drive | full width between the side walls, 38 mm high, 54 upright slots at 6.4 mm, a screw at each end | DB `kotelo-edesta-1-sisar-alto1.jpg` (sister machine, 54 slots counted, scaled from the rack holes); same fine pitch in DB `muu-diablo-levyasema.jpg`; DWG 216299 view B-B; G02 shows the right-hand screw | SCALED; count proven on the sister machine only; colour ESTIMATE |
 | Mounting rails | painted, a column of holes at each side | DB `muu-kaappi-avoin-etuviisto.jpg`, DWG 216299 detail C | SCALED, simplified |
 | Side catches | flat plates 24 x 43 mm, a raised edge down both long sides, 5 mm in from the edge of the panel | G02, DB `muu-diablo-levyasema` | SCALED; height of the edges ESTIMATE |
-| Joints of the top sheet and side sheets | 1.1 mm lines, 46 mm behind the front and 11 mm in from the sides | G02 | SCALED |
-| Side grips | 227 x 72 mm, sunk 15 mm | DB `kotelo-edesta-2` (FIT) | SCALED; depth ESTIMATE |
+| Screws in the folded sides of the panel | two a side, 80 and 265 mm up | VF-R `case/viistosti-oikealta-koko`, DB `kotelo-edesta-2` (same places); VF-D has a third small hole between them, left out | SCALED by eye |
+| Joints of the top sheet and side sheets | dark 0.8 mm lines. Top: 46 mm behind the front, 38 mm before the rear, 11 mm in from the sides. Sides: a frame all round, 46 and 38 mm from the front and rear edges, 12 mm from the top, 10 mm from the bottom | G02; VF-D `monitor/naytto-kylki-b` (front joint 45.6, rear 598 mm by the perspective of the edge), VF-R `case/kylkilevy-ja-kahva`, DB `naytto-takaa-1` | SCALED; top and bottom distances by eye |
+| Colour of the cabinet | grey-beige, darker and less yellow than the cream display, keyboard and keyset | VF-R and VF-D (all frames), G02, DB `kotelo-edesta-2` | SCALED by eye |
+| Side grips | opening 227 x 72 mm with nearly square corners, a raised bead 3.4 mm wide round it, sloping frame at the foot and ends, pocket 16 mm deep, strip 22 mm high along the top | size DB `kotelo-edesta-2` (FIT); form VF-R `case/kylkilevy-ja-kahva`, VF-D `monitor/naytto-kylki-b` | SCALED; depth ESTIMATE. The strip is painted as on VF-D; one grip of VF-R has a bare zinc strip with three screws, not modelled |
 
 ## Diablo 31 drive
 
 | Item | Modelled | Source | Kind |
 |---|---|---|---|
 | Front | 452 mm over the end castings, 140 mm high, 70 mm in front of the cabinet | G02 (FIT); DWG 216362 for the 70 mm; Diablo Series 30 Product Description 81502A | SCALED / MEASURED |
-| Window, bars, lip | smoked window flat on top and bent down the front, three aluminium bars, the lowest 4.5 mm in front of the black panel; lip with the words on its sloping top face | G02, DB `muu-diablo-levyasema.jpg`, bitsavers `diablo/photos/Diablo_31` | SCALED |
+| Window, bars, lip | smoked window behind the bars: from the rear bar it slopes down and forward at about 45 degrees to a bend 27 mm above the lowest bar, then runs upright; three aluminium bars, the lowest 4.5 mm in front of the black panel; lip with the words on its sloping top face | VF-R `drives/levyasema-etupaneeli-lahelta` and `drives/levyasema-ulkona-kansi-auki` (the side plate shows the outline), G02 (bend and side plates), DB `muu-diablo-levyasema.jpg`, bitsavers `diablo/photos/Diablo_31` | SCALED by eye |
+| End castings | grey metal, the outer side a darker painted field inside a narrow edge | VF-R `drives/levyasema-ulkona-kansi-auki`, `case/viistosti-ylhaalta-oikea` | SCALED by eye |
 | LOAD / RUN rocker | white, 29 x 10 mm | G02, DB `muu-diablo-levyasema.jpg` | SCALED |
-| Four lamps | white, yellow, orange, red; 12.6 x 14 mm, 10 mm proud, pitch 22.2 mm | G02; DB `kotelo-edesta-1-sisar-alto1` (same drive) shows them no taller than wide | SCALED, about 1.5 mm |
+| Four lamps | white, lemon yellow (unlit; VF-R `drives/levyasema-etupaneeli-lahelta`, DB `kotelo-edesta-2`), orange, red; 12.6 x 14 mm, 10 mm proud, pitch 22.2 mm | G02; DB `kotelo-edesta-1-sisar-alto1` (same drive) shows them no taller than wide | SCALED, about 1.5 mm |
 | Words | LOAD, READY, CHECK, POWER | G02 for the first three, all four in the Diablo 31 photo | SCALED |
 | Name plate | 54 x 14.4 mm, grey, orange arrow head over a disc, "Diablo" only slightly lighter than the plate | G02; typeface matched by eye | SCALED, letter shapes ESTIMATE |
 | Drive body behind the front | plain box | not visible when closed | ESTIMATE |
@@ -91,14 +99,13 @@ MEASURED = figure in a document. SCALED = from a photo or an undimensioned drawi
 | Mask | black, textured: a channel 6 to 7 mm wide inside the rim, a rolled lip about 6 mm wide all round, then the slope to the glass | G01, G03 | SCALED; depth of the channel ESTIMATE |
 | Rear vent | recess 196 mm wide, dark sloping top about a third of its height, perforated metal 56 mm high with one screw | DB `naytto-takaa-1.jpg` (FIT) | SCALED; hole size ESTIMATE |
 | Two rear screws | at plus and minus 92 mm | same photo | SCALED |
-| Foot | black, turned, 112 mm wide | G01, G02, G03 (the DB unit has a pale one) | SCALED |
+| Foot | black, turned, 112 mm wide | G02, G03. VF-R, VF-D and DB `naytto-takaa-1` have a pale one; the main reference wins. The black ring under the shelf in G01 and VF-R is a coil of cable, not the foot | SCALED |
 | XEROX plate | 24 x 8.2 mm, blue with a metal frame, right end of the shelf | G01, G02, DB `naytto-sivu-1`; letters traced from the title block of DWG 209911 | SCALED |
 | Rear panel | black, set back in the frame, screws in the seen places | DB `naytto-takaa-1.jpg`, 480 x 640 pixels (FIT) | SCALED |
 | Three D connectors | two of 15-way size, one of 50-way size | same photo gives the sizes only; pin counts by shell size | sizes SCALED, pins ESTIMATE; PENDING: request 202 |
 | Toggle, fuse holder, yellow dot, figure 2, mains inlet | same places as in the photo | same photo | places SCALED, detail ESTIMATE; PENDING: request 202 |
 | White label on the rear panel | left out | text cannot be read, may hold a serial number | - |
 | Edges of the base | crisp along the arms (2.5 mm), softer towards the rear corners (11 mm) | G01, DB `naytto-sivu-1` | SCALED by eye |
-| Black bottom sheet | arc-shaped front edge between the arms | DB `naytto-edesta-1-sisar-alto1.jpg`: sister model with the same base | SCALED by eye |
 
 ## Keyboard, keyset, mouse, cables
 
@@ -107,9 +114,10 @@ MEASURED = figure in a document. SCALED = from a photo or an undimensioned drawi
 | Keys | 61, pitch 19.05 mm, rows offset 0, -0.5, -0.25, -0.75 units, space bar 8.8 units | G01, G03, DWG 217166 | SCALED |
 | Legends | as read in G01; wide sans serif, dark keys warm charcoal | G01, DB `naytto-sivu-1` | text read, typeface ESTIMATE |
 | Blank keys | three dark blanks at the right | G01, G03 | SCALED |
-| Keyset | five black bars 19.3 mm wide, pitch 26.4 mm, hinged cover between raised sides; pale pan, black foam between the bars only, four pale tabs at the hinge | bitsavers keyset photos, G04, DB `muu-keyset-1.jpg`, `hiiri-edesta-2-keyset.jpg` | SCALED |
+| Keyset | five black bars 19.3 mm wide, pitch 26.4 mm, hinged cover between raised sides; pale pan, one black foam sheet under the bars, four pale tabs at the hinge | bitsavers keyset photos, G04, DB `muu-keyset-1.jpg`, `hiiri-edesta-2-keyset.jpg`; five bars and one foam sheet also in VF-D `keyboard/sointunappaimisto-edesta`, `-kylki` (tabs there dark) | SCALED |
 | Mouse | pale yellow; palm end 44 mm wide at the top and 50 mm at the foot (0.88); three long black buttons, 38 x 29.5 mm together, at the cable end | G01, G02, G03, DB `hiiri-edesta-2-keyset.jpg`. The mouse in the `aikaisempi` photos is an earlier one and is not used | SCALED |
 | Mouse and keyset plugs | grey junction shell with a sliding lock | G04; DWG 209962 | shape SCALED, size ESTIMATE |
+| Keyboard cord | left out: a black cord from the middle of its rear edge under the shelf; hidden here, since the keyboard stands against the shelf | VF-D `keyboard/nappaimisto-edesta`, VF-R `monitor/naytto-ja-nappaimisto` | - |
 | Mouse and keyset cords into one plug at the base | simplified | no photo shows where they plug in | ESTIMATE |
 | Cables from display to J2 and J5 | black leads with grey plugs | types from DWG 216410 and 216414; their run and the connector at the display end are not shown in any photo | ESTIMATE |
 | Display mains cord | left out; the inlet is there | - | - |
@@ -125,3 +133,8 @@ MEASURED = figure in a document. SCALED = from a photo or an undimensioned drawi
 | `ref_levyasema` | `open-sources-2026-12-22/alto/muu-diablo-levyasema.jpg` | similar angle, not fitted |
 | `ref_takaa` | `open-sources-2026-12-22/alto/naytto-takaa-1.jpg` | fitted camera |
 | `ref_portit` | `open-sources-2026-12-22/alto/kotelo-takaa-2-alto2-takapaneeli-pois.jpg` | similar angle; cables hidden |
+| `ref_viisto` | VF-R `case/viistosti-oikealta-koko` | similar angle, not fitted |
+| `ref_etu` | VF-R `case/edesta-suoraan` | similar angle, not fitted |
+| `ref_levy` | VF-R `drives/levyasema-etupaneeli-lahelta` | similar height, not fitted |
+| `ref_kahva` | VF-R `case/viistosti-ylhaalta-oikea`, VF-D `monitor/naytto-kylki-b` | similar angle, not fitted |
+| `ref_naytto` | VF-D `monitor/naytto-kylki-b` | similar angle, not fitted |

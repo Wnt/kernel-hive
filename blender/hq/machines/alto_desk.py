@@ -87,11 +87,11 @@ def keyset(m, arts):
     geo.bevel(ob, 1.1, 2, 35)
     geo.cut(ob, [geo.box("s", (138, 91, 60), (0, 50.5, 6.5), None, 1.2, 2)], c)
     geo.cut(ob, [geo.box("s", (140.2, 90, 60), (0, 134.2, 6.5), None, 0)], c)
-    lid = geo.prism("kslid", [(88.5, 20.5), (88.5, 35.5), (91, 38.0), (d - 0.3, 38.0), (d - 0.3, 6.5), (d - 2.5, 6.5), (d - 2.5, 35), (92, 35), (90.6, 20.5)], "x", -69.4, 69.4, c)
+    lid = geo.prism("kslid", [(88.5, 20.5), (88.5, 38.0), (d - 0.3, 38.0), (d - 0.3, 6.5), (d - 2.5, 6.5), (d - 2.5, 35), (91, 35), (90.6, 20.5)], "x", -69.4, 69.4, c)
     geo.bevel(lid, 0.6, 2, 35)
     parts = [ob, lid]
-    # black foam lies between the bars only: the painted pan shows at the sides, in front and as four tabs at the hinge
-    parts += tint(m, arts, "foam", *(geo.box("foam", (11, 71.5, 2.4), ((i - 1.5) * 26.4, 49.7, 6.4), None, 0) for i in range(4)))
+    # one black foam sheet under the bars: the painted pan shows at the sides, in front and as four tabs at the hinge
+    parts += tint(m, arts, "foam", geo.box("foam", (123, 71.5, 2.4), (0, 49.7, 6.4), None, 0))
     for i in range(-2, 3):
         key = geo.prism("kskey", [(10, 11.5), (10, 16.6), (11.6, 17.4), (112, 25.5), (112, 18)], "x", i * 26.4 - 9.65, i * 26.4 + 9.65, None)
         geo.bevel(key, 0.7, 2, 35)

@@ -616,6 +616,81 @@
    32,
    1300,
    1300
+  ],
+  "ref_kahva": [
+   [
+    1.0,
+    1.0,
+    0.35
+   ],
+   [
+    0.25,
+    0.35,
+    -0.04
+   ],
+   26,
+   1400,
+   1000
+  ],
+  "ref_viisto": [
+   [
+    1.35,
+    1.35,
+    1.75
+   ],
+   [
+    0.05,
+    0.5,
+    0.0
+   ],
+   30,
+   1400,
+   1300
+  ],
+  "ref_etu": [
+   [
+    0.05,
+    1.75,
+    1.95
+   ],
+   [
+    0,
+    0.42,
+    0.2
+   ],
+   27,
+   1200,
+   1300
+  ],
+  "ref_levy": [
+   [
+    0.12,
+    0.95,
+    0.95
+   ],
+   [
+    0.05,
+    0.47,
+    0.36
+   ],
+   34,
+   1400,
+   900
+  ],
+  "ref_naytto": [
+   [
+    0.75,
+    1.05,
+    1.0
+   ],
+   [
+    0,
+    0.82,
+    0.02
+   ],
+   32,
+   1300,
+   1200
   ]
  },
  "page": {
@@ -632,7 +707,7 @@
    ],
    [
     "Picture",
-    "Drawn on the curved glass, 195 x 260 mm for 606 x 808 dots. The radius of the glass, about 700 mm, comes from two oblique photos; the size of the lit picture is an estimate."
+    "Drawn on the curved glass, 204 x 270 mm for 606 x 808 dots. The radius of the glass, about 700 mm, comes from two oblique photos; the size of the lit picture is scaled from pictures of two working machines."
    ],
    [
     "Keyboard",
