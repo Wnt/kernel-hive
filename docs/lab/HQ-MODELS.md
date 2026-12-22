@@ -34,6 +34,33 @@ These models are **not wired into the hall**: they are judged in a separate view
 - Order that works: outer shells and front, `--quick` render, compare with the photo, then
   controls, legends, rear, cables. About 28 materials in five groups fits the 30 draws.
 
+## Close-up checklist: ports, plugs, vents, logos
+
+Jonni's review found these too coarse on the first machines. Model them for each machine from
+its own photos; there is no shared parts library. A small helper is fine only for a standard
+connector that repeats unchanged. Render each item from 10-20 cm beside a photo before the
+final bake.
+
+- **Every port is the right kind, in the right place and order**: count them against a rear
+  photo or the service manual. Real shell size, a recess with depth, the right number of pins
+  or holes in the right rows, the key or notch, and jackscrews, latches or clips where the
+  real one has them. No plain dark rectangles.
+- **Mounting**: the cutout in the panel, the bracket or nut round it, the slot covers with
+  their screws, and the printed or stamped icon or label at each port.
+- **Every cable ends in a plug seated in its own port**: plug body, thumbscrews or grip, strain
+  relief, then a bend the cable could really make. No cable passes through a case, ends in the
+  air or enters a blank panel. Check both ends, the monitor's and the keyboard's too.
+- **Power**: the inlet has its three blades and shroud; add the cord if the machine is shown
+  running, and the switch with its marking.
+- **Vents and fan grilles are holes**, in the real pattern and count, with sheet thickness and
+  a dark space behind. Where the fan shows, model hub, blades and finger guard.
+- **Logos and badges**: trace the real outline and colours, never a similar font. Embossed,
+  inset or a separate plate as on the machine, with an edge that catches light. At least
+  15 texture pixels per millimetre, so that it stays sharp when it fills the view.
+- **Budget**: the near version stays under 50 000 triangles and 30 draws. Save on hidden faces,
+  cable segments and small radii first. If the detail still does not fit, report how much is
+  missing instead of dropping it silently.
+
 ## Leave room for the insides
 
 Some machines will later open their panels and come apart into components, so model every
