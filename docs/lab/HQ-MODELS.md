@@ -34,6 +34,23 @@ These models are **not wired into the hall**: they are judged in a separate view
 - Order that works: outer shells and front, `--quick` render, compare with the photo, then
   controls, legends, rear, cables. About 28 materials in five groups fits the 30 draws.
 
+## Leave room for the insides
+
+Some machines will later open their panels and come apart into components, so model every
+new one so that this can be added without starting over. Not yet tried on a finished machine.
+
+- Keep what comes off (lid, front bezel, side covers, drive bezels) in lists of their own,
+  not fused with the chassis by a boolean. A key in `groups` becomes one glTF node, so a
+  removable panel gets its own key, named `panel_<what>`.
+- Give shells a wall thickness and a hollow where the insides go; no solid blocks. The rear
+  panel belongs to the chassis, with its connectors at their real places.
+- Note in the module's docstring how each panel opens (hinge line or slide direction) and
+  which photos show the inside. B160L: Commons 19, 21, 85 and 90.
+- Every group adds draws. Put the insides in a separate file, loaded when the machine opens,
+  and keep the closed near version inside the bar below.
+
+`ss5` and `b160l` predate this: their covers are joined into `system`, and the body is solid.
+
 ## Test renders
 
 `blender/hq/view/shot.cjs` renders GLBs with the light of the comparison page. In a scratch
