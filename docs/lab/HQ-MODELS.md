@@ -94,6 +94,9 @@ a unit goes to main.
 
 ### Building one
 
+`openable.closed(build(a, arts), "system", ...)` hands over the closed machine's own objects, sorted by near group and by panel and without
+the `fill_` stand-ins, so that both files are the same machine. The picture of a built-in tube is a part of its own with the id `screen`: a live picture goes on it.
+
 The open version is a dict from `open_kit(a, arts)` in `machines/<id>.py`; `open_art(a)` there
 draws its artwork:
 
