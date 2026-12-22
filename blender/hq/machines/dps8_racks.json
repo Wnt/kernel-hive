@@ -5,13 +5,13 @@
   "yleis": [[2.7, 1.75, 5.6], [-0.35, 0.8, 0], 34, 1700, 1100],
   "edesta": [[0, 0.95, 8.6], [0, 0.93, 0], 18, 1700, 1100],
   "edesta_cpu": [[0.97, 0.95, 6.0], [0.97, 0.93, 0.41], 19, 900, 1300],
-  "ref_cpu_b": [[1.535, 1.398, 2.423], [0.877, 0.98, 0.047], 46.3, 867, 1500, [], -2.85],
-  "ref_logos": [[-0.224, 1.283, 2.253], [1.113, 1.259, 0.142], 32.4, 1020, 1500, [], -0.52],
-  "ref_row_end": [[2.976, 1.312, 1.25], [0.645, 1.025, 0.393], 49.5, 945, 1500, [], -0.16],
-  "ref_rear_row": [[3.214, 1.647, -1.772], [0.994, 1.253, -0.692], 35.2, 1500, 1025, [], 0.79],
-  "ref_freestanding": [[10.017, 1.493, 3.735], [7.821, 1.351, 2.548], 23.0, 1500, 892, [], 0.33],
-  "ref_row_colour": [[3.837, 1.176, 4.214], [1.969, 1.17, 2.553], 38.5, 1500, 1125, [], 0.35],
-  "ref_open": [[1.0, 1.35, 3.3], [0.92, 0.98, 0.3], 38, 1100, 1450],
+  "ref_cpu_b": [[1.524, 1.388, 2.412], [0.871, 0.973, 0.053], 46.3, 867, 1500, [], -2.85],
+  "ref_logos": [[-0.222, 1.274, 2.243], [1.105, 1.25, 0.147], 32.4, 1020, 1500, [], -0.52],
+  "ref_row_end": [[2.955, 1.303, 1.247], [0.641, 1.018, 0.396], 49.5, 945, 1500, [], -0.16],
+  "ref_rear_row": [[3.192, 1.636, -1.766], [0.987, 1.244, -0.693], 35.2, 1500, 1025, [], 0.79],
+  "ref_freestanding": [[9.947, 1.483, 3.715], [7.767, 1.342, 2.536], 23.0, 1500, 892, [], 0.33],
+  "ref_row_colour": [[3.81, 1.168, 4.191], [1.955, 1.162, 2.541], 38.5, 1500, 1125, [], 0.35],
+  "ref_open": [[0.993, 1.341, 3.283], [0.914, 0.973, 0.304], 38, 1100, 1450],
   "strip": [[1.23, 1.53, 0.95], [1.25, 1.525, 0.41], 24, 1500, 560],
   "strip_vasen": [[0.75, 1.53, 1.05], [0.75, 1.525, 0.41], 26, 1500, 560],
   "strip_iom": [[-1.2, 1.53, 1.05], [-1.2, 1.525, 0.41], 26, 1500, 560],
@@ -41,8 +41,8 @@
  "page": {
   "maker_year": "Honeywell Information Systems, 1982",
   "intro": "A Honeywell DPS 8/70M, a mainframe that ran Multics: I/O multiplexer, main memory unit and CPU in one row of cabinets. The Mainz university site and the DOCKMASTER system used it.",
-  "dims": [["System", "three cabinets, about 2980 x 820 x 1870 mm (W x D x H); height and depth from the sister DPS 8/47, width solved from photos"], ["Doors", "twelve, 1.5 mm steel; front and rear both open"], ["Operator's panel", "eight lamps, four keys; layout from photos and the installation manual"], ["Inside", "only what the open doors show, from the CPU installation manual and photos of the Mainz site; the IOM and memory interiors repeat the CPU's"], ["Desk", "not Honeywell's; its size is an estimate"]],
+  "dims": [["System", "three cabinets bolted together, 2958 x 826 x 1854 mm (W x D x H), from Honeywell's Site Preparation Manual of 1986 (CPU68LA, IOM, MMU: 1030 mm wide each with two end panels of 33 mm)"], ["Doors", "twelve, 1.5 mm steel; front and rear both open"], ["Operator's panel", "eight lamps, four keys; layout from photos and the installation manual"], ["Inside", "only what the open doors show, from the CPU installation manual and photos of the Mainz site; the IOM and memory interiors repeat the CPU's"], ["Desk", "not Honeywell's; its size is an estimate"]],
   "cams": [["Overview", [2.7, 1.75, 5.6], [-0.35, 0.8, 0]], ["Front", [0, 1.1, 6.6], [0, 0.93, 0]], ["CPU", [1.6, 1.5, 2.9], [0.97, 1.05, 0.41]], ["Operator's panel", [1.23, 1.55, 1.15], [1.23, 1.52, 0.41]], ["End panel", [4.0, 1.4, 2.2], [1.3, 0.95, 0]], ["Terminal", [-1.2, 1.35, 3.0], [-2.1, 0.8, 0.8]], ["Rear", [1.6, 1.4, -5.2], [0, 0.9, 0]]]
  },
- "with": [{"model": "dps8", "pos": [-2.35, 0.72, 0.985], "rotY": 0, "screen": true}]
+ "with": [{"model": "dps8", "pos": [-2.338, 0.72, 0.988], "rotY": 0, "screen": true}]
 }

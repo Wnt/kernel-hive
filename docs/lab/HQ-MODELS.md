@@ -78,7 +78,8 @@ A **unit** is one thing that opens: the computer, or a disk drive beside it. Eve
 
    `unit` gives the file name and, when it is not the machine itself, its own `machines/<unit>.py` with `open_art` and
    `open_kit`. `name` is the button. `views` are metres in the machine's own frame, from the step named by the key until the next
-   key; 0 and the last step are required.
+   key. Three are required: 0, the **open step** and the last step. The open step is the smallest key above 0: the step after which
+   one sees inside, like the C64's 2. The hall's opening stops there first.
 
 Rules for whoever shows it:
 
@@ -93,6 +94,9 @@ checks the file against all of this; with `<machine>.near.glb` in the same folde
 a unit goes to main.
 
 ### Building one
+
+`openable.closed(build(a, arts), "system", ...)` hands over the closed machine's own objects, sorted by near group and by panel and without
+the `fill_` stand-ins, so that both files are the same machine. The picture of a built-in tube is a part of its own with the id `screen`: a live picture goes on it.
 
 The open version is a dict from `open_kit(a, arts)` in `machines/<id>.py`; `open_art(a)` there
 draws its artwork:

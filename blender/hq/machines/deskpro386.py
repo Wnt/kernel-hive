@@ -105,7 +105,6 @@ def build(a, arts):
     # the border of the tube stays in `groups` for near and far; the case that opens carries it on the panel
     opens, edge = "--case" in sys.argv, parts[-1]
     if opens:  # the picture rides with the display
-        geo.one_surface([glass, edge])
         glass["group"], glass["order"], glass["deg"] = "monitor", 3, 0.0
         glass["axis"], glass["move"] = panels.gl((1, 0, 0)), panels.gl(SLIDE, 0.001)
     at = {"pivot": (x, y, 75)}

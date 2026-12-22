@@ -25,7 +25,7 @@ from machines import pc300pl_monitor as mon
 from machines import pc300pl_rear as rear
 
 UNIT = (0, -95, 0)
-MON = (0, UNIT[1] + 18, case.H)
+MON = (0, UNIT[1] + 18, case.H + 0.3)  # on its feet: level with the lid, the far bake would take the foot's underside for the outside
 KEYS = (-14, -232, 0)
 MOUSE = (292, -232, 0)
 LIFT = (0, -52, 320)
@@ -187,8 +187,6 @@ def build(a, arts):
     uy = UNIT[1]
     # the border of the tube has to stay in `groups` for near and far; only the case that opens carries it on the panel
     opens, edge = "--case" in sys.argv, parts[-1]
-    if opens:
-        geo.one_surface([glass, edge])
     up = {"pivot": (0, uy, 64), "move": LIFT, "order": 1}
     kit = {
         "groups": {"system": body, "monitor": [] if opens else [edge], "keyboard": keys, "mouse": rat, "cables": cords},
