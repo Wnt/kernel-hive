@@ -63,7 +63,7 @@ SPARCstation 10 entry carries real dimensions and weight.
 
 | Source | Why |
 |---|---|
-| YouTube frames | Terms forbid downloading and automated access unless the service, YouTube's written permission or the law allows it; the API policies forbid storing audiovisual content. No `yt-dlp`, no scripted player screenshots. OK: finding videos by web search, and oEmbed for title and author |
+| YouTube in bulk | See [Frames from a video](#frames-from-a-video). Single videos through the counted downloader only |
 | Flickr pages by script | robots.txt shuts out unlisted agents; use Openverse |
 | ManualsLib | robots.txt shuts out ClaudeBot, and `/download/` for everyone |
 | archive.retro.co.za | Bot check |
@@ -75,6 +75,46 @@ SPARCstation 10 entry carries real dimensions and weight.
 YouTube videos re-uploaded to archive.org are reachable there, but the uploader
 may not hold the rights. Prefer films archive.org hosts itself, such as
 *Computer Chronicles* (640x480: good for context, weak for detail).
+
+## Frames from a video
+
+Two steps, on Jonni's M5 Mac:
+
+1. **Download**, only with `~/kernel-hive-3d/videot/lataa.py <URL>` on the M5. It
+   counts against Jonni's limit of 20 videos a day. Never download from YouTube
+   on the dev box or with a bare `yt-dlp`: that skips the count.
+2. **Choose frames** with `scripts/dev/video-frames.py`: a few sharp frames, all
+   different, sorted by topic. It reads local files and archive.org, and
+   downloads nothing else.
+
+```sh
+scripts/dev/video-frames.py scan video.mp4 --page 'https://www.youtube.com/watch?v=...'
+# LOOK at sheet-*.jpg (numbered candidates); scan.json has what is said at each
+scripts/dev/video-frames.py find <DIR> 'power supply' motherboard
+# more numbered candidates, from where those words are said: LOOK at find-*.jpg
+scripts/dev/video-frames.py pick <DIR> 119=case-front 32=case-rear:ports 49=pcb:mainboard
+```
+
+- `<DIR>` is `~/scene-v2-reference/video-frames/<id>/`, or `--out`. The tool
+  refuses to write inside a git repo. Needs python 3.11+ with `numpy` and
+  `opencv-python-headless`, plus `ffmpeg`.
+- Topics used so far: `case-front`, `case-side`, `case-rear`, `ports`,
+  `peripherals`, `pcb`, `internals`. The tool finds sharp and different frames;
+  it does not know what they show. Choosing and naming is yours, by looking.
+- Scan a small copy and pick from a large one of the same video with
+  `pick ... --video large.mp4`; the times still apply.
+- `find` needs words with times: captions next to the video (`<name>*.srt`, vtt,
+  json3), or `<DIR>/transcript.srt` (also vtt, json with `segments`, or lines
+  starting with a time). `audio <DIR>` writes `audio.m4a` for transcribing; the
+  M5 has `~/kernel-hive-3d/litterointi/litteroi.sh`. Matching is loose, because
+  speech-to-text writes "SunSpark Station". A part is often shown before or
+  after it is named.
+- A 16-minute 360p file scanned in 34 s on the dev box; over a minute when the box is busy.
+- YouTube's terms forbid downloading and automated access without permission.
+  Jonni decided on this knowing that, for single videos as private references.
+  No cookies, logins or tokens: if YouTube refuses, stop and tell Jonni. On
+  2026-12-22 a 2160p download was refused on the dev box (403 after 41 MB, yt-dlp
+  2026.08.19) and worked on the M5 (2026.11.23).
 
 ## Commands
 
