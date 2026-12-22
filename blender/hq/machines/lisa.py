@@ -17,6 +17,9 @@ lower one behind the feet.
 
 import geo
 from machines import lisa_art, lisa_case, lisa_desk, lisa_rear, paint, place
+from machines.lisa_inside import open_art, open_kit
+
+__all__ = ["art", "build", "open_art", "open_kit"]
 
 CPU, KEYS, MOUSE, TURN = (0, -105, 0), (0, -214, 0), (300, -214, 0), -5
 

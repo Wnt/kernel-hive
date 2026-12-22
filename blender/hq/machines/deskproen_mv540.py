@@ -196,16 +196,22 @@ def skin():
         f = min(1.0, max(0.0, (p.z - 336) / 36))
         land.append(back(p.z) + 1 + f * 27 * (1 - min(1.0, abs(p.x) / 177) ** 2.5))
         on.append(f)
-    goal = [section(y, 5, 9)[i] for i, y in enumerate(land)]
-    ahead = [section(y + 8, 5, 9)[i] for i, y in enumerate(land)]
+
+    def slice_at(ys, drop):
+        """Points of the dome at their own depths; its shoulders are lowered to the end of the cheek, or a black pocket opens there."""
+        out = [section(y, 5, 9)[i] for i, y in enumerate(ys)]
+        return [geo.Vector((p.x, p.y, p.z - drop * f * min(1.0, abs(p.x) / 172) ** 4)) for p, f in zip(out, on, strict=True)]
+
+    goal, ahead = slice_at(land, 15), slice_at([y + 8 for y in land], 14)
     blend = [[], []]
     for i, (p, q) in enumerate(zip(cheek[-1], goal, strict=True)):
         long = (q - p).length
-        a = (cheek[-2][i] - cheek[-4][i]).normalized() * long * on[i]
-        b = (ahead[i] - q).normalized() * long * on[i]
+        soft = long * on[i] * (1 - min(1.0, abs(p.x) / 172) ** 4)  # straight at the cheeks, where a curve would fold over itself
+        a = (cheek[-2][i] - cheek[-4][i]).normalized() * soft
+        b = (ahead[i] - q).normalized() * soft
         for lp, t in zip(blend, (0.33, 0.67), strict=True):
             lp.append(p * (2 * t**3 - 3 * t * t + 1) + a * (t**3 - 2 * t * t + t) + q * (3 * t * t - 2 * t**3) + b * (t**3 - t * t))
-    mid = [section((y + 138) / 2, 5, 9)[i] for i, y in enumerate(land)]
+    mid = slice_at([(y + 138) / 2 for y in land], 6)
     return [*cheek, *blend, goal, mid, *(section(y, 5, 9) for y in (138, 168, 200, 235, 270, 300, 325, 345, 358, 368, 376, 383, 388, 391))]
 
 
@@ -219,6 +225,7 @@ def shell(m, arts):
         out += field(m, t, s)
         for z in (285, 187):
             out.append(geo.box("slit", (0.5, 1.4, 11), (s * (W / 2 - 0.1), SEAM + 0.3, z - 5.5), m["void"], 0))
+    under_field(dome)
     ft = tree(*[o for o in out if o.name.startswith("mfield")])
     for s in (-1, 1):
         out.append(cling(ft, m, arts, "bigq", 96, (s * 260, 182, 207), (0, s, 0), (0, 0, 1), (-s, 0, 0), 9, 9, 0.3))
@@ -273,29 +280,62 @@ FIELD_TOP = curve([(70, 308), (84, 306), (128, 301), (176, 291), (228, 274), (27
 FIELD_LOW = curve([(70, 103), (84, 105), (140, 112), (191, 124), (242, 145), (279, 168), (302, 184), (315, 195), (321, 205), (323, 212)])
 
 
-def field(m, t, s):
-    """Drop-shaped flat of the side with the rounded rim that runs round it (photos 09, 14). It starts below the flange's cheek."""
-    n = 15
-    ys = [math.sin(math.pi / 2 * i / n) ** 0.9 for i in range(n + 1)]
+NF = 15  # points along each long side of the field
+
+
+def field_edge():
+    """Outline (y, z) of the side field. It starts below the flange's cheek."""
+    ys = [math.sin(math.pi / 2 * i / NF) ** 0.9 for i in range(NF + 1)]
     a, b = back(105) + 3.5, back(306) + 2.0
     edge = [(a + (322.8 - a) * u, FIELD_LOW(a + (322.8 - a) * u)) for u in ys] + [(b + (322.8 - b) * u, FIELD_TOP(b + (322.8 - b) * u)) for u in reversed(ys)]
-    edge += [(back(z) + 2.5, z) for z in (245, 185, 145, 130, 119)]  # along the cheek, where the rim has run out
+    return edge + [(back(z) + d, z) for z, d in ((245, 2.5), (185, 2.5), (145, 3.5), (130, 4.5), (119, 4.5))]  # along the cheek, where the rim has run out
+
+
+def inset(edge, d):
+    """The outline moved in by d."""
+    out = []
+    for i, (y, z) in enumerate(edge):
+        (ya, za), (yb, zb) = edge[i - 1], edge[(i + 1) % len(edge)]
+        k = math.hypot(yb - ya, zb - za)
+        out.append((y - (zb - za) / k * d, z + (yb - ya) / k * d))
+    return out
+
+
+def under_field(dome):
+    """The dome below the side fields: faces the field hides are left out, the corners of those it half hides are sunk,
+    so that none of them comes through."""
+    line = inset(field_edge(), 0.6)
+
+    def hidden(p):
+        hit = False
+        for (ya, za), (yb, zb) in zip(line, [*line[1:], line[0]], strict=True):
+            if (za > p.z) != (zb > p.z) and p.y < ya + (p.z - za) / (zb - za) * (yb - ya):
+                hit = not hit
+        return hit and abs(p.x) > 60
+
+    low = [hidden(v.co) for v in dome.data.vertices]
+    bm = geo.bmesh.new()
+    bm.from_mesh(dome.data)
+    bm.verts.ensure_lookup_table()
+    gone = [f for f in bm.faces if all(low[v.index] for v in f.verts)]
+    for v, q in zip(bm.verts, low, strict=True):
+        if q:
+            v.co.x -= math.copysign(1.4, v.co.x)
+    geo.bmesh.ops.delete(bm, geom=gone, context="FACES")
+    bm.to_mesh(dome.data)
+    bm.free()
+
+
+def field(m, t, s):
+    """Drop-shaped flat of the side with the rounded rim that runs round it (photos 09, 14). It starts below the flange's cheek."""
+    n, edge = NF, field_edge()
 
     def on(y, z, off):
         q, nrm, _i, _d = t.ray_cast(geo.Vector((s * 260, y, z)), geo.Vector((-s, 0, 0)))
         return q + (nrm if nrm.x * s > 0 else -nrm) * off
 
-    def inner(d):
-        """The outline moved in by d."""
-        out = []
-        for i, (y, z) in enumerate(edge):
-            (ya, za), (yb, zb) = edge[i - 1], edge[(i + 1) % len(edge)]
-            k = math.hypot(yb - ya, zb - za)
-            out.append((y - (zb - za) / k * d, z + (yb - ya) / k * d))
-        return out
-
-    loops = [[on(y, z, off if i < 2 * n + 2 else min(off, 1.0)) for i, (y, z) in enumerate(inner(d))] for d, off in ((-0.6, -0.5), (0.1, 0.6), (1.1, 1.3), (3.3, 1.3), (4.2, 0.6), (5.0, 0.5))]
-    core = inner(5.0)
+    loops = [[on(y, z, off if i < 2 * n + 2 else min(off, 1.0)) for i, (y, z) in enumerate(inset(edge, d))] for d, off in ((-0.6, -1.6), (0.1, 0.6), (1.1, 1.3), (3.3, 1.3), (4.2, 0.6), (5.0, 0.5))]
+    core = inset(edge, 5.0)
     loops += [[on(185 + (y - 185) * k, 206 + (z - 206) * k, off) for y, z in core] for k, off in ((0.95, 1.1), (0.87, 1.2), (0.74, 1.0), (0.5, 0.8), (0.1, 0.7))]
     ob = geo.loft("mfield", loops, m["mon"], False, True)
     geo.shade(ob, math.radians(60))
@@ -378,17 +418,28 @@ def monitor(m, arts):
     return [edge, *front(m, arts), *shell(m, arts), *foot(m, arts), *r], glass, end, way
 
 
-def far(k):
-    """Low solids that the near version is baked onto; the front follows the same rings as front()."""
-
-    def few(p):
-        """The top and bottom edges are bowed forward 29 mm: they keep their quarter points, the sides only their ends."""
-        return [p[i * 9 + j] for i in range(4) for j in ((0, 5) if i % 2 == 0 else (0, 5, 6, 7, 8))]
-
-    fr = [[geo.Vector((x, y, z)) for x, z in few(outline(s, a, 1, 4))] for s, a, y in ((34, 48, 84), (1.5, 18, 84), (0, 1, 50))]
-    fr += [[geo.Vector((x, SEAM + (bow(x, z) - SEAM) * q, z)) for x, z in few(outline(s, a, b, 4))] for s, a, b, q in
-           ((0, 7, 4, 0.52), (2, 24.5, 17.5, 0.92), (9, 33.5, 31, 1))]  # fmt: skip
-    fr.append([geo.Vector((x, geo.tube_y(x, z, CZ, APEX, RADIUS, VERT) + 0.6, z)) for x, z in few(geo.rrect_n(GLASS_W, GLASS_H, GLASS_R, 5, 4, 0, CZ))])
-    stand = [[geo.Vector((r * math.cos(math.pi * i / 4.5), 125 + r * math.sin(math.pi * i / 4.5), z)) for i in range(9)] for r, z in ((106, 3), (53, 34), (52, 62))]
-    dome = [section(y)[::3] for y in (70, 133, 250, 345, 391)]
-    return [geo.loft("f", fr, k, False, False), geo.loft("f", dome, k, False), geo.box("f", (252, 276, 100), (0, 214, 62), k, 0), geo.loft("f", stand, k, False, False)]
+def far(k, fine=False):
+    """Low solids that the near version is baked onto. Front, flange and dome follow the near rings, and the box under the dome
+    tapers like the near one, so that the bake finds its surface everywhere. About 430 triangles in a desk set, 1040 when `fine`."""
+    if fine:
+        pick = body = range(0, 56, 2)
+        rings, sides = (0, 4, 6, 8, 9, 11, 13, 15, 17, 18, 20, 22, 24), 16
+    else:  # the corners of each side, and four more points where the edge is bowed, at the top and the bottom
+        pick = [i * 14 + j for i in range(4) for j in ((0, 5) if i % 2 == 0 else (0, 5, 7, 9, 11, 13))]
+        body = [i * 14 + j for i in range(4) for j in ((0, 2, 5) if i % 2 == 0 else (0, 3, 5, 9))]  # the dome's shoulders are too round for one chord
+        rings, sides = (0, 6, 9, 13, 16, 18, 21, 24), 12
+    near = skin()
+    rear = geo.loft("f", [[near[i][j] for j in body] for i in rings], k, False, True)
+    face = []
+    for side, top, low, q in ((0.2, 0.4, 1, None), (0, 7, 4, 0.52), (2, 24.5, 17.5, 0.92), (9, 33.5, 31, 1)):
+        ring = outline(side, top, low)
+        face.append([geo.Vector((x, SEAM + (0.7 if q is None else (bow(x, z) - SEAM) * q), z)) for x, z in (ring[j] for j in pick)])
+    ring = geo.rrect_n(GLASS_W, GLASS_H - LIP, 9, 5, 9, 0, CZ - LIP / 2)
+    face.append([geo.Vector((x, geo.tube_y(x, z, CZ, APEX, RADIUS, VERT) + 0.6, z)) for x, z in (ring[j] for j in pick)])
+    bezel = geo.loft("f", face, k, False, False)
+    box = geo.loft("f", [geo.xy([(-w, a), (w, a), (w, b), (-w, b)], z) for w, a, b, z in ((124, 76, 353, 66), (129, 74, 347, 110), (134, 74, 335, 172))], k)
+    circle = [(math.cos(2 * math.pi * i / sides), math.sin(2 * math.pi * i / sides)) for i in range(sides)]
+    stand = geo.loft("f", [[geo.Vector((r * c, 125 + r * s, z)) for c, s in circle] for r, z in ((105, 2), (92, 13), (58, 32), (52, 66))], k, False, False)
+    for ob in (rear, bezel, stand):
+        geo.shade(ob, math.radians(45))
+    return [rear, bezel, box, stand]

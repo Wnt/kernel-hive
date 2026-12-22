@@ -2,6 +2,36 @@
  "name": "Compaq AlphaServer ES40",
  "screen": "spa/public/posters/tru64/desktop.webp",
  "views": {
+  "pari": [
+   [
+    1.05,
+    1.5,
+    2.4
+   ],
+   [
+    0,
+    0.56,
+    0
+   ],
+   29,
+   1500,
+   1100
+  ],
+  "pariylh": [
+   [
+    -0.2,
+    3.5,
+    0.02
+   ],
+   [
+    -0.2,
+    0,
+    0
+   ],
+   24,
+   1300,
+   1100
+  ],
   "yleis": [
    [
     1.15,
@@ -328,7 +358,7 @@
  },
  "page": {
   "maker_year": "Compaq, 1999",
-  "intro": "A 64-bit Alpha server for up to four processors, here in its floor-standing pedestal.",
+  "intro": "A 64-bit Alpha server for up to four processors, here in its floor-standing pedestal. The Compaq MV540 monitor on top of it is our own pairing, a stand-in of the period, not a documented one.",
   "dims": [
    [
     "Pedestal",
@@ -351,13 +381,13 @@
    [
     "Overview",
     [
-     1.15,
-     1.15,
-     1.75
+     1.05,
+     1.5,
+     2.4
     ],
     [
      0,
-     0.38,
+     0.56,
      0
     ]
    ],
@@ -406,5 +436,17 @@
    "alt": "Blue-grey Compaq AlphaServer ES40 pedestal with other equipment on and beside it",
    "cap": "unused"
   }
- }
+ },
+ "with": [
+  {
+   "model": "mon_mv540",
+   "pos": [
+    0.0,
+    0.782,
+    0.1
+   ],
+   "rotY": 0.25,
+   "screen": true
+  }
+ ]
 }

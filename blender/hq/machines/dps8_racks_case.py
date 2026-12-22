@@ -108,7 +108,7 @@ def plane(s, groups, hole, d, out):
 
 
 def louvres(s, u0, u1, top, n, lean=3.2):
-    """Strips at the 3/4-inch step, each leaning out at its lower edge, with an open slot of 5.5 mm above it."""
+    """Strips at one step, each leaning out at its lower edge, with an open slot of 5.5 mm above it."""
     prof = [(5.5, 0.0), (8.5, lean / 2), (lay.STEP - 0.6, lean)]
     lip = lean - 1.2
     for i in range(n):
@@ -191,8 +191,8 @@ def door(m, side, behind=False):
             c = at(14, z0 + 50 + i * (z1 - z0 - 100) / 6, -depth - 3.0)
             y = sorted((c.y, at(0, 0, -depth - 5.0).y))
             out.append(geo.cylinder("stripscrew", 4.5, *y, "y", m["frame"], (c.x, c.z), 8))
-        for u in () if behind else (85, 290):  # two shallow ribs from the box down to the louvres (open-02)
-            out.append(geo.box("rib", (8, 3, 730), at(u, 640, -depth - 1.5), m["door"], 0))
+        for u in () if behind else (84, 288):  # two shallow ribs from the box down to the louvres (open-02)
+            out.append(geo.box("rib", (8, 3, 725), at(u, 635.5, -depth - 1.5), m["door"], 0))
     if side < 0:  # flush latches near the slit, a long lever and its finger piece: only their grooves show
         h0, h1 = lay.HANDLE
         dark, lit = Sheet(at), Sheet(at)
@@ -207,9 +207,14 @@ def door(m, side, behind=False):
     x = side * (lay.HALF - 20)
     for z in (z0 + 4, z1 - 12):
         c = at(x, z, 0)
-        y = c.y + (14 if behind else -14)
-        out.append(geo.box("lug", (28, 36, 7), (c.x, y, z), m["frame"], 1.5, 1))
+        out.append(lug(c.x, c.y, 4, 1 if behind else -1, z, m["frame"]))
     return out
+
+
+def lug(x, face, back, o, z, mat):
+    """Hinge plate, 18 wide with a round end about the pin, 18 before the door face; o is -1 at the front, 1 at the rear."""
+    pts = [(x + 9 * a, face + o * (18 + 9 * b)) for a, b in unit(12)[:7]]
+    return geo.prism("lug", [*pts, (x - 9, face - o * back), (x + 9, face - o * back)], "z", z, z + 6, mat)
 
 
 def slab(at, name, u0, u1, v0, v1, d, mat, r=0.6):
@@ -261,10 +266,10 @@ def strip(m, arts, side, word, number, lit):
     d = 3.6
     out = [slab(front, "strip", u0, u0 + p1 - p0, z0, z1, d, m["soft"], 0.8)]
 
-    wide = lay.WIDE if side > 0 else 1.0
+    wide = lay.K * (lay.WIDE if side > 0 else 1.0)
 
     def spot(x, y, up=0.35):
-        return Vector((u0 + x * wide, -d - up, z1 - y))
+        return Vector((u0 + x * wide, -d - up, z1 - y * lay.K))
 
     s = Sheet(lambda x, y, z: Vector((x, y, z)))
 
@@ -273,7 +278,7 @@ def strip(m, arts, side, word, number, lit):
 
     t = 0.65
     l1, l2 = lay.LINES
-    w = p1 - p0
+    w = (p1 - p0) / lay.K
     if side < 0:
         k = 0.3
         glyphs = [lay.letter(c) for c in word]
@@ -293,7 +298,7 @@ def strip(m, arts, side, word, number, lit):
         glyph = lay.shift((o, holes), 413.5 - gw * slim / 2, (l1 + l2) / 2 - lay.CAP * k / 2, k)
         out.append(ink("number", [glyph], spot, m["red" if number == "B" else "letter"]))
     else:
-        e = w / wide - 2
+        e = (p1 - p0) / wide - 2
         rule(0.5, e, l1 - t, l1 + t)
         rule(0.5, lay.GAP[0], l2 - t, l2 + t)
         rule(lay.GAP[1], e, l2 - t, l2 + t)
@@ -307,9 +312,9 @@ def strip(m, arts, side, word, number, lit):
             rings = [geo.xz([(c.x + q * a, c.z + q * b) for a, b in unit(12)], c.y - e) for q, e in ((2.3, 0.5), (2.2, 1.9), (1.5, 2.8), (0.5, 3.2))]
             out.append(geo.loft("lamp", rings, col, cap0=False))
         for x0, x1, y0, y1 in (lay.STOP, lay.KEYS):
-            out.append(slab(lambda u, v, e: front(u, v, e + d), "keyframe", u0 + x0 * wide, u0 + x1 * wide, z1 - y1, z1 - y0, 1.6, m["void"], 0.5))
+            out.append(slab(lambda u, v, e: front(u, v, e + d), "keyframe", u0 + x0 * wide, u0 + x1 * wide, z1 - y1 * lay.K, z1 - y0 * lay.K, 1.6, m["void"], 0.5))
         for x0, x1, col in lay.CAPS:
-            out.append(geo.box("key", (x1 - x0, 6.5, 20), (u0 + (x0 + x1) / 2 * wide, -d - 1.9, z1 - 65.8), m[col[3:]], 1.3, 2))
+            out.append(geo.box("key", (x1 - x0, 6.5, 20), (u0 + (x0 + x1) / 2 * wide, -d - 1.9, z1 - 65.4), m[col[3:]], 1.3, 2))
     out.append(s.build("rules", m["rule"]))
     return out
 
@@ -325,7 +330,7 @@ def badge(m):
     p0, p1 = lay.PLATE
     z0, z1 = lay.BLUE
     return [slab(front, "blue", p0, p1, z0, z1, 3.0, m["blue"], 0.5),
-            ink("dps8", lay.dps8(), lambda x, y: Vector((p0 + x * lay.WIDE, -3.35, z1 - y)), m["ink"])]  # fmt: skip
+            ink("dps8", lay.dps8(), lambda x, y: Vector((p0 + x * lay.WIDE * lay.K, -3.35, z1 - y * lay.K)), m["ink"])]  # fmt: skip
 
 
 def top(m):
@@ -353,13 +358,13 @@ def top(m):
         s.add([(r, y0, h), (r, y1, h), (r, y1, h - 9), (r, y0, h - 9)], (-1, 0, 0))
         s.add([(l, y0, h), (r, y0, h), (r, y0, h - 9), (l, y0, h - 9)], (0, 1, 0))
         s.add([(l, y1, h), (r, y1, h), (r, y1, h - 9), (l, y1, h - 9)], (0, -1, 0))
-    return [s.build("roof", m["white"]), geo.box("fill_roof", (760, 580, 2), (0, 427, h - 24), m["void"], 0)]
+    return [s.build("roof", m["white"]), geo.box("fill_roof", (854, 580, 2), (0, (y0 + y1) / 2, h - 24), m["void"], 0)]
 
 
 def end_panel(m, s):
     p = Sheet(flank(s))
     holes = [(a, b, lay.VENT_TOP - lay.VENT_N * lay.STEP, lay.VENT_TOP) for a, b in lay.VENTS]
-    pan(p, lay.TRIM, lay.D - lay.TRIM, 88, lay.H, lay.END - 2, holes, 4.0, 18)
+    pan(p, lay.TRIM, lay.D - lay.TRIM, lay.FOOT, lay.H, lay.END - 2, holes, 4.0, 18)
     for a, b in lay.VENTS:
         louvres(p, a, b, lay.VENT_TOP, lay.VENT_N)
     return [p.build("endpanel", m["white"]), *backing(p.place, m, holes, True)]
@@ -378,34 +383,33 @@ def chassis(m):
             return (lay.D - b, lay.D - a) if s else (a, b)
 
         for x in (-1, 1):
-            bar(*sorted((x * (h - 48), x * h)), *yy(66, 114), 128, 1822)  # posts touch, or light shows between two cabinets
-        bar(1 - h, h - 1, *yy(66, 114), 128, 178)
-        bar(1 - h, h - 1, *yy(66, 114), 1794, 1822)
-        bar(2 - h, h - 2, *yy(17, 114), 1823, 1835)
+            bar(*sorted((x * (h - 48), x * h)), *yy(66, 114), 127, 1809)  # posts touch, or light shows between two cabinets
+        bar(1 - h, h - 1, *yy(66, 114), 127, 177)
+        bar(1 - h, h - 1, *yy(66, 114), 1781, 1809)
+        bar(2 - h, h - 2, *yy(17, 114), 1810, 1822)
         t = lay.TRIM
-        c = [(t + 3, 91), (t + 50, 91), (t + 50, 106), (t + 48.4, 106), (t + 48.4, 92.6), (t + 3.7, 92.6), (t + 1.6, 94.7), (t + 1.6, 120.3), (t + 3.7, 122.4), (t + 54, 122.4),
-             (t + 54, 124), (t + 3, 124), (t, 121), (t, 94)]  # fmt: skip
+        c = [(t + 3, 90), (t + 50, 90), (t + 50, 105), (t + 48.4, 105), (t + 48.4, 91.6), (t + 3.7, 91.6), (t + 1.6, 93.7), (t + 1.6, 119.3), (t + 3.7, 121.4), (t + 54, 121.4),
+             (t + 54, 123), (t + 3, 123), (t, 120), (t, 93)]  # fmt: skip
         if s:
             c = [(lay.D - y, z) for y, z in c]
         out.append(geo.prism("trim", c, "x", 0.6 - h, h - 0.6, m["white"]))
         for x in (-1, 1):
             c = x * (h - 20)
-            y = yy(-32, 62)
-            for z in (125.4, 1822.6):
-                bar(c - 14, c + 14, *y, z, z + 7, n="lug", r=1.5)
-            for z0, z1 in ((133, 139.5), (1815, 1823)):
+            for z in (124.4, 1809.6):
+                out.append(lug(c, lay.D * s, 62, 1 if s else -1, z, k))
+            for z0, z1 in ((130, 138.5), (1801, 1810)):
                 yc = sum(yy(-19, -17)) / 2
-                out.append(geo.cylinder("pin", 6, z0, z1, "z", m["frame"], (c, yc), 8))
+                out.append(geo.cylinder("pin", 5, z0, z1, "z", m["frame"], (c, yc), 8))
     for x in (-1, 1):
-        bar(*sorted((x * (h - 48), x * (h - 1))), 114, lay.D - 114, 128, 178)
-        for y in (108, lay.D - 108):
-            cx = x * 395
-            bar(cx - 24, cx + 24, y - 24, y + 24, 80, 128, n="fork")
+        bar(*sorted((x * (h - 48), x * (h - 1))), 114, lay.D - 114, 127, 177)
+        for y in (lay.CASTOR[1], lay.D - lay.CASTOR[1]):
+            cx = x * lay.CASTOR[0]
+            bar(cx - 24, cx + 24, y - 24, y + 24, 80, 127, n="fork")
             out.append(geo.cylinder("wheel", 38.5, cx - 15, cx + 15, "x", m["cap"], (y + 14, 38.5), 18, 2))
             out.append(geo.cylinder("hub", 14, cx - 17, cx + 17, "x", m["steel"], (y + 14, 38.5), 12))
-        for y in (84, lay.D - 84):
-            cx = x * 455
-            out.append(geo.cylinder("stem", 6, 9, 128, "z", m["frame"], (cx, y), 6))
-            out.append(geo.cylinder("pad", 21, 0, 9, "z", m["frame"], (cx, y), 12))
-    out.append(geo.box("floor", (2 * h - 100, lay.D - 230, 3), (0, lay.D / 2, 130), k, 0))
+        for y in (lay.PAD[1], lay.D - lay.PAD[1]):
+            cx = x * lay.PAD[0]
+            out.append(geo.cylinder("stem", 6, 9, 127, "z", m["frame"], (cx, y), 6))
+            out.append(geo.cylinder("pad", 18.5, 0, 9, "z", m["frame"], (cx, y), 12))
+    out.append(geo.box("floor", (2 * h - 100, lay.D - 230, 3), (0, lay.D / 2, 129), k, 0))
     return out

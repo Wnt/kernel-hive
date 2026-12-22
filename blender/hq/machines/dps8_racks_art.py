@@ -213,7 +213,7 @@ POWER = {"regulator": (280, 145), "control": (280, 172), "entry": (280, 82), "br
 
 def signs(path):
     """Everything the far version must keep legible, on one sheet: the six strips, the blue panel, a black patch."""
-    w, h = lay.PLATE[1] - lay.PLATE[0], lay.STRIP[1] - lay.STRIP[0]
+    w, h = 470.0, 86.0  # before lay.K, as all that is drawn on it
     ss, px = 3, 900 / w  # sheet pixels a millimetre on the strips
     sheet, out = art.Image.new("RGB", (2048, 1024), FLAT["dr_void"]), {}
 
@@ -268,7 +268,7 @@ def signs(path):
                 glyph, gw = lay.letter(number)
                 outline(d, glyph, 413.5 - gw * 0.135, (l1 + l2) / 2 - lay.CAP * 0.1675, 0.27, 0.335, k, FLAT["dr_red" if number == "B" else "dr_letter"], FLAT["dr_soft"])
             put_at(f"{unit}{side}", im, 0, (2 * i + side) * 170)
-    z = lay.BLUE[1] - lay.BLUE[0]
+    z = 618.0
     k = 1.6 * ss
     im = art.Image.new("RGB", (round(w * k), round(z * k)), FLAT["dr_blue"])
     for glyph in lay.dps8():
