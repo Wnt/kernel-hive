@@ -20,6 +20,7 @@ ESTIMATED: depth of every recess, the mains cord's plugs, the perforated screen'
 import art
 import geo
 import ports as pt
+import sun_mark
 from parts import mark
 
 W, D = 417.0, 409.0
@@ -143,24 +144,16 @@ def sun_tile(px=400):
     d.polygon([(c, 1), (n - 2, c), (c, n - 2), (1, c)], fill=(*INK, 255))
     e = n * 0.012
     d.polygon([(c, e), (n - e, c), (c, n - e), (e, c)], fill=(206, 203, 214, 255))
-    logo = art.sun_logo(round(n * 0.9), INK)
-    im.alpha_composite(logo, (round(n * 0.05), round(n * 0.05)))
+    logo = sun_mark.brand(round(n * 0.86), INK, part="diamond")
+    im.alpha_composite(logo, ((n - logo.width) // 2, (n - logo.height) // 2))
     return im.resize((px, px), art.Image.LANCZOS)
 
 
 def sun_word(k=26):
-    """The word beside the tile: 18 mm wide, 9.1 tall, close-set book italic (photo 366808285223/02)."""
-    im = art.Image.new("L", (1500, 900))
-    d = art.ImageDraw.Draw(im)
-    f = art.font("Times New Roman:style=Italic", 600)
-    x = 200
-    for c in "Sun":
-        d.text((x, 100), c, font=f, fill=255, stroke_width=9)
-        x += d.textlength(c, font=f) - 14
-    im = im.crop(im.getbbox()).resize((18 * k, round(9.1 * k)), art.Image.LANCZOS)
-    out = art.Image.new("RGBA", im.size, (*INK, 0))
-    out.putalpha(im)
-    return out
+    """The word beside the tile: 18 mm wide, 9.1 tall (photo 366808285223/02), from the mark's outlines."""
+    im = sun_mark.brand(20 * k, INK, sub=False, bold=0.25)
+    im = im.crop((round(im.width * 0.42), 0, im.width, im.height))
+    return im.crop(im.getbbox()).resize((18 * k, round(9.1 * k)), art.Image.LANCZOS)
 
 
 def icons(put):

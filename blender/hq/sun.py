@@ -21,6 +21,7 @@ import geo
 import keyboard as kb
 import pipeline as pl
 import ports as pt
+import sun_mark
 import sun_ports as sp
 from parts import mark
 
@@ -56,9 +57,9 @@ def artwork(a, model="5"):
     def put(name, pic):
         out[name] = (at.add(pic), pic.width / pic.height)
 
-    logo = art.sun_logo(300, INK)
+    logo = sun_mark.brand(300, INK, part="diamond")
     put("logo", logo)
-    put("sun", art.hstack([logo, art.text("Sun", "Palatino:italic", 230, INK)], 24, INK))
+    put("sun", sun_mark.brand(300, INK, sub=False))
     put("suntile", sp.sun_tile(400))
     put("sunword", sp.sun_word())
     for t in ("TP", "SERIAL A", "SERIAL B"):
@@ -176,7 +177,7 @@ def monitor(m, arts):
         parts.append(geo.box("btn", (w, 5, 5.2), (x, 8.6, chin - 9.6), m["cream"], 1.2, 2))
     parts.append(geo.box("pwr", (14, 5, 7), (104, 8.4, chin - 10.4), m["lav"], 1.4, 2))
     parts.append(geo.box("led", (4, 2, 2), (91, 8.2, chin - 8), m["led"], 0.5, 1))
-    parts.append(mark(m, arts, "sun", 17, (-MW / 2 + 52, -0.3, chin + 24)))
+    parts.append(mark(m, arts, "sun", 12.6, (-MW / 2 + 56, -0.3, chin + 24)))
     # rear face: cooling slots, mains inlet, video socket, type plate (all ESTIMATED)
     back_y = 495.0
     vents = [geo.box("rs", (3, 12, 44), ((i - 8) * 8, back_y, 10), None, 0) for i in range(17)]
