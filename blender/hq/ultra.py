@@ -116,8 +116,31 @@ SLAB, FOOT = 18.4, 4.0  # front moulding's depth, height of the feet
 MESH = (-84.9, 84.9, H - 417.8, H - 95.9)
 
 
+class Parts(dict):
+    """Lists of objects by real part, so the closed and the opened machine share one drawing.
+    "shell" and "fake" exist only while closed: solid sides, and dark shapes behind the mesh."""
+
+    def __missing__(self, key):
+        self[key] = []
+        return self[key]
+
+
 def unit(m, arts):
-    p = []
+    p = Parts()
+    shell(m, arts, p["shell"])
+    front(m, arts, p)
+    rear(m, arts, p)
+    feet(m, p["case"])
+    return [ob for part in p.values() for ob in part]
+
+
+def feet(m, p):
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            p.append(geo.box("foot", (24, 24, FOOT + 1), (sx * 70, sy * 185, 0), m["dark"], 1, 1))
+
+
+def shell(m, arts, p):
     xo, z0 = W / 2, FOOT
     y0, y1 = F + SLAB + 0.7, B
     # folded top cover, two side panels and the base rail, each with its own gap
@@ -128,15 +151,7 @@ def unit(m, arts):
         p.append(block("rail", a - s * 0.6, b, z0, z0 + 14.8, y0, y1, m["silver"], 0.8, 2))
     p.append(block("floor", -xo + 5, xo - 5, z0 + 0.4, z0 + 10, y0, y1 - 1, m["galv"], 0.5, 1))
     p.append(block("core", -xo + 1.4, xo - 1.4, z0 + 9, H - 8, F + 60, B - 34, m["dark"], 0, 1))
-    side = arts["side"]
     p.append(mark(m, arts, "side", 86, (-xo - 0.15, F + 0.485 * D, 236), (0, -1, 0)))
-    assert side
-    front(m, arts, p)
-    rear(m, arts, p)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            p.append(geo.box("foot", (24, 24, FOOT + 1), (sx * 70, sy * 185, 0), m["dark"], 1, 1))
-    return p
 
 
 def hole(xa, ya, xb, yb, r=0.6):
@@ -144,7 +159,8 @@ def hole(xa, ya, xb, yb, r=0.6):
     return geo.prism("h", geo.rrect(x1 - x0, z1 - z0, r, 3, (x0 + x1) / 2, (z0 + z1) / 2), "y", F - 3, F + 40, None)
 
 
-def front(m, arts, p):
+def front(m, arts, by):
+    p, io, fake = by["bezel"], by["io"], by["fake"]
     slab = geo.prism("slab", geo.rrect(W, H - FOOT, 2.6, 4, 0, (H + FOOT) / 2), "y", F, F + SLAB, m["silver"])
     geo.bevel(slab, 1.5, 3, 50)
     mx0, mx1, mz0, mz1 = MESH
@@ -168,7 +184,7 @@ def front(m, arts, p):
     p.append(slab)
     # drive door behind its opening, eject bar, power button, status light
     (x0, z1), (x1, z0) = px(155, 146), px(480, 199)
-    p.append(block("bay", x0 - 1, x1 + 1, z0 - 1, z1 + 1, F + 9, F + 16, m["dark"], 0, 1))
+    fake.append(block("bay", x0 - 1, x1 + 1, z0 - 1, z1 + 1, F + 9, F + 16, m["dark"], 0, 1))
     p.append(block("door", x0 + 2.6, x1 - 2.6, z0 + 1.6, z1 - 2.4, F + 5, F + 11, m["door"], 0.7, 2))
     (x0, z1), (x1, z0) = px(424, 216.5), px(481, 226)
     ej = geo.prism("eject", geo.rrect(x1 - x0, z1 - z0, 1.9, 5, (x0 + x1) / 2, (z0 + z1) / 2), "y", F - 0.9, F + 8,
@@ -176,17 +192,17 @@ def front(m, arts, p):
     geo.bevel(ej, 0.6, 2, 50)
     p.append(ej)
     cx, cz = px(168.5, 273)
-    p.append(geo.cylinder("pwr", 3.4, F - 1.1, F + 8, "y", m["silver"], (cx, cz), 28, 0.6))
+    io.append(geo.cylinder("pwr", 3.4, F - 1.1, F + 8, "y", m["silver"], (cx, cz), 28, 0.6))
     cx, cz = px(195.5, 273)
-    p.append(paint(geo.cylinder("ok", 1.85, F + 0.1, F + 3, "y", None, (cx, cz), 18, 0.3), m, arts, "lime"))
+    io.append(paint(geo.cylinder("ok", 1.85, F + 0.1, F + 3, "y", None, (cx, cz), 18, 0.3), m, arts, "lime"))
     for a in (220, 268):
         (x0, z1), (x1, z0) = px(a, 264.6), px(a + 29, 281)
-        p.append(block("fw", x0 + 2.6, x1 - 3.4, z0 + 2.7, z1 - 2.7, F + 1.2, F + 9, m["door"], 0.3, 1))
+        io.append(block("fw", x0 + 2.6, x1 - 3.4, z0 + 2.7, z1 - 2.7, F + 1.2, F + 9, m["door"], 0.3, 1))
     for a in (322, 375.5):
         (x0, z1), (x1, z0) = px(a, 266), px(a + 33, 281)
-        p.append(block("usb", x0 + 0.8, x1 - 0.8, z0 + 2.7, z0 + 4.6, F + 1.0, F + 9, m["door"], 0.2, 1))
+        io.append(block("usb", x0 + 0.8, x1 - 0.8, z0 + 2.7, z0 + 4.6, F + 1.0, F + 9, m["door"], 0.2, 1))
     for x, c in ((436, "pink"), (467.5, "green")):
-        p += jack(m, arts, px(x, 273), F, -1, c, 3.3)
+        io += jack(m, arts, px(x, 273), F, -1, c, 3.3)
     x, z, w, h = FRONT
     p.append(mark(m, arts, "front", h, (x + w / 2, F - 0.12, z + h / 2)))
     # mesh: two sheets, so the metal has a thickness when seen from the side
@@ -194,17 +210,17 @@ def front(m, arts, p):
     p.append(mesh_sheet("meshb", pts, F + 4.1, m["meshb"]))
     p.append(mesh_sheet("mesh", pts, F + 3.2, m["mesh"]))
     # dim shapes behind it: fan shroud, drive cage, cables' shadow
-    p.append(block("cavity", mx0 - 1, mx1 + 1, mz0 - 1, mz1 + 1, F + 42, F + 44, m["dark"], 0, 1))
-    p.append(block("cage", -74, 40, 205, 290, F + 26, F + 43, m["dark"], 1, 1))
+    fake.append(block("cavity", mx0 - 1, mx1 + 1, mz0 - 1, mz1 + 1, F + 42, F + 44, m["dark"], 0, 1))
+    fake.append(block("cage", -74, 40, 205, 290, F + 26, F + 43, m["dark"], 1, 1))
     for a in (-1, 1):  # black liner between the mesh and the drive bay
-        p.append(block("liner", a * (mx1 + 1), a * (mx1 - 0.6), mz0, mz1, F + 5, F + 43, m["dark"], 0, 1))
+        fake.append(block("liner", a * (mx1 + 1), a * (mx1 - 0.6), mz0, mz1, F + 5, F + 43, m["dark"], 0, 1))
         z = mz1 - 0.6 if a > 0 else mz0 - 1
-        p.append(block("liner", mx0, mx1, z, z + 1.6, F + 5, F + 43, m["dark"], 0, 1))
-    p.append(block("cage", -68, 34, 214, 240, F + 22, F + 43, m["dark"], 1, 1))
-    p.append(block("cage", -68, 34, 252, 278, F + 22, F + 43, m["dark"], 1, 1))
+        fake.append(block("liner", mx0, mx1, z, z + 1.6, F + 5, F + 43, m["dark"], 0, 1))
+    fake.append(block("cage", -68, 34, 214, 240, F + 22, F + 43, m["dark"], 1, 1))
+    fake.append(block("cage", -68, 34, 252, 278, F + 22, F + 43, m["dark"], 1, 1))
     ring = [geo.xz([(q * math.cos(t), 95 + q * math.sin(t)) for t in turn(28)], y)
             for q, y in ((60, F + 43), (60, F + 26), (54, F + 26), (54, F + 43))]  # fmt: skip
-    p.append(geo.loft("fan", ring, m["black"], False, False))
+    fake.append(geo.loft("fan", ring, m["black"], False, False))
     # badge, nameplate, sticker
     (x0, z1), (x1, z0) = px(262, 343), px(371, 398.5)
     p.append(paint(block("badge", x0, x1, z0, z1, F - 1.2, F + 3.4, m["dark"], 0.8, 2), m, arts, "slate"))
@@ -257,7 +273,8 @@ def rect(x0, x1, z0, z1, r=0.6, y0=B - 40, y1=B + 20, n=3):
     return geo.prism("h", geo.rrect(abs(x1 - x0), z1 - z0, r, n, (x0 + x1) / 2, (z0 + z1) / 2), "y", y0, y1, None)
 
 
-def rear(m, arts, p):
+def rear(m, arts, by):
+    p = by["case"]
     xo, y = W / 2, B - 2.2  # y: the galvanised panel, a little inside the folded rim
     pan = block("panel", -xo + 8, xo - 8, FOOT + 8, H - 10, B - 5, y, m["galv"], 0, 1)
     psu = [(125, 250), (470, 250), (470, 201), (1045, 201), (1062, 225), (1062, 800), (560, 792), (560, 765),
@@ -281,10 +298,10 @@ def rear(m, arts, p):
         p.append(geo.tube("mitre", [(a[0], B - 0.6, a[1]), (b[0], B - 0.6, b[1])], 0.35, m["dark"], 4, 1))
         p.append(geo.tube("weld", [(s * (xo - 11.9), B - 0.8, FOOT + 12), (s * (xo - 11.9), B - 0.8, H - 15)], 0.3,
                           m["dark"], 4, 1))  # fmt: skip
-    power(m, arts, p, psu, y)
-    backplate(m, arts, p, io)
-    cards(m, arts, p, slots)
-    fan_grid(m, arts, p, fan, y)
+    power(m, arts, by["psu"], psu, y)
+    backplate(m, arts, by, io)
+    cards(m, arts, by, slots)
+    fan_grid(m, arts, by, fan, y)
     for a, b, d in ((305, 222, 0), (1108, 292, 0), (137, 742, 0), (1110, 745, 0), (505, 1383, 0), (710, 110, 1.6),
                     (55, 180, 1.6), (1350, 188, 1.6), (72, 372, 1.6), (57, 548, 1.6), (70, 955, 1.6), (715, 1913, 0),
                     (70, 1778, 1.6), (70, 2525, 1.6), (57, 2667, 1.6), (183, 3030, 1.6), (712, 3030, 1.6),
@@ -292,8 +309,8 @@ def rear(m, arts, p):
         p += screw(m, *rx(70 + a / 3, 60 + b / 3), y + d)
     for a, b in ((1370, 545), (1363, 2668)):  # captive thumbscrews with their lime collar
         x, z = rx(70 + a / 3, 60 + b / 3)
-        p.append(paint(geo.cylinder("lime", 5.7, B - 1, B + 5, "y", None, (x, z), 26, 0.7), m, arts, "lime"))
-        p += screw(m, x, z, B + 5, 3.6)
+        by["thumbs"].append(paint(geo.cylinder("lime", 5.7, B - 1, B + 5, "y", None, (x, z), 26, 0.7), m, arts, "lime"))
+        by["thumbs"] += screw(m, x, z, B + 5, 3.6)
     x, z = rx(523.5, 595)
     p.append(block("lock", x - 1.6, x + 1.6, z - 4.5, z + 4.5, B - 1, B - 0.55, m["dark"], 0, 1))
     (x0, z1), (x1, z0) = rx(70 + 563 / 3, 60 + 793 / 3), rx(70 + 917 / 3, 60 + 1072 / 3)
@@ -343,16 +360,17 @@ def power(m, arts, p, psu, y):
     p.append(geo.loft("nil", o, m["io"], False, False))
 
 
-def backplate(m, arts, p, io):
+def backplate(m, arts, by, io):
+    p, case = by["ports"], by["case"]
     x1, x0, z0, z1 = io
     y = B - 9  # floor of the recess
-    p.append(block("iow", x0, x1, z0, z1, y - 4, y - 1, m["dark"], 0, 1))
-    p.append(block("iop", x0 + 4.2, x1 - 4, z0 + 1.6, z1 - 2, y - 2, y, m["io"], 0.4, 1))
+    by["fake"].append(block("iow", x0, x1, z0, z1, y - 4, y - 1, m["dark"], 0, 1))
+    case.append(block("iop", x0 + 4.2, x1 - 4, z0 + 1.6, z1 - 2, y - 2, y, m["io"], 0.4, 1))
     for a, b in ((x0 - 1, x0 + 1.2), (x1 - 1, x1 + 1)):
-        p.append(block("iol", a, b, z0, z1, y - 2, B - 2.4, m["galv"], 0, 1))
-    p.append(mark(m, arts, "ioname", 21, (rx(70 + 277 / 3, 0)[0], y + 0.15, rx(0, 60 + 1005 / 3)[1]), BACK))
+        case.append(block("iol", a, b, z0, z1, y - 2, B - 2.4, m["galv"], 0, 1))
+    case.append(mark(m, arts, "ioname", 21, (rx(70 + 277 / 3, 0)[0], y + 0.15, rx(0, 60 + 1005 / 3)[1]), BACK))
     for key, (cx, zb, _, h) in (("iotop", IOTOP), ("iolow", IOLOW)):
-        p.append(mark(m, arts, key, h, (cx, y + 0.15, zb + h / 2), BACK))
+        case.append(mark(m, arts, key, h, (cx, y + 0.15, zb + h / 2), BACK))
     # upright VGA socket
     x, z = rx(70 + 196 / 3, 60 + 1385 / 3)
     p.append(block("vgab", x - 5, x + 5, z - 17, z + 17, y - 1, y + 0.6, m["dark"], 4, 3))
@@ -379,17 +397,18 @@ def backplate(m, arts, p, io):
     p += [block("rjc", x + 1.2, x + 4.4, z - 4 + i, z - 3.6 + i, y, y + 3.25, m["steel"], 0, 1) for i in range(8)]
 
 
-def cards(m, arts, p, slots):
+def cards(m, arts, by, slots):
+    p, card = by["case"], by["card"]
     x1, x0, z0, z1 = slots
     y = B - 8
-    p.append(block("slotw", x0, x1, z0, z1, y - 4, y - 1, m["galv"], 0, 1))
+    by["fake"].append(block("slotw", x0, x1, z0, z1, y - 4, y - 1, m["galv"], 0, 1))
     for a, b in ((x0 - 1, x0 + 1), (x1 - 1, x1 + 1)):
         p.append(block("slotl", a, b, z0, z1, y - 2, B - 2.4, m["galv"], 0, 1))
     xa, xb = rx(70 + 885 / 3, 0)[0], rx(70 + 160 / 3, 0)[0]
     for i in range(7):
         zt = rx(0, 560 + (511 + 141.6 * i) / 3)[1]
         zb = zt - 12.4
-        p.append(block("slot", xa, xb, zb, zt, y - 2, y + (0.9 if i else 1.2), m["galv" if i else "black"], 0.5, 1))
+        (p if i else card).append(block("slot", xa, xb, zb, zt, y - 2, y + (0.9 if i else 1.2), m["galv" if i else "black"], 0.5, 1))
         u0, u1 = rx(70 + 695 / 3, 0)[0], rx(70 + 228 / 3, 0)[0]
         if i < 6:
             rib = [(u0, y, zb - 3.4), (u1, y, zb - 3.4)]
@@ -402,23 +421,24 @@ def cards(m, arts, p, slots):
     y += 1.2
     for a in (350, 636):  # the graphics card: two DVI and an S-video socket
         x = rx(70 + a / 3, 0)[0]
-        p.append(block("dvi", x - 13, x + 13, z - 4.6, z + 4.6, y - 1, y + 4.6, m["steel"], 1.4, 2))
-        p.append(paint(block("dvif", x - 11.6, x + 11.6, z - 3.4, z + 3.4, y, y + 5, None, 1, 2), m, arts, "cream"))
+        card.append(block("dvi", x - 13, x + 13, z - 4.6, z + 4.6, y - 1, y + 4.6, m["steel"], 1.4, 2))
+        card.append(paint(block("dvif", x - 11.6, x + 11.6, z - 3.4, z + 3.4, y, y + 5, None, 1, 2), m, arts, "cream"))
         for r in range(3):
             for c in range(8):
                 u, v = x + 3.6 - 1.9 * c, z - 2 + 2 * r
-                p.append(block("dp", u - 0.45, u + 0.45, v - 0.45, v + 0.45, y + 4.4, y + 5.12, m["dark"], 0, 1))
-        p.append(block("dp", x + 6, x + 10, z - 0.3, z + 0.3, y + 4.4, y + 5.12, m["dark"], 0, 1))
-        p.append(block("dp", x + 7.7, x + 8.3, z - 2, z + 2, y + 4.4, y + 5.12, m["dark"], 0, 1))
+                card.append(block("dp", u - 0.45, u + 0.45, v - 0.45, v + 0.45, y + 4.4, y + 5.12, m["dark"], 0, 1))
+        card.append(block("dp", x + 6, x + 10, z - 0.3, z + 0.3, y + 4.4, y + 5.12, m["dark"], 0, 1))
+        card.append(block("dp", x + 7.7, x + 8.3, z - 2, z + 2, y + 4.4, y + 5.12, m["dark"], 0, 1))
         for s in (-1, 1):
-            p += screw(m, x + s * 16.4, z, y + 1.4, 2.4)
+            card += screw(m, x + s * 16.4, z, y + 1.4, 2.4)
     x = rx(70 + 826 / 3, 0)[0]
-    p.append(geo.cylinder("svid", 6, y - 1, y + 3, "y", m["steel"], (x, z), 24, 0.4))
-    p.append(geo.cylinder("svin", 4.6, y, y + 3.2, "y", m["dark"], (x, z), 20))
-    p.append(block("svk", x - 1.2, x + 1.2, z + 0.4, z + 2.6, y + 2, y + 3.4, m["black"], 0, 1))
+    card.append(geo.cylinder("svid", 6, y - 1, y + 3, "y", m["steel"], (x, z), 24, 0.4))
+    card.append(geo.cylinder("svin", 4.6, y, y + 3.2, "y", m["dark"], (x, z), 20))
+    card.append(block("svk", x - 1.2, x + 1.2, z + 0.4, z + 2.6, y + 2, y + 3.4, m["black"], 0, 1))
 
 
-def fan_grid(m, arts, p, fan, y):
+def fan_grid(m, arts, by, fan, y):
+    p, fake = by["case"], by["fake"]
     x1, x0, z0, z1 = fan
     n, cx, cz = 12, (x0 + x1) / 2, (z0 + z1) / 2
     st = (x1 - x0) / n
@@ -431,20 +451,20 @@ def fan_grid(m, arts, p, fan, y):
             u, v = cx + sx * (x1 - x0) / 2, cz + sz * (x1 - x0) / 2
             p.append(block("gc", min(u, u - sx * st), max(u, u - sx * st), min(v, v - sz * st), max(v, v - sz * st),
                            B - 5, y - 0.02, m["galv"], 0, 1))  # fmt: skip
-    p.append(block("fanw", x0 - 2, x1 + 2, z0 - 2, z1 + 2, B - 30, B - 28, m["dark"], 0, 1))
+    fake.append(block("fanw", x0 - 2, x1 + 2, z0 - 2, z1 + 2, B - 30, B - 28, m["dark"], 0, 1))
     r = 47.0
     out = geo.rrect(96, 96, 6, 6, cx, cz)
     ring = [(cx + r * math.cos(t), cz + r * math.sin(t)) for t in (math.radians(-90 + 360 * (i + 0.5) / 28) for i in range(28))]
-    p.append(paint(geo.loft("frame", [geo.xz(out, B - 9), geo.xz(ring, B - 9), geo.xz(ring, B - 28)], None, False, False),
+    fake.append(paint(geo.loft("frame", [geo.xz(out, B - 9), geo.xz(ring, B - 9), geo.xz(ring, B - 28)], None, False, False),
                    m, arts, "white"))  # fmt: skip
-    p.append(geo.cylinder("hub", 17, B - 26, B - 11, "y", m["black"], (cx, cz), 28, 1))
-    p.append(geo.cylinder("hubl", 14.5, B - 12, B - 10.8, "y", m["io"], (cx, cz), 28))
+    fake.append(geo.cylinder("hub", 17, B - 26, B - 11, "y", m["black"], (cx, cz), 28, 1))
+    fake.append(geo.cylinder("hubl", 14.5, B - 12, B - 10.8, "y", m["io"], (cx, cz), 28))
     for i in range(7):
         a = 2 * math.pi * i / 7
         q = [(16, 0), (46, -7), (46, 13), (16, 9)]
         pts = [(cx + u * math.cos(a) - v * math.sin(a), cz + u * math.sin(a) + v * math.cos(a)) for u, v in q]
         bl = geo.prism("blade", pts, "y", B - 20, B - 18.6, m["black"])
-        p.append(bl)
+        fake.append(bl)
 
 
 # --- 24.1-inch LCD X7197A ------------------------------------------------------
