@@ -7,9 +7,9 @@ out-dir holds what bake.py needs too: layout.json, exhibits.bin, atlas.png, tex/
 Writes <part>.json, <part>.bin and <part>-light.png. Every part is complete in
 itself (its machines are in the .bin), so the page can fetch them one by one.
 
---hq names a directory with <machine>.far.glb files. A station that has an exact
-model there (HQ below) casts the shadow of that model, and the page shows the
-exact model instead of the old exhibit.
+--hq names the directory of the exact models and their manifest.json. A station
+that has one casts the shadow of that model, and the page shows the exact model
+instead of the old exhibit.
 """
 
 import argparse
@@ -30,9 +30,6 @@ import bake  # noqa: E402
 import collection  # noqa: E402
 from kit import Kit  # noqa: E402
 
-# Station: its exact model in blender/hq/machines.
-HQ = {"sunos414": "ss5", "hpuxvue": "b160l", "indyr4400": "indy", "macsys1": "mac128k",
-      "c64": "c64", "solaris": "ultra20"}
 DESK = 0.72  # the old exhibits are modelled on a desk, the exact ones from their feet up
 AIM = 99.9  # percentile of the light that is still told apart from white
 UNEVEN = 0.14  # how far inside its corners a loose flat face takes its light
@@ -97,7 +94,7 @@ def exhibit_pieces(helper, out, exact, cards):
     pieces = []
     for order, (station, frame) in enumerate(helper.machines):
         for part in ("body", "card") if cards else ("body",):
-            if part == "body" and HQ.get(station) in exact:
+            if part == "body" and station in exact:
                 continue
             entry = index[station][part]
             p, uv, colour, faces = read(entry)
@@ -192,10 +189,10 @@ def add_lights(scene, kit, spec):
         bake.make_object(f"glow{i}", points, [tuple(range(len(points)))], [material], [0])
 
 
-def add_exact(folder, name, frame):
+def add_exact(path, frame):
     """The far version of an exact model, there only to cast its shadow."""
     before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=str(folder / f"{name}.far.glb"))
+    bpy.ops.import_scene.gltf(filepath=str(path))
     to_blender = mathutils.Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
     lifted = frame.copy()
     lifted[:3, 3] += frame[:3, 1] * DESK
@@ -232,8 +229,8 @@ def cook(args, kit, spec, names, big, small, exhibits, exact, helper, log):
         albedo = machines.data.color_attributes.new("albedo", "BYTE_COLOR", "POINT")
         albedo.data.foreach_set("color_srgb", colour.astype(np.float32).ravel())
     for station, frame in helper.machines:
-        if HQ.get(station) in exact:
-            add_exact(args.hq, HQ[station], frame)
+        if station in exact:
+            add_exact(args.hq / exact[station], frame)
     add_lights(scene, kit, spec)
 
     target = bpy.data.images.new("target", args.size, args.size, float_buffer=True)
@@ -275,7 +272,7 @@ def save_light(path, encoded):
 
 
 # -- the files ----------------------------------------------------------------
-def write(args, kit, spec, names, big, small, exhibits, exact, helper, lights, save=save_light):
+def write(args, kit, spec, names, big, small, exhibits, helper, lights, save=save_light):
     pixels, small_light, machine_light = lights
     everything = np.concatenate([pixels.reshape(-1, 3)[::7], small_light])
     top = float(np.clip(np.percentile(everything, AIM), 1, 16))
@@ -321,12 +318,10 @@ def write(args, kit, spec, names, big, small, exhibits, exact, helper, lights, s
             add(name, "small", small["points"], small["tile"], small_bytes, np.array(fans))
 
     machines = []
-    for station, frame in helper.machines:
+    for key, (station, frame) in zip(helper.placed, helper.machines):
         about = helper.about[station]
-        machines.append({"id": station, "name": about["name"], "year": about["year"],
+        machines.append({"key": key, "id": station, "name": about["name"], "year": about["year"],
                          "matrix": frame.T.ravel().round(5).tolist()})  # column by column, as three.js has it
-        if HQ.get(station) in exact:
-            machines[-1]["hq"] = HQ[station]
     start = 0
     for piece in exhibits:
         n = len(piece["points"])
@@ -338,11 +333,16 @@ def write(args, kit, spec, names, big, small, exhibits, exact, helper, lights, s
     for name, material in kit.materials.items():
         tex = material["tex"]
         materials[name] = material | {"tex": bake.texture_file(args.out, tex).name if tex else None}
+    # The page draws the lamps, which have no geometry, into the exact models' surroundings.
+    lamps = [{"at": centre.round(3).tolist(), "facing": np.asarray(facing).round(4).tolist(), "size": [w, h],
+              "watts": watts, "color": list(colour)} for centre, facing, w, h, watts, colour in kit.lights]
+    lamps += [{"at": centre.round(3).tolist(), "radius": radius, "watts": watts, "color": list(colour)}
+              for centre, radius, watts, colour in kit.points]
     (args.out / f"{args.part}.bin").write_bytes(bytes(blob))
     (args.out / f"{args.part}.json").write_text(json.dumps({
         "range": top, "scale": helper.scale, "materials": materials, "meshes": meshes, "machines": machines,
         "exposure": spec.get("exposure", 0), "sky": spec.get("sky", (0, 0, 0)), "screens": spec.get("screens", 1),
-        "place": spec.get("place", {"pos": [0, 0, 0], "rotY": 0}), "walk": spec.get("walk")}))
+        "place": spec.get("place", {"pos": [0, 0, 0], "rotY": 0}), "walk": spec.get("walk"), "lamps": lamps}))
     return len(blob)
 
 
@@ -356,7 +356,7 @@ def main():
     parser.add_argument("--threads", type=int, default=8)
     parser.add_argument("--gpu", choices=("METAL", "OPTIX", "CUDA", "HIP"))
     parser.add_argument("--font", help="a .ttf for the signs")
-    parser.add_argument("--hq", type=Path, help="directory with <machine>.far.glb")
+    parser.add_argument("--hq", type=Path, help="directory of the exact models")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
     started = time.time()
 
@@ -371,7 +371,8 @@ def main():
     font = bpy.data.fonts.load(args.font) if args.font else None
     for order, sign in enumerate(spec.get("signs", [])):
         sign_piece(kit, sign, font, order)
-    exact = {path.name.split(".")[0] for path in args.hq.glob("*.far.glb")} if args.hq else set()
+    exact = collection.exact_models(args.hq) if args.hq else {}
+    exact = {station: model["far"] for station, model in exact.items()}
 
     names = list(kit.materials)
     number = {name: i for i, name in enumerate(names)}
@@ -379,7 +380,7 @@ def main():
     exhibits = exhibit_pieces(helper, args.out, exact, spec.get("cards", True))
     log(len(kit.big), "big,", len(small["faces"]), "small faces,", len(helper.machines), "machines")
     lights = cook(args, kit, spec, names, big, small, exhibits, exact, helper, log)
-    size = write(args, kit, spec, names, big, small, exhibits, exact, helper, lights)
+    size = write(args, kit, spec, names, big, small, exhibits, helper, lights)
     log("written", round(size / 1e6, 1), "MB")
 
 
