@@ -128,8 +128,14 @@ draws its artwork:
 - Mark inner sizes MEASURED, SCALED or ESTIMATED like the outer ones, and say in the docstring
   which photos show the inside. B160L: Commons 19, 21, 85 and 90.
 
-The Ultra 20 (`ultra_open.py`, 24 parts, 10 steps, 55 903 triangles, 80 draws, 3.4 MB) is the example
-for a PC tower. `ultra.Parts` sorts the objects of the closed machine by real part as they are made,
+The Ultra 20 (`ultra_open.py`, `ultra_units.py`, 24 parts, 10 steps, 84 319 triangles, 75 draws, 3.9 MB)
+is the example for a PC tower. Depths inside came from two photos of the open machine: solve each camera
+(position, direction, focal length) from points whose place is known, such as board screws and case
+corners, then cross the rays of a point seen in both. Rendering the model from the solved cameras shows
+errors at once when laid beside the photo: a missing cooler duct and a fan 20 mm off were found this way.
+Rounding positions to 1/65536 m and texture places to 1/16384 before meshopt packing saved 4 %.
+
+`ultra.Parts` sorts the objects of the closed machine by real part as they are made,
 so both files share one drawing; what only fakes the inside goes to `fake` and is dropped when open.
 Sockets and plugs are in `ultra_ports.py`: a lofted steel shell round a face drawn in the art stage
 costs a tenth of modelled pins. A card seen only at an angle was laid out by squaring its photo up
@@ -303,8 +309,8 @@ Use the Blender kit. 3D Builds is useful for trying a shape, not for the finishe
 
 ## Sun Ultra 20 (`ultra20`)
 
-For the Solaris 10 station; `ultra.py`, `ultra_art.py`. 49 919 triangles, 29 draws, 3.5 MB;
-far version 673 and the 2 of the screen. Nine look-and-fix rounds. A full build takes 35-60 s on the M5.
+For the Solaris 10 station; `ultra.py`, `ultra_art.py`. 49 906 triangles, 30 draws, 1.7 MB;
+far version 673 and the 2 of the screen. Sixteen look-and-fix rounds. A full build takes 1-6 min on the M5, by its load.
 
 - The monitor is the 24.1-inch X7197A (part 365-1423), one of the four displays Sun listed for
   the machine. The 19-inch X7198A is 5:4 and would distort the station's 1280 x 800 picture.
