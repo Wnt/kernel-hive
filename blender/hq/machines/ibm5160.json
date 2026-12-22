@@ -448,6 +448,26 @@
     "cables"
    ]
   ],
+  "alapuoli": [
+   [
+    -0.05,
+    -0.9,
+    0.05
+   ],
+   [
+    0,
+    0,
+    -0.05
+   ],
+   32,
+   1300,
+   1100,
+   [
+    "monitor",
+    "keyboard",
+    "cables"
+   ]
+  ],
   "nayttoetu": [
    [
     0,
@@ -461,6 +481,44 @@
    ],
    21,
    1400,
+   1100,
+   [
+    "keyboard",
+    "cables"
+   ]
+  ],
+  "nayttovino": [
+   [
+    -0.5,
+    0.58,
+    0.68
+   ],
+   [
+    -0.02,
+    0.285,
+    0.1
+   ],
+   24,
+   1300,
+   1200,
+   [
+    "keyboard",
+    "cables"
+   ]
+  ],
+  "nayttosivu": [
+   [
+    -0.62,
+    0.31,
+    0.42
+   ],
+   [
+    0.0,
+    0.29,
+    0.1
+   ],
+   22,
+   1300,
    1100,
    [
     "keyboard",
@@ -697,7 +755,7 @@
    ],
    [
     "Display",
-    "392 × 297 × 407 mm, IBM's 5153 manual. Openings, top grille and rear are measured from photos. The depth of the rear hump and the 244 × 183 mm picture are estimates."
+    "392 × 297 × 407 mm, IBM's 5153 manual. Openings, top grille and rear are measured from photos. The curve of the glass (radius about 650 mm) is fitted to photos of a lit unit. The depth of the rear hump and the height of the 248 × 176 mm picture are estimates."
    ],
    [
     "Keyboard",

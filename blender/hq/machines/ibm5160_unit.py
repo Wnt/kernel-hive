@@ -34,7 +34,7 @@ def bezel(m, arts):
     loops = [lp(i, a) for i, a in geo.edge_arc(4.5, 4)]
     loops += [lp(0, SEAM - 0.5, False), lp(0.5, SEAM, False), lp(T, SEAM, False), lp(T, T), lp(T + 3, T)]
     ob = geo.loft("bezel", loops, m["cream"])
-    slots = [geo.prism("s", geo.rrect(2.2, 37.5, 1.09, 3, U0 + 19.5 + 7.606 * i, Z0 + 41.7), "y", -5, 22, None) for i in range(17)]
+    slots = [geo.prism("s", geo.rrect(3.0, 37.5, 1.49, 3, U0 + 19.5 + 7.606 * i, Z0 + 41.7), "y", -5, 22, None) for i in range(17)]
     geo.cut(ob, slots, m["cream"])
     # the funnel round the drives is a sleeve set in a hole of the same outline
     x0, x1, z0, z1 = U0 + 158, U0 + 478, Z0 + 15.6, Z0 + 118.4
@@ -76,14 +76,18 @@ def cover(m, arts):
 
 
 def base(m):
-    """Base pan with its turned-up front lip, and the four felt pads."""
+    """Base pan with its turned-up front lip, its openings and the four cork pads."""
     out = [geo.box("pan", (432, D - SEAM - 12, 1.2), (0, (D + SEAM) / 2, 3.2), m["black"], 0),
            geo.box("panlip", (432, 1.2, 10), (0, SEAM + 6.5, 3.2), m["black"], 0),
            geo.box("panrail", (1.2, D - SEAM - 12, 12), (-215.4, (D + SEAM) / 2, 3.2), m["black"], 0),
            geo.box("panrail", (1.2, D - SEAM - 12, 12), (215.4, (D + SEAM) / 2, 3.2), m["black"], 0)]  # fmt: skip
-    for x in (-178, 178):
-        for y in (82, 352):
-            out.append(geo.cylinder("pad", 21, 0, 3.4, "z", m["felt"], (x, y), 28))
+    for x, y in ((-172, 89), (162, 92), (-186, 366), (185, 368)):
+        out.append(geo.cylinder("pad", 21, 0, 3.4, "z", m["cork"], (x, y), 28))
+    # grommet of the round hole, and two slots with a tab of the power supply showing in each
+    out += [geo.cylinder("grommet", 20, 2.2, 3.3, "z", m["black"], (68, 173), 24, 0.6),
+            geo.cylinder("panhole", 14, 2.1, 2.3, "z", m["void"], (68, 173), 20)]  # fmt: skip
+    for x in (70.6, 183):
+        out += [geo.box("panslot", (34, 17, 0.4), (x, 272, 3.0), m["void"], 0), geo.box("pantab", (29, 8, 0.4), (x, 275, 2.9), m["bracket"], 0)]
     return out
 
 

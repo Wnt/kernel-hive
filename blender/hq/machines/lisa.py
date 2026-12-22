@@ -49,6 +49,9 @@ def build(a, arts):
         k = 0.3306
         ox, oz, ix, iz = lisa_case.FX(501), lisa_case.FV(399), lisa_case.FX(507.5), lisa_case.FV(384.5)
         rec = [geo.xz(geo.rrect(a_ * k, b_ * k, 5, 1, x, z), y) for a_, b_, x, z, y in ((768, 584, ox, oz, -8), (766, 582, ox, oz, 0), (725, 515, ix, iz, 30))]
+        rec = [lisa_case.dense(r) for r in rec]
+        for p in rec[-1]:  # the walls end on the glass
+            p.y = geo.tube_y(p.x - ix, p.z, iz, lisa_case.TUBE[1], lisa_case.TUBE[0]) + 0.3
         geo.cut(body, [lisa_case.lean(geo.loft("s", rec, None))], c)
         feet = [
             geo.move(geo.prism("f", [(70, 0), (70, 12), (146, 30), (152, 84), (176, 80), (176, 0)], "x", -23, 23, c), (s * 199, 0, 0))

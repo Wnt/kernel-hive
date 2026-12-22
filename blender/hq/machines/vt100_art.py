@@ -394,7 +394,7 @@ def artwork(a):
     add("one", disc("1"))
     add("zero", disc("0"))
     add("setup", setup())
-    for n, s in (("comm", "COMM."), ("vin", "VIDEO IN"), ("vout", "VIDEO OUT"), ("kbd", "KEYBOARD"), ("opt", "20 mA. OPTION")):
+    for n, s in (("comm", "COMM."), ("vin", "VIDEO IN"), ("vout", "VIDEO OUT"), ("kbd", "KEYBOARD"), ("opt", "20 ma. OPTION")):
         add(n, raised([s], 2.6, 18))
     add("arrow", raised(["\u2193"], 2.4, 18, spec="Menlo"))
     add("volts", volts())

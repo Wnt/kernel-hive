@@ -80,7 +80,18 @@ def icon(kind, px=150):
     elif kind == "print":
         ln((0.36, 0.56), (0.36, 0.2), (0.55, 0.2), (0.66, 0.32), (0.66, 0.56))
         ln((0.55, 0.2), (0.55, 0.32), (0.66, 0.32))
-        ln((0.36, 0.56), (0.2, 0.56), (0.2, 0.7), (0.14, 0.7), (0.14, 0.84), (0.8, 0.84), (0.8, 0.7), (0.74, 0.7), (0.74, 0.56), (0.66, 0.56))
+        ln(
+            (0.36, 0.56),
+            (0.2, 0.56),
+            (0.2, 0.7),
+            (0.14, 0.7),
+            (0.14, 0.84),
+            (0.8, 0.84),
+            (0.8, 0.7),
+            (0.74, 0.7),
+            (0.74, 0.56),
+            (0.66, 0.56),
+        )
         bx(0.82, 0.6, 0.9, 0.78)
     elif kind == "phone":
         ln((0.12, 0.27), (0.2, 0.22), (0.31, 0.36), (0.25, 0.44), (0.32, 0.6), (0.44, 0.7), (0.54, 0.65), (0.66, 0.78),
@@ -92,11 +103,22 @@ def icon(kind, px=150):
         im.paste(255, (round(0.64 * n - t.width / 2), round(0.36 * n - t.height / 2)), t)
     elif kind == "note":
         d.ellipse((0.28 * n, 0.62 * n, 0.52 * n, 0.82 * n), outline=255, width=w)
-        ln((0.46, 0.64), (0.46, 0.14), (0.52, 0.14), (0.7, 0.42), (0.62, 0.56), (0.62, 0.42), (0.52, 0.32), (0.52, 0.72))
+        ln(
+            (0.46, 0.64),
+            (0.46, 0.14),
+            (0.52, 0.14),
+            (0.7, 0.42),
+            (0.62, 0.56),
+            (0.62, 0.42),
+            (0.52, 0.32),
+            (0.52, 0.72),
+        )
     elif kind == "lock":
         for i in range(3):
             t = art.Image.new("L", (n // 2, n // 4), 0)
-            art.ImageDraw.Draw(t).rounded_rectangle((n * 0.08, n * 0.06, n * 0.42, n * 0.19), n * 0.065, outline=255, width=w)
+            art.ImageDraw.Draw(t).rounded_rectangle(
+                (n * 0.08, n * 0.06, n * 0.42, n * 0.19), n * 0.065, outline=255, width=w
+            )
             t = t.rotate(-38, expand=True, resample=art.Image.BICUBIC)
             im.paste(255, (round((0.3 + 0.2 * i) * n - t.width / 2), round((0.35 + 0.155 * i) * n - t.height / 2)), t)
     elif kind == "battery":
@@ -180,11 +202,15 @@ def rating(k=13):
             d.line([at(cx, 475), at(cx, 487)], fill=pale, width=round(0.4 * k))
             d.line([at(cx, 490), at(cx, 492.5)], fill=pale, width=round(0.4 * k))
         else:
-            d.line([at(cx + 3, 474), at(cx - 3, 483), at(cx + 3, 483), at(cx - 2, 493)], fill=pale, width=round(0.32 * k))
+            d.line(
+                [at(cx + 3, 474), at(cx - 3, 483), at(cx + 3, 483), at(cx - 2, 493)], fill=pale, width=round(0.32 * k)
+            )
     for y, s, r in ((437, "To prevent electrical shock, do not", 642), (456, "remove cover. No user serviceable", 645),
                     (476, "parts inside. Refer servicing to", 605), (495, "qualified service personnel.", 576)):  # fmt: skip
         put(293 + (y - 437) * 0.04, y, s, 1.95, True, r)
-    d.line([at(570 + 37 * i / 20, 522 - 5 * math.sin(i / 20 * 6.283)) for i in range(21)], fill=ink, width=round(0.35 * k))
+    d.line(
+        [at(570 + 37 * i / 20, 522 - 5 * math.sin(i / 20 * 6.283)) for i in range(21)], fill=ink, width=round(0.35 * k)
+    )
     for y, s, r in ((550, "Apple and the Apple", 483), (569, "logo are registered", 473), (587, "trademarks of", 427),
                     (606, "Apple Computer, Inc.", 490)):  # fmt: skip
         put(298 + (y - 550) * 0.04, y, s, 1.85, right=r)
@@ -193,7 +219,9 @@ def rating(k=13):
     put(299, 631, "B1", 1.2)
     m = art.Image.new("L", im.size, 0)
     art.ImageDraw.Draw(m).rounded_rectangle((0, 0, im.width - 1, im.height - 1), 3.4 * k, fill=255)
-    art.ImageDraw.Draw(im).rounded_rectangle((0, 0, im.width - 1, im.height - 1), 3.4 * k, outline=(176, 166, 140), width=round(0.35 * k))
+    art.ImageDraw.Draw(im).rounded_rectangle(
+        (0, 0, im.width - 1, im.height - 1), 3.4 * k, outline=(176, 166, 140), width=round(0.35 * k)
+    )
     im = im.convert("RGBA")
     im.putalpha(m)
     return im
@@ -259,7 +287,9 @@ def back(m, arts, ob, lean):
     # switch: pale frame, rocker pressed in at the top
     block("frame", -92.0, 145.6, 15.2, 30.0, -2.7, -1.5, "pale", 0.9)
     block("gap", -92.0, 145.6, 11.6, 26.4, -1.8, -1.44, "black", 0)
-    rk = geo.prism("rocker", [(-3.0, 12.4), (-1.2, 12.4), (-0.9, 0.6), (1.5, -12.2), (-3.0, -12.4)], "x", -5.0, 5.0, m["rocker"])
+    rk = geo.prism(
+        "rocker", [(-3.0, 12.4), (-1.2, 12.4), (-0.9, 0.6), (1.5, -12.2), (-3.0, -12.4)], "x", -5.0, 5.0, m["rocker"]
+    )
     geo.bevel(rk, 0.45, 2, 30)
     out.append(geo.move(rk, (-92.0, y, 145.6)))
     out.append(mark(m, arts, "i_on", 5.0, (-92.0, y - 0.82, 152.0), (-1, 0, 0), (0, 0.02, 1)))
@@ -268,7 +298,15 @@ def back(m, arts, ob, lean):
     # mains inlet stands on end: black surround, earth blade to the left
     x, z = INLET
     recess(x, z, 23.4, 29.2, 14.0, 4.6, m["black"])
-    ring = [(geo.rrect(w, h, r, 4), y - q) for w, h, r, q in ((23.4, 29.2, 4.6, 2.8), (23.0, 28.8, 4.4, 1.9), (18.4, 24.8, 2.6, 1.9), (17.4, 24.4, 2.4, 4.2))]
+    ring = [
+        (geo.rrect(w, h, r, 4), y - q)
+        for w, h, r, q in (
+            (23.4, 29.2, 4.6, 2.8),
+            (23.0, 28.8, 4.4, 1.9),
+            (18.4, 24.8, 2.6, 1.9),
+            (17.4, 24.4, 2.4, 4.2),
+        )
+    ]
     out.append(pt.turned("inlet", ring, m["black"], x, z))
     hole = [(b, -a) for a, b in pt.iec_outline(24.4, 16.8, 4.6)]
     out.append(pt.plate("floor", geo.rrect(18, 25, 2, 2), x, z, y - 13.5, m["black"]))
@@ -282,13 +320,28 @@ def back(m, arts, ob, lean):
     for s in (-1, 1):
         o = geo.prism("s", pt.circle(5.1, 20, s * 96.9, 42.2), "y", y - 11, y + 3, None)
         geo.cut(ob, [lean(o)], c)
-        out.append(pt.turned("screw", [(pt.circle(3.9, 14), y - 11), (pt.circle(3.9, 14), y - 7.6), (pt.circle(3.3, 14), y - 7)], m["grey"], s * 96.9, 42.2, False, True))
+        out.append(
+            pt.turned(
+                "screw",
+                [(pt.circle(3.9, 14), y - 11), (pt.circle(3.9, 14), y - 7.6), (pt.circle(3.3, 14), y - 7)],
+                m["grey"],
+                s * 96.9,
+                42.2,
+                False,
+                True,
+            )
+        )
         out.append(pt.plate("torx", pt.circle(1.6, 6), s * 96.9, 42.2, y - 6.95, m["black"]))
         pic("i_warn", s * 96.9, 51.6, 7.0)
     # the socket row
     recess(0, 25.0, 220.4, 20.8, 5.0, 3.6)
     f = y - 5.0
-    for x, n, name, dx in ((MOUSE, 9, "mouse", 1.5), (DISK, 19, "disk", -0.3), (PRINT, 9, "print", -0.6), (MODEM, 9, "phone", -1.0)):
+    for x, n, name, dx in (
+        (MOUSE, 9, "mouse", 1.5),
+        (DISK, 19, "disk", -0.3),
+        (PRINT, 9, "print", -0.6),
+        (MODEM, 9, "phone", -1.0),
+    ):
         w = 45.9 if n == 19 else 32.4
         geo.cut(ob, [lean(geo.box("s", (w, 8, 12.0), (x, f + 2, ROW - 6.0), None, 0))], c)
         out.append(pt.plate("flange", geo.rrect(w - 0.2, 11.8, 0.4, 1), x, ROW, f - 1.9, m["steel"]))
@@ -332,7 +385,16 @@ def phone_plug(m, arts, x, z, y, s=1):
     ):  # fmt: skip
         p.append(geo.decal("d_clear", a, b, at, right, up, m["decal"], arts["clear"][0]))
     lo = zc - h / 2
-    p.append(geo.prism("latch", [(y0 + 1, lo), (y0 + 1, lo - 0.8), (y1 - 0.6, lo - 2.5), (y1 - 0.6, lo - 1.8)], "x", -1.6, 1.6, m["clear"]))
+    p.append(
+        geo.prism(
+            "latch",
+            [(y0 + 1, lo), (y0 + 1, lo - 0.8), (y1 - 0.6, lo - 2.5), (y1 - 0.6, lo - 1.8)],
+            "x",
+            -1.6,
+            1.6,
+            m["clear"],
+        )
+    )
     return [geo.move(q, (x, y, z), (0, 0, 0 if s > 0 else 180)) for q in p]
 
 
@@ -351,7 +413,18 @@ def mouse_plug(m, arts, x, z, y):
         p.append(geo.box("rib", (9.4, 0.9, 0.7), (x, y + 17.6 + 2.0 * i, z + 6.6), m["cable"], 0))
     p.append(mark(m, arts, "i_mouse", 6.4, (x, y + 12.4, z + 6.78), (-1, 0, 0), (0, -1, 0)))
     for q in (-1, 1):
-        c = [(pt.circle(r, 14), yy) for r, yy in ((4.2, y + 5), (4.2, y + 23), (3.0, y + 23.4), (3.0, y + 25.5), (3.7, y + 26), (3.7, y + 38.4), (3.1, y + 39))]
+        c = [
+            (pt.circle(r, 14), yy)
+            for r, yy in (
+                (4.2, y + 5),
+                (4.2, y + 23),
+                (3.0, y + 23.4),
+                (3.0, y + 25.5),
+                (3.7, y + 26),
+                (3.7, y + 38.4),
+                (3.1, y + 39),
+            )
+        ]
         p.append(pt.turned("thumb", c, m["cable"], x + q * 12.5, z, False, True))
     return p
 

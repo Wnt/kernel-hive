@@ -20,7 +20,7 @@ Photo numbers are listing/picture. They were compared locally only; none is in t
 | Raised "ZX Spectrum" | white faces, 31.8 mm | 407439101304/02 | SCALED; relief ESTIMATE |
 | TV socket | phono, white insulation | 407439101304/04 (request 17); 267816883895/06 | SCALED |
 | EAR, MIC | 3.5 mm sockets in dark blocks | 407439101304/04; 267816883895/06 | SCALED |
-| Edge connector | slot, board edge, 28 ways a side less the key slot | 407439101304/04; 267816883895/06 | SCALED; 2.54 mm pitch is the standard |
+| Edge connector | slot, board edge, 28 ways a side less the key slot; two striped resistors behind the slot | 407439101304/04; 267816883895/06; muut-lahteet-2026-12-22/spectrum/liittimet-takaa-48k-01 | SCALED; 2.54 mm pitch is the standard; resistor bands ESTIMATE |
 | 9V DC socket | black block, centre pin | 407439101304/04 | SCALED |
 | Red print over the sockets | 9V DC, MIC, EAR, TV | 407439101304/04; 267816883895/06 | SCALED |
 | Slots and speaker holes underneath | 10 and 8 | 407439101304/03; 267816883895/02, /09 | SCALED |
@@ -35,7 +35,8 @@ Photo numbers are listing/picture. They were compared locally only; none is in t
 | UK 1400 supply | 75 x 108 x 52 mm | proportions 801031394429/01 to 03 | ESTIMATE of the scale |
 | Moulded mark, red print, label | as on the case | 801031394429/01 to 03 | SCALED to the case |
 | 9 V plug | barrel plug, ribbed relief | 801031394429/11 | SCALED to the case |
-| Aerial lead: phono and coaxial plugs | black moulded plugs | none of an original lead | PENDING: request 52 |
+| 9 V lead | flat, two black cores, thin dull red stripe on one | 801031394429/01, /03, /11 | seen; 4 x 2.1 mm ESTIMATE |
+| Aerial lead: phono and coaxial plugs | black moulded plugs, bare metal collars | muut-lahteet-2026-12-22/spectrum/pistoke-rf-johto-alkuperainen-01 (small picture) | shape seen, sizes ESTIMATE; PENDING: request 52 for a larger photo |
 | Runs of all leads | free | none | ESTIMATE |
 
 ## Television (`tv_fidelity14.py`)
@@ -43,12 +44,17 @@ Photo numbers are listing/picture. They were compared locally only; none is in t
 | Item | Modelled | Source | Basis |
 |---|---|---|---|
 | Cabinet | 344 mm wide, 334 mm high, 318 mm deep behind the front | 366734145121/01, /03 to /05, /07 (request 18) | SCALED |
+| Upper corners | cut 13 mm across, 5 mm down, rounded at the flank | /01, /03, /05 | SCALED |
+| Front frame | band, dark groove 1.3 mm, second lip, bevel to the floor | /01, /03 | SCALED; groove depth ESTIMATE |
+| Rear cover | flat rim, raised body with soft edges, upright face at 244 mm, slopes above and below | /04, /05 | SCALED |
+| Neck | rear edge at 318 mm; underside from 129 mm high at the rear to 106 mm at the body | /04, /05 | SCALED |
+| Screw channels in the cover | two, slanted, at 92 and 93 mm from the middle | /05 | SCALED; depth ESTIMATE |
 | Tube | 580 mm radius, middle 16 mm in front of the frame | edge of the glass in /01 and /03: 500 to 900 mm fits equally well | radius: usual for 14 in, not contradicted |
 | Mask | 301 x 236 mm outside, lip on the glass | /01, /03 | SCALED |
 | Badge, stripes, MADE IN ENGLAND | traced | /02 | SCALED |
-| Programme keys, selectors, knobs, POWER | eight, two, four, one | /01 to /03 | SCALED |
-| Speaker field | 23 slots, left flank | /07 | SCALED |
-| Vents on the cover | 42 and 4 x 23 slots, 10 underneath | /05, /06 | SCALED; those underneath partly hidden, ESTIMATE |
+| Programme keys, selectors, knobs, POWER | eight keys in two parts with a step, red mark on key 1 above the middle; two, four; POWER a wedge 5 to 7 mm proud | /01 to /04 | SCALED; key depths ESTIMATE |
+| Speaker field | 23 slots, left flank, blind outside an oval opening 56 mm wide with a rib at its middle | /07 | SCALED; slot depth ESTIMATE |
+| Vents on the cover | 42 and 4 x 23 slots, 23 underneath | /05, /06 | SCALED; those underneath partly hidden, ESTIMATE |
 | Warning plate | text and frame | /05 | SCALED |
 | Aerial socket, ANT., tuning levers, SEARCH, STORE | in the recess under the neck | /06 | SCALED |
 | The set's own aerial lead | one loop, plug hanging | /05 to /07 | SCALED |

@@ -35,6 +35,8 @@ class Atlas:
 
     def add(self, pic):
         w, h = pic.size
+        if w + 2 * self.pad > self.im.width:
+            raise ValueError(f"picture of {w} px is wider than the atlas of {self.im.width} px")
         if self.x + w + self.pad > self.im.width:
             self.x, self.y, self.shelf = self.pad, self.y + self.shelf + self.pad, 0
         if self.y + h + self.pad > self.im.height:

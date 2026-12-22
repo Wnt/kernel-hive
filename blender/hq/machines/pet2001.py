@@ -132,7 +132,7 @@ def build(a, arts):
     r = math.radians(OPEN)
     kit = {
         "groups": {"system": system, "deck": [], "monitor": [], "cables": cables},
-        "glass": glass, "ground": paint(m["paint"]), "far": far, "noao": ("cables",),
+        "glass": glass, "ground": paint(m["paint"]), "far": far, "far_cables": True, "noao": ("cables",),
         "ao_size": {"system": (2048, 2048), "deck": (1024, 1024), "monitor": (1024, 1024)},
         "planar": {"deck": ("key",)},
         "panels": {

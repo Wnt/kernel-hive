@@ -34,13 +34,14 @@ def materials(a):
     return {
         "cream": pl.material("cream", CREAM, 0.58, **g),
         "lav": pl.material("lavender", LAV, 0.6, **g),
+        "lamp": pl.material("lamp", "#a8dc24", 0.25),
         "rear": pl.material("rear", "#8a8c98", 0.55, **g),
         "steel": pl.material("steel", "#d6d7d4", 0.42, 0.75),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/sun_decals.png", blend=True),
         "print": pl.material("print", "#ffffff", 0.5, tex=f"{a}/sun_print.png"),
         **{n: pl.material(n, c, 0.5) for n, c in sp.SWATCH.items()},  # `finish` moves these to "print"
         "screen": pl.material("screen", "#1a2420", 0.1),
-        "tube": pl.material("tube", "#0a0e0d", 0.1),
+        "tube": pl.material("tube", "#1c2120", 0.1),
         "case": pl.material("case", "#bdb7a9", 0.6, **g),
         "key": pl.material("key", "#cfcbc0", 0.5, tex=f"{a}/type5.png"),
         "keymod": pl.material("keymod", "#b0ab9f", 0.52, tex=f"{a}/type5.png"),
@@ -86,8 +87,26 @@ def sparcstation(m, arts):
     geo.cut(tray, [geo.box("c", (19, 30, 14), (-5, b - 6, 12), None, 0)], m["black"])
     parts.append(tray)
     # lower front strip between the corner blocks
-    parts.append(geo.box("strip", (W - 130, 6, 12), (0, f + 5.5, 4), m["cream"], 1.2, 2))
-    # corner blocks: the diagonal is the case's signature
+    parts += front_strip(m, f)
+    parts += corners(m, f)
+    parts += sp.lid(m, f, b, arts)
+    parts += sp.sides(m, arts, f, b)
+    for g in (*sp.drives(m, arts, f), *sp.rear(m, arts, b).values()):
+        parts += g
+    return parts + feet(m)
+
+
+def front_strip(m, f):
+    """Painted lip under the lid with its three catches, and the green light guide of the power
+    lamp on the right corner block (sisus-edesta-popcorn-04, m9TKNoeuJEI 24m55s)."""
+    ob = geo.box("strip", (W - 130, 6, 12), (0, f + 5.5, 4), m["lav"], 0.6, 1)
+    geo.cut(ob, [geo.box("c", (11, 4, 6.4), (x, f + 2.6, 7.2), None, 0) for x in (-118, -20, 88)], m["dark"])
+    return [ob, geo.box("lamp", (9, 12, 6.4), (W / 2 - 6.2, f + 8, 61.6), m["lamp"], 0.8, 1)]
+
+
+def corners(m, f, hollow=False):
+    """The diagonal corner blocks are the case's signature; thin mouldings, open behind and on top."""
+    parts = []
     for s in (-1, 1):
         e = s * W / 2
         prof = [(e, 2), (e, 62.2), (e - s * 22, 62.2), (e - s * 66.4, 15.6), (e - s * 69, 12.4)]
@@ -101,21 +120,32 @@ def sparcstation(m, arts):
                     at = (e + 21.2 + c * 5.9, 47.8 - r * 5.77)
                     holes.append(geo.cylinder("h", 1.55 - 0.13 * (r - c), f - 2, f + 8, "y", m["dark"], at, 12))
             geo.cut(blk, holes, m["dark"])
+        if hollow:
+            q = [
+                (e - s * 2.6, 5),
+                (e - s * 2.6, 70),
+                (e - s * 23, 70),
+                (e - s * 23, 58.4),
+                (e - s * 63.4, 15.6),
+                (e - s * 63.4, 5),
+            ]
+            geo.cut(blk, [geo.prism("c", q, "y", f + 2.6, f + 20, None)])
+            rib = [(e - s * 26, 5), (e - s * 27.6, 5), (e - s * 27.6, 50), (e - s * 26, 51.6)]
+            parts.append(geo.prism("rib", rib, "y", f + 2.4, f + 12.6, m["lav"]))
         parts.append(blk)
-    parts += sp.lid(m, f, b, arts)
-    parts += sp.sides(m, arts, f, b)
-    parts += sp.rear(m, arts, b)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            foot = (sx * 175, sy * 165, 0)
-            parts.append(geo.box("foot", (28, 28, 5), foot, m["dark"], 1.2, 1))
     return parts
+
+
+def feet(m):
+    at = [(sx * 175, sy * 165, 0) for sx in (-1, 1) for sy in (-1, 1)]
+    return [geo.box("foot", (28, 28, 5), q, m["dark"], 1.2, 1) for q in at]
 
 
 # --- 20-inch monitor -------------------------------------------------------
 
 MW, MH, SEAM = 475.0, 425.0, 74.0
-SCREEN = (370.0, 277.5)  # 4:3 raster inside the visible glass
+SCREEN = (380.0, 285.0)  # 4:3 raster, a few mm short of the bezel as in photos of a lit unit
+TUBE = (14.0, 1500.0, 0.0)  # middle of the glass, its radius, no curve top to bottom (Trinitron): machines/ss5.sources.md
 MZ, TILT = 46.0, -3.0  # bezel bottom above the foot; back-tilt
 
 
@@ -125,7 +155,7 @@ def frame_loops(seg, arc, ow, oh, oz, fillet=4.5):
     def lp(w, h, r, y, cz=0.0):
         return geo.xz(geo.rrect(w, h, r, seg, 0, cz), y)
 
-    loops = [lp(ow - 26, oh - 24, 8, 27, oz), lp(ow - 23, oh - 21, 7, 17, oz)]
+    loops = [lp(ow - 26, oh - 24, 8, 32, oz), lp(ow - 23, oh - 21, 7, 17, oz)]
     loops += [lp(ow - 21.5, oh - 19.5, 6, 15.6, oz)]
     loops += [lp(ow - 1.6, oh - 1.6, 2.5, 1.2, oz), lp(ow + 0.6, oh + 0.6, 3, 0, oz)]
     for inset, y in geo.edge_arc(fillet, arc):
@@ -142,10 +172,11 @@ def monitor(m, arts):
     parts.append(geo.loft("bezel", loops, m["cream"], cap0=False, cap1=False))
     for ob in parts:
         geo.shade(ob, math.radians(24))
-    # gasket ring behind the bezel lip, then the tube
-    ring = [lp(ow - 18, oh - 16, 16, 21, oz), lp(ow - 40, oh - 38, 16, 23.5, oz)]
-    parts.append(geo.loft("gasket", ring, m["dark"], False, False))
-    glass, edge = geo.crt_glass(ow - 23, oh - 21, 15, 23, oz, SCREEN, m["screen"], m["tube"])
+    # the glass runs on into the bezel's wall, so the two meet on the tube's own curve
+    seal = [[geo.Vector((x, geo.tube_y(x, z, oz, *TUBE) + dy, z)) for x, z in geo.rrect_n(w, h, r, 4, 14, 0, oz)]
+            for w, h, r, dy in ((ow - 19, oh - 17, 4, -0.35), (ow - 29, oh - 26.5, 4, -0.35), (ow - 29.4, oh - 26.9, 4, 0.4))]  # black seal lying on the glass
+    parts.append(geo.loft("gasket", seal, m["dark"], False, False))
+    glass, edge = geo.crt_face(ow - 18, oh - 16, TUBE[1], TUBE[0], oz, SCREEN, m["screen"], m["tube"], vert=TUBE[2], corner=1.5)
     parts.append(edge)
     # rear housing
     prof = [

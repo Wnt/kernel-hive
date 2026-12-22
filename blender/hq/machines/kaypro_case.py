@@ -85,10 +85,10 @@ def floor(m):
     """Bottom sheet with three rows of vents, its upright lip at the front, side flanges and rubber feet."""
     w = W - 2 * T - 0.8
     ob = geo.box("floor", (w, 329.0, T), (0, -331.0 + 164.5, 0.4), m["case"], 0)
-    xs = [-180.0 + 12.7 * i for i in range(29)]
-    gaps = (7, 14, 15)  # the front row is interrupted twice
+    xs = [12.7 * (i - 14.5) for i in range(30)]
+    gaps = (7, 15)  # the front row is 7 + 7 + 14, a screw in either gap
     rows = [(31.0, xs), (110.0, xs), (202.0, [x for i, x in enumerate(xs) if i not in gaps])]
-    cuts = [geo.prism("s", at(slot(5.6, 25.0, 1), x, -y), "z", -5, 6, None) for y, r in rows for x in r]
+    cuts = [geo.prism("s", at(slot(5.6, 25.0, 2), x, -y), "z", -5, 6, None) for y, r in rows for x in r]
     geo.cut(ob, cuts, m["case"])
     out = [ob]
     out.append(geo.box("lip", (w, T, 11.4), (0, PANEL - 1.0, 0.5), m["case"], 0.3, 1))
@@ -97,7 +97,7 @@ def floor(m):
         out.append(geo.box("flange", (T, 326.0, 12.0), (s * (w / 2 - T / 2), -166.0, 0.5), m["case"], 0))
         for y in (20.0, 296.0):
             out.append(kk.foot(m, s * 203.0, -y, 13.0, 9.4, 0.5))
-    for x, y in ((-204, 42), (-89, 57), (-196, 165), (-213, 215.5), (-87, 214), (14, 220), (204, 42), (196, 165)):
+    for x, y in ((-204, 42), (-89, 57), (-196, 165), (-213, 215.5), (-95.2, 214), (6.4, 220), (204, 42), (196, 165)):
         out.append(geo.move(geo.cylinder("screw", 3.4, 0, 1.5, "z", m["steel"], (0, 0), 10, 0.6), (x, -y, 0.45), (180, 0, 0)))
     return out
 
@@ -125,8 +125,8 @@ def discs(x, z, y, stations, n):
 
 
 def lamp(m, x, y, z, lit):
-    ring = geo.cylinder("ring", 3.7, y - 0.4, y + 0.5, "y", m["black"], (x, z), 14)
-    return [ring, geo.loft("led", discs(x, z, y, ((2.6, 0.4), (2.5, 1.5), (1.6, 2.5), (0.5, 2.9)), 14), m["lit" if lit else "lamp"], False, True)]
+    ring = geo.cylinder("ring", 3.7, y - 0.4, y + 0.5, "y", m["black"], (x, z), 20)
+    return [ring, geo.loft("led", discs(x, z, y, ((2.6, 0.4), (2.5, 1.5), (1.6, 2.5), (0.5, 2.9)), 20), m["lit" if lit else "lamp"], False, True)]
 
 
 def front_screw(m, arts, x, y, z, r=3.4):
@@ -162,12 +162,14 @@ def bezel(m):
 
     loops = [lp(0, PANEL + 0.5, 5), lp(0, PANEL - 9.6, 5), lp(0.7, PANEL - 11.3, 4.6), lp(2.2, PANEL - 12.0, 4), lp(5.0, PANEL - 11.6, 4),
              lip(187.4, 139.4, 9.0, -4.0), lip(185.0, 137.0, 8.0, -2.6), lip(184.6, 136.6, 8.0, 1.0)]  # fmt: skip
-    return [geo.loft("bezel", loops, m["panel"], False, False)]
+    # the tube behind it, as far as the bay leaves room: closes the view from behind
+    back = [lip(197.0, 149.0, 9.0, 0.9), geo.xz(barrel(196.0, 148.0, 9.0, 3.4, x, z), PANEL + 27.0), geo.xz(barrel(176.0, 128.0, 12.0, 3.4, x, z), PANEL + 29.0)]
+    return [geo.loft("bezel", loops, m["panel"], False, False), geo.loft("tubeback", back, m["tubeback"])]
 
 
 def tube(m):
     """(picture, unlit border): one curved face."""
-    screen, edge = geo.crt_face(194, 146, GLASS[1], GLASS[0], TUBE[1], RASTER, m["screen"], m["tube"])
+    screen, edge = geo.crt_face(194, 146, GLASS[1], GLASS[0], TUBE[1], RASTER, m["screen"], m["tube"], 10)
     for ob in (screen, edge):
         geo.move(ob, (TUBE[0], 0, 0))
     return screen, edge
@@ -180,19 +182,21 @@ def drive(m, lit):
     rim = geo.box("slotrim", (w - 1.2, 3.0, 14.4), (0, 0.4, -1.2), m["panel"], 0.9, 2)
     x0, x1 = -20.0, 20.0
     # opening for the fingers: a ramp up from the face to the slot, then the dark throat behind the door
-    way = [(-9, -24.6), (0, -24.6), (12.5, 0.0), (22, 0.0), (22, 37.6), (-9, 37.6)]
-    geo.cut(ob, [geo.prism("s", way, "x", x0, x1, None)], m["panel"])
+    way = [(-9, -24.6), (0, -24.6), (17.5, 0.0), (22, 0.0), (22, 37.6), (-9, 37.6)]
+    geo.cut(ob, [geo.prism("s", way, "x", x0, x1, None)], m["ramp"])
     geo.cut(rim, [geo.prism("s", way, "x", x0, x1, None)], m["panel"])
     for a, b in ((-69.0, x0 - 1.5), (x1 + 1.5, 69.0)):  # disk slot either side, with bevelled lips
         for o in (ob, rim):
             sl = [geo.xz(geo.rrect(b - a + 2 * g, 4.4 + 2 * g, 0.3, 1, (a + b) / 2, 6.0), y) for g, y in ((2.6, -1.5), (0, 1.6), (0, 22.0))]
             geo.cut(o, [geo.loft("s", sl, None)], m["panel"])
-    out = [ob, rim, geo.box("fill_throat", (w - 6, 1.0, 72), (0, 14.2, -30), m["void"], 0)]
+    geo.shade(ob, math.radians(20))  # the ramp ends in a crisp edge
+    geo.shade(rim, math.radians(20))
+    out = [ob, rim, geo.box("throat", (w - 6, 1.0, 72), (0, 14.2, -30), m["void"], 0)]
     # the door, folded up inside the top of the opening, with its two hinge lugs
-    out.append(geo.box("door", (38.8, 9.0, 4.6), (0, 3.2, 32.6), m["black"], 0.7, 1))
+    out.append(geo.box("door", (38.8, 9.0, 4.6), (0, 3.2, 32.6), m["sheet"], 0.7, 1))
     for s in (-1, 1):
-        out.append(geo.box("lug", (8.0, 3.0, 4.2), (s * 13.0, 3.6, 27.6), m["black"], 0.4, 1))
-    out.append(geo.box("lug", (18.0, 1.4, 1.6), (0, 6.0, 29.6), m["black"], 0.2, 1))
+        out.append(geo.box("lug", (8.0, 3.0, 4.2), (s * 13.0, 3.6, 27.6), m["sheet"], 0.4, 1))
+    out.append(geo.box("lug", (18.0, 1.4, 1.6), (0, 6.0, 29.6), m["sheet"], 0.2, 1))
     return out + lamp(m, -42.0, 0.0, -17.8, lit)
 
 
@@ -209,10 +213,30 @@ def far(mat):
     mouth = geo.prism("s", [(-400, 10), (PANEL, 10), (PANEL, H - 1.5), (-400, H - 1.5)], "x", -W / 2 + 1.5, W / 2 - 1.5, None)
     geo.cut(body, [mouth], mat)
     # a well behind the glass, so that the tube is not buried in the block
-    geo.cut(body, [geo.box("s", (182, 60, 134), (TUBE[0], PANEL, TUBE[1] - 67), None, 0)], mat)
-    lip = [geo.Vector((x, geo.tube_y(x - TUBE[0], z, TUBE[1], *GLASS) + 1.0, z)) for x, z in barrel(184.6, 136.6, 8, 3.4, *TUBE, 1, 3)]
-    rims = [geo.xz(geo.rrect_n(w, h, 5, 1, 3, -102.2, 100.0), y) for w, h, y in ((223, 175, PANEL), (221, 173, PANEL - 12), (213, 165, PANEL - 11.6))]
+    geo.cut(body, [geo.box("s", (206, 60, 160), (-102.2, PANEL, 20), None, 0)], mat)
+    lip = [geo.Vector((x, geo.tube_y(x - TUBE[0], z, TUBE[1], *GLASS) + 1.0, z)) for x, z in barrel(184.6, 136.6, 8, 3.4, *TUBE, 2, 6)]
+    rims = [geo.xz(geo.rrect_n(w, h, 5, 2, 6, -102.2, 100.0), y) for w, h, y in ((223, 175, PANEL), (219, 171, PANEL - 12))]
     out = [body, geo.loft("f", [*rims, lip], mat, False, False)]
     out += [geo.box("f", (14, 57, 31), (s * (W / 2 + 7.1), -333, 81.8), mat, 0) for s in (-1, 1)]
     out += [geo.box("f", (18, 18, 13), (s * 203, -y, -13), mat, 0) for s in (-1, 1) for y in (20, 296)]
+    return out
+
+
+def far_paint(m):
+    """Painted over the finished front before the far bake: at that size slots, seams and small print need plain strokes."""
+    y = PANEL - 4.4
+
+    def quad(mat, x0, x1, z0, z1, d=0.0):
+        return geo.face("paint", [(x0, y - d, z0), (x1, y - d, z0), (x1, y - d, z1), (x0, y - d, z1)], (0, -1, 0), m[mat])
+
+    out = []
+    for z in (139.4, 53.4):
+        x, w, h = 143.5, 74.6, 42.8
+        out.append(quad("p_front", x - w, x + w, z - h, z + h, -0.3))
+        out += [quad("p_dark", x - w - 1, x + w + 1, z + s * h - 0.9, z + s * h + 0.9) for s in (-1, 1)]
+        out += [quad("p_dark", x + s * w - 0.9, x + s * w + 0.9, z - h, z + h) for s in (-1, 1)]
+        out += [quad("p_dark", a, b, z + 3.2, z + 9.0) for a, b in ((x - 70, x - 21), (x + 21, x + 70))]
+        out += [quad("p_dark", x - 20, x + 20, z, z + 38), quad("p_ramp", x - 20, x + 20, z - 24.6, z), quad("p_door", x - 19, x + 19, z + 33, z + 37, 0.2)]
+    for x, z, w in ((36.8, 139.0, 13.0), (36.4, 89.3, 11.6), (36.2, 52.5, 13.0)):
+        out += [quad("p_sheet", x - 8.5, x + 8.5, z - 2.6, z + 2.6), quad("p_print", x - w / 2, x + w / 2, z - 0.55, z + 0.55, 0.2)]
     return out

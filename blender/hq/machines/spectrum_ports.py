@@ -65,8 +65,10 @@ def rear(m, arts):
             continue
         for zz in (4.96, 6.6):
             p.append(geo.box("way", (1.6, 8.4, 0.04), (cx, 138.0, zz), m["gold"], 0))
-    for i, cx in enumerate((17.5, 66.5)):
-        p.append(geo.cylinder("fill_resistor", 1.2, cx - 3.2, cx + 3.2, "x", m["red"], (136.5, 8.4), 10, 0.4))
+    for cx in (17.5, 66.5):  # two small striped resistors lie behind the slot, their leads bent down to the board
+        p.append(geo.cylinder("fill_res", 1.0, cx - 2.9, cx + 2.9, "x", m["res"], (136.5, 8.7), 10, 0.4))
+        p += [geo.cylinder("fill_ring", 1.05, cx + d - 0.35, cx + d + 0.35, "x", m[c], (136.5, 8.7), 10) for d, c in ((-1.9, "red"), (-0.7, "black"), (0.5, "red"), (1.8, "tan"))]
+        p.append(geo.tube("fill_wire", [(cx - 5.4, 136.5, 6.6), (cx - 5.2, 136.5, 8.4), (cx - 4.4, 136.5, 8.7), (cx + 4.4, 136.5, 8.7), (cx + 5.2, 136.5, 8.4), (cx + 5.4, 136.5, 6.6)], 0.28, m["nickel"], 5, 2))
     # red print over the openings
     for s, cx, cz in (("9V DC", 98.2, 21.2), ("MIC", -31.5, 20.4), ("EAR", -46.9, 20.4), ("TV", -92.2, 25.4)):
         if s != "TV":
@@ -97,14 +99,14 @@ def cone(mat, stations, n=16):
 
 
 def phono_plug(m):
-    p = [geo.loft("cup", [circle(4.25, -2.6), circle(4.25, 0.2), circle(4.75, 0.4), circle(4.75, 7), circle(3, 7)], m["nickel"], False, False)]
+    p = [geo.loft("cup", [circle(4.25, -2.6), circle(4.25, 0.2), circle(4.75, 0.4), circle(4.75, 7), circle(3, 7)], m["tvnickel"], False, False)]
     p.append(cone(m["lead"], [(5.2, 5.4), (5.6, 5.9), (5.6, 17), (5.0, 18), (3.6, 19), (2.4, PHONO_END)]))
     p += [geo.cylinder("rib", 6.0, 7.2 + i * 2.2, 8.2 + i * 2.2, "y", m["lead"], (0, 0), 16) for i in range(4)]
     return p
 
 
 def dc_plug(m):
-    p = [geo.loft("barrel", [circle(2.75, 3.6), circle(2.75, -8.6), circle(2.5, -9.0), circle(1.2, -9.0), circle(1.2, -6)], m["nickel"], False, False)]
+    p = [geo.loft("barrel", [circle(2.75, 3.6), circle(2.75, -8.6), circle(2.5, -9.0), circle(1.2, -9.0), circle(1.2, -6)], m["tvnickel"], False, False)]
     p.append(cone(m["lead"], [(4.3, 0.4), (4.7, 0.9), (4.7, 14), (4.2, 15), (3.6, 15.4), (2.6, DC_END)]))
     p += [geo.cylinder("rib", 4.3 - i * 0.24, 17.0 + i * 2.6, 18.4 + i * 2.6, "y", m["lead"], (0, 0), 12) for i in range(5)]
     return p
@@ -154,13 +156,15 @@ def supply(m, arts):
 
 
 def flat_lead(m, pts):
-    """Twin low-voltage lead: a black and a red-striped core side by side."""
+    """Flat black low-voltage lead: two cores moulded side by side, one with a thin dull red stripe."""
     p = [Vector(q) for q in pts]
     side = []
     for i, q in enumerate(p):
         d = p[min(i + 1, len(p) - 1)] - p[max(i - 1, 0)]
         side.append(Vector((-d.y, d.x, 0)).normalized() * 0.95)
-    return [geo.tube("twin", [q + s * k for q, s in zip(p, side, strict=True)], 1.05, m[mat], 6, 5) for k, mat in ((-1, "lead"), (1, "leadred"))]
+    cores = [geo.tube("twin", [q + s * k for q, s in zip(p, side, strict=True)], 1.05, m["lead"], 7, 6) for k in (-1, 1)]
+    up = Vector((0, 0, 0.86))
+    return [*cores, geo.tube("stripe", [q + s * 0.95 + up for q, s in zip(p, side, strict=True)], 0.34, m["leadred"], 4, 6)]
 
 
 def cables(m, at_pc, at_tv, at_psu):

@@ -11,14 +11,15 @@ import geo
 import pipeline as pl
 from parts import mark
 
-SEAM, TOP, REAR = 110.0, 369.0, 360.0
+SEAM, TOP, REAR = 116.5, 369.6, 360.0
+FRONT, BACK = 39.2, 0.024  # the front top corner lies FRONT mm back; the rear wall leans in BACK mm a mm above the seam
 WALL = 2.5
-LEAN = math.degrees(math.atan2(35.0, TOP - SEAM))
-SLOPE = 8.2
-CX, CV = -56.5, 121.0  # middle of the picture, across and up the front
+LEAN = math.degrees(math.atan2(FRONT, TOP - SEAM))
+SLOPE = 7.6
+CX, CV = -56.5, 114.5  # middle of the picture, across and up the front
 RASTER = (204.0, 153.0)  # 4:3 like the station's picture; as wide as the real 203 mm character field
 RADIUS, APEX = 540.0, 30.0  # curve of the glass, and how deep its middle lies behind the front
-DOOR = (88.0, 204.0, 24.0, 297.5)  # opening in the rear wall
+DOOR = (90.7, 203.5, 29.2, 301.5)  # opening in the rear wall
 
 
 def materials(a):
@@ -46,7 +47,7 @@ def materials(a):
 
 def half(z):
     """Half the width at height z: widest at the seam, both covers draw in."""
-    return 228.5 - (0.045 * (z - SEAM) if z > SEAM else 0.085 * (SEAM - z))
+    return 228.5 - (0.055 * (z - SEAM) if z > SEAM else 0.066 * (SEAM - z))
 
 
 def round_off(pts, seg=7):
@@ -93,14 +94,15 @@ def across(name, prof, mat, less=0.0):
 
 
 def upper(low):
-    f = (TOP - SEAM) / 35.0
-    rear = TOP - (REAR - 35) * math.tan(math.radians(SLOPE))
-    return round_off([((low - SEAM) / f, low, 0), (35, TOP, 28), (REAR, rear, 26), (REAR, low, 0)])
+    f = (TOP - SEAM) / FRONT
+    rear = TOP - (REAR - 5 - FRONT) * math.tan(math.radians(SLOPE))
+    return round_off([((low - SEAM) / f, low, 0), (FRONT, TOP, 28), (REAR - BACK * (rear - SEAM), rear, 26),
+                      (REAR - BACK * (low - SEAM), low, 0)])  # fmt: skip
 
 
 def lower(high):
-    return round_off([(0, high, 0), (0, 90.5, 13), (52.5, 84.2, 16), (60, 12, 16), (351.5, 12, 18),
-                      (REAR, 100, 0), (REAR, high, 0)])  # fmt: skip
+    return round_off([(0, high, 0), (0, 97, 13), (49.2, 91, 15), (54.6, 12, 16), (353.4, 12, 18),
+                      (REAR, SEAM, 0), (REAR, high, 0)])  # fmt: skip
 
 
 def slab(z0, z1):
@@ -113,7 +115,7 @@ def slab(z0, z1):
 def _path():
     a, b, r = math.radians(LEAN), math.radians(SLOPE), 28.0
     up, back = geo.Vector((math.sin(a), math.cos(a))), geo.Vector((math.cos(b), -math.sin(b)))
-    corner = geo.Vector((35.0, TOP))
+    corner = geo.Vector((FRONT, TOP))
     turn = up.angle(back)
     cut = r * math.tan(turn / 2)
     first = (corner - geo.Vector((0, SEAM))).length - cut
@@ -167,19 +169,19 @@ def bowed(w, h, r, y, k, cx, cz):
     return out
 
 
-BEZ = (-199.0, 89.0, 31.3)  # left, right and lower edge of the moulding
+BEZ = (-199.0, 89.0, 24.8)  # left, right and lower edge of the moulding
 
 
 def moulding(m):
     """The black front: plate over the corner, funnel down to the tube."""
     _, first, bend, cut = _path()
-    far = first + bend + (232.5 - 35) / math.cos(math.radians(SLOPE)) - cut
+    far = first + bend + (232.5 - FRONT) / math.cos(math.radians(SLOPE)) - cut
     plate = wrap("front", *BEZ[:2], BEZ[2], far, 28, 22, 0.9, -1.6, m["black"])
     geo.bevel(plate, 1.2, 2, 40)
-    hole = geo.prism("s", geo.rrect(267, 178.6, 14, 5, CX, 135.7), "y", -9, 9, None)
+    hole = geo.prism("s", geo.rrect(267, 178.6, 14, 5, CX, 129.2), "y", -9, 9, None)
     geo.cut(plate, [lean(hole)], m["black"])
 
-    def lp(dw, y, w=267.0, h=178.6, cz=135.7, r=14.0, k=0.0):
+    def lp(dw, y, w=267.0, h=178.6, cz=129.2, r=14.0, k=0.0):
         return bowed(w + 2 * dw, h + 2 * dw, r + dw, y, k, CX, cz)
 
     def back(dw, d, w, h):
@@ -220,7 +222,7 @@ def top_cover(m, arts, holes):
     x0, x1, _, z1 = DOOR
     pts = geo.rrect(x1 - x0, z1 - 60, 8, 4, (x0 + x1) / 2, (z1 + 60) / 2)
     geo.cut(ob, [geo.prism("s", pts, "y", 340, 380, None)], c)
-    geo.cut(ob, [geo.prism("s", slot(73.7 - 5.75 * i, 306, 3, 98), "y", 346, 380, None) for i in range(49)], m["shade"])
+    geo.cut(ob, [geo.prism("s", slot(76.3 - 5.66 * i, 310, 3, 98), "y", 346, 380, None) for i in range(49)], m["shade"])
     geo.cut(ob, [geo.prism("s", slot(151.5, 68.5 + 5.98 * i, 89, 3), "z", 300, 380, None) for i in range(46)], m["shade"])
     for h in holes:
         geo.cut(ob, [h], c)
@@ -247,14 +249,18 @@ def bottom_cover(m, arts, holes):
     x0, x1, z0, _ = DOOR
     pts = geo.rrect(x1 - x0, 180 - z0, 8, 4, (x0 + x1) / 2, (z0 + 180) / 2)
     geo.cut(ob, [geo.prism("s", pts, "y", 338, 380, None)], c)
-    geo.cut(ob, [geo.box("s", (63, 40, 14), (138.5, 362, 17), None, 0)], c)  # finger room below the door
+    geo.cut(ob, [geo.box("s", (65, 40, 14), (139.5, 362, 17), None, 0)], c)  # finger room below the door
     for h in holes:
         geo.cut(ob, [h], c)
-    geo.cut(ob, [geo.box("s", (15, 16, 15), (x, 352, 9), None, 2, 2) for x in (51, -67)], c)
+    pocket = [(341, 14), (348.5, 22), (351, 30), (351, 39.5), (341, 39.5)]  # walls of the two finger notches
+    wells = [geo.prism("notch", pocket, "x", x - 10, x + 10, c) for x in (51.4, -66)]
+    for one, xs in ((ob, (51.4, -66)), (wells[0], (51.4,)), (wells[1], (-66,))):
+        geo.cut(one, [geo.box("s", (16.1, 16, 25.3), (x, 352, 9), None, 0) for x in xs], c)
+        geo.cut(one, [geo.box("s", (11.7, 16, 8), (x, 352, 29.2), None, 0) for x in xs], c)
     geo.cut(ob, [geo.box("s", (265, 93, 9), (-58.5, 276.5, 8), None, 0)], c)
     geo.cut(ob, [geo.box("s", (112, 241, 9), (148, 211.5, 8), None, 0)], c)
-    parts = [ob, *(geo.box("notch", (19, 2, 15), (x, 343, 12.5), c, 0) for x in (51, -67))]
-    parts += [geo.cylinder("popper", 3.4, 19, 25, "z", m["pop"], (x, 348.3), 16, 0.6) for x in (51, -67)]
+    parts = [ob, *wells, geo.box("doorwell", (69, 2, 13), (139.5, 343, 16), c, 0)]
+    parts += [geo.cylinder("popper", 3.3, 28.2, 37.6, "z", m["pop"], (x, 348.8), 16, 0.6) for x in (51.4, -66)]
     down = {"right": (1, 0, 0), "up": (0, -1, 0)}
     parts.append(mark(m, arts, "brass", 97, (-58.5, 276.5, 13.6), *down.values()))
     parts.append(mark(m, arts, "mesh", 116, (148, 211.5, 13.4), (0, 1, 0), (1, 0, 0)))
@@ -264,11 +270,12 @@ def bottom_cover(m, arts, holes):
     for x, y in PLUNGERS:
         parts.append(geo.cylinder("plunger", 6.5, 10.4, 13, "z", m["steel"], (x, y), 14, 0.6))
         parts.append(mark(m, arts, "slot", 11, (x, y, 10.3), *down.values()))
-    parts += [geo.cylinder("popper", 4.6, 85.6, 92.5, "z", m["pop"], (x, 17), 14, 0.8) for x in (-178, 67)]
+    parts += [geo.cylinder("popper", 4.6, 92.1, 99, "z", m["pop"], (x, 17), 14, 0.8) for x in (-178, 67)]
     # tongue that locates the upper cover
     h = half(SEAM) - WALL - 1.6
-    ring = geo.prism("tongue", inset([(-h, WALL + 0.8), (h, WALL + 0.8), (h, REAR - WALL - 0.8), (-h, REAR - WALL - 0.8)], 0), "z", 102, 114.5, c)
-    geo.cut(ring, [geo.box("s", (2 * h - 3, REAR - 2 * WALL - 4.6, 40), (0, REAR / 2, 95), None, 0)], c)
-    geo.cut(ring, [geo.box("s", (x1 - x0, 30, 40), ((x0 + x1) / 2, 356, 95), None, 0)], c)
-    geo.cut(ring, [geo.cylinder("s", r, 340, 370, "y", None, (x, SEAM), 20) for x, r in ((-127.7, 10.7), (-173, 7.6))], c)
+    ring = geo.prism("tongue", inset([(-h, WALL + 0.8), (h, WALL + 0.8), (h, REAR - WALL - 0.8), (-h, REAR - WALL - 0.8)], 0), "z", SEAM - 8, SEAM + 4.5, c)
+    geo.cut(ring, [geo.box("s", (2 * h - 3, REAR - 2 * WALL - 4.6, 40), (0, REAR / 2, SEAM - 15), None, 0)], c)
+    geo.cut(ring, [geo.box("s", (x1 - x0, 30, 40), ((x0 + x1) / 2, 356, SEAM - 15), None, 0)], c)
+    geo.cut(ring, [geo.cylinder("s", 10.7, 340, 370, "y", None, (-125.3, SEAM), 20),
+                   geo.prism("s", geo.rrect(6.8, 11.8, 2.4, 4, -170, SEAM), "y", 340, 370, None)], c)
     return [*parts, ring]

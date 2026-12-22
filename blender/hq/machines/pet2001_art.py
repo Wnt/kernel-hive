@@ -9,7 +9,7 @@ from c64_art import chicken, done, face, plate, word
 SILVER, INK = (190, 191, 191), (22, 22, 24)
 SWATCH = {"void": "#060606", "dark": "#19191b", "gold": "#8c7748", "pcb": "#2f3024", "cream": "#e9dfc2",
           "ivory": "#e9e7dd", "sticker": "#6e6b64", "pcbin": "#8c4522"}  # fmt: skip
-BLUE, GREY, SAND, RED, TEAL = (146, 175, 193), (168, 166, 178), (190, 187, 175), (150, 20, 36), (24, 86, 142)
+BLUE, GREY, SAND, RED, TEAL = (146, 175, 193), (168, 166, 178), (190, 187, 175), (142, 14, 32), (8, 84, 136)
 # (label, graphic, plate colour, width in keys, height in keys)
 MAIN = [
     [("!", "left4"), ('"', "low4"), ("#", "top1"), ("$", "bot1"), ("%", "lef1"), ("'", "rig1"), ("&", "chk"),
@@ -80,7 +80,7 @@ def graphic(d, x, y, s, n, lw):
     if n[:3] == "tri":
         d.polygon([P(0, 0), P(1, 0), P(0, 1) if n == "triUL" else P(1, 1)], fill=INK)
     if n == "disc":
-        d.ellipse((*P(.1, .1), *P(.9, .9)), fill=INK)
+        d.ellipse((*P(0, 0), *P(1, 1)), fill=INK)
     if n == "ring":
         d.ellipse((*P(.1, .1), *P(.9, .9)), outline=INK, width=round(lw * 1.6))
     w = round(lw * 1.5)
@@ -127,7 +127,7 @@ def key_art(t, g, w, h, colour, k=22):
             for i, c in enumerate(t):
                 glyph(d, cx, (h / 2 + (i - 2.5) * 2.75) * k, c, 1.75 * k, light, 0.05)
         elif t[:4] == "CRSR":
-            glyph(d, cx, h * k / 2, "CRSR", 1.7 * k, light, 0.02, 7.9 * k)
+            glyph(d, cx, h * k / 2, "CRSR", 1.75 * k, light, 0.04, 7.9 * k)
             for s in (-1, 1):
                 y, a, b = h * k / 2 + s * 2.75 * k, 1.5 * k, 0.8 * k
                 lw = round(0.24 * k)
@@ -143,10 +143,10 @@ def key_art(t, g, w, h, colour, k=22):
             rows = t.split("\n")
             for i, s in enumerate(rows):
                 size = 2.0 if t != "SPACE" else 2.1
-                glyph(d, cx, (h / 2 + (i - (len(rows) - 1) / 2) * 3.7) * k, s, size * k, light, 0.05,
+                glyph(d, cx, (h / 2 + (i - (len(rows) - 1) / 2) * 3.7) * k, s, size * k, light, 0.03,
                       (7.7 if t != "SPACE" else 13.5) * k)  # fmt: skip
         return done(im)
-    graphic(d, cx - 1.45 * k, 0.85 * k, 2.9 * k, g, max(1, round(0.13 * k)))
+    graphic(d, cx - 1.45 * k, 0.85 * k, 2.9 * k, g, max(1, round(0.17 * k)))
     y = 6.35 * k
     if t == "<-":
         d.line([(cx - 1.5 * k, y), (cx + 1.7 * k, y)], fill=INK, width=round(0.42 * k))
@@ -159,9 +159,25 @@ def key_art(t, g, w, h, colour, k=22):
         d.line([(cx - 1.5 * k, y + 1.6 * k), (cx + 1.5 * k, y - 1.6 * k)], fill=INK, width=round(0.38 * k))
     elif t == '"':
         for s in (-1, 1):
-            d.line([(cx + (s * .55 + .2) * k, y - 1.3 * k), (cx + (s * .55 - .2) * k, y + 1.0 * k)], fill=INK, width=round(0.42 * k))
+            d.line([(cx + (s * .55 + .2) * k, y - 1.3 * k), (cx + (s * .55 - .2) * k, y + 1.0 * k)], fill=INK, width=round(0.55 * k))
+    elif t == "'":
+        d.line([(cx + .25 * k, y - 1.3 * k), (cx - .2 * k, y + .3 * k)], fill=INK, width=round(0.6 * k))
+    elif t == "!":
+        d.line([(cx + .35 * k, y - 1.4 * k), (cx - .05 * k, y + .45 * k)], fill=INK, width=round(0.6 * k))
+        d.ellipse((cx - .6 * k, y + .75 * k, cx + .1 * k, y + 1.4 * k), fill=INK)
+    elif t == "*":
+        for a in (0, 60, 120):
+            u, v = 1.35 * k * math.cos(math.radians(a)), 1.35 * k * math.sin(math.radians(a))
+            d.line([(cx - u, y - v), (cx + u, y + v)], fill=INK, width=round(0.55 * k))
+    elif t in "+-=":
+        for q in {"=": (-.5, .5)}.get(t, (0,)):
+            d.line([(cx - 1.4 * k, y + q * k), (cx + 1.4 * k, y + q * k)], fill=INK, width=round(0.62 * k))
+        if t == "+":
+            d.line([(cx, y - 1.4 * k), (cx, y + 1.4 * k)], fill=INK, width=round(0.62 * k))
+    elif t == ".":
+        d.rectangle((cx - .5 * k, y + .2 * k, cx + .5 * k, y + 1.2 * k), fill=INK)
     else:
-        glyph(d, cx, y, t, 2.5 * k, INK, 0.025 if t in "@&$" else 0.07, 5.5 * k)
+        glyph(d, cx, y, t, 2.5 * k, INK, {"S": 0.045, "$": 0.03, "@": 0.03, "&": 0.03}.get(t, 0.075 if t in "25689G" else 0.1), 5.7 * k)
     return done(im)
 
 

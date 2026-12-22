@@ -37,7 +37,7 @@ def materials(a):
         **{n: pl.material(n, c, 0.5) for n, c in hpp.SWATCH.items()},  # the machine folds these into "print"
         "mon": pl.material("mon", "#c7c1af", 0.56, **g),
         "screen": pl.material("screen", "#1a2420", 0.1),
-        "tube": pl.material("tube", "#0a0e0d", 0.1),
+        "tube": pl.material("tube", "#1c2120", 0.1),
         "kcase": pl.material("kcase", "#cac7bf", 0.58, **g),
         "key": pl.material("key", "#cbc2ae", 0.5, tex=f"{a}/hpkeys.png"),
         "mouse": pl.material("mouse", "#c6c3ba", 0.42, **g),
@@ -196,7 +196,8 @@ def wheel(m, x, y, z, r, h):
 
 MW, MH, SEAM = 480.0, 412.0, 78.0
 OPEN = (416.0, 316.0, 9.0)  # width, height, centre above the bezel's middle
-SCREEN = (376.0, 282.0)
+SCREEN = (386.0, 289.5)
+TUBE = (7.0, 1500.0, 0.0)  # middle of the glass, its radius, no curve top to bottom (Trinitron): machines/b160l.sources.md
 MZ, TILT, CHIN = 62.0, -3.0, -MH / 2
 
 
@@ -207,7 +208,7 @@ def shell(seg, arc, w=MW, h=MH):
     def lp(w, h, r, y, cz=0.0):
         return geo.xz(geo.rrect(w, h, r, seg, 0, cz), y)
 
-    loops = [lp(ow - 8, oh - 8, 8, 15, oz), lp(ow - 6, oh - 6, 7, 8, oz)]
+    loops = [lp(ow - 8, oh - 8, 8, 25, oz), lp(ow - 6, oh - 6, 7, 8, oz)]
     loops += [lp(ow - 1.6, oh - 1.6, 5, 1.4, oz), lp(ow + 0.8, oh + 0.8, 5.5, 0, oz)]
     for i, y in geo.edge_arc(9, arc):  # soft front edge, then sides that widen a little
         loops.append(lp(w - 7 - 2 * i, h - 5 - 2 * i, max(13 - i * 0.6, 6), y))
@@ -226,9 +227,11 @@ def monitor(m, arts):
     loops += [lp(MW - 7, MH - 7, 12, SEAM + 8)]
     bez = geo.loft("bezel", loops, m["mon"], False, False)
     geo.shade(bez, math.radians(26))
-    ring = [lp(ow - 7, oh - 7, 9, 10.5, oz), lp(ow - 30, oh - 30, 14, 13, oz)]
-    p = [bez, geo.loft("gasket", ring, m["dark"], False, False)]
-    glass, edge = geo.crt_glass(ow - 8, oh - 8, 7, 12, oz, SCREEN, m["screen"], m["tube"])
+    # the glass runs on into the bezel's wall, so the two meet on the tube's own curve
+    seal = [[geo.Vector((x, geo.tube_y(x, z, oz, *TUBE) + dy, z)) for x, z in geo.rrect_n(w, h, r, 4, 12, 0, oz)]
+            for w, h, r, dy in ((ow - 4, oh - 4, 5, -0.35), (ow - 12, oh - 11, 4, -0.35), (ow - 12.4, oh - 11.4, 4, 0.4))]  # black seal lying on the glass
+    p = [bez, geo.loft("gasket", seal, m["dark"], False, False)]
+    glass, edge = geo.crt_face(ow - 3, oh - 3, TUBE[1], TUBE[0], oz, SCREEN, m["screen"], m["tube"], 12, vert=TUBE[2], corner=1.5)
     p.append(edge)
     prof = [
         (SEAM + 2.5, 4, 0), (SEAM + 4, 1.5, 0), (SEAM + 7, 1, 0), (SEAM + 84, 7, 0),
