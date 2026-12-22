@@ -179,7 +179,12 @@ def housing(m):
     geo.cut(ob, [front_slot(x, abs(x) < 108) for x in band(56)], m["void"])
     for s in (-1, 1):
         geo.cut(ob, [geo.box("t", (22, 15, 11), (s * 121, 135, 286.4), None, 0)], m["cab"])
-        tools = [geo.box("t", (7, 150, 2.5), (s * (half(240, 130) + 2.2), 238, 92.5 + 4.6 * i), None, 0) for i in range(16)]
+        tools = []
+        for i in range(16):  # as deep all the way as the wall tapers, and open round the rear corner
+            z = 92.5 + 4.6 * i
+            w = lambda y, z=z: half(y, z)  # noqa: E731
+            pts = [(w(163) + 4, 163), (w(163) - 2.6, 163), (w(285) - 2.6, 285), (w(300) - 5.0, 300), (w(300) - 5.0, 322), (w(322) + 6, 322)]
+            tools.append(geo.prism("t", [(s * a, b) for a, b in pts], "z", z, z + 2.5, None))
         geo.cut(ob, tools, m["cab"])
     geo.cut(ob, [geo.prism("t", [(PANEL_Y, 5), (PANEL_Y, 68.4), (330, 80), (330, 5)], "x", -145.5, 145.5, None)], m["cab"])
     # room for the sockets behind the connector panel
@@ -236,7 +241,14 @@ def neck(m, prints):
     tools = [geo.prism("t", [(313, 74), (313, 88.4), (351, 97.4), (351, 100), (366, 100), (366, 74)], "x", x - 1.1, x + 1.1, None) for x in band(22, 5.3)]
     geo.cut(ob, tools, m["void"])
     for s in (-1, 1):
-        tools = [geo.box("t", (12, 44, 2.4), (s * 79.4, 346, 104 + 5.3 * i), None, 0) for i in range(15)]
+        tools = []
+        for i in range(15):
+            z = 104 + 5.3 * i
+            y0, y1 = 296 - (z - 80.5) * 0.0362, fy(z)
+            x0 = 85.5 - (z - 80.5) * 0.0217
+            w = lambda y, x0=x0, y0=y0, y1=y1: x0 + (73 - x0) * (y - y0) / (y1 - y0)  # noqa: E731
+            pts = [(w(313) + 4, 313), (w(313) - 2.4, 313), (w(y1 - 8) - 2.4, y1 - 8), (68.4, y1 - 3), (68.4, y1 + 5), (84, y1 + 5)]
+            tools.append(geo.prism("t", [(s * a, b) for a, b in pts], "z", z, z + 2.4, None))
         geo.cut(ob, tools, m["cab"])
     p = [ob]
     for s in (-1, 1):  # two square holes at the foot of the box
@@ -332,8 +344,8 @@ def scart(m, x, z, y, body="black", slot="void"):
     for k in range(21):
         top = k < 10
         px, pz = x + 1.0 + ((k - 4.5) if top else (k - 15)) * 3.81, z + (2.6 if top else -2.6)
-        p.append(_flat("contact", 0.9, 3.6, (px, y - 1.5, pz), "y+", m[slot]))
-        p.append(_flat("contact", 2.3, 1.5, (px, y - 1.52, pz), "y+", m[slot]))
+        p.append(_flat("contact", 0.7, 3.0, (px, y - 1.48, pz), "y+", m["contact"]))
+        p.append(_flat("contact", 2.3, 3.4, (px, y - 1.52, pz), "y+", m[slot]))
     return p
 
 
@@ -353,6 +365,7 @@ def din8(m, x, z, y, r=7.4):
     for px, pz in pts:
         a = math.atan2(pz, px)
         u, v = (math.cos(a) * 1.5, math.sin(a) * 1.5), (-math.sin(a) * 0.6, math.cos(a) * 0.6)
+        o.append(geo.face("contact", [(x + px + 0.55 * math.cos(k), y - 1.3, z + pz + 0.55 * math.sin(k)) for k in (0, 1.57, 3.14, 4.71)], (0, 1, 0), m["contact"]))
         q = [(x + px + s * u[0] + t * v[0], y - 1.33, z + pz + s * u[1] + t * v[1]) for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
         o.append(geo.face("contact", q, (0, 1, 0), m["void"]))
     o.append(geo.box("key", (3.0, 0.3, 2.2), (x, y - 1.42, z + r - 2.5), m["void"], 0))

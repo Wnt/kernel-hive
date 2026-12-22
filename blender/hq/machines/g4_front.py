@@ -59,7 +59,7 @@ def front(m, arts):
     parts.append(frame)
     # button of the optical drive's door: a short bright bar
     pill = [geo.rrect(18 - 2 * i, 5.4 - 2 * i, 2.6 - i, 4, 0, 280.0) for i in (0, 0.2, 1.2)]
-    parts.append(geo.loft("f_eject", [[on(x, z, d) for x, z in p] for p, d in zip(pill, (0.6, 1.8, 2.6), strict=True)], m["steel"]))
+    parts.append(geo.loft("f_eject", [[on(x, z, d) for x, z in p] for p, d in zip(pill, (0.6, 1.8, 2.6), strict=True)], m["rim"]))
     r = 18.0  # speaker
     parts.append(ring("f_bezel", [(21.0, 0.6), (21.0, 1.4), (20.2, 2.0), (19.0, 1.9), (r, 0.9)], 200, m["frame"], cap=False))
     mesh = ring("f_mesh", [(r, 1.0), (r * 0.6, 1.5), (r * 0.02, 1.7)], 200, s)

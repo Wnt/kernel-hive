@@ -28,6 +28,8 @@ def art(a):
 
 
 def materials(a):
+    deep = pl.material("deep", "#040405", 1.0)  # what lies behind the openings: no sheen at a low angle
+    deep.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.0
     g = {"grain": a}
     plain = {n: pl.material(n, c, 0.55) for n, c in cpc_art.SWATCH.items()}
     return plain | {
@@ -36,6 +38,8 @@ def materials(a):
         "tray": pl.material("tray", "#292b2f", 0.55, normal=0.2, **g),
         "face": pl.material("face", "#2b2d31", 0.6, normal=0.32, **g),
         "key": pl.material("key", "#ffffff", 0.48, tex=f"{a}/cpc_keys.png", grain=a, normal=0.12),
+        "keylow": pl.material("keylow", "#ffffff", 0.48, tex=f"{a}/cpc_keys.png", grain=a, normal=0.12),
+        "deep": deep,
         "pad": pl.material("pad", "#17181a", 0.7),
         "chrome": pl.material("chrome", "#b0b2b4", 0.35, 0.9),
         "decal": pl.material("decal", "#ffffff", 0.5, tex=f"{a}/cpc_decals.png", blend=True),
@@ -48,7 +52,7 @@ def materials(a):
 def sockets(m):
     """What the circuit board carries behind the openings; it stays in the tray."""
     f, t = cpc_case.FACE, cpc_ports.turn
-    p = t(cpc_ports.edge(m, 17, 47), (-199.5, f - 1.0, 8.6)) + t(cpc_ports.edge(m, 25, 67.5), (-115, f - 1.0, 8.6)) + t(cpc_ports.edge(m, 17, 47), (21, f - 1.0, 8.6))
+    p = t(cpc_ports.edge(m, 17, 47, -11.4), (-199.5, f - 1.0, 10.0)) + t(cpc_ports.edge(m, 25, 67.5, -3.8), (-115, f - 1.0, 10.0)) + t(cpc_ports.edge(m, 17, 47, 16.5), (21, f - 1.0, 10.0))
     p += t(cpc_ports.gland(m), (-62.8, f, 15.5)) + t(cpc_ports.dc_jack(m), (-45, f - 0.8, 16.8)) + t(cpc_ports.din(m, cpc_ports.SIX), (-24.8, f - 0.6, 18.2))
     p += t(cpc_ports.switch(m), (75.3, f, 17.8)) + t(cpc_ports.wheel(m), (111.2, f, 20.0))
     x = -cpc_case.W / 2 + cpc_case.PANEL
@@ -81,23 +85,23 @@ def cables(m):
     x, z = bx - 24.8, bz + 18.2
     mx = amstrad_ctm644.CORDS
     p += cpc_ports.turn(cpc_ports.din_plug(m), (x, f - 0.6, z))
-    p.append(join([(x, f + 45, z), (x + 3, f + 52, z - 4), (x + 20, f + 52, 9)], ((36, f + 35, 11.4), (116, f + 38, 11.4), 14, 6.6),
-                  [(130, f + 47, 3.5), (114, my + 8, 2.8), (40, my + 16, 2.8), (mx[1] + 12, my + 17, 3.0), (mx[1], my + 14, 9)], 2.5, k))  # fmt: skip
+    p.append(join([(x, f + 45, z), (x + 5, f + 55, z - 5), (x + 26, f + 58, 10)], ((22, f + 55, 9.2), (108, f + 58, 9.2), 12, 6.6),
+                  [(124, f + 66, 3.6), (126, my - 28, 2.7), (106, my - 18, 2.6), (40, my - 20, 2.6), (mx[1] + 16, my - 21, 2.6), (mx[1] + 2, my - 13, 2.7), (mx[1], my + 2, 3.0), (mx[1], my + 14, 9)], 2.5, k))  # fmt: skip
     # 5 V: from below the monitor's front edge to the square block
     x, z = bx - 45, bz + 16.8
     p += cpc_ports.turn(cpc_ports.dc_plug(m), (x, f - 0.8, z))
-    p.append(join([(x, f + 30, z), (x - 3, f + 42, z - 5), (x - 16, f + 60, 4.5), (x - 50, f + 66, 2.4), (x - 100, f + 62, 2.4)], ((-176, f + 48, 9.8), (-250, f + 44, 9.8), 15, 5.6),
-                  [(-263, f + 54, 3), (-240, my + 6, 2.3), (-150, my + 18, 2.3), (mx[0] - 14, my + 18, 2.5), (mx[0], my + 14, 9)], 2.0, k))  # fmt: skip
+    p.append(join([(x, f + 30, z), (x - 3, f + 42, z - 5), (x - 16, f + 60, 4.5), (x - 50, f + 66, 2.4), (x - 100, f + 62, 2.4)], ((-176, f + 48, 7.8), (-250, f + 44, 7.8), 13, 5.6),
+                  [(-266, f + 54, 2.6), (-262, my - 24, 2.2), (-238, my - 15, 2.2), (-150, my - 17, 2.2), (mx[0] - 18, my - 19, 2.2), (mx[0] - 3, my - 12, 2.4), (mx[0], my + 2, 3.0), (mx[0], my + 14, 9)], 2.0, k))  # fmt: skip
     # 12 V: out of the computer into the front of the monitor
     x, z = bx - 62.8, bz + 15.5
     jx, jz = amstrad_ctm644.JACK
-    p += cpc_ports.turn(cpc_ports.dc_plug(m), (jx, my - 0.3, jz), 180)
-    p.append(join([(x, f + 11, z), (x - 4, f + 20, z - 5), (x - 40, f + 19, 3), (x - 86, f + 17, 2.4), (x - 97, f + 28, 3)], ((-148, f + 40, 10.0), (-86, f + 42, 10.0), 12, 5.6),
-                  [(-72, f + 50, 9.5), (jx - 14, my - 50, 11), (jx - 3, my - 41, 15), (jx, my - 30, jz)], 2.2, k))  # fmt: skip
-    # mains
-    rx, rz = amstrad_ctm644.MAINS
-    ry = my + amstrad_ctm644.REAR
-    p.append(geo.tube("lead", [(rx, ry + 12, rz), (rx + 1, ry + 26, rz - 5), (rx + 6, ry + 46, 4), (rx + 10, ry + 78, 3.6)], 3.3, k, 8, 5))
+    p += cpc_ports.turn(cpc_ports.dc_plug(m), (jx, my + 0.6, jz), 180)
+    p.append(join([(x, f + 11, z), (x - 4, f + 20, z - 5), (x - 40, f + 19, 3), (x - 86, f + 17, 2.4), (x - 98, f + 27, 3)], ((-148, f + 40, 8.0), (-86, f + 42, 8.0), 11, 5.6),
+                  [(-70, f + 50, 9.5), (jx - 14, my - 50, 11), (jx - 3, my - 41, 15), (jx, my - 30, jz)], 2.2, k))  # fmt: skip
+    # mains: out from under the rear edge, along the desk to its plug
+    rx, ry = amstrad_ctm644.MAINS, my + amstrad_ctm644.REAR
+    p.append(geo.tube("lead", cpc_ports.bend([(rx, ry - 26, 9), (rx, ry - 12, 3.4), (rx + 1, ry + 8, 3.0), (rx + 7, ry + 42, 3.0), (rx + 21, ry + 67, 3.4), (rx + 39, ry + 79, 7), (rx + 53, ry + 87, 9.0)]), 2.9, k, 8, 1))
+    p += cpc_ports.turn(cpc_ports.mains_plug(m), (rx + 79, ry + 102, 0), -60)
     for o in p:
         geo.shade(o, math.radians(75 if o.name.split(".")[0] == "lead" else 40))
     return p

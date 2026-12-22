@@ -15,7 +15,7 @@ RED, GREEN, BLUE = (196, 38, 52), (30, 142, 62), (30, 92, 172)
 SQUEEZE = "Helvetica Neue:style=Condensed Black"  # drawn leaning, see `lean`
 SANS, BOLD = "Helvetica Neue:medium", "Helvetica Neue:bold"
 KPPM = 9.0
-SWATCH = {"void": "#050506", "socket": "#1b1c1e", "gold": "#b8a878", "pcb": "#2c4a2c", "red": "#5e2a38", "lamp": "#e2324a", "cable": "#3b3f44",
+SWATCH = {"void": "#050506", "socket": "#1b1c1e", "gold": "#b8a878", "pcb": "#4c4a33", "red": "#5e2a38", "lamp": "#e2324a", "cable": "#3b3f44",
           "groove": "#141517", "slot": "#1b1c1f", "rubber": "#26272a", "brass": "#a98048", "chrome": "#a9abac", "plug": "#2a2d31"}  # fmt: skip
 
 # --- the word mark: (x, y, corner radius) in the units of the scan, 1523 x 486 ------
@@ -193,11 +193,15 @@ def drive_label():
 
 def under_label():
     """Label on the underside. The lines follow the Amstrad pattern; the number is left out."""
-    im, d, k = sheet(50, 50, BLACK, 9)
-    amstrad(d, 9 * k, 6 * k, 32 * k, WHITE, BLACK)
-    for y, s, cap in ((24, "COLOUR PERSONAL COMPUTER", 1.7), (29, "MODEL CPC6128", 2.0), (34, "DC 5V  DC 12V", 1.7), (43, "AMSTRAD CONSUMER ELECTRONICS plc", 1.3)):
-        f = art.font(SANS, cap / 0.72 * k)
-        d.text((25 * k, y * k), s, font=f, fill=WHITE, anchor="ms")
+    im, d, k = sheet(50, 50, (32, 33, 36), 10)
+    amstrad(d, 1.7 * k, 2.2 * k, 29.8 * k, WHITE, (32, 33, 36))
+    fitted(im, 32.2, 11.9, 16.8, "CPC 6128", SANS, 2.8, WHITE, k)
+    rows = (("128K MICROCOMPUTER", 39.0), ("POWER SUPPLY 5V DC", 37.0), ("1.7 AMP/12V DC 0.4AMP", 40.3), ("DISCONNECT FROM POWER", 45.8), ("SUPPLY WHEN NOT IN USE.", 43.5),
+            ("WARNING! LIVE PARTS", 37.5), ("INSIDE, DO NOT REMOVE", 41.5), ("ANY SCREWS.", 24.0), ("made in korea", 24.0))  # fmt: skip
+    for i, (s, w) in enumerate(rows):
+        fitted(im, 1.6, 15.3 + 3.58 * i, w, s, SANS, 2.4, WHITE, k)
+    fitted(im, 1.2, 48.6, 15.8, "SERIAL  NO.", SANS, 2.0, WHITE, k)
+    d.rectangle((18 * k, 45.0 * k, 49.2 * k, 48.9 * k), fill=WHITE)
     return done(im)
 
 
@@ -211,24 +215,28 @@ def monitor_badge():
 
 
 def monitor_type():
-    im, d, k = sheet(33, 9, (38, 41, 48), 15)
-    fitted(im, 2.0, 5.6, 29, "COLOUR MONITOR", SANS, 2.2, WHITE, k)  # the photos show the plate, not its letters: request 149
+    im, d, k = sheet(33, 9, (49, 52, 58), 15)
+    grey = (132, 138, 148)
+    fitted(im, 2.6, 4.9, 27.8, "CTM 644", SANS, 3.7, grey, k)
+    fitted(im, 5.0, 7.9, 23.2, "Colour   Monitor", SANS, 1.8, grey, k)
     return done(im)
 
 
 def warning():
-    im, d, k = sheet(112, 57, BLACK, 10)
-    d.rectangle((0.6 * k, 0.6 * k, 111.4 * k, 56.4 * k), outline=WHITE, width=round(0.35 * k))
-    d.rectangle((17.5 * k, 2.6 * k, 80.5 * k, 8.6 * k), outline=WHITE, width=round(0.4 * k))
-    fitted(im, 20, 7.1, 58, "WARNING! HIGH VOLTAGE", BOLD, 3.0, WHITE, k)
-    rows = ["DISCONNECT FROM MAINS SUPPLY BEFORE", "REMOVING BACK COVER OR ANY SCREWS.", "SWITCH OFF WHEN LEFT UNATTENDED.",
-            "DISCONNECT FROM MAINS SUPPLY WHEN", "NOT IN USE.", "MAINS SUPPLY: 220-240V~50Hz", "DC OUTPUT PLUG 5V-1.7AMP",
-            "DC OUTPUT JACK 12V-0.4AMP", "AMSTRAD CONSUMER ELECTRONICS plc", "MODEL CTM644          made in Korea"]  # fmt: skip
-    wide = (94, 90, 84, 92, 28, 73, 64, 66, 86, 77)
-    for i, (s, w) in enumerate(zip(rows, wide, strict=True)):
-        fitted(im, 3.2, 14.6 + i * 4.2, w, s, SANS, 2.35, WHITE, k)
-    d.line([(a * k, b * k) for a, b in ((104.5, 3), (101.5, 11.5), (106.5, 10), (105.6, 17))], fill=WHITE, width=round(1.0 * k), joint="curve")
-    d.polygon([(a * k, b * k) for a, b in ((102.8, 16), (108.2, 16), (105.4, 21))], fill=WHITE)
+    im, d, k = sheet(112, 57, (22, 24, 38), 10)
+    d.rectangle((20 * k, 2.4 * k, 80.5 * k, 8.0 * k), outline=WHITE, width=round(0.4 * k))
+    fitted(im, 21.5, 6.8, 57.5, "WARNING! HIGH VOLTAGE", BOLD, 3.2, WHITE, k)
+    rows = (("DISCONNECT FROM MAINS SUPPLY BEFORE", 85), ("REMOVING BACK COVER OR ANY SCREWS.", 84), ("SWITCH OFF WHEN LEFT UNATTENDED.", 77.5),
+            ("DISCONNECT FROM MAINS SUPPLY WHEN", 81), ("NOT IN USE.", 23.7), ("WARNING-DANGEROUS VOLTAGE INSIDE.", 76), ("MAINS SUPPLY:245V~50Hz", 53.5),
+            ("DC OUTPUT PLUG 5V-1.7AMP", 56), ("DC OUTPUT JACK 12V-0.4AMP", 59.5), ("AMSTRAD CONSUMER ELECTRONICS plc", 76.5), ("MODEL CTM 644-2      made in korea", 69))  # fmt: skip
+    for n, (t, w) in enumerate(rows):
+        fitted(im, 3.2, 13.6 + n * 3.66, w, t, SANS, 2.3, WHITE, k)
+    fitted(im, 31, 55.0, 16.5, "SERIAL  NO.", SANS, 1.9, WHITE, k)
+    d.rectangle((50 * k, 51.2 * k, 101.5 * k, 56.0 * k), fill=WHITE)
+    d.line([(a * k, b * k) for a, b in ((103.8, 2.6), (99.3, 11.5), (104.0, 10.6), (102.0, 18))], fill=WHITE, width=round(1.0 * k), joint="curve")
+    d.polygon([(a * k, b * k) for a, b in ((98.9, 17.2), (104.4, 17.2), (101.4, 21.4))], fill=WHITE)
+    for a, w in ((5.6, 0.5), (2.6, 0.5)):
+        d.rectangle(((89.5 - a) * k, (34 - a) * k, (89.5 + a) * k, (34 + a) * k), outline=WHITE, width=round(w * k))
     return done(im)
 
 
@@ -302,7 +310,7 @@ def raised(s, w, h=2.5):
 
 
 RAISED = {"PRINTER": 16, "EXPANSION": 22, "12V DC": 13.5, "5V DC": 11.5, "MONITOR": 17, "DISC DRIVE 2": 24.5, "POWER": 13.5, "ON": 4.6,
-          "OFF": 6.4, "VOLUME": 15, "TAPE": 10.5, "JOYSTICK": 17.5, "STEREO": 13.5}  # fmt: skip
+          "OFF": 6.4, "VOLUME": 15, "TAPE": 10.5, "JOYSTICK": 17.5, "STEREO": 13.5, "+": 2.4, "-": 2.4, "BRIGHTNESS": 25}  # fmt: skip
 
 
 def artwork(a, keys):

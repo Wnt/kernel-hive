@@ -99,7 +99,7 @@ def tube(m):
 
 PITCH = 9.69
 VENTS = ((30, 140.5, 167.7, 206.4), (9, 150.3, 90.0, 141.6), (9, -72.2, 90.0, 141.6), (9, 150.2, 25.5, 63.7), (20, 34.2, 25.5, 63.7))
-KNOB = (55.0, 41.0)
+KNOB = (54.8, 39.7)
 
 
 def shell(m, arts):
@@ -114,17 +114,20 @@ def shell(m, arts):
     def hole(pts, d0=-12.0, d1=12.0):
         return on(geo.prism("s", [(x, s) for x, s in pts], "y", d0, d1, None), BACK)
 
-    geo.cut(ob, [hole(kit.slot(5.0, b - a, x0 - i * PITCH, (a + b) / 2, 2)) for n, x0, a, b in VENTS for i in range(n)])
+    geo.cut(ob, [hole(kit.slot(3.6, b - a, x0 - i * PITCH, (a + b) / 2, 2)) for n, x0, a, b in VENTS for i in range(n)])
     geo.cut(ob, [hole(geo.rrect(97, 74, 3, 2, 0, 116.8))])
-    geo.cut(ob, [hole([(KNOB[0] + 13.5 * c, KNOB[1] + 13.5 * s) for c, s in _circle(24)])])
+    geo.cut(ob, [hole([(KNOB[0] + 8.9 * c, KNOB[1] + 8.9 * s) for c, s in _circle(24)])])
     geo.cut(ob, [geo.box("c", (300, 190, 40), (0, 350, 130), None, 0)])
     o = [ob]
     # recessed dish of the brightness control; BACK's depth axis points to the rear
-    dish = [(14.6, 0.0), (14.2, 0.5), (13.4, 0.3), (8.4, -5.0), (7.2, -5.4), (7.0, -12.0)]
-    o.append(on(kit.lathe("dish", dish, *KNOB, m["paint"], 24, False), BACK))
+    dish = [(6.0, -12.6), (9.0, -3.2), (9.3, 0.06), (8.8, -0.5), (7.2, -2.6), (5.2, -3.7), (4.75, -4.2), (4.7, -12.0)]
+    o.append(on(kit.lathe("dish", dish, *KNOB, m["paint"], 24), BACK))
     o[-1].data.polygons[-1].material_index = 0
     commodore.paint(o[-1], m["void"], lambda f: f.index == len(o[-1].data.polygons) - 1)
-    o.append(on(kit.lathe("shaft", [(3.1, -11.5), (3.1, -1.6), (2.5, -1.0)], *KNOB, m["white"], 14), BACK))
+    o.append(on(kit.lathe("shaft", [(2.4, -11.5), (2.4, -1.6), (2.0, -1.2)], *KNOB, m["white"], 14), BACK))
+    # floor of the seam: without it one looks through the gap between frame and shell
+    q = [section((SEAM - 1.0) / L, 1.0), section((SEAM + 2.4) / L, 1.0), section((SEAM + 2.4) / L, 1.8), section((SEAM - 1.0) / L, 1.8)]
+    o.append(geo.loft("seam", q, m["paint"], closed=True))
     # hump over the neck of the tube
     ring = [(51.4, 40.2, 5, 0, -1.0), (51.4, 40.2, 5, 0, 0.4), (50.4, 39.2, 5, 0, 1.0), (39.6, 27.8, 4, 0.2, 46.6), (38.2, 26.4, 3.4, 0.2, 48.0)]
     lp = [geo.xz(geo.rrect(2 * a, 2 * b, r, 3, 0, 116.8 + dz), d) for a, b, r, dz, d in ring]
@@ -133,10 +136,10 @@ def shell(m, arts):
     geo.cut(hump, [geo.loft("c", [geo.xz(geo.rrect(97, 74, 3, 2, 0, 116.8), -3), geo.xz(geo.rrect(73, 49, 2, 2, 0, 117), 44.5)], None)], m["inner"])
     o.append(on(hump, BACK))
     o.append(on(kit.label(m, arts, "hv", 56, 25, 0.4, (0.3, 47.55, 115.2), 0), BACK))
-    d = Vector((0, 46.6 - 1.0, 27.8 - 39.2)).normalized()  # down the slope of the hump's top, away from the case
-    at = Vector((3, 1.0, 116.8 + 39.2)) + d * 24
-    nor = Vector((0, -d.z, d.y))
-    o.append(on(commodore.rounded(m, arts, "csa", 47, 23, 2.4, at + nor * 0.12, (-1, 0, 0), -d), BACK))
+    edge = Vector((0, 46.6, 117.0 + 27.8))  # rear edge of the hump's sloping top
+    d = (Vector((0, 1.0, 117.0 - 0.2 + 39.2)) - edge).normalized()  # up that slope, towards the case
+    at = edge + d * 19.7 + Vector((1.2, 0, 0))
+    o.append(on(commodore.rounded(m, arts, "csa", 52.5, 33, 2.6, at + Vector((0, d.z, -d.y)) * 0.15, (-1, 0, 0), d), BACK))
     back = geo.prism("fill_back", outline(BACK, 12, 4, 1), "y", -15, -14, m["void"])
     o.append(on(back, BACK))
     return o

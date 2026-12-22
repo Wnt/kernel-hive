@@ -10,7 +10,7 @@ from machines import apple2_monitor2, apple2e_mouse, disk2
 from machines import apple2e_marks as mk
 
 SWATCH = {"black": "#1f2022", "dark": "#2a2a29", "void": "#060606", "rubber": "#18181a", "red": "#a5161c", "pink": "#c1766c",
-          "seam": "#3a342a", "lamp": "#5d6b45", "window": "#8ba679", "socket": "#26282c", "brass": "#b3904c", "zinc": "#c4c4c0"}  # fmt: skip
+          "seam": "#3a342a", "lamp": "#5d6b45", "window": "#8ba679", "socket": "#26282c", "matt": "#131314", "groove": "#6e6149", "neck": "#8f8468", "step": "#a79b78", "brass": "#b3904c", "zinc": "#c4c4c0"}  # fmt: skip
 SIGN = (150, 151, 146)
 TOP = (6.0, 4.6)  # how much smaller a key top is than the pitch
 INK = (46, 41, 36)
@@ -40,7 +40,7 @@ def keys():
         return [("t", L, Y1, s, a)]
 
     out = []
-    r1 = [(1, one("Esc", 2.5))] + [(1, two(a, b)) for a, b in zip("!@#$%^&*()_+", "1234567890-=", strict=True)] + [(1.5, one("Delete", 2.5))]
+    r1 = [(1, one("Esc", 2.5))] + [(1, two(a, b)) for a, b in zip("!@#$%^&*()\u2014+", "1234567890-=", strict=True)] + [(1.5, one("Delete", 2.5))]
     r2 = [(1.5, one("Tab", 2.5))] + [(1, one(c)) for c in "QWERTYUIOP"] + [(1, two("{", "[")), (1, two("}", "]")), (1, two("|", "\\"))]
     r3 = [(1.75, one("Control", 2.5))] + [(1, one(c)) for c in "ASDFGHJKL"] + [(1, two(":", ";")), (1, two('"', "'")), (1.75, one("Return", 2.5))]
     r4 = [(2.25, one("Shift", 2.5))] + [(1, one(c)) for c in "ZXCVBNM"] + [(1, two("<", ",")), (1, two(">", ".")), (1, two("?", "/")), (2.25, one("Shift", 2.5))]
@@ -52,7 +52,7 @@ def keys():
         ks, x = kb.row(0, j * kb.U, r, row=j, dish=0.9 if j < 4 else 0.7)
         assert abs(x - 14.5 * kb.U) < 1e-6, (j, x / kb.U)
         out += ks
-    out.append(kb.Key(282.1, 0.6, 15.8, 15.8, [("t", 1.6, 7.8, 2.2, "Reset")], row=5, dish=0.0))
+    out.append(kb.Key(279.8, -0.9, 20.4, 18.8, [("t", 3.1, 7.8, 2.45, "Reset")], row=5, dish=0.0))
     return out
 
 
@@ -98,10 +98,10 @@ def number(n):
 
 def icons():
     def monitor(d, k):
-        d.rectangle((0.2 * k, 0.2 * k, 6.4 * k, 5.4 * k), fill=255)
-        d.rectangle((1.0 * k, 0, 5.6 * k, 3.9 * k), fill=0)
-        for x in (3.6, 4.7):
-            d.rectangle((x * k, 4.3 * k, (x + 0.6) * k, 4.8 * k), fill=0)
+        d.rounded_rectangle((0.2 * k, 0.1 * k, 5.8 * k, 5.5 * k), 0.4 * k, fill=255)
+        d.rounded_rectangle((0.85 * k, 0.75 * k, 5.15 * k, 4.0 * k), 0.3 * k, fill=0)
+        for x in (3.4, 4.5):
+            d.rectangle((x * k, 4.45 * k, (x + 0.55) * k, 4.95 * k), fill=0)
 
     def tape(way):
         def f(d, k):
@@ -127,7 +127,7 @@ def icons():
         d.line([(5.3 * k, 2.0 * k), (5.3 * k, 1.3 * k), (5.8 * k, 0.9 * k), (8.3 * k, 0.9 * k), (8.3 * k, 4.6 * k), (9.3 * k, 4.6 * k), (9.3 * k, 0.5 * k)], fill=255, width=lw)
         d.rectangle((8.2 * k, 5.2 * k, 9.4 * k, 5.7 * k), fill=255)
 
-    return {"i_tv": sign(6.6, 5.6, monitor), "i_in": sign(6.8, 6.5, tape(1)), "i_out": sign(6.8, 6.5, tape(0)), "i_joy": sign(9.8, 5.9, paddles)}
+    return {"i_tv": sign(6.0, 5.6, monitor), "i_in": sign(6.8, 6.5, tape(1)), "i_out": sign(6.8, 6.5, tape(0)), "i_joy": sign(9.8, 5.9, paddles)}
 
 
 def supply(k=16):
@@ -177,13 +177,14 @@ def rating(k=14):
 
 
 def lamp(k=24):
-    """Cream plate beside the open-apple key with the green power window."""
+    """Sunk middle of the plate beside the open-apple key, 13 x 14.6 mm, with the green power window."""
     q = k * 2
-    im = art.Image.new("RGB", (round(15.0 * q), round(15.0 * q)), (222, 214, 186))
+    im = art.Image.new("RGB", (round(13.0 * q), round(14.6 * q)), (212, 206, 184))
     d = art.ImageDraw.Draw(im)
-    d.rectangle((0.5 * q, 0.5 * q, 14.5 * q, 14.6 * q), outline=(150, 142, 116), width=round(0.22 * q))
-    mk.txt(d, 2.0 * q, 4.6 * q, "Enhanced", 2.6 * q, (52, 47, 40), "Arial Narrow:bold", fit=11.0 * q)
-    d.rounded_rectangle((3.6 * q, 7.2 * q, 11.4 * q, 11.0 * q), 0.4 * q, fill=(172, 192, 158), outline=(140, 142, 120), width=round(0.25 * q))
+    d.line([(0, 0), (im.width, 0)], fill=(128, 120, 98), width=round(0.5 * q))
+    d.line([(0, 0), (0, im.height)], fill=(150, 142, 118), width=round(0.4 * q))
+    mk.txt(d, 0.9 * q, 4.4 * q, "Enhanced", 2.7 * q, (42, 38, 33), "Arial Narrow:bold", fit=11.2 * q)
+    d.rounded_rectangle((2.5 * q, 6.7 * q, 10.5 * q, 10.6 * q), 0.4 * q, fill=(172, 192, 158), outline=(140, 142, 120), width=round(0.25 * q))
     return im.resize((im.width // 2, im.height // 2), art.Image.LANCZOS).convert("RGBA")
 
 
@@ -233,11 +234,17 @@ def artwork(a):
     stick("supply", supply())
     stick("lamp", lamp())
     stick("ribbon", ribbon())
+    im = art.Image.new("RGB", (96, 16))  # walls of the side slots: case colour at the outer edge, near black inside
+    d = art.ImageDraw.Draw(im)
+    for x in range(96):
+        t = min(x / 60, 1) ** 0.6
+        d.line((x, 0, x, 15), fill=tuple(round(a + (b - a) * t) for a, b in ((134, 24), (124, 21), (96, 16))))
+    stick("slotwall", im)
     import ports as pt
 
     for n in (9, 19):
         w, h, _ = pt.DSUB[n]
-        stick(f"d{n}", pt.face_art(w + 0.4, h + 0.4, pt.rows(n)))
+        stick(f"d{n}", pt.face_art(w + 0.4, h + 0.4, [(x, z, r * 1.1) for x, z, r in pt.rows(n)], bg=(50, 51, 56)))
     for n in range(1, 13):
         put(f"n{n}", number(n))
     for n, im in icons().items():

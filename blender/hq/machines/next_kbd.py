@@ -8,6 +8,7 @@ import math
 
 import geo
 import keyboard as kb
+import parts as small
 import ports
 
 from machines import next_bits as bits
@@ -137,7 +138,7 @@ def keyboard(m, arts):
     kb.assign(keys, arts["keyart"])
     white = arts["keyart"]["white"]
     sculpt = {0: (1.5, 5), 1: (0.6, 3), 2: (0.0, 0), 3: (0.0, -2.5), 4: (0.5, -5), 5: (0.0, 0)}
-    capo = kb.caps("caps", [k for k in keys if k.code != "enter"], {"a": m["key"]}, white, TOP, 12.6, 1.0, sculpt, 1.7, True, 2, False)
+    capo = kb.caps("caps", [k for k in keys if k.code != "enter"], {"a": m["key"]}, white, TOP, 12.6, 1.0, sculpt, 1.7, True, 2, False, True)
     extra = [capo, *return_cap(m, next(k for k in keys if k.code == "enter"), white)]
     # green second functions on the front faces, lamps of the two Shift keys, home-row dots
     green = {"Z": "Undo", "X": "Cut", "C": "Copy", "V": "Paste", "shift": "AlphaLock", "enter": "Enter", "vol-": "Mute"}
@@ -152,7 +153,7 @@ def keyboard(m, arts):
             at = (k.x + 4.4 + hh * asp / 2, cy + a[0] + (b[0] - a[0]) * t - 0.1, a[1] + (b[1] - a[1]) * t)
             extra.append(geo.decal("d_green", hh * asp, hh, at, (1, 0, 0), (0, b[0] - a[0], b[1] - a[1]), m["decal"], rect))
         if k.code == "shift":
-            extra.append(geo.box("lamp", (3.4, 1.7, 0.35), (k.x + k.w - 7.6, cy + 4.4, 12.6 + dz - 0.2), m["smooth"], 0))
+            extra.append(geo.box("lamp", (5.0, 1.3, 0.3), (k.x + k.w - 7.6, cy + 4.6, 12.6 + dz - 0.24), m["window"], 0))
         if k.code in ("F", "J"):
             extra.append(geo.cylinder("dot", 0.5, 12.0, 12.6 - 0.25, "z", m["smooth"], (cx, cy - 2.6), 8))
     for ob in extra:
@@ -177,7 +178,8 @@ def keyboard(m, arts):
         prof = [(CD / 2 - 24, 3), (CD / 2 - 25, -4), (CD / 2 - 21, -11.6), (CD / 2 - 14, -14.4), (CD / 2 - 7, -12.6), (CD / 2 - 4.4, -6), (CD / 2 - 4.6, 3)]
         a, b = sorted((sx * 204.0, sx * 166.0))
         out.append(geo.prism("kfoot", ports.rounded(prof, 3, 2), "x", a, b, m["case"], 0.8, 1))
-        out.append(geo.box("pad", (24, 8, 1.6), (sx * 190, -CD / 2 + 14, 0.1), m["rubber"], 0.5, 1))
+        out.append(geo.box("pad", (24, 8, 1.6), (sx * 190, -CD / 2 + 14, 0.1), m["rubber"], 0))
+    out.append(small.wide(m, arts, "kbdlabel", 42, (0, 14, 1.12), (-1, 0, 0), (0, 1, 0)))
     return [rise(p) for p in out]
 
 
@@ -230,8 +232,17 @@ def mouse(m, arts):
     band = [(x, y - 0.35) for x, y in bow] + [(x, y + 0.35) for x, y in reversed(bow)]
     geo.cut(ob, [geo.prism("c", band, "z", MH - 1.0, MH + 3, None)], m["groove"])
     geo.cut(ob, [geo.box("c", (0.7, 40, 5), (0, seam - 1.6 + 20, MH - 1.0), None, 0)], m["groove"])
+    # underside: ring of the ball lid, the ball, four sunk screws, two gliding strips, label
+    ring = geo.cylinder("c", 17.6, 0, 1.7, "z", None, (0, -16), 28)
+    geo.cut(ring, [geo.cylinder("c", 16.7, -1, 3, "z", None, (0, -16), 28)])
+    geo.cut(ob, [ring, geo.cylinder("c", 8.6, 0, 6, "z", None, (0, -16), 20)], m["black"])
+    c = ports.circle
     bits.shaded(ob, 28)
-    out = [ob]
+    out = [ob, geo.loft("ball", [geo.xy([(x, y - 16) for x, y in c(r, 14)], z) for r, z in ((1.5, 1.4), (4.5, 1.8), (7, 2.9), (8.6, 4.6))], m["ball"], True, False)]
+    bits.shaded(out[-1], 60)
+    for x, y in ((-23, 43.6), (23, 43.6), (-26.4, -38.6), (26.4, -38.6)):
+        out.append(small.wide(m, arts, "mscrew", 6.2, (x, y, 0.94), (-1, 0, 0), (0, 1, 0)))
+    out.append(small.wide(m, arts, "mlabel", 52, (0, 22, 0.94), (-1, 0, 0), (0, 1, 0)))
     for sx in (-1, 1):  # the seam and the slit run down the walls
         x = MW0 / 2 + (MW1 - MW0) / 2 * (ML / 2 - seam) / ML
         out.append(geo.box("mseam", (0.5, 0.7, MH - MZ - 4), (sx * (x - 0.1), seam, MZ + 1), m["groove"], 0))
@@ -243,8 +254,8 @@ def mouse(m, arts):
         st += [(w, h, 2.4, q), (w, h, 2.4, q + 2.2), (w - 1.8, h - 1.6, 2, q + 2.4), (w - 1.8, h - 1.6, 2, q + 3.2)]
     st += [(5.4, 5.2, 2.5, y + 12.4), (3.8, 3.8, 1.8, y + 13)]
     out.append(ports.grip("mboot", st, m["plugb"], 0, 9.0))
-    for yy in (-41.0, 41.0):
-        out.append(geo.box("glide", (44, 7, 1.2), (0, yy, 0), m["ptfe"], 0.3, 1))
+    for yy, w, h in ((-43.0, 46, 6.4), (37.2, 48, 5.6)):
+        out.append(geo.box("glide", (w, h, 1.2), (0, yy, 0), m["glide"], 0))
     return out
 
 

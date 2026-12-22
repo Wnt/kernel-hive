@@ -139,7 +139,7 @@ def inlet(m, x, y, z, mat, blades="steel"):
     o = [geo.loft("inlet", body, mat, False, True)]
     for dx, dz in ((7.0, -2.0), (-7.0, -2.0), (0.0, 2.6)):  # earth is the middle one, set higher
         w, h = 2.0, 4.0 if dx else 4.4
-        lp3 = [geo.xz(geo.rrect(a, b, 0.2, 1, x + dx, z - dz), d) for a, b, d in ((w, h, y - 14), (w, h, y - 2.2), (w * 0.5, h * 0.7, y - 0.8))]  # fmt: skip
+        lp3 = [geo.xz(geo.rrect(a, b, 0.2, 1, x + dx, z - dz), d) for a, b, d in ((w, h, y - 14), (w, h, y - 0.1), (w * 0.75, h * 0.86, y + 0.5))]  # fmt: skip
         o.append(geo.loft("blade", lp3, m[blades], False))
     return o
 
@@ -147,8 +147,8 @@ def inlet(m, x, y, z, mat, blades="steel"):
 def fuse(m, x, y, z, turn=40):
     """Panel fuse holder: black barrel with nut, ivory slotted cap."""
     o = [geo.prism("fusenut", [(x + 9.0 * math.cos(a), z + 9.0 * math.sin(a)) for a in ring(6)], "y", y, y + 2.6, m["black"], 0.4, 1)]
-    o.append(lathe("fusebody", [(7.2, y + 2), (7.2, y + 15.5), (6.9, y + 16.6), (6.2, y + 17), (5.6, y + 17), (5.6, y + 16)], x, z, m["black"], 24))  # fmt: skip
-    cap = lathe("fusecap", [(5.5, y + 15.5), (5.5, y + 18.6), (5.0, y + 19.4)], x, z, m["ivory"], 24)
+    o.append(lathe("fusebody", [(7.2, y + 2), (7.2, y + 15.5), (6.9, y + 16.6), (6.2, y + 17), (5.6, y + 17), (5.6, y + 16)], x, z, m["black"], 18))  # fmt: skip
+    cap = lathe("fusecap", [(5.5, y + 15.5), (5.5, y + 18.6), (5.0, y + 19.4)], x, z, m["ivory"], 18)
     t = math.radians(turn)
     a, b = Vector((math.cos(t), math.sin(t))) * 4.0, Vector((-math.sin(t), math.cos(t))) * 0.65
     pts = [(x + p.x, z + p.y) for p in (a - b, a + b, -a + b, -a - b)]
@@ -174,9 +174,9 @@ def label(m, arts, name, w, h, r, at, turn=0.0):
     return commodore.rounded(m, arts, name, w, h, r, at, (-math.cos(t), 0, math.sin(t)), (math.sin(t), 0, math.cos(t)))
 
 
-def foot(m, x, y, z0, r=13.6, h=13.0):
+def foot(m, x, y, z0, r=13.6, h=13.0, mat="rubber"):
     prof = [(r + 0.2, 0.2), (r, -h * 0.7), (r - 1.2, -h * 0.94), (r - 2.6, -h), (5.2, -h), (4.6, -h * 0.7)]
-    return geo.loft("foot", [[Vector((x + q * math.cos(a), y + q * math.sin(a), z0 + d)) for a in ring(14)] for q, d in prof], m["rubber"])  # fmt: skip
+    return geo.loft("foot", [[Vector((x + q * math.cos(a), y + q * math.sin(a), z0 + d)) for a in ring(12)] for q, d in prof], m[mat])  # fmt: skip
 
 
 # --- cords ------------------------------------------------------------------

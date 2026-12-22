@@ -41,14 +41,14 @@ def front(m, p):
     x0, x1, z0, z1 = STRIP
     # groove from the strip's ends round to the sides
     for s, x in ((-1, x0), (1, x1)):
-        geo.cut(ob, [geo.box("t", (abs(s * 200 - x) - 5, 6, 0.9), ((s * 200 + x) / 2 + s * 2, front_y(20) - 1.6, 19.6), None, 0)], m["front"])
+        geo.cut(ob, [geo.box("t", (abs(s * 200 - x) + 4, 6, 0.9), ((s * 200 + x) / 2 - s * 2, front_y(20) - 1.6, 19.6), None, 0)], m["front"])
         geo.cut(ob, [geo.box("t", (2.4, 9.6, 0.9), (s * (W / 2), 3.6, 19.6), None, 0)], m["front"])
     geo.cut(ob, [geo.prism("t", geo.rrect(x1 - x0, z1 - z0, (z1 - z0) / 2 - 0.05, 6, (x0 + x1) / 2, (z0 + z1) / 2), "y", -9, 40, None)], m["front"])
     geo.cut(ob, [geo.prism("t", geo.rrect(210.4, 36.6, 0.6, 1, 32.1, 47.6), "y", -9, 40, None)], m["front"])
     parts = [ob, *strip(m, p), *drive(m), blank(m)]
     y = lambda z: front_y(z) - 0.1  # noqa: E731
     lean = (0, -2.0 / 55, 1)
-    for n, x, z, s in (("philips", -160.5, 62.4, 0.95), ("nms", -88.4, 63.0, 1), ("msx2", 148.2, 62.7, 1), ("specs", 153.4, 53.2, 0.94), ("shield", 173.0, 59.9, 1),
+    for n, x, z, s in (("philips", -160.5, 62.4, 0.95), ("nms", -88.1, 62.9, 1), ("msx2", 148.2, 62.7, 1), ("specs", 153.4, 53.2, 0.94), ("shield", 173.0, 59.9, 1),
                        ("jigsaw", 170.4, 37.6, 0.96), ("newmedia", 158.2, 31.2, 0.98)):  # fmt: skip
         parts.append(put(m, p, n, (x, y(z), z), RIGHT, lean, s))
     return parts
@@ -92,12 +92,12 @@ def drive(m, at=(84.8, 3.6, 29.8)):
     geo.cut(f, [geo.prism("t", [(-1, 17.2), (-1, 33.0), (2.6, 33.0), (2.6, 19.4)], "x", -25, 25, None)], m["drivelip"])
     geo.cut(f, [geo.box("t", (41.6, 3.4, 6.4), (0.3, 0.6, 9.6), None, 0)], m["void"])
     p = [f]
-    # sloping lower lip of the slot at both sides, and its closed shutter
+    # broad sloping ledge under the slot at both sides, and its closed shutter
     for s in (-1, 1):
-        p.append(geo.prism("lip", [(-0.2, 22.2), (3.6, 24.8), (3.6, 22.0)], "x", *sorted((s * 25, s * 48)), m["drivelip"]))
+        geo.cut(f, [geo.prism("t", [(-1, 18.6), (0, 18.6), (3.9, 24.4), (3.9, 25.4), (-1, 25.4)], "x", *sorted((s * 26, s * 48)), None)], m["ledge"])
     p.append(geo.box("shutter", (95, 0.8, 5.0), (0, 4.4, 24.6), m["plate"], 0))
     p.append(geo.box("eject", (39.6, 4.4, 4.6), (0.3, 1.4, 10.5), m["drivelip"], 0.6, 2))
-    p.append(geo.box("lamp", (6.2, 1.2, 2.6), (42.4, 0.4, 11.6), m["amber"], 0.3, 1))
+    p.append(geo.box("lamp", (4.8, 1.2, 2.3), (41.4, 0.5, 11.8), m["amber"], 0.3, 1))
     p.append(geo.box("fill_drive", (101, 120, 33), (0, 65, 1.2), m["plate"], 0))
     for o in p:
         geo.move(o, at)
@@ -174,7 +174,7 @@ def slots(m, p):
         geo.cut(fr, [geo.box("t", (30, 113.6, 20.4), (x, 155.0, z0 + 3.6), None, 0)], m["deckblack"])
         out.append(fr)
         # upper and lower guide slope in to the opening
-        out.append(geo.prism("guide", [(x + 0.8, z0 + 3.4), (x - 9.5, z0 + 7.8), (x - 9.5, z0 + 3.0)], "y", 98.2, 211.8, m["deckblack"]))
+        out.append(geo.prism("guide", [(x + 0.8, z0 + 3.4), (x - 9.5, z0 + 7.8), (x - 9.5, z0 + 3.0)], "y", 98.2, 211.8, m["matt"]))
         out.append(geo.box("flap", (1.6, 113.4, 17.4), (x - 9.4, 155.0, z0 + 6.8), m["plate"], 0))
         for y in (116.5, 194.5):
             out.append(geo.box("line", (0.2, 0.5, 14.6), (x - 8.55, y, z0 + 8.6), m["void"], 0))
@@ -221,7 +221,7 @@ def fills(m):
 
 
 def far(m):
-    c = m["cover"]
+    c = m["front"]  # the bake reads the paint behind the front prints from this shell
     prof = [(24, 0.5), (0.5, 0.5), (-1.2, 2), (2, 20), (0, 73), (2, 75), (D, 75), (D, 0.5)]
     out = [geo.prism("f", prof, "x", -W / 2, W / 2, c)]
     for x, y in FEET:

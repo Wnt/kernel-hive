@@ -21,10 +21,11 @@ DZ = -5.6  # rear photo heights to case heights
 COVERS = {1: (129.5, 148.5, 44.4, 89), 3: (82.5, 99, 42.5, 89), 4: (58.5, 75.5, 42.8, 89), 5: (32.8, 48.7, 58, 89), 8: (-15.2, 1, 57.9, 89),
           9: (-16.3, 0, 19, 51.2), 10: (-44.5, -28, 33.9, 88), 11: (-68, -52, 33.3, 87.6), 12: (-138, -86.7, 69.5, 85.5)}  # fmt: skip
 SIX = (32.2, 47.6, 18.6, 52.0)
-NUMBERS = {1: (148, 86), 2: (125.9, 86), 3: (102.8, 86), 4: (79.3, 86), 5: (53, 86), 6: (52.3, 48.5), 7: (25.4, 86), 8: (5.5, 86), 9: (4.5, 48.2),
+NUMBERS = {1: (151.8, 86), 2: (125.9, 86), 3: (102.8, 86), 4: (79.3, 86), 5: (53, 86), 6: (52.3, 48.5), 7: (25.4, 86), 8: (5.5, 86), 9: (4.5, 48.2),
            10: (-21.4, 86), 11: (-48.3, 86), 12: (-80.7, 86)}  # fmt: skip
 RCA, TAPE, JOY = (140.0, 25.5 + DZ), ((126.3, 26 + DZ), (116.0, 26 + DZ)), (94.8, 23.6 + DZ)
 DISK = (113.9, 63.8 + DZ)
+DB = [(s * a, t * b) for s, t in ((1, -1), (1, 1), (-1, 1), (-1, -1)) for a, b in (((3.4, 23.6), (3.4, 19.4), (5.7, 18.2)) if s * t < 0 else ((5.7, 18.2), (3.4, 19.4), (3.4, 23.6)))]  # opening 2
 SUPPLY = (-111.3, 35.2 + DZ)  # middle of the gold plate, 65.5 x 40
 INLET, SWITCH = (-102.0, 18.5 + 4.6), (-136.5, 35.6 + DZ)
 
@@ -37,7 +38,7 @@ def panel(m, arts):
     geo.cut(ob, [geo.prism("s", [(x, min(z + DZ, 86)) for x, z in notch], "y", y - 9, y + 9, None)], mat)
     geo.cut(ob, [geo.prism("s", geo.rrect(71, 14, 4, 4, 111.5, 26 + DZ), "y", y - 9, y + 9, None)], mat)
     geo.cut(ob, [geo.prism("s", geo.rrect(65.5, 40, (0.5, 5, 5, 0.5), 4, *SUPPLY), "y", y - 9, y + 9, None)], mat)
-    geo.cut(ob, [geo.prism("s", geo.rrect(9.6, 30.5, 3, 3, *DISK), "y", y - 9, y + 9, None)], mat)
+    geo.cut(ob, [geo.prism("s", [(DISK[0] + a, DISK[1] + b) for a, b in DB], "y", y - 9, y + 9, None)], mat)
     x0, x1, z0, z1 = SIX
     geo.cut(ob, [geo.prism("s", geo.rrect(x1 - x0, z1 - z0, 2, 3, (x0 + x1) / 2, (z0 + z1) / 2 + DZ), "y", y - 9, y + 9, None)], mat)
     p = [ob]
@@ -69,7 +70,7 @@ def ports(m, arts):
     p += pt.dsub(m, arts, 9, x, z, y, "d9")
     # DB-19 of the disk card, upright in opening 2
     x, z = DISK
-    db = [geo.prism("flange", [(-23, -3.8), (-21.8, -4.6), (-19.4, -6.2), (19.4, -6.2), (21.8, -4.6), (23, -3.8), (23, 3.8), (21.8, 4.6), (19.4, 6.2), (-19.4, 6.2), (-21.8, 4.6), (-23, 3.8)], "y", PANEL - 0.2, PANEL + 0.9, m["steel"]), *pt.dsub(m, arts, 19, 0, 0, PANEL + 0.8, "d19")]
+    db = [geo.prism("flange", [(-23, -3.8), (-21.8, -4.6), (-19.4, -6.2), (19.4, -6.2), (21.8, -4.6), (23, -3.8), (23, 3.8), (21.8, 4.6), (19.4, 6.2), (-19.4, 6.2), (-21.8, 4.6), (-23, 3.8)], "y", PANEL - 3.4, PANEL - 2.4, m["steel"]), *pt.dsub(m, arts, 19, 0, 0, PANEL - 2.5, "d19")]
     p += [geo.move(o, (x, 0, z), (0, 90, 0)) for o in db]
     # DE-9 of the mouse card, upright in opening 6
     cx, cz = (SIX[0] + SIX[1]) / 2, (SIX[2] + SIX[3]) / 2 + DZ
@@ -82,21 +83,31 @@ def supply(m, arts):
     """Gold power supply plate with mains inlet and rocker switch."""
     x, z = SUPPLY
     y = PANEL - 1.2
-    p = [commodore.rounded({"plate": m["sheet"]}, arts, "supply", 65.4, 39.9, 1.0, (x, y, z), (-1, 0, 0), (0, 0, 1))]
     ix, iz = INLET
+    hole = [(ix + a, iz + b) for a, b in pt.iec_outline(27, 20, 5)]
+    plate = geo.prism("supply", geo.rrect(65.4, 39.9, 1.0, 4, x, z), "y", y - 0.8, y, m["sheet"])
+    geo.cut(plate, [geo.prism("s", hole, "y", y - 9, y + 9, None)], m["black"])
+    lay, (u0, v0, u1, v1) = (plate.data.uv_layers.get("art") or plate.data.uv_layers.new(name="art")).data, arts["supply"][0]
+    for lp in plate.data.loops:
+        c = plate.data.vertices[lp.vertex_index].co
+        lay[lp.index].uv = (u0 + (u1 - u0) * (0.5 - (c.x - x) / 65.4), v0 + (v1 - v0) * (0.5 + (c.z - z) / 39.9))
+    p = [plate]
+    # the socket behind the hole: open tube, floor, three contacts
+    p.append(geo.loft("socket", [geo.xz(hole, y + 1), geo.xz(hole, y - 9.4)][::-1], m["void"], False, False))
+    p.append(geo.face("socketback", [(a, y - 9.3, b) for a, b in hole], (0, 1, 0), m["void"]))
+    p += [geo.box("contact", (2.0, 8, 4.0), (ix + a, y - 5.4, iz + b - 2), m["steel"], 0.4, 1) for a, b in ((-7, 2), (7, 2), (0, -2))]
     ear = [(q * 25.5, s * 4.2) for q, s in ((1, -1), (1, 1))] + [(14, 11), (-14, 11)] + [(q * 25.5, s * 4.2) for q, s in ((-1, 1), (-1, -1))] + [(-14, -12.0), (14, -12.0)]
     flange = geo.prism("inlet", [(ix + a, iz + b) for a, b in ear], "y", y, y + 2.6, m["black"])
     geo.bevel(flange, 1.0, 2, 30)
-    hole = [(ix + a, iz + b) for a, b in pt.iec_outline(27, 20, 5)]
     geo.cut(flange, [geo.prism("s", hole, "y", y - 1, y + 9, None)], m["black"])
-    p += [flange, geo.prism("fill_inlet", hole, "y", y - 0.4, y + 0.5, m["void"])]
+    p.append(flange)
     for s in (-1, 1):
         p += pt.screw(m, arts, ix + s * 20.4, iz, y + 2.5, 3.0, 1.4)
     p += pt.screw(m, arts, -81.8, 9.3, y, 2.8, 1.4)
     sx, sz = SWITCH
     frame = geo.prism("bezel", geo.rrect(13.4, 29.6, 0.8, 2, sx, sz), "y", y, y + 2.2, m["black"])
     geo.cut(frame, [geo.box("s", (9.8, 9, 23.4), (sx, y + 2, sz - 11.7), None, 0)], m["black"])
-    rock = [(sz - 11.4, y - 1), (sz - 11.4, y + 4.6), (sz - 10.2, y + 4.7), (sz, y + 1.4), (sz + 11.4, y + 0.8), (sz + 11.4, y - 1)]
+    rock = [(sz - 11.4, y - 1), (sz - 11.4, y + 6.0), (sz - 10.4, y + 6.4), (sz, y + 3.4), (sz + 10.6, y + 3.6), (sz + 11.4, y + 3.0), (sz + 11.4, y - 1)]
     p += [frame, geo.prism("rocker", [(b, a) for a, b in rock], "x", sx - 4.6, sx + 4.6, m["dark"], 0.4, 1)]
     return p
 
@@ -155,12 +166,12 @@ def rca_plug(m, x, z, y):
 def cables(m, arts, drives, video, mains):
     """Everything behind the desk. `drives` are the points where the two ribbons leave, `video` and `mains` the monitor's."""
     y, red = PANEL, (1, 0, 0)
-    up = (0, 0, 1)
+    up, dn = (0, 0, 1), (0, 0, -1)
     (ax, ay, az), (bx, by, bz) = drives
     p = [ribbon(m, arts, [((ax, ay, az), red), ((ax, ay + 24, az - 1), red), ((ax + 1, ay + 38, az - 24), red), ((-141, 486, 112), (0.92, 0, 0.35)),
                           ((-84, 494, 64), (0.3, 0, 1)), ((-22, 488, 56), up), ((6, 468, 57), up), ((14.6, y + 2, 58), up), ((14.6, y - 10, 58), up)]),
-         ribbon(m, arts, [((bx, by, bz), red), ((bx, by + 24, bz - 1), red), ((bx, by + 38, bz - 24), red), ((46, 492, 118), (0.95, 0, 0.3)),
-                          ((33, 488, 78), (0.55, 0, 0.85)), ((22, 466, 60), up), ((17.6, y + 2, 58), up), ((17.6, y - 10, 58), up)])]  # fmt: skip
+         ribbon(m, arts, [((bx, by, bz), red), ((bx, by + 24, bz - 1), red), ((bx, by + 38, bz - 24), red), ((bx - 0.6, 493, 108), (1, 0, -0.06)),
+                          ((47, 495, 82), (0.9, 0, -0.42)), ((36, 490, 64), (0.5, 0, -0.87)), ((23, 472, 58), dn), ((17.6, y + 2, 58), dn), ((17.6, y - 10, 58), dn)])]  # fmt: skip
     ix, iz = INLET
     plug = pt.iec_plug(m, ix, iz, y + 1.6)
     p += plug if isinstance(plug, list) else [plug]

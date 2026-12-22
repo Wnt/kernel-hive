@@ -201,13 +201,23 @@ class Label:
         return self.im.resize((self.im.width // 2, self.im.height // 2), art.Image.LANCZOS).convert("RGBA")
 
 
+def vivid(im):
+    """The stripes of the moulded apple are deeper than its printed colours."""
+    from PIL import ImageEnhance
+
+    a = im.getchannel("A")
+    im = ImageEnhance.Brightness(ImageEnhance.Color(im.convert("RGB")).enhance(1.6)).enhance(0.74).convert("RGBA")
+    im.putalpha(a)
+    return im
+
+
 # --- socket faces, 20 pixels a mm ----------------------------------------------------------------
 
 DIN = {8: [(-2.0, 2.1), (0, 2.1), (2.0, 2.1), (-2.5, 0.1), (0, 0.1), (2.5, 0.1), (-1.0, -1.9), (1.0, -1.9)],
        4: [(-1.1, 2.1), (1.1, 2.1), (-2.6, 0.0), (2.6, 0.0)], 7: [(-1.1, 2.1), (1.1, 2.1), (-2.6, 0.0), (2.6, 0.0), (-1.2, -0.9), (1.2, -0.9), (0, 0.6)]}  # fmt: skip
 
 
-def din_face(pins, body=(158, 157, 152), k=20):
+def din_face(pins, body=(222, 221, 216), k=20):
     """Mini-DIN insert, 9.6 mm: grey body in a dark gap, square holes, the key slot at the bottom."""
     n = round(9.6 * k * 2)
     im = art.Image.new("RGB", (n, n), (14, 14, 15))

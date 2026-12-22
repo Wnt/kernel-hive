@@ -254,7 +254,7 @@ Use the Blender kit. 3D Builds is useful for trying a shape, not for the finishe
 - The far bake cannot see a black backing 22 mm behind a sheet; 4-5 mm behind it works.
 - Leads are left out of the far bake, because they used to leave their shadow on the panels. A machine whose
   far version has leads says `"far_cables": True` in its kit. Other optional keys: `far_size` (2048 when small
-  names must read), `under` (mm, how high the underside of a tipped case reaches), and no `glass` at all for a
+  names must read), `under` (mm, 40; how high the underside of a tipped or tall-footed case reaches), and no `glass` at all for a
   server or cabinet without a screen.
 - An L-shaped key is `Key(..., notch=(width, height, corner))`; `caps(plain=True)` saves a third of the triangles.
 - A view in the JSON is `[position, target, fov, width, height, hidden groups, roll in degrees]`; all but two are optional.
@@ -295,3 +295,9 @@ Indy photos on Wikimedia Commons: `SGI Indy CRT Keyboard Mouse.jpg` (desk set, C
 Macintosh photos there: `Apple Museum Prague Macintosh 128K 1984 1.jpg` (desk set, CC0) and
 `Macintosh 128K - Badge direct (3655727515).jpg` (rear badge, CC BY 2.0). Commons answers 429
 to quick downloads; fetch one file at a time.
+
+## Shadows in a viewer
+
+three.js measures `shadow.bias` as a share of the shadow camera's range. With the default range of 500 m a bias of
+-0.0004 is 20 cm, so everything closer than that to its caster is lit: no contact shadows, and light inside closed cases.
+Set the light's `shadow.camera.near` and `far` tight around the scene (1 to 7 m in our viewers).

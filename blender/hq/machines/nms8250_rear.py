@@ -203,8 +203,8 @@ def leads(m, pc, mon, kb, mouse):
     # keyboard lead: under the computer to the rear edge of the keyboard
     x, y, z = pc[0] + KEYS[0], pc[1] + FACE - 1.4, pc[2] + KEYS[1]
     out += key_plug(m, x, z, y)
-    path = [(x, y + 37, z), (x, y + 48, z), (x - 4, y + 60, z - 8), (x - 16, y + 62, 4), (x - 30, y + 40, 3), (x - 48, y - 40, 3), (x - 60, y - 200, 3),
-            (x - 74, pc[1] - 6, 3), (kb[0] - 132, kb[1] + 196, 4), (kb[0] - 132, kb[1] + 184, 8), (kb[0] - 132, kb[1] + 176, 10)]  # fmt: skip
+    path = [(x, y + 37, z), (x, y + 48, z), (x - 4, y + 60, z - 8), (x - 16, y + 62, 4), (x - 30, y + 40, 3), (x - 56, y - 70, 3), (x - 72, y - 165, 3), (x - 122, y - 250, 3),
+            (x - 143, pc[1] - 4, 3), (kb[0] - 190, kb[1] + 194, 6), (kb[0] - 190, kb[1] + 184, 10), (kb[0] - 190, kb[1] + 176, 11)]  # fmt: skip
     out.append(geo.tube("keylead", path, 2.7, m["cord"], 7, 3))
     # mouse in hand control 1
     x, z = pc[0] + MOUSE[0], pc[2] + MOUSE[1]

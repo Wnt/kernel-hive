@@ -28,6 +28,7 @@ LABEL = (64.2, 92.8, 140.0)  # with its sunk edge: width, height, middle
 TILT = 1.08  # it stands on a tall front foot and low rear feet: leans back this much, degrees
 LANDS = (194.9, 164.6, 144.5)
 RGB, CORD = (56.4, 43.4), (102.4, 44.2)
+DISH = 6.0  # the lands slope in over about this length at each end of a control
 CTL = (149.6, 174.2)  # the controls sit in scoops of the lands, right side
 KNOBS = (19.6, 0.0, -19.6)
 SLOTS = [210.0 - 10.08 * i for i in range(20)]
@@ -96,10 +97,18 @@ def body(m):
     tools = [geo.box("g", (5, 176.5, 2.7), (s * (BW / 2 + 0.6), 217.2, z - 1.35), None, 0) for s in (-1, 1) for z in SLOTS]
     geo.cut(ob, tools, m["groove"])
     x, (ya, yb) = BW / 2, CTL
-    scoop = [(x + 1, ya - 9.6), (x + 1, yb + 9.6), (x - 2.2, yb + 0.6), (x - 2.2, ya - 0.6)]
+    scoop = [(x + 1, ya - DISH * 1.45), (x + 1, yb + DISH * 1.45), (x - 2.2, yb + 0.3), (x - 2.2, ya - 0.3)]
     geo.cut(ob, [geo.prism("sc", scoop, "z", z - 3.7, z + 3.7, None) for z in LANDS], k)
     geo.cut(ob, [geo.box("t", (2.5, 200, 4), (i * 10.0, 230, BZ - 1.7), None, 0) for i in range(-13, 14)], m["groove"])
     geo.cut(ob, [geo.box("b", (BW - 6, 19, 46.5), (0, YB - 4.5, 13.5), None, 0)], m["black"])  # behind the connector wall
+    geo.shade(ob, math.radians(26))
+    a = ya - 0.3 - (DISH * 1.45 - 0.3) * 2.2 / 3.2  # where the shallow slopes start: too flat an angle to count as an edge
+    b = yb + 0.3 + (DISH * 1.45 - 0.3) * 2.2 / 3.2
+    co = ob.data.vertices
+    for e in ob.data.edges:
+        v = [co[i].co for i in e.vertices]
+        if all(q.x > x - 0.03 for q in v) and any(all(abs(q.y - u) < 0.05 for q in v) for u in (a, b)):
+            e.use_edge_sharp = True
     p.append(ob)
     p.append(geo.box("under", (BW - 8, YB - 60, 1), (0, (YB + 60) / 2, Z0 + 0.6), k, 0))
     # the middle 23 are open: black strips just above the floors of the grooves
@@ -112,11 +121,11 @@ def controls(m, arts):
     k, p, x = m["case"], [], BW / 2
     for z, wheel, name in zip(LANDS, (False, True, True), ("power", "sun", "contrast"), strict=True):
         ya, yb = CTL
-        p.append(geo.box("ctlgap", (1, yb - ya + 1.4, 8.6), (x - 2.45, (ya + yb) / 2, z - 4.3), m["void"], 0))
+        p.append(geo.box("ctlgap", (1, yb - ya + 0.7, 8.6), (x - 2.68, (ya + yb) / 2, z - 4.3), m["void"], 0))
         if wheel:
             r = 21.0
             arc = [(x - 18.9 + r * math.cos(t), (ya + yb) / 2 + r * math.sin(t)) for t in [math.radians(a) for a in range(-35, 36, 7)]]
-            p.append(geo.prism("wheel", [*arc, (x - 6, yb - 0.6), (x - 6, ya + 0.6)], "z", z - 3.6, z + 3.6, m["wheel"], 0.4, 1))
+            p.append(geo.prism("wheel", [*arc, (x - 6, yb - 0.1), (x - 6, ya + 0.1)], "z", z - 3.6, z + 3.6, m["wheel"], 0.4, 1))
         else:
             p.append(geo.box("button", (5, yb - ya, 7.4), (x - 1.0, (ya + yb) / 2, z - 3.7), k, 0.7, 2))
         p.append(mark(m, arts, "mon_" + name, 7.4, (x + 0.07, 185.6, z), (0, 1, 0)))

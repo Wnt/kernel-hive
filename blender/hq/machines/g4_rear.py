@@ -18,6 +18,7 @@ PLATE_U, PLATE_Z, PLATE_Y = -75.5, 192.0, 181.5  # left edge, foot, depth of the
 SLOTS = [169.0, 148.7, 128.4, 108.0]
 SLOT_Y = 166.0
 JOINT = [(-130, 350.5), (-14, 344), (-6, 336), (-11, 206), (-7, 197), (42, 179), (48, 170), (49, 94), (42, 84.5), (-130, 82.5)]
+FW = [(6.6, 0), (4.0, 4.0), (-6.6, 4.0), (-6.6, -4.0), (4.0, -4.0)]  # FireWire socket on its side
 FAN = (35.0, 328.0, 40.5)
 
 
@@ -95,7 +96,7 @@ def vents():
 
 def face(m):
     """(fixed part, door part) of the blue rear moulding with all openings cut."""
-    ob = sh.blue("rear", "end", 1, m["blue"])
+    ob = sh.blue("rear", "end", 1, m["blueb"])
     path = ports.rounded(_uz(JOINT), 6, 3)
     fixed, door = geo.part(ob, geo.prism("s", path, "y", 100, 260, None))
     geo.cut(door, [_prism(_loop(69, 156, 7, -48.5, 268)), _prism(_loop(100.5, 74, 6, -28.8, 139))])
@@ -105,8 +106,7 @@ def face(m):
     # a visible joint: trim the fixed part back a little, except at the outer edge
     wide = ports.rounded(_uz([(-140, 351.3), (-13.4, 344.8), (-5.2, 336), (-10.2, 206), (-6.4, 197.7), (42.4, 179.8), (48.8, 170), (49.8, 94), (42.4, 83.7), (-140, 81.7)]), 6, 3)
     geo.cut(fixed, [geo.prism("s", wide, "y", 100, 260, None)])
-    bead = geo.loft("r_bead", [[on(-x, z, 0.8 * math.sin(math.pi * i / 4) + 0.05) for x, z in _ring(path, 1.4 + 2.6 * i / 4)] for i in range(5)], m["blue"], False, False)
-    geo.cut(bead, [geo.box("s", (60, 200, 500), (127, 200, 0), None, 0)])
+    bead = geo.loft("r_bead", [[on(-min(x, 88.6), z, 0.8 * math.sin(math.pi * i / 4) + 0.05) for x, z in _ring(path, 1.4 + 2.6 * i / 4)] for i in range(5)], m["blueb"], False, False)
     return fixed, [door, bead]
 
 
@@ -140,13 +140,14 @@ def port_plate(m, arts):
     """Silver sheet with the built-in ports. All of it hangs on the door."""
     y, (w, h) = PLATE_Y, (ga.PLATE[0] * K, ga.PLATE[1] * K)
     u, z = PLATE_U + w / 2, PLATE_Z + h / 2
-    parts = _tunnel("r_well", m, 69, 156, 7, -48.5, 268, y, 1.6, m["blue"])
+    parts = _tunnel("r_well", m, 69, 156, 7, -48.5, 268, y, 1.6, m["blueb"])
     io = ports.plate("io", [(w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2), (-w / 2, -h / 2)], -u, z, y + 0.2, m["sheet"], arts["io"][0], (w, h))
     back = geo.box("io_back", (66, 1.0, 153), (48.5, y - 0.6, 191.5), m["steel"], 0)
-    holes = [(7.4, 14.0, 12.8, 7.6), (7.4, 33.0, 12.8, 7.6), (6.8, 62.0, 12.4, 15.4), (4.9, 102.3, 6.6, 14.0), (14.0, 102.3, 6.6, 14.0),
+    holes = [(6.8, 62.0, 12.4, 15.4), (4.9, 102.3, 6.6, 14.0), (14.0, 102.3, 6.6, 14.0),
              (5.6, 121.0, 6.8, 6.8), (5.6, 136.6, 6.8, 6.8), (37.2, 121.5, 12.0, 12.0)]  # fmt: skip
     for o in (io, back):
         geo.cut(o, [geo.box("s", (a, 12, b), (-px(q), y, pz(v) - b / 2), None, 0) for q, v, a, b in holes])
+        geo.cut(o, [geo.prism("s", [(-px(7.4) + a * 0.94, pz(v) + b * 0.92) for a, b in FW], "y", y - 2, y + 6, None) for v in (14.0, 33.0)])
     parts += [io, back]
     for v in (14.0, 33.0):
         parts += firewire(m, px(7.4), pz(v), y)
@@ -168,9 +169,8 @@ def port_plate(m, arts):
 def firewire(m, u, z, y):
     """6-pin IEEE 1394 socket lying on its side: steel mouth, point to the left, black tongue."""
     x = -u
-    o = [(6.6, 0), (4.0, 4.0), (-6.6, 4.0), (-6.6, -4.0), (4.0, -4.0)]
-    i = [(p * 0.82, q * 0.78) for p, q in o]
-    a, b = ports.rounded(o, 0.8, 2), ports.rounded(i, 0.6, 2)
+    i = [(p * 0.82, q * 0.78) for p, q in FW]
+    a, b = ports.rounded(FW, 0.8, 2), ports.rounded(i, 0.6, 2)
     out = [ports.turned("fw", [(a, y), (a, y + 1.0), (b, y + 1.0), (b, y - 5)], m["dark"], x, z)]
     out.append(ports.plate("fwin", b, x, z, y - 4.8, m["black"]))
     out.append(geo.box("fwt", (7.0, 5.6, 1.9), (x - 0.4, y - 2.2, z - 0.95), m["dark"], 0.3, 1))
@@ -204,8 +204,9 @@ def rj11(m, u, z, y):
 def slots(m, arts):
     """Four slots: the AGP graphics card with ADC and VGA in slot 1, pressed blanks in 2 to 4."""
     y = SLOT_Y
-    parts = _tunnel("r_slotwell", m, 100.5, 74, 6, -28.8, 139, y + 1.0, 0.0, m["blue"])
-    parts.append(geo.box("sl_void", (104, 1.0, 88), (28.8, y - 7.5, 95), m["dark"], 0))
+    parts = _tunnel("r_slotwell", m, 100.5, 74, 6, -28.8, 139, y + 1.0, 0.0, m["blueb"])
+    parts.append(geo.box("fill_void", (104, 1.0, 88), (28.8, y - 7.5, 95), m["dark"], 0))
+    parts.append(geo.box("sl_edge", (92, 1.2, 1.4), (28.8, y + 1.4, 102.0), m["steel"], 0))
     parts.append(geo.box("sl_rail", (14, 7, 88), (72.4, y - 4, 95), m["steel"], 0.6, 1))
     for i, z in enumerate(SLOTS):
         parts.append(geo.box("sl_cover", (90, 1.0, 19.9), (20.4, y, z - 9.95), m["steel"], 0.3, 1))
@@ -223,9 +224,9 @@ ADC_U, VGA_U = -42.0, -2.0
 
 def card(m, arts, z, y):
     out = []
-    a, b = geo.rrect(33.0, 9.6, 2.2, 3), geo.rrect(30.6, 7.6, 1.6, 3)
+    a, b = geo.rrect(33.6, 10.0, 3.8, 4), geo.rrect(31.2, 8.0, 3.0, 4)
     out.append(ports.turned("adc", [(a, y), (a, y + 3.6), (b, y + 3.6), (b, y + 1.4)], m["steel"], -ADC_U, z))
-    out.append(ports.plate("adcin", b, -ADC_U, z, y + 1.6, m["sheet"], arts["adc"][0], (30.8, 7.8)))
+    out.append(ports.plate("adcin", b, -ADC_U, z, y + 1.6, m["sheet"], arts["adc"][0], (31.4, 8.2)))
     for s in (-1, 1):
         out.append(ports.standoff(m, -ADC_U + s * 20.6, z, y, 3.2, 2.5))
     out += ports.dsub(m, arts, 15, -VGA_U, z, y, "de15", size=(16.9, 8.3, 24.99))
@@ -245,7 +246,7 @@ def fixed_face(m, arts):
     # fan grille
     fu, fz, fr = FAN
     y0 = surf(fu, fz) - 0.4
-    disc = geo.prism("r_fan", c(fr + 0.4, 36, -fu, fz), "y", y0 - 2.4, y0, m["blue"])
+    disc = geo.prism("r_fan", c(fr + 0.4, 36, -fu, fz), "y", y0 - 2.4, y0, m["blueb"])
     cut = []
     for r0, r1 in ((34.2, 39.0), (26.8, 31.4), (19.6, 24.0)):
         for k in range(5):
@@ -264,13 +265,15 @@ def fixed_face(m, arts):
     geo.cut(disc, cut)
     s.append(disc)
     rim = [(fr + 3.0, 0.0), (fr + 2.6, 1.3), (fr + 0.8, 1.5), (fr, 0.6), (fr, -2.0)]
-    s.append(geo.loft("r_fanrim", [[on(fu - x, fz + z, d) for x, z in c(r, 36)] for r, d in rim], m["blue"], False, False))
+    s.append(geo.loft("r_fanrim", [[on(fu - x, fz + z, d) for x, z in c(r, 36)] for r, d in rim], m["blueb"], False, False))
     s.append(geo.prism("fill_vents", [(-97, 74), (-27, 74), (-27, 182), (-6, 182), (-6, 246), (-97, 246)], "y", y0 - 27, y0 - 26, m["black"]))
     s.append(geo.prism("fill_fan", c(fr, 32, -fu, fz), "y", y0 - 16, y0 - 14, m["black"]))
     # power recess with inlet, voltage switch and outlet
     y = surf(35, 264) - 5.0
-    s += _tunnel("r_power", m, 74, 42, 13, 35.4, 264, y, 2.0, m["blue"])
-    s.append(geo.box("r_powerback", (74, 1.6, 42), (-35.4, y - 0.7, 243), m["blue"], 0))
+    s += _tunnel("r_power", m, 74, 42, 13, 35.4, 264, y, 2.0, m["blueb"])
+    s.append(geo.box("r_powerback", (74, 1.6, 42), (-35.4, y - 0.7, 243), m["blueb"], 0))
+    hole = [(-17.5 + p[1], 264 + p[0]) for p in reversed(ports.iec_outline(24.6, 16.8, 5.0, 1.4))]
+    geo.cut(s[-1], [geo.prism("s", hole, "y", y - 4, y + 4, None)])
     s += iec(m, 17.5, 264, y, True) + iec(m, 53.4, 264, y, False)
     s.append(geo.box("r_switch", (6.4, 3, 15), (-35.4, y + 0.6, 257), m["red"], 0.4, 1))
     s.append(geo.box("r_switchn", (3.4, 3, 1.6), (-35.4, y + 1.0, 268), m["dark"], 0.2, 1))
@@ -282,9 +285,9 @@ def fixed_face(m, arts):
     r = arts["label"][0]
     s.append(geo.wrap_decal("r_label", lambda u, v: on(36.6 + lw * u, 230.5 + lh * v, 0.35), m["sheet"], r, 2, 2))
     # security lock
-    rings = [(8.6, 0.0), (8.4, 0.8), (7.4, 0.8), (7.0, 0.1), (0.2, 0.1)]
-    s.append(geo.loft("r_lock", [[on(2 - x, 71 + z, d) for x, z in c(q, 24)] for q, d in rings], m["blue"], False, False))
-    s.append(geo.box("r_lockslot", (7.4, 1, 3.2), (-2, surf(2, 71) - 0.7, 69.4), m["black"], 0.4, 1))
+    rings = [(9.0, 0.2), (8.7, 1.2), (7.8, 1.2), (7.2, 0.7), (0.2, 0.7)]
+    s.append(geo.loft("r_lock", [[on(2 - x, 71 + z, d) for x, z in c(q, 24)] for q, d in rings], m["blueb"], False, False))
+    s.append(geo.box("r_lockslot", (7.4, 1, 3.2), (-2, surf(2, 71) + 0.35, 69.4), m["black"], 0.4, 1))
     return s
 
 

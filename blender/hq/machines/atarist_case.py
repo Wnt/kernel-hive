@@ -239,9 +239,12 @@ def lid(m):
 
 REAR = 291.5
 PORTWALL = -225.0
-FLOOR = ((3.0, 216.0, 36.5), (9.5, 226.5, 25.5), (15.0, 232.4, 9.0), (18.5, 233.0, 2.4))  # z, half width, front edge
+FLOOR = ((3.0, 218.5, 36.5), (9.5, 226.5, 25.5), (15.0, 232.4, 9.0), (18.5, 233.0, 2.4))  # z, half width, front edge
 SLOTS = ((-192, 64, 244.5, 217), (-194, 64, 154.5, 126), (-98, 21, 56.5, 27.5), (38, 24, 56.5, 27.5))  # first a, count, y range
-RECESS = [(218.5, 105), (149.5, 105), (149.5, 56), (157, 54.5), (161.3, 48), (161.8, 43), (162, 25.6), (206, 25.6), (204.6, 43), (204.3, 47), (206.4, 52.5), (211, 55.4), (218.5, 55.8)]
+# mouse and joystick bay: corners of its rim and of its roof, with their radii; the front edge is open
+BAY_RIM = (((213.8, 105), 2), ((144.6, 105), 2), ((144.6, 57.3), 2), ((157, 57.3), 7.5), ((157, 28.7), 0), ((201.6, 28.7), 0), ((201.6, 57.3), 9.5), ((213.8, 57.3), 2))
+BAY_TOP = (((209.3, 103.6), 2), ((149, 103.6), 2), ((149, 61), 2), ((160.7, 61), 8.5), ((160.7, 28.7), 0), ((197.9, 28.7), 0), ((197.9, 61), 9.2), ((209.3, 61), 2))
+BAY_ROOF, SOCKETS = 28.0, (192.5, 160.5)  # height of the sheet metal, middles of the two sockets
 
 
 def floor_loops(d):
@@ -266,10 +269,10 @@ def tray(m, wall=2.5):
     lip = geo.loft("lip", [geo.xy(low, lambda x, y: seam_z(y) - 6.2), geo.xy(pts, lambda x, y: seam_z(y) - 5.0), geo.xy(pts, lambda x, y: seam_z(y) - 0.7)], m["base"])
     geo.cut(lip, [slab(-300, 300, 117.7, 200, 0, 100)])
     geo.cut(lip, [slab(-231, 231, 4.4, 150, -10, 100)])
-    line = geo.rrect(2 * 236.2, 160, 2.0, 2, 0, 80.9)
+    line = geo.rrect(2 * 235.6, 160, 2.0, 2, 0, 81.5)
     seam = geo.loft("seam", [geo.xy(line, lambda x, y: seam_z(y) - 1.5), geo.xy(line, lambda x, y: seam_z(y) + 1.0)], m["seam"])
     geo.cut(seam, [slab(-300, 300, 117.7, 200, 0, 100)])
-    geo.cut(seam, [slab(-234.5, 234.5, 2.6, 150, -10, 100)])
+    geo.cut(seam, [slab(-233.5, 233.5, 3.6, 150, -10, 100)])
     holes(ob)
     return [ob, lip, seam]
 
@@ -287,9 +290,9 @@ def holes(ob):
     ro = [(-127.5, 271), (27.5, 259), (-199, 178), (-128, 178)]
     geo.cut(ob, [*(up(geo.rrect(6, 6, 1, 2, -a, y), 17) for a, y in sq), *(up(geo.rrect(5.6, 5.6, 2.7, 3, -a, y)) for a, y in ro)])
     geo.cut(ob, [geo.prism("k", geo.rrect(203, 53.5, 3, 3, 0, 184.4), "z", -2, 4.0, None)])
-    geo.cut(ob, [up([(x, y) for x, y in RECESS], 40)])
+    geo.cut(ob, [up([(x, y) for x, y, _ in bay_outline()], 40)])
     geo.cut(ob, [slab(-260, PORTWALL, 171.7, 281.3, -5, 80)])
-    geo.cut(ob, [slab(-230, -207, 172.2, 231, -5, 12)])
+    geo.cut(ob, [slab(-230, -207, 172.4, 231, -5, 27)])
     # rear panel windows, x as seen from the front
     y = lambda pts: geo.prism("k", pts, "y", 280, 300, None)  # noqa: E731
     win = [y(geo.rrect(x1 - x0, z1 - z0, 0.8, 1, (x0 + x1) / 2, (z0 + z1) / 2)) for x0, x1, z0, z1 in WINDOWS]
@@ -301,37 +304,86 @@ def holes(ob):
 WINDOWS = ((169, 223.5, 12.4, 25.2), (100.5, 154.7, 12.1, 24.9), (48.8, 96.2, 13.2, 25.9), (-108.4, -79.4, 28.6, 37.2), (-197.2, -190, 12.9, 19.8))
 
 
+def bay_arcs(corners):
+    """The bay's outline as its corners, seven points each, from the right front round to the left front."""
+    pts = soft([p for p, _ in corners], [max(r, 0.01) for _, r in corners], 6)
+    return [pts[7 * i : 7 * i + 7] for i in (6, 7, 0, 1, 2, 3)]
+
+
+def bay_low(y):
+    """Height of the case's underside at the bay's front."""
+    return 3.0 if y > 36.5 else 3 + (36.5 - y) * 0.59
+
+
+def bay_outline():
+    r, f = BAY_RIM[5][0], BAY_RIM[4][0]
+    ends = [[(x, y, bay_low(y)) for y in ys] for x, ys in ((r[0], (r[1], 36.5, 43)), (f[0], (43, 36.5, f[1])))]
+    return [*ends[0], *((x, y, 3.0) for arc in bay_arcs(BAY_RIM) for x, y in arc), *ends[1]]
+
+
+def skin(name, rows, mat, skip=()):
+    """Open sheet through equally long rows of points, smooth, looking into the bay."""
+    n = len(rows[0])
+    me = bpy.data.meshes.new(name)
+    f = [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(len(rows) - 1) for i in range(n - 1) if (j, i) not in skip]
+    me.from_pydata([tuple(p) for r in rows for p in r], [], f)
+    me.materials.append(mat)
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(ob)
+    for p in me.polygons:
+        if p.normal.dot(Vector((179, 74, p.center.z)) - p.center) < 0:
+            p.flip()
+    me.update()
+    geo.shade(ob, math.radians(40))
+    return ob
+
+
 def recess(m):
-    """Mouse and joystick bay under the right front corner: sloping walls, sheet-metal roof."""
-    cx, cy = 184, 78
-
-    def roof(y):
-        return 3.2 + (y - 25.6) * 0.9 if y <= 43.01 else 23 + (y - 43) * 0.09
-
-    lowz = lambda y: 3.0 if y > 36.5 else 3 + (36.5 - y) * 0.59  # noqa: E731
-    top = []
-    for x, y in RECESS:
-        z = max(roof(y), lowz(y) + 0.3)
-        k = min(1.0, (z - 3) / 22) * 5.0
-        q = Vector((x, y)) + (Vector((cx, cy)) - Vector((x, y))).normalized() * (k if y > 43.5 else 0)
-        if y == 105:
-            q.y = 103.8  # the rear wall, which holds the connectors, stands almost upright
-        top.append((q.x, q.y, z if y > 43.5 else (18.5 if y > 42 else z)))
-    low = [(x, y, lowz(y)) for x, y in RECESS]
-    n = len(low)
-    walls = quads("recess", [[low[i], low[(i + 1) % n], top[(i + 1) % n], top[i]] for i in range(n) if i != 6], m["base"])
-    ramp = quads("recess", [[top[5], top[8], top[7], top[6]]], m["base"])
-    face = [top[i] for i in (0, 1, 2, 3, 4)] + [(161.8, 43, 23), (204.6, 43, 23)] + [top[i] for i in (9, 10, 11, 12)]
-    step = quads("recess", [[(161.8, 43, 18.5), (204.6, 43, 18.5), (204.6, 43, 23), (161.8, 43, 23)]], m["base"])
-    ears = [[(161.8, 43, 18.5), (161.8, 43, 23), top[4]], [(204.6, 43, 18.5), (204.6, 43, 23), top[9]]]
-    ears = quads("recess", ears, m["base"])
-    plate = quads("galv", [face], m["galv"])
-    for ob, c in ((walls, None), (ears, None), (ramp, (0, 0, -1)), (plate, (0, 0, -1)), (step, (0, 1, 0))):
+    """Mouse and joystick bay under the right front corner: sloping walls, sheet-metal roof, a ramp
+    in front, and two openings in the rear wall for the sockets (ports.side_ports)."""
+    zm = 14.5
+    rim = bay_outline()
+    top = [p for arc in bay_arcs(BAY_TOP) for p in arc]
+    xr, xl = BAY_TOP[5][0][0], BAY_TOP[4][0][0]
+    top = [(xr, 43), *top, (xl, 43)]
+    low = rim[2:-2]
+    k = (zm - 3) / (BAY_ROOF - 3)
+    mid = [(a[0] + (b[0] - a[0]) * k, 103.6 if a[1] > 104.9 else a[1] + (b[1] - a[1]) * k, zm) for a, b in zip(low, top, strict=True)]
+    roof = [(x, y, BAY_ROOF) for x, y in top]
+    rear = next(i for i in range(len(low) - 1) if low[i][0] - low[i + 1][0] > 50)
+    walls = skin("recess", [low, mid, roof], m["base"], {(1, rear)})
+    # what is left of the rear wall between the openings
+    a, b, c, d = mid[rear], mid[rear + 1], roof[rear + 1], roof[rear]
+    (r0, r1), (l0, l1) = ((x + 11.3, x - 11.3) for x in SOCKETS)
+    y = 103.6
+    panels = [[a, (r0, y, zm), (r0, y, BAY_ROOF), d], [(r1, y, zm), (l0, y, zm), (l0, y, BAY_ROOF), (r1, y, BAY_ROOF)], [(l1, y, zm), b, c, (l1, y, BAY_ROOF)]]
+    out = [walls, quads("recess", panels, m["base"])]
+    # the ramp and its two cheeks
+    ramp = lambda y: 7.9 + (y - 28.7) * (18.5 - 7.9) / 14.3  # noqa: E731
+    edge = []
+    for row, x1 in ((rim[:3], xr), (rim[-3:], xl)):
+        up = [(p[0] + (x1 - p[0]) * (ramp(p[1]) - p[2]) / 25, p[1], ramp(p[1])) for p in row]
+        out.append(skin("recess", [row, up], m["base"]))
+        edge.append(up)
+    r, f = edge[0], edge[1][::-1]
+    out.append(quads("recess", [[r[0], r[1], r[2], f[2], f[1], f[0]]], m["base"]))
+    out.append(quads("recess", [[r[2], f[2], (xl, 43, BAY_ROOF), (xr, 43, BAY_ROOF)]], m["base"]))
+    out.append(quads("galv", [roof], m["galv"]))
+    for ob, want in ((out[1], (0, -1, 0)), (out[-3], (0, 0, -1)), (out[-2], (0, 1, 0)), (out[-1], (0, 0, -1))):
         for p in ob.data.polygons:
-            want = Vector(c) if c else Vector((cx, cy, p.center.z)) - p.center
-            if p.normal.dot(want) < 0:
+            if p.normal.dot(Vector(want)) < 0:
                 p.flip()
-    return [walls, ears, ramp, step, plate]
+    return out
+
+
+def far_lines(m):
+    """Bake helpers of the far version: a broad seam under the deck, and a sheet in the case colour
+    just under the grooves, whose slots do not show from the front."""
+    x = HW + 0.12
+    run = [(-x, 117), (-x, -0.12), (x, -0.12), (x, 117)]
+    seam = [[(*a, seam_z(a[1]) - 0.8), (*b, seam_z(b[1]) - 0.8), (*b, seam_z(b[1]) + 0.8), (*a, seam_z(a[1]) + 0.8)] for a, b in zip(run, run[1:], strict=False)]
+    sheet = [[(-FIELD[1], a, 67.4), (FIELD[1], a, 67.4), (FIELD[1], b, 67.4), (-FIELD[1], b, 67.4)] for a, b in ((FIELD[0], 287.0),)]
+    return [quads("line", seam, m["seam"]), quads("line", sheet, m["case"])]
 
 
 def port_wall(m):
@@ -339,8 +391,12 @@ def port_wall(m):
     x0, x1 = PORTWALL - 0.05, PORTWALL + 2.5
     wall = block("port_wall", x0, x1, 171, 282, 3, 40, m["base"])
     geo.cut(wall, [slab(x0 - 5, x1 + 5, 172.4, 231, -2, 27.3)])
+    geo.cut(wall, [slab(x0 - 5, x1 + 5, 165, 174, -2, 9.2)])
     geo.cut(wall, [geo.cylinder("k", 8.9, x0 - 5, x1 + 5, "x", None, (y, 26.5), 28) for y in (244.4, 268.2)])
     edge = [(-232.8, 18.0), (-232.2, 15.2), (-226.3, 9.8), (-224, 8.3), (-224, 48.7), (-232.7, 48.7)]
     high = [(-232.8, 18.0), (-232.2, 15.4), (-226.3, 11.6), (-224, 11.0), *edge[4:]]
     sides = [geo.prism("return", p, "y", a, b, m["base"]) for p, a, b in ((high, 169.2, 171.8), (edge, 281.2, 283.8))]
-    return [wall, *sides]
+    # below the MIDI pair the floor runs level out to the wall
+    geo.cut(wall, [slab(x0 - 5, x1 + 5, 229, 290, -2, 9.4)])
+    foot = geo.prism("port_foot", [(x0, 3.0), (-218.6, 3.0), (-218.6, 9.4), (x0, 9.4)], "y", 231, 282, m["base"])
+    return [wall, foot, *sides]

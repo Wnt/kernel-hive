@@ -103,7 +103,7 @@ def dplug(m, arts, x, z, y, w, ln=33.0, screws=47.04, cords=(0.0,), cord=7.0, no
         out.append(ports.turned("collar", [(ports.circle(r, 14), y0 + ln + d) for r, d in ((6.1, -1), (6.1, 11), (5.4, 12), (cord / 2 - 0.1, 12.1))], m["plugb"], x + dx, z))
         ends.append((x + dx, y0 + ln + 11.5, z))
     for t in (-1, 1):
-        n = 20
+        n = 14
         knurl = [((3.5 - 0.35 * (i % 2)) * math.cos(2 * math.pi * i / n), (3.5 - 0.35 * (i % 2)) * math.sin(2 * math.pi * i / n)) for i in range(n)]
         out.append(ports.turned("thumb", [(knurl, y0 + ln - 2), (knurl, y0 + ln + 6.6), (ports.circle(2.7, n), y0 + ln + 7.4)], m["plugb"], x + t * screws / 2, z, False, True))
         out.append(geo.cylinder("thumbpin", 1.5, y - 1, y0 + 1, "y", m["steel"], (x + t * screws / 2, z), 8))
@@ -130,8 +130,69 @@ def mains(m, x, z, y):
     for i in range(3):
         w, h, q = 23 - 2.6 * i, 17.4 - 1.6 * i, y + 20.4 + i * 3.4
         s += [(w - 1.6, h - 1.6, 4, q), (w, h, 4.4, q + 0.8), (w, h, 4.4, q + 2.8)]
-    s += [(13, 12, 5.5, y + 31), *ports.relief(10.4, y + 31.2, y + 49, 4, 8.6)]
+    s += [(13, 12, 5.5, y + 31), *ports.relief(10.4, y + 31.2, y + 49, 3, 8.6)]
     return [ports.grip("iecplug", s, m["plugb"], x, z)], (x, y + 48.6, z)
+
+
+def spline(pts, per):
+    """Catmull-Rom through pts, `per` steps a span: the path geo.tube follows."""
+    p = [geo.Vector(q) for q in pts]
+    p, out = [p[0] * 2 - p[1], *p, p[-1] * 2 - p[-2]], []
+    for a, b, c, d in zip(p, p[1:], p[2:], p[3:], strict=False):
+        for t in (s / per for s in range(per)):
+            out.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t**3))
+    return [*out, p[-2]]
+
+
+def coiled(m, before, axis, after, big, wire, pitch, loose=1.4, per=14):
+    """One cord: a straight lead, tight round turns along `axis` that open a little over the last six, and a
+    lead again. Both leads join the coil at its foot, in the direction of the turn there. The section keeps its
+    place against the axis from turn to turn, with most of its corners on the outside, where it is seen."""
+    path = spline(axis, 24)
+    run = [0.0]
+    for a, b in zip(path, path[1:], strict=False):
+        run.append(run[-1] + (b - a).length)
+    turns = round((run[-1] - 6 * pitch * (loose - 1) / 2) / pitch)
+    gaps = [pitch * (1 + (loose - 1) * max(0.0, (i - turns + 6.5) / 6)) for i in range(turns)]
+    fit, s, at, j = run[-1] / sum(gaps), 0.0, [], 0  # stretched so that a whole number of turns fits
+    for i in range(turns * per + 1):
+        while j < len(run) - 2 and run[j + 1] < s:
+            j += 1
+        q = path[j].lerp(path[j + 1], (s - run[j]) / (run[j + 1] - run[j]))
+        k = min(j + 1, len(path) - 2)
+        t = (path[k + 1] - path[k - 1]).normalized()
+        u = t.cross(geo.Vector((0, 0, 1))).normalized()
+        a = 2 * math.pi * i / per - math.pi / 2
+        out = u * math.cos(a) + u.cross(t) * math.sin(a)
+        at.append((q + out * big, out, t))
+        s += gaps[min(i // per, turns - 1)] * fit / per
+
+    def lead(pts, frame):
+        """Rings of a straight part, starting from the coil; the frame is carried along without twist."""
+        _, out, side = frame
+        got = []
+        for k in range(1, len(pts)):
+            d = (pts[min(k + 1, len(pts) - 1)] - pts[k - 1]).normalized()
+            out = (out - d * out.dot(d)).normalized()
+            side = d.cross(out) if d.cross(out).dot(side) > 0 else out.cross(d)
+            got.append((pts[k], out, side))
+        return got
+
+    head = lead(spline([*before, at[0][0]], 5)[::-1], at[0])[::-1]
+    tail = lead(spline([at[-1][0], *after], 5), at[-1])
+    ring = [math.radians(v) for v in (0, 50, 105, 180, 255, 310)]
+    loops = [[p + o * wire * math.cos(v) + t * wire * math.sin(v) for v in ring] for p, o, t in (*head, *at, *tail)]
+    ob = geo.loft("caps_coil", loops, m["cable"])  # by this name build.py leaves its smooth normals alone
+    geo.shade(ob, math.radians(85))
+    return ob
+
+
+def wall_plug(m, x, y, z):
+    """Three-pin mains plug (NEMA 5-15) lying on the desk, its pins towards +Y; the cord enters at y."""
+    s = [(8.6, 8.0, 3.8, y - 14), (9.6, 9.0, 4, y), (15, 14, 5, y + 2), (24, 21, 7, y + 14), (25, 22, 7, y + 27), (24, 21, 7, y + 28)]
+    out = [ports.grip("wallplug", s, m["plugb"], x, z)]
+    out += [geo.box("blade", (1.5, 17, 6.4), (x + s * 6.35, y + 36, z + 2.6 - 3.2), m["steel"], 0) for s in (-1, 1)]
+    return [*out, geo.cylinder("blade", 2.4, y + 27, y + 48, "y", m["steel"], (x, z - 6.0), 8)]
 
 
 def ferrite(m, a, b, rad=10.2):
@@ -145,7 +206,7 @@ def ferrite(m, a, b, rad=10.2):
         q = ln * (0.28 + 0.115 * i)
         prof += [(rad - 1.3, q), (rad - 1.3, q + ln * 0.03), (rad, q + ln * 0.04), (rad, q + ln * 0.095)]
     prof += [(rad, ln - 1.6), (rad - 1.2, ln - 0.4), (4.2, ln)]
-    n = 12
+    n = 10
     loops = [[a + d * q + s * r * math.cos(2 * math.pi * k / n) + t * r * math.sin(2 * math.pi * k / n) for k in range(n)] for r, q in prof]
     ob = geo.loft("ferrite", loops, m["plugb"])
     geo.shade(ob, math.radians(34))
@@ -172,4 +233,4 @@ def shaded(ob, deg):
     return ob
 
 
-__all__ = ["badge", "din", "dplug", "ferrite", "hole", "mains", "patch", "pl", "rear_print", "shaded", "tiles", "w3_plate"]
+__all__ = ["badge", "coiled", "din", "dplug", "ferrite", "hole", "mains", "patch", "pl", "rear_print", "shaded", "tiles", "w3_plate", "wall_plug"]

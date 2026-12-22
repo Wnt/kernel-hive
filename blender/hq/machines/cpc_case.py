@@ -27,7 +27,7 @@ PANEL = 1.7  # the side panel is sunk by this
 LEDGE = 10.0  # the tray's black strip reaches this high under the side panel
 SEAM = 18.8  # below this line the port panel belongs to the tray
 PITCH = 5.08
-TONGUES = ((-72.6, -13.3), (55.0, 124.0))
+TONGUES = ((-72.6, -13.3), (55.0, 124.0), (-241.8, -228.0))
 OPENINGS = ((-228.0, -72.6), (-13.3, 55.0))
 SCREWS = ((15, 21), (246, 6), (384.6, 21), (98, 142), (213, 146), (391, 143), (11, 156))
 WELL = {213: 3.4, 246: 3.7}  # radius of the narrower screw wells
@@ -108,18 +108,22 @@ def comb():
     """(x, kind) of the slots along the upper rear edge."""
     out = []
     for i in range(89):
-        if i not in (31, 38, 41, 58):
-            out.append((-223.5 + PITCH * i, "tall" if 70 <= i <= 76 else "blind" if i in (68, 69, 77, 78, 79, 80, 81) else "open"))
+        out.append((-223.5 + PITCH * i, "tall" if 70 <= i <= 76 else "blind" if i in (31, 38, 41, 58, 68, 69, 77, 78, 79, 80, 81) else "open"))
     return out
 
 
 def port_holes():
     """Cutters of the round and square holes in the port panel; they cross the seam, so both sides use them."""
     y = D / 2 - 6
+
+    def hood(x, z, r, low, n=14):
+        """Round above, straight sides down to a flat floor at `low`."""
+        return geo.prism("t", [(x - r, low), (x + r, low), *((x + r * math.cos(math.pi * i / n), z + r * math.sin(math.pi * i / n)) for i in range(n + 1))], "y", y, y + 12, None)
+
     return [
-        geo.cylinder("t", 5.6, y, y + 12, "y", None, (-62.8, 15.5), 20),
+        hood(-62.8, 16.0, 6.4, 9.0),
         geo.prism("t", geo.rrect(11.4, 11.6, 0.3, 1, -45, 16.8), "y", y, y + 12, None),
-        geo.cylinder("t", 8.4, y, y + 12, "y", None, (-24.8, 18.2), 32),
+        hood(-24.8, 18.2, 8.9, 9.6),
         geo.prism("t", geo.rrect(13.0, 7.7, 0.3, 1, 75.3, 17.8), "y", y, y + 12, None),
         geo.prism("t", geo.rrect(21.6, 5.8, 0.3, 1, 111.2, 20.0), "y", y, y + 12, None),
     ]
@@ -152,7 +156,7 @@ def cover(m):
     # well of the keyboard
     geo.cut(ob, [geo.prism("t", geo.rrect(344.6, 96.6, 1.0, 2, -56, -13.6), "z", 20, 70, None)])
     # ports: connectors, the tray's own part of the panel, single holes
-    geo.cut(ob, [geo.box("t", (b - a, 12, 31.6), ((a + b) / 2, 84, -5), None, 0) for a, b in OPENINGS])
+    geo.cut(ob, [geo.box("t", (b - a, 12, SEAM + 5), ((a + b) / 2, 84, -5), None, 0) for a, b in OPENINGS])
     geo.cut(ob, [geo.box("t", (b - a + 0.2, 12, SEAM + 5), ((a + b) / 2, 84, -5), None, 0) for a, b in TONGUES])
     geo.cut(ob, port_holes())
     geo.cut(ob, [arch(118, 17.5, 8.2, -262, -246), arch(68, 13.0, 5.6, -262, -246),
@@ -162,8 +166,9 @@ def cover(m):
     geo.cut(ob, [geo.box("t", (8, 8, 19.5), (W / 2, d - 85, 0), None, 0) for d in (30, 92)])
     # vents, in one cut and last: a further boolean on the comb drops slivers
     s = comb()
-    size = {"open": (20, 0.5, 36), "tall": (40, 0.5, 15), "blind": (20, 4.3, 36)}
-    geo.cut(ob, [geo.box("t", (2.6, 11, size[q][0]), (x, D / 2 + size[q][1], size[q][2]), None, 0) for x, q in s])
+    floor = [(80, 43), (82, 43), (83.5, 41.5), (83.5, 36), (91, 36), (91, 56), (80, 56)]  # blind ones: notched alike, with a floor
+    size = {"open": (20, 36), "tall": (40, 15)}
+    geo.cut(ob, [geo.prism("t", floor, "x", x - 1.3, x + 1.3, None) if q == "blind" else geo.box("t", (2.6, 11, size[q][0]), (x, D / 2 + 0.5, size[q][1]), None, 0) for x, q in s])
     n = ob.modifiers.new("flat", "WEIGHTED_NORMAL")  # the big faces stay flat, the roundings carry the turn
     n.keep_sharp, n.weight = True, 100
     geo.apply_mods(ob)
@@ -178,7 +183,7 @@ def tray(m):
     geo.cut(ob, [geo.box("t", (W, 10, 30), (STEP - W / 2, -D / 2 - 5 + 1.5, -10), None, 0)])
     geo.cut(ob, [geo.loft("t", [plan(T, 2, T), plan(T, 2, 20)], None)])
     geo.cut(ob, [geo.box("t", (368, 20, 30), (-58, FACE + 10, 3.0), None, 0)])
-    geo.cut(ob, [geo.box("t", (352.0, 12, 20), (-52.0, 84, 3.0), None, 0)])  # the connectors and the tray's own stretches of panel: x -228 to 124
+    geo.cut(ob, [geo.box("t", (366.0, 12, 20), (-59.0, 84, 3.0), None, 0)])  # the connectors and the tray's own stretches of panel: x -242 to 124
     # vents below: along the front edge and four groups along the rear
     cuts = []
     for a, b, v0, v1 in ((28.3, 237.6, -1, 9), (255.3, 482, -1, 9), (186.3, 238, 160, 169), (326.3, 338.6, 160, 169), (386.3, 393, 160, 169), (421.3, 484, 160, 169)):
@@ -200,9 +205,9 @@ def tray(m):
         out.append(stud("screw", [(2.3, z - 1.6), (3.0, z - 1.0), (3.0, z)], m["chrome"], x, y, 14))
         out += [geo.box("cross", (*q, 0.1), (x, y, z - 1.68), m["void"], 0) for q in ((3.6, 0.8), (0.8, 3.6))]
     for u, v in FEET:
-        out.append(stud("foot", [(5.8, -3.5), (6.4, -3.2), (6.5, -2.6), (6.5, 0.5)], m["rubber"], *under(u, v), 20))
+        out.append(stud("foot", [(5.8, -3.5), (6.4, -3.2), (6.5, -2.6), (6.5, 0.5)], m["rubber"], *under(u, v), 16))
     for u, v in BUMPS:
-        out.append(stud("bump", [(3.5, -1.2), (4.0, -0.8), (4.0, 0.5)], k, *under(u, v), 14))
+        out.append(stud("bump", [(3.5, -1.2), (4.0, -0.8), (4.0, 0.5)], k, *under(u, v), 10))
     for u, v in ((406.8, 24.6), (407.6, 129)):
         x, y = under(u, v)
         out.append(geo.loft("boss", [geo.xy(geo.rrect(2 * q, 2 * q, q * 0.999, 3, x, y), z) for q, z in ((4.4, 0.2), (4.4, -0.8), (2.2, -0.8), (2.2, 0))], k, False, True))
@@ -214,12 +219,12 @@ def tray(m):
 
 
 def rear_panel(m):
-    """The tray's part of the port panel: two stretches of wall up to the seam."""
-    a, b = (geo.box("tongue", (q - p - 0.3, T, SEAM - 3.2), ((p + q) / 2, FACE - T / 2, 3.0), m["case"], 0) for p, q in TONGUES)
+    """The tray's part of the port panel: three stretches of wall up to the seam."""
+    a, b, c = (geo.box("tongue", (q - p - 0.3, T, SEAM - 3.2), ((p + q) / 2, FACE - T / 2, 3.0), m["tray"], 0) for p, q in TONGUES)
     h = port_holes()
     geo.cut(a, h[:3])
     geo.cut(b, h[3:])
-    return [a, b]
+    return [a, b, c]
 
 
 def labels(m, arts):
@@ -251,7 +256,7 @@ def rear_labels(m, arts):
         return mark(m, arts, name, h, (x, y, z), left)
 
     hi = [t("PRINTER", -199, 30), t("EXPANSION", -115, 30), t("MONITOR", -13.4, 30.4), t("DISC DRIVE 2", 22, 30), t("12V DC", -62.8, 27), t("5V DC", -45, 27),
-          t("POWER", 74.2, 26.2), t("VOLUME", 110.4, 26.8), t("ON", 63.6, 21.2, 3.4), t("OFF", 88.2, 21.2, 3.4)]  # fmt: skip
+          t("POWER", 74.2, 26.2), t("VOLUME", 110.4, 26.8), t("ON", 63.6, 21.2, 3.4), t("OFF", 88.2, 21.2, 3.4), t("+", 97.5, 21.2, 3.4), t("-", 122.2, 21.2, 3.4)]  # fmt: skip
     x, up = -W / 2 + PANEL - 0.06, (0, 0, 1)
     s = (0, -math.cos(math.atan(SLOPE)), -math.sin(math.atan(SLOPE)))
     for name, d, z in (("TAPE", 133.5, 24.8), ("JOYSTICK", 90.5, 24.0), ("STEREO", 67.5, 22.4)):
@@ -261,11 +266,13 @@ def rear_labels(m, arts):
 
 def fills(m):
     """Dark stand-ins behind the openings."""
-    v = m["void"]
-    side = [(-79, 4), (69, 4), (69, 38), (56, 36), (-79, deck(-79) - 9)]
+    v = m["deep"]
+    side = [(-79, 2.6), (69, 2.6), (69, 38), (56, 36), (-79, deck(-79) - 9)]
     return [geo.prism("fill_room", side, "x", -249, 146, v), geo.box("fill_drive", (100.8, 150, 36.5), (200.8, 0, 4.4), v, 0),
             geo.box("fill_gap", (14, 12, 36), (149, 69.5, 4.4), v, 0),
-            geo.box("fill_comb", (450, 1, 6), (0, 74, 37), v, 0)]  # fmt: skip
+            geo.box("fill_comb", (455, 1, 6), (0, 74, 37), v, 0),
+            geo.box("fill_floor", (370, 11.6, 0.5), (-58, 75.0, 2.55), v, 0),  # also behind the stretches of wall, for a look in at an angle
+            *(geo.box("fill_floor", (b - a + 0.4, 15.0, 0.5), ((a + b) / 2, 76.7, 2.6), v, 0) for a, b in OPENINGS)]  # fmt: skip
 
 
 def drive(m):

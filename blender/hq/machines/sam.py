@@ -39,9 +39,10 @@ def materials(a):
     decals = f"{a}/sam_decals.png"
     return {n: pl.material(n, c, 0.55) for n, c in prints.SWATCH.items()} | tv.materials(a, decals) | {
         "case": pl.material("case", "#d9d6cd", 0.55, normal=0.2, **g),
-        "psu": pl.material("psu", "#c6c9c6", 0.55, normal=0.3, **g),
-        "tray": pl.material("tray", "#18181b", 0.5, normal=0.12, **g),
+        "psu": pl.material("psu", "#b0b1ad", 0.55, normal=0.3, **g),
+        "tray": pl.material("tray", "#333338", 0.5, normal=0.12, **g),
         "key": pl.material("key", "#ffffff", 0.55, tex=f"{a}/sam_keys.png"),
+        "skirt": pl.material("skirt", "#ffffff", 0.55, tex=f"{a}/sam_keys.png"),
         "decal": pl.material("decal", "#ffffff", 0.5, tex=decals, blend=True),
         "plate": pl.material("plate", "#ffffff", 0.45, tex=decals),
         "screen": pl.material("screen", "#1a2420", 0.12),
@@ -67,8 +68,45 @@ def far_box(m):
     return out
 
 
+def bake_far(lines, highs, far, art_dir):
+    """tv.bake_far with the grooves drawn as lines. Then the rays that found nothing round the picture tube: the shared
+    bake fills them from the next island of the map, here the blue of a foot; they get the black of the mask."""
+    import bpy
+    import numpy as np
+
+    tv.bake_far([*highs, *lines], far, art_dir)
+    for o in lines:
+        bpy.data.objects.remove(o)
+    img = next(n.image for n in far.data.materials[0].node_tree.nodes if n.type == "TEX_IMAGE")
+    w, h = img.size
+    px, hit = pl.pixels(img), pl.pixels(bpy.data.images["far_DIFFUSE"])[..., 3] > 0.5
+    lay, me = far.data.uv_layers["ao"].data, far.data
+    seen = np.zeros((h, w), bool)
+    for f in me.polygons:
+        c = far.matrix_world @ f.center
+        if not (abs(c.x - AT_TV[0]) < 165 and c.z > 70 and c.y > AT_TV[1] - 25):
+            continue
+        q = [(lay[i].uv.x * w, lay[i].uv.y * h) for i in f.loop_indices]
+        for k in range(1, len(q) - 1):
+            t = (q[0], q[k], q[k + 1])
+            x0, x1 = (max(0, int(min(p[0] for p in t)) - 3), min(w, int(max(p[0] for p in t)) + 4))
+            y0, y1 = (max(0, int(min(p[1] for p in t)) - 3), min(h, int(max(p[1] for p in t)) + 4))
+            X, Y = np.meshgrid(np.arange(x0, x1) + 0.5, np.arange(y0, y1) + 0.5)
+            turn = np.sign((t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[1][1] - t[0][1]) * (t[2][0] - t[0][0]))
+            ok = np.ones(X.shape, bool)
+            for (ax, ay), (bx, by) in zip(t, (t[1], t[2], t[0]), strict=True):
+                ok &= turn * ((bx - ax) * (Y - ay) - (by - ay) * (X - ax)) > -2.0 * max(((bx - ax) ** 2 + (by - ay) ** 2) ** 0.5, 1e-6)
+            seen[y0:y1, x0:x1] |= ok
+    blue = seen & (px[..., 2] > px[..., 0] * 1.35 + 0.02)
+    print(f"[hq] set: {seen.sum()} texels, {(seen & ~hit).sum()} missed, {blue.sum()} blue, {(blue & hit).sum()} of them hit")
+    px[(seen & ~hit) | blue, :3] = 0.02
+    img.pixels.foreach_set(px.ravel())
+    img.save()
+
+
 def build(a, arts):
     m = materials(a)
+    m["skirt"]["noao"] = True  # its shade is painted
     base = [*case.tray(m, ports.openings()), *ports.rear(m, arts), *ports.under(m, arts)]
     top = [case.deck(m), case.wedge(m), case.frame(m), case.middle(m), *case.feet(m), *case.marks(m, arts)]
     left = place(case.drive(m), (-case.STRIP_X, 0, case.LOW + 0.3))
@@ -84,7 +122,7 @@ def build(a, arts):
         swatch(g, arts["swatch"], m["plate"])
 
     def far():
-        pl.bake_far = functools.partial(pl.bake_far, size=2048)  # so that FIDELITY and SAM coupé stay legible
+        pl.bake_far = functools.partial(bake_far, place(case.groove_lines(m), AT_PC))
         return [*place(far_box(m), AT_PC), *place(tv.far(m), AT_TV), *place(psu.far(m), AT_PSU)]
 
     x, y, z = AT_PC

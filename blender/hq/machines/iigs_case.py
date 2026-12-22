@@ -57,6 +57,15 @@ def lid(m):
     return ob
 
 
+def lid_inside(m, arts):
+    """Sheet-metal shield against the inside of the lid, its rear half slotted, and the clips along both sides."""
+    z = 112.4
+    p = [geo.box("shieldback", (272, 296, 0.4), (0, 192, z + 0.4), m["black"], 0), geo.box("shield", (272, 296, 0.4), (0, 192, z), m["tin"], 0)]
+    p.append(mark(m, arts, "lid_slots", 152, (0, 254, z - 0.08), (-1, 0, 0), (0, 1, 0)))
+    p += [geo.box("lidclip", (2.4, 7, 3), (s * 138.4, y, 66 if y > 200 else 58), m["tin"], 0) for s in (-1, 1) for y in (92, 160, 228, 296)]
+    return p
+
+
 def badge(m, arts):
     rect, asp = arts["word"]
     from machines.iigs_art import WORD_H, WORD_W
@@ -119,7 +128,7 @@ def underside(m, arts):
                              (124.1, 74.3, 7.8, 4.2, 0), (38.7, 75, 7.8, 4.2, 0), (-81.6, 62.8, 17, 5, 0), (-94.2, 133.7, 7.6, 4.2, 35), (-125.1, 133.7, 7.6, 4.2, -35), (-104, 84, 20, 5, 4)):  # fmt: skip
         c, q = math.cos(math.radians(turn)), math.sin(math.radians(turn))
         p.append(geo.decal("cliphole", w, h, (x, y, 5.43), (-c, q, 0), (q, c, 0), m["void"], (0, 0, 0, 0)))
-    p.append(disc("cliphole", 3.0, 5.43, m["void"], (1, 315), 12))
+    p += [disc("cliphole", r, 5.43, m[n], (1, y), 12) for r, n, y in ((3.0, "void", 315), (3.0, "groove", 65), (2.0, "void", 65))]
     p.append(geo.box("nub", (2, 26, 2), (0.8, 277, 3.8), k, 0.4, 1))
     p.append(disc("gate", 9.8, 5.42, m["groove"], (0.6, 205), 24))
     p.append(disc("gate", 9.3, 5.36, k, (0.6, 205), 24))

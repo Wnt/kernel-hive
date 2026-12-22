@@ -5,8 +5,8 @@ How it opens, in this order (all four case screws sit under the machine: three a
 one deep in the middle; two hooks hold the rear corners):
   1  panel_lid       upper shell with badge and lamp, turns up 70 degrees about its rear edge
   2  panel_keyboard  keys, switch plate and board; turns with the lid, then 60 mm out of its underside
-The lower shell stays, empty: room for the main board. The centre screw post stands in that room, so
-it is a fill_ part. Sockets and board edges belong to the board and are fill_ parts too.
+The lower shell stays: room for the main board, with the middle screw post (the board has a hole for it),
+three front bosses and two corner posts. Sockets and board edges belong to the board and are fill_ parts.
 """
 
 import geo
@@ -15,7 +15,7 @@ from commodore import swatch
 from machines import c128_art, c128_case, c128_keys, c128_mouse, c128_ports, c1571, paint, place
 from machines import commodore_1902 as c19
 
-AT, AT_MON, AT_DRIVE, AT_MOUSE = (-70, -212, 0), (-70, 10, 0), (302, 74, 0), (232, -236, 0)
+AT, AT_MON, AT_DRIVE, AT_MOUSE = (-70, -212, 0), (-70, 10, 0), (302, 74, 0), (272, -272, 0)
 YAW = -6
 
 
@@ -39,6 +39,9 @@ def materials(a):
     for n, c in c128_art.SWATCH.items():
         m[n] = pl.material(n, c, 0.6)
     m["plug"] = m["cable"]
+    m["plinth"] = m["plate"].copy()  # its even shade is printed: the bake is blotchy in the narrow gap
+    m["plinth"].name = "plinth"
+    m["plinth"]["noao"] = True
     return m
 
 
@@ -91,7 +94,8 @@ def build(a, arts):
     for g in (base, lid, keys, mon, drive, mouse, leads):
         swatch(g, arts["swatch"], m["plate"])
 
-    def far():
+    def far():  # called once the near version is saved
+        c128_case.close_seam(geo.bpy.data.objects["computer"], AT[1])
         return [*place(far_case(m), AT), *place(c19.far(m), AT_MON), *place(c1571.far(m), AT_DRIVE), *place(c128_mouse.far(m), AT_MOUSE, YAW)]
 
     x, y, _ = AT
@@ -103,10 +107,11 @@ def build(a, arts):
         "far": far,
         "noao": ("cables",),
         "ao_size": {"computer": (2048, 2048), "keys": (2048, 1024), "monitor": (1024, 1024), "drive": (1024, 1024), "mouse": (512, 512)},
+        "far_size": 1536,
         "planar": {"keys": ("key",)},
         "panels": {
             "panel_lid": {"of": "computer", "parts": lid, **hinge, "order": 1},
             "panel_keyboard": {"of": "keys", "parts": keys, **hinge, "move": (0, -56, -20), "order": 2},
         },
-        "bays": {"computer": ((x - 200, y - 30, 8), (x + 196, y + 138, 28))},
+        "bays": {"computer": ((x - 200, y - 30, 8), (x + 3, y + 138, 28)), "computer_right": ((x + 19, y - 30, 8), (x + 196, y + 138, 28))},
     }  # fmt: skip

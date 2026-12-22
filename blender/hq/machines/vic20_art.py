@@ -16,7 +16,7 @@ GOTHIC = "BarlowSemi-Medium.ttf"
 WHITE = (240, 238, 230)
 CAP, FCAP = (45, 37, 33), (174, 130, 94)
 SWATCH = {**c64.SWATCH, "socket": "#585a5b", "groove": "#8f8871", "seam": "#5b5547", "gold": "#9a8a5c", "pcb": "#77776a", "edge": "#24616e",
-          "alu2": "#c9c9cb", "hood": "#232427", "lead": "#8b8a83", "panel": "#1b1c20", "dot": "#e4e2da", "orange": "#e2521f"}  # fmt: skip
+          "alu2": "#d2d2cf", "hood": "#232427", "lead": "#8b8a83", "panel": "#494e58", "dot": "#e4e2da", "orange": "#e2521f"}  # fmt: skip
 
 # the mark, in units of its letter height, y down
 STRIPES = (((40, 84, 160), 0.59), ((196, 40, 74), 1.10), ((236, 116, 44), 1.59), ((246, 206, 66), 2.07), ((132, 176, 78), 2.55), ((40, 132, 84), 9))
@@ -269,6 +269,12 @@ def artwork(a, keys, top, front):
         put("d" + s, ink_only(s, 3.6, dark))
     for s in ("CONTROL", "PORT", "OFF", "ON", "9V", "AC"):
         put("p" + s, ink_only(s, 4.4, ink))
+    for n, s in (("pins15", "1  2  3  4  5"), ("pins69", "6  7  8  9")):
+        t = art.Image.new("RGBA", (536, 60), (120, 124, 130, 0))
+        d = art.ImageDraw.Draw(t)
+        for i, c in enumerate(s.split()):
+            d.text((268 + (i - (2 if n == "pins15" else 1.5)) * 110.8, 54), c, font=face(GOTHIC, 74), fill=(104, 107, 112, 255), anchor="ms")
+        put(n, t)
     out["swatch"] = {}
     for n, c in SWATCH.items():
         r = at.add(art.Image.new("RGB", (16, 16), c))
@@ -282,7 +288,13 @@ def artwork(a, keys, top, front):
     for c in (CAP, FCAP):
         r = ka.add(art.Image.new("RGB", (16, 16), c))
         blank[c] = ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
-    tops = [ka.add(top_art(k, *top(k["w"]))) for k in keys]
+    def larger(pic, q=0.93):
+        """Legends a little larger and whiter than the C64's."""
+        w, h = pic.size
+        dx, dy = round(w * (1 - q) / 2), round(h * (1 - q) / 2)
+        return pic.crop((dx, dy, w - dx, h - dy)).resize((w, h), art.Image.LANCZOS).point(lambda v: v if v < 200 else min(255, round(v * 1.06)))
+
+    tops = [ka.add(larger(top_art(k, *top(k["w"])))) for k in keys]
     fronts = [ka.add(front_art(k, *front(k["w"]))) if k["front"] else None for k in keys]
     ka.im.convert("RGB").save(f"{a}/c64_keys.png")
     out["keys"] = [{"top": t, "front": f, "blank": blank[k["bg"]]} for k, t, f in zip(keys, tops, fronts, strict=True)]

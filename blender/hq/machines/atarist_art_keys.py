@@ -3,9 +3,17 @@
 import math
 
 import art
-from machines.atarist_art import INK, SS, KEYBG, FBG, FINK, Plate, face, small
+from machines.atarist_art import FINK, INK, KEYBG, SS, face, inked, small, textmask
 
 KPPM = 12.0
+
+
+def star(d, x, y, size, wd, angles):
+    """Strokes through one middle: the key pad's asterisk with eight arms, its plus and its minus."""
+    for a in angles:
+        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+        h, q = size / 2, wd / 2
+        d.polygon([(x + c * p - s * r, y + s * p + c * r) for p, r in ((-h, -q), (h, -q), (h, q), (-h, q))], fill=INK)
 
 
 def keytop(w, h, label):
@@ -25,13 +33,18 @@ def keytop(w, h, label):
         d.line([at(0.3, 1.5), at(1.9, 0), at(0.3, -1.5)], fill=INK, width=round(0.5 * k), joint="curve")
     elif label == "":
         pass
+    elif label in "*+–":
+        star(d, 4.5 * k, 4.2 * k, 4.2 * k, 0.55 * k, {"*": (0, 45, 90, 135), "+": (0, 90), "–": (0,)}[label])
     elif len(label) == 1 and label.isalpha():
         t(2.6, 6.6, label, 4.4)
     elif len(label) == 1:
-        t(3.2, {"*": 8.2, ".": 4.4}.get(label, 5.6), label, {"*": 7.4, "(": 3.5, ")": 3.5, "/": 3.7}.get(label, 3.1))
+        t(3.2, {".": 4.4}.get(label, 5.6), label, {"(": 3.5, ")": 3.5, "/": 3.7}.get(label, 3.1))
     elif label.startswith("|2|"):
         up, low = label[3], label[4]
-        t(3.6, 5.0, up, 2.7)
+        if up == "*":
+            star(d, 4.6 * k, 3.7 * k, 3.4 * k, 0.45 * k, (0, 45, 90, 135))
+        else:
+            t(3.6, 5.0, up, 2.7)
         t(3.6, 11.8, low, 2.7)
     elif label == "@Return":  # on the lower arm of the L
         t(2.4, 22.6, "Return", 2.25)
@@ -42,10 +55,5 @@ def keytop(w, h, label):
 
 
 def fkeys(k):
-    """F1 to F10 on their grey, one strip: 29.4 x 6 mm each."""
-    out = []
-    for i in range(1, 11):
-        p = Plate(8, 4, k, FBG, FINK)
-        p.text(0.8, 3.2, f"F{i}", 2.1, "b")
-        out.append(p.done())
-    return out
+    """F1 to F10: thin cream letters without a ground."""
+    return [inked(small(textmask(f"F{i}", 2.1, k)), FINK) for i in range(1, 11)]

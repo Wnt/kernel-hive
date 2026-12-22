@@ -350,7 +350,7 @@ def _bake_underside(ob, floor, under):
         bpy.data.meshes.remove(me)
 
 
-def bake_ao(ob, path, size=(1024, 1024), samples=40, distance=90.0, floor=None, under=25):
+def bake_ao(ob, path, size=(1024, 1024), samples=40, distance=90.0, floor=None, under=40):
     """Contact and cavity darkening for one part, everything else in the scene occludes; `floor` is the desk it stands on, `under` how high (mm) its underside reaches."""
     sc = bpy.context.scene
     if not sc.world:
@@ -451,7 +451,7 @@ def tint_ground(obs, ground):
     """Corner colour "ground" on every print: the paint found just behind it."""
     bpy.context.view_layer.update()
     sc, dg = bpy.context.scene, bpy.context.evaluated_depsgraph_get()
-    sheets = {}
+    sheets, names = {}, {o.name for o in obs}
     for ob in obs:
         me = ob.data
         blend = {i for i, m in enumerate(me.materials) if m.blend_method == "BLEND"}
@@ -462,10 +462,12 @@ def tint_ground(obs, ground):
             if f.material_index not in blend:
                 continue
             at, n, tint = ob.matrix_world @ f.center, f.normal, ground[:3]
-            for _ in range(4):  # step through other prints
+            for _ in range(8):  # step through other prints, and through the far shell if it lies between
                 ok, at, _n, i, hit, _m = sc.ray_cast(dg, at - n * 0.02, -n, distance=12)
                 if not ok:
                     break
+                if hit.name not in names:
+                    continue
                 face = hit.data.polygons[i]
                 m = hit.data.materials[face.material_index]
                 if m.blend_method != "BLEND":

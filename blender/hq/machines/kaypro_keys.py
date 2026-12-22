@@ -19,15 +19,16 @@ SLOPE = math.degrees(math.atan((REAR - NOSE) / D))
 X0 = 189.5  # key field x of the middle of the machine
 Y0 = 68.8  # plate y of the rear edge of the tray
 TOP = (6.0, 5.6)
+STEP = 5.4  # height of the shoulders over the plate at their edges
 SINK, HIGH = 3.0, 14.5
 PROUD = 5.4  # the socket stands out of the wall
 JACK = (-83.0, 33.0)  # x and height of the telephone socket in the rear wall
 
 
 class Key(kb.Key):
-    def __init__(self, name, x, row, w=1.0, h=1.0, pad=False, low=False):
+    def __init__(self, name, x, row, w=1.0, h=1.0, pad=False):
         super().__init__(x * U, row * U, w * U, h * U, (), "a", min(row, 4) if not pad else row, 0.55)
-        self.name, self.pad, self.low = name, pad, low
+        self.name, self.pad = name, pad
 
 
 def layout():
@@ -44,8 +45,27 @@ def layout():
     for r, row in enumerate((("7", "8", "9", "-"), ("4", "5", "6", ","), ("1", "2", "3"))):
         k += [Key(n, x + i, r + 1, pad=True) for i, n in enumerate(row)]
     k += [Key("ENTER", x + 3, 3, 1, 2, True), Key("0", x, 4, 2, pad=True), Key(".", x + 2, 4, pad=True)]
-    # low steps of CAPS LOCK and both SHIFT keys
-    return k + [Key("", 1.0, 3, 0.75, low=True), *(Key("", x, 4, w, low=True) for x, w in ((0.25, 0.45), (1.74, 0.51), (12.25, 0.45), (13.74, 0.51)))]
+    return k
+
+
+def shoulders(m):
+    """Low smooth steps, hollow across, that widen CAPS LOCK to the right and both SHIFT keys to either side."""
+    out = []
+    for x0, x1, row, s in ((1.25, 1.75, 3, 1), (0.25, 0.62, 4, -1), (1.80, 2.25, 4, 1), (12.25, 12.62, 4, -1), (13.80, 14.25, 4, 1)):
+        a, b, n, loops = x0 * U, x1 * U, 6, []
+        # the inner end runs into the sloping side of the key, the outer one has its own steep side
+        a, b = (a - 2.6, b - 0.45) if s > 0 else (a + 0.45, b + 2.6)
+        rear, front = -row * U - 0.45, -(row + 1) * U + 0.45
+        for i in range(n + 1):
+            t = i / n
+            z = STEP - 1.5 * (1 - (2 * t - 1) ** 2)
+            end = 0.8 if i == (n if s > 0 else 0) else 0.0
+            x = a + (b - a) * t
+            loops.append([geo.Vector((x, front, -SINK)), geo.Vector((x - s * end, front + 1.5, z)), geo.Vector((x - s * end, rear - 1.1, z)), geo.Vector((x, rear, -SINK))])
+        ob = geo.loft("shoulder", loops, m["smooth"])
+        geo.shade(ob, math.radians(35))
+        out.append(ob)
+    return out
 
 
 def seat(obs):
@@ -88,20 +108,15 @@ def caps(m, arts):
     kb.assign(keys, arts["keys"])
     out = []
     sculpt = {0: (1.6, 7), 1: (0.9, 5), 2: (0.2, 1), 3: (0, -3), 4: (0.4, -7)}
-    tall = [k for k in keys if not k.low]
     for pad, tone in ((False, "cap"), (True, "pad")):
-        some = [k for k in tall if k.pad == pad]
+        some = [k for k in keys if k.pad == pad]
         for k in some:
             if k.w > 5 * U:
                 k.dish = 0.0
         out.append(kb.caps("caps", some, {"a": m["key"]}, arts["keys"][tone], TOP, HIGH, 1.0, sculpt, 1.7, True, 2))
-    low = [k for k in keys if k.low]
-    for k in low:
-        k.rect, k.dish, k.row = arts["keys"]["cap"], 0.0, 9
-    out.append(kb.caps("caps_low", low, {"a": m["key"]}, arts["keys"]["cap"], (2.2, 5.0), 9.2, 1.0, {9: (0, 0)}, 1.2, False, 1, False))
     for ob in out:
         geo.move(ob, (0, 0, -SINK))
-    return out + ret(m, arts)
+    return out + ret(m, arts) + shoulders(m)
 
 
 def field():
@@ -152,7 +167,7 @@ def plate(m, arts):
     out.append(printed(geo.loft("d_frame", [geo.xy(fr, 0.1), geo.xy(inn, 0.1)], m["decal"], False, False), cream))
     out.append(geo.decal("d_frame", 1.6, 128.6, (306.3, -58.2, 0.1), (1, 0, 0), (0, 1, 0), m["decal"], (*[(cream[0] + cream[2]) / 2, (cream[1] + cream[3]) / 2] * 2,)))
     out.append(geo.decal("d_badge", 74.0, 9.8, (10.2, 38.4, 0.1), (1, 0, 0), (0, 1, 0), m["decal"], arts["badge"][0]))
-    out.append(geo.cylinder("lamp", 1.7, -1, HIGH - SINK - 4.5, "z", m["lamp"], (1.42 * U, -3.5 * U + 0.8), 10, 0.5))
+    out.append(geo.cylinder("lamp", 1.7, -1, STEP - 1.15, "z", m["lamp"], (1.42 * U, -3.5 * U + 0.2), 12, 0.2))
     return out
 
 

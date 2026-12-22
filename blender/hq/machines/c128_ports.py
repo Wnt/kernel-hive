@@ -105,18 +105,15 @@ def rear(m, arts, low):
         """Dark walls that run in from the opening to the connector; they belong to the board."""
         for x, s in ((x0, -1), (x1, 1)):
             p.append(geo.box("fill_wall", (1.0, depth, z1 - z0 + 1), (x + s * 0.6, b - 2.7 - depth / 2, z0), m["dark"], 0))
-        p.append(geo.box("fill_wall", (x1 - x0 + 2, depth, 0.8), ((x0 + x1) / 2, b - 2.7 - depth / 2, max(z0, 6.75)), m["dark"], 0))
+        p.append(geo.box("fill_wall", (x1 - x0 + 2, depth, 0.8), ((x0 + x1) / 2, b - 2.7 - depth / 2, max(z0, 4.6)), m["dark"], 0))
         p.append(geo.box("fill_wall", (x1 - x0 + 2, depth, 0.8), ((x0 + x1) / 2, b - 2.7 - depth / 2, z1), m["dark"], 0))
 
     def text(s, x, z):
         p.append(wide(m, arts, "e" + s, span(s), (x, b + 0.06, z), LEFT))
 
     def dark(x0, x1, z0, z1, d):
-        p.append(geo.box("fill_dark", (x1 - x0 + 3, 1, z1 - z0 + 3), ((x0 + x1) / 2, b - d, max(z0 - 1.5, 4.7)), m["void"], 0))
+        p.append(geo.box("fill_dark", (x1 - x0 + 3, 1, z1 - z0 + 3), ((x0 + x1) / 2, b - d, max(z0 - 1.5, 4.6)), m["void"], 0))
 
-    # sills that carry the bottom edge of three openings below the case
-    for x0, x1, z0, z1 in ((17.0, 72.8, 1.2, 4.6), (-202.0, -120.3, 1.3, 4.5)):
-        base.append(geo.box("sill", (x1 - x0, 13, z1 - z0), ((x0 + x1) / 2, b - 6.45, z0), m["case"], 0.5, 2))
     # expansion port: 44-contact slot in a steel hood
     hole(79.1, 151.9, 6.4, 29.8)
     shroud(79.1, 151.9, 6.6, 29.6, 24)
@@ -133,12 +130,12 @@ def rear(m, arts, low):
             p.append(geo.decal("fill_contact", 1.3, 0.75, (x - 1.0 + (10.5 - i) * 2.54, b - 16.75, z), LEFT, (0, 0, 1), m["gold"], (0, 0, 0, 0)))
     text("EXPANSION PORT", 114.6, 31.9)
     # cassette and user port: board edges
-    hole(18.8, 70.8, 4.5, 19.4)
+    hole(18.8, 70.8, 4.3, 19.4)
     shroud(18.8, 70.8, 4.6, 19.2, 25)
     dark(18.8, 70.8, 4.4, 19.4, 28)
     p += edge(m, 44.8, 13.2, 6, 3.96, (1,), b - 5)
     text("CASSETTE", 44.1, 22.0)
-    hole(-200.2, -121.9, 4.4, 19.4)
+    hole(-200.2, -121.9, 4.3, 19.4)
     shroud(-200.2, -121.9, 4.5, 19.2, 25)
     dark(-200.2, -121.9, 4.4, 19.4, 28)
     p += edge(m, -161.0, 12.6, 12, 3.96, (0, 9), b - 5)
@@ -147,7 +144,7 @@ def rear(m, arts, low):
     for (x, z), n, s in ((SERIAL, 6, "SERIAL"), (VIDEO, 8, "VIDEO")):
         ring = [[(x + q * math.cos(math.tau * i / 36), z + q * math.sin(math.tau * i / 36)) for i in range(36)] for q in (8.6, 9.4)]
         geo.cut(low, [geo.loft("h", [geo.xz(ring[0], b - 8), geo.xz(ring[0], b - 1.7), geo.xz(ring[1], b + 0.02), geo.xz(ring[1], b + 5)], None)], m["case"])
-        p += fill(cbm.din(m, (x, b - 2.3, z), "y", n, 8.5))
+        p += fill(cbm.din(m, (x, b - 2.3, z), "y", n, 8.5, 22))
         text(s, 5.0 if n == 6 else -14.6, 8.6)
     # channel switch and modulator output
     hole(-47.2, -36.5, 17.1, 25.7, 0.2)
@@ -173,8 +170,11 @@ def side(m, arts, low):
     x, p = cc.PANEL, []
     y0, y1, z0, z1 = -2.9, 139.4, 4.2, 27.2
     geo.cut(low, [geo.loft("t", [geo.yz([(y0, z0 - 2), (y1 - 0.8, z0 - 2), (y1 - 5.2, z1), (y0, z1)], x), geo.yz([(y0, z0 - 2), (y1 + 18.8, z0 - 2), (y1 + 14.4, z1), (y0, z1)], x + 14)], None)], m["case"])
-    base = [geo.box("panel", (2.2, y1 - y0 + 5, z1 - z0 + 3.4), (x - 1.12, (y0 + y1) / 2, z0 - 0.3), m["case"], 0)]
+    base = [geo.box("panel", (2.2, y1 - y0 + 2.5, z1 - z0 + 3.4), (x - 1.12, (y0 + y1) / 2 + 1.25, z0 - 0.3), m["case"], 0)]
     panel = base[0]
+    # solid ramp that closes the rear end of the recess
+    ramp = [Vector((q, y1 - 0.75 + (q - x) * 1.4 - (z - z0) * 0.176, z)) for q, z in ((x - 2.2, z0 - 0.4), (x + 0.2, z0 - 0.4), (x + 7.0, 19.7), (x + 7.4, z1 + 0.6), (x - 2.2, z1 + 0.6))]
+    base.append(geo.loft("ramp", [ramp, [v + Vector((0, 3.0, 0)) for v in ramp]], m["case"]))
 
     def hole(a, b, c, d, r=0.4):
         for ob in (panel, low):

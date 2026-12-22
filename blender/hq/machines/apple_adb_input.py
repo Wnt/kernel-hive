@@ -65,6 +65,9 @@ PPM = 9.0
 
 def _word(d, x, y, s, h, q, squeeze=0.8):
     """Slanted narrow lettering, baseline y, capitals h mm high."""
+    if s == "/":
+        d.line([(x * q, y * q), ((x + 0.36 * h) * q, (y - h) * q)], fill=INK, width=round(0.42 * q))
+        return
     f = art.font(ia.NARROW, h / 0.72 * q)
     x0, y0, x1, y1 = f.getbbox(s, anchor="ls")
     im = art.Image.new("L", (max(1, x1 - x0 + 2), max(1, y1 - y0 + 2)), 0)
@@ -75,11 +78,26 @@ def _word(d, x, y, s, h, q, squeeze=0.8):
 
 def _glyph(d, x, bottom, s, h, q, squeeze=0.92):
     """One slanted sign scaled to stand h mm high on `bottom`: brackets and stops, which fonts set at odd heights."""
+    if s in "<>":
+        a, b = (x, x + 3.1) if s == ">" else (x + 3.1, x)
+        lean = 0.2 * h
+        d.line([(a + lean) * q, (bottom - h) * q, (b + lean / 2) * q, (bottom - h / 2) * q, a * q, bottom * q], fill=INK, width=round(0.42 * q), joint="curve")
+        return
+    if s in "\"'`":  # plain strokes
+        lean = -0.6 if s == "`" else 0.2 * h
+        for u in (0.3, 1.45) if s == '"' else (0.8 if s == "`" else 0.3,):
+            d.line([((x + u + lean) * q, (bottom - h) * q), ((x + u) * q, bottom * q)], fill=INK, width=round(0.44 * q))
+        return
     f = art.font(ia.NARROW, 12 * q)
-    st = round(0.32 * q)
-    x0, y0, x1, y1 = f.getbbox(s, anchor="ls", stroke_width=st)
-    im = art.Image.new("L", (x1 - x0, y1 - y0), 0)
-    art.ImageDraw.Draw(im).text((-x0, -y0), s, font=f, fill=255, anchor="ls", stroke_width=st)
+
+    def draw(st):
+        im = art.Image.new("L", (round(20 * q), round(20 * q)), 0)
+        art.ImageDraw.Draw(im).text((4 * q, 14 * q), s, font=f, fill=255, anchor="ls", stroke_width=st)
+        return im.crop(im.getbbox())
+
+    im = draw(0)
+    st = round(max(0.0, (0.44 if s in "{}[]" else 0.5) * im.height / (h * q) - 0.85) / 2 * q)  # one weight of line for all signs
+    im = draw(st)
     k = h * q / im.height
     im = im.resize((max(1, round(im.width * k * squeeze)), round(h * q)), art.Image.LANCZOS)
     d._image.paste(INK, (round(x * q), round((bottom - h) * q)), im)
@@ -91,8 +109,9 @@ def _star(d, cx, cy, r, q):
         d.line([((cx - a) * q, (cy + b) * q), ((cx + a) * q, (cy - b) * q)], fill=INK, width=round(0.4 * q))
 
 
-# upper and lower sign: height and how far its foot lies below the line of the upper or lower row
-SIGNS = {"{": 4.6, "[": 4.6, "}": 4.6, "]": 4.6, ":": 2.9, ";": 3.7}
+# upper and lower sign: height, and how far its foot lies below the line of the upper or lower row
+SIGNS = {"{": (4.7, 0), "[": (4.7, 0), "}": (4.7, 0), "]": (4.7, 0), ":": (2.8, 0), ";": (3.6, 0.8), "\"": (2.6, -2.1), "'": (2.4, -2.1), "~": (1.2, -3.4), "`": (2.0, -2.4),
+         "<": (3.8, -0.6), ">": (3.8, -0.6), ",": (1.7, 0.7), ".": (0.75, 0)}
 
 
 def _arrow(d, x, y, s, way, q):
@@ -119,18 +138,25 @@ def keytop(k):
     if t in ("left", "right", "up", "down"):
         _arrow(d, 2.6, base - 5.2, 5.4, t, q)
     elif t == "cmd":
-        from apple_art import apple_mask, command
+        from apple_art import apple_mask
         from PIL import ImageChops, ImageFilter
 
         a = apple_mask(round(5.8 * q))
         e = ImageChops.subtract(a, a.filter(ImageFilter.MinFilter(round(0.4 * q) | 1)))
         im.paste(INK, (round(2.8 * q), round((base - 5.0) * q)), e)
-        command(d, (w - 8.0) * q, (base - 4.6) * q, 4.6 * q, INK)
+        x, y, z = w - 8.0, base - 4.6, 4.6  # looped square
+        lo, hi, r = z * 0.34, z * 0.66, z * 0.16
+        ln = round(0.4 * q)
+        for cx, cy in ((lo - r, lo - r), (hi + r, lo - r), (lo - r, hi + r), (hi + r, hi + r)):
+            d.ellipse([v * q for v in (x + cx - r - 0.2, y + cy - r - 0.2, x + cx + r + 0.2, y + cy + r + 0.2)], outline=INK, width=ln)
+        for v in (lo, hi):
+            d.line([(x + v) * q, (y + lo - r) * q, (x + v) * q, (y + hi + r) * q], fill=INK, width=ln)
+            d.line([(x + lo - r) * q, (y + v) * q, (x + hi + r) * q, (y + v) * q], fill=INK, width=ln)
     elif "\n" in t and t[0] != "c":
         a, b = t.split("\n")
         if a in SIGNS:
-            _glyph(d, 2.6, base - 5.0, a, SIGNS[a], q)
-            _glyph(d, 2.6, base + (0.8 if b == ";" else 0.3), b, SIGNS[b], q)
+            _glyph(d, 2.6, base - 5.0 + SIGNS[a][1], a, SIGNS[a][0], q)
+            _glyph(d, 2.6, base + 0.2 + SIGNS[b][1], b, SIGNS[b][0], q)
             return im.resize((round(w * PPM), round(h * PPM)), art.Image.LANCZOS)
         if a == "|":
             for u, v in (((3.4, -9.4), (2.9, -5.3)), ((2.5, -4.1), (4.4, 0.2))):
@@ -193,7 +219,11 @@ def label_mouse():
     a.text(9, 10.9, "FCC ID: BCG5K5A9M0331", 1.4, 24.6, ia.NBOLD)
     a.text(8.6, 13.4, "MADE IN USA", 1.4, 11.4, ia.NBOLD)
     a.text(27.4, 13.4, "825-1280-B", 1.1, 7, ia.NBOLD)
-    return a.done()
+    im = a.done().convert("RGBA")
+    m = art.Image.new("L", im.size, 0)
+    art.ImageDraw.Draw(m).rounded_rectangle((0, 0, im.width - 1, im.height - 1), 1.3 * a.k, fill=255)
+    im.putalpha(m)
+    return im
 
 
 def plug_mark():
@@ -285,7 +315,7 @@ def caps(m, arts):
         if k["top"] == RET:  # narrow above, wide below
             foot = [(x0, y0), (x0, y0 + U), (x0 + 0.75 * U, y0 + U), (x0 + 0.75 * U, y1), (x1, y1), (x1, y0)]
         rings = []
-        for d, r, z in ((0.45, 0.6, SKIRT - 5.5), (0.45, 0.6, SKIRT), (2.45, 2.4, SKIRT + 0.05), (2.95, 2.4, TOP - 1.0), (3.6, 2.1, TOP - 0.15), (5.4, 0.9, TOP - 0.25)):
+        for d, r, z in ((0.45, 0.6, SKIRT - 5.5), (0.45, 0.6, SKIRT), (2.45, 2.4, SKIRT + 0.05), (2.95, 2.4, TOP - 1.0), (3.6, 2.1, TOP - 0.15)):
             rings.append([bm.verts.new((px, py, z)) for px, py in fillet(offset(foot, [d] * len(foot)), r)])
         n = len(rings[0])
         u0, v0, u1, v1 = rect
@@ -328,20 +358,20 @@ def keyboard(m, arts):
     geo.cut(top, [well], k)
     p.append(geo.box("wellfloor", (19.5 * U, 5 * U, 0.4), (KX + 9.75 * U, KY + 2.5 * U, 12.7), m["black"], 0))
     for x in (-148, 148):  # moulding joints in the rear rim
-        geo.cut(top, [geo.box("j", (0.7, 6, 12), (x, D, 15), None, 0)], m["void"])
+        geo.cut(top, [geo.box("j", (0.35, 6, 12), (x, D, 15), None, 0)], m["groove"])
     geo.shade(top, math.radians(28))
     p.append(top)
     # ledge behind the keys: power key, badge, a bus socket at each end
     x = 140.0
 
     def lq(i, z):
-        return geo.xy(geo.rrect(2 * (x - i), LEDGE - D + 6 - i, (0.3, 3.2, 3.2, 0.3), 3, 0, (LEDGE + D - 6 - i) / 2), z)
+        return geo.xy(geo.rrect(2 * (x - i), LEDGE - D + 1.6 - i, (0.3, 3.2, 3.2, 0.3), 3, 0, (LEDGE + D - 1.6 - i) / 2), z)
 
     ledge = geo.loft("ledge", [lq(1, 0), lq(0, 1), *[lq(i, THICK - 0.6 - v) for i, v in reversed(geo.edge_arc(1.4, 2))]], k)
     for px, py, pz in PORT:
         geo.cut(ledge, [geo.cylinder("h", 6.7, px - 7, px + 7, "x", None, (py, pz), 18)], m["void"])
     px = -x + 68.6
-    geo.cut(ledge, [geo.prism("h", geo.rrect(38.6, 16.8, 1.2, 2, px, 113.4), "z", 16, 40, None)], m["void"])
+    geo.cut(ledge, [geo.prism("h", geo.rrect(38.0, 16.2, 1.0, 2, px, 113.4), "z", 16, 40, None)], m["void"])
     p.append(ledge)
     p.append(geo.box("power", (37.4, 15.6, 6), (px, 113.4, 15.6), k, 0.9, 2))
     p.append(mark(m, arts, "kbd_tri", 6.2, (px - 13.4, 113.4, 21.66), (1, 0, 0), (0, 1, 0)))
@@ -416,7 +446,7 @@ def mouse(m, arts):
     a = math.degrees(math.atan2(11.0, ML - CREASE))
     y = 77.0
     z = mouse_top(y)
-    geo.cut(ob, [geo.move(geo.prism("h", geo.rrect(37.6, 28.6, 1.6, 2), "z", -2.4, 6, None), (0, y, z), (-a, 0, 0))], m["void"])
+    geo.cut(ob, [geo.move(geo.prism("h", geo.rrect(37.1, 28.1, 1.5, 2), "z", -2.4, 6, None), (0, y, z), (-a, 0, 0))], m["void"])
     geo.shade(ob, math.radians(32))
     p.append(ob)
     b = geo.loft("button", [geo.xy(geo.rrect(36.6 - 2 * i, 27.6 - 2 * i, 1.3, 2), q) for i, q in ((0, -2.4), (0, 0.0), (0.2, 0.4), (0.8, 0.62))], k)
@@ -441,7 +471,7 @@ def mouse(m, arts):
         p.append(ports.disc("hole", 3.4, 1.12, m["groove"], (x, yy), 14))
         p.append(ports.disc("screw", 2.6, 1.05, m["dark"], (x, yy), 12))
         p += [geo.decal("cross", w, h, (x, yy, 1.02), (-1, 0, 0), (0, 1, 0), m["void"], (0, 0, 0, 0)) for w, h in ((3.0, 0.7), (0.7, 3.0))]
-    p.append(plate(m, arts, "mouse_label", 36.6, 14.2, (0, 70.6, 1.14), *dn))
+    p.append(mark(m, arts, "mouse_label", 14.2, (0, 70.6, 1.14), *dn))
     r = ports.relief(k, ML - 0.5, 13, 4.6, 3.8, 3)
     return p + ports.move(r, (0, 0, 10.5))
 
@@ -449,17 +479,27 @@ def mouse(m, arts):
 MOUSE_EXIT = (0.0, ML + 11, 10.5)
 
 
-def coil(name, a, b, r, turns, wire, mat, n=4, per=7):
-    """Coiled lead from point a to point b, lying along the straight line between them."""
+def spline(pts, per):
+    """Catmull-Rom from the second point to the last but one."""
+    p, out = [Vector(q) for q in pts], []
+    for a, b, c, d in zip(p, p[1:], p[2:], p[3:], strict=False):
+        out += [0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t**3) for t in [i / per for i in range(per)]]
+    return [*out, p[-2]]
+
+
+def coiled(name, before, a, b, after, r, turns, wire, mat, n=6, per=10):
+    """Coiled lead in one piece: `before` runs into the first turn, the last turn runs out into `after`. a, b: ends of its axis."""
     a, b = Vector(a), Vector(b)
     d = (b - a).normalized()
     side = d.cross(Vector((0, 0, 1))).normalized()
     up = side.cross(d)
-    pts = []
-    for i in range(turns * per + 1):
-        t = 2 * math.pi * i / per
-        pts.append(a + (b - a) * i / (turns * per) + (side * math.sin(t) - up * math.cos(t)) * r)
-    return geo.tube(name, pts, wire, mat, n, 1)
+    turn = [a + (b - a) * i / (turns * per) + (side * math.sin(2 * math.pi * i / per) - up * math.cos(2 * math.pi * i / per)) * r for i in range(turns * per + 1)]
+    first, last = turn[0], turn[-1]
+    before = [Vector(q) for q in before]
+    after = [Vector(q) for q in after]
+    lead = spline([2 * before[0] - before[1], *before, first, first + side * 14], 5)
+    tail = spline([last - side * 14, last, *after, 2 * after[-1] - after[-2]], 5)
+    return geo.tube(name, [*lead[:-1], *turn, *tail[1:]], wire, mat, n, 1)
 
 
 # --- plain versions ------------------------------------------------------------------------------------

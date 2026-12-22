@@ -71,7 +71,7 @@ def caps(m, arts):
         bw, bh = k["w"] - 1.0, k["h"] - 1.0
         lift, tilt = (0.6, 0.6, 0.1, 0.0, 0.3)[k["row"]], math.tan(math.radians((4, 4, 1.5, -1, -4)[k["row"]]))
         z0, z1 = SKIRT, SKIRT + KH + lift
-        dish = 1.15 if k["w"] < 1.2 * U else 0.8
+        dish = 1.5 if k["w"] < 1.2 * U else 0.8
 
         def ring(w, h, r, z, dy, d=0.0, top=True, cx=cx, cy=cy, tilt=tilt, tw=tw):
             out = []

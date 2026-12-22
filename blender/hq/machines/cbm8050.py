@@ -12,9 +12,10 @@ try:
 except ImportError:
     Matrix = Vector = None
 
-Y0, FEET = -179.0, 13.0
+Y0, FEET = -179.0, 6.0
 T, FB, R, RB = (167.7, 0.0, 159.5), (177.5, -5.8, 35.2), (177.6, 358.7, 143.8), (190.4, 347.6, 31.6)  # right half: front, rear
 PR = 349.7
+FEET_AT = ((-98, 48.5), (98, 48.5), (-125.6, 301), (125.6, 301))
 SOCKET, INLET = (96.5, 357.6, 120.6), (-92.4, PR + 3.0, 29.0)
 
 
@@ -128,7 +129,7 @@ def strip(m, arts):
 
 def unit(m, arts, x, name):
     """One drive face, built round x = 0 at its left edge: slot across, latch window with its flap, lamp, number."""
-    f = -1.0
+    f = -3.0  # stands proud of the pillar between the drives
     a = geo.box("face", (140, 9, 60.5), (70, f + 4.5, 33.1), m["bezel"], 0.9, 2)
     b = geo.box("face", (139, 8, 19.4), (70, f + 5.0, 13.6), m["bezel"], 0.9, 2)
 
@@ -138,17 +139,23 @@ def unit(m, arts, x, name):
     geo.cut(a, [tool(134.4, 7.0, 69.0, 71.0, f + 3.0, f + 3.8, 1.5)])
     geo.cut(a, [geo.box("c", (131, 20, 3.4), (69, f + 5, 69.3), None, 0)], m["void"])
     geo.cut(a, [tool(46.6, 50.0, 69.4, 63.0, f + 2.0, f + 12, 1.2)], m["dark"])
-    o = [a, b]
+    def cross(e, y):  # slot and window in one outline, e larger all round
+        x, z = (1.8 - e, 46.1 - e, 92.7 + e, 136.2 + e), (38.0 - e, 67.5 - e, 74.5 + e, 88.0 + e)
+        return geo.xz([(x[0], z[1]), (x[1], z[1]), (x[1], z[0]), (x[2], z[0]), (x[2], z[1]), (x[3], z[1]),
+                       (x[3], z[2]), (x[2], z[2]), (x[2], z[3]), (x[1], z[3]), (x[1], z[2]), (x[0], z[2])], y)  # fmt: skip
+
+    rim = geo.loft("rim", [cross(2.3, f + 0.2), cross(2.0, f - 0.6), cross(1.2, f - 0.6), cross(0.7, f + 1.0)], m["bezel"], closed=True)
+    o = [a, b, rim]
     # the window: roof slope above, the pressed flap below, black between them
     w0, w1 = 46.2, 92.6
     o.append(geo.prism("roof", [(f + 2.6, 88.4), (f + 12, 88.4), (f + 12, 72.5), (f + 8.8, 72.5)], "x", w0, w1, m["black"]))
     o.append(geo.box("fill_gap", (47, 0.5, 40), (69.4, f + 13, 50), m["void"], 0))
     o.append(geo.prism("flap", [(f + 2.4, 39.4), (f + 2.4, 41.2), (f + 3.6, 43.2), (f + 4.2, 57.0), (f + 2.4, 58.6), (f + 3.2, 60.2), (f + 12, 66.6), (f + 12, 39.4)],
-                       "x", w0 + 1.6, w1 - 1.4, m["black"], 0.4, 1))  # fmt: skip
+                       "x", w0 + 1.6, w1 - 1.4, m["dark"], 0.4, 1))  # fmt: skip
     lx, lz = 108.8, 84.6
     o.append(front_lathe("lamprim", [(3.6, f + 0.4), (3.6, f - 0.5), (2.9, f - 0.8), (2.6, f - 0.5)], lx, lz, m["black"], 16))
     o.append(front_lathe("lamp", [(2.6, f + 0.2), (2.5, f - 1.2), (1.6, f - 2.0), (0.6, f - 2.3)], lx, lz, m["led"], 14))
-    o.append(geo.decal("p_" + name, 21.5, 6.84, (105.6 if name == "drive1" else 103.6, f - 0.06, 60.0), (1, 0, 0), (0, 0, 1), m["plate"], arts[name][0]))
+    o.append(geo.decal("p_" + name, 21.5, 6.84, (105.8, f - 0.06, 60.0), (1, 0, 0), (0, 0, 1), m["plate"], arts[name][0]))
     for ob in o:
         geo.move(ob, (x, 0, 0))
     return o
@@ -175,20 +182,27 @@ def socket(m):
     pts = [(cx + a, cz + b) for a, b in kit.round_poly(pts, [1, 1, 4, 4, 1, 1, 4, 4], 3)]
     fl = geo.prism("flange", pts, "y", y - 0.5, y + 2.6, m["black"], 0.4, 1)
 
+    o = [fl, *receptacle(m, cx, cz, y + 2, y + 10.4, m["black"])]
+    for s in (-1, 1):  # hexagonal posts for the thumbscrews of the plug
+        x = cx + s * 23.5
+        o.append(kit.lathe("post", [(5.0, y + 2), (5.0, y + 7.6), (4.5, y + 8.2), (2.6, y + 8.2), (2.4, y + 3.0)], x, cz, m["blade"], 6))
+        inside(o[-1], m["dark"], 3)
+    return o
+
+
+def receptacle(m, cx, cz, y0, y1, mat):
+    """24-way receptacle: D-shaped block, wide side below, with a slot; 12 contacts lie on the floor and 12 on the roof of it."""
+
     def dee(g, d):
         q = [(-15.2 - g, 7.2 + g), (-17.9 - g, -7.2 - g), (17.9 + g, -7.2 - g), (15.2 + g, 7.2 + g)]
         return [Vector((cx + a, d, cz + b)) for a, b in kit.round_poly(q[::-1], 4.6, 3)]
 
-    o = [fl, geo.loft("shroud", [dee(0, y + 2), dee(0, y + 9.6), dee(-0.5, y + 10.4), dee(-1.6, y + 10.4), dee(-2.0, y + 9.8), dee(-2.0, y + 3.0)], m["black"])]
-    inside(o[1], m["dark"], 3)
-    o.append(geo.box("tongue", (27.6, 6.4, 3.6), (cx, y + 6, cz - 1.8), m["black"], 0.3, 1))
+    ob = geo.loft("shroud", [dee(0, y0), dee(0, y1 - 0.8), dee(-0.8, y1)], mat)
+    geo.cut(ob, [geo.box("c", (30.8, 12, 4.8), (cx, y1, cz - 3.4), None, 0)], m["void"])
+    o = [ob]
     for i in range(12):
-        for s in (-1, 1):
-            o.append(geo.box("contact", (1.2, 6.0, 0.5), (cx + (i - 5.5) * 2.159, y + 6.4, cz + s * 2.0 - 0.25), m["gold"], 0))
-    for s in (-1, 1):
-        x = cx + s * 23.5
-        o.append(kit.lathe("post", [(4.4, y + 2), (4.4, y + 7.6), (4.0, y + 8.2), (2.5, y + 8.2), (2.4, y + 3.0)], x, cz, m["black"], 14))
-        inside(o[-1], m["dark"], 3)
+        for z in (cz - 3.4, cz + 0.8):
+            o.append(geo.box("contact", (1.1, 5.4, 0.6), (cx + (i - 5.5) * 2.159, y1 - 3.3, z), m["gold"], 0))
     return o
 
 
@@ -213,7 +227,7 @@ def rear(m, arts):
 
 
 def pan(m):
-    a, b = (164.0, 1.1), (173.9, PR)
+    a, b = (164.0, 2.7), (173.9, PR)  # its front stays behind the fascia
 
     def lp(z, g=0.0):
         return [Vector((-a[0] + g, a[1] + g, z)), Vector((a[0] - g, a[1] + g, z)), Vector((b[0] - g, b[1] - g, z)), Vector((-b[0] + g, b[1] - g, z))]
@@ -221,7 +235,7 @@ def pan(m):
     ob = geo.loft("pan", [lp(0, 1.4), lp(0.4, 0.4), lp(1.4), lp(74.6)], m["pan"])
     geo.cut(ob, [geo.box("c", (28.6, 40, 21), (INLET[0], PR, INLET[2] - 10.5), None, 0)], m["black"])
     geo.cut(ob, [geo.box("c", (11.6, 14, 23), (-150.2, PR, 30.4 - 11.5), None, 0)], m["void"])
-    fascia = geo.box("fascia", (324, 7, 97), (0, 5.4, 0.6), m["pan"], 0.6, 1)
+    fascia = geo.box("fascia", (327, 7, 97.4), (0, 5.4, 0.2), m["pan"], 0.6, 1)
     for x in (-76.0, 83.7):  # the two drives stand in openings
         geo.cut(fascia, [geo.box("c", (138, 20, 79), (x, 5, 14.2), None, 0)], m["dark"])
         geo.cut(ob, [geo.box("c", (137, 40, 90), (x, 0, 14.6), None, 0)], m["void"])
@@ -229,39 +243,37 @@ def pan(m):
 
 
 def bottom(m, arts):
-    o = [kit.foot(m, x, y, 0.0, 13.6, FEET) for x in (-134, 134) for y in (45, 300)]
-    o.append(geo.decal("p", 200, 66, (0, 262, -0.1), (1, 0, 0), (0, -1, 0), m["plate"], arts["perf3"][0]))
+    o = [kit.foot(m, x, y, 0.0, 13.6, FEET, "foot") for x, y in FEET_AT]
+    o.append(geo.decal("p", 194, 79, (54, 241.5, -0.1), (1, 0, 0), (0, -1, 0), m["plate"], arts["perf3"][0]))
+    for x, y, r in ((141, 46, 8), (23.7, 178, 8), (-132, 178, 8), (15.8, 21.6, 7), (12.9, 45.9, 7), (-11, 45.6, 7), (-13.6, 21.8, 7), (-137.6, 20.3, 6), (-141, 44.4, 6),
+                    (142, 119, 9), (15.7, 119, 8), (-10.9, 119, 8), (-140.3, 119.5, 6)):  # fmt: skip
+        o.append(geo.cylinder("hole", r, -0.08, 0.5, "z", m["void"], (x, y), 9))  # access holes; screws show in the last four
+        if y > 118 and y < 120:
+            o.append(geo.cylinder("bolt", 3.6, -0.3, 0.4, "z", m["steel"], (x + 1, y), 6))
+    for x, y in ((60, 301), (11, 300), (60, 246.7), (11, 246.7), (-74.6, 294.6), (-74.2, 224), (-160.3, 294), (-157.9, 222)):  # rivets; nuts
+        o.append(geo.cylinder("bolt", 4.2, -1.8 if x > 0 else -3.4, 0.2, "z", m["steel"], (x, y), 6))
     return o
 
 
 def plug(m):
-    """Stacking IEEE-488 plug on SOCKET: hood, the receptacle on its back, two thumbscrews, cable out of the lower side.
-    Returns the parts and the point where the cable starts (measuring frame)."""
+    """Stacking IEEE-488 plug on SOCKET: moulded hood, the receptacle on its back, two thumbscrews, cable out of its short end
+    (to the left seen from behind). Returns the parts and the point where the cable starts (measuring frame)."""
     cx, _, cz = SOCKET
     y = ry(cz) + 9.0
 
     def lp(w, h, r, d):
         return geo.xz(geo.rrect(w, h, r, 2, cx, cz), d)
 
-    o = [geo.loft("ieeehood", [lp(33, 11.6, 4, y - 5), lp(33, 11.6, 4, y + 1.6), lp(60, 18, 2.4, y + 1.8), lp(61.6, 19.6, 3, y + 2.8), lp(61.6, 19.6, 3, y + 20), lp(60, 18, 2.6, y + 21)], m["black"])]  # fmt: skip
-    q = kit.round_poly([(cx - 15.2, cz + 7.2), (cx - 17.9, cz - 7.2), (cx + 17.9, cz - 7.2), (cx + 15.2, cz + 7.2)][::-1], 4.6, 3)
-    in_ = kit.round_poly(kit.inset_poly([(cx - 15.2, cz + 7.2), (cx - 17.9, cz - 7.2), (cx + 17.9, cz - 7.2), (cx + 15.2, cz + 7.2)][::-1], 1.8), 3, 3)
-    o.append(geo.loft("shroud", [geo.xz(q, y + 20.5), geo.xz(q, y + 28), geo.xz(in_, y + 28), geo.xz(in_, y + 22)], m["steel"]))
-    o[-1].data.materials.append(m["void"])
-    o[-1].data.polygons[-1].material_index = 1
-    o.append(geo.box("tongue", (27.6, 5.4, 3.6), (cx, y + 24.8, cz - 1.8), m["black"], 0.3, 1))
-    for i in range(12):
-        for s in (-1, 1):
-            o.append(geo.box("contact", (1.2, 5, 0.5), (cx + (i - 5.5) * 2.159, y + 25.1, cz + s * 2.0 - 0.25), m["gold"], 0))
+    o = [geo.loft("ieeehood", [lp(33, 11.6, 4, y - 5), lp(33, 11.6, 4, y + 1.6), lp(60, 18, 2.4, y + 1.8), lp(61.6, 19.6, 3, y + 2.8), lp(61.6, 19.6, 3, y + 20), lp(60, 18, 2.6, y + 21)], m["beige"])]  # fmt: skip
+    o += receptacle(m, cx, cz, y + 20.5, y + 28, m["beige"])
     for s in (-1, 1):
         x = cx + s * 23.5
-        o.append(kit.lathe("thumb", [(2.6, y - 1), (2.6, y + 20), (4.6, y + 20.6), (4.8, y + 21.4), (4.8, y + 31), (4.2, y + 31.6), (2.4, y + 31.6), (2.2, y + 29.4)], x, cz, m["steel"], 14))  # fmt: skip
+        o.append(kit.lathe("thumb", [(2.6, y - 1), (2.6, y + 20), (4.6, y + 20.6), (4.8, y + 21.4), (4.8, y + 31), (4.2, y + 31.6), (2.4, y + 31.6), (2.2, y + 29.4)], x, cz, m["blade"], 14))  # fmt: skip
         o[-1].data.materials.append(m["void"])
         o[-1].data.polygons[-1].material_index = 1
-    c = [[Vector((cx + r * p[0], y + 11.4 + r * p[1], z)) for p in ((_c(i), _s(i)) for i in range(14))] for r, z in
-         ((8.4, cz - 8), (8.2, cz - 14), (7.0, cz - 16), (6.6, cz - 32), (5.4, cz - 33))]  # fmt: skip
-    o.append(geo.loft("ieeeneck", c, m["black"]))
-    return o, (cx, y + 11.4, cz - 30)
+    neck = [[Vector((cx + x, y + 11.4 + r * _c(i), cz + r * _s(i))) for i in range(14)] for x, r in ((29, 8.2), (36, 7.8), (50, 5.9), (51, 5.2))]
+    o.append(geo.loft("ieeeneck", neck, m["beige"]))
+    return o, (cx + 49, y + 11.4, cz)
 
 
 def _c(i, n=14):
@@ -294,6 +306,6 @@ def far(mat):
     def quad(w1, y1, z1, w0, y0, z0):
         return [Vector((-w0, y0, z0)), Vector((w0, y0, z0)), Vector((w1, y1, z1)), Vector((-w1, y1, z1))]
 
-    o = [geo.loft("f", [quad(*T, *FB), quad(*R, *RB)], mat), geo.loft("f", [quad(164, 1.1, 36, 164, 1.1, 0), quad(173.9, PR, 36, 173.9, PR, 0)], mat)]
-    o += [geo.cylinder("f", 13, -13, 1, "z", mat, (x, y), 6) for x in (-134, 134) for y in (45, 300)]
+    o = [geo.loft("f", [quad(*T, *FB), quad(*R, *RB)], mat), geo.loft("f", [quad(164, 1.1, 36, 164, 1.1, 0), quad(176.8, PR + 3, 78, 173.9, PR + 3, 0)], mat)]
+    o += [geo.cylinder("f", 13, -FEET, 1, "z", mat, (x, y), 4) for x, y in FEET_AT]
     return place(o)

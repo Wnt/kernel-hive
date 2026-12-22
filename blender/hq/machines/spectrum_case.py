@@ -66,8 +66,8 @@ def upper_shell(name, mat, inset=0.0):
              s(flat(f + 1.9), top(0) + e * c, 7.8, 0.03), s(flat(f + 2.0), top(2), 7.3, 0.03, 0, SHEET * c)]  # fmt: skip
     q = inset * 0.55
     loops += [s(slant(FOOT - 0.2 + q), top(FOOT - 0.2), 7.3, 0.03, 0, SHEET * c), s(slant(FOOT + q), top(FOOT) + (e if c else 0.05), 7.8, 0.03), s(flat(CREST - 0.5 + q), top(CREST) - 0.6, 7.0, 0.05),
-              s(flat(CREST + 0.6 + q), top(CREST), 6.8, 0.06), s(flat(b - 5.0), top(b - 5.0), 6.6, 0.08)]  # fmt: skip
-    loops += [s(flat(b - v), top(BACK) - h, 6.6, 0.08, i) for i, v, h in ((0.3, 2.8, 0.25), (1.0, 1.1, 1.2), (2.2, 0.2, 2.9), (3.2, 0, 4.2))]
+              s(flat(CREST + 0.6 + q), top(CREST), 6.8, 0.06), s(flat(b - 5.0), top(b - 5.0), 8.1, 0.08)]  # fmt: skip
+    loops += [s(flat(b - v), top(BACK) - h, 8.1, 0.08, i) for i, v, h in ((0.3, 2.8, 0.25), (1.0, 1.1, 1.2), (2.2, 0.2, 2.9), (3.2, 0, 4.2))]
     return geo.loft(name, loops, mat)
 
 

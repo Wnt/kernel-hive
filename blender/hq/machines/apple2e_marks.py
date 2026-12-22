@@ -91,6 +91,9 @@ def poly(d, pts, k, ink, dx=0.0, dy=0.0):
     d.polygon([((x + dx) * k, (y + dy) * k) for x, y in pts], fill=ink)
 
 
+LEAF = ((516, 262), (522, 196), (556, 132), (614, 86), (684, 64), (680, 134), (648, 196), (590, 244))  # pointed at both ends
+
+
 def rainbow(n, stripes=STRIPES):
     """The striped apple on nothing, n pixels square."""
     im = art.Image.new("RGB", (n, n), "#ffffff")
@@ -100,7 +103,12 @@ def rainbow(n, stripes=STRIPES):
         d.rectangle((0, y, n, y1 * n / 1000), fill=col)
         y = y1 * n / 1000
     im = im.convert("RGBA")
-    im.putalpha(apple_art.apple_mask(n))
+    k = 2 * n / 1000
+    m = art.Image.new("L", (2 * n, 2 * n), 0)
+    d = art.ImageDraw.Draw(m)
+    d.polygon([(x * k, y * k) for x, y in apple_art.smooth(apple_art.BODY, (0, 5, 10))], fill=255)
+    d.polygon([(x * k, y * k) for x, y in apple_art.smooth(LEAF, (0, 4))], fill=255)
+    im.putalpha(m.resize((n, n), art.Image.LANCZOS))
     return im
 
 
@@ -108,7 +116,7 @@ def paste_apple(im, x, y, n, ink=None, stripes=STRIPES):
     """Apple whose 1000-unit box starts at pixel x, y; one colour when `ink` is given."""
     n = round(n)
     pic = rainbow(n, stripes) if ink is None else art.Image.new("RGBA", (n, n), ink)
-    im.paste(pic, (round(x), round(y)), apple_art.apple_mask(n))
+    im.paste(pic, (round(x), round(y)), pic if ink is None else apple_art.apple_mask(n))
 
 
 # --- the small "apple computer inc." of the labels ----------------------------

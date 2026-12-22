@@ -197,7 +197,8 @@ def phillips(m, x, z, y, q=5.0):
 # --- 1702 -------------------------------------------------------------------
 
 
-def monitor1702(m, arts):
+def monitor1702(m, arts, signal="rear"):
+    """`signal`: where the SIGNAL SELECT slide on the back stands, "rear" (three-plug leads) or "front" (composite)."""
     oz = 7.0  # everything measured from the lower edge of the base, which stands on feet
     gz = 207 + oz
     parts = []
@@ -223,7 +224,7 @@ def monitor1702(m, arts):
     parts.append(edge)
     parts += chin(m, arts, oz)
     parts += body(m, oz)
-    parts += rear1702(m, arts, oz)
+    parts += rear1702(m, arts, oz, signal)
     parts.append(geo.box("base", (342, 200, 8), (0, 126, oz - 4.5), m["mon"], 1.5, 2))
     parts.append(geo.box("skirt", (290, 134, 38), (0, 300, 4), m["back"], 3, 2))
     for sx in (-1, 1):
@@ -310,7 +311,7 @@ def body(m, oz):
     return p
 
 
-def rear1702(m, arts, oz):
+def rear1702(m, arts, oz, signal="rear"):
     p = []
 
     def lp(w, za, zb, r, y):
@@ -344,7 +345,7 @@ def rear1702(m, arts, oz):
     for px, dz, c in ((x + 1.6, 29, "white"), (x + 18.3, 65, "yellow"), (x - 15.1, 65, "red")):
         p += rca(m, px, zp - dz + oz, y, 1, c, 5.4)
     p.append(geo.box("sel", (11, 0.8, 6), (x, y, zp - 90 + oz), m["void"], 0))
-    p.append(geo.box("selk", (5, 3, 4), (x - 2.4, y + 1, zp - 89 + oz), m["socket"], 0.4, 1))
+    p.append(geo.box("selk", (5, 3, 4), (x + (2.4 if signal == "front" else -2.4), y + 1, zp - 89 + oz), m["socket"], 0.4, 1))
     # vents, every slot counted in "... back.jpg": 4 x 39 on the slope, then rows low on the face
     top = []
     for y0 in (283.5, 299, 315, 333):
