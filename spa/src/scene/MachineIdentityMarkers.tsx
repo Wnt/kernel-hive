@@ -7,7 +7,7 @@ import {
   type MachineModel,
   type ModelKey,
 } from './machines';
-import type { Point3 } from './hallLayout';
+import type { Point3 } from './exhibitVariation';
 import { identityBadgeSurface } from './machineBadge';
 
 const DISPLAY_Z = -0.17;

@@ -2,7 +2,7 @@ import type {
   ExhibitVariation,
   LocalPlacementVariation,
   Point3,
-} from './hallLayout';
+} from './exhibitVariation';
 import {
   MODELS,
   type Assembly,

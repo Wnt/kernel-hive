@@ -8,7 +8,7 @@ import {
   type Group,
   type Material,
 } from 'three';
-import type { ExhibitVariation } from './hallLayout';
+import type { ExhibitVariation } from './exhibitVariation';
 import type { ExhibitIdentity } from './machineIdentity';
 import type { MachineModel } from './machines';
 

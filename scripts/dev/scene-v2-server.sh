@@ -7,9 +7,8 @@ Usage: scene-v2-server.sh start|stop|status <port>
 
 Start, inspect, or stop a task-owned scene-v2 Vite server.
 
-start   Reuse the main checkout's spa/node_modules (or run npm ci), create the
-        credentials.ts placeholder if absent, launch Vite in a new session,
-        write /tmp/scene-v2-server-<port>.{pid,log}, and wait for HTTP health.
+start   Reuse the main checkout's spa/node_modules (or run npm ci), launch Vite
+        in a new session, write /tmp/scene-v2-server-<port>.{pid,log}, and wait for HTTP health.
 stop    Stop only the process group recorded in that port's pidfile, then scan
         /proc cmdlines for an orphan from this checkout.
 status  Report pidfile/process/HTTP state.
@@ -135,11 +134,6 @@ case $action in
         echo "scene-v2-server: main checkout has no node_modules; running npm ci"
         npm --prefix "$spa" ci
       fi
-    fi
-    credentials=$spa/src/data/credentials.ts
-    if [[ ! -e $credentials ]]; then
-      cp "$spa/src/data/credentials.example.ts" "$credentials"
-      echo "scene-v2-server: created placeholder credentials.ts"
     fi
     (
       cd "$spa"

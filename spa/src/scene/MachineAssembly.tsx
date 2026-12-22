@@ -4,7 +4,7 @@ import type {
   ExhibitVariation,
   LocalPlacementVariation,
   Point3,
-} from './hallLayout';
+} from './exhibitVariation';
 import NormalizedModel from './NormalizedModel';
 import {
   MODELS,
