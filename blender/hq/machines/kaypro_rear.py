@@ -103,10 +103,11 @@ def printer(m, arts):
 def switch(m):
     """Power rocker standing in the ON position: upper half pressed in."""
     x, z, y = X(55), Z(516), FACE
-    fr = [(27.6, 30.6, 1.2, y - 0.2), (27.6, 30.6, 1.2, y + 1.4), (26.6, 29.6, 1.0, y + 2.0), (21.4, 23.4, 0.6, y + 2.0), (21.4, 23.4, 0.6, y - 3)]
+    fr = [(27.6, 30.6, 1.2, y - 0.2), (27.6, 30.6, 1.2, y + 1.4), (26.6, 29.6, 1.0, y + 2.0), (21.6, 19.4, 0.6, y + 2.0), (21.6, 19.4, 0.6, y - 3)]
     p = [geo.loft("swframe", [geo.xz(geo.rrect(w, h, r, 2, x, z), yy) for w, h, r, yy in fr], m["knob"], False, True)]
-    prof = [(y - 3, z - 11.4), (y + 5.4, z - 11.0), (y + 5.6, z - 9.6), (y + 1.2, z + 0.5), (y + 0.4, z + 11.2), (y - 3, z + 11.4)]
-    p.append(geo.prism("rocker", prof, "x", x - 10.4, x + 10.4, m["black"], 0.5, 2))
+    # the lower half stands out as a blunt wedge with a ridge across, the upper half is flat between two lips
+    prof = [(y - 3, z - 9.4), (y + 2.2, z - 9.3), (y + 5.8, z - 4.8), (y + 3.4, z - 0.4), (y + 1.9, z), (y + 0.7, z + 7.2), (y + 1.7, z + 7.8), (y + 1.7, z + 9.2), (y - 3, z + 9.4)]
+    p.append(geo.prism("rocker", prof, "x", x - 10.4, x + 10.4, m["black"]))
     return p
 
 
@@ -165,7 +166,12 @@ def handle(m):
         ln = math.hypot(1, dy)
         x, y = x0 + (x1 - x0) * t, FACE + 6.0 + 20.0 * math.sin(math.pi * t)
         loops.append([geo.Vector((x - dy / ln * d, y + d / ln, z + v)) for v, d in prof])
-    return [*out, geo.loft("strap", loops, m["strap"])]
+    strap = geo.loft("strap", loops, m["strap"])
+    strap.data.materials.append(m["sheet"])  # its edges are dull and darker than the ribs
+    for p in strap.data.polygons:
+        if abs(p.normal.z) > 0.9 and abs(p.center.z - z) > hh - 0.2:
+            p.material_index = 1
+    return [*out, strap]
 
 
 def pegs(m):

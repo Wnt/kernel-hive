@@ -39,7 +39,7 @@ def hood(m, arts):
     ring = outline(W / 2, H, 2.6) + outline(W / 2 - T, H - T, 1.4)[::-1]
     ob = geo.loft("hood", [[geo.Vector((x, 0, z)) for x, z in ring], [geo.Vector((x, -front_edge(z), z)) for x, z in ring]], m["case"])
     cuts = [geo.prism("s", at(slot(4.9, 25.2), -y, 184.2), "x", -W / 2 - 5, W / 2 + 5, None) for y in SLOTS]
-    geo.cut(ob, cuts, m["case"])
+    geo.cut(ob, cuts, m["strap"])  # the edges of the slots lie in the shade of the case
     out = [ob]
     for s, name in ((-1, "side_l"), (1, "side_r")):
         c = (s * (W / 2 + 0.1), -SIDE[0] / 2, SIDE[1] / 2)
@@ -94,7 +94,7 @@ def floor(m):
     out.append(geo.box("lip", (w, T, 11.4), (0, PANEL - 1.0, 0.5), m["case"], 0.3, 1))
     out.append(geo.box("lip", (w, 1.4, 3.0), (0, -331.0, 0.4), m["case"], 0.5, 1))
     for s in (-1, 1):
-        out.append(geo.box("flange", (T, 326.0, 12.0), (s * (w / 2 - T / 2), -166.0, 0.5), m["case"], 0))
+        out.append(geo.box("flange", (T, 311.0, 12.0), (s * (w / 2 - T / 2), -158.5, 0.5), m["case"], 0))
         for y in (20.0, 296.0):
             out.append(kk.foot(m, s * 203.0, -y, 13.0, 9.4, 0.5))
     for x, y in ((-204, 42), (-89, 57), (-196, 165), (-213, 215.5), (-95.2, 214), (6.4, 220), (204, 42), (196, 165)):
@@ -164,7 +164,7 @@ def bezel(m):
              lip(187.4, 139.4, 9.0, -4.0), lip(185.0, 137.0, 8.0, -2.6), lip(184.6, 136.6, 8.0, 1.0)]  # fmt: skip
     # the tube behind it, as far as the bay leaves room: closes the view from behind
     back = [lip(197.0, 149.0, 9.0, 0.9), geo.xz(barrel(196.0, 148.0, 9.0, 3.4, x, z), PANEL + 27.0), geo.xz(barrel(176.0, 128.0, 12.0, 3.4, x, z), PANEL + 29.0)]
-    return [geo.loft("bezel", loops, m["panel"], False, False), geo.loft("tubeback", back, m["tubeback"])]
+    return [geo.loft("bezel", loops, m["ramp"], False, False), geo.loft("tubeback", back, m["tubeback"])]
 
 
 def tube(m):
@@ -181,8 +181,8 @@ def drive(m, lit):
     ob = geo.box("drive", (w, 14.0, h), (0, 7.0, -h / 2), m["panel"], 0.8, 2)
     rim = geo.box("slotrim", (w - 1.2, 3.0, 14.4), (0, 0.4, -1.2), m["panel"], 0.9, 2)
     x0, x1 = -20.0, 20.0
-    # opening for the fingers: a ramp up from the face to the slot, then the dark throat behind the door
-    way = [(-9, -24.6), (0, -24.6), (17.5, 0.0), (22, 0.0), (22, 37.6), (-9, 37.6)]
+    # opening for the fingers: a ramp from the face back to the level of the slot, 35 % of the front high, then the dark throat behind the door
+    way = [(-9, -24.6), (0, -24.6), (12.0, 5.6), (22, 5.6), (22, 37.6), (-9, 37.6)]
     geo.cut(ob, [geo.prism("s", way, "x", x0, x1, None)], m["ramp"])
     geo.cut(rim, [geo.prism("s", way, "x", x0, x1, None)], m["panel"])
     for a, b in ((-69.0, x0 - 1.5), (x1 + 1.5, 69.0)):  # disk slot either side, with bevelled lips
@@ -207,10 +207,13 @@ def drives(m):
     return out
 
 
+SILL = 8.4  # floor of the mouth in the far version, clear below the drives and the panel
+
+
 def far(mat):
     e0, e1 = front_edge(0), front_edge(H)
     body = geo.prism("f", [(0, 0), (-e0, 0), (-e1, H), (0, H)], "x", -W / 2, W / 2, mat)
-    mouth = geo.prism("s", [(-400, 10), (PANEL, 10), (PANEL, H - 1.5), (-400, H - 1.5)], "x", -W / 2 + 1.5, W / 2 - 1.5, None)
+    mouth = geo.prism("s", [(-400, SILL), (PANEL, SILL), (PANEL, H - 1.5), (-400, H - 1.5)], "x", -W / 2 + 1.5, W / 2 - 1.5, None)
     geo.cut(body, [mouth], mat)
     # a well behind the glass, so that the tube is not buried in the block
     geo.cut(body, [geo.box("s", (206, 60, 160), (-102.2, PANEL, 20), None, 0)], mat)
@@ -232,11 +235,12 @@ def far_paint(m):
     out = []
     for z in (139.4, 53.4):
         x, w, h = 143.5, 74.6, 42.8
-        out.append(quad("p_front", x - w, x + w, z - h, z + h, -0.3))
-        out += [quad("p_dark", x - w - 1, x + w + 1, z + s * h - 0.9, z + s * h + 0.9) for s in (-1, 1)]
-        out += [quad("p_dark", x + s * w - 0.9, x + s * w + 0.9, z - h, z + h) for s in (-1, 1)]
+        low = max(z - h, 12.4)  # clear of the lip, which the lower drive stands behind
+        out.append(quad("p_front", x - w, x + w, low, z + h, -0.3))
+        out += [quad("p_dark", x - w - 1, x + w + 1, q - 0.9, q + 0.9) for q in (z - h, z + h) if q > low - 1]
+        out += [quad("p_dark", x + s * w - 0.9, x + s * w + 0.9, low, z + h) for s in (-1, 1)]
         out += [quad("p_dark", a, b, z + 3.2, z + 9.0) for a, b in ((x - 70, x - 21), (x + 21, x + 70))]
-        out += [quad("p_dark", x - 20, x + 20, z, z + 38), quad("p_ramp", x - 20, x + 20, z - 24.6, z), quad("p_door", x - 19, x + 19, z + 33, z + 37, 0.2)]
+        out += [quad("p_dark", x - 20, x + 20, z + 5.6, z + 38), quad("p_ramp", x - 20, x + 20, z - 24.6, z + 5.6), quad("p_door", x - 19, x + 19, z + 33, z + 37, 0.2)]
     for x, z, w in ((36.8, 139.0, 13.0), (36.4, 89.3, 11.6), (36.2, 52.5, 13.0)):
         out += [quad("p_sheet", x - 8.5, x + 8.5, z - 2.6, z + 2.6), quad("p_print", x - w / 2, x + w / 2, z - 0.55, z + 0.55, 0.2)]
     return out

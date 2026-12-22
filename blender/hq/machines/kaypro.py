@@ -48,11 +48,12 @@ def spot(x, y, z):
 def materials(a):
     g = {"grain": a}
     m = {
+        "smooth": pl.material("smooth", "#1d1e20", 0.4),
         "case": pl.material("case", "#a2a6a6", 0.6, normal=0.55, **g),
         "blue": pl.material("blue", "#1e66a4", 0.5, normal=0.3, **g),
-        "panel": pl.material("panel", "#17181a", 0.62, normal=0.8, **g),
-        "sheet": pl.material("sheet", "#1c1d20", 0.8),
-        "ramp": pl.material("ramp", "#26272a", 0.62, normal=0.8, **g),
+        "panel": pl.material("panel", "#202124", 0.62, normal=0.8, **g),
+        "sheet": pl.material("sheet", "#292a2c", 0.8),
+        "ramp": pl.material("ramp", "#2d2e31", 0.62, normal=0.8, **g),
         "tubeback": pl.material("tubeback", "#141517", 0.8),
         "latch": pl.material("latch", "#1d1e20", 0.55, normal=0.5, **g),
         "alu": pl.material("alu", "#dddbd4", 0.38, 0.7, grain=f"{a}/brush", normal=0.25, speck=f"{a}/kay_brush.png"),
@@ -65,14 +66,15 @@ def materials(a):
         "tube": pl.material("tube", "#2b352d", 0.12),
     }
     m["void"] = pl.material("void", "#030303", 1.0)
-    for n, v in (("void", 0.0), ("panel", 0.14), ("sheet", 0.1), ("tubeback", 0.1)):  # black depth and dull black paint: hardly a reflection
+    for n, v in (("void", 0.0), ("panel", 0.14), ("ramp", 0.14), ("sheet", 0.1), ("tubeback", 0.1)):  # black depth and dull black paint: hardly a reflection
         m[n].node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = v
     # the grain texture overrides the roughness value: the drive fronts and the bezel are duller than it gives
-    nt = m["panel"].node_tree
-    socket = nt.nodes["Principled BSDF"].inputs["Roughness"]
-    for link in list(socket.links):
-        nt.links.remove(link)
-    socket.default_value = 0.72
+    for n in ("panel", "ramp"):
+        nt = m[n].node_tree
+        socket = nt.nodes["Principled BSDF"].inputs["Roughness"]
+        for link in list(socket.links):
+            nt.links.remove(link)
+        socket.default_value = 0.72
     for n, c in kaypro_art.SWATCH.items():
         m[n] = pl.material(n, c, 0.5)
     return m
@@ -126,6 +128,27 @@ def far_cords(m, mat):
     return low, high
 
 
+def dim_metal(k):
+    """The far bake makes plain paint of the brushed plate; k times its colour looks as light as the metal does."""
+    import bpy
+
+    for m in bpy.data.materials:
+        if m.name.split(".")[-1] not in ("alu", "edge") or not m.use_nodes:
+            continue
+        nt = m.node_tree
+        base = nt.nodes["Principled BSDF"].inputs["Base Color"]
+        if not base.links:
+            base.default_value = (*(q * k for q in base.default_value[:3]), 1)
+            continue
+        mix = nt.nodes.new("ShaderNodeMix")
+        mix.data_type, mix.blend_type = "RGBA", "MULTIPLY"
+        mix.inputs["Factor"].default_value = 1
+        src = base.links[0].from_socket
+        nt.links.new(src, mix.inputs["A"])
+        mix.inputs["B"].default_value = (k, k, k, 1)
+        nt.links.new(mix.outputs["Result"], base)
+
+
 def plain_mouth(far):
     """Floor and walls of the hood's mouth: the bake looks at them from inside the bezel and finds black, so they take the
     paint of the middle of the hood's top."""
@@ -141,7 +164,7 @@ def plain_mouth(far):
     wall, h = kaypro_case.W / 2 - 1.5, kaypro_case.H
     for p in me.polygons:
         at = [case(me.vertices[i]) for i in p.vertices]
-        if all(y < kaypro_case.PANEL + 1 for _, y, _ in at) and (all(abs(x - wall) < 0.1 for x, _, _ in at) or all(abs(z - 10) < 0.1 for _, _, z in at)):
+        if all(y < kaypro_case.PANEL + 1 for _, y, _ in at) and (all(abs(x - wall) < 0.1 for x, _, _ in at) or all(abs(z - kaypro_case.SILL) < 0.1 for _, _, z in at)):
             for i in p.loop_indices:
                 lay[i].uv = tone
 
@@ -155,8 +178,8 @@ def far_bake(high):
     ob.data = geo.join(high, "far_high").data
     plain = pl.bake_far
 
-    def bake(highs, far, art_dir):
-        far = plain(highs, far, art_dir, 2048)
+    def bake(highs, far, art_dir, size=1024):
+        far = plain(highs, far, art_dir, size)
         plain_mouth(far)
         nt = far.data.materials[0].node_tree
         nt.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.07
@@ -172,25 +195,6 @@ def far_bake(high):
     pl.bake_far = bake
 
 
-def even_underside():
-    """The tipped case has its underside from 11 to 70 mm above the desk, and the pipeline lights without the desk only what
-    lies under 25: the whole scene goes down for that bake, so that the sheet is lit as one."""
-    import bpy
-
-    plain = pl._bake_underside
-
-    def bake(ob, floor):
-        down = [o for o in bpy.context.scene.objects if o is not floor] if ob.name == "system" else []
-        for d in (-48.0, 48.0):
-            for o in down:
-                o.location.z += d
-            bpy.context.view_layer.update()
-            if d < 0:
-                plain(ob, floor)
-
-    pl._bake_underside = bake
-
-
 def bay(y0, y1):
     """Upright box between two depths of the case, clear of its floor and top."""
     lo = SOLE - y0 * SIN / COS + 16.0
@@ -200,7 +204,6 @@ def bay(y0, y1):
 
 def build(a, arts):
     m = materials(a)
-    even_underside()
     hood = kaypro_case.hood(m, arts)
     body = kaypro_case.floor(m) + kaypro_case.front(m, arts) + kaypro_case.drives(m) + kaypro_rear.rear(m, arts)
     glass, edge = kaypro_case.tube(m)
@@ -216,10 +219,11 @@ def build(a, arts):
 
     def far():
         k = m["case"]
-        for n, c in (("dark", "#020202"), ("ramp", "#48494d"), ("door", "#2b2c2f"), ("front", "#222326"), ("sheet", "#141517"), ("print", "#5c5c59"), ("cable", "#1d1e20"), ("grey", "#9a9d9f")):
+        for n, c in (("dark", "#020202"), ("ramp", "#38393b"), ("door", "#2f3033"), ("front", "#28292b"), ("sheet", "#292a2c"), ("print", "#5c5c59"), ("cable", "#1d1e20"), ("grey", "#9a9d9f")):
             m["p_" + n] = pl.material("p_" + n, c)
         low, high = far_cords(m, k)
         far_bake(high)
+        dim_metal(0.78)
         return low + tip(kaypro_case.far(k) + kaypro_rear.far(k)) + [geo.move(o, (0, TRAY, 0)) for o in kaypro_keys.far(k)]
 
     f, t = kaypro_keys.FOOT, TRAY
@@ -234,6 +238,9 @@ def build(a, arts):
         "glass": glass,
         "ground": paint(m["case"]),
         "far": far,
+        "far_size": 2048,
+        "far_cables": True,
+        "under": 75,  # the tipped case has its underside from 11 to 70 mm above the desk
         "noao": ("cables",),
         "ao_size": {"system": (2048, 2048), "keyboard": (2048, 1024)},
         "planar": {"keyboard": ("key",)},
