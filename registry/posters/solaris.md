@@ -1,6 +1,6 @@
 ---
 title: Solaris CDE
-subtitle: 1994 · SunOS / System V Unix
+subtitle: 2005 · SunOS / System V Unix
 hero: /posters/solaris/desktop.webp
 images:
   - src: /posters/solaris/desktop.webp
@@ -21,7 +21,11 @@ Its dense panels, small icons, and extensive configuration reflect expensive hig
 
 ## What you're looking at
 
-The CDE session is selected in place of Solaris 10’s newer Java Desktop System. Solaris 10 dates from 2005, and it is the last Solaris that Sun Microsystems itself shipped — Oracle bought the company in 2010 — yet it preserves the mature CDE implementation and System V lineage.
+This is Solaris 10, deliberately set up to run CDE. It was not the desktop Sun was steering people towards. Solaris 10 carried two: CDE, and the newer GNOME-based Java Desktop System. From the 11/06 update onwards, anyone logging in for the first time got the Java Desktop System by default instead of CDE. The museum overrides that default because CDE is the desktop this exhibit is about.
+
+Solaris 10 dates from 2005, and it is the last Solaris that Sun Microsystems itself shipped — Oracle bought the company in 2010 — yet it preserves the mature CDE implementation and System V lineage. The copy running here is the final update, 1/13, which carries Oracle’s name.
+
+The machine chosen to represent it is the **Sun Ultra 20**, an AMD Opteron workstation Sun announced in June 2005 with Solaris 10 preinstalled. It stands for the period and the processor family, not for the exact hardware underneath: the station emulates a generic x86 PC, not an Ultra 20 and not a SPARC. For Sun’s own processor, visit the SunOS 4.1.4 station, which emulates a SPARCstation 5.
 
 ## Legacy
 

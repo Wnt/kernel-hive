@@ -279,8 +279,10 @@ fn advance_deadline(
 /// `abs()` would panic/wrap). An odd trailing byte cannot occur on tick-sized
 /// reads and would be ignored.
 fn peak_abs_s16le(buf: &[u8]) -> u16 {
-    buf.chunks_exact(2)
-        .map(|c| i16::from_le_bytes([c[0], c[1]]).unsigned_abs())
+    buf.as_chunks::<2>()
+        .0
+        .iter()
+        .map(|&c| i16::from_le_bytes(c).unsigned_abs())
         .max()
         .unwrap_or(0)
 }
@@ -436,12 +438,12 @@ fn append_converted(pending: &mut Vec<i16>, data: &[u8], f: Fmt) {
     // 1. decode to f32 per-sample interleaved at source rate
     let mut src: Vec<f32> = Vec::new();
     if f.is_float && f.bits == 32 {
-        for c in data.chunks_exact(4) {
-            src.push(f32::from_le_bytes([c[0], c[1], c[2], c[3]]));
+        for &c in data.as_chunks::<4>().0 {
+            src.push(f32::from_le_bytes(c));
         }
     } else if f.bits == 16 {
-        for c in data.chunks_exact(2) {
-            let v = i16::from_le_bytes([c[0], c[1]]);
+        for &c in data.as_chunks::<2>().0 {
+            let v = i16::from_le_bytes(c);
             src.push(v as f32 / 32768.0);
         }
     } else if f.bits == 8 {
@@ -454,8 +456,8 @@ fn append_converted(pending: &mut Vec<i16>, data: &[u8], f: Fmt) {
             src.push(v / 128.0);
         }
     } else if f.bits == 32 {
-        for c in data.chunks_exact(4) {
-            let v = i32::from_le_bytes([c[0], c[1], c[2], c[3]]);
+        for &c in data.as_chunks::<4>().0 {
+            let v = i32::from_le_bytes(c);
             src.push(v as f32 / 2_147_483_648.0);
         }
     } else {

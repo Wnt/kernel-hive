@@ -49,7 +49,7 @@ EDITION_NAME="${EDITION_NAME:-Windows 11 Pro}"
 VIRTIO_URL="https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/stable-virtio/virtio-win.iso"
 
 ssh_h() { ssh -i "$SSH_KEY" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "root@${PVE_HOST}" "$@"; }
-# shellcheck disable=SC2317 # kept as a documented manual/interactive helper alongside ssh_h; not currently called by this script
+# shellcheck disable=SC2317,SC2329 # kept as a documented manual/interactive helper alongside ssh_h; not currently called by this script
 scp_h() { scp -i "$SSH_KEY" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$1" "root@${PVE_HOST}:$2"; }
 
 echo "==> Target: PVE ${PVE_HOST}  VMID ${VMID} (${VMNAME})  storage=${STORAGE}"

@@ -424,9 +424,7 @@ Period advertising, referenced by outbound link only (not redistributed here):
 
 | Image | Author | License | Source |
 |---|---|---|---|
-| `01-sun-sparcstation-5.webp` | NapoliRoma | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) ⚖️ | [Commons](https://commons.wikimedia.org/wiki/File:Sun_SPARCstation_5.JPG) |
-| `02-sparcstation-51332334771.webp` | Steve Elliott from UK | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) ⚖️ | [Commons](https://commons.wikimedia.org/wiki/File:SPARCStation_(51332334771).jpg) |
-| `03-sun-sparcstation-ipx-prototype.webp` | NapoliRoma | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) ⚖️ | [Commons](https://commons.wikimedia.org/wiki/File:Sun_SPARCstation_IPX_prototype.JPG) |
+| `01-sun-ultra-20-workstation-2005.webp` | Flickr user Jiri Brozovsky | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | [Commons](https://commons.wikimedia.org/wiki/File:Sun_Ultra_20_Workstation_(2005).jpeg) |
 
 ## star
 
