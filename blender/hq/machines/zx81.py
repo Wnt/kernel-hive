@@ -12,8 +12,7 @@ The sockets, the board's edge and the side print stay with the lower half. The r
 that for the memory board bay "ram".
 """
 
-import functools
-
+import geo
 import pipeline as pl
 from commodore import swatch
 from machines import paint, place
@@ -23,6 +22,11 @@ from machines import zx81_art as prints
 from machines import zx81_case as case
 from machines import zx81_ports as ports
 from machines import zx81_ram as ram
+
+try:
+    import bpy
+except ImportError:
+    bpy = None
 
 AT_PC, AT_TV, AT_PSU = (0, -305, 1.2), (0, -48, 0), (-292, 0, 0)
 AT_RAM = tuple(a + b for a, b in zip(AT_PC, ram.AT, strict=True))
@@ -35,7 +39,7 @@ def art(a):
 def materials(a):
     decals = f"{a}/zx81_decals.png"
     return {n: pl.material(n, c, 0.55) for n, c in prints.SWATCH.items()} | tv.materials(a, decals) | {
-        "case": pl.material("case", "#1d1d1f", 0.55, normal=0.13, grain=a),
+        "case": pl.material("case", "#1d1d1f", 0.55, normal=0.13, grain=f"{a}/fine"),
         "film": pl.material("film", "#ffffff", 0.4, tex=f"{a}/zx81_film.png"),
         "decal": pl.material("decal", "#ffffff", 0.5, tex=decals, blend=True),
         "plate": pl.material("plate", "#ffffff", 0.5, tex=decals),
@@ -59,7 +63,12 @@ def build(a, arts):
         swatch(g, arts["swatch"], m["plate"])
 
     def far():
-        pl.bake_far = functools.partial(pl.bake_far, size=2048)  # so that FIDELITY and the legends stay legible
+        line = case.seam_line(m)
+        place([line], AT_PC)
+        system = bpy.data.objects["system"]
+        line.parent = system.parent
+        bpy.context.view_layer.update()
+        geo.join([system, line], "system")
         return [*place(case.far_box(m), AT_PC), *place(ram.far_box(m), AT_RAM), *place(tv.far(m), AT_TV), *place(ports.far_psu(m), AT_PSU)]
 
     x, y, z = AT_PC
@@ -69,8 +78,9 @@ def build(a, arts):
         "glass": glass,
         "ground": paint(m["case"]),
         "far": far,
+        "far_size": 2048,  # so that FIDELITY and the legends stay legible
         "noao": ("cables",),
-        "ao_size": {"system": (2048, 2048), "ram": (1024, 1024), "monitor": (1024, 1024), "psu": (512, 512)},
+        "ao_size": {"system": (2048, 2048), "ram": (1024, 1024), "monitor": (1024, 1024), "psu": (1024, 1024)},
         "panels": {
             "panel_ramback": {"of": "ram", "parts": back, "pivot": (rx, ry + 20, rz + 38), "move": (0, 0, 95), "order": 1},
             "panel_top": {"of": "system", "parts": top, "pivot": (x, y + 87, z + 16), "move": (0, 0, 90), "order": 2},

@@ -43,9 +43,9 @@ def front(m, arts):
     ob = shell("ramfront", 0, PART - 0.06, 0, m["case"])
     geo.cut(ob, [shell("t", 0, PART, 0, None, WALL)], m["case"])
     geo.cut(ob, [geo.box("t", (14, 9.8, FOOT + 2), (-W / 2 + 4.3, 0, -2), None, 0)], m["case"])  # notch beside the connector
-    geo.cut(ob, [geo.box("t", (W / 2 + 40, 9.8, FOOT - 2.2), (W / 2 + 13.3, 0, 2.2), None, 0)], m["case"])  # the connector's room
+    geo.cut(ob, [geo.box("t", (23.3, 9.8, FOOT - 2.2), (24.0, 0, 2.2), None, 0)], m["case"])  # the connector's room; the side wall stays closed
     p = [ob, geo.box("ramskirt", (W - 1.0, 2.0, FOOT + 2.0), (0, 5.9, 0.3), m["case"], 0)]
-    p.append(geo.box("ramlip", (64.2, 6.4, 2.2), (5.2, -1.2, 0), m["case"], 0.5, 2))
+    p.append(geo.box("ramlip", (62.0, 6.4, 2.45), (4.0, -1.2, 0), m["case"], 0.5, 2))
     # connector: a block with one long mouth, 23 ways above and below, the key at the third
     x0, y0, z0 = CX - 30.15, -15.7, 2.4
     b = geo.box("edgeblock", (60.3, 19.7, 10.0), (CX, y0 + 9.85, z0), m["black"], 0.3, 1)
@@ -81,9 +81,9 @@ def rear(m, arts):
         p += pin(m, x, 71.6, D - 0.0, 1)
     w, h = prints.RAMBACK
     p.append(geo.decal("d_ramback", w, h, (0, D + 0.05, 5.5 + h / 2), (-1, 0, 0), (0, 0, 1), m["decal"], arts["ramback"][0]))
-    for x in (-28.8, 28.8):  # the ribs run to a point
-        f = [(x + a, y, z) for a, y, z in ((-0.8, 13.1, 0.3), (0.8, 13.1, 0.3), (0.8, 21, 0.3), (0.05, 26, 0.3), (-0.05, 26, 0.3), (-0.8, 21, 0.3))]
-        p.append(geo.hull("ramrib", [(a, b, -2.0 if b < 25 else -0.4) for a, b, _ in f], f, m["case"]))
+    for x in (-28.8, 28.8):  # the ribs end bluntly, a little sloped
+        f = [(x + a, y, 0.3) for a, y in ((-0.8, 13.1), (0.8, 13.1), (0.8, 25.2), (0.35, 26), (-0.35, 26), (-0.8, 25.2))]
+        p.append(geo.hull("ramrib", [(a, b if b < 20 else b - 1.0, -2.0) for a, b, _ in f], f, m["case"]))
     lip = [geo.xz(geo.rrect(W - 2 * i, H - 2 * i, 1, 2, 0, H / 2), y) for i, y in ((WALL + 0.1, PART + 3), (WALL + 0.1, PART - 1.6), (WALL + 1, PART - 1.6), (WALL + 1, PART + 3))]
     p.append(geo.loft("ramliner", lip, m["case"], closed=True))
     return p

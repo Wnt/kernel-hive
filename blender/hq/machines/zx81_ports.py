@@ -30,9 +30,8 @@ def jack(m, y):
     """3.5 mm socket: a black block with a ring round its mouth."""
     b = geo.loft("jack", [circle(r, y, 20) for r, y in ((2.6, 0), (4.0, 0), (4.0, -1.0), (3.4, -1.1), (3.4, -1.9), (4.0, -2.0), (4.0, -3.0), (3.4, -3.1), (3.4, -3.9), (4.0, -4.0), (4.0, -6.0))], m["soft"])
     geo.cut(b, [geo.cylinder("t", 1.85, -4, 2, "y", None, (0, 0), 18)], m["void"])
-    p = [b, geo.loft("collar", [circle(2.95, 0), circle(2.95, 0.9), circle(2.7, 1.1), circle(1.9, 1.1), circle(1.85, -0.6)], m["black"], False, False)]
+    p = [b, geo.loft("collar", [circle(2.95, 0), circle(2.95, 0.9), circle(2.7, 1.1), circle(1.9, 1.1), circle(1.85, -0.6)], m["ring"], False, False)]
     p.append(geo.box("jackbody", (10.5, 7.0, 11.0), (0, -9.4, -6.4), m["soft"], 0.3, 1))
-    p.append(geo.box("spring", (1.3, 0.5, 0.6), (0.9, -2.2, -1.2), m["nickel"], 0))
     return turned(p, (FACE_X, y, case.JACK_Z))
 
 
@@ -58,7 +57,7 @@ def rear(m):
     p.append(geo.box("fill_shade", (66, 0.4, 15), (42, 154.2, 3.8), m["void"], 0))
     for i in range(23):
         if i != 2:
-            p += [geo.box("way", (1.5, 6.5, 0.04), (13.6 + i * 2.54, 162.5, q), m["gold"], 0) for q in (z - 0.04, z + 1.55)]
+            p += [geo.box("way", (1.5, 6.5, 0.04), (13.6 + i * 2.54, 162.5, q), m["tin"], 0) for q in (z - 0.04, z + 1.55)]
     return p
 
 
@@ -72,8 +71,8 @@ def phono_plug(m):
     geo.cut(skirt, [geo.box("t", (1.0, 7.0, 12), (0, -4.5, -6), None, 0)], m["nickel"])
     geo.cut(skirt, [geo.box("t", (12, 7.0, 1.0), (0, -4.5, -0.5), None, 0)], m["nickel"])
     p = [skirt, geo.cylinder("flange", 4.9, 2.4, 3.4, "y", m["nickel"], (0, 0), 18)]
-    p.append(geo.loft("grip", [circle(r, y, 16) for r, y in ((4.9, 3.4), (5.3, 3.9), (5.3, 19), (4.6, 19.8), (3.4, 20.2), (2.4, PHONO_END))], m["lead"]))
-    return p + [geo.cylinder("rib", 5.7, 5.4 + i * 2.7, 6.7 + i * 2.7, "y", m["lead"], (0, 0), 16) for i in range(5)]
+    p.append(geo.loft("grip", [circle(r, y, 16) for r, y in ((4.9, 3.4), (5.3, 3.9), (5.3, 17.5), (4.7, 19.4), (3.0, 20.0), (2.4, PHONO_END))], m["lead"]))
+    return p + [geo.cylinder("rib", 4.1 - i * 0.22, 20.8 + i * 2.5, 22.2 + i * 2.5, "y", m["lead"], (0, 0), 14) for i in range(4)]
 
 
 def jack_plug(m):
@@ -90,27 +89,29 @@ TW, TD = 59.5, 84.5  # its top
 PSU_DC, PSU_AC = (PW / 2 - 1.2, -PD / 2 + 14.0, 10.0), (-3.5, PD / 2 - 1.2, 14.0)
 
 
+PSU_RISE = 0.1
+
+
 def psu_top(y):
-    """Flat, then rising to the marked end."""
-    t = min(max((y - 12.0) / 12.0, 0), 1)
-    return 44.2 + 2.5 * t * t * (3 - 2 * t) + 0.02 * max(y - 25, 0)
+    """Flat, then one soft bend and a straight rise to the marked end."""
+    d, w = y - 17.0, 6.0
+    return 44.2 + PSU_RISE * (max(d, 0) if abs(d) >= w else (d + w) ** 2 / (4 * w))
 
 
 def supply(m, arts):
     """UK 700; the end with the mark is the rear (+y), the 9 V lead leaves on the right near the front."""
-    r = 2.6
-    sec = lambda yt, drop, yl, i=0.0: case.section(yt, psu_top(yt) - drop, yl, 3.0, 3.0, None, PW / 2 - i, (PW - TW) / 2, PW / 2 - 3)  # noqa: E731
     a, b = TD / 2, PD / 2
-    ends = [(i, v) for i, v in reversed(geo.edge_arc(r, 3))]
-    loops = [sec(-a + v, i, -b + v * 0.35, max(0.9 - v * 0.6, 0)) for i, v in ((r - i, r - v) for i, v in ends)][::1]
-    loops += [sec(y, 0, y * b / a) for y in (11, 14, 16, 18, 20, 22, 25)]
-    loops += [sec(a - v, i, b - v * 0.35, max(0.9 - v * 0.6, 0)) for i, v in reversed([(r - i, r - v) for i, v in ends])]
+    sec = lambda yt, yl, arc=None: case.section(yt, psu_top(yt), yl, 3.0, 2.0, None, PW / 2, (PW - TW) / 2, PW / 2 - 3, arc=arc)  # noqa: E731
+    ends = case.rounded_end(2.5, 2.0)
+    loops = [sec(v - a, v - b, arc) for v, arc in ends]
+    loops += [sec(y, y * b / a) for y in (11, 13, 15, 17, 19, 21, 23)]
+    loops += [sec(a - v, b - v, arc) for v, arc in reversed(ends)]
     body = geo.loft("psu", loops, m["case"])
     geo.shade(body, math.radians(40))
-    p = [body, geo.box("psubase", (PW - 2.4, PD - 2.4, 2.6), (0, 0, 0.6), m["case"], 0.6, 2)]
+    p = [case.soften(body), geo.box("psubase", (PW - 2.4, PD - 2.4, 2.6), (0, 0, 0.6), m["case"], 0.6, 2)]
     ox, oy = -30.0, -TD / 2  # corner the marks were measured from
     on = lambda y: psu_top(y) + 0.18  # noqa: E731
-    p.append(case.rim_line(m, arts, 48.6, (ox + 4.5, oy + 74.3, psu_top(oy + 74.3) + 0.06), (0, 1, 0.02)))
+    p.append(case.rim_line(m, arts, 48.6, (ox + 4.5, oy + 74.3, psu_top(oy + 74.3) + 0.06), (0, 1, PSU_RISE)))
     p.append(case.raised("psusinclair", arts["sinclair_psu"], (ox + 4.5, oy + 74.3, on), 0.6, m["case"], m["case"]))
     p.append(case.raised("psutext", arts["psutext"], (ox + 5.2, oy + 67.4, on), 0.5, m["red"], m["red"], 0.05))
     for i in range(12):  # slots in the end wall
@@ -148,13 +149,16 @@ def flow(pts, per=5):
 
 
 def twin_lead(m, pts):
-    """Flat 9 V lead: a black core and one with a white stripe."""
+    """Flat 9 V lead: two black cores, a narrow white stripe along one of them."""
     p = flow(pts)
-    off = []
+    off, line = [], []
     for i in range(len(p)):
-        d = p[min(i + 1, len(p) - 1)] - p[max(i - 1, 0)]
-        off.append(Vector((-d.y, d.x, 0)).normalized() * 0.95)
-    return [geo.tube("twin", [q + s * k for q, s in zip(p, off, strict=True)], 1.0, m[mat], 6, 1) for k, mat in ((-1, "lead"), (1, "leadwhite"))]
+        d = (p[min(i + 1, len(p) - 1)] - p[max(i - 1, 0)]).normalized()
+        s = Vector((-d.y, d.x, 0)).normalized()
+        off.append(s * 0.95)
+        line.append(p[i] + s * (0.95 + 0.82 * 0.5) + d.cross(s) * 0.82 * 0.87)
+    cores = [geo.tube("twin", [q + s * k for q, s in zip(p, off, strict=True)], 1.0, m["lead"], 8, 1) for k in (-1, 1)]
+    return [*cores, geo.tube("stripe", line, 0.3, m["leadwhite"], 5, 1)]
 
 
 def cables(m, at_pc, at_tv, at_psu):
