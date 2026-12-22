@@ -183,7 +183,7 @@ def museum(kit, layout):
                 kit.box("frameoak", s * DOOR, 0, 0, 0.05, DOOR_H, 0.17, skip="b", big=False)
                 kit.box("frameoak", s * (CORE + DOOR) / 2, DOOR_H, 0, DOOR - CORE + 0.05, 0.05, 0.17, big=False)
             signs.append({"text": room["label"], "style": "board-era", "color": ERA[room["index"]],
-                          "sub": f"{sum(d['key'] is not None for d in room['desks'])} konetta",
+                          "sub": f"{sum(d['key'] is not None for d in room['desks'])} machines",
                           "pos": kit.place([(0, 1.6, WALL / 2 + 0.03)])[0].tolist(),
                           "rotY": room["rotY"], "size": [1.9, 1.42]})
             kit.box("dark", 0, 1.6 - 0.735, WALL / 2 + 0.012, 1.96, 1.47, 0.024, skip="s", big=False)

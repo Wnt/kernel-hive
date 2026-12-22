@@ -44,7 +44,7 @@ function stopList(layout, machines, all) {
 export function museumVisit(layout) {
   const plan = planMuseum(layout.entries, layout.highlightIds);
   const graph = walkGraph(plan);
-  const stops = stopList(layout, layout.museum.machines, 'Aula');
+  const stops = stopList(layout, layout.museum.machines, 'Entrance hall');
   let at = 0;
   let aspect = 1.6;
   let pose = null;
@@ -102,7 +102,7 @@ export function museumVisit(layout) {
 /** B: one path up the tower. Scrolling glides along it; far jumps cross the void. */
 export function spiralVisit(layout) {
   const { machines, eras, rise, end } = layout.spiral;
-  const stops = stopList(layout, machines, 'Koko torni');
+  const stops = stopList(layout, machines, 'The whole tower');
   const PATH = 7.55;
   let aspect = 1.6;
   let at = 0;
@@ -204,7 +204,7 @@ export function spiralVisit(layout) {
 export function houseVisit(layout) {
   const plan = layout.house;
   const { machines, rooms, w, h, slab } = plan;
-  const stops = stopList(layout, machines, 'Koko talo');
+  const stops = stopList(layout, machines, 'The whole house');
   const total = h * 3 + slab * 2;
   let aspect = 1.6;
   let at = 0;

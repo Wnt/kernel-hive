@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="fi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<title>Kernel Hive: neljä aulaa</title>
+<title>Kernel Hive: four halls</title>
 <meta name="claude:search" content="Four look-around sketches for the grand hall of a computer museum: a honeycomb hall, a night square with pixel facades, a railway terminal and a white shell. Visitors switch looks, step between the hall and an era room, and drag to look around in a panorama.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap">
 <style>
@@ -35,20 +35,20 @@ button:focus-visible, canvas:focus-visible { outline: 3px solid var(--accent); o
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js" } }</script>
 </head>
 <body>
-<canvas id="view" tabindex="0" aria-label="Näkymä salissa. Katsele ympärille vetämällä tai nuolinäppäimillä."></canvas>
-<p id="state">Ladataan</p>
+<canvas id="view" tabindex="0" aria-label="View inside the hall. Drag or use the arrow keys to look around."></canvas>
+<p id="state">Loading</p>
 <nav><div class="row" id="looks"></div><div class="row" id="parts"></div></nav>
 <footer><div id="about"><h1></h1><p></p></div></footer>
 <script type="module">
 import * as THREE from 'three';
 
 const LOOKS = {
-  kenno: ['Kenno', 'Valo siivilöityy hunajakennokatosta. Keskellä riippuu jättimäinen ferriittirengasmuisti.'],
-  aukio: ['Aukio', 'Öinen sisäkaupunki. Jokainen aikakausi on hohtava talo, jonka julkisivu on karkea pikselinäyttö.'],
-  terminaali: ['Terminaali', 'Asemahalli, jossa vuosiluvut ovat lähtötaululla ja aikakaudet laitureita.'],
-  kaari: ['Kaari', 'Yksi virtaava valkoinen kuori. Punainen matto johtaa jokaiseen aikakauteen.'],
+  kenno: ['Hive', 'Daylight filters through a honeycomb ceiling. A giant core memory hangs in the middle.'],
+  aukio: ['Square', 'A city square at night. Each era is a glowing house with a coarse pixel display for a front.'],
+  terminaali: ['Terminal', 'A railway hall. The years are on the departure board, and each era has its platform.'],
+  kaari: ['Arc', 'One flowing white shell. A red carpet leads to every era.'],
 };
-const PARTS = { aula: 'Aula', room: 'Huone 1984–1989' };
+const PARTS = { aula: 'Entrance hall', room: '1984–1989 room' };
 const $ = (selector) => document.querySelector(selector);
 const canvas = $('#view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -89,7 +89,7 @@ async function show(nextLook, nextPart) {
   }
   [$('#about h1').textContent, $('#about p').textContent] = LOOKS[look];
   $('#state').hidden = loaded.has(name);
-  $('#state').textContent = 'Ladataan';
+  $('#state').textContent = 'Loading';
   try {
     if (!loaded.has(name)) {
       const texture = await loader.loadAsync(name);
@@ -98,7 +98,7 @@ async function show(nextLook, nextPart) {
       loaded.set(name, texture);
     }
   } catch {
-    if (name === `${look}-${part}-pano.jpg`) $('#state').textContent = 'Kuva ei latautunut. Lataa sivu uudelleen.';
+    if (name === `${look}-${part}-pano.jpg`) $('#state').textContent = 'The picture did not load. Reload the page.';
     return;
   }
   if (name !== `${look}-${part}-pano.jpg`) return; // another one was picked meanwhile

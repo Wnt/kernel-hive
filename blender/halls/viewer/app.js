@@ -3,22 +3,22 @@ import { buildHall, load, reportBytes } from './hall.js';
 import { houseVisit, museumVisit, spiralVisit } from './visits.js';
 
 const HALLS = {
-  museo: {
-    file: 'museum', visit: museumVisit, title: 'Museo',
-    idea: 'Aula ja aikakausihuoneet. Kuljet koneelta toiselle kuin oikeassa museossa.',
-    hint: 'Klikkaa konetta tai rullaa eteenpäin. Vedä, niin katsot ympärillesi.',
+  museum: {
+    file: 'museum', visit: museumVisit, title: 'Museum',
+    idea: 'An entrance hall and a room for each era. Walk from machine to machine as in a real museum.',
+    hint: 'Click a machine, or scroll to move on. Drag to look around.',
     look: { screens: 1.05, exposure: 0.86, contrast: 1.2, richness: 1.12, tone: THREE.AgXToneMapping, haze: { color: '#d9dcdc', amount: 0.004 } },
   },
-  kierre: {
-    file: 'spiral', visit: spiralVisit, title: 'Kierre',
-    idea: 'Yksi ramppi, joka kiertää ylös vuosien läpi. Yö, ruudut valaisevat.',
-    hint: 'Rullaa tai vedä, niin liu’ut ramppia pitkin. Aikakauden nimi lennättää kuilun yli.',
+  spiral: {
+    file: 'spiral', visit: spiralVisit, title: 'Spiral',
+    idea: 'One ramp winds up through the years. At night, lit by the screens.',
+    hint: 'Scroll or drag to glide along the ramp. Pick an era to fly across the void.',
     look: { screens: 1.35, exposure: 1.25, tone: THREE.ACESFilmicToneMapping, haze: { color: '#0d1730', amount: 0.012 } },
   },
-  nukkekoti: {
-    file: 'house', visit: houseVisit, title: 'Nukkekoti',
-    idea: 'Talon julkisivu on poissa, joten näet joka aikakauden yhdellä silmäyksellä.',
-    hint: 'Klikkaa huonetta ja sitten konetta. Rulla vie sisään ja ulos.',
+  house: {
+    file: 'house', visit: houseVisit, title: 'Doll’s house',
+    idea: 'The front wall is off, so you see every era at once.',
+    hint: 'Click a room, then a machine. Scroll to go in and out.',
     look: { lawn: '#8ea36b', screens: 1.15, exposure: 1.0, contrast: 1.08, richness: 0.98, tone: THREE.AgXToneMapping },
   },
 };
@@ -38,7 +38,7 @@ let shownStop = -1;
 let received = 0;
 reportBytes((bytes) => {
   received += bytes;
-  $('bytes').textContent = `Ladataan ${(received / 1e6).toFixed(0)} Mt`;
+  $('bytes').textContent = `Loading, ${(received / 1e6).toFixed(0)} MB`;
 });
 
 function resize() {
@@ -59,9 +59,9 @@ function describe() {
   if (visit.at === shownStop) return;
   shownStop = visit.at;
   const eras = layout.museum.rooms;
-  const place = stop.room === null ? 'Aula' : eras[stop.room]?.label;
+  const place = stop.room === null ? 'Entrance hall' : eras[stop.room]?.label;
   $('kicker').textContent = stop.kind === 'machine' ? `${stop.machine.year}, ${place}`
-    : stop.kind === 'era' ? `${eras[stop.room].desks.filter((d) => d.key).length} konetta` : HALLS[current].title;
+    : stop.kind === 'era' ? `${eras[stop.room].desks.filter((d) => d.key).length} machines` : HALLS[current].title;
   $('name').textContent = stop.kind === 'machine' ? stop.machine.name : stop.name;
   $('idea').hidden = stop.kind !== 'all';
   document.querySelectorAll('#eras button').forEach((button, i) => {
@@ -99,7 +99,7 @@ async function open(name) {
     renderer.toneMappingExposure = look.exposure;
     visit = makeVisit(layout);
     shownStop = -1;
-    $('eras').replaceChildren(...['Yleiskuva', ...layout.museum.rooms.map((r) => r.label)].map((label, i) => {
+    $('eras').replaceChildren(...['Overview', ...layout.museum.rooms.map((r) => r.label)].map((label, i) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = label;
@@ -112,7 +112,7 @@ async function open(name) {
     console.error(error);
     $('loading').hidden = true;
     $('error').hidden = false;
-    $('error').textContent = `Salin lataus ei onnistunut (${error.message}). Lataa sivu uudelleen.`;
+    $('error').textContent = `The hall did not load (${error.message}). Reload the page.`;
     current = null;
   }
 }
@@ -135,7 +135,7 @@ function choose(order) {
   const machine = visit.stops.findIndex((s) => s.kind === 'machine' && s.order === order);
   const { room } = visit.stops[machine];
   // From outside the doll's house, a click picks the room before the machine.
-  if (current === 'nukkekoti' && stop.kind === 'all') {
+  if (current === 'house' && stop.kind === 'all') {
     go(visit.stops.findIndex((s) => s.kind === 'era' && s.room === room));
   } else go(machine);
 }
@@ -181,7 +181,7 @@ canvas.addEventListener('wheel', (event) => {
   lastWheel = now;
   pulled += dy;
   if (Math.abs(pulled) < 60) return;
-  const inward = current === 'nukkekoti' ? pulled < 0 : null;
+  const inward = current === 'house' ? pulled < 0 : null;
   rest = now + 450;
   if (inward === null) go(visit.at + Math.sign(pulled));
   else if (inward) { const order = machineAt(event); if (order >= 0) choose(order); }
@@ -205,7 +205,7 @@ $('next').onclick = () => go(visit.at + 1);
 document.querySelectorAll('#halls button').forEach((button) => {
   button.onclick = () => { location.hash = button.dataset.hall; };
 });
-const fromHash = () => open(HALLS[location.hash.slice(1)] ? location.hash.slice(1) : 'museo');
+const fromHash = () => open(HALLS[location.hash.slice(1)] ? location.hash.slice(1) : 'museum');
 addEventListener('hashchange', fromHash);
 
 let before = performance.now();
