@@ -1,6 +1,6 @@
 ---
 title: Android
-subtitle: 2008 · AOSP mobile platform
+subtitle: 2018 · AOSP mobile platform
 hero: /posters/android/desktop.webp
 images:
   - src: /posters/android/desktop.webp
@@ -18,6 +18,10 @@ The architecture did not simply place a desktop Linux distribution on a phone. A
 Android made the smartphone a mass global computing platform. Its availability to numerous manufacturers supported devices across wide price ranges, and its application model turned phones into cameras, maps, media players, payment devices, messengers, and general network clients. The system shifted personal computing toward sensors, continuous connectivity, and software distributed through centralized stores.
 
 Its openness is layered and sometimes contested. AOSP supplies inspectable foundations, yet ordinary devices depend heavily on proprietary drivers, services, and certification. The platform’s scale has also made its choices about permissions, background activity, updates, and data collection consequential well beyond traditional operating-system design.
+
+## What you're looking at
+
+This is Android 9, which Google released in August 2018, ten years after the first handset. The machine chosen to represent it is the **Google Pixel 3**, announced that October and sold with Android 9. It stands for the period, not for the exact hardware underneath: the station runs Android-x86, a community port of AOSP to PC hardware, on an emulated generic x86 PC rather than on a phone's ARM processor.
 
 ## Legacy
 

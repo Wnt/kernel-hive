@@ -310,7 +310,7 @@ EOS
 }
 
 INTERRUPTED=0
-# shellcheck disable=SC2317 # reached through the EXIT/INT/TERM trap below
+# shellcheck disable=SC2317,SC2329 # reached through the EXIT/INT/TERM trap below
 teardown() {
   local g t
   for g in "${!OWNER[@]}"; do

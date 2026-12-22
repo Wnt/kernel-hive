@@ -44,7 +44,7 @@ shift 4
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TMP="$(mktemp -d)"
 STOP=""
-# shellcheck disable=SC2317  # called via trap
+# shellcheck disable=SC2317,SC2329  # called via trap
 cleanup() {
   [ -n "$STOP" ] && eval "$STOP" || true
   rm -rf "$TMP"

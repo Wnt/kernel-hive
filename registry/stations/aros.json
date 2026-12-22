@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "aros",
-  "era_year": 2024,
+  "era_year": 2026,
   "enabled": true,
   "build": {
     "rows": [
@@ -192,12 +192,12 @@
     "archetypeId": "beige-tower-crt",
     "transport": "streamhost",
     "accentColor": "#e87a17",
-    "eraLabel": "2024 · AROS (Amiga)"
+    "eraLabel": "2026 · AROS (Amiga)"
   },
   "museum": {
     "id": "aros",
     "displayName": "AROS",
-    "year": 2024,
+    "year": 2026,
     "lineage": "Commodore Amiga → AROS",
     "arch": "i386",
     "ramMB": 256,

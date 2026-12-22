@@ -4,11 +4,12 @@ Sizes MEASURED from the Lisa 2 Owner's Guide (1984), page 62: cabinet 350 x 388 
 68 x 165 x 475 mm, mouse 38 x 94 x 62 mm (height x depth x width). Everything else: lisa.sources.md.
 
 How it comes apart (Owner's Guide pages 70-71 and 91-92):
-  1. panel_front: push the two pads under its lower edge, pull it forwards and out, 180 mm.
-  2. panel_back: undo the two thumbscrews, pull it a little back and lift it off its four tabs:
+  1. panel_mouse, panel_mouse_lead: unplug the mouse, straight back, 300 mm; the lead goes with it.
+  2. panel_front: push the two pads under its lower edge, pull it forwards and out, 180 mm.
+  3. panel_back: undo the two thumbscrews, pull it a little back and lift it off its four tabs:
      150 mm back, 60 mm up.
-  3. panel_ports: the port plate is the edge of the card cage, which pulls straight back, 230 mm.
-  4. panel_cover: the top cover, one sheet between the two side shells; lifted off, 160 mm
+  4. panel_ports: the port plate is the edge of the card cage, which pulls straight back, 230 mm.
+  5. panel_cover: the top cover, one sheet between the two side shells; lifted off, 160 mm
      (ESTIMATE: the guide does not cover it).
 The side shells stay on the base. Bays: the upper room for tube, drive cage and card cage, and the
 lower one behind the feet.
@@ -49,6 +50,9 @@ def build(a, arts):
         k = 0.3306
         ox, oz, ix, iz = lisa_case.FX(501), lisa_case.FV(399), lisa_case.FX(507.5), lisa_case.FV(384.5)
         rec = [geo.xz(geo.rrect(a_ * k, b_ * k, 5, 1, x, z), y) for a_, b_, x, z, y in ((768, 584, ox, oz, -8), (766, 582, ox, oz, 0), (725, 515, ix, iz, 30))]
+        rec = [lisa_case.dense(r) for r in rec]
+        for p in rec[-1]:  # the walls end on the glass
+            p.y = geo.tube_y(p.x - ix, p.z, iz, lisa_case.TUBE[1], lisa_case.TUBE[0]) + 0.3
         geo.cut(body, [lisa_case.lean(geo.loft("s", rec, None))], c)
         feet = [
             geo.move(geo.prism("f", [(70, 0), (70, 12), (146, 30), (152, 84), (176, 80), (176, 0)], "x", -23, 23, c), (s * 199, 0, 0))
@@ -72,13 +76,17 @@ def build(a, arts):
         return [*place([body, *feet], CPU), *place([kbd, *caps, tray], KEYS), *place([nose], MOUSE, TURN)]
 
     cy = CPU[1]
+    n = next(i for i, o in enumerate(cords) if o.name.startswith("kc1")) + 1  # the keyboard's cord comes first
+    unplug = {"pivot": port, "move": (0, 300, 0), "order": 1}
     return {
-        "groups": {"system": fixed, "keyboard": keys, "mouse": mouse, "cables": cords},
+        "groups": {"system": fixed, "keyboard": keys, "mouse": [], "cables": cords[:n]},
         "panels": {
-            "panel_front": {"of": "system", "parts": front, "pivot": (0, cy, 110), "move": (0, -180, 0), "order": 1},
-            "panel_back": {"of": "system", "parts": back, "pivot": (0, cy + 388, 5), "move": (0, 150, 60), "order": 2},
-            "panel_ports": {"of": "system", "parts": ports, "pivot": (0, cy + 376, 5), "move": (0, 230, 0), "order": 3},
-            "panel_cover": {"of": "system", "parts": cover, "pivot": (0, cy + 27, 350), "move": (0, 0, 160), "order": 4},
+            "panel_mouse": {"of": "mouse", "parts": mouse, **unplug},
+            "panel_mouse_lead": {"of": "cables", "parts": cords[n:], **unplug},
+            "panel_front": {"of": "system", "parts": front, "pivot": (0, cy, 110), "move": (0, -180, 0), "order": 2},
+            "panel_back": {"of": "system", "parts": back, "pivot": (0, cy + 388, 5), "move": (0, 150, 60), "order": 3},
+            "panel_ports": {"of": "system", "parts": ports, "pivot": (0, cy + 376, 5), "move": (0, 230, 0), "order": 4},
+            "panel_cover": {"of": "system", "parts": cover, "pivot": (0, cy + 27, 350), "move": (0, 0, 160), "order": 5},
         },
         "bays": {
             "system": ((-SEAMX, cy + 62, 108), (SEAMX, cy + 366, 284)),

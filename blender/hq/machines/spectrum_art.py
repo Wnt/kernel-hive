@@ -23,7 +23,7 @@ PLATE_BG = (17, 17, 19)
 STRIPES = ((222, 34, 28), (246, 186, 14), (62, 168, 40), (6, 140, 212))
 # plain small parts sample a flat patch of the decal atlas each: fewer draws
 SWATCH = {"void": "#050506", "black": "#161618", "soft": "#222224", "rubber": "#19191a", "board": "#75693f", "gold": "#b59a55", "tan": "#b89a62",
-          "red": "#a3231d", "lead": "#1a1a1c", "leadred": "#8c2a26", "nickel": "#b9b9b6", "screw": "#2c2b2a", "white": "#d6d6d2"}  # fmt: skip
+          "red": "#a3231d", "lead": "#1a1a1c", "leadred": "#5e2224", "res": "#7a4a35", "nickel": "#b9b9b6", "screw": "#2c2b2a", "white": "#d6d6d2"}  # fmt: skip
 
 ROWS = ("1234567890", "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM")
 KW, KH = 14.0, 10.1  # a key at its foot

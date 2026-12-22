@@ -61,6 +61,12 @@ def comb_art(w, h, n, pitch=1.27, gap=2.6):
     return face_art(w, h, slots=s)
 
 
+def scsi50_art(w=32.4, h=6.2):
+    """High-density 50-way SCSI socket: two rows of 25 contacts, 1.27 mm apart. Put it in the atlas for `scsi50`."""
+    x = [(i - 12) * 1.27 for i in range(25)]
+    return face_art(w, h, [(q, z, 0.42) for q in x for z in (0.4, -1.9)], [(q, z, 0.4, 0.4, (196, 188, 170)) for q in x for z in (0.4, -1.9)])
+
+
 def minidin_art(d=9.0, pins=8):
     """Socket face: three rows, the key slot below."""
     r8 = [(-2.4, 1.7), (0, 1.9), (2.4, 1.7), (-3.3, -0.3), (0, -0.3), (3.3, -0.3), (-1.3, -2.5), (1.3, -2.5)]
@@ -160,6 +166,21 @@ def dsub(m, arts, pins, x, z, y, art_name=None, male=False, posts=True, flip=1, 
     if posts:
         p += [standoff(m, x + s * screws / 2, z, y) for s in (-1, 1)]
     return p
+
+
+def scsi50(m, rect, x, z, y, metal="steel"):
+    """High-density 50-way SCSI socket with its two spring latches; `rect` is where `scsi50_art` went."""
+    f = dshape(32.2, 5.8, 0.8)
+    o, q = dshape(34.0, 7.6, 1.2), dshape(35.6, 8.6, 1.4)
+    out = [turned("hdshell", [(q, y - 0.4), (q, y + 0.5), (o, y + 0.7), (o, y + 5.2), (f, y + 5.2), (f, y + 0.5)], m[metal], x, z)]
+    out.append(plate("hdface", f, x, z, y + 4.4, m["print"], rect, (32.4, 6.2)))
+    for s in (-1, 1):
+        a = x + s * 19.6
+        out.append(geo.box("latch", (3, 6.4, 9.2), (a, y + 3.2, z), m[metal], 0.5, 1))
+        for k in (-3.6, 3.6):
+            out.append(geo.box("latch", (5.2, 1.2, 2.0), (a + s * 2.6, y + 0.4, z + k), m[metal], 0.3, 1))
+        out.append(geo.cylinder("latch", 1.3, y - 0.5, y + 1.5, "y", m["dark"], (a + s * 3.2, z), 10, 0.3))
+    return out
 
 
 def minidin(m, arts, x, z, y, name="minidin", r=4.75, ln=1.0):

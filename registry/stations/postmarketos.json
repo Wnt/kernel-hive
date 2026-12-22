@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "postmarketos",
-  "era_year": 2017,
+  "era_year": 2026,
   "enabled": true,
   "build": {
     "rows": [
@@ -197,16 +197,16 @@
     "archetypeId": "touch-phone",
     "transport": "streamhost",
     "accentColor": "#008b4b",
-    "eraLabel": "2017 · postmarketOS"
+    "eraLabel": "2026 · postmarketOS v26.06"
   },
   "museum": {
     "id": "postmarketos",
     "displayName": "postmarketOS",
-    "year": 2017,
+    "year": 2026,
     "lineage": "Alpine Linux mobile",
     "arch": "ARM",
     "ramMB": 2048,
-    "era": "2010s",
+    "era": "2020s",
     "accent": "#008b4b",
     "eraSoftware": [
       "Phosh / Plasma Mobile",

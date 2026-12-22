@@ -11,7 +11,7 @@ window.shot=async(o)=>{
   const s=new T.Scene();s.background=new T.Color(o.bg??'#b9bcbd');
   s.environment=window.ENV??=new T.PMREMGenerator(r).fromScene(new RoomEnvironment(),0.03).texture;s.environmentIntensity=o.env??0.5;
   const k=new T.DirectionalLight('#fff4e4',1.7);k.position.set(-1.6,2.6,1.9);k.castShadow=true;k.shadow.mapSize.set(4096,4096);
-  Object.assign(k.shadow.camera,{left:-1,right:1,top:1,bottom:-1});k.shadow.radius=5;k.shadow.bias=-0.0004;k.shadow.normalBias=0.0006;s.add(k);
+  Object.assign(k.shadow.camera,{left:-1,right:1,top:1,bottom:-1,near:1,far:7});k.shadow.radius=5;k.shadow.bias=-0.0004;k.shadow.normalBias=0.0006;s.add(k);
   const f=new T.Mesh(new T.PlaneGeometry(200,200),new T.MeshStandardMaterial({color:o.desk??'#8d8f90',roughness:.75}));f.rotation.x=-Math.PI/2;f.position.y=-0.0002;f.receiveShadow=true;s.add(f);
   const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);
   let info={};

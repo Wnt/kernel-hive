@@ -32,7 +32,7 @@ def materials(a):
     g = {"grain": a}
     decals = f"{a}/spectrum_decals.png"
     return {n: pl.material(n, c, 0.55) for n, c in prints.SWATCH.items()} | tv.materials(a, decals) | {
-        "case": pl.material("case", "#1b1b1d", 0.6, normal=0.22, **g),
+        "case": tv.finer(pl.material("case", "#1b1b1d", 0.6, normal=0.3, **g), 1.8),
         "gloss": pl.material("gloss", "#161618", 0.3),
         "face": pl.material("face", "#ffffff", 0.42, tex=f"{a}/spectrum_plate.png"),
         "key": pl.material("key", "#ffffff", 0.62, tex=f"{a}/spectrum_keys.png"),
@@ -58,6 +58,18 @@ def far_psu(m):
     return [geo.loft("f", [geo.xy(geo.rrect(ports.PW - i, ports.PD - i, 4, 1), z) for i, z in ((0, 1), (1, 16), (6, ports.PH))], m["case"])]
 
 
+def bake_far(highs, far, art_dir):
+    """The red print over the sockets and the resistors behind the edge slot would leave red specks on the rear."""
+
+    def red(c, name):
+        x, y, z = c.x - AT_PC[0], c.y - AT_PC[1], c.z - AT_PC[2]
+        if not name.startswith(("decal", "plate")) or abs(x) > 117:
+            return False
+        return (143.7 < y < 146 and 18 < z < 30) or (10 < x < 74 and 135 < y < 138 and 7.4 < z < 10)
+
+    return tv.bake_far(highs, far, art_dir, drop=red)
+
+
 def build(a, arts):
     m = materials(a)
     top = [case.upper(m), case.faceplate(m), *case.marks(m, arts)]
@@ -77,6 +89,7 @@ def build(a, arts):
         swatch(g, arts["swatch"], m["plate"])
 
     def far():
+        pl.bake_far = bake_far
         return [*place(far_box(m), AT_PC), *place(tv.far(m), AT_TV), *place(far_psu(m), AT_PSU)]
 
     x, y, z = AT_PC

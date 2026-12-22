@@ -5,6 +5,8 @@ Photo sets (local comparison only, never copied): **A** = ebay-2026-12-22/apple-
 **G** = Lisa 2 Owner's Guide, 1984 (bitsavers, apple/lisa/owners_manual); **C1** = Commons "Apple Lisa2-IMG 1517.jpg"
 (Rama & Musee Bolo, CC BY-SA 2.0 fr), nearly square-on front; **K** = Commons / deskthority "Apple A6MB101 keyboard top", "keyboard bottom",
 "key caps"; **M1** = Commons "Apple Lisa mouse (2283395560).jpg" (Marcin Wichary, CC BY 2.0); **M2** = deskthority topic 12056 (mouse with plug, underside).
+**V** = video-frames/lisa (frames of public videos, same rule as the photos; named by video id).
+**W** = muut-lahteet-2026-12-22/lisa (photos from other websites, same rule; named by file).
 SCALED = measured on a rectified photo against a MEASURED size.
 
 | Item | Modelled | Source | Kind |
@@ -12,13 +14,15 @@ SCALED = measured on a rectified photo against a MEASURED size.
 | Cabinet | 475 x 388 x 350 mm | G p. 62 | MEASURED |
 | Keyboard | 475 x 165 x 68 mm | G p. 62 | MEASURED |
 | Mouse | 62 x 94 x 38 mm | G p. 62 | MEASURED |
-| Tube, picture | 12 in, active 216 x 152 mm; raster 216 x 162 carries the 4:3 station picture | G p. 63 | MEASURED |
+| Tube glass | 12 in; radius 520 mm, middle of the glass 7 mm behind the face; the lip follows the glass | A/08, camera fitted to the front panel; radii 400-600 fit nearly as well | SCALED |
+| Picture | raster 200 x 150 carries the 4:3 station picture on the curved glass; width as on the lit unit (197 mm). That unit's picture is 123 mm high, the station's 138; G p. 63 gives 216 x 152 | A/08; G p. 63 | width SCALED |
 | Side outline | front leans 3.6 deg, top falls 4.5 deg, rear slope 40 x 32 mm, underside rises to the front | B/03, A flank | SCALED |
 | Side vents | 43 slots, pitch 6.6, 3.2 x 45, along the sloping top | B/03 | SCALED |
 | Rear-slope vents | 70 slots, pitch 6.02, 3 x 37 | B, A rear three-quarter views | SCALED |
 | Front panel | 453 x 230, rolled lower edge | C1, B/02 | SCALED |
 | Front louvres | one long and ten short rows, pitch 10.08, 2.35 high; ten 12 mm slots on the left; blind left of the drive bay | C1 | SCALED |
-| Louvre depth, screen mouth depth | 5.6 mm; 28 mm | B/02, B/08 | ESTIMATE |
+| Louvre depth | 5.6 mm | B/02, B/08 | ESTIMATE |
+| Screen mouth depth | follows the glass, about 21 mm at the middle of the sides | B/02 with B/08: 20.7 mm at a lower corner; A/08 | SCALED for the glass |
 | Darkness in the front louvres and side vents | blind stretches and slot walls painted in shadow tone | A/05, A/06, A/08, B/02 | judged by eye |
 | Screen mouth | 253 x 192 outside, 240 x 170 inside | C1 | SCALED |
 | Diskette slot | narrow mouth with finger notch, 98.5 mm wide | C1, B/08 | SCALED |
@@ -39,21 +43,23 @@ SCALED = measured on a rectified photo against a MEASURED size.
 | Rear badge | 18.4 x 17.2 plate, silver rim | B/04 | SCALED |
 | Brightness, focus | white pegs, moulded signs; brightness above | B/04; G p. 60-61 | SCALED |
 | Slot covers | three, 22.4 x 113 | B/04 | SCALED |
-| Mains inlet | IEC C14, three blades, on end; label 120 VAC 60 Hz 1.8 Amp 150 W | B/04 | SCALED; shell size IEC 60320 |
+| Mains inlet | IEC C14 on end: rounded rim, cut corners only in the well, towards the label, earth blade on that side; label 120 VAC 60 Hz 1.8 Amp 150 W | B/04; W liittimet-takaa-virtaliitin-psu, -psu-virtaliitin-2 (another supply reads 1.2 Amp) | SCALED; shell size IEC 60320 |
 | Port plate order | warning sign, Reset, Video Out, Parallel, Mouse, Serial A, Serial B | B/04; G p. 49 | SCALED |
 | Video Out | RCA (phono) socket | B/04 | SCALED |
-| Parallel, Serial A, Serial B | DB-25 sockets, 13 over 12, round jackscrews; black insert in Parallel, light in the serial ports | B/04, N 117519128097/08 | SCALED |
+| Parallel, Serial A, Serial B | DB-25 sockets, 13 over 12, round jackscrews; black insert in Parallel, light in the serial ports (W shows a unit with black in all three) | B/04, N 117519128097/08, W liittimet-io-kortti-liittimet | SCALED |
 | Mouse port | DE-9 socket in a black block, 5 over 4, two latch holes | B/04 | SCALED |
 | Port plate depth, lettering size | 9 mm in; 1.75 mm capitals | B/04, N 117519128097/08 | ESTIMATE |
-| Port plate variant | names above the ports and a latching mouse socket, as on B. N 117519128097 and 377595977874 show a second plate: names below, symbols above, mouse socket with jackscrews | B/04, N | seen; B followed |
-| Keyboard layout and legends | A6MB101 US, 76 keys, pitch 19.05 | K top; checked against N 406505166783/02, 03 | SCALED |
+| Port plate variant | names above the ports and a latching mouse socket, as on B. W kotelo-takaa-suoraan has the same order with the names "Parallel Device, Serial Device A, Serial Device B"; W liittimet-porttilevy-irrallaan-tekstit reads "Serial A, Serial B" as here. N 117519128097 and 377595977874 show a second plate: names below, symbols above, mouse socket with jackscrews | B/04, N | seen; B followed |
+| Keyboard layout and legends | A6MB101 US, 76 keys, pitch 19.05 | K top; checked against N 406505166783/02, 03 and W nappaimisto-us-paalta-1 | SCALED |
 | Keytop form | cut 6.4 x 5.8, height 13.4 | K caps | ESTIMATE |
 | Keyboard case | outer horseshoe, inner deck, moulded apple, reference-card tray | K top, bottom; N 406505166783/09-12, 377579052733/13-18 | SCALED |
+| Keyboard ends and rear | end walls 42 mm deep at the rear, cut back below at the front, 4 mm chamfer round the top; rear wall 28 mm deep, lower over the middle 340 mm, open beside it | V LlrTlbFl5dE, 7TOh_W6EUOc; N 377579052733/17 | SCALED by eye |
 | Keyboard feet | four, 22 mm square, at +-154 mm; the slits for the card fingers are not modelled | N 377579052733/13, 17 | SCALED |
 | Keyboard cord | coiled, right-angle phone plug | K top, A | SCALED |
-| Mouse form | two mouldings, one 41 x 12 button near the cord, moulded apple | M1, M2; N 377574059746/01-02; no square side view found (request 22 partly open) | SCALED; side slope ESTIMATE |
+| Mouse form | two mouldings, one 41 x 12 button near the cord, moulded apple | M1, M2; N 377574059746/01-02 | SCALED |
+| Mouse sides and rear | rear leans 3-4 mm forwards towards the top, sides 1 mm inwards | V DFlpEtiEpiI; W hiiri-a9m0050-viisto | judged by eye |
 | Mouse underside | ribbed ring 40 mm (ribs left out), label, two brass screws, four glides | N 377574059746/03-04 | SCALED |
 | Mouse plug | squeeze-latch collar, stepped body, segmented relief; fits the latching socket of B. G p. 40 speaks of two screws instead | N 377574059746/05-07, M2 | SCALED |
-| Colours | case, keys, button as on the least yellowed areas | B/06, C1, K caps, M1 | sampled, then judged by eye |
+| Colours | case, keys, button as on the least yellowed units | B/06, C1, K caps, M1, V LlrTlbFl5dE, 7TOh_W6EUOc | sampled, then judged by eye |
 | Removal of front, back, card cage | see lisa.py | G p. 70-71, 91-92 | documented; distances ESTIMATE |
 | Removal of the top cover | lifted | not documented in G | ESTIMATE |

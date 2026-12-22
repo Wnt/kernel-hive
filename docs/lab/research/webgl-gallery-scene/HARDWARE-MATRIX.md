@@ -2,7 +2,9 @@
 
 This is the binding hardware specification for the 36-entry Scene v2
 integration cohort named in [MODEL-ROADMAP.md](MODEL-ROADMAP.md). The later
-`openvms` registry addition is outside this baseline. Re-integration must
+`openvms` registry addition is outside this baseline (it is shown as an HPE
+ProLiant DL380 Gen9 with a flat panel). Rows whose machine was changed on
+2026-12-22 describe the stand-in parts in use until dedicated models land. Re-integration must
 follow these complete signatures rather than the older shared-archetype
 assignments.
 
@@ -35,14 +37,14 @@ Variant status:
 | 5 | `win98se` — 1998 multimedia/home-internet ATX desk | Existing `gen_tower.py` C: tall three-bay beige multimedia tower | Existing `gen_crt.py` C: 15-inch flat-faced late CRT | Existing `gen_keyboard.py` B: two-tone Windows-key membrane board | Existing `gen_mouse.py` B: rounded ball mouse | [Windows 98 period][windows98] · [Deskpro 2000 case families][deskpro2000] |
 | 6 | `win2000` — 2000 managed corporate workstation | **New** `gen_pizzabox.py` E: Compaq Deskpro EN-class small-form-factor desktop | Existing `gen_crt.py` C: conservative 15-inch business CRT | Existing `gen_keyboard.py` A: low-profile beige office board | **New** `gen_mouse.py` D: early optical three-button wheel mouse | [Windows 2000 Ready PC program][windows2000-ready] · [Deskpro EN dimensions/design][deskpro-en] |
 | 7 | `winxp` — 2001 consumer Pentium 4 desk at the silver/black transition | **New** `gen_tower.py` D: silver-front, graphite-side consumer tower | Incoming `gen_lcd.py` A: early silver-bezel 4:3 LCD | **New** `gen_keyboard.py` E: matching silver/black full-size multimedia board | **New** `gen_mouse.py` D: matching pale/silver optical wheel mouse | [Windows XP unveiling][windowsxp-launch] · [Dell Dimension 8100 coordinated set][dimension-review] |
-| 8 | `alpine` — 2005 lightweight server/router OS on a reused office SFF PC | **New** `gen_pizzabox.py` E: reused corporate SFF chassis | Incoming `gen_lcd.py` A: early 4:3 office LCD | Existing `gen_keyboard.py` A: older beige PS/2 board | **New** `gen_mouse.py` D: older optical wheel mouse | [Alpine x86/server targets][alpine-downloads] · [Deskpro EN SFF reference][deskpro-en] |
+| 8 | `alpine` — Alpine 3.24.1 (2026) on a reused 2008 HP Compaq dc5800 Microtower | Existing `gen_tower.py` E: black office minitower standing in for the dc5800 | Incoming `gen_lcd.py` A: early 4:3 office LCD | Existing `gen_keyboard.py` A: older beige PS/2 board | **New** `gen_mouse.py` D: older optical wheel mouse | [Alpine 3.24.1 release][alpine-3241] · [HP dc5800 announcement][hp-dc5800] |
 | 9 | `tinycore` — 2009 ultra-light i486 system keeping a 1990s home PC useful | Existing `gen_tower.py` A: yellowed short mini-tower | Existing `gen_crt.py` A: compact 13-inch CRT | Existing `gen_keyboard.py` A: compact single-tone AT board | Existing `gen_mouse.py` B: rounded ball mouse | [Tiny Core minimum hardware][tinycore-faq] · [Gateway-era home set][gateway-photo] |
 | 10 | `ninefront` — Plan 9 Fourth Edition's 2002 PC-terminal context, presented through the later 9front lineage | Existing `gen_tower.py` B: ordinary beige PC terminal host | Existing `gen_crt.py` C: large high-resolution CRT | Existing `gen_keyboard.py` C: deep Model M-like board | **New** `gen_mouse.py` D: three-button optical wheel mouse for button chording | [Plan 9 Fourth Edition model][plan9-about] · [9front PC hardware practice][ninefront-fqa] |
 | 11 | `helenos` — 2006 AMD64 research OS on a lab-built consumer workstation | **New** `gen_tower.py` D: silver/graphite carry-over performance tower | **New** `gen_lcd.py` C: black 17-inch 5:4 office LCD | **New** `gen_keyboard.py` F: black USB membrane board | **New** `gen_mouse.py` E: black wired optical | [HelenOS AMD64 context][helenos-amd64] · [HelenOS hardware support][helenos-hardware] |
-| 12 | `solaris` — 1994 engineering workstation on Sun SPARC architecture | Existing `gen_pizzabox.py` C: SPARCstation 5-class low square workstation | **New** `gen_crt.py` E: wedge-sided 17-inch Sun/Sony workstation CRT | **New** `gen_keyboard.py` H: wide Sun Type 5-style layout with left function bank | **New** `gen_mouse.py` G: angular three-button workstation mouse | [SPARCstation 5 manual and dimensions][sparc5-manual] · [Sun 17-inch GDM reference][sun-gdm] |
+| 12 | `solaris` — Solaris 10 with CDE (2005) shown as a Sun Ultra 20, an x86 Opteron tower | Existing `gen_modern.py` A: plain tower standing in for the Ultra 20 | Incoming `gen_lcd.py` A: 4:3 LCD | Existing `gen_keyboard.py` H: wide Sun-style layout with left function bank | **New** `gen_mouse.py` G: angular three-button workstation mouse | [Ultra 20 user guide][ultra20-guide] |
 | 13 | `nt351` — 1995 high-end Pentium/486 professional workstation | Existing `gen_tower.py` C: tall beige expansion tower | Existing `gen_crt.py` C: 15-inch professional CRT | Existing `gen_keyboard.py` C: heavy enhanced keyboard | Existing `gen_mouse.py` B: rounded ball mouse | [Windows NT 3.51 workstation context][nt351] · [Deskpro 2000 technical guide][deskpro2000] |
 | 15 | `serenityos` — 2018 hobbyist OS on its developer's self-built x86-64 desktop | **New** `gen_modern.py` D: windowed enthusiast mid-tower with visible fan | Incoming `gen_lcd.py` B: modern 16:9 LCD | **New** `gen_keyboard.py` F: black USB keyboard | **New** `gen_mouse.py` E: black optical mouse | [SerenityOS 2018 origin][serenity-origin] · [2018 NZXT H500 reference][nzxt-h500] |
-| 16 | `android` — 2008 first-wave consumer Android handset | Existing `gen_phone.py` A: thick HTC Dream-class slider with chin | Integrated 3.2-inch touchscreen | Integrated slide-out hardware QWERTY | Integrated trackball plus touch | [HTC Dream form, date, and dimensions][htc-dream] |
+| 16 | `android` — Android 9 (2018) shown as a Google Pixel 3 | Existing `gen_phone.py` B, scaled to the Pixel 3: full-screen slab | Integrated 5.5-inch touchscreen | Integrated on-screen keyboard | `none`: touch-first handset | [Pixel 3 dimensions][pixel-3] |
 | 17 | `postmarketos` — 2017 Linux project explicitly repurposing old Android phones | Existing `gen_phone.py` C: screw-visible, repairable Fairphone 2-class handset | Integrated replaceable touchscreen module | Integrated on-screen keyboard | `none`: touch-first handset | [postmarketOS introduction][postmarket-intro] · [Fairphone 2 product overview][fairphone2] |
 | 18 | `sailfishos` — 2013 Jolla consumer smartphone | Existing `gen_phone.py` B: slim 2013 slab with two-part shell | Integrated 4.5-inch touchscreen | Integrated on-screen keyboard | `none`: touch-first handset | [Sailfish OS history][sailfish-info] · [Jolla phone form and dimensions][jolla-phone] |
 | 19 | `templeos` — 2013 x86-64 hobby system deliberately evoking a 640×480-era personal computer | **New** `gen_tower.py` E: unadorned black Core 2-era office tower | Existing `gen_crt.py` B: intentionally retained 14-inch CRT | **New** `gen_keyboard.py` F: plain black wired keyboard | **New** `gen_mouse.py` E: plain black optical mouse | [TempleOS platform and 640×480 constraint][templeos] · [2008 commodity office tower][dc5800] |
@@ -57,10 +59,10 @@ Variant status:
 | 28 | `apple2` — 1988 classroom/home Apple IIe exhibit | Incoming `gen_8bitwedge.py` A: generic vented 8-bit wedge, Apple-II-role without copied trade dress | **New** `gen_homecrt.py` D: compact Monitor II-class green mono CRT | Integrated full-travel wedge keyboard | Existing `gen_mouse.py` C: optional square one-button mouse | [Apple IIe integrated form][apple2e] · [Monitor II manual and dimensions][monitorii-manual] |
 | 29 | `amiga` — 1987 Amiga 500 home/creative desk | Incoming `gen_amiga.py` A: A500-class keyboard computer | Incoming `gen_homecrt.py` A: 1084-class color RGB monitor | Integrated Amiga keyboard | Existing `gen_mouse.py` A: matching angular two-button mouse | [Amiga 500 standard package and form][amiga500] · [Amiga 500 service manual][amiga-service] |
 | 30 | `win11` (showcase) — 2021 mainstream x86-64 custom desktop | Existing `gen_modern.py` A: dark airflow mid-tower | Incoming `gen_lcd.py` B: modern 16:9 LCD | **New** `gen_keyboard.py` F: black full-size USB board | **New** `gen_mouse.py` E: black wired optical | [Windows 11 requirements][windows11-req] · [airflow-case dimensions][corsair-4000d] |
-| 31 | `riscos` (showcase) — RISC OS 5 exhibit grounded in Acorn's British education lineage | Existing `gen_acorn.py` A: A3000-class ARM keyboard computer | Existing `gen_crt.py` A: compact 13-inch color CRT | Integrated Acorn keyboard | **New** `gen_mouse.py` G: cream angular three-button workstation mouse | [Acorn A3000 education/form][acorn-a3000] · [A3000 service manual][acorn-service] |
+| 31 | `riscos` (showcase) — RISC OS 5.30 (2024) shown as an Acorn Risc PC, the machine its emulator modelled | Existing `gen_pizzabox.py` F: desktop case standing in for the sliced Risc PC | Existing `gen_crt.py` A: compact 13-inch color CRT | Existing `gen_keyboard.py` A: older beige board | **New** `gen_mouse.py` G: angular three-button mouse | [Risc PC form and dates][risc-pc] · [RISC OS 5.30 release][riscos-530] |
 | 32 | `macos` (showcase) — 2024 arm64 compact-desktop desk | Existing `gen_modern.py` B: logo-free ARM mini, avoiding copied trade dress | Incoming `gen_lcd.py` B: thin modern 16:9 display | **New** `gen_keyboard.py` G: pale compact low-profile wireless board | **New** `gen_mouse.py` F: pale low-profile touch-surface mouse | [2024 Mac mini desk reference][mac-mini] · [2024 Mac mini dimensions][mac-mini-spec] |
 | 33 | `redstar2` — 2009 DPRK institutional desktop assembled from ordinary imported/OEM PC parts | **New** `gen_tower.py` E: anonymous black/grey Asian-OEM office tower | **New** `gen_lcd.py` C: thick-bezel black 5:4 LCD | **New** `gen_keyboard.py` F: generic black membrane board | **New** `gen_mouse.py` E: generic black optical mouse | [Red Star on white-box PCs][redstar-fastco] · [DPRK computer-lab desks][dprk-labs] |
-| 34 | `redstar3` — 2013 DPRK office desktop in the mature flat-panel era | **New** `gen_pizzabox.py` E: plain graphite corporate SFF chassis | **New** `gen_lcd.py` C: black 5:4 LCD | **New** `gen_keyboard.py` F: generic black membrane board | **New** `gen_mouse.py` D: older two-tone optical wheel mouse | [Red Star 3 desktop release][redstar3] · [DPRK flat-screen lab reference][dprk-labs] |
+| 34 | `redstar3` — 2013 DPRK desktop shown as an ordinary 2008 HP Compaq dc5800 Microtower | Existing `gen_tower.py` E: black office minitower standing in for the dc5800 | **New** `gen_lcd.py` C: black 5:4 LCD | **New** `gen_keyboard.py` F: generic black membrane board | **New** `gen_mouse.py` D: older two-tone optical wheel mouse | [Red Star 3 desktop release][redstar3] · [HP dc5800 announcement][hp-dc5800] |
 | 35 | `amstradcpc` — 1985 British/European CPC 6128 with its monitor-powered computer set | Existing `gen_amstradcpc.py` B: CPC 6128-class long wedge and integrated disk drive | **New** `gen_homecrt.py` E: matching CTM644-class color monitor | Integrated CPC keyboard | `none`: joystick-era desk, no typical mouse | [CPC 6128 bundled monitor context][cpc6128] · [CTM644 service dimensions][ctm644] |
 | 36 | `nt4` — 1996 corporate Pentium desktop, distinct from the IBM OS/2 desk | **New** `gen_pizzabox.py` F: IBM PC 300PL-class corporate desktop | Existing `gen_crt.py` B: 14-inch beige VGA CRT | Existing `gen_keyboard.py` B: quieter two-tone office membrane board | Existing `gen_mouse.py` B: rounded beige ball mouse | [Windows NT 4 hardware list][nt4-hcl] · [PC 300PL technical dimensions][pc300pl] |
 
@@ -77,8 +79,7 @@ hardware reuse that remains from reading as copy/paste:
 - `aros`: a small red/white checkered-ball desk ornament, abstracted enough
   not to copy the Amiga logo.
 - `qnx`: a loose DB-9/CAN-style development lead and small interface board.
-- `redstar2` and `redstar3`: no invented national-brand styling. Keep both
-  anonymous, with the older tower versus newer SFF silhouette doing the work.
+- `redstar2` and `redstar3`: no invented national-brand styling.
 
 ## New-variants work list
 
@@ -264,7 +265,12 @@ protected trade dress.
 [deskpro-en]: https://kentie.net/article/retropc/deskpro_en_series.pdf
 [windowsxp-launch]: https://news.microsoft.com/source/2001/02/13/bill-gates-unveils-microsoft-windows-xp-the-new-windows/
 [dimension-review]: https://www.computerworld.com/article/1411973/product-review-dell-dimension-8100.html
-[alpine-downloads]: https://www.alpinelinux.org/downloads/
+[alpine-3241]: https://alpinelinux.org/posts/Alpine-3.24.1-released.html
+[hp-dc5800]: https://hp.com/hpinfo/newsroom/press/2008/080123b.html
+[ultra20-guide]: https://docs.oracle.com/cd/E19127-01/ultra20.ws/819-2146-13/index.html
+[pixel-3]: https://en.wikipedia.org/wiki/Pixel_3
+[risc-pc]: https://en.wikipedia.org/wiki/Risc_PC
+[riscos-530]: https://riscosopen.org/news/articles/2024/04/27/risc-os-5-30-now-available
 [tinycore-faq]: https://distro.ibiblio.org/tinycorelinux/faq.html
 [plan9-about]: https://plan9.io/plan9/about.html
 [ninefront-fqa]: https://git.9front.org/sl/fqa.9front.org/e7422424f56d5bc6eff76f546c8e5dc68bfee090/fqa3.ms/f.html
@@ -275,7 +281,6 @@ protected trade dress.
 [nt351]: https://en.wikipedia.org/wiki/Windows_NT_3.51
 [serenity-origin]: https://serenityos.org/happy/4th/
 [nzxt-h500]: https://gamersnexus.net/hwreviews/3309-nzxt-h500-case-review-thermals-noise-vs-s340
-[htc-dream]: https://en.wikipedia.org/wiki/HTC_Dream
 [postmarket-intro]: https://postmarketos.org/blog/2017/05/26/intro/
 [fairphone2]: https://www.fairphone.com/wp-content/uploads/2016/09/For-reviewers.-Fairphone-2-product-overview_Darias-MacBook-Air_Oct-28-110128-2016_Conflict.pdf
 [sailfish-info]: https://sailfishos.org/info/
@@ -301,8 +306,6 @@ protected trade dress.
 [amiga500]: https://en.wikipedia.org/wiki/Amiga_500
 [amiga-service]: https://www.devili.iki.fi/library/publication/430.en.html
 [windows11-req]: https://support.microsoft.com/en-us/windows/windows-11-system-requirements
-[acorn-a3000]: https://www.computinghistory.org.uk/det/2721/Acorn-A3000/
-[acorn-service]: https://manualzz.com/doc/4154576/acorn-a3000-computer-service-manual
 [mac-mini]: https://www.apple.com/mac-mini/
 [mac-mini-spec]: https://support.apple.com/en-euro/121555
 [redstar-fastco]: https://www.fastcompany.com/3036046/what-its-like-to-use-north-koreas-red-star-os

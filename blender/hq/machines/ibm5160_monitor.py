@@ -17,7 +17,10 @@ W, H, D, FEET = 392.0, 289.0, 407.0, 8.0
 LEAN = 0.158
 SEAM, BACK = 78.0, 362.0  # joint behind the front at the foot; plane of the rear face
 OZ = FEET + 26.7  # lower edge of the front opening
-RASTER = (244.0, 183.0)
+RASTER = (248.0, 176.0)
+RADIUS, APEX = 650.0, 11.0  # glass: its radius, depth of its middle behind the front
+CX, CZ, OPEN = -21.0, 154.0, (268.0, 185.0)  # middle and corner to corner size of the visible glass
+FLOOR = 10.9  # recess round the tube, 4 mm behind the control panel
 CORNER = [12, 27, 27, 12]
 
 
@@ -57,8 +60,8 @@ def level(lp, y):
     return lp
 
 
-def bow(w, h, r, y, bx, bz, cx, cz):
-    """Rounded rectangle whose sides bulge by bx and bz: the edge of the tube surround."""
+def bow(w, h, r, y, bx, bz, cx, cz, bt=None):
+    """Rounded rectangle whose sides bulge by bx and bz (bt at the top): the edge of the tube surround."""
     p = geo.rrect(w, h, r, 3)
     q, res = [], []
     for i, e in enumerate(p):
@@ -70,9 +73,17 @@ def bow(w, h, r, y, bx, bz, cx, cz):
         if abs(abs(x) - w / 2) < abs(abs(z) - h / 2):
             x += math.copysign(bx * (1 - (2 * z / h) ** 2), x)
         else:
-            z += math.copysign(bz * (1 - (2 * x / w) ** 2), z)
+            z += math.copysign((bz if bt is None or z < 0 else bt) * (1 - (2 * x / w) ** 2), z)
         res.append((x + cx, z + cz))
     return geo.xz(res, y)
+
+
+def on_glass(d, inset=0.0):
+    """Edge of the visible glass, drawn in by `inset`, lying d behind the curved face."""
+    lp = bow(OPEN[0] - 2 * inset, OPEN[1] - 2 * inset, 7, 0, 2.5, 4.5, CX, CZ, 3.5)
+    for p in lp:
+        p.y = geo.tube_y(p.x - CX, p.z, CZ, APEX, RADIUS) + d
+    return lp
 
 
 def front(m, arts):
@@ -84,17 +95,15 @@ def front(m, arts):
 
     a, b, c, d = fx(0), fx(341), fz(0), fz(228)
     z0, z1 = fz(17), fz(224.5)
-    loops = [op(fx(10), fx(288), z0, z1, 2.5, 15.5), op(fx(10), fx(288), z0, z1, 3, 14),
-             op(a + 7, b - 1.5, c + 9.5, d - 1.5, 6, 14), op(a + 0.8, b - 0.3, c + 1.4, d - 0.4, 8.6, 2.2),
+    loops = [op(fx(10), fx(288), z0, z1, 2.5, FLOOR + 1.5), op(fx(10), fx(288), z0, z1, 3, FLOOR),
+             op(a + 7, b - 1.5, c + 9.5, d - 1.5, 6, FLOOR), op(a + 0.8, b - 0.3, c + 1.4, d - 0.4, 8.6, 2.2),
              op(a, b, c, d, 9, 0.7), op(a - 0.8, b + 0.8, c - 0.8, d + 0.8, 9.8, 0)]  # fmt: skip
     loops += [ring(q / 5) for q in range(6)]
     loops += [level(ring(1), SEAM - 0.6), level(ring(1, 0, 0.6), SEAM), level(ring(1, 0, 5), SEAM)]
     ob = geo.loft("front", loops, mat, False, False)
     geo.shade(ob, math.radians(28))
-    # tube surround: from the straight inner frame to the bowed edge of the glass
-    cx, cz = fx(149.5), 158.0
-    sur = [bow(278, z1 - z0, 2.5, 15.0, 0, 0, fx(149), (z0 + z1) / 2), bow(264, 183, 7, 32.5, 2.5, 7.2, cx, cz),
-           bow(263, 182, 7, 34.5, 2.5, 7.2, cx, cz), bow(265, 184, 7, 42, 2.5, 7.2, cx, cz)]  # fmt: skip
+    # tube surround: from the straight inner frame to the bowed edge of the glass, which it follows in depth
+    sur = [bow(278, z1 - z0, 2.5, FLOOR + 1, 0, 0, fx(149), (z0 + z1) / 2), on_glass(-1.4), on_glass(-0.5, 0.4), on_glass(2.5, -0.5)]
     s = geo.loft("surround", sur, mat, False, False)
     geo.shade(s, math.radians(26))
     # control panel, proud of the recess floor
@@ -105,9 +114,9 @@ def front(m, arts):
            plate(m, arts, "b5153", 20.5, 27, (fx(317.8), y - 0.42, fz(193.5))),
            geo.cylinder("lampring", 3.2, y - 0.3, y + 1, "y", mat, (fx(322), fz(118.5)), 18, 0.15),
            geo.cylinder("lamp", 2.5, y - 1.3, y + 1, "y", m["green"], (fx(322), fz(118.5)), 14, 0.7)]  # fmt: skip
-    glass, rim = geo.crt_glass(286, 212, 18, 41, cz, RASTER, m["screen"], m["tube"])
+    glass, rim = geo.crt_face(284, 204, RADIUS, APEX, CZ, RASTER, m["screen"], m["tube"], 13, corner=3.0)
     for o in (glass, rim):
-        geo.move(o, (cx, 0, 0))
+        geo.move(o, (CX, 0, 0))
     out.append(rim)
     for o in (*out, glass):
         shear(o)
@@ -251,12 +260,10 @@ def far(mat):
     # the recess as on the near model, but the control panel lies level with the face and the recess
     # slopes up to it: a wall beside the knobs would look straight into them and bake black
     a, c, d = fx(0), fz(0), fz(228)
-    recess = [op(a, fx(298), c, d, -8), op(a, fx(298), c, d, 0), op(a + 6, fx(289), c + 9, d - 1.5, 14)]
+    recess = [op(a, fx(298), c, d, -8), op(a, fx(298), c, d, 0), op(a + 6, fx(289), c + 9, d - 1.5, FLOOR)]
     geo.cut(shell, [shear(geo.loft("s", recess, None))], mat)
     z0, z1 = fz(17), fz(224.5)
-    cx, cz = fx(149.5), 158.0
-    tube = [bow(278, z1 - z0, 2.5, y, 0, 0, fx(149), (z0 + z1) / 2) for y in (12,)]
-    tube += [bow(262.4, 181.4, 7, y, 2.5, 7.2, cx, cz) for y in (33, 42)]
+    tube = [bow(278, z1 - z0, 2.5, FLOOR - 2, 0, 0, fx(149), (z0 + z1) / 2), on_glass(-0.5, -0.4), on_glass(3, -0.4)]
     geo.cut(shell, [shear(geo.loft("s", [lp[::2] for lp in tube], None))], mat)
     geo.cut(shell, [geo.box("s", (260, 60, 60), (rx(135), BACK + 5, rz(28) - 60), None, 0)], mat)
     hump = [geo.xz(geo.rrect(a, b, 5, 1, rx(196), c), y) for a, b, c, y in ((174, 144, rz(101), BACK - 2), (146, 110, rz(84), D))]
@@ -266,8 +273,8 @@ def far(mat):
 def tube_backing(mat, wall):
     """Far bake only: rays that start behind the bulge of the glass land on the plate instead of
     missing, and those going out to the walls on the sleeve instead of the back of the glass."""
-    sleeve = [bow(242, 161, 7, y, 2.5, 7.2, fx(149.5), 158.0) for y in (31, 42.4)]
-    return [shear(geo.box("backing", (300, 0.6, 226), (fx(149.5), 42.7, 158.0 - 113), mat, 0)), shear(geo.loft("sleeve", sleeve, wall, False, False))]
+    sleeve = [on_glass(1, 11), level(on_glass(0, 11), 36.4)]
+    return [shear(geo.box("backing", (300, 0.6, 226), (CX, 36.7, CZ - 113), mat, 0)), shear(geo.loft("sleeve", sleeve, wall, False, False))]
 
 
 def seam_cover(mat):

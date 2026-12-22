@@ -1,6 +1,6 @@
 ---
 title: ToaruOS
-subtitle: 2010 · From-scratch hobby system
+subtitle: 2026 · From-scratch hobby system
 hero: /posters/toaruos/desktop.webp
 images:
   - src: /posters/toaruos/desktop.webp
@@ -18,6 +18,10 @@ The project’s graphical identity centers on the Yutani compositor, native wind
 ToaruOS shows the educational reach of a coherent hobby system. Writing a kernel is a common learning exercise; maintaining the interfaces required by a graphical desktop, networking stack, userspace, and software ports is much rarer. Each application becomes a test of scheduling, memory, input, fonts, processes, libraries, and inter-process communication.
 
 The system also occupies a productive middle ground between historical imitation and research novelty. Its desktop uses recognizable panels, menus, and terminals, allowing visitors to explore it immediately, while the code beneath remains small enough for contributors to trace across layers.
+
+## What you're looking at
+
+The project dates from 2010, but the copy running here is ToaruOS 2.3.2, released in May 2026, and the exhibit is dated by it.
 
 ## Legacy
 

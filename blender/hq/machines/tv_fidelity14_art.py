@@ -11,9 +11,10 @@ import art
 
 SYS = "/System/Library/Fonts/"
 # plain small parts of the set; names start with tv so that they do not meet the machine's own
-SWATCH = {"tvvoid": "#060606", "tvblack": "#101012", "tvsoft": "#161617", "tvpanel": "#120a0d", "tvred": "#e8203c", "tvcloth": "#2a2620", "tvnickel": "#b7b6b1",
+SWATCH = {"tvvoid": "#060606", "tvblack": "#101012", "tvsoft": "#161617", "tvpanel": "#120a0d", "tvred": "#c00f28", "tvcloth": "#2a2620",
           "tvscrew": "#6d6c6a", "tvlead": "#1d1d1f", "tvtan": "#8a4a30", "tvrubber": "#101011"}  # fmt: skip
 CREAM, WHITE = (216, 212, 196), (232, 232, 228)
+MARK = (112, 110, 106)  # raised marks of the rear cover, as the light catches them
 PPM = 18.0
 
 
@@ -34,6 +35,57 @@ def words(s, cap, color, width=None, index=10, name="HelveticaNeue.ttc", k=PPM):
     w = im.width / ss if width is None else width * k
     im = im.resize((round(w), round(im.height / ss)), art.Image.LANCZOS)
     out = art.Image.new("RGBA", im.size, (*color, 0))
+    out.putalpha(im)
+    return out
+
+
+def glyph(c, t=0.17):
+    """(width, strokes) of a letter of the control panel, traced from its photos: wide and square with soft corners.
+    Height 1, y down; a stroke is (points, corner radius)."""
+    w = {"M": 0.98, "W": 1.12, "I": t, "1": 0.36, "4": 0.82, "V": 0.88, "A": 0.88, "T": 0.8, "L": 0.7, "E": 0.74, "7": 0.74}.get(c, 0.8)
+    a, b = t / 2, w - t / 2  # middle of the left and right stem; the same down the page is a, 0.5, d
+    d, r = 1 - t / 2, 0.24
+    box = [(w / 2, a), (b, a), (b, d), (a, d), (a, a), (w / 2, a)]
+    return w, {
+        "O": [(box, r)], "C": [([(b, 0.24), (b, a), (a, a), (a, d), (b, d), (b, 0.76)], r)], "E": [([(w, a), (a, a), (a, d), (w, d)], r), ([(a, 0.5), (w - 0.05, 0.5)], 0)],
+        "S": [([(w - 0.03, a), (a, a), (a, 0.5), (b, 0.5), (b, d), (0.03, d)], r)], "V": [([(a, 0), (w / 2, d), (b, 0)], 0)], "L": [([(a, 0), (a, d), (w, d)], 0.1)],
+        "U": [([(a, 0), (a, d), (b, d), (b, 0)], r)], "M": [([(a, 1), (a, a), (w / 2, 0.66), (b, a), (b, 1)], 0)], "W": [([(a, 0), (w * 0.29, d), (w / 2, 0.2), (w * 0.71, d), (b, 0)], 0)],
+        "B": [([(a, 0.5), (a, a), (b - 0.03, a), (b - 0.03, 0.5), (a, 0.5)], 0.16), ([(a, 0.5), (b, 0.5), (b, d), (a, d), (a, 0.5)], 0.18), ([(a, 0), (a, 1)], 0)],
+        "R": [([(a, 1), (a, a), (b, a), (b, 0.58), (a, 0.58)], 0.2), ([(a, 0), (a, 1)], 0), ([(w * 0.5, 0.58), (b, 1)], 0)], "P": [([(a, 1), (a, a), (b, a), (b, 0.6), (a, 0.6)], 0.2), ([(a, 0), (a, 1)], 0)],
+        "G": [([(b, 0.22), (b, a), (a, a), (a, d), (b, d), (b, 0.52), (w * 0.48, 0.52)], r)], "H": [([(a, 0), (a, 1)], 0), ([(b, 0), (b, 1)], 0), ([(a, 0.5), (b, 0.5)], 0)],
+        "T": [([(0, a), (w, a)], 0), ([(w / 2, 0), (w / 2, 1)], 0)], "N": [([(a, 1), (a, a), (b, d), (b, 0)], 0)], "A": [([(a, 1), (w / 2, a), (b, 1)], 0), ([(w * 0.24, 0.7), (w * 0.76, 0.7)], 0)],
+        "I": [([(a, 0), (a, 1)], 0)], "1": [([(0, 0.2), (b, a), (b, 1)], 0)], "2": [([(0.02, a), (b, a), (b, 0.5), (a, 0.5), (a, d), (w, d)], 0.2)],
+        "3": [([(0.02, a), (b, a), (b, d), (0.02, d)], 0.2), ([(w * 0.25, 0.5), (b, 0.5)], 0)], "4": [([(w * 0.62, 0), (a, 0.7), (w, 0.7)], 0), ([(w * 0.7, 0.42), (w * 0.7, 1)], 0)],
+        "5": [([(w - 0.03, a), (a, a), (a, 0.43), (w / 2, 0.43)], 0), ([(a, 0.43), (b, 0.43), (b, d), (0.02, d)], 0.22)], "6": [([(w - 0.06, a), (a, a), (a, d), (b, d), (b, 0.45), (a, 0.45)], 0.22)],
+        "7": [([(0, a), (b, a), (w * 0.36, 1)], 0)], "8": [([(w / 2, a), (b - 0.02, a), (b - 0.02, 0.5), (a + 0.02, 0.5), (a + 0.02, a), (w / 2, a)], 0.17), ([(w / 2, 0.5), (b, 0.5), (b, d), (a, d), (a, 0.5), (w / 2, 0.5)], 0.19)],
+    }[c]  # fmt: skip
+
+
+def panel_text(s, width=None, cap=2.6, t=0.17):
+    """Lettering of the control panel, `width` mm over all."""
+    g, gap = [glyph(c, t) for c in s], 0.16
+    u, ss = PPM * cap * 4, 4
+    x, im = 0.0, art.Image.new("L", (round((sum(w for w, _ in g) + gap * len(g) + 0.1) * u), round(u)), 0)
+    d = art.ImageDraw.Draw(im)
+    for w, strokes in g:
+        for pts, r in strokes:
+            line = [pts[0]]
+            for p, q, n in zip(pts, pts[1:], pts[2:], strict=False):
+                if not r:
+                    line.append(q)
+                    continue
+                e = []
+                for o in (p, n):
+                    far = math.hypot(o[0] - q[0], o[1] - q[1])
+                    k = min(r, far / 2) / far
+                    e.append((q[0] + (o[0] - q[0]) * k, q[1] + (o[1] - q[1]) * k))
+                line += [tuple(e[0][i] * (1 - v) ** 2 + q[i] * 2 * v * (1 - v) + e[1][i] * v * v for i in (0, 1)) for v in (j / 8 for j in range(9))]
+            line.append(pts[-1])
+            d.line([((x + a) * u, b * u) for a, b in line], fill=255, width=round(t * u), joint="curve")
+        x += w + gap
+    im = im.crop((0, 0, round((x - gap) * u), im.height))
+    im = im.resize((round(im.width / ss if width is None else width * PPM), round(im.height / ss)), art.Image.LANCZOS)
+    out = art.Image.new("RGBA", im.size, (*CREAM, 0))
     out.putalpha(im)
     return out
 
@@ -89,7 +141,7 @@ def bars():
     """Green, red and blue leaning bars, 13.4 x 5.7 mm."""
     k, ss, w, h = 24.0, 4, 13.4, 5.7
     out = art.Image.new("RGBA", (round(w * k), round(h * k)), (0, 0, 0, 0))
-    for i, c in enumerate(((66, 170, 142), (226, 76, 52), (38, 104, 214))):
+    for i, c in enumerate(((62, 160, 126), (232, 72, 44), (12, 108, 212))):
         m = art.Image.new("L", (round(w * k * ss), round(h * k * ss)), 0)
         x = 0.05 + i * 3.95
         p = [(x, h), (x + 2.75, h), (x + 5.4, 0), (x + 2.65, 0)]
@@ -142,39 +194,43 @@ def warning():
 
 
 def aerial_sign():
-    """ANT. and the aerial sign, moulded into the panel: drawn as a dark sunk mark, 9.4 x 11 mm."""
+    """ANT. and the aerial sign, moulded into the panel: the mark with the light on its edges, 9.4 x 11 mm."""
     k, w, h = 18.0, 9.6, 11.0
-    im = art.Image.new("RGBA", (round(w * k), round(h * k)), (12, 12, 13, 0))
-    p = words("ANT.", 2.9, (12, 12, 13), 9.2, 1, "Helvetica.ttc", k)
+    im = art.Image.new("RGBA", (round(w * k), round(h * k)), (*MARK, 0))
+    p = words("ANT.", 2.9, MARK, 9.2, 1, "Helvetica.ttc", k)
     im.paste(p, (2, 2), p)
     d = art.ImageDraw.Draw(im)
     x, t = 4.6, round(0.55 * k)
-    d.line([(x * k, 4.4 * k), (x * k, 10.4 * k)], fill=(12, 12, 13, 255), width=t)
+    d.line([(x * k, 4.4 * k), (x * k, 10.4 * k)], fill=(*MARK, 255), width=t)
     for s in (-1, 1):
-        d.line([(x * k, 6.4 * k), ((x + s * 1.5) * k, 4.4 * k)], fill=(12, 12, 13, 255), width=t)
+        d.line([(x * k, 6.4 * k), ((x + s * 1.5) * k, 4.4 * k)], fill=(*MARK, 255), width=t)
     return im
 
 
-def moulded(s, cap, width, k=PPM):
-    """Raised letters in the plastic's own colour: a lit and a dark edge."""
-    lit, dark = words(s, cap, (92, 92, 97), width, 0, "Helvetica.ttc", k), words(s, cap, (6, 6, 7), width, 0, "Helvetica.ttc", k)
-    im = art.Image.new("RGBA", (lit.width + 5, lit.height + 5), (0, 0, 0, 0))
-    im.paste(dark, (4, 4), dark)
-    im.paste(lit, (2, 2), lit)
-    mid = words(s, cap, (30, 30, 33), width, 0, "Helvetica.ttc", k)
-    im.paste(mid, (3, 3), mid)
-    return im
+def tuning():
+    """SEARCH, STORE, their two ticks and the frame round them, raised on the wall under the levers: 42.4 x 12.8 mm."""
+    k, ss, w, h = 13.0, 3, 42.4, 12.8
+    size = (round(w * k * ss), round(h * k * ss))
+    m = art.Image.new("L", size, 0)
+    d, u = art.ImageDraw.Draw(m), k * ss
+    d.rounded_rectangle((0.2 * u, 0.2 * u, (w - 0.2) * u, (h - 0.2) * u), radius=2.6 * u, outline=150, width=round(0.32 * u))
+    for x, y0, y1 in ((9.0, 0.9, 5.0), (33.9, 0.6, 5.8)):
+        d.line((x * u, y0 * u, x * u, y1 * u), fill=210, width=round(0.42 * u))
+    for t, x, wide in (("SEARCH", 3.8, 17.0), ("STORE", 27.6, 13.4)):
+        a = words(t, 3.4, MARK, wide, 0, "Helvetica.ttc", u).getchannel("A")
+        m.paste(a, (round(x * u), round(8.6 * u)), a)
+    m = m.resize((round(w * k), round(h * k)), art.Image.LANCZOS)
+    out = art.Image.new("RGBA", m.size, (*MARK, 0))
+    out.putalpha(m)
+    return out
 
 
 def pictures():
     out = {"tv_logo": (logo(), 74 * 19.1 / 255), "tv_bars": (bars(), 5.7), "tv_sel": (selector(), 9.6), "tv_warn": (warning(), 51.0), "tv_ant": (aerial_sign(), 11.0)}
     out["tv_made"] = (words("MADE  IN  ENGLAND", 1.65, CREAM, 22.1, 0, "Helvetica.ttc"), 1.65)
     for i in range(1, 9):
-        p = words(str(i), 2.1, CREAM, None, 5, "Avenir Next.ttc")
-        out[f"tv_{i}"] = (p, 2.1)
-    for s, w in (("VOLUME", 15.0), ("BRIGHTNESS", 22.4), ("CONTRAST", 19.7), ("COLOUR", 14.3), ("POWER", 13.4)):
-        out["tv_" + s] = (words(s, 2.1, CREAM, w, 7, "Avenir Next.ttc"), 2.1)
-    for s, w in (("SEARCH", 17.0), ("STORE", 13.4)):
-        p = moulded(s, 3.6, w)
-        out["tv_" + s] = (p, p.height / PPM)
+        out[f"tv_{i}"] = (panel_text(str(i)), 2.6)
+    for s, w in (("VOLUME", 15.0), ("BRIGHTNESS", 22.8), ("CONTRAST", 19.6), ("COLOUR", 14.0), ("POWER", 13.4)):
+        out["tv_" + s] = (panel_text(s, w), 2.6)
+    out["tv_tune"] = (tuning(), 12.8)
     return out

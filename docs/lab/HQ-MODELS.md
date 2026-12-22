@@ -101,10 +101,9 @@ for a PC tower. `ultra.Parts` sorts the objects of the closed machine by real pa
 so both files share one drawing; what only fakes the inside goes to `fake` and is dropped when open.
 Sockets and plugs are in `ultra_ports.py`: a lofted steel shell round a face drawn in the art stage
 costs a tenth of modelled pins. A card seen only at an angle was laid out by squaring its photo up
-with a homography. `sun_mark.py` has the true outline of the Sun mark; `art.sun_logo`, which `sun.py`
-still uses for the SPARCstation 5, draws the diamond mirrored and the word in another font.
+with a homography. `sun_mark.py` has the true outline of the Sun mark.
 
-`ss5` and `b160l` predate this: their covers are joined into `system`, and the body is solid.
+`b160l` predates this: its cover is joined into `system`, and the body is solid.
 
 ## Close-up checklist: ports, plugs, vents, logos
 
@@ -162,10 +161,11 @@ Shrink textures for the browser with
 
 | File | Use | SPARCstation 5 | HP Visualize B160L |
 |---|---|---|---|
-| `<machine>.near.glb` | the machine in focus | 47 822 triangles, 33 draws, 2.9 MB with WebP textures | 48 846 triangles, 26 draws, 3.2 MB |
-| `<machine>.far.glb` | everything further away | 462 triangles plus the 800 of the screen, 2 draws | 460 plus 800, 2 draws |
+| `<machine>.near.glb` | the machine in focus | 48 700 triangles, 25 draws, 1.8 MB packed with `view/pack.mjs` | 48 846 triangles, 26 draws, 3.2 MB |
+| `<machine>.far.glb` | everything further away | 1 262 triangles with the screen, 2 draws | 460 plus 800, 2 draws |
 
-The SPARCstation 5 is three draws over the bar below; merge its small materials when it is next baked.
+`ss5.open.glb` opens in nine steps: 68 000 triangles, 65 draws, 4.3 MB packed. `machines/ss5.sources.md`
+lists the picture behind each part.
 
 The Commodore 64 set (`c64.py`, `commodore.py`, `c64_art.py`: computer, 1702, 1541) comes to
 48 000 triangles in 24 draws; `machines/c64.sources.md` lists the picture behind each connector,
@@ -203,7 +203,7 @@ Flat panels use `crt_glass(..., bulge=0)`. `crt_glass` with a bulge still works 
 - Key layout and legends match the real keyboard and read in the close-up.
 - Colours compared with a photo, allowing for its light; plastic has grain, not flat gloss.
 - The rear is modelled too: connectors, slots, inlet.
-- Near version at most 50 000 triangles and 30 draws; far version at most 1 500 and 2.
+- Near version at most 50 000 triangles and 30 draws; far version at most 1 500 and 3.
 
 ## Which tool
 
@@ -229,6 +229,8 @@ Use the Blender kit. 3D Builds is useful for trying a shape, not for the finishe
   `_hide_prints` takes them out of the AO bake.
 - Raised or see-through prints used to leave boxes in the far version: `tint_ground` now looks
   up the paint behind each print, and `fill_misses` spreads neighbouring paint into holes.
+  Where the part behind is painted from a sheet or a swatch, the colour is read from that sheet, unless the
+  machine sets the material's `flat` itself.
 - Speckled plastic carries its speck tile in the material (`speck=`), so the far version keeps
   the mean colour. Give each colour of plastic its own tile.
 - The artwork stage runs in `python3`; set `HQ_PYTHON=<venv>/bin/python` when Pillow lives in
@@ -242,12 +244,20 @@ Use the Blender kit. 3D Builds is useful for trying a shape, not for the finishe
 - Clouds on large flat covers, seen from behind at a low angle, came from a too strong roughness
   mottle (`art.grain`) and from AO sampling noise (`even_out`). Check that view on every machine.
 - Bakes run on the graphics chip (`HQ_DEVICE` overrides). On the M5: 17 s a machine instead of 35;
-  two at once is the most that pays.
+  one bake uses less than a core and the graphics chip only in bursts, so eight at once pay as long as
+  the processor is not full of other work.
 - `smart_project` can place islands outside the texture; pack them afterwards.
 
 - An open sheet (the monitor's grille) baked from its back side comes out black: check that
   its faces look outward.
 - A cutter without a material leaves an empty slot that stops the bake; `geo.cut` now fills it.
+- The far bake cannot see a black backing 22 mm behind a sheet; 4-5 mm behind it works.
+- Leads are left out of the far bake, because they used to leave their shadow on the panels. A machine whose
+  far version has leads says `"far_cables": True` in its kit. Other optional keys: `far_size` (2048 when small
+  names must read), `under` (mm, 40; how high the underside of a tipped or tall-footed case reaches), and no `glass` at all for a
+  server or cabinet without a screen.
+- An L-shaped key is `Key(..., notch=(width, height, corner))`; `caps(plain=True)` saves a third of the triangles.
+- A view in the JSON is `[position, target, fov, width, height, hidden groups, roll in degrees]`; all but two are optional.
 - A print that overlaps a hole hides the hole in the far version: keep the art's box clear of it.
 
 ## Sun Ultra 20 (`ultra20`)
@@ -285,3 +295,9 @@ Indy photos on Wikimedia Commons: `SGI Indy CRT Keyboard Mouse.jpg` (desk set, C
 Macintosh photos there: `Apple Museum Prague Macintosh 128K 1984 1.jpg` (desk set, CC0) and
 `Macintosh 128K - Badge direct (3655727515).jpg` (rear badge, CC BY 2.0). Commons answers 429
 to quick downloads; fetch one file at a time.
+
+## Shadows in a viewer
+
+three.js measures `shadow.bias` as a share of the shadow camera's range. With the default range of 500 m a bias of
+-0.0004 is 20 cm, so everything closer than that to its caster is lit: no contact shadows, and light inside closed cases.
+Set the light's `shadow.camera.near` and `far` tight around the scene (1 to 7 m in our viewers).

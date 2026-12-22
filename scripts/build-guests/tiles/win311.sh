@@ -556,7 +556,7 @@ fi
 # Clean shutdown helper: monitor `quit` first, pidfile SIGTERM as fallback.
 # NEVER pkill by name (would kill live gallery stations / CT110 / macOS VMs).
 mon_cmd() { printf '%s\n' "$1" | socat - "UNIX-CONNECT:${MON_SOCK}" >/dev/null 2>&1 || true; }
-# shellcheck disable=SC2317 # invoked only via the EXIT/INT/TERM trap below
+# shellcheck disable=SC2317,SC2329 # invoked only via the EXIT/INT/TERM trap below
 cleanup() {
   if [[ -S "$MON_SOCK" ]]; then
     mon_cmd "quit"

@@ -2,12 +2,12 @@
 
 MEASURED  computer 13.6 x 9.6 x 10.9 in (published specification, everymac.com); keyboard
           width 13 1/4 in (Computer History Museum 102672987); mouse body 97 x 62 mm
-          (Museums Victoria 1223787).
+          (Museums Victoria 1223787), its height 37 mm from the owner's guide 030-0687-B, page 150.
 SCALED    front, rear, flank, top and underside from square-on seller photos of an M0001P
           case and of an M0001 (shape only; its Plus parts are left out); badge from Commons
           "Macintosh 128K - Badge direct"; keyboard depth, bevels and key block from seller
           photos of an M0110 by the 19.05 mm key pitch.
-ESTIMATED picture area, tube curvature, screen recess depth, mouse height and flanks, the
+ESTIMATED picture area, screen recess depth, mouse flanks, the
           keyboard's lower shell, all small relief.
 
           The back, its plugs and the cord sockets have their own source list in mac_rear.py.
@@ -27,6 +27,7 @@ from parts import mark
 W, D, H = 244.0, 277.0, 345.0
 OZ = 231.0  # centre of the screen opening
 RASTER = (174.0, 116.2)  # 512 x 342 square pixels
+TUBE = (10.0, 500.0)  # middle of the glass and its radius, curved both ways: machines/mac128k.sources.md
 
 
 def materials(a):
@@ -40,7 +41,7 @@ def materials(a):
         "steel": pl.material("steel", "#c9c6bb", 0.32, 0.85),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/apple_decals.png", blend=True),
         "screen": pl.material("screen", "#1c211f", 0.12),
-        "tube": pl.material("tube", "#474a48", 0.12),
+        "tube": pl.material("tube", "#2e312f", 0.12),
     }
 
 
@@ -210,11 +211,23 @@ def shell(m, arts):
     return parts
 
 
+def seal(m):
+    """Black rubber lying on the glass, and the sleeve behind the bezel that reaches back to its corners."""
+
+    def on(w, h, r, dy):
+        return [geo.Vector((p.x, geo.tube_y(p.x, p.z, OZ, *TUBE) + dy, p.z)) for p in barrel(w, h, r, 0)]
+
+    ring = [on(190, 153, 13, -0.35), on(181, 142, 11, -0.35), on(180.6, 141.6, 11, 0.4)]
+    sleeve = [barrel(186.6, 147.6, 12, 16), barrel(186.6, 147.6, 12, 27)]
+    return [geo.loft("seal", ring, m["dark"], False, False), geo.loft("seal", sleeve, m["dark"], False, False)]
+
+
 def macintosh(m, arts):
     """The computer; returns its parts and the picture tube."""
     parts = [*bezel(m), *shell(m, arts)]
-    glass, edge = geo.crt_glass(192, 153, 9.5, 21.5, OZ, RASTER, m["screen"], m["tube"])
+    glass, edge = geo.crt_face(193, 160, TUBE[1], TUBE[0], OZ, RASTER, m["screen"], m["tube"], corner=3.0)
     parts.append(edge)
+    parts += seal(m)
     parts += mac_rear.phone_socket(m, 83, 25.8, 40.5, -1)
     parts.append(mark(m, arts, "front", 14.6, (-91.3, 0.55, 82.2)))
     parts.append(mark(m, arts, "i_sun", 10.5, (-88, 33.85, 23)))
@@ -291,15 +304,15 @@ def mouse(m, arts):
         "mlow", [lp(3, 3, 3, 6, 1), lp(0.4, 0.4, 0.4, 7, 4), lp(0, 0, 0, 7, 6), lp(0, 0, 0, 7, 12)], m["case"]
     )
     gap = geo.loft("mgap", [lp(0.8, 0.8, 0.8, 6.5, 11), lp(0.8, 0.8, 0.8, 6.5, 13.4)], m["dark"])
-    top = geo.loft("mtop", [lp(0, 0, 0, 7, 12.8), lp(0.5, 0.5, 0.5, 7, 20),
-                            lp(5, 13, 6.5, 3, lambda x, y: 32.5 - 0.02 * max(0, y))], m["case"])  # fmt: skip
+    top = geo.loft("mtop", [lp(0, 0, 0, 7, 12.8), lp(0.5, 0.5, 0.5, 7, 21.5),
+                            lp(5, 13, 6.5, 3, lambda x, y: 36.7 - 0.02 * max(0, y))], m["case"])  # fmt: skip
     geo.bevel(top, 1.6, 3, 14)
     cx, cy, bw, bl = 0, ln / 2 - 23.5, 39.5, 29.5
-    geo.cut(top, [geo.box("s", (bw + 1.4, bl + 1.4, 20), (cx, cy, 24), None, 1.4, 2)], m["dark"])
+    geo.cut(top, [geo.box("s", (bw + 1.4, bl + 1.4, 20), (cx, cy, 28.2), None, 1.4, 2)], m["dark"])
     btn = geo.box("btn", (bw, bl, 9), (0, 0, -8.2), m["taupe"], 1.3, 3)
-    geo.move(btn, (cx, cy, 32.3), (-1.2, 0, 0))
-    geo.cut(top, [geo.box("s", (10.6, 10.6, 1.0), (-13, -ln / 2 + 22.5, 32.15), None, 0)], m["case"])
-    parts = [low, gap, top, btn, mark(m, arts, "apple", 9.6, (-13, -ln / 2 + 22.5, 32.25), (1, 0, 0), (0, 1, 0))]
+    geo.move(btn, (cx, cy, 36.5), (-1.2, 0, 0))
+    geo.cut(top, [geo.box("s", (10.6, 10.6, 1.0), (-13, -ln / 2 + 22.5, 36.35), None, 0)], m["case"])
+    parts = [low, gap, top, btn, mark(m, arts, "apple", 9.6, (-13, -ln / 2 + 22.5, 36.45), (1, 0, 0), (0, 1, 0))]
     for i in range(6):
         parts.append(
             geo.cylinder(

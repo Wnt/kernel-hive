@@ -1,0 +1,220 @@
+{
+ "name": "Commodore Amiga 1000",
+ "screen": "spa/public/posters/a1000/desktop.webp",
+ "views": {
+  "yleis": [[-0.72, 0.75, 1.15], [0.03, 0.19, -0.02], 30],
+  "edesta": [[0, 0.32, 1.85], [0.05, 0.21, 0], 22, 1400, 1200],
+  "kylki": [[2.2, 0.25, 0.0], [0, 0.21, 0.0], 18, 1400, 1000],
+  "vkylki": [[-2.2, 0.25, 0.0], [0, 0.21, 0.0], 18, 1400, 1000],
+  "takaa": [[0, 0.32, -1.85], [0, 0.2, -0.2], 21, 1400, 1200],
+  "takamatala": [[0.55, 0.26, -1.15], [0, 0.13, -0.2], 28],
+  "ylh": [[0.03, 2.1, 0.02], [0.03, 0, 0.02], 25, 1300, 1300],
+  "viisto": [[0.62, 0.88, 1.02], [0.0, 0.17, 0.02], 30, 1000, 1153],
+  "koneetu": [[0, 0.1, 1.05], [0, 0.06, 0.125], 8.6, 1500, 400, ["monitor", "keyboard", "cables", "mouse"]],
+  "konevino": [[-0.42, 0.36, 0.62], [0, 0.05, -0.02], 32, 1500, 900, ["monitor", "keyboard", "cables", "mouse"]],
+  "konetaka": [[0, 0.08, -1.15], [0, 0.055, -0.205], 10, 1500, 460, ["monitor", "keyboard", "cables", "mouse"]],
+  "konekylki": [[1.35, 0.1, -0.04], [0, 0.055, -0.04], 6, 1500, 560, ["monitor", "keyboard", "cables", "mouse"]],
+  "konevkylki": [[-0.75, 0.22, 0.33], [-0.1, 0.06, -0.02], 26, 1500, 800, ["monitor", "keyboard", "cables", "mouse"]],
+  "pohja": [[0, -1.15, -0.04], [0, 0.03, -0.0401], 19, 1500, 1100, ["monitor", "keyboard", "cables", "mouse"]],
+  "kilvet": [[-0.187, 0.085, 0.3], [-0.187, 0.073, 0.125], 27, 1400, 800, ["monitor", "keyboard", "cables", "mouse"]],
+  "merkki": [[-0.184, 0.05, 0.24], [-0.184, 0.045, 0.125], 22, 1500, 500, ["monitor", "keyboard", "cables", "mouse"]],
+  "levy": [[0.16, 0.12, 0.33], [0.147, 0.073, 0.125], 28, 1400, 800, ["monitor", "keyboard", "cables", "mouse"]],
+  "kytkin": [[-0.36, 0.1, 0.13], [-0.225, 0.07, 0.09], 22, 1300, 900, ["monitor", "keyboard", "cables", "mouse"]],
+  "joy": [[0.42, 0.1, 0.08], [0.225, 0.058, 0.062], 26, 1300, 800, ["monitor", "keyboard", "cables", "mouse"]],
+  "laajennus": [[0.5, 0.12, -0.02], [0.225, 0.05, -0.07], 32, 1400, 800, ["monitor", "keyboard", "cables", "mouse"]],
+  "hiiripistoke": [[0.48, 0.17, 0.17], [0.235, 0.045, 0.085], 26, 1300, 900],
+  "portitv": [[0.13, 0.09, -0.45], [0.135, 0.055, -0.2], 38, 1600, 800, ["monitor", "keyboard", "cables", "mouse"]],
+  "portitk": [[0.0, 0.09, -0.42], [0.0, 0.055, -0.2], 38, 1600, 800, ["monitor", "keyboard", "cables", "mouse"]],
+  "portito": [[-0.08, 0.09, -0.42], [-0.08, 0.055, -0.2], 32, 1500, 800, ["monitor", "keyboard", "cables", "mouse"]],
+  "ritila": [[-0.17, 0.08, -0.52], [-0.165, 0.055, -0.2], 25, 1300, 1000, ["monitor", "keyboard", "cables", "mouse"]],
+  "virta": [[0.0, 0.09, -0.42], [-0.098, 0.02, -0.16], 24, 1300, 900, ["monitor", "keyboard", "cables", "mouse"]],
+  "pistokkeet": [[0.12, 0.2, -0.66], [0.02, 0.075, -0.25], 32, 1500, 900],
+  "arvokilpi": [[-0.14, -0.2, -0.098], [-0.14, 0.035, -0.0981], 36, 1500, 600, ["monitor", "keyboard", "cables", "mouse"]],
+  "nayttoetu": [[0, 0.3, 1.15], [0, 0.28, 0.1], 22, 1300, 1250, ["system", "keyboard", "cables", "mouse"]],
+  "naytonvino": [[0.55, 0.62, 0.75], [0, 0.28, 0.05], 26, 1100, 1153, ["cables", "mouse"]],
+  "putki": [[1.1, 0.36, 0.42], [0.0, 0.305, 0.11], 18, 1300, 1000, ["cables", "mouse"]],
+  "nayttoalue": [[0.1, 0.14, 0.42], [0.02, 0.15, 0.11], 34, 1500, 700, ["keyboard", "mouse"]],
+  "nayttomerkki": [[-0.11, 0.18, 0.3], [-0.11, 0.176, 0.11], 20, 1300, 500, ["keyboard", "mouse"]],
+  "nayttotaka": [[0.32, 0.42, -1.05], [0, 0.27, -0.15], 24, 1400, 1200, ["system", "keyboard", "cables", "mouse"]],
+  "nayttoliit": [[0.02, 0.19, -0.6], [0.01, 0.15, -0.235], 30, 1600, 800, ["system", "keyboard", "cables", "mouse"]],
+  "nayttoliitv": [[0.09, 0.17, -0.45], [0.075, 0.155, -0.235], 28, 1500, 900, ["system", "keyboard", "cables", "mouse"]],
+  "nayttokylki": [[-0.75, 0.42, 0.62], [-0.05, 0.27, -0.02], 26, 1200, 1200, ["system", "keyboard", "cables", "mouse"]],
+  "nappaimisto": [[0, 0.72, 0.2], [0, 0.02, 0.179], 15.5, 1700, 760, ["system", "monitor", "cables", "mouse"]],
+  "nappivas": [[-0.1, 0.27, 0.38], [-0.1, 0.02, 0.18], 34, 1500, 900, ["cables", "mouse", "monitor"]],
+  "nappioik": [[0.12, 0.27, 0.38], [0.12, 0.02, 0.18], 34, 1500, 900, ["cables", "mouse", "monitor"]],
+  "nappivino": [[0.42, 0.24, 0.46], [0.05, 0.02, 0.18], 30, 1440, 910, ["cables", "mouse", "monitor", "system"]],
+  "nappipohja": [[0, -0.62, 0.18], [0, 0.01, 0.1801], 17.5, 1500, 650, ["system", "monitor", "cables", "mouse"]],
+  "hiiri": [[0.293, 0.42, 0.17], [0.293, 0.02, 0.167], 18, 800, 1100, ["system", "monitor"]],
+  "hiiripohja": [[0.293, -0.42, 0.17], [0.293, 0.01, 0.1701], 18, 800, 1100, ["system", "monitor", "keyboard"]],
+  "hiirikylki": [[0.52, 0.07, 0.2], [0.293, 0.012, 0.17], 22, 1300, 700, ["system", "keyboard", "cables"]],
+  "hiirivino": [[0.44, 0.16, 0.42], [0.293, 0.015, 0.17], 22, 1300, 900],
+  "sisus": [[0.35, 0.6, 0.55], [0, 0.08, 0], 36, 1600, 1000],
+  "kuoppa": [[-0.1, 0.27, -0.03], [-0.15, 0.0, -0.15], 50, 1200, 900, ["monitor", "cables"]],
+  "sisustaka": [[0.12, 0.3, 0.12], [0.03, 0.06, -0.2], 34, 1600, 900, ["monitor", "cables"]],
+  "etuaukko": [[-0.03, 0.09, 0.44], [-0.02, 0.07, 0.28], 58, 1500, 700, ["keyboard", "cables", "mouse"]],
+  "aukivino": [[-1.5, 1.5, 1.9], [-0.05, 0.22, -0.05], 34, 1500, 1100],
+  "garage": [[-0.12, 0.1, 0.75], [0, 0.04, 0.12], 26, 1500, 700, ["cables"]]
+ },
+ "page": {
+  "maker_year": "1985",
+  "intro": "Commodore's first Amiga, with its 1080 colour monitor, detached German keyboard and two-button mouse.",
+  "dims": [
+   [
+    "Computer",
+    "451 × 330 × 108 mm, Commodore's brochure. Openings, ports, vents and rails are measured from straight-on photos and scaled to that. Recess depths and the parts behind the clip-on front cover are estimates."
+   ],
+   [
+    "Monitor",
+    "Commodore 1080, 360 × 342 × 376 mm. Width and depth from a published specification, height and front from photos. The label on the back is the 120 V one, the only one in the photos, although the computer is a European model. The steps of the case, the vents and the rear are scaled from oblique pictures. The curve of the glass (radius 570 mm) and the bow of the front (12 mm) are estimates."
+   ],
+   [
+    "Keyboard",
+    "412 × 160 mm, scaled from the 19.05 mm key pitch. German layout from photos. The height is an estimate."
+   ],
+   [
+    "Mouse",
+    "62 × 96 mm, scaled from photos. The height is an estimate."
+   ],
+   [
+    "Cables",
+    "Keyboard, mouse, RGB, audio and mains. The hoods of the RGB cable and the mains plugs are estimates."
+   ],
+   [
+    "Screen picture",
+    "A still from the museum's own machine"
+   ]
+  ],
+  "cams": [
+   [
+    "Overview",
+    [
+     -0.72,
+     0.75,
+     1.15
+    ],
+    [
+     0.03,
+     0.19,
+     -0.02
+    ]
+   ],
+   [
+    "Front",
+    [
+     0,
+     0.32,
+     1.6
+    ],
+    [
+     0.03,
+     0.2,
+     0
+    ]
+   ],
+   [
+    "Badges",
+    [
+     -0.17,
+     0.16,
+     0.48
+    ],
+    [
+     -0.15,
+     0.07,
+     0.12
+    ]
+   ],
+   [
+    "Disk drive",
+    [
+     0.17,
+     0.14,
+     0.45
+    ],
+    [
+     0.14,
+     0.07,
+     0.12
+    ]
+   ],
+   [
+    "Keyboard",
+    [
+     -0.06,
+     0.42,
+     0.6
+    ],
+    [
+     0,
+     0.02,
+     0.17
+    ]
+   ],
+   [
+    "Mouse and port 1",
+    [
+     0.62,
+     0.3,
+     0.42
+    ],
+    [
+     0.25,
+     0.03,
+     0.12
+    ]
+   ],
+   [
+    "Right side",
+    [
+     1.0,
+     0.35,
+     0.35
+    ],
+    [
+     0.05,
+     0.16,
+     -0.02
+    ]
+   ],
+   [
+    "Rear",
+    [
+     0.4,
+     0.42,
+     -1.2
+    ],
+    [
+     0,
+     0.17,
+     -0.2
+    ]
+   ],
+   [
+    "Ports",
+    [
+     0.12,
+     0.2,
+     -0.66
+    ],
+    [
+     0.02,
+     0.075,
+     -0.25
+    ]
+   ],
+   [
+    "Monitor rear",
+    [
+     0.12,
+     0.3,
+     -0.75
+    ],
+    [
+     0.02,
+     0.17,
+     -0.24
+    ]
+   ]
+  ]
+ }
+}

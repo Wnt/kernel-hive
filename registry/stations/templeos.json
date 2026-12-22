@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "templeos",
-  "era_year": 2013,
+  "era_year": 2017,
   "enabled": true,
   "build": {
     "rows": [
@@ -198,12 +198,12 @@
     "archetypeId": "beige-ibm-pc",
     "transport": "streamhost",
     "accentColor": "#f2c14e",
-    "eraLabel": "2013 · TempleOS"
+    "eraLabel": "2017 · TempleOS 5.03"
   },
   "museum": {
     "id": "templeos",
     "displayName": "TempleOS",
-    "year": 2013,
+    "year": 2017,
     "lineage": "Terry A. Davis / from-scratch",
     "arch": "x86_64",
     "ramMB": 1024,
