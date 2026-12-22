@@ -11,7 +11,7 @@ from parts import mark, wide
 from machines import dim8100_art as art
 from machines import dim8100_case as case
 
-IO_Y = 444.5  # face of the coloured sheet
+IO_Y = case.PLATE - 4.5  # face of the coloured sheet
 SHEET = (-1, 0, 0), (0, 0, 1)  # right and up of a print seen from the rear
 
 

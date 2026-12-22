@@ -156,8 +156,8 @@ def bezel(m):
         w = case.half(z) - d
         e, y0 = w - 7.0, C(z) + d
         q = [(e + 7.0 * math.sin(math.pi / 2 * i / 5), y0 + bow(e) + 9.5 * (1 - math.cos(math.pi / 2 * i / 5))) for i in range(6)]
-        pts = [(-w, back)] + [(-x, y) for x, y in reversed(q)]
-        pts += [(e * (i / 10 - 1), y0 + bow(e * (i / 10 - 1))) for i in range(1, 20)] + q + [(w, back)]
+        pts = [(-w, case.SEAM + back)] + [(-x, y) for x, y in reversed(q)]
+        pts += [(e * (i / 10 - 1), y0 + bow(e * (i / 10 - 1))) for i in range(1, 20)] + q + [(w, case.SEAM + back)]
         return [geo.Vector((x, y, z + dz)) for x, y in pts]
 
     ob = geo.loft("bezel", [loop(0, 1.2), *(loop(z, 0) for z in (1.2, GAP, 402, 412, 422, 432, 439)), loop(443, 1.5)], m["case"])
@@ -166,7 +166,7 @@ def bezel(m):
     e = EDGE + 0.4
     up = [(edge(z) + 0.4, z) for z in (436, 439.5, 442.1)] + [(case.half(442.1) + 1, 442.1)]
     hole = [*ellipse(e, RECESS_B, PANEL_Z), *((-px, pz) for px, pz in up), (-up[-1][0], 460), (up[-1][0], 460), *reversed(up)]
-    geo.cut(ob, [geo.prism("s", hole, "y", -60, -1.2, None)], m["case"])
+    geo.cut(ob, [geo.prism("s", hole, "y", -60, case.SEAM - 1.2, None)], m["case"])
     x, z, r = RELEASE
     geo.cut(ob, [geo.cylinder("s", r + 0.5, -60, -4, "y", None, (x, z), 28)], m["case"])
     geo.cut(ob, [geo.box("s", (25, 60, 0.9), (x - r - 12.4, -30.6, z + 1.0), None, 0)], m["case"])
@@ -182,7 +182,7 @@ def bezel(m):
         px = -85.5 + 19 * i
         out.append(geo.box("fin", (1.2, 8, 7), (px, F(px, GAP) + 9, GAP - 5), m["silver"], 0))
     for s in (-1, 1):  # dark line between the front and the covers
-        out.append(geo.prism("jointline", case.section(s, 0.9) + case.section(s, 2.6)[::-1], "y", -0.4, 1.1, m["black"]))
+        out.append(geo.prism("jointline", case.section(s, 0.9) + case.section(s, 2.6)[::-1], "y", case.SEAM - 0.4, case.SEAM + 1.1, m["black"]))
     y = F(x, z)
     yaw = math.degrees(math.atan(2 * BOW * x / 98**2))
     out.append(geo.move(geo.cylinder("release", r, -2.6, 6, "y", m["case"], (0, 0), 20, 0.9), (x, y + 2.4, z), (TILT, 0, yaw)))
@@ -225,7 +225,7 @@ def frame(m):
     holes = [outer, [(-w - 2.2, a - 2.2), (w + 2.2, a - 2.2), (w + 2.2, b + 2.2), (-w - 2.2, b + 2.2)], ports.circle(6.9, 28, *EJECT), ports.circle(1.3, 12, -22.3, 412.2)]
     ob = slab("frame", [*side, *((-x, z) for x, z in reversed(side))], 9.0, s, r=2.4, n=28, holes=holes)
     e = edge(z1)
-    lid = [(x, F(x, z1) + 8.96) for x in [-e + 2 * e * i / 24 for i in range(25)]] + [(e, -1), (-e, -1)]
+    lid = [(x, F(x, z1) + 8.96) for x in [-e + 2 * e * i / 24 for i in range(25)]] + [(e, case.SEAM - 1), (-e, case.SEAM - 1)]
     parts = [ob, geo.prism("lid", lid, "z", z1 - 2.6, z1, s)]
     lens_rings = [(outer, 0.0), (lens(62.3, 417.6, 429.6, 6.6, 7.4), 0.45), (lens(61.2, 418.4, 428.8, 6.4, 7.2), 1.6), (lens(56.0, 419.2, 428.2, 4.4, 5.0), 6.5)]
     funnel = [[geo.Vector((x, F(x, z) + d, z)) for x, z in o] for o, d in lens_rings] + [[geo.Vector((x, -17, z)) for x, z in lens(48.5, 420.0, 427.4, 1.4, 1.6)]]
