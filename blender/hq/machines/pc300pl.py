@@ -25,7 +25,7 @@ from machines import pc300pl_monitor as mon
 from machines import pc300pl_rear as rear
 
 UNIT = (0, -95, 0)
-MON = (0, UNIT[1] + 18, case.H)
+MON = (0, UNIT[1] + 18, case.H + 0.3)  # on its feet: level with the lid, the far bake would take the foot's underside for the outside
 KEYS = (-14, -232, 0)
 MOUSE = (292, -232, 0)
 LIFT = (0, -52, 320)
