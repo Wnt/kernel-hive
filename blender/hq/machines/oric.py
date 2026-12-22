@@ -111,7 +111,7 @@ def build(a, arts):
     keys = [*case.caps(m, arts), *case.keybed(m)]
     for g in (top, base, keys):
         case.stand(g, AT_PC)
-    screen, glass, _ = tv.television(m, arts)
+    screen, glass, _ = tv.television(m, arts, raster=(261, 195.75))
     place([*screen, glass], AT_TV)
     wires = ports.cables(m, AT_PC, AT_TV)
     for g in (top, base, keys, screen, wires):

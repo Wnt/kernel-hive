@@ -14,7 +14,7 @@ locally only, none is in the repository. `gallery/NN` is `spa/public/posters/sin
 | Grooves over deck, housing and left end | seven, pitch 18.85 mm, 0.6 mm wide | `gallery/03`; `open/kotelo-sivu-vasen-1` | SCALED; depth ESTIMATE |
 | Ribbed right end | 56 ribs over top and end, plain front and rear faces | `open/kotelo-sivu-oikea-1` (count from the pitch); `photos/128208785310/10`, `/11` | SCALED; depth 0.6 mm ESTIMATE |
 | Keyboard | 65 keys, key pitch 18.85 mm, square foot, round raised top cut straight at the rear, dished, half matt | `gallery/03`; `photos/206674858649/05`; heights `open/kotelo-sivu-vasen-1` | SCALED; dish 0.8 mm ESTIMATE, by the reflections in `ql-video-refs/ql/keyboard/oikea-puoli-lahelta` |
-| Legends | Helvetica, letters 5.45 mm, words 2.5 mm; slanted ' and ", wide low square brackets, heavier signs | `gallery/03`; `ql-video-refs/ql/keyboard/oikea-puoli-lahelta`; drawn with Nimbus Sans | SCALED |
+| Legends | Helvetica, letters 5.45 mm, words 2.5 mm; slanted ' and ", tall narrow square brackets (3.8 x 2.0 mm), heavier signs | `gallery/03`; `ql-video-refs/ql/keyboard/oikea-puoli-lahelta`; drawn with Nimbus Sans | SCALED |
 | Raised "sinclair" | outline traced for the Spectrum, 82.4 mm wide with the long r, glossy | `gallery/03` (same proportions, 10.6 mm high) | SCALED; relief ESTIMATE |
 | Raised "QL" | 12.9 x 7.5 mm, tail of the Q below the line | `gallery/03`; `photos/128208785310/10` | SCALED; relief ESTIMATE |
 | Power lamp | smoked window front left, 1.7 x 5.4 mm | `gallery/03`; `photos/128208785310/08` | SCALED |

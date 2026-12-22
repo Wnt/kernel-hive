@@ -71,12 +71,13 @@ def word_mask(w, h):
                     x0 = x + V + q * (t + V)
                     box(x0, -0.01, x0 + t, 1 - H, 0.15, 0, (True, True, False, False))
             if c == "r":
+                arm = H + 0.04
                 box(x, 0, x + V, 1)
-                box(x, 1 - H, x + a, 1)
-                box(x + a - V * 0.92, 0.66, x + a, 1, 0.12, corners=(False, True, False, False))
-                d.pieslice(((x + V - 0.02) * sx, HH - (1 - H + 0.01) * k, (x + V + 0.26) * sx, HH - (1 - H - 0.25) * k), 180, 270, fill=255)
-                d.ellipse(((x + V + 0.0) * sx, HH - (1 - H) * k, (x + V + 0.34) * sx, HH - (1 - H - 0.3) * k), fill=0)
-                d.rectangle(((x + a - V * 0.92) * sx, HH - (1 - H) * k, (x + a) * sx, HH - 0.7 * k), fill=255)
+                box(x, 1 - arm, x + a, 1)
+                r = 0.2 * sx  # a quarter circle joins the stem to the arm
+                X, Y = (x + V) * sx, HH - (1 - arm) * k
+                d.rectangle((X, Y, X + r, Y + r), fill=255)
+                d.ellipse((X, Y, X + 2 * r, Y + 2 * r), fill=0)
             x += a + gap
 
     return _mask(w, h, draw)

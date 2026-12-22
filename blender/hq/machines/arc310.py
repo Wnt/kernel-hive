@@ -80,7 +80,7 @@ def scart_plug(m, x, y, z):
 
 def cables(m):
     ux, uy, uz = UNIT
-    c, b = m["cord"], m["blackcord"]
+    c = m["cord"]
     out = []
     # keyboard: coil behind the keyboard, moulded plug in the nose of the case
     kx, ky, kz = (p + q for p, q in zip(kbd.cord_end(), KEYS, strict=True))
