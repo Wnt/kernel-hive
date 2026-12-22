@@ -3,11 +3,21 @@
 import geo
 import ultra
 import ultra_art
+import ultra_open
+import ultra_ports as ports
 from machines import merge, paint, place
 
 
 def art(a):
     return ultra_art.artwork(a)
+
+
+def open_art(a):
+    return ultra_open.ultra20_open_art(a)
+
+
+def open_kit(a, arts):
+    return ultra_open.ultra20_open(a, arts)
 
 
 def build(a, arts):
@@ -20,23 +30,24 @@ def build(a, arts):
     mouse = place(ultra.mouse(m, arts), at_mouse, -6)
     back = 40 + ultra.B
     ux, uz = ultra.rx(131, 681.7)  # the lower pair of rear USB sockets
-    vx, vz = ultra.rx(135.3, 521.7)
+    vx, vz = ultra.rx(187.2, 743.2)  # the card's first DVI socket: with a card fitted, the monitor goes there
     cables = [
         geo.tube("kcable", [(-316, -176, 5), (-316, -150, 3.2), (-290, -112, 3.2), (-200, -84, 3.2), (-40, -78, 3.2),
-                            (70, -50, 3.2), (112, 60, 3.2), (128, 230, 3.2), (200, back + 40, 3.2),
-                            (292 + ux, back + 58, 60), (292 + ux, back + 32, uz), (292 + ux, back + 20, uz)],
-                 2.4, m["cable"], 8, 5),
+                            (70, -50, 3.2), (112, 60, 3.2), (128, 230, 3.2), (196, back + 62, 3.2), (270 + ux, back + 98, 10),
+                            (292 + ux, back + 100, 60), (292 + ux, back + 84, uz - 26), (292 + ux, back + 58, uz - 2),
+                            (292 + ux, back + 38, uz)], 2.4, m["cable"], 8, 5),
         geo.tube("mcable", [(177, -201, 10), (180, -186, 6), (172, -156, 2.2), (120, -122, 2.2), (20, -112, 2.2),
-                            (-70, -92, 2.2), (-102, -100, 6), (-104, -116, 14), (-104, -124, 15)],
-                 1.9, m["cable"], 8, 5),
+                            (-62, -84, 2.2), (-98, -72, 7), (-104, -88, 14.6), (-104, -117, 15.3)],
+                 1.9, m["cable"], 7, 5),
         geo.tube("vcable", [(-4, 50, 134), (-8, 66, 118), (-10, 110, 30), (40, 190, 4.2), (150, back + 10, 4.2),
-                            (250, back + 86, 30), (292 + vx, back + 80, 160), (292 + vx, back + 52, vz),
-                            (292 + vx, back + 24, vz)], 4.0, m["cable"], 10),
+                            (250, back + 86, 30), (292 + vx, back + 104, 104), (292 + vx, back + 78, vz),
+                            (292 + vx, back + 52, vz)], 4.0, m["cable"], 10, 7),
     ]  # fmt: skip
-    plug = geo.box("vplug", (15, 34, 33), (292 + vx, back + 10, vz - 16.5), m["cable"], 3, 2)
-    cables.append(geo.box("uplug", (8, 28, 15), (292 + ux, back + 6, uz - 7.5), m["cable"], 1.6, 2))
-    cables.append(geo.box("uplug", (15, 28, 8), (-150 + ultra.KPORT, -157, 11.5), m["cable"], 1.6, 2))
-    cables.append(geo.cylinder("kboot", 3.0, -143, -124, "y", m["cable"], (-150 + ultra.KPORT, 15.3), 10, 0.6))
+    for ob in ports.usb_plug(m, arts, 2.4):
+        cables.append(geo.move(geo.move(ob, rot=(0, 90, 0)), (292 + ux, back - 7, uz)))
+    cables += place(ports.dvi_plug(m), (292 + vx, back - 6.8, vz))
+    for ob in ports.usb_plug(m, arts, 1.9):
+        cables.append(geo.move(ob, (-150 + ultra.KPORT, -162.4, 15.3)))
 
     merge(unit, [(m["door"], m["black"]), (m["neck"], m["galv"])])
     merge(mon, [(m["tube"], m["dark"]), (m["neck"], m["shell"]), (m["silver"], m["steel"])])
@@ -52,7 +63,7 @@ def build(a, arts):
         ]
 
     return {
-        "groups": {"system": unit, "monitor": mon, "keyboard": keys, "mouse": mouse, "cables": [*cables, plug]},
+        "groups": {"system": unit, "monitor": mon, "keyboard": keys, "mouse": mouse, "cables": cables},
         "glass": glass,
         "ground": paint(m["silver"]),
         "far": far,

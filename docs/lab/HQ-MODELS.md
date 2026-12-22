@@ -96,6 +96,14 @@ draws its artwork:
 - Mark inner sizes MEASURED, SCALED or ESTIMATED like the outer ones, and say in the docstring
   which photos show the inside. B160L: Commons 19, 21, 85 and 90.
 
+The Ultra 20 (`ultra_open.py`, 24 parts, 10 steps, 55 903 triangles, 80 draws, 3.4 MB) is the example
+for a PC tower. `ultra.Parts` sorts the objects of the closed machine by real part as they are made,
+so both files share one drawing; what only fakes the inside goes to `fake` and is dropped when open.
+Sockets and plugs are in `ultra_ports.py`: a lofted steel shell round a face drawn in the art stage
+costs a tenth of modelled pins. A card seen only at an angle was laid out by squaring its photo up
+with a homography. `sun_mark.py` has the true outline of the Sun mark; `art.sun_logo`, which `sun.py`
+still uses for the SPARCstation 5, draws the diamond mirrored and the word in another font.
+
 `ss5` and `b160l` predate this: their covers are joined into `system`, and the body is solid.
 
 ## Close-up checklist: ports, plugs, vents, logos
