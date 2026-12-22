@@ -165,6 +165,43 @@ def cut(ob, cutters, inner=None):
     shade(ob)
 
 
+def part(ob, cutter, inner=None):
+    """Saw `ob` in two with a closed cutter (consumed): (what is outside it, what is inside)."""
+    other = ob.copy()
+    other.data = ob.data.copy()
+    bpy.context.collection.objects.link(other)
+    tool = cutter.copy()
+    tool.data = cutter.data.copy()
+    bpy.context.collection.objects.link(tool)
+    cut(ob, [cutter], inner)
+    tool.data.materials.clear()
+    for mat in other.data.materials:
+        tool.data.materials.append(mat)
+    m = other.modifiers.new("c", "BOOLEAN")
+    m.object, m.operation, m.solver = tool, "INTERSECT", "EXACT"
+    apply_mods(other)
+    bpy.data.objects.remove(tool)
+    shade(other)
+    return ob, other
+
+
+def halve(ob, axis, at, gap=0.4):
+    """Saw `ob` at the plane axis=`at`, leaving `gap` between: (low side, high side)."""
+    big = 4000.0
+
+    def slab(lo, hi):
+        size, mid = [big] * 3, [0, 0, -big / 2]
+        i = "xyz".index(axis)
+        size[i], mid[i] = hi - lo, lo if i == 2 else (lo + hi) / 2
+        return box("s", size, mid, None, 0)
+
+    low, high = part(ob, slab(at, at + big))
+    if gap:
+        cut(low, [slab(at - gap / 2, at + big)])
+        cut(high, [slab(at - big, at + gap / 2)])
+    return low, high
+
+
 def join(obs, name):
     """Merge objects, keeping materials and all UV layers."""
     obs = [o for o in obs if o]
@@ -300,11 +337,18 @@ def wrap_decal(name, at, mat, rect, nu=1, nv=8):
     return ob
 
 
-def weigh(ob):
-    """Face-area weighted normals: big flats stay flat, only the radii shade."""
-    m = ob.modifiers.new("w", "WEIGHTED_NORMAL")
-    m.keep_sharp, m.weight = True, 100
-    apply_mods(ob)
+def weigh(obs):
+    """Face-area weighted normals: big flats stay flat, only the radii shade. All objects in
+    one evaluation, as each one costs a pass over the whole scene."""
+    for ob in obs:
+        m = ob.modifiers.new("w", "WEIGHTED_NORMAL")
+        m.keep_sharp, m.weight = True, 100
+    bpy.context.view_layer.update()
+    dep = bpy.context.evaluated_depsgraph_get()
+    made = [bpy.data.meshes.new_from_object(ob.evaluated_get(dep)) for ob in obs]
+    for ob, me in zip(obs, made, strict=True):
+        ob.modifiers.clear()
+        ob.data = me
 
 
 def crt_glass(w, h, bulge, y, cz, raster, screen_mat, edge_mat, n=20, vert=1.0):
