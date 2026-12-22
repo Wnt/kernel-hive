@@ -197,7 +197,8 @@ def phillips(m, x, z, y, q=5.0):
 # --- 1702 -------------------------------------------------------------------
 
 
-def monitor1702(m, arts):
+def monitor1702(m, arts, signal="rear"):
+    """`signal`: where the SIGNAL SELECT slide on the back stands, "rear" (three-plug leads) or "front" (composite)."""
     oz = 7.0  # everything measured from the lower edge of the base, which stands on feet
     gz = 207 + oz
     parts = []
@@ -214,14 +215,16 @@ def monitor1702(m, arts):
     b = [(271, 205, 13, 47, gz, 5.0), (274, 208, 13, 39, gz, 5.0), (285, 219, 8, 36.5, gz, 1.5),
          (301, 231, 6, 33.5, fz + 1, 0), (303, 233, 6, 31.5, fz + 1, 0), (331, 243, 5, 5.2, fz + 1, 0),
          (334, 245.5, 5, 3.6, fz + 1, 0), (355, 275, 4, 3.4, fz, 0), (357, 277, 4, 5.0, fz, 0), (357, 277, 4, 9, fz, 0)]  # fmt: skip
-    bez = geo.loft("bezel", [bowed(w, h, r, y, cz, bow) for w, h, r, y, cz, bow in b], m["bezel"], False, False)
+    face = (gz, 38.0, 570.0)  # centre, middle of the glass, radius of a 13 in tube: bulges out of the mask as in 1702-front.jpg
+    lip = [(p[0], geo.tube_y(p[0], p[2], *face) + 1, p[2]) for p in bowed(*b[0])]  # the mask runs back to the glass
+    bez = geo.loft("bezel", [lip, *(bowed(w, h, r, y, cz, bow) for w, h, r, y, cz, bow in b)], m["bezel"], False, False)
     geo.shade(bez, math.radians(26))
     parts.append(bez)
-    glass, edge = geo.crt_glass(292, 226, 17, 58, gz, RASTER, m["screen"], m["tube"])
+    glass, edge = geo.crt_face(292, 226, 570, 38, gz, RASTER, m["screen"], m["tube"])
     parts.append(edge)
     parts += chin(m, arts, oz)
     parts += body(m, oz)
-    parts += rear1702(m, arts, oz)
+    parts += rear1702(m, arts, oz, signal)
     parts.append(geo.box("base", (342, 200, 8), (0, 126, oz - 4.5), m["mon"], 1.5, 2))
     parts.append(geo.box("skirt", (290, 134, 38), (0, 300, 4), m["back"], 3, 2))
     for sx in (-1, 1):
@@ -308,7 +311,7 @@ def body(m, oz):
     return p
 
 
-def rear1702(m, arts, oz):
+def rear1702(m, arts, oz, signal="rear"):
     p = []
 
     def lp(w, za, zb, r, y):
@@ -342,7 +345,7 @@ def rear1702(m, arts, oz):
     for px, dz, c in ((x + 1.6, 29, "white"), (x + 18.3, 65, "yellow"), (x - 15.1, 65, "red")):
         p += rca(m, px, zp - dz + oz, y, 1, c, 5.4)
     p.append(geo.box("sel", (11, 0.8, 6), (x, y, zp - 90 + oz), m["void"], 0))
-    p.append(geo.box("selk", (5, 3, 4), (x - 2.4, y + 1, zp - 89 + oz), m["socket"], 0.4, 1))
+    p.append(geo.box("selk", (5, 3, 4), (x + (2.4 if signal == "front" else -2.4), y + 1, zp - 89 + oz), m["socket"], 0.4, 1))
     # vents, every slot counted in "... back.jpg": 4 x 39 on the slope, then rows low on the face
     top = []
     for y0 in (283.5, 299, 315, 333):
@@ -373,29 +376,44 @@ def rear1702(m, arts, oz):
 DW, DD, DH, DP = 200.0, 374.0, 97.0, 38.0
 
 
-def drive1541(m, arts):
+def hull1541(m, wall=0.0):
+    """Upper shell and tray of the 1541; with `wall` the hollows inside them."""
     f, b = -DD / 2, DD / 2
-    p = []
+    e = 6.0 if wall else 0.0  # hollows run past the parting line
 
     def lp(z, w, y0, y1, r):
-        return geo.xy(geo.rrect(w, y1 - y0, r, 6, 0, (y0 + y1) / 2), z)
+        return geo.xy(geo.rrect(w - 2 * wall, y1 - y0 - 2 * wall, max(r - wall, 1), 6, 0, (y0 + y1) / 2), z)
 
     # upper shell leans in on all sides and rolls over softly at the top
-    up = [lp(DP + 0.25, DW, f, b, 5)]
+    up = [lp(DP + 0.25 - e, DW, f, b, 5)]
     R = 7.0
     z1, w1, a1, b1 = DH - R, 191.0, f + 6.0, b - 5.0
-    up.append(lp(z1, w1, a1, b1, 6))
+    up.append(lp(z1 - wall, w1, a1, b1, 6))
     for k in range(1, 7):
         t = math.pi / 2 * k / 6
         i = R * (1 - math.cos(t))
-        up.append(lp(z1 + R * math.sin(t), w1 - 2 * i, a1 + i, b1 - i, 6 + i * 0.2))
-    shell = geo.loft("shell", up, m["fd"], True, True)
-    low = [lp(DP - 0.25, DW, f, b, 5), lp(12, 194, f + 4.5, b - 4, 8), lp(7.5, 191.5, f + 6, b - 5.4, 8)]
-    low += [lp(4.4, 186, f + 8.6, b - 8, 8), lp(3.2, 178, f + 13, b - 12, 7)]
-    tray = geo.loft("tray", low, m["fd"])
-    paint(tray, m["seam"], lambda f: f.normal.z > 0.9 and f.center.z > DP - 1)
-    p.append(geo.prism("core", geo.rrect(DW - 1.4, DD - 1.4, 4.4, 5), "z", DP - 2, DP + 2, m["seam"]))
-    core = p[0]
+        up.append(lp(z1 - wall + R * math.sin(t), w1 - 2 * i, a1 + i, b1 - i, 6 + i * 0.2))
+    low = [lp(DP - 0.25 + e, DW, f, b, 5), lp(12 + wall, 194, f + 4.5, b - 4, 8), lp(7.5 + wall, 191.5, f + 6, b - 5.4, 8)]
+    low += [lp(4.4 + wall, 186, f + 8.6, b - 8, 8), lp(3.2 + wall, 178, f + 13, b - 12, 7)]
+    return geo.loft("shell", up, m and m["fd"], True, True), geo.loft("tray", low, m and m["fd"])
+
+
+def drive1541(m, arts, hollow=False):
+    """The closed drive; hollow=True leaves the shells empty, for c1541_inside.py."""
+    f, b = -DD / 2, DD / 2
+    p = []
+    shell, tray = hull1541(m)
+    if hollow:
+        for ob, gap in zip((shell, tray), hull1541(None, 2.5), strict=True):
+            geo.cut(ob, [gap], m["fd"])
+        lip = [geo.xy(geo.rrect(DW - 5 - d, DD - 5 - d, 2.6, 6), z) for d, z in ((0.3, DP - 5), (0.3, DP + 2.2), (3, DP + 2.2), (3, DP - 5))]
+        core = geo.loft("core", lip, m["fd"], closed=True)
+        m = {**m, "hole": m["fd"]}
+    else:
+        paint(tray, m["seam"], lambda f: f.normal.z > 0.9 and f.center.z > DP - 1)
+        core = geo.prism("core", geo.rrect(DW - 1.4, DD - 1.4, 4.4, 5), "z", DP - 2, DP + 2, m["seam"])
+        m = {**m, "hole": m["void"]}
+    p.append(core)
     # ribs over the rear quarter
     tools = []
     for i in range(19):
@@ -428,7 +446,7 @@ def front1541(m, arts, f, hull):
     # drive mechanism: 149 x 42 mm front, standing 4 mm proud
     z0, w, h = 13.5, 149.0, 43.0
     for ob in hull:
-        geo.cut(ob, [geo.box("t", (w + 1.4, 40, h + 1.4), (0, f, z0 - 0.7), None, 0)], m["void"])
+        geo.cut(ob, [geo.box("t", (w + 1.4, 40, h + 1.4), (0, f, z0 - 0.7), None, 0)], m["hole"])
     y0 = f - 3.0
     face = geo.box("face", (w, 16, h), (0, y0 + 8, z0), m["brown"], 0.9, 2)
     slot, x = z0 + 26.6, -w / 2
@@ -497,8 +515,8 @@ def rear1541(m, arts, b, shell, tray, core):
     pad = geo.loft("inlet", [geo.xz(geo.rrect(55.6 - q, 30.1 - q, 4, 4, 21, 30.5), b + e) for e, q in ((-5, 0), (2.2, 0), (3.0, 1.6))], m["fd"])
     for ob in (shell, tray, core, pad):
         if ob is not pad:
-            geo.cut(ob, [geo.box("t", (17.2, 16, 29.2), (61.4, b, 21.4), None, 0)], m["void"])
-        geo.cut(ob, [geo.prism("t", geo.rrect(28.8, 18.4, 3, 3, ix, iz), "y", b - 14, b + 6, None)], m["black"])
+            geo.cut(ob, [geo.box("t", (17.2, 16, 29.2), (61.4, b, 21.4), None, 0)], m["hole"])
+        geo.cut(ob, [geo.prism("t", geo.rrect(28.8, 18.4, 3, 3, ix, iz), "y", b - 14, b + 6, None)], m["fd"] if m["hole"] is m["fd"] else m["black"])
     p.append(pad)
     p.append(geo.box("sw", (16.6, 6, 28.8), (61.4, b - 8.4, 21.6), m["black"], 0.4, 1))
     side = [(b - 4, 44.6), (b + 2.2, 43.4), (b + 1.4, 38.6), (b - 1.6, 35.6), (b - 2.2, 29), (b - 4, 28)]  # pressed at 0
@@ -511,6 +529,9 @@ def rear1541(m, arts, b, shell, tray, core):
     for dx, z in ((-7, -2.0), (7, -2.0), (0, 2.0)):
         p.append(geo.box("pin", (2, 10, 4), (ix + dx, b - 8, iz + z - 2), m["steel"], 0.3, 1))
     fx, fz = -24.0, 37.0
+    if m["hole"] is m["fd"]:
+        for ob in (shell, tray, core):
+            geo.cut(ob, [geo.cylinder("t", 9.95, b - 14, b + 4, "y", None, (fx, fz), 32)], m["fd"])
     p.append(geo.cylinder("fuse", 9.8, b - 4, b + 1.6, "y", m["black"], (fx, fz), 30, 0.5))
     p.append(geo.cylinder("fuse2", 8.8, b + 1, b + 11, "y", m["black"], (fx, fz), 30, 1.2))
     p.append(mark(m, arts, "fusecap", 16.4, (fx, b + 11.06, fz), left))

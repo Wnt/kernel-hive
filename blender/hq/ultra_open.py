@@ -641,10 +641,18 @@ def hinge(step, at, axis, deg):
     return (op.hinge, step, at, axis, deg)
 
 
+def during(a, b, motion):
+    """The motion runs between the shares a and b of its step."""
+    return (*motion, {"span": (a, b)})
+
+
 def spread(moves):
-    """Motions of one step follow each other in equal shares of it."""
+    """Motions of one step follow each other in equal shares of it, unless during() sets the time."""
     out = []
     for i, (fn, step, *rest) in enumerate(moves):
+        if isinstance(rest[-1], dict):
+            out.append(fn(step, *rest[:-1], **rest[-1]))
+            continue
         same = [j for j, q in enumerate(moves) if q[1] == step]
         n = same.index(i)
         out.append(fn(step, *rest, span=(n / len(same), (n + 1) / len(same))))
@@ -709,7 +717,7 @@ def ultra20_open(a, arts):
         "cable_sata",
         cable_sata(inky),
         "SATA cables",
-        [shift(3, -190, 0, 0), shift(3, 0, -70, 390)],
+        [during(0.3, 0.55, shift(3, -190, 0, 0)), during(0.55, 0.8, shift(3, 0, -70, 390))],
         "From the motherboard to the SATA backplane.",
         ao=None,
     )
@@ -717,7 +725,7 @@ def ultra20_open(a, arts):
         "cable_ide",
         cable_ide(inky),
         "IDE ribbon cable",
-        [shift(3, -190, 0, 0), shift(3, 0, -25, 330)],
+        [during(0.2, 0.45, shift(3, -250, 0, 0)), during(0.45, 0.75, shift(3, 0, -25, 330))],
         "Connects the DVD drive to the motherboard.",
         ao=None,
     )
@@ -725,7 +733,12 @@ def ultra20_open(a, arts):
         "cable_front",
         cable_front(inky),
         "Front panel cables",
-        [shift(3, -190, 0, 0), shift(3, 0, -260, 150)],
+        # last of the three: back from behind the drive cage first, then out past it
+        [
+            during(0.4, 0.52, shift(3, 0, 15, 0)),
+            during(0.52, 0.8, shift(3, -200, 0, 0)),
+            during(0.8, 1, shift(3, 0, -275, 150)),
+        ],
         "USB, FireWire, audio and the power button to the motherboard.",
         ao=None,
     )
@@ -739,7 +752,7 @@ def ultra20_open(a, arts):
         [shift(4, 0, -235, 0)],
         "Slides out through the front once the green latch is lifted.",
     )
-    add("io_board", [*by["io"], *io_board(k)], "Front I/O board", [shift(4, 0, -195, 0)],
+    add("io_board", [*by["io"], *io_board(k)], "Front I/O board", [during(0, 0.1, shift(4, 0, 0, 2.5)), during(0.1, 1, shift(4, 0, -195, 0))],
         "USB, FireWire, audio and the power button.")  # fmt: skip
     add("psu", [*by["psu"], *psu(k)], "Power supply",
         [shift(5, 0, -14, -9), shift(5, -230, 0, 0), shift(5, 0, 150, 215)], "AcBel 400 W, Sun part number 300-1794.")  # fmt: skip
@@ -747,18 +760,19 @@ def ultra20_open(a, arts):
         "cable_power",
         cable_power(inky),
         "Power cables",
-        [shift(3, -26, 0, 0)],
+        # the leads swing back about their exit from the supply, so that they clear the drive cage in step 5
+        [during(0, 0.1, shift(3, -26, 0, 0)), during(0.1, 0.2, hinge(3, (-6, 84, 350), (1, 0, 0), 8))],
         "Leave the box together with the power supply.",
         parent="psu",
         ao=None,
     )
-    add("card_quadro", [*by["card"], *units.graphics(k)], "Graphics card", [shift(6, -10, -4, 0), shift(6, -440, 40, -40), hinge(6, (27, 110, 150), (0, 1, 0), 70)],
+    add("card_quadro", [*by["card"], *units.graphics(k)], "Graphics card", [shift(6, 0, -11, 0), shift(6, -60, -9, 0), shift(6, -380, 56, -40), hinge(6, (27, 110, 150), (0, 1, 0), 70)],
         "nVidia Quadro FX 1400, PCI Express x16.")  # fmt: skip
     add(
         "fan",
         units.fan(k),
         "System fan",
-        [shift(6, 0, -8, 0), shift(6, -220, 0, 0)],
+        [during(0, 0.3, shift(6, 0, -13, 0)), during(0.3, 1, shift(6, -220, 0, 0))],
         "92 mm Delta fan that blows out of the back.",
     )
     add("heatsink", units.heatsink(k), "CPU heatsink and fan", [shift(7, -350, 0, 0)],
@@ -775,7 +789,11 @@ def ultra20_open(a, arts):
         "drive_cage",
         units.cage(k),
         "Drive cage",
-        [shift(8, -150, 0, 0)],
+        [
+            during(0, 0.1, shift(8, 0, 3, 0)),
+            during(0.1, 0.5, shift(8, -60, 0, 0)),
+            during(0.5, 1, shift(8, -90, -3, 0)),
+        ],
         "Holds the two hard disks above the lower grille.",
     )
     add(

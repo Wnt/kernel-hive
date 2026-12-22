@@ -103,7 +103,7 @@ class Kit:
                 if strip and band == col:
                     u0, v0, u1, v1 = self.rects[strip][0]
                     x0, x1 = ((prof[q][1] - lo) / (hi - lo) for q in (k, k + 1))
-                    y0, y1 = i / n, (i + 1) / n
+                    y1, y0 = 1 - i / n, 1 - (i + 1) / n
                     uv = [(u0 + (u1 - u0) * x, v0 + (v1 - v0) * y) for x, y in ((x0, y1), (x0, y0), (x1, y0), (x1, y1))]
                 self.poly([a + i, a + j, b + j, b + i], uv)
         last = prof[-1][2] if len(prof[-1]) > 2 else col

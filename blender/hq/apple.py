@@ -2,13 +2,15 @@
 
 MEASURED  computer 13.6 x 9.6 x 10.9 in (published specification, everymac.com); keyboard
           width 13 1/4 in (Computer History Museum 102672987); mouse body 97 x 62 mm
-          (Museums Victoria 1223787).
+          (Museums Victoria 1223787), its height 37 mm from the owner's guide 030-0687-B, page 150.
 SCALED    front, rear, flank, top and underside from square-on seller photos of an M0001P
           case and of an M0001 (shape only; its Plus parts are left out); badge from Commons
           "Macintosh 128K - Badge direct"; keyboard depth, bevels and key block from seller
           photos of an M0110 by the 19.05 mm key pitch.
-ESTIMATED picture area, tube curvature, screen recess depth, mouse height and flanks, the
+ESTIMATED picture area, screen recess depth, mouse flanks, the
           keyboard's lower shell, all small relief.
+
+          The back, its plugs and the cord sockets have their own source list in mac_rear.py.
 
 The rear plate says "Macintosh" as on the first 1984 machines; later ones read "128K".
 """
@@ -17,13 +19,15 @@ import math
 
 import geo
 import keyboard as kb
+import mac_rear
 import pipeline as pl
 from apple_art import TOPCUT, m0110_keys
-from parts import connector, mark
+from parts import mark
 
 W, D, H = 244.0, 277.0, 345.0
 OZ = 231.0  # centre of the screen opening
 RASTER = (174.0, 116.2)  # 512 x 342 square pixels
+TUBE = (10.0, 500.0)  # middle of the glass and its radius, curved both ways: machines/mac128k.sources.md
 
 
 def materials(a):
@@ -31,13 +35,13 @@ def materials(a):
     return {
         "case": pl.material("case", "#c9bf9f", 0.56, normal=0.55, **g),
         "key": pl.material("key", "#867f70", 0.5, tex=f"{a}/m0110.png"),
+        "print": pl.material("print", "#ffffff", 0.5, tex=f"{a}/apple_print.png"),
+        **{n: pl.material(n, c, 0.5) for n, c in mac_rear.SWATCH.items()},  # folded into "print" by the machine
         "taupe": pl.material("taupe", "#8d8778", 0.55, normal=0.6, **g),
-        "dark": pl.material("dark", "#151514", 0.6),
         "steel": pl.material("steel", "#c9c6bb", 0.32, 0.85),
-        "cable": pl.material("cable", "#8f897c", 0.5),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/apple_decals.png", blend=True),
         "screen": pl.material("screen", "#1c211f", 0.12),
-        "tube": pl.material("tube", "#474a48", 0.12),
+        "tube": pl.material("tube", "#2e312f", 0.12),
     }
 
 
@@ -116,16 +120,6 @@ def bezel(m):
 def on_back(ob):
     """Built on an upright plane y=277, then leaned with the back of the case."""
     return geo.move(ob, (0, 0, 0), (LEAN, 0, 0), (0, CH1[0], CH1[1]))
-
-
-def X(px, py=700):
-    t = (py - 205) / 955
-    return -(px - 1656 - 16 * t) * (0.238 + 0.06 * t)
-
-
-def Z(py):
-    t = (py - 205) / 955
-    return CH1[1] - 955 * (0.238 * t + 0.03 * t * t)
 
 
 def shell(m, arts):
@@ -211,80 +205,30 @@ def shell(m, arts):
         (46, 57),
     ]
     parts += [ring, geo.prism("gap", low, "x", -W / 2 + 1.1, W / 2 - 1.1, d)]
-    parts += back(m, arts, ob)
+    parts += mac_rear.back(m, arts, ob, on_back)
     for s in (-1, 1):
         parts += [geo.cylinder("foot", 8, 0, 5.4, "z", m["taupe"], (s * 98, y), 18, 0.6) for y in (72, 222)]
     return parts
 
 
-def back(m, arts, ob):
-    """Everything on the leaning back, laid out in the pixels of the seller's rear view."""
-    c, d = m["case"], m["dark"]
-    y = CH1[0]
-    out = []
+def seal(m):
+    """Black rubber lying on the glass, and the sleeve behind the bezel that reaches back to its corners."""
 
-    def tray(x0, y0, x1, y1, dep, mat, r=1.0):
-        a, b = X(x0, (y0 + y1) / 2), X(x1, (y0 + y1) / 2)
-        pts = geo.rrect(abs(b - a), Z(y0) - Z(y1), r, 4, (a + b) / 2, (Z(y0) + Z(y1)) / 2)
-        o = geo.prism("s", pts, "y", y - dep, y + 4, None)
-        geo.cut(ob, [on_back(o)], mat)
+    def on(w, h, r, dy):
+        return [geo.Vector((p.x, geo.tube_y(p.x, p.z, OZ, *TUBE) + dy, p.z)) for p in barrel(w, h, r, 0)]
 
-    def slab(x0, y0, x1, y1, lo, hi, mat, r=0.5):
-        a, b = X(x0, (y0 + y1) / 2), X(x1, (y0 + y1) / 2)
-        return geo.box("p", (abs(b - a), hi - lo, Z(y0) - Z(y1)), ((a + b) / 2, y + (lo + hi) / 2, Z(y1)), m[mat], r, 2)
-
-    tray(1204, 275, 1276, 345, 0.9, c, 0.6)
-    tray(1284, 275, 1517, 345, 0.9, c, 0.6)
-    tray(1985, 265, 2110, 632, 2.6, c, 3)
-    tray(1950, 602, 2068, 957, 2.6, c, 3)
-    tray(1300, 1066, 2034, 1143, 5, c, 2.2)
-    tray(1271, 836, 1296, 948, 9, d, 0.4)
-    door = slab(1990, 279, 2104, 596, -3, -0.7, "case", 0.6)
-    out += [door, slab(2036, 281, 2062, 291, -2, -0.5, "dark", 0.1)]
-    out.append(slab(1972, 634, 2044, 757, -3.2, -1.2, "case", 0.8))
-    out.append(slab(1983, 645, 2034, 747, -3.2, -0.9, "dark", 0.4))
-    rock = slab(1986, 648, 2031, 744, -4, 1.6, "taupe", 0.8)
-    geo.cut(rock, [geo.cylinder("s", 36, -20, 20, "x", None, (y + 36.6, (Z(648) + Z(744)) / 2), 36)], m["taupe"])
-    ang = [geo.move(rock, (X(2008, 696), 0, 0), (0, 0, 0), (0, 0, 0))]
-    geo.move(rock, (-X(2008, 696), 0, 0))
-    out += ang
-    out.append(slab(1952, 816, 2042, 926, -3.2, -0.6, "dark", 1.8))
-    iec = slab(1962, 828, 2032, 914, -3.2, -0.2, "taupe", 1.5)
-    geo.cut(iec, [geo.box("s", (15, 9, 18), (X(1997, 871), y, Z(871) - 9), None, 0)], m["dark"])
-    out.append(iec)
-    for dx, dz in ((-4, -4), (4, -4), (0, 3)):
-        out.append(geo.box("pin", (1.8, 5, 4.5), (X(1997, 871) + dx, y - 3, Z(871) + dz - 2), m["steel"], 0.2, 1))
-    for px in (1332, 1996):
-        hole = geo.cylinder("s", 4.2, y - 12, y + 3, "y", None, (X(px, 1048), Z(1048)), 20)
-        geo.cut(ob, [on_back(hole)], d)
-        out.append(geo.cylinder("screw", 2.6, y - 11, y - 7, "y", m["steel"], (X(px, 1048), Z(1048)), 12, 0.4))
-    zp, yp = Z(1104), y - 5
-    for px, w in ((1422, 18), (1567, 35), (1713, 18), (1839, 18)):
-        out += connector(m, X(px, 1104), zp, w, 9.5, yp + 2.2)
-    out.append(geo.cylinder("jack", 4.6, yp - 1, yp + 2.4, "y", m["steel"], (X(1924, 1104), zp), 18, 0.4))
-    out.append(geo.cylinder("jackin", 2.0, yp, yp + 2.6, "y", d, (X(1924, 1104), zp), 14))
-    lf = (-1, 0, 0)
-
-    def pic(name, px, py, h, off=0.12):
-        out.append(mark(m, arts, name, h, (X(px, py), y + off, Z(py)), lf))
-
-    pic("badge", 1240, 310, 17.0, -0.7)
-    pic("plate", 1400.5, 310, 17.0, -0.7)
-    pic("rating", 1788, 776, 84, 0.12)
-    for k, px, py, h in (("mouse", 1410, 1046, 10), ("disk", 1562, 1047, 10), ("print", 1713, 1047, 10),
-                         ("phone", 1842, 1049, 10), ("note", 1930, 1050, 10), ("lock", 1326, 932, 10),
-                         ("warn", 1329, 1018, 6), ("warn", 1996, 1023, 6)):  # fmt: skip
-        pic("i_" + k, px, py, h)
-    pic("rock", 2008.5, 696, 17, 1.7)
-    pic("i_ac", 2000, 798, 9, -2.45)
-    return [on_back(o) for o in out]
+    ring = [on(190, 153, 13, -0.35), on(181, 142, 11, -0.35), on(180.6, 141.6, 11, 0.4)]
+    sleeve = [barrel(186.6, 147.6, 12, 16), barrel(186.6, 147.6, 12, 27)]
+    return [geo.loft("seal", ring, m["dark"], False, False), geo.loft("seal", sleeve, m["dark"], False, False)]
 
 
 def macintosh(m, arts):
     """The computer; returns its parts and the picture tube."""
     parts = [*bezel(m), *shell(m, arts)]
-    glass, edge = geo.crt_glass(192, 153, 9.5, 21.5, OZ, RASTER, m["screen"], m["tube"])
+    glass, edge = geo.crt_face(193, 160, TUBE[1], TUBE[0], OZ, RASTER, m["screen"], m["tube"], corner=3.0)
     parts.append(edge)
+    parts += seal(m)
+    parts += mac_rear.phone_socket(m, 83, 25.8, 40.5, -1)
     parts.append(mark(m, arts, "front", 14.6, (-91.3, 0.55, 82.2)))
     parts.append(mark(m, arts, "i_sun", 10.5, (-88, 33.85, 23)))
     parts.append(mark(m, arts, "i_keys", 11, (65, 35.4, 25.5)))
@@ -294,6 +238,7 @@ def macintosh(m, arts):
 # --- keyboard M0110 ------------------------------------------------------------
 
 KW, KD = 336.0, 146.0
+SOCKET = -108.5  # x of the cord socket at the back
 KANG = 5.5
 
 
@@ -333,9 +278,14 @@ def keyboard(m, arts):
                     [(-KW / 2 + 13, -r + 11, 11.4), (KW / 2 - 13, -r + 11, 11.4), (KW / 2 - 13, r - 8, 24), (-KW / 2 + 13, r - 8, 24)],
                     m["case"], 1.5)  # fmt: skip
     box = geo.box("kbox", (82, 10, 17), (-86, r - 5, 3), m["case"], 1.5, 2)
-    geo.cut(box, [geo.box("s", (11, 12, 13), (-104, r, 7), None, 0)], m["dark"])
-    geo.cut(box, [geo.box("s", (34, 12, 5.5), (-73, r, 6), None, 0)], m["dark"])
-    parts += [base, box]
+    geo.cut(box, [geo.box("s", (13.6, 30, 18), (SOCKET, r, 5.6), None, 0)], m["case"])
+    geo.cut(base, [geo.box("s", (13.6, 24, 18), (SOCKET, r - 14, 5.6), None, 0)], m["case"])
+    geo.cut(box, [geo.hull("s", [(-88, r - 7, 6), (-50, r - 7, 6), (-50, r + 1, 4.6), (-88, r + 1, 4.6)],
+                           [(-88, r - 7, 11), (-50, r - 7, 11), (-50, r + 1, 11.6), (-88, r + 1, 11.6)], None)], m["case"])  # fmt: skip
+    geo.cut(box, [geo.box("s", (37, 12, 4), (-69, r - 8, 6.6), None, 0)], m["dark"])  # clamp for the lock cable
+    parts += [base, box, *mac_rear.phone_socket(m, SOCKET, 12.6, r - 1.2)]
+    for n, x in (("i_lock", -39.0), ("i_mac", -136.0)):
+        parts.append(mark(m, arts, n, 9.6, (x, r - 8.4, 12.4), (-1, 0, 0), (0, 0.06, 1)))
     return parts
 
 
@@ -354,15 +304,15 @@ def mouse(m, arts):
         "mlow", [lp(3, 3, 3, 6, 1), lp(0.4, 0.4, 0.4, 7, 4), lp(0, 0, 0, 7, 6), lp(0, 0, 0, 7, 12)], m["case"]
     )
     gap = geo.loft("mgap", [lp(0.8, 0.8, 0.8, 6.5, 11), lp(0.8, 0.8, 0.8, 6.5, 13.4)], m["dark"])
-    top = geo.loft("mtop", [lp(0, 0, 0, 7, 12.8), lp(0.5, 0.5, 0.5, 7, 20),
-                            lp(5, 13, 6.5, 3, lambda x, y: 32.5 - 0.02 * max(0, y))], m["case"])  # fmt: skip
+    top = geo.loft("mtop", [lp(0, 0, 0, 7, 12.8), lp(0.5, 0.5, 0.5, 7, 21.5),
+                            lp(5, 13, 6.5, 3, lambda x, y: 36.7 - 0.02 * max(0, y))], m["case"])  # fmt: skip
     geo.bevel(top, 1.6, 3, 14)
     cx, cy, bw, bl = 0, ln / 2 - 23.5, 39.5, 29.5
-    geo.cut(top, [geo.box("s", (bw + 1.4, bl + 1.4, 20), (cx, cy, 24), None, 1.4, 2)], m["dark"])
+    geo.cut(top, [geo.box("s", (bw + 1.4, bl + 1.4, 20), (cx, cy, 28.2), None, 1.4, 2)], m["dark"])
     btn = geo.box("btn", (bw, bl, 9), (0, 0, -8.2), m["taupe"], 1.3, 3)
-    geo.move(btn, (cx, cy, 32.3), (-1.2, 0, 0))
-    geo.cut(top, [geo.box("s", (10.6, 10.6, 1.0), (-13, -ln / 2 + 22.5, 32.15), None, 0)], m["case"])
-    parts = [low, gap, top, btn, mark(m, arts, "apple", 9.6, (-13, -ln / 2 + 22.5, 32.25), (1, 0, 0), (0, 1, 0))]
+    geo.move(btn, (cx, cy, 36.5), (-1.2, 0, 0))
+    geo.cut(top, [geo.box("s", (10.6, 10.6, 1.0), (-13, -ln / 2 + 22.5, 36.35), None, 0)], m["case"])
+    parts = [low, gap, top, btn, mark(m, arts, "apple", 9.6, (-13, -ln / 2 + 22.5, 36.45), (1, 0, 0), (0, 1, 0))]
     for i in range(6):
         parts.append(
             geo.cylinder(
@@ -381,8 +331,8 @@ def mouse(m, arts):
     return parts
 
 
-def coil(name, pts, big, wire, turns, mat, n=6, per=12):
-    """Coiled cord: a helix wound round the smooth path through pts."""
+def helix(pts, big, turns, per=12):
+    """Points of a coiled cord wound round the smooth path through pts."""
     path = []
     p = [geo.Vector(q) for q in pts]
     p = [p[0] * 2 - p[1], *p, p[-1] * 2 - p[-2]]
@@ -408,4 +358,9 @@ def coil(name, pts, big, wire, turns, mat, n=6, per=12):
         v = u.cross(t)
         a = 2 * math.pi * i / per
         out.append(q + u * big * math.cos(a) + v * big * math.sin(a))
-    return geo.tube(name, out, wire, mat, n, 1)
+    return out
+
+
+def coil(name, pts, big, wire, turns, mat, n=6, per=12):
+    """Coiled cord: a tube along the helix. Used by other machines too."""
+    return geo.tube(name, helix(pts, big, turns, per), wire, mat, n, 1)

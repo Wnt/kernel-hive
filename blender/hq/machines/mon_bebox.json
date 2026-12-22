@@ -1,0 +1,158 @@
+{
+ "name": "Gateway 2000 Vivitron 1572 display",
+ "part": true,
+ "screen": "spa/public/posters/beos/desktop.webp",
+ "views": {
+  "yleis": [
+   [
+    -0.62,
+    0.62,
+    1.05
+   ],
+   [
+    0,
+    0.194,
+    0
+   ],
+   28,
+   1400,
+   1200
+  ],
+  "edesta": [
+   [
+    0,
+    0.194,
+    1.9
+   ],
+   [
+    0,
+    0.194,
+    0
+   ],
+   16,
+   1200,
+   1200
+  ],
+  "takaa": [
+   [
+    0.62,
+    0.55,
+    -1.05
+   ],
+   [
+    0,
+    0.194,
+    0
+   ],
+   28,
+   1400,
+   1200
+  ],
+  "kylki": [
+   [
+    1.9,
+    0.194,
+    0
+   ],
+   [
+    0,
+    0.194,
+    0
+   ],
+   16,
+   1200,
+   1200
+  ],
+  "ruutu": [
+   [
+    0.4,
+    0.374,
+    0.6
+   ],
+   [
+    0,
+    0.224,
+    0.123
+   ],
+   30,
+   1400,
+   1100
+  ]
+ },
+ "page": {
+  "maker_year": "Gateway 2000 (made by Sony), mid-1990s",
+  "intro": "A 15-inch Trinitron display of the mid-1990s, taken from the museum's Gateway 2000 set as a stand-in monitor for the BeBox.",
+  "dims": [
+   [
+    "Display",
+    "368 x 373 x 384.5 mm (see the Gateway 2000 P5-133 set for how each size was found)"
+   ],
+   [
+    "Picture",
+    "270 x 206 mm on a tube that curves sideways only, radius 1200 mm"
+   ],
+   [
+    "Left out",
+    "The captive video cable and the mains cord"
+   ]
+  ],
+  "cams": [
+   [
+    "Overview",
+    [
+     -0.62,
+     0.62,
+     1.05
+    ],
+    [
+     0,
+     0.194,
+     0
+    ],
+    28
+   ],
+   [
+    "Front",
+    [
+     0,
+     0.194,
+     1.9
+    ],
+    [
+     0,
+     0.194,
+     0
+    ],
+    16
+   ],
+   [
+    "Screen",
+    [
+     0.4,
+     0.374,
+     0.6
+    ],
+    [
+     0,
+     0.224,
+     0.123
+    ],
+    30
+   ],
+   [
+    "Rear",
+    [
+     0.62,
+     0.55,
+     -1.05
+    ],
+    [
+     0,
+     0.194,
+     0
+    ],
+    28
+   ]
+  ]
+ }
+}

@@ -6,6 +6,7 @@ Badge and wordmark outlines TRACED from Commons "Macintosh 128K - Badge direct
 
 import art
 import keyboard as kb
+import mac_rear
 
 INK = (52, 50, 46)
 SHADE = (96, 90, 72)  # moulded-in icons read as a slightly darker line
@@ -157,50 +158,6 @@ def plate(h=200):
     return rim(im.resize((w, h), art.Image.LANCZOS))
 
 
-def rating(k=8):
-    """Rating plate of a US machine, 78 x 82 mm. Set from a seller photo of an M0001; no serial."""
-    im = art.Image.new("RGBA", (78 * k, 82 * k), (208, 200, 172, 0))
-    d = art.ImageDraw.Draw(im)
-    d.rounded_rectangle(
-        (2, 2, 78 * k - 3, 82 * k - 3), radius=3 * k, fill=(208, 200, 172), outline=(166, 158, 134), width=2
-    )
-
-    def put(x, y, s, px=2.0, spec="Nimbus Sans:bold", anchor="ls"):
-        d.text((x * k, y * k), s, font=art.font(spec, px * k * 1.36), fill=INK, anchor=anchor)
-
-    for i, s in enumerate(("Apple Computer, Inc.", "Cupertino, California 95014", "Made in U.S.A.")):
-        put(18, 6 + 3.1 * i, s)
-    put(54, 6, "Model Number:")
-    put(54, 9.6, "M0001", 2.5)
-    d.rectangle((18 * k, 15 * k, 58 * k, 19.4 * k), outline=INK, width=2)
-    put(20, 18.3, "FCC ID: BCG9GRM0001", 2.2)
-    rows = ("Certified to comply with Class B limits, Part", "15 of FCC Rules. See instructions if inter-",
-            "ference to radio reception is suspected.", "", "This product complies with DHHS Rules 21",
-            "CFR Subchapter J applicable at date of", "manufacture.")  # fmt: skip
-    for i, s in enumerate(rows):
-        put(18, 24.5 + 2.9 * i, s, 1.75)
-    d.ellipse((18 * k, 45 * k, 24 * k, 51 * k), outline=INK, width=3)
-    put(21, 49.2, "UL", 2.0, anchor="ms")
-    put(26, 47.5, "Listed", 1.7)
-    put(26, 50.3, "Office Equip.", 1.7)
-    put(26, 53.1, "126Z", 1.7)
-    put(4, 60.2, "Warning", 1.9)
-    d.ellipse((50 * k, 45 * k, 56 * k, 51 * k), outline=INK, width=3)
-    put(53, 49.0, "SA", 2.0, anchor="ms")
-    d.rectangle((4 * k, 54 * k, 16 * k, 57.6 * k), fill=INK)
-    d.text((10 * k, 56.7 * k), "CAUTION", font=art.font("Nimbus Sans:bold", 2.3 * k), fill=(203, 197, 176), anchor="ms")
-    for x in (7, 13):
-        d.polygon([((x - 2) * k, 66 * k), ((x + 2) * k, 66 * k), (x * k, 62.4 * k)], fill=INK)
-    for i, s in enumerate(("To prevent electrical shock, do not", "remove cover. No user serviceable",
-                           "parts inside. Refer servicing to", "qualified service personnel.")):  # fmt: skip
-        put(18, 56.6 + 2.9 * i, s, 1.8)
-    for i, s in enumerate(("Apple and the Apple", "logo are registered", "trademarks of", "Apple Computer, Inc.")):
-        put(18, 70.2 + 2.7 * i, s, 1.7)
-    for i, s in enumerate(("120 VAC", "50-60 Hz", "1 Amp", "60 W")):
-        put(54, 70.2 + 2.7 * i, s, 1.9)
-    return im
-
-
 def icon(kind, px=96):
     """Moulded pictograms in their rounded frames."""
     n = px * 3
@@ -256,7 +213,7 @@ def icon(kind, px=96):
     return im.resize((px, px), art.Image.LANCZOS)
 
 
-ICONS = "mouse disk print phone note sun lock ac warn keys".split()
+ICONS = ("sun", "keys")
 
 
 def command(d, x, y, s, ink):
@@ -307,22 +264,25 @@ def m0110_keys():
 
 
 def artwork(a):
-    at = art.Atlas(2048, 1024)
+    at = art.Atlas(2048, 2048)
     out = {}
 
     def put(name, pic):
         out[name] = (at.add(pic), pic.width / pic.height)
 
-    put("rating", rating())
     put("plate", plate(200))
     put("badge", rim(rainbow(240, (150, 143, 134, 255))))
     put("front", rainbow(240))
     put("apple", apple_line(220, SHADE))
-    rock = art.Image.new("RGBA", (40, 136), (0, 0, 0, 0))
-    d = art.ImageDraw.Draw(rock)
-    d.line((20, 28, 20, 44), fill=INK, width=4)
-    d.ellipse((11, 100, 29, 118), outline=INK, width=4)
-    put("rock", rock)
+    out.update(mac_rear.prints(a, put))
+    for n in ("i_on", "i_off"):  # printed on the rocker
+        im = art.Image.new("RGBA", (80, 80), (*INK, 0))
+        d = art.ImageDraw.Draw(im)
+        if n == "i_on":
+            d.line((40, 14, 40, 66), fill=INK, width=9)
+        else:
+            d.ellipse((10, 10, 70, 70), outline=INK, width=9)
+        put(n, im)
     for k in ICONS:
         put("i_" + k, icon(k))
     at.im.save(f"{a}/apple_decals.png")

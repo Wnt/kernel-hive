@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "freedos",
-  "era_year": 1994,
+  "era_year": 2022,
   "enabled": true,
   "build": {
     "rows": [
@@ -182,19 +182,19 @@
     "archetypeId": "beige-ibm-pc",
     "transport": "streamhost",
     "accentColor": "#5fa85f",
-    "eraLabel": "1994 · DOS era",
+    "eraLabel": "2022 · FreeDOS 1.3",
     "pointerRel": true
   },
   "museum": {
     "id": "freedos",
     "displayName": "FreeDOS",
-    "year": 1994,
+    "year": 2022,
     "lineage": "MS-DOS compatible, open source",
     "arch": "i386",
     "ramMB": 64,
     "notes": "The living continuation of the DOS command line, still shipping today.",
     "accent": "#5fa85f",
-    "era": "1990s",
+    "era": "2020s",
     "eraSoftware": [
       "EDIT",
       "FDISK",

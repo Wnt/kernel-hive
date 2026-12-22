@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "oricatmos",
-  "era_year": 1980,
+  "era_year": 1984,
   "stationDir": "oricatmos",
   "lifecycle": "production",
   "enabled": true,

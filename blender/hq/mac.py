@@ -3,6 +3,8 @@
 import apple
 import apple_art
 import geo
+import mac_rear as mr
+from commodore import swatch
 from machines import paint, place
 
 CPU, KEYS, MOUSE = (0, -60, 0), (-10, -205, 0), (218, -190, 0)
@@ -18,24 +20,39 @@ def mac128k(a, arts):
     place([*parts, glass], CPU)
     keys = place(apple.keyboard(m, arts), KEYS)
     mouse = place(apple.mouse(m, arts), MOUSE, -6)
-    kx, ky = KEYS[0] - 104, KEYS[1] + apple.KD / 2
-    jx, jy, jz = 83.0, CPU[1] + 34, 25.5
-    path = [(kx - 4, ky + 22, 9), (kx + 10, ky + 46, 9), (kx + 62, ky + 52, 9), (kx + 112, ky + 34, 9),
+    kx, ky = KEYS[0] + apple.SOCKET, KEYS[1] + apple.KD / 2 - 1.2
+    jx, jy, jz = 83.0, CPU[1] + 40.5, 25.8
+    path = [(kx - 4, ky + 25, 9), (kx + 10, ky + 46, 9), (kx + 62, ky + 52, 9), (kx + 112, ky + 34, 9),
             (kx + 150, ky + 40, 9), (jx - 14, ky + 48, 10), (jx - 3, ky + 58, 15)]  # fmt: skip
-    rear = apple.on_back(
-        geo.box("mplug", (32, 26, 14), (apple.X(1422, 1104), apple.CH1[0] + 14, apple.Z(1104) - 7), m["cable"], 2.5, 2)
-    )
-    place([rear], CPU)
-    px, py = apple.X(1422, 1104), CPU[1] + 277
+
+    def rear(obs):
+        return place([apple.on_back(o) for o in obs], CPU)
+
+    def spot(x, y, z):
+        """A point behind the upright back, once the back has leaned."""
+        ob = rear([geo.box("probe", (1, 1, 1), (x, y, z - 0.5), None, 0)])[0]
+        c = sum((v.co for v in ob.data.vertices), geo.Vector()) / len(ob.data.vertices)
+        geo.bpy.data.objects.remove(ob)
+        return tuple(c)
+
+    f = mr.BACK - 6.9
+    px, py, pz = spot(mr.MOUSE, f + 43, mr.ROW)
+    qx, qy, qz = spot(mr.INLET[0], mr.BACK - 1.6 + 57, mr.INLET[1])
+    coil = apple.helix(path, 5.6, 58, 17)
+    lead0 = [coil[0] + (coil[0] - coil[1]) * 2, coil[0]]  # the straight ends run on from the winding
+    lead1 = [coil[-1], coil[-1] + (coil[-1] - coil[-2]) * 2]
     cables = [
-        apple.coil("coil", path, 5.6, 2.1, 58, m["cable"]),
-        geo.tube("kc0", [(kx, ky - 2, 14), (kx, ky + 8, 14), (kx - 6, ky + 16, 12), (kx - 9, ky + 21, 10)], 2.1, m["cable"], 8, 12),
-        geo.tube("kc1", [(jx - 7, ky + 54, 14), (jx - 1, ky + 64, 18), (jx, jy - 14, 23), (jx, jy + 2, jz)], 2.1, m["cable"], 8, 12),
-        geo.box("rj", (9, 13, 8), (jx, jy - 2, jz - 4), m["cable"], 0.8, 2),
-        rear,
-        geo.tube("mc", [(px, py - 8, 17), (px, py + 14, 16), (px + 14, py + 46, 6), (px + 80, py + 58, 2.6), (160, 170, 2.4), (182, 60, 2.4),
-                        (170, -20, 2.4), (215, -70, 2.4), (226, -100, 7), (MOUSE[0] + 7.6, MOUSE[1] + 72, 13.5), (MOUSE[0] + 6.6, MOUSE[1] + 62, 14)],
-                 2.0, m["cable"], 8, 14),
+        geo.tube("coil", coil, 2.1, m["cable"], 7, 1),
+        *mr.flat_cord("kc0", [(kx, ky + 3, 15), (kx, ky + 9, 15), (kx, ky + 15, 14), *lead0], m["cable"]),
+        *mr.flat_cord("kc1", [*lead1, (jx, jy - 16, 26.5), (jx, jy - 9, 28.2), (jx, jy - 3, 28.2)], m["cable"]),
+        *mr.phone_plug(m, arts, kx, 12.6, ky), *mr.phone_plug(m, arts, jx, jz, jy, -1),
+        *rear(mr.mouse_plug(m, arts, mr.MOUSE, mr.ROW, f)),
+        geo.tube("mc", [(px, py, pz), (px, py + 14, pz - 3), (px + 14, py + 40, 6), (px + 80, py + 48, 2.6), (166, 190, 2.4), (184, 60, 2.4),
+                        (172, -20, 2.4), (215, -70, 2.4), (226, -100, 7), (MOUSE[0] + 7.6, MOUSE[1] + 72, 13.5), (MOUSE[0] + 6.6, MOUSE[1] + 62, 14)],
+                 2.0, m["cable"], 8, 8),
+        *rear(mr.mains_plug(m, *mr.INLET, mr.BACK - 1.6)),
+        geo.tube("pc", [(qx, qy, qz), (qx, qy + 12, qz - 5), (qx - 2, qy + 26, qz - 32), (qx - 6, qy + 30, 24), (qx - 14, qy + 44, 3.8),
+                        (qx - 30, qy + 90, 3.8)], 3.8, m["black"], 10, 7),
     ]  # fmt: skip
 
     def far():
@@ -68,9 +85,11 @@ def mac128k(a, arts):
         ]
         return [*place([body], CPU), *place([kbd, base], KEYS), *place([geo.loft("f", mo, c)], MOUSE, -6)]
 
+    for g in (parts, keys, mouse, cables):
+        swatch(g, arts["swatch"], m["print"])
     return {
         "groups": {"computer": parts, "keyboard": keys, "mouse": mouse, "cables": cables},
-        "glass": glass, "ground": paint(m["case"]), "far": far, "noao": (),
+        "glass": glass, "ground": paint(m["case"]), "far": far, "noao": ("cables",),
         "ao_size": {"computer": (2048, 2048), "keyboard": (2048, 1024), "mouse": (512, 512), "cables": (512, 512)},
         "planar": {"keyboard": ("key",)},
     }  # fmt: skip

@@ -142,9 +142,21 @@ def bevel(ob, r, seg=3, angle=30):
     shade(ob)
 
 
-def cut(ob, cutters, inner=None):
+def open_edges(ob):
+    """How many edges of the mesh do not have a face on both sides."""
+    n = {}
+    for p in ob.data.polygons:
+        for e in p.edge_keys:
+            n[e] = n.get(e, 0) + 1
+    return sum(v == 1 for v in n.values())
+
+
+def cut(ob, cutters, inner=None, walls=True):
     """Boolean-subtract cutters (consumed). `inner` is the material of the cavity.
-    Cutters must not touch each other: call once per cutter when they do."""
+    Cutters must not touch each other: call once per cutter when they do.
+    walls=False leaves a plain opening, without the sides and floor the cut makes: for a far shell with the real recess behind it."""
+    if not walls:
+        inner = bpy.data.materials.new("cut_away")
     if inner and inner.name not in ob.data.materials:
         ob.data.materials.append(inner)
     tool = join(cutters, "cutter") if len(cutters) > 1 else cutters[0]
@@ -158,10 +170,24 @@ def cut(ob, cutters, inner=None):
         slot = ob.data.materials.find(inner.name)
         for p in tool.data.polygons:
             p.material_index = slot
+    whole = not open_edges(ob) and not open_edges(tool)
     m = ob.modifiers.new("c", "BOOLEAN")
     m.object, m.operation, m.solver = tool, "DIFFERENCE", "EXACT"
     apply_mods(ob)
     bpy.data.objects.remove(tool)
+    if whole and (n := open_edges(ob)) > 20:  # a few are harmless; many: slivers fell out: often cured by making all the slots in one cut
+        print(f"[hq] WARNING: cut() left {n} open edges in '{ob.name}'", flush=True)
+    if not ob.data.polygons:  # an open or self-crossing shell can vanish without a word
+        raise ValueError(f"cut() left nothing of '{ob.name}': is it, or its cutter, an open or self-crossing shell?")
+    if not walls:
+        slot = ob.data.materials.find(inner.name)
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index == slot], context="FACES")
+        bm.to_mesh(ob.data)
+        bm.free()
+        ob.data.materials.pop(index=slot)
+        bpy.data.materials.remove(inner)
     shade(ob)
 
 
@@ -253,7 +279,9 @@ def tube(name, pts, rad, mat, n=8, per=6):
                 for k in range(n)
             ]
         )
-    return loft(name, loops, mat)
+    ob = loft(name, loops, mat)
+    shade(ob, math.radians(60))  # few sides, still round
+    return ob
 
 
 def decal(name, w, h, centre, right, up, mat, rect):
@@ -273,6 +301,48 @@ def decal(name, w, h, centre, right, up, mat, rect):
     bpy.context.collection.objects.link(ob)
     me.materials.append(mat)
     return ob
+
+
+def face(name, pts, normal, mat):
+    """One flat polygon that looks along `normal`."""
+    bm = bmesh.new()
+    f = bm.faces.new([bm.verts.new(p) for p in pts])
+    f.normal_update()
+    if f.normal.dot(Vector(normal)) < 0:
+        f.normal_flip()
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(ob)
+    me.materials.append(mat)
+    return ob
+
+
+def ell(w, h, notch, r, seg=5):
+    """L outline, CCW and rounded: a w x h box round the origin without `notch` = (width, height, corner), the corner one of
+    "bl" "br" "tl" "tr". Every ring of one shape may take the same notch: an L that shrinks evenly keeps it."""
+    nw, nh, corner = notch
+    x, y = w / 2, h / 2
+    box = {"br": (x, -y), "tr": (x, y), "tl": (-x, y), "bl": (-x, -y)}
+    pts = []
+    for k, (cx, cy) in box.items():
+        if k != corner:
+            pts.append((cx, cy))
+            continue
+        ix, iy = cx - math.copysign(nw, cx), cy - math.copysign(nh, cy)
+        step = [(ix, cy), (ix, iy), (cx, iy)]
+        pts += step if k in ("br", "tl") else step[::-1]
+    out = []
+    for i, p in enumerate(pts):
+        a, b = pts[i - 1], pts[(i + 1) % len(pts)]
+        la, lb = math.dist(a, p), math.dist(p, b)
+        a, b = ((p[0] - a[0]) / la, (p[1] - a[1]) / la), ((b[0] - p[0]) / lb, (b[1] - p[1]) / lb)
+        q = max(0.01, min(r, la / 2, lb / 2))
+        for j in range(seg + 1):
+            s, c = q * (1 - math.sin(math.pi / 2 * j / seg)), q * (1 - math.cos(math.pi / 2 * j / seg))
+            out.append((p[0] - a[0] * s + b[0] * c, p[1] - a[1] * s + b[1] * c))
+    return out
 
 
 def rrect_n(w, h, r, seg=4, n=8, cx=0.0, cy=0.0):
@@ -351,37 +421,128 @@ def weigh(obs):
         ob.data = me
 
 
-def crt_glass(w, h, bulge, y, cz, raster, screen_mat, edge_mat, n=20, vert=1.0):
-    """Curved tube face as [screen, border]. `vert` 0 is a Trinitron: flat top to bottom. `screen` holds exactly the picture (the
-    raster), with 0..1 UVs; the border is the unlit glass every real tube shows."""
+def tube_y(x, z, cz, apex, radius, vert=1.0):
+    """Depth of a picture tube's face at (x, z): `apex` in the middle, falling back by `radius` (mm) from there."""
+    return apex + (x * x + vert * (z - cz) ** 2) / (2 * radius)
+
+
+def crt_glass(w, h, bulge, y, cz, raster, screen_mat, edge_mat, n=14, vert=1.0, corner=None):
+    """`crt_face` by the height of its dome: `bulge` from the corners of the w x h glass, which lie at depth y, to the middle."""
+    if not bulge:
+        return crt_face(w, h, None, y, cz, raster, screen_mat, edge_mat, 1, vert, 0)
+    return crt_face(w, h, (w * w + vert * h * h) / (8 * bulge), y - bulge, cz, raster, screen_mat, edge_mat, n, vert, corner)
+
+
+def crt_face(w, h, radius, apex, cz, raster, screen_mat, edge_mat, n=14, vert=1.0, corner=None):
+    """Face of a picture tube as [screen, border], one curved surface in one material. `radius` is the glass's own (mm): early 14 in
+    tubes about 580, 12 in 500, 9 in 380, "flat square" ones 1.5 to 2 times that; None is a flat panel. `vert` scales the curve top
+    to bottom: 1 a sphere, 0 a Trinitron. `screen` holds the picture (the raster) with 0..1 UVs and corners rounded by `corner` mm;
+    the border is the same phosphor, unlit, so both take the colour of `edge_mat`. build.py gives them common normals."""
     rw, rh = raster
-    xs = [-w / 2, *(-rw / 2 + rw * i / n for i in range(n + 1)), w / 2]
-    zs = [-h / 2, *(-rh / 2 + rh * i / n for i in range(n + 1)), h / 2]
+    flat = radius is None
+    r = 0 if flat else 0.05 * rh if corner is None else corner
 
     def at(x, z):
-        k = 1 - (4 * x * x + vert * 4 * z * z) / (w * w + vert * h * h)
-        return (x, y - bulge * k, cz + z)
+        return (x, apex if flat else tube_y(x, z, 0, apex, radius, vert), cz + z)
 
-    out = []
-    for name, mat, inner in (("screen", screen_mat, True), ("tube_edge", edge_mat, False)):
+    k = 4 if n > 6 else 2
+    arc = [r * (1 - math.cos(math.pi / 2 * i / k)) for i in range(k)] if r else [0.0]  # rows closer together at the corners
+    mid = [r + (rh - 2 * r) * i / n for i in range(n + 1)]
+    up = sorted({round(q, 6) for q in [*arc, *mid, *(rh - q for q in arc)]})
+    rows = []
+    for q in up:
+        d = max(0.0, r - min(q, rh - q))
+        half = rw / 2 - (r - math.sqrt(max(0.0, r * r - d * d)))
+        rows.append([(-half + 2 * half * i / n, q - rh / 2) for i in range(n + 1)])
+    rim = [*rows[0][:-1], *(p[-1] for p in rows[:-1]), *rows[-1][:0:-1], *(p[0] for p in rows[:0:-1])]
+    # the border runs from the picture's outline to the edge of the glass
+    away = [(x * k, z * k) for x, z in rim for k in [min(w / 2 / max(abs(x), 1e-6), h / 2 / max(abs(z), 1e-6))]]
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            i = min(range(len(away)), key=lambda i: math.dist(away[i], (sx * w / 2, sz * h / 2)))
+            away[i] = (sx * w / 2, sz * h / 2)
+    rings = [[(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t) for a, b in zip(rim, away, strict=True)] for t in ((0, 0.5, 1) if n > 6 else (0, 1))]
+
+    def mesh(name, mat, grid, closed):
         bm = bmesh.new()
         lay = bm.loops.layers.uv.new("art")
-        grid = [[bm.verts.new(at(x, z)) for x in xs] for z in zs]
-        for j in range(n + 2):
-            for i in range(n + 2):
-                if (1 <= i <= n and 1 <= j <= n) != inner:
-                    continue
-                f = bm.faces.new((grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]))
+        home = None if flat else bm.verts.layers.float_vector.new("home")  # before the vertices: a new layer moves them
+        vs = [[bm.verts.new(at(*p)) for p in row] for row in grid]
+        if not flat:  # for one_surface
+            for v in bm.verts:
+                v[home] = v.co - Vector((0, 0, cz))
+        for a, b in zip(vs, vs[1:], strict=False):
+            for i in range(len(a) - (not closed)):
+                k = (i + 1) % len(a)
+                q = (a[i], b[i], b[k], a[k]) if closed else (a[i], a[k], b[k], b[i])
+                f = bm.faces.new(q)
                 f.smooth = True
                 for lp in f.loops:
                     c = lp.vert.co
                     lp[lay].uv = (c.x / rw + 0.5, (c.z - cz) / rh + 0.5)
-        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
         me = bpy.data.meshes.new(name)
         bm.to_mesh(me)
         bm.free()
         ob = bpy.data.objects.new(name, me)
         bpy.context.collection.objects.link(ob)
         me.materials.append(mat)
-        out.append(ob)
-    return out
+        if not flat:
+            me["radius"], me["vert"] = float(radius), float(vert)
+            me["crt"] = [float(q) for q in (w, h, radius, apex, cz, *raster, vert, r)]  # for light_tube
+        return ob
+
+    if flat:
+        return [mesh("screen", screen_mat, rows, False), mesh("panel_edge", edge_mat, rings, True)]
+    p, q = (m.node_tree.nodes["Principled BSDF"].inputs for m in (screen_mat, edge_mat))
+    for k in ("Base Color", "Roughness"):
+        p[k].default_value = q[k].default_value
+    screen_mat["flat"], screen_mat["noao"] = edge_mat["flat"], 1
+    return [mesh("screen", screen_mat, rows, False), mesh("tube_edge", screen_mat, rings, True)]
+
+
+def _tube_pose(me):
+    """(made, turn, shift): where each vertex of a tube was made, and how the mesh has been turned and moved since."""
+
+    def frame(p, i, j, k):
+        x = (p[j] - p[i]).normalized()
+        z = x.cross(p[k] - p[i]).normalized()
+        return Matrix((x, z.cross(x), z)).transposed()
+
+    home = [Vector(d.vector) for d in me.attributes["home"].data]
+    now = [v.co.copy() for v in me.vertices]
+    j = max(range(len(home)), key=lambda n: (home[n] - home[0]).length)
+    k = max(range(len(home)), key=lambda n: (home[j] - home[0]).cross(home[n] - home[0]).length)
+    turn = frame(now, 0, j, k) @ frame(home, 0, j, k).transposed()
+    return home, turn, now[0] - turn @ home[0]
+
+
+def light_tube(screen, n=6):
+    """The same picture tube with fewer faces for the far version, [screen, border] in place; None for a flat panel or a tube the
+    machine has altered. Call it before `one_surface`, which it needs as well."""
+    me = screen.data
+    if "home" not in me.attributes or "crt" not in me:
+        return None
+    w, h, radius, apex, cz, rw, rh, vert, corner = me["crt"]
+    home, turn, shift = _tube_pose(me)
+    if any((turn @ p + shift - v.co).length > 0.05 for p, v in zip(home, me.vertices, strict=True)):
+        return None
+    mat = me.materials[0]
+    pair = crt_face(w, h, radius, apex, cz, (rw, rh), mat, mat, n, vert, corner)
+    for ob in pair:
+        for v, d in zip(ob.data.vertices, ob.data.attributes["home"].data, strict=True):
+            v.co = turn @ Vector(d.vector) + shift
+        ob.matrix_world = screen.matrix_world.copy()
+    return pair
+
+
+def one_surface(obs):
+    """Normals of the tube's true curve on both meshes, so that a reflection runs across their seam. Call it when they are in place:
+    where each vertex was made ("home") and lies now tells how the tube has been turned."""
+    for ob in obs:
+        me = ob.data
+        if "home" not in me.attributes:
+            continue
+        home, turn, _ = _tube_pose(me)
+        nor = [(turn @ Vector((p.x / me["radius"], -1, p.z * me["vert"] / me["radius"]))).normalized() for p in home]
+        me.normals_split_custom_set([nor[lp.vertex_index] for lp in me.loops])
+        me.attributes.remove(me.attributes["home"])

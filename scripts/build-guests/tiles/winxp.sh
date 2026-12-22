@@ -811,7 +811,7 @@ log "  D:   : ${SW_ISO}    ($(size_of "$SW_ISO") bytes)"
 # 6/7. Framebuffer verification: boot the FINISHED image with production args,
 #      confirm it reaches the auto-logon desktop, then clean ACPI shutdown.
 ###############################################################################
-# shellcheck disable=SC2317 # invoked only via the EXIT/INT/TERM trap below
+# shellcheck disable=SC2317,SC2329 # invoked only via the EXIT/INT/TERM trap below
 cleanup() {
   if [[ -S "$MON_SOCK" ]]; then
     mon_cmd "quit"

@@ -38,7 +38,7 @@ export const EXHIBIT_IDENTITIES_1 = {
   },
   alpine: {
     caseTint: '#a5aaa8', accentTint: '#66706d', tintMix: 0.4,
-    badge: 'OFFICE SFF', spec: 'REUSED • 2005', kit: 'workstation',
+    badge: 'HP COMPAQ dc5800', spec: 'REUSED • 2008', kit: 'workstation',
   },
   tinycore: {
     caseTint: '#c4aa7e', accentTint: '#756c58', tintMix: 0.4,
@@ -53,8 +53,8 @@ export const EXHIBIT_IDENTITIES_1 = {
     badge: 'AMD64 LAB', spec: '5:4 LCD • 2006', kit: 'workstation',
   },
   solaris: {
-    caseTint: '#aaa69b', accentTint: '#6d6878', tintMix: 0.4,
-    badge: 'SPARC 5', spec: 'TYPE 5 • 1994', kit: 'workstation',
+    caseTint: '#b9bbbd', accentTint: '#6d6878', tintMix: 0.4,
+    badge: 'SUN ULTRA 20', spec: 'OPTERON • SOLARIS 10 • 2005', kit: 'workstation',
   },
   nt351: {
     caseTint: '#b6aa91', accentTint: '#656a6b', tintMix: 0.32,
@@ -66,7 +66,7 @@ export const EXHIBIT_IDENTITIES_1 = {
   },
   android: {
     caseTint: '#b9b5a7', accentTint: '#756c61', tintMix: 0.18,
-    badge: 'SLIDER 2008', spec: '3.2" • QWERTY', kit: 'mobile',
+    badge: 'GOOGLE PIXEL 3', spec: '5.5" • ANDROID 9 • 2018', kit: 'mobile',
   },
   postmarketos: {
     caseTint: '#4a4d4f', accentTint: '#607985', tintMix: 0.55,
@@ -126,7 +126,7 @@ export const EXHIBIT_IDENTITIES_1 = {
   },
   riscos: {
     caseTint: '#b7b3a8', accentTint: '#607566', tintMix: 0.35,
-    badge: 'A3000 CLASS', spec: 'ARM • EDU', kit: 'eightBit',
+    badge: 'ACORN RISC PC', spec: 'ARM610 • 1994', kit: 'workstation',
   },
   macos: {
     caseTint: '#a7aaa8', accentTint: '#5d6263', tintMix: 0.32,
@@ -138,7 +138,7 @@ export const EXHIBIT_IDENTITIES_1 = {
   },
   redstar3: {
     caseTint: '#55595b', accentTint: '#737a7b', tintMix: 0.52,
-    badge: 'OEM SFF', spec: 'OFFICE • 2013', kit: 'modern',
+    badge: 'HP COMPAQ dc5800', spec: 'OFFICE • 2008', kit: 'modern',
   },
   amstradcpc: {
     caseTint: '#464a4b', accentTint: '#8d514b', tintMix: 0.45,
@@ -149,8 +149,8 @@ export const EXHIBIT_IDENTITIES_1 = {
     badge: 'PC 300 CLASS', spec: 'CORP • 1996', kit: 'office90',
   },
   openvms: {
-    caseTint: '#aea895', accentTint: '#57716f', tintMix: 0.22,
-    badge: 'VT TERMINAL', spec: 'DECWINDOWS', kit: 'workstation',
+    caseTint: '#5b5f61', accentTint: '#57716f', tintMix: 0.5,
+    badge: 'PROLIANT DL380 GEN9', spec: 'XEON • OPENVMS 9.2', kit: 'workstation',
   },
   irix: {
     caseTint: '#c2c6c2', accentTint: '#2f7a72', tintMix: 0.34,

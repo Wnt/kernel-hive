@@ -153,18 +153,16 @@
       "ProDOS 8",
       "Applesoft BASIC",
       "AppleWorks",
-      "Dazzle Draw",
-      "Angry Birds (8-Bit Shack, 2023)"
+      "Dazzle Draw"
     ],
     "periodBrowser": "none — pre-web 8-bit era",
     "iconicApps": [
       "AppleWorks",
       "Dazzle Draw",
-      "Applesoft BASIC",
-      "Angry Birds"
+      "Applesoft BASIC"
     ],
-    "blurb": "The Apple II most people actually used: ProDOS, a 40-column boot menu, AppleWorks in 80 columns and Dazzle Draw in double hi-res on a 128 KB //e — plus a 2023 Angry Birds for the same machine.",
-    "notes": "Host-native station: MAME 0.289's apple2ee runs on the host (drawshm frames, ctlsock keys + mouse card, FIFO audio). Boots a ProDOS hard-disk volume (CFFA 2.0 in slot 7) whose STARTUP program is a one-key selector: AppleWorks, Dazzle Draw, Angry Birds, BASIC prompt. Sibling of apple2 (GEOS); the pair shows the same hardware as it was used and as it was later persuaded to look."
+    "blurb": "The Apple II most people actually used: ProDOS, a 40-column boot menu, AppleWorks in 80 columns and Dazzle Draw in double hi-res on a 128 KB //e.",
+    "notes": "Host-native station: MAME 0.289's apple2ee runs on the host (drawshm frames, ctlsock keys + mouse card, FIFO audio). Boots a ProDOS hard-disk volume (CFFA 2.0 in slot 7) whose STARTUP program is a one-key selector: AppleWorks, Dazzle Draw, BASIC prompt. Sibling of apple2 (GEOS); the pair shows the same hardware as it was used and as it was later persuaded to look."
   },
   "emulator": {
     "family": "MAME",
