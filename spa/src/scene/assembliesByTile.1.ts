@@ -52,8 +52,11 @@ export const ASSEMBLIES_BY_TILE_1 = {
     kind: 'towerSetup', body: 'towerD', monitor: 'lcdC',
     keyboard: 'keyboardF', mouse: 'paramMouseE',
   },
+  // solaris: Sun Ultra 20 (2005) — an Opteron minitower, not a SPARC pizza box.
+  // modernTower stands in for its case until the dedicated model lands;
+  // modernTower|lcdA is a pair nothing else in the hall holds.
   solaris: {
-    kind: 'pizzaBox', body: 'pizzaBoxC', monitor: 'crtE',
+    kind: 'towerSetup', body: 'modernTower', monitor: 'lcdA',
     keyboard: 'keyboardH', mouse: 'paramMouseG',
   },
   nt351: {
@@ -136,7 +139,7 @@ export const ASSEMBLIES_BY_TILE_1 = {
   },
   // The later registry addition remains a distinct DEC-terminal signature.
   openvms: { kind: 'terminal', body: 'terminalA' },
-  // SGI Indy: same small blue Unix pizza-box family as solaris, paired with the
+  // SGI Indy: same small blue Unix pizza-box family as sunos414, paired with the
   // one unused compact CRT so the signature stays distinct without a new asset.
   irix: {
     kind: 'pizzaBox', body: 'pizzaBoxC', monitor: 'compactA',

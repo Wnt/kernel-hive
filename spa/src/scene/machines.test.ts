@@ -52,9 +52,9 @@ describe('scene-v2 registry hardware bindings', () => {
       mouse: 'paramMouseA',
     });
     expect(ASSEMBLIES_BY_TILE.solaris).toEqual({
-      kind: 'pizzaBox',
-      body: 'pizzaBoxC',
-      monitor: 'crtE',
+      kind: 'towerSetup',
+      body: 'modernTower',
+      monitor: 'lcdA',
       keyboard: 'keyboardH',
       mouse: 'paramMouseG',
     });
