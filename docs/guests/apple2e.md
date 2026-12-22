@@ -91,9 +91,8 @@ back on the menu.
 - **Lineage:** Apple II / ProDOS. MOS 65C02 @ 1 MHz, 128 KB.
 - **One line:** *"The Apple II most people actually used: ProDOS, a
   40-column boot menu, AppleWorks in 80 columns and Dazzle Draw in double
-  hi-res on a 128 KB //e — plus a 2023 Angry Birds for the same machine."*
-- **Iconic era software:** AppleWorks, Dazzle Draw, Applesoft BASIC, Angry
-  Birds (8-Bit Shack, 2023 — not yet staged, see above).
+  hi-res on a 128 KB //e."*
+- **Iconic era software:** AppleWorks, Dazzle Draw, Applesoft BASIC.
 - **Current archetype:** `beige-tower-crt`.
 
 ## Ports (assigned)

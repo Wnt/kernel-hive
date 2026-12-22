@@ -5,7 +5,7 @@ hero: /posters/apple2e/desktop.webp
 images:
   - src: /posters/apple2e/desktop.webp
     alt: The ProDOS boot menu of the Apple //e station, 40-column text on a black screen
-    caption: The way most Apple IIs were met in the day — a text screen, a blinking cursor and a disk to boot. This station's boot volume opens with a one-key selector for AppleWorks, Dazzle Draw and a modern Angry Birds.
+    caption: The way most Apple IIs were met in the day — a text screen, a blinking cursor and a disk to boot. This station's boot volume opens with a one-key selector for AppleWorks and Dazzle Draw, or the BASIC prompt.
 ---
 ## Origins
 
@@ -20,8 +20,6 @@ ProDOS, Apple's second disk operating system for the II, arrived in late 1983 an
 AppleWorks, written by Rupert Lissner and published by Apple in 1984, was the program the //e was bought for. It joined a word processor, a spreadsheet and a database under one keystroke-driven interface, used the 80-column screen properly, and by 1985 was reported as the best-selling software title on any computer in the United States. Claris took it over in 1987, and version 3.0 followed in 1989. It is keyboard-only by design: the Open-Apple key plus a letter does everything, and the Delete key works the way a modern visitor expects, which it does not at the BASIC prompt.
 
 Dazzle Draw, from Brøderbund in 1984, was the other reason to have the 128 KB machine. It painted in double high resolution, 560 by 192 pixels in sixteen colours, drove the Apple mouse card, and put brushes, fills, text and a slideshow on a machine that could otherwise show six colours. It was the closest thing the 8-bit Apple had to MacPaint.
-
-Angry Birds is the odd one out. It was written for the Apple II in 2023 by 8-Bit Shack as a tribute, uses the double low-resolution mode that the 80-column card also unlocked, and needs an enhanced //e. It stands here as proof that the 1983 hardware still has people writing for it, and because the machine it runs on is the same one the two older programs were written for.
 
 ## Legacy
 
