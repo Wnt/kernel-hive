@@ -58,9 +58,9 @@ export function standBoard(board: Board, light: number): StandingBoard {
   group.rotation.y = board.rotY;
   const foot = solid([0.62, 0.05, 0.36], 0.02, '#c98a55', light);
   foot.position.y = 0.035;
-  const body = solid([WIDE + 0.06, HIGH + 0.06, 0.07], 0.03, '#f4efe6', light);
+  const body = solid([WIDE + 0.06, HIGH + 0.06, 0.07], 0.03, '#f4efe6', light * 1.35);
   body.position.y = 0.06 + (HIGH + 0.06) / 2;
-  const face = new MeshBasicMaterial({ color: new Color('#fff').multiplyScalar(light * 0.92) });
+  const face = new MeshBasicMaterial({ color: new Color('#fff').multiplyScalar(light * 1.5) });
   const front = new Mesh(new PlaneGeometry(WIDE, HIGH), face);
   const { uv } = front.geometry.attributes;
   for (let i = 0; i < uv.count; i += 1) uv.setY(i, 1 - uv.getY(i)); // printed from the top left

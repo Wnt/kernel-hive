@@ -2,7 +2,7 @@
 // rooms' entrances: the exhibition's own words, drawn on a canvas.
 import { CanvasTexture, SRGBColorSpace } from 'three';
 
-export interface Label { name: string; machine?: string; year: number | string; blurb: string }
+export interface Label { name: string; machine?: string; year: number | string }
 
 const INK = '#251b19';
 const SOFT = '#5f524c';
@@ -58,31 +58,35 @@ function write(pen: CanvasRenderingContext2D, text: string, at: {
   return at.y + lines.length * step;
 }
 
-/** The card beside a machine, the shape of an A5 sheet. */
-export function drawCard({ name, machine, year, blurb }: Label, color: string, picture: CanvasImageSource | null) {
-  const [w, h, edge] = [560, 794, 40];
+/** The card beside a machine, the shape of an A5 sheet: only what can be read from
+ *  the table's edge. The rest is on the page it opens. */
+export function drawCard({ name, machine, year }: Label, color: string, picture: CanvasImageSource | null) {
+  const [w, h, edge] = [480, 681, 30];
   const pen = sheet(w, h);
   const width = w - edge * 2;
-  let y = 24;
+  const foot = h - 84;
   pen.fillStyle = color;
   pen.fillRect(0, 0, w, 14);
+  let y = 40;
   if (picture) {
     const { width: pw, height: ph } = picture as ImageBitmap;
-    const tall = Math.min(300, (w * ph) / pw);
-    const cut = (tall * pw) / w; // the top of a tall picture
-    pen.drawImage(picture, 0, 0, pw, cut, 0, 14, w, tall);
-    y = 14 + tall + 26;
+    const tall = Math.min(250, (w * ph) / pw);
+    pen.drawImage(picture, 0, 0, pw, (tall * pw) / w, 0, 14, w, tall); // the top of a tall picture
+    y = 14 + tall + 20;
   }
-  y = write(pen, String(year), { x: edge, y, width, most: 1, weight: 700, size: 40, color });
-  y = write(pen, name, { x: edge, y: y + 2, width, most: 3, weight: 700, size: 46, color: INK, leading: 1.12 });
-  if (machine && machine !== name) {
-    y = write(pen, machine, { x: edge, y: y + 6, width, most: 2, weight: 500, size: 27, color: SOFT });
+  y = write(pen, String(year), { x: edge, y, width, most: 1, weight: 700, size: 60, color, leading: 1.1 });
+  // A long name is set smaller sooner than cut.
+  const size = [66, 56, 46].find((one) => {
+    pen.font = font(700, one);
+    return wrap((part) => pen.measureText(part).width, name, width, 9).length * one * 1.08 < foot - y - (machine ? 50 : 10);
+  }) ?? 40;
+  y = write(pen, name, { x: edge, y: y + 4, width, most: 4, weight: 700, size, color: INK, leading: 1.08 });
+  if (machine && machine !== name && y < foot - 46) {
+    write(pen, machine, { x: edge, y: y + 8, width, most: 1, weight: 500, size: 32, color: SOFT });
   }
-  const foot = h - 62;
-  write(pen, blurb, { x: edge, y: y + 14, width, most: Math.max(1, Math.floor((foot - y - 24) / 34)), weight: 500, size: 26, color: INK, leading: 1.3 });
   pen.fillStyle = color;
   pen.fillRect(0, foot, w, h - foot);
-  write(pen, 'Open to read more', { x: edge, y: foot + 18, width, most: 1, weight: 700, size: 27, color: '#fff' });
+  write(pen, 'Read more', { x: edge, y: foot + 20, width, most: 1, weight: 700, size: 46, color: '#fff' });
   return printed(pen);
 }
 
