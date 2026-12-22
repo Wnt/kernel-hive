@@ -29,7 +29,7 @@ def materials(a):
         "blank": pl.material("blank", "#949396", 0.55, **g),
         "rear": pl.material("rear", "#9aa5ab", 0.5, **g),
         "steel": pl.material("steel", "#c9cac8", 0.42, 0.55),
-        "dark": pl.material("dark", "#1b1b1d", 0.62),
+        "dark": pl.material("dark", "#19191b", 0.9),
         "led": pl.material("led", "#a6d420", 0.3),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/hp_decals.png", blend=True),
         "badge": pl.material("badge", "#ffffff", 0.35, tex=f"{a}/hp_badge.png"),
@@ -103,8 +103,8 @@ def grille(m, arts, slab, p):
         slab("slat", plan(GL, SPLIT - 0.5, 0, F + 24), z0, z1, 0.8 if i else 1.6)
     slab("post", plan(GL + 3, GL + 14, 3.5, F + 24, 2), 6, 92, 0.3, 1)
     for a in (-150, -92, -35):  # ribs seen through the slots
-        slab("rib", plan(a, a + 2.5, 5, F + 24, 1), 6, 92, 0.2, 1)
-    p.append(geo.prism("deep", plan(GL + 13, SPLIT - 1, 6, F + 24.5), "z", 6, 92, m["dark"]))
+        slab("rib", plan(a, a + 2.5, 3, F + 24, 1), 6, 92, 0.2, 1)
+    p.append(geo.prism("deep", plan(GL + 13, SPLIT - 1, 3.6, F + 24.5), "z", 6, 92, m["dark"]))
     slab("bfill", plan(GL + 13, -120.5, 0.5, F + 20, 4), 72.6, 84.6, 0.4, 1)
     p.extend(wrap("badge", -193.5, -122.5, 73.2, 83.4, m["badge"], arts["bunit"][0], 0.35, 4))
 
@@ -249,13 +249,13 @@ def rear(m, arts, p):
     p.extend(dots(m, y + 0.1, spots))
     p.append(mark(m, arts, "rear", REAR[3], (REAR[0], y + 0.25, REAR[1]), (-1, 0, 0)))
     p.append(mark(m, arts, "ac", 27, (-77, y + 0.25, 43), (-1, 0, 0)))
-    p.append(mark(m, arts, "esd", 14, (-196, y + 0.25, 13), (-1, 0, 0)))
+    p.append(mark(m, arts, "esd", 11, (-194, y + 0.25, 14), (-1, 0, 0)))
     for n, zz in (("1", 95), ("2", 76)):
         p.append(mark(m, arts, n, 6, (-77, y + 0.25, zz), (-1, 0, 0)))
     pts = [(-66, y - 1, 100), (-66, y + 13, 100), (-66, y + 21, 93), (-66, y + 22, 54)]
     pts += [(-66, y + 21, 15), (-66, y + 13, 8), (-66, y - 1, 8)]
     p.append(geo.tube("handle", pts, 2.9, m["steel"], 10, 4))
-    for at in ((132, 108), (-205, 104), (-200, 12), (195, 20)):
+    for at in ((132, 108), (-205, 104), (-208, 12), (195, 20)):
         p.append(geo.cylinder("thumb", 4.6, y, y + 9, "y", m["steel"], at, 20, 0.6))
         p.append(geo.box("slot", (7, 0.6, 1), (at[0], y + 9.1, at[1] - 0.5), m["dark"], 0))
 
@@ -321,8 +321,8 @@ def monitor(m, arts):
     for ob in [*p, glass]:
         geo.move(ob, (0, 0, MZ + MH / 2), (TILT, 0, 0), (0, 150, CHIN))
     # swivel neck, and a foot that is bowed in front and rises to the middle
-    neck = [geo.xy([(q * math.cos(t), 178 + q * math.sin(t)) for t in ring24(48)], z)
-            for q, z in ((84, 22), (84, 34), (88, 37), (88, 41), (98, 46), (116, 58), (122, 74))]  # fmt: skip
+    neck = [geo.xy([(q * math.cos(t), 146 + q * math.sin(t)) for t in ring24(48)], z)
+            for q, z in ((84, 22), (84, 34), (88, 37), (88, 41), (94, 46), (102, 56), (104, 74))]  # fmt: skip
     p.append(geo.loft("neck", neck, m["mon"]))
 
     def foot(inset, z, n=16):
@@ -477,7 +477,7 @@ def far_monitor(m):
     for o in p:
         geo.move(o, (0, 0, MZ + MH / 2), (TILT, 0, 0), (0, 150, CHIN))
     p.append(geo.prism("f", [(-150, 40), (0, 24), (150, 40), (150, 322), (-150, 322)], "z", 0, 23, m["mon"]))
-    p.append(geo.box("f", (230, 230, 36), (0, 178, 23), m["mon"], 0))
+    p.append(geo.box("f", (230, 230, 36), (0, 150, 23), m["mon"], 0))
     return p
 
 
