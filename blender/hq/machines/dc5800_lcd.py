@@ -234,7 +234,8 @@ def far(k):
     out = [geo.loft("f", rim, k), geo.loft("f", back, k, False, True), geo.loft("f", top, k, False, True), recess]
     out.append(geo.loft("f", [level(*POST[i], 3) for i in (0, 2, 4, 6, 7, 8, 10, 12)], k))
     out.append(geo.prism("f", rr(118, 118, 8, 0, TOPZ - 156, 2), "y", T - 1, T + 6, k))
-    out.append(geo.prism("f", [*arc(B, 16.5, 298, 118, 4), *arc(A, 17, 118, -62, 4)], "x", -ARM / 2, ARM / 2, k))
+    out.append(geo.prism("f", [*arc(B, 16.5, 60, -120, 4), *arc(A, 17, 240, 60, 4)], "x", -ARM / 2, ARM / 2, k))
+    out.append(geo.prism("f", [(79, 137), (109, 137), (A[0] + 14, A[1]), (A[0] - 14, A[1])], "x", -30, 30, k))
     out.append(geo.loft("f", [ring(i, z)[::2] for i, z in ((3, 0.8), (0, 5), (6, 11.6), (25, 14))], k, False, True))
     return out
 
