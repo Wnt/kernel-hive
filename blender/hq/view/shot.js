@@ -2,6 +2,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
+import {Exploder} from './exploder.js';
 window.shot=async(o)=>{
   const c=document.querySelector('canvas');
   const r=window.R??=new T.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});
@@ -16,12 +17,13 @@ window.shot=async(o)=>{
   let info={};
   for(const m of o.models){const g=(await L.loadAsync(m.url)).scene;
     if(m.targetW||m.targetH){const b=new T.Box3().setFromObject(g),z=b.getSize(new T.Vector3());if(m.yaw)g.rotation.y=m.yaw;const k=m.targetW?m.targetW/z.x:m.targetH/z.y;g.scale.multiplyScalar(k);const b2=new T.Box3().setFromObject(g),c2=b2.getCenter(new T.Vector3());g.position.set(-c2.x+m.at[0],-b2.min.y+m.at[1],-c2.z+m.at[2]);}
+    for(const h of m.hide||[]){const q=g.getObjectByName(h);if(q)q.visible=false;}
     g.traverse(x=>{if(x.isMesh){x.castShadow=x.receiveShadow=true;for(const t of [x.material.map,x.material.normalMap,x.material.roughnessMap])if(t)t.anisotropy=8;}
     });
     if(m.screen){const t=await new T.TextureLoader().loadAsync(m.screen);t.colorSpace=T.SRGBColorSpace;t.flipY=false;
       const a=g.getObjectByName('screen');if(a){t.flipY=false;a.material=new T.MeshPhysicalMaterial({color:'#050807',roughness:.12,emissive:'#fff',emissiveMap:t,emissiveIntensity:o.glow??0.85});}}
     if(m.plane){const t=await new T.TextureLoader().loadAsync(m.plane.tex);t.colorSpace=T.SRGBColorSpace;const p=new T.Mesh(new T.PlaneGeometry(...m.plane.size),new T.MeshStandardMaterial({color:'#222',emissive:'#fff',emissiveMap:t,emissiveIntensity:.85,roughness:.3}));p.position.set(...m.plane.at);s.add(p);}
-    s.add(g);}
+    s.add(g);if(m.t!=null){const e=new Exploder(g);e.set(m.t);if(m.only)g.traverse(o=>{if(!o.isMesh)return;let y=o;while(y&&!y.userData.part)y=y.parent;if(y&&!m.only.includes(y.name))o.layers.disableAll()})}}
   const cam=new T.PerspectiveCamera(o.fov??28,o.w/o.h,.02,60);cam.position.set(...o.cam);cam.lookAt(...o.at);
   r.render(s,cam);info=r.info.render;const res={calls:info.calls,tris:info.triangles};return res;};
 window.ready=1;

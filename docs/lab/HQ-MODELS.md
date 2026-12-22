@@ -34,32 +34,70 @@ These models are **not wired into the hall**: they are judged in a separate view
 - Order that works: outer shells and front, `--quick` render, compare with the photo, then
   controls, legends, rear, cables. About 28 materials in five groups fits the 30 draws.
 
-## Leave room for the insides
+## Machines that open
 
-Some machines will later open their panels and come apart into components, so model every
-new one so that this can be added without starting over. Not yet tried on a finished machine.
+`build.py --open <machine>` writes `<machine>.open.glb`: the whole unit that opens, with walls
+and insides, as separate named parts. `view/exploder.js` plays it. The closed near and far files
+stay as they are; a page loads the open file on the first "open" and then hides the near groups
+listed in `replaces`. First example: `c64_inside.py`, 26 parts.
 
-- Keep what comes off (lid, front bezel, side covers, drive bezels) in lists of their own,
-  not fused with the chassis by a boolean. A key in `groups` becomes one glTF node, so a
-  removable panel gets its own key, named `panel_<what>`.
-- Give shells a wall thickness and a hollow where the insides go; no solid blocks. The rear
-  panel belongs to the chassis, with its connectors at their real places.
-- Note in the module's docstring how each panel opens (hinge line or slide direction) and
+Model the closed machine so that this can be added later:
+
+- Every real moulding or sheet is an object of its own. Keep what comes off (lid, bezel, side
+  covers) in separate lists; do not fuse it with the chassis by a boolean. In near they may
+  share a group, because each group costs draws.
+- Build a shell with a function that takes an inset, so the hollow is the same shape again:
+  2.5 mm for plastic, 1.0 mm for sheet metal (`c64.shell(wall=...)`). Cut the hollow before
+  ribs, posts and other small features; then the openings go through the wall by themselves.
+- What only hides the emptiness (black back plates, cores) goes into a list of its own, named
+  `fill_<what>`, and is left out of the open version.
+- Drives, cards and connector panels get functions of their own around their own origin.
+
+The open version is a dict from a function registered in `OPENS` in `build.py`:
+
+| key | contents |
+|---|---|
+| `parts` | list of `openable.Part`: id, Finnish and English name, objects, motions, parent, AO size, note |
+| `steps` | (Finnish, English) name of each step |
+| `replaces` | near groups to hide while the open version shows |
+| `at` | mm, where the unit stands on the desk |
+| `cables` | optional loose wires between two parts, drawn by the player (`openable.end`) |
+| `motions` | optional motions of the whole unit |
+
+- Ids: `panel_<what>` for outer parts that come off; else `mainboard`, `shield`, `psu`, `fan`,
+  `keyboard`, `ic_cpu`, `ram_1`, `connector_<x>`, `cable_<x>`, `screws_<x>`. Underscores only.
+- Motions: `move(step, (x, y, z))` in mm and `hinge(step, point, axis, degrees)`, in model axes;
+  `span=(from, to)` uses a part of the step. The exporter turns them into glTF axes in the
+  node's `hq` extra. Motions add up, so a lid that swings open in step 2 can swing back in 3.
+- A part moves with its `parent`, on top of its own motions: chips and cans hang on the board.
+- Order: screws or latches, lid, large units, shields, main board, chips last. Lift the unit
+  first if screws leave downwards. Nothing may pass through anything else; reassembly is the
+  same timeline backwards.
+- AO: give a size only to large parts, and name in `mates` the parts that may shade it. All
+  others are hidden in its bake, or their shadows stay behind when they move.
+- Small electronics come from `bits.Kit`: chips, sockets, resistors, capacitors, screws and
+  leads in one mesh and one material, coloured from an atlas. A board of 150 parts is one draw.
+  Name such objects `bits_...`; they skip the bevel shading that would cost triangles.
+- The board itself is a picture drawn in the art stage in the pixel frame of a straight photo
+  from above, from the same table of places that positions the parts.
+- Target: under 120 000 triangles and 80 draws, 4 MB with WebP.
+- Mark inner sizes MEASURED, SCALED or ESTIMATED like the outer ones, and say in the docstring
   which photos show the inside. B160L: Commons 19, 21, 85 and 90.
-- Every group adds draws. Put the insides in a separate file, loaded when the machine opens,
-  and keep the closed near version inside the bar below.
 
 `ss5` and `b160l` predate this: their covers are joined into `system`, and the body is solid.
 
 ## Test renders
 
 `blender/hq/view/shot.cjs` renders GLBs with the light of the comparison page. In a scratch
-directory: `npm i three@0.185.1 esbuild playwright`, copy both files of `view/` there,
+directory: `npm i three@0.185.1 esbuild playwright`, copy the files of `view/` there,
 `npx esbuild shot.js --bundle --outfile=b.js`, then `node shot.cjs jobs.json`
 (`CHROME=<path>` picks a browser). A job, in metres with +y up and +z to the front:
 
     [{"out": "/abs/a.png", "w": 1500, "h": 1200, "cam": [0.55, 1, 1.35], "at": [0, 0.22, 0],
       "fov": 30, "models": [{"url": "/abs/ss5.near.glb", "screen": "/abs/desktop.png"}]}]
+
+For an open file add `"t": 2` to the model (steps done, fractions allowed) and, to see some parts
+only, `"only": ["mainboard", "ic_cpu"]`.
 
 Shrink textures for the browser with
 `npx @gltf-transform/cli webp in.glb out.glb --quality 90`.

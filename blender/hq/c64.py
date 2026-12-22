@@ -27,6 +27,7 @@ except ImportError:
 U = 19.05
 W, FRONT, REAR, PART = 404.0, -103.0, 103.0, 28.0
 SLOPE, REARSLOPE = 8.6, 3.0
+WALL = 2.5  # ESTIMATED, in line with the edges seen in "C64 open.jpg"
 GAP, CORNER = 0.3, 4.5  # half the parting line, vertical corner radius
 BREAK = 62.0  # where the key slope meets the flatter ribbed strip
 TOP_ROW = 31.5  # y of the upper edge of the number row
@@ -196,12 +197,14 @@ def arc(cx, cy, r, a0, a1, n):
     ]
 
 
-def shell(name, prof, mat, flat_z, r, draft):
+def shell(name, prof, mat, flat_z, r, draft, wall=0.0, over=0.0):
     """Side profile run across the width; the flanks round over by r except at flat_z,
-    the parting line, and lean by draft(z)."""
+    the parting line, and lean by draft(z). With `wall` it is the hollow of that shell,
+    running past the parting line by `over`."""
     n = len(prof)
 
     def inset(d):
+        d += wall
         out = []
         for i, p in enumerate(prof):
             a, b = Vector(prof[i - 1]), Vector(prof[(i + 1) % n])
@@ -209,7 +212,7 @@ def shell(name, prof, mat, flat_z, r, draft):
             ea, eb = (q - a).normalized(), (b - q).normalized()
             na, nb = Vector((ea.y, -ea.x)), Vector((eb.y, -eb.x))
             if abs(p[1] - flat_z) < 0.01:
-                out.append((p[0] - d * (1 if p[0] > 0 else -1), p[1]))
+                out.append((p[0] - d * (1 if p[0] > 0 else -1), p[1] + over))
                 continue
             v = na + nb
             v = v / max(v.dot(na), 0.4)
@@ -219,7 +222,7 @@ def shell(name, prof, mat, flat_z, r, draft):
 
     rows = []
     for i, adv in geo.edge_arc(r, 4):
-        rows.append((W / 2 - adv, inset(i)))
+        rows.append((W / 2 - wall - adv, inset(i)))
     rows = [(-x, p) for x, p in rows] + list(reversed(rows))
     loops = [[Vector((x * draft(z), y, z)) for y, z in p] for x, p in rows]
     return geo.loft(name, loops, mat)
@@ -242,9 +245,18 @@ def lower_profile():
     return p
 
 
-def case(m):
-    up = shell("upper", upper_profile(), m["case"], PART + GAP, CORNER, lambda z: 1 - (z - PART) * 0.00036)
-    low = shell("lower", lower_profile(), m["case"], PART - GAP, CORNER, lambda z: 1 - (PART - z) * 0.0006)
+def case(m, hollow=False):
+    kinds = (("upper", upper_profile(), PART + GAP, lambda z: 1 - (z - PART) * 0.00036, -6),
+             ("lower", lower_profile(), PART - GAP, lambda z: 1 - (PART - z) * 0.0006, 6))  # fmt: skip
+    up, low = (shell(n, p, m["case"], z, CORNER, lean) for n, p, z, lean, _ in kinds)
+    if hollow:
+        for ob, (_, p, z, lean, over) in zip((up, low), kinds, strict=True):
+            geo.cut(ob, [shell("in", p, None, z, CORNER, lean, WALL, over)], m["case"])
+        lip = [geo.xy(geo.rrect(W - 2 * WALL - d, REAR - FRONT - 1.2 - 2 * WALL - d, 3, 3), z)
+               for d, z in ((0.4, PART - 4), (0.4, PART + 2.4), (3.2, PART + 2.4), (3.2, PART - 4))]  # fmt: skip
+        lip = geo.loft("lip", lip, m["case"], closed=True)
+        cbm.paint(lip, m["groove"], lambda f: abs(f.normal.z) < 0.5 and f.normal.dot(f.center) > 0)
+        return up, low, lip
     cbm.paint(low, m["seam"], lambda f: f.normal.z > 0.9 and f.center.z > PART - 1)
     core = geo.prism("core", geo.rrect(W - 1.6, REAR - FRONT - 2.2, 3, 3), "z", PART - 2.5, PART + 2.5, m["seam"])
     return up, low, core
@@ -256,14 +268,14 @@ def tilted(ob, y=TOP_ROW):
     return ob
 
 
-def ribs(up, m):
+def ribs(up, m, end=5.2):
     """Six grooves over the full width that run a little way down both flanks."""
     x, tools = W / 2, []
     for i in range(6):
         y = 68.3 + i * 3.45
         z = ztop(y)
-        pts = [(-x - 2, z + 4), (-x - 2, z - 9), (-x + 5.2, z - 9), (-x + 5.2, z - 1.5), (x - 5.2, z - 1.5),
-               (x - 5.2, z - 9), (x + 2, z - 9), (x + 2, z + 4)]  # fmt: skip
+        pts = [(-x - 2, z + 4), (-x - 2, z - 9), (-x + end, z - 9), (-x + end, z - 1.5), (x - end, z - 1.5),
+               (x - end, z - 9), (x + 2, z - 9), (x + 2, z + 4)]  # fmt: skip
         tools.append(geo.prism("rib", pts, "y", y - 0.72, y + 0.72, None))
     geo.cut(up, tools, m["groove"])
     vents = []
@@ -301,10 +313,12 @@ def planar_uv(ob, rect, cx, cy, w, h):
         lay.data[lp.index].uv = (u0 + (u1 - u0) * s, v0 + (v1 - v0) * t)
 
 
-def computer(m, arts):
-    up, low, core = case(m)
-    parts = [up, low, core]
-    parts += ribs(up, m)
+def computer(m, arts, hollow=False):
+    """Lists of objects: lid, base, side and rear connectors, and `fill`, which only the
+    closed model needs. `hollow` gives the shells walls, for the model that opens."""
+    up, low, core = case(m, hollow)
+    parts = [up]
+    parts += ribs(up, m, 1.9 if hollow else 5.2)
     # key wells: one stepped outline for the main block, one slot for the function keys
     r, g = [-i * U for i in range(6)], 0.9
     a0, b0, a1, b1 = XA - g, XB - g, XA + 16 * U + g, XB + 16 * U + g
@@ -329,12 +343,13 @@ def computer(m, arts):
     dome = [geo.xy([(x + q * math.cos(2 * math.pi * i / 20), y + q * math.sin(2 * math.pi * i / 20)) for i in range(20)],
                    ztop(y) + 1.5 + z) for q, z in ((2.6, 0), (2.6, 1.3), (2.3, 2.3), (1.6, 3.1), (0.6, 3.5))]  # fmt: skip
     parts.append(geo.loft("led", dome, m["led"]))
-    parts += side_ports(m, arts, up, low, core)
-    parts += rear_ports(m, up, low, core)
+    side = side_ports(m, arts, up, low, core)
+    base, rear, fill = rear_ports(m, up, low, core)
+    base += [low, core]
     for sx in (-1, 1):
         for sy in (-1, 1):
-            parts.append(geo.cylinder("foot", 6.5, 0, 5, "z", m["dark"], (sx * 172, sy * 76 + 2), 18, 0.8))
-    return parts
+            base.append(geo.cylinder("foot", 6.5, 0, 5, "z", m["dark"], (sx * 172, sy * 76 + 2), 18, 0.8))
+    return {"lid": parts, "base": base, "side": side, "rear": rear, "fill": fill}
 
 
 def keys(m, arts):
@@ -402,7 +417,7 @@ def din(m, at, u, z, r, axis, pins, s=1):
 
 def rear_ports(m, up, low, core):
     """Rear face at +y; seen from behind +x is on the left."""
-    p = []
+    base, p, fill = [], [], []
     b = REAR
 
     def hole(x0, x1, z0, z1, depth, r=0.6):
@@ -416,18 +431,18 @@ def rear_ports(m, up, low, core):
     for x0, x1, z1 in ((83.3, 161.5, 28.0), (-99.0, -43.7, 21.5), (-189.8, -103.5, 21.5)):
         hole(x0 + 2.6, x1 - 2.6, 6.2, z1, 34)
         for x in (x0 + 1.3, x1 - 1.3):
-            p.append(geo.box("wall", (2.6, 14, z1 - 3.6), (x, b + 1, 3.6), m["case"], 0.5, 2))
-        p.append(geo.box("sill", (x1 - x0, 14, 2.6), ((x0 + x1) / 2, b + 1, 3.6), m["case"], 0.5, 2))
-    p.append(geo.box("cart", (66, 8, 9), (122.4, b - 20, 13), m["socket"], 0.6, 1))
-    p.append(geo.box("cartslot", (60, 1, 3), (122.4, b - 15.8, 16), m["void"], 0))
+            base.append(geo.box("wall", (2.6, 14, z1 - 3.6), (x, b + 1, 3.6), m["case"], 0.5, 2))
+        base.append(geo.box("sill", (x1 - x0, 14, 2.6), ((x0 + x1) / 2, b + 1, 3.6), m["case"], 0.5, 2))
+    fill.append(geo.box("fill_cart", (66, 8, 9), (122.4, b - 20, 13), m["socket"], 0.6, 1))
+    fill.append(geo.box("fill_cartslot", (60, 1, 3), (122.4, b - 15.8, 16), m["void"], 0))
     for i in range(12):
-        p.append(geo.box("shield", (1.5, 24, 4), (91.5 + i * 5.6, b - 13, 6.4), m["gold"], 0))
+        fill.append(geo.box("fill_shield", (1.5, 24, 4), (91.5 + i * 5.6, b - 13, 6.4), m["gold"], 0))
     for x0, x1, n, pitch in ((-90, -52, 6, 3.96), (-178, -115, 12, 3.96)):
         cx = (x0 + x1) / 2
-        p.append(geo.box("pcb", (x1 - x0, 32, 1.6), (cx, b - 16, 13.4), m["pcb"], 0))
+        fill.append(geo.box("fill_pcb", (x1 - x0, 32, 1.6), (cx, b - 16, 13.4), m["pcb"], 0))
         for i in range(n):
             x = cx + (i - (n - 1) / 2) * pitch
-            p.append(geo.box("finger", (2.6, 9, 0.12), (x, b - 5.4, 15.0), m["gold"], 0))
+            fill.append(geo.box("fill_finger", (2.6, 9, 0.12), (x, b - 5.4, 15.0), m["gold"], 0))
     hole(58.5, 69.5, 15, 29.0, 4)
     p.append(geo.box("rfsw", (5, 3, 6), (62.5, b - 2.5, 17), m["black"], 0.5, 1))
     hole(34, 46, 13, 27.5, 6, 5.6)
@@ -437,7 +452,7 @@ def rear_ports(m, up, low, core):
     for x, n in ((2, 8), (-27.5, 6)):
         hole(x - 9.8, x + 9.8, 9.4, 29.4, 7, 9.0)
         p += din(m, b - 5.6, x, 19.0, 8.8, "y", n)
-    return p
+    return base, p, fill
 
 
 # --- desk set ---------------------------------------------------------------
@@ -468,7 +483,7 @@ AT_C64, AT_MON, AT_DRIVE = (-90, -190, 0), (-90, -30, 0), (236, 66, 0)
 
 def c64(a, arts):
     m = materials(a)
-    unit = place(computer(m, arts), AT_C64)
+    unit = place([o for part in computer(m, arts).values() for o in part], AT_C64)
     caps = place(keys(m, arts), AT_C64)
     mon, glass = cbm.monitor1702(m, arts)
     place([*mon, glass], AT_MON)
