@@ -27,64 +27,49 @@ These models are **not wired into the hall**: they are judged in a separate view
 - One module a maker (`sun.py`, `hp.py`) with `materials(a)` and a function a part, each
   returning a list of objects built round its own origin; printed matter in `<maker>_art.py`
   when the module nears 600 lines. Shared small parts are in `parts.py`.
-- `machines.py` places the parts on the desk: `<id>_art(a)` returns the artwork rects and
-  `<id>(a, arts)` the groups, glass, far silhouette and bake sizes. Copy `b160l`.
-- Add the id to `MACHINES` in `build.py`.
-- Done so far: `ss5`, `b160l`, `indy` (`indy.py`, `sgi*.py`), `mac128k` (`mac.py`, `apple*.py`).
+- `machines/<id>.py` is the machine: `art(a)` returns the artwork rects and `build(a, arts)` the
+  groups, glass, far silhouette and bake sizes, with every part placed on the desk. Beside it
+  `machines/<id>.json` holds the name, the screen picture and the camera views, and further files
+  of the machine start with its id (`<id>_art.py`). There is **no list to edit**: many machines
+  are made at once, so a machine touches only its own files. Changes to `geo.py`, `pipeline.py`
+  and the other shared files go through whoever runs the batch.
+- The kit's `panels` and `bays` (see `panels.py`) say what comes off and where the case is hollow.
+  `build.py -- <id> <dir> --case` writes a model whose panels can be opened, and prints whether
+  the bay is empty. A machine that comes apart fully adds `open_art` and `open_parts`.
+- `machines/<id>.sources.md` is the source table: every port, plug, logo, vent and main size, and
+  the photo or document it follows. What no photo shows is asked for, then marked ESTIMATE.
 - Order that works: outer shells and front, `--quick` render, compare with the photo, then
   controls, legends, rear, cables. About 28 materials in five groups fits the 30 draws.
 
+<<<<<<< HEAD
 ## Machines that open
+=======
+## Close-up checklist: ports, plugs, vents, logos
 
-`build.py --open <machine>` writes `<machine>.open.glb`: the whole unit that opens, with walls
-and insides, as separate named parts. `view/exploder.js` plays it. The closed near and far files
-stay as they are; a page loads the open file on the first "open" and then hides the near groups
-listed in `replaces`. First example: `c64_inside.py`, 26 parts.
+Jonni's review found these too coarse on the first machines. Model them for each machine from
+its own photos; there is no shared parts library. A small helper is fine only for a standard
+connector that repeats unchanged. Render each item from 10-20 cm beside a photo before the
+final bake.
 
-Model the closed machine so that this can be added later:
-
-- Every real moulding or sheet is an object of its own. Keep what comes off (lid, bezel, side
-  covers) in separate lists; do not fuse it with the chassis by a boolean. In near they may
-  share a group, because each group costs draws.
-- Build a shell with a function that takes an inset, so the hollow is the same shape again:
-  2.5 mm for plastic, 1.0 mm for sheet metal (`c64.shell(wall=...)`). Cut the hollow before
-  ribs, posts and other small features; then the openings go through the wall by themselves.
-- What only hides the emptiness (black back plates, cores) goes into a list of its own, named
-  `fill_<what>`, and is left out of the open version.
-- Drives, cards and connector panels get functions of their own around their own origin.
-
-The open version is a dict from a function registered in `OPENS` in `build.py`:
-
-| key | contents |
-|---|---|
-| `parts` | list of `openable.Part`: id, Finnish and English name, objects, motions, parent, AO size, note |
-| `steps` | (Finnish, English) name of each step |
-| `replaces` | near groups to hide while the open version shows |
-| `at` | mm, where the unit stands on the desk |
-| `cables` | optional loose wires between two parts, drawn by the player (`openable.end`) |
-| `motions` | optional motions of the whole unit |
-
-- Ids: `panel_<what>` for outer parts that come off; else `mainboard`, `shield`, `psu`, `fan`,
-  `keyboard`, `ic_cpu`, `ram_1`, `connector_<x>`, `cable_<x>`, `screws_<x>`. Underscores only.
-- Motions: `move(step, (x, y, z))` in mm and `hinge(step, point, axis, degrees)`, in model axes;
-  `span=(from, to)` uses a part of the step. The exporter turns them into glTF axes in the
-  node's `hq` extra. Motions add up, so a lid that swings open in step 2 can swing back in 3.
-- A part moves with its `parent`, on top of its own motions: chips and cans hang on the board.
-- Order: screws or latches, lid, large units, shields, main board, chips last. Lift the unit
-  first if screws leave downwards. Nothing may pass through anything else; reassembly is the
-  same timeline backwards.
-- AO: give a size only to large parts, and name in `mates` the parts that may shade it. All
-  others are hidden in its bake, or their shadows stay behind when they move.
-- Small electronics come from `bits.Kit`: chips, sockets, resistors, capacitors, screws and
-  leads in one mesh and one material, coloured from an atlas. A board of 150 parts is one draw.
-  Name such objects `bits_...`; they skip the bevel shading that would cost triangles.
-- The board itself is a picture drawn in the art stage in the pixel frame of a straight photo
-  from above, from the same table of places that positions the parts.
-- Target: under 120 000 triangles and 80 draws, 4 MB with WebP.
-- Mark inner sizes MEASURED, SCALED or ESTIMATED like the outer ones, and say in the docstring
-  which photos show the inside. B160L: Commons 19, 21, 85 and 90.
-
-`ss5` and `b160l` predate this: their covers are joined into `system`, and the body is solid.
+- **Every port is the right kind, in the right place and order**: count them against a rear
+  photo or the service manual. Real shell size, a recess with depth, the right number of pins
+  or holes in the right rows, the key or notch, and jackscrews, latches or clips where the
+  real one has them. No plain dark rectangles.
+- **Mounting**: the cutout in the panel, the bracket or nut round it, the slot covers with
+  their screws, and the printed or stamped icon or label at each port.
+- **Every cable ends in a plug seated in its own port**: plug body, thumbscrews or grip, strain
+  relief, then a bend the cable could really make. No cable passes through a case, ends in the
+  air or enters a blank panel. Check both ends, the monitor's and the keyboard's too.
+- **Power**: the inlet has its three blades and shroud; add the cord if the machine is shown
+  running, and the switch with its marking.
+- **Vents and fan grilles are holes**, in the real pattern and count, with sheet thickness and
+  a dark space behind. Where the fan shows, model hub, blades and finger guard.
+- **Logos and badges**: trace the real outline and colours, never a similar font. Embossed,
+  inset or a separate plate as on the machine, with an edge that catches light. At least
+  15 texture pixels per millimetre, so that it stays sharp when it fills the view.
+- **Budget**: the near version stays under 50 000 triangles and 30 draws. Save on hidden faces,
+  cable segments and small radii first. If the detail still does not fit, report how much is
+  missing instead of dropping it silently.
 
 ## Test renders
 
@@ -164,6 +149,8 @@ Use the Blender kit. 3D Builds is useful for trying a shape, not for the finishe
   the artwork PNGs in `<outdir>/<machine>-art/` first on a new computer.
 - Clouds on large flat covers, seen from behind at a low angle, came from a too strong roughness
   mottle (`art.grain`) and from AO sampling noise (`even_out`). Check that view on every machine.
+- Bakes run on the graphics chip (`HQ_DEVICE` overrides). On the M5: 17 s a machine instead of 35;
+  two at once is the most that pays.
 - `smart_project` can place islands outside the texture; pack them afterwards.
 
 - An open sheet (the monitor's grille) baked from its back side comes out black: check that
