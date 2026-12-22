@@ -374,14 +374,14 @@ def tube_y(x, z, cz, apex, radius, vert=1.0):
     return apex + (x * x + vert * (z - cz) ** 2) / (2 * radius)
 
 
-def crt_glass(w, h, bulge, y, cz, raster, screen_mat, edge_mat, n=16, vert=1.0, corner=None):
+def crt_glass(w, h, bulge, y, cz, raster, screen_mat, edge_mat, n=14, vert=1.0, corner=None):
     """`crt_face` by the height of its dome: `bulge` from the corners of the w x h glass, which lie at depth y, to the middle."""
     if not bulge:
         return crt_face(w, h, None, y, cz, raster, screen_mat, edge_mat, 1, vert, 0)
     return crt_face(w, h, (w * w + vert * h * h) / (8 * bulge), y - bulge, cz, raster, screen_mat, edge_mat, n, vert, corner)
 
 
-def crt_face(w, h, radius, apex, cz, raster, screen_mat, edge_mat, n=16, vert=1.0, corner=None):
+def crt_face(w, h, radius, apex, cz, raster, screen_mat, edge_mat, n=14, vert=1.0, corner=None):
     """Face of a picture tube as [screen, border], one curved surface in one material. `radius` is the glass's own (mm): early 14 in
     tubes about 580, 12 in 500, 9 in 380, "flat square" ones 1.5 to 2 times that; None is a flat panel. `vert` scales the curve top
     to bottom: 1 a sphere, 0 a Trinitron. `screen` holds the picture (the raster) with 0..1 UVs and corners rounded by `corner` mm;
