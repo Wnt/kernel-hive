@@ -14,8 +14,10 @@ These models are **not wired into the hall**: they are judged in a separate view
    its own: system unit, monitor, keyboard, mouse, cables. No sharing of generic cases.
 3. **Artwork** (logos, badges, key legends) is drawn by `art.py`, in the system Python.
 4. **Build**: `blender -b -t 6 --python blender/hq/build.py -- <machine> <outdir>`.
-   `--quick` skips the bakes; `HQ_DRAFT=2` halves them. Cap it on the shared box:
-   `nice -n 19 taskset -c 0-5`. An uncapped bake takes all cores and starves others.
+   `--quick` skips the bakes; `HQ_DRAFT=2` halves them. `--quick` writes to the same
+   file names, so give it another outdir than the finished bake.
+   **Bake on the operator's M5 Mac, not on the lab box**: the box also runs the public
+   stations, and even a capped bake (`nice -n 19 taskset -c 0-5`) loads it for 5-15 minutes.
 5. **Look, list the faults, fix, look again**, at least twice. Render in three.js, not
    only Blender: front, photo angle, keyboard close-up, side, rear, and the far version.
    Judge beside the photo and the old model from the same camera.
@@ -84,13 +86,17 @@ Use the Blender kit. 3D Builds is useful for trying a shape, not for the finishe
 - This Blender has no denoiser: with `use_denoising` on, bakes come out black.
 - Booleans with touching cutters delete the body; cut one at a time.
 - Metal and see-through ink bake to black in the far version; `flat_colour` handles both.
+- See-through prints shade the surface under their own ink and blur the text;
+  `_hide_prints` takes them out of the AO bake.
+- `fc-match` silently picks another font when Lato, Nimbus Sans or P052 is missing; look at
+  the artwork PNGs in `<outdir>/<machine>-art/` first on a new computer.
 - `smart_project` can place islands outside the texture; pack them afterwards.
 
 ## Next machines: sizes found
 
 | Machine | Height x width x depth | Source |
 |---|---|---|
-| HP Visualize B160L (`hpuxvue`) | 116 x 445 x 452 mm | openpa.net, B132L/B160L/B180L page |
+| HP Visualize B160L (`hpuxvue`), modelled as `b160l`, final bake pending | 116 x 445 x 452 mm | openpa.net, B132L/B160L/B180L page |
 | SGI Indy (`irix`, `indyr4400`) | 3 x 16 x 14 in | SGI Indy guide 1994, archive.org; whole inches only |
 | SGI 20-inch monitor | 18.5 x 18.5 x 19.7 in | same guide |
 | SGI 17-inch monitor | 16.1 x 15.7 x 17.7 in | same guide |
