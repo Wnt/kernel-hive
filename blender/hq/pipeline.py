@@ -524,7 +524,7 @@ def bake_far(highs, far, art_dir, size=1024):
         far.select_set(True)
         bpy.context.view_layer.objects.active = far
         kw = {"pass_filter": {"COLOR"}} if kind == "DIFFUSE" else {}
-        bpy.ops.object.bake(type=kind, margin=4, uv_layer="ao", **kw)
+        bpy.ops.object.bake(type=kind, margin=4, uv_layer="ao", **kw)  # hidden prints would bake black here
         undo()
         img.filepath_raw = str(Path(art_dir) / f"far_{kind}.png")
         img.file_format = "PNG"

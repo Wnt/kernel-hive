@@ -91,8 +91,18 @@ def corner(m, foot, along, away, k, rect):
 def lips(m):
     """Bright plates of the diskette drive that show in the slot. They belong to the drive, which is not here."""
     x = W / 2 - 4.4
-    return [geo.box("fill_lip", (8, w, 1.0), (x, y, BAND - 6.4), m["steel"], 0.3, 1) for y, w in ((48.0, 40.0), (109.0, 41.0))] + [
+    return [geo.box("fill_lip", (8, w, 0.6), (x - 0.8, y, BAND - 5.85), m["dull"], 0) for y, w in ((48.0, 40.0), (109.0, 41.0))] + [
         geo.box("fill_slot", (3, 100, 12), (x - 12, 78, BAND - 12), m["black"], 0)]  # fmt: skip
+
+
+def pan_faces(m, pan):
+    """Outside of the tray keeps the grain, its inside is plain: the grain reads as blotches on a large bare floor."""
+    me = pan.data
+    me.materials.append(m["case"])
+    k = len(me.materials) - 1
+    for f in me.polygons:
+        if f.normal.z < -0.2 or (abs(f.normal.z) < 0.3 and f.normal.dot(f.center - geo.Vector((0, D / 2, f.center.z))) > 0):
+            f.material_index = k
 
 
 def tray(m, arts):
@@ -101,8 +111,9 @@ def tray(m, arts):
     def lp(i, z, r=3.0):
         return geo.xy(geo.rrect(2 * (hw - i), y1 - y0 - 2 * i, r, 2, 0, (y0 + y1) / 2), z)
 
-    pan = geo.loft("pan", [lp(2, 2.2), lp(0.4, 2.8), lp(0, 4), lp(0, 15), lp(2.5, 15), lp(2.5, 5)], m["case"])
+    pan = geo.loft("pan", [lp(2, 2.2), lp(0.4, 2.8), lp(0, 4), lp(0, 15), lp(2.5, 15), lp(2.5, 5)], m["smooth"])
     geo.cut(pan, [geo.box("c", (420, 40, 40), (0, D - 3 + 20, -5), None, 0)], m["case"])  # room for the rear panel
+    pan_faces(m, pan)
     mid, wide = (FIN0 + FIN1) / 2, FIN0 - FIN1
     geo.cut(pan, [geo.box("c", (wide, D, 30), (mid, FIN_Y + D / 2, -5), None, 0)], m["case"])
     out = [pan, rear_panel(m)]
@@ -136,15 +147,16 @@ def rear_panel(m):
             x = 180.6 - 5.97 * i
             if j < 2 and i in (30, 31):
                 continue
-            cuts.append(geo.cylinder("c", 1.95, a, b, "y", None, (x, z), 8))
-    geo.cut(ob, cuts, m["dark"])
+            cuts.append(geo.cylinder("c", 1.95, a, b, "y", None, (x, z), 11))
+    geo.cut(ob, cuts, m["void"])
     holes = [bits.hole(49.5, 13.4, SCSI, ROW - 0.6, a, b, 1.6), bits.hole(13.6, 13.6, SERA, ROW, a, b, 2), bits.hole(13.6, 13.6, SERB, ROW, a, b, 2),
              bits.hole(41, 12.6, DSP, ROW, a, b, 2.4), bits.hole(54.6, 12.8, MON, ROW, a, b, 2.4), bits.hole(33, 12.6, PRN, ROW, a, b, 2.4),
              geo.cylinder("c", 6.3, a, b, "y", None, (BNC, ROW + 3.6), 20), bits.hole(30.4, 24.6, IEC, IEC_Z, a, b, 1.0)]  # fmt: skip
     # RJ45 opening with the round thumb relief under it
-    t = [(RJ + 8.2, 25.6), (RJ - 8.2, 25.6), (RJ - 8.2, 11.6)] + [(RJ - 7.6 * c, 11.4 - 7.2 * s) for c, s in ((1, 0.05), (0.87, 0.5), (0.5, 0.87), (0, 1), (-0.5, 0.87), (-0.87, 0.5), (-1, 0.05))] + [(RJ + 8.2, 11.6)]  # fmt: skip
-    holes.append(geo.prism("c", t, "y", a, b, None))
-    geo.cut(ob, holes, m["case"])
+    holes.append(bits.hole(16.4, 14.2, RJ, 18.5, a, b, 0.4))
+    t = [(RJ - 7.6, 12.4)] + [(RJ - 7.6 * c, 11.4 - 7.2 * s) for c, s in ((1, 0.05), (0.87, 0.5), (0.5, 0.87), (0, 1), (-0.5, 0.87), (-0.87, 0.5), (-1, 0.05))] + [(RJ + 7.6, 12.4)]  # fmt: skip
+    geo.cut(ob, holes, m["dark"])
+    geo.cut(ob, [geo.prism("c", t, "y", D - 1.3, b, None)], m["case"])
     geo.cut(ob, [geo.box("c", (FIN0 - FIN1, 12, 40), ((FIN0 + FIN1) / 2, D, FIN_Z - 40), None, 0)], m["case"])
     return bits.shaded(ob, 24)
 
@@ -202,12 +214,12 @@ def prints(m, arts):
 
 def screw(m, arts):
     """The one screw that holds the lid, in the vent field at the middle of the rear panel."""
-    return ports.screw(m, arts, 0.0, 42.6, D - 0.2, 3.9, 2.4, "steel", 18)
+    return ports.screw(m, arts, 0.0, 42.6, D - 0.2, 3.9, 2.4, "smooth", 18)
 
 
 def fills(m):
     """Stand-ins for the power supply and the board: only darkness behind the holes."""
-    return [geo.box("fill_vent", (330, 1, 18), (0, D - 22, 31), m["void"], 0), geo.box("fill_psu", (72, 1, 26), (-135, D - 24, 26.5), m["void"], 0),
+    return [geo.box("fill_vent", (282, 1, 18), (46, D - PANEL - 1.6, 31.4), m["void"], 0), geo.box("fill_psu", (72, 1, 26), (-135, D - 24, 26.5), m["void"], 0),
             geo.box("fill_row", (252, 1, 23), (37, D - PANEL - 4.6, 5.6), m["void"], 0)]  # fmt: skip
 
 

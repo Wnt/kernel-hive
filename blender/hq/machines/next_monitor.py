@@ -20,7 +20,8 @@ MID = CB + H / 2
 SEAM, STEP, BACK = 80.0, 134.0, 420.0
 REAR_W, RZ0, RZ1 = 318.0, CB + 24, CB + 279  # rear face
 OPEN = (334.0, 256.0, MID + 3.0)  # opening of the bezel: width, height, middle
-RADIUS, APEX = 1000.0, 5.0  # glass
+BOW = 11.0  # the whole front bulges this much between its sides
+RADIUS, APEX = 1000.0, 5.0 - BOW  # glass
 RASTER = (311.0, 231.0)
 FIELD = 278.0  # width of the ribbed field
 RIBS, RP = 37, FIELD / 36.5
@@ -34,15 +35,24 @@ def bowed(w, h, r, y, cz=MID, bow=3.0):
     return [geo.Vector((x, y, z - (bow * (1 - (2 * x / W) ** 2) if z < cz else 0))) for x, z in geo.rrect_n(w, h, r, 4, 8, 0, cz)]
 
 
+def fy(x):
+    """Set of the bulging front at x, against its flat ends."""
+    return -BOW * (1 - (2 * x / W) ** 2)
+
+
+def bulge(loops):
+    return [[geo.Vector((p.x, p.y + fy(p.x), p.z)) for p in lp] for lp in loops]
+
+
 def bezel(m):
     ow, oh, oz = OPEN
     rz = MID + 1.0  # the inner panel sits 22 mm below the top and 24 above the foot
     loops = [bowed(W - 6, H - 6, 13, SEAM), bowed(W, H, 16, SEAM), bowed(W, H, 16, SEAM - 1)]
     loops += [bowed(W - 2 * q, H - 2 * q, 16 - q * 0.5, y, MID) for q, y in reversed(geo.edge_arc(6.0, 4))]
-    loops = loops[:3] + [bowed(W, H, 16, 40)] + sorted(loops[3:], key=lambda lp: -lp[0].y)
+    loops = loops[:3] + [bowed(W, H, 16, 60)] + bulge(sorted(loops[3:], key=lambda lp: -lp[0].y))
     a = [(W - 22, H - 46, 12, 0.0), (W - 23.4, H - 47.4, 11.6, 1.6), (W - 25, H - 49, 11, 1.6), (W - 26.6, H - 50.6, 10.6, -0.6), (W - 28.6, H - 52.6, 10, -1.0)]
-    loops += [bowed(w, h, r, y, rz, 2.6) for w, h, r, y in a]
-    loops += [bowed(ow + 3, oh + 3, 5, 1.6, oz, 0), bowed(ow, oh, 4, 3.2, oz, 0)]
+    loops += bulge([bowed(w, h, r, y, rz, 2.6) for w, h, r, y in a])
+    loops += bulge([bowed(ow + 3, oh + 3, 5, 1.6, oz, 0), bowed(ow, oh, 4, 3.2, oz, 0)])
     w, h = ow - 5, oh - 3  # the mask runs back to the glass and follows its curve
     lip = bowed(w, h, 5, 0, oz - 0.5, 0)
     loops.append([geo.Vector((p.x, geo.tube_y(p.x, p.z, oz, APEX, RADIUS) + 1.0, p.z)) for p in lip])
@@ -52,27 +62,32 @@ def bezel(m):
 
 def tube(m):
     """[picture, border]: one glass, curved both ways."""
-    return geo.crt_face(OPEN[0] + 1, OPEN[1] + 1, RADIUS, APEX, OPEN[2], RASTER, m["screen"], m["tube"], n=12, corner=2.0)
+    return geo.crt_face(OPEN[0] + 1, OPEN[1] + 1, RADIUS, APEX, OPEN[2], RASTER, m["screen"], m["tube"], n=10, corner=2.0)
 
 
 def strip(m, arts):
     """Pocket lid, power button and the long flap with its two thumbwheels, along the foot of the bezel."""
     out = []
 
-    def cover(name, x0, x1, y, h=15.6):
-        mid = (x0 + x1) / 2
-        z = CB + 3.2 - 3.0 * (1 - (2 * mid / W) ** 2)
-        return geo.box(name, (x1 - x0, 3, h), (mid, y + 1.5, z), m["case"], 0.7, 1)
+    def cover(name, x0, x1, y, h=15.6, mat="case", deep=3.0):
+        """Strip that follows the bulge and the droop of the front."""
+        n = max(1, round((x1 - x0) / 34))
+        loops = []
+        for i in range(n + 1):
+            x = x0 + (x1 - x0) * i / n
+            z = CB + 3.2 - 3.0 * (1 - (2 * x / W) ** 2)
+            loops.append(geo.yz([(fy(x) + y, z), (fy(x) + y + deep, z), (fy(x) + y + deep, z + h), (fy(x) + y, z + h)], x))
+        return bits.shaded(geo.loft(name, loops, m[mat]), 30)
 
-    out.append(geo.box("slotline", (235, 1.2, 17.0), (-8, 0.25, CB - 0.4), m["groove"], 0))
-    out += [cover("pocket", -125, -105.4, -0.7), cover("power", -104.6, -80.6, -1.6), cover("flap", -79.6, 108.6, -0.7)]
-    for n, x, y in (("power", -92.6, -1.6), ("contrast", -47, -0.7), ("bright", -8, -0.7)):
-        w = 9.5 if n == "power" else 12.0
-        out.append(small.wide(m, arts, "c_" + n, w, (x, y - 0.06, CB + 8.6)))
-    for x in (-57.0, -18.0):
-        n = 28
-        rim = [((9 - 0.4 * (i % 2)) * math.cos(2 * math.pi * i / n) + x, (9 - 0.4 * (i % 2)) * math.sin(2 * math.pi * i / n) + CB + 4.4) for i in range(n)]
-        out.append(geo.prism("wheel", rim, "y", 6.0, 10.0, m["smooth"]))
+    out.append(cover("slotline", -138.4, 118.4, -0.3, 16.0, "groove"))
+    out += [cover("pocket", -138, -125.2, -0.7), cover("power", -124.8, -107.8, -1.3), cover("flap", -107.4, 91.2, -0.7), cover("endpiece", 91.6, 118, -0.7)]
+    for n, x, y in (("power", -116.2, -1.3), ("contrast", -77.5, -0.7), ("bright", -37.5, -0.7)):
+        w = 9.5 if n == "power" else 13.0
+        out.append(small.wide(m, arts, "c_" + n, w, (x, y + fy(x) - 0.12, CB + 8.6), (1, (fy(x + 1) - fy(x - 1)) / 2, 0)))
+    for x in (-89.0, -49.0):  # thumbwheels, seen as half discs under the flap
+        n, y = 32, fy(x)
+        rim = [((9.6 - 0.35 * (i % 2)) * math.cos(2 * math.pi * i / n) + x, (9.6 - 0.35 * (i % 2)) * math.sin(2 * math.pi * i / n) + CB + 4.6) for i in range(n)]
+        out.append(geo.prism("wheel", rim, "y", y + 1.6, y + 6.0, m["wheel"]))
     return out
 
 
@@ -215,12 +230,12 @@ def monitor(m, arts):
 
 def far(mat):
     def lp(y, w, z0, z1, r):
-        return geo.xz(geo.rrect(w, z1 - z0, r, 2, 0, (z0 + z1) / 2), y)
+        return geo.xz(geo.rrect_n(w, z1 - z0, r, 1, 2, 0, (z0 + z1) / 2), y)
 
     z0, z1 = CB - 1.5, CB + H
     ow, oh, oz = OPEN
-    g = lambda w, h: [geo.Vector((x, geo.tube_y(x, z, oz, APEX, RADIUS) + 1.4, z)) for x, z in geo.rrect(w, h, 5, 2, 0, oz)]  # noqa: E731
-    body = [g(ow - 14, oh - 9), lp(3, ow, oz - oh / 2, oz + oh / 2, 4), lp(0, W - 10, z0 + 5, z1 - 5, 13), lp(5, W, z0, z1, 16), lp(STEP - 6, W, z0 + 1, z1, 16),
+    g = lambda w, h: [geo.Vector((x, geo.tube_y(x, z, oz, APEX, RADIUS) + 1.4, z)) for x, z in geo.rrect_n(w, h, 5, 1, 2, 0, oz)]  # noqa: E731
+    body = [g(ow - 14, oh - 9), *bulge([lp(3, ow, oz - oh / 2, oz + oh / 2, 4), lp(0, W - 10, z0 + 5, z1 - 5, 13), lp(5, W, z0, z1, 16)]), lp(STEP - 6, W, z0 + 1, z1, 16),
             lp(STEP + 7, W - 22, z0 + 4, z1 - 13, 20), lp(BACK - 5, REAR_W, RZ0, RZ1, 24), lp(BACK, REAR_W - 8, RZ0 + 4, RZ1 - 4, 20)]  # fmt: skip
     prof = [(4, 1), (4, 14)] + [(4 + 236 * u, 13 + 18 * math.sin(math.pi * u)) for u in (0.2, 0.5, 0.8)] + [(240, 13), (240, 1)]
     return [geo.loft("f", body, mat, False, True), geo.prism("f", prof, "x", -128, 128, mat), geo.cylinder("f", 74, 30, CB + 6, "z", mat, (0, 129), 14)]

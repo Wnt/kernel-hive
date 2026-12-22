@@ -13,11 +13,11 @@ import art
 import ports
 
 WHITE, CASE = (226, 226, 220), (43, 44, 47)
-ORANGE, YELLOW, PINK, GREEN = (240, 98, 48), (244, 218, 62), (221, 64, 150), (20, 166, 112)
+ORANGE, YELLOW, PINK, GREEN = (216, 58, 20), (228, 190, 28), (198, 30, 122), (6, 142, 82)
 H, HB, JP = "Helvetica", "Helvetica:bold", "Hiragino Sans"
 W4 = (*WHITE, 255)
 SWATCH = {"dark": "#17181a", "black": "#08080a", "void": "#040405", "gold": "#c79a3a", "zinc": "#b9b6a4", "cable": "#1c1d1f",
-          "red": "#a3202a", "rubber": "#1b1b1d", "groove": "#0c0c0e", "smooth": "#232427", "plugb": "#1e1f21", "ptfe": "#d8d4c4"}  # fmt: skip
+          "red": "#a3202a", "rubber": "#1b1b1d", "groove": "#0c0c0e", "smooth": "#232427", "plugb": "#1e1f21", "ptfe": "#d8d4c4", "dull": "#85837a", "wheel": "#4c4e53"}  # fmt: skip
 
 # --- the cube, in thousandths of its width ----------------------------------------------------
 
@@ -259,6 +259,8 @@ def corner_label(k=26):
     k *= ss
     im = art.Image.new("RGB", (round(2 * h * k), round(h * k)), (13, 13, 16))
     d = art.ImageDraw.Draw(im)
+    e = 0.5 * k  # raised rim of the label
+    d.line([(2.4 * e, e), (2 * h * k - 2.4 * e, e), (h * k, h * k - 1.5 * e), (2.4 * e, e)], fill=(66, 68, 73), width=round(0.35 * k), joint="curve")
     name = art.text("NeXTstation", "Futura:bold", 5.4 * k, WHITE, 0)
     w = 31.5 * k
     name = name.resize((round(w), round(4.5 * k)), art.Image.LANCZOS)
@@ -361,7 +363,7 @@ def display_label(k=15):
     block(d, k, 95, 16.4, 1.75, ("Date of", "Manufacture:"), H, 1.15, "rs")
     cube = cube_white(round(15.4 * k))
     im.paste(cube, (round(100.4 * k), round(22.6 * k)), cube)
-    for y, size, w, s1 in ((29.8, 6.1, 48.6, "MegaPixel 17-inch"), (37.0, 6.1, 36.4, "Color Display"), (42.6, 3.4, 28.4, "Model No: N4001")):
+    for y, size, w, s1 in ((30.4, 6.1, 48.6, "MegaPixel 17-inch"), (36.9, 6.1, 36.4, "Color Display"), (41.9, 3.4, 28.4, "Model No: N4001")):
         t = art.text(s1, HB, size * k, WHITE, 0)  # set closer than the font at hand
         t = t.resize((round(w * k), t.height), art.Image.LANCZOS)
         drop = 0.27 * size if "p" in s1 else 0
@@ -435,7 +437,8 @@ def controls(kind, k=20):
         return im
     if kind == "contrast":
         d.ellipse([v * k for v in (4, 0.6, 8.4, 5)], outline=ink, width=t)
-        d.pieslice([v * k for v in (4.4, 1, 8, 4.6)], -90, 90, fill=ink)
+        ln(5.6, 1.5, 5.6, 4.1)  # a D inside the ring
+        d.arc([v * k for v in (4.5, 1.5, 7.4, 4.1)], -90, 90, fill=ink, width=t)
     else:
         d.ellipse([v * k for v in (4.9, 1.5, 7.5, 4.1)], outline=ink, width=t)
         for i in range(8):
@@ -449,17 +452,22 @@ def controls(kind, k=20):
 
 # --- Sound Box ---------------------------------------------------------------------------------
 
-GRILLE = (142.0, 72.0)
-_ROWS = (11, 13, 14, 15, 16, 17, 18, 19, 19, 20, 20, 19, 19, 18, 17, 16, 15, 14, 13)  # half-widths, counted on the photo
-_RING = [(-1, x) for x in (5, 7, 9, 11, 13, 15)] + [(19, x) for x in range(1, 16, 2)]
-_RING += [(0, 17), (1, 19), (3, 20.5), (5, 21), (7, 22), (9, 22), (11, 22), (13, 21), (15, 19), (17, 17)]
+GRILLE = (142.0, 76.0)
+PITCH = 3.175  # 1/8 inch; the face is 155 mm square by it
+# columns out from the middle, row by row: a run a-b or single holes; read off a squared-up photograph of the face
+FIELD = """0-1 4 6 8 10 12 15|0-1 3 5 7 9 11 13|0-1 3-14 17|3-13 15|0-16 19|0-15 17|0-18 21|0-17 19|0-20|0-19 21|0-20|0-19 21|0-20|0-19 21
+0-20|0-17 19|0-18 21|0-15 17|0-16 19|0-13 15|0-14 17|1 3 5 7 9 11 13|0 2 4 6 8 10 12 15"""
 
 
-def grille_holes(p=3.1):
-    """(x, y) of every hole, millimetres from the middle, y down. The outermost ring is thinned out."""
-    out = [(i * p, (j - 9) * p) for j, half in enumerate(_ROWS) for i in range(-half, half + 1) if j > 2 or abs(i) > 2]
-    out += [(s * x * p, (j - 9) * p) for j, x in _RING for s in (-1, 1)]
-    return out + [(a * p, -9 * p + b * p) for a in (-1, 0, 1) for b in (-1, 0, 1)]  # before the microphone
+def grille_holes():
+    """(x, y) of every hole, millimetres from the middle of the field, y down. The three short runs at the top
+    in the middle are the nine holes before the microphone."""
+    out = set()
+    for j, row in enumerate(FIELD.replace("\n", "|").split("|")):
+        for part in row.split():
+            a, _, b = part.partition("-")
+            out |= {(s * i * PITCH, (j - 11) * PITCH) for i in range(int(a), int(b or a) + 1) for s in (-1, 1)}
+    return sorted(out)
 
 
 def grille(k=14):
@@ -469,7 +477,7 @@ def grille(k=14):
     r = 0.98
     for x, y in grille_holes():
         x, y = x + GRILLE[0] / 2, y + GRILLE[1] / 2
-        d.ellipse([v * q for v in (x - r, y - r + 0.16, x + r, y + r + 0.16)], fill=(58, 60, 65, 255))
+        d.ellipse([v * q for v in (x - r, y - r + 0.16, x + r, y + r + 0.16)], fill=(50, 52, 57, 255))
         d.ellipse([v * q for v in (x - r, y - r, x + r, y + r)], fill=(4, 4, 5, 255))
     return shrink(im, 2)
 
@@ -487,9 +495,14 @@ def sound_label(k=7):
              "Verified to comply with the requirements in Part 15 of FCC Rules for a Class A", "computing device. Operation of this equipment in a residential area may cause",
              "unacceptable interference to radio and TV reception requiring the operator to take", "whatever steps are necessary to correct the interference.", "Made in the U.S.A.")  # fmt: skip
     block(d, k, 48, 44, 1.75, lines, H, 1.23, "ms")
-    write(d, k, 48, 67.6, 1.75, "Listed accessory for use with NeXT listed computers Model N1200 and N1000A.", anchor="ms")
-    ul(d, k, 34, 73, 2.8)
-    csa(d, k, 54, 73, 2.6)
+    jp = ("この装置は、商工業地域で使用されるべき第一種情報装置です。", "住宅地域又はその隣接した地域で使用するとラジオ、", "テレビジョン受信機等に受信障害を与えることがあります。")
+    block(d, k, 48, 62.0, 2.2, jp, JP, 1.26, "ms")
+    write(d, k, 48, 69.6, 1.75, "VCCI-1", anchor="ms")
+    write(d, k, 48, 71.9, 1.75, "Listed accessory for use with NeXT listed computers Model N1200 and N1000A.", anchor="ms")
+    ul(d, k, 34, 75.4, 2.3)
+    block(d, k, 37.6, 74.4, 1.3, ("33Z4", "LISTED EDP", "EQUIPMENT"), H, 1.15)
+    csa(d, k, 57, 75.4, 2.1)
+    write(d, k, 61, 76.2, 1.3, "LR81104")
     return im
 
 
@@ -516,6 +529,20 @@ def pins_13w3(teal=False):
     return im
 
 
+def socket_face(w, h, points, r=0.56):
+    """Contact face of a D-sub or mini-DIN socket: holes with a pale rim, the contact glinting in each."""
+    im = art.Image.new("RGB", (round(w * 40), round(h * 40)), (34, 34, 37))
+    d = art.ImageDraw.Draw(im)
+    for x, z in points:
+        for q, c in ((r + 0.17, (112, 112, 116)), (r, (5, 5, 6)), (r * 0.5, (172, 156, 116))):
+            d.ellipse([v * 40 for v in (x + w / 2 - q, h / 2 - z - q, x + w / 2 + q, h / 2 - z + q)], fill=c)
+    return im.resize((round(w * 20), round(h * 20)), art.Image.LANCZOS)
+
+
+DIN8 = [(-2.4, 1.7), (0, 1.9), (2.4, 1.7), (-3.3, -0.3), (0, -0.3), (3.3, -0.3), (-1.3, -2.5), (1.3, -2.5)]
+DIN6 = [(-1.3, 2.4), (1.3, 2.4), (-3.2, 0.1), (3.2, 0.1), (-2.1, -2.3), (2.1, -2.3)]
+
+
 def artwork(a):
     from machines import next_kbd, next_legends
 
@@ -527,28 +554,31 @@ def artwork(a):
         out[name] = (atlas.add(pic.convert("RGBA")), pic.width / pic.height)
 
     for n, pic in (("cube", cube_colour()), ("corner", corner_label()), ("sticker", sticker()), ("perf", perforated()), ("w3", pins_13w3()), ("w3teal", pins_13w3(True)),
-                   ("hd50", ports.comb_art(37.0, 6.2, 25, 1.27, 2.2)), ("md8", ports.minidin_art(9.0, 8)), ("md6", ports.minidin_art(9.0, 6))):  # fmt: skip
+                   ("hd50", ports.comb_art(37.0, 6.2, 25, 1.27, 2.2)), ("md8", socket_face(9.0, 9.0, DIN8)), ("md6", socket_face(9.0, 9.0, DIN6))):  # fmt: skip
         put(n, pic)
     for n in (9, 15, 19):
-        put(f"dsub{n}", ports.face_art(ports.DSUB[n][0] + 0.4, 8.7, ports.rows(n)))
+        put(f"dsub{n}", socket_face(ports.DSUB[n][0] + 0.4, 8.7, [p[:2] for p in ports.rows(n)]))
     out["swatch"] = {}
     for n, c in SWATCH.items():
         r = at.add(art.Image.new("RGBA", (18, 18), c))
         out["swatch"][n] = ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
     at.im.convert("RGB").save(f"{a}/next_plates.png")
 
-    put("grille", grille(), dt)
+    loose = {}  # decals, packed tallest first
+    loose["grille"] = grille()
     label = display_label()
     for n, box in CUTS.items():
-        put(n, label.crop([round(v * 15) for v in box]), dt)
+        loose[n] = label.crop([round(v * 15) for v in box])
     for n, pic in (("under", under_label()), ("sound", sound_label()), ("volts", slab_power()), ("warn", slab_warning()), ("cross", cross()), ("plugmark", cube_mark())):
-        put(n, pic, dt)
+        loose[n] = pic
     for n in ICONS:
-        put("i_" + n, icon(n), dt)
+        loose["i_" + n] = icon(n)
     for n in ("power", "contrast", "bright"):
-        put("c_" + n, controls(n), dt)
+        loose["c_" + n] = controls(n)
     for n in ("Undo", "Cut", "Copy", "Paste", "AlphaLock", "Enter", "Mute"):
-        put("g_" + n, art.text(n, H, 46, next_legends.KEYGREEN, 4), dt)
+        loose["g_" + n] = art.text(n, H, 46, next_legends.KEYGREEN, 4)
+    for n, pic in sorted(loose.items(), key=lambda kv: -kv[1].height):
+        put(n, pic, dt)
     dt.im.save(f"{a}/next_decals.png")
     out["keyart"] = next_legends.key_atlas(next_kbd.layout(), f"{a}/next_keys.png", next_kbd.TOP)
     return out
