@@ -1,7 +1,7 @@
 // Where a visitor can stand, and the way from one place to another. All parts of
 // the museum share one floor plan: every part's outline, minus its obstacles.
+// Both already keep the width of a body off walls and pedestals.
 const CELL = 0.2;
-const BODY = 0.28;
 
 const inside = (outline, x, z) => {
   let odd = false;
@@ -26,7 +26,7 @@ export class Ground {
       const outline = part.walk.outline.map(move);
       return {
         outline,
-        obstacles: part.walk.obstacles.map(([x, z, r]) => [...move([x, z]), r + BODY]),
+        obstacles: part.walk.obstacles.map(([x, z, r]) => [...move([x, z]), r]),
         box: [0, 1].flatMap((k) => [Math.min(...outline.map((p) => p[k])), Math.max(...outline.map((p) => p[k]))]),
       };
     });

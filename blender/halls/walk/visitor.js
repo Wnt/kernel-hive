@@ -18,6 +18,7 @@ export class Visitor {
     this.pitch = 0;
     this.fov = 60;
     this.trip = null;
+    this.speed = { yaw: 0, pitch: 0, fov: 0 };
     this.keys = new Set();
     this.still = matchMedia('(prefers-reduced-motion: reduce)');
   }
@@ -26,6 +27,7 @@ export class Visitor {
     this.at = [...at];
     Object.assign(this, view);
     this.trip = null;
+    this.speed = { yaw: 0, pitch: 0, fov: 0 };
   }
 
   /** view: {yaw, pitch, fov} at the end; without it the visitor just walks there. */
@@ -74,37 +76,47 @@ export class Visitor {
     if (!ready(...next)) return false; // waits at the door
     trip.time += dt;
     this.at = next;
-    const left = trip.length - done;
-    const [ax, az] = this.spot(done + 1.8);
-    const settle = trip.to.yaw === undefined ? 0 : smooth(1 - left / Math.min(5, trip.length * 0.6));
-    const leave = smooth(done / Math.min(2.5, trip.length * 0.5));
-    let { yaw } = this;
-    if (trip.ahead > 0 && Math.hypot(ax - next[0], az - next[1]) > 0.3) {
-      const travel = Math.atan2(next[0] - ax, next[1] - az);
-      yaw = mix(yaw, travel, Math.min(1, dt * 4 * leave) * trip.ahead * (1 - settle));
-    }
-    if (trip.to.yaw !== undefined) {
-      // The rest of the turn is spread over the rest of the trip.
-      const rest = Math.max(dt, trip.duration - trip.time);
-      const pull = trip.ahead > 0.5 ? settle * Math.min(1, (dt / rest) * 2.2) : Math.min(1, (dt / rest) * 1.9);
-      yaw = mix(yaw, trip.to.yaw, pull);
-      this.pitch += (trip.to.pitch * settle - this.pitch) * Math.min(1, dt * 3.2);
-      this.fov += ((settle > 0.02 ? trip.to.fov : 62) - this.fov) * Math.min(1, dt * 2.4);
-    }
-    this.yaw = yaw;
-    if (trip.time >= trip.duration) {
-      // Whatever little is left of the turn is eased out here, never snapped.
-      const off = trip.to.yaw === undefined ? 0
-        : Math.abs(turn(this.yaw, trip.to.yaw)) + Math.abs(trip.to.pitch - this.pitch) + Math.abs(trip.to.fov - this.fov) / 60;
-      if (off < 0.004) this.trip = null;
-      else {
-        const k = Math.min(1, dt * 5);
-        this.yaw = mix(this.yaw, trip.to.yaw, k);
-        this.pitch += (trip.to.pitch - this.pitch) * k;
-        this.fov += (trip.to.fov - this.fov) * k;
+    // Where the head should point: the view left behind, then the way ahead, then
+    // the view arrived at. A spring follows it, so no turn starts or stops at once.
+    const { from, to, duration, time } = trip;
+    const goal = { yaw: this.yaw, pitch: this.pitch, fov: this.fov };
+    const [ax, az] = this.spot(done + 2);
+    if (Math.hypot(ax - next[0], az - next[1]) > 0.4) trip.way = Math.atan2(next[0] - ax, next[1] - az);
+    trip.way ??= this.yaw;
+    if (to.yaw !== undefined) {
+      const even = smooth(time / duration);
+      const leave = smooth(time / Math.min(1.8, duration * 0.45));
+      const settle = smooth(1 - (duration - time) / Math.min(2.6, duration * 0.5));
+      const travel = mix(mix(from.yaw, trip.way, leave), to.yaw, settle);
+      goal.yaw = mix(mix(from.yaw, to.yaw, even), travel, trip.ahead);
+      const through = (a, b, c) => a + (b - a) * leave + (c - (a + (b - a) * leave)) * settle;
+      for (const [key, middle] of [['pitch', 0], ['fov', 62]]) {
+        const direct = from[key] + (to[key] - from[key]) * even;
+        goal[key] = direct + (through(from[key], middle, to[key]) - direct) * trip.ahead;
       }
     }
+    this.follow(goal, dt);
+    if (time >= duration && (to.yaw === undefined || this.settled(to))) {
+      this.trip = null;
+      this.speed = { yaw: 0, pitch: 0, fov: 0 };
+    }
     return true;
+  }
+
+  /** A critically damped spring, stable at any frame time. */
+  follow(goal, dt) {
+    const stiff = 6;
+    const fade = Math.exp(-stiff * dt);
+    for (const key of ['yaw', 'pitch', 'fov']) {
+      const off = key === 'yaw' ? -turn(this.yaw, goal.yaw) : this[key] - goal[key];
+      const pull = (this.speed[key] + stiff * off) * dt;
+      this.speed[key] = (this.speed[key] - stiff * pull) * fade;
+      this[key] += (off + pull) * fade - off;
+    }
+  }
+
+  settled(to) {
+    return Math.abs(turn(this.yaw, to.yaw)) + Math.abs(to.pitch - this.pitch) + Math.abs(to.fov - this.fov) / 60 < 0.003;
   }
 
   steer(dt) {

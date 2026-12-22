@@ -91,7 +91,10 @@ function describe() {
     button.setAttribute('aria-pressed', String(i === index)));
 }
 
+const begun = () => { $('hint').hidden = true; };
+
 function go(index) {
+  begun();
   const next = ((index % stops.length) + stops.length) % stops.length;
   const stop = stops[next];
   here = next;
@@ -169,7 +172,7 @@ const release = (event) => {
   if (!clicked) return;
   const { stop, floor } = pick(event);
   if (stop >= 0) go(stop);
-  else if (floor) { free = true; visitor.walk(floor); redraw(); describe(); }
+  else if (floor) { begun(); free = true; visitor.walk(floor); redraw(); describe(); }
 };
 canvas.addEventListener('pointerup', release);
 canvas.addEventListener('pointercancel', release);
@@ -196,7 +199,7 @@ addEventListener('keydown', (event) => {
   const key = event.key.toLowerCase();
   if ('wasd'.includes(key) || key === 'shift') {
     visitor.keys.add(key);
-    if (key !== 'shift') { free = true; describe(); redraw(); }
+    if (key !== 'shift') { begun(); free = true; describe(); redraw(); }
     return;
   }
   if (event.key === 'ArrowRight' || event.key === 'ArrowDown') go(here + 1);
