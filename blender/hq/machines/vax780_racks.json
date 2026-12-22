@@ -727,7 +727,7 @@
  },
  "page": {
   "maker_year": "Digital Equipment Corporation, 1977",
-  "intro": "The first VAX: a double-width processor cabinet with its console control panel and a single-width expansion cabinet, with an empty table for the terminal.",
+  "intro": "The first VAX: a double-width processor cabinet with its console control panel and a single-width expansion cabinet, with a VT100 terminal on a table in front.",
   "dims": [
    [
     "CPU cabinet",
