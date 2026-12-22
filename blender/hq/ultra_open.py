@@ -832,7 +832,7 @@ def ultra20_open(a, arts):
         parent="mainboard",
     )
     return {"parts": parts, "steps": STEPS, "at": (292, 40, 0),
-            "replaces": ["system", "cables", "monitor", "keyboard", "mouse", "screen"]}  # fmt: skip
+            "replaces": ["system"]}  # fmt: skip
 
 
 def materials(a):
