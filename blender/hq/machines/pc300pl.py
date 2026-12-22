@@ -187,8 +187,6 @@ def build(a, arts):
     uy = UNIT[1]
     # the border of the tube has to stay in `groups` for near and far; only the case that opens carries it on the panel
     opens, edge = "--case" in sys.argv, parts[-1]
-    if opens:
-        geo.one_surface([glass, edge])
     up = {"pivot": (0, uy, 64), "move": LIFT, "order": 1}
     kit = {
         "groups": {"system": body, "monitor": [] if opens else [edge], "keyboard": keys, "mouse": rat, "cables": cords},
