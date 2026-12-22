@@ -16,8 +16,9 @@ F, B, SEAM = -23.0, 12.5, -18.6  # front face, back, joint of bezel and back she
 CZ, HT = (Z0 + Z1) / 2, Z1 - Z0
 LCD = (229.3, 159.7)
 OPENING, OZ = (237.0, 166.0), 153.0
-BLOCK = (-116.0, 10.0)
-ROOF = [(-21, 14.5), (-21, -19), (-14, -29.5), (12, -29.5), (15, -27), (21, 29), (12.3, 63), (4, 63), (4, 28), (-8, 28), (-8, 17), (-18.5, 17)]  # y, z of the hinge block
+BLOCK = (-113.2, 12.6)
+# y, z of the hinge block; two extra points beside the crease of its back keep the crease sharp
+ROOF = [(-21, 28.2), (-21, -15.5), (-15, -25), (12, -25), (15.4, -22.5), (19.9, 38.6), (20, 40), (19.53, 41.4), (12.3, 63), (4, 63), (4, 28.2)]
 
 
 def ring(i, y, r=4.0):
@@ -27,6 +28,8 @@ def ring(i, y, r=4.0):
 def shells(m):
     s = m["shell"]
     back = tub("lidback", geo.xz, [ring(0, SEAM + 0.35), ring(0, B - 3.5), ring(0.5, B - 1.7), ring(1.7, B - 0.5), ring(3.5, B)], [ring(2.5, B - 2.5, 2.5), ring(2.5, SEAM + 0.35, 2.5)], s)
+    for x0, x1 in ((-118, BLOCK[0]), (BLOCK[1], 17.0)):  # the lid is cut back beside the hinge block
+        geo.cut(back, [geo.box("n", (x1 - x0, 4, 36), ((x0 + x1) / 2, B + 0.4, Z0 - 2), None, 0)], s)
     ow, oh = OPENING
 
     def op(i, y):
@@ -87,8 +90,11 @@ def knobs(m, arts):
 def block(m, arts):
     """Its back is a low roof: from the lid up to a ridge at the lid's end, then down to the level of the riser."""
     s, c = m["shell"], ports.circle
-    ob = geo.prism("block", ROOF, "x", *BLOCK, s, 1.3, 3)
-    lamps = (("on", -59.0, "led_on"), ("disk", -36.7, "led_off"), ("network", -14.4, "led_off"))
+    ob = geo.prism("block", ROOF, "x", *BLOCK, s, 1.6, 3)
+    # two low steps along the upper edge of its front
+    step = [(-26, 16.2), (-21.0, 16.2), (-20.2, 17.1), (-20.2, 21.4), (-19.4, 22.3), (-19.4, 34), (-26, 34)]
+    geo.cut(ob, [geo.prism("st", step, "x", -200, 100, None)], s)
+    lamps = (("on", -57.2, "led_on"), ("disk", -35.4, "led_off"), ("network", -13.6, "led_off"))
     geo.cut(ob, [ports.turned("cone", [(c(4.3, 24), -22), (c(4.0, 24), -21), (c(1.95, 24), -17.5)], None, x, -5.5, True, True) for _n, x, _c in lamps], s)
     out = [ob]
     for n, x, col in lamps:
@@ -102,8 +108,8 @@ def lid(m, arts, angle=OPEN):
     out = [*shells(m), rim(m), *latches(m, arts), *knobs(m, arts), *block(m, arts)]
     out += [geo.box("lvent", (16, 0.4, 1.4), (-154 + 22 * i, F + 0.12, Z1 - 14.2), m["black"], 0) for i in range(15)]
     out.append(wide(m, arts, "sony", 29.5, (0, F - 0.06, Z0 + 25.5)))
-    # the print on the outside reads from behind when the lid stands open
-    out.append(wide(m, arts, "sony", 34, (0, B + 0.06, Z1 - 27), (-1, 0, 0), (0, 0, 1)))
+    # the print on the outside reads from the front when the lid is shut, so it is upside down when it stands open
+    out.append(wide(m, arts, "sony", 43, (2.0, B + 0.06, 246.7), (1, 0, 0), (0, 0, -1)))
     out.append(geo.box("fill_lcd", (300, 4, 200), (0, -12, OZ - 100), m["black"], 0))
     screen, edge = geo.crt_glass(OPENING[0] + 4, OPENING[1] + 4, 0, F + 6.0, OZ, LCD, m["screen"], m["edge"])
     out.append(edge)
