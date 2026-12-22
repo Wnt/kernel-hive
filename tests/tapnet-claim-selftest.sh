@@ -57,7 +57,7 @@ bad() {
   FAILED=1
 }
 
-# shellcheck disable=SC2317 # runs from the EXIT trap
+# shellcheck disable=SC2317,SC2329 # runs from the EXIT trap
 cleanup() {
   local d n
   for d in "$IRIX_TAP_CLAIMS"/*; do
