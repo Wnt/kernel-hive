@@ -253,7 +253,9 @@ def tube(name, pts, rad, mat, n=8, per=6):
                 for k in range(n)
             ]
         )
-    return loft(name, loops, mat)
+    ob = loft(name, loops, mat)
+    shade(ob, math.radians(60))  # few sides, still round
+    return ob
 
 
 def decal(name, w, h, centre, right, up, mat, rect):

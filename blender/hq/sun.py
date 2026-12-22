@@ -20,7 +20,9 @@ import art
 import geo
 import keyboard as kb
 import pipeline as pl
-from parts import connector, mark
+import ports as pt
+import sun_ports as sp
+from parts import mark
 
 CREAM, LAV, INK = "#c9c3b5", "#8b8c97", (44, 42, 92)
 W, D, H = 417.0, 409.0, 78.0
@@ -31,55 +33,38 @@ def materials(a):
     return {
         "cream": pl.material("cream", CREAM, 0.58, **g),
         "lav": pl.material("lavender", LAV, 0.6, **g),
-        "strip": pl.material("strip", "#b9b8b4", 0.6, **g),
         "rear": pl.material("rear", "#8a8c98", 0.55, **g),
-        "steel": pl.material("steel", "#c4c5c4", 0.34, 0.9),
-        "dark": pl.material("dark", "#1b1b1d", 0.62),
-        "socket": pl.material("socket", "#343437", 0.5),
-        "cable": pl.material("cable", "#a9a498", 0.5),
+        "steel": pl.material("steel", "#d6d7d4", 0.42, 0.75),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/sun_decals.png", blend=True),
-        "badge": pl.material("badge", "#ffffff", 0.35, tex=f"{a}/sun_badge.png"),
+        "print": pl.material("print", "#ffffff", 0.5, tex=f"{a}/sun_print.png"),
+        **{n: pl.material(n, c, 0.5) for n, c in sp.SWATCH.items()},  # `finish` moves these to "print"
         "screen": pl.material("screen", "#1a2420", 0.1),
         "tube": pl.material("tube", "#0a0e0d", 0.1),
-        "led": pl.material("led", "#3f7a3a", 0.3),
         "case": pl.material("case", "#bdb7a9", 0.6, **g),
         "key": pl.material("key", "#cfcbc0", 0.5, tex=f"{a}/type5.png"),
         "keymod": pl.material("keymod", "#b0ab9f", 0.52, tex=f"{a}/type5.png"),
         "pad": pl.material("pad", "#66758c", 0.6, 0.0, tex=f"{a}/pad.png"),
         "mouse": pl.material("mouse", "#c2baa9", 0.55, **g),
-        "button": pl.material("button", "#828189", 0.55, **g),
     }
 
 
 def artwork(a, model="5"):
     """Art stage (system Python): write textures, return {name: (uv rect, aspect)}."""
-    at = art.Atlas(1024, 512)
-    out = {}
+    at = art.Atlas(2048, 1024)
+    out = sp.sheet(a, model)
 
     def put(name, pic):
         out[name] = (at.add(pic), pic.width / pic.height)
 
-    logo = art.sun_logo(220, INK)
+    logo = art.sun_logo(300, INK)
     put("logo", logo)
-    put("sun", art.hstack([logo, art.text("Sun", "P052:italic", 168, INK)], 18, INK))
-    legend = (70, 68, 66)
-    for s in ("TP", "SERIAL A", "SERIAL B"):
-        put(s, art.text(s, "Lato:medium", 40, legend))
+    put("sun", art.hstack([logo, art.text("Sun", "Palatino:italic", 230, INK)], 24, INK))
+    put("suntile", sp.sun_tile(400))
+    put("sunword", sp.sun_word())
+    for t in ("TP", "SERIAL A", "SERIAL B"):
+        put(t, art.text(t, "Helvetica:medium", 70, sp.LEG))
+    sp.icons(put)
     at.im.save(f"{a}/sun_decals.png")
-    # badge plate: "SPARCstation 5" on a pale lozenge with a hairline border
-    im = art.Image.new("RGB", (512, 128), (203, 203, 211))
-    d = art.ImageDraw.Draw(im)
-    d.rectangle((3, 3, 508, 124), outline=(92, 90, 130), width=4)
-    x = 38
-    for s, f, px in (
-        ("SPARC", "Lato:black", 68),
-        ("station ", "Lato:bold", 58),
-        (model, "Lato:black", 68),
-    ):
-        ft = art.font(f, px)
-        d.text((x, 88), s, font=ft, fill=INK, anchor="ls")
-        x += d.textlength(s, font=ft) * 0.98
-    im.save(f"{a}/sun_badge.png")
     g = art.Image.new("RGB", (128, 128), (255, 255, 255))
     d = art.ImageDraw.Draw(g)
     for i in range(0, 128, 16):
@@ -94,139 +79,36 @@ def artwork(a, model="5"):
 def sparcstation(m, arts):
     f, b = -D / 2, D / 2
     parts = []
-    # base tray, inset under the lid
-    parts.append(geo.box("tray", (W - 9, D - 8, 58), (0, 1, 4), m["lav"], 1.2, 2))
+    # base tray, inset under the lid; the mains block sits in a pocket of it
+    tray = geo.box("tray", (W - 26, D - 21, 60), (0, 3.5, 3), m["lav"], 0, 1)
+    geo.cut(tray, [geo.box("c", (45, 44, 56), (157, b - 6, 10), None, 0)], m["black"])
+    geo.cut(tray, [geo.box("c", (19, 30, 14), (-5, b - 6, 12), None, 0)], m["black"])
+    parts.append(tray)
     # lower front strip between the corner blocks
-    parts.append(geo.box("strip", (W - 120, 6, 9.5), (0, f + 5.5, 5), m["strip"], 1.2, 2))
+    parts.append(geo.box("strip", (W - 130, 6, 12), (0, f + 5.5, 4), m["cream"], 1.2, 2))
     # corner blocks: the diagonal is the case's signature
     for s in (-1, 1):
         e = s * W / 2
-        prof = [(e, 2), (e, 62.2), (e - s * 25, 62.2), (e - s * 66, 15), (e - s * 69, 13)]
+        prof = [(e, 2), (e, 62.2), (e - s * 22, 62.2), (e - s * 66.4, 15.6), (e - s * 69, 12.4)]
         prof += [(e - s * 69, 2)]
         blk = geo.prism("corner", prof, "y", f, f + 13, m["lav"])
+        geo.bevel(blk, 1.1, 2, 40)
         if s < 0:
             holes = []
-            for r in range(7):
+            for r in range(7):  # the speaker: each hole a little smaller away from the diagonal
                 for c in range(r + 1):
-                    rad = 0.75 + 0.75 * ((c + 1) / (r + 1))
-                    at = (e + 11.5 + c * 5.6, 52 - r * 6.2)
-                    holes.append(geo.cylinder("h", rad, f - 2, f + 8, "y", m["dark"], at, 10))
-            geo.bevel(blk, 1.1, 2, 40)
+                    at = (e + 21.2 + c * 5.9, 47.8 - r * 5.77)
+                    holes.append(geo.cylinder("h", 1.55 - 0.13 * (r - c), f - 2, f + 8, "y", m["dark"], at, 12))
             geo.cut(blk, holes, m["dark"])
-        else:
-            geo.bevel(blk, 1.1, 2, 40)
         parts.append(blk)
-        # the block wraps round the side
-        parts.append(
-            geo.box("wrap", (6, 13, 60), (e - s * 3, f + 20, 2), m["lav"], 1.1, 2)
-        )  # fmt: skip
-    # lid: folded shell. top plate + skirt, then the trapezoid apron
-    parts.append(geo.box("lid", (W + 1, D + 2, 14.6), (0, 0, 63.4), m["cream"], 2.4, 4))
-    apron = [(-W / 2 + 27, 64), (-W / 2 + 68, 16), (W / 2 - 68, 16), (W / 2 - 27, 64)]
-    apron += [(W / 2 - 27, 74.6), (-W / 2 + 27, 74.6)]  # runs up over the lid's lip
-    ap = geo.prism("apron", apron, "y", f - 1.35, f + 6, m["cream"])
-    geo.bevel(ap, 0.5, 2, 50)
-    parts.append(ap)
-    yf = f - 1.6
-    parts.append(mark(m, arts, "sun", 17, (-W / 2 + 77, yf, 47)))
-    parts.append(geo.box("bdg", (57, 1.4, 14), (W / 2 - 113, f - 1.4, 41.5), m["strip"], 0.5, 2))
-    parts.append(
-        geo.decal("bdgf", 56, 13, (W / 2 - 113, f - 2.3, 48.5), (1, 0, 0), (0, 0, 1),
-                  m["badge"], (0, 0, 1, 1))
-    )  # fmt: skip
-    parts += sparc_sides(m, f, b)
-    parts += sparc_rear(m, arts, b)
+    parts += sp.lid(m, f, b, arts)
+    parts += sp.sides(m, arts, f, b)
+    parts += sp.rear(m, arts, b)
     for sx in (-1, 1):
         for sy in (-1, 1):
             foot = (sx * 175, sy * 165, 0)
             parts.append(geo.box("foot", (28, 28, 5), foot, m["dark"], 1.2, 1))
     return parts
-
-
-def sparc_sides(m, f, b):
-    """Slanted louvre slats with a mid rail; the right flank's front half holds the drives."""
-    p = []
-    for s in (-1, 1):
-        x, y0 = s * (W / 2 - 4.2), f + (28 if s < 0 else 168)
-        n = 26 if s < 0 else 16
-        step = (b - 3 - y0) / n
-        for i in range(n):
-            y = y0 + (i + 0.5) * step
-            slat = geo.box("slat", (7, step * 0.64, 59), (x, y, 3), m["lav"], 0.9, 2)
-            p.append(geo.move(slat, rot=(0, 0, s * 16), about=(x, y, 0)))
-        mid, ln = (b - 3 + y0) / 2, b - 3 - y0
-        for z, h in ((3, 5), (30.5, 4), (57, 5)):
-            p.append(geo.box("rail", (4, ln, h), (x - s * 0.8, mid, z), m["lav"], 0.5, 1))
-        p.append(geo.box("shade", (1, ln, 56), (x + s * 0.2, mid, 4), m["dark"], 0))
-    x = W / 2 - 3.2
-
-    def bit(name, size, y, z, mat, bv=0.5, out=2.6):
-        return geo.box(name, size, (x + out, f + y, z), m[mat], bv, 2)
-
-    p += [
-        bit("cd", (5.6, 147, 37), 91.5, 25.5, "cream", 0.9, 0),
-        bit("cdtray", (1.6, 128, 17), 91, 44, "cream", 0.6),
-        bit("cdbtn", (2, 13, 5.4), 139.5, 32.5, "cream", 0.6, 2.9),
-        bit("cdled", (1, 4, 2), 121, 35, "led", 0.2, 2.8),
-        bit("cdwheel", (1.8, 14, 3), 57.5, 35, "strip", 0.4),
-        geo.cylinder("jack", 2.6, x + 2.4, x + 3.0, "x", m["dark"], (f + 35, 36.2), 16),
-        bit("fd", (5.2, 147, 21), 91.5, 4, "case", 0.9, 0),
-        bit("fdslot", (1.2, 91, 3.4), 94, 16, "dark", 0.3, 2.4),
-        bit("fdgrip", (2, 26, 10), 95, 7.6, "case", 0.6, 2.0),
-        bit("fdflap", (2.4, 26, 3), 95, 16.4, "dark", 0.4, 2.0),
-    ]
-    return p
-
-
-def sparc_rear(m, arts, b):
-    """Seen from behind, so +x is on the left. Order from figure 1-3, places SCALED from
-    seller photos of a real S5-170."""
-    p = [geo.box("panel", (W - 12, 4, 60), (0, b - 3, 3), m["rear"], 1, 2)]
-    y = b - 0.8
-
-    def flat(name, w, h, x, z, mat, d=2.5, bv=0.6):
-        return geo.box(name, (w, d, h), (x, y, z), m[mat], bv, 2)
-
-    p += [
-        flat("seam", 0.8, 58, 112, 4, "dark", 2.4, 0),
-        flat("swf", 17, 21, 191, 28, "dark"),
-        flat("sw", 9, 14, 191, 31.5, "dark", 5, 1.2),
-        flat("iec", 38, 45, 159, 12, "dark", 3.4, 2),
-        flat("out", 29, 18, 159, 36, "socket", 4.2, 3),
-        flat("in", 27, 13, 159, 15.5, "socket", 4.2, 3),
-        flat("plate", 24, 45, 126, 12, "strip", 2.4),
-        flat("lock", 12, 14, 96, 48, "dark", 7, 1),
-    ]
-    for dx, z in ((-7, 45), (7, 45), (0, 39), (-7, 21), (7, 21), (0, 19)):
-        p.append(flat("pin", 2, 5, 159 + dx, z, "dark", 4.8, 0))
-    for x in (34.5, -53.5, -142):  # SBus cards
-        p.append(flat("slot", 85, 17, x, 27, "steel", 2.6))
-        for s in (-1, 1):
-            at = (x + s * 38, 35)
-            p.append(geo.cylinder("sc", 1.9, y, y + 2.2, "y", m["steel"], at, 10))
-    p += connector(m, 42, 35, 24, 9, y + 1)
-    p.append(geo.cylinder("bnc", 5, y, y + 9, "y", m["steel"], (10, 35), 18))
-    p.append(geo.cylinder("bncin", 3.4, y, y + 9.3, "y", m["dark"], (10, 35), 14))
-    p += connector(m, -53.5, 35, 62, 9, y + 1)
-    p += connector(m, -143, 35, 38, 10, y + 1)
-    for x, w in ((67, 52), (21.5, 31), (-38, 54), (-96, 54), (-155, 59)):
-        p.append(flat("bright", w, 15.5, x, 9, "steel", 2.4, 1))
-    p += connector(m, 67, 16.5, 40, 8, y + 0.6)
-    p += connector(m, 21.5, 20.7, 20, 6, y + 0.6)
-    p += connector(m, 21.5, 12.8, 20, 6, y + 0.6)
-    p.append(flat("rj", 15, 14, -3.3, 10, "dark", 4))
-    p += connector(m, -38, 16.5, 40, 10, y + 0.6)
-    p += connector(m, -96, 16.5, 40, 10, y + 0.6)
-    p.append(geo.cylinder("kbd", 5.6, y - 2, y + 2.4, "y", m["dark"], (-132, 17), 20))
-    for x in (-146, -157, -168, -179):
-        p.append(geo.cylinder("aj", 3.8, y - 2, y + 2.6, "y", m["rear"], (x, 17), 16))
-        p.append(geo.cylinder("ah", 2.0, y - 2, y + 2.8, "y", m["dark"], (x, 17), 12))
-    for at in ((190, 56), (105, 6), (-201, 57), (-196, 6.5)):
-        p.append(geo.cylinder("thumb", 3.6, y, y + 4, "y", m["steel"], at, 16))
-    left = (-1, 0, 0)
-    for name, x in (("TP", -3), ("SERIAL B", -38), ("SERIAL A", -96)):
-        p.append(mark(m, arts, name, 2.6, (x, b - 0.9, 6.6), left))
-    return p
 
 
 # --- 20-inch monitor -------------------------------------------------------
@@ -295,13 +177,17 @@ def monitor(m, arts):
     parts.append(geo.box("pwr", (14, 5, 7), (104, 8.4, chin - 10.4), m["lav"], 1.4, 2))
     parts.append(geo.box("led", (4, 2, 2), (91, 8.2, chin - 8), m["led"], 0.5, 1))
     parts.append(mark(m, arts, "sun", 17, (-MW / 2 + 52, -0.3, chin + 24)))
-    # rear face: cooling slots, mains inlet, video cable stub, type plate (all ESTIMATED)
-    for i in range(17):
-        parts.append(geo.box("rs", (3, 1.2, 44), ((i - 8) * 8, 495, 10), m["dark"], 0))
-    parts.append(geo.box("riec", (31, 3, 22), (48, 495, -52), m["dark"], 2, 2))
-    parts.append(geo.box("rin", (22, 4, 13), (48, 495.2, -47.5), m["rear"], 1.5, 2))
-    parts += connector(m, -34, -38, 46, 13, 495)
-    parts.append(geo.box("plate", (74, 0.8, 20), (-26, 495.2, -78), m["strip"], 0.6, 1))
+    # rear face: cooling slots, mains inlet, video socket, type plate (all ESTIMATED)
+    back_y = 495.0
+    vents = [geo.box("rs", (3, 12, 44), ((i - 8) * 8, back_y, 10), None, 0) for i in range(17)]
+    geo.cut(back, vents, m["dark"])
+    geo.cut(back, [geo.box("c", (33, 40, 26), (48, back_y, -58), None, 0)], m["black"])
+    geo.cut(back, [geo.box("c", (60, 8, 21), (-34, back_y, -52.5), None, 0)], m["steel"])
+    shroud = geo.box("mains", (32.4, 18, 25.4), (48, back_y - 9.4, -57.7), m["black"], 0.5, 1)
+    geo.cut(shroud, [geo.prism("c", pt.at(pt.iec_outline(25, 17, 5), 48, -45), "y", back_y - 16, back_y + 3, None)])
+    parts += [shroud, *pt.blades(m, 48, -45, back_y - 1.4)]
+    parts += pt.dsub(m, arts, 25, -34, -42, back_y - 4.6, "13w3")
+    parts.append(geo.box("plate", (74, 0.8, 20), (-26, back_y + 0.2, -78), m["strip"], 0.3, 1))
     # swivel cradle and foot
     for ob in [*parts, glass]:
         geo.move(ob, (0, 0, MZ + MH / 2), (TILT, 0, 0), (0, 150, chin))
@@ -474,7 +360,7 @@ def type5(m, arts):
     geo.bevel(body, 2.2, 4, 35)
     for g in groups.values():  # one at a time: touching cutters break the solver
         geo.cut(body, [kb.tilt_onto(kb.well(g, -9, 20), ang, yc, zc)], m["dark"])
-    capo = kb.caps("caps", keys, {"a": m["key"], "m": m["keymod"]}, white, TOPCUT)
+    capo = kb.caps("caps", keys, {"a": m["key"], "m": m["keymod"]}, white, TOPCUT, seg=2)
     geo.move(capo, (0, 0, -4.6))
     kb.tilt_onto(capo, ang, yc, zc)
     parts = [body, capo]
