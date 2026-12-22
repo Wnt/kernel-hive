@@ -66,7 +66,7 @@ def top_art(key, w, h):
         elif s == "^uarr":
             arrow(d, k, 3.0, 4.0, 5.2, "u", 0.5)
         elif s[0] == "^":
-            arrow(d, k, *((2.6, 4.0) if s[1] in "ud" else (4.0, 2.9)), 5.0, s[1], 0.5)
+            arrow(d, k, 6.0, 5.4, 6.4, s[1], 0.6)
         elif s.startswith("CRSR"):
             put(x0, 6.1, "CRSR", 2.25, 0.175)
             if s[-1] == "v":
@@ -88,9 +88,9 @@ def top_art(key, w, h):
                 put(x0, 3.2, a, size, 0.175, 0.15)
                 put(x0, 6.3, b, size, 0.175, 0.15)
         elif s == ".":
-            d.ellipse((3.0 * k, 3.4 * k, 4.1 * k, 4.5 * k), fill=INK)
+            d.ellipse((3.7 * k, 3.9 * k, 5.7 * k, 5.9 * k), fill=INK)
         elif len(s) == 1:
-            put(x0 + 0.3, 5.3, s, 4.2)
+            put(x0 + (1.5 if s in "+-" else 0.3), 5.3, s, 4.2)
             if s == "0" and key["front"]:  # the zero of the number row is slashed
                 d.line((2.0 * k, 5.2 * k, 3.9 * k, 1.2 * k), fill=INK, width=round(0.5 * k))
         elif s[0] == "F":
@@ -123,7 +123,7 @@ def front_art(key, w, h):
 
 # raised words and their widths in mm, from the brochure's side and rear views
 RAISED = {"CONTROL PORT 1": 27.7, "CONTROL PORT 2": 27.7, "RESET": 11.4, "ON": 3.4, "OFF": 4.9, "POWER": 12.7, "I": None, "O": None, "EXPANSION PORT": 32.0,
-          "CASSETTE": 19.2, "SERIAL": 12.8, "VIDEO": 10.8, "L-H": 7.1, "RF": 3.9, "RGBI": 8.9, "USER PORT": 20.7, "DRIVE": 13.0}  # fmt: skip
+          "CASSETTE": 19.2, "SERIAL": 12.8, "VIDEO": 10.8, "L-H": 7.1, "RF": 3.9, "RGBI": 8.9, "USER PORT": 20.7}  # fmt: skip
 
 
 # --- lettering ---------------------------------------------------------------
@@ -140,6 +140,17 @@ def boss(s, h, wide=None, k=16, dark=(104, 98, 87), light=(243, 240, 231), fat=0
     art.ImageDraw.Draw(mask).text((2 * o - x0, 2 * o - y0), s, font=f, fill=255, stroke_width=st, stroke_fill=255)
     if wide:
         mask = mask.resize((round(wide * k) + 4 * o, mask.height), art.Image.LANCZOS)
+    return _emboss(mask, k, None, dark, light)
+
+
+def _emboss(mask, k, wide=None, dark=(104, 98, 87), light=(243, 240, 231)):
+    o = round(0.2 * k)
+    if wide:
+        box = mask.getbbox()
+        mask = mask.crop(box).resize((round(wide * k), box[3] - box[1]), art.Image.LANCZOS)
+        im = art.Image.new("L", (mask.width + 4 * o, mask.height + 4 * o), 0)
+        im.paste(mask, (2 * o, 2 * o))
+        mask = im
     im = art.Image.new("RGBA", mask.size, (*dark, 0))
     chop = art.ImageChops if hasattr(art, "ImageChops") else __import__("PIL.ImageChops", fromlist=["x"])
     sh, hi = chop.offset(mask, o, o), chop.offset(mask, -o, -o)
@@ -149,6 +160,16 @@ def boss(s, h, wide=None, k=16, dark=(104, 98, 87), light=(243, 240, 231), fat=0
     im = col.convert("RGBA")
     im.putalpha(alpha)
     return im
+
+
+def raised(s, h, wide):
+    """boss() in the plain round sans of the computer's own words: letters keep their shape, the gaps give the width."""
+    k, st = 16, 0.15
+    gap = 0.24 if not wide or len(s) < 2 else (wide / h - sf.width(s, 1.0, 0)) / (len(s) - 1)
+    full = round((sf.width(s, h, max(gap, 0.08)) + 0.2) * k)
+    mask = art.Image.new("L", (full + 14, round(h * 1.1 * k) + 12), 0)
+    sf.text(art.ImageDraw.Draw(mask), 6, round(h * k) + 6, s, h * k, 255, st, max(gap, 0.08))
+    return _emboss(mask, k, (wide or full / k))
 
 
 def badge128():
@@ -194,6 +215,15 @@ def label128():
     for i, s in enumerate(rows):
         t(1.2, 31.2 + i * 2.2, s, 2.2, 47.4 if i < 6 else 28)
     t(2.4, 48.9, "FCC ID: BR98YV C128", 3.0, 26)
+    t(38.2, 48.7, "310418-01", 2.1, 10.2)
+    d.ellipse((2.6 * k, 19.3 * k, 7.8 * k, 24.5 * k), outline=ink, width=round(0.3 * k))
+    t(3.8, 22.2, "U", 2.6, bold=True)
+    t(5.2, 23.4, "L", 2.6, bold=True)
+    t(1.2, 26.1, "EDP EQUIP", 1.4, 7.4)
+    t(1.2, 27.7, "900 J LISTED", 1.4, 8.4)
+    d.arc((42.2 * k, 19.8 * k, 47.8 * k, 25.4 * k), 40, 320, fill=ink, width=round(0.5 * k))
+    t(43.6, 23.6, "SA", 2.6, 4.2, bold=True)
+    t(48.0, 21.8, "®", 1.6)
     return _done(im)
 
 
@@ -339,7 +369,10 @@ def artwork(a, keys, top, front):
     put("mouselabel", label_mouse())
     put("mousecover", mouse_cover())
     for s, w in RAISED.items():
-        put("e" + s, boss(s, 2.0, w))
+        put("e" + s, raised(s, 2.3, w))
+    put("kPOWER", raised("POWER", 2.6, 14.8))
+    for s in ("POWER", "DRIVE"):
+        put("d" + s, boss(s, 2.0, 12.8))
     for s in ("CVBS", "AUDIO", "1", "2", "VCR", "V-HEIGHT", "V-CENTRE", "H-CENTRE", "H-WIDTH"):
         put("m" + s, ink([(0.3, 1.2, 1.5 * len(s), 1.9, s)], 1.5 * len(s) + 0.6, 2.4, (40, 38, 36)))
     for t in ("1-on", "0-off"):

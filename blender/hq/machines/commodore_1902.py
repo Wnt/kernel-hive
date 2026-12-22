@@ -21,6 +21,8 @@ except ImportError:
 
 W, H, D = 350.0, 320.0, 387.0
 RASTER = (282.0, 211.5)  # the border of a lit screen reaches the mask on all four sides
+# share of the picture inside RASTER: the plain border falls behind the mask, the 80 x 25 text area stays whole
+CROP = (0.795, 0.766)
 GZ = 177.0  # middle of the glass
 APEX, RADIUS = 27.0, 570.0
 BEND, REARTOP = 312.0, 266.0  # the top turns down at y = BEND and meets the rear face at REARTOP
@@ -65,6 +67,7 @@ def _front(m, arts):
     frame += [fl(W - 2 * i, h - 2 * i, 5 - i * 0.6, a) for i, a in geo.edge_arc(2.2, 3)]
     frame += [fl(W, h, 5, FY), fl(W - 3, h - 3, 4, FY + 0.8)]
     p = [geo.loft("frame", frame, m["mon"], False, False)]
+    p.append(geo.loft("seamline", [fl(W - 5, h - 5, 4, FY - 1), fl(W - 5, h - 5, 4, FY + 4)], m["gap"], False, False))
     p.append(geo.loft("gapline", [fl(bw + 1, bh + 1, 3, 6.5, bz), fl(bw - 4, bh - 4, 3, 6.5, bz)], m["gap"], False, False))
     face = (GZ, APEX, RADIUS)
     b = [(274, 206, 8, 26.0, GZ, 5.0), (276.5, 208.5, 8, 22.0, GZ, 4.6), (287.5, 214.0, 6, 3.2, 178.6, 0.6), (289, 215.4, 5, 2.2, 178.6, 0), (291, 217, 4, 1.7, 178.6, 0),
@@ -75,6 +78,9 @@ def _front(m, arts):
     geo.shade(bez, math.radians(26))
     p.append(bez)
     glass, edge = geo.crt_face(286, 217, RADIUS, APEX, GZ, RASTER, m["screen"], m["tube"])
+    for lay in glass.data.uv_layers:
+        for d in lay.data:
+            d.uv = [0.5 + (q - 0.5) * c for q, c in zip(d.uv, CROP, strict=True)]
     p.append(edge)
     return p, glass
 
@@ -138,7 +144,7 @@ def _rear(m, arts):
         p += cbm.rca(m, rx(px), rz(1132), y, 1, core, 6.4)
         p.append(mark(m, arts, "m" + s, 2.2, (rx(px), y + 0.06, rz(1158) - 0.4), left))
     for (x, z), n, s, dx in ((RGBI, 8, "1", 11.5), (LCA, 6, "2", -11.5)):
-        p += cbm.din(m, (x, y + 0.5, z), "y", n, 8.2)
+        p += cbm.din(m, (x, y + 0.5, z), "y", n, 8.2, 22)
         p.append(mark(m, arts, "m" + s, 4.6, (x + dx, y + 0.06, z - 10.5), left))
     for px in (434.5, 708.5):
         p.append(geo.box("swhole", (8.2, 0.4, 12.4), (rx(px), y, rz(1145) - 6.2), m["void"], 0))
@@ -161,11 +167,13 @@ CORD = (rx(393.5), D - 9.0, rz(1132))
 
 def far(m):
     k = m["mon"]
-    b = [(276, 208, APEX, GZ), (289, 216, 1.7, 178.6), (350, 270, 0, 185), (350, 270, FY, 185)]
-    rows = [cbm.bowed(w, h, 3, y, c, 0, 1, 1) for w, h, y, c in b]
+    b = [(274, 206, APEX, GZ, 5.0), (289, 216, 1.7, 178.6, 0), (350, 270, 0, 185, 0), (350, 270, FY, 185, 0)]
+    rows = [cbm.bowed(w, h, 6, y, c, bow, 4, 1) for w, h, y, c, bow in b]
     rows[0] = [Vector((v.x, geo.tube_y(v.x, v.z, GZ, APEX, RADIUS) + 1, v.z)) for v in rows[0]]
     out = [geo.loft("f", rows, k, False, False)]
-    side = [(FY, BASE), (FY, H - 1), (BEND, H - 3), (D - 13, REARTOP), (D - 13, BASE)]
+    # the corners of the glass reach 53 mm back: the body stays open in front of that
+    out.append(geo.loft("f", [cbm.bowed(W - 6, H - 1 - BASE, 1, y, (H - 1 + BASE) / 2, 0, 1, 1) for y in (FY - 1, 60)], k, False, False))
+    side = [(60, BASE), (60, H - 1), (BEND, H - 3), (D - 13, REARTOP), (D - 13, BASE)]
     out.append(geo.prism("f", side, "x", -W / 2 + 3, W / 2 - 3, k))
     out.append(geo.box("f", (W, FY, 28), (0, FY / 2 + 0.5, BASE), k, 0))
     out.append(geo.box("f", (312, 40, BASE), (0, 40, 0), k, 0))

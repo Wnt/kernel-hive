@@ -63,6 +63,7 @@ def build(a, arts):
         swatch(g, arts["swatch"], m["plate"])
 
     def far():
+        pl.bake_far = tv.bake_far
         line = case.seam_line(m)
         place([line], AT_PC)
         system = bpy.data.objects["system"]

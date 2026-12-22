@@ -98,7 +98,7 @@ def _front(m, arts):
     geo.cut(face, [geo.box("slot", (137.8, 42, 3.1), (15.7, F, SLOT - 1.7), None, 0)], m["void"])
     geo.shade(face, math.radians(28))
     p.append(face)
-    for x, c, s in ((-89.3, "ledred", "ePOWER"), (-68.4, "ledoff", "eDRIVE")):
+    for x, c, s in ((-89.3, "ledred", "dPOWER"), (-68.4, "ledoff", "dDRIVE")):
         p.append(geo.box("led", (15.6, 1.2, 2.6), (x, F + 0.95, SLOT - 1.45), m[c], 0.2, 1))
         p.append(wide(m, arts, s, 14.8, (x, F - 0.06, SLOT - 6.2)))
     # lever shown closed: a flat bar with a thicker pad at its lower end
@@ -130,7 +130,7 @@ def _rear(m, arts):
     p.append(mark(m, arts, "w1-on", 2.6, (sx, B + 0.86, 60.0), (-1, 0, 0)))
     p.append(mark(m, arts, "w0-off", 2.6, (sx, B + 0.86, 37.2), (-1, 0, 0)))
     for x, z in SERIAL:
-        p += cbm.din(m, (x, B - 2.4, z), "y", 6, 8.4)
+        p += cbm.din(m, (x, B - 2.4, z), "y", 6, 8.4, 22)
     p.append(geo.box("dip", (7.6, 0.6, 5.4), (25.8, B - 0.2, 12.6), m["void"], 0))
     for dx in (-1.6, 1.6):
         p.append(geo.box("dipk", (1.8, 0.8, 2.0), (25.8 + dx, B - 0.1, 13.2), m["ledoff"], 0))
@@ -139,7 +139,11 @@ def _rear(m, arts):
 
 def far(m):
     k = m["case"]
-    return [geo.loft("f", [_far(2 * W2, F), _far(2 * W2, B)], k), geo.loft("f", [geo.xy(geo.rrect(w, 2 * D2 - 18, 1, 1, 0, 9), z) for w, z in ((177, LOW), (161, 1))], k)]
+    # the finger notch is modelled here too, or the bake sees into the slot
+    out = [geo.loft("f", [_far(2 * W2, F + 15), _far(2 * W2, B)], k), geo.loft("f", [geo.xy(geo.rrect(w, 2 * D2 - 18, 1, 1, 0, 9), z) for w, z in ((177, LOW), (161, 1))], k)]
+    for a, b, y, z0, z1 in ((-W2, 12.3, F, LOW, H), (42.2, W2, F, LOW, H), (12.3, 42.2, F + 5, LOW, SLOT - 2)):
+        out.append(geo.box("f", (b - a, F + 15.5 - y, z1 - z0), ((a + b) / 2, (y + F + 15.5) / 2, z0), k, 0))
+    return out
 
 
 def _far(w, y):
