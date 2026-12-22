@@ -39,5 +39,90 @@
    ],
    22
   ]
+ },
+ "page": {
+  "maker_year": "1982",
+  "intro": "Commodore 64, 1702-näyttö ja 1541-levyasema.",
+  "cams": [
+   [
+    "Yleiskuva",
+    [
+     0.42,
+     0.75,
+     1.65
+    ],
+    [
+     0.02,
+     0.17,
+     0
+    ]
+   ],
+   [
+    "Edestä",
+    [
+     0,
+     0.35,
+     1.7
+    ],
+    [
+     0,
+     0.17,
+     0
+    ]
+   ],
+   [
+    "Näppäimistö",
+    [
+     -0.1,
+     0.55,
+     0.62
+    ],
+    [
+     -0.09,
+     0.03,
+     0.19
+    ]
+   ],
+   [
+    "Levyasema",
+    [
+     0.45,
+     0.35,
+     0.75
+    ],
+    [
+     0.236,
+     0.045,
+     0.05
+    ]
+   ],
+   [
+    "Takaa",
+    [
+     -0.6,
+     0.6,
+     -1.2
+    ],
+    [
+     0,
+     0.15,
+     -0.1
+    ]
+   ]
+  ],
+  "dims": [
+   [
+    "Tietokone",
+    "404 × 216 × 75 mm, c64-wiki. Muodot mitattu 19,05 mm:n näppäinvälistä."
+   ],
+   [
+    "Arviot",
+    "Näppäinpaneelin kaltevuus, kohokuvioiden syvyydet ja johtojen reitit"
+   ]
+  ],
+  "photo": {
+   "file": "spa/public/posters/c64/gallery/01-commodore-64-computer-fl.webp",
+   "alt": "Oikea Commodore 64 vasemmalta edestä"
+  }
  }
 }

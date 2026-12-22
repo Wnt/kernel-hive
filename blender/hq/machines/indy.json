@@ -324,5 +324,170 @@
     -0.1
    ]
   ]
+ },
+ "page": {
+  "maker_year": "1993",
+  "intro": "Silicon Graphicsin sininen työasema, 20 tuuman näyttö ja IndyCam.",
+  "dims": [
+   [
+    "Keskusyksikkö",
+    "406 × 356 × 76 mm, SGI:n tuoteoppaasta 1994 (pyöristetty tuumiin). Etulevy, saumat, logot ja takaliittimet mitattu valokuvista."
+   ],
+   [
+    "Liittimet",
+    "Paikat ja muodot mitattu alla olevasta takakuvasta. Nastojen määrä ja välit liitinstandardeista. Johtojen pistokkeiden muoto on arvio, kunnes kuva löytyy."
+   ],
+   [
+    "Sisus",
+    "Osien paikat ja piirit mitattu valokuvista, järjestys SGI:n omistajan oppaasta. Korttien korkeudet, virtalähteen sivut ja levyjen alapinnat ovat arvio."
+   ],
+   [
+    "Näyttö",
+    "399 × 409 × 450 mm, samasta oppaasta. Takaosan muoto SGI:n näyttöoppaan piirroksesta. Kuoren syvyysjako ja jalustan syvyys ovat arvio."
+   ],
+   [
+    "Näppäimistö",
+    "466 × 207 mm, laskettu valokuvasta 19,05 mm:n näppäinvälin mukaan"
+   ],
+   [
+    "Hiiri",
+    "63 × 112 mm, arvio. Muoto oikean hiiren valokuvista"
+   ],
+   [
+    "IndyCam",
+    "Leveys 165 mm, arvio. Muoto valokuvista, suojaluukku auki."
+   ],
+   [
+    "Näytön arvokilpi",
+    "Teksti ja asettelu arvio, luettavaa kuvaa ei löytynyt"
+   ],
+   [
+    "Näytön kuva",
+    "Pysäytyskuva museon IRIX 6.5 -koneesta"
+   ]
+  ],
+  "cams": [
+   [
+    "Yleiskuva",
+    [
+     -0.24,
+     0.92,
+     1.42
+    ],
+    [
+     0,
+     0.21,
+     0
+    ]
+   ],
+   [
+    "Kuten valokuvassa",
+    [
+     -0.1,
+     0.44,
+     1.62
+    ],
+    [
+     0.0,
+     0.2,
+     0
+    ]
+   ],
+   [
+    "Viistosti",
+    [
+     -0.75,
+     0.5,
+     1.15
+    ],
+    [
+     -0.06,
+     0.22,
+     0
+    ]
+   ],
+   [
+    "Etulevy",
+    [
+     0.05,
+     0.14,
+     0.45
+    ],
+    [
+     0.04,
+     0.05,
+     0.08
+    ]
+   ],
+   [
+    "Näppäimistö",
+    [
+     -0.12,
+     0.42,
+     0.52
+    ],
+    [
+     -0.07,
+     0.02,
+     0.2
+    ]
+   ],
+   [
+    "Hiiri",
+    [
+     0.12,
+     0.22,
+     0.5
+    ],
+    [
+     0.26,
+     0.02,
+     0.21
+    ]
+   ],
+   [
+    "Kamera",
+    [
+     -0.15,
+     0.62,
+     0.42
+    ],
+    [
+     -0.06,
+     0.51,
+     -0.05
+    ]
+   ],
+   [
+    "Takaa",
+    [
+     -0.06,
+     0.28,
+     -1.15
+    ],
+    [
+     -0.06,
+     0.2,
+     0
+    ]
+   ],
+   [
+    "Liittimet",
+    [
+     -0.1,
+     0.13,
+     -0.72
+    ],
+    [
+     -0.06,
+     0.05,
+     -0.27
+    ]
+   ]
+  ],
+  "photo": {
+   "file": "spa/public/posters/indyr4400/gallery/02-sgi-indy-crt-keyboard-mouse.webp",
+   "alt": "Oikea SGI Indy näyttöineen, näppäimistöineen ja hiirineen"
+  }
  }
 }
