@@ -96,6 +96,11 @@ def rim():
     return geo.loft("t", [lp(0, LOW - 0.01), lp(5.6, RIM), lp(60, RIM), lp(60, -9), lp(0, -9)], None, closed=True)
 
 
+def corners():
+    """Cutters of the lower corners of the front, which are cut off less and less towards the rear."""
+    return [geo.hull("t", [(s * 95.5, -1, 26.5), (s * 81.6, -1, 3), (s * 95.5, -1, 3)], [(s * 95.5, 17, 18), (s * 86.0, 17, 3), (s * 95.5, 17, 3)], None) for s in (-1, 1)]
+
+
 def shell(m):
     body = convex("fdcase", planes(), m["cream"])
     geo.bevel(body, 0.8, 1, 20)
@@ -105,8 +110,7 @@ def shell(m):
     front.data.materials.append(m["brown"])
     a, b = BLOCK
     geo.cut(front, [nose(-300, a), nose(b, 300)])  # between the two stands the block of the power switch
-    # its lower corners are cut off, less and less towards the rear
-    geo.cut(front, [geo.hull("t", [(s * 95.5, -1, 26.5), (s * 81.6, -1, 3), (s * 95.5, -1, 3)], [(s * 95.5, 17, 18), (s * 86.0, 17, 3), (s * 95.5, 17, 3)], None) for s in (-1, 1)])
+    geo.cut(front, corners())
     geo.cut(body, [rim()])
     a, b, c, d = FRAME
     geo.cut(body, [geo.box("t", (b - a + 6, 50, d - c + 4), ((a + b) / 2, 25, c - 2), None, 0)], m["black"])  # room for the mechanism
@@ -214,7 +218,7 @@ def rear(m, arts, body):
     x, z, w, h = SELECT
     t.append(geo.box("t", (w, 16, h), (x, REAR, z - h / 2), None, 0))
     c = (POWER[0], POWER[2])
-    geo.cut(body, [geo.loft("t", [ring(r, REAR + y, c) for r, y in ((7.35, 0.9), (6.75, 0.0), (5.25, -2.0), (5.25, -2.5))], None)])
+    geo.cut(body, [geo.loft("t", [ring(r, REAR + y, c) for r, y in ((7.35, 0.9), (6.75, 0.0), (5.25, -2.0), (5.25, -2.5))], None)], m["cone"])
     t.append(geo.cylinder("t", 5.25, REAR - 8, REAR - 2.4, "y", None, c, 24))
     geo.cut(body, t, m["black"])
     p = []
@@ -271,12 +275,16 @@ def underside(m, arts):
 
 
 def far(m):
-    body = convex("f", planes(), m["cream"])
-    geo.cut(body, [nose(-300, 300)])
-    body, front = geo.part(body, geo.box("t", (400, 4.2 + 40, 300), (0, -17.9, -50), None, 0))
+    body, front = geo.part(convex("f", planes(), m["cream"]), hood())
     front.data.materials.clear()
     front.data.materials.append(m["brown"])
+    x0, x1 = BLOCK
+    geo.cut(front, [nose(-300, x0), nose(x1, 300)])
+    geo.cut(front, corners())
+    geo.cut(body, [rim()])
+    low = [geo.box("f", (x1 - x0, 14, RIM - LOW + 1), ((x0 + x1) / 2, 23.4, LOW), m["cream"], 0)]
+    low += [geo.cylinder("f", 6.8, 0, LOW + 0.4, "z", m["rubber"], (x, y), 8) for x in (-66.5, 66.5) for y in (35.5, 283.5)]
     a, b, c, d = FRAME
     face = geo.face("f", [(a, -0.3, c), (b, -0.3, c), (b, -0.3, d), (a, -0.3, d)], (0, -1, 0), m["fdface"])
     bar = geo.face("f", [(-84, TOP1, Z1 + 0.3), (84, TOP1, Z1 + 0.3), (84, TOP2, H + 0.3), (-84, TOP2, H + 0.3)], (0, -0.17, 0.98), m["alu"])
-    return [body, front, face, bar]
+    return [body, front, face, bar, *low]
