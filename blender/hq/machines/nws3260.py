@@ -33,12 +33,12 @@ def art(a):
 def materials(a):
     g = {"grain": f"{a}/nws_grain"}
     m = {
-        "shell": pl.material("shell", "#727272", 0.62, normal=0.1, **g),
+        "shell": pl.material("shell", "#626467", 0.62, normal=0.1, **g),
         "mshell": pl.material("mshell", "#4c4c47", 0.66, normal=0.14, **g),
-        "zinc": pl.material("zinc", "#b4b5b2", 0.42, 0.6),
+        "zinc": pl.material("zinc", "#b9b4a7", 0.42, 0.6),
         "steel": pl.material("steel", "#c2c3c0", 0.32, 0.9),
-        "key": pl.material("key", "#d8d4c6", 0.55, tex=f"{a}/nws_keys.png"),
-        "gkey": pl.material("gkey", "#918d85", 0.55, tex=f"{a}/nws_keys.png"),
+        "key": pl.material("key", "#d9d8d1", 0.55, tex=f"{a}/nws_keys.png"),
+        "gkey": pl.material("gkey", "#929290", 0.55, tex=f"{a}/nws_keys.png"),
         "decal": pl.material("decal", "#ffffff", 0.5, tex=f"{a}/nws_decals.png", blend=True),
         "print": pl.material("print", "#ffffff", 0.5, tex=f"{a}/nws_plates.png"),
         "screen": pl.material("screen", "#2b2d2e", 0.22),
@@ -50,11 +50,12 @@ def materials(a):
 
 
 def prints(m, arts):
-    """Print on the deck, and the one on the riser that reads from behind."""
+    """Print on the deck; name, model line and transport label on the riser, all read from the front."""
     return [
-        wide(m, arts, "news", 62, (123, -17.5, case.DECKZ + 0.06), (1, 0, 0), (0, 1, 0)),
-        wide(m, arts, "news", 44, (128, 190, case.H + 0.06), (-1, 0, 0), (0, -1, 0)),
-        # small white text on the riser under the lid is left out: no photo shows it readably
+        wide(m, arts, "news", 60, (126, -14.4, case.DECKZ + 0.06), (1, 0, 0), (0, 1, 0)),
+        wide(m, arts, "news", 74, (111.3, 183.8, case.H + 0.06), (1, 0, 0), (0, 1, 0)),
+        wide(m, arts, "t_model", 66, (115.7, 173.4, case.H + 0.06), (1, 0, 0), (0, 1, 0)),
+        geo.decal("d_care", 48, 21.5, (121.5, 65, case.H + 0.06), (1, 0, 0), (0, 1, 0), m["print"], arts["care"][0]),
     ]
 
 
@@ -93,7 +94,7 @@ def ride_along(glass, d):
 def build(a, arts):
     m = materials(a)
     angle = lids.CLOSED if os.environ.get("NWS_LID") == "closed" else lids.OPEN
-    top = [case.housing(m), case.swelling(m), *case.tabs(m), *prints(m, arts)]
+    top = [case.housing(m), case.swelling(m), *case.louvre(m), *case.tabs(m), *prints(m, arts)]
     memdoor = case.door(m)
     drive = place(case.floppy(m), (168.2, 19.4, 30.5))
     body = case.base(m, arts) + drive + case.rear(m, arts) + case.fills(m)
