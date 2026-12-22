@@ -11,6 +11,10 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { fetchPacked, posterOf, type TextureShelf } from './files';
 import { gainOf, type HallMachine, type Lamp, type Place } from './place';
 
+/** The part of a station's picture that fills its glass, where the emulator draws a wide
+ *  black border round it: left, top, width, height as shares of the picture. */
+const PICTURE: Record<string, [number, number, number, number]> = { amiga: [0.148, 0.13, 0.704, 0.74] };
+
 const DESK = 0.72;
 const NEAR = 6.5;
 const MOST = 3; // near versions shown at once, some 30 draws each
@@ -118,7 +122,11 @@ export class ExactModels {
       if (part.name === 'screen' || part.parent?.name === 'screen') {
         // The glass stays the model's own; only the picture is lit into it.
         material.emissive.set('#fff');
-        material.emissiveMap = this.live.get(machine) ?? screen;
+        const picture = this.live.get(machine) ?? screen;
+        const [left, top, width, height] = PICTURE[machine.id] ?? [0, 0, 1, 1];
+        picture.offset.set(left, top);
+        picture.repeat.set(width, height);
+        material.emissiveMap = picture;
         material.emissiveIntensity = place.spec.screens * gain;
       }
       // Until the light has been caught a neighbour's will do, rather than none.

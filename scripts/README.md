@@ -325,6 +325,7 @@ screenshot into a fact instead of an eyeball. Full detail and examples:
 
 | tool | purpose |
 |------|---------|
+| `scripts/dev/hall-preview.sh <folder>` | The 3D museum alone, built from the code of `/museum`, as a folder that runs from any web server: to look at a new hall before it is published. |
 | `scripts/dev/publish-hall.py pack\|push\|check` | The 3D museum's models and baked light: packs a release, puts it on the server with a copy in the media archive, checks that the committed one is there. See [`blender/halls/README.md`](../blender/halls/README.md). |
 | `scripts/dev/tile-lifecycle-check.sh <tile>` | Asserts `systemctl stop streamhost@<tile>` leaves NOTHING behind — no process, no `qcap-*` scope — over five rounds incl. a stop landing mid-watchdog-probe and a `systemctl restart`. Point it at a throwaway instance of the template, never an exhibit. See [`docs/lab/tile-teardown-cgroups.md`](../docs/lab/tile-teardown-cgroups.md). |
 | `scripts/dev/image-sheet.sh <out.png> <img...> [--labels]` | Validated, optionally labeled ImageMagick contact sheet. |

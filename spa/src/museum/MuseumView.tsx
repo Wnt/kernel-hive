@@ -152,10 +152,9 @@ function Visit({ tour, onError }: {
   }, [go, stop, stops]);
   const wander = useCallback(() => {
     setFree(true);
-    if (hall.current) {
-      hall.current.free = true;
-      hall.current.pointer = null;
-    }
+    hall.current?.wander();
+    // The keys belong to the feet now, not to the button pressed last.
+    (document.activeElement as HTMLElement | null)?.blur();
   }, []);
   const read = useCallback((station: string) => { letGo(); setReading(station); }, [letGo]);
   const showList = useCallback((part: number) => { letGo(); setListed(part); }, [letGo]);
@@ -198,7 +197,10 @@ function Visit({ tour, onError }: {
     read,
     enter,
     list: () => { if (listed === null) showList(state.part); else close(); },
-    plan: () => setPlanOpen((shown) => !shown),
+    plan: () => {
+      controls.current?.release();
+      setPlanOpen((shown) => !shown);
+    },
     escape: () => {
       if (listed !== null) close();
       else if (free && hall.current) go(hall.current.nearestStop());

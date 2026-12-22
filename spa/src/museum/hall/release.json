@@ -1,5 +1,5 @@
 {
-  "version": "874e742fec03",
+  "version": "628cd22829cd",
   "files": {
     "atlas.webp": {
       "size": 2280822,
@@ -17,77 +17,85 @@
       "size": 30130,
       "sha256": "7ab47484a9168d10e43d7a7ff2d2206ea3f7084c2332948cf5260acc7848e575"
     },
+    "hq/a500.far.glb.gz": {
+      "size": 197433,
+      "sha256": "753894f5290cfb26a0636165095b79f8dbe4b791044fb76c7723c29d9f2c1476"
+    },
+    "hq/a500.near.glb.gz": {
+      "size": 2129454,
+      "sha256": "09ea37fdb21df0dda43e2f686a46560a66dd5fd1d6e6f6ee3d3124e128efd6a6"
+    },
     "hq/b160l.far.glb.gz": {
-      "size": 187606,
-      "sha256": "755c0ca27a6b9085ee9fe919b91902e52a60f412cf8359ad9c5033bc9dc15151"
+      "size": 188245,
+      "sha256": "9478a0f2289e00776edb1c282c00dadf615b4210318a02de49ba9b65ef3a4a46"
     },
     "hq/b160l.near.glb.gz": {
-      "size": 1640316,
-      "sha256": "946cc93b3431cdb0b71490e720eab36b7c4e48149e927b92bba05261e7be8e95"
+      "size": 1651797,
+      "sha256": "61ffcc8814c1625153c62e26cf89c2613939811a1e5d9856d5e244f07ea2a6bc"
     },
     "hq/bbc.far.glb.gz": {
-      "size": 120983,
-      "sha256": "2f4b56fd51e10ad15b33347e067de9b4e3206785de09e8bcab76827f10c68494"
+      "size": 136227,
+      "sha256": "b0b1358808693e09b7a738844c61cc6b42e6620950a213e29e0c0f2a721b00f4"
     },
     "hq/bbc.near.glb.gz": {
-      "size": 1581363,
-      "sha256": "9ae1af7072009c17b96e1364c064f6c0ac268ae8f467ec64ec50666074d9c1e1"
+      "size": 1632777,
+      "sha256": "f7248089172d51e45c1967e9fcf15a68a805e3ceb1926a5cf1476bcd0aff0ac4"
     },
     "hq/c64.far.glb.gz": {
-      "size": 131650,
-      "sha256": "f796aa35292c85ea88032dcb6e9c2ea955adad652cbb356d89520684c77d1914"
+      "size": 134475,
+      "sha256": "a88080204460c913d50a565138b1bb49f733e30907f4951e00a151b0aeae1ad6"
     },
     "hq/c64.near.glb.gz": {
-      "size": 1574804,
-      "sha256": "89e58edcc1820c1993258f6cef45fa2b9647b156a3b5d9bfc65f093170beb838"
+      "size": 1582432,
+      "sha256": "89afc6656ee7c4d78d17f38daf3d6e6b03025e82014795c920c6b803a1722a2e"
     },
     "hq/ibm5160.far.glb.gz": {
-      "size": 166260,
-      "sha256": "19ec55062ca281aa0cf0951ef50ae8d915dc7d9c9fb66fe0de1936b7f0f99b6a"
+      "size": 166553,
+      "sha256": "cb4efe2ca75ada4ec71b3206fc9644b882613b1b5cb3758a59e59af0a3fe49f2"
     },
     "hq/ibm5160.near.glb.gz": {
-      "size": 1863677,
-      "sha256": "6790ece2d175c64d6330ff0a10f73fe274f645dcc19bd32b9b735a0dd2fd4ad6"
+      "size": 1872051,
+      "sha256": "8b19365c68730a98c99755712ac51eeeef8b0957d44f24186cdf2405ec069e5c"
     },
     "hq/indy.far.glb.gz": {
-      "size": 161256,
-      "sha256": "102fd0f778582d5c2ef8c7674a3b9f34a66106a01d05300a7c504649f1465328"
+      "size": 162594,
+      "sha256": "1b3ebaf817dafeea39c0aea9927b8c33e73191d8471418ada1246d530dd78cfa"
     },
     "hq/indy.near.glb.gz": {
-      "size": 1883677,
-      "sha256": "66c94c7031b2b24e69440240ea27592ea12e022dfabfecccacebfadf3eec84e7"
+      "size": 1894620,
+      "sha256": "8210278fbe3f4311717d0dcd7c9082d91447594a183a2c6950868aa7f3e42cfa"
     },
     "hq/lisa.far.glb.gz": {
-      "size": 134103,
-      "sha256": "b95775a45b2fea4926619ca2ca91067a7ee06661bea4f87a09409aba01baa8ca"
+      "size": 151067,
+      "sha256": "4924f7b958e271a250f3fe4f3927e4c903c1c9451f99f3ab8b54e1bc2e38956a"
     },
     "hq/lisa.near.glb.gz": {
-      "size": 1567699,
-      "sha256": "402cb50539a2b1f19a1334526259892317480817062305534570ce3e27c109a6"
+      "size": 1538096,
+      "sha256": "b8805191c7212c89b4fb4541768dde848fcc6b9da0dd1c8449d86bb5029df4e5"
     },
     "hq/mac128k.far.glb.gz": {
-      "size": 113104,
-      "sha256": "fe4ba9e815d75abdbe7fc0f3121084a802ac8ec90f6e190f8ad607f2438e1551"
+      "size": 115709,
+      "sha256": "ec08499ed49535ae4040ad2980037910be6badfc869060bbe8809d1f84ff5558"
     },
     "hq/mac128k.near.glb.gz": {
-      "size": 1556710,
-      "sha256": "4299cd2857b497347338521163a8349302f4bec9f36f1d4356c5eaf5463057a4"
+      "size": 1578614,
+      "sha256": "7abca8ac6cee2e62a75d810a59433155b2aead885c777075efa06908875f34d4"
     },
     "hq/pet2001.far.glb.gz": {
-      "size": 152657,
-      "sha256": "854b7ffd5c13a203deed73c8b1842dc7de46f006e8d8ebc764931b0ca88fd74c"
+      "size": 147083,
+      "sha256": "8bb70dd182b80872d82478886fbc3f239fa750fae4907f31290d5b349bc5fd24"
     },
     "hq/pet2001.near.glb.gz": {
-      "size": 1304067,
-      "sha256": "b57709402e19fb212d5c2d904f58cc87a36439cbdc02ae625e1c50e191a8e4f3"
+      "size": 1314830,
+      "sha256": "12deab350ac7759b4b3d57ae351d3a27b7be312ef882626543e88f34d2a2b91b"
     },
     "hq/ss5.far.glb.gz": {
-      "size": 171508,
-      "sha256": "cd6a1f8b721f4aff1a10ba7067f27df01b5fc6c0fbe42804e1ea253bdb216e5d"
+      "size": 172891,
+      "sha256": "0aea94d55da1090253d6a54a29d9c03fa2cb145831a5ee8deb7e2843b1a5c8af"
     },
     "hq/ss5.near.glb.gz": {
-      "size": 1691271,
-      "sha256": "0ffc61a8b3c5544be0f08046f7a1c568e55a0e761b45b8a4af9649ed789fc5fa"
+      "size": 1680774,
+      "sha256": "d46d0288aa3265bdf7ba63ca963566394f8c8d7a562d16752871f63e937cb877"
     },
     "hq/ultra20.far.glb.gz": {
       "size": 173696,
@@ -98,12 +106,12 @@
       "sha256": "5ccd0974c1cd8285d9d85cd78f2bfb463b9cc2b3bc16c669347d909a95069cdc"
     },
     "hq/vt100.far.glb.gz": {
-      "size": 132192,
-      "sha256": "1ef4ec314bd00aa53f79d9945a7ea88f7283eded72ec8a347cb8bd6a215e03c0"
+      "size": 136995,
+      "sha256": "8d0ef0c6c1084fc193f5c038b41d18827a2b8fad1e2b5ec245e8032bc849721b"
     },
     "hq/vt100.near.glb.gz": {
-      "size": 1622185,
-      "sha256": "3261f4b92a6c4a9515ac8088284ec192b77976821ac5cc65bfd919f37079e5e7"
+      "size": 1610263,
+      "sha256": "bc79b39668a126e304c18e6d46f8e1d415b74a94a51a9a79e855e8c7ac725e79"
     },
     "room0-light.webp": {
       "size": 141906,
@@ -214,8 +222,8 @@
       "sha256": "478f8bf8b56ed9cb8dc8914e3d3e38cad14f0a495af52d77dcd5825f1711c3e5"
     },
     "tour.json": {
-      "size": 49508,
-      "sha256": "c965a550c25fe232b931353c30befead124d00d334a829ff9a6553dbae5cb75c"
+      "size": 49556,
+      "sha256": "633216557673c3e5f26654630f0ad48879ecb60f9b3573741c987650232aef90"
     }
   }
 }

@@ -214,6 +214,13 @@ export class Hall {
     this.redraw();
   }
 
+  /** Off the tour and onto one's own feet, from right here. */
+  wander() {
+    if (!this.free) this.visitor.trip = null;
+    this.free = true;
+    this.pointer = null;
+  }
+
   walkTo(spot: [number, number]) {
     if (this.visitor.walk(spot)) this.redraw();
   }
@@ -326,6 +333,11 @@ export class Hall {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
+    this.raise();
+  }
+
+  private raise() {
+    const { clientWidth: w, clientHeight: h } = this.canvas;
     this.camera.setViewOffset(w, h, 0, h * this.lift, w, h);
     this.redraw();
   }
@@ -347,7 +359,7 @@ export class Hall {
     if (this.lift !== lift) {
       this.lift += (lift - this.lift) * Math.min(1, dt * 6);
       if (Math.abs(this.lift - lift) < 1e-4) this.lift = lift;
-      this.resize();
+      this.raise();
     }
     if (now - this.lookedAt > 60) this.look(now);
     if (part !== this.printedPart && places[part]) {
