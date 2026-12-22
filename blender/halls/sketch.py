@@ -136,6 +136,7 @@ def add_lights(kit):
         ob.location = bake.turned(centre)
         ob.rotation_euler = mathutils.Vector(bake.turned(facing)).to_track_quat("-Z", "Y").to_euler()
         ob.visible_camera = False
+        ob.visible_glossy = False  # its fitting is what a polished floor should show
     for centre, radius, watts, colour in kit.points:
         data = bpy.data.lights.new("point", "POINT")
         data.shadow_soft_size, data.energy, data.color = radius, watts, colour
@@ -205,12 +206,14 @@ def main():
         preferences.compute_device_type = args.gpu
         preferences.get_devices()
         for device in preferences.devices:
-            device.use = True
+            device.use = device.type != "CPU"  # the CPU beside it gains nothing
         scene.cycles.device = "GPU"
+        print("drawing on", ", ".join(d.name for d in preferences.devices if d.use), flush=True)
     scene.cycles.samples = args.samples
     scene.cycles.use_denoising = True
     scene.cycles.max_bounces = 6
     scene.cycles.diffuse_bounces = 4
+    scene.cycles.transparent_max_bounces = 24  # glass behind glass
     scene.cycles.sample_clamp_indirect = 8
     scene.cycles.use_light_tree = True
     scene.render.threads_mode = "FIXED"
@@ -234,7 +237,8 @@ def main():
         if args.pano:
             direction[1] = 0  # the horizon stays level
             data.type = "PANO"
-            data.cycles.panorama_type = "EQUIRECTANGULAR"
+            # Blender 5 moved this from the Cycles add-on to the camera itself.
+            (data if hasattr(data, "panorama_type") else data.cycles).panorama_type = "EQUIRECTANGULAR"
         else:
             data.type = "PERSP"
             data.sensor_fit = "VERTICAL"
