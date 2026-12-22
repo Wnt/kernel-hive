@@ -30,9 +30,10 @@ A station gets its place at the next bake. Until then `/museum` lists it under
 # in out/: the three files of the old exhibits. For each part, aula and room0 to room7:
 blender -b --python blender/halls/cook.py -- kaari aula out --size 4096 --samples 96 \
     --gpu METAL --hq models/
-python3 blender/halls/walk/assemble.py out site --hq models/
+python3 blender/halls/assemble.py out site --hq models/
 scripts/dev/publish-hall.py pack site     # build/hall/<version>/ and release.json
 cd spa && npm run dev                     # /museum serves it from build/hall/
+scripts/dev/hall-preview.sh trial         # the museum alone, to open anywhere or send
 scripts/dev/publish-hall.py push          # to the server and the media archive
 ```
 
@@ -58,5 +59,14 @@ signs, sky, sun and exposure, and how to move in it:
   and `walk.door`: where one may go;
 - `walk.stops`: for each machine, where one stands and what one looks at.
 
-`walk/check.mjs` takes the whole tour in a browser, times it and photographs
-every stop.
+`check.mjs` takes the whole tour in a browser, times it and photographs every stop,
+on `/museum` of the dev server or on the page `hall-preview.sh` makes.
+
+## What the page adds
+
+The cards beside the machines and the boards at the rooms' entrances are printed in
+the browser from the registry's texts (`spa/src/museum/hall/paper.ts`), so a new text
+needs no bake. A baked card's last two triangles are its printed face. The boards
+stand beside each tunnel's mouth (`hall/board.ts`), reckoned from the room's `door`.
+One is on the guided tour or walks freely as in a first-person game; `input.ts` has
+the keys.

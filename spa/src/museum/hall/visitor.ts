@@ -1,5 +1,5 @@
 // The visitor's eyes: walks a path with the head turning ahead of the feet, or
-// follows the keys. Angles in radians; yaw 0 looks towards -z.
+// goes where the keys push. Angles in radians; yaw 0 looks towards -z.
 import type { PerspectiveCamera } from 'three';
 import type { Ground } from './ground';
 
@@ -19,6 +19,8 @@ interface Trip {
 }
 
 const EYE = 1.6;
+const PACE = { walk: 2.8, run: 5.6 };
+const WALKING_FOV = 68;
 const smooth = (t: number) => { const k = Math.min(1, Math.max(0, t)); return k * k * (3 - 2 * k); };
 const turn = (from: number, to: number) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
 const mix = (a: number, b: number, k: number) => a + turn(a, b) * k;
@@ -34,7 +36,9 @@ export class Visitor {
   pitch = 0;
   fov = 60;
   trip: Trip | null = null;
-  keys = new Set<string>();
+  /** Where the visitor's own keys or thumb push: ahead and to the right, 1 at most. */
+  push = { ahead: 0, right: 0, run: false };
+  private pace: Point = [0, 0];
   private speed: View = { yaw: 0, pitch: 0, fov: 0 };
   private still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -45,7 +49,14 @@ export class Visitor {
     Object.assign(this, view);
     this.trip = null;
     this.speed = { yaw: 0, pitch: 0, fov: 0 };
+    this.pace = [0, 0];
   }
+
+  get moving() { return this.trip !== null || this.strolling; }
+
+  private get pushed() { return this.push.ahead !== 0 || this.push.right !== 0; }
+
+  private get strolling() { return this.pushed || Math.hypot(...this.pace) > 0.01; }
 
   /** view: {yaw, pitch, fov} at the end; without it the visitor just walks there. */
   walk(to: Point, view: Partial<View> = {}) {
@@ -57,6 +68,7 @@ export class Visitor {
       along.push(along[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
     }
     const length = along[along.length - 1];
+    this.pace = [0, 0];
     this.trip = {
       points, along, length, time: 0, duration: 0.9 + Math.sqrt(length) * 1.05,
       from: { yaw: this.yaw, pitch: this.pitch, fov: this.fov },
@@ -79,12 +91,12 @@ export class Visitor {
   look(dx: number, dy: number) {
     if (this.trip) { this.trip.to = { yaw: undefined, pitch: 0, fov: 60 }; }
     this.yaw += dx;
-    this.pitch = Math.min(1.2, Math.max(-1.1, this.pitch + dy));
+    this.pitch = Math.min(1.35, Math.max(-1.35, this.pitch + dy));
   }
 
   /** Moves on by dt seconds. `ready` says whether a point's part has been loaded. */
   update(dt: number, ready: (x: number, z: number) => boolean) {
-    if (this.keys.size) return this.steer(dt);
+    if (this.pushed || (!this.trip && this.strolling)) return this.stroll(dt, ready);
     const { trip } = this;
     if (!trip) return false;
     const share = smooth(Math.min(1, (trip.time + dt) / trip.duration));
@@ -136,19 +148,25 @@ export class Visitor {
     return Math.abs(turn(this.yaw, to.yaw ?? this.yaw)) + Math.abs(to.pitch - this.pitch) + Math.abs(to.fov - this.fov) / 60 < 0.003;
   }
 
-  private steer(dt: number) {
+  private stroll(dt: number, ready: (x: number, z: number) => boolean) {
     this.trip = null;
-    const { keys } = this;
-    const go = (keys.has('w') ? 1 : 0) - (keys.has('s') ? 1 : 0);
-    const side = (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0);
-    if (!go && !side) return false;
-    const step = (keys.has('shift') ? 5 : 2.6) * dt / Math.hypot(go, side);
+    const { ahead, right, run } = this.push;
+    const hard = Math.min(1, Math.hypot(ahead, right));
+    const speed = (hard * (run ? PACE.run : PACE.walk)) / (Math.hypot(ahead, right) || 1);
     const [s, c] = [Math.sin(this.yaw), Math.cos(this.yaw)];
-    const [dx, dz] = [(-s * go + c * side) * step, (-c * go - s * side) * step];
-    const [x, z] = this.at;
-    // Along a wall one slides instead of stopping.
-    for (const [nx, nz] of [[x + dx, z + dz], [x + dx, z], [x, z + dz]]) {
-      if (this.ground.free(nx, nz)) { this.at = [nx, nz]; break; }
+    const goal: Point = [(-s * ahead + c * right) * speed, (-c * ahead - s * right) * speed];
+    // Up to speed in a couple of tenths, and to a stand a little sooner.
+    const share = 1 - Math.exp(-(hard ? 9 : 13) * dt);
+    const pace = this.pace.map((v, k) => v + (goal[k] - v) * share);
+    if (!hard && Math.hypot(...pace) < 0.05) { this.pace = [0, 0]; return true; }
+    const next = this.ground.slide(this.at, pace[0] * dt, pace[1] * dt);
+    if (!ready(...next)) { this.pace = [0, 0]; return false; }
+    // What a wall took away is gone from the pace too.
+    this.pace = [(next[0] - this.at[0]) / dt, (next[1] - this.at[1]) / dt];
+    this.at = next;
+    if (this.fov !== WALKING_FOV) {
+      this.fov += (WALKING_FOV - this.fov) * share;
+      if (Math.abs(this.fov - WALKING_FOV) < 0.05) this.fov = WALKING_FOV;
     }
     return true;
   }

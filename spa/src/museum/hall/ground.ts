@@ -2,6 +2,7 @@
 // the museum share one floor plan: every part's outline, minus its obstacles.
 // Both already keep the width of a body off walls and pedestals.
 const CELL = 0.2;
+const MARGIN = 0.6;
 
 type Point = [number, number];
 
@@ -25,6 +26,17 @@ const inside = (outline: Point[], x: number, z: number) => {
   return odd;
 };
 
+const toEdge = (outline: Point[], x: number, z: number) => {
+  let least = Infinity;
+  for (let i = 0, j = outline.length - 1; i < outline.length; j = i, i += 1) {
+    const [ax, az] = outline[i];
+    const [ex, ez] = [outline[j][0] - ax, outline[j][1] - az];
+    const k = Math.min(1, Math.max(0, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1)));
+    least = Math.min(least, Math.hypot(ax + ex * k - x, az + ez * k - z));
+  }
+  return least;
+};
+
 /** Turns a part's own x, z into the museum's. */
 export const placed = ({ pos, rotY }: Place) => {
   const [c, s] = [Math.cos(rotY), Math.sin(rotY)];
@@ -37,6 +49,7 @@ export class Ground {
   private z0: number;
   private w: number;
   private h: number;
+  private room: Float32Array;
   private open: Uint8Array;
   private cost: Float32Array;
 
@@ -50,28 +63,25 @@ export class Ground {
         box: [0, 1].flatMap((k) => [Math.min(...outline.map((p) => p[k])), Math.max(...outline.map((p) => p[k]))]),
       };
     });
-    this.x0 = Math.min(...this.areas.map((a) => a.box[0]));
-    this.z0 = Math.min(...this.areas.map((a) => a.box[2]));
-    this.w = Math.ceil((Math.max(...this.areas.map((a) => a.box[1])) - this.x0) / CELL) + 1;
-    this.h = Math.ceil((Math.max(...this.areas.map((a) => a.box[3])) - this.z0) / CELL) + 1;
-    this.open = new Uint8Array(this.w * this.h);
-    for (const area of this.areas) {
-      const [ax, bx, az, bz] = area.box;
-      for (let j = Math.floor((az - this.z0) / CELL); j <= (bz - this.z0) / CELL; j += 1) {
-        for (let i = Math.floor((ax - this.x0) / CELL); i <= (bx - this.x0) / CELL; i += 1) {
-          if (inside(area.outline, this.x0 + i * CELL, this.z0 + j * CELL)) this.open[j * this.w + i] = 1;
-        }
-      }
+    this.x0 = Math.min(...this.areas.map((a) => a.box[0])) - MARGIN;
+    this.z0 = Math.min(...this.areas.map((a) => a.box[2])) - MARGIN;
+    this.w = Math.ceil((Math.max(...this.areas.map((a) => a.box[1])) + MARGIN - this.x0) / CELL) + 1;
+    this.h = Math.ceil((Math.max(...this.areas.map((a) => a.box[3])) + MARGIN - this.z0) / CELL) + 1;
+    // How far each spot is from the nearest wall, below zero outside.
+    this.room = new Float32Array(this.w * this.h).fill(-MARGIN);
+    for (const { outline, box: [ax, bx, az, bz] } of this.areas) {
+      this.cells(ax - MARGIN, bx + MARGIN, az - MARGIN, bz + MARGIN, (at, x, z) => {
+        const edge = toEdge(outline, x, z);
+        this.room[at] = Math.max(this.room[at], inside(outline, x, z) ? edge : -edge);
+      });
     }
-    for (const area of this.areas) {
-      for (const [x, z, r] of area.obstacles) {
-        for (let j = Math.ceil((z - r - this.z0) / CELL); j <= (z + r - this.z0) / CELL; j += 1) {
-          for (let i = Math.ceil((x - r - this.x0) / CELL); i <= (x + r - this.x0) / CELL; i += 1) {
-            if (Math.hypot(this.x0 + i * CELL - x, this.z0 + j * CELL - z) < r) this.open[j * this.w + i] = 0;
-          }
-        }
-      }
+    for (const [ox, oz, r] of this.areas.flatMap(({ obstacles }) => obstacles)) {
+      const reach = r + 3;
+      this.cells(ox - reach, ox + reach, oz - reach, oz + reach, (at, x, z) => {
+        this.room[at] = Math.min(this.room[at], Math.hypot(x - ox, z - oz) - r);
+      });
     }
+    this.open = Uint8Array.from(this.room, (room) => Number(room >= 0));
     // Paths keep off the walls where there is room: cells next to one cost more.
     this.cost = new Float32Array(this.open.length).fill(1);
     for (let j = 2; j < this.h - 2; j += 1) {
@@ -89,6 +99,50 @@ export class Ground {
 
   /** Which part a point is in, or -1. The first one wins where two overlap. */
   part(x: number, z: number) { return this.areas.findIndex((area) => inside(area.outline, x, z)); }
+
+  private cells(ax: number, bx: number, az: number, bz: number, visit: (at: number, x: number, z: number) => void) {
+    const range = (low: number, high: number, count: number) =>
+      [Math.max(0, Math.floor(low / CELL)), Math.min(count - 1, Math.ceil(high / CELL))];
+    const [i0, i1] = range(ax - this.x0, bx - this.x0, this.w);
+    const [j0, j1] = range(az - this.z0, bz - this.z0, this.h);
+    for (let j = j0; j <= j1; j += 1) {
+      for (let i = i0; i <= i1; i += 1) visit(j * this.w + i, this.x0 + i * CELL, this.z0 + j * CELL);
+    }
+  }
+
+  /** Metres to the nearest wall or table, below zero beyond it. */
+  clearance(x: number, z: number) {
+    const [u, v] = [(x - this.x0) / CELL, (z - this.z0) / CELL];
+    const [i, j] = [Math.floor(u), Math.floor(v)];
+    if (i < 0 || j < 0 || i >= this.w - 1 || j >= this.h - 1) return -MARGIN;
+    const [s, t] = [u - i, v - j];
+    const at = j * this.w + i;
+    const { room, w } = this;
+    return (room[at] * (1 - s) + room[at + 1] * s) * (1 - t) + (room[at + w] * (1 - s) + room[at + w + 1] * s) * t;
+  }
+
+  /** Where a step of dx, dz ends: along a wall it slides instead of stopping. */
+  slide([x, z]: Point, dx: number, dz: number): Point {
+    const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / (CELL / 2)));
+    let at: Point = [x, z];
+    for (let k = 0; k < steps; k += 1) {
+      const next: Point = [at[0] + dx / steps, at[1] + dz / steps];
+      for (let push = 0; push < 4; push += 1) {
+        const short = -this.clearance(...next);
+        if (short <= 0) break;
+        const [px, pz] = [
+          this.clearance(next[0] + CELL / 2, next[1]) - this.clearance(next[0] - CELL / 2, next[1]),
+          this.clearance(next[0], next[1] + CELL / 2) - this.clearance(next[0], next[1] - CELL / 2),
+        ];
+        const slope = Math.hypot(px, pz) || 1;
+        next[0] += (px / slope) * short * 1.02;
+        next[1] += (pz / slope) * short * 1.02;
+      }
+      if (this.clearance(...next) < -0.03 && this.clearance(...next) <= this.clearance(...at)) return at;
+      at = next;
+    }
+    return at;
+  }
 
   private cell(x: number, z: number) { return Math.round((z - this.z0) / CELL) * this.w + Math.round((x - this.x0) / CELL); }
 

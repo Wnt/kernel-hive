@@ -8,7 +8,7 @@ import {
 } from 'three';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { fetchPacked, type TextureShelf } from './files';
+import { fetchPacked, posterOf, type TextureShelf } from './files';
 import { gainOf, type HallMachine, type Lamp, type Place } from './place';
 
 const DESK = 0.72;
@@ -91,8 +91,12 @@ export class ExactModels {
       if (!machine.hq) return;
       const [far, screen] = await Promise.all([
         fetchWhole(machine, 'far'),
-        this.shelf.get(`/posters/${machine.id}/desktop.webp`, { repeat: false }),
-      ]);
+        this.shelf.get(posterOf(machine.id), { repeat: false }),
+      ]).catch((error: unknown) => {
+        console.warn('[museum]', error); // one missing model leaves the others standing
+        return [];
+      });
+      if (!far || !screen) return;
       if (this.closed) { disposeTree(far); return; }
       const stand = new Group();
       stand.position.y = DESK;
@@ -136,9 +140,14 @@ export class ExactModels {
     if (exact.near instanceof Object) this.dress(exact, exact.near);
   }
 
+  /** Lights a place's machines now, before anybody sees them. */
+  light(place: Place) {
+    for (const exact of this.all) if (exact.place === place && !exact.light) this.catchLight(exact);
+  }
+
   /** One light picture a frame at most, so that nothing stutters. */
   update(eye: Vector3) {
-    const dark = this.all.find((exact) => !exact.light);
+    const dark = this.all.find((exact) => !exact.light && exact.place.group.parent);
     if (dark) { this.catchLight(dark); this.changed(); }
     const nearest = this.all.map((exact) => ({ exact, distance: eye.distanceTo(exact.at) }))
       .filter(({ distance }) => distance < NEAR)

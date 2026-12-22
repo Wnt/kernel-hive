@@ -84,10 +84,16 @@ function factRows(vm: EnrichedVM): Array<[string, string]> {
 export default function ExhibitPoster({
   osId,
   vm,
+  machine,
+  onUse,
   onClose,
 }: {
   osId: string;
   vm: EnrichedVM;
+  /** The computer the exhibit stands on in the 3D museum. */
+  machine?: string;
+  /** Opens the station itself; left out where one is already at it. */
+  onUse?: () => void;
   onClose: () => void;
 }) {
   const poster = usePosterDoc(osId);
@@ -213,10 +219,11 @@ export default function ExhibitPoster({
           <p className="exhibit-poster-kicker">Operating Systems Gallery · Exhibit notes</p>
           <h1 id={titleId}>{poster.title}</h1>
           <p className="exhibit-poster-subtitle">{poster.subtitle}</p>
+          {onUse && <button type="button" className="exhibit-poster-use" onClick={onUse}>Use this machine</button>}
         </header>
 
         <dl className="exhibit-poster-facts" aria-label="Exhibit facts">
-          {factRows(vm).map(([label, value]) => (
+          {[...(machine ? [['Machine', machine]] : []), ...factRows(vm)].map(([label, value]) => (
             <div key={label}>
               <dt>{label}</dt>
               <dd>{value}</dd>

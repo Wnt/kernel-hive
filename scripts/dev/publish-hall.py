@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pack, publish and check the 3D museum's models and baked light.
 
-    scripts/dev/publish-hall.py pack <folder>    from blender/halls/walk/assemble.py
+    scripts/dev/publish-hall.py pack <folder>    from blender/halls/assemble.py
     scripts/dev/publish-hall.py push             to the server, with a copy in the media archive
     scripts/dev/publish-hall.py check            is the committed release on the server, whole?
 
@@ -31,7 +31,6 @@ RELEASE = REPO / "spa/src/museum/hall/release.json"
 BUILD = REPO / "build/hall"
 WEBROOT = "/data/vms/streamhost/serve/webroot/hall"
 SQUEEZE = (".bin", ".glb")  # half the size; the page unpacks them itself
-SKIP = (".js", ".html", ".screen.webp")  # the trial page's own; the gallery shows its posters
 
 
 def digest(data):
@@ -43,7 +42,7 @@ def pack(folder):
     shutil.rmtree(ready, ignore_errors=True)
     files = {}
     for source in sorted(folder.rglob("*")):
-        if source.is_dir() or source.name.endswith(SKIP):
+        if source.is_dir():
             continue
         name, data = source.relative_to(folder).as_posix(), source.read_bytes()
         if source.suffix in SQUEEZE:

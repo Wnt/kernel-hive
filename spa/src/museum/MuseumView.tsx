@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMuseum } from '../state/store';
-import { Hall, loadTour, type Stop, type Tour } from './hall/engine';
+import ExhibitPoster from '../ui/ExhibitPoster';
+import { Hall, loadTour, type Stop, type Thing, type Tour } from './hall/engine';
 import { HallMissing } from './hall/files';
 import { watchStation } from './hall/liveStream';
 import { beginHallEpisode, endHallEpisode, noteHallApproach, noteHallOpen } from './hallEngagement';
-import { listenToHall } from './input';
+import { listenToHall, type Asked, type Controls } from './input';
+import RoomList from './RoomList';
+import ThumbStick from './ThumbStick';
 import VisitPanel from './VisitPanel';
 import './museum.css';
 
@@ -17,6 +20,11 @@ import './museum.css';
 //  from /hall/<version>/ (hall/files.ts). hall/engine.ts draws them and walks
 //  the visitor. This component ties that to the lineup, the address bar, the
 //  words on the page and the station whose picture runs on its own screen.
+//
+//  One is either on the guided TOUR, from stop to stop with the mouse free, or
+//  FREE to walk about as in a first-person game, with the mouse captured
+//  (input.ts). Something to read lets go of the mouse, and closing it takes
+//  hold again.
 // ============================================================================
 
 /** The visitor stands still this long before a station's stream is opened. */
@@ -44,7 +52,7 @@ export default function MuseumView() {
   }, [listed]);
   if (error) return <Closed error={error} />;
   if (!tour) return <div className="grid-empty">Opening the museum…</div>;
-  return <Visit tour={tour} listed={listed} onError={setError} />;
+  return <Visit tour={tour} onError={setError} />;
 }
 
 function Closed({ error }: { error: unknown }) {
@@ -60,9 +68,12 @@ function Closed({ error }: { error: unknown }) {
   );
 }
 
-function Visit({ tour, listed, onError }: {
+/** The computer a station's system runs on here, as its exact model says. */
+const hardwareOf = (tour: Tour, station: string) =>
+  tour.parts.flatMap(({ machines }) => machines).find(({ id }) => id === station)?.machine;
+
+function Visit({ tour, onError }: {
   tour: Tour;
-  listed: ReadonlySet<string>;
   onError: (error: unknown) => void;
 }) {
   const lineup = useMuseum((state) => state.listedVms);
@@ -71,10 +82,19 @@ function Visit({ tour, listed, onError }: {
   const { stops } = tour;
   const canvas = useRef<HTMLCanvasElement>(null);
   const hall = useRef<Hall | null>(null);
+  const controls = useRef<Controls | null>(null);
   const [open, setOpen] = useState(false);
   const [state, setState] = useState({ part: 0, arrived: false, waiting: false });
-  // Strolling about, the visitor is at no stop until the tour is picked up again.
-  const [strolling, setStrolling] = useState(false);
+  const [free, setFree] = useState(false);
+  const [mouse, setMouse] = useState<'held' | 'free' | 'refused'>('free');
+  const [thing, setThing] = useState<Thing | null>(null);
+  /** The station whose card is open to read. */
+  const [reading, setReading] = useState<string | null>(null);
+  /** The room whose list of machines is open. */
+  const [listed, setListed] = useState<number | null>(null);
+  const [planOpen, setPlanOpen] = useState(() => window.innerWidth >= 1000);
+  // The mouse was captured when something was opened, so closing it takes it back.
+  const resume = useRef(false);
 
   // The address bar is the source of truth, so reload and Back land on the spot.
   const wanted = params.get('at') ?? ENTRANCE;
@@ -83,16 +103,22 @@ function Visit({ tour, listed, onError }: {
   const first = useRef(stop);
 
   useEffect(() => {
-    const made = new Hall(canvas.current!, tour, listed, { onMove: setState, onError: (error) => console.warn('[museum]', error) });
+    const labels = new Map(lineup.map((vm) => [vm.id, {
+      name: vm.displayName, year: vm.era_year ?? vm.year, blurb: vm.blurb, machine: hardwareOf(tour, vm.id),
+    }]));
+    const made = new Hall(canvas.current!, tour, labels, {
+      onMove: setState, onThing: setThing, onError: (error) => console.warn('[museum]', error),
+    });
     hall.current = made;
-    if (import.meta.env.DEV) Object.assign(window, { __museumHall: made });
+    // The same handle check.mjs takes the tour with.
+    if (import.meta.env.DEV || import.meta.env.VITE_HALL_BASE) Object.assign(window, { __museumHall: made });
     made.open(first.current).then(() => setOpen(true), onError);
     return () => {
       hall.current = null;
       setOpen(false);
       made.dispose();
     };
-  }, [listed, onError, tour]);
+  }, [lineup, onError, tour]);
 
   const walked = useRef(first.current);
   useEffect(() => {
@@ -101,9 +127,18 @@ function Visit({ tour, listed, onError }: {
     hall.current?.go(stop);
   }, [open, stop]);
 
+  const letGo = useCallback(() => {
+    if (controls.current?.release()) resume.current = true;
+  }, []);
+  const toTour = useCallback(() => {
+    resume.current = false;
+    controls.current?.release();
+    setFree(false);
+    if (hall.current) hall.current.free = false;
+  }, []);
   const go = useCallback((next: Stop) => {
-    setStrolling(false);
-    // Coming back from a stroll the address may not change at all.
+    toTour();
+    // Coming back from a walk of one's own the address may not change at all.
     if (walked.current === next) hall.current?.go(next);
     setParams((current) => {
       const updated = new URLSearchParams(current);
@@ -111,65 +146,154 @@ function Visit({ tour, listed, onError }: {
       else updated.set('at', next.key);
       return updated;
     }, { replace: true });
-  }, [setParams]);
+  }, [setParams, toTour]);
   const step = useCallback((by: 1 | -1) => {
     go(stops[(stops.indexOf(stop) + by + stops.length) % stops.length]);
   }, [go, stop, stops]);
+  const wander = useCallback(() => {
+    setFree(true);
+    if (hall.current) {
+      hall.current.free = true;
+      hall.current.pointer = null;
+    }
+  }, []);
+  const read = useCallback((station: string) => { letGo(); setReading(station); }, [letGo]);
+  const showList = useCallback((part: number) => { letGo(); setListed(part); }, [letGo]);
+  const close = useCallback(() => {
+    setReading(null);
+    setListed(null);
+    if (resume.current) controls.current?.capture();
+    resume.current = false;
+  }, []);
   const enter = useCallback((station: string) => {
     // Before the navigate: it unmounts the museum, and the episode has to know
     // the machine was opened before it settles its counts.
     noteHallOpen(station);
+    // Coming back, one stands at the machine one used.
+    const at = stops.find((one) => one.station === station && one.part) ?? stops.find((one) => one.station === station);
+    if (at && at.station !== stop.station) navigate(`?at=${at.key}`, { replace: true });
     navigate(`/os/${station}`, { state: { fromMuseum: true } });
-  }, [navigate]);
+  }, [navigate, stop, stops]);
 
-  const here = !strolling && state.arrived ? stop : null;
+  const here = !free && state.arrived ? stop : null;
+  const seen = free && thing && thing.kind !== 'board' ? thing : null;
+  const station = open ? seen?.station ?? here?.station ?? null : null;
+  const part = seen?.part ?? here?.part ?? 0;
+
+  const page: Asked = {
+    free,
+    reading: reading !== null,
+    station,
+    step,
+    home: () => go(stops[0]),
+    wander,
+    open: (chosen) => {
+      if (chosen.kind === 'board') { showList(chosen.part); return; }
+      if (free || chosen.kind === 'card') { read(chosen.station); return; }
+      // On the tour the first click walks to a machine, and a click on the one in front uses it.
+      const target = stops.find((one) => one.part === chosen.part && one.station === chosen.station);
+      if (target && target === here) enter(chosen.station);
+      else if (target) go(target);
+    },
+    read,
+    enter,
+    list: () => { if (listed === null) showList(state.part); else close(); },
+    plan: () => setPlanOpen((shown) => !shown),
+    escape: () => {
+      if (listed !== null) close();
+      else if (free && hall.current) go(hall.current.nearestStop());
+    },
+    onCapture: setMouse,
+  };
+  const latest = useRef(page);
+  useEffect(() => { latest.current = page; });
   useEffect(() => {
     if (!open || !canvas.current || !hall.current) return undefined;
-    return listenToHall(canvas.current, hall.current, {
-      step,
-      home: () => go(stops[0]),
-      enter: () => { if (here?.station) enter(here.station); },
-      // First click walks to a machine; a click on the one in front opens it.
-      choose: (chosen) => {
-        if (chosen === here && chosen.station) enter(chosen.station);
-        else go(chosen);
-      },
-      stroll: () => setStrolling(true),
-    });
-  }, [enter, go, here, open, step, stops]);
+    const made = listenToHall(canvas.current, hall.current, () => latest.current);
+    controls.current = made;
+    return () => {
+      controls.current = null;
+      made.stop();
+    };
+  }, [open]);
 
-  const station = open && here ? here.station : null;
   const vm = lineup.find(({ id }) => id === station);
-  const part = here?.part ?? 0;
   useEffect(() => {
     if (!vm) return undefined;
-    let stop = () => {};
+    let end = () => {};
     const timer = window.setTimeout(() => {
       noteHallApproach(vm.id);
-      stop = watchStation(vm, {
+      end = watchStation(vm, {
         onPicture: (picture) => hall.current?.show(part, vm.id, picture),
         onFrame: () => hall.current?.redraw(),
       });
     }, DWELL_MS);
     return () => {
       window.clearTimeout(timer);
-      stop();
+      end();
     };
   }, [part, vm]);
 
+  const readVm = lineup.find(({ id }) => id === reading);
   return (
-    <div className="museum">
-      <canvas ref={canvas} aria-label="3D view of the museum" />
+    <div className={`museum${free ? ' is-free' : ''}${free && mouse === 'held' ? ' is-held' : ''}`}>
+      <canvas ref={canvas} aria-label="3D view of the museum" style={{ cursor: thing ? 'pointer' : undefined }} />
       {!open && <div className="museum-loading grid-empty">Opening the museum…</div>}
       <VisitPanel
         tour={tour}
-        stop={strolling ? null : stop}
-        part={strolling ? state.part : stop.part}
+        stop={free ? null : stop}
+        part={free ? state.part : stop.part}
         waiting={state.waiting}
-        onGo={go}
+        mouse={mouse}
+        thing={thing}
+        listed={listed}
+        planOpen={planOpen}
+        onPlan={page.plan}
+        onGo={(next) => {
+          if (listed !== null) setListed(next.station ? listed : next.part);
+          go(next);
+        }}
+        onRoom={(next) => {
+          setListed(next.part);
+          go(next);
+        }}
         onStep={step}
-        onEnter={enter}
+        onRead={read}
+        onUse={enter}
+        onList={showList}
+        onFree={() => {
+          wander();
+          controls.current?.capture();
+        }}
+        onTour={() => { if (hall.current) go(hall.current.nearestStop()); }}
       />
+      {listed !== null && (
+        <RoomList
+          tour={tour}
+          part={listed}
+          here={station}
+          onGo={(next) => {
+            // On a small screen the list would hide the machine one chose.
+            if (window.innerWidth < 760) setListed(null);
+            go(next);
+          }}
+          onClose={close}
+        />
+      )}
+      {free && <ThumbStick onPush={(push) => {
+        Object.assign(hall.current!.visitor.push, push);
+        hall.current!.redraw();
+      }}
+      />}
+      {readVm && (
+        <ExhibitPoster
+          osId={readVm.id}
+          vm={readVm}
+          machine={hardwareOf(tour, readVm.id)}
+          onUse={() => enter(readVm.id)}
+          onClose={close}
+        />
+      )}
     </div>
   );
 }

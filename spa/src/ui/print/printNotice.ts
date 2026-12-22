@@ -1,5 +1,5 @@
 // ============================================================================
-//  ui/print/printActivity — "your station is printing": the notice's logic.
+//  ui/print/printNotice — "your station is printing": the notice's logic.
 //  ---------------------------------------------------------------------------
 //  When a station that prints (registry retronet plane `print`) sends a job to
 //  the HP M477 (`hpm477`), the printer's own front end sees it (emulator

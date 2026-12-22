@@ -27,7 +27,7 @@ describe('the museum floor', () => {
   it('walks round the pillar and through the door, never off the floor', () => {
     const path = ground.path([0, 3], [2, -9])!;
     expect(path[0]).toEqual([0, 3]);
-    expect(path.at(-1)).toEqual([2, -9]);
+    expect(path[path.length - 1]).toEqual([2, -9]);
     for (let i = 1; i < path.length; i += 1) {
       for (let k = 0; k <= 10; k += 1) {
         const [x, z] = [0, 1].map((n) => path[i - 1][n] + ((path[i][n] - path[i - 1][n]) * k) / 10);
@@ -35,5 +35,18 @@ describe('the museum floor', () => {
         expect(ground.part(x, z)).toBeGreaterThanOrEqual(0);
       }
     }
+  });
+
+  it('slides along a wall and round the pillar instead of stopping', () => {
+    let at: [number, number] = [-3, 3.5];
+    for (let i = 0; i < 40; i += 1) at = ground.slide(at, 0.1, 0.1);
+    expect(at[0]).toBeGreaterThan(0.9);
+    expect(at[1]).toBeCloseTo(4, 1);
+    at = [0.2, 3];
+    for (let i = 0; i < 120; i += 1) {
+      at = ground.slide(at, 0, -0.05);
+      expect(Math.hypot(...at)).toBeGreaterThan(0.93);
+    }
+    expect(at[1]).toBeLessThan(-1);
   });
 });

@@ -1,4 +1,5 @@
 import { ImageBitmapLoader, LinearFilter, RepeatWrapping, SRGBColorSpace, Texture } from 'three';
+import { publicAssetUrl } from '../../data/publicAssetUrl';
 import { version } from './release.json';
 
 // The hall's models and baked light are too big for git. They are published to
@@ -6,7 +7,11 @@ import { version } from './release.json';
 // release.json names the version this build was made for.
 export class HallMissing extends Error {}
 
-const url = (name: string) => `/hall/${version}/${name}`;
+const base: string = import.meta.env.VITE_HALL_BASE ?? '/hall/';
+// Some hosts know no .gz; hall-preview.sh names the packed files otherwise.
+const packed: string = import.meta.env.VITE_HALL_PACKED ?? '.gz';
+const url = (name: string) => `${base}${version}/${name}`;
+export const posterOf = (station: string) => publicAssetUrl(`/posters/${station}/desktop.webp`);
 
 export async function fetchFile(name: string): Promise<Response> {
   if (!version) throw new HallMissing('no hall release');
@@ -21,7 +26,7 @@ export async function fetchFile(name: string): Promise<Response> {
 
 /** Models and geometry are published gzipped, which halves them. */
 export async function fetchPacked(name: string): Promise<ArrayBuffer> {
-  const { body } = await fetchFile(`${name}.gz`);
+  const { body } = await fetchFile(`${name}${packed}`);
   return new Response(body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
 
@@ -32,7 +37,7 @@ export async function fetchTexture(
   name: string,
   { srgb = true, repeat = true, mipmaps = true } = {},
 ): Promise<Texture> {
-  const made = new Texture(await bitmaps.loadAsync(name.startsWith('/') ? name : url(name)));
+  const made = new Texture(await bitmaps.loadAsync(name.includes('/posters/') ? name : url(name)));
   made.flipY = false; // ImageBitmaps ignore it; uvs are turned instead
   if (srgb) made.colorSpace = SRGBColorSpace;
   if (repeat) made.wrapS = made.wrapT = RepeatWrapping;

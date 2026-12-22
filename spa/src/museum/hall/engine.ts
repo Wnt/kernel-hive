@@ -2,12 +2,15 @@
 // what happened. It knows nothing of React; MuseumView owns one of these.
 import {
   AgXToneMapping, BackSide, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Raycaster, Scene,
-  SphereGeometry, Vector2, WebGLRenderer, type Texture,
+  SphereGeometry, Vector2, WebGLRenderer, type Object3D, type Texture,
 } from 'three';
 import { ExactModels, disposeTree } from './exact';
-import { fetchFile, TextureShelf } from './files';
+import { BOARD_ROOM, boardsOf, printBoard, standBoard, type Board, type StandingBoard } from './board';
+import { fetchFile, posterOf, TextureShelf } from './files';
 import { Ground, placed } from './ground';
-import { buildPlace, gainOf, type HallMachine, type Place, type TourPart } from './place';
+import { Outline } from './outline';
+import { drawBoard, drawCard, fontsReady, type Label } from './paper';
+import { buildPlace, gainOf, printCard, type HallMachine, type Place, type TourPart } from './place';
 import { liveQuad } from './liveQuad';
 import { aim, Visitor, type View } from './visitor';
 
@@ -19,8 +22,15 @@ export interface Stop {
   at: [number, number];
   view: View;
 }
-export interface Tour { parts: TourPart[]; stops: Stop[] }
+export interface Tour { parts: TourPart[]; stops: Stop[]; boards: Board[] }
+/** What one can open: a machine, the card beside it, or the board at a room's entrance. */
+export type Thing = { kind: 'machine' | 'card'; part: number; station: string } | { kind: 'board'; part: number };
 
+const CRIMSON = '#94131a';
+/** Metres from which a visitor on their own can open a thing. */
+const REACH = { machine: 3.4, card: 3.4, board: 6 };
+/** The words cover the foot of the picture, so its middle sits a little higher. */
+const LIFT = 0.045;
 const FOV = { machine: 44, room: 64 };
 
 export async function loadTour(listed: ReadonlySet<string>): Promise<Tour> {
@@ -42,12 +52,17 @@ export async function loadTour(listed: ReadonlySet<string>): Promise<Tour> {
       }];
     });
   });
-  return { parts, stops };
+  const boards = boardsOf(parts);
+  // One walks round a board as round a table.
+  if (parts[0]) parts[0].walk.obstacles.push(...boards.map(({ at }): [number, number, number] => [...at, BOARD_ROOM]));
+  return { parts, stops, boards };
 }
 
 interface Events {
   /** Something in view changed that the page shows in words. */
   onMove: (state: { part: number; arrived: boolean; waiting: boolean }) => void;
+  /** What the visitor is looking at or pointing to, or null. */
+  onThing: (thing: Thing | null) => void;
   onError: (error: unknown) => void;
 }
 
@@ -69,12 +84,22 @@ export class Hall {
   private before = performance.now();
   private said = '';
   private closed = false;
+  /** Walking on one's own instead of following the tour. */
+  free = false;
+  /** Where the mouse is on the page while it is not captured. */
+  pointer: [number, number] | null = null;
+  private thing: Thing | null = null;
+  private lookedAt = 0;
+  private lift = LIFT;
+  private outline = new Outline();
+  private boards: StandingBoard[] = [];
+  private printedPart = -1;
   private live: { machine: HallMachine; quad: Mesh | null } | null = null;
 
   constructor(
     private canvas: HTMLCanvasElement,
-    private tour: Tour,
-    private listed: ReadonlySet<string>,
+    readonly tour: Tour,
+    private labels: ReadonlyMap<string, Label>,
     private events: Events,
   ) {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -106,6 +131,9 @@ export class Hall {
     await this.fetchPart(0);
     if (stop.part) await this.fetchPart(stop.part);
     if (this.closed) return;
+    this.scene.updateMatrixWorld(true);
+    const place = this.places[stop.part];
+    if (place) this.exact.light(place);
     this.visitor.stand(stop.at, stop.view);
     this.renderer.setAnimationLoop((now) => this.frame(now));
     // On a phone a room comes when one heads for it; elsewhere all come in time.
@@ -116,20 +144,52 @@ export class Hall {
   }
 
   private fetchPart(index: number) {
-    this.coming[index] ??= buildPlace(this.tour.parts[index], this.shelf).then((place) => {
+    this.coming[index] ??= buildPlace(this.tour.parts[index], this.shelf).then(async (place) => {
+      for (const machine of place.machines) machine.holder.visible = this.labels.has(machine.id);
+      // The room opens with its machines in it, not with their shadows only.
+      if (!this.closed) await this.exact.add(place);
       if (this.closed) { disposeTree(place.group); return; }
-      for (const machine of place.machines) machine.holder.visible = this.listed.has(machine.id);
       this.scene.add(place.group);
       this.places[index] = place;
       const veil = this.veils[index];
       if (veil) this.scene.remove(veil);
+      if (!index) this.standBoards(place);
       this.redraw();
-      this.exact.add(place).then(() => this.redraw(), (error: unknown) => console.warn('[museum]', error));
     }).catch((error: unknown) => {
       this.coming[index] = null;
       throw error;
     });
     return this.coming[index]!;
+  }
+
+  private standBoards(hall: Place) {
+    this.boards = this.tour.boards.map((board) => standBoard(board, gainOf(hall.spec)));
+    this.scene.add(...this.boards.map(({ group }) => group));
+    void fontsReady().then(() => {
+      if (this.closed) return;
+      for (const board of this.boards) {
+        const { label, color, machines } = this.tour.parts[board.part];
+        const labels = machines.flatMap(({ id }) => this.labels.get(id) ?? [])
+          .sort((a, b) => Number(a.year) - Number(b.year));
+        printBoard(board, drawBoard(label, color ?? CRIMSON, labels));
+      }
+      this.redraw();
+    });
+  }
+
+  /** Prints the cards of the part one is in, one at a time, and lets go of the last part's. */
+  private async printCards(part: number, place: Place) {
+    const { color } = this.tour.parts[part];
+    await fontsReady();
+    for (const { id, card } of place.machines) {
+      const label = this.labels.get(id);
+      if (!card || !label) continue;
+      const picture = await this.shelf.get(posterOf(id), { repeat: false }).catch(() => null);
+      if (this.closed || this.printedPart !== part) return;
+      printCard(card, drawCard(label, color ?? CRIMSON, (picture?.image ?? null) as CanvasImageSource | null));
+      this.redraw();
+      await new Promise(requestAnimationFrame);
+    }
   }
 
   redraw() { this.dirty = true; }
@@ -147,7 +207,26 @@ export class Hall {
     this.redraw();
   }
 
-  machine(part: number, station: string): HallMachine | null {
+  /** The way a captured mouse turns the head: as far for a small movement as in any game. */
+  aim(dx: number, dy: number, scale = 0.0022) {
+    const zoom = this.visitor.fov / 68;
+    this.visitor.look(-dx * scale * zoom, -dy * scale * zoom);
+    this.redraw();
+  }
+
+  walkTo(spot: [number, number]) {
+    if (this.visitor.walk(spot)) this.redraw();
+  }
+
+  /** The stop nearest to where the visitor is, in the same part. */
+  nearestStop(): Stop {
+    const [x, z] = this.visitor.at;
+    const part = Math.max(0, this.ground.part(x, z));
+    const far = ({ at }: Stop) => Math.hypot(at[0] - x, at[1] - z);
+    return this.tour.stops.filter((stop) => stop.part === part).reduce((a, b) => (far(b) < far(a) ? b : a));
+  }
+
+  private machine(part: number, station: string): HallMachine | null {
     return this.places[part]?.machines.find(({ id }) => id === station) ?? null;
   }
 
@@ -172,26 +251,73 @@ export class Hall {
     this.redraw();
   }
 
-  /** The stop of the machine under a point of the canvas, a spot on the floor, or neither. */
-  pick(clientX: number, clientY: number, machinesOnly = false): { stop?: Stop; floor?: [number, number] } {
+  /** The ray through a point of the page, or through the middle of the picture. */
+  private castFrom(at: [number, number] | null) {
     const box = this.canvas.getBoundingClientRect();
-    this.ray.setFromCamera(new Vector2(
-      ((clientX - box.left) / box.width) * 2 - 1, 1 - ((clientY - box.top) / box.height) * 2,
-    ), this.camera);
-    const shown = this.places.flatMap((place, part) => (place?.group.visible ? [{ place, part }] : []));
-    const machines = shown.flatMap(({ place, part }) =>
-      place.machines.filter(({ holder }) => holder.visible).map((machine) => ({ machine, part })));
-    const [found] = this.ray.intersectObjects(machines.map(({ machine }) => machine.target), false);
-    if (machinesOnly && !found) return {};
-    const [wall] = this.ray.intersectObjects(shown.flatMap(({ place }) => place.walls), false);
-    if (found && !(wall && wall.distance < found.distance - 0.35)) {
-      const { machine, part } = machines.find((one) => one.machine.target === found.object)!;
-      return { stop: this.tour.stops.find((stop) => stop.part === part && stop.station === machine.id) };
+    this.ray.setFromCamera(at ? new Vector2(
+      ((at[0] - box.left) / box.width) * 2 - 1, 1 - ((at[1] - box.top) / box.height) * 2,
+    ) : new Vector2(), this.camera);
+  }
+
+  private wallAhead() {
+    const walls = this.places.flatMap((place) => (place?.group.visible ? place.walls : []));
+    return this.ray.intersectObjects(walls, false)[0] as ReturnType<Raycaster['intersectObject']>[0] | undefined;
+  }
+
+  /** What is there to open under a point of the page, or in the middle of the picture. */
+  thingAt(at: [number, number] | null): Thing | null {
+    this.castFrom(at);
+    const here = this.ground.part(...this.visitor.at);
+    const targets = new Map<Object3D, Thing>();
+    this.places.forEach((place, part) => {
+      // On one's own one opens what is within reach; on the tour, whatever is in sight.
+      if (!place?.group.visible || (this.free && part !== here)) return;
+      for (const { holder, target, card, id } of place.machines) {
+        if (!holder.visible) continue;
+        targets.set(target, { kind: 'machine', part, station: id });
+        if (card) targets.set(card.target, { kind: 'card', part, station: id });
+      }
+    });
+    for (const { group, target, part } of this.boards) if (group.visible) targets.set(target, { kind: 'board', part });
+    const hits = this.ray.intersectObjects([...targets.keys()], false)
+      .map(({ object, distance }) => ({ thing: targets.get(object)!, distance }))
+      .filter(({ thing, distance }) => !this.free || distance < REACH[thing.kind]);
+    if (!hits.length) return null;
+    // A card stands within its machine's box, so it goes first.
+    const [first] = hits;
+    const found = hits.find(({ thing, distance }) => thing.kind === 'card' && distance < first.distance + 1) ?? first;
+    if (!this.free) {
+      const wall = this.wallAhead();
+      if (wall && wall.distance < found.distance - 0.35) return null;
     }
-    if (wall && wall.point.y < 0.3 && this.ground.near(wall.point.x, wall.point.z, 0.6) >= 0) {
-      return { floor: [wall.point.x, wall.point.z] };
-    }
-    return {};
+    return found.thing;
+  }
+
+  /** The spot on the floor under a point of the page. */
+  floorAt(at: [number, number]): [number, number] | null {
+    this.castFrom(at);
+    const wall = this.wallAhead();
+    return wall && wall.point.y < 0.3 && this.ground.near(wall.point.x, wall.point.z, 0.6) >= 0
+      ? [wall.point.x, wall.point.z] : null;
+  }
+
+  private look(now: number) {
+    this.lookedAt = now;
+    const thing = this.free || this.pointer ? this.thingAt(this.pointer) : null;
+    if (JSON.stringify(thing) === JSON.stringify(this.thing)) return;
+    this.thing = thing;
+    this.outline.set(this.shapesOf(thing));
+    this.events.onThing(thing);
+    this.redraw();
+  }
+
+  private shapesOf(thing: Thing | null): Object3D[] {
+    if (!thing) return [];
+    if (thing.kind === 'board') return this.boards.filter(({ part }) => part === thing.part).map(({ target }) => target);
+    const machine = this.machine(thing.part, thing.station);
+    if (!machine) return [];
+    if (thing.kind === 'card') return machine.card ? [machine.card.mesh] : [];
+    return machine.holder.children.filter((part) => part !== machine.card?.mesh);
   }
 
   private resize() {
@@ -200,8 +326,7 @@ export class Hall {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
-    // The card covers the foot of the picture, so its middle sits a little higher.
-    this.camera.setViewOffset(w, h, 0, Math.round(h * 0.045), w, h);
+    this.camera.setViewOffset(w, h, 0, h * this.lift, w, h);
     this.redraw();
   }
 
@@ -215,9 +340,25 @@ export class Hall {
     };
     const moving = visitor.update(dt, loaded);
     const part = Math.max(0, ground.part(...visitor.at));
-    const state = { part, arrived: !visitor.trip && visitor.keys.size === 0, waiting: visitor.trip !== null && !moving };
+    const state = { part, arrived: !visitor.moving, waiting: visitor.moving && !moving };
     const words = JSON.stringify(state);
     if (words !== this.said) { this.said = words; this.events.onMove(state); }
+    const lift = this.free ? 0 : LIFT;
+    if (this.lift !== lift) {
+      this.lift += (lift - this.lift) * Math.min(1, dt * 6);
+      if (Math.abs(this.lift - lift) < 1e-4) this.lift = lift;
+      this.resize();
+    }
+    if (now - this.lookedAt > 60) this.look(now);
+    if (part !== this.printedPart && places[part]) {
+      places[this.printedPart]?.machines.forEach(({ card }) => {
+        if (!card) return;
+        (card.face.uniforms.map.value as Texture).dispose();
+        printCard(card, null);
+      });
+      this.printedPart = part;
+      void this.printCards(part, places[part]!);
+    }
     if (!moving && !this.dirty) return;
     this.dirty = moving;
     visitor.place(this.camera);
@@ -234,7 +375,10 @@ export class Hall {
       if (Math.hypot(x - visitor.at[0], z - visitor.at[1]) < 13) this.fetchPart(i).catch(this.events.onError);
     });
     this.exact.update(this.camera.position);
+    for (const { group } of this.boards) group.visible = part === 0;
+    this.renderer.setClearColor(0x000000, 1);
     this.renderer.render(this.scene, this.camera);
+    this.outline.draw(this.renderer, this.scene, this.camera);
   }
 
   dispose() {
@@ -242,6 +386,7 @@ export class Hall {
     this.renderer.setAnimationLoop(null);
     this.resizing.disconnect();
     this.exact.dispose();
+    this.outline.dispose();
     disposeTree(this.scene);
     this.shelf.dispose();
     this.renderer.dispose();
