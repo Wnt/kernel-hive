@@ -165,6 +165,27 @@ def ao_unwrap(ob, margin=0.004, planar=()):
                 lay[li].uv.y *= 0.34
 
 
+def _hide_prints():
+    """See-through prints would shade the surface under their own ink; returns an undo."""
+    saved = []
+    for m in bpy.data.materials:
+        if m.use_nodes and m.blend_method == "BLEND":
+            p = m.node_tree.nodes["Principled BSDF"].inputs["Alpha"]
+            src = [ln.from_socket for ln in p.links]
+            for ln in list(p.links):
+                m.node_tree.links.remove(ln)
+            saved.append((m, p, src, p.default_value))
+            p.default_value = 0.0
+
+    def undo():
+        for m, p, src, v in saved:
+            p.default_value = v
+            for sock in src:
+                m.node_tree.links.new(sock, p)
+
+    return undo
+
+
 def _bake_target(ob, img):
     """Point every material of `ob` at `img` for baking; returns an undo."""
     added = []
@@ -197,12 +218,14 @@ def bake_ao(ob, path, size=(1024, 1024), samples=40, distance=90.0):
     ob.data.uv_layers.active = ob.data.uv_layers["ao"]
     img = bpy.data.images.new(ob.name + "_ao", *size)
     img.colorspace_settings.name = "Non-Color"
+    show = _hide_prints()
     undo = _bake_target(ob, img)
     bpy.ops.object.select_all(action="DESELECT")
     ob.select_set(True)
     bpy.context.view_layer.objects.active = ob
     bpy.ops.object.bake(type="AO", margin=6, uv_layer="ao")
     undo()
+    show()
     soften(img, *size)
     img.filepath_raw, img.file_format = path, "PNG"
     img.save()
