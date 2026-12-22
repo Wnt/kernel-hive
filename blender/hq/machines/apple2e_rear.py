@@ -5,7 +5,6 @@ cables through, the others keep their covers. The mouse card's DE-9 in opening 6
 Heights are those of apple2e_case.py; everything looks towards +y.
 """
 
-import commodore
 import geo
 import ports as pt
 from machines.apple2e_case import FLOOR, PANEL

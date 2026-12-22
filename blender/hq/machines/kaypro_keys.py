@@ -10,7 +10,6 @@ import geo
 import keyboard as kb
 import pipeline as pl
 
-from machines import kaypro_art as pr
 
 U = kb.U
 W, D = 457.2, 203.2  # width and depth of the tray

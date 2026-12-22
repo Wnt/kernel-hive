@@ -9,9 +9,7 @@ import math
 
 import geo
 import pipeline as pl
-import ports
 
-from machines import apple_pro_input as pro
 
 MID = 216.0
 FRONT, TOP = 197.0, 188.0  # half depth and half height of the side panels at the handle joints

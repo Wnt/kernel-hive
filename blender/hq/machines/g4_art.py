@@ -6,7 +6,6 @@ import math
 
 import apple_art
 import art
-import ports
 
 from machines import apple_pro_input as pro
 from machines import studio_display17 as sd
@@ -137,7 +136,6 @@ def firewire(s, ink):
     d = art.ImageDraw.Draw(im)
     c, r, w, f = s * 0.42, s * 0.13, max(2, round(s * 0.055)), (*ink, 255)
     d.ellipse((c - r, c + s * 0.06 - r, c + r, c + s * 0.06 + r), outline=f, width=w)
-    e, g = c + r * 0.66, c + s * 0.06 - r * 0.66
     cy = c + s * 0.06
     for ang, marks in ((-45, (0.24, 0.34)), (-135, (0.24, 0.34, 0.44)), (90, (0.24, 0.34, 0.44))):  # each arm is a row of dashes
         ux, uy = math.cos(math.radians(ang)), math.sin(math.radians(ang))
