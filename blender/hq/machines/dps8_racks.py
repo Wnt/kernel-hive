@@ -1,7 +1,7 @@
 """Honeywell DPS 8/70M (Multics), the "freestanding single system module" of the System Manual 58009906: I/O multiplexer, main
 memory unit with system controller, and CPU, three cabinets in a row. Desk frame: origin on the floor in the middle of the row,
-front -Y, millimetres. Sizes: 73.5 in high and about 32.7 in deep as the sister DPS 8/47, all other measures solved from six
-photos (dps8_racks.sources.md); nothing here is a measured figure of the 8/70M itself.
+front -Y, millimetres. A cabinet is 1030 x 826 x 1854 with its two end panels of 33, as the Site Preparation Manual DU34-00 gives for
+CPU68LA, IOM and MMU; the row is 2958. All other measures are solved from six photos, to that height (dps8_racks.sources.md).
 
 The terminal is a machine of its own, `dps8` (see "with" in the .json). A plain desk left of the row carries it. There is no screen.
 
@@ -34,7 +34,7 @@ def art(a):
     return print_art.artwork(a)
 
 
-DESK = (-2350.0, -1000.0, 1200.0, 750.0, 720.0)  # centre x and y, width, depth, height: for the terminal, all ESTIMATE
+DESK = (-2338.0, -1003.0, 1200.0, 750.0, 720.0)  # centre x and y, width, depth, height: for the terminal, all ESTIMATE
 
 
 def desk(m, top="white", legs="frame", plain=False):
@@ -83,13 +83,13 @@ def far_signs(ob, mat, uv):
         upright(x + p0 - 2.5, x + p1 + 2.5, *lay.STRIP, -4, uv[unit + "1"])
         for s in (-1, 1):
             c = x + s * (lay.HALF - 20)
-            for y0, y1 in ((-32 + MID, 2 + MID), (lay.D - 2 + MID, lay.D + 32 + MID)):
-                for z in (125, 1810):
-                    box(c - 14, c + 14, y0, y1, z, z + 20)
-            for y in (84 + MID, lay.D - 84 + MID):
-                c = x + s * 455
-                box(c - 6, c + 6, y - 6, y + 6, 9, 128, False)
-                ring = [(c + 21 * q, y + 21 * r) for q, r in case.unit(6)]
+            for y0, y1 in ((-27 + MID, 2 + MID), (lay.D - 2 + MID, lay.D + 27 + MID)):
+                for z in (124, 1797):
+                    box(c - 9, c + 9, y0, y1, z, z + 20)
+            for y in (lay.PAD[1] + MID, lay.D - lay.PAD[1] + MID):
+                c = x + s * lay.PAD[0]
+                box(c - 6, c + 6, y - 6, y + 6, 9, 127, False)
+                ring = [(c + 18.5 * q, y + 18.5 * r) for q, r in case.unit(6)]
                 for i in range(6):
                     (a, b), (d, e) = ring[i], ring[(i + 1) % 6]
                     quad([(a, b, 0), (d, e, 0), (d, e, 9), (a, b, 9)], black)
@@ -99,8 +99,8 @@ def far_signs(ob, mat, uv):
     upright(x + p0, x + p1, *lay.BLUE, -3, uv["blue"])
     for i in range(1, 6):
         x, w = -1.5 * lay.PITCH + i * lay.HALF, 3.2 if i % 2 else 5.0  # a little over true width, to show from afar
-        upright(x - w, x + w, 135, 1820, -1.5, black)
-        upright(x - w, x + w, 135, 1820, lay.D + 1.5, black, True)
+        upright(x - w, x + w, *lay.DOOR[2:4], -1.5, black)
+        upright(x - w, x + w, *lay.DOOR[2:4], lay.D + 1.5, black, True)
     me = ob.data
     me.from_pydata(verts, [], [list(f) for f in faces])
     layer = me.uv_layers.get("art") or me.uv_layers.new(name="art")
@@ -114,6 +114,7 @@ def far_solids(m):
     k, w = m["white"], 1.5 * lay.PITCH
     f, b, h = lay.TRIM, lay.D - lay.TRIM, lay.H
     e = w + lay.END
+    lo, hi = lay.DOOR[2:4]
     s = case.Sheet(lambda x, y, z: case.Vector((x, y, z)))
 
     def quad(ax, at, u0, u1, v0, v1, o):  # at right angles to axis ax; hidden faces are left out, they would eat the bake
@@ -122,23 +123,24 @@ def far_solids(m):
         s.add([tuple(at if i == ax else p[i - (i > ax)] for i in range(3)) for p in c], out)
 
     for y, t, o in ((0, f, -1), (lay.D, b, 1)):
-        quad(1, y, -w, w, 135, 1820, o)  # doors; gaps of a few pixels come from the bake, faces for them bake badly
-        quad(1, t, -e, e, 1820, h, o)  # trims and the edges of the end panels
-        quad(1, t, -e, e, 88, 135, o)
+        quad(1, y, -w, w, lo, hi, o)  # doors; gaps of a few pixels come from the bake, faces for them bake badly
+        quad(1, t, -e, e, hi, h, o)  # trims and the edges of the end panels
+        quad(1, t, -e, e, lay.FOOT, lo, o)
         for x in (-1, 1):
-            quad(1, t, *sorted((x * w, x * e)), 135, 1820, o)
-        quad(2, 1820, -w, w, *sorted((y, t)), 1)
-        quad(2, 135, -w, w, *sorted((y, t)), -1)
+            quad(1, t, *sorted((x * w, x * e)), lo, hi, o)
+        quad(2, hi, -w, w, *sorted((y, t)), 1)
+        quad(2, lo, -w, w, *sorted((y, t)), -1)
         for x in (-w, w):
-            quad(0, x, *sorted((y, t)), 135, 1820, 1 if x > 0 else -1)
+            quad(0, x, *sorted((y, t)), lo, hi, 1 if x > 0 else -1)
     quad(2, h, -e, e, f, b, 1)
     for x in (-e, e):
-        quad(0, x, f, b, 88, h, 1 if x > 0 else -1)
+        quad(0, x, f, b, lay.FOOT, h, 1 if x > 0 else -1)
     out = [s.build("f", k)]
     for _, x, _, _ in lay.CABINETS:
         for s in (-1, 1):
-            for y in (108, lay.D - 108):
-                out.append(geo.cylinder("f", 38.5, x + s * 395 - 17, x + s * 395 + 17, "x", k, (y + 14, 38.5), 10))
+            for y in (lay.CASTOR[1], lay.D - lay.CASTOR[1]):
+                c = x + s * lay.CASTOR[0]
+                out.append(geo.cylinder("f", 38.5, c - 17, c + 17, "x", k, (y + 14, 38.5), 10))
     return place(out, (0, MID, 0)) + desk({"k": k}, "k", "k", True)
 
 
@@ -165,7 +167,7 @@ def build(a, arts):
             panels[f"panel_{unit}_{face}_{'left' if s < 0 else 'right'}"] = {
                 "of": unit, "parts": obs, "pivot": (x + s * (lay.HALF - 20), y + MID, 900), "axis": (0, 0, 1), "deg": turn, "order": (1 if face == "front" else 3) + (s > 0)}  # fmt: skip
         groups[unit] = fixed
-        bays[unit] = ((x - 430, 215 + MID, 200), (x + 430, 630 + MID, 1750))
+        bays[unit] = ((x - 427, 215 + MID, 200), (x + 427, 636 + MID, 1737))
     for s, unit, n in ((-1, "iom", "left"), (1, "cpu", "right")):
         obs = place(case.end_panel(m, s), (s * lay.PITCH, MID, 0))
         panels[f"panel_end_{n}"] = {"of": unit, "parts": obs, "pivot": (s * 1.5 * lay.PITCH, 0, 900), "move": (s * 250, 0, 0), "order": 5}

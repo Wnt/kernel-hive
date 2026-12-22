@@ -20,7 +20,7 @@ FACE = 62.0  # inner face of the boxes on the doors
 def control_box(m, arts, name, top, w, h):
     """One box on the inside of the left door: its art, switches, buttons, lamps. `h` may exceed the art."""
     p = lay.PANELS[name]()
-    cx = -242.0
+    cx = -240.0
     x0, y0, x1, _ = p["frame"]
     k = w / (x1 - x0)
     out = [geo.box("panelbox", (w + 8, FACE - 4, h + 8), (cx, (FACE + 4) / 2, top - h - 4), m["soft"], 2, 2)]
@@ -52,16 +52,16 @@ def control_box(m, arts, name, top, w, h):
 def door_boxes(m, arts, which):
     """(on the left door, on the right door)"""
     if which == "mmu":
-        left = control_box(m, arts, "syn", 1752, 250, 257) + control_box(m, arts, "scu", 1470, 250, 471)
+        left = control_box(m, arts, "syn", 1740, 248, 255) + control_box(m, arts, "scu", 1460, 248, 467.2)
     else:
-        left = control_box(m, arts, which, 1752, 330, 588.6)
-    return left, [geo.box("doorbox", (330, 42, 350), (246, 24, 1395), m["doorbox"], 2, 2)]
+        left = control_box(m, arts, which, 1740, 328, 585)
+    return left, [geo.box("doorbox", (328, 42, 348), (244, 24, 1385), m["doorbox"], 2, 2)]
 
 
 # front of the power column: lower edge, upper edge, picture
-COLUMN = [(1638, 1790, None), (1484, 1638, "regulator"), (1337, 1484, "regulator"), (1199, 1337, "regulator"), (1052, 1199, None), (955, 1052, "voltage"),
-          (779, 955, "control"), (702, 779, None), (595, 697, "entry"), (461, 595, "breaker")]  # fmt: skip
-RACKS = [(1451, 1790), (1157, 1441), (828, 1135), (538, 814), (206, 516)]
+COLUMN = [(1627, 1778, None), (1474, 1627, "regulator"), (1328, 1474, "regulator"), (1191, 1328, "regulator"), (1045, 1191, None), (948, 1045, "voltage"),
+          (774, 948, "control"), (697, 774, None), (591, 692, "entry"), (458, 591, "breaker")]  # fmt: skip
+RACKS = [(1441, 1778), (1149, 1431), (822, 1127), (534, 808), (205, 512)]
 
 
 def plate(m, arts, name, x0, x1, z0, z1, y, right=(1, 0, 0)):
@@ -75,33 +75,33 @@ def fronts(m, arts, seed, unit):
         out.append(geo.box(n, (x1 - x0, y1 - y0, z1 - z0), ((x0 + x1) / 2, (y0 + y1) / 2, z0), m[mat], r, 1))
 
     for z0, z1, name in COLUMN:
-        bar(-436, -161, 92, 104, z0 + 1.5, z1 - 1.5, "zinc", r=1.0)
+        bar(-433, -160, 92, 104, z0 + 1.5, z1 - 1.5, "zinc", r=1.0)
         if name:
-            out.append(plate(m, arts, "p_" + name, -435, -162, z0 + 2.5, z1 - 2.5, 91.7))
+            out.append(plate(m, arts, "p_" + name, -432, -161, z0 + 2.5, z1 - 2.5, 91.7))
         if name in (None, "regulator") and z0 > 1000:
-            bar(-436, -424, 87, 92, z0 + 25, z1 - 25, "steel")
-    bar(-318, -214, 60, 92, 1690, 1762, "soft", "timer", 2)
-    bar(-306, -262, 59, 60.5, 1712, 1748, "cream", "timerface")
+            bar(-433, -421, 87, 92, z0 + 25, z1 - 25, "steel")
+    bar(-316, -213, 60, 92, 1678, 1750, "soft", "timer", 2)
+    bar(-304, -260, 59, 60.5, 1700, 1736, "cream", "timerface")
     # blower behind its screen
-    bar(-436, -161, 80, 150, 190, 458, "void")
-    out.append(plate(m, arts, "mesh", -430, -167, 197, 451, 79.6))
-    for q in ((-436, -161, 190, 199), (-436, -161, 449, 458), (-436, -427, 199, 449), (-170, -161, 199, 449)):
+    bar(-433, -160, 80, 150, 189, 455, "void")
+    out.append(plate(m, arts, "mesh", -427, -166, 196, 448, 79.6))
+    for q in ((-433, -160, 189, 198), (-433, -160, 446, 455), (-433, -424, 198, 446), (-169, -160, 198, 446)):
         bar(q[0], q[1], 72, 80, q[2], q[3], "steel")
     # air plenum, mains box, conduit
-    bar(-157, -66, 84, 150, 332, 1790, "cream", r=1.5)
-    bar(-155, -68, 74, 150, 190, 328, "zinc", r=1.5)
-    out.append(plate(m, arts, "p_warn", -153, -70, 197, 318, 73.7))
-    out.append(geo.tube("conduit", [(-205, 92, 525), (-205, 66, 520), (-160, 52, 470), (-118, 60, 390), (-111, 92, 330)], 11, m["hose"], 8, 4))
+    bar(-156, -66, 84, 150, 330, 1778, "cream", r=1.5)
+    bar(-154, -68, 74, 150, 189, 326, "zinc", r=1.5)
+    out.append(plate(m, arts, "p_warn", -152, -70, 196, 316, 73.7))
+    out.append(geo.tube("conduit", [(-204, 92, 521), (-204, 66, 516), (-159, 52, 467), (-117, 60, 387), (-110, 92, 328)], 11, m["hose"], 8, 4))
     # card cage: side rails, crossbars, boards seen by their edges
-    for x in (-62, 238):
-        bar(x, x + 12, 88, 200, 195, 1792, "zinc")
-    bar(-60, 250, 203, 205, 195, 1792, "void", "cagewall")
+    for x in (-62, 236):
+        bar(x, x + 12, 88, 200, 194, 1780, "zinc")
+    bar(-60, 248, 203, 205, 194, 1780, "void", "cagewall")
     rng = random.Random(seed)
     s = {n: Sheet(lambda x, y, z: Vector((x, y, z))) for n in ("edge", "board", "bluecap", "grey", "cream")}
     for z0, z1 in RACKS:
-        bar(-50, 238, 96, 200, z0 - 9, z0 - 1, "zinc")
+        bar(-50, 236, 96, 200, z0 - 9, z0 - 1, "zinc")
         n = int((z1 - z0 - 14) / 23)
-        for half in ((-48, 91), (97, 236)):
+        for half in ((-48, 90), (96, 234)):
             z = z0 + 8
             for _ in range(n):
                 kind = rng.choices(("edge", "bluecap", "grey", None), (62, 9, 13, 16))[0]
@@ -122,14 +122,14 @@ def fronts(m, arts, seed, unit):
                 z += 23
     out += [q.build("cards", m[n]) for n, q in s.items() if q.fs]
     # cable space
-    bar(376, 436, 82, 150, 440, 1790, "cream", "duct", 1.5)
-    name, low = ("p_scope", 1550) if unit == "mmu" else ("p_maint", 1619)
-    bar(258, 346, 96, 98, low - 2, 1716, "zinc")
-    out.append(plate(m, arts, name, 260, 344, low, 1714, 95.6))
-    bar(262, 430, 100, 200, 190, 425, "soft", r=2)
-    for z, x in ((1660, 120), (1390, 160), (1330, 60), (1060, 150), (990, 110), (760, 60), (700, 170), (470, 190)):
+    bar(373, 433, 82, 150, 437, 1778, "cream", "duct", 1.5)
+    name, low = ("p_scope", 1538) if unit == "mmu" else ("p_maint", 1607)
+    bar(256, 344, 96, 98, low - 2, 1704, "zinc")
+    out.append(plate(m, arts, name, 258, 342, low, 1702, 95.6))
+    bar(260, 427, 100, 200, 189, 422, "soft", r=2)
+    for z, x in ((1648, 120), (1380, 160), (1321, 60), (1053, 150), (983, 110), (755, 60), (695, 170), (467, 190)):
         d = rng.uniform(40, 130)
-        out.append(geo.tube("lead", [(x, 104, z), (x + 30, 82, z - 8), (250, 76, z - d * 0.7), (312, 84, z - d), (352, 120, z - d * 0.6)], 6.5, m["cap"], 6, 3))
+        out.append(geo.tube("lead", [(x, 104, z), (x + 30, 82, z - 8), (248, 76, z - d * 0.7), (310, 84, z - d), (350, 120, z - d * 0.6)], 6.5, m["cap"], 6, 3))
     return out
 
 
@@ -140,34 +140,34 @@ def rears(m, arts):
     def bar(x0, x1, y0, y1, z0, z1, mat, n="part", r=0.0):
         out.append(geo.box(n, (x1 - x0, y1 - y0, z1 - z0), ((x0 + x1) / 2, (y0 + y1) / 2, z0), m[mat], r, 1))
 
-    bar(-60, 250, y - 14, y, 215, 1775, "board", "backpanel")
-    out.append(plate(m, arts, "wrap", -46, 236, 216, 1774, y + 0.4, BACK))
-    for x in (-62, 236):
-        bar(x, x + 16, y - 14, y + 8, 215, 1775, "copper")
+    bar(-60, 248, y - 14, y, 214, 1763, "board", "backpanel")
+    out.append(plate(m, arts, "wrap", -46, 234, 214, 1762, y + 0.4, BACK))
+    for x in (-62, 234):
+        bar(x, x + 16, y - 14, y + 8, 214, 1763, "copper")
         for i in range(9):
             out.append(geo.cylinder("screw", 3.4, y + 8, y + 11, "y", m["steel"], (x + 8, 250 + 180 * i), 6))
-    bar(-158, -78, y - 40, y + 4, 195, 1790, "cream", r=1.5)
-    for z in (1500, 900, 380):
-        out.append(plate(m, arts, "p_warn", -148, -88, z, z + 87, y + 4.4, BACK))
-    bar(-436, -162, y - 60, y - 58, 460, 1790, "void")
+    bar(-157, -77, y - 40, y + 4, 194, 1778, "cream", r=1.5)
+    for z in (1490, 894, 377):
+        out.append(plate(m, arts, "p_warn", -147, -87, z, z + 87, y + 4.4, BACK))
+    bar(-433, -161, y - 60, y - 58, 457, 1778, "void")
     for i, (z0, z1, _) in enumerate(COLUMN):
-        bar(-430, -170, y - 58, y - 22, z0 + 5, z1 - 5, "cap", r=1.5)
+        bar(-427, -169, y - 58, y - 22, z0 + 5, z1 - 5, "cap", r=1.5)
         if i in (1, 2, 3):
-            bar(-262, -158, y - 22, y - 8, z0 + 45, z0 + 85, "frame", r=1.0)
+            bar(-260, -157, y - 22, y - 8, z0 + 45, z0 + 85, "frame", r=1.0)
             for x in (-300, -345):
                 bar(x - 14, x + 14, y - 22, y - 10, z0 + 24, z1 - 24, "steel", r=1.0)
-    bar(-436, -162, y - 60, y - 20, 190, 455, "void")
-    out.append(plate(m, arts, "mesh", -430, -168, 197, 449, y - 19.6, BACK))
-    bar(252, 436, y - 60, y - 58, 190, 1790, "void")
-    for z in (1560, 1250, 940, 630):
-        bar(300, 400, y - 58, y - 40, z, z + 150, "soft", r=1.5)
+    bar(-433, -161, y - 60, y - 20, 189, 452, "void")
+    out.append(plate(m, arts, "mesh", -427, -167, 196, 446, y - 19.6, BACK))
+    bar(250, 433, y - 60, y - 58, 189, 1778, "void")
+    for z in (1549, 1241, 933, 626):
+        bar(298, 397, y - 58, y - 40, z, z + 150, "soft", r=1.5)
     return out
 
 
 def fill(m, x):
     """Black stand-ins for all that is not modelled."""
-    out = [geo.box("fill_core", (868, 380, 1570), (0, lay.D / 2 - 10, 185), m["void"], 0)]
+    out = [geo.box("fill_core", (862, 386, 1559), (0, lay.D / 2 - 10, 184), m["void"], 0)]
     if x:
         s = 1 if x > 0 else -1
-        out.append(geo.box("fill_side", (3, 560, 1580), (s * (lay.HALF - 6), lay.D / 2, 185), m["void"], 0))
+        out.append(geo.box("fill_side", (3, 566, 1569), (s * (lay.HALF - 6), lay.D / 2, 184), m["void"], 0))
     return out
