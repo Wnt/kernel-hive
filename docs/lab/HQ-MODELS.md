@@ -45,8 +45,7 @@ These models are **not wired into the hall**: they are judged in a separate view
 
 `build.py --open <machine>` writes `<machine>.open.glb`: the whole unit that opens, with walls
 and insides, as separate named parts. `view/exploder.js` plays it. The closed near and far files
-stay as they are; a page loads the open file on the first "open" and then hides the near groups
-listed in `replaces`. First example: `c64_inside.py`, 26 parts.
+stay as they are. First example: `c64_inside.py`, 26 parts; a disk drive as a unit of its own: `c1541_inside.py`.
 
 Model the closed machine so that this can be added later:
 
@@ -62,6 +61,39 @@ Model the closed machine so that this can be added later:
   `fill_<what>`, and is left out of the open version.
 - Drives, cards and connector panels get functions of their own around their own origin.
 
+### The shared form (what the hall reads)
+
+A **unit** is one thing that opens: the computer, or a disk drive beside it. Everything about a unit is in two places.
+
+1. `<unit>.open.glb`, metres, +y up, already standing where the unit stands in `<machine>.near.glb`. The node `machine` has an
+   `hq` extra (a JSON string) with `steps`, `replaces`, `cables`, `motions`; every other named node is a part, with an `hq` extra
+   holding `name`, `note` and `motions`. `view/exploder.js` reads all of it: `new Exploder(gltf.scene)`, then `set(t)` with t from
+   0 (closed) to `steps.length`; `steps`, `parts` and `find(id)` are there for buttons, labels and picking.
+2. `machines/<id>.json`, key `open`, a list with the main unit first:
+
+       "open": [
+        {"unit": "c64", "name": "Computer", "views": {"0": [[camera], [target]], "2": [...], "8": [...]}},
+        {"unit": "c1541", "name": "Disk drive", "views": {...}}
+       ]
+
+   `unit` gives the file name and, when it is not the machine itself, its own `machines/<unit>.py` with `open_art` and
+   `open_kit`. `name` is the button. `views` are metres in the machine's own frame, from the step named by the key until the next
+   key; 0 and the last step are required.
+
+Rules for whoever shows it:
+
+- A machine opens only if its JSON has `open`. Load the file on the first opening, not with the hall.
+- While a unit is open, hide the whole near model and the other units' files, and show only the open one: the parts need the
+  room where the monitor and the leads stand. At t = 0 swap back; the open unit at rest fills the same box as the near groups in `replaces`.
+- One step takes about a second. Closing is the same timeline backwards.
+- `name` is the label at a part, `note` an optional sentence for it. Step names tell what is done, in the imperative: "Lift the lid off".
+
+`replaces` lists exactly the near groups the unit stands in for, no others. `python3 blender/hq/check_open.py <dir>/<unit>.open.glb`
+checks the file against all of this; with `<machine>.near.glb` in the same folder it also compares the boxes. It must say `ok` before
+a unit goes to main.
+
+### Building one
+
 The open version is a dict from `open_kit(a, arts)` in `machines/<id>.py`; `open_art(a)` there
 draws its artwork:
 
@@ -69,7 +101,7 @@ draws its artwork:
 |---|---|
 | `parts` | list of `openable.Part`: id, name, objects, motions, parent, AO size, note |
 | `steps` | name of each step |
-| `replaces` | near groups to hide while the open version shows |
+| `replaces` | the near groups this unit stands in for |
 | `at` | mm, where the unit stands on the desk |
 | `cables` | optional loose wires between two parts, drawn by the player (`openable.end`) |
 | `motions` | optional motions of the whole unit |
@@ -91,7 +123,7 @@ draws its artwork:
   Name such objects `bits_...`; they skip the bevel shading that would cost triangles.
 - The board itself is a picture drawn in the art stage in the pixel frame of a straight photo
   from above, from the same table of places that positions the parts.
-- Target: under 120 000 triangles and 80 draws, 4 MB with WebP. Pack with `view/pack.mjs`, which leaves
+- Target: under 120 000 triangles and 80 draws, 4 MB with WebP (6 MB is refused). Pack with `view/pack.mjs`, which leaves
   positions alone: ordinary quantising rescales the nodes and breaks the motions.
 - Mark inner sizes MEASURED, SCALED or ESTIMATED like the outer ones, and say in the docstring
   which photos show the inside. B160L: Commons 19, 21, 85 and 90.
