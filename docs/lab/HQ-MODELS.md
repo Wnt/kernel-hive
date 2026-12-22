@@ -24,7 +24,7 @@ These models are **not wired into the hall**: they are judged in a separate view
 
 | File | Use | SPARCstation 5 |
 |---|---|---|
-| `<machine>.near.glb` | the machine in focus | 48 752 triangles, 30 draws, 2.9 MB with WebP textures |
+| `<machine>.near.glb` | the machine in focus | 48 000 triangles, 30 draws, 2.9 MB with WebP textures |
 | `<machine>.far.glb` | everything further away | 462 triangles plus the 800 of the screen, 2 draws |
 
 The `screen` mesh is exactly the picture area, curved like the tube, with 0..1 UVs in
@@ -70,3 +70,8 @@ Use the Blender kit. 3D Builds is useful for trying a shape, not for the finishe
 | SGI Indy (`irix`, `indyr4400`) | 3 x 16 x 14 in | SGI Indy guide 1994, archive.org; whole inches only |
 | SGI 20-inch monitor | 18.5 x 18.5 x 19.7 in | same guide |
 | SGI 17-inch monitor | 16.1 x 15.7 x 17.7 in | same guide |
+
+B160L photos: Wikimedia Commons has the series `HP-HP9000-B180-Workstation NN.jpg`
+(CC BY-SA 3.0): the same case with its HP monitor, keyboard and mouse. Best views: 02, 38
+and 44 (desk set), 04 (grille and badge), 75 (case), 74 (rear), 54 and 61 (tower).
+Only the badge text differs from a B160L. More in `~/scene-v2-reference/hp-visualize-b160l/`.

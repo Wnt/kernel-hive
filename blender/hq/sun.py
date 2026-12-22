@@ -21,7 +21,7 @@ import geo
 import keyboard as kb
 import pipeline as pl
 
-CREAM, LAV, INK = "#c9c3b5", "#8b8b99", (44, 42, 92)
+CREAM, LAV, INK = "#c9c3b5", "#8b8c97", (44, 42, 92)
 W, D, H = 417.0, 409.0, 78.0
 
 
@@ -31,9 +31,10 @@ def materials(a):
         "cream": pl.material("cream", CREAM, 0.58, **g),
         "lav": pl.material("lavender", LAV, 0.6, **g),
         "strip": pl.material("strip", "#b9b8b4", 0.6, **g),
-        "rear": pl.material("rear", "#8b8882", 0.5, 0.15, **g),
+        "rear": pl.material("rear", "#8a8c98", 0.55, **g),
         "steel": pl.material("steel", "#c4c5c4", 0.34, 0.9),
         "dark": pl.material("dark", "#1b1b1d", 0.62),
+        "socket": pl.material("socket", "#343437", 0.5),
         "cable": pl.material("cable", "#a9a498", 0.5),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/sun_decals.png", blend=True),
         "badge": pl.material("badge", "#ffffff", 0.35, tex=f"{a}/sun_badge.png"),
@@ -43,9 +44,9 @@ def materials(a):
         "case": pl.material("case", "#bdb7a9", 0.6, **g),
         "key": pl.material("key", "#cfcbc0", 0.5, tex=f"{a}/type5.png"),
         "keymod": pl.material("keymod", "#b0ab9f", 0.52, tex=f"{a}/type5.png"),
-        "pad": pl.material("pad", "#868c93", 0.55, 0.15, tex=f"{a}/pad.png"),
+        "pad": pl.material("pad", "#66758c", 0.6, 0.0, tex=f"{a}/pad.png"),
         "mouse": pl.material("mouse", "#c2baa9", 0.55, **g),
-        "button": pl.material("button", "#77778a", 0.55, **g),
+        "button": pl.material("button", "#828189", 0.55, **g),
     }
 
 
@@ -61,7 +62,7 @@ def artwork(a, model="5"):
     put("logo", logo)
     put("sun", art.hstack([logo, art.text("Sun", "P052:italic", 168, INK)], 18, INK))
     legend = (70, 68, 66)
-    for s in ("SCSI", "A / B", "TP", "AUDIO"):
+    for s in ("TP", "SERIAL A", "SERIAL B"):
         put(s, art.text(s, "Lato:medium", 40, legend))
     at.im.save(f"{a}/sun_decals.png")
     # badge plate: "SPARCstation 5" on a pale lozenge with a hairline border
@@ -146,28 +147,7 @@ def sparcstation(m, arts):
         geo.decal("bdgf", 56, 13, (W / 2 - 113, f - 2.3, 48.5), (1, 0, 0), (0, 0, 1),
                   m["badge"], (0, 0, 1, 1))
     )  # fmt: skip
-    # sides: louvred fins; the right flank gives its front half to the drives
-    for s in (-1, 1):
-        y = f + (32 if s < 0 else 186)
-        while y < b - 8:
-            fin = geo.box("fin", (6, 5.4, 57), (s * (W / 2 - 3.6), y + 2.7, 4), m["lav"], 1.3, 2)
-            parts.append(geo.move(fin, rot=(0, 0, s * 14), about=(s * (W / 2 - 3.6), y + 2.7, 0)))
-            y += 8.1
-        parts.append(
-            geo.box("shade", (1, 380 if s < 0 else 226, 54),
-                    (s * (W / 2 - 5.0), f + 27 + (190 if s < 0 else 265), 5), m["dark"], 0)
-        )  # fmt: skip
-    x = W / 2 - 3.2
-    parts.append(geo.box("cd", (5.6, 149, 27), (x, f + 104, 35), m["cream"], 0.9, 2))
-    parts.append(geo.box("cdtray", (1.6, 132, 15), (x + 2.6, f + 104, 44.5), m["cream"], 0.6, 2))
-    parts.append(geo.box("cdbtn", (2, 11, 4), (x + 2.9, f + 158, 37.6), m["lav"], 0.6, 2))
-    parts.append(geo.box("cdled", (1, 3, 1.6), (x + 2.8, f + 142, 39), m["led"], 0.2, 1))
-    parts.append(geo.cylinder("jack", 1.8, x + 2.4, x + 3.0, "x", m["dark"], (f + 44, 39.6), 14))
-    parts.append(geo.box("cdwheel", (1.4, 9, 2.4), (x + 2.6, f + 57, 38.4), m["dark"], 0.4, 1))
-    parts.append(geo.box("fd", (5.2, 149, 27), (x, f + 104, 6.5), m["lav"], 0.9, 2))
-    parts.append(geo.box("fdslot", (1.2, 92, 3.4), (x + 2.4, f + 100, 21), m["dark"], 0.3, 1))
-    parts.append(geo.box("fdgrip", (2, 26, 9), (x + 2.0, f + 100, 14.5), m["dark"], 0.6, 1))
-    parts.append(geo.box("fdbtn", (2.4, 10, 5), (x + 2.8, f + 158, 12), m["lav"], 0.7, 2))
+    parts += sparc_sides(m, f, b)
     parts += sparc_rear(m, arts, b)
     for sx in (-1, 1):
         for sy in (-1, 1):
@@ -176,35 +156,89 @@ def sparcstation(m, arts):
     return parts
 
 
+def sparc_sides(m, f, b):
+    """Slanted louvre slats with a mid rail; the right flank's front half holds the drives."""
+    p = []
+    for s in (-1, 1):
+        x, y0 = s * (W / 2 - 4.2), f + (28 if s < 0 else 168)
+        n = 26 if s < 0 else 16
+        step = (b - 3 - y0) / n
+        for i in range(n):
+            y = y0 + (i + 0.5) * step
+            slat = geo.box("slat", (7, step * 0.64, 59), (x, y, 3), m["lav"], 0.9, 2)
+            p.append(geo.move(slat, rot=(0, 0, s * 16), about=(x, y, 0)))
+        mid, ln = (b - 3 + y0) / 2, b - 3 - y0
+        for z, h in ((3, 5), (30.5, 4), (57, 5)):
+            p.append(geo.box("rail", (4, ln, h), (x - s * 0.8, mid, z), m["lav"], 0.5, 1))
+        p.append(geo.box("shade", (1, ln, 56), (x + s * 0.2, mid, 4), m["dark"], 0))
+    x = W / 2 - 3.2
+
+    def bit(name, size, y, z, mat, bv=0.5, out=2.6):
+        return geo.box(name, size, (x + out, f + y, z), m[mat], bv, 2)
+
+    p += [
+        bit("cd", (5.6, 147, 37), 91.5, 25.5, "cream", 0.9, 0),
+        bit("cdtray", (1.6, 128, 17), 91, 44, "cream", 0.6),
+        bit("cdbtn", (2, 13, 5.4), 139.5, 32.5, "cream", 0.6, 2.9),
+        bit("cdled", (1, 4, 2), 121, 35, "led", 0.2, 2.8),
+        bit("cdwheel", (1.8, 14, 3), 57.5, 35, "strip", 0.4),
+        geo.cylinder("jack", 2.6, x + 2.4, x + 3.0, "x", m["dark"], (f + 35, 36.2), 16),
+        bit("fd", (5.2, 147, 21), 91.5, 4, "case", 0.9, 0),
+        bit("fdslot", (1.2, 91, 3.4), 94, 16, "dark", 0.3, 2.4),
+        bit("fdgrip", (2, 26, 10), 95, 7.6, "case", 0.6, 2.0),
+        bit("fdflap", (2.4, 26, 3), 95, 16.4, "dark", 0.4, 2.0),
+    ]
+    return p
+
+
 def sparc_rear(m, arts, b):
-    """Figure 1-3, seen from behind: x runs right-to-left here."""
-    p = [geo.box("panel", (W - 12, 4, 56), (0, b - 3, 5), m["rear"], 1, 2)]
+    """Seen from behind, so +x is on the left. Order from figure 1-3, places SCALED from
+    seller photos of a real S5-170."""
+    p = [geo.box("panel", (W - 12, 4, 60), (0, b - 3, 3), m["rear"], 1, 2)]
     y = b - 0.8
-    p.append(geo.box("sw", (13, 4, 24), (190, y, 26), m["dark"], 1.2, 2))
-    for z in (36, 10):
-        p.append(geo.box("iec", (31, 4, 22), (157, y, z), m["dark"], 2.4, 2))
-        p.append(geo.box("iecin", (22, 5, 13), (157, y + 0.2, z + 4.5), m["rear"], 1.6, 2))
-        for dx in (-6, 0, 6):
-            p.append(geo.box("pin", (1.8, 5.8, 5), (157 + dx, y, z + 8), m["dark"], 0.2, 1))
-    for i in range(3):
-        x = 68 - i * 98
-        p.append(geo.box("slot", (90, 2.5, 21), (x, y, 36), m["steel"], 0.8, 2))
+
+    def flat(name, w, h, x, z, mat, d=2.5, bv=0.6):
+        return geo.box(name, (w, d, h), (x, y, z), m[mat], bv, 2)
+
+    p += [
+        flat("seam", 0.8, 58, 112, 4, "dark", 2.4, 0),
+        flat("swf", 17, 21, 191, 28, "dark"),
+        flat("sw", 9, 14, 191, 31.5, "dark", 5, 1.2),
+        flat("iec", 38, 45, 159, 12, "dark", 3.4, 2),
+        flat("out", 29, 18, 159, 36, "socket", 4.2, 3),
+        flat("in", 27, 13, 159, 15.5, "socket", 4.2, 3),
+        flat("plate", 24, 45, 126, 12, "strip", 2.4),
+        flat("lock", 12, 14, 96, 48, "dark", 7, 1),
+    ]
+    for dx, z in ((-7, 45), (7, 45), (0, 39), (-7, 21), (7, 21), (0, 19)):
+        p.append(flat("pin", 2, 5, 159 + dx, z, "dark", 4.8, 0))
+    for x in (34.5, -53.5, -142):  # SBus cards
+        p.append(flat("slot", 85, 17, x, 27, "steel", 2.6))
         for s in (-1, 1):
-            p.append(geo.cylinder("sc", 2.4, y, y + 2.4, "y", m["steel"], (x + s * 39, 40), 12))
-    p += connector(m, 82, 18, 58, 13, y)
-    p += connector(m, 34, 23, 22, 8, y)
-    p += connector(m, 34, 13, 22, 8, y)
-    p.append(geo.box("rj", (15, 4, 13), (8, y, 11), m["dark"], 0.8, 1))
-    p += connector(m, -30, 18, 50, 12, y)
-    p += connector(m, -96, 18, 50, 12, y)
-    p.append(geo.cylinder("kbd", 6.5, y - 2, y + 2.2, "y", m["dark"], (-140, 18), 20))
-    for i in range(4):
-        at = (-156 - i * 9.5, 18)
-        p.append(geo.cylinder("aj", 3.6, y - 2, y + 2.4, "y", m["steel"], at, 16))
-        p.append(geo.cylinder("ah", 1.9, y - 2, y + 2.7, "y", m["dark"], at, 12))
+            at = (x + s * 38, 35)
+            p.append(geo.cylinder("sc", 1.9, y, y + 2.2, "y", m["steel"], at, 10))
+    p += connector(m, 42, 35, 24, 9, y + 1)
+    p.append(geo.cylinder("bnc", 5, y, y + 9, "y", m["steel"], (10, 35), 18))
+    p.append(geo.cylinder("bncin", 3.4, y, y + 9.3, "y", m["dark"], (10, 35), 14))
+    p += connector(m, -53.5, 35, 62, 9, y + 1)
+    p += connector(m, -143, 35, 38, 10, y + 1)
+    for x, w in ((67, 52), (21.5, 31), (-38, 54), (-96, 54), (-155, 59)):
+        p.append(flat("bright", w, 15.5, x, 9, "steel", 2.4, 1))
+    p += connector(m, 67, 16.5, 40, 8, y + 0.6)
+    p += connector(m, 21.5, 20.7, 20, 6, y + 0.6)
+    p += connector(m, 21.5, 12.8, 20, 6, y + 0.6)
+    p.append(flat("rj", 15, 14, -3.3, 10, "dark", 4))
+    p += connector(m, -38, 16.5, 40, 10, y + 0.6)
+    p += connector(m, -96, 16.5, 40, 10, y + 0.6)
+    p.append(geo.cylinder("kbd", 5.6, y - 2, y + 2.4, "y", m["dark"], (-132, 17), 20))
+    for x in (-146, -157, -168, -179):
+        p.append(geo.cylinder("aj", 3.8, y - 2, y + 2.6, "y", m["rear"], (x, 17), 16))
+        p.append(geo.cylinder("ah", 2.0, y - 2, y + 2.8, "y", m["dark"], (x, 17), 12))
+    for at in ((190, 56), (105, 6), (-201, 57), (-196, 6.5)):
+        p.append(geo.cylinder("thumb", 3.6, y, y + 4, "y", m["steel"], at, 16))
     left = (-1, 0, 0)
-    for name, x in (("SCSI", 82), ("TP", 8), ("A / B", -63), ("AUDIO", -170)):
-        p.append(mark(m, arts, name, 4.2, (x, b - 0.9, 8), left))
+    for name, x in (("TP", -3), ("SERIAL B", -38), ("SERIAL A", -96)):
+        p.append(mark(m, arts, name, 2.6, (x, b - 0.9, 6.6), left))
     return p
 
 
@@ -520,9 +554,16 @@ def mouse(m, arts):
 
 
 def pad(m):
-    ob = geo.box("mpad", (232, 200, 2.2), (0, 0, 0), m["pad"], 0.8, 2)
+    """Printed metal plate: rounded corners and a bare rim round the grid."""
+
+    def plate(name, w, h, z0, z1, mat):
+        loops = [geo.xy(geo.rrect(w, h, 9, 5), z0), geo.xy(geo.rrect(w, h, 9, 5), z1 - 0.4)]
+        loops.append(geo.xy(geo.rrect(w - 0.8, h - 0.8, 8.6, 5), z1))
+        return geo.loft(name, loops, m[mat])
+
+    ob = plate("mpad", 226, 194, 1.6, 2.3, "pad")
     lay = pl.layer(ob.data, "art")
     for lp in ob.data.loops:
         co = ob.data.vertices[lp.vertex_index].co
         lay.data[lp.index].uv = (co.x / 20, co.y / 20)
-    return [ob]
+    return [plate("mrim", 232, 200, 0, 1.9, "strip"), ob]
