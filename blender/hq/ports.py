@@ -112,7 +112,7 @@ def turned(name, stations, mat, x=0.0, z=0.0, cap0=False, cap1=False):
 
 def plate(name, pts, x, z, y, mat, rect=None, size=None):
     """Flat face looking to +Y; `rect` maps the print sheet over a `size` box round the middle."""
-    ob = geo.loft(name, [geo.xz(at(pts, x, z), y), geo.xz(at(pts, x, z), y - 0.01)], mat, True, False)
+    ob = geo.face(name, [(px, y, pz) for px, pz in at(pts, x, z)], (0, 1, 0), mat)
     if rect:
         lay = pl.layer(ob.data, "art").data
         u0, v0, u1, v1 = rect

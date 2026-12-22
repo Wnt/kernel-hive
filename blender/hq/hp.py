@@ -5,6 +5,7 @@ MEASURED  system unit 116 x 445 x 452 mm, https://www.openpa.net/systems/hp-visu
 SCALED    everything else, off that 445 mm width, from Commons "HP-HP9000-B180-Workstation
           02/04/38/44/54/74/75" (the B180L is the same case with another badge) and, for
           the drive bay, controls and rear panel, from straight-on seller photos.
+          Rear panel, badge and stickers have their own source list in hp_ports.py.
 ESTIMATED monitor depth and rear housing, foot, mouse height, all depths of relief.
 """
 
@@ -13,8 +14,10 @@ import math
 import geo
 import keyboard as kb
 import pipeline as pl
-from hp_art import CTRL, KBTAG, MONBAR, REAR, TOPCUT, enhanced_keys
-from parts import connector, mark
+import ports as pt
+import hp_ports as hpp
+from hp_art import CTRL, KBTAG, MONBAR, TOPCUT, enhanced_keys
+from parts import mark
 
 W, D, H = 445.0, 452.0, 116.0
 F, B = -D / 2, D / 2
@@ -27,19 +30,17 @@ def materials(a):
         "case": pl.material("case", "#c5c1b7", 0.58, **g),
         "drive": pl.material("drive", "#a5a192", 0.55, **g),
         "blank": pl.material("blank", "#949396", 0.55, **g),
-        "rear": pl.material("rear", "#9aa5ab", 0.5, **g),
-        "steel": pl.material("steel", "#c9cac8", 0.42, 0.55),
-        "dark": pl.material("dark", "#19191b", 0.9),
-        "led": pl.material("led", "#a6d420", 0.3),
+        "rear": pl.material("rear", "#a9b2b6", 0.5, **g),
+        "steel": pl.material("steel", "#d3d4d1", 0.42, 0.7),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/hp_decals.png", blend=True),
-        "badge": pl.material("badge", "#ffffff", 0.35, tex=f"{a}/hp_badge.png"),
+        "print": pl.material("print", "#ffffff", 0.45, tex=f"{a}/hp_badge.png"),
+        **{n: pl.material(n, c, 0.5) for n, c in hpp.SWATCH.items()},  # the machine folds these into "print"
         "mon": pl.material("mon", "#c7c1af", 0.56, **g),
         "screen": pl.material("screen", "#1a2420", 0.1),
         "tube": pl.material("tube", "#0a0e0d", 0.1),
         "kcase": pl.material("kcase", "#cac7bf", 0.58, **g),
         "key": pl.material("key", "#cbc2ae", 0.5, tex=f"{a}/hpkeys.png"),
         "mouse": pl.material("mouse", "#c6c3ba", 0.42, **g),
-        "cable": pl.material("cable", "#8d8c88", 0.5),
     }
 
 
@@ -82,12 +83,13 @@ def unit(m, arts):
         return ob
 
     # chassis cover, its wider middle band, and the overhanging lid
-    slab("body", [(-W / 2, F + 25), (200, F + 25), (200, B - 2), (-W / 2, B - 2)], 5, 95.5, 1.2)
+    slab("body", [(-W / 2, F + 25), (200, F + 25), (200, B - 28), (-W / 2, B - 28)], 5, 95.5, 1.2)
     slab("band", [(190, F + 28.6), (W / 2, F + 28.6), (W / 2, B - 6), (190, B - 6)], 17, 93, 1.4)
-    slab("lid", plan(-W / 2, 203, 13, B), 95, H, 3.2, 4)
+    lid = slab("lid", plan(-W / 2, 203, 13, B), 95, H, 3.2, 4)
+    geo.cut(lid, [geo.box("c", (W + 20, 40, 30), (0, B - 8, 80.8), None, 0)])  # only a thin edge over the rear plate
     grille(m, arts, slab, p)
     bezel(m, arts, slab, p)
-    rear(m, arts, p)
+    p.extend(hpp.rear(m, arts))
     for sx in (-1, 1):
         for sy in (-1, 1):
             p.append(geo.box("foot", (26, 26, 6), (sx * 180, sy * 175, 0), m["dark"], 1.2, 1))
@@ -105,8 +107,11 @@ def grille(m, arts, slab, p):
     for a in (-150, -92, -35):  # ribs seen through the slots
         slab("rib", plan(a, a + 2.5, 3, F + 24, 1), 6, 92, 0.2, 1)
     p.append(geo.prism("deep", plan(GL + 13, SPLIT - 1, 3.6, F + 24.5), "z", 6, 92, m["dark"]))
-    slab("bfill", plan(GL + 13, -120.5, 0.5, F + 20, 4), 72.6, 84.6, 0.4, 1)
-    p.extend(wrap("badge", -193.5, -122.5, 73.2, 83.4, m["badge"], arts["bunit"][0], 0.35, 4))
+    slab("bfill", plan(GL + 13, -118, -0.05, F + 20, 4), 71.7, 84.0, 0.4, 1)
+    p.extend(wrap("badge", -193.0, -122.0, 72.75, 82.95, m["print"], arts["bunit"][0], 0.35, 4))
+
+
+    p.append(geo.decal("parisc", 12.4, 11.6, (-215.9, F + 24.9, 82), (1, 0, 0), (0, 0, 1), m["print"], arts["parisc"][0]))
 
 
 def bezel(m, arts, slab, p):
@@ -147,12 +152,17 @@ def bezel(m, arts, slab, p):
     bit("tray", 127.8, 18.6, dx + 8.8, dt - 24.0, 10.4, "drive", 0.7)
     p.append(mark(m, arts, "disc", 5.4, (dx + 23, F + 10.2, dt - 13.4)))
     y = 10.6
-    for x, z, r, mat, out in ((17, 30.4, 2.7, "dark", 0), (134, 30.6, 0.6, "dark", 0)):
+    for x, z, r, mat, out in ((134, 30.6, 0.6, "dark", 0),):
         p.append(geo.cylinder("jk", r, F + y - out, F + y + 2, "y", m[mat], (dx + x, dt - z), 18))
+    p += pt.jack(m, dx + 17, dt - 30.4, 0, 3.0, 1.8, 1.0, "dark")
+    for ob in p[-2:]:  # made looking to the rear: turn it to the front
+        geo.move(ob, (0, F + y, 0), (0, 0, 180), (dx + 17, 0, 0))
+    p.append(mark(m, arts, "phones", 5.2, (dx + 24.4, F + 10.8, dt - 30.6)))
+    p.append(mark(m, arts, "wedge", 2.1, (dx + 37.4, F + 10.8, dt - 27.0)))
     bit("wslot", 14.2, 4.4, dx + 30.6, dt - 33.0, 10.7, "dark", 0.2, 2)
     p.append(wheel(m, dx + 37.7, F + 17.6, dt - 32.6, 8.6, 3.6))
     bit("cl", 5, 3.0, dx + 97.4, dt - 33.0, 10.6, "dark", 0.2, 2)
-    bit("ej", 14, 6.0, dx + 112, dt - 37, 9.4, "drive", 0.7, 4)
+    bit("ej", 14, 6.0, dx + 112, dt - 37, 9.4, "blank", 0.7, 4)
     p.append(mark(m, arts, "eject", 2.8, (dx + 119, F + 10.8, dt - 28.4)))
     # controls on the bowed lip
     p.append(geo.cylinder("pwr", 5.0, face(65.6) - 1.4, F + 12, "y", m["case"], (65.6, 22), 28, 0.8))
@@ -182,84 +192,6 @@ def wheel(m, x, y, z, r, h):
     return geo.prism("wheel", pts, "z", z, z + h, m["blank"])
 
 
-def dots(m, y, spots, n=10):
-    """Vent holes: flat dark discs a hair proud of the panel."""
-    obs = []
-    for x, z, r in spots:
-        pts = [(x - r * math.cos(2 * math.pi * i / n), z + r * math.sin(2 * math.pi * i / n)) for i in range(n)]
-        obs.append(geo.loft("dot", [geo.xz(pts, y)] * 1 + [geo.xz(pts, y - 1.2)], m["dark"], True, False))
-    return obs
-
-
-def hexes(x0, z0, cols, rows, px, pz, r, skip=()):
-    return [
-        (x0 - c * px - (rw % 2) * px / 2, z0 - rw * pz, r)
-        for rw in range(rows)
-        for c in range(cols)
-        if (rw, c) not in skip
-    ]
-
-
-def rear(m, arts, p):
-    """Seen from behind, so +x is on the left."""
-    y = B - 1.6
-
-    def flat(name, w, h, x, z, mat, d=2.0, bv=0.5, dy=0.0):
-        p.append(geo.box(name, (w, d, h), (x, y + d / 2 + dy, z), m[mat], bv, 2))
-
-    pan = geo.box("panel", (W - 26, 5, 108), (-4, B - 1.8, 4), m["case"], 1, 2)
-    wells = ((130.5, 135, 71, 26.5), (58.7, 233, 21.5, 36), (-133, 102, 64, 41), (-96, 26, 27, 34))
-    for i, (x, w, z, h) in enumerate(wells):
-        tool = geo.box("w", (w, 12, h), (x, B + 2.5, z), m["case"], 0)
-        geo.cut(pan, [tool])
-        back = "case" if i == 3 else "rear"
-        p.append(geo.box("wb", (w, 1, h), (x, B - 3.6, z), m[back], 0))
-    p.append(pan)
-    y = B - 3.2
-    p.extend(connector(m, 167, 82, 51, 11, y + 1))
-    p.extend(connector(m, 96, 82, 60, 11, y + 1))
-    p.append(geo.decal("os", 50, 9.5, (97, y + 7.8, 83), (-1, 0, 0), (0, 0, 1), m["badge"], arts["wide"][0]))
-    p.append(geo.cylinder("bnc", 3.2, y, y + 5, "y", m["steel"], (133.6, 82), 16))
-    z = 42.0
-    for x, w in ((142, 42), (95, 32), (3.6, 34), (-38, 20)):
-        p.extend(connector(m, x, z, w, 10, y + 1))
-    p.extend(connector(m, -38, 54.5, 20, 8, y + 1))
-    for zz in (43, 55):
-        p.append(geo.cylinder("ps2", 6.2, y, y + 2.4, "y", m["steel"], (59.6, zz), 20))
-        p.append(geo.cylinder("ps2i", 4.9, y, y + 2.7, "y", m["dark"], (59.6, zz), 18))
-    flat("rj", 15, 13, 40, 36, "steel", 5)
-    flat("rjh", 11.6, 8.6, 40, 38, "dark", 5.4, 0)
-    for x in (152, 138):  # line in / out
-        p.append(geo.cylinder("aj", 2.6, y, y + 2, "y", m["steel"], (x, 54), 14))
-        p.append(geo.cylinder("ah", 1.5, y, y + 2.2, "y", m["dark"], (x, 54), 10))
-    p.extend(dots(m, y + 0.3, hexes(110, 55, 5, 2, 7.4, 5.6, 2.3)))
-    for zz in (88, 70):  # expansion covers
-        flat("pci", 96, 12.5, -132, zz, "steel", 1.8)
-    flat("iec", 22, 25, -96, 32, "dark", 5, 2)
-    flat("ieci", 15, 17, -96, 36, "blank", 5.3, 2)
-    flat("iecj", 13.4, 15.4, -96, 36.8, "dark", 5.6, 2)
-    y = B + 0.7
-    flat("psu", 68, 51, -149, 10, "case", 1.6, 0.6, 0)
-    spots = hexes(-121, 56, 7, 7, 9.2, 6.9, 2.8)
-    p.extend(dots(m, y + 1.9, spots))
-    spots = hexes(43, 109, 12, 6, 9.0, 7.0, 2.85, {(4, 0), (5, 0), (2, 0)})
-    spots += hexes(-194, 90, 2, 10, 8.5, 6.9, 2.6, {(9, 0), (8, 1)})
-    spots += [(199 - 4 * (i % 2), 100 - 7 * i, 1.9) for i in range(13)] + [(186, 48 - 6 * i, 1.9) for i in range(5)]
-    spots += [(x, 107, 2.6) for x in (188, 150, 104, 88, 80)] + [(x, 101.4, 2.6) for x in (96, 84)]
-    p.extend(dots(m, y + 0.1, spots))
-    p.append(mark(m, arts, "rear", REAR[3], (REAR[0], y + 0.25, REAR[1]), (-1, 0, 0)))
-    p.append(mark(m, arts, "ac", 27, (-77, y + 0.25, 43), (-1, 0, 0)))
-    p.append(mark(m, arts, "esd", 11, (-194, y + 0.25, 14), (-1, 0, 0)))
-    for n, zz in (("1", 95), ("2", 76)):
-        p.append(mark(m, arts, n, 6, (-77, y + 0.25, zz), (-1, 0, 0)))
-    pts = [(-66, y - 1, 100), (-66, y + 13, 100), (-66, y + 21, 93), (-66, y + 22, 54)]
-    pts += [(-66, y + 21, 15), (-66, y + 13, 8), (-66, y - 1, 8)]
-    p.append(geo.tube("handle", pts, 2.9, m["steel"], 10, 4))
-    for at in ((132, 108), (-205, 104), (-208, 12), (195, 20)):
-        p.append(geo.cylinder("thumb", 4.6, y, y + 9, "y", m["steel"], at, 20, 0.6))
-        p.append(geo.box("slot", (7, 0.6, 1), (at[0], y + 9.1, at[1] - 0.5), m["dark"], 0))
-
-
 # --- 20-inch monitor -------------------------------------------------------
 
 MW, MH, SEAM = 480.0, 412.0, 78.0
@@ -280,6 +212,11 @@ def shell(seg, arc, w=MW, h=MH):
     for i, y in geo.edge_arc(9, arc):  # soft front edge, then sides that widen a little
         loops.append(lp(w - 7 - 2 * i, h - 5 - 2 * i, max(13 - i * 0.6, 6), y))
     return loops, lp
+
+
+def tilted(ob):
+    """From the monitor's own axes (screen centre, seam at 0) to its place on the foot."""
+    return geo.move(ob, (0, 0, MZ + MH / 2), (TILT, 0, 0), (0, 150, CHIN))
 
 
 def monitor(m, arts):
@@ -311,15 +248,10 @@ def monitor(m, arts):
     p += chinbar(m, arts)
     u, v = -MW / 2 + 57, CHIN + 26
     p.append(geo.box("bp", (63, 1.4, 14), (u, 0.2, v - 7), m["mon"], 0.4, 1))
-    p.append(geo.decal("bpf", 61.5, 12.6, (u, -0.75, v), (1, 0, 0), (0, 0, 1), m["badge"], arts["bmon"][0]))
-    for i in range(18):
-        p.append(geo.box("rs", (3, 1.2, 46), ((i - 8.5) * 8, 493, 8), m["dark"], 0))
-    p.append(geo.box("iec", (31, 3, 24), (52, 493, -66), m["dark"], 2, 2))
-    p.append(geo.box("ieci", (22, 3.6, 14), (52, 493, -61), m["mon"], 1.5, 2))
-    p += connector(m, -30, -52, 46, 13, 493)
-    p.append(geo.box("plate", (78, 0.8, 22), (-22, 493.2, -100), m["steel"], 0.6, 1))
+    p.append(geo.decal("bpf", 61.5, 12.6, (u, -0.75, v), (1, 0, 0), (0, 0, 1), m["print"], arts["bmon"][0]))
+    p += hpp.monitor_rear(m, arts, back)
     for ob in [*p, glass]:
-        geo.move(ob, (0, 0, MZ + MH / 2), (TILT, 0, 0), (0, 150, CHIN))
+        tilted(ob)
     # swivel neck, and a foot that is bowed in front and rises to the middle
     neck = [geo.xy([(q * math.cos(t), 146 + q * math.sin(t)) for t in ring24(48)], z)
             for q, z in ((84, 22), (84, 34), (88, 37), (88, 41), (94, 46), (102, 56), (104, 74))]  # fmt: skip
@@ -404,7 +336,7 @@ def keyboard(m, arts):
         groups.setdefault(key, []).append(k)
     for g in groups.values():
         geo.cut(body, [kb.tilt_onto(kb.well(g, -9, 20), ang, yc, zc)], m["dark"])
-    capo = kb.caps("caps", keys, {"a": m["key"]}, white, TOPCUT, 9.6)
+    capo = kb.caps("caps", keys, {"a": m["key"]}, white, TOPCUT, 9.6, seg=2, skirt=False)
     geo.move(capo, (0, 0, -4.4))
     kb.tilt_onto(capo, ang, yc, zc)
     up = (0, math.cos(math.radians(ang)), math.sin(math.radians(ang)))

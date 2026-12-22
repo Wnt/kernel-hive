@@ -3,12 +3,12 @@
 import math
 
 import art
+import hp_ports as hpp
 import keyboard as kb
 
 GREY, INK = (98, 96, 92), (38, 38, 42)
 NAVY, MAROON = (44, 48, 68), (92, 38, 48)
 CTRL = (50.0, 7.0, 154.0, 23.0)  # x, z, width, height of the control legends, mm
-REAR = (64.0, 63.8, 232.0, 8.6)  # centre x, z, width, height of the port legends
 MONBAR = (-176.0, 0.0, 340.0, 13.0)  # left end, -, width, legend height
 KBTAG = (76.0, 17.0)
 TOPCUT = (6.6, 5.0)
@@ -49,7 +49,7 @@ def hp_logo(h, color):
     return im.resize((round(w / ss), h), art.Image.LANCZOS)
 
 
-def wide(d_im, x, y, s, px, color, stretch=1.28, spec=BOLD):
+def stretched(d_im, x, y, s, px, color, stretch=1.28, spec=BOLD):
     """Extended grotesque: Helvetica bold stretched, as on the badge."""
     t = art.text(s, spec, px, color, 2)
     t = t.resize((round(t.width * stretch), t.height), art.Image.LANCZOS)
@@ -65,18 +65,10 @@ def plate(w_mm, h_mm, k, tint, model, right, squash=1.28):
     logo = hp_logo(round(h * 0.68), tint)
     im.paste(logo, (round(h * 0.16), round(h * 0.16)), logo)
     x = h * 0.24 + logo.width
-    e = wide(im, x, h * 0.17, "HEWLETT", h * 0.36, INK, squash)
-    e = max(e, wide(im, x, h * 0.53, "PACKARD", h * 0.36, INK, squash))
+    e = stretched(im, x, h * 0.17, "HEWLETT", h * 0.36, INK, squash)
+    e = max(e, stretched(im, x, h * 0.53, "PACKARD", h * 0.36, INK, squash))
     right(im, e + h * 0.3, h, model)
     return im
-
-
-def visualize(im, x, h, model):
-    a = wide(im, x, h * 0.15, "V", h * 0.44, NAVY, 1.4)
-    b = wide(im, a - h * 0.05, h * 0.21, "ISUALIZE", h * 0.36, NAVY, 1.3)
-    t = art.text(model, "Nimbus Sans", h * 0.33, (96, 100, 116), 2)
-    t = t.resize((round(t.width * 1.35), t.height), art.Image.LANCZOS)
-    im.paste(t, (round((x + b - t.width) / 2 + h * 0.2), round(h * 0.58)), t)
 
 
 def model_no(im, x, h, model):
@@ -150,26 +142,6 @@ def controls():
     return im
 
 
-def ports():
-    k = 7
-    cx, _, w, h = REAR
-    im = art.Image.new("RGBA", (round(w * k), round(h * k)), (*INK, 0))
-    d = art.ImageDraw.Draw(im)
-    c = (*INK, 255)
-
-    def txt(s, x, row, mm=2.0, a="mm"):
-        d.text(((cx + w / 2 - x) * k, (2.4 + 3.8 * row) * k), s, font=art.font(SANS, mm * k * 1.36), fill=c, anchor=a)
-
-    for s, x, row in (("Line In", 158, 0), ("Line Out", 142, 0), ("Audio", 126, 0), ("Parallel", 125, 1),
-                      ("Monitor", 92, 0.6), ("TOC", 75, 0.6), ("Mouse", 54, 0), ("Keyboard", 51, 1),
-                      ("LAN", 20, 0), ("LAN-TP", 38, 1), ("LAN-AUI", 3, 1), ("Serial", -46, 0.6)):  # fmt: skip
-        txt(s, x, row)
-    for x, row, ww in ((150, 0, 1.6), (62, 0, 1.6), (62, 1, 1.6), (147, 1, 11), (103, 0.6, 4), (-36, 0.6, 4)):
-        u, v = (cx + w / 2 - x) * k, (2.4 + 3.8 * row) * k
-        d.rounded_rectangle((u - ww * k / 2, v - 0.9 * k, u + ww * k / 2, v + 0.9 * k), k * 0.8, fill=c)
-    return im
-
-
 def monitor_bar():
     k = 5.8
     im = art.Image.new("RGBA", (round(MONBAR[2] * k), round(MONBAR[3] * k)), (*GREY, 0))
@@ -187,46 +159,15 @@ def monitor_bar():
     return im
 
 
-def rating():
-    im = art.Image.new("RGBA", (150, 340), (*INK, 0))
-    d = art.ImageDraw.Draw(im)
-    c = (*INK, 255)
-    d.rounded_rectangle((2, 2, 147, 337), 8, outline=c, width=3)
-    for y in (60, 130, 190, 264):
-        d.line((2, y, 147, y), fill=c, width=3)
-    d.line((78, 130, 78, 337), fill=c, width=3)
-    for s, x, y, px in (("~AC LINE", 75, 32, 27), ("50-60Hz", 75, 80, 21), ("300W MAX", 75, 108, 21),
-                        ("~ACV", 40, 160, 20), ("A MAX", 113, 160, 18), ("100-120", 40, 228, 17), ("5.0 A", 113, 228, 19),
-                        ("220-240", 40, 300, 17), ("3.0 A", 113, 300, 19)):  # fmt: skip
-        d.text((x, y), s, font=art.font(SANS, px), fill=c, anchor="mm")
-    return im
-
-
-def esd():
-    im = art.Image.new("RGBA", (190, 150), (*INK, 0))
-    d = art.ImageDraw.Draw(im)
-    d.polygon([(50, 2), (92, 72), (8, 72)], fill=(*INK, 255))
-    d.line((30, 66, 62, 34), fill=(205, 201, 191, 255), width=8)
-    d.multiline_text(
-        (4, 80), "ELECTROSTATIC\nSENSITIVE\nDEVICES INSIDE", font=art.font(SANS, 20), fill=(*INK, 255), spacing=2
-    )
-    return im
-
-
 def artwork(a, model="B160L"):
-    at = art.Atlas(2048, 1024)
+    at = art.Atlas(2048, 2048)
     out = {}
 
     def put(name, pic, atlas=at):
         out[name] = (atlas.add(pic), pic.width / pic.height)
 
     put("bar", monitor_bar())
-    put("rear", ports())
     put("ctl", controls())
-    put("ac", rating())
-    put("esd", esd())
-    for s in "12":
-        put(s, art.text(s, BOLD, 60, INK, 2))
     tag = art.Image.new("RGBA", (round(KBTAG[0] * 8), round(KBTAG[1] * 8)), (*GREY, 0))
     d = art.ImageDraw.Draw(tag)
     d.rounded_rectangle((2, 2, tag.width - 3, tag.height - 3), 6, outline=(*GREY, 210), width=3)
@@ -246,17 +187,26 @@ def artwork(a, model="B160L"):
     ej = art.Image.new("RGBA", (120, 70), (*GREY, 0))
     art.ImageDraw.Draw(ej).polygon([(60, 6), (112, 62), (8, 62)], outline=(112, 109, 98, 255), width=5)
     put("eject", ej)
+    # raised marks on the CD-ROM drive: headphones by the socket, wedge over the thumbwheel
+    hd = art.Image.new("RGBA", (120, 140), (*GREY, 0))
+    d = art.ImageDraw.Draw(hd)
+    edge = (112, 109, 98, 255)
+    d.arc((18, 10, 102, 110), 160, 20, fill=edge, width=6)
+    for x in (14, 78):
+        d.rounded_rectangle((x, 76, x + 28, 128), 12, outline=edge, width=6)
+    put("phones", hd)
+    wd = art.Image.new("RGBA", (240, 60), (*GREY, 0))
+    art.ImageDraw.Draw(wd).polygon([(6, 54), (234, 6), (234, 54)], outline=edge, width=6)
+    put("wedge", wd)
     put("hplogo", hp_logo(80, NAVY))
-    at.im.save(f"{a}/hp_decals.png")
-
-    pa = art.Atlas(1536, 512, (205, 204, 198, 255))
-    put("bunit", plate(71, 10.2, 18, NAVY, model, visualize), pa)
+    pa = art.Atlas(2048, 2048, (205, 204, 198, 255), 6)
+    hpp.prints(put, lambda n, pic: put(n, pic.convert("RGBA"), pa), hp_logo, model)
     put("bmon", plate(61.5, 12.6, 14, MAROON, "A4033A", model_no, 1.0), pa)
-    sticker = art.Image.new("RGB", (500, 95), (232, 122, 62))
-    art.ImageDraw.Draw(sticker).text(
-        (250, 48), "ULTRA WIDE-SE SCSI", font=art.font(SANS, 40), fill=(90, 50, 40), anchor="mm"
-    )
-    put("wide", sticker, pa)
+    out["swatch"] = {}
+    for n, c in hpp.SWATCH.items():
+        r = pa.add(art.Image.new("RGBA", (20, 20), c))
+        out["swatch"][n] = ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
+    at.im.save(f"{a}/hp_decals.png")
     pa.im.convert("RGB").save(f"{a}/hp_badge.png")
     out["keys"] = kb.legends(enhanced_keys(), f"{a}/hpkeys.png", (74, 72, 70), "Nimbus Sans", TOPCUT)
     return out

@@ -277,6 +277,22 @@ def decal(name, w, h, centre, right, up, mat, rect):
     return ob
 
 
+def face(name, pts, normal, mat):
+    """One flat polygon that looks along `normal`."""
+    bm = bmesh.new()
+    f = bm.faces.new([bm.verts.new(p) for p in pts])
+    f.normal_update()
+    if f.normal.dot(Vector(normal)) < 0:
+        f.normal_flip()
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(ob)
+    me.materials.append(mat)
+    return ob
+
+
 def rrect_n(w, h, r, seg=4, n=8, cx=0.0, cy=0.0):
     """rrect with every straight side cut in n, for faces that are gently bowed."""
     p = rrect(w, h, r, seg, cx, cy)
