@@ -87,11 +87,12 @@ class Kit:
                              np.column_stack([run, np.full(len(run), h)])]) / m
         self.big.append((material, np.concatenate([a, b]), uv, float(run[-1]), h, 2))
 
-    def grid(self, material, rows, front, small=False, plan=False, crease=35.0):
+    def grid(self, material, rows, front, small=False, plan=False, crease=35.0, sharp=1.0):
         """A smooth surface through rows of points, each row as long as the others.
         front is as in strip, for the first band. It is cut where it bends by more
         than `crease` degrees between bands. small: its light is kept in the vertices.
-        plan: the texture lies as if seen from above, else it follows the surface."""
+        plan: the texture lies as if seen from above, else it follows the surface.
+        sharp: how many times finer its light is than that of the rest."""
         local = np.asarray(rows, float)
         m, n = local.shape[:2]
         p = self.place(local.reshape(-1, 3)).reshape(m, n, 3)
@@ -129,7 +130,7 @@ class Kit:
                          for k in range(count - 1) for i in range(n - 1)]
                 self.small.append((material, part.reshape(-1, 3), faces, uv, False))
             else:
-                self.big.append((material, part.reshape(-1, 3), uv, float(u[-1]), float(v[-1]), count))
+                self.big.append((material, part.reshape(-1, 3), uv, float(u[-1]) * sharp, float(v[-1]) * sharp, count))
 
     def wall(self, material, x0, x1, y0, y1, z=0.0, fit=False):
         """Facing +z."""

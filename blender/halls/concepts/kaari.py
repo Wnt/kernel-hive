@@ -68,6 +68,12 @@ def route(corners, radius=1.0):
 def turned(kit, material, profile, x=0.0, z=0.0, start=0.0, end=math.tau, sx=1.0, sz=1.0, sides=80):
     """A profile of (radius, height) turned about the vertical axis at x, z. Written
     upwards on the outside of a solid, or inwards along a floor, it faces outwards."""
+    (r, y), (last, top) = profile[-2:]
+    if last == 0 and y == top and r > 0.5 and end - start == math.tau:
+        disc(kit, material, x, y, z, r * sx, r * sz)
+        profile = profile[:-1]
+        if len(profile) == 1:
+            return
     count = max(3, math.ceil(sides * (end - start) / math.tau) + 1)
     a = np.linspace(start, end, count)
     ring = np.column_stack([np.sin(a) * sx, np.zeros(count), -np.cos(a) * sz])
@@ -78,6 +84,14 @@ def turned(kit, material, profile, x=0.0, z=0.0, start=0.0, end=math.tau, sx=1.0
     radii, heights = zip(*profile)
     kit.grid(material, rows, tuple(rows[0, middle] + out), plan=np.ptp(heights) < 0.03,
              small=max(radii) < 0.5 or lengths(np.array(profile))[-1] < 0.25)
+
+
+def disc(kit, material, x, y, z, rx, rz):
+    """A flat round top. Its rows run straight across: rings that shrink to a point
+    would smear the shadows of what stands on it into rays."""
+    a = np.linspace(-math.pi / 2, math.pi / 2, 49)
+    rows = [np.column_stack([x + np.sin(a) * rx, np.full(49, y), z + np.cos(a) * rz * t]) for t in np.linspace(1, -1, 17)]
+    kit.grid(material, rows, "up", plan=True, sharp=2.5)
 
 
 def pipe(kit, material, line, r, sides=8):
@@ -666,7 +680,7 @@ def aula(kit, helper):
         with kit.at(x, 0.11, z, turn):
             mushroom(kit, "white", 0, 0, 0)
             exhibit(kit, helper, stops, key, 0, 0)
-            arc_lamp(kit, 0, 0, 0, side, 280)
+            arc_lamp(kit, 0, 0, 0, side, 170)
         obstacles.append([x, z, 0.95])
 
     # The name, on the pier between the two middle tunnels.
