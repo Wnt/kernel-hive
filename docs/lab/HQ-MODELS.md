@@ -35,7 +35,7 @@ These models are **not wired into the hall**: they are judged in a separate view
   and the other shared files go through whoever runs the batch.
 - The kit's `panels` and `bays` (see `panels.py`) say what comes off and where the case is hollow.
   `build.py -- <id> <dir> --case` writes a model whose panels can be opened, and prints whether
-  the bay is empty. A machine that comes apart fully adds `open_art` and `open_parts`.
+  the bay is empty. A machine that comes apart fully adds `open_art` and `open_kit`.
 - `machines/<id>.sources.md` is the source table: every port, plug, logo, vent and main size, and
   the photo or document it follows. What no photo shows is asked for, then marked ESTIMATE.
 - Order that works: outer shells and front, `--quick` render, compare with the photo, then
