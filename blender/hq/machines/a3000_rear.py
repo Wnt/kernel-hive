@@ -54,6 +54,7 @@ def panel(m):
     geo.cut(ob, holes, m["dark"])
     out = [ob]
     # sheet lip under the rim of the cover, folded back from the panel
+    out.append(geo.cylinder("trimmer", 1.7, F - 3, F - 2, "y", m["blue"], (X(301.6), 12.9), 10, 0))
     out.append(geo.box("fill_perf", (18, 1, 70), (X(345), REAR - 5, 41), m["void"], 0))
     out.append(geo.box("fill_low", (60, 1, 16), (X(326), REAR - 7, 9), m["void"], 0))
     return out
@@ -112,22 +113,23 @@ def fan(m, arts):
         geo.shade(o, math.radians(100))
         return o
 
-    out += [hoop(r, y - 0.9 * (i % 2 == 9), n=n) for i, (r, n) in enumerate(((37.2, 36), (29.8, 32), (22.6, 26), (15.0, 20), (6.6, 14)))]
+    out += [hoop(r, y - 0.9 * (i % 2 == 9), n=n) for i, (r, n) in enumerate(((37.2, 34), (29.8, 28), (22.6, 24), (15.0, 18), (7.6, 14)))]
+    # two bent wires, each from a corner in past the middle and out to the corner above it
     for sx in (-1, 1):
-        out.append(hoop(3.6, y + 1.2, cx + sx * 4.6, cz, 14))
+        arm = [(35.8, F + 1.4, 35.8), (31.6, F + 2.2, 31.6), (27.4, y + 1.3, 27.4), (12.5, y + 1.3, 12.8), (6.6, y + 1.3, 6.6), (4.2, y + 1.3, 0)]
+        p = [(cx + sx * q, yy, cz + r) for q, yy, r in arm] + [(cx + sx * q, yy, cz - r) for q, yy, r in arm[-2::-1]]
+        out.append(geo.tube("strut", p, 0.85, m["steel"], 5, 2))
         for sz in (-1, 1):
             e = (cx + sx * 35.8, F + 1.4, cz + sz * 35.8)
-            p = [(cx + sx * 3.4, y + 1.3, cz + sz * 3.2), (cx + sx * 27.4, y + 1.3, cz + sz * 27.4), (cx + sx * 31.6, F + 2.2, cz + sz * 31.6), e]
-            s = geo.tube("strut", p, 0.85, m["steel"], 5, 2)
-            out += [s, geo.cylinder("eye", 4.0, F, F + 1.6, "y", m["steel"], (e[0], e[2]), 12, 0)]
+            out += [geo.cylinder("eye", 4.0, F, F + 1.6, "y", m["steel"], (e[0], e[2]), 12, 0)]
             out += ports.screw(m, arts, e[0], e[2], F + 1.4, 3.7, 1.8)
     return out
 
 
 def slots(m, arts):
-    """The bay of the four Zorro slots: a tray sunk 9 mm, blanks and their screws at the viewer's right."""
+    """The bay of the four Zorro slots: a tray sunk 15 mm with a perforated lip, four openings with a blank behind each."""
     v0, v1, z0, z1 = SLOTS
-    y = REAR - 9
+    y = REAR - 15
     out = []
 
     def at(v):
@@ -137,22 +139,21 @@ def slots(m, arts):
     geo.cut(floor, [geo.box("s", (100, 8, 12.4), (at(271), y, z - 6.2), None, 0) for z in ROWS], m["galv"])
     out.append(floor)
     for x in (at(v0) + 0.5, at(v1) - 0.5):
-        out.append(geo.box("slotwall", (1, 10, z1 - z0 + 2), (x, y + 4.5, z0 - 1), m["galv"], 0))
+        out.append(geo.box("slotwall", (1, 16, z1 - z0 + 2), (x, y + 7.5, z0 - 1), m["galv"], 0))
     for z in (z0 - 0.5, z1 - 0.5):
-        out.append(geo.box("slotwall", (v1 - v0, 10, 1), (at((v0 + v1) / 2), y + 4.5, z), m["galv"], 0))
+        out.append(geo.box("slotwall", (v1 - v0, 16, 1), (at((v0 + v1) / 2), y + 7.5, z), m["galv"], 0))
     for i, z in enumerate(ROWS):
-        mat = m["galv"] if i == 0 else m["raw"]
-        h = 17.2 if i == 0 else 12.0
-        ob = geo.box("blank", (106 if i == 0 else 99.4, 0.9, h), (at(269.5 if i == 0 else 271), y + (0.7 if i == 0 else -1.0), z - h / 2), mat, 0)
-        out.append(ob)
-        if i == 0:
+        out.append(geo.box("blank", (103, 0.9, 15), (at(271), y - 1.6, z - 7.5), m["raw"], 0))
+        if i == 0:  # the ribbed blank of the photographed unit
             for dz in (-3.6, 4.2):
-                out.append(geo.box("rib", (76, 1.0, 1.7), (at(266), y + 0.9, z + dz - 0.85), mat, 0.5, 1))
-            out.append(geo.cylinder("hole", 1.7, y + 1.1, y + 1.2, "y", m["dark"], (at(222.5), z + 4.2), 12))
-        # the blank's ear folds towards the viewer and is screwed to the side of the tray
-        out.append(geo.box("ear", (1.0, 8, 12), (at(323.6), y + 4.2, z - 3), mat, 0.3, 1))
-        out.append(geo.cylinder("earscrew", 2.6, at(328.8), at(324.0), "x", m["steel"], (y + 5.0, z + 8.0), 10, 0))
-    out.append(geo.box("fill_slots", (104, 1, 82), (at(271), y - 3, z0), m["void"], 0))
+                out.append(geo.box("rib", (76, 1.2, 1.7), (at(268), y - 1.0, z + dz - 0.85), m["raw"], 0.5, 1))
+            out.append(geo.cylinder("hole", 1.7, y - 1.14, y - 1.1, "y", m["dark"], (at(226.5), z + 1.5), 12, 0))
+        elif i < 3:  # half a hole shows at the end of the opening
+            out.append(geo.cylinder("hole", 2.0, y - 1.14, y - 1.1, "y", m["dark"], (at(221.4), z), 14, 0))
+        if i:  # tips of the screws that hold the blanks, at the bar above each
+            out.append(geo.cylinder("tip", 1.5, at(329.5), at(324.6), "x", m["steel"], (y + 4.5, z + 10.0), 8, 0))
+    out.append(mark(m, arts, "floor", 13, (at(271.5), REAR - 7.0, z0 + 0.56), LEFT, (0, -1, 0)))
+    out.append(geo.box("fill_slots", (104, 1, 82), (at(271), y - 4, z0), m["void"], 0))
     return out
 
 

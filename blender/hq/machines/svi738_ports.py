@@ -44,7 +44,7 @@ def side(m, arts):
         geo.cut(block, [geo.prism("t", [(y + a, JZ + b) for a, b in joy_shape(17.0, 8.6, 1.4)], "x", HWX - 6.2, HWX + 3, None)], m["black"])
         p.append(block)
         for px, pz, _ in ports.rows(9):
-            p.append(geo.cylinder("pin", 0.45, HWX - 6.4, HWX - 2.6, "x", m["gold"], (y + px, JZ + pz), 6))
+            p.append(geo.cylinder("pin", 0.45, HWX - 6.4, HWX - 2.6, "x", m["nickel"], (y + px, JZ + pz), 6))
     y, z = DIN
     stations = [(8.6, HWX - 0.4), (7.6, HWX - 0.4), (7.4, HWX - 1.0), (6.7, HWX - 1.2), (6.7, HWX - 2.6)]
     p.append(geo.loft("din", [geo.yz([(y + r * math.cos(2 * math.pi * i / 32), z + r * math.sin(2 * math.pi * i / 32)) for i in range(32)], x) for r, x in stations], m["black"], False, False))
@@ -75,9 +75,8 @@ def rear_holes(m, body):
         cut([geo.box("t", (2 * s, 14.2, 9.4), (x, P, z - 4.7), None, 0)])
         cut([geo.cylinder("t", 4.7, P - 7.2, P + 7.2, "y", None, (x + q * s, z), 20) for q in (-1, 1)])
     x, z = CEN
-    cut([geo.box("t", (42.2, 14, 14.0), (x, P, z - 7.8), None, 0)])
-    cut([geo.box("t", (49.4, 14.2, 10.4), (x, P, z - 4.8), None, 0)])
-    cut([geo.cylinder("t", 6.4, P - 7.4, P + 7.4, "y", None, (x + q * 20.6, z + 0.4), 24) for q in (-1, 1)])
+    cut([geo.box("t", (39.8, 14, 16.4), (x, P, z - 8.2), None, 0)])
+    cut([geo.cylinder("t", 5.4, P - 7.4, P + 7.4, "y", None, (x + q * 16.9, z), 24) for q in (-1, 1)])
     cut([geo.cylinder("t", 6.7, P - 7, P + 7, "y", None, q, 28) for q in RCA])
     cut([geo.cylinder("t", 6.7, P - 7, P + 7, "y", None, DC, 28)])
     cut([geo.box("t", (22.6, 14, 6.1), (SWITCH[0], P, SWITCH[1] - 3.05), None, 0)])
@@ -97,7 +96,7 @@ def rear(m, arts):
         p += ports.dsub({**m, "print": m["plate"], "steel": m["zinc"]}, arts, n, x, z, y + 1.2, name, posts=False)
         p += [ports.standoff(m, x + q * s, z, y + 1.2, 3.6, 2.7, "nickel") for q in (-1, 1)]
     p += centronics(m, arts, y)
-    for (x, z), mat in zip(RCA, ("red", "black", "black"), strict=True):
+    for (x, z), mat in zip(RCA, ("pale", "black", "black"), strict=True):
         p += phono(m, x, z, y, mat)
     x, z = DC
     p.append(ports.turned("dc", [(ring(6.5), y), (ring(5.3), y + 0.6), (ring(5.1), y + 0.4), (ring(4.9), y - 9)], m["black"], x, z, False, True))
@@ -122,7 +121,7 @@ def rear(m, arts):
 
 
 def phono(m, x, z, y, mat):
-    p = [geo.cylinder("rcaplate", 6.7, y - 3.4, y - 2.4, "y", m["dullzinc"], (x, z), 24)]
+    p = [geo.cylinder("rcaplate", 6.7, y - 3.4, y - 2.4, "y", m["nickel"], (x, z), 24)]
     c = [(ring(4.15), y - 2.6), (ring(4.15), y + 5.2), (ring(3.95), y + 5.6), (ring(3.55), y + 5.6), (ring(3.55), y + 0.2)]
     p.append(ports.turned("rca", c, m["steel"], x, z))
     p.append(ports.turned("sleeve", [(ring(3.55), y + 4.9), (ring(1.75), y + 4.9), (ring(1.65), y - 3)], m[mat], x, z, False, True))
@@ -133,7 +132,8 @@ def phono(m, x, z, y, mat):
 def centronics(m, arts, y):
     """14-way Amphenol socket for the printer: plate, shell, two screws, two wire bails folded out."""
     x, z = CEN
-    p = [geo.box("cenplate", (47.6, 1.2, 12.2), (x, y - 0.4, z - 6.0), m["nickel"], 0.3, 1)]
+    p = [geo.box("cenplate", (39.0, 1.2, 15.4), (x, y - 0.4, z - 7.7), m["nickel"], 0.3, 1)]
+    p += [geo.cylinder("cenear", 4.85, y - 0.95, y + 0.15, "y", m["nickel"], (x + q * 16.9, z), 20) for q in (-1, 1)]
     w, h = 21.0, 9.4
 
     def d(a, b, r):
@@ -143,13 +143,14 @@ def centronics(m, arts, y):
     p.append(ports.turned("censhell", s, m["steel"], x, z))
     p.append(ports.plate("cenface", d(w, h, 2.0), x, z, y + 4.6, m["plate"], arts["cen"][0], (w, h)))
     for q in (-1, 1):
-        sx = x + q * 19.2
-        p.append(geo.cylinder("censcrew", 2.9, y + 0.4, y + 2.4, "y", m["nickel"], (sx, z + 0.6), 14, 0.7))
-        p += [geo.box("cross", (a, 0.2, b), (sx, y + 2.42, z + 0.6 - b / 2), m["void"], 0) for a, b in ((3.4, 0.8), (0.8, 3.4))]
+        sx = x + q * 17.4
+        p.append(geo.cylinder("censcrew", 2.9, y + 0.4, y + 2.4, "y", m["nickel"], (sx, z), 14, 0.7))
+        p += [geo.box("cross", (a, 0.2, b), (sx, y + 2.42, z - b / 2), m["void"], 0) for a, b in ((3.4, 0.8), (0.8, 3.4))]
         p += [geo.box("clip", (2.0, 4.0, 2.2), (x + q * 15.4, y + 1.8, z + e - 1.1), m["nickel"], 0.3, 1) for e in (5.0, -5.0)]
-        # the bail turns on the two clips and hangs out to the side: a bent hexagon of 0.9 mm wire
+        # the bail turns on the two clips and hangs out to the side: a pointed pentagon of 0.9 mm wire
         a, b = x + q * 15.4, y + 3.4
-        pts = [(a, b, z + 4.0), (a + q * 5.0, b + 3.4, z + 4.6), (a + q * 9.6, b + 6.2, z + 2.8), (a + q * 11.6, b + 7.2, z), (a + q * 9.6, b + 6.2, z - 2.8), (a + q * 5.0, b + 3.4, z - 4.6), (a, b, z - 4.0)]
+        half = [(0, 0, 4.0), (6.4, 1.8, 3.7), (7.4, 2.1, 4.0), (13.0, 3.8, 6.8), (14.2, 4.1, 6.2), (19.3, 5.2, 1.5)]
+        pts = [(a + q * u, b + v, z + w) for u, v, w in [*half, *((u, v, -w) for u, v, w in reversed(half))]]
         p.append(geo.tube("bail", pts, 0.5, m["nickel"], 6, 1))
     return p
 
@@ -173,11 +174,11 @@ def dc_plug(m):
     return p
 
 
-ADAPTOR = (92.0, 74.0, 58.0)
+ADAPTOR = (80.0, 114.0, 58.0)
 
 
 def adaptor(m, arts):
-    """External mains transformer: black box with the SVI label. Only its top is seen in a photo; the box is an estimate."""
+    """TP-259 mains adaptor. Its plan follows the photos, 1 to 1.42; the absolute size and the height are estimates."""
     w, d, h = ADAPTOR
 
     def lp(i, z):
@@ -186,11 +187,13 @@ def adaptor(m, arts):
     loops = [lp(1.6, 1.6), lp(0.4, 2.6), lp(0, 4), lp(0, h / 2 - 0.4), lp(0.5, h / 2), lp(0, h / 2 + 0.4)]
     loops += [lp(i, h - a) for i, a in reversed(geo.edge_arc(3.0, 4))]
     p = [geo.loft("adaptor", loops, m["psu"])]
-    p.append(geo.decal("p_psulabel", *case.size(arts, "psulabel"), (-14, 4, h + 0.06), (1, 0, 0), (0, 1, 0), m["plate"], arts["psulabel"][0]))
-    p += [geo.cylinder("pad", 5, 0, 1.8, "z", m["rubber"], (x, y), 14) for x in (-36, 36) for y in (-28, 28)]
-    for x, r in ((-22, 4.6), (24, 3.6)):  # mains cord and low-voltage lead, both at the rear
-        p += [geo.cylinder("relief", r - 0.25 * i, d / 2 + 3 * i, d / 2 + 2 + 3 * i, "y", m["lead"], (x, 16), 12) for i in range(5)]
-        p.append(geo.cylinder("relief", r * 0.62, d / 2 - 1, d / 2 + 15.4, "y", m["lead"], (x, 16), 10))
+    p.append(geo.decal("p_psulabel", *case.size(arts, "psulabel"), (0, 4, h + 0.06), (1, 0, 0), (0, 1, 0), m["under"], arts["psulabel"][0]))
+    p += [geo.cylinder("pad", 5, 0, 1.8, "z", m["rubber"], (x, y), 14) for x in (-31, 31) for y in (-46, 46)]
+    # round mains cord at the head of the label, flat twin low-voltage lead at its foot
+    p += [geo.cylinder("relief", 4.6 - 0.25 * i, d / 2 + 3 * i, d / 2 + 2 + 3 * i, "y", m["lead"], (0, 16), 12) for i in range(5)]
+    p.append(geo.cylinder("relief", 2.9, d / 2 - 1, d / 2 + 15.4, "y", m["lead"], (0, 16), 10))
+    p += [geo.box("relief", (11 - 0.7 * i, 2.0, 7 - 0.5 * i), (0, -d / 2 - 1 - 3 * i, 12.5 + 0.25 * i), m["lead"], 0.4, 1) for i in range(5)]
+    p.append(geo.box("relief", (6.4, 16, 3.6), (0, -d / 2 - 7, 14.2), m["lead"], 0.4, 1))
     return p
 
 
@@ -207,18 +210,25 @@ def leads(m, pose, at_tv, at_psu):
     e, ty = ay + tv.PLUG_END - 2, at_tv[1]
     pts = [s, t, (x - 28, t[1] + 14, 18), (x - 74, t[1] + 12, 2.6), (-190, ty + 20, 2.4), (-206, ty + 120, 2.4), (-200, ty + 226, 2.4), (-168, ty + 286, 2.4), (-104, ty + 298, 2.6),
            (ax + 30, ty + 288, 16), (ax + 28, ty + 262, 46), (ax + 13, ty + 238, 65), (ax + 2, e + 9, az), (ax, e, az)]  # fmt: skip
-    p.append(geo.tube("aerial", pts, 2.3, m["lead"], 8, 5))
+    p.append(geo.tube("aerial", pts, 2.3, m["lead"], 8, 7))
     # 16 V lead of the adaptor
     x, z = DC
     p += pose.parts([geo.move(o, (x, P - 2.4, z)) for o in dc_plug(m)])
     s, t = pose((x, P - 2.4 + DC_END - 2, z)), pose((x, P + DC_END + 12, z - 3))
-    w, d, _ = ADAPTOR
-    qx, qy = at_psu[0] + 24, at_psu[1] + d / 2
-    pts = [s, t, (x - 18, t[1] + 4, 22), (x - 48, t[1] - 6, 3), (x - 82, t[1] - 8, 2.2), (-230, t[1] + 40, 2.2), (-230, qy + 8, 2.2), (qx + 24, qy + 44, 2.2), (qx + 3, qy + 40, 9), (qx, qy + 26, 15), (qx, qy + 14, 16)]
-    p.append(geo.tube("lowvolt", pts, 2.1, m["lead"], 8, 5))
+    _, d, _ = ADAPTOR
+    qx, qy = at_psu[0], at_psu[1] + d / 2
+    ey = at_psu[1] - d / 2 - 14
+    pts = [s, t, (x - 18, t[1] + 4, 22), (x - 48, t[1] - 6, 3), (x - 82, t[1] - 9, 1.8), (-238, t[1] - 14, 1.8), (qx + 14, ey - 34, 1.8), (qx + 1, ey - 20, 8), (qx, ey - 6, 15), (qx, ey + 2, 16)]
+    for q in (-1, 1):  # flat twin lead: two wires side by side
+        side = []
+        for i, v in enumerate(pts):
+            f, g = pts[max(i - 1, 0)], pts[min(i + 1, len(pts) - 1)]
+            ux, uy = g[0] - f[0], g[1] - f[1]
+            ln = math.hypot(ux, uy) or 1.0
+            side.append((v[0] - q * 1.35 * uy / ln, v[1] + q * 1.35 * ux / ln, v[2]))
+        p.append(geo.tube("lowvolt", side, 1.5, m["lead"], 6, 4))
     # both mains cords over the rear of the desk
-    qx = at_psu[0] - 22
-    p.append(geo.tube("mainslead", [(qx, qy + 14, 16), (qx - 1, qy + 34, 9), (qx - 6, qy + 70, 3.2), (qx + 4, qy + 190, 3.2), (qx + 8, 330, 3.2)], 3.0, m["lead"], 8, 5))
+    p.append(geo.tube("mainslead", [(qx, qy + 14, 16), (qx - 1, qy + 34, 9), (qx - 6, qy + 70, 3.2), (qx + 4, qy + 190, 3.2), (qx + 8, 330, 3.2)], 3.0, m["lead"], 8, 8))
     c = tv.CORD
     p += [geo.move(o, at_tv) for o in tv.mains(m, [(c[0] + 3, c[1] + 26, 10), (c[0] + 14, c[1] + 60, 3.4), (c[0] + 12, 330 - at_tv[1], 3.4)])]
     return p

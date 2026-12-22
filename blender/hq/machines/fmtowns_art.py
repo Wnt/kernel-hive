@@ -16,8 +16,8 @@ except ImportError:  # inside Blender only the swatches below are used
 GREEN, PALE, INK = (22, 178, 116), (214, 216, 214), (38, 40, 46)
 CAP = {"g": (88, 88, 86), "k": (36, 37, 39)}
 SWATCH = {
-    "smooth": "#5b5d63", "groove": "#1c1d1f", "dark": "#232427", "black": "#0e0e10", "void": "#050506", "drive": "#656150", "driveslot": "#2c2a25",
-    "zinc": "#a19c8c", "zincdark": "#77725f", "cream": "#d9cf9e", "red": "#a3202a", "brass": "#8f7d55", "flap": "#55554c", "blue": "#5b76b8", "lens": "#0d1410",
+    "smooth": "#5b5d63", "groove": "#1c1d1f", "dark": "#232427", "black": "#0e0e10", "void": "#050506", "drive": "#5a584e", "driveslot": "#2c2a25",
+    "zinc": "#bcbdbc", "chassis": "#8f9493", "cream": "#d9cf9e", "red": "#a3202a", "brass": "#8f7d55", "flap": "#55554c", "blue": "#5b76b8", "lens": "#0d1410",
     "ledoff": "#3b3330", "white": "#c9cac8", "mouse": "#63635f", "mouseplug": "#595d60", "gliss": "#a9abb2", "feet": "#34363a",
 }  # fmt: skip
 GLOSSY = {"gblack": "#08080a", "gdark": "#1b1c1f", "lampon": "#4fe04a", "gsteel": "#8f8d86"}
@@ -411,7 +411,7 @@ def artwork(a, keys, top):
 
     put("towns", towns(15), 15)
     put("townskb", towns(26, width=43.0, third="KEYBOARD FMT-KB105"), 26)
-    put("townsmon", towns(26, width=37.0), 26)
+    put("townsmon", towns(26, width=41.0), 26)
     put("fujitsu", fujitsu(26, 17.4), 26)
     put("oldfujitsu", old_fujitsu(22), 22)
     put("cd", compact_disc(24), 24)
@@ -445,27 +445,36 @@ def artwork(a, keys, top):
     frame = art.Image.new("L", (17 * 24, 6 * 24), 0)
     art.ImageDraw.Draw(frame).rectangle((3, 3, 17 * 24 - 4, 6 * 24 - 4), outline=255, width=4)
     put("cdwin", inked(frame, (44, 45, 49)), 24)
-    sun = art.Image.new("L", (360, 160), 0)
-    d = art.ImageDraw.Draw(sun)
+    signs = {n: art.Image.new("L", (160, 160), 0) for n in ("turn", "sun", "half")}  # moulded over the display's knobs
+    d = art.ImageDraw.Draw(signs["turn"])
+    d.ellipse((38, 38, 122, 122), outline=255, width=9)
+    d.rectangle((70, 30, 90, 60), fill=0)
+    d.rectangle((70, 100, 90, 130), fill=0)
+    d.polygon([(66, 26), (66, 62), (92, 44)], fill=255)
+    d.polygon([(94, 98), (94, 134), (68, 116)], fill=255)
+    d = art.ImageDraw.Draw(signs["sun"])
     d.ellipse((50, 50, 110, 110), outline=255, width=9)
     for i in range(8):
-        c, s = math.cos(i * math.pi / 4), math.sin(i * math.pi / 4)
-        d.line((80 + 42 * c, 80 + 42 * s, 80 + 60 * c, 80 + 60 * s), fill=255, width=9)
-    d.ellipse((230, 50, 290, 110), outline=255, width=9)
-    d.pieslice((230, 50, 290, 110), 90, 270, fill=255)
-    put("e_knobs", emboss(shrink(sun, 440, 196), 20), 20)
+        c, q = math.cos(i * math.pi / 4), math.sin(i * math.pi / 4)
+        d.line((80 + 44 * c, 80 + 44 * q, 80 + 62 * c, 80 + 62 * q), fill=255, width=9)
+    d = art.ImageDraw.Draw(signs["half"])
+    d.ellipse((42, 42, 118, 118), outline=255, width=9)
+    d.pieslice((42, 42, 118, 118), 270, 90, fill=255)
+    for n, im in signs.items():
+        put("e_" + n, emboss(shrink(im, 150, 150), 20), 20)
+    put("e_oldfujitsu", emboss(old_fujitsu(22).getchannel("A"), 22), 22)
     put("export", export_label(), 16)
     put("rating", rating_label(), 16)
     put("approval", approval_label(), 12)
     put("mouselabel", mouse_label(), 14)
     put("monlabel", monitor_label(), 12)
     put("printer", contacts(35.2, 9.4, (12, 2.16, 2.55, 0.9, 1.9), (24, 24, 26), (30.0, 4.4, (6, 6, 7))), 24)
-    put("fdd", contacts(41.0, 6.4, (25, 1.27, 1.25, 0.42, 0.7), (16, 16, 18), (38.6, 4.4, (7, 7, 8)), (150, 128, 72)), 24)
+    put("fdd", contacts(36.0, 7.5, (25, 1.27, 1.85, 0.6, 0.75), (20, 20, 22), (33.6, 2.4, (5, 5, 6)), (176, 150, 84)), 24)
     put("louvre", perforated(), 8)
     import ports
 
-    put("da15", ports.face_art(25.6, 8.7, ports.rows(15)), ports.PPM)
-    put("db25", ports.face_art(39.3, 8.7, ports.rows(25)), ports.PPM)
+    put("da15", ports.face_art(25.6, 8.7, coax=ports.rows(15), bg=(92, 95, 102)), ports.PPM)
+    put("db25", ports.face_art(39.3, 8.7, coax=ports.rows(25), bg=(92, 95, 102)), ports.PPM)
     put("minidin", ports.minidin_art(), ports.PPM)
     put("cross", cross(), 30)
     smoke = art.Image.new("RGBA", (32, 32), (6, 6, 8, 222))

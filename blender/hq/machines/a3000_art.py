@@ -1,9 +1,9 @@
 """Printed matter of the Amiga 3000 desk set, drawn with Pillow: badges, labels, port legends, connector
 faces, key legends.
 
-Fonts, all SIL OFL from github.com/google/fonts, looked up in $HQ_FONTS: EB Garamond italic (AMIGA), EB Garamond
-(3000), Cabin bold (Commodore), Michroma (1950). They were laid beside straight photos and are close stand-ins, not
-the maker's own letters; the C= emblem is traced. No serial numbers: their places are left blank, bar codes are invented.
+The words Commodore, AMIGA and 3000 are traced off the badge (a3000_marks.py), the C= emblem off the keyboard's label.
+Fonts, SIL OFL from github.com/google/fonts, looked up in $HQ_FONTS: EB Garamond italic (the A of the Amiga keys) and
+Michroma (1950); Nimbus Sans for the rest. No serial numbers: their places are left blank, bar codes are invented.
 """
 
 import math
@@ -12,11 +12,14 @@ import random
 
 import art
 import ports
+from PIL import ImageChops
 
-PRINT, INK, GREY = (103, 116, 143), (30, 32, 36), (142, 140, 137)
+from machines import a3000_marks as marks
+
+PRINT, INK, GREY = (103, 116, 143), (30, 32, 36), (95, 90, 92)
 # plain small parts sample one patch each of the plate atlas: fewer materials, fewer draws
 SWATCH = {"dark": "#1b1b1d", "void": "#060607", "black": "#1d1d1f", "cable": "#b9b4a8", "gold": "#a58c4e", "red": "#b32a2c",
-          "white": "#dcdad2", "raw": "#a59e90", "blue": "#2f86c4", "led": "#5c5d5c", "green": "#7fb64a", "rubber": "#33312f",
+          "white": "#dcdad2", "raw": "#cbc9c2", "cork": "#a98a5e", "hub": "#8f9ba8", "blue": "#2f86c4", "led": "#6a625c", "green": "#4fbe6e", "rubber": "#33312f",
           "button": "#85817a", "zinc": "#b9bdbb", "groove": "#8f8b80", "seam": "#5f5b52", "slate": "#3d4249"}  # fmt: skip
 
 
@@ -38,6 +41,34 @@ def ink(s, f, colour, w=None, h=None, stroke=0):
     im = im.resize((round(w or im.width * (h or im.height) / im.height), round(h or im.height * (w or im.width) / im.width)), art.Image.LANCZOS)
     out = art.Image.new("RGBA", im.size, (*colour, 0))
     out.putalpha(im)
+    return out
+
+
+def traced(word, colour, w):
+    """A traced word, w pixels wide."""
+    asp, shapes = word
+    k = w * 4 / 2000
+    im = art.Image.new("L", (round(w * 4), round(w * 4 * asp)), 0)
+    d = art.ImageDraw.Draw(im)
+    for hole, pts in shapes:
+        d.polygon([tuple(float(q) * k for q in p.split(",")) for p in pts.split()], fill=0 if hole else 255)
+    im = im.resize((round(w), round(w * asp)), art.Image.LANCZOS)
+    out = art.Image.new("RGBA", im.size, (*colour, 0))
+    out.putalpha(im)
+    return out
+
+
+def moulded(im, k):
+    """Raised letters in the colour of the case: a lit upper left edge and a shaded lower right one, k pixels wide."""
+    n = art.Image.new("L", (im.width + 4 * k, im.height + 4 * k), 0)
+    n.paste(im.getchannel("A"), (2 * k, 2 * k))
+    low = ImageChops.subtract(ImageChops.offset(n, k, k), n)
+    lit = ImageChops.subtract(ImageChops.offset(n, -k, -k), n)
+    out = art.Image.new("RGBA", n.size, (96, 90, 78, 0))
+    out.putalpha(low.point(lambda v: v * 200 // 255))
+    top = art.Image.new("RGBA", n.size, (250, 247, 238, 0))
+    top.putalpha(lit)
+    out.paste(top, (0, 0), lit)
     return out
 
 
@@ -64,7 +95,7 @@ def emblem(size, colour):
 def commodore(w, colour, f=0.135, gap=0.045):
     """Emblem and word, w pixels wide in all."""
     e = emblem(w * f, colour)
-    t = ink("Commodore", face("Cabin.ttf", 200, 700, 100), colour, w * (1 - gap) - e.width)
+    t = traced(marks.COMMODORE, colour, w * (1 - gap) - e.width)
     im = art.Image.new("RGBA", (round(w), max(e.height, t.height) + 4), (*colour, 0))
     im.paste(e, (0, (im.height - e.height) // 2))
     im.paste(t, (im.width - t.width, (im.height - t.height) // 2 - round(t.height * 0.04)))
@@ -72,7 +103,7 @@ def commodore(w, colour, f=0.135, gap=0.045):
 
 
 def amiga(w, colour):
-    return ink("AMIGA", face("EBGaramond-Italic.ttf", 300, 800), colour, w, w * 0.198)
+    return traced(marks.AMIGA, colour, w)
 
 
 def logo_front(k=24):
@@ -85,15 +116,15 @@ def logo_front(k=24):
     put(commodore(33.2 * k, PRINT, 0.142), 8.5, 0)
     put(amiga(34.4 * k, PRINT), 8.8, 5.5)
     art.ImageDraw.Draw(im).rectangle((0, 14.6 * k, 52 * k, 14.95 * k), fill=(*PRINT, 255))
-    put(ink("3000", face("EBGaramond.ttf", 300, 430), PRINT, 19.6 * k, 6.7 * k, 4), 16.1, 16.7)
+    put(traced(marks.N3000, PRINT, 19.6 * k), 16.1, 16.7)
     return im
 
 
 def logo_keyboard(k=24):
     im = art.Image.new("RGBA", (round(34 * k), round(12.4 * k)), (*GREY, 0))
-    c = commodore(33 * k, (118, 117, 118), 0.142)
+    c = commodore(33 * k, GREY, 0.142)
     im.paste(c, (0, 0), c)
-    p = amiga(33.6 * k, (118, 117, 118))
+    p = amiga(33.6 * k, GREY)
     im.paste(p, (0, round(5.4 * k)), p)
     return im
 
@@ -110,9 +141,9 @@ def badge1950(k=20):
     return im.convert("RGBA")
 
 
-def wide(s, w, h, colour=INK, bold=False):
+def wide(s, w, h, colour=INK, bold=False, thin=False):
     """The extended grotesque of Commodore's rear panel, w x h pixels (h the capitals)."""
-    return ink(s, art.font("Nimbus Sans" + (":bold" if bold else ""), 200), colour, w, h, 0 if bold else 3)
+    return ink(s, art.font("Nimbus Sans" + (":bold" if bold else ""), 200), colour, w, h, 0 if bold or thin else 3)
 
 
 class Sheet:
@@ -200,10 +231,23 @@ def din5(k=24):
     d.ellipse((c - 6.3 * 2 * k, c - 6.3 * 2 * k, c + 6.3 * 2 * k, c + 6.3 * 2 * k), fill=(46, 46, 50))
     for a in (180, 225, 270, 315, 360):
         x, y = c + 4.6 * 2 * k * math.cos(math.radians(a)), c - 4.6 * 2 * k * math.sin(math.radians(a))
-        for r, f in ((1.15, (78, 78, 82)), (0.98, (4, 4, 5))):
+        ux, uy = (x - c) / (9.2 * k), (y - c) / (9.2 * k)
+        for r, f in ((1.4, (92, 92, 97)), (1.2, (4, 4, 5))):  # a round hole with a slot towards the middle
             d.ellipse((x - r * 2 * k, y - r * 2 * k, x + r * 2 * k, y + r * 2 * k), fill=f)
+            d.line((x, y, x - ux * 5.0 * k, y - uy * 5.0 * k), fill=f, width=round((1.5 if r > 1.3 else 1.1) * k))
     d.rectangle((c - 1.4 * 2 * k, c - 6.5 * 2 * k, c + 1.4 * 2 * k, c - 4.4 * 2 * k), fill=(4, 4, 5))
     return im.resize((15 * k, 15 * k), art.Image.LANCZOS)
+
+
+def floor_holes(k=14):
+    """The 32 holes in the lip under the slots, seen from above, 101 x 13 mm."""
+    im = art.Image.new("RGBA", (101 * k, 13 * k), (12, 12, 14, 0))
+    d = art.ImageDraw.Draw(im)
+    for row, (n, x0) in enumerate(((11, 5.5), (10, 10.0), (11, 5.5))):
+        for i in range(n):
+            x, y = x0 + 9 * i, 2.2 + 4.3 * row
+            d.ellipse(((x - 1.75) * k, (y - 1.75) * k, (x + 1.75) * k, (y + 1.75) * k), fill=(12, 12, 14, 255))
+    return im
 
 
 def modes(k=22):
@@ -228,7 +272,7 @@ def power_mark(k=22):
 
 
 def label_keyboard(k=8):
-    """Underside label of the keyboard, 76 x 47 mm, its serial left out."""
+    """Underside label of the keyboard, 82 x 51 mm, drawn as 76 x 47, its serial left out."""
     s = Sheet(76, 47, (221, 217, 212), k)
     c = commodore(48 * s.k, (44, 52, 62), 0.15, 0.08)
     s.im.paste(c, (round(3 * s.k), round(2.4 * s.k)), c)
@@ -242,7 +286,7 @@ def label_keyboard(k=8):
     s.d.rectangle((3.2 * s.k, 27.6 * s.k, 40 * s.k, 40.8 * s.k), outline=INK, width=round(0.35 * s.k))
     s.text("SERIAL NO.", 5, 28.9, 12.8, 1.5)
     s.text("Commodore Business", 50.8, 36.6, 21.8, 1.5)
-    s.text("Machines Inc.", 50.8, 39.1, 13.6, 1.5)
+    s.text("Machines, Inc.", 50.8, 39.1, 14.2, 1.5)
     s.rule(3, 72, 43, 0.3)
     s.text("Made in Malaysia", 50.8, 44.4, 18, 1.5)
     return s.done()
@@ -250,7 +294,7 @@ def label_keyboard(k=8):
 
 # --- keyboard legends: (kind, x, y, size, value) of art.keytop, y at the base line -------------
 
-BIG, MID, SMALL = 3.55, 2.7, 2.2
+BIG, MID, SMALL = 5.05, 3.5, 2.45
 
 
 def shift_arrow(d, x, y, s, c):
@@ -263,8 +307,17 @@ def tab_arrows(d, x, y, s, c):
     for yy, f in ((y, -1), (y + s * 1.35, 1)):
         a, b = (x, x + s) if f > 0 else (x + s, x)
         d.line((a, yy, b, yy), fill=c, width=w)
-        d.polygon([(b, yy), (b - f * s * 0.36, yy - s * 0.22), (b - f * s * 0.36, yy + s * 0.22)], fill=c)
-        d.line((b, yy - s * 0.3, b, yy + s * 0.3), fill=c, width=w)
+        d.polygon([(b, yy), (b - f * s * 0.36, yy - s * 0.2), (b - f * s * 0.36, yy + s * 0.2)], fill=c)
+        d.line((b, yy - s * 0.27, b, yy + s * 0.27), fill=c, width=w)
+
+
+def word(text, weight):
+    """Regular Nimbus Sans, thickened by `weight` of its size; y at the base line. The keys' letters lie between regular and bold."""
+
+    def draw(d, x, y, s, c):
+        d.text((x, y), text, font=art.font("Nimbus Sans", s * 1.36), fill=c, stroke_width=round(s * weight), stroke_fill=c, anchor="ls")
+
+    return draw
 
 
 def arrow(way):
@@ -295,8 +348,8 @@ def amiga_a(outline):
     return draw
 
 
-FN = {"SHIFT": (shift_arrow, 1.5, 1.4, 3.0), "TAB": (tab_arrows, 0.9, 2.6, 2.9), "AMIGA": (amiga_a(False), 1.3, 4.6, 3.6),
-      "AMIGA2": (amiga_a(True), 1.3, 4.6, 3.6), "BKSP": (arrow("l"), 1.6, 0.9, 3.4)}  # fmt: skip
+FN = {"SHIFT": (shift_arrow, 1.5, 1.2, 4.9), "TAB": (tab_arrows, 0.9, 2.7, 5.3), "AMIGA": (amiga_a(False), 1.3, 5.9, 4.6),
+      "AMIGA2": (amiga_a(True), 1.3, 5.9, 4.6), "BKSP": (arrow("l"), 2.0, 1.2, 5.2)}  # fmt: skip
 
 
 def legend(s):
@@ -305,17 +358,17 @@ def legend(s):
         fn, x, y, z = FN[s]
         return [("fn", x, y, z, fn)]
     if s.startswith("arrow:"):
-        return [("fn", 2.6, 1.0, 3.4, arrow(s[6:]))]
+        return [("fn", 3.0, 1.2, 5.0, arrow(s[6:]))]
     if s == "CAPS":
-        return [("t", 0.9, 6.6, 2.0, "Caps\nLock"), ("dot", 7.4, 1.0, 1.7, "")]
+        return [("t", 0.9, 8.0, 2.4, "Caps"), ("t", 0.9, 11.9, 2.4, "Lock"), ("dot", 6.9, 1.0, 2.7, "")]
     if s == "ENTER2":
-        return [("t", 3.2, 3.0 + 2.6 * i, 1.75, c) for i, c in enumerate("Enter")]
+        return [("t", 3.0, 3.4 + 2.9 * i, 2.0, c) for i, c in enumerate("Enter")]
     if "\n" in s:
         a, b = s.split("\n")
-        return [("t", 1.5, 3.7, MID, a), ("t", 1.5, 9.6, MID, b)]
+        return [("fn", 1.3, 4.6, MID, word(a, 0.028)), ("fn", 1.3, 12.0, MID, word(b, 0.028))]
     if len(s) == 1:
-        return [("t", 1.3, 4.5, BIG, s)]
-    return [("t", 0.8, 3.1, SMALL, s)]
+        return [("fn", 1.4, 6.9, BIG, word(s, 0.012))]
+    return [("t", 0.9, 3.9, SMALL, s)]
 
 
 WORDS = {  # rear panel legends: text, width, capital height (mm), off 900137589486/04, /05
@@ -339,6 +392,7 @@ def artwork(a):
     put("ntsc", sticker())
     put("code", barcode(41.4, 13.2, words=(("A3000", 2.4, 4.0, 5.0), ("MA", 2.4, 8.4, 2.2))))
     put("klabel", label_keyboard())
+    put("ulabel", barcode(90, 37, 8, x0=8, x1=80, y0=6, y1=26))
     for n in (25, 23):
         w = 38.9 if n == 25 else 36.2
         put(f"db{n}", ports.face_art(w + 0.4, 8.7, coax=ports.rows(n, r=0.8), bg=(88, 89, 96)))
@@ -355,9 +409,10 @@ def artwork(a):
     k = 20
     for n, (s, w, h) in WORDS.items():
         put(n, wide(s, w * k, h * k, (34, 35, 38)), dt)
-    put("power", wide("POWER", 12.6 * k, 2.9 * k, (150, 147, 140)), dt)
-    put("hard", wide("HARD  DISK", 20 * k, 2.9 * k, (150, 147, 140)), dt)
-    put("io", wide("I/O", 9.6 * k, 5.0 * k, (112, 109, 102)), dt)
+    put("power", moulded(wide("POWER", 12.6 * k, 2.9 * k), 5), dt)
+    put("hard", moulded(wide("HARD  DISK", 20 * k, 2.9 * k), 5), dt)
+    put("io", wide("I/O", 9.6 * k, 5.0 * k, (104, 101, 95), thin=True), dt)
+    put("floor", floor_holes(), dt)
     put("modes", modes(), dt)
     put("onoff", power_mark(), dt)
     cross = art.Image.new("RGBA", (96, 96), (30, 30, 32, 0))

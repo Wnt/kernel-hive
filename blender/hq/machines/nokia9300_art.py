@@ -18,10 +18,10 @@ except ImportError:
 
 K, SS = 22, 2
 RW, RH = 133.0, 53.0  # each big patch, mm
-SILVER, DARK, KEY, DECKKEY, DECK = (148, 148, 144), (80, 81, 84), (145, 145, 143), (155, 154, 148), (149, 148, 143)
-INK, BLUE, RED = (38, 38, 42), (46, 92, 164), (150, 44, 44)
-SWATCH = {"void": "#060607", "rubber": "#8f908c", "inner": "#a5a59f", "sheet": "#8b8a84", "gold": "#b8924a", "black": "#18181a", "soft": "#1d1d1f",
-          "pin": "#d0d0cc", "stick": "#aeada8", "ring": "#77777a", "band": "#a3a29c", "collar": "#565654"}  # fmt: skip
+SILVER, DARK, KEY, DECKKEY, DECK = (148, 148, 144), (105, 106, 106), (145, 145, 143), (155, 154, 148), (149, 148, 143)
+INK, BLUE, RED = (38, 38, 42), (20, 115, 165), (120, 30, 35)
+SWATCH = {"void": "#060607", "rubber": "#b7b7b1", "inner": "#a5a59f", "sheet": "#8b8a84", "gold": "#b8924a", "black": "#18181a", "soft": "#1d1d1f",
+          "pin": "#d0d0cc", "stick": "#aeada8", "ring": "#77777a", "band": "#a3a29c"}  # fmt: skip
 
 # letters as polygons in units of the cap height / 27; None starts a hole
 _O = [(5, 0), (30, 0), (35, 5), (35, 22), (30, 27), (5, 27), (0, 22), (0, 5)]
@@ -182,9 +182,9 @@ def front():
     shift(s, x - 3.6, y + 1.7)
     for n, m in (("softl", 1), ("softr", -1)):  # a bar with one end turned down
         x, y = at(n)
-        s.line([(x - 1.9 * m, y - 0.3), (x + 1.9 * m, y - 0.3), (x + 1.9 * m, y + 0.55)], (52, 56, 92), 0.42)
+        s.line([(x - 1.9 * m, y - 0.3), (x + 1.9 * m, y - 0.3), (x + 1.9 * m, y + 0.55)], (0, 90, 150), 0.42)
     x, y = at("send")
-    s.line([(x - 1.9, y + 0.5), (x - 1.9, y - 0.7), (x + 1.2, y - 0.7), (x + 1.9, y - 0.1), (x + 1.9, y + 0.8)], (66, 82, 74), 0.42)
+    s.line([(x - 1.9, y + 0.5), (x - 1.9, y - 0.7), (x + 1.2, y - 0.7), (x + 1.9, y - 0.1), (x + 1.9, y + 0.8)], (40, 140, 60), 0.42)
     x, y = at("end")
     s.line([(x - 1.9, y + 0.55), (x - 1.9, y - 0.15), (x - 1.2, y - 0.8), (x + 1.9, y - 0.8), (x + 1.9, y + 0.55)], RED, 0.42)
     s.line([(x - 1.9, y + 0.5), (x + 0.4, y + 0.5), (x + 0.4, y - 0.1), (x - 1.3, y - 0.1)], RED, 0.36)
@@ -204,6 +204,28 @@ def lens(s, x, y, sign):
         s.line([(x, y - 0.55), (x, y + 0.55)], BLUE, 0.2)
 
 
+def drops(s, x, y):
+    """Synchronise: two comma-shaped drops chasing each other, the left one filled."""
+
+    def drop(m):  # round head, tail swung along the circle
+        head = [(0.62 * math.cos(t) - 0.62, 0.62 * math.sin(t) - 0.35) for t in [math.pi * (0.15 - i / 9) for i in range(10)]]
+        outer = [(1.42 * math.cos(t), 1.42 * math.sin(t)) for t in [math.pi * (1.12 - 0.72 * i / 10) for i in range(11)]]
+        inner = [(0.55 * math.cos(t) + 0.1, 0.62 * math.sin(t) + 0.55) for t in [math.pi * (0.45 + 0.75 * i / 7) for i in range(8)]]
+        return [(x + m * a, y + m * b) for a, b in [*head, *outer, *inner]]
+
+    s.poly(drop(1), BLUE)
+    q = drop(-1)
+    s.line([*q, q[0], q[1]], BLUE, 0.18)
+
+
+def ampersand(s, r, base):
+    """Nokia's own form: a 3 turned round, with a stroke through its waist."""
+    k = 2.1 / 10
+    pts = lay.smooth([(6.2, 1.2), (4.2, 0.2), (1.9, 0.6), (1.0, 2.4), (1.9, 4.2), (4.0, 4.8)], 5), lay.smooth([(4.0, 4.8), (1.4, 5.0), (0.3, 7.2), (1.2, 9.3), (3.6, 10.0), (5.7, 9.2), (6.2, 7.2), (6.2, 4.8)], 5), [(3.6, 4.8), (7.8, 4.8)]
+    for p in pts:
+        s.line([(r - 8.0 * k + a * k, base - 2.1 + b * k) for a, b in p], INK, 0.27)
+
+
 def deck():
     s = Sheet(RW, RH, DECK)
     for n, x0, x1, y0, y1 in lay.board():
@@ -216,7 +238,10 @@ def deck():
         elif n in TOP:
             main = {"~": "#"}.get(n, n)
             s.text(main, x, near - 1.25, 2.35, INK)
-            s.text(TOP[n], r, f + 2.75, 2.1, INK, "rs")
+            if n == "7":
+                ampersand(s, r, f + 2.75)
+            else:
+                s.text(TOP[n], r, f + 2.75, 2.1, INK, "rs")
             if n in SIDE:
                 s.text(SIDE[n], x + 2.6, near - 1.25, 2.2, BLUE)
         elif n in ("Esc", "Caps", "Menu", "Ctrl"):
@@ -227,15 +252,16 @@ def deck():
             s.text(n, x, near - 1.25, 2.4, INK)
         if n == "=":  # synchronise: two swirling drops
             cx, cy = x + 3.6, near - 2.3
-            s.circle(cx - 0.5, cy + 0.15, 1.05, BLUE)
-            s.circle(cx + 0.45, cy - 0.35, 0.95, DECKKEY)
-            s.circle(cx + 0.55, cy - 0.35, 0.95, BLUE, 0.18)
-            s.line([(cx - 0.35, cy + 1.15), (cx + 0.6, cy + 0.95), (cx + 1.35, cy + 0.35)], BLUE, 0.18)
+            drops(s, cx + 0.25, cy)
         elif n == ".":
             cx, cy = x + 2.6, near - 2.35
             s.text("?", cx, cy + 1.05, 2.0, BLUE, "ms")
             for m in (-1, 1):
-                s.line([(cx + m * (1.05 + 0.75 * math.cos(t)), cy + 1.1 * math.sin(t)) for t in [i * 0.4 - 1.2 for i in range(7)]], BLUE, 0.2)
+                arc = [(cx + m * 1.55 * math.cos(t), cy + m * 1.2 * math.sin(t)) for t in [i * 0.3 - 1.0 for i in range(8)]]  # curved arrows hug the mark
+                s.line(arc, BLUE, 0.2)
+                (ax, ay), (bx, by) = arc[-2:]
+                q = math.hypot(bx - ax, by - ay)
+                s.arrow(bx + (bx - ax) / q * 0.35, by + (by - ay) / q * 0.35, (bx - ax) / q, (by - ay) / q, 0.4, BLUE, 0.2, 0.5)
         elif n == "space":
             cx, cy = x + 1.2, near - 2.1
             s.circle(cx, cy, 0.72, BLUE, 0.2)
@@ -348,10 +374,10 @@ def label():
 def simplate():
     """Pressed steel over the card slots, 41 wide (y) x 57 long (x), battery side up; drawn as flat shapes."""
     s = Sheet(41, 57, (165, 165, 159), 22)
-    steel, dark, edge = (139, 138, 131), (20, 20, 21), (108, 107, 101)
+    steel, dark, edge = (158, 157, 151), (20, 20, 21), (108, 107, 101)
     s.poly([(6, 0.8), (34, 0.8), (34, 55), (6, 55)], steel)
     s.poly([(34, 0), (41, 0), (41, 27), (34, 27)], (172, 171, 164))
-    s.d.rounded_rectangle([v * s.k for v in (23.5, 27.5, 41, 55)], radius=1.8 * s.k, fill=(126, 125, 118), outline=edge, width=5)
+    s.d.rounded_rectangle([v * s.k for v in (23.5, 27.5, 41, 55)], radius=1.8 * s.k, fill=(166, 165, 160), outline=edge, width=5)
     s.d.rounded_rectangle([v * s.k for v in (8.3, 2.8, 16.6, 14.4)], radius=0.4 * s.k, outline=(168, 167, 160), width=5)
     for x in (9.8, 12.3, 14.8):
         for y in (5.0, 12.0):
@@ -364,8 +390,8 @@ def simplate():
     s.poly([(24.8, 21.0), (33, 20.8), (33, 22.6), (24.8, 22.8)], dark)
     for y in (29.0, 47.0):
         s.poly([(12.2, y), (18.8, y), (18.8, y + 0.8), (13.4, y + 0.8), (13.4, y + 2.8), (18.8, y + 2.8), (18.8, y + 3.6), (12.2, y + 3.6)], dark)
-    s.poly([(28.2, 32.4), (30.2, 32.4), (31.4, 34.2), (31.4, 46.2), (30.2, 48), (28.2, 48), (27, 46.2), (27, 34.2)], dark)
-    return s.im
+    s.poly([(28.2, 32.4), (30.2, 32.4), (31.4, 34.2), (31.4, 46.2), (30.2, 48), (28.2, 48), (27, 46.2), (27, 34.2)], (96, 95, 91))
+    return flakes(s.im, 9, 1.8)
 
 
 def badge():
@@ -380,15 +406,23 @@ def badge():
     return im
 
 
-def popport():
-    """Mating face of the system connector: tongue with fourteen contacts between two latch slots. 22.6 x 4 mm."""
-    s = Sheet(22.6, 4.0, (12, 12, 13), 45)
-    s.poly([(3.2, 1.5), (19.4, 1.5), (19.4, 2.7), (3.2, 2.7)], (34, 34, 36))
-    for i in range(14):
-        x = 4.0 + i * 1.09
-        s.poly([(x, 1.65), (x + 0.5, 1.65), (x + 0.5, 2.5), (x, 2.5)], (188, 156, 92))
-    for x in (0.7, 20.5):
-        s.poly([(x, 1.0), (x + 1.4, 1.0), (x + 1.4, 3.0), (x, 3.0)], (120, 120, 116))
+def rating():
+    """Rating label of the charger ACP-12E, without its maker's code and serial line. 15.4 x 22 mm, white on black."""
+    s = Sheet(15.4, 22.0, (29, 29, 31), 48)
+    c, line = (206, 206, 202), (52, 52, 55)
+    s.d.rounded_rectangle([v * s.k for v in (0.3, 0.3, 15.1, 21.7)], radius=1.0 * s.k, outline=line, width=round(0.16 * s.k))
+    s.stamp(nokia(1.75, s.k), 9.0, 2.6, c)
+    f = "FiraSansCondensed-Regular"
+    s.text("ACP-12E", 0.9, 5.9, 1.1, c, font=f)
+    for t, y in (("Input: 100-240V~/", 5.9), ("50-60Hz/125mA", 7.7), ("Output: DC 5.7V/800mA", 9.6)):
+        s.text(t, 14.6, y, 0.76 if y == 5.9 else 1.12 if y < 9 else 0.83, c, "rs", f)
+    s.text("Made in", 6.0, 11.5, 1.12, c, font=f)
+    s.text("CHINA", 6.0, 13.2, 1.12, c, font=f)
+    for e in (0, 1.0):
+        s.d.rectangle([v * s.k for v in (1.9 + e, 16.0 + e, 5.7 - e, 19.8 - e)], outline=c, width=round(0.32 * s.k))
+    for x in (6.8, 10.6):  # CE
+        s.d.arc([v * s.k for v in (x, 15.9, x + 4.2, 20.1)], 90, 270, fill=c, width=round(0.6 * s.k))
+    s.line([(11.0, 18.0), (12.4, 18.0)], c, 0.55)
     return s.im
 
 
@@ -429,13 +463,15 @@ def artwork(a):
     lg = logo.im.resize((17 * K, 4 * K), art.Image.LANCZOS)
     im = flakes(im, 4)
     im.paste(flakes(lg, 5), (x, y))
+    dark = art.Image.new("RGB", (66 * K, 4 * K), DARK)
+    im.paste(flakes(dark, 6), (x + 18 * K, y))
     im.save(f"{a}/nokia9300_skin.jpg", quality=90, subsampling=0)
     W, H = im.size
 
     def rect(x, y, w, h):
         return (x / W, 1 - (y + h) / H, (x + w) / W, 1 - y / H)
 
-    out = {"front": rect(pad, pad, w, h), "deck": rect(pad, h + 2 * pad, w, h), "plain": rect(pad, 2 * h + 3 * pad, w, h), "logo": (rect(x, y, 17 * K, 4 * K), 4.25)}
+    out = {"front": rect(pad, pad, w, h), "deck": rect(pad, h + 2 * pad, w, h), "plain": rect(pad, 2 * h + 3 * pad, w, h), "logo": (rect(x, y, 17 * K, 4 * K), 4.25), "dark": rect(x + 18 * K, y, 66 * K, 4 * K)}
     # gloss: the dark window plate is clear plastic, the rest satin paint
     g = np.asarray(im.convert("L").resize((W // 4, H // 4)).filter(ImageFilter.MedianFilter(5))).astype("f4")
     rough = np.where(g < 122, 0.26, 0.42)
@@ -445,7 +481,7 @@ def artwork(a):
     art.Image.merge("RGB", (z, r, z)).save(f"{a}/nokia9300_rough.png")
 
     at = art.Atlas(2048, 2900, bg=(60, 60, 60, 255), pad=8)
-    pics = {"idle": idle(), "label": label(), "simplate": simplate(), "badge": badge(), "popport": popport(), "power": power(), "charger": charger_mark()}
+    pics = {"idle": idle(), "label": label(), "simplate": simplate(), "badge": badge(), "rating": rating(), "power": power(), "charger": charger_mark()}
     out["swatch"] = {}
     for n, c in SWATCH.items():
         u0, v0, u1, v1 = at.add(art.Image.new("RGBA", (18, 18), c))

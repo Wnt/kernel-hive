@@ -6,11 +6,11 @@ import math
 import art
 import ports
 
-SWATCH = {"void": "#050506", "black": "#141416", "soft": "#232326", "drive": "#27272a", "drive2": "#323236", "gold": "#b99b52", "nickel": "#b9b8b2",
-          "zinc": "#9a9689", "dullzinc": "#5b5a54", "white": "#d9d8d2", "red": "#8e2c2c", "led": "#4a1a1c", "lead": "#19191b", "psu": "#2a282b", "rubber": "#1b1b1c",
+SWATCH = {"void": "#050506", "black": "#141416", "soft": "#232326", "drive": "#27272a", "drive2": "#121214", "cream": "#cbcac3", "nickel": "#c6c6c2",
+          "zinc": "#a79e7c", "white": "#d9d8d2", "pale": "#b7b6ae", "led": "#4a1a1c", "lead": "#19191b", "psu": "#1d1d1f", "rubber": "#1b1b1c",
           "clear": "#c3c2b8", "screw": "#8d8c88"}  # fmt: skip
-INK = (30, 32, 32)
-LIGHT, GREY = (200, 198, 185), (164, 166, 158)  # the two colours of the keys
+INK = (24, 38, 44)
+LIGHT, GREY = (190, 191, 186), (140, 143, 139)  # the tops of the letter keys; the other tops and every skirt
 U = 19.05
 TOP = (6.1, 6.4)  # how much smaller the top of a key is than its pitch
 X0 = -159.3  # left edge of the key field
@@ -94,7 +94,7 @@ def keytop(name, w, tone):
         im.paste(pic, (round(x * k - (pic.width / 2 if centre else 0)), round(y * k - pic.height / 2)), pic)
 
     def line(s, spec, cap, x, base, width=None, gap=0.0, centre=True):
-        pic, low = word(s, spec, cap, INK, k, width, gap, 0.055)
+        pic, low = word(s, spec, cap, INK, k, width, gap, 0.1)
         im.paste(pic, (round(x * k - (pic.width / 2 if centre else 0)), round((base + low) * k) - pic.height), pic)
 
     mid = tw / 2
@@ -151,7 +151,7 @@ def keytop(name, w, tone):
 def capslock(w, h):
     im = art.Image.new("RGB", (round(w * KPPM), round(h * KPPM)), GREY)
     for s, base in (("CAPS", 4.9), ("LOCK", 8.9)):
-        pic, low = word(s, REG, 3.0, INK, KPPM, 9.2, 0, 0.055)
+        pic, low = word(s, REG, 3.0, INK, KPPM, 9.2, 0, 0.1)
         im.paste(pic, (round((w * KPPM - pic.width) / 2), round((base + low) * KPPM) - pic.height), pic)
     return im
 
@@ -181,9 +181,9 @@ def badge(w=35.6, h=20.0, k=26.0):
     im = art.Image.new("RGB", (round(w * k * ss), round(h * k * ss)), (17, 17, 20))
     d = art.ImageDraw.Draw(im)
     s = k * ss
-    svi(d, 6.4 * s, 2.2 * s, 11.5 * s, (186, 192, 190))
+    svi(d, 6.4 * s, 2.2 * s, 11.5 * s, (202, 204, 206))
     im = im.resize((round(w * k), round(h * k)), art.Image.LANCZOS)
-    t, _ = michroma("SPECTRAVIDEO", 2.6, (224, 228, 226), k, 23.3)
+    t, _ = word("SPECTRAVIDEO", BOLD, 2.45, (224, 228, 226), k, 23.3)
     im.paste(t, (round(6.3 * k), round(15.6 * k)), t)
     t, _ = word("TM", BOLD, 0.8, (170, 176, 174), k)
     im.paste(t, (round(30.0 * k), round(2.8 * k)), t)
@@ -191,7 +191,7 @@ def badge(w=35.6, h=20.0, k=26.0):
 
 
 def michroma(s, cap, color, k, width):
-    """Wide technical capitals (Michroma, open font) for SPECTRAVIDEO and X'PRESS."""
+    """Wide technical capitals (Michroma, open font) for X'PRESS."""
     import os
 
     path = os.path.join(os.environ.get("HQ_FONTS", ""), "Michroma.ttf")
@@ -283,10 +283,10 @@ def signs():
         path(d, at, k, [(1.2, 2.2), (1.2, 0), (5.2, 0), (5.2, 2.2)], [(1.0, 4.6), (0.4, 5.6), (6.0, 5.6), (5.4, 4.6)])
 
     def channel(d, at, k):
-        d.polygon(at((0, 1.0), (1.8, 0), (1.8, 2.0)), fill=255)
-        d.polygon(at((17, 1.0), (15.2, 0), (15.2, 2.0)), fill=255)
-        path(d, at, k, [(3, 1.0), (6.4, 1.0)], [(10.6, 1.0), (14, 1.0)])
-        frame(d, at, k, 7.0, 0.1, 10.0, 1.9)
+        text(d, at, k, "3", 0, 0.1, 1.9)
+        text(d, at, k, "ch", 7.0, 0.0, 1.9)
+        text(d, at, k, "4", 15.4, 0.1, 1.9)
+        path(d, at, k, [(2.5, 1.1), (5.9, 1.1)], [(11.0, 1.1), (14.4, 1.1)])
 
     def tv(d, at, k):
         frame(d, at, k, 0, 1.4, 6.2, 5.4)
@@ -352,29 +352,132 @@ def centronics(w=21.0, h=9.4):
     return ports.face_art(w, h, slots=s)
 
 
-def din8(d=13.4):
-    """8-pin DIN socket (tape): seven contacts on an arc and one in the middle."""
-    r = 3.5
-    holes = [(r * math.cos(math.radians(90 + a)), r * math.sin(math.radians(90 + a)), 0.7) for a in (-131, -90, -45, 0, 45, 90, 131)]
-    return ports.face_art(d, d, [*holes, (0, 0, 0.7)], [(0, -d / 2 + 1.2, 2.4, 1.8, (6, 6, 7))], bg=(30, 30, 32))
+def din8(d=13.4, k=40):
+    """8-pin DIN socket (tape): short radial slots, seven on an arc that opens downwards on the socket's upper half and one in
+    the middle; the key notch is at the top."""
+    im = art.Image.new("RGB", (round(d * k), round(d * k)), (38, 40, 46))
+    dr = art.ImageDraw.Draw(im)
+
+    def at(r, deg):
+        return (d / 2 + r * math.cos(math.radians(deg))) * k, (d / 2 - r * math.sin(math.radians(deg))) * k
+
+    def slot(deg, r0, r1, w, c, off=0.0):
+        pts = [(x, y + off * k) for x, y in (at(r0, deg), at(r1, deg))]
+        dr.line(pts, fill=c, width=round(w * k))
+        for x, y in pts[:1]:
+            dr.ellipse((x - w * 0.75 * k, y - w * 0.75 * k, x + w * 0.75 * k, y + w * 0.75 * k), fill=c)
+
+    for c, off in (((92, 95, 102), 0.14), ((4, 4, 5), 0.0)):
+        for a in (-131, -90, -45, 0, 45, 90, 131):
+            slot(270 + a, 2.9, 4.5, 0.75, c, off)
+        slot(270, 0.0, 0.8, 0.75, c, off)
+        dr.rectangle((*(v * k for v in (d / 2 - 1.2, 0.3 + off)), *(v * k for v in (d / 2 + 1.2, 2.0 + off))), fill=c)
+    return im
 
 
-def psu_label(w=44.0, h=29.0, k=16.0):
-    """Label of the mains adaptor. Only its layout and the mark can be made out in the photo; the smaller lines keep to the
-    values in the service manual."""
-    im = art.Image.new("RGB", (round(w * k), round(h * k)), (176, 177, 176))
+def msx(w=17.7, h=7.7, k=30.0):
+    """The blue MSX badge: slanted white letters that touch each other, drawn as strokes."""
+    ss = 3
+    im = art.Image.new("RGB", (round(w * k * ss), round(h * k * ss)), (14, 136, 176))
     d = art.ImageDraw.Draw(im)
-    svi(d, 2.6 * k, 2.4 * k, 7.0 * k, (24, 24, 26))
-    t, _ = michroma("SPECTRAVIDEO", 1.5, (24, 24, 26), k, 13.9)
-    im.paste(t, (round(2.6 * k), round(10.2 * k)), t)
-    for s, y in (("AC ADAPTOR", 14.0), ("FOR SVI-738", 17.2), ("HOME COMPUTER", 20.4)):
-        t, _ = word(s, BOLD, 1.35, (40, 40, 42), k)
-        im.paste(t, (round(2.6 * k), round(y * k)), t)
-    d.rectangle((20.5 * k, 12.6 * k, 42 * k, 27 * k), fill=(26, 26, 28))
-    for s, y in (("INPUT:", 14.2), ("AC 220V 50Hz", 16.8), ("OUTPUT:", 20.4), ("AC 16V 2A", 23.0)):
-        t, _ = word(s, BOLD, 1.35, (190, 191, 190), k)
-        im.paste(t, (round(22 * k), round(y * k)), t)
-    return im.convert("RGBA")
+    s = k * ss
+
+    def line(pts, wide):
+        p = [((x + 0.32 * (6.3 - y)) * s, y * s) for x, y in pts]
+        d.line(p, fill=(240, 243, 243), width=round(wide * s), joint="curve")
+
+    line([(2.4, 6.4), (2.4, 1.4)], 1.35)
+    line([(2.5, 1.7), (4.3, 5.6), (5.8, 1.7)], 1.2)
+    line([(5.9, 1.4), (5.9, 6.4)], 1.35)
+    line([(10.9, 1.95), (7.7, 1.95), (7.4, 2.9), (7.9, 3.8), (10.1, 3.8), (10.5, 4.8), (10.1, 5.75), (6.9, 5.75)], 1.25)
+    line([(10.9, 1.3), (14.6, 6.4)], 1.5)
+    line([(14.6, 1.3), (10.9, 6.4)], 1.5)
+    return im.resize((round(w * k), round(h * k)), art.Image.LANCZOS).convert("RGBA")
+
+
+def psu_label(w=59.0, h=67.0, k=17.0):
+    """Aluminium label of the TP-259 adaptor, the Finnish version with one approval mark."""
+    ink = (26, 26, 28)
+    im = art.Image.new("RGBA", (round(w * k), round(h * k)), (0, 0, 0, 0))
+    d = art.ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, w * k - 1, h * k - 1), 1.6 * k, fill=(186, 186, 184, 255))
+    svi(d, 17.9 * k, 3.9 * k, 10.3 * k, ink)
+
+    def put(pic, x, y):
+        im.alpha_composite(pic, (round(x * k - pic.width / 2), round(y * k)))
+
+    t, _ = word("TM", REG, 0.8, ink, k)
+    put(t, 41.2, 3.9)
+    t, _ = word("SPECTRAVIDEO", BOLD, 1.75, ink, k, 22.0)
+    put(t, 28.9, 15.8)
+    for s, y, wide in (("MODEL : TP-259", 20.2, 22.6), ("AC/AC ADAPTOR", 24.5, 23.6), ("INPUT : 220 V~ / 50 Hz / 40 W", 28.9, 38.8), ("OUTPUT : 16 V~ / 2 A", 33.6, 29.6),
+                       ("TEKNOPISTE  OY", 49.6, 24.8), ("KUUSISAARENTIE 3", 54.8, 30.8), ("00340 HELSINKI", 60.1, 26.0)):  # fmt: skip
+        t, _ = word(s, REG, 2.75, ink, k, wide)
+        put(t, 29.3, y)
+    d.ellipse([v * k for v in (14.4, 38.6, 22.4, 46.6)], outline=ink, width=round(0.2 * k))
+    t, _ = word("FI", BOLD, 2.5, ink, k, 4.2)
+    put(t, 18.4, 41.3)
+    d.rectangle([v * k for v in (37.0, 38.6, 44.8, 46.4)], outline=ink, width=round(0.45 * k))
+    d.rectangle([v * k for v in (39.1, 40.7, 42.7, 44.3)], outline=ink, width=round(0.45 * k))
+    return im
+
+
+# --- underside and handle: in an atlas of their own with the adaptor label ------------------------------------------------------------
+
+
+def outlined(mask, k, w):
+    """Only the outline of a mask, `w` mm wide."""
+    from PIL import ImageChops, ImageFilter
+
+    n = max(1, round(w * k / 2)) * 2 + 1
+    return ImageChops.subtract(mask.filter(ImageFilter.MaxFilter(n)), mask.filter(ImageFilter.MinFilter(n)))
+
+
+def under_name(w=151.0, h=20.0, k=13.0):
+    """X'PRESS in raised outlined capitals."""
+    im = art.Image.new("L", (round(w * k), round(h * k)), 0)
+    t, _ = michroma("X'PRESS", 17.6, (255, 255, 255), k, 148.0)
+    im.paste(255, (round(1.5 * k), round(1.2 * k)), t.getchannel("A"))
+    return embossed(outlined(im, k, 0.7), k, 0.16)
+
+
+def under_plate(w=153.0, h=25.0, k=13.0):
+    """The maker's plate: raised letters; the strip for the serial number is left blank."""
+    im = art.Image.new("L", (round(w * k), round(h * k)), 0)
+    d = art.ImageDraw.Draw(im)
+
+    def put(s, x, y, cap=1.3, wide=None):
+        t, _ = word(s, BOLD, cap, (255, 255, 255), k, wide)
+        im.paste(255, (round(x * k), round(y * k)), t.getchannel("A"))
+
+    m = art.Image.new("L", im.size, 0)
+    svi(art.ImageDraw.Draw(m), 8.0 * k, 3.4 * k, 11.6 * k, 255)
+    m = outlined(m, k, 0.6)
+    im.paste(255, (0, 0), m)
+    put("TM", 31.6, 3.2, 0.9)
+    put("SPECTRAVIDEO", 7.4, 17.6, 2.3, 23.6)
+    for s, y in (("SPECTRAVIDEO INTERNATIONAL LIMITED", 2.4), ("MODEL: X'PRESS", 4.9), ("SERIAL NO.:", 7.4), ("(C) 1985 SPECTRAVIDEO INTERNATIONAL LIMITED", 11.6), ("PATENT PENDING", 14.1), ("MADE IN HONG KONG", 16.6)):
+        put(s, 37.0, y)
+    for s, y in (("FCC ID:", 3.0), ("SPECTRAVIDEO INTERNATIONAL LIMITED", 5.2), ("MADE IN HONG KONG", 7.4), ("CERTIFIED TO COMPLY WITH CLASS B LIMITS, PART 15", 12.4),
+                 ("OF FCC RULES. SEE INSTRUCTIONS IF INTERFERENCE", 14.7), ("TO RADIO RECEPTION IS SUSPECTED.", 17.0)):  # fmt: skip
+        put(s, 94.5, y)
+    d.rectangle([v * k for v in (93.2, 1.7, 131.5, 9.7)], outline=255, width=round(0.45 * k))
+    d.rectangle([v * k for v in (0.3, 0.3, w - 0.3, h - 0.3)], outline=255, width=round(0.5 * k))
+    out = embossed(im, k, 0.12)
+    q = art.ImageDraw.Draw(out)
+    q.rectangle([v * k for v in (53.0, 6.6, 88.5, 10.4)], fill=(142, 146, 176, 255))
+    q.ellipse([v * k for v in (134.4, 1.4, 146.6, 9.6)], fill=(186, 172, 112, 255), outline=(40, 38, 30, 255), width=round(0.3 * k))
+    for s, y, cap in (("Q.C.", 2.9, 1.3), ("PASSED", 5.1, 1.7)):
+        t, _ = word(s, BOLD, cap, (34, 32, 26), k)
+        out.alpha_composite(t, (round(140.5 * k - t.width / 2), round(y * k)))
+    return out
+
+
+def bar_name(w=102.0, h=13.0, k=13.0):
+    im = art.Image.new("L", (round(w * k), round(h * k)), 0)
+    t, _ = michroma("X'PRESS", 11.4, (255, 255, 255), k, 100.0)
+    im.paste(255, (round(1.0 * k), round(0.8 * k)), t.getchannel("A"))
+    return embossed(outlined(im, k, 0.7), k, 0.16)
 
 
 def artwork(a, tv, tvswatch):
@@ -389,10 +492,8 @@ def artwork(a, tv, tvswatch):
     out["caps"] = at.add(capslock(U - TOP[0], 11.6))
     at.im.convert("RGB").save(f"{a}/svi738_keys.png")
 
-    k = 20.0
-    sticker = drawing(18.6, 8.4, k, (88, 178, 200), lambda d, s: d.rectangle((0.2 * s, 0.2 * s, 18.3 * s, 8.1 * s), outline=255, width=round(0.36 * s)))
-    blue = (36, 58, 150)
-    pics = {**tv, **signs(), "badge": (badge(), 20.0), "card": (card(), 14.6), "sticker": (sticker, 8.4), "psulabel": (psu_label(), 29.0)}
+    blue = (58, 120, 200)
+    pics = {**tv, **signs(), "badge": (badge(), 20.0), "card": (card(), 14.6), "msx": (msx(), 7.7)}
     pics["db9"] = (ports.face_art(17.3, 8.7, [(-x, z, r) for x, z, r in ports.rows(9)], bg=blue).convert("RGBA"), 8.7)
     pics["db25"] = (ports.face_art(39.3, 8.7, [(-x, z, r) for x, z, r in ports.rows(25)], bg=blue).convert("RGBA"), 8.7)
     pics["cen"] = (centronics().convert("RGBA"), 9.4)
@@ -404,5 +505,10 @@ def artwork(a, tv, tvswatch):
     for n, (pic, _) in sorted(pics.items(), key=lambda q: -q[1][0].height):
         out[n] = (at.add(pic), pic.width / pic.height)
     at.im.save(f"{a}/svi738_decals.png")
-    out["h"] = {n: h for n, (_, h) in pics.items()}  # millimetres
+    low = {"underxpress": (under_name(), 20.0), "underplate": (under_plate(), 25.0), "barxpress": (bar_name(), 13.0), "psulabel": (psu_label(), 67.0)}
+    at = art.Atlas(2048, 2048)
+    for n, (pic, _) in low.items():
+        out[n] = (at.add(pic), pic.width / pic.height)
+    at.im.save(f"{a}/svi738_under.png")
+    out["h"] = {n: h for n, (_, h) in {**pics, **low}.items()}  # millimetres
     return out

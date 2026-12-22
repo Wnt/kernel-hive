@@ -12,7 +12,7 @@ INK, DARK, STEEL = (38, 38, 42), (17, 17, 20), (190, 193, 197)
 KPPM, PPM = 15.0, 20.0
 # plain small parts sample a flat patch of the decal atlas each: fewer draws
 SWATCH = {"void": "#060607", "black": "#17171a", "soft": "#222225", "socket": "#1b1b1e", "rubber": "#1d1e20", "steel": "#b3b5b5", "nickel": "#cfcdc6", "tin": "#93948f",
-          "gold": "#b99a55", "white": "#dcdbd5", "ledred": "#54262a", "keyside": "#908f85", "keyplate": "#a9a799", "creamy": "#d3cfc2", "lead": "#18181a", "shield": "#8d8f8e"}  # fmt: skip
+          "gold": "#b99a55", "white": "#dcdbd5", "ledred": "#54262a", "keyside": "#908f85", "keyplate": "#a9a799", "creamy": "#d3cfc2", "lead": "#18181a", "shield": "#d6d6d2", "olive": "#a8a585", "shade": "#a09885"}  # fmt: skip
 
 
 def ink(s, cap, color, k, width=None, font="Nimbus Sans", gap=0.0):
@@ -209,7 +209,7 @@ def rating():
     d.rectangle((1.2 * k, 1.5 * k, 48.6 * k, 14.9 * k), fill=(20, 20, 22, 255))
     put(im, svi(21.3, (184, 186, 188), k, 2.0), 14.6, 3.15, k)
     for s, cap, w, y in (("MODEL NO SVI·728", 2.55, 34.8, 15.75), ("PROGRAM & DATA CONTENTS", 1.6, 34.0, 19.7), ("1983 COPYRIGHT BY", 1.6, 23.4, 22.6),
-                         ("SPECTRAVIDEO INTERNATIONAL LTD", 1.7, 42.0, 25.35), ("PATENT PENDING", 1.65, 20.0, 28.2), ("MADE IN HONG KONG", 1.6, 23.6, 36.9)):  # fmt: skip
+                         ("SPECTRAVIDEO INTERNATIONAL LTD", 1.7, 42.0, 25.35), ("PATENT PENDING", 1.65, 20.0, 28.2), ("MADE IN HONG KONG", 1.6, 23.6, 36.1)):  # fmt: skip
         pic, _ = ink(s, cap, (22, 22, 24), k, w, gap=0.12)
         put(im, pic, 26.9 if s[0] == "1" else 24.9, y, k, True)
     pic, _ = ink("©", 1.7, (22, 22, 24), k)
@@ -244,6 +244,42 @@ def passed():
     return im
 
 
+def tested():
+    """Oval inspection sticker of the factory, 28.5 x 20.5 mm: red over white."""
+    k = PPM
+    im = art.Image.new("RGBA", (round(28.5 * k), round(20.5 * k)), (228, 226, 220, 0))
+    d = art.ImageDraw.Draw(im)
+    box = (0, 0, im.width - 1, im.height - 1)
+    d.ellipse(box, fill=(228, 226, 220, 255))
+    red = art.Image.new("RGBA", im.size, (206, 44, 30, 255))
+    red.putalpha(im.getchannel("A").copy())
+    im.paste(red.crop((0, 0, im.width, round(12.4 * k))), (0, 0))
+    put(im, ink("P", 7.0, (24, 20, 20), k, 7.4, "Nimbus Sans:bold:italic")[0], 14.6, 3.2, k, True)
+    return im
+
+
+def supply():
+    """Type label of the SVI-201 power supply, 50.5 x 51 mm."""
+    k, dark, silver = 15.0, (26, 26, 28), (196, 194, 184)
+    im = sheet(50.5, 51, silver, k)
+    d = art.ImageDraw.Draw(im)
+    d.rectangle((1.75 * k, 25 * k, 48.75 * k, 49.5 * k), fill=(*dark, 255))
+    put(im, svi(12.2, dark, k), 25.2, 1.8, k, True)
+    put(im, ink("TM", 1.1, dark, k)[0], 32.2, 2.0, k)
+    put(im, ink("SPECTRAVIDEO", 0.95, dark, k, 12.0)[0], 25.2, 8.6, k, True)
+    for s, w, y in (("MODEL NO.: SVI-201 POWER", 40.0, 11.8), ("SUPPLY FOR SVI-300 SERIES", 41.0, 15.0), ("AND SVI-700 SERIES", 32.0, 18.4), ("COMPUTER SYSTEM", 28.6, 21.6)):
+        put(im, ink(s, 2.05, dark, k, w, gap=0.1)[0], 25.2, y - 1.05, k, True)
+    rows = (("INPUT", 7.6, "AC 220 50Hz 36W", 20.6), ("OUTPUT", 9.6, "AC 16V 0.8A", 13.7), ("", 0, "AC 9V 1.5A", 13.7), ("CAUTION", 11.6, "INDOOR USE ONLY", 20.0),
+            ("WARNING", 12.0, "SHOCK HAZARD", 17.2), ("", 0, "DO NOT OPEN", 22.0))  # fmt: skip
+    for (a, wa, b, wb), y in zip(rows, (28.2, 31.9, 35.5, 39.5, 43.1, 47.0), strict=True):
+        if a:
+            put(im, ink(a, 1.85, silver, k, wa, "Nimbus Sans:bold")[0], 6.2, y - 0.92, k)
+        for dy in (-0.75, 0.55):
+            d.ellipse((19.4 * k, (y + dy) * k, 19.8 * k, (y + dy + 0.4) * k), fill=(*silver, 255))
+        put(im, ink(b, 1.85, silver, k, wb, "Nimbus Sans:bold" if b[0] == "D" else "Nimbus Sans")[0], 21.0, y - 0.92, k)
+    return im
+
+
 def moulded(s, cap, width, k=16.0, font="Nimbus Sans:bold", gap=0.0):
     """Raised lettering in the cream plastic: each letter as a lit upper and a shaded lower edge."""
     from PIL import ImageChops, ImageFilter
@@ -261,7 +297,7 @@ def moulded(s, cap, width, k=16.0, font="Nimbus Sans:bold", gap=0.0):
 
 def switchbox():
     """Printed top of the aerial switch box, 76 x 31 mm: white line drawings on black."""
-    k = PPM
+    k = 16.0
     w, h, ivory = 74.0, 29.0, (222, 218, 200)
     im = sheet(w, h, (19, 19, 21), k)
     p = Pen(w, h, w * k)
@@ -457,7 +493,7 @@ def artwork(a, tv, tvswatch):
     """All artwork; `tv` holds the television's pictures: name -> (picture, height in mm)."""
     out = {"keys": keycaps(f"{a}/svi728_keys.png")}
     pics = dict(tv)
-    for n, pic, h in (("badge", badge(), 17), ("msx", msx(), 6.6), ("rating", rating(), 40), ("fcc", fcc(), 40.5), ("passed", passed(), 9), ("switchbox", switchbox(), 29)):
+    for n, pic, h in (("badge", badge(), 17), ("msx", msx(), 6.6), ("rating", rating(), 40), ("fcc", fcc(), 40.5), ("passed", passed(), 9), ("tested", tested(), 20.5), ("supply", supply(), 51), ("switchbox", switchbox(), 29)):
         pics[n] = (pic, h)
     pics["power_on"] = (ink("POWER ON", 3.0, INK, PPM, 19.6)[0], 3.0)
     pics["serial"] = (sheet(43.5, 5.2, (178, 180, 184)), 5.2)

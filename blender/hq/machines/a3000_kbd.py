@@ -153,7 +153,9 @@ def case(m):
     low = [(f, 5.6), (r, 25.9), (r - 1, 21.5), (r - 5, 18.4), (r - 10, 17.4), (f + 3.5, 0.6 + Z), (f + 0.6, 2.2 + Z)]
     lower = geo.prism("kbottom", low, "x", -W / 2, W / 2, k, 1.2, 2)
     dark = geo.prism("kseam", [(f + 1, 4.6), (r - 1, 24.9), (r - 1, 27.4), (f + 1, 7.2)], "x", -W / 2 + 0.9, W / 2 - 0.9, m["seam"])
-    base = geo.prism("kbase", [(f + 14, 2.2 + Z), (r - 15, 18.5), (r - 25, Z), (f + 24, Z)], "x", -W / 2 + 7, W / 2 - 7, k, 1.0, 2)
+    base = geo.prism("kbase", [(f + 5, 2.0 + Z), (r - 15, 18.5), (r - 23, Z), (f + 7, Z)], "x", -W / 2 + 4, W / 2 - 4, k, 0.8, 2)
+    # wells of the two folding feet
+    geo.cut(base, [geo.box("s", (19, 52, 6), (x, r - 46, -2), None, 0) for x in (-185, 185)], k)
     # raised plate behind the number row, fading out towards it, and the apron in front
     y1 = 10.2
     yl = -(MAIN - 3.6)
@@ -181,9 +183,16 @@ def case(m):
             ribs.append(seat(geo.box("s", (x1 - x0, 0.9, 5), ((x0 + x1) / 2, y, h(y) - 0.7), None, 0)))
     geo.cut(deck, ribs, m["kgroove"])
     out = [upper, lower, dark, base, deck, apron]
-    for x in (-207, 207):
-        for y in (-58, 52):
-            out.append(geo.cylinder("pad", 4.5, 0, Z + 0.2, "z", m["rubber"], (x, y), 12))
+    for x in (-1, 1):
+        for a, y in ((219, 52), (198, -80)):
+            out.append(geo.cylinder("pad", 4, 0, Z + 0.2, "z", m["white"], (x * a, y), 12))
+        # the foot lies folded in its well, its hinge end at the rear, with an opening through it
+        out.append(geo.box("foldfoot", (17.4, 36, 2.4), (x * 185, r - 38.4, Z + 0.3), k, 0.4, 1))
+        out.append(geo.box("footslot", (9, 14, 0.2), (x * 185, r - 30, Z + 0.24), m["dark"], 0))
+    for x in (-212, 0, 212):
+        for y, z in ((f + 8.4, Z - 0.3), (r - 7.5, 17.0)):
+            out.append(geo.cylinder("kscrew", 2.7, z, z + 2, "z", m["steel"], (x, y), 10, 0))
+            out.append(geo.box("kcross", (2.6, 0.6, 0.1), (x, y, z - 0.05), m["dark"], 0))
     return out
 
 
@@ -198,7 +207,7 @@ def keyboard(m, arts):
     out += case(m)
     logo = mark(m, arts, "kbd", 12.0, (W / 2 - 41, 12.6, 2.03), (1, 0, 0), (0, 1, 0.0273))
     out.append(seat(logo))
-    out.append(plate(m, arts, "klabel", 76, 47, (0, 0, Z - 0.05), (-1, 0, 0), (0, 1, 0)))
+    out.append(plate(m, arts, "klabel", 82, 51, (0, 0, Z - 0.05), (-1, 0, 0), (0, 1, 0)))
 
     def ring(r, d):
         return [geo.Vector((EXIT[0] + r * math.cos(math.tau * i / 14), D / 2 + d, EXIT[2] + r * math.sin(math.tau * i / 14))) for i in range(14)]

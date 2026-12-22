@@ -206,7 +206,7 @@ def front(m, arts):
             )
         ],
     )
-    dish = ((6.9, -17.7), (6.15, -17.36), (5.6, -17.1), (5.1, -16.75), (4.75, -16.4), (4.62, -16.1))
+    dish = ((6.8, -17.7), (6.8, -17.39), (6.45, -17.35), (6.1, -17.26), (5.75, -17.12), (5.4, -16.95), (5.05, -16.72), (4.75, -16.4), (4.62, -16.1))
     for _, x in BUTTONS:
         rings = [
             geo.xz(
@@ -233,7 +233,7 @@ def front(m, arts):
             geo.wrap_decal(
                 "d_" + name,
                 lambda u, v, x=x: Vector(
-                    (x + 8.2 * u, min(dome(math.hypot(8.2 * u, 8.2 * v)), -16.6) - 0.03, BUTTON_Z + 8.2 * v)
+                    (x + 8.2 * u, min(dome(math.hypot(8.2 * u, 8.2 * v)), -16.6) - 0.07, BUTTON_Z + 8.2 * v)
                 ),
                 m["decal"],
                 arts[name][0],
@@ -249,10 +249,10 @@ def front(m, arts):
                 [
                     geo.xz(p, -14),
                     geo.xz(p, -16.8),
-                    geo.xz(inset(p, 0.12), -17.05),
-                    geo.xz(inset(p, 0.45), -17.28),
-                    geo.xz(inset(p, 0.95), -17.42),
-                    geo.xz(inset(p, 1.5), -17.48),
+                    geo.xz(inset(p, 0.06), -17.0),
+                    geo.xz(inset(p, 0.18), -17.16),
+                    geo.xz(inset(p, 0.36), -17.26),
+                    geo.xz(inset(p, 0.6), -17.3),
                 ],
                 m["button"],
                 cap0=False,
@@ -290,7 +290,9 @@ def glass(m, arts):
         m["glossy"],
         arts["silk"][0],
     )
-    return screen, [edge, strip]
+    # a dark wall behind the glass, or its green back shows down the empty stylus channel
+    wall = block("wall", (-31.2, GLASS + 0.5, 23.0), (33.4, GLASS + 0.8, 111.2), m["void"])
+    return screen, [edge, strip, wall]
 
 
 # --- back ------------------------------------------------------------------
@@ -363,7 +365,7 @@ def back(m, arts):
         for r, x, z in ((0.6, -20.5, 53.2), (0.8, -2.0, 69.3))
     ]
     out.append(geo.loft("bulge", [geo.xz([(15.5 + r * math.cos(k * math.pi / 24), 60 + r * math.sin(k * math.pi / 24)) for k in range(48)], y)
-                                  for r, y in ((7.6, -0.2), (7.55, 0.05), (7.3, 0.28), (6.9, 0.42), (6.6, 0.46))], m["case"]))  # fmt: skip
+                                  for r, y in ((7.8, -0.2), (7.75, 0.05), (7.6, 0.35), (7.35, 0.62), (7.0, 0.82), (6.6, 0.92), (6.2, 0.95))], m["case"]))  # fmt: skip
     # contrast wheel in its notch, stylus channel
     geo.cut(case, [block("c", (-42, -9, 51.8), (-38.5, -1.3, 63.6), None)])
     n = 72
@@ -415,15 +417,23 @@ def cells(m, arts):
             r = 3.7 - 1.5 * t
             pts.append((hi[0] - 0.4 - 5.0 * t, -6.6 + r * math.cos(a), z + r * math.sin(a)))
         out.append(geo.tube("spring", pts, 0.34, m["steel"], 6, 1))
-        out.append(block("contact", (lo[0] - 0.1, -10.2, z - 3.6), (lo[0] + 0.45, -3.2, z + 3.6), m["steel"], 0.15))
-        out.append(geo.cylinder("contact", 1.6, lo[0] + 0.3, lo[0] + 0.9, "x", m["steel"], (-6.6, z), 16, 0.2))
+    out.append(block("contact", (lo[0] - 0.1, -10.2, lo[2] + 1.6), (lo[0] + 0.45, -3.2, hi[2] - 1.6), m["steel"], 0.15))
     out.append(
         geo.decal("d_cells", 40, 21, (-11.5, lo[1] + 0.03, mid), (-1, 0, 0), (0, 0, 1), m["decal"], arts["cells"][0])
     )
     return out
 
 
+def scoop(cover):
+    """Hollow for the thumb: a half ellipse that deepens toward its straight edge, which is a small step."""
+    x, z, a, b = -2.4, 32.8, 8.3, 7.25
+    rings = [geo.xz([(x + a * k * math.cos(t), z + b * k * math.sin(t)) for t in (math.pi * (i / 16 - 0.5) for i in range(17))], y)
+             for k, y in ((1.0, 0.6), (1.0, -0.02), (0.86, -0.3), (0.7, -0.55), (0.5, -0.78), (0.25, -0.95), (0.04, -1.0))]  # fmt: skip
+    geo.cut(cover, [geo.loft("c", rings, None)])
+
+
 def cover_inside(m, arts, cover):
+    scoop(cover)
     out = [cover]
     out += [block("rail", (-38.0, -1.9, z - 0.5), (13.0, -1.4, z + 0.5), m["case"], 0.2) for z in (21.6, 44.0)]
     out.append(block("latch", (11.5, -2.3, 31.0), (15.2, -1.66, 34.6), m["case"], 0.25))
@@ -434,11 +444,11 @@ def cover_inside(m, arts, cover):
 
 
 def stylus(m):
-    """99 mm long, two rings, a point, and the ribbed clip that lies in the side of the case."""
+    """99 mm long, three grooves, a point, and the ribbed clip that lies in the side of the case."""
     x, y = PEN
     end = H - 1.0
     tip = end - 99.0
-    prof = [(tip, 0.35), (tip + 0.5, 0.55), (tip + 6, 1.35), (tip + 12.6, 2.4), (tip + 12.6, 2.15), (tip + 13.1, 2.15), (tip + 13.1, 2.45), (tip + 20, 2.45), (tip + 20, 2.2),
+    prof = [(tip, 0.35), (tip + 0.5, 0.55), (tip + 6, 1.35), (tip + 12.6, 2.4), (tip + 12.6, 2.15), (tip + 13.1, 2.15), (tip + 13.1, 2.45), (tip + 16.5, 2.45), (tip + 16.5, 2.17), (tip + 17.0, 2.17), (tip + 17.0, 2.45), (tip + 20, 2.45), (tip + 20, 2.2),
             (tip + 20.5, 2.2), (tip + 20.5, 2.4), (end - 1.0, 2.4), (end - 0.3, 2.15), (end, 1.6)]  # fmt: skip
     rings = [
         [Vector((x + r * math.cos(k * math.pi / 12), y + r * math.sin(k * math.pi / 12), z)) for k in range(24)]
@@ -498,8 +508,8 @@ def far(m, arts):
     rings = [
         geo.xz(p, 0),
         geo.xz(p, -16.6),
-        geo.xz(inset(p, 0.8), -T),
-        geo.xz(opening, -T),
+        geo.xz(inset(p, 0.8), -T - 0.35),  # in front of the buttons, or their pictures bake in fragments
+        geo.xz(opening, -T - 0.35),
         geo.xz(opening, GLASS + 0.15),
     ]
     x0, z0, x1, z1 = -29.8, 26.1, 32.1, prints.STRIP[3]

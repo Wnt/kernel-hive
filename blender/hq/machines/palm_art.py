@@ -16,8 +16,10 @@ WHITE = (236, 236, 230)
 LABEL = (62, 72, 74)
 # plain small parts sample a flat patch of the atlas: fewer draws
 SWATCH = {"void": "#050506", "gold": "#b98d3c", "steel": "#a9aaa8", "screw": "#26272a", "board": "#c9c6b4", "teal": "#239f8d", "tealdark": "#0f6d62",
-          "wheel": "#17181a", "cord": "#303237", "inner": "#383b3f", "pin": "#8d6f33"}  # fmt: skip
-STRIP = (-30.9, 25.2, 33.3, 47.7)  # the printed part of the glass: left, bottom, right, top
+          "wheel": "#17181a", "pale": "#c4c4bc", "cord": "#5c5d62", "inner": "#383b3f", "pin": "#8d6f33"}  # fmt: skip
+STRIP = (-30.9, 25.2, 33.3, 49.3)  # the printed part of the glass: left, bottom, right, top
+EDGE = 47.7  # above it the print has the colour of the LCD's border, over dots that carry no picture
+BORDER = "#9ea486"
 
 
 class Sheet:
@@ -154,6 +156,7 @@ def silkscreen():
     x0, y0, x1, y1 = STRIP
     s = Sheet(x0, y0, x1, y1, bg=GROUND)
     ink, paper = (*INK, 255), GROUND
+    s.rect(x0 - 1, EDGE, x1 + 1, y1 + 1, 0, BORDER)
     s.rect(-17.15, 26.95, 20.42, 46.92, 0.6, None, ink, 0.22)
     s.poly([(4.45, 46.8), (5.75, 46.8), (5.08, 45.75)], ink)
     s.poly([(4.3, 27.05), (5.65, 27.05), (5.0, 28.15)], ink)
@@ -226,7 +229,7 @@ def button(name):
     s = Sheet(-4.1, -4.1, 4.1, 4.1, 36)
     w = (*WHITE, 255)
     hole = (0, 0, 0, 0)
-    a = {"date": on(-303 / 60, 350 / 60, 60), "phone": on(-1135 / 60, 350 / 60, 60), "todo": on(-300 / 60, 1055 / 60, 60), "memo": on(-1140 / 60, 1055 / 60, 60),
+    a = {"memo": None, "date": on(-303 / 60, 350 / 60, 60), "phone": on(-1135 / 60, 350 / 60, 60), "todo": on(-300 / 60, 1055 / 60, 60),
          "sync": on(-757 / 58, 378 / 58, 58)}[name]  # fmt: skip
     if name == "date":
         for q in ([(104, 270), (180, 210), (250, 171), (325, 155), (355, 190), (300, 212), (228, 246), (145, 315)], [(150, 344), (170, 310), (205, 293), (218, 326)],
@@ -295,11 +298,19 @@ def button(name):
             ]
             s.line(a(q), 0.25, hole)
     elif name == "memo":
-        s.poly(a([(985, 966), (995, 935), (1040, 925), (1058, 898), (1092, 900), (1118, 870), (1158, 877), (1173, 915), (1202, 935), (1233, 975), (1250, 927), (1262, 904), (1290, 906),
-                  (1331, 956), (1305, 1030), (1285, 1090), (1292, 1150), (1210, 1200), (1130, 1247), (1115, 1170), (1075, 1080), (1015, 1020)]), w, 1)  # fmt: skip
-        for q, k in (([(1290, 946), (1205, 1146)], 0.22), ([(1091, 1051), (1194, 991)], 0.26), ([(1113, 1094), (1204, 1041)], 0.26), ([(1136, 1140), (1184, 1106)], 0.26),
-                     ([(1022, 965), (1045, 961), (1062, 992)], 0.2), ([(1063, 968), (1082, 932)], 0.2), ([(1114, 970), (1118, 938), (1130, 906), (1162, 906)], 0.2),
-                     ([(1160, 944), (1168, 926)], 0.2)):  # fmt: skip
+        # a sheet torn off along its top, three lines and a pencil; drawn level, then turned as on the button
+        c, t = (480, 1007), math.radians(28)
+
+        def a(pts):
+            q = [((x - c[0]) / 68, (c[1] - y) / 68) for x, y in pts]
+            return [(x * math.cos(t) - y * math.sin(t), x * math.sin(t) + y * math.cos(t)) for x, y in q]
+
+        s.poly(a([(350, 1180), (366, 1080), (370, 980), (362, 900), (347, 850), (358, 818), (390, 804), (424, 822), (436, 806), (465, 800), (497, 820), (512, 804),
+                  (545, 804), (567, 830), (564, 870), (572, 920), (578, 966), (655, 924), (686, 934), (698, 974), (682, 1004), (578, 1073), (570, 1130), (556, 1170)]), w, 1)  # fmt: skip
+        for x in (388, 445, 506):
+            s.line(a([(x, 852), (x + 16, 842), (x + 40, 850), (x + 38, 864), (x + 20, 888)]), 0.17, hole)
+        for q, k in (([(406, 948), (528, 945)], 0.27), ([(406, 1003), (522, 999)], 0.27), ([(412, 1062), (460, 1054)], 0.33), ([(650, 972), (545, 1040)], 0.26),
+                     ([(545, 1040), (472, 1105)], 0.17)):  # fmt: skip
             s.line(a(q), k, hole)
     else:
         rim = [
@@ -384,7 +395,8 @@ def cells():
     k = (24, 25, 27, 255)
     for y in (3.0, 13.4):
         s.rect(9, y, 31, y + 4.8, 0.6, None, k, 0.16)
-        s.rect(4.4, y + 1.2, 6.2, y + 3.6, 0.3, None, k, 0.16)
+        x = 4.4 if y > 10 else 33.8  # the cells lie opposite ways: the upper one has its plus end at the springs
+        s.rect(x, y + 1.2, x + 1.8, y + 3.6, 0.3, None, k, 0.16)
     return s.done()
 
 
@@ -394,6 +406,7 @@ def artwork(a):
         "silk": silkscreen(), "label": label(), "sticker": sticker(), "dsub": dsub(), "cells": cells(),
         "logo": single(lambda s: palmpilot(s, 0.2, 1.0, 4.1, WHITE), 0, 0, 16.4, 5.4),
         "threecom": single(lambda s: threecom(s, 2.1, 0.1, 6.7, WHITE, under), 0, 0, 9.0, 7.2),
+        "threegrey": single(lambda s: threecom(s, 2.1, 0.1, 6.7, (128, 129, 132), under), 0, 0, 9.0, 7.2),
         **{n: button(n) for n in ("date", "phone", "todo", "memo", "sync")},
     }  # fmt: skip
     at = art.Atlas(3072, 2048)

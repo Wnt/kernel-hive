@@ -3,9 +3,9 @@ the left side, its power supply PS-00A, and a Fidelity 14 inch television (tv_fi
 All sizes and their sources, part by part: mpf2.sources.md.
 
 MEASURED   computer 185 wide at the seam, 250 deep, 32 high (maker's brochure); keyboard 286 wide.
-SCALED     computer 176 wide at the top face, keyboard 126 deep, supply 90 x 130 x 55 mm.
-ESTIMATE   the look of the rear plate: no photo shows it. Kinds, places and order of its sockets follow the pictures of
-           the opened machine and the manual.
+SCALED     computer 177.6 wide at the top face, keyboard 126 deep, supply 90 x 130 x 55 mm.
+SCALED     rear plate, left side and underside, from straight photos of two other units.
+ESTIMATE   how far the vents underneath reach outwards, the fourth screw, all lead routes.
 
 How the case comes apart (group "system"):
   panel_top    the upper half, with the slots, the lamp's dome and the prints; screws from below, then straight up, 90 mm.
@@ -55,7 +55,7 @@ def materials(a):
 def build(a, arts):
     m = materials(a)
     top, base = case.halves(m, arts)
-    keys, front, rear, base = case.keys(m, arts), case.front(m, arts), case.rear(m, arts), base + case.left(m)
+    keys, front, rear, base = case.keys(m, arts), case.front(m, arts), case.rear(m, arts), base + case.left(m, arts)
     fills = [o for o in rear if o.name.startswith("fill_")]
     rear = [o for o in rear if o not in fills]
     base += fills

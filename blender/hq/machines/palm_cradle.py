@@ -14,12 +14,15 @@ try:
 except ImportError:
     Vector = None
 
-TILT = 32.0  # degrees from upright
-SKIRT = 8.7  # height of the upright strip under the slope
+TILT = 42.0  # degrees from upright
+SKIRT = 10.0  # height of the upright strip under the slope
 SEAT = 19.6  # the handheld's lower end up the slope
 PLATE = unit.T + 0.8  # the plate the handheld's feet lie on
-BACK = 100.0  # length of the foot on the desk
-EXIT = (20.0, BACK - 1.0, 3.6)
+BACK = 92.0  # length of the foot on the desk
+SEAM = 13.0  # the cup is a moulding of its own, this deep behind its sloping face
+LEDGE = (11.0, 5.0)  # there the seam turns straight down to the desk
+TOE = 26.0  # where the top of the foot comes out of the plate
+EXIT = (5.0, 45.0, 26.0)  # of the cable, behind the plate
 
 
 def lean(ob):
@@ -37,19 +40,32 @@ def flat(y, z):
     return y * c - (z - SKIRT) * s, y * s + (z - SKIRT) * c
 
 
-def cup(m, arts):
-    side = [flat(0.7, 0), flat(0, SKIRT), (0, 40), (PLATE, 40), (PLATE, 5), flat(24, 5), flat(24, 0)]
-    body = geo.loft("cup", [[Vector((x, a, b)) for a, b in side] for x in (-40.2, 40.2)], m["cradle"])
+def hollow(ob):
+    """The handheld's place, cut through the cup and the sides of the foot alike."""
     edge = [(x, z + SEAT - 0.45) for x, z in unit.smooth_wave()]
     geo.cut(
-        body,
+        ob,
         [
             geo.prism(
-                "c", [(-45, edge[0][1] + 0.1), *edge, (45, edge[-1][1] + 0.1), (45, 60), (-45, 60)], "y", -10, 40, None
+                "c", [(-45, edge[0][1] + 0.1), *edge, (45, edge[-1][1] + 0.1), (45, 60), (-45, 60)], "y", -10, PLATE + 4.3, None
             )
         ],
     )
-    geo.cut(body, [block("c", (-37.2, 3.0, SEAT - 0.6), (37.2, 40, 60), None)])
+    geo.cut(ob, [block("c", (-37.2, 3.0, SEAT - 0.6), (37.2, PLATE + 0.2, 60), None)])
+
+
+def slab(name, side, w, mat):
+    """A side view of (y, z) in the leaning frame, w wide."""
+    return geo.loft(name, [[Vector((x, a, b)) for a, b in side] for x in (-w, w)], mat)
+
+
+def cup(m, arts):
+    g = 0.12  # half the seam
+    y0, z0 = flat(*LEDGE)
+    z0 -= (SEAM - y0) * math.tan(math.radians(TILT))  # where the seam's two halves meet, on the height of the ledge
+    body = slab("cup", [flat(0.7, 0), flat(0, SKIRT), (0, 40), (SEAM - g, 40), (SEAM - g, z0 + 1.5), flat(LEDGE[0] - g, LEDGE[1] - 0.8),
+                        flat(LEDGE[0] - g, 0)], 40.2, m["cradle"])  # fmt: skip
+    hollow(body)
     geo.bevel(body, 0.7, 2, 40)
     x, z = 28.2, 12.3
     dish = ((6.2, -0.3), (5.5, 0.05), (4.95, 0.35), (4.6, 0.9), (4.5, 3))
@@ -78,7 +94,7 @@ def cup(m, arts):
     out.append(
         geo.wrap_decal(
             "d_sync",
-            lambda u, v: Vector((x + 8.0 * u, dome(min(4.6, math.hypot(8 * u, 8 * v))) - 0.03, z + 8.0 * v)),
+            lambda u, v: Vector((x + 8.0 * u, dome(min(4.6, math.hypot(8 * u, 8 * v))) - 0.07, z + 8.0 * v)),
             m["decal"],
             arts["sync"][0],
             8,
@@ -118,12 +134,15 @@ def connector(m):
             (y0 + 0.4, z0 + 1.2),
         ]
         out.append(geo.prism("pin", prof, "x", x - 0.42, x + 0.42, m["gold"]))
+    out.append(block("strip", (x0 + 2, y1 - 1.4, z1 - 0.1), (x1 - 2, y1 - 0.2, z1 + 0.7), m["pale"]))
+    out += [block("edge", (a, y1 - 1.4, z0), (a + 1.6, y1 - 0.4, z1 - 3.2), m["pale"]) for a in (x0 - 1.6, x1)]
     return geo.join(out, "connector")
 
 
 def rest(m):
-    """The plate behind the handheld, with a crowned top, a rib in a groove down the middle and a groove near each edge."""
-    lo, hi, w = 5.5, 91.0, 37.0
+    """The plate behind the handheld, with a crowned top, a rib in a groove down the middle and a groove near each edge.
+    It is one L-shaped moulding with the foot."""
+    lo, hi, w = 8.0, 97.0, 39.0
     top = [(w - 2 * w * i / 24, hi + 4.7 * (1 - (1 - i / 12) ** 2)) for i in range(25)]
     pts = [(-w, lo), (w, lo), *top]
     back = PLATE + 4.0
@@ -138,14 +157,14 @@ def rest(m):
         ],
         m["cradle"],
     )
-    for x in (-32.4, -30.2, 30.2, 32.4):
+    for x in (-34.2, -32.0, 32.0, 34.2):
         geo.cut(plate, [block("c", (x - 0.32, PLATE - 2, 0), (x + 0.32, PLATE + 0.8, 120), None)])
     geo.cut(
         plate,
         [
             geo.prism(
                 "c",
-                [(-1.35, 0), (1.35, 0), (1.35, 83.5), (0.9, 84.5), (-0.9, 84.5), (-1.35, 83.5)],
+                [(-1.35, 0), (1.35, 0), (1.35, 89.5), (0.9, 90.5), (-0.9, 90.5), (-1.35, 89.5)],
                 "y",
                 PLATE - 2,
                 PLATE + 0.9,
@@ -153,19 +172,39 @@ def rest(m):
             )
         ],
     )
-    rib = geo.box("rib", (1.5, 1.6, 78), (0, PLATE + 1.0, 5.5), m["cradle"], 0.55, 2)
+    rib = geo.box("rib", (1.5, 1.6, 81.5), (0, PLATE + 1.0, 8.0), m["cradle"], 0.55, 2)
     return [plate, rib]
+
+
+def wedge(m, w, name="foot"):
+    """Foot and the sides behind the seam: the desk side of the L, thicker toward the rear."""
+    g = 0.12
+    y0, z0 = flat(*LEDGE)
+    z0 -= (SEAM - y0) * math.tan(math.radians(TILT))
+    back = PLATE + 4.0
+    c, s = math.cos(math.radians(TILT)), math.sin(math.radians(TILT))
+    zt = (5.4 - SKIRT + back * s) / c  # where the back of the plate meets the top of the foot
+    side = [flat(LEDGE[0] + g, 0), flat(LEDGE[0] + g, LEDGE[1] - 0.8), (SEAM + g, z0 + 1.5), (SEAM + g, 40), (back, 40), (back, zt),
+            flat(BACK, 9.2), flat(BACK, 0)]  # fmt: skip
+    return slab(name, side, w, m["cradle"])
+
+
+def boss(m):
+    """Short sleeve where the cable leaves the back of the plate."""
+    ob = geo.cylinder("boss", 3.6, -1.5, 5, "y", m["cradle"], (0, 0), 20, 0.6)
+    return [geo.move(ob, EXIT, (12, 0, 0))]
 
 
 def cradle(m, arts):
     out = [lean(p) for p in [*cup(m, arts), *rest(m)]]
-    foot = geo.loft("foot", [geo.xy(geo.rrect(2 * h, BACK - 9 - 2 * d, (0.5, 5, 5, 0.5), 5, 0, (BACK + 9) / 2), z)
-                             for h, d, z in ((39.1, 0.8, 0), (39.9, 0, 0.8), (39.9, 0, 4.0), (39.1, 0.8, 4.8))], m["cradle"])  # fmt: skip
-    out.append(foot)
-    out.append(geo.cylinder("boss", 3.5, BACK - 14, BACK + 1.6, "y", m["cradle"], (EXIT[0], EXIT[2]), 20, 0.5))
+    foot = wedge(m, 40.0)
+    hollow(foot)
+    geo.bevel(foot, 0.6, 2, 35)
+    out.append(lean(foot))
+    out += boss(m)
     # maker's mark on the skirt, whose face leans back by 0.7 mm in 8.7
     up = Vector((0, -0.7, SKIRT)).normalized()
-    out.append(parts.wide(m, arts, "threecom", 6.9, (31.5, 0.35 - 0.05, SKIRT / 2), (1, 0, 0), up))
+    out.append(parts.wide(m, arts, "threegrey", 6.9, (28.5, 0.35 - 0.05, SKIRT / 2), (1, 0, 0), up))
     return out
 
 
@@ -232,52 +271,53 @@ PLUG_AT, PLUG_TURN = (82.0, -6.0), -28.0
 CORD = 2.4  # radius
 
 
+def smooth_run(pts, step=5.0):
+    """The points of a lead evenly spaced and eased, so that the tube through them has no kinks. The first and last two stay."""
+    p = [Vector(q) for q in pts]
+    for _ in range(3):  # corner cutting
+        p = [p[0], *(q for a, b in zip(p, p[1:], strict=False) for q in (a * 0.75 + b * 0.25, a * 0.25 + b * 0.75)), p[-1]]
+    long = sum((b - a).length for a, b in zip(p, p[1:], strict=False))
+    n = round(long / step)
+    out, i, gone = [p[0]], 0, 0.0
+    for k in range(1, n):
+        want = long * k / n
+        while gone + (p[i + 1] - p[i]).length < want:
+            gone += (p[i + 1] - p[i]).length
+            i += 1
+        out.append(p[i].lerp(p[i + 1], (want - gone) / (p[i + 1] - p[i]).length))
+    return [*out, p[-1]]
+
+
 def cord_path():
-    """From the foot of the cradle: a turn and a half behind it on the desk, the second pass on the first, then forward to the plug."""
-    r, (x, y, z) = CORD, EXIT
-    path = [(x, y - 4, z), (x, y + 8, z - 0.4), (x + 1, y + 22, r)]
-    for k in range(24):
-        a, g = math.radians(-168 - 22.5 * k), 1.0 if k < 9 else 0.96
-        lift = r + 4.9 * min(1.0, max(0.0, (k - 9) / 5))
-        t0 = min(1.0, k / 5)  # eases from the exit into the ring
-        px, py = 60 + 40 * g * math.cos(a), 140 + 26 * g * math.sin(a)
-        path.append((px * t0 + (x + 2 + 2.0 * k) * (1 - t0), py * t0 + (y + 34 + 9 * k) * (1 - t0), lift))
-    path += [(105, 140, 6.6), (114.5, 121, 4.6), (119, 100, 2.8), (119.5, 80, r)]
+    """Out of the back of the plate, up and over in a free arc, down to the desk on the right and forward to the plug."""
+    x, y, z = EXIT
     t = math.radians(PLUG_TURN)
-    return path + [
-        (PLUG_AT[0] - q * math.sin(t), PLUG_AT[1] + q * math.cos(t), h)
-        for q, h in ((78, r + 0.2), (62, 4.4), (48, 6.3), (40, 6.5))
-    ]
+    end = [(PLUG_AT[0] - q * math.sin(t), PLUG_AT[1] + q * math.cos(t), h) for q, h in ((76, CORD), (62, 3.4), (50, 6.2), (41, 6.5), (39, 6.5))]
+    return smooth_run([(x, y - 1, z), (x, y + 8, z + 2), (x + 1, y + 22, z + 10), (x + 6, y + 40, z + 20), (x + 18, y + 56, z + 22),
+                       (x + 36, y + 66, z + 12), (x + 56, y + 70, z - 6), (x + 76, y + 69, CORD + 5), (x + 96, y + 63, CORD), (x + 111, y + 52, CORD),
+                       (x + 118, y + 39, CORD), (x + 117.5, y + 27, CORD), *end])  # fmt: skip
 
 
 def cables(m, arts):
     p = [geo.move(ob, (*PLUG_AT, 0), (0, 0, PLUG_TURN)) for ob in plug(m, arts)]
-    return [geo.tube("cord", cord_path(), CORD, m["cord"], 12, 4), *p]
+    return [geo.tube("cord", cord_path(), CORD, m["cord"], 12, 1), *p]
 
 
 def far(m):
     k = m["cradle"]
-    c = [flat(0.7, 0), flat(0, SKIRT), (0, SEAT + 6), (PLATE, SEAT + 6), (PLATE, 5), flat(24, 0)]
-    out = [geo.loft("f", [[Vector((x, a, b)) for a, b in c] for x in (-40.2, 40.2)], k)]
-    out.append(
-        geo.prism(
-            "f",
-            [(-37, 5.5), (37, 5.5), (37, 91), (20, 94.4), (0, 95.7), (-20, 94.4), (-37, 91)],
-            "y",
-            PLATE,
-            PLATE + 4,
-            k,
-        )
-    )
-    for ob in out:
-        lean(ob)
-    out.append(geo.box("f", (80.4, BACK - 12, 4.8), (0, (BACK + 12) / 2, 0), k, 0))
-    return out
+    # its face stands before the real one: level with it, the prints would not find the paint behind them
+    c = [flat(0.3, 0), flat(-0.4, SKIRT), (-0.4, SEAT + 6), (PLATE, SEAT + 6), (PLATE, 9), flat(20, 0)]
+    out = [
+        slab("f", c, 40.2, k),
+        geo.prism("f", [(-39, 9), (39, 9), (39, 97), (20, 100.5), (0, 101.7), (-20, 100.5), (-39, 97)], "y", PLATE, PLATE + 4, k),
+        slab("f", [flat(18, 0), flat(18, 5), flat(TOE, 5.2), flat(BACK, 9.2), flat(BACK, 0)], 40.0, k),
+    ]  # fmt: skip
+    return [lean(ob) for ob in out]
 
 
 def far_cable(m):
     path = cord_path()
-    cord = geo.tube("f", [*path[1:-1:2], path[-1]], CORD, m["cable"], 5, 2)
+    cord = geo.tube("f", [*path[:-1:3], path[-1]], CORD, m["cord"], 5, 1)
     body = geo.box("f", (31, 24, 12.6), (0, 18, 0.2), m["cable"], 0)
     nose = geo.box("f", (18, 6, 9), (0, 3, 2), m["cable"], 0)
     tail = geo.box("f", (31, 14, 7), (0, 35, 3), m["cable"], 0)

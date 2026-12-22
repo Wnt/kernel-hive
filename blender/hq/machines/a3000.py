@@ -6,7 +6,8 @@ and the space there is left free.
 
 How the unit opens, in this order (the display is lifted off and the keyboard set aside first):
   1 panel_screws_l, panel_screws_r   two painted screws in each skirt, drawn out sideways
-  2 panel_cover    sheet cover with the front moulding and the grille, slides forward 430 mm
+  2 panel_cover    sheet cover with the front moulding, the grille and the power button on its rod, slides forward 430 mm
+The lamps, the drives and the rear panel stay with the tray.
 """
 
 import math
@@ -27,6 +28,7 @@ from machines import paint, place
 UNIT = (0, -130, 0)
 MON = (0, UNIT[1] + 18, unit.H)
 KEYS = (-6, -285, 0)
+TURNS = 30  # of the keyboard's coiled cord
 
 
 def art(a):
@@ -58,7 +60,7 @@ def materials(a):
 
 def din_plug(m, y, z, x):
     """Keyboard plug, turned to enter the socket from +x: sleeve, smooth barrel, ribbed collar, relief."""
-    n = 18
+    n = 14
 
     def ring(r, d, rib=0.0):
         return [geo.Vector((x + d, y + (r - rib * (i % 2)) * math.cos(math.tau * i / n), z + (r - rib * (i % 2)) * math.sin(math.tau * i / n))) for i in range(n)]
@@ -84,12 +86,12 @@ def cables(m):
     x = 222.0
     a, b = (x, UNIT[1] + 8, 9.4), (x, py - 46, 9.4)
     path = [a, (x + 2, (a[1] * 2 + b[1]) / 3, 9.4), (x + 2, (a[1] + b[1] * 2) / 3, 9.4), b]
-    h = [geo.Vector(p) for p in apple.helix(path, r, 19, 10)]
+    h = [geo.Vector(p) for p in apple.helix(path, r, TURNS, 7)]
     # the straight ends run into the coil along its own direction, so that no kink shows
     p0, p1 = h[0] - (h[1] - h[0]).normalized() * 9, h[-1] + (h[-1] - h[-2]).normalized() * 9
     p0.z, p1.z = max(p0.z, 2.6), max(p1.z, 2.6)
     out = [geo.tube("cord", [(ex, ey - 2, ez), (ex, ey + 6, ez - 1), (ex + 5, ey + 19, 14), (ex + 20, ey + 34, 4.0), (p0.x - 9, p0.y - 15, 2.8), p0, h[0]], 2.35, c, 8, 5),
-           apple.coil("coil", path, r, 2.35, 19, c, 6, 10),
+           apple.coil("coil", path, r, 2.35, TURNS, c, 5, 7),
            geo.tube("cord", [h[-1], p1, (p1.x + 3, p1.y + 12, 3.4), (x + r + 9, py - 14, 5), (x + r + 8, py - 3, 13), (x + r - 5, py, pz), (px + 40, py, pz)], 2.35, c, 8, 5),
            *din_plug(m, py, pz, px)]  # fmt: skip
     geo.shade(out[1], math.radians(80))
@@ -107,16 +109,16 @@ def far_solids(m):
     box = geo.loft("f", [geo.xz(geo.rrect(unit.W, 78, 4, 1, 0, 79), 0), geo.xz(geo.rrect(unit.W, 85, 4, 1, 0, 78.5), 21), geo.xz(geo.rrect(unit.W, 85, 4, 1, 0, 78.5), unit.D)], k)
     x0, x1 = unit.u(14), unit.u(360)
     geo.cut(box, [geo.prism("s", [(-3, 90.3), (0, 88), (10, 80.4), (10, 74.1), (0, 56.4), (-3, 51)], "x", x0, x1, None)], k)
-    geo.cut(box, [geo.box("s", (unit.W - 3, 40, 100), (0, unit.D + 10, 37), None, 0)], k)
+    geo.cut(box, [geo.box("s", (unit.W - 3, 40, 107), (0, unit.D + 10, 30), None, 0)], k)
     low = geo.box("f", (unit.BW, unit.REAR - 22, 35), (0, (unit.REAR + 24) / 2, 2), k, 0)
     return place([box, low], UNIT) + place(mon.far(k), MON) + place(kbd.far(k), KEYS)
 
 
 def build(a, arts):
     m = materials(a)
-    cover = unit.bezel(m, arts) + unit.grille(m) + unit.cover(m)
+    cover = unit.bezel(m, arts) + unit.grille(m) + unit.cover(m) + unit.button(m, arts)
     left, right = unit.side_screws(m, arts, -1), unit.side_screws(m, arts, 1)
-    body = unit.chassis(m) + unit.drives(m, arts) + [rear_part for rear_part in rear.panel(m)]
+    body = unit.chassis(m, arts) + unit.drives(m, arts) + [rear_part for rear_part in rear.panel(m)]
     body += rear.supply(m, arts) + rear.slots(m, arts) + rear.connectors(m, arts) + rear.prints(m, arts) + rear.screws(m, arts) + rear.side(m, arts)
     parts, glass = mon.monitor(m, arts)
     keys = kbd.keyboard(m, arts)
@@ -140,5 +142,5 @@ def build(a, arts):
             "panel_screws_r": {"of": "system", "parts": right, "pivot": (174, uy + 200, 18), "move": (60, 0, 0), "order": 1},
             "panel_cover": {"of": "system", "parts": cover, "pivot": (0, uy, 60), "move": (0, -430, 0), "order": 2},
         },
-        "bays": {"system": ((-164, uy + 58, 6), (164, uy + 350, 106))},
+        "bays": {"system": ((-160, uy + 58, 6), (160, uy + 350, 104))},
     }  # fmt: skip

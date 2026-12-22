@@ -23,7 +23,7 @@ from machines import sv328_ports as ports
 from machines import tv_fidelity14 as tv
 from machines import tv_fidelity14_art as tvprints
 
-AT_PC, AT_TV, AT_MOD, AT_PSU = (0, -372, case.FOOT), (0, -48, 0), (-268, -76, 0), (262, -96, 0)
+AT_PC, AT_TV, AT_MOD, AT_PSU = (0, -372, case.FOOT), (0, -48, 0), (-268, -76, 0), (300, -52, 0)
 
 
 def art(a):
@@ -36,7 +36,7 @@ def materials(a):
     return {n: pl.material(n, c, 0.5) for n, c in prints.SWATCH.items()} | tv.materials(a, decals) | {
         "case": pl.material("case", "#d6d1c4", 0.6, normal=0.3, **g),
         "box": pl.material("box", "#1d1c1d", 0.62, normal=0.3, **g),
-        "plated": pl.material("plated", "#a29e92", 0.32, metal=0.8),
+        "plated": pl.material("plated", "#e4dfd0", 0.28, metal=0.85),
         "key": pl.material("key", "#ffffff", 0.45, tex=f"{a}/sv328_keys.png"),
         "step": pl.material("step", "#ffffff", 0.45, tex=f"{a}/sv328_keys.png"),  # own name: caps stand inside these blocks in the AO plan
         "decal": pl.material("decal", "#ffffff", 0.5, tex=decals, blend=True),

@@ -124,13 +124,14 @@ def expansion(m):
     """Fifty-pin header with its two latches, and the earth springs of the screen under it."""
     z, y = 15.8, 207.2
     lp = lambda w, h, yy, r=0.4: geo.xz(geo.rrect(w, h, r, 1, -14.2, z), yy)  # noqa: E731
-    p = [geo.loft("header", [lp(68.6, 9.0, 200), lp(68.6, 9.0, y), lp(65.6, 6.4, y), lp(65.6, 6.4, y - 6.5)], m["black"], False, True)]
-    p += pins(m, "way", [(16.1 - 2.54 * i, z + s * 1.27) for i in range(25) for s in (-1, 1)], 0.3, y - 6.4, y - 3.6, n=4)
+    p = [geo.loft("header", [lp(68.6, 9.0, 200), lp(68.6, 9.0, y), lp(65.6, 6.4, y), lp(65.6, 6.4, y - 6.5)], m["void"], False, True)]
+    p += pins(m, "way", [(16.1 - 2.54 * i, z + s * 1.27) for i in range(25) for s in (-1, 1)], 0.34, y - 6.4, y - 3.6, "tinplate", 4)
     for s, x in ((1, 28.2), (-1, -55.4)):
         p.append(geo.box("cheek", (8.4, 7, 9.4), (x - s * 3.0, y - 4.6, z - 4.7), m["soft"], 0.4, 1))
-        p.append(geo.box("latch", (8.0, 6.0, 4.0), (x + s * 3.8, 209.4, z - 3.2), m["black"], 0.4, 1))
-        p += [geo.box("grip", (0.7, 0.6, 3.6), (x + s * (1.6 + 1.3 * i), 212.5, z - 3.0), m["soft"], 0) for i in range(4)]
-    p.append(geo.box("screen", (94.4, 0.5, 7.2), (-13.0, 206.4, 3.6), m["steel"], 0))
+        p.append(geo.box("latch", (8.0, 6.0, 4.0), (x + s * 3.8, 209.4, z - 3.9), m["black"], 0.4, 1))
+        p += [geo.box("grip", (0.7, 0.6, 3.6), (x + s * (1.6 + 1.3 * i), 212.5, z - 3.7), m["soft"], 0) for i in range(4)]
+    p.append(geo.box("tin", (94.4, 0.5, 5.7), (-13.0, 206.4, 3.6), m["tinplate"], 0))
+    p.append(geo.box("shroud", (94.4, 0.5, 2.1), (-13.0, 206.4, 9.3), m["void"], 0))
     for i in range(6):
         x = 6.7 - 8.5 * i
         q = [(206.4, 8.8), (213.6, 8.4), (214.2, 7.8), (214.2, 4.6), (213.7, 4.6), (213.7, 7.6), (213.3, 7.9), (206.4, 8.3)]
@@ -143,7 +144,7 @@ def printer(m):
     """Fourteen-way ribbon connector with two wire bails."""
     (x, z), y = PRN, 206.6
     lp = lambda w, w2, h, r, yy: geo.xz([(x + a, b) for a, b in dee(w, w2, h, r, 0, z)], yy)  # noqa: E731
-    p = [geo.box("flange", (42, 0.8, 11.6), (x, y - 0.4, z - 5.8), m["steel"], 0.3, 1)]
+    p = [geo.box("flange", (42, 0.8, 11.6), (x, y - 0.4, z - 5.8), m["tinplate"], 0)]
     p.append(geo.loft("skirt", [lp(28.4, 25.4, 13.6, 3.0, y), lp(27.4, 24.4, 12.8, 3.0, y + 1.2), lp(24.6, 21.6, 11.8, 2.6, y + 1.6), lp(24.6, 21.6, 11.8, 2.6, y + 5.4), lp(23.7, 20.7, 10.9, 2.3, y + 5.4),
                                 lp(23.7, 20.7, 10.9, 2.3, y + 3)], m["nickel"], False, False))  # fmt: skip
     body = geo.loft("body", [lp(23.7, 20.7, 10.9, 2.3, y), lp(23.7, 20.7, 10.9, 2.3, y + 4.9)], m["black"], False)
@@ -170,7 +171,7 @@ def printer(m):
             else:
                 fine.append(c)
         p.append(geo.tube("bail", fine, 0.5, m["nickel"], 6, 2))
-    p.append(geo.box("screen", (43.4, 0.5, 5.6), (-112.8, 205.6, 4.2), m["steel"], 0))
+    p.append(geo.box("tin", (43.4, 0.5, 5.6), (-112.8, 205.6, 4.2), m["tinplate"], 0))
     return p
 
 
@@ -181,16 +182,17 @@ def screw(m, x, z, y, r):
 
 def rear(m, arts):
     p = expansion(m) + printer(m)
-    p += rca(m, *TV, PLUG_Y - 5.0, 1, "tin", 4.5)
-    p += rca(m, *AUDIO, PLUG_Y - 5.0, 1, "black", 4.5) + rca(m, *VIDEO, PLUG_Y - 5.0, 1, "black", 4.5)
-    p.append(geo.box("screen", (17, 0.6, 29.5), (66.0, 203.2, 5.8), m["shield"], 0))
-    p.append(geo.box("screen", (16, 0.6, 16), (TV[0], 203.2, 10), m["shield"], 0))
-    p.append(geo.box("screen", (11, 0.6, 12), (GND[0], 205.6, 9.4), m["tin"], 0))
+    bright = {**m, "steel": m["tinplate"]}
+    p += rca(bright, *TV, PLUG_Y - 5.0, 1, "olive", 4.5)
+    p += rca(bright, *AUDIO, PLUG_Y - 5.0, 1, "black", 4.5) + rca(bright, *VIDEO, PLUG_Y - 5.0, 1, "black", 4.5)
+    p.append(geo.box("tin", (17, 0.6, 29.5), (66.0, 203.2, 5.8), m["shield"], 0))
+    p.append(geo.box("tin", (16, 0.6, 16), (TV[0], 203.2, 10), m["shield"], 0))
+    p.append(geo.box("tin", (11, 0.6, 12), (GND[0], 205.6, 9.4), m["shield"], 0))
     p.append(geo.cylinder("hole", 2.0, 206.0, 206.3, "y", m["void"], (GND[0] + 0.6, GND[1] + 1.1), 16))
     x, z = CAS
     p.append(geo.cylinder("dinback", 9.6, 201.6, 202.4, "y", m["black"], CAS, 24))
-    p += din(m, (x, 206.4, z), "y", 8, 7.9, 24)
-    p.append(geo.box("screen", (17.4, 0.5, 10.6), (-157.6, 204.6, 3.6), m["steel"], 0))
+    p += din({**m, "socket": m["dinface"]}, (x, 206.4, z), "y", 8, 7.9, 24)
+    p.append(geo.box("tin", (17.4, 0.5, 10.6), (-157.6, 204.6, 3.6), m["tinplate"], 0))
     p.append(geo.box("fill_rear", (270, 0.5, 29.5), (-36, 200.4, 4.4), m["void"], 0))
     up = Vector((0, 0.049, 1)).normalized()
     for n, x, z in (("TV", 87.9, 27.9), ("AUDIO", 52.9, 33.2), ("VIDEO", 53.0, 8.8), ("GND", 43.4, 22.0)):
@@ -200,7 +202,7 @@ def rear(m, arts):
 
 # --- plugs, facing +y from the face they push against ------------------------------------------
 
-PHONO_END, POWER_END = 33.0, 46.0
+PHONO_END, POWER_END = 33.0, 45.0
 
 
 def cone(mat, stations, n=14, squash=1.0):
@@ -223,11 +225,14 @@ def aerial_plug(m):
 
 
 def power_plug(m):
-    """Moulded block that fills the opening; its lead leaves along +y."""
+    """Moulded plug pushed home: a hint of its nose shows, then the block with cross ribs, the shoulders and a square neck."""
     lp = lambda w, h, y, r=1.0: geo.xz(geo.rrect(w, h, r, 2, 0, 0), y)  # noqa: E731
-    p = [geo.loft("block", [lp(21.0, 11.8, -6), lp(21.0, 11.8, 7.0), lp(20.4, 11.2, 7.3), lp(20.4, 11.2, 8.0), lp(23.0, 14.0, 8.3, 1.4), lp(23.0, 14.0, 27, 1.4), lp(20.6, 12.4, 29.4, 2.4), lp(9.0, 9.0, 34.0, 3.0), lp(8.2, 8.2, 35, 3.0)], m["lead"])]
-    p.append(cone(m["lead"], [(3.4, 34.6), (2.8, POWER_END)], 12))
-    return p + [rib(m, 4.2 - i * 0.2, 36.0 + i * 2.6, 37.7 + i * 2.6, (0, 0)) for i in range(4)]
+    k = m["lead"]
+    p = [geo.loft("block", [lp(21.0, 11.0, -3), lp(21.0, 11.0, 0.9), lp(23.2, 13.6, 1.0, 1.4), lp(24.0, 14.4, 1.5, 1.6), lp(24.0, 14.4, 18.0, 1.6), lp(22.4, 13.6, 21.0, 2.0), lp(10.0, 9.2, 29.5, 1.0),
+                            lp(8.0, 7.4, 29.6), lp(8.0, 7.4, 41.0)], k)]  # fmt: skip
+    p += [geo.box("rib", (17.0, 1.0, 15.4), (0, y, -7.7), k, 0.3, 1) for y in (5.0, 7.4, 13.0, 15.2, 17.4)]
+    p += [geo.loft("neck", [lp(w, w * 0.92, y), lp(w, w * 0.92, y + 2.0)], k) for w, y in ((9.8, 31.0), (9.6, 34.0), (9.4, 37.0), (9.2, 40.0))]
+    return p
 
 
 def shift(parts, loc, rz=0.0):
@@ -238,24 +243,27 @@ def shift(parts, loc, rz=0.0):
 
 # --- power supply and switch box ---------------------------------------------------------------
 
-PW, PD, PH = 73.0, 84.0, 48.0
-LOW, MAINS = (0.0, -PD / 2, 9.5), (0.0, PD / 2, 9.5)
+PW, PD, PH = 73.0, 84.0, 65.0
+LOW, MAINS = (0.0, -PD / 2, 21.0), (0.0, PD / 2, 21.0)
+LABEL = (50.5, 51.0, 7.5)  # width, length, y of its middle
 
 
-def supply(m):
-    """Plain black block; the low-voltage lead leaves in front, the mains lead behind."""
+def supply(m, arts):
+    """Black block with its type label on top; the low-voltage lead leaves in front, the mains lead behind, just under the joint."""
     def lp(i, z, r=2.4):
         return geo.xy(geo.rrect(PW - 2 * i, PD - 2 * i, max(r - i * 0.4, 0.5), 4), z)
 
-    p = [geo.loft("psu", [lp(0.9, 1.8), lp(0.3, 2.2), lp(0, 3.0), lp(0, 18.4), lp(0.5, 18.5), lp(0.5, 18.9), lp(0, 19.0), lp(0.5, PH - 2), lp(0.9, PH - 0.8), lp(1.9, PH)], m["blackcase"])]
+    p = [geo.loft("psu", [lp(0.9, 1.8), lp(0.3, 2.2), lp(0, 3.0), lp(0, 28.0), lp(0.5, 28.1), lp(0.5, 28.5), lp(0, 28.6), lp(0.5, PH - 2), lp(0.9, PH - 0.8), lp(1.9, PH)], m["blackcase"])]
     for x in (-28.5, 28.5):
         for y in (-33, 33):
-            p.append(geo.cylinder("pad", 4.6, 0, 2.2, "z", m["rubber"], (x, y), 14, 0.5))
-    for s, (x, y, z) in ((-1, LOW), (1, MAINS)):
-        a = lambda t, y=y, s=s: sorted((y + s * t, y + s * (t + 2.3)))  # noqa: E731
-        for i in range(6):
-            p.append(rib(m, 5.2 - i * 0.32, *a(i * 3.4 - 0.4), (x, z)))
-        p.append(geo.cylinder("relief", 3.3, *sorted((y, y + s * 22)), "y", m["lead"], (x, z), 10))
+            p.append(geo.cylinder("pad", 4.6, 0, 2.2, "z", m["rubber"], (x, y), 12))
+    (x, y, z), (mx, my, mz) = LOW, MAINS
+    p.append(geo.cylinder("flange", 7.0, y - 2.2, y + 0.2, "y", m["lead"], (x, z), 18))
+    p += [rib(m, 5.0 - i * 0.2, y - 5.0 - i * 3.6, y - 2.6 - i * 3.6, (x, z)) for i in range(5)]
+    p.append(geo.cylinder("relief", 3.4, y - 20, y, "y", m["lead"], (x, z), 10))
+    p += [geo.box("rib", (7.5 - i * 0.3, 2.2, 5.6 - i * 0.3), (mx, my + 1.2 + i * 3.2, mz - 2.8 + i * 0.15), m["lead"], 0.4, 1) for i in range(4)]
+    w, d, mid = LABEL
+    p.append(geo.decal("p_supply", w, d, (0, mid, PH + 0.06), (1, 0, 0), (0, 1, 0), m["plate"], arts["supply"][0]))
     return p
 
 
@@ -276,7 +284,7 @@ def switchbox(m, arts):
     p.append(geo.box("slide", (10, 4.8, 0.6), (-10.5, 0.7, BH - 2.6), m["nickel"], 0))
     p.append(geo.cylinder("knob", 1.45, BH - 3, BH + 4.6, "z", m["black"], (7.4, 0.7), 14, 0.4))
     for x, y in ((-13.4, 9.6), (9.4, -9.0)):
-        dome = [geo.xy([(x + r * math.cos(math.tau * i / 18), y + r * math.sin(math.tau * i / 18)) for i in range(18)], BH + z) for r, z in ((2.9, 0), (2.8, 0.45), (2.1, 0.95), (1.0, 1.25))]
+        dome = [geo.xy([(x + r * math.cos(math.tau * i / 14), y + r * math.sin(math.tau * i / 14)) for i in range(14)], BH + z) for r, z in ((2.9, 0), (2.8, 0.45), (2.1, 0.95), (1.0, 1.25))]
         p.append(geo.loft("rivet", dome, m["nickel"], False, True))
     for x in (-32, 32):
         p.append(geo.cylinder("dimple", 0.7, -BD / 2 - 0.55, -BD / 2 + 0.2, "y", m["tin"], (x, 1.5), 8))
@@ -298,7 +306,7 @@ def rib(m, r, y0, y1, at):
     return geo.loft("rib", [ring(q, y) for q, y in turn], m["lead"], False, False)
 
 
-def lead(name, pts, rad, mat, n=7, tol=0.3):
+def lead(name, pts, rad, mat, n=6, tol=0.3):
     """Cable through pts like geo.tube, with rings only where it bends: `tol` is the largest error in mm."""
     p = [Vector(q) for q in pts]
     p = [p[0] * 2 - p[1], *p, p[-1] * 2 - p[-2]]
@@ -321,6 +329,17 @@ def lead(name, pts, rad, mat, n=7, tol=0.3):
     return geo.tube(name, thin(0, len(path) - 1), rad, mat, n, 1)
 
 
+def flat_twin(name, pts, w, h, mat, n=6):
+    """Flat two-core mains lead w wide and h thick, for a run that lies on the desk."""
+    ob = lead(name, pts, w / 2, mat, n)
+    v = ob.data.vertices
+    for i in range(0, len(v) - n + 1, n):
+        z = sum(v[i + k].co.z for k in range(n)) / n
+        for k in range(n):
+            v[i + k].co.z = z + (v[i + k].co.z - z) * h / w
+    return ob
+
+
 def cables(m, at_pc, at_tv, at_psu, at_box):
     p, k = [], m["lead"]
     # computer to switch box
@@ -341,10 +360,10 @@ def cables(m, at_pc, at_tv, at_psu, at_box):
     x = at_pc[0] + side(POWER[1]) - SINK
     p += shift(power_plug(m), (x, y, z), -90)
     sx, sy, sz = (at_psu[i] + LOW[i] for i in range(3))
-    p.append(lead("low", [(x + POWER_END - 2, y, z), (x + POWER_END + 10, y - 1, z - 4), (x + POWER_END + 28, y - 1, 3.2), (sx + 2, y + 8, 3.0), (sx + 22, y + 34, 3.0), (sx + 14, sy - 44, 3.0), (sx + 1, sy - 32, 6.5), (sx, sy - 20, sz)], 2.9, k))
+    p.append(lead("low", [(x + POWER_END - 2, y, z), (x + POWER_END + 8, y, z - 1.5), (x + POWER_END + 32, y + 2, 4.2), (sx + 8, y + 18, 3.0), (sx + 10, sy - 52, 3.4), (sx + 1, sy - 34, 13), (sx, sy - 19, sz)], 2.9, k, 7))
     # the two mains leads, over the rear edge of the desk
     sx, sy, sz = (at_psu[i] + MAINS[i] for i in range(3))
-    p.append(lead("psumains", [(sx, sy + 20, sz), (sx + 1, sy + 36, 5), (sx + 12, sy + 80, 3.0), (sx + 26, sy + 150, 3.0), (sx + 14, 320, 3.0)], 2.9, k))
+    p.append(flat_twin("psumains", [(sx, sy + 8, sz), (sx, sy + 24, sz - 3), (sx + 5, sy + 48, 4), (sx + 14, sy + 80, 1.7), (sx + 26, sy + 150, 1.7), (sx + 14, 320, 1.7)], 5.0, 2.8, k))
     return p + shift(tv.mains(m, [(tv.CORD[0] + 3, tv.CORD[1] + 26, 10), (tv.CORD[0] + 14, tv.CORD[1] + 60, 3.4), (tv.CORD[0] + 12, 320 - t, 3.4)]), at_tv)
 
 

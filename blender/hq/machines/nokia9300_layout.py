@@ -22,6 +22,18 @@ def outer(px, py):
     return 66 - (py - 47) * 0.1608, EDGE - (px - 201) * 0.1608
 
 
+def seam(x, y):
+    """Height of the seam under the domed cover: lowest at the four corners."""
+    u, v = min(1.0, abs(x) / 66), min(1.0, abs(y - CY) / (W / 2))
+    return 16.3 + 1.6 * (1 - (u * v) ** 2) + 0.3 * (1 - u * u)
+
+
+def crown(x, y):
+    """Height of the outer face: it falls towards the ends, a little towards the sides."""
+    u, v = x / 66, (y - CY) / (W / 2)
+    return T - 1.4 * u * u - 0.45 * v * v
+
+
 MID = 354.5  # that photo's middle line of the keypad
 
 
@@ -89,15 +101,21 @@ NAMES_L = {"soft": "softl", "call": "send", "a": "1", "b": "4", "c": "7", "d": "
 NAMES_R = {"soft": "softr", "call": "end", "a": "3", "b": "6", "c": "9", "d": "#"}
 
 
+GROW = 0.17  # leaves gaps of 0.6 mm between the keys
+
+
 def phone_keys():
     """name -> outline (x, y) counter-clockwise."""
     out = {}
     for k, pts in _LEFT.items():
         for name, q in ((NAMES_L[k], pts), (NAMES_R[k], mirror(pts))):
-            out[name] = ccw(rounded([outer(*p) for p in q], 0.35))
+            out[name] = inset(ccw(rounded([outer(*p) for p in q], 0.35)), -GROW)
     for k, pts in _MIDDLE.items():
-        out[k] = ccw(rounded([outer(*p) for p in pts], [0.35, 0.35, 1.7, 1.7] if k == "0" else 0.35))
+        out[k] = inset(ccw(rounded([outer(*p) for p in pts], [0.35, 0.35, 1.7, 1.7] if k == "0" else 0.35)), -GROW)
     return out
+
+
+CREASE = 4.0  # the middle keys slope down outside this distance from their middle line
 
 
 def phone_wells():

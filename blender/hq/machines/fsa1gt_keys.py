@@ -1,4 +1,5 @@
-"""Panasonic FS-A1GT: the 88 keys, drawn flat on the deck (z = 0 its surface) and laid on its slope."""
+"""Panasonic FS-A1GT: the 88 keys, drawn flat on the deck (z = 0 its surface) and laid on its slope. They stand on
+the black plate of the lower half; the block round PAUSE belongs to the upper case (fsa1gt_case.pause_block)."""
 
 import math
 
@@ -6,7 +7,7 @@ import geo
 import keyboard as kb
 import pipeline as pl
 from machines import fsa1gt_art as prints
-from machines.fsa1gt_case import offset, on_deck
+from machines.fsa1gt_case import PAUSE, offset, on_deck
 
 try:
     from mathutils import Vector
@@ -34,6 +35,19 @@ def plain(name, group, rects, mats, white, top, height, **kw):
     return geo.move(ob, (0, 0, -SINK))
 
 
+def bottomless(ob):
+    """Drop the faces that look down: the shade map is laid on from above and would mix them with the key's top."""
+    import bmesh
+
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bm.normal_update()
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.z < -0.9], context="FACES")
+    bm.to_mesh(ob.data)
+    bm.free()
+    return ob
+
+
 def arrow(way, mat, rect, white):
     p = [(x, -y) for x, y in ARROWS[way]]
     x0, x1 = min(q[0] for q in p), max(q[0] for q in p)
@@ -57,28 +71,28 @@ def arrow(way, mat, rect, white):
             c = ob.data.vertices[ob.data.loops[li].vertex_index].co
             lay[li].uv = (u0 + (u1 - u0) * (c.x - x0) / (x1 - x0), v0 + (v1 - v0) * (c.y - y0) / (y1 - y0)) if flat else white[:2]
     geo.shade(ob, math.radians(11))
-    return ob
+    return bottomless(ob)
 
 
 def keys(m, arts):
-    mats = {"w": m["keyw"], "g": m["keyg"], "d": m["keyd"]}
+    mats = {"w": m["keyw"], "g": m["keyg"]}
     white = arts["white"]
     grey = arts["grey"]
     all_ = list(zip(prints.keys(), arts["keys"], strict=True))
     p = [plain("caps_f", prints.fkeys(), arts["fkeys"], mats, grey, (1.7, 3.6), 5.6)]
-    for tones, tint in (("wd", white), ("g", grey)):
-        some = [q for q in all_ if q[0][0] in tones]
+    for tone, tint in (("w", white), ("g", grey)):
+        some = [q for q in all_ if q[0][0] == tone]
         p.append(plain("caps", [q[0] for q in some], [q[1] for q in some], mats, tint, prints.TOP, 9.6))
     # low step of RETURN beside the [ key
     u = prints.U
     x, y = prints.KEY0[0] + 13.5 * u, prints.KEY0[1] + u
     step = geo.box("step", (5.6, u - 1.2, 8.4), (x + 3.2, -(y + u / 2), -SINK), m["keyg"], 0.5, 1)
     p.append(step)
-    p += [arrow(w, m["keyg"], arts["arrows"][w], white) for w in ARROWS]
-    # raised light oval on PAUSE
-    cx, cy, z = 83.7, -39.0, 9.55
-    oval = lambda i, h: geo.xy(geo.rrect(20.4 - 2 * i, 8.4 - 2 * i, 4.2 - i, 6, cx, cy), lambda _x, yy: h + (yy - cy) * math.tan(math.radians(-4)))  # noqa: E731
-    pill = geo.loft("oval", [oval(0, z - 0.6), oval(0, z + 0.45), oval(0.35, z + 0.75)], m["keyg"])
+    p += [arrow(w, m["keyg"], arts["arrows"][w], grey) for w in ARROWS]
+    # PAUSE: only this oval is a key
+    cx, cy = PAUSE
+    oval = lambda i, h: geo.xy(geo.rrect(20.2 - 2 * i, 8.2 - 2 * i, 4.1 - i, 5, cx, cy), h)  # noqa: E731
+    pill = geo.loft("oval", [oval(0, 4.0), oval(0, 9.0), oval(0.5, 9.5)], m["keyg"])
     p.append(pill)
     for ob in (step, pill):
         lay = pl.layer(ob.data, "art").data
@@ -86,5 +100,7 @@ def keys(m, arts):
         for f in ob.data.polygons:
             for li in f.loop_indices:
                 c = ob.data.vertices[ob.data.loops[li].vertex_index].co
-                lay[li].uv = (u0 + (u1 - u0) * ((c.x - cx) / 20.4 + 0.5), v0 + (v1 - v0) * ((c.y - cy) / 8.4 + 0.5)) if ob is pill and f.normal.z > 0.8 else (grey if ob is step else white)[:2]
+                lay[li].uv = (u0 + (u1 - u0) * ((c.x - cx) / 20.4 + 0.5), v0 + (v1 - v0) * ((c.y - cy) / 8.4 + 0.5)) if ob is pill and f.normal.z > 0.8 else grey[:2]
+    bottomless(step)
+    bottomless(pill)
     return on_deck(p)

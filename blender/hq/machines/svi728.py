@@ -1,6 +1,8 @@
 """Spectravideo SVI-728 (1984, MSX) for the station svi728, with its power supply, the aerial switch box from its
 carton and a Fidelity 14 inch colour television (tv_fidelity14.py). All sizes and their sources: svi728.sources.md.
 
+Marks that depend on the unit follow the one in the source table; other units differ in the socket colours.
+
 MEASURED   computer 405 W x 215 D x 72 H mm (specifications printed on the carton).
 SCALED     everything else on it, from photos solved together with that size.
 
@@ -28,6 +30,12 @@ def art(a):
     return prints.artwork(a, tvprints.pictures(), tvprints.SWATCH)
 
 
+def unshaded(m):
+    """Baked shading would turn thin parts in shallow openings black."""
+    m["noao"] = True
+    return m
+
+
 def materials(a):
     g, decals = {"grain": a}, f"{a}/svi728_decals.png"
     return {n: pl.material(n, c, 0.5) for n, c in prints.SWATCH.items()} | tv.materials(a, decals) | {
@@ -39,6 +47,10 @@ def materials(a):
         "steel": pl.material("steel", "#b9bab8", 0.32, 0.85),
         "nickel": pl.material("nickel", "#cfccc4", 0.26, 0.9),
         "tinbox": pl.material("tinbox", "#8f908b", 0.42, 0.75),
+        "slat": unshaded(pl.material("slat", "#c6c1b3", 0.6)),
+        "tinplate": unshaded(pl.material("tinplate", "#c9c9c5", 0.36, 0.25)),
+        "dim": unshaded(pl.material("dim", "#4d483d", 0.7)),
+        "dinface": unshaded(pl.material("dinface", "#5a5a60", 0.5)),
         "screen": pl.material("screen", "#1a2420", 0.12),
         "tube": pl.material("tube", "#2b3030", 0.12),
     }
@@ -64,7 +76,7 @@ FLAT = (0.5, 0.002)  # the skirt colour that fills the atlas of the keys
 
 
 def far_small(m):
-    a = [geo.loft("f", [geo.xy(geo.rrect(ports.PW - i, ports.PD - i, 2, 1), z) for i, z in ((0, 1), (0, 46), (4, ports.PH))], m["blackcase"])]
+    a = [geo.loft("f", [geo.xy(geo.rrect(ports.PW - i, ports.PD - i, 2, 1), z) for i, z in ((0, 1), (0, 63), (4, ports.PH))], m["blackcase"])]
     return a, [geo.box("f", (ports.BW, ports.BD, ports.BH), (0, 0, 0), m["tinbox"], 0)]
 
 
@@ -78,7 +90,7 @@ def build(a, arts):
         place(g, AT_PC)
     screen, glass, _ = tv.television(m, arts)
     place([*screen, glass], AT_TV)
-    psu = place(ports.supply(m), AT_PSU) + place(ports.switchbox(m, arts), AT_BOX)
+    psu = place(ports.supply(m, arts), AT_PSU) + place(ports.switchbox(m, arts), AT_BOX)
     wires = ports.cables(m, AT_PC, AT_TV, AT_PSU, AT_BOX)
     flat = {n: uv for n, uv in arts["swatch"].items() if n not in ("steel", "nickel")}
     for g in (top, base, keys, screen, psu, wires):

@@ -258,7 +258,7 @@ def under(m, arts):
     """Labels, screw holes and the plate of the channel switch, read with the rear of the machine up."""
     r, u, z = LEFT, (0, 1, 0), -0.07
     p = [rounded(m, arts, n, w, h, c, (x, y, z), r, u) for n, w, h, c, x, y in (
-        ("model", 51.0, 39.6, 0.6, 0.5, 110.2), ("serial", 44.0, 6.2, 0.2, 2.0, 86.6), ("fcc", 102.0, 39.6, 0.4, 0.0, 55.2))]  # fmt: skip
+        ("model", 51.0, 39.6, 1.0, 0.5, 110.2), ("serial", 44.0, 6.2, 0.2, 2.0, 86.6), ("fcc", 102.0, 39.6, 0.4, 0.0, 55.2))]  # fmt: skip
     p.append(mark(m, arts, "pal", 20.0, (-50, 87, z), r, u))
     p.append(mark(m, arts, "qc", 13.0, (163, 84, z), (0.96, -0.28, 0), (-0.28, -0.96, 0)))
     p.append(rounded(m, arts, "inout", 57.0, 15.6, 0.2, (105.0, 60.6, z), r, u))

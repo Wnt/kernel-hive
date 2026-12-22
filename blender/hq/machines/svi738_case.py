@@ -71,12 +71,17 @@ def inset(poly, d):
     return out
 
 
+def rim(mat):
+    """Rounded bead round the key well."""
+    steps = ((-0.5, -0.3), (-0.2, 0.45), (0.4, 0.85), (1.2, 0.85), (1.8, 0.4), (2.0, -0.4), (2.0, -9.0), (1.4, -9.0))
+    return geo.loft("rim", [geo.xy(inset(WELL, d), lambda x, y, z=z: deck(y) + z) for d, z in steps], mat, closed=True)
+
+
 def upper(m, arts):
     """Top housing: key deck, raised middle part and grooved rear part, one moulding on the machine."""
     k = m["case"]
     front = lid_shell("deck", 0, YF + 6, HW, deck, 4.5, (14, 0.6), k)
-    geo.cut(front, [slab("t", WELL, -0.9, 9)], k)
-    geo.cut(front, [slab("t", inset(WELL, 1.7), -9, 9)], k)
+    geo.cut(front, [slab("t", inset(WELL, 1.6), -9, 9)], k)
     geo.cut(front, [geo.box("t", (360, 14, 11), (0, YF + 4, 39.5), None, 0)], k)
     for x in (142.0, 160.3):  # lamps
         geo.cut(front, [slab("t", geo.rrect(5.6, 2.3, 0.2, 1, x, 120.6), -5, 5)], m["void"])
@@ -84,7 +89,8 @@ def upper(m, arts):
     geo.cut(mid, [geo.box("t", (360, 130, 14), (0, 202, 39.8), None, 0)], k)
     ribs = [YF + 18.1 + 4.92 * i for i in range(18)]
     geo.cut(mid, [geo.box("t", (90, 2.9, 5), (-HWL + 69 - 45, y, LEDGE - 1.7), None, 0) for y in ribs], k)
-    geo.cut(mid, [geo.box("t", (26, 1.9, 9), (-133.4, y, LEDGE - 5), None, 0) for y in ribs], k)
+    geo.cut(mid, [geo.box("t", (5, 2.9, 14), (-HWL - 0.6, y, 49.0), None, 0) for y in ribs], k)  # they run on down the flank
+    geo.cut(mid, [geo.box("t", (w, 1.9, 9), (x, y, LEDGE - 5), None, 0) for y in ribs for x, w in ((-167.5, 31.0), (-131.5, 27.0))], k)
     # door of the cartridge slot, sunk in its frame
     cx, cy, w, d = -45.4, 171.6, 116.5, 23.4
     pit = [geo.xy(geo.rrect(w - 2 * i, d - 2 * i, 0.6, 1, cx, cy), z) for i, z in ((0, LEDGE + 1), (0, LEDGE - 0.02), (1.6, LEDGE - 1.6), (1.6, LEDGE - 6))]
@@ -106,13 +112,14 @@ def upper(m, arts):
     ramp = geo.prism("ramp", [(YR - 0.6, 55), (264.6, 55), (264.6, REAR_TOP + 0.02), (262.2, REAR_TOP + 0.5), (YR - 0.6, 58.9)], "x", -HW + 1.7, HW - 1.7, k)
     p = [front, mid, back, door, ramp]
     p.append(geo.box("fill_vents", (356, 32, 0.6), (0, 278, 46), m["void"], 0))
-    p.append(geo.box("fill_vents", (30, 92, 0.6), (-133.4, 205, 50), m["void"], 0))
+    p.append(geo.box("fill_vents", (66, 92, 0.6), (-150.4, 205, 50), m["void"], 0))
+    p.append(rim(k))
     for n, x, y, up in (("io", 139.3, 129.9, ON), ("disk", 156.2, 129.9, ON)):
         p.append(geo.decal("d_" + n, *size(arts, n), (x, y, deck(y) + 0.05), (1, 0, 0), up, m["decal"], arts[n][0]))
     for x in (142.0, 160.3):
         p.append(slab("lamp", geo.rrect(5.3, 2.0, 0.2, 1, x, 120.6), -2.0, -0.25, m["led"]))
     p.append(geo.decal("d_xpress", *size(arts, "xpress"), (147.8, 293.8, REAR_TOP + 0.05), (1, 0, 0), FLATUP, m["decal"], arts["xpress"][0]))
-    p.append(geo.decal("d_sticker", *size(arts, "sticker"), (155, 20.0, deck(20.0) + 0.05), (1, 0, 0), ON, m["decal"], arts["sticker"][0]))
+    p.append(geo.decal("p_msx", *size(arts, "msx"), (155, 20.0, deck(20.0) + 0.06), (1, 0, 0), ON, m["plate"], arts["msx"][0]))
     p += badge(m, arts)
     return p
 
@@ -175,10 +182,13 @@ def lower(m, arts):
     k = m["case"]
     body = tray(m)
     # side ports sit in a shallow field that opens downwards
-    field = [(53.8, 25.2), (118.5, 25.6), (121.0, 27.2), (142.0, 27.6), (143.0, 8.0), (57.0, 8.0)]
+    cy, cz = ports.DIN
+    arc = [(cy + 10.3 * math.cos(math.radians(a)), cz + 10.3 * math.sin(math.radians(a))) for a in range(158, -1, -12)]
+    field = [(53.8, 25.2), (119.6, 25.6), (121.6, 25.7), *arc, (143.0, 8.0), (57.0, 8.0)]
     geo.cut(body, [geo.prism("t", field, "x", HW - 1.9, HW + 5, None)], k)
     ports.side_holes(m, body)
     ports.rear_holes(m, body)
+    vents(body, k)
     lip = [geo.xy(geo.rrect(2 * (HW - i), 274 - 2 * i, 12, 5, 0, 138.5), lambda x, y, z=z: seam(y) + z) for i, z in ((1.2, -2), (1.2, 2), (2.3, 2), (2.3, -2))]
     tongue = geo.loft("tongue", lip, m["soft"], closed=True)
     geo.cut(tongue, [geo.box("t", (30, 99, 30), (190, 201.8, 25), None, 0)], m["soft"])
@@ -203,14 +213,45 @@ def lower(m, arts):
     slots = lambda: [geo.box("t", (8.4, 28.6, 26), (s * 177.8, 265.6, -8), None, 0) for s in (-1, 1)]  # noqa: E731
     for ob in (body, deckplate):
         geo.cut(ob, slots(), k)
-    p += handle(m)
+    p += handle(m, arts)
     p += drive(m)
     p += ports.side(m, arts) + ports.rear(m, arts)
+    geo.cut(body, [geo.box("t", (153.0, 25.0, 3.0), (0, PLATE_Y, 0), None, 0)], k)  # 0.4 deep
+    p += underside(m, arts)
     p.append(geo.box("fill_core", (340, 206, 26), (0, 160, 7), m["void"], 0))
     return p
 
 
-def handle(m):
+NAME_Y, PLATE_Y = 125.0, 149.0  # raised name and sunk plate underneath
+
+
+def vents(body, k):
+    """Slots in the underside and in the lower left wall, right through the shell."""
+    geo.cut(body, [geo.prism("t", [(y - 1, under(y) - 4), (y + 1, under(y) - 4), (y + 1, under(y) + 5), (y - 1, under(y) + 5)], "x", x - 9.25, x + 9.25, None)
+                   for y in (17.7, 24.7, 31.7, 38.7) for x in ((i - 6.5) * 23.8 for i in range(14))], k)  # fmt: skip
+    geo.cut(body, [geo.box("t", (22.7, 2.0, 8), (x, 63.0 + 6.2 * i, 0), None, 0) for i in range(9) for x in (-155.0, -127.6)], k)
+    geo.cut(body, [geo.box("t", (18, 2.4, 20), (-183.0, 63.0 + 6.2 * i, -1.6), None, 0) for i in range(21)], k)
+
+
+def underside(m, arts):
+    import ports
+
+    k, p, down = m["case"], [], (0, -1, 0)
+    p.append(geo.decal("d_underxpress", *size(arts, "underxpress"), (0, NAME_Y, FLAT - 0.06), (1, 0, 0), down, m["under"], arts["underxpress"][0]))
+    p.append(geo.decal("d_underplate", *size(arts, "underplate"), (0, PLATE_Y, FLAT + 0.3), (1, 0, 0), down, m["under"], arts["underplate"][0]))
+    for x in (-168.0, 0.0, 168.0):  # screws in round sunk holes; the front ones follow the slope
+        for y, f in ((11.0, under), (285.0, lambda _: 28.4)):
+            ring = lambda r, d, x=x, y=y, f=f: geo.xy(ports.circle(r, 12, x, y), lambda _, b: f(b) + d)  # noqa: E731
+            p.append(geo.loft("sunk", [ring(4.2, 1), ring(4.2, -0.12), ring(3.7, -0.12)], m["void"]))
+            p.append(geo.loft("screw", [ring(2.6, 0.6), ring(2.6, 0.0), ring(2.2, -0.06)], m["screw"]))
+    p += [geo.box("pad", (18, 6, 1.4), (s * x, y, -0.7), k, 0.3, 1) for s in (-1, 1) for x, y in ((154.0, 272.0), (140.0, 222.0))]
+    p.append(geo.prism("fill_front", [(12, under(12) + 7), (50, 9), (50, 9.6), (12, under(12) + 7.6)], "x", -174, 174, m["void"]))
+    p.append(geo.box("fill_side", (0.6, 140, 22), (-172, 126, 7), m["void"], 0))
+    p.append(geo.box("fill_side", (11.4, 140, 0.6), (-177.6, 126, 20.5), m["void"], 0))
+    return p
+
+
+def handle(m, arts):
     """Carrying handle pulled out as the rear stand: two arms with a slot and a thumb rack, and a bar in two halves."""
     k = m["case"]
     low = lambda y: FLAT - (y - FOLD) * math.tan(math.radians(TILT))  # noqa: E731
@@ -233,6 +274,15 @@ def handle(m):
         out.append(geo.prism("bar", sec, "x", -174.2, 174.2, k, 0.5, 1))
     out.append(geo.box("barseam", (348, 22, 1.4), (0, 269, -35), m["void"], 0))
     top = out[-3]
+    lean = math.radians(TILT)
+    back, face = (0, math.cos(lean), -math.sin(lean)), low(268.0) + 0.4  # what faces the rear when the handle is pushed in, now on the desk
+    out.append(geo.decal("d_barxpress", *size(arts, "barxpress"), (0, 268.0, face - 0.05), (-1, 0, 0), back, m["under"], arts["barxpress"][0]))
+    for s in (-1, 1):
+        x = s * 157.0
+        pad = [(261.5, low(261.5) - 0.05), (274.5, low(274.5) - 0.05), (274.5, low(274.5) + 1), (261.5, low(261.5) + 1)]
+        out.append(geo.prism("rubber", pad, "x", x - 14, x + 14, m["rubber"]))
+        ys = [268.0 + 3.7 * (i - 1.5) for i in range(4)]
+        out += [geo.prism("groove", [(y - 0.6, low(y - 0.6) + 0.33), (y + 0.6, low(y + 0.6) + 0.33), (y, low(y) + 0.9)], "x", *sorted((s * 57.0, s * 138.0)), m["soft"]) for y in ys]
     for x in (-62.0, 65.0):
         geo.cut(top, [geo.cylinder("t", 3.6, -30, -20, "z", None, (x, 268.8), 16)], k)
         out.append(geo.cylinder("screw", 3.0, -31, -28.0, "z", m["screw"], (x, 268.8), 12, 0.3))
@@ -247,11 +297,11 @@ def drive(m):
     """Front of the built-in 3.5 inch drive in the right flank."""
     x = 182.0
     body = geo.box("drivefront", (6, 101, 31.5), (x - 3, 201.8, 25.8), m["drive"], 0.3, 1)
-    geo.cut(body, [geo.box("t", (20, 91.5, 3.7), (x, 201.0, 45.0), None, 0)], m["void"])  # the slot
+    geo.cut(body, [geo.box("t", (20, 91.5, 4.9), (x, 201.0, 44.0), None, 0)], m["void"])  # the slot
     geo.cut(body, [geo.box("t", (5, 47, 14), (x + 1.2, 202.0, 45.6), None, 0)], m["void"])  # finger notch over it
     p = [body, geo.box("fill_drive", (100, 101, 26), (125, 201.8, 28), m["void"], 0)]
     p.append(geo.box("slotroof", (4, 47, 1.2), (x - 3.0, 202.0, 55.2), m["drive2"], 0))
-    p.append(geo.box("flap", (1.3, 91.0, 3.3), (x - 1.9, 201.0, 45.2), m["black"], 0.3, 1))
+    p.append(geo.box("flap", (1.3, 91.0, 4.5), (x - 1.3, 201.0, 44.2), m["cream"], 0.3, 1))
     p.append(geo.box("below", (1.1, 49.6, 15.2), (x - 0.2, 201.7, 28.6), m["drive2"], 0.3, 1))
     p.append(geo.box("corner", (1.4, 23.2, 16.0), (x + 0.1, 238.6, 28.4), m["drive"], 0.4, 1))
     btn = geo.box("eject", (3.4, 15.4, 6.3), (x + 1.4, 240.1, 29.6), m["drive2"], 0.6, 2)
@@ -290,7 +340,7 @@ def keycaps(m, arts):
             q = kb.Key(prints.X0, -(up(prints.ROWS[3]) + 4.3), U, 11.6 + prints.TOP[1], row=3, dish=0.8)
             q.rect = arts["caps"]
             ks.append(q)
-        out.append(kb.caps("caps_" + tone, ks, {"a": m["key"]}, arts["plain_" + tone], prints.TOP, HEIGHT, 0.7, sculpt, 1.9, True, 3, False))
+        out.append(kb.caps("caps_" + tone, ks, {"a": m["key"]}, arts["plain_g"], prints.TOP, HEIGHT, 0.7, sculpt, 1.9, True, 2, False))
     # low steps beside ESC and SHIFT, behind and before CAPS LOCK, and the lamp in the latter
     steps = [(prints.X0 + 0.4, 6.0, 1, 0, 0.4), (prints.X0 + 14.0 * U - 0.6, 14.4, 4, 0, 4.6), (prints.X0 + 0.5, U - 1.2, 3, 3.4, 5.6), (prints.X0 + 0.5, U - 1.2, 4, -2.6, 4.4)]
     for x, w, r, dy, h in steps:
@@ -302,11 +352,11 @@ def keycaps(m, arts):
         out.append(b)
         if r == 4 and dy:
             out.append(geo.box("caplamp", (5.6, 2.0, 0.4), (x + w / 2, y + 2.6, h - 0.25), m["led"], 0))
-    out.append(space(m, arts["plain_l"]))
+    out.append(space(m, arts["plain_l"], arts["plain_g"]))
     return [lay(o) for o in out]
 
 
-def space(m, plain):
+def space(m, plain, skirt):
     """Eight units wide: flat crown toward the rear and a long front slope."""
     U = prints.U
     cx, cy, w = prints.X0 + 8.5 * U, up(prints.ROWS[5]), 8 * U - 0.9
@@ -321,8 +371,10 @@ def space(m, plain):
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.z < -0.5], context="FACES")
     bm.to_mesh(ob.data)
     bm.free()
-    for d in kb.pl.layer(ob.data, "art").data:
-        d.uv = plain[:2]
+    uv = kb.pl.layer(ob.data, "art").data
+    for f in ob.data.polygons:
+        for li in f.loop_indices:
+            uv[li].uv = (plain if f.normal.z > 0.75 else skirt)[:2]
     geo.shade(ob, math.radians(40))
     return ob
 

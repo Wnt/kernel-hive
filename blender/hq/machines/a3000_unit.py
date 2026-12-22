@@ -7,6 +7,7 @@ front as photographed. Sizes and sources: a3000.sources.md.
 import math
 
 import geo
+from commodore import plate
 from parts import mark
 
 W, D, H = 368.0, 394.0, 121.0  # 14 1/2 x 15 1/2 x 4 3/4 in
@@ -60,16 +61,16 @@ def fillet(path, radii, seg=4):
 
 def notch(c, mat):
     """Lining of the power button's notch, only the faces that show: buried ones just behind the front glint through."""
-    a, b, y0, y1, z0, z1 = c - 12.15, c + 12.15, 1.0, 6.4, 97.05, 117.2
+    a, b, y0, y1, z0, z1 = c - 12.15, c + 12.15, 1.0, 6.4, 97.05, 117.2  # a ramp leads down from the button to the face
     p, q, r, s = c - 11.4, c + 11.4, 101.6, 113.2  # hole for the button
 
     def strip(x0, x1, za, zb):
         return geo.face("nook", [(x0, y1, za), (x1, y1, za), (x1, y1, zb), (x0, y1, zb)], (0, -1, 0), mat)
 
-    out = [strip(a, b, z0, r), strip(a, b, s, z1), strip(a, p, r, s), strip(q, b, r, s)]
+    out = [strip(a, b, s, z1), strip(a, p, r, s), strip(q, b, r, s)]
     for x, n in ((a, 1), (b, -1)):
         out.append(geo.face("nook", [(x, y0, z0), (x, y1, z0), (x, y1, z1), (x, y0, z1)], (n, 0, 0), mat))
-    out.append(geo.face("nook", [(a, y0, z0), (b, y0, z0), (b, y1, z0), (a, y1, z0)], (0, 0, 1), mat))
+    out.append(geo.face("nook", [(a, 0.03, z0), (b, 0.03, z0), (b, y1, r), (a, y1, r)], (0, -4.6, 6.4), mat))
     ring = [(p, r), (q, r), (q, s), (p, s)]
     for (x0, za), (x1, zb), n in zip(ring, ring[1:] + ring[:1], ((0, 0, 1), (-1, 0, 0), (0, 0, -1), (1, 0, 0)), strict=True):
         out.append(geo.face("nook", [(x0, y1, za), (x1, y1, zb), (x1, 9.0, zb), (x0, 9.0, za)], n, mat))
@@ -93,7 +94,8 @@ def bezel(m, arts):
     # hairlines beside the badge field
     geo.cut(ob, [geo.box("s", (0.9, 1.2, 40), (u(x), 0, 80), None, 0) for x in (14.4, 75.6)], m["groove"])
     # notch of the power button, open to the top
-    geo.cut(ob, [geo.box("s", (24.4, 13, 30), (u(348), 0, 97), None, 0)], cream)
+    foot = [(12.2, 127), (-12.2, 127), (-12.2, 99.2), (-11.5, 97.6), (-9.8, 97), (9.8, 97), (11.5, 97.6), (12.2, 99.2)]
+    geo.cut(ob, [geo.prism("s", [(u(348) + p, q) for p, q in foot], "y", -6.5, 6.5, None)], cream)
     nook = notch(u(348), cream)
 
     # the tray: a sheet of plastic along its section, with the slots through it
@@ -114,18 +116,25 @@ def bezel(m, arts):
     geo.cut(tray, [geo.box("s", (24.4, 30, 6.8), (u(s + 79.6), 6, 62.1), None, 0) for s in DRIVES], m["void"])
     geo.cut(tray, [geo.box("s", (5.6, 30, 1.3), (u(s + 9.4), 6, 61.4), None, 0) for s in DRIVES], m["void"])
     geo.cut(tray, [geo.box("s", (10.2, 30, 2.3), (u(x), 10, 76.2), None, 0) for x in (31, 61.2)], cream)
+    # grooves at the ends of the two raised pads
+    side = [(slope(73.6) - 2, 73.6), (slope(73.6) + 0.9, 73.6), (slope(57) + 0.9, 57.0), (slope(57) - 2, 57.0)]
+    geo.cut(tray, [geo.prism("s", side, "x", x, x + 0.9, None) for x in (x0 + 0.9, x1 - 1.8)], cream)
     geo.shade(tray, math.radians(20))
     out = [ob, *nook, tray, *ends]
     for s in DRIVES:  # finger notch above and below the slot
         a, b = u(s + 31), u(s + 61)
         out.append(geo.prism("lip", [(7.2, 86.4), (10.0, 80.4), (12.2, 80.4), (12.2, 86.4)], "x", a, b, cream, 0.3, 1))
-        out.append(geo.prism("lip", [(12.2, 71.8), (9.6, 71.8), (8.0, 67.9), (3.6, 67.2), (4.4, 66.4), (12.2, 66.4)], "x", a, b, cream, 0.3, 1))
+        # below it a hollow: the floor runs in from the slope, between upright walls
+        y, z = slope(67.3), 67.32
+        out.append(geo.face("lipfloor", [(a, y, z), (b, y, z), (b, 16, 66.7), (a, 16, 66.7)], (0, 0, 1), cream))
+        for x, n in ((a, 1), (b, -1)):
+            out.append(geo.face("lipwall", [(x, 10.0, 74.1), (x, 16, 74.1), (x, 16, 66.7), (x, y, z)], (n, 0, 0), cream))
     out.append(mark(m, arts, "front", 24.6, (u(45.2), -0.06, 102.4)))
     n = geo.Vector((0, -17.7, 10.0)).normalized()
     up = geo.Vector((0, 10.0, 17.7)).normalized()
     for name, x in (("power", 31), ("hard", 61.8)):
         at = geo.Vector((u(x), slope(69.6), 69.6)) + n * 0.06
-        out.append(mark(m, arts, name, 2.7, at, (1, 0, 0), up))
+        out.append(mark(m, arts, name, 3.9, at, (1, 0, 0), up))
     return out
 
 
@@ -136,7 +145,9 @@ def grille(m):
     cells = []
     for z in (10.6, 16.4, 22.2, 28.0):
         for i in range(8):
-            cells.append(geo.box("s", (38.4, 20, 2.3), ((i - 3.5) * 41.5, 26, z - 0.6), None, 0))
+            a, b = (i - 3.5) * 41.5 - 19.2, (i - 3.5) * 41.5 + 19.2
+            a, b = -168.6 if i == 0 else a, 168.6 if i == 7 else b  # the end slots run further out
+            cells.append(geo.box("s", (b - a, 20, 2.3), ((a + b) / 2, 26, z - 0.6), None, 0))
     geo.cut(ob, cells, m["cream"])
     out = [ob, geo.box("griplip", (w, 9.4, 6.2), (0, 24.7, 3.0), m["cream"], 1.0, 2)]
     for s in (-1, 1):
@@ -186,7 +197,7 @@ def side_screws(m, arts, s):
 def drive(m):
     """What shows of one 3.5 in drive through the front: eject button, disk well, spindle hub. Origin at the left end of its slot."""
     a = []
-    a.append(geo.box("eject", (23.4, 9, 5.8), (79.6, 5.0, 62.6), m["cream"], 0.6, 2))
+    a.append(geo.box("fill_eject", (23.4, 9, 5.8), (79.6, 5.0, 62.6), m["cream"], 0.6, 2))
     # the well: five dark walls, taken out when the case opens
     z0, z1 = 66.6, 86.0
     f, r = [(x, 11.5, z) for x, z in ((-0.6, z0), (91.6, z0), (91.6, z1), (-0.6, z1))], [(x, 53.0, z) for x, z in ((-7, z0), (98, z0), (98, z1), (-7, z1))]
@@ -194,7 +205,7 @@ def drive(m):
         a.append(geo.face("fill_well", [f[q[0]], f[q[1]], r[q[1]], r[q[0]]], n, m["void"]))
     a.append(geo.face("fill_well", r, (0, -1, 0), m["void"]))
     a.append(geo.box("fill_bed", (88, 36, 2.4), (45.5, 33, 70.0), m["bed"], 0.4, 1))
-    a.append(geo.cylinder("fill_hub", 13.5, 72.4, 74.2, "z", m["zinc"], (46, 29.5), 24, 0))
+    a.append(geo.cylinder("fill_hub", 13.5, 72.4, 74.2, "z", m["hub"], (46, 29.5), 24, 0))
     a.append(geo.cylinder("fill_pin", 2.4, 74.2, 76.4, "z", m["zinc"], (46, 27.5), 10, 0))
     for x in (10, 81):
         a.append(geo.box("fill_guide", (13, 4.5, 3.8), (x, 17.5, 73.6), m["dark"], 0.4, 1))
@@ -209,22 +220,36 @@ def drives(m, arts):
             out.append(geo.move(p, (u(s), 0, 0)))
     for x, c in ((31, "green"), (61.2, "led")):  # lenses of the lamps
         out.append(geo.box("led", (9.7, 6, 1.9), (u(x), 13.6, 76.4), m[c], 0.2, 1))
-    # power button: a cap on the switch of the supply
-    cap = geo.box("button", (22.2, 9.4, 10.6), (u(347.8), 3.9, 102.1), m["button"], 1.3, 3)
-    out += [cap, geo.box("stem", (8, 16, 6), (u(347.8), 15.5, 104), m["dark"], 0)]
-    out.append(mark(m, arts, "io", 4.3, (u(347.8), -0.87, 107.2)))
+    # steel plate at the front of the tray that carries the lamps
+    a, b = u(12), u(150)
+    out.append(geo.box("lampplate", (b - a, 1, 46), ((a + b) / 2, 17.2, 36), m["galv"], 0))
+    out.append(geo.box("lampfoot", (b - a, 18, 1), ((a + b) / 2, 25.8, 35.2), m["galv"], 0))
     out.append(geo.box("fill_front", (W - 14, 1, 24), (0, 19, 38.5), m["void"], 0))
     return out
 
 
-def chassis(m):
-    """Steel tray with its side walls and the low front flange, and four rubber feet."""
+def button(m, arts):
+    """Power button on the long rod that works the switch of the supply; both stay in the cover."""
+    x = u(347.8)
+    out = [geo.box("button", (22.2, 9.4, 10.6), (x, 3.9, 102.1), m["button"], 1.3, 3),
+           geo.cylinder("rod", 2.5, 8, 158, "y", m["steel"], (x, 107.4), 10, 0),
+           geo.box("rodclip", (9, 7, 13.4), (x, 110, 106.4), m["white"], 0.6, 1)]  # fmt: skip
+    out.append(mark(m, arts, "io", 4.3, (x + 1.0, -0.87, 107.2)))
+    return out
+
+
+def chassis(m, arts):
+    """Steel tray with its side walls and the low front flange; underneath four cork discs, six screws and a label."""
     w = 2 * WALL
     out = [geo.box("pan", (w, REAR - 32, 1), (0, (REAR + 32) / 2, 3.2), m["galv"], 0),
            geo.box("panfront", (w, 1, 32), (0, 34.6, 3.2), m["galv"], 0),
            geo.box("wall", (1, REAR - 72, 104), (-WALL + 0.5, (REAR + 36) / 2, 3.2), m["galv"], 0),
            geo.box("wall", (1, REAR - 72, 104), (WALL - 0.5, (REAR + 36) / 2, 3.2), m["galv"], 0)]  # fmt: skip
-    for x in (-150, 150):
-        for y in (62, 352):
-            out.append(geo.cylinder("foot", 9, 0, 3.4, "z", m["rubber"], (x, y), 20))
+    for x in (-135, 135):
+        for y in (65, 350):
+            out.append(geo.cylinder("foot", 20, 0, 3.3, "z", m["cork"], (x, y), 24))
+    for x in (-160, 0, 165):
+        for y in (50, 220):
+            out.append(geo.cylinder("panscrew", 3.6, 1.9, 3.3, "z", m["zinc"], (x, y), 10, 0))
+    out.append(plate(m, arts, "ulabel", 90, 37, (0, 361, 3.14), (-1, 0, 0), (0, 1, 0)))
     return out

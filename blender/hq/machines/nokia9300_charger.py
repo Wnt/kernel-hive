@@ -26,7 +26,16 @@ def body(m, arts):
                                   sec(25.5, 8.6, H - 0.8, WIDE - 4.4, 2.6), sec(26.6, 9.2, H - 1.4, WIDE - 5.4, 2.4), sec(27.1, 10.2, H - 2.4, WIDE - 7.4, 2.2)], m["soft"]))  # fmt: skip
     out.append(geo.loft("collar", [sec(q, a, H - a, WIDE - 2 * a, 2.2) for q, a in ((-5.6, 1.6), (-5.4, 0.7), (-4.8, 0.3), (-0.25, 0.3))], m["black"]))
     y0 = H / 2 + 2  # plug between the pins
-    out.append(geo.loft("spool", [[Vector((x, y, z)) for y, z in geo.rrect(36 - i, 17.0 - i, 5.5, 4, y0, WIDE / 2)] for i, x in ((3, -23.2), (0, -22.6), (0, -19.6), (6, -18.2), (6, -5.4))], m["soft"]))
+    def hexa(i, k=1.0):  # one solid six-sided block, a little wider at its root
+        w, h, c = 17.0 * k - i, 8.5 * k - i, 6.6
+        return lay.rounded([(y0 - w, WIDE / 2), (y0 - w + c, WIDE / 2 - h), (y0 + w - c, WIDE / 2 - h), (y0 + w, WIDE / 2), (y0 + w - c, WIDE / 2 + h), (y0 - w + c, WIDE / 2 + h)], 1.2, 3)
+
+    out.append(geo.loft("plug", [geo.yz(hexa(i, k), x) for i, k, x in ((0.8, 1.0, -23.2), (0.2, 1.0, -22.95), (0, 1.0, -22.4), (0, 1.07, -5.4))], m["soft"]))
+    # rating label between the plug and the lead, with the screw of the case in its edge
+    rect, asp = arts["rating"]
+    out.append(geo.decal("p_rating", 22.0 * asp, 22.0, (-5.64, 10.4, WIDE / 2), (0, 1, 0), (0, 0, -1), m["bits"], rect))
+    out.append(ring("screwhole", [(-5.66, 2.35), (-5.7, 2.2), (-5.65, 1.9)], 3.9, WIDE / 2, m["black"], 20))
+    out.append(ring("screw", [(-5.66, 1.85), (-6.0, 1.75), (-6.15, 1.3), (-5.8, 0.6)], 3.9, WIDE / 2, m["gold"], 18))
     for y in (y0 - 9.5, y0 + 9.5):
         z = WIDE / 2
         out.append(ring("pinroot", [(-23.0, 2.5), (-26.5, 2.4), (-26.7, 1.95), (-32.6, 1.9)], y, z, m["soft"], 14))
@@ -36,8 +45,8 @@ def body(m, arts):
     # ribbed strain relief
     prof = []
     for i in range(7):
-        r = 4.3 - 0.36 * i
-        prof += [(0.6 - i * 3.0, r), (-1.5 - i * 3.0, r - 0.12), (-1.6 - i * 3.0, r - 0.75), (-2.3 - i * 3.0, r - 0.8)]
+        r = 7.6 - 0.8 * i
+        prof += [(1.2 - i * 3.0, r), (-1.2 - i * 3.0, r - 0.35), (-1.35 - i * 3.0, r - 1.2), (-1.8 - i * 3.0, r - 1.25)]
     out.append(rod("relief", prof, 5.0, WIDE / 2, m["soft"], 16))
     return out
 
@@ -83,7 +92,7 @@ def lead(m, start, end, coil):
     pts += [((lx + x1) / 2 + 9, (ly + y1) / 2 - 7, lz * 0.6 + 2), (x1 + 2, y1 - 9, z1 * 0.72), (x1, y1 - 1, z1), (x1, y1 + 2.5, z1)]
     cable = geo.tube("lead", pts, r, m["soft"], 9, 6)
     top = 2.35 * turns
-    tie = [[Vector((cx + dx, cy + (9.6 - e) * math.cos(t), max(0.25, 5.6 + (top * 0.62 - e) * math.sin(t)))) for t in [2 * math.pi * k / 20 for k in range(20)]] for dx, e in ((-1.6, 0), (1.6, 0), (1.6, 0.8), (-1.6, 0.8))]
+    tie = [[Vector((cx + dx, cy + (9.6 - e) * math.cos(t), max(0.25, 5.6 + (top * 0.62 - e) * math.sin(t)))) for t in [2 * math.pi * k / 20 for k in range(20)]] for dx, e in ((-5, 0), (5, 0), (5, 0.8), (-5, 0.8))]
     return [cable, geo.loft("tie", tie, m["black"], False, False, closed=True)]
 
 

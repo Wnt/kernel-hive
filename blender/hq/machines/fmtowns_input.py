@@ -196,6 +196,7 @@ def case(m):
     tint_band(ob, len(low[0]), (3, 4), m["groove"])
     tools = [geo.prism("t", [(X(u), Y(v)) for u, v in w][::-1], "z", 8, 60, None) for w in WELLS]
     geo.cut(ob, tools, m["black"])
+    geo.cut(ob, [geo.box("t", (35, 46, 12), (s * 180, -27, -5.5), None, 0) for s in (-1, 1)], m["groove"])
     # shallow line round the printed field behind the keys
     x0, x1, y1 = X(2.45), X(23.47), Y(-2.69)
     y0 = Y(-1.78)
@@ -220,12 +221,15 @@ def keyboard(m, arts):
             c = Vector((cx, y0 + (y1 - y0) * t, z0 + (z1 - z0) * t))
             slope = Vector((0, y1 - y0, z1 - z0)).normalized()
             out.append(dec(m, arts, k["front"], c + Vector((0, -0.12, 0.04)), (1, 0, 0), slope))
+    for x, y, w in ((104, -7, 14), (-54, -7, 14), (227, Y(6.62) + 9, 13), (4, Y(6.62) + 9, 19), (-222, Y(6.62) + 9, 13)):  # latches underneath
+        out.append(geo.face("latch", [(x + a * w / 2, y + b * 3, 1.55) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], (0, 0, -1), m["void"]))
     # step at the upper left of the big Enter key
     cx, cy = X(13.63), Y(1.5)
     out.append(geo.box("step", (7.0, U - 0.9, 5.0), (cx, cy, 14.0), m["dark"], 0.8, 1))
     for s in (-1, 1):
-        for y in (-14, -176):
-            out.append(geo.box("rubber", (26, 9, 1.8), (s * 206, y, 0), m["feet"], 0))
+        x = s * 180
+        out.append(geo.box("rubber", (27, 9, 1.8), (x, Y(6.62) + 12, 0), m["feet"], 0))
+        out += [geo.box("foot", (27, 33, 5.6), (x, -26, 0.4), m["kbd"], 0.8, 1), geo.box("foothole", (18, 20, 0.3), (x, -27, 0.25), m["groove"], 0)]
         out.append(geo.cylinder("footknob", 5.2, s * 238 - 1.6, s * 238 + 1.6, "x", m["dark"], (-13, 9.6), 14))
     return out
 

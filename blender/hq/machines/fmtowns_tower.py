@@ -1,4 +1,4 @@
-"""FM TOWNS Model 2, the tower: mouldings, side covers, drives, CD bay and controls.
+"""FM TOWNS Model 2F, the tower: mouldings, side covers, drives, CD bay and controls.
 
 Local frame: x 0 in the middle, y 0 at the front face, z 0 the lower edge of the case. x runs to the viewer's right in a
 front view. The numbers come from a camera solution over six photos of the followed unit (fmtowns.sources.md).
@@ -344,13 +344,34 @@ def bottom(m, ob):
     tools = [geo.box("t", (9, 2.7, 14.6), (W / 2, 84.2 + 6.35 * i, 3.6), None, 0) for i in range(6)]
     tools += [geo.box("t", (9, 2.7, 14.6), (-W / 2, 84.2 + 6.35 * i, 3.6), None, 0) for i in range(6)]
     tools += [geo.cylinder("t", 3.6, W / 2 - 6, W / 2 + 4, "x", None, (182.6, 17.6), 18)]
-    tools += [geo.box("t", (5, 24, 9), (-52, y, -4), None, 0) for y in (66, 158, 262)]
+    tools += [geo.box("t", (5, 22, 9), (52, y, -4), None, 0) for y in (94, 197, 319.5)]
+    tools += [geo.box("t", (13, 12, 9), (x, 356, -4), None, 0) for x in (-60, 60)]
     geo.cut(ob, tools, m["black"])
     out.append(geo.box("fill_strip", (W - 7, 60, 15), (0, 102, 3.4), m["void"], 0))
     out.append(geo.box("fill_low", (W - 7, 300, 1), (0, 203, 21.2), m["void"], 0))
-    for x in (-56, 56):
-        out.append(geo.loft("foot", [geo.xy(ports.circle(r, 12, x, 46), zz) for r, zz in ((8, 0.4), (8, -2.0), (7, -2.8))], m["feet"], False, True))
-        out.append(geo.loft("foot", [geo.xy(geo.rrect(9 - 2 * i, 20 - 2 * i, 4.4 - i, 4, x, 340), zz) for i, zz in ((0, 0.4), (0, -2.0), (0.9, -2.8))], m["smooth"], False, True))
+    down = (0, 0, -1)
+    ring = lambda n, r, x, y: [(x + r * math.cos(2 * math.pi * i / n), y + r * math.sin(2 * math.pi * i / n), -0.05) for i in range(n)]  # noqa: E731
+    out += [geo.face("vent", ring(8, 1.7, x, y0 + 8.25 * i), down, m["void"]) for x in (-63, -55) for y0 in (141, 219) for i in range(5)]
+    out += [geo.face("disc", ring(20, 10.4, 0, 197), down, m["groove"]), geo.face("disc", [(x, y, -0.1) for x, y, _ in ring(20, 9.9, 0, 197)], down, m["smooth"])]
+    out += [geo.face("window", [(x + a, 356 + b, 3.0) for a, b in ((-7, -7), (7, -7), (7, 7), (-7, 7))], down, m["zinc"]) for x in (-60, 60)]
+    for x in (-59.5, 59.5):
+        out.append(geo.loft("foot", [geo.xy(ports.circle(r, 12, x, 43), zz) for r, zz in ((8, 0.4), (8, -2.0), (7, -2.8))], m["feet"], False, True))
+        out.append(geo.loft("foot", [geo.xy(geo.rrect(9 - 2 * i, 18 - 2 * i, 4.4 - i, 4, x, 339), zz) for i, zz in ((0, 0.4), (0, -2.0), (0.9, -2.8))], m["smooth"], False, True))
+    return out
+
+
+def chassis(m):
+    """Light grey sheet metal that carries the drives and the CD unit: a bulkhead behind the front, a shelf box round the drives and a
+    window frame under each side cover."""
+    k = m["chassis"]
+    out = [geo.box("bulkhead", (133.6, 1, 280), (0, 27.5, 20), k, 0)]
+    outer, inner = geo.rrect(366, 280, 1, 1, 203, 160), geo.rrect(300, 240, 1, 1, 212, 161)
+    for s in (-1, 1):
+        a, b = s * 66.6, s * 67.2
+        out.append(geo.loft("sideframe", [geo.yz(p, x) for p, x in ((outer, a), (outer, b), (inner, b), (inner, a))], k, False, False, True))
+        out.append(geo.box("shelf", (0.8, 44, 60), (-2 + s * 52.0, 37.6 - 0.6, 240), k, 0))
+    out += [geo.box("shelf", (104.8, 44, 0.8), (-2, 37, z), k, 0) for z in (239.4, 299.6)]
+    out.append(geo.box("wellring", (124, 2, 124), (-2, 26, 74), k, 0))
     return out
 
 
@@ -361,7 +382,7 @@ def tower(m, arts):
     door, well = cd_bay(m, arts, s["front_low"])
     low = [s["front_low"], *door, *controls(m, arts, s["front_low"])]
     lid = [s["top"], *top(m, arts, s["top"]), *hatch_hole(m, s["top"])]
-    return {"front_up": [s["front_up"], *extra], "inner": drives + well, "front_low": low, "top": lid, "hatch": hatch(m), "bottom": [s["bottom"], *bottom(m, s["bottom"])],
+    return {"front_up": [s["front_up"], *extra], "inner": drives + well + chassis(m), "front_low": low, "top": lid, "hatch": hatch(m), "bottom": [s["bottom"], *bottom(m, s["bottom"])],
             "right": side(m, arts, 1), "left": side(m, arts, -1), "rear": [s["rear"]]}  # fmt: skip
 
 

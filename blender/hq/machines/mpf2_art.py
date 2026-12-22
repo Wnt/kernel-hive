@@ -10,6 +10,7 @@ from machines.mpf2_marks import K, board, hexagon, mpf_ii, wordmark
 BRONZE = (74, 56, 40)
 WHITE = (226, 226, 222)
 LEGEND = (196, 198, 200)
+PRINT = (204, 206, 210)
 BLACK = (24, 24, 26)
 NAVY = (62, 64, 86)
 MAROON = (96, 30, 38)
@@ -21,9 +22,9 @@ SILVER = (196, 193, 184)
 KB, KL = 9.0, 11.0  # pixels a millimetre of the red bars and of two big labels; K for the rest
 
 # plain small parts sample a flat patch of the atlas each: fewer draws
-SWATCH = {"void": "#060607", "black": "#17171a", "lead": "#141416", "rubber": "#1b1b1c", "key": "#e9e4d0", "reset": "#94491f", "board": "#3b3c45",
+SWATCH = {"void": "#060607", "black": "#17171a", "lead": "#141416", "rubber": "#1b1b1c", "key": "#e9e4d0", "reset": "#9a5a2c", "tan": "#b59a70", "board": "#3b3c45",
           "maroon": "#43282b", "nickel": "#b9b9b6", "gold": "#b99b52", "slate": "#50505f", "white": "#d8d6cc", "screw": "#a5a39c", "ledoff": "#4a1013",
-          "ledon": "#e02a30", "baffle": "#8f8d86", "sheet": "#77756f", "tin": "#a9a9a4", "red": "#b02a24"}  # fmt: skip
+          "ledon": "#e02a30", "baffle": "#8f8d86", "strip": "#b3b1a5", "sheet": "#8a8883", "dark": "#4f4b45", "tin": "#a9a9a4", "red": "#b02a24"}  # fmt: skip
 
 U = 19.05
 R1, R2, R3, R4, R5 = 95.6, 76.4, 57.3, 38.1, 18.9
@@ -376,13 +377,24 @@ def psu_rear():
 
 
 def power_face():
-    """Nine-way inlet; the arrangement of the pins in two rows is an estimate."""
-    b = board(17.4, 9.4, (15, 15, 17))
-    b.rect(0.5, 0.5, 16.9, 8.9, (5, 5, 6))
-    for n, y in ((5, 6.3), (4, 3.1)):
+    """Nine-way inlet, dark pins: five over four."""
+    b = board(14.4, 7.2, (9, 9, 11))
+    for n, y in ((5, 5.0), (4, 2.2)):
         for i in range(n):
-            x = 8.7 + (i - (n - 1) / 2) * 3.0
-            b.rect(x - 0.6, y - 0.45, x + 0.6, y + 0.45, (196, 192, 180))
+            x = b.w / 2 + (i - (n - 1) / 2) * 2.8
+            b.disc(x, y, 0.62, 0.62, (74, 73, 72))
+            b.disc(x - 0.1, y + 0.15, 0.25, 0.25, (120, 118, 114))
+    return b.out()
+
+
+def cells():
+    """Half of the cartridge socket's mating face: 25 cells with a contact in each. The card slot is below the picture."""
+    b = board(66.0, 3.3, (70, 70, 86))
+    for i in range(25):
+        x = 33 + (i - 12) * 2.54
+        b.rect(x - 0.85, 0, x + 0.85, 2.7, (7, 7, 9))
+        b.rect(x - 0.36, 0, x + 0.36, 1.9, (128, 108, 66))
+        b.rect(x - 0.36, 0.25, x + 0.36, 0.8, (214, 190, 130))
     return b.out()
 
 
@@ -431,17 +443,25 @@ def artwork(a, tv, tv_swatch):
         b.rect(11.3, v, 14.5, v + 0.3, BLACK)
     b.text("KEYBOARD", 38.0, 0.2, 2.75, BLACK, "reg", width=21.0, at="r")
     put("kbname", b.out())
-    for s, w in (("POWER", 9.4), ("TV", 3.6), ("EAR", 5.4), ("MIC", 5.0), ("MONITOR", 12.2)):
-        b = board(w + 0.6, 2.3)
-        b.text(s, b.w / 2, 0.2, 1.9, WHITE, "reg", width=w, gap=0.06)
+    for s, w in (("POWER", 9.8), ("TV", 3.5), ("EAR", 5.5), ("MIC", 5.0), ("MONITOR", 13.4)):
+        b = board(w + 0.6, 2.6)
+        b.text(s, b.w / 2, 0.2, 2.2, PRINT, "reg", width=w, gap=0.06)
         put(s, b.out())
+    for s, w in (("CARTRIDGE", 12.7), ("PRINTER", 10.0), ("R.C.B.", 5.4)):
+        b = board(w + 0.6, 2.2)
+        b.text(s, b.w / 2, 0.2, 1.8, BLACK, "reg", width=w, gap=0.06)
+        put(s, b.out())
+    b = board(1.9, 1.9)
+    b.poly([(0.05, 0.95), (1.8, 1.85), (1.8, 0.05)], BLACK)
+    put("tri", b.out())
     b = board(13, 3.2)
     b.text("PS-00A", 0.2, 0.3, 2.5, WHITE, "reg", width=12.4, at="l", gap=0.06)
     put("ps", b.out())
     for n, f in (("rating", rating_plate), ("caution", caution), ("fsk", fsk_plate), ("front", front_mark), ("hexes", tri_hex), ("psu_front", psu_front), ("psu_rear", psu_rear),
-                 ("power", power_face)):  # fmt: skip
+                 ("power", power_face), ("cells", cells)):  # fmt: skip
         put(n, f(), KL if n in ("psu_rear", "fsk") else K)
     put("emboss", emboss(11.0))
+    put("embossdc", emboss(7.5))
     at = art.Atlas(4096, 2560, pad=6)
     out = {"swatch": {}}
     for n, c in {**SWATCH, **tv_swatch}.items():

@@ -1,12 +1,13 @@
 # PalmPilot Professional and its HotSync cradle: sources
 
 MEASURED: a published figure. SCALED: from photos. ESTIMATE: no source gives it.
-Photo numbers are listing/picture. They were compared locally only; none is in the repository, and no texture is made from one.
+Photo numbers are listing/picture; names like `case/hotsync-telakka-edesta` are video frames of `new-palm-video-refs`. They were compared locally only; none is in the repository, and no texture is made from one.
 
 **Version.** The museum's machine is the 3Com version: front and rear follow 840023339579, whose badge and label read 3Com
-(and whose mark is the PalmPilot word with its stepped underline). The only cradle photos, 287736549617, show the same cradle
-from a few months earlier with the maker's mark "U.S. Robotics" at the right end of its skirt. The cradle here carries the 3Com
-mark in that place instead, so that the set belongs to one version; how large a 3Com cradle's own mark was is an ESTIMATE.
+(and whose mark is the PalmPilot word with its stepped underline). The cradle photos 287736549617 and the video frames Stk9m9JULFc show
+the same cradle from a few months earlier with the maker's mark "U.S. Robotics" at the right end of its skirt. The frames v9IhOZV5vGs
+show a later one with a small grey mark there and a handheld whose label reads 3Com. The cradle here carries the 3Com mark, grey, in that
+place, so that the set belongs to one version; its lettering is unreadable in the frames, so its form is an ESTIMATE.
 The PalmPilot word and the HotSync button on the cradle are as in the photos.
 
 **How the photos were measured.** The lit picture in 840023339579/01 is a square of 160 x 160 dots. It squares up the whole front
@@ -23,41 +24,44 @@ Two more pictures (/02, /04) were fitted together with /01: height to width is 1
 | Parting line | 8 mm from the back | /07, /08, /11 | SCALED, about 1 mm |
 | Wall thickness | 1.8 mm, 1.4 mm in front of the glass | none | ESTIMATE |
 | LCD | 160 x 160 dots, 56.8 mm square, flat | /01, /02 | SCALED |
-| Picture on the glass | 160 x 220 dots: LCD and 60 rows of pen strip, one pitch | docs/guests/palmos.md; the Applications spot at (14, 175) lies inside the printed button | MEASURED |
-| `palm_lcd.png` | one flat colour, the emulator's own LCD ground | drawn; the station's desktop.webp is still a black placeholder | stand-in |
+| Picture on the glass | 160 x 220 dots at one pitch: the LCD and 60 rows of pen strip, which carry no picture | docs/guests/palmos.md; the Applications spot at (14, 175) lies inside the printed button; the station's desktop.webp (640 x 880) has the LCD in its upper 640 x 640 | MEASURED |
+| Print over the strip | opaque up to the lowest LCD row; its top 1.6 mm has the colour of the LCD's border | 840023339579/01 | SCALED; the border's colour is matched to the rendered picture |
 | Silkscreen: writing area, abc, 123, marks, Applications, Menu, Calculator, Find | traced, in place | /01, /04, /07, /08 (Menu legend) | SCALED; Nimbus Sans and EB Garamond stand for the real type |
 | PalmPilot mark | 16 mm wide, League Gothic with the line redrawn | /01, /05; 287736549617/02, /04 | SCALED |
 | 3Com mark | square of 6.7 mm, Com cut out, 3 beside it | /01, /05 | SCALED |
-| Date Book, Address, To Do, Memo buttons | 8.3 mm, domed, in flared wells; pictures traced | /01, /04 | SCALED; heights ESTIMATE |
-| Scroll buttons | two, 9.3 x 3.9 mm, bowed outer edges | /01, /04 | SCALED |
+| Date Book, Address, To Do, Memo buttons | 8.3 mm, domed, in softly flared wells; pictures traced | /01, /04; keyboard/painikkeet-lahelta (Memo) | SCALED; heights ESTIMATE |
+| Scroll buttons | two, 9.3 x 3.9 mm, bowed outer edges, almost flat tops | /01, /04; keyboard/painikkeet-lahelta | SCALED |
 | Power and backlight button | green, 5 x 7.1 mm, raised sun with six rays, hollow under it | /01, /08 | SCALED |
 | Contrast wheel | ribbed, in a notch 11.8 mm long in the left edge | /08 | SCALED |
-| Stylus | 99 mm, 4.9 mm thick, two rings, clip with five ribs | /01, /06, /07, /11 | SCALED |
+| Stylus | 99 mm, 4.9 mm thick, grooves 12.8, 16.7 and 20.2 mm from the tip, clip with five ribs | /01, /06, /07, /11; mouse/kyna-lahelta | SCALED |
 | Memory door | 70.5 x 47 mm, wraps over the top edge | /05, /11 | SCALED; does not open here |
-| Battery cover | 55 x 25.6 mm, steps at the edge, latch inside | /05, /06 | SCALED |
+| Battery cover | 55 x 25.6 mm, steps at the edge, latch inside, D-shaped thumb hollow 8.3 x 14.5 mm | /05, /06; logos/takakilpi, ports/alareuna-liitin-viistosta | SCALED; depth of the hollow, 1 mm, ESTIMATE |
 | Warning sticker in the cover | red, four lines | /06 | SCALED; its first word is worn in the photo |
-| Battery compartment | two AAA cells, both springs at one end, two long and three short ribs | /06 | SCALED; depth 10 mm ESTIMATE from the cell |
+| Battery compartment | two AAA cells lying opposite ways, both springs at one end, one contact strip across the other, two long and three short ribs | /06; internals/paristotila, pcb/emolevy-lahelta | SCALED; depth 10 mm ESTIMATE from the cell |
 | Contacts | ten gold pads, pitch 1.98 mm, on a board edge | /05, /06 | SCALED |
 | Screws | two beside the contacts, one in the label | /05, /06 | SCALED |
 | Label | 41.7 x 18.7 mm: bars, 3Com, PalmPilot PROFESSIONAL, MADE IN USA, VCCI, CE, FCC, RESET with its hole | /05 | SCALED; the bars are made up and the serial number is left out |
-| Round bulge, small hole, four foot ridges | 15 mm; 1.7 mm; 2.8 x 7.4 mm | /05, /06 | SCALED; heights ESTIMATE |
+| Round bulge, small hole, four foot ridges | 15 mm, 0.95 mm high; 1.7 mm; 2.8 x 7.4 mm | /05, /06 | SCALED; heights ESTIMATE |
 | Colours | dark blue grey, black grey buttons | /07, /08 (neutral light) | SCALED |
 
 ## Cradle and cable
 
 | Item | Modelled | Source | Basis |
 |---|---|---|---|
-| Cup and skirt | 80.4 mm wide, slope 27 mm, skirt 8.7 mm | 287736549617/01, /02, /04 fitted together; the wave matches the handheld's lower edge | SCALED |
-| Lean | 32 degrees from upright | same fit: 30 to 43 degrees | SCALED, uncertain |
-| Back plate | 74 mm wide, crowned, two lines near each edge, rib down the middle | /01, /02, /04 (box) | SCALED; 4 mm thick ESTIMATE |
-| Foot on the desk | 100 mm from the front, 4.8 mm thick | box picture in /04, corner in /01: 75 to 115 mm | ESTIMATE |
-| Connector | ten sprung contacts, housing with cut corners | /02 | SCALED; hidden while the handheld stands in it |
+| Cup and skirt | 80.4 mm wide, slope 27 mm, skirt 10 mm; a front moulding of its own whose seam runs 13 mm behind the slope and drops to the desk 11 mm from the front | case/hotsync-telakka-edesta and -ja-laite fitted together with 287736549617/01, /02; the wave matches the handheld's lower edge | SCALED |
+| Lean | 42 degrees from upright | same fit: 38 to 46 degrees fit nearly as well | SCALED, uncertain |
+| Back plate | 78 mm wide, crowned, 97 mm up the slope at its corners, two lines near each edge, rib down the middle | same, /04 (box) | SCALED; 4 mm thick ESTIMATE |
+| Foot on the desk | one piece with the plate; ends 92 mm from the front, wedge 5 mm thick at the cup and 9 mm at the rear | case/hotsync-telakka-edesta, box picture in /04 | SCALED; 87 to 98 mm, tied to the lean |
+| Connector | ten sprung contacts, housing with cut corners, pale strip on its top edge and pale board edges beside it | /02; ports/hotsync-telakka-nastat, ports/telakan-liitin | SCALED; hidden while the handheld stands in it; the wavy inner ledge is left out |
 | HotSync button | 8.4 mm, two chasing arrows | /02 | SCALED |
-| Cable exit, underside, rear of the plate | at the rear edge of the foot; plain | no photo | ESTIMATE |
+| Cable exit | behind the plate, near its middle; it rises and bends in a free arc | cables/hotsync-telakka-ja-db9, ports/telakan-liitin | place across SCALED (8 mm either way); height and sleeve ESTIMATE, the hole is hidden |
+| Underside, rear of the plate | plain | no photo | ESTIMATE |
 | Cable | 4.8 mm thick, dark grey; run on the desk free | /03 | SCALED; the run is free |
 | Plug | DE-9 socket (five holes over four), nickel plate, moulded body with six lines and an empty panel, two long thumbscrews | /03, /04 (box) | SCALED; the cable maker's mark is left out |
 
 The plug lies on the desk because no PC is shown.
 
-Missing photos: the 3Com cradle's own mark; the cradle from the side, the rear and underneath, with the cable's exit; the left side of the
-handheld square on; the battery compartment's outer end.
+Left out: the Graffiti alphabet sticker on the memory door. Some units carry it (logos/graffiti-tarra), the one followed here does not.
+
+Missing photos: the 3Com cradle's own mark close up; the cradle from the rear and underneath, with the cable's exit; the left side of the
+handheld square on.

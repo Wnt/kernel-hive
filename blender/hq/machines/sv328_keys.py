@@ -1,10 +1,13 @@
 """Keyboard of the SV-328: 87 sculpted caps in two greys and the plain blocks between them, laid on the slope of the case."""
 
+import math
+
 import geo
 import keyboard
 import pipeline as pl
 from machines import sv328_art as prints
 from machines import sv328_case as case
+from parts import mark
 
 S0 = 134.6  # rear edge of the first row, up the slope
 DEPTH, TALL = 5.2, 12.0  # foot of the caps below the slope, height of a cap
@@ -18,6 +21,20 @@ def tint(ob, uv):
     return ob
 
 
+def step(m, art, key, end, row, top):
+    """Low half of a stepped key: its front and rear run on in the skirt of the cap
+    it belongs to. `key` is the x where it dips into that skirt, `end` its free end."""
+    y0, y1 = row * prints.U, (row + 1) * prints.U
+    t = (top - 2) / (TALL - 2.9)
+
+    def lp(x, front, back, z):
+        return geo.xy(geo.rrect(abs(end - key) - x, y1 - y0 - front - back, 0.7, 2, (key + end) / 2 - math.copysign(x / 2, end - key), -(y0 + back + y1 - front) / 2), z)
+
+    f, b = 0.65 + 2.75 * t, 0.65 + 1.15 * t
+    ob = geo.loft("block", [lp(0.4, 0.5, 0.5, 0), lp(0.5, 0.65, 0.65, 2), lp(1.0, f, b, top - 0.4), lp(1.35, f + 0.35, b + 0.35, top)], m["step"], False)
+    return tint(ob, art["tones"]["d"])
+
+
 def block(m, art, x0, x1, y0, y1, top, tone="m", lean=0.8):
     """Plain block of the keyboard; y toward the typist from the rear of the first row."""
     def lp(i, z):
@@ -29,7 +46,7 @@ def block(m, art, x0, x1, y0, y1, top, tone="m", lean=0.8):
 
 def lamp(m, x, y, z, lit):
     """Small window: a sunk black slot, or the lit lamp behind it."""
-    return [geo.box("lampedge", (6.0, 2.9, 0.12), (x, -y, z), m["void"], 0), geo.box("lamp", (5.0, 1.9, 0.12), (x, -y, z + 0.05), m["led" if lit else "ledoff"], 0)]
+    return [geo.box("lampedge", (5.3, 2.2, 0.12), (x, -y, z), m["void"], 0), geo.box("lamp", (5.0, 1.9, 0.12), (x, -y, z + 0.05), m["led" if lit else "ledoff"], 0)]
 
 
 def board(m, arts):
@@ -49,25 +66,20 @@ def board(m, arts):
     low = 6.4
     y = lambda s: S0 - s  # noqa: E731
     p.append(block(m, art, -14.2, 32.2, 0.2, u - 0.4, low))  # either side of STOP
-    p.append(block(m, art, 84, 99.2, 0.2, u - 0.4, low))  # beside DEL
-    p.append(block(m, art, -182.2, -172, u + 0.3, 2 * u - 0.4, low))  # beside ESC
+    p.append(step(m, art, 87.6, 99.2, 0, low))  # beside DEL
+    p.append(step(m, art, -176.0, -182.2, 1, low))  # beside ESC
     p.append(block(m, art, -182.2, -164.2, y(78.4), y(39.4), low))  # round CAPS LOCK
-    p.append(block(m, art, 76, 98.4, 4 * u + 0.3, 5 * u - 0.4, low))  # beside the right SHIFT
+    p.append(step(m, art, 81.9, 98.4, 4, low))  # beside the right SHIFT
     p.append(block(m, art, -182.2, -135.8, 5 * u + 0.3, 6 * u - 0.3, 8.0))  # POWER ON
     p.append(block(m, art, 55.6, 105.6, 5 * u + 0.3, 6 * u - 0.3, 7.4))
     p.append(block(m, art, 100.0, 105.6, 0.4, 5 * u + 4, 7.4, lean=0.4))
     p += lamp(m, -170.6, y(43.6), low, False) + lamp(m, -170.4, 5.5 * u, 8.0, True)
-    p.append(geo.decal("d_power", 38.0, 14, (-155.6, -5.5 * u, 8.03), (1, 0, 0), (0, 1, 0), m["key"], cropped(art["power"], 6.0 / 44, 1)))
+    p.append(mark(m, arts, "poweron", 6.0, (-152.1, -5.5 * u, 8.04), (1, 0, 0), (0, 1, 0)))
     p.append(geo.box("keybed", (372, 121, 1.2), (-0.5, -57.6, -1.3), m["soft"], 0))
     a = case.on_slope(0, S0, -DEPTH)
     for o in p:
         keyboard.tilt_onto(o, case.ANGLE, a.y, a.z)
     return p
-
-
-def cropped(r, a, b):
-    w = r[2] - r[0]
-    return (r[0] + w * a, r[1], r[0] + w * b, r[3])
 
 
 def far(m, arts):

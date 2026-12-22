@@ -25,7 +25,7 @@ from machines import svi738_ports as ports
 from machines import tv_fidelity14 as tv
 from machines import tv_fidelity14_art as tvprints
 
-AT_PC, AT_TV, AT_PSU = (0, -430, 0), (0, -62, 0), (-292, -20, 0)
+AT_PC, AT_TV, AT_PSU = (0, -430, 0), (0, -62, 0), (-288, -12, 0)
 
 
 class Pose:
@@ -62,11 +62,12 @@ def materials(a):
     g = {"grain": a}
     decals = f"{a}/svi738_decals.png"
     return {n: pl.material(n, c, 0.5) for n, c in prints.SWATCH.items()} | tv.materials(a, decals) | {
-        "case": pl.material("case", "#d3cfc1", 0.58, normal=0.3, **g),
+        "case": pl.material("case", "#cfcfca", 0.58, normal=0.3, **g),
         "bed": pl.material("bed", "#3a3a3a", 0.6),
         "key": pl.material("key", "#ffffff", 0.45, tex=f"{a}/svi738_keys.png", grain=a, normal=0.06),
         "step": pl.material("step", "#ffffff", 0.45, tex=f"{a}/svi738_keys.png", grain=a, normal=0.06),  # partly under the caps: not in their planar AO map
         "steel": pl.material("steel", "#c4c5c4", 0.34, 0.9),
+        "under": pl.material("under", "#ffffff", 0.55, tex=f"{a}/svi738_under.png", blend=True),
         "decal": pl.material("decal", "#ffffff", 0.5, tex=decals, blend=True),
         "plate": pl.material("plate", "#ffffff", 0.45, tex=decals),
         "screen": pl.material("screen", "#1a2420", 0.12),

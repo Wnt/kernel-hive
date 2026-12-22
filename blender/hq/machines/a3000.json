@@ -701,6 +701,14 @@
     "monitor"
    ]
   ],
+  "nappipohja": [
+   [0, -0.7, 0.25],
+   [0, 0, 0.285],
+   26,
+   1300,
+   700,
+   ["system", "monitor"]
+  ],
   "pohja": [
    [
     -0.6,
@@ -728,7 +736,7 @@
   "dims": [
    [
     "Computer",
-    "368 × 394 × 121 mm (14 1/2 × 15 1/2 × 4 3/4 in), Computer History Museum catalogue. Front, rear panel and side ports are scaled from photos squared up on that outline; the depths of recesses are estimates."
+    "368 × 394 × 121 mm (14 1/2 × 15 1/2 × 4 3/4 in), Computer History Museum catalogue. Front, rear panel and side ports are scaled from photos squared up on that outline; the underside from an oblique view, within about 5 mm. The depths of recesses are estimates."
    ],
    [
     "Display",

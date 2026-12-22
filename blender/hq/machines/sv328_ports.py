@@ -7,7 +7,7 @@ import geo
 from commodore import rounded
 from machines import sv328_case as case
 from machines import tv_fidelity14 as tv
-from machines.spectrum_ports import PHONO_END, circle, cone, phono_plug, shift
+from machines.spectrum_ports import circle, cone, shift
 from parts import mark
 
 DIN = (-159.0, 16.8)  # middle of the aerial socket (x, z)
@@ -35,19 +35,19 @@ def side(m, arts):
         p.append(geo.loft("shroud", [geo.yz(o, 181.5), geo.yz(o, 189.0), geo.yz(i, 189.2), geo.yz(i, 183.4)], m["black"], True, True))
         row = lambda n, zz: [(y + (k - (n - 1) / 2) * 2.77, zz) for k in range(n)]  # noqa: B023, E731
         p += pins(m, "pin", row(5, z + 1.7) + row(4, z - 1.14), 183.2, 189.3, 0.5)
-    # rocker: ON end (front) pressed out
+    # rocker: ON end (front) pressed in, the machine is running
     y0, y1, z0, z1 = case.SWITCH
     p.append(geo.box("fill_switch", (1.5, y1 - y0 + 1.4, z1 - z0 + 1.4), (184.0, (y0 + y1) / 2, z0 - 0.7), m["void"], 0))
-    prof = [(184.4, 140.6), (195.3, 143.6), (193.9, 146.8), (192.6, 150), (191.6, 154), (191.0, 160.2), (184.4, 160.2)]
+    prof = [(184.4, 139.1), (191.0, 139.1), (191.6, 145.3), (192.6, 149.3), (193.9, 153.5), (195.3, 158.6), (184.4, 160.5)]
     p.append(geo.prism("rocker", prof, "z", z0 + 0.3, z1 - 0.5, m["black"], 0.35, 2))
     d = geo.cylinder("dot", 0.62, 0, 0.25, "x", m["white"], (0, 0), 12)
-    geo.move(d, (194.35, 145.6, z0 + 2.6), (0, 0, 23))
+    geo.move(d, (191.78, 146.0, z0 + 3.0), (0, 0, -14))
     p.append(d)
     # power: black shroud with four pins
     y0, y1, z0, z1 = case.POWER
     y, z = (y0 + y1) / 2, (z0 + z1) / 2
     rr = lambda i, x, r: geo.yz(geo.rrect(y1 - y0 - 2 * i, z1 - z0 - 2 * i, r, 2, y, z), x)  # noqa: E731
-    p.append(geo.loft("shroud", [rr(-0.4, 181.6, 1), rr(-0.4, POWER_X - 0.3, 1), rr(1.9, POWER_X, 0.5), rr(2.1, 182.6, 0.5)], m["black"], True, True))
+    p.append(geo.loft("shroud", [rr(-0.4, 181.6, 1), rr(-0.4, POWER_X - 0.3, 1), rr(1.0, POWER_X, 0.8), rr(1.1, 182.6, 0.8)], m["black"], True, True))
     p += pins(m, "pin", [(y - 6.3, z + 3.2), (y + 6.3, z + 3.2), (y - 2.7, z - 0.3), (y + 2.7, z - 0.3)], 182.4, 188.9, 0.95)
     # raised lettering, read from the right
     r, u, x = (0, 1, 0), (0, 0, 1), case.PLATE + 0.06
@@ -60,10 +60,11 @@ def din5(m):
     """Five-pin socket with its pins on the lower half, turned to the rear."""
     x, z = DIN
     y = DIN_Y
-    p = [geo.box("dinblock", (24, 9, 24), (x, y - 9.4, 6.6), m["black"], 0.4, 1)]
+    body = case.arch(x - 9.7, x + 9.7, 6.6, 27.8, 16)
+    p = [geo.loft("dinblock", [geo.xz(body, y - 9), geo.xz(body, y - 2.2)], m["din"])]  # housing that fills the arch
     ring = lambda r, yy: circle(r, yy, (x, z), 32)  # noqa: E731
     p.append(geo.loft("dinring", [ring(8.0, y - 3), ring(8.0, y - 0.3), ring(7.7, y), ring(6.9, y), ring(6.9, y - 2.4)], m["black"], False, False))
-    p.append(geo.loft("dinface", [ring(6.9, y - 2.4), ring(6.1, y - 2.4), ring(6.1, y - 0.4), ring(5.9, y - 0.2)], m["soft"], False, True))
+    p.append(geo.loft("dinface", [ring(6.9, y - 2.4), ring(6.1, y - 2.4), ring(6.1, y - 0.4), ring(5.9, y - 0.2)], m["dinface"], False, True))
     v = lambda a, r: (x + r * math.cos(math.radians(a)), z + r * math.sin(math.radians(a)))  # noqa: E731
     for a in (180, 225, 270, 315, 360):
         cx, cz = v(a, 4.0)
@@ -113,25 +114,35 @@ def rear(m, arts):
 
 # --- plugs ----------------------------------------------------------------------------------------------------------
 
-DIN_END, POWER_END = 40.0, 24.0
+DIN_END, POWER_END, PHONO_END = 40.0, 58.0, 34.0
 
 
 def din_plug(m):
-    p = [geo.cylinder("sleeve", 6.6, -1.6, 2.6, "y", m["nickel"], (0, 0), 24)]
-    p.append(cone(m["lead"], [(7.2, 1.8), (7.7, 2.3), (7.7, 16), (6.9, 18.5), (4.6, 20.5), (3.6, 22), (2.7, DIN_END)], 20))
-    p += [geo.cylinder("rib", 8.1, 4.5 + i * 2.4, 5.7 + i * 2.4, "y", m["lead"], (0, 0), 20) for i in range(4)]
-    p += [geo.cylinder("rib", 4.4 - i * 0.22, 23.4 + i * 2.6, 24.8 + i * 2.6, "y", m["lead"], (0, 0), 12) for i in range(5)]
+    """Smooth barrel that nearly fills the arch, then a ribbed neck."""
+    p = [geo.cylinder("sleeve", 6.6, -1.6, 2.6, "y", m["nickel"], (0, 0), 20)]
+    p.append(cone(m["lead"], [(7.6, 1.8), (8.4, 2.6), (8.5, 14), (7.9, 16.5), (5.6, 18.5), (5.3, 31), (4.6, 32), (3.0, 32.4), (3.0, DIN_END)], 20))
+    p += [geo.cylinder("rib", 5.75, 20.0 + i * 2.3, 21.4 + i * 2.3, "y", m["lead"], (0, 0), 14) for i in range(5)]
+    return p
+
+
+def long_phono(m):
+    """Phono plug with a long smooth barrel, two grooves near its end."""
+    p = [geo.loft("cup", [circle(4.25, -2.6), circle(4.25, 0.2), circle(4.75, 0.4), circle(4.75, 7), circle(3, 7)], m["nickel"], False, False)]
+    rings = [(4.9, 5.2), (5.4, 5.8), (5.4, 24.0), (4.9, 24.2), (4.9, 24.8), (5.4, 25.0), (5.4, 27.2), (4.6, 28.6), (3.0, 29.0), (2.4, 29.2), (2.4, PHONO_END)]
+    p.append(cone(m["lead"], rings, 18))
     return p
 
 
 def power_plug(m, at):
-    """Flat moulded plug in the power socket; the lead leaves it to the rear."""
+    """Moulded plug, straight out of the side: full where it fills the socket, a taper with cross ribs, a round sleeve."""
     x, y, z = at
-    p = [geo.box("plug", (17.5, 20.4, 10.8), (x + 8.8 - 2.5, y, z - 5.4), m["lead"], 1.2, 2)]
-    p.append(geo.box("plugback", (9.0, 23.4, 13.6), (x + 16.0, y + 0.6, z - 6.8), m["lead"], 2.0, 3))
-    for i in range(5):
-        p.append(geo.cylinder("relief", 4.3 - i * 0.3, y + 11.6 + i * 2.7, y + 13.4 + i * 2.7, "y", m["lead"], (x + 16.0, z), 12, 0.3))
-    p.append(geo.cylinder("relief", 2.6, y + 11, y + 11 + POWER_END - 8, "y", m["lead"], (x + 16.0, z), 10))
+    ring = lambda w, h, r, d: geo.yz(geo.rrect(w, h, r, 3, y, z), x + d)  # noqa: E731
+    p = [geo.loft("plug", [ring(22.8, 12.6, 1.0, -6.0), ring(22.8, 12.6, 1.0, 1.0), ring(23.0, 13.4, 1.4, 14.5), ring(22.4, 13.2, 1.8, 16.0), ring(14.6, 11.4, 2.0, 31.0),
+                          ring(12.8, 10.8, 2.2, 43.4), ring(12.0, 10.0, 2.2, 44.2)], m["lead"])]  # fmt: skip
+    for d, w, h in [(17.5 + i * 2.5, 15.5 - i * 1.25, 13.0 - i * 0.3) for i in range(5)] + [(33.5 + i * 2.5, 10.0, 11.15 - i * 0.12) for i in range(3)]:
+        p.append(geo.box("ridge", (1.1, w, 0.8), (x + d, y, z + h / 2 - 0.35), m["lead"], 0.3, 1))
+    p.append(geo.loft("sleeve", [geo.yz([(y + q * math.cos(math.tau * i / 14), z + q * math.sin(math.tau * i / 14)) for i in range(14)], x + d)
+                                 for q, d in ((4.4, 43.6), (4.4, 52.0), (3.9, 53.0), (2.8, 53.2), (2.8, POWER_END))], m["lead"]))  # fmt: skip
     return p
 
 
@@ -148,6 +159,7 @@ def modulator(m, arts):
     p.append(geo.box("modfold", (0.5, MD - 1.4, 0.35), (MW / 2 - 5.6, 0, z - 0.1), m["screw"], 0))  # joint of the lid
     p.append(geo.box("modflap", (5.0, MD - 1.6, 0.35), (MW / 2 - 2.9, 0, z - 0.1), m["plated"], 0.15, 1))
     p.append(rounded(m, arts, "vma", 50.0, 30.5, 1.6, (-2.4, -2.5, z + 0.04), (0, -1, 0), (1, 0, 0)))
+    p.append(mark(m, arts, "modqc", 9.4, (-7.6, -35.8, z + 0.05), (0, -1, 0), (1, 0, 0)))
     for x, y in ((14.6, -23.0),):
         p.append(geo.cylinder("modhole", 1.0, z + 0.2, z + 0.28, "z", m["void"], (x + 2.5, y), 12))
     # slide switch and phono socket on the right
@@ -164,14 +176,14 @@ def modulator(m, arts):
     return p
 
 
-# --- SV-201 power supply (its label says MODEL NO. 318 P01) ----------------------------------------------------------------
+# --- SV-201 power supply (its label says MODEL NO. 318-201) ----------------------------------------------------------------
 
 PW, PD, PH = 104.0, 114.0, 62.0
-OUT, IN = (-34.0, PD / 2, 14.0), (30.0, PD / 2, 14.0)
+OUT, IN = (-6.0, -PD / 2, 14.0), (-6.0, PD / 2, 14.0)
 
 
 def supply(m, arts):
-    """Plain black box, two leads out of its rear; the label is on top."""
+    """Plain black box, a lead out of either end; the label is on top, its head at the end of the mains lead."""
     lp = lambda i, z, r=3.0: geo.xy(geo.rrect(PW - 2 * i, PD - 2 * i, max(r - i, 0.6), 3), z)  # noqa: E731
     up = [lp(i + 0.9, PH - v) for i, v in reversed(geo.edge_arc(2.0, 3))]
     p = [geo.loft("psu", [lp(0.5, 18.9), lp(0, 19.4), *up], m["box"])]
@@ -180,11 +192,12 @@ def supply(m, arts):
     for x in (-38, 38):
         for y in (-43, 43):
             p.append(geo.cylinder("pad", 5.5, 0, 2.2, "z", m["rubber"], (x, y), 18, 0.4))
-    p.append(rounded(m, arts, "psu", 70.0, 63.0, 0.8, (0, 3.0, PH + 0.06), (1, 0, 0), (0, 1, 0)))
+    p.append(rounded(m, arts, "psu", 70.0, 63.0, 0.8, (0, 14.5, PH + 0.06), (1, 0, 0), (0, 1, 0)))
     for x, y, z in (OUT, IN):
+        e = 1 if y > 0 else -1
         for i in range(6):
-            p.append(geo.cylinder("relief", 5.0 - i * 0.24, y - 0.4 + i * 3.0, y + 1.6 + i * 3.0, "y", m["lead"], (x, z), 14))
-        p.append(geo.cylinder("relief", 3.2, y - 1, y + 20, "y", m["lead"], (x, z), 10))
+            p.append(geo.cylinder("relief", 5.0 - i * 0.24, *sorted((y + e * (-0.4 + i * 3.0), y + e * (1.6 + i * 3.0))), "y", m["lead"], (x, z), 14))
+        p.append(geo.cylinder("relief", 3.2, *sorted((y - e, y + e * 20)), "y", m["lead"], (x, z), 10))
     return p
 
 
@@ -197,10 +210,10 @@ def cables(m, at_pc, at_tv, at_mod, at_psu):
     mx, my, mz = w(at_mod, MOD_LEAD)
     e = y + DIN_END - 2
     p.append(geo.tube("dinlead", [(x, e, z), (x - 2, e + 9, z - 6), (x - 18, e + 17, 4.5), (x - 48, e + 12, 2.6), (x - 92, e - 20, 2.6), (x - 112, e - 52, 2.6), (x - 98, e - 74, 2.6),
-                                  (x - 78, e - 64, 2.8), (mx - 1, my - 40, 5), (mx, my - 26, mz - 2), (mx, my - 18, mz)], 2.5, m["lead"], 8, 6))  # fmt: skip
+                                  (x - 78, e - 64, 2.8), (mx - 1, my - 40, 5), (mx, my - 26, mz - 2), (mx, my - 18, mz)], 3.0, m["lead"], 8, 6))  # fmt: skip
     # phono lead to the aerial socket of the set, round its left side
     px, py, pz = w(at_mod, MOD_PHONO)
-    plug = phono_plug(m)
+    plug = long_phono(m)
     for o in plug:
         geo.move(o, (px + 5.0, py, pz), (0, 0, -90))
     p += plug
@@ -210,14 +223,14 @@ def cables(m, at_pc, at_tv, at_mod, at_psu):
     s, f, t = px + 5.0 + PHONO_END - 2, ay + tv.PLUG_END - 2, at_tv[1]
     p.append(geo.tube("aerial", [(s, py, pz), (s + 9, py + 4, pz - 3), (s + 15, py + 18, 5), (s + 8, py + 50, 2.4), (s - 14, t + 130, 2.4), (s - 12, t + 236, 2.4), (-168, t + 290, 2.4), (-104, t + 298, 2.6),
                                  (ax + 30, t + 288, 16), (ax + 28, t + 262, 46), (ax + 13, t + 238, 65), (ax + 2, f + 9, az), (ax, f, az)], 2.3, m["lead"], 8, 6))  # fmt: skip
-    # low voltage: from the rear of the supply round its left side to the right side of the computer
+    # low voltage: straight out of the side of the computer, a loop on the desk, into the front of the supply
     y0, y1, z0, z1 = case.POWER
     q = w(at_pc, (POWER_X, (y0 + y1) / 2, (z0 + z1) / 2))
     p += power_plug(m, q)
-    bx, by, bz = q[0] + 16, q[1] + 11 + POWER_END - 8, q[2]
+    bx, by, bz = q[0] + POWER_END - 2, q[1], q[2]
     ox, oy, oz = w(at_psu, OUT)
-    p.append(geo.tube("lowvolt", [(bx, by - 2, bz), (bx, by + 8, bz - 5), (bx - 6, by + 34, 4), (bx - 16, by + 72, 3), (bx - 14, by + 130, 3), (bx - 4, oy + 26, 3), (ox - 18, oy + 54, 3.4), (ox - 2, oy + 42, 6), (ox, oy + 26, oz - 2), (ox, oy + 17, oz)],
-                      2.8, m["lead"], 8, 6))  # fmt: skip
+    p.append(geo.tube("lowvolt", [(bx, by, bz), (bx + 12, by - 1, bz - 4), (bx + 38, by - 14, 4), (bx + 74, by - 40, 3), (bx + 112, by - 36, 3), (bx + 120, by - 4, 3), (bx + 92, by + 14, 3), (ox + 14, oy - 62, 3.2),
+                                  (ox + 1, oy - 40, 6), (ox, oy - 26, oz - 2), (ox, oy - 17, oz)], 2.8, m["lead"], 10, 5))  # fmt: skip
     ix, iy, iz = w(at_psu, IN)
     p.append(geo.tube("psumains", [(ix, iy + 18, iz), (ix + 2, iy + 38, 6), (ix + 8, iy + 80, 3.4), (ix - 2, (iy + 330) / 2 + 40, 3.4), (ix - 6, 330, 3.4)], 3.1, m["lead"], 8, 5))
     p += shift(tv.mains(m, [(tv.CORD[0] + 3, tv.CORD[1] + 26, 10), (tv.CORD[0] + 14, tv.CORD[1] + 60, 3.4), (tv.CORD[0] + 12, 330 - at_tv[1], 3.4)]), at_tv)

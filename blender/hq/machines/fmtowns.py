@@ -1,4 +1,4 @@
-"""Fujitsu FM TOWNS Model 2 desk set of 1989 for the station fmtowns: tower, 14 inch Trinitron display, keyboard FMT-KB105,
+"""Fujitsu FM TOWNS Model 2F desk set of 1989 for the station fmtowns: tower, 14 inch Trinitron display, keyboard FMT-KB105,
 mouse FMT-MO103 and their cables. Desk frame: origin at the desk-top centre, front -Y, millimetres.
 
 How the tower opens, in this order:
@@ -21,10 +21,10 @@ from machines import fmtowns_rear as rear
 from machines import fmtowns_tower as tw
 from machines import paint, place
 
-TOWER = (-230.0, -70.0, 2.8)
-MON = (105.0, -60.0, mon.LIFT)
+TOWER = (189.0, -70.0, 2.8)  # on the right of the display, 15 mm from it, as in the photos of sets
+MON = (-84.0, -60.0, mon.LIFT)
 KEYS = (-20.0, -160.0, 0.0)
-MOUSE = (264.0, -215.0, 0.0)
+MOUSE = (304.0, -235.0, 0.0)
 
 
 def art(a):
@@ -49,8 +49,6 @@ def materials(a):
         m[n] = pl.material(n, c, 0.55)
     for n, c in print_art.GLOSSY.items():
         m[n] = pl.material(n, c, 0.25)
-    # far version: prints are tinted with the "flat" colour of what lies behind them, and an atlas has none of its own
-    m["plate"]["flat"], m["gloss"]["flat"], m["key"]["flat"] = (list(pl.srgb(c)[:3]) for c in ("#5b5d63", "#1b1c1f", "#242527"))
     m["print"], m["cable"], m["gold"] = m["plate"], m["black"], m["brass"]
     return m
 
@@ -70,13 +68,6 @@ def ready_for_far(m):
         ob.data.polygons.foreach_set("material_index", [len(me.materials) - 1] * len(ob.data.polygons))
         bm.from_mesh(ob.data)
         bpy.data.objects.remove(ob)
-    bm.to_mesh(me)
-    bm.free()
-    # no cords in the far version, so no plugs across the sockets either (the loose one far behind stays, out of reach)
-    me = bpy.data.objects["cables"].data
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y < 480], context="VERTS")
     bm.to_mesh(me)
     bm.free()
 

@@ -15,7 +15,18 @@ repository is copied from them. Letters used below:
 | L | `more/logos/paalikansi-teksti-pQ0KiWGLr6I-00m25s.jpg` | print on the lid |
 | M | `more/logos/gt-kilpi-moduulipaikka-pQ0KiWGLr6I-00m20s.jpg` | GT mark, cartridge in the upper slot |
 | N | `more/cables/av-johto-6NM0hILxL2E-02m20s.jpg`, `more/cables/virtapistoke-6NM0hILxL2E-06m15s.jpg` | AV lead, mains plug |
+| O | `ports/takapaneeli-4nddSCl05aI-03m30s.jpg`, `ports/takapaneeli-b-…-04m00s.jpg`, `liittimet-takaa-1.jpg` | rear with the socket panel, the open slot and the cord |
+| P | `case/oikea-kylki-4nddSCl05aI-03m25s.jpg`, `drives/oikea-kylki-levyaukko-…-03m15s.jpg`, `drives/levyaukko-lahi-ugyOkFZVNwM-01m40s.jpg`, `kotelo-sivu-oikea-viisto-1.jpg` | right side: disk slot, eject button, both controller sockets |
+| Q | `case/kylki-lahi-ugyOkFZVNwM-01m15s.jpg`, `kotelo-sivu-vasen-viisto-1.jpg` | left side with the power switch |
+| R | `case/pohja-ObpJgVQ-T_Y-00m25s.jpg`, `case/pohja-b-iJmcI97rDeQ-00m35s.jpg`, `logo-kilpi-pohja-1.jpg` | underside, rating plate |
+| S | `internals/sisus-ylakuori-irti-ObpJgVQ-T_Y-01m15s.jpg` and its neighbours | the upper half taken off |
+| U | `nappaimisto-edesta-ylhaalta-1.jpg`, `keyboard/paalta-suoraan-b-4nddSCl05aI-00m00s.jpg` | key legends, badge |
+| W | `pistoke-videokaapeli-msxwiki.jpg` | plugs of the AV lead |
 | ST | the museum's gallery photo of the sister model FS-A1ST (CC BY-SA 2.0, Tilemahos Efthimiadis) | lower shell, key legends only |
+
+O to W come from two later deliveries below `ref/fsa1gt/` (`new-fsa1gt-lisakuvat`, `new-fsa1gt-video-refs-…`). Their places
+were squared up from points already known in A to F: rear x +-2 mm, z +-3; sides y +-4, z +-3; underside +-4.
+`logo-ledit-msxwiki.jpg` in the same delivery is not a GT (probably an FS-A1ST) and was not used.
 
 The gallery photo shows an FS-A1ST, not a GT, so the page has no photo.
 
@@ -27,29 +38,30 @@ means about 2 percent, plus that assumption. Everything measured from the desk u
 |---|---|---|---|
 | Overall size | 418 W x 292 D x 87 H mm | A to F | SCALED; height +-5 mm, ESTIMATE of the desk level |
 | Deck | 401 mm wide, 7.5 degree slope, front corners R22 | A, B, C, E | SCALED |
-| Hump and front strip | strip 32 mm high, top falling at both ends, sloping cheeks beside the deck | A, B, C, M | SCALED |
-| Rear block | lid 65.7 mm high, round ridge, seams, step at the right | A, D, F | SCALED |
-| Vents | 24 gaps, pitch 15.0 mm, 4.7 wide, running down the rear edge; fine ribs in the floor | A, D, F, L | SCALED; rib count ESTIMATE |
-| Upper cartridge slot | flap 119 mm wide, finger recess 18 mm, hinge at the rear | A, F, M | SCALED |
-| Lower shell, feet | dark, set in about 13 mm, four round feet | ST | ESTIMATE; no photo of a GT's underside |
-| Keyboard | 88 keys: pitch 19.05, white and grey caps, low function keys, number pad, four cursor keys with two round dishes, raised oval on PAUSE | A, B, E, K | SCALED |
-| Key legends | Latin, kana, small kana, framed graph characters | A, E, K, ST | drawn from photos. Uncertain: graph characters on -, yen and [; upper legends of CAPS, INS and DEL |
+| Hump and front strip | strip 32 mm high, top falling at both ends; strip and light hood turn the corner and end square on the flanks at z 50; cheeks down to the desk | A, B, C, M, P, Q | SCALED |
+| Rear block | lid 65.7 mm high, round ridge, a narrow groove at each end of the comb, step at the right | A, D, F, O | SCALED |
+| Vents | 24 gaps, pitch 15.0 mm, 4.7 wide, growing wider down the rear wall; fine ribs over the whole floor | A, D, F, L, O | SCALED; rib count ESTIMATE |
+| Upper cartridge slot | flap 122 mm wide, finger recess 18 mm, hinge at the rear | A, F, M, O | SCALED |
+| Lower shell, underside | set in 2 to 3 mm, a dark band 10 to 12 mm high all round, bevel under the front edge; four feet, five sunk screws, two blocks of vent slits, three grids of holes, battery lid with latch, ring, two sunk plates, shallow domes | O, P, Q, R | places SCALED; holes, screws and steps are printed, not cut; hole counts of the grids approximate |
+| Rating plate | raised letters, VCCI mark | R | text read from the photo. ESTIMATE: that it is the front one of the two sunk plates; the VCCI mark is plain letters. The serial number label is left out |
+| Keyboard | 88 keys: pitch 19.05, cream and grey caps, low function keys, number pad, four cursor keys with two round dishes; of PAUSE only the oval is a key, the block round it belongs to the upper case | A, B, E, K, U | SCALED |
+| Key legends | Latin, kana, small kana, framed graph characters, slashed zero, broken bar on yen | A, E, K, U | drawn from photos in open fonts |
 | Function table over F1 to DEL | three printed tables | A, M | drawn; row 2 of columns 1 and 2 uncertain. Missing on the unit of E |
 | Notice film | seven lines about the backup batteries | K, B | drawn from K |
-| MSX VIEW badge | 44.6 x 17.8 mm, a black and a clear half | A, B, E | SCALED; the tiny line under the words cannot be read and is left out |
+| MSX VIEW badge | 43 x 17.7 mm, a black and a violet-grey half, MUSIC AND / VISUAL below | A, B, E, U | SCALED; the MSX mark traced from U |
 | A1 and GT mark | traced as polygons from K and A squared up | K, A, M | SCALED |
-| Panasonic wordmark | Nimbus Sans Bold, thickened | A, B | close to the real letters, not traced |
+| Panasonic wordmark | 47.2 x 7.3 mm, Nimbus Sans Bold, thickened | A, B | close to the real letters, not traced |
 | Front strip | autofire lamp and slider, software switch, reset lever, lamp window with six lamps, MIC hole, 11 ribs | A, B, K, M | SCALED |
-| Lid prints | DOUBLE SLOTS, PERSONAL COMPUTER FS-A1GT, turbo R mark, FDD arrow | L, F, A | SCALED; second line of the slot caution uncertain |
-| Power switch | ivory slide on the left flank | C, D | place SCALED, size ESTIMATE |
-| Joystick sockets | two 9-pin male sockets in the right edge of the deck | B shows one plug; kind and count from faq.msxnet.org/connector.html | second position ESTIMATE |
-| Disk slot and eject button | 94 mm slit in the right side | arrow on the lid proves the side; no photo | ESTIMATE |
-| Rear cartridge slot | collar standing out of the rear, x -104 to +49 mm | D (its top edge) | width SCALED, height and flaps ESTIMATE |
-| Rear socket panel | from left to right in front view: 14-pin printer, MIDI OUT, MIDI IN, 8-pin DIN (RGB), S-Video, video phono, audio phono | kinds: tromax.webnode.es and faq.msxnet.org/connector.html; F proves only one round plug at x = 146 mm | order, spacing and height ESTIMATE; labels unknown and left out; a possible second RGB socket is not modelled |
-| AV lead | round plug, yellow and white phono plugs | N | SCALED; that it belongs in the 8-pin socket is an ESTIMATE |
-| Mains lead | captive two-core cord at x = -126 mm | A, D, N | place SCALED, height ESTIMATE; its plug is beyond the desk edge |
-| Case parting, screws | upper half lifts 120 mm | none | ESTIMATE |
-| Colours | case #81878c, keys #d3d2cc, #8e9192, #a5a8a9, PAUSE #73797f | A, B, C against each other | ESTIMATE |
+| Lid prints | DOUBLE SLOTS and its caution, PERSONAL COMPUTER FS-A1GT, turbo R mark, FDD arrow | L, F, A, O | SCALED |
+| Power switch | housing 39 x 14 mm in the left flank: plate with 電源, ivory slide, front plate; raised 切 and 入 above | Q | SCALED. Drawn switched on, though Q shows it off: the slide stands at the front end of its gap, middle at y 88 |
+| Controller sockets | two 9-pin male sockets behind gaps that are open below: PORT 1 in the edge of the deck, PORT 2 at the rear below the eject button | P | SCALED |
+| Disk slot and eject button | slit 95 x 8 mm with a grey shutter, finger recess and notch, button 12.4 x 6.4 mm in a sunk square, raised cheek in front | P | SCALED; depths ESTIMATE |
+| Rear cartridge slot | thin collar on the lower half, x -104 to +14 mm, 23 mm high, open, the bare connector inside | O, S | SCALED; connector size ESTIMATE; an inner flap is not proved and left out |
+| Rear socket panel | from the left seen from behind: S-Video, 8-pin DIN, MIDI OUT, MIDI IN, small round jack, 14-pin printer. Sockets stand behind round holes in the dark panel of the lower half; the case-coloured surround belongs to the upper half | O, S | SCALED; no phono sockets. OUT, IN and the line under them read from O; MIDI, S映像出力, RGB出力 and プリンタ are an ESTIMATE from the length of the unreadable raised letters. Purpose of the small jack unknown (audio?): no label. A line above the 8-pin socket is unreadable and left out |
+| AV lead | flat twin cord, 8-pin plug with stepped collar and ribbed relief, yellow and white phono plugs | N, W | SCALED from W; length and course free |
+| Mains lead | captive two-core cord at x = -145 mm, dark grey ribbed sleeve in a half-round notch | O, N | SCALED; its two-blade plug is beyond the desk edge |
+| Case parting | the upper moulding lifts off as an empty frame with the strip's electronics; keys on their black plate, power switch, socket panel and slot collar stay below | S, R | proved. The plate is modelled as a closed black wedge; travel 120 mm is free |
+| Colours | case #81878c, lower half #5f6468, keys #d8d2bd and #a5a8a9, gold #b89e60, legends #424962 | A, B, C, O, U against each other | ESTIMATE |
 
 **Screen.** `tv_fidelity14.py`: a British Fidelity 14 inch television of the early 1980s. It takes the place of a
 Japanese monitor and was never sold with this computer; its own table is in `spectrum.sources.md`. It has only an aerial

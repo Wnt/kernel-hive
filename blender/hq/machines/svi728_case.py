@@ -99,8 +99,7 @@ def upper(m):
     for o in (ob, bed):
         geo.cut(o, [geo.loft("t", [under, [Vector(p) for p in wedge[1]], [Vector((x, y, z + 3)) for x, y, z in wedge[1]]], None)], m["case"])
     ys = [189.0 - 4.9 * i for i in range(8)]
-    geo.cut(ob, [geo.box("t", (103.2, 2.5, 8), (102.1, y, low - 5.5), None, 0) for y in ys[1:]], m["case"])
-    geo.cut(ob, [geo.box("t", (103.2, 2.5, 8), (102.1, ys[0], low - 5.5), None, 0)], m["void"])
+    geo.cut(ob, [geo.box("t", (103.2, 2.5, 8), (102.1, y, low - 5.5), None, 0) for y in ys], m["case"])
     pads = []
     for x in (178.0, -178.0):
         pad = geo.prism("pad", geo.rrect(16.0, 19.4, 1.0, 2, x, 49.0), "y", D - 3.4, D + 0.7, m["case"], 0.4, 1)
@@ -113,12 +112,13 @@ def upper(m):
         geo.bpy.context.collection.objects.link(h2)
         geo.cut(ob, [h2], m["void"])
     pads += [geo.cylinder("boss", 3.4, D - 9, D - 4.6, "y", m["void"], (x, 50.0), 10) for x in (178.4, -178.4)]
-    louvre = [geo.box("slat", (103.4, 1.0, 0.4), (102.1, ys[0] - 0.85, low - 2.2), m["case"], 0)]
-    for y in ys[1:]:  # sloping slats close the view into the case
-        q = [(y - 1.25, low - 1.7), (y - 1.25, low - 2.7), (y + 2.6, low - 6.6), (y + 2.6, low - 5.6)]
-        louvre.append(geo.prism("slat", q, "x", 50.4, 153.8, m["case"]))
+    louvre = []
+    for y in ys:  # sloping slats close the view into the case, but for the last bit on the right
+        q = [(y - 1.35, low - 0.75), (y - 1.35, low - 1.5), (y + 3.2, low - 3.4), (y + 3.2, low - 2.6)]
+        louvre.append(geo.prism("slat", q, "x", 50.4, 151.0, m["slat"]))
+        louvre.append(geo.decal("shade", 100.4, 0.7, (100.8, y + 0.95, low - 1.5), (1, 0, 0), UP, m["shade"], (0, 0, 0, 0)))
     geo.shade(ob, math.radians(32))
-    return [ob, bed, *pads, *louvre, geo.box("fill_dark", (110, 44, 0.4), (102, 171, low - 7.4), m["void"], 0)]
+    return [ob, bed, *pads, *louvre, geo.box("fill_dark", (110, 58, 0.4), (102, 178, low - 7.4), m["dim"], 0)]
 
 
 def plates(m, arts):
@@ -150,18 +150,19 @@ def lower(m, holes):
         geo.cut(ob, cutters, mat)
     slots = [geo.box("t", (2.0, 40.0, 6), (s * (x + 5.105 * k), y, -2), None, 0) for s, x, y in ((1, 15.4, 112.2), (-1, 15.4, 112.2), (1, 35.4, 57.5), (-1, 35.4, 57.5)) for k in range(20)]
     geo.cut(ob, slots, m["case"])
-    front = [geo.box("t", (2.0, 8.0, 14), (s * (25.7 + 5.1 * k), 18.8, -5), None, 0) for s in (1, -1) for k in range(26)]
+    front = [geo.prism("t", FRONT, "x", s * (25.7 + 5.1 * k) - 1.0, s * (25.7 + 5.1 * k) + 1.0, None) for s in (1, -1) for k in range(26)]
     geo.cut(ob, front, m["case"])
     geo.cut(ob, [geo.cylinder("t", 3.35, -3, 9, "z", None, q, 14) for q in DEEP], m["void"])
     geo.cut(ob, [geo.cylinder("t", 4.4, -3, 17, "z", None, q, 16) for q in SCREWS], m["case"])
     geo.shade(ob, math.radians(32))
     lip = [outline(HW - 1.0 - q, 1.0 + q, D - 1.0 - q, lambda y, d=d: seam(y) + d, 4, 3) for q, d in ((0, -1.0), (0, 1.2), (1.2, 1.2), (1.2, -1.0))]
     p = [ob, geo.loft("tongue", lip, m["void"], closed=True), geo.box("fill_dark", (376, 178, 0.4), (0, 114, 6.4), m["void"], 0)]
+    p += [geo.prism("fill_front", [(24.6, 1.5), (25, 1.5), (12.6, 19.5), (12.2, 19.5)], "x", *sorted((s * 22, s * 156)), m["void"]) for s in (1, -1)]
     for q in DEEP:
         p.append(geo.cylinder("boss", 4.6, 2.0, 9.6, "z", m["void"], q, 14))
         geo.cut(p[-1], [geo.cylinder("t", 3.35, 1, 9, "z", None, q, 14)], m["void"])
     for x, y in SCREWS:
-        tube = geo.cylinder("boss", 5.6, 0, 19, "z", m["case"], (x, y), 16)
+        tube = geo.cylinder("boss", 5.6, 0, 19, "z", m["case"], (x, y), 14)
         geo.cut(tube, [geo.prism("t", [(-5, 36.2), (19.2, -0.5), (19.2, -10), (-5, -10)], "x", x - 9, x + 9, None)], m["case"])
         geo.cut(tube, [geo.cylinder("t", 4.4, -3, 17, "z", None, (x, y), 16)], m["case"])
         p += [tube, geo.cylinder("screw", 3.3, 13.6, 17, "z", m["steel"], (x, y), 12, 0.5)]
@@ -169,6 +170,8 @@ def lower(m, holes):
     return p
 
 
+# front slots in section (y, z): 5 mm of the flat underside, round the edge and 18 mm up the slope
+FRONT = [(22.8, -4.0), (22.8, 4.0), (21.6, 4.0), (11.7, 17.4), (6.1, 13.2), (18.8, -4.0)]
 DEEP = ((186.6, 202.0), (-75.9, 202.0), (-184.4, 202.0))  # the rear screw holes
 SCREWS = ((-176.4, 11.9), (0.6, 11.9), (176.4, 11.9))
 
@@ -176,9 +179,9 @@ SCREWS = ((-176.4, 11.9), (0.6, 11.9), (176.4, 11.9))
 def underside(m, arts):
     p = []
     for x, y in FEET:
-        ring = [geo.xy([(x + r * math.cos(math.tau * k / 24), y + r * math.sin(math.tau * k / 24)) for k in range(24)], z) for r, z in ((14.6, 0.1), (13.0, -0.45), (10.4, -1.2), (9.4, -1.5))]
+        ring = [geo.xy([(x + r * math.cos(math.tau * k / 18), y + r * math.sin(math.tau * k / 18)) for k in range(18)], z) for r, z in ((14.6, 0.1), (13.0, -0.45), (10.4, -1.2), (9.4, -1.5))]
         p.append(geo.loft("dome", ring, m["case"], False, True))
-        p.append(geo.cylinder("foot", 8.7, -2.8, -1.4, "z", m["rubber"], (x, y), 22, 0.3))
+        p.append(geo.cylinder("foot", 8.7, -2.8, -1.4, "z", m["rubber"], (x, y), 18, 0.3))
     # frame round the channel switch
     f = geo.box("frame", (19.8, 20.8, 1.2), (182.0, 185.8, -1.0), m["case"], 0.3, 1)
     geo.cut(f, [slab(174.1, 189.9, 177.4, 194.2, -3, -0.4, 0.3)], m["case"])
@@ -188,8 +191,10 @@ def underside(m, arts):
     p.append(mark(m, arts, "CH34", arts["h"]["CH34"], (181.0, 185.7, -0.46), (0, 1, 0), (1, 0, 0)))
     p.append(mark(m, arts, "CHANNEL", arts["h"]["CHANNEL"], (176.3, 185.7, -0.46), (0, 1, 0), (1, 0, 0)))
     flat = lambda name, w, h, x, y: geo.decal("p_" + name, w, h, (x, y, -0.06), REAR, UP, m["plate"], arts[name][0])  # noqa: E731
-    p += [flat("rating", 50.5, 40.0, 0.2, 57.3), flat("fcc", 101.5, 40.5, 0.2, 166.8), flat("serial", 43.5, 5.2, 0.9, 83.1)]
-    p.append(geo.decal("d_passed", 13.6, 9.0, (176.4, 96.3, -0.06), (-1, -0.28, 0), (-0.28, 1, 0), m["decal"], arts["passed"][0]))
+    p += [flat("fcc", 101.5, 40.5, 0.2, 166.8), flat("serial", 43.5, 5.2, 0.9, 83.1)]
+    p.append(rounded(m, arts, "rating", 50.5, 40.0, 1.0, (0.2, 57.3, -0.06), REAR, UP))
+    p.append(geo.decal("d_tested", 28.5, 20.5, (148.0, 154.5, -0.06), (-1, -0.3, 0), (-0.3, 1, 0), m["decal"], arts["tested"][0]))
+    p.append(geo.decal("d_passed", 13.6, 9.0, (176.4, 96.3, -0.06), (-1, 0.28, 0), (0.28, 1, 0), m["decal"], arts["passed"][0]))
     for n, x in (("EXPANSION", -12.6), ("PRINTER", -112.6), ("CASSETTE", -158.2)):
         p.append(mark(m, arts, n, arts["h"][n], (x, 205.2, -0.05), REAR, UP))
     return p
@@ -228,7 +233,7 @@ def keyboard(m, arts):
     low.append(tray("delstep", 12.5, 13.5, 1, 1, h, q))
     low.append(tray("shiftstep", 12.0, 13.5, 5, 5, h, q))
     low += [tray("capsrear", -1.2, -0.25, 4, 4.18, h, q), tray("capsfront", -1.2, -0.25, 4.82, 5, h, q), tray("poweron", -1.2, 1.25, 6, 6, h, q, front=1.8)]
-    low += [tray("blank", 11.25, 13.875, 6, 6, h, q, 1.6, front=1.6), tray("divider", 13.5, 13.875, 1, 6, h, q, 1.0, front=1.6)]
+    low += [tray("blank", 11.25, 13.875, 6, 6, h, q, 1.0, front=1.6, rear=0.0), tray("divider", 13.5, 13.875, 1, 5, h, q, 1.0, front=0.0)]
     u = lambda x: prints.X0 + x * kb.U  # noqa: E731
     for x, y in ((u(-1.2) + 9.0, 19.05 - 3.2), (u(-1.2) + 11.3, 1.0)):
         low.append(geo.box("led", (5.0, 1.7, 0.5), (x, y, h - 0.2), m["ledred"], 0.2, 1))

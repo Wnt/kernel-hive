@@ -47,13 +47,13 @@ def materials(a):
         "case": finer(pl.material("case", "#54575d", 0.5, normal=0.28, **g), 2.8),
         "cradle": finer(pl.material("cradle", "#41464c", 0.55, normal=0.32, **g), 2.6),
         "button": pl.material("button", "#2c2d30", 0.42),
-        "cable": pl.material("cable", "#33353a", 0.55, normal=0.2, **g),
+        "cable": pl.material("cable", "#4a4c52", 0.55, normal=0.2, **g),
         "decal": pl.material("decal", "#ffffff", 0.5, tex=decals, blend=True),
         "plate": pl.material("plate", "#ffffff", 0.45, tex=decals),
         "glossy": pl.material("glossy", "#ffffff", 0.26, tex=decals),
         "steel": pl.material("steel", "#b9b9b4", 0.42, 1.0),
-        "screen": pl.material("screen", "#5a6148", 0.26),
-        "tube": pl.material("tube", "#8f9a68", 0.26),
+        "screen": pl.material("screen", "#30342a", 0.26),
+        "tube": pl.material("tube", "#969a8a", 0.26),
     }
 
 
@@ -96,6 +96,9 @@ def build(a, arts):
         "glass": glass,
         "ground": paint(m["case"]),
         "far": lambda: far(m, arts),
+        "far_cables": True,
+        "far_size": 2048,
+        "under": 200,  # the whole back leans over the desk
         "ao_size": {"system": (2048, 2048), "cables": (1024, 1024)},
         "panels": {
             "panel_stylus": {

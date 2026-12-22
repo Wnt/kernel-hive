@@ -9,11 +9,11 @@ import art
 HELV, BOLD, NARROW = "Nimbus Sans", "Nimbus Sans:bold", "Nimbus Sans Narrow:bold"
 SLIM = "Nimbus Sans Narrow"
 WHITE, BLACK, SILVER = (226, 224, 218), (24, 24, 27), (172, 172, 174)
-DARK, LIGHT, MID = (74, 73, 73), (131, 128, 123), (82, 80, 80)  # key plastics: dark, light; MID the plain blocks
+DARK, LIGHT, MID = (74, 73, 73), (130, 130, 127), (82, 80, 80)  # key plastics: dark, light; MID the plain blocks
 INK = (232, 230, 222)
 SWATCH = {"void": "#060607", "black": "#17171a", "soft": "#232326", "rubber": "#1c1c1e", "lead": "#18181a", "nickel": "#b9b8b2", "tin": "#a9a69c",
           "screw": "#77736a", "green": "#175c38", "pcb": "#b8ab86", "finger": "#80735a", "cream": "#d9d5ca", "red": "#8f1f2c", "pin": "#cfcabd", "shaft": "#2e2d2b", "groove": "#7b766c",
-          "led": "#ff2a58", "ledoff": "#2a1114", "white": "#dcd9d0"}  # fmt: skip
+          "din": "#20232f", "dinface": "#343743", "led": "#c80040", "ledoff": "#2a1114", "white": "#dcd9d0"}  # fmt: skip
 
 # --- the word mark: x to the right, y down, 40 units a millimetre on the badge -----------------------------------
 WORD = [
@@ -133,7 +133,6 @@ def sticker(ppm=15):
     d = art.ImageDraw.Draw(im)
     d.polygon([(0, 0), (w, 0), (w, 52), (0, 611)], fill=(200, 54, 38))
     ink, turn = (228, 224, 214), 17.2
-    big, small = 214, 149
     glyphs = [("3", 76, 540, 212, 228), ("2", 284, 471, 192, 228), ("K", 520, 395, 246, 236), ("R", 816, 306, 146, 154), ("O", 946, 268, 186, 170), ("M", 1108, 212, 208, 154),
               ("8", 490, 754, 212, 236), ("0", 686, 692, 220, 234), ("K", 936, 607, 250, 236), ("R", 1264, 508, 150, 154), ("A", 1392, 467, 184, 152), ("M", 1562, 412, 202, 154)]  # fmt: skip
     for c, x, y, gw, gh in glyphs:
@@ -191,7 +190,7 @@ def model_label():
     im.paste((200, 200, 202), (0, 0), m)
     for s, y, cap, ww in (("MODEL : SV-328", 13.5, 1.75, 17.6), ("PROGRAM & DATA CONTENTS", 16.1, 1.4, 28.6), ("© 1983 COPYRIGHT BY", 18.4, 1.35, 22.0),
                           ("SPECTRAVIDEO INTERNATIONAL LTD.", 20.7, 1.4, 35.4), ("PATENT PENDING", 23.0, 1.5, 18.0), ("MADE IN HONG KONG", 30.1, 0.95, 14.2)):  # fmt: skip
-        text(d, s, w / 2, y, cap, HELV, BLACK, k, ww)
+        text(d, s, w / 2, y, cap, BOLD if s[:2] in ("MO", "PA") else HELV, BLACK, k, ww)
     return im.convert("RGBA")
 
 
@@ -236,6 +235,32 @@ def qc_sticker():
     return im
 
 
+def mod_qc():
+    """Clear oval on the modulator: a pale rim and dark print."""
+    k, w, h = 20, 15.0, 9.4
+    im, d = panel(w, h, k, (70, 66, 58, 0))
+    d.ellipse((4, 4, im.width - 5, im.height - 5), fill=(206, 200, 180, 70), outline=(214, 208, 190, 170), width=9)
+    for s, y in (("Q.C.", 4.1), ("PASSED", 7.0)):
+        text(d, s, w / 2, y, 1.9, HELV, (60, 56, 48, 255), k)
+    return im
+
+
+def power_on():
+    """The words beside the lamp, ink only."""
+    im, d = panel(22, 6, 24, (*INK, 0))
+    text(d, "POWER ON", 11, 4.6, 3.2, HELV, (*INK, 255), 24, 18.5)
+    return im
+
+
+def bled(at, im, n=4):
+    """Into the atlas with a border of its own colour, so that nothing of the ground creeps over the edge of a key."""
+    big = art.Image.new("RGB", (im.width + 2 * n, im.height + 2 * n), im.convert("RGB").getpixel((0, 0)))
+    big.paste(im, (n, n))
+    u0, v0, u1, v1 = at.add(big)
+    x, y = n / at.im.width, n / at.im.height
+    return (u0 + x, v0 + y, u1 - x, v1 - y)
+
+
 def inout_label():
     """Date label of the factory, IN and OUT; what is written on it by hand is left out."""
     k, w, h = 15, 57.0, 15.6
@@ -259,13 +284,14 @@ def psu_label():
     im.paste(ink, (0, 0), m)
     text(d, "POWER", 32.5, 6.9, 2.9, BOLD, ink, k, 17.5, anchor="l")
     text(d, "SUPPLY", 32.5, 11.2, 2.9, BOLD, ink, k, 18.5, anchor="l")
-    for s, y in (("MODEL NO. 318 P01", 15.6), ("PERSONAL COMPUTER", 19.2), ("SV 318/328 USE ONLY", 22.8)):
+    for s, y in (("MODEL NO. 318-201", 15.6), ("PERSONAL COMPUTER", 19.2), ("SV 318/328 USE ONLY", 22.8)):
         text(d, s, 32.5, y, 1.7, HELV, ink, k, anchor="l")
     for a, b, y in (("INPUT", "AC 240V 50HZ 35W", 32), ("OUTPUT", "AC 16V 0.8A", 35.6), ("", "AC 9V 1.5A", 39.2), ("CAUTION", "INDOOR USE ONLY", 46),
                     ("WARNING", "SHOCK HAZARD", 49.6), ("", "DO NOT OPEN", 53.2)):  # fmt: skip
         if a:
             text(d, a, 28, y, 1.7, HELV, paper, k, anchor="r")
         text(d, b, 32.5, y, 1.7, BOLD if "NOT" in b else HELV, paper, k, anchor="l")
+    text(d, "1283", 5.0, 57.6, 1.9, HELV, paper, k, anchor="l")
     return im.convert("RGBA")
 
 
@@ -439,7 +465,7 @@ def keys():
 
 
 def artwork(a, tv):
-    at = art.Atlas(2048, 2560, bg=(*DARK, 255), pad=5)
+    at = art.Atlas(2048, 2560, bg=(*DARK, 255), pad=1)
     tones = {}
     for n, c in (("d", DARK), ("l", LIGHT), ("s", LIGHT), ("m", MID)):
         u0, v0, u1, v1 = at.add(art.Image.new("RGB", (18, 18), c))
@@ -452,20 +478,16 @@ def artwork(a, tv):
             continue
         q = (n, round(w, 1), tone)
         if q not in seen:
-            seen[q] = at.add(draw_key(n, w - TOP[0], h - TOP[1], lift(DARK if tone == "d" else LIGHT)))
+            seen[q] = bled(at, draw_key(n, w - TOP[0], h - TOP[1], lift(DARK if tone == "d" else LIGHT)))
         rects.append(seen[q])
-    # the plate beside the lamp: POWER ON
-    im, d = panel(44, 14, 15, MID)
-    text(d, "POWER ON", 26.5, 8.6, 3.2, HELV, INK, 15, 18.5)
-    power = at.add(im)
     at.im.convert("RGB").save(f"{a}/sv328_keys.png")
 
     pics = dict(tv)
     pics |= {"badge": (badge(), 16.0), "sticker": (sticker(), 50.0), "model": (model_label(), 33.0), "fcc": (fcc_label(), 34.5), "serial": (serial_strip(), 4.9), "pal": (pal_sticker(), 20.0), "qc": (qc_sticker(), 13.0), "inout": (inout_label(), 15.6),
-             "psu": (psu_label(), 63.0), "vma": (modulator_label(), 30.5)}  # fmt: skip
+             "psu": (psu_label(), 63.0), "modqc": (mod_qc(), 9.4), "poweron": (power_on(), 6.0), "vma": (modulator_label(), 30.5)}  # fmt: skip
     for n, s, cap, w in (("JOYSTICK", "JOYSTICK", 2.7, 14.6), ("POWER", "POWER", 2.7, 11.6), ("ON", "ON", 2.7, 4.7), ("OFF", "OFF", 2.7, 6.0), ("one", "1", 2.6, 0.9), ("two", "2", 2.6, 1.9)):
         pics[n] = (raised(s, cap, w), cap + 2)
-    at = art.Atlas(3072, 2384)
+    at = art.Atlas(3072, 2560)
     out = {"swatch": {}}
     from machines import tv_fidelity14_art
 
@@ -476,5 +498,5 @@ def artwork(a, tv):
         out["swatch"][n] = ((u0 + u1) / 2, (v0 + v1) / 2)
     at.im.save(f"{a}/sv328_decals.png")
     out["h"] = {n: h for n, (_, h) in pics.items()}
-    out["keys"] = {"rects": rects, "tones": tones, "power": power}
+    out["keys"] = {"rects": rects, "tones": tones}
     return out

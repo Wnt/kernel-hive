@@ -9,16 +9,18 @@ import geo
 import ports
 from machines import fsa1gt_case as case
 from machines import tv_fidelity14 as tv
-from machines.fsa1gt_case import DISK, HUMP, JOY, SLOT, SWITCH, WINDOW
+from machines.fsa1gt_case import DISK, HALF, JOY, SLOT, WINDOW
+from parts import mark
 
 try:
     from mathutils import Vector
 except ImportError:
     Vector = None
 
-PANEL = 203.6  # depth of the socket panel's face
-ROW = 30.0
-RGB, SVIDEO, VIDEO, AUDIO, MIDI_IN, MIDI_OUT, PRINTER = 146.0, 163.5, 176.5, 189.0, 126.5, 107.5, 76.0
+FACE = 209.8  # depth of the socket panel's face; the sockets stand behind round holes in it
+SEAT = 203.6  # depth of the sockets' own faces
+ROW = 17.0
+SVIDEO, RGB, MIDI_OUT, MIDI_IN, JACK, PRINTER = 166.0, 144.0, 120.0, 101.0, 83.5, 52.0
 
 
 def metals(m):
@@ -26,93 +28,124 @@ def metals(m):
     return m | {"steel": m["nickel"], "dark": m["soft"], "black": m["soft"], "print": m["plate"], "cable": m["lead"]}
 
 
+def lathe(name, turns, mat, x=0.0, z=0.0, n=14, cap0=True, cap1=True, y=0.0):
+    """Turned part along y: turns are (radius, depth)."""
+    rings = [geo.xz([(x + r * math.cos(math.tau * (i + 0.5) / n), z + r * math.sin(math.tau * (i + 0.5) / n)) for i in range(n)], y + d) for r, d in turns]
+    ob = geo.loft(name, rings, mat, cap0, cap1)
+    geo.shade(ob, math.radians(38))
+    return ob
+
+
 def din5(m, x, z, y):
-    """180 degree five-pin socket (MIDI)."""
+    """180 degree five-pin socket (MIDI): a black insert without a metal ring."""
     commodore.DIN.setdefault(5, [(a, a) for a in (0, -45, -90, -135, 180)])
-    return commodore.din(m, (x, y, z), "y", 5, 8.8, 20)
+    return commodore.din(m, (x, y, z), "y", 5, 7.9, 18)
 
 
-def printer(m, x, z, y):
-    """14-pin ribbon connector with its wire clips; size from the connector family."""
-    w, h = 24.0, 10.6
-    p = [geo.box("pflange", (44, 1.2, 15.0), (x, y + 0.2, z - 7.5), m["steel"], 0.3, 1), ports.dshell(m, w, h, x, z, y + 0.6, 6.0, 0.6, 0.8)]
-    p.append(ports.plate("pback", ports.dshape(w + 0.1, h + 0.1), x, z, y + 0.9, m["void"]))
-    p.append(geo.box("ptongue", (18.2, 5.0, 3.6), (x, y + 3.2, z - 1.8), m["dark"], 0.4, 1))
+def printer(m, x, z):
+    """14-pin ribbon connector: bright shell, seven gold contacts a row, two screws, long wire bails hanging open."""
+    y = FACE - 5.2
+    p = [geo.box("pflange", (39.4, 1.0, 11.4), (x, y, z - 5.7), m["steel"], 0), ports.dshell(m, 23.3, 8.8, x, z, y, 6.6, 0.6, 0.6)]
+    p.append(ports.plate("pback", ports.dshape(23.4, 8.9), x, z, y + 1.2, m["void"]))
+    p.append(geo.box("ptongue", (18.4, 4.4, 2.6), (x, y + 3.4, z - 1.3), m["dark"], 0.4, 1))
     for i in range(7):
         for s in (-1, 1):
-            p.append(geo.box("pin", (0.9, 4.6, 0.25), (x + (i - 3) * 2.16, y + 3.2, z + s * 1.9 - 0.125), m["gold"], 0))
+            p.append(geo.box("pin", (1.1, 4.0, 0.25), (x + (i - 3) * 2.16, y + 3.4, z + s * 1.42 - 0.125), m["gold"], 0))
     for s in (-1, 1):
-        a = x + s * 17.4
-        p.append(geo.tube("clip", [(a, y + 1.6, z - 4.6), (a, y + 7.0, z - 4.0), (a - s * 1.4, y + 8.6, z), (a, y + 7.0, z + 4.0), (a, y + 1.6, z + 4.6)], 0.55, m["steel"], 6, 4))
-        p.append(geo.box("clipfoot", (3.4, 2.2, 11.4), (a, y + 1.3, z - 5.7), m["steel"], 0.4, 1))
+        a = x + s * 16.8
+        p.append(lathe("pscrew", [(2.3, 0), (2.3, 1.2), (1.7, 1.8)], m["steel"], a, z + 1.6, 10, False, True, y + 0.4))
+        p.append(geo.box("pslot", (3.0, 0.1, 0.6), (a, y + 2.26, z + 1.3), m["void"], 0))
+        k = [(-2.2, 0.6, 1.0), (-2.4, 7.5, -3.6), (-2.9, 13.0, -10.0), (-1.1, 14.5, -13.0), (1.1, 14.5, -13.0), (2.9, 13.0, -10.0), (2.4, 7.5, -3.6), (2.2, 0.6, 1.0)]
+        p.append(geo.tube("bail", [(a + u, y + v, z + w) for u, v, w in k], 0.5, m["steel"], 5, 2))
     return p
 
 
 def rear(m, arts):
     m = metals(m)
-    a, b, c, d = WINDOW
-    x, z = (a + b) / 2, (c + d) / 2
-    p = [geo.box("sockets", (b - a + 4, 1.6, d - c + 4), (x, PANEL - 0.8, c - 2), m["base"], 0)]
-    # the wall below the openings belongs to the lower half, so that the upper one lifts clear
-    for x0, x1, z1 in ((a + 0.15, b - 0.15, c), (SLOT[0] - 0.8, SLOT[1] + 0.8, SLOT[2] - 0.2), (case.CORD[0] - 4.2, case.CORD[0] + 4.2, case.CORD[1])):
-        p.append(geo.box("sill", (x1 - x0, 3.4, z1 - 8.2), ((x0 + x1) / 2, 205.25, 8.2), m["case"], 0.3, 1))
-    p += printer(m, PRINTER, ROW, PANEL)
-    p += din5(m, MIDI_OUT, ROW, PANEL + 1.2) + din5(m, MIDI_IN, ROW, PANEL + 1.2)
-    p += commodore.din(m, (RGB, PANEL + 1.2, ROW), "y", 8, 8.8, 20)
-    p += ports.minidin(m, arts, SVIDEO, ROW, PANEL + 1.0, "svideo")
-    p += commodore.rca(m, VIDEO, ROW, PANEL + 0.4, 1, "yellow", 5.4) + commodore.rca(m, AUDIO, ROW, PANEL + 0.4, 1, "cream", 5.4)
-    # rear cartridge slot: a collar that stands out of the wall, two spring flaps inside
-    a, b, c, d = SLOT
-    x, z, y = (a + b) / 2 + 0.0, (c + d) / 2, 207.0
-    ring = lambda w, h, r, yy, q=0.0: geo.xz(geo.rrect(w, h, r, 3, x, z + q), yy)  # noqa: E731
-    w, h = b - a, d - c
-    p.append(geo.loft("collar", [ring(153, 33, 2.0, y - 0.4), ring(153, 33, 2.0, y + 8.6), ring(151.6, 31.6, 1.6, y + 9.4), ring(w + 3, h + 3, 1.6, y + 9.4), ring(w, h, 1.0, y + 7.6), ring(w, h, 1.0, y - 13)], m["base"], False, False))
-    for s in (-1, 1):
-        p.append(geo.box("flap", (w - 0.6, 1.2, h / 2 - 0.25), (x, y - 1.5, z + (0.12 if s > 0 else -h / 2 + 0.12)), m["soft"], 0.3, 1))
-    p.append(geo.box("fill_slot", (w + 2, 0.6, h + 2), (x, y - 13.2, c - 1), m["void"], 0))
-    # cord grip
+    # panel of the lower half: it fills the surround of the upper one and runs down to the underside
+    a, b, top = WINDOW
+    e, f = a - 3.6, b + 3.6
+    face = geo.prism("sockets", [(e, 2.2), (f, 2.2), (f, 12.7), (b - 0.4, 12.7), (b - 0.4, top - 0.4), (a + 0.4, top - 0.4), (a + 0.4, 12.7), (e, 12.7)], "y", SEAT - 2.4, FACE, m["base"])
+    holes = [(SVIDEO, ROW, 6.75), (RGB, ROW, 9), (MIDI_OUT, ROW, 9), (MIDI_IN, ROW, 9), (JACK, 15.0, 6)]
+    geo.cut(face, [geo.cylinder("t", r, 190, 215, "y", None, (x, z), 24) for x, z, r in holes] + [geo.box("t", (40, 25, 13), (PRINTER, 202, 10), None, 0)], m["base"])
+    p = [face, geo.box("backing", (b - a - 4, 0.6, 24), ((a + b) / 2, SEAT - 3.0, 5.0), m["void"], 0)]
+    p += printer(m, PRINTER, ROW)
+    p += din5(m, MIDI_OUT, ROW + 1.4, SEAT + 1.4) + din5(m, MIDI_IN, ROW + 1.4, SEAT + 1.4)
+    p.append(geo.box("board", (62, 5.6, 1.6), (103, SEAT - 0.2, 8.6), m["board"], 0))  # the circuit board shows under the MIDI pair
+    p.append(geo.box("jackbody", (8.0, 4.0, 5.6), (JACK, SEAT - 0.6, 12.2), m["socket"], 0.4, 1))
+    p.append(lathe("jackring", [(3.4, 0), (3.4, 1.0), (2.0, 1.0), (2.0, -1.0)], m["steel"], JACK, 15.0, 12, False, True, SEAT + 1.4))
+    p += commodore.din(m, (RGB, SEAT + 1.0, ROW), "y", 8, 7.4, 18)
+    p.append(lathe("ring", [(8.5, -2), (8.5, 1.6), (7.5, 1.6), (7.5, -2)], m["steel"], RGB, ROW, 18, False, False, SEAT))
+    p += ports.minidin(m, arts, SVIDEO, ROW, SEAT + 1.0, "svideo")
+    for n, x, z in (("ports1", 110.5, 28.9), ("ports2", 106.0, 5.0)):
+        p.append(mark(m, arts, n, arts["h"][n], (x, FACE + 0.06, z), (-1, 0, 0), (0, 0, 1)))
+    # rear cartridge slot: thin collar as wide as the lid flap above it, the bare connector deep inside
+    a, b, top = SLOT
+    x, z = (a + b) / 2, (2.2 + top) / 2
+    ring = lambda i, yy: geo.xz(geo.rrect(b - a - 2 * i, top - 2.2 - 2 * i, max(1.6 - i * 0.4, 0.4), 2, x, z), yy)  # noqa: E731
+    p.append(geo.loft("collar", [ring(0, 199), ring(0, 211.4), ring(0.6, 212.0), ring(2.0, 212.0), ring(2.5, 211.5), ring(2.5, 186)], m["base"], False, False))
+    p.append(geo.box("slotback", (b - a - 4, 0.6, top - 6), (x, 186.2, 5.2), m["void"], 0))
+    p.append(geo.box("connector", (74, 9, 8.4), (x, 188, 9.6), m["soft"], 0.8, 1))
+    # cord grip in the notch of the wall, then a ribbed sleeve
     x, z = case.CORD
-    p.append(geo.cylinder("grommet", 6.4, 204, 209.2, "y", m["soft"], (x, z), 18, 0.8))
-    p += [geo.cylinder("relief", 4.4 - i * 0.22, 209 + i * 3.6, 211.4 + i * 3.6, "y", m["soft"], (x, z), 12, 0.3) for i in range(5)]
-    p.append(geo.cylinder("relief", 3.0, 208, 227, "y", m["soft"], (x, z), 10))
+    p.append(lathe("grommet", [(6.2, 201), (6.2, 208.6), (5.6, 209.4)], m["cord"], x, z, 18, False))
+    turns = [(4.7, 209)]
+    for i in range(6):
+        r = 4.7 - i * 0.24
+        turns += [(r, 211.6 + i * 3.6), (r - 0.9, 211.8 + i * 3.6), (r - 0.9, 212.8 + i * 3.6), (r - 0.24, 213.0 + i * 3.6)]
+    p.append(lathe("sleeve", [*turns, (3.0, 234)], m["cord"], x, z, 12, False))
     return p
 
 
 def sides(m, arts):
     m = metals(m)
     p = []
-    for y in JOY:  # two sockets for joysticks, nine pins, in the right edge of the deck
-        q = [geo.box("jrecess", (36, 1.4, 14.6), (0, -6.4, -7.3), m["base"], 0), *ports.dsub(m, arts, 9, 0, 0, -5.8, male=True, posts=False)]
+    for i, (y, ref, z0) in enumerate(((JOY[0], HALF, 4.8), (JOY[1], 205.4, 3.0))):  # nine-pin sockets for joysticks
+        z = 16.4
+        q = [geo.box("jrecess", (31.0, 4.0, 23.0 - z0), (0, -7.7, z0 - z), m["base"], 0), *ports.dsub(m, arts, 9, 0, 0, -5.8, male=True, posts=False)]
+        q.append(mark(m, arts, f"port{i + 1}", 2.4, (0, -5.64, 7.0 - z), (-1, 0, 0), (0, 0, 1)))
         for o in q:
-            geo.move(o, (case.HALF, y, 16.4), (0, 0, -90))
+            geo.move(o, (ref, y, z), (0, 0, -90))
         p += q
-    y, z = SWITCH
-    p.append(geo.box("swback", (0.8, 19, 11.4), (-HUMP + 5.6, y, z - 5.7), m["void"], 0))
-    knob = geo.box("switch", (8.4, 8.6, 9.6), (-HUMP + 1.2, y - 3.9, z - 4.8), m["ivory"], 0.7, 2)
-    p.append(knob)
-    p += [geo.box("grip", (0.5, 0.7, 7.6), (-HUMP - 3.05, y - 6.4 + i * 1.7, z - 3.8), m["ivory"], 0.2, 1) for i in range(4)]
-    # disk drive: shutter behind the slit, lamp, button is part of the plate
+    # disk drive: grey shutter behind the slit
     a, b, z = DISK
-    p.append(geo.box("shutter", (0.8, b - a + 2, 6.0), (HUMP - 5.6, (a + b) / 2, z - 3.0), m["soft"], 0))
-    p.append(geo.box("shutterlip", (1.0, b - a - 3, 0.9), (HUMP - 5.2, (a + b) / 2, z + 0.9), m["rib"], 0.2, 1))
+    p.append(geo.box("driveback", (0.6, b - a + 3, 11), (201.0, (a + b) / 2, z - 5.5), m["void"], 0))
+    p.append(geo.box("shutter", (0.8, b - a - 1, 6.0), (202.3, (a + b) / 2, z - 2.4), m["flap"], 0.3, 1))
     return p
 
 
 # --- plugs and leads -------------------------------------------------------------------------------
 
 
-def circle(r, y, n=16):
-    return geo.xz([(r * math.cos(math.tau * i / n), r * math.sin(math.tau * i / n)) for i in range(n)], y)
-
-
 def phono(m, col):
-    """Long moulded phono plug of the AV lead: round pin, metal cup, cylindrical grip, latticed relief."""
-    p = [geo.cylinder("pin", 1.6, -9.0, 3, "y", m["nickel"], (0, 0), 10, 0.6),
-         geo.loft("cup", [circle(4.1, -0.4), circle(4.4, 0), circle(4.4, 4)], m["nickel"], False, False), geo.loft("cupface", [circle(4.1, -0.3), circle(1.8, -0.1)], m["soft"], False, False)]
-    p.append(geo.loft("grip", [circle(5.0, 2.6), circle(5.6, 3.2), circle(5.6, 20), circle(5.2, 21.4), circle(4.2, 24), circle(3.9, 24.6), circle(3.0, 25), circle(2.3, 39)], m[col]))
+    """Moulded phono plug of the AV lead: round pin, metal cup, barrel with fine rings at its rear, latticed relief."""
+    turns = [(4.9, 2.2), (5.6, 2.9), (5.6, 13.5)]
     for i in range(5):
-        p.append(geo.cylinder("ring", 3.9 - i * 0.26, 26.4 + i * 2.6, 27.8 + i * 2.6, "y", m[col], (0, 0), 12, 0.3))
+        y = 14.0 + i * 1.5
+        turns += [(5.2, y), (5.2, y + 0.5), (5.6, y + 0.7), (5.6, y + 1.2)]
+    p = [lathe("pin", [(1.6, 3), (1.6, -8.4), (0.9, -9.0)], m["nickel"], n=8, cap0=False), lathe("cup", [(4.4, 4), (4.4, 0), (1.5, 0)], m["nickel"], n=12, cap0=False, cap1=False),
+         lathe("barrel", [*turns, (5.3, 22), (4.2, 24.4), (2.3, 25), (2.1, 39)], m[col], n=12)]
+    for i in range(5):  # rings of the relief, joined by narrow webs on alternating sides
+        y, r = 26.4 + i * 2.7, 3.7 - i * 0.2
+        p.append(lathe("lattice", [(2.1, y - 0.1), (r, y), (r, y + 1.4), (2.1, y + 1.5)], m[col], n=10, cap0=False, cap1=False))
+        w, h = (1.8, 2 * r) if i % 2 else (2 * r, 1.8)
+        p.append(geo.box("web", (w, 2.0, h), (0, y - 0.8, -h / 2), m[col], 0))
     return p
+
+
+def av_plug(m, x, y, z):
+    """Eight-pin plug pushed home: stepped collar, grained barrel with fine rings at its rear, squarish ribbed relief."""
+    turns = [(7.6, 3.0), (7.6, 5.6), (8.7, 6.2), (8.7, 20.5)]
+    for i in range(4):
+        q = 21.0 + i * 1.5
+        turns += [(8.2, q), (8.2, q + 0.5), (8.7, q + 0.7), (8.7, q + 1.2)]
+    p = [lathe("sleeve", [(6.9, -1), (6.9, 3.4)], m["steel"], x, z, 16, False, False, y), lathe("plug", [*turns, (7.6, 27.8), (5.0, 28.6)], m["lead"], x, z, 16, True, True, y)]
+    box = lambda w, h, d: geo.xz(geo.rrect(w, h, 1.0, 1, x, z), y + d)  # noqa: E731
+    loops = []
+    for i in range(10):
+        w, h, d = 10.6 - i * 0.34, 7.6 - i * 0.2, 28.4 + i * 1.8
+        loops += [box(w - 1.2, h - 1.2, d), box(w, h, d + 0.1), box(w, h, d + 1.1), box(w - 1.2, h - 1.2, d + 1.2)]
+    return [*p, geo.loft("ribs", loops, m["lead"])]
 
 
 PHONO_END = 39.0
@@ -124,8 +157,8 @@ def turn(parts, loc, rz=0.0):
     return parts
 
 
-def twin(m, pts, mat, r=1.7):
-    """Flat two-core cord lying on its side."""
+def pair(pts, r=1.7):
+    """Middle lines of the two cores of a flat cord lying on its side."""
     p = [Vector(q) for q in pts]
     out = []
     for s in (-1, 1):
@@ -133,26 +166,27 @@ def twin(m, pts, mat, r=1.7):
         for i, q in enumerate(p):
             d = p[min(i + 1, len(p) - 1)] - p[max(i - 1, 0)]
             line.append(q + Vector((-d.y, d.x, 0)).normalized() * s * r * 0.86)
-        out.append(geo.tube("cord", line, r, m[mat], 6, 5))
+        out.append(line)
     return out
 
 
 def cables(m, pc, at_tv):
     m = metals(m)
     q = []
-    # AV lead: round plug in the RGB/AV socket, yellow and white phono plugs lie free beside the set
-    x, y, z = pc[0] + RGB, pc[1] + PANEL + 1.2, pc[2] + ROW
-    q += commodore.din_plug(m, x, y, z)
-    fork = (252.0, 60.0, 2.4)
-    q.append(geo.tube("avlead", [(x, y + 33, z), (x + 3, y + 44, z - 7), (x + 26, y + 52, 6), (x + 60, y + 46, 2.8), (x + 92, y + 40, 2.6), fork], 2.4, m["lead"], 8, 6))
-    q.append(geo.box("fork", (7, 13, 4.4), (fork[0] + 0.6, fork[1] + 1, 0.2), m["lead"], 1.6, 2))
-    for col, (px, py, rz) in (("yellow", (236, 196, 14)), ("cream", (272, 182, -20))):
+    # AV lead in the eight-pin socket: flat twin cord all the way, its two halves part before the phono plugs
+    x, y, z = pc[0] + RGB, pc[1] + SEAT + 1.0, pc[2] + ROW
+    q += av_plug(m, x, y, z)
+    split = (250.0, 62.0, 1.9)
+    right, left = pair([(x, y + 44, z), (x + 3, y + 54, z - 5), (x + 24, y + 62, 3.2), (x + 58, y + 58, 1.9), (x + 92, y + 58, 1.9), split], 1.75)
+    for col, (px, py, rz), line in (("yellow", (236, 196, 14), left), ("white", (272, 182, -20), right)):
         a = math.radians(rz)
         q += turn(phono(m, col), (px, py, 5.7), rz + 180)
         ex, ey = px + PHONO_END * math.sin(a), py - PHONO_END * math.cos(a)
-        q.append(geo.tube("tail", [(fork[0] + (3 if col == "cream" else -2), fork[1] + 6, 2.2), (fork[0] + (13 if col == "cream" else -7), fork[1] + 32, 1.8), (ex + 14 * math.sin(a), ey - 14 * math.cos(a), 2.6), (ex, ey, 5.5), (ex - 4 * math.sin(a), ey + 4 * math.cos(a), 5.7)], 1.6, m["lead"], 7, 6))
+        t = 5 if col == "white" else -3
+        end = [(split[0] + t, split[1] + 30, 1.8), (ex + 14 * math.sin(a), ey - 14 * math.cos(a), 2.4), (ex, ey, 5.5), (ex - 4 * math.sin(a), ey + 4 * math.cos(a), 5.7)]
+        q.append(geo.tube("avlead", [*line, *end], 1.75, m["lead"], 6, 5))
     # power: captive two-core cord, over the rear edge of the desk
-    x, y, z = pc[0] + case.CORD[0], pc[1] + 224, pc[2] + case.CORD[1]
-    q += twin(m, [(x, y, z), (x - 3, y + 12, z - 5), (x - 26, y + 25, 3.2), (x - 72, y + 30, 1.9), (-222, 40, 1.9), (-232, 120, 1.9), (-226, 250, 1.9), (-214, 372, 1.9)], "lead")
+    x, y, z = pc[0] + case.CORD[0], pc[1] + 232, pc[2] + case.CORD[1]
+    q += [geo.tube("cord", line, 1.7, m["cord"], 6, 4) for line in pair([(x, y, z), (x - 3, y + 12, z - 4), (x - 22, y + 30, 2.4), (x - 62, y + 40, 1.9), (-222, 60, 1.9), (-232, 130, 1.9), (-226, 250, 1.9), (-214, 372, 1.9)])]
     q += turn(tv.mains(m, [(tv.CORD[0] + 3, tv.CORD[1] + 26, 10), (tv.CORD[0] + 14, tv.CORD[1] + 60, 3.4), (tv.CORD[0] + 12, 372 - at_tv[1], 3.4)]), at_tv)
     return q
