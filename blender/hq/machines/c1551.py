@@ -144,26 +144,26 @@ def rear(m, arts, hull):
 
 
 # the plug's own frame: x across, y = 0 where nose and body meet and + away from the computer, z = 0 at its underside
-PW, PL, PH, NW, NL, NH = 66.0, 90.0, 27.0, 59.0, 34.0, 21.5
-CARD = 12.6  # height of the card edge's middle
+PW, PL, PH, NW, NL, NH = 66.0, 90.0, 28.0, 59.0, 34.0, 19.0
+CARD = 10.0  # height of the card edge's middle
 
 
 def plug(m, arts):
     k, p = m["paddle"], []
 
     def top(y):  # flat over the emblem, then falling towards the nose
-        return PH if y > 46 else PH - (46 - y) * 2.0 / 46
+        return PH if y > 46 else PH - (46 - y) * 5.0 / 46
 
     def sec(i, y, z1):
         return [Vector((x, y, z)) for x, z in geo.rrect(PW - 2 * i, z1 - 2 * i, 2.4, 3, 0, z1 / 2)]
 
     body = geo.loft("body", [sec(0.8, 0, top(0)), sec(0, 0.8, top(0)), sec(0, 46, PH), sec(0, PL - 0.8, PH), sec(0.8, PL, PH)], k)
-    geo.cut(body, [geo.prism("t", geo.rrect(59.6, 21.4, 1.2, 2, 0, 13.6), "y", PL - 11, PL + 5, None)], m["dark"])
+    geo.cut(body, [geo.prism("t", geo.rrect(61.0, 23.2, 1.2, 2, 0, PH / 2), "y", PL - 16, PL + 5, None)], m["dark"])
     geo.shade(body, math.radians(24))
     p.append(body)
-    p.append(geo.box("seam", (PW + 0.1, PL - 2, 0.35), (0, PL / 2, 9.5), m["seam"], 0))
-    p.append(geo.box("pad", (43, 40, 3.4), (3, PL - 22, -3.2), k, 0.4, 1))
-    p.append(wide(flat(m), arts, "embplug", 17.6, (-20.0, PL - 14.5, PH + 0.05), (-1, 0, 0), (0, -1, 0)))
+    p.append(geo.box("seam", (PW + 0.1, PL - 2, 0.35), (0, PL / 2, 8.5), m["seam"], 0))
+    p.append(geo.box("pad", (46, 40, 8.9), (0, PL - 22, -8.7), k, 0.4, 1))
+    p.append(wide(flat(m), arts, "embplug", 23.0, (-13.9, PL - 15.8, PH + 0.05), (1, 0, 0), (0, 1, 0)))
     # nose: an open shroud round the card edge, three windows with the shield's springs
     z0 = (top(0) - NH) / 2
     nose = geo.prism("nose", geo.rrect(NW, NH, 1.4, 3, 0, z0 + NH / 2), "y", -NL, 1, k)
@@ -172,10 +172,10 @@ def plug(m, arts):
         geo.cut(nose, [geo.box("t", (10.4, 8.2, 6), (i * 13.6, -13.0, z0 + NH - 1.3), None, 0)], m["black"])
         p.append(wide(flat(m), arts, "springs", 10.3, (i * 13.6, -13.0, z0 + NH - 0.6), (-1, 0, 0), (0, -1, 0)))
     p.append(nose)
-    p.append(geo.box("card", (49, 26, 1.6), (0, -NL + 22, CARD - 0.8), m["pcb"], 0))
+    p.append(geo.box("card", (49, 26, 1.6), (0, -NL + 16, CARD - 0.8), m["pcb"], 0))
     # socket at the rear, under the upper wall
-    p.append(geo.box("sock", (54, 4, 9.6), (0, PL - 6, 13.6), m["black"], 0.3, 1))
-    p.append(wide(flat(m), arts, "edge50", 48.4, (0, PL - 3.95, 18.4), (-1, 0, 0)))
+    p.append(geo.box("sock", (56, 6, 10.4), (0, PL - 14, CARD - 5.2), m["black"], 0.3, 1))
+    p.append(wide(flat(m), arts, "edge50", 48.4, (0, PL - 10.95, CARD), (-1, 0, 0)))
     # lobe along one side that takes the lead
     side = [(-PW / 2 + 1, 12), (-PW / 2 - 9.6, 48), (-PW / 2 - 9.6, PL - 2), (-PW / 2 + 1, PL - 2)]
     p.append(geo.prism("lobe", side, "z", 3.5, 18.5, k, 1.2, 2))

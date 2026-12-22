@@ -132,17 +132,19 @@ def rear(m, arts, ob):
     out.append(geo.move(name(m, arts, "USER PORT", 31.4, 22.6), (0, 0.5, 0)))
     out += user_edge(m)
     # memory expansion
-    cut(slot(-71, -9.2, 7.2, 25.2, -14), bed(-71, -9.2, 3.4, 6.7, 0.5))
+    cut(slot(-71, -9.2, 7.0, 26.4, -14), bed(-71, -9.2, 3.4, 6.7, 0.5))
     out.append(name(m, arts, "MEMORY EXPANSION", -40, 5.0))
-    y = -12.6
-    out.append(geo.box("fill_socket", (54, 9, 9.6), (-37.2, y - 4.6, 11.2), m["black"], 0.3, 1))
-    edge = wide(flat(m), arts, "edge50", 48.4, (-37.2, y - 0.04, 16), BACK)
+    y = -23.0  # deep enough for the nose of the 1551's plug
+    out.append(geo.box("fill_socket", (52, 9, 9.6), (-40, y - 4.6, 10.4), m["black"], 0.3, 1))
+    edge = wide(flat(m), arts, "edge50", 48.4, (-40, y - 0.04, 15.2), BACK)
     edge.name = "fill_edge50"
     out.append(edge)
-    out.append(geo.box("fill_board2", (60, 14, 1.6), (-40, y - 5, 9.4), m["pcb"], 0))
-    out.append(geo.box("fill_floor2", (61.6, 16, 1), (-40, y + 1.6, 6.0), m["dark"], 0))
+    out.append(geo.box("fill_board2", (60, 14, 1.6), (-40, y - 5, 8.7), m["pcb"], 0))
+    out.append(geo.box("fill_floor2", (61.6, 27, 1), (-40, -15, 5.7), m["dark"], 0))
+    for sx in (-1, 1):  # ends of the metal shield round the socket
+        out.append(geo.box("fill_shield", (0.8, 20, 13), (-40 + sx * 30.4, -14, 10), m["zinc"], 0))
     fix(out)
-    out.append(geo.box("fill_back", (270, 1, 17), (0, 170.5, 3.4), m["black"], 0))
+    out.append(geo.box("fill_back", (270, 1, 17), (0, 157.5, 3.4), m["black"], 0))
     return out
 
 

@@ -377,7 +377,7 @@ def artwork(a, keys, top_size, front_size, fkeys):
     put("badge4", badge4())
     put("badge1551", badge1551())
     put("embdrive", emblem_plate((49, 48, 46), (42, 41, 40), (28, 27, 26)))
-    put("embplug", emblem_plate((46, 45, 43), (57, 56, 54), (28, 27, 26)))
+    put("embplug", emblem_plate((38, 37, 36), (62, 62, 62), (24, 23, 23)))
     put("fusecap", on_black(fusecap()))
     put("b1702", c64.badge1702())
     put("edge50", edge50())
