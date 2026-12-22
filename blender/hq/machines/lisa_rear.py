@@ -170,15 +170,25 @@ def rca(m):
 
 
 def iec(m):
-    """Mains inlet, C14: black shroud with two cut corners beside the earth blade, three blades."""
+    """Mains inlet, C14: rounded black rim; only the well inside has the two cut corners, beside the earth blade."""
     d = m["dark"]
     w, h, k = 24.0, 27.6, 5.0  # stands on end: the earth blade is towards the left
 
-    def body(e):
-        a, b = w / 2 - e, h / 2 - e
-        return [(a, -b), (a, b), (-a + k - e, b), (-a, b - k + e), (-a, -b + k - e), (-a + k - e, -b)]
+    def rim(e, y):
+        return geo.xz(geo.rrect(w - 2 * e, h - 2 * e, 4.6 - e, 3), y)
 
-    ob = geo.loft("inlet", [geo.xz(body(0), -2), geo.xz(body(0), 2.4), geo.xz(body(0.4), 3.0), geo.xz(body(3.4), 3.0), geo.xz(body(3.4), -11)], d)
+    def well(y):
+        """The same number of points as the rim: straight cuts at -x, nearly square corners at +x."""
+        a, b = w / 2 - 3.2, h / 2 - 3.2
+        out = []
+        for p in rim(0, y):
+            sx, sz = math.copysign(1, p.x), math.copysign(1, p.z)
+            t = math.atan2(abs(p.z) - (h / 2 - 4.6), abs(p.x) - (w / 2 - 4.6)) / (math.pi / 2)
+            c = k if sx < 0 else 0.7
+            out.append((sx * (a - c * t), sz * (b - c * (1 - t))))
+        return geo.xz(out, y)
+
+    ob = geo.loft("inlet", [rim(0, -2), rim(0, 2.4), rim(0.5, 3.0), well(3.0), well(-11)], d)
     out = [ob, geo.box("backing", (w - 5, 1, h - 5), (0, -10.6, -h / 2 + 2.5), m["void"], 0)]
     for x, z in ((-3.6, 0.0), (2.8, 7.0), (2.8, -7.0)):
         out.append(geo.box("blade", (4.2, 11, 2.0), (x, -5.8, z - 1.0), m["steel"], 0.35, 1))
