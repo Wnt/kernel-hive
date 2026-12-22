@@ -22,6 +22,7 @@ import math
 import geo
 import keyboard as kb
 import pipeline as pl
+import ultra_ports as ports
 import sun
 from parts import mark
 from ultra_art import FRONT, IOLOW, IOTOP, LEDS, SLOTS, type7_keys
@@ -198,9 +199,13 @@ def front(m, arts, by):
     for a in (220, 268):
         (x0, z1), (x1, z0) = px(a, 264.6), px(a + 29, 281)
         io.append(block("fw", x0 + 2.6, x1 - 3.4, z0 + 2.7, z1 - 2.7, F + 1.2, F + 9, m["door"], 0.3, 1))
+        io.append(block("fwr", x1 - 0.35, x1 - 0.05, z0 + 2, z1 - 2, F + 0.3, F + 5, m["steel"], 0, 1))
     for a in (322, 375.5):
         (x0, z1), (x1, z0) = px(a, 266), px(a + 33, 281)
         io.append(block("usb", x0 + 0.8, x1 - 0.8, z0 + 2.7, z0 + 4.6, F + 1.0, F + 9, m["door"], 0.2, 1))
+        for u in (0.3, 0.62):  # what shows of the contacts
+            q = x0 + (x1 - x0) * u
+            io.append(paint(block("pin", q, q + 1.1, z0 + 0.3, z0 + 0.8, F + 1.6, F + 6, None, 0, 1), m, arts, "copper"))
     for x, c in ((436, "pink"), (467.5, "green")):
         io += jack(m, arts, px(x, 273), F, -1, c, 3.3)
     x, z, w, h = FRONT
@@ -273,6 +278,9 @@ def rect(x0, x1, z0, z1, r=0.6, y0=B - 40, y1=B + 20, n=3):
     return geo.prism("h", geo.rrect(abs(x1 - x0), z1 - z0, r, n, (x0 + x1) / 2, (z0 + z1) / 2), "y", y0, y1, None)
 
 
+PHILLIPS = ((305, 222), (1108, 292), (137, 742), (1110, 745), (57, 548), (57, 2667), (1350, 188))
+
+
 def rear(m, arts, by):
     p = by["case"]
     xo, y = W / 2, B - 2.2  # y: the galvanised panel, a little inside the folded rim
@@ -306,15 +314,20 @@ def rear(m, arts, by):
                     (55, 180, 1.6), (1350, 188, 1.6), (72, 372, 1.6), (57, 548, 1.6), (70, 955, 1.6), (715, 1913, 0),
                     (70, 1778, 1.6), (70, 2525, 1.6), (57, 2667, 1.6), (183, 3030, 1.6), (712, 3030, 1.6),
                     (1240, 3030, 1.6)):  # fmt: skip
-        p += screw(m, *rx(70 + a / 3, 60 + b / 3), y + d)
+        at = rx(70 + a / 3, 60 + b / 3)
+        if (a, b) in PHILLIPS:
+            p += ports.phillips(m, arts, *at, y + d, 3.7 if d == 0 else 3.0)
+        else:
+            p += ports.rivet(m, *at, y + d)
     for a, b in ((1370, 545), (1363, 2668)):  # captive thumbscrews with their lime collar
         x, z = rx(70 + a / 3, 60 + b / 3)
         by["thumbs"].append(paint(geo.cylinder("lime", 5.7, B - 1, B + 5, "y", None, (x, z), 26, 0.7), m, arts, "lime"))
-        by["thumbs"] += screw(m, x, z, B + 5, 3.6)
+        by["thumbs"] += ports.phillips(m, arts, x, z, B + 5, 3.6, 0.9)
     x, z = rx(523.5, 595)
     p.append(block("lock", x - 1.6, x + 1.6, z - 4.5, z + 4.5, B - 1, B - 0.55, m["dark"], 0, 1))
     (x0, z1), (x1, z0) = rx(70 + 563 / 3, 60 + 793 / 3), rx(70 + 917 / 3, 60 + 1072 / 3)
-    p.append(face(m, arts, "label", x1, x0, z0, z1, y + 0.9, BACK))
+    pts = geo.rrect(x0 - x1, z1 - z0, 1.6, 3, (x0 + x1) / 2, (z0 + z1) / 2)
+    p.append(ports.plate(m, arts, "label", pts, y + 0.9))
     x0, z0 = rx(367.5, 0)[0], rx(0, 1053)[1]
     p.append(face(m, arts, "slots", x0 - SLOTS[0], x0 - 0.3, z0, z0 + SLOTS[1], y + 0.15, BACK))
     for b in (912, 1792):  # clips stamped out of the panel
@@ -323,7 +336,16 @@ def rear(m, arts, by):
         p.append(block("clip", x - 2.6, x + 2.6, z - 3.6, z + 3.8, y - 1, y + 0.7, m["galv"], 0.3, 1))
 
 
+def psx(x, y):
+    """Pixel of the enlarged power-supply close-up -> x, z."""
+    return rx(110 + (x - 864) * 0.382, 125 + (y - 1277) * 0.382)
+
+
 def power(m, arts, p, psu, y):
+    (u, v), z = psx(1027, 1461), rx(0, 60 + 541 / 3)[1]  # the inlet goes through the mesh: a hole reached by a slit
+    q, edge = ports.chamfer(u, v, 28, 21, 1, 5), rx(70 + 123.4 / 3, 0)[0]
+    psu = [*psu, (edge, z - 0.05), (u, z - 0.05), (u, q[0][1]), q[0], *q[:0:-1], (u + 0.1, q[0][1]), (u + 0.1, z + 0.05),
+           (edge, z + 0.05)]  # fmt: skip
     p.append(mesh_sheet("psub", psu, y - 0.9, m["mesh"], 4.08, True))
     p.append(mesh_sheet("psu", psu, y, m["mesh"], 4.08, True))
     x0, x1 = min(q[0] for q in psu), max(q[0] for q in psu)
@@ -332,7 +354,7 @@ def power(m, arts, p, psu, y):
     for a, b, w, h, c in ((620, 290, 90, 60, "blue"), (1000, 400, 90, 290, "yellow"), (760, 480, 100, 40, "copper"),
                           (470, 370, 60, 60, "copper"), (870, 430, 60, 70, "pink")):  # fmt: skip
         (u, v), k = rx(70 + a / 3, 60 + b / 3), 1 / 7
-        bit = block("coil", u - w * k / 2, u + w * k / 2, v - h * k / 2, v + h * k / 2, B - 24, B - 10, None, 1, 1)
+        bit = block("coil", u - w * k / 2, u + w * k / 2, v - h * k / 2, v + h * k / 2, B - 27, B - 18, None, 1, 1)
         p.append(paint(bit, m, arts, c))
 
     def solid(a0, b0, a1, b1):
@@ -341,60 +363,48 @@ def power(m, arts, p, psu, y):
 
     solid(127, 494, 480, 592)
     solid(192, 300, 440, 496)
+    geo.cut(p[-1], [geo.prism("h", ports.chamfer(*psx(1027, 1461), 28, 21, 1, 5), "y", B - 40, B + 20, None)])
     solid(472, 203, 1040, 228)
-    (u1, v1), (u0, v0) = rx(70 + 198 / 3, 60 + 320 / 3), rx(70 + 416 / 3, 60 + 490 / 3)
-    p.append(block("iec", u0, u1, v0, v1, y - 1, y + 3, m["black"], 0.8, 2))
-    c, w, h = ((u0 + u1) / 2, (v0 + v1) / 2), 23.5, 17.0
-    pts = [(c[0] - w / 2, c[1] + h / 2), (c[0] - w / 2, c[1] - h / 2 + 5), (c[0] - w / 2 + 5, c[1] - h / 2),
-           (c[0] + w / 2 - 5, c[1] - h / 2), (c[0] + w / 2, c[1] - h / 2 + 5), (c[0] + w / 2, c[1] + h / 2)]  # fmt: skip
-    p.append(geo.prism("iecin", pts, "y", y + 2, y + 3.3, m["dark"]))
-    for dx, dz in ((-7, 2), (7, 2), (0, -3)):
-        p.append(block("pin", c[0] + dx - 1, c[0] + dx + 1, c[1] + dz - 3, c[1] + dz + 3, y + 2, y + 3.7, m["steel"], 0.3, 1))
-    (u1, v1), (u0, v0) = rx(70 + 428 / 3, 60 + 413 / 3), rx(70 + 577 / 3, 60 + 520 / 3)
-    p.append(block("sw", u0, u1, v0, v1, y - 1, y + 2, m["black"], 0.7, 2))
-    rock = block("rock", u0 + 3, u1 - 3, v0 + 2.6, v1 - 2.6, y, y + 4.2, m["black"], 0.8, 2)
-    p.append(geo.move(rock, rot=(0, 0, 9), about=((u0 + u1) / 2, y + 2, 0)))
-    u, v = (u0 + u1) / 2, (v0 + v1) / 2
-    p.append(block("one", u + 4.2, u + 4.8, v - 1.8, v + 1.8, y + 4, y + 4.75, m["io"], 0, 1))
-    o = [geo.xz([(u - 4.4 + q * math.cos(t), v + q * math.sin(t)) for t in turn(16)], y + 3.9) for q in (1.8, 1.3)]
-    p.append(geo.loft("nil", o, m["io"], False, False))
+    p += ports.inlet(m, *psx(1027, 1461), y)
+    p += ports.mains_switch(m, arts, *psx(1196, 1515), y)
+    for q in (1080, 1115, 1150):  # hooks above the mesh, and the comb at its side
+        x, z = psx(q, 1306)
+        p.append(block("hook", x - 1.6, x + 1.6, z - 2.4, z + 2.4, y - 0.2, y + 0.1, m["dark"], 0, 1))
+        p.append(block("hook", x - 1.0, x + 1.2, z - 2.6, z + 1.0, y - 0.2, y + 0.8, m["steel"], 0.3, 1))
+    for q in (1446, 1493, 1541, 1591, 1640, 1690):
+        x, z = psx(1706, q)
+        p.append(block("comb", x - 3.6, x + 3.4, z + 1.6, z + 2.3, y - 0.2, y + 0.1, m["dark"], 0, 1))
+        p.append(geo.tube("comb", [(x + 3.2, y, z + 1.3), (x - 3.4, y, z + 1.3)], 0.5, m["steel"], 5, 1))
 
 
 def backplate(m, arts, by, io):
     p, case = by["ports"], by["case"]
     x1, x0, z0, z1 = io
     y = B - 9  # floor of the recess
-    by["fake"].append(block("iow", x0, x1, z0, z1, y - 4, y - 1, m["dark"], 0, 1))
-    case.append(block("iop", x0 + 4.2, x1 - 4, z0 + 1.6, z1 - 2, y - 2, y, m["io"], 0.4, 1))
+    by["fake"].append(block("iow", x0, x1, z0, z1, y - 9, y - 7, m["dark"], 0, 1))
+
+    def at(x, y):  # pixel of the socket close-up
+        return rx(105 + x * 0.1302, 470 + y * 0.1302)
+
+    jacks = [(at(a, 855), c) for a, c in ((238, "green"), (462, "blue"), (688, "pink"))]
+    usbs = [(at(a, b), b > 1500) for a, b in ((196, 1220), (350, 1220), (196, 1628), (344, 1628))]
+    net, vga = at(556, 1220), at(234, 396)
+    iop = block("iop", x0 + 4.2, x1 - 4, z0 + 1.6, z1 - 2, y - 2, y, m["io"], 0.4, 1)
+    holes = [rect(u - 2.8, u + 2.8, v - 6.6, v + 6.6, 0.1, n=1) for (u, v), _ in usbs]
+    holes += [geo.cylinder("h", 2.4, y - 9, y + 9, "y", None, q, 10) for q, _ in jacks]
+    geo.cut(iop, [*holes, rect(net[0] - 6.3, net[0] + 6.3, net[1] - 7, net[1] + 7, 0.1, n=1)])
+    case.append(iop)
     for a, b in ((x0 - 1, x0 + 1.2), (x1 - 1, x1 + 1)):
         case.append(block("iol", a, b, z0, z1, y - 2, B - 2.4, m["galv"], 0, 1))
-    case.append(mark(m, arts, "ioname", 21, (rx(70 + 277 / 3, 0)[0], y + 0.15, rx(0, 60 + 1005 / 3)[1]), BACK))
+    case.append(mark(m, arts, "ioname", 20.6, (rx(70 + 277 / 3, 0)[0], y + 0.15, rx(0, 60 + 1005 / 3)[1]), BACK))
     for key, (cx, zb, _, h) in (("iotop", IOTOP), ("iolow", IOLOW)):
         case.append(mark(m, arts, key, h, (cx, y + 0.15, zb + h / 2), BACK))
-    # upright VGA socket
-    x, z = rx(70 + 196 / 3, 60 + 1385 / 3)
-    p.append(block("vgab", x - 5, x + 5, z - 17, z + 17, y - 1, y + 0.6, m["dark"], 4, 3))
-    p.append(block("vga", x - 4.6, x + 4.6, z - 9.6, z + 9.6, y, y + 5.4, m["steel"], 1.6, 2))
-    p.append(paint(block("vgaf", x - 3.6, x + 3.6, z - 8.4, z + 8.4, y + 1, y + 5.8, None, 1.2, 2), m, arts, "vga"))
-    pins = [(x - 2.1 + 2.1 * c, z - 5.4 + 2.5 * r + 0.6 * c) for c in range(3) for r in range(5)]
-    p += [block("pn", u - 0.4, u + 0.4, v - 0.4, v + 0.4, y + 5, y + 5.95, m["dark"], 0, 1) for u, v in pins]
-    for s in (-1, 1):
-        p += screw(m, x, z + s * 12.7, y + 2.6, 2.5)
-    for a, c in ((197, "green"), (287, "blue"), (371, "pink")):
-        p += jack(m, arts, rx(70 + a / 3, 560 + 63 / 3), y, 1, c)
-
-    def usb(a, b, tongue):
-        x, z = rx(70 + a / 3, 560 + b / 3)
-        p.append(block("usb", x - 3.3, x + 3.3, z - 7, z + 7, y - 1, y + 3, m["steel"], 0.4, 1))
-        p.append(block("usbh", x - 2.7, x + 2.7, z - 6.4, z + 6.4, y, y + 3.15, m["dark"], 0, 1))
-        p.append(block("usbt", x + 0.2, x + 2.1, z - 5.6, z + 5.6, y, y + 3.3, m[tongue], 0, 1))
-
-    for a, b in ((186, 205), (245, 205), (183, 365), (239, 365)):
-        usb(a, b, "io" if b > 300 else "black")
-    x, z = rx(70 + 318 / 3, 560 + 205 / 3)
-    p.append(block("rj", x - 6.4, x + 6.4, z - 7.2, z + 7.2, y - 1, y + 3, m["steel"], 0.4, 1))
-    p.append(block("rjh", x - 5, x + 5, z - 5.6, z + 5.6, y, y + 3.15, m["dark"], 0, 1))
-    p += [block("rjc", x + 1.2, x + 4.4, z - 4 + i, z - 3.6 + i, y, y + 3.25, m["steel"], 0, 1) for i in range(8)]
+    p += ports.vga(m, arts, *vga, y)
+    for q, c in jacks:
+        p += jack(m, arts, q, y, 1, c)
+    for q, white in usbs:
+        p += ports.usb(m, arts, *q, y, white)
+    p += ports.rj45(m, arts, *net, y)
 
 
 def cards(m, arts, by, slots):
@@ -417,54 +427,49 @@ def cards(m, arts, by, slots):
             u2 = rx(70 + 480 / 3, 0)[0]
             for z in (zt - 1.6, zb + 2.2):
                 p.append(geo.tube("rib", [(u2, y + 0.6, z), (u1, y + 0.6, z)], 0.75, m["steel"], 6, 1))
-    z = rx(0, 560 + 552 / 3)[1]
     y += 1.2
-    for a in (350, 636):  # the graphics card: two DVI and an S-video socket
-        x = rx(70 + a / 3, 0)[0]
-        card.append(block("dvi", x - 13, x + 13, z - 4.6, z + 4.6, y - 1, y + 4.6, m["steel"], 1.4, 2))
-        card.append(paint(block("dvif", x - 11.6, x + 11.6, z - 3.4, z + 3.4, y, y + 5, None, 1, 2), m, arts, "cream"))
-        for r in range(3):
-            for c in range(8):
-                u, v = x + 3.6 - 1.9 * c, z - 2 + 2 * r
-                card.append(block("dp", u - 0.45, u + 0.45, v - 0.45, v + 0.45, y + 4.4, y + 5.12, m["dark"], 0, 1))
-        card.append(block("dp", x + 6, x + 10, z - 0.3, z + 0.3, y + 4.4, y + 5.12, m["dark"], 0, 1))
-        card.append(block("dp", x + 7.7, x + 8.3, z - 2, z + 2, y + 4.4, y + 5.12, m["dark"], 0, 1))
-        for s in (-1, 1):
-            card += screw(m, x + s * 16.4, z, y + 1.4, 2.4)
-    x = rx(70 + 826 / 3, 0)[0]
-    card.append(geo.cylinder("svid", 6, y - 1, y + 3, "y", m["steel"], (x, z), 24, 0.4))
-    card.append(geo.cylinder("svin", 4.6, y, y + 3.2, "y", m["dark"], (x, z), 20))
-    card.append(block("svk", x - 1.2, x + 1.2, z + 0.4, z + 2.6, y + 2, y + 3.4, m["black"], 0, 1))
+
+    def at(x, y):  # pixel of the bracket close-up
+        return rx(110 + (x - 864) * 0.2257, 720 + (y - 1046) * 0.2257)
+
+    for a in (1206, 1623):  # the graphics card: two DVI and an S-video socket
+        card.extend(ports.dvi(m, arts, *at(a, 1149), y))
+    card.extend(ports.svideo(m, arts, *at(1908, 1157), y))
+    x, z = at(938, 1163)
+    card.append(geo.cylinder("slotm", 2.2, y - 0.4, y + 0.06, "y", m["steel"], (x, z), 14))
+    card.append(geo.cylinder("slotm", 1.7, y - 0.4, y + 0.1, "y", m["dark"], (x, z), 14))
 
 
 def fan_grid(m, arts, by, fan, y):
     p, fake = by["case"], by["fake"]
     x1, x0, z0, z1 = fan
-    n, cx, cz = 12, (x0 + x1) / 2, (z0 + z1) / 2
-    st = (x1 - x0) / n
-    for i in range(1, n):
-        b = 0.75
-        p.append(block("gv", x0 + i * st - b, x0 + i * st + b, z0, z1, B - 5, y - 0.1, m["galv"], 0, 1))
-        p.append(block("gh", x0, x1, z0 + i * st - b, z0 + i * st + b, B - 5, y, m["galv"], 0, 1))
-    for sx in (-1, 1):  # corners the punch leaves solid
-        for sz in (-1, 1):
-            u, v = cx + sx * (x1 - x0) / 2, cz + sz * (x1 - x0) / 2
-            p.append(block("gc", min(u, u - sx * st), max(u, u - sx * st), min(v, v - sz * st), max(v, v - sz * st),
-                           B - 5, y - 0.02, m["galv"], 0, 1))  # fmt: skip
+    cx, cz, st = (x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 12
+    p.append(ports.fan_grille(m, x0, z0, st, y))
+
+    def at(x, y):  # pixel of the grille close-up
+        return rx(265 + (x - 864) * 0.2083, 415 + y * 0.2083)
+
+    for b in (100, 912):  # the fan bracket's snaps come through four openings
+        (u0, v1), (u1, v0) = at(866, b - 55), at(950, b + 52)
+        p.append(paint(block("snap", u1, u0, v0 + 1, v1, y - 0.5, y + 0.9, None, 0.6, 1), m, arts, "white"))
+        pts = [at(*q) for q in ((1888, b - 30), (1910, b - 57), (1954, b - 57), (1954, b + 55), (1908, b + 55), (1888, b + 24))]
+        p.append(geo.prism("snaph", pts, "y", y - 0.3, y + 0.08, m["dark"]))
+        (u0, v1), (u1, v0) = at(1840, b - 35), at(1893, b + 34)
+        p.append(paint(block("snap", u1, u0, v0, v1, y - 0.5, y + 0.9, None, 0.5, 1), m, arts, "white"))
     fake.append(block("fanw", x0 - 2, x1 + 2, z0 - 2, z1 + 2, B - 30, B - 28, m["dark"], 0, 1))
-    r = 47.0
-    out = geo.rrect(96, 96, 6, 6, cx, cz)
+    r = 46.0
+    out = geo.rrect(92, 92, 5, 6, cx, cz)
     ring = [(cx + r * math.cos(t), cz + r * math.sin(t)) for t in (math.radians(-90 + 360 * (i + 0.5) / 28) for i in range(28))]
     fake.append(paint(geo.loft("frame", [geo.xz(out, B - 9), geo.xz(ring, B - 9), geo.xz(ring, B - 28)], None, False, False),
                    m, arts, "white"))  # fmt: skip
-    fake.append(geo.cylinder("hub", 17, B - 26, B - 11, "y", m["black"], (cx, cz), 28, 1))
-    fake.append(geo.cylinder("hubl", 14.5, B - 12, B - 10.8, "y", m["io"], (cx, cz), 28))
+    fake.append(geo.cylinder("hub", 17, B - 26, B - 11, "y", m["black"], (cx, cz), 24))
+    disc = [(cx + 14.2 * math.cos(t), cz + 14.2 * math.sin(t)) for t in turn(24)]
+    fake.append(ports.plate(m, arts, "fanlbl", disc, B - 10.8))
     for i in range(7):
         a = 2 * math.pi * i / 7
         q = [(16, 0), (46, -7), (46, 13), (16, 9)]
         pts = [(cx + u * math.cos(a) - v * math.sin(a), cz + u * math.sin(a) + v * math.cos(a)) for u, v in q]
-        bl = geo.prism("blade", pts, "y", B - 20, B - 18.6, m["black"])
-        fake.append(bl)
+        fake.append(geo.prism("blade", pts, "y", B - 20, B - 18.6, m["black"]))
 
 
 # --- 24.1-inch LCD X7197A ------------------------------------------------------
@@ -570,7 +575,7 @@ def monitor(m, arts):
     p.append(paint(geo.cylinder("led", 1.3, -0.5, 1, "y", None, (sm(715, 0)[0], z), 10), m, arts, "led"))
     p.append(mark(m, arts, "osd", 12, (0, -0.1, z)))
     # back: logo, mounting plate, rating label, connector block, cable clips
-    p.append(mark(m, arts, "side", 54, (4, 64.3, top - 87), BACK))
+    p.append(mark(m, arts, "side", 60.4, (4, 64.3, top - 86), BACK))
     p.append(block("plate", -111, 111, top - 244, top - 123, 63, 67.5, m["shell"], 0.8))
     for x, d in ((-102, 131), (0, 131), (102, 131), (-102, 234), (102, 234)):
         p += screw(m, x, top - d, 67.5, 3.4)
@@ -722,7 +727,7 @@ def keyboard(m, arts):
     kb.tilt_onto(capo, ang, yc, zc)
     up = (0, math.cos(math.radians(ang)), math.sin(math.radians(ang)))
     y = KY1 - 22.6
-    p = [body, capo, mark(m, arts, "teal", 11.7, (1, KY1 - 9.6, top(KY1 - 9.6) + 0.15), X, up)]
+    p = [body, capo, mark(m, arts, "teal", 13.0, (1, KY1 - 9.6, top(KY1 - 9.6) + 0.15), X, up)]
     p.append(geo.decal("leds", *LEDS, (3, y, top(y) + 0.15), X, up, m["print"], arts["leds"][0]))
     for x in (KPORT, -41):  # hub sockets in the back edge; the mouse uses one
         p.append(geo.box("kusb", (15, 1.6, 7), (x, KY1 - 2.2, 12), m["steel"], 0.4, 1))

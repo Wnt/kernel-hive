@@ -14,6 +14,7 @@ import math
 import geo
 import openable as op
 import pipeline as pl
+import ultra_ports as ports
 import ultra
 import ultra_in_art
 from parts import mark
@@ -297,6 +298,8 @@ def fan(k):
         c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
         out.append(k.wire([(cx + 14 * c, y1 - 3, cz + 14 * s), (cx + 43 * c, y1 - 3, cz + 43 * s)], 1.8, "char", 4, 1))
     out.append(k.metal(geo.cylinder("mot", 17, y1 - 5, y1 - 1, "y", None, (cx, cz), 20), "char"))
+    disc = [(cx + 14.2 * math.cos(t), cz + 14.2 * math.sin(t)) for t in turn(24)]
+    out.append(ports.plate(k.m, {"fanlbl": k.arts["in_fanlbl"]}, "fanlbl", disc, y1 - 0.9, mat="ins"))
     x0 = cx - h
     for a, b in ((-45, -28), (-14, 16), (30, 45)):
         out.append(k.box(x0 - 3.5, x0 - 0.5, y0 + 10, y1 + 5, cz + a, cz + b, "white", 0.5))
@@ -395,40 +398,87 @@ def dimm(k, n):
         for i in range(9):
             y = cy - 57 + i * 14.2
             a, b = sorted((z + s * 0.6, z + s * 1.7))
-            out.append(k.box(cx - 5.5, cx + 5.5, y - 5.6, y + 5.6, a, b, "black"))
+            out.append(k.box(cx - 5.5, cx + 5.5, y - 5.6, y + 5.6, a, b, "char"))
     return out
 
 
 def graphics(k):
-    """nVidia Quadro FX 1400: the card's own bracket and sockets come from the rear panel."""
+    """nVidia Quadro FX 1400: the card's own bracket and sockets come from the rear panel.
+
+    Laid out on a photograph of the card, squared up: u runs from the bracket, v towards the
+    edge connector, h away from the component side, which faces down in a tower.
+    """
     z, y1, y0, x1, x0 = 151.0, 210.5, 9.5, 78.0, -24.0
-    out = [k.box(x0, x1, y0, y1, z - 0.8, z + 0.8, "green")]
+    zf = z - 0.8
+
+    def bit(u, v, w, d, h0, h1, colour, r=0.0, seg=1):
+        return k.box(x0 + v - d / 2, x0 + v + d / 2, y1 - u - w / 2, y1 - u + w / 2, zf - h1, zf - h0, colour, r, seg)
+
+    def tilted(u, v, w, d, h, deg, colour):
+        ob = bit(u, v, w, d, 0, h, colour)
+        return geo.move(ob, rot=(0, 0, deg), about=(x0 + v, y1 - u, 0))
+
+    def can(u, v, r, h, colour, h0=0.0, n=14):
+        return k.metal(geo.cylinder("cap", r, zf - h, zf - h0, "z", None, (x0 + v, y1 - u), n), colour)
+
+    out = [k.box(x0, x1, y0, y1, zf, z + 0.8, "green")]
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-    out.append(k.pic("gpu", cx, cy, z + 0.86, y1 - y0, x1 - x0, (0, -1, 0), (-1, 0, 0)))
-    out.append(k.pic("gpu", cx, cy, z - 0.86, y1 - y0, x1 - x0, (0, 1, 0), (-1, 0, 0)))
-    out.append(k.box(x1, x1 + 6.5, 86, 169, z - 0.7, z + 0.7, "gold"))
-    # cooler under the card: finned black shroud, blower near the bracket
-    out.append(k.box(-2, 66, 82, 171, z - 5, z - 0.9, "black", 0.5))
-    for i in range(17):
-        y = 84 + i * 3
-        out.append(k.box(-2, 66, y, y + 0.9, z - 13.5, z - 5, "black"))
-    out.append(k.box(-2, 66, 136, 171, z - 13.5, z - 5, "char", 1.5, 2))
-    out.append(k.metal(geo.cylinder("fan", 15.5, z - 13.9, z - 13.3, "z", None, (32, 153), 24), "black"))
+    out.append(k.pic("gpu", cx, cy, z + 0.86, y1 - y0, x1 - x0, (0, 1, 0), (-1, 0, 0)))
+    out.append(k.pic("gpuf", cx, cy, zf - 0.06, y1 - y0, x1 - x0, (0, -1, 0), (-1, 0, 0)))
+    for a, b in ((40, 51), (53, 130)):  # edge connector, its hook and the SLI fingers
+        out.append(k.box(x1, x1 + 6.5, y1 - b, y1 - a, z - 0.7, z + 0.7, "gold"))
+    out.append(k.box(x1, x1 + 5, y1 - 145, y1 - 133, z - 0.7, z + 0.7, "gold"))
+    out.append(k.box(x0 - 4, x0 + 3, y1 - 49, y1 - 36, z - 0.85, z + 0.85, "gold"))
+    # cooler: black duct, silver cover with a round opening, fan with nVidia's hub
+    fu, fv, fr = 62, 62, 24.5
+    hole = (x0 + fv, y1 - fu)
+    plate = [(41, 28), (113, 28), (125, 33), (132, 43), (132, 84), (122, 84), (122, 93), (57, 91), (45, 86), (35, 70), (36, 51)]
+    duct = [(34, 32), (44, 24), (116, 24), (130, 36), (130, 97), (46, 97), (31, 84)]
+    for name, pts, h0, h1, colour in (("duct", duct, 1.2, 10.4, "black"), ("cover", plate, 10.4, 11.4, "alu")):
+        ob = geo.prism(name, [(x0 + v, y1 - u) for u, v in pts], "z", zf - h1, zf - h0, k.m["dark"])
+        geo.cut(ob, [geo.cylinder("h", fr, zf - 40, zf - max(h0, 3), "z", None, hole, 36)])
+        out.append(k.metal(ob, colour))
+    out.append(can(fu, fv, 10.8, 10.9, "char", 3, 24))
+    out.append(k.pic("nvhub", *hole, zf - 11.0, 15.2, 15.2, (0, -1, 0), (-1, 0, 0)))
     for i in range(9):
         t = 2 * math.pi * i / 9
-        bl = [(32 + q * math.cos(t + a), 153 + q * math.sin(t + a)) for q, a in ((6, 0), (14.6, 0.24), (14.6, 0.62), (6, 0.5))]
-        out.append(k.metal(geo.prism("bl", bl, "z", z - 14.4, z - 13.8, None), "grey"))
-    out.append(k.metal(geo.cylinder("hb", 6.2, z - 14.8, z - 13.8, "z", None, (32, 153), 16), "char"))
-    for x, y in ((6, 55), (6, 45), (6, 35), (6, 24), (20, 40)):
-        out.append(k.metal(geo.cylinder("cap", 4.6, z - 11, z - 0.8, "z", None, (x, y), 14), "steel"))
-    for x, y, a, b in ((52, 62, 14, 11), (52, 44, 14, 11), (30, 60, 12, 10), (30, 26, 9, 9), (60, 185, 9, 9)):
-        out.append(k.box(x - a / 2, x + a / 2, y - b / 2, y + b / 2, z - 2.2, z - 0.8, "black"))
+        loops = []
+        for q, o in ((10.4, 0.0), (17, 0.14), (23.6, 0.34)):
+            pts = [(q, o, 9.6), (q, o + 0.52, 5.0), (q, o + 0.52, 4.4), (q, o, 9.0)]
+            loops.append([geo.Vector((hole[0] + r * math.cos(t + a), hole[1] + r * math.sin(t + a), zf - h)) for r, a, h in pts])
+        out.append(k.metal(geo.loft("bl", loops, None), "grey"))
+    out.append(k.pic("nvbadge", x0 + 60, y1 - 110, zf - 11.5, 25, 25 * 27 / 24, (0, -1, 0), (-1, 0, 0)))
+    for u, v in ((39, 34), (119, 34), (45, 86), (118, 91)):
+        out.append(can(u, v, 1.7, 12.0, "steel", 11, 10))
+    # memory, chokes, polymer capacitors with their coloured half-moon
+    for u, v, w, d in ((82, 17, 12, 9), (98, 17, 12, 9), (149, 64, 12, 11), (149, 80, 12, 11)):
+        out.append(bit(u, v, w, d, 0, 1.2, "black"))
+    for u, v, deg in ((45, 22, 45), (34, 35, 45), (131, 21, -45), (146, 34, -45)):
+        out.append(tilted(u, v, 12, 9, 1.2, deg, "black"))
+    for u, v in ((184, 42), (186, 58)):
+        out.append(bit(u, v, 13, 12, 0, 4.2, "ribbon", 0.6))
+    for u, v, r, h, c in ((142, 12, 4.8, 9, "teal"), (155, 20, 4.8, 9, "teal"), (166, 29, 4.2, 8, "blue"), (165, 40, 4.6, 9, "purple"),
+                          (153, 51, 4.6, 9, "purple"), (166, 58, 4.8, 9, "purple"), (164, 73, 5, 10, "purple"),
+                          (177, 75, 5, 10, "purple"), (194, 74, 5, 10, "purple"), (169, 9, 4, 5, "purple"),
+                          (186, 28, 4.2, 6, "blue"), (183, 19, 2.8, 5, "purple"), (60, 10, 3.2, 5, "char"),
+                          (37, 90, 3.2, 5, "char")):  # fmt: skip
+        out.append(can(u, v, r, h, "alu"))
+        moon = [(x0 + v + r * 0.96 * math.sin(t), y1 - u + r * 0.96 * math.cos(t)) for t in
+                (math.radians(-70 + 20 * i) for i in range(8))]  # fmt: skip
+        out.append(k.metal(geo.prism("moon", moon, "z", zf - h - 0.08, zf - h, None), c))
+    # bracket end: bridge guide, S-video can, fan plug with its lead
+    out.append(bit(23, 5, 24, 3.4, 0, 4.5, "ivory", 0.4))
+    out.append(bit(10.5, 13.5, 12, 13, 0, 11, "alu", 0.4))
+    out.append(bit(29, 47, 6.5, 11, 0, 5, "white", 0.4))
+    out.append(bit(27, 80, 9, 6, 0, 6, "white", 0.4))
+    for c, o in (("red", 0.0), ("black", 1.5)):
+        pts = [(27, 78, 6), (16, 80 - o, 7), (12, 71, 7), (17, 65 + o, 7), (27, 64, 7), (32, 72 + o, 8), (38, 71 + o, 8)]
+        out.append(k.wire([(x0 + v, y1 - u, zf - h) for u, v, h in pts], 0.6, c, 5, 4))
     zc = rx(0, 560 + 552 / 3)[1]
-    for a in (350, 636):
+    for a in (350, 636):  # DVI bodies behind the bracket
         x = rx(70 + a / 3, 0)[0]
-        out.append(k.box(x - 17, x + 17, 208, B - 8, zc - 5, z - 0.8, "white"))
-    x = rx(70 + 826 / 3, 0)[0]
-    out.append(k.box(x - 7, x + 7, 210, B - 8, zc - 6, z - 0.8, "black"))
+        out.append(k.box(x - 13, x + 13, 199, B - 8, zc - 5, zf, "white", 0.4))
+        out.append(k.box(x - 18, x + 18, 205, B - 8, zc - 4.5, zf, "alu", 0.4))
     return out
 
 
@@ -491,7 +541,7 @@ def backplane(k):
     y0, y1, z0, z1, x = -157, -57, 176, 285, 85.0
     out = [k.box(x, x + 1.6, y0, y1, z0, z1, "green"), k.pic("bkpln", x - 0.08, -107, 230.5, 100, 109)]
     for z in (near(0, 1028)[1], near(0, 1270)[1]):
-        out.append(k.box(x - 6, x, -138, -92, z - 11.5, z - 5.5, "black", 0.4))
+        out.append(k.box(x - 6, x, -138, -92, z - 11.5, z - 5.5, "char", 0.4))
     y, z = -86, 182
     out.append(k.box(x - 9, x, y - 11, y + 11, z - 5, z + 5, "ivory", 0.6))
     for y, c in ((-118.8, "sata"), (-139, "sgreen")):
@@ -499,7 +549,7 @@ def backplane(k):
     for y, z in ((-98, 204), (-96, 186), (-70, 196)):
         out.append(k.metal(geo.cylinder("cap", 3.4, x - 8, x, "x", None, (y, z), 12), "steel"))
     for y, z, a, b in ((-86, 203, 10, 9), (-135, 206, 4, 9), (-146, 206, 8, 8), (-146, 196, 8, 6)):
-        out.append(k.box(x - 2, x, y - a / 2, y + a / 2, z - b / 2, z + b / 2, "black"))
+        out.append(k.box(x - 2, x, y - a / 2, y + a / 2, z - b / 2, z + b / 2, "char"))
     for y in (-61.5, -152.5):
         out += k.screw(x, y, 181, 2.8)
     return out
@@ -682,7 +732,7 @@ def port_bodies(k):
 
 def chipset_sink(k):
     y, z = yz(*uv2(1310, 318))
-    out = [k.box(CX - 5, CX - 2.1, y - 20, y + 20, z - 20, z + 20, "black", 0.4)]
+    out = [k.box(CX - 5, CX - 2.1, y - 20, y + 20, z - 20, z + 20, "char", 0.4)]
     for i in range(12):
         q = y - 19.4 + i * 3.45
         for j in range(4):
@@ -852,7 +902,7 @@ def ultra20_open(a, arts):
     add("psu", [*by["psu"], *psu(k)], "Virtalähde", "Power supply",
         [shift(5, 0, -14, -9), shift(5, -230, 0, 0), shift(5, 0, 150, 215)], "AcBel 400 W, Sunin osanumero 300-1794.")  # fmt: skip
     add("cable_power", cable_power(k), "Virtajohdot", "Power cables", [shift(3, -26, 0, 0)], parent="psu", ao=None)
-    add("card_quadro", [*by["card"], *graphics(k)], "Näytönohjain", "Graphics card", [shift(6, -10, -4, 0), shift(6, -330, 0, -40)],
+    add("card_quadro", [*by["card"], *graphics(k)], "Näytönohjain", "Graphics card", [shift(6, -10, -4, 0), shift(6, -330, 0, -40), hinge(6, (27, 110, 150), (0, 1, 0), 70)],
         "nVidia Quadro FX 1400, PCI Express x16.")  # fmt: skip
     add("fan", fan(k), "Kotelotuuletin", "System fan", [shift(6, 0, -8, 0), shift(6, -220, 0, 0)], "92 mm, puhaltaa ulos takaa.")
     add("heatsink", heatsink(k), "Prosessorin jäähdytin", "CPU heatsink and fan", [shift(7, -350, 0, 0)],

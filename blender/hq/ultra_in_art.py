@@ -7,6 +7,8 @@ Text follows Sun's photo of the open machine; serial numbers are left out.
 import random
 
 import art
+import sun_mark
+import ultra_ports_art as pa
 from ultra_art import brand
 
 try:
@@ -14,7 +16,7 @@ try:
 except ImportError:
     Image = ImageDraw = None
 
-SH = 2160  # height of the atlas, pixels
+SH = 2800  # height of the atlas, pixels
 BU, BV, BPX = 244.0, 305.0, 6  # motherboard, mm, and pixels a millimetre
 COL = {
     "green": (24, 74, 48), "edge": (70, 96, 60), "black": (24, 24, 26), "char": (44, 44, 47), "grey": (120, 121, 124),
@@ -282,6 +284,27 @@ def gpu_back():
     return im
 
 
+def gpu_front():
+    """Component side, bracket at the left; only what a photograph of the card shows for certain."""
+    im = pcb(204, 98, 4, 23, (22, 104, 70), 1.0)
+    d, r = ImageDraw.Draw(im), random.Random(5)
+    for u0, u1, v0, v1, n in ((8, 24, 20, 74, 190), (20, 34, 8, 20, 60), (8, 40, 82, 94, 90), (120, 128, 4, 18, 20),
+                              (150, 200, 82, 97, 60)):  # fmt: skip
+        for _ in range(n):
+            x, y = r.uniform(u0, u1) * 4, r.uniform(v0, v1) * 3.9
+            w, h = r.choice(((6, 3), (3, 6), (8, 4)))
+            d.rectangle((x - w - 1, y - h - 1, x + w + 1, y + h + 1), fill=(188, 190, 180))
+            d.rectangle((x - w + 1, y - h + 1, x + w - 1, y + h - 1), fill=r.choice(((40, 38, 36), (120, 100, 74), (60, 58, 56))))
+    d.rectangle((282, 14, 424, 44), outline=(214, 224, 214), width=2)
+    d.rounded_rectangle((316, 17, 390, 41), 8, fill=(236, 236, 232))
+    for x, t in ((299, "FC"), (407, "CE")):
+        d.text((x, 29), t, font=art.font("Lato:black", 20), fill=(214, 224, 214), anchor="mm")
+    for x, y in ((456, 38), (752, 48)):  # bare pads
+        for i in range(9):
+            d.rectangle((x + i % 3 * 13, y + i // 3 * 13, x + i % 3 * 13 + 11, y + i // 3 * 13 + 11), fill=(204, 204, 188))
+    return im
+
+
 def segments():
     im = Image.new("RGB", (120, 120), (84, 86, 90))
     d = ImageDraw.Draw(im)
@@ -326,7 +349,7 @@ def battery():
 
 def logo_end():
     im = Image.new("RGB", (160, 220), (92, 92, 98))
-    logo = art.sun_logo(110, (70, 70, 76))
+    logo = sun_mark.brand(110, (70, 70, 76), part="diamond")
     im.paste(logo, (25, 55), logo)
     return im
 
@@ -341,7 +364,7 @@ def artwork(a, uv1, uv2):
         out[name] = (side.add(pic.convert("RGB")), pic.width / pic.height)
 
     pics = (
-        ("dimm", dimm().resize((667, 153), Image.LANCZOS)), ("gpu", gpu_back().resize((680, 327), Image.LANCZOS)), ("spud", spud().resize((630, 154), Image.LANCZOS)), ("psu", psu_label().resize((465, 480), Image.LANCZOS)),
+        ("dimm", dimm().resize((667, 153), Image.LANCZOS)), ("gpu", gpu_back().resize((680, 327), Image.LANCZOS)), ("gpuf", gpu_front().resize((680, 327), Image.LANCZOS)), ("spud", spud().resize((630, 154), Image.LANCZOS)), ("psu", psu_label().resize((465, 480), Image.LANCZOS)),
         ("bkpln", pcb(100, 109, 4, 31)), ("warn", warning()), ("io", pcb(140, 62, 4, 41)),
         ("disk", disk_label().resize((400, 280), Image.LANCZOS)), ("lid", opteron_lid().resize((260, 260), Image.LANCZOS)),
         ("pci", pci_top()), ("diskpcb", pcb(101, 60, 4, 51, (30, 64, 40))), ("hub", fan_hub()), ("battery", battery()),
@@ -352,7 +375,8 @@ def artwork(a, uv1, uv2):
         ("ram", chip(220, 90, ("8MB SDRAM", "143MHz"), size=0.18)), ("seg", segments()), ("logo", logo_end()),
         ("ide", pins(20, 2)), ("fdd", pins(17, 2)), ("atx", pins(12, 2, (214, 212, 198), (70, 62, 40))),
         ("eps", pins(4, 2, (214, 212, 198), (70, 62, 40))), ("fanhdr", pins(4, 1, (226, 226, 222), (120, 112, 90))),
-        ("bar", bars(330, 60, 17, upright=True)), ("sun", _on(brand(90, (62, 94, 128)), (178, 180, 182))),
+        ("bar", bars(330, 60, 17, upright=True)), ("nvhub", pa.nv_hub()), ("nvbadge", pa.nv_badge()),
+        ("fanlbl", pa.fan_label()), ("sun", _on(brand(90, (62, 94, 128)), (178, 180, 182))),
     )  # fmt: skip
     for name, pic in sorted(pics, key=lambda q: -q[1].height):
         put(name, pic)

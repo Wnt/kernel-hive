@@ -5,6 +5,8 @@ import math
 import art
 import keyboard as kb
 import sun
+import sun_mark
+import ultra_ports_art as pa
 
 INK, SILVER, TEAL = (62, 63, 68), (214, 216, 218), (62, 94, 128)
 GREY = (80, 82, 88)
@@ -21,21 +23,7 @@ SWATCH = {
 
 
 def brand(px, ink, sub=True):
-    """Diamond, italic 'Sun' and the small 'microsystems' under it."""
-    logo = art.sun_logo(px, ink)
-    f, t = art.font("P052:italic", px * 0.98), max(1, round(px * 0.012))  # the real cut is a little bolder
-    x0, y0, x1, y1 = f.getbbox("Sun", stroke_width=t)
-    word = art.Image.new("RGBA", (x1 - x0, y1 - y0), (*ink, 0))
-    art.ImageDraw.Draw(word).text((-x0, -y0), "Sun", font=f, fill=(*ink, 255), stroke_width=t)
-    word = word.resize((round(px * 1.42), round(px * 0.74)), art.Image.LANCZOS)
-    im = art.Image.new("RGBA", (round(px * 2.62), px), (*ink, 0))
-    im.paste(logo, (0, 0), logo)
-    im.paste(word, (round(px * 1.12), 0 if sub else round(px * 0.12)), word)
-    if sub:
-        t = art.text("microsystems", "Lato:semibold", px * 0.25, ink, 2)
-        t = t.resize((round(px * 1.3), round(px * 0.24)), art.Image.LANCZOS)
-        im.paste(t, (round(px * 1.14), round(px * 0.76)), t)
-    return im
+    return sun_mark.brand(px, ink, sub)
 
 
 def hex_tile(path, w=512, h=296):
@@ -217,13 +205,14 @@ def label():
 def badge():
     im = art.Image.new("RGB", (900, 460), (76, 96, 118))
     d = art.ImageDraw.Draw(im)
-    for i in range(460):
-        q = i / 460
-        d.line((0, i, 900, i), fill=(round(84 - 12 * q), round(105 - 14 * q), round(127 - 15 * q)))
-    dark = brand(268, (44, 57, 72))
-    im.paste(dark, (105, 75), dark)
-    lit = brand(268, (206, 208, 210))
-    im.paste(lit, (100, 70), lit)
+    seed = 7
+    for _ in range(9000):  # metal flakes in the paint
+        seed = (seed * 1103515245 + 12345) % 2147483648
+        x, y, q = seed % 900, seed // 900 % 460, (seed >> 20) % 26 - 13
+        d.rectangle((x, y, x + 4, y + 4), fill=(80 + q, 101 + q, 123 + q))
+    for ink, o in (((40, 52, 67), 5), ((236, 237, 238), -3), ((184, 186, 189), 0)):  # shadow, lit edge, face
+        b = brand(262, ink)
+        im.paste(b, (100 + o, 72 + o), b)
     return im
 
 
@@ -353,23 +342,25 @@ def type7_keys():
 def artwork(a):
     hex_tile(f"{a}/u20_mesh.png")
     vent_tile(f"{a}/u20_vent.png")
-    at, out = art.Atlas(2048, 1024), {}
+    at, out = art.Atlas(2048, 1536), {}
 
     def put(name, pic, atlas=at):
         out[name] = (atlas.add(pic), pic.width / pic.height)
 
-    io = art.Image.new("RGBA", (480, 250), (*GREY, 0))
-    b = brand(170, GREY)
-    io.paste(b, (18, 0), b)
-    art.ImageDraw.Draw(io).text((240, 216), "www.sun.com", font=art.font("Lato:bold", 44), fill=(*GREY, 255), anchor="mm")
+    io = art.Image.new("RGBA", (480, 260), (*GREY, 0))
+    b = brand(162, GREY)
+    io.paste(b, (22, 0), b)
+    art.ImageDraw.Draw(io).text((240, 226), "www.sun.com", font=art.font("Lato:bold", 44), fill=(*GREY, 255), anchor="mm")
     for name, pic in (("side", brand(440, INK)), ("iolow", io_low()), ("iotop", io_top()), ("front", front_icons()),
-                      ("teal", brand(150, TEAL)), ("osd", osd()), ("ioname", io)):  # fmt: skip
+                      ("teal", brand(150, TEAL)), ("osd", osd()), ("ioname", io),
+                      *((n, fn()) for n, fn in pa.CLEAR.items())):  # fmt: skip
         put(name, pic)
     at.im.save(f"{a}/u20_decals.png")
-    pr = art.Atlas(2048, 1024, (200, 200, 200, 255))
+    pr = art.Atlas(2048, 1536, (200, 200, 200, 255))
     for name, pic in (("slots", slot_strip()), ("badge", badge().resize((720, 368), art.Image.LANCZOS)),
                       ("label", label()), ("opteron", opteron()), ("rating", rating()),
-                      ("name", nameplate().resize((720, 93), art.Image.LANCZOS)), ("leds", leds())):  # fmt: skip
+                      ("name", nameplate().resize((720, 93), art.Image.LANCZOS)), ("leds", leds()),
+                      *((n, fn().convert("RGB")) for n, fn in pa.OPAQUE.items())):  # fmt: skip
         put(name, pic, pr)
     for name, c in SWATCH.items():
         put("sw_" + name, art.Image.new("RGB", (16, 16), c), pr)

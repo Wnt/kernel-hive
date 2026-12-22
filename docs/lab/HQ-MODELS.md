@@ -30,8 +30,26 @@ These models are **not wired into the hall**: they are judged in a separate view
 - `machines.py` places the parts on the desk: `<id>_art(a)` returns the artwork rects and
   `<id>(a, arts)` the groups, glass, far silhouette and bake sizes. Copy `b160l`.
 - Add the id to `MACHINES` in `build.py`.
+- Done so far: `ss5`, `b160l`, `indy` (`indy.py`, `sgi*.py`), `mac128k` (`mac.py`, `apple*.py`).
 - Order that works: outer shells and front, `--quick` render, compare with the photo, then
   controls, legends, rear, cables. About 28 materials in five groups fits the 30 draws.
+
+## Leave room for the insides
+
+Some machines will later open their panels and come apart into components, so model every
+new one so that this can be added without starting over. Not yet tried on a finished machine.
+
+- Keep what comes off (lid, front bezel, side covers, drive bezels) in lists of their own,
+  not fused with the chassis by a boolean. A key in `groups` becomes one glTF node, so a
+  removable panel gets its own key, named `panel_<what>`.
+- Give shells a wall thickness and a hollow where the insides go; no solid blocks. The rear
+  panel belongs to the chassis, with its connectors at their real places.
+- Note in the module's docstring how each panel opens (hinge line or slide direction) and
+  which photos show the inside. B160L: Commons 19, 21, 85 and 90.
+- Every group adds draws. Put the insides in a separate file, loaded when the machine opens,
+  and keep the closed near version inside the bar below.
+
+`ss5` and `b160l` predate this: their covers are joined into `system`, and the body is solid.
 
 ## Test renders
 
@@ -48,10 +66,16 @@ Shrink textures for the browser with
 
 ## Output
 
-| File | Use | SPARCstation 5 |
-|---|---|---|
-| `<machine>.near.glb` | the machine in focus | 48 000 triangles, 30 draws, 2.9 MB with WebP textures |
-| `<machine>.far.glb` | everything further away | 462 triangles plus the 800 of the screen, 2 draws |
+| File | Use | SPARCstation 5 | HP Visualize B160L |
+|---|---|---|---|
+| `<machine>.near.glb` | the machine in focus | 47 822 triangles, 33 draws, 2.9 MB with WebP textures | 48 846 triangles, 26 draws, 3.2 MB |
+| `<machine>.far.glb` | everything further away | 462 triangles plus the 800 of the screen, 2 draws | 460 plus 800, 2 draws |
+
+The SPARCstation 5 is three draws over the bar below; merge its small materials when it is next baked.
+
+The Commodore 64 set (`c64.py`, `commodore.py`, `c64_art.py`: computer, 1702, 1541) comes to
+46 000 triangles in 24 draws. Two things there are worth copying: `commodore.swatch()` merges all
+plain-coloured small parts into one material, and `HQ_PYTHON` names the Python that has Pillow.
 
 The `screen` mesh is exactly the picture area, curved like the tube, with 0..1 UVs in
 `TEXCOORD_0`, so a live texture goes straight on it. `tube_edge` is the unlit glass round it.
@@ -88,8 +112,20 @@ Use the Blender kit. 3D Builds is useful for trying a shape, not for the finishe
 - Metal and see-through ink bake to black in the far version; `flat_colour` handles both.
 - See-through prints shade the surface under their own ink and blur the text;
   `_hide_prints` takes them out of the AO bake.
+- Raised or see-through prints used to leave boxes in the far version: `tint_ground` now looks
+  up the paint behind each print, and `fill_misses` spreads neighbouring paint into holes.
+- Speckled plastic carries its speck tile in the material (`speck=`), so the far version keeps
+  the mean colour. Give each colour of plastic its own tile.
+- The artwork stage runs in `python3`; set `HQ_PYTHON=<venv>/bin/python` when Pillow lives in
+  a venv, as on the Mac.
+- A thin "seam" sheet between two shells must not cross the tube or a slot: open it there, or
+  it shows as grey corners behind the glass.
+- Seller photos are taken from 40-60 cm. Something 45 mm further back looks 10 % narrower;
+  compare with a second direction before narrowing the part.
 - `fc-match` silently picks another font when Lato, Nimbus Sans or P052 is missing; look at
   the artwork PNGs in `<outdir>/<machine>-art/` first on a new computer.
+- Clouds on large flat covers, seen from behind at a low angle, came from a too strong roughness
+  mottle (`art.grain`) and from AO sampling noise (`even_out`). Check that view on every machine.
 - `smart_project` can place islands outside the texture; pack them afterwards.
 
 - An open sheet (the monitor's grille) baked from its back side comes out black: check that
@@ -114,8 +150,11 @@ far version 673 and the 2 of the screen. Nine look-and-fix rounds. A full build 
 
 | Machine | Height x width x depth | Source |
 |---|---|---|
-| HP Visualize B160L (`hpuxvue`), modelled as `b160l`, final bake pending | 116 x 445 x 452 mm | openpa.net, B132L/B160L/B180L page |
-| SGI Indy (`irix`, `indyr4400`) | 3 x 16 x 14 in | SGI Indy guide 1994, archive.org; whole inches only |
+| HP Visualize B160L (`hpuxvue`), modelled as `b160l` | 116 x 445 x 452 mm | openpa.net, B132L/B160L/B180L page |
+| Macintosh 128K (`macsys1`), modelled as `mac128k` | 345 x 244 x 277 mm | everymac.com, Mac 128K specification |
+| Macintosh keyboard M0110 | 57 x 337 x 171 mm with its cord socket | Computer History Museum, 102672987 |
+| Macintosh mouse M0100 | 97 x 62 x 37 mm | Museums Victoria, item 1223787 |
+| SGI Indy (`irix`, `indyr4400`), modelled as `indy` | 3 x 16 x 14 in | SGI Indy guide 1994, archive.org; whole inches only |
 | SGI 20-inch monitor | 18.5 x 18.5 x 19.7 in | same guide |
 | SGI 17-inch monitor | 16.1 x 15.7 x 17.7 in | same guide |
 
@@ -123,3 +162,9 @@ B160L photos: Wikimedia Commons has the series `HP-HP9000-B180-Workstation NN.jp
 (CC BY-SA 3.0): the same case with its HP monitor, keyboard and mouse. Best views: 02, 38
 and 44 (desk set), 04 (grille and badge), 75 (case), 74 (rear), 54 and 61 (tower).
 Only the badge text differs from a B160L. More in `~/scene-v2-reference/hp-visualize-b160l/`.
+
+Indy photos on Wikimedia Commons: `SGI Indy CRT Keyboard Mouse.jpg` (desk set, CC BY-SA 3.0),
+`SGI indy front.jpg`, `SGI indy back.jpg`, `Silicon Graphics Indy.jpg`, `IndyCam (1993).jpg`.
+Macintosh photos there: `Apple Museum Prague Macintosh 128K 1984 1.jpg` (desk set, CC0) and
+`Macintosh 128K - Badge direct (3655727515).jpg` (rear badge, CC BY 2.0). Commons answers 429
+to quick downloads; fetch one file at a time.

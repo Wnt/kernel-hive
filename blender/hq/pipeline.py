@@ -13,11 +13,31 @@ GRAIN_MM = 60.0  # one grain tile covers this much plastic
 SPECK_MM = 180.0  # and one tile of granite specks
 
 
+def use_device(sc):
+    """Bake on the graphics chip when there is one. HQ_DEVICE=CPU, GPU or GPU+CPU overrides."""
+    want = os.environ.get("HQ_DEVICE", "GPU")
+    sc.cycles.device = "CPU"
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    for kind in ("METAL", "OPTIX", "CUDA") if want != "CPU" else ():
+        try:
+            prefs.compute_device_type = kind
+        except TypeError:  # not in this build
+            continue
+        prefs.refresh_devices()
+        if any(d.type == kind for d in prefs.devices):
+            for d in prefs.devices:
+                d.use = d.type == kind or (want == "GPU+CPU" and d.type == "CPU")
+            sc.cycles.device = "GPU"
+            break
+    used = [d.name for d in prefs.devices if d.use] if sc.cycles.device == "GPU" else ["CPU"]
+    print("[hq] cycles on", sc.cycles.device, used, flush=True)
+
+
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
-    sc.cycles.device = "CPU"
+    use_device(sc)
     sc.render.threads_mode = "FIXED"
     sc.render.threads = 6
     sc.cycles.use_denoising = False  # this build has no OIDN; leaving it on bakes black
@@ -198,14 +218,41 @@ def _bake_target(ob, img):
 
 
 def soften(img, w, h):
-    """3x3 blur (the bake margin is wider) to take the sampling grain out."""
+    """3x3 blur (the bake margin is wider), then `even_out`, to take the sampling grain out."""
     import numpy as np
 
-    a = np.array(img.pixels[:], dtype="f4").reshape(h, w, 4)
+    a = pixels(img)
     b = sum(np.roll(a, (i, j), (0, 1)) for i in (-1, 0, 1) for j in (-1, 0, 1)) / 9
     b[..., :3] = b[..., :3] ** 0.85
     b[..., 3] = 1
-    img.pixels = b.ravel().tolist()
+    img.pixels.foreach_set(even_out(b).astype("f4").ravel())
+
+
+def pixels(img):
+    """The image as an (h, w, 4) array; foreach_get is far quicker than a Python list."""
+    import numpy as np
+
+    a = np.empty(len(img.pixels), dtype="f4")
+    img.pixels.foreach_get(a)
+    return a.reshape(img.size[1], img.size[0], 4)
+
+
+def even_out(b, r=4, step=0.055):
+    """Average each texel with near neighbours of about its own value: clears the cloudy
+    sampling noise off flat covers and leaves contact shadows sharp."""
+    import numpy as np
+
+    v = b[..., 0]
+    total, count = np.zeros_like(v), np.zeros_like(v)
+    for i in range(-r, r + 1):
+        for j in range(-r, r + 1):
+            n = np.roll(v, (i, j), (0, 1))
+            near = np.abs(n - v) <= step
+            total += np.where(near, n, 0)
+            count += near
+    out = b.copy()
+    out[..., :3] = (total / count)[..., None]
+    return out
 
 
 def bake_ao(ob, path, size=(1024, 1024), samples=40, distance=90.0):
@@ -261,8 +308,10 @@ def attach_ao(ob, img):
         nt.links.new(sep.outputs["Red"], out.inputs["Occlusion"])
 
 
-def export(obs, path):
+def export(obs, path, extras=None):
     root = bpy.data.objects.new("machine", None)
+    for k, v in (extras or {}).items():
+        root[k] = v
     bpy.context.collection.objects.link(root)
     root.scale = (0.001,) * 3
     for o in obs:
@@ -275,6 +324,7 @@ def export(obs, path):
         filepath=path, export_format="GLB", use_selection=True, export_apply=True,
         export_yup=True, export_animations=False, export_skins=False, export_morph=False,
         export_lights=False, export_cameras=False, export_image_format="AUTO",
+        export_extras=True,
     )  # fmt: skip
 
 
@@ -388,11 +438,11 @@ def bake_far(highs, far, art_dir, size=1024):
     sc.render.bake.use_selected_to_active = False
     import numpy as np
 
-    px = {k: fill_misses(np.array(v.pixels[:], dtype="f4").reshape(size, size, 4)) for k, v in maps.items()}
+    px = {k: fill_misses(pixels(v)) for k, v in maps.items()}
     out = px["DIFFUSE"].copy()
     out[..., :3] *= 0.35 + 0.65 * px["AO"][..., :3]
     img = bpy.data.images.new("far_color", size, size)
-    img.pixels = out.ravel().tolist()
+    img.pixels.foreach_set(out.astype("f4").ravel())
     img.filepath_raw, img.file_format = str(Path(art_dir) / "far_color.png"), "PNG"
     img.save()
     p = m.node_tree.nodes["Principled BSDF"]
