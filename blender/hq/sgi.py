@@ -95,7 +95,7 @@ def cover(m, arts, wall=0.0):
     top = geo.hull("lid", [(x, y, seam(x, y) + 0.7) for x, y in lid], [(x, y, H) for x, y in lid], m["blue"], 1.5)
     if wall:
         geo.cut(top, [geo.box("s", (391, D + 20, 60), (0, wall + 10, H - wall - 60), None, 0)], m["bluein"])
-        geo.cut(body, [geo.box("s", (391, D + 20, 60), (0, wall + 10, -10), None, 0)], m["bluein"])
+        geo.cut(body, [geo.box("s", (391, D + 20, H + 20), (0, wall + 10, -10), None, 0)], m["bluein"])
     # louvres: five in the lid, five in the base
     geo.cut(
         top,

@@ -56,10 +56,11 @@ def image(path, data=False):
 
 
 def material(name, color, rough=0.6, metal=0.0, tex=None, grain=None, normal=0.35, blend=False,
-             speck=None):  # fmt: skip
+             speck=None, shine=None):  # fmt: skip
     """PBR material. `tex` samples UV 'art' and multiplies `color`; `grain` is the
     art dir holding grain_n/grain_r, sampled in millimetre-true UV 'grain'.
-    `speck` is a colour tile of SPECK_MM on the same UV: granite-look plastics."""
+    `speck` is a colour tile of SPECK_MM on the same UV: granite-look plastics.
+    `shine` goes with `tex`: green is roughness, blue metalness."""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
@@ -100,6 +101,11 @@ def material(name, color, rough=0.6, metal=0.0, tex=None, grain=None, normal=0.3
         if blend:
             nt.links.new(t.outputs["Alpha"], p.inputs["Alpha"])
             m.blend_method = "BLEND"
+    if shine:
+        sep = node("ShaderNodeSeparateColor")
+        nt.links.new(tex_node(shine, "art", True).outputs["Color"], sep.inputs["Color"])
+        nt.links.new(sep.outputs["Green"], p.inputs["Roughness"])
+        nt.links.new(sep.outputs["Blue"], p.inputs["Metallic"])
     if grain:
         n = node("ShaderNodeNormalMap", uv_map="grain")
         n.inputs["Strength"].default_value = normal

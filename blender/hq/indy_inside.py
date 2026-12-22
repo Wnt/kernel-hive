@@ -1,19 +1,19 @@
 """Inside of the SGI Indy: every part its own object, in the frame of `sgi.system`.
 
-SCALED    plan positions of boards, sockets, chips, supply, brackets and disk from the
-          overhead photos of open Indys at archive.irixnet.org (sgistuff), true scale from the
-          108 mm SIMMs and the 391 mm chassis; sheet-metal front from Commons "SGI indy open.jpg".
-MEASURED  72-pin SIMM 108 x 25.4 mm and 3.5-inch disk 146 x 101.6 x 25.4 mm (their standards).
-          Order of taking apart: chapter 8 of the Indy Owner's Guide (007-9804).
-ESTIMATED every height above the chassis floor, the ribbon's path, solder sides of the boards.
+MEASURED  everything on the boards, both faces (see `indy_layout`); 72-pin SIMM 108 x 25.4 mm
+          and 3.5-inch disk 146 x 101.6 x 25.4 mm (their standards). Order of taking apart:
+          chapter 8 of the Indy Owner's Guide (007-9804).
+SCALED    sheet metal, supply, brackets, heat sinks and cables from overhead and slanted photos
+          at archive.irixnet.org (sgistuff), Commons "SGI indy open.jpg" and video stills.
+ESTIMATED heights above the chassis floor to about 2 mm, the ribbon's path, the lid's inside.
 """
 
 import math
 
 import geo
+from indy_boards import Face, cheap_box, cpu, graphics, loose, mainboard, materials, screw, simm, swatch
 import indy_inside_art
 import indy_layout as lay
-import pipeline as pl
 from openable import Part, move
 import sgi
 import sgi_rear
@@ -23,395 +23,268 @@ FRONT = B - 334.0  # the metal box is shorter than its skin
 SPLIT = -94.6  # power supply | computer
 
 
-def materials(a):
-    m = sgi.materials(a)
-    m["print"] = pl.material("print", "#ffffff", 0.5, tex=f"{a}/indy_boards.png")
-    m["zinc"] = pl.material("zinc", "#c2c7c8", 0.4, 0.62, grain=a, normal=0.15, speck=f"{a}/galv.png")
-    m["alu"] = pl.material("alu", "#a9aaad", 0.45, 0.7)
-    return m
-
-
-# --- mapping onto the atlas --------------------------------------------------
-
-
-def paint(ob, uv):
-    """uv(point) -> atlas position for every corner."""
-    lay_ = ob.data.uv_layers.get("art") or ob.data.uv_layers.new(name="art")
-    for lp in ob.data.loops:
-        lay_.data[lp.index].uv = uv(ob.data.vertices[lp.vertex_index].co)
-    return ob
-
-
-def swatch(ob, rect):
-    return paint(ob, lambda p: ((rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2))
-
-
-class Raiser:
-    """Raises the painted rectangles of one board."""
-
-    def __init__(self, m, arts, board, name):
-        self.m, self.arts, self.b, self.rect = m, arts, board, arts[name]
-        self.out = []
-
-    def uv(self, p):
-        (x, y, _), (w, h), (u0, v0, u1, v1) = self.b.at, self.b.size, self.rect
-        a, c = min(max((p.x - x) / w, 0), 1), min(max((y - p.y) / h, 0), 1)
-        return u0 + a * (u1 - u0), v1 - c * (v1 - v0)
-
-    def at(self, px, py):
-        u, v = self.b.uv(px, py)
-        return self.b.at[0] + u, self.b.at[1] - v
-
-    def plate(self, notch=None):
-        (x, y, z), (w, h), t = self.b.at, self.b.size, self.b.thick
-        pts = [(x, y), (x, y - h), (x + w, y - h), (x + w, y)]
-        if notch:
-            (a, _), (c, d) = self.at(notch[0], self.b.o[1]), self.at(notch[1], notch[2])
-            pts += [(c, y), (c, d), (a, d), (a, y)]
-        ob = geo.prism("pcb", pts, "z", z - t, z, self.m["print"])
-        u0, v0, u1, v1 = self.arts["under"]
-        paint(ob, self.uv)
-        data = ob.data.uv_layers["art"].data
-        for f in ob.data.polygons:
-            if f.normal.z < -0.5:
-                for i in f.loop_indices:
-                    p = ob.data.vertices[ob.data.loops[i].vertex_index].co
-                    data[i].uv = (
-                        u0 + (p.x - x) / max(w, 210) * (u1 - u0),
-                        v0 + (p.y - y + h) / max(h, 214) * (v1 - v0),
-                    )
-        self.out.append(ob)
-
-    def block(self, px, py, w, h, tall, lift=0.0, r=0.0):
-        x, y = self.at(px, py)
-        k = self.b.k
-        ob = geo.box("ic", (w * k, h * k, tall), (x, y, self.b.at[2] + lift), self.m["print"], r, 1)
-        self.out.append(paint(ob, self.uv))
-        return ob
-
-    def parts(self, table):
-        for cx, cy, w, h, tall, kind, _ in table:
-            if tall:
-                lift = 0.5 if kind in ("qfp", "so", "sov") else 0
-                self.block(cx, cy, w, h, tall - lift, lift, 0.4 if w * h > 3000 else 0)
-
-    def caps(self, spots):
-        for x, y in spots:
-            self.block(x, y, 24, 15, 2.6)
-
-    def sockets(self, rows):
-        for x, y, w, d, tall, kind in rows:
-            ob = self.block(x, y, w, d, tall, 0)
-            if kind == "hdr":
-                k = self.b.k
-                cx, cy = self.at(x, y)
-                well = geo.box("s", (w * k - 3, d * k - 3, tall), (cx, cy, self.b.at[2] + 2), None, 0)
-                geo.cut(ob, [well], self.m["print"])
-                paint(ob, self.uv)
-
-    def posts(self, spots, tall):
-        for q in spots:
-            z = self.b.at[2]
-            self.out.append(geo.cylinder("post", 2.7, z, z + tall, "z", self.m["steel"], self.at(*q), 6))
-            self.out.append(geo.cylinder("hole", 1.5, z + tall, z + tall + 0.1, "z", self.m["dark"], self.at(*q), 8))
-
-    def screws(self, spots):
-        for q in spots:
-            z, c = self.b.at[2], self.at(*q)
-            self.out.append(geo.cylinder("screw", 3.6, z, z + 2.2, "z", self.m["steel"], c, 14, 0.7))
-            for s in ((4, 0.9), (0.9, 4)):
-                self.out.append(geo.box("slot", (*s, 0.1), (*c, z + 2.2), self.m["dark"], 0))
-
-
-# --- the boards ----------------------------------------------------------------
-
-
-def cheap_box(size, at, mat):
-    return geo.box("b", size, at, mat, 0)
-
-
-def mainboard(m, arts, rear):
-    r = Raiser(m, arts, lay.MAIN, "main")
-    z = lay.MAIN.at[2]
-    r.plate()
-    r.parts(lay.MAIN_PARTS)
-    r.caps(lay.MAIN_CAPS)
-    r.sockets(lay.MAIN_SOCKETS)
-    r.posts(lay.MAIN_POSTS, 14)
-    r.screws(lay.MAIN_SCREWS)
-    out = r.out
-    y0, y1 = lay.SIMM_Y
-    for px in lay.SIMM_X:
-        x, y = r.at(px, (y0 + y1) / 2)
-        sock = cheap_box((6.6, 118, 9), (x, y, z), m["print"])
-        geo.cut(sock, [geo.box("s", (2.2, 109, 8), (x, y, z + 3), None, 0)], m["print"])
-        out.append(swatch(sock, arts["cream"]))
-        for s in (-1, 1):
-            out.append(swatch(cheap_box((5.4, 3.4, 17), (x, y + s * 56.6, z), m["print"]), arts["cream"]))
-            out.append(cheap_box((3.4, 5, 0.8), (x, y + s * 56.2, z + 17), m["steel"]))
-    # 20-way power inlet
-    x, y = r.at(752, 690)
-    p = geo.box("pwr", (44, 11, 10), (x, y, z), m["print"], 0.5, 1)
-    geo.cut(p, [geo.box("s", (3.4, 3.4, 9), (x + (i - 4.5) * 4.2, y + s * 2.3, z + 3), None, 0) for i in range(10) for s in (-1, 1)],
-            m["print"])  # fmt: skip
-    out.append(swatch(p, arts["white"]))
-    x, y = r.at(1352, 803)
-    out.append(swatch(geo.box("pwr4", (22, 10, 11), (x, y, z), m["print"], 0.6, 1), arts["white"]))
-    # amplifier's tab
-    x, y = r.at(1510, 473)
-    tab = geo.prism("tab", geo.rrect(20, 8, (0.1, 3, 3, 0.1), 3, x, y), "z", z + 2, z + 3.4, m["steel"])
-    geo.cut(
-        tab, [geo.cylinder("s", 1.7, z, z + 6, "z", None, (x + s * 6, y + 0.8), 10) for s in (-1, 0, 1)], m["steel"]
-    )
-    out.append(tab)
-    # connector bodies behind the rear sheet
-    yb = B - 6
-
-    def body(x, w, d, h, mat, z0=0.0, art=None):
-        ob = geo.box("body", (w, d, h), (x, yb - d / 2, z + z0), m[mat], 0.4, 1)
-        out.append(swatch(ob, arts[art]) if art else ob)
-
-    for x, w, h in ((-54, 48, 33), (65.5, 36, 33)):
-        body(x, w, 12, h, "dark")
-        ob = cheap_box((w - 8, 1.2, h - 4), (x, yb - 14, z), m["print"])
-        out.append(swatch(ob, arts["simm_green"]))
-    for x in (-6, -20.3):
-        body(x, 13.6, 15, 28, "steel")
-    for x in (31.8, 11):
-        body(x, 16.2, 19, 17, "steel")
-    for px in (197, 265, 331, 400, 467):
-        body(-(px - 1127) * 0.1845, 11.8, 14, 11, "zinc")
-    body(107, 10.4, 11, 11, "print", 0, "ywire")
-    body(92.2, 14, 13, 13, "black")
-    return out + rear
-
-
-def graphics(m, arts, rear):
-    r = Raiser(m, arts, lay.GFX, "gfx")
-    z = lay.GFX.at[2]
-    r.plate(lay.GFX_NOTCH)
-    r.parts(lay.GFX_PARTS)
-    r.caps(lay.GFX_CAPS)
-    r.sockets([(x, y, w, 24, 11, "gio") for x, y, w in lay.GFX_SOCKETS])
-    r.posts(lay.GFX_POSTS, 13)
-    r.screws(lay.GFX_SCREWS)
-    out = r.out
-    cx, cy, w, _ = lay.GFX_SINK
-    x, y = r.at(cx, cy)
-    s = w * lay.GFX.k
-    out.append(geo.box("sink", (s, s, 2.4), (x, y, z + 3.4), m["black"], 0.3, 1))
-    n = 12
-    for i in range(n):
-        for j in range(n):
-            at = (x + (i - (n - 1) / 2) * s / n, y + (j - (n - 1) / 2) * s / n, z + 5.6)
-            out.append(cheap_box((2.0, 1.3, 9), at, m["black"]))
-    for px, py in ((1465, 612), (1470, 665)):  # plugs down into the main board
-        c = Raiser(m, arts, lay.MAIN, "main").at(px, py)
-        out.append(swatch(cheap_box((68, 5, 11), (*c, z - lay.GFX.thick - 11), m["print"]), arts["chip"]))
-    yb = B - 6
-    out.append(geo.box("vid", (50, 13, 13), (138, yb - 6.5, z - 1), m["dark"], 0.5, 1))
-    out.append(geo.box("din", (14, 13, 13), (174, yb - 6.5, z), m["black"], 0.5, 1))
-    for px in (1262, 1303):
-        c = r.at(px, 120)
-        out.append(swatch(geo.box("x", (11, 12, 7), (*c, z), m["print"], 0.4, 1), arts["white"]))
-    return out + rear
-
-
-def cpu(m, arts):
-    r = Raiser(m, arts, lay.CPU, "cpu")
-    z, k = lay.CPU.at[2], lay.CPU.k
-    r.plate()
-    r.parts(lay.CPU_PARTS)
-    r.caps(lay.CPU_CAPS)
-    r.screws([(676, 777), (943, 779)])
-    out = r.out
-    x0, x1, cols = lay.CPU_SINK_X
-    rows = [(a + (b - a) * (i + 0.5) / n) for a, b, n in lay.CPU_SINK for i in range(n)]
-    y0, y1 = lay.CPU_SINK[0][0], lay.CPU_SINK[-1][1]
-    c = r.at((x0 + x1) / 2, (y0 + y1) / 2)
-    out.append(geo.box("base", ((x1 - x0) * k, (y1 - y0) * k, 5), (*c, z + 4), m["alu"], 0.6, 1))
-    out.append(swatch(cheap_box((44, 44, 4), (*c, z), m["print"]), arts["chip"]))
-    clip = [(765, 793)]
-    for py in rows:
-        for i in range(cols):
-            px = x0 + (x1 - x0) * (i + 0.5) / cols
-            if any(a - 8 < px < b + 8 for a, b in clip) and lay.CPU_SINK[1][0] <= py <= lay.CPU_SINK[1][1]:
-                continue
-            out.append(geo.cylinder("pin", 1.75, z + 8.8, z + 31, "z", m["alu"], r.at(px, py), 8))
-    for q, w, h in (((779, 980), 28, 170), ((779, 908), 190, 14), ((779, 1050), 210, 14)):
-        out.append(geo.box("clip", (w * k, h * k, 1), (*r.at(*q), z + 11), m["steel"], 0.2, 1))
-    for py in (762, 793):
-        a = Raiser(m, arts, lay.MAIN, "main").at(826, py)
-        out.append(swatch(cheap_box((56, 5, 9), (*a, z - lay.CPU.thick - 9), m["print"]), arts["chip"]))
-    # black carrier along the front edge
-    x, y = r.at(802, 1243)
-    out.append(geo.box("rail", (94, 7, 6), (x, y, z - 4), m["black"], 0.8, 1))
-    return out
-
-
-def simm(m, arts, i):
-    """Module i, 1 nearest the power supply."""
-    b = lay.MAIN
-    y0, y1 = lay.SIMM_Y
-    u, v = b.uv(lay.SIMM_X[i - 1], (y0 + y1) / 2)
-    x, y, z = b.at[0] + u, b.at[1] - v, b.at[2] + 4
-    a0, b0, a1, b1 = arts["simm"]
-
-    def uv(p):
-        t = 0.5 + (p.y - y) / 108
-        return a0 + min(max(t, 0), 1) * (a1 - a0), b0 + min(max((p.z - z) / 25.4, 0), 1) * (b1 - b0)
-
-    out = [paint(cheap_box((1.3, 108, 25.4), (x, y, z), m["print"]), uv)]
-    for s in (-1, 1):
-        for k in range(8):
-            c = y - 54 + (40 + k * 126 + 59) / 10
-            out.append(paint(cheap_box((2.6, 11.6, 13.6), (x + s * 1.95, c, z + 7.1), m["print"]), uv))
-    return out
-
-
-# --- metalwork -------------------------------------------------------------------
-
-
-def holes(cx, cz, nx, nz, pitch, rad, y, skip=()):
+def hexes(rows, pitch, rad, make):
+    """Holes in staggered rows. rows = (first, last, height); make(along, height, rad)."""
     out = []
-    for j in range(nz):
-        for i in range(nx + (j % 2)):
-            if (i, j) not in skip:
-                at = (cx + (i - (nx - 1 + j % 2) / 2) * pitch, cz + (j - (nz - 1) / 2) * pitch * 0.86)
-                out.append(geo.cylinder("s", rad, y - 4, y + 4, "y", None, at, 10))
+    for j, (a, b, h) in enumerate(rows):
+        n = int((b - a - (j % 2) * pitch / 2) / pitch + 1e-6)
+        out += [make(a + (j % 2) * pitch / 2 + i * pitch, h, rad) for i in range(n + 1)]
     return out
 
 
-def chassis(m, panel):
-    z = m["zinc"]
+def along_y(x):
+    return lambda y, h, r: geo.cylinder("s", r, x - 4, x + 4, "x", None, (y, h), 6)
+
+
+def along_x(y):
+    return lambda x, h, r: geo.cylinder("s", r, y - 4, y + 4, "y", None, (x, h), 8)
+
+
+SIDE_ROWS = [(FRONT + 34, -6 if j > 1 else 118, 13 + j * 5.4) for j in range(8)]
+SIDE_MORE = [(48, 84, 40 + j * 5.4) for j in range(3)]
+
+
+def chassis(m, arts, panel):
+    z, k = m["zinc"], loose(arts)
     top, x1, w = 66.5, 194.6, 1.0
-    floor = cheap_box((x1 - SPLIT, 333, w), ((x1 + SPLIT) / 2, (B + FRONT) / 2, 3.5), z)
-    out = [floor, *panel]
-    front = cheap_box((x1 - SPLIT, w, top - 3.5), ((x1 + SPLIT) / 2, FRONT + 0.5, 3.5), z)
-    geo.cut(front, holes(4, 36, 6, 5, 8.2, 3.1, FRONT), z)
-    geo.cut(front, holes(-36, 36, 2, 5, 8.2, 3.1, FRONT), z)
-    geo.cut(front, [geo.box("s", (14, 8, 8), (x, FRONT, h), None, 2, 3) for x in (100, 143) for h in (18, 46)], z)
+    mid, cx = (B + FRONT) / 2, (x1 + SPLIT) / 2
+    out = [cheap_box((x1 - SPLIT, 333, w), (cx, mid, 3.5), z), *panel]
+    front = cheap_box((x1 - SPLIT, w, top - 3.5), (cx, FRONT + 0.5, 3.5), z)
+    put = along_x(FRONT)
+    geo.cut(front, hexes([(-8 + (1 if j in (0, 3) else 0) * 3.4, 38, 27 + 6 * j) for j in range(4)], 7.6, 2.9, put), z)
+    geo.cut(front, [put(x, h, 2.9) for x, h in ((-40, 45), (-32, 45), (-40, 39), (-32, 39), (-40, 29))], z)
+    geo.cut(front, [geo.box("s", (13, 8, 8), (100, FRONT, h), None, 0) for h in (18, 46)], z)
+    geo.cut(front, [geo.cylinder("s", 4.6, FRONT - 4, FRONT + 4, "y", None, (142, h), 16) for h in (22, 50)], z)
     out.append(front)
-    for h in (18, 46):  # the release buttons and the arrows pressed beside them
-        out.append(geo.box("btn", (12, 1.4, 6.4), (100, FRONT + 0.4, h + 0.8), z, 0.4, 1))
+    for h in (18, 46):  # the release springs and the arrows pressed beside them
+        out.append(geo.box("btn", (11, 1.2, 6.4), (100.6, FRONT + 1.4, h + 0.8), z, 0.4, 1))
+        out.append(geo.cylinder("btn", 3.6, FRONT + 0.6, FRONT + 1.8, "y", z, (142.8, h + 4), 16, 0.4))
         arrow = [(66, h + 4), (72, h + 7), (72, h + 5), (86, h + 5), (86, h + 3), (72, h + 3), (72, h + 1)]
         out.append(geo.prism("arrow", arrow, "y", FRONT - 0.35, FRONT + 0.5, z))
-    side = cheap_box((w, 333, top - 3.5), (x1 - 0.5, (B + FRONT) / 2, 3.5), z)
-    mesh = []
-    for j in range(8):
-        for i in range(17):
-            y, h = 152 - i * 9.4 - (j % 2) * 4.7, 14 + j * 5.6
-            mesh.append(geo.cylinder("s", 2.7, x1 - 4, x1 + 4, "x", None, (y, h), 6))
-    geo.cut(side, mesh, z)
+    # vented flank with the slit of the floppy drive
+    side = cheap_box((w, 333, top - 3.5), (x1 - 0.5, mid, 3.5), z)
+    fl = F + 63
+    geo.cut(
+        side,
+        [
+            geo.prism(
+                "s",
+                [
+                    (fl - 48, 52),
+                    (fl - 15, 52),
+                    (fl - 15, 48.6),
+                    (fl + 15, 48.6),
+                    (fl + 15, 52),
+                    (fl + 48, 52),
+                    (fl + 48, 56.4),
+                    (fl - 48, 56.4),
+                ],
+                "x",
+                x1 - 4,
+                x1 + 4,
+                None,
+            )
+        ],
+        z,
+    )
+    geo.cut(
+        side,
+        hexes([(22 + (12 if j in (0, 8) else 0), 160, 11.5 + j * 5.3) for j in range(9)], 6.2, 2.5, along_y(x1)),
+        z,
+    )
+    geo.cut(side, [along_y(x1)(fl + 14 + a * 7, 18 + b * 6, 2.8) for a, b in ((0, 0), (1, 0), (2, 0), (3, 0), (0, 2), (1, 2), (2, 2), (1, 3), (2, 3), (4, 4))], z)  # fmt: skip
     out.append(side)
-    wall = cheap_box((w, 326, 56), (SPLIT + 0.8, B - 170, 3.5), z)
-    geo.cut(wall, [geo.box("s", (8, 34, 30), (SPLIT, 14, 32), None, 0)], z)
+    # wall against the power supply, open where the loom comes through
+    wall = cheap_box((w, 326, 58), (SPLIT + 0.8, B - 170, 3.5), z)
+    geo.cut(wall, [geo.box("s", (8, 24, 40), (SPLIT, LOOM_Y, 34), None, 0)], z)
+    geo.cut(
+        wall,
+        hexes(SIDE_ROWS[2:], 6.4, 2.3, along_y(SPLIT + 0.8)) + hexes(SIDE_MORE, 6.4, 2.3, along_y(SPLIT + 0.8)),
+        m["dark"],
+    )
     out.append(wall)
-    # folded rims
-    out.append(cheap_box((x1 - SPLIT, 12, w), ((x1 + SPLIT) / 2, B - 6, top), z))
-    out.append(cheap_box((x1 - SPLIT, 8, w), ((x1 + SPLIT) / 2, FRONT + 4, top), z))
+    # folded rims, with the little lances that catch the cover
+    out.append(cheap_box((x1 - SPLIT, 12, w), (cx, B - 6, top), z))
+    out.append(cheap_box((x1 - SPLIT, 1, 5), (cx, B - 12, top - 4), z))
+    out.append(cheap_box((160, 8, w), (SPLIT + 80, FRONT + 4, top), z))
     out.append(cheap_box((5, 320, w), (x1 - 2.5, B - 170, top), z))
-    for x, y in ((-84, FRONT + 6), (-60, 6), (20, -40)):
-        out.append(geo.cylinder("screw", 3.4, 4.5 if y > FRONT + 9 else top, 7 if y > FRONT + 9 else top + 2.6, "z", m["steel"], (x, y), 14, 0.7))  # fmt: skip
-    for x in (-68, 10):  # pressed slippers that hold the processor board
-        for y in (-92, -140):
-            out.append(geo.cylinder("slip", 5, 4, 6.5, "z", z, (x, y), 14, 0.8))
-    for x, y in ((-170, 145), (170, 145), (-170, -140), (170, -140)):
-        if x > SPLIT:
-            out.append(geo.cylinder("foot", 9, 0.4, 3.5, "z", m["dark"], (x, y), 16, 0.6))
+    out.append(cheap_box((4, 316, w), (SPLIT + 2.6, B - 170, 61.5), z))
+    for x in (-50, 88):
+        out.append(geo.prism("lance", [(x - 3, B - 8), (x + 3, B - 8), (x, B - 5)], "z", top + 1, top + 1.5, z))
+    # inner brackets of the two option slots, lip at the foot
+    for x, wd in ((56, 86), (145, 80)):
+        out.append(cheap_box((wd, 0.9, 14), (x, B - 5.4, top - 14.5), z))
+        out.append(cheap_box((wd, 5, 0.9), (x, B - 7.8, top - 14.5), z))
+        k.at(x - wd / 2 + 6, B - 5.8, top - 7, rx=90)
+        k.tube([(1.9, 0), (1.9, 4), (1.2, 5)], "silver", n=10)
+        k.at()
+    screw(k, SPLIT + 7, FRONT + 6, top + 1, 4)
+    for x, y in ((-60, 6), (20, -40), (-86, -60)):
+        screw(k, x, y, 4.5)
+    # pressed floor: domes the boards and the disk stand on, long ribs
+    for x, y in ((24, -118), (24, -62), (150, -36), (-60, -100), (4, -132), (110, -100)):
+        out.append(geo.cylinder("dome", 7, 4.4, 6.2, "z", z, (x, y), 20, 1.4))
+    for x, y in ((170, 145), (170, -140), (-80, 145), (-80, -140)):
+        out.append(geo.cylinder("foot", 9, 0.4, 3.5, "z", m["dark"], (x, y), 16, 0.6))
+    out.append(k.make("bits", m["print"]))
     return out
+
+
+LOOM_Y = 20.0
 
 
 def psu(m, arts, rear):
     x0, x1, y0, y1, h = -194.4, SPLIT - 0.4, FRONT, B - 5, 67.0
     z, cx, cy = m["zinc"], (x0 + x1) / 2, (y0 + y1) / 2
     box = geo.box("psu", (x1 - x0, y1 - y0, h - 3.5), (cx, cy, 3.5), z, 0.9, 2)
-    geo.cut(box, holes(cx + 2, 28, 7, 4, 9.0, 3.6, y0, ((0, 3), (6, 3))), m["dark"])
-    cross = geo.rrect(9, 40, 1, 2, -138, 86)
-    geo.cut(box, [geo.prism("s", cross, "z", h - 12, h + 2, None)], m["dark"])
-    geo.cut(box, [geo.box("s", (20, 9, 14), (-138, 92, h - 12), None, 0)], m["dark"])
+    put = along_x(y0)
+    geo.cut(
+        box,
+        hexes([(cx - 26 + (4.6 if j in (0, 4) else 0) * 2, cx + 27, 15 + j * 7) for j in range(5)], 8.8, 3.3, put),
+        m["dark"],
+    )
+    # catch of the cover: a long slot, wider at its front end
+    cross = [(-142, 66), (-134, 66), (-134, 78), (-131, 78), (-131, 88), (-134, 88), (-134, 106), (-142, 106), (-142, 88), (-145, 88), (-145, 78), (-142, 78)]  # fmt: skip
+    geo.cut(box, [geo.prism("s", cross, "z", h - 9, h + 2, None)], m["dark"])
+    geo.cut(box, [geo.box("s", (10, 22, 40), (x1, LOOM_Y, 38), None, 0)], m["dark"])
+    geo.cut(box, hexes(SIDE_ROWS, 6.4, 2.5, along_y(x1)) + hexes(SIDE_MORE, 6.4, 2.5, along_y(x1)), m["dark"])
+    geo.cut(box, [geo.box("s", (5, 13, 2.4), (x0, y, h - 4.4), None, 0) for y in (-110, -30, 50, 120)], m["dark"])
+    grille = [
+        geo.box("s", (6.6, 6, 8), (x0 + 12 + i * 8.4, y1 - 12 - j * 7.6, 0), None, 0)
+        for i in range(10)
+        for j in range(8)
+    ]
+    geo.cut(box, grille, m["dark"])
     out = [box, *rear, cheap_box((x1 - x0, 5.2, 0.9), (cx, B - 2.4, h - 0.5), z)]
-    out.append(cheap_box((0.3, y1 - y0 - 4, 0.5), (cx + 24, cy, h - 0.35), m["dark"]))
+    out.append(cheap_box((x1 - x0, 1, 6), (cx, B - 5.6, h - 5.4), z))
+    for y in (FRONT + 60, 60):
+        out.append(geo.prism("bump", geo.rrect(13, 24, 6, 6, cx, y), "z", 2.7, 3.6, m["dark"]))
+    # folded cover: its joint near the inner edge and the edge that laps over the side
+    out.append(cheap_box((0.35, y1 - y0 - 4, 0.25), (x1 - 7, cy, h - 0.12), m["dark"]))
+    out.append(cheap_box((6.4, y1 - y0 - 6, 0.7), (x1 - 3.4, cy, h), z))
     for name, w, d, x, y in (("warning", 54.4, 137.6, -160.5, -74), ("rating", 42, 99, -168, 62)):
         out.append(geo.decal(name, w, d, (x, y, h + 0.12), (1, 0, 0), (0, 1, 0), m["print"], arts[name]))
     # front-panel buttons and light, reached through the plastic
-    for x, zz, mat in ((-172.7, 58, "ivory"), (-121, 60, "ivory"), (-107, 60, "ivory"), (-172, 48, "ivory")):
-        out.append(geo.cylinder("btn", 2.6, y0 - 5, y0, "y", m[mat], (x, zz), 12, 0.6))
-    for x, zz in ((-189, 58), (-189, 12), (-100, 12), (-100, 30)):
+    for x, zz in ((-172.7, 58), (-121, 60), (-107, 60), (-172, 48)):
+        out.append(geo.cylinder("btn", 2.6, y0 - 2.6, y0, "y", m["ivory"], (x, zz), 12, 0.6))
+    for x, zz in ((-189, 58), (-189, 12), (-100, 12), (-100, 30), (-183, 40), (-108, 48)):
         out.append(geo.cylinder("scr", 2.6, y0 - 1.2, y0, "y", m["steel"], (x, zz), 12, 0.4))
-    # loom to the main board
-    b = lay.MAIN
-    u, v = b.uv(752, 690)
-    px, py, pz = b.at[0] + u, b.at[1] - v, b.at[2]
-    out.append(swatch(geo.box("plug", (41, 9, 15), (px, py, pz + 5), m["print"], 0.6, 1), arts["white"]))
-    colours = "rkrkykrkrbwkrkkw"
+    # loom: grommet, shrunk sleeve, then every wire on its own to the main board
+    px, py = lay.MAIN.place(*lay.MAIN_POWER)
+    pz = lay.MAIN.at[2]
+    out.append(geo.box("grommet", (5, 19, 19), (x1 + 0.6, LOOM_Y, 40), m["black"], 2.4, 2))
+    sleeve = [(x1 - 3, LOOM_Y, 49), (x1 + 8, LOOM_Y + 0.6, 50), (x1 + 21, LOOM_Y + 3, 52.5)]
+    out.append(swatch(geo.tube("sleeve", sleeve, 7.2, m["print"], 14, 3), arts["sleeve"]))
+    plug = geo.box("plug", (42.6, 9.2, 15), (px, py, pz + 5), m["print"], 0.6, 1)
+    wells = [
+        geo.box("s", (3.2, 3.4, 5), (px + (i - 4.5) * 4.2, py + s * 2.2, pz + 17), None, 0)
+        for i in range(10)
+        for s in (-1, 1)
+    ]
+    geo.cut(plug, wells, m["print"])
+    out.append(swatch(plug, arts["white"]))
+    colours = "bkgkkrkrkrkrrrrrwowp"
+    V = geo.Vector
     for i, c in enumerate(colours):
-        a, r = i % 4, i // 4
-        end = (px - 17 + 2.2 * i, py + (2.3 if i % 2 else -2.3), pz + 19)
-        s = math.sin(i * 1.9)
-        pts = [(SPLIT - 8, 8 + a * 3.0, 44 + r * 3.1), (SPLIT + 7, 6 + a * 3.2, 45 + r * 3.0),
-               (SPLIT + 24 + i, 7 + a * 2.6 + s * 2, 47 + r * 2.6 - i * 0.3), (end[0] + 9 - i * 0.35, 2 + a * 1.4, 44 - i * 0.5),
-               (end[0] + 1.5, end[1] + 1.5, pz + 27), end]  # fmt: skip
-        out.append(swatch(geo.tube("wire", pts, 1.35, m["print"], 6, 5), arts[c + "wire"]))
+        t, a = i / 19, i * 2.4
+        r = 5.6 * math.sqrt((i + 0.5) / 20)
+        lean, lift = r * math.cos(a), r * math.sin(a)
+        ex, ey = px + (i // 2 - 4.5) * 4.2, py + (2.2 if i % 2 else -2.2)
+        if i < 3:  # two run round the outside, in front of the others
+            t += 0.55
+        pts = [(x1 + 17, LOOM_Y + 2.4 + lean, 51.6 + lift), (x1 + 25, LOOM_Y + 5 + lean * 1.1, 53.6 + lift),
+               (x1 + 33 + 9 * t, LOOM_Y + 8 + 6 * t + lean * 0.8, 55 + lift * 0.9), (x1 + 41 + 21 * t, LOOM_Y + 4 + 7 * t + lean * 0.5, 54 + lift * 0.8),
+               (x1 + 41 + 24 * t, LOOM_Y - 7 + 3 * t, 46.5 + lift * 0.6), (ex + 3 + 4 * t, ey + 3, pz + 28), (ex, ey, pz + 22), (ex, ey, pz + 17)]  # fmt: skip
+        out.append(swatch(geo.tube("wire", [V(p) for p in pts], 1.25, m["print"], 6, 4), arts[c + "wire"]))
     return out
 
 
-def bracket(m, z0, tall, notches):
-    """One of the two stacked drive carriers: a plate with folded, notched rails."""
+def bracket(m, z0, tall):
+    """One of the two stacked drive carriers: a plate, two walls, rims with three windows
+    each, cut across the fold."""
     x0, x1, y0, y1 = 70.0, 191.0, -153.5, -47.5
     z, cx, cy = m["zinc"], (x0 + x1) / 2, (y0 + y1) / 2
     plate = cheap_box((x1 - x0, y1 - y0 - 1, 1), (cx, cy, z0), z)
-    geo.cut(plate, [geo.box("s", (15, 13, 8), (92, cy - 20, z0 - 3), None, 2, 2)], z)
+    cuts = [
+        geo.box("s", (22, 24, 8), (92, cy + 14, z0 - 3), None, 1, 1),
+        geo.box("s", (13, 17, 8), (150, cy - 24, z0 - 3), None, 1, 1),
+    ]
+    cuts += [
+        geo.cylinder("s", 2.2, z0 - 3, z0 + 5, "z", None, (x, y), 10)
+        for x in (84, 126, 172)
+        for y in (cy - 38, cy + 38)
+    ]
+    geo.cut(plate, cuts, z)
     out = [plate]
     for s in (-1, 1):
         y = cy + s * (y1 - y0) / 2
-        wall = cheap_box((x1 - x0, 1, tall), (cx, y - s * 0.5, z0), z)
+        wall = cheap_box((x1 - x0, 1, tall - 0.6), (cx, y - s * 0.5, z0), z)
+        rim = cheap_box((x1 - x0, 18, 1), (cx, y - s * 9, z0 + tall - 1), z)
+        for q in (wall, rim):
+            geo.cut(q, [geo.box("s", (20, 22, 12), (x, y, z0 + tall - 6), None, 2.6, 2) for x in (92, 131, 170)], z)
         geo.cut(
-            wall,
-            [geo.cylinder("s", 2.2, y - 5, y + 5, "y", None, (x, z0 + tall * 0.45), 10) for x in (88, 130, 172)],
-            z,
+            wall, [geo.cylinder("s", 2.2, y - 5, y + 5, "y", None, (x, z0 + tall * 0.4), 10) for x in (88, 130, 172)], z
         )
-        rim = cheap_box((x1 - x0, 15, 1), (cx, y - s * 7.5, z0 + tall - 1), z)
-        if notches:
-            geo.cut(
-                rim,
-                [geo.box("s", (19, 11, 6), (x, y - s * 6.5, z0 + tall - 4), None, 2.4, 2) for x in (90, 130, 168)],
-                z,
-            )
         out += [wall, rim]
+        out.append(cheap_box((x1 - x0, 1, 3), (cx, y - s * 17.6, z0 + tall - 4), z))
+    # tongue and catch at the vented end
+    out.append(cheap_box((10, 26, 1), (x1 + 0.6, cy, z0), z))
+    out.append(geo.box("catch", (9, 11, 2.4), (x1 - 8, cy + 34, z0 + 0.6), z, 0.9, 2))
     return out
+
+
+def brackets(m, arts, z0, tall):
+    k = loose(arts)
+    for x in (84, 126, 172):  # the disk's screws, from below
+        for y in (-138.5, -62.5):
+            k.at(x, y, z0, rx=180)
+            k.tube([(3, 0), (3, 1), (1.9, 1.9)], "silver", n=12)
+    k.at()
+    return [*bracket(m, z0, tall), k.make("bits", m["print"])]
 
 
 def hdd(m, arts):
     x0, x1, y0, y1, z0 = 40.0, 186.0, -151.3, -49.7, 7.2
-    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-    base = geo.box("hda", (146, 101.6, 17), (cx, cy, z0 + 3), m["alu"], 1.6, 2)
-    lid = geo.prism("cap", geo.rrect(134, 97, 9, 4, cx + 4, cy), "z", z0 + 20, z0 + 24.6, m["steel"], 1.2, 2)
-    hub = geo.cylinder("hub", 17, z0 + 24.6, z0 + 25.2, "z", m["steel"], (cx + 26, cy), 32, 0.4)
-    out = [base, lid, hub]
-    for x, y in ((-56, 42), (-56, -42), (66, 42), (66, -42), (5, 44), (5, -44)):
-        out.append(geo.cylinder("scr", 2.4, z0 + 24.6, z0 + 25.4, "z", m["dark"], (cx + x, cy + y), 10))
-    out.append(geo.decal("label", 52, 30, (cx - 22, cy, z0 + 24.75), (0, 1, 0), (-1, 0, 0), m["print"], arts["disk"]))
-    pcb = cheap_box((140, 98, 1.4), (cx, cy, z0 + 1.2), m["print"])
-    out.append(swatch(pcb, arts["simm_green"]))
-    out.append(geo.box("plug", (8, 62, 8), (x0 + 2, cy + 12, z0 + 2), m["black"], 0.4, 1))
-    out.append(swatch(geo.box("plug", (9, 23, 9), (x0 + 2, cy - 34, z0 + 2), m["print"], 0.4, 1), arts["white"]))
-    return out
+    cx, cy, k = (x0 + x1) / 2, (y0 + y1) / 2, loose(arts)
+    base = geo.box("hda", (146, 101.6, 16), (cx, cy, z0 + 3), m["black"], 1.2, 2)
+    for y in (y0, y1):
+        geo.cut(
+            base, [geo.cylinder("s", 1.7, y - 3, y + 3, "y", None, (x, z0 + 7), 10) for x in (56, 100, 158)], m["dark"]
+        )
+        geo.cut(base, [geo.box("s", (30, 3, 5), (x, y, z0 + 12), None, 0) for x in (78, 128)], m["black"])
+    lid = geo.prism("cap", geo.rrect(145, 100.6, 4, 4, cx, cy), "z", z0 + 19.4, z0 + 24.8, m["black"], 0.9, 2)
+    out = [base, lid]
+    out.append(geo.decal("label", 143, 98.6, (cx, cy, z0 + 24.92), (1, 0, 0), (0, 1, 0), m["print"], arts["disk"]))
+    b = lay.Board((140, 98), (cx - 70, cy + 49, z0 + 2.6), 1.4)
+    f = Face(arts, b, "disk_board", True)
+    out.append(f.plate(m, f))
+    f.parts([(40, 30, 20, 20, 2.6, "qfp", 0, 0), (76, 34, 14, 14, 2.4, "qfp", 0, 0), (40, 66, 16, 16, 2.8, "plcc", 0, 0), (72, 70, 18, 7.4, 2.2, "so:v", 0, 0),
+             (104, 26, 14, 20, 2.4, "qfp", 0, 0), (104, 64, 18, 7.4, 2.2, "so:v", 0, 0), (122, 80, 9, 4, 1.6, "so:v", 0, 0), (20, 84, 9, 4, 1.6, "so:v", 0, 0)])  # fmt: skip
+    # connectors at the back: 50 pins and the power inlet
+    k.box(3, 70, 0.8, "chip", x0 + 1, cy + 10, z0 + 4)
+    k.box(3, 70, 0.8, "chip", x0 + 1, cy + 10, z0 + 11)
+    k.box(8, 70, 7, "chip", x0 + 5, cy + 10, z0 + 4.4)
+    for i in range(25):
+        for h in (6.4, 8.9):
+            k.box(6, 0.64, 0.64, "gold", x0 + 0.4, cy + 10 + (i - 12) * 2.54, z0 + h)
+    k.box(11, 23, 10, "white", x0 + 5, cy - 38, z0 + 3.4)
+    for x, y in ((-68, 45), (-68, -45), (68, 45), (68, -45)):
+        screw(k, cx + x, cy + y, z0 + 24.8, 2.4, 0.7)
+    return [*out, f.make(m), k.make("bits", m["print"])]
 
 
 def scsi(m, arts):
     """Ribbon from the main board's header to the disk, its terminator, and the disk's power."""
-    b = lay.MAIN
-    u, v = b.uv(1184, 806)
-    hx, hy, hz = b.at[0] + u, b.at[1] - v, b.at[2]
+    hx, hy = lay.MAIN.place(137.8, 205.8)
+    hz, k = lay.MAIN.at[2], loose(arts)
     cy, w = -88.6, 63.0
     V = geo.Vector
     # centre and direction of the ribbon's width, header first
-    keys = [((hx, hy, hz + 13), (1, 0, 0)), ((hx, hy, hz + 21), (1, 0, 0)), ((hx - 5, hy - 10, hz + 27), (1, -0.05, 0)),
-            ((hx - 22, hy - 22, hz + 26), (0.9, 0.35, -0.25)), ((22, hy - 34, 35), (0.45, 0.8, -0.35)),
-            ((15, -84, 33), (0.05, 1, -0.06)), ((13, cy, 24), (0, 1, 0)), ((18, cy, 16), (0, 1, 0)), ((30, cy, 13.4), (0, 1, 0))]  # fmt: skip
-    pts = [V(k[0]) for k in keys]
-    dirs = [V(k[1]).normalized() for k in keys]
+    keys = [((hx, hy, hz + 13), (1, 0, 0)), ((hx, hy, hz + 20), (1, 0, 0)), ((hx - 3, hy - 6, hz + 25.5), (1, -0.02, 0)), ((hx - 12, hy - 17, hz + 26), (1, 0.18, -0.12)),
+            ((hx - 24, hy - 27, hz + 25), (0.86, 0.45, -0.25)), ((22, hy - 36, 34), (0.45, 0.8, -0.35)),
+            ((15, -82, 33), (0.08, 1, -0.06)), ((11, cy, 25), (0, 1, 0)), ((13.5, cy, 16.6), (0, 1, 0)), ((22, cy, 14), (0, 1, 0)), ((28, cy, 14), (0, 1, 0))]  # fmt: skip
+    pts = [V(q[0]) for q in keys]
+    dirs = [V(q[1]).normalized() for q in keys]
     per, path = 5, []
     for i in range(len(keys) - 1):
         a, p, q, d = pts[max(i - 1, 0)], pts[i], pts[i + 1], pts[min(i + 2, len(pts) - 1)]
@@ -423,7 +296,7 @@ def scsi(m, arts):
     loops = []
     for i, (c, wd) in enumerate(path):
         run = (path[min(i + 1, len(path) - 1)][0] - path[max(i - 1, 0)][0]).normalized()
-        n = run.cross(wd).normalized() * 0.5
+        n = run.cross(wd).normalized() * 0.45
         loops.append([c + wd * w / 2 + n, c - wd * w / 2 + n, c - wd * w / 2 - n, c + wd * w / 2 - n])
     strip = geo.loft("ribbon", loops, m["print"])
     lay_ = strip.data.uv_layers.new(name="art")
@@ -431,18 +304,52 @@ def scsi(m, arts):
         side = lp.vertex_index % 4 in (0, 3)
         lay_.data[lp.index].uv = (u0 if side else u1, v0 + (v1 - v0) * (0.2 + 0.6 * ((lp.vertex_index // 4) % 2)))
     out = [strip]
-    out.append(geo.box("idc", (80, 7, 12), (hx, hy, hz + 3), m["black"], 0.6, 1))
-    out.append(geo.box("idc", (13, 68, 9), (34, cy, 9), m["black"], 0.6, 1))
-    out.append(geo.box("term", (15, 76, 27), (21, cy, 36), m["black"], 2.2, 2))
-    u, v = b.uv(1352, 803)
-    sx, sy = b.at[0] + u, b.at[1] - v
+    # crimped plugs: body, clamp, keyed nose
+    out.append(geo.box("idc", (68, 6, 9), (hx, hy, hz + 3), m["black"], 0.4, 1))
+    out.append(geo.box("idc", (70, 7, 3.4), (hx, hy, hz + 12.4), m["black"], 0.7, 1))
+    out.append(geo.box("idc", (9, 68, 6.4), (32.6, cy, 11.4), m["black"], 0.4, 1))
+    out.append(geo.box("idc", (3.6, 71, 8), (26.4, cy, 10.4), m["black"], 0.7, 1))
+    # active terminator: ivory case on a black connector, on the ribbon's last plug
+    out.append(geo.box("idc", (7, 74, 24), (22.6, cy, 38), m["black"], 0.5, 1))
+    out.append(swatch(geo.box("term", (12, 76, 27), (13, cy, 36), m["print"], 1.4, 2), arts["cream"]))
+    for i in range(25):
+        for q in (-1, 1):
+            k.box(0.1, 1.1, 1.4, "gold", 26.2, cy + (i - 12) * 2.54, 49 + q * 3)
+    sx, sy = lay.MAIN.place(*lay.MAIN_DISK_POWER)
     for i, c in enumerate("rkky"):
         d = (i - 1.5) * 4.4
-        pts = [(sx + d, sy, hz + 13), (sx + d, sy, hz + 24), (sx - 14 + d * 0.5, sy - 12, hz + 30), (58, sy - 22 + d * 0.4, 44),
-               (4 + i, -76, 50 - i * 2), (-1 + i, -108, 34 - i * 2), (12, -122 + d * 0.6, 15), (36, -134.5 + d, 13)]  # fmt: skip
-        out.append(swatch(geo.tube("wire", pts, 1.25, m["print"], 6, 5), arts[c + "wire"]))
-    out.append(swatch(geo.box("plug", (20, 8, 10), (sx, sy, hz + 5), m["print"], 0.6, 1), arts["white"]))
-    out.append(swatch(geo.box("plug", (12, 21, 7), (33, -134.5, 9.6), m["print"], 0.6, 1), arts["white"]))
+        pts = [(sx + d, sy, hz + 15), (sx + d, sy, hz + 24), (sx - 14 + d * 0.5, sy - 10, hz + 30), (64, sy - 13 + d * 0.5, 45), (36, -62 + d * 0.3, 60 - i),
+               (2 + i * 1.4, -74, 52 - i * 2), (-2 + i * 1.4, -108, 33 - i * 2), (8, -122 + d * 0.6, 17), (30, -139.4 + d, 14.6)]  # fmt: skip
+        out.append(swatch(geo.tube("wire", [V(p) for p in pts], 1.2, m["print"], 6, 5), arts[c + "wire"]))
+    out.append(swatch(geo.box("plug", (19.6, 7, 12), (sx, sy, hz + 4), m["print"], 0.6, 1), arts["white"]))
+    y, h = -138.6, 10.6  # four-way plug, two corners cut so that it fits one way only
+    pts = [(y - 10.5, h), (y + 10.5, h), (y + 10.5, h + 6), (y + 8.5, h + 8), (y - 8.5, h + 8), (y - 10.5, h + 6)]
+    plug = geo.prism("plug", pts, "x", 22.5, 39.5, m["print"], 0.4, 1)
+    wells = [
+        geo.cylinder("s", 1.6, x, x + 5, "x", None, (y + (i - 1.5) * 5.08, h + 4), 10)
+        for i in range(4)
+        for x in (20, 37)
+    ]
+    geo.cut(plug, wells, m["print"])
+    out.append(swatch(plug, arts["white"]))
+    out.append(k.make("bits", m["print"]))
+    return out
+
+
+def lid_inside(m):
+    """What the cover hides: ribs round the edge and the sheet-metal shield."""
+    z = sgi.H - 3.0
+    out = [cheap_box((372, 322, 0.5), (0, -4, z - 0.7), m["zinc"])]
+    for s in (-1, 1):
+        for i in range(17):
+            out.append(cheap_box((5.4, 1.5, 9), (s * 192.6, -152 + i * 19, z - 9), m["bluein"]))
+    for i in range(20):
+        out.append(cheap_box((1.5, 4.4, 9), (-180 + i * 19, F + 5.4, z - 9), m["bluein"]))
+        if i < 19:  # spring fingers of the shield
+            out.append(cheap_box((9, 5, 0.6), (-171 + i * 19, 159, z - 2.4), m["zinc"]))
+    for x in (-150, -50, 50, 150):
+        for y in (-130, 120):
+            out.append(geo.cylinder("boss", 3.4, z - 3.4, z - 0.6, "z", m["bluein"], (x, y), 14, 0.5))
     return out
 
 
@@ -459,13 +366,13 @@ INFO = {
     "drive_cage": ("Lower drive bracket", None, [(6, (-6, 0, 0)), (6, (0, 0, 70)), (6, (196, -30, -48))]),
     "card_cpu": ("CPU module", "The MIPS processor sits under the pin heat sink. Two screws hold the module.",
                  [(7, (0, 0, 110)), (7, (-20, -205, 0))]),
-    "ram": ("Memory modules", "Eight 72-pin modules, fitted in groups of four.", [(8, (0, 0, 120))]),
+    "ram": ("Memory modules", "Eight 72-pin modules, fitted in groups of four.", [(8, (0, 0, 120)), (8, (0, 205, 0))]),
     "card_graphics": ("Graphics board", "The Newport board, with its REX3 chip under the black heat sink.",
-                      [(9, (0, -16, 0)), (9, (0, 0, 165)), (9, (60, 36, 0))]),
+                      [(9, (0, -16, 0)), (9, (0, 0, 165)), (9, (225, 215, -75))]),
     "psu": ("Power supply", "Sony's 171 W supply, which also carries the front buttons.",
             [(10, (0, -7, 0)), (10, (0, 0, 80)), (10, (-150, 0, -40))]),
     "mainboard": ("Main board", "Memory controller MC, video chip VINO, audio chip HAL2 and every rear connector but the monitor's.",
-                  [(11, (0, -14, 0)), (11, (0, 0, 60))]),
+                  [(11, (0, -14, 0)), (11, (0, 0, 62)), (11, (0, 219, 0))]),
     "base": ("Metal chassis", None, []),
 }  # fmt: skip
 
@@ -473,18 +380,17 @@ INFO = {
 def parts(a, arts):
     """name -> objects, everything in place."""
     m = materials(a)
-    arts["simm_green"] = arts["green"]
     rear = sgi_rear.rear(m, arts, B, thin=True)
     out = {
-        "panel_lid": sgi.cover(m, arts, 3.0),
-        "base": chassis(m, rear["panel"]),
+        "panel_lid": [*sgi.cover(m, arts, 3.0), *lid_inside(m)],
+        "base": chassis(m, arts, rear["panel"]),
         "psu": psu(m, arts, rear["psu"]),
         "mainboard": mainboard(m, arts, rear["board"]),
         "card_graphics": graphics(m, arts, rear["gfx"]),
         "card_cpu": cpu(m, arts),
         "hdd": hdd(m, arts),
-        "drive_cage": bracket(m, 5.2, 27, True),
-        "drive_cage_top": bracket(m, 35.5, 29, True),
+        "drive_cage": brackets(m, arts, 5.2, 27),
+        "drive_cage_top": brackets(m, arts, 35.5, 29),
         "cable_scsi": scsi(m, arts),
     }
     out["ram"] = [q for i in range(1, 9) for q in simm(m, arts, i)]
