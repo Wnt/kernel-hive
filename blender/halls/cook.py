@@ -89,6 +89,32 @@ def small_pieces(kit, number):
             "faces": faces, "which": np.array(which)}
 
 
+def bare_screen(p, colour, faces):
+    """Flat panels have a pane of glass over the picture, black here: bring the picture before it."""
+    screen = colour[:, 3] > 0.5
+    lit = screen[faces[:, 0]]
+    if not lit.any():
+        return p
+    a, b, c = p[faces[lit][0]]
+    normal = np.cross(b - a, c - a)
+    normal *= np.sign(normal[2]) / np.linalg.norm(normal)
+    middle = p[screen].mean(0)
+    a, b, c = (p[faces[~lit][:, i]] for i in range(3))
+    across = np.cross(b - a, c - a)
+    slope = across @ normal
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ahead = ((a - middle) * across).sum(1) / slope
+    hit = middle + np.nan_to_num(ahead)[:, None] * normal
+    inside = np.abs(slope) > 1e-9
+    for u, v in ((a, b), (b, c), (c, a)):
+        inside &= (np.cross(v - u, hit - u) * across).sum(1) >= 0
+    covers = ahead[inside & (ahead > 0) & (ahead < 0.04)]
+    if len(covers):
+        p = p.copy()
+        p[screen] += normal * (covers.max() + 0.002)
+    return p
+
+
 def exhibit_pieces(helper, out, exact, cards):
     index, read = bake.read_exhibits(out)
     raw = (out / "exhibits.bin").read_bytes()
@@ -100,9 +126,15 @@ def exhibit_pieces(helper, out, exact, cards):
             entry = index[station][part]
             p, uv, colour, faces = read(entry)
             length = entry["vertices"] * 16 + entry["triangles"] * 6
+            data = bytearray(raw[entry["offset"]:entry["offset"] + length])
+            if part == "body":
+                p = bare_screen(p, colour, faces)
+                whole = np.frombuffer(data, "<i2", len(p) * 4).reshape(-1, 4).copy()
+                whole[:, :3] = np.round(p * helper.scale)
+                data[:whole.nbytes] = whole.tobytes()
             pieces.append({"order": order, "part": part, "points": p @ frame[:3, :3].T + frame[:3, 3],
                            "uv": np.column_stack([uv[:, 0], 1 - uv[:, 1]]), "colour": colour, "faces": faces,
-                           "raw": raw[entry["offset"]:entry["offset"] + length]})
+                           "raw": bytes(data)})
     return pieces
 
 
@@ -229,7 +261,10 @@ def cook(args, kit, spec, names, big, small, exhibits, exact, helper, log):
         starts = np.cumsum([0] + [len(e["points"]) for e in exhibits])
         faces = np.concatenate([e["faces"] + s for e, s in zip(exhibits, starts)])
         colour = np.concatenate([e["colour"] for e in exhibits])
-        machines = bake.make_object("machines", np.concatenate([e["points"] for e in exhibits]), faces.tolist(),
+        # A card's foot touches the table, where it is pitch dark.
+        points = [e["points"] + (e["points"].mean(0) - e["points"]) * (UNEVEN if e["part"] == "card" else 0)
+                  for e in exhibits]
+        machines = bake.make_object("machines", np.concatenate(points), faces.tolist(),
                                     [lit, screen], (colour[faces[:, 0], 3] > 0.5).astype(int),
                                     np.concatenate([e["uv"] for e in exhibits]))
         machines.data.polygons.foreach_set("use_smooth", np.ones(len(faces), bool))
@@ -257,6 +292,7 @@ def cook(args, kit, spec, names, big, small, exhibits, exact, helper, log):
     log("lightmap baked")
     pixels = bake.denoise(pixels.reshape(args.size, args.size, 4)[..., :3])
     bpy.context.window.scene = scene
+    scene.cycles.samples = args.samples * 4  # nothing smooths these afterwards
     small_light = bake.bake_vertices(small_ob)
     log("furniture baked")
     # Several face corners meet in each vertex and are averaged, so few samples do.
