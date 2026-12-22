@@ -19,7 +19,8 @@ SLOPE = math.degrees(math.atan((REAR - NOSE) / CD))
 RISE = 5.4  # degrees, on the feet
 TOP = (6.0, 5.2)
 KY = CD / 2 - 33.5  # rear edge of the key field
-X0, X1, X2 = -CW / 2 + 12.6, -CW / 2 + 12.6 + 15 * U + 5.8, -CW / 2 + 12.6 + 18 * U + 11.6
+X0 = -CW / 2 + 16.1  # blocks of 14.5, 3 and 4 key units
+X1, X2 = X0 + 14.5 * U + 8.0, X0 + 17.5 * U + 15.2
 SINK = 5.6
 CORD_X, PORT_X = 2.0, 26.0
 
@@ -35,21 +36,21 @@ def layout():
     x = X0
     for s in ("Esc", "!1", "@2", "#3", "$4", "%5", "^6", "&7", "*8", "(9", ")0", "–-", "+="):
         x = add(x, 0, s)
-    add(x, 0, "back", 2)
+    add(x, 0, "back", 1.5)
     x = add(X0, 1, "tab", 1.5)
     for s in (*"QWERTYUIOP", "{[", "}]"):
         x = add(x, 1, s)
     x = add(X0, 2, "Control", 1.75)
     for s in (*"ASDFGHJKL", ":;", "\"'"):
         x = add(x, 2, s)
-    add(x, 2, "enter", 2.25, 1, 5)
+    add(x, 2, "enter", 1.75, 1, 5)
     x = add(X0, 3, "shift", 2.25)
     for s in (*"ZXCVBNM", "<,", ">.", "?/"):
         x = add(x, 3, s)
-    add(x, 3, "shift", 2.75)
+    add(x, 3, "shift", 2.25)
     x = add(X0, 4, "Alternate", 1.5)
     x = add(x, 4, "Command", 1.5)
-    x = add(x, 4, "", 9)
+    x = add(x, 4, "", 8.5)
     x = add(x, 4, "Command", 1.5)
     add(x, 4, "Alternate", 1.5)
     for c, r, s in ((0, 0, "vol+"), (1, 0, "power"), (2, 0, "sun+"), (0, 1, "vol-"), (2, 1, "sun-"), (1, 3, "up"), (0, 4, "left"), (1, 4, "down"), (2, 4, "right")):
@@ -70,7 +71,7 @@ def return_cap(m, k, white):
     import bmesh  # here, because the art step reads layout() outside Blender
     import bpy
 
-    x0, x1, xu, dz = k.x, k.x + k.w, k.x + k.w - 1.5 * U, 12.6
+    x0, x1, xu, dz = k.x, k.x + k.w, k.x + k.w - U, 12.6
     bm = bmesh.new()
     lay = bm.loops.layers.uv.new("art")
     rings = []
@@ -193,7 +194,7 @@ def tipped(x, y, z):
 def far(mat):
     ob = geo.loft("f", [geo.xy(geo.rrect(CW - 2 * i, CD - 2 * i, 6, 1), z) for i, z in ((3, 1), (0, 5), (0, lambda x, y: ztop(y) - 1.4), (1.5, lambda x, y: ztop(y)))], mat)
     obs = [ob]
-    for x0, x1 in ((X0, X0 + 15 * U), (X2, X2 + 4 * U)):
+    for x0, x1 in ((X0, X0 + 14.5 * U), (X2, X2 + 4 * U)):
         obs.append(seat(geo.box("f", (x1 - x0 - 4, 5 * U - 4, 7), ((x0 + x1) / 2, -2.5 * U, -0.6), mat, 1.4, 1)))
     obs.append(seat(geo.box("f", (3 * U - 4, 2 * U - 4, 7), (X1 + 1.5 * U, -4 * U, -0.6), mat, 0)))
     obs += [geo.box("f", (38, 18, 18), (sx * 185, CD / 2 - 15, -13), mat, 0) for sx in (-1, 1)]

@@ -142,6 +142,15 @@ def bevel(ob, r, seg=3, angle=30):
     shade(ob)
 
 
+def open_edges(ob):
+    """How many edges of the mesh do not have a face on both sides."""
+    n = {}
+    for p in ob.data.polygons:
+        for e in p.edge_keys:
+            n[e] = n.get(e, 0) + 1
+    return sum(v == 1 for v in n.values())
+
+
 def cut(ob, cutters, inner=None):
     """Boolean-subtract cutters (consumed). `inner` is the material of the cavity.
     Cutters must not touch each other: call once per cutter when they do."""
@@ -158,10 +167,13 @@ def cut(ob, cutters, inner=None):
         slot = ob.data.materials.find(inner.name)
         for p in tool.data.polygons:
             p.material_index = slot
+    whole = not open_edges(ob) and not open_edges(tool)
     m = ob.modifiers.new("c", "BOOLEAN")
     m.object, m.operation, m.solver = tool, "DIFFERENCE", "EXACT"
     apply_mods(ob)
     bpy.data.objects.remove(tool)
+    if whole and (n := open_edges(ob)) > 20:  # a few are harmless; many: slivers fell out: often cured by making all the slots in one cut
+        print(f"[hq] WARNING: cut() left {n} open edges in '{ob.name}'", flush=True)
     if not ob.data.polygons:  # an open or self-crossing shell can vanish without a word
         raise ValueError(f"cut() left nothing of '{ob.name}': is it, or its cutter, an open or self-crossing shell?")
     shade(ob)

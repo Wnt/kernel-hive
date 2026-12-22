@@ -72,6 +72,8 @@ def material(name, color, rough=0.6, metal=0.0, tex=None, grain=None, normal=0.3
         px = image(speck).pixels[:]
         mean = sum(px[0::4097]) / len(px[0::4097])
     m["flat"] = [c * mean for c in srgb(color)[:3]]
+    if tex and not blend:
+        m["sheet_tex"], m["sheet_flat"] = tex, m["flat"]  # tint_ground reads the sheet, unless the machine sets "flat"
 
     def node(kind, **kw):
         n = nt.nodes.new(kind)
@@ -423,10 +425,33 @@ def export(obs, path, extras=None):
     )  # fmt: skip
 
 
+def _paint_at(ob, face, at, m, sheets):
+    """Colour of an opaque material at a world point of a face: read from its printed sheet or swatches, else its "flat"."""
+    import numpy as np
+    from mathutils.interpolate import poly_3d_calc
+
+    lay = ob.data.uv_layers.get("art")
+    if not m.get("sheet_tex") or not lay or list(m["flat"]) != list(m["sheet_flat"]):
+        return m["flat"]
+    if m["sheet_tex"] not in sheets:
+        sheets[m["sheet_tex"]] = pixels(image(m["sheet_tex"], False))[..., :3]
+    px = sheets[m["sheet_tex"]]
+    w = poly_3d_calc([ob.data.vertices[v].co for v in face.vertices], ob.matrix_world.inverted() @ at)
+    u = sum(k * lay.data[li].uv.x for k, li in zip(w, face.loop_indices, strict=True))
+    v = sum(k * lay.data[li].uv.y for k, li in zip(w, face.loop_indices, strict=True))
+    y, x = int(v * px.shape[0]), int(u * px.shape[1])
+    if not (0 <= y < px.shape[0] and 0 <= x < px.shape[1]):
+        return m["flat"]
+    c = np.median(px[max(0, y - 2) : y + 3, max(0, x - 2) : x + 3].reshape(-1, 3), 0)
+    c = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    return [float(a * b) for a, b in zip(c, m["flat"], strict=True)]
+
+
 def tint_ground(obs, ground):
     """Corner colour "ground" on every print: the paint found just behind it."""
     bpy.context.view_layer.update()
     sc, dg = bpy.context.scene, bpy.context.evaluated_depsgraph_get()
+    sheets = {}
     for ob in obs:
         me = ob.data
         blend = {i for i, m in enumerate(me.materials) if m.blend_method == "BLEND"}
@@ -441,9 +466,10 @@ def tint_ground(obs, ground):
                 ok, at, _n, i, hit, _m = sc.ray_cast(dg, at - n * 0.02, -n, distance=12)
                 if not ok:
                     break
-                m = hit.data.materials[hit.data.polygons[i].material_index]
+                face = hit.data.polygons[i]
+                m = hit.data.materials[face.material_index]
                 if m.blend_method != "BLEND":
-                    tint = m["flat"]
+                    tint = _paint_at(hit, face, at, m, sheets)
                     break
             for li in f.loop_indices:
                 col.data[li].color = (*tint, 1)
@@ -524,7 +550,7 @@ def bake_far(highs, far, art_dir, size=1024):
         far.select_set(True)
         bpy.context.view_layer.objects.active = far
         kw = {"pass_filter": {"COLOR"}} if kind == "DIFFUSE" else {}
-        bpy.ops.object.bake(type=kind, margin=4, uv_layer="ao", **kw)
+        bpy.ops.object.bake(type=kind, margin=4, uv_layer="ao", **kw)  # hidden prints would bake black here
         undo()
         img.filepath_raw = str(Path(art_dir) / f"far_{kind}.png")
         img.file_format = "PNG"

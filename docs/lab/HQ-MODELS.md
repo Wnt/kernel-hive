@@ -229,6 +229,8 @@ Use the Blender kit. 3D Builds is useful for trying a shape, not for the finishe
   `_hide_prints` takes them out of the AO bake.
 - Raised or see-through prints used to leave boxes in the far version: `tint_ground` now looks
   up the paint behind each print, and `fill_misses` spreads neighbouring paint into holes.
+  Where the part behind is painted from a sheet or a swatch, the colour is read from that sheet, unless the
+  machine sets the material's `flat` itself.
 - Speckled plastic carries its speck tile in the material (`speck=`), so the far version keeps
   the mean colour. Give each colour of plastic its own tile.
 - The artwork stage runs in `python3`; set `HQ_PYTHON=<venv>/bin/python` when Pillow lives in

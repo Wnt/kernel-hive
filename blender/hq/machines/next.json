@@ -959,6 +959,28 @@
     "monitor",
     "soundbox"
    ]
+  ],
+  "aani_pohja": [
+   [
+    -0.306,
+    -0.42,
+    0.12
+   ],
+   [
+    -0.306,
+    0,
+    0.076
+   ],
+   20,
+   1300,
+   1000,
+   [
+    "cables",
+    "system",
+    "monitor",
+    "keyboard",
+    "mouse"
+   ]
   ]
  },
  "page": {
@@ -971,19 +993,19 @@
    ],
    [
     "Display N4001",
-    "400 x 345 x 420 mm; width scaled from photographs, depth estimated"
+    "400 x 345 x 420 mm; width and the 11 mm bow of the front scaled from photographs; depth of the case, depth of the foot and top-to-bottom curve of the glass estimated"
    ],
    [
     "Sound Box N4004",
-    "155 x 112 x 134 mm, scaled from photographs"
+    "155 x 112 x 125 mm; the face is 155 mm square by the 3.175 mm pitch of its holes, the rest scaled from photographs"
    ],
    [
     "Keyboard",
-    "457 x 146 mm, scaled from its key pitch of 19.05 mm"
+    "457 x 146 mm, scaled from its key pitch of 19.05 mm; heights estimated"
    ],
    [
     "Mouse",
-    "101 x 71 x 28 mm, scaled from photographs"
+    "101 x 71 x 28 mm, scaled from photographs; height estimated"
    ]
   ],
   "cams": [

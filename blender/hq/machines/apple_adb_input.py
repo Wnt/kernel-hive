@@ -73,6 +73,28 @@ def _word(d, x, y, s, h, q, squeeze=0.8):
     d._image.paste(INK, (round(x * q), round(y * q + y0)), im)
 
 
+def _glyph(d, x, bottom, s, h, q, squeeze=0.92):
+    """One slanted sign scaled to stand h mm high on `bottom`: brackets and stops, which fonts set at odd heights."""
+    f = art.font(ia.NARROW, 12 * q)
+    st = round(0.32 * q)
+    x0, y0, x1, y1 = f.getbbox(s, anchor="ls", stroke_width=st)
+    im = art.Image.new("L", (x1 - x0, y1 - y0), 0)
+    art.ImageDraw.Draw(im).text((-x0, -y0), s, font=f, fill=255, anchor="ls", stroke_width=st)
+    k = h * q / im.height
+    im = im.resize((max(1, round(im.width * k * squeeze)), round(h * q)), art.Image.LANCZOS)
+    d._image.paste(INK, (round(x * q), round((bottom - h) * q)), im)
+
+
+def _star(d, cx, cy, r, q):
+    for t in (90, 30, 150):
+        a, b = r * math.cos(math.radians(t)) + (0.18 * r if t == 90 else 0), r * math.sin(math.radians(t))
+        d.line([((cx - a) * q, (cy + b) * q), ((cx + a) * q, (cy - b) * q)], fill=INK, width=round(0.4 * q))
+
+
+# upper and lower sign: height and how far its foot lies below the line of the upper or lower row
+SIGNS = {"{": 4.6, "[": 4.6, "}": 4.6, "]": 4.6, ":": 2.9, ";": 3.7}
+
+
 def _arrow(d, x, y, s, way, q):
     """Open arrow head on a broken tail, in an s mm box with its corner at x, y."""
     dx, dy = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}[way]
@@ -106,9 +128,23 @@ def keytop(k):
         command(d, (w - 8.0) * q, (base - 4.6) * q, 4.6 * q, INK)
     elif "\n" in t and t[0] != "c":
         a, b = t.split("\n")
+        if a in SIGNS:
+            _glyph(d, 2.6, base - 5.0, a, SIGNS[a], q)
+            _glyph(d, 2.6, base + (0.8 if b == ";" else 0.3), b, SIGNS[b], q)
+            return im.resize((round(w * PPM), round(h * PPM)), art.Image.LANCZOS)
+        if a == "|":
+            for u, v in (((3.4, -9.4), (2.9, -5.3)), ((2.5, -4.1), (4.4, 0.2))):
+                d.line([(u[0] * q, (base + u[1]) * q), (v[0] * q, (base + v[1]) * q)], fill=INK, width=round(0.42 * q))
+            return im.resize((round(w * PPM), round(h * PPM)), art.Image.LANCZOS)
+        if a == "*":
+            _star(d, 4.1, base - 7.0, 1.75, q)
+            a = ""
         tall = 4.0 if b.isdigit() or b.isalpha() else 4.2
-        _word(d, 2.5, base - 5.1, a, tall, q)
+        if a:
+            _word(d, 2.5, base - 5.1, a, tall, q)
         _word(d, 2.5, base, b, tall, q)
+    elif t == "*":
+        _star(d, 4.6, base - 2.2, 2.0, q)
     elif len(t) == 1:
         _word(d, 2.5, base, t, 4.7 if t.isalpha() else 4.4, q)
     else:
@@ -322,14 +358,18 @@ def keyboard(m, arts):
         lay(o)
     # wedge underneath, pads, screws, label
     t = math.tan(math.radians(TILT))
-    p.append(geo.prism("wedge", [(38, LIFT + 38 * t + 0.6), (38, LIFT + 38 * t - 0.6), (45, 1.6), (121, 1.6), (122.6, 3), (122.6, LIFT + 122 * t + 0.4)], "x", -138, 138, k, 0.5, 1))
+
+    def sole(y):  # height of its sole, which runs out into the case towards the front
+        return LIFT + 16 * t + (1.6 - LIFT - 16 * t) * (y - 16) / 105
+
+    p.append(geo.prism("wedge", [(16, LIFT + 16 * t + 0.6), (16, LIFT + 16 * t), (121, 1.6), (122.6, 3), (122.6, LIFT + 122 * t + 0.4)], "x", -138, 138, k))
     for s in (-1, 1):
-        p.append(geo.box("pad", (17, 6, 2.0), (s * 175, 8, 1.9), m["black"], 0.8, 1))
-        p.append(geo.box("pad", (16, 6, 1.8), (s * 121, 113, 0), m["black"], 0.6, 1))
+        p.append(geo.prism("pad", geo.rrect(17, 5.6, 2.79, 3, s * 175, 8), "z", 1.6, 4.4, m["black"]))
+        p.append(geo.prism("pad", geo.rrect(16, 5.6, 2.79, 3, s * 121, 113), "z", 0, 2.4, m["black"]))
     for sx in (-103, 0, 103):
-        p.append(ports.disc("hole", 5.6, 1.52, m["void"], (sx, 111), 16))
-        p.append(ports.disc("screw", 3.4, 1.45, m["dark"], (sx, 111), 12))
-    p.append(plate(m, arts, "kbd_label", 60, 20, (0, 76, 1.54), (-1, 0, 0), (0, 1, 0)))
+        p.append(ports.disc("hole", 5.6, 1.8, m["void"], (sx, 111), 16))
+        p.append(ports.disc("screw", 3.4, 1.7, m["dark"], (sx, 111), 12))
+    p.append(plate(m, arts, "kbd_label", 60, 20, (0, 66, sole(66) - 0.07), (-1, 0, 0), (0, 1, (sole(121) - sole(16)) / 105)))
     return {"keys": [lay(caps(m, arts))], "case": p}
 
 
@@ -339,28 +379,45 @@ ML, CREASE = 98.0, 30.5
 
 
 def mouse_top(y):
-    return 14.0 + (28.0 - 14.0) * y / CREASE if y < CREASE else 28.0 - 11.0 * (y - CREASE) / (ML - CREASE)
+    """Palm slope, soft ridge, long slope down to the lead."""
+    e = 5.0
+    if abs(y - CREASE) < e:
+        u, a, b = (y - CREASE + e) / (2 * e), 14.0 / CREASE, -11.0 / (ML - CREASE)
+        return 28.0 - a * e + 2 * e * (a * u + (b - a) * u * u / 2)
+    return 14.0 + 14.0 * y / CREASE if y < CREASE else 28.0 - 11.0 * (y - CREASE) / (ML - CREASE)
+
+
+def mouse_half(y):
+    """Half the width at y, corners rounded."""
+    r = 5.0
+    d = r - min(y, ML - y)
+    return 29.8 - 3.5 * y / ML - (r - math.sqrt(max(0.0, r * r - d * d)) if d > 0 else 0)
+
+
+ENDS = [5.0 * (1 - math.cos(math.radians(t))) for t in (0, 25, 50, 90)]
+STATIONS = [*ENDS, *(CREASE + d for d in (-5, -2, 2, 5)), *(ML - d for d in reversed(ENDS))]
 
 
 def mouse(m, arts):
     k, p = m["case"], []
 
-    def sec(y, i, za, zb, r=2.6):
-        w = 59.6 - 7.0 * y / ML - 2 * i
-        return geo.xz(geo.rrect(w, zb - za - (i if za > 3 else i), (0.4, r, r, 0.4), 3, 0, (za + zb - i) / 2), y)
-
     def halfshell(name, za, top, r):
-        st = [(0.0, 2.4), (0.7, 0.9), (2.4, 0.0), (CREASE - 0.6, 0.0), (CREASE + 0.6, 0.0), (ML - 2.4, 0.0), (ML - 0.7, 0.9), (ML, 2.4)]
-        return geo.loft(name, [sec(y, i, za, top(y), r) for y, i in st], k)
+        rows = []
+        for y in STATIONS:
+            i = 1.6 * max(0.0, 1 - min(y, ML - y) / 5.0) ** 2
+            zb = top(y) - i
+            rows.append(geo.xz(geo.rrect(2 * mouse_half(y), zb - za, (0.4, r, r, 0.4), 3, 0, (za + zb) / 2), y))
+        return geo.loft(name, rows, k)
 
-    p.append(halfshell("tray", 1.2, lambda y: 5.2, 0.4))
-    p.append(geo.loft("seam", [geo.xy([(-29, 1), (29, 1), (25.9, ML - 1), (-25.9, ML - 1)], z) for z in (4.8, 6.2)], m["void"], False, False))
+    p.append(halfshell("tray", 1.2, lambda y: 5.2 + 1.6 * max(0.0, 1 - min(y, ML - y) / 5.0) ** 2, 0.4))
+    side = [(mouse_half(y) - 0.9, min(max(y, 0.9), ML - 0.9)) for y in STATIONS]
+    p.append(geo.loft("seam", [geo.xy([*side, *((-x, y) for x, y in reversed(side))], z) for z in (4.8, 6.2)], m["void"], False, False))
     ob = halfshell("hood", 5.8, mouse_top, 2.8)
     a = math.degrees(math.atan2(11.0, ML - CREASE))
     y = 77.0
     z = mouse_top(y)
     geo.cut(ob, [geo.move(geo.prism("h", geo.rrect(37.6, 28.6, 1.6, 2), "z", -2.4, 6, None), (0, y, z), (-a, 0, 0))], m["void"])
-    geo.shade(ob, math.radians(20))
+    geo.shade(ob, math.radians(32))
     p.append(ob)
     b = geo.loft("button", [geo.xy(geo.rrect(36.6 - 2 * i, 27.6 - 2 * i, 1.3, 2), q) for i, q in ((0, -2.4), (0, 0.0), (0.2, 0.4), (0.8, 0.62))], k)
     p.append(geo.move(b, (0, y, z), (-a, 0, 0)))
@@ -392,7 +449,7 @@ def mouse(m, arts):
 MOUSE_EXIT = (0.0, ML + 11, 10.5)
 
 
-def coil(name, a, b, r, turns, wire, mat, n=5, per=8):
+def coil(name, a, b, r, turns, wire, mat, n=4, per=7):
     """Coiled lead from point a to point b, lying along the straight line between them."""
     a, b = Vector(a), Vector(b)
     d = (b - a).normalized()

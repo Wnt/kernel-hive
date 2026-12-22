@@ -9,7 +9,7 @@ import ports
 
 from machines import next_bits as bits
 
-W, FACE, TILT, THICK = 155.0, 163.0, 52.0, 9.0
+W, FACE, TILT, THICK = 155.0, 155.0, 52.0, 9.0
 FOOT = 1.6  # rubber feet
 C, S = math.cos(math.radians(TILT)), math.sin(math.radians(TILT))
 Y1 = 112.0  # rear wall
@@ -53,12 +53,12 @@ def sound_box(m, arts):
         out.append(bits.rear_print(m, arts, "i_" + n, w, x, z, y))
     # front prints
     face_up, n = geo.Vector((0, C, S)), on_face(0, 0, 0.07) - on_face(0, 0)
-    out.append(small.wide(m, arts, "grille", 142, on_face(0, FACE - 60.5) + n, (1, 0, 0), face_up))
+    out.append(small.wide(m, arts, "grille", 142, on_face(0, FACE - 12.7 - 11 * 3.175) + n, (1, 0, 0), face_up))
     out.append(bits.badge(m, arts, 16.4, on_face(0.0, 17.5), (1, 0, 0), face_up, 0.9))
     for sx in (-1, 1):
         for yy in (28.0, 97.0):
             out.append(geo.box("pad", (20, 15, 2.0), (sx * 62, yy, 0), m["rubber"], 0.6, 1))
-    out.append(small.wide(m, arts, "sound", 90, (0, 64, FOOT - 0.06), (-1, 0, 0), (0, 1, 0)))
+    out.append(small.wide(m, arts, "sound", 104, (0, 60, FOOT - 0.06), (-1, 0, 0), (0, 1, 0)))
     return out
 
 

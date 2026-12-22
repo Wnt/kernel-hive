@@ -141,11 +141,11 @@ def ferrite(m, a, b, rad=10.2):
     s = d.cross(geo.Vector((0, 0, 1))).normalized()
     t = s.cross(d)
     prof = [(4.2, 0), (rad - 1.2, 0.4), (rad, 1.6), (rad, ln * 0.24)]
-    for i in range(5):
-        q = ln * (0.25 + 0.1 * i)
+    for i in range(4):
+        q = ln * (0.28 + 0.115 * i)
         prof += [(rad - 1.3, q), (rad - 1.3, q + ln * 0.03), (rad, q + ln * 0.04), (rad, q + ln * 0.095)]
     prof += [(rad, ln - 1.6), (rad - 1.2, ln - 0.4), (4.2, ln)]
-    n = 14
+    n = 12
     loops = [[a + d * q + s * r * math.cos(2 * math.pi * k / n) + t * r * math.sin(2 * math.pi * k / n) for k in range(n)] for r, q in prof]
     ob = geo.loft("ferrite", loops, m["plugb"])
     geo.shade(ob, math.radians(34))

@@ -7,12 +7,12 @@ import math
 
 import apple_art
 import art
-from apple_art import apple_mask, rainbow, smooth
+from apple_art import apple_mask, smooth
 
 INK, GREYINK = (62, 58, 60), (74, 72, 78)
 NARROW, NBOLD, SERIF = "Nimbus Sans Narrow:oblique", "Nimbus Sans Narrow:bold:oblique", "Nimbus Roman"
 SWATCH = {"black": "#1b1b1d", "void": "#060606", "socket": "#26262a", "groove": "#a29b8c", "gold": "#b8a06a", "alu": "#a9aaa8",
-          "lead": "#b4b1a9", "leadline": "#8f8c85", "cable": "#a5a39b", "din": "#8d857c", "lamp": "#55d010", "lampoff": "#4a4641",
+          "lead": "#b4b1a9", "leadline": "#8f8c85", "video": "#83837e", "videoline": "#5f5f5b", "cable": "#a5a39b", "din": "#8d857c", "lamp": "#55d010", "lampoff": "#4a4641",
           "foot": "#c9b8a4", "pad": "#bfb0ac", "rocker": "#2c2d31", "white": "#dedcd4", "blank": "#cfc5a8", "ball": "#8a8984",
           "wheel": "#bdb8aa", "dark": "#404145", "shade": "#b5ad9e"}  # fmt: skip
 
@@ -66,7 +66,7 @@ def word(k, ink=INK):
     return out
 
 
-def pressed(draw, w, h, k=16, raised=False, dark=(84, 76, 62), light=(255, 251, 238), deep=0.13):
+def pressed(draw, w, h, k=16, raised=False, dark=(84, 76, 62), light=(255, 251, 238), deep=0.13, fill=26):
     """Lettering moulded in the case's own colour: only its lit and its shaded edges show."""
     ss = 3
     size = (round(w * k) * ss, round(h * k) * ss)
@@ -82,7 +82,7 @@ def pressed(draw, w, h, k=16, raised=False, dark=(84, 76, 62), light=(255, 251, 
     from PIL import ImageChops
 
     lit, shade = ImageChops.subtract(down, mask), ImageChops.subtract(mask, down)
-    face_ = mask.point(lambda v: v * 26 // 255)
+    face_ = mask.point(lambda v: v * fill // 255)
     out = art.Image.new("RGBA", size, (*dark, 0))
     a = ImageChops.lighter(face_, shade.point(lambda v: v * 190 // 255))
     out.putalpha(a)
@@ -141,8 +141,8 @@ def draw_icon(kind, ln, bx, el, pg, solid=False):
         pg((0.5, 0.5), (0.62, 0.52), (0.74, 0.14), (0.86, 0.08), (0.78, 0.0), (0.6, 0.12), (0.62, 0.3))
     elif kind == "disk":
         bx(0.04, 0.04, 0.96, 0.96, 0.04, 255 if solid else None)
-        el(0.5, 0.42, 0.09, 0 if solid else None)
-        ln((0.5, 0.58), (0.5, 0.88), ink=0 if solid else 255)
+        el(0.5, 0.42, 0.09, 255)
+        ln((0.5, 0.42), (0.5, 0.88))
     elif kind in ("rgb", "mono"):
         bx(0.13, 0.19, 0.87, 0.81, 0.15)
         ln((0.02, 0.2), (0.02, 0.8))
@@ -200,8 +200,52 @@ def draw_icon(kind, ln, bx, el, pg, solid=False):
         ln((0.1, 0.5), (0.86, 0.08), (0.86, 0.92), (0.1, 0.5), (0.4, 0.33))
 
 
-def icon(kind, s, w=0.32, k=18, deep=0.13, solid=False):
-    return pressed(lambda d, q: draw_icon(kind, *pen(d, q, s, w), solid), s + 1.2, s + 1.2, k, deep=deep)
+def icon(kind, s, w=0.32, k=18, deep=0.13, solid=False, fill=26):
+    return pressed(lambda d, q: draw_icon(kind, *pen(d, q, s, w), solid), s + 1.2, s + 1.2, k, deep=deep, fill=fill)
+
+
+STRIPES = ((362, "#1c7d22"), (487, "#dda00c"), (590, "#d4600a"), (712, "#bb2020"), (815, "#641c74"), (1000, "#0c5da2"))
+
+
+def rainbow(n=320):
+    """Six deep colours lying in a sunk outline: its upper left edge is in shade, its lower right edge catches the light."""
+    from PIL import ImageChops, ImageFilter
+
+    im = art.Image.new("RGBA", (n, n), (120, 112, 96, 0))
+    m = apple_mask(n)
+    grow = m.filter(ImageFilter.MaxFilter(round(n * 0.028) | 1))
+    s = round(n * 0.012)
+    rim = ImageChops.subtract(grow, m)
+    lit = ImageChops.subtract(grow, ImageChops.offset(grow, -s, -s))
+    y, paint = 0, art.Image.new("RGB", (n, n))
+    d = art.ImageDraw.Draw(paint)
+    for y1, col in STRIPES:
+        d.rectangle((0, y, n, y1 * n / 1000), fill=col)
+        y = y1 * n / 1000
+    im.paste((74, 66, 54, 255), (0, 0), rim)
+    im.paste((250, 246, 234, 255), (0, 0), ImageChops.multiply(rim, lit))
+    im.paste(paint, (0, 0), m)
+    return im
+
+
+#        inside width of the shell, contacts in the long row
+DFACE = {9: (15.9, 5), 15: (24.2, 8), 19: (29.7, 10)}
+
+
+def dsub_face(pins, w, row, k=15):
+    """Mating face of a female D-sub: dark insulator, each contact a black hole in a paler ring."""
+    h, ss = 7.0, 3
+    q = k * ss
+    im = art.Image.new("RGBA", (round(w * q), round(h * q)), (58, 59, 64, 0))
+    d = art.ImageDraw.Draw(im)
+    lean = h * math.tan(math.radians(10))
+    d.polygon([(0, 0), (w * q, 0), ((w - lean) * q, h * q), (lean * q, h * q)], fill=(58, 59, 64, 255))
+    for n, z in ((row, 1.42), (pins - row, -1.42)):
+        for i in range(n):
+            x, y = w / 2 + (i - (n - 1) / 2) * 2.77, h / 2 - z
+            for r, c in ((1.02, (112, 113, 118, 255)), (0.72, (6, 6, 7, 255))):
+                d.ellipse([v * q for v in (x - r, y - r, x + r, y + r)], fill=c)
+    return im.resize((im.width // ss, im.height // ss), art.Image.LANCZOS)
 
 
 def sunk_apple(s, k=16):
@@ -296,11 +340,13 @@ def label_iigs():
 
 def prints(put, k=20):
     """Marks of the computer itself."""
-    put("apple", rainbow(300))
+    put("apple", rainbow())
     put("word", word(k))
     for name, s, w in (("phones", 6, 0.55), ("phone", 6, 0.4), ("printer", 6.6, 0.4), ("stick", 5.6, 0.4), ("disk", 6, 0.4), ("rgb", 8.6, 0.42), ("mono", 8.6, 0.42),
                        ("adb", 5.8, 0.6), ("chain", 6.2, 0.5), ("wave", 6.4, 0.5), ("bar", 4.8, 0.5), ("ring", 5.0, 0.45)):  # fmt: skip
-        put("i_" + name, icon(name, s, w, solid=name == "disk"))
+        put("i_" + name, icon(name, s, w * 1.2, fill=130 if name == "stick" else 215))
+    for pins, (sw, row) in DFACE.items():
+        put(f"dsub{pins}", dsub_face(pins, sw, row))
     for n in ("bar", "ring"):
         put("sw_" + n, printed(n, 64, (222, 222, 224)))
     put("label", label_iigs())
