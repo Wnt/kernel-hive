@@ -161,31 +161,30 @@ straight into the running system.
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/win311"><img src="spa/public/posters/win311/desktop.webp" width="150" alt="Windows 3.11"></a><br><sub>Windows 3.11 · 1993</sub></td>
 </tr>
 <tr>
-<td align="center"><a href="https://kernelhive.madekivi.fi/os/freedos"><img src="spa/public/posters/freedos/desktop.webp" width="150" alt="FreeDOS"></a><br><sub>FreeDOS · 1994</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/msdoswin1"><img src="spa/public/posters/msdoswin1/desktop.webp" width="150" alt="MS-DOS 6.22 + Windows 1.0"></a><br><sub>MS-DOS 6.22 + Windows 1.0 · 1994</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/sunos414"><img src="spa/public/posters/sunos414/desktop.webp" width="150" alt="SunOS 4.1.4 / OpenWindows"></a><br><sub>SunOS 4.1.4 / OpenWindows · 1994</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/fmtowns"><img src="spa/public/posters/fmtowns/desktop.webp" width="150" alt="FM TOWNS"></a><br><sub>FM TOWNS · 1995</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/magiccap"><img src="spa/public/posters/magiccap/desktop.webp" width="150" alt="Magic Cap for Windows"></a><br><sub>Magic Cap for Windows · 1995</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/nextstep"><img src="spa/public/posters/nextstep/desktop.webp" width="150" alt="NeXTSTEP 3.3"></a><br><sub>NeXTSTEP 3.3 · 1995</sub></td>
+<td align="center"><a href="https://kernelhive.madekivi.fi/os/nt351"><img src="spa/public/posters/nt351/desktop.webp" width="150" alt="Windows NT 3.51"></a><br><sub>Windows NT 3.51 · 1995</sub></td>
 </tr>
 <tr>
-<td align="center"><a href="https://kernelhive.madekivi.fi/os/nt351"><img src="spa/public/posters/nt351/desktop.webp" width="150" alt="Windows NT 3.51"></a><br><sub>Windows NT 3.51 · 1995</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/win95"><img src="spa/public/posters/win95/desktop.webp" width="150" alt="Windows 95"></a><br><sub>Windows 95 · 1995</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/hpuxvue"><img src="spa/public/posters/hpuxvue/desktop.webp" width="150" alt="HP-UX 10.20 / HP VUE"></a><br><sub>HP-UX 10.20 / HP VUE · 1996</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/macos753"><img src="spa/public/posters/macos753/desktop.webp" width="150" alt="Mac OS 7.5.3"></a><br><sub>Mac OS 7.5.3 · 1996</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/nt4"><img src="spa/public/posters/nt4/desktop.webp" width="150" alt="Windows NT 4.0"></a><br><sub>Windows NT 4.0 · 1996</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/os2warp"><img src="spa/public/posters/os2warp/desktop.webp" width="150" alt="OS/2 Warp 4"></a><br><sub>OS/2 Warp 4 · 1996</sub></td>
+<td align="center"><a href="https://kernelhive.madekivi.fi/os/minix2"><img src="spa/public/posters/minix2/desktop.webp" width="150" alt="Minix 2.0.4"></a><br><sub>Minix 2.0.4 · 1997</sub></td>
 </tr>
 <tr>
-<td align="center"><a href="https://kernelhive.madekivi.fi/os/minix2"><img src="spa/public/posters/minix2/desktop.webp" width="150" alt="Minix 2.0.4"></a><br><sub>Minix 2.0.4 · 1997</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/palmos"><img src="spa/public/posters/palmos/desktop.webp" width="150" alt="PalmPilot Professional (Palm OS 2.0)"></a><br><sub>PalmPilot Professional (Palm OS 2.0) · 1997</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/slackware"><img src="spa/public/posters/slackware/desktop.webp" width="150" alt="Slackware 3.4"></a><br><sub>Slackware 3.4 · 1997</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/rhapsody"><img src="spa/public/posters/rhapsody/desktop.webp" width="150" alt="Rhapsody DR2"></a><br><sub>Rhapsody DR2 · 1998</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/aix432"><img src="spa/public/posters/aix432/desktop.webp" width="150" alt="IBM RS/6000 — AIX 4.3.3"></a><br><sub>IBM RS/6000 — AIX 4.3.3 · 1999</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/netbsd14"><img src="spa/public/posters/netbsd14/desktop.webp" width="150" alt="NetBSD 1.4.1"></a><br><sub>NetBSD 1.4.1 · 1999</sub></td>
+<td align="center"><a href="https://kernelhive.madekivi.fi/os/oberon"><img src="spa/public/posters/oberon/desktop.webp" width="150" alt="ETH Native Oberon 2.3.6"></a><br><sub>ETH Native Oberon 2.3.6 · 1999</sub></td>
 </tr>
 <tr>
-<td align="center"><a href="https://kernelhive.madekivi.fi/os/oberon"><img src="spa/public/posters/oberon/desktop.webp" width="150" alt="ETH Native Oberon 2.3.6"></a><br><sub>ETH Native Oberon 2.3.6 · 1999</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/w2kalpha"><img src="spa/public/posters/w2kalpha/desktop.webp" width="150" alt="Windows 2000 for Alpha"></a><br><sub>Windows 2000 for Alpha · 1999</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/win98se"><img src="spa/public/posters/win98se/desktop.webp" width="150" alt="Windows 98 SE"></a><br><sub>Windows 98 SE · 1999</sub></td>
 </tr>
@@ -211,16 +210,11 @@ straight into the running system.
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/ubuntu"><img src="spa/public/posters/ubuntu/desktop.webp" width="150" alt="Ubuntu 4.10 Warty Warthog"></a><br><sub>Ubuntu 4.10 Warty Warthog · 2004</sub></td>
 </tr>
 <tr>
-<td align="center"><a href="https://kernelhive.madekivi.fi/os/alpine"><img src="spa/public/posters/alpine/desktop.webp" width="150" alt="Alpine Linux"></a><br><sub>Alpine Linux · 2005</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/freebsd411"><img src="spa/public/posters/freebsd411/desktop.webp" width="150" alt="FreeBSD 4.11"></a><br><sub>FreeBSD 4.11 · 2005</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/nokia9300"><img src="spa/public/posters/nokia9300/desktop.webp" width="150" alt="Nokia 9300 Communicator"></a><br><sub>Nokia 9300 Communicator · 2005</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/solaris"><img src="spa/public/posters/solaris/desktop.webp" width="150" alt="Solaris CDE"></a><br><sub>Solaris CDE · 2005</sub></td>
-<td align="center"><a href="https://kernelhive.madekivi.fi/os/helenos"><img src="spa/public/posters/helenos/desktop.webp" width="150" alt="HelenOS"></a><br><sub>HelenOS · 2006</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/pcbsd"><img src="spa/public/posters/pcbsd/desktop.webp" width="150" alt="PC-BSD 1.5.1"></a><br><sub>PC-BSD 1.5.1 · 2008</sub></td>
-</tr>
-<tr>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/redstar2"><img src="spa/public/posters/redstar2/desktop.webp" width="150" alt="Red Star OS 2.0"></a><br><sub>Red Star OS 2.0 · 2009</sub></td>
-<td align="center"><a href="https://kernelhive.madekivi.fi/os/tinycore"><img src="spa/public/posters/tinycore/desktop.webp" width="150" alt="Tiny Core Linux"></a><br><sub>Tiny Core Linux · 2009</sub></td>
 </tr>
 </table>
 
@@ -231,32 +225,38 @@ straight into the running system.
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/its"><img src="spa/public/posters/its/desktop.webp" width="150" alt="MIT ITS"></a><br><sub>MIT ITS · 1967</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/multics"><img src="spa/public/posters/multics/desktop.webp" width="150" alt="Multics"></a><br><sub>Multics · 1969</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/qnx"><img src="spa/public/posters/qnx/desktop.webp" width="150" alt="QNX Neutrino 6.5"></a><br><sub>QNX Neutrino 6.5 · 2010</sub></td>
-<td align="center"><a href="https://kernelhive.madekivi.fi/os/ninefront"><img src="spa/public/posters/ninefront/desktop.webp" width="150" alt="9front (Plan 9)"></a><br><sub>9front (Plan 9) · 2011</sub></td>
-<td align="center"><a href="https://kernelhive.madekivi.fi/os/toaruos"><img src="spa/public/posters/toaruos/desktop.webp" width="150" alt="ToaruOS"></a><br><sub>ToaruOS · 2011</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/redstar3"><img src="spa/public/posters/redstar3/desktop.webp" width="150" alt="Red Star OS 3.0 Desktop"></a><br><sub>Red Star OS 3.0 Desktop · 2013</sub></td>
-</tr>
-<tr>
-<td align="center"><a href="https://kernelhive.madekivi.fi/os/templeos"><img src="spa/public/posters/templeos/desktop.webp" width="150" alt="TempleOS"></a><br><sub>TempleOS · 2013</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/hpm477"><img src="spa/public/posters/hpm477/desktop.webp" width="150" alt="HP Color LaserJet Pro MFP M477fdw"></a><br><sub>HP Color LaserJet Pro MFP M477fdw · 2015</sub></td>
-<td align="center"><a href="https://kernelhive.madekivi.fi/os/serenityos"><img src="spa/public/posters/serenityos/desktop.webp" width="150" alt="SerenityOS"></a><br><sub>SerenityOS · 2018</sub></td>
-<td align="center"><a href="https://kernelhive.madekivi.fi/os/bootos"><img src="spa/public/posters/bootos/desktop.webp" width="150" alt="bootOS"></a><br><sub>bootOS · 2019</sub></td>
-<td align="center"><a href="https://kernelhive.madekivi.fi/os/win11"><img src="spa/public/posters/win11/desktop.webp" width="150" alt="Windows 11"></a><br><sub>Windows 11 · 2021</sub></td>
-<td align="center"><a href="https://kernelhive.madekivi.fi/os/aros"><img src="spa/public/posters/aros/desktop.webp" width="150" alt="AROS"></a><br><sub>AROS · 2024</sub></td>
+<td align="center"><a href="https://kernelhive.madekivi.fi/os/templeos"><img src="spa/public/posters/templeos/desktop.webp" width="150" alt="TempleOS"></a><br><sub>TempleOS · 2017</sub></td>
 </tr>
 <tr>
+<td align="center"><a href="https://kernelhive.madekivi.fi/os/bootos"><img src="spa/public/posters/bootos/desktop.webp" width="150" alt="bootOS"></a><br><sub>bootOS · 2019</sub></td>
+<td align="center"><a href="https://kernelhive.madekivi.fi/os/reactos"><img src="spa/public/posters/reactos/desktop.webp" width="150" alt="ReactOS 0.4.14"></a><br><sub>ReactOS 0.4.14 · 2021</sub></td>
+<td align="center"><a href="https://kernelhive.madekivi.fi/os/win11"><img src="spa/public/posters/win11/desktop.webp" width="150" alt="Windows 11"></a><br><sub>Windows 11 · 2021</sub></td>
+<td align="center"><a href="https://kernelhive.madekivi.fi/os/freedos"><img src="spa/public/posters/freedos/desktop.webp" width="150" alt="FreeDOS"></a><br><sub>FreeDOS · 2022</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/haiku"><img src="spa/public/posters/haiku/desktop.webp" width="150" alt="Haiku R1/beta5"></a><br><sub>Haiku R1/beta5 · 2024</sub></td>
+<td align="center"><a href="https://kernelhive.madekivi.fi/os/helenos"><img src="spa/public/posters/helenos/desktop.webp" width="150" alt="HelenOS"></a><br><sub>HelenOS · 2024</sub></td>
+</tr>
+<tr>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/openvms"><img src="spa/public/posters/openvms/desktop.webp" width="150" alt="OpenVMS x86-64 9.2"></a><br><sub>OpenVMS x86-64 9.2 · 2024</sub></td>
-<td align="center"><a href="https://kernelhive.madekivi.fi/os/reactos"><img src="spa/public/posters/reactos/desktop.webp" width="150" alt="ReactOS 0.4.14"></a><br><sub>ReactOS 0.4.14 · 2024</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/ravynos"><img src="spa/public/posters/ravynos/desktop.webp" width="150" alt="ravynOS"></a><br><sub>ravynOS · 2025</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/sculpt"><img src="spa/public/posters/sculpt/desktop.webp" width="150" alt="Genode Sculpt OS"></a><br><sub>Genode Sculpt OS · 2025</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/symbos"><img src="spa/public/posters/symbos/desktop.webp" width="150" alt="SymbOS on MSX2"></a><br><sub>SymbOS on MSX2 · 2025</sub></td>
+<td align="center"><a href="https://kernelhive.madekivi.fi/os/alpine"><img src="spa/public/posters/alpine/desktop.webp" width="150" alt="Alpine Linux"></a><br><sub>Alpine Linux · 2026</sub></td>
+<td align="center"><a href="https://kernelhive.madekivi.fi/os/aros"><img src="spa/public/posters/aros/desktop.webp" width="150" alt="AROS"></a><br><sub>AROS · 2026</sub></td>
 </tr>
 <tr>
+<td align="center"><a href="https://kernelhive.madekivi.fi/os/ninefront"><img src="spa/public/posters/ninefront/desktop.webp" width="150" alt="9front (Plan 9)"></a><br><sub>9front (Plan 9) · 2026</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/olo"><img src="spa/public/posters/olo/desktop.webp" width="150" alt="Olo 2026.12.20"></a><br><sub>Olo 2026.12.20 · 2026</sub></td>
 <td align="center"><a href="https://kernelhive.madekivi.fi/os/openbsd"><img src="spa/public/posters/openbsd/desktop.webp" width="150" alt="OpenBSD 7.9"></a><br><sub>OpenBSD 7.9 · 2026</sub></td>
+<td align="center"><a href="https://kernelhive.madekivi.fi/os/serenityos"><img src="spa/public/posters/serenityos/desktop.webp" width="150" alt="SerenityOS"></a><br><sub>SerenityOS · 2026</sub></td>
+<td align="center"><a href="https://kernelhive.madekivi.fi/os/tinycore"><img src="spa/public/posters/tinycore/desktop.webp" width="150" alt="Tiny Core Linux"></a><br><sub>Tiny Core Linux · 2026</sub></td>
+<td align="center"><a href="https://kernelhive.madekivi.fi/os/toaruos"><img src="spa/public/posters/toaruos/desktop.webp" width="150" alt="ToaruOS"></a><br><sub>ToaruOS · 2026</sub></td>
 </tr>
 </table>
 <!-- lineup:end -->
+
+
 
 
 

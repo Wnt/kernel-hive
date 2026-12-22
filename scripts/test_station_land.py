@@ -10,7 +10,9 @@ issues no command — no ssh, no push, no write — along the way.
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -20,13 +22,41 @@ SCRIPT = REPO / "scripts/dev/station-land.sh"
 STATION = "suse64"
 
 
-def land(*args: str, session: str = "testwave") -> subprocess.CompletedProcess:
+# station-land.sh refuses to run on `main`, and CI's post-merge run has exactly
+# `main` checked out. Answer that one question with a wave branch's name, so the
+# tests judge the script and not the checkout; every other git call is real.
+GIT_SHIM = """#!/bin/sh
+case "$*" in
+*"rev-parse --abbrev-ref HEAD") echo "$KH_TEST_BRANCH" ;;
+*) exec "$KH_TEST_REAL_GIT" "$@" ;;
+esac
+"""
+_shim_dir = tempfile.TemporaryDirectory()
+
+
+def setUpModule() -> None:
+    shim = Path(_shim_dir.name) / "git"
+    shim.write_text(GIT_SHIM)
+    shim.chmod(0o755)
+
+
+def tearDownModule() -> None:
+    _shim_dir.cleanup()
+
+
+def land(*args: str, session: str = "testwave", branch: str = "wave/test") -> subprocess.CompletedProcess:
     return subprocess.run(
         ["bash", str(SCRIPT), *args],
         cwd=REPO,
         capture_output=True,
         text=True,
-        env=dict(os.environ, KH_SESSION=session),
+        env=dict(
+            os.environ,
+            KH_SESSION=session,
+            KH_TEST_BRANCH=branch,
+            KH_TEST_REAL_GIT=shutil.which("git") or "git",
+            PATH=f"{_shim_dir.name}{os.pathsep}{os.environ['PATH']}",
+        ),
     )
 
 
@@ -105,6 +135,11 @@ class DryRunTest(unittest.TestCase):
 
 
 class RefusalTest(unittest.TestCase):
+    def test_it_refuses_to_land_from_main(self) -> None:
+        result = land(STATION, "--dry-run", branch="main")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("you are on main", result.stdout + result.stderr)
+
     def test_it_refuses_an_unknown_station(self) -> None:
         result = land("zznosuchstation", "--dry-run")
         self.assertEqual(result.returncode, 1)

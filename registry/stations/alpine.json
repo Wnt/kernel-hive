@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "alpine",
-  "era_year": 2005,
+  "era_year": 2026,
   "enabled": true,
   "build": {
     "rows": [
@@ -183,16 +183,16 @@
     "archetypeId": "putty-lcd",
     "transport": "streamhost",
     "accentColor": "#0d597f",
-    "eraLabel": "2005 · Alpine Linux"
+    "eraLabel": "2026 · Alpine Linux 3.24"
   },
   "museum": {
     "id": "alpine",
     "displayName": "Alpine Linux",
-    "year": 2005,
+    "year": 2026,
     "lineage": "musl + BusyBox Linux",
     "arch": "x86_64",
     "ramMB": 256,
-    "era": "2000s",
+    "era": "2020s",
     "accent": "#0d597f",
     "eraSoftware": [
       "apk",

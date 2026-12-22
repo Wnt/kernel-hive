@@ -23,6 +23,8 @@ As a preserved artifact, the distribution also demands restraint. It cannot stan
 
 The menubar, wallpaper, dock, file manager, system preferences, and Naenara browser are visible.
 
+The machine chosen to represent it is the **HP Compaq dc5800**, an ordinary office PC introduced in 2008. It is a stand-in for commodity hardware of the right age, not a claim about which computers ran Red Star OS in North Korea. The station emulates a generic x86 PC, not a dc5800.
+
 ## Legacy
 
 Red Star OS 3.0 is frequently reproduced as an image of isolated national computing, yet its deeper value lies in the mixture it preserves: global commodity code, localized language, familiar visual references, and state-specific controls. Alongside version 2.0, it shows deliberate change over time rather than a single static curiosity. The pair documents how operating systems mediate institutions as surely as processors.
