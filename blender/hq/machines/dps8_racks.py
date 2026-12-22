@@ -21,6 +21,10 @@ from machines import dps8_racks_case as case
 from machines import dps8_racks_inside as inside
 from machines import dps8_racks_layout as lay
 from machines import paint, place
+from machines.dps8_racks_inside_art import open_art
+from machines.dps8_racks_open import open_kit
+
+__all__ = ["art", "build", "open_art", "open_kit"]
 
 try:
     import bpy

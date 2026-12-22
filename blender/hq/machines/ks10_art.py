@@ -2,6 +2,7 @@
 See ks10.sources.md for what each was traced from."""
 
 import math
+import random
 
 import art
 from machines import vt100_art as va
@@ -360,6 +361,32 @@ def plain(path):
     return out
 
 
+def chromate(path, w=256, h=1024):
+    """Tile of yellow-chromated zinc: pale gold with soft pink and green patches drawn out along the rail, as in C2 and C6.
+    Repeats on all sides."""
+    r = random.Random(20)
+
+    def noise(nx, ny):
+        g = art.Image.new("L", (nx, ny))
+        g.putdata([r.randrange(256) for _ in range(nx * ny)])
+        big = art.Image.new("L", (3 * nx, 3 * ny))
+        for i in range(9):
+            big.paste(g, (i % 3 * nx, i // 3 * ny))
+        return big.resize((3 * w, 3 * h), art.Image.BICUBIC).crop((w, h, 2 * w, 2 * h)).tobytes()
+
+    hue, fine, light = noise(3, 7), noise(8, 26), noise(16, 40)
+    stops = ((198, 205, 160), (207, 204, 150), (212, 201, 146), (214, 194, 150), (212, 180, 158))
+    px = []
+    for a, b, c in zip(hue, fine, light, strict=True):
+        t = min(max((0.72 * a + 0.28 * b - 128) / 128 * 0.95 + 0.5, 0.0), 0.999) * 4
+        i = int(t)
+        g = 0.94 + 0.12 * c / 255
+        px.append(tuple(round(min((p + (q - p) * (t - i)) * g, 255)) for p, q in zip(stops[i], stops[i + 1], strict=True)))
+    im = art.Image.new("RGB", (w, h))
+    im.putdata(px)
+    im.save(path)
+
+
 def artwork(a):
     at = art.Atlas(4096, 2048)
     out = {}
@@ -386,5 +413,6 @@ def artwork(a):
     add("off", off())
     add("noload", line([("NOT FOR EXTERNAL LOADS", 0, 2, "l")], 60, 4, 10, 2.4, "Helvetica", INK))
     at.im.save(f"{a}/ks10_decals.png")
+    chromate(f"{a}/ks10_chromate.png")
     out["flat"] = plain(f"{a}/ks10_plain.png")
     return out
