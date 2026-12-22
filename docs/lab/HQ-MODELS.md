@@ -254,7 +254,7 @@ Use the Blender kit. 3D Builds is useful for trying a shape, not for the finishe
 - The far bake cannot see a black backing 22 mm behind a sheet; 4-5 mm behind it works.
 - Leads are left out of the far bake, because they used to leave their shadow on the panels. A machine whose
   far version has leads says `"far_cables": True` in its kit. Other optional keys: `far_size` (2048 when small
-  names must read), `under` (mm, how high the underside of a tipped case reaches), and no `glass` at all for a
+  names must read), `under` (mm, 40; how high the underside of a tipped or tall-footed case reaches), and no `glass` at all for a
   server or cabinet without a screen.
 - An L-shaped key is `Key(..., notch=(width, height, corner))`; `caps(plain=True)` saves a third of the triangles.
 - A view in the JSON is `[position, target, fov, width, height, hidden groups, roll in degrees]`; all but two are optional.

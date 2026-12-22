@@ -89,7 +89,7 @@ def main():
             size = [n // draft for n in kit.get("ao_size", {}).get(ob.name, (1024, 1024))]
             for o in groups:  # plugs must not black out the sockets: one may look at them unplugged
                 o.hide_render = o.name == "cables" and o is not ob
-            img = pl.bake_ao(ob, f"{a}/{ob.name}_ao.png", size, floor=floor, under=kit.get("under", 25))
+            img = pl.bake_ao(ob, f"{a}/{ob.name}_ao.png", size, floor=floor, under=kit.get("under", 40))
             pl.attach_ao(ob, img)
             print(f"[hq] ao {ob.name} {time.time() - t0:.1f}s", flush=True)
     for o in groups:

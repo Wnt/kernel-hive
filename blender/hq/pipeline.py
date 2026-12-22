@@ -350,7 +350,7 @@ def _bake_underside(ob, floor, under):
         bpy.data.meshes.remove(me)
 
 
-def bake_ao(ob, path, size=(1024, 1024), samples=40, distance=90.0, floor=None, under=25):
+def bake_ao(ob, path, size=(1024, 1024), samples=40, distance=90.0, floor=None, under=40):
     """Contact and cavity darkening for one part, everything else in the scene occludes; `floor` is the desk it stands on, `under` how high (mm) its underside reaches."""
     sc = bpy.context.scene
     if not sc.world:
