@@ -121,13 +121,19 @@ def pack_lightmap(quads, size):
     return attempt(low), swap
 
 
-def lightmap_uv(rect, swap, size, points):
-    """For two rows of points; along a strip the light runs by distance."""
-    n = len(points) // 2
-    middle = (points[:n] + points[n:]) / 2
-    run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(middle, axis=0), axis=1))])
-    run = np.tile(run / run[-1], 2)
-    rise = np.repeat([0.0, 1.0], n)
+def band_faces(points, rows, base=0):
+    """The quads between rows of points."""
+    n = len(points) // rows
+    return [(base + k * n + i, base + k * n + i + 1, base + (k + 1) * n + i + 1, base + (k + 1) * n + i)
+            for k in range(rows - 1) for i in range(n - 1)]
+
+
+def lightmap_uv(rect, swap, size, points, rows=2):
+    """For rows of points; the light runs by distance, along the rows and across them."""
+    grid = points.reshape(rows, -1, 3)
+    run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(grid, axis=1), axis=2).mean(axis=0))])
+    rise = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(grid, axis=0), axis=2).mean(axis=1))])
+    run, rise = np.tile(run / run[-1], rows), np.repeat(rise / rise[-1], grid.shape[1])
     x, y, w, h = rect
     x0, x1, y0, y1 = (x + 0.5) / size, (x + w - 0.5) / size, (y + 0.5) / size, (y + h - 0.5) / size
     if swap:
@@ -216,14 +222,22 @@ def denoise(pixels):
     scene.render.resolution_x = scene.render.resolution_y = size
     scene.render.resolution_percentage = 100
     scene.view_settings.view_transform = "Raw"
-    scene.use_nodes = True
-    tree = scene.node_tree
-    tree.nodes.clear()
+    if hasattr(scene, "compositing_node_group"):  # Blender 5
+        tree = scene.compositing_node_group = bpy.data.node_groups.new("denoise", "CompositorNodeTree")
+        tree.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+        done = tree.nodes.new("NodeGroupOutput")
+    else:
+        scene.use_nodes = True
+        tree = scene.node_tree
+        tree.nodes.clear()
+        done = tree.nodes.new("CompositorNodeComposite")
     image = tree.nodes.new("CompositorNodeImage")
     image.image = source
     clean = tree.nodes.new("CompositorNodeDenoise")
-    clean.use_hdr = True
-    done = tree.nodes.new("CompositorNodeComposite")
+    if "HDR" in clean.inputs:
+        clean.inputs["HDR"].default_value = True
+    else:
+        clean.use_hdr = True
     tree.links.new(image.outputs[0], clean.inputs[0])
     tree.links.new(clean.outputs[0], done.inputs[0])
     scene.render.image_settings.file_format = "OPEN_EXR"
@@ -286,13 +300,11 @@ def main():
     rects, swap = pack_lightmap(quads, args.size)
     vertices = np.concatenate([q[1] for q in quads])
     tile = np.concatenate([q[2] for q in quads])
-    light_uv = np.concatenate([lightmap_uv(r, s, args.size, q[1]) for r, s, q in zip(rects, swap, quads)])
+    light_uv = np.concatenate([lightmap_uv(r, s, args.size, q[1], q[5]) for r, s, q in zip(rects, swap, quads)])
     faces, big_materials, base = [], [], 0
-    for name, points, *_ in quads:
-        n = len(points) // 2
-        for i in range(n - 1):
-            faces.append((base + i, base + i + 1, base + n + i + 1, base + n + i))
-            big_materials.append(number[name])
+    for name, points, _, _, _, rows in quads:
+        faces += band_faces(points, rows, base)
+        big_materials += [number[name]] * (len(faces) - len(big_materials))
         base += len(points)
     big = make_object("big", vertices, faces, materials, big_materials, tile)
     layer = big.data.uv_layers.new(name="light")

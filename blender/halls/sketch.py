@@ -80,10 +80,9 @@ def add_geometry(kit, out):
         finish(materials[-1], kit.materials[name])
     number = {name: i for i, name in enumerate(names)}
     vertices, faces, which, tile, base = [], [], [], [], 0
-    for name, points, uv, *_ in kit.big:
-        n = len(points) // 2
-        faces += [(base + i, base + i + 1, base + n + i + 1, base + n + i) for i in range(n - 1)]
-        which += [number[name]] * (n - 1)
+    for name, points, uv, _, _, rows in kit.big:
+        faces += bake.band_faces(points, rows, base)
+        which += [number[name]] * (len(faces) - len(which))
         vertices.append(points)
         tile.append(uv)
         base += len(points)
@@ -98,7 +97,9 @@ def add_geometry(kit, out):
         tile.append(uv)
         base += len(points)
     if faces:
-        bake.make_object("small", np.concatenate(vertices), faces, materials, which, np.concatenate(tile))
+        small = bake.make_object("small", np.concatenate(vertices), faces, materials, which, np.concatenate(tile))
+        small.data.polygons.foreach_set("use_smooth", np.ones(len(faces), bool))
+        small.data.set_sharp_from_angle(angle=math.radians(35))
 
 
 def add_machines(helper, out, screens, cards):

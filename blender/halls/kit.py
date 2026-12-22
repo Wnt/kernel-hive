@@ -12,8 +12,8 @@ import numpy as np
 
 class Kit:
     def __init__(self):
-        # (material, points, uv0, width, height): two rows of n points each, the
-        # lower row first; n is 2 for a plain rectangle, more for a curved strip.
+        # (material, points, uv, width, height, rows): rows of n points each, the
+        # lowest row first; two rows of two are a plain rectangle.
         self.big = []
         self.small = []  # (material, points, faces, uv0, flat: one loose face)
         self.lights = []  # area lights: centre, facing, width, height, watts, colour
@@ -66,7 +66,7 @@ class Kit:
             m = self.materials[material]["metres"]
             u, v = uv0
             uv = [(u / m, v / m), ((u + w) / m, v / m), ((u + w) / m, (v + h) / m), (u / m, (v + h) / m)]
-        self.big.append((material, p[[0, 1, 3, 2]], np.array(uv, float)[[0, 1, 3, 2]], w, h))
+        self.big.append((material, p[[0, 1, 3, 2]], np.array(uv, float)[[0, 1, 3, 2]], w, h, 2))
 
     def strip(self, material, low, high, front):
         """A curved band between two rows of points, one smooth piece of lightmap.
@@ -85,7 +85,51 @@ class Kit:
         m = self.materials[material]["metres"]
         uv = np.concatenate([np.column_stack([run, np.zeros(len(run))]),
                              np.column_stack([run, np.full(len(run), h)])]) / m
-        self.big.append((material, np.concatenate([a, b]), uv, float(run[-1]), h))
+        self.big.append((material, np.concatenate([a, b]), uv, float(run[-1]), h, 2))
+
+    def grid(self, material, rows, front, small=False, plan=False, crease=35.0):
+        """A smooth surface through rows of points, each row as long as the others.
+        front is as in strip, for the first band. It is cut where it bends by more
+        than `crease` degrees between bands. small: its light is kept in the vertices.
+        plan: the texture lies as if seen from above, else it follows the surface."""
+        local = np.asarray(rows, float)
+        m, n = local.shape[:2]
+        p = self.place(local.reshape(-1, 3)).reshape(m, n, 3)
+        across = np.cross(p[:-1, 1:] - p[:-1, :-1], p[1:, :-1] - p[:-1, :-1])
+        # A band that starts in a point has no area there: take the other diagonal in.
+        across += np.cross(p[1:, 1:] - p[1:, :-1], p[1:, 1:] - p[:-1, 1:])
+        middle = min(n // 2, n - 2)
+        want = {"up": np.array([0, 1, 0]), "down": np.array([0, -1, 0])}.get(
+            front if isinstance(front, str) else None)
+        if want is None:
+            want = self.place([front])[0] - p[0, middle]
+        if across[0, middle] @ want < 0:
+            p, local, across = p[:, ::-1], local[:, ::-1], across[:, ::-1]
+        size = np.linalg.norm(across, axis=2, keepdims=True)
+        normal = across / np.maximum(size, 1e-12)
+        bend = np.degrees(np.arccos(np.clip((normal[1:] * normal[:-1]).sum(axis=2), -1, 1)))
+        solid = (size[1:, :, 0] > 1e-9) & (size[:-1, :, 0] > 1e-9)
+        cuts = [i + 1 for i in range(m - 2) if solid[i].any() and np.median(bend[i][solid[i]]) > crease]
+        metres = self.materials[material]["metres"]
+        for a, b in zip([0, *cuts], [*cuts, m - 1]):
+            part = p[a:b + 1]
+            count = b + 1 - a
+            along = np.linalg.norm(np.diff(part, axis=1), axis=2).mean(axis=0)
+            up = np.linalg.norm(np.diff(part, axis=0), axis=2).mean(axis=1)
+            u, v = np.concatenate([[0], np.cumsum(along)]), np.concatenate([[0], np.cumsum(up)])
+            if u[-1] < 1e-4 or v[-1] < 1e-4:
+                continue
+            if plan:
+                flat = local[a:b + 1].reshape(-1, 3)
+                uv = np.column_stack([flat[:, 0], -flat[:, 2]]) / metres
+            else:
+                uv = np.column_stack([np.tile(u, count), np.repeat(v, n)]) / metres
+            if small:
+                faces = [(k * n + i, k * n + i + 1, (k + 1) * n + i + 1, (k + 1) * n + i)
+                         for k in range(count - 1) for i in range(n - 1)]
+                self.small.append((material, part.reshape(-1, 3), faces, uv, False))
+            else:
+                self.big.append((material, part.reshape(-1, 3), uv, float(u[-1]), float(v[-1]), count))
 
     def wall(self, material, x0, x1, y0, y1, z=0.0, fit=False):
         """Facing +z."""
@@ -126,7 +170,7 @@ class Kit:
             spread = np.ptp(local, axis=0)
             axes = [i for i in range(3) if i != int(np.argmin(spread))]
             t = local[:, axes] / m
-        elif uv is None:
+        elif uv is None:  # the front view
             t = np.asarray(points, float)[:, [0, 1]] / m
         else:
             t = np.asarray(uv, float)
