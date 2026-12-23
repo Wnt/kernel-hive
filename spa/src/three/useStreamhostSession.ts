@@ -9,7 +9,7 @@ import {
 import { setDebugTile, clearDebugTile, logClientEvent } from './clientDebug';
 import { attachSessionResume } from './streamClient/sessionResume';
 import {
-  consumeRetry, retryLimit, RETRY_REASON_NO_KEYFRAME,
+  consumeRetry, giveUpMessage, retryLimit, RETRY_REASON_NO_KEYFRAME,
   keyframeWaitMs, RELIVE_KEYFRAME_WAIT_MS, RETRY_BACKOFF_MS, RESTORE_BACKOFF_MS,
 } from './streamClient/retryBudget';
 import { isVisible } from './streamClient/resumeSignals';
@@ -297,7 +297,7 @@ export function useStreamhostSession(
       teardownAttempt();
       // The budget is real on BOTH ladders now (retryBudget.ts): it used to be
       // checked only pre-paint, so a live session counted 5/4, 6/4, 7/4… forever.
-      const v = consumeRetry(attempt, liveReached);
+      const v = consumeRetry(attempt, liveReached, why);
       attempt = v.attempt;
       // Every retry goes to TELEMETRY as well as the console: a visitor's
       // console is the one place the operator cannot look.
@@ -305,9 +305,7 @@ export function useStreamhostSession(
       logClientEvent('connect-retry', `attempt=${attempt}/${v.limit} live=${liveReached} restore=${expectedRestore} why=${why}`);
       tel.retry({ attempt, limit: v.limit, reason: why, live: liveReached, restore: expectedRestore, exhausted: v.exhausted });
       if (v.exhausted) {
-        fail(liveReached
-          ? 'lost the connection to this tile — tap Reconnect to try again'
-          : 'timed out negotiating tile stream (poster fallback)');
+        fail(giveUpMessage(why, liveReached));
         return;
       }
       // `attempt` was just incremented, so attempt 1 uses index 0. The previous

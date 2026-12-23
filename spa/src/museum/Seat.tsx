@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { stationAttrs } from '../analytics/stationAttrs';
 import { bindingFromManifest } from '../three/archetypeRegistry';
+import { GONE_MESSAGE } from '../three/streamClient/retryBudget';
 import { useLiveStream } from '../three/useLiveStream';
 import type { RuntimeVMManifestEntry } from '../types';
 import { LOCAL_KEYS_ATTR } from '../ui/grid/StreamView/keyboardLock';
@@ -53,6 +54,9 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
   /** The model has keys of its own to tap for a keyboard. */
   const [keyed, setKeyed] = useState(true);
   const live = phase === 'live';
+  // A copy that was taken back is over at once; behind the wall it may yet become the visitor's.
+  const gone = phase === 'error' && session.message === GONE_MESSAGE && !paused;
+  useEffect(() => { if (gone) onRetry?.(); }, [gone, onRetry]);
 
   // The model with its keys may come after one has sat down. A machine with a drawing
   // of its own is used by those keys, and without them needs the page's keyboard.
