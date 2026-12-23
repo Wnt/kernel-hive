@@ -94,6 +94,12 @@ def pose(q, data, t):
     return Matrix.Translation(shift) @ rot.to_4x4()
 
 
+def still(m, n):
+    """The same place but for rounding: up to 0.01 mm, as for a child that only follows its parent."""
+    d = np.abs(np.array(m) - np.array(n))
+    return d[:3, :3].max() < 2e-5 and d[:3, 3].max() < 0.01
+
+
 def crossing(a, b, rel):
     """Boxes (n, 2, 3) shared by the triangle pairs of `a` and `b` that cut each other, b placed by rel in a's frame."""
     v = b[0] @ np.array(rel.to_3x3()).T + np.array(rel.translation)
@@ -167,7 +173,7 @@ def at_rest(full, name, info, world, stand, steps):
             k = crossing(full[a], full[b], rel[0])
             known = [k, seen_from_b(k, rel[0])] if len(k) else None
             for s in range(1, n + 1):  # a pair is named at the step that brings it together, not at the later ones
-                if np.allclose(np.array(rel[s]), np.array(rel[s - 1]), atol=1e-4):
+                if still(rel[s], rel[s - 1]):
                     continue
                 new = real(full[a], full[b], rel[s], known)
                 if len(new):
@@ -207,7 +213,7 @@ def run(path, samples=64):
         for x, a in enumerate(ids):
             for b in ids[x + 1 :]:
                 rel = [ma.inverted() @ mb for ma, mb in zip(at[a], at[b])]
-                if all(np.allclose(np.array(m), np.array(rel[0]), atol=1e-4) for m in rel):
+                if all(still(m, rel[0]) for m in rel):
                     continue
                 ends = [(crossing(full[a], full[b], m), m) for m in (rel[0], rel[-1])]
                 known = [np.concatenate(x) for x in zip(*[(p, seen_from_b(p, m)) for p, m in ends])]
