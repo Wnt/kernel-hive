@@ -147,9 +147,9 @@ def drive_body(m, uv, rects):
     k.at(85, 143, 40).box(100, 4, 21, "black", floor=True)
     k.at(110, 151, 49).tube([(7.0, -17), (8.0, -16), (8.0, 16), (7.0, 17)], "capgrey", "x", 20)  # stepping motor
     k.at(110, 151, 49).tube([(2.0, -22), (2.0, 22)], "pin", "x", 10)
-    k.at(50, 147.5, 36.6).box(12, 9, 9, "nylon", floor=True)  # power
+    k.at(42.2, 147.5, 36.6).box(12, 9, 9, "nylon", floor=True)  # power, left of the header
     for i in range(4):
-        k.at(50 + (i - 1.5) * 2.5, 154.6, 41).box(0.8, 4, 0.8, "pin", floor=True)
+        k.at(42.2 + (i - 1.5) * 2.5, 154.6, 41).box(0.8, 4, 0.8, "pin", floor=True)
     k.at(72, 149, 31.6).box(45, 8, 8.6, "header", floor=True)  # 34 way ribbon
     k.at(72, 154.6, 32).box(44, 5, 6.4, "socket", floor=True)
     for x in (44, 126):

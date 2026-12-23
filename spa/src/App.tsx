@@ -180,7 +180,6 @@ export default function App() {
             </Suspense>
           )}
         />
-        <Route path="/museum/next" element={<MuseumRedirect />} />
         <Route path="/museum2" element={<MuseumRedirect />} />
 
         {/* ---------- the walk-in surfaces, in the SAME router ----------

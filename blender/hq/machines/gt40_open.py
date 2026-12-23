@@ -165,10 +165,10 @@ def terminal(a, arts, closed, at, materials):
         if s < 0:
             return [mv(8, (-30, 0, 0), (0, 0.2)), mv(8, (0, 0, 26), (0.2, 0.4)), mv(8, (0, 640, 0), (0.4, 1))]
         return [
-            mv(8, (s * 4, 0, 0), (0, 0.1)),
-            mv(8, (0, 0, 26), (0.1, 0.25)),
-            mv(8, (s * 26, 0, 0), (0.25, 0.4)),
-            mv(8, (0, 640, 0), (0.35, 1)),
+            mv(8, (s * 5.5, 0, 0), (0, 0.12)),
+            mv(8, (0, 0, 26), (0.12, 0.27)),
+            mv(8, (s * 24.5, 0, 0), (0.27, 0.42)),
+            mv(8, (0, 640, 0), (0.37, 1)),
         ]
 
     parts = [
@@ -207,7 +207,7 @@ def terminal(a, arts, closed, at, materials):
         P("heatsink_deflection", "Deflection amplifiers", new["sink"], [mv(5, (-190, 0, 0))], "chassis", note="Four power transistors drive the two pairs of coils."),
         P("board_g836", "Regulator board", new["g836"], [mv(6, (0, 0, 300), (0, 0.6))], "chassis", note="G836. Four connectors on its strip feed the rest of the display."),
         P("heatsink_regulator", "Regulator heat sink", new["regsink"], [mv(6, (0, 0, 240), (0.2, 0.8))], "chassis"),
-        P("supply_hv", "High-voltage supply", new["hv"], [mv(6, (0, 0, 270), (0.4, 1))], "chassis", note="Makes the anode voltage of the tube."),
+        P("supply_hv", "High-voltage supply", new["hv"], [mv(6, (-13, 0, 0), (0.35, 0.45)), mv(6, (0, 0, 270), (0.44, 1))], "chassis", note="Makes the anode voltage of the tube."),
         # --- processor
         P("base", "Processor chassis", [*sys, *new["cage"]], ao=(2048, 1024), note="The box of a PDP-11/05: card cage on the left, power supply on the right."),
         P("panel_left", "Left side panel", closed["panel_left"], aside(-1), ao=(512, 512), note="Four screws. The modules come out on this side."),
@@ -254,9 +254,11 @@ def terminal(a, arts, closed, at, materials):
         P("panel_memory", "Memory shield", new["plate"], out(4), note="A bare plate beside the serial interface."),
         P("psu", "Power supply", new["psu"], [mv(12, (0, 0, 215))], ao=(1024, 1024), note="H740: 5, 15 and minus 15 volts for the modules, with a fan in front."),
         # --- cables
+        # The keyboard and mains cords hang in the slot of the cover's floor, whose rear lip is closed. A real cord is drawn down
+        # through it and bends; these swing out stiff, so both pass the lip, and the mains cord its twin to the control box.
         P("cable_keyboard", "Keyboard cable", kbd, fold(590, 13, 64), note="It plugs into the display and runs on to the processor inside the thick grey cable."),
         P("cable_scope", "Display cable", scope, fold(bend.y, bend.z, 62), note="Position, intensity and keyboard signals in one jacket."),
-        P("cable_mains", "Mains cable", [main_low], fold(620, 4.2, 66)),
+        P("cable_mains", "Mains cable", [main_low], [hg(1, gt(0, 620, 4.2), (1, 0, 0), -66, (0.15, 1)), mv(1, (0, 0, 30), (0, 0.2)), mv(1, (0, 0, -30), (0.6, 1))]),
         P("cable_desk", "Cables on the desk", [*cords, *new["bends"]], note="Mains, keyboard, serial line and the cord that feeds the processor."),
         P("pen", "Light pen", pen, [mv(1, (0, -265, 0), (0, 0.5)), hg(1, gt(0, 0, 160), (1, 0, 0), 90, (0.4, 1)), mv(1, (0, 0, -150), (0.5, 1))],
           note="It sees the beam pass and tells the processor which line it points at."),

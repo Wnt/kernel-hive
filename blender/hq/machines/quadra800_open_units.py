@@ -384,9 +384,9 @@ def board_power(m, arts):
         k.at().lead(
             [
                 (a[0], a[1], a[2] - 1),
-                (a[0], a[1], a[2] + 12),
-                (45 + i % 2 * 2, (a[1] + y) / 2, a[2] + 19 + i % 3 * 2),
-                (x - 5, y, a[2] + 6),
+                (a[0], a[1], a[2] + 4),
+                (45 + i % 2 * 2, (a[1] + y) / 2, a[2] + 3 + i % 3 * 2),
+                (x - 5, y, a[2] + (1 if y > 230 else -12)),  # the four-way end stays under the CD-ROM drive
                 (x - 7, y, z + 12),
                 (x - 4, y, z + 2),
                 (x + 1, y, z),
