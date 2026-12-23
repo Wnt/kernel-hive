@@ -24,12 +24,11 @@
           ["F8", "PROPERTIES: its option sheet"],
           ["F4", "COPY, then click where to"],
           ["F6", "MOVE, then click where to"],
-          ["F2", "DELETE"],
-          ["Page Up", "UNDO"],
-          ["Page Down", "STOP"],
+          ["F2", "DELETE: answer YES or NO, top left"],
           ["Home", "NEXT field in a form"]
         ] },
-        { "p": "The left mouse button selects. The right one adjusts: click it further on to stretch the selection up to there." }
+        { "p": "The left mouse button selects. The right one adjusts: click it further on to stretch the selection up to there." },
+        { "note": "Try it: click Help, select CUSP Buttons, press F4 and click the empty grey desktop. The paper is now yours." }
       ]
     },
     {
@@ -41,7 +40,7 @@
           "Press F7. The document opens in the same window."
         ] },
         { "p": "It looks like a printed page, with its fonts and margins, because that is the point: what you see is what the laser printer would give you. In 1981 other office machines showed green letters and codes." },
-        { "note": "Scroll with the arrows at the window's right edge. Close in the title bar takes you back to the list." }
+        { "note": "The + at the window's right edge turns to the next page, the - turns back. Close in the title bar takes you to the list again." }
       ]
     }
   ]

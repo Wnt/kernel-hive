@@ -333,7 +333,7 @@ RUNNING, and Pilot refuses to run it until its software option has been bought:
    ten minutes or more on a loaded server. The STATUS column must say RUNNING.
 
 Then *Close All*, a click on the empty desktop so that nothing is selected, and the
-pointer to the top-left corner. Typing changes nothing on this screen, so
+pointer to the top-left corner. Letters change nothing on this screen, so
 `checkpoint-guard recapture star` needs a `CPG_DIRTY_CMD` that does, such as a
 click on Help; without one it refuses and leaves the old golden alone.
 
