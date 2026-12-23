@@ -282,7 +282,7 @@ def open_kit(a, arts):
     dvd = (-49.5, 16.0, 289.0)
     add("connector_dvdpower", "DVD-ROM power plug", un.dvd_power(m, arts),
         [mv(4, (0, 24, 0), (0, 0.1)), lay_down(4, dvd, 90, (0.6, 0.9), (1, 0, 0)), mv(4, (3, -112, -52.4), (0.6, 1)),
-         *route(6, (0, -46, 0), (203, 0, 0), (0, -268, 0), (-408, 0, 0), (0, 0, -229.6), t0=0.06, t1=0.75)], "")  # fmt: skip
+         *route(6, (0, -46, 0), (203, 0, 0), (0, -268, 0), (-408, 0, 0), (0, 0, -229.6), t0=0.06, t1=0.75)], "Four wires with 5 and 12 volts for the drive.")  # fmt: skip
     disk = ((0, 0, 92), (202, 0, 0), (0, -612, 0), (-345, 0, 0), (0, 0, -130.5))
     k = Kit(arts)
     un.disk_end(k)
@@ -292,8 +292,8 @@ def open_kit(a, arts):
 
     # plugs and ribbons
     add("connector_optical", "DVD-ROM cable plug", un.optical_plugs(m, arts),
-        [mv(4, (0, 24, 0), (0, 0.1)), lay_down(4, (22, 16.0, 288.4), 90, (0.6, 0.9), (1, 0, 0)), mv(4, (0, -112, -53.4), (0.6, 1))], "")  # fmt: skip
-    add("connector_drive", "Drive ribbon cable", un.door_ribbon(m, arts), world(2, (0, -14.5, 0)), "", rests=("panel_door",), **dr)
+        [mv(4, (0, 24, 0), (0, 0.1)), lay_down(4, (22, 16.0, 288.4), 90, (0.6, 0.9), (1, 0, 0)), mv(4, (0, -112, -53.4), (0.6, 1))], "The drive end of the flat cable that carries the data of the disc.")  # fmt: skip
+    add("connector_drive", "Drive ribbon cable", un.door_ribbon(m, arts), world(2, (0, -14.5, 0)), "The board end of the DVD-ROM drive's flat cable. It runs under the hinge, so the door can open.", rests=("panel_door",), **dr)
     y, z = lay.POWER
     main = (lay.FACE - 17.4, y, z)
     add("connector_power", "Main power plug", un.power_plug(m, arts),
@@ -302,7 +302,7 @@ def open_kit(a, arts):
     yd, zd = lay.IDE_DISK
     add("connector_disk", "Disk cable plug", un.disk_plugs(m, arts),
         [*world(2, (0, 0, 70), (-92, 0, 0), (0, 0, -51.3)), lay_down(2, (lay.FACE - 11.5, yd, zd), 90, (0.25, 0.8)), *world(6, *disk, t0=0.35)],
-        "", **dr)  # fmt: skip
+        "The board end of the flat cable to the hard disk. It sits beside the hinge of the door.", **dr)  # fmt: skip
     yp, zp = lay.PANEL
     ys, zs = lay.SPEAK
     small = ((95, 0, 60), (0, -405, 0), (-78, 0, 0), (0, 0, -102.7))
