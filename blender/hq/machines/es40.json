@@ -560,7 +560,7 @@
   }
  },
  "with": [
-  {"model": "table_es40", "pos": [0.764, 0.0, 0.04]},
+  {"model": "table_es40", "pos": [0.764, 0.0, 0.04], "rotY": 0},
   {"model": "mon_mv540", "pos": [0.7, 0.72, -0.024], "rotY": 0, "screen": true},
   {"model": "set_es40", "pos": [0.0, 0.0, 0.0], "rotY": 0}
  ],
