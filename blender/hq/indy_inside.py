@@ -365,7 +365,7 @@ INFO = {
                        [(3, (-3, 0, 0)), (3, (0, 0, 150)), (3, (190, 0, 0))]),
     "cable_scsi": ("SCSI cable", "The ribbon, its terminator and the disk's power lead.", [(4, (0, 0, 130)), (4, (70, -205, 0))]),
     "hdd": ("Hard disk", "The 3.5-inch SCSI disk that IRIX starts from.", [(5, (0, 0, 25)), (5, (0, 4, 0)), (5, (0, 0, 80)), (5, (190, -30, 0))]),
-    "drive_cage": ("Lower drive bracket", None, [(6, (-6, 6, 0)), (6, (0, 0, 70)), (6, (196, -36, 0)), (6, (0, 0, -48))]),
+    "drive_cage": ("Lower drive bracket", "Holds the hard disk. The drives sit one above the other, each in its own bracket.", [(6, (-6, 6, 0)), (6, (0, 0, 70)), (6, (196, -36, 0)), (6, (0, 0, -48))]),
     "card_cpu": ("CPU module", "The MIPS processor sits under the pin heat sink. Two screws hold the module.",
                  [(7, (0, 0, 14)), (7, (0, 6, 0)), (7, (0, 0, 96)), (7, (-20, -205, 0))]),
     "ram": ("Memory modules", "Eight 72-pin modules, fitted in groups of four.", [(9, (0, 0, 120)), (9, (0, 205, 0))]),
@@ -375,7 +375,7 @@ INFO = {
             [(8, (0, -9, 0)), (8, (0, 0, 80)), (8, (-150, 0, -40))]),
     "mainboard": ("Main board", "Memory controller MC, video chip VINO, audio chip HAL2 and every rear connector but the monitor's.",
                   [(11, (0, -24, 0)), (11, (0, 0, 74)), (11, (0, 225, 0))]),
-    "base": ("Metal chassis", None, []),
+    "base": ("Metal chassis", "The steel floor and walls of the case. Every other part hooks, slides or screws into it.", []),
 }  # fmt: skip
 
 

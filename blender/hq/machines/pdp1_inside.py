@@ -287,7 +287,7 @@ def open_kit(a, arts):
     z = (0, 0, 1)
     parts = [
         P("frame", "Main frame", [*c["frame"], *c["panel_end"], *mk("posts", posts, *(lambda k, i=i: pc.fan(k, i) for i in (0, 2, 3)))], ao=(2048, 2048), note="Four bays in a row. The front with the wiring is to the right of the console, the rear to its left."),
-        P("console", "Console", [*console, *(o for n in ("panel_header", "panel_punch_left", "panel_punch_right", "panel_low") for o in c[n])], ao=(2048, 2048)),
+        P("console", "Console", [*console, *(o for n in ("panel_header", "panel_punch_left", "panel_punch_right", "panel_low") for o in c[n])], ao=(2048, 2048), note="Lamps show what the registers hold; the switches below them set an address and a word."),
         P("console_bay", "Inside the console bay", mk("console_bay", pc.shelf, pc.cables), note="Shelf of the punch, chutes for the chips and for the tape, bundles to the logic."),
     ]  # fmt: skip
     text = {
@@ -321,6 +321,9 @@ def open_kit(a, arts):
                     f"{where} door, bay {li.BAYS[pair]}, {'far' if far else 'near'} leaf",
                     c[f"panel_door_{side}_{i + 1}"],
                     [H(step, (sx + s * lay.W, sy + hinge, 900), z, 90 * s * (1 if far else -1), span)],
+                    note=f"Covers the wiring side of bay {li.BAYS[pair]}."
+                    if s > 0
+                    else f"Behind it hangs the plenum door of bay {li.BAYS[pair]} with its power supplies.",
                 )
             )
     carry = {

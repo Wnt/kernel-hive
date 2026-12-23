@@ -131,7 +131,7 @@ def open_kit(a, arts):
         ("cpu", "left"): 115,
         ("cpu", "right"): 100,
     }
-    boxes = {"iom": "IOM configuration panel", "mmu": "Memory configuration panels", "cpu": "CPU configuration panel"}
+    boxes = {"iom": "IOM configuration panel", "mmu": "memory configuration panel", "cpu": "CPU configuration panel"}
     for n, (pivot, deg) in turns.items():
         _, u, face, side = n.split("_")
         front = face == "front"
@@ -140,6 +140,10 @@ def open_kit(a, arts):
         text = ""
         if front and side == "left":
             text = f"The {boxes[u]} hangs on its inside."
+        elif front:
+            text = "The bright strip on its free edge laps behind the left door."
+        else:
+            text = "The rear doors follow the front ones; only their louvres are known from a photo."
         parts.append(P(n, f"{word[u]} {face} door, {side}", fold(shut[n], ink, arts["flat"], []),
                        [hinge(1 if front else 2, pivot, (0, 0, 1), turn if deg > 0 else -turn, span)], note=text))  # fmt: skip
     for s, n in ((-1, "left"), (1, "right")):
@@ -293,8 +297,10 @@ def open_kit(a, arts):
         parts += [
             P(f"rack_{u}", "IOM board modules" if u == "iom" else "Memory unit boards", draw("rack_" + u, pos[u], rack), ao=(768, 768), mates=mates,
               note="Three modules are fitted; the space for two more is open to the rear door." if u == "iom" else "Generic boards: no photo or slot list of this cabinet was found."),
-            P(f"power_{u}", f"{word[u]} power column", draw("power_" + u, pos[u], plain_power, u), ao=(768, 768), mates=mates),
-            P(f"back_{u}", f"{word[u]} backpanel", draw("back_" + u, pos[u], plain_back, n, 5 + n), ao=(512, 512), mates=mates),
+            P(f"power_{u}", f"{word[u]} power column", draw("power_" + u, pos[u], plain_power, u), ao=(768, 768), mates=mates,
+              note="A photo shows the same column in this cabinet as in the CPU's." if u == "iom" else "Drawn like the CPU's: no photo of this one was found."),
+            P(f"back_{u}", f"{word[u]} backpanel", draw("back_" + u, pos[u], plain_back, n, 5 + n), ao=(512, 512), mates=mates,
+              note="Drawn like the CPU's: no photo of this one was found."),
         ]  # fmt: skip
     parts.append(P("board_iom", "IOM board with lamps", draw("led", pos["iom"], led), [move(6, (0, -300, 0), (0.5, 1))],
                    note="Seven red lamps on its front edge. Only the first few centimetres of its face follow a photo."))  # fmt: skip

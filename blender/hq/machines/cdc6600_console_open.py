@@ -87,6 +87,7 @@ def kit(a, arts):
                 draw(f"card{i}", ci.card, i),
                 [move(5, (-(75 + 25 * n), 0, 0), (0.15 * n, 0.7 + 0.15 * n))],
                 parent="preamplifier",
+                note="One of the eleven cards of the analog preamplifier. Its face is an estimate.",
             )
         )
     parts += [

@@ -183,12 +183,12 @@ def open_kit(a, arts):
         P("table", "Tables", c["desk"], ao=(2048, 2048), note="The display's electronics hang in a sheet-metal cabinet under the larger one."),
         P("display", "Display Type 30", [*c["display"], *c["panel_hood"], *c["panel_hood_rear"]], ao=(1024, 1024), note="A round tube of 16 inches with 1024 by 1024 points, and a light pen."),
         P("tube", "Picture tube", c["screen"], note="Shown dark, without a picture."),
-        P("typewriter", "Console typewriter", c["typewriter"], ao=(1024, 1024)),
+        P("typewriter", "Console typewriter", c["typewriter"], ao=(1024, 1024), note="An IBM electric typewriter adapted by Soroban Engineering. The computer types on it and reads its keys."),
         P("panel_front_left", "Front panel with window", c["panel_table_left"], [mv(1, (0, -700, 0), (0, 0.6)), mv(1, (-120, 0, -249), (0.6, 0.9))], note="Behind the window: the lamps of the X and Y coordinates."),
-        P("panel_front_right", "Front panel", c["panel_table_right"], [mv(1, (0, -700, 0), (0.1, 0.7)), mv(1, (120, 0, -249), (0.7, 1))]),
-        P("panel_rear", "Rear sheet", c["panel_table_rear"], [mv(2, (0, 750, 0), (0, 0.7)), mv(2, (0, 0, -249), (0.7, 1))]),
+        P("panel_front_right", "Front panel", c["panel_table_right"], [mv(1, (0, -700, 0), (0.1, 0.7)), mv(1, (120, 0, -249), (0.7, 1))], note="Closes the right half of the cabinet under the display."),
+        P("panel_rear", "Rear sheet", c["panel_table_rear"], [mv(2, (0, 750, 0), (0, 0.7)), mv(2, (0, 0, -249), (0.7, 1))], note="Behind it are the display control and the power supplies."),
         P("logic", "Display control", mk("logic", LOGIC_X, logic), note="Three mounting panels with plug-in modules: two ten-bit coordinates become the currents that deflect the beam."),
-        P("supplies", "Power supplies", mk("supplies", SUPPLY_X, supplies)),
+        P("supplies", "Power supplies", mk("supplies", SUPPLY_X, supplies), note="They feed the display. Only their front plates are known from a photo."),
     ]  # fmt: skip
     return {
         "parts": parts,

@@ -55,10 +55,10 @@ def open_kit(a, arts):
         P("keyboard_board", "Keyboard circuit board", new["board"], [mv(4, (0, 0, 135))], ao=(1024, 512),
           note="It scans the switches and sends each key to the terminal as a serial code. Seven lamps shine through the strip."),
         P("keycaps", "Keycaps", caps, [mv(7, (0, 0, 60))], "keyboard_board", ao=(1024, 512), note="83 keys."),
-        P("connector_cable", "Cable plug", new["plug"], [mv(3, (0, 6, 1.4), (0, 0.25)), mv(3, (0, 6, 48), (0.25, 0.65)), mv(3, (0, 34, -28), (0.65, 1))]),
+        P("connector_cable", "Cable plug", new["plug"], [mv(3, (0, 6, 1.4), (0, 0.25)), mv(3, (0, 6, 48), (0.25, 0.65)), mv(3, (0, 34, -28), (0.65, 1))], note="Joins the coiled cord to the circuit board."),
         P("speaker", "Speaker", new["speaker"], [mv(6, (0, -34, 0), (0, 0.4)), mv(6, (0, -8, 34), (0.4, 1))],
           note="It makes the key click and the bell."),
-        P("connector_speaker", "Speaker leads", new["leads"], [mv(5, (0, -11, 0), (0, 0.5)), mv(5, (0, 60, 32), (0.5, 1))]),
+        P("connector_speaker", "Speaker leads", new["leads"], [mv(5, (0, -11, 0), (0, 0.5)), mv(5, (0, 60, 32), (0.5, 1))], note="Two leads, yellow and brown, pushed onto the speaker."),
     ]  # fmt: skip
     plug = ki.drop_to(ki.J2[0], ki.J2[1] + 9.6, -ki.DEPTH + 4.4)
     tab = [sum(t) / 2 for t in zip(*ki.TABS, strict=True)]

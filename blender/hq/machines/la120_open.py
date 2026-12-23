@@ -234,7 +234,7 @@ def parts(r):
         P("paper", "Printed sheet", r["paper"], paper, note="Fanfold paper up to 378 mm wide, with holes along both edges."),
         P("paper_pile", "Paper supply", r["pile"], pile, note="The paper comes up from a pile on the floor, through a slot in the base."),
         P("paper_fold1", "Lower fold of the paper", r["fold1"], [hinge(1, p(0, -71, -607), X, -81, (0.74, 0.92))], "paper_pile", note="The sheets fold over each other at every perforation."),
-        P("paper_fold2", "Upper fold of the paper", r["fold2"], [hinge(1, p(0, -29, -317), X, 173, (0.74, 0.92))], "paper_fold1"),
+        P("paper_fold2", "Upper fold of the paper", r["fold2"], [hinge(1, p(0, -29, -317), X, 173, (0.74, 0.92))], "paper_fold1", note="The next sheet of the same strip, folded back over the one below."),
         P("cable_leads", "Mains and data cables", r["cables"], leads, note="The data cable led to the computer, or to a telephone modem."),
         P("shafts", "Tractor shafts and feed gears", r["shafts"], shafts, note="The motor turns the square shaft through the idler gear; the knob does it by hand."),
         P("tractors", "Paper tractors", r["tractors"], tractors, ao=(512, 512), note="Their pins go into the holes of the paper and pull it past the print head."),

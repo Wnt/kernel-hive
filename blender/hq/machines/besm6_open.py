@@ -32,6 +32,11 @@ CUT = 10  # the left pane ends this much lower behind the upper track, so that i
 LEAN = 15  # degrees; the panes end up leaning on the front edge of the desk board
 NAMES = ("BRUS, buffer registers", "UU, control unit", "AU, arithmetic unit", "UVU, control of the external units")
 IDS = ("brus", "uu", "au", "uvu")
+DESKS = {
+    "brus": "The desk has two blocks of keys in seven rows.",
+    "au": "The desk shows the state of the drums and tapes.",
+    "uvu": "The desk has a voltmeter, a thermometer and a loudspeaker.",
+}
 
 
 def window_open(m, arts):
@@ -133,7 +138,13 @@ def open_kit(a, arts, m, at, turned):
                 )
             )
             parts.append(
-                P(f"cards_{n}", f"Cards and keys of {n.upper()}", paint(put(ends + small)), parent=f"cabinet_{n}")
+                P(
+                    f"cards_{n}",
+                    f"Cards and keys of {n.upper()}",
+                    paint(put(ends + small)),
+                    parent=f"cabinet_{n}",
+                    note=f"The ends of the cards carry lamps and test sockets. {DESKS[n]}",
+                )
             )
             glass += put(cabinet.panes(m["clear"]))
             continue
@@ -178,17 +189,17 @@ def open_kit(a, arts, m, at, turned):
             op.hinge(4, mid, up, -90, (0.45, 1)), op.hinge(5, mid, up, 180),
         ]  # fmt: skip
         parts += [
-            P("cabinet_uu", "Cabinet UU, control unit", paint(put(shell + inside)), ao=(1024, 1024), mates=("desk_uu",)),
+            P("cabinet_uu", "Cabinet UU, control unit", paint(put(shell + inside)), ao=(1024, 1024), mates=("desk_uu",), note="It directs the work of the other units. It is the one that opens here."),
             P("cards_uu", "Cards in their places", paint(put(ends)), parent="cabinet_uu", note="Four rows of 75 places. The names of the units stand on the strips above them."),
             P("desk_uu", "Desk of the control unit", paint(put(tops)), parent="cabinet_uu", ao=(1024, 1024), mates=("cabinet_uu",), note="No picture shows what is under the panel, so it stays closed."),
-            P("keys_uu", "Keys and lettering", paint(put(small)), parent="desk_uu"),
+            P("keys_uu", "Keys and lettering", paint(put(small)), parent="desk_uu", note="98 keys on the desk of the control unit."),
             P("pane_front", "Front pane", put([right]), lift(1, -205, 0, 14, lay.H - lay.TOP - 1), note="Two panes slide in tracks and overlap in the middle. How they come out is an estimate."),
-            P("pane_rear", "Rear pane", put([left]), lift(2, 165, 6, 24, lay.H - lay.TOP - 1 - CUT)),
+            P("pane_rear", "Rear pane", put([left]), lift(2, 165, 6, 24, lay.H - lay.TOP - 1 - CUT), note="It slides in the track behind the front pane."),
             P("sockets", "Sockets behind the cards", put([wiring.front_side(arts, mat)]), parent="cabinet_uu", note="Two steel pins guide each card. Bare wires join the same contact of all sockets; the rest is wired by hand."),
             P("wiring", "Wiring side", put([wiring.rear_side(arts, mat)]), parent="cabinet_uu", note="Seen in photos only from the front through an empty rack; the view from the rear is an estimate."),
             P("card_shown", "Card marked \u0423", card("shown"), show, note="Four equal circuits one above the other: transistors in round cans, small transformers, resistors and diodes. The lamps and test sockets are on its end."),
             P("card_two", "Card marked \u0423\u0420", card("two"), [drawn("two", (0.15, 0.9))], note="Brown strips hold the transistors by their tops."),
-            P("card_three", "Second card marked \u0423\u0420", card("three"), [drawn("three", (0.3, 1))]),
+            P("card_three", "Second card marked \u0423\u0420", card("three"), [drawn("three", (0.3, 1))], note="The same kind as the other card marked УР."),
         ]  # fmt: skip
         for s, q, low, door in zip((-1, 1), ("left", "right"), cabinet.fronts(m), cabinet.doors(m), strict=True):
             if s > 0:  # dark laps behind the gaps; the sheet and the door that carry them open last
@@ -207,7 +218,14 @@ def open_kit(a, arts, m, at, turned):
             pin = at(UU, (s * 582, lay.D - 6, 950))
             parts.append(P(f"door_{q}", f"Rear door, {q}", paint(put(door)), [op.hinge(7, pin, up, s * -100, (0, 0.9) if s < 0 else (0.1, 1))],
                            ao=(256, 512), note="No picture shows the rear of a cabinet: an estimate."))  # fmt: skip
-    parts.append(P("glass", "Glass of the closed cabinets", glass))
+    parts.append(
+        P(
+            "glass",
+            "Glass of the closed cabinets",
+            glass,
+            note="Panes in front of the cards of the other three cabinets.",
+        )
+    )
     return {
         "parts": parts,
         "steps": STEPS,

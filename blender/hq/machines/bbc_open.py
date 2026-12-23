@@ -185,13 +185,13 @@ def open_kit(a, arts):
     fold = at(0, lay.Y(lay.PL13[1]), lay.ZB + 2)
     parts = [
         P("base", "Lower case", [*s["base"], *new["base"]], ao=(1024, 1024), note="The bus connectors open into the recess under the keyboard."),
-        P("screws_case", "Case screws", [*s["screws_case"], screws["screws_case"]], []),
+        P("screws_case", "Case screws", [*s["screws_case"], screws["screws_case"]], [], note="Two long screws that reach up through the case into the front of the lid."),
         P("panel_lid", "Lid", [*c["panel_lid"], *new["lid"]], [up(2, (0, 0, 160), (0, 0.6)), up(2, (0, 150, 190), (0.5, 1))], ao=(1024, 1024),
           note="Four screws hold it: two at the rear and two underneath."),
         P("keyboard", "Keyboard", [*new["keyboard"], *new["plug"], *s["lamps"]], keys_out, ao=(1024, 512), note="It has a circuit board and four chips of its own."),
-        P("keycaps", "Keycaps", c["keys"], [up(4, (0, 0, 34), (0.8, 1))], "keyboard", ao=(1024, 512), planar=("key",)),
+        P("keycaps", "Keycaps", c["keys"], [up(4, (0, 0, 34), (0.8, 1))], "keyboard", ao=(1024, 512), planar=("key",), note="73 keys and the space bar. The red ones, f0 to f9, can be given commands of their own."),
         P("speaker", "Loudspeaker", new["speaker"], [up(4, (0, 0, 34), (0.8, 1))], "keyboard", note="It sits under the slots at the left of the name strip."),
-        P("screws_under", "Keyboard and power supply screws", [*s["screws_keyboard"], *s["screws_psu"], screws["screws_under"]], [up(3, (0, 0, -42), (0, 0.6))]),
+        P("screws_under", "Keyboard and power supply screws", [*s["screws_keyboard"], *s["screws_psu"], screws["screws_under"]], [up(3, (0, 0, -42), (0, 0.6))], note="Two hold the keyboard and three hold the power supply, all from below."),
         P("psu", "Power supply", [*new["psu"], *s["psu"], *s["outlet"]], [*psu_out, op.hinge(7, at(-157.7, 0, 29), (0, 1, 0), 180)], ao=(1024, 1024),
           note="It gives +5 V, −5 V and +12 V. The six-way outlet feeds a disc drive."),
         P("cable_power", "Power leads", new["loom"], [up(5, (0, 0, 24)), up(6, (0, 0, 110), (0, 0.3)), up(6, (0, -195, 0), (0.1, 0.45)), up(6, (-330, 0, 0), (0.6, 1))],
@@ -203,7 +203,7 @@ def open_kit(a, arts):
         P("cable_keyboard", "Keyboard cable", new["ribbon"], [op.hinge(3, fold, (1, 0, 0), -12, (0.5, 1)), op.hinge(10, fold, (1, 0, 0), 38, (0, 0.35))], "mainboard",
           note="Soldered to the main board; its housing slides on to seventeen pins of the keyboard."),
         P("connector_video", "Video socket", [*s["video"], *new["socket"]], [up(8, (0, 46, 0), (0.35, 0.9))], note="It goes in from the rear and is held by a nut inside."),
-        P("screws_board", "Board screws", [screws["screws_board"]], [up(8, (0, 0, 40), (0, 0.8)), up(9, (0, 0, 190), (0, 1))]),
+        P("screws_board", "Board screws", [screws["screws_board"]], [up(8, (0, 0, 40), (0, 0.8)), up(9, (0, 0, 190), (0, 1))], note="They hold the main board to the lower case."),
         P("nut_video", "Video socket nut", new["nut"], [up(8, (0, -10, 0), (0, 0.3)), up(8, (0, 0, 26), (0.3, 0.7))], "mainboard",
           note="The nut and its solder tag hang on by two white wires to the board."),
     ]  # fmt: skip
@@ -245,7 +245,7 @@ def split_case_screws(parts, rear_screws, screws):
     low.objs = [*low.objs, behind[0]]
     low.name, low.id, low.motions = "Case screws below", "screws_case", [op.move(1, (0, 0, -44), (0.35, 1))]
     far = op.Part(
-        "screws_rear", "Case screws at the rear", [*rear_screws, behind[1]], [op.move(1, (0, 46, 0), (0.35, 1))]
+        "screws_rear", "Case screws at the rear", [*rear_screws, behind[1]], [op.move(1, (0, 46, 0), (0.35, 1))], note="Two screws in the rear wall that hold the back edge of the lid."
     )
     return [*parts[:2], far, *parts[2:]]
 

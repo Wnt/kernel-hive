@@ -62,11 +62,11 @@ def doors(m):
             move(1, (0, 0, -45 - lay.DOOR[0]), (b + 0.08, b + 0.2)),
         ]
         name = {"B": "Blue column door", "Y": "Yellow column door", "O": "Clear column door"}[c]
-        note = (
-            "Hollow sheet in a black frame, 1.5 m tall. The doors only cover: the frame carries the machine."
-            if c == "B"
-            else ""
-        )
+        note = {
+            "B": "Hollow sheet in a black frame, 1.5 m tall. The doors only cover: the frame carries the machine.",
+            "Y": "Built like the blue one. Blue and yellow doors take turns round the machine.",
+            "O": "Clear, so that the modules can be seen.",
+        }[c]
         parts.append(Part(f"panel_door_{i + 1}", name, obs, how, note=note))
     return parts
 
@@ -100,7 +100,9 @@ def covers(m):
                 f"Inner cover, {word}",
                 obs,
                 how,
-                note="Behind these flat covers run all the wires between the modules." if i == 5 else "",
+                note="Behind these flat covers run all the wires between the modules."
+                if i == 5
+                else "One of the flat covers inside the C. The wiring between the modules runs behind it.",
             )
         )
     return parts
@@ -135,7 +137,13 @@ def seat(m):
             ao=(512, 512),
             note="Two padded seats in one cover, over the power supplies of two columns.",
         ),
-        Part("panel_front", "Front cover of the bench", front, down),
+        Part(
+            "panel_front",
+            "Front cover of the bench",
+            front,
+            down,
+            note="Closes the front of the bench, before the power supplies.",
+        ),
     ]
 
 
@@ -182,6 +190,7 @@ def modules(kit, arts, x):
         [k.make("bits_upper", x)],
         [move(7, (0, 0, 80), (0, 0.6)), move(7, way(0, 100, 0), (0.55, 1))],
         parent="module",
+        note="It carries two of the module's four circuit boards and takes their heat to the cold bars.",
     )
     k = kit()
     ins.plate_side(k, arts, *spot, z1, "a", 2)
@@ -306,8 +315,22 @@ def build(a, arts, m):
             mates=("bench",),
             note="Twelve columns of 22.5 degrees.",
         ),
-        Part("ends", "Roof and end cabinets", ends, ao=(1024, 1024), mates=("frame", "bench")),
-        Part("bench", "Bench", seats + shut, ao=(1024, 1024), mates=("frame", "panel_seat", "panel_front")),
+        Part(
+            "ends",
+            "Roof and end cabinets",
+            ends,
+            ao=(1024, 1024),
+            mates=("frame", "bench"),
+            note="The roof has one plate for each column; a cabinet closes each end of the C.",
+        ),
+        Part(
+            "bench",
+            "Bench",
+            seats + shut,
+            ao=(1024, 1024),
+            mates=("frame", "panel_seat", "panel_front"),
+            note="The ring of seats round the columns hides the power supplies.",
+        ),
         Part(
             "power_clear",
             "Power supplies under the clear cover",
@@ -324,7 +347,12 @@ def build(a, arts, m):
             mates=("bench",),
             note="The blue box is a fan. Every segment of the bench holds such a set.",
         ),
-        Part("wires_power", "Control wires", thin + thin2),
+        Part(
+            "wires_power",
+            "Control wires",
+            thin + thin2,
+            note="Thin leads at the power supplies. Their task is an estimate.",
+        ),
     ]
     for i, name in ((4, "Column with all its modules"), (6, "Column with empty shelves")):
         k = kit()
@@ -349,6 +377,7 @@ def build(a, arts, m):
                 f"Power leads, {word}",
                 [k.make("bits_leads", x)],
                 [move(5, (s * 15 * math.cos(rad), s * 15 * math.sin(rad), 0))],
+                note="Red leads that bring the current to the modules from this side.",
             )
         )
     parts += doors(m)

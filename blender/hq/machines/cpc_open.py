@@ -418,11 +418,11 @@ def open_kit(a, arts):
           ao=(2048, 1024), mates=("keycaps",), note="Lies on its keys beside the base while the leads are still plugged in."),
         P("keyboard", "Keyboard frame", keyboard(m, uv, rects, plate), [up(4, (0, 0, -95)), up(5, (0, -55, 0), (0.6, 1))], "panel_top", ao=(1024, 512), mates=(),
           note="74 keys, each on a plunger that presses a contact foil."),
-        P("keycaps", "Keycaps", caps, [up(5, (0, 0, 32), (0.7, 1))], "keyboard", ao=(2048, 1024), mates=("panel_top", "keyboard"), planar=("key",)),
+        P("keycaps", "Keycaps", caps, [up(5, (0, 0, 32), (0.7, 1))], "keyboard", ao=(2048, 1024), mates=("panel_top", "keyboard"), planar=("key",), note="74 keys. Each cap sits on a plunger in the frame."),
         P("keyboard_plate", "Keyboard back plate", back_plate(m, uv, rects), [up(5, (0, 0, -34), (0.6, 1))], "keyboard", note="Holds the contact foil flat against the frame."),
         P("speaker", "Loudspeaker", speaker(m, uv), [up(5, (0, 0, -52), (0.6, 1))], "panel_top", note="Sits in the lid behind the tall slots and is fed by an amplifier on the main board."),
-        P("cable_keyboard", "Keyboard tail", tail, [up(3, (0, 0, 34)), up(5, (0, 135, 150), (0.35, 1))]),
-        P("cable_lid", "Speaker and lamp plugs", small, [up(3, (0, 0, 40)), up(5, (0, 150, 0), (0, 0.35)), up(5, (0, 0, 250), (0.35, 1))]),
+        P("cable_keyboard", "Keyboard tail", tail, [up(3, (0, 0, 34)), up(5, (0, 135, 150), (0.35, 1))], note="The flat end of the contact foil. It carries every key press to the main board."),
+        P("cable_lid", "Speaker and lamp plugs", small, [up(3, (0, 0, 40)), up(5, (0, 150, 0), (0, 0.35)), up(5, (0, 0, 250), (0.35, 1))], note="The loudspeaker and the power lamp sit in the lid, so their leads must come off before it does."),
         P("drive", "3-inch disc drive", units["drive"], [up(7, (0, -14, 0), (0, 0.22)), up(7, (0, 0, dz), (0.2, 0.7)), up(7, (dx, 14, 0), (0.6, 1)), turn(10, roll, (0, 1, 0), 180)],
           ao=(1024, 1024), mates=("drive_motor", "drive_front"), note="Reads one side of a 3-inch disc at a time; turn the disc over for the other."),
         P("drive_front", "Drive front", sort["front"], [up(11, (0, -48, 0))], "drive", note="Slot with a flap, the lamp and the eject button."),
@@ -436,7 +436,7 @@ def open_kit(a, arts):
         P("cable_12v", "12 V lead", lead, [], "mainboard", note="Leads 12 volts from the monitor's supply to the disc drive."),
         P("controls", "Switch and volume control", [*sort["controls"], *main.controls(m, uv, rects)], [up(8, (0, 0, 42), (0, 0.3))], "mainboard", note="Both are read from the rear; the leads end in plugs on the main board."),
         P("cable_floppy", "Disc drive ribbon", main.ribbon(m, uv, rects), [up(8, (0, 0, 30), (0.02, 0.32))], "mainboard", note="26 ways, passing under the drive to its rear, with the power leads beside it."),
-        P("screws_board", "Main board screws", main.screws(m, uv), [up(8, (0, 0, 22), (0.25, 0.45))], "mainboard"),
+        P("screws_board", "Main board screws", main.screws(m, uv), [up(8, (0, 0, 22), (0.25, 0.45))], "mainboard", note="They fix the main board to the base, beside two of the case screws that pass through it."),
         P("cable_earth", "Earth wire", main.earth(m, uv, held), [turn(6, main.EARTH, (0, 1, 0), -38, (0.5, 1))], "mainboard", note="Joins the edge of the board to the metal frame of the drive."),
     ]  # fmt: skip
     names = {
