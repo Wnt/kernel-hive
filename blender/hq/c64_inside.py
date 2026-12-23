@@ -448,8 +448,8 @@ def c64_open(a, arts):
           note="Two control ports, the power switch and the power socket."),
         P("connector_rear", "Serial and A/V sockets", dins, [up(8, (0, 46, 0))], "mainboard",
           note="The disk drive plugs into the serial bus, the monitor into the A/V socket."),
-        P("cable_keyboard", "Keyboard cable", [plug], [up(3, (0, 0, 222))]),
-        P("cable_led", "Power lamp cable", [plug2], [up(3, (0, 0, 318))]),
+        P("cable_keyboard", "Keyboard cable", [plug], [up(3, (0, 0, 222))], note="Brings the rows and columns of the keyboard to the main board."),
+        P("cable_led", "Power lamp cable", [plug2], [up(3, (0, 0, 318))], note="Feeds the red power lamp in the upper case."),
     ]  # fmt: skip
     names = {
         "ic_cpu": ("6510 CPU", 44, "8-bit processor at about 1 MHz, a relative of the 6502."),

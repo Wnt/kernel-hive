@@ -228,18 +228,18 @@ RISE = 90.0
 
 NAMES = {
     "base": ("Bottom case", "The computer stands on two rails, so the keyboard slides in under it."),
-    "panel_rear": ("Rear panel", ""), "screws_case": ("Rear case screws", ""), "screws_front": ("Front case screws", "The two long ones reach up through posts into the upper case; the short ones hold the front moulding."),
+    "panel_rear": ("Rear panel", "The back of the case, with openings for the sockets."), "screws_case": ("Rear case screws", "They hold the upper case at the back."), "screws_front": ("Front case screws", "The two long ones reach up through posts into the upper case; the short ones hold the front moulding."),
     "panel_cover": ("Upper case", "Its inside carries the moulded signatures of the people who made the Amiga, and a dog's paw print."),
-    "panel_front": ("Front cover", "Behind it a 256 KB memory cartridge plugs straight onto the edge of the main board."), "panel_door": ("Expansion door", ""), "panel_bezel": ("Front moulding", ""),
+    "panel_front": ("Front cover", "Behind it a 256 KB memory cartridge plugs straight onto the edge of the main board."), "panel_door": ("Expansion door", "Covers the expansion connector on the side of the case."), "panel_bezel": ("Front moulding", "The plastic front of the case, round the disk drive."),
     "shield": ("Metal shield", "Keeps the radio noise of the electronics inside."), "floppy_drive": ("3.5 inch disk drive", "Stores 880 KB on one disk; even Kickstart, the core of the system, is read from disk."),
     "ram_board": ("Kickstart memory board", "Lies upside down on the main board; its 256 KB hold Kickstart after it is read from disk."),
-    "mainboard": ("Main board", "Revision A of 1985, the board of the first Amigas."), "screws_board": ("Main board screws", ""), "shield_clock": ("Clock shield", "Under this pierced lid one 28 MHz oscillator sets the pace for the whole computer."),
-    "connectors": ("Rear and side connectors", ""), "psu": ("Power supply", "It fills the whole left side of the case; the mains switch sits on it."), "fan": ("Fan", ""),
+    "mainboard": ("Main board", "Revision A of 1985, the board of the first Amigas."), "screws_board": ("Main board screws", "They hold the main board to the bottom of the case."), "shield_clock": ("Clock shield", "Under this pierced lid one 28 MHz oscillator sets the pace for the whole computer."),
+    "connectors": ("Rear and side connectors", "Sockets for the monitor, printer, modem, a second disk drive, sound, mouse and joystick."), "psu": ("Power supply", "It fills the whole left side of the case; the mains switch sits on it."), "fan": ("Fan", "Stands between the power supply and the grille, and keeps the air moving."),
     "ic_cpu": ("68000 processor", "The same processor family as in the first Macintosh."), "ic_agnus": ("Agnus", "Shares out the memory and holds the blitter, which moves blocks of picture without the processor."),
     "ic_denise": ("Denise", "Makes the picture, sprites and up to 4096 colours."), "ic_paula": ("Paula", "Plays four channels of sampled sound and reads the disk."),
     "ic_cia": ("Two 8520 interface chips", "Timers and the ports for keyboard, printer and drive control."), "ic_rom": ("Start-up ROMs", "They only show the picture that asks for the Kickstart disk and load it."),
     "ram": ("Memory chips", "Eight chips make the 256 KB of memory on the main board."),
-    "cable_drive": ("Disk drive plugs", ""), "cable_power": ("Power plug", ""),
+    "cable_drive": ("Disk drive plugs", "One plug carries the data of the disk drive, the other its power."), "cable_power": ("Power plug", "Brings the voltages of the power supply to the main board."),
 }  # fmt: skip
 AO = {"base": (1024, 1024), "panel_cover": (768, 768), "panel_rear": (512, 512), "panel_bezel": (1024, 512), "panel_front": (256, 256), "shield": (512, 512), "floppy_drive": (512, 512), "psu": (512, 512), "fan": (256, 256), "mainboard": (1024, 1024), "ram_board": (512, 512)}  # fmt: skip
 ON_BOARD = ("ic_cpu", "ic_agnus", "ic_denise", "ic_paula", "ic_cia", "ic_rom", "ram", "connectors", "shield_clock")

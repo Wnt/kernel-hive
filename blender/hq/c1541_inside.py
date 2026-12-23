@@ -626,8 +626,8 @@ def open_kit(a, arts):
         P("head", "Read and write head", head(m, uv), [up(7, (0, 0, 50), (0.1, 0.9))], "drive_mech", note="Slides on two rails over 35 tracks. One side of the disk only."),
         P("motor_stepper", "Stepper motor", stp, [up(7, (0, 0, -44))], "drive_mech", note="Moves the head from track to track, 1.8 degrees a step."),
         P("flywheel", "Flywheel and belt", fly, [up(7, (0, 0, -58), (0.1, 1))], "drive_mech", note="Its weight smooths out the speed of the disk."),
-        P("cable_power", "Transformer plug", [plug1], [up(4, (0, 0, 12), (0, 0.18)), up(4, (42, 6, -20), (0.15, 0.4)), up(5, (0, 0, 78))]),
-        P("cable_drive", "Mechanism plugs", [plug2], [up(4, (0, 0, 12), (0, 0.18)), up(4, (-36, 0, -20), (0.15, 0.4)), up(5, (0, 0, 78)), up(6, (0, -120, 0), (0.2, 1))]),
+        P("cable_power", "Transformer plug", [plug1], [up(4, (0, 0, 12), (0, 0.18)), up(4, (42, 6, -20), (0.15, 0.4)), up(5, (0, 0, 78))], note="Brings the low voltages of the transformer to the board."),
+        P("cable_drive", "Mechanism plugs", [plug2], [up(4, (0, 0, 12), (0, 0.18)), up(4, (-36, 0, -20), (0.15, 0.4)), up(5, (0, 0, 78)), up(6, (0, -120, 0), (0.2, 1))], note="They join the drive mechanism to the circuit board."),
     ]  # fmt: skip
     names = {
         "ic_cpu": ("6502 CPU", 34, "The same kind of processor as in the computer, at 1 MHz."),

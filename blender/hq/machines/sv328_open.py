@@ -446,7 +446,7 @@ def open_kit(a, arts):
         P("cover", "Metal cover", obs["cover"], [go(3, (0, 0, 90), (0.1, 0.5)), go(3, (-412, 0, 0), (0.42, 0.86)), go(3, (0, 0, -150), (0.72, 1))], ao=(1024, 512), note="Tinplate over the whole board keeps radio interference in."),
         P("screws_cover", "Cover screws", obs["screws_cover"], [go(3, (0, 0, 30), (0, 0.12)), go(3, (0, 0, 90), (0.1, 0.5)), go(3, (-412, 0, 0), (0.42, 0.86)), go(3, (0, 0, -150), (0.72, 1))], note="They are sealed with red lacquer."),
         P(M, "Main board", obs[M], free, ao=(2048, 1024), note="The white print says 318-01, the number of the smaller sister model; the copper says 328-01."),
-        P("screws_board", "Board screws", obs["screws_board"], [go(5, (0, 0, 34))], M),
+        P("screws_board", "Board screws", obs["screws_board"], [go(5, (0, 0, 34))], M, note="They hold the main board and the shield under it."),
         P("shield", "Bottom shield", obs["shield"], [*free, *unhook], ao=(1024, 512), note="Yellow on the side of the solder joints. Springy fingers along two edges meet the metal cover; the bridge at the rear covers the expansion connector."),
         P("ic_cpu", "Z80A processor", obs["ic_cpu"], up(34, 0, 0.8), M, note="It runs at 3.58 MHz."),
         P("ic_vdp", "Video chip with its heat sink", obs["ic_vdp"], up(34, 0.05, 0.85), M, note="A Texas Instruments chip of the TMS9918 family under an aluminium bar; it makes the picture and has 16 KB of memory of its own."),
@@ -457,7 +457,7 @@ def open_kit(a, arts):
         P("ram_video", "16 KB video RAM", obs["ram_video"], up(24, 0.15, 1), M, note="Eight older chips of 16 kilobits that only the video chip can reach. 64 + 16 makes the 80K on the sticker."),
         P("heat_sink", "Heat sink with voltage regulators", obs["heat_sink"], up(56, 0, 0.8), M, note="The round metal can makes 5 volts, the small one beside it 12 volts."),
         P("port_cartridge", "Cartridge connector", obs["port_cartridge"], up(30, 0.1, 0.9), M, note="It sits upright under the door in the lid."),
-        P("connectors", "Joystick sockets, switch and power socket", obs["connectors"], [go(8, (26, 0, 0), (0, 0.6)), go(8, (0, 0, 14), (0.3, 1))], M),
+        P("connectors", "Joystick sockets, switch and power socket", obs["connectors"], [go(8, (26, 0, 0), (0, 0.6)), go(8, (0, 0, 14), (0.3, 1))], M, note="On the right side: two joysticks, the power switch and the lead of the power supply."),
         P("port_av", "Television socket", obs["port_av"], [go(8, (0, 0, 28), (0, 0.8))], M, note="A lead runs from here to the modulator box."),
     ]  # fmt: skip
     return {
