@@ -4,6 +4,9 @@ set -e
 cp /mnt/XF86Config /usr/X11R6/lib/X11/XF86Config
 ln -sf /usr/X11R6/bin/XF86_SVGA /usr/X11R6/bin/X
 cp /mnt/kh-xsession /etc/kh-xsession && chmod 755 /etc/kh-xsession
+# twm places a new window by a click with the X server grabbed, and the museum's
+# pointer (an X client) cannot answer a grab: the desktop froze on `xcalc &`.
+(echo RandomPlacement; echo NoGrabServer; cat /usr/X11R6/lib/X11/twm/system.twmrc) >/root/.twmrc
 echo 'inet 10.0.2.15 netmask 255.255.255.0' >/etc/ifconfig.ne2
 # NOTE: superseded by apply-rn.sh on the retronet station — the SLIRP netdev now
 # runs with restrict=on, so 10.0.2.2 is not a gateway; /etc/mygate is 10.99.0.2.
