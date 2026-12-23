@@ -265,8 +265,37 @@ class Shell:
                 kept.append(level)
         return np.sort(np.array(kept))
 
-    def draw(self, kit, material, columns=25):
-        """Bands round the shell."""
+    def rim_rows(self, hole):
+        """Those of the rows between a hole's ends that its rim has points on."""
+        s = self.rows[(self.rows > hole.s0 - 2e-5) & (self.rows < hole.s1 + 2e-5)].clip(hole.s0, hole.s1)
+        # Rows that end another hole can lie a hair from the next one, which the rim leaves out.
+        own = hole.levels(ROWS)
+        room = np.interp(s, own, np.gradient(own))
+        keep = [0]
+        for i in range(1, len(s) - 1):
+            if np.abs(own - s[i]).min() < 2e-5 or s[i] - s[keep[-1]] > 0.5 * room[i]:
+                keep.append(i)
+        return s[[*keep, len(s) - 1]]
+
+    def beside_hole(self, k, side, s, point):
+        """The shell's point at s beside the hole on seam k. Where the rim has no point
+        of its own it runs straight on, and so must the shell, or a slit opens."""
+        for hole in self.openings[k % len(self.seams)]:
+            if not hole.s0 < s < hole.s1:
+                continue
+            rim = self.rim_rows(hole)
+            i = int(np.searchsorted(rim, s))
+            if min(abs(rim[i] - s), abs(rim[i - 1] - s)) < 1e-9:
+                return point
+            ends = rim[i - 1:i + 1]
+            gap = hole.half(ends) / np.interp(ends, self.s, self.r)
+            low, high = self.point(k if side > 0 else k - 1, self.seam(k, ends) + side * gap, ends)
+            return low + (high - low) * (s - ends[0]) / (ends[1] - ends[0])
+        return point
+
+    def draw(self, kit, material, columns=25, bays=4):
+        """Bands round the shell, cut after so many bays: the longest piece sets how
+        fine the light of all the others can be."""
         rows = self.rows
         n = len(self.seams)
 
@@ -286,7 +315,7 @@ class Shell:
             first = open_.index(True) if any(open_) else 0
             start = first
             for k in range(first, first + n):
-                if not (open_[(k + 1) % n] or k == first + n - 1):
+                if not (open_[(k + 1) % n] or k == first + n - 1 or k + 1 - start == bays):
                     continue
                 grid = []
                 for s in levels:
@@ -295,7 +324,10 @@ class Shell:
                         a = self.seam(bay, s) + self.gap(bay, np.array(s))
                         b = self.seam(bay + 1, s) - self.gap(bay + 1, np.array(s))
                         row.append(self.point(bay, a + (b - a) * share, s)[1 if row else 0:])
-                    grid.append(np.concatenate(row))
+                    row = np.concatenate(row)
+                    row[0] = self.beside_hole(start, 1, s, row[0])
+                    row[-1] = self.beside_hole(k + 1, -1, s, row[-1])
+                    grid.append(row)
                 grid = np.array(grid)
                 middle = grid.shape[1] // 2
                 # The lowest rows may lie on one another at the foot, so the way up is the whole piece.
@@ -308,15 +340,7 @@ class Shell:
     def outline(self, k, hole):
         """Both edges of a hole as one line, up the left side and down the right,
         with the outward direction of the shell at each point."""
-        s = self.rows[(self.rows > hole.s0 - 2e-5) & (self.rows < hole.s1 + 2e-5)].clip(hole.s0, hole.s1)
-        # Rows that end another hole can lie a hair from the next one, which the rim leaves out.
-        own = hole.levels(ROWS)
-        room = np.interp(s, own, np.gradient(own))
-        keep = [0]
-        for i in range(1, len(s) - 1):
-            if np.abs(own - s[i]).min() < 2e-5 or s[i] - s[keep[-1]] > 0.5 * room[i]:
-                keep.append(i)
-        s = s[[*keep, len(s) - 1]]
+        s = self.rim_rows(hole)
         gap = hole.half(s) / np.interp(s, self.s, self.r)
         left = self.point(k - 1, self.seam(k, s) - gap, s)
         right = self.point(k, self.seam(k, s) + gap, s)

@@ -66,7 +66,19 @@ means about 2 percent, plus that assumption. Everything measured from the desk u
 **Screen.** `tv_fidelity14.py`: a British Fidelity 14 inch television of the early 1980s. It takes the place of a
 Japanese monitor and was never sold with this computer; its own table is in `spectrum.sources.md`. It has only an aerial
 socket and the FS-A1GT has no aerial output, so no signal lead joins the two: the AV lead ends free on the desk.
-The mouse is left out.
+
+**Mouse.** `fsa1gt_mouse.py`: Panasonic FS-JM1-H, the grey version of Panasonic's own MSX mouse, in PORT 1, where the station has its mouse. It was
+sold separately. Photos: MSX Wiki, pages Panasonic FS-JM1, Philips SBC 3810, Sony MOS-1 and Roland MU-1, which that wiki lists as the same mouse
+under other names (`lisakuvat/hiiri-*`; for local comparison only).
+
+| item | modelled | photo | |
+|---|---|---|---|
+| Outline | 62 x 94 mm, half circle at the tail, sides closing in towards the buttons | FS-JM1 underside, SBC 3810 top, both nearly square | SCALED, set by the 17 mm nose of the nine-pin plug in the second photo |
+| Height and arch | 32 mm over the tail, 21 mm at the buttons, seam at 9 mm | FS-JM1-H with its box, MOS-1 at an angle | ESTIMATE: no photo from the side |
+| Buttons | two brownish grey trapezoids that run over the front edge, a bar of the shell between them | FS-JM1-H top | SCALED |
+| Name plate | black, Panasonic in gold, in the tail above the seam | FS-JM1-H with its box | place and size SCALED; the letters are those of the computer |
+| Underside | two pads, disc and ball, simplified; no label, screws or ribs | FS-JM1 underside | it lies on the desk |
+| Plug and lead | black body with ribs on a bare steel nose, sleeve, ferrite core, dark grey lead 4.2 mm | FS-JM1-H top and underside; ribs from MU-1 | SCALED; the ribs are an ESTIMATE for this version. The course of the lead is free and shorter than the real one |
 
 Fonts: Noto Sans JP and Michroma (both OFL, google/fonts), Nimbus Sans.
 

@@ -1,0 +1,14 @@
+{
+ "name": "Keyboard, mouse and leads of the AlphaServer ES40",
+ "part": true,
+ "views": {
+  "yleis": [[1.5, 1.7, 1.2], [0.5, 0.65, 0], 34, 1400, 1100],
+  "ylh": [[0.55, 2.9, 0.01], [0.55, 0.7, 0], 30, 1400, 1100]
+ },
+ "page": {
+  "maker_year": "Compaq, about 2000",
+  "intro": "A Compaq PS/2 keyboard and mouse with their leads and the monitor's lead, standing in for the AlphaServer ES40's own.",
+  "dims": [["Keyboard", "457 x 165 x 38 mm (Compaq QuickSpecs of the Deskpro EN)"], ["Left out", "Mains cords"]],
+  "cams": [["Overview", [1.5, 1.7, 1.2], [0.5, 0.65, 0], 34], ["Above", [0.55, 2.9, 0.01], [0.55, 0.7, 0], 30]]
+ }
+}

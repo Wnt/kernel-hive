@@ -61,6 +61,7 @@ MEASURED = read from the vector drawing or a dimension; SCALED = from a squared-
 | Dark walls under the top frame | thin black sheets that stop daylight between the grilles | none: an aid, not a part | invented |
 | USB strain relief | left out: an accessory, not on the unit in man/ports-01 | man/ports-07 | - |
 | Monitor shown beside the box | HP L1950g of 2008, `mon_l1950g`, at (-432, 0, -60) mm, turned 0.2 rad | `dc5800.sources.md` | a stand-in of the period chosen for the hall, NOT a documented monitor of the box, which has no screen of its own |
+| Keyboard, mouse, video and USB leads | a stand-in set of its own unit, `set_simatic`, standing with the box; the box itself is unchanged | `set_simatic.sources.md` | see there |
 
 ## Inside
 
