@@ -17,7 +17,7 @@ import math
 import geo
 import pipeline as pl
 from commodore import swatch
-from machines import paint, place, vax780_art
+from machines import paint, place, vax780_art, vax780_inside
 from machines import vax780_case as vc
 from machines import vax780_rear as vr
 from machines.vax780_case import slab
@@ -40,6 +40,14 @@ GREY = [(310, 58, 200), (310, 44, 165), (310, 38, 138), (311, 30, 96), (318, 24,
 
 def art(a):
     return vax780_art.artwork(a)
+
+
+def open_art(a):
+    return vax780_inside.open_art(a)
+
+
+def open_kit(a, arts):
+    return vax780_inside.open_kit(a, arts)
 
 
 def table(m):
