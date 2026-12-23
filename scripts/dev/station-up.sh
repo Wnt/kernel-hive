@@ -15,6 +15,9 @@
 # usage: scripts/dev/station-up.sh [--no-start] [--no-restore] <stationDir>
 #   --no-start    skip `systemctl start streamhost@<id>` + the LISTENING check
 #   --no-restore  skip the final `POST /restore/<id>` (it DOES reset the guest)
+#   --emit-only   launcher and station.env only, then stop: for a station that is
+#                 already public. Publishes no runtime manifest, so it cannot
+#                 make a UI release that is under way fail.
 #
 # Idempotent: safe on a live station — re-emit is byte-identical, `systemctl
 # start` on an active unit is a no-op, manifests are re-rendered from the same
@@ -31,13 +34,15 @@ LAB="${LAB:-lab}"
 
 no_start=0
 no_restore=0
+emit_only=0
 id=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --no-start) no_start=1 ;;
     --no-restore) no_restore=1 ;;
+    --emit-only) no_start=1 emit_only=1 ;;
     -h | --help)
-      sed -n '2,25p' "$0"
+      sed -n '2,28p' "$0"
       exit 0
       ;;
     -*)
@@ -49,7 +54,7 @@ while [ "$#" -gt 0 ]; do
   shift
 done
 [ -n "$id" ] || {
-  echo "usage: station-up.sh [--no-start] [--no-restore] <stationDir>" >&2
+  echo "usage: station-up.sh [--no-start] [--no-restore] [--emit-only] <stationDir>" >&2
   exit 2
 }
 case "$id" in
@@ -144,6 +149,11 @@ done
 echo "-- waited ${waited}s"
 echo "   $lst"
 EOF_REMOTE
+
+if [ "$emit_only" = 1 ]; then
+  echo "station-up: $id emitted; restart streamhost@$id to use it"
+  exit 0
+fi
 
 # ---- 4. the five runtime documents (from CT950, opens its own ssh lab) -------
 step "4 publish runtime manifests"
