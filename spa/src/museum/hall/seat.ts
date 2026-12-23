@@ -223,10 +223,9 @@ export class Seat {
     this.desk = this.pose ? { screen: seen.screens.flatMap(corners), keys: [], facing: front }
       : deskOf(seen.model, seen.screens, front) ?? this.desk;
     if (!this.desk || !seen.keys || this.pose) return;
-    // Fingers need the keys as large as they get: no case round them, and seen more from above.
-    const close = this.touched.matches;
-    const { down } = this.desk;
-    this.desk = { ...this.desk, keys: seen.keys(close), whole: true, down: close && down ? (down + Math.PI / 2) / 2 : down };
+    // Fingers need the keys as large as they get, without the case round them. Seen more
+    // from above they would hardly grow, but the lamps would shine in the screen.
+    this.desk = { ...this.desk, keys: seen.keys(this.touched.matches), whole: true };
   }
 
   /** Moves on by dt seconds and says whether anything moved. */

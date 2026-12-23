@@ -52,7 +52,7 @@ const sizes = (page) => page.evaluate(() => {
   }));
 });
 
-/** Puts a finger on one key, slides it to another and lifts it there, with a picture before each step. */
+/** Puts a finger on one key, slides it to another and lifts it there, with a picture of the first held and of the result. */
 async function slide(page, shot, from, to) {
   const finger = await page.context().newCDPSession(page);
   const touch = (type, at) => finger.send('Input.dispatchTouchEvent', { type, touchPoints: at ? [{ x: at[0], y: at[1] }] : [] });
@@ -60,6 +60,11 @@ async function slide(page, shot, from, to) {
   await touch('touchStart', a);
   await page.waitForTimeout(130);
   await shot(`slide-${from}`);
+  await touch('touchEnd');
+  await page.waitForTimeout(500);
+  // Without a picture in between: that takes longer than a finger may rest before it holds the key.
+  await touch('touchStart', a);
+  await page.waitForTimeout(130);
   await touch('touchMove', b);
   await page.waitForTimeout(60);
   await touch('touchEnd');
@@ -111,8 +116,10 @@ async function visit(name, options, keys, turn = false) {
   }
   if (options.hasTouch) {
     await slide(page, shot, 'k7', 'k8');
-    await press(await spotOf(page, 'bksp'));
-    await page.waitForTimeout(400);
+    for (let i = 0; i < 2; i += 1) {
+      await press(await spotOf(page, 'bksp'));
+      await page.waitForTimeout(500);
+    }
     await press(await spotOf(page, 'app.desk'));
     await page.waitForTimeout(400);
   } else {

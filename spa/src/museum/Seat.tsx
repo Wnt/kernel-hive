@@ -19,6 +19,8 @@ import Waiting from './Waiting';
 
 const touch = window.matchMedia('(pointer: coarse)').matches;
 const LOCAL_KEYS = { [LOCAL_KEYS_ATTR]: '' };
+/** Whoever has laid a machine on its side once finds the next one so. */
+let onSide = false;
 /** The hall enlarges its picture itself (hall/loupe.ts), so to the fingers it is never enlarged. */
 const WHOLE = { mode: 'none', s: 1, x: 0, y: 0 } as GestureState;
 
@@ -54,7 +56,7 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
   /** The model has keys of its own to tap for a keyboard. */
   const [keyed, setKeyed] = useState(true);
   /** In a tall picture it lies on its side, for its keys to be as large as in a wide one. */
-  const [turned, setTurned] = useState(false);
+  const [turned, setTurned] = useState(onSide);
   const live = phase === 'live';
   // A copy that was taken back is over at once; behind the wall it may yet become the visitor's.
   const gone = phase === 'error' && session.message === GONE_MESSAGE && !paused;
@@ -67,6 +69,7 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
   }, [hall, live, vm.id]);
 
   useEffect(() => {
+    onSide = turned;
     hall.seat.turned = turned;
     hall.redraw();
   }, [hall, turned]);

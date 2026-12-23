@@ -10,7 +10,7 @@ import { LATCHED } from './hall/keybed';
 /** A finger presses this late, in case another one follows it to zoom. */
 const FINGER_MS = 90;
 /** A finger still on its key after this long holds it down; until then it may slide to another. */
-const HOLD_MS = 350;
+const HOLD_MS = 500;
 /** A press this near a key is meant for it, in the model's millimetres. */
 const SLACK = { mouse: 0.8, finger: 2.5 };
 

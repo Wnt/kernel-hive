@@ -86,7 +86,7 @@ describe('pressing the keys on a model', () => {
   it('holds a key down that a finger rests on, and keeps it from then on', () => {
     const { made, sent, point } = seat(['a', 's']);
     made.down(point(1, 0));
-    vi.advanceTimersByTime(400);
+    vi.advanceTimersByTime(550);
     expect(sent).toEqual(['+61']);
     made.move(point(1, 1));
     made.up({ pointerId: 1 });
