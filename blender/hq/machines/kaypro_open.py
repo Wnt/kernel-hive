@@ -200,7 +200,7 @@ def open_kit(a, arts):
     parts = [
         P("base", "Chassis with the rear panel", base + new["base"], [], None, (2048, 2048), note="Floor and rear panel are bent from one sheet of steel."),
         P("cable_keyboard", "Keyboard cord", cords, [move(1, (0, 8, 0), (0, 0.06)), go(1, 0, 0, 4, (0.06, 0.14)), go(1, 0, 38.5, 0, (0.14, 0.34)), move(1, (-250, 0, 3), (0.34, 0.7)), move(1, (0, 212, 0), (0.7, 1))], note="A coiled cord with telephone plugs at both ends."),
-        P("cable_mains", "Mains cord", mains, [go(1, 0, 60, 0, (0, 0.4)), move(1, (110, 60, 0), (0.4, 1))]),
+        P("cable_mains", "Mains cord", mains, [go(1, 0, 60, 0, (0, 0.4)), move(1, (110, 60, 11), (0.4, 1))]),
         P("panel_hood", "Hood", hood, [go(3, 0, 0, 260, (0, 0.6)), move(3, (0, 190, 330), (0.6, 1))], None, (1024, 1024), note="Top and sides are one folded sheet of metal."),
         P("screws_left", "Hood screws, left", side["left"], [move(2, (-70, 0, 0))]),
         P("screws_right", "Hood screws, right", side["right"], [move(2, (70, 0, 0))]),
