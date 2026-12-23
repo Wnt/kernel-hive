@@ -151,6 +151,7 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
     }
     if (event.pointerType === 'touch') {
       if (fingers.has(event.pointerId)) fingers.set(event.pointerId, [event.clientX, event.clientY]);
+      if (ask().keys?.move(event)) return;
       moveFinger(event);
       return;
     }

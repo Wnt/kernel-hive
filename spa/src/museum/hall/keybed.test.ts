@@ -87,6 +87,39 @@ describe('the keys on a model', () => {
     expect(Array.from(index!.array)).toEqual(before);
   });
 
+  it('goes on finding the way of a stick from far beside it', () => {
+    const { bed, above } = phone();
+    expect(bed.at(above(STICK - 30, 2), Infinity, 'joy')).toBe('joy.l');
+  });
+
+  it('shows the key under a finger large above it, within the ends of the keyboard, and takes it away', () => {
+    const { model, node } = phone();
+    const beds = new KeyBeds(() => {});
+    beds.prepare(model);
+    beds.use(model);
+    const inKeys = () => node('key_a').parent!.children.length;
+    const before = inKeys();
+    beds.press(new Map([['a', 1]]), new Set(['a']));
+    beds.press(new Map());
+    for (let i = 0; i < 4; i += 1) beds.update(1 / 60);
+    const large = node('key_a').parent!.children[before];
+    expect(large.scale.x).toBeGreaterThan(1.5);
+    expect(large.position.z).toBeLessThan(-8);
+    expect(large.position.x - 4 * large.scale.x).toBeGreaterThanOrEqual(-4.001);
+    for (let i = 0; i < 30; i += 1) beds.update(1 / 60);
+    expect(inKeys()).toBe(before);
+  });
+
+  it('measures only the keys for a picture they are to fill', () => {
+    const { bed, model } = phone();
+    const wide = (points: Vector3[]) => {
+      const x = points.map((point) => model.worldToLocal(point.clone()).x);
+      return Math.max(...x) - Math.min(...x);
+    };
+    expect(wide(bed.corners(true))).toBeCloseTo(0.0444, 2);
+    expect(wide(bed.corners())).toBeCloseTo(0.09, 2);
+  });
+
   it('leans the stick the way it is pushed, and back', () => {
     const { bed, node } = phone();
     bed.update(1, new Map([['joy.r', 1]]));
