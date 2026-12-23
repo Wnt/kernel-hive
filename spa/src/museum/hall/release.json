@@ -1,5 +1,5 @@
 {
-  "version": "70731d3963c7",
+  "version": "43de71060dae",
   "files": {
     "atlas.webp": {
       "size": 2280822,
@@ -54,12 +54,12 @@
       "sha256": "fa77fdbaf0f082aa3cc24b34158e43bcf9551f72ce1cd829aed45b9b6459a58f"
     },
     "hq/a3000.far.glb.gz": {
-      "size": 219544,
-      "sha256": "94910a1e1d7a120c66eae21a270e7119dd9db52c25e63df87eaf448680ac300d"
+      "size": 226039,
+      "sha256": "688dc8973516dd2a89b373266d74f97b6ead5fad517c3789b65b8e5de0417bf6"
     },
     "hq/a3000.near.glb.gz": {
-      "size": 1270533,
-      "sha256": "279ad23ad05a7b0b588d1e0600922cf6f4dbe97c51b8499c80d20e25788fe9c5"
+      "size": 1350183,
+      "sha256": "543f3db35260a9fb031547fefc45198d34f36e97897f7e1b4e3d0c287a003708"
     },
     "hq/a500.far.glb.gz": {
       "size": 98187,
