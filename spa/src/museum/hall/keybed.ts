@@ -16,8 +16,8 @@ const DOWN_S = 0.035;
 const UP_S = 0.09;
 /** What a key is tinted with while it is down. Darker than the key, so that its print stays readable. */
 const TINT = new Color('#7fa9dc');
-/** Print on metal would shine as the metal does, and be gone under a lamp. */
-const METAL = 0.05;
+/** Print on metal shines as the metal does, and would be gone under a lamp: keycaps are matt plastic. */
+const PLASTIC = { metalness: 0.05, roughness: 1, roughnessMap: null, metalnessMap: null };
 /** One corner of so many is enough to tell how large the case is in the picture. */
 const FEW = 4;
 
@@ -116,7 +116,8 @@ export class KeyBed {
       const geometry = mergeGeometries(shapes) as BufferGeometry | null;
       if (!geometry?.index) continue; // they go on being drawn one by one
       const plain = material.clone();
-      plain.metalness = Math.min(METAL, plain.metalness);
+      // A stick has no print to read, and keeps its shine.
+      if (!caps.some(({ tilt }) => tilt)) Object.assign(plain, PLASTIC);
       for (const { mesh } of caps) mesh.material = plain;
       const joined = new Mesh(geometry, plain);
       this.home.add(joined);
