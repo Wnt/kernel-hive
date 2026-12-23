@@ -138,7 +138,9 @@ def build(a, arts):
         place(parts, at)
     leads = rear.leads(m, AT_PC, AT_MON, AT_KB, AT_MOUSE)
     bpy.context.view_layer.update()
-    top, rest, keys, mouse, mon, leads = (unseen(q, glass if q is mon else None) for q in (top, rest, keys, mouse, mon, leads))
+    top, rest, keys, mouse, mon, leads = (
+        unseen(q, glass if q is mon else None) for q in (top, rest, keys, mouse, mon, leads)
+    )
     uv = p["swatch"]
     for parts in (top, rest, keys, mouse, mon, leads):
         swatch(parts, {n: uv[n] for n in prints.GLOSS}, m["gloss"])
@@ -148,7 +150,14 @@ def build(a, arts):
         # the leads stay out of the far version, and what they plug into must show: out of the bake's way
         if "cables" in bpy.data.objects:
             bpy.data.objects["cables"].data.transform(Matrix.Translation((0, 0, -9000)))
-        return seen([*place(case.far(m), AT_PC), *place(kb.far(m), AT_KB), *place(kb.far_mouse(m), AT_MOUSE), *place(cm.far(m), AT_MON)])
+        return seen(
+            [
+                *place(case.far(m), AT_PC),
+                *place(kb.far(m), AT_KB),
+                *place(kb.far_mouse(m), AT_MOUSE),
+                *place(cm.far(m), AT_MON),
+            ]
+        )
 
     x, y, z = AT_PC
     return {
@@ -161,4 +170,6 @@ def build(a, arts):
     }  # fmt: skip
 
 
-__all__ = ["art", "build", "geo"]
+from machines.nms8250_open import open_art, open_kit  # noqa: E402
+
+__all__ = ["art", "build", "geo", "open_art", "open_kit"]
