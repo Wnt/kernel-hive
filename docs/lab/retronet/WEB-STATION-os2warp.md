@@ -188,8 +188,9 @@ L2 and never touches these chains — the retronet reaching the retronet.
 
 ## Golden lineage & rollback (FULL paths)
 
-- **LIVE golden:** internal snapshot **`golden`** (ID 3, 246 MiB, 2026-09-14
-  12:18) in `/data/gallery-guests/OS2Warp/os2.qcow2`
+- **LIVE golden:** recaptured 2026-12-23 (the three Web page objects above,
+  Klondike off the ICQ/2 folder). Its web lineage: internal snapshot **`golden`**
+  (ID 3, 246 MiB, 2026-09-14 12:18) in `/data/gallery-guests/OS2Warp/os2.qcow2`
   (sha256 `c7c48120eed8e639234bd98cfd73ffd42a43c78e06a3247f033961f25a94b43a`),
   recaptured via `checkpoint-guard recapture os2warp` (staged, restore-proven
   twice on the framebuffer, byte-copy backup kept as `os2.qcow2.cpg-bak-*`).
@@ -256,6 +257,15 @@ Then revert `registry/stations/os2warp.json`'s `network` block and drop the
   1024x768x64k (`SET C1=GENGRADD,SBFILTER,VGAGRADD`, `-vga std -global
   VGA.vgamem_mb=2`). Any PMI-based alternative traps `c0000005`. The prep script
   never writes a video line and asserts the GENGRADD line survived.
+- **A Web page (WPUrl) object needs a working directory.** Without one it starts
+  WebExplorer in `C:\`, whose root is full, and every page ends in *Cannot open
+  temporary file*. *Get Netscape Navigator* (now `http://home.netscape.com/download/`),
+  and in the Assistance Center *Information from the Internet* (now
+  `http://www.ibm.com/`) and *Technical Notes* (now `file:///C:/technote.htm`; the
+  shipped `file:C:\technote.htm` is refused) carry `C:\TCPIP\BIN` on their Browser
+  page. Changing the URL also renames the object: put the title back on the Icon
+  page. The URL objects in the SciTech SNAP folder are unchanged and name pages the
+  corpus does not have.
 - **Cold boots re-raise the IBM Software Registration wizard** and open a stray
   EPM `.Untitled` window. Both must be cleared by hand before the recapture
   (`checkpoint-guard recapture` captures the scene exactly as it stands);
