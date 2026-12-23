@@ -111,13 +111,14 @@ export class KeyBed {
   /** One drawing for all keys of a material, instead of one for each. */
   private join(frame: Matrix4) {
     for (const material of new Set(this.caps.map(({ mesh }) => mesh.material))) {
-      const caps = this.caps.filter(({ mesh }) => mesh.material === material);
+      // A stick has no print to read: it keeps its shine, and is drawn by itself.
+      const caps = this.caps.filter(({ mesh, tilt }) => mesh.material === material && !tilt);
+      if (!caps.length) continue;
       const shapes = caps.map(({ mesh }) => mesh.geometry.clone().applyMatrix4(frame.clone().multiply(mesh.matrixWorld)));
       const geometry = mergeGeometries(shapes) as BufferGeometry | null;
       if (!geometry?.index) continue; // they go on being drawn one by one
       const plain = material.clone();
-      // A stick has no print to read, and keeps its shine.
-      if (!caps.some(({ tilt }) => tilt)) Object.assign(plain, PLASTIC);
+      Object.assign(plain, PLASTIC);
       for (const { mesh } of caps) mesh.material = plain;
       const joined = new Mesh(geometry, plain);
       this.home.add(joined);
