@@ -13,7 +13,7 @@ from machines import ultra80_boards as bd
 from machines import ultra80_case as uc
 from machines import ultra80_frame as fr
 from machines import ultra80_layout as u80
-from machines.ultra80_open import card, fly, go, limits, over, turn, unhook
+from machines.ultra80_open import FRONT, ROOT, card, fly, go, limits, spot, tower, turn, unhook
 
 STEPS = [
     "Lift off the access panel",
@@ -82,53 +82,37 @@ def drive_of(ob):
     return None
 
 
-def upright(c, x, y):
-    """Place on the floor for something that turns its open side up: `fly` measures from the unturned height."""
-    return x, y, ((c[0][1] - c[0][0]) - (c[2][1] - c[2][0])) / 2
-
-
-def under(step, a, b, c, to, out):
-    """Like `fly`, but down to the floor at once and along it, below the drives that hang out at the front."""
-    t = lambda q: a + (b - a) * q  # noqa: E731
-    mid = [(p + q) / 2 for p, q in c]
-    return [go(step, t(0), t(0.25), (-out, 0, 0)), go(step, t(0.25), t(0.5), (0, 0, to[2] - c[2][0])), turn(step, t(0.3), t(0.5), mid, (0, 0, 1), 90), go(step, t(0.5), t(0.78), (0, to[1] - mid[1], 0)),
-            go(step, t(0.76), t(1), (to[0] - mid[0] + out, 0, 0))]  # fmt: skip
+def upright(c, place):
+    """Place on the table for something that turns its open side up: `fly` measures from the unturned height."""
+    return *place[:2], ((c[0][1] - c[0][0]) - (c[2][1] - c[2][0])) / 2
 
 
 def motions(box):
     f = lambda n, *q, **k: fly(*q[:3], box[n], *q[3:], **k)  # noqa: E731
     ram = box["ram"]
-    return {
-        "chassis": [],
-        "panel_access": [go(1, 0, 0.05, (0, 1.2, 0)), turn(1, 0.05, 0.3, (-127, 0, 6.5), (0, 1, 0), -12), go(1, 0.21, 0.5, (-470, 0, 60)), turn(1, 0.4, 0.6, (-127, 0, 6.5), (0, 1, 0), 12), turn(1, 0.55, 0.85, (-120, 20, 229), (0, 0, 1), -90),
-                         go(1, 0.5, 1, (60, 430, 130))],
-        "panel_bezel": [go(2, 0, 0.3, (0, -170, 0)), go(2, 0.25, 0.8, (345, -80, 0)), turn(2, 0.4, 0.8, (-21, -280, 220), (0, 0, 1), -14)],
-        "panel_top": [go(2, 0.2, 0.6, (0, 0, 190))],
-        "panel_right": [go(2, 0.2, 0.3, (8, 0, 0)), go(2, 0.3, 0.6, (0, 0, 480)), go(2, 0.55, 0.85, (392, 330, 0)), turn(2, 0.6, 0.85, (100, 20, 229), (0, 0, 1), -90), go(2, 0.82, 1, (0, 0, -480))],
-        "drive_bracket": [go(3, 0, 0.45, (0, -200, 0))],
-        "drive_optical": [go(3, 0.35, 0.7, (0, -230, 0))],
-        "drive_reader": [go(3, 0.35, 0.7, (0, -230, 0))],
-        "cable_drives": [go(3, 0.45, 0.5, (-22, 0, 0)), go(3, 0.5, 0.6, (0, -88, 0)), *under(3, 0.6, 1, box["cable_drives"], (110, -620, 0), 200)],
-        "drive_disk_1": f("drive_disk_1", 4, 0, 0.42, (-212, -770, 0), 190),
-        "drive_disk_2": f("drive_disk_2", 4, 0.2, 0.62, (-70, -770, 0), 190, high=170, along=True),
-        "drive_bay": f("drive_bay", 4, 0.5, 1, (-212, -590, 0), 240),
-        "fan_1": over(5, 0, 0.5, box["fan_1"], (600, -330, 0)),
-        "fan_2": over(5, 0.2, 0.7, box["fan_2"], (727, -330, 0)),
-        "fan_bracket": [go(5, 0.44, 0.5, (0, -12, 0)), *over(5, 0.5, 1, box["fan_bracket"], (690, -70, 0))],
-        "shroud_cover": f("shroud_cover", 6, 0, 1, (-545, -150, 0), 160),
-        "ic_cpu_1": f("ic_cpu_1", 7, 0, 0.7, (-600, -500, 0), 170),
-        "ic_cpu_2": f("ic_cpu_2", 7, 0.3, 1, (-600, -660, 0), 170),
-        "cable_disk": [go(8, 0, 0.06, (-22, 0, 0)), go(8, 0.06, 0.14, (0, -88, 0)), *f("cable_disk", 8, 0.14, 0.42, (120, -760, 0), 240, high=230, along=True)],
-        "card_graphics": card(8, 0.15, 0.62, box["card_graphics"], (-598, -345, 0), 6),
-        "card_audio": card(8, 0.3, 0.8, box["card_audio"], (-290, -170, 0), 12),
-        "ram": f("ram", 8, 0.5, 1, upright(ram, -345, -340), 170, spin=((1, 1, -1), 120)),  # contacts down, chips to the front
+    return tower(1.2) | {
+        "drive_bracket": [go(3, 0, 0.35, (0, -170, 0))],
+        "drive_optical": [go(3, 0.25, 0.5, (0, -200, 0))],
+        "drive_reader": [go(3, 0.25, 0.5, (0, -200, 0))],
+        "cable_drives": [go(3, 0.48, 0.53, (-22, 0, 0)), go(3, 0.53, 0.6, (0, -88, 0)), *f("cable_drives", 3, 0.6, 1, spot(130, 340), 200)],
+        "drive_disk_1": f("drive_disk_1", 4, 0, 0.42, spot(396, 250), 190),
+        "drive_disk_2": f("drive_disk_2", 4, 0.2, 0.62, spot(505, 90), 190),
+        "drive_bay": f("drive_bay", 4, 0.5, 1, spot(400, -95), 240),
+        "fan_1": f("fan_1", 5, 0, 0.5, spot(175, 110), 190, spin=FRONT),
+        "fan_2": f("fan_2", 5, 0.2, 0.7, spot(320, 110), 190, spin=FRONT),
+        "fan_bracket": [go(5, 0.44, 0.5, (0, -12, 0)), *f("fan_bracket", 5, 0.5, 1, spot(552, -100), 200, spin=FRONT)],
+        "shroud_cover": f("shroud_cover", 6, 0, 1, spot(-90, 60), 160),
+        "ic_cpu_1": f("ic_cpu_1", 7, 0, 0.7, spot(-550, 90), 170),
+        "ic_cpu_2": f("ic_cpu_2", 7, 0.3, 1, spot(-550, 240), 170),
+        "cable_disk": [go(8, 0, 0.06, (-22, 0, 0)), go(8, 0.06, 0.14, (0, -88, 0)), *f("cable_disk", 8, 0.14, 0.42, spot(-120, 330), 240)],
+        "card_graphics": card(8, 0.15, 0.62, box["card_graphics"], spot(-520, -40), 6),
+        "card_audio": card(8, 0.3, 0.8, box["card_audio"], spot(-330, 150), 12),
+        "ram": f("ram", 8, 0.5, 1, upright(ram, spot(-60, 220)), 170, spin=((0, 1, 0), 90)),  # contacts down
         # the plug is longer than the opening behind the board is wide: it goes through end first
         "cable_power": [go(9, 0, 0.08, (-34, 0, 0)), go(9, 0.17, 0.22, (0, 0, 20)), go(9, 0.22, 0.34, (-26, -82, 0)), turn(9, 0.22, 0.34, (-14, 64, 397), (0, 0, 1), -65), go(9, 0.34, 0.46, (112, 0, 0)), turn(9, 0.44, 0.54, (-14, 64, 397), (0, 0, 1), 65)],
         "cable_power_2": [go(9, 0, 0.09, (-34, 0, 0)), go(9, 0.09, 0.15, (0, -116, 0)), go(9, 0.15, 0.24, (92, 0, 0)), go(9, 0.24, 0.32, (0, 0, -110))],
-        "psu": [go(9, 0.54, 0.67, (0, 420, 0)), go(9, 0.65, 0.73, (0, 0, 470)), go(9, 0.72, 0.8, (185, 0, 0)), go(9, 0.79, 0.91, (0, -470, 0)), go(9, 0.9, 1, (0, 0, -470))],
-        "mainboard": [go(10, 0, 0.1, (0, -28, 0)), go(10, 0.1, 0.35, (-280, 0, 0)), go(10, 0.32, 0.5, (0, 0, 300)), go(10, 0.48, 0.66, (-180, 150, 0)), turn(10, 0.5, 0.66, (-5, 124, 226), (0, 0, 1), 90),
-                      go(10, 0.66, 0.76, (0, 0, -110))],
-        "shroud": [go(10, 0.76, 0.9, (-150, 0, 0)), go(10, 0.9, 1, (0, 0, -330))],
+        "mainboard": [go(10, 0, 0.1, (0, -28, 0)), go(10, 0.1, 0.28, (-260, 0, 0)), go(10, 0.26, 0.34, (0, 0, 130)), go(10, 0.34, 0.54, (0, 431, 0)), go(10, 0.52, 0.62, (250, 0, 0)), go(10, 0.62, 0.7, (0, 0, -148))],
+        "shroud": [go(10, 0.7, 0.78, (-440, 0, 0)), go(10, 0.76, 0.84, (0, 0, 240)), go(10, 0.82, 0.94, (0, -1191, 0)), go(10, 0.93, 1, (0, 0, -360))],
     }  # fmt: skip
 
 
@@ -239,5 +223,6 @@ def open_kit(a, arts):
         "steps": STEPS,
         "replaces": ["system"],
         "at": mac.AT_UNIT,
+        "motions": ROOT,
         "cables": leads([p[1] for p in plugs]),
     }
