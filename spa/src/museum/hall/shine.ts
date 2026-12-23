@@ -76,7 +76,9 @@ export const SHINE_FRAGMENT = `
     vec3 from = vAt - middle;
     float along = dot(from, way);
     float far = -along + sqrt(max(0.0, along * along - dot(from, from) + reach * reach));
-    vec3 back = textureLod(around, from + way * far, rough * 7.0).rgb;
+    // A thin pipe turns so much from one pixel to the next that it would sparkle.
+    float blur = max(rough * 7.0, log2(max(length(fwidth(way)) * 128.0, 1.0)));
+    vec3 back = textureLod(around, from + way * far, blur).rgb;
     float ground = flatFloor * step(0.95, up.y) * step(abs(vAt.y), 0.03) * mirrored;
     if (ground > 0.0) {
       vec2 at = gl_FragCoord.xy / screen;
@@ -91,36 +93,55 @@ export const SHINE_FRAGMENT = `
 
 /** How far apart two faces may lean and still be one round surface, as a cosine. */
 const ROUND = 0.6;
+/** A face narrower than this, in metres, says little about which way the surface looks. */
+const SLIVER = 0.004;
 
 /** Gives a shape normals. The baker cuts surfaces apart for its picture of the light;
  *  here points at the same place are one again where the surface is round. */
 export function smoothNormals(geometry: BufferGeometry) {
-  geometry.computeVertexNormals();
-  const { position, normal } = geometry.attributes;
-  const places = new Map<number, number[]>();
+  const { attributes: { position }, index } = geometry;
+  const count = index ? index.count : position.count;
   const key = (i: number) => (Math.round((position.getX(i) + 64) * 2000) * 2 ** 18
     + Math.round((position.getY(i) + 64) * 2000)) * 2 ** 17 + (Math.round((position.getZ(i) + 64) * 2000) % 2 ** 17);
+  // At each place: the way each face there looks, and the angle it fills, as four numbers.
+  const places = new Map<number, number[]>();
+  const own = new Float32Array(position.count * 3);
+  const [face, sum, look] = [new Vector3(), new Vector3(), new Vector3()];
+  const corners = [new Vector3(), new Vector3(), new Vector3()];
+  const sides = [new Vector3(), new Vector3(), new Vector3()];
+  for (let t = 0; t < count; t += 3) {
+    const three = [0, 1, 2].map((c) => (index ? index.getX(t + c) : t + c));
+    three.forEach((i, c) => corners[c].fromBufferAttribute(position, i));
+    sides.forEach((side, c) => side.subVectors(corners[(c + 1) % 3], corners[c]));
+    face.crossVectors(sides[0], sides[1]);
+    const area = face.length();
+    const longest = Math.max(...sides.map((side) => side.length()));
+    if (!area || !longest) continue;
+    face.divideScalar(area);
+    // Places are whole steps of half a millimetre or so, which turns a sliver any way.
+    const sure = Math.min(1, area / longest / SLIVER);
+    three.forEach((i, c) => {
+      const angle = Math.PI - sides[c].angleTo(sides[(c + 2) % 3]);
+      const weight = angle * sure;
+      for (let axis = 0; axis < 3; axis += 1) own[i * 3 + axis] += face.getComponent(axis) * weight;
+      const at = key(i);
+      const faces = places.get(at);
+      if (faces) faces.push(face.x, face.y, face.z, weight);
+      else places.set(at, [face.x, face.y, face.z, weight]);
+    });
+  }
   for (let i = 0; i < position.count; i += 1) {
-    const at = key(i);
-    const others = places.get(at);
-    if (others) others.push(i);
-    else places.set(at, [i]);
-  }
-  const smooth = new Float32Array(position.count * 3);
-  const [own, other, sum] = [new Vector3(), new Vector3(), new Vector3()];
-  for (const together of places.values()) {
-    for (const i of together) {
-      own.fromBufferAttribute(normal, i);
-      sum.set(0, 0, 0);
-      for (const j of together) {
-        const lean = other.fromBufferAttribute(normal, j).dot(own);
-        // Two sheets back to back, wound the other way round, are one surface too.
-        if (Math.abs(lean) > ROUND) sum.addScaledVector(other, Math.sign(lean));
-      }
-      sum.normalize().toArray(smooth, i * 3);
+    look.fromArray(own, i * 3).normalize();
+    sum.set(0, 0, 0);
+    const faces = places.get(key(i)) ?? [];
+    for (let f = 0; f < faces.length; f += 4) {
+      const lean = faces[f] * look.x + faces[f + 1] * look.y + faces[f + 2] * look.z;
+      // Two sheets back to back, wound the other way round, are one surface too.
+      if (Math.abs(lean) > ROUND) sum.addScaledVector(face.fromArray(faces, f), Math.sign(lean) * faces[f + 3]);
     }
+    (sum.lengthSq() ? sum.normalize() : look).toArray(own, i * 3);
   }
-  geometry.setAttribute('normal', new BufferAttribute(smooth, 3));
+  geometry.setAttribute('normal', new BufferAttribute(own, 3));
 }
 
 /** The camera under the floor that sees what the floor at height `y` mirrors: the eye's

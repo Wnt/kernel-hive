@@ -118,7 +118,7 @@ const DEVELOP = `
 /** The sun over the entrance hall, as blender/halls/concepts/kaari.py has it. */
 const SUN = { way: new Vector3(0.42, -1, -0.62).normalize(), color: new Vector3(1, 0.86, 0.66) };
 
-const LOOK = { glow: 0.5, beams: 0.03, corners: 0.35 };
+const LOOK = { glow: 0.07, beams: 0.012, corners: 0.35 };
 
 /** Keeps the tone curve and the sunbeams off a see-through thing that is to be read. */
 export function asItIs(mesh: Mesh<BufferGeometry, Material>) {
@@ -264,7 +264,7 @@ class Picture {
       this.run(material, to);
     };
     this.copies.forEach((copy, i) => {
-      this.smaller.uniforms.only.value = i ? 0 : 1.15;
+      this.smaller.uniforms.only.value = i ? 0 : 3;
       by(this.smaller, copy);
       [from, w, h] = [copy.texture, copy.width, copy.height];
     });
