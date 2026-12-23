@@ -235,3 +235,5 @@ def build(a, arts):
         },
         "bays": {"system": ((ux - 170, uy + 76, uz + 4), (ux + 170, uy + 384, uz + 92))},
     }  # fmt: skip
+
+from machines.arc310_open import open_art, open_kit  # noqa: E402, F401
