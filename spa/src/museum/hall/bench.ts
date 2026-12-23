@@ -19,6 +19,8 @@ const LOOK_S = 1.4;
 /** Seconds from whole to all in parts, and back. */
 const APART_S = 2.6;
 const TOGETHER_S = 1.2;
+/** The same, when someone moves the parts by hand. */
+const STEERED_S = 0.7;
 /** Steps in which a machine moves to where its parts have room. */
 const ASIDE_STEPS = 3;
 const HOME = { yaw: 0.35, pitch: 0.55, zoom: 1 };
@@ -32,6 +34,7 @@ export class Bench {
   private t = 0;
   private goal = 0;
   private leaving = false;
+  private steered = false;
   /** 0 in the visitor's head, 1 at the bench. */
   private near = 0;
   private turn = { ...HOME };
@@ -60,6 +63,17 @@ export class Bench {
 
   get active() { return this.kit !== null; }
 
+  /** How far the machine is apart: 0 whole, 1 in all its parts. */
+  get apart() { return this.kit ? this.t / this.kit.steps.length : 0; }
+
+  /** Takes it apart, or puts it together, as far as that. */
+  steer(share: number) {
+    if (!this.kit || this.leaving) return;
+    this.steered = true;
+    this.goal = share * this.kit.steps.length;
+    this.redraw();
+  }
+
   /** The chosen part, to draw a line round. */
   get chosen(): Object3D[] { return this.part ? [this.part.node] : []; }
 
@@ -78,7 +92,7 @@ export class Bench {
     const { near } = this;
     this.empty();
     this.exact.standKit(machine, kit.scene, unit);
-    Object.assign(this, { machine, unit, kit, say, near, leaving: false, turn: { ...HOME } });
+    Object.assign(this, { machine, unit, kit, say, near, leaving: false, steered: false, turn: { ...HOME } });
     this.boxes = Array.from({ length: kit.steps.length + 1 }, (_, step) => {
       this.lay(step);
       return new Box3().setFromObject(kit.scene);
@@ -185,7 +199,7 @@ export class Bench {
     let moved = false;
     if (this.t !== this.goal) {
       const left = this.goal - this.t;
-      const stride = (this.kit.steps.length / (this.leaving ? TOGETHER_S : APART_S)) * dt;
+      const stride = (this.kit.steps.length / (this.leaving ? TOGETHER_S : this.steered ? STEERED_S : APART_S)) * dt;
       this.show(still || Math.abs(left) <= stride ? this.goal : this.t + Math.sign(left) * stride);
       moved = true;
     }
