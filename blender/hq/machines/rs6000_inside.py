@@ -75,7 +75,9 @@ def open_kit(m, a, arts, unit):
     fronts = front.drives(m, arts)
     hdd_front = [o for o in fronts if o.name.startswith("blank35")]
     fd_front = [o for o in fronts if o.name.startswith(("floppy", "eject"))]
-    bay_front = [o for o in fronts if o.name.startswith(("blank525", "filler"))]
+    bay_front = [
+        o for o in fronts if o.name.startswith("blank525")
+    ]  # the filler strips are on the CD-ROM drive: its body is wider than the gap between them
     cd_front = [o for o in fronts if o not in (*hdd_front, *fd_front, *bay_front)]
     psu = [*rear.supply(m, arts), *rear.fan(m)]
     sw = arts["swatch"] | {"pit": arts["swatch"]["void"]}
@@ -121,15 +123,15 @@ def open_kit(m, a, arts, unit):
           note="Bezel and steel cover are one piece that slides forward off the frame."),
         P("panel_door", "Front door", door, [op.hinge(1, hinge, (1, 0, 0), 88), op.hinge(3, hinge, (1, 0, 0), -88, (0, 0.12))], "panel_cover", ao=(512, 512), note="Hides the drives and the power switch."),
         P("screws_cover", "Cover screws", cover_screws, [mv(2, (0, 60, 0))]),
-        P("card_video", "Graphics card", [*cards.graphics(m, uv, rects, br), *video], [mv(4, (6.2, 0, 0), (0.4, 0.52)), mv(4, (0, -18.6, 0), (0.52, 0.66)), up(4, 250, (0.66, 1))], ao=(512, 1024),
+        P("card_video", "Graphics card", [*cards.graphics(m, uv, rects, br), *video], [mv(4, (6.2, 0, 0), (0.4, 0.52)), mv(4, (0, -18.6, 0), (0.52, 0.66)), up(4, 250, (0.6, 1))], ao=(512, 1024),
           note="Diamond Viper Pro for PCI, with a Weitek Power 9100 drawing chip."),
         P("card_ethernet", "Ethernet card", [*cards.ethernet(m, uv, rects, br), *net],
           [mv(4, (-6, 0, 0), (0, 0.1)), mv(4, (0, -12, 0), (0.1, 0.18)), mv(4, (-17, 0, 0), (0.18, 0.26)), mv(4, (0, -24, 0), (0.26, 0.36)), mv(4, (-5, 0, 0), (0.36, 0.4)), up(4, 210, (0.4, 0.85))],
           ao=(512, 1024), note="3Com EtherLink III for the ISA bus, with three kinds of network socket."),
-        P("cable_scsi", "SCSI cable", drv.cable_scsi(*q), [mv(5, (0, 12, 13), (0.3, 0.4)), up(5, 135, (0.4, 0.62)), mv(5, (335, 0, 0), (0.6, 0.92)), up(5, -90, (0.85, 1))], note="Joins the hard disk and the CD-ROM drive to the system board."),
-        P("cable_floppy", "Diskette cable", drv.cable_floppy(*q), [mv(5, (0, 12, 13), (0, 0.1)), up(5, 135, (0.1, 0.32)), mv(5, (320, -150, 0), (0.3, 0.62)), up(5, -90, (0.9, 1))]),
+        P("cable_scsi", "SCSI cable", drv.cable_scsi(*q), [mv(5, (0, 12, 13), (0.38, 0.48)), up(5, 135, (0.48, 0.68)), mv(5, (335, 0, 0), (0.66, 0.95)), up(5, -90, (0.88, 1))], note="Joins the hard disk and the CD-ROM drive to the system board."),
+        P("cable_floppy", "Diskette cable", drv.cable_floppy(*q), [up(5, 13, (0.16, 0.24)), mv(5, (0, 12, 0), (0.18, 0.27)), up(5, 135, (0.27, 0.44)), mv(5, (320, -150, 0), (0.42, 0.7)), up(5, -90, (0.9, 1))]),
         P("cable_parallel", "Printer port cable", drv.cable_parallel(*q), [up(5, 13, (0, 0.1)), mv(5, (0, -14, 0), (0.1, 0.2)), up(5, 135, (0.2, 0.55)), mv(5, (330, 20, 0), (0.55, 0.95)), up(5, -90, (0.9, 1))]),
-        P("cable_power", "System board power plugs", drv.plugs_board(*q), [up(5, 70, (0.5, 1))], "psu"),
+        P("cable_power", "System board power plugs", drv.plugs_board(*q), [up(5, 70, (0, 0.2))], "psu"),
         P("cable_drivepower", "Drive power plugs", drv.plugs_drives(*q), [mv(5, (0, 16, 0), (0.5, 0.65)), up(5, 48, (0.62, 0.8)), mv(5, (66, 90, 0), (0.78, 1))], "psu"),
         P("cable_lamps", "Lamp plug", drv.plug_lamps(*q), [mv(5, (0, -9, 0), (0, 0.2)), up(5, 126, (0.2, 0.6)), mv(5, (-46, -30, 0), (0.6, 0.9))]),
         P("cable_fan", "Fan plug", drv.plug_fan(*q), [up(5, 46, (0.2, 0.7)), mv(5, (0, -22, 0), (0.6, 1))], "fan"),
