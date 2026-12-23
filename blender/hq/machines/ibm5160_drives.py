@@ -68,8 +68,8 @@ def power_leads(m, arts):
         s = i - 5
         k.at().lead(
             [
-                (PX0 + 1, 296 + s * 1.0, 70 + (i % 3) * 2.4),
-                (PX0 - 9, 300 + s * 1.4, 72 + (i % 3) * 2.4),
+                (PX0 + 1, 300 + s * 0.8, 70 + (i % 3) * 2.4),
+                (PX0 - 9, 302 + s * 1.2, 72 + (i % 3) * 2.4),
                 (PX0 - 17, 322 + s * 3, 62),
                 (x - 1.0, y, z + 34),
                 (x + 0.4, y, z + 14),
@@ -83,13 +83,14 @@ def power_leads(m, arts):
     for (px, py, pz), _ in drives:
         for i, c in enumerate(("wyellow", "wblack", "wblack", "wred")):
             o = (i - 1.5) * 5.08
-            mid = (PX0 - 13, 268, 60 + i * 2)
+            right = px > 0  # round the corner of the supply, not through it
+            mid = (PX0 - 13, 255 if right else 268, 60 + i * 2)
             k.at().lead(
                 [
-                    (PX0 + 1, 290 + i, 66 + i),
-                    (PX0 - 8, 284 + i * 2, 64 + i * 2),
+                    (PX0 + 1, 284 + i, 66 + i),
+                    (PX0 - 8, 280 + i * 2, 64 + i * 2),
                     mid,
-                    ((px + mid[0]) / 2 + o * 0.4, 256.5, 57 + i * 0.6),
+                    ((px + mid[0]) / 2 + o * 0.4, 253.5 if right else 256.5, 57 + i * 0.6),
                     (px + o, py - 2, pz + 0.6),
                     (px + o, py - 8, pz),
                 ],

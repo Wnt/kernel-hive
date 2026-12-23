@@ -93,8 +93,10 @@ def chassis(m, arts):
     )  # bare metal under the supply
     for i in range(5):  # card guides
         x = rear.slot_x(i + 3) - 7
-        k.at(x, y0 + 7, 82).box(5, 13, 34, "wblack")  # above the loudspeaker
-        k.at(x, y0 + 14.2, 84).box(1.9, 1.2, 30, "chip")
+        for s in (-1, 1):  # above the loudspeaker; a real groove, so that the long cards can come forward in it
+            k.at(x + s * 2.0, y0 + 7, 82).box(1.0, 13, 34, "wblack")
+        k.at(x, y0 + 3.4, 82).box(3.0, 5.8, 34, "wblack")
+        k.at(x, y0 + 6.4, 84).box(2.8, 0.4, 30, "chip")
     out.append(k.make("bits_chassis", m["inside"]))
     return out
 
@@ -104,7 +106,7 @@ def chassis(m, arts):
 
 def loudspeaker(arts):
     k = Kit(arts)
-    x, z = -196.0, 46.0
+    x, z = -202.0, 46.0  # its magnet stands clear of the long card in slot 2
     k.at(x, 47, z, rx=90)  # its axis runs front to back, the magnet to the rear
     k.m = k.m @ Matrix.Rotation(math.pi, 4, "X")
     k.tube(
@@ -286,14 +288,14 @@ def open_kit(m, arts, at):
     )
     for pid, key, name, note, by in cards:
         x = rear.slot_x(SLOTS[key]) - 6.2
-        # the two long cards may not go far forward: card guides; the fixed disk's turns last, clear of its neighbour
-        back, turn = {"cga": (3, 0.4), "xebec": (3, 0.5)}.get(key, (7, 0.4))
+        # the fixed disk's stays between the card guides and turns last, clear of its neighbour
+        back, turn = {"xebec": (3, 0.5)}.get(key, (7, 0.4))
         add(pid, name, adapter(m, arts, key), card_motion(x, *by, 230, back, turn), note)
     add(
         "drive_diskette",
         "Diskette drive",
         diskette_drive(m, arts),
-        [during(0, 0.18, mv, 3, (0, -45, 0)), mv(5, (0, -285, 0))],  # forward a little, off its plugs
+        [during(0, 0.18, mv, 3, (0, -60, 0)), mv(5, (0, -270, 0))],  # forward a little, off its plugs
         "Tandon TM100-2, 360 KB on a 5.25-inch diskette.",
         ao=(512, 512),
     )
@@ -301,7 +303,7 @@ def open_kit(m, arts, at):
         "drive_disk",
         "Fixed disk",
         fixed_disk(m, arts),
-        [during(0, 0.18, mv, 3, (0, -45, 0)), during(0, 0.75, mv, 5, (0, -285, 0)), during(0.75, 1, mv, 5, (45, 0, 0))],
+        [during(0, 0.18, mv, 3, (0, -60, 0)), during(0, 0.75, mv, 5, (0, -270, 0)), during(0.75, 1, mv, 5, (45, 0, 0))],
         "Seagate ST-412, 10 MB on two discs.",
         ao=(512, 512),
     )
@@ -334,11 +336,11 @@ def open_kit(m, arts, at):
         "cable_power",
         "Power leads",
         power_leads(m, arts),
-        # the plugs come forward to let the fixed disk cables rise behind them
+        # the plugs come forward: the fixed disk cables then rise behind the drives' leads and in front of the board's
         [
             during(0.18, 0.3, mv, 3, (0, 0, 26)),
-            during(0.3, 0.45, mv, 3, (0, -22, 0)),
-            during(0.8, 1, mv, 3, (0, 22, 0)),
+            during(0.3, 0.45, mv, 3, (0, -35.5, 0)),
+            during(0.8, 1, mv, 3, (0, 35.5, 0)),
         ],
         "Two plugs for the system board, one for each drive.",
         parent="psu",

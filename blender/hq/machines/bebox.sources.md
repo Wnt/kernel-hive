@@ -71,7 +71,7 @@ so G 01 and OS esiversio were also used for the camera fit of the front. Colours
 | Underside | plain sheet, four feet | in no photo | ESTIMATE |
 | Chassis | bare sheet, viewer's left side open, right side closed, drive opening | VR etu-ilman-etulevya | openings simplified, ESTIMATE |
 | LED board | green, 16 and 17 LEDs, four chips, header, two buttons, etched Be mark | VR etu-ilman-etulevya, VP led-etukortti | SCALED; other small parts left out |
-| Power supply | plain closed sheet box | VR taka-ja-kylki-auki | height SCALED, length ESTIMATE |
+| Power supply | plain closed sheet box | VR taka-ja-kylki-auki | height SCALED, length ESTIMATE; the slot for the leads is a real hole, open below (ESTIMATE) |
 
 ## Desk set
 Tower alone. The monitor in G 03 is seen only from the front and carries a house brand, and the keyboard is not identified, so neither can be modelled truthfully.

@@ -87,7 +87,7 @@ def chassis(m, arts):
     # drive bays: wall on the far side, shelf below, open towards the visitor's side
     wall = geo.box("baywall", (1.0, 130, 162), (76.4, 95, 271), c, 0)
     geo.cut(wall, [slot_hole("x", y, z, 2.0, 70, 82, 3, False) for y in (52, 88, 124) for z in (296, 332, 362, 408)], c)
-    shelf = geo.box("bayshelf", (152, 114, 1.0), (0.4, 87, 270), c, 0)  # short of the main board's way out
+    shelf = geo.box("bayshelf", (152, 107, 1.0), (0.4, 83.5, 270), c, 0)  # short of the main board's way out
     geo.cut(shelf, [geo.prism("s", geo.rrect(50, 60, 6, 3, x, 95), "z", 260, 280, None) for x in (-32, 34)], c)
     out += [wall, shelf]
     k = Kit(arts)
