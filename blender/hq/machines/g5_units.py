@@ -177,7 +177,7 @@ def optical(m, arts):
     out = []
     x0, x1, y0, y1 = -208.0, -9.0, 400.6, 443.0
     box(out, m["alu"], x0 + 8, x1, y0, y1, -72, 72, 0.6, "optical")
-    box(out, m["bay"], x0, x0 + 8.4, y0 + 1, y1 - 1, -73, 73, 0.6, "optical")
+    box(out, m["bay"], x0, x0 + 8.4, y0 + 1, y1 - 2, -73, 73, 0.6, "optical")
     side = box(out, m["side"], x0 + 18, x1 + 0.4, y0 - 0.2, y1 + 0.2, 71, 72.4, 0.2, "optical")
     del side
     picture(k, "laser", (-72, 406, 72.4), (57, 0, 0), (0, 30.5, 0), 0.05)
@@ -188,13 +188,13 @@ def optical(m, arts):
         out.append(geo.box("optical", (48, 4, 9), (x, 398.2, 66), m["zinc"], 0.8, 1))
         out.append(geo.box("optical", (20, 7, 9), (x + 14, 399, 74), m["zinc"], 0.8, 1))
     # ribbon and power lead to the board
-    w = [(3, 420, 0), (14, 414, 0), (18, 402, 0), (17, 392, -2)]
+    w = [(3, 420, 0), (14, 414, 0), (18, 404, 0), (17, 396, -2)]
     for i in range(10):
         k.wire(_smooth([(x, y, z - 22 + i * 4.8) for x, y, z in w], 3), 1.5, "sleeve", 5)  # fmt: skip
     return [*out, k.make("bits", m["print"])]
 
 
-DISK = ((399.0, "B"), (426.5, "A"))  # foot of the two disks
+DISK = ((399.0, "B"), (425.2, "A"))  # foot of the two disks
 PIVOT = 206.0  # screw of the levers
 
 
@@ -237,10 +237,8 @@ def disk_cables(m, arts):
         k.box(26, 12, 7, "header", 120, a, b - 3, floor=True)
         k.box(15, 9, 7, "header", 147, a, b - 3, floor=True)
         for i in range(4):
-            k.wire(_smooth([(112 + i * 5, a - 4, b + 1), (110 + i * 4, a - 12, b - 2), (96 + i * 3, 393, 78 - i), (91, 392 + i, 40)], 3), 1.2, "sleeve", 5)  # fmt: skip
-        k.wire(
-            _smooth([(147, a - 3, b + 1), (145, a - 10, b - 1), (136, 393.6, 80), (92, 393, 30)], 3), 2.4, "sleeve", 6
-        )
+            k.wire(_smooth([(112 + i * 5, a - 4, b + 1), (110 + i * 4, a - 12, b - 2), (96 + i * 3, 397, 78 - i), (91, 396.4 + i, 40)], 3), 1.2, "sleeve", 5)  # fmt: skip
+        k.wire(_smooth([(147, a - 3, b + 1), (145, a - 10, b - 1), (136, 398, 80), (92, 398, 30)], 3), 2.4, "sleeve", 6)
     return [k.make("bits", m["print"])]
 
 

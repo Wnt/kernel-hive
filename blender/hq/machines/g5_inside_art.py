@@ -5,6 +5,7 @@ from indy_inside_art import galvanised
 from machines import (
     fuel_inside_art as fi,
     g5_board_art as bb,
+    g5_guide_art,
     lisa_inside_art as li,
     next_inside_art as ni,
     o2_inside_art as o2,
@@ -101,6 +102,7 @@ def warning():
 
 def artwork(a):
     galvanised(f"{a}/galv.png")
+    g5_guide_art.artwork().save(f"{a}/g5_guide.png")
     W, H = SIZE
     at = art.Atlas(W, H, (40, 40, 40, 255), 8)
     shine = art.Image.new("L", SIZE, 0)
