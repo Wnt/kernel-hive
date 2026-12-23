@@ -1,4 +1,6 @@
 import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { coveragePlugins } from './vite-plugins/coverage';
@@ -38,6 +40,28 @@ function registryDocuments(): Plugin {
           }
         });
       }
+    },
+  };
+}
+
+// The 3D museum's models are outside git. `scripts/dev/publish-hall.py pack`
+// leaves them in build/hall/; without them /museum says that it is not set up.
+function hallFiles(): Plugin {
+  const folder = path.resolve(import.meta.dirname, '../build/hall');
+  return {
+    name: 'kernel-hive-hall-files',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/hall', (req, res) => {
+        const file = path.join(folder, path.normalize(new URL(req.url ?? '/', 'http://dev').pathname));
+        if (!fs.statSync(file, { throwIfNoEntry: false })?.isFile()) {
+          res.statusCode = 404;
+          res.end();
+          return;
+        }
+        if (file.endsWith('.json')) res.setHeader('Content-Type', 'application/json');
+        fs.createReadStream(file).pipe(res);
+      });
     },
   };
 }
@@ -109,7 +133,7 @@ export default defineConfig({
   // string, and an empty spread is not a no-op plugin: it leaves the plugin
   // list, the module graph and the output BYTE-IDENTICAL. That is the whole
   // contract of the instrumented lane — see vite-plugins/coverage.ts.
-  plugins: [react(), registryDocuments(), ...coveragePlugins()],
+  plugins: [react(), registryDocuments(), hallFiles(), ...coveragePlugins()],
   // Exposed to app code as `import.meta.env.VITE_KH_BUILD_ID` — read by
   // analytics/build.ts and three/clientDebug.ts's BUNDLE_MARKER.
   define: {

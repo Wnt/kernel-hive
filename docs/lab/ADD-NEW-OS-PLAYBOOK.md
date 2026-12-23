@@ -234,8 +234,7 @@ commands, the merge order and the report skeleton.
 # merge the stream branches into <id> (ledger is a union; generated files: regenerate, never hand-merge)
 git merge --no-edit origin/<id>-build origin/<id>-golden origin/<id>-spa origin/<id>-docs
 # the whole landing window as one command, run from the /data sandbox worktree:
-# wave.sh land begin -> fetch+merge main -> rebuild the two SPA tables at the lineup
-# position (spa-scene-rows.py <id>, never a union) -> validate+generate -> vitest ->
+# wave.sh land begin -> fetch+merge main -> validate+generate -> vitest ->
 # push main (pre-push gate is the gate) -> box-deploy --apply -> stop unit, park the
 # old disk, copy in --golden -> smoke-rig --down -> station-up.sh -> re-home claims
 # from $KH_SESSION to the station session -> proofs (labctl shot; x11warp-probe
@@ -324,14 +323,8 @@ tools instead of a person. A wave session runs itself:
   `station-up`, claim re-homing, proofs, SPA deploy, and re-arming every OTHER
   wave's `darklaunch.d` overlay (the SPA-deploy trap) — one command instead of
   the eight hand-run steps that used to cost 5–25 minutes per landing, most of
-  it the pre-push gate re-run (shfmt, ruff, the scene tests) and hand-resolving
-  the four append-only shared files (`assembliesByTile.ts` — since 2026-09-13 its rows live in `assembliesByTile.<n>.ts` shards of 40 that `spa-scene-rows.py` rebuilds, so the 600-line cap is never hit again,
-  `machineIdentity.ts`, `release-notes*.json`, `bootrec-tiles.conf`). Its
-  `spa-scene-rows.py <id>` rebuilds the two SPA tables from main's table plus
-  this station's row **re-inserted at its lineup position** — never a union,
-  which is what used to double a row. The scene test then wants a **distinct
-  hardware tuple** (body|monitor|keyboard|mouse) per station: `new --like`
-  refuses (or takes `--tuple`) when a copy would keep the sibling's.
+  it the pre-push gate re-run (shfmt, ruff, vitest) and hand-resolving
+  the two append-only shared files (`release-notes*.json`, `bootrec-tiles.conf`).
 
 What still needs a human, because the tools cannot decide it: the **load
 rule** (operator) — saturating the cores is fine, 1-min load above 50 means
@@ -387,7 +380,6 @@ Facts every 1990s guest wave paid for once and should not pay again:
 | vitest red at landing: `tileWiring … has a keyboard profile` / `OS_FAMILY is missing tile` | the keyboard family map is `spa/src/ui/keyboard/keyboardProfiles.ts` (OS_FAMILY), not under `spa/src/data/` | add `<id>: '<family>'` next to the sibling's row in the ledger commit |
 | A validate error shipped in a commit; the landing found it 10 minutes later | `validate 2>&1 \| tail -1 && …` masks the exit code | run every gate to a file and test `$?`; never pipe a gate |
 | Second wave in one session: `duplicate bindingOrder=91` (and signal/manifest/golden/bringUp) at landing | two `new --like` scaffolds from one base pick the same next-free orders | before the landing merge, reassign every order to max+1 over all rows |
-| After the union merge of the scene tables the OTHER wave's row lost its closing `keyboard/mouse` + `},` and `spa-scene-rows` said "no row for <id>" | the append-only union seam | grep the row below your seam; run `vitest src/scene` before committing the merge |
 | `station-up` red on `labctl shot: no framebuffer at fb.shm` seconds after a relaunch | the shot ran before the emulator mapped the surface | rerun `station-up.sh --no-restore <id>`; the unit was fine |
 | An x11test/shm station's launcher runs a unit-test scaffold's temporary station (`zztestlike`) into the landing tree | a unit test run IN the landing worktree while `station-land` ran | never run tests in the worktree that is landing |
 | FS-UAE: pointer acks and "applies" MOVEA but never moves; instant `xdotool click` never selects | mousehack not registered without `--mouse_integration=1`; mousehack samples per frame | `--mouse_integration=1` on the launch line; 150 ms hold, 200 ms between double-click presses (`SH_BTN_MIN_HOLD_MS=150`) |
@@ -1297,18 +1289,13 @@ equivalent by hand is `python3 scripts/stations-registry.py emit
 gallery-manifest.json` piped to the live webroot path, and the same for
 `tiles.json` at the live `SIGNAL_CONFIG`; never hand-edit the live JSON.
 
-**A station in the registry lineup is not finished until the 3D scene knows it.**
-The runtime manifest carries the placard, but the WebGL museum and the on-screen
-keyboard are compiled in, and they are hand-managed:
+**The on-screen keyboard is compiled in and hand-managed**: add the station to
+`OS_FAMILY` in `spa/src/ui/keyboard/keyboardProfiles.ts`, or its virtual keyboard
+falls back to `generic`.
 
-- `spa/src/ui/keyboard/keyboardProfiles.ts` — add the station to `OS_FAMILY`, or its
-  virtual keyboard falls back to `generic`;
-- `spa/src/scene/machines.ts` — `ASSEMBLIES_BY_TILE` places the exhibit;
-  **order matters** and must follow the registry lineup order, not alphabetical;
-- `spa/src/scene/machineIdentity.ts` — a `Record<keyof typeof
-  ASSEMBLIES_BY_TILE, ExhibitIdentity>` exhaustiveness check. A missing station is a
-  **type error caught only by `npm run build`**, never by vitest, so a branch can
-  be green on tests and still fail the build.
+**The 3D museum gets the station at its next bake.** Until then `/museum` lists it
+under "Elsewhere in the gallery" and opens it from there, so a landing never waits for
+it. See [`blender/halls/README.md`](../../blender/halls/README.md).
 
 Posters are two artifacts, both required: `registry/posters/<id>.md` for the
 prose and `spa/public/posters/<id>/desktop.webp` for the 1024×768 hero image.

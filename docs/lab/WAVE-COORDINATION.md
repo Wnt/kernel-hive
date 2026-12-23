@@ -166,12 +166,6 @@ Every landing does these to everybody else. Know them before you take a window.
 - **`box-deploy --apply` reverts other waves' uncommitted live edits.** That is
   why the window is exclusive, and why a doc-only commit pushes bare without
   taking one.
-- **The two append-only SPA tables are re-inserted, never unioned.**
-  `spa/src/scene/assembliesByTile.ts` and `spa/src/scene/machineIdentity.ts`
-  conflict on every merge. Take main's table and put only your row back at its
-  lineup position; a union doubled a row twice in one night. The scene test
-  also wants a **distinct** `body|monitor|keyboard|mouse` tuple, and a
-  `--like` copy keeps the sibling's — change one part.
 - **Run the gate before you ask for the window, not inside it.** Ten of
   slackware's fifteen window minutes were the pre-push gate.
 

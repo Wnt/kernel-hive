@@ -26,7 +26,7 @@ def slot(cage, n):
 
 
 # H7100: left edges, front, lower edge
-SUPPLY = (175.3, 444.5, 283.0)
+SUPPLY = (175.3, 444.5, 279.0)
 SUPPLY_X = [50.0 + 180.0 * i for i in range(6)]
 SUPPLY_Y, SUPPLY_Z = 150.0, 668.0
 LAMP_X, LAMPS = 17.0, (24.0, 39.0, 53.5, 68.5, 83.5)  # down from the top

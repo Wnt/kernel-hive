@@ -172,40 +172,46 @@ def terminal(a, arts):
     return kit
 
 
+def units(m, arts):
+    """Everything in and round the two racks by name, in place; the opened version (pdp1170_racks_inside.py) sorts the
+    same objects its own way. Returns (units, roof covers, rear doors, end panels)."""
+
+    def rack(i, k, parts):
+        """Place a unit whose lower edge is k rack units up in rack i."""
+        return place(parts, (pr.LEFT[i] + (pr.PITCH - pf.W) / 2, pr.FACE, pr.RACK0 + k * pf.U + 0.6))
+
+    ten, five = 6 * pf.U - 1.2, 3 * pf.U - 1.2
+    out = {
+        "blank_low": rack(0, 0, pf.blank(m, ten)), "blank_mid": rack(0, 6, pf.blank(m, ten)),
+        "blank_top": rack(0, 30, pf.blank(m, ten)), "blank_cpu": rack(1, 18, pf.blank(m, five)),
+        "cover": rack(1, 0, pf.cover(m)), "console": rack(1, 12, pf.console(m, arts)),
+        "rl02_2": rack(0, 12, pf.rl02(m, arts, 2, badge=False)), "rl02_1": rack(0, 18, pf.rl02(m, arts, 1)),
+        "tu56": rack(0, 24, pf.tu56(m, arts)), "rl02_0": rack(1, 21, pf.rl02(m, arts, 0, lit=True)), "frame": [],
+    }  # fmt: skip
+    lids, doors = [], []
+    for i, x0 in enumerate(pr.LEFT):
+        out["frame"] += pr.frame(m, x0, i == 1)
+        fixed, lid = pr.roof(m, arts, x0, i == 1)
+        out["frame"] += fixed
+        lids.append(lid)
+        doors.append(pr.rear_door(m, arts, x0))
+        out["frame"] += place(pf.masthead(m, arts, i == 1), (x0 + (pr.PITCH - 502) / 2, pr.FACE - 18, 1709))
+    # dark strip closing the slit between the racks, all but the top, where the photo shows light through it
+    out["frame"].append(geo.box("joint", (11.6, 3, pr.TOP - 130), (0, -300, 34), m["black"], 0))
+    ends = [pr.end_panel(m, s) for s in (-1, 1)]
+    out["loops"] = pr.loops(m)
+    return out, lids, doors, ends
+
+
 def build(a, arts, desk_set=True):
     """`desk_set` False leaves the VT100 out: pdp1170_racks.py."""
     vt = terminal(a, arts["vt100"]) if desk_set else {"groups": {}, "panels": {}, "bays": {}, "ao_size": {}, "planar": {}}
     m = materials(a)
-    u = pf.U
-
-    def rack(i, k, parts):
-        """Place a unit whose lower edge is k rack units up in rack i."""
-        return place(parts, (pr.LEFT[i] + (pr.PITCH - pf.W) / 2, pr.FACE, pr.RACK0 + k * u + 0.6))
-
-    ten, five = 6 * u - 1.2, 3 * u - 1.2
-    low = [*rack(0, 0, pf.blank(m, ten))]
-    midb = rack(0, 6, pf.blank(m, ten))
-    topb = rack(0, 30, pf.blank(m, ten))
-    cpub = rack(1, 18, pf.blank(m, five))
-    covers = rack(1, 0, pf.cover(m))
-    console = rack(1, 12, pf.console(m, arts))
-    body = [
-        *rack(0, 12, pf.rl02(m, arts, 2, badge=False)), *rack(0, 18, pf.rl02(m, arts, 1)), *rack(0, 24, pf.tu56(m, arts)),
-        *rack(1, 21, pf.rl02(m, arts, 0, lit=True)),
-    ]  # fmt: skip
-    lids, doors = [], []
-    for i, x0 in enumerate(pr.LEFT):
-        body += pr.frame(m, x0, i == 1)
-        fixed, lid = pr.roof(m, arts, x0, i == 1)
-        body += fixed
-        lids.append(lid)
-        doors.append(pr.rear_door(m, arts, x0))
-        body += place(pf.masthead(m, arts, i == 1), (x0 + (pr.PITCH - 502) / 2, pr.FACE - 18, 1709))
-    # dark strip closing the slit between the racks, all but the top, where the photo shows light through it
-    body.append(geo.box("joint", (11.6, 3, pr.TOP - 130), (0, -300, 34), m["black"], 0))
-    ends = [pr.end_panel(m, s) for s in (-1, 1)]
-    body += pr.loops(m)
-    v = m["void"]
+    unit, lids, doors, ends = units(m, arts)
+    low, midb, topb, cpub = (unit.pop(n) for n in ("blank_low", "blank_mid", "blank_top", "blank_cpu"))
+    covers, console = unit.pop("cover"), unit.pop("console")
+    body = [o for obs in unit.values() for o in obs]
+    u, v = pf.U, m["void"]
     for x0, z0, z1 in ((pr.LEFT[0], 96, 1680), (pr.LEFT[1], 96, 1010)):  # black behind the fronts
         body.append(geo.box("fill_core", (400, 600, z1 - z0), (x0 + pr.PITCH / 2, 0, z0), v, 0))
     desk = place(pr.table(m), (*DESK, 0))

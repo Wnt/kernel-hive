@@ -12,7 +12,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { renderedManifest } from '../data/lineupFixture';
 import appSource from '../App.tsx?raw';
 import gridSource from '../ui/grid/GridView.tsx?raw';
-import hallSource from '../scene/SceneV2.tsx?raw';
+import hallSource from '../museum/MuseumView.tsx?raw';
 import { validateGalleryManifest } from '../data/galleryManifest';
 import { storedLineup } from '../data/useManifest';
 import { useMuseum } from './store';

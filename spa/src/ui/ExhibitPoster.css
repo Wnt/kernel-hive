@@ -315,3 +315,18 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
+
+.exhibit-poster-use {
+  min-height: 46px;
+  margin-top: 18px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  background: var(--accent);
+  font: 700 16px/1 var(--font-ui);
+  cursor: pointer;
+}
+
+.exhibit-poster-use:hover { background: var(--accent-ink); }
+.exhibit-poster-use:focus-visible { outline: 3px solid var(--accent-line); outline-offset: 2px; }
