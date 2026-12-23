@@ -419,15 +419,17 @@ def parts(o, plugs):
         P("key_frame", "Keys and frame", o["key_frame"], [mv(5, (0, -5.6, 27), (0.35, 0.55)), mv(5, (0, 5.6, lift - 27), (0.55, 1)), mv(6, (0, 0, 78))], "panel_top", ao=big, planar=("key",), note="72 keys; white plungers press on the rubber mat."),
         P("key_mat", "Rubber mat", o["key_mat"], [mv(6, (0, 0, -34))], "key_frame", ao=mid, note="One rubber dome under every key pushes it back up."),
         P("key_membrane", "Keyboard membrane", o["key_membrane"], [mv(6, (0, 0, -34))], "key_mat", note="Plastic foils with printed tracks; a key press joins two of them."),
-        P("key_plate", "Backing plate", o["key_plate"], [mv(6, (0, 0, -34))], "key_membrane", ao=(512, 256)),
-        *(P(pid, name, o[pid], [mv(4, (0, 0, -62), (0, 0.35)), mv(4, (0, 0, 40), (0.36, 0.52)), mv(5, (0, slot_y - y, 0), (0, 0.3)), mv(6, (0, 26, 20), (0.3, 1))], "key_membrane")
-          for pid, y, name in ((rear, ry, "Rear keyboard tail"), (front, fy, "Front keyboard tail"))),
+        P("key_plate", "Backing plate", o["key_plate"], [mv(6, (0, 0, -34))], "key_membrane", ao=(512, 256), note="A metal sheet that closes the keyboard from below and gives the membrane a firm back."),
+        *(P(pid, name, o[pid], [mv(4, (0, 0, -62), (0, 0.35)), mv(4, (0, 0, 40), (0.36, 0.52)), mv(5, (0, slot_y - y, 0), (0, 0.3)), mv(6, (0, 26, 20), (0.3, 1))], "key_membrane", note=note)
+          for pid, y, name, note in (
+              (rear, ry, "Rear keyboard tail", "The second flat end of the membrane. Between them the two carry all the keys."),
+              (front, fy, "Front keyboard tail", "One of the two flat ends of the keyboard membrane. Each pushes into a socket of its own on the main board."))),
         P("panel_label", "Label plate", o["panel_label"], [mv(7, (0, 0, -40), (0, 0.3)), mv(7, (-58, -225, 14), (0.3, 0.66)), op.hinge(7, at, (1, -1, 0), 180, (0.66, 1))]  # one turn: the player does not add up two of them
          ,
           note="Held by four screws; behind it is the slot for more memory."),
         P("ram_card", "256 KB memory card", o["ram_card"], [mv(7, (0, -10, 0), (0.3, 0.42)), mv(7, (0, 0, -46), (0.42, 0.62)), mv(7, (92, -215, 0), (0.62, 1))], ao=None, note="Doubles the memory from 256 KB to 512 KB."),
         P("mainboard", "Main board", o["mainboard"], [mv(8, (0, -13, 0), (0.25, 0.5)), mv(8, (0, 0, 78), (0.5, 1))], ao=big, note="Version 1.1 of 1989, T-shaped to leave room for the drives."),
-        P("screws_board", "Board screws", o["screws_board"], [mv(8, (0, 0, 32), (0, 0.25))], "mainboard"),
+        P("screws_board", "Board screws", o["screws_board"], [mv(8, (0, 0, 32), (0, 0.25))], "mainboard", note="Seven screws hold the main board to the steel base."),
         P("ic_cpu", "Z80B processor", o["ic_cpu"], [mv(10, (0, 0, 44))], "mainboard", note="Runs at 6 MHz."),
         P("ic_asic", "SAM custom chip", o["ic_asic"], [mv(10, (0, 0, 60))], "mainboard", note="Made by VLSI for MGT: it draws the picture, shares out the memory and reads the ports."),
         P("ic_rom", "32 KB ROM", o["ic_rom"], [mv(10, (0, 0, 44))], "mainboard", note="Holds the start-up code and SAM BASIC."),
