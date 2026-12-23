@@ -1,5 +1,5 @@
 {
-  "version": "a5918517adc2",
+  "version": "480181940857",
   "files": {
     "atlas.webp": {
       "size": 2280822,
@@ -590,8 +590,8 @@
       "sha256": "478f8bf8b56ed9cb8dc8914e3d3e38cad14f0a495af52d77dcd5825f1711c3e5"
     },
     "tour.json": {
-      "size": 48732,
-      "sha256": "79882c565ca7d552119965e1817ecc7bb559dcd983aa03c1105aabebc0a22b28"
+      "size": 48287,
+      "sha256": "7c8bb26eb866e62851b938f33f70d5826da0ef3eb6c2fe672cba5fa2e630f5c3"
     }
   }
 }

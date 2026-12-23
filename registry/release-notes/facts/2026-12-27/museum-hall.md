@@ -18,8 +18,8 @@ the gallery on a table in the room of its year.
 - Take a machine apart: the Commodore 64 and its 1541 disk drive open step by
   step, down to the chips, and every part says what it is. More follow.
 
-**How it is made:** the building, its light and more than fifty exact machine
+**How it is made:** the building, its light and more than forty exact machine
 models are built in Blender from photographs and measurements (`blender/halls`,
 `blender/hq`). The light is computed beforehand, so the page only has to draw it.
 
-**Not claimed:** some thirty machines still stand there as simpler models.
+**Not claimed:** some forty machines still stand there as simpler models.
