@@ -97,3 +97,4 @@ Board photographed bare and square on, both sides: 801049057255. It was checked 
 | Keyboard from above | black frame, switch housings, stems, lamp in a holder | `video-frames/plus4` | layout SCALED; thickness and housings ESTIMATE |
 | Upper case inside | eight posts for the keyboard, two front and three rear posts, two rows of slots | 257884241295/20 | places SCALED; lengths ESTIMATE |
 | Base inside | posts under the board screws, rings at the front corners, four ribs | 257884241295/20 (front part) | front SCALED; rest ESTIMATE |
+- The openings of the slanted function keys are undercut below the visible rim, so that the keyboard comes out: ESTIMATE. The four ferrite beads at CN7 stand free behind the modulator, as in the board photo.

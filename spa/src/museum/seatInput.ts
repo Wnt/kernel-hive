@@ -36,6 +36,8 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
   /** The pointer that pressed on the screen, and one that pressed beside it. */
   let on: number | null = null;
   let beside: number | null = null;
+  /** That one was let go of beside the screen too. */
+  let aside = false;
   let leftAt = -Infinity;
   const pointAt = (x: number, y: number, nearest: boolean) => {
     const spot = hall.seat.settled ? hall.screenAt([x, y], nearest) : null;
@@ -86,8 +88,13 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
     }
     if (event.pointerId !== beside) return;
     beside = null;
-    if (event.type === 'pointerup' && !hall.screenAt([event.clientX, event.clientY])) ask().onLeave(false);
+    aside = event.type === 'pointerup' && !hall.screenAt([event.clientX, event.clientY]);
   };
+  // Not before the click is over, or it would press what getting up brings under the finger.
+  canvas.addEventListener('click', () => {
+    if (aside) ask().onLeave(false);
+    aside = false;
+  }, { signal });
   canvas.addEventListener('pointerup', lift, { signal });
   canvas.addEventListener('pointercancel', lift, { signal });
   canvas.addEventListener('lostpointercapture', ({ pointerId }) => {
