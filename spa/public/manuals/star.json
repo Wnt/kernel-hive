@@ -38,10 +38,10 @@
         { "steps": [
           "Click Help in the top right corner of the screen.",
           "Click \"--READ ME FIRST, How To Use Help\" in the list.",
-          "Press F7. The document opens in a window of its own."
+          "Press F7. The document opens in the same window."
         ] },
         { "p": "It looks like a printed page, with its fonts and margins, because that is the point: what you see is what the laser printer would give you. In 1981 other office machines showed green letters and codes." },
-        { "note": "Scroll with the arrows at the window's right edge, and close the window with Close in its title bar." }
+        { "note": "Scroll with the arrows at the window's right edge. Close in the title bar takes you back to the list." }
       ]
     }
   ]

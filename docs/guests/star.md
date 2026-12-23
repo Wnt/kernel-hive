@@ -316,6 +316,32 @@ The checkpoint is captured at the **iconic ViewPoint user desktop**, not at the
 Workstation Administration console it first wakes into. That is the famous Star
 screen, and the 30-second interaction works from it: select the **Directory**
 icon, press **OPEN** (F7), and a real window lists `Workstation` and `Desktop`.
+**Help** → `--READ ME FIRST, How To Use Help` → **OPEN** shows a formatted document.
+
+### READ ME FIRST needs VP Document Editor, and that is a paid option
+
+**Help** in the header lists `--READ ME FIRST, How To Use Help`. OPEN on it answers
+*"The Icon application is not enabled ..."* unless **VP Document Editor** is
+RUNNING, and Pilot refuses to run it until its software option has been bought:
+"Product Factoring". The checkpoint therefore holds two things, in this order:
+
+1. **Options.** The header's menu button (`[≡]`, 899,38) → *Set Software Options*.
+   In the sheet, enter the published perpetual ViewPoint 2.0 key (see the time lock,
+   above) as the password, select the options and press *Store Options*.
+2. **The editor.** Directory → Workstation → Application Loader → `VP Document
+   Editor` → *Run*. The header says `Loading...`, then `Starting...`; this takes
+   ten minutes or more on a loaded server. The STATUS column must say RUNNING.
+
+Then *Close All*, a click on the empty desktop so that nothing is selected, and the
+pointer to the top-left corner. Typing changes nothing on this screen, so
+`checkpoint-guard recapture star` needs a `CPG_DIRTY_CMD` that does, such as a
+click on Help; without one it refuses and leaves the old golden alone.
+
+Driving this by hand on a loaded server drops keys and clicks. Look at the caret
+or the highlight after each one before sending the next, hold a click for half a
+second or more, and re-home the pointer (one long move past the top-left corner)
+when it is not where it should be. The header menu is held open with the button;
+move through it in two short steps, or the highlight lags behind.
 
 Idle auto-pause is **ON** (`SH_IDLE_PAUSE_SECS=60`, the fleet default; flipped
 2026-08-11 — registration shipped `0` for fear of pausing Darkstar
