@@ -152,9 +152,9 @@ def smooth_far(plain):
     def bake(highs, far, art_dir, size=1024):
         fill, n = pl.fill_misses, [0]
 
-        def wrapped(px, *k):
+        def wrapped(px, *k, **kw):
             n[0] += 1
-            px = fill(px, *k)
+            px = fill(px, *k, **kw)
             if n[0] != 2:  # colour first, then shade
                 return px
             even = pl.even_out(pl.even_out(px, 4, 0.3), 3, 0.2)
