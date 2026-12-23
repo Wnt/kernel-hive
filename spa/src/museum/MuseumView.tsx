@@ -19,6 +19,7 @@ import type { Unit } from './hall/place';
 import { loadTour, type Stop, type Thing, type Tour } from './hall/tour';
 import { beginHallEpisode, endHallEpisode, noteHallApproach, noteHallOpen } from './hallEngagement';
 import { listenToHall, type Asked, type Controls } from './input';
+import ManualReader from './ManualReader';
 import PrinterSeat from './PrinterSeat';
 import Seat from './Seat';
 import TakeApart from './TakeApart';
@@ -130,6 +131,8 @@ function Visit({ tour, onError }: {
   const [apart, setApart] = useState<{ part: number; station: string; unit: Unit } | null>(null);
   /** The machine being used. */
   const [seat, setSeat] = useState<{ part: number; station: string } | null>(null);
+  /** The paper guide being read. */
+  const [manual, setManual] = useState<{ part: number; station: string } | null>(null);
   const seatVm = lineup.find(({ id }) => id === seat?.station);
   const printerVm = lineup.find(({ id }) => id === PRINTER_STATION);
   const nameOf = useCallback((id: string) => lineup.find((one) => one.id === id)?.displayName, [lineup]);
@@ -164,6 +167,7 @@ function Visit({ tour, onError }: {
         onLost: () => {
           setApart(null);
           setSeat(null);
+          setManual(null);
           first.current = walked.current;
           setLost((times) => times + 1);
         },
@@ -199,6 +203,7 @@ function Visit({ tour, onError }: {
     controls.current?.release();
     setApart(null);
     setSeat(null);
+    setManual(null);
     // After a walk about the address may not change at all.
     if (walked.current === next) hall.current?.go(next);
     setParams((current) => {
@@ -235,9 +240,10 @@ function Visit({ tour, onError }: {
     window.location.assign(`${window.location.pathname}?${query}`);
   };
 
-  /** Gets up from a machine, back to where one stood. */
+  /** Gets up from a machine or puts a guide down, back to where one stood. */
   const rise = useCallback((byKey: boolean) => {
     setSeat(null);
+    setManual(null);
     if (!resume.current) return;
     resume.current = false;
     const capture = () => controls.current?.capture();
@@ -271,15 +277,17 @@ function Visit({ tour, onError }: {
     setListed(null);
     setApart({ part: one.part, station: one.station, unit });
   };
+  const seated = seat !== null || manual !== null;
   const page: Asked = {
     reading: reading !== null,
     apart: apart !== null,
-    seated: seat !== null,
+    seated,
     home: () => go(stops[0]),
     open: (chosen) => {
       if (chosen.kind === 'board') showList(chosen.part);
       else if (chosen.kind === 'away') forget();
       else if (chosen.kind === 'card') read(chosen.station);
+      else if (chosen.kind === 'manual') { letGo(); setListed(null); setManual({ part: chosen.part, station: chosen.station }); }
       else if (chosen.kind === 'apart') takeApart(chosen, chosen.unit);
       else sitAt(chosen.station);
     },
@@ -312,7 +320,6 @@ function Visit({ tour, onError }: {
     };
   }, [open]);
 
-  const seated = seat !== null;
   const vm = lineup.find(({ id }) => id === station);
   const watched = drives(vm);
   useEffect(() => {
@@ -339,11 +346,11 @@ function Visit({ tour, onError }: {
   const units = thing?.kind === 'apart' ? machineOf(tour, thing.station)?.open?.length ?? 0 : 0;
   const button = thing?.kind !== 'apart' ? null : units > 1 ? `Take apart: ${thing.unit.name}` : 'Take it apart';
   const words = !open || !thing ? '' : thing.kind === 'board' ? `Machines in ${tour.parts[thing.part].label}`
-    : thing.kind === 'card' ? `Read about ${seenName}`
+    : thing.kind === 'card' ? `Read about ${seenName}` : thing.kind === 'manual' ? `How to use ${seenName}`
       : thing.kind === 'apart' ? `Take ${seenName} apart` : thing.kind === 'away' ? 'Take this printer away' : seenName;
   return (
-    <div className={`museum${held ? ' is-held' : ''}${apart ? ' is-apart' : ''}${seat ? ' is-seated' : ''}`}>
-      <canvas ref={canvas} aria-label="3D view of the museum" style={{ cursor: thing && !seat ? 'pointer' : undefined }} />
+    <div className={`museum${held ? ' is-held' : ''}${apart ? ' is-apart' : ''}${seated ? ' is-seated' : ''}`}>
+      <canvas ref={canvas} aria-label="3D view of the museum" style={{ cursor: thing && !seated ? 'pointer' : undefined }} />
       {!open && <div className="museum-loading grid-empty">Opening the museum…</div>}
       <VisitPanel
         tour={tour}
@@ -380,7 +387,7 @@ function Visit({ tour, onError }: {
         />
       )}
       {/* The thumb may still be on it when another finger opens something. */}
-      <ThumbStick onPush={(push) => hall.current?.push(seat || apart || reading !== null ? { ahead: 0, right: 0, run: false } : push)} />
+      <ThumbStick onPush={(push) => hall.current?.push(seated || apart || reading !== null ? { ahead: 0, right: 0, run: false } : push)} />
       {apart && hall.current && (
         <TakeApart
           key={`${apart.part}/${apart.station}/${apart.unit.unit}`}
@@ -391,6 +398,9 @@ function Visit({ tour, onError }: {
           unit={apart.unit}
           onClose={close}
         />
+      )}
+      {manual && hall.current && canvas.current && (
+        <ManualReader hall={hall.current} canvas={canvas.current} part={manual.part} station={manual.station} onLeave={rise} />
       )}
       {note && <p className="museum-pill is-low" role="status">{note}</p>}
       {seat && seatVm?.id === PRINTER_STATION && hall.current && canvas.current && (

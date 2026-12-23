@@ -25,12 +25,11 @@ import { Seat, screensOf } from './seat';
 import { shapesOf } from './shapes';
 import { Spent } from './spent';
 import { inOrder, type Stop, type Thing, type Tour } from './tour';
+import { thingUnder } from './under';
 import { warm } from './warm';
 import { Visitor } from './visitor';
 
 const CRIMSON = '#94131a';
-/** Metres from which a visitor can open a thing. */
-const REACH = { machine: 3.4, card: 3.4, manual: 3.4, apart: 3.4, away: 3.4, board: 6 };
 /** Metres from a door at which one waits for its room. */
 const DOORSTEP = 4;
 /** Metres from a door at which its room is fetched. */
@@ -236,12 +235,17 @@ export class Hall {
     });
   }
 
+  /** How far machines are from where the visitor is now. */
+  private farFrom() {
+    const [x, z] = this.visitor.at;
+    return ({ holder: { matrixWorld: { elements } } }: HallMachine) => Math.hypot(elements[12] - x, elements[14] - z);
+  }
+
   /** Prints the cards of the part one is in, one at a time, and lets go of the last part's. */
   private async printCards(part: number, place: Place) {
     const { color } = this.tour.parts[part];
     await fontsReady();
-    const [x, z] = this.visitor.at;
-    const far = ({ holder: { matrixWorld: { elements } } }: HallMachine) => Math.hypot(elements[12] - x, elements[14] - z);
+    const far = this.farFrom();
     for (const { id, card, open = [] } of [...place.machines].sort((a, b) => far(a) - far(b))) {
       const label = this.labels.get(id);
       if (!card || !label) continue;
@@ -250,13 +254,6 @@ export class Hall {
       this.redraw();
       await new Promise((resolve) => { setTimeout(resolve, 50); });
     }
-  }
-
-  private printManuals(part: number) {
-    const [x, z] = this.visitor.at;
-    return this.manuals.print(part, this.tour.parts[part].color ?? CRIMSON,
-      ({ holder: { matrixWorld: { elements } } }) => Math.hypot(elements[12] - x, elements[14] - z),
-      () => !this.closed && this.printedPart === part);
   }
 
   redraw() { this.dirty = true; }
@@ -380,22 +377,16 @@ export class Hall {
     return this.printers.hit(this.ray);
   }
 
-  /** Which of the sheets held before the eyes is under a point of the page. */
+  /** Which of the sheets held before the eyes, the printer's or a guide's, is under a point of the page. */
   sheetAt(at: [number, number]) {
     this.castFrom(at);
-    return this.printers.rig?.held.hit(this.ray) ?? null;
+    return (this.manuals.open ? this.manuals.held : this.printers.rig?.held)?.hit(this.ray) ?? null;
   }
 
   /** Takes up the paper guide of a machine; false when there is none to be had. */
   takeManual(part: number, station: string) {
     this.halt();
     return this.manuals.take(this.machine(part, station), this.tour.parts[part].color ?? CRIMSON);
-  }
-
-  /** Which sheet of the guide in hand is under a point of the page. */
-  manualAt(at: [number, number]) {
-    this.castFrom(at);
-    return this.manuals.hit(this.ray);
   }
 
   putManual() {
@@ -454,39 +445,9 @@ export class Hall {
   /** What is there to open under a point of the page, or in the middle of the picture. */
   thingAt(at: [number, number] | null): Thing | null {
     this.castFrom(at);
-    const here = this.ground.part(...this.visitor.at);
-    const targets = new Map<Object3D, Thing>();
-    this.places.forEach((place, part) => {
-      if (!place?.group.visible || part !== here) return;
-      for (const { holder, target, card, sign, guide, id } of place.machines) {
-        if (!holder.visible) continue;
-        targets.set(target, { kind: 'machine', part, station: id });
-        if (sign) targets.set(sign, { kind: 'away', part, station: id });
-        if (guide) targets.set(guide.target, { kind: 'manual', part, station: id });
-        if (!card) continue;
-        targets.set(card.target, { kind: 'card', part, station: id });
-        for (const { target: button, unit } of card.buttons) targets.set(button, { kind: 'apart', part, station: id, unit });
-      }
-    });
-    for (const { group, target, part } of this.boards) if (group.visible) targets.set(target, { kind: 'board', part });
-    const hits = this.ray.intersectObjects([...targets.keys()], false)
-      .map(({ object, distance }) => ({ thing: targets.get(object)!, distance }))
-      .filter(({ thing, distance }) => distance < REACH[thing.kind]);
-    if (!hits.length) return null;
-    // A machine's box is roomy, to be easy to hit. With something else behind it,
-    // such as its card or a board, only the machine itself is in the way.
-    const found = hits.length < 2 ? hits[0]
-      : hits.find(({ thing }, i) => thing.kind !== 'machine'
-        || this.touches(thing, hits.slice(i).find((other) => other.thing.kind !== 'machine')?.distance)) ?? hits[0];
-    // The box round a card stands before the buttons printed on it.
-    const button = found.thing.kind === 'card' && hits.find(({ thing }) => thing.kind === 'apart');
-    return (button || found).thing;
-  }
-
-  private touches({ part, station }: { part: number; station: string }, before = Infinity) {
-    const machine = this.machine(part, station);
-    const shape = machine && (machine.body ?? this.exact.shape(machine));
-    return Boolean(shape) && this.ray.intersectObject(shape!, true)[0]?.distance < before;
+    const part = this.ground.part(...this.visitor.at);
+    return thingUnder(this.ray, part, this.places[part] ?? null, this.boards,
+      (station) => { const machine = this.machine(part, station); return machine && (machine.body ?? this.exact.shape(machine)); });
   }
 
   /** The spot on the floor under a point of the page. */
@@ -585,7 +546,7 @@ export class Hall {
       });
       this.printedPart = part;
       void this.printCards(part, places[part]!);
-      void this.printManuals(part);
+      void this.manuals.print(part, this.tour.parts[part].color ?? CRIMSON, this.farFrom(), () => !this.closed && this.printedPart === part);
     }
     if (!moving && !this.dirty) return;
     this.dirty = moving;

@@ -26,6 +26,10 @@ const AROUND = 0.015; // free on each side of it
 const CELL = 0.01;
 const FLAT = 0.005;
 const STAND = 0.92;
+/** Room kept free for a model that will soon be wider: x from and to, z from and to. */
+const KEPT = { armeval: [[-0.205, 0.426], [-0.5, 0.5]] };
+/** Where leads go through the table. */
+const HOLES = JSON.parse(readFileSync(join(ROOT, 'blender/halls/loose-ends.json')));
 
 const site = process.argv[2];
 const read = (name) => {
@@ -88,7 +92,7 @@ class Above {
 /** The top of the niche or island a machine stands on, without its rounded corners. */
 const onTable = (x, z) => Math.abs(x) < 0.8 && z > -0.5 && z < 0.5 - Math.max(0, Math.abs(x) - 0.5) * 0.65;
 
-async function seen({ hq, with: joined = [] }, floor) {
+async function seen({ id, hq, with: joined = [] }, floor) {
   const whole = await shape(hq);
   for (const { model, pos, rotY } of joined) {
     const other = await shape(model);
@@ -113,6 +117,11 @@ async function seen({ hq, with: joined = [] }, floor) {
   if (!floor) {
     for (let x = -0.8; x <= 0.8; x += CELL / 2) for (let z = -0.5; z <= 0.5; z += CELL / 2) if (onTable(x, z)) above.raise(x, 0, z);
   }
+  const block = ([x0, x1], [z0, z1]) => {
+    for (let x = x0; x <= x1; x += CELL / 2) for (let z = z0; z <= z1; z += CELL / 2) above.raise(x, 1, z);
+  };
+  if (KEPT[id]) block(...KEPT[id]);
+  for (const [x, z] of HOLES[hq] ?? []) block([x - 0.035, x + 0.035], [z - 0.035, z + 0.035]);
   return { above, xs: floor ? xs : [-0.8, 0.8], zs: floor ? zs : [-0.5, 0.5] };
 }
 
@@ -138,13 +147,15 @@ function lies(above, x, z, turn) {
   return top;
 }
 
+const round = (value) => Math.round(value * 1000) / 1000;
+
 function best({ above, xs, zs }, floor, card) {
   let found = null;
   for (const turn of [-0.14, 0, 0.14, Math.PI / 2 - 0.1]) {
     for (let x = xs[0]; x <= xs[1]; x += 0.02) {
       for (let z = zs[0]; z <= zs[1]; z += 0.02) {
-        // Nor before the card, where it would hide its words.
-        if (card && Math.abs(x - card.x) < 0.2 && z > card.z - 0.16 && z < card.z + 0.3) continue;
+        // Neither before the card, where it would hide its words, nor behind it.
+        if (card && Math.abs(x - card.x) < 0.2 && z > card.z - 0.34 && z < card.z + 0.3) continue;
         const y = lies(above, x, z, turn);
         if (y === null || (floor ? y < 0.55 || y > 0.95 : y > 0.01)) continue;
         const cost = (zs[1] - z) + 0.4 * Math.abs(x - 0.35) + (x < 0 ? 0.08 : 0) + (turn > 1 ? 0.3 : 0) + (turn ? 0 : 0.01);
@@ -152,7 +163,7 @@ function best({ above, xs, zs }, floor, card) {
       }
     }
   }
-  return found?.spot.map((value) => Math.round(value * 1000) / 1000) ?? null;
+  return found?.spot.map(round) ?? null;
 }
 
 const guides = new Set((process.env.GUIDES?.split(' ') ?? readdirSync(join(ROOT, 'spa/public/manuals')).map((name) => name.replace('.json', ''))));
@@ -165,14 +176,14 @@ for (const part of JSON.parse(read('tour.json')).parts) {
     const about = part.machines[i];
     if (!guides.has(about.id) || !about.hq) continue;
     const floor = baked.floor ?? false;
-    const name = JSON.stringify([about.hq, about.with, floor]);
+    const name = JSON.stringify([about.hq, about.with, floor, about.id in KEPT]);
     if (!looks.has(name)) looks.set(name, await seen(about, floor));
     const card = baked.card ? cardOf(raw, baked.card, spec.scale) : null;
     const spot = best(looks.get(name), floor, card);
     const key = `${part.file}/${about.key}`;
     // The card's own stand is beside it on the floor; the guide's goes before that, nearer the machine.
     if (spot) spots[key] = { at: spot };
-    else if (card && floor) spots[key] = { at: [card.x - 0.02, STAND + DESK, card.z + 0.34, 0], stand: true };
+    else if (card && floor) spots[key] = { at: [round(card.x - 0.02), round(STAND + DESK), round(card.z + 0.34), 0], stand: true };
     console.log(key, floor ? 'floor' : 'table', JSON.stringify(spots[key] ?? null), card && [card.x, card.y, card.z].map((v) => v.toFixed(2)).join(' '));
   }
 }

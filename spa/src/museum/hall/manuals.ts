@@ -2,7 +2,7 @@
 // desktop unlike today's: a few sheets on the desk, to pick up and leaf through.
 // They are the printer's paper (loose.ts, bundle.ts). Where each lies was
 // worked out by blender/halls/manual-spots.mjs.
-import { BoxGeometry, Group, Mesh, type MeshStandardMaterial, type PerspectiveCamera, type Raycaster, type Scene } from 'three';
+import { BoxGeometry, Group, Mesh, type MeshStandardMaterial, type PerspectiveCamera, type Scene } from 'three';
 import { publicAssetUrl } from '../../data/publicAssetUrl';
 import spots from '../manualSpots.json';
 import { shadow, solid } from './board';
@@ -150,7 +150,7 @@ export class Manuals {
     const leaves = manual.pages.map((page, i) => (
       this.leafOf(machine, i, wordsOf(manual, page), () => drawManual(manual, i, color, NEAR))));
     this.taken = pile;
-    this.held.show(leaves, pile.loose.placeOf(leaves[0].key));
+    this.held.show(leaves, pile.loose.places());
     pile.loose.hide(leaves.map(({ key }) => key));
     this.redraw();
     return true;
@@ -160,15 +160,14 @@ export class Manuals {
   putDown() {
     this.asked += 1;
     if (!this.taken) return;
+    // With the first page on top again.
+    this.held.step(-this.held.at);
     this.taken.loose.comeBack(this.held.places());
     this.taken = null;
     this.held.show([]);
     this.inHand.dispose();
     this.redraw();
   }
-
-  /** Which of the sheets in hand a ray hits. */
-  hit(ray: Raycaster) { return this.held.hit(ray); }
 
   update(dt: number): boolean {
     let moved = this.held.update(dt);

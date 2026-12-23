@@ -105,6 +105,17 @@ and `loose.hide(keys)`; to put down: `loose.comeBack(bundle.places())`, then `bu
 Each picture needs `bundle.update(dt)`, `loose.update(dt)` and `bundle.hold(camera)`.
 `printerInput.ts` shows the pointer's part: `grab`, `drag` and `letGo` with `hall.rayAt(point)`.
 
+Paper guides lie beside the machines that greet one with only a prompt, or with a desktop
+unlike today's. The words are in `spa/public/manuals/<station>.json`: two to four pages of
+`p`, `steps`, `type` (what to type in), `keys` and `note` blocks, as in the files there.
+`hall/manualPage.ts` draws a page with letters as large as it has room for, and
+`hall/manuals.ts` lays the sheets on the desk and hands them to the visitor. Every line in a
+guide has been tried on the station; try it again when its golden changes.
+`node blender/halls/manual-spots.mjs <site>` finds each guide a flat place clear of the machine,
+its card and its leads, and writes `spa/src/museum/manualSpots.json`: run it after adding
+a guide, or when a model changes shape. A guide on the hall's own table is as bright as the baked
+light there (`hall/tableLight.ts`); one on a machine's own desk has the machine's light.
+
 Its paper bends and falls: `hall/cloth.ts` is one sheet as a grid of points,
 `hall/sheet.ts` draws it, `hall/loose.ts` has piles that lie somewhere and are drawn from,
 `hall/bundle.ts` the papers one holds and leafs through. A drag takes a sheet out of the

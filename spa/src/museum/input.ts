@@ -35,7 +35,7 @@ export interface Asked {
   reading: boolean;
   /** A machine is being taken apart. */
   apart: boolean;
-  /** A machine is being used: mouse and keys are its own (seatInput.ts). */
+  /** A machine is being used, or a paper guide read: mouse and keys are its own (seatInput.ts, papersInput.ts). */
   seated: boolean;
   home: () => void;
   open: (thing: Thing) => void;
@@ -169,8 +169,8 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
       else capture();
       return;
     }
-    // A tap anywhere is for what one aims at; only a button may be tapped by itself.
-    const thing = tapped?.kind === 'apart' ? tapped : hall.aimed() ?? tapped;
+    // A tap anywhere is for what one aims at; only a button or a paper may be tapped by itself.
+    const thing = tapped?.kind === 'apart' || tapped?.kind === 'manual' ? tapped : hall.aimed() ?? tapped;
     if (thing) { page.open(thing); return; }
     const floor = hall.floorAt(spot);
     if (floor) hall.walkTo(floor);

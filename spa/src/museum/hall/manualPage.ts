@@ -1,10 +1,10 @@
 // The pages of the paper guides that lie beside machines with nothing but a
 // prompt, or with a desktop unlike today's. A guide is public/manuals/<station>.json.
-import { INK, SOFT, font, sheet, wrap, write } from './paper';
+import { INK, SOFT, font, sheet, write } from './paper';
 
 /** One piece of a page; `type` is what one types in, `keys` a key and what it does. */
-export type Block = { p: string } | { steps: string[] } | { type: string[] } | { keys: [key: string, does: string][] } | { note: string };
-export interface ManualPage { heading: string; blocks: Block[] }
+type Block = { p: string } | { steps: string[] } | { type: string[] } | { keys: [key: string, does: string][] } | { note: string };
+interface ManualPage { heading: string; blocks: Block[] }
 export interface Manual { title: string; subtitle: string; pages: ManualPage[] }
 
 const [WIDE, HIGH, EDGE] = [1000, 1414, 76];
