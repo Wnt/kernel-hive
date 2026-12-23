@@ -13,7 +13,9 @@ REGISTRY = Path(__file__).resolve().parents[2] / "scripts/stations-registry.py"
 def exact_models(folder):
     """Station id -> its entry in the manifest of the exact models."""
     manifest = json.loads((folder / "manifest.json").read_text())
-    return {station: model for model in manifest["machines"] for station in model["stations"]}
+    # A station that both a terminal and the whole installation name gets the installation.
+    order = sorted(manifest["machines"], key=lambda model: "with" in model)
+    return {station: model for model in order for station in model["stations"]}
 
 
 def exact_pieces(folder):
@@ -31,6 +33,63 @@ def exact_pieces(folder):
     return pieces
 
 
+def boxes(folder):
+    """Station id -> the two corners of its exact machine's box, with all that belongs to it."""
+    models = {model["id"]: model for model in json.loads((folder / "manifest.json").read_text())["machines"]}
+    found = {}
+    for station, model in exact_models(folder).items():
+        parts = [np.array(model["box_m"]), *(beside(models[other["model"]]["box_m"], other) for other in model.get("with", ()))]
+        found[station] = np.array([np.min(parts, axis=(0, 1)), np.max(parts, axis=(0, 1))]).tolist()
+    return found
+
+
+def beside(box, other):
+    """The box of a model that stands beside another, in the coordinates of that one."""
+    c, s = np.cos(other["rotY"]), np.sin(other["rotY"])
+    x, y, z = np.array(box).T
+    turned = np.array([[c * a + s * b, h, c * b - s * a] for a in x for h in y for b in z]) + other["pos"]
+    return np.array([turned.min(0), turned.max(0)])
+
+
+def solid_parts(folder):
+    """Station id -> the boxes of the parts of its exact machine that can hide a card."""
+    models = {model["id"]: model for model in json.loads((folder / "manifest.json").read_text())["machines"]}
+
+    def parts(model):
+        for name, box in model.get("groups_m", {}).items():
+            if name not in ("cables", "screen", "keys", "mouse") and box[1][1] > 0.1:
+                yield np.array(box)
+
+    found = {}
+    for station, model in exact_models(folder).items():
+        found[station] = list(parts(model))
+        for other in model.get("with", ()):
+            found[station] += [beside(box, other) for box in parts(models[other["model"]])]
+    return found
+
+
+def clear_card(low, high, parts):
+    """How far to move a card, whose box is given, so that nothing of its machine
+    hides it from somebody in front: forwards, and to the right if there is room."""
+    eye, move, wide = 1.2, np.zeros(3), high[0] - low[0]
+    for (_, _, back), (right, _, front) in parts:
+        if any(z > low[2] and right > low[0] * (eye - z) / (eye - high[2]) for z in (back, front)):
+            move[2] = max(move[2], min(front + 0.01 + high[2] - low[2], 0.29) - high[2])
+            move[0] = max(move[0], min(0.80, right + 0.03 + wide) - high[0])
+    return move
+
+
+def loose_ends(folder):
+    """Station id -> where the leads of its exact machine end on the table (x, z); see loose_ends.py."""
+    found = json.loads((Path(__file__).parent / "loose-ends.json").read_text())
+    return {station: found[model["id"]] for station, model in exact_models(folder).items() if model["id"] in found}
+
+
+def standing(folder):
+    """Station id -> the box, two corners, of an exact machine too big for a table."""
+    return {station: box for station, box in boxes(folder).items() if box[1][1] > 0.7}
+
+
 def lineup():
     """Every station the gallery announces, oldest first. A showcase is only a poster."""
     manifest = json.loads(subprocess.check_output(["python3", REGISTRY, "emit", "gallery-manifest.json"]))
@@ -39,9 +98,15 @@ def lineup():
 
 
 class Helper:
-    def __init__(self, out, exact=()):
+    def __init__(self, out, exact=(), boxes=None, floor=None, solid=None, ends=None):
         """exact: the stations that have an exact model. The others need an old
-        exhibit; a station with neither has no place in the hall yet."""
+        exhibit; a station with neither has no place in the hall yet.
+        boxes: theirs; floor: the same for those that stand on the floor;
+        solid: the boxes of their parts."""
+        self.solid = solid or {}
+        self.ends = ends or {}  # where the leads of the exact ones end on the table
+        self.boxes, self.floor = boxes or {}, floor or {}
+        self.cards = {}  # key -> where its card stands, if not beside it on the table
         index = json.loads((out / "exhibits-index.json").read_text())
         self.about, self.by_key = {}, {}
         for entry in lineup():

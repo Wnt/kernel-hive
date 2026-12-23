@@ -140,7 +140,8 @@ def fittings(m):
         wall = 154.5 - 0.2027 * (z - 183.5) - 5.0  # the cabinet narrows to the rear
         a, b = sorted((s * 97.0, s * wall))
         out.append(geo.box("post", (b - a, 30, 15), ((a + b) / 2, 247.5, z - 7.5), m["paint"], 0.6, 1))
-    for x, z, w, h in ((0.6, 327.1, 20, 18), (127.2, 212.9, 22, 18), (-127.2, 213.2, 22, 18)):
+    # the upper one is short under its screw, so that the band of the tube passes
+    for x, z, w, h in ((0.6, 330.2, 20, 11.8), (127.2, 212.9, 22, 18), (-127.2, 213.2, 22, 18)):
         out.append(geo.box("tab", (w, 1.4, h), (x, 455.6, z - h / 2), m["paint"], 0.3, 1))
         if x > 10 or x < -10:
             s = math.copysign(1, x)
