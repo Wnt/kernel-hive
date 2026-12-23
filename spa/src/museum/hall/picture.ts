@@ -66,6 +66,8 @@ const SMALLER = `
     vec3 sum = vec3(0.0);
     for (int i = 0; i < 4; i++) {
       vec3 seen = texture2D(from, vUv + texel * vec2(i < 2 ? -1.0 : 1.0, i % 2 == 0 ? -1.0 : 1.0)).rgb;
+      // A single broken pixel would grow over the whole picture.
+      if (!(seen.r + seen.g + seen.b < 1e5)) seen = vec3(0.0);
       // One very bright point would flicker as it passes from pixel to pixel.
       float most = max(seen.r, max(seen.g, seen.b));
       if (only > 0.0) seen *= max(0.0, most - only) / max(most, 1e-4) / (1.0 + 0.15 * most);
@@ -245,7 +247,7 @@ class Picture {
       (uniforms.eye.value as Vector3).setFromMatrixPosition(camera.matrixWorld);
       this.run(this.beams, this.air);
     }
-    this.gather();
+    if (this.airy) this.gather();
     const { uniforms } = this.develop;
     (uniforms.sun.value as Vector3).copy(SUN.color).multiplyScalar(beaming ? LOOK.beams * this.airy : 0);
     uniforms.glowing.value = LOOK.glow * this.airy;
