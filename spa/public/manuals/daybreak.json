@@ -5,33 +5,75 @@
     {
       "heading": "Point, then say what",
       "blocks": [
-        { "p": "You are looking at a desktop with one thing on it: a file drawer called Directory. A double-click does nothing here. You select a thing with the mouse, then press the key that says what to do with it." },
-        { "steps": [
-          "Click the Directory icon, bottom right. It turns dark.",
-          "Press Ctrl+O. On the real keyboard that key says OPEN.",
-          "Click a line in the window, and press Ctrl+O again to go in.",
-          "Click Close in the title bar to put it away."
-        ] },
-        { "note": "Press the mouse button and the keys calmly. This machine misses very short taps." }
+        {
+          "p": "You are looking at a desktop with one thing on it: a file drawer called Directory. You select a thing with the mouse, then press the key that says what to do with it."
+        },
+        {
+          "steps": [
+            "Click the Directory icon, bottom right. It turns dark.",
+            "Press Ctrl+O. On the real keyboard that key says OPEN.",
+            "Click the line Workstation, and press Ctrl+O to go in. Do the same with Basic Icons.",
+            "Click Close in the title bar to put it away."
+          ]
+        },
+        {
+          "note": "Press the mouse button and the keys calmly. This machine misses very short taps."
+        }
       ]
     },
     {
       "heading": "The verbs",
       "blocks": [
-        { "p": "The 6085 had a block of keys with words on them. Here you hold Ctrl and press the first letter of the word:" },
-        { "keys": [
-          ["Ctrl+O", "OPEN what is selected"],
-          ["Ctrl+P", "PROPERTIES: its option sheet"],
-          ["Ctrl+C", "COPY, then click where to"],
-          ["Ctrl+M", "MOVE, then click where to"],
-          ["Delete", "DELETE"],
-          ["Ctrl+U", "UNDO"],
-          ["Ctrl+N", "NEXT field in a form"],
-          ["Ctrl+H", "HELP"],
-          ["Esc", "STOP"]
-        ] },
-        { "p": "The left button selects. The right button stretches the selection to where you click." },
-        { "note": "The Star next to the older machines in this museum runs the same software. Compare the speed." }
+        {
+          "p": "The 6085 had a block of keys with words on them. Here you hold Ctrl and press the first letter of the word:"
+        },
+        {
+          "keys": [
+            [
+              "Ctrl+O",
+              "OPEN what is selected"
+            ],
+            [
+              "Ctrl+P",
+              "PROPERTIES: its name and more"
+            ],
+            [
+              "Ctrl+C",
+              "COPY, then click where to"
+            ],
+            [
+              "Ctrl+M",
+              "MOVE, then click where to"
+            ],
+            [
+              "Delete",
+              "DELETE, then click YES at the top"
+            ]
+          ]
+        },
+        {
+          "p": "The left button selects. The right button stretches the selection to where you click. Messages and questions appear in the line at the top of the screen."
+        }
+      ]
+    },
+    {
+      "heading": "Write a page",
+      "blocks": [
+        {
+          "p": "Nothing is made from nothing here: you copy a blank one."
+        },
+        {
+          "steps": [
+            "Open Directory, then Workstation, then Basic Icons.",
+            "Click Blank Document. Press Ctrl+C, then click on the grey desktop. The copy lands there.",
+            "Press Ctrl+O. An empty page opens.",
+            "Click Edit in its title bar, click in the page, and type.",
+            "Click Save when you are done."
+          ]
+        },
+        {
+          "note": "The Star next to the older machines in this museum runs the same software. Compare the speed."
+        }
       ]
     }
   ]

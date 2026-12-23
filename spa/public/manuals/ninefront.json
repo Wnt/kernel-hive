@@ -6,21 +6,25 @@
       "heading": "After Unix",
       "blocks": [
         {
-          "p": "The people who made Unix tried again, and this is where it led. The window at the bottom right is a terminal, with term% as its prompt. Click a window to give it the keyboard."
+          "p": "The people who made Unix tried again, and this is where it led. The window at the bottom right is a terminal, with term% as its prompt. Click after the prompt and type: letters land where you click."
         },
         {
           "type": [
             "date",
             "cal",
             "fortune",
-            "ls /bin/games"
+            "ls /bin/games",
+            "games/4s"
           ]
+        },
+        {
+          "p": "The last line starts a game of falling blocks, steered with the mouse. Delete ends it."
         },
         {
           "keys": [
             [
               "Delete",
-              "Stops a command (not Ctrl+C)"
+              "Stops a command, back to the prompt"
             ],
             [
               "Up and down arrows",

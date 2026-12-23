@@ -2,10 +2,13 @@
 // desktop unlike today's: a few sheets on the desk, to pick up and leaf through.
 // They are the printer's paper (loose.ts, bundle.ts). Where each lies was
 // worked out by blender/halls/manual-spots.mjs.
-import { BoxGeometry, Group, Mesh, type MeshStandardMaterial, type PerspectiveCamera, type Scene } from 'three';
+import {
+  BoxGeometry, CanvasTexture, Group, Mesh, MeshBasicMaterial, PlaneGeometry,
+  type MeshStandardMaterial, type PerspectiveCamera, type Scene,
+} from 'three';
 import { publicAssetUrl } from '../../data/publicAssetUrl';
 import spots from '../manualSpots.json';
-import { shadow, solid } from './board';
+import { solid } from './board';
 import { Bundle } from './bundle';
 import type { ExactModels } from './exact';
 import { patiently } from './files';
@@ -54,6 +57,24 @@ function stand(high: number, light: number) {
   return whole;
 }
 
+/** The dark along the edges of the sheets, without which white paper is lost on a white table. */
+function edgeShade() {
+  const canvas = document.createElement('canvas');
+  const [wide, high, rim] = [148, 210, 30];
+  Object.assign(canvas, { width: wide + 2 * rim, height: high + 2 * rim });
+  const pen = canvas.getContext('2d')!;
+  pen.shadowColor = 'rgba(30, 18, 10, 0.75)';
+  pen.shadowBlur = 14;
+  pen.shadowOffsetY = 3;
+  pen.fillStyle = 'rgba(30, 18, 10, 0.75)';
+  pen.fillRect(rim, rim, wide, high);
+  const made = new Mesh(new PlaneGeometry(canvas.width / 1000, canvas.height / 1000), new MeshBasicMaterial({
+    map: new CanvasTexture(canvas), transparent: true, depthWrite: false, toneMapped: false,
+  }));
+  made.rotation.x = -Math.PI / 2;
+  return made;
+}
+
 export class Manuals {
   /** The guide in the visitor's hands. */
   readonly held: Bundle;
@@ -62,7 +83,7 @@ export class Manuals {
   private taken: Pile | null = null;
   /** Counts what was asked for, as a guide may come after its visitor has gone on. */
   private asked = 0;
-  private shade = shadow(0.21, 0.28);
+  private shade = edgeShade();
 
   constructor(private scene: Scene, private exact: ExactModels, private redraw: () => void) {
     this.inHand = new Pages(redraw);

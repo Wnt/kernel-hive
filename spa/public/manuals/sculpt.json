@@ -10,13 +10,14 @@
         },
         {
           "steps": [
+            "The + menu is open and covers the map. Click + to close it.",
             "Click a box, for example usb. It opens and tells about itself.",
             "Click it again, or another one.",
-            "Click Log in the bar at the top to read what the parts say. Components brings the map back."
+            "Click Log at the top right to read what the parts say. Another click on Log hides it."
           ]
         },
         {
-          "note": "The + menu is open when you arrive. Its Options, Add and Presets need downloads from the Internet, and they fail here. Click elsewhere."
+          "note": "In the + menu, Options, Add and Presets need downloads from the Internet, and they fail here. Click elsewhere."
         }
       ]
     },
@@ -28,8 +29,8 @@
         },
         {
           "steps": [
-            "Click ram fs.",
-            "Choose Inspect. A new box appears in the map, and a new tab, Inspect, in the top bar.",
+            "Click ram fs, unless it is open already.",
+            "Click Inspect in it. A new box appears in the map, and a new tab, Inspect, in the top bar.",
             "Open the tab. It is a command line: click it and type."
           ]
         },

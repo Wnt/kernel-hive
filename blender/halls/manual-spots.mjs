@@ -1,13 +1,16 @@
 // Finds where on each machine's desk its paper guide can lie.
 //
-//     node blender/halls/manual-spots.mjs <site>
+//     node blender/halls/manual-spots.mjs <site> [check]
 //
 // site is a hall release: tour.json, room*.json and the exact models in hq/. It looks at every
-// machine from above, and lays the guide where the sheet is flat on the desk, clear of the
-// machine and its card, as near as can be to the visitor's right hand. Writes
+// machine from above, and lays the guide where the sheet is flat on the desk, whole on it,
+// clear of the machine, its mouse mat and its card, where the visitor who stands before the
+// machine sees all of it, as near as can be to the right hand. Writes
 // spa/src/museum/manualSpots.json: for each place in the hall [x, height, z, turn] in the
 // machine's own frame, metres and radians. A machine with no desk gets `stand: true`: a small
-// stand of its own on the floor. Run it again when a machine's model changes shape.
+// stand of its own on the floor. Run it again when a machine's model or a table changes shape.
+// check writes nothing and says FAIL for a guide that hangs over an edge, overlaps something of the
+// machine, or cannot be seen. GUIDES="star perq" looks at those alone.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -16,7 +19,7 @@ import { gunzipSync } from 'node:zlib';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const THREE = join(ROOT, 'spa/node_modules/three');
 const load = (path) => import(pathToFileURL(join(THREE, path)).href);
-const { Mesh, Vector3 } = await load('build/three.module.js');
+const { Matrix4, Mesh, Vector3 } = await load('build/three.module.js');
 const { GLTFLoader } = await load('examples/jsm/loaders/GLTFLoader.js');
 const { MeshoptDecoder } = await load('examples/jsm/libs/meshopt_decoder.module.js');
 
@@ -25,9 +28,13 @@ const SHEET = [0.148, 0.21];
 const AROUND = 0.015; // free on each side of it
 const CELL = 0.01;
 const FLAT = 0.005;
+const EDGE = 0.025; // free between it and the edge of a table
 const STAND = 0.92;
-/** Room kept free for a model that will soon be wider: x from and to, z from and to. */
-const KEPT = { armeval: [[-0.205, 0.426], [-0.5, 0.5]] };
+const EYE = 1.6; // as high as the visitor's eyes
+/** A machine whose table is full: how high the flat part of it is that takes a paper, a drawing tablet here. */
+const ONTO = { perq: 0.05 };
+/** Half the width a visitor with a wide screen sees of what is a metre away, with a little to spare. */
+const VIEW = 0.61;
 /** Where leads go through the table. */
 const HOLES = JSON.parse(readFileSync(join(ROOT, 'blender/halls/loose-ends.json')));
 
@@ -63,19 +70,34 @@ class Above {
   constructor([x0, x1], [z0, z1]) {
     Object.assign(this, { x0, z0, w: Math.ceil((x1 - x0) / CELL) + 1, h: Math.ceil((z1 - z0) / CELL) + 1 });
     this.high = new Float32Array(this.w * this.h).fill(-Infinity);
+    /** Cells of the table itself, and those that something of the machine is over. */
+    this.table = new Uint8Array(this.w * this.h);
+    this.taken = new Uint8Array(this.w * this.h);
+  }
+
+  cell(x, z) {
+    const [i, j] = [Math.round((x - this.x0) / CELL), Math.round((z - this.z0) / CELL)];
+    return i >= 0 && j >= 0 && i < this.w && j < this.h ? j * this.w + i : -1;
   }
 
   raise(x, y, z) {
-    const [i, j] = [Math.round((x - this.x0) / CELL), Math.round((z - this.z0) / CELL)];
-    if (i >= 0 && j >= 0 && i < this.w && j < this.h) this.high[j * this.w + i] = Math.max(this.high[j * this.w + i], y);
+    const k = this.cell(x, z);
+    if (k < 0) return;
+    this.high[k] = Math.max(this.high[k], y);
+    if (y > -0.002) this.taken[k] = 1;
+  }
+
+  lay(x, y, z) {
+    const k = this.cell(x, z);
+    if (k >= 0 && Math.abs(y) < 0.002) this.table[k] = 1;
   }
 
   at(x, z) {
-    const [i, j] = [Math.round((x - this.x0) / CELL), Math.round((z - this.z0) / CELL)];
-    return i >= 0 && j >= 0 && i < this.w && j < this.h ? this.high[j * this.w + i] : -Infinity;
+    const k = this.cell(x, z);
+    return k < 0 ? -Infinity : this.high[k];
   }
 
-  triangle(a, b, c) {
+  triangle(a, b, c, put = this.raise) {
     const steps = Math.ceil(Math.max(
       Math.hypot(b.x - a.x, b.z - a.z), Math.hypot(c.x - a.x, c.z - a.z), Math.hypot(c.x - b.x, c.z - b.z),
     ) / (CELL * 0.6)) || 1;
@@ -83,16 +105,29 @@ class Above {
       for (let j = 0; j <= steps - i; j += 1) {
         const [u, v] = [i / steps, j / steps];
         const w = 1 - u - v;
-        this.raise(a.x * w + b.x * u + c.x * v, a.y * w + b.y * u + c.y * v, a.z * w + b.z * u + c.z * v);
+        put.call(this, a.x * w + b.x * u + c.x * v, a.y * w + b.y * u + c.y * v, a.z * w + b.z * u + c.z * v);
       }
     }
   }
 }
 
-/** The top of the niche or island a machine stands on, without its rounded corners. */
-const onTable = (x, z) => Math.abs(x) < 0.8 && z > -0.5 && z < 0.5 - Math.max(0, Math.abs(x) - 0.5) * 0.65;
+/** The level faces of a room's own furniture that may be a table, in the room's metres. */
+function tabletops(raw, { meshes }) {
+  const faces = [];
+  const buffer = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length);
+  for (const { position: { offset, low, step }, vertices, index, indices } of meshes) {
+    const packed = new Uint16Array(buffer, offset, vertices * 3);
+    const order = new (vertices > 65535 ? Uint32Array : Uint16Array)(buffer, index, indices);
+    const point = (i) => new Vector3(...[0, 1, 2].map((k) => low[k] + packed[i * 3 + k] * step[k]));
+    const y = (i) => low[1] + packed[order[i] * 3 + 1] * step[1];
+    for (let i = 0; i < indices; i += 3) {
+      if (y(i) > 0.6 && y(i) < 1.2 && Math.abs(y(i) - y(i + 1)) < 0.002 && Math.abs(y(i) - y(i + 2)) < 0.002) faces.push([point(order[i]), point(order[i + 1]), point(order[i + 2])]);
+    }
+  }
+  return faces;
+}
 
-async function seen({ id, hq, with: joined = [] }, floor) {
+async function lookAt({ hq, with: joined = [] }, floor) {
   const whole = await shape(hq);
   for (const { model, pos, rotY } of joined) {
     const other = await shape(model);
@@ -114,15 +149,11 @@ async function seen({ id, hq, with: joined = [] }, floor) {
   const [xs, zs] = [range('x'), range('z')];
   const above = floor ? new Above(xs, zs) : new Above([-0.85, 0.85], [-0.55, 0.55]);
   for (const one of triangles) above.triangle(...one);
-  if (!floor) {
-    for (let x = -0.8; x <= 0.8; x += CELL / 2) for (let z = -0.5; z <= 0.5; z += CELL / 2) if (onTable(x, z)) above.raise(x, 0, z);
-  }
   const block = ([x0, x1], [z0, z1]) => {
     for (let x = x0; x <= x1; x += CELL / 2) for (let z = z0; z <= z1; z += CELL / 2) above.raise(x, 1, z);
   };
-  if (KEPT[id]) block(...KEPT[id]);
   for (const [x, z] of HOLES[hq] ?? []) block([x - 0.035, x + 0.035], [z - 0.035, z + 0.035]);
-  return { above, xs: floor ? xs : [-0.8, 0.8], zs: floor ? zs : [-0.5, 0.5] };
+  return { above, xs: floor ? xs : [-0.85, 0.85], zs: floor ? zs : [-0.55, 0.55] };
 }
 
 /** Where the card stands, as large as the page draws it. */
@@ -132,54 +163,113 @@ function cardOf(raw, { offset, vertices }, scale) {
   return { x: (low[0] + high[0]) / 2, y: low[1], z: (low[2] + high[2]) / 2 };
 }
 
-/** The height a sheet lies flat at, or null. */
-function lies(above, x, z, turn) {
-  const [c, s] = [Math.cos(turn), Math.sin(turn)];
-  const [wide, high] = SHEET.map((size) => size / 2 + AROUND);
+const sheets = new Map();
+/** Points all over a sheet turned so, from its middle, with `more` free on each side. */
+function sheetOf(turn, more) {
+  const name = `${turn} ${more}`;
+  if (!sheets.has(name)) {
+    const [c, s] = [Math.cos(turn), Math.sin(turn)];
+    const [wide, high] = SHEET.map((size) => size / 2 + more);
+    const steps = (half, n) => Array.from({ length: 2 * n + 1 }, (_, i) => (half * (i - n)) / n);
+    sheets.set(name, steps(wide, 10).flatMap((u) => steps(high, 14).map((v) => [u * c + v * s, v * c - u * s])));
+  }
+  return sheets.get(name);
+}
+
+/** The height a sheet lies flat at, on the free table or on any part of the machine; or null. */
+function lies(above, onto, x, z, turn) {
+  if (!onto) {
+    for (const [a, b] of sheetOf(turn, EDGE)) if (!above.table[above.cell(x + a, z + b)]) return null;
+    for (const [a, b] of sheetOf(turn, AROUND)) if (above.taken[above.cell(x + a, z + b)]) return null;
+    return 0;
+  }
   let [low, top] = [Infinity, -Infinity];
-  for (let u = -wide; u <= wide + 1e-6; u += wide / 9) {
-    for (let v = -high; v <= high + 1e-6; v += high / 12) {
-      const y = above.at(x + u * c + v * s, z - u * s + v * c);
-      [low, top] = [Math.min(low, y), Math.max(top, y)];
-      if (top - low > FLAT) return null;
-    }
+  for (const [a, b] of sheetOf(turn, AROUND)) {
+    const y = above.at(x + a, z + b);
+    [low, top] = [Math.min(low, y), Math.max(top, y)];
+    if (top - low > FLAT) return null;
   }
   return top;
 }
 
+/** The share of a sheet that the machine does not hide from the visitor. */
+function inSight(above, eye, x, y, z, turn) {
+  let [free, all] = [0, 0];
+  for (const [a, b] of sheetOf(turn, 0)) {
+    const from = new Vector3(x + a, y + 0.004, z + b);
+    const steps = Math.ceil(from.distanceTo(eye) / CELL);
+    let clear = true;
+    for (let i = 2; clear && i < steps; i += 1) {
+      const p = from.clone().lerp(eye, i / steps);
+      clear = above.at(p.x, p.z) < p.y;
+    }
+    [free, all] = [free + clear, all + 1];
+  }
+  return free / all;
+}
+
 const round = (value) => Math.round(value * 1000) / 1000;
 
-function best({ above, xs, zs }, floor, card) {
-  let found = null;
+function best({ above, xs, zs }, onto, card, eye) {
+  const found = [];
   for (const turn of [-0.14, 0, 0.14, Math.PI / 2 - 0.1]) {
     for (let x = xs[0]; x <= xs[1]; x += 0.02) {
       for (let z = zs[0]; z <= zs[1]; z += 0.02) {
         // Neither before the card, where it would hide its words, nor behind it.
         if (card && Math.abs(x - card.x) < 0.2 && z > card.z - 0.34 && z < card.z + 0.3) continue;
-        const y = lies(above, x, z, turn);
-        if (y === null || (floor ? y < 0.55 || y > 0.95 : y > 0.01)) continue;
+        const y = lies(above, onto, x, z, turn);
+        if (y === null || (onto && (y < onto[0] || y > onto[1]))) continue;
+        if (sheetOf(turn, 0).some(([a, b]) => Math.abs(x + a - eye.x) > VIEW * (eye.z - z - b))) continue;
         const cost = (zs[1] - z) + 0.4 * Math.abs(x - 0.35) + (x < 0 ? 0.08 : 0) + (turn > 1 ? 0.3 : 0) + (turn ? 0 : 0.01);
-        if (!found || cost < found.cost) found = { cost, spot: [x, y + DESK, z, turn] };
+        found.push({ cost, spot: [x, y + DESK, z, turn], y });
       }
     }
   }
-  return found?.spot.map(round) ?? null;
+  found.sort((a, b) => a.cost - b.cost);
+  const seen = (most) => found.find(({ y, spot }) => inSight(above, eye, spot[0], y, spot[2], spot[3]) > most);
+  return (seen(0.97) ?? seen(0.85))?.spot.map(round) ?? null;
 }
 
 const guides = new Set((process.env.GUIDES?.split(' ') ?? readdirSync(join(ROOT, 'spa/public/manuals')).map((name) => name.replace('.json', ''))));
+const checking = process.argv[3] === 'check';
+const file = join(ROOT, 'spa/src/museum/manualSpots.json');
+const now = JSON.parse(readFileSync(file));
 const spots = {};
 const looks = new Map();
 for (const part of JSON.parse(read('tour.json')).parts) {
   const spec = JSON.parse(read(`${part.file}.json`));
   const raw = read(`${part.file}.bin`);
+  const tops = tabletops(raw, spec);
   for (const [i, baked] of spec.machines.entries()) {
     const about = part.machines[i];
     if (!guides.has(about.id) || !about.hq) continue;
     const floor = baked.floor ?? false;
-    const name = JSON.stringify([about.hq, about.with, floor, about.id in KEPT]);
-    if (!looks.has(name)) looks.set(name, await seen(about, floor));
+    const inwards = new Matrix4().fromArray(baked.matrix).invert();
+    const own = (v) => {
+      v.applyMatrix4(inwards);
+      v.y -= DESK;
+      return v;
+    };
+    const table = floor ? [] : tops.map((face) => face.map((v) => own(v.clone()))).filter((face) => face.some(({ x, z }) => Math.abs(x) < 2 && Math.abs(z) < 2));
+    const { stand } = part.walk.stops.find(({ key }) => key === about.key);
+    const eye = own(new Vector3(stand[0], EYE, stand[1]));
     const card = baked.card ? cardOf(raw, baked.card, spec.scale) : null;
-    const spot = best(looks.get(name), floor, card);
+    const name = JSON.stringify([about.hq, about.with, floor]);
+    if (!looks.has(name)) looks.set(name, await lookAt(about, floor));
+    const view = looks.get(name);
+    view.above.table.fill(0);
+    for (const one of table) view.above.triangle(...one, view.above.lay);
+    const onto = floor ? [0.55, 0.95] : ONTO[about.id] && [0.002, ONTO[about.id]];
+    if (checking) {
+      const { at: [x, y, z, turn], stand: alone } = now[`${part.file}/${about.key}`];
+      const flat = alone || lies(view.above, onto, x, z, turn);
+      const sight = inSight(view.above, eye, x, y - DESK, z, turn);
+      const right = flat !== null && (alone || Math.abs(flat + DESK - y) < 0.002) && sight > 0.8;
+      if (!right) process.exitCode = 1;
+      console.log(right ? 'ok  ' : 'FAIL', `${part.file}/${about.key}`, flat === null ? 'does not lie flat on the free table' : `${Math.round(sight * 100)} % in sight`);
+      continue;
+    }
+    const spot = best(view, onto, card, eye);
     const key = `${part.file}/${about.key}`;
     // The card's own stand is beside it on the floor; the guide's goes before that, nearer the machine.
     if (spot) spots[key] = { at: spot };
@@ -187,5 +277,7 @@ for (const part of JSON.parse(read('tour.json')).parts) {
     console.log(key, floor ? 'floor' : 'table', JSON.stringify(spots[key] ?? null), card && [card.x, card.y, card.z].map((v) => v.toFixed(2)).join(' '));
   }
 }
-const lines = Object.entries(spots).sort(([a], [b]) => a.localeCompare(b)).map(([key, value]) => `  ${JSON.stringify(key)}: ${JSON.stringify(value)}`);
-writeFileSync(join(ROOT, 'spa/src/museum/manualSpots.json'), `{\n${lines.join(',\n')}\n}\n`);
+if (!checking) {
+  const lines = Object.entries({ ...(process.env.GUIDES ? now : {}), ...spots }).sort(([a], [b]) => a.localeCompare(b)).map(([key, value]) => `  ${JSON.stringify(key)}: ${JSON.stringify(value)}`);
+  writeFileSync(file, `{\n${lines.join(',\n')}\n}\n`);
+}

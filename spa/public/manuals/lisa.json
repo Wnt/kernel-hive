@@ -6,7 +6,7 @@
       "heading": "Paper, not programs",
       "blocks": [
         {
-          "p": "On the Lisa you do not start programs. You tear a sheet from a pad and write on it. She is slow: a window can take half a minute to open. Wait for it, and do not click again."
+          "p": "On the Lisa you do not start programs. You tear a sheet from a pad and write on it. She is slow: a window can take half a minute to open. Wait while the pointer is an hourglass. If an icon only turns dark, double-click it again."
         },
         {
           "steps": [
@@ -39,7 +39,7 @@
             ],
             [
               "File/Print menu",
-              "Put a document away"
+              "Save & Put Away, when done"
             ],
             [
               "Edit menu",
@@ -56,7 +56,7 @@
           ]
         },
         {
-          "note": "Preferences, at the bottom, sets the contrast of the screen, among other things. After a reset the Lisa needs two or three minutes."
+          "note": "Preferences, at the bottom, holds the settings of the machine. After a reset the Lisa needs two or three minutes."
         }
       ]
     }

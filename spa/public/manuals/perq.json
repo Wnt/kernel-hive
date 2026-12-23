@@ -12,17 +12,18 @@
           "steps": [
             "Click the screen.",
             "Type a question mark and press Enter to see the commands.",
-            "List the files of your directory:"
+            "List your files, then read a Pascal program:"
           ]
         },
         {
           "type": [
             "?",
-            "directory"
+            "directory",
+            "type mdtest.pas"
           ]
         },
         {
-          "note": "The arrow follows your mouse, but in this command window there is nothing to click. Type instead."
+          "note": "Ctrl+C ends a long text. The arrow follows your mouse, but in this command window there is nothing to click. Type instead."
         }
       ]
     },
@@ -30,7 +31,16 @@
       "heading": "Around the system",
       "blocks": [
         {
-          "p": "The operating system is written in Pascal, and the processor was made to run Pascal. Programs end in .RUN; to start one, type its name."
+          "p": "The operating system is written in Pascal, and the processor was made to run Pascal. Programs end in .RUN; to start one, type its name. The first line lists them all. The second races the processor against itself, multiplying and dividing."
+        },
+        {
+          "type": [
+            "dir >*.run",
+            "mdtest"
+          ]
+        },
+        {
+          "p": "Commands:"
         },
         {
           "keys": [
@@ -40,7 +50,7 @@
             ],
             [
               "help",
-              "Help"
+              "Help by topic; Enter leaves it"
             ],
             [
               "directory",
@@ -51,16 +61,12 @@
               "About this machine"
             ],
             [
-              "type file",
+              "type (file)",
               "Shows a text file"
             ],
             [
               "Ctrl+C",
-              "Stops a command (press twice)"
-            ],
-            [
-              "Ctrl+S, Ctrl+Q",
-              "Hold the text, let it go"
+              "Stops a command"
             ]
           ]
         },

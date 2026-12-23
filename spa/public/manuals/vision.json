@@ -11,8 +11,9 @@
         {
           "steps": [
             "Click HELP in the bottom strip. The line above it asks what you need help with.",
-            "Click OPEN in the strip.",
-            "Click Archives in the Services window. Its Help window opens."
+            "Click OPEN in the strip. A Help window comes up and explains that word.",
+            "Now click FULL, and then the Services window. It fills the screen.",
+            "Click OPEN, and then the window again. It goes back to its old size."
           ]
         },
         {
@@ -27,19 +28,19 @@
           "keys": [
             [
               "HELP",
-              "Explains what you point at next"
+              "Explains what you click next"
             ],
             [
               "OPEN",
-              "Opens it"
+              "Opens a window, or brings back its size"
             ],
             [
               "CLOSE",
-              "Closes a window"
+              "Shrinks a window to its name"
             ],
             [
               "FULL",
-              "Makes it fill the screen"
+              "Makes a window fill the screen"
             ],
             [
               "FRAME",
@@ -47,7 +48,7 @@
             ],
             [
               "OPTIONS",
-              "Settings of a program"
+              "Shows the settings of a window"
             ],
             [
               "TRANSFER",
@@ -55,12 +56,12 @@
             ],
             [
               "STOP",
-              "Stops what is going on"
+              "Forgets the word you clicked"
             ]
           ]
         },
         {
-          "p": "Open two windows, then use FRAME to arrange them so that they overlap. The programs share the same strip, so what you learn in one works in all."
+          "p": "FRAME asks for three clicks: the window, then its new upper left corner, then its lower right corner. Try it with the Help window. A closed window waits as a name at the top right: click OPEN, then the name."
         },
         {
           "note": "If you picked the wrong word, click STOP and begin the sentence again."
