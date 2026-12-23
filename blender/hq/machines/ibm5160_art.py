@@ -14,7 +14,7 @@ INK, SILVER, CREAM = (24, 25, 28), (168, 169, 170), (186, 180, 158)
 # plain small parts sample one patch each of the plate atlas: fewer materials, fewer draws
 SWATCH = {"dark": "#17181a", "void": "#060607", "socket": "#232427", "cable": "#1b1b1d", "red": "#b3241c", "led": "#7d1a1c",
           "ledrim": "#b98f8f", "green": "#1f6d3a", "ivory": "#c9b98d", "gold": "#b39a5a", "white": "#d9d8d2", "cork": "#c39c68",
-          "hood": "#55585c", "rubber": "#c9bd8e", "knob": "#222326", "rivet": "#8fb0ae", "lever": "#a9a390", "deck": "#2a2c31"}  # fmt: skip
+          "hood": "#55585c", "rubber": "#c9bd8e", "knob": "#222326", "rivet": "#8fb0ae", "lever": "#a9a390", "msoft": "#c6c2b4", "mbutton": "#8b8881", "mline": "#4c4a46", "mcord": "#aba89e", "padrim": "#d2d2cc", "deck": "#2a2c31"}  # fmt: skip
 
 # bar by bar: (x at top left, x at top right, x at bottom right, x at bottom left)
 _I = [[(0, 173, 173, 0)]] * 2 + [[(43, 131, 131, 43)]] * 4 + [[(0, 173, 173, 0)]] * 2
@@ -344,6 +344,26 @@ def legend(s):
     return [("t", 0.9, 5.9, SMALL + 0.15, s)]
 
 
+def mouse_label(k=14):
+    """Grey plate "PC MOUSE", 23 x 12 mm."""
+    im = art.Image.new("RGB", (23 * k, 12 * k), (138, 137, 132))
+    d = art.ImageDraw.Draw(im)
+    for s, y in (("PC", 5.4), ("MOUSE", 8.9)):
+        d.text((11.6 * k, y * k), s, font=art.font("Nimbus Sans:bold", 3.6 * k), fill=(206, 205, 198), anchor="ms")
+    return im
+
+
+def mouse_pad(w=231, h=193, k=4):
+    """Aluminium pad with the printed grid that the mouse counts."""
+    im = art.Image.new("RGB", (w * k, h * k), (166, 172, 176))
+    d = art.ImageDraw.Draw(im)
+    for x in range(0, w * k, k):
+        d.line((x, 0, x, h * k), fill=(140, 147, 153))
+    for y in range(0, h * k, k):
+        d.line((0, y, w * k, y), fill=(132, 140, 147))
+    return im
+
+
 def artwork(a):
     out = {}
     at = art.Atlas(4096, 2048, bg=(30, 31, 34, 255), pad=6)
@@ -361,6 +381,8 @@ def artwork(a):
     put("n5153", number_plate("5153", 28, 28, 18))
     put("barcode", barcode())
     put("sw", switch_plate())
+    put("pcmouse", mouse_label())
+    put("pad", mouse_pad())
     put("db25", sockets((13, 12), 38.0, 7.8))
     put("dc37", sockets((19, 18), 54.8, 7.8))
     put("de9", sockets((5, 4), 16.2, 7.8))
