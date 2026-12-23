@@ -5,12 +5,15 @@ machines were built on them too. SCALED from photographs through solved cameras;
 Sources: a1000.sources.md, "Inside".
 """
 
+import math
+
 import bits
 import geo
 import openable as op
 import pipeline as pl
 from commodore import swatch
 from machines import a1000, a1000_inside, a1000_units
+from machines import a1000_case as case
 from machines import a1000_layout as lay
 
 AT = a1000.UNIT
@@ -95,8 +98,8 @@ def screw_set(uv, rects, spots, mat, length, head=True):
     for x, y, z in spots:
         k.at(x, y, z)
         if head:
-            k.tube([(2.2, -2.4), (3.2, -1.8), (3.2, 0)], "solder", "z", 12)
-            for w, d in ((3.4, 0.7), (0.7, 3.4)):
+            k.tube([(1.7, -2.4), (2.4, -1.8), (2.4, 0)], "solder", "z", 12)
+            for w, d in ((2.8, 0.6), (0.6, 2.8)):
                 k.at(x, y, z - 2.4, 0, 0, 180).box(w, d, 0.05, "black")
             k.at(x, y, z)
         n = min(9, int(length / 1.4) - 1)
@@ -108,6 +111,45 @@ def screw_set(uv, rects, spots, mat, length, head=True):
     return k.make("bits_thread", mat)
 
 
+def pierce(ob, x, y, r, n=24):
+    """A round hole through a flat printed label (one quad), where its print shows one; the print keeps its place."""
+    me = ob.data
+    uv = me.uv_layers["art"].data
+    co = [me.vertices[i].co.copy() for i in me.polygons[0].vertices]
+    st = [uv[i].uv.copy() for i in me.polygons[0].loop_indices]
+    a, b = co[1] - co[0], co[3] - co[0]
+    z = co[0].z
+
+    def at(p):
+        d = geo.Vector((p[0], p[1], z)) - co[0]
+        return st[0] + (st[1] - st[0]) * (d.dot(a) / a.dot(a)) + (st[3] - st[0]) * (d.dot(b) / b.dot(b))
+
+    xs, ys = sorted({round(c.x, 5) for c in co}), sorted({round(c.y, 5) for c in co})
+    turn = sorted(
+        [math.tau * i / n - math.pi for i in range(n)]
+        + [math.atan2(v - y, u - x) for u in (xs[0], xs[-1]) for v in (ys[0], ys[-1])]
+    )
+    inner, outer = [(x + r * math.cos(t), y + r * math.sin(t)) for t in turn], []
+    for t in turn:
+        c, s = math.cos(t), math.sin(t)
+        k = min(
+            ((xs[-1] if c > 0 else xs[0]) - x) / c if abs(c) > 1e-9 else 1e9,
+            ((ys[-1] if s > 0 else ys[0]) - y) / s if abs(s) > 1e-9 else 1e9,
+        )
+        outer.append((x + k * c, y + k * s))
+    m, pts = len(turn), inner + outer
+    faces = [(i, (i + 1) % m, m + (i + 1) % m, m + i) for i in range(m)]  # looks down
+    new = geo.bpy.data.meshes.new(me.name)
+    new.from_pydata([(p[0], p[1], z) for p in pts], [], faces)
+    art = new.uv_layers.new(name="art").data
+    for f in new.polygons:
+        for li, vi in zip(f.loop_indices, f.vertices, strict=True):
+            art[li].uv = at(pts[vi])
+    for q in me.materials:
+        new.materials.append(q)
+    ob.data = new
+
+
 def open_base(m, obs):
     """Cut the floor of the closed model open above the mains inlet and give the fan its room."""
     tray, block = (next(o for o in obs if o.name.split(".")[0] == n) for n in ("base", "block"))
@@ -116,6 +158,10 @@ def open_base(m, obs):
     x0, x1, y0, _, z0, _ = lay.FAN
     geo.cut(rail, [geo.box("c", (x1 - x0 + 1.6, 44, 40), ((x0 + x1) / 2, y0 + 18.6, z0 - 0.6), None, 0)], m["case"])
     geo.cut(block, [geo.box("c", (x1 - x0 + 1.2, 44.5, 40), ((x0 + x1) / 2, y0 + 18.4, z0 - 0.6), None, 0)], m["case"])
+    # the real openings are about a millimetre wider than the plugs all round; widened only behind the edge that shows
+    pierce(next(o for o in obs if o.name.split(".")[0] == "p_unit"), -120.4, 235.0, 4.3)
+    wide = [geo.prism("c", case.dee_y(20.6, 12.6, y, case.Z(52.5)), "x", 216, 223.3, None) for y in case.JOY]
+    geo.cut(tray, wide, m["case"])
 
 
 def take(obs, *names):
@@ -142,11 +188,14 @@ def open_kit(a, arts):
     a1000_inside.board_screws(screws)
     walls, canlid = a1000_inside.clock_can(uv, rects, m)
     eject = take(c["panel_bezel"], "eject")
+    for o in c["panel_bezel"]:
+        if o.name.split(".")[0] == "latch" and middle(o)[2] < 60:
+            geo.move(o, (0, 0, 0.8))  # clear of the floor of the front cover
     parts = {
         "base": [*s["base"], *a1000_units.base_inside(m)],
         "panel_rear": [*s["rear"], *a1000_units.rear_inside(m)],
-        "screws_case": [screw_set(uv, rects, [(x, y, 47.6) for x, y in lay.POSTS if y > 100], b, 52)],
-        "screws_front": [*s["front"], screw_set(uv, rects, [(x, y, 47.6) for x, y in lay.POSTS if y < 100], b, 52), screw_set(uv, rects, [(-121, 28, 35.4), (87, 28, 35.4)], b, 10, False)],
+        "screws_case": [screw_set(uv, rects, [(x, y, 47.6) for x, y in lay.SCREWS if y > 100], b, 52)],
+        "screws_front": [*s["front"], screw_set(uv, rects, [(x, y, 47.6) for x, y in lay.SCREWS if y < 100], b, 52), screw_set(uv, rects, [(-121, 28, 35.4), (87, 28, 35.4)], b, 10, False)],
         "panel_cover": [*c["panel_cover"], *a1000_units.cover_inside(m)],
         "panel_front": c["panel_front"], "panel_door": c["panel_door"], "panel_bezel": [*c["panel_bezel"], *a1000_units.bezel_inside(m)],
         "shield": a1000_units.shield(m, uv, rects),
@@ -192,15 +241,15 @@ NAMES = {
     "ram": ("Memory chips", "Eight chips make the 256 KB of memory on the main board."),
     "cable_drive": ("Disk drive plugs", ""), "cable_power": ("Power plug", ""),
 }  # fmt: skip
-AO = {"base": (1024, 1024), "panel_cover": (1024, 1024), "panel_rear": (512, 512), "panel_bezel": (1024, 512), "panel_front": (256, 256), "shield": (512, 512), "floppy_drive": (512, 512), "psu": (512, 512), "fan": (256, 256), "mainboard": (1024, 1024), "ram_board": (512, 512)}  # fmt: skip
+AO = {"base": (1024, 1024), "panel_cover": (768, 768), "panel_rear": (512, 512), "panel_bezel": (1024, 512), "panel_front": (256, 256), "shield": (512, 512), "floppy_drive": (512, 512), "psu": (512, 512), "fan": (256, 256), "mainboard": (1024, 1024), "ram_board": (512, 512)}  # fmt: skip
 ON_BOARD = ("ic_cpu", "ic_agnus", "ic_denise", "ic_paula", "ic_cia", "ic_rom", "ram", "connectors", "shield_clock")
 MATES = {"mainboard": ("ram", "connectors")}  # the others leave the board: their shade must not stay behind
 PARENT = {"cable_drive": "floppy_drive", "cable_power": "psu", "fan": "psu", **dict.fromkeys(ON_BOARD, "mainboard")}
-TILT = ((223, 160, 54), (0, 1, 0))  # the joystick ports stand in the right wall: left edge up first
+TILT = ((223.1, 160, 54.8), (0, 1, 0))  # the joystick ports stand in the right wall: left edge up first
 MOVES = {
     # the heads come down out of the lifted machine, travel to the front under it and stand in one row when it is lowered
-    "screws_case": [op.move(1, (0, 0, -88), (0.3, 0.6)), op.move(1, (20, -430, 0), (0.6, 1)), op.move(1, (0, 0, -47), (0.85, 1)), op.move(2, (0, 0, RISE), (0.7, 1))],
-    "screws_front": [op.move(1, (0, 0, -60), (0.3, 0.5)), op.move(1, (0, -190, 0), (0.45, 0.8)), op.move(1, (0, 0, -64.4), (0.6, 0.9)), op.move(2, (0, 0, RISE), (0.7, 1))],
+    "screws_case": [op.move(1, (0, 0, -104), (0.3, 0.6)), op.move(1, (20, -430, 0), (0.6, 1)), op.move(1, (0, 0, -31), (0.85, 1)), op.move(2, (0, 0, RISE), (0.7, 1))],
+    "screws_front": [op.move(1, (0, 0, -104), (0.3, 0.55)), op.move(1, (0, -190, 0), (0.55, 0.85)), op.move(1, (0, 0, -20.4), (0.8, 1)), op.move(2, (0, 0, RISE), (0.7, 1))],
     "panel_front": [op.move(2, (0, -150, 0), (0, 0.6)), op.move(2, (0, 0, -30), (0.5, 1))],
     "panel_door": [op.move(2, (60, 0, 0), (0, 0.4)), op.move(2, (0, -330, -37), (0.35, 1))],
     "panel_cover": [op.move(3, (0, 0, 260), (0, 0.5)), op.move(3, (0, 230, 0), (0.4, 0.75)), op.hinge(3, (0, 330, 90), (1, 0, 0), -78, (0.6, 1)), op.move(3, (0, 0, -240), (0.7, 1))],
@@ -212,7 +261,8 @@ MOVES = {
     "ram_board": [op.move(7, (0, 0, 190), (0.45, 0.8)), op.move(7, (335, 0, 0), (0.7, 1))],
     "panel_rear": [op.move(8, (0, 62, 0), (0, 0.3)), op.move(8, (0, 58, 95), (0.5, 1))],
     "screws_board": [op.move(8, (0, 0, 72), (0, 0.3)), op.move(8, (0, -372, 0), (0.25, 0.65)), op.move(8, (0, 0, -108), (0.6, 0.9))],
-    "mainboard": [op.hinge(8, *TILT, 10.5, (0.25, 0.45)), op.move(8, (-3.0, 0, 0), (0.42, 0.52)), op.move(8, (0, 0, 170), (0.52, 1)), op.move(8, (3.0, 0, 0), (0.75, 1)), op.hinge(8, *TILT, -10.5, (0.75, 1))],
+    # ports out of the wall a little, left edge up over the drive posts while it slides on, then straight up
+    "mainboard": [op.move(8, (-0.4, 0, 0), (0.2, 0.27)), op.hinge(8, *TILT, 11.9, (0.27, 0.5)), op.move(8, (-0.3, 0, 0), (0.27, 0.39)), op.move(8, (-2.2, 0, 0), (0.37, 0.5)), op.move(8, (0, 0, 170), (0.5, 1)), op.move(8, (2.9, 0, 0), (0.8, 1)), op.hinge(8, *TILT, -11.9, (0.8, 1))],
     "psu": [op.move(9, (0, -2, 0), (0, 0.12)), op.move(9, (0, 0, 92), (0.12, 0.5)), op.move(9, (-165, 0, 0), (0.45, 0.8)), op.move(9, (0, 0, -96.5), (0.78, 0.95))],
     "fan": [op.move(9, (0, 34, 0), (0.9, 1))],
     "shield_clock": [op.move(10, (0, 0, 40), (0, 0.5))],

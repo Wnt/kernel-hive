@@ -235,7 +235,7 @@ FDLEAD = ("wire_red", "black", "black", "wire_orange")
 def base_inside(m):
     """Five tall posts for the case screws, two for the drive, studs under the main board, small gussets along the wall."""
     c, p = m["case"], []
-    for x, y in lay.POSTS:
+    for (x, y), (sx, sy) in zip(lay.POSTS, lay.SCREWS, strict=True):
         o = geo.loft(
             "post",
             [
@@ -243,11 +243,12 @@ def base_inside(m):
                     geo.Vector((x + r * math.cos(math.tau * i / 20), y + r * math.sin(math.tau * i / 20), z))
                     for i in range(20)
                 ]
-                for r, z in ((4.8, FLOOR - 0.2), (4.2, 83.4), (3.8, 84.0))
+                for r, z in ((4.7, FLOOR - 0.2), (4.2, 83.4), (3.8, 84.0))
             ],
             c,
         )
-        geo.cut(o, [geo.cylinder("h", 1.9, 70, 90, "z", None, (x, y), 12)], m["void"])
+        geo.cut(o, [geo.cylinder("h", 2.75, 30, 47.7, "z", None, (sx, sy), 18)], m["void"])  # the head sits up in here
+        geo.cut(o, [geo.cylinder("h", 1.9, 40, 90, "z", None, (sx, sy), 12)], m["void"])
         p.append(o)
     for x, y in lay.TABS:
         p.append(
@@ -309,10 +310,11 @@ def cover_inside(m):
         q = [x0 + (x1 - x0) * 3 / n, y0 + (y1 - y0) * 3 / n]
         over = 98.6 if min(x0, x1) < -125 or x0 == x1 == lay.POSTS[0][0] else 96.4
         p.append(upright("web", q, (x1, y1), over, ROOF + 0.1, c, 1.5))
-    for x, y in lay.POSTS:
+    for (px, py), (sx, sy) in zip(lay.POSTS, lay.SCREWS, strict=True):
+        x, y = max(px, -117.5), py  # the shield folds up close by on the left
         p.append(geo.cylinder("boss", 3.4, 91, ROOF + 0.1, "z", c, (x, y), 16))
-        o = geo.cylinder("cap", 3.6, 84.2, 92.4, "z", m["greycap"], (x, y), 18, 0.5)  # metal sleeves the screws bite in
-        geo.cut(o, [geo.cylinder("h", 1.7, 80, 90, "z", None, (x, y), 12)], m["void"])
+        o = geo.cylinder("cap", 3.5, 84.2, 92.4, "z", m["greycap"], (x, y), 18, 0.5)  # metal sleeves the screws bite in
+        geo.cut(o, [geo.cylinder("h", 1.6, 80, 90, "z", None, (sx, sy), 12)], m["void"])
         p.append(o)
     for s, n in ((-1, 8), (1, 7)):
         for i in range(n):
