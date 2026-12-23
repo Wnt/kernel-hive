@@ -27,6 +27,11 @@ def power_supply(m, arts):
     for x, y in places:
         slots.append(geo.prism("s", geo.rrect(26.5, 6.0, 2.9, 3, cx + x, cy + y), "z", PZ1 - 7, PZ1 + 3, None))
     geo.cut(box, slots, m["pit"])
+    # notches in the underside, where the case's two hooks take it and where the side rail of the pan stands
+    hooks = [geo.box("s", (27.6, 30, 7), (x, PY0 + 12, PZ0 - 0.5), None, 0) for x in (70, 180)]
+    geo.cut(
+        box, [*hooks, geo.box("s", (2.6, y1 - PY0 + 4, 10.5), (215.4, (PY0 + y1) / 2, PZ0 - 0.5), None, 0)], m["pit"]
+    )
     out = [box, *rear.supply(m, arts), *rear.switch(m, arts)]
     for x, y in (
         (cx - 41, cy - 40),

@@ -194,7 +194,10 @@ def spread(light, faces, dark):
 def exhibit_pieces(helper, out, exact, cards):
     index, read = bake.read_exhibits(out)
     pieces = []
+    blank = next(parts["card"] for parts in index.values() if "card" in parts)  # they are all alike
     for order, (station, frame) in enumerate(helper.machines):
+        if station in collection.show():
+            index[station] = {"card": blank}
         for part in ("body", "card") if cards else ("body",):
             entry = index.get(station, {}).get(part)
             if entry is None or (part == "body" and station in exact):
@@ -638,7 +641,8 @@ def write(args, kit, spec, names, big, small, exhibits, helper, lights, save=sav
         about = helper.about[station]
         machines.append({"key": key, "id": station, "name": about["name"], "year": about["year"],
                          "floor": station in helper.floor,  # its feet are not at table height
-                         "matrix": frame.T.ravel().round(5).tolist()})  # column by column, as three.js has it
+                         "matrix": frame.T.ravel().round(5).tolist()}  # column by column, as three.js has it
+                        | ({"station": False} if station in collection.show() else {}))
     start = 0
     for piece in exhibits:
         n = len(piece["points"])

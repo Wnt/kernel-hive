@@ -154,21 +154,51 @@ def open_kit(a, arts):
         "cable_scsi",
         "SCSI cable",
         scsi,
-        path(3, (0.4, (0, 0, 150)), (0.4, (300, -250, 0)), (0.2, (0, 0, -110))),
+        # first of the cables: up over the power leads, then past the drives and the supply
+        path(
+            3,
+            (0.07, (0, 0, 30)),
+            (0.1, (50, -110, 50)),
+            (0.09, (110, -10, 0)),
+            (0.05, (50, -30, -20)),
+            (0.09, (90, -100, -20)),
+            (0.6, (0, 0, 0)),
+        ),
         "50 wires from the system board to the hard disk.",
     )
     add(
         "cable_diskette",
         "Diskette cable",
         fd,
-        path(3, (0.4, (0, 0, 150)), (0.4, (330, -400, 0)), (0.2, (0, 0, -130))),
+        # out from under the drive's power lead: sideways and forward, then over
+        path(
+            3,
+            (0.4, (0, 0, 0)),
+            (0.02, (0, 0, 10)),
+            (0.03, (30, 0, 20)),
+            (0.05, (0, -60, 30)),
+            (0.09, (180, -10, 0)),
+            (0.12, (60, -330, -40)),
+            (0.04, (60, 0, 0)),
+            (0.25, (0, 0, 0)),
+        ),
         "Data only: the drive's power comes on its own lead.",
     )
     add(
         "cable_panel",
         "Control panel lead",
         frame.panel_lead(m, arts),
-        path(3, (0.4, (0, 0, 0)), (0.2, (0, 0, 235)), (0.25, (430, -100, 0)), (0.15, (0, 0, -225))),
+        path(
+            3,
+            (0.65, (0, 0, 0)),
+            (0.015, (-10, 0, 10)),
+            (0.025, (-30, 0, 10)),
+            (0.04, (10, 0, 70)),
+            (0.035, (30, 0, 40)),
+            (0.06, (110, -10, 10)),
+            (0.05, (20, -90, -10)),
+            (0.125, (300, 0, -120)),
+        ),
         "For the power button, the lamps and the loudspeaker.",
     )
     add(
@@ -221,7 +251,7 @@ def open_kit(a, arts):
         "riser",
         "Riser card",
         pcb.riser(m, arts),
-        path(6, (0.08, (0, -5, 0)), (0.36, (0, 0, 180)), (0.31, (-205, -250, 0)), (0.25, (0, 0, -170))),
+        path(6, (0.44, (0, -5, 180)), (0.31, (-205, -250, 0)), (0.25, (0, 0, -170))),
         "Five Micro Channel slots on one upright board, FRU 87F4836.",
         ao=(512, 512),
     )
@@ -252,11 +282,11 @@ def open_kit(a, arts):
         "cable_power",
         "Power leads",
         frame.power_leads(m, arts),
-        path(3, (0.2, (0, 5, 0)), (0.8, (0, 0, 40))),
+        path(3, (0.25, (0, 0, 0)), (0.11, (0, 0, 30)), (0.04, (0, 5, 10)), (0.6, (0, 0, 0))),  # after the SCSI cable
         "Two plugs for the system board, one for each drive.",
         parent="psu",
     )
-    add("mainboard", "System board", s["board"] + made(pcb.planar(arts), "planar"), path(8, (0.03, (0, 0, 3)), (0.12, (0, -21.5, 0)), (0.32, (0, 0, 177)), (0.33, (-330, 0, 0)), (0.2, (0, 0, -140))),
+    add("mainboard", "System board", s["board"] + made(pcb.planar(arts), "planar"), path(8, (0.03, (0, 0, 1)), (0.12, (0, -20, 0)), (0.32, (0, 0, 179)), (0.33, (-330, -1.5, 0)), (0.2, (0, 0, -140))),
         "IBM's planar 39G6086 for the 486DX2. All the connectors at the rear sit on it.", ao=(1024, 1024))  # fmt: skip
     add(
         "heatsink",
