@@ -23,6 +23,8 @@ from machines import place
 
 try:
     import bpy
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
 except ImportError:
     bpy = None
 
@@ -50,7 +52,32 @@ def materials(a):
     sheet = {n: pl.material(n, "#ffffff", r, q, tex=f"{a}/{f}.png") for n, r, q, f in (
         ("board", 0.42, 0, "cbm610_board"), ("under", 0.36, 0, "cbm610_under"), ("bits", 0.46, 0, "cbm610_inside"), ("tinbits", 0.34, 0.75, "cbm610_inside"))}  # fmt: skip
     keep["bare"] = pl.material("bare", "#8e8e88", 0.5, 0.3)  # inner face of the connector panel, not painted
+    keep["paint"] = pl.material("paint", "#a2a5a3", 0.62, 0.12)  # conductive paint inside both halves
     return keep | sheet
+
+
+def paint_inside(obs, m, centre):
+    """The faces that look into the case get the grey paint: they look at `centre` and nothing stands right before them,
+    as it does at the walls of the slots."""
+    c = Vector(centre)
+    for o in obs:
+        me, w = o.data, o.matrix_world
+        tree = BVHTree.FromPolygons([w @ v.co for v in me.vertices], [tuple(f.vertices) for f in me.polygons])
+        me.calc_loop_triangles()
+        big = {}  # the largest triangle of each face: the middle of a face with holes may lie in a hole
+        for t in me.loop_triangles:
+            if t.area > big.get(t.polygon_index, (0,))[0]:
+                big[t.polygon_index] = (t.area, t.center.copy())
+        inner = []
+        for f in me.polygons:
+            p, n = w @ big.get(f.index, (0, f.center))[1], (w.to_3x3() @ f.normal).normalized()
+            hit = tree.ray_cast(p + n * 0.05, n, 8)[0]
+            if n.dot(p - c) < -1 and (hit is None or abs(n.z) > 0.7 or f.area > 400):
+                inner.append(f)
+        if inner:
+            me.materials.append(m["paint"])
+            for f in inner:
+                f.material_index = len(me.materials) - 1
 
 
 def down(k, name, w, d, x, y, z):
@@ -72,17 +99,18 @@ def head(k, x, y, z, r=3.4, col="steel"):
 
 
 def upper(m, uv, rects, obs, plain):
+    paint_inside([o for o in obs if o.type == "MESH" and m["case"].name in o.data.materials], m, (0, 0, 30))
     new = []
     for x, y in ((195, -172), (-195, -172), (0, -179)):  # threaded posts for the case screws
         z0, z1 = case.seam(y) + 0.6, case.deck(y - 5) - (4.2 if x else 1.6)
         new += [
-            geo.cylinder("post", 5.0, z0, z1, "z", m["case"], (x, y), 18),
+            geo.cylinder("post", 5.0, z0, z1, "z", m["paint"], (x, y), 18),
             geo.cylinder("hole", 1.7, z0 - 0.04, z0 + 0.1, "z", m["void"], (x, y), 12),
         ]
     for x in (-150, 4, 160):  # tabs that hold the hood behind the keyboard
-        new.append(geo.box("tab", (13, 13, 3), (x, 8.6, 66.4), m["case"], 0.4, 1))
+        new.append(geo.box("tab", (13, 13, 3), (x, 8.6, 66.4), m["paint"], 0.4, 1))
     for s in (-1, 1):  # blocks beside the connector panel
-        new.append(geo.box("block", (15, 24, 14), (s * 199, 150, 46), m["case"], 0.8, 1))
+        new.append(geo.box("block", (15, 24, 14), (s * 199, 150, 46), m["paint"], 0.8, 1))
     plain(new)
     k = Kit(uv, rects)
     for x in (-150, 4, 160):
@@ -237,7 +265,7 @@ def supply(m, uv, rects):
     k.at(-29.5, wy, z0 - 0.9).box(3.4, 46.0, 1.0, "alu", taper=-0.8, floor=True)  # pressed rib
     for i in range(6):  # stubs of the output lead at the left end
         dark.at(x0 - 0.4, y0 + 24 + i * 1.8, z0 + 14).tube(
-            [(0.9, -3.0), (0.9, 1.0)], ("w_yellow", "w_blue", "w_blue", "orangeplug", "w_red", "phenoledge")[i], "x", 6
+            [(0.9, -3.0), (0.9, 1.0)], ("w_yellow", "w_yellow", "w_blue", "w_blue", "orangeplug", "orangeplug")[i], "x", 6
         )
     return [cover, k.make("bits_psu", m["tinbits"]), dark.make("bits_psuparts", m["bits"])]
 
@@ -270,20 +298,21 @@ def speaker(m, uv, rects):
 
 def lower(m, obs, plain):
     """Posts for the board; the parting strip and the feet stay with the tray."""
+    paint_inside([o for o in obs if stem(o) == "shell_tray"], m, (0, 0, 34))
     new = []
     for u, v in lay.SCREWS[2:]:  # the two at the rear stand on the lip of the connector panel
         x, y = lay.X(u), lay.Y(v)
         new += [
-            geo.cylinder("post", 4.4, 2.4, lay.Z0 - 0.05, "z", m["tray"], (x, y), 18),
+            geo.cylinder("post", 4.4, 2.4, lay.Z0 - 0.05, "z", m["paint"], (x, y), 18),
             geo.cylinder("hole", 1.6, lay.Z0 - 0.08, lay.Z0 - 0.02, "z", m["void"], (x, y), 12),
         ]
     for s in (-1, 1):  # the blocks of the upper half come down on these
         new += [
-            geo.cylinder("post", 6.4, 2.4, 45.4, "z", m["tray"], (s * 199, 150), 20),
+            geo.cylinder("post", 6.4, 2.4, 45.4, "z", m["paint"], (s * 199, 150), 20),
             geo.cylinder("hole", 2.2, 45.36, 45.44, "z", m["void"], (s * 199, 150), 12),
         ]
     for x in (-120, 0, 120):
-        new.append(geo.box("rib", (1.8, 150, 3.0), (x, 55, 2.4), m["tray"], 0))
+        new.append(geo.box("rib", (1.8, 150, 3.0), (x, 55, 2.4), m["paint"], 0))
     plain(new)
     return [*obs, *new]
 
@@ -412,12 +441,12 @@ def wires(home):
     E = op.end
     return [
         {"wires": KEY_WIRES, "r": 0.72, "a": E("keyboard", H(*kb), (0, 0.8, -0.6), (1.2, 0, 0)), "b": E("plug_keyboard", H(lay.X(u) + 3.0, lay.Y(v) - (n - 1) * 1.27, lay.ZB + 11.0), (1, 0, 0.2), (0, -2.54, 0))},
-        {"wires": ["#e6b428", "#2a5eac", "#2a5eac", "#dc6424", "#c4242c", "#6a3a26"], "r": 0.95, "a": E("power_supply", H(x0 - 3.2, y0 + 28.5, z0 + 14), (-0.5, -0.8, -0.2), (0, 1.8, 0)), "b": E("plug_power", H(x5, y5, lay.ZB + 27.0), (0, 0.3, 1), (0, 3.6, 0))},
+        {"wires": ["#e6b428", "#e6b428", "#3a78c4", "#3a78c4", "#e0702a", "#e0702a"], "r": 1.15, "a": E("power_supply", H(x0 - 3.2, y0 + 28.5, z0 + 14), (-0.5, -0.8, -0.2), (0, 1.8, 0)), "b": E("plug_power", H(x5, y5, lay.ZB + 27.0), (0, 0.3, 1), (0, 3.6, 0))},
         {"wires": pair, "r": 0.7, "a": E("speaker", H(sx + 22.6, sy + 3, sz - 7.6), (0.8, 0.2, -0.4), (0, 4.4, 0)), "b": E("plug_speaker", H(*j9, top - 2.6), (0.3, 0, 1), (2.4, 0, 0))},
         {"wires": pair, "r": 0.7, "a": E("panel_top", H(149.5, 17.4, 76), (0, 0.8, -0.6), (3.0, 0, 0)), "b": E("plug_lamp", H(*j6, top), (0.2, 0, 1), (2.4, 0, 0))},
         {"wires": pair, "r": 0.7, "a": E("connector_panel", H(175.6, rear.Y - 18.0, 44.6), (0, -1, -0.3), (2.6, 0, 0)), "b": E("plug_reset", H(lay.X(lay.J7[0]), lay.Y(lay.J7[1]), top), (0, 0, 1), (2.4, 0, 0))},
         {"wires": ["#1c1c1e", "#1c1c1e"], "r": 0.8, "a": E("power_supply", H(-60, lay.PSU[3], z0 + 6), (0, 0.6, -0.8), (4, 0, 0)), "b": E("connector_panel", H(-36.6, rear.Y - 14, 47), (-0.4, -0.8, 0.4), (0, 0, 2.4))},
-        {"wires": ["#7fae38"], "r": 0.95, "a": E("power_supply", H(x0 + 8, lay.PSU[3] - 8, z0 - 2.2), (0.3, 0, -1), (0, 0, 0)), "b": E("connector_panel", H(rear.IEC_AT[0], rear.Y - 27.4, 38.6), (-0.4, -1, -0.1), (0, 0, 0))},
+        {"wires": ["#9cba34"], "r": 1.4, "a": E("power_supply", H(x0 + 8, lay.PSU[3] - 8, z0 - 2.2), (0.3, 0, -1), (0, 0, 0)), "b": E("connector_panel", H(rear.IEC_AT[0], rear.Y - 27.4, 38.6), (-0.4, -1, -0.1), (0, 0, 0))},
     ]  # fmt: skip
 
 
