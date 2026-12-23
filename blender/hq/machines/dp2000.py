@@ -188,3 +188,6 @@ def build(a, arts):
         },
         "bays": {"system": ((-215, uy + 40, 7), (215, uy + 390, 120))},
     }  # fmt: skip
+
+
+from machines.dp2000_open import open_art, open_kit  # noqa: E402, F401
