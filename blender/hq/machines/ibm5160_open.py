@@ -93,8 +93,8 @@ def chassis(m, arts):
     )  # bare metal under the supply
     for i in range(5):  # card guides
         x = rear.slot_x(i + 3) - 7
-        k.at(x, y0 + 7, 40).box(5, 13, 76, "wblack")
-        k.at(x, y0 + 14.2, 42).box(1.9, 1.2, 72, "chip")
+        k.at(x, y0 + 7, 82).box(5, 13, 34, "wblack")  # above the loudspeaker
+        k.at(x, y0 + 14.2, 84).box(1.9, 1.2, 30, "chip")
     out.append(k.make("bits_chassis", m["inside"]))
     return out
 
@@ -207,12 +207,15 @@ def materials(m, a):
     return m
 
 
-def card_motion(x, dx, dy, dz, pivot):
-    """Straight up out of the slot, then round so that the parts face the visitor."""
+def card_motion(x, dx, dy, dz, pivot, back, turn=0.4):
+    """Up out of the slot and `back` mm towards the front, clear of the lip over the rear panel, then round so that the parts face
+    the visitor, from `turn` of the step on."""
     return [
-        during(0, 0.4, op.move, 4, (0, 0, 175)),
-        during(0.4, 1, op.hinge, 4, (x, pivot, 80), (0, 0, 1), -90),
-        during(0.4, 1, op.move, 4, (dx, dy, dz)),
+        during(0, 0.05, op.move, 4, (0, 0, 10)),
+        during(0.05, 0.1, op.move, 4, (0, -back, 0)),
+        during(0.1, 0.4, op.move, 4, (0, 0, 165)),
+        during(turn, 1, op.hinge, 4, (x, pivot, 80), (0, 0, 1), -90),
+        during(turn, 1, op.move, 4, (dx, dy + back, dz)),
     ]
 
 
@@ -236,14 +239,19 @@ def open_kit(m, arts, at):
         "cable_diskette",
         "Diskette drive cable",
         [fd.make("bits_fdcable", m["inside"])],
-        [during(0, 0.5, mv, 3, (0, 0, 190)), during(0.5, 1, mv, 3, (-330, 240, 0))],
+        [during(0.18, 0.45, mv, 3, (0, 0, 190)), during(0.45, 0.68, mv, 3, (-330, 240, 0))],
         "34 wires from the adapter to the drive.",
     )
     add(
         "cable_disk",
         "Fixed disk cables",
         [hd.make("bits_hdcable", m["inside"])],
-        [during(0, 0.5, mv, 3, (0, 0, 190)), during(0.5, 1, mv, 3, (-150, 330, 130))],
+        # after its drive and the leads
+        [
+            during(0.45, 0.52, mv, 3, (0, 0, 3)),
+            during(0.52, 0.75, mv, 3, (0, 0, 187)),
+            during(0.75, 1, mv, 3, (-150, 330, 130)),
+        ],
         "34 wires for control, 20 for data.",
     )
     cards = (
@@ -278,12 +286,14 @@ def open_kit(m, arts, at):
     )
     for pid, key, name, note, by in cards:
         x = rear.slot_x(SLOTS[key]) - 6.2
-        add(pid, name, adapter(m, arts, key), card_motion(x, *by, 230), note)
+        # the two long cards may not go far forward: card guides; the fixed disk's turns last, clear of its neighbour
+        back, turn = {"cga": (3, 0.4), "xebec": (3, 0.5)}.get(key, (7, 0.4))
+        add(pid, name, adapter(m, arts, key), card_motion(x, *by, 230, back, turn), note)
     add(
         "drive_diskette",
         "Diskette drive",
         diskette_drive(m, arts),
-        [mv(5, (0, -330, 0))],
+        [during(0, 0.18, mv, 3, (0, -45, 0)), mv(5, (0, -285, 0))],  # forward a little, off its plugs
         "Tandon TM100-2, 360 KB on a 5.25-inch diskette.",
         ao=(512, 512),
     )
@@ -291,7 +301,7 @@ def open_kit(m, arts, at):
         "drive_disk",
         "Fixed disk",
         fixed_disk(m, arts),
-        [mv(5, (45, -330, 0))],
+        [during(0, 0.18, mv, 3, (0, -45, 0)), during(0, 0.75, mv, 5, (0, -285, 0)), during(0.75, 1, mv, 5, (45, 0, 0))],
         "Seagate ST-412, 10 MB on two discs.",
         ao=(512, 512),
     )
@@ -299,7 +309,12 @@ def open_kit(m, arts, at):
         "panel_disk",
         "Fixed disk lid",
         fixed_disk_cover(m, arts),
-        [mv(8, (0, 0, 70))],
+        # over the lip of the drive's front
+        [
+            during(0, 0.08, mv, 8, (0, 0, 1.5)),
+            during(0.08, 0.2, mv, 8, (0, 4, 0)),
+            during(0.2, 1, mv, 8, (0, -4, 68.5)),
+        ],
         "Keeps dust off the discs. It is never opened in use.",
         parent="drive_disk",
     )
@@ -307,7 +322,11 @@ def open_kit(m, arts, at):
         "psu",
         "Power supply",
         power_supply(m, arts),
-        [during(0, 0.25, mv, 6, (0, -14, 0)), during(0.25, 1, mv, 6, (130, 0, 190))],
+        [
+            during(0, 0.25, mv, 6, (0, -14, 0)),
+            during(0.25, 0.45, mv, 6, (0, 0, 30)),
+            during(0.45, 1, mv, 6, (130, 0, 160)),
+        ],
         "130 watts, with the only fan in the machine.",
         ao=(512, 512),
     )
@@ -315,7 +334,12 @@ def open_kit(m, arts, at):
         "cable_power",
         "Power leads",
         power_leads(m, arts),
-        [during(0, 0.4, mv, 3, (0, 0, 26))],
+        # the plugs come forward to let the fixed disk cables rise behind them
+        [
+            during(0.18, 0.3, mv, 3, (0, 0, 26)),
+            during(0.3, 0.45, mv, 3, (0, -22, 0)),
+            during(0.8, 1, mv, 3, (0, 22, 0)),
+        ],
         "Two plugs for the system board, one for each drive.",
         parent="psu",
     )
@@ -324,7 +348,13 @@ def open_kit(m, arts, at):
         "speaker",
         "Loudspeaker",
         [k.make("bits_speaker", m["inside"])],
-        [during(0, 0.4, mv, 7, (0, 0, 110)), during(0.4, 1, mv, 7, (-110, 0, 0))],
+        # back past the lip of the front and the card guides, up, then out
+        [
+            during(0, 0.08, mv, 7, (0, 0, 5)),
+            during(0.08, 0.25, mv, 7, (0, 14, 0)),
+            during(0.25, 0.6, mv, 7, (0, 0, 105)),
+            during(0.6, 1, mv, 7, (-110, -14, 0)),
+        ],
         "Beeps, driven straight from the timer chip.",
     )
     dx, dz = rear.X(274), rear.Z(21)
