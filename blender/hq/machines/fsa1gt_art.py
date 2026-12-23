@@ -14,7 +14,7 @@ import ports
 
 U = 19.05
 SWATCH = {"void": "#050506", "soft": "#1d1e21", "rubber": "#19191a", "chrome": "#b9bbbd", "ivory": "#dcdcd6", "red": "#c81e22", "redoff": "#4a1216",
-          "yellow": "#d9b21f", "white": "#f0f0ec", "nickel": "#b9b9b6", "lead": "#1b1b1d", "groove": "#3b4045", "blue": "#4d5257", "rib": "#101114", "gold": "#b0924a", "socket": "#4a4b4f", "cream": "#e4e0cc", "cord": "#383b3f", "flap": "#62676b", "board": "#2f5a41"}  # fmt: skip
+          "yellow": "#d9b21f", "white": "#f0f0ec", "nickel": "#b9b9b6", "lead": "#1b1b1d", "groove": "#3b4045", "blue": "#4d5257", "rib": "#101114", "gold": "#b0924a", "socket": "#4a4b4f", "cream": "#e4e0cc", "cord": "#383b3f", "flap": "#62676b", "board": "#2f5a41", "mbutton": "#77716f", "mlead": "#33393d", "msteel": "#8b8c8a"}  # fmt: skip
 INK, KEYINK = (47, 51, 56), (66, 73, 98)
 LILAC, GOLD, TEAL, PALE = (140, 144, 214), (184, 158, 96), (52, 200, 186), (206, 208, 222)
 CREAM = (228, 223, 198)

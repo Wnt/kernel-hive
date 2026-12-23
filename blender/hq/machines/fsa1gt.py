@@ -18,12 +18,14 @@ from commodore import swatch
 from machines import fsa1gt_art as prints
 from machines import fsa1gt_case as case
 from machines import fsa1gt_keys as keyset
+from machines import fsa1gt_mouse as mouse
 from machines import fsa1gt_ports as ports
 from machines import paint, place
 from machines import tv_fidelity14 as tv
 from machines import tv_fidelity14_art as tvprints
 
 AT_PC, AT_TV = (0, -250, 0), (0, 40, 0)
+AT_MOUSE, YAW = (334, -268, 0), 5
 
 
 def art(a):
@@ -36,6 +38,7 @@ def materials(a):
     return {n: pl.material(n, c, 0.55) for n, c in prints.SWATCH.items()} | tv.materials(a, decals) | {
         "case": pl.material("case", "#81878c", 0.56, normal=0.16, **g),
         "strip": pl.material("strip", "#26272c", 0.42, normal=0.03, **g),
+        "mouse": pl.material("mouse", "#434c51", 0.42, normal=0.12, **g),
         "base": pl.material("base", "#5f6468", 0.6, normal=0.16, **g),
         "window": pl.material("window", "#ffffff", 0.14, tex=decals),
         "keyw": pl.material("keyw", "#d8d2bd", 0.55, tex=legends),
@@ -76,21 +79,22 @@ def build(a, arts):
         place(g, AT_PC)
     screen, glass, _ = tv.television(m, arts)
     place([*screen, glass], AT_TV)
-    wires = ports.cables(m, AT_PC, AT_TV)
-    for g in (top, base, slot, screen, wires):
+    hand = place(mouse.mouse(m, arts), AT_MOUSE, YAW)
+    wires = [*ports.cables(m, AT_PC, AT_TV), *mouse.lead(m, (AT_PC[0] + case.HALF + 0.4, AT_PC[1] + case.JOY[0], 16.4), AT_MOUSE, YAW)]
+    for g in (top, base, slot, screen, wires, hand):
         swatch(g, arts["swatch"], m["plate"])
 
     def far():
-        return [*place(far_box(m), AT_PC), *place(tv.far(m), AT_TV)]
+        return [*place(far_box(m), AT_PC), *place(tv.far(m), AT_TV), *place(mouse.far(m), AT_MOUSE, YAW)]
 
     x, y, z = AT_PC
     return {
-        "groups": {"system": base, "keys": keys, "monitor": screen, "cables": wires},
+        "groups": {"system": base, "keys": keys, "monitor": screen, "mouse": hand, "cables": wires},
         "glass": glass,
         "ground": paint(m["case"]),
         "far": far,
         "noao": ("cables",),
-        "ao_size": {"system": (2048, 2048), "keys": (2048, 1024), "monitor": (1024, 1024)},
+        "ao_size": {"system": (2048, 2048), "keys": (2048, 1024), "monitor": (1024, 1024), "mouse": (512, 512)},
         "planar": {"keys": ("keyw", "keyg")},
         "panels": {
             "panel_slot": {"of": "system", "parts": slot, "pivot": (x, y + 181.6, z + 64.6), "axis": (1, 0, 0), "deg": -92, "move": (0, 0, 120), "order": 1},
