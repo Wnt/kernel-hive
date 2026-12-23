@@ -134,18 +134,19 @@ impl Cmd {
     }
 }
 
-/// Button edge verbs for a mask change, in the fleet's wire bit mapping:
-/// bit0=left -> 1, bit2=right -> 2, bit1=middle -> 3.
+/// Button edge verbs for a mask change: bit0=left -> 1, bit2=right -> 3,
+/// bit1=middle -> 2. The engine in QEMU counts them this way (qemu-patches),
+/// unlike `mamectl/1`, where 2 is the right one.
 fn edge_cmds(prev: u16, next: u16, out: &mut Vec<Cmd>) {
     let changed = prev ^ next;
     if changed & 0b001 != 0 {
         out.push(Cmd::edge(if next & 0b001 != 0 { "DOWN1" } else { "UP1" }));
     }
     if changed & 0b100 != 0 {
-        out.push(Cmd::edge(if next & 0b100 != 0 { "DOWN2" } else { "UP2" }));
+        out.push(Cmd::edge(if next & 0b100 != 0 { "DOWN3" } else { "UP3" }));
     }
     if changed & 0b010 != 0 {
-        out.push(Cmd::edge(if next & 0b010 != 0 { "DOWN3" } else { "UP3" }));
+        out.push(Cmd::edge(if next & 0b010 != 0 { "DOWN2" } else { "UP2" }));
     }
 }
 
@@ -565,6 +566,21 @@ mod tests {
             out.push(rest.to_string());
         }
         out
+    }
+
+    /// The wire's bit1 is the middle button and bit2 the right one; the engine
+    /// numbers them 2 and 3.
+    #[test]
+    fn right_and_middle_reach_the_guest_as_themselves() {
+        let edges = |prev, next| {
+            let mut out = Vec::new();
+            edge_cmds(prev, next, &mut out);
+            out.iter().map(|c| c.line.clone()).collect::<Vec<_>>()
+        };
+        assert_eq!(edges(0, 0b100), ["DOWN3"]);
+        assert_eq!(edges(0b100, 0), ["UP3"]);
+        assert_eq!(edges(0, 0b010), ["DOWN2"]);
+        assert_eq!(edges(0b010, 0), ["UP2"]);
     }
 
     #[tokio::test]

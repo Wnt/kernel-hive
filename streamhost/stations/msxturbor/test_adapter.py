@@ -143,6 +143,19 @@ class ProtocolTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.commands[:3], ["machine_info VDP_frame_count"] * 3)
         self.assertEqual(self.commands[3], "hive_mouse 0 0 1")
 
+    async def test_stalled_guest_refuses_a_press_but_never_a_release(self):
+        await self.adapter.inject(["DOWN1"])
+
+        async def stalled():
+            raise ValueError("guest video clock stalled")
+
+        self.adapter.settle_before_edge = stalled
+        with self.assertRaises(ValueError):
+            await self.adapter.inject(["DOWN2"])
+        self.assertEqual(self.adapter.buttons, 1)
+        await self.adapter.inject(["UP1"])
+        self.assertEqual(self.commands[-3], "hive_mouse 0 0 0")
+
     async def test_absolute_targets_are_bounded_and_coherent(self):
         await self.adapter.inject("MOVEA 99999 -8".split())
         self.assertEqual(self.adapter.position, (255, 0))

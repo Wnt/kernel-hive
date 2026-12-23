@@ -1,7 +1,9 @@
 //! Unit tests for `input` — split into a sibling file purely for the per-file
 //! line budget; `#[path]` keeps them the same inline `mod tests`, with the same
 //! access to the module's private items.
-use super::{calibrated_abs, home_pin, newer, quantize, rel_chunks, rel_chunks_q, HOME_PIN};
+use super::{
+    calibrated_abs, home_pin, newer, quantize, rel_chunks, rel_chunks_q, MouseState, HOME_PIN,
+};
 
 // The pin is sent in guest DELTA UNITS but its invariant ("exceed the guest
 // surface") is stated in PIXELS, so it has to scale with the guest's own
@@ -161,4 +163,17 @@ fn a_stamp_half_a_space_away_is_still_ordered() {
     let far = 1u32 << 31;
     assert!(newer(far - 1, 0));
     assert!(!newer(far + 1, 0)); // beyond the window, read as older
+}
+
+// The restated release asks this before it speaks: a second click must not be
+// cut short by the first one's repeat, and the other button is no reason to stop.
+#[test]
+fn a_new_press_ends_the_restated_release() {
+    let mut st = MouseState::default();
+    st.note_button(0, true);
+    st.note_button(0, false);
+    st.note_button(2, true);
+    assert!(!st.is_down(0), "released: say it again");
+    st.note_button(0, true);
+    assert!(st.is_down(0), "pressed again: be quiet");
 }
