@@ -5,11 +5,15 @@
 import type { Travel } from './joint';
 
 type Three = [number, number, number];
-export type JointName = 'front' | 'rear' | 'tray2' | 'lid' | 'power' | 'latch' | 'back' | 'home' | 'help';
+export type JointName = 'front' | 'inner' | 'leaf' | 'rear' | 'tray2' | 'lid' | 'power' | 'latch' | 'back' | 'home' | 'help';
 
 export const JOINTS: Record<JointName, { node: string; travel: Travel; speed?: number }> = {
-  front: { node: 'panel_front_door', travel: { at: [0, 69, 227], axis: [1, 0, 0], deg: 90 } },
-  rear: { node: 'panel_rear_door', travel: { at: [0, 21, -226], axis: [1, 0, 0], deg: -90 } },
+  front: { node: 'panel_front_door', travel: { at: [0, 67.8, 236], axis: [1, 0, 0], deg: 90 } },
+  // Behind the door: it stays up while the door is tray 1, and comes down with it to show the cartridges.
+  inner: { node: 'front_door_inner', travel: { at: [0, 67.8, 236], axis: [1, 0, 0], deg: 90 } },
+  // The end of tray 1, folded on the door until that is down.
+  leaf: { node: 'tray1_leaf', travel: { at: [0, 236, 220], axis: [1, 0, 0], deg: 180 } },
+  rear: { node: 'panel_rear_door', travel: { at: [0, 20, -236], axis: [1, 0, 0], deg: -90 } },
   tray2: { node: 'panel_paper_tray', travel: { move: [0, 0, 215] } },
   lid: { node: 'panel_scanner_lid', travel: { at: [0, 354, -216], axis: [1, 0, 0], deg: -58 } },
   power: { node: 'button_power', travel: { move: [0, 0, -1.5] }, speed: 30 },
@@ -52,6 +56,9 @@ export const SPOTS: Spot[] = [
   { name: 'lid', on: 'lid', low: [-209, 354, -228], high: [211, 414, 96], parts: ['lid'] },
   { name: 'glass', low: [-108, 349, -148], high: [194, 354.5, 76], when: 'lidOpen' },
   { name: 'bin', low: [-146, 262, -10], high: [89, 300, 200], parts: ['bin'] },
+  // Folded down as tray 1 the whole door is the tray, and what is behind it opens the printer.
+  { name: 'folded', on: 'front', low: [-208, 67, 167], high: [208, 244, 238], parts: ['tray1'], when: 'doorTray1' },
+  { name: 'inner', on: 'inner', low: [-190, 80, 170], high: [190, 240, 226], parts: ['front-door'], when: 'doorTray1' },
   { name: 'door', on: 'front', low: [-207, 160, 168], high: [207, 243, 237], parts: ['front-door'] },
   { name: 'tray1', on: 'front', low: [-207, 68, 168], high: [207, 160, 237], parts: ['tray1', 'front-door'] },
   { name: 'jamFront', low: [-105, 75, 150], high: [105, 130, 232], parts: ['jam-front'], when: 'jamFront' },
@@ -78,7 +85,7 @@ export const IN_FEEDER: Lying = { at: [30, 395, -60], dip: 0.0923, size: [210, 2
 export const ON_GLASS: Lying = { at: [40, 354.6, -38], dip: 0, size: [297, 210] };
 export const IN_TRAY_2: Lying = { at: [0, 49, 72], dip: 0, size: [210, 262], on: 'tray2' };
 /** On the front door folded down: tray 1. */
-export const IN_TRAY_1: Lying = { at: [0, 78, 325], dip: -0.03, size: [210, 180] };
+export const IN_TRAY_1: Lying = { at: [-14, 84.7, 388.5], dip: 0, size: A4 };
 export const JAMMED: Record<string, Lying> = {
   jamFront: { at: [0, 100, 170], dip: 0.25, size: [210, 120] },
   jamTray2: { at: [12, 56, 130], dip: 0.18, size: [210, 200], on: 'tray2' },

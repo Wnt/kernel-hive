@@ -128,7 +128,7 @@ export class PrinterRig {
   show({ flags, bin, taken, feeder }: PrinterState) {
     this.flags = flags;
     const aim = (name: JointName, open: boolean) => { const joint = this.joints.get(name); if (joint) joint.goal = Number(open); };
-    aim('front', Boolean(flags.doorOpen || flags.doorTray1));
+    aim('inner', Boolean(flags.doorOpen));
     aim('rear', Boolean(flags.rearOpen));
     aim('tray2', Boolean(flags.tray2Out));
     aim('lid', Boolean(flags.lidOpen));
@@ -140,7 +140,7 @@ export class PrinterRig {
     this.lay(this.pile, taken);
     this.feeder.visible = feeder !== null || Boolean(flags.feederDocDown || flags.feederDocUp);
     this.pages.print(this.feeder, feeder);
-    for (const [flag, paper] of Object.entries(this.plain)) paper.visible = Boolean(flags[flag]);
+    for (const [flag, paper] of Object.entries(this.plain)) paper.visible = flag !== 'doorTray1' && Boolean(flags[flag]);
     this.redraw();
   }
 
@@ -183,6 +183,7 @@ export class PrinterRig {
   press({ presses }: Spot) { if (presses) this.joints.get(presses)?.press(); }
 
   update(dt: number): boolean {
+    this.unfold();
     let moved = this.held.update(dt);
     for (const joint of this.joints.values()) moved = joint.update(dt) || moved;
     if (this.yaw.now !== this.yaw.goal) {
@@ -193,7 +194,9 @@ export class PrinterRig {
     }
     const facing = Math.cos(this.yaw.now) > Math.cos(BEHIND);
     for (const lead of this.leads) lead.visible = facing;
-    this.cord.visible = Boolean(this.flags.cordIn);
+    this.cord.visible = Boolean(this.flags.cordIn) && facing;
+    // Paper goes on tray 1 when the tray is there for it.
+    this.plain.doorTray1.visible = Boolean(this.flags.doorTray1) && (this.joints.get('front')?.now ?? 1) > 0.97;
     const { topSheet } = this;
     if (this.out < 1 && topSheet) {
       this.out = Math.min(1, this.out + dt / 1.1);
@@ -204,6 +207,14 @@ export class PrinterRig {
       moved = true;
     }
     return moved;
+  }
+
+  /** The door comes down before the end of tray 1 swings out, and waits for it on the way up. */
+  private unfold() {
+    const { flags } = this;
+    const [front, leaf] = [this.joints.get('front'), this.joints.get('leaf')];
+    if (leaf) leaf.goal = Number(Boolean(flags.doorTray1) && (front?.now ?? 1) > 0.97);
+    if (front) front.goal = Number(Boolean(flags.doorOpen || flags.doorTray1) || (leaf?.now ?? 0) > 0.03);
   }
 
   /** Where the eye belongs: before the whole printer with whatever stands open, or close to its panel. */
@@ -218,7 +229,8 @@ export class PrinterRig {
     const { flags, pile } = this;
     const reach = new Box3(new Vector3(-215, 0, -236), new Vector3(215, flags.lidOpen ? 735 : 415, 240));
     if (flags.tray2Out) reach.max.z = 455;
-    if (flags.doorOpen || flags.doorTray1) reach.max.z = Math.max(reach.max.z, 410);
+    if (flags.doorOpen) reach.max.z = Math.max(reach.max.z, 420);
+    if (flags.doorTray1) reach.max.z = 540;
     if (pile[0].visible) reach.max.z = Math.max(reach.max.z, 440);
     const corners = [reach.min, reach.max].flatMap(({ x }) => [reach.min, reach.max].flatMap(({ y }) => (
       [reach.min, reach.max].map(({ z }) => world([x, y, z])))));
@@ -243,7 +255,7 @@ export class PrinterRig {
     if (aimed === 'pile') return this.pile.filter(({ visible }) => visible);
     const joint = aimed.on && !['feeder', 'paper2'].includes(aimed.name) ? this.joints.get(aimed.on) : undefined;
     // Two spots share the front door until it stands open.
-    if (joint && (aimed.on !== 'front' || this.flags.doorOpen)) return [joint.node];
+    if (joint && (aimed.on !== 'front' || this.flags.doorOpen || this.flags.doorTray1)) return [joint.node];
     return this.spots.filter(({ spot }) => spot === aimed).map(({ frame }) => frame);
   }
 

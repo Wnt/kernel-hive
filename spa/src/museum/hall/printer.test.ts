@@ -8,11 +8,14 @@ function printer() {
   const machine = new Group();
   machine.name = 'machine';
   machine.scale.setScalar(0.001);
-  for (const name of ['panel_front_door', 'panel_rear_door', 'panel_paper_tray', 'scanner', 'cable_mains']) {
+  for (const name of ['panel_front_door', 'front_door_inner', 'panel_rear_door', 'panel_paper_tray', 'scanner', 'cable_mains']) {
     const part = new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial());
     part.name = name;
     machine.add(part);
   }
+  const leaf = new Group();
+  leaf.name = 'tray1_leaf';
+  machine.getObjectByName('panel_front_door')!.add(leaf);
   const lid = new Group();
   lid.name = 'panel_scanner_lid';
   machine.getObjectByName('scanner')!.add(lid);
@@ -60,6 +63,17 @@ describe('the printer in the hall', () => {
     expect(['door', 'tray1']).toContain(seen(0, 900, 330, [0, -1, 0]));
     settle(SHUT);
     expect(seen(0, 900, 330, [0, -1, 0])).toBeNull();
+  });
+
+  it('folds the door down as tray 1 with its end swung out, and back up again', () => {
+    const { machine, settle, seen } = printer();
+    const [door, leaf, inner] = ['panel_front_door', 'tray1_leaf', 'front_door_inner'].map((name) => machine.getObjectByName(name)!);
+    settle({ ...SHUT, flags: { doorTray1: true } });
+    expect([door, leaf, inner].map(({ rotation }) => Math.round((Math.abs(rotation.x) * 180) / Math.PI))).toEqual([90, 180, 0]);
+    expect(seen(0, 900, 330, [0, -1, 0])).toBe('folded');
+    expect(seen(0, 200, 900, [0, 0, -1])).toBe('inner');
+    settle(SHUT);
+    for (const part of [door, leaf]) expect(part.quaternion.w).toBeCloseTo(1);
   });
 
   it('shows the whole printer at first and its panel close by', () => {
