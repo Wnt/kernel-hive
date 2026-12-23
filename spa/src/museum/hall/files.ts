@@ -57,7 +57,7 @@ export async function fetchTexture(
   name: string,
   { srgb = true, repeat = true, mipmaps = true, small = false } = {},
 ): Promise<Texture> {
-  const made = new Texture(await (small ? reduced : bitmaps).loadAsync(name.includes('/posters/') ? name : url(name)));
+  const made = new Texture(await (small ? reduced : bitmaps).loadAsync(/\/(posters|mfp)\//.test(name) ? name : url(name)));
   made.flipY = false; // ImageBitmaps ignore it; uvs are turned instead
   if (srgb) made.colorSpace = SRGBColorSpace;
   if (repeat) made.wrapS = made.wrapT = RepeatWrapping;

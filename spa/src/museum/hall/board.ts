@@ -24,7 +24,8 @@ export function boardsOf(parts: TourPart[]): Board[] {
   });
 }
 
-function shadow() {
+/** A soft patch of shade on what a thing stands on, `wide` by `deep` metres. */
+export function shadow(wide = 1.5, deep = 0.75) {
   const canvas = document.createElement('canvas');
   Object.assign(canvas, { width: 128, height: 128 });
   const pen = canvas.getContext('2d')!;
@@ -33,7 +34,7 @@ function shadow() {
   fade.addColorStop(1, 'rgba(30, 18, 10, 0)');
   pen.fillStyle = fade;
   pen.fillRect(0, 0, 128, 128);
-  const made = new Mesh(new PlaneGeometry(1.5, 0.75), new MeshBasicMaterial({
+  const made = new Mesh(new PlaneGeometry(wide, deep), new MeshBasicMaterial({
     map: new CanvasTexture(canvas), transparent: true, depthWrite: false, toneMapped: false,
   }));
   made.rotation.x = -Math.PI / 2;
@@ -42,7 +43,7 @@ function shadow() {
 }
 
 /** A solid whose sides are lit as if the light came from above. */
-function solid(size: [number, number, number], radius: number, color: string, light: number) {
+export function solid(size: [number, number, number], radius: number, color: string, light: number) {
   const geometry = new RoundedBoxGeometry(...size, 4, radius);
   const { normal } = geometry.attributes;
   const shades = new Float32Array(normal.count * 3);

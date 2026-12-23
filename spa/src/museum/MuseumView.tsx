@@ -3,8 +3,10 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSession } from '../data/SessionContext';
 import { useMuseum } from '../state/store';
 import { deviceDrawingFor } from '../ui/device/deviceRegistry';
+import type { RuntimeVMManifestEntry } from '../types';
 import ExhibitPoster from '../ui/ExhibitPoster';
 import { mayDrive } from '../ui/grid/exhibitAccess';
+import { PRINTER_STATION } from '../ui/grid/printPlane';
 import { brochureOf, exhibitRows } from './exhibits';
 import Finder from './Finder';
 import { Hall } from './hall/engine';
@@ -14,9 +16,11 @@ import type { Unit } from './hall/place';
 import { loadTour, type Stop, type Thing, type Tour } from './hall/tour';
 import { beginHallEpisode, endHallEpisode, noteHallApproach, noteHallOpen } from './hallEngagement';
 import { listenToHall, type Asked, type Controls } from './input';
+import PrinterSeat from './PrinterSeat';
 import Seat from './Seat';
 import TakeApart from './TakeApart';
 import ThumbStick from './ThumbStick';
+import { usePrinters } from './usePrinters';
 import VisitPanel from './VisitPanel';
 import './museum.css';
 
@@ -91,6 +95,8 @@ function Visit({ tour, onError }: {
   const stations = useMuseum((state) => state.listedVms);
   const lineup = useMemo(() => [...stations, ...exhibitRows(tour)], [stations, tour]);
   const { role } = useSession();
+  /** The same visitors use a machine here as on its own page; the others read about it. */
+  const drives = (one: RuntimeVMManifestEntry | undefined) => one !== undefined && mayDrive(role, one.transport);
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const { stops } = tour;
@@ -109,6 +115,18 @@ function Visit({ tour, onError }: {
   const [apart, setApart] = useState<{ part: number; station: string; unit: Unit } | null>(null);
   /** The machine being used. */
   const [seat, setSeat] = useState<{ part: number; station: string } | null>(null);
+  const seatVm = lineup.find(({ id }) => id === seat?.station);
+  const printerVm = lineup.find(({ id }) => id === PRINTER_STATION);
+  const nameOf = useCallback((id: string) => lineup.find((one) => one.id === id)?.displayName, [lineup]);
+  const { printer, note, forget } = usePrinters({
+    hall,
+    part: state.part,
+    home: open && drives(printerVm) && tour.parts[state.part].machines.some(({ id }) => id === PRINTER_STATION),
+    using: seat && seatVm?.print === 'client' && drives(printerVm) ? seat : null,
+    nameOf,
+  });
+  const printerLeft = useRef(forget);
+  useEffect(() => { printerLeft.current = forget; });
   // The mouse was captured when something was opened, so closing it takes it back.
   const resume = useRef(false);
 
@@ -124,6 +142,7 @@ function Visit({ tour, onError }: {
     }]));
     const made = new Hall(canvas.current!, tour, labels, {
       onMove: setState, onThing: setThing, onError: (error) => console.warn('[museum]', error),
+      onPrinterLeft: () => printerLeft.current(),
     });
     hall.current = made;
     // The same handle check.mjs takes the tour with.
@@ -193,14 +212,13 @@ function Visit({ tour, onError }: {
   const seen = open && thing && thing.kind !== 'board' ? thing : null;
   const station = seen?.station ?? null;
   const part = seen?.part ?? 0;
-  /** The same visitors use a machine here as on its own page; the others read about it. */
-  const drives = (one: { transport: Parameters<typeof mayDrive>[1] } | undefined) => one !== undefined && mayDrive(role, one.transport);
   /** Uses a machine where it stands, or on its own page if its screen is not enough for that. */
   const sitAt = (id: string) => {
     const at = state.part;
     const wantedVm = lineup.find((one) => one.id === id);
     if (!drives(wantedVm)) { read(id); return; }
-    if (wantedVm?.transport !== 'streamhost' || deviceDrawingFor(id) || !hall.current?.usable(at, id)) { enter(id); return; }
+    const drawn = id !== PRINTER_STATION && deviceDrawingFor(id);
+    if (wantedVm?.transport !== 'streamhost' || drawn || !hall.current?.usable(at, id)) { enter(id); return; }
     noteHallOpen(id);
     letGo();
     setReading(null);
@@ -220,6 +238,7 @@ function Visit({ tour, onError }: {
     home: () => go(stops[0]),
     open: (chosen) => {
       if (chosen.kind === 'board') showList(chosen.part);
+      else if (chosen.kind === 'away') forget();
       else if (chosen.kind === 'card') read(chosen.station);
       else if (chosen.kind === 'apart') takeApart(chosen, chosen.unit);
       else sitAt(chosen.station);
@@ -271,7 +290,6 @@ function Visit({ tour, onError }: {
   }, [part, seated, vm, watched]);
 
   const apartName = lineup.find(({ id }) => id === apart?.station)?.displayName ?? '';
-  const seatVm = lineup.find(({ id }) => id === seat?.station);
   const readVm = lineup.find(({ id }) => id === reading);
   const where = useCallback(() => hall.current?.visitor ?? null, []);
   const seenName = lineup.find(({ id }) => id === station)?.displayName ?? '';
@@ -279,7 +297,7 @@ function Visit({ tour, onError }: {
   const button = thing?.kind !== 'apart' ? null : units > 1 ? `Take apart: ${thing.unit.name}` : 'Take it apart';
   const words = !open || !thing ? '' : thing.kind === 'board' ? `Machines in ${tour.parts[thing.part].label}`
     : thing.kind === 'card' ? `Read about ${seenName}`
-      : thing.kind === 'apart' ? `Take ${seenName} apart` : seenName;
+      : thing.kind === 'apart' ? `Take ${seenName} apart` : thing.kind === 'away' ? 'Take this printer away' : seenName;
   return (
     <div className={`museum${held ? ' is-held' : ''}${apart ? ' is-apart' : ''}${seat ? ' is-seated' : ''}`}>
       <canvas ref={canvas} aria-label="3D view of the museum" style={{ cursor: thing && !seat ? 'pointer' : undefined }} />
@@ -329,7 +347,20 @@ function Visit({ tour, onError }: {
           onClose={close}
         />
       )}
-      {seat && seatVm && hall.current && canvas.current && (
+      {note && <p className="museum-pill is-low" role="status">{note}</p>}
+      {seat && seatVm?.id === PRINTER_STATION && hall.current && canvas.current && (
+        <PrinterSeat
+          hall={hall.current}
+          canvas={canvas.current}
+          part={seat.part}
+          vm={seatVm}
+          printer={printer}
+          onLeave={rise}
+          onFull={() => enter(seatVm.id)}
+          onAway={() => { rise(false); forget(); }}
+        />
+      )}
+      {seat && seatVm && seatVm.id !== PRINTER_STATION && hall.current && canvas.current && (
         <Seat
           key={seatVm.id}
           hall={hall.current}

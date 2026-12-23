@@ -8,10 +8,10 @@ import { OnScreenKeyboard } from '../ui/keyboard/OnScreenKeyboard';
 import type { Hall } from './hall/engine';
 import Icon from './icons';
 import { HOLD_MS, listenAtSeat } from './seatInput';
+import { usePicture } from './usePicture';
+import Waiting from './Waiting';
 
 const touch = window.matchMedia('(pointer: coarse)').matches;
-/** A sleeping machine wakes sooner than this. */
-const SLOW_MS = 8000;
 const LOCAL_KEYS = { [LOCAL_KEYS_ATTR]: '' };
 
 /**
@@ -34,19 +34,12 @@ export default function Seat({ hall, canvas, part, vm, onLeave, onFull }: {
   const [glass] = useState(() => hall.still(part, vm.id));
   const attrs = useMemo(() => stationAttrs(binding), [binding]);
   const session = useLiveStream(binding, true, { control: true, stationAttrs: attrs });
-  const { phase, control, stream, registerPaintCanvas, reconnectNow, noteInput, frameEpoch } = session;
+  const { phase, control, reconnectNow, noteInput } = session;
   const [holding, setHolding] = useState(false);
   const [keyboard, setKeyboard] = useState(false);
   /** The model has keys of its own to tap for a keyboard. */
   const [keyed, setKeyed] = useState(true);
   const live = phase === 'live';
-  const [slow, setSlow] = useState(false);
-  useEffect(() => {
-    setSlow(false);
-    if (live) return undefined;
-    const timer = window.setTimeout(() => setSlow(true), SLOW_MS);
-    return () => window.clearTimeout(timer);
-  }, [live]);
 
   const latest = useRef({ control, live, onLeave, onFull, noteInput });
   useEffect(() => { latest.current = { control, live, onLeave, onFull, noteInput }; });
@@ -67,41 +60,7 @@ export default function Seat({ hall, canvas, part, vm, onLeave, onFull }: {
     };
   }, [canvas, glass, hall, part, vm.id]);
 
-  // The session paints each decoded frame on the canvas, and the hall sends the
-  // newest one to the glass. A browser without WebCodecs gets a stream instead.
-  useEffect(() => {
-    registerPaintCanvas?.(glass);
-    return () => registerPaintCanvas?.(null);
-  }, [glass, registerPaintCanvas]);
-  useEffect(() => {
-    let video: HTMLVideoElement | null = null;
-    if (stream) {
-      video = document.createElement('video');
-      Object.assign(video, { muted: true, playsInline: true, srcObject: stream });
-      video.play().catch((error: unknown) => console.warn('[museum]', error));
-    }
-    let seen = -1;
-    let next = 0;
-    const look = () => {
-      next = requestAnimationFrame(look);
-      if (video && video.readyState >= 2 && video.videoWidth) {
-        if (glass.width !== video.videoWidth || glass.height !== video.videoHeight) {
-          [glass.width, glass.height] = [video.videoWidth, video.videoHeight];
-        }
-        glass.getContext('2d')!.drawImage(video, 0, 0);
-        hall.repaint();
-      } else if (frameEpoch && frameEpoch.current !== seen) {
-        seen = frameEpoch.current;
-        hall.repaint();
-      }
-    };
-    look();
-    return () => {
-      cancelAnimationFrame(next);
-      if (video) video.srcObject = null;
-    };
-  }, [frameEpoch, glass, hall, stream]);
-
+  usePicture(hall, glass, session);
   useEffect(() => { if (live) control?.setAudioEnabled(true); }, [control, live]);
 
   // The machine is drawn above the keyboard.
@@ -136,16 +95,7 @@ export default function Seat({ hall, canvas, part, vm, onLeave, onFull }: {
         </button>
       </div>
       {holding && <p className="museum-pill museum-hold" style={{ '--hold': `${HOLD_MS}ms` } as React.CSSProperties}>Hold to step back</p>}
-      {phase === 'error' ? (
-        <p className="museum-pill" role="alert">
-          This machine is not running right now.
-          <button {...LOCAL_KEYS} type="button" onClick={reconnectNow}>Try again</button>
-        </p>
-      ) : !live && !holding && (
-        <p className="museum-pill is-waiting" role="status">
-          {slow ? 'Still waiting. A sleeping machine can take half a minute.' : 'Waking the machine…'}
-        </p>
-      )}
+      {!holding && <Waiting phase={phase} onRetry={reconnectNow} />}
       {keyboard && (
         <div ref={keys} className="museum-seat-keys">
           <OnScreenKeyboard handle={control} osId={vm.id} variant="sheet" onRequestClose={() => setKeyboard(false)} />

@@ -4,9 +4,10 @@ import { reach } from '../../analytics';
 import { useMuseum } from '../../state/store';
 import { LOCAL_KEYS_ATTR } from '../grid/StreamView/keyboardLock';
 import {
-  BESIDE_FEATURES, BESIDE_TARGET, finishedKeys, noticeFrom, noticeText, pollUrl,
-  POLL_MS, PRINTED_LINGER_MS, PRINTER_PATH, type Notice, type PrintActivityAnswer,
+  BESIDE_FEATURES, BESIDE_TARGET, finishedKeys, noticeFrom, noticeText,
+  PRINTED_LINGER_MS, PRINTER_PATH, type Notice, type PrintActivityAnswer,
 } from './printNotice';
+import { watchPrints } from './printPoll';
 
 // The print notice on a station page (printNotice.ts has the why). Mounted by
 // StreamView inside the stage, so it stays visible in fullscreen. It never takes
@@ -25,35 +26,17 @@ function usePrintNotice(station: string, enabled: boolean) {
   const seen = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!enabled) return;
-    let stopped = false;
-    let first = true;
-    let timer = 0;
-    const tick = async () => {
-      if (document.visibilityState === 'visible') {
-        try {
-          const r = await fetch(pollUrl(station), { credentials: 'same-origin', cache: 'no-store' });
-          if (r.status === 401 || r.status === 403 || r.status === 404) stopped = true; // not for this visitor
-          if (r.ok) {
-            const a = (await r.json()) as PrintActivityAnswer;
-            if (Array.isArray(a.jobs)) {
-              if (first) for (const k of finishedKeys(a)) ignore.current.add(k);
-              first = false;
-              last.current = a;
-              const n = noticeFrom(a, ignore.current);
-              if (n && n.job !== seen.current) {
-                seen.current = n.job;
-                reach('station.print.jobSeen');
-              }
-              setNotice((prev) => (prev?.job === n?.job && prev?.stage === n?.stage ? prev : n));
-            }
-          }
-        } catch { /* offline for a moment: the next poll asks again */ }
+    if (!enabled) return undefined;
+    return watchPrints(station, (a, first) => {
+      if (first) for (const k of finishedKeys(a)) ignore.current.add(k);
+      last.current = a;
+      const n = noticeFrom(a, ignore.current);
+      if (n && n.job !== seen.current) {
+        seen.current = n.job;
+        reach('station.print.jobSeen');
       }
-      if (!stopped) timer = window.setTimeout(() => void tick(), POLL_MS);
-    };
-    void tick();
-    return () => { stopped = true; clearTimeout(timer); };
+      setNotice((prev) => (prev?.job === n?.job && prev?.stage === n?.stage ? prev : n));
+    });
   }, [station, enabled]);
 
   // A printed notice goes away on its own; a printing one waits for the visitor.

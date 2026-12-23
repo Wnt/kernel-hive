@@ -39,6 +39,8 @@ interface Exact {
   sharp: Texture | null;
   /** A kit of its parts stands in its place. */
   replaced: boolean;
+  /** A model with moving parts that takes the place of both others. */
+  standIn: Object3D | null;
   /** The same for one of the models that stand with it. */
   away: string | null;
   light: Texture | null;
@@ -123,31 +125,59 @@ export class ExactModels {
   }
 
   async add(place: Place) {
-    await Promise.all(place.machines.map(async (machine) => {
-      if (!machine.hq) return;
-      const picture = pictureOf(machine);
-      const [far, shared] = await Promise.all([
-        fetchWhole(machine, 'far'),
-        picture ? this.shelf.get(picture, SMALL).catch(unlit) : null,
-      ]).catch((error: unknown) => {
-        console.warn('[museum]', error); // one missing model leaves the others standing
-        return [null, null];
-      });
-      if (!far) return;
-      // Several machines can have the same picture on, each its own part of it.
-      const screen = machine.station === false && shared ? shared.clone() : shared;
-      if (screen && screen !== shared) screen.needsUpdate = true;
-      if (this.closed) { disposeTree(far); return; }
-      const stand = new Group();
-      stand.position.y = DESK;
-      machine.holder.add(stand);
-      stand.add(far);
-      const at = stand.getWorldPosition(new Vector3()).add(new Vector3(0, machine.floor ? 1 : 0.3, 0));
-      const exact: Exact = { machine, place, stand, far, near: null, screen, sharp: null, replaced: false, away: null, light: null, at };
-      this.dress(exact, far);
-      this.all.push(exact);
-    }));
+    await Promise.all(place.machines.map((machine) => this.addMachine(place, machine)));
     place.group.updateMatrixWorld(true);
+  }
+
+  async addMachine(place: Place, machine: HallMachine) {
+    if (!machine.hq) return;
+    const picture = pictureOf(machine);
+    const [far, shared] = await Promise.all([
+      fetchWhole(machine, 'far'),
+      picture ? this.shelf.get(picture, SMALL).catch(unlit) : null,
+    ]).catch((error: unknown) => {
+      console.warn('[museum]', error); // one missing model leaves the others standing
+      return [null, null];
+    });
+    if (!far) return;
+    // Several machines can have the same picture on, each its own part of it.
+    const screen = machine.station === false && shared ? shared.clone() : shared;
+    if (screen && screen !== shared) screen.needsUpdate = true;
+    if (this.closed) { disposeTree(far); return; }
+    const stand = new Group();
+    stand.position.y = DESK;
+    machine.holder.add(stand);
+    stand.add(far);
+    const at = stand.getWorldPosition(new Vector3()).add(new Vector3(0, machine.floor ? 1 : 0.3, 0));
+    const exact: Exact = {
+      machine, place, stand, far, near: null, screen, sharp: null, replaced: false, standIn: null, away: null, light: null, at,
+    };
+    this.dress(exact, far);
+    this.all.push(exact);
+  }
+
+  /** Takes a machine away again that came later than its room. */
+  removeMachine(machine: HallMachine) {
+    const index = this.all.findIndex((candidate) => candidate.machine === machine);
+    if (index < 0) return;
+    const [exact] = this.all.splice(index, 1);
+    this.live.delete(machine);
+    this.dropKit(exact.stand);
+    exact.light?.dispose();
+    exact.sharp?.dispose();
+  }
+
+  /** Puts a model with moving parts in a machine's place, or with null the machine itself again. */
+  standIn(machine: HallMachine, model: Object3D | null) {
+    const exact = this.all.find((candidate) => candidate.machine === machine);
+    if (!exact) return;
+    exact.standIn = model;
+    if (model) {
+      exact.stand.add(model);
+      this.dress(exact, model);
+      model.updateMatrixWorld(true);
+    }
+    this.changed();
   }
 
   private dress({ screen, sharp, far, light, place, machine }: Exact, group: Object3D) {
@@ -176,20 +206,23 @@ export class ExactModels {
     });
   }
 
+  private dressAll(exact: Exact) {
+    for (const model of [exact.far, exact.near, exact.standIn]) if (model instanceof Object) this.dress(exact, model);
+  }
+
   /** The station's running picture on the machine's own glass, or its poster again. */
   show(machine: HallMachine, picture: Texture | null) {
     if (picture) this.live.set(machine, picture);
     else this.live.delete(machine);
     const exact = this.all.find((candidate) => candidate.machine === machine);
     if (!exact) return;
-    this.dress(exact, exact.far);
-    if (exact.near instanceof Object) this.dress(exact, exact.near);
+    this.dressAll(exact);
   }
 
   /** The model that stands there now: the near one once it has arrived. */
   model(machine: HallMachine): Object3D | null {
     const exact = this.all.find((candidate) => candidate.machine === machine);
-    return exact ? (exact.near instanceof Object ? exact.near : exact.far) : null;
+    return exact ? exact.standIn ?? (exact.near instanceof Object ? exact.near : exact.far) : null;
   }
 
   /** The poster on a machine's glass. */
@@ -223,7 +256,7 @@ export class ExactModels {
     byDistance.filter(({ exact }) => exact.near instanceof Object).slice(KEPT).forEach(({ exact }) => this.forgetNear(exact));
     for (const exact of this.all) {
       const wanted = nearest.includes(exact);
-      if (wanted && !exact.near) this.fetchNear(exact);
+      if (wanted && !exact.near && !exact.standIn) this.fetchNear(exact);
       const near = exact.near instanceof Object ? exact.near : null;
       for (const { model } of exact.machine.with ?? []) {
         for (const whole of [exact.far, near]) {
@@ -231,8 +264,10 @@ export class ExactModels {
           if (other) other.visible = model !== exact.away;
         }
       }
-      if (near) near.visible = wanted && !exact.replaced;
-      exact.far.visible = !(wanted && near) && !exact.replaced;
+      const gone = exact.replaced || exact.standIn !== null;
+      if (near) near.visible = wanted && !gone;
+      exact.far.visible = !(wanted && near) && !gone;
+      if (exact.standIn) exact.standIn.visible = !exact.replaced;
     }
   }
 
@@ -326,8 +361,7 @@ export class ExactModels {
     exact.light = this.pmrem.fromCubemap(target.texture).texture;
     target.dispose();
     this.caught = performance.now();
-    this.dress(exact, exact.far);
-    if (exact.near instanceof Object) this.dress(exact, exact.near);
+    this.dressAll(exact);
   }
 
   dispose() {
