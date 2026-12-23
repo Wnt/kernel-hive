@@ -1088,7 +1088,8 @@ emit slackware \
 
 # ubuntu (VMID 183) — Ubuntu 4.10 Warty Warthog live CD (GNOME 2.8), KVM/i440fx acpi=off, std VGA, USB tablet, no NIC, no audio.
 emit ubuntu \
-  --tile ubuntu --vmid 183 --udp 54183 --pointer abs --audio off --fps 30 \
+  --tile ubuntu --vmid 183 --udp 54183 --pointer abs --input-backend x11warp \
+  --cursor-scale 1.0 --cursor-off-x 0 --cursor-off-y 0 --audio off --fps 30 \
   --input-dev usb --launcher-file "$T/ubuntu/qemu-streamhost.sh" \
   --env-append-file "$T/ubuntu/station.env.fixture"
 

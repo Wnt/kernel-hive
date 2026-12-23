@@ -239,6 +239,7 @@
                 "mame-guestram-readloop",
                 "mame-hwcursor-readloop",
                 "x11-warp-absolute",
+                "x11-warp-tablet-buttons",
                 "qemu-panel-abs-touch"
               ]
             },

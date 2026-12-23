@@ -164,6 +164,11 @@ POINTER_METHODS: dict[str, tuple[set[str], tuple[str, ...], tuple[str, ...]]] = 
     # (the patched uae_slirp_redir; stock 3.2.35 drops the option). The ledger
     # token is the same: without the redirect the daemon has nothing to warp.
     "x11-warp-absolute": ({"x11warp", "x11test"}, ("10.0.2.15:6000",), ("usb-tablet",)),
+    # ubuntu: motion through the guest X server, buttons on the usb-tablet the
+    # machine carries. Linux 2.6.8 mousedev turns that tablet's motion into
+    # deltas that drift, so the tablet clicks and does not aim. The X server is
+    # reached over the retronet bridge; there is no hostfwd for the ledger.
+    "x11-warp-tablet-buttons": ({"x11warp"}, ("usb-tablet",), ()),
     # hpm477: the HP M477's touch panel (machine hp-neptune) registers as an
     # absolute pointer of QEMU's input layer when the emulator project's patch
     # 0139 is switched on (-global hp-neptune-panel.abs-input=on), so the
