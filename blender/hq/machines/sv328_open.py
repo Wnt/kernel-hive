@@ -1,7 +1,7 @@
 """The Spectravideo SV-328 opened: the upper case comes off with the keyboard in it, then the metal cover, the keyboard, the main board and
-the bottom shield. Case, keys and socket faces are the closed machine's own objects (`openable.closed`). Board: sv328_board.py; places:
+the bottom shield. Everything follows the first build (Mk1). Case, keys and socket faces are the closed machine's own objects (`openable.closed`). Board: sv328_board.py; places:
 sv328_layout.py; pictures: sv328_inart.py; sources: sv328.sources.md, "Inside".
-ESTIMATE: the bottom shield but for its springs, lengths of the screws and posts, thickness of the keyboard, ribs under the lid."""
+ESTIMATE: lengths of the screws and posts, thickness of the keyboard, ribs under the lid."""
 
 import math
 
@@ -17,6 +17,7 @@ from machines import sv328_case as case
 from machines import sv328_inart as pictures
 from machines import sv328_keys as kb
 from machines import sv328_layout as lay
+from machines import sv328_shield as box
 
 try:
     import bpy
@@ -27,8 +28,12 @@ except ImportError:
 POSTS_FRONT = [(-184.0, 12.0, 5.4), (1.0, 12.0, 5.4), (184.0, 12.0, 5.4)]  # x, y, radius
 POSTS_REAR = [(184.3, 204.0, 5.4), (-184.3, 204.0, 5.4), (-74.6, 204.2, 5.2)]
 POST_MID = (146.5, 159.8, 4.5)  # through the oval hole of the board; no screw was seen under it
+POCKETS = [
+    (-68.6, 24.4, 186.4, 199.0, -2.4),
+    (-66.8, 32.6, 198.6, 209.0, -2.4),
+    (-134.4, -88.0, 199.6, 209.0, -1.9),
+]  # x0, x1, y0, y1, floor
 TOP_FRONT, TOP_REAR = 24.6, 34.0  # where the posts of the two halves meet
-SHIELD_Z = 5.0
 BED = (-0.5, -57.6)  # middle of the keyboard in its own frame
 KB_LOW = -6.6  # underside of its board there
 
@@ -81,7 +86,7 @@ def tube_post(m, x, y, r, z0, z1, bore=0.0):
         return geo.loft("post", loops, m["case"], closed=True)
     return geo.loft(
         "post",
-        [ring(x, y, r, z0), ring(x, y, r, z1), ring(x, y, 1.5, z1), ring(x, y, 1.5, z1 - 6)],
+        [ring(x, y, r, z0), ring(x, y, r, z1), ring(x, y, 1.5, z1), ring(x, y, 1.5, max(z1 - 6, 1.0))],
         m["case"],
         False,
         True,
@@ -111,6 +116,21 @@ def lower(m, obs, plain):
         ],
         m["case"],
     )
+    for o in [
+        shell,
+        *[q for q in obs if stem(q) in ("sill", "cone")],
+    ]:  # the floor is sunk at the rear openings and over the feet
+        pocket = [
+            geo.box("t", (x1 - x0, y1 - y0, 20), ((x0 + x1) / 2, (y0 + y1) / 2, z), None, 0)
+            for x0, x1, y0, y1, z in POCKETS
+        ]
+        for t in pocket:
+            geo.cut(o, [t], m["case"])
+        geo.cut(
+            o,
+            [geo.cylinder("t", 9.4, -0.6, 20, "z", None, (x, y), 28) for x in (-157.5, 157.5) for y in (47.5, 192.0)],
+            m["case"],
+        )
     new = [tube_post(m, x, y, r, 3.0, TOP_FRONT, 16.0) for x, y, r in POSTS_FRONT]
     for o in new:  # flush with the sloping front, a little behind its surface
         geo.cut(
@@ -128,8 +148,8 @@ def lower(m, obs, plain):
         )
     new += [tube_post(m, x, y, r, 2.2, TOP_REAR, 22.0) for x, y, r in POSTS_REAR]
     new.append(tube_post(m, *POST_MID, 2.2, TOP_REAR))
-    for u, v in lay.BOARD_SCREWS:
-        new.append(tube_post(m, lay.X(u), lay.Y(v), 2.9, 2.2, SHIELD_Z - 0.05))
+    for i, (u, v) in enumerate(lay.BOARD_SCREWS):  # up to the flaps of the shield; one ends below its long hole
+        new.append(tube_post(m, lay.X(u), lay.Y(v), 2.9, 2.2, box.SHIELD_Z - 0.1 if i == 7 else box.FLAP_Z - 0.05))
     plain(new)
     return [*obs, *new]
 
@@ -220,6 +240,7 @@ def keyboard_frame(m, uv):
         (x0, y1),
     ]
     ob = geo.prism("bits_frame", pts, "z", -3.2, -0.05, m["bits"])
+    geo.cut(ob, [geo.cylinder("h", 1.5, -9, 5, "z", None, q, 10) for q in frame_screws()])
     at = pl.layer(ob.data, "art").data
     for q in at:
         q.uv = uv["kbframe"]
@@ -325,113 +346,6 @@ def keyboard(m, uv, rects, obs):
     return [*obs, *new, lead(m, uv, rects)]
 
 
-# --- shields ----------------------------------------------------------------------------------------
-
-
-def sheet(name, pts, z0, z1, cutters, m, uv, rects):
-    u0, v0, u1, v1 = rects["plate"][0]
-
-    def at(x, y):
-        return u0 + (u1 - u0) * (x + 190) / 380, v0 + (v1 - v0) * (y - 25) / 190
-
-    return pcb.slab(name, pts, z0, z1, cutters, at, m, "tinbits", "tinbits", uv["tinplate"])
-
-
-def metal_cover(m, uv, rects):
-    """Tinplate over the whole board, open round the cartridge connector, the big capacitors and the keyboard's lead."""
-    t, z = 0.6, lay.LID_Z
-    pts = [(-167, 30.6), (101, 30.6), (101, 63), (179.4, 63), (179.4, 43), (183, 43), (183, 166), (181.0, 166), (181.0, 194), (175, 194), (175, 209), (161, 209), (161, 145), (49, 145), (49, 187.6),
-           (136, 187.6), (136, 209), (33.4, 209), (33.4, 194), (-61, 194), (-61, 209), (-67.4, 209), (-67.4, 197), (-70, 193.6), (-74.6, 192.4), (-79.4, 193.6), (-82, 197), (-82, 209), (-147.6, 209), (-147.6, 194.5),
-           (-170, 194.5), (-170, 179), (-183, 179), (-183, 43), (-167, 43)]  # fmt: skip
-    h = pcb.drill
-    small = [h(-51 - 10.0 * i, y, 1.7, 10) for i in range(12) for y in (73.4, 82.6, 92.0)]
-    slots = [h(56 + 8.2 * i, y, 1.6, 10) for i in range(8) for y in (194.2, 202.4)]
-    big = [
-        h(-173.6, 51.4, 4.7, 20),
-        h(-113.8, 152.4, 4.0, 18),
-        h(-128, 109, 1.7),
-        h(-128.9, 166.4, 1.7),
-        h(lay.X(2266), 197, 1.7),
-        h(lay.X(3150), 197, 1.7),
-    ]
-    out = [sheet("bits_cover", pts, z - t, z, [small + slots + big], m, uv, rects)]
-    k = Kit(uv, rects)
-    for x0, x1, y in (
-        (-167, -118, 30.9),
-        (-99, -82, 30.9),
-        (-64, 21, 30.9),
-        (38, 57, 30.9),
-        (74, 101, 30.9),
-    ):  # folded edges
-        k.at((x0 + x1) / 2, y, 0).box(x1 - x0, t, z - t - 11.4, "tinplate", z=11.4, floor=True)
-    k.at(-182.7, 111, 0).box(t, 136, z - t - 11.4, "tinplate", z=11.4, floor=True)
-    for x, y in ((-128, 109), (-128.9, 166.4)):  # pressed dimples
-        k.at(x, y, z).tube([(6.4, 0.0), (5.8, 0.35), (4.6, 0.35), (3.4, 0.05)], "tinplate", "z", 24)
-        k.tube([(1.7, 0.06), (1.7, 0.08)], "void", "z", 12)
-    for x, y in ((lay.X(2266) + 3.4, 199.4), (lay.X(3150) + 3.2, 199.0)):  # lacquer on the screws
-        k.at(x, y, z).tube([(3.6, 0.02), (3.0, 0.16)], "lacquer", "z", 11)
-    # black tape round the opening for the keyboard's lead
-    k.at(97.4, 55.4, z).box(13.0, 49.6, 0.14, "tape")
-    k.at(140, 65.6, z).box(60.0, 6.2, 0.14, "tape")
-    k.at(97.4, 30.2, z - 9).box(13.0, 0.3, 9.1, "tape", floor=True)
-    return [*out, k.make("bits_coveredges", m["tinbits"])]
-
-
-def cover_screws(m, uv):
-    k = Kit(uv)
-    for u in (2266, 3150):
-        k.at(lay.X(u), 197, lay.LID_Z).tube([(3.0, 0.02), (2.9, 1.3), (1.9, 2.2)], "steel", "z", 14)
-        k.box(3.0, 0.6, 0.03, "void", z=2.2)
-        k.box(0.6, 3.0, 0.03, "void", z=2.2)
-        k.tube([(1.3 if j % 2 else 1.05, -6.6 + j * 0.6) for j in range(11)] + [(1.3, 0.02)], "steel", "z", 8)
-    return [k.make("bits_coverscrews", m["tinbits"])]
-
-
-def bottom_shield(m, uv, rects, lugs):
-    """Tinplate under the board: rows of round holes as they show through the floor's slots, spring clips along the front."""
-    z, t = SHIELD_Z, 0.5
-    pts = [
-        (-181, 31.2),
-        (180.6, 31.2),
-        (180.6, 194),
-        (172, 194),
-        (172, 206),
-        (36, 206),
-        (36, 198),
-        (17, 198),
-        (17, 204),
-        (-50, 204),
-        (-50, 198),
-        (-62, 198),
-        (-62, 194),
-        (-102, 194),
-        (-102, 198),
-        (-168, 198),
-        (-181, 194),
-    ]
-    skip = [(lay.X(u), lay.Y(v), 7.5) for u, v in lay.BOARD_SCREWS] + [(POST_MID[0], POST_MID[1], 15.0)]
-    rows = []
-    for x0, x1, y0, y1 in ((52, 138, 178, 202), (37, 138, 134, 158), (-128, -50, 104, 127), (-128, -50, 149, 172)):
-        n = round((x1 - x0) / 9.4)
-        rows += [(x0 + (x1 - x0) * i / n, y) for i in range(n + 1) for y in (y0 + 2, (y0 + y1) / 2, y1 - 2)]
-    rows = [p for p in rows if all(math.dist(p, q[:2]) > q[2] for q in skip)]
-    u, v, w, h = lay.POST_HOLE
-    oval = geo.prism("h", geo.rrect(w / 10, h / 10, h / 20 - 0.05, 6, lay.X(u), lay.Y(v)), "z", 0, 20, None)
-    cuts = (
-        [pcb.drill(x, y, 2.1, 10) for x, y in rows] + [pcb.drill(x, y, 1.8, 14) for x, y, r in skip if r < 9] + [oval]
-    )
-    out = [sheet("bits_shield", pts, z, z + t, [cuts], m, uv, rects)]
-    k = Kit(uv, rects)
-    for u, v in lay.BOARD_SCREWS:  # spacers under the board
-        k.at(lay.X(u), lay.Y(v), z + t).tube([(2.9, 0), (2.9, lay.Z0 - z - t - 0.05)], "steel", "z", 14)
-    for x0, x1 in lay.CLIPS:
-        w = x1 - x0
-        k.at((x0 + x1) / 2, 30.2, 0).box(w, 0.6, 13.0, "spring", z=z, floor=True)
-        k.box(w, 3.4, 0.5, "spring", y=-1.4, z=z + 12.8, floor=True)
-        k.box(w, 2.0, 0.5, "tinplate", y=0.6, z=z, floor=True)
-    return [*out, k.make("bits_clips", m["tinbits"]), *lugs]
-
-
 # --- the whole ---------------------------------------------------------------------------------------
 
 
@@ -474,9 +388,9 @@ def open_kit(a, arts):
     logic = ic.pop("")
     obs = {
         "base": lower(m, base, plain), "screws_case": case_screws(m, uv), "panel_top": upper(m, top, plain), "keyboard": keyboard(m, uv, rects, keys),
-        "cover": metal_cover(m, uv, rects), "screws_cover": cover_screws(m, uv), "screws_board": pcb.board_screws(m, uv),
-        "mainboard": [pcb.board(m, uv), pcb.small_parts(m, uv, rects), *logic, *pcb.bridge(m, uv, rects, face + [o for o in lugs if o not in low])],
-        "shield": bottom_shield(m, uv, rects, low), "heat_sink": pcb.heat_sink(m, uv, rects), "port_cartridge": pcb.cartridge(m, uv, rects),
+        "cover": box.metal_cover(m, uv, rects), "screws_cover": box.cover_screws(m, uv), "screws_board": pcb.board_screws(m, uv),
+        "mainboard": [pcb.board(m, uv), pcb.solder_side(m, uv), pcb.small_parts(m, uv, rects), *logic],
+        "shield": [*box.bottom_shield(m, uv, rects, low), *box.bridge(m, uv, rects, face + [o for o in lugs if o not in low])], "heat_sink": pcb.heat_sink(m, uv, rects), "port_cartridge": pcb.cartridge(m, uv, rects),
         "connectors": pcb.side_sockets(m, uv, rects, faces), "port_av": pcb.av_socket(m, uv, din), **ic,
     }  # fmt: skip
     heads = [frame_screw_heads(m, uv)]
@@ -499,7 +413,25 @@ def open_kit(a, arts):
         op.hinge(4, pivot, side, 118, (0.55, 1)),
         go(4, (0, -60, 20), (0.6, 1)),
     ]
-    free = [go(6, (-6.15, -4.0, 0), (0, 0.2)), go(6, (0, 0, 130), (0.24, 1)), go(6, (6.15, 4.0, 0), (0.7, 1))]
+    # the sockets out of the right side, a little forward out of the rear openings, then the left side up over the wall
+    low_right, rear_edge = (hx + 186, hy + 110, hz + 14), (hx, hy + 203, hz + 8.8)
+    free = [
+        go(6, (-4.9, 0, 0), (0, 0.07)),
+        go(6, (0, -4.0, 0), (0.07, 0.13)),
+        op.hinge(6, low_right, (0, 1, 0), 5, (0.13, 0.25)),
+        go(6, (-1.25, 0, 0), (0.25, 0.33)),
+        go(6, (0, 0, 130), (0.35, 1)),
+        op.hinge(6, low_right, (0, 1, 0), -5, (0.55, 0.75)),
+        go(6, (6.15, 4.0, 0), (0.75, 1)),
+    ]
+    # its front drops clear of the fingers, then the bridge slides off the expansion connector
+    unhook = [
+        op.hinge(7, rear_edge, side, 6, (0, 0.3)),
+        go(7, (0, 17.5, -2.2), (0.3, 0.55)),
+        go(7, (0, 0, -63.8), (0.55, 0.85)),
+        op.hinge(7, rear_edge, side, -6, (0.6, 0.85)),
+        go(7, (0, -17.5, 0), (0.85, 1)),
+    ]
 
     def up(z, a=0.0, b=1.0):
         return [go(8, (0, 0, z), (a, b))]
@@ -510,12 +442,12 @@ def open_kit(a, arts):
         P("screws_case", "Case screws", obs["screws_case"], [go(1, (0, 0, -52), (0.4, 1))], note="Three in the sloping front, three deep in holes under the rear."),
         P("panel_top", "Upper case", obs["panel_top"], tip, ao=(2048, 1024), note="The square shaft guides a game cartridge down to its connector on the board."),
         P("keyboard", "Keyboard", obs["keyboard"], [*tip, *aside], ao=(2048, 1024), planar=("key",), note="Full-travel keys with a number pad; a clear flat lead joins its board to the main board."),
-        P("screws_keyboard", "Keyboard screws", obs["screws_keyboard"], [*tip, go(4, back, (0, 0.3)), go(4, tuple(q * 1.6 for q in back), (0.3, 0.5))], note="They hold the keyboard to the inside of the upper case."),
+        P("screws_keyboard", "Keyboard screws", obs["screws_keyboard"], [*tip, go(4, back, (0, 0.15)), go(4, tuple(q * 1.6 for q in back), (0.15, 0.4)), go(4, tuple(q * -2.0 for q in back), (0.9, 1))], note="They hold the keyboard to the inside of the upper case."),
         P("cover", "Metal cover", obs["cover"], [go(3, (0, 0, 90), (0.1, 0.5)), go(3, (-412, 0, 0), (0.42, 0.86)), go(3, (0, 0, -150), (0.72, 1))], ao=(1024, 512), note="Tinplate over the whole board keeps radio interference in."),
         P("screws_cover", "Cover screws", obs["screws_cover"], [go(3, (0, 0, 30), (0, 0.12)), go(3, (0, 0, 90), (0.1, 0.5)), go(3, (-412, 0, 0), (0.42, 0.86)), go(3, (0, 0, -150), (0.72, 1))], note="They are sealed with red lacquer."),
         P(M, "Main board", obs[M], free, ao=(2048, 1024), note="The white print says 318-01, the number of the smaller sister model; the copper says 328-01."),
         P("screws_board", "Board screws", obs["screws_board"], [go(5, (0, 0, 34))], M),
-        P("shield", "Bottom shield", obs["shield"], [*free, go(7, (0, 0, -66))], ao=(1024, 512), note="Spring clips along its front edge hold it to the board."),
+        P("shield", "Bottom shield", obs["shield"], [*free, *unhook], ao=(1024, 512), note="Yellow on the side of the solder joints. Springy fingers along two edges meet the metal cover; the bridge at the rear covers the expansion connector."),
         P("ic_cpu", "Z80A processor", obs["ic_cpu"], up(34, 0, 0.8), M, note="It runs at 3.58 MHz."),
         P("ic_vdp", "Video chip with its heat sink", obs["ic_vdp"], up(34, 0.05, 0.85), M, note="A Texas Instruments chip of the TMS9918 family under an aluminium bar; it makes the picture and has 16 KB of memory of its own."),
         P("ic_sound", "AY-3-8910 sound chip", obs["ic_sound"], up(34, 0.1, 0.9), M, note="Three voices and a noise generator."),

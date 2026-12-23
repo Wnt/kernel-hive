@@ -1,6 +1,6 @@
 """Fujitsu FM TOWNS Model 2F taken apart. The closed model gives the case, the front and the rear connectors; this file adds the inside:
 steel frame, plastic cage, main and second board, midplane, riser card, power supply, fan, two diskette drives, CD unit, front board,
-loudspeaker and battery. Order of the steps: video of a 2F being taken apart. Sources, estimates: fmtowns.sources.md, "Inside".
+loudspeaker and battery. Order of the steps: a 2F and a 20F being taken apart. Sources, estimates: fmtowns.sources.md, "Inside".
 """
 
 import geo
@@ -12,8 +12,8 @@ from machines import fmtowns_open_frame as frm
 from machines import fmtowns_open_units as unit
 
 STEPS = ["Push the two latches down and take off the side cover", "Lift out the small hatch and undo the screw", "Pull off the upper front and lift off the top cover", "Slide out the two diskette drives",
-         "Pull off the front with the CD drive, take out the loudspeaker and the battery", "Take off the rear cover and the other side cover", "Pull out the fan and the power supply", "Take off the steel frame",
-         "Pull out the two main boards", "Take the units apart"]  # fmt: skip
+         "Pull off the front with the CD drive, take out the loudspeaker and the battery", "Take off the rear cover and the other side cover", "Undo the strip that holds the slot card and pull out the fan",
+         "Pull the main boards, the slot card and the power supply out at the rear", "Take off the steel frame", "Take the units apart"]  # fmt: skip
 AT = (189.0, -70.0, 2.8)
 FAKE = (
     "slotback",
@@ -103,6 +103,9 @@ def open_kit(a, arts):
 
             c[pid].remove(o)
             bpy.data.objects.remove(o)
+    grip = ("handle", "rivet", "d_e_PUSH", "d_e_chev")  # the handle sits on the inner cage, not on the cover
+    was["grip"] = [o for o in c["panel_top"] if o.name.startswith(grip)]
+    c["panel_top"] = [o for o in c["panel_top"] if o not in was["grip"]]
     parts, mv = [], op.move
     shades = {n: arts["swatch"][n] for n in arts["swatch"]}
 
@@ -121,11 +124,11 @@ def open_kit(a, arts):
         "Bottom and inner cage",
         frm.cage(m, arts),
         [],
-        "The dark plastic cage guides the expansion cards and carries the loudspeaker.",
-        was["base"],
+        "The handle belongs to it and reaches through the top cover.",
+        [*was["base"], *was["grip"]],
         ao=big,
     )
-    add("panel_side_left", "Left side cover", [], [mv(1, (-230, 0, 0), (0, 0.4)), mv(1, (-120, 160, 0), (0.4, 1)), turn(1, -72, 203, 90, (0.5, 1)), mv(8, (-78, -163, 400), (0, 0.35))],
+    add("panel_side_left", "Left side cover", [], [mv(1, (-230, 0, 0), (0, 0.4)), mv(1, (-120, 160, 0), (0.4, 1)), turn(1, -72, 203, 90, (0.5, 1)), mv(8, (-78, -163, 400), (0, 0.25))],
         "Two sliding latches hold it; no tool is needed.", c["panel_side_left"], ao=big)  # fmt: skip
     k = unit.kit(arts)
     k.at(0, 40.5, 311).tube([(2.0, -11), (2.0, 0), (3.6, 0), (3.6, 1.6), (2.4, 2.4)], "pin", "z", 14)
@@ -149,10 +152,10 @@ def open_kit(a, arts):
     )
     add(
         "panel_top",
-        "Top cover with handle",
+        "Top cover",
         [],
-        [mv(3, (0, 0, 52), (0.45, 1))],
-        "The handle pops up when its front end is pushed.",
+        [mv(3, (0, 0, 68), (0.45, 1))],
+        "",
         c["panel_top"],
         ao=big,
     )
@@ -171,29 +174,6 @@ def open_kit(a, arts):
             was[f"drive{i}"],
             ao=half,
         )
-    add(
-        "cable_floppy",
-        "Diskette cable",
-        unit.floppy_cable(m, arts),
-        [
-            mv(4, (0, -290, 0), (0, 0.45)),
-            mv(4, (0, 14, 0), (0.45, 0.55)),
-            mv(4, (-170, 0, 0), (0.55, 0.8)),
-            mv(4, (0, 0, -242), (0.8, 1)),
-        ],
-        "One flat cable serves both drives.",
-    )
-    add(
-        "bracket_drives",
-        "Plate over the drives",
-        unit.drive_plate(m, arts),
-        [
-            mv(4, (0, -290, 0), (0, 0.45)),
-            mv(4, (0, 0, 60), (0.45, 0.55)),
-            mv(4, (-300, 0, 0), (0.6, 0.8)),
-            mv(4, (0, 40, -342), (0.8, 1)),
-        ],
-    )
     front = [mv(5, (0, -240, 0), (0, 0.35)), mv(5, (406, 0, 0), (0.35, 0.65)), mv(5, (0, 190, 0), (0.65, 0.9))]
     add(
         "panel_front_lower",
@@ -237,7 +217,12 @@ def open_kit(a, arts):
         "battery",
         "Backup battery",
         unit.battery(m, arts),
-        [mv(5, (0, 0, 30), (0.35, 0.42)), mv(5, (0, -392, 0), (0.42, 0.7)), mv(5, (-245, 0, -187), (0.7, 1))],
+        [
+            mv(5, (-33, 0, 0), (0.33, 0.42)),
+            mv(5, (0, -375, 0), (0.43, 0.7)),
+            mv(5, (-229, 0, -138.5), (0.7, 1)),
+            turn(5, -8, 125, 90, (0.75, 1)),
+        ],
         "It keeps the clock and the settings while the computer is off.",
     )
     add(
@@ -277,11 +262,23 @@ def open_kit(a, arts):
         "80 millimetres, in a plastic holder that clips in behind the grille.",
         ao=half,
     )
+    add(
+        "strip_slots",
+        "Strip of the slot card",
+        unit.clamp(m, arts),
+        [
+            mv(7, (40, 0, 0), (0, 0.2)),
+            mv(7, (170, 0, 0), (0.2, 0.4)),
+            mv(7, (0, -480, -217), (0.4, 0.9)),
+            op.hinge(7, (AT[0] + 66, 0, AT[2] + 219), (0, 1, 0), 90, (0.6, 0.9)),
+        ],
+        "While it is screwed on, the main boards cannot come out.",
+    )
     psu = [
-        mv(7, (0, 262, 0), (0.2, 0.55)),
-        mv(7, (194, 0, 0), (0.55, 0.75)),
-        turn(7, 24, 280, 90, (0.7, 0.85)),
-        mv(7, (0, -480, 0), (0.8, 1)),
+        mv(8, (0, 262, 0), (0.1, 0.4)),
+        mv(8, (194, 0, 0), (0.45, 0.65)),
+        turn(8, 24, 280, 90, (0.6, 0.8)),
+        mv(8, (0, -480, 0), (0.78, 1)),
     ]
     add(
         "psu",
@@ -300,13 +297,13 @@ def open_kit(a, arts):
         parent="psu",
         ao=half,
     )
-    add("frame", "Steel frame", frm.steel(m, arts), [mv(8, (-216, 0, 0), (0, 0.35)), mv(8, (0, 0, 420), (0.35, 0.65)), mv(8, (168, 0, 0), (0.65, 0.85)), turn(8, -67, 205, 90, (0.8, 1))],
+    add("frame", "Steel frame", frm.steel(m, arts), [mv(9, (-130, 0, 0), (0, 0.3)), mv(9, (0, 0, 420), (0.3, 0.65)), mv(9, (82, 0, 0), (0.65, 0.85)), turn(9, -67, 205, 90, (0.8, 1))],
         "It carries the drives and shields the boards.", ao=big)  # fmt: skip
     board = [
-        mv(9, (0, 32, 0), (0, 0.15)),
-        mv(9, (-245, 0, 0), (0.15, 0.6)),
-        turn(9, -40, 283, 90, (0.6, 0.85)),
-        mv(9, (0, -255, 0), (0.8, 1)),
+        mv(8, (0, 262, 0), (0.1, 0.4)),
+        mv(8, (-275, 0, 0), (0.45, 0.7)),
+        turn(8, -40, 283, 90, (0.62, 0.82)),
+        mv(8, (0, -485, 0), (0.8, 1)),
     ]
     add(
         "mainboard",
@@ -325,7 +322,7 @@ def open_kit(a, arts):
         "32-bit processor at 16 MHz, in a socket.",
         parent="mainboard",
     )
-    add("board_second", "Second board", [brd.second_board(m, arts)], [mv(10, (70, 0, 0), (0, 0.25)), mv(10, (0, 296, 0), (0.25, 0.7)), turn(10, -30, 283, 180, (0.7, 0.95)), mv(10, (-70, 0, 0), (0.8, 1))],
+    add("board_second", "Second board", [brd.second_board(m, arts)], [mv(10, (70, 0, 0), (0.25, 0.4)), mv(10, (0, 296, 0), (0.4, 0.75)), turn(10, -30, 283, 180, (0.75, 0.95)), mv(10, (-70, 0, 0), (0.82, 1))],
         "It sits back to back with the main board and holds the screen and sound sockets.", parent="mainboard", ao=half)  # fmt: skip
     add(
         "midplane",
@@ -340,11 +337,12 @@ def open_kit(a, arts):
         "Card for the expansion slots",
         [brd.riser(m, arts)],
         [
-            mv(10, (0, 232, 0), (0, 0.3)),
-            mv(10, (-144, 0, 0), (0.3, 0.5)),
-            turn(10, 25, 187, 180, (0.45, 0.6)),
-            mv(10, (0, -480, 0), (0.6, 1)),
+            mv(10, (110, 0, 0), (0, 0.15)),
+            mv(10, (0, -100, 0), (0.15, 0.35)),
+            turn(10, 25, 187, 90, (0.35, 0.5)),
+            mv(10, (-296, 0, 0), (0.5, 0.9)),
         ],
         "Its two white sockets take expansion cards.",
+        parent="mainboard",
     )
     return {"parts": parts, "steps": STEPS, "replaces": ["system"], "at": (0, 0, 0)}
