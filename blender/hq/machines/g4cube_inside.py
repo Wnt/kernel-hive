@@ -50,6 +50,7 @@ MID = (0, 0, 124)  # middle of the closed Cube
 OVER = [(1, (0, 0, 60), (0, 0.4)), hinge(2, MID, (1, 0, 0), 180, (0, 0.6)), (2, (0, 0, -60), (0.6, 0.75))]
 
 # id: name, note, motions, side of its AO map, parent
+RESTS = {"handle": ("chassis",)}  # soft or sliding parts that stay in their holder
 INFO = {
     "monitor": ("Studio Display", "15 inches, 1024 by 768 dots. One cord carries picture, power and USB.", [], 1024, None),
     "screen": ("Screen", "", [], None, "monitor"),
@@ -58,9 +59,9 @@ INFO = {
     "caps": ("Keys", "", [], 2048, "keyboard"),
     "mouse": ("Apple Pro Mouse", "The first optical mouse of Apple. The whole shell is the button.", [], 512, None),
     "cable_desk": ("Cords of the display", "", [], None, None),
-    "cable_cube": ("Display and power cords", "", [(1, (0, 50, 0), (0.45, 0.9))], None, None),
-    "sleeve": ("Sleeve", "Clear acrylic, cast in one piece, with a sheet steel box glued into it. The touch switch lies under its top.", [*OVER, (3, (0, 0, 165), (0.5, 0.65)), (3, (330, 0, 0), (0.65, 0.85)), (3, (0, 0, -165), (0.85, 1))], 1024, None),
-    "chassis": ("Core", "Two steel columns carry everything. Air rises through the middle on its own: there is no fan.", [*OVER, (3, (0, 0, 270), (0, 0.35)), (3, (0, -230, 0), (0.35, 0.5)), hinge(4, MID, (1, 0, 0), -180, (0.15, 0.45)), (4, (0, 230, 0), (0.45, 0.6)), hinge(4, MID, (0, 0, 1), 180, (0.6, 0.8)), (4, (0, 0, -326), (0.8, 1))], 2048, None),
+    "cable_cube": ("Display and power cords", "", [hinge(1, (-325, 7, 0), (0, 0, 1), 9, (0.45, 0.9)), (1, (10, 0, 0), (0.45, 0.9))], None, None),
+    "sleeve": ("Sleeve", "Clear acrylic, cast in one piece, with a sheet steel box glued into it. The touch switch lies under its top.", [*OVER, (3, (0, 0, 165), (0.5, 0.65)), (3, (330, 0, 0), (0.65, 0.85)), (3, (0, 0, -161.5), (0.85, 1))], 1024, None),
+    "chassis": ("Core", "Two steel columns carry everything. Air rises through the middle on its own: there is no fan.", [*OVER, (3, (0, 0, 270), (0, 0.35)), (3, (0, -230, 0), (0.35, 0.5)), hinge(4, MID, (1, 0, 0), -180, (0.15, 0.45)), (4, (0, 230, 0), (0.45, 0.6)), hinge(4, MID, (0, 0, 1), 180, (0.6, 0.8)), (4, (0, 0, -323), (0.8, 1))], 2048, None),
     "handle": ("Latch and handle", "A push lets it spring out; it carries the whole core.", [(2, (0, 0, -88), (0.8, 1)), (4, (0, 0, 88), (0, 0.15))], 512, "chassis"),
     "graphics_card": ("Graphics card and riser", "ATI Rage 128 Pro with 16 megabytes. The green clip keeps the card in the riser.", [(5, (0, 150, 0), (0, 0.6)), (5, (0, 0, 30), (0.3, 0.5)), (5, (-190, 0, 0), (0.6, 1))], 1024, "chassis"),
     "modem": ("Modem", "56 kilobits per second.", [(6, (0, 185, 0), (0, 0.5)), (6, (30, 0, 25), (0.2, 0.4))], 512, "chassis"),
@@ -127,7 +128,7 @@ def open_kit(a, arts):
     out |= {g: old[g] for g in ("monitor", "screen", "keyboard", "caps", "mouse", "audio")}
     made = []
     for name, (label, note, moves, size, parent) in INFO.items():
-        part = Part(name, label, out.pop(name), [shifted(q, at) for q in moves], parent, note=note)
+        part = Part(name, label, out.pop(name), [shifted(q, at) for q in moves], parent, note=note, rests=RESTS.get(name, ()))
         part.ao = (size, size) if size else None
         if name == "caps":
             part.ao, part.planar = (2048, 1024), ("prokey",)
