@@ -79,3 +79,34 @@ point positions. Mean error 4, 5 and 5 pixels in pictures 2000 pixels wide. The 
 | Places on the desk | tower on the left, so that the side that opens is free; U1 has it on the right | layout | decision |
 | Loudspeakers, mains cords, CD writer of the photos | left out | | decision |
 | Colours | warm light grey, white and grey keys | U1 in daylight | SCALED by eye |
+
+## Inside
+
+Code: `xpst_open.py` (parts, steps), `xpst_metal.py` (case, supply, cooling, drives), `xpst_plastic.py` (card guide, beam, cables), `xpst_boards.py`, `xpst_layout.py` (places), `xpst_inart.py` (print).
+Short names as above, and R4 = `CX70MWpo7jw` (an XPS R400 with nearly the same system board), K7 = `k7DFOExcAQs` (fan and heat sink), MAN = the drawings of Dell's owner's manual.
+The set-up is U1's. Where U1 does not show a part, U5 or U2 is used; the T700r (U4) only for the case and the label of the supply. The maker of the graphics chip is not proven, so no name stands on it.
+The board looks like an Intel SE440BX board made for Dell. No frame shows its name, so the model does not carry one.
+
+| Item | Modelled | Unit it comes from | Status |
+|---|---|---|---|
+| Order of the steps | cover, beam, bezel, cables, supply, cards, duct, drives, guide, board, processor | MAN; U1 without its bezel | drawn in the manual; sideways paths simplified |
+| Fixed side, floor | zinc sheet with beads, square holes, a field of round holes, pale cable clips | U1, U5, empty case of U3 | larger holes SCALED about 4 mm, small ones ESTIMATE |
+| Front of the frame behind the bezel | plain sheet with an opening for the button board | none, request sent | ESTIMATE |
+| Support beam | row of holes, long dimple, warning pressed upside down | U5 square-on | SCALED 2 mm |
+| Drive cage | side with slots, latches, "ALIGN", "HDD", "FDD"; one drive on top, two bays empty | U1, U5 | near side SCALED 2 mm; far side ESTIMATE |
+| Power supply | 150 x 139 x 86 mm; twelve slots, checker's stamp without its date | U1 | side SCALED; front end ESTIMATE; label's place and layout after U4 |
+| Air duct | black hood with cut corners | U1, U5; loose in U3 | outline SCALED 3 mm; inside ESTIMATE |
+| Fan | 92 mm, wire guard, label at the rear | K7, U1, U3 | SCALED; housing towards the rear panel shortened, ESTIMATE |
+| System board | 304.8 x 196.9 mm; Slot 1, 3 DIMM, AGP, 5 PCI, 1 ISA, Intel 440BX and PIIX4E, SMSC controller, sound on the board | R4 and U5 square-on, U4 close up; scaled by the seven ATX screw holes | places of large parts SCALED about 1.5 mm; heights and small parts ESTIMATE |
+| Slot under the board's last PCI slot | ISA, which the R400 also has | U5 | SEEN |
+| Solder side of the board | pins of the parts in place, tracks invented | none, request sent | ESTIMATE |
+| Processor | SECC2 cartridge, folded fins in three groups, two black clips | K7, U5; words of the edge label U4 and Intel's form | SCALED 2 mm |
+| Processor bracket | two uprights with two brass nuts each | U3, U5, R4 | SCALED 3 mm |
+| Memory | two modules in three sockets | U5; U1 shows the sockets only in part | places SCALED, print invented |
+| Graphics card | AGP, bare upper side with a sticker | U1; component side after the green card of U3 with its black heat sink | upper side SCALED; component side ESTIMATE |
+| Modem card | black line module with its label, bar code sticker without number, green plug | U1 | upper side SCALED 3 mm; other side ESTIMATE, request sent |
+| DVD-ROM drive | cream rear plate, plugs in the order sound, ribbon, power | rear U1 (its replacement drive), front the closed model's; labels in own words | rear SCALED by eye; underside ESTIMATE |
+| Diskette drive, empty bracket | in place | U1, U5 | near sides SCALED 2 mm; undersides ESTIMATE |
+| Hard drive | 3.5-inch drive on edge behind the front, its circuit board to the front | place U1, U5 and MAN; 13.6 GB from U1's screen (13 029 MB) | size by the standard; circuit board and label ESTIMATE |
+| Card guide | cream moulding: seat of the diskette drive, pocket of the disk, pointed windows between the slots, button board with its ribbon | U1, U5, U3, MAN | near side SCALED 3 mm; far side and front ESTIMATE |
+| Cables | "CD2", "HD1" and diskette ribbons, brown sound lead with black ends, two board plugs | U1 | courses simplified, fewer wires than in the machine |

@@ -51,8 +51,8 @@ def processor_fans(m, arts):
     p, g = m["pale"], m["fan"]
     out = []
     spots = ((154, 22), (244, 22))
-    out.append(frame(p, -121, -118, 109, 289, -50, 86, [(y, z, 43) for y, z in spots]))
-    out.append(frame(g, -86, -82.6, 109, 289, -50, 86, [(y, z, 43) for y, z in spots]))
+    out.append(frame(p, -121, -118, 109, 289, -44.6, 86, [(y, z, 43) for y, z in spots]))
+    out.append(frame(g, -86, -82.6, 109, 289, -44.6, 86, [(y, z, 43) for y, z in spots]))
     for y, z in spots:  # the round housings between the two flanges
         ring = geo.cylinder("fan", 44.6, -118, -86, "x", None, (y, z), 40)
         out.append(geo.cut(ring, [geo.cylinder("s", 43, -122, -80, "x", None, (y, z), 40)], p) or ring)
@@ -65,11 +65,14 @@ def processor_fans(m, arts):
             k.box(42, 3, 3, "fanblue", 21, 0, 14)
     k.at()
     for y in (110, 197.4, 199.4, 286.6):
-        box(out, p, -119, -84, y, y + 1.8, -50, 86)
+        box(out, p, -119, -84, y, y + 1.8, -44.6, 86)
     for y in (116, 192, 206, 282):  # rubber pins that hold the fans
         k.wire([(-96, y, 80), (-92, y + 0.6, 87), (-80, y + 1, 88)], 1.1, "black", 6)
-    # shelf at the foot and handle
-    out.append(slab("fan", -83, -48, 109, 111, 0.8, 20, 86, g, 2))
+    # duct towards the processors: face plate, wall in front of the board, floor and shelf
+    out.append(frame(g, -82, -79.4, 109, 289, -44.6, 86, [(y, z, 44) for y, z in spots]))
+    out.append(slab("duct", -79.4, -15.4, 130, 289, 6, -44.6, -43, g, 4))
+    out.append(slab("duct", -79.4, -45, 109, 111, 0.8, -43, 86, g, 2))
+    out.append(geo.prism("duct", [(-79.4, -43), (-16, -43), (-42, 77), (-79.4, 77)], "y", 198.4, 200.4, g))
     out.append(slab("handle", -44, -14.6, 165, 233.6, 6, 79, 86, g, 5))
     arm = [(-84, 194), (-84, 204), (-40, 201), (-40, 196)]
     out.append(geo.prism("handle", arm, "z", 77, 83, g))

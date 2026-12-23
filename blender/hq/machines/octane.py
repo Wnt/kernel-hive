@@ -21,6 +21,9 @@ import pipeline as pl
 from machines import merge, octane_art, octane_front, octane_input, octane_rear, paint, place
 from machines import octane_case as case
 from machines import octane_shape as shape
+from machines.octane_inside import open_art, open_kit
+
+__all__ = ["art", "build", "open_art", "open_kit"]
 
 AT = (250.0, 168.3, 0.0)
 MON_AT = (-155.0, 35.0, 0.0)  # the monitor's foot, as in octane.json; its 13W3 socket is at (32, 263.4, 197) from there

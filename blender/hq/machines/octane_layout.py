@@ -3,7 +3,8 @@
 SYSTEM MODULE (IP30) and GRAPHICS (SE)  read off straight photos of both on a table (archive.irixnet.org), flattened; scale
         from the 28 mm bodies of 208-pin chips. Good to about 1 mm on the boards, 3 mm for what stands on them.
         `octane_points.json` holds the solder points and small parts found in the same pictures: positions, no picture.
-FRONTPLANE, DRIVE BAY  from photos at an angle (kromin, vcnet): ESTIMATED to 5 mm.
+FRONTPLANE  sockets where the modules' connectors come; the board itself ESTIMATED to 5 mm from photos at an angle.
+FRONT SHEET, DRIVE BAY, POWER SUPPLY  (`octane_units`) from straight film frames, 2 to 3 mm.
 
 Boards lie as in the photos: x to the right, y from the edge that plugs into the frontplane towards the rear plate.
 The modules are built lying down too: x along the rear plate, y 0 at the plate and positive towards the front of the
@@ -12,10 +13,10 @@ machine, z up from the bare side. `octane_inside` stands them up in the case.
 
 from indy_layout import Board
 
-PLATE = (320.0, 68.0)  # rear plate of the system module
-IP30 = Board((310, 206), (5.0, 210.0, 11.0))
+PLATE = (327.4, 64.8)  # rear plate of the system module, as in the closed machine
+IP30 = Board((310, 206), (8.7, 210.0, 11.0))
 GFX = Board((149, 212), (0.0, 214.0, 7.0))
-HALF = 158.0  # one XIO slot along the rear plate
+HALF = 163.4  # one XIO slot along the rear plate
 
 _ISP = ("QLogic", "ISP1040B 2405101", "MITL62/K9831D", "USPAT#5,276,807")
 
@@ -47,6 +48,11 @@ DALLAS = (259.5, 187.5, 33.4, 18, 9.4)
 PROM = (59.5, 74, 18, 42, 7)  # socket, half under the processor's heat sink
 EDGE = [(35.5, 9.8), (114.8, 9.8), (188, 9.8), (266.4, 9)]  # cream sockets on the front edge, 23 x 15 mm
 CAMS = [(75, 14), (228, 13)]  # carriers of the compression connectors with their cams, 36 x 22 mm
+# sockets behind the rear plate: middle, width, depth, height, foot, colour; the last places come from the closed machine
+REAR = [
+    (304, 31, 12, 32, 0, "tin"), (275.2, 15, 13, 31, 0, "tin"), (245.6, 46, 10, 14, 0, "header"), (165, 62, 9, 14, 0, "header"), (111.1, 28, 11, 13, 0, "header"),
+    (83, 15, 11, 27, 0, "header"), (58.2, 30, 11, 27, 0, "header"), (37, 11, 13, 12, 0, "header"), (24.6, 11, 13, 12, 0, "header"), (12, 11, 13, 12, 0, "header"),
+]  # fmt: skip
 POWER = (117, 25.5, 11, 14)
 POSTS = [(12, 37), (117, 37)]
 REGS = [(180, 45), (195.5, 48)]
@@ -81,4 +87,3 @@ GFX_CAM = (76, 13)
 
 # frontplane, seen from the rear: x from the side of the graphics, y down
 FRONT = Board((244, 306), (0, 0, 0))
-BAY = (106, 0, 118, 146)  # the drive cage goes through it

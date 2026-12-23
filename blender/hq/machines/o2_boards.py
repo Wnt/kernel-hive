@@ -18,6 +18,7 @@ FLOOR = 47.0  # of the card tray
 
 def materials(a, m):
     m["ink"] = m["print"] = pl.material("ink", "#ffffff", 0.5, tex=f"{a}/o2_inside.png", shine=f"{a}/o2_shine.png")
+    m["floor"] = pl.material("floor", "#7d8382", 0.88, grain=a, normal=0.05)  # zinc lying flat deep in the case: no sky to mirror
     m["zinc"] = pl.material("zinc", "#c9cdcb", 0.34, 0.65, grain=a, normal=0.05, speck=f"{a}/galv.png")
     m["steel"] = pl.material(
         "steel", "#a3b6bc", 0.5, 0.35, grain=a, normal=0.12

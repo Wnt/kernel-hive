@@ -1,15 +1,18 @@
 """SGI Octane, openable: what comes off, in which order, and what each part is.
 
-The order follows the photos of a machine taken apart: modules and power supply out of the rear, disks out of the front,
-then the frontplane, which carries the drive bay, tips out of the front.
+The order follows the owner's guide and films of a machine taken apart: modules and power supply out of the rear, bezel and
+cover, disks out of the front, then the frontplane, which carries the drive bay.
 """
 
-import geo
-from machines import octane_boards as bd, octane_layout as lay, octane_units as un
+import json
 
-REAR = 331.0  # y of the rear plates
-SYSTEM = (136.6, REAR, 334.0)  # outer face of the module, rear plate, upper end
-XIO = (-88.6, REAR, 14.0)  # middle of the carrier, rear plate, lower end
+import geo
+from machines import octane_boards as bd, octane_inside_art, octane_layout as lay, octane_units as un, place as put
+from openable import Part, closed, hinge, move
+
+REAR = 331.0  # y of the rear plates: the insides are laid out from the front, the closed machine from its rear
+SYSTEM = (128.2, REAR, 360.6)  # outer face of the module, rear plate, upper end
+XIO = (-103.2, REAR, 33.0)  # middle of the carrier, rear plate, lower end
 
 
 def stand_system(obs):
@@ -35,7 +38,7 @@ def units(m, arts):
         "memory": stand_system([o for i in lay.FILLED for o in bd.memory(m, arts, i)]),
         "xio_carrier": stand_xio(bd.xio(m, arts)),
         "xio_lever": stand_xio(bd.lever(m, arts)),
-        "graphics": stand_xio(bd.graphics(m, arts), lay.HALF + 6),
+        "graphics": stand_xio(bd.graphics(m, arts), lay.HALF + 8.6),
         "power_supply": un.supply(m, arts),
         "disk_1": un.sled(m, arts, 0),
         "disk_2": un.sled(m, arts, 1),
@@ -46,13 +49,15 @@ def units(m, arts):
 
 
 STEPS = (
-    "Fold the two levers out and pull the system module from the rear",
+    "Unplug the cords, open the two latches and pull the system module from the rear",
     "Unhook the strap over the memory",
     "Pull the memory modules",
     "Undo the four corner screws and lift the processor module",
-    "Slide the bar out and pull the XIO carrier from the rear",
+    "Slide the bar out and pull the XIO module from the rear",
     "Take the graphics board off the carrier",
-    "Pull the power supply out by its handle",
+    "Undo two thumbscrews and pull the power supply out, then the blank panel over it",
+    "Open the door, press the two release buttons and lift the bezel off",
+    "Lift off the cover",
     "Slide the disks out of the front",
     "Undo the screws of the front sheet and take the frontplane out with the drive bay",
     "Take the fan off the end of the drive bay",
@@ -66,18 +71,125 @@ def _s(z):
 
 # id: name, note, motions (step, by, span), side of its AO map, parent
 INFO = {
-    "system_module": ("System module", "Everything but the graphics sits on this one tray. It plugs straight into the frontplane.", [(1, (0, 330, 0), (0, 0.65)), (1, (210, 0, 0), (0.65, 1))], 1024, None),
+    "keyboard": ("Keyboard", "", [], 1024, None),
+    "mouse": ("Mouse", "", [], 512, None),
+    "cable_rear": ("Cords", "", [(1, (0, 60, 0), (0, 0.12)), (1, (0, 0, 440), (0.12, 0.24)), (1, (0, 780, 0), (0.24, 0.38)), (1, (0, 0, -440), (0.38, 0.48))], None, None),
+    "system_module": ("System module", "Everything but the graphics sits on this one tray. It plugs straight into the frontplane.", [(1, (0, 330, 0), (0.5, 0.82)), (1, (210, 0, 0), (0.82, 1))], 2048, None),
     "main_board": ("Main board", "IP30. No bus joins the parts: HEART and BRIDGE each have their own line to the crossbar on the frontplane.", [], 2048, "system_module"),
     "memory_strap": ("Strap", "", [(2, _s(90), (0, 1))], 512, "main_board"),
     "memory": ("Memory modules", "", [(3, _s(60), (0, 1))], 1024, "main_board"),
     "processor": ("Processor module", "A MIPS R10000 with its cache, under the sink.", [(4, _s(12), (0, 0.15)), (4, (0, -16, 0), (0.15, 0.35)), (4, _s(98), (0.35, 1))], 1024, "main_board"),
-    "xio_carrier": ("XIO carrier", "Four slots, A to D, two on each side of one sheet.", [(5, (0, 330, 0), (0, 0.65)), (5, (-210, 0, 0), (0.65, 1))], 1024, None),
-    "xio_lever": ("Bar of the carrier", "", [(5, (0, 34, 0), (0, 0.2))], 512, "xio_carrier"),
-    "graphics": ("Graphics board", "In slot A.", [(6, (9, 0, 0), (0, 0.12)), (6, (0, -18, 0), (0.12, 0.35)), (6, (81, 0, 0), (0.35, 1))], 1024, "xio_carrier"),
-    "power_supply": ("Power supply", "", [(7, (0, 480, 0), (0, 1))], 1024, None),
-    "disk_1": ("Disk, SCSI ID 1", "", [(8, (0, -300, 0), (0, 0.6)), (8, (-250, 0, 0), (0.6, 1))], 1024, None),
-    "disk_2": ("Disk, SCSI ID 2", "", [(8, (0, -300, 0), (0, 0.6)), (8, (-250, 0, 0), (0.6, 1))], 1024, None),
-    "frontplane": ("Frontplane", "The crossbar chip on this board switches the lines from every module.", [(9, (0, -300, 0), (0, 0.7)), (9, (260, 0, 0), (0.7, 1))], 2048, None),
-    "bay_fan": ("Fan", "", [(10, (0, 90, 0), (0, 1))], 1024, "frontplane"),
+    "xio_carrier": ("XIO module", "Four slots, A to D, two on each side of one sheet.", [(5, (0, 330, 0), (0, 0.65)), (5, (-210, 0, 0), (0.65, 1))], 1024, None),
+    "xio_lever": ("Bar of the module", "", [(5, (0, 34, 0), (0, 0.2))], 512, "xio_carrier"),
+    "graphics": ("Graphics board", "In slot A. Its picture goes straight to the monitor, not through the main board.", [(6, (0, -18, 0), (0, 0.35)), (6, (94, 0, 0), (0.35, 1))], 1024, "xio_carrier"),
+    "power_supply": ("Power supply", "", [(7, (0, 340, 0), (0, 0.7))], 1024, None),
+    "pci_blank": ("Blank panel", "A cage for three PCI cards goes in here.", [(7, (0, 150, 0), (0.7, 1))], None, None),
+    "bezel": ("Bezel", "", [(8, (0, -110, 0), (0.4, 0.6)), (8, (0, 0, 430), (0.6, 1))], 2048, None),
+    "cover": ("Cover", "Top and both sides are one moulding.", [(9, (0, 0, 410), (0, 1))], 1024, None),
+    "disk_1": ("Disk, SCSI ID 1", "", [(10, (0, -300, 0), (0, 0.6)), (10, (-250, 0, 0), (0.6, 1))], 1024, None),
+    "disk_2": ("Disk, SCSI ID 2", "", [(10, (0, -300, 0), (0, 0.6)), (10, (-250, 0, 0), (0.6, 1))], 1024, None),
+    "frontplane": ("Frontplane", "The crossbar chip on this board switches the lines from every module.", [(11, (0, -300, 0), (0, 0.7)), (11, (300, 0, 0), (0.7, 1))], 2048, None),
+    "bay_fan": ("Fan", "", [(12, (0, 90, 0), (0, 1))], 1024, "frontplane"),
     "chassis": ("Steel case", "", [], 2048, None),
 }  # fmt: skip
+SPARE = (
+    "bezel_lock_pocket",
+    "latch_rod",
+    "chassis_side",
+    "chassis_top",
+    "chassis_front",
+    "chassis_floor",
+    "fan_hub",
+    "fan_blade",
+)
+FOOT = (-90.0, 77.0, 6.0, 36.4)  # the supply's own strip in the rear frame, with the mains inlet: x, x, z, z
+
+
+def open_art(a):
+    return octane_inside_art.artwork(a)
+
+
+def split_strip(body):
+    """The strip under the fan belongs to the supply (straight film frame): cut it out of the frame's casting."""
+    strip = []
+    x0, x1, z0, z1 = FOOT
+    for o in [o for o in body if o.name.split(".")[0] == "frame"]:
+        part = o.copy()
+        part.data = o.data.copy()
+        part.name = "psu_strip"
+        o.users_collection[0].objects.link(part)
+        geo.cut(o, [geo.box("s", (x1 - x0, 60, z1 - z0 + 1.4), ((x0 + x1) / 2, 0, z0), None, 0)], o.data.materials[0])
+        for size, at in (
+            ((200, 60, 420), (x0 - 100 + 0.2, 0, 0)),
+            ((200, 60, 420), (x1 + 100 - 0.2, 0, 0)),
+            ((300, 60, 420), (0, 0, z1 + 0.2)),
+            ((300, 60, 20), (0, 0, z0 - 19.8)),
+        ):
+            geo.cut(part, [geo.box("s", size, at, None, 0)], o.data.materials[0])
+        strip.append(part)
+    return strip
+
+
+def open_kit(a, arts):
+    import bpy
+
+    from machines import octane as desk
+
+    kit = desk.build(a, arts)
+    for o in kit["groups"]["cables"]:
+        o.name = o.name.replace("fill_", "", 1)
+    groups = tuple(kit["groups"])
+    old = closed(kit, *groups)
+    at = desk.AT
+    ink = arts["inside"]
+    m = bd.materials(a, {})
+    put([o for g, obs in old.items() if g == "octane" or g.startswith("panel_") for o in obs], tuple(-c for c in at))
+    for g, obs in old.items():
+        spare = [o for o in obs if o.name.split(".")[0] in SPARE and g != "panel_supply"]
+        old[g] = [o for o in obs if o not in spare]
+        for o in spare:
+            bpy.data.objects.remove(o)
+    out = units(m, ink)
+    put([o for obs in out.values() for o in obs], (0, -REAR, 0))
+    bar = [
+        o
+        for o in old["panel_xio"]
+        if o.name.startswith(("latch", "xio_rod", "xio_strap"))
+        or (o.name.startswith("d_cross") and not 30 < o.location.z < 360)
+    ]
+    out["xio_lever"] += bar
+    out["xio_carrier"] += [o for o in old["panel_xio"] if o not in bar]
+    out["system_module"] += [*old["panel_system"], geo.box("latch_stub", (8, 8, 17), (125, 5, 356), m["zinc"], 0, 1)]
+    out["power_supply"] += [*split_strip(old["octane"]), *old["panel_supply"]]
+    out["pci_blank"], out["bezel"], out["cover"] = (
+        old["panel_pci"],
+        [*old["panel_bezel"], *old["panel_blanks"]],
+        old["panel_cover"],
+    )
+    out["door"], out["door_arm"] = old["panel_door"], old["panel_arm"]
+    out["chassis"] += old["octane"]
+    put([o for obs in out.values() for o in obs], at)
+    out |= {"keyboard": old["keyboard"], "mouse": old["mouse"], "cable_rear": old["cables"]}
+    made = []
+    for name, (label, note, moves, size, parent) in INFO.items():
+        made.append(
+            Part(
+                name, label, out.pop(name), [move(*q) for q in moves], parent, (size, size) if size else None, note=note
+            )
+        )
+    for name, label, p, deg in (
+        ("door", "Door", (137, -250), 90),
+        ("door_arm", "Arm of the door", desk.octane_front.ARM_PIVOT, 155),
+    ):
+        made.append(
+            Part(
+                name,
+                label,
+                out.pop(name),
+                [hinge(8, (p[0] + at[0], p[1] + at[1], 200), (0, 0, 1), deg, (0, 0.36))],
+                "bezel",
+            )
+        )
+    if out:
+        raise ValueError(f"parts without a row in INFO: {json.dumps(list(out))}")
+    return {"parts": made, "steps": STEPS, "at": (0, 0, 0), "replaces": list(groups)}
