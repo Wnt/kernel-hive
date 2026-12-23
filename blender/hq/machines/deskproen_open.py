@@ -245,7 +245,7 @@ def open_kit(a, arts):
         "CD-ROM drive",
         units.cdrom(m, arts),
         [go(4, (0, 0, 75), 0.6, 1)],
-        "",
+        "Reads CDs. It is of the standard 5.25-inch size.",
         old["cd"],
         parent="drive_cage",
         **mid,
@@ -394,7 +394,7 @@ def open_kit(a, arts):
         "Front strip",
         [],
         [go(7, (0, -275, 0), 0, 0.55), go(7, (-335, 0, 0), 0.5, 1)],
-        "",
+        "Power button, two lamps, and sockets for headphones and a microphone.",
         got["panel_strip"],
         **mid,
     )
@@ -411,14 +411,14 @@ def open_kit(a, arts):
         ao=(256, 256),
         **on,
     )
-    add("ic_cpu", "Pentium III processor", [boards.processor(m, arts)], [go(9, (0, 0, 42), 0.2, 0.8)], "", **on)
+    add("ic_cpu", "Pentium III processor", [boards.processor(m, arts)], [go(9, (0, 0, 42), 0.2, 0.8)], "Sits in a socket under the fins and the fan.", **on)
     for i in (1, 0):
         add(
             f"ram_{2 - i}",
             f"Memory module {2 - i}",
             [boards.memory(m, arts, i + 1)],
             [go(9, (0, 0, 30 + 34 * (1 - i)), 0.3, 1)],
-            "168 contacts. The third socket is empty." if i else "",
+            "168 contacts. The third socket is empty.",
             **on,
         )
     add("battery", "Battery", [boards.battery(m, arts)], [go(9, (0, -2, 0), 0.4, 0.55), go(9, (0, 0, 30), 0.55, 0.85), go(9, (0, 2, 0), 0.85, 1)], "Keeps the clock running.", **on)

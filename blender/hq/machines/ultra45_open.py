@@ -267,7 +267,7 @@ def open_kit(a, arts):
             f"Hard disk {i}",
             unit.disk(m, arts, i),
             lambda obs, i=i: lay(5, 0.06 * i, 0.6 + 0.06 * i, obs, 204 + 125 * i, 250),
-            "3.5-inch disk on a sled." if not i else "",
+            "3.5-inch disk on a sled.",
             ao=(256, 256),
         )
     add(
@@ -292,7 +292,7 @@ def open_kit(a, arts):
         "DVD drive",
         unit.dvd(m, arts),
         [go(6, 0, 0.6, 0, -190, 0), go(6, 0.6, 1, 0, 0, 75)],
-        "",
+        "A slim drive that sits in the module with the sound sockets.",
         ao=(256, 256),
     )
     add(
@@ -365,7 +365,7 @@ def open_kit(a, arts):
             f"Processor cooler {i}",
             board.cooler(m, arts, i),
             off(0.1 * i, 0.5 + 0.1 * i, (-640, -445)[i], 235),
-            "" if i else "Fins under a steel cover, with a 70 mm fan.",
+            "Fins under a steel cover, with a 70 mm fan.",
             parent="mainboard",
             ao=(256, 256),
         )
@@ -374,7 +374,7 @@ def open_kit(a, arts):
             f"UltraSPARC IIIi processor {i}",
             board.processor(m, arts, i),
             off(0.45 + 0.1 * i, 0.9 + 0.1 * i, (-225, -300)[i], 60),
-            "" if i else "64-bit processor with its own memory controller.",
+            "64-bit processor with its own memory controller.",
             parent="mainboard",
         )
     for i, row in enumerate(((0, 1, 2, 3), (4, 5, 6, 7))):
@@ -383,7 +383,7 @@ def open_kit(a, arts):
             f"Memory of processor {i}",
             board.memory(m, arts, row),
             off(0.2 + 0.2 * i, 0.6 + 0.2 * i, (-290, -130)[i], 230),
-            "Four DDR modules. Each processor has memory of its own." if not i else "",
+            "Four DDR modules. Each processor has memory of its own.",
             parent="mainboard",
         )
     add(
@@ -394,5 +394,5 @@ def open_kit(a, arts):
         "Keeps the network address and the host number.",
         parent="mainboard",
     )
-    add("battery", "Battery", board.battery(m, arts), off(0.5, 1, 45, 230), "", parent="mainboard")
+    add("battery", "Battery", board.battery(m, arts), off(0.5, 1, 45, 230), "Keeps the clock running.", parent="mainboard")
     return {"parts": parts, "steps": STEPS, "replaces": ["system"], "at": (0, 0, 0), "motions": ROOT}

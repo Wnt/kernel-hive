@@ -118,3 +118,15 @@ No service manual of the 386s/20 was found. The older 386s board 000964-001 and 
 | Flat cables | 40 wires grey, 34 wires blue with a free blue plug, a third grey one | M/10, M/12 | headers SCALED; routes, plugs at the far ends and 28 wires in the third ESTIMATE. What the third served is not known |
 | Power leads | 15-way cream plug, white wires; leads from the board to two free plugs | M/10, M/12 | plugs SCALED; routes ESTIMATE |
 | Order of the steps | cover, plates, cables, drives, cage, supply, fan, board | no photo of the work | ESTIMATE; M/12 shows that the cage comes out with supply and fan in place |
+
+## Changes made so that the parts come apart without passing through each other
+
+None of these is seen in a photo; all are ESTIMATE.
+
+- The flat cables and drive leads rise inside the drive cage's right wall (M/10 shows them rising beside the supply, with no wall in the way).
+- The cage floor and rear plate stop short of the right wall, so that the cables and their plugs come up between the two.
+- The lower-bay rails are narrow on the right, and the lower rear corner of the right wall is cut away for the supply's lead to the board.
+- The diskette tray is narrower, short of the board's cable plugs.
+- The card guide's grooves are shorter and higher, so the board's front edge passes behind them.
+- The lead from the board ends against the face of the supply.
+- In the last view the parts stay within the museum's table and on its top.
