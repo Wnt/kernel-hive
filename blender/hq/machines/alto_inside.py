@@ -509,7 +509,7 @@ def mid_chassis(k):
 
 
 def mid_drive(k):
-    slide(k, 223.2, 228, 40, 590, 450, 486)
+    slide(k, 223.2, 227.6, 40, 590, 450, 486)
 
 
 def chassis_slides(k):

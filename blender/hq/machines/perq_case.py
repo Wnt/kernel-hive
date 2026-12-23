@@ -108,7 +108,7 @@ def drive(m):
 
     out = [geo.box("dbody", (w, 3.0, h), (0, 45, -top), k, 0)]
     skirt = geo.box("dskirt", (252, 2.0, 129), (0, 12.6, -64.5), k, 0)  # closes the gap between bezel and moulding
-    geo.cut(skirt, [geo.box("s", (w - 6, 20, h - 6), (0, 12, 3 - top), None, 0)], k)
+    geo.cut(skirt, [geo.box("s", (w + 1, 20, h + 1), (0, 12, -0.5 - top), None, 0)], k)
     out.append(skirt)
     for s in (-1, 1):  # cheeks
         out.append(geo.box("dcheek", (6.6, 42, h), (s * (w / 2 - 3.3), 24, -top), k, 0.8, 1))

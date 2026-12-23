@@ -59,7 +59,7 @@ def open_kit(a, arts):
         P("screws_ends", "End screws", new["ends"], [mv(5, (0, 0, 18), (0, 0.2))], "keyboard_keys"),
         P("card_keys", "Logic card", new["card"], [mv(6, (0, 55, 0), (0, 0.6)), mv(6, (0, 0, 40), (0.5, 1))], "keyboard_keys", ao=(512, 256),
           note="It scans the switches and sends the code of each key to the terminal."),
-        P("connector_cable", "Cable plug", new["plug"], [mv(4, (0, 0, 26), (0.4, 0.65)), mv(4, (0, 51, 0), (0.6, 0.9)), mv(4, (0, 0, -14), (0.8, 1))], note="24 contacts; a bar clamps the wires."),
+        P("connector_cable", "Cable plug", new["plug"], [mv(4, (0, 0, 26), (0.4, 0.65)), mv(4, (0, 58, 0), (0.6, 0.9)), mv(4, (0, 0, -14), (0.8, 1))], note="24 contacts; a bar clamps the wires."),
         P("connector_clicker", "Clicker lead", new["lead"], [mv(4, (0, 0, 45), (0, 0.2)), mv(4, (0, 122, 0), (0.18, 0.5)), mv(4, (0, 0, -61), (0.42, 0.6))]),
         P("clicker", "Clicker", new["click"], [mv(7, (0, 0, 60))], note="A solenoid that knocks on the casting at every key, so that the keyboard sounds like a typewriter."),
     ]  # fmt: skip
