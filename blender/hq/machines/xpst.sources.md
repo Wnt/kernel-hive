@@ -97,6 +97,7 @@ The board looks like an Intel SE440BX board made for Dell. No frame shows its na
 | Power supply | 150 x 139 x 86 mm; twelve slots, checker's stamp without its date | U1 | side SCALED; front end ESTIMATE; label's place and layout after U4 |
 | Air duct | black hood with cut corners | U1, U5; loose in U3 | outline SCALED 3 mm; inside ESTIMATE |
 | Fan | 92 mm, wire guard, label at the rear | K7, U1, U3 | SCALED; housing towards the rear panel shortened, ESTIMATE |
+| Sound lead, last 5 cm at the board | runs up to 6 mm further from the rear lip than first drawn, so that it can be drawn out past the lip | changed for the motion, not after a photo | ESTIMATE |
 | System board | 304.8 x 196.9 mm; Slot 1, 3 DIMM, AGP, 5 PCI, 1 ISA, Intel 440BX and PIIX4E, SMSC controller, sound on the board | R4 and U5 square-on, U4 close up; scaled by the seven ATX screw holes | places of large parts SCALED about 1.5 mm; heights and small parts ESTIMATE |
 | Slot under the board's last PCI slot | ISA, which the R400 also has | U5 | SEEN |
 | Solder side of the board | pins of the parts in place, tracks invented | none, request sent | ESTIMATE |

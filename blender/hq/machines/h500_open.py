@@ -41,14 +41,16 @@ def owner(ob):
     """Part of an object of the closed `system` group; None for what is built anew here."""
     n = ob.name.split(".")[0]
     x, y, z = (sum(e) / 2 for e in limits([ob]))
-    if n in ("bar1", "bar2", "barslot", "sh1", "sh2", "shd", "cfront"):
+    if n in ("barslot", "sh1", "sh2", "shd"):
         return None
+    if n == "bar":
+        return "bar_cable"
     if n in ("sled", "sledw"):
         return "tray_ssd"
     if n == "p_shroud":
         return "tray_ssd" if z > steel.SHROUD_Z else None
     if n == "p_emboss":
-        return "tray_ssd" if z < 140 else None
+        return "tray_ssd" if z < 140 else "bar_cable"
     if y < -170 and z > 440 and n in ("usbs", "p_usbp", "jk", "jh", "led"):
         return "board_ports"
     if n in ("scr", "sx") and y > 212 and (abs(z - 108.5) < 5 or abs(z - 34.5) < 5) and -72 < x < 72:
@@ -112,6 +114,8 @@ def way(pid, step, a, b, box, first, to, turns=(), high=470.0, floor=0.0, parent
 
 
 Z90, ZM90 = ((0, 0, 1), 90), ((0, 0, 1), -90)
+LIE, FLAT = ((0, 1, 0), 90), 4.0  # leads: down on their side, the floor left free for the plugs on them
+LIE_ALONG = ((1, -1, -1), -120)  # LIE and then Z90, as one turn: two turns about a point do not add up in the player
 UP = ((1, 0, 0), -90)  # what looks to the front comes to look up
 
 
@@ -139,13 +143,19 @@ def motions(box, hinges):
         "cooler": w(
             "cooler", 3, 0, 1, [(-11, 0, 0), (0, 12.5, 0), (-330, 0, 0)], (-590, -20), [((0, 0, 1), 62)], high=480
         ),
-        "bar_cable": w("bar_cable", 4, 0, 0.75, [(-330, 0, 0)], (660, 40), [Z90], high=480),
+        "bar_cable": w("bar_cable", 4, 0, 0.75, [(-330, 0, 0)], (752, 60), [Z90], high=480),
         "tray_ssd": w("tray_ssd", 4, 0.25, 1, [(0, 0, 5), (-330, 0, 0)], (560, -480), [Z90], high=480),
-        "cable_power": w("cable_power", 6, 0.16, 0.6, [(0, -15, 0), (270, 0, 0)], (345, 60), [], high=0),
-        "cable_front": w("cable_front", 6, 0.08, 0.5, [(120, 0, 0), (200, 0, 0)], (505, 60), [], high=0),
+        # the leads are laid down on what was their side towards the right panel
+        "cable_power": w("cable_power", 6, 0.46, 0.8, [(0, 0, 0.1), (270, 0, 0)], (300, 20), [LIE], high=0, floor=FLAT),
+        "plugs_supply": w(
+            "plugs_supply", 6, 0.46, 0.8, [(0, -15, 0), (230, 0, 0)], (235, -150), [((0, 0, 1), 180)], high=0
+        ),
+        "cable_front": w(
+            "cable_front", 6, 0, 0.4, [(120, 0, 0), (200, 0, 0)], (610, -20), [LIE_ALONG], high=440, floor=FLAT
+        ),
         "screws_psu": w("screws_psu", 6, 0.3, 0.7, [(0, 40, 0)], (420, -560), [UP], high=490),
-        "psu": w("psu", 6, 0.62, 1, [(0, -17, 0), (190, 0, 0)], (260, -330), [], high=0),
-        "cage": w("cage", 6, 0.45, 0.85, [(190, 0, 0)], (430, -330), [ZM90], high=0),
+        "psu": w("psu", 6, 0.74, 1, [(0, -17, 0), (190, 0, 0)], (260, -330), [], high=90),
+        "cage": w("cage", 6, 0.28, 0.6, [(190, 0, 0)], (430, -330), [ZM90], high=0),
         "fan_rear": w("fan_rear", 7, 0, 0.8, [(0, -9, 0), (-280, 0, 0)], (565, -330), high=480),
         "fan_top": w(
             "fan_top", 7, 0.2, 1, [(-17, 0, 0), (0, 0, -20), (-300, 0, 0)], (700, -330), [((1, 0, 0), -90)], high=480
@@ -201,10 +211,10 @@ def motions(box, hinges):
     g = [sum(q) / 2 for q in box["plug_gpu"]]
     out["plug_gpu"] = [
         *go(2, ((-31, 0, 0), 0.1), ((0, 0, 150 - g[2]), 0.3)),
-        op.move(2, (58 - g[0] + 31, 0, 0), (0.8, 1)),
-        op.move(2, (0, -62 - g[1], 0), (0.62, 0.8)),
+        op.move(2, (47 - g[0] + 31, 0, 0), (0.8, 1)),
+        op.move(2, (0, -44.5 - g[1], 0), (0.62, 0.8)),
         op.move(5, (0, 0, -23.2), (0, 0.16)),
-        op.move(5, (0, 24, 0), (0.16, 0.4)),
+        op.move(5, (10, 5, 0), (0.16, 0.4)),
         op.move(5, (0, 0, -17), (0.4, 0.6)),
     ]
     for n, y, s in (("plug_audio", 38, 0.1), ("plug_usb", 12, 0.05), ("plug_panel", -14, 0.0)):
@@ -214,7 +224,20 @@ def motions(box, hinges):
             op.move(5, (0, y - c[1], 0), (s + 0.15, s + 0.5)),
             op.move(5, (0, 0, 93 - c[2]), (s + 0.52, s + 0.88)),
         ]
-    out["board_ports"] = [op.move(6, (0, 0, -23.5), (0, 0.08))]
+    # on the floor each plug lies as low as its lead, and the port board stands on its long edge
+    low = box["cable_front"][0][1] + 2
+    for n in ("plug_audio", "plug_usb", "plug_panel"):
+        out[n].append(op.move(6, (low - box[n][0][1] + 10.5, 0, 0), (0.24, 0.34)))
+    c = [sum(q) / 2 for q in box["board_ports"]]
+    out["board_ports"] = [
+        op.move(6, (0, 0, -23.5), (0, 0.03)),
+        op.hinge(6, tuple(c), (1, -1, 1), 120, (0.24, 0.34)),
+        op.move(6, (low - 11.5 - c[0], -196 - c[1], 474 - c[2] + 23.5), (0.24, 0.34)),
+    ]
+    out["plug_gpu"].append(op.move(6, (30, 40, -64), (0.66, 0.78)))
+    # free of the case, the processor's plug turns so that its wires run straight on
+    out["plug_eps"] += [op.hinge(6, tuple(e), (0, 1, 0), 180, (0.62, 0.76)), op.move(6, (0, 0, 62), (0.62, 0.76))]
+    out["plug_atx"].append(op.move(6, (-6, 0, 0), (0.62, 0.74)))
     return out
 
 
@@ -229,7 +252,8 @@ NAMES = {
     "fans_radiator": ("Radiator fans", "Two 120 mm fans blow through the radiator.", (512, 512)),
     "bar_cable": ("Cable bar", "Hides the opening the leads come through.", (512, 512)),
     "tray_ssd": ("SSD trays", "Two places for flat 2.5-inch drives, both empty.", (512, 512)),
-    "cable_power": ("Power leads", "They plug into the supply too, so only the ones in use are in the case.", None),
+    "cable_power": ("Power leads", "For the motherboard and the processor. They run behind the tray.", None),
+    "plugs_supply": ("Plugs of the power supply", "The leads plug in here too, so only those in use are in the case.", None),
     "plug_atx": ("Motherboard power plug", "24 contacts.", None),
     "plug_eps": ("Processor power plug", "Eight contacts, at the top edge of the board.", None),
     "cable_front": ("Leads of the top ports", "", None),
@@ -276,7 +300,7 @@ PARENT = dict.fromkeys(ON_BOARD, "mainboard") | {
     "fans_radiator": "cooler",
     "board_ports": "cable_front",
 }
-PARENT |= {"plug_atx": "cable_power", "plug_eps": "cable_power", "plug_gpu": "cable_power", "plug_usb": "cable_front", "plug_audio": "cable_front", "plug_panel": "cable_front"}  # fmt: skip
+PARENT |= {"plug_atx": "cable_power", "plug_eps": "cable_power", "plug_gpu": "plugs_supply", "plug_usb": "cable_front", "plug_audio": "cable_front", "plug_panel": "cable_front"}  # fmt: skip
 
 
 def leads(box):
@@ -307,17 +331,27 @@ def leads(box):
             8,
             1.3,
             ("cable_power", un.ENDS["eps"], (0, 0, 1), (0, 2.2, 0)),
-            ("plug_eps", (xe, e[1] + 2, e[2]), (-0.43, 0, 0.9), (0, 1.5, 0)),
-            [110, 60],
+            ("plug_eps", (xe, e[1] + 2, e[2]), (-0.75, 0, 0.66), (0, 1.5, 0)),
+            [90, 42],
         ),
         lead(
             14,
             1.3,
-            ("cable_power", un.ENDS["gpu"], (0.2, -0.3, 1), (1.6, 0, 0)),
+            ("plugs_supply", un.ENDS["gpu"], (0.2, -0.3, 1), (1.6, 0, 0)),
             ("plug_gpu", (xg, q[1], q[2]), (-1, -0.2, -0.5), (0, 2.6, 0)),
             [95, 34],
         ),
     ]
+    for n, thick, count, x in (("atx_in", 1.7, 12, -17), ("eps_in", 1.3, 8, 33)):
+        out.append(
+            lead(
+                count,
+                thick,
+                ("plugs_supply", (x, 46, 84.7), (0, -1, 0), (4.2 if count == 12 else 3, 0, 0)),
+                ("cable_power", un.ENDS[n], (0, 0, -1), (0, 1.5, 0)),
+                [34, 40],
+            )
+        )
     for n, r, d in (("plug_usb", 2.7, -4.0), ("plug_audio", 1.5, 5.2), ("plug_panel", 1.7, 1.4)):
         c = [sum(v) / 2 for v in box[n]]
         f, p = un.FRONT_END, un.PORT_END
@@ -365,6 +399,8 @@ def open_kit(a, arts):
                 continue
             if ob.name.split(".")[0] == "tray":
                 steel.cut_tray(ob)
+            if ob.name.split(".")[0] == "bar":
+                steel.cut_bar(ob)
             objs[part].append(ob)
 
     def of(made, *names):
@@ -390,8 +426,8 @@ def open_kit(a, arts):
         "plug_gpu": un.plug_gpu(m, arts),
         "cooler": un.cooler(m, arts),
         "fans_radiator": [o for p in un.RAD_FANS for o in un.aer(m, arts, p, un.INTO)],
-        "bar_cable": steel.bar(m, arts),
         "cable_power": un.loom(m, arts),
+        "plugs_supply": un.plugs_supply(m, arts),
         "plug_atx": un.plug_atx(m, arts),
         "plug_eps": un.plug_eps(m, arts),
         "cable_front": un.front_loom(m, arts),

@@ -9,6 +9,7 @@ import math
 
 import geo
 from machines import h500_art as art_
+from machines import h500_layout as lay
 from machines import h500_tray as tray
 import pipeline as pl
 import ultra_ports as up
@@ -85,8 +86,7 @@ def chassis(m, arts):
     out.append(geo.box("duct2", (18, 1.4, TOP - 14 - SHROUD), (-W + 17, F + 41, SHROUD), k, 0))
     for z in (150, 425):
         out.append(lathe("dscr", [(4, -W + 8.4), (4, -W + 7), (3, -W + 6.4)], "x", k, (F + 16, z), 12))
-    # black steel front of the frame, behind the white skin
-    out.append(geo.box("cfront", (176, 1.4, TOP - 14 - 28), (-W + 8 + 88, F + 13, 28), k, 0))
+    out.append(tray.front_frame(m))
     out.append(geo.box("roofbar", (2 * W - 24, 10, 6), (0, F + 40, TOP - 9), k, 0.5, 1))
     return out
 
@@ -95,19 +95,25 @@ def chassis(m, arts):
 
 
 def fan(m, arts, light, hub, blades=9, frame_only=False):
-    """120 mm fan lying with its lit face up at z=0 and its body down to -26; hub print on the lower side if `hub`."""
-    k = m["black"]
-    r = 57.5
-    sq = geo.rrect_n(120, 120, 12, 2, 6)
-    circ = [(r * math.cos(t), r * math.sin(t)) for t in (math.atan2(y, x) for x, y in sq)]
-    out = [geo.loft("fr", [geo.xy(circ, -26), geo.xy(sq, -26), geo.xy(sq, 0), geo.xy(circ, 0)], k, False, False, True)]
+    """120 mm Aer RGB lying with its lit face up at z=0 and its body down to -26: a round frame, a ring of light and four corner
+    blocks (fan-aerrgb-03). Hub print on the lower side if `hub`."""
+    k, n = m["black"], 40
+
+    def circ(r, z):
+        return [(r * math.cos(math.tau * i / n), r * math.sin(math.tau * i / n), z) for i in range(n)]
+
+    out = [
+        geo.loft("fr", [circ(55.6, -26), circ(59.6, -26), circ(59.6, -5.4), circ(55.6, -5.4)], k, False, False, True)
+    ]
+    corner = [(59.8, 25.5), (59.8, 55), (58.2, 58.2), (55, 59.8), (25.5, 59.8)]
+    corner += [(59.7 * math.cos(math.radians(d)), 59.7 * math.sin(math.radians(d))) for d in (62, 54, 45, 36, 28)]
+    for q in range(4):
+        out.append(geo.move(geo.prism("fr", corner, "z", -26, -2, k), rot=(0, 0, 90 * q)))
     if frame_only:
-        sq = geo.rrect(120, 120, 5, 1)
-        return [geo.loft("fr", [geo.xy(sq, -26), geo.xy(sq, 0)], k, False, False)]
+        return out
     if light:
-        o = geo.rrect_n(112, 112, 40, 6, 2)
-        i = [(x * 0.915, y * 0.915) for x, y in o]
-        g = geo.loft("fg", [geo.xy(o, 0), geo.xy(o, 1.4), geo.xy(i, 1.4), geo.xy(i, 0)], m["glow"], False, False)
+        rows = ((59.8, -5.4), (59.8, -0.8), (58.6, 0), (56.7, 0), (55.6, -5.4))
+        g = geo.loft("fg", [circ(*q) for q in rows], m["glow"], False, False)
         out.append(glow(g, arts, light, lambda c: (math.atan2(c.y, c.x) / (2 * math.pi)) % 1.0))
     out.append(lathe("fh", [(20.5, -25), (20.5, -5), (18.5, -3.5)], "z", k, (0, 0), 20, True, True))
     if hub:
@@ -118,7 +124,7 @@ def fan(m, arts, light, hub, blades=9, frame_only=False):
         a = 2 * math.pi * q / blades
         rows = []
         for t in (0, 0.5, 1):
-            rad = 20 + 35.5 * t
+            rad = 20 + 34.4 * t
             row_ = []
             for s in (0, 1):
                 b = a + (s - 0.5) * (0.62 - 0.1 * t) + 0.42 * t
@@ -168,16 +174,17 @@ def board(m, arts):
     p, q = P(750, 298, x2), P(990, 850, x2)
     out.append(geo.box("cov", (71 - x2, p.y - q.y, p.z - q.z), ((71 + x2) / 2, (p.y + q.y) / 2, q.z), m["white"], 0))
     out.append(side(m, arts, "ram", (750, 298), (990, 850), x2 - 0.06))
-    for i, b in enumerate((186.3, 195.7, 205.1, 214.5)):
+    mid = TOP - 26 - lay.DIMM_B
+    for i, b in enumerate(lay.DIMMS):
         y = 208 - b
-        stick = geo.box("dimm", (32, 6.6, 133), (45, y, TOP - 185), k, 0.4, 1)
-        g = geo.box("dimmg", (6.5, 7.4, 122), (26.6, y, TOP - 179.5), m["glow"], 1.0, 1)
+        stick = geo.box("dimm", (32, 6.6, 133), (45, y, mid - 66.5), k, 0.4, 1)
+        g = geo.box("dimmg", (6.5, 7.4, 122), (26.6, y, mid - 61), m["glow"], 1.0, 1)
         for ob, x, slim in ((stick, 45, 0.45), (g, 26.6, 0.85)):
             # narrower towards the board, unseen in the gaps: straight sides would lie in the sight line of the side views
             for v in ob.data.vertices:
                 v.co.y = y + (v.co.y - y) * (slim if v.co.x > x else 1)
         out.append(stick)
-        out.append(glow(g, arts, f"ram{i}", lambda c: min(1, max(0, (TOP - 57.5 - c.z) / 122))))
+        out.append(glow(g, arts, f"ram{i}", lambda c: min(1, max(0, (mid + 61 - c.z) / 122))))
     # 24-pin and processor power leads
     p = P(968, 560, 58)
     out.append(tint(geo.box("atx", (22, 11, 50), (52, p.y, p.z - 25), k, 0.6, 1), m, arts, "black"))
@@ -189,10 +196,10 @@ def board(m, arts):
                 [
                     (42, p.y, z),
                     (30, p.y - 6, z),
-                    (28, p.y - 26, z),
-                    (44, p.y - 40, z),
-                    (62, p.y - 45, z),
-                    (78, p.y - 46, z),
+                    (28, p.y - 20, z),
+                    (46, p.y - 27, z),
+                    (64, p.y - 26, z),
+                    (80, p.y - 25, z),
                 ],
                 3.4,
                 m["cable"],
@@ -269,7 +276,7 @@ def io(m, arts):
     return out
 
 
-DP_OUT = (107.0, 214.6)  # rear u, v of the card's output that the monitor is plugged into
+DP_OUT = (80.0, 214.6)  # rear u, v of the card's output that the monitor is plugged into
 
 
 def card(m, arts):
@@ -306,67 +313,40 @@ def card(m, arts):
     def sock(u, v, w, h, name, fw, fh, c):
         a, b = R(u, v)
         return [
-            up.shell(m, up.chamfer(a, b, w, h, 0.3, c), 0.6, y - 2, y + 1.3, 1.6),
-            picture(m, arts, name, fw, fh, (a, y - 0.44, b), (0, 0, 1), (1, 0, 0)),
+            up.shell(m, up.chamfer(a, b, w, h, c, 0.3), 0.6, y - 2, y + 1.3, 1.6),
+            picture(m, arts, name, fw, fh, (a, y - 0.44, b), (0, 0, -1), (-1, 0, 0)),
         ]
 
-    a, b = R(54, DP_OUT[1])
-    face = up.chamfer(a, b, 24.4, 7.2, 1.7, 0.7)
-    out += [
-        up.shell(m, face, 0.9, y - 0.5, y + 5.4, 1.4),
-        up.plate(m, arts, "dvi", face, y + 4.1),
-        *up.standoff(m, a - 16.4, b, y),
-        *up.standoff(m, a + 16.4, b, y),
-    ]
-    for v in (DP_OUT[1], DP_OUT[1] + 19):
-        out += sock(84, v, 14.2, 4.8, "hdmi", 4.8, 14.2, 1.4)
-        out += sock(107, v, 16.2, 4.9, "dp", 4.9, 16.2, 1.6)
-    for u0, u1, n in ((36, 72, 9), (120, 131, 3)):
-        for i in range(n):
-            u = u0 + (u1 - u0) * i / (n - 1)
-            out.append(
-                tint(
-                    flat(
-                        "bv",
-                        [
-                            R(u - 1.3, DP_OUT[1] + 13),
-                            R(u + 1.3, DP_OUT[1] + 13),
-                            R(u + 1.3, DP_OUT[1] + 25),
-                            R(u - 1.3, DP_OUT[1] + 25),
-                        ],
-                        "y",
-                        y + 0.04,
-                        k,
-                        (0, 1, 0),
-                    ),
-                    m,
-                    arts,
-                    "void",
-                )
-            )
-    # its two power leads drop past the front edge
-    for i, d in enumerate((0, 9)):
-        p = P(1010 + 6 * i, 905, -40)
-        q = P(1075 + 10 * i, 940, -30 + d)
-        r = P(1070 + 10 * i, 1090, 0 + d)
-        e = P(1080 + 6 * i, 1290, 30)
-        out.append(
-            geo.tube(
-                "pcie",
-                [
-                    (-34 + d, p.y, 238),
-                    (-36 + d, q.y, 239),
-                    tuple(q),
-                    tuple(r),
-                    (30, e.y, SHROUD + 6),
-                    (40, e.y - 6, SHROUD - 6),
-                ],
-                5.2,
-                m["cable"],
-                8,
-                4,
-            )
-        )
+    # two DisplayPort and two HDMI in one row beside the board, DVI-D and the vent in the second slot (gpu-strix1080-03)
+    v0 = DP_OUT[1]
+    for u in (59.5, 80.0):
+        out += sock(u, v0, 16.2, 4.9, "dp", 4.9, 16.2, 1.6)
+    for u in (101.0, 122.6):
+        out += sock(u, v0, 14.2, 4.8, "hdmi", 4.8, 14.2, 1.4)
+    a, b = R(68.5, v0 + 21)
+    out += up.dvi(m, arts, a, b, y)
+    holes = [(u, 7.0, 1.1, 2.4) for u in (53, 65.4, 69.4, 73.3, 85.6, 89.7, 93.8, 107, 111.2, 115.3, 128.9)]
+    holes += [(91.8 + 4.24 * i, 22.4, 1.55, 6.6) for i in range(9)]
+    for u, d, w, h in holes:
+        a, b = R(u, v0 + d)
+        o = flat("bv", rect(a - w, b - h, a + w, b + h, w * 0.98, 2), "y", y + 0.04, k, (0, 1, 0))
+        out.append(tint(o, m, arts, "void"))
+    for u, d in ((59.2, 7.5), (79.5, 7.5), (101, 7.5), (122.3, 7.5), (135.1, 6.4), (135.1, 19.8)):
+        out += up.phillips(m, arts, *R(u, v0 + d), y, 2.6, 1.1)
+    # its two power leads come out at the glass side and drop past the shroud into the opening beside the tray
+    for i in (0, 1):
+        d = 9 * i
+        pts = [
+            (-60, -58 - d, 243),
+            (-71, -60 - d, 243),
+            (-77, -62 - d, 226),
+            (-73, -64 - d, 198),
+            (-40, -60 - d * 0.9, 172),
+            (20, -53 - d * 0.6, 146),
+            (50, -46 - d * 0.6, SHROUD + 3),
+            (56, -44 - d * 0.6, SHROUD - 8),
+        ]
+        out.append(geo.tube("pcie", pts, 4.4, m["cable"], 8, 4))
     return out
 
 
@@ -419,29 +399,21 @@ def cooler(m, arts):
         for o in fan(m, arts, None, False, frame_only=True):
             o.name = "radfan"
             out.append(geo.move(o, (-6, ra - 0.2, z), (-90, 0, 0)))
-    for d in (0, 1):
-        x0 = -8 - 6 * d
-        pts = [
-            (34, 50 - 2 * d, 322 - 17 * d),
-            tuple(P(700, 650 + 40 * d, 24 - 4 * d)),
-            tuple(P(765 - 12 * d, 780 + 20 * d, 8 - 10 * d)),
-            tuple(P(905, 848 + 22 * d, x0)),
-            tuple(P(1015 + 12 * d, 760 + 26 * d, x0 - 10)),
-            tuple(P(1050 + 24 * d, 590, x0 - 14)),
-            tuple(P(1100 + 24 * d, 425 + 18 * d, x0 - 14)),
-            tuple(P(1185 + 14 * d, 340 + 24 * d, x0 - 10)),
-            (x0 - 4, rb + 16, 385 - 14 * d),
-            (x0 - 4, rb - 1, 385 - 14 * d),
-        ]
-        out.append(geo.tube("hose", pts, 6.3, m["cable"], 10, 4))
+    out.append(geo.box("pumpb", (17, 11.4, 39), (51.5, 50.3, 300), k, 0.6, 1))
+    for (ex, ey, ez), pts in zip(lay.ELBOWS, lay.HOSES, strict=True):
         out.append(
-            tint(
-                lathe("elbow", [(8, rb), (8, rb + 13), (7, rb + 15)], "y", k, (x0 - 4, 385 - 14 * d), 12),
-                m,
-                arts,
-                "slot",
+            lathe(
+                "elbow",
+                [(4.6, 51.5), (4.6, 44), (7, 43.8), (8.2, 42.4), (8.2, ex), (6.6, ex - 0.8)],
+                "x",
+                k,
+                (ey, ez),
+                14,
             )
         )
+        out.append(geo.tube("hose", pts, 6.0, m["cable"], 10, 4))
+        hx, hz = pts[-1][0], pts[-1][2]
+        out.append(tint(lathe("elbow", [(8, rb), (8, rb + 13), (7, rb + 15)], "y", k, (hx, hz), 12), m, arts, "slot"))
     return out
 
 
@@ -452,9 +424,11 @@ def psu(m, arts):
     out = [geo.box("psu", (150, 150, 86), ((x0 + x1) / 2, y - 75.1, 28.6), k, 1.0, 1)]
     out.append(picture(m, arts, "psuface", 150, 86, ((x0 + x1) / 2, y, 71.6), LEFT, (0, 0, 1)))
     out.append(picture(m, arts, "psuside", 150, 86, (x1 + 0.05, y - 75.1, 71.6), (0, 1, 0), (0, 0, 1)))
-    ix = x1 - 124
+    # the fan looks down: the inlet is then beside the tray and the upright switch next to it, O up (psu-e850-11)
+    ix = x1 - 24.2
     out += up.inlet(m, ix, INLET_Z, y)
-    out += up.mains_switch(m, arts, ix, INLET_Z + 26, y)
+    for o in up.mains_switch(m, arts, x1 - 48.3, INLET_Z, y):
+        out.append(geo.move(o, rot=(0, 90, 0), about=(x1 - 48.3, y, INLET_Z)))
     for i in range(5):
         out.append(
             geo.tube(
@@ -476,7 +450,7 @@ def psu(m, arts):
     return out
 
 
-INLET_Z = 57.0
+INLET_Z = 67.0
 
 
 def fans(m, arts):

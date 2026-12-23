@@ -97,6 +97,8 @@ def board(m, arts):
 # the cooler's top fin, traced from the enlarged photo (px of the 950 wide view), then its heat pipes
 FIN = [(262, 92), (512, 82), (526, 100), (520, 120), (468, 150), (500, 178), (513, 250), (513, 420), (497, 470), (478, 512), (535, 555), (541, 605), (275, 602), (286, 580),
        (276, 480), (296, 420), (299, 300), (280, 220), (271, 205)]  # fmt: skip
+# Its reach from the processor (x 71.6) to the pipe ends is 153.5 mm; stack, gap under it and fan height after a photo of the Rev.3 from behind.
+STACK, FAN_X = (-77.9, 29.0), -20.0
 PIPES = ((370, 183), (420, 182), (331, 220), (460, 219), (334, 468), (466, 465), (375, 505), (426, 502))
 
 
@@ -108,7 +110,7 @@ def fin_at(p):
 def cooler(m, arts):
     q = fin_at
     pts = [q(p) for p in FIN]
-    x0, x1 = -73.0, 10.0
+    x0, x1 = STACK
     out = []
     body = geo.prism("fins", pts, "x", x1, x0 + 1.6, m["in"])
     u0, v0, u1, v1 = arts["fins"][0]
@@ -147,7 +149,7 @@ def cooler(m, arts):
     out.append(geo.decal("tranq", 57.2, 23.9, (x0 - 0.05, y, z), (0, 0, -1), (0, -1, 0), m["decal"], arts["tranq"][0]))
     out.append(sw(geo.box("cold", (18, 40, 40), (70, B - 139, 317), m["in"], 1, 1), m, arts, "steel", "in"))
     # its 120 mm fan with the anti-vibration posts
-    x, zc = -5.0, 337.0
+    x, zc = FAN_X, 337.0
     out += fan(m, arts, x, zc, B - 199, B - 174)
     return out
 
