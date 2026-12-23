@@ -39,6 +39,7 @@ async function fetchDocs(): Promise<DocsFile> {
   } catch (error) {
     const reason = error instanceof Error ? error.message : 'unknown error';
     console.error(`[poster-docs] no poster prose (${reason}) — publish it with 'serve-https-spa.sh manifests'`);
+    docsPromise = null; // so that the next one asked for tries again
     return { posters: {} };
   }
 }

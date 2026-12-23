@@ -103,6 +103,8 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
 
   canvas.addEventListener('pointerdown', (event) => {
     event.preventDefault();
+    // A long press has no click, and would leave its own to the next one.
+    aside = null;
     if (!hall.seat.settled) return;
     ask().control?.setAudioEnabled(true);
     const { pointerId, pointerType, clientX, clientY } = event;

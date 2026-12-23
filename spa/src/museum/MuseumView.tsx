@@ -115,6 +115,13 @@ function Visit({ tour, onError }: {
   const [state, setState] = useState({ part: 0, arrived: false, waiting: false });
   const [held, setHeld] = useState(false);
   const [thing, setThing] = useState<Thing | null>(null);
+  /** Another tab lies over the page, and stops the picture of the machine one looks at. */
+  const [hidden, setHidden] = useState(document.hidden);
+  useEffect(() => {
+    const look = () => setHidden(document.hidden);
+    document.addEventListener('visibilitychange', look);
+    return () => document.removeEventListener('visibilitychange', look);
+  }, []);
   /** The station whose card is open to read. */
   const [reading, setReading] = useState<string | null>(null);
   /** The room whose machines the finder shows; null while it is closed. */
@@ -173,6 +180,7 @@ function Visit({ tour, onError }: {
     return () => {
       hall.current = null;
       setOpen(false);
+      setThing(null); // a new hall tells only of what one looks at there
       made.dispose();
     };
   }, [lineup, lost, onError, tour]);
@@ -282,11 +290,14 @@ function Visit({ tour, onError }: {
       if (unit) takeApart(chosen, unit);
     },
     list: () => { if (listed === null) showList(state.part); else close(); },
-    escape: () => { if (listed !== null || apart) close(); },
+    escape: () => { if (listed !== null || apart || reading !== null) close(); },
     onCapture: (now) => {
       setHeld(now);
-      // With the mouse captured a list could not be clicked.
-      if (now) setListed(null);
+      if (!now) return;
+      // With the mouse captured a list or a page could not be clicked, and nothing is left to give it back to.
+      resume.current = false;
+      setListed(null);
+      setReading(null);
     },
   };
   const latest = useRef(page);
@@ -306,7 +317,7 @@ function Visit({ tour, onError }: {
   const watched = drives(vm);
   useEffect(() => {
     // Sitting at a machine one has its stream already.
-    if (!vm || !watched || seated) return undefined;
+    if (!vm || !watched || seated || hidden) return undefined;
     let end = () => {};
     const timer = window.setTimeout(() => {
       noteHallApproach(vm.id);
@@ -319,7 +330,7 @@ function Visit({ tour, onError }: {
       window.clearTimeout(timer);
       end();
     };
-  }, [part, seated, vm, watched]);
+  }, [hidden, part, seated, vm, watched]);
 
   const apartName = lineup.find(({ id }) => id === apart?.station)?.displayName ?? '';
   const readVm = lineup.find(({ id }) => id === reading);
@@ -368,7 +379,8 @@ function Visit({ tour, onError }: {
           onClose={close}
         />
       )}
-      <ThumbStick onPush={(push) => hall.current?.push(push)} />
+      {/* The thumb may still be on it when another finger opens something. */}
+      <ThumbStick onPush={(push) => hall.current?.push(seat || apart || reading !== null ? { ahead: 0, right: 0, run: false } : push)} />
       {apart && hall.current && (
         <TakeApart
           key={`${apart.part}/${apart.station}/${apart.unit.unit}`}

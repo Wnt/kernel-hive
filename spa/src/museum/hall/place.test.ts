@@ -1,5 +1,6 @@
+import { BoxGeometry, Group, Mesh, Raycaster, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { asideOf } from './place';
+import { asideOf, cover } from './place';
 
 describe('a machine that needs room to come apart', () => {
   // Turned a quarter: its right is the room's -z.
@@ -22,5 +23,25 @@ describe('a machine that needs room to come apart', () => {
   it('stays where it is without one', () => {
     expect(asideOf({ key: 'tru64', with: [{ ...table, model: 'vt100' }] }, matrix, stops)).toEqual([0, 0]);
     expect(asideOf({ key: 'tru64' }, matrix, stops)).toEqual([0, 0]);
+  });
+});
+
+describe('what one aims at', () => {
+  it('is as large as a machine that is wider than a table, however it is turned', () => {
+    const holder = new Group();
+    holder.matrixAutoUpdate = false;
+    holder.matrix.makeRotationY(Math.PI / 2).setPosition(5, 0, 0);
+    const target = new Mesh(new BoxGeometry(1.1, 0.7, 0.8));
+    target.position.y = 1.64;
+    target.scale.set(1.3, 2.6, 1.3);
+    const model = new Mesh(new BoxGeometry(3.5, 2, 4.6));
+    model.position.y = 1;
+    holder.add(target, model);
+    cover({ holder, target }, model);
+    holder.updateMatrixWorld(true);
+    const far = (z: number) => new Raycaster(new Vector3(10, 1.5, z), new Vector3(-1, 0, 0)).intersectObject(target)[0]?.distance;
+    expect(far(0)).toBeCloseTo(2.7);
+    expect(far(1.7)).toBeCloseTo(2.7);
+    expect(far(1.8)).toBeUndefined();
   });
 });
