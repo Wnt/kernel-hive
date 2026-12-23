@@ -1,6 +1,6 @@
 import { chromium } from 'playwright';
 
-// landing-hero-probe — does `/` hand a stranger a machine they can drive?
+// landing-hero-probe — does `/grid` hand a stranger a machine they can drive?
 //
 // Four modes, because the landing page has four states that can each be broken
 // on their own and none of which a unit test can reach: the SPA's vitest runs
@@ -51,7 +51,7 @@ import { chromium } from 'playwright';
 // README), against a staged slot or the live origin:
 //   node landing-hero-probe.mjs https://<lab>:8443/staging/<slot>/ switch
 
-const BASE = process.argv[2];
+const BASE = process.argv[2] && process.argv[2].replace(/\/$/, '') + '/grid';
 const MODE = process.argv[3] ?? 'live';
 if (!BASE) { console.error('usage: landing-hero-probe.mjs <base-url> [live|switch|nocaps|anon|engage|recover|resume]'); process.exit(2); }
 

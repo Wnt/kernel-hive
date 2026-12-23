@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSession } from '../data/SessionContext';
+import { useWalkinPlaneAvailable } from '../landing/heroAudience';
+import { stationPath } from '../landing/stationUrl';
 import { useMuseum } from '../state/store';
 import type { RuntimeVMManifestEntry } from '../types';
 import { deviceDrawingFor } from '../ui/device/deviceRegistry';
 import ExhibitPoster from '../ui/ExhibitPoster';
 import { mayDrive } from '../ui/grid/exhibitAccess';
 import { PRINTER_STATION } from '../ui/grid/printPlane';
+import { WALKIN_OS_IDS } from '../walkin/fixture';
 import { brochureOf, exhibitRows } from './exhibits';
 import Finder from './Finder';
 import { Hall } from './hall/engine';
@@ -22,6 +25,7 @@ import TakeApart from './TakeApart';
 import ThumbStick from './ThumbStick';
 import { usePrinters } from './usePrinters';
 import VisitPanel from './VisitPanel';
+import WalkinSeat from './WalkinSeat';
 import './museum.css';
 
 // ============================================================================
@@ -71,14 +75,12 @@ export default function MuseumView() {
 }
 
 function Closed({ error }: { error: unknown }) {
+  // Nothing that a reload would mend: the same machines are on the 2D page.
+  if (error instanceof HallMissing) return <Navigate to="/grid" replace />;
   return (
     <div className="grid-empty museum-closed" role="alert">
-      <p>
-        {error instanceof HallMissing
-          ? 'The 3D museum is not set up on this server. Every machine is still in the grid.'
-          : 'The 3D museum did not load. Reload the page to try again.'}
-      </p>
-      <Link to="/">Go to the grid</Link>
+      <p>The 3D museum did not load. Reload the page to try again.</p>
+      <Link to="/grid">Go to the grid</Link>
     </div>
   );
 }
@@ -95,8 +97,12 @@ function Visit({ tour, onError }: {
   const stations = useMuseum((state) => state.listedVms);
   const lineup = useMemo(() => [...stations, ...exhibitRows(tour)], [stations, tour]);
   const { role } = useSession();
-  /** The same visitors use a machine here as on its own page; the others read about it. */
+  /** The same visitors use a machine here as on its own page. */
   const drives = (one: RuntimeVMManifestEntry | undefined) => one !== undefined && mayDrive(role, one.transport);
+  /** The others may use a copy of some, and read about the rest. */
+  const stranger = role === 'walkin' || role === 'anon';
+  const copies = useWalkinPlaneAvailable(role === 'anon') && stranger;
+  const borrows = (id: string) => copies && WALKIN_OS_IDS.some((one) => one === id);
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const { stops } = tour;
@@ -143,16 +149,23 @@ function Visit({ tour, onError }: {
     const labels = new Map(lineup.map((vm) => [vm.id, {
       name: vm.displayName, year: vm.era_year ?? vm.year, machine: hardwareOf(tour, vm.id), blurb: vm.blurb,
     }]));
-    const made = new Hall(canvas.current!, tour, labels, {
-      onMove: setState, onThing: setThing, onError: (error) => console.warn('[museum]', error),
-      onPrinterLeft: () => printerLeft.current(),
-      onLost: () => {
-        setApart(null);
-        setSeat(null);
-        first.current = walked.current;
-        setLost((times) => times + 1);
-      },
-    });
+    let made: Hall;
+    try {
+      made = new Hall(canvas.current!, tour, labels, {
+        onMove: setState, onThing: setThing, onError: (error) => console.warn('[museum]', error),
+        onPrinterLeft: () => printerLeft.current(),
+        onLost: () => {
+          setApart(null);
+          setSeat(null);
+          first.current = walked.current;
+          setLost((times) => times + 1);
+        },
+      });
+    } catch (error) {
+      console.warn('[museum]', error);
+      onError(new HallMissing('this browser draws no 3D'));
+      return undefined;
+    }
     hall.current = made;
     // The same handle check.mjs takes the tour with.
     if (import.meta.env.DEV || import.meta.env.VITE_HALL_BASE) Object.assign(window, { __museumHall: made });
@@ -203,8 +216,16 @@ function Visit({ tour, onError }: {
     // Coming back, one stands at the machine one used.
     const at = stops.find((one) => one.station === station && one.part) ?? stops.find((one) => one.station === station);
     if (at && at.station !== stop.station) navigate(`?at=${at.key}`, { replace: true });
-    navigate(`/os/${station}`, { state: { fromMuseum: true } });
-  }, [navigate, stop, stops]);
+    const page = !stranger ? `/os/${station}` : role === 'anon' ? stationPath(station) : `/walkin/play/${station}`;
+    navigate(page, { state: { fromMuseum: true } });
+  }, [navigate, role, stop, stops, stranger]);
+  /** Loads the page again for a visitor who now has an account, at the machine they were at. */
+  const comeBack = (station: string) => {
+    const at = stops.find((one) => one.station === station && one.part === state.part);
+    const query = new URLSearchParams(window.location.search);
+    if (at) query.set('at', at.key);
+    window.location.assign(`${window.location.pathname}?${query}`);
+  };
 
   /** Gets up from a machine, back to where one stood. */
   const rise = useCallback((byKey: boolean) => {
@@ -224,11 +245,12 @@ function Visit({ tour, onError }: {
   const sitAt = (id: string) => {
     const at = state.part;
     const wantedVm = lineup.find((one) => one.id === id);
-    if (!drives(wantedVm)) { read(id); return; }
+    const borrowed = borrows(id);
+    if (!borrowed && !drives(wantedVm)) { read(id); return; }
     // A machine with a drawing is used by the keys on its model, if it has them; the printer by its parts.
     const drawing = deviceDrawingFor(id);
     const keyed = drawing !== null && !drawing.parts;
-    if (wantedVm?.transport !== 'streamhost' || !hall.current?.usable(at, id, keyed)) { enter(id); return; }
+    if ((!borrowed && wantedVm?.transport !== 'streamhost') || !hall.current?.usable(at, id, keyed)) { enter(id); return; }
     noteHallOpen(id);
     letGo();
     setReading(null);
@@ -320,6 +342,7 @@ function Visit({ tour, onError }: {
         aimed={thing !== null}
         button={button}
         words={words}
+        door={role === 'anon' ? 'Sign in' : role === 'walkin' ? 'Your account' : null}
         where={where}
         onFind={page.list}
         onGo={go}
@@ -370,7 +393,19 @@ function Visit({ tour, onError }: {
           onAway={() => { rise(false); forget(); }}
         />
       )}
-      {seat && seatVm && seatVm.id !== PRINTER_STATION && hall.current && canvas.current && (
+      {seat && seatVm && borrows(seatVm.id) && hall.current && canvas.current && (
+        <WalkinSeat
+          key={seatVm.id}
+          hall={hall.current}
+          canvas={canvas.current}
+          part={seat.part}
+          vm={seatVm}
+          onLeave={rise}
+          onFull={() => enter(seatVm.id)}
+          onAccount={() => comeBack(seatVm.id)}
+        />
+      )}
+      {seat && seatVm && drives(seatVm) && seatVm.id !== PRINTER_STATION && hall.current && canvas.current && (
         <Seat
           key={seatVm.id}
           hall={hall.current}
@@ -387,7 +422,7 @@ function Visit({ tour, onError }: {
           vm={readVm}
           machine={hardwareOf(tour, readVm.id)}
           brochure={brochureOf(readVm)}
-          onUse={drives(readVm) ? () => sitAt(readVm.id) : undefined}
+          onUse={drives(readVm) || borrows(readVm.id) ? () => sitAt(readVm.id) : undefined}
           onClose={close}
         />
       )}

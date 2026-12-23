@@ -42,7 +42,7 @@ page.on('console', (m) => {
 });
 page.on('pageerror', (e) => consoleErrors.push(`[pageerror] ${String(e).slice(0, 400)}`));
 
-await page.goto(GALLERY_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
+await page.goto(`${GALLERY_URL.replace(/\/$/, '')}/grid`, { waitUntil: 'domcontentloaded', timeout: 30000 });
 await page.waitForTimeout(3000); // manifest fetch + grid render
 
 // Click the station card. New bundles render <button class="os-card"> (aria-label

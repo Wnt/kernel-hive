@@ -20,7 +20,7 @@ const ctx = await browser.newContext({
 });
 const page = await ctx.newPage();
 
-await page.goto(`${URL_BASE}/`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+await page.goto(`${URL_BASE}/grid`, { waitUntil: 'domcontentloaded', timeout: 30000 });
 await page.waitForTimeout(3000);
 const re = new RegExp(tile, 'i');
 let card = page.locator('.os-card').filter({ hasText: re }).first();

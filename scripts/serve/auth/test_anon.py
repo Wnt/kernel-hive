@@ -293,6 +293,8 @@ class TestAnonFence(unittest.TestCase):
             frozenset(
                 {
                     "/",
+                    "/museum",
+                    "/grid",
                     "/healthz",
                     "/login",
                     "/link",
@@ -307,12 +309,20 @@ class TestAnonFence(unittest.TestCase):
                     "/walkin/signup",
                     "/walkin/signup/begin",
                     "/walkin/signup/finish",
+                    "/gallery-manifest.json",
+                    "/boot/index.json",
                 }
             ),
         )
 
     def test_the_open_prefixes_are_untouched(self):
-        self.assertEqual(gate.OPEN_PREFIXES, ("/auth/", "/ui/", "/assets/", "/posters/", "/boot/"))
+        self.assertEqual(gate.OPEN_PREFIXES, ("/auth/", "/ui/", "/assets/", "/posters/", "/boot/", "/hall/"))
+
+    def test_a_stranger_walks_the_museum_and_drives_nothing_there(self):
+        for path in ("/museum", "/grid", "/hall/177d6f2618ee/tour.json", "/hall/177d6f2618ee/aula.bin.gz"):
+            self.assertTrue(gate.is_open(path), path)
+        for path in ("/signal/win311.json", "/webrtc/win311/offer", "/mfp/hpm477/api/state"):
+            self.assertFalse(gate.allows(path, self.STRANGER), path)
 
     def test_the_command_enqueue_is_still_unreachable_from_anywhere(self):
         self.assertEqual(gate.BLOCKED_PREFIXES, ("/clientcmd/admin",))
@@ -331,8 +341,7 @@ class TestAnonFence(unittest.TestCase):
             "/admin",
             "/fleet",
             "/fleet-table.json",
-            "/museum",
-            "/gallery-manifest.json",
+            "/signal/win311.json",
             "/tiles.json",
             "/usage/stations.json",
             "/clientcmd/admin",
@@ -384,7 +393,6 @@ class TestAnonFence(unittest.TestCase):
         for path in ("/fleet", "/gallery-manifest.json", "/signal/os2warp.json"):
             self.assertTrue(gate.allows(path, self.VIEWER), path)
         self.assertTrue(gate.allows("/walkin/claim", self.WALKIN))
-        self.assertFalse(gate.allows("/gallery-manifest.json", self.WALKIN))
 
     def test_a_refused_page_still_sends_a_signed_out_browser_to_login(self):
         self.assertEqual(gate.landing_for(None), "/login")

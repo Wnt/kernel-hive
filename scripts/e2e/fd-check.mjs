@@ -5,7 +5,7 @@ const browser = await chromium.launch({ headless: false, channel: 'chrome',
   args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--ignore-certificate-errors'],
   env: { ...process.env, DISPLAY: ':1' } });
 const page = await browser.newPage({ ignoreHTTPSErrors: true, viewport: { width: 1600, height: 900 } });
-await page.goto(GALLERY_URL, { waitUntil: 'networkidle', timeout: 30000 });
+await page.goto(`${GALLERY_URL.replace(/\/$/, '')}/grid`, { waitUntil: 'networkidle', timeout: 30000 });
 await page.waitForTimeout(2000);
 const card = page.getByText(/FreeDOS/i).first();
 await card.scrollIntoViewIfNeeded();

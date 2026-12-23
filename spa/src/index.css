@@ -469,6 +469,8 @@ canvas { display: block; touch-action: none; }
 /* ---- Responsive tuning ---- */
 @media (max-width: 640px) {
   .appbar-tag { display: none; }
+  .grid-filter { flex-wrap: wrap; }
+  .grid-filter-input { flex-basis: 100%; }
   .grid-view-inner { padding: calc(var(--appbar-h, 100px) + 16px) 14px 40px; }
   /* compact bar: the badge shares the title row, the tabs get a row of their
      own that scrolls sideways instead of wrapping into a third */

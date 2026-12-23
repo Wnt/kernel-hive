@@ -1,4 +1,4 @@
-# The 3D museum (`/museum`)
+# The 3D museum (`/`)
 
 One building, **the arc**: a white shell of an entrance hall with a red carpet
 that splits into eight tunnels, and behind each a rounded room for one era. Key
@@ -21,7 +21,7 @@ the page: `hall/` draws and walks, the rest is React around it.
   files: `exhibits.bin`, `exhibits-index.json`, `atlas.png`. Nothing makes them
   any more; they are in the media archive under `hall/exhibits/`.
 
-A station gets its place at the next bake. Until then `/museum` lists it under
+A station gets its place at the next bake. Until then the museum lists it under
 "Elsewhere in the gallery", and one hidden or removed since the bake is not shown.
 
 ## Making a release
@@ -32,7 +32,7 @@ blender -b --python blender/halls/cook.py -- kaari aula out --size 4096 --sample
     --gpu METAL --hq models/
 python3 blender/halls/assemble.py out site --hq models/
 scripts/dev/publish-hall.py pack site     # build/hall/<version>/ and release.json
-cd spa && npm run dev                     # /museum serves it from build/hall/
+cd spa && npm run dev                     # / serves it from build/hall/
 scripts/dev/hall-preview.sh trial         # the museum alone, to open anywhere or send
 scripts/dev/publish-hall.py push          # to the server and the media archive
 ```
@@ -41,7 +41,7 @@ Commit `release.json` with the change, and push the release before the SPA is
 deployed: the deploy refuses a bundle whose release is not on the server. A new
 or better exact model needs no bake, only `assemble.py` and the steps after it;
 the shadow under it waits for the next one. Without a release, or without its
-files, `/museum` says so and links to the grid.
+files, the page sends the visitor to `/grid`.
 
 Between bakes one command does all of this for the models:
 
@@ -67,7 +67,7 @@ signs, sky, sun and exposure, and how to move in it:
 - `walk.stops`: for each machine, where one stands and what one looks at.
 
 `check.mjs` takes the whole tour in a browser, times it and photographs every stop,
-on `/museum` of the dev server or on the page `hall-preview.sh` makes.
+on `/` of the dev server or on the page `hall-preview.sh` makes.
 
 ## What the page adds
 

@@ -15,10 +15,10 @@ x86 Linux guest**, and let streamhost capture the Linux guest's framebuffer +
 audio exactly like every other tile. The retro machine is "bridged" through a
 minimal Linux kiosk.
 
-**28 emulator bridge tiles are live today** — the roster is the `tiles` map in
+**27 emulator bridge tiles are live today** — the roster is the `tiles` map in
 `registry/bridge-suites.json`, which is also the ledger for the bookworm→trixie
-migration below. The four originals (`c64`/VICE, `atarist`/hatari,
-`apple2`/LinApple, `amiga`/FS-UAE) each run in a permanent 3 GiB qcap scope.
+migration below. The originals (`c64`/VICE, `atarist`/hatari,
+`apple2`/LinApple) each run in a permanent 3 GiB qcap scope.
 `openvms` uses a related graphical bridge pattern and is NOT on this base:
 Linux is only the captured X server, while OpenVMS supplies the window manager
 and clients.
@@ -85,7 +85,7 @@ The base contains, ready to use:
   | Commodore 64   | `x64sc`         | VICE 3.9, **built from source** (SDL2 UI)|
   | Atari ST       | `hatari`        | Debian apt (`hatari`)                    |
   | Apple //e      | `linapple`      | source (github linappleii/linapple)      |
-  | Amiga 500      | `fs-uae`        | Debian apt (`fs-uae`) — overlay-installed on the live `amiga` kiosk first, now baked into the current `bridge-base.sh` |
+  | Amiga 500      | `fs-uae`        | Debian apt (`fs-uae`), baked into `bridge-base.sh`; the `amiga` station itself went host-native on 2026-12-23 |
   | Amstrad CPC    | `cap32`         | source (github ColinPitrat/caprice32) — still in the base image; the `amstradcpc` kiosk that used it went host-native (MAME `cpc6128`) on 2026-10-04, its overlay kept as the rollback |
 - **A bare-X kiosk** (no window manager, no display manager): autologin on tty1 →
   `startx` → `~/.xinitrc` → a single per-tile launcher `/etc/bridge/launch.sh`
@@ -200,8 +200,8 @@ Per-machine swaps for the other machines:
 - **Atari ST / EmuTOS**: `hatari --tos /opt/bridge/media/etos1024k.img --fullscreen`
 - **Apple //e / GEOS**: `linapple -f` with the ProDOS GEOS disk configured in
   `~/.linapple/linapple.conf` (LinApple bundles the //e ROM).
-- **Amiga 500 / Workbench**: `fs-uae` with a per-tile config — the deployed
-  `amiga` tile; see `scripts/build-guests/tiles/amiga.sh` for the exact launcher.
+- **Amiga 500 / Workbench**: was a windowed `fs-uae` kiosk until 2026-12-23; the
+  station is host-native now (`docs/guests/amiga500.md`).
 - **Amstrad CPC**: `cap32 -O video.scr_green_mode=0 -O video.scr_scale=3` (cap32
   bundles CPC ROMs). This was the `amstradcpc` kiosk until 2026-10-04; the station
   is host-native MAME now (`docs/guests/amstradcpc.md`).

@@ -46,6 +46,7 @@ describe('urlCorrection', () => {
 
   it('refuses to rewrite a route that is not the landing page', () => {
     expect(urlCorrection('/museum', 'win311')).toBeNull();
+    expect(urlCorrection('/grid', 'win311')).toBe('/walkin/win311');
     expect(urlCorrection('/os/irix', 'win311')).toBeNull();
     expect(urlCorrection('/admin/walkin', 'win311')).toBeNull();
   });

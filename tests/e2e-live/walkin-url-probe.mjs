@@ -1,6 +1,6 @@
 // Does a walk-in visitor keep their machine across a reload?
 //
-// `/` claims whichever station the broker has — walkin/routes.py picks "uniformly
+// `/grid` claims whichever station the broker has — walkin/routes.py picks "uniformly
 // at random among enabled pools" — so before 2026-09-14 every reload was a fresh
 // arrival: a refresh, a restored tab or the visitor's own back button rolled a new
 // station and took away the one they were driving. The landing page now publishes
@@ -45,11 +45,11 @@ const page = await ctx.newPage();
 
 let failures = 0;
 try {
-  log(`\n== 1. land on / as a stranger (${ORIGIN}) ==`);
-  await page.goto(`${ORIGIN}/`, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  log(`\n== 1. land on /grid as a stranger (${ORIGIN}) ==`);
+  await page.goto(`${ORIGIN}/grid`, { waitUntil: 'domcontentloaded', timeout: 45000 });
   const first = await settleToStation(page);
   if (!first) {
-    log('    FAIL: / never published a station into the URL');
+    log('    FAIL: /grid never published a station into the URL');
     failures++;
   } else {
     log(`    OK: the URL names the machine -> /walkin/${first}`);

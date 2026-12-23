@@ -28,7 +28,7 @@ const browser = await chromium.launch({ headless: true, args: ['--ignore-certifi
 const ctx = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1400, height: 1000 } });
 const page = await ctx.newPage();
 
-await page.goto(`${URL_BASE}/`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+await page.goto(`${URL_BASE}/grid`, { waitUntil: 'domcontentloaded', timeout: 30000 });
 await page.waitForTimeout(3000);
 const re = /Xerox Star/i;
 let card = page.locator('.os-card').filter({ hasText: re }).first();
