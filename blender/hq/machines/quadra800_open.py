@@ -237,7 +237,7 @@ def open_kit(a, arts):
         "It sits right under the holes in the top of the cover.",
         ao=(512, 512),
     )
-    add("speaker", "Loudspeaker", unit.speaker(m, arts), [mv(10, (0, 0, 60))], parent="speaker_housing")
+    add("speaker", "Loudspeaker", unit.speaker(m, arts), [mv(10, (0, 0, 60))], parent="speaker_housing", note="A small cone in a square frame, 78 mm wide.")
     add(
         "brace",
         "Chassis support brace",
@@ -296,7 +296,7 @@ def open_kit(a, arts):
         parent="mainboard",
         ao=(512, 512),
     )
-    add("heatsink", "Heat sink", [brd.heat_sink(m, arts)], [mv(9, (-105, 0, -45), (0, 0.6))], parent="mainboard")
+    add("heatsink", "Heat sink", [brd.heat_sink(m, arts)], [mv(9, (-105, 0, -45), (0, 0.6))], parent="mainboard", note="Black pins that spread the heat of the processor. A light wire clip holds it down.")
     add(
         "ic_cpu",
         "Motorola 68040 processor",
