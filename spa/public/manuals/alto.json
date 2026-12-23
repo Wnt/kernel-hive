@@ -11,7 +11,7 @@
         {
           "steps": [
             "Click the screen.",
-            "Type a question mark to see what is on the disk.",
+            "Type a question mark, without Enter, to see what is on the disk. At More? press Space.",
             "Then start the word processor, and give it half a minute:"
           ]
         },
