@@ -491,6 +491,9 @@ TALL = ("hpuxvue", "sunos414", "indyr4400", "solaris")  # one looks up a little 
 # screen and keyboard all stand on one side of it. One looks from the middle all the same.
 ASIDE = {"fmtowns": -0.12, "beos": -0.24, "aix432": 0.1}
 
+# Machines whose leads end in a plug that lies on the table: no hole for those.
+PLUGS = {"armeval"}
+
 
 def exhibit(kit, helper, stops, key, x, z, turn=0.0, away=1.25, wall=None):
     """A machine on a top 0.72 m high, and the place to look at it from. wall: the z of one behind it."""
@@ -503,7 +506,7 @@ def exhibit(kit, helper, stops, key, x, z, turn=0.0, away=1.25, wall=None):
     helper.machine(kit, key, x, 0.72, z, turn)
     with kit.at(x, 0, z, turn):
         for a, b in ends:
-            if wall is None or z + b > wall + 0.03:
+            if station not in PLUGS and (wall is None or z + b > wall + 0.03):
                 turned(kit, "dark", [(0.031, 0.72), (0.031, 0.727), (0.024, 0.733), (0.012, 0.736), (0, 0.736)], a, b,
                        sides=28)
         stand, look = kit.place([(-aside, 0, away), (-aside, 0.72 + (0.2 if key in TALL else 0.12), 0)])
