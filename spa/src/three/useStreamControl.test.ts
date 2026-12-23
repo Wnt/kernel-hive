@@ -194,6 +194,13 @@ describe('sendKeyEvent — nothing a visitor pressed stays down', () => {
       ['MetaLeft', 'Meta', false],
     ]).stuck).toEqual([0x2a]); // Shift is still held, and does report
   });
+
+  it("a Mac's Caps Lock: one press of the key when it goes on, one when it goes off", () => {
+    vi.stubGlobal('navigator', { platform: 'MacIntel' });
+    const press = [{ code: 0x3a, down: true }, { code: 0x3a, down: false }];
+    expect(run([['CapsLock', 'CapsLock', true]]).scancodes).toEqual(press);
+    expect(run([['CapsLock', 'CapsLock', false]]).scancodes).toEqual(press);
+  });
 });
 
 describe('station.key.orphanedRelease probe', () => {

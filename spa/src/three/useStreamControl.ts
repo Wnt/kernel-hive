@@ -264,7 +264,7 @@ export function createStreamController(
   // composed character (Windows reports AltGr as Ctrl_L + Alt_R; Linux as Alt_R;
   // macOS composes with either Option, which is Alt_L or Alt_R).
   const CTRL_L = 0x1d, CTRL_R = 0xe01d, ALT_R = 0xe038, ALT_L = 0x38;
-  const SHIFT_R_SCANCODE = 0x36;
+  const SHIFT_R_SCANCODE = 0x36, CAPS_LOCK_SCANCODE = 0x3a;
   const guestShiftDown = () => downScancodes.has(SHIFT_L_SCANCODE) || downScancodes.has(SHIFT_R_SCANCODE);
 
   // FI/EU keyboard fix — PRINTABLE keys resolve from KeyboardEvent.key (the
@@ -335,6 +335,13 @@ export function createStreamController(
 
     const code = e.code || e.key;
     if (keyHold.dropEvent(code, down)) return ks;
+    // macOS reports only Caps Lock's STATE: a keydown when it goes on, the keyup
+    // when it goes off. Each is one press of a key that toggles on its press.
+    if (code === 'CapsLock' && isMacPlatform()) {
+      client.sendKeyScancode(CAPS_LOCK_SCANCODE, true);
+      client.sendKeyScancode(CAPS_LOCK_SCANCODE, false);
+      return ks;
+    }
     // A release goes by the physical key, ahead of all the gating below: whatever
     // was really pressed comes up, AltGr's modifiers included, and only then is
     // the keyup half of a tap (sendCharEvent) swallowed.
