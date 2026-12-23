@@ -106,7 +106,7 @@ export class Hall {
     this.scene.add(this.sky);
     const warmed = (root: Object3D) => {
       this.keys.prepare(root);
-      return warm(root, this.scene, this.renderer, this.camera, () => this.closed);
+      return warm(root, this.scene, this.renderer, this.camera, this.darkroom.develops, () => this.closed);
     };
     this.exact = new ExactModels(this.renderer, this.scene, this.shelf, () => this.redraw(), warmed);
     this.bench = new Bench(this.exact, (place, machines) => BareTable.load(this.renderer, place, machines),
@@ -169,7 +169,7 @@ export class Hall {
       for (const machine of place.machines) machine.holder.visible = this.labels.has(machine.id);
       // The room opens with its machines in it, not with their shadows only.
       if (!this.closed) await this.exact.add(place);
-      await warm(place.group, this.scene, this.renderer, this.camera, () => this.closed);
+      await warm(place.group, this.scene, this.renderer, this.camera, this.darkroom.develops, () => this.closed);
       if (this.closed) { disposeTree(place.group); return; }
       this.scene.add(place.group);
       this.places[index] = place;

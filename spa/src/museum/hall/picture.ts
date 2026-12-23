@@ -303,17 +303,25 @@ class Pace {
   }
 }
 
+/** three.js has the question, its types do not. */
+const allReady = ({ info }: WebGLRenderer) => ((info.programs ?? []) as unknown as { isReady(): boolean }[]).every((made) => made.isReady());
+
 const tall = (thing: Object3D) => new Box3().setFromObject(thing).max.y;
 
 /** Draws the hall as well as the computer can, and more plainly on a phone or a slow one. */
 export class Darkroom {
   private picture: Picture | null;
   private pace = new Pace();
+  /** Too slow: the shaders for the plain way are being made. */
+  private leaving = false;
 
   constructor(private renderer: WebGLRenderer) {
     const able = renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float');
     this.picture = LEAN || !able ? null : new Picture(renderer);
   }
+
+  /** Whether things that come now will be drawn on a picture first, which takes other shaders than the page. */
+  get develops() { return this.picture !== null && !this.leaving; }
 
   /** The entrance hall is the one with clear glass in its roof. */
   letSunIn({ walls, group }: Pick<Place, 'walls' | 'group'>) {
@@ -323,7 +331,13 @@ export class Darkroom {
 
   /** Says whether the next picture will differ although nothing in the hall moves. */
   draw(scene: Scene, camera: PerspectiveCamera, { part, still, dt, moving }: { part: number; still: boolean; dt: number; moving: boolean }) {
-    if (this.picture && moving && this.pace.tooSlow(dt)) {
+    if (this.develops && moving && this.pace.tooSlow(dt)) {
+      // All shaders at once would stop a slow computer for seconds, so they are made while it goes on.
+      this.leaving = true;
+      this.renderer.setRenderTarget(null);
+      this.renderer.compile(scene, camera);
+    }
+    if (this.leaving && this.picture && allReady(this.renderer)) {
       this.picture.dispose();
       this.picture = null;
     }

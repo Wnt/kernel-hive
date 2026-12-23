@@ -20,14 +20,15 @@ function texturesOf(material: Material): Texture[] {
   });
 }
 
-export async function warm(root: Object3D, scene: Scene, renderer: WebGLRenderer, camera: PerspectiveCamera, stopped: () => boolean) {
+/** developed: the hall is drawn on a picture that goes through the darkroom first. */
+export async function warm(root: Object3D, scene: Scene, renderer: WebGLRenderer, camera: PerspectiveCamera, developed: boolean, stopped: () => boolean) {
   root.updateMatrixWorld(true);
   const meshes: Mesh[] = [];
   root.traverse((part) => { if (part instanceof Mesh && part.visible) meshes.push(part); });
   const point = new WebGLRenderTarget(1, 1);
   // Shaders differ by what they draw on: the page itself, or a picture still to be developed (picture.ts).
   const before = renderer.getRenderTarget();
-  if (!LEAN) renderer.setRenderTarget(point);
+  if (developed) renderer.setRenderTarget(point);
   const compiled = renderer.compileAsync(root, camera, scene);
   renderer.setRenderTarget(before);
   await compiled;
