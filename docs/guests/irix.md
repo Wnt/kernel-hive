@@ -2463,7 +2463,7 @@ Three files inside the guest, and nothing else:
 | path | what |
 |---|---|
 | `/usr/demos/Desktop/fsn` | symlink → `/usr/sbin/fsn`, root:sys, beside the shipped `buttonfly` / `Start.Demos` entries. `$HOME/Desktop` **is** the desktop |
-| `/usr/lib/filetype/local/Fsn.ftr` | the file-type rule: `MATCH glob("fsn")`, `SUPERTYPE Executable`, `CMD OPEN /usr/sbin/fsn /usr &` |
+| `/usr/lib/filetype/local/Fsn.ftr` | the file-type rule: `MATCH glob("fsn")`, `SUPERTYPE Executable`, `CMD OPEN /usr/sbin/fsn /usr`, with no `&` (the desktop adds its own, and a second one makes the double-click start nothing) |
 | `/usr/lib/filetype/local/iconlib/Fsn.fti` | the icon picture |
 
 plus a copy of the captured scan database at `/usr/demos/.FSN__usr` (the seed's
