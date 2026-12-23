@@ -37,7 +37,7 @@ from kit import Kit  # noqa: E402
 
 DESK = 0.72  # the old exhibits are modelled on a desk, the exact ones from their feet up
 AIM = 99.9  # percentile of the light that is still told apart from white
-BRIGHTEST = 5  # a lamp's own patch may burn out; 256 steps stretched over it would leave bands elsewhere
+BRIGHTEST = 9  # a lamp's own patch may burn out; 256 steps stretched over it would leave bands elsewhere
 HIDDEN = 0.3  # a point that sees this share of backs lies behind something
 UNEVEN = 0.14  # how far inside its corners a loose flat face takes its light
 
@@ -288,7 +288,7 @@ def start(args, spec):
         scene.cycles.device = "GPU"
     scene.cycles.use_adaptive_sampling = False
     scene.cycles.max_bounces = 6
-    scene.cycles.diffuse_bounces = 5  # white shells live on light passed around
+    scene.cycles.diffuse_bounces = spec.get("bounces", 5)  # white shells live on light passed around
     scene.cycles.transparent_max_bounces = 24
     scene.cycles.sample_clamp_indirect = 4
     scene.cycles.use_light_tree = True
@@ -312,8 +312,9 @@ def add_lights(scene, kit, spec):
             ob.rotation_euler = mathutils.Vector(bake.turned(facing)).to_track_quat("-Z", "Y").to_euler()
         scene.collection.objects.link(ob)
 
-    for centre, facing, w, h, watts, colour in kit.lights:
-        add("AREA", facing, centre, shape="RECTANGLE", size=w, size_y=h, energy=watts, color=colour)
+    for i, (centre, facing, w, h, watts, colour) in enumerate(kit.lights):
+        add("AREA", facing, centre, shape="RECTANGLE", size=w, size_y=h, energy=watts, color=colour,
+            spread=math.radians(kit.spreads.get(i, 180)))
     for centre, radius, watts, colour in kit.points:
         add("POINT", None, centre, shadow_soft_size=radius, energy=watts, color=colour)
     if "sun" in spec:  # facing, watts per square metre, colour
@@ -548,6 +549,14 @@ def cook(args, kit, spec, names, big, small, exhibits, exact, helper, log):
         machines.data.polygons.foreach_set("use_smooth", np.ones(len(faces), bool))
         albedo = machines.data.color_attributes.new("albedo", "BYTE_COLOR", "POINT")
         albedo.data.foreach_set("color_srgb", colour.astype(np.float32).ravel())
+    if "lid" in spec:
+        rows, across = spec["lid"].shape[:2]
+        corners = [(r * across + i, r * across + i + 1, (r + 1) * across + i + 1, (r + 1) * across + i)
+                   for r in range(rows - 1) for i in range(across - 1)]
+        black = bpy.data.materials.new("lid")
+        black.use_nodes = True
+        black.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0, 0, 0, 1)
+        bake.make_object("lid", spec["lid"].reshape(-1, 3), corners, [black], np.zeros(len(corners), int))
     others = set(scene.objects)
     for station, frame in helper.machines:
         for path, inside in exact.get(station, ()):
@@ -725,6 +734,7 @@ def write(args, kit, spec, names, big, small, exhibits, helper, lights, save=sav
         "range": top, "scale": helper.scale, "materials": materials, "meshes": meshes, "machines": machines,
         "exposure": spec.get("exposure", 0), "sky": spec.get("sky", (0, 0, 0)), "screens": spec.get("screens", 1),
         "place": spec.get("place", {"pos": [0, 0, 0], "rotY": 0}), "walk": spec.get("walk"), "lamps": lamps,
+        **({"sun": {"way": list(spec["sun"][0]), "color": list(spec["sun"][2])}} if "sun" in spec else {}),
         "bare": [entry | {"file": f"{args.part}-{entry['file']}.webp"} for entry, _ in patches]}))
     return len(blob)
 
