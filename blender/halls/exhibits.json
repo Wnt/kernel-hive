@@ -1,9 +1,16 @@
 [
+  {"id": "elea9003", "name": "Olivetti ELEA 9003", "year": 1960, "open": true},
+  {"id": "pdp1", "name": "DEC PDP-1", "year": 1960, "open": true},
+  {"id": "cdc6600", "name": "CDC 6600", "year": 1964, "open": true},
+  {"id": "pdp7", "name": "DEC PDP-7", "year": 1965, "open": true},
+  {"id": "besm6", "name": "BESM-6", "year": 1968, "open": true},
   {"id": "crayxmp", "name": "CRAY X-MP/48", "year": 1984, "open": true},
   {"id": "voyager", "name": "SPARCstation Voyager", "year": 1994},
+  {"id": "onyx", "name": "Silicon Graphics Onyx", "year": 1996, "behind": 0.6},
   {"id": "ultra80", "name": "Sun Ultra 80", "year": 1999},
   {"id": "blade1000", "name": "Sun Blade 1000", "year": 2000},
   {"id": "g4cube", "name": "Power Mac G4 Cube", "year": 2000},
+  {"id": "fuel", "name": "Silicon Graphics Fuel", "year": 2002},
   {"id": "g5", "name": "Power Mac G5", "year": 2004},
   {"id": "ultra45", "name": "Sun Ultra 45", "year": 2006}
 ]

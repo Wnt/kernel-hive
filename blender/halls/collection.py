@@ -7,8 +7,9 @@ from pathlib import Path
 import numpy as np
 from rooms import room_of, year_of
 
-# Machines to look at, with no station: id (of the exact model), name, year, and "open" for
-# one that is walked round and so stands on the open floor of its room.
+# Machines to look at, with no station: id (of the exact model), name, year, "open" for
+# one that is walked round and so stands on the open floor of its room, and "behind" for the
+# metres to keep free at the back of one whose rear opens.
 EXHIBITS = Path(__file__).with_name("exhibits.json")
 REGISTRY = Path(__file__).resolve().parents[2] / "scripts/stations-registry.py"
 
@@ -123,6 +124,7 @@ class Helper:
         self.ends = ends or {}  # where the leads of the exact ones end on the table
         self.boxes, self.floor = boxes or {}, floor or {}
         self.open = {station for station, entry in show().items() if entry.get("open")}
+        self.behind = {station: entry["behind"] for station, entry in show().items() if "behind" in entry}
         self.cards = {}  # key -> where its card stands, if not beside it on the table
         index = json.loads((out / "exhibits-index.json").read_text())
         self.about, self.by_key = {}, {}
