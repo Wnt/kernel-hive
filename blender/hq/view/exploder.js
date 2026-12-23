@@ -18,7 +18,7 @@ export class Exploder{
         o.quaternion.premultiply(q);a.fromArray(m.at);const b=a.clone().applyQuaternion(q);o.position.add(a).sub(b)}}
     this.scene.updateMatrixWorld(true);for(const w of this.wires)w.update()}
   cable(c){const S=20,R=5,n=c.wires.length,g=new T.BufferGeometry(),P=new Float32Array(n*(S+1)*R*3),N=new Float32Array(P.length),C=new Float32Array(P.length),I=[],col=new T.Color();
-    c.wires.forEach((w,i)=>{col.set(w);for(let s=0;s<=S;s++)for(let r=0;r<R;r++){const k=(i*(S+1)+s)*R+r;col.toArray(C,k*3);if(s<S){const a=k,b=(i*(S+1)+s)*R+(r+1)%R;I.push(a,b,b+R,a,b+R,a+R)}}});
+    c.wires.forEach((w,i)=>{col.set(w);for(let s=0;s<=S;s++)for(let r=0;r<R;r++){const k=(i*(S+1)+s)*R+r;col.toArray(C,k*3);if(s<S){const a=k,b=(i*(S+1)+s)*R+(r+1)%R;I.push(a,b+R,b,a,a+R,b+R)}}});
     g.setIndex(I);g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('color',new T.BufferAttribute(C,3));
     const mesh=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.45,side:T.DoubleSide}));mesh.frustumCulled=false;mesh.castShadow=true;this.root.add(mesh);
     const A=this.find(c.a.node),B=this.find(c.b.node),inv=new T.Matrix4(),mx=new T.Matrix4();
