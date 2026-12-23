@@ -39,7 +39,8 @@ Picture 336908969689/01 is altered (keys and legends make no sense) and was not 
 | NOKIA under the screen | print, 4 mm patch | 800931353284/08; letters 388486561629/10 | SCALED |
 | Fine steps in the screen frame | three shallow ledges | 800931353284/08; 388486561629/05 | SCALED; depth ESTIMATE |
 | Keyboard grid, application keys | `board()` in the layout | 800931353284/08 | SCALED |
-| Keyboard legends | English (UK) layout | guide, page 11; look of the print 168803471213/14 to /16 | layout MEASURED, sizes SCALED |
+| Keyboard legends | Nordic layout with English application keys, the same as in the station and its drawing in the gallery | lisakuvat/nappaimisto-auki-1; look of the print 168803471213/14 to /16 | layout seen, sizes SCALED |
+| Travel of the keys | 0.5 mm, power key and joystick 0.3 mm, joystick tilts 6 degrees, cover ring 2.5 degrees | none | ESTIMATE |
 | Legend typeface | Fira Sans Condensed (OFL) stands in for Nokia Sans | none | ESTIMATE |
 | Joystick, its recess | ringed cap 6.4 mm | 800931353284/08; 168803471213/14 | SCALED; heights ESTIMATE |
 | Ringer slots by the keyboard | two, 7 mm | 800931353284/08 | SCALED |

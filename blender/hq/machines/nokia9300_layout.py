@@ -152,7 +152,7 @@ ARCH = [(232, 47), (229, 200), (227.5, 400), *RING]
 _IN = [(231, 500), (232, 560), (235, 610), (241, 650), (257, 699), (272, 717), (292, 730), (318, 738), (354.5, 741)]
 ARCH_IN = [*smooth([*_IN, *mirror(_IN)[1:]]), (479, 404)]
 
-# --- communicator keyboard (UK layout, user's guide page 11) ---------------------------------------
+# --- communicator keyboard (Nordic layout, as in the station) ---------------------------------------
 ROW = (5.6, 11.1, 17.7, 24.7, 31.7, 38.8)
 X0, FIRST, U = -56.0, 9.6, 9.1
 APPS = ("Desk", "Telephone", "Messaging", "Web", "Contacts", "Documents", "Calendar", "My own")
@@ -172,13 +172,23 @@ def board():
     """(name, left, right, far edge, near edge) with y counted from the hinge towards the typist."""
     w = (col(12) - X0) / 8
     out = [(n, X0 + w * i, X0 + w * (i + 1), ROW[0], ROW[1]) for i, n in enumerate(APPS)]
-    rows = (["Esc", *"1234567890", "=", "back"], ["tab", *"QWERTYUIOP", "~"], ["Caps", *"ASDFGHJKL", ";", "'"], ["shiftl", *"ZXCVBNM", "up", "/", "shiftr"])
+    rows = (["Esc", *"1234567890", "+", "back"], ["tab", *"QWERTYUIOP", "Å"], ["Caps", *"ASDFGHJKL", "Ö", "Ä"], ["shiftl", *"ZXCVBNM", "up", "-", "shiftr"])
     for r, names in enumerate(rows):
         out += [(n, col(i), col(i + 1), ROW[r + 1], ROW[r + 2]) for i, n in enumerate(names)]
     out.append(("enter", col(12), col(13), ROW[2], ROW[4]))
     for n, a, b in (("Ctrl", 0, 1), ("Chr", 1, 2), (",", 2, 3), (".", 3, 4), ("space", 4, 7), ("left", 7, 8), ("down", 8, 9), ("right", 9, 10), ("Menu", 10, 11)):
         out.append((n, col(a), col(b), ROW[5], None))
     return out
+
+
+# The station's drawing of the phone (spa/src/ui/device/nokia9300/keys.ts) has an id for each key; the nodes take them, "_" for ".".
+KEY_ID = dict(zip(APPS, ("app_desk", "app_tel", "app_msg", "app_web", "app_contacts", "app_docs", "app_cal", "app_own"), strict=True))
+KEY_ID |= {"back": "bksp", "+": "eq", "Å": "hash", "Ö": "semi", "Ä": "quote", "-": "slash", "shiftl": "shift_l", "shiftr": "shift_r", ",": "comma", ".": "period"}
+COVER_ID = {"*": "star", "#": "hash", "softl": "soft_l", "softr": "soft_r"}
+
+
+def key_id(n):
+    return "key_" + (KEY_ID.get(n) or ("k" + n if n.isdigit() else n.lower()))
 
 
 def board_key(ent):

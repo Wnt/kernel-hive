@@ -85,6 +85,36 @@ def swing(parts):
     return parts
 
 
+PRESS = {"key_joy": 0.3, "cover_power": 0.3, "cover_nav": 0.3}  # mm; the rest go down by 0.5, all ESTIMATE
+TILT = {"key_joy": 6.0, "cover_nav": 2.5}  # degrees towards the side that is pressed
+
+
+def controls(lid, stay):
+    """The keys, each a node of its own under "keys", "command_keys" or "cover_keys". `press` is the way a key goes down."""
+    out = {}
+    for obs, turn in ((stay, LEAN), (lid, LEAN - OPEN)):
+        r = geo.Matrix.Rotation(geo.math.radians(turn), 3, "X")
+        for o in obs:
+            if name := o.pop("control", None):
+                out.setdefault(name, (r, []))[1].append(o)
+    kit = {}
+    for name, (r, obs) in out.items():
+        co = [r.transposed() @ v.co for o in obs for v in o.data.vertices]
+        lo, hi = ([f(c[i] for c in co) for i in range(3)] for f in (min, max))
+        up = -1 if name.startswith("key_cba") else 1  # these look out of the inner face of the lid
+        at = r @ geo.Vector(((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2] if name in TILT or up < 0 else hi[2]))
+        kit[name] = d = {"of": "phone", "parts": obs, "at": tuple(at)}
+        if name != "screen_outer":
+            d["under"] = "command_keys" if up < 0 else "keys" if name.startswith("key_") else "cover_keys"
+            d["press"] = tuple(r @ geo.Vector((0, 0, -up * PRESS.get(name, 0.5))))
+            if name in TILT:
+                x, y, z = (r @ geo.Vector(v) for v in ((1, 0, 0), (0, 1, 0), (0, 0, 1)))
+                # the cover reads with its ear end, +x, up
+                side = {"up": y, "down": -y, "left": -x, "right": x} if name == "key_joy" else {"up": x, "down": -x, "left": y, "right": -y}
+                d["tilt"] = {n: (tuple(z.cross(v)), TILT[name]) for n, v in side.items()}
+    return kit
+
+
 def far_parts(m):
     k = m["skin"]
 
@@ -112,6 +142,7 @@ def build(a, arts):
         glass = geo.face("screen", [(0, -20, 9.0), (0.1, -20, 9.0), (0, -20.1, 9.0)], (0, 0, 1), m["screen"])
     for g in (lid, stay, door, [glass]):
         pose(g)
+    keys = controls(lid, stay)
     box = place(charger.body(m, arts), CHARGER, TURN)
     jack = pose_at((-65.7, *body.JACK))
     end, start = charger.plug(m, jack)
@@ -145,6 +176,7 @@ def build(a, arts):
         "groups": {"phone": stay, "charger": box, "cables": wires},
         "far_cables": True,
         "glass": glass,
+        "controls": keys,
         "ground": paint(m["band"]),
         "far": far,
         "noao": ("cables",),

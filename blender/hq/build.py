@@ -58,6 +58,7 @@ def main():
     print(f"[hq] modelled {time.time() - t0:.1f}s", flush=True)
     groups = []
     doors = kit.get("panels", {})  # what opens: see panels.py
+    controls = kit.get("controls", {})  # what one can press: see panels.py
     panels.check_bays(kit)
     tube = [p for parts in [*kit["groups"].values(), *(d["parts"] for d in doors.values())] for p in parts if p.name.startswith("tube_edge")]
     if tube:  # unlit border of a picture tube, the same surface as the picture
@@ -72,6 +73,7 @@ def main():
                 bpy.context.collection.objects.unlink(o)
     for gname, parts in kit["groups"].items():
         parts = panels.tag(parts, doors, gname)
+        panels.tag_controls(controls, gname)
         geo.weigh([p for p in parts if len(p.data.polygons) > 1 and not p.name.startswith(("caps", "tube_edge"))])
         for p in parts:
             pl.grain_uv(p)
@@ -105,11 +107,16 @@ def main():
     bpy.data.objects.remove(floor)
     if case:
         return pl.export([*panels.separate(groups, doors), *glass], f"{out}/{name}.case.glb", panels.bays(kit))
-    pl.export([*groups, *glass], f"{out}/{name}.near.glb")
+    loose = panels.loosen(groups, controls) if controls else []
+    pl.export([*groups, *loose, *glass], f"{out}/{name}.near.glb")
     if not quick:
         far = geo.join(kit["far"](), "far")
         extra = kit["far_extra"]() if "far_extra" in kit else []  # parts with a sheet of their own: exported as they are
         root = bpy.data.objects["machine"]
+        for o in [o for o in loose if o.type == "EMPTY"]:
+            loose.remove(o)
+            bpy.data.objects.remove(o)
+        groups += loose
         for o in [*groups, *glass]:  # back to millimetres for the bake
             o.parent = None
         bpy.data.objects.remove(root)

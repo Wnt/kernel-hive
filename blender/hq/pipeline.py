@@ -444,7 +444,7 @@ def export(obs, path, extras=None):
     bpy.context.collection.objects.link(root)
     root.scale = (0.001,) * 3
     for o in obs:
-        o.parent = root
+        o.parent = o.parent or root
     bpy.ops.object.select_all(action="DESELECT")
     for o in [root, *obs]:
         o.select_set(True)
