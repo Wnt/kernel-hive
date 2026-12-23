@@ -100,41 +100,81 @@ def drive(m, uv, rects):
 
 
 def drive_frame(m, uv, flat):
-    """Bent steel sheet that carries the drive over the main board: open in the middle, three feet."""
+    """Bent steel tray that carries the drive over the main board: two rails, a closed plate a little lower between them, four
+    screws, and the spring that earths the keyboard's rear plate."""
     x0, x1, y0, y1, z0, _ = lay.DRIVE
-    a, b, c = lay.FRAME_FEET
-    top = z0 - 0.5
-    pts = [
-        (38.2, 85.6),
-        (50, 85.6),
-        (50, 95.6),
-        (181, 95.6),
-        (181, 74),
-        (194, 74),
-        (194, 95.6),
-        (197.5, 95.6),
-        (197.5, 193.4),
-        (14.5, 193.4),
-        (14.5, 182.6),
-        (56, 182.6),
-        (56, 106),
-        (38.2, 95.0),
-    ]
-    plate = geo.prism("bits_sheet", pts, "z", top - 1.0, top, m["bits"])
-    geo.cut(plate, [geo.prism("t", geo.rrect(100, 68, 5, 4, 131, 142), "z", 20, 40, None)], m["bits"])
-    geo.cut(plate, [geo.cylinder("t", 1.8, 20, 40, "z", None, q[:2], 12) for q in (b, c)], m["bits"])
+    a, b, c, d = lay.FRAME_FEET
+    top, low = z0 - 0.5, z0 - 4.2
+    front = [(38.2, 85.6), (50, 85.6), (50, 95.6), (181, 95.6), (181, 74), (194, 74), (194, 95.6), (197.5, 95.6), (197.5, 105.4), (38.2, 105.4)]  # fmt: skip
+    rear = [(14.5, 182.6), (197.5, 182.6), (197.5, 193.4), (184, 193.4), (184, 200.4), (173, 200.4), (173, 193.4), (14.5, 193.4)]  # fmt: skip
+    plate = geo.prism(
+        "bits_sheet", [(52, 104.6), (197.5, 104.6), (197.5, 183.4), (62, 183.4)], "z", low, low + 0.8, m["bits"]
+    )
+    slots = [
+        (187.0, 157, 2.2, 15),
+        (173.4, 157, 2.2, 15),
+        (180.2, 150, 11.2, 2.2),
+        (86, 144.6, 2.2, 2.2),
+    ]  # spring tongue, hole
+    geo.cut(plate, [geo.box("t", (w, h, 4), (x, y, low - 2), None, 0) for x, y, w, h in slots], m["bits"])
+    out = [flat(plate, "sheet")]
+    for pts, holes in ((front, (c,)), (rear, (b, d))):
+        rail = geo.prism("bits_rail", pts, "z", top - 1.0, top, m["bits"])
+        geo.cut(rail, [geo.cylinder("t", 1.8, 20, 40, "z", None, q[:2], 12) for q in holes], m["bits"])
+        out.append(flat(rail, "sheet"))
     k = Kit(uv)
-    k.at(132, y1 + 1.0, top - 0.5).box(128, 1.0, 7.0, "zinc")  # upright rear edge
-    k.at(56.5, 140, top - 5.0).box(1.0, 60, 4.6, "zinc")
+    for y, x in ((105.0, 52.4), (183.0, 62.4)):  # walls between the rails and the plate
+        k.at((x + 197.5) / 2, y, low).box(197.5 - x, 0.8, top - low - 0.2, "sheet")
+    k.at(116, y1 + 1.0, top - 0.5).box(108, 1.0, 5.0, "sheet")  # upright rear edge
+    k.at(181, 100.4, top - 1.0, 0, 180).screw(2.4, 0, 1.4)  # two screws hold the drive, from below
+    k.at(193.4, 138.5, low - 0.5).box(8.0, 55, 0.45, "black")  # black strip at the slot end
+    k.at(193.4, 148, low - 0.5, 0, 180).screw(2.4, 0, 1.4)
+    for x, y in ((72, 97.5), (111, 97.5), (63, 98), (170, 188), (105, 187.5), (72, 187.5), (63, 187.5)):
+        k.at(x, y, top - 1.0, 0, 180).tube([(1.2, 0), (1.2, 0.02)], "void", "z", 8)  # spare holes
     k.at(38.7, 90.3, a[2] + 0.1).box(
-        1.0, 9.4, top - a[2] - 0.6, "zinc"
+        1.0, 9.4, top - a[2] - 0.6, "sheet"
     )  # leg down to the star of bare copper on the board
-    k.at(43.5, 90.0, a[2] + 0.05).box(9.6, 9.4, 0.9, "zinc")
-    for x, y, z in ((a[0], a[1], a[2] + 0.95), (b[0], b[1], top), (c[0], c[1], top)):
-        k.at(x, y, z).screw(2.6, 0, 1.6)
-    k.at(b[0], b[1], 0).tube([(1.4, top - 7), (1.4, top - 0.4)], "steel", "z", 8)
-    k.at(c[0], c[1], 0).tube([(1.4, top - 7), (1.4, top - 0.4)], "steel", "z", 8)
-    return [flat(plate, "zinc"), k.make("bits_frame", m["bits"])]
+    k.at(46.5, 90.0, a[2] + 0.05).box(15.6, 9.4, 0.9, "sheet")
+    k.at(53.8, 85.7, a[2] + 0.1).box(
+        5.6, 0.8, 15.2, "sheet"
+    )  # spring: up from the same screw, bent over towards the keyboard
+    k.at(53.8, 81.4, a[2] + 14.7).box(5.6, 9.2, 0.6, "sheet")
+    k.at(43.5, 90.0, a[2] + 0.95).screw(2.6, 0, 1.6)
+    for x, y, _ in (b, c, d):
+        k.at(x, y, top).screw(2.6, 0, 1.6)
+        k.at(x, y, 0).tube([(1.4, top - 7), (1.4, top - 0.4)], "steel", "z", 8)
+    return [*out, k.make("bits_frame", m["bits"])]
+
+
+# --- shield under the main board -------------------------------------------------------------------------
+
+
+def shield(m, uv, flat):
+    """Steel sheet under the main board, open over the vents: a strip across the front with three raised tabs on the posts of the case screws, small
+    tabs that take the board's screws, two uprights at the right."""
+    z, t = 5.3, 0.6
+    pts = [(-184, -54), (186, -54), (186, 172), (192.2, 172), (192.2, 186), (177.2, 186), (177.2, 183.5), (24, 183.5), (24, 160), (-100, 160), (-100, 131), (-125, 131), (-125, 8), (-184, 8)]  # fmt: skip
+    ob = geo.prism("bits_shield", pts, "z", z, z + t, m["bits"])
+    spots = [(lay.X(u), lay.Y(v)) for u, v in lay.SCREWS]
+    cuts = [geo.cylinder("t", 4.2, 0, 12, "z", None, q, 14) for q in [*spots, (-178, 20), lay.KEY_POST[:2]]]
+    cuts += [geo.cylinder("t", 6.0, 0, 12, "z", None, q, 14) for q in lay.CASE_HOLES]
+    cuts += [geo.box("t", (57, 50, 12), (x, 163.5, 0), None, 0) for x in (74, 148.5)]
+    geo.cut(ob, cuts, m["bits"])
+    k = Kit(uv)
+    k.at(1, -53.7, z).box(369, 0.6, 2.6, "sheet")  # turned-up front edge
+    for x, y in lay.CASE_FRONT:
+        k.at(x, y, 10.5).box(17, 9.4, 0.8, "sheet")
+        k.tube([(2.6, 0.8), (2.6, 0.83)], "void", "z", 12)
+        k.at(x, -53.4, z).box(17, 0.6, 6.0, "sheet")
+    for (u, v), (x, y) in zip(lay.SCREWS, spots, strict=True):
+        if (u, v) in lay.STARS[:-1]:
+            k.at(x, y, lay.Z0 - 1.2).box(9.0, 8.4, 0.7, "sheet")
+            k.at(x - 4.8, y, z + t).box(0.6, 8.4, lay.Z0 - 0.5 - z - t, "sheet")
+    k.at(181.0, 71.5, z).box(0.8, 9.0, 18.0, "sheet")
+    k.at(191.4, 180.0, z).box(0.8, 11.0, 19.0, "sheet")
+    for x, y, h in ((181.0, 71.5, 13.0), (191.4, 180.0, 14.0)):
+        k.at(x - 0.42, y, z + h, 0, -90).tube([(1.5, 0), (1.5, 0.02)], "void", "z", 10)
+    return [flat(ob, "sheet"), k.make("bits_shieldtabs", m["bits"])]
 
 
 # --- transformer -------------------------------------------------------------------------------------------
@@ -190,17 +230,52 @@ def transformer(m, uv, rects):
 # --- keyboard -------------------------------------------------------------------------------------------------
 
 
+def ribbon(k, a, b):
+    """Printed film between two edges (lists of points), with its dark tracks, seen from both sides."""
+
+    def quad(p, col, d, back=False):
+        n = k.at()._add([tuple(c + e for c, e in zip(q, d, strict=True)) for q in p])
+        k.poly([n + 3, n + 2, n + 1, n] if back else [n, n + 1, n + 2, n + 3], col)
+
+    mix = lambda p, q, t: tuple(c + (d - c) * t for c, d in zip(p, q, strict=True))  # noqa: E731
+    for i in range(len(a) - 1):
+        off = (0.1, 0, 0) if i == len(a) - 2 else (0, 0, -0.1)  # the outer side, away from the plate
+        face = [a[i], a[i + 1], b[i + 1], b[i]]
+        quad(face, "keyfilm", off, True)
+        quad(face, "keyfilm", (0, 0, 0), False)
+        for j in range(14):
+            t = 0.07 + j * 0.066
+            u = t + 0.03
+            line = [mix(a[i], b[i], t), mix(a[i + 1], b[i + 1], t), mix(a[i + 1], b[i + 1], u), mix(a[i], b[i], u)]
+            quad(line, "keyplate", tuple(1.5 * c for c in off), True)
+
+
 def keyboard_base(m, uv, flat):
-    """Thin plate on the slope of the deck, a switch under every key, two film tails that reach the sockets on the board."""
+    """Black frame on the slope of the deck with a switch under every key, closed from below by a steel plate on 18 screws and three
+    rubber pegs; the switch film between them ends in two tails that reach the sockets on the board."""
     c = math.cos(math.radians(TILT))
     lo = lambda y: deck_z(y) - 8.6 / c  # noqa: E731
     a, b = -52.4, 79.0
     plate = geo.prism(
-        "bits_plate", [(a, lo(a) - 2.0), (b, lo(b) - 2.0), (b, lo(b)), (a, lo(a))], "x", -186, 186, m["bits"]
+        "bits_plate", [(a, lo(a) - 1.4), (b, lo(b) - 1.4), (b, lo(b)), (a, lo(a))], "x", -186, 186, m["bits"]
     )
-    geo.cut(
-        plate, [geo.box("t", (20, 20, 60), (190, 82, 0), None, 0)], m["bits"]
-    )  # corner cut for the post of the drive's frame
+    steel = geo.prism(
+        "bits_rearplate",
+        [
+            (a, lo(a) - 2.0),
+            (b + 0.6, lo(b) - 2.0),
+            (b + 0.6, lo(b) + 1.2),
+            (b, lo(b) + 1.2),
+            (b, lo(b) - 1.45),
+            (a, lo(a) - 1.45),
+        ],
+        "x",
+        -185.6,
+        185.6,
+        m["bits"],
+    )
+    for o in (plate, steel):  # corner cut for the post of the drive's frame
+        geo.cut(o, [geo.box("t", (20, 20, 60), (190, 82, 0), None, 0)], m["bits"])
     k = Kit(uv)
     for keys in (prints.keys(), prints.fkeys()):
         for _, _, x, y, w, h, _ in keys:
@@ -208,35 +283,23 @@ def keyboard_base(m, uv, flat):
             k.at(0, 0, 27.0, 0, 0, TILT)
             k.box(13.4 if w > 14 else 9.6, 13.4 if h > 14 else 9.6, 3.2, "black", px, py, -8.55, taper=0.6)
             k.box(5.2, 5.2, 2.6, "white", px, py, -5.4)
-    for x in (-141, 15, 54):  # steel tabs at the rear edge
+    for x in (-141, 15, 172):  # tabs of the rear plate, for the three screws that hold the keyboard
         k.at(x, 81.4, lo(79) - 0.9).box(9.0, 6.6, 1.0, "zinc")
-        k.tube([(1.5, 1.0), (1.5, 1.03)], "void", "z", 10)
-    for u, v in lay.KEY_PLUGS:
-        x, y = lay.X(u), lay.Y(v)
-        for s in (-1.8, 1.8):  # films, 45 mm wide
-            z = lay.ZB + 6.7
-            n = k.at()._add(
-                [
-                    (x + s, y - 22.5, z),
-                    (x + s, y + 22.5, z),
-                    (x + s, y + 22.5, lo(y + 22.5) - 1.9),
-                    (x + s, y - 22.5, lo(y - 22.5) - 1.9),
-                ]
-            )
-            k.poly([n, n + 1, n + 2, n + 3], "flat")
-            k.poly([n + 3, n + 2, n + 1, n], "flat")
-    # stiffening ribs and rivets on the lower side, plain because no picture shows it
-    for x in (-150, -90, -30, 30, 90):
-        n = k._add(
-            [
-                (x - 2, -44, lo(-44) - 2.02),
-                (x + 2, -44, lo(-44) - 2.02),
-                (x + 2, 70, lo(70) - 2.02),
-                (x - 2, 70, lo(70) - 2.02),
-            ]
-        )
-        k.poly([n + 3, n + 2, n + 1, n], "grey")
-    return [flat(plate, "keyplate"), k.make("bits_keybase", m["bits"])]
+        k.at(x, 82.4, lo(79) + 0.1).screw(2.2, 0, 1.4)
+    for i, (u, v) in enumerate(lay.KEY_PLUGS):
+        # films: over the plate's right edge, folded back under it, slanting to the rear and down into their sockets
+        x, y, gap = lay.X(u), lay.Y(v), 2.5 + 0.45 * i
+        rear = [(186.3, 1.0), (178.0, 26.0), (x, y + 22.5)]
+        front = [(186.3, -44.0), (170.0, -22.0), (x, y - 22.5)]
+        rows = [[(p, q, lo(q) - gap) for p, q in e] + [(*e[-1], lay.ZB + 6.7)] for e in (rear, front)]
+        ribbon(k, *rows)
+    k.at(186.35, -21.5, lo(-21.5) - 1.0, 0, 0, TILT).box(0.4, 45, 2.0, "keyfilm", z=-1.6)
+    for x, y in ((-164, -7), (-8, -9), (109, -12)):  # rubber pegs that rest on the board
+        k.at(x, y, lo(y) - 2.0, 0, 180).tube([(2.6, 0), (2.6, 3.4), (1.9, 4.2)], "black", "z", 12)
+    k.at(-142, 13, lo(13) - 2.05, 0, 180, -TILT).box(24, 20, 0.6, "yellowfoam")
+    for x, y in lay.KEY_SCREWS:
+        k.at(x, y, lo(y) - 2.0, 0, 180, -TILT).screw(2.3, 0, 0.4 if x == 164 else 1.1)  # the film lies over one of them
+    return [flat(plate, "keyplate"), flat(steel, "sheet"), k.make("bits_keybase", m["bits"])]
 
 
 # --- batteries ---------------------------------------------------------------------------------------------------

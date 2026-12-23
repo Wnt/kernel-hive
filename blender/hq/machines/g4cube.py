@@ -22,6 +22,9 @@ from machines import g4cube_case as cc
 from machines import g4cube_display as sd
 from machines import g4cube_ports as cp
 from machines import merge, paint, place
+from machines.g4cube_inside import open_art, open_kit
+
+__all__ = ["art", "build", "open_art", "open_kit"]
 
 UNIT = (205, 40, 0)
 MON = (-120, -30, 0)

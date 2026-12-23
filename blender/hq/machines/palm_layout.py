@@ -42,6 +42,22 @@ SOUNDER = (5.8, 57.2, 9.8)
 SPRINGS = ((-17.6, 39.9), (-17.6, 28.4))  # solder joints of the two springs (J3)
 VR1 = [(26.6, 55.6 + 1.9 * i) for i in range(5)]
 
+# rear side of the display: driver board, seen from behind like the rest. SCALED roughly from two small frames (6sOor8-CGVA 00m59s, 01m00s)
+REAR = (-36.4, 21.5, 34.6, 112.8)
+DRIVER = [(-35.8, 47.2), (34.0, 47.2), (34.0, 111.9), (-35.8, 111.9)]
+DRIVER_Y = (-13.2, -12.1)  # its two sides in palm_unit's y
+SOPS = [
+    (-2.2, 66.0, 10.0, 5.4, 8),
+    (9.0, 66.0, 8.6, 5.4, 7),
+    (-3.0, 57.0, 8.6, 5.4, 7),
+]  # u, z, length, width, legs a side
+DRIVES = [(-9.6 + 4.6 * i, 90.0) for i in range(6)]  # row of six under the upper tape
+PASSIVES = [
+    *((u, 53.5 + 2.6 * i) for u in (-12.6, -10.2) for i in range(8)),
+    *((u, 53.4 + 2.6 * i) for u in (5.0, 8.2, 11.4, 14.6) for i in range(3)),
+]
+NOTCH = (102.4, 1.6)  # the memory card's two half-round notches for the latches: z, radius
+
 # silkscreen: text, u, z, height, turn
 PRINT = [
     ("P2", -31.9, 77.4, 1.3, 0), ("C1", -11.6, 76.0, 1.5, 0), ("C2", -18.7, 52.7, 1.5, 0), ("L3", -22.0, 51.2, 1.5, 0), ("P1", 20.2, 75.6, 1.4, 0), ("R78", 23.4, 72.4, 1.4, 90),
