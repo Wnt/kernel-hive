@@ -35,9 +35,13 @@
  "page": {
   "maker_year": "Be, Inc., 1995 (this Dual603 production model: 1996)",
   "intro": "A dual-processor PowerPC tower for BeOS, with two load bars on the front that show how busy each processor is and a 37-pin GeekPort at the rear for home-built electronics. The Gateway Vivitron display beside it is a stand-in of the period, not a documented BeBox monitor.",
-  "dims": [["Tower", "210 x 398 x 461 mm (8.28 x 15.68 x 18.15 in), from Be's own specification"], ["Port positions", "read off photos scaled by the standard D-sub pitches"], ["Estimates", "depth of the front ribs, step heights of the port bezel, position of the feet, chassis openings"], ["Not shown", "its own monitor, keyboard and mouse (free choice, none identified), expansion cards, serial label"]],
+  "dims": [["Tower", "210 x 398 x 461 mm (8.28 x 15.68 x 18.15 in), from Be's own specification"], ["Port positions", "read off photos scaled by the standard D-sub pitches"], ["Estimates", "depth of the front ribs, step heights of the port bezel, position of the feet, chassis openings"], ["Inside", "Dual603e-133, board 268 x 350 mm; places of the parts read off an owner's photo squared up on the standard pitch of the ISA and PCI contacts, to about 0.4 mm; the machine opened in a video gives the heat sinks, memory and cables"], ["Estimates inside", "the board behind the power supply and its solder side, heights of small parts, drive bodies, how shelf and cage are fastened, route of the diskette cable"], ["Not shown", "its own monitor, keyboard and mouse (free choice, none identified), expansion cards, serial label"]],
   "cams": [["Overview", [-0.233, 0.595, 1.505], [0.238, 0.148, 0.016]], ["Front", [0, 0.24, 1.25], [0, 0.2, 0]], ["Load bars", [0, 0.22, 0.6], [0, 0.11, 0.2]], ["Badge", [0.01, 0.35, 0.42], [0, 0.346, 0.22]], ["Drives", [-0.02, 0.27, 0.46], [0, 0.236, 0.22]], ["Rear", [0.22, 0.42, -1.25], [0, 0.19, 0]], ["Ports", [0.02, 0.27, -0.6], [0, 0.26, -0.21]], ["GeekPort", [0.02, 0.22, -0.4], [0.022, 0.207, -0.21]]],
   "photo": {"file": "spa/public/posters/beos/gallery/03-production-bebox-in-use-386488165.webp", "alt": "A production BeBox in use, blue with a light front, both load bars lit", "cap": "unused"}
  },
- "with": [{"model": "mon_bebox", "pos": [0.385, 0, 0.06], "rotY": -0.2, "screen": true}]
+ "with": [{"model": "mon_bebox", "pos": [0.385, 0, 0.06], "rotY": -0.2, "screen": true}],
+ "open": [{"unit": "bebox", "name": "Computer", "views": {
+  "0": [[-0.72, 0.62, 1.0], [0, 0.19, 0]],
+  "2": [[-1.25, 0.72, 0.95], [0.08, 0.2, 0]],
+  "10": [[-0.738, 0.865, 1.673], [-0.075, 0.221, 0.083]]}}]
 }

@@ -153,3 +153,6 @@ def build(a, arts):
         glass["group"], glass["order"], glass["deg"] = "monitor", 1, float(-OPEN)
         glass["axis"], glass["move"] = panels.gl(turn["axis"]), panels.gl((0, 0, 0))
     return kit
+
+
+from machines.pet2001_open import open_art, open_kit  # noqa: E402, F401

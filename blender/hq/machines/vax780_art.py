@@ -1,5 +1,5 @@
 """Printed matter of the VAX-11/780 cabinets, all drawn: the word marks (traced from the plate photo), the
-console control panel's legends (from the Hardware User's Guide, figure 2-1), the 869D power controller's
+console control panel's legends (places and letters from the Commons photo DSC09593), the 869D power controller's
 legends (Installation Manual, figure 9-31), the filter mesh and the rail holes. One see-through atlas,
 vax780_decals.png, and one of plain colours, vax780_plain.png. Sources: vax780_racks.sources.md."""
 
@@ -7,19 +7,20 @@ import math
 
 import art
 
-HELV, HELVB = "Helvetica", "Helvetica:bold"
+HELV, HELVB, HELVM = "Helvetica", "Helvetica:bold", "Helvetica Neue:bold"
 WHITE, INK = (236, 234, 226), (28, 28, 30)
 BLOCK = 132.0  # width of "digital", mm; the plate photo then gives everything else
 K = BLOCK / 225  # mm in one pixel of the plate photo
 LAMPS = (("ATTN", 898.4), ("RUN", 923.2), ("POWER", 948.0), ("REMOTE", 972.8))
 SWITCH = (815.0, 852.6)  # middles, mm from the outer left edge of the CPU cabinet
 KEY = 1037.0
-LEGENDS = {"legend_a": (766.0, 984.0), "legend_b": (1004.0, 1098.0)}  # two pictures that do not touch: a shared edge showed as a line
+LAMP_Z = -4.2  # their middle below that of the word marks
+LEGENDS = {"legend_a": (774.0, 988.0), "legend_b": (990.0, 1082.0)}  # two pictures that do not touch: a shared edge showed as a line
 STRIP = 45.0  # their height
 FACE869 = (482.6, 133.0)
 
 PLAIN = {
-    "lens_red": (92, 16, 18), "lens_green": (30, 150, 70), "white": (232, 230, 220), "ink": (18, 18, 20),
+    "ivory": (228, 219, 198), "lens_red": (138, 16, 24), "lens_green": (30, 150, 70), "white": (232, 230, 220), "ink": (18, 18, 20),
     "cord": (104, 104, 108), "cordblack": (26, 26, 28), "rubber": (22, 22, 23), "matt": (15, 15, 18),
     "amber": (196, 120, 40), "brown": (62, 42, 34), "yellow": (206, 170, 60),
 }  # fmt: skip
@@ -127,49 +128,70 @@ def vax(ppm=16):
 
 
 def legend(x0, x1, ppm=16):
-    """Console control panel, white on the smoked strip; x in mm from the cabinet's outer left edge."""
+    """Console control panel, white on the smoked strip; x in mm from the cabinet's outer left edge. Places, sizes and widths are
+    read off a photo squared up with the word mark, the lamps and the strip's edges."""
     s = Sheet(x1 - x0, STRIP, ppm)
-    c, y = 2.5, STRIP / 2
+    cap, pen, mid = 3.3, 1.45, STRIP / 2
 
-    def tx(t, x, dy, anchor):
-        s.text(t, x - x0, y + dy, c, WHITE, anchor)
+    def tx(t, x, up, w):
+        """Middle of the word at x, `up` mm over the word marks' middle, w mm wide."""
+        f = art.font(HELVM, cap * s.k / 0.714)
+        a, b, c, d = f.getbbox(t, anchor="ls")
+        im = art.Image.new("RGBA", (c - a + 8, d - b + 8), (*WHITE, 0))
+        art.ImageDraw.Draw(im).text((4 - a, 4 - b), t, font=f, fill=(*WHITE, 255), anchor="ls")
+        q = w * s.k / (c - a)
+        im = im.resize((round(im.width * q), im.height), art.Image.LANCZOS)
+        s.im.alpha_composite(im, (max(0, round((x - x0) * s.k - im.width / 2)), round((mid - up + cap / 2) * s.k + b - 4)))
+
+    def bar(*pts):
+        q = [(x - x0, mid - up) for x, up in pts]
+        s.line(q, pen, WHITE)
+        for x, y in (q[0], q[-1]):
+            s.disc(x, y, pen / 2, WHITE)
 
     a, b = SWITCH
-    tx("AUTO", a - 31, -2.7, "lm")
-    tx("RESTART", a - 31, 2.7, "lm")
-    tx("OFF", (a + b) / 2, -12, "mm")
-    tx("ON", (a + b) / 2, 12.5, "mm")
-    tx("BOOT", b + 10.5, 0, "lm")
-    for n, x in LAMPS:
-        tx(n, x, -14.6, "mm")
-        half = {"ATTN": 5.5, "RUN": 4.6, "POWER": 7.6, "REMOTE": 9.0}[n]
-        s.line([(x - half - x0, y - 11.9), (x + half - x0, y - 11.9)], 0.35, WHITE)
-        s.line([(x - x0, y - 11.9), (x - x0, y - 6)], 0.35, WHITE)
+    if x0 < a < x1:
+        tx("AUTO", a - 22.8, 1.7, 12.3)
+        tx("RESTART", a - 22.8, -2.9, 19.4)
+        tx("OFF", (a + b) / 2 - 1.8, 13.2, 8.6)
+        tx("ON", (a + b) / 2 - 3.0, -14.3, 6.3)
+        tx("BOOT", b + 19.6, -0.6, 12.2)
+        for (n, x), w in zip(LAMPS, (11.3, 9.0, 15.4, 17.7), strict=True):
+            tx(n, x, 8.6, w)
+            bar((x - 8.6, 5.6), (x + 8.6, 5.6))
+            bar((x, 5.6), (x, 3.8))
     x = KEY
-    tx("LOCAL", x, -18.4, "mm")
-    s.line([(x - 6 - x0, y - 15.9), (x + 6 - x0, y - 15.9)], 0.35, WHITE)
-    s.line([(x - x0, y - 15.9), (x - x0, y - 10)], 0.35, WHITE)
-    for sgn, words, anchor, low in ((-1, ("LOCAL", "DISABLE"), "rm", "OFF"), (1, ("REMOTE", "DISABLE"), "lm", "REMOTE")):
-        for i, w in enumerate(words):
-            tx(w, x + sgn * 16.5, -11.8 + 4.2 * i, anchor)
-        s.line([(x + sgn * 15.5 - x0, y - 10.6), (x + sgn * 12 - x0, y - 10.6), (x + sgn * 7.6 - x0, y - 6.6)], 0.45, WHITE)
-        s.line([(x + sgn * 15.5 - x0, y), (x + sgn * 10 - x0, y)], 0.45, WHITE)
-        tx(low, x + sgn * 16.5, 0, anchor)
+    if x0 < x < x1:
+        tx("LOCAL", x - 0.5, 18.2, 14.2)
+        bar((x - 8.6, 15.0), (x + 8.6, 15.0))
+        bar((x, 15.0), (x, 13.0))
+        tx("LOCAL", x - 31.2, 13.5, 14.2)
+        tx("DISABLE", x - 31.2, 9.7, 18.4)
+        bar((x - 19.8, 12.0), (x - 13.6, 12.0), (x - 10.4, 8.9))
+        tx("OFF", x - 27.0, 0, 8.6)
+        bar((x - 20.6, 0), (x - 13.9, 0))
+        tx("REMOTE", x + 29.4, 13.6, 17.7)
+        tx("DISABLE", x + 29.4, 9.8, 18.4)
+        bar((x + 18.4, 11.8), (x + 12.4, 11.8), (x + 9.0, 8.9))
+        bar((x + 13.0, -0.2), (x + 19.2, -0.2))
+        tx("REMOTE", x + 29.4, 0, 17.7)
     return s.done()
 
 
 def barrel(ppm=24):
-    """Face of the five-position lock, turned to LOCAL."""
+    """Face of the five-position tubular lock, turned to LOCAL: a ring with five notches from OFF over the top to REMOTE, a dark
+    groove for the key and the middle post, which has a notch of its own."""
     s = Sheet(20, 20, ppm)
-    s.disc(10, 10, 9.6, (24, 24, 26))
-    s.disc(10, 10, 7.2, (196, 197, 200))
-    for i in range(5):  # detent windows between the positions
-        a = math.radians(90 + 45 * (i - 2) + 0)
-        x, y = 10 + 7.0 * math.cos(a), 10 - 7.0 * math.sin(a)
-        s.disc(x, y, 1.15, (24, 24, 26))
-    s.disc(10, 10, 4.6, (24, 24, 26))
-    s.disc(10, 10, 3.1, (170, 171, 174))
-    s.rect(9.3, 4.4, 10.7, 8.0, (24, 24, 26))
+    black, ring = (18, 18, 20), (188, 189, 192)
+    s.disc(10, 10, 9.9, (90, 90, 93))
+    s.disc(10, 10, 9.2, ring)
+    s.disc(10, 10, 6.5, black)
+    for i in range(5):
+        t = math.radians(45 * i)
+        u, v = math.cos(t), -math.sin(t)
+        s.line([(10 + 5.5 * u, 10 + 5.5 * v), (10 + 8.3 * u, 10 + 8.3 * v)], 1.9, black)
+    s.disc(10, 10, 5.2, (176, 177, 180))
+    s.rect(9.2, 4.4, 10.8, 6.4, black)
     return s.done()
 
 
@@ -265,17 +287,21 @@ def mast(ppm=1.8):
         pic = pic.resize((round(w * s.k), round(h * s.k)), art.Image.LANCZOS)
         s.im.alpha_composite(pic, (round((x - MAST[0]) * s.k), round((mid - h / 2 + dy) * s.k)))
 
-    put(digital(), 102, 66 * K)
-    put(vax(), 102 + (304 - 42) * K, 46 * K, -0.5 * K)
+    up = 0.5  # the word marks' middle over the strip's
+    put(digital(), 102, 66 * K, -up)
+    put(vax(), 102 + (304 - 42) * K, 46 * K, -0.5 * K - up)
     for x0, x1 in LEGENDS.values():
-        put(legend(x0, x1, 8), x0, STRIP)
-    for x in SWITCH:
-        s.rect(x - 9 - MAST[0], mid - 19, x + 9 - MAST[0], mid + 19, (18, 18, 20))
-        s.d.polygon([((x + p - MAST[0]) * s.k, (mid + q) * s.k) for p, q in ((-3.6, -17), (3.6, -17), (7.8, 0), (3.6, 17), (-3.6, 17), (-7.8, 0))], fill=(205, 203, 194, 255))
+        put(legend(x0, x1, 8), x0, STRIP, -up)
+    for x, q in zip(SWITCH, (1, -1), strict=True):  # q: the end that stands out, +1 the lower one
+        s.rect(x - 7.8 - MAST[0], mid - 17.3, x + 7.8 - MAST[0], mid + 17.3, (18, 18, 20))
+        for ink, pts in (((190, 182, 163), ((-7.1, -16.4), (7.1, -16.4), (7.1, 16.4), (-7.1, 16.4))),
+                         ((228, 219, 198), ((-4.6, -16), (4.6, -16), (7, 0), (3.9, 11), (-3.9, 11), (-7, 0)))):  # fmt: skip
+            s.d.polygon([((x + a - MAST[0]) * s.k, (mid + q * b) * s.k) for a, b in pts], fill=(*ink, 255))
     for n, x in LAMPS:
-        s.disc(x - MAST[0], mid, 4.9, (18, 18, 20))
-        s.disc(x - MAST[0], mid, 3.4, (40, 170, 82) if n in ("RUN", "POWER") else (92, 16, 18))
-    put(barrel(), KEY - 9.7, 19.4)
+        s.disc(x - MAST[0], mid - up - LAMP_Z, 5.0, (18, 18, 20))
+        s.disc(x - MAST[0], mid - up - LAMP_Z, 4.4, (40, 170, 82) if n in ("RUN", "POWER") else (138, 16, 24))
+    s.disc(KEY - MAST[0], mid - up, 10.3, (150, 150, 153))
+    put(barrel(), KEY - 6.8, 13.6, -up)
     x = MAST[1] - 24.5 - MAST[0]
     s.rect(x - 10.5, mid - 9.5, x + 10.5, mid + 9.5, (15, 15, 18))
     return s.done()
@@ -301,7 +327,7 @@ def far_lock(sheet, ppm=4):
 
 
 # colours of the far version's own sheet, matched to its baked surroundings
-FAR = {"smoke": (52, 52, 58), "cream": (203, 200, 192), "char": (85, 88, 95), "steel": (120, 120, 122), "lever": (140, 140, 142)}
+FAR = {"smoke": (74, 74, 80), "cream": (203, 200, 192), "char": (85, 88, 95), "steel": (120, 120, 122), "lever": (140, 140, 142)}
 
 
 def signs(a):

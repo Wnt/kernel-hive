@@ -1,0 +1,292 @@
+// Builds one part of the museum from what blender/halls/cook.py wrote. All light
+// is in the files: every surface is colour x light, with nothing left to
+// compute per frame.
+import {
+  BoxGeometry, BufferAttribute, BufferGeometry, Color, DataTexture, DoubleSide, Group, Mesh,
+  SRGBColorSpace, ShaderMaterial,
+  type IUniform, type Texture,
+} from 'three';
+import { fetchFile, fetchPacked, type TextureShelf } from './files';
+import type { Place as Placement, Walk } from './ground';
+
+interface Packed { offset: number; low: number[]; step: number[] }
+interface PackedExhibit { offset: number; vertices: number; triangles: number; light: number }
+export interface Lamp {
+  at: [number, number, number];
+  facing?: [number, number, number];
+  size?: [number, number];
+  radius?: number;
+  watts: number;
+  color: [number, number, number];
+}
+interface Spec {
+  range: number;
+  scale: number;
+  exposure: number;
+  screens: number;
+  sky: [number, number, number];
+  place: Placement;
+  lamps: Lamp[];
+  materials: Record<string, { color: string; tex: string | null; emit: number; alpha?: number }>;
+  meshes: {
+    material: string;
+    kind: 'big' | 'small';
+    vertices: number;
+    indices: number;
+    position: Packed;
+    uv: Packed;
+    light: Packed | number;
+    index: number;
+  }[];
+  /** floor: it stands on the floor, not on a table. */
+  machines: { key: string; matrix: number[]; body?: PackedExhibit; card?: PackedExhibit; floor?: boolean }[];
+  /** Pieces of the light picture without a machine, in its pixels from the top left. */
+  bare?: { key: string; file: string; at: [number, number]; size: [number, number] }[];
+}
+/** A second model that belongs to a machine, in the machine's own coordinates. */
+interface Joined { model: string; pos: [number, number, number]; rotY: number; screen?: boolean }
+/** A part of the set that comes apart: hq/<unit>.open.glb, what to call it and
+ *  the step after which one sees inside. */
+export interface Unit { unit: string; name: string; open: number }
+interface TourMachine { key: string; id: string; name: string; year: number; hq?: string; machine?: string; with?: Joined[]; open?: Unit[] }
+export interface TourPart {
+  file: string;
+  label: string;
+  color: string | null;
+  place: Placement;
+  walk: Walk;
+  machines: TourMachine[];
+}
+export interface HallMachine extends TourMachine {
+  floor: boolean;
+  holder: Group;
+  target: Mesh;
+  body: Mesh | null;
+  /** The card beside it, with a face of its own to print on. */
+  card: Card | null;
+}
+export interface Card { mesh: Mesh; target: Mesh; face: ShaderMaterial }
+export interface Place { group: Group; machines: HallMachine[]; spec: Spec; walls: Mesh[]; light: Texture }
+
+const VERTEX = `
+  attribute vec4 albedo;
+  #ifdef LIGHT_IN_VERTEX
+    attribute vec4 light;
+    varying vec3 vLight;
+  #else
+    attribute vec2 light;
+    varying vec2 vLight;
+  #endif
+  varying vec2 vUv;
+  varying vec4 vAlbedo;
+  void main() {
+    vUv = uv;
+    #ifdef LIGHT_IN_VERTEX
+      vLight = light.rgb;
+    #else
+      vLight = light;
+    #endif
+    #ifdef EXHIBIT
+      vAlbedo = vec4(pow(max(albedo.rgb, 1e-4), vec3(2.2)), albedo.a);
+    #else
+      vAlbedo = vec4(1.0, 1.0, 1.0, 0.0);
+    #endif
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }`;
+const FRAGMENT = `
+  uniform sampler2D map;
+  uniform sampler2D lightMap;
+  uniform vec3 color;
+  uniform float range;
+  uniform float gain;
+  uniform float emit;
+  uniform float screens;
+  uniform float opacity;
+  uniform float contrast;
+  uniform float richness;
+  varying vec2 vUv;
+  varying vec4 vAlbedo;
+  #ifdef LIGHT_IN_VERTEX
+    varying vec3 vLight;
+  #else
+    varying vec2 vLight;
+  #endif
+  void main() {
+    vec3 surface = color * vAlbedo.rgb;
+    #ifdef HAS_MAP
+      surface *= texture2D(map, vUv).rgb;
+    #endif
+    #ifdef LIGHT_IN_VERTEX
+      vec3 light = vLight;
+    #else
+      vec3 light = texture2D(lightMap, vLight).rgb;
+    #endif
+    light *= light * range;
+    if (emit > 0.0) light = vec3(emit);
+    light = mix(light, vec3(screens), step(0.5, vAlbedo.a));
+    vec3 seen = surface * light * gain;
+    // A touch of contrast and colour, before the tone curve softens both.
+    seen = 0.2 * pow(max(seen, 1e-5) / 0.2, vec3(contrast));
+    seen = max(mix(vec3(dot(seen, vec3(0.2126, 0.7152, 0.0722))), seen, richness), 0.0);
+    // One bad pixel would blacken every machine lit by a picture of the hall.
+    if (!(seen.r + seen.g + seen.b < 1e4)) seen = vec3(0.0);
+    gl_FragColor = vec4(seen, opacity);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;
+
+// Blender's pictures were judged with a stronger tone curve, which holds white back.
+const HOLD = 0.8;
+export const gainOf = (spec: Pick<Spec, 'exposure'>) => HOLD * 2 ** spec.exposure;
+
+function shader(defines: Record<string, string>, uniforms: Record<string, IUniform>, opacity = 1) {
+  return new ShaderMaterial({
+    defines,
+    vertexShader: VERTEX,
+    fragmentShader: FRAGMENT,
+    side: DoubleSide,
+    transparent: opacity < 1,
+    depthWrite: opacity === 1,
+    uniforms: {
+      map: { value: null }, lightMap: { value: null }, color: { value: new Color(1, 1, 1) },
+      range: { value: 1 }, gain: { value: 1 }, emit: { value: 0 }, screens: { value: 1 },
+      opacity: { value: opacity }, contrast: { value: 1.16 }, richness: { value: 1.14 }, ...uniforms,
+    },
+  });
+}
+
+/** Undo cook.py's 16-bit packing. flip: pictures have their first row at the top. */
+function widen(raw: ArrayBuffer, { offset, low, step }: Packed, count: number, flip = false) {
+  const width = low.length;
+  const packed = new Uint16Array(raw, offset, count * width);
+  const out = new Float32Array(packed.length);
+  for (let i = 0; i < out.length; i += 1) out[i] = low[i % width] + packed[i] * step[i % width];
+  if (flip) for (let i = 1; i < out.length; i += 2) out[i] = 1 - out[i];
+  return new BufferAttribute(out, width);
+}
+
+function exhibitGeometry(raw: ArrayBuffer, { offset, vertices, triangles, light }: PackedExhibit, scale: number) {
+  const geometry = new BufferGeometry();
+  const packed = new Int16Array(raw, offset, vertices * 4);
+  const positions = new Float32Array(vertices * 3);
+  for (let i = 0; i < vertices; i += 1) {
+    for (let k = 0; k < 3; k += 1) positions[i * 3 + k] = packed[i * 4 + k] / scale;
+  }
+  let at = offset + vertices * 8;
+  geometry.setAttribute('position', new BufferAttribute(positions, 3));
+  geometry.setAttribute('uv', new BufferAttribute(new Uint16Array(raw, at, vertices * 2), 2, true));
+  at += vertices * 4;
+  geometry.setAttribute('albedo', new BufferAttribute(new Uint8Array(raw, at, vertices * 4), 4, true));
+  at += vertices * 4;
+  geometry.setAttribute('light', new BufferAttribute(new Uint8Array(raw, light, vertices * 4), 4, true));
+  geometry.setIndex(new BufferAttribute(new Uint16Array(raw, at, triangles * 3), 1));
+  return geometry;
+}
+
+const TARGET = new BoxGeometry(1.1, 0.7, 0.8);
+const CARD_TARGET = new BoxGeometry(0.26, 0.32, 0.18);
+const CARD_SCALE = 1.4;
+const BLANK = new DataTexture(new Uint8Array([255, 253, 248, 255]), 1, 1);
+BLANK.colorSpace = SRGBColorSpace;
+BLANK.needsUpdate = true;
+
+/** The last two triangles of a baked card are its printed face, corners in reading order. */
+function buildCard(geometry: BufferGeometry, paper: ShaderMaterial, face: ShaderMaterial): Card {
+  const { count } = geometry.index!;
+  geometry.addGroup(0, count - 6, 0);
+  geometry.addGroup(count - 6, 6, 1);
+  const { uv, position } = geometry.attributes;
+  [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([u, v], i) => uv.setXY(uv.count - 4 + i, u, v));
+  // Half as big again as it was baked, so that its title is read from the table's edge.
+  const foot = [0, 1, 2].map((k) => {
+    const all = Array.from({ length: position.count }, (_, i) => position.getComponent(i, k));
+    return k === 1 ? Math.min(...all) : (Math.min(...all) + Math.max(...all)) / 2;
+  });
+  for (let i = 0; i < position.count; i += 1) {
+    for (const k of [0, 1, 2]) position.setComponent(i, k, foot[k] + (position.getComponent(i, k) - foot[k]) * CARD_SCALE);
+  }
+  const mesh = new Mesh(geometry, [paper, face]);
+  const target = new Mesh(CARD_TARGET);
+  target.visible = false;
+  const middle = (k: number) => (position.getComponent(position.count - 4, k) + position.getComponent(position.count - 1, k)) / 2;
+  target.position.set(middle(0), middle(1), middle(2));
+  return { mesh, target, face };
+}
+
+/** Prints a picture on a card, or leaves it blank. */
+export function printCard({ face }: Card, picture: Texture | null) {
+  face.uniforms.map.value = picture ?? BLANK;
+}
+
+export async function buildPlace(part: TourPart, shelf: TextureShelf): Promise<Place> {
+  const name = part.file;
+  const [spec, raw, lightMap, atlas] = await Promise.all([
+    fetchFile(`${name}.json`).then((response) => response.json() as Promise<Spec>),
+    fetchPacked(`${name}.bin`),
+    shelf.get(`${name}-light.webp`, { srgb: false, repeat: false, mipmaps: false }),
+    shelf.get('atlas.webp', { repeat: false }),
+  ]);
+  const group = new Group();
+  group.position.set(...spec.place.pos);
+  group.rotation.y = spec.place.rotY;
+  const shared = { range: { value: spec.range }, gain: { value: gainOf(spec) } };
+
+  const walls: Mesh[] = [];
+  await Promise.all(spec.meshes.map(async (mesh) => {
+    const material = spec.materials[mesh.material];
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', widen(raw, mesh.position, mesh.vertices));
+    geometry.setAttribute('uv', widen(raw, mesh.uv, mesh.vertices, true));
+    const inVertices = typeof mesh.light === 'number';
+    geometry.setAttribute('light', typeof mesh.light === 'number'
+      ? new BufferAttribute(new Uint8Array(raw, mesh.light, mesh.vertices * 4), 4, true)
+      : widen(raw, mesh.light, mesh.vertices, true));
+    const Index = mesh.vertices < 65536 ? Uint16Array : Uint32Array;
+    geometry.setIndex(new BufferAttribute(new Index(raw, mesh.index, mesh.indices), 1));
+    const map: Texture | null = material.tex ? await shelf.get(`tex/${material.tex}`) : null;
+    const defines: Record<string, string> = {};
+    if (inVertices) defines.LIGHT_IN_VERTEX = '';
+    if (map) defines.HAS_MAP = '';
+    const alpha = material.alpha ?? 1;
+    const built = new Mesh(geometry, shader(defines, {
+      ...shared, map: { value: map }, lightMap: { value: lightMap },
+      color: { value: new Color(material.color) }, emit: { value: material.emit },
+    }, alpha));
+    if (alpha === 1) walls.push(built);
+    group.add(built);
+  }));
+
+  const exhibitMaterial = shader({ LIGHT_IN_VERTEX: '', HAS_MAP: '', EXHIBIT: '' }, {
+    ...shared, map: { value: atlas }, screens: { value: spec.screens },
+  });
+  const machines = spec.machines.map((baked, order): HallMachine => {
+    const holder = new Group();
+    holder.matrixAutoUpdate = false;
+    holder.matrix.fromArray(baked.matrix);
+    const about = part.machines[order];
+    let body: Mesh | null = null;
+    if (baked.body && !about.hq) {
+      body = new Mesh(exhibitGeometry(raw, baked.body, spec.scale), exhibitMaterial);
+      holder.add(body);
+    }
+    let card: Card | null = null;
+    if (baked.card) {
+      card = buildCard(exhibitGeometry(raw, baked.card, spec.scale), exhibitMaterial, shader(
+        { LIGHT_IN_VERTEX: '', HAS_MAP: '', EXHIBIT: '' }, { ...shared, map: { value: BLANK } },
+      ));
+      holder.add(card.mesh, card.target);
+    }
+    const target = new Mesh(TARGET);
+    target.visible = false;
+    target.position.y = 1.02;
+    if (baked.floor) {
+      target.scale.set(1.3, 2.6, 1.3);
+      target.position.y = 1.64; // the frame of one on the floor is a table's height below it
+    }
+    holder.add(target);
+    group.add(holder);
+    return { ...about, floor: baked.floor ?? false, holder, target, body, card };
+  });
+  group.updateMatrixWorld(true);
+  return { group, machines, spec, walls, light: lightMap };
+}

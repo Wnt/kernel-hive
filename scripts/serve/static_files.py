@@ -66,6 +66,8 @@ MIME = {
 # Vite content-hashes its bundle output as <name>-<8+ chars>.<ext>; the
 # generated icons under assets/generated/ are NOT hashed and must not be immutable.
 _HASHED_ASSET = re.compile(r"^/(?:staging/[a-z0-9-]{1,24}/)?assets/[^/]+-[A-Za-z0-9_-]{8,}\.[a-z0-9]+$")
+# The 3D museum's models: the folder is named after its content (publish-hall.py).
+_HALL_RELEASE = re.compile(r"^/hall/[0-9a-f]{12}/")
 
 
 def _static_cache_policy(target: Path, path: str):
@@ -73,7 +75,7 @@ def _static_cache_policy(target: Path, path: str):
     a redeploy must show on the next load, so it is never cached at all)."""
     if target.name == "index.html":
         return None
-    if _HASHED_ASSET.match(path):
+    if _HASHED_ASSET.match(path) or _HALL_RELEASE.match(path):
         return "public, max-age=31536000, immutable"
     if target.suffix.lower() == ".json":
         # Rendered runtime documents (gallery-manifest, poster-docs, boot/index):
@@ -299,6 +301,7 @@ def serve_static(handler, path):
             "/webrtc/",
             "/restore/",
             "/assets/",
+            "/hall/",
             "/boot/",
             "/healthz",
             "/clientlog",

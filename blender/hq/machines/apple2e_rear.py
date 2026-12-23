@@ -1,7 +1,7 @@
 """Rear of the Apple IIe: numbered panel, ports, power supply, and everything that is plugged in.
 
-The panel follows one photographed machine: opening 2 has the disk card's DB-19, opening 7 is open and lets the drive
-cables through, the others keep their covers. The mouse card's DE-9 in opening 6 is my choice (see the source table).
+The panel follows one photographed machine: opening 7 is open and lets the drive cables through, the others keep their
+covers. That machine has a DB-19 in opening 2 for a later disk card; here it has a cover, as the desk has Disk II drives. The mouse card's DE-9 in opening 6 is my choice (see the source table).
 Heights are those of apple2e_case.py; everything looks towards +y.
 """
 
@@ -17,14 +17,12 @@ except ImportError:
 
 DZ = -5.6  # rear photo heights to case heights
 # left and right edge, bottom, top of every closed or used opening
-COVERS = {1: (129.5, 148.5, 44.4, 89), 3: (82.5, 99, 42.5, 89), 4: (58.5, 75.5, 42.8, 89), 5: (32.8, 48.7, 58, 89), 8: (-15.2, 1, 57.9, 89),
+COVERS = {1: (129.5, 148.5, 44.4, 89), 2: (105.4, 122.4, 43, 89), 3: (82.5, 99, 42.5, 89), 4: (58.5, 75.5, 42.8, 89), 5: (32.8, 48.7, 58, 89), 8: (-15.2, 1, 57.9, 89),
           9: (-16.3, 0, 19, 51.2), 10: (-44.5, -28, 33.9, 88), 11: (-68, -52, 33.3, 87.6), 12: (-138, -86.7, 69.5, 85.5)}  # fmt: skip
 SIX = (32.2, 47.6, 18.6, 52.0)
 NUMBERS = {1: (151.8, 86), 2: (125.9, 86), 3: (102.8, 86), 4: (79.3, 86), 5: (53, 86), 6: (52.3, 48.5), 7: (25.4, 86), 8: (5.5, 86), 9: (4.5, 48.2),
            10: (-21.4, 86), 11: (-48.3, 86), 12: (-80.7, 86)}  # fmt: skip
 RCA, TAPE, JOY = (140.0, 25.5 + DZ), ((126.3, 26 + DZ), (116.0, 26 + DZ)), (94.8, 23.6 + DZ)
-DISK = (113.9, 63.8 + DZ)
-DB = [(s * a, t * b) for s, t in ((1, -1), (1, 1), (-1, 1), (-1, -1)) for a, b in (((3.4, 23.6), (3.4, 19.4), (5.7, 18.2)) if s * t < 0 else ((5.7, 18.2), (3.4, 19.4), (3.4, 23.6)))]  # opening 2
 SUPPLY = (-111.3, 35.2 + DZ)  # middle of the gold plate, 65.5 x 40
 INLET, SWITCH = (-102.0, 18.5 + 4.6), (-136.5, 35.6 + DZ)
 
@@ -37,7 +35,6 @@ def panel(m, arts):
     geo.cut(ob, [geo.prism("s", [(x, min(z + DZ, 86)) for x, z in notch], "y", y - 9, y + 9, None)], mat)
     geo.cut(ob, [geo.prism("s", geo.rrect(71, 14, 4, 4, 111.5, 26 + DZ), "y", y - 9, y + 9, None)], mat)
     geo.cut(ob, [geo.prism("s", geo.rrect(65.5, 40, (0.5, 5, 5, 0.5), 4, *SUPPLY), "y", y - 9, y + 9, None)], mat)
-    geo.cut(ob, [geo.prism("s", [(DISK[0] + a, DISK[1] + b) for a, b in DB], "y", y - 9, y + 9, None)], mat)
     x0, x1, z0, z1 = SIX
     geo.cut(ob, [geo.prism("s", geo.rrect(x1 - x0, z1 - z0, 2, 3, (x0 + x1) / 2, (z0 + z1) / 2 + DZ), "y", y - 9, y + 9, None)], mat)
     p = [ob]
@@ -67,10 +64,6 @@ def ports(m, arts):
     x, z = JOY
     p.append(geo.box("flange", (31.6, 1, 13.0), (x, y - 0.5, z - 6.5), m["gold"], 0))
     p += pt.dsub(m, arts, 9, x, z, y, "d9")
-    # DB-19 of the disk card, upright in opening 2
-    x, z = DISK
-    db = [geo.prism("flange", [(-23, -3.8), (-21.8, -4.6), (-19.4, -6.2), (19.4, -6.2), (21.8, -4.6), (23, -3.8), (23, 3.8), (21.8, 4.6), (19.4, 6.2), (-19.4, 6.2), (-21.8, 4.6), (-23, 3.8)], "y", PANEL - 3.4, PANEL - 2.4, m["steel"]), *pt.dsub(m, arts, 19, 0, 0, PANEL - 2.5, "d19")]
-    p += [geo.move(o, (x, 0, z), (0, 90, 0)) for o in db]
     # DE-9 of the mouse card, upright in opening 6
     cx, cz = (SIX[0] + SIX[1]) / 2, (SIX[2] + SIX[3]) / 2 + DZ
     de = [geo.prism("flange", geo.rrect(32.6, 15, 1.2, 2), "y", PANEL - 1.4, PANEL - 0.4, m["steel"]), *pt.dsub(m, arts, 9, 0, 0, PANEL - 0.6, "d9")]

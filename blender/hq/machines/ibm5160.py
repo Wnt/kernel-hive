@@ -22,6 +22,8 @@ import pipeline as pl
 from machines import ibm5160_art as print_art
 from machines import ibm5160_kbd as kbd
 from machines import ibm5160_monitor as mon
+from machines import ibm5160_open as inside
+from machines import ibm5160_open_art as inside_art
 from machines import ibm5160_rear as rear
 from machines import ibm5160_unit as unit
 from machines import paint, place
@@ -73,7 +75,19 @@ def din_plug(m, x, y, z):
         rs = [(r - rib * (i % 2), 2 * math.pi * i / n) for i in range(n)]
         return [geo.Vector((x + q * math.cos(t), y + d, z + q * math.sin(t))) for q, t in rs]
 
-    prof = [(6.7, 0), (8.4, 0.4), (8.8, 1.2), (8.8, 13), (10.0, 13.4, 0.5), (10.0, 26, 0.5), (8.8, 27.4), (5.8, 28.4), (4.9, 30), (3.9, 42), (2.6, 42.4)]
+    prof = [
+        (6.7, 0),
+        (8.4, 0.4),
+        (8.8, 1.2),
+        (8.8, 13),
+        (10.0, 13.4, 0.5),
+        (10.0, 26, 0.5),
+        (8.8, 27.4),
+        (5.8, 28.4),
+        (4.9, 30),
+        (3.9, 42),
+        (2.6, 42.4),
+    ]
     body = geo.loft("dinbody", [ring(*p) for p in prof], m["cable"], False, True)
     geo.shade(body, math.radians(28))
     return [geo.cylinder("dinshell", 6.9, y - 7, y + 1, "y", m["steel"], (x, z), 20), body]
@@ -156,7 +170,10 @@ def far_solids(m):
     k, h, u0 = m["cream"], unit.H, unit.U0
 
     def lp(w, z0, z1, r, y, lean=False):
-        return [geo.Vector((x, y + (unit.lean(z) if lean else 0), z)) for x, z in geo.rrect(w, z1 - z0, r, 2, 0, (z0 + z1) / 2)]
+        return [
+            geo.Vector((x, y + (unit.lean(z) if lean else 0), z))
+            for x, z in geo.rrect(w, z1 - z0, r, 2, 0, (z0 + z1) / 2)
+        ]
 
     box = geo.loft("f", [lp(493, 12, h - 3, 8, 0, True), lp(500, 9, h, 10, 4, True), lp(500, 9, h, 10, unit.SEAM), lp(496, 9, h - 0.6, 10, unit.D)], k)  # fmt: skip
     hole = geo.hull("s", [(u0 + 158, -9, 24.6), (u0 + 478, -9, 24.6), (u0 + 478, 14, 127.4), (u0 + 158, 14, 127.4)],
@@ -202,3 +219,11 @@ def build(a, arts):
         },
         "bays": {"system": ((-214, uy + 60, 17), (222, uy + 386, 136))},
     }  # fmt: skip
+
+
+def open_art(a):
+    return inside_art.artwork(a)
+
+
+def open_kit(a, arts):
+    return inside.open_kit(inside.materials(materials(a), a), arts, UNIT)

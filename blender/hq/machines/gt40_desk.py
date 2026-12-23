@@ -19,6 +19,7 @@ TILT = math.atan2(H - FRONT, BEND)
 U = kb.U
 Y_TOP = 105.6  # rear edge of the top row, in plan
 EXIT = (-182.0, D, 20.0)
+SWITCH = (171.0, 36.0)
 
 
 def ztop(y):
@@ -63,6 +64,11 @@ def keyboard(m, arts):
         q, r = s * (W / 2 - SKIN), 21.6
         arc = [(q - s * r + s * r * math.sin(t), FOOT + SKIN + r - r * math.cos(t)) for t in (math.pi / 2 * i / 8 for i in range(9))]
         geo.cut(lid, [geo.prism("s", [*arc, (q + s * 9, FOOT + SKIN + r), (q + s * 9, 5), (q - s * r, 5)], "y", -9, D + 9, None)])
+    # the switch and the cord stay on the base when the lid is lifted (photo of the open keyboard): its rear wall is cut
+    # out from below round both
+    for x, w, z in ((SWITCH[0], 15.0, SWITCH[1] + 11), (EXIT[0], 9.0, EXIT[2] + 4.5)):
+        geo.cut(lid, [geo.box("s", (w, 9, z - 5), (x, D - 1, 5), None, 0)], m["kgrey"])
+    lid.name = "lid"
     # the front face, a panel of its own under the edge of the lid; as charcoal as the lid in the colour photos
     q, r = W / 2 - SKIN - 0.5, 21.2
     front = corners([(-q, FOOT + SKIN + 0.1, r), (q, FOOT + SKIN + 0.1, r), (q, FRONT - 1.6, 0), (-q, FRONT - 1.6, 0)], 8)
@@ -91,11 +97,12 @@ def keyboard(m, arts):
     cap = kb.caps("caps", ks, {"a": m["key"]}, arts["keys"]["white"], gt40_art.TOPCUT, 13.5, 0.6, shape, 1.6, True, 2, skirt=False, plain=True)
     out.append(lay(geo.move(cap, (0, 0, -3.5))))
     # rear: black rocker for on and off, in an opening of the lid; cord grip
-    x, z = 171.0, 36.0
+    x, z = SWITCH
     rock = [(D - 5, z - 9.5), (D + 1.0, z - 9.5), (D + 1.6, z - 9), (D + 0.9, z), (D + 4.6, z + 9), (D + 4.2, z + 9.5), (D - 5, z + 9.5)]
-    out += [geo.box("rockgap", (15, 0.5, 22), (x, D - 0.5, z - 11), m["void"], 0),
+    out += [geo.box("rockgap", (17, 0.5, z + 11 - FOOT - SKIN), (x, D - 1.6, FOOT + SKIN), m["void"], 0),
             geo.prism("rocker", rock, "x", x - 6, x + 6, m["dark"]),
             mark(m, arts, "on", 2.4, (x, D + 3.15, z + 4.8), (-1, 0, 0), (0, 0.38, 0.925)),
+            geo.box("kgrip", (8.6, 1.6, EXIT[2] - FOOT - SKIN), (EXIT[0], D - 1.2, FOOT + SKIN), m["dark"], 0),
             geo.cylinder("kgrip", 7.0, D - 1, D + 5, "y", m["dark"], (EXIT[0], EXIT[2]), 16, 1.2)]  # fmt: skip
     return out
 

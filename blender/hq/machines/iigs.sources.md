@@ -39,6 +39,39 @@ x is given as seen from the front (+ = right), z above the desk, y from the nose
 | Label underneath | text as photographed, no serial number and no barcode data | E/237244553776 photo 06 | SCALED |
 | Inside of the lid | 2.5 mm wall with a sheet-metal shield against its top, front part plain, rear part with rows of round-ended slots, clips along both sides. The cover comes off first, tabs pressed at both rear corners | `V/internals/kansi-irti-ylhaalta` (both videos), `V/pcb/emolevy-pohjassa`; `O/piirros-huolto-ylakansi.jpg` (service manual) | shield and slots from frames; number and size of slots and clips ESTIMATE |
 
+## Inside
+
+The parts that come apart are the computer's only. Board: ROM 01, 607-0173-A (1986). E/237244553776 photo 08 shows that number on the board,
+the ROM 342-0077-B, and the memory expansion slot at the right front; it is the machine the closed model follows, so ROM 3 was not used.
+Two photos were joined: the bare board of `V/pcb/emolevy-irti` gives the places, photos 07 and 08 of E/237244553776 give the markings and
+what only this revision has. Nine numbers were fitted to 98 readings of parts of known size (rms 0.3 mm). The headphone jack was left out of the fit
+and landed 0.1 mm from its opening. Order of the steps: service manual, "Take-Apart"; the slot clips and covers come off before the board
+only because the board can then be lifted without touching them. `O/muu-sisalta-3` and `O/muu-sisalta-korttipaikat-1` show a ROM 3 computer: only its
+case, shield and supply were used (supply 699-0126).
+
+| Item | Modelled | Source | Grade |
+|---|---|---|---|
+| Main board | outline, holes, chips with their markings, seven slots, headers, silkscreen | `V/pcb/emolevy-irti`, E/237244553776 photos 07, 08 | SCALED |
+| Tracks | direction and density of the bundles; each single track is invented | same | ESTIMATE |
+| Solder side | pads stand under the real pins; tracks are invented | no photo found | ESTIMATE |
+| Memory expansion slot | middle at x 120.9: the feet of its two long sides were read, at 125 in photo 07 and 116.4 on the bare board; its top leans 3 mm outwards in both | E/237244553776 photo 07, `V/pcb/emolevy-irti` | SCALED, 0.7 mm |
+| Names on the board | places read from the squared photo on a millimetre grid; stamps S8644 and 8648 | same | SCALED |
+| Heights of parts, bodies of the rear connectors inside the case | usual sizes of the packages; one capacitor under a catch of the nose is 9 mm instead of 11 so that the board can tilt out | - | ESTIMATE |
+| Steel strip over the rear connectors | bent sheet from the keyboard port to the headphone jack, round cut at the fan header, slot, raised letters | `V/pcb/emolevy-irti`, E/237244553776 photo 07 | SCALED; height and bends ESTIMATE |
+| Clock battery | Tadiran cell in a black holder | `V/pcb/emolevy-irti` | SCALED |
+| Memory expansion card | 670-0025-A, 32 chips of 256 kilobits, sloping corner, contacts | E/237244553776 photo 09 | SCALED; solder side ESTIMATE |
+| Power supply box | holes, round grille, bushing, tabs, caution label; notch at the front with the tab of the nose in it | E/237244553776 photos 07, 08; `V/internals/virtalahde-*`; `O/muu-sisalta-3`; service manual, figure 2 | SCALED |
+| Front of the supply | black apple and maker's name on the metal, white label MODEL NO.699-0126 | `O/muu-sisalta-3`, `O/muu-sisalta-korttipaikat-1` | SCALED; typeface is a stand-in, the bars are invented, the serial number is left out |
+| Rating label of the supply | place and size; the small print could not be read and is drawn as grey lines; no photo of the underside was found | `V/internals/virtalahde-*` | ESTIMATE |
+| Split of the supply into tray and cover | cover is the perforated top | `V/internals/virtalahde-*` | ESTIMATE |
+| Power supply board | Astec board, parts and print | `V/internals/virtalahde-piirilevy` | SCALED; heights ESTIMATE. The red capacitor at the rear stands 4.5 mm further forward than in the photo, to clear the mains inlet |
+| Power lead | seven loose wires in their colours, rising in an arc | E/237244553776 photo 08, `O/muu-sisalta-3` | colours SCALED, route ESTIMATE |
+| Speaker | 57 mm, magnet upwards, front left; stands 1 mm further left than in the photo, its basket is a little flatter, to clear the edge of the board | `V/internals/tyhja-pohja-ylhaalta` | SCALED |
+| Inner shield | floor, left wall with 14 springs on broad feet, right wall, rear wall with its openings, rimmed slits and round hole | `V/internals/tyhja-pohja-ylhaalta`, `sisasivu-ja-salvat`, E/237244553776 photos 07, 08; `O/muu-sisalta-3` | SCALED; thickness and height of the walls, height of the port openings ESTIMATE |
+| Slot cover clips | bent spring clip over the middle of each cover, on a round pressing; the short cover has its clip lower | `O/muu-sisalta-3`, E/237244553776 photo 07 | SCALED; depth ESTIMATE |
+| Posts and hooks of the base | two tall split posts under the supply, hooks through the board | `V/internals/tyhja-pohja-ylhaalta`, E/237244553776 photo 07 | number and height ESTIMATE |
+| Hollow of the nose | the open file cuts it out of the solid nose of the closed model, 2.7 mm wall | catches and gap in `O/muu-sisalta-3` | wall ESTIMATE |
+
 ## AppleColor RGB monitor A2M6014
 
 | Item | Modelled | Source | Grade |

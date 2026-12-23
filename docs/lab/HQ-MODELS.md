@@ -91,7 +91,9 @@ Rules for whoever shows it:
 
 `replaces` lists exactly the near groups the unit stands in for, no others. `python3 blender/hq/check_open.py <dir>/<unit>.open.glb`
 checks the file against all of this; with `<machine>.near.glb` in the same folder it also compares the boxes. It must say `ok` before
-a unit goes to main.
+a unit goes to main. With `--motion` it also runs the steps in Blender and names the parts that pass through each other, with the
+step, the time and the place (glTF axes, mm). Parts that sit in one another may touch where they touch at rest while they part,
+and what 1 mm of play would clear is let through; anything else is named. The player's loose cables are not tested.
 
 ### Building one
 
@@ -107,7 +109,7 @@ draws its artwork:
 | `steps` | name of each step |
 | `replaces` | the near groups this unit stands in for |
 | `at` | mm, where the unit stands on the desk |
-| `cables` | optional loose wires between two parts, drawn by the player (`openable.end`) |
+| `cables` | optional loose wires between two parts, drawn by the player (`openable.end`): `wires` (colours), `r`, `a`, `b`; `flat: True` makes a ribbon, `r` then being half its thickness; `reach: [mm, mm]` sets how far each end runs straight on, for a higher or lower arch |
 | `motions` | optional motions of the whole unit |
 
 - Everything a visitor can read is in English: part names, notes, steps, buttons and page text.
@@ -116,6 +118,11 @@ draws its artwork:
 - Motions: `move(step, (x, y, z))` in mm and `hinge(step, point, axis, degrees)`, in model axes;
   `span=(from, to)` uses a part of the step. The exporter turns them into glTF axes in the
   node's `hq` extra. Motions add up, so a lid that swings open in step 2 can swing back in 3.
+- A hinge turns the part about a point of its **rest place** (and of its parent's frame), and all moves are added after the turning,
+  whatever step or order they were given in. So give `point` where the hinge is when the machine is closed, not where an earlier
+  move has carried it, and give moves in the unturned axes. Hinges with the same point and axis add their degrees. With two
+  different hinges on one part each shifts by its own point alone, so the second does not turn about its point: use one point,
+  or put the second hinge on a parent.
 - A part moves with its `parent`, on top of its own motions: chips and cans hang on the board.
 - Order: screws or latches, lid, large units, shields, main board, chips last. Lift the unit
   first if screws leave downwards. Nothing may pass through anything else; reassembly is the
@@ -128,7 +135,8 @@ draws its artwork:
 - The board itself is a picture drawn in the art stage in the pixel frame of a straight photo
   from above, from the same table of places that positions the parts.
 - Target: under 120 000 triangles and 80 draws, 4 MB with WebP (6 MB is refused). Pack with `view/pack.mjs`, which leaves
-  positions alone: ordinary quantising rescales the nodes and breaks the motions.
+  positions alone: ordinary quantising rescales the nodes and breaks the motions. It also leaves out texture coordinates
+  that no material reads; `--trim` does only that to a file that is packed already.
 - Mark inner sizes MEASURED, SCALED or ESTIMATED like the outer ones, and say in the docstring
   which photos show the inside. B160L: Commons 19, 21, 85 and 90.
 
@@ -144,6 +152,11 @@ so both files share one drawing; what only fakes the inside goes to `fake` and i
 Sockets and plugs are in `ultra_ports.py`: a lofted steel shell round a face drawn in the art stage
 costs a tenth of modelled pins. A card seen only at an angle was laid out by squaring its photo up
 with a homography. `sun_mark.py` has the true outline of the Sun mark.
+
+The IBM 5160 (`ibm5160_open.py`, 19 parts, 8 steps, 103 802 triangles, 58 draws, 4.1 MB) is the example for a desktop PC with
+adapter cards. `ibm5160_layout.py` lists every chip in the pixels of one photo a board and turns them into millimetres with
+four known points; the art stage draws pads, tracks and print from that table and `ibm5160_boards.py` stands the chips on them.
+Four board photos and one of the open machine took three rounds this way.
 
 `b160l` predates this: its cover is joined into `system`, and the body is solid.
 

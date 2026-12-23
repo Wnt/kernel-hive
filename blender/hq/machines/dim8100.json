@@ -1298,6 +1298,14 @@
     "126 × 68 × 39 mm, from Microsoft's data sheet, shape from photos. The packing slip names a Logitech wheel mouse, but no photo of that one was found."
    ],
    [
+    "Inside",
+    "Places on the system board were read from one photo taken straight above, scaled by its card connectors, to about 1 mm. Drives, supply, air duct and brace were scaled from photos and video frames of open towers. The order of the steps and the hinges follow Dell's service manual."
+   ],
+   [
+    "Estimates inside",
+    "The solder sides of the boards, the face of the modem card, the undersides of the drives and the supply, the hard drive, the heights of small parts and the front of the frame behind the panel. No photo showed them. Single tracks and tiny parts are drawn in the manner of the board."
+   ],
+   [
     "Left out",
     "The speakers, as no usable photos were found, and the mains cords."
    ],
@@ -1438,5 +1446,49 @@
     ]
    ]
   ]
- }
+ },
+ "open": [
+  {
+   "unit": "dim8100",
+   "name": "Tower",
+   "views": {
+    "0": [
+     [
+      -0.75,
+      0.75,
+      1.5
+     ],
+     [
+      0.03,
+      0.18,
+      0.02
+     ]
+    ],
+    "2": [
+     [
+      -1.2,
+      0.6,
+      0.86
+     ],
+     [
+      0.05,
+      0.21,
+      -0.05
+     ]
+    ],
+    "10": [
+     [
+      -0.98,
+      0.986,
+      1.758
+     ],
+     [
+      0.071,
+      0.198,
+      0.119
+     ]
+    ]
+   }
+  }
+ ]
 }

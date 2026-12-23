@@ -41,6 +41,11 @@ import type { Session } from '../../data/session';
 
 export type ExhibitView = 'stream' | 'notes' | 'stub';
 
+/** Whether this session may drive this exhibit, at `/os/:osId` or in the 3D museum. */
+export function mayDrive(role: Session['role'], transport: Transport): boolean {
+  return transport !== 'showcase' && (role === 'admin' || role === 'viewer');
+}
+
 /**
  * Should `/os/:osId` stream this exhibit, show its notes, or fall back to the
  * old stub? `hasPoster` comes from `data/posterIndex.ts` (`posterFor(osId) !==
@@ -52,7 +57,6 @@ export function exhibitViewFor(
   transport: Transport,
   hasPoster: boolean,
 ): ExhibitView {
-  const drivable = transport !== 'showcase' && (role === 'admin' || role === 'viewer');
-  if (drivable) return 'stream';
+  if (mayDrive(role, transport)) return 'stream';
   return hasPoster ? 'notes' : 'stub';
 }

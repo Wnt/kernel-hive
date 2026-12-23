@@ -6,9 +6,9 @@ import { LOCAL_KEYS_ATTR } from '../grid/StreamView/keyboardLock';
 import {
   BESIDE_FEATURES, BESIDE_TARGET, finishedKeys, noticeFrom, noticeText, pollUrl,
   POLL_MS, PRINTED_LINGER_MS, PRINTER_PATH, type Notice, type PrintActivityAnswer,
-} from './printActivity';
+} from './printNotice';
 
-// The print notice on a station page (printActivity.ts has the why). Mounted by
+// The print notice on a station page (printNotice.ts has the why). Mounted by
 // StreamView inside the stage, so it stays visible in fullscreen. It never takes
 // focus: it is announced politely (role=status), and its buttons carry
 // LOCAL_KEYS_ATTR so Enter/Space work on them once a visitor chooses to focus

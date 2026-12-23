@@ -1,0 +1,81 @@
+# The 3D museum (`/museum`)
+
+One building, **the arc**: a white shell of an entrance hall with a red carpet
+that splits into eight tunnels, and behind each a rounded room for one era. Key
+machines stand on pedestals in the hall, everything else in its era's room.
+
+`concepts/kaari.py` draws it. All light is computed once by Cycles and stored: in
+a lightmap for large surfaces, in the vertices for furniture. The page multiplies
+colour by light, so it runs on weak graphics hardware too. `spa/src/museum/` is
+the page: `hall/` draws and walks, the rest is React around it.
+
+## Machines
+
+- **Exact models** come from their own project as a folder with `manifest.json`.
+  It says which stations each model stands for (`stations`) and what else belongs
+  to the machine (`with`: another model, its place, and whether the station's
+  picture runs on *its* screen). The page lights them with a picture of the baked
+  hall taken from where they stand. The station's picture goes on the model's own
+  `screen` surface, which is as curved as the glass was.
+- **Old exhibits**, for stations without an exact model yet, are packed in three
+  files: `exhibits.bin`, `exhibits-index.json`, `atlas.png`. Nothing makes them
+  any more; they are in the media archive under `hall/exhibits/`.
+
+A station gets its place at the next bake. Until then `/museum` lists it under
+"Elsewhere in the gallery", and one hidden or removed since the bake is not shown.
+
+## Making a release
+
+```sh
+# in out/: the three files of the old exhibits. For each part, aula and room0 to room7:
+blender -b --python blender/halls/cook.py -- kaari aula out --size 4096 --samples 96 \
+    --gpu METAL --hq models/
+python3 blender/halls/assemble.py out site --hq models/
+scripts/dev/publish-hall.py pack site     # build/hall/<version>/ and release.json
+cd spa && npm run dev                     # /museum serves it from build/hall/
+scripts/dev/hall-preview.sh trial         # the museum alone, to open anywhere or send
+scripts/dev/publish-hall.py push          # to the server and the media archive
+```
+
+Commit `release.json` with the change, and push the release before the SPA is
+deployed: the deploy refuses a bundle whose release is not on the server. A new
+or better exact model needs no bake, only `assemble.py` and the steps after it;
+the shadow under it waits for the next one. Without a release, or without its
+files, `/museum` says so and links to the grid.
+
+`cook.py` needs a Blender with OpenImageDenoise: the blender.org build has it, the
+Ubuntu package does not. `sketch.py` draws quick stills of a part instead of
+baking it.
+
+## Changing the building
+
+`concepts/kaari.py` has `aula(kit, helper)` and `room(kit, helper, era)`. Frame:
+metres, y up, the visitor walks towards -z. `kit.py` has the pieces, `helper`
+stands the machines (`helper.keys(era)`, `helper.machine(...)`). Each returns its
+signs, sky, sun and exposure, and how to move in it:
+
+- `place`: where the room stands in the building, and its turn;
+- `walk.outline`, `walk.obstacles` (circles that include the visitor's own width)
+  and `walk.door`: where one may go;
+- `walk.stops`: for each machine, where one stands and what one looks at.
+
+`check.mjs` takes the whole tour in a browser, times it and photographs every stop,
+on `/museum` of the dev server or on the page `hall-preview.sh` makes.
+
+## What the page adds
+
+The cards beside the machines and the boards at the rooms' entrances are printed in
+the browser from the registry's texts (`spa/src/museum/hall/paper.ts`), so a new text
+needs no bake. A baked card's last two triangles are its printed face. The boards
+stand beside each tunnel's mouth (`hall/board.ts`), reckoned from the room's `door`.
+One is on the guided tour or walks freely as in a first-person game; `input.ts` has
+the keys.
+
+## Machines that come apart
+
+`assemble.py` copies `<unit>.open.glb` for every machine whose `blender/hq/machines/<id>.json`
+has `open` (docs/lab/HQ-MODELS.md, "The shared form") and lists its units in `tour.json`.
+Only those machines get "Take it apart" in the hall; the file is fetched when it is pressed.
+`hall/kit.ts` plays the steps, `hall/bench.ts` circles the camera round the table and makes
+room for the parts, `TakeApart.tsx` is the panel. The hall fits the picture to the parts
+itself, so of `views` it reads only the step after which one sees inside.

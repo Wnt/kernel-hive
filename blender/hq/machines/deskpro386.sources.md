@@ -82,3 +82,39 @@ Up-down curvature was not separated from sideways: a sphere is assumed (the uppe
 | ref_commons | `hw-refs/classic-desks/compaqdeskpro/slim386s2.jpg` (sister model 386s) |
 | ref_monrear | `ebay-2026-12-22/compaq-deskpro-386/168783813808/15.webp` |
 | ref_base | `ebay-2026-12-22/compaq-deskpro-386/168783813808/16.webp` |
+
+## Inside
+
+Code: `deskpro386_open.py` (parts, steps), `deskpro386_boards.py`, `deskpro386_inside.py`, `deskpro386_layout.py` (places on the board),
+`deskpro386_inart.py`, `deskpro386_inlabels.py`. The set-up is that of machine M (listing 168783813808), the one the closed model follows.
+K = photo of the whole board of another 386s/20, same assembly and revision: Kjetil Erga, https://kobolt.github.io/article-226.html (CC BY-SA 4.0).
+Both serve for comparison only; no picture is in the repo. SCALED = read in millimetres from the squared-up photos of the board (M/12 and K agree
+within 0.2 mm; the scale is the slot pitch of 20.32 mm, checked against the five ports of the closed model, within 0.5 mm).
+SOLVED = read through the cameras of M/10 and M/12, solved from the board and the case (left over 0 to 3 px, at most 8 px of 1280).
+No service manual of the 386s/20 was found. The older 386s board 000964-001 and the wide Deskpro 386 of 1986 are other machines and were not used.
+
+| Item | Modelled | Source | Status |
+|---|---|---|---|
+| System board, which one | assembly 112684-003 revision N, copyright 1990, 91 | white strip and print, M/10 to M/12, K | SEEN |
+| Places on the board | 269 x 320 mm, 330 mm at the ports; slots, sockets, larger chips, sockets at the edge, screws | M/12, K | SCALED |
+| Prints on the chips | words that can be read; other chips carry their type only or nothing | M/11, M/12, K | SEEN; the types of the small logic chips and of the picture memory are partly ESTIMATE |
+| Tracks | broad bundles and the fields of copper dots follow the photos; fine tracks and small parts between the chips are drawn | M/11, M/12, K | bundles SCALED, the rest ESTIMATE |
+| Solder side | joints of the parts in place, tracks invented | no photo | ESTIMATE |
+| Clock chip | Dallas DS1287 lying flat | K; in M it is hidden under a battery holder an owner added, left out | SCALED |
+| Processor, coprocessor | Intel 386SX soldered on; empty brown socket of 68 contacts | M/11, M/12 | SEEN; that the empty socket takes the coprocessor is read from its size and place |
+| Memory | one module in J1, COMPAQ 118665-002, seven chips a side; J2, J3 and the black socket J4 empty | M/11 to M/13 | SEEN; height of the module and print on its chips ESTIMATE |
+| Stickers on the board | blank | M/11 | numbers and barcodes left out |
+| Label plate | 187 x 130 mm at z 138; drawing of the board, table of SW1, 122128-002. The label spells SWTCH | M/10 | SOLVED; the drawing is made from the layout table |
+| Disk bracket | 130 x 104 mm at z 130, twelve slots; no disk under it | M/10 | SOLVED |
+| Drive cage | side walls x -46 and 113, floor z 31 | M/10, M/11 | outline SOLVED within about 5 mm; holes, lower part, turned edges and fixing ESTIMATE |
+| Diskette drive | body behind the closed model's front, tray with clipped corners | M/10 (its rear edge and front strip) | place SOLVED; sides, top and maker ESTIMATE |
+| Power supply | x 122 to 185, length of the case, top z 136.5, round holes and slots | M/10, M/12 | SOLVED; underside, height of its floor and how the switch is fixed ESTIMATE; barcode left out |
+| Label on the power supply | first words of each part; the rest are grey bars | M/12 | SEEN in part |
+| Yellow label | four headings; the small print is grey bars | M/10, M/11 | SEEN in part |
+| Fan | black housing in front of the closed model's fan, wire guard to the front, white plug on the board | M/10, M/12 | SOLVED within about 5 mm |
+| Front sheet, card guide | sheet with two rows of holes, black guide with five grooves | M/10, M/12 | SOLVED; stands 7 mm further back than read, on the pan edge of the closed model |
+| Loudspeaker | on the left wall behind the front, two black wires, brown plug | M/10 | place SOLVED; its size and clip ESTIMATE |
+| Lock | barrel with bent bolt | M/10, M/12 | shape SEEN; sizes ESTIMATE |
+| Flat cables | 40 wires grey, 34 wires blue with a free blue plug, a third grey one | M/10, M/12 | headers SCALED; routes, plugs at the far ends and 28 wires in the third ESTIMATE. What the third served is not known |
+| Power leads | 15-way cream plug, white wires; leads from the board to two free plugs | M/10, M/12 | plugs SCALED; routes ESTIMATE |
+| Order of the steps | cover, plates, cables, drives, cage, supply, fan, board | no photo of the work | ESTIMATE; M/12 shows that the cage comes out with supply and fan in place |

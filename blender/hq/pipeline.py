@@ -164,9 +164,9 @@ def tris(ob):
     return len(ob.data.loop_triangles)
 
 
-def _part_overlaps(ob, size=2048):
+def _part_overlaps(ob, size=2048, part=True):
     """Smart-project lays parallel faces of one connected part (a step, the floor of a recess) over each other, and each then
-    wears the other's shade as a dark stripe. Gives such faces an island of their own; returns how many there were."""
+    wears the other's shade as a dark stripe. Gives such faces an island of their own (unless `part` is false); returns how many there were."""
     import numpy as np
 
     me = ob.data
@@ -196,8 +196,8 @@ def _part_overlaps(ob, size=2048):
     for (a, b), n in sorted(clash.items(), key=lambda q: -q[1]):
         if n >= 6 and a not in move and b not in move:
             move.add(min(a, b, key=lambda i: me.polygons[i].area))
-    if not move:
-        return 0
+    if not move or not part:
+        return len(move)
     edges = {}
     for i in move:
         for e in me.polygons[i].edge_keys:
@@ -251,11 +251,17 @@ def ao_unwrap(ob, margin=0.004, planar=()):
     bpy.ops.uv.select_all(action="SELECT")
     bpy.ops.uv.pack_islands(margin=margin)  # smart_project alone spills over the edge
     bpy.ops.object.mode_set(mode="OBJECT")
-    if _part_overlaps(ob):
+    # the packer itself may lay one island over another; by their boxes (AABB) it cannot, at the price of some room
+    for shape in ("CONCAVE", "AABB", "AABB"):
+        if not _part_overlaps(ob):
+            break
         bpy.ops.object.mode_set(mode="EDIT")
         bpy.ops.uv.select_all(action="SELECT")
-        bpy.ops.uv.pack_islands(margin=margin)
+        bpy.ops.uv.pack_islands(margin=margin, shape_method=shape)
         bpy.ops.object.mode_set(mode="OBJECT")
+    else:
+        if left := _part_overlaps(ob, part=False):
+            raise RuntimeError(f"{ob.name}: {left} faces still lie over others in the shade map after three packings")
     _fill_map(ob)
     if not planar:
         return
@@ -598,7 +604,8 @@ def fill_misses(a, steps=60, own=None):
 
 def _face_out(highs, far):
     """Turn round every open skin of the far mesh whose faces look the other way from the machine's own surface beside them:
-    Blender can only guess the outside of an open skin, and the bake then hits things behind it."""
+    Blender can only guess the outside of an open skin, and the bake then hits things behind it. Where two parts touch, their
+    faces share a plane and look opposite ways: the one that agrees with the skin counts."""
     import bmesh
     from mathutils.bvhtree import BVHTree
 
@@ -624,12 +631,16 @@ def _face_out(highs, far):
             continue
         vote = 0.0
         for f in skin:
-            at, n, best = far.matrix_world @ f.calc_center_median(), far.matrix_world.to_3x3() @ f.normal, None
+            at, n = far.matrix_world @ f.calc_center_median(), far.matrix_world.to_3x3() @ f.normal
+            near = []
             for tree, inv, turn in trees:
-                co, no, _, d = tree.find_nearest(inv @ at, 14)
-                if co is not None and (best is None or d < best[0]) and abs((turn @ no).dot(n)) > 0.7:
-                    best = d, (turn @ no).dot(n)
-            vote += f.calc_area() * best[1] if best else 0.0
+                _, _, _, d = tree.find_nearest(inv @ at, 14)
+                if d is not None:
+                    near += [(q, (turn @ no).dot(n)) for _, no, _, q in tree.find_nearest_range(inv @ at, d + 0.2)]
+            near = [x for x in near if abs(x[1]) > 0.7]
+            if near:
+                least = min(near)[0]
+                vote += f.calc_area() * max(side for d, side in near if d <= least + 0.1)
         if vote < -0.3 * sum(f.calc_area() for f in skin):
             bmesh.ops.reverse_faces(bm, faces=skin)
             turned += 1

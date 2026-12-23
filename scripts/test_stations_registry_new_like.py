@@ -2,14 +2,12 @@
 station that `validate` immediately accepts, with no render-order collisions.
 
 Runs in a temporary repository containing only registry validation/generation
-inputs. The scaffold's generated registry and SPA scene writes therefore stay
+inputs. The scaffold's generated registry writes therefore stay
 in the test copy while normal builds use the real working tree.
 """
 
 from __future__ import annotations
 
-import importlib
-import importlib.util
 import json
 import shutil
 import subprocess
@@ -31,7 +29,7 @@ CREATED = [
     f"spa/public/posters/{NEW_ID}",
     f"streamhost/stations/{NEW_ID}",
 ]
-GENERATED_BASE = [
+GENERATED = [
     "registry/generated/labctl-declarations.json",
     "scripts/build-guests/build-all.sh",
     "spa/src/data/posterIndex.ts",
@@ -40,16 +38,11 @@ GENERATED_BASE = [
     "spa/src/three/archetypeRegistry.ts",
     "streamhost/bring-up-all.sh",
     "streamhost/stations-manifest.sh",
-    # `new --like` now inserts the station's two SPA scene rows at its lineup
-    # position (scripts/dev/spa-scene-rows.py), so these are restored too.
-    "spa/src/scene/assembliesByTile.ts",
-    "spa/src/scene/machineIdentity.ts",
-    # ...and the rows land in the tables' shards (2026-09-13), so those too.
 ]
 
 # `new --like` writes many canonical artifacts while its tests run. Keep its
 # validation/generation root private so a parallel SPA build never observes a
-# half-scaffolded station or half-regenerated scene table. These are the source
+# half-scaffolded station. These are the source
 # directories read by registry validation/generation; large unrelated trees
 # (assets, node_modules, and .git) are deliberately absent.
 COPY_DIRS = (
@@ -61,7 +54,6 @@ COPY_DIRS = (
     "scripts/lint",
     "scripts/retronet/icq",
     "docs",
-    "spa/src/scene",
     "streamhost/stations",
     "streamhost/docs",
 )
@@ -71,14 +63,9 @@ COPY_FILES = (
     "scripts/check-generated-drift.sh",
     "scripts/check-file-size.mjs",
     "scripts/serve/install-public-relay.sh",
-    "scripts/dev/spa-scene-rows.py",
     "scripts/dev/box-sync-pairs-selfcheck.sh",
     "streamhost/scripts/streamhost-station.sh",
 )
-
-#: distinct from freedos's pizzaBoxB|crtA|keyboardA|paramMouseA — a copied tuple
-#: is refused, which is the point of the tuple test below.
-TUPLE = "pizzaBoxD,crtF,paramKeyboard,paramMouseG"
 
 
 def _run(repo: Path, *args: str) -> subprocess.CompletedProcess:
@@ -121,17 +108,6 @@ def _make_test_repo(root: Path) -> None:
             hero.touch()
 
 
-def _generated_paths(repo: Path) -> list[str]:
-    return [
-        *GENERATED_BASE,
-        *sorted(
-            str(p.relative_to(repo))
-            for p in (repo / "spa/src/scene").glob("*.[0-9]*.ts")
-            if p.name.startswith(("assembliesByTile.", "machineIdentity."))
-        ),
-    ]
-
-
 class NewLikeTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -152,10 +128,10 @@ class NewLikeTest(unittest.TestCase):
         # scaffold runs, so tearDown can put back precisely what was here --
         # never `git checkout -- GENERATED`, which resets to the last COMMIT and
         # silently discards any uncommitted regeneration/edit that predates this
-        # test (e.g. a wave's own not-yet-committed scene rows). Isolation from
+        # test. Isolation from
         # the rest of the working tree, not from git history.
         self._generated_snapshot: dict[str, bytes | None] = {}
-        for rel in _generated_paths(self.repo):
+        for rel in GENERATED:
             path = self.repo / rel
             self._generated_snapshot[rel] = path.read_bytes() if path.exists() else None
 
@@ -174,9 +150,7 @@ class NewLikeTest(unittest.TestCase):
                 path.write_bytes(contents)
 
     def test_scaffold_then_validate_is_green_with_no_order_collisions(self) -> None:
-        new_result = _run(
-            self.repo, "new", NEW_ID, "--like", SIB_ID, "--production", "--slot", "auto", "--tuple", TUPLE
-        )
+        new_result = _run(self.repo, "new", NEW_ID, "--like", SIB_ID, "--production", "--slot", "auto")
         self.assertEqual(new_result.returncode, 0, new_result.stdout + new_result.stderr)
         self.assertTrue((self.repo / f"registry/stations/{NEW_ID}.json").is_file())
         self.assertTrue((self.repo / f"streamhost/stations/{NEW_ID}/qemu-streamhost.sh").is_file())
@@ -202,35 +176,11 @@ class NewLikeTest(unittest.TestCase):
         launcher = (self.repo / f"streamhost/stations/{NEW_ID}/qemu-streamhost.sh").read_text()
         self.assertNotIn(f"streamhost-{SIB_ID}", launcher)
         self.assertIn(f"streamhost-{NEW_ID}", launcher)
-        # The two SPA scene rows are part of the scaffold now: without them the
-        # entry is a lineup member with no hardware binding, which is exactly
-        # the red push every wave of 2026-09-03 discovered at push time.
-        # (rows live in the tables' shards since 2026-09-13 — read through the parser)
-        package_name = "stations_registry_new_like_isolated"
-        spec = importlib.util.spec_from_file_location(
-            package_name,
-            self.repo / "scripts/stations_registry/__init__.py",
-            submodule_search_locations=[str(self.repo / "scripts/stations_registry")],
-        )
-        assert spec and spec.loader
-        package = importlib.util.module_from_spec(spec)
-        sys.modules[package_name] = package
-        spec.loader.exec_module(package)
-        scene = importlib.import_module(f"{package_name}.spa_scene")
-
-        for rel, const in (
-            ("spa/src/scene/assembliesByTile.ts", scene.ASSEMBLIES_CONST),
-            ("spa/src/scene/machineIdentity.ts", scene.IDENTITY_CONST),
-        ):
-            self.assertIn(NEW_ID, scene.read_table(rel, const).blocks, rel)
-        for name in tuple(sys.modules):
-            if name == package_name or name.startswith(package_name + "."):
-                del sys.modules[name]
 
     def test_like_a_host_native_sibling_keeps_shared_aux_files_shared(self) -> None:
         # vic20's aux list names the vice-native engine's SHARED keysym table
         # beside its own fixture; only the fixture is the sibling's to copy.
-        result = _run(self.repo, "new", NEW_ID, "--like", "vic20", "--production", "--slot", "auto", "--tuple", TUPLE)
+        result = _run(self.repo, "new", NEW_ID, "--like", "vic20", "--production", "--slot", "auto")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         station = self.repo / f"streamhost/stations/{NEW_ID}"
         self.assertTrue((station / "station.env.fixture").is_file())
@@ -239,13 +189,6 @@ class NewLikeTest(unittest.TestCase):
         self.assertIn("streamhost/stations/vice-native/us-layout.keysyms", row["runtime"]["x11"]["auxFiles"])
         validate_result = _run(self.repo, "validate")
         self.assertEqual(validate_result.returncode, 0, validate_result.stdout + validate_result.stderr)
-
-    def test_like_refuses_to_inherit_the_siblings_hardware_tuple(self) -> None:
-        refused = _run(self.repo, "new", NEW_ID, "--like", SIB_ID, "--production", "--slot", "auto")
-        self.assertEqual(refused.returncode, 1, refused.stdout)
-        self.assertIn("would copy its hardware tuple", refused.stderr)
-        self.assertIn("--tuple", refused.stderr)
-        self.assertFalse((self.repo / f"registry/stations/{NEW_ID}.json").exists())
 
 
 class LikeRewriteTest(unittest.TestCase):

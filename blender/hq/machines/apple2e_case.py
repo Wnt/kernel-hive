@@ -116,6 +116,17 @@ def shade_slots(ob, mat, rect):
             lay[li].uv = (u0 + (u1 - u0) * u, (v0 + v1) / 2)
 
 
+def crossbar(m):
+    """Rear bar of the upper shell, under the lid and over the rear panel: a channel open below, eight slots in its top."""
+    y0, y1, z0, z1, t = 428.4, 445.4, 84.9, 97.0, 2.0
+    prof = [(y1, z0), (y1, z1 - 1.4), (y1 - 1.4, z1), (y0 + 1.4, z1), (y0, z1 - 1.4), (y0, z0), (y0 + t, z0), (y0 + t, z1 - t), (y1 - t, z1 - t), (y1 - t, z0)]
+    bar = geo.prism("crossbar", prof, "x", -158, 158, m["case"])
+    geo.cut(bar, [geo.prism("s", geo.rrect(31, 3.6, 0.8, 1, 35 * (i - 3.5), 436.2), "z", 90, 100, None) for i in range(8)], m["case"])
+    ends = [geo.box("crossend", (3.5, 2.6, 11), (s * 156.2, y1 + 1.1, z0), m["case"], 0) for s in (-1, 1)]
+    ends += [geo.box("crossend", (2.0, 11, 10.6), (s * 151.4, y0 + 5.5, z1 - 0.4), m["case"], 0) for s in (-1, 1)]
+    return [bar, *ends]
+
+
 def shell(m, arts):
     """(upper shell, lid): one hollow wedge, sawn along the lid's seams."""
     c, d = m["case"], m["void"]
@@ -176,7 +187,7 @@ def shell(m, arts):
     fill += [geo.prism("fill_vent", side, "x", *sorted((s * 175.5, s * 176.5)), d) for s in (-1, 1)]
     post = [(176, 12), (191.6, 12), (191.6, 45), (188.9, 101.2), (183.5, 108.6), (176, 109.2)]  # closes the corner post behind the last slot
     fill += [geo.prism("fill_post", [(s * x, z) for x, z in post], "y", 439.4, 440.2, d) for s in (-1, 1)]
-    return [ob], out, fill
+    return [ob, *crossbar(m)], out, fill
 
 
 def base(m, arts):

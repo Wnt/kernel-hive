@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Collect the walkable museum into one folder to pack.
+
+    python3 blender/halls/assemble.py <out-dir> <site-dir> [--hq dir]
+
+out-dir holds cook.py's files; parts that are missing are left out of the tour.
+A folder this program made will do too: then only the machines are renewed, so new
+models and new ones that come apart are published without computing any light.
+A machine with an exact model is swapped here even if it was baked without one:
+only the shadow under it then waits for the next bake.
+"""
+
+import argparse
+import json
+import shutil
+import sys
+from pathlib import Path
+
+from collection import exact_models, lineup
+from PIL import Image
+from rooms import on_floor, set_years
+
+HERE = Path(__file__).resolve().parent
+MACHINES = HERE.parent / "hq/machines"
+
+ERAS = ["1960s–70s", "1980–1983", "1984–1989", "1990–1994", "1995–1999", "2000s", "2010s", "2020s"]
+SHOWN = ("key", "id", "name", "year")
+
+
+def webp(source, target, quality, **more):
+    if not source.exists():
+        shutil.copy(source.with_suffix(".webp"), target)
+        return
+    if not target.exists() or target.stat().st_mtime < source.stat().st_mtime:
+        Image.open(source).convert("RGB").save(target, quality=quality, method=4, **more)
+
+
+def openable(hq, model):
+    """What of a machine comes apart: the units its page names and whose parts are there."""
+    about = MACHINES / f"{model}.json"
+    units = json.loads(about.read_text()).get("open", []) if about.exists() else []
+    return [
+        # Its views are named after steps: closed, open to look inside, all apart.
+        {"unit": u["unit"], "name": u["name"], "open": min(int(step) for step in u["views"] if step != "0")}
+        for u in units
+        if (hq / f"{u['unit']}.open.glb").exists()
+    ]
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("out", type=Path)
+    parser.add_argument("site", type=Path)
+    parser.add_argument("--hq", type=Path)
+    args = parser.parse_args()
+    Image.MAX_IMAGE_PIXELS = None
+    for folder in ("tex", "hq"):
+        (args.site / folder).mkdir(parents=True, exist_ok=True)
+    webp(args.out / "atlas.png", args.site / "atlas.webp", 90)
+
+    models = exact_models(args.hq) if args.hq else {}
+    by_id = {model["id"]: model for model in json.loads((args.hq / "manifest.json").read_text())["machines"]} if args.hq else {}
+    parts, tex, used_models = [], set(), {}
+    for i, label in enumerate(["Entrance hall", *ERAS]):
+        name = f"room{i - 1}" if i else "aula"
+        if not (args.out / f"{name}.json").exists():
+            continue
+        spec = json.loads((args.out / f"{name}.json").read_text())
+        shutil.copy(args.out / f"{name}.json", args.site)
+        shutil.copy(args.out / f"{name}.bin", args.site)
+        # Lossy packing shows as squares on plain walls.
+        webp(args.out / f"{name}-light.png", args.site / f"{name}-light.webp", 100, lossless=True)
+        for patch in spec.get("bare", ()):
+            webp((args.out / patch["file"]).with_suffix(".png"), args.site / patch["file"], 100, lossless=True)
+        used = {mesh["material"] for mesh in spec["meshes"]}
+        tex |= {m["tex"] for key, m in spec["materials"].items() if m["tex"] and key in used}
+        machines = [{key: m[key] for key in SHOWN} for m in spec["machines"]]
+        for machine, baked in zip(machines, spec["machines"], strict=True):
+            if machine["id"] in models and on_floor(models[machine["id"]]) and not baked.get("floor"):
+                if "body" not in baked:
+                    sys.exit(f"{name}: {machine['id']} was baked on a table, but its model stands on the floor")
+                print(f"{name}: {machine['id']} keeps its old model until it is baked on the floor")
+            elif machine["id"] in models:
+                machine["hq"] = models[machine["id"]]["id"]
+                machine["machine"] = models[machine["id"]]["machine"]
+                used_models[machine["hq"]] = models[machine["id"]]
+                if "with" in models[machine["id"]]:
+                    machine["with"] = models[machine["id"]]["with"]
+                    used_models |= {other["model"]: by_id[other["model"]] for other in machine["with"]}
+                if units := openable(args.hq, machine["hq"]):
+                    machine["open"] = units
+        parts.append({"file": name, "label": label, "color": spec["materials"].get("era", {}).get("color"),
+                      "place": spec["place"], "walk": spec["walk"],
+                      "machines": machines})
+    if moved := set_years([part["machines"] for part in parts], lineup()):
+        sys.exit("these belong in another room by now, cook the rooms again:\n" + "\n".join(
+            f"  {station}: baked {baked}, now {year}" for station, baked, year in moved))
+    (args.site / "tour.json").write_text(json.dumps({"parts": parts}))
+    for name in tex:
+        shutil.copy(HERE / "tex" / name, args.site / "tex")
+    for name, model in used_models.items():
+        for kind in ("near", "far"):
+            shutil.copy(args.hq / model[kind], args.site / "hq" / f"{name}.{kind}.glb")
+    for unit in {u["unit"] for part in parts for m in part["machines"] for u in m.get("open", ())}:
+        shutil.copy(args.hq / f"{unit}.open.glb", args.site / "hq")
+    total = sum(f.stat().st_size for f in args.site.rglob("*") if f.is_file())
+    print(len(parts), "parts,", len(used_models), "exact models,", round(total / 1e6, 1), "MB")
+
+
+if __name__ == "__main__":
+    main()

@@ -767,5 +767,16 @@
    "alt": "BBC Microcomputer Model B seen from the front, with black keys and a row of red function keys",
    "cap": "BBC Micro Model B. Photo: simon.inns, <a href=\"https://commons.wikimedia.org/wiki/File:Acorn_BBC_Micro.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by/2.0\">CC BY 2.0</a>."
   }
- }
+ },
+ "open": [
+  {
+   "unit": "bbc",
+   "name": "Computer",
+   "views": {
+    "0": [[0.62, 0.78, 1.35], [0, 0.13, 0.02]],
+    "2": [[0.35, 1.0, 1.35], [0.0, 0.22, 0.12]],
+    "10": [[0.337, 1.064, 1.711], [-0.1, 0.19, 0.09]]
+   }
+  }
+ ]
 }

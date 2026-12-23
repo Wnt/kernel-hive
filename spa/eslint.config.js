@@ -79,7 +79,7 @@ export default tseslint.config(
 
   // App source — TS/TSX in the browser.
   {
-    files: ['src/**/*.{ts,tsx}'],
+    files: ['src/**/*.{ts,tsx}', 'hall-preview/**/*.tsx'],
     extends: [
       js.configs.recommended,
       ...tseslint.configs.recommended,
@@ -120,7 +120,7 @@ export default tseslint.config(
   // process, never a browser — separate from the src/ browser block above so
   // `globals.browser` doesn't leak into files that actually run under Node).
   {
-    files: ['vite.config.ts', 'vitest.config.ts'],
+    files: ['vite.config.ts', 'vite.hall-preview.config.ts', 'vitest.config.ts'],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     languageOptions: {
       ecmaVersion: 2023,

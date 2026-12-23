@@ -1294,5 +1294,49 @@
    "alt": "Commodore VIC-20 seen obliquely from the front, an early unit with the older gold badge",
    "cap": "The same case with the older gold badge. Photo: Evan-Amos, <a href=\"https://commons.wikimedia.org/wiki/File:Commodore-VIC-20-FL.jpg\">Wikimedia Commons</a>, public domain."
   }
- }
+ },
+ "open": [
+  {
+   "unit": "vic20",
+   "name": "Computer",
+   "views": {
+    "0": [
+     [
+      -0.09,
+      0.42,
+      1.05
+     ],
+     [
+      -0.09,
+      0.04,
+      0.19
+     ]
+    ],
+    "5": [
+     [
+      -0.09,
+      1.05,
+      1.35
+     ],
+     [
+      -0.09,
+      0.2,
+      0.18
+     ]
+    ],
+    "9": [
+     [
+      -0.09,
+      1.25,
+      2.0
+     ],
+     [
+      -0.09,
+      0.27,
+      0.2
+     ]
+    ]
+   }
+  }
+ ]
 }
