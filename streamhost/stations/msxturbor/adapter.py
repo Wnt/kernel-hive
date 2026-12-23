@@ -141,7 +141,13 @@ class Adapter:
             self.position = None
             self.motion_frame = await self.frame()
         elif verb in ("DOWN1", "UP1", "DOWN2", "UP2", "DOWN3", "UP3") and len(parts) == 1:
-            await self.settle_before_edge()
+            try:
+                await self.settle_before_edge()
+            except ValueError:
+                # A late release still goes out: left in the mask, every later
+                # motion packet would carry the button down.
+                if verb.startswith("DOWN"):
+                    raise
             bit = {"1": 1, "2": 2, "3": 0}[verb[-1]]
             self.buttons = self.buttons | bit if verb.startswith("DOWN") else self.buttons & ~bit
             await self.mouse()
