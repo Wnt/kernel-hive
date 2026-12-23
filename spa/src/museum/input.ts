@@ -112,7 +112,8 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
   let grip: { id: number; x: number; y: number; moved: number } | null = null;
   const fingers = new Map<number, [number, number]>();
   canvas.addEventListener('pointerdown', (event) => {
-    if (held() || ask().seated) return;
+    // The browser's menu, which another button opens, keeps the release to itself.
+    if (held() || ask().seated || event.button !== 0) return;
     fingers.set(event.pointerId, [event.clientX, event.clientY]);
     canvas.setPointerCapture(event.pointerId);
     if (grip) { grip.moved = Infinity; return; }
@@ -120,6 +121,11 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
   }, { signal });
   canvas.addEventListener('pointermove', (event) => {
     if (held() || ask().seated) return;
+    // Let go of where the page did not hear of it: nobody drags any more.
+    if (grip && event.pointerType === 'mouse' && !(event.buttons & 1)) {
+      fingers.delete(grip.id);
+      grip = null;
+    }
     if (!grip) {
       if (event.pointerType === 'mouse') hall.pointer = [event.clientX, event.clientY];
       return;
@@ -176,6 +182,8 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
     const thing = hall.aimed();
     if (thing) ask().open(thing);
   }, { signal });
+
+  canvas.addEventListener('contextmenu', (event) => { if (held()) event.preventDefault(); }, { signal });
 
   canvas.addEventListener('wheel', (event) => {
     event.preventDefault();
