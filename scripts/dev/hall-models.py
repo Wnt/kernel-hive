@@ -105,21 +105,22 @@ def machines(site):
 
 
 def hold(before, after, names):
-    """Leaves these models as the published hall has them."""
-    old = {m["id"]: m for m in machines(before) if m.get("hq") in names}
-    if missing := set(names) - {m["hq"] for m in old.values()}:
-        sys.exit(f"not in the published hall, so it cannot stay as it was: {', '.join(sorted(missing))}")
+    """Leaves these models as the published hall has them, or out of it if they are new."""
+    old = {m["id"]: m for m in machines(before)}
     tour = json.loads((after / "tour.json").read_text())
     for machine in (m for part in tour["parts"] for m in part["machines"] if m.get("hq") in names):
-        machine.pop("open", None)
-        if units := old[machine["id"]].get("open"):
-            machine["open"] = units
+        was = old.get(machine["id"])
+        if not was:
+            sys.exit(f"{machine['id']} is not in the published hall, so it cannot stay as it was")
+        year = machine["year"]
+        machine.clear()
+        machine.update(was, year=year)
     (after / "tour.json").write_text(json.dumps(tour))
     for name in names:
         for new in (after / "hq").glob(f"{name}.*.glb"):
             new.unlink()
-        for was in (before / "hq").glob(f"{name}.*.glb"):
-            shutil.copy(was, after / "hq")
+        for published in (before / "hq").glob(f"{name}.*.glb"):
+            shutil.copy(published, after / "hq")
 
 
 def changes(before, after):
