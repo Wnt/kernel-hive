@@ -51,10 +51,10 @@ def extract_config(img: bytes, dest: Path) -> None:
     pos = 0
     while (pos := elf.find(b"ustar", pos + 1)) > 0:
         try:
-            tar = tarfile.open(fileobj=io.BytesIO(elf[pos - 257 :]), mode="r:")
-            if any(m.name == "./depot/genodelabs/pubkey" for m in tar.getmembers()):
-                tar.extractall(dest, filter="data")
-                return
+            with tarfile.open(fileobj=io.BytesIO(elf[pos - 257 :]), mode="r:") as tar:
+                if any(m.name == "./depot/genodelabs/pubkey" for m in tar.getmembers()):
+                    tar.extractall(dest, filter="data")
+                    return
         except tarfile.TarError:
             continue
     sys.exit("compose-disk: no config archive found in the image")

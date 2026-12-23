@@ -4,8 +4,8 @@ Genode Sculpt OS 25.04, the microkernel "component graph" desktop (Leitzentrale)
 x86-64 on QEMU/KVM (Tier 1), scaffolded `--like serenityos`. Ran beside the
 `medley`, `domainos` and `lisa` waves (landing lock via `wave.sh land`).
 **Status: LANDED** — live station with a relative USB-mouse pointer (exact,
-with readback), a restore-proven golden, and the guest on the retronet plane
-(DHCP reservation taken; browser OPEN, see below).
+with readback), a restore-proven golden, and the guest on the retronet plane.
+What the station is today: [`../guests/sculpt.md`](../guests/sculpt.md).
 
 ## Ledger — from `wave.sh alloc sculpt --retronet --x11warp`
 
@@ -124,13 +124,8 @@ Live proofs after landing: `labctl reset sculpt` → `loadvm golden` restored in
 - **`fdb=0` in rn-verify** after landing: reported, not gated — the daemon
   idle-pauses the guest, so the L2 entry ages out; it was 1 during the bake
   right after the DHCP ACK.
-- **Retronet web plane, browser half:** the guest is ON the plane (reservation
-  taken, L2 seen), but a browser is a depot package fetched from
-  `depot.genode.org`, which the contained plane cannot serve. Next step: mirror
-  the `genodelabs` depot index + the `morph_browser`/`falkon` pkg archives onto
-  the retronet gateway and point Sculpt's depot at it, or compose a pre-deployed
-  depot onto the disk before the bake. `rn-verify.sh sculpt` gates tap/master/
-  unit/reservation/fdb only; it passes.
+- **Retronet web plane, browser half:** CLOSED 2026-12-23. The depot, Falkon
+  included, is on the station's disk; see [`../guests/sculpt.md`](../guests/sculpt.md).
 - **IM client:** N/A for Genode.
 - **Type-in demo:** none (mouse-driven desktop); keyboard proven only by the
   race's F12 toggle.
