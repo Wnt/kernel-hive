@@ -82,7 +82,7 @@ INFO = {
     "module_tray": ("System module", "The whole computer on one tray: it comes out without a tool.", [(1, (0, 330, 0), (0.55, 0.85)), (1, (170, 0, 0), (0.85, 1))], 2048, None),
     "module_lever": ("Lever", "Swinging it out pushes the module off the socket at the front of the case.", [], 512, "module_tray"),
     "main_board": ("Main board", "The O2 has one memory for everything: programs, picture, video and textures share it.", [], 2048, "module_tray"),
-    "card_tray": ("Card tray", "Holds one PCI card on a riser board. The machine will not start without it.", [(2, off(120), (0, 0.6)), (2, (0, -2.6, 0), (0, 0.03)), (2, (0, 130, 0), (0.6, 1))], 1024, "module_tray"),
+    "card_tray": ("Card tray", "Holds one PCI card on a riser board. The machine will not start without it.", [(2, off(120), (0, 0.6)), (2, (0, 130, 0), (0.6, 1))], 1024, "module_tray"),
     "adapter": ("Flat panel adapter", "It drives the wide 1600SW monitor.", [(3, (0, -5, 0), (0, 0.06)), (3, off(12), (0.06, 0.12)), (3, (0, -7, 0), (0.12, 0.16)), (3, off(63), (0.16, 0.5)), (3, (0, 60, 0), (0.5, 0.7))], 1024, "main_board"),
     "processor": ("Processor module", "", [(3, off(70), (0.4, 1))], 1024, "main_board"),
     "memory": ("Memory modules", "They go in pairs: six of the eight sockets are filled.", [(4, off(55), (0, 1))], 1024, "main_board"),
