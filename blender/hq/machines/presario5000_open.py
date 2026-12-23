@@ -157,7 +157,7 @@ def chassis(m, arts, outside):
 def disk_cage(m, arts):
     """Box that holds the hard disk on end, with a field of holes towards the inside of the tower."""
     y0, y1, z1 = -326.6, -296.4, 140.0
-    holes = [yz_hole(-311, 96, 20, 32, 3), yz_hole(-311, 26, 20, 26, 3)]
+    holes = [yz_hole(-311, 96, 20, 30, 3), yz_hole(-311, 26, 20, 26, 3)]
     out = [sheet(m, "hd_side", -62.6, -61.8, y0, y1, 5, z1, holes), sheet(m, "hd_side", 52.8, 53.6, y0, y1, 5, z1), sheet(m, "hd_floor", -61.8, 52.8, y0, y1, 5, 5.8),
            sheet(m, "hd_front", -61.8, 52.8, y0, y0 + 0.7, 5.8, z1), sheet(m, "hd_rear", -61.8, 52.8, y1 - 0.7, y1, 5.8, z1)]  # fmt: skip
     k = Kit(arts)
@@ -237,7 +237,7 @@ def open_kit(a, arts):
         "Zinc-plated steel; the top and the right side are one painted sheet fixed to it.",
         ao=(1024, 1024),
     )
-    add("panel_side", "Side panel", side, [mv(1, (0, 25, 0), (0.3, 0.45)), mv(1, (-150, 0, 0), (0.45, 0.7)), mv(1, (0, 400, 0), (0.7, 1)), mv(2, (290, 0, 0))],
+    add("panel_side", "Side panel", side, [mv(1, (0, 40, 0), (0.3, 0.45)), mv(1, (-40, 0, 0), (0.45, 0.55)), mv(1, (-110, 0, 0), (0.55, 0.7)), mv(1, (0, 385, 0), (0.7, 1)), mv(2, (290, 0, 0))],
         "One sheet with 39 slots, held by the thumb latch at the rear.", ao=(512, 512))  # fmt: skip
     add(
         "panel_front",
@@ -251,7 +251,7 @@ def open_kit(a, arts):
         "cable_optical",
         "Optical drive cable",
         [drv.optical_cable(arts)],
-        [mv(4, (-14, 14, -5), (0.50, 0.55)), mv(4, (-165, 0, 0), (0.55, 0.75)), mv(4, (0, 20, 245), (0.77, 1.00))],
+        [mv(4, (-22, 14, -20), (0.00, 0.05)), mv(4, (0, 15, -30), (0.05, 0.15)), mv(4, (-200, 0, 0), (0.15, 0.40)), mv(4, (43, 5, 290), (0.72, 1.00))],
         "One flat cable serves both drives.",
     )
     add(
@@ -299,8 +299,10 @@ def open_kit(a, arts):
     add("drive_disk", "Hard disk", [drv.hard_disk(arts)],
         [mv(6, (0, 0, 150), (0.6, 0.76)), rot(6, ((x0 + x1) / 2, (y0 + y1) / 2, z0), (0, 0, 1), 90, (0.76, 0.9)), mv(6, (0, -150, 0), (0.76, 0.92)), mv(6, (0, 0, -145), (0.9, 1))],
         "Stands on end in its cage, sockets up.", parent="cage_disk")  # fmt: skip
-    away = [mv(3, (0, -12, 0), (0.2, 0.3)), mv(3, (0, 0, -7), (0.3, 0.4)), mv(3, (-43, 0, 0), (0.4, 0.5)), mv(3, (0, 0, -43), (0.5, 0.58)), mv(3, (-160, 0, 0), (0.58, 0.75)),
-            mv(3, (37, 285, 124), (0.75, 1))]  # fmt: skip
+    # back and down under the top rail, past the drive cable and the rear post, then out and up beside the case
+    away = [mv(3, (0, -7, 0), (0.2, 0.25)), mv(3, (0, 0, -5), (0.25, 0.35)), mv(3, (-44, 0, 0), (0.38, 0.44)), mv(3, (0, 0, -140), (0.38, 0.54)),
+            mv(3, (0, -10, 0), (0.36, 0.5)), mv(3, (-12, 0, 0), (0.5, 0.58)), mv(3, (-40, 0, 0), (0.58, 0.7)), mv(3, (-100, 0, 0), (0.7, 0.82)),
+            mv(3, (0, 0, 219), (0.82, 0.9)), mv(3, (30, 290, 0), (0.88, 1))]  # fmt: skip
     add("screws_psu", "Power supply screws", screws, [mv(3, (0, 45, 0), (0, 0.15))])
     add(
         "psu",
@@ -314,11 +316,11 @@ def open_kit(a, arts):
         "cable_power",
         "Power leads",
         [drv.power_leads(arts)],
-        [mv(3, (-14, 14, 0), (0.05, 0.2))],
+        [mv(3, (-14, 14, -10), (0, 0.2)), mv(3, (0, 0, 10), (0.9, 1))],
         "One plug for the board, one for the processor's supply, one for each drive.",
         parent="psu",
     )
-    add("mainboard", "System board", [*ports, ins.mainboard(arts)], [mv(7, (0, -14, 0), (0, 0.12)), mv(7, (0, 0, -4), (0.12, 0.15)), mv(7, (-230, 0, 0), (0.15, 0.6)), mv(7, (0, 300, 0), (0.6, 1))],
+    add("mainboard", "System board", [*ports, ins.mainboard(arts)], [mv(7, (0, -13, 0), (0, 0.12)), mv(7, (0, 0, -4), (0.12, 0.15)), mv(7, (-230, 0, 0), (0.15, 0.6)), mv(7, (0, 299, 0), (0.6, 1))],
         "The network, USB, sound, printer and serial ports are all built in. Three PCI slots and one for graphics.", ao=(768, 768))  # fmt: skip
     b = "mainboard"
     add(

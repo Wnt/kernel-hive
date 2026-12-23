@@ -10,7 +10,7 @@ from indy_board_art import GOLD, LEG, SILK, Painter, mix
 from machines import o2_layout as lay
 
 TOP, UNDER, CPU, DIMM = 8.0, 2.6, 8.0, 7.0  # pixels a millimetre
-OLIVE, DARK, TEAL = (84, 106, 42), (56, 78, 34), (22, 74, 62)
+OLIVE, DARK, TEAL = (72, 98, 48), (48, 72, 37), (22, 74, 62)
 PLUM, CREAM, LAVENDER = (44, 32, 40), (226, 214, 184), (128, 112, 132)
 BARE = (190, 194, 188)
 

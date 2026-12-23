@@ -10,7 +10,7 @@ from machines import lisa_inside_art as li, next_inside_art as ni, o2_inside_art
 SIZE = (4096, 2816)
 COLOURS = o2.COLOURS | {
     "pcb": (bb.GREEN, 0), "sea": (bb.SEA, 0), "deep": (bb.DEEP, 0), "scsigreen": ((44, 122, 62), 0), "copperframe": (bb.COPPER, 190), "bluetant": ((74, 116, 160), 0),
-    "fin": ((158, 160, 160), 190), "amber": ((206, 142, 66), 0), "pale": (bb.PALE, 120), "teal": ((0, 104, 108), 0),
+    "fin": ((158, 160, 160), 190), "amber": ((206, 142, 66), 0), "pale": (bb.PALE, 120), "teal": ((0, 104, 108), 0), "leafgreen": ((60, 150, 60), 0),
 }  # fmt: skip
 INK, TEAL = (24, 24, 26), (22, 98, 104)
 
@@ -95,6 +95,19 @@ def disk_label():
     return im
 
 
+def front_label():
+    """Sticker on the front sheet, 65 x 30 mm: part number of the frontplane. Its table is too small to read: grey lines."""
+    k = 9
+    im = art.Image.new("RGB", (65 * k, 30 * k), (226, 228, 228))
+    d = art.ImageDraw.Draw(im)
+    d.text((3 * k, 8 * k), "013-1587-021", font=li._font(round(4 * k)), fill=INK, anchor="lm")
+    ni.bars(d, 36 * k, 2 * k, 20 * k, 8.4 * k, 17, INK)
+    for i in range(3):
+        for x, w in ((3, 15), (28, 2), (37, 5), (47, 9)):
+            d.line((x * k, (18 + i * 3.4) * k, (x + w) * k, (18 + i * 3.4) * k), fill=(90, 92, 94), width=k)
+    return im
+
+
 def artwork(a):
     galvanised(f"{a}/galv.png")
     W, H = SIZE
@@ -102,7 +115,7 @@ def artwork(a):
     shine = art.Image.new("L", SIZE, 0)
     out = {}
     pics = {"system": bb.system_board(), "graphics": bb.graphics_board(), "dimm": bb.dimm(), "frontplane": bb.frontplane(), "backplane": bb.backplane(), "lever_ad": lever_words("D", "A"),
-            "lever_bc": lever_words("B", "C"), "caution": caution(), "rating": rating(), "warning": warning_strip(), "disk": disk_label(), "perf": o2.perforated(), "code": o2.code(8)}  # fmt: skip
+            "lever_bc": lever_words("B", "C"), "caution": caution(), "rating": rating(), "warning": warning_strip(), "disk": disk_label(), "front_label": front_label(), "perf": o2.perforated(), "code": o2.code(8)}  # fmt: skip
 
     def add(pic, metal=None):
         r = at.add(pic.convert("RGBA"))

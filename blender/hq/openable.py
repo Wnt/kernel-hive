@@ -45,6 +45,7 @@ class Part:
     mates: tuple = ()  # parts that may shade it; everything else is hidden in its bake
     planar: tuple = ()
     note: str = ""
+    rests: tuple = ()  # parts it is meant to stand in when open, such as a rod in its hole: check_motion.py allows it
 
 
 def end(node, at, out, spread):
@@ -116,7 +117,7 @@ def build(kit, a, path, quick=False):
         o = obs[p.id]
         o.hide_render = False
         o.parent = obs[p.parent] if p.parent else root
-        o["hq"] = json.dumps({"name": p.name, "note": p.note, "motions": p.motions}, ensure_ascii=False)
+        o["hq"] = json.dumps({"name": p.name, "note": p.note, "motions": p.motions, **({"rests": list(p.rests)} if p.rests else {})}, ensure_ascii=False)
     count = {k: pl.tris(o) for k, o in obs.items()}
     draws = sum(len({f.material_index for f in o.data.polygons}) for o in obs.values())
     print("[hq] open tris", json.dumps(count), sum(count.values()), "draws", draws, flush=True)

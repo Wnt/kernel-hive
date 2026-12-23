@@ -94,6 +94,8 @@ checks the file against all of this; with `<machine>.near.glb` in the same folde
 a unit goes to main. With `--motion` it also runs the steps in Blender and names the parts that pass through each other, with the
 step, the time and the place (glTF axes, mm). Parts that sit in one another may touch where they touch at rest while they part,
 and what 1 mm of play would clear is let through; anything else is named. The player's loose cables are not tested.
+The places where parts lie after each step count as well: they may not lie in one another, nor below the floor in the last view.
+A part that is meant to stand in another, such as a rod in its hole, names it in `Part.rests`.
 
 ### Building one
 

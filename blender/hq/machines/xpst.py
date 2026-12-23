@@ -174,3 +174,6 @@ def build(a, arts):
         },
         "bays": {"system": ((tx - 76, ty + 40, 31), (tx + 78, ty + 424, 427))} if case.HOLLOW else {},
     }  # fmt: skip
+
+
+from machines.xpst_open import open_art, open_kit  # noqa: E402, F401

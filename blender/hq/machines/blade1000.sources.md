@@ -59,3 +59,31 @@ Photos are private references, named here by path only.
 | ref_naytto_edesta, _sivu, _takaa | `muut/kuvat/sunoheis/naytto-prem-365-1399_front.jpg`, `_side.jpg`, `_rear.jpg` |
 | ref_nappaimet | `muut/kuvat/sunoheis/type6-dex-835497.jpg` |
 | ref_numerot | `muut/kuvat/sunoheis/type6-xah-numpad.jpg` |
+
+## Inside
+
+Drawn by `blade1000_open.py` (parts, steps, motions), `blade1000_boards.py` (boards, shroud, modules, cables, drives), `blade1000_layout.py`
+(places of the chips) and `blade1000_inart.py` (atlas). Chassis, power supply, disk bay, fans, fan bracket and loudspeaker come from
+`ultra80_frame.py`, the graphics card and the memory module from `ultra80_boards.py`; for these see also `ultra80.sources.md`, "Inside".
+Main sources: `muut/kuvat/blade1000/kasikirja-SunBlade1000_left_zoom.jpg` (Sun's photo of the open machine, straight on), `ohje-huolto.pdf`
+(service manual 816-3217: parts, order of removal), and "Sun Blade 1000 internal view" on Wikimedia Commons (close view of a used machine).
+Bare parts: `muut/kuvat/blade1000-osat/`.
+
+| Part | What | Source | Status |
+|---|---|---|---|
+| Chassis, fans, fan bracket, disk bay, speaker | as in the Ultra 80 | Sun's photo shows the same parts | see `ultra80.sources.md`; the fans' leads end in plugs on the bracket |
+| Floor label | name of the chassis, bars | Commons photo | first letters cut off in the photo, completed; serial number and date left out |
+| Main board | 279.5 x 416 mm, chips, slots, sockets | `emolevy-ft5938-1.jpg`, squared up; Sun's photo; service manual, figure C-15 (places and names of the connectors, outline of the upper front corner) and appendix B (pins) | SCALED, about 4 mm, 8 mm in the upper rear corner; words on chips only where read; small parts by density; housings of the rear connectors plain; solder side ESTIMATE, kept simple. The photographed board is 501-5938; no number is drawn on the model |
+| Processor modules | cover with its print, five windows, scooped ends, green screws; heat sink in six blocks of fins, capacitors; steel plate and two latched covers behind | Commons photo (print), Sun's photo (places), `suoritin-ft5675-1.jpg`, `suoritin-ft6002-1/2.png` | cover SCALED, 1 mm; the rest about 5 mm. The bare modules in the photos are later versions (their green "USIII Cu" label is left out); the windows are drawn, not cut |
+| Shroud and its cover | pockets round the screws, two tabs, numbers 0 and 1, bulge over the main heat sink | Sun's photo, Commons photo, manual figure 8-21 | face SCALED; depth of the split, windows, ramps and the bulge's depth ESTIMATE after the figure |
+| Memory | four modules, chips on one face | Commons photo, manual | places SEEN; the module itself is the Ultra 80's drawing, ESTIMATE |
+| Power supply | 670 W | manual, table 1-3; `virtalahde-ft-1/2/3.jpg` (300-1357) | the same unit as in the Ultra 80: no difference found |
+| Power leads | bundle of black, red, brown and orange to J3601, red and white to J3603 | both photos | colours and way in front of the sheet SEEN; number of wires, and all behind the sheet, ESTIMATE |
+| Drive cables | two ribbons and leads with white plugs | Sun's photo | ways simplified; the leads end in the plug that hangs beside the partition, the other half to J3608 is left out |
+| DVD drive, card reader | fronts of the closed model, bodies behind them | manual figure 7-4 | bodies ESTIMATE |
+| Disks | two in their carriers | Sun's photo shows one in the lower cell; the bay holds two | carrier SCALED; 18 GB, 10000 rpm and FC-AL from the manual, layout of the label ESTIMATE; board behind the disks and the Fibre Channel cable ESTIMATE |
+| Graphics card | Elite3D, two boards in slots 1 and 2 | edges in Sun's photo are the same as in the Ultra 80's | faces ESTIMATE |
+| Audio module | slot 0, contacts at its inner end | Sun's photo (length), manual figure 8-18 | face ESTIMATE |
+| Access panel, inside | sheet, welds, foam pads; seven hooks at the lower edge and their slots in the base | frames of an opened Ultra 80 (same enclosure); hooks: service manual, figure 9-1 | hooks' number and place SEEN in the figure, size ESTIMATE for this machine; its label was not seen and is left out |
+
+Left out on purpose: serial numbers, date codes and owners' stickers seen in the photos.

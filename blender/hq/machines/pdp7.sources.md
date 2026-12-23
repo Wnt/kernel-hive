@@ -42,3 +42,35 @@ F-77A = DEC PDP-7 Maintenance Manual (1966), bitsavers.org. MEASURED = printed d
 | ref_oslo | Oslo 2005, Pdp7-oslo-2005.jpeg (camera solved, residual at most 4.3 px of 960; more bays, Teletype on the other side) |
 | ref_fig21 | F-77A figure 2-1, square to the panel |
 | ref_fig22 | F-77A figure 2-2, square to the panel |
+
+## Inside
+
+Only the left bay opens. F-77A = PDP-7 maintenance manual, 1966. The frames of the PDP-7A and of machine no. 129 are used only for construction that both share with this machine: handles, plenum door, supply boxes, flat cables. The console bay and the right-hand bay stay closed: no picture proves what stands in them with this DECtape set.
+
+| Item | What is modelled | Source | Kind |
+| --- | --- | --- | --- |
+| Contents of the bay | memory type 149 in four mounting panels, processor KA77A in six | F-77A figure 1-2, the figure 7-1 of the systems manual, module maps | MEASURED (order), SCALED (heights) |
+| Module places and types | every slot of rows A, B, H, J (memory) and A to N (processor), without the EAE option, whose slots stay empty | F-77A module maps | MEASURED |
+| Front of the logic | wiring side to the front, white cover two panels high over the memory stacks, grille at the bottom | DEC factory photograph of open bays (soemtron-pdp7a), F-77A text on access | SCALED |
+| Marginal check switches | four at the left of each panel, connector orange, red, black, blue, green | F-77A text | MEASURED (number, colours), ESTIMATE (size) |
+| Bus bars | pins and slots of the processor buses | F-77A bus bar table | MEASURED |
+| Wires | routes, density, colours; the photograph is black and white | same photograph | ESTIMATE |
+| Handles | blade and flag, type number; red, white and blue | video frames of no. 129 | SCALED |
+| Green handles | G series; no G handle is seen in any picture | none | ESTIMATE |
+| B210, component side | places and kinds of parts, outline, contacts, eyelets | photograph of a B210 in the hand | SCALED |
+| B210, other side | conductors; the joints follow the parts. The handle is not on the photograph; two single handles from the four eyelets | none | ESTIMATE |
+| Side the components face in the rack | towards the left bay side | none | ESTIMATE |
+| Boards in the rack | drawn parts, four pictures shared by all | B210 photograph for the kinds of parts | ESTIMATE |
+| Memory stack | housing 5 3/4 x 5 3/8 x 5 3/16 in, two bolted halves, sockets and lead colours | F-77A CL-D-149-0-52 and stack drawing | MEASURED (size), SCALED (rest) |
+| Selector boards | outline, four a stack; which way they face, their diodes and brackets | F-77A WD-D-149-0-51 | SCALED, ESTIMATE |
+| Resistor panels of the memory | left out: their place is not known | - | - |
+| Plenum door | hinged at the outer side, order of 728, 728, 739 and relay panel | F-77A figures 1-2 and 1-4 | MEASURED (order), SCALED (size) |
+| Its gold chromate panels, screws, blue edge | | PDP-7A rear frames | SCALED |
+| Plenum door, outer face | plain blue | none | ESTIMATE |
+| Supply 728 | transformer box, open box with six capacitors, tabs red, yellow, blue | PDP-7A rear frames, F-77A 728 schematic | SCALED |
+| Supply 739 and relay panel | parts from the schematic, arrangement after the 728 | F-77A 739 schematic | ESTIMATE (arrangement) |
+| Fan and filter | ten inch fan, its place, captive screws, filter size | F-77A figure 1-4 and maintenance text | MEASURED (place, sizes), ESTIMATE (height, blades, guard) |
+| Power channel | terminal colours front and rear | F-77A power wiring drawings | MEASURED (colours), ESTIMATE (box) |
+| Flat brown cables, white trunk | modules W020 to W028 have cables per the module maps; look from no. 129; routes | module maps, video frames | SCALED, ESTIMATE (routes) |
+| Dark sheet towards the middle bay | hides the bay that is not modelled | none | ESTIMATE |
+| How far parts travel, door angles | | none | ESTIMATE |

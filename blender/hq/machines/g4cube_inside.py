@@ -52,6 +52,7 @@ OVER = [(1, (0, 0, 60), (0, 0.4)), hinge(2, MID, (1, 0, 0), 180, (0, 0.6)), (2, 
 # id: name, note, motions, side of its AO map, parent
 INFO = {
     "monitor": ("Studio Display", "15 inches, 1024 by 768 dots. One cord carries picture, power and USB.", [], 1024, None),
+    "screen": ("Screen", "", [], None, "monitor"),
     "audio": ("Loudspeakers, amplifier and power supply", "The Cube has no sound output of its own: the amplifier plugs into USB. The power supply stands apart so that the Cube needs no fan.", [], 1024, None),
     "keyboard": ("Apple Pro Keyboard", "", [], 1024, None),
     "caps": ("Keys", "", [], 2048, "keyboard"),
@@ -104,7 +105,8 @@ def open_kit(a, arts):
     kit = desk.build(a, arts)
     groups = tuple(kit["groups"])
     at = desk.UNIT
-    old = closed(kit, *groups)
+    kit["groups"]["screen"] = [kit["glass"]]  # a flat panel: `closed` itself keeps only a picture tube
+    old = closed(kit, *groups, "screen")
     m = desk_materials(a)
     ink = arts["inside"]
     core = old["system"]
@@ -122,8 +124,7 @@ def open_kit(a, arts):
     cords = old["cables"]
     away = [o for o in cords if touches(o, (at[0], at[1]))]
     out |= {"cable_cube": away, "cable_desk": [o for o in cords if o not in away]}
-    out |= {g: old[g] for g in ("monitor", "keyboard", "caps", "mouse", "audio")}
-    out["monitor"] += old.get("screen", [])
+    out |= {g: old[g] for g in ("monitor", "screen", "keyboard", "caps", "mouse", "audio")}
     made = []
     for name, (label, note, moves, size, parent) in INFO.items():
         part = Part(name, label, out.pop(name), [shifted(q, at) for q in moves], parent, note=note)
