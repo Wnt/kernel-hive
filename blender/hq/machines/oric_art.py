@@ -9,7 +9,7 @@ import art
 from machines import vt100_font as pen
 from machines.spectrum_art import ink, outlines
 
-SWATCH = {"void": "#050506", "black": "#151517", "soft": "#222224", "face": "#424246", "rubber": "#17171a", "plate_dark": "#141312", "gold": "#b99b55", "lead": "#1a1a1c",
+SWATCH = {"void": "#050506", "black": "#151517", "soft": "#222224", "face": "#1c1c1e", "rubber": "#17171a", "plate_dark": "#141312", "gold": "#b99b55", "lead": "#1a1a1c",
           "stripe": "#c9c9c4", "nickel": "#b9b9b6", "glint": "#77777a", "screw": "#b4b4b2", "white": "#d6d0c0", "tin": "#a9a9a6"}  # fmt: skip
 KEY, KEYRED = (30, 30, 32), (208, 44, 28)
 CREAM = (238, 232, 206)

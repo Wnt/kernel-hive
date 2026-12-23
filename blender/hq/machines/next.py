@@ -18,6 +18,9 @@ import panels
 import pipeline as pl
 
 from machines import next_art, next_bits, next_kbd, next_monitor, next_slab, next_sound, paint, place
+from machines.next_inside import open_art, open_kit
+
+__all__ = ["art", "build", "open_art", "open_kit"]
 
 SLAB = (0, -150, 0)
 MON = (0, -118, next_slab.H + 0.2)
@@ -174,8 +177,8 @@ def far_parts(m):
 
 def build(a, arts):
     m = materials(a)
-    lid, screw = next_slab.lid(m, arts), next_slab.screw(m, arts)
-    body = next_slab.tray(m, arts) + next_slab.port_row(m, arts) + next_slab.prints(m, arts) + next_slab.lips(m) + next_slab.fills(m)
+    lid, screw = next_slab.lid(m, arts) + next_slab.lips(m), next_slab.screw(m, arts)
+    body = next_slab.tray(m, arts) + next_slab.port_row(m, arts) + next_slab.prints(m, arts) + next_slab.fills(m)
     mon, glass = next_monitor.monitor({**m, "case": m["shell"]}, arts)
     box = next_sound.sound_box({**m, "case": m["matt"]}, arts)
     keys, mouse = next_kbd.keyboard(m, arts), next_kbd.mouse(m, arts)
@@ -199,7 +202,7 @@ def build(a, arts):
         "panels": {
             "panel_leads": {"of": "cables", "parts": leads, "pivot": (0, 0, 0), "move": (0, 250, 0), "order": 1},
             "panel_monitor": {"of": "monitor", "parts": mon, "pivot": (0, 0, 0), "move": (0, 0, UP), "order": 1},
-            "panel_screw": {"of": "system", "parts": screw, "pivot": (x, y + next_slab.D, 42.6), "move": (0, 40, 0), "order": 2},
+            "panel_screw": {"of": "system", "parts": screw, "pivot": (x + next_slab.SCREW, y + next_slab.D, 42.6), "move": (0, 40, 0), "order": 2},
             "panel_lid": {"of": "system", "parts": lid, "pivot": (x, y + 10, next_slab.RIM), "axis": (1, 0, 0), "deg": 62, "move": (0, -20, 60), "order": 3},
         },
         "bays": {"system": ((x - 92, y + 16, 6), (x + 178, y + next_slab.D - 24, 60))},

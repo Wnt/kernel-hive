@@ -821,6 +821,14 @@
    [
     "Mouse",
     "118 x 64 x 38 mm (proportions from photos, size estimated)"
+   ],
+   [
+    "Inside",
+    "system board 345.4 x 228.6 mm (NLX): parts placed from an overhead photo squared up on seven chips of known size, checked on a second 6862; drives, supply and walls scaled from an overhead photo, about 5 mm"
+   ],
+   [
+    "Estimates inside",
+    "solder sides, back of the riser card, label of the hard disk, fan holder in detail, the way of the cables in the drive bay"
    ]
   ],
   "cams": [
@@ -937,5 +945,49 @@
     28
    ]
   ]
- }
+ },
+ "open": [
+  {
+   "unit": "pc300pl",
+   "name": "Computer",
+   "views": {
+    "0": [
+     [
+      -0.62,
+      0.66,
+      1.05
+     ],
+     [
+      0,
+      0.05,
+      0
+     ]
+    ],
+    "1": [
+     [
+      -0.47,
+      1.05,
+      1.27
+     ],
+     [
+      0,
+      0.15,
+      -0.17
+     ]
+    ],
+    "10": [
+     [
+      -0.38,
+      1.7,
+      1.72
+     ],
+     [
+      0,
+      0.05,
+      -0.12
+     ]
+    ]
+   }
+  }
+ ]
 }
