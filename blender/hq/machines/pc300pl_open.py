@@ -141,7 +141,7 @@ def parts(g):
     fan_to = (-425, -230, 50)
     out = [
         P("chassis", "Chassis", g["chassis"], [], ao=big, note="Zinc-plated steel. Its walls are folded over at the top. The small wall lengthwise in the middle parts the boards from the drives and the supply."),
-        P("panel_cover", "Cover", g["panel_cover"], [go(1, (0, -52, 320), (0, 0.5)), go(1, (0, 492, -70), (0.5, 1))], ao=big, note="The whole outer shell in one piece. A label inside shows the boards and the switch settings."),
+        P("panel_cover", "Cover", g["panel_cover"], [go(1, (0, -52, 370), (0, 0.6)), go(1, (0, 244, 0), (0.6, 1))], ao=big, note="The whole outer shell in one piece. A label inside shows the boards and the switch settings."),
         P("cable_ide", "Flat cable of the CD-ROM drive and hard disk", g["cable_ide"], [go(4, (12, 0, 0), (0, 0.12)), go(4, (0, -72, 0), (0.12, 0.3)), go(4, (0, 0, 190), (0.3, 0.6)), go(4, (-10, -390, -192), (0.6, 1))]),
         P("cable_diskette", "Diskette drive cable", g["cable_diskette"], [go(2, (-13, 6, 0), (0.25, 0.45)), go(6, (0, 0, 130), (0.25, 0.45)), go(6, (-40, -465, -195), (0.45, 0.7))]),
         P("cable_audio", "CD sound cable", g["cable_audio"], [go(2, (0, 4, 12), (0, 0.1)), go(2, (-12, 7, 0), (0.1, 0.2)), go(2, (2, 0, 158), (0.2, 0.45)), go(2, (-262, -650, 0), (0.45, 0.8)), go(2, (0, 0, -180), (0.8, 0.95))], note="Takes the sound of music CDs to the audio circuit on the system board."),
