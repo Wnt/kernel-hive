@@ -224,6 +224,18 @@ while True:
         except: continue
         if stage==0 and "QMP" in m: send({"execute":"qmp_capabilities"}); stage=1
         elif stage==1 and "return" in m:
+            # Resume BEFORE the loadvm, not only after it. QEMU (TCG) drops its
+            # translated code for a loadvm only when it stops a RUNNING guest
+            # (vm_stop() notifies nobody if the guest is already stopped), so a
+            # loadvm into an idle-paused one ran the last visitor's translated
+            # code against the restored RAM: bombs, frozen desktops and QEMU
+            # aborts on macos753 (24 of 25 on a clone, 0 of 25 this way,
+            # 2026-12-23). qemu-patches/0013 fixes QEMU; this also covers the
+            # TCG stations whose binary does not have it yet.
+            send({"execute":"cont"}); stage=1.5
+        elif stage==1.5 and ("return" in m or "error" in m):
+            # An error here is a guest that cannot run on (it shut down, or
+            # crashed); the loadvm is what cures that.
             send({"execute":"human-monitor-command","arguments":{"command-line":"loadvm %s"%snap}}); stage=2
         elif stage==2 and "return" in m:
             out=m["return"]
@@ -331,7 +343,15 @@ case "$RESETMODE" in
         REL_PID="$(systemctl show -p MainPID --value "streamhost@${TILEDIR}.service" 2>/dev/null)"
         case "$REL_PID" in
           '' | 0 | *[!0-9]*) ;;
-          *) kill -USR2 "$REL_PID" 2>/dev/null || true ;;
+          *)
+            # Only to a daemon that handles it: SIGUSR2's default action ends the
+            # process, and a later SH_INPUT_BACKEND line (oberon: ramabs) or a
+            # missing `reset` trigger leaves it unhandled.
+            REL_CGT="$(awk '/^SigCgt:/ {print $2}' "/proc/$REL_PID/status" 2>/dev/null)"
+            if [ $((0x${REL_CGT:-0} & 0x800)) -ne 0 ]; then
+              kill -USR2 "$REL_PID" 2>/dev/null || true
+            fi
+            ;;
         esac
       fi
       if [ "$POSTKEYS" != "-" ]; then

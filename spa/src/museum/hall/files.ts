@@ -1,6 +1,6 @@
 import { ImageBitmapLoader, LinearFilter, RepeatWrapping, SRGBColorSpace, Texture } from 'three';
 import { publicAssetUrl } from '../../data/publicAssetUrl';
-import { shrink } from './lean';
+import { inTurn, shrink, TIGHT } from './lean';
 import { version } from './release.json';
 
 // The hall's models and baked light are too big for git. They are published to
@@ -67,19 +67,25 @@ export async function fetchPacked(name: string): Promise<ArrayBuffer> {
 
 const AS_IS = { imageOrientation: 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' } as const;
 const bitmaps = new ImageBitmapLoader().setOptions(AS_IS);
-const reduced = new ImageBitmapLoader().setOptions({ ...AS_IS, resizeWidth: 480, resizeQuality: 'high' });
+const reduced = new ImageBitmapLoader().setOptions({ ...AS_IS, resizeWidth: TIGHT ? 256 : 480, resizeQuality: 'high' });
 
 export async function fetchTexture(
   name: string,
-  { srgb = true, repeat = true, mipmaps = true, small = false, most = Infinity } = {},
+  { srgb = true, repeat = true, mipmaps = true, small = false, most = Infinity, shut = false } = {},
 ): Promise<Texture> {
   const from = /\/(posters|mfp)\//.test(name) ? name : url(name);
-  const whole = await patiently(() => (small ? reduced : bitmaps).loadAsync(from));
-  const { width } = whole;
-  const image = await shrink(whole, most);
+  let width = 0;
+  const open = async () => {
+    const whole = await (small ? reduced : bitmaps).loadAsync(from);
+    ({ width } = whole);
+    return shrink(whole, most);
+  };
+  const image = await patiently(() => (TIGHT ? inTurn(open) : open()));
   const made = new Texture(image);
   // Places in the picture are given in the pixels it was made with.
   made.userData.share = image.width / width;
+  // The page needs no copy of its own once the picture is on the graphics card.
+  if (shut) made.onUpdate = () => image.close();
   made.flipY = false; // ImageBitmaps ignore it; uvs are turned instead
   if (srgb) made.colorSpace = SRGBColorSpace;
   if (repeat) made.wrapS = made.wrapT = RepeatWrapping;

@@ -116,10 +116,13 @@ export function useStreamSession({
     el?.addEventListener('pointerdown', resume);
     window.addEventListener('keydown', resume);
     window.addEventListener('touchstart', resume, { passive: true });
+    // iOS counts no press, only the lifting of the finger.
+    window.addEventListener('pointerup', resume, true);
     return () => {
       el?.removeEventListener('pointerdown', resume);
       window.removeEventListener('keydown', resume);
       window.removeEventListener('touchstart', resume);
+      window.removeEventListener('pointerup', resume, true);
     };
   }, [streamable]);
 

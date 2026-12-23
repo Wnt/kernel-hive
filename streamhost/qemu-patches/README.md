@@ -22,6 +22,8 @@ mine" — the same rule as AGENTS.md rule 7, applied to a filename.
 | ~~0010~~ | ~~`kh-ramabs-point32le-layout`~~ | **RETIRED 2026-08-30 — merged into `0007`** |
 | 0011 | `hppa-loadvm-pci-windows-and-interval-timer` | `hpuxvue` — B160L `loadvm` into a fresh QEMU: re-map Dino's GSC→PCI windows and re-arm the CPU interval timer (published as `Wnt/qemu` 1686b93f5e) |
 | 0012 | `cirrus-no-coalesce-blt-mmio` | Cirrus fix under KVM: the memory-mapped BitBLT registers are no longer coalesced, so a driver that feeds a blit from system memory (Windows 95's `cirrusmm.drv`) no longer hangs on BLT BUSY (published as `Wnt/qemu` 67f7e8b1e9; no station uses it yet) |
+| 0013 | `tcg-flush-tbs-on-loadvm-into-stopped-vm` | every TCG station — a `loadvm` into a paused guest left the old translated code in place (not yet on the fork) |
+| 0014 | `m68k-ori-size-3-is-illegal` | `macos753`, `aux` — opcodes `00c0`-`00cf` raise illegal instruction instead of aborting QEMU (not yet on the fork) |
 
 Retired numbers are **not** reissued: `0009` and `0010` stay struck through so a
 reference to them in an old report or registry field still resolves.
@@ -45,7 +47,7 @@ independently applicable — worse than naming what the thing actually is:
 patch and takes **no** number; a new *device* takes the next number. If you are
 adding a `layout=` or a `publish=` value, you are in the first case.
 
-Next free: **0013**. Add your row in the same commit that adds the patch, so the
+Next free: **0015**. Add your row in the same commit that adds the patch, so the
 number and the claim land together rather than the claim living in someone's
 chat scrollback.
 
@@ -183,6 +185,22 @@ the pve-qemu quilt series: the fleet's stock `/usr/bin/qemu-system-x86_64` does
 not have it, and a station that wants `-vga cirrus` for a Win9x guest under KVM
 needs a fork build. It adds no device and no vmstate, so swapping it under an
 existing Cirrus golden restores as before (checked on a suse64 clone).
+
+## `0013-tcg-flush-tbs-on-loadvm-into-stopped-vm.patch` — reset of a paused TCG guest
+
+`accel/tcg/`, two files. QEMU 11.0.2 flushes its translated code for a `loadvm`
+only when `vm_stop()` stops a running guest; for a guest that is already stopped
+(our idle auto-pause) nothing is flushed, and the restored RAM runs under the
+previous visitor's translations. `info jit` shows the flush count standing still.
+Every TCG station is affected, KVM stations are not. Until a station's binary has
+the patch, the `cont` that `reset-tile.sh` sends before its `loadvm` does the same
+job. Measurements: [`docs/guests/macos753.md`](../../docs/guests/macos753.md#aborts-and-bombs-after-a-reset).
+
+## `0014-m68k-ori-size-3-is-illegal.patch` — a guest that runs into data
+
+`target/m68k/translate.c`, one line. A guest that has already lost its way hits
+opcode `00c0` and gets the exception a 68040 raises; before, QEMU aborted with
+`insn_opsize: code should not be reached`.
 
 ## `seabios/` — firmware patches (not QEMU, not on the fork)
 

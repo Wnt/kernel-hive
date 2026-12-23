@@ -22,6 +22,11 @@ Type=simple
 EnvironmentFile=/data/vms/streamhost/stations/%i/station.env
 ExecStart=/usr/local/lib/streamhost/stations/%i/current
 ExecStartPre=/data/vms/streamhost/build/streamhost/scripts/ensure-station-qemu.sh %i
+# The machines that boot cold on every start (multics, mvs38, vax43bsd) take
+# about 85 s on a busy box. systemd's default limit of 90 s killed them mid-boot
+# and began again, which only added load (2026-12-23). The launchers have their
+# own limits; this one only has to be longer. openvms has a longer one still.
+TimeoutStartSec=600
 ExecStop=/data/vms/streamhost/build/streamhost/scripts/stop-station-qemu.sh %i
 Restart=on-failure
 # ExecStop owns the bounded, ORDERED teardown by pidfile (watchdogs, then the

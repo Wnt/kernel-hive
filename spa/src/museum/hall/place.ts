@@ -7,7 +7,7 @@ import {
   type IUniform, type Object3D, type Texture, type WebGLCubeRenderTarget,
 } from 'three';
 import { fetchFile, fetchPacked, type TextureShelf } from './files';
-import { ATLAS_SIZE, BAKED_SIZE, LEAN } from './lean';
+import { ATLAS_SIZE, BAKED_SIZE, LEAN, TIGHT } from './lean';
 import { cardButtonShares } from './paper';
 import type { Place as Placement, Walk } from './ground';
 import {
@@ -364,7 +364,7 @@ export async function buildPlace(part: TourPart, shelf: TextureShelf): Promise<P
     fetchFile(`${name}.json`).then((response) => response.json() as Promise<Spec>),
     fetchPacked(`${name}.bin`),
     shelf.get(lightOf(part), { srgb: false, repeat: false, mipmaps: false, most: LEAN ? BAKED_SIZE : Infinity }),
-    shelf.get('atlas.webp', { repeat: false, most: LEAN ? ATLAS_SIZE : Infinity }),
+    shelf.get('atlas.webp', { repeat: false, most: LEAN ? ATLAS_SIZE : Infinity, shut: TIGHT }),
   ]);
   const group = new Group();
   group.position.set(...spec.place.pos);

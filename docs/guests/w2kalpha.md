@@ -261,6 +261,9 @@ FX!32 has translated.) Evidence and the FX!32 inventory:
 ## Rollback
 
 - Station off: `systemctl stop streamhost@w2kalpha` (ExecStop kills by pidfile).
+- ICQ-shortcut golden (2026-12-23): the set before it is kept as
+  `assets/w2kalpha/{nt.img,golden.axp,rom}.bak-icqlnk-20261223`, hashes in
+  `SHA256SUMS.bak-icqlnk-20261223`. Stop the station, move the three back, start it.
 - Printer golden (2026-12-20): the pre-printer set is kept as
   `assets/w2kalpha/{nt.img,golden.axp,rom}.bak-preprint-20261220`. Restoring it
   is three `mv`s over the live set and a station restart.
@@ -375,20 +378,35 @@ within seconds (no ping, keyboard buffer full). The serial bake of the same
 scene restored cleanly and printed. The 2026-08-24 ICQ golden was baked with
 `SAVEST` and happened to survive.
 
+**The ICQ shortcuts (2026-12-23).** The two desktop links came from the x86 config bed
+and carried a `%ProgramFiles%\ICQ` environment block; here that variable is
+`C:\Program Files`, not `C:\Program Files (x86)`, so both opened "not accessible". They
+were made anew in the guest by a script over `labctl exec`, which writes no such block
+(`"She"+"l"+"l"` and `"Set"+"tings"` avoid the doubled letters the telnet console drops):
+
+```
+echo Set s=CreateObject("WScript.She"+"l"+"l"):d="C:\Documents and Set"+"tings\Kernel Hive\Desktop\":p="C:\Program Files (x86)\ICQ":Set k=s.CreateShortcut(d+"ICQ.lnk"):k.TargetPath=p+"\Icq.exe":k.WorkingDirectory=p:k.Save:Set j=s.CreateShortcut(d+"ICQ Shared Files.lnk"):j.TargetPath=p+"\shared files":j.WorkingDirectory=p:j.IconLocation=p+"\ICQSharedFiles.ico":j.Save >C:\f.vbs
+cscript C:\f.vbs & del C:\f.vbs
+```
+
+Baked with the serial bake, restored on a clone in its own network namespace (no contact
+with the live ICQ account), then staged; on the live station both icons open. The links
+under Start, Programs, ICQ carry no environment block and were not tried one by one.
+
 Restore is ~1.5 s of actual work; the launcher's `ES40_RESTORE` also makes es40
 skip the ~30 s SRM decompress (the console it inflates is overwritten by the
 restored memory image anyway).
 
 ## Remaining work (tracked in w2kalpha-HANDOFF.md)
 
-Found by using the station as a visitor on 2026-12-23, to repair at the next bake
-(`checkpoint-guard` does not do this station):
-
-- The ICQ shortcuts (desktop "ICQ" and "ICQ Shared Files", Start, Programs, ICQ) open
-  with an error box, "C:\Program Files\ICQ is not accessible". The files are in
-  `C:\Program Files (x86)\ICQ`; the shortcuts still name the config bed's path.
-- The ICQ window comes back half drawn from the checkpoint: no contact list, pieces of
-  buttons. Clicking it does not repaint it.
+- **The ICQ window has no contact list, and buttons in the wrong place.** This is not
+  a repaint fault of the checkpoint: ICQ closed and started afresh on the running guest
+  lays the window out the same way, and neither resizing nor Simple Mode changes it. It
+  is ICQ 2001b under FX!32. The main menu, the status and the message window work,
+  slowly (the window takes up to a minute). The golden therefore carries ICQ signed in
+  but minimised to the tray.
+- A single far pointer move can stop short while the guest is busy; the next moves
+  correct it.
 
 seed polish + re-capture (1:1 mouse) → then flip `reset.mouse` after a
 MOVEA/DOWN1 proof; guest de-bloat. PGO is measured and declined: ~1–2% on

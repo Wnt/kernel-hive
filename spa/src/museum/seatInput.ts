@@ -205,6 +205,8 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
     aside = null;
   }, { signal });
   canvas.addEventListener('pointerup', lift, { signal });
+  // iOS lets sound start only as a finger is lifted, on the page's keyboard too.
+  window.addEventListener('pointerup', () => ask().control?.setAudioEnabled(true), { capture: true, signal });
   canvas.addEventListener('pointercancel', lift, { signal });
   canvas.addEventListener('lostpointercapture', ({ pointerId }) => {
     ask().keys?.up({ pointerId });

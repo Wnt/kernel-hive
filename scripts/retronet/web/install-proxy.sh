@@ -12,11 +12,13 @@
 #            so the proxy has something to serve on an empty corpus. Opt-in, so
 #            a real W2-populated corpus is never touched. sites.json is only
 #            written if absent.
+#   pages    copy the museum's OWN pages (museum-pages/<host>/...) into the host
+#            corpus volume, for addresses no archive can answer. Opt-in.
 #   verify   the acceptance checks: unit up, a corpus miss returns the period
 #            404, a hit serves (if seeded), search routes to a clean 502 when W3
 #            is down — and the no-upstream proof (prove-no-upstream.sh).
 #
-# Without --apply, install/seed only print what they would do (verify is
+# Without --apply, install/seed/pages only print what they would do (verify is
 # read-only and always runs). Config is read from the environment, defaulting to
 # the web-plane contract; the rendered file is the service's /etc/retronet/
 # proxy.env. As-built: docs/lab/retronet/WEB-PROXY.md.
@@ -167,6 +169,28 @@ EOF
   info "seeded example.museum (remove it once real sites are pushed)"
 }
 
+# --- pages (opt-in, written by the museum) ----------------------------------
+
+step_pages() {
+  local vol="${RN_CORPUS_VOL:-/data/vms/retronet-corpus}" own="${RN_CORPUS_UID:-1000}" f dir
+  say "museum pages into $vol"
+  [ -d "$vol" ] || die "no corpus volume at $vol (install-corpus-volume.sh)"
+  while IFS= read -r f; do
+    if [ "$APPLY" = 0 ]; then
+      info "PLAN: $f"
+      continue
+    fi
+    install -D -m 0644 "$HERE/museum-pages/$f" "$vol/$f"
+    chown "$own:$own" "$vol/$f"
+    dir="$(dirname "$f")"
+    while [ "$dir" != . ]; do
+      chown "$own:$own" "$vol/$dir"
+      dir="$(dirname "$dir")"
+    done
+    info "$f"
+  done < <(cd "$HERE/museum-pages" && find . -type f -printf '%P\n' | sort)
+}
+
 # --- verify -----------------------------------------------------------------
 
 step_verify() {
@@ -257,11 +281,11 @@ for a in "$@"; do
   case "$a" in
     --apply) APPLY=1 ;;
     -h | --help)
-      sed -n '2,29p' "$0"
+      sed -n '2,24p' "$0"
       exit 0
       ;;
-    install | seed | verify) STEPS+=("$a") ;;
-    *) die "unknown arg: $a (want --apply | install | seed | verify)" ;;
+    install | seed | pages | verify) STEPS+=("$a") ;;
+    *) die "unknown arg: $a (want --apply | install | seed | pages | verify)" ;;
   esac
 done
 [ "${#STEPS[@]}" -gt 0 ] || STEPS=(install verify)

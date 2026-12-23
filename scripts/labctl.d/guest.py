@@ -5,7 +5,7 @@ split, step 3b). Imports from labctl.d/common, labctl.d/keys and
 labctl.d/capture only — never from labctl.
 """
 
-import os, re, subprocess, sys, time
+import os, re, signal, subprocess, sys, time
 
 from common import TILES_DIR, cdrv, die, ensure_running, hmp, is_x11_tile, read_env, tile_conf
 from keys import key_pacing, send_chords_paced, type_text, warn_unpaced
@@ -490,7 +490,34 @@ def cmd_reset(argv):
     # HMP loadvm prints nothing on success; any 'Error'/'no such' means failure.
     if re.search(r"[Ee]rror|no such|does not|Device", out):
         die("reset failed:\n%s" % out.strip())
+    if read_env(os.path.join(c["dir"], "station.env")).get("SH_INPUT_BACKEND") == "dbus-rel":
+        rehome_pointer_bridge(name)
     print("ok: %s restored to golden snapshot (loadvm golden)" % name)
+
+
+def rehome_pointer_bridge(name):
+    """Tell a relative-pointer daemon that loadvm moved the guest's cursor
+    (SIGUSR2, as serve/reset-tile.sh does): without it the daemon keeps counting
+    from where the cursor was before the reset, and the pointer stays off by
+    that distance. Sent only to a daemon that handles the signal, because the
+    default action of SIGUSR2 is to end the process. True if it was sent."""
+    r = subprocess.run(
+        ["systemctl", "show", "-p", "MainPID", "--value", "streamhost@%s.service" % name],
+        capture_output=True,
+        text=True,
+    )
+    pid = r.stdout.strip()
+    if not pid.isdigit() or pid == "0":
+        return False
+    try:
+        with open("/proc/%s/status" % pid) as f:
+            caught = re.search(r"^SigCgt:\s*([0-9a-f]+)", f.read(), re.M)
+        if not caught or not int(caught.group(1), 16) & (1 << (signal.SIGUSR2 - 1)):
+            return False
+        os.kill(int(pid), signal.SIGUSR2)
+    except OSError:
+        return False
+    return True
 
 
 def cmd_mctl(argv):

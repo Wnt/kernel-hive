@@ -197,6 +197,13 @@ it into the CT corpus; it is opt-in, so a real W2-populated corpus is never
 touched, and it will not clobber an existing `sites.json`. Remove
 `example.museum/` from the corpus once real sites land.
 
+## Pages the museum wrote
+
+`scripts/retronet/web/museum-pages/<host>/...` holds the few pages no archive can
+supply, each marked as the museum's own in its source. `install-proxy.sh --apply pages`
+copies them into the host's corpus volume. First one: `www.localhost.com/Demos/`
+([`WEB-STATION-irix.md`](WEB-STATION-irix.md), "Start.Demos").
+
 ## The addressing plane — wildcard DNS + DHCP
 
 Two more CT-local stdlib-Python units make the `:80` origin door usable with

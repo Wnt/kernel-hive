@@ -643,6 +643,10 @@ neither.
 
 ## Known gaps
 
+- **Netscape shows two dialogs at its first start** (visitor round, 2026-12-23). The
+  guest has no network, so nothing on the server side can cure it: it needs a new golden
+  with the dialogs already answered.
+
 - **Networking is parked — but the conversion makes the fix trivial, and did
   not take it.** IRIX reports `ec0: machine has bad ethernet address
   00:00:00:00:00:00` and falls back to standalone mode. On the bridge the fix

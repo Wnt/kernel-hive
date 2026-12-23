@@ -13,13 +13,17 @@ const wish = () => new URLSearchParams(window.location.search).get('picture');
  *  out by itself (picture.ts); ?picture=full or plain chooses, to measure what they cost. */
 export const PLAIN = LEAN && wish() !== 'full' && (wish() === 'plain' || memory() < 8);
 
+/** iPhones and iPads: iOS ends a page at 1.5 GB, and before that, when memory runs short,
+ *  the program that draws for it. They are known by not telling how much they have. */
+export const TIGHT = LEAN && memory() === 0;
+
 /** Longest sides in pixels: of the pictures one sees, and of those that only shape the shine. */
 export interface Sizes { color: number; other: number }
-export const NEAR_SIZES: Sizes = { color: 2048, other: 1024 };
-export const FAR_SIZES: Sizes = { color: 1024, other: 512 };
+export const NEAR_SIZES: Sizes = TIGHT ? { color: 1024, other: 512 } : { color: 2048, other: 1024 };
+export const FAR_SIZES: Sizes = TIGHT ? { color: 512, other: 256 } : { color: 1024, other: 512 };
 /** The baked light of a part, and the pictures all rooms share. */
 export const BAKED_SIZE = 2048;
-export const ATLAS_SIZE = 3072;
+export const ATLAS_SIZE = TIGHT ? 2048 : 3072;
 
 const AS_IS = { imageOrientation: 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' } as const;
 
@@ -72,6 +76,11 @@ export async function resized(bitmap: ImageBitmap, w: number, h: number): Promis
 
 // Whole pictures are large, so no more than one is open at a time.
 let opening: Promise<unknown> = Promise.resolve();
+export function inTurn<T>(open: () => Promise<T>): Promise<T> {
+  const made = opening.then(open);
+  opening = made.catch(() => {});
+  return made;
+}
 
 /** Loads a model's pictures no larger than `most`. */
 class SmallLoader extends ImageBitmapLoader {
@@ -79,9 +88,7 @@ class SmallLoader extends ImageBitmapLoader {
 
   override load(url: string, onLoad?: (data: ImageBitmap) => void, _?: unknown, onError?: (error: unknown) => void) {
     const blob = fetch(url).then((response) => response.blob());
-    const made = opening.then(async () => shrink(await createImageBitmap(await blob, AS_IS), this.most));
-    opening = made.catch(() => {});
-    made.then(onLoad, onError);
+    inTurn(async () => shrink(await createImageBitmap(await blob, AS_IS), this.most)).then(onLoad, onError);
   }
 }
 
