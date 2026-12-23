@@ -222,7 +222,7 @@ def open_kit(a, arts):
                 go(4, 0.5, 0.8, 13.6 * i - 743, 0, 0),
                 go(4, 0.8, 1, 0, 180, -5),
             ],
-            "146 GB SAS disk, 15,000 turns a minute." if not i else "",
+            "146 GB SAS disk, 15,000 turns a minute.",
             was[f"drive{i}"],
             ao=(256, 256),
         )
@@ -234,13 +234,13 @@ def open_kit(a, arts):
     add("battery_storage", "Smart Storage Battery", unit.storage_battery(m, arts), [go(7, 0.62, 0.76, 0, 0, 110), go(7, 0.76, 0.9, 40, -285, 0), go(7, 0.9, 1, 0, 0, -111)], "Feeds the disk controller long enough to save its memory when the power fails.")  # fmt: skip
     slide = [go(8, 0, 0.3, 0, -176, 0), go(8, 0.3, 0.55, -205, 0, 0), go(8, 0.52, 0.75, 0, 200, -2)]
     add("media_bay", "Universal media bay", unit.media_box(m, arts), slide, "DVD drive, two USB sockets and a display socket.", was["media"], ao=(512, 512))  # fmt: skip
-    add("drive_optical", "DVD drive", unit.optical(m, arts), [*slide, go(8, 0.75, 1, 0, -145, 0)], "", was["dvd"], ao=(256, 256))  # fmt: skip
+    add("drive_optical", "DVD drive", unit.optical(m, arts), [*slide, go(8, 0.75, 1, 0, -145, 0)], "A slim drive, as in a laptop computer.", was["dvd"], ao=(256, 256))  # fmt: skip
     add("backplane", "Disk backplane", unit.backplane(m, arts), [go(8, 0, 0.15, 0, 6, 0), go(8, 0.1, 0.4, 0, 0, 118), go(8, 0.4, 0.75, 230, -116, 0), go(8, 0.75, 1, 0, 0, -122)], "The disks plug straight into its eight sockets.", ao=(512, 512))  # fmt: skip
     add("mainboard", "System board", board.board(m, arts), [go(10, 0, 0.25, 0, -14, 0), go(10, 0.25, 1, 0, 0, 130)], "Room for two processors and 24 memory modules.", was["board"], ao=(1152, 1152))  # fmt: skip
     add("card_raid", "Smart Array P440ar", board.controller(m, arts), [go(9, 0, 0.5, 0, 0, 70)], "Disk controller on a plug of its own, so that all expansion slots stay free.", parent="mainboard", ao=(512, 512))  # fmt: skip
     for i in range(2):
-        add(f"heatsink_cpu_{i + 1}", f"Processor cooler {i + 1}", board.cooler(m, arts, i), [go(9, 0.1 + 0.1 * i, 0.6 + 0.1 * i, 0, 0, 108)], "No fan of its own: the fan cage blows through it." if not i else "", parent="mainboard", ao=(256, 256))  # fmt: skip
-        add(f"ic_cpu_{i + 1}", f"Xeon E5 processor {i + 1}", board.processor(m, arts, i), [go(9, 0.35 + 0.1 * i, 0.85 + 0.1 * i, 0, 0, 52)], "Each processor has 12 of the memory slots." if not i else "", parent="mainboard")  # fmt: skip
+        add(f"heatsink_cpu_{i + 1}", f"Processor cooler {i + 1}", board.cooler(m, arts, i), [go(9, 0.1 + 0.1 * i, 0.6 + 0.1 * i, 0, 0, 108)], "No fan of its own: the fan cage blows through it.", parent="mainboard", ao=(256, 256))  # fmt: skip
+        add(f"ic_cpu_{i + 1}", f"Xeon E5 processor {i + 1}", board.processor(m, arts, i), [go(9, 0.35 + 0.1 * i, 0.85 + 0.1 * i, 0, 0, 52)], "Each processor has 12 of the memory slots.", parent="mainboard")  # fmt: skip
     add("ram", "Memory modules", board.memory(m, arts), [go(9, 0.3, 0.9, 0, 0, 90)], "DDR4, one module for each processor in this server.", parent="mainboard")  # fmt: skip
     return {
         "parts": parts,

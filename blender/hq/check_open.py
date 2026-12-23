@@ -80,6 +80,7 @@ def check(path):
     words = [("step", s) for s in steps] + [(i, t) for i, p in data.items() for t in (p["name"], p.get("note", ""))]
     bad += [f"{i}: is this English? {t!r}" for i, t in words if re.search("[äöåÄÖÅ]", t)]
     bad += [f"{i}: no name" for i, p in data.items() if not p["name"].strip()]
+    bad += [f"{i}: no description ({p['name']})" for i, p in data.items() if not p.get("note", "").strip()]
     names = [p["name"] for p in data.values()]
     bad += [f"two parts are called {n!r}" for n in sorted({n for n in names if names.count(n) > 1})]
     if used != set(range(1, len(steps) + 1)):

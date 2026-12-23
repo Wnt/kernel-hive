@@ -131,7 +131,7 @@ def open_kit(a, arts):
             turn(6, bar, up, 90, 0.12, 0.34),
             slide(6, (0, 0, -174), 0.34, 0.42),
         ],
-        "",
+        "They hold the riser board and its brace to the chassis.",
     )
     add(
         "screws_backplane",
@@ -144,7 +144,7 @@ def open_kit(a, arts):
             turn(6, rear, up, 90, 0.25, 0.45),
             slide(6, (0, 0, -168), 0.45, 0.55),
         ],
-        "",
+        "They hold the riser board at the rear.",
     )
     add("riser", "Riser board", [boards.riser(m, arts)], [slide(6, (0, 0, 140), 0.52, 0.68), slide(6, (-337, 110, 0), 0.68, 0.9), turn(6, rear, up, 90, 0.68, 0.9), slide(6, (0, 0, -164), 0.9, 1)],
         "Lets the cards lie flat, so the case can be low.", ao=mid)  # fmt: skip
@@ -169,7 +169,7 @@ def open_kit(a, arts):
         "Cage screws",
         inside.cage_screws(m, arts),
         [slide(7, (0, -45, 0), 0.4, 0.48), slide(7, (0, 0, -52), 0.48, 0.55)],
-        "",
+        "Three. They hold the drive cage to the large bay.",
     )
     add("drive_cage", "Drive cage", inside.cage(m, arts), [slide(7, (0, 22, 0), 0.48, 0.52), slide(7, (-19, 0, 0), 0.52, 0.56), slide(7, (0, 0, 130), 0.56, 0.67), slide(7, (351, -189, 0), 0.67, 0.82), slide(7, (0, 0, -186), 0.82, 0.9)],
         "Hooks onto the large bay beside it.", ao=mid)  # fmt: skip
@@ -184,7 +184,7 @@ def open_kit(a, arts):
             slide(8, (0, -195, 0), 0.32, 0.45),
             slide(8, (0, 0, -136), 0.45, 0.5),
         ],
-        "",
+        "They hold the supply to the rear wall.",
         old["psuscrews"],
     )
     add("psu", "Power supply", inside.supply(m, arts), [slide(8, (0, -26, 0), 0.12, 0.24), slide(8, (0, 0, 130), 0.24, 0.5), slide(8, (320, 0, 0), 0.5, 0.85), slide(8, (0, 26, -135), 0.85, 1)],
@@ -218,7 +218,7 @@ def open_kit(a, arts):
         "Main board screws",
         [boards.screws(m, arts)],
         [slide(9, (0, 0, 130), 0, 0.2), slide(9, (-300, -60, 0), 0.4, 0.8), slide(9, (0, 0, -108), 0.8, 1)],
-        "",
+        "They hold the main board to the chassis.",
     )
     add("mainboard", "Main board", [boards.board(m, arts)], [slide(9, (0, -20, 0), 0.05, 0.15), slide(9, (0, 0, 108), 0.15, 0.4), slide(9, (-300, -40, 0), 0.4, 0.8), slide(9, (0, 0, -126), 0.8, 1)],
         "Assembly 006761-101 with the AMD-640 chip set.", old["board"], ao=(2048, 2048))  # fmt: skip

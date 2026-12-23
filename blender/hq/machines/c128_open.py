@@ -128,13 +128,13 @@ RISE = 80.0
 
 NAMES = {
     "base": ("Lower case", "Moulded plastic; the tall post in the middle goes through a hole in the main board."),
-    "screws_front": ("Front case screws", ""), "screw_middle": ("Middle case screw", "Deep inside the post in the middle of the case, where it is easily missed."), "screws_rear": ("Rear case screws", ""),
-    "panel_lid": ("Upper case", ""),
+    "screws_front": ("Front case screws", "They hold the two halves of the case together at the front."), "screw_middle": ("Middle case screw", "Deep inside the post in the middle of the case, where it is easily missed."), "screws_rear": ("Rear case screws", "They hold the two halves of the case together at the back."),
+    "panel_lid": ("Upper case", "The upper half of the case, with the opening for the keyboard."),
     "keyboard": ("Keyboard", "92 keys: the 66 of the Commodore 64, a number pad and two groups along the top."),
     "cable_keyboard": ("Keyboard plug and earth strap", "The keyboard has 25 wires; the braided strap joins its steel frame to the shield."),
-    "power_lamp": ("Power lamp", ""), "cable_lamp": ("Power lamp plug", ""),
+    "power_lamp": ("Power lamp", "Shows that the machine is on."), "cable_lamp": ("Power lamp plug", "Joins the power lamp to the main board."),
     "shield_top": ("Top shield", "It keeps radio interference in, and its bent-down strips touch the hot chips to cool them."),
-    "screws_shield": ("Shield screws", ""),
+    "screws_shield": ("Shield screws", "They hold the metal shield over the main board."),
     "mainboard": ("Main board", "One board holds two computers' worth of processors and two separate video systems."),
     "connectors": ("Connectors", "Control ports, power, video, serial bus, 80-column RGBI and, under its steel hood, the cartridge slot."),
     "rf_modulator": ("RF modulator", "Puts the 40-column picture on a television channel."),

@@ -100,7 +100,7 @@ def power_leads(m, arts):
     px, py, pz = spot(lay.ATX12, 12.6)
     bx(k, px, px + 11, py - 4.8, py + 4.8, pz - 4.8, pz + 4.8, "ivory")
     e = [(px + 11, py + a, pz + b) for a in (-2.1, 2.1) for b in (-2.1, 2.1)]
-    e2 = [(px + 20, py + 3 + a, pz + 12 + b) for a in (-1.6, 1.6) for b in (-1.6, 1.6)]
+    e2 = [(px + 18, py + 15 + a, pz + 8 + b) for a in (-1.6, 1.6) for b in (-1.6, 1.6)]
     bundle(
         k,
         ("brown", "brown", "ink", "ink"),
@@ -112,7 +112,7 @@ def power_leads(m, arts):
             (-42, 226, 276),
             (-47, 186, 256),
             (-48, 158, 236),
-            (-47, 156, 206),
+            (-47, 173, 219),  # past the front panel's leads, not through them
             e2,
             e,
         ],
@@ -131,7 +131,7 @@ def power_leads(m, arts):
     e = [(76, 51.5 + 4.2 * i, 171.5) for i in range(5)]
     e2 = [(77, 52.5 + 4.0 * i, 158) for i in range(5)]
     bundle(k, q, [[(34 + 4 * i, y + 24, 334) for i in range(5)], (60, 226, 318), (68, 214, 284), (71, 190, 244), (73, 160, 214), (76, 136, 204),
-                  (77, 112, 176), (78, 100, 140), (77, 90, 112), (75, 76, 101), (74, 66, 110), [(76, 56 + 3.4 * i, 128) for i in range(5)], e2, e], 0.95, 1.7)  # fmt: skip
+                  (52, 112, 180), (46, 100, 142), (46, 86, 116), (54, 66, 108), (68, 58, 114), [(76, 56 + 3.4 * i, 128) for i in range(5)], e2, e], 0.95, 1.7)  # fmt: skip
     bx(k, 72.5, 79.5, 55, 77, 120, 127, "p4")  # spare plug on the same string
     tie(k, (75.6, 139, 206), rx=40, r=4.6)
     return [k.make("bits_leads", m["inside"])]
