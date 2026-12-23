@@ -12,15 +12,16 @@ import random
 
 import art
 import ports
-from PIL import ImageChops
 
+from machines import a500_art
 from machines import a3000_marks as marks
 
 PRINT, INK, GREY = (103, 116, 143), (30, 32, 36), (95, 90, 92)
 # plain small parts sample one patch each of the plate atlas: fewer materials, fewer draws
 SWATCH = {"dark": "#1b1b1d", "void": "#060607", "black": "#1d1d1f", "cable": "#b9b4a8", "gold": "#a58c4e", "red": "#b32a2c",
           "white": "#dcdad2", "raw": "#cbc9c2", "cork": "#a98a5e", "hub": "#8f9ba8", "blue": "#2f86c4", "led": "#6a625c", "green": "#4fbe6e", "rubber": "#33312f",
-          "button": "#85817a", "zinc": "#b9bdbb", "groove": "#8f8b80", "seam": "#5f5b52", "slate": "#3d4249"}  # fmt: skip
+          "button": "#85817a", "zinc": "#b9bdbb", "groove": "#8f8b80", "seam": "#5f5b52", "slate": "#3d4249",
+          "mbutton": "#aaa090", "mgroove": "#8f8676", "felt": "#d9d3c4", "ball": "#8f9294"}  # fmt: skip
 
 
 def face(name, px, *axes):
@@ -38,7 +39,10 @@ def ink(s, f, colour, w=None, h=None, stroke=0):
     x0, y0, x1, y1 = f.getbbox(s, stroke_width=stroke)
     im = art.Image.new("L", (x1 - x0, y1 - y0), 0)
     art.ImageDraw.Draw(im).text((-x0, -y0), s, font=f, fill=255, stroke_width=stroke)
-    im = im.resize((round(w or im.width * (h or im.height) / im.height), round(h or im.height * (w or im.width) / im.width)), art.Image.LANCZOS)
+    im = im.resize(
+        (round(w or im.width * (h or im.height) / im.height), round(h or im.height * (w or im.width) / im.width)),
+        art.Image.LANCZOS,
+    )
     out = art.Image.new("RGBA", im.size, (*colour, 0))
     out.putalpha(im)
     return out
@@ -60,6 +64,8 @@ def traced(word, colour, w):
 
 def moulded(im, k):
     """Raised letters in the colour of the case: a lit upper left edge and a shaded lower right one, k pixels wide."""
+    from PIL import ImageChops
+
     n = art.Image.new("L", (im.width + 4 * k, im.height + 4 * k), 0)
     n.paste(im.getchannel("A"), (2 * k, 2 * k))
     low = ImageChops.subtract(ImageChops.offset(n, k, k), n)
@@ -81,11 +87,17 @@ def emblem(size, colour):
 
     def arc(q, cut):
         a = math.acos(cut / q)
-        return [(r + r * q * math.cos(t), r - r * q * math.sin(t)) for t in (a + (2 * math.pi - 2 * a) * i / 60 for i in range(61))]
+        return [
+            (r + r * q * math.cos(t), r - r * q * math.sin(t))
+            for t in (a + (2 * math.pi - 2 * a) * i / 60 for i in range(61))
+        ]
 
     d.polygon(arc(1.0, 0.31) + arc(0.56, 0.31)[::-1], fill=255)
     for f in (-1, 1):
-        d.polygon([(r * (1 + x), r * (1 + f * z)) for x, z in ((0.34, 0.05), (0.34, 0.38), (1.2, 0.38), (0.88, 0.05))], fill=255)
+        d.polygon(
+            [(r * (1 + x), r * (1 + f * z)) for x, z in ((0.34, 0.05), (0.34, 0.38), (1.2, 0.38), (0.88, 0.05))],
+            fill=255,
+        )
     im = im.resize((im.width // k, im.height // k), art.Image.LANCZOS)
     out = art.Image.new("RGBA", im.size, (*colour, 0))
     out.putalpha(im)
@@ -139,7 +151,15 @@ def badge1950(k=20):
     # Michroma's 1 stands on a foot; the real one is a bare stem with a flag
     x, y, hi = 43.9 + 0.6, 6.75 - 2.2, 4.4
     one = art.Image.new("L", (im.width * 4, im.height * 4), 0)
-    pts = [(x + 1.85, y), (x + 3.2, y), (x + 3.2, y + hi), (x + 1.85, y + hi), (x + 1.85, y + 1.45), (x, y + 2.05), (x, y + 0.85)]
+    pts = [
+        (x + 1.85, y),
+        (x + 3.2, y),
+        (x + 3.2, y + hi),
+        (x + 1.85, y + hi),
+        (x + 1.85, y + 1.45),
+        (x, y + 2.05),
+        (x, y + 0.85),
+    ]
     art.ImageDraw.Draw(one).polygon([(p * 4 * k, q * 4 * k) for p, q in pts], fill=255)
     im.paste((240, 241, 238), (0, 0), one.resize(im.size, art.Image.LANCZOS))
     n = ink("950", face("Michroma.ttf", 200), (240, 241, 238), 14.4 * k, hi * k, 11)
@@ -188,8 +208,12 @@ def rating(k=20):
     s.text("SERIAL NO.", 3.6, 13.2, 14.6, 1.7)
     s.text("FCC  ID. NO.  BR9A3000-16", 24.6, 16.8, 34, 1.7, anchor="m")
     s.text("MADE  IN  HONG  KONG", 24.6, 19.4, 24.6, 1.5, anchor="m")
-    rows = ("This device complies with Part 15 of the FCC rules. Operation is", "subject to two conditions: (1) This device may not cause harmful",
-            "interference, and (2) This device must accept any interference re-", "ceived, including interference that may cause undesired operation.")
+    rows = (
+        "This device complies with Part 15 of the FCC rules. Operation is",
+        "subject to two conditions: (1) This device may not cause harmful",
+        "interference, and (2) This device must accept any interference re-",
+        "ceived, including interference that may cause undesired operation.",
+    )
     for i, t in enumerate(rows):
         s.text(t, 2.2, 22.5 + 2.02 * i, 44 + 0.4 * i, 1.35, False)
     s.text("ATTEMPTED REPAIR BY", 25, 31.5, 22.4, 1.45, anchor="m")
@@ -264,7 +288,15 @@ def modes(k=22):
     """Colour switch legend of the 1950: GRA A 64 16 8 over TEXT N and three colour marks, 30.6 x 7.6 mm."""
     im = art.Image.new("RGBA", (round(30.6 * k), round(7.6 * k)), (*INK, 0))
     d = art.ImageDraw.Draw(im)
-    for s, x, y, w in (("GRA", 0, 0.6, 4.6), ("A", 9, 0.6, 1.5), ("64", 14.4, 0.6, 2.7), ("16", 21, 0.6, 2.5), ("8", 27.6, 0.6, 1.3), ("TEXT", 0, 5.0, 5.8), ("N", 9, 5.0, 1.5)):
+    for s, x, y, w in (
+        ("GRA", 0, 0.6, 4.6),
+        ("A", 9, 0.6, 1.5),
+        ("64", 14.4, 0.6, 2.7),
+        ("16", 21, 0.6, 2.5),
+        ("8", 27.6, 0.6, 1.3),
+        ("TEXT", 0, 5.0, 5.8),
+        ("N", 9, 5.0, 1.5),
+    ):
         p = wide(s, w * k, 2.1 * k, (62, 66, 84), True)
         im.paste(p, (round(x * k), round(y * k)), p)
     for x, c in ((14.4, (38, 86, 160)), (20.9, (214, 146, 40)), (27.2, (52, 124, 62))):
@@ -308,7 +340,10 @@ BIG, MID, SMALL = 5.05, 3.5, 2.45
 
 
 def shift_arrow(d, x, y, s, c):
-    p = [(x + a * s, y + b * s) for a, b in ((0.5, 0), (1, 0.5), (0.74, 0.5), (0.74, 1), (0.26, 1), (0.26, 0.5), (0, 0.5))]
+    p = [
+        (x + a * s, y + b * s)
+        for a, b in ((0.5, 0), (1, 0.5), (0.74, 0.5), (0.74, 1), (0.26, 1), (0.26, 0.5), (0, 0.5))
+    ]
     d.line([*p, p[0], p[1]], fill=c, width=round(s * 0.13), joint="curve")
 
 
@@ -325,7 +360,15 @@ def word(text, weight):
     """Regular Nimbus Sans, thickened by `weight` of its size; y at the base line. The keys' letters lie between regular and bold."""
 
     def draw(d, x, y, s, c):
-        d.text((x, y), text, font=art.font("Nimbus Sans", s * 1.36), fill=c, stroke_width=round(s * weight), stroke_fill=c, anchor="ls")
+        d.text(
+            (x, y),
+            text,
+            font=art.font("Nimbus Sans", s * 1.36),
+            fill=c,
+            stroke_width=round(s * weight),
+            stroke_fill=c,
+            anchor="ls",
+        )
 
     return draw
 
@@ -336,7 +379,14 @@ def arrow(way):
         cx, cy, k = x + s / 2, y + s / 2, s / 2
         d.line((cx - u * k, cy - v * k, cx + u * k * 0.6, cy + v * k * 0.6), fill=c, width=round(s * 0.11))
         a, b = cx + u * k, cy + v * k
-        d.polygon([(a, b), (a - u * k * 0.62 - v * k * 0.42, b - v * k * 0.62 - u * k * 0.42), (a - u * k * 0.62 + v * k * 0.42, b - v * k * 0.62 + u * k * 0.42)], fill=c)
+        d.polygon(
+            [
+                (a, b),
+                (a - u * k * 0.62 - v * k * 0.42, b - v * k * 0.62 - u * k * 0.42),
+                (a - u * k * 0.62 + v * k * 0.42, b - v * k * 0.62 + u * k * 0.42),
+            ],
+            fill=c,
+        )
 
     return draw
 
@@ -351,7 +401,15 @@ def amiga_a(outline):
     def draw(d, x, y, s, c):
         f = face("EBGaramond-Italic.ttf", s * 1.5, 800)
         if outline:
-            d.text((x, y), "A", font=f, fill=(255, 255, 255), stroke_width=max(1, round(s * 0.05)), stroke_fill=c, anchor="ls")
+            d.text(
+                (x, y),
+                "A",
+                font=f,
+                fill=(255, 255, 255),
+                stroke_width=max(1, round(s * 0.05)),
+                stroke_fill=c,
+                anchor="ls",
+            )
         else:
             d.text((x, y), "A", font=f, fill=c, anchor="ls")
 
@@ -414,6 +472,7 @@ def artwork(a):
     for n, c in SWATCH.items():
         r = at.add(art.Image.new("RGB", (18, 18), c))
         out["swatch"][n] = ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
+    put("under_mouse", a500_art.mouse_label())
     a3000_mon_art.add(put, dt)
     at.im.convert("RGB").save(f"{a}/a3000_plates.png")
 
@@ -433,6 +492,9 @@ def artwork(a):
     for q in ((8, 40, 88, 56), (40, 8, 56, 88)):
         d.rounded_rectangle(q, 5, fill=(34, 34, 36, 255))
     put("cross", cross, dt)
+    put(
+        "plug", a500_art.pressed(lambda q, s: a500_art.emblem(q, 0.9 * s, 1.2 * s, 6.6 * s, 255), 9, 9, raised=True), dt
+    )
     for s in ("NumL", "ScrL", "PrtSc", "Home", "Pg Up", "End", "Pg Dn", "Ins", "Del"):
         put("low_" + s, ink(s, art.font("Nimbus Sans:bold:italic", 200), (44, 44, 48), h=48), dt)
     for w in "udlr":
@@ -445,5 +507,7 @@ def artwork(a):
 
     from machines import a3000_kbd
 
-    out["keys"] = kb.legends(a3000_kbd.layout(), f"{a}/a3000_keys.png", (36, 36, 40), "Nimbus Sans:bold", a3000_kbd.TOP, 10.0, (2048, 2048))
+    out["keys"] = kb.legends(
+        a3000_kbd.layout(), f"{a}/a3000_keys.png", (36, 36, 40), "Nimbus Sans:bold", a3000_kbd.TOP, 10.0, (2048, 2048)
+    )
     return out
