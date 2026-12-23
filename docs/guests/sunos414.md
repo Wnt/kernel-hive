@@ -264,6 +264,36 @@ DROPPED and counted, and the pointer simply stops moving until the X server is
 back. STAT states this rather than leaving it to be inferred from a rising
 counter: `on-backend-down=motion-stops`.
 
+### Dragging a window: olwm grabs the X server
+
+olwm calls `XGrabServer` for as long as it rubber-bands a window move or resize,
+and while a menu is held open with the button down. A grabbed server reads no
+request from any other client, so warps sent during the drag are queued until the
+button comes up. Measured on a clone: the first warp after the press is applied,
+the second meets the grab, `QueryPointer` stays unanswered, and the reply comes
+140 ms after the release. For the visitor the pointer moved one step and stopped,
+the window dropped there, and the pointer then jumped to where the hand was.
+
+The grabbing client is still driven by the mouse itself, so
+`SH_X11WARP_GRAB=relative` hands exactly that phase over
+(`streamhost/streamhost/src/x11_grab.rs`):
+
+- The press warps and reads the pointer back. From there until the release, motion
+  goes out as relative D-Bus motion from that known position. Waiting for the grab
+  to show itself instead raced it: a warp applied just before the grab and not yet
+  reported was counted twice, and the window landed one step too far.
+- With no button held, every warp carries a `QueryPointer`; no answer in 120 ms
+  means a grab, and motion is relative until the answer comes. This covers olwm's
+  menu items Move and Resize, which keep the grab until the next click.
+- olwm spends the first motion of a drag on starting it and places the window by
+  the next. A flick of three motions or fewer therefore gets a nudge of one count
+  out and back before its release.
+- Relative motion is 1:1 only at acceleration 1/1. OpenWindows ships 2/1 (every
+  count moved 2 px, whatever its size), so the sink sends
+  `ChangePointerControl(1/1)` on connect and with every button edge. `loadvm`
+  restores the guest's own value, so the checkpoint does not change.
+- After the release the sink goes back to warping, which corrects any drift.
+
 ### Do NOT add a relative fallback here
 
 It is the obvious improvement and it is forbidden, so the reason is written down
@@ -283,11 +313,10 @@ visitor can see and an operator can diagnose in seconds. A click that lands in t
 wrong place now and then, on a station reporting itself healthy, is the failure
 this whole wave exists to avoid. **The worse-looking behaviour is the safer one.**
 
-If a fallback is ever genuinely wanted, it would have to engage only when the
-sink is down **and** no edge is armed, with an explicit handoff between the two
-movers rather than two of them live at once — and the drain of QEMU's Sun mouse
-accumulator (below) becomes its problem. That is a constrained design someone
-would have to build deliberately; it is not a TODO, and it is not a small change.
+The grab handoff above is not such a fallback: one worker owns both paths and uses
+one at a time, and the edge exclusion window covers it. It does nothing for a
+server that is down.
+
 For an exhibit whose entire content *is* OpenWindows that is an acceptable trade,
 but it is a real difference from the other absolute stations.
 
@@ -334,27 +363,24 @@ walked the pointer to (596,522) and then (469,395) — exactly -127,-127 per edg
 *through* a confirmed warp. On a fresh `loadvm golden` restore with no relative
 motion ever injected, the same warp/press/release holds (723,649) throughout.
 
-Under `x11warp` this cannot arise: the sink never sends relative motion. It
+Under `x11warp` this cannot arise: the grab handoff is the sink's only relative
+motion, and its steps stay at 100 counts or less. It
 matters wherever relative motion IS injected on this station — a `labctl`
 pointer helper, a QMP `mouse_move`, or a future rollback to `dbus-rel` — since
-the residue outlives whoever left it. It is not reachable from the x11warp
-daemon path itself, which has no relative channel at all. Note that zero-valued
+the residue outlives whoever left it. Note that zero-valued
 relative events are dropped by QEMU and do NOT drain it; a residue needs real
 +/-1 events, one sync each.
 
-### Two measurements the old relative pointer was quietly wrong about
+### Two facts about the old relative pointer
 
 Found while calibrating, and true of the station as it shipped before this
 change:
 
-- **The emulated Sun mouse's Y axis is INVERTED** relative to QEMU relative
-  input: a positive `dy` in `input-send-event` moves the guest pointer **up**.
 - **OpenWindows ships pointer acceleration `2/1` with threshold `15`**
-  (`xset q`), so guest pixels per injected count are neither 1 nor constant.
-
-Together those mean the previous `dbus-rel` pointer was neither 1:1 nor
-sign-aligned, independently of anything in this change. Both are moot under
-`x11warp`, which never reckons a delta.
+  (`xset q`), and every count moved the pointer 2 px, so the previous `dbus-rel`
+  pointer was not 1:1. At acceleration 1/1 it is exact.
+- **The Y axis is not inverted**: a positive `dy` in `input-send-event` moves the
+  guest pointer **down** (re-measured 2026-12-23; this page used to say up).
 
 ### Why not TCX
 

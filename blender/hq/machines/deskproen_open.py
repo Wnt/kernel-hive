@@ -281,8 +281,8 @@ def open_kit(a, arts):
         "Diskette drive cable",
         units.diskette_cable(m, arts),
         [
-            go(2, (0, -2.8, 0), 0, 0.2),
-            go(2, (0, 2.8, 0), 0.6, 0.8),
+            go(2, (0, -1.5, 0), 0, 0.2),
+            go(2, (0, 1.5, 0), 0.6, 0.8),
             go(4, (0, 230, 0), 0, 0.6),
             go(4, (0, 0, 70), 0.6, 0.75),
             go(4, (0, 190, 0), 0.7, 0.9),
@@ -308,7 +308,9 @@ def open_kit(a, arts):
     )
 
     away = [
-        turn(5, SWING, ALONG, 90, 0, 0.45),
+        go(5, (-1.5, 0, 0), 0, 0.1),
+        turn(5, SWING, ALONG, 90, 0.1, 0.45),
+        go(5, (1.5, 0, 0), 0.45, 0.6),
         go(5, (60, 0, 0), 0.4, 0.6),
         turn(5, SWING, ALONG, -90, 0.6, 1),
         go(5, (145, 0, 0), 0.6, 1),
@@ -406,7 +408,7 @@ def open_kit(a, arts):
             "168 contacts. The third socket is empty." if i else "",
             **on,
         )
-    add("battery", "Battery", [boards.battery(m, arts)], [go(9, (0, 0, 30), 0.4, 1)], "Keeps the clock running.", **on)
+    add("battery", "Battery", [boards.battery(m, arts)], [go(9, (0, -2, 0), 0.4, 0.55), go(9, (0, 0, 30), 0.55, 0.85), go(9, (0, 2, 0), 0.85, 1)], "Keeps the clock running.", **on)
 
     x, y, _ = boards.spot(*units.MAIN_PLUG)
     cables = [

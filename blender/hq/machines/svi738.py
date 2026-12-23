@@ -142,3 +142,6 @@ def build(a, arts):
         },
         "bays": {"front": bay(50, 98, 6, 31), "keys": bay(98, 144, 6, 34), "middle": bay(152, 204, 6, 54), "rear": bay(204, 250, 6, 54)},
     }
+
+
+from machines.svi738_open import open_art, open_kit  # noqa: E402,F401
