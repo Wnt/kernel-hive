@@ -1,10 +1,11 @@
-"""Sheet metal inside the H500 that the closed model only suggests: roof of the power supply's shroud with its two openings, frame of the
-front radiator, cable bar, drive cage, and what is cut out of the tray for leads. Sources: h500.sources.md, "Inside".
+"""Sheet metal inside the H500 that the closed model only suggests: roof of the power supply's shroud with its two openings, drive
+cage, and what is cut out of the tray for leads. Sources: h500.sources.md, "Inside".
 """
 
 import geo
 
 from machines.h500_case import SHROUD, TOP, F, flat, rect, tint
+from machines.h500_tray import BAR
 from machines.ibm5160_boards import Kit
 
 OPENINGS = [(43.0, 77.0, 57.0, 198.0), (43.0, 77.0, -58.0, 50.0)]
@@ -32,50 +33,17 @@ def roof(m, arts):
 
 
 def front_frame(m):
-    """Steel frame the radiator hangs on: two large openings, the white skin shows through."""
+    """What the closed model leaves out of the front's black steel: its turned edge at the right and the wall in the basement."""
     k = m["black"]
-    y0, y1 = -186.4, -185.2
-    ob = geo.box("frame", (175, y1 - y0, 408 - SHROUD), (-9.5, (y0 + y1) / 2, SHROUD), k, 0)
-    geo.cut(
-        ob, [geo.prism("c", rect(-66, a, 54, b, 9, 3), "y", y0 - 5, y1 + 5, None) for a, b in ((138, 258), (272, 396))]
-    )
-    out = [ob]
-    for x in (-78, 66):  # long slots of the radiator's screws
-        geo.cut(
-            ob,
-            [
-                geo.prism("c", rect(x - 1.8, z, x + 1.8, z + 34, 1.7, 2), "y", y0 - 5, y1 + 5, None)
-                for z in (146, 200, 282, 340)
-            ],
-        )
-    out.append(geo.box("frame", (1.2, 26, 408 - SHROUD), (77.4, -198.6, SHROUD), k, 0))
-    out.append(geo.box("frame", (170, 1.2, 90), (-9, F + 14, 28), k, 0))
-    return out
-
-
-def bar(m, arts):
-    """White cable bar. The upper part stands out from the tray; below a slanting step it lies close to it, and a foot runs over the
-    shroud to the glass. Photo valk-johtopalkki; the closed model has the two depths the other way round."""
-    w = m["white"]
-    ya, yb, hi, lo, s = -113.0, -62.0, 52.0, 70.6, 1.4
-    yc = (ya + yb) / 2
-    z0 = SHROUD + 0.2
-    prof = [
-        (79.2, 434),
-        (hi, 434),
-        (hi, 294),
-        (lo, 274),
-        (lo, z0 + 3.2),
-        (-98 + 2, z0 + 3.2),
-        (-98 + 2, z0),
-        (79.2, z0),
+    return [
+        geo.box("frame", (1.2, 26, 408 - SHROUD), (77.4, -198.6, SHROUD), k, 0),
+        geo.box("frame", (170, 1.2, 90), (-9, F + 14, 28), k, 0),
     ]
-    ob = geo.prism("bar", prof, "y", ya, yb, w, 0.9, 2)
-    back = [(120, 434 - s), (hi + s, 434 - s), (hi + s, 294.4), (lo + s, 274.4), (lo + s, z0 + 3.2), (120, z0 + 3.2)]
-    geo.cut(ob, [geo.prism("c", back, "y", ya + s, yb - s, w)])
-    geo.cut(ob, [geo.prism("c", rect(yc - 1.6, 303, yc + 1.6, 428, 1.5, 2), "x", hi - 9, hi + 9, w)])
-    geo.cut(ob, [geo.box("c", (34, 20, 48), (71.4, yb, 296), w, 0)])  # way out for the wide lead towards the board
-    return [ob]
+
+
+def cut_bar(ob):
+    """Way out of the cable bar for the wide lead towards the board. ESTIMATE."""
+    geo.cut(ob, [geo.box("c", (34, 20, 48), (71.4, BAR[1], 296), ob.data.materials[0], 0)])
 
 
 def cut_tray(ob):
@@ -128,4 +96,4 @@ def cage(m, arts):
 
 SHROUD_Z = SHROUD + 0.6  # prints lying higher are on the SSD trays
 
-__all__ = ["TOP", "bar", "cage", "cut_tray", "flat", "front_frame", "roof", "tint"]
+__all__ = ["TOP", "cage", "cut_bar", "cut_tray", "flat", "front_frame", "roof", "tint"]

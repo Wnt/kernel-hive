@@ -67,8 +67,15 @@ def card(m, arts, bracket):
     k.box(dw, dh, 0.9, "die", z=1.3)
     for a, b, c, d in ((-1, 0, 1.4, w - 3), (1, 0, 1.4, w - 3), (0, -1, w - 3, 1.4), (0, 1, w - 3, 1.4)):
         k.box(c, d, 0.5, "white", x=a * (w / 2 - 2.6), y=b * (w / 2 - 2.6), z=1.3)
-    for up, w, h in ((46.6, 17, 25), (69.6, 18, 25), (24.4, 23, 13)):  # bodies of the outputs behind the bracket
-        k.at(10.6, up).box(17, w, h, "alu", z=0.1)
+    # bodies of the outputs behind the bracket: one row on the board, the DVI socket above them
+    for up, w, h, z in (
+        (85.2, 16, 6.2, 0.1),
+        (63.6, 16, 6.2, 0.1),
+        (42.6, 17.4, 6.2, 0.1),
+        (22.1, 17.4, 6.2, 0.1),
+        (31.1, 27, 21, 7.0),
+    ):
+        k.at(10.6, up).box(17, w, h, "alu", z=z)
     plate(k, [G(*p) for p in ga.PLATE], 2.6, 3.8, "nickel")  # stiffener over the memory
     for px, py in ((440, 900), (858, 960), (858, 1300), (755, 1375), (110, 975)):
         k.at(*G(px, py)).tube([(3.0, 3.8), (2.4, 5.0), (0.9, 5.0)], "tin", "z", 10)

@@ -153,7 +153,7 @@ def close(parts, at):
             c = ob.matrix_world @ f.calc_center_median() - at
             if not _solid(ob, g):
                 continue
-            if ob.name.startswith("fill_radfan") and abs(f.normal.x) < 0.9:
+            if ob.name.startswith("fill_radfan") and f.normal.x > -0.5:
                 drop.append(f)  # only their flat sides show through the window
                 continue
             n = (ob.matrix_world.to_3x3() @ f.normal).normalized()
