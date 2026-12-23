@@ -6,6 +6,7 @@ import type { RuntimeVMManifestEntry } from '../types';
 import { LOCAL_KEYS_ATTR } from '../ui/grid/StreamView/keyboardLock';
 import { OnScreenKeyboard } from '../ui/keyboard/OnScreenKeyboard';
 import type { Hall } from './hall/engine';
+import Icon from './icons';
 import { HOLD_MS, listenAtSeat } from './seatInput';
 
 const touch = window.matchMedia('(pointer: coarse)').matches;
@@ -36,6 +37,8 @@ export default function Seat({ hall, canvas, part, vm, onLeave, onFull }: {
   const { phase, control, stream, registerPaintCanvas, reconnectNow, noteInput, frameEpoch } = session;
   const [holding, setHolding] = useState(false);
   const [keyboard, setKeyboard] = useState(false);
+  /** The model has keys of its own to tap for a keyboard. */
+  const [keyed, setKeyed] = useState(true);
   const live = phase === 'live';
   const [slow, setSlow] = useState(false);
   useEffect(() => {
@@ -50,15 +53,17 @@ export default function Seat({ hall, canvas, part, vm, onLeave, onFull }: {
 
   useEffect(() => {
     if (!hall.sit(part, vm.id, glass)) latest.current.onFull();
+    setKeyed(hall.seat.keys.length > 0);
     const stop = listenAtSeat(canvas, hall, () => ({
       control: latest.current.control,
       onInput: () => { if (latest.current.live) latest.current.noteInput(); },
       onHold: setHolding,
       onLeave: latest.current.onLeave,
+      onKeyboard: () => setKeyboard(true),
     }));
     return () => {
       stop();
-      hall.seat.rise();
+      hall.rise();
     };
   }, [canvas, glass, hall, part, vm.id]);
 
@@ -99,50 +104,45 @@ export default function Seat({ hall, canvas, part, vm, onLeave, onFull }: {
 
   useEffect(() => { if (live) control?.setAudioEnabled(true); }, [control, live]);
 
-  // The machine is drawn between the bar and the keyboard.
-  const bar = useRef<HTMLElement>(null);
+  // The machine is drawn above the keyboard.
   const keys = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const measure = () => {
-      if (!bar.current) return; // one is getting up
-      hall.seat.covered = {
-        top: bar.current.getBoundingClientRect().bottom,
-        bottom: keys.current ? window.innerHeight - keys.current.getBoundingClientRect().top : 0,
-      };
+      hall.seat.covered = keys.current ? window.innerHeight - keys.current.getBoundingClientRect().top : 0;
       hall.redraw();
     };
+    measure();
+    if (!keys.current) return undefined;
     const watching = new ResizeObserver(measure);
-    watching.observe(bar.current!);
-    if (keys.current) watching.observe(keys.current);
+    watching.observe(keys.current);
     window.addEventListener('resize', measure);
     return () => {
       watching.disconnect();
       window.removeEventListener('resize', measure);
+      hall.seat.covered = 0;
     };
   }, [hall, keyboard]);
 
   return (
-    <>
-      <section ref={bar} className="museum-seat" aria-label={`Using ${vm.displayName}`}>
-        <h1>{vm.displayName}</h1>
-        <p aria-live="polite" className={holding ? 'is-holding' : undefined} style={{ '--hold': `${HOLD_MS}ms` } as React.CSSProperties}>
-          {phase === 'error' ? 'This machine is not running right now. Step back and try another one.'
-            : touch ? 'Tap the screen to use it, or beside it to step back.'
-              : <><kbd>Esc</kbd> held down, or a click beside the screen, steps back</>}
+    <section aria-label={`Using ${vm.displayName}`}>
+      <div className="museum-corner">
+        {touch && !keyed && !keyboard && (
+          <button {...LOCAL_KEYS} type="button" className="museum-icon" aria-label="Keyboard" onClick={() => setKeyboard(true)}>
+            <Icon name="keyboard" />
+          </button>
+        )}
+        <button {...LOCAL_KEYS} type="button" className="museum-icon" aria-label="Full page" title="Full page" onClick={onFull}>
+          <Icon name="full" />
+        </button>
+      </div>
+      {holding && <p className="museum-pill museum-hold" style={{ '--hold': `${HOLD_MS}ms` } as React.CSSProperties}>Hold to step back</p>}
+      {phase === 'error' ? (
+        <p className="museum-pill" role="alert">
+          This machine is not running right now.
+          <button {...LOCAL_KEYS} type="button" onClick={reconnectNow}>Try again</button>
         </p>
-        <span>
-          {phase === 'error' && <button {...LOCAL_KEYS} type="button" className="museum-button" onClick={reconnectNow}>Try again</button>}
-          {touch && (
-            <button {...LOCAL_KEYS} type="button" className="museum-button" aria-pressed={keyboard} onClick={() => setKeyboard(!keyboard)}>
-              Keyboard
-            </button>
-          )}
-          <button {...LOCAL_KEYS} type="button" className="museum-button" onClick={onFull}>Full page</button>
-          <button {...LOCAL_KEYS} type="button" className="museum-button" onClick={() => onLeave(false)}>Step back</button>
-        </span>
-      </section>
-      {!live && phase !== 'error' && (
-        <p className="museum-seat-wait" role="status">
+      ) : !live && !holding && (
+        <p className="museum-pill is-waiting" role="status">
           {slow ? 'Still waiting. A sleeping machine can take half a minute.' : 'Waking the machine…'}
         </p>
       )}
@@ -151,6 +151,6 @@ export default function Seat({ hall, canvas, part, vm, onLeave, onFull }: {
           <OnScreenKeyboard handle={control} osId={vm.id} variant="sheet" onRequestClose={() => setKeyboard(false)} />
         </div>
       )}
-    </>
+    </section>
   );
 }

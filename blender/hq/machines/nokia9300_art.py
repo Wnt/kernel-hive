@@ -192,8 +192,9 @@ def front():
 
 
 # --- keyboard -------------------------------------------------------------------------------------
-TOP = {"1": "!", "2": '"', "3": "£", "4": "$", "5": "%", "6": "-", "7": "&", "8": "*", "9": "(", "0": ")", "=": "+", "~": "~", ";": ":", "'": "@", "/": "?", ",": "<", ".": ">"}
-SIDE = {"4": "€", "5": "^", "6": "_", "9": "[", "0": "]", "/": "\\"}
+# legends of the Nordic keyboard: with shift (upper right) and with Chr (blue)
+TOP = {"1": "!", "2": '"', "3": "#", "4": "€", "5": "%", "6": "&", "7": "/", "8": "(", "9": ")", "0": "=", "+": "?", "-": "_", ",": ";", ".": ":"}
+SIDE = {"1": "'", "2": "@", "3": "£", "4": "$", "5": "<", "6": ">", "7": "{", "8": "[", "9": "]", "0": "}", "P": "~", "Å": "*", "-": "\\"}
 
 
 def lens(s, x, y, sign):
@@ -236,21 +237,24 @@ def deck():
         if n in lay.APPS:
             s.text(n, (x + r) / 2, near - 1.75, 1.72, INK, "ms")
         elif n in TOP:
-            main = {"~": "#"}.get(n, n)
-            s.text(main, x, near - 1.25, 2.35, INK)
-            if n == "7":
+            s.text(n, x, near - 1.25, 2.35, INK)
+            if n == "6":
                 ampersand(s, r, f + 2.75)
+            elif n == "-":
+                s.line([(r - 1.7, f + 1.15), (r, f + 1.15)], INK, 0.24)
             else:
                 s.text(TOP[n], r, f + 2.75, 2.1, INK, "rs")
-            if n in SIDE:
-                s.text(SIDE[n], x + 2.6, near - 1.25, 2.2, BLUE)
         elif n in ("Esc", "Caps", "Menu", "Ctrl"):
             s.text(n, x + (1.4 if n == "Ctrl" else 0), near - (2.1 if n == "Ctrl" else 1.3), 2.15, INK)
         elif n == "Chr":
             s.text(n, x, near - 1.35, 2.15, BLUE)
         elif len(n) == 1:
             s.text(n, x, near - 1.25, 2.4, INK)
-        if n == "=":  # synchronise: two swirling drops
+            if n in "ÖÄ":
+                s.text({"Ö": "Ø", "Ä": "Æ"}[n], r, near - 1.25, 2.4, INK, "rs")
+        if n in SIDE:
+            s.text(SIDE[n], x + (3.0 if n in "PÅ" else 2.6), near - 1.25, 2.2, BLUE)
+        if n == "+":  # synchronise: two swirling drops
             cx, cy = x + 3.6, near - 2.3
             drops(s, cx + 0.25, cy)
         elif n == ".":
@@ -465,13 +469,14 @@ def artwork(a):
     im.paste(flakes(lg, 5), (x, y))
     dark = art.Image.new("RGB", (66 * K, 4 * K), DARK)
     im.paste(flakes(dark, 6), (x + 18 * K, y))
+    im.paste(SWATCH["void"], (x + 86 * K, y, x + 90 * K, y + 4 * K))  # sides of the keys, so that a key is one draw
     im.save(f"{a}/nokia9300_skin.jpg", quality=90, subsampling=0)
     W, H = im.size
 
     def rect(x, y, w, h):
         return (x / W, 1 - (y + h) / H, (x + w) / W, 1 - y / H)
 
-    out = {"front": rect(pad, pad, w, h), "deck": rect(pad, h + 2 * pad, w, h), "plain": rect(pad, 2 * h + 3 * pad, w, h), "logo": (rect(x, y, 17 * K, 4 * K), 4.25), "dark": rect(x + 18 * K, y, 66 * K, 4 * K)}
+    out = {"front": rect(pad, pad, w, h), "deck": rect(pad, h + 2 * pad, w, h), "plain": rect(pad, 2 * h + 3 * pad, w, h), "logo": (rect(x, y, 17 * K, 4 * K), 4.25), "dark": rect(x + 18 * K, y, 66 * K, 4 * K), "night": rect(x + 86 * K, y, 4 * K, 4 * K)}
     # gloss: the dark window plate is clear plastic, the rest satin paint
     g = np.asarray(im.convert("L").resize((W // 4, H // 4)).filter(ImageFilter.MedianFilter(5))).astype("f4")
     rough = np.where(g < 122, 0.26, 0.42)

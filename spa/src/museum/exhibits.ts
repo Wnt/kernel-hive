@@ -1,5 +1,5 @@
 import type { EnrichedVM, PosterDoc } from '../types';
-import type { Tour } from './hall/engine';
+import type { Tour } from './hall/tour';
 
 /** What the page says about a machine that has no station: one looks at it,
  *  reads about it and takes it apart, but no system runs on it here. */

@@ -79,17 +79,36 @@ def wing(m, rear, seg=5, stations=None):
     return ob
 
 
+def underside(m):
+    """Lid from below, left of the white backing: feeder rollers in a white rib plate, white strip in a black field."""
+    lo, hi = SEAM - 0.2, SEAM + 0.9
+    out = [block(-141, -115.5, -96, 172, lo + 0.3, hi, m["black"], 0, "strip"), block(-163.5, -157.5, -78, 152, lo + 0.3, hi, m["black"], 0, "strip")]
+    out += [block(-157, -141.5, -76, 150, lo, hi, m["white"], 0, "mech"), block(-197.5, -164, -82, 154, lo, hi, m["white"], 0, "mech")]
+    out.append(block(-75, -14, 156, 178, lo + 0.3, hi, m["black"], 0, "strip"))
+    dark = lo - 0.05
+    for y0, y1 in ((-59, -34), (-32, -7), (11, 41), (68, 91), (93, 116)):  # pockets with crossed ribs
+        out.append(block(-196, -184, y0, y1, dark, hi, m["black"], 0, "mech"))
+        for s in (-1, 1):
+            a, b = (-196, y0), (-184, y1)
+            if s < 0:
+                a, b = (-184, y0), (-196, y1)
+            out.append(geo.prism("mech", [(a[0] - 0.8, a[1]), (a[0] + 0.8, a[1]), (b[0] + 0.8, b[1]), (b[0] - 0.8, b[1])], "z", dark - 0.15, hi, m["white"]))
+    out.append(block(-179.5, -175.5, -5, 65, dark, hi, m["black"], 0, "mech"))
+    for y in (-28, 9, 43, 85):  # pinch rollers in their windows
+        out.append(block(-183, -171.5, y - 9, y + 9, dark - 0.05, hi, m["black"], 0, "mech"))
+        out.append(block(-181, -173.5, y - 6.5, y + 6.5, dark - 0.25, hi, m["foam"], 0, "mech"))
+    return out
+
+
 def lid(m, arts):
     plate = slab("lid", (-SX, SX, SF, SB, SEAM + 0.7, Z0), (18, 18, 18, 18), m["white"], 2.4, 0.6, 7)
     cuts(plate, block(-215, -SX + 1.4, -88.9, -88.0, 350, 370))
-    foam = block(-112, 198, -82, 150, SEAM - 0.6, SEAM + 0.6, m["foam"], 0, "foam")
+    foam = block(-114.5, 189, -82, 150, SEAM - 0.6, SEAM + 0.6, m["foam"], 0, "foam")
     r = (16, 16, 24, 5)
     loops = [geo.xy(inset(FX0, FX1, FF, FB, r, 0, 7), Z0 - 1)]
     for i, a in geo.edge_arc(3.0, 4)[::-1]:
         loops.append(geo.xy(inset(FX0, FX1, FF, FB, r, i, 7), lambda x, y, a=a: crown(x) - a))
-    # dark mechanism and scanning strip on the underside, at the left
-    under_l = [block(-146, -124, -82, 150, SEAM - 0.2, SEAM + 0.9, m["black"], 0, "strip"), block(-196, -160, -74, 160, SEAM + 0.2, SEAM + 0.9, m["black"], 0, "mech")]
-    under_l += [block(-190, -168, -64 + i * 28, -52 + i * 28, SEAM - 0.4, SEAM + 0.6, m["grey"], 0, "mech") for i in range(8)]
+    under_l = underside(m)
     ob = geo.loft("feeder", loops, m["white"])
     cuts(ob, block(JOIN, 200, -150, 260, 340, 430))  # the wings are parts of their own
     x0, y0, y1 = WELL

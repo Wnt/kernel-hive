@@ -1,0 +1,53 @@
+// What there is to visit: the parts of the building, the places to stand in them
+// and the things to open.
+import { BOARD_ROOM, boardsOf, type Board } from './board';
+import { fetchFile } from './files';
+import { placed } from './ground';
+import type { TourPart, Unit } from './place';
+import { aim, type View } from './visitor';
+
+export interface Stop {
+  /** `<station>` at its place in a room, `aula:<station>` for a highlight, `aula`, `room:<n>`. */
+  key: string;
+  part: number;
+  station: string | null;
+  at: [number, number];
+  view: View;
+}
+export interface Tour { parts: TourPart[]; stops: Stop[]; boards: Board[] }
+/** What one can open: a machine, the card beside it, a "Take it apart" button on that card, or the board at a room's entrance. */
+export type Thing = { kind: 'machine' | 'card'; part: number; station: string }
+  | { kind: 'apart'; part: number; station: string; unit: Unit }
+  | { kind: 'board'; part: number };
+
+const FOV = { machine: 44, room: 64 };
+
+/** The machines of a room in the one order every list of them has: by year, and
+ *  those of a year as they stand in the hall. */
+export const inOrder = ({ machines }: Pick<TourPart, 'machines'>, yearOf: (station: string) => number | string | undefined): string[] => (
+  machines.map(({ id }) => id).filter((id) => yearOf(id) !== undefined).sort((a, b) => Number(yearOf(a)) - Number(yearOf(b))));
+
+export async function loadTour(listed: ReadonlySet<string>): Promise<Tour> {
+  const { parts } = await (await fetchFile('tour.json')).json() as { parts: TourPart[] };
+  const stops = parts.flatMap((part, index) => {
+    const move = placed(part.place);
+    return part.walk.stops.flatMap((stop): Stop[] => {
+      const machine = part.machines.find(({ key }) => key === stop.key);
+      // A station that has left the lineup since the hall was baked is not shown.
+      if (machine && machine.station !== false && !listed.has(machine.id)) return [];
+      const at = move(stop.stand);
+      const [x, z] = move([stop.look[0], stop.look[2]]);
+      return [{
+        key: machine ? `${index ? '' : 'aula:'}${machine.id}` : index ? `room:${index}` : 'aula',
+        part: index,
+        station: machine?.id ?? null,
+        at,
+        view: { ...aim(at, [x, stop.look[1], z]), fov: machine ? FOV.machine : FOV.room },
+      }];
+    });
+  });
+  const boards = boardsOf(parts);
+  // One walks round a board as round a table.
+  if (parts[0]) parts[0].walk.obstacles.push(...boards.map(({ at }): [number, number, number] => [...at, BOARD_ROOM]));
+  return { parts, stops, boards };
+}

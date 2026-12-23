@@ -111,6 +111,25 @@ def far(a, m):
     return far_solids(m)
 
 
+# What a visitor can press or take paper from: nodes of their own in the near version, by the names of their objects.
+TOUCH = {
+    "button_power": ("power", "d_power"), "button_toner": ("catch", "d_toner"), "output_tray": ("outtray", "dot"),
+    "key_back": ("d_back",), "key_home": ("d_home",), "key_help": ("d_help",),
+}  # fmt: skip
+
+
+def loose(*groups):
+    """Take the touchable objects out of these lists; returns {node name: [objects]}."""
+    out = {}
+    for node, names in TOUCH.items():
+        out[node] = [o for g in groups for o in g if o.name.split(".")[0] in names]
+        if len({o.name.split(".")[0] for o in out[node]}) != len(names):
+            raise ValueError(f"{node}: {names} not all modelled")
+        for g in groups:
+            g[:] = [o for o in g if o not in out[node]]
+    return out
+
+
 def build(a, arts):
     m = materials(a)
     shell = case.shell(m, arts)
@@ -130,21 +149,22 @@ def build(a, arts):
     def at(x, y, z):
         return (x + AT[0], y + AT[1], z)
 
+    touch = loose(body, scanner)
     return {
-        "groups": {"system": body, "scanner": scanner, "cables": cords},
+        "groups": {"system": body, "scanner": scanner, "cables": cords, **touch},
         "glass": glass,
         "ground": paint(m["white"]),
         "far": lambda: far(a, m),
         "far_extra": lambda: far_marks(a, arts),
-        "noao": ("cables",),
+        "noao": ("cables", "key_back", "key_home", "key_help"),
         "far_size": 2048,
         "under": 40,
-        "ao_size": {"system": (2048, 2048), "scanner": (2048, 2048)},
+        "ao_size": {"system": (2048, 2048), "scanner": (2048, 2048), "output_tray": (512, 512), "button_power": (256, 256), "button_toner": (256, 256)},
         "panels": {
             "panel_scanner_lid": {"of": "scanner", "parts": lid, "pivot": at(0, 214, 354), "axis": (1, 0, 0), "deg": -64, "order": 1},
-            "panel_front_door": {"of": "system", "parts": front, "pivot": at(0, -229, 69), "axis": (1, 0, 0), "deg": 90, "order": 1},
+            "panel_front_door": {"of": "system", "parts": front, "pivot": at(0, -238, 67.8), "axis": (1, 0, 0), "deg": 90, "order": 1},
             "panel_paper_tray": {"of": "system", "parts": tray, "pivot": at(0, -238, 5), "move": (0, -260, 0), "order": 1},
-            "panel_rear_door": {"of": "system", "parts": back, "pivot": at(0, 224, 21), "axis": (1, 0, 0), "deg": -90, "order": 1},
+            "panel_rear_door": {"of": "system", "parts": back, "pivot": at(0, 234, 20), "axis": (1, 0, 0), "deg": -90, "order": 1},
         },
         "bays": {"system": (at(-190, -204, 68), at(190, 188, 240))},
     }

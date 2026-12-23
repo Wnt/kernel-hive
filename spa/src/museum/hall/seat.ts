@@ -138,8 +138,8 @@ export class Seat {
   private goal = new PerspectiveCamera();
   /** The desk and the shape of the picture that `goal` was made for. */
   private made: { desk: Desk; aspect: number } | null = null;
-  /** What the page hides of the picture, in pixels from its top and its foot. */
-  covered = { top: 0, bottom: 0 };
+  /** What a keyboard on the page hides of the picture, in pixels from its foot. */
+  covered = 0;
   private still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   /** `look` gives a machine's model as it stands there now, and its screens. */
@@ -156,6 +156,9 @@ export class Seat {
   get screens(): Mesh[] { return (this.machine && this.look(this.machine)?.screens) || []; }
 
   get middle(): Vector3 | null { return this.desk && middleOf(this.desk.screen); }
+
+  /** The points of the machine's own keyboard. */
+  get keys(): Vector3[] { return this.desk?.keys ?? []; }
 
   sit(machine: HallMachine): boolean {
     const { near } = this;
@@ -202,7 +205,7 @@ export class Seat {
   place(camera: PerspectiveCamera, wide: number, high: number) {
     if (!this.desk) return;
     // Only what the page leaves free is there to be filled.
-    const free = Math.max(0.35, 1 - (this.covered.top + this.covered.bottom) / high);
+    const free = Math.max(0.35, 1 - this.covered / high);
     const fov = (2 * Math.atan(Math.tan((FOV * Math.PI) / 360) / free) * 180) / Math.PI;
     const aspect = wide / (high * free);
     if (this.made?.desk !== this.desk || this.made.aspect !== aspect) {

@@ -3,6 +3,7 @@ import { MouseChord } from '../input/mouseChord';
 import { resolveMoveSamples } from '../input/moveSamples';
 import { isDeviceKeyActivation, isDeviceKeyTabNav, isTypingField, needsPreventDefault } from '../ui/grid/StreamView/keyboardLock';
 import type { Hall } from './hall/engine';
+import { pinch, wheelZoom } from './input';
 
 /** Escape held this long gets up; let go of sooner it belongs to the machine. */
 export const HOLD_MS = 700;
@@ -10,6 +11,8 @@ export const HOLD_MS = 700;
 const TAP_MS = 80;
 /** Away from the screen this long, the machine's own cursor may be elsewhere. */
 const AWAY_MS = 1000;
+/** A finger presses this late, in case another one follows it to zoom. */
+const FINGER_MS = 90;
 
 interface Asked {
   control: StreamControlHandle | null;
@@ -18,12 +21,14 @@ interface Asked {
   /** Escape is held down, or not any more. */
   onHold: (holding: boolean) => void;
   onLeave: (byKey: boolean) => void;
+  /** A finger tapped the machine's own keyboard. */
+  onKeyboard: () => void;
 }
 
 /**
  * Mouse, touch and keys of the machine one sits at. Its screen takes the pointer,
- * a click beside the screen gets up, and every key is the machine's but for a
- * long Escape.
+ * two fingers zoom, a click beside the screen gets up, and every key is the
+ * machine's but for a long Escape.
  */
 export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, ask: () => Asked): () => void {
   const ending = new AbortController();
@@ -36,8 +41,22 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
   /** The pointer that pressed on the screen, and one that pressed beside it. */
   let on: number | null = null;
   let beside: number | null = null;
-  /** That one was let go of beside the screen too. */
-  let aside = false;
+  /** Where that one was let go of, beside the screen too. */
+  let aside: PointerEvent | null = null;
+  const fingers = new Map<number, [number, number]>();
+  let pinching = false;
+  /** The press of a finger that has still to be sent. */
+  let late: { press: () => void; timer: number } | null = null;
+  const pressNow = () => {
+    if (!late) return false;
+    window.clearTimeout(late.timer);
+    const { press } = late;
+    late = null;
+    press();
+    return true;
+  };
+  /** Fingers let go of whose press is still held for TAP_MS. */
+  const holding = new Set<number>();
   let leftAt = -Infinity;
   const pointAt = (x: number, y: number, nearest: boolean) => {
     const spot = hall.seat.settled ? hall.screenAt([x, y], nearest) : null;
@@ -51,6 +70,18 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
     event.preventDefault();
     if (!hall.seat.settled) return;
     ask().control?.setAudioEnabled(true);
+    if (event.pointerType === 'touch') {
+      fingers.set(event.pointerId, [event.clientX, event.clientY]);
+      canvas.setPointerCapture(event.pointerId);
+      if (fingers.size > 1) {
+        // The first finger was no press after all, or is let go of.
+        if (late) window.clearTimeout(late.timer);
+        late = null;
+        if (on !== null) chord.lost(on, last?.x, last?.y);
+        [on, beside, pinching] = [null, null, true];
+        return;
+      }
+    }
     if (!hall.screenAt([event.clientX, event.clientY])) {
       if (on === null && event.button === 0) beside = event.pointerId;
       return;
@@ -61,9 +92,21 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
     last = point;
     canvas.setPointerCapture(event.pointerId);
     ask().onInput();
-    chord.down(event, point.x, point.y);
+    if (event.pointerType !== 'touch') { chord.down(event, point.x, point.y); return; }
+    const { pointerId, button, buttons } = event;
+    late = {
+      press: () => chord.down({ pointerId, button, buttons }, last?.x, last?.y),
+      timer: window.setTimeout(pressNow, FINGER_MS),
+    };
   }, { signal });
   canvas.addEventListener('pointermove', (event) => {
+    if (pinching) {
+      if (fingers.size !== 2 || !fingers.has(event.pointerId)) return;
+      const { by, from, to } = pinch(fingers, event);
+      hall.zoom(by, from, to);
+      return;
+    }
+    if (fingers.has(event.pointerId)) fingers.set(event.pointerId, [event.clientX, event.clientY]);
     if (on !== null && event.pointerId !== on) return;
     const held = event.pointerId === on;
     let point = null;
@@ -77,33 +120,46 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
     }
     if (!point && leftAt === Infinity) leftAt = event.timeStamp;
     over(point !== null || Boolean(hall.screenAt([event.clientX, event.clientY])));
-    if (held) chord.move(event, last?.x, last?.y);
+    if (held && !late) chord.move(event, last?.x, last?.y);
   }, { signal });
   const lift = (event: PointerEvent) => {
+    fingers.delete(event.pointerId);
+    if (pinching) {
+      pinching = fingers.size > 0;
+      return;
+    }
     if (event.pointerId === on) {
       const point = pointAt(event.clientX, event.clientY, true) ?? last;
-      chord.up(event, point?.x, point?.y);
       on = null;
+      if (!pressNow()) { chord.up(event, point?.x, point?.y); return; }
+      const { pointerId, button, buttons, type } = event;
+      holding.add(pointerId);
+      window.setTimeout(() => {
+        holding.delete(pointerId);
+        chord.up({ pointerId, button, buttons, type }, point?.x, point?.y);
+      }, TAP_MS);
       return;
     }
     if (event.pointerId !== beside) return;
     beside = null;
-    aside = event.type === 'pointerup' && !hall.screenAt([event.clientX, event.clientY]);
+    aside = event.type === 'pointerup' && !hall.screenAt([event.clientX, event.clientY]) ? event : null;
   };
   // Not before the click is over, or it would press what getting up brings under the finger.
   canvas.addEventListener('click', () => {
-    if (aside) ask().onLeave(false);
-    aside = false;
+    if (aside?.pointerType === 'touch' && hall.onKeyboard([aside.clientX, aside.clientY])) ask().onKeyboard();
+    else if (aside) ask().onLeave(false);
+    aside = null;
   }, { signal });
   canvas.addEventListener('pointerup', lift, { signal });
   canvas.addEventListener('pointercancel', lift, { signal });
   canvas.addEventListener('lostpointercapture', ({ pointerId }) => {
-    chord.lost(pointerId, last?.x, last?.y);
+    if (!holding.has(pointerId)) chord.lost(pointerId, last?.x, last?.y);
     if (on === pointerId) on = null;
   }, { signal });
   canvas.addEventListener('wheel', (event) => {
     event.preventDefault();
-    if (pointAt(event.clientX, event.clientY, false)) ask().control?.sendWheel(event.deltaX, event.deltaY);
+    if (event.ctrlKey) hall.zoom(wheelZoom(event), [event.clientX, event.clientY]);
+    else if (pointAt(event.clientX, event.clientY, false)) ask().control?.sendWheel(event.deltaX, event.deltaY);
   }, { passive: false, signal });
   canvas.addEventListener('contextmenu', (event) => event.preventDefault(), { signal });
 
@@ -159,6 +215,8 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
   /** The window loses the keyboard, or one gets up: nothing stays pressed. */
   const letGo = () => {
     if (escape) letEscapeGo();
+    if (late) window.clearTimeout(late.timer);
+    late = null;
     const { control } = ask();
     control?.releaseAllKeys();
     for (const button of pressed) control?.sendMouseButton(button, false, last?.x, last?.y);
