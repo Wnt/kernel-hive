@@ -73,7 +73,7 @@ def shifted(p):
 def build(a, arts, panel="elea9003_panel"):
     m = materials(a, panel)
     con = console.hood(m) + [console.small_badge(m, arts)] + console.body(m, arts)
-    cab = cabinet.core(m) + cabinet.duct(m, arts)
+    cab = cabinet.core(m, arts) + cabinet.duct(m, arts)
     unit = tape.placed(tape.case(m, arts) + tape.controls(m, arts) + tape.deck(m, arts))
     typ = typewriter.placed(typewriter.stand(m) + typewriter.shell(m, arts) + typewriter.key_board(m, arts) + typewriter.carriage(m) + typewriter.paper(m) + typewriter.punch(m))
     typ += typewriter.lead(m)
