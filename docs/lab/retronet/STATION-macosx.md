@@ -36,6 +36,9 @@ opens the corpus's `www.apple.com` of May 1998, the iMac announcement.
 iChat AV 2 knows only AIM accounts, and the gateway's OSCAR door takes a UIN as the
 screen name. The server setting is `10.99.0.2` port `5190` in the account's Server
 Settings. HiveBot comes from the server-side list and shows by name.
+Only HiveBot is on that list: iChat shows every other station as a bare number, so the
+full roster is not for this one. After a fleet-wide `seed_contacts.py ssi --apply` put
+it back with `rn-tool.py ssi-seed 10300 10000=HiveBot` in CT 951.
 
 ## Sign-in after a restore, and how to capture the golden
 
@@ -83,6 +86,23 @@ alert. Wait for the Buddy List and move the pointer.
 CUPS in 10.3 prints to `lpd://10.99.0.50/` with the printer's own PPD. The queue is
 the default printer in every Print dialog. Proved with a text page from `lp` and with
 the 1998 Apple page from Safari.
+
+## Containment, measured from Terminal in the guest (2026-12-23)
+
+| From the guest | Result |
+|---|---|
+| gateway `10.99.0.2:80`, printer `10.99.0.50:515` | open |
+| labhost `10.99.0.1:22` and `:8443` | closed |
+| labhost's home-network address, `:22` and `:443`; the home router `:80` | closed |
+| `1.1.1.1:443` | closed |
+
+The same after `sudo route add default 10.99.0.1`: `RETRONET-FWD` forwards nothing that
+comes in on `vmbr-rn`.
+
+## Capturing: the dirty command
+
+Typing changes nothing when iChat's Buddy List is in front, so `checkpoint-guard` needs
+a `CPG_DIRTY_CMD` that opens the Apple menu over QMP (move to (27,10), click, wait 2 s).
 
 ## Speed
 

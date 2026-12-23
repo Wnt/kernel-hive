@@ -31,7 +31,8 @@ an error to `URL Access Scripting`: probe a name, not the address.
 ## Messenger
 
 ICQ 3.4 for Mac OS (`icq34.sit`, [`ASSETS-MANIFEST.md`](../ASSETS-MANIFEST.md)), server
-`10.99.0.2` port `5190`. Contacts are the client's own list. Set *All users may add me*:
+`10.99.0.2` port `5190`. The contact list comes from the
+server (`seed_contacts.py ssi macos9 --apply`). Set *All users may add me*:
 otherwise it publishes "My authorization is required".
 Some of its dialogs do not take Return; click OK.
 
@@ -40,7 +41,7 @@ Some of its dialogs do not take Return; click OK.
 A messenger that is signed in when the golden is captured is a dead one after the
 restore: its TCP connection is hours old and ICQ does not notice. So the golden holds ICQ **not running**,
 and a small AppleScript applet that is waiting for the gateway. After a restore the
-applet's next try succeeds and the messenger signs in within half a minute.
+applet's next try succeeds and the messenger signs in within a minute.
 
 The applet has to be waiting *during* the capture, so the guest must not reach the
 gateway then. Block it on labhost for the time of the capture, and only this tap:
