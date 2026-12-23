@@ -103,7 +103,7 @@ pub type SharedKeys = Arc<Mutex<KeyState>>;
 /// `MouseState`, a new session owes nothing its predecessor held; the
 /// predecessor's own teardown already queued that release.
 pub fn new_session(reap: ReapSender) -> SharedKeys {
-    let roster = reap.roster.clone();
+    let roster = reap.roster().clone();
     let session = Arc::new(Mutex::new(KeyState {
         held: HashSet::new(),
         buttons: BTreeSet::new(),

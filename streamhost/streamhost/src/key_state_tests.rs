@@ -154,5 +154,8 @@ fn each_session_orders_its_own_stamps() {
     assert!(first.blocking_lock().advance(5000));
     assert!(second.blocking_lock().advance(1));
     assert!(first.blocking_lock().advance(5001));
-    assert!(!first.blocking_lock().advance(4999), "its own late datagram");
+    assert!(
+        !first.blocking_lock().advance(4999),
+        "its own late datagram"
+    );
 }
