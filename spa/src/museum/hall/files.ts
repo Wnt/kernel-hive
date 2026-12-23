@@ -33,7 +33,21 @@ export const pictureOf = ({ id, station }: { id: string; station?: boolean }) =>
   return id in LIT ? publicAssetUrl(`/posters/${LIT[id]}.webp`) : null;
 };
 
-export async function fetchFile(name: string): Promise<Response> {
+/** One line that drops among some hundred files is no reason to close the museum. */
+export async function patiently<T>(fetchIt: () => Promise<T>, waits = [400, 1500, 4000]): Promise<T> {
+  try {
+    return await fetchIt();
+  } catch (error) {
+    const [wait, ...rest] = waits;
+    if (wait === undefined || error instanceof HallMissing) throw error;
+    await new Promise((resolve) => { setTimeout(resolve, wait); });
+    return patiently(fetchIt, rest);
+  }
+}
+
+export const fetchFile = (name: string) => patiently(() => fetchOnce(name));
+
+async function fetchOnce(name: string): Promise<Response> {
   if (!version) throw new HallMissing('no hall release');
   const response = await fetch(url(name));
   // The dev server answers an unknown path with the app's own page.
@@ -41,7 +55,8 @@ export async function fetchFile(name: string): Promise<Response> {
     throw new HallMissing(name);
   }
   if (!response.ok) throw new Error(`${name}: ${response.status}`);
-  return response;
+  // All of it, as the line may also drop on the way.
+  return new Response(await response.blob());
 }
 
 /** Models and geometry are published gzipped, which halves them. */
@@ -58,7 +73,8 @@ export async function fetchTexture(
   name: string,
   { srgb = true, repeat = true, mipmaps = true, small = false, most = Infinity } = {},
 ): Promise<Texture> {
-  const whole = await (small ? reduced : bitmaps).loadAsync(/\/(posters|mfp)\//.test(name) ? name : url(name));
+  const from = /\/(posters|mfp)\//.test(name) ? name : url(name);
+  const whole = await patiently(() => (small ? reduced : bitmaps).loadAsync(from));
   const { width } = whole;
   const image = await shrink(whole, most);
   const made = new Texture(image);

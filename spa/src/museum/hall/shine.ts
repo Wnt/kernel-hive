@@ -1,7 +1,10 @@
 // What the baked light cannot hold, because it changes with the eye: the hall
 // mirrored in copper, lacquer and polished stone, and the bloom of a carpet's pile
 // seen from low down.
-import { BufferAttribute, Matrix4, Vector2, Vector3, type BufferGeometry, type IUniform } from 'three';
+import {
+  Box3, BufferAttribute, Frustum, Matrix4, Vector2, Vector3,
+  type BufferGeometry, type IUniform, type Material, type Mesh, type PerspectiveCamera, type ShaderMaterial,
+} from 'three';
 
 /** rough: 0 a mirror, 1 plaster. head: how much is thrown back straight on, more
  *  the flatter one looks. metal: its own colour is in the mirror, not under it.
@@ -43,6 +46,9 @@ export const SHINE_VERTEX_MAIN = `
   vNormalAt = mat3(modelMatrix) * normal;
   vAt = (modelMatrix * vec4(position, 1.0)).xyz;`;
 
+/** Metres above and below the ground within which a floor mirrors the hall. */
+const FLAT = 0.03;
+
 export const SHINE_FRAGMENT = `
   uniform samplerCube around;
   uniform vec3 middle;
@@ -79,7 +85,7 @@ export const SHINE_FRAGMENT = `
     // A thin pipe turns so much from one pixel to the next that it would sparkle.
     float blur = max(rough * 7.0, log2(max(length(fwidth(way)) * 128.0, 1.0)));
     vec3 back = textureLod(around, from + way * far, blur).rgb;
-    float ground = flatFloor * step(0.95, up.y) * step(abs(vAt.y), 0.03) * mirrored;
+    float ground = flatFloor * step(0.95, up.y) * step(abs(vAt.y), ${FLAT}) * mirrored;
     if (ground > 0.0) {
       vec2 at = gl_FragCoord.xy / screen;
       back = mix(back, inFloor(vec2(1.0 - at.x, at.y), 1.2 + rough * 6.0 * smoothstep(0.0, 0.5, facing)), ground);
@@ -96,52 +102,111 @@ const ROUND = 0.6;
 /** A face narrower than this, in metres, says little about which way the surface looks. */
 const SLIVER = 0.004;
 
+/** Numbers the places of a shape's points: those at the same half millimetre share one. */
+function placesOf(at: ArrayLike<number>, count: number) {
+  // A Map of keys takes ten times as long for the hundred thousand points of the entrance hall.
+  const mask = 2 ** Math.ceil(Math.log2(count * 2 + 2)) - 1;
+  const slots = new Int32Array(mask + 1);
+  const cells = new Int32Array(count * 3);
+  const places = new Int32Array(count);
+  let found = 0;
+  for (let i = 0; i < count; i += 1) {
+    const x = Math.round(at[i * 3] * 2000);
+    const y = Math.round(at[i * 3 + 1] * 2000);
+    const z = Math.round(at[i * 3 + 2] * 2000);
+    let hash = Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791);
+    hash ^= hash >>> 15;
+    let slot = hash & mask;
+    for (; slots[slot]; slot = (slot + 1) & mask) {
+      const cell = (slots[slot] - 1) * 3;
+      if (cells[cell] === x && cells[cell + 1] === y && cells[cell + 2] === z) break;
+    }
+    if (!slots[slot]) {
+      cells[found * 3] = x;
+      cells[found * 3 + 1] = y;
+      cells[found * 3 + 2] = z;
+      found += 1;
+      slots[slot] = found;
+    }
+    places[i] = slots[slot] - 1;
+  }
+  return places;
+}
+
 /** Gives a shape normals. The baker cuts surfaces apart for its picture of the light;
  *  here points at the same place are one again where the surface is round. */
 export function smoothNormals(geometry: BufferGeometry) {
   const { attributes: { position }, index } = geometry;
-  const count = index ? index.count : position.count;
-  const key = (i: number) => (Math.round((position.getX(i) + 64) * 2000) * 2 ** 18
-    + Math.round((position.getY(i) + 64) * 2000)) * 2 ** 17 + (Math.round((position.getZ(i) + 64) * 2000) % 2 ** 17);
-  // At each place: the way each face there looks, and the angle it fills, as four numbers.
-  const places = new Map<number, number[]>();
+  const at = position.array;
+  const corners = index?.array ?? Uint32Array.from({ length: position.count }, (_, i) => i);
+  const places = placesOf(at, position.count);
+  // At each place: the faces there, as a chain of their corners, and the angle each fills.
+  const first = new Int32Array(position.count).fill(-1);
+  const next = new Int32Array(corners.length);
+  const weights = new Float64Array(corners.length);
+  const faces = new Float64Array(corners.length);
   const own = new Float32Array(position.count * 3);
-  const [face, sum, look] = [new Vector3(), new Vector3(), new Vector3()];
-  const corners = [new Vector3(), new Vector3(), new Vector3()];
-  const sides = [new Vector3(), new Vector3(), new Vector3()];
-  for (let t = 0; t < count; t += 3) {
-    const three = [0, 1, 2].map((c) => (index ? index.getX(t + c) : t + c));
-    three.forEach((i, c) => corners[c].fromBufferAttribute(position, i));
-    sides.forEach((side, c) => side.subVectors(corners[(c + 1) % 3], corners[c]));
-    face.crossVectors(sides[0], sides[1]);
-    const area = face.length();
-    const longest = Math.max(...sides.map((side) => side.length()));
-    if (!area || !longest) continue;
-    face.divideScalar(area);
+  for (let t = 0; t < corners.length; t += 3) {
+    const [a, b, c] = [corners[t] * 3, corners[t + 1] * 3, corners[t + 2] * 3];
+    const [abX, abY, abZ] = [at[b] - at[a], at[b + 1] - at[a + 1], at[b + 2] - at[a + 2]];
+    const [bcX, bcY, bcZ] = [at[c] - at[b], at[c + 1] - at[b + 1], at[c + 2] - at[b + 2]];
+    const [caX, caY, caZ] = [at[a] - at[c], at[a + 1] - at[c + 1], at[a + 2] - at[c + 2]];
+    const [x, y, z] = [abY * bcZ - abZ * bcY, abZ * bcX - abX * bcZ, abX * bcY - abY * bcX];
+    const area = Math.sqrt(x * x + y * y + z * z);
+    if (!area) continue;
+    const ab = Math.sqrt(abX * abX + abY * abY + abZ * abZ);
+    const bc = Math.sqrt(bcX * bcX + bcY * bcY + bcZ * bcZ);
+    const ca = Math.sqrt(caX * caX + caY * caY + caZ * caZ);
+    faces[t] = x / area;
+    faces[t + 1] = y / area;
+    faces[t + 2] = z / area;
     // Places are whole steps of half a millimetre or so, which turns a sliver any way.
-    const sure = Math.min(1, area / longest / SLIVER);
-    three.forEach((i, c) => {
-      const angle = Math.PI - sides[c].angleTo(sides[(c + 2) % 3]);
-      const weight = angle * sure;
-      for (let axis = 0; axis < 3; axis += 1) own[i * 3 + axis] += face.getComponent(axis) * weight;
-      const at = key(i);
-      const faces = places.get(at);
-      if (faces) faces.push(face.x, face.y, face.z, weight);
-      else places.set(at, [face.x, face.y, face.z, weight]);
-    });
+    const sure = Math.min(1, area / Math.max(ab, bc, ca) / SLIVER);
+    const atA = Math.acos(Math.max(-1, Math.min(1, -(abX * caX + abY * caY + abZ * caZ) / (ab * ca))));
+    const atB = Math.acos(Math.max(-1, Math.min(1, -(abX * bcX + abY * bcY + abZ * bcZ) / (ab * bc))));
+    weights[t] = atA * sure;
+    weights[t + 1] = atB * sure;
+    weights[t + 2] = (Math.PI - atA - atB) * sure;
+    for (let k = t; k < t + 3; k += 1) {
+      const i = corners[k];
+      for (let axis = 0; axis < 3; axis += 1) own[i * 3 + axis] += faces[t + axis] * weights[k];
+      next[k] = first[places[i]];
+      first[places[i]] = k;
+    }
   }
+  const [look, sum] = [new Vector3(), new Vector3()];
   for (let i = 0; i < position.count; i += 1) {
     look.fromArray(own, i * 3).normalize();
     sum.set(0, 0, 0);
-    const faces = places.get(key(i)) ?? [];
-    for (let f = 0; f < faces.length; f += 4) {
+    for (let k = first[places[i]]; k >= 0; k = next[k]) {
+      const f = k - (k % 3);
       const lean = faces[f] * look.x + faces[f + 1] * look.y + faces[f + 2] * look.z;
+      if (Math.abs(lean) <= ROUND) continue;
       // Two sheets back to back, wound the other way round, are one surface too.
-      if (Math.abs(lean) > ROUND) sum.addScaledVector(face.fromArray(faces, f), Math.sign(lean) * faces[f + 3]);
+      const share = lean < 0 ? -weights[k] : weights[k];
+      sum.x += faces[f] * share;
+      sum.y += faces[f + 1] * share;
+      sum.z += faces[f + 2] * share;
     }
     (sum.lengthSq() ? sum.normalize() : look).toArray(own, i * 3);
   }
   geometry.setAttribute('normal', new BufferAttribute(own, 3));
+}
+
+/** Where among a place's shapes a floor mirrors the hall itself. */
+export function mirroringFloors(walls: Mesh<BufferGeometry, Material | Material[]>[]): { floor: Mesh; box: Box3 }[] {
+  return walls.filter(({ material }) => (material as ShaderMaterial).uniforms.flatFloor?.value).map((floor) => {
+    const box = new Box3().setFromObject(floor);
+    box.min.y = Math.max(box.min.y, -FLAT);
+    box.max.y = Math.min(box.max.y, FLAT);
+    return { floor, box };
+  });
+}
+
+/** Whether any of them can be in the picture. */
+export function floorInSight(floors: { floor: Mesh; box: Box3 }[], { projectionMatrix, matrixWorldInverse }: PerspectiveCamera) {
+  const sight = new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(projectionMatrix, matrixWorldInverse));
+  return floors.some(({ floor, box }) => floor.parent?.visible !== false && sight.intersectsBox(box));
 }
 
 /** The camera under the floor that sees what the floor at height `y` mirrors: the eye's

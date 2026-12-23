@@ -69,6 +69,7 @@ export class Hall {
   private veils: (Mesh | null)[];
   private ray = new Raycaster();
   private resizing: ResizeObserver;
+  private resized = false;
   private dirty = true;
   private before = performance.now();
   private said = '';
@@ -102,11 +103,11 @@ export class Hall {
   ) {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.toneMapping = AgXToneMapping;
-    this.darkroom = new Darkroom(this.renderer);
+    this.darkroom = new Darkroom(this.renderer, (draw) => this.exact.plainly(draw));
     this.scene.add(this.sky);
     const warmed = (root: Object3D) => {
       this.keys.prepare(root);
-      return warm(root, this.scene, this.renderer, this.camera, () => this.closed);
+      return warm(root, this.scene, this.renderer, this.camera, this.darkroom.develops, () => this.closed);
     };
     this.exact = new ExactModels(this.renderer, this.scene, this.shelf, () => this.redraw(), warmed);
     this.bench = new Bench(this.exact, (place, machines) => BareTable.load(this.renderer, place, machines),
@@ -126,7 +127,8 @@ export class Hall {
     this.places = tour.parts.map(() => null);
     this.coming = tour.parts.map(() => null);
     this.veils = tour.parts.map((part) => this.veil(part));
-    this.resizing = new ResizeObserver(() => this.resize());
+    // A new size empties the canvas, so it is given only right before the next picture.
+    this.resizing = new ResizeObserver(() => { this.resized = true; });
     this.resizing.observe(canvas.parentElement!);
     canvas.addEventListener('webglcontextrestored', events.onLost);
     this.resize();
@@ -169,12 +171,12 @@ export class Hall {
       for (const machine of place.machines) machine.holder.visible = this.labels.has(machine.id);
       // The room opens with its machines in it, not with their shadows only.
       if (!this.closed) await this.exact.add(place);
-      await warm(place.group, this.scene, this.renderer, this.camera, () => this.closed);
+      await warm(place.group, this.scene, this.renderer, this.camera, this.darkroom.develops, () => this.closed);
       if (this.closed) { disposeTree(place.group); return; }
       this.scene.add(place.group);
       this.places[index] = place;
       this.exact.surround(place);
-      if (!index) this.darkroom.letSunIn(place);
+      this.darkroom.open(place, !index);
       const veil = this.veils[index];
       if (veil) this.scene.remove(veil);
       if (!index) this.standBoards(place);
@@ -484,6 +486,7 @@ export class Hall {
 
   private resize() {
     const { clientWidth: w, clientHeight: h } = this.canvas.parentElement!;
+    this.resized = false;
     if (!w || !h) return;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setSize(w, h, false);
@@ -515,6 +518,7 @@ export class Hall {
   private frame(now: number) {
     const dt = Math.min(0.1, (now - this.before) / 1000);
     this.before = now;
+    if (this.resized) this.resize();
     const { visitor, ground, places } = this;
     const loaded = (x: number, z: number) => {
       const part = ground.part(x, z);
@@ -586,10 +590,7 @@ export class Hall {
     this.renderer.setAnimationLoop(null);
     this.resizing.disconnect();
     this.canvas.removeEventListener('webglcontextrestored', this.events.onLost);
-    this.printers.dispose();
-    this.exact.dispose();
-    this.outline.dispose();
-    this.darkroom.dispose();
+    for (const helper of [this.printers, this.exact, this.outline, this.darkroom]) helper.dispose();
     disposeTree(this.scene);
     this.shelf.dispose();
     this.renderer.dispose();

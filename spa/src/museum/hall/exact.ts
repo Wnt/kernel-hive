@@ -3,8 +3,8 @@
 // picture of the baked hall taken from where the machine stands, lamps included.
 import {
   Color, CubeCamera, Group, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, MeshStandardMaterial,
-  PlaneGeometry, PMREMGenerator, SphereGeometry, Vector3, WebGLCubeRenderTarget,
-  type Object3D, type Scene, type Texture, type WebGLRenderer, type WebGLRenderTarget,
+  PlaneGeometry, PMREMGenerator, Scene, SphereGeometry, Vector3, WebGLCubeRenderTarget,
+  type Object3D, type Texture, type WebGLRenderer, type WebGLRenderTarget,
 } from 'three';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -25,6 +25,7 @@ const NEAR = 6.5;
 const MOST = LEAN ? 2 : 3; // near versions shown at once, some 30 draws each
 const KEPT = LEAN ? 3 : 8; // near versions held in memory, for a visitor who turns back
 const CATCH_MS = 45; // between two light pictures, each six views of the hall
+const LIGHT_SIZE = 128; // pixels of a side of a light picture
 const LIT = 16; // metres; from further away a neighbour's light will do
 
 interface Exact {
@@ -117,6 +118,9 @@ const unlit = (error: unknown) => {
 export class ExactModels {
   readonly all: Exact[] = [];
   private pmrem: PMREMGenerator;
+  /** Light for a machine before any has been caught: none, but in a picture of the same
+   *  size as all others, for which the machines' shaders are made. */
+  private dark: WebGLRenderTarget;
   private live = new Map<HallMachine, Texture>();
   private closed = false;
   private caught = 0;
@@ -129,6 +133,7 @@ export class ExactModels {
     private warmed: (root: Object3D) => Promise<void>,
   ) {
     this.pmrem = new PMREMGenerator(renderer);
+    this.dark = this.pmrem.fromScene(new Scene(), 0, 0.1, 100, { size: LIGHT_SIZE });
   }
 
   async add(place: Place) {
@@ -204,6 +209,7 @@ export class ExactModels {
     group.traverse((part) => {
       if (!(part instanceof Mesh) || !(part.material instanceof MeshStandardMaterial)) return;
       const { material } = part;
+      let glare = 1;
       if (part.name === 'screen' || part.parent?.name === 'screen') {
         // The glass stays the model's own; only the picture is lit into it.
         const picture = this.live.get(machine) ?? (group === far ? null : sharp) ?? screen;
@@ -214,12 +220,14 @@ export class ExactModels {
           material.emissive.set('#fff');
           material.emissiveMap = picture;
           material.emissiveIntensity = place.spec.screens * gain;
+          // Lamps mirrored in the glass must not hide what one reads there.
+          glare = this.live.has(machine) ? 0.15 : 0.5;
         }
       }
       // Until the light has been caught a neighbour's will do, rather than none.
-      material.envMap = light ?? this.all.find((other) => other.light)?.light ?? null;
+      material.envMap = light ?? this.all.find((other) => other.light)?.light ?? this.dark.texture;
       // The picture of the hall was drawn with its exposure in it.
-      material.envMapIntensity = (material.userData as { sheen?: number }).sheen ?? 1;
+      material.envMapIntensity = glare * ((material.userData as { sheen?: number }).sheen ?? 1);
       for (const map of [material.map, material.normalMap, material.roughnessMap]) if (map) map.anisotropy = 8;
       material.needsUpdate = true;
     });
@@ -288,6 +296,18 @@ export class ExactModels {
       exact.far.visible = !(wanted && near) && !gone;
       if (exact.standIn) exact.standIn.visible = !exact.replaced;
     }
+  }
+
+  /** Draws the far versions only: all one can tell of a machine in the floor. */
+  plainly(draw: () => void) {
+    const near = this.all.filter((exact) => exact.near instanceof Object && exact.near.visible);
+    const swap = (plain: boolean) => near.forEach((exact) => {
+      (exact.near as Object3D).visible = !plain;
+      exact.far.visible = plain;
+    });
+    swap(true);
+    draw();
+    swap(false);
   }
 
   private fetchNear(exact: Exact) {
@@ -362,7 +382,7 @@ export class ExactModels {
     // Without the machine itself.
     const holder = exact.machine.holder.visible;
     exact.machine.holder.visible = false;
-    const target = this.lookRound(exact.place, exact.at, 128);
+    const target = this.lookRound(exact.place, exact.at, LIGHT_SIZE);
     exact.machine.holder.visible = holder;
     exact.lit = this.pmrem.fromCubemap(target.texture);
     exact.light = exact.lit.texture;
@@ -404,6 +424,7 @@ export class ExactModels {
   dispose() {
     this.closed = true;
     this.pmrem.dispose();
+    this.dark.dispose();
     for (const exact of this.all) {
       exact.lit?.dispose();
       exact.sharp?.dispose();

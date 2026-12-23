@@ -1,6 +1,6 @@
-import { BufferAttribute, BufferGeometry, PerspectiveCamera, Vector3 } from 'three';
+import { BoxGeometry, BufferAttribute, BufferGeometry, Mesh, PerspectiveCamera, ShaderMaterial, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { smoothNormals, underFloor } from './shine';
+import { floorInSight, mirroringFloors, smoothNormals, underFloor } from './shine';
 
 describe('what a floor mirrors', () => {
   const eye = new PerspectiveCamera(60, 1.5, 0.05, 250);
@@ -27,6 +27,28 @@ describe('what a floor mirrors', () => {
   it('leaves out what is under the floor', () => {
     expect(seen(new Vector3(0, -0.2, -3)).z).toBeLessThan(-1);
     expect(seen(new Vector3(0, 0.2, -3)).z).toBeGreaterThan(-1);
+  });
+});
+
+describe('a floor that mirrors', () => {
+  const shape = (flatFloor: number) => new Mesh(new BoxGeometry(40, 1, 40), new ShaderMaterial({ uniforms: { flatFloor: { value: flatFloor } } }));
+  const floors = mirroringFloors([shape(0), shape(1)]);
+  const looking = (from: [number, number, number], to: [number, number, number]) => {
+    const eye = new PerspectiveCamera(60, 1.5, 0.05, 250);
+    eye.position.set(...from);
+    eye.lookAt(...to);
+    eye.updateMatrixWorld();
+    return floorInSight(floors, eye);
+  };
+
+  it('is the only one the hall is drawn twice for', () => expect(floors).toHaveLength(1));
+
+  it('counts only while it can be in the picture', () => {
+    expect(looking([0, 1.6, 0], [0, 1.6, -5])).toBe(true);
+    expect(looking([0, 1.6, 0], [0.1, 20, 0])).toBe(false);
+    // In a room behind the hall: back to its door, and further into the room.
+    expect(looking([0, 1.6, -30], [0, 1.6, 0])).toBe(true);
+    expect(looking([0, 1.6, -30], [0, 1.6, -40])).toBe(false);
   });
 });
 

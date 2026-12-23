@@ -10,7 +10,7 @@ import {
 } from 'three';
 import { LEAN } from './lean';
 import type { Place } from './place';
-import { MIRROR, underFloor } from './shine';
+import { floorInSight, MIRROR, mirroringFloors, underFloor } from './shine';
 
 /** Height of what the floor mirrors: above the carpets, which lie on it. */
 const ABOVE = 0.02;
@@ -66,6 +66,8 @@ const SMALLER = `
     vec3 sum = vec3(0.0);
     for (int i = 0; i < 4; i++) {
       vec3 seen = texture2D(from, vUv + texel * vec2(i < 2 ? -1.0 : 1.0, i % 2 == 0 ? -1.0 : 1.0)).rgb;
+      // A single broken pixel would grow over the whole picture.
+      if (!(seen.r + seen.g + seen.b < 1e5)) seen = vec3(0.0);
       // One very bright point would flicker as it passes from pixel to pixel.
       float most = max(seen.r, max(seen.g, seen.b));
       if (only > 0.0) seen *= max(0.0, most - only) / max(most, 1e-4) / (1.0 + 0.15 * most);
@@ -153,12 +155,17 @@ class Picture {
   private size = new Vector2();
   /** 1 while one walks, 0 at a machine, whose screen is to be read. */
   private airy = 1;
+  private floors: ReturnType<typeof mirroringFloors> = [];
 
-  constructor(private renderer: WebGLRenderer) {
+  /** `plainly` draws the hall with only so much in it as a blurred mirror shows. */
+  constructor(private renderer: WebGLRenderer, private plainly: (draw: () => void) => void) {
     this.sheet.frustumCulled = false;
     this.under.matrixAutoUpdate = false;
     this.under.matrixWorldAutoUpdate = false;
   }
+
+  /** Floors that mirror, for which the hall is drawn a second time. */
+  lay(walls: Mesh[]) { this.floors.push(...mirroringFloors(walls)); }
 
   /** Finds out where the sun falls through the dome. Nothing in the hall moves, so once is enough. */
   shine(walls: Mesh[], dome: Vector3) {
@@ -219,7 +226,7 @@ class Picture {
     Object.assign(MIRROR.mirror, { value: null });
     MIRROR.mirrored.value = 0;
     renderer.setRenderTarget(this.floor);
-    renderer.render(scene, under);
+    this.plainly(() => renderer.render(scene, under));
     MIRROR.mirror.value = this.floor.texture;
     MIRROR.mirrored.value = this.airy;
   }
@@ -232,9 +239,14 @@ class Picture {
     this.airy += (goal - this.airy) * Math.min(1, dt * 5);
     if (Math.abs(this.airy - goal) < 0.01) this.airy = goal;
     (MIRROR.screen.value as Vector2).copy(this.size);
-    if (this.airy) this.mirror(scene, camera);
+    // Only the entrance hall has such a floor: elsewhere it is seldom in the picture.
+    const mirrored = this.airy > 0 && floorInSight(this.floors, camera);
+    if (mirrored) this.mirror(scene, camera);
     renderer.setRenderTarget(this.drawn);
+    // Where everything stands was worked out for the mirror just now.
+    scene.matrixWorldAutoUpdate = !mirrored;
     renderer.render(scene, camera);
+    scene.matrixWorldAutoUpdate = true;
     MIRROR.mirrored.value = 0;
     MIRROR.mirror.value = null;
 
@@ -245,7 +257,7 @@ class Picture {
       (uniforms.eye.value as Vector3).setFromMatrixPosition(camera.matrixWorld);
       this.run(this.beams, this.air);
     }
-    this.gather();
+    if (this.airy) this.gather();
     const { uniforms } = this.develop;
     (uniforms.sun.value as Vector3).copy(SUN.color).multiplyScalar(beaming ? LOOK.beams * this.airy : 0);
     uniforms.glowing.value = LOOK.glow * this.airy;
@@ -303,27 +315,43 @@ class Pace {
   }
 }
 
+/** three.js has the question, its types do not. */
+const allReady = ({ info }: WebGLRenderer) => ((info.programs ?? []) as unknown as { isReady(): boolean }[]).every((made) => made.isReady());
+
 const tall = (thing: Object3D) => new Box3().setFromObject(thing).max.y;
 
 /** Draws the hall as well as the computer can, and more plainly on a phone or a slow one. */
 export class Darkroom {
   private picture: Picture | null;
   private pace = new Pace();
+  /** Too slow: the shaders for the plain way are being made. */
+  private leaving = false;
 
-  constructor(private renderer: WebGLRenderer) {
+  constructor(private renderer: WebGLRenderer, plainly: (draw: () => void) => void) {
     const able = renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float');
-    this.picture = LEAN || !able ? null : new Picture(renderer);
+    this.picture = LEAN || !able ? null : new Picture(renderer, plainly);
   }
 
-  /** The entrance hall is the one with clear glass in its roof. */
-  letSunIn({ walls, group }: Pick<Place, 'walls' | 'group'>) {
+  /** Whether things that come now will be drawn on a picture first, which takes other shaders than the page. */
+  get develops() { return this.picture !== null && !this.leaving; }
+
+  /** A place now stands in the hall. The entrance hall is the one with clear glass in its roof. */
+  open({ walls, group }: Pick<Place, 'walls' | 'group'>, sunny: boolean) {
+    this.picture?.lay(walls);
+    if (!sunny) return;
     const shell = new Box3().setFromObject(group.children.reduce((a, b) => (tall(b) > tall(a) ? b : a)));
     this.picture?.shine(walls, shell.max);
   }
 
   /** Says whether the next picture will differ although nothing in the hall moves. */
   draw(scene: Scene, camera: PerspectiveCamera, { part, still, dt, moving }: { part: number; still: boolean; dt: number; moving: boolean }) {
-    if (this.picture && moving && this.pace.tooSlow(dt)) {
+    if (this.develops && moving && this.pace.tooSlow(dt)) {
+      // All shaders at once would stop a slow computer for seconds, so they are made while it goes on.
+      this.leaving = true;
+      this.renderer.setRenderTarget(null);
+      this.renderer.compile(scene, camera);
+    }
+    if (this.leaving && this.picture && allReady(this.renderer)) {
       this.picture.dispose();
       this.picture = null;
     }
