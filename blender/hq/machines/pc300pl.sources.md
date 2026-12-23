@@ -129,6 +129,7 @@ Set-up: machine B (eBay 267801798973), whose rear and CD-ROM drive are those of 
 | Flanges of the drive cage | 9 mm, 13 mm at four ears with dark notches | B/03 | SCALED +-2 mm |
 | Front wall | three fields of vents, openings for the drives | V/runko-edesta, V/runko-ritila-edesta | counts READ, sizes ESTIMATE |
 | Cables | diskette (blue plug at the riser card), IDE to disk and CD-ROM drive, CD sound, supply leads | B/03, A/12 | ways of the IDE cable and sound lead in the drive bay ESTIMATE |
+| Room for the parts to come out | right wall rim flush beside the cage, narrower inward rim beside the supply, support block 7 mm nearer the wall, slots under the screw heads of the disk hangers | none; needed so that cover, cage, disk and board can leave the chassis | ESTIMATE |
 | Inside of the cover | steel plate with white rivets, copper spring fingers, label | V/sisus-ja-kansi, S | plate and fingers simplified; switch table of the label not readable, drawn as dashes |
 | Order of the steps | cover, cage up, disk out, cage back: headings of IBM's booklet; the rest from what holds what | manualslib.com/manual/439735 (headings only) | cage lifted off its bolts and board pulled sideways: INFERENCE |
 

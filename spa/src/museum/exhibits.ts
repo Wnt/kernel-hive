@@ -231,6 +231,7 @@ export const EXHIBITS: Record<string, Exhibit> = {
     short: 'The Soviet Union’s own supercomputer. It was built for almost twenty years.',
     facts: [
       ['Year', '1968'],
+      ['Maker', 'SAM plant, Moscow'],
       ['Designer', 'Sergei Lebedev and his institute in Moscow'],
       ['Word', '48 bits'],
       ['Speed', 'About a million operations a second'],
@@ -283,7 +284,7 @@ export function brochureOf({ id, displayName, year }: EnrichedVM): { doc: Poster
     facts: about.facts,
     doc: {
       title: displayName,
-      subtitle: `${year} · ${about.facts.find(([label]) => label === 'Maker')?.[1] ?? ''}`,
+      subtitle: [year, about.facts.find(([label]) => label === 'Maker')?.[1]].filter(Boolean).join(' · '),
       hero: picture,
       images: [{ src: picture, alt: `The museum’s model of the ${displayName}`, caption: 'The museum’s own model.' }],
       blocks: about.story.map((text) => ({ kind: 'paragraph', runs: [{ kind: 'text', text }] })),

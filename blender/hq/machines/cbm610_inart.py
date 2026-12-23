@@ -18,7 +18,7 @@ PAD, PAD_HI, GOLD = (160, 166, 160), (220, 224, 218), (190, 150, 84)
 COLOURS = {
     **bits.PATCHES, "chip": (40, 39, 41), "chipbody": (40, 39, 41), "teal": (30, 146, 124), "yellow": (222, 168, 44), "sky": (96, 168, 196), "bluedisc": (28, 104, 190), "resistor": (208, 172, 128), "coil": (176, 168, 84), "bead": (50, 50, 54),
     "orange": (204, 130, 44), "navy": (32, 38, 62), "crystalgrey": (156, 154, 156), "cream": (222, 208, 172), "steel": (184, 186, 186), "alu": (196, 198, 198), "grey": (120, 124, 126), "void": (8, 8, 9), "redplug": (128, 34, 30),
-    "orangeplug": (214, 104, 28), "ceramic": (112, 96, 92), "white": (226, 226, 220), "goldpin": (190, 156, 92), "nylon": (222, 220, 208), "core": (62, 58, 56), "coilwrap": (204, 106, 42), "phenol": (150, 58, 32), "phenoledge": (108, 42, 24),
+    "orangeplug": (214, 104, 28), "ceramic": (112, 96, 92), "white": (226, 226, 220), "goldpin": (190, 156, 92), "nylon": (222, 220, 208), "core": (62, 58, 56), "coilwrap": (204, 106, 42), "phenol": (154, 66, 34), "phenoledge": (122, 50, 24),
     "blackplate": (34, 31, 30), "brass": (178, 146, 84), "khaki": (150, 142, 98), "paper": (40, 38, 36), "w_red": (196, 34, 40), "w_yellow": (230, 180, 36), "w_blue": (38, 92, 172), "w_green": (52, 140, 60), "w_black": (26, 26, 28),
     "lightblue": (52, 150, 208), "tin": (170, 172, 168), "plate": (184, 186, 184), "rubber": (24, 24, 25), "tie": (214, 210, 196),
 }  # fmt: skip
@@ -273,7 +273,7 @@ def keyboard_back():
     d, q = art.ImageDraw.Draw(im), random.Random(3)
     for _ in range(3000):
         u, v, c = q.uniform(0, im.width), q.uniform(0, im.height), q.choice((-5, -3, 3, 5))
-        d.line((u, v, u + q.uniform(2, 14), v), fill=(150 + c, 58 + c, 32 + c), width=1)
+        d.line((u, v, u + q.uniform(2, 14), v), fill=(154 + c, 66 + c, 34 + c), width=1)
 
     def P(x, y):
         return (x - x0) * k, (y1 - y) * k
@@ -352,7 +352,9 @@ def earth():
 
 
 def windings():
-    """Transformer in its orange wrapping: resin runs and one red patch."""
+    """Transformer in its amber wrapping: two windings, one above the other, red where they shine through the resin."""
+    from PIL import ImageFilter
+
     im = art.Image.new("RGB", (190, 280), COLOURS["coilwrap"])
     d, q = art.ImageDraw.Draw(im), random.Random(8)
     for _ in range(260):
@@ -363,9 +365,16 @@ def windings():
             q.choice(((208, 111, 45), (201, 102, 41), (206, 108, 43), (198, 99, 40))),
         )
         d.ellipse((x - r, y - r * 0.5, x + r, y + r * 0.5), fill=c)
-    d.polygon([(70, 96), (96, 58), (124, 92), (110, 104), (80, 108)], fill=(200, 54, 34))
-    for x, y in ((62, 176), (146, 190)):
-        d.ellipse((x - 13, y - 13, x + 13, y + 13), fill=(220, 138, 70), outline=(178, 78, 34), width=2)
+    glow = art.Image.new("L", im.size, 0)
+    g = art.ImageDraw.Draw(glow)
+    for y0, y1 in ((16, 134), (146, 264)):
+        g.rounded_rectangle((18, y0, 172, y1), 12, fill=110)
+        g.polygon([(q.uniform(62, 128), q.uniform(y0 + 26, y1 - 26)) for _ in range(9)], fill=230)
+    glow = glow.filter(ImageFilter.GaussianBlur(7))
+    im.paste(art.Image.new("RGB", im.size, (186, 38, 18)), (0, 0), glow)
+    d.rectangle((0, 136, 190, 144), fill=(222, 156, 84))  # the web between the windings
+    for x, y in ((40, 34), (146, 122), (52, 240), (150, 168)):  # drops of resin
+        d.ellipse((x - 9, y - 6, x + 9, y + 6), fill=(232, 160, 92))
     return im
 
 

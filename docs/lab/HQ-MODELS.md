@@ -123,8 +123,10 @@ draws its artwork:
 - A hinge turns the part about a point of its **rest place** (and of its parent's frame), and all moves are added after the turning,
   whatever step or order they were given in. So give `point` where the hinge is when the machine is closed, not where an earlier
   move has carried it, and give moves in the unturned axes. Hinges with the same point and axis add their degrees. With two
-  different hinges on one part each shifts by its own point alone, so the second does not turn about its point: use one point,
-  or put the second hinge on a parent.
+  different hinges on one part each shifts by its own point alone, so the second does not turn about its point. This holds for
+  another axis through the same point too. To turn a part about two axes at once use `turn(step, point, (axis, degrees),
+  (axis, degrees), span=...)`, which makes one hinge of them, or put the second hinge on a parent. The player stays as it is,
+  because finished machines have moves that allow for this.
 - A part moves with its `parent`, on top of its own motions: chips and cans hang on the board.
 - Order: screws or latches, lid, large units, shields, main board, chips last. Lift the unit
   first if screws leave downwards. Nothing may pass through anything else; reassembly is the

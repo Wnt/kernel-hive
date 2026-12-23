@@ -536,6 +536,14 @@
    [
     "Not shown",
     "The 21-inch monitor, keyboard and mouse that were sold with it."
+   ],
+   [
+    "Inside",
+    "Boards, disk boxes and cables placed after photos of the same rack with its card cages open; each board scaled from a photo of its kind to the 367 x 400 mm of the card cage."
+   ],
+   [
+    "Estimates inside",
+    "The bodies of the offline switchers and the bays behind them, the inside and depth of the power boards, the depth of the disk boxes, the mesh of the disk sleds, the backs of the boards, the second I/O board and the video board, and the routes, ends and widths of the cables."
    ]
   ],
   "cams": [
@@ -605,5 +613,85 @@
     ]
    ]
   ]
- }
+ },
+ "open": [
+  {
+   "unit": "onyx",
+   "name": "Computer",
+   "views": {
+    "0": [
+     [
+      1.9,
+      1.55,
+      2.9
+     ],
+     [
+      0,
+      0.76,
+      0
+     ]
+    ],
+    "2": [
+     [
+      0.42,
+      0.82,
+      2.7
+     ],
+     [
+      0,
+      0.74,
+      0.3
+     ]
+    ],
+    "3": [
+     [
+      0.55,
+      1.5,
+      4.7
+     ],
+     [
+      0.22,
+      0.86,
+      0
+     ]
+    ],
+    "6": [
+     [
+      -1.35,
+      1.6,
+      -4.0
+     ],
+     [
+      -0.38,
+      0.85,
+      -0.2
+     ]
+    ],
+    "8": [
+     [
+      -0.55,
+      1.6,
+      -2.3
+     ],
+     [
+      0,
+      0.87,
+      -0.6
+     ]
+    ],
+    "11": [
+     [
+      0.15,
+      1.35,
+      4.5
+     ],
+     [
+      -0.02,
+      0.8,
+      0
+     ]
+    ]
+   }
+  }
+ ]
 }
