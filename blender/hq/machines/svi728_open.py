@@ -461,7 +461,7 @@ def kit(obs, home):
           ao=(768, 768), note="Version 1.4. The four long chips are the processor, video, sound and port chips."),
         P("clamp_left", "Left printer clamp", obs["clamp_left"], [op.hinge(5, at(printer - 17.0, 206.6, 18), up3, -46, (0, 0.14))], M),
         P("clamp_right", "Right printer clamp", obs["clamp_right"], [op.hinge(5, at(printer + 17.0, 206.6, 18), up3, 46, (0, 0.14))], M),
-        P("screws_board", "Board screws", obs["screws_board"], [go(5, (0, 0, 9.5), (0, 0.15))], M, note="Drops of red lacquer lock some of them."),
+        P("screws_board", "Board screws", obs["screws_board"], [go(5, (0, 0, 10.5), (0, 0.15))], M, note="Drops of red lacquer lock some of them."),
         P(B, "Power and video board", obs[B], [go(5, (-2.3, 0, 0), (0.5, 0.54)), go(5, (0, 0, 1.4), (0.54, 0.56)), go(5, (0, -3.2, 0), (0.56, 0.6)), op.hinge(5, at(87, 207, 0), up3, -1.3, (0.6, 0.64)), go(5, (0, -9, 0), (0.64, 0.7)), go(5, (0, 0, 118.1), (0.7, 1)),
                                                       op.hinge(5, at(87, 207, 0), up3, 1.3, (0.85, 1)), go(5, (18, 12.2, 0), (0.85, 1))], ao=(768, 768),
           note="Makes the supply voltages and the colour signal. The tin box turns the picture into an aerial signal for a television."),

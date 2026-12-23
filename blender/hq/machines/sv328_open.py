@@ -426,10 +426,10 @@ def open_kit(a, arts):
     ]
     # its front drops clear of the fingers, then the bridge slides off the expansion connector
     unhook = [
-        op.hinge(7, rear_edge, side, 6, (0, 0.3)),
+        op.hinge(7, rear_edge, side, 7, (0, 0.3)),
         go(7, (0, 17.5, -2.2), (0.3, 0.55)),
         go(7, (0, 0, -63.8), (0.55, 0.85)),
-        op.hinge(7, rear_edge, side, -6, (0.6, 0.85)),
+        op.hinge(7, rear_edge, side, -7, (0.6, 0.85)),
         go(7, (0, -17.5, 0), (0.85, 1)),
     ]
 
@@ -442,7 +442,7 @@ def open_kit(a, arts):
         P("screws_case", "Case screws", obs["screws_case"], [go(1, (0, 0, -52), (0.4, 1))], note="Three in the sloping front, three deep in holes under the rear."),
         P("panel_top", "Upper case", obs["panel_top"], tip, ao=(2048, 1024), note="The square shaft guides a game cartridge down to its connector on the board."),
         P("keyboard", "Keyboard", obs["keyboard"], [*tip, *aside], ao=(2048, 1024), planar=("key",), note="Full-travel keys with a number pad; a clear flat lead joins its board to the main board."),
-        P("screws_keyboard", "Keyboard screws", obs["screws_keyboard"], [*tip, go(4, back, (0, 0.15)), go(4, tuple(q * 1.6 for q in back), (0.15, 0.4)), go(4, tuple(q * -2.0 for q in back), (0.9, 1))], note="They hold the keyboard to the inside of the upper case."),
+        P("screws_keyboard", "Keyboard screws", obs["screws_keyboard"], [*tip, go(4, back, (0, 0.12)), go(4, tuple(q * 3.7 for q in back), (0.1, 0.35)), go(4, tuple(q * -4.1 for q in back), (0.9, 1))], note="They hold the keyboard to the inside of the upper case."),
         P("cover", "Metal cover", obs["cover"], [go(3, (0, 0, 90), (0.1, 0.5)), go(3, (-412, 0, 0), (0.42, 0.86)), go(3, (0, 0, -150), (0.72, 1))], ao=(1024, 512), note="Tinplate over the whole board keeps radio interference in."),
         P("screws_cover", "Cover screws", obs["screws_cover"], [go(3, (0, 0, 30), (0, 0.12)), go(3, (0, 0, 90), (0.1, 0.5)), go(3, (-412, 0, 0), (0.42, 0.86)), go(3, (0, 0, -150), (0.72, 1))], note="They are sealed with red lacquer."),
         P(M, "Main board", obs[M], free, ao=(2048, 1024), note="The white print says 318-01, the number of the smaller sister model; the copper says 328-01."),

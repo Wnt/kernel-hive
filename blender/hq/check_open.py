@@ -124,6 +124,9 @@ def motion(path):
     lines = [x[7:] for x in out.stdout.splitlines() if x.startswith("MOTION ")]
     if out.returncode or lines[-1:] != ["done"]:
         return [f"check_motion.py failed: {(out.stdout + out.stderr)[-600:]}"]
+    for x in out.stdout.splitlines():
+        if x.startswith("GRAZE "):
+            print("  ~", x[6:])
     return lines[:-1]
 
 

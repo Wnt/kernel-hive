@@ -250,7 +250,7 @@ MOVES = {
     # both slide off their power plugs, which stay with the supply: the hard disk to the rear, the others to the front
     "hard_disk": [op.move(3, (0, 7, 0), (0, 0.12)), op.move(3, (0, 0, 130), (0.12, 0.38)), op.move(3, AWAY, (0.65, 0.92)), op.move(3, (0, 0, -181), (0.86, 1))],
     # out from under the shelf, up through its opening, then after the disk
-    "cable_scsi": [op.move(3, (0, 0, 9), (0.34, 0.4)), op.move(3, (-3, -95, 0), (0.39, 0.53)), op.move(3, (0, 0, 165), (0.52, 0.68)), op.move(3, (-316, -606, 0), (0.67, 0.92)), op.move(3, (0, 0, -190), (0.86, 1))],
+    "cable_scsi": [op.move(3, (0, 0, 9), (0.34, 0.4)), op.move(3, (-3, -95, 0), (0.39, 0.53)), op.move(3, (0, 0, 145), (0.52, 0.68)), op.move(3, (-316, -606, 0), (0.67, 0.92)), op.move(3, (0, 0, -170), (0.86, 1))],
     "floppy_drives": [op.move(4, (0, -13, 0), (0, 0.12)), op.move(4, (0, 0, 130), (0.12, 0.38)), op.move(4, (-373, -173, 0), (0.64, 0.9)), op.move(4, (0, 0, -177), (0.84, 1))],
     "cable_floppy": [op.move(4, (0, 0, 9), (0.34, 0.4)), op.move(4, (0, -88, 0), (0.39, 0.53)), op.move(4, (0, 0, 165), (0.52, 0.66)), op.move(4, (-345, -212, 0), (0.64, 0.9)), op.move(4, (0, 0, -190), (0.84, 1))],
     "cable_power": [op.move(5, (0, 0, 60), (0, 0.22)), op.move(5, (138, -62, -50), (0.6, 1))],
