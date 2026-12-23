@@ -116,17 +116,10 @@ fixed builder** is what actually moves it to `10.99.0.2`.
 
 ## Undone
 
-- **HiveBot is not in the contact list** (the Add-Contact segfault above). Next
-  route to try: seed `~/.gnome/GnomeICU`'s `[Contacts] Contacts=10000,HiveBot`
-  with GnomeICU stopped, then launch — the string `Contacts/Contacts=4664755,GnomeICU Author`
-  in the binary is that key's default and shows the format. **This was tried and
-  did NOT take**: GnomeICU was quit cleanly through its ICQ->Exit menu (which is
-  what writes `~/.gnome/GnomeICU` — the file then held the full config), the
-  section was appended, and the relaunched client signed in from the saved
-  config with **no wizard** but an **empty** Online/Offline/Not-In-List. So the
-  contacts are stored somewhere else (or under a per-UIN key); find it by
-  adding a contact through the UI *without* the search step and diffing the
-  file.
+- ~~HiveBot is not in the contact list~~ — done 2026-12-23. 0.90b reads its
+  contacts from `[NewContacts]`, one `UIN=nick` line each (`10000=HiveBot`), in
+  `~/.gnome/GnomeICU`. `[Contacts]` is the older format and is ignored. Quit with
+  ICQ → Exit, append the section, start `gnomeicu` again.
 - **Netscape has never rendered `search.retronet`, and the reason is now known
   and fixable**: `/usr/lib/netscape/477/navigator/navigator-smotif` is a symlink
   to `../../base-4/wrapper`, and `/usr/lib/netscape/base-4/` does not exist

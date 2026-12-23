@@ -64,9 +64,9 @@ while read -r f; do
   rm -rf "$B"/ctl
 done <"$B"/closure.txt
 # GnomeICU's contact list is client-local (a v5 client ignores the server-side
-# SSI roster), so HiveBot is seeded into its gnome_config file. NOTE: seeding
-# [Contacts] alone did NOT take on 0.90b (proven 2026-09-03) — kept here as the
-# documented starting point, not as a working recipe. See STATION-debian22.md.
+# SSI roster): HiveBot goes into ~/.gnome/GnomeICU as "[NewContacts]" /
+# "10000=HiveBot" after the sign-in wizard has written that file. Without it the
+# first message from HiveBot crashes the client. See STATION-debian22.md.
 # --- retronet extras that are NOT on CD1, staged as .debs in
 # /data/assets-staging/debian22/deb/ (check-assets.sh pins their hashes). Same
 # unpack + dpkg-status shape as the CD loop above. FOUR packages in THREE

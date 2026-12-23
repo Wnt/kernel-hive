@@ -294,9 +294,12 @@ in_ct_root '
   TMP="$(mktemp)"
   debugfs -R "dump /etc/WindowServer.ini $TMP" "$IMG" >/dev/null 2>&1
   # Rewrite Width/Height (only [Screen0] carries them; [Workspaces] uses Rows/Columns).
-  sed -e "s/^Width=[0-9]*/Width=1920/" -e "s/^Height=[0-9]*/Height=1080/" "$TMP" >"$TMP.new"
+  # DoubleClickSpeed is the window in ms, press to press. The stock 250 loses one
+  # double click in five from a visitor over the network, and the icon looks dead.
+  sed -e "s/^Width=[0-9]*/Width=1920/" -e "s/^Height=[0-9]*/Height=1080/" \
+    -e "s/^DoubleClickSpeed=[0-9]*/DoubleClickSpeed=500/" "$TMP" >"$TMP.new"
   if cmp -s "$TMP" "$TMP.new"; then
-    echo "WindowServer.ini already at target resolution, skipping"
+    echo "WindowServer.ini already at target values, skipping"
   else
     # Preserve the original owner/mode across the debugfs rm+write (window user = 13).
     uid="$(debugfs -R "stat /etc/WindowServer.ini" "$IMG" 2>/dev/null | grep -oE "User: +[0-9]+" | grep -oE "[0-9]+")"
@@ -308,9 +311,9 @@ sif /etc/WindowServer.ini uid ${uid:-13}
 sif /etc/WindowServer.ini gid ${gid:-13}
 sif /etc/WindowServer.ini mode 0100664
 EOF
-    echo "WindowServer.ini resolution set to 1920x1080 (owner ${uid:-13}:${gid:-13})"
+    echo "WindowServer.ini set to 1920x1080, double click 500 ms (owner ${uid:-13}:${gid:-13})"
   fi
-  debugfs -R "cat /etc/WindowServer.ini" "$IMG" 2>/dev/null | grep -E "^(Width|Height)="
+  debugfs -R "cat /etc/WindowServer.ini" "$IMG" 2>/dev/null | grep -E "^(Width|Height|DoubleClickSpeed)="
   e2fsck -fn "$IMG" >/dev/null 2>&1 && echo "e2fsck: clean" || { echo "FATAL: e2fsck failed after resolution edit" >&2; exit 1; }
 '
 

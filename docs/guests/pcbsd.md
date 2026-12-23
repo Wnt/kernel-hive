@@ -97,6 +97,12 @@ HiveBot online in Kopete's list after the restore, and the X TCP display answers
 `XQueryPointer` = (470,690). Scene: Kopete contact list top-left, Konsole focused
 (keyboard surface), pointer at (470,690). (Phase 2 golden 296 MiB; phase 1, relative
 PS/2, no NIC: 388 MiB.)
+**Recaptured 2026-12-23** (`checkpoint-guard`): Konqueror starts on
+`http://search.retronet/` (it was `www.pcbsd.org`, which the museum web does not
+have); lock, switch user and new session are off through
+`[KDE Action Restrictions][$i]` in `/usr/local/share/config/kdeglobals` (the one in
+the user's home was not enough); `AutoLoginAgain=true` in `kdmrc`, so Log Out comes
+back to the desktop and not to a password.
 Fixture: KDE 3.5.8 desktop, user `visitor` autologged in via KDM
 (`AutoLoginEnable=true` in `/usr/local/share/config/kdm/kdmrc`), **Konsole focused
 with an empty `%` prompt** (keyboard surface, window at 176..846 x 108..608),

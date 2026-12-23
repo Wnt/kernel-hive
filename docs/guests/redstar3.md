@@ -38,7 +38,7 @@ by `streamhost/stations-manifest.sh`:
   stopped during early PCI/kernel initialization;
 - a 16 GiB qcow2 disk on IDE 0 and an empty IDE CD device on IDE 2;
 - `-vga std`, driven by Xorg `vesa` + `Option "ShadowFB" "on"` at 1920x1080
-  (packed-linear framebuffer; see the display note below);
+  (linear framebuffer only with `pci=nocrs`; see the display note below);
 - no audio device (no working guest driver was established);
 - `-usb -device usb-tablet`, with the default PS/2 keyboard;
 - `-nodefaults`, followed by explicit devices only.
@@ -62,8 +62,14 @@ falls through cirrus → **`vesa`** (VBE 3.0, SeaBIOS). The vesa driver aborts
 with *"Banked framebuffer requires ShadowFB"* unless ShadowFB is enabled, so a
 small `/etc/X11/xorg.conf` pins `Driver "vesa"`, `Option "ShadowFB" "on"`, and
 `Modes "1920x1080"` at depth 24 (plus DPMS/blank-time off). ShadowFB renders to
-a RAM shadow and blits to the linear VBE framebuffer — a packed-linear memcpy
-that is tear-free and captured 1:1 by streamhost's scanout path. The earlier
+a RAM shadow and blits to the VBE framebuffer, captured 1:1 by streamhost's
+scanout path.
+
+**The kernel needs `pci=nocrs clocksource=tsc tsc=reliable`** (in
+`/boot/grub/grub.conf`, since 2026-12-23). Without `pci=nocrs` the vesa driver had
+only the banked 64 KiB window: every bank switch and every write left the guest,
+and one click took 20–30 s to show. The two clock options take the clock reads
+out of the emulated timer. The earlier
 build note that "`std` tears the graphical installer into vertical stripes" was
 the *installer's* own video path; the installed KDE desktop under vesa+ShadowFB
 renders the wallpaper, top menubar, dock, and anti-aliased dialogs as complete,

@@ -63,11 +63,15 @@ for Genode; N/A, not OPEN.
 
 ## What a visitor can do
 
-Open the `+` menu and toggle Options (audio, touchpad, system clock, trace
-logger…) to watch nodes appear in the graph; click any node for its
-Inspect/Remove dialog; switch the top-bar views (Files / Components / Log);
-open Settings (fonts, keyboard layout). The **Add** tab needs depot downloads
-and stays empty on the retronet.
+Click a node for its dialog; **Inspect** on `ram fs` adds a component to the
+graph and an Inspect tab with a shell that takes typing. Switch the top-bar
+views (Files / Components / Log) and open Settings (fonts, keyboard layout).
+
+**OPEN: the menu the checkpoint opens on does nothing useful.** All eleven
+Options, the Add tab and the System presets are depot packages. The contained
+network cannot reach `depot.genode.org`, so each tick ends in "Download …
+failed" at the lower left (every option tried, 2026-12-23). The cure is to seed
+those packages into the image, or to bake the scene with the menu closed.
 
 ## Rollback
 

@@ -38,6 +38,17 @@ then steady `geometry 1920x1080 … out 1920x1080`; framebuffer screendump shows
 full-width taskbar and the complete desktop-shortcut column with the desktop
 intact.
 
+## Double click
+
+The stock `[Input] DoubleClickSpeed=250` counts a double click only when the two
+presses are within 250 ms. Two of ten were lost at an ordinary pace (2026-12-23),
+and to a visitor the icon looked dead. Builder step 4d and the live seed set 500:
+twelve of twelve opened. The seed before that edit is
+`/data/gallery-guests/SerenityOS/_disk_image.bak-dblclick250`; roll back as above.
+
+The station has no network by design, so the browser shows its built-in welcome
+page and every outside bookmark ends in "Failed to load".
+
 ## Source contract
 
 `scripts/build-guests/tiles/serenityos.sh` deliberately pins SerenityOS commit
