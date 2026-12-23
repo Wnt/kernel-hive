@@ -117,8 +117,11 @@ The station is on the retronet **web** plane. Full as-built:
 
 ## Golden, input, and rollback
 
-- Reset mode: `loadvm golden` (last recaptured 2026-12-20 with
-  `checkpoint-guard`; restore SSIM 0.999981). Needs the fixed QEMU in
+- Reset mode: `loadvm golden` (last recaptured 2026-12-23 with
+  `checkpoint-guard`: vuefile restarted, `/.elm` and `/Mail` created so Mail
+  opens on its two messages instead of a question). The guard's typed probe does
+  not move this scene; use `CPG_DIRTY_CMD='labctl exec hpuxvue "DISPLAY=:0
+  /usr/vue/bin/hpterm >/dev/null 2>&1 & sleep 12"'`. Needs the fixed QEMU in
   `/opt/qemu-hppa` — see "Every restore was half dead" below. `SH_IDLE_PAUSE_SECS=60`, launcher starts the
   guest `-S` at the checkpoint.
 - Baked into the guest: `/.vue/sessionetc` = `xset m 1 1` (pointer 1:1) and
@@ -506,7 +509,10 @@ a wake lease):
    re-reads its panel on `f.restart` (SharedPrint's `wmrestart`), but first asks
    **"Restart Workspace Manager?"**: click OK at (552,540) (live:
    `station-drive.py hpuxvue -- click 552 540`), wait for the desktop to
-   settle, then `/tmp/refresh.sh mosaic` restarts Mosaic at `640x700+22+0` on
+   settle, run `/tmp/refresh.sh files` (vuewm's restart starts a second
+   `softmsgsrv`; a vuefile left on the first one makes the panel's File
+   Manager, Toolbox and Trash buttons raise only an "Action [Error]" box, as in
+   the 2026-12-20 golden), then `/tmp/refresh.sh mosaic` restarts Mosaic at `640x700+22+0` on
    `http://spacejam.com/` so it reads its new defaults. In that order: a
    window mapped while vuewm asks or restarts lands somewhere else, and a
    position-only `-geometry` collapses Mosaic to its title bar.
