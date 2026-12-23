@@ -75,7 +75,7 @@ available releases lack a sufficiently clear redistributable PD/freeware grant.
 
 ## LIVE STATION STATUS (2026-07-16) — LIVE at udp/54116, four apps + UI CONFIRMED, YM2149 non-silent
 - **streamhost@atarist is active** and serving udp/54116. The daemon attached to
-  the QMP socket, captured the framebuffer (`first frame 1024x768`), registered the
+  the QMP socket, captured the framebuffer (`first frame 640x400`), registered the
   **dbus AudioOutListener (Opus @96k)**, spawned its **ffmpeg/libx264** child, and
   `LISTENING udp/54116`.
 - **Framebuffer CONFIRMED (real screendump, not inference):** the EmuTOS GEM desktop
@@ -106,7 +106,7 @@ export SDL_VIDEODRIVER=x11
 export SDL_VIDEO_CENTERED=1
 exec hatari --tos /opt/bridge/media/etos1024k.img --machine st --monitor mono \
   --harddrive /opt/bridge/media/atarist-apps --gemdos-drive C --protect-hd off \
-  --window --zoom 1.6 --statusbar 0 --drive-led 0 --borders 0 \
+  --window --zoom 1 --statusbar 0 --drive-led 0 --borders 0 \
   --sound 48000 --ym-mixing model --sound-sync off --frameskips 0
 ```
 - **`--window` (NOT `--fullscreen`)** — the SAME trap as VICE's `-VICIIfull`: real
@@ -114,9 +114,9 @@ exec hatari --tos /opt/bridge/media/etos1024k.img --machine st --monitor mono \
   A window on the bare-X root captures correctly.
 - **`--monitor mono`** — ST-high 640x400 mono, the crisp classic black-on-grey GEM
   desktop. (rgb/tv give chunky ST-low/med colour; mono is the iconic ST look.)
-- **`--zoom 1.6`** — 640x400 → **1024x640**, fills the framebuffer WIDTH. The max
-  fully-visible zoom on a 1024x768 root (zoom 1.92 would be 768 tall but 1229 wide →
-  clipped). Leaves ~64 px black bands top/bottom (cosmetic; whole desktop visible).
+- **`--zoom 1` on a 640x400 X screen** (the launcher adds the `st-high` xrandr mode).
+  One host pixel is one ST pixel and there are no black bands. This is what keeps the
+  ST arrow under the visitor's mouse, see "Pointer" under Deviations.
 - **`--sound 48000 --ym-mixing model`** — YM2149 → SDL → ALSA default → AC97. The
   AC97 card (station device set) MUST be present + `/etc/asound.conf` routes default →
   hw:0,0 (already true in the base).
@@ -183,19 +183,25 @@ python3 /root/qmp_hmp.py qmp.sock 'info snapshots'
   **ZFS-compressed `/data`** (the zeroed clusters compress away — `df /data` is
   healthy), and functionally irrelevant. To compact it you'd `qemu-img convert`,
   which would DESTROY the checkpoint — so it is left as-is.
-- **Pointer:** `SH_POINTER=abs` via usb-tablet. GEM is mouse-driven; the abs tablet
-  maps into guest X → SDL → Hatari's emulated ST mouse. Desktop function keys
-  F1-F4 are an additional deterministic launch path and were used for acceptance.
+- **Pointer:** `SH_POINTER=abs` via usb-tablet -> guest X -> SDL -> Hatari's emulated
+  ST mouse. The last hop is RELATIVE: Hatari adds SDL's `xrel/yrel` to the IKBD, and
+  in a window it does not divide them by `--zoom` (`Main_HandleMouseMotion`; only
+  fullscreen sets an SDL logical size). Until 2026-12-23 the kiosk ran `--zoom 1.6` on
+  a 1024x768 screen, so the arrow moved 1.6 times too far, was clamped at the ST's
+  edge, came back by a different amount, and lost all motion made over the black bands:
+  it stood 14-34 % of the picture away from the mouse, or out of sight. With the X screen,
+  the window and the ST screen all 640x400 the gain is 1 and both sides clamp at the
+  same edges, so an offset cannot build up. Measured over five long moves with edge
+  pushes: the arrow's tip within 1 px of the commanded point every time.
+  F1-F4 also launch the four programs.
 - **QEMU user-network after an in-process restore:** `labctl reset atarist`
   (`loadvm golden`) restores the correct app desktop, but the existing QEMU
   process can subsequently accept hostfwd TCP/5816 without completing the guest
   SSH banner. A `systemctl restart streamhost@atarist` starts fresh QEMU slirp,
   loads the same checkpoint, preserves the identical framebuffer, and restores SSH.
   The live station was left in this cold-restart/SSH-healthy state.
-- **Windowed, not true-fullscreen:** the GEM window is 1024x640 centred on a black
-  1024x768 root (real SDL fullscreen renders black in capture). Cosmetic; the desktop
-  is fully visible and captured. A future option is to match the X screen resolution
-  to the Hatari window for edge-to-edge fill.
+- **Windowed, not true-fullscreen:** real SDL fullscreen renders black in capture. The
+  window covers the whole 640x400 X screen, so nothing is lost.
 - **Rollback for the 2026-07-16 app recapture:** pre-change overlay copy
   `/data/vms/streamhost/backups/atarist-apps-20260715T234437Z/overlay.qcow2`,
   SHA-256 `144888cdb7e3cef500e5d6765e8b840036c56f63d0092aa86d8e5f9728c787bf`.

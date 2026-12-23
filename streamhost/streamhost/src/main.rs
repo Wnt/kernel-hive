@@ -14,6 +14,7 @@ mod abr;
 mod artist_ctl;
 mod audio;
 mod auto_reset;
+mod btn_dwell;
 mod capture;
 mod cert;
 mod clock;

@@ -41,8 +41,10 @@ carry (`00c02750` on every bake so far).
 - **Pointer 1:1.** Seven `MOVEA` targets across the screen; the arrow's red pixels
   sat at the same (-2, +2) from every target that leaves them visible.
 - **Mouse.** Double-click opens the Workbench1.3 disk and the Shell; the right
-  button pulls down the Workbench menu. FS-UAE samples the buttons once a frame, so
-  the daemon holds a press for 150 ms.
+  button pulls down the Workbench menu. FS-UAE samples the buttons once a frame, so a
+  press must last: one 10 ms click in three was lost on 2026-12-23 and a 10 ms
+  double-click did nothing. `SH_BTN_MIN_HOLD_MS=150` stretches them, but only from the
+  daemon build that has `btn_dwell.rs`: before it the mamesock sink ignored the setting.
 - **Keys.** `makedir` and `dir` typed into the Shell.
 - **Sound.** The drive's clicks and motor reach the FIFO (peak 21844 of 32767).
 
