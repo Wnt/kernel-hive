@@ -77,7 +77,7 @@ export const RESTORE_BACKOFF_MS = [250, 500, 1000, 2000];
 export const RETRY_REASON_NO_KEYFRAME = 'no keyframe within budget';
 
 /** How fetchSignal words the server's "this copy is no longer yours" (signal_route.py). */
-export const SIGNAL_GONE = 'signal 410';
+const SIGNAL_GONE = 'signal 410';
 export const GONE_MESSAGE = 'this machine went back to the museum';
 
 /** What the visitor is told once the budget is spent. */
