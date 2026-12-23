@@ -24,13 +24,13 @@ A site preparation guide could not be had: bitsavers.org refused the request (HT
 | "digital", "DECSYSTEM 2020" | 125 x 37.8 with square dots; 389 wide, caps 37.7 high; both traced as outlines | C1 | SCALED |
 | Lamps, switches, key lock, legends | 4 lamps, BOOT LOCK RESET POWER, three-position lock without its key | C1, C3, C4; T1 fig. 4-1 has the same names, order and lock positions (its slot is drawn at PROTECT, C1 shows it upright) | SCALED; how far rockers and lock stand out ESTIMATE |
 | Front door | 647 x 1242, 2 x 47 slots 7.5 x 55, 12.7 apart, latch at the right | C1, C2; T1 fig. 1-3 agrees (2 rows, latch) | SCALED |
-| Inside of the front door | two stiffeners, black baffle with foam frame, sprung pins | C2 | SCALED; depths ESTIMATE |
+| Inside of the front door | turns on its pins (x -306, y 14), which clears the end panel at 110 degrees; two stiffeners, black baffle with foam frame, sprung pins | C2 | SCALED; depths ESTIMATE |
 | Rear door | 640 x 1419, 16 rows of 46 slots 12.7 apart, latch, two slim two-part hinge knuckles in the door's grey | C5, C6 | SCALED; slot ends in three flats (C5: round) to save triangles |
 | User information card | 75 x 130 in a clear sleeve 83 x 134, "Important" 94 % of the card's width | C5 | SCALED; words under the glare are filled in: ESTIMATE |
 | Rating labels | the same label on the rear door and on the rack's rear top rail: 120 VOLT, 60 HZ, 1 PH, 2 WIRE +GRD, 10 AMP, MODEL KS10-AA | captions C5; values C6 (rail), the door's are too faint to read. T1 p. 2-10 gives 120 V, 60 Hz, 1 phase too | SCALED; serial left out |
-| Rack frame | yellow zinc-dichromate posts, round holes 5/8-5/8-1/2 in, printed; the front dividing post stands on the middle rail, the rear one goes to the floor | C2, C6, T1 figs 1-4 and 1-7 | positions SCALED, depths ESTIMATE |
+| Rack frame | yellow zinc-dichromate posts and rails with soft pink and green patches (drawn tile, metallic; the patches' places are free), round holes 5/8-5/8-1/2 in, printed; the front dividing post stands on the middle rail, the rear one goes to the floor | C2, C6, T1 figs 1-4 and 1-7 | positions SCALED, depths ESTIMATE |
 | Feet | two black stabilisers, four levelling feet with the thread through the plate and a nut under it, four casters, black base rails, two round plugs | C1, C5 | SCALED; casters' swivel angles free |
-| Transition plate | black, 483 x 70; KLINIK, CTY 25-way; LP TAPE DISK Massbus, labels 6 under the connectors; arm with sloping gusset back to the rear post | K6, C6, M1 fig. 4-4 | SCALED; left arm K6, right arm mirrored: ESTIMATE; depth in the cabinet ESTIMATE |
+| Transition plate | black, 483 x 70; KLINIK, CTY 25-way; LP TAPE DISK Massbus, labels 6 under the connectors; arm with sloping gusset back to the rear post | K6, C6, C2, M1 fig. 4-4 | SCALED; height corrected by 50 to z 1228: C2 and C6, each with its camera fitted, agree; left arm K6, right arm mirrored: ESTIMATE; depth in the cabinet ESTIMATE |
 | 861C power control | 483 x 133, 12 outlets, switch, breaker with OFF, two lamps, three remote sockets; box stands forward of its ears | C6, M1 fig. 5-3 | SCALED; the 30 step and the box depth ESTIMATE |
 | Console cable | grey, grey hood, from CTY over the arm, down the cable space, out under the foot rail, up over the table's rear edge | K5, K6 | plug at CTY SCALED; route ESTIMATE; its terminal end is a stand-in |
 | Colours | door cooler grey than the end panels, orange, charcoal rear | C1, C5 | judged by eye |
@@ -50,7 +50,7 @@ DEC's table is in whole inches and says 27 (686 mm). Four photos say 700:
 Height by the same scale: 1511 in C2, against DEC's 1524; the feet can be screwed up and down.
 
 Left out: frog and collection stickers, embossed asset tapes, seller labels, ground wires, mains lead, card cage, power supply,
-ribbon cables, H317-E terminal panels, cable clamps, UL sticker (insides come later).
+ribbon cables, H317-E terminal panels, cable clamps, UL sticker (only the UL sticker is still missing in the version that opens, see "Inside").
 
 | View | Photo path |
 |---|---|
@@ -62,3 +62,38 @@ ribbon cables, H317-E terminal panels, cable clamps, UL sticker (insides come la
 | ref_otsikko | `ref/muut-lahteet-2026-12-22/ks10/kotelo-edesta-1.jpg` (header) |
 | ref_liittimet | `ref/muut-lahteet-2026-12-22/ks10/liittimet-kaapelipaneeli-corestore-6.jpg` (doors open: `auki`) |
 | ref_virta | `ref/muut-lahteet-2026-12-22/ks10/sisus-takaa-ovet-auki-6.jpg` (doors open: `auki`) |
+
+## Inside
+
+**MUL** module utilization lists in M2 pp. 3-4.
+C2 and C6 were scaled with fitted cameras (`ks10_racks_layout.py`); depths behind the first visible edge are estimates unless noted.
+
+| Item | Modelled | Source | Status |
+|---|---|---|---|
+| Card cage | 401 wide, z 146 to 757, black; 29 slots 12.7 apart, slot 1 at the right | C2, MUL | SCALED; its depth 335 ESTIMATE |
+| Which board is in which slot | 1-8 M8629, 9 M8618, 11 M8623, 12 M8622, 13 M8620, 14 M8621, 16 and 19 M8619, 18 M8616, 21 M9014/M7297/M7296, 22 M7295, 23 M7294, 24-26 M5904, 28-29 M9300 | MUL; C2 shows the same slots filled, slot 8 empty; M9300, M9014, M7296 read in C2 | document + photo; M688 and G727 left out |
+| Board size | hex 398.8 high; 304.8 deep (slots 1-19), 215.9 (21-29) | height C2; DEC's extended and regular hex | height SCALED, depth ESTIMATE |
+| Board fronts | metal stiffener, two bent ejectors, number plates at four heights, first two rows of parts, coloured parts on memory boards | C2, K4 | SCALED; parts simplified |
+| Faces of M8616, M8620, M8629 | plain laminate | no photo | ESTIMATE |
+| M9300 | brown, four small packages, lamp, upright resistors | K4, C2 (oblique) | part places +/- 5; behind the front third ESTIMATE |
+| Hooked rods, keepers, blower with its Torin label, lead with red and white connector | as seen | C2, K4 | SCALED; blower's shape behind its front ESTIMATE |
+| Power distribution board | three terminal strips, two headers | M1 fig. 5-6 | parts from the figure; size and place ESTIMATE |
+| Backplanes | processor 20 slots, RH11 9 slots; wire-wrap, blue wires, green strips, red leads, white bundle | C6 | drawn in kind, not wire by wire; depths ESTIMATE |
+| Backplane cover | black, 395 x 410 | K5 | SCALED |
+| BA11-K drawer | 432 x 262 x 622, front frame 456 with three windows, 24 guides in two colours, rear slots in six groups | C2, C6 | SCALED; length ESTIMATE |
+| Drawer boards | DD11-DK, RH11-C, LP20's place empty | MUL gives the slots, K6 the handles; which end slot 1 is at follows M1 fig. 5-4 | side ESTIMATE; no board is named by slot on the page |
+| Drawer from below | three units, four regulators | M1 fig. 5-4 | arrangement from the figure, sizes ESTIMATE |
+| H7130 power supply | 129 x 224 x 320, hung upside down on a hinge rod, plastic shield | C6, K5, T1 fig. 1-7 "swing mount" | SCALED; depth ESTIMATE; small print is grey lines |
+| H317-E panels | two, 16 plugs each | K3, K5, K6, T1 figs. 1-4, 1-7 | SCALED; depth place ESTIMATE |
+| Flat cables | heap of seven at the cage's left side, creased at different angles; five over the clamp bar; two down the right-hand bay; a blue one and a rolled grey one on the drawer's rear | C2, C6, K4 | place and look of the folds by eye; which cable goes where cannot be followed: ESTIMATE |
+| Console lines, coiled cord, ground wire | as seen | C2, C6 | routes simplified: ESTIMATE |
+| Clamp bar, slides, cable clips, cord guards | as seen | C2, C6 | SCALED; middle slide member ESTIMATE |
+| Order of opening | stabilizers before the drawer; drawer out and on end; power supply swings out | M1 ch. 5 | document; angles and travel ESTIMATE |
+
+| Open view | Compare with |
+|---|---|
+| step 2, front | C2 |
+| step 2, rear | C6 |
+| step 9, rear | C6 |
+
+PENDING: request 250 (component sides of M8616, M8620 and M8629; a BA11-K drawer from above with slot 1 in view).

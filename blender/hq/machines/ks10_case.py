@@ -23,6 +23,7 @@ IN = W / 2 - SIDE  # half the clear width between the end panels
 DOOR = (-323.0, 324.0, 82.0, 1324.0)
 BACK = (-320.5, 319.5, 79.0, 1498.0)
 PITCH = 12.7  # slots stand half an inch apart in both doors
+PIN = (-306.0, 14.0)  # the front door turns on its sprung pins
 KNUCKLE = (325.2, -6.0)  # hinge line of the rear door from its middle and face
 HEAD, CTRL = 47.0, 26.0  # how far the header lies behind the door: left part, control part
 FRONT_ROWS = [(z, z + 55.3, [PITCH * (i - 23) for i in range(47)]) for z in (642.0, 702.0)]
@@ -38,7 +39,7 @@ def materials(a, arts):
         "door": pl.material("ks_door", "#d9dad2", 0.5, normal=0.6, **g),
         "orange": pl.material("ks_orange", "#a34a1e", 0.42, normal=0.6, **g),
         "grey": pl.material("ks_grey", "#66656a", 0.8, normal=0.9, **g),
-        "gold": pl.material("ks_gold", "#b3a467", 0.42, 0.75),
+        "gold": pl.material("ks_gold", "#ffffff", 0.36, 0.85, tex=f"{a}/ks10_chromate.png"),
         "steel": pl.material("ks_steel", "#c3c6c7", 0.36, 0.85),
         "decal": pl.material("ks_decal", "#ffffff", 0.45, tex=f"{a}/ks10_decals.png", blend=True),
         "table": pl.material("ks_table", "#a9a8a3", 0.6, normal=0.4, **g),
@@ -197,7 +198,7 @@ def front_door(m):
     for x0, x1, z0, z1 in ((-190, 230, 760, 780), (-190, 230, 622, 640), (-190, -172, 640, 760), (212, 230, 640, 760)):
         parts.append(sh.box("foam", x0, x1, 10, 30, z0, z1, m["foam"]))
     for z in (1285, 118):  # sprung hinge pins at the left edge
-        parts.append(geo.cylinder("hingepin", 4, z - 30, z + 22, "z", m["steel"], (-306, 14), 10))
+        parts.append(geo.cylinder("hingepin", 4, z - 30, z + 22, "z", m["steel"], PIN, 10))
         parts.append(sh.box("hingeseat", -322, -292, 1.6, 24, z + 6, z + 10, m["door"]))
         parts.append(sh.box("hingeseat", -322, -292, 1.6, 24, z - 14, z - 10, m["door"]))
     return parts
@@ -223,6 +224,20 @@ def back_door(m, arts):
 
 
 # --- frame and feet -----------------------------------------------------------
+
+
+def chromate(parts):
+    """Lay the tile of yellow-chromated zinc (350 x 1400 mm) along every rail, each from another spot."""
+    for i, ob in enumerate(p for p in parts if any(x and x.name.startswith("ks_gold") for x in p.data.materials)):
+        me = ob.data
+        size = [max(v.co[a] for v in me.vertices) - min(v.co[a] for v in me.vertices) for a in range(3)]
+        far = size.index(max(size))
+        a, b = (q for q in range(3) if q != far)
+        lay = pl.layer(me, "art").data
+        for li in me.loops:
+            co = me.vertices[li.vertex_index].co
+            lay[li.index].uv = ((co[a] + co[b]) / 350 + 0.37 * i, co[far] / 1400 + 0.23 * i)
+    return parts
 
 
 def frame(m, arts):
@@ -280,7 +295,7 @@ def frame(m, arts):
     for x0, x1 in ((-243, -158), (193, 243)):
         for y0, y1 in ((38, 44), (718, 724)):
             parts.append(sh.box("crossbar", x0, x1, y0, y1, 72, 90, c))
-    return parts
+    return chromate(parts)
 
 
 def foot(m, x, y, dark):
@@ -319,10 +334,14 @@ def caster(m, x, y, turn):
     return parts
 
 
-def feet(m):
-    parts = []
+def stabilisers(m):
+    """The two black feet in front: they pull forward before the option drawer may come out."""
+    return foot(m, -317, 20, True) + foot(m, 317, 20, True)
+
+
+def feet(m, front=True):
+    parts = stabilisers(m) if front else []
     for s in (-1, 1):
-        parts += foot(m, s * 317, 20, True)
         for y in (52, 712):
             parts += foot(m, s * 277, y, False)
     for x, y, turn in ((-222, 96, 28), (222, 96, -14), (-222, 668, 24), (222, 668, -30)):

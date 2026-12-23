@@ -8,7 +8,7 @@ ESTIMATE: heights of the small parts, the solder side of the RAM pack's board, t
 
 import math
 
-import bits
+from bits import Kit
 import geo
 import openable as op
 import pipeline as pl
@@ -26,29 +26,6 @@ except ImportError:
     bpy = Matrix = Vector = None
 
 ZB, X, Y = lay.ZB, lay.X, lay.Y
-
-
-class Kit(bits.Kit):
-    """The kit with leads whose faces look outwards: the shared `wire` turns them inwards, and the baked shade then makes them black."""
-
-    def wire(self, pts, r=0.35, col="pin", n=4):
-        rings = []
-        for i, p in enumerate(pts):
-            d = Vector(pts[min(i + 1, len(pts) - 1)]) - Vector(pts[max(i - 1, 0)])
-            s = d.cross(Vector((0.31, 0.52, 0.79))).normalized()
-            u = d.cross(s).normalized()
-            rings.append(
-                self._add(
-                    [
-                        Vector(p) + (s * math.cos(math.tau * k / n) + u * math.sin(math.tau * k / n)) * r
-                        for k in range(n)
-                    ]
-                )
-            )
-        for a, b in zip(rings, rings[1:], strict=False):
-            for i in range(n):
-                j = (i + 1) % n
-                self.poly([a + i, a + j, b + j, b + i], col)
 
 
 def open_art(a):

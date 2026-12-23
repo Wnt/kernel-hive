@@ -149,3 +149,6 @@ def build(a, arts):
         "panels": {"panel_top": {"of": "computer", "parts": top, "pivot": (x, y + 292, 70), "move": (0, 0, 160), "order": 1}},
         "bays": {"computer": ((x - 200, y + 64, 6.5), (x + 140, y + 276, 32))},
     }  # fmt: skip
+
+
+from machines.atarist_open import open_art, open_kit  # noqa: E402,F401

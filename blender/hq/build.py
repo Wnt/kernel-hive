@@ -65,6 +65,7 @@ def main():
         if not light:
             light = [kit["glass"], tube[0].copy()]
             light[1].data = tube[0].data.copy()
+            bpy.context.collection.objects.link(light[1])
         geo.one_surface([kit["glass"], *tube, *light])
         for o in light:
             if o is not kit["glass"]:
