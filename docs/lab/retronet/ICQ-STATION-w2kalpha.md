@@ -112,6 +112,10 @@ mount -t ntfs-3g -o rw,offset=16384 <rig>/img/nt.img /mnt
 cp -a payload/ICQ "/mnt/Program Files (x86)/ICQ"
 ```
 
+An ntfs-3g copy creates no 8.3 names. Any registry value that names a file by its short name
+must be rewritten to the long path. Here that was one control, `ICQHTT~1.OCX`, and it cost the
+whole contact window (see [`docs/guests/w2kalpha.md`](../../guests/w2kalpha.md#checkpoint-restore)).
+
 The **registry cannot be landed the same way** — see the first trap below. The
 `.reg` files are staged as ordinary files and imported *by Windows itself*.
 
