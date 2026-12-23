@@ -155,7 +155,7 @@ def strip(m, arts):
     geo.shade(ob, math.radians(24))
     out = [
         ob,
-        geo.box("feed", (17.0, 0.9, 1.3), (nx - 0.6, 0.4, -104.4), m["silver"], 0.3, 1),
+        geo.box("feed", (17.0, 0.9, 1.3), (nx - 0.6, 0.4, -104.4), m["dark"], 0.3, 1),
         geo.box("feed", (1.7, 1.5, 1.7), (nx + 8.6, 0.2, -104.5), m["brass"], 0.4, 2),
     ]
     y = -0.7 - 0.07

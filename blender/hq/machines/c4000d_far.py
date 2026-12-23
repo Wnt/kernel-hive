@@ -28,7 +28,7 @@ def prepare(arts, at):
     bm = geo.bmesh.new()
     bm.from_mesh(ob.data)
     lay = bm.loops.layers.uv["art"]
-    hub = rear.R(149.3, 94)
+    hub = rear.R(*rear.FAN)
     gone = []
     for f in bm.faces:
         c = f.calc_center_median()

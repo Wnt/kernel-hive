@@ -229,8 +229,16 @@ def openings(case, palm, hump, m):
         palm, [cutter(xc - 4.6, xc + 4.6, -101.0, -97.0, -2.6, 2) for xc in (XY(68.5, 0)[0], XY(218.5, 0)[0])], void
     )
     X, Y = XY(186, 123.5)
-    groove = [(Y - 10.5, 0.02), (Y - 3.0, -0.5), (Y + 3.0, -0.5), (Y + 9.0, 0.02), (Y + 9.0, 2), (Y - 10.5, 2)]
-    geo.cut(palm, [geo.prism("c", groove, "x", X - 7.6, X + 7.6, None)])  # the finger's track over the reader
+    track = [
+        geo.yz([(Y - 10.5, 0.02), (Y - 3.0, z), (Y + 3.0, z), (Y + 9.0, 0.02), (Y + 9.0, 2), (Y - 10.5, 2)], X + x)
+        for x, z in ((-9.8, 0.02), (-7.3, -0.6), (7.3, -0.6), (9.8, 0.02))
+    ]
+    dimple = [
+        geo.xy([(X + r * math.cos(math.pi * i / 10), Y + 12 + r * math.sin(math.pi * i / 10)) for i in range(20)], z)
+        for r, z in ((1.3, -0.45), (2.2, -0.25), (2.9, 0.03), (2.9, 1))
+    ]
+    # the finger's track over the reader, its sides sloping, and the round dimple above it
+    geo.cut(palm, [geo.loft("c", track, None), geo.loft("c", dimple, None)])
     geo.cut(palm, [cutter(X - 7.1, X + 7.1, Y - 2.9, Y + 2.9, -1.0, 2)], m["dark"])
     port.holes(case, palm, m)
     geo.cut(hump, port.hump_cuts(), void)
@@ -422,6 +430,8 @@ def hinges(m):
         ob = geo.prism("hinge", p, "x", x0 - HW, x1 - HW, m["metal"], 0.5, 2)
         geo.shade(ob, math.radians(30))
         out.append(ob)
+    # bright plate on the ledge outside the right-hand hinge
+    out.append(geo.box("hingeplate", (9.2, 4.4, 0.6), (138.7, 98.8, -1.9), m["metal"], 0.15, 1))
     return out
 
 
@@ -431,12 +441,20 @@ def deck(m, arts):
     out = []
     ring = [
         geo.xy(geo.rrect(w, h, 0.5, 2, X, Y), z)
-        for w, h, z in ((14.1, 5.7, -1.0), (14.1, 5.7, -0.4), (13.9, 5.5, -0.32), (12.6, 3.6, -0.34), (12.4, 3.4, -0.7))
+        for w, h, z in (
+            (14.1, 5.7, -1.0),
+            (14.1, 5.7, -0.55),
+            (13.9, 5.5, -0.48),
+            (13.5, 5.1, -0.48),
+            (13.4, 5.0, -0.9),
+        )
     ]
-    out.append(geo.loft("finger", ring, m["spring"], False, False))
+    out.append(geo.loft("finger", ring, m["brass"], False, False))
+    for f in (-1, 1):  # gilt contact strips along both long sides
+        out.append(geo.box("finger", (12.6, 0.75, 0.3), (X, Y + f * 1.95, -0.86), m["gold"], 0.1, 1))
     out.append(geo.box("finger", (13.0, 4.6, 0.4), (X, Y, -1.1), m["dark"], 0, 1))
-    out.append(geo.box("finger", (11.2, 2.7, 0.5), (X, Y, -0.95), m["sensor"], 0.1, 1))
-    out.append(geo.prism("finger", [(X - 1.0, Y + 5.3), (X, Y + 3.9), (X + 1.0, Y + 5.3)], "z", -0.6, -0.27, m["dark"]))
+    out.append(geo.box("finger", (11.4, 2.5, 0.3), (X, Y, -0.9), m["sensor"], 0.1, 1))
+    out.append(geo.prism("finger", [(X - 1.0, Y + 5.3), (X, Y + 3.9), (X + 1.0, Y + 5.3)], "z", -0.6, -0.2, m["dark"]))
     X, Y = XY(262.4, 136.4)
     a = math.radians(38)
     out.append(

@@ -21,14 +21,14 @@ SANS, BOLD, NARROW, NBOLD, CJK = (
     "Nimbus Sans:bold",
     "Nimbus Sans Narrow",
     "Nimbus Sans Narrow:bold",
-    "WenQuanYi Zen Hei",
+    "WenQuanYi Zen Hei,Hiragino Sans GB",  # the second name is what a Mac has
 )
 BLACK = (35, 35, 38)
 PRINT = (196, 198, 200)
 GREEN, OFF = (24, 255, 10), (112, 114, 118)
 SWATCH = {"dark": "#141416", "void": "#060607", "trayc": "#1b1c1e", "rubber": "#2c2d30", "socket": "#1a1b1d", "gold": "#b99648", "silver": "#c3c5c8", "copper": "#7d4a2c",
           "blue": "#2f6fa8", "teal": "#2f8fb0", "pink": "#b8665f", "yellow": "#b8952e", "green": "#2b7a3c", "board": "#1f7a4a", "grey": "#77797d", "plug": "#5d5f64", "spring": "#9a9a92",
-          "white": "#d9d8d2", "brass": "#a98a4a", "usbw": "#c9c5b8", "cardc": "#26272a", "cordc": "#1a1a1c", "lens": "#8f9490", "sensor": "#8f6a2c"}  # fmt: skip
+          "white": "#d9d8d2", "brass": "#a98a4a", "usbw": "#c9c5b8", "cardc": "#26272a", "cordc": "#1a1a1c", "lens": "#8f9490", "sensor": "#5c2c12"}  # fmt: skip
 
 
 def bars(s, x0, y0, x1, y1, ink, seed=3):
@@ -225,100 +225,156 @@ def strip(w, h, seed, inset=2.0):
     return s.done()
 
 
+CHARGER = (38.5, 89.5)  # label of the mains adapter
+
+
 def charger():
-    """Label of the 65 W mains adapter, 42.6 x 95 mm, head at the machine's lead; returned lying on its right side."""
+    """Label of the 65 W mains adapter 42T5283, head at the machine's lead; returned lying on its right side.
+
+    Its serial number and date are left out, and so are the Korean lines, whose letters the fonts at hand lack."""
     pale, k = (228, 226, 216), (34, 34, 36)
-    s = mk.Sheet(42.6, 95, 18, (24, 24, 26))
-    s.text(1.3, 4.6, 3.5, "AC Adapter", BOLD, PRINT, wide=1.1)
-    s.text(40.6, 4.3, 2.9, "65W 20V", BOLD, PRINT, "rs")
-    mk.lenovo(s, 1.4, 9.9, 20.4, PRINT, (24, 24, 26))
-    for y in (6.2, 10.4, 14.5, 25.0):
-        s.line([(0.8, y), (41.4, y)], 0.18, PRINT)
-    rows(s, 23.0, 7.6, 1.6, 1.15, ["Registered Trademark", "of Lenovo"])
-    rows(s, 1.4, 12.0, 1.8, 1.3, ["Manufactured for Lenovo", "Product of China"])
+    w, h = CHARGER
+    s = mk.Sheet(w, h, 18, (24, 24, 26))
+
+    def t(x, y, cap, text, spec=BOLD, ink=PRINT, *q, **kw):
+        s.text(x, y, cap / 0.72, text, spec, ink, *q, **kw)
+
+    t(0.6, 4.1, 2.7, "AC Adapter")
+    t(37.7, 4.1, 2.1, "65W 20V", SANS, PRINT, "rs")
+    t(37.7, 6.2, 1.05, "(电源适配器/交換式電源供應器)", CJK, PRINT, "rs")
+    for y in (6.8, 10.9, 15.2, 25.6):
+        s.line([(0.4, y), (38.1, y)], 0.18, PRINT)
+    mk.lenovo(s, 0.8, 10.2, 18.6, PRINT, (24, 24, 26))
+    s.text(19.6, 10.3, 1.6, "®", SANS, PRINT)
+    rows(s, 20.6, 8.4, 1.6, 1.5, ["® Registered Trademark of", "    Lenovo"], spec=NARROW, wide=1.1)
+    t(0.6, 12.9, 1.05, "Manufactured  for  Lenovo", SANS)
+    t(0.6, 14.7, 1.05, "Product  of  China", SANS)
+    t(14.2, 14.7, 1.0, "制造地:中国/製造地:中國", CJK)
+    t(37.6, 14.7, 1.0, "DCWP CM-2", BOLD, PRINT, "rs", wide=0.9)
+    use = ["FOR LENOVO PERSONAL COMPUTER USE ONLY", "SOLO PARA USAR CON COMPUTADORES", "PERSONALES LENOVO", "NUR FÜR LENOVO PERSONAL COMPUTER", "UTILISER SEULEMENT AVEC UN", "ORDINATEUR PERSONNEL LENOVO"]  # fmt: skip
+    rows(s, 0.6, 16.7, 1.4, 1.5, use, spec=NARROW, wide=0.95)
+    t(0.6, 25.1, 1.0, "(适用于Lenovo桌上型电脑/適用於Lenovo桌上型電腦)", CJK)
+    s.text(27.8, 19.8, 3.0, "P", BOLD, PRINT, "ms")
+    s.arc(29.0, 18.6, 1.9, 50, 310, 0.45, PRINT)
+    s.text(31.0, 19.2, 1.7, "T", BOLD, PRINT, "ms")
+    s.arc(35.6, 18.8, 2.5, 40, 320, 0.35, PRINT)
+    for q in (-1.1, 0, 1.1):
+        s.line([(35.6, 20.4), (35.6 + q, 17.6 + abs(q) * 0.5)], 0.45, PRINT)
+    t(30.6, 22.4, 0.85, "MO04", BOLD, PRINT, "rs")
+    t(30.6, 23.8, 0.9, "Efficiency Level:", BOLD, PRINT, "rs", wide=0.85)
+    s.oval(32.4, 23.3, 1.05, ink=pale)
+    t(32.4, 23.9, 1.2, "V", SANS, k, "ms")
+    t(34.2, 23.9, 1.5, "001", "P052:bold")
+    s.rect(28.9, 25.7, 38.3, 81.0, pale)  # bar strip down the right-hand side
+    rows(s, 0.7, 27.7, 0, 1.5, ["P/N(型号/型號): 92P1154"], spec=CJK, wide=0.76)
+    s.rect(16.3, 26.1, 28.2, 28.3, t=0.16, line=PRINT)
+    t(17.0, 27.8, 1.05, "FRU P/N:  42T5283", NARROW)
+    t(0.7, 30.0, 1.05, "INPUT(输入/輸入): 100-240V~1.5A(1,5A) 50/60Hz", CJK, wide=0.76)
+    t(0.7, 31.8, 1.05, "OUTPUT(输出/輸出): 20V       3.25A(3,25A)", CJK, wide=0.76)
+    s.line([(14.7, 31.0), (16.0, 31.0)], 0.16, PRINT)
+    s.line([(14.7, 31.4), (16.0, 31.4)], 0.12, PRINT)
+    s.line([(4.2, 33.4), (5.9, 34.8), (7.5, 33.4), (5.9, 32.0), (4.2, 33.4)], 0.18, PRINT)
+    s.text(5.9, 33.4, 1.2, "PS", BOLD, PRINT, "ms")
+    s.text(5.9, 34.4, 1.2, "E", BOLD, PRINT, "ms")
+    triangle(s, 9.6, 33.4, 2.5, PRINT)
+    s.oval(16.7, 33.6, 1.6, t=0.25, line=PRINT)
+    t(16.7, 34.3, 1.4, "N", BOLD, PRINT, "ms")
+    for x in (20.0, 24.0):
+        s.oval(x, 33.0, 0.7, t=0.16, line=PRINT)
+        s.line([(x - 0.35, 33.0), (x + 0.35, 33.0)], 0.16, PRINT)
+    s.line([(24.0, 32.65), (24.0, 33.35)], 0.16, PRINT)
+    s.arc(22.0, 33.0, 1.0, 45, 315, 0.3, PRINT)
+    s.oval(22.0, 33.0, 0.45, ink=PRINT)
+    s.line([(20.7, 33.0), (21.0, 33.0)], 0.16, PRINT)
+    s.line([(22.2, 33.0), (23.3, 33.0)], 0.16, PRINT)
+    t(22.6, 35.0, 0.95, "Signal")
+    s.oval(26.6, 32.0, 1.6, t=0.35, line=PRINT)
+    s.text(26.6, 32.9, 2.4, "H", BOLD, PRINT, "ms")
+    t(0.7, 36.0, 0.85, "レノボ・ジャパン 株式会社", CJK)
+    s.rect(0.9, 36.6, 6.4, 41.9, pale)  # quarter-round mark
+    s.arc(6.0, 41.6, 3.5, 180, 270, 1.8, (24, 24, 26))
+    for x, c in ((10.0, "S"), (16.6, "RSD")):
+        for dx, dy in ((0, 37.5), (-1.8, 40.4), (1.8, 40.4)):
+            triangle(s, x + dx, dy, 1.7, pale)
+        s.text(x, 40.0, 2.6 if c == "S" else 1.6, c, BOLD, pale, "ms")
+    ul(s, 21.4, 37.6, 1.75, PRINT)
+    t(20.8, 40.7, 0.9, "AR  4T18", SANS)
+    s.oval(26.6, 37.6, 1.8, t=0.3, line=PRINT)
+    s.oval(26.6, 37.6, 1.3, t=0.16, line=PRINT)
+    s.text(26.6, 38.4, 2.2, "S", BOLD, PRINT, "ms")
+    s.oval(1.9, 43.4, 1.0, t=0.2, line=PRINT)
+    s.line([(1.0, 43.4), (2.8, 43.4)], 0.2, PRINT)
+    t(3.4, 44.0, 1.25, "R33030", SANS, wide=0.9)
+    s.oval(11.1, 43.4, 1.6, ink=pale)
+    s.line([(10.3, 43.3), (11.0, 44.2), (12.2, 42.5)], 0.4, k)
+    t(13.4, 44.1, 1.15, "N17908")
+    ce(s, 0.9, 47.3, 5.0, PRINT)
+    ul(s, 11.0, 47.8, 1.3, PRINT)
+    rows(s, 12.8, 47.4, 1.35, 1.4, ["Energy", "Verified"], spec=BOLD, wide=0.85)
+    s.line([(12.5, 46.4), (12.5, 49.0)], 0.12, PRINT)
+    ul(s, 22.0, 44.6, 2.6, PRINT)
+    t(18.0, 46.0, 1.3, "C")
+    t(25.0, 46.0, 1.3, "US")
+    t(25.0, 44.0, 0.75, "E131881", NARROW, wide=0.9)
+    t(22.0, 49.0, 1.25, "LISTED", BOLD, PRINT, "ms")
+    t(21.8, 50.8, 0.95, "ITE POWER SUPPLY", BOLD, PRINT, "ms", wide=0.85)
+    weee(s, 4.0, 53.0, 4.8, PRINT, False)
+    s.rect(1.4, 56.9, 6.2, 57.9, pale)
+    t(3.8, 59.2, 0.85, "EU Only", SANS, PRINT, "ms")
+    s.oval(9.2, 53.2, 3.3, 2.5, t=0.3, line=PRINT)
+    t(9.2, 54.2, 1.9, "CCC", BOLD, PRINT, "ms", wide=0.9)
+    s.rect(6.9, 56.7, 9.9, 58.8, t=0.2, line=PRINT)
+    t(8.4, 58.4, 1.3, "NOM", BOLD, PRINT, "ms", wide=0.75)
+    s.rect(10.6, 56.7, 12.4, 58.3, t=0.2, line=PRINT)
+    s.rect(13.4, 51.6, 28.4, 58.9, t=0.22, line=PRINT)
+    s.line([(14.4, 52.4), (14.4, 57.6)], 0.6, PRINT)
+    s.line([(17.2, 52.4), (14.7, 54.9), (17.2, 57.6)], 0.6, PRINT)
     rows(
         s,
+        18.0,
+        54.0,
         1.4,
-        16.4,
-        1.62,
-        1.35,
-        [
-            "MODEL: LENOVO 65W",
-            "INPUT: 100-240V ~ 1.7A 50-60Hz",
-            "OUTPUT: 20V == 3.25A",
-            "FOR USE WITH I.T.E. ONLY",
-            "This device complies with",
-            "part 15 of the FCC Rules.",
-        ],
+        1.25,
+        ["AC/DC ADAPTER", "KTC  HU10104-5119", "DELTA ELECTRONICS", "(JIANGSU) LTD."],
         spec=NARROW,
-        wide=1.1,
+        wide=0.88,
     )
-    s.oval(34.6, 17.2, 2.9, 2.0, t=0.4, line=PRINT)
-    s.text(34.6, 18.0, 2.2, "PC", BOLD, PRINT, "ms")
-    s.oval(40.0, 22.4, 1.25, ink=pale)
-    s.text(1.4, 27.4, 1.55, "輸入: 100-240V 1.7A  中國製造", CJK, PRINT)
-    s.text(1.4, 29.6, 1.55, "输出: 20V 3.25A  中国制造", CJK, PRINT)
-    s.poly([(7.4, 30.6), (9.4, 32.3), (7.4, 34.0), (5.4, 32.3)], (120, 121, 123))
-    triangle(s, 11.4, 32.4, 2.8, PRINT)
-    s.oval(18.7, 32.4, 2.0, t=0.4, line=PRINT)
-    fc(s, 22.6, 32.3, 2.2, PRINT)
-    s.rect(1.0, 35.8, 7.4, 41.2, pale)  # quarter-round mark
-    s.arc(6.8, 41.0, 3.7, 180, 270, 1.7, (24, 24, 26))
-    for x in (11.6, 19.0):
-        s.poly([(x - 3.6, 41.2), (x, 35.6), (x + 3.6, 41.2)], pale)
-        s.poly([(x - 1.7, 38.6), (x + 1.7, 38.6), (x, 41.0)], (24, 24, 26))
-    s.text(11.6, 40.3, 1.5, "D", BOLD, pale, "ms")
-    s.text(19.0, 40.3, 1.5, "S", BOLD, pale, "ms")
-    s.oval(24.2, 36.8, 2.1, t=0.5, line=PRINT)
-    s.oval(30.0, 36.8, 1.8, t=0.4, line=PRINT)
-    s.oval(2.9, 43.6, 2.0, t=0.5, line=PRINT)
-    s.oval(7.6, 43.6, 2.0, ink=pale)
-    s.arc(7.9, 43.6, 1.0, 60, 300, 0.45, (24, 24, 26))
-    s.text(10.8, 45.0, 3.2, "N193", "P052", PRINT)
-    ul(s, 24.0, 44.8, 3.3, PRINT)
-    s.text(24.0, 49.6, 1.7, "LISTED", BOLD, PRINT, "ms")
-    s.text(28.2, 46.4, 1.5, "US", BOLD, PRINT)
-    s.rect(1.0, 46.2, 4.8, 49.4, (170, 171, 170))
-    s.oval(12.6, 50.6, 4.0, 2.7, t=0.45, line=PRINT)
-    s.text(12.6, 51.7, 2.9, "CCC", BOLD, PRINT, "ms")
-    weee(s, 4.0, 52.6, 5.6, PRINT, False)
-    s.rect(1.0, 57.2, 6.4, 58.8, pale)
-    ce(s, 8.0, 56.8, 5.4, PRINT)
-    s.rect(17.4, 51.8, 31.0, 59.6, (46, 46, 49), r=0.5)
-    rows(s, 22.0, 54.0, 1.7, 1.3, ["LEVEL IV", "EFFICIENCY"], spec=NARROW)
-    s.line([(1.8, 63.4), (5.0, 60.8)], 0.7, PRINT)
-    s.line([(1.8, 65.0), (5.0, 62.4)], 0.7, PRINT)
-    s.rect(5.8, 60.0, 17.2, 64.8, pale)
-    s.text(11.5, 62.7, 2.4, "SAFETY", "P052", k, "ms")
-    triangle(s, 21.4, 62.4, 3.4, (120, 121, 123))
-    s.text(27.4, 64.6, 5.2, "GS", BOLD, pale, "ms", wide=1.1)
-    s.text(27.8, 67.6, 1.9, "VDE", BOLD, PRINT, "ms")
-    small = [
-        "CAUTION: FOR INDOOR USE ONLY.",
-        "RISK OF ELECTRIC SHOCK.",
-        "DO NOT OPEN THE CASE.",
-        "ATTENTION: POUR USAGE",
-        "INTERIEUR SEULEMENT.",
-    ]
-    rows(s, 1.0, 67.4, 1.9, 1.35, small, spec=NARROW, wide=1.1)
-    s.rect(8.4, 77.8, 20.8, 82.0, pale)  # date strip, left blank on purpose
-    s.text(1.0, 80.6, 1.5, "DATE:", NARROW, PRINT)
-    s.oval(26.0, 78.4, 3.4, t=0.9, line=pale)
-    s.oval(26.0, 78.4, 1.7, ink=(130, 131, 132))
-    s.rect(31.4, 24.6, 41.4, 84, pale)  # bar strip down the right-hand side
-    tape = mk.Sheet(54, 6, 18, pale)
-    bars(tape, 0.5, 0, 53.5, 6, (24, 24, 26), 9)
+    s.rect(0.9, 59.8, 4.9, 63.8, t=0.2, line=PRINT)
+    s.line([(4.2, 60.4), (2.2, 61.2), (3.6, 62.2), (1.6, 63.3)], 0.5, PRINT)
+    s.rect(5.2, 59.8, 16.0, 63.8, pale)
+    s.text(5.8, 62.0, 2.45, "SAFETY", "P052:bold", k)
+    s.text(5.8, 63.4, 1.5, "M A R K", "P052:bold", k)
+    s.rect(16.8, 59.6, 28.4, 64.4, (52, 52, 55), r=0.5)
+    s.oval(19.2, 62.0, 2.0, t=0.2, line=PRINT)
+    triangle(s, 19.2, 61.6, 1.5, PRINT)
+    s.text(19.2, 63.3, 1.1, "TÜV", BOLD, PRINT, "ms")
+    s.text(25.0, 63.5, 4.4, "GS", BOLD, pale, "ms", wide=1.05)
+    t(0.9, 65.9, 0.95, "0 5 2 5 6 9 - 1 1", SANS)
+    t(23.0, 67.2, 1.55, "V85")
+    t(0.9, 67.5, 0.9, "制造商:台达电子工业股份有限公司", CJK)
+    care = ["PRECAUCION PARA USO CON EQUIPOS DE", "TECNOLOGIA DE LA INFORMACION", "Apparatet må kun tilkoples jordet stikkontakt.", "Laite on liitettävä suojamaadoituskoskettimilla", "varustettuun pistorasiaan."]  # fmt: skip
+    rows(s, 0.9, 69.2, 1.42, 1.35, care, spec=NARROW, wide=1.05)
+    t(0.9, 79.0, 1.2, "制造日期:", CJK)
+    s.rect(8.0, 76.6, 19.2, 80.4, pale)  # date strip, left blank on purpose
+    s.oval(24.2, 77.4, 2.7, t=0.6, line=pale)
+    t(24.2, 78.4, 1.9, "10", BOLD, pale, "ms")
+    tape = mk.Sheet(50, 5.4, 18, pale)
+    bars(tape, 0.3, 0, 49.7, 5.4, (24, 24, 26), 9)
     tape = tape.im.rotate(-90, expand=True)  # drawn lying, stood up along the side
-    s.im.paste(tape, (round(32.2 * s.k), round(29 * s.k)))
-    s.poly([(0.4, 83.2), (41.4, 83.2), (41.4, 91.8), (39.4, 94.0), (0.4, 94.0)], pale)
-    s.line([(2.0, 91.4), (5.6, 85.6), (9.2, 91.4), (2.0, 91.4)], 0.45, k)
-    s.line([(6.0, 87.2), (5.0, 89.0), (6.1, 88.8), (5.3, 90.6)], 0.45, k)
-    for x in (17.6, 28.2):
-        s.oval(x, 88.6, 3.3, t=0.45, line=k)
-    for q in (-1, 1):
-        s.line([(17.6 - 2.1, 88.6 - q * 2.1), (17.6 + 2.1, 88.6 + q * 2.1)], 0.5, k)
-        s.line([(28.2 + q * 1.4, 86.9), (28.2 + q * 1.4, 90.3)], 0.5, k)
-    s.line([(26.8, 88.6), (29.6, 88.6)], 0.5, k)
+    s.im.paste(tape, (round(29.6 * s.k), round(30.6 * s.k)))
+    rev = mk.Sheet(8, 2.2, 18, pale)
+    rev.text(0.3, 1.8, 2.0, "REV:M", BOLD, k)
+    s.im.paste(rev.im.rotate(90, expand=True), (round(35.6 * s.k), round(27.4 * s.k)))
+    s.poly([(0.4, 80.9), (38.3, 80.9), (38.3, 86.2), (35.4, 89.1), (0.4, 89.1)], pale)
+    s.poly([(38.5, 85.6), (38.5, 89.5), (34.6, 89.5)], (24, 24, 26))
+    s.line([(3.2, 87.4), (6.4, 82.0), (9.6, 87.4), (3.2, 87.4)], 0.35, k)
+    s.line([(6.7, 83.6), (5.8, 85.2), (6.9, 85.0), (6.1, 86.8)], 0.35, k)
+    for x in (16.0, 25.0):
+        s.oval(x, 85.0, 2.9, t=0.35, line=k)
+    s.line([(14.1, 86.9), (17.9, 83.1)], 0.5, k)
+    s.line([(14.1, 83.1), (17.9, 86.9)], 0.4, k)
+    s.line([(16.0, 85.0), (17.4, 83.6)], 1.0, k)
+    s.text(25.0, 86.7, 4.7, "H", BOLD, k, "ms")
     return s.done().rotate(-90, expand=True)
 
 

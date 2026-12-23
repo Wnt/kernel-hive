@@ -13,11 +13,11 @@ from machines.ibm5160_open_art import mix, pack
 
 COLOURS = {
     "chip": (44, 45, 48), "socket": (28, 28, 30), "pin": (184, 186, 182), "solder": (205, 207, 204), "gold": (204, 168, 92), "captan": (150, 104, 70), "resistor": (46, 47, 50),
-    "pcbg": (34, 96, 62), "mag": (80, 81, 74), "magdark": (56, 57, 56), "black": (30, 30, 32), "blackp": (38, 38, 41), "foam": (52, 53, 52), "steel": (138, 140, 143), "alu": (164, 167, 169),
-    "copper": (172, 92, 54), "pipe": (150, 96, 64), "pipegrey": (128, 122, 112), "orange": (196, 108, 34), "cream": (222, 214, 190), "white": (232, 232, 228), "yellow": (214, 178, 40), "cellyellow": (222, 206, 40),
+    "pcbg": (46, 92, 66), "mag": (138, 134, 126), "magdark": (56, 57, 56), "black": (30, 30, 32), "blackp": (38, 38, 41), "foam": (52, 53, 52), "steel": (138, 140, 143), "alu": (164, 167, 169),
+    "copper": (172, 92, 54), "pipe": (150, 96, 64), "pipegrey": (128, 122, 112), "orange": (196, 108, 34), "cream": (222, 214, 190), "white": (232, 232, 228), "yellow": (214, 178, 40), "cellyellow": (218, 188, 26),
     "tant": (46, 48, 54), "tantyellow": (216, 160, 50), "coil": (120, 116, 110), "crystal": (112, 96, 84), "shunt": (206, 206, 196), "fetgrey": (112, 118, 130), "capgrey": (166, 170, 172), "die": (58, 50, 50),
     "cpugreen": (24, 74, 58), "gmch": (18, 48, 42), "ram": (28, 110, 60), "ichgreen": (24, 74, 40), "wred": (170, 44, 38), "wblack": (26, 26, 28), "wgrey": (150, 152, 154), "wblue": (60, 110, 170), "wwhite": (214, 214, 208),
-    "blue2": (52, 72, 130), "rotor": (24, 24, 26), "fin": (156, 86, 52), "lcdgrey": (120, 124, 126), "tape": (196, 168, 66), "cardgreen": (28, 100, 62), "teal": (47, 143, 176), "pink": (184, 102, 95),
+    "blue2": (52, 72, 130), "rotor": (20, 20, 22), "fin": (156, 86, 52), "lcdgrey": (120, 124, 126), "tape": (196, 168, 66), "cardgreen": (28, 100, 62), "teal": (47, 143, 176), "pink": (184, 102, 95),
 }  # fmt: skip
 BARE = {"steel": (0.36, 0.8), "alu": (0.42, 0.75), "copper": (0.34, 0.75), "pipe": (0.36, 0.7), "pipegrey": (0.36, 0.75), "gold": (0.34, 0.7), "pin": (0.36, 0.7), "solder": (0.34, 0.7), "fin": (0.4, 0.7), "die": (0.14, 0.2),
         "keyback": (0.42, 0.72), "palm": (0.4, 0.6), "lcdback": (0.42, 0.7), "sheet": (0.4, 0.75)}  # fmt: skip
@@ -219,8 +219,8 @@ def floor(k=5):
 
     for _ in range(260):  # the uneven grey of the casting
         x, y, r = rng.uniform(x0, x1), rng.uniform(y0, y1), rng.uniform(6, 24)
-        d.ellipse((*px(x - r, y + r), *px(x + r, y - r)), fill=mix(MAG, (104, 104, 95) if rng.random() < 0.5 else (68, 69, 62), 0.1))  # fmt: skip
-    dark, light = (54, 55, 50), (108, 108, 100)
+        d.ellipse((*px(x - r, y + r), *px(x + r, y - r)), fill=mix(MAG, (162, 158, 149) if rng.random() < 0.5 else (112, 109, 101), 0.04))  # fmt: skip
+    dark, light = (104, 101, 94), (164, 160, 151)
     for i in range(1, 6):
         x = 47 + 16.5 * i
         d.line((*px(x, 58), *px(x, -14)), fill=dark, width=3)
@@ -337,7 +337,7 @@ def fan(k=8):
 
 
 def fanlabel(k=10):
-    im = Image.new("RGB", (17 * k, 17 * k), (232, 232, 228))
+    im = Image.new("RGB", (17 * k, 17 * k), (196, 198, 199))
     d = ImageDraw.Draw(im)
     d.ellipse((0.4 * k, 0.4 * k, 16.6 * k, 16.6 * k), outline=(120, 120, 120), width=2)
     put(im, 8.5 * k, 5 * k, "BRUSHLESS", 1.7 * k, (50, 50, 54))
@@ -430,13 +430,33 @@ def lcdback(k=4):
     return im
 
 
-def flex(k=8):
-    """Orange lead with a fine copper mesh, as the display lead of the photos."""
+def flex(k=8, whole=True):
+    """Display lead: gilt mesh along one half, plain white along the other, orange film with print at the board's end."""
     im = Image.new("RGB", (30 * k, 17 * k), (168, 92, 32))
     d = ImageDraw.Draw(im)
     for i in range(-20, 60):
         d.line((i * k * 0.9, 0, (i * 0.9 + 17) * k, 17 * k), fill=(194, 126, 62), width=2)
         d.line((i * k * 0.9, 17 * k, (i * 0.9 + 17) * k, 0), fill=(194, 126, 62), width=2)
+    if not whole:
+        return im
+    im.paste((206, 178, 120), (0, 0, 30 * k, 17 * k))
+    for i in range(-20, 34):
+        d.line((i * k * 0.9, 0, (i * 0.9 + 9) * k, 9 * k), fill=(104, 76, 44), width=3)
+        d.line((i * k * 0.9, 9 * k, (i * 0.9 + 9) * k, 0), fill=(104, 76, 44), width=3)
+    d.rectangle((0, 9 * k, 30 * k, 17 * k), fill=(222, 218, 208))
+    d.rectangle((0, 0, 7.4 * k, 17 * k), fill=(168, 84, 28))
+    for i in range(4):
+        d.line(((1.4 + i * 1.3) * k, 3 * k, (1.4 + i * 1.3) * k, (12 - i * 1.6) * k), fill=(226, 206, 180), width=3)
+    return im
+
+
+def cardtag(k=8):
+    """Barcode label of the memory-card reader; the bars mean nothing."""
+    im, rng = Image.new("RGB", (24 * k, 27), (226, 226, 222)), random.Random(8)
+    d, x = ImageDraw.Draw(im), 10
+    while x < 24 * k - 10:
+        d.rectangle((x, 10, x + rng.choice((0, 1, 2)), 24), fill=(40, 40, 42))
+        x += rng.choice((3, 4, 5))
     return im
 
 
@@ -464,8 +484,8 @@ def artwork(a):
         "cpu": package(35, COLOURS["cpugreen"], 11, ((0.6, ("INTEL (M) (C) '06", "CORE 2 DUO")), (30.4, ("P8400", "2.26 / 3M / 1066")))), "gmch": package(34, COLOURS["gmch"], 13, ()),
         "ic:qfp": chip(12, 12, []), "ic:bios": tag(7, 9, [(3.5, 3.4, "LMC", 2.6)], 12).rotate(90, expand=True), "ic:so": chip(5, 4, [], 12), "ic:qfn": chip(5, 5, [], 12),
         "ic:kbc": chip(13, 13, []), "kbctag": tag(8, 8, [(4, 2.6, "LMC", 2.6), (4, 5.6, "KBC", 2.6)], 12),
-        "module_a": module(True), "module_b": module(False), "ramlabel": ramlabel(), "wlan": wlan(), "disk": disk_label(), "diskboard": disk_board(), "lcdback": lcdback(), "flex": flex(), "ribbon": flex(3).resize((60, 30)),
-        "celltag": tag(17, 9, [(8.5, 2.8, "CR2032  3V", 2.4), (8.5, 6.2, "92P1210", 2.2)], 10, None, (240, 238, 220)), "speaker": tag(18, 7, [(9, 2.2, "SPEAKER", 2.2), (9, 5, "8 ohm 1 W", 1.8)], 9), "socktag": tag(40, 4.6, [], 8, "sock"),
+        "module_a": module(True), "module_b": module(False), "ramlabel": ramlabel(), "wlan": wlan(), "disk": disk_label(), "diskboard": disk_board(), "lcdback": lcdback(), "flex": flex(), "ribbon": flex(3, False).resize((60, 30)),
+        "celltag": tag(17, 9, [(8.5, 2.8, "CR2032  3V", 2.4), (8.5, 6.2, "92P1210", 2.2)], 10, None, (240, 238, 220)), "cardtag": cardtag(), "socktag": tag(40, 4.6, [], 8, "sock"),
         "iocard": green_card(60, 68, "io"), "modem": tag(38, 26, [(19, 5, "MODEM DAUGHTER CARD", 2.6), (17, 10, "V.92  56K", 2.6)], 7, "mdc"), "inverter": green_card(98, 9.4, "inv"), "bt": green_card(38, 11, "bt"),
         "flextag": tag(24, 5, [(12, 2.5, "FRU 44C9991", 2.6)], 8), "anttag": tag(34, 5, [(17, 2.5, "WLAN / WWAN ANTENNA", 2.2)], 8),
     }  # fmt: skip

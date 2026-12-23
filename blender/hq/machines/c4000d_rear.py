@@ -13,6 +13,7 @@ POCKET = 12.0  # depth of the recess that holds the shield and the slot covers
 IO = (53.25, 104.0)  # middle of the I/O opening
 BOARD = 35.0  # rx of the motherboard's surface
 STACK = 7.6
+FAN = (147.5, 81.5)  # middle of the rear fan: its screws sit at the upper ends of their slots
 
 # ports of the Maximus VI Formula: kind, height above the board, mm down from the opening's top, caption
 RING = [
@@ -133,8 +134,8 @@ def wall(m, arts):
         cuts += [box_cut(rx - 2.4, 24.5, rx + 2.4, 57, 2.3, y0, y1), box_cut(rx - 2.4, 130, rx + 2.4, 161, 2.3, y0, y1)]
     cuts += [
         box_cut(178.9, 174.5, 183.1, 192, 2, y0, y1),
-        box_cut(167, 229, 181, 331, 0.6, y0, y1),
-        box_cut(188, 229, 202, 331, 0.6, y0, y1),
+        box_cut(167, 232, 181, 326, 0.6, y0, y1),
+        box_cut(188, 232, 202, 326, 0.6, y0, y1),
     ]
     cuts += [box_cut(rx - 3.9, dz - 2.2, rx + 3.9, dz + 2.2, 2.15, y0, y1, 4) for rx, dz in PSU_SLOTS]
     cuts.append(box_cut(154.1, 425.1, 159.1, 430.1, 2.45, y0, y1, 4))
@@ -196,8 +197,7 @@ def wall(m, arts):
     out.append(
         geo.decal("label", 84, 9.2, (*_p(124, 173, B + 0.06),), (-1, 0, 0), (0, 0, 1), m["dec2"], arts["label"][0])
     )
-    fx, fz = R(149.3, 94)
-    out += case.fan(m, arts, fx, fz, B - 28.5, B - 3.5, 1, "fanlbl")
+    out += case.fan(m, arts, *R(*FAN), B - 28.5, B - 3.5, 1, "fanlbl")
     for rx0, dz0, rx1, dz1, y in (
         (86, 8, 213, 186, B - 29.2),
         (174, 170, 188, 200, B - 27),

@@ -210,7 +210,7 @@ def open_kit(a, arts):
             if base == "pfloor":
                 open_slots(ob)
             objs[part].append(ob)
-    x, z = rear.R(149.3, 94)
+    x, z = rear.R(*rear.FAN)
     for n, obs in {
         "chassis": [*units.shield(s, m), *units.far_wall(m), *units.guide(s, m)],
         "screw_card": rear.slot_screw(m, s.arts, 2),
@@ -226,7 +226,7 @@ def open_kit(a, arts):
         "cable_atx": units.cable_atx(s, m),
         "cable_cpu": units.cable_cpu(s, m),
         "fan_front": fan_extras(s, m, 0, 232, S + 29.8, 1, [(52, S + 30, 286), (56, S + 32, 292), (58, S + 36, 282), (57, S + 36, 250), (54, S + 36, 262), (55, S + 38, 290), (52, S + 38, 268), (52, S + 37, 236)]),
-        "fan_rear": fan_extras(s, m, x, z, B - 28.2, -1, [(16, B - 29, 424), (24, B - 36, 434), (44, B - 44, 440), (60, B - 48, 438), (68, B - 48.5, 430)]),
+        "fan_rear": fan_extras(s, m, x, z, B - 4.9, 1, [(16, B - 29, 424), (24, B - 36, 434), (44, B - 44, 440), (60, B - 48, 438), (68, B - 48.5, 430)]),
         "mainboard": mb.mainboard(s, m),
         "psu": units.supply(s, m),
         "drive_cage": units.cage(m),

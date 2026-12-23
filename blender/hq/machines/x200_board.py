@@ -429,7 +429,8 @@ def heatsink(w):
     # fins between two sheets
     for i in range(41):
         k.at(-140.2, 39.5 + 1.1 * i).box(6.0, 0.3, 8.0, "fin", z=-15.5)
-    k.at(-140.2, 61.5).box(6.4, 46.0, 0.35, "copper", z=-7.6, floor=True)
+    k.at(-140.2, 61.5).box(6.4, 46.0, 0.35, "blackp", z=-7.6, floor=True)  # black film with a small label
+    k.box(4.6, 11.0, 0.04, "white", y=11.0, z=-7.25)
     k.box(6.4, 46.0, 0.35, "pipegrey", z=-15.8, floor=True)
     ob = k.make("bits_heatsink", w.m)
     sheet = w.slab("bits_sheet", fan_outline(0.1), -15.75, -15.3, "copper", None, None, [hole(*FAN, 23.0, 36)])
@@ -468,13 +469,13 @@ def fan(w):
             [((u0 + u1) / 2 + x / 50 * (u1 - u0), (v0 + v1) / 2 + y / 50 * (v1 - v0)) for x, y in q],
         )
         k.tube([(10.2, 0.05), (10.2, 1.5), (9.6, 1.9)], "rotor", "z", 26)
-        q = ring(0, 0, 8.6, n)
+        q = ring(0, 0, 6.8, n)
         u0, v0, u1, v1 = w.rects["fanlabel"][0]
         if place:
             i = k._add([(x, y, 1.95) for x, y in q])
             k.poly(
                 list(range(i, i + n)),
-                [((u0 + u1) / 2 + x / 17.6 * (u1 - u0), (v0 + v1) / 2 + y / 17.6 * (v1 - v0)) for x, y in q],
+                [((u0 + u1) / 2 + x / 13.9 * (u1 - u0), (v0 + v1) / 2 + y / 13.9 * (v1 - v0)) for x, y in q],
             )
     k.at()
     for i, col in enumerate(("wred", "wblack", "yellow")):  # lead to the board

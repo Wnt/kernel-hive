@@ -6,7 +6,7 @@ import math
 import art
 from machines.dl380g9_art import canvas, done, hp_mark, write
 
-SERIF, SERIFB, CJK = "Liberation Serif:bold", "Liberation Serif:bold", "WenQuanYi Zen Hei"
+SERIF, SERIFB, CJK = "Liberation Serif:bold", "Liberation Serif:bold", "WenQuanYi Zen Hei,Hiragino Sans GB"
 
 
 # --- the badge ------------------------------------------------------------------------------------------------
