@@ -5,7 +5,7 @@ import sun_mark
 from machines import ultra80_art as ua
 from machines import ultra80_desk as desk
 
-GREY = (74, 86, 112)
+GREY = (62, 60, 70)
 ENGRAVED = (92, 104, 110)
 SWATCH = {**ua.SWATCH, "blank": "#55524b"}
 
@@ -14,7 +14,7 @@ def badge(k=28):
     """SunBlade in yellow, 1000 in white, on the bezel's grey. 49 x 10.2 mm."""
     s = 2
     q = k * s
-    im, d = ua.canvas(49, 10.2, q, bg=(120, 134, 140, 255))
+    im, d = ua.canvas(49, 10.2, q, bg=(110, 109, 103, 255))
 
     def word(st, x, y, mm, spec, col, squeeze):
         """`mm`: cap height."""
@@ -26,9 +26,9 @@ def badge(k=28):
         pic = pic.resize((round(squeeze * q), pic.height), art.Image.LANCZOS)
         im.paste(col, (round(x * q), round(y * q) - pic.height), pic)
 
-    word("SunBlade", 1.4, 7.7, 5.4, "Lato:black", (246, 196, 62), 30.4)
+    word("SunBlade", 1.4, 7.7, 5.4, "Lato:black", (240, 176, 56), 30.4)
     word("1000", 33.8, 7.7, 4.0, "Lato:black", (240, 243, 246), 13.2)
-    d.rectangle((0, 0, 49 * q - 1, 10.2 * q - 1), outline=(104, 116, 122, 255), width=round(0.25 * q))
+    d.rectangle((0, 0, 49 * q - 1, 10.2 * q - 1), outline=(92, 91, 86, 255), width=round(0.25 * q))
     return im.resize((49 * k, round(10.2 * k)), art.Image.LANCZOS)
 
 
@@ -184,7 +184,7 @@ def artwork(a):
     put("usb2", dual_usb())
     put("fw", firewire())
     put("fc", fibre())
-    decals = {"sun": sun_mark.brand(360, GREY), "side": sun_mark.brand(300, (138, 150, 156)), "driven": ua.driven(ink=(236, 240, 250)), "rating": ua.rating()}
+    decals = {"sun": sun_mark.brand(360, GREY), "side": ua.pressed(), "driven": ua.driven(ink=(236, 240, 250)), "rating": ua.rating()}
     decals |= {"disc": disc(), "dvd": dvd(), "eject": small("eject"), "cardin": small("card"), "fr_usb": frame("usb"), "fr_fw": frame("fw"), "i_fc": loop_sign()}
     more, flat, keys = desk.artwork(a, usb=True)
     decals |= more
