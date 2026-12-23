@@ -112,7 +112,9 @@ describe('the keys on a model', () => {
     const { model, node } = phone();
     const beds = new KeyBeds(() => {});
     beds.prepare(model);
+    expect(beds.ready).toBe(false);
     expect(beds.use(model)!.corners()).toHaveLength(32);
+    expect(beds.ready).toBe(true);
     beds.press(new Map([['a', 1]]));
     beds.update(1);
     expect(beds.use(new Group())).toBeNull();

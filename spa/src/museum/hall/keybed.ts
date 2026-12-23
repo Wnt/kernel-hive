@@ -247,6 +247,9 @@ export class KeyBeds {
     this.redraw();
   }
 
+  /** Whether the machine in use has keys to press. */
+  get ready() { return this.bed !== null; }
+
   at(ray: Ray, slack: number) { return this.bed?.at(ray, slack) ?? null; }
 
   touches(ray: Ray) { return this.bed?.touches(ray) ?? false; }
