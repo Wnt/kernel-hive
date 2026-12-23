@@ -275,7 +275,7 @@ def open_kit(a, arts):
         P("card", "Foil card", under, [up(6, (0, 0, 36), (0.5, 0.64)), up(6, (0, -212, 0), (0.62, 0.86)), up(6, (0, 0, -30), (0.86, 1))], note="Foil-faced card that wraps round the board and keeps radio noise in."),
         P("card_flap", "Foil card flap", flap, [op.hinge(5, fold, (1, 0, 0), 178), op.hinge(6, fold, (1, 0, 0), -178, (0.82, 1))], "card", note="The half of the card that lies over the chips."),
         P("mainboard", "Main board", [inside.board(), *inside.small_parts(), *inside.power_parts(), inside.sockets()],
-          [op.hinge(6, tongue, (1, 0, 0), -10, (0, 0.2)), up(6, (0, -8, 0), (0.17, 0.3)), up(6, (0, 0, 104), (0.28, 0.7)), op.hinge(6, tongue, (1, 0, 0), 10, (0.5, 0.75))],
+          [op.hinge(6, tongue, (1, 0, 0), -10, (0, 0.2)), up(6, (0, -8, 0), (0.1, 0.25)), up(6, (0, 0, 104), (0.28, 0.7)), op.hinge(6, tongue, (1, 0, 0), 10, (0.5, 0.75))],
           ao=(2048, 1024), note="ASSY 324003, revision D, from 1981: the PAL board for the 9 volt AC supply."),
         P("screws_board", "Board screws", [made(k, "boardscrews")], [up(6, (0, 0, 30), (0, 0.08)), up(6, (0, 0, 14), (0.08, 0.3))], "mainboard", note="Seven screws hold the board, two more the side panel."),
         P("sink_lower", "Front heat sink", inside.lower_sink(), [up(7, (0, 0, 132), (0, 0.8))], "mainboard", note="Bolted to the bridge rectifier, which turns the 9 volts AC into DC."),
