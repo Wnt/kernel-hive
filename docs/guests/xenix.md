@@ -57,8 +57,8 @@ root filesystem dirty: `Proceed with cleaning (y/n)?` — answer `y`, let fsck
 finish. Then RETURN at `(or give root password for system maintenance):` (no
 password) reaches `Entering System Maintenance Mode`, RETURN again at `TERM =
 (ansi)` reaches `#`. A clean cold boot after that (post `sync;
-/etc/haltsys`) skips fsck entirely and reaches `#` in about 25 s — that is
-the state the golden captures.
+/etc/haltsys`) skips fsck entirely and reaches `#` in about 25 s — the
+golden goes on from there to multi-user (see Checkpoint).
 
 Kernel banner:
 
@@ -104,18 +104,22 @@ path.
 
 ## Checkpoint
 
-Baked 2026-09-13. Golden `savevm golden` taken at the System Maintenance
-Mode root shell reached by the boot path above, on the device set in this
-doc — device set + checkpoint + binary are one combination (AGENTS.md rule
+Recaptured 2026-12-23 with `checkpoint-guard recapture xenix`, multi-user: from
+the maintenance `#` reached by the boot path above, Ctrl-D, Enter at the time
+prompt, then log in as `root` (no password) on tty01 to tty04 (Alt+F1 to
+Alt+F4), clear each screen, and go back to tty01. The older golden stood in
+System Maintenance Mode, where `who` is empty and Alt+F2 opens nothing. It is
+on the device set in this doc — device set + checkpoint + binary are one combination (AGENTS.md rule
 6). resetMode: `loadvm`.
 
-Fixture: a logged-in root `#` shell in System Maintenance Mode, keyboard-
-reactive caret, no screensaver/DPMS/monitor-blank.
+Fixture: a logged-in root `#` shell on tty01, keyboard-reactive caret, no screensaver/DPMS/monitor-blank.
 
-Restore proof (framebuffer): `loadvm golden -S` + `cont` returns to the same
+The kernel file is `/xenix`; there is no `/unix`.
+
+Restore proof (framebuffer, 2026-09-13 golden): `loadvm golden -S` + `cont` returns to the same
 `#` (`bake/r1-restored.png`); `uname -a; who am i; ls /usr` typed after the
 restore echoed correctly (`machine=i80386`, `serial#=560966`, the `/usr`
 listing) — this doubles as the keyboard proof (`bake/r2-typed.png`).
 
-Unproven: Multiscreen (Alt-F2 second session) was not raced on the
-framebuffer this wave; pointer is N/A (text console, no mouse device).
+Multiscreen is proven on the framebuffer (2026-12-23): Alt+F2 to Alt+F4 each
+show their own root shell and Alt+F1 returns. Pointer is N/A (text console, no mouse device).

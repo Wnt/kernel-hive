@@ -289,12 +289,12 @@ box_sync_load_pairs() {
   box_sync_add_pair amiga-coldboot-watch scripts/coldboot/amiga-coldboot-watch.sh /usr/local/bin/amiga-coldboot-watch.sh exact repo
   box_sync_add_pair streamhost-unit streamhost/deploy/streamhost@.service /etc/systemd/system/streamhost@.service exact repo daemon-reload
   box_sync_add_pair amiga-coldboot-unit streamhost/deploy/amiga-coldboot-watch.service /etc/systemd/system/amiga-coldboot-watch.service exact repo daemon-reload
-  # openvms is the one station whose ExecStartPre boots a second VM (its Debian
-  # Xorg bridge) before the guest, so it needs a longer start backstop than the
-  # shared template gives every other station. Per-instance drop-in rather than
-  # a template edit; the reasoning is in the .conf itself.
-  box_sync_add_pair openvms-start-timeout streamhost/deploy/streamhost@openvms.service.d/start-timeout.conf /etc/systemd/system/streamhost@openvms.service.d/start-timeout.conf exact repo daemon-reload
-  box_sync_add_pair mvs38-start-timeout streamhost/deploy/streamhost@mvs38.service.d/start-timeout.conf /etc/systemd/system/streamhost@mvs38.service.d/start-timeout.conf exact repo daemon-reload
+  # These boot a second VM (openvms) or a whole mainframe or VAX before the
+  # unit counts as started, past the default 90 s: reasons in each .conf.
+  local slow
+  for slow in openvms mvs38 multics vax43bsd; do
+    box_sync_add_pair "$slow-start-timeout" "streamhost/deploy/streamhost@$slow.service.d/start-timeout.conf" "/etc/systemd/system/streamhost@$slow.service.d/start-timeout.conf" exact repo daemon-reload
+  done
   box_sync_add_pair sailfish-seriald-unit streamhost/deploy/seriald-sailfishos.service /etc/systemd/system/seriald-sailfishos.service exact repo daemon-reload
   box_sync_add_pair sailfish-seriald streamhost/stations/sailfishos/seriald.py "$BOX_ROOT/stations/sailfishos/seriald.py" exact repo
   # Per-station network-link helper pairs live in their own file — this one hit

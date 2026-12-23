@@ -221,7 +221,7 @@
     "snapshot": "golden",
     "mouse": "SKIP",
     "keyboard": "PASS",
-    "fixture": "SCO Xenix 386 2.3.4 text console at a logged-in root shell on Multiscreen tty01; no pointer surface."
+    "fixture": "SCO Xenix 386 2.3.4 multi-user text console, root logged in on Multiscreen tty01 to tty04 (Alt+F1 to Alt+F4), tty01 shown; no pointer surface."
   },
   "migrationExceptions": [],
   "notes": [
@@ -237,7 +237,7 @@
       "who",
       "ls /usr"
     ],
-    "runCommand": "ls -l /unix",
+    "runCommand": "ls -l /xenix",
     "perCharMs": 80
   }
 }
