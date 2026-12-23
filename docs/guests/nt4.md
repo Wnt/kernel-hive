@@ -223,3 +223,23 @@ either: lprmon did not enumerate it after a spooler restart.
 Port name(s): 10.99.0.50:LP, Data format: RAW"). The recapture was restore-proven
 byte-identical, and a `labctl reset nt4` afterwards shows the printer in the
 Printers folder.
+
+## What a visitor clicks (2026-12-23, LIVE)
+
+Repaired in the golden by
+[`nt-visitor/install-nt4.sh`](../../scripts/build-guests/tiles/nt-visitor/install-nt4.sh)
+(run on labhost over the exec channel, right after `labctl reset nt4`):
+
+- "Free AOL & Unlimited Internet" (desktop, Favorites, Start menu; from the ICQ
+  installer) opened a page the retronet does not have. It now opens
+  `http://free.aol.com/`.
+- Internet Explorer 5's home page was a local file from an older version and its
+  search page a dead address: now `home.microsoft.com` and `search.retronet`. Its
+  window opened under the ICQ window, which stays on top, so its close button could
+  not be reached: it now opens 700 pixels wide, clear of ICQ.
+
+The Administrator profile has no Internet Explorer icon or menu item. A visitor gets
+to the browser by the AOL icon, or by an address in Start, Run.
+
+Recaptured with the mask above, `CPG_SETTLE=8` and
+`CPG_DIRTY_CMD='labctl exec nt4 "start notepad"'`.
