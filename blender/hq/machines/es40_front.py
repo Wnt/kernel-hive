@@ -2,7 +2,7 @@
 
 The whole front is one surface: columns run up it, rows across it, and every scoop, seam and window is
 a pair of rows. Each moulding is a range of cells of that surface, with its own thickness and rims.
-Shape and places were read off the one photo of the pedestal after solving its camera (es40.sources.md).
+Shape and places were read off the photo of the closed pedestal after solving its camera (es40.sources.md).
 Local frame: x 0 middle, y 0 the joint between doors and cabinet, z 0 the floor.
 """
 
