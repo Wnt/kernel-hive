@@ -27,6 +27,7 @@ describe('the few words on a card', () => {
 
   it('stop at the dash when the sentence is long', () => {
     expect(inShort(`A desktop in 64 KB — ${long}`)).toBe('A desktop in 64 KB.');
+    expect(inShort(`A phone running its own firmware: ${long}`)).toBe('A phone running its own firmware.');
   });
 
   it('are left out when they are too long or cut in the middle', () => {
