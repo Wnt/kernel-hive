@@ -148,3 +148,6 @@ def build(a, arts):
         },
         "bays": {"system": ((ux - 212, uy + SEAM + 10, 4), (ux + 212, uy + B - 92, 70))},
     }
+
+
+from machines.dl380g9_open import open_art, open_kit  # noqa: E402, F401

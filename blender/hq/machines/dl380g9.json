@@ -455,9 +455,45 @@
    ],
    30
   ],
-  "pohja": [[0.75, -0.75, 0.75], [0.296, 0.0, 0.0], 40],
-  "badge": [[0.545, 0.02, 0.52], [0.5276, 0.0171, 0.31], 11],
-  "r_ko": [[0.2024, 0.0607, -0.5], [0.2024, 0.0527, -0.376], 24],
+  "pohja": [
+   [
+    0.75,
+    -0.75,
+    0.75
+   ],
+   [
+    0.296,
+    0.0,
+    0.0
+   ],
+   40
+  ],
+  "badge": [
+   [
+    0.545,
+    0.02,
+    0.52
+   ],
+   [
+    0.5276,
+    0.0171,
+    0.31
+   ],
+   11
+  ],
+  "r_ko": [
+   [
+    0.2024,
+    0.0607,
+    -0.5
+   ],
+   [
+    0.2024,
+    0.0527,
+    -0.376
+   ],
+   24
+  ],
   "nappis": [
    [
     -0.292,
@@ -731,7 +767,59 @@
    [
     "Keyboard and mouse",
     "HP KU-0316 scaled from its 19 mm key pitch; the mouse's size is an estimate from its proportions."
+   ],
+   [
+    "Inside",
+    "Set up like another DL380 Gen9 filmed open: two Xeon E5 processors, two memory modules, a P440ar disk controller. Places on the system board are measured from a photo of a bare board, 729842, scaled by its rear sockets. The order of taking apart follows HP's maintenance guide."
+   ],
+   [
+    "Estimates inside",
+    "How far parts stand up from the board, the walls of the air baffle, the underside of the coolers, the DVD drive's body, the solder sides, the smallest parts and tracks, the labels on disks and memory, and the hidden runs of the cables."
    ]
   ]
- }
+ },
+ "open": [
+  {
+   "unit": "dl380g9",
+   "name": "Computer",
+   "views": {
+    "0": [
+     [
+      0.42,
+      0.95,
+      1.7
+     ],
+     [
+      -0.02,
+      0.13,
+      0.0
+     ]
+    ],
+    "3": [
+     [
+      0.34,
+      1.38,
+      1.22
+     ],
+     [
+      0.3,
+      0.16,
+      -0.28
+     ]
+    ],
+    "10": [
+     [
+      0.86,
+      1.4,
+      1.42
+     ],
+     [
+      0.35,
+      0.18,
+      -0.13
+     ]
+    ]
+   }
+  }
+ ]
 }
