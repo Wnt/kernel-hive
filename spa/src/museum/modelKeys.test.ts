@@ -86,6 +86,17 @@ describe('pressing the keys on a model', () => {
     expect(sent).toEqual([]);
   });
 
+  it('a Mac does not leave a key down that came up under Command', () => {
+    vi.stubGlobal('navigator', { platform: 'MacIntel' });
+    const { made, shown } = seat([]);
+    made.typed('MetaLeft', true);
+    made.typed('KeyQ', true);
+    expect(shown()).toEqual({ q: 1 });
+    made.typed('MetaLeft', false);
+    expect(shown()).toEqual({});
+    vi.unstubAllGlobals();
+  });
+
   it('is only for machines that are all keys, and tells that this one has no pointer', () => {
     expect(seat([]).made.pointer).toBe(false);
     expect(modelKeys('hpm477', {} as never, () => null)).toBeNull();

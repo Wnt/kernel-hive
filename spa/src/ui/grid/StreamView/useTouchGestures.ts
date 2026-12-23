@@ -156,8 +156,8 @@ export function useTouchGestures({
 
   if (!controllerRef.current) {
     const rec = recognizerRef.current;
-    // Expand recognizer intents onto the shared control handle. Route button-0
-    // through pressedButtonsRef so the component's existing teardown / blur /
+    // Expand recognizer intents onto the shared control handle. Route every
+    // button through pressedButtonsRef so the component's existing teardown / blur /
     // visibility flush (releaseHeldButtons) can never leave a drag stuck down.
     const apply = (intents: GestureIntent[]) => {
       const h = controlRef.current;
@@ -166,10 +166,8 @@ export function useTouchGestures({
         for (const op of intentToOps(it)) {
           if (op.kind === 'move') { h.sendMouseMove(op.x, op.y); continue; }
           if (op.down) hapticTap(); // a click landed — same pulse as a key
-          if (op.button === 0) {
-            if (op.down) pressedButtonsRef.current.add(0);
-            else pressedButtonsRef.current.delete(0);
-          }
+          if (op.down) pressedButtonsRef.current.add(op.button);
+          else pressedButtonsRef.current.delete(op.button);
           // reposition:false = a pure button record (the tight double-click
           // burst). Omitting the coords skips the abs move that precedes a
           // positioned button, which is what stops the daemon's warpd

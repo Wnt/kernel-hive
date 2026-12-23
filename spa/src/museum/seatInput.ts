@@ -257,7 +257,13 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
     forward(event, true);
   }, { capture: true, signal });
   window.addEventListener('keyup', (event) => {
-    if (ask().paused) return;
+    if (ask().paused) {
+      // The page has this key now, but the machine may still hold it from before.
+      if (event.key !== 'Escape') ask().control?.sendKeyEvent(event, false);
+      else if (escape) letEscapeGo();
+      ask().keys?.typed(event.code, false);
+      return;
+    }
     if (event.key === 'Escape') {
       event.stopImmediatePropagation();
       ask().keys?.typed(event.code, false);
