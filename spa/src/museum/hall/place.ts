@@ -407,7 +407,7 @@ export async function buildPlace(part: TourPart, shelf: TextureShelf): Promise<P
       color: { value: new Color(material.color) }, emit: { value: material.emit },
       ...(finish && { ...shining, ...finishUniforms(finish) }),
     }, alpha));
-    if (mesh.kind === 'small' && OVERHEAD.test(mesh.material)) {
+    if (OVERHEAD.test(mesh.material) && (mesh.kind === 'small' || mesh.material === 'copper')) {
       Object.assign(built.material, { clipping: true, clipIntersection: true, clippingPlanes: Object.values(PAST_LAMPS) });
     }
     if (alpha === 1) walls.push(built);
