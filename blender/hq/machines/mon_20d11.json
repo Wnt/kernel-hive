@@ -1,0 +1,30 @@
+{
+ "name": "Silicon Graphics 20-inch monitor (GDM-20D11)",
+ "part": true,
+ "screen": "spa/public/posters/irix/desktop.webp",
+ "views": {
+  "yleis": [[-0.75, 0.75, 1.25], [0, 0.24, -0.03], 28, 1400, 1200],
+  "edesta": [[0, 0.25, 2.2], [0, 0.24, 0], 17, 1200, 1200],
+  "kylki": [[2.3, 0.25, -0.05], [0, 0.24, -0.05], 17, 1200, 1200],
+  "takaa": [[0.7, 0.7, -1.3], [0, 0.24, -0.03], 28, 1400, 1200],
+  "liittimet": [[0.05, 0.24, -0.95], [0.0, 0.215, -0.29], 24, 1500, 1000],
+  "nimi": [[0.1, 0.25, 0.75], [0, 0.085, 0.19], 18, 1500, 800],
+  "ref_front": [[-0.18, 0.62, 1.05], [0.0, 0.25, 0.19], 32, 1200, 989],
+  "ref_rear": [[-0.14, 0.42, -0.85], [0.02, 0.28, -0.3], 28, 1300, 1163]
+ },
+ "page": {
+  "maker_year": "Silicon Graphics / Sony, 1995",
+  "intro": "The granite 20-inch colour monitor that Silicon Graphics sold with its workstations, a Sony GDM-20D11 with a Trinitron tube. The Octane's Owner's Guide draws this monitor beside the computer.",
+  "dims": [
+   ["Monitor", "470 x 470 x 500 mm with its foot (from SGI's figures for its 20-inch monitor)"],
+   ["Picture", "388 x 291 mm on a tube curved sideways only (estimated from photos)"],
+   ["Left out", "The mains cord and the serial number label"]
+  ],
+  "cams": [
+   ["Overview", [-0.75, 0.75, 1.25], [0, 0.24, -0.03], 28],
+   ["Front", [0, 0.25, 2.2], [0, 0.24, 0], 17],
+   ["Rear", [0.7, 0.7, -1.3], [0, 0.24, -0.03], 28],
+   ["Connectors", [0.05, 0.24, -0.95], [0.0, 0.215, -0.29], 24]
+  ]
+ }
+}
