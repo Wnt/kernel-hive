@@ -205,7 +205,7 @@ def open_kit(a, arts):
         P("screws_left", "Hood screws, left", side["left"], [move(2, (-70, 0, 0))]),
         P("screws_right", "Hood screws, right", side["right"], [move(2, (70, 0, 0))]),
         P("screws_top", "Hood screws, top", side["top"], [go(2, 0, 0, 80, (0, 1)), go(3, 0, 0, 260, (0, 0.6)), move(3, (0, 190, 330), (0.6, 1))]),
-        P("mainboard", "Main board", new["board"] + ports, [go(4, 0, -13, 0, (0.4, 0.5)), go(4, 0, 0, 170, (0.5, 0.75)), move(4, (0, 0, 130), (0.75, 1)), TURN], None, (1024, 1024), note="It lies on top, under the hood, with its parts facing up."),
+        P("mainboard", "Main board", new["board"] + ports, [go(4, 0, -13, 0, (0.4, 0.56)), go(4, 0, 0, 170, (0.56, 0.75)), move(4, (0, 0, 130), (0.75, 1)), TURN], None, (1024, 1024), note="It lies on top, under the hood, with its parts facing up."),
         P("cable_ribbon", "Drive cable", new["ribbon"], [go(4, 3.2, 0, 0, (0.08, 0.14)), go(4, 0, 28, 0, (0.14, 0.24)), go(4, 0, 0, 200, (0.24, 0.45)), move(4, (250, 24, 150), (0.45, 1))], note="One 34-way ribbon serves both drives."),
         P("connector_power", "Power plug of the main board", new["lead"], [go(4, 7, 0, 0, (0, 0.06)), go(4, -1, -20, -30, (0.08, 0.2))], "psu", note="Six wires bring 5 and 12 volts from the supply."),
         P("connector_lamp", "Plug of the power lamp", new["lamp"], [go(4, 3.2, 0, 0, (0, 0.06)), go(4, 0, 0, 22, (0.06, 0.16)), go(4, -20, -70, -20, (0.16, 0.36))], "panel_front"),
