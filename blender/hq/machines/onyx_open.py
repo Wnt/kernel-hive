@@ -131,6 +131,7 @@ def open_kit(a, arts):
         c["panel_door_upper"],
         [turn(1, -342, 144.5, 0, UP, -110, 0, 0.8)],
         ao=big,
+        note="Black plastic. Behind it are the front blower and the cover of card cage 1.",
     )
     add("panel_door_lower", "Lower front door", [], c["panel_door_lower"], [turn(1, -342, 144.5, 0, UP, -110, 0.2, 1)],
         "The purple band, the display and the system controller behind them travel with the door.", ao=big)  # fmt: skip
@@ -141,10 +142,11 @@ def open_kit(a, arts):
         c["panel_cage1_cover"],
         [turn(2, 0, 147, 747, X, 92, 0, 0.7)],
         ao=mid,
+        note="It folds down on its lower edge. Behind it are the power boards and the air baffles.",
     )
     for i in (1, 2):
         add(f"panel_scsi_{i}", ("Lid of the upper disk box", "Lid of the lower disk box")[i - 1], [], s[f"lid_{i}"],
-            [turn(2, 0, 145, lay.BOXES[i][0] + 2.6, X, 95, 0.15 * i, 0.7 + 0.15 * i)], ao=mid)  # fmt: skip
+            [turn(2, 0, 145, lay.BOXES[i][0] + 2.6, X, 95, 0.15 * i, 0.7 + 0.15 * i)], ("It folds down. The box has eight bays for disks, and one holds a disk.", "It folds down. Four of the eight bays in this box hold disks.")[i - 1], ao=mid)  # fmt: skip
     add("drive_sled", "Disk sled", unit.sled(m, art, *first, loose=True), (), [go(3, (0, -470, 0), 0, 0.4), go(3, (760, 0, 0), 0.4, 0.8), go(3, (0, 0, -160), 0.75, 1), turn(3, -187, 300, 0, UP, -65, 0.55, 1)],
         "The disk plugs into the backplane through a small adapter board on its sled.")  # fmt: skip
     add("psu", "Offline switchers", unit.switcher(m, art, -96, 40) + unit.switcher(m, art, 41.5, 180), s["psu"], [go(3, (0, -500, 0), 0.1, 0.5), go(3, (640, 0, 0), 0.5, 1)],
@@ -156,6 +158,7 @@ def open_kit(a, arts):
         s["front_blower"],
         [go(4, (0, -800, 0), 0, 0.3), go(4, (-1010, 0, 0), 0.3, 0.55), go(4, (0, 700, -1155), 0.55, 0.85)],
         ao=mid,
+        note="Plain sheet at the top of the rack. The front blower is behind it.",
     )
     add("fan_1", "Front blower", unit.blower(m, art, 1), (), [go(4, (0, -640, 0), 0.3, 0.7), go(4, (900, 120, 110), 0.7, 1), turn(4, 0, 395, 1290, X, -75, 0.72, 1)],
         "An 11 inch rotor. The two blowers draw the air up through the disks and the card cages.", ao=mid)  # fmt: skip
@@ -170,7 +173,7 @@ def open_kit(a, arts):
         cage.midplane(m, art),
         note="Boards plug into it from both sides, so the rack holds twice as many.",
     )
-    add("panel_rear_door", "Rear door", [], c["panel_rear_door"], [turn(6, 343, 1182, 0, UP, -110)], ao=big)
+    add("panel_rear_door", "Rear door", [], c["panel_rear_door"], [turn(6, 343, 1182, 0, UP, -110)], ao=big, note="Behind it are card cages 2 and 3 with the sockets for all cables.")
     add(
         "panel_cage2_io",
         "Connector panel of card cage 2",
@@ -178,6 +181,7 @@ def open_kit(a, arts):
         c["panel_cage2_io"],
         [turn(7, 0, 1125, 747, X, -98, 0, 0.8)],
         ao=mid,
+        note="Sockets for SCSI, serial lines and video. It folds down with the cables still attached.",
     )
     add(
         "cable_sleeves",
@@ -194,6 +198,7 @@ def open_kit(a, arts):
         c["panel_cage3_cover"],
         [turn(7, 0, 1125, 199, X, -88, 0.2, 1)],
         ao=mid,
+        note="A blank cover that folds down. The third card cage of this rack is empty.",
     )
     add(
         "other_boards",
@@ -280,8 +285,9 @@ def open_kit(a, arts):
             go(11, (0, -1420, 0), 0.65, 1),
         ],
         ao=mid,
+        note="Plain sheet at the top of the rear. The rear blower is behind it.",
     )
-    add("fan_2", "Rear blower", unit.blower(m, art, 2), (), [go(11, (0, 640, 0), 0.3, 0.45), go(11, (0, 0, 505), 0.45, 0.58), go(11, (1345, 0, 0), 0.56, 0.72), go(11, (0, -1650, 0), 0.72, 0.9), go(11, (0, 0, -395), 0.88, 1), turn(11, 0, 885, 1290, X, -75, 0.84, 1)], ao=mid)  # fmt: skip
+    add("fan_2", "Rear blower", unit.blower(m, art, 2), (), [go(11, (0, 640, 0), 0.3, 0.45), go(11, (0, 0, 505), 0.45, 0.58), go(11, (1345, 0, 0), 0.56, 0.72), go(11, (0, -1650, 0), 0.72, 0.9), go(11, (0, 0, -395), 0.88, 1), turn(11, 0, 885, 1290, X, -75, 0.84, 1)], ao=mid, note="The same blower as in front. It stands above the rear card cage.")  # fmt: skip
     wires = cables.loose()
     for sx in (-1, 1):  # cords that hold the two covers level
         for q, y0, z0, pid, y1, z1 in (
