@@ -29,6 +29,8 @@ from machines.fmtowns_inparts import (
     rect,
     ribbon,
     simm,
+    small_parts,
+    solder,
     tape,
     top,
     winding,
@@ -157,12 +159,26 @@ def wiring(d, k, w, h, pads, seed, tone, n=70, wide=0.24):
         dot(d, k, rng.uniform(3, w - 3), rng.uniform(3, h - 3), 0.3, mix(tone, (0, 0, 0), 0.5))
 
 
-def solder(d, k, holes, w, seed, flip=True, r=0.95):
+def back_side(k, w, h, holes, seed, screws=(), names=()):
+    """Solder side in the manner of the one seen in photos of a 20F: small bright pins, clouds of vias, small flat parts."""
+    base = (46, 88, 70)
+    im = Image.new("RGB", (round(w * k), round(h * k)), base)
+    d = ImageDraw.Draw(im)
     rng = random.Random(seed)
-    for x, y in holes:
-        x = w - x if flip else x
-        dot(d, k, x, y, r, rng.choice(((198, 202, 196), (172, 178, 172), (210, 212, 204))))
-        dot(d, k, x - 0.2, y - 0.2, r * 0.35, (236, 238, 232))
+    wiring(d, k, w, h, [], seed + 72, mix(base, (30, 66, 52), 0.45), 90, 0.4)
+    for _ in range(420):  # vias in short straight rows
+        x, y, up = rng.uniform(8, w - 12), rng.uniform(8, h - 12), rng.random() < 0.5
+        for i in range(rng.randint(1, 5)):
+            dot(d, k, x + (0 if up else 1.27 * i), y + (1.27 * i if up else 0), 0.3, (150, 176, 160))
+    pins = [(w - x, y) for x, y in holes]
+    small_parts(d, k, rng, [(rng.choice(pins)[0] + 3, rng.choice(pins)[1], rng.randint(1, 4)) for _ in range(70)])
+    solder(d, k, pins, w, seed, False, 0.68)
+    for x, y in screws:
+        for r, c in ((3.6, base), (3.0, (206, 210, 196)), (1.3, (22, 30, 26))):
+            dot(d, k, w - x, y, r, c)
+    for s, x, y in names:
+        put(im, k, w - x, y, s, 2.0)
+    return im
 
 
 # --- main board -------------------------------------------------------------------------------------
@@ -237,13 +253,15 @@ def main_board(k=9.0):
 
 
 def main_back(k=4.6):
-    w, h = lay.W, lay.H
-    base = mix(MASK, (0, 0, 0), 0.1)
-    im = Image.new("RGB", (round(w * k), round(h * k)), base)
-    d = ImageDraw.Draw(im)
-    wiring(d, k, w, h, [], 77, mix(base, COPPER, 0.6), 110, 0.3)
-    solder(d, k, main_holes(), w, 5)
-    return im
+    return back_side(
+        k,
+        lay.W,
+        lay.H,
+        main_holes(),
+        5,
+        [(lay.u(x), lay.v(y)) for x, y in lay.SCREWS],
+        [(n, lay.u(x) + 6, lay.v(y)) for n, x, y in lay.MARKS if n[:2] == "CN"],
+    )
 
 
 # --- second board ---------------------------------------------------------------------------------------
@@ -303,13 +321,7 @@ def second_board(k=8.0):
 
 
 def second_back(k=4.0):
-    w, h = lay.W2, lay.H2
-    base = mix(MASK, (0, 0, 0), 0.1)
-    im = Image.new("RGB", (round(w * k), round(h * k)), base)
-    d = ImageDraw.Draw(im)
-    wiring(d, k, w, h, [], 78, mix(base, COPPER, 0.6), 100, 0.3)
-    solder(d, k, second_holes(), w, 6)
-    return im
+    return back_side(k, lay.W2, lay.H2, second_holes(), 6)
 
 
 # --- power supply board -----------------------------------------------------------------------------------
@@ -456,13 +468,45 @@ def riser_board(back=False, k=6.0):
     return im
 
 
-def drive_board(k=6.0, w=112, h=96):
-    """Board on the back of the CD unit and the display board share this look: brown paper with dark tracks."""
-    im = Image.new("RGB", (round(w * k), round(h * k)), (34, 104, 66))
+def drive_board(k=6.0, w=113, h=116):
+    """Board on the back of the CD unit, places read off a small frame of a 20F: dense green, rows of small parts."""
+    base = (38, 88, 46)
+    im = Image.new("RGB", (round(w * k), round(h * k)), base)
     d = ImageDraw.Draw(im)
-    wiring(d, k, w, h, [], 55, (70, 142, 92), 34, 0.5)
+    wiring(d, k, w, h, [], 55, (74, 124, 70), 34, 0.4)
     rng = random.Random(4)
-    solder(d, k, [(rng.uniform(4, w - 4), rng.uniform(4, h - 4)) for _ in range(330)], w, 4, False, 0.8)
+    small_parts(d, k, rng, [(rng.uniform(8, w - 8), rng.uniform(8, h - 8), 5) for _ in range(120)])
+    for x, y, n in ((83, 62, 9), (90, 62, 9), (57, 78, 8), (64, 78, 8), (44, 84, 8), (51, 82, 8)):
+        for i in range(n):
+            rect(d, k, x, y + i * 2.1, 4.2, 0.8, (176, 180, 164))
+    rect(d, k, 108, 60, 3.0, 17, (206, 210, 196))
+    return im
+
+
+def card_board(k=8.0, w=46, h=68):
+    """Solder side of the small card of the CD unit: two fields of pins and the tracks between them."""
+    base = (24, 88, 48)
+    im = Image.new("RGB", (round(w * k), round(h * k)), base)
+    d = ImageDraw.Draw(im)
+    rng = random.Random(12)
+    tone = (64, 146, 84)
+    d.line([(3 * k, 66 * k), (3 * k, 9 * k), (6 * k, 5.5 * k), (32 * k, 5.5 * k)], fill=tone, width=round(1.1 * k))
+    for i in range(26):  # a track from each pin of the rear field, up or down in steps to the front field
+        y, up = 14 + i * 2.0, rng.choice((-3.0, -1.5, 0.0, 1.5))
+        x = rng.uniform(17, 24)
+        d.line(
+            [(12 * k, y * k), (x * k, y * k), ((x + 3) * k, (y + up) * k), (34 * k, (y + up) * k)],
+            fill=tone,
+            width=round(0.6 * k),
+        )
+    for x, y, p, q in ((17, 8, 9, 5), (22, 17, 6, 4)):
+        d.rounded_rectangle((x * k, y * k, (x + p) * k, (y + q) * k), 1.4 * k, fill=tone)
+    holes = [(7.5 + 1.45 * j, 14 + i * 2.0 + (j % 2)) for i in range(26) for j in range(4)]
+    holes += [(34.5 + 2.0 * j + 0.9 * (j > 1), 5 + i * 2.0 + (j % 2)) for i in range(31) for j in range(4)]
+    solder(d, k, holes, w, 14, False, 0.62)
+    for _ in range(26):
+        dot(d, k, rng.uniform(16, 32), rng.uniform(8, 65), 0.42, (190, 206, 190))
+    dot(d, k, 7.6, 9.4, 1.7, (206, 208, 200))
     return im
 
 
@@ -493,7 +537,7 @@ def amber_board(k=7.0, w=124, h=32, back=False):
 def artwork(a):
     pics = {
         "main": main_board(), "main_b": main_back(), "second": second_board(), "second_b": second_back(), "supply": supply_board(), "supply_b": supply_back(), "middle": middle_board(), "middle_b": middle_board(True), "riser": riser_board(),
-        "riser_b": riser_board(True), "drivepcb": drive_board(), "amber": amber_board(), "amber_b": amber_board(back=True), "cpu": cpu(), "cpu_b": pga(w=37, under=True), "pga": pga(), "simmtop": simm(), "din96": din96(), "ribbon": ribbon(),
+        "riser_b": riser_board(True), "drivepcb": drive_board(), "drivepcb_b": Image.new("RGB", (24, 24), (38, 88, 46)), "cdcard": card_board(), "cdcard_b": Image.new("RGB", (24, 24), (24, 88, 48)), "amber": amber_board(), "amber_b": amber_board(back=True), "cpu": cpu(), "cpu_b": pga(w=37, under=True), "pga": pga(), "simmtop": simm(), "din96": din96(), "ribbon": ribbon(),
         "header24": pinfield(24, 2), "field": pinfield(17, 4, wide=8.6, bg=mix(MASK, (0, 0, 0), 0.5), pin=(156, 146, 116), size=0.4), "combs": combs(), "winding": winding(), "l_supply": grid_label(), "idc17": pinfield(17, 2, wide=6.0),
         "l_osc": plaque(20, 11, [(10, 3.2, "EXO-3", 1.7), (10, 5.8, "32.0000MHz", 2.1), (10, 8.4, "JAPAN", 1.5)], 9, COLOURS["osc"], (70, 64, 58), False), "l_osc2": plaque(20, 11, [], 6, COLOURS["osc"], (70, 64, 58), False),
         "l_cd": plaque(58, 12, [(16, 4, "CD-ROM DRIVE UNIT", 2.2), (15, 8.2, "FUJITSU LIMITED", 1.8), (45, 6, "MADE IN JAPAN", 1.9)]), "l_fdd": plaque(44, 20, [(13, 5, "FUJITSU", 2.8), (22, 10, "MICRO FLOPPYDISK DRIVE", 2.0), (15, 15, "MADE IN JAPAN", 1.8)]),

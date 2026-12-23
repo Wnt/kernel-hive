@@ -288,7 +288,7 @@ def midplane(m, arts):
         k.at(lay.MX - lay.X + 6.0, (a + b) / 2, 0, 90).box(a - b - 5, 7.4, 1.5, "sock2", z=0.05)
     k.at(*lay.POWER, 0, 90).box(72, 10.5, 3.6, "din", z=0.05)  # power
     k.label("idc17", 66, 6, z=3.7)
-    k.at(9.5, 188, 0, 90).box(34, 8, 7.0, "sock", z=0.05)
+    k.at(27, 199).box(8, 5, 4.5, "din", z=0.05)  # small white plug, the only part seen on the upper half
     can(k, 70, 122, 8, 5.0)
     for z, h in ((26, 192), (110, 34), (176, 30)):  # cream strip along the edge beside the main board, with its lugs
         k.at(lay.MW + (0.8 if h > 99 else 2.6), z + h / 2, -8.6).box(2.0, h, 18, "ivory", taper=0)

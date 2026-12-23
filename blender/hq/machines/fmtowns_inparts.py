@@ -1,8 +1,11 @@
 """Printed matter for the inside of the FM TOWNS, small things: colours, chip tops, sockets, flat cables and labels.
 The boards themselves are drawn in fmtowns_inart.py."""
 
+import random
+
 import art
 from bits import PATCHES
+
 from machines.ibm5160_open_art import mix
 
 try:
@@ -19,7 +22,7 @@ COLOURS = {
     "din": (222, 218, 204), "dinbeige": (206, 200, 180), "brown": (62, 40, 38), "can": (44, 46, 56), "cantop": (204, 204, 200), "maroon": (118, 28, 28), "redfilm": (176, 44, 34), "yellow": (190, 158, 50), "orangedisc": (214, 86, 34),
     "blueres": (130, 146, 178), "tealres": (84, 148, 140), "link": (176, 176, 164), "coreblack": (30, 29, 31), "tape": (222, 214, 186), "copper": (170, 92, 50), "alu": (170, 174, 180), "aludark": (130, 134, 142), "bobbin": (208, 204, 188),
     "relay": (28, 28, 32), "trimmer": (44, 76, 160), "wred": (186, 38, 34), "wblack": (28, 28, 30), "wwhite": (218, 216, 206), "worange": (222, 98, 34), "wyellow": (222, 184, 46), "wblue": (52, 92, 176), "wgrey": (150, 150, 152),
-    "ribbon1": (176, 178, 180), "amber": (204, 130, 52), "ledgreen": (120, 208, 84), "ledred": (214, 60, 48), "backlight": (128, 200, 120), "cone": (38, 37, 37), "fan": (30, 31, 33), "ivory": (226, 206, 142), "cage": (76, 79, 86), "fluid": (150, 152, 156),
+    "ribbon1": (176, 178, 180), "amber": (204, 130, 52), "ledgreen": (120, 208, 84), "ledred": (214, 60, 48), "backlight": (128, 200, 120), "cone": (84, 95, 90), "conecap": (120, 116, 106), "rim": (66, 62, 57), "gold2": (196, 160, 62), "fan": (30, 31, 33), "ivory": (226, 206, 142), "cage": (76, 79, 86), "fluid": (150, 152, 156),
     "battery": (34, 34, 38), "gilt": (190, 164, 100), "brasspost": (170, 160, 138), "wbrown": (112, 74, 50), "wgreen": (56, 130, 72), "flex": (196, 112, 40), "blackpl": (30, 30, 33), "fuse": (190, 200, 196),
 }  # fmt: skip
 
@@ -42,6 +45,23 @@ def dot(d, k, x, y, r, fill):
 
 
 # --- chips and connectors --------------------------------------------------------------------------------------
+
+
+def small_parts(d, k, rng, groups):
+    """Small parts soldered flat beside each other, brown with bright ends: x, y and number of each group."""
+    for x, y, n in groups:
+        for i in range(n):
+            a, b = x + rng.choice((0, 2.6)), y + i * 1.7
+            rect(d, k, a, b, 2.0, 1.0, (188, 190, 182))
+            rect(d, k, a + 0.5, b, 1.0, 1.0, rng.choice(((112, 74, 62), (84, 60, 54), (40, 40, 42))))
+
+
+def solder(d, k, holes, w, seed, flip=True, r=0.95):
+    rng = random.Random(seed)
+    for x, y in holes:
+        x = w - x if flip else x
+        dot(d, k, x, y, r, rng.choice(((198, 202, 196), (172, 178, 172), (210, 212, 204))))
+        dot(d, k, x - 0.2, y - 0.2, r * 0.35, (236, 238, 232))
 
 
 def fujitsu_mark(q, x, y, r, ink):
@@ -200,7 +220,7 @@ def ribbon(n=34):
     im = Image.new("RGB", (16, n * 6), (206, 199, 184))
     d = ImageDraw.Draw(im)
     for i in range(n):
-        d.rectangle((0, i * 6, 16, i * 6 + 1), fill=(158, 151, 138))
+        d.rectangle((0, i * 6, 16, i * 6 + 1), fill=(182, 175, 161))
     return im
 
 
