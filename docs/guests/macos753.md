@@ -151,9 +151,20 @@ learned the hard way:
 
 **MacWeb 2.0** is also installed and is far lighter, but it sends **no `Host:`
 header**, so it cannot use the retronet's `:80` origin at all (the origin answers
-`400`). Its HTTP proxy is therefore set to `http://10.99.0.2:3128/`, saved in
-`Preferences:MacWeb (2) Preferences`, and it browses through that (seen on the live
-station 2026-12-23). The copy sourced is the French build.
+`400`). It is set to the `:3128` forward proxy (Édition → Préférences →
+Coupe-feu, http `10.99.0.2` port `3128`; in the golden since 2026-12-23) and
+browses from there. The copy sourced is the French build. Its start page,
+`galaxy.einet.net`, is not in the corpus, so it opens on the museum's "Not in the
+Museum's Internet" page with the search box; the "URL de base" field could not be
+edited.
+
+**Rare crashes, cause unknown (2026-12-23):** in about 60 resets, one came up
+with an empty system-bomb dialog, and one Netscape launch after MacWeb ended with
+"error of type 16"; a second reset cleared both. Once the reset of a guest that
+had been idle-paused for 7 minutes ended QEMU itself (`qemu: fatal: DOUBLE MMU
+FAULT` in `qemu.log`): the station then shows nothing until
+`systemctl restart streamhost@macos753`. The bomb also followed a long idle pause
+(34 minutes); 3-minute pauses never reproduced it.
 
 ### Getting files into this guest
 

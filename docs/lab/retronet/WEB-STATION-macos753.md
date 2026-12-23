@@ -216,6 +216,9 @@ proxy** instead, where the site is named in the request line
 does send once a proxy is configured. Netscape 3.04 sends `Host:` and so needs no
 proxy, which is why it is the browser this station ships.
 
+Since 2026-12-23 the golden's MacWeb is configured for that proxy, and
+`www.apple.com` renders in it.
+
 ## Getting files into a guest with no network and no shell
 
 System 7.5.3 has no shell, no telnet and no serial console, and before this work

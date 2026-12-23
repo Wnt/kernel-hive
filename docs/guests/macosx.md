@@ -130,7 +130,7 @@ SEPARATE qcode (`meta_l q`), not a `meta_l-q` string.
 
 - Reset mode: `loadvm` with snapshot `golden` (warm `system_reset` is not
   trusted on `-M mac99`; see `macos9`)
-- Golden: **baked 2026-09-20**, 234 MiB vmstate, entirely inside the single main
+- Golden: **baked 2026-09-20, re-baked 2026-12-23**, 234 MiB vmstate, entirely inside the single main
   disk — `qemu-img snapshot -l` shows one snapshot, so no `--golden-extra`
 - Restore proof, strict protocol: a FRESH QEMU process with
   `-loadvm golden -S`, then `cont`; the guest's own menu-bar clock advanced
@@ -140,6 +140,12 @@ SEPARATE qcode (`meta_l q`), not a `meta_l-q` string.
 - Scene: one brushed-metal Finder window on the `visitor` home folder in icon
   view, `Macintosh HD` on the desktop, the Dock along the bottom **with Terminal
   added to it**, cursor parked at (512,384), nothing selected
+- No dead shortcuts (re-baked 2026-12-23; the guest has no network): Safari's
+  home page is `file:///Users/visitor/Sites/index.html` (Apple's own page), the
+  Dock's `www.apple.com/macosx` spring is removed
+  (`defaults write com.apple.dock persistent-others '()'`), and the "Send
+  Registration" alias is deleted from the home folder. Mail and iChat still open
+  on their account assistants: there is no server for them
 - The exhibit cannot blank itself: Energy Saver computer sleep dragged to Never,
   display sleep and hard-disk sleep unticked, screen-saver delay dragged to
   Never
