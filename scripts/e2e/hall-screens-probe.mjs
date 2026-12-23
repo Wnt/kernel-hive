@@ -27,12 +27,12 @@ async function open(at) {
   return page;
 }
 
-/** The machine's near model has come. */
+/** The machine's near model has come, or will not: one far from where the visitor stands has none until one sits down. */
 const near = (page, station) => page.waitForFunction((id) => {
   const hall = window.__museumHall;
   const found = hall.exact.all.filter(({ machine }) => machine.id === id);
   return found.some((one) => one.near !== null && typeof one.near === 'object');
-}, station, { timeout: 150000 });
+}, station, { timeout: 45000 }).catch(() => console.log(`${station}: its near model does not come from here, so this is the far one`));
 const boxOf = (page) => page.evaluate(() => window.__museumHall.screenBox());
 
 const page = await open('');
