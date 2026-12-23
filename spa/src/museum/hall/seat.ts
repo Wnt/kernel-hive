@@ -22,6 +22,8 @@ export interface Desk {
 }
 
 function corners(mesh: Mesh): Vector3[] {
+  // Its place may be newer than the last picture: an old model's screen is made on sitting down.
+  mesh.updateWorldMatrix(true, false);
   const { position } = mesh.geometry.attributes;
   return Array.from({ length: position.count }, (_, i) => (
     new Vector3().fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld)));
