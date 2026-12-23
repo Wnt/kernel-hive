@@ -95,11 +95,11 @@ def open_kit(a, arts):
     mid.at(*u.MID, 12.0).tube([(3.4, 0), (3.6, 1.0), (1.7, 1.2)], "solder", "z", 14)
     keys = [o for o in c["panel_keyboard"] if stem(o) != "kbpcb"]
     parts = {
-        "base": [*s["case"], *u.base_inside(m)],
+        "base": [*u.relieve(s["case"], m), *u.base_inside(m)],
         "screws_front": [*s["front"], u.thread(uv, rects, [(x, y, 4.2, 12) for x, y in u.FRONT], b)],
         "screw_middle": [mid.make("bits_mid", b), u.thread(uv, rects, [(*u.MID, 13.0, 27)], b)],
         "screws_rear": [ends.make("bits_heads", b), u.thread(uv, rects, [(x, y, 5.4, 30) for x, y in u.REAR], b)],
-        "panel_lid": [*c["panel_lid"], *u.lid_inside(m)],
+        "panel_lid": [*c["panel_lid"], *u.lid_inside(m), u.tongue(m)],
         "keyboard": [*keys, *u.keyboard(m, uv, rects)],
         "cable_keyboard": [*plug, *eyelet],
         "power_lamp": [u.lamp(uv, rects, b)], "cable_lamp": [u.lamp_plug(uv, rects, b)],
@@ -167,7 +167,6 @@ PARENT = {
 A = math.radians(cc.SLOPE)
 OUT = (0, math.sin(A) * 34, -math.cos(A) * 34)  # straight off the key slope, downwards
 UP, BACK, LEFT = 210.0, 270.0, -428.0
-TIP = ((0, 160, 35.3), (1, 0, 0))
 DOWN = op.move(2, (0, 0, RISE), (0, 0.25))  # they stay on the desk while the machine is lowered
 MOVES = {
     # heads come down out of the lifted machine and travel forward under it; when it is lowered they lie in front of it
@@ -183,8 +182,16 @@ MOVES = {
     "keyboard": [op.move(3, OUT, (0, 0.25)), op.move(3, (0, 0, -36), (0.2, 0.42)), op.move(3, (0, -BACK - 246 - OUT[1], 0), (0.38, 0.8)), op.move(3, (0, 0, 40 - UP - OUT[2]), (0.7, 1)), op.hinge(3, (0, -146, 14), (1, 0, 0), -cc.SLOPE, (0.75, 1))],
     "screws_shield": [op.move(4, (0, 0, 34), (0, 0.3))],
     "shield_top": [op.move(4, (0, 0, 120), (0.2, 0.6)), op.move(4, (LEFT, 0, 0), (0.5, 0.95)), op.move(4, (0, 0, -100), (0.8, 1))],
-    # the sockets stand in the walls: forward as far as the post allows, front edge up and a little to the left, out
-    "mainboard": [op.move(5, (0, -2.4, 0), (0, 0.08)), op.move(5, (-3.1, 0, 0), (0.08, 0.2)), op.hinge(5, *TIP, -14, (0.08, 0.44)), op.move(5, (0, -15.6, 0), (0.44, 0.58)), op.hinge(5, *TIP, 14, (0.72, 1)), op.move(5, (3.1, 18, 130), (0.58, 1))],
+    # the sockets stand in the walls: left until the power switch is out of its hole, forward as far as the post allows,
+    # a little up off the sloping wall and left again, then up; back over the case once everything is clear
+    "mainboard": [
+        op.move(5, (-1.62, 0, 0), (0, 0.12)),
+        op.move(5, (0, -2.3, 0), (0.12, 0.24)),
+        op.move(5, (0, 0, 3.9), (0.24, 0.34)),
+        op.move(5, (-1.7, 0, 0), (0.34, 0.46)),
+        op.move(5, (0, 0, 126.1), (0.46, 1)),
+        op.move(5, (3.32, 2.3, 0), (0.85, 1)),
+    ],
     "shield_can": [op.move(6, (0, 0, 40), (0, 0.4)), op.move(6, (358, 0, 0), (0.35, 0.9)), op.move(6, (0, 0, -50), (0.75, 1))],
     **{i: [op.move(7, (0, 0, 46), (j * 0.05, 0.5 + j * 0.05))] for j, i in enumerate(PULLED)},
 }  # fmt: skip

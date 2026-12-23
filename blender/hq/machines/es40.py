@@ -3,8 +3,8 @@
 Modelled alone: no document or photo shows which monitor, keyboard and mouse stood with one (es40.sources.md).
 So there is no `screen` mesh and no `glass`; the 16-character display stays blank. Desk frame: origin on the floor under the middle, front -Y, millimetres.
 
-Size 508 x 782 x 806 mm MEASURED (owner's guide, table 8-2). Front SCALED from one photo with a solved camera,
-rear and chassis SCALED from line drawings, rear of the lower cabinet ESTIMATE.
+Size 508 x 782 x 806 mm MEASURED (owner's guide, table 8-2). Front, open and closed, SCALED from two
+photos of one real pedestal with solved cameras; rear SCALED from line drawings, rear of the lower cabinet ESTIMATE.
 
 How it comes apart, in this order:
   1 panel_door_upper   the upper front door, locked at the right, turns 110 degrees on its left edge. The small
@@ -22,6 +22,7 @@ import pipeline as pl
 
 from machines import es40_art as print_art
 from machines import es40_body as body
+from machines import es40_cage as cage
 from machines import es40_front as front
 from machines import es40_rear as rear
 from machines import paint, place
@@ -42,13 +43,13 @@ def materials(a):
         "smoke": pl.material("smoke", "#ffffff", 0.08, **dec),
         "decal": pl.material("decal", "#ffffff", 0.45, **dec),
         "print": pl.material("print", "#ffffff", 0.55, tex=f"{a}/es40_prints.png"),
-        "zinc": pl.material("zinc", "#c3c2ba", 0.45, 0.2),
-        "plate": pl.material("plate", "#b8b4a5", 0.55),
+        "zinc": pl.material("zinc", "#858a87", 0.42, 0.2),
+        "plate": pl.material("plate", "#858a87", 0.5),
         "steel": pl.material("steel", "#c4c4c0", 0.3, 0.9),
         "gold": pl.material("gold", "#c9a85a", 0.35, 0.8),
-        "ocp": pl.material("ocp", "#5d6373", 0.62, normal=0.25, **g),
+        "ocp": pl.material("ocp", "#566070", 0.62, normal=0.25, **g),
         "ocpdark": pl.material("ocpdark", "#383c49", 0.6),
-        "drive": pl.material("drive", "#a9a89f", 0.6, normal=0.2, **g),
+        "drive": pl.material("drive", "#4e5866", 0.6, normal=0.2, **g),
         "chrome": pl.material("chrome", "#eeeae2", 0.16, 1.0),
         "shade": pl.material("shade", "#465564", 0.6),
         "edge": pl.material("edge", "#28231e", 0.5),
@@ -58,7 +59,9 @@ def materials(a):
         "void": pl.material("void", "#0a0a0b", 1.0),
         "green": pl.material("green", "#2f7a3c", 0.3),
         "amber": pl.material("amber", "#8a6526", 0.3),
-        "lcd": pl.material("lcd", "#768a35", 0.25),
+        "latch": pl.material("latch", "#7c2c2b", 0.45),
+        "teal": pl.material("teal", "#2fa58a", 0.6),
+        "lcd": pl.material("lcd", "#419c12", 0.25),
     }
     for k in ("ocp", "ocpdark"):  # shade baked behind the closed door would leave the panel black
         m[k]["noao"] = 1
@@ -79,7 +82,10 @@ def build(a, arts):
     small, upper, lower = front.small_door(m, arts), front.upper_door(m, arts), front.lower_door(m)
     top, right = body.top_panel(m), body.right_panel(m)
     fan, card, pci = body.covers(m)
-    box = body.cabinet(m) + body.screw_brackets(m) + body.chassis(m) + body.media(m) + body.cages(m) + body.perforated(m, arts)
+    in_up, in_small = cage.upper_inside(m, arts)
+    upper, small, lower = upper + in_up, small + in_small, lower + cage.lower_inside(m)
+    box = body.cabinet(m) + body.screw_brackets(m) + body.chassis(m) + cage.media(m) + cage.disks(m)
+    box += cage.front_plate(m, arts) + cage.side_screws(m) + cage.shelf(m) + cage.blue_rails(m) + cage.fittings(m)
     panel, lcd = body.ocp(m, arts)
     back = rear.rear(m, arts)
     system = box + panel + [lcd] + back
@@ -101,5 +107,6 @@ def build(a, arts):
             "panel_card_cover": {"of": "system", "parts": card, "pivot": (-70, y + 460, 754), "move": (0, 0, 160), "order": 6},
             "panel_pci_cover": {"of": "system", "parts": pci, "pivot": (224, y + 430, 550), "move": (160, 0, 0), "order": 7},
         },
-        "bays": {"chassis": ((-200, y + 20, 408), (200, y + 670, 690)), "storage": ((-222, y + 60, 12), (222, y + 690, 368))},
+        "bays": {"chassis": ((-200, y + 20, 408), (200, y + 670, 690)), "storage": ((-220, y + 20, 12), (220, y + 680, 200))},
     }  # fmt: skip
+from machines.es40_open import open_art, open_kit  # noqa: E402, F401

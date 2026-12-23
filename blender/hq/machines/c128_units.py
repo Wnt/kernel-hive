@@ -244,6 +244,39 @@ def tower(m, x, y, z0, z1, r, bore=2.0, deep=9.0):
     return o
 
 
+AERIAL = (-82.0, -52.0)  # the slot behind the aerial socket, left to right
+
+
+def relieve(obs, m):
+    """The walls thinned from the inside round the sockets, so that the board can be worked out of them; the outer lip, all that
+    the closed machine shows, stays. SCALED round the aerial socket (dreamcast.nu, board photo), the other two ESTIMATE."""
+    x0, x1 = AERIAL
+    rear = [
+        geo.box("c", (x1 - x0, 1.95, 24), ((x0 + x1) / 2, 160.175, 15), None, 0),  # aerial socket: open at the top
+        geo.box("c", (43.4, 1.0, 22.6), (-4.0, 159.7, 10.4), None, 0),  # the two round sockets
+    ]
+    for o in obs:
+        n = o.name.split(".")[0]
+        if n == "lower":
+            geo.cut(o, rear, m["case"])
+        if n in ("lower", "panel"):
+            geo.cut(
+                o, [geo.box("c", (2.9, 140, 21.4), (202.45, 63, 5.0), None, 0)], m["case"]
+            )  # behind the side sockets
+            geo.cut(
+                o, [geo.box("c", (1.8, 17.8, 21), (203.85, 103.1, 5.2), None, 0)], m["case"]
+            )  # power switch, deeper
+        if n == "lip":  # the tongue in the seam: this stretch of it stays with the upper case
+            geo.cut(o, [geo.box("c", (x1 - x0, 5, 9), ((x0 + x1) / 2, 160.4, 31), None, 0)], m["seam"])
+    return obs
+
+
+def tongue(m):
+    """The stretch of the seam's tongue over the aerial socket."""
+    x0, x1 = AERIAL
+    return geo.box("lip", (x1 - x0 - 0.1, 1.2, 3.0), ((x0 + x1) / 2, cc.REAR - 1.6, cc.PZ - 1.2), m["seam"], 0)
+
+
 def base_inside(m):
     """Rear posts, stops for the board, ribs behind the front edge."""
     c = m["case"]
