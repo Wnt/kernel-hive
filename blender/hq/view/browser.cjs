@@ -19,9 +19,26 @@ exports.connect = async () => {
   const b = await chromium.connectOverCDP(URL), ctx = b.contexts()[0], cdp = await b.newBrowserCDPSession();
   let turn = Promise.resolve();
   const open = async (width, height) => {
-    const next = ctx.waitForEvent('page');
-    await cdp.send('Target.createTarget', {url: 'about:blank', background: true, newWindow: true, width, height});
-    const p = await next;
+    // other scripts open windows in the same browser at the same moment: take the one with our own target id
+    const {targetId} = await cdp.send('Target.createTarget', {url: 'about:blank', background: true, newWindow: true, width, height});
+    const id = async p => {
+      const s = await ctx.newCDPSession(p).catch(() => null);
+      if (!s) return null;
+      const r = await s.send('Target.getTargetInfo').catch(() => null);
+      await s.detach().catch(() => {});
+      return r && r.targetInfo.targetId;
+    };
+    const seen = new Set();
+    let p = null;
+    for (let i = 0; i < 200 && !p; i++) {
+      for (const q of ctx.pages()) {
+        if (seen.has(q)) continue;
+        if (await id(q) === targetId) { p = q; break; }
+        seen.add(q);
+      }
+      if (!p) await new Promise(r => setTimeout(r, 50));
+    }
+    if (!p) throw new Error('the new window did not appear');
     await p.setViewportSize({width, height});
     return p;
   };

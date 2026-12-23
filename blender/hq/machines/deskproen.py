@@ -149,3 +149,6 @@ def build(a, arts):
         },
         "bays": {"system": ((ux - 148, uy + 32, uz + 3), (ux + 148, uy + 328, uz + 84))},
     }  # fmt: skip
+
+
+from machines.deskproen_open import open_art, open_kit  # noqa: E402, F401

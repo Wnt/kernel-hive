@@ -275,7 +275,7 @@ def cover(m, arts):
     liner = geo.box("liner", (192, 0.8, 338), (0, 16.0, 20.4), t, 0)
     x0 = BX - BW
     tools = [geo.box("c", (b - a, 8, d - c), ((a + b) / 2, 16, c), None, 0) for (a, b), (c, d) in
-             (((x0 + 12, x0 + 154), (CD[0] + 14, CD[1] - 12)), ((x0 + 30, x0 + 136), (FD[0] + 12, FD[1] - 18)))]  # fmt: skip
+             (((x0 + 7, x0 + 159), (CD[0] - 3, CD[1] - 7)), ((x0 + 26, x0 + 139), (FD[0] - 6, FD[1] - 18)))]  # fmt: skip
     tools += [geo.cylinder("c", 4, 10, 20, "y", None, q, 10) for q in (LED, BUT_I, BUT_R)]
     geo.cut(liner, tools, t)
     p.append(liner)
@@ -288,7 +288,7 @@ def cover(m, arts):
             p.append(geo.prism("fill_bulge", pts, "z", 21.0, 88.0, m["void"]))
     p.append(geo.box("fill_holes", (122, 92, 0.6), (DISH[0], 298, Z1 - 4.6), m["void"], 0))
     for s in (-1, 1):  # folded rear flange with its two screw holes
-        f = geo.box("flange", (11, 0.8, 336), (s * 91.4, Y1 - 1.2, 21), t, 0)
+        f = geo.box("flange", (9.4, 0.8, 336), (s * 92.2, Y1 - 1.2, 21), t, 0)
         geo.cut(f, [geo.cylinder("c", 3, 360, 380, "y", None, (s * 93.6, z), 8) for z in (32, 341)], t)
         p.append(f)
     p.append(geo.box("flange", (172, 0.8, 10), (0, Y1 - 1.2, 348.8), t, 0))

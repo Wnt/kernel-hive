@@ -11,6 +11,7 @@ from commodore import swatch
 from machines import pdp1170, place
 from machines import pdp1170_rack as pr
 from machines import pdp1170_racks_boards as pb
+from machines import pdp1170_racks_kb11 as kb
 from machines import pdp1170_racks_layout as lay
 from machines import pdp1170_racks_power as pp
 
@@ -108,7 +109,10 @@ def open_kit(a, arts):
         pb.disk_board(pb.cpu_slot(k, lay.OUT["disk"]), rng)
 
     def processor(k):
-        pb.processor_board(pb.cpu_slot(k, lay.OUT["processor"]), rng)
+        kb.module(pb.cpu_slot(k, lay.OUT["processor"]), "M8123")
+
+    def cache(k):
+        kb.module(pb.cpu_slot(k, lay.OUT["cache"]), "M8142")
 
     def bus(k):
         pb.short(pb.cpu_slot(k, lay.BUS[0]), lay.BUS, rng)
@@ -137,12 +141,13 @@ def open_kit(a, arts):
         P("slides", "Slides", mk("slides", lambda k: pb.slide(k, -1, 1), lambda k: pb.slide(k, 1, 1)), [up(3, (0, -lay.TRAVEL / 2, 0))], note="Three lengths a side carry the drawer clear of the rack."),
         P("drawer", "Processor drawer", mk("drawer", pb.cage, pb.fans, pb.bridge, pb.rear_plate, console_cables, lambda k: pb.slide(k, -1, 2), lambda k: pb.slide(k, 1, 2)), [up(3, out)], ao=(2048, 1024), mates=("modules",), note="44 slots. Slot 1 is at the front, slot 44 at the rear."),
         P("wire_side", "Backplane and power harness", mk("wires", lambda k: pb.wire_side(k, rects)), parent="drawer", note="The slots are joined by thousands of wrapped wires."),
-        P("modules", "Processor, cache and controller modules", mk("modules", modules), parent="drawer", note="Slots 6 to 22 hold the KB11 processor, memory management and the cache; 24 to 27 an RH70 controller."),
+        P("modules", "Processor, cache and controller modules", mk("modules", modules), parent="drawer", note="Slots 6 to 22 hold the KB11-C processor, memory management and the cache; 24 to 27 an RH70 controller."),
         P("panel_modules", "Module cover", mk("label", pb.label_cover), [up(4, (0, 0, 230), (0.25, 1))], parent="drawer", note="Its label tells which module belongs in which slot."),
         P("panel_fans", "Fan guard", mk("hood", pb.hood), [up(4, (0, 0, 120), (0, 0.7))], parent="drawer", ao=(512, 512)),
         P("console", "Operator's console", unit["console"], [up(5, (0, -240, 0), (0.3, 1))], parent="drawer", ao=(1024, 1024), note="Switches set an address or data word; the lamps show what the processor does."),
         P("panel_cover", "Black covers", [*unit["cover"], *unit["loops"]], [up(5, (0, -150, 0), (0, 0.6))], parent="drawer", ao=(512, 512)),
-        P("card_processor", "Processor module M8133", mk("kb11", processor), [up(6, (-244, 0, 0), (0, 0.6))], parent="drawer", note="Slot 9, RAC: ROM and control. One of the KB11 processor's hex modules."),
+        P("card_processor", "Processor module M8123", mk("kb11", processor), [up(6, (-244, 0, 0), (0, 0.6))], parent="drawer", note="Slot 9, RAC: ROM and control of the KB11-C processor. About 120 chips."),
+        P("card_cache", "Cache control module M8142", mk("ccb", cache), [up(6, (-244, 0, 0), (0.1, 0.7))], parent="drawer", note="Slot 17, CCB: decides whether a word comes from the cache or from core memory."),
         P("card_bus", "Controller module M8153", mk("bct", bus), [up(6, (-120, 0, 0), (0.2, 0.8))], parent="drawer", note="Slot 27, BCT, part of the RH70 controller."),
         P("card_disk", "Disk controller M7762", mk("rl11", disk), [up(6, (-244, 0, 0), (0.4, 1))], parent="drawer", note="RL11, the controller of the RL02 drives, in a slot for small peripherals."),
         P("supplies", "Power supplies H7420", mk("supplies", supplies), ao=(1024, 1024), note="One above the other beside the drawer, with their H744 regulators: 5 volts, 25 amperes each."),
@@ -158,6 +163,7 @@ def open_kit(a, arts):
     ]  # fmt: skip
     cables = [
         {"wires": ["#6a6a6a"] * 10, "r": 0.7, "a": op.end("console", (230, -352, 742), (0, 1, 0), (1.4, 0, 0)), "b": op.end("drawer", (230, -314, 742), (0, -1, 0), (1.4, 0, 0))},
-        {"wires": ["#1b1b1d"] * 5, "r": 3.2, "a": op.end("drawer", (326, 270, 846), (0, 1, 0), (0, 0, -4)), "b": op.end("supplies", (404, 288, 724), (0, 0, 1), (0, 4, 0))},
+        {"wires": ["#1b1b1d"] * 2, "r": 9, "a": op.end("drawer", (350, 278, 838), (0, 1, 0), (20, 0, 0)), "b": op.end("supplies", (426, 200, 708), (0, 0, 1), (20, 0, 0))},
+        {"wires": ["#96969e"] * 14, "r": 2, "a": op.end("drawer", (105, 288, 374), (0, 0, -1), (4.6, 0, 0)), "b": op.end("control", (105, 338, 226), (0, 0, 1), (4.6, 0, 0))},
     ]  # fmt: skip
     return {"parts": parts, "steps": STEPS, "replaces": ["racks", "console"], "cables": cables, "at": (0, 0, 0)}

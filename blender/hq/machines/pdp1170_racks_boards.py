@@ -204,20 +204,6 @@ def disk_board(k, rng):
         k.rod((x, y, 2.2), [(0.8, -3.1), (1.2, -2.6), (1.2, 2.6), (0.8, 3.1)], "resistor", "x", 6)
 
 
-def processor_board(k, rng):
-    """Look of a KB11 board: even columns of chips on a slate-coloured board."""
-    hexboard(k, rng, "high", False, "slate")
-    k.board_face("kb11")
-    for x, y in kb11_chips():
-        dip(k, x, y)
-        if rng.random() < 0.6:
-            k.bar(x - 1.8, x + 1.8, y + 13.6, y + 15.2, 0.9, 3.2, "orange", "z-")
-
-
-def kb11_chips():
-    return [(20 + 21.4 * i, 24 + 31.8 * j) for j in range(12) for i in range(9) if (i * 5 + j * 7) % 37]
-
-
 # --- drawer -----------------------------------------------------------------------------------------------------------
 
 
@@ -287,41 +273,32 @@ def wire_side(k, rects):
         "wiregrey",
         8,
     )
-    cols = [
-        "wirered",
-        "wireblack",
-        "wireblack",
-        "wirered",
-        "wireblue",
-        "wireblack",
-        "wirered",
-        "wireblack",
-        "wireyellow",
-        "wireblack",
-        "wirered",
-        "wireblack",
-    ]
-    for i in range(12):
-        y, z = -262 + 44 * i + 8 * (i % 2), 790 if i % 2 else 781
-        k.bar(x1, x1 + 15, y - 17, y + 17, z - 5, z + 5, "nylon", "x-")
-        for j in range(4):
-            c = "wireyellow" if cols[i] == "wireblue" and j == 3 else cols[i]
-            w = y - 10 + 6.6 * j
-            d = 3 * j
-            k.pipe(
-                [
-                    (x1 + 15, w, z),
-                    (x1 + 27 + d * 0.5, w + 2, z - 20 - 2 * d),
-                    (x1 + 33 + d * 0.4, w - 12, z - 22 - d),
-                    (x1 + 28, y - 26, top - 22 + d),
-                    (x1 + 25, y - 32 - d, top),
-                ],
-                1.5,
-                c,
-                5,
-            )
-        k.bar(x1 + 24, x1 + 34, y - 25, y - 19, top - 32, top - 24, "nylon")
-        k.rod((x1 + 22, y - 34, top), [(7, -2), (7, 2)], "nylon", "y", 8)
+    for z, plugs in lay.PLUGS.items():
+        for n, col in plugs:
+            plug_leads(k, x1, lay.slot(n), z, top, col)
+
+
+def plug_leads(k, x1, y, z, top, col):
+    """Eight-pin plug of the backplane, its leads gathered into the harness."""
+    k.bar(x1, x1 + 15, y - 17, y + 17, z - 5, z + 5, "nylon", "x-")
+    for j in range(4):
+        c = "wireyellow" if col == "wireblue" and j == 3 else col
+        w = y - 10 + 6.6 * j
+        d = 3 * j
+        k.pipe(
+            [
+                (x1 + 15, w, z),
+                (x1 + 27 + d * 0.5, w + 2, z - 20 - 2 * d),
+                (x1 + 33 + d * 0.4, w - 12, z - 22 - d),
+                (x1 + 28, y - 26, top - 22 + d),
+                (x1 + 25, y - 32 - d, top),
+            ],
+            1.5,
+            c,
+            5,
+        )
+    k.bar(x1 + 24, x1 + 34, y - 25, y - 19, top - 32, top - 24, "nylon")
+    k.rod((x1 + 22, y - 34, top), [(7, -2), (7, 2)], "nylon", "y", 8)
 
 
 def fans(k):
@@ -383,6 +360,18 @@ def rear_plate(k):
     y = lay.CAGE[3]
     k.face_y("decal_upper", y + 0.3, 176, 300, 640, 774, True)
     k.face_y("decal_lower", y + 0.3, 176, 300, 452, 586, True)
+    # band of flat cables down the rear, with its two clamps
+    for i, (x0, x1) in enumerate(((68, 132), (78, 142))):
+        d = y + 6 + 1.4 * i
+        k.bar(x0, x1, d, d + 1, 372, 796, "ribbon")
+        for j in range(1, 16):  # the wires show as fine ribs
+            x = x0 + 4 * j
+            k.bar(x - 0.5, x + 0.5, d + 1, d + 1.4, 372, 796, "wiregrey", "y-")
+    for z in (752, 520):
+        k.bar(56, 154, y, y + 5, z - 7, z + 7, "psublack")
+        k.bar(56, 154, y + 9, y + 13, z - 7, z + 7, "alu" if z > 600 else "psublack")
+        for x in (61, 149):
+            k.rod((x, y + 13, z), [(3.4, 0), (3.4, 2), (2, 3)], "screw", "y", 8)
 
 
 def label_cover(k):
