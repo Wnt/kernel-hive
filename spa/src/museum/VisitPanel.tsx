@@ -11,7 +11,7 @@ const PLAN_MS = 10_000;
 
 /** What little lies over the picture while one walks: two signs, the middle of
  *  the picture to aim with, and the floor plan for as long as one is moving. */
-export default function VisitPanel({ tour, part, walking, held, aimed, button, words, guest, where, onFind, onGo }: {
+export default function VisitPanel({ tour, part, walking, held, aimed, button, words, door, where, onFind, onGo }: {
   tour: Tour;
   part: number;
   walking: boolean;
@@ -24,7 +24,7 @@ export default function VisitPanel({ tour, part, walking, held, aimed, button, w
   /** What that is, for those who hear the page. */
   words: string;
   /** Nobody is signed in. */
-  guest: boolean;
+  door: string | null;
   where: () => Visitor | null;
   onFind: () => void;
   onGo: (stop: Stop) => void;
@@ -40,7 +40,7 @@ export default function VisitPanel({ tour, part, walking, held, aimed, button, w
       <nav className="museum-bar" aria-label="Museum">
         <span>
           <Link className="museum-icon" to="/grid" aria-label="All machines on one page" title="All machines on one page"><Icon name="grid" /></Link>
-          {guest && <a className="museum-icon" href="/login" aria-label="Sign in" title="Sign in"><Icon name="enter" /></a>}
+          {door && <a className="museum-icon" href="/login" aria-label={door} title={door}><Icon name="enter" /></a>}
         </span>
         <button type="button" className="museum-icon" aria-label="Find a machine or a room" title="Find a machine or a room" onClick={onFind}>
           <Icon name="find" />

@@ -342,7 +342,7 @@ function Visit({ tour, onError }: {
         aimed={thing !== null}
         button={button}
         words={words}
-        guest={role === 'anon'}
+        door={role === 'anon' ? 'Sign in' : role === 'walkin' ? 'Your account' : null}
         where={where}
         onFind={page.list}
         onGo={go}

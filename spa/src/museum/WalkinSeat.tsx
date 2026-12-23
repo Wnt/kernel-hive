@@ -74,7 +74,7 @@ export default function WalkinSeat({ hall, canvas, part, vm, onLeave, onFull, on
           : phase.kind === 'refused' ? [
             phase.code === 'budget' ? WALKIN_ANON_BUDGET_COPY : phase.code === 'closed' ? WALKIN_CLOSED_COPY : 'No machine could be started right now.',
             phase.code === 'error' ? 'Try again' : null,
-          ] : [`Starting a ${vm.displayName} for you…`, null];
+          ] : [`Starting ${vm.displayName} for you…`, null];
   const busy = hero.playable && !shut && (phase.kind === 'idle' || phase.kind === 'claiming');
   return (
     <>
