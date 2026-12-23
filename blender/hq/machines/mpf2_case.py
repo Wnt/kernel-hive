@@ -96,12 +96,27 @@ def lip(m):
     return geo.join(parts, "lip")
 
 
+def _open_edge(ob, x, y, w, d):
+    """Take away the cut wall of the key opening: it hides under `key_rim`, and edge-on it shows through as a dotted line."""
+    bm = geo.bmesh.new()
+    bm.from_mesh(ob.data)
+    walls = []
+    for f in bm.faces:
+        c = f.calc_center_median()
+        if abs(f.normal.z) < 0.1 and c.z > SEAM + 5 and abs(c.x - x) < w / 2 + 0.1 and abs(c.y - y) < d / 2 + 0.1:
+            walls.append(f)
+    geo.bmesh.ops.delete(bm, geom=walls, context="FACES")
+    bm.to_mesh(ob.data)
+    bm.free()
+
+
 def halves(m, arts):
     """(upper half with its prints, lower half with its openings)."""
     low, top = geo.halve(shell(m), "z", SEAM, 0.35)
     # upper half: key opening, slots, lamp
     x, y, w, d = LIP
     geo.cut(top, [geo.prism("t", geo.rrect(w, d, 6.0, 5, x, y), "z", 20, 40, None)])
+    _open_edge(top, x, y, w, d)
     slots = [geo.prism("t", geo.rrect(1.75, 29.8, 0.85, 3, -2.3 + i * 4.035, 181.8), "z", 24, 40, None) for i in range(21)]
     geo.cut(top, slots)
     geo.cut(top, [geo.cylinder("t", 3.0, 24, 40, "z", None, (76.4, 204.9), 24)])
@@ -153,7 +168,7 @@ def key_rim(m):
     def lp(k, zz, r):
         return geo.xy(geo.rrect(w + (pw - w) * k, d + (pd - d) * k, r, 5, x + (px - x) * k, y + (py - y) * k), zz)
 
-    ring = [lp(-0.14, t - 0.05, 6.4), lp(0.0, t + 0.07, 6.0), lp(0.12, t + 0.12, 5.7), lp(0.32, t + 0.08, 5.1), lp(0.62, t - 0.5, 4.0), lp(0.88, t - 1.4, 3.0), lp(1.0, z - 0.4, 2.4), lp(0.95, z - 1.6, 2.6)]
+    ring = [lp(-0.14, t + 0.02, 6.4), lp(0.0, t + 0.07, 6.0), lp(0.12, t + 0.12, 5.7), lp(0.32, t + 0.08, 5.1), lp(0.62, t - 0.5, 4.0), lp(0.88, t - 1.4, 3.0), lp(1.0, z - 0.4, 2.4), lp(0.95, z - 1.6, 2.6)]
     return [geo.loft("keyrim", ring, m["case"], False, False)]
 
 
@@ -175,7 +190,7 @@ def keys(m, arts):
         if n != "RESET":
             p.append(mark(m, arts, f"s{i}", arts["h"][f"s{i}"], (kx, ky, z + 2.58), (1, 0, 0), UPY))
         if up:
-            p.append(mark(m, arts, f"p{i}", arts["h"][f"p{i}"], (kx, ky + (4.6 if len(up) < 2 else 4.75), z + 0.05), (1, 0, 0), UPY))
+            p.append(mark(m, arts, f"p{i}", arts["h"][f"p{i}"], (kx, ky + (5.0 if len(up) < 2 else 5.15), z + 0.05), (1, 0, 0), UPY))
     return p
 
 

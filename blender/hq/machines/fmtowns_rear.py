@@ -26,9 +26,9 @@ def mirror(pts):
     return [(-u, z) for u, z in pts]
 
 
-def quarter(objs, x, z):
-    """Stand a connector made lying at (0, 0) upright at (x, z)."""
-    return [geo.move(o, (x, 0, z), (0, 90, 0)) for o in objs]
+def quarter(objs, x, z, turn=90):
+    """Stand a connector made lying at (0, 0) upright at (x, z): the long side of its D comes to the left seen from behind, with turn=-90 to the right."""
+    return [geo.move(o, (x, 0, z), (0, turn, 0)) for o in objs]
 
 
 def wedge(name, pts, y0, y1, mat, spread=1.4):
@@ -67,14 +67,15 @@ def rgb(m, arts):
 
 
 def com(m, arts):
-    return quarter(ports.dsub(m, arts, 25, 0, 0, ZINC, "db25"), -COM[0], COM[1])
+    return quarter(ports.dsub(m, arts, 25, 0, 0, ZINC, "db25"), -COM[0], COM[1], -90)
 
 
-def bail(m, x, z, s, w=9.0):
-    """Sprung wire clip of a ribbon connector, folded outwards."""
-    pts = [(x - 2.4, ZINC + 1, z), (x - 2.4, ZINC + 6, z + s * 1.4), (x - w, ZINC + 11, z + s * 4.4), (x - w + 1.4, ZINC + 13, z + s * 7), (x, ZINC + 13.4, z + s * 8.2),
-           (x + w - 1.4, ZINC + 13, z + s * 7), (x + w, ZINC + 11, z + s * 4.4), (x + 2.4, ZINC + 6, z + s * 1.4), (x + 2.4, ZINC + 1, z)]  # fmt: skip
-    return geo.tube("bail", pts, 0.55, m["steel"], 5, 2)
+def bail(m, x, z, w=7.0, h=13.0, out=11.0):
+    """Sprung wire clip of a ribbon connector: an angular diamond that hangs down from its hinge at height z."""
+    y = lambda q: ZINC + q  # noqa: E731
+    pts = [(x - 2.2, y(1), z), (x - 2.4, y(out - 3), z - 1.5), (x - w, y(out), z - h * 0.45), (x - w + 0.5, y(out), z - h * 0.55), (x - 1, y(out + 1), z - h),
+           (x + 1, y(out + 1), z - h), (x + w - 0.5, y(out), z - h * 0.55), (x + w, y(out), z - h * 0.45), (x + 2.4, y(out - 3), z - 1.5), (x + 2.2, y(1), z)]  # fmt: skip
+    return geo.tube("bail", pts, 0.6, m["steel"], 5, 1)
 
 
 def printer(m, arts):
@@ -84,19 +85,24 @@ def printer(m, arts):
     shell = ports.turned("prn", [(o(3.2), ZINC), (o(1.4), ZINC + 1.4), (o(1.4), ZINC + 9.5), (o(0.5), ZINC + 9.5), (o(0), ZINC + 8.8)], m["steel"])
     face = ports.plate("prnface", o(0), 0, 0, ZINC + 8.8, m["plate"], arts["printer"][0], (35.2, 9.4))
     x, z = -PRN[0], PRN[1]
-    return [*quarter([shell, face], x, z), bail(m, x, z + 21, 1), bail(m, x, z - 21, -1), geo.box("prnlug", (7, 5, 48), (x, ZINC + 2.4, z - 24), m["steel"], 0.6, 1)]
+    lugs = [geo.box("prnlug", (7, 5, 48), (x, ZINC + 2.4, z - 24), m["steel"], 0.6, 1)]
+    return [*quarter([shell, face], x, z, -90), bail(m, x, z + 23.6), bail(m, x, z - 20.4, h=11.0, out=9.0), *lugs]
 
 
 def fdd(m, arts):
-    """External diskette connector: a steel D shell round two rows of contacts, in a steel latch frame."""
+    """External diskette connector: a flat steel plate with a sharp-cornered black D nearly flush in it, two rows of
+    contacts, a screw above and below, all inside a steel latch frame whose ends are pairs of hooks."""
     x, z = -FDD[0], FDD[1]
-    o = lambda g: ports.dshape(36 + 2 * g, 7.5 + 2 * g, 1.8 + g)  # noqa: E731
-    shell = ports.turned("fddshell", [(o(2.6), ZINC + 1), (o(2.0), ZINC + 2), (o(2.0), ZINC + 10), (o(1.2), ZINC + 10), (o(0), ZINC + 8.4)], m["steel"])
-    face = ports.plate("fddface", o(0), 0, 0, ZINC + 8.6, m["plate"], arts["fdd"][0], (36.2, 7.7))
-    out = [*quarter([shell, face], x, z), geo.box("fddplate", (14, 2, 54), (x, ZINC + 0.6, z - 27), m["steel"], 0)]
-    for s in (-1, 1):  # side rails, and a cross piece at each end
+    top = ZINC + 6.0
+    o = lambda g: ports.dshape(36 + 2 * g, 7.5 + 2 * g, 0.8 + g)  # noqa: E731
+    lip = ports.turned("fddlip", [(o(0.7), top - 0.1), (o(0.5), top + 0.5), (o(0), top + 0.5), (o(0), top + 0.15)], m["steel"])
+    face = ports.plate("fddface", o(0), 0, 0, top + 0.2, m["plate"], arts["fdd"][0], (36.2, 7.7))
+    out = [*quarter([lip, face], x, z, -90), geo.box("fddplate", (12.6, 6, 53), (x, ZINC + 3.0, z - 26.5), m["steel"], 0.3, 1)]
+    for s in (-1, 1):
+        out += ports.screw(m, arts, x, z + s * 22.8, top, 1.9, 1.0, "white", 10)
         out.append(geo.box("rail", (1.1, 9.5, 55), (x + s * 7.6, ZINC + 4.75, z - 27.5), m["steel"], 0.2, 1))
-        out.append(geo.box("railend", (14.2, 7.5, 3.0), (x, ZINC + 3.75, z + s * 26 - 1.5), m["steel"], 0.4, 1))
+        for q in (-1, 1):
+            out.append(geo.box("hook", (6.0, 2.2, 2.4), (x + q * 5.1, ZINC + 8.4, z + s * 26.2 - 1.2), m["steel"], 0.4, 1))
     return out
 
 
@@ -106,7 +112,7 @@ def scsi(m, arts):
     y = lambda q: ZINC + q  # noqa: E731
     out = [geo.box("term", (19.4, 26, 65), (x, y(17), 29.5), m["gsteel"], 1.0, 2), geo.box("termhead", (18.0, 20, 12.5), (x, y(12), 93), m["gsteel"], 0.8, 1),
            geo.box("termrim", (20.4, 5, 1.6), (x, y(28.4), 91.4), m["gsteel"], 0.4, 1), geo.box("termnose", (12, 8, 70), (x, y(3.4), 31), m["steel"], 0.6, 1)]  # fmt: skip
-    out += [bail(m, x, 104.0, -0.6, 7.6)]
+    out += [bail(m, x, 105.5, 6.4, 8.0, 14.0)]
     out.append(dec(m, arts, "e_D40L-7001-0001", (x, y(30.05), 61.5), (0, 0, 1), (1, 0, 0)))
     return out
 
@@ -152,7 +158,7 @@ def rear(m, arts, ob):
     p.append(geo.box("zincplate", (52, 1.2, 282), (-39.4, ZINC - 0.6, 14), m["zinc"], 0))
     p.append(geo.box("slotback", (75, 1, 149), (27, ZINC - 4.4, 153.6), m["black"], 0))
     p.append(geo.box("fanback", (86, 1, 82), (26.6, D - 13, 64), m["void"], 0))
-    p.append(geo.cylinder("fanhub", 19, D - 13, D - 8, "y", m["dark"], (26.3, 104), 24, 0.6))
+    p.append(geo.cylinder("fanhub", 19, D - 13, D - 8, "y", m["chassis"], (26.3, 104), 24, 0.6))
     for i in range(7):  # blades catch a little light through the louvre
         blade = geo.box("fanblade", (13, 0.8, 18), (26.3, D - 9.4, 122), m["dark"], 0)
         p.append(geo.move(blade, rot=(0, 360 / 7 * i, 0), about=(26.3, 0, 104)))

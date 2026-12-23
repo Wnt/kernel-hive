@@ -160,7 +160,7 @@ def smooth(pts, per=24):
     return out
 
 
-def coil(m, pts, rad, wire, turns, step=14, n=6):
+def coil(m, pts, rad, wire, turns, step=18, n=7):
     """Curly cord round the curve `pts`, its axis at height rad + wire. Returns the mesh and its two ends."""
     path = smooth(pts)
     far = [0.0]

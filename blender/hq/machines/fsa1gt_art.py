@@ -9,6 +9,7 @@ import math
 import os
 
 import art
+import geo
 import ports
 
 U = 19.05
@@ -579,10 +580,13 @@ def underside(k):
     pics["u_ring"] = (im, 22.0)
     pics["u_plate"] = (sunk(68, 35, k).im, 35.0)
     s = sunk(68, 34, 11)
-    text = [("Panasonic", "bold+", 3.0, 18, 28.4, 20.5), ("パーソナルコンピュータ", "jp500", 2.0, 18, 24.2, 24), ("MODEL NO. FS-A1GT", "reg+", 2.3, 21, 20.0, 31), ("電源入力", "jp500", 2.0, 11, 13.6, 9),
-            ("AC 100V 50/60Hz 22W", "reg+", 2.1, 36, 13.5, 32), ("松下電器産業株式会社", "jp500", 2.3, 22, 6.8, 26), ("Made in Japan", "reg+", 1.9, 22, 3.0, 17), ("VCCI", "bold", 3.4, 58, 27.0, 9)]  # fmt: skip
+    text = [("Panasonic", "bold+", 4.0, 20, 26.8, 29), ("パーソナルコンピュータ", "jp500", 2.6, 26.5, 22.6, 35), ("MODEL NO. FS-A1GT", "reg+", 3.1, 25, 17.9, 39), ("電源入力", "jp500", 2.6, 13, 11.8, 12),
+            ("AC 100V 50/60Hz 22W", "reg+", 2.6, 41, 12.0, 37), ("松下電器産業株式会社", "jp500", 3.4, 33.5, 5.8, 35), ("Made in Japan", "reg+", 2.1, 34, 2.4, 17), ("VCCI", "bold", 4.4, 57.5, 26.2, 8.6)]  # fmt: skip
     s.put(raised(text, 68, 34, 11), 0, 0)
-    s.put(shapes([], 52, 5, (150, 157, 162), 11, lines=[([(0.2, 0.2), (51.8, 0.2), (51.8, 4.8), (0.2, 4.8), (0.2, 0.2), (1, 0.2)], 0.2)]), 4, 12.1)
+    s.put(shapes([], 57, 5, (150, 157, 162), 11, lines=[([(0.2, 0.2), (56.8, 0.2), (56.8, 4.8), (0.2, 4.8), (0.2, 0.2), (1, 0.2)], 0.2)]), 5.4, 10.8)
+    for w, h in ((14.4, 9.8), (11.4, 7.0)):  # two rounded frames round VCCI
+        ring = geo.rrect(w - 0.4, h - 0.4, 1.2, 4, w / 2, h / 2)
+        s.put(shapes([], w, h, (150, 157, 162), 11, lines=[([*ring, *ring[:2]], 0.2)]), 57.5 - w / 2, 28.2 - h / 2)
     pics["u_rating"] = (s.im, 34.0)
     im = art.Image.new("RGBA", (96, 96), (0, 0, 0, 0))
     d = art.ImageDraw.Draw(im)

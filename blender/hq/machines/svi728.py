@@ -45,8 +45,9 @@ def materials(a):
         "decal": pl.material("decal", "#ffffff", 0.5, tex=decals, blend=True),
         "plate": pl.material("plate", "#ffffff", 0.42, tex=decals),
         "steel": pl.material("steel", "#b9bab8", 0.32, 0.85),
-        "nickel": pl.material("nickel", "#cfccc4", 0.26, 0.9),
+        "nickel": pl.material("nickel", "#b4b1a9", 0.3, 0.9),
         "tinbox": pl.material("tinbox", "#8f908b", 0.42, 0.75),
+        "gap": pl.material("gap", "#060607", 0.6),
         "slat": unshaded(pl.material("slat", "#c6c1b3", 0.6)),
         "tinplate": unshaded(pl.material("tinplate", "#c9c9c5", 0.36, 0.25)),
         "dim": unshaded(pl.material("dim", "#4d483d", 0.7)),
@@ -64,7 +65,7 @@ def far_box(m):
         return geo.yz([(18 + i, i), (209 - i, i), (215 - i, 37), (214 - i, case.H - i), (case.CREST + i, case.H - i), (case.KINK, d(140) - i), (18.4, d(18) - i), (i, d(0) - i), (i, 24 + i)], x)
 
     out = [geo.loft("f", [profile(-202, 1.0), profile(-200), profile(200), profile(202, 1.0)], k)]
-    slab = [geo.xy([(x, y) for x, y in ((-180, 19), (180, 19), (180, 131), (-180, 131))], lambda x, y, e=e: case.deck(y) + e) for e in (-1, 4.6)]
+    slab = [geo.xy([(x, y) for x, y in ((-180, 19), (180, 19), (180, 131), (-180, 131))], lambda x, y, e=e: case.deck(y) + e) for e in (-1, 1.5)]
     out.append(geo.loft("f", slab, m["key"]))
     lay = pl.layer(out[-1].data, "art").data
     for q in lay:
@@ -97,6 +98,8 @@ def build(a, arts):
         swatch(g, flat, m["plate"])
 
     def far():
+        # the 0.6 mm parting line is as thin as a texel: a soft tone keeps it from breaking into black dashes
+        m["gap"]["flat"] = [c * 0.5 for c in m["case"]["flat"]]
         b, c = far_small(m)
         return [*place(far_box(m), AT_PC), *place(tv.far(m), AT_TV), *place(b, AT_PSU), *place(c, AT_BOX)]
 
@@ -107,6 +110,7 @@ def build(a, arts):
         "ground": paint(m["case"]),
         "far": far,
         "noao": ("cables",),
+        "far_size": 2048,
         "ao_size": {"system": (2048, 2048), "keys": (2048, 1024), "monitor": (1024, 1024), "psu": (512, 512)},
         "planar": {"keys": ("key",)},
         "panels": {

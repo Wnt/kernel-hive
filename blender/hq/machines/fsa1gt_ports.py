@@ -109,6 +109,7 @@ def sides(m, arts):
         p += q
     # disk drive: grey shutter behind the slit
     a, b, z = DISK
+    p.append(geo.box("drivebox", (0.6, b - a + 3, 35.5), (201.0, (a + b) / 2, 3.0), m["base"], 0))  # front of the drive's metal box
     p.append(geo.box("driveback", (0.6, b - a + 3, 11), (201.0, (a + b) / 2, z - 5.5), m["void"], 0))
     p.append(geo.box("shutter", (0.8, b - a - 1, 6.0), (202.3, (a + b) / 2, z - 2.4), m["flap"], 0.3, 1))
     return p

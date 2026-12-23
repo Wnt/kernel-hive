@@ -119,15 +119,15 @@ DIN_END, POWER_END, PHONO_END = 40.0, 58.0, 34.0
 
 def din_plug(m):
     """Smooth barrel that nearly fills the arch, then a ribbed neck."""
-    p = [geo.cylinder("sleeve", 6.6, -1.6, 2.6, "y", m["nickel"], (0, 0), 20)]
-    p.append(cone(m["lead"], [(7.6, 1.8), (8.4, 2.6), (8.5, 14), (7.9, 16.5), (5.6, 18.5), (5.3, 31), (4.6, 32), (3.0, 32.4), (3.0, DIN_END)], 20))
+    p = [geo.cylinder("sleeve", 6.6, -1.6, 1.0, "y", m["nickel"], (0, 0), 20)]
+    p.append(cone(m["lead"], [(7.6, 0.1), (8.4, 0.9), (8.5, 14), (7.9, 16.5), (5.6, 18.5), (5.3, 31), (4.6, 32), (3.0, 32.4), (3.0, DIN_END)], 20))
     p += [geo.cylinder("rib", 5.75, 20.0 + i * 2.3, 21.4 + i * 2.3, "y", m["lead"], (0, 0), 14) for i in range(5)]
     return p
 
 
 def long_phono(m):
     """Phono plug with a long smooth barrel, two grooves near its end."""
-    p = [geo.loft("cup", [circle(4.25, -2.6), circle(4.25, 0.2), circle(4.75, 0.4), circle(4.75, 7), circle(3, 7)], m["nickel"], False, False)]
+    p = [geo.loft("cup", [circle(4.25, -2.6), circle(4.25, 0.2), circle(4.75, 0.4), circle(4.75, 7), circle(3, 7)], m["tvnickel"], False, False)]
     rings = [(4.9, 5.2), (5.4, 5.8), (5.4, 24.0), (4.9, 24.2), (4.9, 24.8), (5.4, 25.0), (5.4, 27.2), (4.6, 28.6), (3.0, 29.0), (2.4, 29.2), (2.4, PHONO_END)]
     p.append(cone(m["lead"], rings, 18))
     return p
@@ -165,7 +165,7 @@ def modulator(m, arts):
     # slide switch and phono socket on the right
     p.append(geo.box("slide", (0.6, 9, 4), (MW / 2 + 0.1, -31, 9.5), m["black"], 0.1, 1))
     p.append(geo.box("slider", (3.4, 3, 2.6), (MW / 2 + 1.4, -32.6, 10.2), m["black"], 0.3, 1))
-    p.append(geo.cylinder("phono", 4.2, MW / 2 - 0.5, MW / 2 + 6, "x", m["nickel"], MOD_PHONO[1:], 18))
+    p.append(geo.cylinder("phono", 4.2, MW / 2 - 0.5, MW / 2 + 6, "x", m["plated"], MOD_PHONO[1:], 18))
     x, y, zz = MOD_LEAD
     p.append(geo.cylinder("grommet", 5.0, y - 1.6, y + 0.5, "y", m["black"], (x, zz), 16, 0.4))
     for i in range(7):

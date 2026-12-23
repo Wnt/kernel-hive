@@ -288,14 +288,58 @@ def mouse_body(m):
         (y0, x0), (y1, x1) = side[k - 1], side[k]
         return x0 + (x1 - x0) * (y - y0) / (y1 - y0)
 
-    st = [(-31, 0.2, 12.2), (-25, 1.5, 17.5), (-19, 1.9, 20.5), (0, 2.0, 21.0), (20, 1.9, 20.0), (38, 1.7, 17.0), (45, 0.2, 13.0)]
+    st = [(-31, 0.2, 12.2), (-29.8, 1.3, 13.3), (-25, 1.5, 17.5), (-19, 1.9, 20.5), (0, 2.0, 21.0), (20, 1.9, 20.0), (38, 1.7, 17.0), (43.8, 1.3, 13.7), (45, 0.2, 13.0)]
+    edge = []
     for s in (-1, 1):
         rows = [[Vector((s * (half(y) - d), y, 2.6)), Vector((s * 60, y, 2.6)), Vector((s * 60, y, z)), Vector((s * (half(y) - d), y, z))] for y, d, z in st]
-        geo.cut(ob, [geo.loft("t", rows, None)], m["mouse"])
-    for f in ob.data.polygons:  # shadow line along the top of the grips
-        if f.normal.z < -0.6 and f.center.z > SEAM and abs(f.center.x) > 20:
-            f.material_index = ob.data.materials.find(m["groove"].name)
-    return ob, plain
+        geo.cut(ob, [geo.loft("t", rows, None)], m["feet"])
+    part_grips(ob, m)
+    bpy.context.view_layer.update()
+    # the dark seam runs on over the top of each grip and joins the seam round the case at both ends
+    way = [(-34.5, SEAM - 0.45), (-32.0, SEAM - 0.3), *[(y, z + 0.1) for y, _, z in st], (45.8, SEAM - 0.3), (48.0, SEAM - 0.45)]
+    for s in (-1, 1):
+        edge.append(seam_strip(plain, way, s, m["groove"]))
+    return ob, plain, edge
+
+
+def part_grips(ob, m):
+    """Give the grips a mesh of their own, so that their shade cannot run over into the shell above in the shade map."""
+    k = ob.data.materials.find(m["feet"].name)
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    faces = [f for f in bm.faces if f.material_index == k]
+    bmesh.ops.split(bm, geom=faces)
+    for f in bm.faces:
+        if f.material_index == k:
+            f.material_index = 0
+    bm.to_mesh(ob.data)
+    bm.free()
+
+
+def seam_strip(shell, way, s, mat, wide=0.75, lift=0.16):
+    """Dark line on the flank of the uncut `shell` along `way` (y, z), `wide` mm high upwards from it."""
+    vs, fine = [], []
+    for (y0, z0), (y1, z1) in zip(way, way[1:], strict=False):
+        n = max(1, round(math.hypot(y1 - y0, z1 - z0) / 3))
+        fine += [(y0 + (y1 - y0) * i / n, z0 + (z1 - z0) * i / n) for i in range(n)]
+    for y, z in [*fine, way[-1]]:
+        row = []
+        for q in (0, wide):
+            hit, at, n, _ = shell.ray_cast(Vector((s * 60, y, z + q)), Vector((-s, 0, 0)))
+            row.append(at + n * lift)
+        vs.append(row)
+    bm = bmesh.new()
+    pts = [[bm.verts.new(v) for v in r] for r in vs]
+    for a, b in zip(pts, pts[1:], strict=False):
+        f = bm.faces.new((a[0], b[0], b[1], a[1]) if s > 0 else (a[0], a[1], b[1], b[0]))
+        f.smooth = True
+    me = bpy.data.meshes.new("gripseam")
+    bm.to_mesh(me)
+    bm.free()
+    new = bpy.data.objects.new("gripseam", me)
+    bpy.context.collection.objects.link(new)
+    me.materials.append(mat)
+    return new
 
 
 def borrow_normals(ob, plain, lift=0.25):
@@ -369,14 +413,14 @@ def drape(ob, pts, half, mat, lift=0.12, name="rib"):
 
 
 def mouse(m, arts):
-    ob, plain = mouse_body(m)
+    ob, plain, seams = mouse_body(m)
     bpy.context.view_layer.update()
     line = lambda a, b, n: [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n - 2.2 * ((a[0] + (b[0] - a[0]) * i / n) / 30) ** 2) for i in range(n + 1)]  # noqa: E731
     grooves = [score(ob, "x", 19, -33.5, 33.5, None), score(ob, "y", 7, 19, 56.5, None)]
     for g in grooves:
         geo.cut(ob, [g], m["black"])
     borrow_normals(ob, plain)
-    out = [ob]
+    out = [ob, *seams]
     for i in range(14):
         y = 23.5 + 1.75 * i
         out.append(drape(ob, line((-20.5, y), (1.0, y), 6), 0.3, m["groove"]))
@@ -391,7 +435,11 @@ def mouse(m, arts):
     # underside: ball ring, label, gliding pads
     z, r = 1.34, (-1, 0, 0)
     disc = lambda n, rad, x, y, zz, mat: geo.face(n, [(x + rad * math.cos(i * math.pi / 10), y + rad * math.sin(i * math.pi / 10), zz) for i in range(20)], (0, 0, -1), m[mat])  # noqa: E731
-    out += [disc("ballring", 21, 0, 16, z, "smooth"), disc("ballhole", 9, 0, 16, z - 0.05, "void"), geo.loft("ball", [geo.xy([(q * math.cos(i * math.pi / 7), 16 + q * math.sin(i * math.pi / 7)) for i in range(14)], zz) for q, zz in ((8.2, 1.25), (6.2, 0.7), (2.5, 0.35))], m["feet"], False, True)]
+    out += [disc("ballring", 21, 0, 16, z, "smooth"), disc("ballhole", 9, 0, 16, z - 0.05, "void"), geo.loft("ball", [geo.xy([(q * math.cos(i * math.pi / 7), 16 + q * math.sin(i * math.pi / 7)) for i in range(14)], zz) for q, zz in ((8.2, 1.25), (6.2, 0.7), (2.5, 0.35))], m["mouse"], False, True)]
+    for s in (-1, 1):  # two ribbed fields to turn the ring by
+        for i in range(8):
+            u = s * (11 + 1.1 * i)
+            out.append(geo.face("ringrib", [(u - 0.28, 9.5, z - 0.04), (u - 0.28, 22.5, z - 0.04), (u + 0.28, 22.5, z - 0.04), (u + 0.28, 9.5, z - 0.04)], (0, 0, -1), m["groove"]))
     out.append(dec(m, arts, "mouselabel", (0, -14.5, z - 0.03), r, (0, 1, 0), mat="plate"))
     for s in (-1, 1):
         out.append(geo.cylinder("glide", 3.6, 0.3, 1.5, "z", m["gliss"], (s * 19.5, 46), 10))

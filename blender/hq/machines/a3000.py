@@ -4,7 +4,8 @@
 The Amiga mouse comes from the Amiga 500 set; its place is on the desk right of the keyboard, near (300, -290, 0),
 and the space there is left free.
 
-How the unit opens, in this order (the display is lifted off and the keyboard set aside first):
+How the unit opens, in this order (the display is lifted off first):
+  1 panel_keyboard, panel_lead   the keyboard is pulled off its socket and brought forward with its cord
   1 panel_screws_l, panel_screws_r   two painted screws in each skirt, drawn out sideways
   2 panel_cover    sheet cover with the front moulding, the grille and the power button on its rod, slides forward 430 mm
 The lamps, the drives and the rear panel stay with the tray.
@@ -77,7 +78,7 @@ def din_plug(m, y, z, x):
 
 
 def cables(m):
-    """Keyboard cord into the right flank; display cord down to the 31 kHz video port."""
+    """Keyboard cord into the right flank; display cord down to the 31 kHz video port. Returns the two apart."""
     c = m["cable"]
     ex, ey, ez = (p + q for p, q in zip(kbd.EXIT, KEYS, strict=True))
     py, pz = UNIT[1] + rear.KBD[0], rear.KBD[1]
@@ -90,18 +91,19 @@ def cables(m):
     # the straight ends run into the coil along its own direction, so that no kink shows
     p0, p1 = h[0] - (h[1] - h[0]).normalized() * 9, h[-1] + (h[-1] - h[-2]).normalized() * 9
     p0.z, p1.z = max(p0.z, 2.6), max(p1.z, 2.6)
-    out = [geo.tube("cord", [(ex, ey - 2, ez), (ex, ey + 6, ez - 1), (ex + 5, ey + 19, 14), (ex + 20, ey + 34, 4.0), (p0.x - 9, p0.y - 15, 2.8), p0, h[0]], 2.35, c, 8, 5),
+    out = [geo.tube("caps_cord", [(ex, ey - 2, ez), (ex, ey + 6, ez - 1), (ex + 5, ey + 19, 14), (ex + 20, ey + 34, 4.0), (p0.x - 9, p0.y - 15, 2.8), p0, h[0]], 2.35, c, 8, 5),
            apple.coil("coil", path, r, 2.35, TURNS, c, 5, 7),
-           geo.tube("cord", [h[-1], p1, (p1.x + 3, p1.y + 12, 3.4), (x + r + 9, py - 14, 5), (x + r + 8, py - 3, 13), (x + r - 5, py, pz), (px + 40, py, pz)], 2.35, c, 8, 5),
+           geo.tube("caps_cord", [h[-1], p1, (p1.x + 3, p1.y + 12, 3.4), (x + r + 9, py - 14, 5), (x + r + 8, py - 3, 13), (x + r - 5, py, pz), (px + 40, py, pz)], 2.35, c, 8, 5),
            *din_plug(m, py, pz, px)]  # fmt: skip
     geo.shade(out[1], math.radians(80))
     vx, vz, vy = rear.X(rear.VGA[0]), rear.VGA[1], UNIT[1] + rear.F + 0.3
-    out += ports.dsub_plug(m, vx, vz, vy, 31.5, 15.5, 32, "cable", 24.99, 7.6, 2.5, 9)
+    video = ports.dsub_plug(m, vx, vz, vy, 31.5, 15.5, 32, "cable", 24.99, 7.6, 2.5, 9)
+    # "caps" in a name: build.py leaves its normals round; weighted by area, a bent cord's snap to one face and show as smears
     # the display cord leaves its rear on the right, falls behind the computer and crosses to the port along the desk
     sx, sy, sz = (p + q for p, q in zip(mon.EXIT, MON, strict=True))
     p = [(sx, sy, sz), (sx, sy + 16, sz), (sx - 3, sy + 42, sz - 26), (sx - 10, sy + 58, 140), (sx - 20, sy + 66, 56), (sx - 46, sy + 74, 9), (sx - 84, sy + 78, 3.8), (0, sy + 78, 3.8),
          (vx + 44, vy + 88, 3.8), (vx + 10, vy + 82, 5), (vx, vy + 64, vz - 2), (vx, vy + 47, vz)]  # fmt: skip
-    return [*out, geo.tube("video", p, 3.8, c, 10, 6)]
+    return out, [*video, geo.tube("caps_video", p, 3.8, c, 10, 6)]
 
 
 def far_solids(m):
@@ -123,22 +125,24 @@ def build(a, arts):
     body += rear.supply(m, arts) + rear.slots(m, arts) + rear.connectors(m, arts) + rear.prints(m, arts) + rear.screws(m, arts) + rear.side(m, arts)
     parts, glass = mon.monitor(m, arts)
     keys = kbd.keyboard(m, arts)
-    cords = cables(m)
+    lead, cords = cables(m)
     swatch = arts["swatch"]
     for n, near in (("bed", "slate"), ("fan", "rubber"), ("kgroove", "groove"), ("ink", "dark")):
         swatch.setdefault(n, swatch[near])
-    for group in (cover, left, right, body, parts, keys, cords):
+    for group in (cover, left, right, body, parts, keys, lead, cords):
         cbm.swatch(group, swatch, m["plate"])
     place([*cover, *left, *right, *body], UNIT)
     place([*parts, glass], MON)
     place(keys, KEYS)
     uy = UNIT[1]
     return {
-        "groups": {"system": body, "monitor": parts, "keyboard": keys, "cables": cords},
-        "glass": glass, "ground": paint(m["cream"]), "far": lambda: far_solids(m), "noao": (), "far_size": 2048,
-        "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "keyboard": (2048, 1024), "cables": (512, 512)},
+        "groups": {"system": body, "monitor": parts, "keyboard": [], "cables": cords},
+        "glass": glass, "ground": paint(m["cream"]), "far": lambda: far_solids(m), "noao": ("cables",), "far_size": 2048,
+        "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "keyboard": (2048, 1024)},
         "planar": {"keyboard": ("keywhite", "keygrey")},
         "panels": {
+            "panel_keyboard": {"of": "keyboard", "parts": keys, "pivot": KEYS, "move": (60, -390, 0), "order": 1},
+            "panel_lead": {"of": "cables", "parts": lead, "pivot": KEYS, "move": (60, -390, 0), "order": 1},
             "panel_screws_l": {"of": "system", "parts": left, "pivot": (-174, uy + 200, 18), "move": (-60, 0, 0), "order": 1},
             "panel_screws_r": {"of": "system", "parts": right, "pivot": (174, uy + 200, 18), "move": (60, 0, 0), "order": 1},
             "panel_cover": {"of": "system", "parts": cover, "pivot": (0, uy, 60), "move": (0, -430, 0), "order": 2},

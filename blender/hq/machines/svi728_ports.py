@@ -125,7 +125,7 @@ def expansion(m):
     z, y = 15.8, 207.2
     lp = lambda w, h, yy, r=0.4: geo.xz(geo.rrect(w, h, r, 1, -14.2, z), yy)  # noqa: E731
     p = [geo.loft("header", [lp(68.6, 9.0, 200), lp(68.6, 9.0, y), lp(65.6, 6.4, y), lp(65.6, 6.4, y - 6.5)], m["void"], False, True)]
-    p += pins(m, "way", [(16.1 - 2.54 * i, z + s * 1.27) for i in range(25) for s in (-1, 1)], 0.34, y - 6.4, y - 3.6, "tinplate", 4)
+    p += pins(m, "way", [(16.1 - 2.54 * i, z + s * 1.27) for i in range(25) for s in (-1, 1)], 0.28, y - 6.4, y - 3.6, "tin", 4)
     for s, x in ((1, 28.2), (-1, -55.4)):
         p.append(geo.box("cheek", (8.4, 7, 9.4), (x - s * 3.0, y - 4.6, z - 4.7), m["soft"], 0.4, 1))
         p.append(geo.box("latch", (8.0, 6.0, 4.0), (x + s * 3.8, 209.4, z - 3.9), m["black"], 0.4, 1))
@@ -160,7 +160,8 @@ def printer(m):
         p += screw(m, cx, z + 0.4, y, 2.3)
         for q in (-1, 1):
             p.append(geo.box("lug", (2.6, 3.0, 0.7), (cx - s * 1.4, y + 1.5, z + q * 4.9 - 0.35), m["steel"], 0.15, 1))
-        wire = [(17.0, 5.0, 1.6), (20.4, 4.4, 3.6), (24.6, 6.4, 7.0), (28.8, -1.2, 9.4), (24.8, -8.0, 7.0), (20.4, -4.0, 3.6), (17.0, -4.6, 1.6)]
+        shoulder, tip = (23.0, 25.8) if s > 0 else (22.2, 23.8)
+        wire = [(17.0, 5.0, 1.6), (20.4, 4.4, 3.6), (shoulder, 6.4, 7.0), (tip, -1.2, 9.4), (shoulder, -8.0, 7.0), (20.4, -4.0, 3.6), (17.0, -4.6, 1.6)]
         path = [(x + s * a, y + d, z + b) for a, b, d in wire]
         # corners of the wire stay sharp: two points close to each of the three outer ones
         fine = []
@@ -360,7 +361,7 @@ def cables(m, at_pc, at_tv, at_psu, at_box):
     x = at_pc[0] + side(POWER[1]) - SINK
     p += shift(power_plug(m), (x, y, z), -90)
     sx, sy, sz = (at_psu[i] + LOW[i] for i in range(3))
-    p.append(lead("low", [(x + POWER_END - 2, y, z), (x + POWER_END + 8, y, z - 1.5), (x + POWER_END + 32, y + 2, 4.2), (sx + 8, y + 18, 3.0), (sx + 10, sy - 52, 3.4), (sx + 1, sy - 34, 13), (sx, sy - 19, sz)], 2.9, k, 7))
+    p.append(lead("low", [(x + POWER_END - 2, y, z), (x + POWER_END + 12, y, z - 1.2), (x + POWER_END + 40, y + 3, 3.6), (sx + 8, y + 18, 3.0), (sx + 10, sy - 52, 3.4), (sx + 1, sy - 34, 13), (sx, sy - 19, sz)], 2.9, k, 8, 0.08))
     # the two mains leads, over the rear edge of the desk
     sx, sy, sz = (at_psu[i] + MAINS[i] for i in range(3))
     p.append(flat_twin("psumains", [(sx, sy + 8, sz), (sx, sy + 24, sz - 3), (sx + 5, sy + 48, 4), (sx + 14, sy + 80, 1.7), (sx + 26, sy + 150, 1.7), (sx + 14, 320, 1.7)], 5.0, 2.8, k))

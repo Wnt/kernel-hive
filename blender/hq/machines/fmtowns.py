@@ -100,7 +100,7 @@ def build(a, arts):
     return {
         "groups": {"system": system, "monitor": monitor, "keyboard": keys, "mouse": mouse, "cables": cables},
         "glass": glass, "ground": paint(m["body"]), "far": lambda: far_solids(m), "noao": (),
-        "ao_size": {"system": (2048, 2048), "monitor": (1024, 1024), "keyboard": (2048, 1024), "mouse": (512, 512), "cables": (512, 512)},
+        "ao_size": {"system": (2048, 2048), "monitor": (1024, 1024), "keyboard": (2048, 1024), "mouse": (1024, 1024), "cables": (1024, 1024)},
         "planar": {"keyboard": ("key",)},
         "panels": {
             "panel_side_left": door(t["left"], (-72, 203, 24), (-260, 0, 0), 1),

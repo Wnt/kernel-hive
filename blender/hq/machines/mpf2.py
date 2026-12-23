@@ -61,8 +61,7 @@ def build(a, arts):
     base += fills
     for g in (top, base, keys, front, rear):
         place(g, AT_PC)
-    tv.RASTER = RASTER  # this process only: the MPF-II leaves a border round its picture
-    screen, glass, _ = tv.television(m, arts)
+    screen, glass, _ = tv.television(m, arts, raster=RASTER)  # the MPF-II leaves a border round its picture
     place([*screen, glass], AT_TV)
     kb, kbkeys = desk.keyboard(m, arts)
     kbd = place(kb + kbkeys, AT_KB)

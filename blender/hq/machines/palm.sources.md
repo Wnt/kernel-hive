@@ -33,7 +33,7 @@ Two more pictures (/02, /04) were fitted together with /01: height to width is 1
 | Scroll buttons | two, 9.3 x 3.9 mm, bowed outer edges, almost flat tops | /01, /04; keyboard/painikkeet-lahelta | SCALED |
 | Power and backlight button | green, 5 x 7.1 mm, raised sun with six rays, hollow under it | /01, /08 | SCALED |
 | Contrast wheel | ribbed, in a notch 11.8 mm long in the left edge | /08 | SCALED |
-| Stylus | 99 mm, 4.9 mm thick, grooves 12.8, 16.7 and 20.2 mm from the tip, clip with five ribs | /01, /06, /07, /11; mouse/kyna-lahelta | SCALED |
+| Stylus | 99 mm, 4.9 mm thick, grooves 12.8, 16.7 and 20.2 mm from the tip, clip with five ribs, its upper end standing 2 mm out of the case | /01, /06, /07, /11; mouse/kyna-lahelta | SCALED |
 | Memory door | 70.5 x 47 mm, wraps over the top edge | /05, /11 | SCALED; does not open here |
 | Battery cover | 55 x 25.6 mm, steps at the edge, latch inside, D-shaped thumb hollow 8.3 x 14.5 mm | /05, /06; logos/takakilpi, ports/alareuna-liitin-viistosta | SCALED; depth of the hollow, 1 mm, ESTIMATE |
 | Warning sticker in the cover | red, four lines | /06 | SCALED; its first word is worn in the photo |

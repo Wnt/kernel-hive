@@ -88,10 +88,10 @@ def cables(m, arts, tower, mon, keys, mouse):
     plug, (px, py, pz) = din_plug(m, tx - 55.2, ty - 0.2, tz + 14.3)
     kx, ky = keys[0] + inp.X(inp.CORD_U), keys[1]
     r, lane, z = 6.2, ky + 13, 8.4
-    a, b = (kx - 24, lane, z), (kx - 120, lane, z)
+    a, b = (kx - 24, lane, z), (kx - 210, lane, z)
     out += [*plug, geo.cylinder("kbgland", 4.4, ky - 1, ky + 5, "y", m["dark"], (kx, 11.6), 12)]
     out.append(geo.tube("kcord", [(kx, ky + 1, 11.6), (kx, ky + 7, 11.0), (kx - 5, lane - 0.5, 6.6), (a[0] + 5, lane + 4, 4.6), (a[0], a[1] + r, a[2])], 2.2, k, 7, 5))
-    out.append(coil(a, b, r + 1.6, 32, k))
+    out.append(coil(a, b, r + 1.6, 58, k, 7))
     out.append(geo.tube("kcord", [(b[0], b[1] + r, b[2]), (b[0] - 8, lane + 7, 5), (b[0] - 14, lane + 17, 3.4), (b[0], lane + 28, 2.6), (b[0] + 40, lane + 34, 2.6), (px - 22, py - 4, 7), (px - 9, py, pz - 1.5), (px - 1, py, pz), (px + 4, py, pz)], 2.2, k, 7, 5))
     # mouse: into the right one of the two pad sockets
     plug, (qx, qy, qz) = pad_plug(m, tx + 46.8, ty + 8.4, tz + 15.3)
@@ -109,16 +109,16 @@ def cables(m, arts, tower, mon, keys, mouse):
     back = max(e1[1], e2[1])
     out += p1 + p2
     out.append(geo.tube("video", [(e1[0], e1[1] - 2, e1[2]), (e1[0], e1[1] + 9, e1[2] - 1), (e1[0] + 5, e1[1] + 34, e1[2] - 34), (e1[0] + 22, back + 52, 22), (e1[0] + 60, back + 62, 4.2), (e2[0] - 87, back + 64, 4.2), (e2[0] - 47, back + 65, 12.4),
-                                  (e2[0] - 14, back + 58, 34), (e2[0] - 2, back + 50, e2[2] * 0.55), (e2[0], e2[1] + 26, e2[2] - 26), (e2[0], e2[1] + 7, e2[2] - 1), (e2[0], e2[1] - 2, e2[2])], 3.8, k, 7, 5))  # fmt: skip
+                                  (e2[0] - 14, back + 58, 34), (e2[0] - 2, back + 50, e2[2] * 0.55), (e2[0], e2[1] + 26, e2[2] - 26), (e2[0], e2[1] + 7, e2[2] - 1), (e2[0], e2[1] - 2, e2[2])], 3.8, k, 7, 4))  # fmt: skip
     # mains: the display's fixed cord goes to the outlet of the tower, the tower's own cord ends in a plug on the desk
     p, e = mains_plug(m, tx - rear.OUTLET[0], ty + D - 3.4, tz + rear.OUTLET[1])
     out += p
     cx, cz = mon[0] + mo.CORD[0], mon[2] + mo.CORD[1]
     y1 = mon[1] + mo.D + 24
     out.append(geo.tube("mains", [(cx, y1 - 2, cz), (cx, y1 + 8, cz - 1), (cx + 3, y1 + 28, cz - 26), (cx + 14, y1 + 40, cz * 0.4), (cx + 36, y1 + 44, 8), (cx + 74, y1 + 42, 4), (20, y1 + 40, 4), (e[0] - 60, y1 + 38, 4),
-                                  (e[0] - 14, e[1] + 40, 6), (e[0] - 1, e[1] + 16, 16), (e[0], e[1] + 4, e[2] - 0.6), (e[0], e[1] - 2, e[2])], 3.7, k, 6, 5))  # fmt: skip
+                                  (e[0] - 14, e[1] + 40, 6), (e[0] - 1, e[1] + 16, 16), (e[0], e[1] + 4, e[2] - 0.6), (e[0], e[1] - 2, e[2])], 3.7, k, 6, 4))  # fmt: skip
     p, w = loose_plug(m, tx + 6, ty + D + 236)
     out += p
     gx, gy, gz = tx + rear.CORD[0], ty + D + 25, tz + rear.CORD[1]
-    out.append(geo.tube("mains", [(gx, gy - 2, gz), (gx, gy + 7, gz - 1), (gx + 3, gy + 26, 14.5), (gx + 6, gy + 42, 11.8), (gx + 6, gy + 66, 4), (gx - 2, gy + 118, 4), (w[0], w[1] - 34, 5), (w[0], w[1] - 5, w[2] - 0.6), (w[0], w[1] + 2, w[2])], 3.7, k, 6, 5))
+    out.append(geo.tube("mains", [(gx, gy - 2, gz), (gx, gy + 7, gz - 1), (gx + 3, gy + 26, 14.5), (gx + 6, gy + 42, 11.8), (gx + 6, gy + 66, 4), (gx - 2, gy + 118, 4), (w[0], w[1] - 34, 5), (w[0], w[1] - 5, w[2] - 0.6), (w[0], w[1] + 2, w[2])], 3.7, k, 6, 4))
     return out

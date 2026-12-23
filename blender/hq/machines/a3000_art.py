@@ -136,9 +136,19 @@ def badge1950(k=20):
     d.rectangle((0, 0, im.width - 1, im.height - 1), outline=(170, 171, 167), width=round(0.25 * k))
     c = commodore(39.4 * k, (240, 241, 238), 0.142)
     im.paste(c, (round(4 * k), round(6.9 * k - c.height / 2)), c)
-    n = ink("1950", face("Michroma.ttf", 200), (240, 241, 238), 17.6 * k, 4.4 * k, 12)
-    im.paste(n, (round(44.4 * k), round(6.75 * k - n.height / 2)), n)
-    return im.convert("RGBA")
+    # Michroma's 1 stands on a foot; the real one is a bare stem with a flag
+    x, y, hi = 43.9 + 0.6, 6.75 - 2.2, 4.4
+    one = art.Image.new("L", (im.width * 4, im.height * 4), 0)
+    pts = [(x + 1.85, y), (x + 3.2, y), (x + 3.2, y + hi), (x + 1.85, y + hi), (x + 1.85, y + 1.45), (x, y + 2.05), (x, y + 0.85)]
+    art.ImageDraw.Draw(one).polygon([(p * 4 * k, q * 4 * k) for p, q in pts], fill=255)
+    im.paste((240, 241, 238), (0, 0), one.resize(im.size, art.Image.LANCZOS))
+    n = ink("950", face("Michroma.ttf", 200), (240, 241, 238), 14.4 * k, hi * k, 11)
+    im.paste(n, (round((x + 3.9) * k), round(y * k)), n)
+    corner = art.Image.new("L", im.size, 0)
+    art.ImageDraw.Draw(corner).rounded_rectangle((0, 0, im.width - 1, im.height - 1), round(0.8 * k), fill=255)
+    out = art.Image.new("RGB", im.size, (159, 157, 159))  # colour of the rim
+    out.paste(im, (0, 0), corner)
+    return out.convert("RGBA")
 
 
 def wide(s, w, h, colour=INK, bold=False, thin=False):

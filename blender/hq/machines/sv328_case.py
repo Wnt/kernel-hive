@@ -247,9 +247,9 @@ def rounded_prism(q, r, a, b, mat=None):
 def feet(m):
     p = []
     for x in (-157.5, 157.5):
-        for y in (47.5, 192.0):
-            ring = lambda r, z: geo.xy([(x + r * math.cos(math.tau * i / 28), y + r * math.sin(math.tau * i / 28)) for i in range(28)], z)  # noqa: B023, E731
-            p.append(geo.loft("cone", [ring(16.8, 0.3), ring(16.6, -0.3), ring(12.4, -2.0), ring(10.5, -4.1), ring(10.1, -4.5), ring(8.9, -4.5), ring(8.9, -3.2)], m["case"], False, True))
+        for y in (47.5, 192.0):  # the rear cones stop short of the arch of the DIN socket
+            ring = lambda r, z: geo.xy([(x + r * math.cos(math.tau * i / 28), min(y + r * math.sin(math.tau * i / 28), 206.3)) for i in range(28)], z)  # noqa: B023, E731
+            p.append(geo.loft("cone", [ring(16.8, 0.3), ring(16.6, -0.3), ring(12.4, -2.0), ring(10.5, -4.1), ring(10.1, -4.5), ring(8.9, -4.5), ring(8.9, -3.2)], m["case"], True, True))
             p.append(geo.loft("foot", [ring(8.7, -3.3), ring(8.7, -FOOT + 0.5), ring(8.2, -FOOT)], m["rubber"], False, True))
     return p
 

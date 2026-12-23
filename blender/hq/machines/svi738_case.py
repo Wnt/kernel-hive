@@ -102,20 +102,21 @@ def upper(m, arts):
     geo.cut(mid, [geo.box("t", (20, 54.9, 40), (194.8, 202.25, 30), None, 0)], k)
     geo.cut(mid, [geo.box("t", (30, 97.4, 30), (190, 201.8, 20.3), None, 0)], k)
     geo.cut(mid, [geo.box("t", (30, 54.9, 40), (190, 202.25, 16.8), None, 0)], k)
-    back = lid_shell("back", YR - 0.5, D, HW, lambda y: REAR_TOP, 4.5, (0.6, 5), k, bulge=1.6)
+    back = lid_shell("back", YR - 2.5, D, HW, lambda y: REAR_TOP, 4.5, (0.6, 5), k, bulge=1.6)
     geo.cut(back, [geo.box("t", (360, 14, 12), (0, YR, 39.8), None, 0)], k)
     ys = [269.0 + 4.75 * i for i in range(5)]
     geo.cut(back, [geo.box("t", (400, 2.7, 6), (0, y, REAR_TOP - 1.5), None, 0) for y in ys], k)
     geo.cut(back, [geo.box("t", (30, 2.7, 20), (s * (HW - 2.1 + 15), y, 46.8), None, 0) for y in ys for s in (-1, 1)], k)
     pitch = 34.7
     geo.cut(back, [geo.box("t", (29.2, 1.7, 12), ((i - 4.5) * pitch, y, REAR_TOP - 8), None, 0) for i in range(10) for y in ys], k)
-    ramp = geo.prism("ramp", [(YR - 0.6, 55), (264.6, 55), (264.6, REAR_TOP + 0.02), (262.2, REAR_TOP + 0.5), (YR - 0.6, 58.9)], "x", -HW + 1.7, HW - 1.7, k)
+    ramp = geo.prism("ramp", [(YR - 0.6, 55), (264.6, 55), (264.6, REAR_TOP + 0.02), (262.2, REAR_TOP + 0.5), (YR - 0.6, 58.9)], "x", -181.9, 181.9, k)
     p = [front, mid, back, door, ramp]
     p.append(geo.box("fill_vents", (356, 32, 0.6), (0, 278, 46), m["void"], 0))
     p.append(geo.box("fill_vents", (66, 92, 0.6), (-150.4, 205, 50), m["void"], 0))
     p.append(rim(k))
     for n, x, y, up in (("io", 139.3, 129.9, ON), ("disk", 156.2, 129.9, ON)):
-        p.append(geo.decal("d_" + n, *size(arts, n), (x, y, deck(y) + 0.05), (1, 0, 0), up, m["decal"], arts[n][0]))
+        p.append(slab("tablet", geo.rrect(13.4, 13.2, 0.5, 2, x, y), -0.4, 0.4, k))
+        p.append(geo.decal("d_" + n, *size(arts, n), (x, y, deck(y) + 0.45), (1, 0, 0), up, m["decal"], arts[n][0]))
     for x in (142.0, 160.3):
         p.append(slab("lamp", geo.rrect(5.3, 2.0, 0.2, 1, x, 120.6), -2.0, -0.25, m["led"]))
     p.append(geo.decal("d_xpress", *size(arts, "xpress"), (147.8, 293.8, REAR_TOP + 0.05), (1, 0, 0), FLATUP, m["decal"], arts["xpress"][0]))
@@ -189,9 +190,9 @@ def lower(m, arts):
     ports.side_holes(m, body)
     ports.rear_holes(m, body)
     vents(body, k)
-    lip = [geo.xy(geo.rrect(2 * (HW - i), 274 - 2 * i, 12, 5, 0, 138.5), lambda x, y, z=z: seam(y) + z) for i, z in ((1.2, -2), (1.2, 2), (2.3, 2), (2.3, -2))]
-    tongue = geo.loft("tongue", lip, m["soft"], closed=True)
-    geo.cut(tongue, [geo.box("t", (30, 99, 30), (190, 201.8, 25), None, 0)], m["soft"])
+    lip = [geo.xy(geo.rrect(2 * (HW - i), 274.8 - 2 * i, 13.6, 5, 0, 137.4), lambda x, y, z=z: seam(y) + z) for i, z in ((0.5, -2), (0.5, 2), (2.0, 2), (2.0, -2))]
+    tongue = geo.join([geo.loft("tongue", lip, k, closed=True), *(geo.prism("t", [(YF + 0.6, seam(YF) - 1.5), (YR - 0.6, seam(YR) - 1.5), (YR - 0.6, seam(YR) + 1.5), (YF + 0.6, seam(YF) + 1.5)], "x", *sorted((s * 185.0, s * (HWL - 0.5))), k) for s in (-1, 1))], "tongue")
+    geo.cut(tongue, [geo.box("t", (30, 99, 30), (190, 201.8, 25), None, 0)], k)
     p = [body, tongue]
     # overhang behind the panel, hollow from above
     plan = lambda i: geo.rrect(2 * (HW - i), D - PANEL + 1 - i, (0.3, 5, 5, 0.3), 4, 0, (PANEL - 1 + D - i) / 2)  # noqa: E731
@@ -200,10 +201,10 @@ def lower(m, arts):
     p.append(over)
     deckplate = geo.box("bottom", (2 * 181.4, PANEL - SKIRT, FLAT + 0.1), (0, (PANEL + SKIRT) / 2, 0), k, 0.6, 1)
     p += [deckplate, geo.box("lip", (2 * 173.0, 8, FLAT + 0.1), (0, PANEL + 1.5, 0), k, 0.6, 2)]
-    skin = [(SKIRT, 0), (D - 4.4, 0), (D - 2.6, 29.6), (YR - 0.4, 29.6), (YR - 0.4, 18.5), (SKIRT, 18.5)]
+    skin = [(SKIRT, 0), (D - 4.4, 0), (D - 2.6, 29.6), (295, 29.6), (295, seam(295) - GAP), (YR - 0.4, seam(YR) - GAP), (YR - 0.4, 18.5), (SKIRT, 18.5)]
     plate = [(145.6, 18.4), (258.4, 18.4), (YR, seam(YR) - GAP), (YF, seam(YF) - GAP)]
     for s in (-1, 1):
-        a = geo.prism("skirt", skin, "x", *sorted((s * 181.5, s * 185.3)), k, 0.6, 2)
+        a = geo.prism("skirt", skin, "x", *sorted((s * 181.5, s * (HW + 0.05))), k, 0.6, 2)
         b = geo.prism("cover", plate, "x", *sorted((s * 183.6, s * HWL)), k, 0.8, 2)
         if s > 0:
             for ob in (body, b):
@@ -299,10 +300,11 @@ def drive(m):
     body = geo.box("drivefront", (6, 101, 31.5), (x - 3, 201.8, 25.8), m["drive"], 0.3, 1)
     geo.cut(body, [geo.box("t", (20, 91.5, 4.9), (x, 201.0, 44.0), None, 0)], m["void"])  # the slot
     geo.cut(body, [geo.box("t", (5, 47, 14), (x + 1.2, 202.0, 45.6), None, 0)], m["void"])  # finger notch over it
-    p = [body, geo.box("fill_drive", (100, 101, 26), (125, 201.8, 28), m["void"], 0)]
+    p = [body, geo.face("fill_drive", [(175, 151, 41), (175, 252, 41), (165, 252, 54), (165, 151, 54)], (1, 0, 0.8), m["void"])]
     p.append(geo.box("slotroof", (4, 47, 1.2), (x - 3.0, 202.0, 55.2), m["drive2"], 0))
     p.append(geo.box("flap", (1.3, 91.0, 4.5), (x - 1.3, 201.0, 44.2), m["cream"], 0.3, 1))
-    p.append(geo.box("below", (1.1, 49.6, 15.2), (x - 0.2, 201.7, 28.6), m["drive2"], 0.3, 1))
+    p.append(geo.box("flap", (2.0, 49.6, 6.4), (x - 0.5, 201.7, 43.0), m["cream"], 0.3, 1))  # its middle is taller and stands proud
+    p.append(geo.box("below", (1.1, 49.6, 14.2), (x - 0.2, 201.7, 28.6), m["drive2"], 0.3, 1))
     p.append(geo.box("corner", (1.4, 23.2, 16.0), (x + 0.1, 238.6, 28.4), m["drive"], 0.4, 1))
     btn = geo.box("eject", (3.4, 15.4, 6.3), (x + 1.4, 240.1, 29.6), m["drive2"], 0.6, 2)
     return [*p, btn]

@@ -379,8 +379,8 @@ def single(draw, x0, y0, x1, y1, ppm=40):
 
 
 def dsub():
-    """Mating face of the DE-9 socket: five holes over four."""
-    s = Sheet(-8.6, -4.2, 8.6, 4.2, 30, "#141416")
+    """Mating face of the DE-9 socket: five holes over four. See-through: the dark insert behind it has the shape of the D."""
+    s = Sheet(-8.6, -4.2, 8.6, 4.2, 30)
     for n, y in ((5, 1.42), (4, -1.42)):
         for i in range(n):
             x = (i - (n - 1) / 2) * 2.74

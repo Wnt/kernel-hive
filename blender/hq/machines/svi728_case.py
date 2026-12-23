@@ -156,7 +156,7 @@ def lower(m, holes):
     geo.cut(ob, [geo.cylinder("t", 4.4, -3, 17, "z", None, q, 16) for q in SCREWS], m["case"])
     geo.shade(ob, math.radians(32))
     lip = [outline(HW - 1.0 - q, 1.0 + q, D - 1.0 - q, lambda y, d=d: seam(y) + d, 4, 3) for q, d in ((0, -1.0), (0, 1.2), (1.2, 1.2), (1.2, -1.0))]
-    p = [ob, geo.loft("tongue", lip, m["void"], closed=True), geo.box("fill_dark", (376, 178, 0.4), (0, 114, 6.4), m["void"], 0)]
+    p = [ob, geo.loft("tongue", lip, m["gap"], closed=True), geo.box("fill_dark", (376, 178, 0.4), (0, 114, 6.4), m["void"], 0)]
     p += [geo.prism("fill_front", [(24.6, 1.5), (25, 1.5), (12.6, 19.5), (12.2, 19.5)], "x", *sorted((s * 22, s * 156)), m["void"]) for s in (1, -1)]
     for q in DEEP:
         p.append(geo.cylinder("boss", 4.6, 2.0, 9.6, "z", m["void"], q, 14))

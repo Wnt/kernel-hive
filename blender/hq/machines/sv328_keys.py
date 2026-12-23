@@ -71,7 +71,7 @@ def board(m, arts):
     p.append(block(m, art, -182.2, -164.2, y(78.4), y(39.4), low))  # round CAPS LOCK
     p.append(step(m, art, 81.9, 98.4, 4, low))  # beside the right SHIFT
     p.append(block(m, art, -182.2, -135.8, 5 * u + 0.3, 6 * u - 0.3, 8.0))  # POWER ON
-    p.append(block(m, art, 55.6, 105.6, 5 * u + 0.3, 6 * u - 0.3, 7.4))
+    p.append(block(m, art, 55.6, 105.6, 5 * u + 0.3, 6 * u - 0.3, 7.4, lean=0.4))
     p.append(block(m, art, 100.0, 105.6, 0.4, 5 * u + 4, 7.4, lean=0.4))
     p += lamp(m, -170.6, y(43.6), low, False) + lamp(m, -170.4, 5.5 * u, 8.0, True)
     p.append(mark(m, arts, "poweron", 6.0, (-152.1, -5.5 * u, 8.04), (1, 0, 0), (0, 1, 0)))

@@ -35,11 +35,12 @@ def materials(a):
     decals, legends = f"{a}/fsa1gt_decals.png", f"{a}/fsa1gt_keys.png"
     return {n: pl.material(n, c, 0.55) for n, c in prints.SWATCH.items()} | tv.materials(a, decals) | {
         "case": pl.material("case", "#81878c", 0.56, normal=0.16, **g),
-        "strip": pl.material("strip", "#26272c", 0.42, normal=0.1, **g),
+        "strip": pl.material("strip", "#26272c", 0.42, normal=0.03, **g),
         "base": pl.material("base", "#5f6468", 0.6, normal=0.16, **g),
         "window": pl.material("window", "#ffffff", 0.14, tex=decals),
         "keyw": pl.material("keyw", "#d8d2bd", 0.55, tex=legends),
         "keyg": pl.material("keyg", "#a5a8a9", 0.55, tex=legends),
+        "stepg": pl.material("stepg", "#a5a8a9", 0.55, tex=legends),
         "decal": pl.material("decal", "#ffffff", 0.5, tex=decals, blend=True),
         "plate": pl.material("plate", "#ffffff", 0.5, tex=decals),
         "screen": pl.material("screen", "#1a2420", 0.12),
@@ -49,8 +50,9 @@ def materials(a):
 
 def far_box(m):
     k = m["case"]
-    prof = [(66, 8), (88, 51), (95, 82), (102, 86), (123, 82), (131, 76), (140, 65), (206, 65), (207, 8)]
-    a = [geo.prism("f", prof, "x", -206, 206, k)]
+    a = []  # the hump falls away at both ends: its section is lofted through them, or the bake misses the dark strip there
+    prof = ((66, 8, 0), (88, 51, 0), (95, 82, 12.4), (102, 86, 12.4), (123, 82, 7.4), (131, 76, 4.5), (140, 65, 0), (206, 65, 0), (207, 8, 0))
+    a.append(geo.loft("f", [[(x, y, z - drop * case.fall(x)) for y, z, drop in prof] for x in (-206, -193, -180, -165, 165, 180, 193, 206)], k))
     a.append(geo.loft("f", [geo.xy(geo.rrect(401, 152, (20, 0.2, 0.2, 20), 2, 0, -5.5), z) for z in (4, lambda x, y: case.deck_z(y))], k))
     u, (x, y) = prints.U, prints.KEY0
     px, py = x + prints.PAD_AT[0] * u, y + prints.PAD_AT[1] * u

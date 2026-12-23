@@ -99,7 +99,7 @@ def build(a, arts):
         "far_cables": True,
         "far_size": 2048,
         "under": 200,  # the whole back leans over the desk
-        "ao_size": {"system": (2048, 2048), "cables": (1024, 1024)},
+        "ao_size": {"system": (2048, 2048), "cables": (2048, 2048)},
         "panels": {
             "panel_stylus": {
                 "of": "system",

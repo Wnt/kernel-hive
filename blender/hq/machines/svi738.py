@@ -79,11 +79,11 @@ def far_machine(m):
     k, hw = m["case"], case.HW
     top = case.deck
     out = []
-    prof = [(0, 26), (0, top(0) - 2.5), (3, top(3)), (case.YF, top(case.YF)), (case.YF, case.LEDGE), (case.YR, case.LEDGE), (case.YR, case.REAR_TOP), (296, case.REAR_TOP), (300, 52), (300, 28.4),
+    prof = [(0, 26), (0, top(0) - 2.5), (3, top(3)), (case.YF - 0.5, top(case.YF)), (case.YF - 0.5, case.LEDGE), (case.YR, case.LEDGE), (case.YR, case.REAR_TOP), (296, case.REAR_TOP), (300, 52), (300, 28.4),
             (case.PANEL, 28.4), (case.PANEL, 0), (case.SKIRT, 0), (case.FOLD, case.FLAT)]  # fmt: skip
     out.append(geo.prism("f", prof, "x", -hw, hw, k))
     for s in (-1, 1):
-        out.append(geo.box("f", (3.5, 24, 28.6), (s * 183.5, 288, 0), k, 0))
+        out.append(geo.box("f", (3.5, 19.6, 28.6), (s * (hw - 1.75), 285.8, 0), k, 0))
         out.append(geo.box("f", (7.6, 22, 45), (s * 177.8, 265, -26), k, 0))
         out.append(geo.box("f", (1.4, case.YR - case.YF, 41), (s * 186.9, 202, 18.5), k, 0))
     out.append(geo.box("f", (363, 28, 13), (0, 267, -39.5), k, 0))
@@ -133,6 +133,7 @@ def build(a, arts):
         "ground": paint(m["case"]),
         "far": far,
         "noao": ("cables",),
+        "far_size": 2048,  # else the parting line breaks into dashes
         "ao_size": {"system": (2048, 2048), "keys": (2048, 1024), "monitor": (1024, 1024), "psu": (512, 512)},
         "planar": {"keys": ("key",)},
         "panels": {

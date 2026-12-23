@@ -222,8 +222,8 @@ def drives(m, arts):
         out.append(geo.box("led", (9.7, 6, 1.9), (u(x), 13.6, 76.4), m[c], 0.2, 1))
     # steel plate at the front of the tray that carries the lamps
     a, b = u(12), u(150)
-    out.append(geo.box("lampplate", (b - a, 1, 46), ((a + b) / 2, 17.2, 36), m["galv"], 0))
-    out.append(geo.box("lampfoot", (b - a, 18, 1), ((a + b) / 2, 25.8, 35.2), m["galv"], 0))
+    out.append(geo.box("lampplate", (b - a, 1, 42.4), ((a + b) / 2, 17.2, 39.6), m["galv"], 0))
+    out.append(geo.box("lampfoot", (b - a, 18, 1), ((a + b) / 2, 25.8, 39.6), m["galv"], 0))
     out.append(geo.box("fill_front", (W - 14, 1, 24), (0, 19, 38.5), m["void"], 0))
     return out
 
@@ -242,7 +242,7 @@ def chassis(m, arts):
     """Steel tray with its side walls and the low front flange; underneath four cork discs, six screws and a label."""
     w = 2 * WALL
     out = [geo.box("pan", (w, REAR - 32, 1), (0, (REAR + 32) / 2, 3.2), m["galv"], 0),
-           geo.box("panfront", (w, 1, 32), (0, 34.6, 3.2), m["galv"], 0),
+           geo.box("panfront", (w, 1, 36.4), (0, 34.6, 3.2), m["galv"], 0),
            geo.box("wall", (1, REAR - 72, 104), (-WALL + 0.5, (REAR + 36) / 2, 3.2), m["galv"], 0),
            geo.box("wall", (1, REAR - 72, 104), (WALL - 0.5, (REAR + 36) / 2, 3.2), m["galv"], 0)]  # fmt: skip
     for x in (-135, 135):

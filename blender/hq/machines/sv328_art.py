@@ -9,7 +9,7 @@ import art
 HELV, BOLD, NARROW = "Nimbus Sans", "Nimbus Sans:bold", "Nimbus Sans Narrow:bold"
 SLIM = "Nimbus Sans Narrow"
 WHITE, BLACK, SILVER = (226, 224, 218), (24, 24, 27), (172, 172, 174)
-DARK, LIGHT, MID = (74, 73, 73), (130, 130, 127), (82, 80, 80)  # key plastics: dark, light; MID the plain blocks
+DARK, LIGHT, MID = (74, 73, 73), (142, 142, 139), (82, 80, 80)  # key plastics: dark, light; MID the plain blocks
 INK = (232, 230, 222)
 SWATCH = {"void": "#060607", "black": "#17171a", "soft": "#232326", "rubber": "#1c1c1e", "lead": "#18181a", "nickel": "#b9b8b2", "tin": "#a9a69c",
           "screw": "#77736a", "green": "#175c38", "pcb": "#b8ab86", "finger": "#80735a", "cream": "#d9d5ca", "red": "#8f1f2c", "pin": "#cfcabd", "shaft": "#2e2d2b", "groove": "#7b766c",
@@ -109,9 +109,9 @@ def badge(ppm=20):
     im = art.Image.new("RGB", (3600, 640), (30, 31, 35))
     d = art.ImageDraw.Draw(im)
     d.rounded_rectangle((3, 3, 3596, 636), 40, outline=(66, 67, 70), width=5)
-    grey = (146, 147, 143)
+    grey = (106, 108, 105)
     d.rounded_rectangle((2028, 58, 3534, 590), 22, fill=grey, corners=(False, True, True, False))
-    d.rectangle((2028, 58, 2038, 590), fill=(178, 178, 174))
+    d.rectangle((2028, 58, 2038, 590), fill=(128, 129, 126))
     m = mark_layer(im.size, k, 0, 0, lines=False)
     edge = art.Image.new("RGB", im.size, (92, 92, 94))
     im.paste(edge, (0, 5), m)

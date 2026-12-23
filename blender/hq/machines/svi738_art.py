@@ -10,7 +10,7 @@ SWATCH = {"void": "#050506", "black": "#141416", "soft": "#232326", "drive": "#2
           "zinc": "#a79e7c", "white": "#d9d8d2", "pale": "#b7b6ae", "led": "#4a1a1c", "lead": "#19191b", "psu": "#1d1d1f", "rubber": "#1b1b1c",
           "clear": "#c3c2b8", "screw": "#8d8c88"}  # fmt: skip
 INK = (24, 38, 44)
-LIGHT, GREY = (190, 191, 186), (140, 143, 139)  # the tops of the letter keys; the other tops and every skirt
+LIGHT, GREY = (180, 182, 178), (140, 143, 139)  # the tops of the letter keys; the other tops and every skirt
 U = 19.05
 TOP = (6.1, 6.4)  # how much smaller the top of a key is than its pitch
 X0 = -159.3  # left edge of the key field
@@ -181,7 +181,7 @@ def badge(w=35.6, h=20.0, k=26.0):
     im = art.Image.new("RGB", (round(w * k * ss), round(h * k * ss)), (17, 17, 20))
     d = art.ImageDraw.Draw(im)
     s = k * ss
-    svi(d, 6.4 * s, 2.2 * s, 11.5 * s, (202, 204, 206))
+    svi(d, 6.4 * s, 2.2 * s, 11.5 * s, (176, 179, 183))
     im = im.resize((round(w * k), round(h * k)), art.Image.LANCZOS)
     t, _ = word("SPECTRAVIDEO", BOLD, 2.45, (224, 228, 226), k, 23.3)
     im.paste(t, (round(6.3 * k), round(15.6 * k)), t)
@@ -250,11 +250,9 @@ def signs():
         d._image.paste(255, tuple(round(q) for q in at((x, y))[0]), pic.getchannel("A"))
 
     def io(d, at, k):
-        d.rectangle(at((0, 0), (13.4, 13.2)), fill=120)
         text(d, at, k, "I/O", 2.7, 0.9, 4.0, width=9.0)
 
     def disk(d, at, k):
-        d.rectangle(at((0, 0), (13.2, 13.2)), fill=120)
         path(d, at, k, [(1.7, 0.1), (1.7, 3.9), (11.0, 3.9), (11.0, 0.1)])
         d.rectangle(at((3.6, 1.0), (4.6, 2.8)), fill=255)
         ring(d, at, k, 6.8, 6.7, 1.7)
@@ -310,7 +308,7 @@ def signs():
         text(d, at, k, "I/O", 0, 0, 3.0, width=6.6)
 
     def serial(d, at, k):
-        text(d, at, k, "RS-232", 0, 0, 1.9, width=9.0)
+        text(d, at, k, "RS-232C", 0, 0, 1.9, width=14.0)
 
     def tri(p):
         return lambda d, at, k: path(d, at, k, [*p, p[0], p[1]])
@@ -318,7 +316,7 @@ def signs():
     out = {n: sign(w, h, f) for n, w, h, f in (
         ("io", 13.4, 13.2, io), ("disk", 13.2, 13.2, disk), ("joysticks", 32.6, 7.2, joysticks), ("cassette", 7.4, 4.4, cassette), ("floppy", 5, 5, floppy),
         ("printer", 6.4, 5.6, printer), ("channel", 17, 2.2, channel), ("tv", 6.2, 5.4, tv), ("monitor", 5.4, 5.2, monitor), ("note", 5, 5, note),
-        ("mains", 6, 2.8, mains), ("power", 6.8, 3.0, power), ("serial", 9.2, 2.0, serial),
+        ("mains", 6, 2.8, mains), ("power", 6.8, 3.0, power), ("serial", 14.2, 2.0, serial),
         ("up", 5.8, 2.9, tri([(0.3, 2.7), (2.9, 0.3), (5.5, 2.7)])), ("down", 5.8, 2.9, tri([(0.3, 0.3), (2.9, 2.7), (5.5, 0.3)])),
         ("lt", 2.9, 5.4, tri([(2.7, 0.3), (0.3, 2.7), (2.7, 5.1)])), ("rt", 2.9, 5.4, tri([(0.3, 0.3), (2.7, 2.7), (0.3, 5.1)])))}  # fmt: skip
     k = 20.0

@@ -94,7 +94,7 @@ def front(m, arts):
     glass, edge = geo.crt_face(gw + 10, gh + 10, RADIUS, APEX, CZ, RASTER, m["screen"], m["tube"])
     out = [low, high, button, fun, edge, *line]
     out.append(on_front(m, arts, "plate", "b1950", (65.6, 13.2), -110.0, 80.1, 0.12))
-    rim = geo.box("badgerim", (66.2, 1.6, 13.8), (0, 0, 73.2), m["surround"], 0.3, 1)
+    rim = geo.loft("badgerim", [geo.xz(geo.rrect(66.2 - 2 * i, 13.8 - 2 * i, 0.9, 2, 0, 80.1), y) for i, y in ((0.2, -0.8), (0, -0.6), (0, 0.8))], m["surround"])
     out.append(geo.move(rim, (-110.0, bow(-110) + 0.75, 0), (0, 0, math.degrees(math.atan(2 * BOW * -110 / (W / 2) ** 2)))))
     out.append(on_front(m, arts, "mark", "modes", 7.6, 63.4, 73.7, 0.25))
     out.append(on_front(m, arts, "mark", "onoff", 5.0, 117.5, 73.9, 0.08))
@@ -134,9 +134,9 @@ def collar(m, arts):
         return geo.xz(geo.rrect(2 * w, b - a, r, 3, 0, (a + b) / 2), y)
 
     ob = geo.loft("mcollar", [lp(184, 55, 359, 5, SEAM), lp(185, 54, 360, 6, SEAM + 1), lp(185, 57, 358.8, 6, BEND), lp(170.4, 56.2, 355.6, 6, 146), lp(168.8, 57.8, 354.2, 5, 147.5), lp(165.5, 61, 350.8, 4, 148.2)], k)  # fmt: skip
-    geo.cut(ob, [groove(50, 136, 200, 315, 5)], m["groove"])
-    geo.cut(ob, [groove(84, 131.8, 204.6, 288.6, 3.5, 1.3)], m["groove"])
-    geo.cut(ob, [geo.box("s", (6, 9.2, 11.8), (185, 88.9, 241), None, 0)], m["seam"])
+    geo.cut(ob, [groove(50, 136, 200, 315, 5)], m["cable"])
+    geo.cut(ob, [groove(84, 131.8, 204.6, 288.6, 3.5, 1.3)], m["cable"])
+    geo.cut(ob, [geo.box("s", (6, 9.2, 11.8), (185, 88.9, 241), None, 0)], m["groove"])
     out = [ob, geo.loft("mjoint", [lp(182.4, 56.6, 357.4, 5, SEAM - 2), lp(182.4, 56.6, 357.4, 5, SEAM + 2)], m["seam"], False, False)]
     out.append(geo.box("mlatch", (3.0, 4.4, 10.8), (183.2, 89.0, 241.5), k, 0.6, 1))
     out.append(mark(m, arts, "mlamps", 16, (185.1, 99.2, 301.5), (0, 1, 0)))

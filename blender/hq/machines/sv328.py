@@ -36,7 +36,7 @@ def materials(a):
     return {n: pl.material(n, c, 0.5) for n, c in prints.SWATCH.items()} | tv.materials(a, decals) | {
         "case": pl.material("case", "#d6d1c4", 0.6, normal=0.3, **g),
         "box": pl.material("box", "#1d1c1d", 0.62, normal=0.3, **g),
-        "plated": pl.material("plated", "#e4dfd0", 0.28, metal=0.85),
+        "plated": pl.material("plated", "#efe7d8", 0.22, metal=1.0),
         "key": pl.material("key", "#ffffff", 0.45, tex=f"{a}/sv328_keys.png"),
         "step": pl.material("step", "#ffffff", 0.45, tex=f"{a}/sv328_keys.png"),  # own name: caps stand inside these blocks in the AO plan
         "decal": pl.material("decal", "#ffffff", 0.5, tex=decals, blend=True),
@@ -62,6 +62,8 @@ def build(a, arts):
         swatch(g, arts["swatch"], m["plate"])
 
     def far():
+        # called after the near file is written: tinplate becomes plain paint of the tone it shows in a grey room
+        m["plated"].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*pl.srgb("#9b978d")[:3], 1)
         return [*place([*case.far(m), *keyboard.far(m, arts)], AT_PC), *place(tv.far(m), AT_TV), *ports.far_boxes(m, AT_MOD, AT_PSU)]
 
     x, y, z = AT_PC
@@ -72,6 +74,7 @@ def build(a, arts):
         "ground": paint(m["case"]),
         "far": far,
         "noao": ("cables",),
+        "under": 48,  # mm: the lip of the upper half lies 40.4 above the desk
         "ao_size": {"system": (2048, 2048), "keys": (2048, 1024), "monitor": (1024, 1024), "psu": (512, 512)},
         "planar": {"keys": ("key",)},
         "panels": {

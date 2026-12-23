@@ -83,10 +83,10 @@ def keys(m, arts):
     for tone, tint in (("w", white), ("g", grey)):
         some = [q for q in all_ if q[0][0] == tone]
         p.append(plain("caps", [q[0] for q in some], [q[1] for q in some], mats, tint, prints.TOP, 9.6))
-    # low step of RETURN beside the [ key
+    # low step of RETURN beside the [ key: it runs in under RETURN, so it stays out of the straight-down shade layout
     u = prints.U
     x, y = prints.KEY0[0] + 13.5 * u, prints.KEY0[1] + u
-    step = geo.box("step", (5.6, u - 1.2, 8.4), (x + 3.2, -(y + u / 2), -SINK), m["keyg"], 0.5, 1)
+    step = geo.box("step", (10.0, u - 1.2, 6.4), (x + 5.2, -(y + u / 2), -SINK), m["stepg"], 0.5, 1)
     p.append(step)
     p += [arrow(w, m["keyg"], arts["arrows"][w], grey) for w in ARROWS]
     # PAUSE: only this oval is a key

@@ -79,7 +79,7 @@ def monitor(m, arts):
     # louvres in the top
     for s in (-1, 1):
         for y in (267, 341):
-            out += [geo.decal("louvre", 63.5, 74, (s * 69.5 + q, y, H + 0.05), (1, 0, 0), (0, 1, 0), m["plate"], arts["louvre"][0]) for q in (-31.75, 31.75)]
+            out += [geo.decal("louvre", 63.5, 74, (s * 69.5 + q, y, H + 0.3), (1, 0, 0), (0, 1, 0), m["plate"], arts["louvre"][0]) for q in (-31.75, 31.75)]
     out.append(dec(m, arts, "towns", (flank(272) + 0.1, 272, 135.5), (-SLIM / (D - CREASE), 1, 0), w=144))
     out.append(dec(m, arts, "towns", (-flank(218) - 0.1, 218, 135.5), (-SLIM / (D - CREASE), -1, 0), w=144))
     return out + back(m, arts, out[0]) + foot(m), glass

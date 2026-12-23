@@ -710,7 +710,7 @@
  },
  "page": {
   "maker_year": "Panasonic (Matsushita), 1992",
-  "intro": "The last MSX computer: a 16-bit MSX turbo R sold only in Japan, with a disk drive, MIDI sockets and a Japanese word processor built in.",
+  "intro": "The last MSX computer Panasonic made: a 16-bit MSX turbo R sold only in Japan, with a disk drive, MIDI sockets and a Japanese word processor built in.",
   "dims": [
    [
     "Computer",
@@ -751,12 +751,12 @@
     "Front",
     [
      0,
-     0.3,
-     1.5
+     0.45,
+     1.45
     ],
     [
      0,
-     0.14,
+     0.12,
      0.05
     ]
    ],
@@ -789,6 +789,19 @@
    [
     "Rear",
     [
+     0.45,
+     0.3,
+     -0.12
+    ],
+    [
+     0.02,
+     0.03,
+     0.05
+    ]
+   ],
+   [
+    "Television, rear",
+    [
      0.4,
      0.6,
      -1.3
@@ -802,12 +815,12 @@
    [
     "Ports",
     [
-     0.12,
-     0.14,
-     -0.2
+     0.34,
+     0.09,
+     -0.045
     ],
     [
-     0.11,
+     0.09,
      0.025,
      0.045
     ]

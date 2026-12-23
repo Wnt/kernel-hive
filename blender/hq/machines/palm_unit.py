@@ -469,6 +469,8 @@ def stylus(m):
         z = end - 9.4 + 1.75 * k
         side += [(40.0, z), (39.45, z + 0.12), (39.45, z + 0.55), (40.15, z + 0.75), (40.2, z + 1.5)]
     side += [(40.0, end), (36.0, end), (36.0, end - 2.4)]
+    # the ribbed end stands out of the case, 2 mm at the top (SCALED)
+    side = [(a + (2.0 * (b - (end - 23.3)) / 23.3 if a > 38 else 0), b) for a, b in side]
     clip = geo.loft("clip", [[Vector((a, y + d, b)) for a, b in side] for d in (-1.45, 1.45)], m["case"])
     geo.bevel(clip, 0.2, 2)
     return [*out, clip]

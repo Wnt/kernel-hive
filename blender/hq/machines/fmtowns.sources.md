@@ -40,12 +40,12 @@ No published size of the tower was found. Check of the scale: the 3.5 inch drive
 | Open case | light grey sheet frame: bulkhead behind the front, drive box, a window frame under each side cover; the bay stays empty | F2/08, N | shape from photos, simplified; sizes ESTIMATE |
 | Expansion slots | 3 plates 145 mm high, the middle one raised, cross-head screws, moulded 3 2 1; 13 notches along the outer plate, bright spring tabs between plates 2 and 1 | A/11, N | SCALED; notch and tab count about right |
 | ANALOG RGB | DA-15 female, 33.32 mm screws | A/11, CCH | SCALED + connector standard |
-| EXT-FDD | steel D shell with the long side to the left, black insert 36 x 7.5 mm, two rows of 25 contacts, steel latch frame 55 mm | A/11, N, CCH | SCALED; contact count read from CCH |
-| PRINTER | 24-way ribbon connector, two wire clips | A/11, CCH | SCALED (black here; blue on the 20F) |
-| RS-232C | DB-25 female, 47.04 mm screws | A/11 | SCALED + connector standard |
+| EXT-FDD | flat steel plate, black D insert 36 x 7.5 mm nearly flush in it with the long side to the right (seen from behind), two rows of 25 contacts, a screw above and below, steel latch frame 55 mm with a pair of hooks at each end | A/11, N, CCH | SCALED; contact count read from CCH |
+| PRINTER | 24-way ribbon connector, long side to the right seen from behind, two angular wire clips | A/11, CCH | SCALED (black here; blue on the 20F) |
+| RS-232C | DB-25 female, row of 13 and long side to the right seen from behind, 47.04 mm screws | A/11 | SCALED + connector standard |
 | SCSI | terminator block 19 x 78 mm, D40L-7001-0001 moulded in, wire clip | A/10-12 | SCALED; lettering redrawn |
 | AUDIO IN / OUT | 4 RCA jacks, cream and red | A/11, CCH | SCALED |
-| Fan louvre | 11 rows of 2 slots at 7.09 mm, fan behind | A/11, CCH | SCALED; fan ESTIMATE |
+| Fan louvre | 11 rows of 2 slots at 7.09 mm, pale fan hub behind | A/11, CCH | SCALED; fan ESTIMATE |
 | Mains outlet, cord | three-pin outlet, its own fixed cord on a bare steel plate, earth screw on that plate below the cord; earth sign and AC100V 5A moulded in the case | A/11, F20, N | SCALED |
 | Type label | 46.4 x 19.6 mm, names and voltage; part number and number left out on purpose | A/11, layout CCH | SCALED |
 | Approval label | 31.4 x 19.6 mm, small print as grey lines | A/11 | text ESTIMATE |
@@ -63,10 +63,10 @@ No published size of the tower was found. Check of the scale: the 3.5 inch drive
 | Keyboard case | 478 x 187 mm, 27 mm rear, 14 mm front ridge, line round the upper field | K/03-05 | SCALED from 19.05 mm keys |
 | Keys | 107 keys in two greys, all legends, kana | K/02-05 | SCALED, stand-in M PLUS Rounded 1c |
 | Keyboard marks | old Fujitsu block 19 mm; FM TOWNS 43 mm with KEYBOARD FMT-KB105 | K/04 | SCALED, redrawn |
-| Keyboard cord | leaves 77 % from the left; black coil (a ribbed tube), right-angled round plug with a ribbed neck | K/03, 04 | SCALED |
+| Keyboard cord | leaves 77 % from the left; black coil (a ribbed tube, 186 mm), right-angled round plug with a ribbed neck | K/03, 04 | SCALED |
 | Keyboard underside | two flip-out feet in square wells at the rear corners, two rubber strips in front, small latch slots | N (sister FMT-KB205 case) | layout from the sister, sizes ESTIMATE; its label left out |
 | Mouse | 112 x 66 x 37 mm, two buttons, ribbed left one, side grips, mark | M/01-07 | shape SCALED, overall size ESTIMATE (no scale in the photos) |
-| Mouse underside | ball ring, glides, label without its number | M/08 | SCALED |
+| Mouse underside | ball ring with two ribbed fields, grey ball, glides, label without its number | M/08 | SCALED |
 | Mouse plug | nine-way steel nose, flat grip with ribs | M/01, 04, 08 | SCALED |
 | Picture cable | two DA-15 plugs with thumbscrews | MAN (screws on both sides) | hoods ESTIMATE |
 | Display mains cord | goes into the outlet of the tower | MAN | plug shape ESTIMATE |

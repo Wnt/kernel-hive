@@ -12,7 +12,7 @@ INK, DARK, STEEL = (38, 38, 42), (17, 17, 20), (190, 193, 197)
 KPPM, PPM = 15.0, 20.0
 # plain small parts sample a flat patch of the decal atlas each: fewer draws
 SWATCH = {"void": "#060607", "black": "#17171a", "soft": "#222225", "socket": "#1b1b1e", "rubber": "#1d1e20", "steel": "#b3b5b5", "nickel": "#cfcdc6", "tin": "#93948f",
-          "gold": "#b99a55", "white": "#dcdbd5", "ledred": "#54262a", "keyside": "#908f85", "keyplate": "#a9a799", "creamy": "#d3cfc2", "lead": "#18181a", "shield": "#d6d6d2", "olive": "#a8a585", "shade": "#a09885"}  # fmt: skip
+          "gold": "#b99a55", "white": "#dcdbd5", "ledred": "#3c2422", "keyside": "#908f85", "keyplate": "#a9a799", "creamy": "#d3cfc2", "lead": "#18181a", "shield": "#d6d6d2", "olive": "#a8a585", "shade": "#a09885"}  # fmt: skip
 
 
 def ink(s, cap, color, k, width=None, font="Nimbus Sans", gap=0.0):
