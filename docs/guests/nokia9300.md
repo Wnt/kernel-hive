@@ -36,7 +36,7 @@ buttons below it, a joystick and the keyboard.
 ## Emulator
 
 **EKA2L1**, the Symbian emulator, from our fork `github.com/Wnt/EKA2L1`,
-branch **`s80-integration` @ `ddc13d3ab`** (GPL-3; pinned in
+branch **`s80-integration` @ `cad16c8cb`** (GPL-3; pinned in
 `tiles/nokia9300.sh`), run on the **full ROM stack**. It is `0dd7cab29` (agent
 I10) plus the content wave of 2026-09-28, `s80-open-doc` of 2026-12-20 and the connection
 work of 2026-12-23:
@@ -94,6 +94,8 @@ work of 2026-12-23:
     (`X-Epoc-Url/http`, `https`, `mailto`, `fax`, `sms`), as the ROM's
     `weburlrec.mdl` and `msgurlrec.mdl` do. The application whose AIF registers
     the type opens it, so Desk › Nokia.com opens Web on its address.
+- **Summer time @ `cad16c8cb`** (2026-12-23; ekatests 368/368): see Golden ›
+  Time zone.
 
 `0dd7cab29` itself is every Series 80 branch of the 2026-09-24/25 wave merged
 onto upstream master `39858137e` by agents I2–I10:
@@ -130,8 +132,8 @@ server and FBS (the pre-switch station).
 
 Built on labhost by `scripts/build-guests/emulators/build-eka2l1.sh` (pinned
 fork commit, trixie build root under nspawn, shared ccache, mold; the configure
-stamp is gated, so the binary logs `EKA2L1 v0.0.1 (s80-integration-ddc13d3ab)`),
-sha256 `7092a39a…ec93`. The configure stamp carries the branch as well as the
+stamp is gated, so the binary logs `EKA2L1 v0.0.1 (s80-integration-cad16c8cb)`),
+sha256 `f17234f8…02d5`. The configure stamp carries the branch as well as the
 pin: `version.h` bakes `<branch>-<sha>`, so a pin built first under a test
 branch reconfigures when it is built again as `s80-integration`. The station runs the whole installed tree (`compat/
 patch/ resources/ scripts/ tools/` beside `eka2l1_qt`), not the binary alone.
@@ -261,6 +263,15 @@ list are kept in `/data/assets-staging/symbian-s80/nokia9300-content-v5/`.
   server follows its HOME CITY (ROM default "New York, NY"; Telephone used to
   write a New York `Wldsvr.dat`). The golden carries L1's Helsinki
   `Wldsvr.dat`, so the pane clock is Helsinki time.
+- Summer time: `LOCALE.D00` keeps the summer-time bit (`iDaylightSaving`, offset
+  0x54) of the day it was saved, and the golden's is a September one. The ROM's
+  window server reads the file raw at boot and sets what it finds. On the phone
+  the Startup application then works the bit out again from the date; it does not
+  run here. So the emulator, before the guest starts, puts today's state for
+  `NOKIA_TZ` into the kernel's locale and into the working copy of the file. The
+  golden needs no change, in March or in October. This happens at every start and
+  reset: a phone that keeps running over the change-over shows the old hour until
+  its next reset.
 - Date and time FORMAT: "Monday 28th September 2026" (European) and a 24 h
   clock. The fork (L1) loads `C:\System\Data\LOCALE.D00` at boot, as
   `BaflUtils::InitialiseLocale` would.
@@ -520,14 +531,16 @@ LIVE display before it can be patched for an x11 rig.
 
 ## Rollback
 
-The previous build, `s80-integration` @ `d9bd13ac9` (sha256 `201a6f33…b986`),
-is kept as `assets/nokia9300/eka2l1.prev`. It runs on the same golden v5:
+The previous build, `s80-integration` @ `ddc13d3ab` (sha256 `7092a39a…ec93`; the
+clock is an hour ahead in winter), is kept as `assets/nokia9300/eka2l1.prev`, and
+the one before it, `d9bd13ac9` (sha256 `201a6f33…b986`), as `eka2l1.d9bd13ac9`.
+Both run on the same golden v5:
 
 ```bash
-ssh lab 'A=/data/vms/streamhost/assets/nokia9300; mv $A/eka2l1 $A/eka2l1.ddc13d3ab && mv $A/eka2l1.prev $A/eka2l1 && systemctl restart streamhost@nokia9300'
+ssh lab 'A=/data/vms/streamhost/assets/nokia9300; mv $A/eka2l1 $A/eka2l1.cad16c8cb && mv $A/eka2l1.prev $A/eka2l1 && systemctl restart streamhost@nokia9300'
 ```
 
-The build before that, `0c22e86bb`, is kept as `assets/nokia9300/eka2l1.0c22e86bb`,
+The build before those, `0c22e86bb`, is kept as `assets/nokia9300/eka2l1.0c22e86bb`,
 and its golden v4 (no print settings) + the SysState overlay as
 `stations/nokia9300/golden.prev`. The pair is the exact pre-2026-12-20
 combination (the fixture did not change). One command:
@@ -574,8 +587,6 @@ the overlay dir, regenerate its `MANIFEST.sha256`, run `tiles/nokia9300.sh --gol
 
 - **Desk › Nokia.com ends on the museum's own 404** ("Not in the Museum's
   Internet"): `am.mobile.nokia.com` is not in the retronet corpus.
-- **The status-pane clock is one hour ahead in winter** (2026-12-23: 00:21 when
-  Helsinki had 23:21), as if summer time were always on.
 - **RConnection** `0x57`–`0x5A` (stopping and following a single
   sub-connection) are not implemented. The Connection manager's Details names no
   application, and a socket opened without an `RConnection` is not counted in
