@@ -8,13 +8,17 @@ import {
 } from 'three';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { fetchPacked, fetchTexture, posterOf, SMALL, type TextureShelf } from './files';
+import { fetchPacked, fetchTexture, pictureOf, SMALL, type TextureShelf } from './files';
 import { Kit } from './kit';
 import { gainOf, type HallMachine, type Lamp, type Place } from './place';
 
 /** The part of a station's picture that fills its glass, where the emulator draws a wide
  *  black border round it: left, top, width, height as shares of the picture. */
-export const PICTURE: Record<string, [number, number, number, number]> = { amiga: [0.148, 0.13, 0.704, 0.74] };
+export const PICTURE: Record<string, [number, number, number, number]> = {
+  amiga: [0.148, 0.13, 0.704, 0.74],
+  // A 16:10 desktop on a 4:3 tube, and a 4:3 one on a wide panel.
+  ultra80: [0.07, 0, 0.833, 1], blade1000: [0.07, 0, 0.833, 1], g5: [0, 0, 1, 0.83],
+};
 
 const DESK = 0.72;
 const NEAR = 6.5;
@@ -110,14 +114,18 @@ export class ExactModels {
   async add(place: Place) {
     await Promise.all(place.machines.map(async (machine) => {
       if (!machine.hq) return;
-      const [far, screen] = await Promise.all([
+      const picture = pictureOf(machine);
+      const [far, shared] = await Promise.all([
         fetchWhole(machine, 'far'),
-        machine.station === false ? null : this.shelf.get(posterOf(machine.id), SMALL),
+        picture ? this.shelf.get(picture, SMALL) : null,
       ]).catch((error: unknown) => {
         console.warn('[museum]', error); // one missing model leaves the others standing
         return [null, null];
       });
       if (!far) return;
+      // Several machines can have the same picture on, each its own part of it.
+      const screen = machine.station === false && shared ? shared.clone() : shared;
+      if (screen && screen !== shared) screen.needsUpdate = true;
       if (this.closed) { disposeTree(far); return; }
       const stand = new Group();
       stand.position.y = DESK;
@@ -213,9 +221,10 @@ export class ExactModels {
 
   private fetchNear(exact: Exact) {
     exact.near = 'coming';
+    const picture = exact.screen ? pictureOf(exact.machine) : null;
     Promise.all([
       fetchWhole(exact.machine, 'near'),
-      exact.screen && fetchTexture(posterOf(exact.machine.id), { repeat: false }),
+      picture ? fetchTexture(picture, { repeat: false }) : null,
     ]).then(async ([near, sharp]) => {
       exact.sharp = sharp;
       this.dress(exact, near);
@@ -305,6 +314,7 @@ export class ExactModels {
     for (const exact of this.all) {
       exact.light?.dispose();
       exact.sharp?.dispose();
+      if (exact.machine.station === false) exact.screen?.dispose(); // its own copy
       disposeTree(exact.stand);
     }
   }

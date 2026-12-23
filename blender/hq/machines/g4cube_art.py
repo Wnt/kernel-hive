@@ -16,8 +16,8 @@ PITCH = 3.5
 HOLE = 1.75
 
 SWATCH = {
-    "silver": "#c2cad0", "liner": "#9ca1a5", "grille": "#c4c8ca", "navy": "#4a6680", "navy2": "#2e4254", "lens": "#8fa5b1", "slate": "#5f7a92", "slatee": "#e9ecee",
-    "dark": "#1b1d21", "black": "#0c0d0f", "white": "#dfe1e0", "gold": "#b59a55", "bronze": "#a69c88", "fins": "#141517", "metal": "#b9bdbf", "disc": "#d3d6d7",
+    "silver": "#c2cad0", "liner": "#9ca1a5", "grille": "#c4c8ca", "navy": "#56626d", "navy2": "#2b343d", "lens": "#8fa5b1", "slate": "#5f7a92", "slatee": "#e9ecee",
+    "dark": "#1b1d21", "black": "#0c0d0f", "white": "#dfe1e0", "gold": "#b59a55", "bronze": "#a39c92", "fins": "#141517", "metal": "#b9bdbf", "disc": "#d3d6d7",
     "brick": "#b9bdbf", "brickd": "#7c8184", "dcase": "#b4babf", "dline": "#4b5259", "mask": "#101113", "lip": "#cdd1d4", "hinge": "#a4aaaf", "well": "#3b4147",
     "cone": "#101113", "dome": "#d9dcde", "ring": "#e4e4e0", "amp": "#15171a", "cord": "#a5a69f", "mains": "#b4b5b0", "wire": "#cfccc4", "felt": "#55534d", "wired": "#3b3c3e",
 }  # fmt: skip
@@ -108,9 +108,9 @@ def latch_floor(k=11.6, w=147.5, h=39.5):
 def strip(k=22):
     """Pale adhesive strip with the port icons, 136 x 6.4 mm; its middle lies at x = 1.0."""
     w, h = 136.0, 6.4
-    im = art.Image.new("RGBA", (round(w * k), round(h * k)), (206, 212, 213, 0))
+    im = art.Image.new("RGBA", (round(w * k), round(h * k)), (222, 224, 217, 0))
     d = art.ImageDraw.Draw(im)
-    d.rounded_rectangle((0, 0, im.width - 1, im.height - 1), 1.2 * k, fill=(206, 212, 213, 255))
+    d.rounded_rectangle((0, 0, im.width - 1, im.height - 1), 1.2 * k, fill=(222, 224, 217, 255))
 
     def put(pic, x):
         im.alpha_composite(pic, (round((x - 1.0 + w / 2) * k - pic.width / 2), round(im.height / 2 - pic.height / 2)))
@@ -160,10 +160,10 @@ def bars(d, x, y, w, h, k, seed, ink=(28, 30, 34)):
         x += b + (0.22, 0.44)[seed >> 18 & 1]
 
 
-def fit(s, w, k, ink, spec="Lato"):
-    """A line of print set to an exact width in millimetres."""
+def fit(s, w, k, ink, spec="Lato", low=1.0):
+    """A line of print set to an exact width in millimetres; `low` below 1 makes the face wide."""
     p = art.text(s, spec, 80, ink, 0)
-    return p.resize((round(w * k), max(1, round(p.height * w * k / p.width))), art.Image.LANCZOS)
+    return p.resize((round(w * k), max(1, round(p.height * low * w * k / p.width))), art.Image.LANCZOS)
 
 
 def label(k=16):
@@ -188,6 +188,49 @@ CI = [((0.0, 0.1), (0.42, 0.1)), ((0.2, 0.1), (0.14, 0.42), (0.0, 0.66)), ((0.12
       ((0.6, 0.24), (0.49, 0.48), (0.64, 0.48), (0.48, 0.86), (0.68, 0.82)), ((0.62, 0.66), (0.71, 0.94)), ((0.88, 0.24), (0.77, 0.48), (0.92, 0.48), (0.76, 0.86), (0.96, 0.82)), ((0.9, 0.66), (1.0, 0.94))]  # fmt: skip
 
 
+WIDE = ("Nimbus Sans", 0.84)  # the case print is a wide Helvetica
+
+
+def approvals_shadow(k=12):
+    """The rear print stands clear of the box and two lamps throw it there twice, soft."""
+    from PIL import ImageChops, ImageFilter
+
+    one = approvals(True, k).getchannel("A")
+    out = art.Image.new("L", (round(90 * k), round(52 * k)), 0)
+    for dx, dy, a in ((-5.6, -1.4, 0.30), (5.2, -1.0, 0.24)):
+        lay = art.Image.new("L", out.size, 0)
+        lay.paste(one, (round((8 + dx) * k), round((3 + dy) * k)))
+        out = ImageChops.add(out, lay.filter(ImageFilter.GaussianBlur(0.45 * k)).point(lambda v, a=a: v * a))
+    im = art.Image.new("RGBA", out.size, (86, 91, 96, 0))
+    im.putalpha(out)
+    return im
+
+
+def apple_shadow(k=5, w=72.0):
+    """Two soft shadows of the raised front apple on the box, one to each side."""
+    from PIL import ImageChops, ImageFilter
+
+    n = round(57.0 / 0.854 * k)
+    out = art.Image.new("L", (round(w * k), round(w * k)), 0)
+    for dx, dy, a in ((-4.2, -0.5, 0.30), (2.6, -0.8, 0.20)):
+        lay = art.Image.new("L", out.size, 0)
+        lay.paste(apple_art.apple_mask(n), (round((w / 2 + dx) * k - n / 2), round((w / 2 + dy) * k - n / 2)))
+        out = ImageChops.add(out, lay.filter(ImageFilter.GaussianBlur(1.0 * k)).point(lambda v, a=a: v * a))
+    im = art.Image.new("RGBA", out.size, (70, 76, 84, 0))
+    im.putalpha(out)
+    return im
+
+
+def apple_line(n=200, ink=(206, 208, 208)):
+    """Apple in outline only, as on the amplifier."""
+    from PIL import ImageChops, ImageFilter
+
+    m = apple_art.apple_mask(n)
+    im = art.Image.new("RGBA", (n, n), (*ink, 0))
+    im.putalpha(ImageChops.subtract(m, m.filter(ImageFilter.MinFilter(9))))
+    return im
+
+
 def approvals(shadow=False, k=24):
     """The white print on the rear: 74 x 46 mm, set line by line to the widths in the photo."""
     w, h = 74.0, 46.0
@@ -199,12 +242,12 @@ def approvals(shadow=False, k=24):
     def mid(pic, x, y):
         im.alpha_composite(pic, (max(0, round((x + w / 2) * k - pic.width / 2)), max(0, round(y * k - pic.height / 2))))
 
-    n = round(7.0 * k)
+    n = round(7.6 * k)
     a = art.Image.new("RGBA", (n, n), (*ink, 0))
     a.putalpha(apple_art.apple_mask(n))
     mid(a, 0, 3.7)
     mid(fit("Power Mac G4 Cube", 24.8, k, ink, "Nimbus Roman:medium"), 0.4, 11.7)
-    for y, wd, s in ((15.0, 25.6, "Designed by Apple in California"), (16.9, 42.6, "Rated 28Vdc \u2393 8A Max.   Model Number: M7886"),
+    for y, wd, s in ((15.0, 25.6, "Designed by Apple in California"), (16.9, 42.6, "Rated 28Vdc         8A Max.   Model Number: M7886"),
                      (20.1, 68.0, "Complies with the Canadian ICES-003 Class B specifications. This device complies"),
                      (21.9, 67.4, "with Part 15 of the FCC Rules. Operation is subject to the following two conditions:"),
                      (23.7, 68.8, "1) this device may not cause harmful interference, and 2) this device must accept any"),
@@ -212,7 +255,11 @@ def approvals(shadow=False, k=24):
                      (29.0, 72.0, "This product complies with the requirements of European Directives 73/23/EEC and 89/336/EEC."),
                      (31.8, 34.2, "Apparaten skall anslutas till jordat n\u00e4tuttag."),
                      (43.8, 35.4, "\u00a9 2000 Apple Computer, Inc. All rights reserved.")):  # fmt: skip
-        mid(fit(s.replace("\u2393", "="), wd, k, ink), 0, y)
+        mid(fit(s, wd, k, ink, *WIDE), 0, y)
+    x0 = (-9.6 + w / 2) * k  # sign of direct current: a line over three dashes
+    d.rectangle((x0, 16.35 * k, x0 + 3.0 * k, 16.55 * k), fill=f)
+    for i in range(3):
+        d.rectangle((x0 + 1.1 * i * k, 17.05 * k, x0 + (1.1 * i + 0.8) * k, 17.25 * k), fill=f)
     y = 37.6
     lw = round(0.28 * k)
 
@@ -222,24 +269,25 @@ def approvals(shadow=False, k=24):
     r(-32.8, y - 1.8, -18.2, y + 1.8)  # Taiwanese EMC mark
     for i, strokes in enumerate((JIAN, CI)):
         for q in strokes:
-            d.line([((-31.9 + 3.1 * i + 2.8 * a + w / 2) * k, (y - 1.4 + 2.8 * b) * k) for a, b in q], fill=f, width=max(1, round(0.2 * k)), joint="curve")
-    mid(fit("3892P905", 6.9, k, ink, "Nimbus Sans:bold"), -22.0, y)
-    cx, cy = (-14.2 + w / 2) * k, (y - 0.7) * k  # CSA: an open ring, the S and A standing in it
-    d.arc((cx - 2.0 * k, cy - 2.0 * k, cx + 2.0 * k, cy + 2.0 * k), 38, 322, fill=f, width=round(0.46 * k))
-    mid(fit("S", 1.35, k, ink, "Nimbus Sans:bold"), -14.75, y - 0.7)
-    mid(fit("A", 1.6, k, ink, "Nimbus Sans:bold"), -13.35, y - 0.7)
-    d.ellipse((cx + 2.1 * k, cy + 0.1 * k, cx + 3.1 * k, cy + 1.1 * k), outline=f, width=max(1, round(0.12 * k)))
-    mid(fit("NRTL/C", 3.4, k, ink), -14.0, y + 1.9)
-    mid(fit("LR4514", 3.9, k, ink), -13.9, y + 3.3)  # its last figure cannot be read in the photo and is left out
+            d.line([((-32.1 + 2.7 * i + 2.3 * a + w / 2) * k, (y - 1.15 + 2.3 * b) * k) for a, b in q], fill=f, width=max(1, round(0.2 * k)), joint="curve")
+    mid(fit("3892P905", 7.4, k, ink, "Nimbus Sans:bold", 0.86), -22.6, y)
+    cx, cy = (-14.0 + w / 2) * k, (y - 0.9) * k  # CSA: an open ring, a large S and A joined in it
+    d.arc((cx - 2.3 * k, cy - 2.3 * k, cx + 2.3 * k, cy + 2.3 * k), 32, 328, fill=f, width=round(0.42 * k))
+    mid(fit("S", 1.75, k, ink, "Nimbus Sans:bold"), -14.65, y - 0.9)
+    mid(fit("A", 2.0, k, ink, "Nimbus Sans:bold"), -12.95, y - 0.9)
+    d.ellipse((cx + 2.4 * k, cy - 0.7 * k, cx + 3.8 * k, cy + 0.7 * k), outline=f, width=max(1, round(0.13 * k)))
+    mid(fit("R", 0.62, k, ink, "Nimbus Sans:bold"), -10.9, y - 0.9)
+    mid(fit("NRTL/C", 4.4, k, ink, *WIDE), -14.0, y + 2.1)
+    mid(fit("LR45149", 5.2, k, ink, *WIDE), -14.0, y + 3.4)
     x0, y0 = (-9.0 + w / 2) * k, (y - 2.6) * k  # FCC: F, a large C and a small one inside it
     for box in ((0, 0, 0.75, 4.0), (0, 0, 2.5, 0.75), (0, 1.6, 2.2, 2.3)):
         d.rectangle([x0 + box[0] * k, y0 + box[1] * k, x0 + box[2] * k, y0 + box[3] * k], fill=f)
     for rad, wd in ((2.05, 0.66), (0.98, 0.5)):
         x, z = x0 + 4.5 * k, y0 + 2.0 * k
         d.arc((x - rad * k, z - rad * k, x + rad * k, z + rad * k), 42, 318, fill=f, width=round(wd * k))
-    mid(fit("Tested to comply", 8.4, k, ink), 2.4, y - 1.0)
-    mid(fit("with FCC standards", 9.2, k, ink), 2.8, y + 0.3)
-    mid(fit("FOR HOME OR OFFICE USE", 14.0, k, ink), -1.8, y + 2.4)
+    mid(fit("Tested to comply", 8.0, k, ink, "Nimbus Sans:bold", 0.84), 2.6, y - 1.0)
+    mid(fit("with FCC standards", 9.4, k, ink, "Nimbus Sans:bold", 0.84), 3.3, y + 0.3)
+    mid(fit("FOR HOME OR OFFICE USE", 14.6, k, ink, *WIDE), -1.6, y + 2.4)
     for q in (11.6, 15.6):  # CE: two open rings, the second with its tongue
         cx, cy = (q + w / 2) * k, y * k
         d.arc((cx - 2.5 * k, cy - 2.5 * k, cx + 2.5 * k, cy + 2.5 * k), 90, 270, fill=f, width=round(0.62 * k))
@@ -249,14 +297,14 @@ def approvals(shadow=False, k=24):
             d.rectangle((cx - 2.2 * k, cy - 0.31 * k, cx + 0.1 * k, cy + 0.31 * k), fill=f)
     r(18.4, y - 2.5, 25.4, y + 2.5, 0.8)
     r(19.1, y - 1.8, 24.7, y + 1.8, 0.4)
-    mid(fit("VCI", 3.9, k, ink, "Lato:bold italic"), 21.9, y)
-    cx, cy = (30.4 + w / 2) * k, y * k  # C-tick
-    d.ellipse((cx - 2.3 * k, cy - 2.3 * k, cx + 2.3 * k, cy + 2.3 * k), fill=f)
-    d.line([(cx - 0.9 * k, cy - 0.5 * k), (cx - 0.1 * k, cy + 0.9 * k), (cx + 1.6 * k, cy - 1.3 * k)], fill=(*ink, 0), width=round(0.75 * k), joint="curve")
-    if shadow:
-        from PIL import ImageFilter
-
-        im.putalpha(im.getchannel("A").filter(ImageFilter.GaussianBlur(0.16 * k)).point(lambda v: v * 0.42))
+    for q, z0 in (([(19.7, -1.15), (20.35, 1.15), (21.35, -1.15)], 0), ([(23.95, -1.15), (23.75, 1.15)], 0)):  # V and I
+        d.line([((a + w / 2) * k, (y + z0 + b) * k) for a, b in q], fill=f, width=round(0.42 * k), joint="curve")
+    cx, cy = (22.5 + w / 2) * k, y * k  # the large C with a small one in it
+    for rad, wd in ((1.2, 0.4), (0.5, 0.3)):
+        d.arc((cx - rad * k, cy - rad * k, cx + rad * k, cy + rad * k), 45, 315, fill=f, width=round(wd * k))
+    cx = (30.4 + w / 2) * k  # C-tick: a heavy open C, its lower arm running out into the tick
+    d.arc((cx - 2.3 * k, cy - 2.3 * k, cx + 2.3 * k, cy + 2.3 * k), 30, 325, fill=f, width=round(1.0 * k))
+    d.line([(cx - 0.6 * k, cy - 0.4 * k), (cx + 0.2 * k, cy + 0.6 * k), (cx + 2.3 * k, cy - 1.3 * k)], fill=f, width=round(0.7 * k), joint="curve")
     return im
 
 
@@ -300,16 +348,21 @@ def sun(k=30, ink=(96, 104, 112)):
     return im
 
 
+def dim(pic):
+    """Contact field as it looks here: near black, the edges of the holes hardly lighter."""
+    return pic.convert("L").point(lambda v: 8 + v * 0.3).convert("RGB")
+
+
 def card_print(k=30):
     """Monitor sign and rating, engraved in the bracket of the graphics card; 9 x 9.4 mm."""
-    ink = (226, 222, 210)
+    ink = (250, 250, 248)
     im = art.Image.new("RGBA", (9 * k, round(9.4 * k)), (*ink, 0))
     d = art.ImageDraw.Draw(im)
     w = round(0.36 * k)
     d.rectangle((2.6 * k, 0.4 * k, 6.4 * k, 3.4 * k), outline=(*ink, 255), width=w)
     for x in (1.2, 7.8):
         d.line((x * k, 0.4 * k, x * k, 3.4 * k), fill=(*ink, 255), width=w)
-    for s, y, wd in (("Rated", 4.2, 4.4), ("28V DC", 5.9, 5.4), ("4A Max", 7.6, 5.4)):
+    for s, y, wd in (("Rated", 4.2, 4.4), ("28V DC", 5.9, 5.4), ("4A Max.", 7.6, 5.8)):
         p = fit(s, wd, k, ink)
         im.alpha_composite(p, (round(4.5 * k - p.width / 2), round(y * k)))
     return im
@@ -337,7 +390,7 @@ def dc_face(k=30):
     for sx in (-1, 1):
         for sy in (-1, 1):
             x, y = c + sx * 1.75 * k, c + (sy * 1.75 + 0.3) * k
-            for r, q in ((1.05, (74, 72, 68)), (0.82, (6, 6, 7))):
+            for r, q in ((1.2, (138, 139, 140)), (0.84, (6, 6, 7))):
                 d.ellipse((x - r * k, y - r * k, x + r * k, y + r * k), fill=q)
     d.rectangle((c - 1.2 * k, 0.2 * k, c + 1.2 * k, 1.5 * k), fill=(5, 5, 6))
     for q in (-1, 1):
@@ -366,13 +419,24 @@ def dots(w, h, pitch, r, base, hole, k, stagger=True, lip=None):
     return im
 
 
-def brick_top(k=9, w=162.0, h=74.0):
-    """Whole flat of the adapter's top: two perforated fields of ten rows either side of a plain stripe."""
-    base = (185, 189, 191)
+def brick_top(low=False, k=8, w=153.5, h=104.0):
+    """The adapter seen from above or below: two fields of 33 columns, eleven rows each on top and ten below."""
+    base, rows = (185, 189, 191), 10 if low else 11
     im = art.Image.new("RGB", (round(w * k), round(h * k)), base)
-    f = dots(134.0, 26.0, 2.6, 0.72, base, (62, 66, 69), k, False, (206, 209, 210))
-    for y in (7.5, 40.5):
-        im.paste(f, (round(14 * k), round(y * k)))
+    d = art.ImageDraw.Draw(im)
+    for s in (-1, 1):
+        for j in range(rows):
+            y = h / 2 + s * (6.95 + 3.81 * (j + 11 - rows))
+            for i in range(33):
+                x = w / 2 + (i - 16) * 3.81
+                d.ellipse(((x - 1.0) * k, (y - 0.95) * k, (x + 1.0) * k, (y + 1.1) * k), fill=(206, 209, 210))
+                d.ellipse(((x - 0.86) * k, (y - 0.86) * k, (x + 0.86) * k, (y + 0.86) * k), fill=(56, 60, 63))
+    if low:
+        ink = (222, 225, 226)
+        for x, y, wd, t in ((-38, -6.4, 27, "Apple 205W Power Adapter"), (-33.5, -3.6, 36, "Designed by Apple in California"), (-36, -0.8, 31, "Assembled in Thailand"),
+                            (-34.5, 2.0, 34, "Model Number: M5849"), (18, -4.6, 44, "Input: AC 100-240V 5A 50-60Hz"), (13, -1.4, 34, "Output: 28V DC 8.125A")):  # fmt: skip
+            p = fit(t, wd, k, ink, *WIDE)
+            im.paste(p, (round((w / 2 + x) * k - p.width / 2), round((h / 2 + y) * k - p.height / 2)), p)
     return im
 
 
@@ -470,15 +534,15 @@ def amp_face(k=40):
     """End of the amplifier: black, with the headphone socket."""
     im = art.Image.new("RGB", (30 * k, 10 * k), (17, 19, 22))
     d = art.ImageDraw.Draw(im)
-    for r, c in ((2.7, (206, 208, 208)), (2.1, (60, 62, 64)), (1.6, (6, 6, 7))):
+    for r, c in ((2.9, (214, 210, 194)), (1.75, (150, 144, 124)), (1.45, (40, 38, 33))):
         d.ellipse((15 * k - r * k, 5 * k - r * k, 15 * k + r * k, 5 * k + r * k), fill=c)
     return im
 
 
 def artwork(a, outline):
     out = {"glass": gl.artwork(a, outline)}
-    at = art.Atlas(3072, 2304, bg=(120, 126, 130, 255), pad=6)
-    dt = art.Atlas(3072, 2640, pad=6)
+    at = art.Atlas(3072, 2800, bg=(120, 126, 130, 255), pad=6)
+    dt = art.Atlas(3072, 3300, pad=6)
     pt = art.Atlas(2048, 2560, bg=(194, 202, 208, 255), pad=6)
 
     waiting = []
@@ -499,8 +563,9 @@ def artwork(a, outline):
 
     put("bezel", ribs(12, 319, 3), at)  # stretched sideways
     put("brick", brick_top(), at)
-    put("de15", ga.vga_face(), at)
-    put("adc", ga.adc_face(), at)
+    put("bricklow", brick_top(True, 6), at)
+    put("de15", dim(ga.vga_face()), at)
+    put("adc", dim(ga.adc_face()), at)
     put("dcface", dc_face(), at)
     put("ampface", amp_face(), at)
     put("airslot", airslot(), at)
@@ -517,13 +582,15 @@ def artwork(a, outline):
     at.im.convert("RGB").save(f"{a}/g4cube_sheet.png")
 
     put("approvals", approvals())
-    put("approvals_sh", approvals(True, 12))
+    put("approvals_sh", approvals_shadow())
+    put("apple_shadow", apple_shadow())
+    put("apple_line", apple_line())
     put("strip", strip())
     put("label", label())
-    put("apple_front", tinted_apple(900, (78, 96, 116), (88, 107, 127)))
+    put("apple_front", tinted_apple(900, (70, 85, 104), (79, 95, 115), 30))
     put("apple_rear", tinted_apple(420, (98, 118, 140), (110, 130, 152), 60))
     put("apple_dark", tinted_apple(260, (62, 72, 84), (74, 86, 100)))
-    put("apple_brick", tinted_apple(220, (150, 155, 158), (150, 155, 158)))
+    put("apple_brick", tinted_apple(220, (204, 206, 201), (204, 206, 201), 0))
     put("power", power())
     put("dpower", power(30, (96, 104, 112)))
     put("sun", sun())
@@ -531,7 +598,6 @@ def artwork(a, outline):
     put("torx", torx())
     put("fineprint", fine_print())
     put("cross", ga.cross())
-    put("usbmark", ga.usb(160, (222, 224, 226)))
     pro.prints(put)
     for name, pic in sorted(waiting, key=lambda q: -q[1].height):
         put(name, pic, dt)

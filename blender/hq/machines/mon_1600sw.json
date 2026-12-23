@@ -167,6 +167,21 @@
    32,
    1500,
    1100
+  ],
+  "ref_varsi": [
+   [
+    -0.36,
+    0.47,
+    -0.62
+   ],
+   [
+    -0.02,
+    0.215,
+    -0.04
+   ],
+   33,
+   1600,
+   900
   ]
  },
  "page": {
@@ -187,7 +202,7 @@
    ],
    [
     "Estimates",
-    "Slope of the frame's face, width of the arm, the rating plate's texts"
+    "Slope of the frame's face, width of the arm, thickness of the tilt lever, the rating plate's texts"
    ]
   ],
   "cams": [

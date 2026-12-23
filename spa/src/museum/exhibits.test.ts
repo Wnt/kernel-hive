@@ -25,4 +25,8 @@ describe('machines without a station', () => {
     const bare = listed.filter(({ id }) => !(id in EXHIBITS) || !pictures.includes(`../../public/posters/${id}/desktop.webp`));
     expect(bare).toEqual([]);
   });
+
+  it('have the same year in the brochure as in their room', () => {
+    for (const { id, year } of listed) expect(EXHIBITS[id].facts[0][1], id).toMatch(new RegExp(`^${year}`));
+  });
 });
