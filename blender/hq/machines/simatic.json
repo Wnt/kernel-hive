@@ -508,11 +508,191 @@
    34,
    1600,
    1000
+  ],
+  "setti": [
+   [
+    0.3,
+    0.66,
+    0.92
+   ],
+   [
+    -0.26,
+    0.1,
+    0.06
+   ],
+   36,
+   1700,
+   1100
+  ],
+  "setti_edesta": [
+   [
+    -0.26,
+    0.42,
+    1.5
+   ],
+   [
+    -0.26,
+    0.11,
+    0.05
+   ],
+   30,
+   1800,
+   1000
+  ],
+  "setti_ylhaalta": [
+   [
+    -0.26,
+    1.6,
+    0.0801
+   ],
+   [
+    -0.26,
+    0.0,
+    0.08
+   ],
+   32,
+   1800,
+   1100
+  ],
+  "setti_takaa": [
+   [
+    -0.85,
+    0.52,
+    -0.95
+   ],
+   [
+    -0.3,
+    0.09,
+    0.05
+   ],
+   36,
+   1700,
+   1100
+  ],
+  "johdot": [
+   [
+    0.14,
+    0.3,
+    0.46
+   ],
+   [
+    -0.06,
+    0.02,
+    0.13
+   ],
+   34,
+   1700,
+   1100
+  ],
+  "pistoke_dvi": [
+   [
+    0.075,
+    0.095,
+    0.215
+   ],
+   [
+    -0.033,
+    0.032,
+    0.09
+   ],
+   30,
+   1500,
+   1100
+  ],
+  "pistoke_dvi_ylh": [
+   [
+    -0.033,
+    0.24,
+    0.101
+   ],
+   [
+    -0.033,
+    0.035,
+    0.09
+   ],
+   24,
+   1500,
+   1100
+  ],
+  "pistoke_usb": [
+   [
+    0.12,
+    0.09,
+    0.22
+   ],
+   [
+    0.012,
+    0.034,
+    0.088
+   ],
+   28,
+   1500,
+   1100
+  ],
+  "pistoke_usb_sivu": [
+   [
+    0.185,
+    0.05,
+    0.095
+   ],
+   [
+    0.012,
+    0.036,
+    0.088
+   ],
+   16,
+   1500,
+   900
+  ],
+  "pistoke_naytto": [
+   [
+    -0.555,
+    0.085,
+    -0.16
+   ],
+   [
+    -0.486,
+    0.14,
+    -0.003
+   ],
+   30,
+   1400,
+   1200
+  ],
+  "pistoke_naytto_sivu": [
+   [
+    -0.29,
+    0.1,
+    -0.075
+   ],
+   [
+    -0.486,
+    0.145,
+    -0.003
+   ],
+   26,
+   1400,
+   1200
+  ],
+  "hiiri": [
+   [
+    0.02,
+    0.17,
+    0.43
+   ],
+   [
+    -0.095,
+    0.02,
+    0.268
+   ],
+   30,
+   1400,
+   1100
   ]
  },
  "page": {
   "maker_year": "Siemens, 2010 (the date of its manual)",
-  "intro": "A small industrial computer with no fan, built to run a machine day and night from inside a control cabinet. The HP L1950g monitor beside it is a stand-in of the period: the box has no screen of its own.",
+  "intro": "A small industrial computer with no fan, built to run a machine day and night from inside a control cabinet. The HP L1950g monitor, keyboard and mouse beside it are stand-ins of the period: the box is sold without them.",
   "dims": [
    [
     "Computer",
@@ -543,6 +723,14 @@
     "The underside of the main board with its processor and chipset, the inner face of the heat sink, the depth of the sockets, the disk's underside and most heights. No photo shows them."
    ],
    [
+    "Keyboard and mouse",
+    "Stand-ins: HP's KU-0316 USB keyboard and an HP optical mouse on USB, in two of the front sockets. The shape of the USB plugs is an estimate."
+   ],
+   [
+    "Video lead",
+    "DVI-D from the box's DVI-I socket to the monitor; plug shape estimated. The mains leads are left out."
+   ],
+   [
     "Labels",
     "Drawn from photos. Serial numbers and license keys are left out."
    ],
@@ -563,6 +751,19 @@
      -0.268,
      0.176,
      -0.062
+    ]
+   ],
+   [
+    "Desk set",
+    [
+     0.3,
+     0.66,
+     0.92
+    ],
+    [
+     -0.26,
+     0.1,
+     0.06
     ]
    ],
    [
@@ -681,6 +882,15 @@
    ],
    "rotY": 0.2,
    "screen": true
+  },
+  {
+   "model": "set_simatic",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "rotY": 0
   }
  ],
  "open": [
