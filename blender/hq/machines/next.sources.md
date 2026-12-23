@@ -19,15 +19,15 @@ MEASURED = a document or a readable print; SCALED = off a photograph with a know
 | Item | Modelled | Source | Grade |
 |---|---|---|---|
 | Size | 397.8 x 364.5 x 63.5 mm | NeXT data sheet 1M4711 (1992), 15.66 x 14.35 x 2.5 in, zx.net.nz mirror of hardware.majix.org, page 4 | MEASURED |
-| Lid | One casting: top, plain band 13 mm, four sharp ribs at 7.3 mm, each further in, plain lower band 14 mm, 8.5 mm in; runs round front and sides and ends in two posts at the rear | E/03, E/04, E/05, E/06, V/ports/nextstation-color-takapaneeli-3jJBKw8xNF4-08m35s.jpg | SCALED |
+| Lid | One casting: top, plain band 13 mm set 1.25 mm in, four sharp ribs at 7.0 mm whose tips lean in by 1.05 mm in all, plain lower band 14 mm, 3.9 mm in; runs round front and sides and ends in two posts at the rear. Until 23 December 2026 the sides leaned in by 8.5 mm: that had been read from photos taken from above, where perspective adds to the lean | straight side view `ebay-2026-12-22/nextstation-osat/178329219831/04.webp` (364.5 mm = 1465 px); E/03, E/05 | SCALED |
 | Lid wall | 2.6 mm | E/07 shows the edge of the lid | ESTIMATE |
 | How it opens | Cords off, display lifted off, then one cross-head screw in the middle of the rear vents; tabs along the front edge of the tray | screw E/04; tabs E/07, M/sisar-nextstation-n1100-sisus-01.jpg | SCALED |
 | Field on the top | Grained field ends in a faint line 9 mm from the edge, cut across at the label | E/03, E/06 | SCALED |
 | Corner label | Triangle, short sides 39 mm, "NeXTstation" white, "color" a brush script from red to yellow | E/03, E/05, M/kotelo-nextstationcolor-edesta-viistosti-hiiri-01.jpg | SCALED; script traced from a small picture |
 | Cube logo, front | 16 mm wide, raised, over the four ribs, in the middle | E/03, V/logos/etulogo-ja-uritus-yY47JNP4-54-11m00s.jpg; shape and colours traced from E/14 | SCALED |
-| Diskette slot | Right side, 27 to 130 mm from the front corner, two bright plates, finger notch, eject hole | E/05 | SCALED |
-| Rear panel | Part of the tray, 380 mm wide at the head, 358 at the foot | E/04, T/14, E/07 | SCALED |
-| Vents, rear | 3 rows of round holes, 46 columns at 5.97 mm, 3.9 mm wide; two columns give way to the screw in the upper two rows | V/ports/nextstation-color-takapaneeli-3jJBKw8xNF4-08m35s.jpg, V/ports/takapaneeli-kokonaan-yY47JNP4-54-11m25s.jpg | SCALED (counted) |
+| Diskette slot | Right side, 24 to 117.5 mm from the front corner, 42.4 to 48.9 mm above the desk, finger notch, eject hole; a bright sill on both sides of the notch | the same straight side view; the sill E/05 | SCALED; what the bright sill is made of ESTIMATE |
+| Rear panel | Part of the tray, 380 mm wide at the head, 376 at the foot. All connectors were moved on 23 December 2026: they stood 5.5 % too close together | straight rear view `ebay-2026-12-22/nextstation-osat/178329219831/06.webp` (398 mm = 1458 px; the 33.3 and 25.0 mm screw spacings of the D connectors agree), E/04 | SCALED |
+| Vents, rear | 3 rows of round holes, 46 columns at 6.03 mm, 3.9 mm wide; two columns give way to the screw in the upper two rows | V/ports/nextstation-color-takapaneeli-3jJBKw8xNF4-08m35s.jpg, V/ports/takapaneeli-kokonaan-yY47JNP4-54-11m25s.jpg | SCALED (counted) |
 | SCSI | 50-pin high-density SCSI-2 socket with two latches | the same two, E/04 | SCALED |
 | Serial A, B | Mini-DIN 8, square cut-outs, circled letters | the same | SCALED |
 | DSP | DA-15 female, hexagonal posts, triangle-DSP-triangle | the same | SCALED |
@@ -91,3 +91,30 @@ MEASURED = a document or a readable print; SCALED = off a photograph with a know
 | Keyboard cord | Coil about 17 mm across, round turns side by side that open towards the end, laid in a curve before the slab, the last turn running into the straight lead; to the Sound Box | E/11, E/12, E/16, M/naytto-n4001-edesta-04.jpg | SCALED |
 | Mini-DIN plugs | Round body, three rings | V/cables/nappaimiston-pistoke-yY47JNP4-54-09m05s.jpg, V/cables/hiiren-pistoke-yY47JNP4-54-07m55s.jpg | SCALED |
 | Mains cords | IEC C13 with stepped rings; both end in a three-pin American plug lying on the desk | E/11 | SCALED plug at the machine, ESTIMATE run and wall plug |
+
+## Insides (`next.open.glb`)
+
+Built by `next_inside.py` (parts, steps, castings), `next_boards.py`, `next_units.py`, `next_layout.py` (tables), `next_board_art.py` and `next_inside_art.py`.
+**G** = the iFixit guide of the monochrome N1100 (same slab, screws and units), **S** = stills of a video that takes an N1200 and its sister machines apart, **R** = `ebay-2026-12-22/nextstation-osat/`.
+All of them were looked at and measured, never used as a texture.
+
+| Item | Modelled | Source | Grade |
+|---|---|---|---|
+| Order of the steps | screw and lid, hard disk, diskette drive, fan, logic board, supply | G, S 1:50-3:35 | seen; distances ESTIMATE; pulling the memory modules is our own step |
+| Lid, inside | bare magnesium, raised fields, ejector marks, lug for the screw | R 880011285749/15 | places by eye; stains left out |
+| Tray, inside | bare magnesium, box under the fan with six ways out between the fins, wall beside the supply, bosses, hooks along the front and sides | S 3:17, R 880011285749/13, E/07 | layout SCALED, about 3 mm; wall height and bosses ESTIMATE |
+| Logic board, outline | 271 x 316 mm, 1.6 mm thick, top 11 mm above the desk | E/07 flattened on the connectors at the rear | SCALED, about 2 mm; height ESTIMATE |
+| Logic board, parts behind the diskette drive's line | every part from 5 mm up at its own place | E/07, S 1:13, 2:19 | SCALED, about 2 mm |
+| Logic board, parts under the diskette drive | three large chips, seven small ones | G, the N1100 board, which has the same parts beside that place | ESTIMATE for the N1200 |
+| Small parts and solder points | 491 places found in the flattened pictures by brightness (`next_points.json`) | the same | places SCALED, kinds by eye |
+| Tracks | bundles between the big chips | by eye | ESTIMATE |
+| Print on the chips | 68040, Bt463, XSP56001, MCM56824, 609-3400475, MB672211, Fil-Mag, PT3877 read off the photos | E/07, S | the small bus chips, the label of the program memory and the dates are typical ones: ESTIMATE |
+| Solder side | feet of the parts above | not seen anywhere | ESTIMATE |
+| Memory modules | eight, 107.95 x 25.4 mm, eight chips each | S 1:31, 2:19 (all eight places filled); size is the 72-pin standard | size MEASURED, make ESTIMATE |
+| Power supply | Sony APS-21, 74 x 219 x 33 mm, louvres, label | E/07, R 285316889971, R 880011285749/11 | SCALED; wording MEASURED, number left out, bars drawn at random |
+| Power cable | sleeve, two ties, twelve wires | E/07, S 3:17 | route SCALED, order of the wires ESTIMATE |
+| Fan | 80 x 80 x 25.4 mm, seven blades, two screws, twisted lead | E/07, S 1:31 | size is the standard one, blades by eye |
+| Diskette drive | Sony 2.88 MB, two spring plates, pressed lands, strip under the mouth | E/07, R 880011285749/16, R 276412484600 | 101.6 mm wide by the standard; height in the case follows the slot; bracket's feet ESTIMATE |
+| Diskette ribbon | 34 ways, folded at a slant | E/07, R 276412484600/03 | the turn below the fold ESTIMATE |
+| Hard disk | Seagate ST1480N, 146 x 101.6 x 41.3 mm, bracket, plate with lug | S 0:33-1:58; form factor | SCALED; numbers left out, electronics below ESTIMATE |
+| Lithium cell | Panasonic BR-2/3A in its holder | S 1:31, R 880011285749/11 | E has a later replacement cell in the same place |
