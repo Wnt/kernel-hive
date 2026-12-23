@@ -125,18 +125,18 @@ def motions(objs):
         "panel_filter": [op.move(2, (0, 0, 120), (0.3, 0.7))],
         "filter_bottom": w("filter_bottom", 2, 0.4, 1, [(0, 290, 0)], (690, 60), high=490),
         "screws_rear": [op.move(3, (0, 34, 0), (0, 0.12)), *w("screws_rear", 3, 0.1, 0.5, [(0, 40, 0)], (20, -330), [((1, 0, 0), 90)], high=520)],
-        "screw_card": w("screw_card", 3, 0, 0.45, [(-22, 0, 0), (-150, 0, 0)], (-470, -330), [((0, 1, 0), 90)], high=0),
-        "cable_gpu": w("cable_gpu", 3, 0.05, 0.5, [(-17, 0, 0), (-90, 0, 0), (0, 0, 100), (-130, 0, 0)], (-590, -430), [((0, 1, 0), 90)]),
+        "screw_card": w("screw_card", 3, 0, 0.45, [(-22, 0, 0), (-150, 0, 0)], (-270, -340), [((0, 1, 0), 90)], high=0),
+        "cable_gpu": w("cable_gpu", 3, 0.05, 0.5, [(-17, 0, 0), (-90, 0, 0), (0, 0, 100), (-130, 0, 0)], (-400, -400), [((0, 1, 0), 90)]),
         "card_graphics": w("card_graphics", 3, 0.42, 1, [(-9, 0, 0), (-1, -4, 0), (-3.4, -4, 0), (0, -10, 0), (-190, 0, 0)], (-385, -170), [Z90, ((1, 0, 0), -90)]),
         "fan_cpu": w("fan_cpu", 4, 0, 0.55, [(-14, 0, 0), (-180, 0, 0)], (-620, -190)),
         "heatsink_cpu": w("heatsink_cpu", 4, 0.4, 1, [(-190, 0, 0)], (-620, 40), [Z90]),
         "latch_cpu": [op.hinge(5, socket, (0, 1, 0), 118, (0, 0.3))],
-        "ic_cpu": w("ic_cpu", 5, 0.28, 0.85, [(-230, 0, 0)], (-190, -350), [Z90]),
-        "ram_1": w("ram_1", 5, 0.42, 1, [(-230, 0, 0)], (-330, -350), [((0, 1, 0), 90)]),
-        "cover_cable": w("cover_cable", 6, 0, 0.5, [(-60, 0, 0), (0, 16, 0), (-180, 0, 0)], (-700, -60)),
-        "cable_atx": [op.hinge(6, (99, B - 318, 0), pin, 34, (0.14, 0.26)), op.hinge(6, (99, B - 318, 0), pin, 30, (0.26, 0.4)), op.move(6, (28, 17, 0), (0.26, 0.4)), op.move(6, (25, -12, 0), (0.4, 0.46)), op.move(6, (137, -5, 0), (0.46, 0.58)), *w("cable_atx", 6, 0.38, 0.95, [(0, 0, 0)], (545, -505), [lie], pre=(190, 0, 0), swings=[(pin, 64, (99, B - 318, 0))])],
+        "ic_cpu": w("ic_cpu", 5, 0.28, 0.85, [(-230, 0, 0)], (-130, -400), [Z90]),
+        "ram_1": w("ram_1", 5, 0.42, 1, [(-230, 0, 0)], (-225, -400), [((0, 1, 0), 90)]),
+        "cover_cable": w("cover_cable", 6, 0, 0.5, [(-60, 0, 0), (0, 16, 0), (-180, 0, 0)], (-700, -60), high=200),
+        "cable_atx": [op.hinge(6, (99, B - 318, 0), pin, 34, (0.14, 0.26)), op.hinge(6, (99, B - 318, 0), pin, 30, (0.26, 0.4)), op.move(6, (28, 17, 0), (0.26, 0.4)), op.move(6, (25, -12, 0), (0.4, 0.46)), op.move(6, (137, -5, 0), (0.46, 0.58)), *w("cable_atx", 6, 0.38, 0.95, [(0, 0, 0)], (545, -480), [lie], pre=(190, 0, 0), swings=[(pin, 64, (99, B - 318, 0))])],
         "cable_cpu": [op.move(6, (-7.5, 0, 10.2), (0.3, 0.6)), op.move(8, (7.5, 3, -6.4), (0.46, 0.54)), op.hinge(8, nook, pin, 32, (0.54, 0.64)), op.move(8, (190, 0, 0), (0.64, 0.78)),
-                      *w("cable_cpu", 8, 0.62, 1, [(0, 0, 0)], (215, -520), [lie], pre=(190, 3, 3.8), swings=[(pin, 32, nook)])],
+                      *w("cable_cpu", 8, 0.62, 1, [(0, 0, 0)], (215, -480), [lie], pre=(190, 3, 3.8), swings=[(pin, 32, nook)])],
         "fan_front": w("fan_front", 7, 0, 0.7, [(0, 18, 0), (-240, 0, 0)], (570, -320), high=610),
         "fan_rear": w("fan_rear", 7, 0.3, 1, [(-12, 0, 0), (0, -30, 0), (-220, 0, 0)], (715, -320), high=610),
         "mainboard": [op.hinge(8, (80, B - 13, 0), pin, -4, (0, 0.14)), op.hinge(8, (80, B - 13, 0), pin, 4, (0.32, 0.45)), *w("mainboard", 8, 0.05, 0.75, [(0, -22, 0), (-120, 0, 0), (-150, 0, 0)], (-385, 60), [Z90])],
@@ -210,7 +210,7 @@ def open_kit(a, arts):
             if base == "pfloor":
                 open_slots(ob)
             objs[part].append(ob)
-    x, z = rear.R(149.3, 94)
+    x, z = rear.R(*rear.FAN)
     for n, obs in {
         "chassis": [*units.shield(s, m), *units.far_wall(m), *units.guide(s, m)],
         "screw_card": rear.slot_screw(m, s.arts, 2),
@@ -226,7 +226,7 @@ def open_kit(a, arts):
         "cable_atx": units.cable_atx(s, m),
         "cable_cpu": units.cable_cpu(s, m),
         "fan_front": fan_extras(s, m, 0, 232, S + 29.8, 1, [(52, S + 30, 286), (56, S + 32, 292), (58, S + 36, 282), (57, S + 36, 250), (54, S + 36, 262), (55, S + 38, 290), (52, S + 38, 268), (52, S + 37, 236)]),
-        "fan_rear": fan_extras(s, m, x, z, B - 28.2, -1, [(16, B - 29, 424), (24, B - 36, 434), (44, B - 44, 440), (60, B - 48, 438), (68, B - 48.5, 430)]),
+        "fan_rear": fan_extras(s, m, x, z, B - 4.9, 1, [(16, B - 29, 424), (24, B - 36, 434), (44, B - 44, 440), (60, B - 48, 438), (68, B - 48.5, 430)]),
         "mainboard": mb.mainboard(s, m),
         "psu": units.supply(s, m),
         "drive_cage": units.cage(m),
@@ -240,4 +240,10 @@ def open_kit(a, arts):
         op.Part(n, title, objs[n], go[n], parent=PARENT.get(n), ao=ao, note=note)
         for n, (title, note, ao) in NAMES.items()
     ]
-    return {"parts": parts, "steps": STEPS, "replaces": ["system"], "at": mac.AT}
+    return {
+        "parts": parts,
+        "steps": STEPS,
+        "replaces": ["system"],
+        "at": mac.AT,
+        "motions": [op.move(1, (180, 0, 0), (0, 0.4))],
+    }  # to the middle of the table: room for the parts at the left

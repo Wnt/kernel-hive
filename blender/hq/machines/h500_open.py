@@ -135,25 +135,27 @@ def motions(box, hinges):
 
     out = {
         "chassis": [],
-        "panel_glass": w("panel_glass", 1, 0, 0.8, [(0, 6, 0), (-120, 0, 0)], (-430, 225), [Z90], high=6),
-        "panel_right": w("panel_right", 1, 0.2, 1, [(0, 6, 0), (120, 0, 0)], (400, 225), [ZM90], high=6),
+        "panel_glass": w("panel_glass", 1, 0, 0.8, [(0, 6, 0), (-120, 0, 0)], (-340, 330), [Z90], high=6),
+        "panel_right": w("panel_right", 1, 0.2, 1, [(0, 6, 0), (120, 0, 0)], (400, 400), [ZM90], high=6),
         "card_graphics": w(
-            "card_graphics", 2, 0.3, 1, [(-19, 0, 0), (0, -9, 0), (-260, 0, 0)], (-300, -330), [Z90, UP], high=480
+            "card_graphics", 2, 0.3, 1, [(-19, 0, 0), (0, -9, 0), (-260, 0, 0)], (-280, -330), [Z90, UP], high=480
         ),
         "cooler": w(
-            "cooler", 3, 0, 1, [(-11, 0, 0), (0, 12.5, 0), (-330, 0, 0)], (-590, -20), [((0, 0, 1), 62)], high=480
+            "cooler", 3, 0, 1, [(-11, 0, 0), (0, 12.5, 0), (-330, 0, 0)], (-440, -20), [((0, 0, 1), 62)], high=480
         ),
-        "bar_cable": w("bar_cable", 4, 0, 0.75, [(-330, 0, 0)], (752, 60), [Z90], high=480),
-        "tray_ssd": w("tray_ssd", 4, 0.25, 1, [(0, 0, 5), (-330, 0, 0)], (560, -480), [Z90], high=480),
+        "bar_cable": w("bar_cable", 4, 0, 0.75, [(-200, 0, 0)], (1030, 330), [Z90], high=480),
+        "tray_ssd": w("tray_ssd", 4, 0.25, 1, [(0, 0, 5), (-330, 0, 0)], (590, -480), [Z90], high=480),
         # the leads are laid down on what was their side towards the right panel
-        "cable_power": w("cable_power", 6, 0.46, 0.8, [(0, 0, 0.1), (270, 0, 0)], (300, 20), [LIE], high=0, floor=FLAT),
+        "cable_power": w(
+            "cable_power", 6, 0.46, 0.8, [(0, 0, 0.1), (270, 0, 0)], (300, 215), [LIE], high=0, floor=FLAT
+        ),
         "plugs_supply": w(
-            "plugs_supply", 6, 0.46, 0.8, [(0, -15, 0), (230, 0, 0)], (235, -150), [((0, 0, 1), 180)], high=0
+            "plugs_supply", 6, 0.46, 0.8, [(0, -15, 0), (230, 0, 0)], (235, 8), [((0, 0, 1), 180)], high=0
         ),
         "cable_front": w(
-            "cable_front", 6, 0, 0.4, [(120, 0, 0), (200, 0, 0)], (610, -20), [LIE_ALONG], high=440, floor=FLAT
+            "cable_front", 6, 0, 0.4, [(120, 0, 0), (200, 0, 0)], (570, 90), [LIE_ALONG], high=440, floor=FLAT
         ),
-        "screws_psu": w("screws_psu", 6, 0.3, 0.7, [(0, 40, 0)], (420, -560), [UP], high=490),
+        "screws_psu": w("screws_psu", 6, 0.3, 0.7, [(0, 40, 0)], (420, -480), [UP], high=490),
         "psu": w("psu", 6, 0.74, 1, [(0, -17, 0), (190, 0, 0)], (260, -330), [], high=90),
         "cage": w("cage", 6, 0.28, 0.6, [(190, 0, 0)], (430, -330), [ZM90], high=0),
         "fan_rear": w("fan_rear", 7, 0, 0.8, [(0, -9, 0), (-280, 0, 0)], (565, -330), high=480),
@@ -161,22 +163,22 @@ def motions(box, hinges):
             "fan_top", 7, 0.2, 1, [(-17, 0, 0), (0, 0, -20), (-300, 0, 0)], (700, -330), [((1, 0, 0), -90)], high=480
         ),
         "screws_board": w(
-            "screws_board", 8, 0, 0.45, [(-150, 0, 0), (-120, 0, 0)], (400, -660), [((0, 1, 0), 90)], high=480
+            "screws_board", 8, 0, 0.45, [(-150, 0, 0), (-120, 0, 0)], (920, -240), [((0, 1, 0), 90)], high=480
         ),
-        "mainboard": w("mainboard", 8, 0.2, 1, [(0, -9, 0), (-280, 0, 0)], (-285, 60), [Z90], high=480),
+        "mainboard": w("mainboard", 8, 0.2, 1, [(0, -9, 0), (-280, 0, 0)], (830, 330), [Z90], high=480),
     }
     f = 0.0
-    out["cover_low"] = w("cover_low", 9, 0.3, 0.9, [(-60, 0, 0)], (-40, -650), [UP], parent="mainboard", floor=f)
-    out["cover_corner"] = w("cover_corner", 9, 0.45, 1, [(-60, 0, 0)], (170, -650), [UP], parent="mainboard", floor=f)
-    out["covers_m2"] = w("covers_m2", 9, 0, 0.5, [(-60, 0, 0)], (-260, -650), [UP], parent="mainboard", floor=f)
+    out["cover_low"] = w("cover_low", 9, 0.3, 0.9, [(-60, 0, 0)], (960, 50), [UP], parent="mainboard", floor=f)
+    out["cover_corner"] = w("cover_corner", 9, 0.45, 1, [(-60, 0, 0)], (60, -480), [UP], parent="mainboard", floor=f)
+    out["covers_m2"] = w("covers_m2", 9, 0, 0.5, [(-60, 0, 0)], (220, -490), [UP], parent="mainboard", floor=f)
     for i in range(4):
         out[f"ram_{i + 1}"] = w(
             f"ram_{i + 1}",
             10,
-            0.04 * i,
-            0.5 + 0.04 * i,
+            0.06 * i,
+            0.5 + 0.06 * i,
             [(-60, 0, 0)],
-            (-560, -430 - 42 * i),
+            (735, 100 - 46 * (3 - i)),
             [Z90, ((1, 0, 0), 0)],
             parent="mainboard",
             high=330,
@@ -184,13 +186,13 @@ def motions(box, hinges):
     out["socket_lever"] = [op.hinge(10, hinges[1], (0, 1, 0), 118, (0, 0.14))]
     out["socket_clamp"] = [op.hinge(10, hinges[0], (0, 1, 0), 104, (0.14, 0.3))]
     out["ic_cpu"] = w(
-        "ic_cpu", 10, 0.3, 0.8, [(-70, 0, 0)], (-430, -470), [((1, 0, 0), -90)], parent="mainboard", high=330
+        "ic_cpu", 10, 0.3, 0.8, [(-70, 0, 0)], (-150, -460), [((1, 0, 0), -90)], parent="mainboard", high=330
     )
     out["battery"] = w(
-        "battery", 10, 0.35, 0.85, [(-70, 0, 0)], (-430, -535), [((1, 0, 0), -90)], parent="mainboard", high=330
+        "battery", 10, 0.35, 0.85, [(-70, 0, 0)], (-90, -460), [((1, 0, 0), -90)], parent="mainboard", high=330
     )
     out["backplate_cpu"] = w(
-        "backplate_cpu", 10, 0.4, 0.95, [(60, 0, 0)], (-430, -620), [((1, 0, 0), 90)], parent="mainboard", high=330
+        "backplate_cpu", 10, 0.4, 0.95, [(60, 0, 0)], (-240, -460), [((1, 0, 0), 90)], parent="mainboard", high=330
     )
     out["cooler_gpu"] = w("cooler_gpu", 10, 0.3, 1, [(0, 0, -60)], (0, -430), parent="card_graphics", high=0)
     # plugs: free of their sockets, then through the openings of tray and shroud; from step 6 on they go with their lead
@@ -461,8 +463,8 @@ def open_kit(a, arts):
         0.7,
         1,
         box["fans_radiator"],
-        [(0, -10, 0)],
-        (-560, -300),
+        [(0, -120, 0)],
+        (-510, -215),
         [((0, 0, 1), -62)],
         parent="cooler",
         high=0,

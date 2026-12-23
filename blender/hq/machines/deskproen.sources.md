@@ -1,7 +1,7 @@
 # Compaq Deskpro EN SFF with MV540 monitor: sources
 
 Photo paths are below `ref/`; the photos stay out of the repo. MEASURED: from a document. SCALED: off a photo. ESTIMATE: neither.
-U = `ebay-2026-12-22/compaq-deskpro-en/820000800004`, V = `ebay-2026-12-22/compaq-deskpro-en/237072981750`, M = `ebay-2026-12-22/compaq-deskpro-en/920058816525`, F = `video-frames/deskproen` (the same SFF case twice: F1 = khDXoXODpqw, F2 = gq_pBDOTGX0, named by time).
+U = `ebay-2026-12-22/compaq-deskpro-en/820000800004`, V = `ebay-2026-12-22/compaq-deskpro-en/237072981750`, M = `ebay-2026-12-22/compaq-deskpro-en/920058816525`, C = the Commons photos listed at the end, F = `video-frames/deskproen` (the same SFF case twice: F1 = khDXoXODpqw, F2 = gq_pBDOTGX0, named by time).
 
 | Item | What is modelled | Source | Kind |
 |---|---|---|---|
@@ -35,9 +35,11 @@ U = `ebay-2026-12-22/compaq-deskpro-en/820000800004`, V = `ebay-2026-12-22/compa
 | Card slots | three blank covers at 20.32 mm pitch, bracket with three windows, hooks | V/10 | SCALED, pitch standard. Unit V has them all blank |
 | Connector panel | COM A, line out, microphone, parallel, network, COM B, 2 x USB, VGA, keyboard, mouse; printed strip below | V/10; U/05; F2 02m40s, 03m00s | SCALED; connector sizes are the standards |
 | Latch corner | plate, big screw, slot, clip with its right screw, broad green lever and dot | V/10; F ports/ (sff-virta) | SCALED; hidden part of the lever ESTIMATE |
-| Keyboard size | 457.2 x 38.1 x 165.1 mm | same QuickSpecs page | MEASURED |
-| Keyboard look | 104 keys, red COMPAQ and three lamps in one field, warning text, rounded rear corners; letters 3.9 mm, words 2.35 mm high at 19 mm pitch | hw-refs/classic-desks/compaqdeskpro/slim386s.jpg, a Compaq keyboard with Windows keys on another Compaq | SCALED, from a SISTER DESK; ESTIMATE for the KB-9963 itself: requests 84, 85 closed, no photo in any source we may use |
-| Keyboard side profile, cord exit | 4.6 degree slope, cord at the rear left | none | ESTIMATE; request 85 closed, no photo in any source we may use |
+| Keyboard size | 457.2 x 38.1 x 165.1 mm | same QuickSpecs page. The camera fit of C/5591 gives the same width (456) but only about 153 mm depth; the document is kept, so the front and rear borders are each a few mm deeper than in the photo | MEASURED |
+| Keyboard look | 104 keys, plan with rear corners of 9 mm and no taper; lamp field 76.5 x 20 mm with a line across, red COMPAQ above it, three lamps with 1, A and arrow below; warning in five rows 56 mm wide; legends 2.65 mm (words), 3.9 mm (letters), thin arrows 5.9 mm; stepped Caps Lock; Windows flag in outline | C/5591, camera solved from 14 corners of the key wells (under 2 mm left over; focal length agrees with the phone lens), then squared up on the key plane; C/5597 for the field and the legends close up. A Compaq keyboard on a Deskpro EN SFF of 1998; its type number is not visible | SCALED, from a SISTER DESK |
+| Keyboard key profile | rows nearly flat against each other, feet of the caps just below the case top | C/5591, 5597 | SCALED, +/- 1.5 mm |
+| Keyboard slope, cord exit | 4.6 degree slope, cord at the rear left | none; in C/5591 the cord comes out from behind the right half, but its exit is hidden | ESTIMATE |
+| Keyboard and mouse cords | off-white like the case | C/5591 | SCALED by eye |
 | Mouse from above | M-S69 (type moulded in its underside): outline, bowed joint, wheel 1.35 times as long as wide, grey COMPAQ, cord 6 mm off the middle; pads and ball ring below | ebay-2026-12-22/presario-5000/407218902937/07, 08 | SCALED |
 | Mouse length and width | 123 x 64 mm. No document gives them. Two scales agree within 6 mm: the key beside it in 07 (19.05 mm pitch), and the ball opening in 08 taken as 16 mm | ebay-2026-12-22/presario-5000/407218902937/07, 08 | SCALED, +/- 6 mm |
 | Mouse sides | nearly upright sides, definite shoulder, joint below the buttons to the front corner | ebay-2026-12-22/presario-5000/407218902937/05, 07 | SCALED by eye |
@@ -62,13 +64,15 @@ are named by their video. Frames are in video-frames/deskproen/ (`internals`, `p
 | Slot frame, drive cage, chassis inside | outline, slots, holes, spring latch, front hinge | F2 04m30s, 05m10s; khDXoXODpqw; tYIxP5Ndxp4 | SCALED; depth of flanges ESTIMATE |
 | Hard disk | Seagate Barracuda ATA III, ST320414A, 20 GB | F2 04m30s | SCALED on the 101.6 mm standard width |
 | CD-ROM drive | lid pressings and label, CED-8120B(M21) | F2 04m30s, squared up on the 146 mm width | SCALED |
-| Diskette drive | body and front | F2 05m10s, `drives` | SCALED; label and rear end ESTIMATE |
+| Diskette drive | body and front | F2 05m10s, `drives` | SCALED; label ESTIMATE |
+| Rear end of the diskette drive | cover cut short on one side, circuit board, head motor, power socket beside the flat-cable plug | khDXoXODpqw 03m25s shows the motor and the green board on this case; places from C/5588, 5589, a drive of the 1998 unit | SCALED, places from a SISTER MODEL |
+| Fan of the supply | two square flanges with the round barrel between them, screw points in the open corners, domed wire guard of five rings | F2 04m30s, 05m10s from above; C/5582, 5588, 5589 from the side: the 1998 supply has the same fan | SCALED |
 | Power supply | outline with the slanted corner, fan and guard, opening pictograms, Series PDP-115 | F2 04m30s, `internals` | SCALED; the unreadable small print stands as thin lines |
 | Label inside the hood | board map and lamp table, word for word | NB-2ROTBIxk 03m05s | SCALED |
 | Flat cables, power leads | plugs, colours, pull tabs | F2 04m30s to 06m50s | SCALED; the exact folds ESTIMATE; the lead of the hood lock is a part of its own, its plug place ESTIMATE |
 | Cooler | frame, fan, lead with its red plug | F2 06m50s | SCALED from above; height and fins ESTIMATE |
 | Solder sides of both boards | pins at the places of the parts above | none | ESTIMATE |
-| Undersides and rear ends of the CD and diskette drives | plain sheet, sockets in the usual order | none | ESTIMATE |
+| Undersides of both drives, rear end of the CD-ROM drive | plain sheet, sockets in the usual order | none | ESTIMATE |
 | Order of the steps | hood, drives swung up, supply, slot frame, board | pictograms on the supply label, F2 04m05s to 06m50s | the last steps ESTIMATE |
 
 Left out: serial numbers, dates and bar code numbers of the single machines.
@@ -87,3 +91,21 @@ Cameras solved from the photos; the roll in degrees is in the view itself.
 | ref_monside | ebay-2026-12-22/compaq-deskpro-en/920058816525/09.webp | 8.1 |
 | ref_monleft | ebay-2026-12-22/compaq-deskpro-en/920058816525/14.webp | -17.3 |
 | ref_montop | ebay-2026-12-22/compaq-deskpro-en/920058816525/10.webp | -1.6 |
+
+## Wikimedia Commons photos (C)
+
+Used for looking and measuring only. Page: `https://commons.wikimedia.org/wiki/File:` and the file name. Authors and licences were read from the file pages on 2026-12-23.
+
+| Files | Author | Licence | Use |
+|---|---|---|---|
+| Compaq_Deskpro_EN_C300A_(IMG_5591).jpeg, 5597 | The Serial Port | CC BY-SA 4.0 | keyboard, cords |
+| same, 5582, 5588, 5589 | The Serial Port | CC BY-SA 4.0 | fan and guard, rear end of the diskette drive |
+| same, 5581, 5583, 5585, 5586, 5587, 5590, 5592, 5594, 5596 | The Serial Port | CC BY-SA 4.0 | compared, not used: another variant |
+| Compaq_Deskpro_EN_series_SFF_(0).jpg, (1).jpg | Peter Smith | CC BY 2.0 | compared, not used: another variant |
+
+All sixteen show the first small Deskpro EN of 1998 (Celeron 300A), not the case modelled here (processor board of 1999-2000). Kept as they are, because ours follow photos and
+video of our own variant:
+- front: theirs is one moulding with an arch, power button at the upper right, slim CD-ROM door, "COMPAQ DESKPRO"; ours has a hollow with COMPAQ, a half-height drive and a separate strip with power, sound jacks and "Deskpro EN";
+- rear: theirs has open oval vents, two card slots, plain signs, the USB pair beside the sound jacks and the keyboard and mouse left of VGA; ours has louvres, three slots and coloured signs;
+- inside: theirs has a CPS-70D supply, ATI Rage Pro, one SO-DIMM socket, a passive heat sink, the diskette drive on top and a yellow battery warning on the slot frame. None of that is in the video of ours;
+- monitor S700 (17-inch) in place of the MV540, and a mouse without a wheel in place of the M-S69. The mouse height therefore stays an ESTIMATE.

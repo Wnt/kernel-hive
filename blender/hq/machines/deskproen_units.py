@@ -6,6 +6,7 @@ import math
 
 import geo
 
+from machines import deskproen_layout as lay
 from machines.deskproen_boards import Kit, spot
 from machines.deskproen_case import H
 from machines.gateway_units import slot_hole
@@ -223,10 +224,19 @@ def cdrom(m, arts):
 
 
 def diskette(m, arts):
-    """3.5-inch drive: folded sheet cover, front frame with the slot, flat-cable plug at the rear."""
+    """3.5-inch drive: folded sheet cover, front frame with the slot. The cover ends early at the rear, where the head motor
+    stands over the circuit board between the plugs of the flat cable and of the power lead."""
     x, y, z = FD
     out = [geo.box("fdbody", (101.4, 143, 24.6), (x, y + 74.5, z), m["bare"], 0.5, 1)]
+    geo.cut(out[0], [geo.box("s", (34.2, 40, 40), (47.7, y + 143.4, z + 4.4), None, 0)], m["bare"])
     k = Kit(arts)
+    k.at(47.4, y + 134.6, z + 4.5).box(33.4, 22.4, 1.5, "wgreen", floor=True)
+    k.at(54, y + 123.4, z + 14.6).tube([(9.6, 0), (9.6, 6.5), (8.6, 7.2), (8.6, 14.4), (8.0, 15.2)], "slug", "y", 20)
+    for i in range(5):
+        c, q = math.cos(2 * math.pi * i / 5), math.sin(2 * math.pi * i / 5)
+        k.at(54 + 5.4 * c, y + 138.6, z + 14.6 + 5.4 * q).tube([(0.9, 0), (0.9, 0.08)], "shadow", "y", 8)
+    for q in (42.6, 65.0):
+        k.at(q, y + 123.4, z + 14.6).tube([(2.0, 0), (2.0, 1.2), (1.4, 1.8)], "gilt", "y", 10)
     k.at(x, y + 1.5, z).box(101.0, 3.0, 25, "beige", floor=True)
     k.at(x, y - 0.1, z + 13).box(92, 0.3, 4.6, "shadow", floor=True)
     k.at(x + 35, y - 1.2, z + 3).box(10, 2.6, 5, "beige", floor=True)
@@ -234,7 +244,7 @@ def diskette(m, arts):
     k.at(x, y + 40, z + 24.6).box(70, 1.2, 0.3, "zinc", taper=0.3)
     e = y + 146
     k.at(90, e + 0.2, z + 4).box(46, 1.4, 8.6, "wblack", floor=True)
-    k.at(48, e + 0.2, z + 4).box(12, 1.4, 6, "white", floor=True)
+    k.at(39.6, e - 5.4, z + 6).box(12, 9.4, 5.6, "white", floor=True)
     k.at(90, e + 4.8, z + 5).box(48, 9.0, 6.2, "wblack", floor=True)
     return [*out, k.make("bits_fd", m["inside"])]
 
@@ -267,32 +277,42 @@ def supply(m, arts):
 
 
 def fan(m, arts):
-    """80 mm fan on the slanting face, with its chromed wire guard towards the processor."""
+    """80 mm fan on the slanting face: two square flanges with the round barrel between them, screws whose points show in
+    the open corners, and a domed guard of chromed wire towards the processor."""
     (cx, ex, nx), (cy, ey, ny) = FAN
     k = Kit(arts, ((cx, cy, 50.2), ((ex, 0, nx), (ey, 0, ny), (0, 1, 0))))
-    k.at(0, 0, 0.6).fan(78, 24.6, 37.5, 16, 7, 1)
+    n, half, r, z0, deep, plate = 32, 39.0, 37.5, 0.6, 24.6, 3.6
+    dirs = [(math.cos(2 * math.pi * i / n), math.sin(2 * math.pi * i / n)) for i in range(n)]
+    square = [(half * c / max(abs(c), abs(q)), half * q / max(abs(c), abs(q))) for c, q in dirs]
     k.at()
-    for r in (10, 17, 24, 31, 38):
-        k.wire(
-            [(r * math.cos(2 * math.pi * i / 32), r * math.sin(2 * math.pi * i / 32), 29.4) for i in range(33)],
-            0.85,
-            "crystal",
-            5,
-        )
+    skin = [(r, z0), (None, z0), (None, z0 + plate), (38.8, z0 + plate), (38.8, z0 + deep - plate), (None, z0 + deep - plate), (None, z0 + deep), (r, z0 + deep), (r, z0)]  # fmt: skip
+    rings = [k._add([(*(square[i] if q is None else (q * dirs[i][0], q * dirs[i][1])), z) for i in range(n)]) for q, z in skin]
+    for j, (a, b) in enumerate(zip(rings, rings[1:], strict=False)):
+        for i in range(n):
+            i2 = (i + 1) % n
+            k.poly([a + i, a + i2, b + i2, b + i], "blade" if j == 7 else "fan")
+    k.tube([(16, z0 + 1.2), (16, z0 + deep - 1.2)], "blade", "z", 20)
+    for i in range(7):
+        rows = []
+        for f in (0.0, 0.5, 1.0):
+            q, a, w = 15.7 + (r - 17) * f, 2 * math.pi * i / 7 + 0.35 * f, math.pi / 7 * 0.86
+            rows += [(q * math.cos(a - w), q * math.sin(a - w), z0 + deep * 0.8), (q * math.cos(a + w), q * math.sin(a + w), z0 + deep * 0.22)]
+        v = k._add(rows)
+        for f in (0, 2):
+            idx = [v + f, v + f + 1, v + f + 3, v + f + 2]
+            k.poly(idx, "blade")
+            k.poly(idx[::-1], "blade")
+    dome = {10: 32.4, 17: 32.0, 24: 31.0, 31: 29.2, 38: 26.8}
+    for q, z in dome.items():
+        k.wire([(q * dirs[i % n][0], q * dirs[i % n][1], z) for i in range(n + 1)], 0.8, "floppy", 5)
+    c = math.sqrt(0.5)
     for sx in (-1, 1):
         for sy in (-1, 1):
-            k.wire(
-                [
-                    (sx * 5, sy * 5, 30.6),
-                    (sx * 24, sy * 24, 30.4),
-                    (sx * 30, sy * 30, 28),
-                    (sx * 35.4, sy * 35.4, 26.6),
-                ],
-                0.95,
-                "crystal",
-                5,
-            )
-            k.at(sx * 35.6, sy * 35.6, 25.6).tube([(3.4, 0), (3.4, 1.4), (2.6, 2.2)], "crystal", "z", 12)
+            leg = [(8, 33.6), *((q, z + 1.3) for q, z in dome.items() if q > 10), (44, 27.0), (50.4, 26.4)]
+            k.wire([(sx * c * q, sy * c * q, z) for q, z in leg], 0.9, "floppy", 5)
+            k.at(sx * 35.6, sy * 35.6).tube([(3.4, 25.6), (3.4, 27.0), (2.6, 27.8)], "slug", "z", 12)
+            k.tube([(0.5, 14.5), (1.8, 17), (1.8, 21.7)], "slug", "z", 8)
+            k.tube([(1.8, 4.1), (1.8, 8), (0.5, 10.5)], "slug", "z", 8)
             k.at()
     return [k.make("bits_fan", m["inside"])]
 
@@ -340,6 +360,8 @@ def frame(m, arts):
 def lock_lead(m, arts):
     """The two white leads of the solenoid that locks the hood."""
     k = Kit(arts)
+    x, y, z = spot(*lay.LOCK, 2.2)
+    k.at(x, y, z).box(6.0, 10.6, 5.4, "white", floor=True)
     x, y, _ = spot(269, 26)
     for s in (-1, 1):  # white leads from the lock, looped once
         k.at().lead(

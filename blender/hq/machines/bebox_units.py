@@ -130,7 +130,7 @@ def cd_drive(m, arts):
 def floppy_drive(m, arts):
     """3.5-inch diskette drive: open frame with the board below and the spindle motor's flat rotor."""
     z0, z1, y0, y1 = 210.6, 234.6, 14.0, 160.0
-    k = Kit(arts)
+    k = Kit(arts, (1.1, 0, 0))  # as far to the right as its front in bebox_front.py
     cy, d = (y0 + y1) / 2, y1 - y0
     for s in (-1, 1):
         k.at(s * 50, cy, z0).box(1.4, d, z1 - z0, "zinc", floor=True)
@@ -267,8 +267,8 @@ def cable_floppy(m, arts):
     plug(k, 72.6, y, z, (8.0, 7.0, 48))
     fwd = (0, -1, 0)
     k.at().tape("ribbon34", [((68.4, y, z), (0, 0, 1)), ((67.6, y - 2, z), (0, 0, 1)), ((68, y - 14, z - 5), (0, -0.2, 1)), ((71, 215, 304), (0, -0.7, 0.7)), ((74.4, 198.5, 280), (0, -1, 0.1)), ((75, 197.4, 250), fwd), ((74, 197.4, 230), fwd), ((64, 197, 221), fwd),
-                             ((44, 196, 219), (0.1, -1, 0)), ((22, 194, 218), (0.6, -0.9, 0)), ((7, 186, 218), (1, -0.4, 0)), ((4, 176, 218.4), (1, 0, 0)), ((4, 172, 218.6), (1, 0, 0))], 43.2)  # fmt: skip
-    plug(k, 4, 168.8, 218.8, (48, 8.6, 6.6))
+                             ((44, 196, 219), (0.1, -1, 0)), ((22, 194, 218), (0.6, -0.9, 0)), ((8, 186, 218), (1, -0.4, 0)), ((5.1, 176, 218.4), (1, 0, 0)), ((5.1, 172, 218.6), (1, 0, 0))], 43.2)  # fmt: skip
+    plug(k, 5.1, 168.8, 218.8, (48, 8.6, 6.6))
     return [k.make("bits_floppycable", m["inside"])]
 
 

@@ -47,6 +47,16 @@ def openable(hq, model):
     ]
 
 
+def joined_openable(hq, by_id, joined):
+    """The same of a terminal or a printer that stands with a machine, and where it stands."""
+    return [
+        {**unit, "name": unit["name"] if i else by_id[other["model"]]["machine"],
+         "joined": other["model"], "pos": other["pos"], "rotY": other["rotY"]}
+        for other in joined
+        for i, unit in enumerate(openable(hq, other["model"]))
+    ]
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("out", type=Path)
@@ -87,7 +97,9 @@ def main():
                 if "with" in models[machine["id"]]:
                     machine["with"] = models[machine["id"]]["with"]
                     used_models |= {other["model"]: by_id[other["model"]] for other in machine["with"]}
-                if units := openable(args.hq, machine["hq"]):
+                units = openable(args.hq, machine["hq"])
+                units += joined_openable(args.hq, by_id, machine.get("with", ()))
+                if units:
                     machine["open"] = units
         parts.append({"file": name, "label": label, "color": spec["materials"].get("era", {}).get("color"),
                       "place": spec["place"], "walk": spec["walk"],

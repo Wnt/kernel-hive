@@ -75,6 +75,7 @@ def disk(w):
         for i in range(5):
             k.at(cx - 36 + 18 * i, y - s * 1.6, z1 - 0.6).box(5.0, 3.4, 0.6, "black")
     k.at(x1 - 8, cy, z1 - 0.15).box(18, 16, 0.2, "black")  # pull tab
+    k.at(x1 - 1.6, cy, z1 - 0.17).box(3.2, y1 - y0, 0.1, "black")  # its fold along the end; it shows beside the keys
     return [k.make("bits_disk", w.m)]
 
 
@@ -97,10 +98,9 @@ def speaker(w):
     k = w.kit()
     k.at(59, -90.8, -9.3).box(46.0, 7.6, 5.6, "blackp", taper=0.3, floor=True)
     k.box(16, 6.0, 0.4, "black", x=-13, z=5.6)
-    k.label("speaker", 17, 6.6, x=11, z=5.63)
     k.box(5, 5, 1.6, "blackp", x=-25, z=0)
     k.box(5, 5, 1.6, "blackp", x=25, z=0)
-    k.at().wire([(78, -88, -6), (84, -86.5, -5), (86, -80, -5.4), (90, -76, -6.4)], 0.6, "wblack", 5)
+    k.at().wire([(78, -88, -6), (84, -86.5, -5), (86, -80, -5.4), (90, -76, -6.4)], 0.6, "wred", 5)
     return [k.make("bits_speaker", w.m)]
 
 
@@ -115,6 +115,8 @@ def io_card(w):
         k.at(x, y, -12.6).tube([(3.2, 0), (3.2, 0.06), (1.5, 0.07)], "copper", "z", 16)
     k.at(108.0, -70.0, -12.6).box(30.0, 31.0, 0.6, "socket")
     k.at(108.0, -72.0, -12.0).box(28.0, 38.0, 3.6, "steel", taper=0.3, floor=True)  # memory-card reader
+    k.box(28.2, 11.6, 0.1, "black", y=13.0, z=3.6)  # tape over its rear third
+    k.label("cardtag", 24, 3.4, y=-15.6, z=3.65)
     k.at(111.0, -34.5, -12.6).box(36.0, 27.0, 0.8, "cardgreen", z=2.6, floor=True)  # modem on its own small board
     k.box(34.0, 24.0, 1.0, "steel", z=3.4)
     k.label("modem", 32, 21.9, z=4.42)

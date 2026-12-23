@@ -496,7 +496,7 @@ def artwork(a, jacks, ports, card):
     put("sail", sail(320, (124, 129, 133)))
     put("bracket", bracket(card))
     put("cover", cover(99, 18.4, 12, 2, 21, 7.9, 6.6, 4.5, 2.6))
-    put("vcover", cover(14, 96, 8, 2, 22, 8.0, 6.0, 1.0, 4.0, True))
+    put("vcover", cover(14, 96, 8, 2, 21, 8.0, 6.0, 1.0, 4.0, True))
     put("icons", icons())
     put("power", power())
     put("label", label())

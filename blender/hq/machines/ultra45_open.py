@@ -121,6 +121,26 @@ STEPS = ["Press the two latches and swing the side cover off", "Slide the locks 
          "Loosen the captive screw and slide out the power supply", "Take the coolers, memory and other parts off the board"]  # fmt: skip
 
 
+# The tower turns its open side to the viewer and stands in the middle of the table, a little back: the parts lie beside and before it.
+AXIS, BACK = 57, 598
+ROOT = [op.hinge(1, (0, 0, 0), (0, 0, 1), 90, span=(0, 0.32)), op.move(1, (AXIS, BACK, 0), span=(0, 0.32))]
+
+
+def lay(step, p0, p1, obs, x, z, up=0.0, before=(0, 0, 0)):
+    """Towards the viewer, sideways and down to a place on the table: x to the right of its middle, z to the viewer, underside at `up`.
+    `before` is what the part has moved already, its own first motions and those of its parent."""
+    v = [q.co for o in obs for q in o.data.vertices]
+    lo, hi = ([f(c[i] for c in v) for i in range(3)] for f in (min, max))
+    dx = -BACK - z - (lo[0] + hi[0]) / 2 - before[0]
+    dy = AXIS - x - (lo[1] + hi[1]) / 2 - before[1]
+    t = [p0 + (p1 - p0) * q for q in (0, 0.4, 0.75, 1)]
+    return [
+        op.move(step, (dx, 0, 0), span=(t[0], t[1])),
+        op.move(step, (0, dy, 0), span=(t[1], t[2])),
+        op.move(step, (0, 0, up - lo[2] - before[2]), span=(t[2], t[3])),
+    ]
+
+
 def base(o):
     return o.name.split(".")[0]
 
@@ -190,7 +210,8 @@ def open_kit(a, arts):
         return op.hinge(step, u.spot(*at), turn(axis), deg, span=(p0, p1))
 
     def add(pid, name, new, motions, note="", have=(), **kw):
-        parts.append(op.Part(pid, name, [*have, *u.tilt(list(new))], motions, note=note, **kw))
+        obs = [*have, *u.tilt(list(new))]
+        parts.append(op.Part(pid, name, obs, motions(obs) if callable(motions) else motions, note=note, **kw))
 
     add(
         "chassis",
@@ -201,13 +222,20 @@ def open_kit(a, arts):
         was["chassis"],
         ao=(1024, 1024),
     )
-    add("panel_cover", "Side cover", [], [swing(1, 0, 0.4, (-XO, 0, case.LIP + 0.6), (0, 1, 0), -40), go(1, 0.3, 0.65, -240, 0, 60), swing(1, 0.6, 1, (-XO, 0, case.LIP + 0.6), (0, 1, 0), 40), go(1, 0.65, 1, 200, 300, 410)],
+    slide = lambda step, p0, p1, *v: op.move(step, v, span=(p0, p1))  # level, not along the leaning case  # noqa: E731
+    add("panel_cover", "Side cover", [], [swing(1, 0.32, 0.5, (-XO, 0, case.LIP + 0.6), (0, 1, 0), -40), go(1, 0.45, 0.62, -300, 0, 60), swing(1, 0.56, 0.68, (-XO, 0, case.LIP + 0.6), (0, 1, 0), 40), slide(1, 0.6, 0.78, 0, 558, 134),
+         swing(1, 0.74, 0.9, (-96, 17, 230), (0, 0, 1), 180), slide(1, 0.88, 1, 628, 0, 0)],
         "Opens without tools. The service label is on its inner side.", old["panel_cover"], ao=(512, 512))  # fmt: skip
     add(
         "panel_access",
         "Access panel",
         [],
-        [go(2, 0, 0.4, -160, 0, 0), go(2, 0.4, 1, 160, -300, 470)],
+        [
+            go(2, 0, 0.3, -160, 0, 0),
+            slide(2, 0.3, 0.6, 0, -569, 40),
+            slide(2, 0.6, 0.85, 477, 0, 0),
+            slide(2, 0.85, 1, 0, 24, 94),
+        ],
         "Clear plastic that keeps the air on its way through the case.",
         old["panel_access"],
         ao=(512, 512),
@@ -216,11 +244,10 @@ def open_kit(a, arts):
         "card_graphics",
         "Graphics card",
         unit.card(m, arts) + unit.slot_screw(m, arts),
-        [
+        lambda obs: [
             go(3, 0.05, 0.2, -9, 0, 0),
             go(3, 0.2, 0.3, 0, -15, 0),
-            go(3, 0.3, 0.8, -321, 0, 0),
-            go(3, 0.7, 1, 0, -45, -10),
+            *lay(3, 0.3, 1, obs, -40, 60, before=(-9, -15, 0)),
         ],
         "Sun XVR-100 with a VGA and a DVI socket.",
         was["card"],
@@ -230,7 +257,7 @@ def open_kit(a, arts):
         "fan_tray",
         "Fan tray",
         unit.fan_tray(m, arts),
-        [go(4, 0, 0.55, -230, 0, 0), go(4, 0.55, 1, 0, -290, 0)],
+        lambda obs: lay(4, 0, 1, obs, 518, -70),
         "Three 120 mm fans behind a sheet of six-sided holes. Its hoods lead the air to the processors and the memory.",
         ao=(768, 768),
     )
@@ -239,10 +266,7 @@ def open_kit(a, arts):
             f"drive_{i}",
             f"Hard disk {i}",
             unit.disk(m, arts, i),
-            [
-                go(5, 0.06 * i, 0.45 + 0.06 * i, -260 - 34 * (3 - i), 0, 0),
-                go(5, 0.45 + 0.06 * i, 0.7 + 0.06 * i, 0, 0, 10 + 8 * i),
-            ],
+            lambda obs, i=i: lay(5, 0.06 * i, 0.6 + 0.06 * i, obs, 204 + 125 * i, 250),
             "3.5-inch disk on a sled." if not i else "",
             ao=(256, 256),
         )
@@ -250,7 +274,7 @@ def open_kit(a, arts):
         "disk_backplane",
         "Disk backplane",
         unit.backplane(m, arts),
-        [go(5, 0.5, 0.62, 0, -14.4, 0), go(5, 0.62, 1, -215, 0, 0)],
+        lambda obs: [go(5, 0.5, 0.58, 0, -14.4, 0), *lay(5, 0.58, 1, obs, 700, 130, before=(0, -14.4, 0))],
         "The disks plug straight into it.",
         ao=(256, 256),
     )
@@ -275,21 +299,31 @@ def open_kit(a, arts):
         "cable_signal",
         "Signal cables",
         unit.signal_cables(m, arts),
-        [go(7, 0, 0.2, 0, -13, 0), go(7, 0.2, 0.7, -330, 0, 0)],
+        lambda obs: [
+            go(7, 0, 0.1, 0, -13, 0),
+            slide(7, 0.4, 0.6, -390, 0, 0),
+            slide(7, 0.6, 0.85, 0, -690, 0),
+            *lay(7, 0.85, 1, obs, 745, 45, before=(-390, -703, 0)),
+        ],
         "For the disks, the DVD drive, sound, USB and the fans.",
     )
     add(
         "cable_power",
         "Power leads",
         unit.power_leads(m, arts),
-        [go(7, 0, 0.2, 0, -13, 0), go(7, 0.2, 0.7, -330, 0, 0), go(7, 0.7, 1, -110, 0, 0)],
+        lambda obs: [
+            go(7, 0, 0.1, 0, -13, 0),
+            slide(7, 0.1, 0.25, -385, 0, 0),
+            slide(7, 0.25, 0.42, 0, -600, 0),
+            *lay(7, 0.42, 0.6, obs, 672, -90, before=(-385, -613, 0)),
+        ],
         "Plug P1 and plug P2 feed the system board.",
     )
     add(
         "psu",
         "Power supply",
         unit.supply(m, arts),
-        [go(9, 0.15, 0.6, 0, 390, 0), go(9, 0.6, 0.85, -250, 0, 0), go(9, 0.85, 1, 0, -95, 6.4)],
+        lambda obs: [go(9, 0.15, 0.55, 0, 390, 0), *lay(9, 0.55, 1, obs, -575, 45, before=turn((0, 390, 0)))],
         "1000 watts, with two fans of its own.",
         old["panel_supply"],
         ao=(768, 512),
@@ -299,7 +333,12 @@ def open_kit(a, arts):
         "mainboard",
         "System board",
         board.board(m, arts),
-        [go(8, 0.12, 0.25, 0, -11, 0), go(8, 0.25, 0.6, -230, 0, 0), go(8, 0.6, 1, 0, 400, 62)],
+        [
+            go(8, 0.12, 0.25, 0, -11, 0),
+            go(8, 0.25, 0.5, -230, 0, 0),
+            slide(8, 0.5, 0.82, 0, 458, 33),
+            slide(8, 0.82, 1, 150, 0, 0),
+        ],
         "Sun board for two UltraSPARC IIIi processors, on a steel tray.",
         was["board"],
         ao=(1024, 1024),
@@ -313,12 +352,19 @@ def open_kit(a, arts):
         "A quarter turn to the left frees the board.",
         parent="mainboard",
     )
+    gone = [
+        p + q + d for p, q, d in zip(turn((0, -11, 0)), turn((-230, 0, 0)), (150, 458, 33), strict=True)
+    ]  # the board itself
+
+    def off(p0, p1, x, z):
+        return lambda obs: lay(10, p0, p1, obs, x, z, before=gone)
+
     for i in range(2):
         add(
             f"heatsink_cpu_{i}",
             f"Processor cooler {i}",
             board.cooler(m, arts, i),
-            [go(10, 0.1 * i, 0.6 + 0.1 * i, -120, 0, 0)],
+            off(0.1 * i, 0.5 + 0.1 * i, (-640, -445)[i], 235),
             "" if i else "Fins under a steel cover, with a 70 mm fan.",
             parent="mainboard",
             ao=(256, 256),
@@ -327,7 +373,7 @@ def open_kit(a, arts):
             f"ic_cpu_{i}",
             f"UltraSPARC IIIi processor {i}",
             board.processor(m, arts, i),
-            [go(10, 0.3, 0.9, -55, 0, 0)],
+            off(0.45 + 0.1 * i, 0.9 + 0.1 * i, (-225, -300)[i], 60),
             "" if i else "64-bit processor with its own memory controller.",
             parent="mainboard",
         )
@@ -336,7 +382,7 @@ def open_kit(a, arts):
             f"ram_{i + 1}",
             f"Memory of processor {i}",
             board.memory(m, arts, row),
-            [go(10, 0.05 * i, 0.5 + 0.05 * i, -75, 0, 0)],
+            off(0.2 + 0.2 * i, 0.6 + 0.2 * i, (-290, -130)[i], 230),
             "Four DDR modules. Each processor has memory of its own." if not i else "",
             parent="mainboard",
         )
@@ -344,9 +390,9 @@ def open_kit(a, arts):
         "ic_nvram",
         "NVRAM module",
         board.nvram(m, arts),
-        [go(10, 0.3, 0.9, -60, 0, 0)],
+        off(0.45, 0.9, -20, 230),
         "Keeps the network address and the host number.",
         parent="mainboard",
     )
-    add("battery", "Battery", board.battery(m, arts), [go(10, 0.3, 0.9, -50, 0, 0)], "", parent="mainboard")
-    return {"parts": parts, "steps": STEPS, "replaces": ["system"], "at": (0, 0, 0)}
+    add("battery", "Battery", board.battery(m, arts), off(0.5, 1, 45, 230), "", parent="mainboard")
+    return {"parts": parts, "steps": STEPS, "replaces": ["system"], "at": (0, 0, 0), "motions": ROOT}

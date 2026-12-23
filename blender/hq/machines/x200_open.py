@@ -128,6 +128,20 @@ def open_case(shell, w):
         None,
         lambda f: f.normal.z > 0.5 and f.center.y > 62 and f.center.x > -74.6 and -8 < f.center.z < RIM + 0.1,
     )
+    w.dress(  # the outer walls are black plastic, also from inside
+        shell,
+        "black",
+        None,
+        None,
+        lambda f: (
+            (
+                abs(f.normal.z) < 0.5
+                and room(f.center)
+                and (abs(f.center.x) > 139 or f.center.y > 96 or f.center.y < -90)
+            )
+            or (abs(f.center.x) > 142 and -9 < f.center.z < RIM + 0.1)
+        ),
+    )
     return shell, out
 
 
@@ -191,6 +205,9 @@ def palm_inside(w):
     k.low(x - 35, y + 7.6, -2.7).box(4.0, 13.0, 0.3, "orange")
     k.low(x - 35, y + 14.6, -2.7).box(8.0, 5.0, 1.0, "socket")
     k.low(66.5, -88.6, -2.6).box(50, 4.0, 0.8, "steel")  # latch slide
+    for a, b, c, d in ((93.6, 96.3, 98, 121.4), (157.7, 160.4, 98, 121.4), (96.3, 157.7, 119.2, 121.4)):
+        x, y = XY((a + b) / 2, (c + d) / 2)  # rim under the gap round the TrackPoint's buttons
+        k.low(x, y, -2.72).box(b - a, d - c, 3.6, "black")
     return [foil, k.make("bits_palm", w.m)]
 
 

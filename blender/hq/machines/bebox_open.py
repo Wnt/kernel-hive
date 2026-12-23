@@ -164,7 +164,7 @@ def open_kit(a, arts):
         "cable_audio",
         "CD audio cable",
         desk(units.cable_audio(m, arts)),
-        [during(0, 0.15, mv, 3, (-200, 0, 0)), during(0.15, 0.3, mv, 3, (110, -600, -140))],
+        [during(0, 0.15, mv, 3, (-200, 0, 0)), during(0.15, 0.3, mv, 3, (110, -515, -140))],
         "Carries the sound of music CDs to the port board.",
     )
     add(

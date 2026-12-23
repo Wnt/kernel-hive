@@ -163,22 +163,23 @@ def front(m, arts):
 
 
 def fan(m, arts, x, z, y0, y1, face, label="hub", name="fan"):
-    """120 mm fan: frame, nine blades, hub. `face` is the side the blades show towards."""
+    """120 mm fan: frame, blades, hub. `face` is the side the blades show towards. The case's own fans have seven broad
+    blades with narrow gaps between them, the cooler's fan nine."""
+    seven = name == "fan"
+    n = 7 if seven else 9
+    shape = (
+        ((19, -0.37, -8), (38, -0.35, -8), (51, -0.28, -7), (56, -0.12, -4), (56, 0.36, 5), (51, 0.46, 7), (38, 0.44, 8), (19, 0.39, 8))
+        if seven
+        else ((19, -0.30, -8), (38, -0.16, -8), (56, -0.10, -7), (56, 0.36, 7), (38, 0.34, 8), (19, 0.24, 8))
+    )  # fmt: skip
     fr = geo.prism(name, geo.rrect(120, 120, 5, 2, x, z), "y", y0, y1, m["black"])
     geo.cut(fr, [geo.cylinder("c", 57.5, y0 - 1, y1 + 1, "y", None, (x, z), 36)], m["bore"])
     out = [fr]
     ym = (y0 + y1) / 2
-    for i in range(9):
-        t = 2 * math.pi * i / 9
+    for i in range(n):
+        t = 2 * math.pi * i / n
         pts = []
-        for r, da, dy in (
-            (19, -0.30, -8),
-            (38, -0.16, -8),
-            (56, -0.10, -7),
-            (56, 0.36, 7),
-            (38, 0.34, 8),
-            (19, 0.24, 8),
-        ):
+        for r, da, dy in shape:
             pts.append((x + r * math.cos(t + da), ym + dy * 0.9, z + r * math.sin(t + da)))
         out.append(geo.face(name, pts, (0, face, 0), m["black"]))
     out.append(geo.cylinder(name, 20.5, y0 + 1, y1 - 1, "y", m["black"], (x, z), 24))

@@ -154,14 +154,8 @@ def bemark():
     return relief(draw, *BEMARK)
 
 
-def disc_mark():
-    """COMPACT disc, moulded proud of the cream door: thin lit and shaded edges only."""
-    k, (w, h) = 80, DISC
-    m = art.Image.new("L", (round(w * k), round(h * k)), 0)
-    d = art.ImageDraw.Draw(m)
-    s = 10.2 / 125 * k
-    for p, wide in [(q, 0.24) for q in ([*smooth(p, 80), p[0]] for p in D_LINES)] + [(p, 0.2) for p in D_STROKES]:
-        d.line([((x - 2647) * s + m.width / 2, (y - 129) * s + m.height / 2) for x, y in p], fill=255, width=round(wide * k), joint="curve")
+def proud(m, k):
+    """Moulded proud of the cream plastic: thin lit and shaded edges only. `m` is the mask, k its dots to the mm."""
     out = art.Image.new("RGBA", m.size, (0, 0, 0, 0))
     o = round(0.07 * k)
     for dx, c, a in ((o, (112, 104, 82), 210), (-o, (250, 246, 230), 230), (0, (206, 197, 170), 255)):
@@ -170,6 +164,39 @@ def disc_mark():
         lay.putalpha(sh.point(lambda v, a=a: v * a // 255))
         out = art.Image.alpha_composite(out, lay)
     return out.resize((m.width // 2, m.height // 2), art.Image.LANCZOS)
+
+
+def disc_mark():
+    """COMPACT disc on the door of the CD-ROM drive."""
+    k, (w, h) = 80, DISC
+    m = art.Image.new("L", (round(w * k), round(h * k)), 0)
+    d = art.ImageDraw.Draw(m)
+    s = 10.2 / 125 * k
+    for p, wide in [(q, 0.24) for q in ([*smooth(p, 80), p[0]] for p in D_LINES)] + [(p, 0.2) for p in D_STROKES]:
+        d.line([((x - 2647) * s + m.width / 2, (y - 129) * s + m.height / 2) for x, y in p], fill=255, width=round(wide * k), joint="curve")
+    return proud(m, k)
+
+
+SIGN = 5.4  # square field of a small sign on the CD-ROM drive
+
+
+def cd_sign(kind):
+    """Headphones, rising wedge of the volume wheel, eject sign: the three marks of the CD-ROM drive."""
+    k = 60
+    m = art.Image.new("L", (round(SIGN * k),) * 2, 0)
+    d = art.ImageDraw.Draw(m)
+    q = lambda *p: [(x * k, y * k) for x, y in p]  # noqa: E731
+    if kind == "phones":
+        d.arc([*q((1.4, 1.1))[0], *q((4.0, 3.9))[0]], 160, 380, fill=255, width=round(0.3 * k))
+        for x in (1.3, 3.5):
+            d.rounded_rectangle([*q((x, 2.7))[0], *q((x + 0.7, 4.2))[0]], 0.25 * k, fill=255)
+    elif kind == "wedge":
+        p = q((0.4, 3.4), (5.0, 3.4), (5.0, 2.0))
+        d.line([*p, p[0], p[1]], fill=255, width=round(0.2 * k), joint="curve")
+    else:
+        d.polygon(q((1.5, 2.9), (3.9, 2.9), (2.7, 1.5)), fill=255)
+        d.rectangle([*q((1.5, 3.3))[0], *q((3.9, 3.7))[0]], fill=255)
+    return proud(m, k)
 
 
 def board_mark():
@@ -363,6 +390,8 @@ def artwork(a):
               "MIDI IN 1", "MIDI OUT 1", "MIDI IN 2", "MIDI OUT 2", "PHONES", "MIC", "LEFT", "RIGHT", "OUT", "IN"):  # fmt: skip
         put(s, word(s), dt)
     put("AUDIO", word("AUDIO", 2.9), dt)
+    for s in ("phones", "wedge", "eject"):
+        put("cd_" + s, cd_sign(s), dt)
     put("taiwan", stamped(), dt)
     put("cross", cross(), dt)
     dt.im.save(f"{a}/be_decals.png")

@@ -183,16 +183,16 @@ def open_kit(a, arts):
         cover_label(m, arts),
         [
             go(1, 0, 0.15, 0, 14, 0),
-            go(1, 0.15, 0.5, 0, 0, 330),
-            swing(1, 0.4, 0.75, (0, 0, TOP), (0, 1, 0), 180),
-            go(1, 0.5, 1, 0, 590, -320),
-            swing(1, 0.7, 1, (0, SEAM, TOP), (1, 0, 0), 52),
+            go(1, 0.15, 0.4, 0, 0, 330),
+            swing(1, 0.32, 0.6, (0, 0, TOP), (0, 1, 0), 180),
+            swing(1, 0.56, 0.84, (0, SEAM, TOP), (1, 0, 0), 80),
+            go(1, 0.72, 1, 0, 445, -463),  # the two turns together also carry it 155 mm back and 143 mm up
         ],
         "The latch pushes it back by about 14 mm. The service label is on its inner side.",
         old["panel_cover"],
         ao=(1024, 1024),
     )
-    cage = [go(2, 0, 0.45, 0, 0, 120), go(2, 0.4, 0.8, 0, -200, 20)]
+    cage = [go(2, 0, 0.3, 0, 0, 125), go(2, 0.28, 0.65, -480, 386, 0), go(2, 0.62, 0.8, 0, 0, -142)]
     add(
         "fan_cage",
         "Fan cage",
@@ -202,8 +202,8 @@ def open_kit(a, arts):
         ao=(512, 512),
     )
     # no shade map: the packer lays faces of the six fans over each other, whatever their order
-    add("fans", "Hot-plug fans", unit.fans(m, arts), [*cage, go(2, 0.7, 1, 0, 0, 82)], "Any one of the six can be changed while the server runs.")  # fmt: skip
-    add("baffle", "Air baffle", unit.baffle(m, arts), [go(3, 0, 0.5, 0, 0, 100), go(3, 0.5, 1, 0, 40, 290)], "Clear plastic that leads the air through the coolers. The letters name the memory slots.")  # fmt: skip
+    add("fans", "Hot-plug fans", unit.fans(m, arts), [*cage, go(2, 0.8, 1, 0, 0, 90)], "Any one of the six can be changed while the server runs.")  # fmt: skip
+    add("baffle", "Air baffle", unit.baffle(m, arts), [go(3, 0, 0.35, 0, 0, 100), go(3, 0.33, 0.75, -480, 100, 0), go(3, 0.75, 1, 0, 0, -143)], "Clear plastic that leads the air through the coolers. The letters name the memory slots.")  # fmt: skip
     for key in (
         "media",
         "dvd",
@@ -217,24 +217,35 @@ def open_kit(a, arts):
             f"drive_{i + 1}",
             f"Hard disk {i + 1}",
             unit.disk(m, arts, i),
-            [go(4, 0.25 - 0.05 * i, 0.7 - 0.05 * i, 0, -170, 0), go(4, 0.75, 1, 40 + 5.58 * i, 0, 0)],
+            [
+                go(4, 0.25 - 0.05 * i, 0.5 - 0.05 * i, 0, -172, 0),
+                go(4, 0.5, 0.8, 13.6 * i - 743, 0, 0),
+                go(4, 0.8, 1, 0, 180, -5),
+            ],
             "146 GB SAS disk, 15,000 turns a minute." if not i else "",
             was[f"drive{i}"],
             ao=(256, 256),
         )
-    add("psu", "Power supply", unit.supply(m, arts), [go(5, 0, 0.45, 0, 270, 0), go(5, 0.45, 0.75, -170, 0, 0)], "500 watts. A second one can take over if this one fails.", was["psu"], ao=(512, 512))  # fmt: skip
-    add("psu_blank", "Power supply filler", [], [go(5, 0.45, 0.7, 0, 60, 0), go(5, 0.7, 1, -250, 0, 0)], "Keeps the air from escaping through the empty bay.", was["blank"])  # fmt: skip
-    add("riser", "PCIe riser cage", unit.riser(m, arts), [go(6, 0, 0.5, 0, 0, 130), go(6, 0.5, 1, 170, 0, 90)], "Lays three expansion cards flat over the system board. All three slots are empty here.", was["riser"], ao=(512, 512))  # fmt: skip
-    add("cable_backplane", "Disk cables", unit.cable_backplane(m, arts), [go(7, 0.36, 0.52, 0, 0, 160), go(7, 0.52, 0.7, 252, -150, 0), go(7, 0.7, 0.82, 0, 0, -157)], "Two SAS cables to the controller and one power lead.")  # fmt: skip
-    add("cable_media", "Front panel cables", unit.cable_media(m, arts), [go(7, 0, 0.18, 0, 0, 115), go(7, 0.18, 0.38, 450, 180, 0), go(7, 0.38, 0.5, 0, 0, -110)], "For the DVD drive, the display and the USB sockets.")  # fmt: skip
-    add("battery_storage", "Smart Storage Battery", unit.storage_battery(m, arts), [go(7, 0.62, 0.76, 0, 0, 110), go(7, 0.76, 0.92, 14, -300, 0), go(7, 0.8, 1, 0, 0, -106)], "Feeds the disk controller long enough to save its memory when the power fails.")  # fmt: skip
-    add("media_bay", "Universal media bay", unit.media_box(m, arts), [go(8, 0, 0.6, 0, -230, 0)], "DVD drive, two USB sockets and a display socket.", was["media"], ao=(512, 512))  # fmt: skip
-    add("drive_optical", "DVD drive", unit.optical(m, arts), [go(8, 0, 0.6, 0, -230, 0), go(8, 0.6, 1, 0, -150, 0)], "", was["dvd"], ao=(256, 256))  # fmt: skip
-    add("backplane", "Disk backplane", unit.backplane(m, arts), [go(8, 0, 0.15, 0, 6, 0), go(8, 0.1, 0.5, 0, 0, 118), go(8, 0.5, 1, 230, 0, 0)], "The disks plug straight into its eight sockets.", ao=(512, 512))  # fmt: skip
+    add("psu", "Power supply", unit.supply(m, arts), [go(5, 0, 0.35, 0, 210, 0), go(5, 0.35, 0.65, -653, 0, 0), go(5, 0.62, 0.8, 0, -210, 0)], "500 watts. A second one can take over if this one fails.", was["psu"], ao=(512, 512))  # fmt: skip
+    add("psu_blank", "Power supply filler", [], [go(5, 0.45, 0.55, 0, 40, 0), go(5, 0.55, 0.9, -860, 0, 0), go(5, 0.86, 1, 0, -100, -2)], "Keeps the air from escaping through the empty bay.", was["blank"])  # fmt: skip
+    add("riser", "PCIe riser cage", unit.riser(m, arts), [go(6, 0, 0.4, 0, 0, 130), go(6, 0.4, 0.75, 219, -40, 0), go(6, 0.75, 1, 0, 0, -136)], "Lays three expansion cards flat over the system board. All three slots are empty here.", was["riser"], ao=(512, 512))  # fmt: skip
+    add("cable_backplane", "Disk cables", unit.cable_backplane(m, arts), [go(7, 0.36, 0.52, 0, 0, 160), go(7, 0.52, 0.7, 261, -60, 0), go(7, 0.7, 0.82, 0, 0, -163)], "Two SAS cables to the controller and one power lead.")  # fmt: skip
+    add("cable_media", "Front panel cables", unit.cable_media(m, arts), [go(7, 0, 0.16, 0, 0, 115), go(7, 0.16, 0.38, -900, -75, 0), go(7, 0.38, 0.5, 0, 0, -121)], "For the DVD drive, the display and the USB sockets.")  # fmt: skip
+    add("battery_storage", "Smart Storage Battery", unit.storage_battery(m, arts), [go(7, 0.62, 0.76, 0, 0, 110), go(7, 0.76, 0.9, 40, -285, 0), go(7, 0.9, 1, 0, 0, -111)], "Feeds the disk controller long enough to save its memory when the power fails.")  # fmt: skip
+    slide = [go(8, 0, 0.3, 0, -176, 0), go(8, 0.3, 0.55, -205, 0, 0), go(8, 0.52, 0.75, 0, 200, -2)]
+    add("media_bay", "Universal media bay", unit.media_box(m, arts), slide, "DVD drive, two USB sockets and a display socket.", was["media"], ao=(512, 512))  # fmt: skip
+    add("drive_optical", "DVD drive", unit.optical(m, arts), [*slide, go(8, 0.75, 1, 0, -145, 0)], "", was["dvd"], ao=(256, 256))  # fmt: skip
+    add("backplane", "Disk backplane", unit.backplane(m, arts), [go(8, 0, 0.15, 0, 6, 0), go(8, 0.1, 0.4, 0, 0, 118), go(8, 0.4, 0.75, 230, -116, 0), go(8, 0.75, 1, 0, 0, -122)], "The disks plug straight into its eight sockets.", ao=(512, 512))  # fmt: skip
     add("mainboard", "System board", board.board(m, arts), [go(10, 0, 0.25, 0, -14, 0), go(10, 0.25, 1, 0, 0, 130)], "Room for two processors and 24 memory modules.", was["board"], ao=(1152, 1152))  # fmt: skip
     add("card_raid", "Smart Array P440ar", board.controller(m, arts), [go(9, 0, 0.5, 0, 0, 70)], "Disk controller on a plug of its own, so that all expansion slots stay free.", parent="mainboard", ao=(512, 512))  # fmt: skip
     for i in range(2):
         add(f"heatsink_cpu_{i + 1}", f"Processor cooler {i + 1}", board.cooler(m, arts, i), [go(9, 0.1 + 0.1 * i, 0.6 + 0.1 * i, 0, 0, 108)], "No fan of its own: the fan cage blows through it." if not i else "", parent="mainboard", ao=(256, 256))  # fmt: skip
         add(f"ic_cpu_{i + 1}", f"Xeon E5 processor {i + 1}", board.processor(m, arts, i), [go(9, 0.35 + 0.1 * i, 0.85 + 0.1 * i, 0, 0, 52)], "Each processor has 12 of the memory slots." if not i else "", parent="mainboard")  # fmt: skip
     add("ram", "Memory modules", board.memory(m, arts), [go(9, 0.3, 0.9, 0, 0, 90)], "DDR4, one module for each processor in this server.", parent="mainboard")  # fmt: skip
-    return {"parts": parts, "steps": STEPS, "replaces": ["system"], "at": (0, 0, 0)}
+    return {
+        "parts": parts,
+        "steps": STEPS,
+        "replaces": ["system"],
+        "at": (0, 0, 0),
+        "motions": [op.move(1, (0, -80, 0), (0, 0.4))],
+    }  # room behind for the supply
