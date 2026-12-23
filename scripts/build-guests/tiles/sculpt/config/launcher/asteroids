@@ -1,0 +1,22 @@
+<launcher priority="-2" pkg="nfeske/pkg/load81/2025-05-11">
+	<route>
+		<service name="Gui"> <child name="wm"/> </service>
+		<service name="File_system"> <child name="recall_fs"/> </service>
+		<service name="Rtc"> <child name="system_clock"/> </service>
+	</route>
+	<config>
+		<libc stdout="/dev/log" stderr="/dev/log" rtc="/dev/rtc"/>
+		<vfs>
+			<dir name="dev"> <log/> <inline name="rtc">2000-01-01 00:00</inline> </dir>
+			<fs label="src -> /"/>
+			<import overwrite="no">
+				<tar name="examples.tar"/>
+				<rom name="wave.lua" binary="no"/>
+			</import>
+		</vfs>
+		<arg value="load81"/>
+		<arg value="--width"/>  <arg value="512"/>
+		<arg value="--height"/> <arg value="384"/>
+		<arg value="examples/asteroids.lua"/>
+	</config>
+</launcher>

@@ -1,0 +1,6 @@
+<launcher priority="-2" pkg="genodelabs/pkg/nano3d/2025-04-28">
+	<route>
+		<service name="Gui"> <child name="wm"/> </service>
+	</route>
+	<config painter="textured" shape="cube"/>
+</launcher>
