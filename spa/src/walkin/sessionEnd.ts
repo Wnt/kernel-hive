@@ -25,7 +25,7 @@ export interface WalkinEndFacts {
   secondsLeft?: number;
   /** Seconds since the last pointer/key event inside the stage. */
   idleSeconds?: number;
-  /** The broker's idle window; the ledger's default is 180s. */
+  /** The broker's idle window; the ledger's default is 600s. */
   idleWindowSeconds?: number;
 }
 
@@ -38,7 +38,7 @@ export function resolveEndReason(facts: WalkinEndFacts): WalkinReason | null {
   if (fromBroker) return fromBroker;
   if (facts.access !== undefined && facts.allowed === false) return 'WALKIN_CLOSED';
   if (facts.secondsLeft !== undefined && facts.secondsLeft <= 0) return 'WALKIN_TTL';
-  const window = facts.idleWindowSeconds ?? 180;
+  const window = facts.idleWindowSeconds ?? 600;
   if (facts.idleSeconds !== undefined && facts.idleSeconds >= window) return 'WALKIN_IDLE';
   return null;
 }

@@ -429,7 +429,7 @@ from `registry/registry-v1.json` `ports.publicRelayLow/High`; it is deliberately
 not defaulted.
 
 **The pool does not appear in `tiles.json`, and cannot.** A clone lives for
-twenty minutes and its signaling row comes from the broker in memory
+ninety minutes at most and its signaling row comes from the broker in memory
 (`Broker.signal_entries()`, merged into `signal_route.load_tiles()` per
 request), so `check-stream-tickets.py` — which reads `tiles.json` — will keep
 printing *"no walk-in clones in tiles.json"* even with a live pool. That is

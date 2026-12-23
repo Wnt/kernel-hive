@@ -109,7 +109,7 @@ class HoldCase(unittest.TestCase):
 
 
 class TestThreadedTtl(HoldCase):
-    def test_a_claim_with_no_ttl_keeps_the_pools_own_twenty_minutes(self):
+    def test_a_claim_with_no_ttl_keeps_the_pools_own_ttl(self):
         out = self.broker.claim("u1", "os2warp")
         self.assertEqual(out["ttlSeconds"], broker_mod.TTL_SECONDS)
 
@@ -141,42 +141,22 @@ class TestRetime(HoldCase):
         with self.assertRaises(broker_mod.BrokerError):
             self.broker.retime("anon:v2", out["clone"], 30)
 
-    def test_a_budget_longer_than_the_idle_window_survives_it(self):
-        # THE TEST THIS CLASS EXISTS FOR. Before the 2026-09 intro-time change
-        # the anonymous budget (60s) was always shorter than the ordinary idle
-        # window (`broker_mod.IDLE_SECONDS`, 180s), so `Broker.tick`'s idle
-        # branch was mathematically unreachable for an engaged anon session:
-        # its own TTL always expired first. A budget longer than the idle
-        # window inverts that — and nothing else ever restamps
-        # `last_input_at` for this session (`note_input`'s one caller is
-        # `POST /walkin/engage`, fired once per clone,
-        # `landing/useHeroSession.ts noteInput`) — so without `idle_exempt` a
-        # visitor who kept driving for the whole five minutes would be cut off
-        # at three, told they had gone idle while they had not. 420 is a
-        # claim's un-engaged ceiling (300s budget + 120s un-engaged window,
-        # `auth/anon.py AnonBudget.begin`); 300 is what engaging retimes it to.
-        out = self.broker.claim("anon:v1", "os2warp", ttl=420)
-        self.broker.retime("anon:v1", out["clone"], 300)
+    def test_a_driven_session_outlives_the_idle_window_and_a_forgotten_one_does_not(self):
+        out = self.broker.claim("anon:v1", "os2warp", ttl=90 * 60 + 120)
+        self.broker.retime("anon:v1", out["clone"], 90 * 60)
+        for _ in range(5):
+            self.clock[0] += broker_mod.IDLE_SECONDS - 1
+            self.broker.note_input(out["clone"])
+            self.assertEqual(self.broker.tick()["ended"], [])
         self.clock[0] += broker_mod.IDLE_SECONDS + 1
-        self.assertEqual(self.broker.tick()["ended"], [], "idle reap must not fire on a retimed session")
-        self.assertFalse(self.clone_named(out["clone"]).destroyed)
+        self.assertEqual([code for _, code in self.broker.tick()["ended"]], [broker_mod.CLOSE_REASON_IDLE])
 
     def test_the_retimed_ttl_still_ends_it(self):
-        # idle_exempt is not a free pass: the TTL `retime` set is still an
-        # unconditional backstop and ends the session on its own.
         out = self.broker.claim("anon:v1", "os2warp", ttl=420)
         self.broker.retime("anon:v1", out["clone"], 300)
         self.clock[0] += 301
         report = self.broker.tick()
         self.assertEqual([code for _, code in report["ended"]], [broker_mod.CLOSE_REASON_TTL])
-
-    def test_an_ordinary_session_still_idle_reaps(self):
-        # idle_exempt is opt-in via retime, never a default: an ordinary
-        # walk-in claim (never retimed) keeps today's behaviour exactly.
-        self.broker.claim("u1", "os2warp")
-        self.clock[0] += broker_mod.IDLE_SECONDS + 1
-        report = self.broker.tick()
-        self.assertEqual([code for _, code in report["ended"]], [broker_mod.CLOSE_REASON_IDLE])
 
 
 # ---- the ticket cannot outlive the session --------------------------------
@@ -198,7 +178,7 @@ class TestTicketCap(HoldCase):
 
     def test_a_ticket_never_outlives_the_session_it_belongs_to(self):
         out = self.broker.claim("u1", "os2warp")
-        # Four minutes left on a twenty-minute session: the five-minute default
+        # Four minutes left on the session: the five-minute default
         # would hand out a window that outlives the machine.
         self.clock[0] += broker_mod.TTL_SECONDS - 240
         self.assertEqual(self.broker.ticket_ttl_for(out["clone"], self.DEFAULT), 240)
@@ -249,10 +229,9 @@ class TestFreeze(HoldCase):
         self.assertFalse(self.clone_named(out["clone"]).destroyed)
 
     def test_the_idle_reap_cannot_eat_the_hold(self):
-        # `note_input` has no production caller, so `last_input_at` is stamped
-        # once at claim and the 180s idle window is really a second TTL counted
-        # from then. A hold set at T+60 would be reaped at T+180 by that clock
-        # instead of by its own if freezing did not restamp it.
+        # A frozen machine takes no input, so its idle clock would run on from
+        # the last press and could end the hold before its own window does if
+        # freezing did not restamp it.
         out = self.claim_and_spend()
         self.broker.freeze("anon:v1", 120)
         self.clock[0] += 119

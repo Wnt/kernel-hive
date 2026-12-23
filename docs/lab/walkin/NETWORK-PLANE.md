@@ -67,7 +67,7 @@ CT 952 is not modified at all: it simply serves more peers on its own `/24`.
 `10.99.0.2`, the same addresses the stations hold on `vmbr-rn`.
 
 Every golden carries the network identity it was captured with, and these guests
-do not re-DHCP inside a 20-minute session: os2warp believes it holds
+do not re-DHCP inside a 90-minute session: os2warp believes it holds
 `10.99.0.19`, win311 `10.99.0.27`, rhapsody `10.99.0.22`. Renumbering the
 walk-in plane to a fresh block would have meant three broken network stacks or
 three recaptured goldens ([ledger §5.4](CONTRACT-LEDGER.md#54-a-pool-of-identical-machines-and-the-cell-that-carries-it)).

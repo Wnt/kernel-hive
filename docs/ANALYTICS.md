@@ -2087,8 +2087,8 @@ code deleted.
 | `auth.gate.blocked` | nothing browser-reachable has ever asked for the command enqueue — the block is theoretical, and any other number is worth the access log |
 | `walkin.claim.queued` | the queue-and-position machinery has never once been needed on a pool of three |
 | `walkin.claim.resumeFailed` | the `_abandon` path — the thing that keeps "a used clone is never re-listed" true under a failure — has never been exercised |
-| `walkin.reap.ttl` | nobody has ever held a clone for twenty minutes |
-| `walkin.reap.idle` | the 3-minute window never wins; the TTL always gets there first, and the idle timer is not doing what it was added to do |
+| `walkin.reap.ttl` | nobody has ever held a clone for ninety minutes |
+| `walkin.reap.idle` | the 10-minute window never wins; the TTL always gets there first, and the idle timer is not doing what it was added to do |
 | `walkin.reap.died` | no pool member's QEMU has died under the watchdog. Non-zero is a fleet-health fact nothing else on the box reports |
 | `clientlog.prune.age` | the clientlog has never reached its size backstop |
 | `clientlog.rotate.generational` | **the suspected-dead one.** Reachable only when a prune has already run *and* left the file oversized. Declared `consumes: clientlog.prune.age`, because its zero alone cannot separate "unreachable" from "the log never got big" |
