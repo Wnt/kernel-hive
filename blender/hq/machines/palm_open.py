@@ -4,7 +4,7 @@ Boards and units: palm_inboard.py; places: palm_layout.py; pictures: palm_inart.
 
 The handheld leans in its cradle, which is another near group and stays away. The whole unit turns about its own long axis in step 1, so that
 the back faces the visitor at the same lean. All shapes and motions here are written in palm_unit's upright frame; `desk` leans them.
-ESTIMATE: posts, length of the screws, plate of the battery tray, thickness of the display, the board's front, card's rear."""
+ESTIMATE: posts, length of the screws, depth of the inner frame, thickness of the display, most of the board's front, card's rear."""
 
 import math
 
@@ -20,10 +20,11 @@ from machines import palm_layout as lay
 from machines import palm_unit as unit
 
 try:
+    import bmesh
     import bpy
     from mathutils import Matrix, Vector
 except ImportError:
-    bpy = Matrix = Vector = None
+    bmesh = bpy = Matrix = Vector = None
 
 SEAM = unit.SEAM
 SPAN = ((0.15, 0.55), (0.3, 0.75), (0.5, 0.95))  # the three screws one after the other
@@ -206,9 +207,23 @@ def screws(m, uv, heads):
     return out
 
 
+def springs(base):
+    """The closed model's springs, parted every half turn: whole, their turns fall over one another in the shade map."""
+    obs = take(base, "spring")
+    for o in obs:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        half = {f: min(v.index for v in f.verts) // 6 // 6 for f in bm.faces if len(f.verts) == 4}  # rings of six
+        cuts = [e for e in bm.edges if len({half[f] for f in e.link_faces if f in half}) == 2]
+        bmesh.ops.split_edges(bm, edges=cuts)
+        bm.to_mesh(o.data)
+        bm.free()
+    return obs
+
+
 def tray(m, uv, base, inner_uv):
-    """Battery tray of the closed model on the plate that carries the display."""
-    obs = take(base, "tray", "rib", "contact", "d_cells")
+    """Battery tray of the closed model in the open frame between display and board (6sOor8-CGVA 01m13s)."""
+    obs = take(base, "tray", "rib", "d_cells")
     box = next(o for o in obs if stem(o) == "tray")
     (x0, _, z0), (x1, _, z1) = unit.CELLS
     geo.cut(box, [unit.block("c", (x0 - 2, -2.55, z0 - 2), (x1 + 2, 0, z1 + 2), None)])
@@ -217,20 +232,16 @@ def tray(m, uv, base, inner_uv):
     )  # the springs' wires go out here
     flat(box, inner_uv)
     dark = m["button"]
-    new = [unit.block("plate", (-37.6, -11.4, z1 + 0.6), (32.0, -10.4, 111.8), dark, 0.2)]
-    for x in (-36.9, 31.3):
-        new.append(unit.block("rib", (x - 0.6, -10.6, z1 + 0.6), (x + 0.6, SEAM - 0.5, 111.6), dark, 0.15))
-    new.append(unit.block("rib", (-36.4, -10.6, 110.6), (31.0, SEAM - 0.5, 111.6), dark, 0.15))
-    for lo, hi in (
-        (24.0, 46.4),
-        (77.5, 111.8),
-    ):  # dark floor of the stylus channel beside the board, open where the flat lead passes
-        new.append(unit.block("channel", (31.8 if lo > 50 else x1 + 0.8, -11.4, lo), (38.0, -10.4, hi), dark, 0.15))
-        new.append(unit.block("rib", (33.0, -10.6, lo), (33.6, -8.5, hi), dark, 0.1))
-    for x in (-12, 10):
-        new.append(unit.block("rib", (x - 0.4, -10.6, 47.4), (x + 0.4, -9.4, 110.8), dark, 0.1))
-    for z in (68, 90):
-        new.append(unit.block("rib", (-36.4, -10.6, z - 0.4), (31.0, -9.4, z + 0.4), dark, 0.1))
+    lo, hi = -11.5, SEAM - 0.4
+    bars = (  # the open frame, seen from the front: x and z of two corners each, front and rear side
+        ((31.8, 77.5), (38.0, 111.9), lo, lo + 1.0), ((31.8, 77.5), (32.6, 111.9), lo, hi), ((37.2, 77.5), (38.0, 111.9), lo, hi),  # upper half of the stylus channel
+        ((31.8, 24.0), (38.0, 46.4), lo, lo + 1.0), ((31.8, 24.0), (32.6, 46.4), lo, hi), ((37.2, 24.0), (38.0, 46.4), lo, hi),  # lower half
+        ((33.2, 20.6), (34.4, 111.0), lo + 0.4, hi - 0.4),  # slim bar that the flat lead goes round
+        ((-37.6, 109.4), (33.0, 111.9), lo, hi), ((-37.6, 104.6), (-17.0, 110.0), lo + 1.0, hi), ((-37.6, 47.0), (-34.6, 111.9), lo, hi),
+        ((15.0, 20.6), (33.4, 22.8), lo, hi), ((x1 + 0.8, 20.6), (19.6, 39.6), lo, lo + 1.4),
+        ((-35.0, 49.8), (-27.5, 53.4), lo + 1.0, hi),  # arm with the boss of the third screw
+    )  # fmt: skip
+    new = [unit.block("frame", (a[0], y0, a[1]), (b[0], y1, b[1]), dark, 0.15) for a, b, y0, y1 in bars]
     x, z = -27.5, 51.6
     new.append(geo.cylinder("post", 1.75, -10.6, -5.9, "y", dark, (x, z), 16))
     new.append(geo.cylinder("hole", 0.8, -5.93, -5.86, "y", m["void"], (x, z), 12))
@@ -264,7 +275,7 @@ def open_kit(a, arts):
         "panel_stylus": pen, "panel_battery": cover, "cell_1": inner.aaa(m, uv, rects, 39.2, False), "cell_2": inner.aaa(m, uv, rects, 26.6, True),
         "panel_memory": memory_door(m, base, rects), **screws(m, uv, take(base, "screw")), "panel_back": back_case(m, base, tab_back, rects), "speaker": inner.sounder(m, uv, rects),
         "panel_front": front_case(m, base, tab_front), "tray": tray(m, uv, base, arts["swatch"]["inner"]),
-        "mainboard": [*inner.board(m, uv, rects), *take(base, "wheel", "spring")], "ic_cpu": [inner.processor(m, uv, rects)], "memory_card": inner.memory_card(m, uv, rects),
+        "mainboard": [*inner.board(m, uv, rects), *take(base, "wheel", "contact"), *springs(base)], "ic_cpu": [inner.processor(m, uv, rects)], "memory_card": inner.memory_card(m, uv, rects),
         "display": [*inner.display(m, uv, rects), *take(base, "panel_edge", "silk")], "screen": picture, "cable_display": inner.flat_lead(m, uv, rects),
         "keypad": inner.keypad(m, uv, rects, buttons), "button_power": take(base, "power", "sun"),
     }  # fmt: skip
@@ -295,15 +306,15 @@ def open_kit(a, arts):
         P("panel_back", "Back case", obs["panel_back"], [go(5, (0, 13, 0), (0, 0.35)), turn(5, (-41.5, 0, 60), long, 180, (0.25, 1)), go(5, (-5, -28, 0), (0.7, 1)), go(8, (-90, 0, 0), (0, 0.6))], ao=(1024, 1024),
           note="The bulge on the back makes room for the backup capacitor."),
         P("speaker", "Sounder", obs["speaker"], parent="panel_back", note="A piezo disc glued to the back; the alarm sounds through a small hole beside it."),
-        P("tray", "Battery tray", obs["tray"], ao=(1024, 1024), note="Reaches through an opening in the main board."),
+        P("tray", "Inner frame with battery tray", obs["tray"], ao=(1024, 1024), note="An open frame between display and board. The tray reaches through an opening in the main board."),
         P(B, "Main board", obs[B], [go(8, (0, 26, 0), (0.25, 0.6)), go(8, (-86, 0, 0), (0.5, 1)), go(8, (0, -26, 0), (0.8, 1))], ao=(1024, 1024), note="The ten gold contacts at its lower edge are the HotSync connector itself."),
         P("ic_cpu", "DragonBall processor", obs["ic_cpu"], parent=B, note="Motorola MC68328 at 16 MHz: a 68000 with the display and serial controllers on the same chip."),
         P("memory_card", "Memory card", obs["memory_card"], [go(6, (0, 0, 3.2), (0, 0.15)), go(6, (0, 22, 0), (0.1, 0.45)), go(6, (0, 0, 46), (0.4, 1)), go(6, (0, -14, 0), (0.8, 1))], B,
           note="1 MB of RAM in two Toshiba chips, and the system software in the third."),
         P(D, "Display and touch glass", obs[D], [go(9, (0, -44, 0), (0.1, 0.45)), go(9, (89, 0, 0), (0.35, 0.8)), turn(9, (0.9, -13, 60), long, 180, (0.5, 1)), go(9, (0, 40, 0), (0.8, 1))], ao=(1024, 1024),
-          note="Only the upper part is an LCD. The writing area is print on the touch glass, with the cells behind it."),
+          note="Its driver board sits on the back. Only the upper part is an LCD. The writing area is print on the touch glass, with the cells behind it."),
         P("screen", "Picture", obs["screen"], parent=D),
-        P("cable_display", "Display cable", obs["cable_display"], [go(8, (10, 0, 0), (0, 0.25)), go(9, (-10, 0, 0), (0.45, 0.8))], D, note="Goes round the edge of the board into the brown connector."),
+        P("cable_display", "Display cable", obs["cable_display"], [go(8, (6, 0, 0), (0, 0.15)), turn(8, (33.8, -11.9, 63.4), long, -70, (0.12, 0.3)), go(8, (-6, 0, 0), (0.15, 0.3))], D, note="Goes from the driver board round the edge of the main board into the brown connector."),
         P("keypad", "Buttons", obs["keypad"], [go(9, (0, 32, 0), (0, 0.35)), go(9, (0, 0, 134), (0.3, 0.8)), turn(9, (0, -12, 12), long, 180, (0.6, 1)), go(9, (0, -28, 0), (0.8, 1))],
           note="Rubber keys on one mat; each of the four round ones also switches the machine on."),
         P("button_power", "Power button", obs["button_power"], [go(7, (-5.8, 0, 0), (0, 0.15)), go(7, (0, 5.5, 0), (0.6, 0.8)), go(7, (5.8, 0, 0), (0.8, 1))], "keypad", note="Held down, it lights the display."),
