@@ -320,7 +320,7 @@ def latch(m, arts):
     k = onboard(arts)
     a, h = lay.at(609, 248)
     k.at(a, h, -3.4).tube([(15.4, 0), (15.4, 3.4), (14.6, 4.2)], "pale", "z", 32)
-    k.box(13, 30, 4.0, "pale", 6.5, -15.6, 0, taper=0.5)
+    k.box(13, 30, 2.4, "pale", 6.5, -15.6, 1.6, taper=0.5)  # clears the folded front edge of the tray when turned
     k.at(a, h, -3.4).box(15, 15, 0.05, "pale", z=4.2, top="disc")
     k.at(a, h, -4.6).tube([(5, 0), (5, 1.4)], "steeld", "z", 12)
     return k.make("bits_latch", m["inside"]), spot(a, h)

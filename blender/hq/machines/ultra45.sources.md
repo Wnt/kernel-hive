@@ -56,6 +56,7 @@ SP = photos of loose spare parts in `muut/kuvat/ultra45-osat/`; SM = service man
 | System board | connectors, slots, sockets, chips, coils, capacitors | HB; names checked against BD | places SCALED, heights ESTIMATE; the revision cannot be read on any photo and is left out |
 | Smallest parts, tracks, solder side | drawn by lot | none legible | ESTIMATE |
 | Board tray | sheet, green-rimmed slot, latch, two upright handles with two slots each, warning print | HB, SP `emolevy` 1 to 4 | outline SCALED; handles by eye |
+| Turn of the board latch | 90 degrees counterclockwise to free the board | SM, chapter 3, motherboard removal, step 7 | document; the handle's lower side is raised 1.6 mm over the tray's folded edge, ESTIMATE |
 | Processor sockets | contact field with a bare middle, pale strips, bushes | SP `emolevy-ft-1` | by eye, number of contacts ESTIMATE |
 | UltraSPARC IIIi modules | bare gold-coloured lid | SP `emolevy-ft-2` | by eye; pads under it ESTIMATE |
 | Processor coolers | dark fins, cover with pressed oval, 70 mm fan with ring guard, foot plate with four screws | HB, SP `emolevy` | outline SCALED, height ESTIMATE |

@@ -289,7 +289,7 @@ def open_kit(a, arts):
         "psu",
         "Power supply",
         unit.supply(m, arts),
-        [go(9, 0.15, 0.6, 0, 390, 0), go(9, 0.6, 0.85, -250, 0, 0), go(9, 0.85, 1, 0, -95, 0)],
+        [go(9, 0.15, 0.6, 0, 390, 0), go(9, 0.6, 0.85, -250, 0, 0), go(9, 0.85, 1, 0, -95, 6.4)],
         "1000 watts, with two fans of its own.",
         old["panel_supply"],
         ao=(768, 512),
@@ -309,8 +309,8 @@ def open_kit(a, arts):
         "latch_board",
         "Board latch",
         [ob],
-        [swing(8, 0, 0.12, at, (1, 0, 0), 90)],
-        "A quarter turn frees the board.",
+        [swing(8, 0, 0.12, at, (1, 0, 0), -90)],
+        "A quarter turn to the left frees the board.",
         parent="mainboard",
     )
     for i in range(2):
