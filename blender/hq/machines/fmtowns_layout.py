@@ -158,6 +158,9 @@ def mv(px):
 RY, RX, RZ, RW, RH = 187.0, 64.0, 164.0, 78.0, 120.0  # riser card for the slots
 RISER = [(0, 0), (RW, 0), (RW, RH), (0, RH), (0, 92), (26, 92), (26, 30), (0, 30)]  # seen from the rear, y up
 
+MIDPLANE = [(31, 0), (MW, 0), (MW, MH), (0, MH), (0, 40), (31, 40)]  # seen from the rear, y up: the foot is narrower
+MIDHOLE = (57.0, 9.0, 91.0, 66.0)  # opening beside the plug of the supply: x, y, x, y
+POWER = (40.0, 66.0)
 SPEAKER = (101.0, 201.0, 33.0)  # y, z, radius
-BATTERY = (-25.0, 142.0, 158.0, 12.5, 27.0)  # x, y, lower end, radius, length
+BATTERY = (6.0, 125.0, 152.0, 12.5, 27.0)  # inner end, y, z, radius, length; it lies along x, its end to the left side
 FAN = (26.3, 104.0)

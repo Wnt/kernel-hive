@@ -20,7 +20,7 @@ The photos were looked at and measured; nothing of them is in this repo. MEASURE
 | Mark on the side cover | 238 mm wide, 257 mm from the rear edge | unit photos 1 and 4, rectified by the case's corners | SCALED |
 | Side cover, handles | 79 x 63 mm, 48 mm from the cover's ends; pale frame, latch, rib, hollow | unit photos 1 and 4 | SCALED, depth ESTIMATE |
 | Stabilizer | loops, bar and disc, blue-grey plastic | Service manual, figure B-2; unit photo 4 | SCALED; disc and underside ESTIMATE |
-| Right-hand side | plain folded sheet | none found | PENDING, photo requested |
+| Right-hand side | plain folded sheet with the same Sun mark, 238 mm wide, 286 mm from the front | film of a real unit, turntable, side straight on: https://www.youtube.com/watch?v=GV8pDA9Lsuo at 0:12, measured against the case's corners | SCALED |
 | Underside, pads | four round pads | none found | PENDING, photo requested |
 | Rear panel, folded rim, 40 rivets, lock slot, padlock staple | places and sizes | Handbook, rear zoom | SCALED, staple's reach ESTIMATE |
 | Rear hole fields | 45 rows of 14 with the two steps, 40 rows of 2 beside the ports, 11 rows in the supply; pitches 5.70 x 4.82, 5.62 x 4.78, 5.70 x 4.86 | Handbook, rear zoom, rows and columns counted | SCALED |
