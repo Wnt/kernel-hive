@@ -82,6 +82,8 @@ def faults(site):
     screens = {name for name, nodes in names.items() if any(node.get("name") == "screen" for node in nodes)}
     for machine in {m["id"]: m for m in machines(site) if "hq" in m}.values():
         shown = [other["model"] for other in machine.get("with", ()) if other.get("screen")] or [machine["hq"]]
+        if machine.get("station") is False:
+            shown = []  # no picture has to run on it
         found += [
             f"{machine['id']}: {model}.{kind}.glb has no screen"
             for model in shown
@@ -135,7 +137,7 @@ def waiting(models, site):
     shown = {m["hq"] for m in machines(site) if "hq" in m}
     joined = {other["model"] for model in listed for other in model.get("with", ())}
     return [
-        f"{model['machine']}: {'needs a new bake for its place' if model['stations'] else 'has no station'}"
+        f"{model['machine']}: {'needs a new bake for its place' if model['stations'] else 'has no place yet'}"
         for model in listed
         if model["id"] not in shown | joined
     ]
