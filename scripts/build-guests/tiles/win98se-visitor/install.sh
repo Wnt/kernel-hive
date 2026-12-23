@@ -6,9 +6,9 @@
 #   live:   install.sh 10.99.0.10 7788 ct:951:10.99.0.2:8099   (see w9x-push.sh for <serve>)
 #
 #  1. Internet Explorer and Opera open on a page the museum's web has.
-#  2. Opera starts: its Flash plug-in, which ended Opera silently, leaves the plug-in folder.
-#  3. The AOL shortcuts (desktop, Start menu) open the AOL page the museum has.
-#  4. MS-DOS Prompt keeps the picture: the exec agent of this build re-sets the video mode.
+#  2. The AOL shortcuts (desktop, Start menu) open the AOL page the museum has.
+#
+# MS-DOS Prompt is set to Full-screen by hand (its Properties > Screen): see the doc.
 #
 # Runs on labhost from a checkout under /data, right after `labctl reset win98se`.
 # Recapture afterwards (docs/guests/win9x.md has the CPG_ settings).
@@ -21,8 +21,7 @@ H=$1 P=$2 SERVE=$3
 REPO="$(cd "$(dirname "$0")/../../../.." && pwd)"
 W9X="$REPO/streamhost/guest-agents/win9x"
 OPERA='C:\WINDOWS\APPLIC~1\OPERA\OPERA'
-OPERAPRG='C:\PROGRA~1\OPERA'
-AGENT='C:\WINDOWS\Start Menu\Programs\StartUp\WARPNET.EXE'
+PROFILE='C:\WINDOWS\Application Data\Opera\OPERA'
 
 gx() { GEXEC_HOST=$H timeout 120 python3 /root/gexec.py "$P" "$1"; }
 want() { # want <pattern> <cmd>: run it, fail unless the output has the pattern
@@ -81,31 +80,24 @@ write(
     f'[HKEY_LOCAL_MACHINE\\{main}"Start Page"="{HOME}"\n"Default_Page_URL"="{HOME}"\n',
 )
 PY
-make -C "$REPO/streamhost/guest-agents" win9x-exec win9x-swap >/dev/null
-cp "$W9X/warpnet7788.exe" "$B/WARPNEW.EXE"
-cp "$W9X/wswap.exe" "$B/WSWAP.EXE"
-bash "$W9X/w9x-push.sh" "$H" "$P" "$SERVE" 'C:\VISIT' "$B"/{PREFS.INI,SPEED.INI,AOL.URL,IE.REG,WARPNEW.EXE,WSWAP.EXE}
+bash "$W9X/w9x-push.sh" "$H" "$P" "$SERVE" 'C:\VISIT' "$B"/{PREFS.INI,SPEED.INI,AOL.URL,IE.REG}
 
 echo "== browsers"
-want "1 file" "copy /y C:\\VISIT\\PREFS.INI $OPERA\\OPERAP~1.INI"
-want "1 file" "copy /y C:\\VISIT\\SPEED.INI $OPERA\\SPEEDD~1.INI"
+# A copy over an 8.3 name keeps only that name, and Opera then writes a fresh profile beside
+# it. So: delete, then copy to the long name.
+gx "del $OPERA\\OPERAP~1.INI" >/dev/null
+gx "del $OPERA\\SPEEDD~1.INI" >/dev/null
+want "1 file" "copy C:\\VISIT\\PREFS.INI \"$PROFILE\\operaprefs.ini\""
+want "1 file" "copy C:\\VISIT\\SPEED.INI \"$PROFILE\\speeddial.ini\""
 gx 'regedit /s C:\VISIT\IE.REG'
-gx "move $OPERAPRG\\PROGRAM\\PLUGINS\\NPSWF32.DLL $OPERAPRG\\EXTRA" >/dev/null
-want "1 file" "dir $OPERAPRG\\EXTRA\\NPSWF32.DLL"
 
 echo "== AOL shortcuts"
 for d in 'C:\WINDOWS\DESKTOP' 'C:\WINDOWS\Start Menu'; do
-  gx "del \"$d\\Free AOL & Unlimited Internet.url\"" >/dev/null # copy over it would keep only the 8.3 name
+  gx "del \"$d\\Free AOL & Unlimited Internet.url\"" >/dev/null
   want "1 file" "copy C:\\VISIT\\AOL.URL \"$d\\Free AOL & Unlimited Internet.url\""
 done
 
-echo "== agent"
-gx "C:\\VISIT\\WSWAP.EXE \"$AGENT\" C:\\VISIT\\WARPNEW.EXE" >/dev/null 2>&1 || true # its agent is the one replaced
-sleep 5
-want '^OK:' 'type C:\WSWAP.LOG'
-
 echo "== clean up"
 gx 'deltree /y C:\VISIT' >/dev/null
-gx 'del C:\WSWAP.LOG' >/dev/null
 gx 'del C:\WINDOWS\KFETCH.EXE' >/dev/null
-echo "install.sh: done; look at the picture, then recapture"
+echo "install.sh: done; now MS-DOS Prompt, then recapture"
