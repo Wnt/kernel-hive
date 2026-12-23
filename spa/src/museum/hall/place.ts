@@ -48,7 +48,18 @@ interface Joined { model: string; pos: [number, number, number]; rotY: number; s
 /** A part of the set that comes apart: hq/<unit>.open.glb, what to call it and
  *  the step after which one sees inside. */
 export interface Unit { unit: string; name: string; open: number }
-interface TourMachine { key: string; id: string; name: string; year: number; hq?: string; machine?: string; with?: Joined[]; open?: Unit[] }
+interface TourMachine {
+  key: string;
+  id: string;
+  name: string;
+  year: number;
+  hq?: string;
+  machine?: string;
+  with?: Joined[];
+  open?: Unit[];
+  /** false: only to look at, no station runs on it (exhibits.ts). */
+  station?: false;
+}
 export interface TourPart {
   file: string;
   label: string;
