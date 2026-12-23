@@ -1,5 +1,10 @@
 /* Android would tint the whole hall blue at a tap: to it the picture is one big button. */
-.museum { position: absolute; inset: 0; overflow: hidden; background: #d9d8d4; -webkit-tap-highlight-color: transparent; }
+.museum {
+  position: absolute; inset: 0; overflow: hidden; background: #d9d8d4; -webkit-tap-highlight-color: transparent;
+  /* The picture fills the screen; what one taps keeps clear of its rounded corners and of the camera. */
+  --top: max(12px, env(safe-area-inset-top)); --right: max(12px, env(safe-area-inset-right));
+  --bottom: max(18px, env(safe-area-inset-bottom)); --left: max(12px, env(safe-area-inset-left));
+}
 .museum canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; cursor: grab; }
 .museum-loading { position: absolute; inset: 0; background: #e9e5dd; }
 .museum-closed a { display: block; margin-top: 10px; color: var(--accent); font-weight: 600; }
@@ -24,12 +29,12 @@
 .museum-icon[aria-pressed='true'] { background: #c8201a; }
 .museum .museum-icon:focus-visible { outline-color: #fff; outline-offset: -4px; }
 .museum-bar {
-  position: absolute; z-index: 5; inset: 12px 12px auto; display: flex; justify-content: space-between; pointer-events: none;
+  position: absolute; z-index: 5; inset: var(--top) var(--right) auto var(--left); display: flex; justify-content: space-between; pointer-events: none;
 }
 .museum-bar > * { pointer-events: auto; }
 .museum-bar > span { display: flex; gap: 8px; }
-.museum-corner { position: absolute; z-index: 6; top: 12px; right: 12px; display: flex; gap: 8px; }
-.museum-wall-close { position: absolute; z-index: 71; top: 12px; right: 12px; }
+.museum-corner { position: absolute; z-index: 6; top: var(--top); right: var(--right); display: flex; gap: 8px; }
+.museum-wall-close { position: absolute; z-index: 71; top: var(--top); right: var(--right); }
 .museum-heard { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 
 .museum-eras {
@@ -70,7 +75,7 @@
   display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100% - 32px); margin: 0; padding: 12px 18px;
   border-radius: 10px; background: rgba(32, 24, 20, 0.92); color: #fff; font: 600 16px/1.4 var(--font-ui);
 }
-.museum-pill.is-low { top: auto; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); }
+.museum-pill.is-low { top: auto; bottom: var(--bottom); transform: translateX(-50%); }
 .museum-pill button {
   flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 8px; background: #fff; color: #201814;
   font: inherit; cursor: pointer; pointer-events: auto;
@@ -92,7 +97,7 @@
 .museum-seat-keys { position: absolute; z-index: 6; inset: auto 0 0; }
 
 .museum-apart {
-  position: absolute; z-index: 6; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  position: absolute; z-index: 6; left: 50%; bottom: var(--bottom); transform: translateX(-50%);
   width: min(420px, calc(100% - 48px)); height: 44px; margin: 0; padding: 0 14px; border-radius: 22px;
   background: rgba(32, 24, 20, 0.62); appearance: none; touch-action: none; cursor: pointer;
 }
@@ -116,7 +121,7 @@
 .museum-part b { display: block; font-size: 15px; }
 
 .museum-list {
-  position: absolute; z-index: 6; left: 12px; top: 12px; bottom: 14px; width: min(350px, calc(100% - 24px));
+  position: absolute; z-index: 6; left: var(--left); top: var(--top); bottom: max(14px, env(safe-area-inset-bottom)); width: min(350px, calc(100% - 24px));
   display: flex; flex-direction: column; overflow: hidden; border-radius: 12px;
   background: var(--paper-raised); color: var(--ink); box-shadow: var(--shadow-2);
 }
@@ -133,7 +138,7 @@
   color: var(--ink); font: 300 32px/1 var(--font-ui); cursor: pointer;
 }
 .museum-close:hover { background: var(--paper-sunken); }
-.museum-list ul { flex: 1; min-height: 0; margin: 0; padding: 8px; overflow-y: auto; list-style: none; }
+.museum-list ul { flex: 1; min-height: 0; margin: 0; padding: 8px 8px max(8px, env(safe-area-inset-bottom)); overflow-y: auto; list-style: none; }
 .museum-list li button {
   display: flex; align-items: center; gap: 13px; width: 100%; padding: 6px; border: 0; border-radius: 8px;
   background: none; color: var(--ink-soft); font: 500 14px/1.35 var(--font-ui); text-align: left; cursor: pointer;
@@ -144,7 +149,7 @@
 .museum-list b { display: block; color: var(--ink); font-size: 15px; }
 
 .museum-plan {
-  position: absolute; z-index: 5; right: 12px; top: 64px; width: 210px; max-height: 46vh; padding: 8px;
+  position: absolute; z-index: 5; right: var(--right); top: calc(var(--top) + 52px); width: 210px; max-height: 46vh; padding: 8px;
   border: 1px solid var(--line-strong); border-radius: 10px;
   background: var(--paper-raised); box-shadow: var(--shadow-1);
 }
@@ -156,7 +161,7 @@
 .museum-plan-you { fill: var(--accent); stroke: #fff; stroke-width: 0.4; pointer-events: none; }
 
 .museum-stick {
-  display: none; position: absolute; z-index: 6; left: 24px; bottom: 40px; width: 116px; height: 116px;
+  display: none; position: absolute; z-index: 6; left: calc(var(--left) + 12px); bottom: calc(var(--bottom) + 22px); width: 116px; height: 116px;
   border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 50%; background: rgba(32, 24, 20, 0.4); touch-action: none;
 }
 .museum-stick span {

@@ -206,7 +206,8 @@ export class AudioPlayer {
   setEnabled(on: boolean) {
     this.audioEnabled = on;
     if (this.audioGain) this.audioGain.gain.value = on ? 1 : 0;
-    if (on && this.audioCtx && this.audioCtx.state === 'suspended') {
+    // iOS has a third state, 'interrupted', after a call or the lock screen.
+    if (on && this.audioCtx && this.audioCtx.state !== 'running') {
       // A rejected resume is the autoplay policy saying no, and until now it
       // was swallowed here with a comment — the visitor watched a silent
       // machine and nothing outside their tab could ever know.

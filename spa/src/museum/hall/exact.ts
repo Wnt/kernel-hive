@@ -10,7 +10,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { fetchPacked, fetchTexture, pictureOf, SMALL, type TextureShelf } from './files';
 import { Kit } from './kit';
-import { FAR_SIZES, LEAN, NEAR_SIZES, smallTextures } from './lean';
+import { FAR_SIZES, LEAN, NEAR_SIZES, smallTextures, TIGHT } from './lean';
 import { cover, gainOf, type HallMachine, type Lamp, type Place, type Unit } from './place';
 
 /** The part of a station's picture that fills its glass, where the emulator draws a wide
@@ -22,8 +22,8 @@ export const PICTURE: Record<string, [number, number, number, number]> = {
 
 const DESK = 0.72;
 const NEAR = 6.5;
-const MOST = LEAN ? 2 : 3; // near versions shown at once, some 30 draws each
-const KEPT = LEAN ? 3 : 8; // near versions held in memory, for a visitor who turns back
+const MOST = TIGHT ? 1 : LEAN ? 2 : 3; // near versions shown at once, some 30 draws each
+const KEPT = TIGHT ? 1 : LEAN ? 3 : 8; // near versions held in memory, for a visitor who turns back
 const CATCH_MS = 45; // between two light pictures, each six views of the hall
 const LIGHT_SIZE = 128; // pixels of a side of a light picture
 const LIT = 16; // metres; from further away a neighbour's light will do

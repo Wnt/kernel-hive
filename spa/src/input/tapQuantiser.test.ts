@@ -7,6 +7,8 @@
 // thresholds live in CSS px, so the same physical gesture must behave the same
 // on a 1288-wide IRIX station and a 640-wide DOS one.
 import { describe, expect, it } from 'vitest';
+import { penHoverMuted, penPress, penRelease } from './penContact';
+import { BARREL_WINDOW_MS, contextMenuAction } from './penRightClick';
 import { createTapQuantiser, TAP, type TapPoint } from './tapQuantiser';
 
 /** IRIX: 1288 guest px displayed across a 411 CSS px rect (measured 2026-08-05). */
@@ -166,8 +168,7 @@ describe('tap quantiser — wobble is measured from the real contact point', () 
 // advanced 1072/1074/1076/1079 — which re-armed its button guard and dragged
 // the cursor off the pixel the pair was aimed at.
 describe('pen hover muting around a contact', () => {
-  it('mutes on press and keeps muting past the release', async () => {
-    const { penHoverMuted, penPress, penRelease } = await import('./penContact');
+  it('mutes on press and keeps muting past the release', () => {
     const sent: string[] = [];
     const control = {
       sendMouseButton: (b: number, down: boolean) => sent.push(`${down ? 'down' : 'up'}${b}`),
@@ -205,8 +206,7 @@ describe('contextmenu — barrel press vs Android long-press', () => {
     pointerType: 'pen', heldContact: true, sinceContactMs: 0, sincePointerRightMs: Infinity,
   };
 
-  it('a contextmenu right after contact is the BARREL — convert the contact', async () => {
-    const { contextMenuAction, BARREL_WINDOW_MS } = await import('./penRightClick');
+  it('a contextmenu right after contact is the BARREL — convert the contact', () => {
     // A barrel-held tap fires as soon as the tip registers: the barrel was
     // already down before the pen touched.
     expect(contextMenuAction({ ...base, sinceContactMs: 0 })).toBe('convert');
@@ -221,29 +221,25 @@ describe('contextmenu — barrel press vs Android long-press', () => {
   // every long-press measured 0 ms and converted, which is exactly what the user
   // saw. The caller must read performance.now() in the handler; this test is
   // what fails if someone reaches for e.timeStamp again.
-  it('0 ms is only the barrel because the clock is handler-read, not the event', async () => {
-    const { contextMenuAction } = await import('./penRightClick');
+  it('0 ms is only the barrel because the clock is handler-read, not the event', () => {
     // A real half-second hold, measured properly, is NOT a barrel press…
     expect(contextMenuAction({ ...base, sinceContactMs: 500 })).toBe('ignore');
     // …and the same gesture measured off the copied timeStamp would look like 0.
     expect(contextMenuAction({ ...base, sinceContactMs: 0 })).toBe('convert');
   });
 
-  it('a contextmenu deep into a contact is Android long-press — ignore it', async () => {
-    const { contextMenuAction } = await import('./penRightClick');
+  it('a contextmenu deep into a contact is Android long-press — ignore it', () => {
     // ~500 ms is Android's own gesture. Injecting a right button here is what
     // made "grab a window, hold still, then move" let go of the window.
     expect(contextMenuAction({ ...base, sinceContactMs: 500 })).toBe('ignore');
     expect(contextMenuAction({ ...base, sinceContactMs: 2000 })).toBe('ignore');
   });
 
-  it('a barrel press with nothing held is a standalone right-click', async () => {
-    const { contextMenuAction } = await import('./penRightClick');
+  it('a barrel press with nothing held is a standalone right-click', () => {
     expect(contextMenuAction({ ...base, heldContact: false })).toBe('synth');
   });
 
-  it('never doubles a real mouse right-click, which fires both events', async () => {
-    const { contextMenuAction } = await import('./penRightClick');
+  it('never doubles a real mouse right-click, which fires both events', () => {
     expect(contextMenuAction({ ...base, heldContact: false, sincePointerRightMs: 10 })).toBe('ignore');
     expect(contextMenuAction({ ...base, heldContact: false, sinceCtxSynthMs: 10 })).toBe('ignore');
   });
@@ -253,8 +249,7 @@ describe('contextmenu — barrel press vs Android long-press', () => {
   // (L+R) into a flag, and a Windows contextmenu (fired after the right-UP) into
   // a stray right-click (job MB, 2026-09-28). An untagged MouseEvent is a
   // desktop mouse too.
-  it('a mouse or untagged contextmenu is never an edge', async () => {
-    const { contextMenuAction } = await import('./penRightClick');
+  it('a mouse or untagged contextmenu is never an edge', () => {
     for (const pointerType of ['mouse', undefined]) {
       const m = { ...base, pointerType };
       expect(contextMenuAction({ ...m, heldContact: false })).toBe('ignore');
@@ -280,15 +275,13 @@ describe('contextmenu — a finger never produces a right button', () => {
   // The exact shape captured on the operator's device: the contextmenu arrived
   // 593 ms into a live contact, with the contact untracked here so heldContact
   // was false. This is the regression case — it returned 'synth' before the fix.
-  it('a long-press during an untracked finger contact is ignored', async () => {
-    const { contextMenuAction } = await import('./penRightClick');
+  it('a long-press during an untracked finger contact is ignored', () => {
     expect(contextMenuAction({ ...finger, sinceContactMs: 593 })).toBe('ignore');
   });
 
   // Even when a pen contact happens to be tracked concurrently, a TOUCH
   // contextmenu is still the OS gesture and must not convert that contact.
-  it('a long-press while a contact IS tracked is ignored, not converted', async () => {
-    const { contextMenuAction } = await import('./penRightClick');
+  it('a long-press while a contact IS tracked is ignored, not converted', () => {
     expect(contextMenuAction({ ...finger, heldContact: true, sinceContactMs: 600 })).toBe('ignore');
     // And not even inside the barrel window: 0 ms from a finger is still a finger.
     expect(contextMenuAction({ ...finger, heldContact: true, sinceContactMs: 0 })).toBe('ignore');
@@ -296,8 +289,7 @@ describe('contextmenu — a finger never produces a right button', () => {
 
   // A fast tap that still trips the OS gesture, and a very long hold: no timing
   // a finger can produce is a barrel press.
-  it('no finger timing is ever a barrel press', async () => {
-    const { contextMenuAction } = await import('./penRightClick');
+  it('no finger timing is ever a barrel press', () => {
     for (const sinceContactMs of [0, 100, 250, 500, 593, 3000]) {
       expect(contextMenuAction({ ...finger, sinceContactMs })).toBe('ignore');
       expect(contextMenuAction({ ...finger, heldContact: true, sinceContactMs })).toBe('ignore');
@@ -305,8 +297,7 @@ describe('contextmenu — a finger never produces a right button', () => {
   });
 
   // Same input arriving as auxclick rather than contextmenu.
-  it('a finger auxclick is ignored too', async () => {
-    const { contextMenuAction } = await import('./penRightClick');
+  it('a finger auxclick is ignored too', () => {
     expect(contextMenuAction({ ...finger, sinceContactMs: 593, sinceCtxSynthMs: Infinity }))
       .toBe('ignore');
   });

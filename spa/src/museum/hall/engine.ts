@@ -13,7 +13,7 @@ import { Glass } from './glass';
 import { Ground, placed } from './ground';
 import { KeyBeds } from './keybed';
 import type { KitPart } from './kit';
-import { LEAN, roomsToLeave } from './lean';
+import { LEAN, roomsToLeave, TIGHT } from './lean';
 import { Loupe } from './loupe';
 import { Outline } from './outline';
 import { drawBoard, drawCard, fontsReady, type Label } from './paper';
@@ -35,7 +35,7 @@ const DOORSTEP = 4;
 /** Metres from a door at which its room is fetched. */
 const COMES = LEAN ? 9 : 13;
 /** Rooms a phone holds besides the entrance hall. */
-const ROOMS = 2;
+const ROOMS = TIGHT ? 1 : 2;
 interface Events {
   /** Something in view changed that the page shows in words. */
   onMove: (state: { part: number; arrived: boolean; waiting: boolean }) => void;
