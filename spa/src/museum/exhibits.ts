@@ -240,6 +240,7 @@ export const EXHIBITS: Record<string, Exhibit> = {
     story: [
       'BESM stands for Bolshaya Elektronno-Schetnaya Mashina, a large electronic calculating machine. The sixth of the line was designed in the 1960s by the team of Sergei Lebedev. It did not copy any Western machine: like the fastest of those it began on the next instructions before the last one was finished, with up to fourteen on the way at once.',
       'It worked in universities, in design offices and in the space programme. In 1975 a BESM-6 was part of the control system for Apollo-Soyuz, the flight on which an American and a Soviet spacecraft met in orbit.',
+      'Modelled here are the four cabinets that the Science Museum in London has on show: the buffer registers, the control unit, the arithmetic unit and the control of the outside devices, each with a desk of its own. The magnetic core memory, the drums and the tape units stood apart from them.',
       'The last of 355 left the factory in 1987. By then a generation of Soviet programmers had learned their trade on it.',
     ],
   },
