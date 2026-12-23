@@ -25,9 +25,6 @@ def open_art(a):
 def materials(m, a):
     m["inside"] = pl.material("dlinside", "#ffffff", 0.5, tex=f"{a}/dl_inside.png")
     m["inmetal"] = pl.material("dlinmetal", "#ffffff", 0.36, 0.55, tex=f"{a}/dl_inside.png")
-    zinc = m["galv"].node_tree.nodes["Principled BSDF"].inputs  # bare galvanised steel, in the open model only
-    zinc["Base Color"].default_value = pl.srgb("#8f9394")
-    zinc["Metallic"].default_value, zinc["Roughness"].default_value = 0.6, 0.4
     m["shade"] = pl.material("dlshade", "#1c1d1f", 0.55)
     m["clear"] = pl.material("dlclear", "#c9d2d6", 0.08)
     m["clear"].node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 0.24
