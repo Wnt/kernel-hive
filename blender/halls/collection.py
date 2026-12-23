@@ -13,7 +13,9 @@ FIRST = (1980, 1984, 1990, 1995, 2000, 2010, 2020)  # the first year of era 1, 2
 def exact_models(folder):
     """Station id -> its entry in the manifest of the exact models."""
     manifest = json.loads((folder / "manifest.json").read_text())
-    return {station: model for model in manifest["machines"] for station in model["stations"]}
+    # A station that both a terminal and the whole installation name gets the installation.
+    order = sorted(manifest["machines"], key=lambda model: "with" in model)
+    return {station: model for model in order for station in model["stations"]}
 
 
 def exact_pieces(folder):
@@ -31,6 +33,16 @@ def exact_pieces(folder):
     return pieces
 
 
+def boxes(folder):
+    """Station id -> the two corners of its exact machine's box."""
+    return {station: model["box_m"] for station, model in exact_models(folder).items()}
+
+
+def standing(folder):
+    """Station id -> the box, two corners, of an exact machine too big for a table."""
+    return {station: box for station, box in boxes(folder).items() if box[1][1] > 0.7}
+
+
 def lineup():
     """Every station the gallery announces, oldest first. A showcase is only a poster."""
     manifest = json.loads(subprocess.check_output(["python3", REGISTRY, "emit", "gallery-manifest.json"]))
@@ -39,9 +51,12 @@ def lineup():
 
 
 class Helper:
-    def __init__(self, out, exact=()):
+    def __init__(self, out, exact=(), boxes=None, floor=None):
         """exact: the stations that have an exact model. The others need an old
-        exhibit; a station with neither has no place in the hall yet."""
+        exhibit; a station with neither has no place in the hall yet.
+        boxes: theirs; floor: the same for those that stand on the floor."""
+        self.boxes, self.floor = boxes or {}, floor or {}
+        self.cards = {}  # key -> where its card stands, if not beside it on the table
         index = json.loads((out / "exhibits-index.json").read_text())
         self.about, self.by_key = {}, {}
         for entry in lineup():

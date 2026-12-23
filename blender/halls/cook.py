@@ -29,6 +29,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE / "concepts")]
 import bake  # noqa: E402
+import bare  # noqa: E402
 import cables  # noqa: E402
 import collection  # noqa: E402
 import seams  # noqa: E402
@@ -202,6 +203,8 @@ def exhibit_pieces(helper, out, exact, cards):
             if part == "body":
                 p, uv, colour, faces = cables.relay(station, bare_screen(p, colour, faces), uv, colour, faces)
                 p, uv, colour, faces = split_long(p, uv, colour, faces)
+            elif helper.placed[order] in helper.cards:
+                p = p - (p[:, 0].mean(), p[:, 1].min(), p[:, 2].mean()) + helper.cards[helper.placed[order]]
             data = b"".join([np.column_stack([np.round(p * helper.scale), np.zeros(len(p))]).astype("<i2").tobytes(),
                              np.round(uv * 65535).astype("<u2").tobytes(), np.round(colour * 255).astype("u1").tobytes(),
                              faces.astype("<u2").tobytes()])
@@ -479,9 +482,11 @@ def cook(args, kit, spec, names, big, small, exhibits, exact, helper, log):
         machines.data.polygons.foreach_set("use_smooth", np.ones(len(faces), bool))
         albedo = machines.data.color_attributes.new("albedo", "BYTE_COLOR", "POINT")
         albedo.data.foreach_set("color_srgb", colour.astype(np.float32).ravel())
+    others = set(scene.objects)
     for station, frame in helper.machines:
         for path, inside in exact.get(station, ()):
             add_exact(path, frame, inside)
+    models = set(scene.objects) - others | ({machines} if machines else set())
     add_lights(scene, kit, spec)
 
     target = bpy.data.images.new("target", args.size, args.size, float_buffer=True)
@@ -496,14 +501,34 @@ def cook(args, kit, spec, names, big, small, exhibits, exact, helper, log):
     scene.cycles.samples = args.samples
     bake.select(ob)
     bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, target="IMAGE_TEXTURES")
-    pixels = np.empty(args.size * args.size * 4, np.float32)
-    target.pixels.foreach_get(pixels)
-    pixels = pixels.reshape(args.size, args.size, 4)[..., :3].copy()
+
+    def taken():
+        pixels = np.empty(args.size * args.size * 4, np.float32)
+        target.pixels.foreach_get(pixels)
+        return pixels.reshape(args.size, args.size, 4)[..., :3].copy()
+
+    pixels = taken()
     log("lightmap baked")
+    empty, found = None, stood_on(helper, exhibits, big, args.size)
+    if found:
+        uv, wanted = bare.uv_of(big, {"size": args.size, "found": found})
+        layer.data.foreach_set("uv", uv.astype(np.float32).ravel())
+        for model in models:
+            model.hide_render = True
+        bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, target="IMAGE_TEXTURES")
+        empty = np.where(wanted[..., None], taken(), pixels)
+        for model in models:
+            model.hide_render = False
+        layer.data.foreach_set("uv", big["light"][big["faces"].ravel()].astype(np.float32).ravel())
+        log("lightmap without the machines baked")
     hidden = hidden_from_room(scene, ob, args.size, target) > HIDDEN
     if args.keep:
         np.savez(args.out / f"{args.part}-raw.npz", light=pixels.astype(np.float16), hidden=hidden, rects=big["rects"])
     pixels = clean(pixels, hidden, big["rects"], kit.big, big["swap"])
+    patches = []
+    if found:
+        empty = clean(empty, hidden, big["rects"], kit.big, big["swap"])
+        patches = bare.cut(found, pixels, empty, helper.placed)
     log("lightmap cleaned")
     bpy.context.window.scene = scene
     scene.cycles.samples = args.samples * 4  # nothing smooths these afterwards
@@ -515,14 +540,29 @@ def cook(args, kit, spec, names, big, small, exhibits, exact, helper, log):
     if machines:
         machine_light = spread(machine_light, faces, np.concatenate([e["buried"] for e in exhibits]))
     log("machines baked")
-    return pixels, small_light, machine_light
+    return pixels, small_light, machine_light, patches
+
+
+def stood_on(helper, exhibits, big, size):
+    """Where the exact models and their cards keep the light off what they stand on."""
+    machines, cards = [], {e["order"]: e["points"] for e in exhibits if e["part"] == "card"}
+    for order, (station, frame) in enumerate(helper.machines):
+        if station in helper.boxes:
+            feet = frame.copy()
+            feet[:3, 3] += frame[:3, 1] * DESK
+            box = np.array(helper.boxes[station])
+            if order in cards:
+                card = (cards[order] - feet[:3, 3]) @ feet[:3, :3]
+                box = np.array([np.minimum(box[0], card.min(0)), np.maximum(box[1], card.max(0))])
+            machines.append((order, feet, box))
+    return bare.weights(big, machines, size)
 
 
 def save_light(path, encoded):
-    size = encoded.shape[0]
-    image = bpy.data.images.new("light8", size, size)
+    high, wide = encoded.shape[:2]
+    image = bpy.data.images.new("light8", wide, high)
     image.colorspace_settings.name = "Non-Color"
-    pixels = np.ones((size, size, 4), np.float32)
+    pixels = np.ones((high, wide, 4), np.float32)
     pixels[..., :3] = encoded / 255
     image.pixels.foreach_set(pixels.ravel())
     image.filepath_raw = str(path)
@@ -539,7 +579,7 @@ def triangles(points, face):
 
 # -- the files ----------------------------------------------------------------
 def write(args, kit, spec, names, big, small, exhibits, helper, lights, save=save_light):
-    pixels, small_light, machine_light = lights
+    pixels, small_light, machine_light, patches = lights
     everything = np.concatenate([pixels.reshape(-1, 3)[::7], small_light])
     top = float(np.clip(np.percentile(everything, AIM), 1, BRIGHTEST))
     print("light", np.percentile(everything, (5, 25, 50, 75, 95, 99, AIM)).round(2), "range", round(top, 2))
@@ -548,6 +588,8 @@ def write(args, kit, spec, names, big, small, exhibits, helper, lights, save=sav
         return np.round(np.sqrt(np.clip(light / top, 0, 1)) * 255).astype("u1")
 
     save(args.out / f"{args.part}-light.png", pack(pixels))
+    for entry, light in patches:
+        save(args.out / f"{args.part}-{entry['file']}.png", pack(light))
     blob, meshes = bytearray(), []
 
     def put(array):
@@ -607,7 +649,8 @@ def write(args, kit, spec, names, big, small, exhibits, helper, lights, save=sav
     (args.out / f"{args.part}.json").write_text(json.dumps({
         "range": top, "scale": helper.scale, "materials": materials, "meshes": meshes, "machines": machines,
         "exposure": spec.get("exposure", 0), "sky": spec.get("sky", (0, 0, 0)), "screens": spec.get("screens", 1),
-        "place": spec.get("place", {"pos": [0, 0, 0], "rotY": 0}), "walk": spec.get("walk"), "lamps": lamps}))
+        "place": spec.get("place", {"pos": [0, 0, 0], "rotY": 0}), "walk": spec.get("walk"), "lamps": lamps,
+        "bare": [entry | {"file": f"{args.part}-{entry['file']}.webp"} for entry, _ in patches]}))
     return len(blob)
 
 
@@ -631,7 +674,8 @@ def main():
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     exact = collection.exact_pieces(args.hq) if args.hq else {}
-    helper = collection.Helper(args.out, exact)
+    helper = (collection.Helper(args.out, exact, collection.boxes(args.hq), collection.standing(args.hq)) if args.hq
+              else collection.Helper(args.out))
     kit = Kit()
     concept = importlib.import_module(args.concept)
     spec = concept.aula(kit, helper) if args.part == "aula" else concept.room(kit, helper, int(args.part[4:]))

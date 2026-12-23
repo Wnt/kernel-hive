@@ -791,12 +791,33 @@ LOBBY = 2.7  # from the wall to the end of the way in
 GROUNDS = ["#5b4a3d", "#5d4a45", "#1c6489", "#2a6456", "#4d4a76", "#33587c", "#6a5a41", "#3f474f"]
 
 
+PITCH, TIGHT = 2.65, 2.28  # metres of wall to a niche, and in a room with many
+
+
+class Bay:
+    """How wide, high and deep the hollow for one machine is. Those that stand on the
+    floor get as much as they need and no table; their fronts come out of the wall."""
+
+    def __init__(self, box=None, many=False):
+        self.box = box
+        self.half, self.high, self.deep, self.square = 0.92, 2.12, 0.62, 3.2
+        self.pitch = TIGHT if many else PITCH
+        if box:
+            (x0, _, z0), (x1, _, z1) = box
+            self.wide = x1 - x0
+            self.half = max(0.92, self.wide / 2 + 0.55)
+            self.high, self.square = 2.2, 8 if self.half > 1 else 3.2
+            self.deep = max(0.62, z1 - z0 - 0.4)
+            self.pitch = max(self.pitch, 2 * self.half + 0.6)
+
+
 class Plan:
     """A rounded capsule, between an ellipse and a rectangle, as long as its niches need."""
 
-    def __init__(self, niches):
+    def __init__(self, bays):
         # The seat in the middle and the way round it need the room that seven niches make.
-        around = 2.28 * (niches + 2) if niches > 9 else 2.65 * (max(niches, 7) + 2)
+        around = max(sum(bay.pitch for bay in bays), 7 * PITCH) + 2 * PITCH if len(bays) <= 9 else (
+            sum(bay.pitch for bay in bays) + 2 * TIGHT)
         self.x, self.z = 5.1 * around / 41, 7.3 * around / 41  # half the width and the length
 
     def __call__(self, angle, r, y):
@@ -821,26 +842,29 @@ def share_out(keys, towers):
     return [key for key in keys if key not in middle], middle
 
 
-def room_shell(plan, niches):
-    """Seams at equal steps along the wall: the entrance takes two, each niche one."""
+def room_shell(plan, bays):
+    """Seams along the wall in the middle of each niche; the entrance takes two shares."""
+    niches = len(bays)
     fine = np.linspace(-math.pi, math.pi, 4001)
     run = lengths(plan(fine, ROOM_R, 0.0))
-    pitch = run[-1] / (niches + 2)
-    seams = np.interp([(i + 1.5) * pitch for i in range(niches)] + [run[-1]], run, fine)
+    share = np.array([bay.pitch for bay in bays])
+    way_in = TIGHT if niches > 9 else PITCH
+    share, way_in = share * run[-1] / (share.sum() + 2 * way_in), way_in * run[-1] / (share.sum() + 2 * way_in)
+    seams = np.interp([*(way_in + np.cumsum(share) - share / 2), run[-1]], run, fine)
     profile = [(6.0, 0.0), (6.0, 0.5), (6.0, 1.9), (5.9, 2.75), (5.3, 3.4),
                (4.2, 3.72), (3.0, 3.85), (2.0, 3.88)]
     shell = Shell(profile, list(seams), plan, twist=lambda t: 0.3 * np.clip((t - 0.45) / 0.55, 0, 1) ** 1.5,
                   swell=lambda t: 0.3 * np.sin(math.pi * np.clip(t, 0, 1)) ** 1.5, turn=3, step=0.4)
 
-    def arch(k, wide, high):
+    def arch(k, wide, high, square=3.2):
         # Metres along the wall per radian differ round a capsule.
         rate = np.interp(seams[k], fine, np.gradient(run, fine)) / ROOM_R
         return Opening(0.0, shell.reach(high),
-                       lambda s: wide / rate * np.sqrt(np.clip(1 - (shell.height(s) / high) ** 3.2, 0, 1)))
+                       lambda s: wide / rate * np.sqrt(np.clip(1 - (shell.height(s) / high) ** square, 0, 1)))
 
     low, high = shell.reach(3.05), shell.length - 0.35
     slot = Opening(low, high, lambda s: 0.3 * np.sin(math.pi * np.clip((s - low) / (high - low), 0, 1)))
-    shell.openings = [[arch(k, 0.92, 2.12)] + [slot] for k in range(niches)] + [[arch(niches, 1.5, 2.6)]]
+    shell.openings = [[arch(k, bay.half, bay.high, bay.square)] + [slot] for k, bay in enumerate(bays)] + [[arch(niches, 1.5, 2.6)]]
     return shell
 
 
@@ -854,15 +878,45 @@ def wall_frame(shell, k):
     return foot, into, math.atan2(into[0], into[2])
 
 
-def niche(kit, helper, stops, shell, k, key):
+def standing(kit, helper, stops, bay, key):
+    """A machine on the floor of its bay, a stand with its card beside it."""
+    (x0, _, z0), (x1, y1, z1) = bay.box
+    x, z = -(x0 + x1) / 2 - 0.15, 0.08 - bay.deep - z0
+    side, front = bay.wide / 2 + 0.12, min(z + z1, 0.4) - 0.05
+    helper.cards[key] = (side - x, 0.92 + 0.72, front - z)
+    helper.machine(kit, key, x, 0.0, z)
+    turned(kit, "copper", [(0.13, 0), (0.13, 0.012), (0.012, 0.016), (0.012, 0.9)], side, front, sides=32)
+    turned(kit, "white", [(0.0, 0.9), (0.15, 0.9), (0.16, 0.91), (0.15, 0.92), (0, 0.92)], side, front, sides=32)
+    # Far enough back to see a wide one from end to end.
+    away = max(z + z1, 0.0) + (1.25 if bay.wide < 1.4 else 1.9 if bay.wide < 3 else 2.5)
+    stand, look = kit.place([(x / 2, 0, away), (x / 2, min(0.72 * y1, 1.15), z + z1 - 0.3)])
+    facing = kit.turn((0, 0, 1))
+    stops.append({"key": key, "stand": [stand[0], stand[2]], "yaw": math.atan2(facing[0], facing[2]),
+                  "look": look.tolist()})
+
+
+def niche(kit, helper, stops, shell, k, key, bay):
     """A blue hollow with a white top across it; a cabinet can stand below."""
     foot, into, turn = wall_frame(shell, k)
     edge, _, _ = shell.outline(k, shell.openings[k][0])
     far = reveal(kit, "era", edge, np.tile(-into, (len(edge), 1)), 0.09, 0.25)
-    end = far - into * (0.62 + (far - foot) @ into)[:, None]
+    end = far - into * (bay.deep + (far - foot) @ into)[:, None]
     tube_between(kit, "era", far, end)
     n = len(end) // 2
     kit.strip("era", end[:n + 1], end[n:][::-1], tuple(end[n // 2] + into))
+    if bay.box:
+        with kit.at(foot[0], 0, foot[2], turn):
+            side = bay.half + 0.5  # runs on under the wall beside it
+            kit.strip("ground", [(-side, 0.003, -0.6), (side, 0.003, -0.6)],
+                      [(-side, 0.003, -bay.deep - 0.02), (side, 0.003, -bay.deep - 0.02)], "up")
+            standing(kit, helper, stops, bay, key)
+            lamps = max(1, round(bay.half * 2 / 1.5))
+            for i, z in [(i, z) for i in range(lamps) for z in ((-0.24, -0.95) if bay.deep > 2 else (-0.24,))]:
+                x = (i - (lamps - 1) / 2) * 1.5
+                turned(kit, "lamp", [(0, 2.065), (0.13, 2.065)], x, z, sides=32)
+                turned(kit, "copper", [(0.13, 2.06), (0.15, 2.06), (0.155, 2.18)], x, z, sides=32)
+                kit.area(x, 2.045, z, (0, -1, 0.08), 0.24, 0.24, 26 if bay.half < 1 else 45, (1, 0.88, 0.72))
+        return
     with kit.at(foot[0], 0, foot[2], turn):
         # As wide as the hollow is behind its rounded edge, so it never cuts into the wall beside.
         t = np.linspace(-math.pi / 2, math.pi / 2, 61)
@@ -942,14 +996,15 @@ def room(kit, helper, era=2):
     kit.material("frost", "#e6eef4", emit=1.9, fine=0.05)  # even as the sky; clear glass shows the hall's back
     kit.material("ground", GROUNDS[era], "room/carpet-albedo.jpg", 1.4)
     keys = helper.keys(era)
-    around, middle = share_out(keys, {key for key in keys if helper.by_key[key]["id"] in helper.towers})
+    around, middle = share_out(keys, {key for key in keys if helper.by_key[key]["id"] in {*helper.towers, *helper.floor}})
     niches = len(around)
-    plan = Plan(niches)
-    shell = room_shell(plan, niches)
+    bays = [Bay(helper.floor.get(helper.by_key[key]["id"]), niches > 9) for key in around]
+    plan = Plan(bays)
+    shell = room_shell(plan, bays)
     shell.draw(kit, "shell", columns=17)
     stops = [entrance_stop(plan.z - 1.0)]
     for k, key in enumerate(around):
-        niche(kit, helper, stops, shell, k, key)
+        niche(kit, helper, stops, shell, k, key, bays[k])
     for k, holes in enumerate(shell.openings):
         for hole in holes[1:]:
             skylight(kit, shell, k, hole, 0.09, 0.5, 0, "frost")
