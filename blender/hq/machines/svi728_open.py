@@ -2,7 +2,7 @@
 come off, the two boards leave the lower half together, the keyboard comes apart into its layers.
 Case, keys and connector faces are the closed machine's own objects (`openable.closed`). Boards: svi728_board.py; places:
 svi728_layout.py; pictures: svi728_inart.py; sources: svi728.sources.md, "Inside".
-ESTIMATE: posts and lengths of the screws, thickness of the layers of the keyboard, height of the shield, the front screws of the keyboard."""
+ESTIMATE: posts and lengths of the screws, thickness of the layers of the keyboard, height of the shield."""
 
 import math
 
@@ -114,7 +114,7 @@ def upper(m, obs, plain):
         new.append(post(m, x, y, JOINT + 0.1, roof, 4.4, 1.6, True))
         new.append(geo.box("rib", (1.4, 7.0, 22), (x, 207.8, roof - 22), c, 0))
     for x, y in case.SCREWS:
-        new.append(post(m, x, y, 19.15, case.deck(y) - 2.3, 3.9, 1.6, True))
+        new.append(post(m, x, y, 19.15, case.deck(y) - 2.3, 3.1, 1.6, True))
     for x in (84.0, 118.0):  # ribs across the slots
         new.append(geo.box("rib", (2.4, 41, 3.0), (x, 171.8, roof - 6.6), c, 0))
     for x in (48.4, 153.0):
@@ -130,7 +130,18 @@ def upper(m, obs, plain):
     for x, d in [*lay.LID_SCREWS, *lay.LID_FRONT]:  # posts of the keyboard, square to its slope
         y = place_y(d)
         new.append(
-            slope(post(m, x, d, -0.75, (case.deck(y) - 2.2 - plane(y)) * 0.99, 2.4 if abs(x) > 180 else 2.7, 1.2, True))
+            slope(
+                post(
+                    m,
+                    x,
+                    d,
+                    -0.75,
+                    (case.deck(y) - 2.2 - plane(y)) * 0.99,
+                    2.4 if abs(x) > 180 or d < 0 else 2.7,
+                    1.2,
+                    True,
+                )
+            )
         )
     plain(new)
     return [*obs, *new]
@@ -259,19 +270,19 @@ def template(m, uv):
         [
             geo.prism(
                 "t",
-                geo.rrect(bw + 1.0, b1 + 7.0 - b0, 2.0, 2, 0, (b0 - 6.0 + b1 + 1.0) / 2),
+                geo.rrect(bw + 1.0, b1 + 11.0 - b0, 2.0, 2, 0, (b0 - 10.0 + b1 + 1.0) / 2),
                 "z",
                 KB_LOW - 3,
                 -3.2,
                 None,
-            )
+            ),
         ],
         m["bits"],
     )
+    posts = [geo.box("t", (9.4, 12.0, 12), (x, -19.6, -8), None, 0) for x, _ in case.SCREWS]
+    geo.cut(ob, posts, m["bits"])  # room for the posts of the front screws
     dye(ob, m["bits"], uv["template"])
     k = Kit(uv)
-    for x, d in lay.LID_FRONT:  # tabs for the front screws
-        k.at(x, d + 0.6, -3.2).box(11.0, 9.6, 2.3, "template", floor=True)
     for x, y in lay.key_spots():  # lower ends of the key shafts
         k.at(x, y, -3.2, 0, 180).tube([(4.6, 0), (4.4, 0.9)], "stem", "z", 8)
         k.at(x, y, -1.0).box(8.4, 8.4, 2.6, "stem", taper=0.5)
@@ -282,9 +293,12 @@ def rubber(m, uv):
     """Rubber sheet with a dome under every key."""
     bw, b0, b1 = lay.KB_PCB
     k = Kit(uv)
-    k.at(0, (b0 + b1) / 2, KB_LOW + 0.05).box(bw - 3, b1 - b0 - 3, 1.1, "rubber", floor=True)
+    u0, u1, v0, v1 = lay.LAMP_CUT
+    w, c0, c1 = bw / 2 - 1.5, b0 + 1.5, b1 - 1.5
+    for x0, x1, y0, y1 in ((-w, w, v1, c1), (-w, w, c0, v0), (-w, u0, v0, v1), (u1, w, v0, v1)):
+        k.at((x0 + x1) / 2, (y0 + y1) / 2, KB_LOW + 0.05).box(x1 - x0, y1 - y0, 1.1, "rubber", floor=True)
     for x, y in lay.key_spots():
-        k.at(x, y, KB_LOW + 1.1).tube([(5.2, 0), (4.2, 1.1), (2.4, 1.8)], "rubber", "z", 9)
+        k.at(x, y, KB_LOW + 1.1).tube([(5.2, 0), (4.2, 1.1), (2.6, 1.8), (1.5, 1.0)], "rubber", "z", 9)
         k.at(x, y, KB_LOW + 0.03, 0, 180)
         n = k._add([(2.5 * math.cos(a), 2.5 * math.sin(a), 0) for a in (math.tau * i / 8 for i in range(8))])
         k.poly([n + i for i in range(8)], "carbon")
@@ -317,11 +331,15 @@ def key_board(m, uv, area):
         k.at(x, d, KB_BOARD, 0, 180).tube([(1.9, 0), (1.8, 0.6), (1.1, 1.2)], "steel", "z", 10)
         for w, e in ((2.0, 0.5), (0.5, 2.0)):
             k.box(w, e, 0.02, "void", z=1.2)
-    x0, x1, _, n = lay.FLAT  # ends of the flat lead
+    for x, d in lay.LAMPS:
+        k.at(x, d, KB_LOW).tube([(1.5, 0), (1.5, 2.6), (0.9, 3.6)], "lacquer", "z", 8)
+        for s in (-1, 1):
+            k.at(x + s * 1.27, d, KB_BOARD, 0, 180).tube([(0.7, 0), (0.3, 0.8)], "steel", "z", 6)
+    n, (x0, y) = lay.FLAT[3], lay.KB_LEAD  # ends of the flat lead
     for i in range(n):
-        x = -160.4 + i * 53.0 / (n - 1)
-        k.at(x, 0, KB_BOARD).wire([(0, 3.0, 0.2), (0, 3.0, -0.8), (0, 0.4, -1.2)], 0.4, "clear")
-    k.at(-133.9, 1.6, KB_BOARD, 0, 180).box(56.0, 4.4, 1.6, "hotglue", taper=0.9)
+        x = x0 + (i / (n - 1) - 0.5) * 53.0
+        k.at(x, y, KB_BOARD).wire([(0, 0, 0.2), (0, 0, -0.8), (0, -2.6, -1.2)], 0.4, "clear")
+    k.at(x0, y - 1.4, KB_BOARD, 0, 180).box(56.0, 4.4, 1.6, "hotglue", taper=0.9)
     return [ob, k.make("bits_kbscrews", m["bits"])]
 
 
@@ -457,9 +475,13 @@ def kit(obs, home):
         P("ram", "64 KB RAM", obs["ram"], rise(26, 0.2, 1), M, note="Eight chips of 64 kilobits."),
         P("vram", "Video memory", obs["vram"], rise(26, 0.2, 1), M, note="16 KB in two chips, only for the picture."),
     ]  # fmt: skip
-    z0 = plane(place_y(1.6)) + KB_BOARD - 1.4
+    lx, ly = lay.KB_LEAD[0], place_y(lay.KB_LEAD[1] - 2.6)
+    z0 = plane(ly) + KB_BOARD - 1.4
+    lead = ["#e9eeea", "#a9a496"] * (lay.FLAT[3] - 1) + [
+        "#e9eeea"
+    ]  # pale conductors between strips that stand for the clear plastic
     cables = [
-        {"wires": ["#c9cdca"] * lay.FLAT[3], "r": 0.62, "a": op.end("keyboard_board", at(-133.9, place_y(0.4), z0), (0, 0, -1), (2.2, 0, 0)), "b": op.end(M, at(-132.6, 79.4, lay.ZB + 4.6), (0, -0.05, 1), (2.2, 0, 0)), "flat": True},
+        {"wires": lead, "r": 0.5, "a": op.end("keyboard_board", at(lx, ly, z0), (0, 0.9, -0.45), (1.1, 0, 0)), "b": op.end(M, at(-132.6, 79.4, lay.ZB + 4.6), (0, -0.05, 1), (1.1, 0, 0)), "flat": True},
         {"wires": ["#e2e2dc"] * 7, "r": 0.8, "a": op.end(M, at(lay.X(lay.P13[0]) + 3, 133.6, lay.ZB + 3.4), (0.3, 0, 1), (0, 4.1, 0)), "b": op.end(B, at(lay.RX(lay.P1[0]) - 1, 131.4, lay.ZB + 1.4), (-0.3, 0, 1), (0, 4.2, 0))},
         {"wires": ["#d4d2c4"] * 5, "r": 0.55, "a": op.end(M, at(lay.X(lay.P14[0]) + 1, 160.6, lay.ZB + 1.4), (0.3, 0, 1), (0, 2.5, 0)), "b": op.end(B, at(lay.RX(lay.P2[0]) - 1, 160.1, lay.ZB + 1.4), (-0.3, 0, 1), (0, 2.5, 0))},
         {"wires": ["#e2703a"], "r": 0.7, "a": op.end(M, at(lay.X(2230), lay.Y(1246), lay.ZB + 2.0), (0.2, -0.3, 1), (0, 1, 0)), "b": op.end(B, at(lay.RX(84), lay.RY(905) - 6, lay.ZB + 0.6), (-0.2, 0.2, 1), (0, 1, 0))},
