@@ -239,5 +239,36 @@ class FailSafeTest(Base):
         self.assertEqual(h.replied[1], no_head)
 
 
+class OldHallTest(Base):
+    """A tab opened before a deploy still gets its machines once its release is gone."""
+
+    def setUp(self):
+        super().setUp()
+        for version, stamp in (("b" * 12, 1000), ("c" * 12, 2000)):
+            folder = WEBROOT / "hall" / version
+            (folder / "hq").mkdir(parents=True, exist_ok=True)
+            (folder / "hq" / "indy.near.glb.gz").write_bytes(version.encode())
+            (folder / "room1.json").write_bytes(b"{}")
+            os.utime(folder, (stamp, stamp))
+
+    def _get(self, path):
+        h = FakeHandler()
+        static_files.serve_static(h, path)
+        return h.replied
+
+    def test_a_model_comes_from_the_newest_release_uncached(self):
+        code, body, _, cache, extra = self._get(f"/hall/{'a' * 12}/hq/indy.near.glb.gz")
+        self.assertEqual((code, body, cache, extra), (200, b"c" * 12, False, {}))
+
+    def test_a_release_that_is_there_answers_for_itself(self):
+        code, body, _, cache, extra = self._get(f"/hall/{'b' * 12}/hq/indy.near.glb.gz")
+        self.assertEqual((code, body, cache), (200, b"b" * 12, True))
+        self.assertIn("immutable", extra["Cache-Control"])
+        self.assertEqual(self._get(f"/hall/{'b' * 12}/hq/none.near.glb.gz")[0], 404)
+
+    def test_rooms_are_not_mixed(self):
+        self.assertEqual(self._get(f"/hall/{'a' * 12}/room1.json")[0], 404)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -18,6 +18,7 @@ gets a span, and only index.html's bytes ever get rewritten.
 
 from __future__ import annotations
 
+import contextlib
 import email.utils
 import re
 from pathlib import Path
@@ -68,6 +69,24 @@ MIME = {
 _HASHED_ASSET = re.compile(r"^/(?:staging/[a-z0-9-]{1,24}/)?assets/[^/]+-[A-Za-z0-9_-]{8,}\.[a-z0-9]+$")
 # The 3D museum's models: the folder is named after its content (publish-hall.py).
 _HALL_RELEASE = re.compile(r"^/hall/[0-9a-f]{12}/")
+
+
+_HALL_MODEL = re.compile(r"^/hall/([0-9a-f]{12})/(hq/[A-Za-z0-9_.-]+)$")
+
+
+def _model_of_later_release(path: str):
+    """A machine model for a tab older than the releases still kept, or None.
+
+    Such a page would stay with its coarse models. Each model is one whole file,
+    so the newest release's does; rooms are several files that must match."""
+    m = _HALL_MODEL.match(path)
+    if not m or (WEBROOT / "hall" / m.group(1)).is_dir():
+        return None
+    with contextlib.suppress(OSError):
+        found = [d for d in (WEBROOT / "hall").iterdir() if d.name[0] != "." and (d / m.group(2)).is_file()]
+        if found:
+            return max(found, key=lambda d: d.stat().st_mtime) / m.group(2)
+    return None
 
 
 def _static_cache_policy(target: Path, path: str):
@@ -291,7 +310,10 @@ def serve_static(handler, path):
     if path == "/" or target.is_dir():
         target = staged_index if staged_index and staged_index.is_file() else WEBROOT / "index.html"
 
-    if not target.is_file():
+    later = None if target.is_file() else _model_of_later_release(path)
+    if later:
+        target = later
+    elif not target.is_file():
         # UI client-side route -> index.html, but NEVER for reserved API
         # prefixes or anything carrying a file extension (missing hashed
         # assets must 404 to expose deploy skew; a stray GET /restore/* or
@@ -330,7 +352,8 @@ def serve_static(handler, path):
     # stale for hours.)
     etag = f'"{st.st_mtime_ns:x}-{size:x}"'
     last_mod = email.utils.formatdate(st.st_mtime, usegmt=True)
-    cache_ctl = _static_cache_policy(target, path)
+    # Another release's bytes must not be kept for good under this address.
+    cache_ctl = None if later else _static_cache_policy(target, path)
     if cache_ctl is not None and not_modified(handler, etag, st.st_mtime):
         handler.send_response(304)
         handler.send_header("ETag", etag)
