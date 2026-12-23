@@ -228,3 +228,6 @@ def build(a, arts):
         "panels": {"panel_lid": {"of": "computer", "parts": top, "pivot": (x, y + case.D, z + 60), "move": (0, 0, 180), "order": 1}},
         "bays": {"computer": ((x - 108, y + 122, z + 6.5), (x + 196, y + 326, z + 38))},
     }  # fmt: skip
+
+
+from machines.bbc_open import open_art, open_kit  # noqa: E402, F401
