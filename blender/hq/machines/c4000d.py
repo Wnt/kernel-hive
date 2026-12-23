@@ -142,3 +142,6 @@ def leads(m, arts):
     out.append(geo.tube("vcable", [(mx, my, 184), (mx, my + 1, 150), (mx - 4, my + 24, 90), (mx - 14, my + 84, 24), (mx - 50, 190, 3.2), (10, back + 20, 3.2), (-120, back + 90, 3.2), (dx + 60, back + 110, 30),
                                    (dx + 6, back + 116, 120), (dx, back + 104, dz - 50), (dx, back + 74, dz - 6), (dx, dy + 52, dz)], 3.1, m["cable"], 9, 6))  # fmt: skip
     return out
+
+
+from machines.c4000d_open import open_art, open_kit  # noqa: E402, F401

@@ -24,6 +24,8 @@ def materials(a, m):
     m["zinc"] = pl.material("zinc", "#c2c8c7", 0.36, 0.62, grain=a, normal=0.05, speck=f"{a}/galv.png")
     m["bay"] = pl.material("bay", "#1b1d20", 0.55, grain=a, normal=0.5)
     m["alu"] = pl.material("alu", "#a9abab", 0.38, 0.7)
+    m["floor"] = pl.material("floor", "#7d8382", 0.88, grain=a, normal=0.05)  # zinc lying flat deep in the case: no sky to mirror
+    m["lamp"] = pl.material("lamp", "#e6e6df", 0.4)
     m["smoke"] = pl.material("smoke", "#3a3c40", 0.14)
     m["smoke"].node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 0.4
     m["smoke"].blend_method = "BLEND"
@@ -57,9 +59,6 @@ def carrier(m, arts):
     box((w - 4, 206, 1), (w / 2, 106, 1))
     for x in (1.6, w - 1.6):
         box((1.2, 232, 15), (x, 118, 1))
-    box((w, 1, tall), (w / 2, 1.4, 0))
-    box((w, 13, 1), (w / 2, 7.4, tall - 1))
-    box((60, 12, 1), (34, 9, 40))
     b = _box(out, m["bay"])
     b((w - 2, 5, 34), (w / 2, 238, 2), 0.4)
     b((w - 30, 12, 3), (w / 2, 232, 33), 0.4)
@@ -67,12 +66,15 @@ def carrier(m, arts):
         b((14, 9, 9), (x, 236, 36), 0.4)
     c = geo.box("cover", (w - 12, 24, 1), (w / 2, 216, 33.6), m["smoke"], 0, 1)
     k = ib.loose(arts)
-    lip(k, 0, w, tall, 7, 66)
+    lip(k, 0, w, tall, 5.4, 66)
     picture(k, "warning", (90, 217, 34.7), (118, 0, 0), (0, 11, 0), 0.06)
     for i in range(30):  # springs along both edges of the plate
         for x, s in ((0.6, -1), (w - 0.6, 1)):
             if i % 15 == 0:
                 k.box(1.2, 1.6, 5, "spring", x + s * 0.4, 5, 6 + i * 1.6, floor=True)
+    for x in (4, w - 4):  # rods of the latches, all the way to the front
+        k.at(x, 3, 20, rx=-90)
+        k.tube([(2.4, 0), (2.4, 238), (1.6, 244)], "alloy", n=10)
     for x in (12, 310):
         k.at(x, 243, 12, rx=-90)
         k.tube([(3, 0), (3, 4), (2, 7)], "silver", n=12)
@@ -183,11 +185,8 @@ def system_board(m, arts):
         k.box(w * 0.14, 1.5, 27, "fin", cx + w * 0.02, v, Z + 8, taper=0.1)
     cx, cy = at(*lay.JACK[:2])
     k.box(*lay.JACK[2:], 13, "tin", cx, cy, Z)
-    # behind the sockets of the rear plate: serial, keyboard and mouse, parallel, SCSI, optical; the last two under the processor
-    for x, w, d, tall in ((296, 28, 12, 30), (270, 15, 12, 30), (243, 46, 10, 14), (172, 66, 9, 14), (117, 22, 10, 22)):
-        k.box(w, d, tall, "header" if w > 40 else "tin", x, 8, Z)
-    for x, w, tall in ((74, 44, 36), (30, 34, 12)):
-        k.box(w, 2.6, tall, "header", x, 3.2, Z)
+    for x, w, d, tall, foot, col in lay.REAR:
+        k.box(w, d, tall, col, x, d / 2 + 1.4, Z + foot)
     f.screws([(4, 4), (306, 4), (4, 202), (306, 202), (197, 188)], 3)
     return [*out, f.make(m)]
 
@@ -282,16 +281,13 @@ def xio(m, arts):
     b = _box(out, m["bay"])
     k = ib.loose(arts)
     for s, half in ((1, 0), (1, 1), (-1, 0), (-1, 1)):
-        x = h / 2 + half * (h + 2)
+        x = h / 2 + half * (h + 1.2)
 
         def put(dx, dy, z, x=x, s=s):
             k.at(x + dx, dy, s * z, ry=0 if s > 0 else 180)
 
-        z = 2 if s > 0 else -28
-        box((h - 0.6, 1, 26), (x, 1.4, z))
-        box((h - 0.6, 11, 1), (x, 6.6, 27 if s > 0 else -28))
-        put(0, 0, 28)
-        lip(k, -h / 2, h / 2, 0, 7, 34)
+        put(0, 0, 25)
+        lip(k, -h / 2, h / 2, 0, 5.4, 34)
         if (s, half) == (1, 1):
             continue
         b((148, 192, 15), (x, 109, 5 if s > 0 else -20), 1.4)
@@ -366,6 +362,6 @@ def graphics(m, arts):
     for x, y, w, h in ((44, 90, 36, 36), (104, 90, 36, 36), (74, 50, 30, 30)):
         f.block(x, y, w, h, 4, 0)
     f.screws(lay.GFX_SCREWS, 2.8)
-    for x, w, tall in ((24, 18, 11), (70, 36, 12)):  # behind the 9-pin and 13W3 sockets
+    for x, w, tall in ((16.4, 20, 15), (72.6, 48, 15)):  # behind the 9-pin and 13W3 sockets
         k.box(w, 9, tall, "header", x, 7.4, ZG)
     return [*out, f.make(m)]

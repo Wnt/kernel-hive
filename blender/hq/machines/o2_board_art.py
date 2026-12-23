@@ -10,7 +10,7 @@ from indy_board_art import GOLD, LEG, SILK, Painter, mix
 from machines import o2_layout as lay
 
 TOP, UNDER, CPU, DIMM = 8.0, 2.6, 8.0, 7.0  # pixels a millimetre
-OLIVE, DARK, TEAL = (84, 106, 42), (56, 78, 34), (22, 74, 62)
+OLIVE, DARK, TEAL = (72, 98, 48), (48, 72, 37), (22, 74, 62)
 PLUM, CREAM, LAVENDER = (44, 32, 40), (226, 214, 184), (128, 112, 132)
 BARE = (190, 194, 188)
 
@@ -111,9 +111,9 @@ def board():
     p.ground()
     _tracks(p)
     for x0, x1 in lay.FINGERS:
-        (a, y), (b, _) = lay.on(x0, 205.6), lay.on(x1, 0)
-        p.rect((a + b) / 2, y, b - a, 5.2, (104, 88, 44))
-        p.fingers(a, b, y, 4.6)
+        (a, y), (b, _) = lay.on(x0, 196.4), lay.on(x1, 0)
+        p.rect((a + b) / 2, y, b - a, 7.4, (104, 88, 44))
+        p.fingers(a, b, y, 7)
     x, y, w, h = lay.PCI[:4]
     p.shadow(x, y, w + 2, h + 2)
     p.outline(x, y, w + 3, h + 6)
@@ -128,24 +128,97 @@ def board():
     # sinks: the frame of the chip below shows round them
     for x, y, w, h, *_, tone in lay.SINKS:
         p.shadow(x, y, w + 3, h + 3)
-        p.rect(x, y, w, h, (132, 126, 116) if tone == "grey" else (62, 50, 56), 0.4, 60)
-        p.text(x - w / 2 - 2.6, y, "COPYRIGHT SGI 1996", 1.0, 90)
+        p.rect(
+            x,
+            y,
+            w,
+            h,
+            {"grey": (132, 126, 116), "gold": (212, 168, 74)}.get(tone, (62, 50, 56)),
+            0.4,
+            200 if tone == "gold" else 60,
+        )
+        if tone == "grey":
+            p.text(x - w / 2 - 2.6, y, "COPYRIGHT SGI 1996", 1.0, 90)
         for sx, sy in ((-1, -1), (1, 1), (-1, 1)):
             p.hole(x + sx * (w / 2 + 2.4), y + sy * (h / 2 + 1.4), 1.0)
-    x, y, w, h = lay.EDGE
-    p.rect(x + 1.4, y, w - 1.4, h, (206, 128, 36), 0.2, 40)
-    p.shadow(x - 2.6, y, 5.6, h, 0.8)
+    for x, y, w, h in lay.CPU_SOCKETS:
+        p.shadow(x, y, w + 1, h + 2)
+        p.pins(x, y, 60, 2, 0.66, h + 1)
+    for (x, y), rot in ((lay.on(39.4, 113), 180), (lay.on(49.4, 152.8), 90)):
+        s = 1 if rot == 90 else -1
+        for i, (t, mm) in enumerate((("adaptec", 3.6), ("AIC-7880P", 1.7), ("", 1.7), ("", 1.7), ("HONG KONG", 1.7))):
+            u = -8 + (0 if not i else 2.4 + i * 2.7)
+            p.text(*((x + u, y) if rot == 90 else (x, y + s * u)), t, mm, rot, (196, 198, 194)) if t else p.strokes(
+                *((x + u, y, 2, 12, 90) if rot == 90 else (x, y + s * u, 12, 2, 0)), 1
+            )
     x, y, w, h, _ = lay.MEZZ
     p.shadow(x, y, w + 2, h + 3)
     # words
     p.text(*lay.on(2.7, 138), "COPYRIGHT SILICON GRAPHICS, INC 1996", 1.7, 270, fit=62)
     for x, y, r, mm, s in ((38, 90, 0, 1.2, "BT1"), (66, 53, 0, 1.1, "U12"), (143, 98, 0, 1.1, "U84"), (147, 50, 0, 1.2, "U53"), (163, 55, 90, 1.1, "C271"), (110, 88, 0, 1.0, "U33"),
-                           (157, 199, 0, 1.3, "FLASH Clear"), (157, 202.4, 0, 1.3, "Big Endian"), (163, 190, 90, 1.2, "J34"), (100, 15, 0, 1.0, "L12 L13"), (19, 150, 90, 1.0, "C540 C541 C542")):  # fmt: skip
+                           (160, 190, 0, 1.3, "FLASH Clear"), (160, 193.4, 0, 1.3, "Big Endian"), (163, 181, 90, 1.2, "J34"), (100, 15, 0, 1.0, "L12 L13"), (19, 150, 90, 1.0, "C540 C541 C542")):  # fmt: skip
         p.text(*lay.on(x, y), s, mm, r, bold=False)
     for i, x in enumerate(lay.SLOTS):
-        p.text(*lay.on(x - 2.8, 205), f"J{i + 1}", 1.2)
+        p.text(*lay.on(x - 2.8, 199), f"J{i + 1}", 1.2)
     for q in lay.SCREWS:
         p.ring(*q)
+    return p.done()
+
+
+def adapter():
+    """Black-covered card with green ends, "O2/LVD FP ADAPTER"."""
+    p = Board(lay.ADAPTER, "o2", CPU, None, 41)
+    p.ground()
+    p.rect(38, 23, 76, 42, (34, 42, 36), 0.4)
+    for i in range(36):
+        for j in range(4):
+            p.disc(6 + i * 1.6, 38 + j * 1.8, 0.35, (150, 150, 120), 120)
+    for i in range(8):
+        p.rect(19 + i * 4, 14.4, 2.2, 1.6, (140, 40, 34), 0.3)
+    for q in lay.ADAPTER_PARTS:
+        p.chip(q)
+    p.text(12, 3, "O2/LVD FP ADAPTER", 1.3)
+    p.cube(56, 4.4, 4.6)
+    p.text(66, 4, "SiliconGraphics", 1.8, fit=15)
+    p.rect(52, 36, 15, 5, (232, 232, 226), 0.3)
+    p.text(52, 36, "SO 9904", 2.3, 0, (30, 30, 32))
+    p.rect(54, 42.4, 26, 5, (226, 150, 40), 0.6)
+    for x, y in ((4, 42), (78, 26), (78, 42)):
+        p.hole(x, y, 1.6)
+    return p.done()
+
+
+def plain_under(b, seed):
+    p = Board(b, "o2", UNDER, None, seed)
+    p.ground()
+    r = p.rng
+    for _ in range(int(b.size[0] * b.size[1] / 28)):
+        p.disc(r.uniform(2, b.size[0] - 2), r.uniform(2, b.size[1] - 2), 0.45, (170, 172, 130), 120)
+    return p.done()
+
+
+FRONT = type("Front", (), {"size": (168.0, 164.0)})  # x from the module's side, y down from the top
+
+
+def front_plane():
+    """The board that joins the modules, seen from the front: feet of the sockets, small parts, nothing else is known."""
+    p = Board(FRONT, "o2", 5, None, 43)
+    p.ground()
+    r = p.rng
+    for x, y, nx, ny in ((9, 105, 2, 88), (95.4, 102.6, 2, 54), (128.6, 102.6, 2, 54), (163, 96, 2, 54)):
+        p.pins(x, y, nx, ny, 2.4, 1.27)
+    p.pins(114.6, 14, 12, 2, 4.2, 4.6)
+    for x, y in ((24, 20), (24, 150), (62, 40), (62, 126), (112, 46), (112, 156), (146, 40), (146, 156)):
+        p.ring(x, y, 3.6, 1.8)
+    for _ in range(300):
+        x, y = r.uniform(18, 150), r.uniform(30, 160)
+        p.rect(x, y, *r.choice(((1.8, 0.9), (0.9, 1.8))), r.choice((LEG, (120, 92, 66), (44, 40, 40))), 0, 90)
+    tone = mix(OLIVE, (150, 158, 96), 0.4)
+    for i in range(22):
+        p.line([(14, 60 + i * 2), (60 + i, 60 + i * 2), (72 + i, 72 + i * 2), (90, 72 + i * 2)], tone, 0.3)
+    p.cube(20, 6, 9)
+    p.text(46, 5, "SiliconGraphics", 3.0)
+    p.text(43, 9.4, "Computer Systems", 1.7)
     return p.done()
 
 

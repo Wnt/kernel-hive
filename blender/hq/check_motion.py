@@ -1,11 +1,16 @@
 """Do parts of <unit>.open.glb pass through each other while the steps run? Run it through `check_open.py --motion`, or
 
-    blender -b --python blender/hq/check_motion.py -- <unit>.open.glb [samples per step, 16]
+    blender -b --python blender/hq/check_motion.py -- <unit>.open.glb [samples per step, 64]
 
 Parts are posed as view/exploder.js poses them. Every pair that moves against each other is tested at each sample. Parts
 that sit in one another (a chip in its socket, a screw in its post) may touch while they part: a contact is a fault only
 when it lies more than NEAR mm from every contact the pair has when the step begins or ends, seen from either part, and
-when no shift of SLACK mm in any direction clears it. Loose cables drawn by the player are not tested.
+when no shift of SLACK mm in any direction clears it. A contact that is over within BRIEF of a
+step is a graze that no eye catches when a shift of DEEP mm clears it, or while the parts have moved less than PART mm there
+from where the step starts or ends: it is listed, but is no fault. Loose cables drawn by the player are not tested.
+
+Where the parts lie once a step has ended is tested too: two parts may not cut each other there, unless they did so in the
+closed machine or one names the other in `Part.rests`, and in the last view nothing may lie below the floor.
 """
 
 import json
@@ -20,8 +25,8 @@ import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
-NEAR, SLACK = 3.0, 1.0
-SHIFTS = [Vector(s * SLACK if k == a else 0 for k in range(3)) for a in range(3) for s in (1, -1)]
+NEAR, SLACK, DEEP, PART, BRIEF, FLOOR = 3.0, 1.0, 3.0, 10.0, 0.1, 1.5
+SHIFTS = [Vector(s if k == a else 0 for k in range(3)) for a in range(3) for s in (1, -1)]
 KIND = {5120: "i1", 5121: "u1", 5122: "<i2", 5123: "<u2", 5125: "<u4", 5126: "<f4"}
 
 
@@ -128,7 +133,58 @@ def fresh(boxes, rel, known):
     return boxes[away(boxes, known[0]) & away(seen_from_b(boxes, rel), known[1])]
 
 
-def run(path, samples=16):
+def real(a, b, rel, known, slack=SLACK):
+    """Contacts of b with a that are far from the known ones and that no shift of slack mm clears."""
+    new = fresh(crossing(a, b, rel), rel, known)
+    if len(new) and all(
+        len(fresh(crossing(a, b, m), m, known)) for m in (Matrix.Translation(d * slack) @ rel for d in SHIFTS)
+    ):
+        return new
+    return []
+
+
+def parted(boxes, rel, end):
+    """How far b has moved, in mm, at these contacts between two of its places in a's frame."""
+    m = end @ rel.inverted()
+    return max((m @ Vector(q) - Vector(q)).length for q in boxes.mean(1))
+
+
+def place(boxes, m):
+    """Where the middles of the boxes are, as text, once placed by m."""
+    p = np.array([m @ Vector(q) for q in boxes.mean(1)])
+    return " ".join(f"{k} {lo:.0f}..{hi:.0f}" for k, lo, hi in zip("xyz", p.min(0), p.max(0))) + " mm (glTF axes)"
+
+
+def at_rest(full, name, info, world, stand, steps):
+    """Parts that lie in one another when a step has ended, and parts below the floor in the last view."""
+    n, faults, ids = len(steps), [], sorted(full, key=lambda i: -len(full[i][1]))
+    at = {i: [world(i, t) for t in range(n + 1)] for i in ids}
+    for x, a in enumerate(ids):
+        for b in ids[x + 1 :]:
+            if name[a] in info[b].get("rests", ()) or name[b] in info[a].get("rests", ()):
+                continue
+            rel = [p.inverted() @ q for p, q in zip(at[a], at[b])]
+            k = crossing(full[a], full[b], rel[0])
+            known = [k, seen_from_b(k, rel[0])] if len(k) else None
+            for s in range(1, n + 1):  # a pair is named at the step that brings it together, not at the later ones
+                if np.allclose(np.array(rel[s]), np.array(rel[s - 1]), atol=1e-4):
+                    continue
+                new = real(full[a], full[b], rel[s], known)
+                if len(new):
+                    faults.append(
+                        f"after step {s}, {steps[s - 1]!r}: {name[b]} lies in {name[a]}, {place(new, at[a][s])}"
+                    )
+
+    def low(i, t):
+        m = stand(t) @ at[i][t]
+        return (full[i][0] @ np.array(m.to_3x3()).T + np.array(m.translation))[:, 1].min()
+
+    floor = min(low(i, 0) for i in ids)
+    deep = {name[i]: floor - low(i, n) for i in ids}
+    return faults + [f"at the end {k} lies {d:.1f} mm below the floor" for k, d in deep.items() if d > FLOOR]
+
+
+def run(path, samples=64):
     j, parent, parts, info = load(plain(path))
     name = {i: j["nodes"][i]["name"] for i in info}
     root = next(i for i in info if name[i] == "machine")
@@ -156,28 +212,28 @@ def run(path, samples=16):
                 ends = [(crossing(full[a], full[b], m), m) for m in (rel[0], rel[-1])]
                 known = [np.concatenate(x) for x in zip(*[(p, seen_from_b(p, m)) for p, m in ends])]
                 known = known if len(known[0]) else None
-                bad = []
+                bad, deep = [], False
                 for t, m in zip(times[1:-1], rel[1:-1]):
-                    new = fresh(crossing(full[a], full[b], m), m, known)
-                    if len(new) and all(
-                        len(fresh(crossing(full[a], full[b], n), n, known))
-                        for n in (Matrix.Translation(d) @ m for d in SHIFTS)
-                    ):
+                    new = real(full[a], full[b], m, known)
+                    if len(new):
                         bad.append((t, new))
+                        if min(parted(new, m, rel[0]), parted(new, m, rel[-1])) > PART:
+                            deep = deep or len(real(full[a], full[b], m, known, DEEP)) > 0
                 if bad:
                     p = np.concatenate(
                         [np.array([at[a][times.index(t)] @ Vector(q) for q in n.mean(1)]) for t, n in bad]
                     )
                     lo, hi = p.min(0).round(), p.max(0).round()
+                    graze = not deep and bad[-1][0] - bad[0][0] < BRIEF
                     faults.append(
-                        f"step {s + 1}, {steps[s]!r}: {name[b]} passes through {name[a]} at t {bad[0][0]:.2f}..{bad[-1][0]:.2f},"
+                        f"{'graze, ' if graze else ''}step {s + 1}, {steps[s]!r}: {name[b]} passes through {name[a]} at t {bad[0][0]:.2f}..{bad[-1][0]:.2f},"
                         f" x {lo[0]:.0f}..{hi[0]:.0f} y {lo[1]:.0f}..{hi[1]:.0f} z {lo[2]:.0f}..{hi[2]:.0f} mm (glTF axes)"
                     )
-    return faults
+    return faults + at_rest(full, name, info, world, lambda t: pose(j["nodes"][root], info[root], t), steps)
 
 
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1 :]
-    for fault in run(args[0], int(args[1]) if len(args) > 1 else 16):
-        print("MOTION", fault)
+    for fault in run(args[0], int(args[1]) if len(args) > 1 else 64):
+        print(*(("GRAZE", fault[7:]) if fault.startswith("graze, ") else ("MOTION", fault)))
     print("MOTION done")

@@ -5,11 +5,11 @@ import art
 from indy_inside_art import galvanised
 from machines import lisa_inside_art as li, next_inside_art as ni, o2_board_art as bb
 
-SIZE = (4096, 2304)
+SIZE = (4096, 2880)
 COLOURS = ni.COLOURS | {
     "pcb": (bb.OLIVE, 0), "cpugreen": (bb.TEAL, 0), "dimmgreen": ((20, 70, 48), 0), "plum": (bb.PLUM, 70), "finblack": ((26, 26, 30), 60), "lavender": (bb.LAVENDER, 20),
     "cream": (bb.CREAM, 0), "contact": ((112, 66, 44), 90), "film": ((206, 128, 36), 40), "spring": ((168, 150, 134), 210), "blackp": ((24, 25, 28), 0), "taupe": ((150, 142, 130), 60),
-    "steelblue": ((128, 146, 152), 60), "tan": ((176, 142, 88), 0), "hddblack": ((22, 22, 25), 60), "beige": ((214, 208, 194), 0), "foam": ((206, 196, 40), 0),
+    "steelblue": ((128, 146, 152), 60), "tan": ((176, 142, 88), 0), "hddblack": ((22, 22, 25), 60), "beige": ((214, 208, 194), 0), "psugrey": ((176, 182, 184), 50), "o2blue": ((40, 62, 86), 0), "planegreen": (bb.OLIVE, 0), "leafgreen": ((60, 150, 60), 0), "red": ((176, 40, 36), 0), "foam": ((206, 196, 40), 0),
 }  # fmt: skip
 INK = (24, 24, 26)
 
@@ -45,6 +45,56 @@ def riser_label():
     b = art.Image.new("RGB", (36 * k, 8 * k), (232, 232, 228))
     ni.bars(art.ImageDraw.Draw(b), 5 * k, 1 * k, 26 * k, 4.2 * k, 4)
     return a, b
+
+
+def psu_label():
+    """Sony's label on the power supply, 56 x 50 mm; the line of the serial number is on another sticker and left out."""
+    k = 9
+    im = art.Image.new("RGB", (56 * k, 50 * k), (222, 224, 224))
+    d, f = art.ImageDraw.Draw(im), li._font
+    d.text((3 * k, 2 * k), "SONY", font=f(round(5.4 * k)), fill=INK)
+    d.text((53 * k, 2.6 * k), "MADE IN JAPAN", font=f(round(1.9 * k), False), fill=INK, anchor="ra")
+    for i, s in enumerate(
+        (
+            "MODEL NO.  APS-90",
+            "PART NO.  8-68-1189-42",
+            "OUT PUT (TOTAL 170W)",
+            "+3.43VDC/31A    +5.1VDC/10A",
+            "+12VDC/3.2A    -12VDC/0.25A",
+            "+3.3V AUX/10mA",
+        )
+    ):
+        d.text((3 * k, (8.4 + i * 3) * k), s, font=f(round(2.5 * k), False), fill=INK)
+    d.text((3 * k, 27 * k), "SGI  P/N", font=f(round(3.4 * k), False), fill=INK)
+    ni.bars(d, 8 * k, 31.4 * k, 38 * k, 5.4 * k, 12)
+    d.text((27 * k, 39.4 * k), "* 0 6 0 - 0 0 3 2 - 0 0 1 *", font=f(round(2.3 * k), False), fill=INK, anchor="mm")
+    ni.marks(d, 4 * k, 42 * k, 5 * k, INK, ("ur", "sa", "tuv"))
+    d.text((44 * k, 42 * k), "CE", font=f(round(5 * k)), fill=INK)
+    return im
+
+
+def psu_caution():
+    """Yellow warning over the open part of the supply, 76 x 96 mm: the headings as read, the small print as grey lines."""
+    k = 8
+    im = art.Image.new("RGB", (76 * k, 96 * k), (24, 24, 26))
+    d, f = art.ImageDraw.Draw(im), li._font
+    d.rectangle((1.6 * k, 1.6 * k, 74.4 * k, 94.4 * k), fill=(226, 206, 96))
+    for i, s in enumerate(
+        ("HAZARDOUS   AREA", "ZONE   DANGEREUSE", "GEFAHRENZONE", "AREA   PELIGROSA", "AREA   PERICOLO")
+    ):
+        d.text((38 * k, (6 + i * 4.4) * k), s, font=f(round(3.3 * k)), fill=INK, anchor="mm")
+    y = 28.0
+    for i, s in enumerate(("CAUTION!", "ATTENTION!", "VORSICHT!", "ATENCION!", "PRECAUCION!")):
+        d.text((5 * k, y * k), s, font=f(round(2.6 * k)), fill=INK, anchor="lm")
+        for j in range(3):
+            e = 71 if j < 2 else 34 + 7 * i
+            d.line(
+                (5 * k, (y + 2.8 + j * 2.4) * k, e * k, (y + 2.8 + j * 2.4) * k),
+                fill=(110, 102, 58),
+                width=round(0.9 * k),
+            )
+        y += 12.6
+    return im
 
 
 def fragile():
@@ -158,7 +208,7 @@ def artwork(a):
     shine = art.Image.new("L", SIZE, 0)
     out = {}
     yellow, bar = riser_label()
-    pics = {"board": bb.board(), "cpu": bb.cpu_board(), "dimm": bb.dimm(), "dimm_teal": bb.dimm(True), "board_under": bb.under(), "riser": bb.riser(), "warning": module_label(), "riser_label": yellow,
+    pics = {"board": bb.board(), "cpu": bb.cpu_board(), "adapter": bb.adapter(), "adapter_under": bb.plain_under(bb.lay.ADAPTER, 44), "front_plane": bb.front_plane(), "psu_label": psu_label(), "psu_caution": psu_caution(), "dimm": bb.dimm(), "dimm_teal": bb.dimm(True), "board_under": bb.under(), "riser": bb.riser(), "warning": module_label(), "riser_label": yellow,
             "riser_code": bar, "fragile": fragile(), "disk": disk_label(), "disk_rating": disk_rating(), "code_cd": code(5), "code_psu": code(6, 40, 9), "tray_words": tray_words(), "perf": perforated()}  # fmt: skip
 
     def add(pic, metal=None):

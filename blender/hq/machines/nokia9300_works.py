@@ -148,6 +148,7 @@ def board(w):
         "gloss": "black",
         "grey": "grey",
         "metal": "steel",
+        "goldlid": "goldlid",
         "white": "whitecer",
         "tantal": "tantal",
     }
@@ -224,12 +225,12 @@ def connectors(w, k):
 
 
 def can(w):
-    """Folded lid of tinned steel with its rows of holes; hollow."""
+    """Folded lid of brass-coloured sheet with its rows of holes; hollow."""
     pts = lay.ccw([inl.shield_mm(*p) for p in inl.CAN])
     z0, z1 = inl.ZT + 0.03, inl.ZT + 1.02
     ob = geo.loft("can", [geo.xy(pts, z0), geo.xy(pts, z1 - 0.15), geo.xy(lay.inset(pts, 0.15), z1)], None)
     geo.cut(ob, [geo.prism("c", lay.inset(pts, 0.14), "z", z0 - 1, z1 - 0.12, None)])
-    return [w.dress(ob, "steel", "can", None, True)]
+    return [w.dress(ob, "canside", "can", None, True)]
 
 
 def rib(k, path, width, z0, z1, col):

@@ -351,8 +351,10 @@ def chassis(m, arts):
         d = 3.0
         out += [
             geo.box("rail", (d, B - S - 2, 17.4), (x, (S + B) / 2, 442), k, 0.4, 1),
-            geo.box("rail", (d, B - S - 2, 20), (x, (S + B) / 2, 30), k, 0.4, 1),
+            geo.box("rail", (d, B - S - 2, 20 if s < 0 else 6), (x, (S + B) / 2, 30), k, 0.4, 1),
         ]
+        if s > 0:  # only a low lip between two corner plates on the cable side
+            out += [geo.box("rail", (d, 20, 20), (x, y, 30), k, 0.4, 1) for y in (S + 11, B - 11)]
         post = geo.box("post", (d, 20, 392), (x, S + 11, 50), k, 0.4, 1)
         geo.cut(post, [geo.box("c", (9, 13, 16.5), (x, S + 7.5, z - 8.25), None, 0) for z in HOOKS])
         out.append(post)

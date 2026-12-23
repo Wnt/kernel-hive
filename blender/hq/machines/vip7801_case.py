@@ -66,7 +66,12 @@ def ease(table, x):
 
     (a, p), (b, q) = table[i], table[i + 1]
     h, t = b - a, (x - a) / (b - a)
-    return ((2 * t**3 - 3 * t * t + 1) * p + (t**3 - 2 * t * t + t) * h * slope(i) + (3 * t * t - 2 * t**3) * q + (t**3 - t * t) * h * slope(i + 1))
+    return (
+        (2 * t**3 - 3 * t * t + 1) * p
+        + (t**3 - 2 * t * t + t) * h * slope(i)
+        + (3 * t * t - 2 * t**3) * q
+        + (t**3 - t * t) * h * slope(i + 1)
+    )
 
 
 def _unit(a, b):
@@ -142,7 +147,9 @@ def frame_loop(d, e, rt, rb, n=6):
         return half(*on_front(s, d)) - e
 
     c = [(w(e), e), (w(top), top)]
-    right = arc_corner((0, e), c[0], c[1], rb, 5) + [(w(s), s) for s in (e + rb + (top - rt - e - rb) * i / n for i in range(1, n))]
+    right = arc_corner((0, e), c[0], c[1], rb, 5) + [
+        (w(s), s) for s in (e + rb + (top - rt - e - rb) * i / n for i in range(1, n))
+    ]
     right += arc_corner(c[0], c[1], (0, top), rt, 5)
     pts = right + [(-x, s) for x, s in reversed(right)]
     return [geo.Vector((x, *on_front(s, d))) for x, s in pts]
@@ -172,7 +179,10 @@ def skirt(m):
             y1 = seam(level(70.0))
             r = 1.2 if inner else 3.5
             x0, x1 = (half(y, level(y)) - (WALL if inner else e) for y in (y0 + r, y1))
-            side = [(x1, y1)] + [(x0 - r + r * math.cos(math.radians(a)), y0 + r - r * math.sin(math.radians(a))) for a in (0, 22, 45, 67, 90)]
+            side = [(x1, y1)] + [
+                (x0 - r + r * math.cos(math.radians(a)), y0 + r - r * math.sin(math.radians(a)))
+                for a in (0, 22, 45, 67, 90)
+            ]
             side += [(-x, y) for x, y in reversed(side)]
             side = [geo.Vector((x, y, level(y) if u else 0.0)) for x, y in side]
             out += side[::-1] if inner else side
@@ -228,7 +238,11 @@ def fascia(m):
     pts = [(v.x, (v.z - LIP + SA * SUNK) / CA) for v in frame_loop(SUNK, BORDER - 0.05, 0.5, 0.5, 2)]
     plate = geo.prism("fascia", pts, "y", SUNK, SUNK + 2.5, m["panel"])
     x0, x1, z0, z1, rr = MOUTH
-    geo.cut(plate, [geo.prism("s", geo.rrect(x1 - x0, z1 - z0, rr, 6, (x0 + x1) / 2, (z0 + z1) / 2), "y", -9, 20, None)], m["panel"])
+    geo.cut(
+        plate,
+        [geo.prism("s", geo.rrect(x1 - x0, z1 - z0, rr, 6, (x0 + x1) / 2, (z0 + z1) / 2), "y", -9, 20, None)],
+        m["panel"],
+    )
     top = top_s(SUNK) - BORDER - 0.3
     line = geo.box("divider", (1.5, 0.5, top - BORDER - 0.3), (LINE, SUNK, BORDER + 0.3), m["case"], 0)
     return [lean(plate), lean(line)]
@@ -256,7 +270,10 @@ def bezel(m):
         return [geo.Vector((mx + a, yy, mz + b)) for a, b in bowed(x1 - x0 - 2 * d, z1 - z0 - 2 * d, max(rr - d, 1), 0)]
 
     def lip(d, dy, bow=2.0):
-        return [geo.Vector((cx + a, geo.tube_y(a, b, 0, APEX, RADIUS) + dy, cz + b)) for a, b in bowed(w + 2 * d, h + 2 * d, r + d, bow)]
+        return [
+            geo.Vector((cx + a, geo.tube_y(a, b, 0, APEX, RADIUS) + dy, cz + b))
+            for a, b in bowed(w + 2 * d, h + 2 * d, r + d, bow)
+        ]
 
     loops = [mouth(-1.6, y + 1.4), mouth(-1.6, y - 0.5), mouth(-0.9, y - 1.0), mouth(0.1, y - 0.9), mouth(1.3, y),
              mouth(2.0, y + 1.6), lip(1.6, -4.5), lip(0.4, -2.0), lip(0, 0.4), lip(2.5, 1.2), lip(3.8, -3.0)]  # fmt: skip
@@ -285,7 +302,10 @@ def pan(m, arts):
     c = m["rear"]
     q = [(-223, 49), (223, 49), (208, 440), (-208, 440)]
     out = [geo.prism("floor", q, "z", 0.6, 2.4, c)]
-    low = [geo.xy(geo.rrect(414 - 2 * e, 377 - 2 * e, 6, 3, 0, 248.5), z) for e, z in ((0, 1.0), (1, -16), (2.2, -18.5), (4, -19.5))]
+    low = [
+        geo.xy(geo.rrect(414 - 2 * e, 377 - 2 * e, 6, 3, 0, 248.5), z)
+        for e, z in ((0, 1.0), (1, -16), (2.2, -18.5), (4, -19.5))
+    ]
     out.append(geo.loft("pan", low, c))
     for x in (-180, 180):
         for y in (85, 412):
@@ -297,7 +317,10 @@ def pan(m, arts):
 def fills(m):
     """Black stand-in for the insides, close behind the slots; and one behind the seam."""
     v = m["void"]
-    core = [arch(t, e, 12.0, 4, 4.0) for t, e in ((0.015, 14), (0.05, 9), (0.16, 9), (0.3, 9), (0.55, 9), (0.8, 9), (0.95, 9))]
+    core = [
+        arch(t, e, 12.0, 4, 4.0)
+        for t, e in ((0.015, 14), (0.05, 9), (0.16, 9), (0.3, 9), (0.55, 9), (0.8, 9), (0.95, 9))
+    ]
     out = [geo.loft("fill_core", core, v)]
     a, b = arch(-0.02, WALL + 0.3, 12.0), arch(0.03, WALL + 0.3, 12.0)
     c, d = arch(0.03, WALL + 1.5, 12.0), arch(-0.02, WALL + 1.5, 12.0)

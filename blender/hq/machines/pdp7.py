@@ -8,7 +8,8 @@ How it opens:
 2. panel_end_left, _right: the end panels move 160 mm sideways (ESTIMATE).
 3. panel_punch: the ribbed cover of the punch swings to the left; panel_lower and panel_kick come forward (ESTIMATE).
 4. panel_tty: the lid of the teleprinter lifts off.
-The bays are empty: the logic, core memory and power supplies are not modelled.
+In the closed model the bays are empty. The version that comes apart (pdp7_open.py) shows the left bay with its logic, core memory and
+power supplies.
 """
 
 import commodore as cbm
@@ -19,7 +20,9 @@ from machines import pdp7_art as print_art
 from machines import pdp7_cabinet as cabinet
 from machines import pdp7_far as distant
 from machines import pdp7_front as front
+from machines import pdp7_inside_art as inside_print
 from machines import pdp7_layout as lay
+from machines import pdp7_open as opened
 from machines import pdp7_teletype as teletype
 
 try:
@@ -30,6 +33,14 @@ except ImportError:
 
 def art(a):
     return print_art.artwork(a)
+
+
+def open_art(a):
+    return {"inside": inside_print.draw(a)}
+
+
+def open_kit(a, arts):
+    return opened.open_kit(a, arts, build)
 
 
 def materials(a):

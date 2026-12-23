@@ -166,7 +166,7 @@ def parts(obs, pose):
     return [
         P("base", "Base", obs["base"], ao=(1024, 1024), note="The slots in the floor and in the side wall let air in under the electronics."),
         P("screws_case", "Case screws", obs["screws_case"], [along(1, (0, 0, -44), (0.4, 1))], note="Six self-tapping screws hold the two halves together."),
-        P("panel_top", "Upper case", obs["panel_top"], [*turn, go(3, (-402, 0, 0), (0.55, 0.85)), go(3, (0, 318, 0), (0.72, 1))], ao=(2048, 1024), note="The service manual has you turn it over towards you, because the keyboard hangs in it on a short lead."),
+        P("panel_top", "Upper case", obs["panel_top"], [*turn, go(3, (-402, 0, 0), (0.55, 0.85)), go(3, (0, 318, 0), (0.82, 1))], ao=(2048, 1024), note="The service manual has you turn it over towards you, because the keyboard hangs in it on a short lead."),
         P("keyboard", "Keyboard", obs["keyboard"], keyboard, ao=(2048, 1024), planar=("key",), note="The keys sit on one red-brown circuit board; a thin film with 22 conductors joins it to the main board."),
         P("screws_keyboard", "Keyboard screws", obs["screws_keyboard"], [along(3, (0, 0, -22), (0, 0.3))], "keyboard"),
         P("drive", "3.5 inch disk drive", obs["drive"], [along(4, (0, 0, 84), (0.24, 0.55)), go(4, (4, 250, 30), (0.5, 1))], ao=(1024, 512), note="360 KB on one side of a disk. It stands on two brackets above the main board."),
