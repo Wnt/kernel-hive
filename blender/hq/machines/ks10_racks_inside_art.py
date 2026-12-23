@@ -6,13 +6,14 @@ import random
 
 import art
 import inside_art as ia
+from machines import ks10_racks_board_art
 
-K = 4  # pixels a millimetre
+K = 3  # pixels a millimetre, for the backplanes
 WHITE, RED = (236, 234, 226), (172, 38, 44)
 EXTRA = {
     "cage": (42, 43, 48), "cagelit": (62, 63, 70), "magenta": (148, 34, 82), "magdark": (104, 22, 56), "alu": (176, 176, 170), "alodine": (182, 164, 112),
     "guide": (128, 130, 126), "clip": (206, 208, 204), "board": (74, 84, 58), "boardgreen": (38, 84, 52), "boardgrey": (92, 88, 70), "finger": (190, 156, 78),
-    "ribbonblue": (132, 162, 190), "foamdark": (104, 92, 78), "cyan": (30, 128, 178), "dgreen": (20, 104, 74), "cred": (158, 34, 34), "blower": (150, 156, 144),
+    "ribbonblue": (132, 162, 190), "foamdark": (104, 92, 78), "cyan": (30, 128, 178), "dgreen": (20, 104, 74), "cred": (158, 34, 34), "cbrown": (74, 58, 46), "delay": (44, 48, 58), "can": (52, 74, 122), "canend": (180, 186, 196), "header": (70, 72, 78), "blower": (150, 156, 144),
     "goldrail": (178, 158, 96), "galv": (150, 158, 158), "cord": (28, 28, 30), "grey": (138, 140, 138), "nylon": (206, 204, 190), "plugblue": (22, 92, 176),
     "wwhite": (214, 212, 202), "wpink": (196, 60, 92), "ground": (70, 148, 70), "plasticgrey": (108, 112, 110), "olive": (92, 86, 48), "dkhole": (8, 8, 9),
 }  # fmt: skip
@@ -281,14 +282,42 @@ def fan_card(k=5):
     return im
 
 
+def supply_top(k=3):
+    """Lid of the option drawer's supply section from above, 432 x 153 mm, front at the bottom (DEC drawing E-UA-BA11-K): a closed
+    left half with the warning label, an opening, and at the right two regulators with their fins. Colours by the H7130: ESTIMATE."""
+    im, d = canvas(432, 153, (52, 54, 59), k)
+
+    def box(x0, x1, y0, y1, fill, line=None, width=2):
+        d.rectangle((x0 * k, (153 - y1) * k, x1 * k, (153 - y0) * k), fill=fill, outline=line, width=width)
+
+    box(0, 190, 0, 150, (58, 60, 66), (28, 29, 32))
+    box(0, 190, 44, 47, (34, 35, 39))
+    box(52, 132, 63, 120, (206, 188, 92), (30, 30, 32), 3)
+    for i, s in enumerate(("DANGER", "HIGH", "VOLTAGE")):
+        t = art.text(s, "Helvetica:bold", 10 * k * 1.38, (30, 30, 32), 1)
+        im.paste(t, (round(92 * k - t.width / 2), round((153 - 114 + 17 * i) * k)), t)
+    box(190, 242, 6, 150, (20, 20, 22))
+    box(242, 284, 18, 150, (76, 79, 84), (28, 29, 32))
+    d.pieslice((249 * k, 40 * k, 277 * k, 96 * k), 0, 360, fill=(16, 16, 18))
+    for x0, n in ((288, "REG 2 (H744)"), (360, "REG 1 (H745)")):
+        box(x0, x0 + 66, 16, 150, (150, 153, 154), (40, 42, 44))
+        for i in range(10):
+            box(x0 + 3 + 6.4 * i, x0 + 5.6 + 6.4 * i, 18, 148, (52, 54, 57))
+        box(x0 + 27, x0 + 37, 48, 116, (150, 153, 154))
+        t = art.text(n, "Helvetica:bold", 6 * k * 1.38, (40, 42, 44), 1).rotate(90, expand=True)
+        im.paste(t, (round((x0 + 32) * k - t.width / 2), round((153 - 82) * k - t.height / 2)), t)
+    return im
+
+
 def artwork(a):
     names = sorted({"M8629", "M8618", "M8623", "M8622", "M8620", "M8621", "M8619", "M8616", "M7295", "M7294"})
     grips = ("M9300", "M9014", "M7297", "M7296", "M5904", "M7819", "M7295", "M7294", "M688", "M9202")
     pics = [("ribbon", ribbon()), ("wrap_cpu", wrap(20, 1, True)), ("wrap_rh", wrap(9, 2, False)), ("below", below()), ("slot", contacts()),
             ("m9300", m9300()), ("h317", h317()), ("psu_side", h7130_side()), ("psu_end", h7130_end()), ("inlet", inlet()), ("mesh", mesh(100, 20)),
-            ("pins25", pins25()), ("torin", fan_card())]  # fmt: skip
-    pics += [("t_" + n, strip(n, 12, 4.6, 12, (196, 190, 170), (150, 40, 36), 2.6)) for n in names]
+            ("pins25", pins25()), ("torin", fan_card()), ("ba_top", supply_top())]  # fmt: skip
+    plates = [("t_" + n, strip(n, 12, 4.6, 12, (196, 190, 170), (150, 40, 36), 2.6)) for n in names]
+    pics += plates
     pics += [("g_" + n, strip(n, 12, 10, 14, (150, 40, 88), WHITE, 3.2)) for n in grips]
     pics += [("batt", strip("H775 BATT BACKUP CONN ONLY", 40, 7, 10, (30, 30, 33), WHITE, 2.8))]
     uv, rects = ia.pack(pics, f"{a}/ks10_inside.png", (4096, 4096), EXTRA)
-    return {"in_uv": uv, "in": rects}
+    return {"in_uv": uv, "in": rects} | ks10_racks_board_art.artwork(a, EXTRA, plates)
