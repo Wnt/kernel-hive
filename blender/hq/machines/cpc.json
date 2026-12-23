@@ -1,4 +1,7 @@
-{"name": "Amstrad CPC 6128", "screen": "spa/public/posters/amstradcpc/desktop.webp", "views": {
+{"name": "Amstrad CPC 6128",
+"open": [
+ {"unit": "cpc", "name": "Computer", "views": {"0": [[-0.3, 0.55, 1.15], [0.0, 0.03, 0.2]], "2": [[-0.25, 0.68, 1.15], [-0.24, 0.03, 0.22]], "11": [[0.08, 0.86, 1.38], [0.13, 0.17, 0.12]]}}
+], "screen": "spa/public/posters/amstradcpc/desktop.webp", "views": {
 "yleis": [[-0.56, 0.68, 1.25], [0.0, 0.11, 0.0], 30, 1500, 1050],
 "edesta": [[0.0, 0.18, 3.2], [0.0, 0.17, 0.0], 9.5, 1300, 1000],
 "kylki": [[3.2, 0.17, 0.02], [0.0, 0.17, 0.02], 13, 1500, 850],

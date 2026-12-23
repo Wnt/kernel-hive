@@ -1,10 +1,10 @@
 """DECSYSTEM-2020: the KS10 cabinet, a plain table beside it and the console cable. `ks10_racks` builds it;
 this file is a part, not a machine of its own. Frame: floor z = 0, front -Y, x = 0 in the cabinet's middle,
-millimetres. Sizes: ks10_racks.sources.md. The table is ours, not DEC's: a hall's terminal stands on it at SPOT.
+millimetres. Sizes: ks10_racks.sources.md. The table is ours, not DEC's: a user's VT52 stands on it.
 
 How the cabinet comes apart (KS10-Based DECSYSTEM-2020 Installation Manual EK-0KS10-IN-001, 4.6):
 0. take off the ground wire of each door.
-1. panel_frontdoor: quarter turn with a hexagon key at the right, swings 110 degrees on its left edge;
+1. panel_frontdoor: quarter turn with a hexagon key at the right, swings 110 degrees on its
    two sprung pins, then it lifts off.
 2. panel_backdoor: the same from behind, 110 degrees; its hinge is on the same side of the room.
 3. panel_left, panel_right: end panels, straight out sideways 180 mm.
@@ -22,9 +22,8 @@ except ImportError:
     bmesh = bpy = None
 
 CAB = (0, 700, 0)  # the cabinet's own origin (middle of its door's face, on the floor)
-TABLE = (595.0, 1495.0, 650.0, 1410.0, 730.0)  # x from, to, y front, rear, height: clear of the opened end panel
-SPOT = ((TABLE[0] + TABLE[1]) / 2, 1105.0, TABLE[4])  # where the VT100's own origin stands on it
-COMM = (186, 259.5, 128.5)  # face of the VT100's COMM. connector from that origin
+TABLE = (595.0, 1495.0, 650.0, 1550.0, 730.0)  # x from, to, y front, rear, height: clear of the opened end panel
+JOINT = (2262.0, 1380.0, 7.2)  # face of the plug on the LA36's own cord (la36_mech.cords), the LA36 standing at (2000, 955)
 
 
 def put(p):
@@ -83,7 +82,7 @@ def table(top, leg, fine=True):
 
 
 def cabinet(a, arts):
-    """The cabinet, the table and the console cable, whose far end sits in the COMM. socket of a VT100 at SPOT."""
+    """The cabinet, the table and the console cable, whose far end takes the plug of the LA36's cord."""
     m = ks10_case.materials(a, arts)
     front, back = ks10_case.front_door(m), ks10_case.back_door(m, arts)
     left, right = [ks10_case.end_panel(m, -1)], [ks10_case.end_panel(m, 1)]
@@ -95,7 +94,7 @@ def cabinet(a, arts):
             geo.box("fill_lid", (640, 650, 2), (0, 400, 1503), k, 0), geo.box("fill_duct", (400, 30, 136), (20, 46, 632), k, 0), geo.box("fill_top", (640, 200, 142), (0, 400, 1318), k, 0),
             geo.box("fill_shaft", (150, 618, 1), (246, 381, 91), k, 0)]  # the cable space has no floor: lit ground showed through the rear slots  # fmt: skip
     desk = table(m["table"], m["char"])
-    line = ks10_rear.cable(m, COMM, CAB, SPOT, TABLE[3])
+    line = ks10_rear.cable(m, CAB, JOINT, TABLE[3])
     for g in (front, back, left, right, cab):
         place(g, CAB)
     for g in (front, back, left, right, cab, line, desk):
@@ -121,13 +120,13 @@ def cabinet(a, arts):
 
     of = {"of": "cabinet"}
     panels = {
-        "panel_frontdoor": {**of, "parts": front, "pivot": put((ks10_case.DOOR[0], 14, 700)), "axis": (0, 0, 1), "deg": -110, "order": 1},
+        "panel_frontdoor": {**of, "parts": front, "pivot": put((*ks10_case.PIN, 700)), "axis": (0, 0, 1), "deg": -110, "order": 1},
         "panel_backdoor": {**of, "parts": back, "pivot": put((-ks10_case.KNUCKLE[0], ks10_case.D - ks10_case.KNUCKLE[1], 790)), "axis": (0, 0, 1), "deg": 110, "order": 2},
         "panel_left": {**of, "parts": left, "pivot": put((-340, 381, 790)), "move": (-180, 0, 0), "order": 3},
         "panel_right": {**of, "parts": right, "pivot": put((340, 381, 790)), "move": (180, 0, 0), "order": 3},
     }
     return {
         "groups": {"cabinet": cab, "table": desk, "cables": line}, "panels": panels, "far": far, "ground": paint(m["cream"]),
-        "bays": {"cabinet_low": (put((-278, 70, 320)), put((160, 660, 1225))), "cabinet_top": (put((-320, 100, 1340)), put((320, 660, 1460)))},
+        "bays": {"cabinet_low": (put((-278, 70, 320)), put((160, 660, 1180))), "cabinet_top": (put((-320, 100, 1340)), put((320, 660, 1460)))},
         "ao_size": {"cabinet": (2048, 2048), "cables": (1024, 1024), "table": (512, 512)}, "far_size": 2048,
     }  # fmt: skip

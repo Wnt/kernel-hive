@@ -65,3 +65,34 @@ MEASURED = published figure; SCALED = from a photo against a known size; ESTIMAT
 | Video lead, computer end | round moulded DIN plug with a long ribbed taper | V cables/din-rca-johto (a replacement lead, not Commodore's own) | SCALED against the 13.2 mm sleeve |
 | Video lead, monitor end | composite: yellow phono plug in VIDEO, white in AUDIO, both on the front; SIGNAL SELECT at FRONT, rear jacks empty | 1702 manual (`open-sources-2026-12-22/c64/`, drawings of the front and rear connections) ; plugs with bodies in the colour of the jack: V cables/din-rca-johto | MEASURED wiring; plugs SCALED from a replacement lead |
 | 9 V plug and lead | flat black plug with round ends 18.6 x 9.4 mm, ribbed relief, thin black lead to behind the desk; transformer not shown | V cables/9v-pistoke-ja-muuntaja, case/virtajohto-kytkettyna | SCALED against the pin spacing; from a 117 V unit, the 220 V one is unseen; length of the body ESTIMATE |
+
+## Inside
+
+Main board ASSY NO. 324003, FAB NO. 324002-02 REV D (1981), PAL: the early board. The closed model has the two-pin 9 V AC inlet and a
+West German plate, and the dismantled West German unit L is just that machine; the later "CR" board with the round DIN power socket does not fit it.
+
+L = the-liberator.net, "Commodore VIC-20 Rev D", photos 001-021 of a West German unit (© Avon Fox), looked at only.
+M = Commons "VIC-20 Motherboard" (CC0), a 6560 board from straight above. P = Commons "4860 - VIC-20 Mainboard.JPG" (Sven Petersen, public domain), a PAL board in its case.
+None of the photos is in the repo or in a texture.
+
+| Item | Modelled | Source | Kind |
+|---|---|---|---|
+| Board outline, holes, cut-outs | 390 x 179 mm, right edge trimmed 2 mm to stay clear of the closed side panel; 3 cut-outs, 7 screws | M for the frame, 5.935 px/mm from the 73.8 mm between user and cassette port; L/008 squared up to it over 8 holes (1.7 px) | SCALED |
+| Chips | 32: 2 x 6522, 6561, 6502, 3 ROMs, 11 x 2114, 14 support chips, with their places | M and L/008; types read from L, M and P | SCALED; UC2, UC4, UC5 and UC6 have no print, as no photo shows it sharply |
+| Sockets | under the seven large chips | L/005, L/008 | SCALED |
+| Small parts | ceramic discs, resistors, beads, coils, trimmers, transistor D880, crystal can | L/008; places under other parts from P | SCALED; heights and colour codes of the resistors ESTIMATE |
+| Traces | main bundles, parted copper pour, wide supply traces; not every trace | M, L/008 (top), L/009 (solder side) | drawn after the photos, simplified |
+| Board lettering | VC 20, ASSY NO. 324003, © 1981, KU-141T 94HB; solder side FAB NO. 324002-02 REV. D | L/017, L/019 | read; serial sticker left out |
+| Power supply | 4700 µF 16 V capacitor, fuse, toroid choke, bridge rectifier on long legs, 5 V regulator in a TO-3 can | L/005, L/007, L/008, L/018 | SCALED; the print LM323K follows "323" seen through the slots in M, L |
+| Rear heat sink | one sheet: slotted roof, half-round roll, low plate under the regulator | L/005, L/010, M | SCALED; heights 20 and 3 mm ESTIMATE, from the camera of L/005 solved over the screw holes (3 mm); height of its last bend ESTIMATE |
+| Front heat sink | L-shaped sheet, 8 slots, window for CN2, bolted to the rectifier | L/005, L/010, M | SCALED; heights 13.6 and 8.6 mm ESTIMATE, same way |
+| Cartridge guide | roof with two side walls, two bent lugs on fibre insulators, felt pad | L/010, L/007, M | SCALED; how it sits under the rear sheet read through the slots, height ESTIMATE |
+| Expansion port | blue-green 44-contact edge socket, pins bent into two rows | L/008, L/018 | SCALED: 4 mm further left than the stand-in of the closed model |
+| Foil-faced card | under the board, up its front edge and back over the chips; L-shaped flap | L/004 closed, P opened over the front wall | SCALED flap; sheet under the board ESTIMATE |
+| Video and serial sockets | flat black body, ivory carrier with sprung contacts | L/005, L/008 | SCALED; heights ESTIMATE |
+| Side panel | black sheet with two feet under the board | L/008, L/009, L/018; video-frames/vic20/ports | SCALED |
+| Keyboard | black frame, two rear bars and one front bar, brown contact board, tab with 20 wires, SHIFT LOCK switch with a yellow pair | L/011, L/013-016 | SCALED; plungers ESTIMATE |
+| Leads | 20 coloured wires, lamp lead red and black, 9 V lead orange and white from CN1 to CN2 | L/005, L/011, P | SCALED ends; order of the colours simplified |
+| Lid inside | 8 keyboard posts, 3 screw posts, 3 rear tabs with ribs, 4 rows of vent grooves | L/011, L/012 | SCALED |
+| Base inside | 7 posts for the board, 3 screw bosses | L/006 | SCALED; heights ESTIMATE |
+| Without the shield can | the tin border on the board is bare | L/008, M, P | some other units have a perforated can over the 6561 (video-frames/vic20/internals) |

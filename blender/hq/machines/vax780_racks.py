@@ -17,7 +17,7 @@ import math
 import geo
 import pipeline as pl
 from commodore import swatch
-from machines import paint, place, vax780_art
+from machines import paint, place, vax780_art, vax780_inside
 from machines import vax780_case as vc
 from machines import vax780_rear as vr
 from machines.vax780_case import slab
@@ -40,6 +40,14 @@ GREY = [(310, 58, 200), (310, 44, 165), (310, 38, 138), (311, 30, 96), (318, 24,
 
 def art(a):
     return vax780_art.artwork(a)
+
+
+def open_art(a):
+    return vax780_inside.open_art(a)
+
+
+def open_kit(a, arts):
+    return vax780_inside.open_kit(a, arts)
 
 
 def table(m):
@@ -72,8 +80,9 @@ def expander(m, arts):
     for rear in (False, True):
         body.append(slab("fill_joint", *vc.joint(3, EDGE - 0.4, rear=rear, z1=1500 if rear else 1425), m["void"]))
     # power controller at the foot: a plate with a recess for the conduit box and the breakers; its cord leaves under the door
-    plate = slab("frontplate", e + 60, w - 58, 50, 52, 116, 296, m["zinc"])
+    plate = slab("frontplate", e + 60, w - 58, 50, 52, 137, 300, m["zinc"])
     geo.cut(plate, [slab("c", 204, 460, 40, 60, 164, 290, None)])
+    body.append(slab("rail", e + 54, w - 56, 46, 50, 299, 317, m["zinc"]))  # the bar over it
     body += [plate, slab("recess", 200, 464, 84, 86, 160, 294, m["zinc"]), slab("wirebox", 284, 350, 46, 84, 188, 262, m["steel"], 1.5, 1)]
     body.append(slab("breakers", 392, 446, 78, 84, 190, 280, m["white"], 1, 1))
     for x in (404, 419, 434):
@@ -120,6 +129,7 @@ def processor(m, arts):
             body.append(slab("fill_post", x - (34 if x < mid else 16), x + (16 if x < mid else 34), 44.4, 45.6, z0, z1, m["void"]))
     for z0, z1 in ((1398, 1416), (112, 130)):  # catches the doors close against
         body.append(slab("catch", 520, 660, 34, 48, z0, z1, m["zinc"], 1, 1))
+    geo.cut(next(o for o in body if o.name.startswith("strip")), vc.rocker_holes())
     front = vc.controls(m, arts)
     body += front
     a = 43.0  # left end of the 869 panel, from behind
@@ -159,9 +169,9 @@ def far_solids(m):
         else:
             b(at, x0, x1, vc.DOOR_Y, 753, 234, 1426)
             b(at, x0, x1, vc.DOOR_Y, 716.5, 109, 234)
-        b(at, x0, x1, 18.5, 753, 1426, 1500)  # behind the strip: its prints take their ground from what they hit first
-        b(at, x0 + g0, x1 - g1, 8, 756, 1479, 1521.5)
-        b(at, x0, x1, 7.2, 18.5, 1426, 1433)
+        b(at, x0, x1, vc.STRIP_Y + 1.5, 753, 1425, 1500)  # behind the strip: its prints take their ground from what they hit first
+        b(at, x0 + g0, x1 - g1, vc.COVER_Y, 756, vc.COVER0, vc.COVER1)
+        b(at, x0, x1, 10, vc.STRIP_Y + 1.5, 1425, 1433)
         b(at, 16, wide - 6 if at is EXP else 1165, vc.BASE_Y, vc.BASE_Y + 3, 59, 109)
         for x in (x0 + 26, x1 - 30):
             b(at, x - 24, x + 28, vc.BASE_Y + 3, 730, 63, 94)
@@ -221,7 +231,7 @@ def far_signs(ob, mat, uv):
     lo, hi = vc.DOOR0, 1426
     for at, x0, x1 in ((EXP, e, EDGE), (CPU, e, EDGE), (CPU, w - EDGE, w - e), (CPU, 589, 592)):
         quad(at, x0, x1, lo, hi, y, k)
-    quad(CPU, *va.MAST, vc.STRIP0, vc.STRIP1, 17.0, uv["mast"])
+    quad(CPU, *va.MAST, vc.STRIP0, vc.STRIP1, vc.STRIP_Y, uv["mast"])
     b = vc.DEPTH - vr.FACE + 1.0
     for at, x0, x1, z0 in ((EXP, e, EDGE, 112), (CPU, e, EDGE, 234), (CPU, w - EDGE, w - e, 234), (CPU, 589, 592, vr.DOOR0)):
         quad(at, x0, x1, z0, 1500, b, k, True)

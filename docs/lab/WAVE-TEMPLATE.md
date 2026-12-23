@@ -30,7 +30,7 @@ others (`WAVE-COORDINATION.md`, the landing lock via `wave.sh land`).
 | ICQ UIN | `<slot>00` |
 | sibling (`--like`) | |
 | render orders (signal/stationsManifest/binding/golden/actionMap/bringUp) | as scaffolded — copy verbatim, do not hand-edit |
-| device set | body/monitor/keyboard/mouse tuple, storage bus, NIC(s) — must be DISTINCT from the sibling's tuple |
+| device set | storage bus, NIC(s), pointer, display adapter |
 | media | upstream URL, pinned version, measured byte size + sha256 (`stat -c "%n %s"`, `sha256sum`) |
 
 ## Proven in the spine (coordinator, alone)

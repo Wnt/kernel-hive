@@ -106,15 +106,15 @@ def upper_shell(name, mat, inset=0.0):
     return geo.loft(name, loops, mat)
 
 
-# openings on the left: aerial socket and the arch with the three jacks (y, z)
-TV, JACKS = (157.7, 18.7), {"EAR": 111.5, "MIC": 97.7, "9V DC": 83.3}
+# openings on the left: aerial socket (where British machines have it; American ones have it at the rear) and the arch with the three jacks (y, z)
+TV, JACKS = (131.2, 18.7), {"EAR": 111.5, "MIC": 97.7, "9V DC": 83.3}
 JACK_Z, JACK_R = 15.5, 5.3
 PANEL_X = -80.4
 SLOT = (11.0, 73.5, 13.8)
 
 
 def openings():
-    tv = geo.prism("t", geo.rrect(13.5, 14.3, 2.4, 4, 157.75, 19.35), "x", -90, -76.5, None)
+    tv = geo.prism("t", geo.rrect(13.5, 14.3, 2.4, 4, TV[0], 19.35), "x", -90, -76.5, None)
     arch = geo.prism("t", geo.rrect(42.5, 19.0, (0.3, 6.0, 6.0, 0.3), 5, 96.75, 12.5), "x", -90, PANEL_X, None)
     return [tv, arch]
 
@@ -221,7 +221,7 @@ def lower(m):
     lip = [ring(lambda y, i=i: HW - i, i, 172.4 - i, 1.2, lambda y, h=h: seam(y) + h) for i, h in ((2.75, -2.2), (2.75, 1.8), (3.7, 1.8), (3.7, -2.2))]
     lip = geo.loft("lip", lip, m["case"], closed=True)
     geo.cut(lip, [geo.box("t", (2 * TONGUE + 0.3, 20, 60), (0, 176, -5), None, 0)], m["case"])
-    geo.cut(lip, [geo.box("t", (20, 48, 40), (-80, 96.75, -5), None, 0), geo.box("t", (20, 16, 40), (-80, 157.75, -5), None, 0)], m["case"])
+    geo.cut(lip, [geo.box("t", (20, 48, 40), (-80, 96.75, -5), None, 0), geo.box("t", (20, 16, 40), (-80, TV[0], -5), None, 0)], m["case"])
     p.append(lip)
     p.append(geo.box("fill_dark", (146, 154, 0.3), (0, 92, 3.4), m["void"], 0))
     p.append(geo.box("fill_seam", (158, 0.4, 5), (0, 170.4, 16.6), m["void"], 0))
@@ -290,7 +290,7 @@ def marks(m, arts):
 def side_print(m, arts):
     """TV, EAR, MIC and 9V DC on the slanting wall of the tray."""
     p = []
-    for s, y in (("TV", 158.0), ("EAR", 112.6), ("MIC", 98.8), ("9V DC", 84.4)):
+    for s, y in (("TV", TV[0] + 0.3), ("EAR", 112.6), ("MIC", 98.8), ("9V DC", 84.4)):
         h, asp = arts["h"]["side " + s], arts["side " + s][1]
         z = 4.4
         a, b = tray(y, 0), tray(y, 1)

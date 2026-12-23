@@ -107,3 +107,6 @@ def build(a, arts):
         },
         "bays": {"system": ((x - 105, y + 12, z + 4.4), (x + 105, y + 126, z + 18))},
     }
+
+
+from machines.spectrum_open import open_art, open_kit  # noqa: E402, F401

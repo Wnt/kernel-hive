@@ -66,3 +66,26 @@ D-sub screw spacings; scale of the monitor: the catalogue width.
 The joystick bay's wall slopes and depth are ESTIMATE from B 15 and A 19-20.
 
 Cables: lengths and their course on the desk are ESTIMATE. Mains cords run off the desk's rear edge.
+
+## Inside (atarist_layout.py, atarist_inart.py, atarist_board.py, atarist_units.py, atarist_open.py)
+
+S = `ebay-2026-12-22/atarist-osat/168792994499` (main board C070523-001 REV.D, "1887", with both shields: the board of a 1040STF without a television
+socket, as the modelled machine), W = "Inside the Atari 1040ST", B. Edwards, PC World (pcworld.com/article/511497, pictures via web.archive.org),
+F = info-coach.fr/atari/hardware/disassembly.php (STF), T = `.../atarist-osat/267336149303` (C103253 REV.3, an STFM: used only for the arms-on look of the
+Shifter's box, never for places).
+
+| Item | Modelled | Source | Kind |
+|---|---|---|---|
+| Main board | outline, 57 two-row chips, 2 square sockets, headers, small parts, silk screen, leads | S 02 squared, S 03-06; scale 4.16 x 4.24 px/mm fitted to 22 rows of 2.54 mm pins; the case's sockets, cartridge slot and mouse bay then fall in place within 3 mm | SCALED |
+| Tracks | bundles as they run on the photo, single tracks filled in | S 02 | bundles SCALED by eye, the rest ESTIMATE |
+| Chip prints | as read on S; three small chips whose print is not legible are blank | S 02-06 | SCALED |
+| GLUE, MMU, Shifter | absent in S; numbers C025915-38, C025912-38, C025914-38 | retrotechcollection.com, Atari 520ST; fitted chips W | numbers from text; which square socket holds which is INFERRED: the memory's address resistors run from U15 |
+| Shifter's box | tin frame, lid with two spring slots | S 02, W | SCALED, height ESTIMATE |
+| Upper and lower shield | outline, openings, step, slots, lugs | S 01 squared, S 02, T 02 | SCALED, heights ESTIMATE; insulating sheet under the board left out |
+| Power supply | Mitsumi board, 127 x 85 mm, parts in place | F (power supply from above), W | SCALED by eye; underside ESTIMATE |
+| Shield of the power supply | 9 x 8 holes, four cut corners, two tabs | S 01, W | SCALED, height ESTIMATE |
+| Disk drive | black top with four pads, grey front | W; front from the closed model | SCALED; underside ESTIMATE, plain |
+| Connector cover | C070543 with oval hole | S 01 | SCALED |
+| Keyboard | light frame C070597-011, green board, HD6301V1, diodes, resistors, bracket with both sockets, lead with 8-way plug | W | SCALED by eye; tracks and the left half of its back ESTIMATE |
+| Posts and screws | seven case screws, three drive screws | closed model's holes, F | places SCALED, heights ESTIMATE |
+| Order of work | nine steps | F, W | |

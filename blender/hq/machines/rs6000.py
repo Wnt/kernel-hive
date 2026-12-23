@@ -105,3 +105,15 @@ def build(a, arts):
         },
         "bays": {"system": ((-218, uy + 60, 8), (218, uy + 408, 110))},
     }  # fmt: skip
+
+
+def open_art(a):
+    from machines import rs6000_inside_art
+
+    return print_art.artwork(a) | rs6000_inside_art.artwork(a)
+
+
+def open_kit(a, arts):
+    from machines import rs6000_inside
+
+    return rs6000_inside.open_kit(materials(a), a, arts, UNIT)
