@@ -3,6 +3,7 @@
 //   node hall-screens-probe.mjs <origin/base/> <out-dir> [station,station…]
 // PAN=<station> also uses that one for real, enlarges it and moves the mouse to the edges: the
 // screen has to follow until its own edge is in sight, and the machine's pointer with it.
+// PHONE=1 takes the pictures as a phone held upright shows them.
 // The page has to be built with VITE_HALL_BASE=/hall/, which gives the window its
 // __museumHall handle, and staged or run by vite, where ?role= is allowed.
 // Needs playwright in NODE_PATH or the current directory, and Chrome.
@@ -12,10 +13,11 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(`${process.env.NODE_PATH ?? process.cwd()}/`)('playwright');
 const [,, base, out, asked] = process.argv;
 mkdirSync(out, { recursive: true });
-const VIEW = { width: 1150, height: 780 };
+const PHONE = Boolean(process.env.PHONE);
+const VIEW = PHONE ? { width: 390, height: 844 } : { width: 1150, height: 780 };
 const browser = await chromium.launch({ channel: 'chrome', headless: !process.env.HEADED });
 const faults = [];
-const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: VIEW });
+const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: VIEW, ...(PHONE && { deviceScaleFactor: 2, hasTouch: true, isMobile: true }) });
 
 async function open(at) {
   const page = await context.newPage();
@@ -30,7 +32,7 @@ const near = (page, station) => page.waitForFunction((id) => {
   const hall = window.__museumHall;
   const found = hall.exact.all.filter(({ machine }) => machine.id === id);
   return found.some((one) => one.near !== null && typeof one.near === 'object');
-}, station, { timeout: 60000 });
+}, station, { timeout: 150000 });
 const boxOf = (page) => page.evaluate(() => window.__museumHall.screenBox());
 
 const page = await open('');
@@ -77,7 +79,7 @@ if (PAN) {
   const middle = [(whole.left + whole.right) / 2, (whole.top + whole.bottom) / 2];
   await used.mouse.move(...middle);
   await used.keyboard.down('Control');
-  for (let i = 0; i < 12; i += 1) await used.mouse.wheel(0, -10);
+  for (let i = 0; i < 20; i += 1) await used.mouse.wheel(0, -10);
   await used.keyboard.up('Control');
   await used.waitForTimeout(300);
   const large = await boxOf(used);

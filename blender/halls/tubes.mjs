@@ -32,16 +32,17 @@ const OUT = join(ROOT, 'spa/src/museum/tubes.json');
 const STEP = 1; // mm between two points of the glass that are looked at
 const SIZE = 1400; // pixels of the depth picture
 const ASPECTS = [1.5, 0.6]; // of the window
-const NEAR_GLASS = 0.0015; // what is closer to the glass than this does not cover it
+const BEFORE = 0.3; // mm: the page draws the glass so far before the model's own (tube.ts)
+const NEAR_GLASS = 0.0001; // metres: what is closer to it than this does not cover it
 const GAP = 0.015; // left dark between picture and bezel, of the picture's size
-const ROUND = 0.05; // of the picture's height: so much of its corners the bezel's own may take
+const ROUND = 0.03; // of the picture's height: so much of its corners the bezel's own may take
 /** A picture is drawn out of its proportions by this much at most; one of another shape keeps its own. */
 const STRETCH = 1.16;
 /** Terminals for text alone, whose own picture was as wide as the glass. */
 const WIDE = ['vt100'];
 /** A picture that is this much larger than the glass in sight was made so, or by a hair: it stays. */
 const SAME = 1.02;
-const HANDS = 4;
+const HANDS = 2;
 
 const site = process.argv[2];
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -111,7 +112,7 @@ function depths(model, eye) {
 
 /** Where on the glass one sees it: a test for a point of it in its own millimetres. */
 function visible(model, screen, frame, [w, h, radius, , , , , vert]) {
-  const on = (x, z) => new Vector3(x, -(x * x + vert * z * z) / 2 / radius, z).applyMatrix4(frame);
+  const on = (x, z) => new Vector3(x, BEFORE - (x * x + vert * z * z) / 2 / radius, z).applyMatrix4(frame);
   const middle = on(0, 0);
   const desk = deskOf(model, [screen], new Vector3(0, 0, 1));
   const looks = ASPECTS.map((aspect) => {

@@ -96,22 +96,24 @@ function facingOf(screens: Mesh[], front: Vector3) {
   return { facing: level.clone().normalize().multiplyScalar(side), tilt: Math.atan2(sum.y * side, level.length()) };
 }
 
-/** A point above the screen, as high as the frame round it goes. */
-function headOf(model: Object3D, screen: Vector3[], facing: Vector3): Vector3 {
-  const side = new Vector3().crossVectors(UP, facing);
-  const [foot, top] = range(screen, ({ y }) => y);
+/** A point above the screen, as high as the frame round it goes; `out` is towards the eye. */
+function headOf(model: Object3D, screen: Vector3[], out: Vector3): Vector3 {
+  const side = new Vector3().crossVectors(UP, out).normalize();
+  const up = new Vector3().crossVectors(out, side);
+  const [foot, top] = range(screen, (point) => point.dot(up));
   const [left, right] = range(screen, (point) => point.dot(side));
-  const [, face] = range(screen, (point) => point.dot(facing));
+  const [, face] = range(screen, (point) => point.dot(out));
   const [least, most] = HEAD.map((share) => share * (top - foot));
   let high = top;
   for (const point of meshes(model, (name) => name !== 'cables').flatMap(corners)) {
-    if (point.y <= high || point.y > top + most || Math.abs(point.dot(facing) - face) > 0.12) continue;
+    const at = point.dot(up);
+    if (at <= high || at > top + most || Math.abs(point.dot(out) - face) > 0.12) continue;
     const across = point.dot(side);
-    if (across > left && across < right) high = point.y;
+    if (across > left && across < right) high = at;
   }
   const above = Math.min(top + most, Math.max(top + least, high + AIR * (top - foot)));
   const middle = middleOf(screen);
-  return middle.addScaledVector(facing, face - middle.dot(facing)).setY(above);
+  return middle.addScaledVector(out, face - middle.dot(out)).addScaledVector(up, above - middle.dot(up));
 }
 
 /** Finds the screen and the keyboard of a machine; null when it has no screen. */
@@ -136,8 +138,9 @@ export function deskOf(model: Object3D, screens: Mesh[], front: Vector3): Desk |
           && Math.abs(point.clone().sub(centre).dot(side)) < 0.28;
       });
   }
-  if (tilt > LYING) return { screen, keys, facing, down: tilt };
-  return { screen, keys, facing, head: [headOf(model, screen, facing)] };
+  const down = tilt > LYING ? tilt : undefined;
+  const out = down ? facing.clone().multiplyScalar(Math.cos(down)).addScaledVector(UP, Math.sin(down)) : facing;
+  return { screen, keys, facing, down, head: [headOf(model, screen, out)] };
 }
 
 /** Puts an eye that looks `ahead` where these points fill a picture of this shape. In a
