@@ -10,6 +10,7 @@
   --ink: #e7edf3;
   --dim: #92a1b0;
   --accent: #58b6ff;
+  --on-accent: #071018;
   --danger: #ff6b6b;
   --ok: #5fd3a0;
 }
@@ -21,6 +22,7 @@
     --ink: #16202a;
     --dim: #5b6b7a;
     --accent: #0a68c4;
+    --on-accent: #fff;
   }
 }
 
@@ -86,7 +88,7 @@ h2 { font-size: 15px; margin: 28px 0 10px; color: var(--dim); font-weight: 600; 
 button {
   font: inherit;
   font-weight: 600;
-  color: #071018;
+  color: var(--on-accent);
   background: var(--accent);
   border: 0;
   border-radius: 9px;
