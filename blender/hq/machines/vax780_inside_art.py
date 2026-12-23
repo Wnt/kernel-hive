@@ -14,7 +14,7 @@ WHITE, INK = (232, 230, 222), (26, 26, 28)
 FLAT = {
     "zinc": ((150, 137, 96), 0.52, 0.75), "steel": ((184, 184, 186), 0.34, 0.9), "olive": ((74, 70, 50), 0.5, 0.3), "gapside": ((21, 20, 15), 0.7, 0),
     "vaxvoid": ((3, 3, 3), 1, 0), "black": ((19, 19, 22), 0.6, 0), "smoke": ((52, 52, 58), 0.5, 0),
-    "zincdark": ((104, 97, 74), 0.56, 0.75), "alu": ((196, 192, 178), 0.42, 0.45), "lever": ((172, 170, 172), 0.36, 0.6), "blank": ((38, 39, 43), 0.5, 0),
+    "zincdark": ((104, 97, 74), 0.56, 0.75), "alu": ((196, 192, 178), 0.42, 0.45), "lever": ((104, 104, 109), 0.42, 0.85), "edgebar": ((134, 129, 118), 0.45, 0.85), "blank": ((38, 39, 43), 0.5, 0),
     "brass": ((168, 146, 92), 0.35, 0.8), "card": ((34, 40, 38), 0.55, 0), "cardedge": ((92, 98, 66), 0.6, 0), "chipb": ((30, 30, 32), 0.45, 0),
     "chipc": ((84, 72, 70), 0.55, 0), "pins": ((196, 196, 190), 0.35, 0.8), "gold": ((202, 164, 84), 0.3, 0.9), "resistor": ((168, 116, 70), 0.5, 0),
     "jumper": ((86, 48, 34), 0.5, 0), "greencap": ((34, 134, 58), 0.4, 0), "tubular": ((186, 184, 172), 0.45, 0.2), "can": ((190, 180, 156), 0.3, 0.9),
@@ -24,6 +24,8 @@ FLAT = {
     "ecream": ((206, 198, 172), 0.5, 0), "drive": ((176, 170, 154), 0.55, 0), "plasticw": ((222, 220, 210), 0.45, 0), "blackp": ((20, 20, 22), 0.5, 0),
     "capblue": ((44, 62, 104), 0.4, 0), "capsilver": ((176, 178, 180), 0.35, 0.8), "transformer": ((64, 58, 50), 0.6, 0.1), "copper": ((172, 104, 66), 0.35, 0.8),
     "yellow": ((206, 176, 50), 0.5, 0), "orange": ((206, 84, 36), 0.55, 0), "band": ((226, 224, 214), 0.5, 0), "hole": ((8, 8, 8), 1, 0), "sleeve": ((104, 104, 108), 0.5, 0),
+    "tinned": ((176, 174, 166), 0.38, 0.85), "sink": ((46, 47, 50), 0.5, 0.4), "ceramic": ((206, 200, 184), 0.7, 0), "capgrey": ((150, 154, 158), 0.45, 0.1),
+    "pcbgreen": ((46, 78, 54), 0.5, 0), "cordbrown": ((98, 62, 40), 0.45, 0), "cordblue": ((44, 74, 130), 0.45, 0),
 }  # fmt: skip
 ALIAS = {"p_" + n: (c, 0.45, 0) for n, c in va.PLAIN.items()}
 
@@ -61,14 +63,38 @@ def supply(k=4.5):
     for y, s in zip((*lay.LAMPS, 98.5), lay.LEGENDS, strict=True):
         put(im, k, s, 26, y, 3.0)
     p = va.digital(8, INK, (176, 170, 140))
-    p = p.resize((round(45 * k), round(45 * k * p.height / p.width)), art.Image.LANCZOS)
-    im.paste(p, (round(120 * k), round(9 * k)), p)
-    put(im, k, "H7100", 142.5, 30.5, 5.2, anchor="m")
-    put(im, k, "120V @ 12A", 142.5, 39.5, 2.6, anchor="m")
-    put(im, k, "50/60 Hz", 142.5, 45.5, 2.6, anchor="m")
+    p = p.resize((round(41.5 * k), round(41.5 * k * p.height / p.width)), art.Image.LANCZOS)
+    im.paste(p, (round(126 * k), round(6.5 * k)), p)
+    put(im, k, "H7100", 147, 26, 5.2, anchor="m")
+    put(im, k, "120V @ 12A", 147, 36.5, 2.6, anchor="m")
+    put(im, k, "50/60 Hz", 147, 43, 2.6, anchor="m")
+    for x, y, s in (
+        (79, 245.5, "120V"),
+        (79, 252.3, "J-1"),
+        (79, 259, "ONLY"),
+        (142, 229.5, "J-2"),
+        (142, 266, "BATTERY"),
+        (142, 272, "ADAPTOR"),
+    ):
+        put(im, k, s, x, y, 3.0, anchor="m")
     d = art.ImageDraw.Draw(im)
     for x, y in ((42, 6), (110, 6), (42, 104), (108, 104)):
         d.ellipse([v * k for v in (x - 2.6, y - 2.6, x + 2.6, y + 2.6)], fill=(140, 130, 96), outline=(92, 84, 58))
+    return im
+
+
+def traces(w, h, k, seed, holes):
+    """Printed board of the H7100: green, tinned tracks between pads, parts outlined. Pattern drawn at random."""
+    im = art.Image.new("RGB", (round(w * k), round(h * k)), FLAT["pcbgreen"][0])
+    d, r = art.ImageDraw.Draw(im), random.Random(seed)
+    light, pad = (92, 124, 88), (176, 172, 150)
+    for _ in range(holes):
+        x, y = r.randrange(4, round(w) - 4), r.randrange(4, round(h) - 4)
+        a, b = r.choice((-1, 1)) * r.randrange(6, 40), r.choice((-1, 1)) * r.randrange(4, 26)
+        pts = [(x, y), (x + a, y), (x + a, y + b)]
+        d.line([(u * k, v * k) for u, v in pts], fill=light, width=max(1, round(k * r.choice((0.8, 1.2, 2)))))
+        for u, v in (pts[0], pts[2]):
+            d.ellipse([q * k for q in (u - 1.2, v - 1.2, u + 1.2, v + 1.2)], fill=pad)
     return im
 
 
@@ -303,7 +329,7 @@ def mark(im):
 def artwork(a):
     w, h = lay.BOARD
     pics = [
-        ("clock", clock()), ("supply", supply()), ("blank_supply", blank_supply()), ("back_ka", backplane(384, 400, 2.5)), ("back_ms", backplane(262, 400, 2.5, 2, 2600)),
+        ("clock", clock()), ("supply", supply()), ("blank_supply", blank_supply()), ("mother", traces(355, 265, 2.0, 41, 420)), ("bias", traces(152, 261, 2.5, 42, 300)), ("back_ka", backplane(384, 400, 2.5)), ("back_ms", backplane(262, 400, 2.5, 2, 2600)),
         ("back_dw", backplane(84, 400, 2.5, 3, 700)), ("danger", danger()), ("strip_ka", strip(29)), ("strip_ms", strip(20)), ("strip_dw", strip(6)),
         ("battery", battery()), ("lsi", lsi()), ("plain", plain()), ("warning", warning()), ("volts", volts()), ("legs", legs()), ("fronts", fronts()), ("rods", rods()), ("carrier", plated(412, 371, 1.0, 21, OLIVE)),
         ("plate", plated(420, 420, 1.5, 31, OLIVE)), ("plate_up", plated(420, 420, 1.0, 33, (128, 118, 84), 0.86)),

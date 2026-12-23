@@ -112,3 +112,30 @@ SCALED = measured from a photo through a camera fitted to known points. d = dist
 | `ref_naytto` | V `monitor/vivitron-1572-edesta-4mWpLEaEvR4-10m45s.jpg` |
 | `ref_hiiri` | V `mouse/ms-mouse-2-0a-ylhaalta-sC6w4RWW9UI-00m10s.jpg` (direction only roughly the same) |
 | `ref_nayttotaka` | V `monitor/vivitron-1572-takaa-4mWpLEaEvR4-09m22s.jpg` |
+
+## Inside
+
+Code: `gateway_open.py` (parts, steps), `gateway_boards.py`, `gateway_units.py`, `gateway_layout.py` (places on the boards), `gateway_inart.py`,
+`gateway_labels.py`. The set-up is that of machine A. SOLVED = read in millimetres through a camera solved from the main board's screws and slots;
+two such cameras (B 17, B 21) agree within 3 to 6 mm.
+
+| Item | Modelled | Source | Status |
+|---|---|---|---|
+| Main board, which one | Intel Advanced/ATX ("Thor"), 430FX: BIOS 1.00.02.CN0T; SB82437FX66, SB82371FB, two 82438FX, PC87306 | A 02, 03, 10, 11; Intel, Advanced/ATX Technical Product Summary (theretroweb.com, page intel-advanced-atx-thor) | SEEN |
+| Places on the board | 305 x 244 mm, every connector, chip and empty place | photo of the same board type from straight above (theretroweb.com, thor-top-down), squared up with eight mounting holes, left over 0.5 mm | SCALED |
+| What is fitted | no sound chip, sound sockets or game port, no graphics chip, no second level cache on the board; empty COAST socket; four modules | A 10, 11 | SEEN; 32 MB from the start-up picture A 02 |
+| Tracks, vias, small parts | in the manner of the board, in the areas where they stand | A 10, 11; the photo from above | drawn, single tracks ESTIMATE |
+| Solder side of both boards | pins of the parts in place, tracks invented | no photo of these | ESTIMATE |
+| Processor cooler | black heat sink, 50 mm fan KWI | A 11 | SCALED on the socket |
+| Processor | plain ceramic case with its pins | hidden under the cooler in every photo; start-up picture A 02 says Pentium 133 | ESTIMATE |
+| Graphics card | ATI 109-40100-00, 3D Rage II+ DVD, four memory chips, socketed BIOS, feature connector | A 10, squared up in the card's plane; bracket A 15 | SCALED |
+| Power supply | 150 x 136 x 86, PK-6145DT3, label on top, test stickers at the side | A 14; B 21, 24 | SOLVED; numbers on the stickers left out |
+| Fan | 92 mm under the supply, five-ring wire guard, turquoise label | A 10, 11; B 17, 21 | SOLVED |
+| Disk cage | bent sheet, 157 x 104, holes; empty | A 12; B 17, 21 | SOLVED; depth towards the tray ESTIMATE |
+| Drive bay plate | joggled plate, two windows, slots, hexagon screws | A 13; B 21 | SOLVED; that it comes off before the drives is an ESTIMATE |
+| CD-ROM drive body | rear at 202 mm behind the front; name Toshiba XM-5602B | A 03 (name), A 13; B 21 | size SOLVED; sockets at the rear ESTIMATE |
+| Diskette drive body | open at the rear, green board | A 13 | layout ESTIMATE |
+| Card guide with loudspeaker | cream moulding with pairs of teeth and a round window | A 12; B 17, 18 | SOLVED outline; number of teeth simplified |
+| Slot rail, tray | rail with eleven hexagon screws; tray with brass studs | A 10; B 17, 21 | SOLVED; upper end of the tray ESTIMATE |
+| Cables | three ribbons, main lead with 20 contacts, drive leads, twisted front leads | A 10 to 13; B 17, 21 | kind and colours SEEN; routes, and which wire sits in which contact, ESTIMATE |
+| Order of the steps | cover, cables, card, drives, supply, cage, board | no photo of the work | ESTIMATE |

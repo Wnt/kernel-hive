@@ -144,3 +144,6 @@ def build(a, arts):
         },
         "bays": {"system": ((x - 205, y + 24, z + 11.5), (x + 205, y + 240, z + 34))},
     }
+
+
+from machines.sam_open import open_art, open_kit  # noqa: E402, F401

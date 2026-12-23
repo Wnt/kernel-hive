@@ -122,3 +122,6 @@ def build(a, arts):
         },
         "bays": {"system": ((-94, y0 + 60, 14), (94, y0 + 420, 300))},
     }  # fmt: skip
+
+
+from machines.bebox_open import open_art, open_kit  # noqa: E402, F401

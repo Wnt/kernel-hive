@@ -785,6 +785,14 @@
    [
     "On the screen",
     "Still picture from the museum's Windows 95 station"
+   ],
+   [
+    "Inside",
+    "The set-up follows one P5-133 sold on eBay: Intel Advanced/ATX board, four memory modules, ATI graphics card, CD-ROM and diskette drive, no hard disk. The board is measured from a photo taken straight above the same board type and squared up with eight of its mounting holes. Case, power supply and disk cage come from four photos into the open tower, whose camera positions were solved from the board."
+   ],
+   [
+    "Estimates inside",
+    "The tracks on the boards and the undersides are drawn, not copied. The processor under its cooler, the diskette drive's own board, the rear of the CD-ROM drive, the upper end of the board tray and the way the cables run are estimates."
    ]
   ],
   "cams": [
@@ -906,5 +914,49 @@
     ]
    ]
   ]
- }
+ },
+ "open": [
+  {
+   "unit": "gateway",
+   "name": "Computer",
+   "views": {
+    "0": [
+     [
+      -0.75,
+      0.72,
+      1.25
+     ],
+     [
+      0.06,
+      0.17,
+      0.05
+     ]
+    ],
+    "3": [
+     [
+      -0.692,
+      0.54,
+      0.62
+     ],
+     [
+      0.338,
+      0.205,
+      0.04
+     ]
+    ],
+    "10": [
+     [
+      -0.503,
+      1.056,
+      1.752
+     ],
+     [
+      0.213,
+      0.22,
+      0.13
+     ]
+    ]
+   }
+  }
+ ]
 }

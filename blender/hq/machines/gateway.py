@@ -90,3 +90,6 @@ def build(a, arts):
         },
         "bays": {"system": ((x - 85, y + 62, case.FOOT + 4), (x + 85, y + 392, case.TOP - 4))},
     }  # fmt: skip
+
+
+from machines.gateway_open import open_art, open_kit  # noqa: E402, F401
