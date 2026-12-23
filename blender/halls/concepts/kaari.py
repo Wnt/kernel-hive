@@ -351,7 +351,7 @@ def tube_between(kit, material, a, b):
 
 
 # -- the aula -----------------------------------------------------------------
-ERAS = ["1960s–70s", "1980–1983", "1984–1989", "1990–1994", "1995–1999", "2000s", "2010s", "2020s"]
+ERAS = ["1959–1979", "1980–1983", "1984–1989", "1990–1994", "1995–1999", "2000s", "2010s", "2020s"]
 ERA_COLORS = ["#c8641f", "#a83232", "#1f6f94", "#2b7a68", "#5d5a92", "#3d6f9e", "#a8782f", "#4b5560"]
 STEP = math.radians(22.4)  # from one tunnel to the next
 ERA_ANGLES = [(i - 3.5) * STEP for i in range(8)]
@@ -461,10 +461,14 @@ def entrance_stop(z):
 TALL = ("hpuxvue", "sunos414", "indyr4400", "solaris")  # one looks up a little more at these
 
 
+ASIDE = {"fmtowns": -0.12}  # metres: where its parts need room when it comes apart
+
+
 def exhibit(kit, helper, stops, key, x, z, turn=0.0, away=1.25, wall=None):
     """A machine on a top 0.72 m high, and the place to look at it from. wall: the z of one behind it."""
     station = helper.by_key[key]["id"]
     ends = helper.ends.get(station, [])
+    x += ASIDE.get(station, 0.0)
     if wall is not None and ends:  # its leads must come down before the wall behind, if there is room in front
         z += max(0.0, min(wall + 0.07 - z - min(b for _, b in ends), 0.42 - z - helper.boxes[station][1][2]))
     helper.machine(kit, key, x, 0.72, z, turn)
