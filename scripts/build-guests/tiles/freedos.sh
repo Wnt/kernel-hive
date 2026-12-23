@@ -472,12 +472,12 @@ if errorlevel 1 goto DOOM
 goto TOP
 :DOOM
 cd \GAMES\DOOM
-FDOOM.EXE -iwad DOOM1.WAD
+FDOOMVBD.EXE -iwad DOOM1.WAD
 cd \
 goto TOP
 :FREEDOOM
 cd \GAMES\DOOM
-FDOOM.EXE -iwad FREEDM1.WAD
+FDOOMVBD.EXE -iwad FREEDM1.WAD
 cd \
 goto TOP
 :DUKE
@@ -538,6 +538,9 @@ MENU_BAT
   # --- Doom / Freedoom (FastDoom engine) ---
   FD="$EX/fastdoom"
   cp -f "$(find "$FD" -type f -iname 'FDOOM.EXE' | head -1)" "$G/DOOM/FDOOM.EXE"
+  # The menu runs the VESA direct build (steady 35 fps): FDOOM.EXE draws in the planar mode Y, where
+  # every VGA write leaves KVM, and gets 3-7 frames per second on this station.
+  cp -f "$(find "$FD" -type f -iname 'FDOOMVBD.EXE' | head -1)" "$G/DOOM/FDOOMVBD.EXE"
   cp -f "$(find "$FD" -type f -iname 'FDSETUP.EXE' | head -1)" "$G/DOOM/FDSETUP.EXE"
   cp -f "$(find "$FD" -type f -iname 'DOOM.TCF' | head -1)" "$G/DOOM/DOOM.TCF"
   cp -f "$(find "$FD" -type f -iname 'DOOM1.TCF' | head -1)" "$G/DOOM/DOOM1.TCF"
