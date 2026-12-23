@@ -138,14 +138,14 @@ def memory_socket(k):
     k.at(mid, 82.45).box(63.0, 2.9, hi + 0.15, "cream", taper=0.05)
     k.at(mid, 83.75).box(63.0, 5.3, 0.95, "cream", z=hi + 0.08, taper=0.12, floor=True)
     for i in range(18):  # slots over the contacts
-        k.at(-19 + 2.54 * i, 83.4).box(0.5, 2.8, 0.02, "resistor", z=hi + 1.03)
+        k.at(-19 + 2.54 * i, 83.4).box(0.5, 2.8, 0.02, "creamlow", z=hi + 1.03)
     for s, u in ((-1, -29.5), (1, 34.2)):
         k.at(u, 90.8).box(2.3, 24.6, 3.0, "cream", taper=0.08)
         k.box(0.35, 10.0, 0.02, "black", y=5.6, z=3.0)
         k.at(u, 103.6).box(2.6, 4.6, 3.7, "cream", taper=0.25)
         k.at(u + s * 0.5, 105.6).box(1.9, 2.2, 3.4, "cream", taper=0.35)
         k.at((x0 + 0.05) if s < 0 else (x1 - 0.05), 102.4).box(
-            1.7, 2.0, 0.75, "cream", z=hi - 0.02, taper=0.3, floor=True
+            1.7, 2.0, 0.75, "cream", z=hi + 0.06, taper=0.3, floor=True
         )
     for i in range(72):
         col = "amber" if i > 23 else "silver"
@@ -191,11 +191,9 @@ def board(m, uv, rects):
         coil(k, *q)
     u, z, r, h = lay.CAN
     k.at(u, z).tube(
-        [(r * 0.9, 0.5), (r, 0.9), (r, h - 0.9), (r * 0.93, h - 0.5), (r * 0.8, h - 0.45), (r * 0.78, h)],
-        "silver",
-        "z",
-        28,
-    )
+        [(r * 0.9, 0.4), (r, 0.8), (r, h - 0.7), (r * 0.93, h - 0.35)], "black", "z", 28
+    )  # black sleeve, bare metal lid
+    k.tube([(r * 0.84, h - 0.4), (r * 0.82, h - 0.05), (r * 0.76, h)], "silver", "z", 28)
     k.box(2.0, 7.0, 0.25, "silver", y=2.6, z=h)
     k.box(1.7, 0.3, h, "silver", y=6.1, z=0.2)
     k.box(1.7, 2.0, 0.3, "solder", y=7.2)
@@ -216,7 +214,8 @@ def board(m, uv, rects):
         )
     u, z, a = lay.SWITCH  # reset, behind the small hole in the label
     k.at(u, z).box(a, a, 2.4, "steel", taper=0.15)
-    k.tube([(1.75, 2.4), (1.75, 2.9), (1.5, 3.2)], "knob", "z", 20)
+    k.box(a - 0.9, a - 0.9, 0.06, "brown", z=2.4)
+    k.tube([(1.75, 2.45), (1.75, 2.75), (1.5, 2.95)], "silver", "z", 20)
     for x in (-2.2, 2.2):
         for y in (-3.9, 3.9):
             k.box(1.0, 1.4, 0.3, "silver", x=x, y=y)
@@ -263,7 +262,10 @@ def board(m, uv, rects):
 def memory_card(m, uv, rects):
     x0, z0, x1, z1 = lay.CARD
     lo, hi = lay.CARD_Y
-    n = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
+    zn, r = lay.NOTCH
+    arc = [(r * math.cos(math.radians(a)), r * math.sin(math.radians(a))) for a in range(-90, 91, 18)]
+    n = [(x0 + 1.7, z0), (x1, z0), *((x1 - p, zn + q) for p, q in arc), (x1, z1), (x0, z1)]
+    n += [*((x0 + p, zn - q) for p, q in arc), (x0, z0 + 3.9), (x0 + 1.7, z0 + 3.9)]
     ob = slab("bits_card", n, lo, hi, lay.CARD, rects["card"][0], "darkgreen", uv, m["bits"])
     k = Behind(uv, rects)
     z, w, h = lay.RAM
@@ -285,7 +287,7 @@ def memory_card(m, uv, rects):
 
 
 def display(m, uv, rects):
-    """Touch glass with its border and the LCD behind its upper part. Thickness and rear side: ESTIMATE."""
+    """Touch glass with its border, the LCD behind its upper part and the driver board on that. Thicknesses: ESTIMATE."""
     k = Kit(uv, rects)  # here in palm_unit's own frame
     x0, z0, x1, z1 = -34.6, 21.5, 36.4, 112.8
     g = geo.prism("bits_glass", [(x0, z0), (x1, z0), (x1, z1), (x0, z1)], "y", -15.8, -14.7, m["bits"])
@@ -301,17 +303,51 @@ def display(m, uv, rects):
                 if f.normal.y < -0.5
                 else uv["lcdside" if f.normal.y > 0.5 else "glassedge"]
             )
-    for lo, hi, col in (
-        ((-31.5, -14.7, 47.8), (33.5, -13.6, 111.0), "lcdside"),
-        ((-30.3, -13.6, 48.8), (31.4, -12.1, 110.0), "lcdback"),
-    ):
+    for lo, hi, col in (((-31.5, -14.7, 47.8), (33.5, lay.DRIVER_Y[0], 111.0), "lcdside"),):
         c = [(a + b) / 2 for a, b in zip(lo, hi, strict=True)]
         k.at(c[0], c[1], lo[2]).box(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2], col, floor=True)
-    return [g, k.make("bits_lcd", m["bits"])]
+    return [g, k.make("bits_lcd", m["bits"]), *driver(m, uv, rects)]
+
+
+def driver(m, uv, rects):
+    """Driver board of the LCD: two chips on brown tape, a row of six parts, three small chips, resistors; the flat lead starts here."""
+    pic, w0, w1 = rects["disprear"][0], *(y - lay.TOP for y in lay.DRIVER_Y)
+    low = [(-35.8, 22.3), (34.0, 22.3), (34.0, 47.2), (-35.8, 47.2)]
+    out = [
+        slab("bits_driver", lay.DRIVER, w0, w1, lay.REAR, pic, "lcdside", uv, m["bits"]),
+        slab("bits_backing", low, w0 - 1.5, w0 - 1.1, lay.REAR, pic, "lcdside", uv, m["bits"]),
+    ]
+    k = Behind(uv, rects)
+    # upper tape with its chip, folded over the edge; the pale strip is its foot
+    k.at(-1.5, 104.6, w1).box(34.6, 14.6, 0.5, "tape", taper=0.05)
+    k.box(18.0, 2.0, 0.35, "coil", y=1.6, z=0.5, taper=0.1)
+    k.box(23.0, 0.9, 0.05, "silver", y=-3.6, z=0.5)
+    k.at(-1.0, 96.2, w1).box(24.6, 2.8, 0.45, "white")
+    k.at(25.4, 74.6, w1).box(7.6, 27.4, 0.5, "tape", taper=0.05)
+    k.box(1.8, 17.0, 0.35, "coil", x=0.6, z=0.5, taper=0.1)
+    k.at(20.4, 75.2, w1).box(2.8, 21.4, 0.45, "white")
+    k.at(31.4, 74.6, w1).box(3.6, 27.4, 0.55, "brown", taper=0.05)
+    k.at(25.6, 94.6, w1).box(15.6, 3.0, 0.9, "chip", taper=0.1)
+    k.at(27.4, 101.0, w1).box(11.4, 5.4, 0.3, "flex")
+    for u, z in lay.DRIVES:
+        k.at(u, z, w1).box(3.0, 3.4, 1.1, "bead", taper=0.1)
+        for s in (-1, 1):
+            k.box(2.6, 1.2, 0.3, "silver", y=s * 2.4)
+    for u, z, ln, w, n in lay.SOPS:
+        k.at(u, z, w1, 90)
+        legs(k, n, 1.1, w / 2 - 0.1, 1.2, 0.42, 0.8)
+        k.at(u, z, w1).box(ln, w - 0.3, 1.4, "chip", z=0.12, taper=0.12)
+    for u, z in lay.PASSIVES:
+        small_part(k, u, z, 1.8, 1.1, 1, "res", w1)
+    for u in (-31.5, -25.5, -20.0):
+        k.at(u, 49.9, w1).box(2.0, 2.2, 0.5, "solder", taper=0.4)
+    k.at(-19.6, 63.4, w1).box(2.0, 21.0, 0.6, "cream", taper=0.05)
+    k.at(-27.1, 63.4, w1 + 0.12).box(13.8, 20.0, 0.16, "flex")
+    return [*out, k.make("bits_driven", m["bits"])]
 
 
 def flat_lead(m, uv, rects):
-    """The white lead from the LCD round the edge of the board into P2; it passes under the stylus."""
+    """The white lead from the driver board round the edge of the main board into P2; it passes under the stylus."""
     k = Kit(uv, rects)
     way = [
         (26.4, -5.62),
@@ -320,10 +356,10 @@ def flat_lead(m, uv, rects):
         (33.0, -6.95),
         (34.5, -8.1),
         (36.0, -9.1),
-        (36.9, -10.5),
-        (36.2, -12.0),
-        (34.2, -12.8),
-        (31.45, -12.95),
+        (36.7, -10.5),
+        (36.0, -11.4),
+        (34.8, -11.8),
+        (33.8, -11.9),
     ]
     z0, z1 = 53.4, 73.4
     u0, v0, u1, v1 = rects["flex"][0]
@@ -347,10 +383,16 @@ def flat_lead(m, uv, rects):
 
 
 def keypad(m, uv, rects, buttons):
-    """The closed model's buttons on their mat. Stems and mat are made after one oblique frame; heights ESTIMATE."""
+    """The closed model's buttons on their mat, with rings and black contact pills on its rear. Heights ESTIMATE."""
     k = Kit(uv, rects)
     k.at(-2.6, -8.9, 8.6).box(67.8, 0.9, 11.2, "mat", floor=True)
     k.at(0.9, -8.9, 5.2).box(14.0, 0.88, 4.0, "mat", floor=True)
+    pills = [(x, unit.BUTTON_Z) for _, x in unit.BUTTONS]
+    for x, z in pills:
+        k.at(x, -8.45, z).tube([(4.4, 0.0), (4.3, 0.04)], "matring", "y", 28)
+        k.tube([(3.7, 0.04), (3.6, 0.06)], "mat", "y", 28)
+    for x, z in (*pills, *((x, z) for x in (-0.6, 2.4) for z in (16.0, 8.3))):
+        k.at(x, -8.45, z).tube([(1.15, 0.0), (1.15, 0.09), (0.9, 0.12)], "black", "y", 18)
     new = [k.make("bits_mat", m["bits"])]
     for _, x in unit.BUTTONS:
         new.append(geo.loft("stem", [geo.xz([(x + r * math.cos(i * math.pi / 16), unit.BUTTON_Z + r * math.sin(i * math.pi / 16)) for i in range(32)], y) for r, y in ((4.15, -14.0), (4.15, -10.6), (4.5, -10.2), (4.5, -9.3))], m["button"]))  # fmt: skip

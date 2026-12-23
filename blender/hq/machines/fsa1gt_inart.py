@@ -13,14 +13,13 @@ from machines.zx81_inart import Sheet, bundle
 
 SILK = (226, 232, 224)
 MASK, TRACK, POUR = (17, 74, 56), (30, 100, 76), (24, 88, 66)
-UNDER_MASK, UNDER_TRACK = (20, 84, 62), (34, 112, 82)
 PAD, PAD_HI, HOLE = (164, 170, 160), (224, 226, 218), (12, 18, 15)
 CHIP, INK = (46, 45, 48), (186, 188, 188)
 COLOURS = {
     **bits.PATCHES, "chip": CHIP, "bigcan": (24, 24, 27), "navy": (34, 34, 84), "capdark": (58, 56, 60), "sky": (92, 138, 182), "captop": (208, 214, 220), "pink": (196, 44, 88), "ivory": (222, 218, 206), "blackbead": (34, 34, 36),
     "ferrite": (150, 82, 52), "ferritesmd": (214, 176, 148), "redcap": (196, 30, 52), "cyancap": (24, 146, 186), "limecap": (132, 172, 92), "brown": (110, 62, 40), "bluecap": (50, 92, 150), "choke": (104, 134, 62), "chokedark": (66, 84, 44),
     "copper": (166, 84, 46), "core": (44, 42, 42), "cream": (222, 214, 190), "creamin": (206, 150, 96), "smd": (182, 172, 150), "ledpcb": (66, 116, 60), "slotplate": (206, 198, 190), "smddark": (44, 42, 44), "slotrim": (206, 206, 198), "tincard": (168, 164, 158), "screwred": (118, 44, 42),
-    "pcbedge": (92, 120, 84), "steel": (186, 188, 190), "zinc": (176, 178, 184), "drivetop": (170, 172, 184), "cast": (152, 153, 159), "foam": (38, 38, 40), "void": (8, 8, 9), "black": (28, 28, 30), "grey": (104, 108, 112),
+    "pcbedge": (92, 120, 84), "steel": (186, 188, 190), "zinc": (176, 178, 184), "sheet": (142, 144, 150), "keyfilm": (120, 134, 136), "yellowfoam": (206, 184, 84), "drivetop": (170, 172, 184), "cast": (152, 153, 159), "foam": (38, 38, 40), "void": (8, 8, 9), "black": (28, 28, 30), "grey": (104, 108, 112),
     "lamination": (142, 138, 122), "lamedge": (110, 104, 90), "bobbin": (222, 146, 40), "bobbindark": (176, 100, 26), "tape": (206, 172, 70), "brass": (190, 160, 92), "w_yellow": (232, 184, 28), "w_white": (228, 224, 212), "w_blue": (40, 92, 176),
     "w_red": (196, 32, 44), "w_black": (24, 24, 26), "w_orange": (206, 108, 40), "nylon": (226, 224, 212), "gold": (196, 160, 92), "flat": (206, 210, 216), "flatblue": (44, 96, 168), "cell": (30, 34, 36), "cellgreen": (44, 122, 74),
     "cellend": (198, 198, 192), "wheel": (32, 32, 34), "belt": (46, 47, 50), "white": (228, 228, 222), "brownflex": (178, 104, 44), "keyplate": (30, 31, 34), "crystalpink": (222, 214, 208), "tray": (95, 100, 104),
@@ -127,9 +126,6 @@ def holes(s, silk):
             s.dot(x, y, 5.6, (84, 158, 104) if silk else PAD)
         s.dot(x, y, 2.7, PAD)
         s.dot(x, y, 1.75, HOLE)
-    for x, y in lay.CASE_HOLES:
-        x, y = at(lay.U(x), lay.V(y))
-        s.dot(x, y, 2.3, HOLE)
     x0, y0 = at(*lay.WINDOW[:2])
     x1, y1 = at(*lay.WINDOW[2:])
     s.box(x0 - 0.8, y0 - 0.8, x1 + 0.8, y1 + 0.8, (72, 150, 96))
@@ -334,27 +330,6 @@ def main_top(path):
     holes(s, True)
     for t, u, v, h, turn in lay.SILK:
         s.word(*at(u, v), t, h, SILK, 90 * turn, spread=0.1 if h > 3 else 0.03, kind="reg" if h > 3 else "med")
-    outside(s)
-    s.save(path)
-
-
-def main_under(path):
-    """Solder side, in the frame of the upper side. No photo shows it: pads and holes are those of the upper side, tracks ESTIMATE."""
-    s = Sheet(TW, TH, 1500 / TW, UNDER_MASK)
-    copper(
-        s,
-        [(n, [(u, 1890 - v * 0.96) for u, v in a], [(u, 1890 - v * 0.96) for u, v in b]) for n, a, b in lay.TRACKS],
-        UNDER_MASK,
-        UNDER_TRACK,
-        11,
-        0.3,
-    )
-    for u, v in VIAS:
-        solder(s, *at(u, v), 0.6)
-    edge_dots(s)
-    for u, v in pads():
-        solder(s, *at(u, v), 0.95)
-    holes(s, False)
     outside(s)
     s.save(path)
 
@@ -565,6 +540,8 @@ def lamination():
 
 
 def artwork(a):
+    from machines.fsa1gt_under import main_under
+
     main_top(f"{a}/fsa1gt_board.png")
     main_under(f"{a}/fsa1gt_under.png")
     pics = {
@@ -595,6 +572,7 @@ def artwork(a):
         14,
     )
     pics["ledname"] = words(26, 3.4, ("DFUP0466ZAUc",), (74, 128, 74), (222, 226, 190), 1.9, 12, "reg")
+    pics["swname"] = words(26, 3.4, ("DFUP0466ZAUb",), (74, 128, 74), (222, 226, 190), 1.9, 12, "reg")
     at_ = art.Atlas(3072, 1760, bg=(40, 40, 42, 255), pad=4)
     uv, rects = {}, {}
     for n, c in COLOURS.items():

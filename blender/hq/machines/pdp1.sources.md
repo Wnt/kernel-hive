@@ -57,3 +57,42 @@ Frame: middle of the console face, floor, millimetres.
 | ref_left | `ref/uudet/pdp1/vasen.jpg` (1208 x 1800, set at 114, 46 in a frame of 1322 x 1846) |
 | ref_right | `ref/uudet/pdp1/oikea.jpg` |
 | ref_lab | `ehdokkaat/kuvat/pdp1-a-960.jpg` (set at 72, 124 in a frame of 1032 x 776) |
+
+## Inside
+
+Two units: `pdp1` (main frame and console) and `pdp1_display` (display table, with the display and the typewriter closed on top). F17 = DEC maintenance manual F17, figures and pages as numbered there. T30 = photo of the rear of a Type 30 table, `muut/kuvat/pdp1/type30-35005.jpg`. Module photos: Wikimedia Commons, listed with author and licence in `ref/uudet/pdp1/moduulit/LAHTEET.md`. Photos were only looked at and measured; all artwork is drawn.
+
+**Which side is the front.** The manual calls the wiring side the front: it is to the right of a person at the console (fig. 2-3). The aluminium edges of the modules face the rear, behind the plenum doors (fig. 2-6).
+
+| Item | Modelled | Source | Kind |
+|---|---|---|---|
+| Bays | 11, 1, 2, 3 from the console, pitch 504 | F17 fig. 2-3, 2-4 | SCALED |
+| Mounting panels | rows Y to L, pitch 133.35 (three rack units), panel 113.5 high, 25 places of 15.24 | F17 fig. 2-3, 5-6 | SCALED on the 19 in standard |
+| Which module in which place | every type number of the bays | F17 fig. 11-2, options 11-3 | READ from the scan; row 3K from fig. 2-6. A number may be misread where the scan is poor |
+| Wiring side | connectors, rails with nuts, three switches a panel, flanges, name tags | F17 fig. 2-3, 5-6 | SCALED |
+| Wires | painted layer of eight patterns, loose wires and bundles over it; how dense each row is, and the bundles between the bays, follow fig. 2-3 | F17 fig. 2-3 | SEEN; the course of each wire is an ESTIMATE |
+| Colours of panels and wires | gold-tan panels, white, yellow, blue and black wires | T30, same type of panel; F17 is black and white | ESTIMATE for the main frame |
+| Blue connectors | | module photos | SEEN; brown ones at the taper pins from T30, ESTIMATE |
+| Modules in the panels | frame edge 114 x 12.4, label and stamped number, 26 deep only | Commons, frame ends and frame sides | SCALED |
+| Module 1103 | 169 deep, every part and track of both sides | Commons, 1103, both sides | SCALED |
+| Module 4106 | component side with every part | Commons, 4106 | SCALED; its wiring side has no photo: ESTIMATE |
+| Which modules come out | 2C place 18, 11A place 8 | types from the map | free choice |
+| Core memory, 3C | woven cover in the left half as seen from the rear | F17 fig. 2-6 | SCALED; colour and depth ESTIMATE |
+| In-out plugs, 3E 3F; taper pins, 3H | five plugs and a cover a row; pins in places 13 to 25 | F17 fig. 2-3, 2-6 | SCALED. The customer's cables of fig. 2-6 are left out |
+| Plenum doors | rim, opening, label, plates and their heights, lever, catches | F17 fig. 2-4 | SCALED; colours ESTIMATE |
+| Plate 813, 734, marginal check | lettering, meter, switches | F17 fig. 5-4, 5-5 | SCALED |
+| Inside of 813, 735, 728 | parts and places | F17 fig. 2-6 | SCALED; heights off the plate ESTIMATE |
+| Inside of 742, 812, 734, marginal check | 742 like the 728; the rest simple bodies | names F17 | ESTIMATE |
+| Sequence break panels R1 A to D | 21 places, wired side to the rear | F17 fig. 2-4, 11-3 | SCALED; modules behind them not seen |
+| Doors | outer leaves 90 degrees, plenum doors 82 | F17 fig. 2-3, 2-4, 2-6 show them open | hinge side SEEN, angles free |
+| Fan and filter | fan on a 10 x 10 x 2 in filter in each bay's floor, two thumbscrews | F17 text | MEASURED (filter); shape and colour ESTIMATE, no picture |
+| Tape punch | mechanism behind its plate, box for chips, bin, motor, shelf with chutes | F17 fig. 2-3, 5-8 | SCALED across and up; depths ESTIMATE |
+| How the punch comes out | lifted off two studs, out to the front | F17 text and fig. 5-8 | SEEN; places of the studs ESTIMATE |
+| Tape reader | chassis on rollers, slides out of the console end | F17 text; fig. 2-3 for transformer, cans, board | SCALED from the side; left half, motor and depths ESTIMATE |
+| Operator panel | stays in place | no figure shows it off | not opened |
+| Cables in bay 11 | bundles from reader and lamps to bay 1 | F17 fig. 2-3, 5-8 | SCALED; hidden ends ESTIMATE |
+| Display: logic | three mounting panels 1A, 1B, 1C, round opening, green connector, S1 and S2, trimmers | T30 | SCALED; wiring as above |
+| Display: supplies | two plain plates with the maker's name, a grey unit with a handle | T30 | SCALED; bodies ESTIMATE. The dials of the grey unit are left out: it may not be original |
+| Display: module edges to the front | labels without numbers | no photo | ESTIMATE |
+| Display: how the sheets come off | front panels forward, rear sheet to the rear | T30 shows the rear without its sheet | front ESTIMATE |
+| Display: hood | stays closed | no photo of the tube bare | not opened |

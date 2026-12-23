@@ -50,3 +50,32 @@ Frame of a cabinet: x along its front, y = 0 at the front of the posts, z from t
 | ref_uu | L3 |
 | ref_au | L4 |
 | ref_uvu | L5 |
+
+## Inside
+
+One cabinet opens, the control unit (UU). The exhibit stays the London machine: its grey sheets, key colours and empty places. No picture shows the London
+machine open, so cards, sockets and wiring follow photos of the Moscow machine and of working machines. **Construction was taken from them, not the colours of
+their cabinets (blue sheets, other keys).** Pictures: `c-besm-6-tez-high.jpg` (T1: a card marked У half out, beside empty sockets), `c-besm-6-tez-in-da-hause.jpg`
+(T2: a card marked УР, beside places without sockets), `c-besm-6-platy-v-stoike.jpg` (M3), `habr2-07` and `habr2-08` (cabinets with cards out), a slide in a
+recorded lecture with an amplifier card and the solder side of a logic card (V1), frames of a machine at work (V2). Places on a card: u from its front, v from its foot.
+
+| Item | Modelled | Source | Kind |
+|---|---|---|---|
+| Card | 153 high, 13 wide, 186 deep to the rear of its connector | height and width as in the closed model; depth from the solved cameras of T1 and T2 (173-215) | depth SCALED to about 12 % |
+| Frame of a card | cast bar in front, rails with a groove for the guide pins, brown connector at the rear | T1, T2, V1 | SEEN, thicknesses SCALED |
+| Card marked У, side with parts | four equal circuits 32 apart: black and grey cans, transformer marked 016, resistors, diodes, green capacitors; pale front board | T1, about 110 places read through its camera; pitch from V1 | SCALED, 2-3 mm; what lies behind the cans is partly ESTIMATE |
+| Card marked У, other side | tops of transistors in columns of 4, 8, 8 and 4, dark lines, joints | V1 | columns COUNTED; course of the lines and the joints ESTIMATE |
+| Card marked УР | long tube, four transformers (016, 015), one carrier full of transistors, one nearly empty | T2 through its camera | SCALED; its other side ESTIMATE |
+| End of a card | four lamps, four sockets marked П1-П4 with 1 2 3, name above | T1, M3 | SEEN |
+| Leads on the cards | pale leads from the end to the connector | T1, T2, V1 | SEEN, courses ESTIMATE |
+| Which cards are drawn | places 6, 5 and 10 counted from the right, beside places that are empty in London | - | chosen; that they are a У and two УР is ESTIMATE |
+| Sockets | brown bar with heads, brass screw, two steel pins 45 long, tin tag with the number of the place, contacts 3.5 apart | T1 | SCALED |
+| Wires over the sockets | bare common wires and insulated jumpers, mostly cream, some turquoise, tan, black | T1 | number and colours SEEN, courses ESTIMATE |
+| Slotted sheet with eyelets | at two places of the second row | T2 | SEEN; that it is there in UU is ESTIMATE |
+| Wiring behind the cards | runs of white wire, black bundle, blue groups, shelf with a row of ringed holes, uprights, brown busbars, plates with green dabs, black leads with grey sleeves | T2 and `habr2-07`, both from the front through empty places | parts SEEN; their view from the rear, depths, numbers and courses ESTIMATE |
+| Lower room | dark rail, a few looms to the floor | glimpse in `habr2-07` | ESTIMATE |
+| Panes | lift out of their tracks | M2 and `habr2-08` show windows without glass; two panes overlapping in V2 | SEEN that they come out; the way ESTIMATE |
+| Sheets under the desk, rear doors | fold down; turn at the outer posts | no photo; PENDING: request 443 | ESTIMATE |
+
+Not shown: power supplies (no picture of one in these four cabinets), the core memory and the power cabinet (they stood in rows of their own), what is under
+the desk panels (no picture, so all desks stay closed), the backs of the other three cabinets.

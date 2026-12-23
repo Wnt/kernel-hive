@@ -33,7 +33,8 @@ def V(y):
 
 
 # clockwise from the rear left corner; the notch at the right leaves room for a post of the case
-OUTLINE = [(0, 0), (1355, 0), (1355, -74), (3000, -74), (3000, 793), (2960, 847), (2867, 847), (2867, 1060), (3000, 1060), (3000, 1900), (0, 1900), (0, 1345), (26, 1312), (0, 1279)]  # fmt: skip
+# two notches in the rear edge let the case's screws and the rear slot's frame pass
+OUTLINE = [(0, 0), (400, 0), (400, 66), (504, 66), (504, 0), (732, 0), (740, 8), (893, 8), (901, 0), (1130, 0), (1130, 66), (1238, 66), (1238, 0), (1355, 0), (1355, -74), (3000, -74), (3000, 793), (2960, 847), (2867, 847), (2867, 1060), (3000, 1060), (3000, 1900), (0, 1900), (0, 1345), (26, 1312), (0, 1279)]  # fmt: skip
 WINDOW = (1203, 930, 1397, 1107)
 SCREWS = [
     (28, 60),
@@ -47,7 +48,8 @@ SCREWS = [
     (1615, 825),
 ]
 STARS = [(1290, 1872), (2938, 45), (2955, 592), (2950, 1432), (2950, 1862), (1615, 825)]
-CASE_HOLES = [(0.0, 173.0), (-82.0, 171.0)]  # mm: two of the case screws pass the board here
+CASE_HOLES = [(0.0, 173.0), (-82.0, 171.0)]  # mm: two screws from below pass the board's notches here
+CORNER_SCREWS = ((189.0, 197.0), (-191.0, 196.6))  # rear pair of the five case screws
 
 NIL = ()
 F = "FUJITSU"  # drawn as the maker's small mark
@@ -123,7 +125,7 @@ SIP = [
 CRYSTAL = (527, 1760, "M21.4GF")
 OSC = (1988, 1390, "28.6363")
 POWER_IN, BATTERY_IN = (123, 80), (34, 1137)
-LAMP_PLUGS = [(1540, 117, 20.4, 8), (1540, 190, 14.7, 6)]  # u, v, width, wires
+LAMP_PLUGS = [(1540, 117, 20.4, 9), (1540, 190, 14.7, 6)]  # u, v, width, wires
 FLEX = (1297, 812, 35.0)  # socket of the drive's flat lead
 EMPTY_FLEX = (1290, 880, 33.0)
 KEY_PLUGS = [(2535, 1140), (2662, 1140)]  # two long sockets under the number pad, 50 mm
@@ -209,7 +211,14 @@ FRAME_FEET = (
     (43.5, 90.0, 10.25),
     (19.5, 188.0, 27.4),
     (190.0, 80.6, 27.4),
-)  # to the star pad of the board and to two posts of the case
+    (178.5, 197.0, 27.4),
+)  # to the star pad of the board and to three posts of the case
+KEY_POST = (
+    9.5,
+    65.2,
+    24.2,
+)  # tall post through the board's window; set forward so that the board can still slide past it
+CASE_FRONT = ((179, -57.6), (-2, -58.4), (-179, -58))  # tabs of the shield on the posts of the front case screws
 TRAFO = (-189.5, -168.0, 123.0, 184.0)  # core, seen from above
 EARS = ((-181.0, 191.0), (-184.0, 114.0))
 CELLS = (-153.7, 9.6, 16.4, 106.0)  # two AAA cells in a row: x, z of their axis, both ends
@@ -225,6 +234,14 @@ def DX(px):
 def DY(py):
     return DRIVE[3] - (py - 32) / 6.85
 
+
+# boards behind the front strip: x along the strip, height on it, from the drawing of both cards at 3.66 and 3.8 px a mm
+# the real lamp board runs on to x = 186.7; here it ends at the corner moulding of the closed model's lid
+LED_BOARD = [(4.9, 25.8), (6.9, 27.4), (39.2, 27.4), (41.9, 25.8), (51.4, 25.8), (54.2, 27.4), (158.8, 27.4), (161.5, 25.8), (169.7, 25.8), (169.7, 17.0), (162.6, 17.0), (162.6, 12.1), (26.0, 12.1), (24.4, 10.5), (24.4, 6.4), (4.9, 6.4), (4.9, 17.3), (2.8, 19.8), (2.8, 24.0)]  # fmt: skip
+SWITCH_BOARD = [(-129.5, 30.6), (-67.4, 30.6), (-65.8, 24.5), (-54.2, 24.5), (-52.4, 30.6), (7.4, 30.6), (10.8, 27.4), (10.8, 5.1), (-129.5, 5.1)]  # fmt: skip
+LEDS = [86.4 + 15.95 * i for i in range(6)]
+# screws that close the keyboard's rear plate
+KEY_SCREWS = [(-181, 13), (-176, -47), (-105, -48), (-42, -49), (46, -49), (107, -48), (171, -49), (-101, 72), (-43, 72), (34, 73), (111, 72), (167, 73), (-142, 15), (-46, 14), (36, 10), (106, 11), (164, 23)]  # fmt: skip
 
 DRIVE_BOARD = [
     (505, 82),
@@ -249,7 +266,7 @@ FLYWHEEL, PULLEY = (347, 363, 118), (800, 563, 20)
 
 STEPS = [
     "Take the two backup batteries out from below",
-    "Undo the five screws underneath",
+    "Undo the seven screws underneath",
     "Lift the upper half off and tip it back",
     "Lift out the keyboard",
     "Lift out the disk drive with its frame",

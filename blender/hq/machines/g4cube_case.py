@@ -118,7 +118,7 @@ def acrylic(m, arts):
     geo.cut(ob, [geo.loft("s", hole, None)])
     cuts = [stadium_cut(TOP - 1, H + 1, (120.0, 3.6), (149.4, 13.9), SLOT_F), stadium_cut(TOP - 1, H + 1, (144, 15), (144, 15), SLOT_R)]
     cuts.append(stadium_cut(TOP - 1, H + 1, VENT[:2], VENT[:2], VENT[2], 0.8))
-    cuts += [geo.cylinder("s", 4.2, TOP - 1, H + 1, "z", None, (s * 75.0, 1.0), 16) for s in (-1, 1)]
+    cuts += [geo.cylinder("s", 3.1, TOP - 1, H + 1, "z", None, (s * 75.0, 1.0), 16) for s in (-1, 1)]
     cuts.append(geo.prism("s", cable_arch(), "y", 82, 104, None))
     geo.cut(ob, cuts)
     import bmesh
@@ -177,7 +177,8 @@ def box(m, arts):
     out.append(geo.face("sleeve_seam", [(x, BOX / 2 + 0.03, z) for x, z in seam], (0, 1, 0), m["brickd"]))
     out += apple(m, arts)
     d = m["decal"]
-    out.append(geo.decal("d_shadow", 74, 46, (0.6, BOX / 2 + 0.16, 91.6), (-1, 0, 0), (0, 0, 1), d, arts["approvals_sh"][0]))
+    out.append(geo.decal("d_appleshadow", 72, 72, (0, -BOX / 2 - 0.1, 157.5), (1, 0, 0), (0, 0, 1), d, arts["apple_shadow"][0]))
+    out.append(geo.decal("d_shadow", 90, 52, (0, BOX / 2 + 0.16, 93.0), (-1, 0, 0), (0, 0, 1), d, arts["approvals_sh"][0]))
     out.append(geo.decal("d_print", 74, 46, (0, W / 2 + 0.06, 93.0), (-1, 0, 0), (0, 0, 1), d, arts["approvals"][0]))
     out.append(geo.decal("d_power", 9, 9, (0, 51.0, TOP + 0.1), (1, 0, 0), (0, 1, 0), d, arts["power"][0]))
     return out
@@ -231,7 +232,7 @@ def grille(m):
 
 
 def screws(m, arts):
-    """The two turned steel discs, nearly flush with the top."""
+    """The two turned steel discs, each standing on a short neck over the top."""
     out = []
     for s in (-1, 1):
         at = (s * 75.0, 1.0)
@@ -239,10 +240,9 @@ def screws(m, arts):
         def turn(name, q, mat, top=True, at=at):
             return geo.loft(name, [[(at[0] + r * math.cos(math.pi * i / 14), at[1] + r * math.sin(math.pi * i / 14), z) for i in range(28)] for r, z in q], mat, False, top)
 
-        # no neck is seen through the slab in the photos, so none is drawn: the disc lies just over the surface
-        out.append(turn("sleeve_screw", [(3.0, H - 0.2), (3.0, H + 0.25), (4.7, H + 0.35), (5.0, H + 0.7), (5.0, H + 2.0), (4.7, H + 2.4)], m["steel"]))
+        out.append(turn("sleeve_screw", [(2.8, H - 0.5), (2.8, H + 1.7), (3.4, H + 2.0), (4.8, H + 2.3), (5.0, H + 2.5), (5.0, H + 3.0), (4.7, H + 3.3)], m["steel"]))
         rect = arts["turned"][0]
-        ring = [(at[0] + 4.65 * math.cos(math.pi * i / 14), at[1] + 4.65 * math.sin(math.pi * i / 14), H + 2.43) for i in range(28)]
+        ring = [(at[0] + 4.65 * math.cos(math.pi * i / 14), at[1] + 4.65 * math.sin(math.pi * i / 14), H + 3.33) for i in range(28)]
         disc = geo.face("sleeve_disc", ring, (0, 0, 1), m["sheet"])
         lay = pl.layer(disc.data, "art").data
         for lp in disc.data.loops:
@@ -358,7 +358,8 @@ def bare(ob, at=None):
             return False
         y = c.y - at[1]
         rim = -BOX / 2 - 2.03 < y < -BOX / 2 - 0.1 and f.material_index in sheet  # white rim of the apple: specks from afar
-        return rim or (f.material_index in ink and y > 80 and c.z < 120)
+        shade = -BOX / 2 - 0.15 < y < -BOX / 2 - 0.05  # the apple's soft shadow would leave its square in the bake
+        return rim or (f.material_index in ink and (shade or (y > 80 and c.z < 120)))
 
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if gone(f)], context="FACES")
     bm.to_mesh(ob.data)

@@ -28,9 +28,9 @@ def curve(p, step=3.0):
     return [*out, p[-1]]
 
 
-def draw(k):
-    """The picture at k pixels a drawn unit."""
-    rnd = random.Random(6600)
+def draw(k, runs=None, seed=6600):
+    """The picture at k pixels a drawn unit; `runs` = bundles of another chassis, whose names may also be pairs of colours."""
+    rnd = random.Random(seed)
     q = k * 2
     W, HH = X[1] - X[0], Y[1] - Y[0]
     im = art.Image.new("RGB", (round(W * q), round(HH * q)), (20, 17, 18))
@@ -130,11 +130,11 @@ def draw(k):
         x, y = rnd.uniform(260, 480), rnd.uniform(560, 900)
         pair([(x, y), (x + rnd.uniform(-16, 16), y + 180), (x + rnd.uniform(-30, 30), min(1390, y + rnd.uniform(320, 480)))], some("purple", "purple", "black"), rnd.uniform(0.55, 0.9), 2.2)
     # the bundles under the modelled ones
-    for name, path, n, wide in bundles():
+    for name, path, n, wide in runs or bundles():
         for _ in range(n):
             j = [rnd.gauss(0, wide) for _ in path]
             m = rnd.gauss(0, wide * 0.8)
-            pair([(x + m + v * 0.6, y + v * 0.8 - m * 0.4) for (x, y), v in zip(path, j, strict=True)], PAIRS[name], rnd.uniform(0.6, 1), 2.3)
+            pair([(x + m + v * 0.6, y + v * 0.8 - m * 0.4) for (x, y), v in zip(path, j, strict=True)], PAIRS.get(name, name), rnd.uniform(0.6, 1), 2.3)
     return im.resize((round(W * k), round(HH * k)), art.Image.LANCZOS)
 
 
@@ -154,7 +154,7 @@ def bundles():
 
 def strip(name, w=96, h=16):
     """The two colours of a pair along 60 mm of it, for the modelled strands."""
-    a, b = PAIRS[name]
+    a, b = PAIRS.get(name, name)
     im = art.Image.new("RGB", (w * 2, h * 2), a)
     d = art.ImageDraw.Draw(im)
     n = 6

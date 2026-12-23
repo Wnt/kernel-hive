@@ -20,6 +20,25 @@ WELL = (143.0, 335.0, 309.0, 251.0)  # y front, y back, half width front and bac
 PEDESTAL = (707.0, 79.0, 94.0, 1154.0)
 
 
+def art(a):
+    from machines import cdc6600_art
+
+    return cdc6600_art.artwork(a)
+
+
+def open_art(a):
+    from machines import cdc6600_console_art
+
+    return cdc6600_console_art.artwork(a)
+
+
+def open_kit(a, arts):
+    """The console comes apart as a unit of its own: cdc6600_console.open.glb."""
+    from machines import cdc6600_console_open
+
+    return cdc6600_console_open.kit(a, arts)
+
+
 def on_face(parts):
     """From the frame of the housing's face (x, depth, height along it) to the console's."""
     for p in parts:

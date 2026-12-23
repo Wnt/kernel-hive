@@ -8,6 +8,7 @@ import inside
 import pipeline as pl
 from bits import Kit, Matrix
 from machines import fsa1gt_layout as lay
+from machines import fsa1gt_under as solder
 from machines.fsa1gt_layout import ZB, X, Y
 
 
@@ -25,7 +26,7 @@ def board(m, uv):
     )
     geo.cut(
         ob,
-        [*(drill(X(u), Y(v), 1.75) for u, v in lay.SCREWS), *(drill(x, y, 2.3) for x, y in lay.CASE_HOLES), room],
+        [*(drill(X(u), Y(v), 1.75) for u, v in lay.SCREWS), room],
         m["board"],
     )
     ob.data.materials.clear()
@@ -234,7 +235,7 @@ def sockets(k):
         k.at(X(u), Y(v), ZB)
         inside.shroud(k, w, 5.8, 5.6, "cream", 0.8)
         for i in range(n):
-            k.box(0.6, 0.6, 4.2, "tin", (i - (n - 1) / 2) * 2.4, 0, 1.6)
+            k.box(0.6, 0.6, 4.2, "tin", (i - (n - 1) / 2) * 2.0, 0, 1.6)
     u, v, w = lay.FLEX
     k.at(X(u), Y(v), ZB).box(w, 6.2, 4.6, "black", z=0.1)
     k.box(w - 1.4, 1.9, 1.5, "foam", 0, -1.6, 4.7)
@@ -298,6 +299,25 @@ def ports(k):
             k.at(174.4, y + (i - 4) * 2.2, ZB).box(3.4, 0.6, 0.6, "tin", z=2.4)
 
 
+def socket_plates(m, uv, flat):
+    """Steel sheet behind the rear sockets and the brackets of the two controller sockets."""
+    ob = geo.prism(
+        "bits_socketplate", [(31.0, 10.6), (175.6, 10.6), (175.6, 27.4), (31.0, 27.4)], "y", 200.85, 201.15, m["bits"]
+    )
+    holes = [
+        geo.cylinder("h", r, 199, 203, "y", None, q, 20)
+        for *q, r in ((166, 17, 6.9), (144, 17, 9), (120, 17, 8.4), (101, 17, 8.4), (83.5, 15, 5))
+    ]
+    geo.cut(ob, [*holes, geo.box("h", (39.6, 4, 12.4), (52, 201, 10.7), None, 0)], m["bits"])
+    k = Kit(uv)
+    for x, y0, y1, foot in ((190.55, 32.5, 61.5, 28.0), (195.52, 142.5, 171.5, 170.0)):
+        k.at(x, (y0 + y1) / 2, ZB + 0.1).box(0.2, y1 - y0, 13.6, "sheet")
+        k.at(184.0, foot, ZB + 0.02).box(9.0, 9.0, 0.5, "sheet")  # foot under the board's screw
+        k.at(189.2 if x < 191 else 191.4, foot, ZB + 0.02).box(2.8 if x < 191 else 8.2, 9.0, 0.5, "sheet")
+    k.at(189.4, 30.8, ZB + 0.02).box(2.4, 3.6, 13.0, "sheet")
+    return [flat(ob, "sheet"), k.make("bits_brackets", m["bits"])]
+
+
 def loose(m, uv, rects, flat):
     """Everything that stays on the board, but the board itself and the chips."""
     k = Kit(uv, rects)
@@ -307,4 +327,5 @@ def loose(m, uv, rects, flat):
     small(k)
     sockets(k)
     ports(k)
-    return [k.make("bits_loose", m["bits"]), *cartridge(m, uv, flat)]
+    solder.parts(k, lay.Z0)
+    return [k.make("bits_loose", m["bits"]), *cartridge(m, uv, flat), *socket_plates(m, uv, flat)]
