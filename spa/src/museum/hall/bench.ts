@@ -123,7 +123,7 @@ export class Bench {
     this.bareTable(place, away).then((table) => {
       if (this.kit !== kit) { table.dispose(); return; }
       this.table = table;
-      table.show(this.t > 0);
+      table.show(this.t > 0 || !this.leaving);
       this.redraw();
     }).catch((error: unknown) => console.warn('[museum]', error));
     this.show(0);
@@ -189,7 +189,10 @@ export class Bench {
     // Whole, it is the closed model again, with its picture and its leads.
     this.kit.scene.visible = t > 0;
     this.exact.hide(this.machine, t > 0, this.unit);
-    this.table?.show(t > 0);
+    // The neighbours come back together with their shade on the table, not one before the other.
+    const back = t === 0 && this.leaving;
+    for (const thing of this.put) thing.visible = back;
+    this.table?.show(!back);
   }
 
   /** Moves on by dt seconds and says whether anything moved. */
