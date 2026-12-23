@@ -80,9 +80,9 @@ export interface TourPart {
 }
 export interface HallMachine extends TourMachine {
   floor: boolean;
-  /** Metres it moves to its right to come apart: the table beside it is gone then,
+  /** Metres it moves to its right and forward to come apart: the table beside it is gone then,
    *  and its parts need the middle of the hollow. */
-  aside: number;
+  aside: [number, number];
   holder: Group;
   target: Mesh;
   body: Mesh | null;
@@ -279,11 +279,17 @@ export function printCard({ face }: Card, picture: Texture | null) {
 /** The picture of a part's baked light. */
 export const lightOf = ({ file }: Pick<TourPart, 'file'>) => `${file}-light.webp`;
 
-/** How far to the right of a machine that has a table beside it the visitor stands,
- *  which is before the middle of its hollow. */
-export function asideOf({ key, with: joined = [] }: Pick<TourMachine, 'key' | 'with'>, matrix: number[], stops: Walk['stops']) {
-  const stand = joined.some(({ model }) => model.startsWith('table_')) && stops.find((stop) => stop.key === key)?.stand;
-  return stand ? (stand[0] - matrix[12]) * matrix[0] + (stand[1] - matrix[14]) * matrix[2] : 0;
+/** The Onyx lays its boards out wider than its hollow is at the back: it comes to
+ *  the middle and forward, to where the walls open. */
+const ROOM_APART: Record<string, [number, number]> = { onyx: [0.9, 0.35] };
+
+/** How far to the right and forward a machine moves to come apart. One that has a table
+ *  beside it goes before its visitor, who stands before the middle of the hollow. */
+export function asideOf({ key, with: joined = [] }: Pick<TourMachine, 'key' | 'with'>, matrix: number[], stops: Walk['stops']): [number, number] {
+  if (!joined.some(({ model }) => model.startsWith('table_'))) return [0, 0];
+  if (ROOM_APART[key]) return ROOM_APART[key];
+  const stand = stops.find((stop) => stop.key === key)?.stand;
+  return [stand ? (stand[0] - matrix[12]) * matrix[0] + (stand[1] - matrix[14]) * matrix[2] : 0, 0];
 }
 
 export async function buildPlace(part: TourPart, shelf: TextureShelf): Promise<Place> {

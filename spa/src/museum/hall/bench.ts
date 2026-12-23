@@ -159,7 +159,12 @@ export class Bench {
 
   private lay(t: number) {
     if (!this.kit || !this.machine || !this.unit) return;
-    if (!this.unit.joined) this.kit.scene.position.x = this.machine.aside * smooth(Math.min(1, t / ASIDE_STEPS));
+    if (!this.unit.joined) {
+      const gone = smooth(Math.min(1, t / ASIDE_STEPS));
+      const [right, forward] = this.machine.aside;
+      const [x, y, z] = this.unit.pos ?? [0, 0, 0];
+      this.kit.scene.position.set(x + right * gone, y, z + forward * gone);
+    }
     this.kit.set(t);
   }
 
