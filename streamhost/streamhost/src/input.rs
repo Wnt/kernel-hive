@@ -94,6 +94,19 @@ impl MouseState {
         self.applied_cseq
     }
 
+    fn note_button(&mut self, btn: u8, down: bool) {
+        let bit = 1u8 << (btn & 7);
+        if down {
+            self.buttons |= bit;
+        } else {
+            self.buttons &= !bit;
+        }
+    }
+
+    fn is_down(&self, btn: u8) -> bool {
+        self.buttons & (1u8 << (btn & 7)) != 0
+    }
+
     /// Re-arm the per-CONNECTION fields for a new client session while KEEPING
     /// the guest-cursor position model (`rel`) and the daemon-wide re-home epochs.
     /// The guest cursor belongs to the guest, not the browser tab: a reload (a new
@@ -351,6 +364,34 @@ pub async fn rel_motion_bounded(cap: &Capture, dx: i32, dy: i32) {
 
 pub async fn button(cap: &Capture, btn: u32, down: bool) {
     crate::input_telemetry::record_edge(false);
+    send_button(cap, btn, down).await;
+}
+
+/// When a release on QEMU's own mouse is said again, after it was first sent.
+const RELEASE_RESTATE_MS: [u64; 2] = [150, 450];
+
+/// Say a release again. QEMU's PS/2 mouse DROPS a packet its 16-byte queue has
+/// no room for, and everything while the guest has reporting off, and answers
+/// OK all the same; the button then stays down until the mouse next moves. The
+/// packet states the whole mask, so a repeat is a no-op to a guest that got the
+/// first. Stops as soon as the button is down again.
+fn restate_release(cap: &Capture, mouse: &SharedMouse, btn: u32) {
+    let (cap, mouse) = (cap.clone(), mouse.clone());
+    tokio::spawn(async move {
+        let sent = tokio::time::Instant::now();
+        for ms in RELEASE_RESTATE_MS {
+            tokio::time::sleep_until(sent + std::time::Duration::from_millis(ms)).await;
+            // Held across the send: a press notes itself here before it is sent.
+            let st = mouse.lock().await;
+            if st.is_down(btn as u8) {
+                return;
+            }
+            send_button(&cap, btn, false).await;
+        }
+    });
+}
+
+async fn send_button(cap: &Capture, btn: u32, down: bool) {
     let Some(conn) = cap.main_conn.as_ref() else {
         return;
     };
@@ -543,7 +584,7 @@ pub async fn handle(
         if !released.is_empty() {
             let mut st = mouse.lock().await;
             for btn in released {
-                st.buttons &= !(1u8 << (btn & 7));
+                st.note_button(btn, false);
             }
         }
     }
@@ -574,15 +615,7 @@ pub async fn handle(
             let btn = rec[1] as u32;
             let down = rec[2] != 0;
             crate::input_telemetry::set_button(btn as u8, down);
-            {
-                let mut st = mouse.lock().await;
-                let bit = 1u8 << (btn & 7);
-                if down {
-                    st.buttons |= bit;
-                } else {
-                    st.buttons &= !bit;
-                }
-            }
+            mouse.lock().await.note_button(btn as u8, down);
             // Before the edge, so a session cut short on the way still owes the release.
             keys.lock().await.note_button(btn as u8, down);
             // THE CARRIED POSITION. The client states where this edge happens, in
@@ -685,6 +718,9 @@ pub async fn handle(
                 }
                 button(cap, btn, down).await;
                 crate::x11_warp::edge_done();
+                if !down {
+                    restate_release(cap, mouse, btn);
+                }
             }
         }
         // Routing, pacing, per-session held-state and the eventual teardown
