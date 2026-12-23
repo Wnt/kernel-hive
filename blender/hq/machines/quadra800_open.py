@@ -219,7 +219,7 @@ def open_kit(a, arts):
         [
             mv(5, (-4, 0, 0), (0.28, 0.34)),
             mv(5, (0, 0, 250), (0.34, 0.52)),
-            mv(5, (570, 0, 0), (0.52, 0.7)),
+            mv(5, (552, 0, 0), (0.52, 0.7)),
             mv(5, (0, -60, -220), (0.7, 0.84)),
         ],
         "One flat cable of 50 wires serves the hard disk and the CD-ROM drive.",
