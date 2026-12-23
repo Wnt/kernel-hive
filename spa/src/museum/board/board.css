@@ -1,0 +1,20 @@
+/* The case of the keyboard, from edge to edge; the home bar of a phone lies on its lower rim. */
+.machine-keys {
+  padding: 0 max(3px, env(safe-area-inset-right)) max(5px, env(safe-area-inset-bottom)) max(3px, env(safe-area-inset-left));
+  background: linear-gradient(var(--shell-light), var(--shell) 14px); box-shadow: 0 -1px 0 var(--shell-dark), 0 -6px 18px rgba(0, 0, 0, 0.3);
+  color: var(--print); user-select: none; -webkit-user-select: none; touch-action: none;
+}
+.machine-keys-strip { display: flex; height: 40px; }
+.machine-keys-strip button {
+  min-width: 64px; height: 40px; padding: 0 12px; border: 0; background: none; color: inherit; opacity: 0.6;
+  font: 600 13px/1 Helvetica, Arial, sans-serif; touch-action: manipulation; cursor: pointer;
+}
+.machine-keys-strip button[aria-pressed='true'] { opacity: 1; box-shadow: inset 0 -3px currentColor; }
+.museum .machine-keys-strip button:focus-visible { outline-color: currentColor; outline-offset: -4px; }
+.machine-keys-strip .machine-keys-close { display: grid; place-items: center; margin-left: auto; opacity: 0.85; }
+.machine-keys-well {
+  display: flex; justify-content: center; border-radius: 5px; background: var(--well); box-shadow: 0 0 0 2px var(--shell-dark);
+}
+.key-board { display: block; overflow: visible; }
+.key-cap { transition: transform 0.05s; }
+@media (prefers-reduced-motion: reduce) { .key-cap { transition: none; } }

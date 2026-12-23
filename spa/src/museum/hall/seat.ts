@@ -152,8 +152,10 @@ export class Seat {
   private eye = new PerspectiveCamera();
   private goal = new PerspectiveCamera();
   /** The desk and the shape of the picture that `goal` was made for. */
-  private made: { desk: Desk; aspect: number } | null = null;
+  private made: { desk: Desk; aspect: number; bare: boolean } | null = null;
   private pose: Pose | null = null;
+  /** The page shows this machine's keyboard itself: what is left free is for the screen alone. */
+  bare = false;
   /** What a keyboard on the page hides of the picture, in pixels from its foot. */
   covered = 0;
   /** What the buttons hide, in pixels from its top. */
@@ -249,12 +251,12 @@ export class Seat {
     const free = Math.max(0.35, 1 - (this.covered + this.over) / high);
     const fov = (2 * Math.atan(Math.tan((FOV * Math.PI) / 360) / free) * 180) / Math.PI;
     const aspect = wide / (high * free);
-    if (this.made?.desk !== this.desk || this.made.aspect !== aspect) {
+    if (this.made?.desk !== this.desk || this.made.aspect !== aspect || this.made.bare !== this.bare) {
       if (this.pose) this.pose(this.goal, aspect);
-      else lookAtDesk(this.desk, aspect, this.goal);
+      else lookAtDesk(this.bare ? { ...this.desk, keys: [] } : this.desk, aspect, this.goal);
       if (!this.made || !this.pose) this.eye.quaternion.copy(this.goal.quaternion);
       if (!this.made) this.eye.position.copy(this.goal.position);
-      this.made = { desk: this.desk, aspect };
+      this.made = { desk: this.desk, aspect, bare: this.bare };
       this.redraw();
     }
     const k = smooth(this.near);

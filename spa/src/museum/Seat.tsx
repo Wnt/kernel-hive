@@ -9,6 +9,8 @@ import type { GestureState, Vec2 } from '../ui/grid/StreamView/types';
 import { useTouchControl } from '../ui/grid/StreamView/useTouchControl';
 import { deviceDrawingFor } from '../ui/device/deviceRegistry';
 import { OnScreenKeyboard } from '../ui/keyboard/OnScreenKeyboard';
+import { boardFor } from './board';
+import MachineKeyboard from './board/MachineKeyboard';
 import type { Hall } from './hall/engine';
 import Icon from './icons';
 import { modelKeys } from './modelKeys';
@@ -67,6 +69,8 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
   // One finger is the trackpad of the station page. The picture is on the glass, so
   // that is where its size on the page is measured, enlarged as it is.
   const drawing = deviceDrawingFor(vm.id);
+  /** A keyboard for the thumbs that is the machine's own. */
+  const board = boardFor(vm.id);
   const pointed = drawing?.pointer !== 'none';
   const pointerRel = Boolean(binding.pointerRel);
   const controlRef = useRef(control);
@@ -123,6 +127,7 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
     const measure = () => {
       hall.seat.covered = keys.current ? window.innerHeight - keys.current.getBoundingClientRect().top : 0;
       hall.seat.over = buttons.current && window.innerWidth < window.innerHeight ? buttons.current.getBoundingClientRect().bottom : 0;
+      hall.seat.bare = Boolean(keys.current && board);
       hall.redraw();
     };
     measure();
@@ -134,8 +139,9 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
       window.removeEventListener('resize', measure);
       hall.seat.covered = 0;
       hall.seat.over = 0;
+      hall.seat.bare = false;
     };
-  }, [hall, keyboard]);
+  }, [board, hall, keyboard]);
 
   return (
     <section aria-label={`Using ${vm.displayName}`}>
@@ -168,7 +174,8 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
       {!holding && !paused && <Waiting phase={phase} onRetry={onRetry ?? reconnectNow} />}
       {keyboard && (
         <div ref={keys} className="museum-seat-keys" onPointerDownCapture={() => { if (live) onInput?.(); }}>
-          <OnScreenKeyboard handle={control} osId={vm.id} variant="sheet" onRequestClose={() => setKeyboard(false)} />
+          {board ? <MachineKeyboard board={board} control={control} onClose={() => setKeyboard(false)} />
+            : <OnScreenKeyboard handle={control} osId={vm.id} variant="sheet" onRequestClose={() => setKeyboard(false)} />}
         </div>
       )}
     </section>
