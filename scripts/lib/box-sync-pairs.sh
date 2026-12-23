@@ -294,7 +294,6 @@ box_sync_load_pairs() {
   # shared template gives every other station. Per-instance drop-in rather than
   # a template edit; the reasoning is in the .conf itself.
   box_sync_add_pair openvms-start-timeout streamhost/deploy/streamhost@openvms.service.d/start-timeout.conf /etc/systemd/system/streamhost@openvms.service.d/start-timeout.conf exact repo daemon-reload
-  box_sync_add_pair mvs38-start-timeout streamhost/deploy/streamhost@mvs38.service.d/start-timeout.conf /etc/systemd/system/streamhost@mvs38.service.d/start-timeout.conf exact repo daemon-reload
   box_sync_add_pair sailfish-seriald-unit streamhost/deploy/seriald-sailfishos.service /etc/systemd/system/seriald-sailfishos.service exact repo daemon-reload
   box_sync_add_pair sailfish-seriald streamhost/stations/sailfishos/seriald.py "$BOX_ROOT/stations/sailfishos/seriald.py" exact repo
   # Per-station network-link helper pairs live in their own file — this one hit
