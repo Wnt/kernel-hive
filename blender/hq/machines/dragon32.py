@@ -112,3 +112,8 @@ def build(a, arts):
         "panels": {"panel_top": {"of": "system", "parts": top, "pivot": (x, y + 187, z + 53), "move": (0, 0, 130), "order": 1}},
         "bays": {"system": ((x - 115, y + 132, z + 4), (x + 88, y + 352, z + 50))},
     }  # fmt: skip
+
+
+from machines.dragon32_open import open_art, open_kit  # noqa: E402
+
+__all__ = ["art", "build", "open_art", "open_kit"]
