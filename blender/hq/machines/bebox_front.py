@@ -120,8 +120,10 @@ def bezel(m, arts):
     out.append(geo.box("badgeplate", (27.8, 0.8, 28.2), (0, BY - 0.3, 331.9), m["steel"], 0.25, 1))
     out.append(geo.decal("badge", 27.4, 27.8, (0, BY - 0.72, 346.0), (1, 0, 0), (0, 0, 1), m["print"], arts["badge"][0]))
     fl = geo.box("surround", (2 * BX - 0.6, 2.5, 45.6), (0, BY + 1.25, 191.0), m["navy"], 0.5, 2)
-    geo.cut(fl, [geo.prism("c", geo.rrect(101, 26, 0.6, 2, -0.6, 222.6), "y", 0, 30, None)])
+    geo.cut(fl, [geo.prism("c", geo.rrect(103.8, 26, 0.6, 2, -0.1, 222.6), "y", 0, 30, None)])
     out.append(fl)
+    for x in (35.8, 38.0, 40.7, 58.6, 61.2, 63.8):  # two rows of three pegs that show below the bay block
+        out.append(geo.box("baypeg", (1.5, 1.8, 3.0), (x, BY + (1.6 if x < 50 else 2.6), BZ0 - 2.3), m["navy"], 0.4, 1))
     return out
 
 
@@ -156,8 +158,9 @@ def cdrom(m, arts):
     geo.cut(f, [geo.prism("c", rect(X(6.4), X(140.6), Z(24.4), Z(4.9), 1.2, 4), "y", -2, 0.7, None)])  # stepped frame round the door
     geo.cut(f, [geo.prism("c", rect(X(8.4), X(138.6), Z(22.6), Z(6.8), 0.8), "y", -2, 2.8, None),
                 geo.prism("c", rect(X(21.5), X(126.6), Z(38.4), Z(30.2), 0.6), "y", -2, 0.8, None),
-                geo.prism("c", rect(X(131.8), X(137.4), Z(37.6), Z(36.0), 0.3), "y", -2, 2.5, None)])  # fmt: skip
-    geo.cut(f, [geo.prism("c", ports.circle(2.7, 14, X(13.4), Z(33)), "y", -2, 5, None)], m["black"])
+                geo.prism("c", rect(X(131.6), X(139.0), Z(36.9), Z(33.2), 1.8, 4), "y", -2, 0.6, None)])  # fmt: skip
+    geo.cut(f, [geo.prism("c", ports.circle(4.0, 24, X(13.6), Z(33.2)), "y", -2, 0.7, None)])  # hollow round the jack
+    geo.cut(f, [geo.prism("c", ports.circle(2.5, 16, X(13.6), Z(33.2)), "y", -2, 5, None), geo.prism("c", ports.circle(0.6, 10, X(35.9), Z(28.1)), "y", -2, 4, None)], m["black"])
     door = geo.box("cddoor", (129.0, 2.4, 14.8), (X(73.5), 1.9, Z(22.2)), c, 0.6, 2)
     mark = geo.decal("d_disc", *art_be.DISC, (X(119.0), 0.64, 27.3), (1, 0, 0), (0, 0, 1), m["decal"], arts["disc"][0])
     out = [f, door, mark, geo.box("cdlip", (128.0, 0.6, 2.0), (X(73.5), 0.55, Z(21.6)), c, 0.2, 1)]
@@ -165,9 +168,12 @@ def cdrom(m, arts):
     geo.cut(bar, [geo.prism("c", rect(X(24), X(37), Z(35.9), Z(32.5), 0.4), "y", -2, 0.7, None)], m["dark"])
     out += [bar, geo.box("cdeject", (17.2, 2.0, 7.4), (X(117.4), 0.35, Z(38.0)), c, 0.6, 2)]
     w = geo.cylinder("cdwheel", 6, Z(35.6), Z(32.8), "z", m["dark"], (X(30.5), 5.4), 24)
-    out += [w, ports_disc(m, X(13.4), Z(33), 2.7, 3.4), geo.box("cdlamp", (5.4, 1, 1.5), (X(134.6), 1.2, Z(37.6)), m["lampoff"], 0)]
-    ring = [(ports.circle(3.7, 18), -0.02), (ports.circle(3.6, 18), -0.4), (ports.circle(2.7, 18), -0.4), (ports.circle(2.7, 18), 0.4)]
-    out.append(geo.loft("cdjack", [geo.xz(ports.at(p, X(13.4), Z(33)), y) for p, y in ring], m["dark"], False, False))
+    out += [w, ports_disc(m, X(13.6), Z(33.2), 2.5, 3.4)]
+    out.append(geo.prism("cdlamp", rect(X(132.7), X(137.9), Z(36.3), Z(33.8), 1.2, 4), "y", 0.35, 1.2, m["lampoff"]))
+    ring = [(ports.circle(r, 16), y) for r, y in ((2.55, 0.72), (2.45, 0.3), (2.0, 0.3), (1.9, 1.2))]
+    out.append(geo.loft("cdjack", [geo.xz(ports.at(p, X(13.6), Z(33.2)), y) for p, y in ring], m["dark"], False, False))
+    for n, u, v, y in (("phones", 13.6, 26.8, -0.04), ("wedge", 27.9, 28.1, -0.04), ("eject", 117.9, 34.2, -0.69)):
+        out.append(geo.decal("d_cd" + n, art_be.SIGN, art_be.SIGN, (X(u), y, Z(v)), (1, 0, 0), (0, 0, 1), m["decal"], arts["cd_" + n][0]))
     return out
 
 
@@ -178,11 +184,13 @@ def ports_disc(m, x, z, r, y):
 def floppy(m, arts):
     """3.5 inch drive front, 100 x 25, round its own origin: middle of its face, bottom edge."""
     c = m["drive"]
+    q = lambda x0, x1, y, z0, z1: [(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)]  # noqa: E731
+    r = lambda x0, x1, y, z: [(x0, -2, z), (x1, -2, z), (x1, y, z), (x0, y, z)]  # noqa: E731
     f = geo.box("fd", (100, 7, 25.0), (0, 3.5, 0), c, 0.7, 2)
     geo.cut(f, [geo.prism("c", rect(-45.2, 46.0, 13.3, 18.6, 0.3), "y", -2, 3.8, None)])  # trough of the disk opening
-    q = lambda x0, x1, y, z: [(x0, -2, z), (x1, -2, z), (x1, y, z), (x0, y, z)]  # noqa: E731
-    geo.cut(f, [geo.hull("c", q(-13.0, 15.0, 4.6, 18.2), q(-14.4, 16.6, 0.3, 21.9), None)])  # finger notch above it
-    geo.cut(f, [geo.hull("c", q(-15.4, 17.4, 0.5, 4.4), q(-14.4, 14.6, 4.4, 13.6), None)])  # bright ramp below, side walls aslant
+    geo.cut(f, [geo.hull("c", q(-45.2, 46.0, 1.4, 13.3, 18.7), q(-46.6, 47.4, -0.1, 12.2, 20.0), None)])  # its slanting rim
+    geo.cut(f, [geo.hull("c", r(-15.4, 15.4, 4.6, 18.2), r(-15.9, 15.9, 1.6, 22.3), None)])  # finger notch above it
+    geo.cut(f, [geo.hull("c", r(-16.0, 16.0, 0.5, 4.3), r(-14.8, 14.8, 4.4, 13.6), None)])  # bright ramp below, side walls aslant
     geo.cut(f, [geo.prism("c", rect(26.0, 38.6, 2.4, 8.2, 0.4), "y", -2, 2.0, None), geo.prism("c", rect(-26.8, -21.2, 4.6, 6.4, 0.2), "y", -2, 1.5, None)])
     flap = geo.box("fdflap", (90.2, 1.0, 4.3), (0.4, 3.4, 13.8), c, 0.3, 2)
     out = [f, flap, geo.box("fdeject", (12.0, 3.4, 5.2), (32.3, 0.9, 2.7), c, 0.6, 2), geo.box("fdlamp", (5.4, 0.8, 1.6), (-24.0, 1.0, 4.7), m["lampoff"], 0)]
@@ -191,5 +199,5 @@ def floppy(m, arts):
 
 def drives(m, arts):
     cd = [geo.move(p, (0, BY - 0.2, 238.2)) for p in cdrom(m, arts)]
-    fd = [geo.move(p, (-0.6, BY + 0.2, 210.1)) for p in floppy(m, arts)]
+    fd = [geo.move(p, (1.1, BY + 0.2, 210.1)) for p in floppy(m, arts)]
     return cd + fd

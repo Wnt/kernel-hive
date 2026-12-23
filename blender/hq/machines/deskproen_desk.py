@@ -10,7 +10,7 @@ import keyboard as kb
 import parts
 import ports
 
-from machines import deskproen_art as print_art
+from machines import deskproen_keyart as keyart
 from machines.deskproen_kit import cling, curve, ribbon, tree
 
 U = kb.U
@@ -18,25 +18,29 @@ TOP = (6.0, 4.6)
 KW, KD, KH = 457.2, 165.1, 38.1
 SLOPE = 4.6  # degrees, of the key plane
 X0 = -KW / 2 + 13.5  # left edge of the keys
-Y0 = 147.0  # rear edge of the function keys, on the key plane
+Y0 = 140.0  # rear edge of the function keys, on the key plane
+CAPS = 1.46  # width of the raised part of the Caps Lock key, in key pitches
 CORD = (-168.0, KD - 1, 19.0)
 MCORD = (6.0, 122.0, 10.0)
 
 
 def layout():
-    big, mid, small = 3.9, 2.35, 1.9
+    big, mid = 3.9, 2.65
 
     def one(s):
         return [("t", 1.5, 4.6, big, s)]
 
     def two(a, b):
-        return [("t", 1.6, 4.3, 3.0, a), ("t", 1.6, 9.9, 3.0, b)]
+        return [("t", 1.6, 4.3, 3.0, a), ("t", 1.6, 10.1, 3.0, b)]
 
-    def word(*rows):
-        return [("t", 1.4, 3.6 + i * 2.95, mid if len(rows) < 3 else small, s) for i, s in enumerate(rows)]
+    def word(*rows, y=6.6):
+        return [("t", 1.4, y + i * 3.1, mid, s) for i, s in enumerate(rows)]
 
     def fn(f, x, y, s):
         return ("fn", x, y, s, f)
+
+    def way(w, x, y, s=5.9):
+        return fn(keyart.pointer(w), x, y, s)
 
     keys = []
 
@@ -45,42 +49,38 @@ def layout():
         keys.extend(got)
 
     nav, pad = 15.38 * U, 18.76 * U
-    line(0, 0, [(1, word("Esc"))], 0)
+    line(0, 0, [(1, word("Esc", y=7.0))], 5)
     for g in range(3):
-        line((2 + g * 4.5) * U, 0, [(1, word(f"F{g * 4 + i + 1}")) for i in range(4)], 0)
-    line(nav, 0, [(1, word("Print", "Screen", "SysRq")), (1, word("Scroll", "Lock")), (1, word("Pause", "Break"))], 0)
+        line((2 + g * 4.5) * U, 0, [(1, word(f"F{g * 4 + i + 1}", y=7.0)) for i in range(4)], 5)
+    printed = [*word("Print", "Scrn", y=3.6), fn(keyart.rule, 1.4, 7.6, 8.6), *word("SysRq", y=10.7)]
+    line(nav, 0, [(1, printed), (1, word("Scroll", "Lock", y=5.8)), (1, [*word("Pause", y=4.4), fn(keyart.rule, 1.4, 6.0, 8.6), *word("Break", y=9.8)])], 5)
     y = 1.36 * U
     num = [two(a, b) for a, b in zip("~!@#$%^&*()_+", "`1234567890-=", strict=True)]
-    line(0, y, [*((1, n) for n in num), (2, [("a", 1.6, 1.8, 3.0, "l"), ("t", 6.2, 4.2, mid, "Backspace")])], 0)
-    line(0, y + U, [(1.5, [("a", 8.6, 1.2, 2.8, "l"), ("a", 8.6, 4.2, 2.8, "r"), ("t", 1.4, 4.0, mid, "Tab")]), *((1, one(c)) for c in "QWERTYUIOP"),
+    line(0, y, [*((1, n) for n in num), (2, [way("l", 2.0, 5.0), ("t", 9.6, 6.3, mid, "Backspace")])], 0)
+    line(0, y + U, [(1.5, [fn(keyart.tab, 8.4, 3.0, 6.3), ("t", 1.4, 7.6, mid, "Tab")]), *((1, one(c)) for c in "QWERTYUIOP"),
                     (1, two("{", "[")), (1, two("}", "]")), (1.5, two("|", "\\"))], 1)  # fmt: skip
-    line(0, y + 2 * U, [(1.75, word("Caps", "Lock")), *((1, one(c)) for c in "ASDFGHJKL"), (1, two(":", ";")), (1, two('"', "'")),
-                        (2.25, [("a", 1.6, 1.8, 3.2, "l"), ("t", 6.4, 4.2, mid, "Enter")])], 2)  # fmt: skip
-    sh = [fn(print_art.shift, 1.6, 1.6, 2.9), ("t", 6.0, 4.2, mid, "Shift")]
+    # the Caps Lock cap ends early; its low step beside A is added in `keyboard`
+    line(0, y + 2 * U, [(CAPS, word("Caps", "Lock", y=5.9)), (1.75 - CAPS, None), *((1, one(c) + ([fn(keyart.bump, 4.8, 12.0, 4.4)] if c in "FJ" else [])) for c in "ASDFGHJKL"),
+                        (1, two(":", ";")), (1, two('"', "'")), (2.25, [fn(keyart.enter, 2.4, 6.6, 5.9), ("t", 10.4, 7.6, mid, "Enter")])], 2)  # fmt: skip
+    sh = [fn(keyart.shift, 1.9, 3.4, 5.7), ("t", 7.8, 7.9, mid, "Shift")]
     line(0, y + 3 * U, [(2.25, sh), *((1, one(c)) for c in "ZXCVBNM"), (1, two("<", ",")), (1, two(">", ".")), (1, two("?", "/")), (2.75, sh)], 3)
-    win, app = [fn(print_art.windows, 1.6, 1.6, 3.4)], [fn(print_art.menu, 1.6, 1.6, 3.2)]
-    line(0, y + 4 * U, [(1.5, word("Ctrl")), (1.25, win), (1.25, word("Alt")), (5.75, ()), (1.25, word("Alt")), (1.25, win), (1.25, app), (1.5, word("Ctrl"))], 4)
-    line(nav, y, [(1, word("Insert")), (1, word("Home")), (1, word("Page", "Up"))], 0)
-    line(nav, y + U, [(1, word("Delete")), (1, word("End")), (1, word("Page", "Down"))], 1)
-    ar = {w: [("a", 1.6, 1.8, 3.4, w)] for w in "lrud"}
-    line(nav + U, y + 3 * U, [(1, ar["u"])], 3)
-    line(nav, y + 4 * U, [(1, ar["l"]), (1, ar["d"]), (1, ar["r"])], 4)
+    win, app = [fn(keyart.windows, 1.9, 4.0, 5.7)], [fn(keyart.menu, 1.9, 3.8, 5.0)]
+    line(0, y + 4 * U, [(1.5, word("Ctrl", y=7.4)), (1.25, win), (1.25, word("Alt", y=7.0)), (5.75, ()), (1.25, word("Alt", y=7.0)), (1.25, win), (1.25, app), (1.5, word("Ctrl", y=7.0))], 4)
+    line(nav, y, [(1, word("Insert")), (1, word("Home")), (1, word("Page", "Up", y=5.4))], 0)
+    line(nav, y + U, [(1, word("Delete", y=7.2)), (1, word("End", y=7.2)), (1, word("Page", "Down", y=6.2))], 1)
+    line(nav + U, y + 3 * U, [(1, [way("u", 3.2, 3.0)])], 3)
+    line(nav, y + 4 * U, [(1, [way("l", 1.6, 6.2)]), (1, [way("d", 3.2, 3.2)]), (1, [way("r", 1.6, 6.2)])], 4)
 
-    def pk(a, b=None, way=None):
-        out = [("t", 1.5, 4.4, 3.2, a)]
-        if b:
-            out.append(("t", 1.5, 9.4, small, b))
-        if way:
-            out.append(("a", 1.5, 7.2, 2.8, way))
-        return out
+    def pk(a, b=None, *signs):
+        return [("t", 1.5, 4.4, 3.2, a), *([("t", 1.4, 11.2, mid, b)] if b else []), *signs]
 
-    line(pad, y, [(1, word("Num", "Lock")), (1, one("/")), (1, one("*")), (1, one("-"))], 0)
-    line(pad, y + U, [(1, pk("7", "Home")), (1, pk("8", way="u")), (1, pk("9", "Pg Up"))], 1)
-    line(pad, y + 2 * U, [(1, pk("4", way="l")), (1, pk("5")), (1, pk("6", way="r"))], 2)
-    line(pad, y + 3 * U, [(1, pk("1", "End")), (1, pk("2", way="d")), (1, pk("3", "Pg Dn"))], 3)
+    line(pad, y, [(1, word("Num", "Lock", y=5.4)), (1, [("t", 2.2, 8.2, 3.2, "/")]), (1, [("t", 2.2, 9.0, 3.2, "*")]), (1, [("t", 2.2, 8.0, 3.2, "-")])], 0)
+    line(pad, y + U, [(1, pk("7", "Home")), (1, pk("8", None, way("u", 3.2, 6.2, 5.0))), (1, pk("9", "Pg Up"))], 1)
+    line(pad, y + 2 * U, [(1, pk("4", None, way("l", 1.6, 9.6, 4.8))), (1, pk("5")), (1, pk("6", None, way("r", 1.6, 9.6, 4.8)))], 2)
+    line(pad, y + 3 * U, [(1, pk("1", "End")), (1, pk("2", None, way("d", 3.2, 6.2, 5.0))), (1, pk("3", "Pg Dn"))], 3)
     line(pad, y + 4 * U, [(2, pk("0", "Ins")), (1, pk(".", "Del"))], 4)
-    keys.append(kb.Key(pad + 3 * U, y + U, U, 2 * U, one("+"), row=2))
-    keys.append(kb.Key(pad + 3 * U, y + 3 * U, U, 2 * U, word("Enter"), row=3))
+    keys.append(kb.Key(pad + 3 * U, y + U, U, 2 * U, [("t", 1.8, 17.0, 3.2, "+")], row=2))
+    keys.append(kb.Key(pad + 3 * U, y + 3 * U, U, 2 * U, word("Enter", y=16.0), row=3))
     return keys
 
 
@@ -95,8 +95,7 @@ def keyboard(m, arts):
     def lp(inset, z, back=0.0):
         """Plan outline, a little narrower at the rear; z may follow the slope."""
         pts = []
-        for x, y in geo.rrect(KW - 2 * inset, KD - 2 * inset, [max(1, 7 - inset), max(1, 15 - inset), max(1, 15 - inset), max(1, 7 - inset)], 5, 0, KD / 2):
-            x *= 1 - 0.022 * y / KD
+        for x, y in geo.rrect(KW - 2 * inset, KD - 2 * inset, [max(1, 6 - inset), max(1, 9 - inset), max(1, 9 - inset), max(1, 6 - inset)], 5, 0, KD / 2):
             pts.append(geo.Vector((x, y - back * y / KD, z(y) if callable(z) else z)))
         return pts
 
@@ -114,17 +113,18 @@ def keyboard(m, arts):
     groups += [[k for k in rest if k.x < nav0], [k for k in rest if nav0 <= k.x < pad0 and k.y < y + 2.5 * U], [k for k in rest if nav0 <= k.x < pad0 and k.y > y + 3.5 * U],
                [k for k in rest if nav0 <= k.x < pad0 and y + 2.5 * U < k.y < y + 3.5 * U], [k for k in rest if k.x >= pad0]]  # fmt: skip
 
-    def seat(ob):
-        kb.tilt_onto(ob, SLOPE, Y0, deck(Y0) - 6.0)
+    def seat(ob, up=0.0):
+        kb.tilt_onto(ob, SLOPE, Y0, deck(Y0) - 6.0 + up)
         return geo.move(ob, (X0, 0, 0))
 
     for i, g in enumerate(groups):
-        w = kb.well(g, 0.4, 30, 0.9)
+        w = kb.well(g, 0.4, 30, 0.7)
         if i == 8:  # the single arrow key above the row of three: keep the two cuts apart
-            w = kb.well(g, 0.4, 30, 0.88)
+            w = kb.well(g, 0.4, 30, 0.68)
         geo.cut(body, [seat(w)], m["black"])
-    cap = kb.caps("caps", keys, {"a": m["key"]}, arts["keys"]["white"], TOP, 9.6, 1.1, {0: (1.6, 8), 1: (0.9, 5), 2: (0.2, 1), 3: (0.2, -3), 4: (0.6, -7)}, fine=True, seg=2, skirt=False, plain=True)
-    out = [body, seat(cap)]
+    cap = kb.caps("caps", keys, {"a": m["key"]}, arts["keys"]["white"], TOP, 5.6, 1.1, {5: (1.6, 8), 0: (0.2, 3), 1: (0.2, 1), 2: (0.4, 0), 3: (1.0, -1), 4: (1.9, -2)}, fine=True, seg=2, skirt=False, plain=True)
+    step = geo.box("capstep", ((1.75 - CAPS) * U + 1.5, U - 1.6, 7.0), ((1.75 + CAPS) * U / 2 - 1.0, -3.86 * U, 2.6), m["shell"], 0.6, 1)
+    out = [body, seat(cap, 4.0), seat(step)]  # the feet of the caps stand just below the case top
     up, nrm = geo.Vector((0, math.cos(math.radians(SLOPE)), math.sin(math.radians(SLOPE)))), geo.Vector((0, -math.sin(math.radians(SLOPE)), math.cos(math.radians(SLOPE))))
 
     def on(x, yk):
@@ -132,8 +132,8 @@ def keyboard(m, arts):
         yy = Y0 - yk * math.cos(math.radians(SLOPE))
         return geo.Vector((X0 + x, yy, deck(yy))) + nrm * 0.12
 
-    out.append(cbm.plate(m, arts, "kbpanel", 76, 12.5, on(20.76 * U, 0.42 * U), (1, 0, 0), up))
-    out.append(parts.wide(m, arts, "kbwarn", 56, on(16.88 * U, 3.78 * U), (1, 0, 0), up))
+    out.append(cbm.plate(m, arts, "kbpanel", *keyart.PANEL, on(20.78 * U, 0.52 * U), (1, 0, 0), up))
+    out.append(parts.wide(m, arts, "kbwarn", keyart.WARN[0], on(16.9 * U, 3.92 * U), (1, 0, 0), up))
     for sx in (-1, 1):
         out.append(geo.box("kfoot", (26, 10, 1.6), (sx * 190, 16, -0.6), m["foot"], 0.4, 1))
         out.append(geo.box("kleg", (34, 14, 2), (sx * 185, 146, -0.4), mat, 0.6, 1))

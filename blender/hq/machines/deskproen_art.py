@@ -14,7 +14,7 @@ from machines import deskproen_badges as badges
 RED, GREY = (190, 38, 32), (72, 76, 80)
 SEMI, SEMI_I, SANS, SANS_B = "Lato:semibold", "Lato:semibold:italic", "Nimbus Sans", "Nimbus Sans:bold"
 SWATCH = {"dark": "#17181a", "black": "#1b1c1f", "void": "#070708", "gold": "#b39a5a", "led": "#2c352c", "ledon": "#9cff3a",
-          "salmon": "#cf9a86", "switch": "#d97a62", "flap": "#8f897c", "green": "#1d8a4c", "groove": "#8d8d86", "plugblue": "#1f45a8", "vcable": "#d6d5cf", "cable": "#c3bfb2",
+          "salmon": "#cf9a86", "switch": "#d97a62", "flap": "#8f897c", "green": "#1d8a4c", "groove": "#8d8d86", "plugblue": "#1f45a8", "vcable": "#d6d5cf", "cable": "#d2cec4",
           "purple": "#6d5a94", "mint": "#2f8f63", "wheel": "#8b8c8b", "foot": "#a39c90", "ball": "#6f7374", "button": "#dcdbd3", "under": "#8f918f", "pad": "#9c9e8d"}  # fmt: skip
 
 # corner lists: x, y and the radius of the corner, on a 1410 x 205 field, y down
@@ -526,50 +526,9 @@ def earth():
     return p.mask()
 
 
-def kb_panel():
-    """Lamp field of the keyboard with the red maker's name."""
-    p = Pad(76, 12.5, 16)
-    p.box(0.2, 0.2, 75.6, 12.1, 0.3, (204, 203, 196, 255), (150, 150, 144, 255), 0.2)
-    p.paste(tinted(logo_mask(700), RED), 32, 1.6, 32)
-    for x, s in ((6, "1"), (31, "A"), (56, "↓")):
-        p.oval(x + 3, 9.6, 0.9, fill=(70, 84, 66, 255))
-        p.box(x + 6.4, 8.2, 2.5, 2.8, 0.2, None, BLACK, 0.2)
-        if s == "↓":
-            p.line([(x + 7.65, 8.7), (x + 7.65, 10.4)], 0.22, BLACK)
-        else:
-            p.text(s, x + 7.65, 10.4, 1.5, SANS, BLACK, "ms")
-    return p.done()
-
-
-def kb_warning():
-    p = Pad(58, 9, 14)
-    p.text("⚠", 18.5, 3.2, 2.2, "Apple Symbols", BLACK, "ms")
-    p.text("WARNING", 31, 3.2, 1.9, SANS, BLACK, "ms")
-    for i, s in enumerate(("To reduce the risk of serious injury to hands, wrists or other", "joints, read Safety & Comfort Guide.")):
-        p.text(s, 29, 5.6 + i * 2.0, 1.05, SANS, BLACK, "ms")
-    return p.done()
-
-
-def windows(d, x, y, s, ink):
-    for i in range(2):
-        for j in range(2):
-            q = s * 0.46
-            d.polygon([(x + i * s * 0.54, y + j * s * 0.5 - i * s * 0.05), (x + i * s * 0.54 + q, y + j * s * 0.5 - i * s * 0.05 - s * 0.05),
-                       (x + i * s * 0.54 + q, y + j * s * 0.5 + q * 0.9 - i * s * 0.05), (x + i * s * 0.54, y + j * s * 0.5 + q * 0.95 - i * s * 0.05)], fill=ink)  # fmt: skip
-
-
-def menu(d, x, y, s, ink):
-    d.rectangle((x, y, x + s, y + s * 0.9), outline=ink, width=max(1, round(s * 0.09)))
-    for i in range(3):
-        d.line((x + s * 0.22, y + s * (0.25 + i * 0.2), x + s * 0.78, y + s * (0.25 + i * 0.2)), fill=ink, width=max(1, round(s * 0.09)))
-
-
-def shift(d, x, y, s, ink):
-    q = [(0.5, 0), (1, 0.5), (0.72, 0.5), (0.72, 1), (0.28, 1), (0.28, 0.5), (0, 0.5)]
-    d.line([(x + a * s, y + b * s) for a, b in [*q, q[0]]], fill=ink, width=max(1, round(s * 0.1)))
-
-
 def artwork(a):
+    from machines import deskproen_keyart as keyart  # it draws with this file's tools
+
     out = {}
     at, dt = art.Atlas(4096, 2048, bg=(205, 204, 196, 255), pad=6), art.Atlas(4096, 2048, pad=6)
 
@@ -583,7 +542,7 @@ def artwork(a):
 
     put("bottom", badges.bottom().rotate(90, expand=True), at)
     put("monlabel", monitor_label(), at)
-    put("kbpanel", kb_panel(), at)
+    put("kbpanel", keyart.panel(), at)
     put("io", io_strip(), at)
     put("db25", ports.face_art(39.3, 8.7, [q for x, z, _r in ports.rows(25) for q in ((x, z, 0.78),)], [(0, 0, 37.4, 0.5, (120, 118, 114))], bg=(66, 65, 66)), at)
     put("vga", hd15(), at)
@@ -602,7 +561,7 @@ def artwork(a):
     put("deskpro", art.text("Deskpro  EN", "Lato:bold:italic", 130, (92, 104, 110)))
     put("mv540", mv540())
     for n, f in (("win", badges.windows), ("intel", badges.intel), ("psu", psu_label), ("tco", tco), ("miccover", mic_cover), ("screwpit", screw_pit),
-                 ("osd", osd), ("osign", menu_sign), ("pring", power_ring), ("cross", cross), ("kbwarn", kb_warning)):  # fmt: skip
+                 ("osd", osd), ("osign", menu_sign), ("pring", power_ring), ("cross", cross), ("kbwarn", keyart.warning)):  # fmt: skip
         put(n, f())
     for n in ("power", "disk", "mic", "phones", "eject"):
         put("i" + n, embossed(icon(n), 4, low=(86, 84, 80), face=(150, 147, 140, 0.55)))

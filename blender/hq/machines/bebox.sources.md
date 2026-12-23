@@ -35,8 +35,9 @@ so G 01 and OS esiversio were also used for the camera fit of the front. Colours
 | Badge | brushed plate 27.8 x 28.2, "Be" blue and red, two-colour bar, TM | outline traced from VR be-kilpi, size from VP be-kilpi-etu | SCALED |
 | Load bars | slot 4 x 150 each side on the slanted faces, 16 LEDs on the left and 17 on the right behind clear strips, pitch 8.3; left lit 7, right 10, the 17th amber | G 03 (state shown), counted on the VR board still | SCALED |
 | Two blanks, top | plain blue, 43 high | VP, G 03 | SCALED |
-| CD-ROM | 148 x 42: door, jack, volume wheel, eject, lamp | VP etu, G 03 | SCALED. Moulded disc mark on the door traced from the drive front in VR, size and place from VP be-kilpi-etu |
-| Floppy | 100 x 25 light bezel in a blue surround: open trough with flap, notch, ramp | VP etu-ja-kylki-b, VM etu-lahi, G 03 | trough depth ESTIMATE; rest SCALED |
+| CD-ROM | 148 x 42: door, jack in a round hollow, volume wheel, eject, rounded lamp in its hollow, emergency hole; moulded headphone, volume and eject signs | VP etu, G 03; signs, hole, jack and lamp from C2, the same drive seen straight on, 9 pixels to the mm | SCALED. Moulded disc mark on the door traced from the drive front in VR, size and place from VP be-kilpi-etu |
+| Floppy | 100 x 25 light bezel in a blue surround: open trough with a slanting rim, flap, straight notch, ramp; 25.4 from the left edge of the bay block, with a dark gap of about 3 on its left | VP etu-ja-kylki-b, VM etu-lahi, G 03; rim, notch, place and gap from C2 and C3, which agree within 0.5 mm | trough depth ESTIMATE; rest SCALED |
+| Pegs below the bay block | two groups of three, blue, 1.5 wide, showing 2.3 | C3, seen also in C2 | SCALED; depth and purpose not known |
 | Pillar caps | 10 high, with seam | VP, G 01, OS kotelo-edesta-2; missing in G 03 | SCALED |
 | Side combs | 62 slots a side, pitch 6.05, 23.5 long | count from VR side still, VP kylki-taka | SCALED |
 
@@ -120,3 +121,18 @@ ESTIMATE:
 
 Left out: the additional front fan and the memory card adapter of the machine in the video, expansion cards, a cable between the LED
 board and the main board (none can be followed in a photo). Serial numbers and dates are not drawn.
+
+## Wikimedia Commons photos
+
+Used for looking and measuring only. Page: `https://commons.wikimedia.org/wiki/File:` and the file name. Authors and licences were read from the file pages on 2026-12-23.
+
+| Short | File | Author | Licence | What it shows |
+|---|---|---|---|---|
+| C1 | BeBox_(16565789979).jpg | Wolfgang Stief | CC0 | production front, small in the picture; agrees |
+| C2 | BeBox_(3495413204).jpg | Wolfgang Stief | CC0 | production front straight on, with the same CD-ROM drive as ours; a home-made LED display stands on it |
+| - | BeOS_(3494593801).jpg | Wolfgang Stief | CC0 | the same machine from farther away |
+| C3 | Samsung_SyncMaster_191T_and_BeBox_20081114.jpg | Mazzmn | CC BY-SA 3.0 | production front from above; another CD-ROM drive, ours follows VP and C2 |
+| G 03 | Production_BeBox_in_use_(386488165).jpg | Alex Dawson | CC BY-SA 2.0 | production front; used before |
+| - | Bebox_Face.jpg, Bebox_Side.jpg, Bebox_CPU_LEDs.jpg | Josh Carlson | CC BY 2.0 | blue cover with an all-grey front, no diskette drive: an early unit like VQ. Shapes agree, colours not taken |
+| - | BeBox.Le_dos_(cropped).jpg | Popolon | CC BY-SA 3.0 | early rear without the port bezel, inlet above the outlet; port places agree |
+| - | Bebox.les_entrailles.jpg | Popolon | CC BY-SA 3.0 | base of the main board, see "Inside". Its memory sockets are black; the Dual603-133 in VP has light ones, so ours stay light |
