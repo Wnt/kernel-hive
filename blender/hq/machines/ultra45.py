@@ -155,3 +155,6 @@ def build(a, arts):
         "panels": doors,
         "bays": {"system": tuple(tuple(q + d for q, d in zip(p, AT, strict=True)) for p in (lo, hi))},
     }
+
+
+from machines.ultra45_open import open_art, open_kit  # noqa: E402, F401

@@ -120,6 +120,145 @@ export const EXHIBITS: Record<string, Exhibit> = {
       'It cost 200 dollars more than the cheapest Power Mac G4, which was larger, could be expanded and was about as fast. Some buyers also saw fine lines in the clear plastic and took them for cracks. Apple sold about 150,000, a third of what it had hoped for, and put the Cube on ice on 3 July 2001. It never came back.',
     ],
   },
+  fuel: {
+    short: 'The last kind of workstation SGI built around a MIPS processor. It came in bright red.',
+    facts: [
+      ['Year', '2002'],
+      ['Maker', 'SGI, formerly Silicon Graphics'],
+      ['Processor', 'One MIPS R14000 at 500 or 600 MHz, later an R16000'],
+      ['Graphics', 'VPro V10 or V12'],
+      ['System', 'IRIX 6.5'],
+    ],
+    story: [
+      'By January 2002 an ordinary PC with a good graphics card did much of what SGI’s workstations had been bought for. The Fuel was the company’s answer for those who had years of work in IRIX programs: one MIPS processor and the VPro graphics of the larger machines, in a red tower.',
+      'Faster processors followed, up to 800 and in rare cases 900 MHz, but no new line of MIPS workstations came after it. The SGI story in this museum ends here; it begins with the Indy, a few rooms back.',
+    ],
+  },
+  octane: {
+    short: 'SGI’s desk-side machine for film, design and science, with room for two processors.',
+    facts: [
+      ['Year', '1997'],
+      ['Maker', 'Silicon Graphics'],
+      ['Processors', 'One or two MIPS R10000, later R12000 and R14000'],
+      ['Graphics', 'SI, SSI or MXI at first, VPro in the Octane2'],
+      ['Price', '29,495 dollars with a 175 MHz processor and SI graphics, spring 1997'],
+      ['System', 'IRIX'],
+    ],
+    story: [
+      'Inside most computers of 1997 the processor, the memory and the graphics took turns on one shared bus. In the Octane they meet at a crossbar, a switch that lets several pairs talk at the same time. SGI used the same idea in its large servers of the day.',
+      'The computer is built from blocks that slide in from the back, so that a processor or a graphics board could be changed without taking the case apart.',
+      'It was a familiar sight in film effects houses, design offices and laboratories, and it stayed in SGI’s range, with faster parts, into the 2000s.',
+    ],
+  },
+  o2: {
+    short: 'A small SGI workstation whose graphics, video and processor all shared one memory.',
+    facts: [
+      ['Year', '1996'],
+      ['Maker', 'Silicon Graphics'],
+      ['Processor', 'MIPS R5000 or R10000, later RM7000 and R12000'],
+      ['Memory', 'One pool for programs, textures and the picture'],
+      ['System', 'IRIX 6.3 at first'],
+    ],
+    story: [
+      'The O2 took over from the Indy as SGI’s smallest workstation in October 1996. An ordinary graphics card has a memory of its own, and a picture that does not fit there has to be fetched piece by piece. The O2 has one memory for everything, so a texture could be as large as the memory allowed, and a video picture could be laid on a surface without being copied.',
+      'That made it a favourite for video work and for moving through large images, even though its processor was not the fastest. The curved blue-green case was as much a part of it as the chips.',
+    ],
+  },
+  onyx: {
+    short: 'A graphics supercomputer the size of a refrigerator, built to draw whole worlds in real time.',
+    facts: [
+      ['Year', '1996'],
+      ['Maker', 'Silicon Graphics'],
+      ['Processors', 'MIPS R10000 at 195 MHz, up to four on a board'],
+      ['Graphics', 'InfiniteReality'],
+      ['System', 'IRIX'],
+    ],
+    story: [
+      'Flight simulators, wind tunnels on a screen, walks through buildings that did not exist yet: work like this needed a new picture sixty times a second, and in 1996 that took a cabinet. InfiniteReality was designed for that rate, and it was made for the Onyx family alone.',
+      'Early development systems for the Nintendo 64 were Onyx machines as well. Together with the programs they cost from 100,000 to 250,000 dollars, for games that would run on a console a child could carry.',
+    ],
+  },
+  elea9003: {
+    short: 'Italy’s transistor computer of 1959, with a shape drawn by Ettore Sottsass.',
+    facts: [
+      ['Year', '1959'],
+      ['Maker', 'Olivetti'],
+      ['Engineering', 'Mario Tchou and his laboratory'],
+      ['Design', 'Ettore Sottsass'],
+      ['Built with', 'Germanium transistors and diodes'],
+      ['Award', 'Compasso d’Oro'],
+    ],
+    story: [
+      'Olivetti made typewriters and calculators, and in the 1950s it set up a laboratory of its own for electronics, led by Mario Tchou. The Elea 9003 of 1959 was one of the first large computers in the world built with transistors throughout.',
+      'Ettore Sottsass, a designer who worked for Olivetti as a consultant, drew it for the people who would stand among the cabinets all day. He won the Compasso d’Oro, Italy’s highest award for design, together with Tchou and Roberto Olivetti.',
+      'Tchou died in a car crash in 1961, a year after Adriano Olivetti, and the company sold its electronics division in 1964. One Elea 9003 is kept in working order at a technical school in Tuscany.',
+    ],
+  },
+  pdp1: {
+    short: 'Digital’s first computer. One person could sit down at it, and some of them wrote Spacewar!',
+    facts: [
+      ['Year', '1959; first delivered in 1960'],
+      ['Maker', 'Digital Equipment Corporation'],
+      ['Designer', 'Ben Gurley'],
+      ['Word', '18 bits'],
+      ['Memory', '4,096 words of magnetic cores, more as an option'],
+      ['Price', 'From 120,000 dollars'],
+      ['Built', '53'],
+    ],
+    story: [
+      'A computer of 1960 usually stood behind glass. One handed in a stack of cards and came back for the answer the next day. The PDP-1 had a screen, a typewriter and a row of switches, and it answered the person who sat in front of it.',
+      'Ben Gurley designed it in about three and a half months. DEC gave one to MIT, where students stayed up with it at night. In 1962 Steve Russell and his friends had two spaceships circling a star on its round screen, firing at each other: Spacewar!, one of the first computer games.',
+      'Only 53 were built, but the way of working that began here, one person and one screen, is the one you are using now.',
+    ],
+  },
+  cdc6600: {
+    short: 'The fastest computer in the world from 1964 to 1969, designed by a team of 34.',
+    facts: [
+      ['Year', '1964'],
+      ['Maker', 'Control Data Corporation'],
+      ['Designers', 'Seymour Cray and Jim Thornton'],
+      ['Word', '60 bits'],
+      ['Speed', 'Up to 3 million floating-point operations a second'],
+      ['Cooling', 'Freon in pipes along the modules'],
+    ],
+    story: [
+      'Seymour Cray wanted to work away from the head office, so Control Data built him a laboratory near his home in Chippewa Falls. The computer that came out of it was about three times as fast as the one before it on top of the list, and it stayed the fastest for five years.',
+      'Its central processor does nothing but calculate. Ten small peripheral processors take care of the disks, the tapes and the two round screens on the desk. Transistors are packed so tightly between the circuit boards that air could not cool them, so Freon runs through the cabinet.',
+      'The head of IBM, Thomas Watson Jr., asked his staff in a famous memo how a laboratory of 34 people had beaten them. The answer stood in the next generation too: Cray went on to the CDC 7600 and to the Cray-1, whose descendant is in the room of 1984.',
+    ],
+  },
+  besm6: {
+    short: 'The Soviet Union’s own supercomputer. It was built for almost twenty years.',
+    facts: [
+      ['Year', '1968'],
+      ['Designer', 'Sergei Lebedev and his institute in Moscow'],
+      ['Word', '48 bits'],
+      ['Speed', 'About a million operations a second'],
+      ['Built with', '60,000 transistors and 180,000 diodes'],
+      ['Built', '355, until 1987'],
+    ],
+    story: [
+      'BESM stands for Bolshaya Elektronno-Schetnaya Mashina, a large electronic calculating machine. The sixth of the line was designed in the 1960s by the team of Sergei Lebedev. It did not copy any Western machine: like the fastest of those it began on the next instructions before the last one was finished, with up to fourteen on the way at once.',
+      'It worked in universities, in design offices and in the space programme. In 1975 a BESM-6 was part of the control system for Apollo-Soyuz, the flight on which an American and a Soviet spacecraft met in orbit.',
+      'The last of 355 left the factory in 1987. By then a generation of Soviet programmers had learned their trade on it.',
+    ],
+  },
+  pdp7: {
+    short: 'Unix was born on a machine like this in 1969, on one that nobody else was using.',
+    facts: [
+      ['Year', '1964'],
+      ['Maker', 'Digital Equipment Corporation'],
+      ['Word', '18 bits'],
+      ['Memory', '4,096 words, more as an option'],
+      ['Price', '72,000 dollars'],
+      ['Sold', '120, with the PDP-7A'],
+    ],
+    story: [
+      'The PDP-7 was a cheaper follower of the PDP-1, bought for laboratories and for work with displays. It would be a footnote but for one of them at Bell Labs in New Jersey.',
+      'Ken Thompson had written Space Travel, a game in which one flies through the solar system and tries to land. On the company’s large computer a round of it cost real money. He found a PDP-7 with a good screen that was little used, moved the game there, and then began to write the programs he missed: a file system, a shell, an editor. In 1969 that was Unix.',
+      'Many of the machines in the later rooms of this museum run something that goes back to it. A PDP-7 has been restored in Oslo.',
+    ],
+  },
 };
 
 /** The machines of the hall without a station, as rows of the lineup: a

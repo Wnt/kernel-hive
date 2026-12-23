@@ -58,6 +58,9 @@ export class Visitor {
 
   private get strolling() { return this.pushed || Math.hypot(...this.pace) > 0.01; }
 
+  /** Whether the way there is a jump: no walk leads there, or the visitor wants no motion. */
+  jumps(to: Point) { return this.still.matches || !this.ground.path(this.at, to); }
+
   /** view: {yaw, pitch, fov} at the end; without it the visitor just walks there. */
   walk(to: Point, view: Partial<View> = {}) {
     if (this.still.matches && view.yaw !== undefined) { this.stand(to, view as View); return true; }

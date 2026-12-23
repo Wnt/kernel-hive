@@ -191,16 +191,17 @@ def open_kit(a, arts):
         "34 wires.",
     )
     card_at = (0, 311, 118)
-    add("card_video", "Graphics card", [boards.graphics(m, arts), *card_top(m, arts)], [slide(5, (-190, 0, 0), 0, 0.4), turn(5, card_at, (-1, 1, 1), 120, 0.4, 1), slide(5, (-420, -200, 190), 0.4, 1)],
+    add("card_video", "Graphics card", [boards.graphics(m, arts), *card_top(m, arts)], [slide(5, (-6, -6, 0), 0, 0.08), slide(5, (-6, -12, 0), 0.08, 0.14), slide(5, (-178, 0, 0), 0.14, 0.4),
+         turn(5, card_at, (-1, 1, 1), 120, 0.4, 1), slide(5, (-420, -182, 190), 0.4, 1)],
         "ATI 3D Rage II+ with composite and S-video outputs.", old["card"])  # fmt: skip
     add(
         "panel_bays",
         "Drive bay plate",
         units.bay_plate(m, arts),
         [
-            slide(6, (-120, 0, 0), 0, 0.2),
+            slide(6, (-120, 0, -20), 0, 0.2),
             turn(6, (-76, 98, 350), up, 90, 0.2, 0.6),
-            slide(6, (-440, -30, -262), 0.2, 0.6),
+            slide(6, (-440, -30, -242), 0.2, 0.6),
         ],
         "Holds the drives by their sides.",
     )
@@ -243,7 +244,7 @@ def open_kit(a, arts):
         "fan",
         "Fan",
         units.fan(m, arts),
-        [slide(10, (0, 0, -20), 0, 0.3), slide(10, (-160, -40, -30), 0.3, 1)],
+        [slide(10, (0, 6, -24), 0, 0.3), slide(10, (-160, -46, -26), 0.3, 1)],
         "Hangs under the power supply and blows on the processor.",
         parent="psu",
     )
@@ -259,7 +260,7 @@ def open_kit(a, arts):
         "cable_drives",
         "Drive power leads",
         units.drive_leads(m, arts),
-        [slide(4, (0, 14, 0), 0, 0.15)],
+        [slide(4, (0, 0, 3), 0, 0.04), slide(4, (0, 14, 0), 0.04, 0.15), slide(4, (0, 0, -3), 0.15, 0.2)],
         "One plug was left free for a hard disk.",
         parent="psu",
     )

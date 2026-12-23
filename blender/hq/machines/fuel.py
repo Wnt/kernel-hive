@@ -23,6 +23,7 @@ from machines import fuel_front as front
 from machines import fuel_keys as desk
 from machines import fuel_rear as rear
 from machines import paint, place
+from machines.fuel_inside import open_art, open_kit
 from machines.fuel_kit import D
 
 TOWER = (-400.0, -250.0, 0.0)
@@ -183,3 +184,6 @@ def build(a, arts):
         },
         "bays": {"system": ((tx - 102, ty + 64, 6), (tx + 103, ty + 456, 470))},
     }  # fmt: skip
+
+
+__all__ = ["art", "build", "open_art", "open_kit"]
