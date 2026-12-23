@@ -24,6 +24,18 @@ MOUSE, TURN = (418.0, -232.0, DESK), -16.0
 
 
 
+def open_art(a):
+    from machines import star8010_inside_art
+
+    return star8010_inside_art.artwork(a)
+
+
+def open_kit(a, arts):
+    from machines import star8010_inside
+
+    return star8010_inside.open_kit(a, arts)
+
+
 def art(a):
     return star8010_art.artwork(a)
 
@@ -76,13 +88,13 @@ def cabling(m):
     back, edge = UNIT[1] + u.D, TABLE[3]
 
     def plug(name, out, *make):
-        x, z = u.JACKS[name]
-        parts.extend(place(make[0](m, x, z, *make[1:]), UNIT))
-        return add(UNIT, (x, u.PANEL + out, z))
+        x, y, z = u.JACKS[name]
+        parts.extend(place(make[0](m, x, y, z, *make[1:]), UNIT))
+        return add(UNIT, (x, y + out, z))
 
     def climb(x, y, z, r, x1):
         """From the plug back and down through the open floor of the hood to the floor behind the cabinet."""
-        return [(x, y - 3, z), (x, y + 22, z - 6), (x + 2, back - 34, z - 60), (x + 2, back - 28, 110), (x + 4, back - 16, 40),
+        return [(x, y - 3, z), (x, y + 22, z - 6), (x + 2, back - 34, z - 60 if z > 200 else z - 14), (x + 2, back - 28, 110), (x + 4, back - 16, 40),
                 (x + 14, back + 26, r + 3), (x1, back + 52, r)]  # fmt: skip
 
     def over(x, dx, r, foot, y1):
@@ -137,7 +149,7 @@ def build(a, arts):
         """Silhouette solids; the bake paints the rest on them."""
         c, u, s, k = m["case"], star8010_unit, star8010_crt, star8010_keys
         w = u.W / 2
-        body = [u.slab((-w, w), (0, u.BODY), (u.FOOT, u.H), 4, c, "f", 1), u.slab((-w, w), (u.BODY - 5, u.D), (40, u.BUMP), 4, c, "f", 1),
+        body = [u.slab((-w, w), (0, u.BODY), (u.FOOT, u.H), 4, c, "f", 1), u.slab((-w, w), (u.BODY - 5, u.D), (u.HOOD, u.BUMP), 4, c, "f", 1),
                 u.slab((-w, w), (118, 478), (16, u.FOOT), 0, c, "f")]
         geo.cut(body[0], [u.window(-20, u.IN)], c)
         body += [u.slab((x - 19, x + 19), (y - 25, y + 25), (0, 58), 0, c, "f") for x in (-118, 118) for y in (62, 508)]
@@ -178,12 +190,11 @@ def build(a, arts):
         "panels": {
             "panel_top": panel(panels["panel_top"], at((0, 0, 600)), (0, 0, 160), 1),
             "panel_front": panel(panels["panel_front"], at((0, 0, 60)), (0, -200, 0), 2),
-            "panel_rear": panel(panels["panel_rear"], at((0, 575, 60)), (0, 220, 0), 3),
+            "panel_rear": panel(panels["panel_rear"], at((0, 598, 105)), (0, 220, 0), 3),
             "panel_left": panel(panels["panel_left"], at((-152, 280, 590)), (-130, 0, 0), 4),
             "panel_right": panel(panels["panel_right"], at((152, 280, 590)), (130, 0, 0), 4),
             "panel_keytop": panel(lid, add(KEYS, (0, 100, 30)), (0, 0, 80), 1, "keyboard"),
         },
-        "bays": {"processor": (at((-130, 82, 70)), at((130, 480, 590)))},
         "glass": glass, "ground": paint(m["case"]), "far": far, "noao": (),
         "ao_size": {"processor": (2048, 2048), "display": (2048, 2048), "keyboard": (2048, 1024), "mouse": (512, 512), "cables": (512, 512), "desk": (1024, 1024)},
         "planar": {"keyboard": ("key",)},
