@@ -1,0 +1,52 @@
+// Which part of a picture fills a machine's glass. A cathode-ray tube spread any
+// mode over all of itself, so most pictures do too. The desktops below were drawn
+// for a screen of another shape than the one that stands in the hall: they keep
+// their own proportions, between black bars.
+import type { MeshStandardMaterial, Texture } from 'three';
+
+/** Left, top, width and height, as shares of the picture; more than all of it leaves bars. */
+export type Part = [number, number, number, number];
+
+const WHOLE: Part = [0, 0, 1, 1];
+
+const CUT: Record<string, Part> = {
+  // The emulator draws a wide black border: a 16:10 desktop on a 4:3 tube.
+  ultra80: [0.07, 0, 0.833, 1], blade1000: [0.07, 0, 0.833, 1],
+};
+
+/** How much wider than high the glass is. */
+const GLASS: Record<string, number> = {
+  macosx: 4 / 3, winxp: 4 / 3, aros: 4 / 3, reactos: 1.314,
+  pcbsd: 16 / 9, redstar2: 16 / 9, templeos: 16 / 9, sculpt: 16 / 9, alpine: 16 / 9,
+  ninefront: 1.6,
+};
+
+type Image = VideoFrame | HTMLImageElement | ImageBitmap | HTMLCanvasElement;
+
+export function sizeOf(picture: Texture | null | undefined): [number, number] | null {
+  const image = picture?.image as Image | null | undefined;
+  if (!image) return null;
+  return 'displayWidth' in image ? [image.displayWidth, image.displayHeight] : [image.width, image.height];
+}
+
+export function partOn(id: string, picture: Texture | null | undefined): Part {
+  const [wide, high] = sizeOf(picture) ?? [0, 0];
+  if (!(id in GLASS) || !wide || !high) return CUT[id] ?? WHOLE;
+  const wider = wide / high / GLASS[id];
+  // A few pixels are no reason for bars.
+  if (Math.abs(wider - 1) < 0.02) return WHOLE;
+  return wider > 1 ? [0, (1 - wider) / 2, 1, wider] : [(1 - 1 / wider) / 2, 0, 1 / wider, 1];
+}
+
+const INSIDE = `#include <emissivemap_fragment>
+#ifdef USE_EMISSIVEMAP
+  totalEmissiveRadiance *= step(abs(vEmissiveMapUv.x - 0.5), 0.5) * step(abs(vEmissiveMapUv.y - 0.5), 0.5);
+#endif`;
+
+/** Leaves the glass dark where the picture ends, rather than drawing its edge out. */
+export function darkOutside(material: MeshStandardMaterial) {
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', INSIDE);
+  };
+  material.customProgramCacheKey = () => 'dark outside';
+}

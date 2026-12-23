@@ -9,16 +9,10 @@ import {
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { fetchPacked, fetchTexture, pictureOf, SMALL, type TextureShelf } from './files';
+import { darkOutside, partOn } from './fit';
 import { Kit } from './kit';
 import { FAR_SIZES, LEAN, NEAR_SIZES, smallTextures, TIGHT } from './lean';
 import { cover, gainOf, type HallMachine, type Lamp, type Place, type Unit } from './place';
-
-/** The part of a station's picture that fills its glass, where the emulator draws a wide
- *  black border round it: left, top, width, height as shares of the picture. */
-export const PICTURE: Record<string, [number, number, number, number]> = {
-  // A 16:10 desktop on a 4:3 tube.
-  ultra80: [0.07, 0, 0.833, 1], blade1000: [0.07, 0, 0.833, 1],
-};
 
 const DESK = 0.72;
 const NEAR = 6.5;
@@ -214,7 +208,8 @@ export class ExactModels {
         // The glass stays the model's own; only the picture is lit into it.
         const picture = this.live.get(machine) ?? (group === far ? null : sharp) ?? screen;
         if (picture) {
-          const [left, top, width, height] = PICTURE[machine.id] ?? [0, 0, 1, 1];
+          const [left, top, width, height] = partOn(machine.id, picture);
+          darkOutside(material);
           picture.offset.set(left, top);
           picture.repeat.set(width, height);
           material.emissive.set('#fff');
