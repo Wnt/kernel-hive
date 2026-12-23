@@ -1,0 +1,549 @@
+From: Kernel Hive lab <lab@localhost>
+Subject: [PATCH] ppc: keep translations over address-space switches; ndrv widescreen modes
+
+32-bit hash MMU (G3, G4).  The segment registers are the address space, and
+Mac OS X changes them on every entry to and exit from the kernel.  QEMU flushed
+the whole softmmu TLB and the jump cache each time, and again for every single
+tlbie.  Keep the translations of the last seven sets of segment registers in
+banks (spare mmu_idx slots plus a jump cache each) and swap them in when the
+same values come back; flush only the named page for up to eight tlbie before a
+sync, in every segment and bank.  A longer run of tlbie still empties all.
+Every machine with this MMU model is uniprocessor, so there is no remote flush.
+
+Also: vperm with two SSE byte shuffles, vsldoi inline (Aqua compositing), and
+the EDID puts 1680x1050 where qemu_vga.ndrv looks for modes.
+
+Measured on station macosx, host CPU for the same work, before and after:
+120 process starts 14.6 s -> 7.6 s, openssl md5 of 13 MB 6.6 s -> 3.5 s.
+---
+diff --git a/accel/tcg/cpu-exec.c b/accel/tcg/cpu-exec.c
+index ad94f96..0a44cc7 100644
+--- a/accel/tcg/cpu-exec.c
++++ b/accel/tcg/cpu-exec.c
+@@ -1084,4 +1084,7 @@ void tcg_exec_unrealizefn(CPUState *cpu)
+ 
+     tlb_destroy(cpu);
+     g_free_rcu(cpu->tb_jmp_cache, rcu);
++    for (int b = 0; b < TLB_NB_BANKS && cpu->tb_jmp_bank[b]; b++) {
++        g_free_rcu(cpu->tb_jmp_bank[b], rcu);
++    }
+ }
+diff --git a/accel/tcg/cputlb.c b/accel/tcg/cputlb.c
+index d6115bb..f1ca478 100644
+--- a/accel/tcg/cputlb.c
++++ b/accel/tcg/cputlb.c
+@@ -148,16 +148,17 @@ static void tlb_window_reset(CPUTLBDesc *desc, int64_t ns,
+ 
+ static void tb_jmp_cache_clear_page(CPUState *cpu, vaddr page_addr)
+ {
+-    CPUJumpCache *jc = cpu->tb_jmp_cache;
+-    int i, i0;
++    int i0 = tb_jmp_cache_hash_page(page_addr);
+ 
+-    if (unlikely(!jc)) {
+-        return;
+-    }
++    for (int b = -1; b < TLB_NB_BANKS; b++) {
++        CPUJumpCache *jc = b < 0 ? cpu->tb_jmp_cache : cpu->tb_jmp_bank[b];
+ 
+-    i0 = tb_jmp_cache_hash_page(page_addr);
+-    for (i = 0; i < TB_JMP_PAGE_SIZE; i++) {
+-        qatomic_set(&jc->array[i0 + i].tb, NULL);
++        if (!jc) {
++            continue;
++        }
++        for (int i = 0; i < TB_JMP_PAGE_SIZE; i++) {
++            qatomic_set(&jc->array[i0 + i].tb, NULL);
++        }
+     }
+ }
+ 
+@@ -415,6 +416,57 @@ void tlb_flush_by_mmuidx(CPUState *cpu, MMUIdxMap idxmap)
+     tlb_flush_by_mmuidx_async_work(cpu, RUN_ON_CPU_HOST_INT(idxmap));
+ }
+ 
++void tlb_bank_swap(CPUState *cpu, int bank)
++{
++    CPUTLBCommon *c = &cpu->neg.tlb.c;
++    CPUJumpCache *jc;
++
++    assert_cpu_is_self(cpu);
++    if (unlikely(!cpu->tb_jmp_bank[0])) {
++        for (int b = 0; b < TLB_NB_BANKS; b++) {
++            cpu->tb_jmp_bank[b] = g_new0(CPUJumpCache, 1);
++        }
++    }
++
++    qemu_spin_lock(&c->lock);
++    for (int i = 0; i < TLB_BANK_WIDTH; i++) {
++        int j = TLB_BANK_IDX(bank) + i;
++        MMUIdxMap differ = ((c->dirty >> i) ^ (c->dirty >> j)) & 1;
++        CPUTLBDesc d = cpu->neg.tlb.d[i];
++        CPUTLBDescFast f = *cpu_tlb_fast(cpu, i);
++
++        cpu->neg.tlb.d[i] = cpu->neg.tlb.d[j];
++        cpu->neg.tlb.d[j] = d;
++        *cpu_tlb_fast(cpu, i) = *cpu_tlb_fast(cpu, j);
++        *cpu_tlb_fast(cpu, j) = f;
++        c->dirty ^= (differ << i) | (differ << j);
++    }
++    qemu_spin_unlock(&c->lock);
++
++    jc = cpu->tb_jmp_cache;
++    cpu->tb_jmp_cache = cpu->tb_jmp_bank[bank];
++    cpu->tb_jmp_bank[bank] = jc;
++}
++
++void tlb_bank_flush_active(CPUState *cpu)
++{
++    CPUTLBCommon *c = &cpu->neg.tlb.c;
++    int64_t now = get_clock_realtime();
++    MMUIdxMap work;
++
++    assert_cpu_is_self(cpu);
++    qemu_spin_lock(&c->lock);
++    work = c->dirty & ((1 << TLB_BANK_WIDTH) - 1);
++    c->dirty &= ~work;
++    for (; work != 0; work &= work - 1) {
++        tlb_flush_one_mmuidx_locked(cpu, ctz32(work), now);
++    }
++    qemu_spin_unlock(&c->lock);
++    for (int i = 0; i < TB_JMP_CACHE_SIZE; i++) {
++        qatomic_set(&cpu->tb_jmp_cache->array[i].tb, NULL);
++    }
++}
++
+ void tlb_flush(CPUState *cpu)
+ {
+     tlb_flush_by_mmuidx(cpu, ALL_MMUIDX_BITS);
+@@ -553,6 +605,37 @@ static void tlb_flush_page_by_mmuidx_async_0(CPUState *cpu,
+     tb_jmp_cache_clear_page(cpu, addr);
+ }
+ 
++void tlb_flush_page_all_segments(CPUState *cpu, vaddr ea)
++{
++    MMUIdxMap work;
++
++    assert_cpu_is_self(cpu);
++    ea &= TARGET_PAGE_MASK & 0x0fffffff;
++
++    qemu_spin_lock(&cpu->neg.tlb.c.lock);
++    for (work = cpu->neg.tlb.c.dirty; work != 0; work &= work - 1) {
++        for (vaddr seg = 0; seg < 16; seg++) {
++            tlb_flush_page_locked(cpu, ctz32(work), seg << 28 | ea);
++        }
++    }
++    qemu_spin_unlock(&cpu->neg.tlb.c.lock);
++
++    /* A TB may begin on the page before; the slot depends on the segment. */
++    for (vaddr seg = 0; seg < 16; seg++) {
++        vaddr page = seg << 28 | ea;
++
++        if (seg == 0 ||
++            tb_jmp_cache_hash_page(page) != tb_jmp_cache_hash_page(ea)) {
++            tb_jmp_cache_clear_page(cpu, page);
++        }
++        page = (uint32_t)(page - TARGET_PAGE_SIZE);
++        if (seg == 0 || tb_jmp_cache_hash_page(page) !=
++            tb_jmp_cache_hash_page((uint32_t)(ea - TARGET_PAGE_SIZE))) {
++            tb_jmp_cache_clear_page(cpu, page);
++        }
++    }
++}
++
+ /**
+  * tlb_flush_page_by_mmuidx_async_1:
+  * @cpu: cpu on which to flush
+@@ -926,6 +1009,11 @@ void tlb_reset_dirty(CPUState *cpu, uintptr_t start, uintptr_t length)
+         unsigned int n = tlb_n_entries(fast);
+         unsigned int i;
+ 
++        /* Nothing was added since the last flush: there is nothing to walk. */
++        if (!((cpu->neg.tlb.c.dirty >> mmu_idx) & 1)) {
++            continue;
++        }
++
+         for (i = 0; i < n; i++) {
+             tlb_reset_dirty_range_locked(&desc->fulltlb[i], &fast->table[i],
+                                          start, length);
+@@ -953,16 +1041,21 @@ static inline void tlb_set_dirty1_locked(CPUTLBEntry *tlb_entry,
+ static void tlb_set_dirty(CPUState *cpu, vaddr addr)
+ {
+     int mmu_idx;
++    /*
++     * In a saved bank the same virtual page may be another physical page, one
++     * that is still clean.
++     */
++    int n = cpu->tb_jmp_bank[0] ? TLB_BANK_IDX(0) : NB_MMU_MODES;
+ 
+     assert_cpu_is_self(cpu);
+ 
+     addr &= TARGET_PAGE_MASK;
+     qemu_spin_lock(&cpu->neg.tlb.c.lock);
+-    for (mmu_idx = 0; mmu_idx < NB_MMU_MODES; mmu_idx++) {
++    for (mmu_idx = 0; mmu_idx < n; mmu_idx++) {
+         tlb_set_dirty1_locked(tlb_entry(cpu, mmu_idx, addr), addr);
+     }
+ 
+-    for (mmu_idx = 0; mmu_idx < NB_MMU_MODES; mmu_idx++) {
++    for (mmu_idx = 0; mmu_idx < n; mmu_idx++) {
+         int k;
+         for (k = 0; k < CPU_VTLB_SIZE; k++) {
+             tlb_set_dirty1_locked(&cpu->neg.tlb.d[mmu_idx].vtable[k], addr);
+diff --git a/accel/tcg/tb-maint.c b/accel/tcg/tb-maint.c
+index cd7c323..eed4712 100644
+--- a/accel/tcg/tb-maint.c
++++ b/accel/tcg/tb-maint.c
+@@ -909,6 +909,12 @@ static void tb_jmp_cache_inval_tb(TranslationBlock *tb)
+             if (qatomic_read(&jc->array[h].tb) == tb) {
+                 qatomic_set(&jc->array[h].tb, NULL);
+             }
++            for (int b = 0; b < TLB_NB_BANKS && cpu->tb_jmp_bank[b]; b++) {
++                jc = cpu->tb_jmp_bank[b];
++                if (qatomic_read(&jc->array[h].tb) == tb) {
++                    qatomic_set(&jc->array[h].tb, NULL);
++                }
++            }
+         }
+     }
+ }
+diff --git a/accel/tcg/translate-all.c b/accel/tcg/translate-all.c
+index fba4e9d..ca4973b 100644
+--- a/accel/tcg/translate-all.c
++++ b/accel/tcg/translate-all.c
+@@ -637,4 +637,10 @@ void tcg_flush_jmp_cache(CPUState *cpu)
+     for (int i = 0; i < TB_JMP_CACHE_SIZE; i++) {
+         qatomic_set(&jc->array[i].tb, NULL);
+     }
++    for (int b = 0; b < TLB_NB_BANKS && cpu->tb_jmp_bank[b]; b++) {
++        jc = cpu->tb_jmp_bank[b];
++        for (int i = 0; i < TB_JMP_CACHE_SIZE; i++) {
++            qatomic_set(&jc->array[i].tb, NULL);
++        }
++    }
+ }
+diff --git a/hw/display/edid-generate.c b/hw/display/edid-generate.c
+index 2cb8196..177c579 100644
+--- a/hw/display/edid-generate.c
++++ b/hw/display/edid-generate.c
+@@ -142,13 +142,18 @@ static void edid_fill_modes(uint8_t *edid, uint8_t *xtra3, uint8_t *dta,
+ 
+         if (mode->byte) {
+             edid[mode->byte] |= (1 << mode->bit);
++        } else if (mode->xtra3 && xtra3) {
++            /*
++             * Before the eight standard timings: qemu_vga.ndrv offers a guest
++             * the "additional standard timings 3" and not the plain ones, so a
++             * mode that only took a standard slot (1680x1050) was not listed.
++             */
++            xtra3[mode->xtra3] |= (1 << mode->bit);
+         } else if (std < 54) {
+             rc = edid_std_mode(edid + std, mode->xres, mode->yres);
+             if (rc == 0) {
+                 std += 2;
+             }
+-        } else if (mode->xtra3 && xtra3) {
+-            xtra3[mode->xtra3] |= (1 << mode->bit);
+         }
+ 
+         if (dta && mode->dta) {
+diff --git a/include/exec/cputlb.h b/include/exec/cputlb.h
+index 3a9603a..14ef902 100644
+--- a/include/exec/cputlb.h
++++ b/include/exec/cputlb.h
+@@ -153,6 +153,22 @@ void tlb_flush_all_cpus_synced(CPUState *src_cpu);
+ void tlb_flush_page_by_mmuidx(CPUState *cpu, vaddr addr,
+                               MMUIdxMap idxmap);
+ 
++/*
++ * Translation banks: a target whose MMU has no address space number may keep
++ * the translations of other address spaces instead of flushing them on every
++ * switch. A bank is the pair of mmu_idx 0 and 1 plus a jump cache. Saved banks
++ * live in mmu_idx slots the target does not use for accesses, so every
++ * operation that walks all mmu_idx reaches them too.
++ */
++#define TLB_BANK_WIDTH 2
++#define TLB_BANK_IDX(b) (NB_MMU_MODES - (TLB_NB_BANKS - (b)) * TLB_BANK_WIDTH)
++/* Exchange the active translations with those of saved bank @bank. */
++void tlb_bank_swap(CPUState *cpu, int bank);
++/* Drop the active translations of mmu_idx 0 and 1, and the jump cache. */
++void tlb_bank_flush_active(CPUState *cpu);
++/* Drop one page, given by its low 28 address bits, in all segments and banks. */
++void tlb_flush_page_all_segments(CPUState *cpu, vaddr ea);
++
+ /**
+  * tlb_flush_page_by_mmuidx_all_cpus_synced:
+  * @cpu: Originating CPU of the flush
+diff --git a/include/hw/core/cpu.h b/include/hw/core/cpu.h
+index 04e1f97..2889df5 100644
+--- a/include/hw/core/cpu.h
++++ b/include/hw/core/cpu.h
+@@ -525,6 +525,12 @@ struct CPUState {
+     MemoryRegion *memory;
+ 
+     struct CPUJumpCache *tb_jmp_cache;
++    /*
++     * Jump caches of the saved translation banks, see tlb_bank_swap().
++     * tb_jmp_cache is the active one; a saved one follows its bank.
++     */
++#define TLB_NB_BANKS 7
++    struct CPUJumpCache *tb_jmp_bank[TLB_NB_BANKS];
+ 
+     GArray *gdb_regs;
+     int gdb_num_regs;
+diff --git a/target/ppc/cpu.h b/target/ppc/cpu.h
+index d637a50..e7f279c 100644
+--- a/target/ppc/cpu.h
++++ b/target/ppc/cpu.h
+@@ -1342,6 +1342,22 @@ struct CPUArchState {
+     uint32_t tlb_need_flush; /* Delayed flush needed */
+ #define TLB_NEED_LOCAL_FLUSH   0x1
+ #define TLB_NEED_GLOBAL_FLUSH  0x2
++#define TLB_NEED_SR_SWITCH     0x4 /* 32-bit hash: segment registers changed */
++#define TLB_NEED_PAGE_FLUSH    0x8 /* 32-bit hash: tlbie_ea[] is waiting */
++    /*
++     * 32-bit hash MMU translation banks (check_tlb_flush): the segment
++     * registers that the active and the saved translations were made with.
++     */
++    struct {
++        uint32_t sr[TLB_NB_BANKS + 1][16]; /* the last one is the active one */
++        uint32_t used[TLB_NB_BANKS];       /* 0: never */
++        uint32_t clock;
++        bool active_known;
++        /* A translation was made between mtsr and the synchronizing event. */
++        bool tainted;
++        unsigned tlbie_n;
++        uint32_t tlbie_ea[8];
++    } sr_bank;
+ #endif
+ 
+     /* Other registers */
+diff --git a/target/ppc/helper_regs.c b/target/ppc/helper_regs.c
+index a07e6a7..28926ad 100644
+--- a/target/ppc/helper_regs.c
++++ b/target/ppc/helper_regs.c
+@@ -372,10 +372,81 @@ void store_40x_sler(CPUPPCState *env, uint32_t val)
+     env->spr[SPR_405_SLER] = val;
+ }
+ 
++/*
++ * The segment registers name another address space. The 32-bit hash MMU has no
++ * address space number, but the registers themselves are one: keep the old
++ * translations in a bank under the old values, and bring back the bank that
++ * was made with the new values, if there is one. Mac OS X changes them on every
++ * entry to and exit from the kernel.
++ */
++static void sr_bank_switch(CPUPPCState *env)
++{
++    CPUState *cs = env_cpu(env);
++    uint32_t *active = env->sr_bank.sr[TLB_NB_BANKS];
++    uint32_t now[16];
++    int b, pick = 0;
++
++    for (b = 0; b < 16; b++) {
++        now[b] = env->sr[b];
++    }
++    if (!env->sr_bank.active_known || env->sr_bank.tainted) {
++        /* Nobody can say what these were made with. */
++        tlb_bank_flush_active(cs);
++        env->sr_bank.tainted = false;
++    } else if (!memcmp(active, now, sizeof(now))) {
++        return;
++    }
++    for (b = 0; b < TLB_NB_BANKS; b++) {
++        if (env->sr_bank.used[b] &&
++            !memcmp(env->sr_bank.sr[b], now, sizeof(now))) {
++            pick = b;
++            break;
++        }
++        if (env->sr_bank.used[b] < env->sr_bank.used[pick]) {
++            pick = b;
++        }
++    }
++    tlb_bank_swap(cs, pick);
++    if (b == TLB_NB_BANKS) {
++        /* The oldest one makes room. */
++        tlb_bank_flush_active(cs);
++    }
++    if (env->sr_bank.active_known) {
++        memcpy(env->sr_bank.sr[pick], active, sizeof(now));
++        env->sr_bank.used[pick] = ++env->sr_bank.clock;
++    } else {
++        env->sr_bank.used[pick] = 0;
++    }
++    memcpy(active, now, sizeof(now));
++    env->sr_bank.active_known = true;
++}
++
+ void check_tlb_flush(CPUPPCState *env, bool global)
+ {
+     CPUState *cs = env_cpu(env);
+ 
++    if (env->mmu_model == POWERPC_MMU_32B) {
++        uint32_t need = env->tlb_need_flush;
++
++        /*
++         * TLB_NEED_GLOBAL_FLUSH is not looked at: every tlbie sets it, for the
++         * other CPUs, and no machine with this MMU model has any.
++         */
++        env->tlb_need_flush = 0;
++        if (need & TLB_NEED_LOCAL_FLUSH) {
++            tlb_flush(cs); /* all banks */
++        } else if (need & TLB_NEED_PAGE_FLUSH) {
++            for (unsigned i = 0; i < env->sr_bank.tlbie_n; i++) {
++                tlb_flush_page_all_segments(cs, env->sr_bank.tlbie_ea[i]);
++            }
++        }
++        env->sr_bank.tlbie_n = 0;
++        if (need & TLB_NEED_SR_SWITCH) {
++            sr_bank_switch(env);
++        }
++        return;
++    }
++
+     /* Handle global flushes first */
+     if (global && (env->tlb_need_flush & TLB_NEED_GLOBAL_FLUSH)) {
+         env->tlb_need_flush &= ~TLB_NEED_GLOBAL_FLUSH;
+diff --git a/target/ppc/int_helper.c b/target/ppc/int_helper.c
+index ef4b2e7..e35fe42 100644
+--- a/target/ppc/int_helper.c
++++ b/target/ppc/int_helper.c
+@@ -18,6 +18,9 @@
+  */
+ 
+ #include "qemu/osdep.h"
++#ifdef __SSE4_1__
++#include <smmintrin.h>
++#endif
+ #include "cpu.h"
+ #include "internal.h"
+ #include "qemu/host-utils.h"
+@@ -1236,6 +1239,17 @@ void helper_VMODUQ(ppc_avr_t *t, ppc_avr_t *a, ppc_avr_t *b)
+ 
+ void helper_VPERM(ppc_avr_t *r, ppc_avr_t *a, ppc_avr_t *b, ppc_avr_t *c)
+ {
++#if defined(__SSE4_1__) && !HOST_BIG_ENDIAN
++    /* VsrB(i) is u8[15 - i]: invert the 4-bit index, then two byte shuffles. */
++    __m128i sel = _mm_loadu_si128((const __m128i *)c);
++    __m128i idx = _mm_andnot_si128(sel, _mm_set1_epi8(0x0f));
++    __m128i va = _mm_shuffle_epi8(_mm_loadu_si128((const __m128i *)a), idx);
++    __m128i vb = _mm_shuffle_epi8(_mm_loadu_si128((const __m128i *)b), idx);
++    /* selector bit 0x10 picks b; blendv looks at bit 7 of every byte */
++    _mm_storeu_si128((__m128i *)r,
++                     _mm_blendv_epi8(va, vb, _mm_slli_epi16(sel, 3)));
++    return;
++#endif
+     ppc_avr_t result;
+     int i;
+ 
+diff --git a/target/ppc/machine.c b/target/ppc/machine.c
+index 45f63cf..7a23277 100644
+--- a/target/ppc/machine.c
++++ b/target/ppc/machine.c
+@@ -299,6 +299,9 @@ static int cpu_post_load(void *opaque, int version_id)
+ 
+     post_load_update_msr(env);
+ 
++    /* The translations are flushed; the names of the banks go with them. */
++    memset(&env->sr_bank, 0, sizeof(env->sr_bank));
++
+     if (tcg_enabled()) {
+         /* Re-set breaks based on regs */
+ #if defined(TARGET_PPC64)
+diff --git a/target/ppc/mmu-hash32.c b/target/ppc/mmu-hash32.c
+index 8b980a5..ae80f6c 100644
+--- a/target/ppc/mmu-hash32.c
++++ b/target/ppc/mmu-hash32.c
+@@ -343,6 +343,9 @@ bool ppc_hash32_xlate(PowerPCCPU *cpu, vaddr eaddr, MMUAccessType access_type,
+ 
+     /* 3. Look up the Segment Register */
+     sr = env->sr[eaddr >> 28];
++    if (env->tlb_need_flush & TLB_NEED_SR_SWITCH) {
++        env->sr_bank.tainted = true;
++    }
+ 
+     /* 4. Handle direct store segments */
+     if (sr & SR32_T) {
+diff --git a/target/ppc/mmu_helper.c b/target/ppc/mmu_helper.c
+index ac60705..764796a 100644
+--- a/target/ppc/mmu_helper.c
++++ b/target/ppc/mmu_helper.c
+@@ -276,7 +276,8 @@ void ppc_tlb_invalidate_all(CPUPPCState *env)
+         booke206_flush_tlb(env, -1, 0);
+         break;
+     case POWERPC_MMU_32B:
+-        env->tlb_need_flush = 0;
++        env->tlb_need_flush &= TLB_NEED_SR_SWITCH;
++        env->sr_bank.tlbie_n = 0;
+         tlb_flush(env_cpu(env));
+         break;
+     default:
+@@ -312,8 +313,16 @@ void ppc_tlb_invalidate_one(CPUPPCState *env, target_ulong addr)
+          * the geometry of their TLBs and some OSes take that into
+          * account, we just mark the TLB to be flushed later (context
+          * synchronizing event or sync instruction on 32-bit).
++         *
++         * A few pages are flushed one by one, in every segment. A longer run
++         * of tlbie is an OS walking the congruence classes to empty the TLB.
+          */
+-        env->tlb_need_flush |= TLB_NEED_LOCAL_FLUSH;
++        if (env->sr_bank.tlbie_n < ARRAY_SIZE(env->sr_bank.tlbie_ea)) {
++            env->sr_bank.tlbie_ea[env->sr_bank.tlbie_n++] = addr;
++            env->tlb_need_flush |= TLB_NEED_PAGE_FLUSH;
++        } else {
++            env->tlb_need_flush |= TLB_NEED_LOCAL_FLUSH;
++        }
+         break;
+     default:
+         /* Should never reach here with other MMU models */
+@@ -377,7 +386,8 @@ void helper_store_sr(CPUPPCState *env, target_ulong srnum, target_ulong value)
+             }
+         }
+ #else
+-        env->tlb_need_flush |= TLB_NEED_LOCAL_FLUSH;
++        env->tlb_need_flush |= env->mmu_model == POWERPC_MMU_32B
++                               ? TLB_NEED_SR_SWITCH : TLB_NEED_LOCAL_FLUSH;
+ #endif
+     }
+ }
+diff --git a/target/ppc/translate/vmx-impl.c.inc b/target/ppc/translate/vmx-impl.c.inc
+index 92d6e8c..52e15aa 100644
+--- a/target/ppc/translate/vmx-impl.c.inc
++++ b/target/ppc/translate/vmx-impl.c.inc
+@@ -1881,17 +1881,29 @@ TRANS(VINSERTD, do_vinsert_VX_uim4, 8, gen_helper_VINSDLX)
+ 
+ static void gen_vsldoi(DisasContext *ctx)
+ {
+-    TCGv_ptr ra, rb, rd;
+-    TCGv_i32 sh;
++    int sh = VSH(ctx->opcode);
++    int k = sh >> 3, bits = (sh & 7) * 8;
++    TCGv_i64 q[4], hi, lo;
++
+     if (unlikely(!ctx->altivec_enabled)) {
+         gen_exception(ctx, POWERPC_EXCP_VPU);
+         return;
+     }
+-    ra = gen_avr_ptr(rA(ctx->opcode));
+-    rb = gen_avr_ptr(rB(ctx->opcode));
+-    rd = gen_avr_ptr(rD(ctx->opcode));
+-    sh = tcg_constant_i32(VSH(ctx->opcode));
+-    gen_helper_vsldoi(rd, ra, rb, sh);
++    for (int i = 0; i < 4; i++) {
++        q[i] = tcg_temp_new_i64();
++        get_avr64(q[i], i < 2 ? rA(ctx->opcode) : rB(ctx->opcode), !(i & 1));
++    }
++    if (bits) {
++        hi = tcg_temp_new_i64();
++        lo = tcg_temp_new_i64();
++        tcg_gen_extract2_i64(hi, q[k + 1], q[k], 64 - bits);
++        tcg_gen_extract2_i64(lo, q[k + 2], q[k + 1], 64 - bits);
++    } else {
++        hi = q[k];
++        lo = q[k + 1];
++    }
++    set_avr64(rD(ctx->opcode), hi, true);
++    set_avr64(rD(ctx->opcode), lo, false);
+ }
+ 
+ static bool trans_VSLDBI(DisasContext *ctx, arg_VN *a)

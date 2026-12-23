@@ -1,116 +1,81 @@
-# macos9 on the retronet — web + icq (as built)
+# macos9 on the retronet — web, ICQ and printing
 
-**Status: BRING-UP, nothing proven yet.** Replace this paragraph with what is
-true, in one sentence, the moment the first plane has a frame: which client
-renders/signs in, which UIN, where the golden is staged, and whether the
-station is live or waiting on a landing window.
+Mac OS 9.2.2 with Internet Explorer 5 on the museum's web, ICQ 3.4 for the Mac signed
+in with HiveBot in its list, and the museum's HP printer
+([`hpm477`](../../guests/hpm477.md)) as an icon on the desktop.
 
-Parents: [`WEB-PLANE-PLAN.md`](WEB-PLANE-PLAN.md) (the web plane and the
-addressing ledger), [`ICQ-CLIENTS.md`](ICQ-CLIENTS.md) (which IM client this era
-can run, and how to drive it), [`GATEWAY.md`](GATEWAY.md) (the server).
+Parents: [`WEB-PLANE-PLAN.md`](WEB-PLANE-PLAN.md), [`ICQ-CLIENTS.md`](ICQ-CLIENTS.md),
+[`GATEWAY.md`](GATEWAY.md).
 
-## Allocation — written by `wave.sh alloc`, not by hand
+## Allocation
 
 | | |
 |---|---|
-| retronet address | `10.99.0.44`, **dhcp** |
-| MAC | fleet scheme `52:54:00:52:4e:<last IP octet>`. Real value box-local in gitignored `registry/local.env` as `RN_MACOS9_MAC`; the committed launcher and `rn-tapnet.sh` carry the scrubbed placeholder `02:00:00:00:00:2c` and read the one line at boot. **It lives in the golden's device vmstate, so changing it needs a cold re-bake** |
-| tap / bridge | `macos9rn0` on `vmbr-rn`, persistent, created + guarded by `streamhost/stations/macos9/rn-tapnet.sh up` from the launcher on every start |
-| guard chain | `MACOS9RN-IN` — ESTABLISHED,RELATED RETURN, everything the guest opens toward labhost DROP, hooked into `INPUT` on both the guest IP and the guest MAC |
+| retronet address | `10.99.0.44`, **dhcp**, reserved by MAC in `RETRONET_DHCP_RESERVATIONS` |
+| MAC | real value box-local in gitignored `registry/local.env` as `RN_MACOS9_MAC`; the committed launcher and `rn-tapnet.sh` carry the placeholder `02:00:00:00:00:2c`. **It lives in the golden's device vmstate, so changing it needs a cold re-bake** |
+| tap / bridge | `macos9rn0` on `vmbr-rn`, created and guarded by `streamhost/stations/macos9/rn-tapnet.sh up` from the launcher on every start |
+| guard chain | `MACOS9RN-IN`: ESTABLISHED,RELATED RETURN, everything the guest opens toward labhost DROP, hooked into `INPUT` on guest IP and guest MAC |
 | ICQ | UIN `92200`, nickname `macos9`, password in `registry/local.env` as `RETRONET_ICQ_MACOS9_PASS` |
+| NIC | `-device sungem`, the GMAC Ethernet a Power Mac G4 has. Apple's own driver takes it; no driver is installed |
+| default route | none (the DHCP lease carries no router) |
 | joined | 2026-12-23 |
 
-The address is reserved in `RETRONET_DHCP_RESERVATIONS` **whether or not the
-guest speaks DHCP** — that file is the plane's uniqueness ledger, and a static
-station missing from it is an address the next agent will hand to somebody else.
+TCP/IP is set to Ethernet built-in, using DHCP server.
 
-## The device set
+## Web
 
-| | |
-|---|---|
-| NIC (retronet) | TODO — `-netdev tap,id=rn0,ifname=macos9rn0,script=no,downscript=no -device <model>,netdev=rn0,mac="$RN_MACOS9_MAC"`. Say which model and why (NE2000 is 16-bit PIO and costs a VM exit per word under KVM; `rtl8139` is the fleet's proven DMA-capable choice; two IDENTICAL cards make the guest's interface numbering a coin toss a `loadvm` cannot re-litigate) |
-| NIC (pointer) | TODO — the pre-existing slirp NIC, if this station has x11warp, with **`restrict=on`**. It carries the hostfwd'd X port and nothing else. `restrict=on` is containment, not tidiness: without it slirp hands the guest a default route via 10.0.2.2 |
-| Guest interface | TODO — what the guest names it, measured in the guest, not guessed |
-| Guest IP | TODO — the exact file the address is written into |
-| DNS | TODO — `/etc/resolv.conf` (or the guest's equivalent) → `10.99.0.2` |
-| Default route | **none over the tap** (containment Lock 1). Confirm it in the guest |
+Internet Explorer 5 uses the seamless `:80` door. Home page `http://search.retronet/`.
+The bare address `http://10.99.0.2/` answers 404, which is an answer to a browser and
+an error to `URL Access Scripting`: probe a name, not the address.
 
-**Everything above is one device set, and the golden is one combination with
-it.** Adding this NIC invalidates `loadvm` on the old golden, so the golden is
-re-baked by a COLD boot on the final launcher — including `restrict=on`, which
-is a backend option rather than a device but is still baked with the exact args.
+## Messenger
 
-## Web plane
+ICQ 3.4 for Mac OS (`icq34.sit`, [`ASSETS-MANIFEST.md`](../ASSETS-MANIFEST.md)), server
+`10.99.0.2` port `5190`. Contacts are the client's own list. Set *All users may add me*:
+otherwise it publishes "My authorization is required".
+Some of its dialogs do not take Return; click OK.
 
-TODO — which browser, which door, and the proof frame.
+## Sign-in after a restore, and how to capture the golden
 
-- Which door: a browser that predates the `Host:` header CANNOT use the `:80`
-  origin (it is answered `400`) and must use the `:3128` proxy. Check the
-  browser's HTTP version before assuming this station can go seamless.
-- Proof frame: `<path>` — the AltaVista-styled `http://search.retronet/`
-  rendered in the guest, on the FINAL device set.
+A messenger that is signed in when the golden is captured is a dead one after the
+restore: its TCP connection is hours old and ICQ does not notice. So the golden holds ICQ **not running**,
+and a small AppleScript applet that is waiting for the gateway. After a restore the
+applet's next try succeeds and the messenger signs in within half a minute.
 
-## ICQ plane
+The applet has to be waiting *during* the capture, so the guest must not reach the
+gateway then. Block it on labhost for the time of the capture, and only this tap:
 
-TODO — which client, from where, and the proof frame.
+```sh
+nft -f - <<'X'
+table bridge capture_macos9 {
+  chain f { type filter hook forward priority -200;
+    iifname "macos9rn0" ip daddr 10.99.0.2 tcp dport { 80, 5190 } drop
+  }
+}
+X
+# cold boot, arrange the scene, pointer at exactly (512,384)
+checkpoint-guard recapture macos9
+nft delete table bridge capture_macos9
+serve/reset-tile.sh macos9     # and look at the frame: signed in
+```
 
-- Client + route: see [`ICQ-CLIENTS.md`](ICQ-CLIENTS.md); add a row there if this
-  station's client is new to the plane.
-- Server-side: `rn-tool.py user-set 92200 <pass>` + `user-open 92200` +
-  `nick 92200 macos9` + `ssi-seed 92200 10000=HiveBot` (all done by
-  `rn-onboard.sh --apply`).
-- Proof frame 1 — **signed in**: `<path>`, the client with **HiveBot** by name in
-  the contact list. The gateway journal alone is not the proof (rule 9).
-- Proof frame 2 — **signed in AFTER a restore**: `<path>`. This is a SEPARATE
-  proof and it is the one that decides whether the exhibit works, because every
-  visitor arrives through `loadvm golden`, not a cold boot. **A restored socket
-  is stale**: the client resumes holding a TCP connection the gateway forgot
-  hours ago, so unless it notices and redials, the visitor is shown a signed-OUT
-  client. Prove it the same way every time:
+The applet starts by itself at every cold boot (`System Folder:Startup Items:ICQ Sign In`, saved from Script Editor as a Classic Applet that never shows its startup screen). Its source:
 
-  ```sh
-  ssh lab 'labctl reset macos9'      # loadvm golden
-  python3 scripts/dev/fb-wait.py --settle …   # awake, then ~90 s for the redial
-  ssh lab 'labctl shot macos9'
-  ```
+```applescript
+repeat
+	try
+		with timeout of 8 seconds
+			tell application "URL Access Scripting" to download "http://search.retronet/" to file "Macintosh HD:System Folder:Preferences:hive probe" replacing yes
+		end timeout
+		exit repeat
+	end try
+	delay 1
+end repeat
+tell application "Finder" to open file "ICQ" of desktop
+```
 
-  Record which of the three this client is (`ICQ-CLIENTS.md` carries the
-  fleet-wide column): **heals itself**, **needs a watchdog wrapper**, or **signs
-  off and stays off** — the last is a defect, not a footnote, and the station
-  does not land on it.
+## Printing
 
-## Containment — measured from inside the guest
-
-| From the guest | Expected | Measured |
-|---|---|---|
-| `ping 10.99.0.2` (gateway CT) | replies | TODO |
-| fetch `http://search.retronet/` | the corpus | TODO |
-| connect `10.99.0.2:5190` (OSCAR) | open | TODO |
-| connect `10.99.0.1:8443` (the gallery) | **BLOCKED** by `MACOS9RN-IN` | TODO |
-| connect `10.99.0.1:22` (labhost sshd) | **BLOCKED** | TODO |
-| `ping 1.1.1.1` | no route / unreachable | TODO |
-| default routes in the table | **0** | TODO |
-
-Host `ping` toward the guest is NOT a check — containment means labhost-initiated
-traffic is exactly the traffic that is allowed.
-
-## The golden
-
-TODO — path, snapshot name, VM_SIZE, VM_CLOCK, sha256, and the restore proof on
-a FRESH emulator process under the production launcher args. The pre-retronet
-golden is kept as the rollback and named here.
-
-## Landing
-
-1. `rn-verify.sh macos9` on the box (tap UP on vmbr-rn, unit active, the tap named
-   in the launcher/env, the reservation rendered in CT 951, MAC on the fdb).
-2. Flip `onboarded` to `true` in `scripts/retronet/icq/roster.json` **only** with
-   a signed-in frame, then the coordinator's one fleet-wide
-   `seed_contacts.py ssi --apply`.
-3. Re-home every claim (tap, chain, rnip, slot/port/vmid) from the wave session
-   to the station session.
-
-## Open
-
-TODO — what the next pass must finish, each item with the frame or command that
-would close it. An empty list here is a claim; make it a true one.
+LaserWriter 8 sends over LPR to `10.99.0.50` with the PPD that `macos753` uses,
+`scripts/build-guests/tiles/macos753-print/hpm477.ppd`. The desktop printer
+*HP Color LaserJet* is the default. Proved with a SimpleText page.

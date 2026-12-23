@@ -20,7 +20,7 @@
         "kbd_note": "Aqua desktop: the Dock and the Finder menu bar are the cheapest visible key/click proofs; Terminal gives a real Unix shell one click away.",
         "audio_trigger": null,
         "validated": true,
-        "note": "TRUE ABSOLUTE pointer via -device usb-tablet (cursor_scale 1.0, offset 0,0), MEASURED on the installed Aqua desktop: a five-target sweep to (120,120), (900,140), (512,384), (140,640) and (900,660) put the arrow sprite's origin on exactly those pixels, error 0 px at every target (cursor-locate.py exact match). Clicks, a System Preferences slider drag and a drag-and-drop into the Dock all landed where aimed. Keyboard: the built-in via=pmu USB board types and takes Cmd-Q / Cmd-A / Shift-Cmd-U."
+        "note": "TRUE ABSOLUTE pointer via -device usb-tablet (cursor_scale 1.0, offset 0,0), MEASURED on the installed Aqua desktop: a five-target sweep at 1024x768 and again at 1680x1050 put the arrow sprite's origin on exactly those pixels, error 0 px at every target (cursor-locate.py exact match). Clicks, a System Preferences slider drag and a drag-and-drop into the Dock all landed where aimed. Keyboard: the built-in via=pmu USB board types and takes Cmd-Q / Cmd-A / Shift-Cmd-U."
       }
     },
     "labctl": {
@@ -46,7 +46,7 @@
     "bringUpGroup": 8,
     "signalOrder": 92,
     "actionMapOrder": 52,
-    "stationsManifestPrelude": "\n# macosx (VMID 218) — Mac OS X 10.3 Panther on a PowerPC G4 mac99 under TCG,\n# on the standalone /opt/qemu-ppc fork build. True absolute pointer (usb-tablet).\n",
+    "stationsManifestPrelude": "\n# macosx (VMID 218) — Mac OS X 10.3 Panther on a PowerPC G4 mac99 under TCG,\n# on the standalone /opt/qemu-ppc-fast fork build. True absolute pointer (usb-tablet).\n",
     "bindingPrelude": ""
   },
   "stream": {
@@ -119,7 +119,7 @@
       "deviceSetId": "macosx-mac99-pmu-g4-1680x1050x32-usbtablet-sungem",
       "launcher": "streamhost/stations/macosx/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/macosx/station.env.fixture",
-      "binary": "/opt/qemu-ppc/bin/qemu-system-ppc",
+      "binary": "/opt/qemu-ppc-fast/bin/qemu-system-ppc",
       "machine": "mac99",
       "accel": "tcg",
       "cpu": "g4",
@@ -127,11 +127,11 @@
       "smp": 1,
       "vga": "std",
       "deviceSetSummary": [
-        "/opt/qemu-ppc/bin/qemu-system-ppc",
+        "/opt/qemu-ppc-fast/bin/qemu-system-ppc",
         "-name streamhost-macosx",
         "-accel tcg -m 1024",
         "-M mac99,via=pmu -cpu g4",
-        "-g 1024x768x32",
+        "-g 1680x1050x32",
         "-display dbus,p2p=on",
         "-netdev tap,ifname=macosxrn0 -device sungem (retronet, DHCP reservation)",
         "-device usb-tablet (MEASURED absolute pointer; macos9 cannot do this)",
@@ -142,7 +142,7 @@
       ],
       "launcherParity": {
         "status": "byte-identical",
-        "reason": "the tracked verbatim launcher IS the deployed launcher; the golden was baked 2026-09-20 with this exact device set on the standalone /opt/qemu-ppc build carrying the cpu/tb_env vmstate patch — a pre-patch binary resumes a PowerPC checkpoint with the timebase jumped forward, so any binary change means a cold re-bake"
+        "reason": "the tracked verbatim launcher IS the deployed launcher; the golden was baked cold 2026-12-23 with this exact device set (sungem added) on /opt/qemu-ppc-fast, which carries the cpu/tb_env vmstate patch — a pre-patch binary resumes a PowerPC checkpoint with the timebase jumped forward and wedges the guest"
       }
     }
   },
@@ -154,7 +154,7 @@
     "snapshot": "golden",
     "mouse": "VERIFIED",
     "keyboard": "VERIFIED",
-    "fixture": "Quiet Mac OS X 10.3 Panther Aqua desktop at 1024x768 (Power Mac G4 mac99 under TCG, 1024 MB): one brushed-metal Finder window open on the 'visitor' home folder in icon view (Desktop, Documents, Library, Movies, Music, Pictures, Public, Send Registration, Sites), Macintosh HD on the desktop top-right, the Dock along the bottom with Terminal added to it, nothing selected, no sheet or dialog, cursor parked dead-centre (512,384). Setup Assistant completed and gone (account 'Visitor'/'visitor', no password, registration skipped). Energy Saver pinned to Never with display sleep and disk sleep both off, and the screen saver delay dragged to Never, so the exhibit never blanks itself. Baked 2026-09-20 and restore-proven in a FRESH QEMU process: the guest's own menu-bar clock advanced across 70 s and pointer motion was consumed to two new targets afterwards."
+    "fixture": "Quiet Mac OS X 10.3 Panther Aqua desktop at 1680x1050 (Power Mac G4 mac99 under TCG, 1024 MB): one brushed-metal Finder window open on the 'visitor' home folder in icon view, the iChat Buddy List to the right of it, Macintosh HD on the desktop top-right, the Dock along the bottom, nothing selected, no sheet or dialog, cursor parked dead-centre (840,525). iChat is captured signed out; the login item 'Sign In' waits for the gateway and signs it in within seconds of a restore. Account 'Visitor'/'visitor', no password. Energy Saver and the screen saver pinned to Never. Baked cold 2026-12-23 by checkpoint-guard."
   },
   "spa": {
     "archetypeId": "apple-studio",
@@ -175,6 +175,8 @@
     "eraSoftware": [
       "Finder",
       "Dock",
+      "iChat AV",
+      "Safari",
       "Terminal",
       "System Preferences",
       "TextEdit"
@@ -184,7 +186,8 @@
       "Finder",
       "Dock",
       "Terminal",
-      "System Preferences"
+      "System Preferences",
+      "iChat AV"
     ],
     "blurb": "Aqua arrives: Apple’s NeXT-derived Unix foundation becomes the Macintosh, with protected memory, the Dock and a rebuilt Finder on the same PowerPC machine as the classic Mac OS it replaced.",
     "notes": "Mac OS X 10.3 Panther on QEMU mac99 under TCG, on the same emulated Power Mac G4 as the macos9 exhibit. 10.2 Jaguar was the first target and panics on this machine inside IOSCSIMultimediaCommandsDevice/IODVDStorageFamily (its ATAPI CD stack cannot drive the emulated optical device) — do not switch back. Unlike macos9 this guest drives QEMU's usb-tablet natively, so the pointer is truly absolute at unity scale. Installed from disc 1 alone, customised down to Essential System Software + BSD Subsystem (1.1 GB, which is also what removes the installer's demand for disc 2). On the retronet with a messenger and the museum printer."
@@ -192,7 +195,7 @@
   "emulator": {
     "family": "QEMU",
     "version": "11.0.2",
-    "source": "github.com/Wnt/qemu @ kernel-hive (11.0.2 + fast-poll + cpu/tb_env vmstate), built to /opt/qemu-ppc",
+    "source": "github.com/Wnt/qemu @ kernel-hive (11.0.2 + fast-poll + cpu/tb_env vmstate) + streamhost/qemu-patches 0013 and 0015, built to /opt/qemu-ppc-fast",
     "driver": "mac99"
   },
   "ui": "desktop",
@@ -201,7 +204,8 @@
     "note": "sungem (the machine's own GMAC) on a guarded tap of vmbr-rn, DHCP by reservation, no default route. Every name resolves to the retronet gateway."
   },
   "notes": [
-    "LIVE 2026-09-20. Panther installed from disc 1 with a customised 1.1 GB package set; golden baked and restore-proven in a fresh process. The install wall — the installer refuses a freshly partitioned volume until QEMU is RESTARTED — is documented in docs/lab/MACOSX-WAVE.md."
+    "LIVE 2026-09-20. Panther installed from disc 1 with a customised 1.1 GB package set; golden baked and restore-proven in a fresh process. The install wall — the installer refuses a freshly partitioned volume until QEMU is RESTARTED — is documented in docs/lab/MACOSX-WAVE.md.",
+    "2026-12-23: 1680x1050, retronet, iChat AV, printing to hpm477, and the QEMU build with translation banks. docs/lab/retronet/STATION-macosx.md"
   ],
   "retronet": {
     "planes": [

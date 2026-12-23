@@ -1,8 +1,7 @@
 # macos9 — Mac OS 9.2.2 (Power Mac G4 "mac99")
 
 Status: **production**, slot 150 / UDP 54150, LISTED. The lab's FIRST PowerPC
-guest. Golden re-baked cold 2026-08-24 on the tb_env-patched fork binary and
-captured by `checkpoint-guard`; restore proven by the strict protocol (fresh
+guest. Golden re-baked cold 2026-12-23 with a network card and captured by `checkpoint-guard`; restore proven by the strict protocol (fresh
 process, the guest's own menubar clock across two ticks, pointer consumed —
 see Golden / reset for why nothing weaker counts).
 
@@ -23,11 +22,11 @@ see Golden / reset for why nothing weaker counts).
 `streamhost/stations/macos9/qemu-streamhost.sh` (verbatim, byte-identical on
 the box):
 
-- **Binary**: `/opt/qemu-ppc/bin/qemu-system-ppc` — standalone build of the
-  kernel-hive QEMU fork (11.0.2 + fast-poll); pve-qemu ships no ppc target.
+- **Binary**: `/opt/qemu-ppc-fast/bin/qemu-system-ppc` — standalone build of the
+  kernel-hive QEMU fork (11.0.2) plus `streamhost/qemu-patches` `0013` and `0015`; pve-qemu ships no ppc target.
   Configure line in the launcher header. **ninja installs no firmware**: copy
   `pc-bios/{openbios-ppc,vgabios-stdvga.bin,qemu_vga.ndrv}` to
-  `/opt/qemu-ppc/share/qemu/` or the machine will not start / Mac OS will not
+  `/opt/qemu-ppc-fast/share/qemu/` or the machine will not start / Mac OS will not
   drive the display.
 - **Machine**: `-M mac99,via=pmu -cpu g4 -m 512`, TCG only (ppc on x86).
   **`via=pmu` is mandatory** — the default `via=cuda` breaks USB input.
@@ -43,9 +42,8 @@ the box):
 - **Disk**: single IDE qcow2 `macos9-golden.qcow2` (4 GB virtual, one Mac OS
   volume via Drive Setup's default initialize), carries the internal `golden`
   snapshot.
-- **NO NIC** (`-nic none`, which suppresses the default user-mode sungem):
-  operator scope for this add was an ordinary station — no retronet, no
-  networking. TCP/IP and AppleTalk control panels were never configured.
+- **NIC**: `sungem` on the retronet; web, ICQ and printing:
+  [`STATION-macos9.md`](../lab/retronet/STATION-macos9.md).
 - **No audio**: QEMU's mac99 has no sound device (the community "screamer"
   patch is not in the fork). Deliberately out of scope.
 
@@ -80,13 +78,13 @@ The CD is itself a live Mac OS 9.2.2 system with the full Apple installer:
 - Scene: platinum desktop, purple stamped-Finder backdrop, Macintosh HD
   top-right, era aliases down the right edge, Trash bottom-right, Control
   Strip along the bottom.
-- Desktop programs open without first-run questions (re-baked 2026-12-23; the
-  guest has no network card, so nothing here may point at the internet):
-  Internet Explorer's home page is Apple's own
-  `file:///Macintosh%20HD/Documents/Web%20Pages/default.html`; the internet
-  set-up question is answered; Outlook Express opens at its Inbox (assistant
-  dismissed); QuickTime Player's first run is done; the "Register with Apple"
-  alias is deleted and the Trash is empty.
+- Desktop programs open without first-run questions: Internet Explorer's home
+  page is `http://search.retronet/`; the internet set-up question is answered;
+  Outlook Express opens at its Inbox (assistant dismissed); QuickTime Player's
+  first run is done; the "Register with Apple" alias is deleted and the Trash is
+  empty.
+- ICQ is captured closed and opens signed in after a restore. The capture needs the
+  gateway blocked: [`STATION-macos9.md`](../lab/retronet/STATION-macos9.md).
 - Before a recapture put the pointer at exactly (512,384). A golden with the
   pointer elsewhere gives every visitor a constant offset (6 px, found
   2026-12-23), because the relative pointer is counted from `SH_REL_HOME_TO`.
@@ -209,7 +207,7 @@ with **Shut Down** as the default button, `ret` confirms it.
 ## Rebuild
 
 No automated builder (`build.rows` is empty, the tru64 precedent). To rebuild
-by hand: build `/opt/qemu-ppc` (launcher header), stage the media
+by hand: build `/opt/qemu-ppc-fast` (launcher header), stage the media
 (ASSETS-MANIFEST row), then follow the install recipe above; the bring-up
 driver scripts (`drv.py`, `fixgoto.py`, `gain.py`) live in the
 `ppc-macos9` sandbox and are trivially recreated from this doc.

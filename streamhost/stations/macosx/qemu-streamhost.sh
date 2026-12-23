@@ -7,7 +7,7 @@
 # already exhibits.
 #
 # THE BINARY IS NOT pve-qemu. The fleet package ships no ppc target, so this
-# station runs the standalone kernel-hive QEMU fork at /opt/qemu-ppc (the
+# station runs the standalone kernel-hive QEMU fork at /opt/qemu-ppc-fast (the
 # macos9/macos753 arrangement; QEMU 11.0.2, fork commit carrying the cpu/tb_env
 # vmstate patch that macos9's launcher documents). That patch is REQUIRED here
 # too: a PowerPC checkpoint restored by a pre-patch binary resumes with the
@@ -40,6 +40,11 @@
 #
 # TCG, NO KVM: ppc guest on x86 host.
 #
+# /opt/qemu-ppc-fast is the same fork plus streamhost/qemu-patches 0013 and 0015:
+# half the host CPU for the same work, and the mode list that has 1680x1050 (the
+# 16:10 desktop of a Cinema Display). On /opt/qemu-ppc the guest falls back to a
+# smaller mode.
+#
 # NIC: sungem, the Ethernet of the machine itself; the guest has Apple's driver.
 # It is a real bridged port on the retronet (rn-tapnet.sh), DHCP by reservation,
 # no default route. The MAC is in the golden's device state: the real one is
@@ -65,11 +70,11 @@ qemu-img snapshot -l "$D/disk.qcow2" 2>/dev/null | grep -qw golden && LOADVM="-l
 # paused TCG station at ~0 cost.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden -S (or vanish on a cold boot)
-nohup /opt/qemu-ppc/bin/qemu-system-ppc \
+nohup /opt/qemu-ppc-fast/bin/qemu-system-ppc \
   -name streamhost-macosx \
   -accel tcg -m 1024 \
   -M mac99,via=pmu -cpu g4 \
-  -g 1024x768x32 \
+  -g 1680x1050x32 \
   -display dbus,p2p=on \
   -netdev tap,id=rn0,ifname=macosxrn0,script=no,downscript=no \
   -device sungem,netdev=rn0,mac="$RN_MACOSX_MAC" \

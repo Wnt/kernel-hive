@@ -1,116 +1,90 @@
-# macosx on the retronet — web + icq (as built)
+# macosx on the retronet — web, ICQ network and printing
 
-**Status: BRING-UP, nothing proven yet.** Replace this paragraph with what is
-true, in one sentence, the moment the first plane has a frame: which client
-renders/signs in, which UIN, where the golden is staged, and whether the
-station is live or waiting on a landing window.
+Mac OS X 10.3 has everything it needs on its own disc: Safari opens the museum's
+web, iChat AV signs in to the ICQ gateway with HiveBot in its Buddy List, and every
+Print dialog leads to the museum's HP printer ([`hpm477`](../../guests/hpm477.md)).
 
-Parents: [`WEB-PLANE-PLAN.md`](WEB-PLANE-PLAN.md) (the web plane and the
-addressing ledger), [`ICQ-CLIENTS.md`](ICQ-CLIENTS.md) (which IM client this era
-can run, and how to drive it), [`GATEWAY.md`](GATEWAY.md) (the server).
+Parents: [`WEB-PLANE-PLAN.md`](WEB-PLANE-PLAN.md), [`ICQ-CLIENTS.md`](ICQ-CLIENTS.md),
+[`GATEWAY.md`](GATEWAY.md).
 
-## Allocation — written by `wave.sh alloc`, not by hand
+## Allocation
 
 | | |
 |---|---|
-| retronet address | `10.99.0.45`, **dhcp** |
-| MAC | fleet scheme `52:54:00:52:4e:<last IP octet>`. Real value box-local in gitignored `registry/local.env` as `RN_MACOSX_MAC`; the committed launcher and `rn-tapnet.sh` carry the scrubbed placeholder `02:00:00:00:00:2d` and read the one line at boot. **It lives in the golden's device vmstate, so changing it needs a cold re-bake** |
-| tap / bridge | `macosxrn0` on `vmbr-rn`, persistent, created + guarded by `streamhost/stations/macosx/rn-tapnet.sh up` from the launcher on every start |
-| guard chain | `MACOSXRN-IN` — ESTABLISHED,RELATED RETURN, everything the guest opens toward labhost DROP, hooked into `INPUT` on both the guest IP and the guest MAC |
+| retronet address | `10.99.0.45`, **dhcp**, reserved by MAC in `RETRONET_DHCP_RESERVATIONS` |
+| MAC | real value box-local in gitignored `registry/local.env` as `RN_MACOSX_MAC`; the committed launcher and `rn-tapnet.sh` carry the placeholder `02:00:00:00:00:2d`. **It lives in the golden's device vmstate, so changing it needs a cold re-bake** |
+| tap / bridge | `macosxrn0` on `vmbr-rn`, created and guarded by `streamhost/stations/macosx/rn-tapnet.sh up` from the launcher on every start |
+| guard chain | `MACOSXRN-IN`: ESTABLISHED,RELATED RETURN, everything the guest opens toward labhost DROP, hooked into `INPUT` on guest IP and guest MAC |
 | ICQ | UIN `10300`, nickname `macosx`, password in `registry/local.env` as `RETRONET_ICQ_MACOSX_PASS` |
+| NIC | `-device sungem`, the GMAC Ethernet a Power Mac G4 has. Apple's own driver takes it; no driver is installed |
+| default route | none (the DHCP lease carries no router) |
 | joined | 2026-12-23 |
 
-The address is reserved in `RETRONET_DHCP_RESERVATIONS` **whether or not the
-guest speaks DHCP** — that file is the plane's uniqueness ledger, and a static
-station missing from it is an address the next agent will hand to somebody else.
+In the guest the card is **`en1`**; `en0` is FireWire. The kernel log repeats
+`UniNEnet::stopPHY - timeout on SoftwareReset` about fifteen times at boot. It does
+no harm.
 
-## The device set
+## Web
 
-| | |
-|---|---|
-| NIC (retronet) | TODO — `-netdev tap,id=rn0,ifname=macosxrn0,script=no,downscript=no -device <model>,netdev=rn0,mac="$RN_MACOSX_MAC"`. Say which model and why (NE2000 is 16-bit PIO and costs a VM exit per word under KVM; `rtl8139` is the fleet's proven DMA-capable choice; two IDENTICAL cards make the guest's interface numbering a coin toss a `loadvm` cannot re-litigate) |
-| NIC (pointer) | TODO — the pre-existing slirp NIC, if this station has x11warp, with **`restrict=on`**. It carries the hostfwd'd X port and nothing else. `restrict=on` is containment, not tidiness: without it slirp hands the guest a default route via 10.0.2.2 |
-| Guest interface | TODO — what the guest names it, measured in the guest, not guessed |
-| Guest IP | TODO — the exact file the address is written into |
-| DNS | TODO — `/etc/resolv.conf` (or the guest's equivalent) → `10.99.0.2` |
-| Default route | **none over the tap** (containment Lock 1). Confirm it in the guest |
+Safari 1.0 (the one on the 10.3 disc) sends a `Host:` header and uses the seamless
+`:80` door. The home page `http://search.retronet/` is set in Internet Config
+(`WWWHomePage`), where Safari and Internet Explorer both read it. The Apple bookmark
+opens the corpus's `www.apple.com` of May 1998, the iMac announcement.
 
-**Everything above is one device set, and the golden is one combination with
-it.** Adding this NIC invalidates `loadvm` on the old golden, so the golden is
-re-baked by a COLD boot on the final launcher — including `restrict=on`, which
-is a backend option rather than a device but is still baked with the exact args.
+## Messenger
 
-## Web plane
+iChat AV 2 knows only AIM accounts, and the gateway's OSCAR door takes a UIN as the
+screen name. The server setting is `10.99.0.2` port `5190` in the account's Server
+Settings. HiveBot comes from the server-side list and shows by name.
 
-TODO — which browser, which door, and the proof frame.
+## Sign-in after a restore, and how to capture the golden
 
-- Which door: a browser that predates the `Host:` header CANNOT use the `:80`
-  origin (it is answered `400`) and must use the `:3128` proxy. Check the
-  browser's HTTP version before assuming this station can go seamless.
-- Proof frame: `<path>` — the AltaVista-styled `http://search.retronet/`
-  rendered in the guest, on the FINAL device set.
+A messenger that is signed in when the golden is captured is a dead one after the
+restore: its TCP connection is hours old and iChat answers with the alert "Lost connection with AIM" and stays offline. So the golden holds iChat open and **offline**,
+and a small AppleScript applet that is waiting for the gateway. After a restore the
+applet's next try succeeds and the messenger signs in within ten seconds.
 
-## ICQ plane
+The applet has to be waiting *during* the capture, so the guest must not reach the
+gateway then. Block it on labhost for the time of the capture, and only this tap:
 
-TODO — which client, from where, and the proof frame.
+```sh
+nft -f - <<'X'
+table bridge capture_macosx {
+  chain f { type filter hook forward priority -200;
+    iifname "macosxrn0" ip daddr 10.99.0.2 tcp dport { 80, 5190 } drop
+  }
+}
+X
+# cold boot, arrange the scene, pointer at (840,525)
+checkpoint-guard recapture macosx
+nft delete table bridge capture_macosx
+serve/reset-tile.sh macosx     # and look at the frame: signed in
+```
 
-- Client + route: see [`ICQ-CLIENTS.md`](ICQ-CLIENTS.md); add a row there if this
-  station's client is new to the plane.
-- Server-side: `rn-tool.py user-set 10300 <pass>` + `user-open 10300` +
-  `nick 10300 macosx` + `ssi-seed 10300 10000=HiveBot` (all done by
-  `rn-onboard.sh --apply`).
-- Proof frame 1 — **signed in**: `<path>`, the client with **HiveBot** by name in
-  the contact list. The gateway journal alone is not the proof (rule 9).
-- Proof frame 2 — **signed in AFTER a restore**: `<path>`. This is a SEPARATE
-  proof and it is the one that decides whether the exhibit works, because every
-  visitor arrives through `loadvm golden`, not a cold boot. **A restored socket
-  is stale**: the client resumes holding a TCP connection the gateway forgot
-  hours ago, so unless it notices and redials, the visitor is shown a signed-OUT
-  client. Prove it the same way every time:
+The applet starts by itself at every cold boot (the visitor's login item `/Library/Application Support/Kernel Hive/Sign In.app`, built with `osacompile`, `LSUIElement` so that it has no Dock icon). Its source:
 
-  ```sh
-  ssh lab 'labctl reset macosx'      # loadvm golden
-  python3 scripts/dev/fb-wait.py --settle …   # awake, then ~90 s for the redial
-  ssh lab 'labctl shot macosx'
-  ```
+```applescript
+repeat 1200 times
+	try
+		do shell script "/usr/bin/curl -s -m 2 http://10.99.0.2/ >/dev/null"
+		exit repeat
+	on error
+		delay 1
+	end try
+end repeat
+tell application "iChat" to log in
+```
 
-  Record which of the three this client is (`ICQ-CLIENTS.md` carries the
-  fleet-wide column): **heals itself**, **needs a watchdog wrapper**, or **signs
-  off and stays off** — the last is a defect, not a footnote, and the station
-  does not land on it.
+With the gateway blocked, iChat started from the Dock settles at *Offline* without an
+alert. Wait for the Buddy List and move the pointer.
 
-## Containment — measured from inside the guest
+## Printing
 
-| From the guest | Expected | Measured |
-|---|---|---|
-| `ping 10.99.0.2` (gateway CT) | replies | TODO |
-| fetch `http://search.retronet/` | the corpus | TODO |
-| connect `10.99.0.2:5190` (OSCAR) | open | TODO |
-| connect `10.99.0.1:8443` (the gallery) | **BLOCKED** by `MACOSXRN-IN` | TODO |
-| connect `10.99.0.1:22` (labhost sshd) | **BLOCKED** | TODO |
-| `ping 1.1.1.1` | no route / unreachable | TODO |
-| default routes in the table | **0** | TODO |
+CUPS in 10.3 prints to `lpd://10.99.0.50/` with the printer's own PPD. The queue is
+the default printer in every Print dialog. Proved with a text page from `lp` and with
+the 1998 Apple page from Safari.
 
-Host `ping` toward the guest is NOT a check — containment means labhost-initiated
-traffic is exactly the traffic that is allowed.
+## Speed
 
-## The golden
-
-TODO — path, snapshot name, VM_SIZE, VM_CLOCK, sha256, and the restore proof on
-a FRESH emulator process under the production launcher args. The pre-retronet
-golden is kept as the rollback and named here.
-
-## Landing
-
-1. `rn-verify.sh macosx` on the box (tap UP on vmbr-rn, unit active, the tap named
-   in the launcher/env, the reservation rendered in CT 951, MAC on the fdb).
-2. Flip `onboarded` to `true` in `scripts/retronet/icq/roster.json` **only** with
-   a signed-in frame, then the coordinator's one fleet-wide
-   `seed_contacts.py ssi --apply`.
-3. Re-home every claim (tap, chain, rnip, slot/port/vmid) from the wave session
-   to the station session.
-
-## Open
-
-TODO — what the next pass must finish, each item with the frame or command that
-would close it. An empty list here is a claim; make it a true one.
+This guest is limited by the CPU of its emulator. See patch `0015` in
+[`streamhost/qemu-patches/README.md`](../../../streamhost/qemu-patches/README.md).

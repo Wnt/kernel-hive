@@ -6,7 +6,7 @@
 #
 # THE BINARY IS NOT pve-qemu. The fleet package ships no ppc target, so this
 # station runs a standalone build of the kernel-hive QEMU fork installed at
-# /opt/qemu-ppc (the macos753/-m68k arrangement). Its checkpoint is baked AND
+# /opt/qemu-ppc-fast (the macos753/-m68k arrangement). Its checkpoint is baked AND
 # restored by this binary, so pve's pbs-state vmstate section never appears.
 #
 # THE FORK MUST INCLUDE THE cpu/tb_env VMSTATE PATCH (fork commit 196124d,
@@ -18,12 +18,12 @@
 # binary predates the subsection and still wedges — after any binary change
 # here, re-bake the golden cold and re-prove the restore with the guest's
 # menubar clock advancing two ticks in a fresh process.
-# Rebuild whenever the fork moves:
+# Rebuild whenever the fork moves (with streamhost/qemu-patches 0013 and 0015):
 #   ../configure --target-list=ppc-softmmu --enable-slirp --enable-dbus-display \
 #     --disable-docs --disable-gtk --disable-sdl --disable-vnc --disable-spice \
-#     --disable-opengl --disable-werror --disable-tools --prefix=/opt/qemu-ppc
+#     --disable-opengl --disable-werror --disable-tools --prefix=/opt/qemu-ppc-fast
 # and copy pc-bios/{openbios-ppc,vgabios-stdvga.bin,qemu_vga.ndrv} into
-# /opt/qemu-ppc/share/qemu/ — ninja alone installs no firmware, and the machine
+# /opt/qemu-ppc-fast/share/qemu/ — ninja alone installs no firmware, and the machine
 # needs all three (OpenBIOS boots it, Mac OS drives the display via the ndrv).
 #
 # via=pmu IS MANDATORY. The default via=cuda breaks USB keyboard and mouse in
@@ -71,7 +71,7 @@ qemu-img snapshot -l "$D/macos9-golden.qcow2" 2>/dev/null | grep -qw golden && L
 # paused TCG station at ~0 cost.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden -S (or vanish on a cold boot)
-nohup /opt/qemu-ppc/bin/qemu-system-ppc \
+nohup /opt/qemu-ppc-fast/bin/qemu-system-ppc \
   -name streamhost-macos9 \
   -accel tcg -m 512 \
   -M mac99,via=pmu -cpu g4 \

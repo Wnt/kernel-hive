@@ -24,6 +24,7 @@ mine" — the same rule as AGENTS.md rule 7, applied to a filename.
 | 0012 | `cirrus-no-coalesce-blt-mmio` | Cirrus fix under KVM: the memory-mapped BitBLT registers are no longer coalesced, so a driver that feeds a blit from system memory (Windows 95's `cirrusmm.drv`) no longer hangs on BLT BUSY (published as `Wnt/qemu` 67f7e8b1e9; no station uses it yet) |
 | 0013 | `tcg-flush-tbs-on-loadvm-into-stopped-vm` | every TCG station — a `loadvm` into a paused guest left the old translated code in place (not yet on the fork) |
 | 0014 | `m68k-ori-size-3-is-illegal` | `macos753`, `aux` — opcodes `00c0`-`00cf` raise illegal instruction instead of aborting QEMU (not yet on the fork) |
+| 0015 | `ppc-hash32-translation-banks` | `macosx`, `macos9` — a PowerPC guest keeps its translations over an address-space switch and a `tlbie`; widescreen modes for `qemu_vga.ndrv` (not yet on the fork) |
 
 Retired numbers are **not** reissued: `0009` and `0010` stay struck through so a
 reference to them in an old report or registry field still resolves.
@@ -47,7 +48,7 @@ independently applicable — worse than naming what the thing actually is:
 patch and takes **no** number; a new *device* takes the next number. If you are
 adding a `layout=` or a `publish=` value, you are in the first case.
 
-Next free: **0015**. Add your row in the same commit that adds the patch, so the
+Next free: **0016**. Add your row in the same commit that adds the patch, so the
 number and the claim land together rather than the claim living in someone's
 chat scrollback.
 
@@ -201,6 +202,21 @@ job. Measurements: [`docs/guests/macos753.md`](../../docs/guests/macos753.md#abo
 `target/m68k/translate.c`, one line. A guest that has already lost its way hits
 opcode `00c0` and gets the exception a 68040 raises; before, QEMU aborted with
 `insn_opsize: code should not be reached`.
+
+## `0015-ppc-hash32-translation-banks.patch` — Mac OS X at half the host CPU
+
+`target/ppc/` and `accel/tcg/`. On a G3/G4 the segment registers *are* the address
+space, and Mac OS X rewrites them on every kernel entry and exit; QEMU threw away
+the whole softmmu TLB and the jump cache each time. The patch keeps seven sets of
+translations and swaps them. For the same work the `macosx` guest needs half the
+host CPU (120 process starts 14.6 s before, 7.6 s after; `openssl md5` 6.6 s and
+3.5 s). The EDID hunk is what offers 1680x1050 to a Mac guest.
+
+**Build.** Fork `kernel-hive` 67f7e8b1e9 + `0013` + `0015`, configured as in
+`streamhost/stations/macos9/qemu-streamhost.sh`, stripped to
+`/opt/qemu-ppc-fast/bin`; `share/qemu` is a copy of `/opt/qemu-ppc/share/qemu`.
+`/opt/qemu-ppc` stays as it is for the goldens baked before 2026-12-23. The
+vmstate format is the same in both.
 
 ## `seabios/` — firmware patches (not QEMU, not on the fork)
 

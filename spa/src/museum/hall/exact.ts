@@ -16,8 +16,8 @@ import { cover, gainOf, type HallMachine, type Lamp, type Place, type Unit } fro
 /** The part of a station's picture that fills its glass, where the emulator draws a wide
  *  black border round it: left, top, width, height as shares of the picture. */
 export const PICTURE: Record<string, [number, number, number, number]> = {
-  // A 16:10 desktop on a 4:3 tube, and a 4:3 one on a wide panel.
-  ultra80: [0.07, 0, 0.833, 1], blade1000: [0.07, 0, 0.833, 1], g5: [0, 0, 1, 0.83],
+  // A 16:10 desktop on a 4:3 tube.
+  ultra80: [0.07, 0, 0.833, 1], blade1000: [0.07, 0, 0.833, 1],
 };
 
 const DESK = 0.72;

@@ -965,11 +965,11 @@ emit chokanji \
 
 # macos9 (slot 150) — the fleet's FIRST PowerPC station: qemu-system-ppc
 #   -M mac99,via=pmu (Power Mac G4), Mac OS 9.2.2, from the kernel-hive QEMU
-#   fork installed to /opt/qemu-ppc (pve-qemu ships no ppc target). TCG only.
+#   fork installed to /opt/qemu-ppc-fast (pve-qemu ships no ppc target). TCG only.
 #   via=pmu is MANDATORY (via=cuda breaks USB input) and the machine provides
 #   its OWN USB kbd+mouse — adding -device usb-kbd/usb-mouse splits input
-#   routing across two HID mice and clicks go nowhere. NO NIC (-nic none),
-#   deliberately: no retronet, no networking, by operator scope.
+#   routing across two HID mice and clicks go nowhere. NIC: sungem on the
+#   retronet (rn-tapnet.sh), DHCP by reservation.
 #   RELATIVE USB HID pointer — Mac OS 9 has no usb-tablet driver; tracking
 #   pinned 'Very Slow' = linear 0.18 px/unit, hence SH_CURSOR_SCALE=5.5556.
 emit macos9 \
@@ -1294,7 +1294,7 @@ emit its \
   "$T/its/station.env.fixture"
 
 # macosx (VMID 218) — Mac OS X 10.3 Panther on a PowerPC G4 mac99 under TCG,
-# on the standalone /opt/qemu-ppc fork build. True absolute pointer (usb-tablet).
+# on the standalone /opt/qemu-ppc-fast fork build. True absolute pointer (usb-tablet).
 emit macosx \
   --tile macosx --vmid 218 --udp 54218 --pointer abs --cursor-scale 1.0 \
   --cursor-off-x 0 --cursor-off-y 0 --audio off --fps 30 --launcher-file \
