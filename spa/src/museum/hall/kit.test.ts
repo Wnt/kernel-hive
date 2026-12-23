@@ -57,7 +57,7 @@ describe('Kit', () => {
     info.cables = [{ wires: Array(10).fill('#999999'), r: 0.4, flat: true, reach: [30, 30], a: end(0), b: end(50) }];
     top.userData.hq = JSON.stringify(info);
     new Kit(root).set(0);
-    const ribbon = top.children.at(-1) as Mesh;
+    const ribbon = top.children[top.children.length - 1] as Mesh;
     ribbon.geometry.computeBoundingBox();
     const size = ribbon.geometry.boundingBox!.getSize(new Vector3());
     expect(size.z).toBeGreaterThan(19);
