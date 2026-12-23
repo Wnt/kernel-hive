@@ -112,3 +112,6 @@ def build(a, arts):
         },
         "bays": {"system": ((x - 66, y + 60, z + 24), (x + 66, y + 366, z + 290))},
     }  # fmt: skip
+
+
+from machines.fmtowns_open import open_art, open_kit  # noqa: E402,F401
