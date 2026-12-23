@@ -15,7 +15,9 @@ function seat(keys: (string | null)[]) {
     keys: { at: () => keys[aimed] ?? null, touches: () => true, press: (wanted, raised) => { shown = wanted; large = raised; } },
   }, () => ({ sendKey: (key: number, down: boolean) => sent.push(`${down ? '+' : '-'}${key.toString(16)}`) }) as unknown as StreamControlHandle)!;
   const point = (pointerId: number, x: number, pointerType = 'touch') => ({ pointerId, clientX: x, clientY: 0, pointerType, button: 0 });
-  return { made, sent, point, shown: () => Object.fromEntries(shown), large: () => [...large] };
+  /** The same point of the keyboard, elsewhere on the page. */
+  const lower = (pointerId: number, x: number, clientY: number) => ({ ...point(pointerId, x), clientY });
+  return { made, sent, point, lower, shown: () => Object.fromEntries(shown), large: () => [...large] };
 }
 
 describe('pressing the keys on a model', () => {
@@ -41,11 +43,59 @@ describe('pressing the keys on a model', () => {
 
   it('presses nothing when a second finger comes to zoom', () => {
     const { made, sent, point } = seat(['a', 'b']);
+    // Beside the keys it zooms at once.
     made.down(point(1, 0));
-    expect(made.chord(point(2, 1))).toBe(false);
-    made.letGo();
+    expect(made.chord(point(2, 2))).toBe(false);
+    made.drop();
     vi.advanceTimersByTime(1000);
     expect(sent).toEqual([]);
+  });
+
+  it('takes two fingers on keys for a zoom once they move apart, and presses nothing', () => {
+    const { made, sent, point, lower, shown } = seat(['a', 'bksp']);
+    made.down(point(1, 0));
+    vi.advanceTimersByTime(40);
+    made.down(point(2, 1));
+    vi.advanceTimersByTime(200);
+    made.move(lower(2, 1, 15));
+    expect(made.zooming).toBe(false);
+    made.move(lower(2, 1, 40));
+    expect(made.zooming).toBe(true);
+    made.drop();
+    vi.advanceTimersByTime(1000);
+    expect([sent, shown()]).toEqual([[], {}]);
+  });
+
+  it('does not take back what was typed before a zoom', () => {
+    const { made, sent, point } = seat(['a', 's']);
+    for (const x of [0, 1]) {
+      made.down(point(1, x));
+      made.up({ pointerId: 1 });
+    }
+    made.down(point(1, 0));
+    made.drop();
+    vi.advanceTimersByTime(3000);
+    expect(sent).toEqual(['+61', '-61', '+73', '-73']);
+  });
+
+  it.each([60, 100, 130])('types with two thumbs %i ms apart, the last one still down', (gap) => {
+    const text = 'jumpsoverthelazydoggo';
+    const { made, sent, point } = seat([...text]);
+    const steps = [...text].flatMap((_, i) => [
+      { at: i * gap, act: () => { if (i) expect(made.chord(point(i, i))).toBe(true); made.down(point(i, i)); } },
+      { at: (i + 1) * gap + 50, act: () => made.up({ pointerId: i }) },
+    ]).sort((a, b) => a.at - b.at);
+    let now = 0;
+    for (const { at, act } of steps) {
+      vi.advanceTimersByTime(at - now);
+      now = at;
+      expect(made.zooming).toBe(false);
+      act();
+    }
+    vi.advanceTimersByTime(20000);
+    const typed = sent.filter((edge) => edge.startsWith('+')).map((edge) => String.fromCharCode(parseInt(edge.slice(1), 16))).join('');
+    expect(typed).toBe(text);
+    expect(sent).toHaveLength(2 * text.length);
   });
 
   it('sends a tap shorter than that wait', () => {

@@ -113,7 +113,7 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
       canvas.setPointerCapture(pointerId);
       // A finger that holds a key leaves the others free to press more of them.
       if (fingers.size > 1 && !ask().keys?.chord(event)) {
-        ask().keys?.letGo();
+        ask().keys?.drop();
         // What the first finger held is let go of.
         touch.controller.cancel();
         if (on !== null) chord.lost(on, spot.current?.x, spot.current?.y);
@@ -151,7 +151,13 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
     }
     if (event.pointerType === 'touch') {
       if (fingers.has(event.pointerId)) fingers.set(event.pointerId, [event.clientX, event.clientY]);
-      if (ask().keys?.move(event)) return;
+      const { keys } = ask();
+      if (keys?.move(event)) {
+        if (!keys.zooming || fingers.size !== 2) return;
+        keys.drop();
+        pinching = true;
+        return;
+      }
       moveFinger(event);
       return;
     }
