@@ -45,7 +45,7 @@ def sled(m, arts):
     k = ib.loose(arts)
     n = 12
     for s, x0 in ((-1, 0.6), (1, w - 0.6)):  # bowed springs along both edges
-        pts = [(x0 + s * 7 * (1 - (2 * i / n - 1) ** 2), -92 - i * 7.4) for i in range(n + 1)]
+        pts = [(x0 + s * (3.6 if s > 0 else 0.8) * (1 - (2 * i / n - 1) ** 2), -92 - i * 7.4) for i in range(n + 1)]
         for (xa, ya), (xb, yb) in zip(pts, pts[1:], strict=False):
             for q in (
                 ((xa, ya, 5), (xb, yb, 5), (xb, yb, 11), (xa, ya, 11)),
@@ -161,7 +161,7 @@ def av(m, arts):
 
 # --- power supply, drive, chassis --------------------------------------------------
 
-PSU = (-97.0, 33.0, 66.0, 238.0, 153.0, 243.0)  # x0, x1, y0, y1, z0, z1
+PSU = (-97.0, 33.0, 66.0, 238.0, 160.2, 243.0)  # x0, x1, y0, y1, z0, z1
 CD = (-73.0, 73.0, 12.0, 206.0, 249.0, 291.0)
 
 
@@ -171,10 +171,10 @@ def supply(m, arts):
     cx, cy, w, d, h = (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0, z1 - z0
     box = geo.box("supply", (w, d, h), (cx, cy, z0), m["zinc"], 0.8, 2)
     fx, fz = cx + 21, z0 + h / 2
-    geo.cut(box, [geo.cylinder("s", 38, y1 - 27, y1 + 3, "y", None, (fx, fz), 40)], m["zinc"])
+    geo.cut(box, [geo.cylinder("s", 37, y1 - 27, y1 + 3, "y", None, (fx, fz), 40)], m["zinc"])
     k = ib.loose(arts)
     k.at(fx, y1 - 26, fz, rx=-90)
-    k.tube([(37.6, 0), (37.6, 0.4)], "black", n=36)
+    k.tube([(36.6, 0), (36.6, 0.4)], "black", n=36)
     k.tube([(15, 0.4), (15, 19), (14, 20)], "fanhub", n=24)
     for i in range(7):
         k.at(fx, y1 - 26, fz, ry=0)
@@ -219,9 +219,9 @@ def drive(m, arts):
     return [a, b, k.make("bits", m["print"])]
 
 
-INNER = (-100.0, 86.0, 33.0, 243.0, 18.0, 247.0)  # room of the steel case
+INNER = (-101.6, 86.0, 33.0, 243.0, 14.6, 250.0)  # room of the steel case
 WALLS = (2.6, -32.4, -67.8)  # dividers between system module, disk, second bay, audio and video
-SHELF = 149.0
+SHELF = 157.4  # top of a beam 7 mm deep
 
 
 def chassis(m, arts):
@@ -257,10 +257,10 @@ def chassis(m, arts):
             )
         out.append(ob)
         k.at(x + 0.6, y1 - 12, 72, ry=90)
-        k.tube([(2, -3), (2, 5), (1.4, 5.6)], "silver", n=12)
+        k.tube([(2, -1.4), (2, 0.2), (1.4, 0.4)], "silver", n=12)
         k.at()
     sheet((34.0 - x0, d - 6, 1), ((34 + x0) / 2, cy + 2, SHELF))
-    sheet((34.0 - x0, 1, 6), ((34 + x0) / 2, y1 - 1, SHELF - 6))
+    sheet((34.0 - x0, 1, 6), ((34 + x0) / 2, y1 - 4, SHELF - 6.6))
     sheet((1, d, z1 - SHELF), (34.6, cy, SHELF))
     # perforated: wall beside the supply, shelf, floor
     for i in range(5):
@@ -296,8 +296,8 @@ def chassis(m, arts):
         k.box(8, 0.6, 9, "spring", -90 + i * 9.4, y + 0.6, 228)
         k.box(8, 0.6, 7, "copper", -90 + i * 9.4, y + 0.6, 218)
     # knob under the supply's shelf that lets the supply go
-    k.box(24, 150, 1.4, "alloy", -30, y1 - 78, SHELF + 1.2)
-    k.at(-30, y1 + 1, SHELF - 8)
-    k.tube([(12, 0), (13, 1.4), (13, 9), (11.6, 10.6)], "blackp", n=24)
+    k.box(24, 150, 0.7, "alloy", -30, y1 - 78, SHELF + 1.1)
+    k.at(-30, y1 - 3, SHELF - 8.6)
+    k.tube([(9, 0), (10.4, 0.8), (10.4, 8), (9, 8.8)], "blackp", n=24)
     k.at()
     return [*out, k.make("bits", m["print"])]
