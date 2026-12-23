@@ -7,10 +7,11 @@ cage with four disks on the left, a blank plate on the right, a second shelf of 
 The order of the steps is that of the Service Guide, chapter 8."""
 
 import commodore as cbm
+import geo
 import openable as op
 import pipeline as pl
 
-from machines import es40, es40_inart, place
+from machines import es40, es40_body, es40_inart, place
 from machines import es40_boards as brd
 from machines import es40_units as unit
 
@@ -73,6 +74,29 @@ def sort(obs):
     return out
 
 
+def openings(chassis):
+    """Two openings that the parts need to come out. The front plate is open behind the control panel, whose board sits
+    in it; the panel covers that window while the machine is closed. The top opening reaches 8 mm further left, under the
+    cover, so that the middle bracket lifts straight out."""
+    x0, x1, z0, z1 = -85 + es40.AT[0], 5 + es40.AT[0], 588.0, 694.0
+    for o in chassis:
+        name = o.name.split(".")[0]
+        if name == "chassis":
+            geo.cut(o, place([geo.box("c", (10, 670, 20), (-195, 351, es40_body.CH1 - 10), None, 0)], es40.AT))
+        elif name == "chfront":
+            geo.cut(o, place([geo.box("c", (x1 - x0, 20, z1 - z0), (-40, es40_body.CF, z0), None, 0)], es40.AT))
+        elif name == "perf":  # the print on the plate is a flat sheet: split it along the window and drop what is inside
+            bm = geo.bmesh.new()
+            bm.from_mesh(o.data)
+            for axis, at in ((0, x0), (0, x1), (2, z0), (2, z1)):
+                co = [at if k == axis else 0 for k in range(3)]
+                geo.bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], plane_co=co, plane_no=[int(k == axis) for k in range(3)])
+            inside = [f for f in bm.faces if x0 < f.calc_center_median().x < x1 and z0 < f.calc_center_median().z < z1]
+            geo.bmesh.ops.delete(bm, geom=inside, context="FACES")
+            bm.to_mesh(o.data)
+            bm.free()
+
+
 def during(a, b, fn, *args):
     return fn(*args, span=(a, b))
 
@@ -84,6 +108,7 @@ def open_kit(a, arts):
     art = arts["es40_inside"]
     patch = {k: art["xt"]["patch"][k] for k in FOLD}
     s = sort(c["system"])
+    openings(s["chassis"])
     new = {
         "chassis": unit.inner(m, art), "fan56": unit.fans_system(m, art), "fan12": unit.fans_pci(m, art), "fan34": unit.fans_supply(m, art),
         "cpu0": brd.cpu_card(m, art, 0), "cpu1": brd.cpu_card(m, art, 1), "baffles": brd.deflector(m, art, 2) + brd.deflector(m, art, 3),
@@ -112,14 +137,14 @@ def open_kit(a, arts):
         "The system box fills the upper half. A second shelf of disks hangs below it.",
         ao=(2048, 2048),
     )
-    add("panel_door_upper", "Upper front door", c["panel_door_upper"], [turn(1, -250, -2, -110, 0, 0.8)],
+    add("panel_door_upper", "Upper front door", c["panel_door_upper"], [turn(1, -254, -2, -110, 0, 1)],
         "The little door inside it gives access to the controls without a key.", ao=big)  # fmt: skip
-    add("panel_door_lower", "Lower front door", c["panel_door_lower"], [turn(1, -250, -2, -110, 0.2, 1)], ao=mid)
+    add("panel_door_lower", "Lower front door", c["panel_door_lower"], [turn(1, -254, -2, -110, 0, 1)], ao=mid)
     add(
         "panel_top",
         "Top panel",
         c["panel_top"],
-        [during(0, 0.25, mv, 2, (0, 60, 0)), during(0.25, 0.7, mv, 2, (0, 0, 420)), during(0.6, 1, mv, 2, (0, 560, 0))],
+        [during(0, 0.15, mv, 2, (0, 60, 0)), during(0.15, 0.5, mv, 2, (0, 0, 420)), during(0.45, 0.8, mv, 2, (0, 560, 0))],
         ao=mid,
     )
     add(
@@ -127,9 +152,8 @@ def open_kit(a, arts):
         "Right side panel",
         c["panel_right"],
         [
-            during(0, 0.25, mv, 2, (0, 60, 0)),
-            during(0.25, 0.6, mv, 2, (300, 0, 0)),
-            during(0.55, 1, mv, 2, (160, 540, 0)),
+            during(0.35, 0.65, mv, 2, (300, 0, 0)),
+            during(0.6, 1, mv, 2, (160, 600, 0)),
         ],
         ao=mid,
     )
@@ -161,22 +185,24 @@ def open_kit(a, arts):
         "fan_pci",
         "Fans 1 and 2",
         get("fan12"),
-        [during(0, 0.5, mv, 4, (230, 0, 0)), during(0.5, 1, mv, 4, (30, -330, 0))],
+        [during(0, 0.2, op.hinge, 4, (138, 208 + y0, 415), (1, 0, 0), -25), during(0, 0.2, mv, 4, (0, 0, 9)),
+         during(0.2, 0.5, mv, 4, (230, 0, 0)), during(0.5, 0.85, mv, 4, (30, -330, 0)),
+         during(0.65, 0.85, op.hinge, 4, (138, 208 + y0, 415), (1, 0, 0), 25), during(0.65, 0.85, mv, 4, (0, 0, -9))],
         "They blow over the PCI cards.",
         ao=mid,
     )
-    add("fan_supply", "Fans 3 and 4", get("fan34"), [during(0.3, 0.85, mv, 4, (590, 0, 0)), during(0.8, 1, mv, 4, (0, -60, -150))],
+    add("fan_supply", "Fans 3 and 4", get("fan34"), [during(0.6, 0.95, mv, 4, (590, 0, 0)), during(0.9, 1, mv, 4, (0, -60, -150))],
         "They slide out on a rail through the PCI side.", ao=mid)  # fmt: skip
     for n, by in ((0, (-560, -330, 20)), (1, (-560, -60, 190))):
         x = brd.lay.slot_x(brd.lay.CPU_SLOTS[n])
         add("ic_cpu" if n == 0 else "ic_cpu_1", f"Processor card {n}", get(f"cpu{n}"),
-            [during(0.35 - 0.1 * n, 0.65, mv, 5, (0, 0, 200)), during(0.65, 1, mv, 5, by), turn(5, x, 328, -62, 0.65, 1)],
+            [during(0.1 * n, 0.2 + 0.1 * n, mv, 5, (0, 0, 200)), during(0.2 + 0.15 * n, 0.45 + 0.15 * n, mv, 5, by), turn(5, x, 328, -62, 0.25 + 0.15 * n, 0.45 + 0.15 * n)],
             "Alpha 21264 under the large heat sink, with 4 MB of cache beside it." if n == 0 else "The machine takes one to four of these.", ao=big)  # fmt: skip
-    add("air_deflectors", "Air deflectors", get("baffles"), [during(0.1, 0.45, mv, 5, (0, 0, 200)), during(0.5, 1, mv, 5, (-520, 260, 60))],
+    add("air_deflectors", "Air deflectors", get("baffles"), [during(0.25, 0.45, mv, 5, (0, 0, 200)), during(0.5, 0.75, mv, 5, (-520, 260, 60))],
         "They stand in for missing processors, so that the air still goes where it should.", ao=mid)  # fmt: skip
-    add("ram_1", "Memory motherboards 0 and 2", get("mem_a"), [during(0, 0.4, mv, 5, (0, 0, 200)), during(0.45, 1, mv, 5, (-30, -120, 330)), turn(5, -160, 575, -50, 0.5, 1)],
+    add("ram_1", "Memory motherboards 0 and 2", get("mem_a"), [during(0.55, 0.75, mv, 5, (0, 0, 200)), during(0.75, 1, mv, 5, (-30, -120, 330)), turn(5, -160, 575, -50, 0.75, 1)],
         "Each holds up to eight DIMMs. Here two of the four memory sets are fitted.", ao=big)  # fmt: skip
-    add("ram_2", "Memory motherboards 1 and 3", get("mem_b"), [during(0, 0.35, mv, 5, (0, 0, 200)), during(0.4, 1, mv, 5, (330, -120, 330)), turn(5, -44, 575, -50, 0.5, 1)],
+    add("ram_2", "Memory motherboards 1 and 3", get("mem_b"), [during(0.5, 0.7, mv, 5, (0, 0, 200)), during(0.7, 1, mv, 5, (330, -120, 330)), turn(5, -44, 575, -50, 0.75, 1)],
         "One set of four DIMMs is spread over two motherboards.", ao=big)  # fmt: skip
     add(
         "bracket_psu",
@@ -186,7 +212,7 @@ def open_kit(a, arts):
             during(0, 0.08, mv, 6, (4, 30, 0)),
             during(0.05, 0.25, mv, 6, (0, 60, -560)),
             during(0.2, 0.4, mv, 6, (680, 0, 0)),
-            during(0.35, 0.65, mv, 6, (0, -920, 0)),
+            during(0.35, 0.52, mv, 6, (0, -920, 0)),
         ],
         "Three keyhole slots over three screws.",
     )
@@ -233,8 +259,9 @@ def open_kit(a, arts):
          during(0.65, 1, mv, 8, (52, -60, 31)), turn(8, 56, 520, -30, 0.7, 1)],
         "Ten 64-bit PCI slots on two buses.", ao=big)  # fmt: skip
     roll = lambda deg, a, b: during(a, b, op.hinge, 9, (-78, 0, 579), (0, 1, 0), deg)  # noqa: E731
+    # left out of the connector's window in the wall, forward from under the rear card guides, then tilted and lifted
     add("mainboard", "System board", get("system"),
-        [during(0, 0.1, mv, 9, (-17, 0, 0)), during(0.1, 0.2, mv, 9, (0, -18, 2)), roll(-34, 0.2, 0.38), during(0.2, 0.38, mv, 9, (17, 0, 78)), during(0.38, 0.75, mv, 9, (0, 18, 190)),
-         roll(34, 0.72, 0.85), during(0.75, 1, mv, 9, (20, 60, 100)), during(0.8, 1, op.hinge, 9, (0, 150, 579), (1, 0, 0), 38)],
+        [during(0, 0.09, mv, 9, (-11.4, 0, 0)), during(0.09, 0.2, mv, 9, (0, -21, 0)), roll(-34, 0.2, 0.38), during(0.2, 0.38, mv, 9, (10, 0, 84)),
+         during(0.38, 0.75, mv, 9, (0, 0, 190)), roll(34, 0.76, 0.88), during(0.75, 1, mv, 9, (21.4, 81, 96)), during(0.8, 1, op.hinge, 9, (0, 150, 579), (1, 0, 0), 38)],
         "A crossbar switch: every processor has a path of its own to memory and PCI.", ao=big)  # fmt: skip
     return {"parts": parts, "steps": STEPS, "replaces": ["system", "doors"], "at": (0, 0, 0)}
