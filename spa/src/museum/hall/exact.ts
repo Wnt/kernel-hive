@@ -13,6 +13,7 @@ import { darkOutside, partOn } from './fit';
 import { Kit } from './kit';
 import { FAR_SIZES, LEAN, NEAR_SIZES, smallTextures, TIGHT } from './lean';
 import { cover, gainOf, type HallMachine, type Lamp, type Place, type Unit } from './place';
+import { wholeGlass } from './tube';
 
 const DESK = 0.72;
 const NEAR = 6.5;
@@ -56,7 +57,10 @@ async function fetchModel(name: string, by = loader) {
   const raw = await fetchPacked(name);
   const made = unpacking.then(() => new Promise((resolve) => { setTimeout(resolve); })).then(() => by.parseAsync(raw, ''));
   unpacking = made.catch(() => {});
-  return (await made).scene;
+  const { scene } = await made;
+  const [, model, kind] = /([^/]+)\.(near|far|open)\.glb$/.exec(name)!;
+  wholeGlass(scene, model, kind === 'far');
+  return scene;
 }
 
 const joinedName = (model: string) => `with ${model}`;
