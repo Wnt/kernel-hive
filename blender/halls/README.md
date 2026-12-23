@@ -97,4 +97,16 @@ comes from the station page's drawing (`ui/device/hpm477/m477.json`), so both pa
 offer the same. A print from any other machine one sits at brings a second printer
 beside it (`usePrinters.ts`, `hall/printers.ts`) with the visitor's own sheets; it
 shows the one printer there is, and goes when one walks away or presses its sign.
+
+Other papers use the same two classes. A group scaled to 0.001 at the place and turn where a
+pile lies gets a `LooseSheets` with one pile, `lay({ pile: leaves })` puts it there, and
+nothing is worked out until it moves. To read: `bundle.show(leaves, loose.places())`
+and `loose.hide(keys)`; to put down: `loose.comeBack(bundle.places())`, then `bundle.show([])`.
+Each picture needs `bundle.update(dt)`, `loose.update(dt)` and `bundle.hold(camera)`.
+`printerInput.ts` shows the pointer's part: `grab`, `drag` and `letGo` with `hall.rayAt(point)`.
+
+Its paper bends and falls: `hall/cloth.ts` is one sheet as a grid of points,
+`hall/sheet.ts` draws it, `hall/loose.ts` has piles that lie somewhere and are drawn from,
+`hall/bundle.ts` the papers one holds and leafs through. A drag takes a sheet out of the
+bin and drops it on the table; a tap takes the whole pile in hand.
 `printer-check.mjs` tries all of it in a browser against a made-up printer.

@@ -3,6 +3,8 @@
 // the model's own axes: x to the viewer's right, y up, z towards the viewer.
 // Every name of a node is here. One the model does not have is left out.
 import type { Travel } from './joint';
+import type { Lying } from './loose';
+import { A4 } from './sheet';
 
 export type Three = [number, number, number];
 export type JointName = 'front' | 'inner' | 'leaf' | 'rear' | 'tray2' | 'lid' | 'power' | 'latch' | 'back' | 'home' | 'help';
@@ -80,23 +82,48 @@ export const SPOTS: Spot[] = [
   { name: 'case', low: [-207, 326, -228], high: [211, 353, 96] },
 ];
 
-/** A sheet of A4 lying somewhere: its middle, how far its front edge dips and what it lies on. */
-export interface Lying { at: Three; dip: number; size: [number, number]; on?: JointName }
-const A4: [number, number] = [210, 297];
+/** A sheet that lies on a part which moves. */
+export interface Placed extends Lying { on?: JointName }
 /** Paper in the output bin, the lowest sheet: clear of the bin's own studs. */
 export const IN_BIN: Lying = { at: [-28.5, 277.8, 137.5], dip: 0.1046, size: A4 };
-export const IN_FEEDER: Lying = { at: [30, 395, -60], dip: 0.0923, size: [210, 240], on: 'lid' };
-export const ON_GLASS: Lying = { at: [40, 354.6, -38], dip: 0, size: [297, 210] };
-export const IN_TRAY_2: Lying = { at: [0, 49, 72], dip: 0, size: [210, 262], on: 'tray2' };
+export const IN_FEEDER: Placed = { at: [30, 395, -60], dip: 0.0923, size: [210, 240], on: 'lid' };
+export const ON_GLASS: Placed = { at: [40, 354.6, -38], dip: 0, size: [297, 210] };
+export const IN_TRAY_2: Placed = { at: [0, 49, 72], dip: 0, size: [210, 262], on: 'tray2' };
 /** On the front door folded down: tray 1. */
-export const IN_TRAY_1: Lying = { at: [-14, 84.7, 388.5], dip: 0, size: A4 };
-export const JAMMED: Record<string, Lying> = {
+export const IN_TRAY_1: Placed = { at: [-14, 84.7, 388.5], dip: 0, size: A4 };
+export const JAMMED: Record<string, Placed> = {
   jamFront: { at: [0, 100, 170], dip: 0.25, size: [210, 120] },
   jamTray2: { at: [12, 56, 130], dip: 0.18, size: [210, 200], on: 'tray2' },
   jamRear: { at: [0, 130, -205], dip: 1.25, size: [210, 130] },
 };
 /** Sheets taken out of the bin lie on the table before the printer. */
-export const ON_TABLE: Lying = { at: [-70, 1.2, 372], dip: 0, size: A4 };
+export const ON_TABLE: Lying = { at: [-70, 1.2, 397], dip: 0, size: A4 };
+/** The slot above the bin, where a printed sheet comes out. */
+export const SLOT_Z = -8;
+/** Keeps a point of a loose sheet, `high` above the foot of its pile, out of the printer and the table. */
+export function outOfPrinter(at: Float32Array, i: number, high: number) {
+  const [x, y, z] = [at[i], at[i + 1], at[i + 2]];
+  if (Math.abs(x) > 209 || z > 236 || z < -230) {
+    at[i + 1] = Math.max(y, 1 + high);
+    return;
+  }
+  // Under the scanner, over the bin.
+  const roof = z < 100 ? 324 : Infinity;
+  if (x > -149 && x < 93 && y < (z < 100 ? 345 : 290 + high)) {
+    const [, foot, middle] = IN_BIN.at;
+    const floor = foot + (middle - z) * Math.tan(IN_BIN.dip) + high;
+    if (y < floor - 45 && z > 190) at[i + 2] = 237; // before the front, not on it
+    else at[i + 1] = Math.min(roof, Math.max(y, floor));
+    return;
+  }
+  if (x > -149 && x < 93 && z >= 100) return;
+  const top = z < 100 ? 414 : x < 0 ? 353 : 331;
+  if (y >= top) return;
+  if (y > top - 25) at[i + 1] = top;
+  else if (z > 190) at[i + 2] = 237;
+  else if (x > 0) at[i] = x > 150 ? 210 : 92;
+  else at[i] = x < -178 ? -210 : -148;
+}
 /** The LINE jack at the back. */
 export const LINE_JACK: Three = [-168.8, 312, -219];
 /** The glass of the panel and what its three keys take below it. */

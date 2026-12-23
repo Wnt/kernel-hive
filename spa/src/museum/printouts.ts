@@ -3,7 +3,7 @@
 import type { DeviceAction, DeviceFlags } from '../ui/device/deviceTypes';
 import { HPM477_DRAWING } from '../ui/device/hpm477/drawing';
 import { originText, type Sheet } from '../ui/device/hpm477/sheets';
-import type { Leaf } from './hall/heldSheets';
+import type { Leaf } from './hall/sheet';
 
 /** The number a job has in the printer, out of a /print-activity key such as "2026-12-23T07:00:00#12". */
 export function jobOf(key: string): number | null {
