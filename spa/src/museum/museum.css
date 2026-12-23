@@ -1,4 +1,5 @@
-.museum { position: absolute; inset: 0; overflow: hidden; background: #d9d8d4; }
+/* Android would tint the whole hall blue at a tap: to it the picture is one big button. */
+.museum { position: absolute; inset: 0; overflow: hidden; background: #d9d8d4; -webkit-tap-highlight-color: transparent; }
 .museum canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; cursor: grab; }
 .museum-loading { position: absolute; inset: 0; background: #e9e5dd; }
 .museum-closed a { display: block; margin-top: 10px; color: var(--accent); font-weight: 600; }
