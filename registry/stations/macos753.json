@@ -241,7 +241,8 @@
   },
   "retronet": {
     "planes": [
-      "web"
+      "web",
+      "print"
     ],
     "address": "10.99.0.23",
     "addressing": "static",
