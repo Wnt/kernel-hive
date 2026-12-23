@@ -100,11 +100,12 @@ const use = async (name, point, asked, node) => {
 };
 const seated = () => page.evaluate(() => window.__museumHall.seat.settled);
 const view = () => page.evaluate(() => window.__museumHall.printers.rig?.view);
-/** A press on the case below the panel's keys steps back from it, and uses nothing. */
+/** A press on the case below the panel's keys, or at the window's edge where that is out of sight, steps back from it and uses nothing. */
 const leavePanel = async () => {
   check('at the panel', await view() === 'panel');
   const before = calls.length;
-  await press(await at([-145, 345, 205]));
+  const below = await at([-145, 345, 205]);
+  await press(below[1] < height ? below : [8, height / 2]);
   await wait(1800);
   check('a press beside the panel steps back from it', await view() === 'whole' && await seated() && calls.length === before);
   await shoot('panel-left');
