@@ -1,45 +1,45 @@
 {
-  "version": "9df41c7bd39e",
+  "version": "1fa34ca2d8a5",
   "files": {
     "atlas.webp": {
       "size": 2280822,
       "sha256": "0c9c909433ecd142fac213318744f8b60264fa618f01fa0aed429e624f6bc3a6"
     },
-    "aula-bare-c64.webp": {
-      "size": 4422,
-      "sha256": "a8d572b18be565876a2205919226d2146147905f0ec824f6bc7f4c3e9b549742"
+    "aula-bare-c64basic.webp": {
+      "size": 4476,
+      "sha256": "0a8129afe293c2c80c96f7064ccf909fc9f3e50fdc9341a1fabb7e5dc43a05db"
     },
     "aula-bare-indyr4400.webp": {
-      "size": 5306,
-      "sha256": "d07376f6eaec35025f652f94592ec2b7c7a515ea7ff1dc36c7104783d58e36ba"
+      "size": 5304,
+      "sha256": "084631022b956be96c3de42f747b4a52bb6f7c95be14bdcf92f5519a363dba6f"
     },
     "aula-bare-macsys1.webp": {
-      "size": 3974,
-      "sha256": "4d7840794926818445a5167d4edf0683d023183bc028eff175ac015c157cab5c"
+      "size": 3928,
+      "sha256": "128de223f24faba91347e57ae00b2cac3d486cd4e83349f7a5da9b8c9db13507"
     },
     "aula-bare-os2warp.webp": {
-      "size": 5098,
-      "sha256": "3ffe3013c774ccdbeb48c143c2ad2c548810717129f0dca648b5173ce0b59e26"
+      "size": 5044,
+      "sha256": "7f5911246eee5f2181a606bfa0b52c1aa7492ae6195bad98f6893bb8c758f831"
     },
     "aula-bare-rhapsody.webp": {
-      "size": 4646,
-      "sha256": "9ce5285a94ef3464c1529c1c0beb64c7619d8a81e363b5f9eeaf20504d583a28"
+      "size": 4640,
+      "sha256": "95d43e7a6eb39aa611561f2e0e02dbd009a15c8c5b08528329317c8a51e9b280"
     },
     "aula-bare-win311.webp": {
-      "size": 4282,
-      "sha256": "ea924b087b93f747063d347030975d45e5ba34732ef3381079eebe90d4280fc0"
+      "size": 4358,
+      "sha256": "74d3ca9758c9d0c5a4d50dbcf80ca0e71dda3c32015d107a6288b751973b5fd7"
     },
     "aula-light.webp": {
-      "size": 3580714,
-      "sha256": "ec1c90b4a44e6e21780f8676da1f397a248854e9b3e8cf4c72995637c707068c"
+      "size": 3579188,
+      "sha256": "8c5c77e135755d5b5b94a263f4ff5a4ffaf30727bdcfdaae0495370dfaec7314"
     },
     "aula.bin.gz": {
-      "size": 4511909,
-      "sha256": "db661602c243d052ad8e7d0fbc5df842bdb5b279135ea920cac7c5d9d9c673f8"
+      "size": 4511901,
+      "sha256": "97219052d1f96bbc8c755eb0a6377c2d589c41e73926051cd205325a0c9bb91f"
     },
     "aula.json": {
-      "size": 31076,
-      "sha256": "a6d9f5fad86141106f9b02166e11bb96bf4cb10d2d845cd62dc4a4b7c948d3da"
+      "size": 31107,
+      "sha256": "316f55fe7783d324679965eb339af4144ae64d587916dbb53f8c55c157c873d6"
     },
     "hq/a1000.far.glb.gz": {
       "size": 109473,
@@ -2150,8 +2150,8 @@
       "sha256": "478f8bf8b56ed9cb8dc8914e3d3e38cad14f0a495af52d77dcd5825f1711c3e5"
     },
     "tour.json": {
-      "size": 72278,
-      "sha256": "e15e6eaad524c843a576eb247811fa5c9f1957fd31299804c53fda4745171457"
+      "size": 72299,
+      "sha256": "8810232e1d6d808a002c165b5f285be3081d8a40c00f3c1f9cd2ea9b7a50742e"
     }
   }
 }
