@@ -2,6 +2,36 @@
  "name": "Commodore Amiga 3000",
  "screen": "spa/public/posters/a3000/desktop.webp",
  "views": {
+  "hiiri": [
+   [
+    0.42,
+    0.2,
+    0.48
+   ],
+   [
+    0.297,
+    0.012,
+    0.28
+   ],
+   28,
+   1400,
+   1000
+  ],
+  "hiiripistoke": [
+   [
+    0.42,
+    0.2,
+    0.16
+   ],
+   [
+    0.215,
+    0.017,
+    0.01
+   ],
+   28,
+   1400,
+   900
+  ],
   "nayttotakaa": [
    [
     0,
@@ -976,7 +1006,7 @@
    ],
    [
     "Mouse",
-    "Not in this model. The Amiga mouse is made with the Amiga 500 set; its place, right of the keyboard, is left free."
+    "62 \u00d7 100 \u00d7 31 mm, the two-button \"tank\" mouse of the Amiga 500 set (proportions from photos, overall size estimated)."
    ],
    [
     "Left out",
@@ -1119,6 +1149,19 @@
     ]
    ],
    [
+    "Mouse",
+    [
+     0.42,
+     0.2,
+     0.5
+    ],
+    [
+     0.295,
+     0.012,
+     0.27
+    ]
+   ],
+   [
     "Keyboard and mouse ports",
     [
      0.5,
@@ -1137,5 +1180,49 @@
    "alt": "Front of an Amiga 3000 with two disk drives under a Commodore 1950 display",
    "cap": "Photo: \"Joe Smith\", edited by Ubcule, <a href=\"https://commons.wikimedia.org/wiki/File:Amiga_3000_Front_Enhanced.jpg\">Wikimedia Commons</a>, public domain."
   }
- }
+ },
+ "open": [
+  {
+   "unit": "a3000",
+   "name": "Computer",
+   "views": {
+    "0": [
+     [
+      -0.324,
+      0.374,
+      0.67
+     ],
+     [
+      0,
+      0.05,
+      -0.05
+     ]
+    ],
+    "2": [
+     [
+      -0.315,
+      0.982,
+      0.978
+     ],
+     [
+      0,
+      0.145,
+      -0.12
+     ]
+    ],
+    "9": [
+     [
+      0.0,
+      1.188,
+      1.519
+     ],
+     [
+      0,
+      0.12,
+      0.05
+     ]
+    ]
+   }
+  }
+ ]
 }
