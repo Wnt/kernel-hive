@@ -16,6 +16,7 @@ import Waiting from './Waiting';
 
 /** Why sheets are held: to read them, or to choose what goes on the glass or into the feeder. */
 type Held = 'read' | 'glass' | 'feeder';
+/** What the panel's close view is for; a press anywhere else steps back from it. */
 const NEAR_PANEL = new Set(['panel', 'back', 'home', 'help']);
 
 /**
@@ -96,8 +97,10 @@ export default function PrinterSeat({ hall, canvas, part, vm, printer, onLeave, 
     if (hall.printers.beside) hold('read', bin);
   };
 
+  const besidePanel = (aimed: Aimed) => close && (typeof aimed === 'string' || !NEAR_PANEL.has(aimed.name));
   /** What using a place on the printer does, and what it is called. */
   const actOn = (aimed: Aimed): { label: string; run: () => void } | null => {
+    if (besidePanel(aimed)) return null;
     if (aimed === 'sign') return { label: 'Take this printer away', run: onAway };
     if (aimed === 'pile') return { label: 'Look at the printed sheets', run: () => hold('read', printer.sheets().taken) };
     // The keys are too small to press from where one sees the whole printer.
@@ -127,6 +130,7 @@ export default function PrinterSeat({ hall, canvas, part, vm, printer, onLeave, 
 
   const click = (under: Under) => {
     if (under.on === 'printer') {
+      if (besidePanel(under.aimed)) { back(false); return; }
       actOn(under.aimed)?.run();
       // What was aimed at has moved or changed; the next move of the mouse says what is there now.
       hall.printers.aim(null);
@@ -160,7 +164,7 @@ export default function PrinterSeat({ hall, canvas, part, vm, printer, onLeave, 
   const hover = (under: Under) => {
     const use = under.on === 'printer' ? actOn(under.aimed) : null;
     hall.printers.aim(use && under.on === 'printer' ? under.aimed : null);
-    canvas.dataset.over = under.on === 'glass' ? 'screen' : use || under.on === 'sheet' ? 'part' : under.on === 'printer' ? 'case' : 'room';
+    canvas.dataset.over = under.on === 'glass' ? 'screen' : use || under.on === 'sheet' ? 'part' : under.on === 'printer' && !besidePanel(under.aimed) ? 'case' : 'room';
     canvas.title = use?.label ?? '';
     if (!held.current) setWords(use?.label ?? '');
   };

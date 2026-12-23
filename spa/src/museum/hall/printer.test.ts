@@ -47,6 +47,9 @@ describe('the printer in the hall', () => {
     expect(front(0, 700)).toBeNull();
     expect(seen(-145, 372 + 832, 140 + 555, [0, -0.832, -0.555])).toBe('panel');
     expect(seen(-145, 354.7 + 832, 166.5 + 555, [0, -0.832, -0.555])).toBe('home');
+    // A finger that misses a key is still at the panel; further down it is beside it.
+    expect(seen(-161, 354.7 + 832, 166.5 + 555, [0, -0.832, -0.555])).toBe('panel');
+    expect(seen(-145, 345 + 832, 200 + 555, [0, -0.832, -0.555])).toBe('case');
     expect(seen(0, 200, -900, [0, 0, 1])).toBe('rear');
     expect(seen(-168, 312, -900, [0, 0, 1])).toBe('cord');
     expect(seen(30, 900, -50, [0, -1, 0])).toBe('feeder');
