@@ -108,6 +108,9 @@ export class Hall {
   /** The picture of the machine last used stays on its glass; it is the hall's own. */
   private desktop: CanvasTexture | null = null;
 
+  /** Where the tour was last asked to go. */
+  private goal: Stop | null = null;
+
   constructor(
     private canvas: HTMLCanvasElement,
     readonly tour: Tour,
@@ -222,7 +225,15 @@ export class Hall {
   redraw() { this.dirty = true; }
 
   go(stop: Stop) {
-    this.fetchPart(stop.part).catch(this.events.onError);
+    this.goal = stop;
+    const room = this.fetchPart(stop.part);
+    // A walk waits at the door for its room; a jump would land in the dark.
+    if (this.places[stop.part] || !this.visitor.jumps(stop.at)) this.head(stop);
+    else void room.then(() => { if (this.goal === stop && !this.closed) this.head(stop); }, () => {});
+    room.catch(this.events.onError);
+  }
+
+  private head(stop: Stop) {
     if (!this.visitor.walk(stop.at, stop.view)) this.visitor.stand(stop.at, stop.view);
     this.redraw();
   }
@@ -243,6 +254,7 @@ export class Hall {
 
   /** Off the tour and onto one's own feet, from right here. */
   wander() {
+    this.goal = null;
     if (!this.free) this.visitor.trip = null;
     this.free = true;
     this.pointer = null;
