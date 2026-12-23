@@ -23,7 +23,7 @@ from rooms import on_floor, set_years
 HERE = Path(__file__).resolve().parent
 MACHINES = HERE.parent / "hq/machines"
 
-ERAS = ["1960s–70s", "1980–1983", "1984–1989", "1990–1994", "1995–1999", "2000s", "2010s", "2020s"]
+ERAS = ["1959–1979", "1980–1983", "1984–1989", "1990–1994", "1995–1999", "2000s", "2010s", "2020s"]
 SHOWN = ("key", "id", "name", "year", "station")
 
 

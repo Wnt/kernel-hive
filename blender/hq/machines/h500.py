@@ -207,3 +207,6 @@ def drop_glass(backs):
             ob.matrix_world.copy()
         )  # hung under the scaled root at this point, its mesh still in millimetres
         geo.join([ob, b], "system")
+
+
+from machines.h500_open import open_art, open_kit  # noqa: E402, F401
