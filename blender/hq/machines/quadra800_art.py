@@ -117,6 +117,23 @@ def wheel(size, spokes, hub, case=(196, 193, 184), deep=(112, 109, 101), corner=
     return im.resize((n, n), art.Image.LANCZOS)
 
 
+def psu_grille(k=4):
+    """What the rear grille shows of the power supply's slotted sheet, with the edge of the chassis wall beside it."""
+    from machines import quadra800_labels as labels
+    from machines.quadra800_inart import SHEET, slots as sheet
+    from machines.quadra800_rear import GR
+
+    left, top, foot = GR[1] + 2, GR[3] + 2, GR[2] + 5 * (GR[3] - GR[2] + 2.5) / 18 - 3
+    im = art.Image.new("RGB", (round((left - GR[0] + 2) * k), round((top - foot) * k)), (18, 18, 19))
+    d = art.ImageDraw.Draw(im)
+    d.rectangle(((left - 49) * k, 0, (left - 46.5) * k, im.height), fill=(191, 192, 190))
+    im.paste(sheet(k), (round((left - 45.4) * k), round((top - 122.6 - SHEET[1]) * k)))
+    tag = labels.socket(12).resize((12 * k, 26 * k), art.Image.LANCZOS)
+    im.paste(tag, (round((left - 45.4 + 116.4 - 6) * k), round((top - 164.6 - 13) * k)))
+    d.rectangle(((left + 78) * k, 0, (left + 86.6) * k, im.height), fill=(191, 192, 190))
+    return im.convert("RGBA")
+
+
 SWATCH = {"black": "#19191b", "void": "#060606", "gold": "#b8a06a", "gap": "#3a3833", "drive": "#26262a", "led": "#6fd93a", "white": "#e2e0d9",
           "cable": "#b3b2ac", "cord": "#a9a8a3", "ledoff": "#3c4030", "foot": "#a8a59d", "button": "#cfccc3", "sheet": "#a7a9ab", "wheel": "#d5d2c8",
           "ball": "#6d6e70", "pad": "#d3cfbe", "mains": "#1b1b1c", "iec": "#dcdcd8", "iecfloor": "#c9c9c5", "back": "#c2beb3", "pad2": "#77746c"}  # fmt: skip
@@ -133,6 +150,7 @@ def prints(put):
     put("q_left", icon("left", 2.4, 0.26, 24))
     put("q_ring", icon("ring", 2.4, 0.26, 24))
     put("q_mains", mains_mark())
+    put("psugrille", psu_grille())
     put("rating", rating())
     put("din8", din_face(8))
     put("din4", din_face(4))

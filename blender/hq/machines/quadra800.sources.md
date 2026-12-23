@@ -23,7 +23,7 @@ The rear panel drawing in SS shows the 840AV order of ports and was not used; th
 | Lower panel, right strip | 195 high panel; strip 30 wide, set back 8 | E-840/01 rectified, E-800/01 | SCALED |
 | Power LED, two buttons | green LED 287 high; interrupt 69, reset 45 high, 6 mm in 11 mm rings | G, E-800/01, DN Fig 1-5 | SCALED; button marks ESTIMATE |
 | Badge | rainbow apple about 0.41 of the word's width in height; words 25.4 and 23.1 wide, baselines 5.6 apart; the apple is drawn flat, the original is a moulded inlay | E-800/01 (sizes, spacing), E-840/02 (outlines), V/logos/q800-kilpi | SCALED, traced |
-| Cover | 1 mm sheet, y 17 to 372; 4 bulges 60 wide, 14 deep, 139 high | E-840/12, 08, 09 | SCALED, bulge depth ESTIMATE |
+| Cover | 1 mm sheet, y 17 to 372; 4 bulges 60 wide, 14 deep, 139 high; folded rear edge 9 mm deep (depth ESTIMATE) | E-840/12, 08, 09; V/internals/q800-kuori-tyhja | SCALED, bulge depth ESTIMATE |
 | Side louvres | 9 rows x 27 slots, 9.6 x 1.6, pitch 12.4 x 6.06 | E-840/12 counted | SCALED |
 | Top dish and holes | 144 x 94 oval, holes 2.8 mm in a smile | E-840/05 rectified; present on the 800 in V/internals/q800-kuori-irti | SCALED, dish depth ESTIMATE |
 | Rear order of ports | power, video DA-15F, SCSI DB-25F, Ethernet AAUI-14, printer DIN-8, modem DIN-8, ADB DIN-4 x 2, sound out, sound in | DN p. 8 Fig 1-6; icons top to bottom in V/ports/q800-takaa-suoraan and V/vents/q800-takaritila-lahelta | proved |
@@ -32,7 +32,7 @@ The rear panel drawing in SS shows the 840AV order of ports and was not used; th
 | Connector faces | light inserts in bright rings, bright surround of the Ethernet socket | colours V/ports/q800-takaa-viistosta (480p), pins from the connector standards | colours SCALED, pins ESTIMATE; PENDING 159 |
 | Port icons, twice (beside the ports, on the case side) | power, video, SCSI, Ethernet, printer, modem, ADB x 2, speaker, microphone | V/ports/q800-takalevy-lahelta, V/vents/q800-takaritila-lahelta | presence and places proved for the upper ones on the side, the lower ones there ESTIMATE |
 | Mains inlet C14, monitor outlet C13 | side by side, 20.8 x 27.8 and 25.6 x 33.2 openings, light grey bodies, near-white outlet face in a dark gap, earth to the right | DN Fig 1-6; V/ports/q800-takaa-suoraan | SCALED |
-| Grille | 19 bowed bars, 18 openings, pitch 7.9, four upright ribs (DN draws 13 openings, the made panel has 18); the lowest 5 closed; the deep part of the bars is painted dark, as it looks in the photo | V/ports/q800-takaa-suoraan, V/vents/q800-takaritila-lahelta counted | SCALED; number of closed ones ESTIMATE |
+| Grille | 19 bowed bars, 18 openings, pitch 7.9, four upright ribs (DN draws 13 openings, the made panel has 18); the lowest 5 closed; bars and ribs in the plastic of the case to their full depth, the slotted sheet of the power supply behind them | V/ports/q800-takaa-suoraan, V/vents/q800-takaritila-lahelta counted | SCALED; number of closed ones ESTIMATE |
 | NuBus / PDS covers | three, 77 x 17 in raised frames with a finger scoop | DN Fig 1-6, V/ports/q800-takaa-viistosta | SCALED |
 | Lock slots, blank label recess | 7 x 2.6, 6.5 x 22; 22 x 69 | DN Fig 1-6, E-840/10 | SCALED |
 | Thumbscrews | four, captive | SS Cover, E-840/09 | SCALED |
@@ -69,3 +69,34 @@ The rear panel drawing in SS shows the 840AV order of ports and was not used; th
 | Bus sockets | one mini-DIN-4 at each end near the rear | E-kbd/07, GA | SCALED, height and recess ESTIMATE |
 | Leads | coiled keyboard lead, straight mouse lead, plug 11 mm wide with ribs and bus mark | E-kbd/05, 09, 10 | SCALED |
 | Mouse | 108 x 63 x 32 mm, button seam 32 from the front | Computer History Museum catalogue; E-kbd/05, 06 | MEASURED, form SCALED |
+
+## Inside
+
+Short names: V = `ref/video-frames/quadra800` (frames named `q800-*` show a Quadra 800); 8100 and 840AV = frames of the sister models, which share the case;
+SM = Apple Service Source, Macintosh Quadra 800/WS 80 (https://www.macdat.net/files/pdf/apple/servicesource/quadra_800-ws80.pdf).
+The sister models were used for the case, the chassis, the board guard and the loudspeaker only, never for the board.
+The board photo was squared up; `quadra800_layout.py` keeps the places in millimetres from the board's lower rear corner.
+
+| Item | Modelled | Source | Status |
+|---|---|---|---|
+| Logic board | 820-0380-A, 304.5 x 270 mm, chips, sockets, connectors and slots | V/pcb/q800-emolevy-suoraan and -lahelta; parts named after SM | SCALED; heights ESTIMATE; tracks invented; chips whose marking cannot be read are blank |
+| Solder side | pins under the connectors, holes, a few small parts | places from the front; look from V/pcb/pm8100-emolevyn-takapuoli | ESTIMATE |
+| Rear connectors | the ones of the closed model, joined to the board; they lie within 2 mm of the board photo | as the closed model | SCALED |
+| Processor and heat sink | 68040 in a pin-grid socket, black pin heat sink with a light wire clip | V/pcb/q800-emolevy-lahelta; bare chip with remains of paste V/pcb/q800-emolevy-ja-kuori | SCALED; pins and the socket under the chip ESTIMATE |
+| Memory | 8 MB soldered, four empty 72-pin sockets, two video memory sockets, ROM soldered | board photo, SM | SCALED |
+| Battery | half-size AA lithium cell in a holder at BT1 | missing in the photo; type from SM | ESTIMATE |
+| Board guard | plastic frame with four windows, clips and one screw | V/pcb 8100 and 840AV, SM; screw hole from the board photo | SCALED by eye, about 5 mm |
+| Reset and interrupt actuator | plastic piece between front buttons and board switches | SM drawing | form ESTIMATE |
+| Chassis | one light grey plastic frame (not steel): cage, partition with 12 slots a row, two gussets and a fan guard of three arms and three rings, shelves with a springy tongue between two cuts, slanting strip | V/drives, V/internals q800-runko-*; 8100 for the left wall | SCALED by eye, about 5 mm |
+| Lining of the base, springs, sheet in the rear cover | bare metal | V/internals q800-runko-tyhja, V/ports q800-takalevy | SCALED by eye |
+| Power supply | 127 x 151 x 171 mm box (its left edge 16 mm inside the case, from the rear view 8100-kuoret-pois-takaa), lying slots in 8 columns, 13 rows and 6 more beside the sockets, labels of the Delta SMP-220DB without its numbers | V/internals q800-virtalahde-*, 8100 virtalahteen-kilpi | SCALED; back of the box ESTIMATE |
+| Inside of the supply | three boards: main one opposite the fan, one with two 820 uF capacitors at the bottom, a small one in front; two copper chokes, mains choke, X2 capacitor, transformer, coolers, earth wire | V/internals q800-virtalahde-auki | kinds as in the photo, places ESTIMATE |
+| Fan | 120 mm Sanyo Denki, seven blades | V/internals q800-virtalahteen-tuuletin | SCALED |
+| Loudspeaker and housing | 78 mm square frame, cone with a domed cap, plastic housing with a latch | 8100-kaiutin, V/drives q800-asemakehikko | SCALED by eye |
+| Floppy drive and carrier | 1.4 MB SuperDrive; mouth with two rails, lugs with rollers, metal bar, small capacitors and board edge | V/drives q800-asemakehikko, -levykeaseman-kehikko | front SCALED, underside ESTIMATE |
+| Hard disk and carrier | 3.5-inch SCSI disk with a domed lid; make not known | V/drives q800-asemakehikko | front SCALED, rear and underside ESTIMATE |
+| CD-ROM drive | AppleCD 300i box, dust door over a dark recess with metal fingers, two laser labels at the rear right of the lid | V/internals q800-kuori-irti, V/drives applecd300i-*, 8100 frames | SCALED; rear connectors ESTIMATE |
+| SCSI and floppy cables | 50 wires with three plugs, 20 wires with two | V/internals, V/drives; plugs on the board from the board photo | route ESTIMATE |
+| Supply cables | board cable to a ten-way and a four-way plug; drive leads with two ferrites | V/cables q800-virtajohdot, V/internals q800-virtalahde-pistoke | colours SCALED, route ESTIMATE |
+| Order of taking apart | cover, loudspeaker, drives, cables, brace and supply, board, rear cover | SM, "Take Apart" | follows the manual |
+| Dark sheets behind louvres, speaker holes, lock slots and light hole | not in the real machine; they keep the closed and the open file alike | - | stand-in |
