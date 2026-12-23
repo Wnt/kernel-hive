@@ -103,8 +103,8 @@
   display: grid; gap: 9px; padding: 11px 14px 13px; border-radius: 12px;
   background: var(--paper-raised); color: var(--ink); box-shadow: var(--shadow-2);
 }
-.museum-apart header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.museum-apart h1 { flex: 1 1 130px; margin: 0; font: 700 19px/1.2 var(--font-ui); }
+.museum-apart header { display: flex; align-items: center; gap: 8px 12px; }
+.museum-apart h1 { flex: 1; min-width: 0; margin: 0; font: 700 19px/1.2 var(--font-ui); }
 .museum-apart-words { min-height: 2.9em; margin: 0; color: var(--ink-soft); font: 500 14px/1.45 var(--font-ui); }
 .museum-apart-words b { color: var(--ink); }
 .museum-apart-steps { display: flex; align-items: center; gap: 10px; }
@@ -158,6 +158,14 @@
 }
 .museum-stick span {
   position: absolute; inset: 30px; border-radius: 50%; background: rgba(255, 253, 248, 0.94); box-shadow: var(--shadow-1);
+}
+/* A phone on its side: the panel stands beside the machine. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .museum-apart { left: auto; right: 10px; top: 10px; bottom: 10px; width: 290px; transform: none; align-content: start; overflow-y: auto; }
+  .museum-apart header { flex-wrap: wrap; }
+  .museum-apart header .museum-modes { order: 3; flex: 1 0 100%; }
+  .museum-apart header .museum-modes button { flex: 1; padding: 0 8px; }
+  .museum-apart-steps .museum-button { padding: 0 10px; }
 }
 @media (pointer: coarse) {
   .museum-stick { display: block; }
