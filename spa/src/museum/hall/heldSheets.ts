@@ -3,6 +3,7 @@
 // sides turns over.
 import { Group, Mesh, MeshBasicMaterial, PlaneGeometry, type PerspectiveCamera, type Raycaster } from 'three';
 import type { Pages, Paper } from './pages';
+import { asItIs } from './picture';
 
 /** One sheet: its sides, and the words it is known by. */
 export interface Leaf { key: string; pages: string[]; words: string }
@@ -40,6 +41,7 @@ export class HeldSheets {
     this.group.matrixAutoUpdate = false;
     this.group.visible = false;
     this.dark.renderOrder = 20;
+    asItIs(this.dark);
     this.dark.position.z = -FAR - 0.01;
     this.group.add(this.dark);
     const shape = sheetShape(1, 1);
@@ -48,6 +50,7 @@ export class HeldSheets {
         transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
       }));
       paper.renderOrder = 21;
+      asItIs(paper);
       this.group.add(paper);
       return paper;
     });

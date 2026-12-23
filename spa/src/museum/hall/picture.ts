@@ -4,8 +4,9 @@
 // so does a computer that turns out too slow for it.
 import {
   AddEquation, Box3, CustomBlending, DepthTexture, HalfFloatType, LinearMipmapLinearFilter, Matrix4, Mesh, MeshBasicMaterial, OneFactor,
-  OrthographicCamera, PerspectiveCamera, PlaneGeometry, ShaderMaterial, UnsignedIntType, Vector2, Vector3, WebGLRenderTarget,
-  type IUniform, type Object3D, type Scene, type Texture, type WebGLRenderer,
+  NormalBlending, OneMinusSrcAlphaFactor, OrthographicCamera, PerspectiveCamera, PlaneGeometry, ShaderMaterial, SrcAlphaFactor,
+  UnsignedIntType, Vector2, Vector3, WebGLRenderTarget, ZeroFactor,
+  type BufferGeometry, type IUniform, type Material, type Object3D, type Scene, type Texture, type WebGLRenderer,
 } from 'three';
 import { LEAN } from './lean';
 import type { Place } from './place';
@@ -97,7 +98,8 @@ const DEVELOP = `
   uniform float corners;
   varying vec2 vUv;
   void main() {
-    vec3 seen = texture2D(drawn, vUv).rgb;
+    vec4 found = texture2D(drawn, vUv);
+    vec3 seen = found.rgb;
     float air = 0.0;
     for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) air += texture2D(beams, vUv + vec2(x, y) * 1.3 * beamTexel).r;
     seen += sun * air / 9.0;
@@ -106,6 +108,8 @@ const DEVELOP = `
     seen *= 1.0 - corners * smoothstep(0.1, 0.6, dot(out_, out_) * 1.4);
     gl_FragColor = vec4(seen, 1.0);
     #include <tonemapping_fragment>
+    // Paper held before the eye is shown as it is (asItIs).
+    gl_FragColor.rgb = mix(min(found.rgb, 1.0), gl_FragColor.rgb, found.a);
     #include <colorspace_fragment>
     // Even walls show steps of colour without a little noise.
     gl_FragColor.rgb += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0;
@@ -115,6 +119,15 @@ const DEVELOP = `
 const SUN = { way: new Vector3(0.42, -1, -0.62).normalize(), color: new Vector3(1, 0.86, 0.66) };
 
 const LOOK = { glow: 0.5, beams: 0.03, corners: 0.35 };
+
+/** Keeps the tone curve and the sunbeams off a see-through thing that is to be read. */
+export function asItIs(mesh: Mesh<BufferGeometry, Material>) {
+  Object.assign(mesh.material, {
+    blendSrc: SrcAlphaFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneMinusSrcAlphaFactor,
+  });
+  // Straight onto the page the hole it leaves would show what lies behind the canvas.
+  mesh.onBeforeRender = ({ getRenderTarget }) => { mesh.material.blending = getRenderTarget() ? CustomBlending : NormalBlending; };
+}
 
 class Picture {
   private drawn = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4, depthTexture: new DepthTexture(1, 1, UnsignedIntType) });

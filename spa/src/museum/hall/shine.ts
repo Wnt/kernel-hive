@@ -59,9 +59,9 @@ export const SHINE_FRAGMENT = `
   varying vec3 vAt;
   // Blurred by distance and roughness: four looks at a smaller copy hide its pixels.
   vec3 inFloor(vec2 at, float blur) {
-    vec2 step = exp2(blur) * 0.6 / screen;
-    return 0.25 * (textureLod(mirror, at + step * vec2(1.0, 0.4), blur).rgb + textureLod(mirror, at + step * vec2(-0.4, 1.0), blur).rgb
-      + textureLod(mirror, at - step * vec2(1.0, 0.4), blur).rgb + textureLod(mirror, at - step * vec2(-0.4, 1.0), blur).rgb);
+    vec2 off = exp2(blur) * 0.6 / screen;
+    return 0.25 * (textureLod(mirror, at + off * vec2(1.0, 0.4), blur).rgb + textureLod(mirror, at + off * vec2(-0.4, 1.0), blur).rgb
+      + textureLod(mirror, at - off * vec2(1.0, 0.4), blur).rgb + textureLod(mirror, at - off * vec2(-0.4, 1.0), blur).rgb);
   }
   vec3 shine(vec3 seen, vec3 surface, vec3 light) {
     vec3 toEye = normalize(cameraPosition - vAt);

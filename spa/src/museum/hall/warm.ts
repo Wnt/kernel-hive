@@ -24,8 +24,13 @@ export async function warm(root: Object3D, scene: Scene, renderer: WebGLRenderer
   root.updateMatrixWorld(true);
   const meshes: Mesh[] = [];
   root.traverse((part) => { if (part instanceof Mesh && part.visible) meshes.push(part); });
-  await renderer.compileAsync(root, camera, scene);
   const point = new WebGLRenderTarget(1, 1);
+  // Shaders differ by what they draw on: the page itself, or a picture still to be developed (picture.ts).
+  const before = renderer.getRenderTarget();
+  if (!LEAN) renderer.setRenderTarget(point);
+  const compiled = renderer.compileAsync(root, camera, scene);
+  renderer.setRenderTarget(before);
+  await compiled;
   const plain = new MeshBasicMaterial();
   const work = [
     ...[...new Set(meshes.flatMap((mesh) => [mesh.material].flat().flatMap(texturesOf)))]
