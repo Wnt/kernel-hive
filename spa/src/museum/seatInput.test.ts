@@ -113,6 +113,14 @@ describe('at a machine in the hall', () => {
     expect(sent).toHaveLength(1);
   });
 
+  it('a long press beside the screen, which has no click, does not get up with the next tap on it', () => {
+    const { fire, tap, onLeave } = sit();
+    fire('pointerdown', 50, 400);
+    fire('pointerup', 50, 400);
+    tap(50, 50);
+    expect(onLeave).not.toHaveBeenCalled();
+  });
+
   it('two fingers only zoom, and let go of a drag', () => {
     const { fire, tap, sent, zoom, pressed } = sit();
     tap(50, 50);
