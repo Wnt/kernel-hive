@@ -164,7 +164,7 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
       return;
     }
     // A tap anywhere is for what one aims at; only a button may be tapped by itself.
-    const thing = tapped?.kind === 'apart' ? tapped : hall.thingAt(null) ?? tapped;
+    const thing = tapped?.kind === 'apart' ? tapped : hall.aimed() ?? tapped;
     if (thing) { page.open(thing); return; }
     const floor = hall.floorAt(spot);
     if (floor) hall.walkTo(floor);
@@ -173,7 +173,7 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
   canvas.addEventListener('pointercancel', lift, { signal });
   canvas.addEventListener('mousedown', (event) => {
     if (!held() || event.button !== 0 || hall.away) return;
-    const thing = hall.thingAt(null);
+    const thing = hall.aimed();
     if (thing) ask().open(thing);
   }, { signal });
 
@@ -208,10 +208,10 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
     else if (key === 'Escape') { if (!event.repeat && performance.now() - letGoAt > ESCAPE_REST_MS) page.escape(); }
     else if (event.repeat || hall.away) return;
     else if (key === 'Enter' && !onControl) {
-      const thing = hall.thingAt(hall.pointer);
+      const thing = hall.aimed();
       if (thing) page.open(thing);
     } else if (code === 'KeyE') {
-      const thing = hall.thingAt(hall.pointer);
+      const thing = hall.aimed();
       if (thing?.kind === 'board') page.open(thing);
       else if (thing) page.read(thing.station);
     } else if (code === 'KeyO') page.takeApart(hall.thingAt(hall.pointer));

@@ -1,5 +1,6 @@
 // The picture enlarged by hand, as two fingers do: how much, and which point of it
 // is in the middle, as shares of its width and height.
+import type { PerspectiveCamera } from 'three';
 
 const CLOSEST = 5;
 const WHOLE = { zoom: 1, x: 0.5, y: 0.5 };
@@ -26,6 +27,12 @@ export class Loupe {
       y: middle(this.y, (at.from[1] - at.box.top) / at.box.height, (at.to[1] - at.box.top) / at.box.height),
     };
     Object.assign(this, this.goal);
+  }
+
+  /** Shows that part of a camera's picture, moved by `shift` of its width and height. */
+  frame(camera: PerspectiveCamera, w: number, h: number, [across, down]: number[]) {
+    const { zoom, x, y } = this;
+    camera.setViewOffset(w * zoom, h * zoom, w * (x * zoom - 0.5 + across), h * (y * zoom - 0.5 + down), w, h);
   }
 
   /** Back to the whole picture, smoothly. */
