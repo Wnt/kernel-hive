@@ -250,11 +250,11 @@ MOVES = {
     # both slide off their power plugs, which stay with the supply: the hard disk to the rear, the others to the front
     "hard_disk": [op.move(3, (0, 7, 0), (0, 0.12)), op.move(3, (0, 0, 130), (0.12, 0.38)), op.move(3, AWAY, (0.65, 0.92)), op.move(3, (0, 0, -181), (0.86, 1))],
     # out from under the shelf, up through its opening, then after the disk
-    "cable_scsi": [op.move(3, (0, 0, 9), (0.34, 0.4)), op.move(3, (-3, -95, 0), (0.39, 0.53)), op.move(3, (0, 0, 165), (0.52, 0.68)), op.move(3, (-316, -520, 0), (0.67, 0.92)), op.move(3, (0, 0, -190), (0.86, 1))],
+    "cable_scsi": [op.move(3, (0, 0, 9), (0.34, 0.4)), op.move(3, (-3, -95, 0), (0.39, 0.53)), op.move(3, (0, 0, 165), (0.52, 0.68)), op.move(3, (-316, -606, 0), (0.67, 0.92)), op.move(3, (0, 0, -190), (0.86, 1))],
     "floppy_drives": [op.move(4, (0, -13, 0), (0, 0.12)), op.move(4, (0, 0, 130), (0.12, 0.38)), op.move(4, (-373, -173, 0), (0.64, 0.9)), op.move(4, (0, 0, -177), (0.84, 1))],
     "cable_floppy": [op.move(4, (0, 0, 9), (0.34, 0.4)), op.move(4, (0, -88, 0), (0.39, 0.53)), op.move(4, (0, 0, 165), (0.52, 0.66)), op.move(4, (-345, -212, 0), (0.64, 0.9)), op.move(4, (0, 0, -190), (0.84, 1))],
     "cable_power": [op.move(5, (0, 0, 60), (0, 0.22)), op.move(5, (138, -62, -50), (0.6, 1))],
-    "cable_drives": [op.move(5, (0, 0, 20), (0, 0.2)), op.move(5, (0, -70, 0), (0.45, 0.68)), op.move(5, (100, 0, -52), (0.66, 1))],
+    "cable_drives": [op.move(5, (0, 0, 20), (0, 0.2)), op.move(5, (0, -70, 0), (0.45, 0.68)), op.move(5, (100, 0, -47.5), (0.66, 1))],
     "psu": [op.move(5, (0, -14, 0), (0.22, 0.34)), op.move(5, (0, 0, 130), (0.34, 0.56)), op.move(5, (150, -386, 0), (0.54, 0.86)), op.move(5, (0, 0, -158), (0.82, 1))],
     # it lies down on the desk with its connectors up
     "slot_board": [op.move(6, (0, 0, 122), (0, 0.4)), op.move(6, (-264, 0, 0), (0.38, 0.8)), op.hinge(6, *LAY, 90, (0.55, 0.85)), op.move(6, (0, 0, -181), (0.8, 1))],
@@ -262,7 +262,7 @@ MOVES = {
     "shelf": [op.move(7, (0, 0, 135), (0, 0.4)), op.move(7, (262, 0, 0), (0.38, 0.8)), op.move(7, (0, 0, -150.4), (0.78, 1))],
     # its ports stand in the rear panel: first forward, then up
     "screws_board": [op.move(8, (0, 0, 46), (0, 0.24))],
-    "mainboard": [op.move(8, (0, -27, 0), (0.24, 0.38)), op.move(8, (0, 0, 130), (0.38, 0.6)), op.move(8, (0, -373, 0), (0.56, 0.84)), op.move(8, (0, 0, -136), (0.84, 1))],
+    "mainboard": [op.move(8, (0, -27, 0), (0.24, 0.38)), op.move(8, (0, 0, 130), (0.38, 0.6)), op.move(8, (0, -373, 0), (0.56, 0.84)), op.move(8, (0, 0, -131.5), (0.84, 1))],
     **{i: [op.move(9, (0, 0, 34), (j * 0.06, 0.46 + j * 0.06))] for j, i in enumerate(("ic_agnus", "ic_denise", "ic_paula", "ic_amber", "ic_cia", "ic_rom", "ic_dmac", "ic_gary", "ram"))},
 }  # fmt: skip
 

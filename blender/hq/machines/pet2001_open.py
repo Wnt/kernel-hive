@@ -315,7 +315,7 @@ def open_kit(a, arts):
         P("base", "Base", [*s["base"], *inside, b["supports"][0], power[2]], ao=(1024, 1024),
           note="The perforated floor lets cool air in under the regulators."),
         P("cable_mains", "Mains lead", s["cord"], parent="base", note="It is fixed to the machine."),
-        P("prop", "Rod that holds the cover up", prop(m), [op.hinge(1, at(-199, 70, 53), X, -49.2, (0.62, 1))], "panel_cover",
+        P("prop", "Rod that holds the cover up", prop(m), [op.hinge(1, at(-199, 70, 53), X, -49.2, (0.62, 1))], "panel_cover", rests=("base",),
           note="Its lower end stands in a hole of the lug on the left side of the base."),
         P("panel_cover", "Cover", s["cover"], [lid], ao=(1024, 1024), note="It opens like the bonnet of a car, with everything still mounted on it."),
         P("keyboard", "Keyboard", keys, off_cover(keys, 290, -57), "panel_cover", (1024, 1024), planar=("key",),

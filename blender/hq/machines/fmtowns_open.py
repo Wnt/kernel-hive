@@ -137,7 +137,7 @@ def open_kit(a, arts):
         "panel_screw_cover",
         "Hatch and screw",
         [k.make("bits_screw", m["inside"])],
-        [mv(2, (0, 0, 40), (0, 0.3)), mv(2, (-90, -288, 0), (0.3, 0.6)), mv(2, (0, 0, -358), (0.6, 1))],
+        [mv(2, (0, 0, 40), (0, 0.3)), mv(2, (-90, -288, 0), (0.3, 0.6)), mv(2, (0, 0, -342.5), (0.6, 1))],
         "It hides the screw of the upper front.",
         c["panel_screw_cover"],
     )
