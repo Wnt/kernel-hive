@@ -98,3 +98,6 @@ def build(a, arts):
         },
         "bays": {"system": ((x - 180, y + 100, z + 11), (x + 180, y + 180, z + 45))},
     }
+
+
+from machines.fsa1gt_open import open_art, open_kit  # noqa: E402,F401

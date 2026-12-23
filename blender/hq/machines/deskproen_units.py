@@ -40,7 +40,7 @@ def chassis(m, arts):
             for r, x in ((15, -151.9), (6, -149.4))
         ]
         out.append(geo.loft("press", lp, z, False, True))
-    pts = [(22, 1.2), (232, 1.2), (232, 70), (227, 80), (217, 84.6), (22, 84.6)]
+    pts = [(22, 1.2), (226.5, 1.2), (226.5, 80), (217, 84.6), (22, 84.6)]
     right = geo.prism("wall", pts, "x", 151.6, 152.6, z)
     ring = [
         slot_hole("x", 124 + 21 * math.cos(math.pi * i / 6), 47 + 21 * math.sin(math.pi * i / 6), 2.9, 145, 160)
@@ -77,17 +77,17 @@ def chassis(m, arts):
     out.append(front)
     k = Kit(arts)
     # solenoid that locks the hood, under the power supply
-    k.at(112, 335, 1.2).box(17, 24, 15, "zinc", taper=0.3)
-    k.at(108, 321, 5).box(9, 5, 8, "brown", floor=True)
-    k.at(118, 322.4, 8, 0, 90).tube([(2.6, -4), (2.6, 9)], "steel", "z", 10)
+    k.at(123, 335, 1.2).box(17, 24, 15, "zinc", taper=0.3)
+    k.at(119, 321, 5).box(9, 5, 8, "brown", floor=True)
+    k.at(129, 322.4, 8, 0, 90).tube([(2.6, -4), (2.6, 9)], "steel", "z", 10)
     for x, y in ((-138, 60), (-138, 130), (110, 60), (110, 130), (120, 200), (118, 250)):  # rivets in the bare floor
         k.at(x, y, 1.02).tube([(2.6, 0), (2.2, 0.6)], "steel", "z", 10)
     x, y, _ = spot(269, 26)
     for s in (-1, 1):  # white leads from the lock, looped once
         k.at().lead(
             [
-                (108 + s, 318.6, 9),
-                (108 + s, 311, 9),
+                (119 + s, 318.6, 9),
+                (112 + s, 311, 9),
                 (99, 306 + s, 12),
                 (92, 298 + s, 15),
                 (99 + s, 290, 16),
