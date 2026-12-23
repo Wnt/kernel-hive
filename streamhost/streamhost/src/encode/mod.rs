@@ -90,7 +90,7 @@ pub struct Au {
 /// capture->encode loop. The ABR TIER (a dynamic index into the ladder) is held
 /// separately in `EncoderOut::tier`; these are the invariants the ladder is built
 /// on top of.
-#[derive(Clone)]
+#[derive(Clone, Default)]
 pub struct EncodeParams {
     pub preset: String,
     pub profile: String, // baseline|main|high
@@ -196,6 +196,37 @@ pub struct EncoderOut {
 }
 
 impl EncoderOut {
+    pub(crate) fn new(
+        tx: broadcast::Sender<Au>,
+        fps_cap: u32,
+        keyframe_ms: u64,
+        params: &EncodeParams,
+    ) -> Self {
+        Self {
+            tx,
+            last_key: Arc::new(Mutex::new(None)),
+            key_req: AtomicU64::new(0),
+            wake: tokio::sync::Notify::new(),
+            tier: AtomicU8::new(0),
+            reconfig_gen: AtomicU64::new(0),
+            dmg_prev_full: std::sync::atomic::AtomicBool::new(false),
+            dmg_last_restart_ms: AtomicU64::new(0),
+            params_gen: AtomicU64::new(0),
+            cur_tier: AtomicU8::new(0),
+            cur_target_kbps: AtomicU32::new(0),
+            cur_crf: AtomicU8::new(params.crf),
+            cur_w: AtomicU16::new(0),
+            cur_h: AtomicU16::new(0),
+            cur_native_w: AtomicU16::new(0),
+            cur_native_h: AtomicU16::new(0),
+            cur_fps_cap: AtomicU16::new(fps_cap.min(u16::MAX as u32) as u16),
+            cur_keyframe_ms: AtomicU16::new(keyframe_ms.min(u16::MAX as u64) as u16),
+            cur_profile_idc: AtomicU8::new(profile_idc_of(&params.profile)),
+            cur_level_idc: AtomicU8::new(0),
+            cur_preset_enum: AtomicU8::new(preset_enum(&params.preset)),
+        }
+    }
+
     /// Request a fresh keyframe ASAP for a newly-connected client. Wakes the
     /// capture->encode loop (via a 2 ms atomic poll) so it feeds a frame without
     /// waiting on guest damage; the wall-clock keyframe heartbeat then forces an
@@ -307,29 +338,7 @@ pub fn spawn(
     params: EncodeParams,
 ) -> Arc<EncoderOut> {
     let (tx, _rx) = broadcast::channel::<Au>(256);
-    let out = Arc::new(EncoderOut {
-        tx: tx.clone(),
-        last_key: Arc::new(Mutex::new(None)),
-        key_req: AtomicU64::new(0),
-        wake: tokio::sync::Notify::new(),
-        tier: AtomicU8::new(0),
-        reconfig_gen: AtomicU64::new(0),
-        dmg_prev_full: std::sync::atomic::AtomicBool::new(false),
-        dmg_last_restart_ms: AtomicU64::new(0),
-        params_gen: AtomicU64::new(0),
-        cur_tier: AtomicU8::new(0),
-        cur_target_kbps: AtomicU32::new(0),
-        cur_crf: AtomicU8::new(params.crf),
-        cur_w: AtomicU16::new(0),
-        cur_h: AtomicU16::new(0),
-        cur_native_w: AtomicU16::new(0),
-        cur_native_h: AtomicU16::new(0),
-        cur_fps_cap: AtomicU16::new(fps_cap.min(u16::MAX as u32) as u16),
-        cur_keyframe_ms: AtomicU16::new(keyframe_ms.min(u16::MAX as u64) as u16),
-        cur_profile_idc: AtomicU8::new(profile_idc_of(&params.profile)),
-        cur_level_idc: AtomicU8::new(0),
-        cur_preset_enum: AtomicU8::new(preset_enum(&params.preset)),
-    });
+    let out = Arc::new(EncoderOut::new(tx.clone(), fps_cap, keyframe_ms, &params));
     let out2 = out.clone();
     // A dead encode loop used to stay dead: every viewer got "stream stalled"
     // until the unit was restarted, and a golden reset could not help (os213,
