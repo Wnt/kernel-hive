@@ -61,6 +61,7 @@ import { childOfActive, popActive, pushActive, type Span } from './trace';
  */
 const ROUTES: readonly string[] = [
   '/',
+  '/grid',
   '/os/:osId',
   '/fleet',
   '/about',

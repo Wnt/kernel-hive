@@ -17,6 +17,8 @@ const FINGER_MS = 90;
 
 interface Asked {
   control: StreamControlHandle | null;
+  /** A page to answer lies over the machine, and the keys are its own. */
+  paused: boolean;
   /** Something was done to the machine. */
   onInput: () => void;
   /** Escape is held down, or not any more. */
@@ -201,6 +203,7 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
     }
   };
   window.addEventListener('keydown', (event) => {
+    if (ask().paused) return;
     if (event.key === 'Escape') {
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -219,6 +222,7 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
     forward(event, true);
   }, { capture: true, signal });
   window.addEventListener('keyup', (event) => {
+    if (ask().paused) return;
     if (event.key === 'Escape') {
       event.stopImmediatePropagation();
       ask().keys?.typed(event.code, false);

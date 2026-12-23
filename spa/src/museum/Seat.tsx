@@ -21,12 +21,18 @@ const LOCAL_KEYS = { [LOCAL_KEYS_ATTR]: '' };
  * and keys go to it. The session is the station page's own (useLiveStream), so it
  * wakes a sleeping station and comes back after a lost connection in the same way.
  */
-export default function Seat({ hall, canvas, part, vm, onLeave, onFull }: {
+export default function Seat({ hall, canvas, part, vm, paused = false, onInput, onRetry, onLeave, onFull }: {
   hall: Hall;
   /** The hall's picture on the page. */
   canvas: HTMLCanvasElement;
   part: number;
   vm: RuntimeVMManifestEntry;
+  /** Something lies over the machine and has the keys and the pointer. */
+  paused?: boolean;
+  /** Something was done to the machine. */
+  onInput?: () => void;
+  /** In place of a new connection, when this one is lost for good. */
+  onRetry?: () => void;
   /** byKey: Escape is still held down. */
   onLeave: (byKey: boolean) => void;
   /** Goes on to the station's own page. */
@@ -49,15 +55,20 @@ export default function Seat({ hall, canvas, part, vm, onLeave, onFull }: {
     setKeyed(deviceDrawingFor(vm.id) ? hall.keys.ready : hall.seat.keys.length > 0);
   }, [hall, live, vm.id]);
 
-  const latest = useRef({ control, live, onLeave, onFull, noteInput });
-  useEffect(() => { latest.current = { control, live, onLeave, onFull, noteInput }; });
+  const latest = useRef({ control, live, onInput, onLeave, onFull, noteInput, paused });
+  useEffect(() => { latest.current = { control, live, onInput, onLeave, onFull, noteInput, paused }; });
 
   useEffect(() => {
     if (!hall.sit(part, vm.id, glass)) latest.current.onFull();
     const keys = modelKeys(vm.id, hall, () => latest.current.control);
     const stop = listenAtSeat(canvas, hall, () => ({
       control: latest.current.control,
-      onInput: () => { if (latest.current.live) latest.current.noteInput(); },
+      paused: latest.current.paused,
+      onInput: () => {
+        if (!latest.current.live) return;
+        latest.current.noteInput();
+        latest.current.onInput?.();
+      },
       onHold: setHolding,
       onLeave: latest.current.onLeave,
       onKeyboard: () => setKeyboard(true),
@@ -104,9 +115,9 @@ export default function Seat({ hall, canvas, part, vm, onLeave, onFull }: {
         </button>
       </div>
       {holding && <p className="museum-pill museum-hold" style={{ '--hold': `${HOLD_MS}ms` } as React.CSSProperties}>Hold to step back</p>}
-      {!holding && <Waiting phase={phase} onRetry={reconnectNow} />}
+      {!holding && !paused && <Waiting phase={phase} onRetry={onRetry ?? reconnectNow} />}
       {keyboard && (
-        <div ref={keys} className="museum-seat-keys">
+        <div ref={keys} className="museum-seat-keys" onPointerDownCapture={() => { if (live) onInput?.(); }}>
           <OnScreenKeyboard handle={control} osId={vm.id} variant="sheet" onRequestClose={() => setKeyboard(false)} />
         </div>
       )}

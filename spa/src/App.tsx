@@ -111,6 +111,10 @@ export default function App() {
     </header>
   );
 
+  const collection = showHero
+    ? <LandingPage onOpenPlacard={openPoster} />
+    : <>{TopBar}<GridView onOpenPlacard={openPoster} /></>;
+
   return (
     <div className="app-root" ref={appRootRef}>
       <Routes>
@@ -137,12 +141,11 @@ export default function App() {
             seat — see heroAudience.ts for the full decision and its test. */}
         <Route
           path="/"
-          element={
-            showHero
-              ? <LandingPage onOpenPlacard={openPoster} />
-              : <>{TopBar}<GridView onOpenPlacard={openPoster} /></>
-          }
+          element={collection}
         />
+
+        {/* ---------- the 2D collection, under an address of its own ---------- */}
+        <Route path="/grid" element={collection} />
 
         {/* ---------- Full-viewport live stream of one station (deep-linkable) ---------- */}
         {/* Not every visitor gets the stream: a `showcase` exhibit has no live

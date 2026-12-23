@@ -61,6 +61,11 @@ except ImportError:  # pragma: no cover - import shape only
 OPEN_PATHS = frozenset(
     {
         "/",
+        # The 3D museum and the 2D collection: both are the app shell, as `/` is.
+        # A stranger walks through every room; the screens show published
+        # stills, and every live machine stays behind /signal/.
+        "/museum",
+        "/grid",
         "/healthz",
         "/login",
         "/link",
@@ -133,7 +138,9 @@ OPEN_PATHS = frozenset(
 # and thumbnail sprites. Publishing the index while gating the media it points
 # at would list films nobody may watch; these are recordings of a guest booting,
 # the same picture the landing page already streams live to strangers.
-OPEN_PREFIXES = ("/auth/", "/ui/", "/assets/", "/posters/", "/boot/")
+# /hall/ is the 3D museum's building and machines: models, light and a tour file
+# made in this repo (publish-hall.py). Static files, with nothing live in them.
+OPEN_PREFIXES = ("/auth/", "/ui/", "/assets/", "/posters/", "/boot/", "/hall/")
 
 # Refused outright on this listener: the command ENQUEUE. Nothing a browser can
 # reach may issue a command to the server side. `clientcmd.sh` posts to
