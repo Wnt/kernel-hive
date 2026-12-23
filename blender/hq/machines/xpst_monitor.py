@@ -140,13 +140,13 @@ def grille(m, back):
     return out
 
 
-def rear(m, arts):
+def rear(m, arts, back):
     y, left, up = D + 0.06, (-1, 0, 0), (0, 0, 1)
     r, asp = arts["dell"]
     out = [geo.decal("d_dell", 44.5, 44.5 / asp, (0, y, 298.5), left, up, m["decal"], r)]
-    out.append(rounded(m, arts, "rating", 140, 73, 3.5, (0, y + 0.02, 244), left, up))
-    p = geo.rrect(141, 74, 4, 3)
-    out.append(geo.tube("prim", [(px, y, 244 + pz) for px, pz in [*p, p[0]]], 0.35, m["groove"], 4, 1))
+    # the label has round corners and lies in a square-cornered recess of the case
+    geo.cut(back, [geo.box("c", (142, 4, 75.4), (0, D + 1.4, 244 - 37.7), None, 0)], m["mon"])
+    out.append(rounded(m, arts, "rating", 140, 73, 3.5, (0, D - 0.55, 244), left, up))
     # mains inlet and the cord's relief: not in any photo
     ob = geo.loft("iec", [geo.xz(ports.at(q, 84, 132), yy) for q, yy in ((ports.iec_outline(31, 24, 6), y - 0.5), (ports.iec_outline(31, 24, 6), y + 0.8), (ports.iec_outline(24.4, 17.4, 5), y + 0.8), (ports.iec_outline(24.4, 17.4, 5), y + 0.3))], m["dark"], False, True)  # fmt: skip
     out.append(ob)
@@ -245,7 +245,7 @@ def slits(m):
 def monitor(m, arts):
     f = front(m)
     parts = shell(m)
-    parts += grille(m, parts[2]) + rear(m, arts) + pod(m, arts) + slits(m)
+    parts += grille(m, parts[2]) + rear(m, arts, parts[2]) + pod(m, arts) + slits(m)
     glass, rim = geo.crt_face(GW + 1, GH + 1, RADIUS, APEX, CZ, RASTER, m["screen"], m["tube"], 14, VERT, 3.0)
     return [f, *parts, rim], glass
 

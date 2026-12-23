@@ -8,6 +8,7 @@ import math
 
 import geo
 import pipeline as pl
+from machines import c4000d_tray as tray_
 
 W, F, B, TOP = 115.0, -220.5, 220.5, 466.0
 S = F + 26.0  # where the plastic front ends and the steel begins
@@ -16,6 +17,7 @@ ZT, ZB = 441.9, 441.9 - 33 * 12.0
 SHROUD = 127.0
 BLACK = "#28282b"
 TRAY = 87.0
+HOOKS, HOOKS2 = (393.0, 280.5, 198.0, 89.0), (377.6, 107.7)  # hook slots in the front and rear posts, their middles
 PORTS = {"power": -30.5, "usb": -11.3, "usbc": 2.9, "jack": 16.8, "reset": 32.0}
 
 
@@ -41,6 +43,7 @@ def materials(a):
     for name, alpha in (("glass", 0.27), ("veil", 0.85)):
         m[name].node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = alpha
         m[name].blend_method = "BLEND"
+    m["gloss"] = pl.material("gloss", "#0b0b0c", 0.12)
     m["bore"] = pl.material("bore", "#1c1c1e", 0.95)  # seen along the wall, where any gloss would shine white
     m["bore"].node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.0
     m["veil"].use_backface_culling = True  # seen from outside only, not through the glass
@@ -213,7 +216,7 @@ def roof(m, arts):
     y = S + 20.5
     holes = [geo.prism("c", geo.rrect(w, h, q, 2, PORTS[n], y), "z", 461, TOP + 1, None)
              for n, w, h, q in (("power", 13.8, 13.8, 0.6), ("usb", 6.4, 13.4, 0.4), ("usbc", 3.6, 9.4, 1.7), ("reset", 7.1, 7.1, 0.5))]  # fmt: skip
-    holes.append(geo.cylinder("c", 3.7, 461, TOP + 1, "z", None, (PORTS["jack"], y), 20))
+    holes.append(geo.cylinder("c", 3.7, 458, TOP + 1, "z", None, (PORTS["jack"], y), 20))
     geo.cut(r, holes)
     out = [r]
     base = geo.face("roofp", geo.xy(geo.rrect(206, 355, 8, 4, cx, cy), 463.45), (0, 0, 1), m["print"])
@@ -267,9 +270,10 @@ def roof(m, arts):
     )
     c = (PORTS["jack"], y)
     circ = [geo.xy([(c[0] + q * math.cos(t * math.pi / 10), c[1] + q * math.sin(t * math.pi / 10)) for t in range(20)], z)
-            for q, z in ((3.6, TOP - 0.1), (3.2, TOP + 0.1), (2.4, TOP - 0.1), (1.85, TOP - 0.5), (1.85, TOP - 1.4))]  # fmt: skip
-    out.append(geo.loft("jack", circ, m["black"], False, False))
-    out.append(sw(geo.face("jackw", circ[-1], (0, 0, 1), m["print"]), m, arts, "deep"))
+            for q, z in ((3.65, TOP - 0.4), (3.6, TOP + 0.05), (3.3, TOP + 0.35), (2.6, TOP + 0.3), (1.95, TOP - 0.3), (1.8, TOP - 1.2), (1.8, TOP - 8.0))]  # fmt: skip
+    out.append(geo.loft("jack", circ[:6], m["gloss"], False, False))
+    out.append(geo.loft("jackw", circ[5:], m["bore"], False, False))
+    out.append(sw(geo.face("jackw", circ[-1], (0, 0, 1), m["print"]), m, arts, "void"))
     out.append(geo.decal("icons", 76, 6, (0, S + 8, TOP + 0.04), ri, up, m["decal"], arts["icons"][0]))
     # magnetic filter
     flt = [net(m, geo.rrect(204.6, 353.6, 7.4, 4, cx, cy), "z", TOP - 0.45, (0, 0, 1))]
@@ -310,9 +314,9 @@ def side(m, x):
         geo.box("strip", (1.0, 17, z1 - z0 - 6), (x + 4.2, y, z0 + 3), m["black"], 0.3, 1) for y in (y0 + 10, y1 - 10)
     ]
     strips += [
-        geo.box("hook", (4.5, 5, 11), (x + 6.8, y, z), m["black"], 0.4, 1)
-        for y in (y0 + 3.6, y1 - 3.6)
-        for z in (66, 190, 300, 412)
+        geo.box("hook", (4.5, 5, h), (x + 6.8, y, z - h / 2), m["black"], 0.4, 1)
+        for y, h, row in ((y0 + 4.9, 11, HOOKS), (B - 10.3, 8, HOOKS2))
+        for z in row
     ]
     return [edge, *strips, glass]
 
@@ -326,10 +330,7 @@ def chassis(m, arts):
     out.append(sheet)
     out += fan(m, arts, 0, 232, S + 5, S + 30, -1)
     # floor: rib pressings, filter tray, rear feet
-    floor = geo.prism("floor", [(-W + 1, S), (W - 1, S), (W - 1, B - 1), (-W + 1, B - 1)], "z", 29, 30.4, k)
-    out.append(floor)
-    for x in (-34, 0, 34):
-        out.append(geo.box("rib", (9, 118, 1.6), (x, -88, 27.7), k, 0.7, 2))
+    out += tray_.floor(m)
     fy0, fy1 = 32, 196
     tray = geo.prism("tray", [(-66, fy0), (66, fy0), (66, fy1), (-66, fy1)], "z", 25.4, 29.2, k, 0.6, 1)
     cells = [
@@ -352,7 +353,9 @@ def chassis(m, arts):
             geo.box("rail", (d, B - S - 2, 17.4), (x, (S + B) / 2, 442), k, 0.4, 1),
             geo.box("rail", (d, B - S - 2, 20), (x, (S + B) / 2, 30), k, 0.4, 1),
         ]
-        out.append(geo.box("post", (d, 20, 392), (x, S + 11, 50), k, 0.4, 1))
+        post = geo.box("post", (d, 20, 392), (x, S + 11, 50), k, 0.4, 1)
+        geo.cut(post, [geo.box("c", (9, 13, 16.5), (x, S + 7.5, z - 8.25), None, 0) for z in HOOKS])
+        out.append(post)
         c = [
             (B - 1, 50),
             (B - 1, 442),
@@ -363,22 +366,10 @@ def chassis(m, arts):
             (B - 19.5, 131.5),
             (B - 19.5, 50),
         ]
-        out.append(geo.prism("post", c, "x", x - d / 2, x + d / 2, k, 0.3, 1))
+        post = geo.prism("post", c, "x", x - d / 2, x + d / 2, k, 0.3, 1)
+        geo.cut(post, [geo.box("c", (9, 9.4, 9.4), (x, B - 12, z - 4.7), None, 0) for z in HOOKS2])
+        out.append(post)
         for y, z in ((S + 11, 451), (B - 11, 451), (S + 11, 40), (B - 11, 40)):
             out.append(sw(geo.cylinder("scr", 2.6, x - 1.9, x + 1.9, "x", m["print"], (y, z), 10), m, arts, "deep"))
     # shroud over the supply, motherboard tray, cable cover
-    out.append(geo.box("shroud", (196, B - S - 6, 1.2), (-12, (S + B) / 2 + 1, SHROUD - 1.2), k, 0))
-    out.append(geo.box("shroud", (1.2, B - S - 26, SHROUD - 32), (-108.6, (S + B) / 2, 31), k, 0))
-    out.append(geo.decal("4000d", 5.2, 48, (-109.26, S + 28, 88), (0, -1, 0), (0, 0, 1), m["decal"], arts["4000d"][0]))
-    out.append(geo.box("tray2", (1.4, B - S - 6, 459 - SHROUD), (TRAY + 0.8, (S + B) / 2 + 1, SHROUD), k, 0))
-    y0, y1 = B - 309, B - 282
-    prof = [(TRAY + 1, y1), (54, y1 - 1), (52, y1 - 4), (52, y0 + 4), (54, y0 + 1), (TRAY + 1, y0)]
-    out.append(geo.prism("cover", prof, "z", SHROUD, 452, k, 0.8, 2))
-    out.append(geo.box("cover2", (10, 40, 300), (TRAY - 4, B - 349, 141), k, 1, 2))
-    out.append(
-        geo.decal(
-            "corsair", 4.6, 47.9, (51.94, (y0 + y1) / 2, 160), (0, -1, 0), (0, 0, 1), m["decal"], arts["corsair"][0]
-        )
-    )
-    out.append(sw(geo.box("mark", (0.5, 2.6, 2.6), (51.9, (y0 + y1) / 2, 131), m["print"], 0), m, arts, "lime"))
-    return out
+    return [*out, *tray_.shroud(m, arts, sw, zigzag), *tray_.tray(m, arts, sw), *tray_.cover(m, arts, sw)]

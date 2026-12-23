@@ -324,9 +324,9 @@ def waves(s, x, y, q, c):
 
 
 def speaker(s, x, y, q, c, way):
-    """Loudspeaker with a slash, a down or an up wedge."""
+    """Outlined loudspeaker with a slash, a down or an up wedge."""
     k = q / 3
-    s.poly(
+    s.line(
         [
             (x - 1.3 * k, y - 0.4 * k),
             (x - 0.7 * k, y - 0.4 * k),
@@ -334,7 +334,9 @@ def speaker(s, x, y, q, c, way):
             (x + 0.1 * k, y + 1.1 * k),
             (x - 0.7 * k, y + 0.4 * k),
             (x - 1.3 * k, y + 0.4 * k),
+            (x - 1.3 * k, y - 0.4 * k),
         ],
+        0.26 * k,
         c,
     )
     if way == "mute":

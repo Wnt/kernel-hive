@@ -221,7 +221,7 @@ def screw(m, arts, rx, dz, r, y=B):
     """Black pan head with a cross."""
     x, z = R(rx, dz)
     q = [
-        geo.xz([(x + d * math.cos(t), z + d * math.sin(t)) for t in up.ring(12)], y + e)
+        geo.xz([(x + d * math.cos(t), z + d * math.sin(t)) for t in up.ring(10)], y + e)
         for d, e in ((r, -0.4), (r, 0.9), (r * 0.8, 1.7), (r * 0.5, 2.0))
     ]
     out = [geo.loft("scr", q, m["black"], False, True)]
@@ -234,8 +234,8 @@ def screw(m, arts, rx, dz, r, y=B):
 def rivet(m, arts, rx, dz):
     x, z = R(rx, dz)
     q = [
-        geo.xz([(x + d * math.cos(t), z + d * math.sin(t)) for t in up.ring(12)], B + e)
-        for d, e in ((3.2, -0.2), (3.0, 0.5), (2.2, 0.9), (1.2, 0.9), (1.1, 0.2))
+        geo.xz([(x + d * math.cos(t), z + d * math.sin(t)) for t in up.ring(10)], B + e)
+        for d, e in ((3.2, -0.2), (3.0, 0.6), (2.2, 0.9), (1.2, 0.9), (1.1, 0.2))
     ]
     return [geo.loft("riv", q, m["black"], False, True)]
 

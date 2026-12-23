@@ -53,8 +53,8 @@ def port_label():
     s.rect(*p(26.6, 291.0), p(28.6, 0)[0], p(0, 289.9)[1], WHITE)
     s.text(*p(14.4, 272.0), 3.4, "USB", "Nimbus Sans:bold", wide=1.22)
     trident(s, *p(15.6, 269.4), 6.6, INK)
-    s.text(*p(-0.5, 259.7), 2.5, "1", "Nimbus Sans:bold", anchor="ms", wide=1.2)
-    s.text(*p(9.2, 259.7), 2.5, "2", "Nimbus Sans:bold", anchor="ms", wide=1.2)
+    s.text(*p(1.3, 260.9), 2.5, "1", "Nimbus Sans:bold", anchor="ms", wide=1.2)
+    s.text(*p(10.1, 260.9), 2.5, "2", "Nimbus Sans:bold", anchor="ms", wide=1.2)
     # serial: |O|O|, printer, joystick
     x, y = p(13.2, 247.8)
     for i in range(3):
@@ -197,6 +197,15 @@ def hd15():
     return ports.face_art(17.3, 8.7, h, bg=(38, 62, 150))
 
 
+def minidin():
+    """Face of the PS/2 sockets: they lie on their side, key and gap towards three o'clock."""
+    pins = [(-2.4, -1.3), (-2.4, 1.3), (-0.5, -2.9), (-0.5, 2.9), (1.9, -2.3), (1.9, 2.3)]
+    dark = (4, 4, 5)
+    return ports.face_art(
+        9.0, 9.0, [(x, z, 0.5) for x, z in pins], [(0.9, 0, 2.2, 1.3, dark), (4.0, 0, 1.0, 1.9, dark)], bg=(44, 44, 48)
+    )
+
+
 def usb_face():
     """Tongue and dark well of an upright USB receptacle, 5.6 x 13.6 mm; the tongue is on the right."""
     s = Sheet(5.6, 13.6, 24, (26, 26, 28))
@@ -226,7 +235,7 @@ def add(put):
     put("da15", ports.face_art(25.6, 8.7, ports.rows(15)))
     put("hd15", hd15())
     put("usb", usb_face())
-    put("minidin", ports.minidin_art(9.0, 6))
+    put("minidin", minidin())
     s = Sheet(5, 5, 30, (178, 178, 176))
     s.line([(1.1, 2.5), (3.9, 2.5)], 0.7, (52, 52, 54))
     s.line([(2.5, 1.1), (2.5, 3.9)], 0.7, (52, 52, 54))

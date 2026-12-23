@@ -50,7 +50,9 @@ def shell(m):
     cuts += [_slab(-150, 14.0 - HW, -110, -101.6, -5, 2.6), _slab(282.0 - HW, 150, -110, -101.6, -5, 2.6)]
     geo.cut(ob, cuts)
     nx = P(72.3, 0)[0]
-    geo.cut(ob, [_slab(nx - 9.8, nx + 9.8, -110, -101.2, -3, 5.4)], m["void"])  # room for the cable feed
+    deep = [_slab(nx - 9.8, nx + 9.8, -110, -101.2, -3, 5.4)]  # room for the cable feed and behind the hooks
+    deep += [_slab(P(px, 0)[0] - 3.4, P(px, 0)[0] + 3.4, 98.8, 103.2, -5, 5) for px in (57, 207)]
+    geo.cut(ob, deep, m["void"])
     # speaker grilles: 44 fine slanting slots a side
     ribs = []
     for i in range(44):
@@ -109,12 +111,18 @@ def lip(m):
 
 
 def hooks(m):
+    """Two latch hooks: a flat stem out of the lip, its foot turned to the right, bright metal along the upper edge."""
     out = []
     for px in (57, 207):
         x = P(px, 0)[0]
-        p = [(1.4, 99.6), (-4.4, 99.6), (-5.6, 100.2), (-5.6, 103.0), (-4.2, 103.0), (-3.9, 101.6), (1.4, 101.6)]
-        out.append(geo.prism("hook", p, "x", x - 2.2, x + 2.2, m["dark"], 0.25, 1))
-        out.append(geo.box("hooktip", (4.8, 1.6, 0.5), (x, -5.0, 102.9), m["silver"], 0.15, 1))
+
+        def ell(e, x=x):
+            p = [(-2.2, 1.4), (0.8, 1.4), (0.8, -4.7), (3.0, -4.7), (3.0, -6.6), (-1.6, -6.6), (-2.2, -5.6)]
+            q = [(e, 0), (-e, 0), (-e, -e), (-e, -e), (-e, e), (e, e), (e, e)]
+            return [(x + a + c, y + d) for (a, y), (c, d) in zip(p, q, strict=True)]
+
+        out.append(geo.prism("hook", ell(0), "z", 98.9, 100.7, m["dark"], 0.2, 1))
+        out.append(geo.prism("hooktip", ell(0.25), "z", 100.6, 101.0, m["silver"]))
     return out
 
 

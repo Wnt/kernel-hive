@@ -14,7 +14,7 @@ from machines import x200_marks as mk
 U = 19.05
 SHEET = (-1.5, -32.5, 287.5, 120.5)  # x0, y0, x1, y1 of the picture
 PX = 12
-KEY, BLUEKEY, PANEL = (33, 34, 37), (48, 66, 100), (30, 31, 33)
+KEY, BLUEKEY, PANEL = (33, 34, 37), (47, 59, 84), (30, 31, 33)
 WHITE, BLUE = (226, 227, 224), (92, 138, 214)
 STICK = (128.9, 55.6)
 
@@ -59,20 +59,16 @@ def _icons():
         s.poly([(x - 2.0, y), (x - 0.2, y - 1.5), (x - 0.2, y + 1.5)], c)
 
     def windows(s, x, y, c):
-        for i, (a, b) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
-            x0, y0 = x + (a - 1) * 1.15 + 0.12, y + (b - 1) * 1.05 + 0.1
-            k = -0.35
-            s.poly(
-                [
-                    (x0, y0 + 0.35),
-                    (x0 + 1.0, y0 + 0.05),
-                    (x0 + 2.0, y0 + 0.35),
-                    (x0 + 2.0 + k * 0, y0 + 2.1),
-                    (x0 + 1.0, y0 + 1.8),
-                    (x0, y0 + 2.1),
-                ],
-                c,
-            )
+        """The waving flag: every level line is one S over both panes, the sides lean to the right."""
+        w, h, gap = 4.7, 3.1, 0.13
+
+        def at(u, v):
+            return x + (u - 0.5) * w - (v - 0.5) * 1.1, y + (v - 0.5) * h - 0.42 * math.sin(2 * math.pi * u)
+
+        for a0, a1 in ((0, 0.5 - gap / w), (0.5 + gap / w, 1)):
+            for b0, b1 in ((0, 0.5 - gap / h), (0.5 + gap / h, 1)):
+                t = [a0 + (a1 - a0) * i / 10 for i in range(11)]
+                s.poly([at(u, b0) for u in t] + [at(u, b1) for u in reversed(t)], c)
 
     def menu(s, x, y, c):
         s.rect(x - 1.7, y - 2.3, x + 1.7, y + 2.2, t=0.35, line=c)
@@ -116,8 +112,10 @@ def _icons():
 
     def zoom(s, x, y, c):
         s.rect(x - 2.1, y - 1.7, x + 2.1, y + 1.7, t=0.35, line=c)
-        s.oval(x, y - 0.1, 1.05, t=0.35, line=c)
-        s.line([(x + 0.7, y + 0.6), (x + 1.7, y + 1.4)], 0.4, c)
+        s.oval(x, y - 0.1, 1.2, t=0.3, line=c)
+        s.line([(x + 0.75, y + 0.75), (x + 1.7, y + 2.3)], 0.45, c)
+        s.line([(x - 0.65, y - 0.1), (x + 0.65, y - 0.1)], 0.3, c)
+        s.line([(x, y - 0.75), (x, y + 0.55)], 0.3, c)
 
     def lamp(s, x, y, c):
         s.rect(x - 0.7, y - 1.5, x + 0.7, y - 0.9, c)
@@ -228,7 +226,7 @@ def layout():
     row(3 * U, 0, [word(2.25, "Shift", 7.6, (4.4, 7.6, None, "shift", WHITE)), *(let(c) for c in "ZXCVBN"), let("M", "0"), two("<", ",", ), two(">", ".", "."),
                    two("?", "/", "+"), (2.75, (7.0, 7.6, None, "shift", WHITE), (10.4, 8.8, 2.35, "Shift", WHITE))])  # fmt: skip
     y0, y1 = 4 * U, 5 * U
-    for x0, x1, *m in ((0, 18.5, (2.6, 8.2, 2.35, "Fn", BLUE)), (18.5, 41, (2.6, 8.2, 2.35, "Ctrl", WHITE)), (41, 57, (6.4, 7.6, None, "windows", WHITE)),
+    for x0, x1, *m in ((0, 18.5, (2.6, 8.2, 2.35, "Fn", BLUE)), (18.5, 41, (2.6, 8.2, 2.35, "Ctrl", WHITE)), (41, 57, (7.7, 7.6, None, "windows", WHITE)),
                        (57, 76, (2.6, 8.2, 2.35, "Alt", WHITE)), (76, 175.5, (5.0, 8.0, None, "zoom", BLUE)), (175.5, 194.5, (3.0, 8.2, 2.35, "Alt", WHITE)),
                        (194.5, 213, (5.0, 7.2, None, "menu", WHITE)), (213, 231, (3.0, 8.2, 2.35, "Ctrl", WHITE))):  # fmt: skip
         key(x0, x1, y0, y1, "n", *m)

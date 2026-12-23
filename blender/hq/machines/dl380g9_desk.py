@@ -155,7 +155,7 @@ def keyboard(m, arts):
 
     lx = OX + 20.4 * kb.U
     parts += [
-        on("hpblack", 13.6, 0, 42.4, 0.85),
+        on("hpblack", 12.0, 0, 39.6, 0.85),
         on("lamps", 4.5, lx, 23.6, 0.85),
         on("ergo", 12.5, OX + 16.8 * kb.U, -2.52 * kb.U, 0.12),
     ]

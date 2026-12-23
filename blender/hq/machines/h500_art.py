@@ -477,7 +477,7 @@ def glow_sheet():
 
 def shroud_patch():
     """The punched roof of the power supply's shroud: seen only through the glass or slot covers, so its holes are paint."""
-    b = Board(56, 52, 10, (62, 62, 66))
+    b = Board(56, 52, 10, (27, 27, 30))
     for j in range(8):
         for i in range(-1, 9):
             b.dot((i + 0.5 * (j % 2) + 0.25) * 7.0, (j + 0.5) * 6.5, 2.35, (6, 6, 7))
@@ -502,7 +502,7 @@ def emboss_mark(b):
 
 def symbol(kind):
     def draw(b):
-        c = (188, 190, 196, 255)
+        c = (250, 251, 253, 255)  # a shade lighter than the paint, as in valk-katto-etuportit-b
         if kind == "drive":
             b.line([(1.1, 1.4), (1.1, 4.2)], c, 0.32)
             b.line([(3.9, 1.4), (3.9, 4.2)], c, 0.32)
@@ -510,9 +510,13 @@ def symbol(kind):
                 k = b.k
                 b.d.ellipse((1.0 * k, y * k, 4.0 * k, (y + 1.3) * k), outline=c, width=round(0.32 * k))
         elif kind == "mic":
-            b.poly([(1.0, 1.7), (2.2, 0.8), (3.0, 1.8), (1.9, 2.8)], c)
-            b.line([(2.2, 2.2), (4.2, 4.4)], c, 0.5)
-            b.line([(1.2, 3.4), (1.2, 4.6), (3.0, 4.6)], c, 0.3)
+            # a microphone tilted on its table stand
+            b.line([(1.0, 1.1), (2.3, 2.3)], c, 1.0)
+            for x, y in ((1.0, 1.1), (2.3, 2.3)):
+                b.dot(x, y, 0.5, c)
+            b.line([(1.3, 3.3), (4.1, 1.2)], c, 0.4)
+            b.line([(2.7, 2.4), (2.9, 4.3)], c, 0.45)
+            b.line([(1.5, 4.5), (4.2, 4.5)], c, 0.5)
         else:
             b.ring(2.5, 2.6, 1.7, 0.34, c, 170, 370)
             for x in (0.7, 3.4):

@@ -176,12 +176,8 @@ def right_side(m, arts):
     out += fringe(m, 24, -8.2, 9.8, 7.4, True)
     for i in range(4):
         out.append(geo.box("rjc", (0.4, 2.2, 0.3), (24 + (i - 1.5) * 1.02, HW - 2.1, -11.0), m["gold"], 0, 1))
-    # lock slot with its steel eye
-    k = [
-        geo.xz(geo.rrect(w, h, 0.7, 2, -82, -11), HW + y)
-        for w, h, y in ((4.4, 8.4, -0.5), (4.4, 8.4, 0.06), (3.0, 7.0, 0.06), (3.0, 7.0, -3))
-    ]
-    out.append(geo.loft("lockeye", k, m["metal"], False, False))
+    # lock slot: a bare hole, its steel plate shows only deep inside
+    out.append(geo.box("lockeye", (2.8, 0.6, 0.9), (-82, HW - 1.8, -14.5), m["grey"], 0, 1))
     for n, x, z, h in (
         ("usb", 85.2, -4.7, 3.0),
         ("phones", 53.6, -5.2, 3.6),

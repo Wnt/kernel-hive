@@ -36,10 +36,10 @@ def art(a):
 
 def lamp(a):
     """The lit symbols: the same print, with some light of its own."""
-    mat = pl.material("lamp", "#26471f", 0.6, tex=f"{a}/x200_decals.png", blend=True)
+    mat = pl.material("lamp", "#042a02", 0.95, tex=f"{a}/x200_decals.png", blend=True)
     q = mat.node_tree.nodes["Principled BSDF"]
-    q.inputs["Emission Color"].default_value = pl.srgb("#14ff0c")
-    q.inputs["Emission Strength"].default_value = 0.55
+    q.inputs["Emission Color"].default_value = pl.srgb("#06ff02")
+    q.inputs["Emission Strength"].default_value = 0.42  # more would bleach to a pale green on the screen
     return mat
 
 
@@ -176,7 +176,7 @@ def build(a, arts):
         cbm.swatch(group, arts["swatch"] | {"label": arts["swatch"]["trayc"]}, m["plate"])
     return {
         "groups": {"base": [*base], "lid": top, "keyboard": [], "battery": [], "charger": brick, "cables": cords},
-        "glass": glass, "ground": paint(m["black"]), "far": lambda: far_solids(m), "far_extra": lambda: stand(lid.opened([geo.join(lid.lamps(m, arts, -1.0, lid.BACK + 0.25), "lamps")])), "noao": (), "far_cables": True,
+        "glass": glass, "ground": paint(m["black"]), "far": lambda: far_solids(m), "far_extra": lambda: stand(lid.opened([geo.join(lid.lamps(m, arts, -1.0, lid.BACK + 0.25), "lamps")])), "noao": (), "far_cables": True, "far_size": 1536,
         "ao_size": {"base": (2048, 2048), "lid": (2048, 1024), "keyboard": (2048, 1024), "battery": (1024, 512), "charger": (512, 512), "cables": (512, 512)},
         "planar": {"keyboard": ("key",)},
         "panels": {

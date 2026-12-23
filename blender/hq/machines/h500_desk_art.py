@@ -362,10 +362,21 @@ def logitech():
     return b.done()
 
 
+def wheel_tread():
+    """The rubber of the mouse wheel rolled flat, 7 x 26 mm: shallow cross grooves, short of the edges, 13 on what is modelled."""
+    b = Board(7, 26, 16, (39, 39, 42))
+    for i in range(13):
+        y = i * 2 + 1.0
+        b.box(1.15, y - 0.36, 5.85, y + 0.36, (30, 30, 32), 0.36)
+        b.box(1.3, y - 0.2, 5.7, y + 0.16, (17, 17, 18), 0.18)
+        b.box(1.5, y + 0.36, 5.5, y + 0.56, (52, 52, 55), 0.1)
+    return b.done()
+
+
 def extra(a):
     keyboard_top().save(f"{a}/h500_keys.png")
     return {
-        "solid": {"rating": rating()},
+        "solid": {"rating": rating(), "mwheel": wheel_tread()},
         "clear": {"hpwhite": disc(13, (232, 233, 235, 255), (22, 22, 24, 255)), "hpblack": disc(45, (18, 18, 20, 255), (190, 192, 196, 255)),
                   "mvent": vent(), "mbtn": buttons(), "mword": words(), "logi": logitech()},
     }  # fmt: skip

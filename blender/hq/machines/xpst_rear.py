@@ -17,6 +17,7 @@ from machines.xpst_case import D, SHEET
 F = SHEET
 PS2 = ((4.4, 290.5), (20.0, 290.3))
 VGA = (71.6, 114.3)
+USB = (1.0, 9.8)  # 1.3 port widths apart
 SLOTS = (132.1, 111.9, 91.8, 71.5, 51.4, 30.7, 9.8)
 FAN, HUB = (83.8, 254.0), (87.4, 357.0)
 
@@ -118,7 +119,7 @@ def dee(u, z):
 
 def port_holes():
     out = [hole(dee(u, z)) for u, z in PS2]
-    out += [hole(rr(u, 270.8, 7.0, 14.6, 0.4)) for u in (0.6, 10.2)]
+    out += [hole(rr(u, 270.8, 7.0, 14.6, 0.4)) for u in USB]
     return out
 
 
@@ -197,6 +198,9 @@ def behind(m, arts):
                 3,
             )
         )
+    for o in out:
+        if o.name.startswith("fill_wire"):
+            o.vertex_groups.new(name="wires").add(range(len(o.data.vertices)), 1.0, "REPLACE")
     return out
 
 
@@ -246,7 +250,7 @@ def shield(m, arts):
         out.append(
             ports.plate("sockf", ports.circle(4.55, n), X(u), Z(z), y - 0.2, m["plate"], arts["minidin"][0], (9.2, 9.2))
         )
-    for u in (0.6, 10.2):
+    for u in USB:
         w, h = 5.7, 13.4
         o = [
             (rr(u, 270.8, w + 1.1, h + 1.1, 0.5), y - 3.6),

@@ -89,7 +89,7 @@ def wall(m, arts):
     raised(rect(-103.6, Z0 + 0.6, 103.6, TOP - 1.4, 0.5), box(12.5, 10, 200, 428, 2.5))
     raised(box(80, 21, 193.5, 38, 2))
     raised(box(79.5, 39.5, 200, 169.5, 2.5), rect(gx - h, gz - h, gx + h, gz + h))
-    raised(box(25.75, 21, 75.75, 184.9, 2), box(28.75, 24.5, 73.2, 183.25))
+    raised(box(25.0, 21, 75.75, 185.6, 1.2, 1), box(28.75, 24.5, 73.2, 183.25, 0.01, 1))
     raised(box(26, 343, 182, 434.2, 2.5), box(33.7, 349, 175.5, 428, 1.5))
     # exhaust grille, two layers for its thickness
     out.extend(quarters(m, arts, "rearq2", h, (gx, B - 1.2, gz), (-1, 0, 0), (0, 0, 1)))

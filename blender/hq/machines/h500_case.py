@@ -32,6 +32,7 @@ def materials(a):
     m[
         "white"
     ].use_backface_culling = True  # sheet with both sides modelled: its hidden backs lie edge-on behind the fronts
+    m["gloss"].use_backface_culling = True  # border of the glass: its back lies along the edge of the white front
     p = m["glass"].node_tree.nodes["Principled BSDF"]
     p.inputs["Alpha"].default_value = 0.16
     m["glass"].blend_method = "BLEND"
@@ -218,8 +219,6 @@ def skin(m, arts):
     out += quarters(m, arts, "topq2", h, (*VENT, TOP - 1.1), (0, 1, 0), (-1, 0, 0))
     out += quarters(m, arts, "topq", h, (*VENT, TOP - 0.02), (0, 1, 0), (-1, 0, 0))
     out.append(picture(m, arts, "frontmark", 47, 12.9, (0, F - 0.06, 76), (1, 0, 0), (0, 0, 1), "decal"))
-    # white rail under the left edge of the roof that the glass door's studs clip into
-    out.append(geo.box("rail", (1.2, B - F - 24, 19), (-W + 5.6, 10, TOP - T - 19), m["white"], 0))
     out.append(geo.box("rail2", (1.2, B - F - 44, 14), (W - 8.6, 10, TOP - T - 17), m["black"], 0))
     return out + ports(m, arts)
 
@@ -301,6 +300,7 @@ def right_door(m, arts):
     k = rect(y0 + 2, z0 + 2, y1 - 2, z1 - 2, 2.0, 3)
     loops = [
         geo.yz(o, W - 11),
+        geo.yz(o, W - 2.2),  # the closed version drops what lies deeper in the gap round the door
         geo.yz(o, W - 0.7),
         geo.yz(s, W),
         geo.yz(hole, W),
@@ -316,18 +316,24 @@ def right_door(m, arts):
                     m, arts, name, vb - va, ph, (x, (va + vb) / 2, za + (k + 0.5) * ph), (0, 1, 0), (0, 0, 1), "decal"
                 )
             )
-    # black filter frame with its mesh behind the holes
-    f = frame(
-        "mesh",
-        rect(va - 4, za - 5, vb + 4, TOP - 9, 2, 2),
-        rect(va + 2, za, vb - 2, TOP - 16, 2, 2),
-        "x",
-        W - 10,
-        W - 9.2,
-        m["black"],
-        0.2,
-    )
-    out.append(f)
+    # black filter frame with its mesh behind the holes: a short round-cornered window, then six long ones, bars between them
+    z = TOP - 16
+    for i in range(7):
+        h = 30.0 if i == 0 else (TOP - 16 - 30 - za) / 6 - 6
+        top, low = (TOP - 9 if i == 0 else z + 3), (za - 5 if i == 6 else z - h - 3)
+        out.append(
+            frame(
+                "mesh",
+                rect(va - 4, low, vb + 4, top, 0.5, 2),
+                rect(va + 2, z - h, vb - 2, z, 3.5, 2),
+                "x",
+                W - 9.2,
+                W - 10,
+                m["black"],
+                0.2,
+            )
+        )
+        z -= h + 6
     out.append(
         tint(
             flat("mesh2", rect(va - 2, za - 3, vb + 2, TOP - 12, 1, 1), "x", W - 9.5, m["black"], (1, 0, 0)),

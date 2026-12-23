@@ -79,7 +79,7 @@ def build(a, arts):
         "ground": paint(m["black"]),
         "far": far,
         "noao": ("cables",),
-        "ao_size": {"system": (2048, 2048), "keyboard": (2048, 1024), "mouse": (512, 512)},
+        "ao_size": {"system": (2048, 2048), "keyboard": (2048, 1024), "mouse": (1024, 1024)},
         "far_size": 2048,
     }
 

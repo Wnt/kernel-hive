@@ -6,6 +6,11 @@ import geo
 import ports
 from machines.dl380g9_kit import F, X, block, disc, ink, paint, pic, pill, rect, sheet, turned
 
+try:
+    import bmesh
+except ImportError:  # the repo's Python gate parses this without Blender
+    bmesh = None
+
 D1, D2 = -76.6, 59.0  # the two dividers
 DRIVE1, PITCH = 69.8, 16.42
 FACE = F + 0.8  # black faces lie a little behind the lips
@@ -34,6 +39,12 @@ def front(m, arts, by):
     for a, b, z in ((-215.3, -78, 44), (-75, 58, 84)):
         by["media"].append(block("mback", a, b, F + 11, F + 12, 3.2, z, m["dark"]))
     by["media"].append(block("mback", -215.3, -78, F + 11, F + 12, 44, 65, m["dark"]))
+    # steep looks: the media bay's outer wall, and the slits between the ears and the front mouldings
+    side = [(-215.2, FACE + 1.6, 3), (-215.2, F + 12, 3), (-215.2, F + 12, 84), (-215.2, FACE + 1.6, 84)]
+    by["media"].append(geo.face("mside", side, (1, 0, 0), m["dark"]))
+    for s in (-1, 1):
+        slit = [(s * u, F + 0.95, z) for u, z in ((215.0, 2.7), (219.0, 2.7), (219.0, 84.4), (215.0, 84.4))]
+        fill.append(geo.face("slit", slit, (0, -1, 0), m["dark"]))
     drives(m, arts, by)
     control(m, arts, by)
     for s in (-1, 1):
@@ -284,14 +295,8 @@ def ear(m, arts, s):
         return o
 
     p.append(solid("eartop", 221.9, 241.3, y0, F + 3.0, 38.2, 87.3, 1.6))
-    # inner column: a plate facing the middle of the machine with its windows, and a rounded front
-    col = geo.loft("earcol", [geo.xy([(s * u, v) for u, v in ((216.0, F + 0.4), (216.0, y0 + 7.4), (216.5, y0 + 6.0), (217.8, y0 + 5.4), (221.0, y0 + 5.2), (222.4, y0 + 4.2), (222.4, F + 0.4))], z)
-                              for z in (0.6, 86.4)], e)  # fmt: skip
     wins = ((21.0, 39.0), (47.6, 66.0)) if s < 0 else ((13.0, 60.0),)
-    for a, b in wins:
-        geo.cut(col, [block("w", s * 215, s * 219.4, y0 + 9.6, F - 6.0, a, b, None)])
-    geo.bevel(col, 0.5, 1, 40)
-    p.append(col)
+    p += column(e, s, y0, wins)
     for a, b in wins:
         n = round((b - a) / 4.6)
         for i in range(1, n):
@@ -318,6 +323,36 @@ def ear(m, arts, s):
         p.append(ear_badge(m, arts, y0 + 1.6))
     else:
         p.append(pic(m, arts, "xeon", -239.6, -229.6, 17.6, 31.6, y0 + 1.45))
+    return p
+
+
+def column(e, s, y0, wins):
+    """Inner column of an ear: a rounded front and, towards the middle of the machine, one flat plate with true
+    windows. Cutting two windows out of a solid left a sloping sliver across both, so nothing is cut here."""
+    line = ((216.0, F + 0.4), (216.0, y0 + 7.4), (216.5, y0 + 6.0), (217.8, y0 + 5.4), (221.0, y0 + 5.2), (222.4, y0 + 4.2),
+            (222.4, F + 0.4))  # fmt: skip
+    rows = [[(min(max(u, 216 + i), 222.4 - i), max(v, y0 + 5.2 + i)) if i else (u, v) for u, v in line]
+            for i in (0.5, 0, 0, 0.5)]  # fmt: skip
+    col = geo.loft(
+        "earcol", [geo.xy([(s * u, v) for u, v in r], z) for r, z in zip(rows, (0.6, 1.1, 85.9, 86.4), strict=True)], e
+    )
+    bm = bmesh.new()  # the plate takes the place of the loft's inner side
+    bm.from_mesh(col.data)
+    bmesh.ops.delete(
+        bm, geom=[f for f in bm.faces if all(abs(v.co.x - s * 216) < 1e-4 for v in f.verts)], context="FACES"
+    )
+    bm.to_mesh(col.data)
+    bm.free()
+    a, b = s * 216.0, s * 219.4
+    y1, y2, c = y0 + 9.6, F - 6.0, 0.35  # c: chamfer round a window
+    holes = [rect(y1 - c, y2 + c, z0 - c, z1 + c) for z0, z1 in wins]
+    p = [col, sheet("earplate", rect(y0 + 7.4, F + 0.4, 1.1, 85.9), holes, a, b, e, "x", rim=False, walls=False)]
+    for z0, z1 in wins:
+        lps = [geo.yz(rect(y1 - q, y2 + q, z0 - q, z1 + q), x) for q, x in ((c, a), (0, a + s * c), (0, b))]
+        w = geo.loft("earwin", lps, e, False, True)
+        if w.data.polygons[-1].normal.x * s > 0:  # its floor looks to the middle of the machine
+            w.data.flip_normals()
+        p.append(w)
     return p
 
 

@@ -40,6 +40,25 @@ def floor(v):
     return FLOOR, 0.0
 
 
+def nose(u, w, s0, s1, depth, up=0.0, down=0.0):
+    """A cutter `depth` deep into the front slope, s0 to s1 mm down from the seam under the palm rest.
+
+    `up` and `down` widen it inside, so that no wall of a slot catches the light."""
+    line, s, inner, outer = [(-102.2, -4.65), (-101.4, -6.6), (-98.0, -9.4), (-91.0, -13.6)], 0.0, [], []
+    for (y0, z0), (y1, z1) in zip(line, line[1:], strict=False):
+        n = math.hypot(y1 - y0, z1 - z0)
+        dy, dz = (y1 - y0) / n, (z1 - z0) / n
+        a, b = max(s0, s), min(s1, s + n)
+        if a < b:
+            for q in (a, b) if b == s1 else (a,):
+                y, z = y0 + dy * (q - s), z0 + dz * (q - s)
+                t = -up if q == s0 else down if q == s1 else 0.0
+                inner.append((y - dz * depth + dy * t, z + dy * depth + dz * t))
+                outer.append((y + dz * 0.6, z - dy * 0.6))
+        s += n
+    return geo.prism("c", inner + outer[::-1], "x", HW - u - w / 2, HW - u + w / 2, None)
+
+
 def body(name, mat, ends=5):
     """The block both halves are sawn from: the side view drawn along X, rounded off at the two sides."""
     r = 4.0
@@ -200,20 +219,11 @@ def openings(case, palm, hump, m):
     ]
     geo.cut(case, wells, void)
     geo.cut(case, [uvcut(187.5, 74.5, 51.4, 11.4, FLOOR, 1.7, 0.8)], m["dark"])
-    # intake dashes low on the front slope
-    dash = [
-        geo.move(
-            geo.box("c", (5.4, 3.0, 1.3), (HW - u, -101.2, -8.7), None, 0), rot=(-40, 0, 0), about=(0, -100.4, -8.0)
-        )
-        for u in [133 + 7.6 * i + 2.7 for i in range(7)] + [229 + 7.2 * i + 2.7 for i in range(8)]
-    ]
-    dash += [
-        geo.move(
-            geo.box("c", (9.0, 3.0, 2.6), (HW - u, -101.2, -9.6), None, 0), rot=(-40, 0, 0), about=(0, -100.4, -8.0)
-        )
-        for u in (106, 198)
-    ]
-    geo.cut(case, dash, void)
+    # low on the front slope: two rows of seven closed air slots, and two shallow recesses with a slit across
+    pocket = [nose(133 + 7.6 * i + 2.8, 5.8, 4.0, 5.1, 2.4, 1.2, 1.2) for i in range(7)]
+    pocket += [nose(229 + 7.6 * i + 2.8, 5.8, 4.0, 5.1, 2.4, 1.2, 1.2) for i in range(7)]
+    geo.cut(case, [nose(u, 10.2, 1.7, 7.2, 0.7) for u in (105.5, 203.4)], m["black"])
+    geo.cut(case, pocket + [nose(u, 9.6, 2.2, 2.75, 2.2, 0.0, 1.2) for u in (105.5, 203.4)], void)
     # palm rest: two latch holes, finger-print window
     geo.cut(
         palm, [cutter(xc - 4.6, xc + 4.6, -101.0, -97.0, -2.6, 2) for xc in (XY(68.5, 0)[0], XY(218.5, 0)[0])], void
@@ -421,7 +431,7 @@ def deck(m, arts):
     out = []
     ring = [
         geo.xy(geo.rrect(w, h, 0.5, 2, X, Y), z)
-        for w, h, z in ((14.1, 5.7, -1.0), (14.1, 5.7, -0.4), (13.9, 5.5, -0.32), (12.9, 4.5, -0.34), (12.7, 4.3, -0.7))
+        for w, h, z in ((14.1, 5.7, -1.0), (14.1, 5.7, -0.4), (13.9, 5.5, -0.32), (12.6, 3.6, -0.34), (12.4, 3.4, -0.7))
     ]
     out.append(geo.loft("finger", ring, m["spring"], False, False))
     out.append(geo.box("finger", (13.0, 4.6, 0.4), (X, Y, -1.1), m["dark"], 0, 1))

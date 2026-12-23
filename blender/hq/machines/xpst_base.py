@@ -89,11 +89,12 @@ def foot(m, arts):
             out.append(rib((XC + s * (half(y) - 2.5), y), (x, y), m["inner"]))
     for x in (-40, -19, 2, 23, 44):  # the ladder between the windows
         out.append(rib((x, 230), (x, 262), m["inner"], 2.0))
-    for y in (397, 300, 57):  # slots for the hooks of the case
+    for y in (397, 281, 169, 60):  # slots for the hooks of the case; the far row is mirrored, no photo shows it
         for x in (-67, 74):
-            out.append(geo.box("slot", (4, 13, 0.3), (x, y, ZC - 0.25), m["void"], 0))
+            q = [(x - 2, y - 6.5), (x + 2, y - 6.5), (x + 2, y + 6.5), (x - 2, y + 6.5)]
+            out.append(geo.face("slot", geo.xy(q, ZC - 0.12), (0, 0, -1), m["void"]))
     for y, t in PADS:
-        out.append(pad(tx(t), y, mat))
+        out.append(pad(tx(t), y, m["inner"]))  # `beige` would bake the desk's shade into the upright shaft
     out.append(geo.cylinder("hole", 1.9, ZC - 0.2, ZC + 0.1, "z", m["void"], (tx(0.52), 63), 10))
     return out
 

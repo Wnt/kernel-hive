@@ -3,10 +3,12 @@ one red memory module, GeForce GTX 980 with its shroud, laid out as in the strai
 
 `d` is mm from the rear plane, z mm from the desk; the board lies on x = 80 and its parts rise towards the glass."""
 
+import math
+
 import geo
 import pipeline as pl
 from machines import c4000d_board as bd
-from machines.c4000d_case import B, SHROUD, sw
+from machines.c4000d_case import B, sw
 
 X = 80.0
 LEFT = (-1, 0, 0)
@@ -124,11 +126,10 @@ def cooler(m, arts):
     out.append(body)
     out.append(sw(geo.prism("topfin", pts, "x", x0, x0 + 0.8, m["in"]), m, arts, "white", "in"))
     for p in PIPES:
-        out.append(
-            sw(geo.cylinder("pipe", 3.0, x0 + 1, x0 - 2.4, "x", m["in"], q(p), 12, 0.8), m, arts, "copper", "in")
-        )
+        pts = [(q(p)[0] + 3 * math.cos(t * math.pi / 6), q(p)[1] + 3 * math.sin(t * math.pi / 6)) for t in range(12)]
+        out.append(sw(geo.prism("pipe", pts, "x", x0 + 0.5, x0 - 2.4, m["in"], 0.8, 1), m, arts, "copper", "in"))
         a, z = q(p)
-        out.append(sw(geo.cylinder("pipe", 3.0, x1, 62, "x", m["in"], (a, z), 8), m, arts, "copper", "in"))
+        out.append(sw(geo.cylinder("pipe", 3.0, x1, 62, "x", m["in"], (a, z), 6), m, arts, "copper", "in"))
     for a, b, c in (((512, 92), (553, 156), (606, 100)), ((498, 596), (545, 514), (612, 552))):  # wire clips of the fan
         for u, v in ((a, b), (b, c)):
             (y0, z0), (y1, z1) = q(u), q(v)
@@ -143,7 +144,7 @@ def cooler(m, arts):
                 )
             )
     y, z = q((398, 340))
-    out.append(geo.decal("tranq", 55, 16.5, (x0 - 0.05, y, z), (0, 0, -1), (0, -1, 0), m["decal"], arts["tranq"][0]))
+    out.append(geo.decal("tranq", 57.2, 23.9, (x0 - 0.05, y, z), (0, 0, -1), (0, -1, 0), m["decal"], arts["tranq"][0]))
     out.append(sw(geo.box("cold", (18, 40, 40), (70, B - 139, 317), m["in"], 1, 1), m, arts, "steel", "in"))
     # its 120 mm fan with the anti-vibration posts
     x, zc = -5.0, 337.0
@@ -193,69 +194,68 @@ def card(m, arts):
     )
     out.append(sw(geo.cylinder("mouth", 33, 212.9, 214.4, "z", k, ((x0 + x1) / 2, y0 + 58), 28), m, arts, "deep", "in"))
     out.append(sw(geo.cylinder("hub", 16, 212.4, 214.4, "z", k, ((x0 + x1) / 2, y0 + 58), 20), m, arts, "black", "in"))
-    # raised silver frames round the name
-    for a, b in ((62, 130), (1252, 1480)):
-        d0, d1 = 23.5 + (a - 62) / 5.4, 23.5 + (b - 62) / 5.4
-        out.append(
-            sw(
-                geo.box("lug", (1.2, d1 - d0, 3), (x0 - 0.1, B - (d0 + d1) / 2, 215.4), k, 0.2, 1),
-                m,
-                arts,
-                "silver",
-                "in",
-            )
-        )
+    # moulded lip at the shroud's lower rear corner, and the small one under its front corner
+    for d0, d1, z0, h in ((23.5, 36.1, 215.4, 3.0), (285.8, 290.2, 213.4, 6.0)):
+        lip = geo.box("lug", (1.2, d1 - d0, h), (x0 - 0.1, B - (d0 + d1) / 2, z0), k, 0.5, 1)
+        out.append(sw(lip, m, arts, "mid", "in"))
+    return out
+
+
+def gpu_leads(m, arts):
+    """Two plugs in the side of the card. The front one's leads sweep rearward outside the other's; all eight then hang as a ribbon."""
+    out = []
+    for d in (255.0, 270.5):
+        out.append(sw(geo.box("plug", (11, 13, 10), (-41.5, B - d, 234), m["in"], 0.6, 1), m, arts, "wire", "in"))
+        out.append(sw(geo.box("plug", (6, 5, 1.6), (-41, B - d, 244), m["in"], 0.3, 1), m, arts, "wire", "in"))
+    # middle of the ribbon (x, d, z) and the direction of its width
+    path = (((-51, 253, 222), (0, 1, 0)), ((-47.5, 264, 206), (0, 0.86, 0.51)), ((-40, 272, 187), (0, 0.92, 0.38)), ((-18, 284, 161), (0.1, 0.86, 0.5)),
+            ((12, 302, 143.5), (0.5, 0.55, 0.66)), ((33, 328, 134.5), (0.83, 0.1, 0.55)), ((36, 350, 130.6), (1, 0, 0.12)), ((36, 358, 121), (1, 0, 0)),
+            ((36, 361, 98), (1, 0, 0)), ((36, 361, 62), (1, 0, 0)))  # fmt: skip
+    for i in range(8):
+        e = (i - 3.5) * 2.6
+        tail = []
+        for n, (c, w) in enumerate(path):
+            a, b = path[max(n - 1, 0)][0], path[min(n + 1, len(path) - 1)][0]
+            run = geo.Vector(b) - geo.Vector(a)
+            w = geo.Vector(w) - run * (geo.Vector(w).dot(run) / run.dot(run))  # square to the way it runs
+            tail.append(tuple(geo.Vector(c) + w.normalized() * e))
+        if i > 3:
+            d = 250.9 + 2.75 * (i - 4)
+            head = [(-46, d, 239), (-51, d + 0.5, 237.5), (-53.2, d + 1.2, 231)]
+        else:
+            j = 3 - i
+            d, x = 266.4 + 2.75 * j, -58 - 2.7 * j
+            z = 241.5 - 2.6 * j
+            head = [(-46, d, 239), (-52 - 1.5 * j, d - 0.4 + 0.3 * j, 239.6 - 0.8 * j), (x, d - 7 - 2 * j, z), (x, 256 - 1.5 * j, z - 0.8),
+                    (x + 1.5, 249.5 - 2.4 * j, z - 3.5), (-54.5 - 0.6 * j, 250.6 - 2.6 * j, 229)]  # fmt: skip
+        out.append(geo.tube("gpu", [(x, B - d, z) for x, d, z in (*head, *tail)], 1.2, m["black"], 5, 2))
     return out
 
 
 def wires(m, arts):
-    c, out = m["black"], []
-    d = 262.0
+    c, out = m["black"], gpu_leads(m, arts)
+    # the board's main lead: ten colours that run into a black sleeve, which goes in under the cable cover
     for i, col in enumerate(("orange", "yellow", "red", "violet", "orange", "yellow", "blue", "wire", "orange", "red")):
-        z = 372 - i * 4.6
-        out.append(
-            sw(
-                geo.tube(
-                    "lead",
-                    [
-                        (68, B - d, z),
-                        (58, B - d - 3, z + 1),
-                        (52, B - d - 12, z - 3),
-                        (60, B - d - 20, 344 + (z - 350) * 0.35),
-                        (80, B - d - 26, 338 + (z - 350) * 0.3),
-                    ],
-                    1.3,
-                    m["in"],
-                    5,
-                    3,
-                ),
-                m,
-                arts,
-                col,
-                "in",
-            )
-        )
-    for i in range(6):
-        e = i * 2.7
-        out.append(
-            geo.tube(
-                "gpu",
-                [
-                    (-20 + e, B - 262 + e, 250),
-                    (-22 + e, B - 264 + e, 262),
-                    (-26 + e, B - 277 + e, 262),
-                    (-28 + e / 2, B - 294 + e, 238),
-                    (-22 + e / 2, B - 300 + e, 190),
-                    (4 + e / 2, B - 318 + e, 150),
-                    (24 + e, B - 340 + e, SHROUD - 3),
-                ],
-                1.35,
-                c,
-                5,
-                4,
-            )
-        )
-    out.append(sw(geo.box("plug", (18, 17, 9), (-13, B - 262, 248), m["in"], 0.6, 1), m, arts, "wire", "in"))
+        z, b = 344 - i * 5.1, 5.8 - 2.9 * (i // 2)
+        if i % 2:  # the socket's rear column: these pass over the others
+            pts = [
+                (68, 258.5, z),
+                (57, 260, z),
+                (52.5, 265, 0.5 * z + 0.5 * (303 + b)),
+                (54.8, 272, 303 + b),
+                (58.8, 280, 300 + b),
+            ]
+        else:
+            pts = [
+                (68, 265.5, z),
+                (62, 266.2, z),
+                (58.2, 268.5, 0.5 * z + 0.5 * (303 + b)),
+                (58.8, 273, 303 + b),
+                (62.6, 281, 300 + b),
+            ]
+        out.append(sw(geo.tube("lead", [(x, B - d, z) for x, d, z in pts], 1.1, m["in"], 5, 2), m, arts, col, "in"))
+    pts = [(60.2, 276.5, 301), (65, 289, 293), (71, 303, 282), (84, 315, 270), (97, 320, 264)]
+    out.append(geo.tube("sleeve", [(x, B - d, z) for x, d, z in pts], 7.6, c, 11, 3))
     out.append(
         geo.tube(
             "fanlead",
@@ -266,10 +266,13 @@ def wires(m, arts):
             4,
         )
     )
-    out.append(geo.tube("frontlead", [(64, B - 270, 392), (58, B - 278, 386), (78, B - 284, 360)], 1.6, c, 6, 4))
-    out.append(
-        geo.tube("cpulead", [(66, B - 44, 432), (60, B - 48, 446), (72, B - 70, 449), (86, B - 100, 446)], 2.6, c, 6, 4)
-    )
+    pts = [(64, 270, 392), (60, 279, 380), (63, 290, 345), (72, 303, 318), (96, 316, 306)]
+    out.append(geo.tube("frontlead", [(x, B - d, z) for x, d, z in pts], 1.6, c, 6, 4))
+    pts = [(66, 44, 432), (60, 48, 446), (62, 76, 450), (74, 99, 447), (88, 112, 441.5), (96, 116, 440)]
+    out.append(geo.tube("cpulead", [(x, B - d, z) for x, d, z in pts], 2.6, c, 6, 4))
+    # what is under the shroud's holes: the supply's top, in the dark
+    under = [(x, B - d, 119) for x, d in ((-90, 36), (50, 36), (50, 290), (-90, 290))]
+    out.append(geo.face("dark", under, (0, 0, 1), m["bore"]))
     return out
 
 
@@ -280,4 +283,4 @@ def fitted(m, arts):
     return out
 
 
-BAY = ((-107.0, B - 278, 128.0), (85.0, B - 30, 458.0))
+BAY = ((-107.0, B - 278, 128.0), (81.0, B - 30, 458.0))

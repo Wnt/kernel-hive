@@ -292,7 +292,7 @@ def lower(m, arts, p, q):
         q.append(sheet("rjshell", rect(a, b, 3.8, 15.8, 0.3), hs, y + 0.8, y - 8.5, m["steel"]))
         q += extra
     q.append(say(m, arts, "ilo", 2.5, 35.4, 17.5, y))
-    q.append(say(m, arts, "net1", 8.2, 37.1, 8.6, y))
+    q.append(say(m, arts, "net1r", 8.2, 37.1, 8.6, y))
     q.append(say(m, arts, "net4l", 2.5, -31.0, 2.9, y) if "net4l" in arts else say(m, arts, "net4", 6, -25, 9, y))
     # VGA on its blue label
     label = [(-34.4, 1.4), (-69, 1.4), (-69, 19.2), (-25.4, 19.2), (-25.4, 5.8), (-34.4, 5.8)]
@@ -420,12 +420,12 @@ def supply(m, arts, p):
     h = geo.prism("handle", bow, "z", 19.2, 23.6, k)
     geo.bevel(h, 0.6, 1, 40)
     p.append(h)
-    p.append(strap(m, arts, -173.4, y + 12.6, 20.4))
+    p.append(strap(m, -173.4, y + 12.6, 20.4))
     for x in (-145.6, -188.3):
         p.append(block("hfoot", x - 1.2, x + 1.2, y - 0.2, y + 5, 15.6, 27.2, k, 0.6))
 
 
-def strap(m, arts, x, y, z, w=15.0):
+def strap(m, x, y, z, w=15.0):
     """Hook-and-loop strap rolled up round the handle, as the unit wears it."""
     import math
 
@@ -443,9 +443,9 @@ def strap(m, arts, x, y, z, w=15.0):
         (x + w / 2, 9.6, 12.2),
         (x + w / 2, 8.6, 11.0),
     ]
-    o = geo.loft("strap", [geo.yz(lap(ry, rz), u) for u, ry, rz in at], m["black"], closed=True)
+    o = geo.loft("strap", [geo.yz(lap(ry, rz), u) for u, ry, rz in at], m["strap"], closed=True)
     geo.shade(o, math.radians(40))
-    return paint(o, m, arts, "strap")
+    return o
 
 
 def fan_unit(m, arts, p, cx, cz, y):

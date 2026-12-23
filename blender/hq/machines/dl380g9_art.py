@@ -225,7 +225,7 @@ def signs(put):
         def fn(im, d, q):
             write(im, str(n), 1.3 * q, 1.5 * q, 2.7 * q, DARK)
             if up:
-                d.polygon([(2.7 * q, 1.6 * q), (4.0 * q, 0.75 * q), (3.9 * q, 2.1 * q), (3.35 * q, 1.75 * q)], fill=c)
+                d.polygon([(2.75 * q, 1.05 * q), (4.0 * q, 0.75 * q), (3.55 * q, 2.0 * q), (3.3 * q, 1.3 * q)], fill=c)
             else:
                 tri(d, 3.4 * q, 1.5 * q, 1.2 * q, "r", c)
 

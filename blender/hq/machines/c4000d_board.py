@@ -1,7 +1,10 @@
 """Artwork of what shows through the 4000D's glass: ASUS Maximus VI Formula, GeForce GTX 980 shroud, cooler marks.
 Drawn in the pixel frame of the square-on photo of the built machine, whose board measures 585 x 731 px = 244 x 305 mm."""
 
+import math
+
 import art
+from PIL import ImageFilter
 
 PX = 585 / 244.0  # photo pixels a mm on the board
 X0, Y0 = 507.0, 153.0  # its rear upper corner in the photo
@@ -383,15 +386,71 @@ def fins():
     return im
 
 
+# The cooler's stamped name, traced from the photo at 12 pixels a photo pixel, turned so that it reads. Letters are given
+# upright (their base line is 700) and leaned over by SLANT.
+SLANT, NAME = 0.41, (100, 110, 1870, 850)
+BARS = [  # x0, y0, x1, y1 of upright strokes
+    (50, 460, 252, 522), (131, 500, 181, 704), (247, 525, 297, 700), (488, 560, 537, 700), (580, 525, 627, 700), (692, 560, 740, 700),
+    (884, 525, 932, 748), (965, 525, 1012, 655), (1090, 525, 1137, 697), (1190, 525, 1236, 697), (1190, 458, 1236, 497), (1285, 458, 1331, 695), (1380, 458, 1430, 692),
+]  # fmt: skip
+BENDS = [  # centre line and width
+    ([(272, 600), (290, 560), (325, 545), (368, 550)], 46), ([(405, 575), (425, 548), (470, 545), (500, 560), (512, 590)], 44),
+    ([(500, 612), (440, 616), (412, 640), (414, 664), (440, 678), (480, 672), (505, 645)], 42), ([(604, 590), (630, 555), (670, 545), (705, 555), (716, 590)], 46),
+    ([(905, 560), (860, 545), (815, 560), (790, 610), (795, 655), (825, 678), (870, 670), (900, 640)], 46), ([(988, 640), (1000, 668), (1035, 675), (1080, 660), (1110, 630)], 46),
+]  # fmt: skip
+THREE = [(1380, 140), (1835, 140), (1725, 375), (1772, 415), (1812, 470), (1838, 535), (1846, 600), (1835, 665), (1808, 725), (1765, 775), (1705, 812), (1640, 832), (1570, 834), (1465, 800),
+         (1455, 705), (1500, 730), (1550, 744), (1600, 748), (1650, 738), (1695, 710), (1728, 665), (1745, 610), (1744, 555), (1725, 505), (1692, 470), (1645, 448), (1570, 440), (1665, 245), (1385, 240)]  # fmt: skip
+REV = [[(1172, 272), (1130, 420)], [(1172, 285), (1255, 285), (1262, 320), (1235, 345), (1160, 350)], [(1215, 345), (1245, 420)], [(1335, 272), (1292, 420)],
+       [(1335, 285), (1425, 285)], [(1315, 346), (1395, 346)], [(1295, 407), (1390, 407)], [(1455, 270), (1492, 412), (1575, 270)]]  # fmt: skip
+
+
+def stamped():
+    """The name as the photo shows it: nothing but the shadowed and the lit edges of a shape in bare metal."""
+    import numpy as np
+
+    from machines.c4000d_art import curve
+
+    k, ss = 13 * 0.0323, 3  # 13 pixels a mm
+    x0, y0, x1, y1 = NAME
+    q = k * ss
+    size = (round((x1 - x0) * q), round((y1 - y0) * q))
+
+    def draw(shapes):
+        im = art.Image.new("L", size, 0)
+        d = art.ImageDraw.Draw(im)
+        for pts, w in shapes:
+            p = [((x - x0) * q, (y - y0) * q) for x, y in pts]
+            if not w:
+                d.polygon(p, fill=255)
+                continue
+            d.line(p, fill=255, width=round(w * q), joint="curve")
+        return im
+
+    def lean(pts):
+        return [(x + SLANT * (700 - y), y) for x, y in pts]
+
+    letters = [(lean([(a, b), (c, b), (c, e), (a, e)]), 0) for a, b, c, e in BARS] + [(lean(p), w) for p, w in BENDS]
+    ring = [(1592 + 56 * math.cos(t / 5) + 0.3 * 78 * math.sin(t / 5), 603 - 78 * math.sin(t / 5)) for t in range(32)]
+    dark, lit = np.zeros(size[::-1]), np.zeros(size[::-1])
+    for shapes in (letters, [(curve(THREE), 0)], [(ring, 0)], [(p, 30) for p in REV]):
+        hole = shapes[0][0] is ring
+        a = np.asarray(draw(shapes).filter(ImageFilter.GaussianBlur(1.7 * ss)), float) / 255
+        gy, gx = np.gradient(-a if hole else a)
+        g = np.hypot(gx, gy) + 1e-9
+        nx, ny = -gx / g, -gy / g  # outward from the letter
+        edge = np.clip(g / (g.max() * 0.75), 0, 1)
+        shade = 0.10 + 0.9 * np.abs(nx) * (0.62 + 0.38 * (-0.5 * nx - 0.85 * ny))
+        dark = np.maximum(dark, edge * shade)
+        lit = np.maximum(lit, np.roll(edge, (ss * 3, ss * 3), (0, 1)) * 0.35)
+    alpha = np.clip(dark * 0.95 + lit * (1 - dark), 0, 1)
+    tone = np.where(dark * 0.95 > lit * 0.6, 34, 236)
+    pic = np.dstack([tone, tone, tone + 2, alpha * 255]).astype("uint8")
+    return art.Image.fromarray(pic, "RGBA").resize((size[0] // ss, size[1] // ss), art.Image.LANCZOS)
+
+
 def decals(put, sail):
-    """Prints for the see-through sheet: the embossed name on the cooler's top fin."""
-    im = art.Image.new("RGBA", (700, 210), (120, 123, 126, 0))
-    for o, c in ((5, (246, 247, 248)), (0, (128, 131, 135))):
-        t = art.text("Tranquillo", "Lato:black:italic", 128, c, 2).resize((640, 128), art.Image.LANCZOS)
-        im.alpha_composite(t, (10 + o, 14 + o))
-        t = art.text("REV 3", "Lato:black:italic", 62, c, 2)
-        im.alpha_composite(t, (330 + o, 136 + o))
-    put("tranq", im)
+    """Prints for the see-through sheet: the stamped name on the cooler's top fin."""
+    put("tranq", stamped())
 
 
 def sheet(a, out):

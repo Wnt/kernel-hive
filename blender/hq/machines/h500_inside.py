@@ -9,9 +9,10 @@ import math
 
 import geo
 from machines import h500_art as art_
+from machines import h500_tray as tray
 import pipeline as pl
 import ultra_ports as up
-from machines.h500_case import B, F, SHROUD, TOP, VENT, W, flat, lathe, picture, rect, ring, tint
+from machines.h500_case import B, F, SHROUD, TOP, VENT, W, flat, frame, lathe, picture, rect, ring, tint
 from machines.h500_rear import GRILLE, R, slot_v
 
 
@@ -62,20 +63,15 @@ def disc(m, arts, name, r, axis, at, centre, mat, want, right, up_, half):
 
 
 def chassis(m, arts):
-    k, w = m["black"], m["white"]
-    out = [geo.box("tray", (1.4, 268, TOP - 8 - 34), (79.5 + 0.7, B - 4 - 134, 34), k, 0)]
-    geo.cut(
-        out[0], [geo.prism("c", rect(208 - 205, 268, 208 - 62, 392, 5, 3), "x", 60, 100, k)]
-    )  # opening behind the processor
-    out.append(geo.box("tray2", (1.4, 100, TOP - 8 - 34), (79.5 + 0.7, F + 82, 34), k, 0))
+    k = m["black"]
+    out = [*tray.tray(m, arts), *tray.bar(m, arts), *tray.sleds(m, arts)]
     out.append(geo.box("floor", (2 * W - 4, B - F - 4, 1.4), (0, 0, 26), k, 0))
-    # shroud roof: solid rim, punched field
+    # shroud roof: solid rim, punched field; black and not the frame's grey, as the photos of the open case show it
     y0, y1 = B - 6 - 5 * 52, B - 6
     x0, x1 = -W + 6, -W + 6 + 3 * 56
-    out.append(
-        geo.box("sh1", (x1 - x0 + 14, y0 - F - 4, 1.2), ((x0 + x1) / 2 + 4, (y0 + F + 4) / 2, SHROUD - 1.4), k, 0)
-    )
-    out.append(geo.box("sh2", (79 - x1, y1 - y0, 1.2), ((79 + x1) / 2, (y0 + y1) / 2, SHROUD - 1.4), k, 0))
+    sh1 = geo.box("sh1", (x1 - x0 + 14, y0 - F - 4, 1.2), ((x0 + x1) / 2 + 4, (y0 + F + 4) / 2, SHROUD - 1.4), k, 0)
+    sh2 = geo.box("sh2", (79 - x1, y1 - y0, 1.2), ((79 + x1) / 2, (y0 + y1) / 2, SHROUD - 1.4), k, 0)
+    out += [tint(sh1, m, arts, "black"), tint(sh2, m, arts, "black")]
     for i in range(3):
         for j in range(5):
             out.append(
@@ -84,28 +80,6 @@ def chassis(m, arts):
                 )
             )
     out.append(tint(flat("shd", rect(x0, y0, x1, y1, 0.01, 0), "z", SHROUD - 3, k, (0, 0, 1)), m, arts, "void"))
-    # cable bar: upper part with its long slot, a step, then the wider foot that runs over the shroud to the glass
-    ya, yb = 208 - 321, 208 - 270
-    yc = (ya + yb) / 2
-    hi = 52.0
-    lo = 41.0
-    a = geo.box("bar1", (79 - hi, yb - ya, 435 - 292), ((79 + hi) / 2, yc, 292), w, 1.2, 2)
-    out.append(a)
-    out.append(
-        tint(flat("barslot", rect(yc - 1.6, 303, yc + 1.6, 428, 1.5, 2), "x", hi - 0.05, k, LEFT), m, arts, "void")
-    )
-    prof = [
-        (79, 296),
-        (hi, 296),
-        (hi, 292),
-        (lo, 274),
-        (lo, SHROUD + 3.4),
-        (-W + 7, SHROUD + 3.4),
-        (-W + 7, SHROUD + 0.2),
-        (79, SHROUD + 0.2),
-    ]
-    out.append(geo.prism("bar2", prof, "y", ya - 2.5, yb + 2.5, w, 0.9, 2))
-    out.append(picture(m, arts, "emboss", 78.6, 21.6, (lo - 0.06, yc, 192), (0, 0, 1), (0, 1, 0), "decal"))
     # front duct: black wall beside the glass and the bracket the radiator hangs on
     out.append(geo.box("duct", (1.4, 27, TOP - 14 - SHROUD), (-W + 9, F + 27.5, SHROUD), k, 0))
     out.append(geo.box("duct2", (18, 1.4, TOP - 14 - SHROUD), (-W + 17, F + 41, SHROUD), k, 0))
@@ -128,6 +102,7 @@ def fan(m, arts, light, hub, blades=9, frame_only=False):
     circ = [(r * math.cos(t), r * math.sin(t)) for t in (math.atan2(y, x) for x, y in sq)]
     out = [geo.loft("fr", [geo.xy(circ, -26), geo.xy(sq, -26), geo.xy(sq, 0), geo.xy(circ, 0)], k, False, False, True)]
     if frame_only:
+        sq = geo.rrect(120, 120, 5, 1)
         return [geo.loft("fr", [geo.xy(sq, -26), geo.xy(sq, 0)], k, False, False)]
     if light:
         o = geo.rrect_n(112, 112, 40, 6, 2)
@@ -195,8 +170,13 @@ def board(m, arts):
     out.append(side(m, arts, "ram", (750, 298), (990, 850), x2 - 0.06))
     for i, b in enumerate((186.3, 195.7, 205.1, 214.5)):
         y = 208 - b
-        out.append(geo.box("dimm", (32, 6.6, 133), (45, y, TOP - 185), k, 0.4, 1))
+        stick = geo.box("dimm", (32, 6.6, 133), (45, y, TOP - 185), k, 0.4, 1)
         g = geo.box("dimmg", (6.5, 7.4, 122), (26.6, y, TOP - 179.5), m["glow"], 1.0, 1)
+        for ob, x, slim in ((stick, 45, 0.45), (g, 26.6, 0.85)):
+            # narrower towards the board, unseen in the gaps: straight sides would lie in the sight line of the side views
+            for v in ob.data.vertices:
+                v.co.y = y + (v.co.y - y) * (slim if v.co.x > x else 1)
+        out.append(stick)
         out.append(glow(g, arts, f"ram{i}", lambda c: min(1, max(0, (TOP - 57.5 - c.z) / 122))))
     # 24-pin and processor power leads
     p = P(968, 560, 58)
@@ -254,12 +234,18 @@ def io(m, arts):
     out.append(tint(geo.box("spd", (10, 4, 10), (a, y - 1.4, b - 5), m["black"], 0.4, 1), m, arts, "black"))
     out.append(picture(m, arts, "spdif", 9.2, 9.2, (a, y + 0.65, b), LEFT, (0, 0, 1)))
     a, b = at(*art_.IO["cmos"])
-    out.append(geo.box("cmos", (6.6, 3, 9.0), (a, y - 0.3, b - 4.5), m["black"], 0.5, 1))
+    # clear button: a light grey square with a ring arrow, a bright lug above and below it
+    out.append(tint(geo.box("cmos", (6.4, 3, 6.4), (a, y - 0.3, b - 3.2), m["black"], 0.4, 1), m, arts, "nickel"))
     out.append(
         tint(
-            lathe("cmosb", [(2.3, y + 1), (2.3, y + 2.4), (1.9, y + 2.8)], "y", m["black"], (a, b), 14), m, arts, "grey"
+            frame("cmosr", ring(1.9, 16, a, b), ring(1.55, 16, a, b), "y", y + 1.1, y + 1.24, m["black"], 0.01),
+            m,
+            arts,
+            "white",
         )
     )
+    for d in (-3.9, 3.9):
+        out.append(geo.box("cmosl", (5.8, 1.4, 0.8), (a, y, b + d - 0.4), m["steel"], 0))
     for x, v in art_.JACKS:
         c = at(x, v)
         out.append(
@@ -431,6 +417,7 @@ def cooler(m, arts):
     for z in (205, 325):
         # only their frames can be seen, from the side; struts and hubs would lie edge-on close behind the white front
         for o in fan(m, arts, None, False, frame_only=True):
+            o.name = "radfan"
             out.append(geo.move(o, (-6, ra - 0.2, z), (-90, 0, 0)))
     for d in (0, 1):
         x0 = -8 - 6 * d
@@ -446,7 +433,7 @@ def cooler(m, arts):
             (x0 - 4, rb + 16, 385 - 14 * d),
             (x0 - 4, rb - 1, 385 - 14 * d),
         ]
-        out.append(geo.tube("hose", pts, 6.2, m["cable"], 10, 4))
+        out.append(geo.tube("hose", pts, 6.3, m["cable"], 10, 4))
         out.append(
             tint(
                 lathe("elbow", [(8, rb), (8, rb + 13), (7, rb + 15)], "y", k, (x0 - 4, 385 - 14 * d), 12),
@@ -499,6 +486,8 @@ def fans(m, arts):
         # its lit face looks into the case, the hub print out through the grille
         out.append(geo.move(geo.move(o, rot=(90, 0, 0)), (gx, B - 31, gz)))
     for o in fan(m, arts, "ring_top", False):
+        if o.name.startswith("bl"):
+            geo.move(o, rot=(0, 0, 14))  # so that no blade lies in the sight line of the side views
         out.append(geo.move(geo.move(o, rot=(180, 0, 0)), (*VENT, TOP - 29)))
     return out
 

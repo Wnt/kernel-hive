@@ -49,10 +49,12 @@ def materials(a):
         "tube": pl.material("tube", "#08090a", 0.3),
         "key": pl.material("key", "#ffffff", 0.5, tex=f"{a}/dl_keys.png"),
         "cable": pl.material("cable", "#1b1c1e", 0.5),
+        "strap": pl.material("strap", "#3c3d42", 1.0, normal=0.5, **g),  # hook-and-loop: no shine
     }
     m["gold"] = m["steel"]
     # hollows: no mirror light at a glancing look, or the walls of a black recess shine white
-    m["dark"].node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.0
+    for n in ("dark", "strap"):
+        m[n].node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.0
     return m
 
 
@@ -81,9 +83,9 @@ def cables(m, arts):
     fx, fy, fz = ux - 186.8, uy + F, 55.4
     out = [
         cord("vcable", [(vx, back + 38, vz), (vx, back + 60, vz - 1), (vx - 20, back + 92, 5), (vx - 120, back + 84, 4), (0, back - 20, 4),
-                            (-120, 300, 4), (-230, 268, 4), (AT_MON[0] + 6, AT_MON[1] + 158, 14),
-                            (AT_MON[0] + 3, AT_MON[1] + 96, 52), (AT_MON[0] - 6, AT_MON[1] + 54, 74),
-                            (mx + 8, my + 10, 94), (mx, my + 1, 120), (mx, my + 1, mz - 40)], 3.6, c, 10),
+                            (-130, 306, 4), (-222, 276, 5), (AT_MON[0] + 18, AT_MON[1] + 134, 22),
+                            (AT_MON[0] + 1, AT_MON[1] + 82, 53), (AT_MON[0] - 10, AT_MON[1] + 44, 80),
+                            (mx + 5, my + 5, 120), (mx, my + 1, mz - 40)], 3.6, c, 10),
         cord("kcable", [(AT_KEYS[0], AT_KEYS[1] + desk.KY1 + 6, 12), (AT_KEYS[0], AT_KEYS[1] + desk.KY1 + 22, 6), (AT_KEYS[0] + 50, -92, 2.2), (-150, -66, 2.2),
                             (-60, 0, 2.2), (-20, 160, 2.2), (-6, 330, 2.2), (70, back + 90, 2.2), (260, back + 118, 2.2), (kx - 20, back + 104, 2.6),
                             (kx, back + 74, 4), (kx, back + 40, kz)], 2.0, c, 8),

@@ -108,8 +108,32 @@ def ferrite(m, a, b):
     return [ob]
 
 
-def far_solids(m):
+def plain_far(dark):
+    """What is finer than a texel of the far picture bakes to loose ticks there: the fans' red and blue wires are blackened,
+    the mouse's joints taken away. The near version is written by then."""
+    import bmesh
+
+    def marked(ob, name):
+        g = ob.vertex_groups[name].index
+        return {v.index for v in ob.data.vertices if any(q.group == g for q in v.groups)}
+
+    ob = geo.bpy.data.objects["system"]
+    mine, lay = marked(ob, "wires"), ob.data.uv_layers["art"].data
+    for lp in ob.data.loops:
+        if lp.vertex_index in mine:
+            lay[lp.index].uv = dark
+    ob = geo.bpy.data.objects["mouse"]
+    mine = marked(ob, "near_only")
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.index in mine], context="VERTS")
+    bm.to_mesh(ob.data)
+    bm.free()
+
+
+def far_solids(m, arts):
     b = m["beige"]
+    plain_far(arts["swatch"]["void"])
     return place(case.far(b, b), TOWER) + place(mon.far(b), MON) + place(keys.far(b), KEYS) + place(mouse.far(b), MOUSE)
 
 
@@ -141,8 +165,8 @@ def build(a, arts):
     tx, ty = TOWER[0], TOWER[1]
     return {
         "groups": {"system": body, "monitor": parts, "keyboard": board, "mouse": mice, "cables": cords},
-        "glass": glass, "ground": paint(m["beige"]), "far": lambda: far_solids(m), "noao": (),
-        "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "keyboard": (2048, 1024), "mouse": (512, 512), "cables": (512, 512)},
+        "glass": glass, "ground": paint(m["beige"]), "far": lambda: far_solids(m, arts), "noao": (),
+        "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "keyboard": (2048, 1024), "mouse": (1024, 1024), "cables": (512, 512)},
         "planar": {"keyboard": ("key", "keydark")},
         "panels": {
             "panel_cover": {"of": "system", "parts": cover, "pivot": (tx - 82, ty + 230, 220), "move": (-130, 480, 0), "order": 1},

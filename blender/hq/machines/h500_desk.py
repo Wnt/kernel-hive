@@ -324,6 +324,141 @@ def mpoint(t, s):
     return geo.Vector((s * w * MWD, ML / 2 - t * ML, z))
 
 
+WELL_W, WELL_L, WELL_Y = 13.2, 20.4, ML / 2 - 0.19 * ML
+
+
+def on_shell(x, y, up_=0.1):
+    """Point of the shell above (x, y)."""
+    t = (ML / 2 - y) / ML
+    s = max(-1, min(1, x / (smooth(OUT, t) * MWD)))
+    return mpoint(t, s) + geo.Vector((0, 0, up_))
+
+
+def stadium(x, y, inset=0.0):
+    """Where the ray from the well's middle towards (x, y) meets its outline, drawn in by `inset`."""
+    r, h = WELL_W / 2 - inset, (WELL_L - WELL_W) / 2
+    d = math.hypot(x, y)
+    x, y = x / d, y / d
+    if abs(y) * r <= h * abs(x):
+        k = r / abs(x)
+    else:  # the round end: |k(x, y) - (0, h)| = r
+        b = h * abs(y)
+        k = b + math.sqrt(b * b - h * h + r * r)
+    return k * x, k * y
+
+
+def well_rays(ts, ss):
+    """The patch of the shell round the well: its grid indices and its rim as (t, s), three steps an edge."""
+    j0, j1 = ts.index(0.07), ts.index(0.31)
+    i0, i1 = ss.index(-0.5), ss.index(0.5)
+    path = [(j0, i) for i in range(i0, i1)] + [(j, i1) for j in range(j0, j1)]
+    path += [(j1, i) for i in range(i1, i0, -1)] + [(j, i0) for j in range(j1, j0, -1)]
+    return (j0, j1, i0, i1), path
+
+
+def mshell(m, ts, ss):
+    """The dark lid, with a true opening for the wheel."""
+    (j0, j1, i0, i1), path = well_rays(ts, ss)
+    bm = geo.bmesh.new()
+    g = [
+        [bm.verts.new(mpoint(t, s)) if not (j0 < j < j1 and i0 < i < i1) else None for i, s in enumerate(ss)]
+        for j, t in enumerate(ts)
+    ]
+    more, ring_ = {}, []
+    for a, b in zip(path, path[1:] + path[:1], strict=True):
+        (ta, sa), (tb, sb) = ((ts[q[0]], ss[q[1]]) for q in (a, b))
+        mid = [(ta + (tb - ta) * k / 3, sa + (sb - sa) * k / 3) for k in (1, 2)]
+        vs = [bm.verts.new(mpoint(*q)) for q in mid]
+        more[a, b], more[b, a] = vs, vs[::-1]
+        ring_ += [((ta, sa), g[a[0]][a[1]]), *zip(mid, vs, strict=True)]
+    for j in range(len(ts) - 1):
+        for i in range(len(ss) - 1):
+            if j0 <= j < j1 and i0 <= i < i1:
+                continue
+            c = [(j, i), (j + 1, i), (j + 1, i + 1), (j, i + 1)]
+            vs = []
+            for a, b in zip(c, c[1:] + c[:1], strict=True):
+                vs += [g[a[0]][a[1]], *more.get((a, b), ())]
+            bm.faces.new(vs)
+    loops = [[v for _, v in ring_]]
+    for f in (0.45, 0.8, 1.0):
+        lp = []
+        for (t, s), _ in ring_:
+            x, y = s * smooth(OUT, t) * MWD, ML / 2 - t * ML - WELL_Y
+            u, v = stadium(x, y, 0.3)
+            lp.append(bm.verts.new(on_shell(x + (u - x) * f, WELL_Y + y + (v - y) * f, 0)))
+        loops.append(lp)
+    n = len(ring_)
+    for p, q in zip(loops, loops[1:], strict=False):
+        for i in range(n):
+            bm.faces.new((p[i], p[(i + 1) % n], q[(i + 1) % n], q[i]))
+    geo.bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    # "caps": left out of the weighted normals, so that the gloss follows the true curve and not the cut faces
+    top = geo._link("caps_mtop", bm, m["mtop"])
+    if sum(p.normal.z * p.area for p in top.data.polygons) < 0:
+        top.data.flip_normals()
+    geo.shade(top, math.pi)
+    top.data.normals_split_custom_set_from_vertices([mnormal(v.co) for v in top.data.vertices])
+    return top
+
+
+def mnormal(p):
+    """Outward direction of the shell at a point of it."""
+    t = min(max((ML / 2 - p.y) / ML, 0.002), 0.998)
+    s = min(max(p.x / (smooth(OUT, t) * MWD), -1), 1)
+    e = 0.0015
+    a = mpoint(t + e, s) - mpoint(t - e, s)
+    b = mpoint(t, min(s + 0.01, 1)) - mpoint(t, max(s - 0.01, -1))
+    n = a.cross(b).normalized()
+    return n if n.z >= 0 else -n
+
+
+def mwheel(m, arts):
+    """Raised rim, dark well and the rubber wheel: a smooth barrel whose cross grooves are printed."""
+    n, loops = 56, []
+    for inset, z in ((0, -0.3), (0.05, 0.3), (0.35, 0.62), (0.8, 0.66), (1.2, 0.4), (1.5, -0.3), (1.7, -4.5)):
+        lp = []
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            x, y = stadium(math.cos(a) * WELL_W, math.sin(a) * WELL_L, inset)
+            lp.append(on_shell(x, WELL_Y + y, z))
+        loops.append(lp)
+    seat = geo.loft("mrim", loops[:6], m["print"], False, False)
+    pit = geo.loft("mpit", loops[5:], m["print"], False, True)
+    for ob in (seat, pit):
+        geo.shade(ob, math.radians(60))
+    out = [tint(seat, m, arts, "black"), tint(pit, m, arts, "void")]
+    zc = on_shell(0, WELL_Y).z - 6.1
+    prof = [
+        (-3.5, 5.0),
+        (-3.4, 7.0),
+        (-2.95, 8.2),
+        (-2.1, 9.0),
+        (-1.05, 9.4),
+        (0, 9.5),
+        (1.05, 9.4),
+        (2.1, 9.0),
+        (2.95, 8.2),
+        (3.4, 7.0),
+        (3.5, 5.0),
+    ]
+    bm = geo.bmesh.new()
+    lay = bm.loops.layers.uv.new("art")
+    u0, v0, u1, v1 = arts["mwheel"][0]
+    turn = [math.radians(-78 + 156 * k / 26) for k in range(27)]
+    g = [[bm.verts.new((x, WELL_Y + r * math.sin(a), zc + r * math.cos(a))) for x, r in prof] for a in turn]
+    for k in range(26):
+        for i in range(len(prof) - 1):
+            f = bm.faces.new((g[k][i], g[k][i + 1], g[k + 1][i + 1], g[k + 1][i]))
+            for lp, (a, b) in zip(f.loops, ((k, i), (k, i + 1), (k + 1, i + 1), (k + 1, i)), strict=True):
+                lp[lay].uv = (u0 + (u1 - u0) * (prof[b][0] / 7 + 0.5), v0 + (v1 - v0) * a / 26)
+    wheel = geo._link("wheel", bm, m["print"])
+    if sum(p.normal.z * p.area for p in wheel.data.polygons) < 0:
+        wheel.data.flip_normals()
+    geo.shade(wheel, math.radians(80))
+    return [*out, wheel]
+
+
 def mouse(m, arts):
     ts = [
         0.0,
@@ -358,15 +493,7 @@ def mouse(m, arts):
         1.0,
     ]
     ss = [-1, -0.97, -0.9, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 0.9, 0.97, 1]
-    bm = geo.bmesh.new()
-    g = [[bm.verts.new(mpoint(t, s)) for s in ss] for t in ts]
-    for a, b in zip(g, g[1:], strict=False):
-        for i in range(len(ss) - 1):
-            bm.faces.new((a[i], b[i], b[i + 1], a[i + 1]))
-    top = geo._link("mtop", bm, m["mtop"])
-    if top.data.polygons[100].normal.z < 0:
-        top.data.flip_normals()
-    geo.shade(top, math.radians(60))
+    top = mshell(m, ts, ss)
     rim = [mpoint(t, -1) for t in ts] + [mpoint(t, 1) for t in reversed(ts)]
 
     def low(k, z):
@@ -382,27 +509,10 @@ def mouse(m, arts):
     geo.shade(side, math.radians(60))
     out = [top, tint(side, m, arts, "black")]
 
-    def on(x, y, up_=0.1):
-        t = (ML / 2 - y) / ML
-        s = max(-1, min(1, x / (smooth(OUT, t) * MWD)))
-        return mpoint(t, s) + geo.Vector((0, 0, up_))
-
-    # oval seat of the wheel, the seam before and behind it
-    yw = ML / 2 - 0.19 * ML
-    bm = geo.bmesh.new()
-    grid = []
-    for j in range(13):
-        v = -1 + 2 * j / 12
-        w = 6.9 * (1 - abs(v) ** 5) ** 0.5 if abs(v) < 1 else 0.6
-        grid.append([bm.verts.new(on(max(w, 0.6) * u, yw + 11.0 * v, 0.14)) for u in (-1, -0.5, 0, 0.5, 1)])
-    for a, b in zip(grid, grid[1:], strict=False):
-        for i in range(4):
-            bm.faces.new((a[i], a[i + 1], b[i + 1], b[i]))
-    seat = geo._link("mseat", bm, m["print"])
-    if seat.data.polygons[0].normal.z < 0:
-        seat.data.flip_normals()
-    out.append(tint(seat, m, arts, "void"))
-    for a, b in ((yw + 11, ML / 2 - 1.0), (yw - 38, yw - 11)):
+    # the wheel in its well, the seam before and behind it
+    out += mwheel(m, arts)
+    yw, on = WELL_Y, on_shell
+    for a, b in ((yw + WELL_L / 2 - 0.2, ML / 2 - 1.0), (yw - 38, yw - WELL_L / 2 + 0.2)):
         n = 8
         bm = geo.bmesh.new()
         v = [[bm.verts.new(on(x, a + (b - a) * i / n, 0.1)) for x in (-0.28, 0.28)] for i in range(n + 1)]
@@ -412,23 +522,6 @@ def mouse(m, arts):
         if s.data.polygons[0].normal.z < 0:
             s.data.flip_normals()
         out.append(tint(s, m, arts, "void"))
-    zc = on(0, yw).z - 6.4
-    n = 44
-    prof = [(-3.6, 7.4), (-2.6, 9.7), (0, 10.9), (2.6, 9.7), (3.6, 7.4)]
-    loops = [
-        [
-            geo.Vector(
-                (
-                    x,
-                    yw + (r - (0.5 if k % 2 and abs(x) < 3 else 0)) * math.cos(2 * math.pi * k / n),
-                    zc + (r - (0.5 if k % 2 and abs(x) < 3 else 0)) * math.sin(2 * math.pi * k / n),
-                )
-            )
-            for k in range(n)
-        ]
-        for x, r in prof
-    ]
-    out.append(tint(geo.loft("wheel", loops, m["print"]), m, arts, "rubber"))
     # the maker's mark towards the palm
     yl = ML / 2 - 0.757 * ML
     out.append(geo.wrap_decal("logi", lambda u, v: on(14 * u, yl + 11 * v, 0.14), m["decal"], arts["logi"][0], 4, 4))

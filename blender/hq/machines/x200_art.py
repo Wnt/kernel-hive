@@ -25,7 +25,7 @@ SANS, BOLD, NARROW, NBOLD, CJK = (
 )
 BLACK = (35, 35, 38)
 PRINT = (196, 198, 200)
-GREEN, OFF = (70, 255, 46), (112, 114, 118)
+GREEN, OFF = (24, 255, 10), (112, 114, 118)
 SWATCH = {"dark": "#141416", "void": "#060607", "trayc": "#1b1c1e", "rubber": "#2c2d30", "socket": "#1a1b1d", "gold": "#b99648", "silver": "#c3c5c8", "copper": "#7d4a2c",
           "blue": "#2f6fa8", "teal": "#2f8fb0", "pink": "#b8665f", "yellow": "#b8952e", "green": "#2b7a3c", "board": "#1f7a4a", "grey": "#77797d", "plug": "#5d5f64", "spring": "#9a9a92",
           "white": "#d9d8d2", "brass": "#a98a4a", "usbw": "#c9c5b8", "cardc": "#26272a", "cordc": "#1a1a1c", "lens": "#8f9490", "sensor": "#8f6a2c"}  # fmt: skip
@@ -120,7 +120,6 @@ def rating():
     s.text(25.6, 2.9, 1.75, "INPUT 20V ⎓ 3.25A/4.5A".replace("⎓", "=="), SANS, PRINT)
     s.text(25.6, 5.1, 1.8, "輸入電壓 20V == 輸入電流 3.25A/4.5A", CJK, PRINT)
     s.text(25.6, 7.3, 1.8, "输入电压 20V == 输入电流 3.25A/4.5A", CJK, PRINT)
-    s.text(60, 1.8, 1.3, "NEW P/N", SANS, PRINT, "rs")
     ul(s, 37.5, 19.2, 2.3, PRINT)
     s.text(33.7, 20.6, 1.9, "c", BOLD, PRINT)
     s.text(40.6, 20.6, 1.9, "US", BOLD, PRINT)
@@ -133,7 +132,6 @@ def rating():
 
 def warning():
     s = mk.Sheet(35, 27, 18, BLACK)
-    s.text(33.6, 1.8, 1.3, "NEW P/N", SANS, PRINT, "rs")
     rows(
         s,
         1.2,
@@ -348,6 +346,11 @@ def grid(w, h, draw, k=30, ink=WHITE):
     return s.done()
 
 
+def bold(pic, on):
+    """Lit symbols glow a little over their edges: the photos show them fuller than the unlit ones."""
+    return pic.filter(ImageFilter.MaxFilter(5)) if on else pic
+
+
 def lights(lit):
     """The ten symbols over the hinge; lit as with the charger plugged in and the radio on."""
     s = clear(52, 6.5, 30, GREEN if lit else OFF)
@@ -358,7 +361,7 @@ def lights(lit):
             f(s, x - 110, y, 2.75, GREEN if on else OFF)
     for x, t in () if lit else ((130.6, "1"), (135.4, "A")):
         mk.padlock(s, x - 110, y, 2.6, OFF, t)
-    return s.done()
+    return bold(s.done(), lit)
 
 
 def lidlights(lit):
@@ -368,7 +371,7 @@ def lidlights(lit):
     for x, f, c in ((9.6, mk.battery, GREEN), (15.4, mk.mains, GREEN), (21.0, mk.moon, OFF)):
         if (c == GREEN) == bool(lit):
             f(s, x, 3.7, 3.0, c)
-    return s.done()
+    return bold(s.done(), lit)
 
 
 def under_icons(s, x, y, what, way):

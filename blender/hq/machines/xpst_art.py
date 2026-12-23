@@ -110,7 +110,8 @@ def badge_plate():
     for i, c in enumerate("Dimension"):
         x = (2.05, 6.15, 7.95, 12.7, 16.1, 19.4, 22.7, 24.7, 28.1)[i]
         for o, ink in ((0.13, (232, 236, 245)), (0.0, BLUE)):
-            s.text(x - o, 5.96 - o, 6.2, c, "Nimbus Sans:bold", ink, wide=0.74)
+            for q in range(-3, 4):  # the squeeze thins the stems: 0.3 mm wider again, 1.0 mm as on the plate
+                s.text(x - o + 0.05 * q, 5.96 - o, 6.2, c, "Nimbus Sans:bold", ink, wide=0.74)
     for x, c in zip((5.97, 9.06, 12.06, 17.1, 20.1, 22.8, 25.6), "XPST500", strict=True):
         s.text(x, 9.7, 3.45, c, "Nimbus Sans Narrow:bold", (74, 76, 84))
     return s.done()
@@ -494,7 +495,7 @@ def artwork(a):
     at.im.convert("RGB").save(f"{a}/xpst_plates.png")
     for n, pic in (("dell", plain_logo(32, GREY)), ("dellk", plain_logo(26, (140, 142, 147), 30)),
                    ("quietkey", words([(0.5, 5.6, 6.0, "QuietKey")], 25, 8, 24, (150, 152, 156), spec="URW Gothic:light")),
-                   ("microsoft", words([(0.6, 3.6, 3.95, "Microsoft")], 23, 5, 34, (38, 38, 42), spec="Nimbus Sans:bold:oblique", wide=1.18)),
+                   ("microsoft", keys.microsoft()),
                    ("disc", emboss(15, 10, disc_mark, face=BODY)), ("dvd", emboss(18, 13, dvd_mark, face=BODY)),
                    ("phones", emboss(4, 4.4, phones)), ("wedge", emboss(5, 2.6, wedge)), ("eject", emboss(4, 2.8, eject)),
                    ("disk", emboss(4.6, 5.6, disk_icon)), ("parc", emboss(16, 16, power_arc)), ("reset", emboss(9, 9, reset_icon)),

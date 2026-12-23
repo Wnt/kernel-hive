@@ -1,14 +1,18 @@
 """Home-built PC in a white NZXT H500 case, 2018, with a monitor, keyboard and mouse of its years. Sources: h500.sources.md."""
 
+import sys
+
 import geo
 import pipeline as pl
 import ultra_ports as up
 from machines import h500_art
 from machines import h500_case as case
+from machines import h500_closed as closed
 from machines import h500_desk as desk
 from machines import h500_desk_art
 from machines import h500_inside as inside
 from machines import h500_rear as rear
+from machines import h500_tray as tray
 from machines import paint, place
 
 # the tower stands on the left, so that its glass side faces the room and not the monitor
@@ -30,9 +34,13 @@ def build(a, arts):
         *case.underside(m, arts),
         *rear.wall(m, arts),
         *case.skin(m, arts),
+        *tray.rail(m, arts),
     ]
     for parts in (unit, glass, right):
         place(parts, AT)
+    if not {"--case", "--open"} & set(sys.argv):
+        left = set(closed.close([*unit, *glass, *right], AT))
+        unit, glass, right = ([o for o in parts if o in left] for parts in (unit, glass, right))
 
     mon, screen = desk.monitor(m, arts)
     place([*mon, screen], MON)
@@ -75,7 +83,7 @@ def build(a, arts):
         "ground": paint(m["white"]),
         "far": far,
         "noao": ("cables",),
-        "ao_size": {"system": (2048, 2048), "keyboard": (2048, 1024), "mouse": (512, 512)},
+        "ao_size": {"system": (2048, 2048), "keyboard": (2048, 1024), "mouse": (1024, 1024)},
         "far_size": 2048,
     }
 
@@ -101,9 +109,12 @@ def leads(m, arts):
             "kcable",
             [
                 (kx, ky - 3, kz),
-                (kx, ky + 14, 8),
-                (kx - 4, ky + 40, 2.2),
-                (60, -70, 2.2),
+                (kx, ky + 9, kz - 0.6),
+                (kx - 1, ky + 24, 6.4),
+                (kx - 7, ky + 44, 2.4),
+                (kx - 24, ky + 68, 2.0),
+                (110, -64, 2.0),
+                (30, -34, 2.0),
                 (-130, 40, 2.2),
                 (-150, 200, 2.2),
                 (-185, y + 62, 2.2),
@@ -116,7 +127,7 @@ def leads(m, arts):
             1.9,
             m["cable"],
             7,
-            5,
+            7,
         )
     )
     out.append(
@@ -140,7 +151,7 @@ def leads(m, arts):
             1.9,
             m["cable"],
             7,
-            5,
+            7,
         )
     )
     dx, dz = rear.R(*inside.DP_OUT)
