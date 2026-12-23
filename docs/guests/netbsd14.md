@@ -96,8 +96,9 @@ recapture netbsd14`, see below).
 
 ## Checkpoint
 
-`golden` in `disk.qcow2` (the only block device), **re-baked 2026-09-03
-08:55:46** on the retronet device set under `/opt/qemu-beos`: VM_SIZE 41.8 MiB,
+`golden` in `disk.qcow2` (the only block device), recaptured **2026-12-23** after a
+clean cold boot with the pointer repair (below); the device set is that of
+**2026-09-03 08:55:46**, on the retronet device set under `/opt/qemu-beos`: VM_SIZE 41.8 MiB,
 VM_CLOCK 0000:00:58.659. (The pre-retronet golden was 38.6 MiB / `0000:01:01.205`
 at 02:54:27; a second PCI NIC changes the device set, so it had to be **cold**
 re-baked, never migrated — rule 6.) Cold boot to the settled scene: 41.6 s.
@@ -109,9 +110,9 @@ The ready scene: SteelBlue root, xterm `NetBSD 1.4.1` 80x28 at the origin with
 a root prompt, Calculator at (640,80), xclock top-right, the `ICQ - mICQ` window
 80x20 at (0,430) signed in as UIN 17600 with `HiveBot (online)` on its contact
 list, the `Web Browser - Lynx` window 80x20 at (510,430) on
-`http://search.retronet/`, and the X cursor parked at the screen centre
-(512,384) — outside the xterm, so the daemon's first warp to the origin is what
-gives the xterm the keyboard.
+`http://search.retronet/`, and the X cursor parked at
+(300,300), inside the xterm: twm gives the keyboard to the window under the
+pointer, so the demo button types into the xterm before the visitor has moved.
 
 ## Operating
 
@@ -165,18 +166,18 @@ the short version:
 - **Custom kernel.** `/netbsd` is `KHMIN`; a GENERIC kernel on this disk hangs
   after `lpt0`. The ruled-out causes and the race that found the route are in
   [`../lab/NETBSD14-WAVE.md`](../lab/NETBSD14-WAVE.md).
-- **Relative pointer motion is unusable** (the guest's `opms` Y axis pins the
-  pointer to the bottom edge under QEMU relative packets) — irrelevant to the
-  station, whose motion is `x11warp`, but do not debug with `qmp-type --mouse`.
-- **OPEN — XFree86 mode switch pans the desktop.** After the pacing change to
-  60/60 (2026-09-03 03:15), one `labctl type` run into the xterm left the screen
-  panned (the 1024x768 virtual desktop shown through a smaller mode, the typed
-  line gone) — the signature of XFree86's Ctrl+Alt+KP_Plus mode switch, which
-  is possible because `Modes` lists `"800x600"` after `"1024x768"`. `labctl
-  reset` restores a clean golden. Fix: `Modes "1024x768"` only in XF86Config
-  (drop the 800x600 line from `scripts/build-guests/tiles/netbsd14/XF86Config`),
-  apply in-guest, then `checkpoint-guard recapture netbsd14`. Until then a
-  visitor who hits that chord gets a panned screen until the next reset.
+- **FIXED 2026-12-23: the buttons.** NetBSD's `opms` driver hands out five-byte
+  bus-mouse records; `XF86Config` read them as `"PS/2"`. A press moved the
+  pointer 237 px to the left and rarely reached the window under it. The
+  protocol is now `"BusMouse"`: xcalc's keys, twm's root menu, iconify and text
+  selection were each seen to work on the framebuffer.
+- **FIXED 2026-12-23: `xcalc &` froze the desktop.** twm asked for a click to
+  place the window and held the X server grabbed meanwhile; the daemon's
+  `XQueryPointer` never answered, so the click was never sent. `/root/.twmrc` is
+  now `system.twmrc` with `RandomPlacement` and `NoGrabServer` in front
+  (`apply-x.sh`).
+- **FIXED 2026-12-23: the mode-switch pan.** `Modes` lists `"1024x768"` only, so
+  Ctrl+Alt+KP_Plus has nothing to switch to.
 - **Key pacing is 60/60, not the 40/40 floor** — at 40/40 the guest dropped 3 of
   37 typed characters; demoProgram.perCharMs is 120 to match.
 - **FIXED 2026-09-03 — XFree86 repainted a scroll wrong.** Any window that
