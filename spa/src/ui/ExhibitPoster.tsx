@@ -1,5 +1,5 @@
 import { publicAssetUrl } from '../data/publicAssetUrl';
-import { Fragment, useEffect, useRef, type CSSProperties } from 'react';
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { usePosterDoc, useTypeInDoc } from '../data/posterDocs';
 import { reach } from '../analytics';
@@ -17,9 +17,11 @@ import { gallerySlotIndex } from './posterGallerySection';
 import { beginPosterReadEpisode } from './posterReadEpisode';
 
 function PosterFigure({ image, hero = false }: { image: PosterImage; hero?: boolean }) {
+  const [missing, setMissing] = useState(false);
+  if (missing) return null;
   return (
     <figure className={hero ? 'exhibit-poster-hero' : 'exhibit-poster-figure'}>
-      <img src={publicAssetUrl(image.src)} alt={image.alt} />
+      <img src={publicAssetUrl(image.src)} alt={image.alt} onError={() => setMissing(true)} />
       <figcaption>
         {image.caption}
         {image.credit && <span className="exhibit-poster-credit"> {image.credit}</span>}
