@@ -1111,6 +1111,14 @@
    [
     "Screen picture",
     "A still from the museum's own machine"
+   ],
+   [
+    "Inside",
+    "The set-up follows one Deskpro 2000 5200MMX sold on eBay: main board 006761-101 with the AMD-640 chip set, one memory module, one diskette drive and one hard disk; its network card is left out. The board is measured from the plan in Compaq's service guide and four photos squared up on it, the case and the units from two photos into the open machine whose camera positions were solved."
+   ],
+   [
+    "Estimates inside",
+    "The finest tracks, the undersides of the boards and the small print of the drive bay label are drawn, not copied. The top of the processor under its heat sink, the front ends of the drives, the corner posts of the frame and the order of the wires in the plugs are estimates."
    ]
   ],
   "cams": [
@@ -1245,5 +1253,49 @@
     ]
    ]
   ]
- }
+ },
+ "open": [
+  {
+   "unit": "dp2000",
+   "name": "Computer",
+   "views": {
+    "0": [
+     [
+      -0.62,
+      0.7,
+      1.15
+     ],
+     [
+      0.03,
+      0.2,
+      -0.02
+     ]
+    ],
+    "2": [
+     [
+      -0.6,
+      0.95,
+      0.85
+     ],
+     [
+      0.02,
+      0.12,
+      -0.1
+     ]
+    ],
+    "10": [
+     [
+      0.034,
+      1.219,
+      1.365
+     ],
+     [
+      0.034,
+      0.1,
+      -0.088
+     ]
+    ]
+   }
+  }
+ ]
 }
