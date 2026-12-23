@@ -1,5 +1,5 @@
 import { useSession } from '../data/SessionContext';
-import { identityBadgeText } from './identityBadge';
+import { identityBadgeText } from './identityBadgeText';
 import './IdentityBadge.css';
 
 // A signed-up walk-in gets a handle like `tidy-noyce` at sign-up
@@ -11,7 +11,7 @@ import './IdentityBadge.css';
 // needs to reach, and the stream surface / on-screen keyboard live below them,
 // never inside them.
 //
-// `identityBadgeText` (identityBadge.ts) carries all the role logic so it can
+// `identityBadgeText` (identityBadgeText.ts) carries all the role logic so it can
 // be unit-tested under plain node; this component is just markup.
 export function IdentityBadge() {
   const session = useSession();

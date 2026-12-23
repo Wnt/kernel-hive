@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { identityBadgeText } from './identityBadge';
+import { identityBadgeText } from './identityBadgeText';
 
 // The operator's report: a walk-in signs up, gets a handle like `tidy-noyce`,
 // and then never sees it again anywhere in the UI. This is the text that
