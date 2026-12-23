@@ -5,6 +5,10 @@
 //! the already-encoded H.264 Annex-B AUs and Opus packets; it never captures or
 //! encodes a second time and is independent of the WebTransport sink.
 //!
+//! The feed listens to the encoder only while the bridge holds a lease. A
+//! subscriber counts as a viewer there, so one that never left kept every
+//! station encoding round the clock for nobody.
+//!
 //! The socket path is platform configuration, not station configuration. The
 //! optional environment override is useful for an isolated platform test; no
 //! `SH_*` station environment is consulted.
@@ -22,7 +26,7 @@ use std::time::Duration;
 
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::UnixStream;
-use tokio::sync::broadcast;
+use tokio::sync::{broadcast, watch};
 
 use crate::audio::AudioOut;
 use crate::encode::EncoderOut;
@@ -85,6 +89,7 @@ async fn relay(
 
     let (mut read, mut write) = stream.into_split();
     let key_enc = enc.clone();
+    let (watching, mut watched) = watch::channel(false);
     let mut key_requests = tokio::spawn(async move {
         let mut command = [0u8; 1];
         let mut leases = 0usize;
@@ -126,6 +131,8 @@ async fn relay(
                     }
                     span.end();
                     leases = leases.saturating_add(1);
+                    // The relay subscribes on this and asks for the keyframe itself.
+                    watching.send_replace(true);
                     key_enc.request_keyframe();
                     eprintln!("[webrtc-bridge] WebRTC session lease started");
                 } else if command[0] == b'E' && leases > 0 {
@@ -133,6 +140,7 @@ async fn relay(
                         p.session_ended().await;
                     }
                     leases -= 1;
+                    watching.send_replace(leases > 0);
                     eprintln!("[webrtc-bridge] WebRTC session lease ended");
                 }
                 continue;
@@ -152,12 +160,23 @@ async fn relay(
         }
     });
 
-    let mut video_rx = enc.tx.subscribe();
-    let mut audio_rx = audio.map(|a| a.tx.subscribe());
-    enc.request_keyframe();
+    let mut video_rx = None;
+    let mut audio_rx = None;
     loop {
         tokio::select! {
-            video = video_rx.recv() => match video {
+            Ok(()) = watched.changed() => {
+                let on = *watched.borrow_and_update();
+                if on && video_rx.is_none() {
+                    // Subscribe first: the encoder feeds nobody but its receivers.
+                    video_rx = Some(enc.tx.subscribe());
+                    audio_rx = audio.as_ref().map(|a| a.tx.subscribe());
+                    enc.request_keyframe();
+                } else if !on {
+                    video_rx = None;
+                    audio_rx = None;
+                }
+            },
+            video = recv(&mut video_rx) => match video {
                 Ok(au) => {
                     let record_len = u32::try_from(6usize.saturating_add(au.data.len()))?;
                     write.write_all(&record_len.to_le_bytes()).await?;
@@ -172,8 +191,8 @@ async fn relay(
                 }
                 Err(broadcast::error::RecvError::Closed) => break,
             },
-            packet = recv_audio(&mut audio_rx) => match packet {
-                Some(Ok(packet)) => {
+            packet = recv(&mut audio_rx) => match packet {
+                Ok(packet) => {
                     let record_len = u32::try_from(9usize.saturating_add(packet.data.len()))?;
                     write.write_all(&record_len.to_le_bytes()).await?;
                     write.write_all(b"A").await?;
@@ -181,11 +200,10 @@ async fn relay(
                     write.write_all(&packet.seq.to_le_bytes()).await?;
                     write.write_all(packet.data.as_slice()).await?;
                 }
-                Some(Err(broadcast::error::RecvError::Lagged(n))) => {
+                Err(broadcast::error::RecvError::Lagged(n)) => {
                     eprintln!("[webrtc-bridge] audio feed lagged by {n}");
                 }
-                Some(Err(broadcast::error::RecvError::Closed)) => audio_rx = None,
-                None => {},
+                Err(broadcast::error::RecvError::Closed) => audio_rx = None,
             },
             commands = &mut key_requests => {
                 match commands {
@@ -200,11 +218,52 @@ async fn relay(
     Ok(())
 }
 
-async fn recv_audio(
-    rx: &mut Option<broadcast::Receiver<crate::audio::AudioPacket>>,
-) -> Option<Result<crate::audio::AudioPacket, broadcast::error::RecvError>> {
+/// The next item, or never while nobody watches.
+async fn recv<T: Clone>(
+    rx: &mut Option<broadcast::Receiver<T>>,
+) -> Result<T, broadcast::error::RecvError> {
     match rx {
-        Some(rx) => Some(rx.recv().await),
+        Some(rx) => rx.recv().await,
         None => std::future::pending().await,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::encode::EncodeParams;
+
+    async fn viewers(enc: &EncoderOut, wanted: usize) -> bool {
+        for _ in 0..200 {
+            if enc.tx.receiver_count() == wanted {
+                return true;
+            }
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+        false
+    }
+
+    /// A feed that is merely connected is no viewer: the encoder must rest.
+    #[tokio::test]
+    async fn listens_only_under_a_lease() {
+        let (tx, rx) = broadcast::channel(4);
+        drop(rx);
+        let enc = Arc::new(EncoderOut::new(tx, 30, 2500, &EncodeParams::default()));
+        let (ours, mut bridge) = UnixStream::pair().unwrap();
+        let feed = tokio::spawn(relay(ours, "c64", enc.clone(), None, None));
+        let mut hello = [0u8; 11];
+        bridge.read_exact(&mut hello).await.unwrap();
+        bridge.write_all(b"K").await.unwrap();
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        assert_eq!(enc.tx.receiver_count(), 0);
+
+        bridge.write_all(b"SS").await.unwrap();
+        assert!(viewers(&enc, 1).await);
+        bridge.write_all(b"E").await.unwrap();
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        assert_eq!(enc.tx.receiver_count(), 1, "one of the two still watches");
+        bridge.write_all(b"E").await.unwrap();
+        assert!(viewers(&enc, 0).await);
+        feed.abort();
     }
 }

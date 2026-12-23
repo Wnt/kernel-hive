@@ -6,6 +6,7 @@ import {
   Box3, BufferGeometry, Color, Matrix4, Mesh, MeshStandardMaterial, Quaternion, Ray, Vector3, type Object3D,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { RaisedKeys } from './raised';
 
 /** How far a modifier that waits for its key stays down. */
 export const LATCHED = 0.45;
@@ -18,8 +19,11 @@ const UP_S = 0.09;
 const TINT = new Color('#7fa9dc');
 /** Print on metal shines as the metal does, and would be gone under a lamp: keycaps are matt plastic. */
 const PLASTIC = { metalness: 0.05, roughness: 1, roughnessMap: null, metalnessMap: null };
+const NONE: ReadonlySet<string> = new Set();
 /** One corner of so many is enough to tell how large the case is in the picture. */
 const FEW = 4;
+/** What is left of the case before the front row when only the keys fill the picture, in millimetres. */
+const EDGE = 2.5;
 
 /** The ways of a stick, and the ends of their ids in the drawing. */
 const WAYS = { up: '.u', down: '.d', left: '.l', right: '.r' } as const;
@@ -74,9 +78,17 @@ function outside({ x, z }: Vector3, { box: { min, max }, up, tilt }: Cap) {
 export class KeyBed {
   private inverse = new Matrix4();
   private local = new Ray();
+  private raised: RaisedKeys;
 
   /** `body` is what the keys are in. */
-  private constructor(private home: Object3D, private caps: Cap[], private body: Mesh[], private whole: Box3) {}
+  private constructor(private home: Object3D, private caps: Cap[], private body: Mesh[], private whole: Box3) {
+    const { min, max } = this.keysBox();
+    this.raised = new RaisedKeys(min.x, max.x);
+  }
+
+  private keysBox() {
+    return this.caps.reduce((all, { box }) => all.union(box), new Box3());
+  }
 
   /** Null for a model without such keys, as the simple one for far away. */
   static of(model: Object3D): KeyBed | null {
@@ -134,11 +146,16 @@ export class KeyBed {
 
   get ids() { return this.caps.flatMap(({ id, tilt }) => (tilt ? [...Object.values(WAYS), '.c'].map((end) => id + end) : [id])); }
 
-  /** Where the keys and their case are, in the hall's metres. */
-  corners(): Vector3[] {
+  /** Where the keys and their case are, in the hall's metres; `close` leaves the case out. */
+  corners(close = false): Vector3[] {
     this.home.updateWorldMatrix(true, false);
     const keys = this.caps.flatMap(({ box: { min, max } }) => [min, max].flatMap(({ x }) => [min, max].flatMap(({ y }) => (
       [min, max].map(({ z }) => new Vector3(x, y, z).applyMatrix4(this.home.matrixWorld))))));
+    if (close) {
+      const { min, max } = this.keysBox();
+      const front = Math.max(...this.caps.filter(({ box }) => box.max.z === max.z).map(({ middle }) => middle.y));
+      return [...keys, ...[min.x, max.x].map((x) => new Vector3(x, front, max.z + EDGE).applyMatrix4(this.home.matrixWorld))];
+    }
     const cases = this.body.flatMap((part) => {
       part.updateWorldMatrix(true, false);
       const { position } = part.geometry.attributes;
@@ -155,11 +172,13 @@ export class KeyBed {
   /** Whether a ray meets the machine the keys are in. */
   touches(ray: Ray) { return this.aim(ray).intersectsBox(this.whole); }
 
-  /** The key a ray hits, or the nearest one no more than `slack` millimetres from it. */
-  at(ray: Ray, slack: number): string | null {
+  /** The key a ray hits, or the nearest one no more than `slack` millimetres from it.
+   *  With `stick` only the way that stick is pushed, however far off the ray is. */
+  at(ray: Ray, slack: number, stick?: string): string | null {
     const { origin, direction } = this.aim(ray);
     let best: { cap: Cap; spot: Vector3; far: number } | null = null;
     for (const cap of this.caps) {
+      if (stick !== undefined && cap.id !== stick) continue;
       const towards = direction.dot(cap.up);
       if (towards >= 0) continue;
       const spot = origin.clone().addScaledVector(direction, cap.up.dot(cap.middle.clone().sub(origin)) / towards);
@@ -176,8 +195,11 @@ export class KeyBed {
   }
 
   /** Moves the keys towards how far each is wanted down, and says whether any moved. */
-  update(dt: number, wanted: ReadonlyMap<string, number>): boolean {
-    let moved = false;
+  update(dt: number, wanted: ReadonlyMap<string, number>, raised: ReadonlySet<string> = NONE): boolean {
+    let moved = this.raised.update(dt, this.caps.filter(({ id, tilt }) => !tilt && raised.has(id)).map(({ id, mesh, still, at, box }) => ({
+      // The keys drawn together keep the colour of a key at rest.
+      id, shape: mesh, material: (still?.mesh ?? mesh).material as MeshStandardMaterial, at, size: box.getSize(new Vector3()),
+    })));
     for (const cap of this.caps) {
       const goal = cap.tilt ? this.lean(cap, wanted) : wanted.get(cap.id) ?? 0;
       // A tap shorter than a picture is seen too: the key gets down before it comes up.
@@ -196,6 +218,7 @@ export class KeyBed {
 
   /** All keys up at once, for a keyboard nobody uses any more. */
   rest() {
+    this.raised.clear();
     for (const cap of this.caps) {
       if (!cap.depth) continue;
       Object.assign(cap, { depth: 0, goal: 0, due: 0 });
@@ -248,6 +271,9 @@ export class KeyBeds {
   private wanted: ReadonlyMap<string, number> = new Map();
   /** The same with every key that was wanted since the last picture: a quick tap is over by then. */
   private since = new Map<string, number>();
+  /** The keys shown large above the finger on them, and those that were since the last picture. */
+  private raised: ReadonlySet<string> = NONE;
+  private raisedSince = new Set<string>();
 
   constructor(private redraw: () => void) {}
 
@@ -266,8 +292,10 @@ export class KeyBeds {
     return bed;
   }
 
-  press(wanted: ReadonlyMap<string, number>) {
+  press(wanted: ReadonlyMap<string, number>, raised: ReadonlySet<string> = NONE) {
     this.wanted = wanted;
+    this.raised = raised;
+    for (const id of raised) this.raisedSince.add(id);
     for (const [id, depth] of wanted) this.since.set(id, Math.max(depth, this.since.get(id) ?? 0));
     this.redraw();
   }
@@ -275,13 +303,14 @@ export class KeyBeds {
   /** Whether the machine in use has keys to press. */
   get ready() { return this.bed !== null; }
 
-  at(ray: Ray, slack: number) { return this.bed?.at(ray, slack) ?? null; }
+  at(ray: Ray, slack: number, stick?: string) { return this.bed?.at(ray, slack, stick) ?? null; }
 
   touches(ray: Ray) { return this.bed?.touches(ray) ?? false; }
 
   update(dt: number) {
-    const { since } = this;
+    const { since, raisedSince } = this;
     this.since = new Map(this.wanted);
-    return this.bed?.update(dt, since) ?? false;
+    this.raisedSince = new Set(this.raised);
+    return this.bed?.update(dt, since, raisedSince) ?? false;
   }
 }

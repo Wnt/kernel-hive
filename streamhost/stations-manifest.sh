@@ -396,7 +396,8 @@ emit freedos \
 emit msdoswin1 \
   --tile msdoswin1 --vmid 113 --udp 54113 --pointer rel --legacy-kbd 1 \
   --abs-pace-ms 30 --audio on --fps 60 --launcher-file \
-  "$T/msdoswin1/qemu-streamhost.sh" --aux-file "$T/msdoswin1/qmpc.py"
+  "$T/msdoswin1/qemu-streamhost.sh" --aux-file "$T/msdoswin1/qmpc.py" \
+  --env-append-file "$T/msdoswin1/station.env.fixture"
 
 # os2warp (VMID 108) — *** TCG ONLY *** (OS/2 Warp 4 will NOT boot under KVM).
 #   pc,acpi=off,usb=off, -cpu pentium, std VGA, sb16, pcnet NIC, PS/2. VERBATIM
@@ -433,7 +434,8 @@ emit os2warp \
 #   type=4 direct-rel). loadvm needs exactly this device set: NO usb, NO tablet.
 emit qnx \
   --tile qnx --vmid 112 --udp 54112 --pointer rel --abs-pace-ms 30 --audio \
-  on --fps 30 --launcher-file "$T/qnx/qemu-streamhost.sh"
+  on --fps 30 --launcher-file "$T/qnx/qemu-streamhost.sh" --env-append-file \
+  "$T/qnx/station.env.fixture"
 
 # sailfishos (VMID 104) — audio OFF, usb-tablet + usb-kbd, ide disk, e1000 NIC.
 #   GENERIC (+ -snapshot: ephemeral; no golden — labctl reset refuses it).
@@ -789,8 +791,8 @@ emit indyr4400 \
   "$T/indyr4400/x11-runtime.sh" --aux-file "$T/indyr4400/nspawn-inner.sh" \
   --aux-file "$T/indyr4400/fetch-assets.sh" --aux-file \
   "$T/indyr4400/kh-reset.sh" --aux-file "$T/indyr4400/indy.keymap" \
-  --aux-file "$T/indyr4400/ctl.py" --env-append-file \
-  "$T/indyr4400/station.env.fixture"
+  --aux-file "$T/indyr4400/ctl.py" --aux-file "$T/indyr4400/rn-wire.py" \
+  --env-append-file "$T/indyr4400/station.env.fixture"
 
 # star (VMID 240) — Darkstar (C#/mono 6.8) -> Xerox 8010 "Dandelion"
 #   -> Pilot + ViewPoint 2.0, logged on. ssh 5840. Silent exhibit (the 8010 has

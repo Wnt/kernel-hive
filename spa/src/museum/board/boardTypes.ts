@@ -1,0 +1,79 @@
+import type { StreamControlHandle } from '../../three/useStreamControl';
+import type { Glyph } from '../../ui/device/deviceTypes';
+
+/** Something printed on a key. Places are shares of its top, sizes pixels on a key as wide as a thumb needs. */
+export interface Mark {
+  text?: string;
+  glyph?: Glyph;
+  /** A sign that only computer keyboards have (signs.tsx). */
+  sign?: 'win' | 'menu' | 'cbm' | 'upLeft' | 'upRight' | 'downLeft' | 'downRight';
+  /** Two of the VIC-20's graphic signs, side by side on the front of the key (petscii.tsx). */
+  signs?: string;
+  x: number;
+  /** The middle of the print. */
+  y: number;
+  size: number;
+  anchor?: 'start' | 'middle' | 'end';
+  /** On the side towards the typist, not on top. */
+  front?: boolean;
+  /** In place of the board's ink. */
+  ink?: string;
+}
+
+/** A key of the real keyboard, in key pitches from the upper left corner. */
+export interface BoardKey {
+  id: string;
+  /** What a screen reader says. */
+  name: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  tone: string;
+  marks: Mark[];
+  /** The upper left corner that an L-shaped Enter key lacks. */
+  notch?: { w: number; h: number };
+}
+
+/** A part of the keyboard that is shown at a time. */
+export interface BoardPage {
+  id: 'all' | 'main' | 'more' | 'pad';
+  w: number;
+  h: number;
+  keys: BoardKey[];
+}
+
+/** How the keys of one keyboard are made. */
+export interface BoardLook {
+  /** The case round the keys, and the well they stand in. */
+  shell: string;
+  well: string;
+  tones: Record<string, string>;
+  ink: string;
+  font: string;
+  weight: number;
+  /** How far the top of a key lies inside its foot, in pixels: at the sides, behind, and towards the typist. */
+  slope: { side: number; back: number; front: number };
+  round: number;
+}
+
+export interface BoardSender {
+  press: (id: string) => void;
+  release: (id: string) => void;
+  /** How far down each key is, from 0 to 1. The same map until something changes. */
+  snapshot: () => ReadonlyMap<string, number>;
+  subscribe: (changed: () => void) => () => void;
+  /** Nothing stays pressed. */
+  releaseAll: () => void;
+}
+
+export interface Board {
+  look: BoardLook;
+  /** The whole keyboard with its keys where they really are. */
+  full: BoardPage;
+  /** Its middle block alone, for a page that is wide but not wide enough. */
+  middle?: (tall: boolean) => BoardPage;
+  /** The same keys closed up for the width of a phone; the first is the one to type on. */
+  narrow: BoardPage[];
+  sender: (control: () => StreamControlHandle | null) => BoardSender;
+}

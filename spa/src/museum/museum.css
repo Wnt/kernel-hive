@@ -34,6 +34,7 @@
 .museum-bar > * { pointer-events: auto; }
 .museum-bar > span { display: flex; gap: 8px; }
 .museum-corner { position: absolute; z-index: 6; top: var(--top); right: var(--right); display: flex; gap: 8px; }
+@media (orientation: landscape) { .museum-turn { display: none; } }
 .museum-wall-close { position: absolute; z-index: 71; top: var(--top); right: var(--right); }
 .museum-heard { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 

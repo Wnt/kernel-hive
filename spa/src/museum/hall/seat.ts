@@ -104,10 +104,12 @@ export function deskOf(model: Object3D, screens: Mesh[], front: Vector3): Desk |
   return { screen, keys, facing, down: tilt > LYING ? tilt : undefined };
 }
 
-/** Puts an eye that looks `ahead` where these points fill a picture of this shape. */
-export function fillPicture(all: Vector3[], ahead: Vector3, aspect: number, eye: PerspectiveCamera) {
-  const right = new Vector3().crossVectors(ahead, UP).normalize();
-  const up = new Vector3().crossVectors(right, ahead);
+/** Puts an eye that looks `ahead` where these points fill a picture of this shape. In a
+ *  `turned` one they lie on their side, their left end at the top of the page. */
+export function fillPicture(all: Vector3[], ahead: Vector3, aspect: number, eye: PerspectiveCamera, turned = false) {
+  const level = new Vector3().crossVectors(ahead, UP).normalize();
+  const upright = new Vector3().crossVectors(level, ahead);
+  const [right, up] = turned ? [upright, level.negate()] : [level, upright];
   const tall = Math.tan((FOV * Math.PI) / 360) * FILL;
   // For each way across the picture: the eye as near as it can be with all points
   // between the two edges, and the middle that goes with it.
@@ -119,12 +121,12 @@ export function fillPicture(all: Vector3[], ahead: Vector3, aspect: number, eye:
   const [x, y] = [fit(right, tall * aspect), fit(up, tall)];
   eye.position.set(0, 0, 0)
     .addScaledVector(right, x.middle).addScaledVector(up, y.middle).addScaledVector(ahead, Math.min(x.back, y.back));
-  eye.up.copy(UP);
+  eye.up.copy(up);
   eye.lookAt(eye.position.clone().add(ahead));
 }
 
 /** Puts an eye where the desk fills a picture of this shape. */
-export function lookAtDesk({ screen, keys, facing, down: lying, whole }: Desk, aspect: number, eye: PerspectiveCamera) {
+export function lookAtDesk({ screen, keys, facing, down: lying, whole }: Desk, aspect: number, eye: PerspectiveCamera, turned = false) {
   const down = lying ?? (keys.length ? DOWN : 0);
   const ahead = facing.clone().multiplyScalar(-Math.cos(down)).addScaledVector(UP, -Math.sin(down));
   const right = new Vector3().crossVectors(ahead, UP).normalize();
@@ -138,7 +140,7 @@ export function lookAtDesk({ screen, keys, facing, down: lying, whole }: Desk, a
       return at > low - spare && at < high + spare;
     });
   }
-  fillPicture([...screen, ...shown], ahead, aspect, eye);
+  fillPicture([...screen, ...shown], ahead, aspect, eye, turned);
 }
 
 export class Seat {
@@ -152,17 +154,22 @@ export class Seat {
   private eye = new PerspectiveCamera();
   private goal = new PerspectiveCamera();
   /** The desk and the shape of the picture that `goal` was made for. */
-  private made: { desk: Desk; aspect: number } | null = null;
+  private made: { desk: Desk; aspect: number; turned: boolean; bare: boolean } | null = null;
   private pose: Pose | null = null;
+  /** The page shows this machine's keyboard itself: what is left free is for the screen alone. */
+  bare = false;
   /** What a keyboard on the page hides of the picture, in pixels from its foot. */
   covered = 0;
   /** What the buttons hide, in pixels from its top. */
   over = 0;
+  /** In a tall picture the machine lies on its side, as large as in a wide one. */
+  turned = false;
+  private touched = window.matchMedia('(pointer: coarse)');
   private still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   /** `look` gives a machine's model as it stands there now, and its screens. */
   constructor(
-    private look: (machine: HallMachine) => { model: Object3D; screens: Mesh[]; pose?: Pose | null; keys?: () => Vector3[] } | null,
+    private look: (machine: HallMachine) => { model: Object3D; screens: Mesh[]; pose?: Pose | null; keys?: (close: boolean) => Vector3[] } | null,
     private redraw: () => void,
   ) {}
 
@@ -217,7 +224,10 @@ export class Seat {
     this.pose = seen.pose ?? null;
     this.desk = this.pose ? { screen: seen.screens.flatMap(corners), keys: [], facing: front }
       : deskOf(seen.model, seen.screens, front) ?? this.desk;
-    if (this.desk && seen.keys && !this.pose) this.desk = { ...this.desk, keys: seen.keys(), whole: true };
+    if (!this.desk || !seen.keys || this.pose) return;
+    // Fingers need the keys as large as they get, without the case round them. Seen more
+    // from above they would hardly grow, but the lamps would shine in the screen.
+    this.desk = { ...this.desk, keys: seen.keys(this.touched.matches), whole: true };
   }
 
   /** Moves on by dt seconds and says whether anything moved. */
@@ -249,12 +259,14 @@ export class Seat {
     const free = Math.max(0.35, 1 - (this.covered + this.over) / high);
     const fov = (2 * Math.atan(Math.tan((FOV * Math.PI) / 360) / free) * 180) / Math.PI;
     const aspect = wide / (high * free);
-    if (this.made?.desk !== this.desk || this.made.aspect !== aspect) {
+    const turned = this.turned && aspect < 1;
+    const { made, bare } = this;
+    if (made?.desk !== this.desk || made.aspect !== aspect || made.turned !== turned || made.bare !== bare) {
       if (this.pose) this.pose(this.goal, aspect);
-      else lookAtDesk(this.desk, aspect, this.goal);
-      if (!this.made || !this.pose) this.eye.quaternion.copy(this.goal.quaternion);
-      if (!this.made) this.eye.position.copy(this.goal.position);
-      this.made = { desk: this.desk, aspect };
+      else lookAtDesk(bare ? { ...this.desk, keys: [] } : this.desk, aspect, this.goal, turned);
+      if (!made || (!this.pose && made.turned === turned && made.bare === bare)) this.eye.quaternion.copy(this.goal.quaternion);
+      if (!made) this.eye.position.copy(this.goal.position);
+      this.made = { desk: this.desk, aspect, turned, bare };
       this.redraw();
     }
     const k = smooth(this.near);

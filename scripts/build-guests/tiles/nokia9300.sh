@@ -73,7 +73,9 @@ MEDIA="${MEDIA:-/data/assets-staging/symbian-s80/nokia9300-golden/xdg}"
 UIDBASE="${UIDBASE:-2621440}"
 GOLDEN_OVERLAY="${GOLDEN_OVERLAY-/data/assets-staging/symbian-s80/nokia9300-overlay}"
 # The fork commit the station runs — ONE combination with the golden, the
-# SysState overlay and the launch switches: s80-integration @ d9bd13ac9
+# SysState overlay and the launch switches: s80-integration @ ddc13d3ab
+# (2026-12-23) = d9bd13ac9 + s80-connmon (RConnection monitoring for the
+# Connection manager, URL recognition for Desk web links); d9bd13ac9
 # (2026-12-20) = 0c22e86bb (content wave, 2026-09-28: 0dd7cab29, agent I10's
 # every Series 80 branch of the wave I2-I9 + the full ROM stack s80-rom-full
 # @ 20ee52b11 + the sub-byte bitmap expander G4; s80-content @ 93df7a8fb,
@@ -82,7 +84,7 @@ GOLDEN_OVERLAY="${GOLDEN_OVERLAY-/data/assets-staging/symbian-s80/nokia9300-over
 # UIDs, RFs::NotifyChange; printing: an orderly TCP close, Write data copied
 # on arrival, an empty Write completes, RComm::Open fails honestly).
 export EKA2L1_FORK_BRANCH="${EKA2L1_FORK_BRANCH:-s80-integration}"
-export EKA2L1_FORK_PIN="${EKA2L1_FORK_PIN:-d9bd13ac9afe3667c76d91ba42bfdeab03a57b53}"
+export EKA2L1_FORK_PIN="${EKA2L1_FORK_PIN:-ddc13d3abd0c1acfa348bb1f7744addc3e3476b1}"
 
 # The golden ledger (golden v5, measured 2026-12-20: v4 + the print
 # settings for hpm477; docs/guests/nokia9300.md §Golden).

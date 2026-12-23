@@ -135,6 +135,8 @@
         "$T/indyr4400/indy.keymap",
         "--aux-file",
         "$T/indyr4400/ctl.py",
+        "--aux-file",
+        "$T/indyr4400/rn-wire.py",
         "--env-append-file",
         "$T/indyr4400/station.env.fixture"
       ],
@@ -144,6 +146,7 @@
         "streamhost/stations/indyr4400/kh-reset.sh",
         "streamhost/stations/indyr4400/indy.keymap",
         "streamhost/stations/indyr4400/ctl.py",
+        "streamhost/stations/indyr4400/rn-wire.py",
         "streamhost/stations/indyr4400/station.env.fixture"
       ]
     }
@@ -178,7 +181,7 @@
       "File System Navigator"
     ],
     "blurb": "The other Indy. SGI sold the 1993 pizza-box in several MIPS grades, and this is the R4400 \u2014 the faster, larger-cache sibling of the R4600 next to it in the hall, and the chip SGI put in the Indigo\u00b2 and the Challenge servers. Same blue case, same 24-bit XL graphics, same IRIX 6.5 \u2014 a different processor inside, and the reason the two sit side by side.",
-    "notes": "Live streamhost station, HOST-NATIVE since the 2026-09 de-bridging (rule 13). Iris (github.com/techomancer/iris, BSD-3; the museum runs a fork), a userspace Rust SGI Indy emulator, runs directly on the host inside a systemd-nspawn container and publishes its own framebuffer and input planes -- there is no captured Debian kiosk, no QEMU, no X server and no window left in the path. It was a bridge until then, and the conversion is why: one pointer move took 361 ms to reach the framebuffer through QEMU PS/2 -> guest X -> winit -> llvmpipe -> dbus, against 68 ms for the host-native MAME `irix` sibling. The DELIBERATE pair to that station: same museum machine, different silicon (R4400 vs R4600) and a different emulator. Pointer is absolute through a closed loop on Iris's VC2 hardware-cursor registers; sound comes from the emulated HAL2 over a named pipe; networking is still off. archetype beige-tower-crt. See docs/guests/indyr4400.md."
+    "notes": "Live streamhost station, HOST-NATIVE since the 2026-09 de-bridging (rule 13). Iris (github.com/techomancer/iris, BSD-3; the museum runs a fork), a userspace Rust SGI Indy emulator, runs directly on the host inside a systemd-nspawn container and publishes its own framebuffer and input planes -- there is no captured Debian kiosk, no QEMU, no X server and no window left in the path. It was a bridge until then, and the conversion is why: one pointer move took 361 ms to reach the framebuffer through QEMU PS/2 -> guest X -> winit -> llvmpipe -> dbus, against 68 ms for the host-native MAME `irix` sibling. The DELIBERATE pair to that station: same museum machine, different silicon (R4400 vs R4600) and a different emulator. Pointer is absolute through a closed loop on Iris's VC2 hardware-cursor registers; sound comes from the emulated HAL2 over a named pipe; its Ethernet is on the museum's offline network, web only. archetype beige-tower-crt. See docs/guests/indyr4400.md."
   },
   "emulator": {
     "family": "Iris",
@@ -197,5 +200,20 @@
     "keyboard": "verified",
     "fixture": "SGI Indy (MIPS R4400, 256 MB, XL 24-bit) IRIX 6.5.22 on the Indigo Magic Desktop (4Dwm, demos session) in the museum's fork of Iris, HOST-NATIVE at 1280x1024: no kiosk, no QEMU, no X server, no window. The scene is the Toolchest docked upper-left and the microphone / camera / Start.Demos / buttonfly / buttonflyAudio / fsn / demos / dumpster / Welcome_to_SGI icon column down the right edge over the textured background, nothing else open. Reset is an in-process restore of the IRIS_STATE snapshot over the station's one mamectl/1 socket (LOADST golden, measured 0.7-1.5 s), with a cold boot as the loud bounded fallback after two launches that restore and never ack. Converted from the QEMU bridge on 2026-09-10; the bridge's loadvm-golden checkpoint is retired with the kiosk that held it. mouse/keyboard verified 2026-09-10 from a real Chrome against the public gallery: 5/5 pointer targets within 1 px judged by the guest's own VC2 cursor, a Toolchest menu opened and drag-navigated, `uname -aRs` typed with no dropped characters, and the SPA's own 'Restore to golden snapshot' bringing the scene back with the pointer live 1 px from target."
   },
-  "migrationExceptions": []
+  "migrationExceptions": [],
+  "network": {
+    "status": "host-only",
+    "note": "retronet web plane: the Indy's on-board SEEQ 80C03 leaves the container as Ethernet frames on a unix socket (Iris backend stream:unix), and rn-wire.py on the host carries them to the persistent tap indyr4400rn0 on vmbr-rn. The container itself keeps --private-network with only lo. Static 10.99.0.46/24 in the guest, no default route: it reaches the gateway CT 10.99.0.2 and the bridge's other guests, never labhost, the LAN or the internet. docs/lab/retronet/STATION-indyr4400.md"
+  },
+  "retronet": {
+    "planes": [
+      "web"
+    ],
+    "address": "10.99.0.46",
+    "addressing": "static",
+    "link": "tap indyr4400rn0 on vmbr-rn",
+    "guard": "INDYR4400RN-IN",
+    "joined": "2026-12-23",
+    "doc": "docs/lab/retronet/STATION-indyr4400.md"
+  }
 }
