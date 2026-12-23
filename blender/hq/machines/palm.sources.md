@@ -65,3 +65,38 @@ Left out: the Graffiti alphabet sticker on the memory door. Some units carry it 
 
 Missing photos: the 3Com cradle's own mark close up; the cradle from the rear and underneath, with the cable's exit; the left side of the
 handheld square on.
+
+## Inside
+
+Unit `palm` (`palm_open.py`, `palm_inboard.py`, `palm_layout.py`, `palm_inart.py`). The cradle and its cable are another near group and stay away; the handheld
+turns its back to the visitor at the lean it has in the cradle. Pictures: `video/` frames of Stk9m9JULFc (a teardown of the PalmPilot Professional) and
+fJ87eANAZjM (the memory door open). Both show machines of the months before 3Com's label (U.S. Robotics on the rear label, card 170-0087, date codes of 1997);
+no picture of the inside of a machine with the 3Com label was found, so the board is that of the earlier label.
+
+**How it was measured.** Frames 12m20s and 08m20s were squared up on the rim of the front moulding, whose size is the closed model's. The battery compartment,
+the ten contacts, the contrast wheel and the third screw then fall on the closed model's within about 1.5 mm; where they differ the closed model decides.
+
+| Item | Modelled | Source | Basis |
+|---|---|---|---|
+| Main board | outline, opening for the battery tray, four holes, 1 mm thick | internals/levy-ja-takakansi, pcb/takakansi-irti | SCALED; edges hidden by the case ESTIMATE |
+| Depth of the board | rear side 7.3 mm from the back | ports/alareuna-liitin-ja-lukot (contacts near the parting line); the wheel lies on it | SCALED, about 1 mm. The closed model's contacts are a stand-in 2.8 mm nearer to the opening |
+| Processor | Motorola DragonBall XC68328PV16V, 144 pins, 20 mm square, text on its side | pcb/emolevy-muistikortti | SCALED; pin count and size from the package |
+| Memory card | two Toshiba TC518512AFT-80V, one SEC ROM, 72 contacts, white print | pcb/muistiluukku-auki, internals/levy-ja-takakansi | SCALED; ROM's part number only partly readable; tracks free |
+| Socket of the card | cream, two arms with latches, amber tape over two thirds of the legs | same | SCALED; heights ESTIMATE |
+| Display connector P2 and flat lead | brown lid, 20 legs; white lead round the edge of the board | pcb/emolevy-ja-telakka, case/takakannen-sisapuoli | SCALED; the hidden half of the lead ESTIMATE |
+| Backup capacitor C2, crystal, three coils, five tantalum capacitors, reset switch S2, U2 (LTC1385CG), U53, resistors | in place | the same four frames | SCALED; heights ESTIMATE; small parts by kind, values not read |
+| Contrast wheel, springs, contact strip, tray | the closed model's own | | see above |
+| Print on the board | what can be read; Z1 to Z8 are numbered freely | same | SCALED |
+| Battery tray and the plate behind the display | black, one part | monitor/nayttomoduuli-irti shows its edge | tray SCALED; plate, ribs and clips ESTIMATE |
+| Display | touch glass with pale border and stepped conductors; LCD behind its upper part | monitor/nayttomoduuli-irti | front SCALED; thickness, rear side ESTIMATE |
+| Buttons | tall black keys on a pale mat, green power button at its left end | monitor/nayttomoduuli-irti | form SCALED, heights and outline of the mat ESTIMATE |
+| Sounder | piezo disc 19.6 mm, red and black lead to J1, glued into a ring in the back | pcb/takakansi-irti, case/takakannen-sisapuoli | SCALED |
+| Back case and memory door, inside | openings, ring, boss, ribs, lettering 160-0052-02 and 160-0055-02 | case/takakannen-sisapuoli, internals/levy-ja-takakansi | SCALED; heights ESTIMATE; small ribs left out |
+| Screws | three, black, cross recess | pcb/muistikortti-irti | heads from the closed model, length ESTIMATE |
+| AAA cells | made-up sleeve, 44 x 10.1 mm | standard size, a little smaller to clear the springs | - |
+| Board's front side, rear of the card | plain | no photo | ESTIMATE |
+
+Order of the steps: stylus, battery cover, three screws and back as in the teardown. There the board came out together with the display, so the front comes off first here as well.
+The memory door is taken off earlier than in the teardown, where it stayed on the back.
+
+Missing photos: the board's front side, the display's rear side and its lead, the rear of the memory card, the front case from inside.
