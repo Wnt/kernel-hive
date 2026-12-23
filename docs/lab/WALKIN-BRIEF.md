@@ -266,7 +266,6 @@ are there to be read about.
 | `signalEndpoint` / `transport` for every station **except the visitor's own clone** | These are the interactive surface. A walk-in gets exactly one of them, minted by the claim |
 | Station liveness — running / paused / stopped / wedged | Not in the manifest today, and it stays out of the walk-in plane. Pool availability for the three playable OSes is the only status a walk-in sees |
 | `/fleet`, `/admin`, `/clientcmd/admin` (already refused for everyone public) | Operator surfaces. `GET /clientcmd` (the poll) and `POST /clientlog` ARE served, since 2026-09-08: a walk-in tab reports and is reachable by `clientcmd.sh sessions`/`eval` like any signed-in tab (`clientcmd-admin-security.md`) |
-| `/museum` (3D hall) | Its tiles are live surfaces, not stills. Out of scope for v1 |
 | Any station whose registry carries `listing.state=hidden` | Dark-launched exhibits are not public yet, walk-ins included |
 
 **Projection is an allowlist, in `gate.py`.** The walk-in manifest is built by
@@ -328,7 +327,9 @@ clone at `/walkin/play/<os>` and carries the pool meter; every other card is
 plainly a placard — a printed line, never a broken button. The walk-in arrives
 for Windows 3.11 and leaves knowing the lab has sixty other machines in it.
 Reset button = discard my clone, give me a fresh one (visitor-facing **reset**,
-mechanism: respawn). No museum hall, no fleet table.
+mechanism: respawn). The 3D museum shows the same: every room is open, the
+machines of the pool are used as a clone and the rest show their stills. No fleet
+table.
 
 **Why one app and not two.** The first cut booted a separate walk-in app off the
 path, which broke for the one visitor it was built for: the gate allows a

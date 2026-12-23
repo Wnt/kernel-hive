@@ -153,7 +153,7 @@ export async function openStation(page, base, id, opts = {}) {
   if (direct) {
     await page.goto(`${base}${target}`, { waitUntil: 'domcontentloaded', timeout: 30000 });
   } else {
-    await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await page.goto(`${base.replace(/\/$/, '')}/grid`, { waitUntil: 'domcontentloaded', timeout: 30000 });
     // The grid renders asynchronously; "Loading the collection…" is a real
     // stuck state, so wait for a card rather than a fixed sleep.
     try {

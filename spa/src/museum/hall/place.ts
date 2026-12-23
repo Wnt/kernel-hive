@@ -2,13 +2,17 @@
 // is in the files: every surface is colour x light, with nothing left to
 // compute per frame.
 import {
-  BoxGeometry, BufferAttribute, BufferGeometry, Color, DataTexture, DoubleSide, Group, Mesh,
-  MeshBasicMaterial, SRGBColorSpace, ShaderMaterial, Vector3,
-  type IUniform, type Texture,
+  Box3, BoxGeometry, BufferAttribute, BufferGeometry, Color, DataTexture, DoubleSide, Group, Mesh,
+  MeshBasicMaterial, Plane, SRGBColorSpace, ShaderMaterial, Vector3,
+  type IUniform, type Object3D, type Texture, type WebGLCubeRenderTarget,
 } from 'three';
 import { fetchFile, fetchPacked, type TextureShelf } from './files';
+import { ATLAS_SIZE, BAKED_SIZE, LEAN } from './lean';
 import { cardButtonShares } from './paper';
 import type { Place as Placement, Walk } from './ground';
+import {
+  finishOf, finishUniforms, SHINE_FRAGMENT, SHINE_VERTEX, SHINE_VERTEX_MAIN, shineUniforms, smoothNormals,
+} from './shine';
 
 interface Packed { offset: number; low: number[]; step: number[] }
 interface PackedExhibit { offset: number; vertices: number; triangles: number; light: number }
@@ -26,6 +30,8 @@ interface Spec {
   exposure: number;
   screens: number;
   sky: [number, number, number];
+  /** The way it shines, and its colour; only the entrance hall has clear glass in its roof. */
+  sun?: { way: [number, number, number]; color: [number, number, number] };
   place: Placement;
   lamps: Lamp[];
   materials: Record<string, { color: string; tex: string | null; emit: number; alpha?: number }>;
@@ -79,6 +85,9 @@ export interface TourPart {
 }
 export interface HallMachine extends TourMachine {
   floor: boolean;
+  /** Metres it moves to its right and forward to come apart: the table beside it is gone then,
+   *  and its parts need the middle of the hollow. */
+  aside: [number, number];
   holder: Group;
   target: Mesh;
   body: Mesh | null;
@@ -89,8 +98,18 @@ export interface HallMachine extends TourMachine {
 }
 /** A button on a card: what to aim at, and the button itself to draw a line round. */
 interface CardButton { unit: Unit; target: Mesh; frame: Mesh }
-export interface Card { mesh: Mesh; target: Mesh; face: ShaderMaterial; buttons: CardButton[] }
-export interface Place { group: Group; machines: HallMachine[]; spec: Spec; walls: Mesh[]; light: Texture }
+export interface Card { mesh: Mesh; target: Mesh; face: ShaderMaterial; blank: Texture; buttons: CardButton[] }
+export interface Place {
+  group: Group;
+  machines: HallMachine[];
+  spec: Spec;
+  walls: Mesh[];
+  light: Texture;
+  /** What its copper, tables and floor mirror (shine.ts), and how far its walls are from the middle. */
+  shine: Record<string, IUniform>;
+  reach: number;
+  around: WebGLCubeRenderTarget | null;
+}
 
 const VERTEX = `
   attribute vec4 albedo;
@@ -99,11 +118,18 @@ const VERTEX = `
     varying vec3 vLight;
   #else
     attribute vec2 light;
-    varying vec2 vLight;
+    centroid varying vec2 vLight;
   #endif
   varying vec2 vUv;
   varying vec4 vAlbedo;
+  #ifdef SHINE
+    ${SHINE_VERTEX}
+  #endif
+  #include <clipping_planes_pars_vertex>
   void main() {
+    #ifdef SHINE
+      ${SHINE_VERTEX_MAIN}
+    #endif
     vUv = uv;
     #ifdef LIGHT_IN_VERTEX
       vLight = light.rgb;
@@ -115,7 +141,9 @@ const VERTEX = `
     #else
       vAlbedo = vec4(1.0, 1.0, 1.0, 0.0);
     #endif
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+    gl_Position = projectionMatrix * mvPosition;
+    #include <clipping_planes_vertex>
   }`;
 const FRAGMENT = `
   uniform sampler2D map;
@@ -133,9 +161,15 @@ const FRAGMENT = `
   #ifdef LIGHT_IN_VERTEX
     varying vec3 vLight;
   #else
-    varying vec2 vLight;
+    // At an edge the middle of a pixel lies beside the piece, where the picture holds the light of another.
+    centroid varying vec2 vLight;
   #endif
+  #ifdef SHINE
+    ${SHINE_FRAGMENT}
+  #endif
+  #include <clipping_planes_pars_fragment>
   void main() {
+    #include <clipping_planes_fragment>
     vec3 surface = color * vAlbedo.rgb;
     #ifdef HAS_MAP
       surface *= texture2D(map, vUv).rgb;
@@ -152,6 +186,9 @@ const FRAGMENT = `
     // A touch of contrast and colour, before the tone curve softens both.
     seen = 0.2 * pow(max(seen, 1e-5) / 0.2, vec3(contrast));
     seen = max(mix(vec3(dot(seen, vec3(0.2126, 0.7152, 0.0722))), seen, richness), 0.0);
+    #ifdef SHINE
+      seen = shine(seen, surface, light * gain);
+    #endif
     // One bad pixel would blacken every machine lit by a picture of the hall.
     if (!(seen.r + seen.g + seen.b < 1e4)) seen = vec3(0.0);
     gl_FragColor = vec4(seen, opacity);
@@ -178,6 +215,16 @@ function shader(defines: Record<string, string>, uniforms: Record<string, IUnifo
     },
   });
 }
+
+/** What hangs over the tables or stands tall beside them. */
+const OVERHEAD = /^(copper|shade|lamp|white)$/;
+/** Of those, what lies behind both planes is left out: bench.ts looks past the lamps. */
+export const PAST_LAMPS = { height: new Plane(new Vector3(0, -1, 0)), depth: new Plane(new Vector3(0, 0, -1)) };
+export function seeLamps() {
+  PAST_LAMPS.height.constant = 1e3;
+  PAST_LAMPS.depth.constant = 1e3;
+}
+seeLamps();
 
 /** Undo cook.py's 16-bit packing. flip: pictures have their first row at the top. */
 function widen(raw: ArrayBuffer, { offset, low, step }: Packed, count: number, flip = false) {
@@ -207,12 +254,20 @@ function exhibitGeometry(raw: ArrayBuffer, { offset, vertices, triangles, light 
   return geometry;
 }
 
-const TARGET = new BoxGeometry(1.1, 0.7, 0.8);
+/** Metres from the middle of the entrance hall to its wall. */
+const AULA_REACH = 20;
+const TARGET_SIZE = new Vector3(1.1, 0.7, 0.8);
+const TARGET = new BoxGeometry(...TARGET_SIZE.toArray());
 const CARD_TARGET = new BoxGeometry(0.26, 0.32, 0.18);
 const CARD_SCALE = 1.4;
-const BLANK = new DataTexture(new Uint8Array([255, 253, 248, 255]), 1, 1);
-BLANK.colorSpace = SRGBColorSpace;
-BLANK.needsUpdate = true;
+/** An unprinted card. Each place has its own: one kept for good would keep hold of
+ *  every graphics context that ever drew it, and of all the memory in it. */
+function blankPaper() {
+  const blank = new DataTexture(new Uint8Array([255, 253, 248, 255]), 1, 1);
+  blank.colorSpace = SRGBColorSpace;
+  blank.needsUpdate = true;
+  return blank;
+}
 
 /** The last two triangles of a baked card are its printed face, corners in reading order. */
 function buildCard(geometry: BufferGeometry, paper: ShaderMaterial, face: ShaderMaterial, units: Unit[]): Card {
@@ -235,7 +290,7 @@ function buildCard(geometry: BufferGeometry, paper: ShaderMaterial, face: Shader
   const middle = (k: number) => (position.getComponent(position.count - 4, k) + position.getComponent(position.count - 1, k)) / 2;
   target.position.set(middle(0), middle(1), middle(2));
   const corners = [4, 3, 2].map((back) => new Vector3().fromBufferAttribute(position, position.count - back));
-  return { mesh, target, face, buttons: buildButtons(units, corners) };
+  return { mesh, target, face, blank: face.uniforms.map.value as Texture, buttons: buildButtons(units, corners) };
 }
 
 /** How far beside a button one may aim, in metres. */
@@ -267,9 +322,40 @@ function buildButtons(units: Unit[], [origin, right, down]: Vector3[]): CardButt
   });
 }
 
+/** Makes what one aims at as large as the model: a cabinet on the floor can be metres wide. */
+export function cover({ holder, target }: Pick<HallMachine, 'holder' | 'target'>, model: Object3D) {
+  holder.updateMatrixWorld(true);
+  const back = holder.matrixWorld.clone().invert();
+  const all = new Box3().setFromCenterAndSize(target.position, target.scale.clone().multiply(TARGET_SIZE));
+  model.traverse((part) => {
+    if (!(part instanceof Mesh)) return;
+    const { geometry } = part as Mesh;
+    geometry.computeBoundingBox();
+    all.union(geometry.boundingBox!.clone().applyMatrix4(back.clone().multiply(part.matrixWorld)));
+  });
+  all.getCenter(target.position);
+  all.getSize(target.scale).divide(TARGET_SIZE);
+}
+
 /** Prints a picture on a card, or leaves it blank. */
-export function printCard({ face }: Card, picture: Texture | null) {
-  face.uniforms.map.value = picture ?? BLANK;
+export function printCard({ face, blank }: Pick<Card, 'face' | 'blank'>, picture: Texture | null) {
+  face.uniforms.map.value = picture ?? blank;
+}
+
+/** The picture of a part's baked light. */
+export const lightOf = ({ file }: Pick<TourPart, 'file'>) => `${file}-light.webp`;
+
+/** The Onyx lays its boards out wider than its hollow is at the back: it comes to
+ *  the middle and forward, to where the walls open. */
+const ROOM_APART: Record<string, [number, number]> = { onyx: [0.9, 0.35] };
+
+/** How far to the right and forward a machine moves to come apart. One that has a table
+ *  beside it goes before its visitor, who stands before the middle of the hollow. */
+export function asideOf({ key, with: joined = [] }: Pick<TourMachine, 'key' | 'with'>, matrix: number[], stops: Walk['stops']): [number, number] {
+  if (!joined.some(({ model }) => model.startsWith('table_'))) return [0, 0];
+  if (ROOM_APART[key]) return ROOM_APART[key];
+  const stand = stops.find((stop) => stop.key === key)?.stand;
+  return [stand ? (stand[0] - matrix[12]) * matrix[0] + (stand[1] - matrix[14]) * matrix[2] : 0, 0];
 }
 
 export async function buildPlace(part: TourPart, shelf: TextureShelf): Promise<Place> {
@@ -277,15 +363,23 @@ export async function buildPlace(part: TourPart, shelf: TextureShelf): Promise<P
   const [spec, raw, lightMap, atlas] = await Promise.all([
     fetchFile(`${name}.json`).then((response) => response.json() as Promise<Spec>),
     fetchPacked(`${name}.bin`),
-    shelf.get(`${name}-light.webp`, { srgb: false, repeat: false, mipmaps: false }),
-    shelf.get('atlas.webp', { repeat: false }),
+    shelf.get(lightOf(part), { srgb: false, repeat: false, mipmaps: false, most: LEAN ? BAKED_SIZE : Infinity }),
+    shelf.get('atlas.webp', { repeat: false, most: LEAN ? ATLAS_SIZE : Infinity }),
   ]);
   const group = new Group();
   group.position.set(...spec.place.pos);
   group.rotation.y = spec.place.rotY;
   const shared = { range: { value: spec.range }, gain: { value: gainOf(spec) } };
+  const shining = shineUniforms();
+  // The way in is part of a room's outline, so only its sides and its back tell how large it is.
+  const { outline } = part.walk;
+  const reach = part.walk.door
+    ? (Math.max(...outline.map(([x]) => x)) - Math.min(...outline.map(([, z]) => z))) / 2 + 0.7 : AULA_REACH;
+  (shining.middle.value as Vector3).set(0, part.walk.door ? 1.8 : 3, 0).applyEuler(group.rotation).add(group.position);
 
   const walls: Mesh[] = [];
+  // One shape at a time with a pause between them, so that a visitor already walking about is not held up.
+  let smoothing: Promise<unknown> = Promise.resolve();
   await Promise.all(spec.meshes.map(async (mesh) => {
     const material = spec.materials[mesh.material];
     const geometry = new BufferGeometry();
@@ -302,14 +396,25 @@ export async function buildPlace(part: TourPart, shelf: TextureShelf): Promise<P
     if (inVertices) defines.LIGHT_IN_VERTEX = '';
     if (map) defines.HAS_MAP = '';
     const alpha = material.alpha ?? 1;
+    const finish = finishOf(mesh.material);
+    if (finish) {
+      defines.SHINE = '';
+      smoothing = smoothing.then(() => new Promise((resolve) => { setTimeout(resolve); })).then(() => smoothNormals(geometry));
+      await smoothing;
+    }
     const built = new Mesh(geometry, shader(defines, {
       ...shared, map: { value: map }, lightMap: { value: lightMap },
       color: { value: new Color(material.color) }, emit: { value: material.emit },
+      ...(finish && { ...shining, ...finishUniforms(finish) }),
     }, alpha));
+    if (mesh.kind === 'small' && OVERHEAD.test(mesh.material)) {
+      Object.assign(built.material, { clipping: true, clipIntersection: true, clippingPlanes: Object.values(PAST_LAMPS) });
+    }
     if (alpha === 1) walls.push(built);
     group.add(built);
   }));
 
+  const blank = blankPaper();
   const exhibitMaterial = shader({ LIGHT_IN_VERTEX: '', HAS_MAP: '', EXHIBIT: '' }, {
     ...shared, map: { value: atlas }, screens: { value: spec.screens },
   });
@@ -326,7 +431,7 @@ export async function buildPlace(part: TourPart, shelf: TextureShelf): Promise<P
     let card: Card | null = null;
     if (baked.card) {
       card = buildCard(exhibitGeometry(raw, baked.card, spec.scale), exhibitMaterial, shader(
-        { LIGHT_IN_VERTEX: '', HAS_MAP: '', EXHIBIT: '' }, { ...shared, map: { value: BLANK } },
+        { LIGHT_IN_VERTEX: '', HAS_MAP: '', EXHIBIT: '' }, { ...shared, map: { value: blank } },
       ), about.open ?? []);
       holder.add(card.mesh, card.target, ...card.buttons.flatMap(({ target, frame }) => [target, frame]));
     }
@@ -339,8 +444,8 @@ export async function buildPlace(part: TourPart, shelf: TextureShelf): Promise<P
     }
     holder.add(target);
     group.add(holder);
-    return { ...about, floor: baked.floor ?? false, holder, target, body, card };
+    return { ...about, floor: baked.floor ?? false, aside: asideOf(about, baked.matrix, part.walk.stops), holder, target, body, card };
   });
   group.updateMatrixWorld(true);
-  return { group, machines, spec, walls, light: lightMap };
+  return { group, machines, spec, walls, light: lightMap, shine: shining, reach, around: null };
 }

@@ -70,9 +70,9 @@ pub struct MouseState {
     pub(crate) resume_epoch: u64,
     /// When the last warpd MOTION was sent (hybrid-buttons race guard; see type2).
     last_move: Option<std::time::Instant>,
-    /// Highest client stamp (`cseq`) whose POSITION has been applied. An absolute
-    /// move older than this is stale — the client has already told us where the
-    /// pointer went after it — so it is dropped instead of rewinding the cursor.
+    /// The client stamp (`cseq`) last applied, for the telemetry only: which stamp
+    /// is stale is each session's own question (`KeyState::advance`), as every
+    /// client counts from zero.
     applied_cseq: u32,
     /// Last absolute position actually applied, so a button's CARRIED point is
     /// only injected when it says something new. In the common case the move
@@ -84,7 +84,7 @@ pub struct MouseState {
 
 /// Is client stamp `a` newer than `b`? Signed wrap-around compare, so the u32
 /// rolling over is a seam rather than a cliff.
-fn newer(a: u32, b: u32) -> bool {
+pub(crate) fn newer(a: u32, b: u32) -> bool {
     (a.wrapping_sub(b) as i32) > 0
 }
 
@@ -94,13 +94,24 @@ impl MouseState {
         self.applied_cseq
     }
 
+    fn note_button(&mut self, btn: u8, down: bool) {
+        let bit = 1u8 << (btn & 7);
+        if down {
+            self.buttons |= bit;
+        } else {
+            self.buttons &= !bit;
+        }
+    }
+
+    fn is_down(&self, btn: u8) -> bool {
+        self.buttons & (1u8 << (btn & 7)) != 0
+    }
+
     /// Re-arm the per-CONNECTION fields for a new client session while KEEPING
     /// the guest-cursor position model (`rel`) and the daemon-wide re-home epochs.
     /// The guest cursor belongs to the guest, not the browser tab: a reload (a new
     /// WebTransport session) must keep tracking from where the cursor actually is,
-    /// not re-seed and force the visitor to corner-chase. Only the per-client stamp
-    /// state resets, because the SPA restarts its `cseq` counter each session --
-    /// persisting a high stamp would drop the new client's early moves as stale.
+    /// not re-seed and force the visitor to corner-chase.
     pub(crate) fn reset_for_session(&mut self) {
         self.applied_cseq = 0;
         self.last_abs = None;
@@ -351,6 +362,34 @@ pub async fn rel_motion_bounded(cap: &Capture, dx: i32, dy: i32) {
 
 pub async fn button(cap: &Capture, btn: u32, down: bool) {
     crate::input_telemetry::record_edge(false);
+    send_button(cap, btn, down).await;
+}
+
+/// When a release on QEMU's own mouse is said again, after it was first sent.
+const RELEASE_RESTATE_MS: [u64; 2] = [150, 450];
+
+/// Say a release again. QEMU's PS/2 mouse DROPS a packet its 16-byte queue has
+/// no room for, and everything while the guest has reporting off, and answers
+/// OK all the same; the button then stays down until the mouse next moves. The
+/// packet states the whole mask, so a repeat is a no-op to a guest that got the
+/// first. Stops as soon as the button is down again.
+fn restate_release(cap: &Capture, mouse: &SharedMouse, btn: u32) {
+    let (cap, mouse) = (cap.clone(), mouse.clone());
+    tokio::spawn(async move {
+        let sent = tokio::time::Instant::now();
+        for ms in RELEASE_RESTATE_MS {
+            tokio::time::sleep_until(sent + std::time::Duration::from_millis(ms)).await;
+            // Held across the send: a press notes itself here before it is sent.
+            let st = mouse.lock().await;
+            if st.is_down(btn as u8) {
+                return;
+            }
+            send_button(&cap, btn, false).await;
+        }
+    });
+}
+
+async fn send_button(cap: &Capture, btn: u32, down: bool) {
     let Some(conn) = cap.main_conn.as_ref() else {
         return;
     };
@@ -538,6 +577,15 @@ pub async fn handle(
     if !crate::idle::wake_for_input().await {
         return;
     }
+    if matches!(rec[0], 1 | 2 | 4 | 6) {
+        let released = crate::key_state::release_vanished(cap, cfg, router, keys).await;
+        if !released.is_empty() {
+            let mut st = mouse.lock().await;
+            for btn in released {
+                st.note_button(btn, false);
+            }
+        }
+    }
     match rec[0] {
         1 if rec.len() >= 5 => {
             let x = u16::from_le_bytes([rec[1], rec[2]]) as u32;
@@ -550,7 +598,7 @@ pub async fn handle(
                 let mut st = mouse.lock().await;
                 if rec.len() >= 9 {
                     let cseq = u32::from_le_bytes([rec[5], rec[6], rec[7], rec[8]]);
-                    if !newer(cseq, st.applied_cseq) {
+                    if !keys.lock().await.advance(cseq) {
                         return;
                     }
                     st.applied_cseq = cseq;
@@ -565,15 +613,9 @@ pub async fn handle(
             let btn = rec[1] as u32;
             let down = rec[2] != 0;
             crate::input_telemetry::set_button(btn as u8, down);
-            {
-                let mut st = mouse.lock().await;
-                let bit = 1u8 << (btn & 7);
-                if down {
-                    st.buttons |= bit;
-                } else {
-                    st.buttons &= !bit;
-                }
-            }
+            mouse.lock().await.note_button(btn as u8, down);
+            // Before the edge, so a session cut short on the way still owes the release.
+            keys.lock().await.note_button(btn as u8, down);
             // THE CARRIED POSITION. The client states where this edge happens, in
             // the same atomic record as the edge, so the press can no longer be
             // separated from its coordinates by the network. Applied FIRST and in
@@ -597,14 +639,14 @@ pub async fn handle(
                 // Newer than anything applied, AND actually somewhere else: when
                 // the move datagram already won its race this is the position we
                 // are on, and re-sending it is pure cost.
-                if newer(cseq, st.applied_cseq) && st.last_abs != Some(at) {
+                let fresh = keys.lock().await.advance(cseq);
+                if fresh {
                     st.applied_cseq = cseq;
+                }
+                if fresh && st.last_abs != Some(at) {
                     st.last_abs = Some(at);
                     Some(at)
                 } else {
-                    if newer(cseq, st.applied_cseq) {
-                        st.applied_cseq = cseq;
-                    }
                     None
                 }
             } else {
@@ -674,6 +716,9 @@ pub async fn handle(
                 }
                 button(cap, btn, down).await;
                 crate::x11_warp::edge_done();
+                if !down {
+                    restate_release(cap, mouse, btn);
+                }
             }
         }
         // Routing, pacing, per-session held-state and the eventual teardown

@@ -39,7 +39,7 @@ class TestFence(unittest.TestCase):
 
     def test_the_operator_surfaces_stay_invisible(self):
         # /clientcmd/admin is the WRITE half (enqueue, arbitrary-JS eval): box-side only.
-        for path in ("/fleet", "/fleet-table.json", "/admin", "/clientcmd/admin", "/museum"):
+        for path in ("/fleet", "/fleet-table.json", "/admin", "/clientcmd/admin", "/signal/win311.json"):
             self.assertFalse(gate.allows(path, self.WALKIN), path)
 
     def test_the_fleets_interactive_surface_is_refused_except_its_own_clone(self):
@@ -49,8 +49,8 @@ class TestFence(unittest.TestCase):
         for path in ("/signal/os2warp.json", "/signal/index.json", "/webrtc/os2warp/offer", own):
             self.assertFalse(gate.allows(path, self.WALKIN), path)
 
-    def test_the_gallery_manifest_itself_is_not_reachable(self):
-        self.assertFalse(gate.allows("/gallery-manifest.json", self.WALKIN))
+    def test_the_lineup_is_public_and_the_tiles_are_not(self):
+        self.assertTrue(gate.allows("/gallery-manifest.json", self.WALKIN))
         self.assertFalse(gate.allows("/tiles.json", self.WALKIN))
 
     def test_invited_sessions_keep_the_behaviour_they_had(self):

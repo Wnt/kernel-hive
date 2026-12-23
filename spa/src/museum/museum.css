@@ -1,4 +1,5 @@
-.museum { position: absolute; inset: 0; overflow: hidden; background: #d9d8d4; }
+/* Android would tint the whole hall blue at a tap: to it the picture is one big button. */
+.museum { position: absolute; inset: 0; overflow: hidden; background: #d9d8d4; -webkit-tap-highlight-color: transparent; }
 .museum canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; cursor: grab; }
 .museum-loading { position: absolute; inset: 0; background: #e9e5dd; }
 .museum-closed a { display: block; margin-top: 10px; color: var(--accent); font-weight: 600; }
@@ -20,12 +21,15 @@
   background: rgba(32, 24, 20, 0.62); color: #fff; cursor: pointer;
 }
 .museum-icon:hover { background: rgba(32, 24, 20, 0.85); }
+.museum-icon[aria-pressed='true'] { background: #c8201a; }
 .museum .museum-icon:focus-visible { outline-color: #fff; outline-offset: -4px; }
 .museum-bar {
   position: absolute; z-index: 5; inset: 12px 12px auto; display: flex; justify-content: space-between; pointer-events: none;
 }
 .museum-bar > * { pointer-events: auto; }
+.museum-bar > span { display: flex; gap: 8px; }
 .museum-corner { position: absolute; z-index: 6; top: 12px; right: 12px; display: flex; gap: 8px; }
+.museum-wall-close { position: absolute; z-index: 71; top: 12px; right: 12px; }
 .museum-heard { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 
 .museum-eras {
@@ -84,10 +88,24 @@
 }
 @keyframes museum-show { to { visibility: visible; } }
 @keyframes museum-fill { from { transform: scaleX(0); } }
+.museum-cursor { position: fixed; z-index: 5; left: 0; top: 0; pointer-events: none; }
 .museum-seat-keys { position: absolute; z-index: 6; inset: auto 0 0; }
 
-.museum-part { position: absolute; z-index: 5; inset: 0; pointer-events: none; }
-.museum-part svg { position: absolute; width: 100%; height: 100%; }
+.museum-apart {
+  position: absolute; z-index: 6; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  width: min(420px, calc(100% - 48px)); height: 44px; margin: 0; padding: 0 14px; border-radius: 22px;
+  background: rgba(32, 24, 20, 0.62); appearance: none; touch-action: none; cursor: pointer;
+}
+.museum-apart:focus { outline: none; }
+.museum-apart:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.museum-apart::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.55); }
+.museum-apart::-webkit-slider-thumb { width: 26px; height: 26px; margin-top: -11px; border-radius: 50%; background: #fff; appearance: none; }
+.museum-apart::-moz-range-track { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.55); }
+.museum-apart::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: #fff; }
+
+/* The slider below keeps its place clear of names. */
+.museum-part { position: absolute; z-index: 5; inset: 0 0 68px; pointer-events: none; }
+.museum-part svg { position: absolute; width: 100%; height: 100%; overflow: visible; }
 .museum-part line { stroke: #57534a; stroke-width: 2; }
 .museum-part line:first-child { stroke: #f7f4ec; stroke-width: 5; }
 .museum-part circle { fill: #a03a1c; stroke: #f7f4ec; stroke-width: 2; }

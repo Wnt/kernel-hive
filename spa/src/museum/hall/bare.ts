@@ -3,6 +3,7 @@
 // one computed without the machine, and put back afterwards.
 import { Texture, Vector2, type WebGLRenderer } from 'three';
 import { fetchTexture } from './files';
+import { resized } from './lean';
 import type { HallMachine, Place } from './place';
 
 const PLAIN = { srgb: false, repeat: false, mipmaps: false };
@@ -32,8 +33,13 @@ export class BareTable {
   static async load(renderer: WebGLRenderer, { spec, light }: Place, machines: HallMachine[]) {
     const table = new BareTable(renderer, light);
     const wanted = (spec.bare ?? []).filter((one) => machines.some(({ key }) => key === one.key));
-    const pieces = await Promise.all(wanted.map(async ({ key, file, at, size }) => (
-      { key, at, size, bare: await fetchTexture(file, PLAIN) })));
+    const { share } = light.userData as { share: number };
+    const own = ([a, b]: [number, number]): [number, number] => [Math.round(a * share), Math.round(b * share)];
+    const pieces = await Promise.all(wanted.map(async ({ key, file, at, size }) => {
+      const bare = await fetchTexture(file, PLAIN);
+      if (share !== 1) bare.image = await resized(bare.image as ImageBitmap, ...own(size));
+      return { key, at: own(at), size: own(size), bare };
+    }));
     table.patches = await Promise.all(pieces.map(async (piece) => {
       const { at: [x, y], size: [w, h] } = piece;
       const others = pieces.filter((one) => one.key !== piece.key && one.at[0] < x + w && x < one.at[0] + one.size[0]

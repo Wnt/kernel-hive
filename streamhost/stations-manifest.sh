@@ -529,14 +529,13 @@ emit apple2 \
   --launcher-file "$T/apple2/qemu-streamhost.sh" --env-append-file \
   "$T/apple2/station.env.fixture"
 
-# amiga (VMID 218) — FS-UAE -> Amiga 500 -> Kickstart 1.3 + Workbench 1.3.
-#   ssh 5818. Idle auto-pause: daemon default (like c64/atarist); the old
-#   SH_IDLE_PAUSE_SECS=0 pin was a leftover of the reverted cold-boot pilot.
+# amiga — host-native FS-UAE (A500 model, OCS, 512 KB chip + 512 KB slow) -> Kickstart 1.3 + Workbench 1.3;
+#   shm capture, ctlsock input, no X. Bridge kiosk until 2026-12-23.
 emit amiga \
-  --tile amiga --vmid 218 --udp 54118 --pointer abs --cursor-scale 1.0 \
-  --cursor-off-x 0 --cursor-off-y 0 --abs-pace-ms 30 --audio on --fps 60 \
-  --launcher-file "$T/amiga/qemu-streamhost.sh" --env-append-file \
-  "$T/amiga/station.env.fixture"
+  --tile amiga --udp 54118 --x11 --x11-display :118 --capture shm --pointer \
+  abs --input-backend mamesock --audio on --fps 50 --x11-runtime-file \
+  "$T/fsuae-native/x11-runtime.sh" --aux-file "$T/fsuae-native/amiga.keymap" \
+  --env-append-file "$T/amiga/station.env.fixture"
 
 # redstar2 (VMID 120) — Red Star OS 2.0 i386 KDE desktop. AIR-GAPPED
 #   VERBATIM launcher: -nodefaults, no NIC/netdev/hostfwd, IDE golden disk,

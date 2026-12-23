@@ -8,6 +8,7 @@ import { PICTURE, type ExactModels } from './exact';
 import { hasScreen, liveQuad } from './liveQuad';
 import type { HallMachine } from './place';
 import { screensOf, type Seat } from './seat';
+import { spotOn, type Spot } from './spot';
 
 type Point = [number, number];
 
@@ -15,6 +16,8 @@ export class Glass {
   private live: { machine: HallMachine; picture: Texture; quad: Mesh | null } | null = null;
   /** The picture of the machine last used stays on its glass; it is the hall's own. */
   private desktop: CanvasTexture | null = null;
+  /** The point of the glass asked for last. */
+  private spot: Spot | null = null;
 
   constructor(
     private exact: ExactModels,
@@ -50,6 +53,11 @@ export class Glass {
       this.exact.show(machine, picture);
     }
     this.redraw();
+  }
+
+  /** Takes the picture away from the machines of a room that is left. */
+  forget(machines: HallMachine[]) {
+    if (this.live && machines.includes(this.live.machine)) this.show(null, null);
   }
 
   usable(machine: HallMachine) {
@@ -118,7 +126,22 @@ export class Glass {
       }
     }
     if (!uv) return null;
-    const [left, top, width, height] = PICTURE[this.live?.machine.id ?? ''] ?? [0, 0, 1, 1];
+    const [left, top, width, height] = this.shown;
     return [left + uv.x * width, top + uv.y * height];
+  }
+
+  /** The part of the picture that fills the glass. */
+  private get shown() { return PICTURE[this.live?.machine.id ?? ''] ?? [0, 0, 1, 1]; }
+
+  /** Where on the page a point of the picture is; for one that is not on the glass, the nearest that is. */
+  pageOf([across, down]: Point): Point | null {
+    const [left, top, width, height] = this.shown;
+    const [u, v] = [(across - left) / width, (down - top) / height];
+    const { screens } = this.seat;
+    if (this.spot?.u !== u || this.spot.v !== v || !screens.includes(this.spot.mesh)) this.spot = spotOn(screens, u, v);
+    if (!this.spot) return null;
+    const { x, y } = this.spot.at.clone().applyMatrix4(this.spot.mesh.matrixWorld).project(this.camera);
+    const box = this.canvas.getBoundingClientRect();
+    return [box.left + ((x + 1) / 2) * box.width, box.top + ((1 - y) / 2) * box.height];
   }
 }

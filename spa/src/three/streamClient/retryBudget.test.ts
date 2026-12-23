@@ -2,7 +2,7 @@
 // field log that exposed it: attempt=5/4, 6/4, 7/4, 8/4 — forever, silently.
 import { describe, expect, it } from 'vitest';
 import {
-  consumeRetry, retryLimit, MAX_COLD_ATTEMPTS, MAX_RELIVE_ATTEMPTS,
+  consumeRetry, giveUpMessage, GONE_MESSAGE, retryLimit, MAX_COLD_ATTEMPTS, MAX_RELIVE_ATTEMPTS,
   keyframeWaitMs,
   KEYFRAME_WAIT_MS,
   RELIVE_KEYFRAME_WAIT_MS,
@@ -40,6 +40,20 @@ describe('consumeRetry', () => {
 
   it('treats a negative/garbage counter as a fresh ladder', () => {
     expect(consumeRetry(-3, false).attempt).toBe(1);
+  });
+});
+
+describe('a copy that went back to the museum', () => {
+  const why = 'connect: Error: signal 410 @ /signal/walkin-os2warp-5.json';
+
+  it('is not asked for again', () => {
+    expect(consumeRetry(1, true, why)).toEqual({ attempt: 6, limit: 6, exhausted: true });
+    expect(consumeRetry(1, true, why.replace('410', '503')).exhausted).toBe(false);
+  });
+
+  it('is told apart from a lost connection', () => {
+    expect(giveUpMessage(why, true)).toBe(GONE_MESSAGE);
+    expect(giveUpMessage('closed: WebTransportError', true)).not.toBe(GONE_MESSAGE);
   });
 });
 

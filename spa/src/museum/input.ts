@@ -43,7 +43,7 @@ export interface Asked {
   /** Takes a machine apart, or puts it together again. */
   takeApart: (thing: Thing | null) => void;
   list: () => void;
-  /** Escape with a free mouse, or a tap beside the parts. */
+  /** Escape with a free mouse, or a tap beside the parts. A page to read takes its own Escape while it is there. */
   escape: () => void;
   onCapture: (held: boolean) => void;
 }
@@ -112,7 +112,8 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
   let grip: { id: number; x: number; y: number; moved: number } | null = null;
   const fingers = new Map<number, [number, number]>();
   canvas.addEventListener('pointerdown', (event) => {
-    if (held() || ask().seated) return;
+    // The browser's menu, which another button opens, keeps the release to itself.
+    if (held() || ask().seated || event.button !== 0) return;
     fingers.set(event.pointerId, [event.clientX, event.clientY]);
     canvas.setPointerCapture(event.pointerId);
     if (grip) { grip.moved = Infinity; return; }
@@ -120,6 +121,11 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
   }, { signal });
   canvas.addEventListener('pointermove', (event) => {
     if (held() || ask().seated) return;
+    // Let go of where the page did not hear of it: nobody drags any more.
+    if (grip && event.pointerType === 'mouse' && !(event.buttons & 1)) {
+      fingers.delete(grip.id);
+      grip = null;
+    }
     if (!grip) {
       if (event.pointerType === 'mouse') hall.pointer = [event.clientX, event.clientY];
       return;
@@ -164,7 +170,7 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
       return;
     }
     // A tap anywhere is for what one aims at; only a button may be tapped by itself.
-    const thing = tapped?.kind === 'apart' ? tapped : hall.thingAt(null) ?? tapped;
+    const thing = tapped?.kind === 'apart' ? tapped : hall.aimed() ?? tapped;
     if (thing) { page.open(thing); return; }
     const floor = hall.floorAt(spot);
     if (floor) hall.walkTo(floor);
@@ -173,9 +179,11 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
   canvas.addEventListener('pointercancel', lift, { signal });
   canvas.addEventListener('mousedown', (event) => {
     if (!held() || event.button !== 0 || hall.away) return;
-    const thing = hall.thingAt(null);
+    const thing = hall.aimed();
     if (thing) ask().open(thing);
   }, { signal });
+
+  canvas.addEventListener('contextmenu', (event) => { if (held()) event.preventDefault(); }, { signal });
 
   canvas.addEventListener('wheel', (event) => {
     event.preventDefault();
@@ -191,9 +199,15 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
     const { target, key, code } = event;
     if (target instanceof HTMLElement && target.closest('select, input') && event.key !== 'Escape') return;
     const page = ask();
-    if (page.reading || page.seated) return;
+    if (page.seated) return;
+    if (page.reading) {
+      // Heard here only when there is no page: it is still to come, or did not load.
+      if (key === 'Escape') page.escape();
+      return;
+    }
     if (page.apart) {
-      if (key !== 'Escape' && code !== 'KeyO') return;
+      // The O that took it apart may still be down.
+      if (event.repeat || (key !== 'Escape' && code !== 'KeyO')) return;
       page.escape();
       event.preventDefault();
       return;
@@ -208,10 +222,10 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
     else if (key === 'Escape') { if (!event.repeat && performance.now() - letGoAt > ESCAPE_REST_MS) page.escape(); }
     else if (event.repeat || hall.away) return;
     else if (key === 'Enter' && !onControl) {
-      const thing = hall.thingAt(hall.pointer);
+      const thing = hall.aimed();
       if (thing) page.open(thing);
     } else if (code === 'KeyE') {
-      const thing = hall.thingAt(hall.pointer);
+      const thing = hall.aimed();
       if (thing?.kind === 'board') page.open(thing);
       else if (thing) page.read(thing.station);
     } else if (code === 'KeyO') page.takeApart(hall.thingAt(hall.pointer));

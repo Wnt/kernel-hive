@@ -99,6 +99,17 @@ const use = async (name, point, asked, node) => {
   await shoot(name);
 };
 const seated = () => page.evaluate(() => window.__museumHall.seat.settled);
+const view = () => page.evaluate(() => window.__museumHall.printers.rig?.view);
+/** A press on the case below the panel's keys, or at the window's edge where that is out of sight, steps back from it and uses nothing. */
+const leavePanel = async () => {
+  check('at the panel', await view() === 'panel');
+  const before = calls.length;
+  const below = await at([-145, 345, 205]);
+  await press(below[1] < height ? below : [8, height / 2]);
+  await wait(1800);
+  check('a press beside the panel steps back from it', await view() === 'whole' && await seated() && calls.length === before);
+  await shoot('panel-left');
+};
 const go = async (key) => {
   await page.evaluate((stop) => { const hall = window.__museumHall; hall.go(hall.tour.stops.find((one) => one.key === stop)); }, key);
   await page.waitForFunction(() => !window.__museumHall.visitor.moving, null, { timeout: 40000 });
@@ -137,8 +148,10 @@ if (process.env.ONLY !== 'guest') {
   await press(await at([-112, 360, 158]));
   await wait(2500);
   await shoot('panel-touched');
-  await page.keyboard.press('Escape');
+  await press(await at([-161, 354.7, 166.5]));
   await wait(1500);
+  check('between two keys one stays at the panel', await view() === 'panel');
+  await leavePanel();
   await use('bin-taken', [-28, 278, 140], 'take');
   await press([width / 2, height / 2]);
   await wait(900);
@@ -159,7 +172,8 @@ if (process.env.ONLY !== 'guest') {
     await use('cord', [-168, 312, -230], 'phone');
     await use('rear-door', [0, 200, -236], 'door {"name":"rear","open":true');
   }
-  await page.keyboard.press('Escape');
+  if (touch) await press([12, height - 12]);
+  else await page.keyboard.press('Escape');
   await wait(1800);
   check('got up', !(await seated()));
   await shoot('up-again');
@@ -191,6 +205,8 @@ await sit();
 check('at the printer that came', await seated());
 await wait(1500);
 await shoot('guest-whole');
+await use('guest-panel', [-145, 372, 140]);
+await leavePanel();
 const asked = calls.length;
 await use('guest-bin', [-28, 278, 140]);
 check('it asked nothing of the real bin', !calls.slice(asked).some((call) => call.startsWith('take')));

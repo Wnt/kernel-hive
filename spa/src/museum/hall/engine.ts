@@ -2,7 +2,7 @@
 // what happened. It knows nothing of React; MuseumView owns one of these.
 import {
   AgXToneMapping, BackSide, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Raycaster, Scene,
-  SphereGeometry, Vector2, Vector3, WebGLRenderer, type Object3D, type Texture,
+  SphereGeometry, Vector2, Vector3, WebGLRenderer, type Intersection, type Object3D, type Texture,
 } from 'three';
 import { ExactModels, disposeTree } from './exact';
 import { Bench } from './bench';
@@ -13,13 +13,16 @@ import { Glass } from './glass';
 import { Ground, placed } from './ground';
 import { KeyBeds } from './keybed';
 import type { KitPart } from './kit';
+import { LEAN, roomsToLeave } from './lean';
 import { Loupe } from './loupe';
 import { Outline } from './outline';
 import { drawBoard, drawCard, fontsReady, type Label } from './paper';
-import { buildPlace, gainOf, printCard, type HallMachine, type Place, type TourPart, type Unit } from './place';
-import { FURNITURE } from './guest';
+import { buildPlace, gainOf, lightOf, printCard, type HallMachine, type Place, type TourPart, type Unit } from './place';
+import { Darkroom } from './picture';
 import { Printers } from './printers';
 import { Seat, screensOf } from './seat';
+import { shapesOf } from './shapes';
+import { Spent } from './spent';
 import { inOrder, type Stop, type Thing, type Tour } from './tour';
 import { warm } from './warm';
 import { Visitor } from './visitor';
@@ -29,12 +32,18 @@ const CRIMSON = '#94131a';
 const REACH = { machine: 3.4, card: 3.4, apart: 3.4, away: 3.4, board: 6 };
 /** Metres from a door at which one waits for its room. */
 const DOORSTEP = 4;
+/** Metres from a door at which its room is fetched. */
+const COMES = LEAN ? 9 : 13;
+/** Rooms a phone holds besides the entrance hall. */
+const ROOMS = 2;
 interface Events {
   /** Something in view changed that the page shows in words. */
   onMove: (state: { part: number; arrived: boolean; waiting: boolean }) => void;
   /** What the visitor is looking at or pointing to, or null. */
   onThing: (thing: Thing | null) => void;
   onError: (error: unknown) => void;
+  /** The graphics card was taken away and given back empty: all has to be made anew. */
+  onLost: () => void;
   /** The visitor walked away from the printer that had come beside a machine. */
   onPrinterLeft?: () => void;
 }
@@ -60,6 +69,7 @@ export class Hall {
   private veils: (Mesh | null)[];
   private ray = new Raycaster();
   private resizing: ResizeObserver;
+  private resized = false;
   private dirty = true;
   private before = performance.now();
   private said = '';
@@ -68,12 +78,14 @@ export class Hall {
   pointer: [number, number] | null = null;
   private thing: Thing | null = null;
   private lookedAt = 0;
+  private spent = new Spent();
   /** How far the picture's middle is moved, as shares of its width and height. */
   private shift = [0, 0];
   private loupe = new Loupe();
   /** Called after each picture, for what the page draws over it. */
   onDrawn: (() => void) | null = null;
   private outline = new Outline();
+  private darkroom: Darkroom;
   private boards: StandingBoard[] = [];
   private printedPart = -1;
   private glass: Glass;
@@ -91,10 +103,12 @@ export class Hall {
   ) {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.toneMapping = AgXToneMapping;
+    this.renderer.localClippingEnabled = true;
+    this.darkroom = new Darkroom(this.renderer, (draw) => this.exact.plainly(draw));
     this.scene.add(this.sky);
     const warmed = (root: Object3D) => {
       this.keys.prepare(root);
-      return warm(root, this.scene, this.renderer, this.camera, () => this.closed);
+      return warm(root, this.scene, this.renderer, this.camera, this.darkroom.develops, () => this.closed);
     };
     this.exact = new ExactModels(this.renderer, this.scene, this.shelf, () => this.redraw(), warmed);
     this.bench = new Bench(this.exact, (place, machines) => BareTable.load(this.renderer, place, machines),
@@ -114,8 +128,10 @@ export class Hall {
     this.places = tour.parts.map(() => null);
     this.coming = tour.parts.map(() => null);
     this.veils = tour.parts.map((part) => this.veil(part));
-    this.resizing = new ResizeObserver(() => this.resize());
+    // A new size empties the canvas, so it is given only right before the next picture.
+    this.resizing = new ResizeObserver(() => { this.resized = true; });
     this.resizing.observe(canvas.parentElement!);
+    canvas.addEventListener('webglcontextrestored', events.onLost);
     this.resize();
   }
 
@@ -140,7 +156,7 @@ export class Hall {
     this.visitor.stand(stop.at, stop.view);
     this.renderer.setAnimationLoop((now) => this.frame(now));
     // On a phone a room comes when one heads for it; elsewhere all come in time.
-    if (window.matchMedia('(pointer: coarse)').matches) return;
+    if (LEAN) return;
     // Nobody waits for them: the hall is open as soon as the visitor stands in it.
     void this.fetchRest();
   }
@@ -156,10 +172,12 @@ export class Hall {
       for (const machine of place.machines) machine.holder.visible = this.labels.has(machine.id);
       // The room opens with its machines in it, not with their shadows only.
       if (!this.closed) await this.exact.add(place);
-      await warm(place.group, this.scene, this.renderer, this.camera, () => this.closed);
+      await warm(place.group, this.scene, this.renderer, this.camera, this.darkroom.develops, () => this.closed);
       if (this.closed) { disposeTree(place.group); return; }
       this.scene.add(place.group);
       this.places[index] = place;
+      this.exact.surround(place);
+      this.darkroom.open(place, !index);
       const veil = this.veils[index];
       if (veil) this.scene.remove(veil);
       if (!index) this.standBoards(place);
@@ -169,6 +187,33 @@ export class Hall {
       throw error;
     });
     return this.coming[index]!;
+  }
+
+  /** Gives a room's memory back; its door glows again until it is fetched anew. */
+  private leave(index: number) {
+    const place = this.places[index];
+    if (!place) return;
+    this.places[index] = null;
+    this.coming[index] = null;
+    this.glass.forget(place.machines);
+    this.printers.forget(place);
+    this.exact.removePlace(place);
+    this.scene.remove(place.group);
+    disposeTree(place.group);
+    this.shelf.drop(lightOf(this.tour.parts[index]));
+    const veil = this.veils[index];
+    if (veil) this.scene.add(veil);
+  }
+
+  /** Which rooms a phone need not hold. */
+  private spare(part: number): Set<number> {
+    if (!LEAN || this.away) return new Set();
+    const [x, z] = this.visitor.at;
+    return new Set(roomsToLeave(this.veils.map((veil, i) => ({
+      part: i,
+      far: veil ? Math.hypot(veil.position.x - x, veil.position.z - z) : 0,
+      needed: i === part || i === this.goal?.part,
+    })), ROOMS));
   }
 
   private standBoards(hall: Place) {
@@ -313,6 +358,8 @@ export class Hall {
   /** Where on the picture of the machine in use a point of the page is, as shares
    *  from its top left. Off the glass null, or with `nearest` the nearest edge. */
   screenAt(at: [number, number], nearest = false) { return this.glass.at(at, nearest); }
+  /** The other way round: where on the page such a point of the picture is. */
+  pageOf(at: [number, number]) { return this.glass.pageOf(at); }
 
   /** What of the printer in use is under a point of the page. */
   printerAt(at: [number, number]) {
@@ -342,6 +389,7 @@ export class Hall {
     const [place, machine] = [this.places[part], this.machine(part, station)];
     if (!place || !machine) return Promise.reject(new Error(`${station} is not there to open`));
     this.halt();
+    this.spent.press({ kind: 'apart', part, station, unit }, this.pointer);
     return this.bench.open(machine, place, unit, say);
   }
 
@@ -363,11 +411,6 @@ export class Hall {
     this.ray.setFromCamera(at ? new Vector2(
       ((at[0] - box.left) / box.width) * 2 - 1, 1 - ((at[1] - box.top) / box.height) * 2,
     ) : new Vector2(), this.camera);
-  }
-
-  private wallAhead() {
-    const walls = this.places.flatMap((place) => (place?.group.visible ? place.walls : []));
-    return this.ray.intersectObjects(walls, false)[0] as ReturnType<Raycaster['intersectObject']>[0] | undefined;
   }
 
   /** How far one gets from a point before a wall or a ceiling. */
@@ -402,30 +445,35 @@ export class Hall {
     // A machine's box is roomy, to be easy to hit. With something else behind it,
     // such as its card or a board, only the machine itself is in the way.
     const found = hits.length < 2 ? hits[0]
-      : hits.find(({ thing }) => thing.kind !== 'machine' || this.touches(thing)) ?? hits[0];
+      : hits.find(({ thing }, i) => thing.kind !== 'machine'
+        || this.touches(thing, hits.slice(i).find((other) => other.thing.kind !== 'machine')?.distance)) ?? hits[0];
     // The box round a card stands before the buttons printed on it.
     const button = found.thing.kind === 'card' && hits.find(({ thing }) => thing.kind === 'apart');
     return (button || found).thing;
   }
 
-  private touches({ part, station }: { part: number; station: string }) {
+  private touches({ part, station }: { part: number; station: string }, before = Infinity) {
     const machine = this.machine(part, station);
     const shape = machine && (machine.body ?? this.exact.shape(machine));
-    return Boolean(shape) && this.ray.intersectObject(shape!, true).length > 0;
+    return Boolean(shape) && this.ray.intersectObject(shape!, true)[0]?.distance < before;
   }
 
   /** The spot on the floor under a point of the page. */
   floorAt(at: [number, number]): [number, number] | null {
     this.castFrom(at);
-    const wall = this.wallAhead();
+    const walls = this.places.flatMap((place) => (place?.group.visible ? place.walls : []));
+    const wall = this.ray.intersectObjects(walls, false)[0] as Intersection | undefined;
     return wall && wall.point.y < 0.3 && this.ground.near(wall.point.x, wall.point.z, 0.6) >= 0
       ? [wall.point.x, wall.point.z] : null;
   }
 
+  /** What a click, a key or a tap anywhere opens now. */
+  aimed() { return this.spent.left(this.thingAt(this.pointer), this.pointer); }
+
   private look(now: number) {
     this.lookedAt = now;
     if (this.away) return;
-    const thing = this.thingAt(this.pointer);
+    const thing = this.aimed();
     if (JSON.stringify(thing) === JSON.stringify(this.thing)) return;
     this.thing = thing;
     this.outline.set(this.shapesOf(thing));
@@ -433,21 +481,13 @@ export class Hall {
     this.redraw();
   }
 
-  private shapesOf(thing: Thing | null): Object3D[] {
-    if (!thing) return [];
-    if (thing.kind === 'board') return this.boards.filter(({ part }) => part === thing.part).map(({ target }) => target);
-    const machine = this.machine(thing.part, thing.station);
-    if (!machine) return [];
-    const { card, sign } = machine;
-    if (thing.kind === 'away') return sign ? [sign] : [];
-    if (thing.kind === 'card') return card ? [card.mesh] : [];
-    if (thing.kind === 'apart') return card?.buttons.filter(({ unit }) => unit === thing.unit).map(({ frame }) => frame) ?? [];
-    const printed = new Set<Object3D | undefined>([card?.mesh, ...card?.buttons.map(({ frame }) => frame) ?? []]);
-    return machine.holder.children.filter((part) => !printed.has(part) && part.name !== FURNITURE);
+  private shapesOf(thing: Thing | null) {
+    return shapesOf(thing, thing && thing.kind !== 'board' ? this.machine(thing.part, thing.station) : null, this.boards);
   }
 
   private resize() {
     const { clientWidth: w, clientHeight: h } = this.canvas.parentElement!;
+    this.resized = false;
     if (!w || !h) return;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setSize(w, h, false);
@@ -457,10 +497,7 @@ export class Hall {
 
   private raise() {
     const { clientWidth: w, clientHeight: h } = this.canvas;
-    const { zoom, x, y } = this.loupe;
-    this.camera.setViewOffset(
-      w * zoom, h * zoom, w * (x * zoom - 0.5 + this.shift[0]), h * (y * zoom - 0.5 + this.shift[1]), w, h,
-    );
+    this.loupe.frame(this.camera, w, h, this.shift);
     this.redraw();
   }
 
@@ -482,6 +519,7 @@ export class Hall {
   private frame(now: number) {
     const dt = Math.min(0.1, (now - this.before) / 1000);
     this.before = now;
+    if (this.resized) this.resize();
     const { visitor, ground, places } = this;
     const loaded = (x: number, z: number) => {
       const part = ground.part(x, z);
@@ -529,15 +567,17 @@ export class Hall {
     const spec = places[0]?.spec;
     if (spec) this.sky.material.color.setRGB(...spec.sky).multiplyScalar(gainOf(spec));
     // Whoever walks towards a door on their own finds the room open too.
+    const spare = this.spare(part);
+    for (const i of spare) this.leave(i);
     this.veils.forEach((veil, i) => {
-      if (!veil || this.coming[i]) return;
+      if (!veil || this.coming[i] || spare.has(i)) return;
       const { x, z } = veil.position;
-      if (Math.hypot(x - visitor.at[0], z - visitor.at[1]) < 13) this.fetchPart(i).catch(this.events.onError);
+      if (Math.hypot(x - visitor.at[0], z - visitor.at[1]) < COMES) this.fetchPart(i).catch(this.events.onError);
     });
     this.exact.update(this.camera.position);
     for (const { group } of this.boards) group.visible = part === 0;
     this.renderer.setClearColor(0x000000, 1);
-    this.renderer.render(this.scene, this.camera);
+    if (this.darkroom.draw(this.scene, this.camera, { part, still: this.seat.active, dt, moving })) this.redraw();
     if (this.bench.active) this.outline.set(this.bench.chosen);
     else if (this.seat.active) this.outline.set(this.printers.outlined);
     else if (this.wasAway) this.outline.set(this.shapesOf(this.thing));
@@ -550,9 +590,8 @@ export class Hall {
     this.closed = true;
     this.renderer.setAnimationLoop(null);
     this.resizing.disconnect();
-    this.printers.dispose();
-    this.exact.dispose();
-    this.outline.dispose();
+    this.canvas.removeEventListener('webglcontextrestored', this.events.onLost);
+    for (const helper of [this.printers, this.exact, this.outline, this.darkroom]) helper.dispose();
     disposeTree(this.scene);
     this.shelf.dispose();
     this.renderer.dispose();

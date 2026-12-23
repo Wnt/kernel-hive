@@ -132,6 +132,47 @@ static void video_kick(void) {
     ChangeDisplaySettingsA(NULL, CDS_RESET);
 }
 
+/* DOS BOXES A VISITOR OPENS (Windows 98 only). Opening "MS-DOS Prompt" wedges
+ * the VBE-miniport display exactly like the transient box of an 'E' does: the
+ * whole screen turned into a 1600x176 stripe pattern on win98se (2026-12-23)
+ * while the box itself was alive behind it. So a thread watches the DOS windows
+ * (class "tty") and re-sets the mode when one appears or goes. An iconic one is
+ * not counted as open: that is a minimised box, an 'E' in progress, or a VM that
+ * owns the full screen, which must keep it. Windows 95 runs vmdisp9x, which has
+ * no such wedge, and is left alone. */
+static volatile LONG exec_busy;
+
+static BOOL CALLBACK count_tty(HWND h, LPARAM lp) {
+    int *n = (int *)lp;
+    char cls[16];
+    if (GetClassNameA(h, cls, sizeof(cls)) && lstrcmpiA(cls, "tty") == 0) {
+        n[0]++;
+        if (!IsIconic(h)) n[1]++;
+    }
+    return TRUE;
+}
+
+static DWORD WINAPI dos_watch(LPVOID arg) {
+    int was[2] = {0, 0};
+    (void)arg;
+    for (;;) {
+        int now[2] = {0, 0};
+        Sleep(250);
+        EnumWindows(count_tty, (LPARAM)now);
+        if (!exec_busy && (now[1] != was[1] || now[0] < was[0])) {
+            Sleep(400);          /* let the VDM finish with the hardware */
+            video_kick();
+        }
+        was[0] = now[0]; was[1] = now[1];
+    }
+    return 0;
+}
+
+static int is_win98(void) {
+    DWORD v = GetVersion();
+    return (v & 0x80000000) && LOBYTE(v) == 4 && HIBYTE(LOWORD(v)) >= 10;
+}
+
 static void handle(char *line) {
     char *p = line;
     while (*p == ' ' || *p == '\t') p++;
@@ -307,7 +348,10 @@ static void exec_reply(SOCKET c, const char *cmd) {
     static char b64[((EXEC_MAX + 2) / 3) * 4 + 8];
     char hdr[48];
     int rc = 127;
-    int n = run_exec(cmd, out, EXEC_MAX, &rc);
+    int n;
+    exec_busy = 1;
+    n = run_exec(cmd, out, EXEC_MAX, &rc);
+    exec_busy = 0;
     if (n < 0) n = 0;
     b64enc((unsigned char *)out, n, b64);
     if (sendall(c, "O ", 2) != 0) return;
@@ -458,6 +502,10 @@ int WINAPI WinMain(HINSTANCE hI, HINSTANCE hP, LPSTR cmd, int show) {
     WSADATA wsa;
     if (WSAStartup(MAKEWORD(1,1), &wsa) != 0) { logline("WSAStartup FAIL"); return 1; }
     logline("wsastartup ok");
+    if (is_win98()) {
+        DWORD tid;
+        CloseHandle(CreateThread(NULL, 0, dos_watch, NULL, 0, &tid));
+    }
 
     for (;;) {   /* re-create the listener if it ever fails (e.g. stack not up yet) */
         SOCKET ls = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);

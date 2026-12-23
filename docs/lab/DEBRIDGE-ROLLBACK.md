@@ -1,5 +1,7 @@
 # De-bridging rollback — putting a converted station back on its kiosk
 
+`amiga` (FS-UAE, 2026-12-23) is not covered here: its kiosk files are deleted.
+
 The nine converted MAME stations (dragon32, bbcmicro, armeval, zx81,
 oricatmos, mpf2, kc854, zxspectrum, sinclairql) and the first converted VICE
 station (vic20) each kept everything their bridge kiosk needed. Rollback is per

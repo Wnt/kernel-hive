@@ -128,6 +128,8 @@ def track(kit, line, wide, material="carpet", y=0.0, edge="copper"):
     # A branch starts and ends in the dark under something: keep that short.
     line, wide = np.hsplit(dense(np.column_stack([line, wide]), 0.12 if y < 0 or material == "copper" else 0.5), [2])
     along = unit(np.gradient(line, axis=0))
+    if np.linalg.norm(line[0] - line[-1]) < 1e-6:  # a loop: its two ends must meet
+        along[[0, -1]] = unit(line[1] - line[-2])
     side = np.column_stack([-along[:, 1], along[:, 0]])
     half = wide / 2
 
@@ -485,14 +487,17 @@ def entrance_stop(z):
 TALL = ("hpuxvue", "sunos414", "indyr4400", "solaris")  # one looks up a little more at these
 
 
-ASIDE = {"fmtowns": -0.12}  # metres: where its parts need room when it comes apart
+# Metres to the right: a machine whose parts need room when it comes apart, or whose
+# screen and keyboard all stand on one side of it. One looks from the middle all the same.
+ASIDE = {"fmtowns": -0.12, "beos": -0.24, "aix432": 0.1}
 
 
 def exhibit(kit, helper, stops, key, x, z, turn=0.0, away=1.25, wall=None):
     """A machine on a top 0.72 m high, and the place to look at it from. wall: the z of one behind it."""
     station = helper.by_key[key]["id"]
     ends = helper.ends.get(station, [])
-    x += ASIDE.get(station, 0.0)
+    aside = ASIDE.get(station, 0.0)
+    x += aside
     if wall is not None and ends:  # its leads must come down before the wall behind, if there is room in front
         z += max(0.0, min(wall + 0.07 - z - min(b for _, b in ends), 0.42 - z - helper.boxes[station][1][2]))
     helper.machine(kit, key, x, 0.72, z, turn)
@@ -501,7 +506,7 @@ def exhibit(kit, helper, stops, key, x, z, turn=0.0, away=1.25, wall=None):
             if wall is None or z + b > wall + 0.03:
                 turned(kit, "dark", [(0.031, 0.72), (0.031, 0.727), (0.024, 0.733), (0.012, 0.736), (0, 0.736)], a, b,
                        sides=28)
-        stand, look = kit.place([(0, 0, away), (0, 0.72 + (0.2 if key in TALL else 0.12), 0)])
+        stand, look = kit.place([(-aside, 0, away), (-aside, 0.72 + (0.2 if key in TALL else 0.12), 0)])
         facing = kit.turn((0, 0, 1))
     stops.append({"key": key, "stand": [stand[0], stand[2]], "yaw": math.atan2(facing[0], facing[2]),
                   "look": look.tolist()})
@@ -768,8 +773,9 @@ def aula(kit, helper):
 
     # Six highlights, each on a land of its own at the end of a short track, in the
     # order one meets them walking round: in on the left and back out on that side.
-    places = {"c64": (-3.95, 10.0), "macsys1": (3.95, 10.0), "indyr4400": (9.2, 7.4), "sunos414": (2.9, -8.4),
-              "hpuxvue": (-2.9, -8.4), "solaris": (-9.2, 7.4)}  # clear of the board of the first room, seen from the entrance
+    # The first three are those a visitor without a login may use.
+    places = {"win311": (-3.95, 10.0), "os2warp": (3.95, 10.0), "rhapsody": (9.2, 7.4), "macsys1": (2.9, -8.4),
+              "indyr4400": (-2.9, -8.4), "c64basic": (-9.2, 7.4)}  # clear of the board of the first room, seen from the entrance
     starts = {10.0: 2.4, 7.4: 4.2, -8.4: 5.7}  # under the lane they leave
     stops, obstacles = [entrance_stop(15.0)], [[*PIT, PIT_R + 0.8]]
     for key, (x, z) in places.items():

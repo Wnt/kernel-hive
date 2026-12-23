@@ -5,6 +5,7 @@ import {
   Mesh, MeshBasicMaterial, ShaderMaterial, WebGLRenderTarget,
   type Material, type Object3D, type PerspectiveCamera, type Scene, type Texture, type WebGLRenderer,
 } from 'three';
+import { keepOnCard, LEAN } from './lean';
 
 const AT_ONCE_MS = 4;
 const next = () => new Promise((resolve) => { setTimeout(resolve, 12); }); // also in a hidden tab
@@ -19,12 +20,20 @@ function texturesOf(material: Material): Texture[] {
   });
 }
 
-export async function warm(root: Object3D, scene: Scene, renderer: WebGLRenderer, camera: PerspectiveCamera, stopped: () => boolean) {
+/** developed: the hall is drawn on a picture that goes through the darkroom first. */
+export async function warm(root: Object3D, scene: Scene, renderer: WebGLRenderer, camera: PerspectiveCamera, developed: boolean, stopped: () => boolean) {
   root.updateMatrixWorld(true);
   const meshes: Mesh[] = [];
   root.traverse((part) => { if (part instanceof Mesh && part.visible) meshes.push(part); });
-  await renderer.compileAsync(root, camera, scene);
   const point = new WebGLRenderTarget(1, 1);
+  // Shaders differ by what they draw on: the page itself, or a picture still to be developed (picture.ts).
+  const before = renderer.getRenderTarget();
+  if (developed) renderer.setRenderTarget(point);
+  renderer.compile(root, camera, scene);
+  renderer.setRenderTarget(before);
+  // Not compileAsync: it throws in a timer and never ends when the hall closes meanwhile.
+  const programs = () => renderer.info.programs as unknown as { isReady: () => boolean }[];
+  while (!stopped() && !programs().every((program) => program.isReady())) await next();
   const plain = new MeshBasicMaterial();
   const work = [
     ...[...new Set(meshes.flatMap((mesh) => [mesh.material].flat().flatMap(texturesOf)))]
@@ -48,6 +57,7 @@ export async function warm(root: Object3D, scene: Scene, renderer: WebGLRenderer
       began = performance.now();
     }
   }
+  if (LEAN && !stopped()) keepOnCard(root, renderer);
   point.dispose();
   plain.dispose();
 }

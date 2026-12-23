@@ -242,7 +242,7 @@ send you there.** `scripts/e2e/README.md` says `GALLERY_URL` must be the lab's
 INTERNAL address — correct for a station probe, and exactly wrong here: the
 walk-in PLANE (broker + auth) only runs behind the PUBLIC listener
 (`spa/src/landing/heroAudience.ts`), so on the LAN origin `/walkin/state` never
-reaches a broker, `walkinPlaneAvailable` is false, and `/` renders the plain
+reaches a broker, `walkinPlaneAvailable` is false, and `/grid` renders the plain
 grid with no hero at all. Measured 2026-09-15: zero station chips and no
 `.landing-stage` in the DOM on the LAN origin; the hero renders and claims real
 pool clones on the public one. A probe pointed at the LAN origin reports "no
@@ -328,6 +328,12 @@ the touchscreen (`touch: 'stream'`, the hpm477 panel): `directTouch` keeps it
 direct. Without that, a phone's tap on the M477's Copy clicked the panel's
 centre and a swipe never pressed (2026-12-20) — while a desktop mouse, which is
 always direct, worked. "Mouse works, finger does nothing" → check the model first.
+
+**The 3D museum uses the same model.** `museum/Seat.tsx` runs `useTouchControl` for the
+machine one sits at, and `museum/seatInput.ts` feeds it. The differences: a drag that begins
+beside the screen moves the cursor too, a tap there still gets up (or opens the keyboard),
+the finger-to-guest scale is measured on the glass (`hall.pageOf`), and `SeatCursor.tsx`
+draws the crosshair. The printer and the Nokia 9300 are touched directly.
 
 **A stylus on a desktop exhibit therefore does NOT reach the touch recognizer.**
 Two fixes were shipped to that recognizer on 2026-08-05 and changed nothing on

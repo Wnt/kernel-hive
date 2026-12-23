@@ -15,8 +15,8 @@
 #     renders BLACK in the captured std-VGA framebuffer (same trap as VICE's
 #     -VICIIfull on the c64 station).
 #   * mono monitor (--monitor mono) gives the crisp ST-high 640x400 GEM desktop;
-#     --zoom 1.6 scales it to 1024x640 so it FILLS the framebuffer width, centred
-#     on the 1024x768 black bare-X root (small top/bottom black bands).
+#     the X screen is switched to that same 640x400 and --zoom is 1. Both matter for
+#     the POINTER: windowed Hatari passes unscaled host pixels to the ST mouse.
 #   * Hatari (SDL2) bundles nothing but the machine; EmuTOS is supplied as
 #     etos1024k.img (already in the base's /opt/bridge/media/). A read/write
 #     GEMDOS folder is mounted as C: and carries curated PD/freeware/shareware
@@ -224,8 +224,8 @@ README
 #   --monitor mono     ST-high mono (640x400) — the crisp classic GEM desktop.
 #   --window / -w      WINDOWED. Do NOT use --fullscreen: real SDL fullscreen
 #                      renders BLACK in the captured std-VGA framebuffer.
-#   --zoom 1.6         640x400 -> 1024x640: fills the framebuffer width, centred
-#                      on the 1024x768 black bare-X root.
+#   --zoom 1           one host pixel = one ST pixel, on a 640x400 X screen, so the
+#                      ST arrow stays under the visitor's mouse (docs/guests/atarist.md).
 #   --statusbar 0 --drive-led 0 --borders 0   clean desktop (no chrome/overscan).
 #   --sound 48000 --ym-mixing model           YM2149 -> SDL/ALSA default -> AC97.
 # SDL_RENDER_DRIVER=software avoids GL on the GPU-less host (same as the c64 station).
@@ -233,17 +233,22 @@ read -r -d '' LAUNCH <<'EOS' || true
 #!/bin/bash
 # Atari ST + EmuTOS GEM desktop kiosk launcher (kiosk). See atarist.sh header.
 # Hatari 2.5.0, WINDOWED (real fullscreen renders BLACK in the captured std-VGA fb).
-# mono monitor -> ST-high 640x400 GEM desktop; --zoom 1.6 -> 1024x640 (fills width).
+# mono monitor -> ST-high 640x400 GEM desktop, and the X screen is that same 640x400:
+# windowed Hatari adds unscaled host pixels to the ST mouse, so any --zoom but 1 makes
+# the arrow overrun the visitor's mouse, and any black band loses motion for good.
 # YM2149 sound: SDL audio -> ALSA default -> AC97 (hw:0,0) -> QEMU dbus audiodev.
 export XDG_RUNTIME_DIR=/run/user/$(id -u)
 export SDL_RENDER_DRIVER=software
 export SDL_VIDEODRIVER=x11
 export SDL_VIDEO_CENTERED=1
+OUT=$(xrandr | awk '/ connected/{print $1; exit}')
+xrandr --newmode st-high 19.50 640 656 720 800 400 403 409 417 -hsync +vsync
+xrandr --addmode "$OUT" st-high && xrandr --output "$OUT" --mode st-high
 exec hatari \
   --tos /opt/bridge/media/etos1024k.img \
   --harddrive /opt/bridge/media/atarist-apps --gemdos-drive C --protect-hd off \
   --machine st --monitor mono \
-  --window --zoom 1.6 --statusbar 0 --drive-led 0 --borders 0 \
+  --window --zoom 1 --statusbar 0 --drive-led 0 --borders 0 \
   --sound 48000 --ym-mixing model --sound-sync off --frameskips 0
 EOS
 

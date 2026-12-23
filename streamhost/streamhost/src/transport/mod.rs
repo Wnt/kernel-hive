@@ -157,6 +157,7 @@ pub async fn serve(
     // above — see its module doc for why sessions get their OWN fresh
     // `KeyState` yet release through this one shared channel/task.
     let (key_reap_tx, key_reap_rx) = tokio::sync::mpsc::unbounded_channel();
+    let key_reap_tx = crate::key_state::ReapSender::new(key_reap_tx);
     tokio::spawn(crate::key_state::run_reaper(
         cap.clone(),
         cfg.clone(),
@@ -296,7 +297,7 @@ async fn handle_session(
     pauser: Option<Arc<crate::idle::IdlePauser>>,
     input_router: Option<Arc<crate::realtime_input::InputRouter>>,
     mouse: input::SharedMouse,
-    key_reap_tx: tokio::sync::mpsc::UnboundedSender<Vec<u16>>,
+    key_reap_tx: crate::key_state::ReapSender,
 ) -> Result<()> {
     let req = incoming.await?;
     eprintln!("[transport] SESSION path={}", req.path());

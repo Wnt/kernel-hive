@@ -43,8 +43,44 @@ export default function TakeApart({ hall, part, station, name, unit, onClose }: 
           {state === 'coming' ? 'Fetching the parts…' : 'The parts did not load.'}
         </p>
       )}
+      {state === 'open' && <ApartSlider hall={hall} />}
       {chosen && <PartLabel key={chosen.id} hall={hall} part={chosen} />}
     </section>
+  );
+}
+
+/** Moves the parts to and fro. It follows them until one takes hold of it. */
+function ApartSlider({ hall }: { hall: Hall }) {
+  const slider = useRef<HTMLInputElement>(null);
+  const held = useRef(false);
+  useEffect(() => {
+    let next = 0;
+    const follow = () => {
+      if (held.current || !slider.current) return;
+      const { apart } = hall.bench;
+      slider.current.value = String(apart);
+      if (apart < 1) next = requestAnimationFrame(follow);
+    };
+    follow();
+    return () => cancelAnimationFrame(next);
+  }, [hall]);
+  return (
+    <input
+      ref={slider}
+      className="museum-apart"
+      type="range"
+      min={0}
+      max={1}
+      step="any"
+      defaultValue={0}
+      aria-label="How far it is taken apart"
+      onInput={(event) => {
+        held.current = true;
+        hall.bench.steer(event.currentTarget.valueAsNumber);
+      }}
+      // The keys are for the hall again, not for the slider.
+      onPointerUp={(event) => event.currentTarget.blur()}
+    />
   );
 }
 

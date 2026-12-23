@@ -52,9 +52,9 @@ export function pinnedStation(param: string | undefined, known: readonly string[
  */
 export function urlCorrection(current: string, station: string | null): string | null {
   if (station === null) return null;
-  // Only the two addresses this page is ever mounted at. A correction fired
+  // Only the addresses this page is ever mounted at. A correction fired
   // from anywhere else would be this module rewriting somebody else's route.
-  if (current !== '/' && !current.startsWith('/walkin/')) return null;
+  if (current !== '/' && current !== '/grid' && !current.startsWith('/walkin/')) return null;
   const want = stationPath(station);
   return current === want ? null : want;
 }

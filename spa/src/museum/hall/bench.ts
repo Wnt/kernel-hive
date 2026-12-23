@@ -5,7 +5,7 @@ import { Box3, MathUtils, PerspectiveCamera, Ray, Vector3, type Object3D, type R
 import type { BareTable } from './bare';
 import type { ExactModels } from './exact';
 import type { Kit, KitPart } from './kit';
-import type { HallMachine, Place, Unit } from './place';
+import { PAST_LAMPS, seeLamps, type HallMachine, type Place, type Unit } from './place';
 
 const FOV = 38;
 const tan = (degrees: number) => Math.tan((degrees * Math.PI) / 180);
@@ -19,6 +19,10 @@ const LOOK_S = 1.4;
 /** Seconds from whole to all in parts, and back. */
 const APART_S = 2.6;
 const TOGETHER_S = 1.2;
+/** The same, when someone moves the parts by hand. */
+const STEERED_S = 0.7;
+/** Steps in which a machine moves to where its parts have room. */
+const ASIDE_STEPS = 3;
 const HOME = { yaw: 0.35, pitch: 0.55, zoom: 1 };
 const smooth = (k: number) => k * k * (3 - 2 * k);
 
@@ -30,6 +34,7 @@ export class Bench {
   private t = 0;
   private goal = 0;
   private leaving = false;
+  private steered = false;
   /** 0 in the visitor's head, 1 at the bench. */
   private near = 0;
   private turn = { ...HOME };
@@ -54,9 +59,20 @@ export class Bench {
     /** How far one can go from a point in a direction before a wall, at most `far`. */
     private clear: (from: Vector3, way: Vector3, far: number) => number,
     private redraw: () => void,
-  ) {}
+  ) { seeLamps(); }
 
   get active() { return this.kit !== null; }
+
+  /** How far the machine is apart: 0 whole, 1 in all its parts. */
+  get apart() { return this.kit ? this.t / this.kit.steps.length : 0; }
+
+  /** Takes it apart, or puts it together, as far as that. */
+  steer(share: number) {
+    if (!this.kit || this.leaving) return;
+    this.steered = true;
+    this.goal = share * this.kit.steps.length;
+    this.redraw();
+  }
 
   /** The chosen part, to draw a line round. */
   get chosen(): Object3D[] { return this.part ? [this.part.node] : []; }
@@ -76,9 +92,9 @@ export class Bench {
     const { near } = this;
     this.empty();
     this.exact.standKit(machine, kit.scene, unit);
-    Object.assign(this, { machine, unit, kit, say, near, leaving: false, turn: { ...HOME } });
+    Object.assign(this, { machine, unit, kit, say, near, leaving: false, steered: false, turn: { ...HOME } });
     this.boxes = Array.from({ length: kit.steps.length + 1 }, (_, step) => {
-      kit.set(step);
+      this.lay(step);
       return new Box3().setFromObject(kit.scene);
     });
     this.center.copy(this.boxes[0].getCenter(new Vector3()));
@@ -155,10 +171,21 @@ export class Bench {
     this.redraw();
   }
 
+  private lay(t: number) {
+    if (!this.kit || !this.machine || !this.unit) return;
+    if (!this.unit.joined) {
+      const gone = smooth(Math.min(1, t / ASIDE_STEPS));
+      const [right, forward] = this.machine.aside;
+      const [x, y, z] = this.unit.pos ?? [0, 0, 0];
+      this.kit.scene.position.set(x + right * gone, y, z + forward * gone);
+    }
+    this.kit.set(t);
+  }
+
   private show(t: number) {
     if (!this.kit || !this.machine || !this.unit) return;
     this.t = t;
-    this.kit.set(t);
+    this.lay(t);
     // Whole, it is the closed model again, with its picture and its leads.
     this.kit.scene.visible = t > 0;
     this.exact.hide(this.machine, t > 0, this.unit);
@@ -172,7 +199,7 @@ export class Bench {
     let moved = false;
     if (this.t !== this.goal) {
       const left = this.goal - this.t;
-      const stride = (this.kit.steps.length / (this.leaving ? TOGETHER_S : APART_S)) * dt;
+      const stride = (this.kit.steps.length / (this.leaving ? TOGETHER_S : this.steered ? STEERED_S : APART_S)) * dt;
       this.show(still || Math.abs(left) <= stride ? this.goal : this.t + Math.sign(left) * stride);
       moved = true;
     }
@@ -234,7 +261,8 @@ export class Bench {
     const across = camera.aspect;
     const share = Math.min(1, across);
     let open = Math.min(WIDEST, Math.max(tan(FOV / 2), HALF_WIDTH / across));
-    const size = this.box().getSize(new Vector3()).length() / 2;
+    const box = this.box();
+    const size = box.getSize(new Vector3()).length() / 2;
     let distance = Math.max(0.22, (size * 0.92 * turn.zoom) / Math.sin(Math.atan(open * share)));
     const way = new Vector3(Math.sin(yaw) * flat, Math.sin(turn.pitch), Math.cos(yaw) * flat);
     // Never into a wall or through the ceiling: the view opens wider instead.
@@ -246,6 +274,9 @@ export class Bench {
     const fov = (Math.atan(open) * 360) / Math.PI;
     eye.position.copy(center).addScaledVector(way, distance);
     eye.lookAt(center);
+    // A lamp above the parts and nearer than they are would be in the way.
+    PAST_LAMPS.height.constant = box.max.y + 0.1;
+    PAST_LAMPS.depth.setFromNormalAndCoplanarPoint(way.clone().negate(), center);
     const k = smooth(this.near);
     camera.position.lerp(eye.position, k);
     camera.quaternion.slerp(eye.quaternion, k);
@@ -255,6 +286,7 @@ export class Bench {
 
   private empty() {
     if (!this.kit || !this.machine || !this.unit) return;
+    seeLamps();
     for (const thing of this.put) thing.visible = true;
     this.exact.hide(this.machine, false, this.unit);
     this.exact.dropKit(this.kit.scene);

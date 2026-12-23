@@ -143,6 +143,66 @@ describe('sendKeyEvent — suppressedMods (AltGr composing modifiers) unchanged'
   });
 });
 
+describe('sendKeyEvent — nothing a visitor pressed stays down', () => {
+  type Edge = [code: string, key: string, down: boolean, mods?: string];
+  const run = (edges: Edge[]) => {
+    const { handle, scancodes } = makeHandle();
+    for (const [code, key, down, mods = ''] of edges) {
+      handle.sendKeyEvent({ key, code, getModifierState: (m) => mods.split(' ').includes(m) }, down);
+    }
+    const stuck = new Set<number>();
+    for (const s of scancodes) { if (s.down) stuck.add(s.code); else stuck.delete(s.code); }
+    return { scancodes, stuck: [...stuck] };
+  };
+
+  it('a symbol key that repeats after Shift came up (Finnish Shift+7)', () => {
+    expect(run([
+      ['ShiftLeft', 'Shift', true], ['Digit7', '/', true], ['ShiftLeft', 'Shift', false],
+      ['Digit7', '7', true], ['Digit7', '7', false],
+    ]).stuck).toEqual([]);
+  });
+
+  it('a held key that Shift turns into a symbol as it repeats', () => {
+    expect(run([
+      ['Digit7', '7', true], ['ShiftLeft', 'Shift', true], ['Digit7', '/', true],
+      ['Digit7', '/', false], ['ShiftLeft', 'Shift', false],
+    ]).stuck).toEqual([]);
+    expect(run([
+      ['Backslash', "'", true], ['ShiftLeft', 'Shift', true], ['Backslash', '*', true],
+      ['Backslash', '*', false], ['ShiftLeft', 'Shift', false],
+    ]).stuck).toEqual([]);
+  });
+
+  it('Ctrl+A on a French keyboard, Ctrl let go of first', () => {
+    expect(run([
+      ['ControlLeft', 'Control', true, 'Control'], ['KeyQ', 'a', true, 'Control'],
+      ['ControlLeft', 'Control', false], ['KeyQ', 'a', false],
+    ]).stuck).toEqual([]);
+  });
+
+  it("Windows' Ctrl under AltGr, pressed before the AltGraph flag is up", () => {
+    expect(run([
+      ['ControlLeft', 'Control', true, 'Control'], ['AltRight', 'AltGraph', true, 'AltGraph'],
+      ['ControlLeft', 'Control', false, 'AltGraph'], ['AltRight', 'AltGraph', false],
+    ]).stuck).toEqual([]);
+  });
+
+  it('Cmd+C on a Mac, which never reports the C coming up', () => {
+    vi.stubGlobal('navigator', { platform: 'MacIntel' });
+    expect(run([
+      ['ShiftLeft', 'Shift', true], ['MetaLeft', 'Meta', true, 'Meta'], ['KeyC', 'c', true, 'Meta'],
+      ['MetaLeft', 'Meta', false],
+    ]).stuck).toEqual([0x2a]); // Shift is still held, and does report
+  });
+
+  it("a Mac's Caps Lock: one press of the key when it goes on, one when it goes off", () => {
+    vi.stubGlobal('navigator', { platform: 'MacIntel' });
+    const press = [{ code: 0x3a, down: true }, { code: 0x3a, down: false }];
+    expect(run([['CapsLock', 'CapsLock', true]]).scancodes).toEqual(press);
+    expect(run([['CapsLock', 'CapsLock', false]]).scancodes).toEqual(press);
+  });
+});
+
 describe('station.key.orphanedRelease probe', () => {
   it('counts a keyup whose physical code was never recorded as pressed', () => {
     const { handle, scancodes } = makeHandle();
@@ -164,6 +224,17 @@ describe('station.key.stuckAtSessionEnd probe', () => {
     handle.dispose();
     expect(reach).toHaveBeenCalledWith('station.key.stuckAtSessionEnd', 'auto');
     expect(scancodes).toEqual([{ code: 0x1e, down: false }]); // releaseAllKeys cleaned it up
+  });
+
+  it('dispose() lets go of a mouse button that is still down, and only of that', () => {
+    const { c } = fakeClient();
+    const sent = vi.spyOn(c, 'sendButton');
+    const { handle } = createStreamController(c, { getResolution: () => ({ w: 640, h: 480 }) });
+    handle.sendMouseButton(0, true, 5, 6);
+    handle.sendMouseButton(2, true, 5, 6);
+    handle.sendMouseButton(2, false, 5, 6);
+    handle.dispose();
+    expect(sent.mock.calls.slice(3).map(([button, down]) => [button, down])).toEqual([[0, false]]);
   });
 
   it('does not fire when every key was released before dispose()', () => {

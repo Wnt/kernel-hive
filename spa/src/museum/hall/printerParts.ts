@@ -52,6 +52,8 @@ const key = (name: 'back' | 'home' | 'help', x: number): Spot => ({
 export const SPOTS: Spot[] = [
   key('back', -177.5), key('home', -144.7), key('help', -112.9),
   { name: 'panel', low: [-206, 369, 98], high: [-84, 373, 178], tilt: PANEL_TILT },
+  // Between and round the three keys, where a finger that misses one lands.
+  { name: 'panel', low: [-206, 349.5, 150], high: [-84, 353.5, 186], tilt: PANEL_TILT, shows: [[-206, 369, 98], [-84, 373, 178]] },
   { name: 'power', low: [145, 197, 226], high: [180, 217, 241], parts: ['power'], presses: 'power' },
   { name: 'latch', low: [-213, 209, 160], high: [-200, 239, 187], parts: ['front-door'], presses: 'latch' },
   { name: 'feeder', on: 'lid', low: [-95, 392, -165], high: [160, 416, 56], parts: ['feeder'] },

@@ -76,6 +76,18 @@ export const RESTORE_BACKOFF_MS = [250, 500, 1000, 2000];
  */
 export const RETRY_REASON_NO_KEYFRAME = 'no keyframe within budget';
 
+/** How fetchSignal words the server's "this copy is no longer yours" (signal_route.py). */
+const SIGNAL_GONE = 'signal 410';
+export const GONE_MESSAGE = 'this machine went back to the museum';
+
+/** What the visitor is told once the budget is spent. */
+export function giveUpMessage(reason: string, liveReached: boolean): string {
+  if (reason.includes(SIGNAL_GONE)) return GONE_MESSAGE;
+  return liveReached
+    ? 'lost the connection to this tile — tap Reconnect to try again'
+    : 'timed out negotiating tile stream (poster fallback)';
+}
+
 export interface RetryVerdict {
   /** The attempt number to act on and to LOG — never above `limit`. */
   attempt: number;
@@ -93,9 +105,13 @@ export function retryLimit(liveReached: boolean): number {
  *
  * `attempt` is CLAMPED to the limit, so `attempt=8/4` can no longer be printed:
  * the log tells the truth about the budget or the budget is wrong.
+ *
+ * A visitor's own copy that has gone back does not return however often one
+ * asks, so its 410 spends the whole budget at once.
  */
-export function consumeRetry(prevAttempt: number, liveReached: boolean): RetryVerdict {
+export function consumeRetry(prevAttempt: number, liveReached: boolean, reason = ''): RetryVerdict {
   const limit = retryLimit(liveReached);
   const raw = Math.max(0, prevAttempt) + 1;
+  if (reason.includes(SIGNAL_GONE)) return { attempt: limit, limit, exhausted: true };
   return { attempt: Math.min(raw, limit), limit, exhausted: raw >= limit };
 }

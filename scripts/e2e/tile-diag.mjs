@@ -25,7 +25,7 @@ page.on('response', async r => {
   if (r.url().includes('/signal/')) logs.push(`[net] ${r.status()} ${r.url()} :: ${(await r.text().catch(() => '?')).slice(0, 200)}`);
 });
 
-await page.goto(GALLERY_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
+await page.goto(`${GALLERY_URL.replace(/\/$/, '')}/grid`, { waitUntil: 'domcontentloaded', timeout: 30000 });
 await page.waitForTimeout(2000);
 
 for (const t of TILES) {
@@ -62,7 +62,7 @@ for (const t of TILES) {
   await page.screenshot({ path: `${OUT}/diag-${t.name}-${Date.now()}.png` });
   await page.keyboard.press('Escape');
   await page.waitForTimeout(1500);
-  await page.goto(GALLERY_URL, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${GALLERY_URL.replace(/\/$/, '')}/grid`, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(2000);
 }
 

@@ -1,32 +1,44 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { stationAttrs } from '../analytics/stationAttrs';
 import { bindingFromManifest } from '../three/archetypeRegistry';
+import { GONE_MESSAGE } from '../three/streamClient/retryBudget';
 import { useLiveStream } from '../three/useLiveStream';
 import type { RuntimeVMManifestEntry } from '../types';
 import { LOCAL_KEYS_ATTR } from '../ui/grid/StreamView/keyboardLock';
+import type { GestureState, Vec2 } from '../ui/grid/StreamView/types';
+import { useTouchControl } from '../ui/grid/StreamView/useTouchControl';
 import { deviceDrawingFor } from '../ui/device/deviceRegistry';
 import { OnScreenKeyboard } from '../ui/keyboard/OnScreenKeyboard';
 import type { Hall } from './hall/engine';
 import Icon from './icons';
 import { modelKeys } from './modelKeys';
 import { HOLD_MS, listenAtSeat } from './seatInput';
+import SeatCursor from './SeatCursor';
 import { usePicture } from './usePicture';
 import Waiting from './Waiting';
 
 const touch = window.matchMedia('(pointer: coarse)').matches;
 const LOCAL_KEYS = { [LOCAL_KEYS_ATTR]: '' };
+/** The hall enlarges its picture itself (hall/loupe.ts), so to the fingers it is never enlarged. */
+const WHOLE = { mode: 'none', s: 1, x: 0, y: 0 } as GestureState;
 
 /**
  * A machine in use where it stands: its stream runs on its own glass, and mouse
  * and keys go to it. The session is the station page's own (useLiveStream), so it
  * wakes a sleeping station and comes back after a lost connection in the same way.
  */
-export default function Seat({ hall, canvas, part, vm, onLeave, onFull }: {
+export default function Seat({ hall, canvas, part, vm, paused = false, onInput, onRetry, onLeave, onFull }: {
   hall: Hall;
   /** The hall's picture on the page. */
   canvas: HTMLCanvasElement;
   part: number;
   vm: RuntimeVMManifestEntry;
+  /** Something lies over the machine and has the keys and the pointer. */
+  paused?: boolean;
+  /** Something was done to the machine. */
+  onInput?: () => void;
+  /** In place of a new connection, when this one is lost for good. */
+  onRetry?: () => void;
   /** byKey: Escape is still held down. */
   onLeave: (byKey: boolean) => void;
   /** Goes on to the station's own page. */
@@ -42,6 +54,9 @@ export default function Seat({ hall, canvas, part, vm, onLeave, onFull }: {
   /** The model has keys of its own to tap for a keyboard. */
   const [keyed, setKeyed] = useState(true);
   const live = phase === 'live';
+  // A copy that was taken back is over at once; behind the wall it may yet become the visitor's.
+  const gone = phase === 'error' && session.message === GONE_MESSAGE && !paused;
+  useEffect(() => { if (gone) onRetry?.(); }, [gone, onRetry]);
 
   // The model with its keys may come after one has sat down. A machine with a drawing
   // of its own is used by those keys, and without them needs the page's keyboard.
@@ -49,15 +64,43 @@ export default function Seat({ hall, canvas, part, vm, onLeave, onFull }: {
     setKeyed(deviceDrawingFor(vm.id) ? hall.keys.ready : hall.seat.keys.length > 0);
   }, [hall, live, vm.id]);
 
-  const latest = useRef({ control, live, onLeave, onFull, noteInput });
-  useEffect(() => { latest.current = { control, live, onLeave, onFull, noteInput }; });
+  // One finger is the trackpad of the station page. The picture is on the glass, so
+  // that is where its size on the page is measured, enlarged as it is.
+  const drawing = deviceDrawingFor(vm.id);
+  const pointed = drawing?.pointer !== 'none';
+  const pointerRel = Boolean(binding.pointerRel);
+  const controlRef = useRef(control);
+  const pressed = useRef(new Set<number>());
+  const spot = useRef<Vec2 | null>(null);
+  const track = useCallback(() => {
+    const [a, b] = [hall.pageOf([0.25, 0.5]), hall.pageOf([0.75, 0.5])];
+    const wide = a && b ? 2 * Math.hypot(b[0] - a[0], b[1] - a[1]) : 0;
+    return wide ? (controlRef.current?.getResolution().w ?? 0) / wide : 1;
+  }, [hall]);
+  const fingers = useTouchControl({
+    pointerRel, directTouch: drawing?.touch === 'stream', controlRef, pressedButtonsRef: pressed, lastGuestRef: spot,
+    gestureRef: useRef(WHOLE), stageRef: useRef(null), presentAspect: null, track,
+  });
+  const { controller, trackpadRef } = fingers;
+  const armed = fingers.badge.armMode === 'right-click';
+
+  const latest = useRef({ control, live, onInput, onLeave, onFull, noteInput, paused });
+  useEffect(() => {
+    controlRef.current = control;
+    latest.current = { control, live, onInput, onLeave, onFull, noteInput, paused };
+  });
 
   useEffect(() => {
     if (!hall.sit(part, vm.id, glass)) latest.current.onFull();
     const keys = modelKeys(vm.id, hall, () => latest.current.control);
-    const stop = listenAtSeat(canvas, hall, () => ({
+    const stop = listenAtSeat(canvas, hall, { touch: { controller, trackpadRef }, pressed: pressed.current, spot }, () => ({
       control: latest.current.control,
-      onInput: () => { if (latest.current.live) latest.current.noteInput(); },
+      paused: latest.current.paused,
+      onInput: () => {
+        if (!latest.current.live) return;
+        latest.current.noteInput();
+        latest.current.onInput?.();
+      },
       onHold: setHolding,
       onLeave: latest.current.onLeave,
       onKeyboard: () => setKeyboard(true),
@@ -67,7 +110,7 @@ export default function Seat({ hall, canvas, part, vm, onLeave, onFull }: {
       stop();
       hall.rise();
     };
-  }, [canvas, glass, hall, part, vm.id]);
+  }, [canvas, controller, glass, hall, part, trackpadRef, vm.id]);
 
   usePicture(hall, glass, session);
   useEffect(() => { if (live) control?.setAudioEnabled(true); }, [control, live]);
@@ -93,7 +136,22 @@ export default function Seat({ hall, canvas, part, vm, onLeave, onFull }: {
 
   return (
     <section aria-label={`Using ${vm.displayName}`}>
+      {pointed && fingers.trackpadMode && !pointerRel && (
+        <SeatCursor hall={hall} control={control} cursorRef={fingers.cursorRef} heldRef={fingers.heldRef} />
+      )}
       <div className="museum-corner">
+        {touch && pointed && (
+          <button
+            {...LOCAL_KEYS}
+            type="button"
+            className="museum-icon"
+            aria-label="Right-click with the next tap"
+            aria-pressed={armed}
+            onClick={() => fingers.setArm(armed ? 'none' : 'right-click')}
+          >
+            <Icon name="right" />
+          </button>
+        )}
         {touch && !keyed && !keyboard && (
           <button {...LOCAL_KEYS} type="button" className="museum-icon" aria-label="Keyboard" onClick={() => setKeyboard(true)}>
             <Icon name="keyboard" />
@@ -104,9 +162,9 @@ export default function Seat({ hall, canvas, part, vm, onLeave, onFull }: {
         </button>
       </div>
       {holding && <p className="museum-pill museum-hold" style={{ '--hold': `${HOLD_MS}ms` } as React.CSSProperties}>Hold to step back</p>}
-      {!holding && <Waiting phase={phase} onRetry={reconnectNow} />}
+      {!holding && !paused && <Waiting phase={phase} onRetry={onRetry ?? reconnectNow} />}
       {keyboard && (
-        <div ref={keys} className="museum-seat-keys">
+        <div ref={keys} className="museum-seat-keys" onPointerDownCapture={() => { if (live) onInput?.(); }}>
           <OnScreenKeyboard handle={control} osId={vm.id} variant="sheet" onRequestClose={() => setKeyboard(false)} />
         </div>
       )}

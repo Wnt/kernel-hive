@@ -82,6 +82,7 @@ export function useTouchGestures({
   gestureRef,
   stageRef,
   presentAspect,
+  track,
 }: {
   controlRef: RefObject<StreamControlHandle | null>;
   pressedButtonsRef: RefObject<Set<number>>;
@@ -96,6 +97,9 @@ export function useTouchGestures({
   stageRef: RefObject<HTMLDivElement | null>;
   /** Era-correct display box, when the station has one (presentAspect.ts). */
   presentAspect: PresentAspect | null;
+  /** Guest px per CSS px of a picture that is not laid out in a stage (the 3D
+   *  museum's glass). Has to stay the same function: the controller is built once. */
+  track?: () => number;
 }): {
   controller: TouchGestureController;
   badge: TouchBadgeState;
@@ -152,8 +156,8 @@ export function useTouchGestures({
 
   if (!controllerRef.current) {
     const rec = recognizerRef.current;
-    // Expand recognizer intents onto the shared control handle. Route button-0
-    // through pressedButtonsRef so the component's existing teardown / blur /
+    // Expand recognizer intents onto the shared control handle. Route every
+    // button through pressedButtonsRef so the component's existing teardown / blur /
     // visibility flush (releaseHeldButtons) can never leave a drag stuck down.
     const apply = (intents: GestureIntent[]) => {
       const h = controlRef.current;
@@ -162,10 +166,8 @@ export function useTouchGestures({
         for (const op of intentToOps(it)) {
           if (op.kind === 'move') { h.sendMouseMove(op.x, op.y); continue; }
           if (op.down) hapticTap(); // a click landed — same pulse as a key
-          if (op.button === 0) {
-            if (op.down) pressedButtonsRef.current.add(0);
-            else pressedButtonsRef.current.delete(0);
-          }
+          if (op.down) pressedButtonsRef.current.add(op.button);
+          else pressedButtonsRef.current.delete(op.button);
           // reposition:false = a pure button record (the tight double-click
           // burst). Omitting the coords skips the abs move that precedes a
           // positioned button, which is what stops the daemon's warpd
@@ -240,7 +242,7 @@ export function useTouchGestures({
           trackpad().setBounds(res);
           // Re-read the picture's scale per contact: the exhibit can change
           // resolution and the stage can be resized or rotated under us.
-          trackpad().setTrack(guestPerCssPx(stageRef.current, res, presentAspect));
+          trackpad().setTrack(track ? track() : guestPerCssPx(stageRef.current, res, presentAspect));
           // Re-read the live pinch-zoom scale per contact: zoomed in, the same
           // finger travel must cover the same distance ON GLASS, so the cursor
           // gets finer the further the visitor magnifies.
