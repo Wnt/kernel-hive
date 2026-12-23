@@ -109,8 +109,8 @@ def inlet(m):
     """C14 mains inlet: 30 x 23.4 mm frame, cavity with its two cut corners below, three pins."""
     n = ports.iec_outline(24.6, 17.0, 4.6, 1.4)
     o = ports.rounded([(15, 11.7), (-15, 11.7), (-15, -8.6), (-11.9, -11.7), (11.9, -11.7), (15, -8.6)], 1.8, 2)
-    p = [geo.loft("p_inlet", [geo.xz(o, -2), geo.xz(o, 0.5), geo.xz(n, 0.5), geo.xz(n, -0.6)], m["steel"], False, False)]
-    p.append(pit(geo.loft("p_well", [geo.xz(n, -0.6), geo.xz(n, -16)], m["sock"], False, False)))
+    p = [geo.loft("p_inlet", [geo.xz(o, -2), geo.xz(o, 0.5), geo.xz(n, 0.5), geo.xz(n, -0.6)], m["bright"], False, False)]
+    p.append(pit(geo.loft("p_well", [geo.xz(n, -0.6), geo.xz(n, -16)], m["pale"], False, False)))
     p.append(ports.plate("p_floor", n, 0, 0, -15.9, m["black"]))
     p += ports.blades(m, 0, 0, 0)
     return p, [(x * 1.012, z * 1.014) for x, z in o]

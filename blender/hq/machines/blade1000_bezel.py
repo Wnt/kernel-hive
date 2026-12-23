@@ -118,11 +118,7 @@ def band(sk, m, top, low):
         strip(vs[-1], [lambda c: geo.Vector((c.x, c.y + 1.2, c.z - 0.5)), lambda c: geo.Vector((c.x * 0.98, c.y + 24, max(foot + 0.4, c.z - 1.0))),
                        lambda c: geo.Vector((c.x * 0.98, c.y + 23, foot)), lambda c: geo.Vector((c.x * 0.98, uc.YF - 1.0, foot))])  # fmt: skip
     for side in (0, -1):
-        col = [r[side] for r in vs]
-        back = [bm.verts.new((v.co.x - math.copysign(0.6, v.co.x), uc.YF - 3.0, v.co.z)) for v in col]
-        front = [bm.verts.new(v.co) for v in col]
-        for a, b, c, d in zip(front, front[1:], back[1:], back, strict=False):
-            bm.faces.new((a, d, c, b) if side == 0 else (a, b, c, d))
+        bz.flank(bm, [r[side].co.copy() for r in vs], side == 0)
     if not top:  # rim of the opening: the drive bezel stands a little inside it at its foot
         a, b = us.index(-UB), us.index(UB)
         for row in (vs[4][a : b + 1], [r[a] for r in vs[:5]], [r[b] for r in vs[:5]][::-1]):
@@ -138,6 +134,7 @@ def band(sk, m, top, low):
     ob = geo.bpy.data.objects.new("skin", me)
     geo.bpy.context.collection.objects.link(ob)
     me.materials.append(m["skin"])
+    me.materials.append(m["dark"])
     geo.shade(ob, math.radians(24))
     return ob
 

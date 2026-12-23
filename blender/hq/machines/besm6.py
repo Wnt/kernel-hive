@@ -29,6 +29,18 @@ def art(a):
     return print_art.artwork(a)
 
 
+def open_art(a):
+    from machines import besm6_inside_art
+
+    return besm6_inside_art.artwork(a)
+
+
+def open_kit(a, arts):
+    from machines import besm6_open
+
+    return besm6_open.open_kit(a, arts, materials(a), at, turned)
+
+
 def materials(a):
     m = {
         "pale": pl.material("bm_paint", print_art.FLAT["bm_pale"][0], 0.5, normal=0.35, grain=a),

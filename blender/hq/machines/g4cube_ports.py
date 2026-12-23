@@ -4,6 +4,7 @@ as seen from below with the rear at the bottom, y towards the rear; P is the hei
 Everything is first built looking to +Y with its plan in x and z, as in ports.py, then turned to look down (`down`).
 SCALED from the underside photos by the pitch of the holes; the depth of the sockets is an ESTIMATE."""
 
+import math
 
 import geo
 import pipeline as pl
@@ -95,7 +96,7 @@ def power(m, arts):
     c = ports.circle
     q = [(8.65, 0.0), (8.6, 0.7), (8.1, 1.2), (6.7, 1.2), (6.1, 0.6), (6.0, -4.0)]
     out = [ports.turned("io_dc", [(c(r, 28), y) for r, y in q], m["navy"], x, z)]
-    out.append(ports.turned("io_dcs", [(c(6.0, 24), -4.0), (c(6.0, 24), 0.5), (c(5.4, 24), 0.5), (c(5.4, 24), -3.0)], m["steel"], x, z))
+    out.append(ports.turned("io_dcs", [(c(6.0, 24), -4.0), (c(6.0, 24), 0.5), (c(5.4, 24), 0.5), (c(5.4, 24), -3.0)], m["liner"], x, z))
     out.append(shaped("io_dcf", c(5.45, 24), x, z, -1.6, m["sheet"], arts["dcface"][0], (11.2, 11.2)))
     return out
 
@@ -176,5 +177,9 @@ def adc_plug(m):
 def dc_plug(m):
     x, z = DC
     c = ports.circle
-    q = [(6.6, 1.3), (7.2, 1.8), (7.2, 7.0), (6.7, 7.4), (6.7, 8.0), (7.2, 8.4), (7.2, 24.0), (6.0, 25.5), (4.0, 26.0), (3.4, 36.0)]
-    return down([ports.turned("p_dc", [(c(r, 18), y) for r, y in q], m["cord"], x, z, True, True)])
+    q = [(8.7, 5.4), (8.7, 18.0), (8.4, 20.6), (7.4, 23.2), (5.8, 25.0), (4.2, 25.8), (3.2, 26.0)]
+    white = ports.turned("p_dc", [(c(r, 20), y) for r, y in q], m["white"], x, z, False, True)
+    geo.shade(white, math.radians(50))
+    ring = ports.turned("p_dcring", [(c(r, 20), y) for r, y in ((6.4, 1.9), (8.6, 1.9), (9.0, 2.3), (9.0, 5.0), (8.7, 5.4))], m["liner"], x, z)
+    steel = ports.turned("p_dcn", [(c(6.4, 20), 0.9), (c(6.4, 20), 2.0)], m["steel"], x, z, True)
+    return down([white, ring, steel])

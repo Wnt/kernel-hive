@@ -21,6 +21,7 @@ FLAT = W / 2 - R
 SIDE = 2 * FLAT + math.pi / 2 * R  # unrolled width
 CORE = 88.3  # half width of the silver box
 LIGHT, DARK = (250, 252, 252), (44, 49, 54)
+CAST = (112, 98, 118)  # the loudspeakers' acrylic is faintly violet where it is thick
 FOOT = (187.7, 58.0)
 SLOT = (150.0, 9.0)
 FRAME = (410.0, 418.0, -6.0)  # width, height, lowest v
@@ -195,11 +196,11 @@ def ball():
     s = Sheet(360.0, 100.0, 2.0, (LIGHT, 0.05))
     x, v = s.x, 100 - s.y
     s.lay(LIGHT, 0.85 * line(v, 0.8, 1.2, 0.6))
-    for at, wd, c, a in ((4.5, 2.6, DARK, 0.2), (9.0, 1.4, LIGHT, 0.42), (13.5, 3.0, DARK, 0.1), (18.0, 1.4, LIGHT, 0.26)):
+    for at, wd, c, a in ((4.5, 3.0, CAST, 0.34), (9.0, 1.4, LIGHT, 0.5), (14.0, 4.0, CAST, 0.24), (19.0, 1.4, LIGHT, 0.36), (25.0, 6.0, CAST, 0.14)):
         s.lay(c, a * line(v, at, wd, 0.9) * (0.7 + 0.3 * np.cos(np.radians(x * 2 + at * 9))))
     for cx, cv, rx, rv, a in ((118, 26, 17, 7, 0.75), (92, 31, 7, 5, 0.45), (292, 40, 26, 5, 0.3)):  # windows mirrored in the ball
         s.lay(LIGHT, a * np.clip(2.2 * (1 - ((x - cx) / rx) ** 2 - ((v - cv) / rv) ** 2), 0, 1))
-    s.lay(DARK, 0.14 * np.clip((v - 60) / 40, 0, 1))
+    s.lay(CAST, 0.2 * np.clip((v - 60) / 40, 0, 1))
     s.lay(LIGHT, 0.4 * line(v, 97, 2, 2))
     return s.picture()
 
@@ -212,7 +213,7 @@ def cup():
     x, v = s.x, 60 - s.y
     s.lay(LIGHT, 0.7 * line(v, 1.5, 3.0, 0.8))
     for i, at in enumerate((12, 28, 45)):
-        s.lay(DARK, 0.17 * line(v, at, 3.0, 4.0) * (0.75 + 0.25 * np.cos(np.radians(x + 60 * i))))
+        s.lay(CAST, 0.3 * line(v, at, 3.0, 4.0) * (0.75 + 0.25 * np.cos(np.radians(x + 60 * i))))
         s.lay(LIGHT, 0.42 * line(v, at + 6.0, 1.6, 2.4) * (0.65 + 0.35 * np.sin(np.radians(x * 2 + 40 * i))))
     return s.picture()
 

@@ -85,9 +85,9 @@ def unit(m, arts):
 
 def materials(a, arts):
     g = {"grain": a}
-    m = uc.materials(a, "#a6aba1")
-    m["skin"] = uc.pl.material("skin", "#8fa3b4", 0.46, normal=0.2, **g)
-    m["bezel"] = uc.pl.material("bezel", "#c3cbc5", 0.50, normal=0.2, **g)
+    m = uc.materials(a, "#aca89e")
+    m["skin"] = uc.pl.material("skin", "#959cb0", 0.46, normal=0.2, **g)
+    m["bezel"] = uc.pl.material("bezel", "#cdc9c0", 0.50, normal=0.2, **g)
     m["shade"], m["blank"], m["gold"] = m["dark"], m["steel"], m["steel"]
     return m
 
