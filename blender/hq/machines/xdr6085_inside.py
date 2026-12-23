@@ -101,7 +101,7 @@ def open_kit(m, a, arts, at, rz):
     parts = [
         P("base", "Chassis", base, ao=(1024, 1536), note="Zinc-plated steel. The power switch and the reset button stay on it."),
         P("panel_rear", "Rear cover", covers["rear"],
-          [hinge(1, ((rear.XC + rear.XE) / 2, rear.COVER - 4, 62), (1, 0, 0), -94, 0, 0.6), mv(1, y=40, a=0.55, b=0.7), mv(1, x=-190, a=0.68, b=0.92), mv(1, z=-44, a=0.88)], ao=(512, 1024),
+          [hinge(1, ((rear.XC + rear.XE) / 2, rear.COVER - 4, 62), (1, 0, 0), -94, 0, 0.6), mv(1, y=40, a=0.55, b=0.7), mv(1, x=-190, a=0.68, b=0.92), mv(1, z=-25, a=0.88)], ao=(512, 1024),
           note="Squeeze the two arrows together and it swings down. Hides the power supply and the disk."),
         P("retainer", "Air intake retainer", [o for o in clamp if o.name.startswith(("intake", "ifins", "iscrew", "islit"))], [mv(2, y=45, a=0.4, b=0.6), mv(2, x=270, y=40, a=0.55)], ao=(512, 128),
           note="Two screws hold it over the edge of the fan tray."),
