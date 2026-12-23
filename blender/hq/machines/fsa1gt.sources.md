@@ -69,3 +69,35 @@ socket and the FS-A1GT has no aerial output, so no signal lead joins the two: th
 The mouse is left out.
 
 Fonts: Noto Sans JP and Michroma (both OFL, google/fonts), Nimbus Sans.
+
+## Inside
+
+The open version (`fsa1gt_open.py`, `_board.py`, `_units.py`, `_inart.py`, tables in `_layout.py` and `_vias.py`). Paths below
+`ref/fsa1gt/`; the photos are for local comparison only, and the board, the chip faces and all labels are drawn from the tables.
+
+| | picture | what it shows |
+|---|---|---|
+| I1 | `lisakuvat/sisus-emolevy-msxwiki.jpg` (MSX Wiki) | the bare main board from above, marked DFUP0466ZAUa |
+| I2 | `video/pcb/emolevy-*-iJmcI97rDeQ-03m30s.jpg`, `video/pcb/emolevy-ugyOkFZVNwM-02m30s.jpg` | the board in the lower case, transformer, leads, battery room; screws circled |
+| I3 | `video/internals/*` (three films) | upper half taken off and turned over, keyboard, drive and transformer in place |
+| I4 | `lisakuvat/sisus-levyasema-1.jpg`, `video/drives/levyasema-*` | underside of the drive with its belt, the drive taken out |
+| I5 | `video/pcb/led-kortti-ugyOkFZVNwM-09m00s.jpg` | lamp board DFUP0466ZAUc behind the front strip |
+| I6 | `video/case/pohja-b-iJmcI97rDeQ-00m35s.jpg` | battery room open from below |
+
+| item | modelled | source | |
+|---|---|---|---|
+| Main board | 315.8 x 194.7 mm and a tongue under the rear sockets, notch at the right, window in the middle, nine screws | I1 | SCALED on the pin pitches; fitted to the sockets of the closed model with 2 to 5 mm of error. Thickness ESTIMATE |
+| Chips | 4 large flat packs, V9958, 2 ROMs, 4 + 4 memory chips, YM2413, 32 KB memory, 19 small ones; prints as in the photo | I1 | places SCALED; pin counts from the types. Where a print is not sharp the chip is blank; the second lines on IC14, IC15 and some date codes are uncertain |
+| Capacitors, coils, regulators, sockets on the board | places and colours | I1, I2, I3 | places SCALED, heights ESTIMATE |
+| Holes, print, copper | holes and printed words from the photo; tracks run between the right chips | I1 | holes SCALED, courses of the tracks ESTIMATE |
+| Solder side of the board | the pads of the upper side mirrored through | none | ESTIMATE, kept plain |
+| Disk drive | 139 x 98 x 25 mm, belt from a small pulley to a black wheel, two green boards, label EME-213 | I3, I4 | SCALED to the disk slot; type read from the label, its smaller lines uncertain; print of the processor uncertain |
+| Drive frame | steel sheet with three feet | I2, I3 | outline and the opening under the drive ESTIMATE |
+| Transformer | laminated core on two feet with star washers, orange winding form, yellow and white leads to the board, blue and white to the switch | I2, I3 | SCALED, height ESTIMATE. Mains voltage 100 V as for every Japanese set |
+| Backup batteries | two AAA cells in line, room opened from below, red and blue lead to the board | I2, I3, I6 | place SCALED; size AAA from the length of the room; sleeves without a maker's name |
+| Keyboard | the closed model's keys on a thin sloping plate, three steel tabs, two film tails | I3, I1 | plate, switches and lower side ESTIMATE: no picture shows them. The tails follow from CN11 and CN12 |
+| Upper half inside | shaft for the cartridge, lamp and switch boards, two grey ribbons, screw posts | I3, I5 | SCALED roughly; the left one of the boards ESTIMATE |
+| Lower case inside | tray, posts, ribs, slits in the floor, battery room, switch block | I2, I3 | posts follow the screws; ribs, corner posts and the switch block ESTIMATE |
+| Order of the work | batteries, five screws, upper half, keyboard, drive, transformer, board | I3 | lifting the chips is for show: all are soldered |
+
+There is no separate power supply board: the rectifier and the regulators sit at the left end of the main board.
