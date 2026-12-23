@@ -69,7 +69,7 @@ class DryRunTest(unittest.TestCase):
     def test_a_full_dry_run_reaches_the_end_and_changes_nothing(self) -> None:
         result = land(STATION, "--dry-run", "--golden", "/data/staged/x.qcow2", "--x11warp", "10.0.0.1:0")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("14 release the landing window", result.stdout)
+        self.assertIn("13 release the landing window", result.stdout)
         after = subprocess.run(["git", "status", "--porcelain"], cwd=REPO, capture_output=True, text=True).stdout
         self.assertEqual(after, self.dirty_before, "a dry run modified the working tree")
 
@@ -78,7 +78,6 @@ class DryRunTest(unittest.TestCase):
         for stage in (
             "take the landing window",
             "fetch + merge origin/main",
-            "rebuild the SPA scene rows",
             "regenerate, validate, vitest",
             "commit + push",
             "box-deploy",
