@@ -56,7 +56,7 @@ nohup qemu-system-x86_64 \
   -drive file="$IRIXDISK",if=virtio,format=raw,readonly=on \
   -vga std \
   -display dbus,p2p=on \
-  -netdev user,id=n0,hostfwd=tcp:127.0.0.1:5839-:22 -device e1000,netdev=n0 \
+  -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:5839-:22 -device e1000,netdev=n0 \
   $LOADVM \
   -qmp unix:$BASE/qmp.sock,server=on,wait=off \
   -pidfile $BASE/qemu.pid \

@@ -20,8 +20,11 @@
 #      (SH_X11TEST_MOTION=warp, SH_X11WARP_DISPLAY=127.0.0.1:N) warps the
 #      guest pointer with XWarpPointer and reads it back with XQueryPointer.
 #      Buttons and keys still ride XTEST into this Xvfb; a button edge is
-#      held until the guest confirmed the warp. Fail-closed: the guest has
-#      no default route, and the redirect is bound to loopback.
+#      held until the guest confirmed the warp.
+#      CONTAINMENT: FS-UAE's slirp opens real sockets for the guest, so the
+#      emulator runs in its own network namespace ($CAGE) that holds nothing
+#      but loopback. The redirect therefore listens inside the cage, and one
+#      socat on the host's 127.0.0.1:<6000+N> hands each connection through.
 #   3. There is NO statefile. Reset is a cold boot of a fresh work disk copied
 #      from the golden (~2 min to the OPEN LOOK desktop). The guest must be
 #      halted with /sbin/shutdown before a golden is re-baked, or every boot
@@ -55,6 +58,8 @@ case "$WARP" in
     exit 1
     ;;
 esac
+CAGE="cage-$TILE"
+RELAY_PIDFILE="$BASE/x11-relay.pid"
 PIDFILE="$BASE/mame.pid" # the x11-runtime pidfile name, not a MAME claim
 
 [ -x "$BIN" ] || {
@@ -106,6 +111,19 @@ reap_previous || {
   exit 1
 }
 rm -f "$PIDFILE"
+RPID="$(cat "$RELAY_PIDFILE" 2>/dev/null || true)"
+if [ -n "$RPID" ] && [ "$(readlink "/proc/$RPID/exe" 2>/dev/null)" = "$(readlink -f "$(command -v socat)")" ]; then
+  kill "$RPID" 2>/dev/null || true
+fi
+rm -f "$RELAY_PIDFILE"
+
+# --- the cage: a network namespace with loopback and nothing else -----------
+ip netns list | grep -qw "$CAGE" || ip netns add "$CAGE"
+ip netns exec "$CAGE" ip link set lo up
+if ip netns exec "$CAGE" ip -o link show | grep -qv ': lo:' || ip netns exec "$CAGE" ip route show | grep -q .; then
+  echo "fsuae-native[$TILE]: namespace $CAGE has more than loopback — refusing" >&2
+  exit 1
+fi
 
 # --- Xvfb: pinned display, atomically claimed -------------------------------
 XPID="$(cat "$BASE/xvfb.pid" 2>/dev/null || true)"
@@ -149,7 +167,7 @@ W="${GEOM%x*}" H="${GEOM#*x}"
 # governs the chipset console the visitor sees during the ~90 s boot (the
 # default 692x540 crop would draw it scaled; the pinned crop is the console's
 # own rectangle) -- it has no effect once the board owns the display.
-nohup "$BIN" \
+nohup ip netns exec "$CAGE" "$BIN" \
   --amiga_model=A3000 \
   --kickstart_file="$KICK" \
   --motherboard_ram=16384 \
@@ -166,6 +184,10 @@ nohup "$BIN" \
   --stdout=1 \
   >"$BASE/fs-uae.log" 2>&1 &
 echo $! >"$PIDFILE"
+nohup socat "TCP-LISTEN:$X_PORT,bind=127.0.0.1,reuseaddr,fork,nodelay" \
+  EXEC:"ip netns exec $CAGE socat STDIO TCP\\:127.0.0.1\\:$X_PORT\\,nodelay" \
+  >"$BASE/x11-relay.log" 2>&1 &
+echo $! >"$RELAY_PIDFILE"
 
 for _ in $(seq 1 40); do
   kill -0 "$(cat "$PIDFILE")" 2>/dev/null || {

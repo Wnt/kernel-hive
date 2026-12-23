@@ -186,7 +186,10 @@ EXTRA=()
 # replaces; rn-netns.sh is idempotent and re-verifies its own containment
 # rules on every launch.
 NET_ARGS=()
-NSWRAP=()
+# FS-UAE installs its bsdsocket.library (the guest's calls become host sockets)
+# unless told otherwise, so a station off the retronet runs in an empty network
+# namespace: no interface but a loopback that is down.
+NSWRAP=(unshare --net --)
 if [ "${FSUAE_NATIVE_NET:-off}" = bsdsocket ]; then
   NS="${FSUAE_NATIVE_NETNS:?FSUAE_NATIVE_NETNS not set with FSUAE_NATIVE_NET=bsdsocket}"
   RN_NS="$NS" bash "$BASE/rn-netns.sh" up || {
@@ -209,7 +212,7 @@ export FSUAE_NATIVE_CTL_SOCK="$CTL"
 [ -n "$AFIFO" ] && export FSUAE_NATIVE_AUDIO_FIFO="$AFIFO"
 [ "${FSUAE_NATIVE_SHM_TRACE:-0}" = 1 ] && export FSUAE_NATIVE_SHM_TRACE=1
 
-nohup ${NSWRAP[@]+"${NSWRAP[@]}"} "$BIN" \
+nohup "${NSWRAP[@]}" "$BIN" \
   --amiga_model="$MODEL" \
   --kickstart_file="$KICK" \
   "${MEM_ARGS[@]}" \

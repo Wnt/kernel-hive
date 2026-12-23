@@ -158,7 +158,7 @@
         "-display dbus,p2p=on,audiodev=snd0",
         "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device intel-hda -device hda-output,audiodev=snd0",
         "-usb -device usb-tablet",
-        "-drive file=\"$DISK\",if=none,id=hd0,format=qcow2 -device virtio-blk-pci,drive=hd0 -netdev user,id=n0 -device virtio-net-pci,netdev=n0",
+        "-drive file=\"$DISK\",if=none,id=hd0,format=qcow2 -device virtio-blk-pci,drive=hd0 -netdev user,id=n0,restrict=on -device virtio-net-pci,netdev=n0",
         "-qmp unix:\"$T/qmp.sock\",server=on,wait=off",
         "-monitor unix:\"$T/reset-hmp.sock\",server,nowait",
         "-pidfile \"$T/qemu.pid\""
@@ -181,7 +181,7 @@
           "-display dbus,p2p=on,audiodev=snd0",
           "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device intel-hda -device hda-output,audiodev=snd0",
           "-usb -device usb-tablet",
-          "-drive file=\"$DISK\",if=none,id=hd0,format=qcow2 -device virtio-blk-pci,drive=hd0 -netdev user,id=n0 -device virtio-net-pci,netdev=n0",
+          "-drive file=\"$DISK\",if=none,id=hd0,format=qcow2 -device virtio-blk-pci,drive=hd0 -netdev user,id=n0,restrict=on -device virtio-net-pci,netdev=n0",
           "-qmp unix:\"$T/qmp.sock\",server=on,wait=off",
           "-monitor unix:\"$T/reset-hmp.sock\",server,nowait",
           "-pidfile \"$T/qemu.pid\""

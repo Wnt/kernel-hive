@@ -59,9 +59,9 @@
 #      connection. Every NEW connection the guest starts toward labhost — the
 #      gallery on 10.99.0.1:8443, sshd, anything bound to the bridge address —
 #      is DROPPED. Without it the guest could open labhost's 0.0.0.0 listeners
-#      by dialling the bridge address, which retronet-fw deliberately leaves
-#      reachable (`RETRONET-IN` returns -d 10.99.0.1), and no-default-route does
-#      not close that because 10.99.0.1 is ON the guest's own subnet.
+#      by dialling the bridge address; no-default-route does not close that,
+#      because 10.99.0.1 is ON the guest's own subnet. retronet-fw's RETRONET-IN
+#      drops the same NEW connections by interface, for any source address.
 #   4. GUEST-SIDE firewall, where the guest has one on by default (PC-BSD's pf
 #      is the case that bit: without a scoped pass pair the guest filters its
 #      own retronet).
@@ -136,9 +136,8 @@ install_rules() {
   # everything else the guest initiates toward labhost is refused.
   iptables -w "$IPT_WAIT" -A "$IN_CHAIN" -j DROP
   # Hook the guest into INPUT ABOVE retronet-fw's RETRONET-IN so the scoped DROP
-  # wins over its blanket `-d 10.99.0.1 -j RETURN`. Re-inserted at 1 on every
-  # launch, which keeps it above the boot-time RETRONET-IN. Two hooks, IP and
-  # MAC — see the header.
+  # is met first. Re-inserted at 1 on every launch, which keeps it above the
+  # boot-time RETRONET-IN. Two hooks, IP and MAC — see the header.
   while iptables -w "$IPT_WAIT" -D INPUT -i "$BRIDGE" -s "$GUEST_IP" -j "$IN_CHAIN" 2>/dev/null; do :; done
   while iptables -w "$IPT_WAIT" -D INPUT -i "$BRIDGE" -m mac --mac-source "$GUEST_MAC" -j "$IN_CHAIN" 2>/dev/null; do :; done
   iptables -w "$IPT_WAIT" -I INPUT 1 -i "$BRIDGE" -s "$GUEST_IP" -j "$IN_CHAIN"

@@ -1,0 +1,126 @@
+"""Guest containment: no station launcher may give its guest open user networking.
+
+QEMU's user-mode network runs inside labhost's own network namespace, and QEMU
+adds one by itself when a command line names no network at all. So both the open
+form and the silent form are refused here:
+
+* every user-mode backend carries `restrict=on` (a `hostfwd=` still works);
+* every QEMU command line names its network, or passes `-nodefaults`. The
+  explicit spelling of QEMU's default NIC is `-net nic -net user,restrict=on`:
+  same model, address and MAC, so an existing golden still loads;
+* a `guestfwd=` is a deliberate opening in a restricted network, so it is
+  listed below with its reason;
+* FS-UAE opens real host sockets for its guest (bsdsocket.library, the slirp
+  A2065), so its launchers start it in a network namespace.
+
+Read from the launchers in streamhost/stations and from the QEMU arguments in
+the registry rows (the generic emitter builds launchers out of those).
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from typing import Any
+
+from .constants import REPO
+from .validate_schema import fail
+
+# station id -> why its guest needs an open user-mode network. Keep it empty.
+OPEN_USER_NET: dict[str, str] = {}
+
+# station id -> why its restricted network has an opening, and to what.
+GUESTFWD: dict[str, str] = {
+    "openvms": "the OpenVMS guest is an X client; it may dial its DECwindows bridge VM's X server and nothing else",
+}
+
+_USER_NET = re.compile(
+    r"""(?:-netdev|-nic|-net|netdev_add)[\s="']+(?:type=)?user\b(?P<opts>[^\s\\"']*(?:"[^"\s]*"[^\s\\"']*)*)"""
+)
+_NET_FLAG = re.compile(r"(?:^|[\s\"'(])(?:-netdev|-nic|-net|-nodefaults)(?=[\s\"'=)]|$)")
+_QMP_FLAG = re.compile(r"(?:^|\s)-qmp\s")
+_VAR = re.compile(r"\$\{?([A-Za-z_][A-Za-z0-9_]*)")
+RULE = "docs/lab/OPERATING-RULES.md §4"
+
+
+def _commands(text: str) -> list[str]:
+    """Shell text as logical lines: comments dropped, continuations joined."""
+    kept = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
+    return re.sub(r"\\\n", " ", kept).splitlines()
+
+
+def open_user_nets(text: str) -> list[str]:
+    """Every user-mode network in `text` that lacks restrict=on."""
+    found = []
+    for match in _USER_NET.finditer(text):
+        options = match["opts"].replace('"', "").split(",")
+        if "restrict=on" not in options:
+            found.append(match[0].strip())
+    return found
+
+
+def _names_network(command: str, commands: list[str]) -> bool:
+    if _NET_FLAG.search(command):
+        return True
+    # NETDEV="-netdev ..." or ARGS=(... -nic none) spliced in by name.
+    for name in set(_VAR.findall(command)):
+        assigned = re.compile(rf"(?:^|\s){name}\+?=")
+        if any(assigned.search(line) and _NET_FLAG.search(line) for line in commands):
+            return True
+    return False
+
+
+def launcher_problems(text: str) -> list[str]:
+    """What is wrong with the networking of one launcher script."""
+    commands = _commands(text)
+    problems = [f"open user-mode network `{net}`: add restrict=on" for net in open_user_nets("\n".join(commands))]
+    for command in commands:
+        if _QMP_FLAG.search(command) and not _names_network(command, commands):
+            problems.append(
+                "a QEMU command line names no network, so QEMU adds an open default NIC: "
+                "pass `-net nic -net user,restrict=on` (same device) or `-nic none`"
+            )
+    return problems
+
+
+def fsuae_problems(text: str) -> list[str]:
+    """FS-UAE command lines that would run in labhost's own network namespace."""
+    caged = ("unshare --net", "ip netns exec")
+    commands = _commands(text)
+    wrappers = {line.split("=")[0].strip() for line in commands if any(cage in line for cage in caged) and "=(" in line}
+    return [
+        "FS-UAE runs in labhost's own network namespace: start it under `unshare --net` or `ip netns exec`"
+        for command in commands
+        if "--amiga_model" in command
+        and not any(cage in command for cage in caged)
+        and not wrappers & set(_VAR.findall(command))
+    ]
+
+
+def _qemu_strings(value: Any) -> list[str]:
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, dict):
+        return [text for item in value.values() for text in _qemu_strings(item)]
+    if isinstance(value, list):
+        return [text for item in value for text in _qemu_strings(item)]
+    return []
+
+
+def validate_net(rows: list[dict[str, Any]], errors: list[str], stations: Path | None = None) -> None:
+    root = stations or REPO / "streamhost/stations"
+    for path in sorted(root.glob("*/qemu-streamhost.sh")):
+        station, text = path.parent.name, path.read_text()
+        label = f"streamhost/stations/{station}/{path.name}"
+        if station not in OPEN_USER_NET:
+            errors.extend(f"{label}: {problem} ({RULE})" for problem in launcher_problems(text))
+        if "guestfwd=" in "\n".join(_commands(text)) and station not in GUESTFWD:
+            errors.append(f"{label}: guestfwd= opens a restricted network: list it in validate_net.GUESTFWD ({RULE})")
+    for path in sorted(root.glob("*/x11-runtime.sh")):
+        label = f"streamhost/stations/{path.parent.name}/{path.name}"
+        errors.extend(f"{label}: {problem} ({RULE})" for problem in fsuae_problems(path.read_text()))
+    for row in rows:
+        if row["id"] in OPEN_USER_NET:
+            continue
+        for net in open_user_nets("\n".join(_qemu_strings((row.get("runtime") or {}).get("qemu")))):
+            fail(errors, row, f"open user-mode network `{net}` in runtime.qemu: add restrict=on ({RULE})")

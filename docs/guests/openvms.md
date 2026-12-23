@@ -71,7 +71,10 @@ disk during the clone-only capture. It creates display 610:
 SET DISPLAY/CREATE/NODE=10.0.2.2/TRANSPORT=TCPIP/SERVER=610/SCREEN=0
 ```
 
-X11 adds 6000 to the server number, producing destination port 6610. The
+X11 adds 6000 to the server number, producing destination port 6610. That
+address and port is the only thing the OpenVMS guest can dial: its user-mode
+network is restricted, and one `guestfwd` leads from `10.0.2.2:6610` to the
+bridge's Xorg (the network's own host address is `10.0.2.4` for that reason). The
 procedure launches OpenVMS's `DECW$MWM`, `VUE$MASTER`, Calculator, Clock, and
 a positioned DECterm. VUE supplies the visible FileView desktop.
 

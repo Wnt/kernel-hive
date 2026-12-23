@@ -27,6 +27,7 @@ nohup qemu-system-x86_64 \
   -display dbus,p2p=on,audiodev=snd0 \
   -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 \
   -drive file=/data/gallery-guests/MSDOSWin1/msdos-win1.qcow2,format=qcow2,if=ide \
+  -net nic -net user,restrict=on \
   -qmp unix:"$S",server=on,wait=off \
   -pidfile "$TILEDIR/qemu.pid" \
   >"$TILEDIR/qemu.log" 2>&1 &

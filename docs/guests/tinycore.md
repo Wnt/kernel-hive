@@ -40,7 +40,8 @@ The checkpoint records the QEMU device set; **every** launcher that wants
 -vga std -audiodev …,id=snd0 -device AC97,audiodev=snd0 -usb -device usb-tablet
 ```
 
-- **No explicit `-netdev`** — QEMU's DEFAULT SLIRP user NIC; the host→guest
+- QEMU's default NIC, written out as `-net nic -net user,restrict=on`: the guest
+  reaches nothing; the host→guest
   ssh forward is re-added after every cold QEMU start via QMP
   (`hostfwd_add tcp:127.0.0.1:5882-10.0.2.15:22`), never as a `-device`.
 - Display/audio *backends* differ freely between capture (`-vnc`/`none`) and
@@ -139,7 +140,8 @@ BAKE_SSH_PORT= HTTP_PORT=`. The builder keeps the versioned ISO and converges
   ssh yet, so there is nothing to type into (chicken-and-egg); `text` +
   payload + `startx` breaks it cleanly. TinyCore has used the same menu.c32
   config since at least 15.x (re-verified on 17.0).
-- `tce-load -wi openssh` needs internet at capture time (the tcz repo is not on
+- `tce-load -wi openssh` needs internet at capture time (start the capture clone without
+  `restrict=on`; the tcz repo is not on
   the ISO) — the only network-dependent in-guest step.
 - aterm launch is deliberately via `~/.X.d`, not a wbar click: wbar icon
   coordinates drift between releases, `~/.X.d` does not.

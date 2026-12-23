@@ -54,7 +54,7 @@ nohup "${PCGEOS_QEMU:-/opt/qemu-beos/bin/qemu-system-x86_64}" \
   -display dbus,p2p=on,audiodev=snd0 \
   -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0 \
   \
-  -drive file=/data/vms/streamhost/stations/pcgeos/disk.qcow2,format=qcow2,if=ide -netdev user,id=n0 -device ne2k_pci,netdev=n0 \
+  -drive file=/data/vms/streamhost/stations/pcgeos/disk.qcow2,format=qcow2,if=ide -netdev user,id=n0,restrict=on -device ne2k_pci,netdev=n0 \
   "${PTR_ARGS[@]}" \
   -qmp unix:/data/vms/streamhost/stations/pcgeos/qmp.sock,server=on,wait=off \
   -pidfile /data/vms/streamhost/stations/pcgeos/qemu.pid \
