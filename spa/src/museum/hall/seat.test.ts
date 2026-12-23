@@ -1,4 +1,4 @@
-import { BoxGeometry, Group, Mesh, PerspectiveCamera, PlaneGeometry, Vector3 } from 'three';
+import { Box3, BoxGeometry, Group, Mesh, PerspectiveCamera, PlaneGeometry, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { deskOf, lookAtDesk, screensOf } from './seat';
 
@@ -44,6 +44,16 @@ describe('sitting down at a machine', () => {
     expect(desk.facing.x).toBeCloseTo(1);
     expect(eye.position.x).toBeGreaterThan(0.4);
     expect(eye.position.z).toBeCloseTo(0);
+  });
+
+  it('goes to where the machine is, before anything has been drawn there', () => {
+    const hall = new Group();
+    hall.position.set(20, 0, -7);
+    const model = computer();
+    hall.add(model);
+    const { max } = new Box3().setFromPoints(deskOf(model, screensOf(model), FRONT)!.screen);
+    expect(max.x).toBeCloseTo(20.14);
+    expect(max.z).toBeCloseTo(-7);
   });
 
   it('finds the keys before the screen when they have no name', () => {

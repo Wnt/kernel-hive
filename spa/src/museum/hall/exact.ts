@@ -119,7 +119,7 @@ export class ExactModels {
       if (!far || !screen) return;
       if (this.closed) { disposeTree(far); return; }
       const stand = new Group();
-      stand.position.y = machine.floor ? 0 : DESK;
+      stand.position.y = DESK;
       machine.holder.add(stand);
       stand.add(far);
       const at = stand.getWorldPosition(new Vector3()).add(new Vector3(0, machine.floor ? 1 : 0.3, 0));

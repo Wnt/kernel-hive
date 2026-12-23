@@ -209,3 +209,6 @@ def build(a, arts):
         "panels": {"panel_door": {"of": "system", "parts": door, "pivot": (ux + 88, uy, 36), "axis": (0, 1, 0), "deg": 90, "order": 1}},
         "bays": {"system": ((ux - 84, uy - 160, 58), (ux + 76, uy + 148, 358))},
     }  # fmt: skip
+
+
+from machines.g4_open import open_art, open_kit  # noqa: E402, F401

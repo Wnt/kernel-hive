@@ -71,7 +71,7 @@ def main():
         # Lossy packing shows as squares on plain walls.
         webp(args.out / f"{name}-light.png", args.site / f"{name}-light.webp", 100, lossless=True)
         for patch in spec.get("bare", ()):
-            shutil.copy(args.out / patch["file"], args.site)
+            webp((args.out / patch["file"]).with_suffix(".png"), args.site / patch["file"], 100, lossless=True)
         used = {mesh["material"] for mesh in spec["meshes"]}
         tex |= {m["tex"] for key, m in spec["materials"].items() if m["tex"] and key in used}
         machines = [{key: m[key] for key in SHOWN} for m in spec["machines"]]

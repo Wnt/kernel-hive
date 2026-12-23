@@ -145,12 +145,18 @@ def shell_ring(y, hw, t, b, r, less=0.0, k=2.6):
     return ring(2 * (hw - less), t - b - 2 * less, r, y, k, 5, 8, (t + b) / 2)
 
 
-def case(m, arts):
+def front(m):
+    """Front moulding, in the case frame before it is laid back."""
     c = m["case"]
     # front moulding: narrow pale rim, 48 mm of side wall
     edge = [ring(MW - 2 * i, MH - 2 * i, 5.5 - i, y, 2.6) for i, y in ((1.7, 0), (0.7, 0.4), (0.2, 1.0), (0, 2.0), (0, 48.4), (0.5, 49.0), (3.4, 49.0), (3.4, 12))]
     edge += [ring(RIM[0], RIM[1], 3, y, 2.4) for y in (12, 0.9)] + [ring(RIM[0] + 1.6, RIM[1] + 1.6, 3.6, 0, 2.4)]
-    bezel = geo.loft("bezelring", edge, c, closed=True)
+    return geo.loft("bezelring", edge, c, closed=True)
+
+
+def cover_parts(m, arts):
+    """Rear cover with its vent recess and three screws: (dark joint, the rest)."""
+    c = m["case"]
     loops = [shell_ring(50.4, 142.0, 182.5, -182.5, 3), shell_ring(50.4, 144.6, 185.1, -185.1, 5.2)] + [shell_ring(*b) for b in BODY]
     cover = geo.loft("cover", loops, c)
     inner = [shell_ring(40, 142, 182.5, -182.5, 3)] + [shell_ring(b[0] - 3, b[1] - 3, b[2] - 3, b[3] + 3, max(b[4] - 3, 2)) for b in BODY[1::2]]
@@ -164,9 +170,13 @@ def case(m, arts):
     roof = geo.prism("ventroof", [(338.3, 20), (340.4, 80), (316, 114), (290, 114), (290, 20)], "x", -107, 107, m["black"])
     ledge = geo.box("ventledge", (214, 14, 4), (0, 345, 19.5), m["black"], 0)
     ends = [geo.box("ventend", (8, 12, 72), (s * 103, 344.5, 20), m["black"], 0) for s in (-1, 1)]
-    parts = [bezel, joint, cover, plate, grille, roof, ledge, *ends]
+    parts = [cover, plate, grille, roof, ledge, *ends]
     for x, z, y in ((92, -16, 355.4), (-92, -16, 355.4), (0, 64, 340.4)):
         parts += screw(m, arts, x, z, y, 4.4)
+    return joint, parts
+
+
+def mask(m):
     # dark channel inside the rim, a rolled lip all round, then the slope to the glass
     lip = ((-0.5, 9.5), (6.4, 9.5), (6.8, 4.6), (7.8, 2.9), (9.4, 2.2), (11.2, 2.9), (12.8, 5.2))
     fun = [ring(RIM[0] - 2 * o, RIM[1] - 2 * o, 4.5 if o > 6 else 3, y, 2.3) for o, y in lip]
@@ -176,9 +186,12 @@ def case(m, arts):
 
     fun += [back(1.6, -2.6), back(0.3, -1.4), back(0, 0.6), back(2.5, 1.5), back(8, 1.5)]
     fun.append(ring(RIM[0] + 1.0, RIM[1] + 1.0, 3, 46, 2.4))
-    funnel = geo.loft("funnel", fun, m["black"], cap0=False, cap1=False)
-    parts.append(funnel)
-    return [lean(p) for p in parts]
+    return geo.loft("funnel", fun, m["black"], cap0=False, cap1=False)
+
+
+def case(m, arts):
+    bezel, (joint, cover) = front(m), cover_parts(m, arts)
+    return [lean(p) for p in (bezel, joint, *cover, mask(m))]
 
 
 def tube(m):
@@ -186,16 +199,37 @@ def tube(m):
     return [lean(p) for p in pair]
 
 
-def neck(m, arts):
+def neck(m, arts, high=80):
     """Black turned foot on the shelf, ball socket up into the case."""
     y = PIVOT[1] + 16
     sl = math.degrees(math.atan((top(230) - top(150)) / 80))
     foot = turned("neckfoot", [(56, -3), (56, 2), (54, 4), (46, 6), (41, 11), (38.5, 20), (38, 32), (42, 42)], (0, y, top(y)), m["black"], 32)
     geo.move(foot, rot=(sl, 0, 0), about=(0, y, top(y)))
-    ball = turned("ball", [(30, 20), (44, 30), (52, 42), (55, 56), (55, 80)], (0, y + 4, top(y)), m["black"], 32)
+    ball = turned("ball", [(30, 20), (44, 30), (52, 42), (55, min(56, high - 1)), (55, high)], (0, y + 4, top(y)), m["black"], 32)
     return [foot, ball]
 
 
 def display(m, arts):
     glass, edge = tube(m)
     return [*base(m, arts), *badge(m, arts), *neck(m, arts), *case(m, arts), edge], glass
+
+
+# --- the version that comes apart: a unit of its own, `build.py -- alto_display <dir> --open` --------------------
+
+
+def art(a):
+    from machines import alto_art
+
+    return alto_art.artwork(a)
+
+
+def open_art(a):
+    from machines import alto_display_art
+
+    return alto_display_art.artwork(a)
+
+
+def open_kit(a, arts):
+    from machines import alto_display_open
+
+    return alto_display_open.kit(a, arts)
