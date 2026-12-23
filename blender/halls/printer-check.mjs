@@ -170,13 +170,13 @@ if (process.env.ONLY !== 'guest') {
   await leavePanel();
   // Sheet by sheet: the printer hears of it when the bin is empty.
   const papers = () => page.evaluate(() => { const { loose } = window.__museumHall.printers.rig; return ['bin', 'pile'].map((pile) => loose.shapesOf(pile).length); });
-  const pull = async (name) => { const from = await at([-28, 266, 235]); await drag(from, [from[0] + 25, from[1] + height * 0.12], name); await wait(1800); await shoot(`${name}-lies`); };
+  const pull = async (name) => { const from = await at([-28, 266, 235]); await drag(from, [from[0] + 25, from[1] + height * 0.16], name); await wait(1800); await shoot(`${name}-lies`); };
   const asked = calls.length;
   await pull('first-sheet');
   check(`one sheet on the table, one in the bin: ${await papers()}`, String(await papers()) === '1,1' && calls.length === asked);
   await pull('second-sheet');
   check(`both on the table: ${await papers()}, ${calls.slice(asked).join()}`, String(await papers()) === '0,2' && calls.slice(asked).some((call) => call.startsWith('take')));
-  await press(await at([-70, 4, 400]));
+  await press(await at([-70, 4, 420]));
   await wait(1500);
   const held = () => page.evaluate(() => { const { held: { open, at: on, side } } = window.__museumHall.printers.rig; return `${open} ${on} ${side}`; });
   check(`the pile is in the hands: ${await held()}`, await held() === 'true 0 0');

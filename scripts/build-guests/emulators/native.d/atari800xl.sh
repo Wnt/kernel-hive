@@ -31,7 +31,7 @@ NATIVE_MAME_ARGS=(-ctrl1 joy)
 # regardless (options().skip_warnings() is never consulted upstream). The
 # mpf2-style patch is REQUIRED to make the option take effect; the panel
 # would otherwise BE the exhibit, exactly as documented in mpf2.sh.
-NATIVE_EXTRA_PATCHES=(mame-irix-skip-warnings.patch)
+NATIVE_EXTRA_PATCHES=(mame-irix-skip-warnings.patch mame-atari-xl-portb-pullup.patch)
 NATIVE_SKIP_WARNINGS=1
 
 native_stage_roms() {

@@ -4,7 +4,7 @@
 import { MeshStandardMaterial, Matrix4, Plane, Raycaster, Vector3, type Object3D, type Ray } from 'three';
 import type { Forces } from './cloth';
 import type { Pages } from './pages';
-import { rigid, Sheet, type Leaf } from './sheet';
+import { rigid, Sheet, type Leaf, type Whereabouts } from './sheet';
 
 /** A sheet lying somewhere: its middle, how far its front edge dips and its size. */
 export interface Lying { at: [number, number, number]; dip: number; size: [number, number] }
@@ -13,12 +13,18 @@ export interface Lying { at: [number, number, number]; dip: number; size: [numbe
  *  pictures are not fetched before they are taken in hand. */
 export interface Spread { lying: Lying; most: number; untidy: number; printed: number }
 
-const THICK = 0.45; // mm from one sheet of a pile to the next
+const THICK = 0.6; // mm from one sheet of a pile to the next
 const FEED_S = 1.1;
 /** A sheet that falls longer than this is put where it belongs. */
-const FALL_S = 3;
+const FALL_S = 2.5;
+/** Millimetres between two sheets that fall together. */
+const APART = 6;
 const quarter = Math.PI / 2;
+const turnedOver = new Matrix4().makeRotationY(Math.PI);
 const still = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** From falling freely, 0, to being laid straight, 1. */
+const settling = (since: number) => Math.min(1, Math.max(0, (since - 0.6) * 2));
 
 /** The same odd number between -1 and 1 for the same sheet each time. */
 export function oddOf(key: string, salt: number) {
@@ -29,6 +35,8 @@ export function oddOf(key: string, salt: number) {
 
 interface Item<Pile extends string> {
   leaf: Leaf; pile: Pile; sheet: Sheet; home: Matrix4; high: number;
+  /** It lies on its printed side, as one put it down. */
+  turned: boolean;
   does: 'lie' | 'fall' | 'hang' | 'feed';
   /** Seconds since it does so. */
   since: number;
@@ -67,9 +75,10 @@ export class LooseSheets<Pile extends string> {
   private put(leaf: Leaf, pile: Pile, order: number, fed: boolean, printed: boolean) {
     const { lying: { at: [x, y, z], dip, size }, untidy } = this.spreads[pile];
     const odd = (salt: number) => oddOf(leaf.key, salt) * untidy;
-    const home = new Matrix4().makeRotationX(dip - quarter).multiply(new Matrix4().makeRotationZ(odd(1) * 0.05))
-      .setPosition(x + odd(2) * 7, y + order * THICK, z + odd(3) * 7);
     const known = this.items.get(leaf.key);
+    const home = new Matrix4().makeRotationX(dip - quarter).multiply(new Matrix4().makeRotationZ(odd(1) * 0.05))
+      .setPosition(x + odd(2) * 5, y + order * THICK, z + odd(3) * 5);
+    if (known?.turned) home.multiply(turnedOver);
     const high = order * THICK;
     if (known) {
       const moves = known.pile !== pile;
@@ -77,8 +86,8 @@ export class LooseSheets<Pile extends string> {
       if (moves && known.does !== 'hang') this.drop(known);
       if (known.does === 'lie') this.rest(known);
     } else {
-      const sheet = new Sheet(size, this.paper, { curl: 5 });
-      const item: Item<Pile> = { leaf, pile, sheet, home, high, does: 'lie', since: 0 };
+      const sheet = new Sheet(size, this.paper);
+      const item: Item<Pile> = { leaf, pile, sheet, home, high, turned: false, does: 'lie', since: 0 };
       this.items.set(leaf.key, item);
       this.root.add(sheet.group);
       sheet.group.updateMatrixWorld(true);
@@ -125,25 +134,26 @@ export class LooseSheets<Pile extends string> {
     for (const [key, { sheet }] of this.items) sheet.group.visible = !this.hidden.has(key);
   }
 
-  /** They fall back from where the hands had them, given in the hall. */
-  comeBack(from: ReadonlyMap<string, Matrix4>) {
+  /** They fall back from where the hands had them (Bundle.places), with the side up that was up. */
+  comeBack(from: ReadonlyMap<string, Whereabouts>) {
     this.root.updateWorldMatrix(true, false);
     const into = this.root.matrixWorld.clone().invert();
     for (const key of this.hidden) {
       const [item, at] = [this.items.get(key), from.get(key)];
-      if (!item || !at || still()) continue;
-      item.sheet.cloth.lay(rigid(into.clone().multiply(at)));
+      if (!item || !at) continue;
+      if (item.turned !== at.turned) item.home.multiply(turnedOver);
+      item.turned = at.turned;
+      item.sheet.cloth.lay(rigid(into.clone().multiply(at.at)));
       item.sheet.write();
       this.drop(item);
     }
     this.hide([]);
   }
 
-  /** Where a sheet lies in the hall, if it does. */
-  placeOf(key: string): Matrix4 | null {
-    const item = this.items.get(key);
+  /** Where each sheet lies in the hall, for the hands that take them up (Bundle.show). */
+  places(): Map<string, Whereabouts> {
     this.root.updateWorldMatrix(true, false);
-    return item ? this.root.matrixWorld.clone().multiply(item.home) : null;
+    return new Map([...this.items].map(([key, { home, turned }]) => [key, { at: this.root.matrixWorld.clone().multiply(home), turned }]));
   }
 
   shapesOf(pile: Pile): Object3D[] {
@@ -201,13 +211,21 @@ export class LooseSheets<Pile extends string> {
   /** Moves on by dt seconds and says whether anything moved. */
   update(dt: number): boolean {
     let moved = false;
-    for (const item of this.items.values()) {
-      if (item.does === 'lie') continue;
+    let under: Item<Pile> | null = null;
+    // From the lowest up, as each stays over the one below.
+    for (const item of [...this.items.values()].filter(({ does }) => does !== 'lie').sort((a, b) => a.high - b.high)) {
       moved = true;
       item.since += dt;
       const { since, sheet, high } = item;
       const forces = this.forces(item);
       const { speed, off } = sheet.cloth.update(dt, { ...forces, solid: (at, i) => this.solid(at, i, high) });
+      if (item.does === 'fall') {
+        if (under?.pile === item.pile) {
+          const gap = APART + (high - under.high - APART) * settling(since);
+          sheet.cloth.stayOver(under.sheet.cloth, gap, { this: item.turned, under: under.turned });
+        }
+        under = item;
+      }
       if (item.does === 'feed' && since > FEED_S) this.drop(item);
       else if (item.does === 'fall' && ((off < 1 && speed < 40) || since > FALL_S)) this.rest(item);
       sheet.write();
@@ -222,7 +240,7 @@ export class LooseSheets<Pile extends string> {
     if (does === 'fall') {
       const eager = Math.min(24, 5 + since * 9);
       // Once it lies there it is laid straight, and its corners stand up again.
-      const lift = Math.min(1, Math.max(0, (since - 0.6) * 2));
+      const lift = settling(since);
       return { home, pull: () => eager, lift, gravity: falls.gravity * (1 - lift), air: falls.air };
     }
     // Only what is still between the printer's rollers is held.

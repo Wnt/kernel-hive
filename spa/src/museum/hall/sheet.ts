@@ -6,6 +6,9 @@ import type { Page, Pages, Paper } from './pages';
 /** One sheet: its one or two sides, and the words it is known by. */
 export interface Leaf { key: string; pages: Page[]; words: string }
 
+/** Where a sheet is in the hall, and whether it lies on its printed side. */
+export interface Whereabouts { at: Matrix4; turned: boolean }
+
 export const A4: [number, number] = [210, 297];
 
 /** A flat sheet whose picture starts at its top left, as all pictures here do. */
@@ -35,8 +38,8 @@ export class Sheet {
   private tint: BufferAttribute | null = null;
 
   /** `shaded`: paper that no lamp shines on gets its light and shade by `shade`. */
-  constructor([wide, high]: [number, number], material: Paper['material'], { curl = 0, stiff = undefined as number | undefined, shaded = false } = {}) {
-    this.cloth = new Cloth(wide, high, curl, stiff);
+  constructor([wide, high]: [number, number], material: Paper['material'], { stiff = undefined as number | undefined, shaded = false } = {}) {
+    this.cloth = new Cloth(wide, high, stiff);
     const { at, normals, own } = this.cloth;
     const [across, down] = [Cloth.across, Cloth.down];
     const corners: number[] = [];
@@ -74,8 +77,10 @@ export class Sheet {
     for (const { geometry } of this.sides) {
       geometry.attributes.position.needsUpdate = true;
       geometry.attributes.normal.needsUpdate = true;
-      geometry.computeBoundingSphere();
     }
+    const [front, back] = this.sides;
+    front.geometry.computeBoundingSphere();
+    back.geometry.boundingSphere = front.geometry.boundingSphere;
   }
 
   /** How bright each point of it is, 0 to 1. */

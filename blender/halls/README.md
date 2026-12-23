@@ -100,7 +100,7 @@ shows the one printer there is, and goes when one walks away or presses its sign
 
 Other papers use the same two classes. A group scaled to 0.001 at the place and turn where a
 pile lies gets a `LooseSheets` with one pile, `lay({ pile: leaves })` puts it there, and
-nothing is worked out until it moves. To read: `bundle.show(leaves, loose.placeOf(leaves[0].key))`
+nothing is worked out until it moves. To read: `bundle.show(leaves, loose.places())`
 and `loose.hide(keys)`; to put down: `loose.comeBack(bundle.places())`, then `bundle.show([])`.
 Each picture needs `bundle.update(dt)`, `loose.update(dt)` and `bundle.hold(camera)`.
 `printerInput.ts` shows the pointer's part: `grab`, `drag` and `letGo` with `hall.rayAt(point)`.

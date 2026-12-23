@@ -409,10 +409,10 @@ box_sync_load_pairs() {
   # Only verbatim, tracked launchers of LIVE stations are box-authored mirror pairs.
   # Generic launchers are checked by verify-emit.sh; the tracked soltest-*
   # launchers are clone/experiment scaffolds that run out of /data/vms/sandbox/,
-  # never out of $BOX_ROOT/stations, so they have no box counterpart by design.
+  # never out of $BOX_ROOT/stations; indyr4400's is a parked pre-de-bridge rollback.
   while IFS= read -r path; do
     rel="${path#streamhost/stations/}"
-    case "$rel" in soltest-*) continue ;; esac
+    case "$rel" in soltest-* | indyr4400/*) continue ;; esac
     box_sync_add_pair "launcher/$rel" "$path" "$BOX_ROOT/stations/$rel" exact repo
   done < <(git -C "$REPO" ls-files 'streamhost/stations/*/qemu-streamhost.sh' | sort)
   # streamhost@'s ExecStartPre/ExecStop helpers (streamhost-station.sh has drifted: unpaired).

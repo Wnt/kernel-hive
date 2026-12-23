@@ -6,11 +6,13 @@ import type { Matrix4, Vector3 } from 'three';
 
 const ACROSS = 8;
 const DOWN = 10;
-const STEP = 1 / 360;
+const STEP = 1 / 300;
 /** After a pause the paper goes on from where it was, not in one leap. */
 const LONGEST = 1 / 30;
 /** Millimetres a second at which a hand moves the paper at most. */
 const HAND = 6000;
+/** Farther apart than this two sheets are not over each other; and how far one is lifted at a time. */
+const [NEAR, MOST_UP] = [60, 9];
 
 /** What acts on a sheet. */
 export interface Forces {
@@ -42,23 +44,21 @@ export class Cloth {
   private eager: Float32Array;
   /** Two points and how far apart they stay. */
   private links: [number, number, number][] = [];
-  /** Three points in a row, and how far the outer two stand up over the middle one at rest. */
-  private bends: [number, number, number, number][] = [];
+  /** Three points in a row, which paper keeps in line. */
+  private bends: [number, number, number][] = [];
   private grip: { i: number; off: [number, number, number]; to: [number, number, number] } | null = null;
   /** The part of a step that the last picture left over. */
   private over = 0;
 
-  /** `curl`: how far its corners stand up from where it lies. `stiff`: the share of a bend that one
-   *  step takes out of it. */
-  constructor(readonly wide: number, readonly high: number, curl = 0, private stiff = 0.45) {
+  /** `stiff`: the share of a bend that one step takes out of it. */
+  constructor(readonly wide: number, readonly high: number, private stiff = 0.5) {
     const points = (ACROSS + 1) * (DOWN + 1);
     [this.at, this.normals, this.own, this.was, this.speed, this.goals] = Array.from({ length: 6 }, () => new Float32Array(points * 3));
     this.eager = new Float32Array(points);
     const id = (x: number, y: number) => y * (ACROSS + 1) + x;
     for (let y = 0; y <= DOWN; y += 1) {
       for (let x = 0; x <= ACROSS; x += 1) {
-        const [across, down] = [x / ACROSS - 0.5, 0.5 - y / DOWN];
-        this.own.set([across * wide, down * high, curl * (2 * across) ** 2 * (2 * down) ** 2], id(x, y) * 3);
+        this.own.set([(x / ACROSS - 0.5) * wide, (0.5 - y / DOWN) * high, 0], id(x, y) * 3);
         const link = (dx: number, dy: number) => {
           if (x + dx < 0 || x + dx > ACROSS || y + dy > DOWN) return;
           this.links.push([id(x, y) * 3, id(x + dx, y + dy) * 3, Math.hypot((dx * wide) / ACROSS, (dy * high) / DOWN)]);
@@ -66,10 +66,7 @@ export class Cloth {
         link(1, 0); link(0, 1); link(1, 1); link(-1, 1);
       }
     }
-    const bend = (a: number, b: number, c: number) => {
-      const { own } = this;
-      this.bends.push([a * 3, b * 3, c * 3, (own[a * 3 + 2] + own[c * 3 + 2]) / 2 - own[b * 3 + 2]]);
-    };
+    const bend = (a: number, b: number, c: number) => { this.bends.push([a * 3, b * 3, c * 3]); };
     for (let y = 0; y <= DOWN; y += 1) for (let x = 1; x < ACROSS; x += 1) bend(id(x - 1, y), id(x, y), id(x + 1, y));
     for (let y = 1; y < DOWN; y += 1) for (let x = 0; x <= ACROSS; x += 1) bend(id(x, y - 1), id(x, y), id(x, y + 1));
   }
@@ -88,7 +85,7 @@ export class Cloth {
   private aim({ elements: m }: Matrix4) {
     const { own, goals } = this;
     for (let i = 0; i < own.length; i += 3) {
-      for (let k = 0; k < 3; k += 1) goals[i + k] = m[k] * own[i] + m[4 + k] * own[i + 1] + m[8 + k] * own[i + 2] + m[12 + k];
+      for (let k = 0; k < 3; k += 1) goals[i + k] = m[k] * own[i] + m[4 + k] * own[i + 1] + m[12 + k];
     }
   }
 
@@ -165,9 +162,9 @@ export class Cloth {
       at[a] += x * by * toA; at[a + 1] += y * by * toA; at[a + 2] += z * by * toA;
       at[b] -= x * by * toB; at[b + 1] -= y * by * toB; at[b + 2] -= z * by * toB;
     }
-    for (const [a, b, c, up] of bends) {
+    for (const [a, b, c] of bends) {
       for (let k = 0; k < 3; k += 1) {
-        const by = ((at[a + k] + at[c + k]) / 2 - at[b + k] - up * normals[b + k]) * stiff;
+        const by = ((at[a + k] + at[c + k]) / 2 - at[b + k]) * stiff;
         if (a !== held) at[a + k] -= by / 2;
         if (b !== held) at[b + k] += by;
         if (c !== held) at[c + k] -= by / 2;
@@ -177,6 +174,23 @@ export class Cloth {
       if (i !== held) solid?.(at, i);
       for (let k = 0; k < 3; k += 1) speed[i + k] = (at[i + k] - was[i + k]) / STEP;
     }
+  }
+
+  /** Keeps it `gap` over another sheet that falls with it; `turned`: this one or the other lies on
+   *  its printed side. Where they lie over each other point by point, that is all it takes. */
+  stayOver(under: Cloth, gap: number, turned: { this: boolean; under: boolean }) {
+    const { at } = this;
+    const up = turned.under ? -1 : 1;
+    for (let i = 0; i < at.length; i += 3) {
+      const x = (i / 3) % (ACROSS + 1);
+      const j = turned.this === turned.under ? i : i + (ACROSS - 2 * x) * 3;
+      const way = [0, 1, 2].map((k) => at[i + k] - under.at[j + k]);
+      const over = way.reduce((sum, by, k) => sum + by * under.normals[j + k] * up, 0);
+      if (over >= gap || Math.hypot(...way) > NEAR) continue;
+      const by = Math.min(MOST_UP, gap - over) * up;
+      for (let k = 0; k < 3; k += 1) at[i + k] += under.normals[j + k] * by;
+    }
+    this.face();
   }
 
   /** Works out which way each point of the printed side looks. */

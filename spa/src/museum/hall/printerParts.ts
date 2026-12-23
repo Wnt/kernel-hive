@@ -97,7 +97,7 @@ export const JAMMED: Record<string, Placed> = {
   jamRear: { at: [0, 130, -205], dip: 1.25, size: [210, 130] },
 };
 /** Sheets taken out of the bin lie on the table before the printer. */
-export const ON_TABLE: Lying = { at: [-70, 1.2, 372], dip: 0, size: A4 };
+export const ON_TABLE: Lying = { at: [-70, 1.2, 397], dip: 0, size: A4 };
 /** The slot above the bin, where a printed sheet comes out. */
 export const SLOT_Z = -8;
 /** Keeps a point of a loose sheet, `high` above the foot of its pile, out of the printer and the table. */
