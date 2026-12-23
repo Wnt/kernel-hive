@@ -64,15 +64,14 @@ carry (`00c02750` on every bake so far).
   half a minute before the desktop appears. Wait for the disk icon, not for a still
   picture.
 
-## Rollback to the kiosk
+## Before 2026-12-23
 
-Until 2026-12-23 the station was a Debian 12 guest running the distribution's
-FS-UAE 3.1.66 in a window. The mouse went through as relative motion, so the
-Amiga's pointer drifted 75 to 180 pixels away from the visitor's. The kiosk's disk
-(with its `golden` snapshot) and launcher are kept in the station dir as
-`overlay.qcow2.debridged-bak` and `qemu-streamhost.sh.debridged-bak`.
-[`../lab/DEBRIDGE-ROLLBACK.md`](../lab/DEBRIDGE-ROLLBACK.md) has the three moves; the
-repo side is a revert of the conversion commit.
+The station was a Debian 12 guest running the distribution's FS-UAE 3.1.66 in a
+window. The mouse went through as relative motion, so the Amiga's pointer drifted
+75 to 180 pixels away from the visitor's. The kiosk's disk and launcher were
+deleted on 2026-12-23 once the new station had passed its browser check. Going back
+means the revision of `scripts/build-guests/tiles/amiga.sh` before commit
+`8c2fa04a`, which built it.
 
 ## License / media provenance (copyrighted media — free in this private collection; binaries NEVER committed)
 The Kickstart ROM + Workbench ADF are copyrighted Commodore/Cloanto property,
