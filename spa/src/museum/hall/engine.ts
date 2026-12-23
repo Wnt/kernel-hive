@@ -348,6 +348,8 @@ export class Hall {
   /** Where on the picture of the machine in use a point of the page is, as shares
    *  from its top left. Off the glass null, or with `nearest` the nearest edge. */
   screenAt(at: [number, number], nearest = false) { return this.glass.at(at, nearest); }
+  /** The other way round: where on the page such a point of the picture is. */
+  pageOf(at: [number, number]) { return this.glass.pageOf(at); }
 
   /** What of the printer in use is under a point of the page. */
   printerAt(at: [number, number]) {

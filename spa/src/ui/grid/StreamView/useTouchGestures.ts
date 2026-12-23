@@ -82,6 +82,7 @@ export function useTouchGestures({
   gestureRef,
   stageRef,
   presentAspect,
+  track,
 }: {
   controlRef: RefObject<StreamControlHandle | null>;
   pressedButtonsRef: RefObject<Set<number>>;
@@ -96,6 +97,9 @@ export function useTouchGestures({
   stageRef: RefObject<HTMLDivElement | null>;
   /** Era-correct display box, when the station has one (presentAspect.ts). */
   presentAspect: PresentAspect | null;
+  /** Guest px per CSS px of a picture that is not laid out in a stage (the 3D
+   *  museum's glass). Has to stay the same function: the controller is built once. */
+  track?: () => number;
 }): {
   controller: TouchGestureController;
   badge: TouchBadgeState;
@@ -240,7 +244,7 @@ export function useTouchGestures({
           trackpad().setBounds(res);
           // Re-read the picture's scale per contact: the exhibit can change
           // resolution and the stage can be resized or rotated under us.
-          trackpad().setTrack(guestPerCssPx(stageRef.current, res, presentAspect));
+          trackpad().setTrack(track ? track() : guestPerCssPx(stageRef.current, res, presentAspect));
           // Re-read the live pinch-zoom scale per contact: zoomed in, the same
           // finger travel must cover the same distance ON GLASS, so the cursor
           // gets finer the further the visitor magnifies.

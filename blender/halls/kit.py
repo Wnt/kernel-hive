@@ -97,6 +97,8 @@ class Kit:
         local = np.asarray(rows, float)
         m, n = local.shape[:2]
         p = self.place(local.reshape(-1, 3)).reshape(m, n, 3)
+        # All the way round: both ends at the very same place, or rounding opens a slit between them.
+        p[:, -1] = np.where(np.abs(p[:, -1] - p[:, 0]).max() < 1e-6, p[:, 0], p[:, -1])
         across = np.cross(p[:-1, 1:] - p[:-1, :-1], p[1:, :-1] - p[:-1, :-1])
         # A band that starts in a point has no area there: take the other diagonal in.
         across += np.cross(p[1:, 1:] - p[1:, :-1], p[1:, 1:] - p[:-1, 1:])

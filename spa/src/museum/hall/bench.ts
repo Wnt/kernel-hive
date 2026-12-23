@@ -19,6 +19,8 @@ const LOOK_S = 1.4;
 /** Seconds from whole to all in parts, and back. */
 const APART_S = 2.6;
 const TOGETHER_S = 1.2;
+/** Steps in which a machine moves to where its parts have room. */
+const ASIDE_STEPS = 3;
 const HOME = { yaw: 0.35, pitch: 0.55, zoom: 1 };
 const smooth = (k: number) => k * k * (3 - 2 * k);
 
@@ -78,7 +80,7 @@ export class Bench {
     this.exact.standKit(machine, kit.scene, unit);
     Object.assign(this, { machine, unit, kit, say, near, leaving: false, turn: { ...HOME } });
     this.boxes = Array.from({ length: kit.steps.length + 1 }, (_, step) => {
-      kit.set(step);
+      this.lay(step);
       return new Box3().setFromObject(kit.scene);
     });
     this.center.copy(this.boxes[0].getCenter(new Vector3()));
@@ -155,10 +157,16 @@ export class Bench {
     this.redraw();
   }
 
+  private lay(t: number) {
+    if (!this.kit || !this.machine || !this.unit) return;
+    if (!this.unit.joined) this.kit.scene.position.x = this.machine.aside * smooth(Math.min(1, t / ASIDE_STEPS));
+    this.kit.set(t);
+  }
+
   private show(t: number) {
     if (!this.kit || !this.machine || !this.unit) return;
     this.t = t;
-    this.kit.set(t);
+    this.lay(t);
     // Whole, it is the closed model again, with its picture and its leads.
     this.kit.scene.visible = t > 0;
     this.exact.hide(this.machine, t > 0, this.unit);

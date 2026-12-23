@@ -329,6 +329,12 @@ direct. Without that, a phone's tap on the M477's Copy clicked the panel's
 centre and a swipe never pressed (2026-12-20) — while a desktop mouse, which is
 always direct, worked. "Mouse works, finger does nothing" → check the model first.
 
+**The 3D museum uses the same model.** `museum/Seat.tsx` runs `useTouchControl` for the
+machine one sits at, and `museum/seatInput.ts` feeds it. The differences: a drag that begins
+beside the screen moves the cursor too, a tap there still gets up (or opens the keyboard),
+the finger-to-guest scale is measured on the glass (`hall.pageOf`), and `SeatCursor.tsx`
+draws the crosshair. The printer and the Nokia 9300 are touched directly.
+
 **A stylus on a desktop exhibit therefore does NOT reach the touch recognizer.**
 Two fixes were shipped to that recognizer on 2026-08-05 and changed nothing on
 win311/IRIX, because the pen was never running that code. Tap quantisation lives
