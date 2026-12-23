@@ -148,3 +148,6 @@ def build(a, arts):
         },
         "bays": {"system": (at(-190, -204, 68), at(190, 188, 240))},
     }
+
+
+from machines.m477_open import open_art, open_kit  # noqa: E402, F401

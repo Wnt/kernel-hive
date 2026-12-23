@@ -59,6 +59,7 @@ def chip(s, box, look, lines, turn, seed):
         "gloss": (17, 17, 20),
         "grey": (92, 94, 98),
         "metal": (186, 188, 188),
+        "goldlid": (206, 180, 116),
         "white": (214, 212, 204),
         "tantal": (48, 48, 52),
     }[look]
@@ -75,7 +76,7 @@ def chip(s, box, look, lines, turn, seed):
                 (x1 - 9, y0 + 22 + t * (h - 44)),
             ):
                 s.dot(*q, 1.7, (108, 104, 92))
-        s.box(x0 + 18, y0 + 18, x1 - 18, y1 - 18, (30, 30, 35), 8)
+        s.box(x0 + 14, y0 + 14, x1 - 14, y1 - 14, (40, 40, 45), 5, (150, 126, 74), 2.5)
     elif look == "metal":
         s.box(x0 + 7, y0 + 7, x1 - 7, y1 - 7, (198, 200, 199), 7, (140, 142, 142), 2.5)
     elif look == "white":
@@ -140,7 +141,7 @@ def shield_side():
         x, y = r.uniform(30, 1395), r.uniform(110, 1930)
         s.line([(x, y), (x + r.uniform(8, 30), y)], shade(GOLD, r.randint(-7, 9)), 2)
     for i, c in enumerate(inl.CELLS):
-        s.poly(c, MASK)
+        s.poly(c, (54, 76, 68) if i == 2 else MASK)  # the radio field has a grey coat
         tracks(s, c, TRACK, i, (20, 44, 28))
     for path in inl.RIBS:  # stitching of the ground strips
         for a, b in zip(path, path[1:], strict=False):
@@ -195,7 +196,7 @@ def card_side():
         s.box(92, y - 23, 146, y + 23, GOLD_HI, 6)
     s.box(626, 1738, 674, 1784, GOLD_HI, 5)
     for y in (1754, 1830):
-        s.box(786, y, 910, y + 64, TINNED, 3)
+        s.box(786, y, 910, y + 64, GOLD_HI, 3)
     for i, q in enumerate(inl.C_CHIPS):
         chip(s, q[0], q[2], q[3], q[4], 50 + i)
     for b, _, look in inl.C_SMALL:
@@ -212,10 +213,10 @@ def card_side():
         ((1264, 920), (1264, 880)),
         ((1264, 920), (1346, 920)),
     ):
-        s.line([a, b], (214, 220, 208), 4)
-    s.word(1300, 610, "94V-0  3/3", 28, (214, 220, 208), 270)
-    s.word(1100, 1694, "1BC_10", 27, (214, 220, 208), 180)
-    s.word(190, 1640, "8\\8", 30, (214, 220, 208), 270)
+        s.line([a, b], GOLD_HI, 4)
+    s.word(1300, 610, "94V-0  3/3", 28, GOLD_HI, 270)
+    s.word(1100, 1694, "1BC_10", 27, GOLD_HI, 180)
+    s.word(190, 1640, "8\\8", 30, GOLD_HI, 270)
     x0, y0, x1, y1 = inl.MMC_BLOCK
     s.box(x0, y0, x1, y1, (58, 58, 60))
     s.word(x1 - 22, 1330, "MMC", 22, (24, 24, 26), 90)
@@ -227,15 +228,18 @@ def card_side():
     return s.done()
 
 
+CAN_LID = (186, 162, 110)
+
+
 def can_lid():
-    s = Page(960, 456, BK, (186, 188, 187), lambda x, y: (x - 350, y - 610))
+    s = Page(960, 456, BK, CAN_LID, lambda x, y: (x - 350, y - 610))
     r = random.Random(9)
     for _ in range(900):
         x, y = r.uniform(350, 1310), r.uniform(610, 1066)
-        s.line([(x, y), (x, y + r.uniform(10, 40))], shade((186, 188, 187), r.randint(-9, 9)), 1.6)
+        s.line([(x, y), (x, y + r.uniform(10, 40))], shade(CAN_LID, r.randint(-9, 9)), 1.6)
 
     def hole(x, y, q):
-        s.dot(x, y, q + 2, (214, 215, 212))
+        s.dot(x, y, q + 2, (214, 192, 140))
         s.dot(x, y, q, (22, 23, 24))
 
     for i, y in enumerate((692, 728, 764, 800, 837, 873, 909, 945, 981)):
@@ -437,11 +441,12 @@ def keyboard_under():
     """Back of the keyboard: a steel plate with the black rubber of every key pressed through it."""
     s = plan((128, 126, 120))
     s.poly(
-        [(-58.6, -3.2), (62, -3.2), (62, -30), (46, -31.4), (46, -47.8), (0, -49.2), (-54, -47.4), (-58.6, -43)],
+        [(-58.6, -3.2), (62, -3.2), (62, -44), (50, -47.8), (0, -49.2), (-54, -47.4), (-58.6, -43)],
         (140, 138, 131),
     )
     for i, (x, y) in enumerate(inl.KEY_DOMES):
-        s.box(x - 3.5, y - 2.3, x + 3.5, y + 2.3, (24, 24, 26), 2.0, (92, 90, 86), 0.2)
+        a, b = (q / 2 + 0.15 for q in inl.pad_size(i))
+        s.box(x - a, y - b, x + a, y + b, (24, 24, 26), 2.5, (92, 90, 86), 0.2)
     for x, y in ((-57, -5), (-57, -30), (-20, -4.2), (22, -4.2), (60, -10), (60, -28), (-30, -47.6), (18, -48.0)):
         s.dot(x, y, 0.9, (186, 186, 182), (96, 96, 94), 0.2)
     return s.done()
@@ -460,8 +465,8 @@ def shield_under():
 
 
 SMALLER = {
-    "nokia9300_skin.jpg": 0.72,
-    "nokia9300_bits.png": 0.8,
+    "nokia9300_skin.jpg": 0.66,
+    "nokia9300_bits.png": 0.75,
 }  # the closed machine's sheets, for a lighter open file
 
 
