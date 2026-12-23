@@ -282,11 +282,14 @@ function Visit({ tour, onError }: {
       if (unit) takeApart(chosen, unit);
     },
     list: () => { if (listed === null) showList(state.part); else close(); },
-    escape: () => { if (listed !== null || apart) close(); },
+    escape: () => { if (listed !== null || apart || reading !== null) close(); },
     onCapture: (now) => {
       setHeld(now);
-      // With the mouse captured a list could not be clicked.
-      if (now) setListed(null);
+      if (!now) return;
+      // With the mouse captured a list or a page could not be clicked, and nothing is left to give it back to.
+      resume.current = false;
+      setListed(null);
+      setReading(null);
     },
   };
   const latest = useRef(page);

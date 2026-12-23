@@ -43,7 +43,7 @@ export interface Asked {
   /** Takes a machine apart, or puts it together again. */
   takeApart: (thing: Thing | null) => void;
   list: () => void;
-  /** Escape with a free mouse, or a tap beside the parts. */
+  /** Escape with a free mouse, or a tap beside the parts. A page to read takes its own Escape while it is there. */
   escape: () => void;
   onCapture: (held: boolean) => void;
 }
@@ -191,7 +191,12 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
     const { target, key, code } = event;
     if (target instanceof HTMLElement && target.closest('select, input') && event.key !== 'Escape') return;
     const page = ask();
-    if (page.reading || page.seated) return;
+    if (page.seated) return;
+    if (page.reading) {
+      // Heard here only when there is no page: it is still to come, or did not load.
+      if (key === 'Escape') page.escape();
+      return;
+    }
     if (page.apart) {
       if (key !== 'Escape' && code !== 'KeyO') return;
       page.escape();
