@@ -257,6 +257,8 @@ export class KeyBeds {
     if (bed) this.made.set(model, bed);
   }
 
+  has(model: Object3D) { return this.made.has(model); }
+
   use(model: Object3D): KeyBed | null {
     const bed = this.made.get(model) ?? null;
     if (this.bed !== bed) this.bed?.rest();

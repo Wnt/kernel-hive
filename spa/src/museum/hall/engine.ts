@@ -282,13 +282,13 @@ export class Hall {
     this.redraw();
   }
 
-  /** Whether a machine stands there with a screen of its own to use it by. */
-  usable(part: number, station: string) {
+  /** Whether a machine stands there with a screen of its own to use it by, and `keyed` with keys to press too. */
+  usable(part: number, station: string, keyed: boolean) {
     const machine = this.machine(part, station);
     if (!machine) return false;
     if (machine.body) return hasScreen(machine.body);
     const model = this.exact.model(machine);
-    return model !== null && screensOf(model).length > 0;
+    return model !== null && screensOf(model).length > 0 && (!keyed || this.keys.has(model));
   }
 
   /** What a station's screen shows now, on a canvas for its stream to go on from. */

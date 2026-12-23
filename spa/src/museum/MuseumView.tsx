@@ -200,7 +200,9 @@ function Visit({ tour, onError }: {
     const at = state.part;
     const wantedVm = lineup.find((one) => one.id === id);
     if (!drives(wantedVm)) { read(id); return; }
-    if (wantedVm?.transport !== 'streamhost' || deviceDrawingFor(id)?.parts || !hall.current?.usable(at, id)) { enter(id); return; }
+    // A machine with a drawing is used by the keys on its model, if it has them.
+    const drawing = deviceDrawingFor(id);
+    if (wantedVm?.transport !== 'streamhost' || drawing?.parts || !hall.current?.usable(at, id, drawing !== null)) { enter(id); return; }
     noteHallOpen(id);
     letGo();
     setReading(null);
