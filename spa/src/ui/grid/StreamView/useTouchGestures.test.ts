@@ -80,7 +80,7 @@ function mount(opts: { pointerRel: boolean; res: { w: number; h: number } }) {
   act(() => { renderer = create(createElement(Probe, { pointerRel: opts.pointerRel })); });
   return {
     ctl: () => controller as TouchGestureController,
-    buttonPoints, records, cursorRef,
+    buttonPoints, records, cursorRef, trackpadRef, pressed: pressedButtonsRef.current,
     rerender: (pointerRel: boolean) => act(() => { renderer.update(createElement(Probe, { pointerRel })); }),
   };
 }
@@ -128,6 +128,15 @@ describe('useTouchGestures — a rel station never puts an absolute point on the
     ctl.begin(1, 0, 0, 0, 100, 100);
     ctl.end(1, 0, 0, 60, 100, 100);
     expect(h.buttonPoints()[0]).toEqual({ x: 320, y: 240 }); // the centred seed
+  });
+
+  it('a right press on a touchscreen is known as held, so losing the window can release it', () => {
+    const h = mount({ pointerRel: false, res: { w: 640, h: 480 } });
+    h.trackpadRef.current = false;
+    h.ctl().begin(1, 10, 10, 0, 10, 10, true);
+    expect([...h.pressed]).toEqual([2]);
+    h.ctl().end(1, 10, 10, 60, 10, 10);
+    expect(h.pressed.size).toBe(0);
   });
 
   it('an ABS station with no resolution yet clicks WHERE THE GUEST IS, not at a corner', () => {
