@@ -22,6 +22,7 @@ import mac_rear
 import pipeline as pl
 
 from machines import kaypro_art, kaypro_case, kaypro_keys, kaypro_rear, paint
+from machines.kaypro_open import open_art, open_kit  # noqa: F401
 
 DESK = 240.0  # y of the rear lower edge of the case
 TILT = 10.2  # degrees
@@ -89,7 +90,7 @@ def cables(m, arts):
     """Keyboard cord round the left side of the case, as on 257618007105/08; the grey mains cord."""
     kx, c = kaypro_keys.JACK[0], kaypro_keys.JACK[1] + kaypro_keys.FOOT
     out = plug(m, arts, kx, c, TRAY + kaypro_keys.PROUD)
-    jx, jz = kaypro_rear.X(kaypro_rear.J3[0]), kaypro_rear.Z(kaypro_rear.J3[1])
+    jx, jz = kaypro_rear.J3
     out += tip(plug(m, arts, jx, jz, kaypro_rear.FACE + 0.6))
     e = kaypro_rear.FACE + 5.0
     side, r, c = -kaypro_case.W / 2 - 26.0, 6.6, c - 2.4
@@ -97,8 +98,8 @@ def cables(m, arts):
     out += mac_rear.flat_cord("cord", [(kx, TRAY + 10.0, c), (kx, TRAY + 14, c), (kx - 10, TRAY + 21, c - 10), (kx - 40, TRAY + 24, 10), (-190, TRAY + 26, 4),
                                        (side + 14, TRAY + 24, 4), (a[0] + r, a[1] - 8, 6), (a[0] + r, a[1], a[2])], m["cable"])  # fmt: skip
     out.append(apple.coil("coil", [a, (side - 5, TRAY + 120, 8.8), (side - 3, TRAY + 220, 8.8), b], r, 1.7, 46, m["cable"], 5, 10))
-    way = [(jx, e, jz - 2.4), (jx - 1, e + 12, jz - 5), (jx - 26, e + 18, jz - 30), (jx - 90, e + 16, jz - 22), (-162, 10.5, 163.0), (-190, 11.0, 163.2),
-           (-222, 14, 154), (-246, 14, 118), (-252, 16, 60)]  # fmt: skip  # hung over the leg of the upper peg, as on 257618007105/17
+    way = [(jx, e, jz - 2.4), (jx - 1, e + 12, jz - 5), (jx - 26, e + 18, jz - 30), (jx - 90, e + 16, jz - 22), (-148, 11.5, 178.0), (-178, 10.5, 187.4),
+           (-212, 11.0, 187.2), (-234, 13, 168), (-248, 14, 122), (-252, 16, 60)]  # fmt: skip  # hung over the leg of the upper peg, as on 257618007105/17
     out += mac_rear.flat_cord("cord", [(b[0] + r, b[1], b[2]), (b[0] + r, b[1] + 8, 10), *(spot(*q) for q in reversed(way))], m["cable"])  # fmt: skip
     grey, end = kaypro_rear.mains_plug(m)
     out += tip(grey)
@@ -112,11 +113,11 @@ def far_cords(m, mat):
     """The cords of the far version, coarse, and what is baked onto them. They run 14 mm or more clear of the panels:
     nearer than that the bake would draw them on the panel as well."""
     kx, c = kaypro_keys.JACK[0], kaypro_keys.JACK[1] + kaypro_keys.FOOT
-    jx, jz = kaypro_rear.X(kaypro_rear.J3[0]), kaypro_rear.Z(kaypro_rear.J3[1])
+    jx, jz = kaypro_rear.J3
     side, e = -kaypro_case.W / 2 - 26.0, kaypro_rear.FACE
     a, b = (side, TRAY + 40, 8.8), (side + 4, DESK + 34, 8.8)
     mid = ((side - 5, TRAY + 120, 8.8), (side - 3, TRAY + 220, 8.8))
-    way = [(jx, e, jz), (jx - 2, e + 19, jz - 6), (jx - 30, e + 20, jz - 30), (jx - 90, e + 19, jz - 22), (-176, e + 19, 164), (-236, e + 19, 140), (-252, e + 18, 60)]
+    way = [(jx, e, jz), (jx - 2, e + 19, jz - 6), (jx - 30, e + 20, jz - 30), (jx - 90, e + 19, jz - 22), (-176, e + 19, 187), (-232, e + 19, 172), (-252, e + 18, 60)]
     grey, end = kaypro_rear.mains_plug(m)
     x, y, z = spot(*end)
     runs = [([(kx, TRAY + 3, c), (kx - 4, TRAY + 20, c - 8), (kx - 40, TRAY + 24, 8), (side + 14, TRAY + 26, 6), a], 2.6, "p_cable", 4, 2),
