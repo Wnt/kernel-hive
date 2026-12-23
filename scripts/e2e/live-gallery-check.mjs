@@ -1,5 +1,5 @@
 import { chromium } from 'playwright';
-const BASE = process.argv[2];
+const BASE = process.argv[2].replace(/\/$/, '') + '/grid';
 const b = await chromium.launch({ args: ['--no-sandbox','--ignore-certificate-errors'] });
 const p = await (await b.newContext({ ignoreHTTPSErrors: true })).newPage();
 const errs = []; p.on('console', m => { if (m.type()==='error') errs.push(m.text()); });

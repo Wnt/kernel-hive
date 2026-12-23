@@ -279,9 +279,10 @@ can tell them apart. Move one boundary and the pair stops being comparable.
 **`hall.entered` is the ratio worth having.** It is paired with
 `boot.index.fetch`, which every visit fetches once, so the report divides them
 into "of the visits that loaded the gallery, how many entered the 3D hall".
-What it is NOT is a head-to-head against the 2D grid,
-which is not separately instrumented; read it as a floor on how much of the
-audience the hall ever reaches.
+Since 2026-12-23 the hall is the front page, so a visit that starts there and
+does not enter it is one whose browser could not draw it, or who left first;
+older numbers count the visitors who chose it. What it is NOT is a head-to-head
+against the 2D grid, which is not separately instrumented.
 
 **What "approached" is, exactly.** Not a proximity model invented for the
 metric — it is the hall's OWN idea of where the visitor is

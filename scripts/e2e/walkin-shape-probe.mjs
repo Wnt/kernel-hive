@@ -3,7 +3,7 @@
 // for ever, so the only proof that matters is what is on the page.
 import { chromium } from 'playwright';
 
-const BASE = process.argv[2];
+const BASE = process.argv[2].replace(/\/$/, '') + '/grid';
 const shots = `${process.env.HOME}/e2e/shots`;
 
 async function look(page, url, label) {

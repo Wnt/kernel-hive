@@ -773,8 +773,9 @@ def aula(kit, helper):
 
     # Six highlights, each on a land of its own at the end of a short track, in the
     # order one meets them walking round: in on the left and back out on that side.
-    places = {"c64": (-3.95, 10.0), "macsys1": (3.95, 10.0), "indyr4400": (9.2, 7.4), "sunos414": (2.9, -8.4),
-              "hpuxvue": (-2.9, -8.4), "solaris": (-9.2, 7.4)}  # clear of the board of the first room, seen from the entrance
+    # The first three are those a visitor without a login may use.
+    places = {"win311": (-3.95, 10.0), "os2warp": (3.95, 10.0), "rhapsody": (9.2, 7.4), "macsys1": (2.9, -8.4),
+              "indyr4400": (-2.9, -8.4), "c64": (-9.2, 7.4)}  # clear of the board of the first room, seen from the entrance
     starts = {10.0: 2.4, 7.4: 4.2, -8.4: 5.7}  # under the lane they leave
     stops, obstacles = [entrance_stop(15.0)], [[*PIT, PIT_R + 0.8]]
     for key, (x, z) in places.items():

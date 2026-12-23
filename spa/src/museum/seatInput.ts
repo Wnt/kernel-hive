@@ -28,6 +28,8 @@ export interface Hands {
 
 interface Asked {
   control: StreamControlHandle | null;
+  /** A page to answer lies over the machine, and the keys are its own. */
+  paused: boolean;
   /** Something was done to the machine. */
   onInput: () => void;
   /** Escape is held down, or not any more. */
@@ -237,6 +239,7 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
     }
   };
   window.addEventListener('keydown', (event) => {
+    if (ask().paused) return;
     if (event.key === 'Escape') {
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -255,6 +258,7 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
     forward(event, true);
   }, { capture: true, signal });
   window.addEventListener('keyup', (event) => {
+    if (ask().paused) return;
     if (event.key === 'Escape') {
       event.stopImmediatePropagation();
       ask().keys?.typed(event.code, false);

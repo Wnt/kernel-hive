@@ -12,13 +12,16 @@ for state.
 
 ## Routes
 
-- `/` — 2D grid of tiles (`src/ui/grid/GridView.tsx`); click a card to open a
-  live `StreamView` with full keyboard/mouse control.
+- `/` — the walkable 3D museum (`src/museum/`), for every visitor: an entrance
+  hall and a room for each era, a guided tour from machine to machine, and the
+  machines used where they stand. Visitors with access to the shared stations
+  get those, live; the others get a clone of the walk-in machines
+  (`WalkinSeat.tsx`) and the stills of the rest. Its models are not in git: see
+  [`blender/halls/README.md`](../blender/halls/README.md). `/museum` redirects here.
+- `/grid` — the 2D collection (`src/ui/grid/GridView.tsx`); click a card to open a
+  live `StreamView` with full keyboard/mouse control. A stranger gets the landing
+  page (`src/landing/`) above it. A browser that cannot draw the museum comes here.
 - `/os/:osId` — direct link to one tile's stream.
-- `/museum` — the walkable 3D museum (`src/museum/`): an entrance hall and a room
-  for each era, a guided tour from machine to machine, the live picture on the
-  screen one stands at, and a click through to `/os/:osId`. Its models are not in
-  git: see [`blender/halls/README.md`](../blender/halls/README.md).
 
 Rename the museum via `MUSEUM_NAME` in `src/config.ts` — it flows through the
 whole UI.

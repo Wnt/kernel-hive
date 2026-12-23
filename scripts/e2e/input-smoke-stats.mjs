@@ -19,7 +19,7 @@ const logs = [];
 page.on('console', m => logs.push(`[c.${m.type()}] ${m.text().slice(0, 400)}`));
 page.on('pageerror', e => logs.push(`[pageerror] ${String(e).slice(0, 400)}`));
 
-await page.goto(GALLERY_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
+await page.goto(`${GALLERY_URL.replace(/\/$/, '')}/grid`, { waitUntil: 'domcontentloaded', timeout: 30000 });
 const card = page.getByText(new RegExp(TILE, 'i')).first();
 await card.scrollIntoViewIfNeeded();
 const box = await card.boundingBox();

@@ -44,7 +44,7 @@ function sit({ rel = false } = {}) {
   }
   act(() => { create(createElement(Probe)); });
   const stop = listenAtSeat(canvas, hall, { touch, pressed, spot }, () => ({
-    control, onInput: () => {}, onHold: () => {}, onLeave, onKeyboard, keys: null,
+    control, paused: false, onInput: () => {}, onHold: () => {}, onLeave, onKeyboard, keys: null,
   }));
   const fire = (type: string, x: number, y: number, more: Partial<PointerEvent> = {}) => act(() => {
     const event = Object.assign(new Event(type, { cancelable: true }), {

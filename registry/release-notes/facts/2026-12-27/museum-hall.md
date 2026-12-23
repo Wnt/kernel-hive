@@ -1,11 +1,16 @@
 # museum — facts for release notes
 
-**What changed:** the 3D museum at /museum is a new building. The old 3D scene is
+**What changed:** the 3D museum is a new building, and it is now the front page. The old 3D scene is
 gone. There is now a grand entrance hall with six highlights, and eight rooms
 around it, one for each era from the 1960s to the 2020s, with every station of
 the gallery on a table in the room of its year.
 
-**Since:** 23 December 2026, at /museum (signed-in visitors).
+**Since:** 23 December 2026, at / for every visitor. The old front page, the grid
+of cards, is at /grid.
+
+**Without an account:** every room is open to walk. Windows 3.11, OS/2 Warp and
+Rhapsody can be used there, each visitor on a copy of their own; the other
+machines show a picture of their screen and their card.
 
 **What a visitor can do:**
 

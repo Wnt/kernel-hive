@@ -132,7 +132,7 @@ its own before/after, not to zero.
 
 ## Scripts
 
-- `landing-hero-probe.mjs` — does `/` hand a stranger a live machine? Four
+- `landing-hero-probe.mjs` — does `/grid` hand a stranger a live machine? Four
   modes (`live` / `switch` / `nocaps` / `anon`) covering the landing page's four
   states. It is the ONLY gate those components have: the SPA's vitest runs under
   plain Node with no jsdom, so `spa/src/landing/*.tsx` cannot be render-tested

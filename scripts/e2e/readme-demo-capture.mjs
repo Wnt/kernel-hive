@@ -293,7 +293,7 @@ async function main() {
 
   // Beat 1 is the collection itself — the GIF has to establish that this is a
   // gallery of many machines before it opens one.
-  await page.goto(GALLERY, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  await page.goto(`${GALLERY}/grid`, { waitUntil: 'domcontentloaded', timeout: 30000 });
   await suppressBootVideo(page, STATION);
   await page.waitForSelector('a.os-card', { timeout: 30000 });
   await page.waitForTimeout(Number(process.env.GRID_DWELL_MS || 2000));
