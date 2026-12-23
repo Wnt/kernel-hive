@@ -10,6 +10,7 @@ import math
 import geo
 import pipeline as pl
 
+from machines import g4_apple as ga
 
 MID = 216.0
 FRONT, TOP = 197.0, 188.0  # half depth and half height of the side panels at the handle joints
@@ -248,7 +249,7 @@ def side_panel(m, arts, s, latch):
     def at(u, v):
         return on_side(s, s * n * 1.1 * u, 216 + n * 1.1 * v, 0.4)
 
-    parts.append(geo.wrap_decal("d_apple", at, m["decal"], arts["apple_side"][0], 4, 8))
+    parts.append(ga.mark("d_apple", at, m["decal"], arts["apple_side"][0], 0.05, 0.032))
     if latch:
         parts += _latch(m, skin, s)
     gut(skin, lambda p: -166 < p.y < 146 and 100 < p.z < 336 and side_x(p.z - MID, p.y) - abs(p.x) > 1.6)  # a steel wall hides it

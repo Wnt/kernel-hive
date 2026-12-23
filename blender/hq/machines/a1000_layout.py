@@ -215,12 +215,19 @@ DMID = (810, 848, 42)
 
 # --- case and units -----------------------------------------------------------------------------------------------------------------
 POSTS = [
-    (-117.4, 235.0),
-    (-117.0, 48.5),
-    (20.8, 175.2),
-    (87.8, 48.0),
+    (-117.7, 235.0),
+    (-117.6, 48.0),
+    (20.4, 175.0),
+    (87.6, 47.8),
     (178.0, 276.6),
-]  # their screws lie in the deep wells of the underside
+]  # tall posts, as the board's holes leave them room
+SCREWS = [
+    (-119.0, 235.0),
+    (-119.0, 47.5),
+    (19.9, 174.6),
+    (87.3, 47.5),
+    (179.6, 276.8),
+]  # their screws, inside the deep wells of the underside
 TABS = [(87.8, 130.6), (88.1, 61.6)]  # low posts that carry the drive
 FD = (97.0, 197.0, 19.4, 162.0, 63.0, 102.4)  # disk drive in its tin box
 PSU = (-213.0, -122.4, 22.0, 283.0, 41.0, 94.0)

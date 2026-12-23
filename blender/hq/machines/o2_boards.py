@@ -351,7 +351,7 @@ def card_tray(m, arts):
     def box(size, at, r=0.0):
         out.append(geo.box("sheet", size, at, s, r, 1))
 
-    x0, x1, y0, y1, top = 4.0, 133.0, -201.0, -9.0, 80.0
+    x0, x1, y0, y1, top = 4.0, 129.0, -201.0, -9.0, 80.0
     yc = (y0 + y1) / 2
     out.append(
         geo.prism("sheet", [(x0, y0), (x1 + 2, y0), (x1 + 2, y1 - 6), (x1 - 3, y1), (x0, y1)], "z", FLOOR, FLOOR + 1, s)
@@ -372,7 +372,7 @@ def card_tray(m, arts):
     )
     out.append(wall)
     box((x1 - x0 - 4, 8, 1), ((x0 + x1) / 2 - 2, y0 + 3.4, top))
-    box((9, 1, 26), (x1 + 2, y0 + 1, 46))
+    box((6, 1, 26), (x1 + 0.6, y0 + 1, 46))
     out.append(geo.prism("sheet", [(30, 26), (58, 46), (58, 62), (30, 62)], "y", y0 - 2.4, y0 - 1.4, s))
     box(
         (x1 - x0 - 12, 1, 26), ((x0 + x1) / 2, y1 - 2, FLOOR)
