@@ -339,6 +339,7 @@ export function createStreamController(
     // was really pressed comes up, AltGr's modifiers included, and only then is
     // the keyup half of a tap (sendCharEvent) swallowed.
     if (!down) {
+      if (/^Meta(Left|Right)$/.test(code) && isMacPlatform()) held.releaseChorded();
       const tapped = tappedCodes.delete(code);
       if (held.release(code)) { suppressedMods.delete(code); return ks; }
       if (tapped) return ks;

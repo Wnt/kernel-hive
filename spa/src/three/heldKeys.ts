@@ -4,12 +4,17 @@
 //  released by what it PRESSED, never by what its release would resolve to
 //  (session 6a888f3d; docs/lab/INPUT-DEBUGGING.md).
 
+const MODIFIER = /^(Shift|Control|Alt|Meta)(Left|Right)$/;
+
 export interface HeldKeys {
   /** A real make. One physical key holds one scancode: a repeat that makes
    *  another one lets go of the first. */
   press(code: string, scancode: number): void;
   /** Releases what the key pressed; false when it holds nothing. */
   release(code: string): boolean;
+  /** macOS sends no keyup for a key let go of while Command is down, so when
+   *  Command comes up every other key does. One still held repeats, and is back. */
+  releaseChorded(): void;
   /** The scancode has been released by other means. */
   forget(scancode: number): void;
   clear(): void;
@@ -31,6 +36,9 @@ export function createHeldKeys(send: (scancode: number, down: boolean) => void):
       send(scancode, true);
     },
     release,
+    releaseChorded() {
+      for (const code of [...held.keys()]) if (!MODIFIER.test(code)) release(code);
+    },
     forget(scancode) {
       for (const [code, sc] of held) if (sc === scancode) held.delete(code);
     },

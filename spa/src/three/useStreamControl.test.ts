@@ -186,6 +186,14 @@ describe('sendKeyEvent — nothing a visitor pressed stays down', () => {
       ['ControlLeft', 'Control', false, 'AltGraph'], ['AltRight', 'AltGraph', false],
     ]).stuck).toEqual([]);
   });
+
+  it('Cmd+C on a Mac, which never reports the C coming up', () => {
+    vi.stubGlobal('navigator', { platform: 'MacIntel' });
+    expect(run([
+      ['ShiftLeft', 'Shift', true], ['MetaLeft', 'Meta', true, 'Meta'], ['KeyC', 'c', true, 'Meta'],
+      ['MetaLeft', 'Meta', false],
+    ]).stuck).toEqual([0x2a]); // Shift is still held, and does report
+  });
 });
 
 describe('station.key.orphanedRelease probe', () => {
