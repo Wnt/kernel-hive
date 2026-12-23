@@ -2,7 +2,8 @@
 
     blender -b --python loose_ends.py -- <folder of the models>
 
-writes loose-ends.json: model -> [[x, z], ...] in metres from the middle of the machine."""
+writes loose-ends.json: model -> [[x, z], ...] in metres from the middle of the machine.
+It takes a <model>.near.glb without EXT_meshopt_compression, which Blender cannot read."""
 
 from collections import defaultdict, deque
 import json
