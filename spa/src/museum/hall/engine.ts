@@ -442,16 +442,17 @@ export class Hall {
     // A machine's box is roomy, to be easy to hit. With something else behind it,
     // such as its card or a board, only the machine itself is in the way.
     const found = hits.length < 2 ? hits[0]
-      : hits.find(({ thing }) => thing.kind !== 'machine' || this.touches(thing)) ?? hits[0];
+      : hits.find(({ thing }, i) => thing.kind !== 'machine'
+        || this.touches(thing, hits.slice(i).find((other) => other.thing.kind !== 'machine')?.distance)) ?? hits[0];
     // The box round a card stands before the buttons printed on it.
     const button = found.thing.kind === 'card' && hits.find(({ thing }) => thing.kind === 'apart');
     return (button || found).thing;
   }
 
-  private touches({ part, station }: { part: number; station: string }) {
+  private touches({ part, station }: { part: number; station: string }, before = Infinity) {
     const machine = this.machine(part, station);
     const shape = machine && (machine.body ?? this.exact.shape(machine));
-    return Boolean(shape) && this.ray.intersectObject(shape!, true).length > 0;
+    return Boolean(shape) && this.ray.intersectObject(shape!, true)[0]?.distance < before;
   }
 
   /** The spot on the floor under a point of the page. */

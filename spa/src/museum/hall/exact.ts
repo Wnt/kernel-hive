@@ -11,7 +11,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { fetchPacked, fetchTexture, pictureOf, SMALL, type TextureShelf } from './files';
 import { Kit } from './kit';
 import { FAR_SIZES, LEAN, NEAR_SIZES, smallTextures } from './lean';
-import { gainOf, type HallMachine, type Lamp, type Place, type Unit } from './place';
+import { cover, gainOf, type HallMachine, type Lamp, type Place, type Unit } from './place';
 
 /** The part of a station's picture that fills its glass, where the emulator draws a wide
  *  black border round it: left, top, width, height as shares of the picture. */
@@ -155,6 +155,7 @@ export class ExactModels {
     stand.position.y = DESK;
     machine.holder.add(stand);
     stand.add(far);
+    if (machine.floor) cover(machine, far);
     const at = stand.getWorldPosition(new Vector3()).add(new Vector3(0, machine.floor ? 1 : 0.3, 0));
     const exact: Exact = {
       machine, place, stand, far, near: null, screen, sharp: null, replaced: false, standIn: null, away: null, light: null, lit: null, at,

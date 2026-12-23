@@ -2,9 +2,9 @@
 // is in the files: every surface is colour x light, with nothing left to
 // compute per frame.
 import {
-  BoxGeometry, BufferAttribute, BufferGeometry, Color, DataTexture, DoubleSide, Group, Mesh,
+  Box3, BoxGeometry, BufferAttribute, BufferGeometry, Color, DataTexture, DoubleSide, Group, Mesh,
   MeshBasicMaterial, SRGBColorSpace, ShaderMaterial, Vector3,
-  type IUniform, type Texture, type WebGLCubeRenderTarget,
+  type IUniform, type Object3D, type Texture, type WebGLCubeRenderTarget,
 } from 'three';
 import { fetchFile, fetchPacked, type TextureShelf } from './files';
 import { ATLAS_SIZE, BAKED_SIZE, LEAN } from './lean';
@@ -239,7 +239,8 @@ function exhibitGeometry(raw: ArrayBuffer, { offset, vertices, triangles, light 
 
 /** Metres from the middle of the entrance hall to its wall. */
 const AULA_REACH = 20;
-const TARGET = new BoxGeometry(1.1, 0.7, 0.8);
+const TARGET_SIZE = new Vector3(1.1, 0.7, 0.8);
+const TARGET = new BoxGeometry(...TARGET_SIZE.toArray());
 const CARD_TARGET = new BoxGeometry(0.26, 0.32, 0.18);
 const CARD_SCALE = 1.4;
 const BLANK = new DataTexture(new Uint8Array([255, 253, 248, 255]), 1, 1);
@@ -297,6 +298,21 @@ function buildButtons(units: Unit[], [origin, right, down]: Vector3[]): CardButt
     frame.layers.disableAll(); // only the outline draws it
     return { unit, target, frame };
   });
+}
+
+/** Makes what one aims at as large as the model: a cabinet on the floor can be metres wide. */
+export function cover({ holder, target }: Pick<HallMachine, 'holder' | 'target'>, model: Object3D) {
+  holder.updateMatrixWorld(true);
+  const back = holder.matrixWorld.clone().invert();
+  const all = new Box3().setFromCenterAndSize(target.position, target.scale.clone().multiply(TARGET_SIZE));
+  model.traverse((part) => {
+    if (!(part instanceof Mesh)) return;
+    const { geometry } = part as Mesh;
+    geometry.computeBoundingBox();
+    all.union(geometry.boundingBox!.clone().applyMatrix4(back.clone().multiply(part.matrixWorld)));
+  });
+  all.getCenter(target.position);
+  all.getSize(target.scale).divide(TARGET_SIZE);
 }
 
 /** Prints a picture on a card, or leaves it blank. */
