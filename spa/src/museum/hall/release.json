@@ -1,5 +1,5 @@
 {
-  "version": "6a5a4ee23685",
+  "version": "177d6f2618ee",
   "files": {
     "atlas.webp": {
       "size": 2280822,
@@ -1021,6 +1021,22 @@
       "size": 2382221,
       "sha256": "a7f81da1adc5adceb3607bafd97fd319d28b5c69320c264db1e512c2b3fb7a99"
     },
+    "hq/set_es40.far.glb.gz": {
+      "size": 113283,
+      "sha256": "ac6dda255121ffd4cd5c3b0904d4a1d9e2c8f5485f46cfcd2dae2b1a7361a9d4"
+    },
+    "hq/set_es40.near.glb.gz": {
+      "size": 733195,
+      "sha256": "e4fac242022a11f742dfb1cbde8691d03f91f13be6868226b8870ce2e9a72a08"
+    },
+    "hq/set_simatic.far.glb.gz": {
+      "size": 78637,
+      "sha256": "8d9c5cd401b3864b3af086a11f9073d6dc00f738d832ef20added810cdd24c55"
+    },
+    "hq/set_simatic.near.glb.gz": {
+      "size": 673290,
+      "sha256": "d12158a1c427b43145bca547ddc90b387bef640c43a97d15ff85ca4d2ffb83f2"
+    },
     "hq/simatic.far.glb.gz": {
       "size": 425301,
       "sha256": "a17914de4c8c4eb77d0aa6ff5bc9215e9482c925b45ea66c6e35b9efd6c1e70e"
@@ -1104,6 +1120,14 @@
     "hq/svi738.open.glb.gz": {
       "size": 2859184,
       "sha256": "78cb63c44104860869975b0b97699c7be8160bab9c1db9888306410ca156f746"
+    },
+    "hq/table_es40.far.glb.gz": {
+      "size": 55752,
+      "sha256": "67154c99e271ce6055a56c3e5054bcb6e647f086538f79303a701a77deed5145"
+    },
+    "hq/table_es40.near.glb.gz": {
+      "size": 36987,
+      "sha256": "0b9fb57b80c07dfeccddeaa97000954f37dc10036f7be0e9c2d8d504135a0449"
     },
     "hq/ultra20.far.glb.gz": {
       "size": 99087,
