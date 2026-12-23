@@ -182,7 +182,7 @@
   },
   "emulator": {
     "family": "Iris",
-    "version": "fork Wnt/iris, branch kh-native-2612 @ 8f2f81a9 (upstream base techomancer/iris@9c3e10b4)",
+    "version": "fork Wnt/iris, branch kh-native-2612 @ 40d13b40 (upstream base techomancer/iris@9c3e10b4)",
     "source": "scripts/build-guests/emulators/build-iris-native.sh (features lightning,jitv2,gpujit,idle-pause: CPU and graphics JIT on, the CPU thread parks while IRIX idles; toolchain nightly-2026-12-21 pinned on the fork); scripts/build-guests/tiles/indyr4400.sh stages it beside the container rootfs",
     "driver": "SGI Indy R4400"
   },

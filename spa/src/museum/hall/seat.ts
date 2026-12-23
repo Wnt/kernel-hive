@@ -1,0 +1,223 @@
+// Sitting down at a machine: the eye leaves the visitor's head and comes so close
+// that the screen and the keyboard fill the picture. The visitor stays where they
+// stood, so getting up brings the same view back.
+import { Box3, Mesh, PerspectiveCamera, Vector3, type Object3D } from 'three';
+import type { HallMachine } from './place';
+
+const FOV = 36;
+const SIT_S = 0.9;
+/** How steeply one looks down over the keyboard. */
+const DOWN = 0.25;
+/** The part of the picture that the machine may fill. */
+const FILL = 0.95;
+const UP = new Vector3(0, 1, 0);
+const smooth = (k: number) => k * k * (3 - 2 * k);
+
+/** What of a machine one has to see to use it, in the hall's metres. */
+export interface Desk {
+  screen: Vector3[];
+  keys: Vector3[];
+  /** The way the screen faces, level with the floor. */
+  facing: Vector3;
+}
+
+function corners(mesh: Mesh): Vector3[] {
+  const { position } = mesh.geometry.attributes;
+  return Array.from({ length: position.count }, (_, i) => (
+    new Vector3().fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld)));
+}
+
+function meshes(root: Object3D, wanted: (name: string) => boolean): Mesh[] {
+  const found = new Set<Mesh>();
+  root.traverse((part) => {
+    if (wanted(part.name)) part.traverse((inner) => { if (inner instanceof Mesh) found.add(inner); });
+  });
+  return [...found];
+}
+
+export const screensOf = (model: Object3D) => meshes(model, (name) => name === 'screen');
+
+const middleOf = (points: Vector3[]) => new Box3().setFromPoints(points).getCenter(new Vector3());
+
+/** The least and the greatest of a measure; a model has too many points for Math.min(...). */
+function range(points: Vector3[], measure: (point: Vector3) => number): [number, number] {
+  let [low, high] = [Infinity, -Infinity];
+  for (const point of points) {
+    const at = measure(point);
+    if (at < low) low = at;
+    if (at > high) high = at;
+  }
+  return [low, high];
+}
+
+/** Which way a screen faces on average; `front` settles which of its sides is the front. */
+function facingOf(screens: Mesh[], front: Vector3) {
+  const sum = new Vector3();
+  for (const mesh of screens) {
+    const at = corners(mesh);
+    const { index } = mesh.geometry;
+    const count = index?.count ?? at.length;
+    const corner = (i: number) => at[index ? index.getX(i) : i];
+    for (let i = 0; i < count; i += 3) {
+      const [a, b, c] = [corner(i), corner(i + 1), corner(i + 2)];
+      sum.add(b.clone().sub(a).cross(c.clone().sub(a)));
+    }
+  }
+  sum.y = 0;
+  if (sum.lengthSq() < 1e-12) return front.clone();
+  return sum.normalize().multiplyScalar(sum.dot(front) < 0 ? -1 : 1);
+}
+
+/** Finds the screen and the keyboard of a machine; null when it has no screen. */
+export function deskOf(model: Object3D, screens: Mesh[], front: Vector3): Desk | null {
+  const screen = screens.flatMap(corners);
+  if (!screen.length) return null;
+  const facing = facingOf(screens, front);
+  let keys = meshes(model, (name) => name === 'keyboard' || name === 'keys' || name === 'deck').flatMap(corners);
+  if (!keys.length) {
+    // Not named apart from the machine: what lies before the screen and below it.
+    const middle = middleOf(screen);
+    const side = new Vector3().crossVectors(UP, facing);
+    const [, face] = range(screen, (point) => point.dot(facing));
+    const [foot] = range(screen, ({ y }) => y);
+    keys = meshes(model, () => true)
+      .filter(({ name }) => name !== 'mouse' && name !== 'cables')
+      .flatMap(corners)
+      .filter((point) => {
+        const ahead = point.dot(facing) - face;
+        return ahead > 0.03 && ahead < 0.6 && point.y < foot && point.y > foot - 0.4
+          && Math.abs(point.clone().sub(middle).dot(side)) < 0.28;
+      });
+  }
+  return { screen, keys, facing };
+}
+
+/** Puts an eye where the desk fills a picture of this shape. */
+export function lookAtDesk({ screen, keys, facing }: Desk, aspect: number, eye: PerspectiveCamera) {
+  const down = keys.length ? DOWN : 0;
+  const ahead = facing.clone().multiplyScalar(-Math.cos(down)).addScaledVector(UP, -Math.sin(down));
+  const right = new Vector3().crossVectors(ahead, UP).normalize();
+  const up = new Vector3().crossVectors(right, ahead);
+  let shown = keys;
+  if (aspect < 1) {
+    // A tall narrow picture gives its width to the screen, not to the keyboard's ends.
+    const [low, high] = range(screen, (point) => point.dot(right));
+    const spare = (high - low) * 0.06;
+    shown = keys.filter((point) => {
+      const at = point.dot(right);
+      return at > low - spare && at < high + spare;
+    });
+  }
+  const all = [...screen, ...shown];
+  const tall = Math.tan((FOV * Math.PI) / 360) * FILL;
+  // For each way across the picture: the eye as near as it can be with all points
+  // between the two edges, and the middle that goes with it.
+  const fit = (axis: Vector3, half: number) => {
+    const [low] = range(all, (point) => point.dot(axis) + point.dot(ahead) * half);
+    const [, high] = range(all, (point) => point.dot(axis) - point.dot(ahead) * half);
+    return { middle: (low + high) / 2, back: (low - high) / 2 / half };
+  };
+  const [x, y] = [fit(right, tall * aspect), fit(up, tall)];
+  eye.position.set(0, 0, 0)
+    .addScaledVector(right, x.middle).addScaledVector(up, y.middle).addScaledVector(ahead, Math.min(x.back, y.back));
+  eye.up.copy(UP);
+  eye.lookAt(eye.position.clone().add(ahead));
+}
+
+export class Seat {
+  private machine: HallMachine | null = null;
+  private desk: Desk | null = null;
+  /** The model the desk was measured from: the near one may arrive later. */
+  private measured: Object3D | null = null;
+  private leaving = false;
+  /** 0 in the visitor's head, 1 at the machine. */
+  private near = 0;
+  private eye = new PerspectiveCamera();
+  private goal = new PerspectiveCamera();
+  /** The desk and the shape of the picture that `goal` was made for. */
+  private made: { desk: Desk; aspect: number } | null = null;
+  /** What the page hides of the picture, in pixels from its top and its foot. */
+  covered = { top: 0, bottom: 0 };
+  private still = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  /** `look` gives a machine's model as it stands there now, and its screens. */
+  constructor(
+    private look: (machine: HallMachine) => { model: Object3D; screens: Mesh[] } | null,
+    private redraw: () => void,
+  ) {}
+
+  get active() { return this.machine !== null; }
+
+  /** The eye has come to rest, so a point of the page is a point of the screen. */
+  get settled() { return this.active && !this.leaving && this.near === 1; }
+
+  get screens(): Mesh[] { return (this.machine && this.look(this.machine)?.screens) || []; }
+
+  get middle(): Vector3 | null { return this.desk && middleOf(this.desk.screen); }
+
+  sit(machine: HallMachine): boolean {
+    const { near } = this;
+    this.clear();
+    this.machine = machine;
+    this.measure();
+    if (!this.desk) { this.clear(); return false; }
+    // From one machine to the next without going back in between.
+    this.near = near;
+    this.redraw();
+    return true;
+  }
+
+  rise() {
+    this.leaving = true;
+    this.redraw();
+  }
+
+  private measure() {
+    const seen = this.machine && this.look(this.machine);
+    if (!this.machine || !seen || seen.model === this.measured) return;
+    const { elements } = this.machine.holder.matrixWorld;
+    this.measured = seen.model;
+    this.desk = deskOf(seen.model, seen.screens, new Vector3(elements[8], 0, elements[10]).normalize()) ?? this.desk;
+  }
+
+  /** Moves on by dt seconds and says whether anything moved. */
+  update(dt: number): boolean {
+    if (!this.machine) return false;
+    this.measure();
+    const wanted = this.leaving ? 0 : 1;
+    let moved = this.near !== wanted;
+    const stride = this.still.matches ? 1 : dt / SIT_S;
+    this.near = wanted ? Math.min(1, this.near + stride) : Math.max(0, this.near - stride);
+    if (this.eye.position.distanceTo(this.goal.position) > 2e-4) {
+      this.eye.position.lerp(this.goal.position, this.still.matches ? 1 : 1 - Math.exp(-9 * dt));
+      moved = true;
+    }
+    if (this.leaving && this.near === 0) this.clear();
+    return moved;
+  }
+
+  /** Takes the camera from the visitor's eyes to the machine. */
+  place(camera: PerspectiveCamera, wide: number, high: number) {
+    if (!this.desk) return;
+    // Only what the page leaves free is there to be filled.
+    const free = Math.max(0.35, 1 - (this.covered.top + this.covered.bottom) / high);
+    const fov = (2 * Math.atan(Math.tan((FOV * Math.PI) / 360) / free) * 180) / Math.PI;
+    const aspect = wide / (high * free);
+    if (this.made?.desk !== this.desk || this.made.aspect !== aspect) {
+      lookAtDesk(this.desk, aspect, this.goal);
+      this.eye.quaternion.copy(this.goal.quaternion);
+      if (!this.made) this.eye.position.copy(this.goal.position);
+      this.made = { desk: this.desk, aspect };
+      this.redraw();
+    }
+    const k = smooth(this.near);
+    camera.position.lerp(this.eye.position, k);
+    camera.quaternion.slerp(this.eye.quaternion, k);
+    camera.fov += (fov - camera.fov) * k;
+    camera.updateProjectionMatrix();
+  }
+
+  private clear() {
+    Object.assign(this, { machine: null, desk: null, measured: null, leaving: false, near: 0, made: null });
+  }
+}

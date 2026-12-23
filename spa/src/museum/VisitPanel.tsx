@@ -138,7 +138,7 @@ function FreeHint({ mouse, label }: { mouse: 'held' | 'free' | 'refused'; label:
   return (
     <p className="museum-hint">
       <b>{label}</b>
-      {touch ? 'Pull the knob to walk, swipe to look round, tap a machine to open it.'
+      {touch ? 'Pull the knob to walk, swipe to look round, tap a machine to use it.'
         : mouse === 'held' ? (
           <span>
             <kbd>W A S D</kbd> or arrows walk · <kbd>Shift</kbd> run · <kbd>L</kbd> machines in this room · <kbd>Esc</kbd> free the mouse
@@ -168,9 +168,11 @@ function Sight({ tour, thing, onRead, onUse, onApart, onList }: {
       <span>
         {vm ? (
           <>
+            {thing.kind === 'machine' && (
+              <button type="button" onClick={() => onUse(vm.id)}>{!touch && <kbd>Click</kbd>} Use this machine</button>
+            )}
             <button type="button" onClick={() => onRead(vm.id)}>{!touch && <kbd>E</kbd>} Read about it</button>
             {opens && <button type="button" onClick={onApart}>{!touch && <kbd>O</kbd>} Take it apart</button>}
-            <button type="button" onClick={() => onUse(vm.id)}>{!touch && <kbd>Enter</kbd>} Use this machine</button>
           </>
         ) : <button type="button" onClick={() => onList(thing.part)}>{!touch && <kbd>E</kbd>} Machines in this room</button>}
       </span>

@@ -385,7 +385,7 @@ def artwork(a):
     put("logo_pad", logo(100, (150, 150, 146)), dt)
     for i in range(1, 6):
         put(f"slot{i}", outlined(f"C{i}", 12.0), dt)
-    for n, s in (("display", ("Display",)), ("enet", ("Enet",)), ("floppy", ("Floppy",)), ("keybd", ("Key'bd",)), ("comm", ("Comm", "DTE")), ("printer", ("Printer",)), ("busext", ("Bus", "Extender"))):
+    for n, s in (("display", ("Display",)), ("enet", ("Enet",)), ("floppy", ("Floppy",)), ("keybd", ("Key'bd",)), ("comm", ("Comm", "DTE")), ("printer", ("Printer", "DCE")), ("busext", ("Bus", "Extender"))):
         put(n, word(s, 2.9, anchor="r" if len(s) > 1 else "l"), dt)
     put("reset", word(("B Reset",), 2.1, (232, 230, 226)), dt)
     put("on", word(("I",), 3.0, (232, 230, 226), "Nimbus Sans:bold"), dt)

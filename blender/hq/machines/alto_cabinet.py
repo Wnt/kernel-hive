@@ -211,6 +211,23 @@ DX, CORD = -39.0, (-36.5, 30.0)
 DROWS = {"J1": 118.0, "J2": 102.0, "J3": 86.0, "J4": 70.0}
 J5 = 51.5
 PY = 622.0  # rear face of the connector plate
+CHASSIS = 424.0  # width of the chassis it closes: narrower than the opening, held by a bracket at each side
+
+
+def rear_rack(m, arts, fine=False):
+    """Rear mounting rails with their round holes, and the yellow bracket at each side that holds the chassis. The closed
+    model, near its triangle limit, has every second hole and plain brackets; the one that opens is `fine`."""
+    out = [geo.box("rail", (15, 1.6, 526), (s * 236, 630, 12), m["case"], 0) for s in (-1, 1)]
+    out += [mark(m, arts, "hole", 7, (s * 238, 630.95, 30 + 15.88 * k), LEFT) for s in (-1, 1) for k in range(0, 32, 1 if fine else 2)]
+    for s in (-1, 1):
+        ear = geo.box("rearbracket", (50, 1.6, 48), (s * 219, 632, 60), m["chromate"], 0)
+        out.append(ear)
+        if not fine:
+            continue
+        geo.cut(ear, [geo.prism("s", geo.rrect(13, 5.6, 2.7, 3, s * 205, z), "y", 625, 640, None) for z in (70, 98)], m["chromate"])
+        for z in (68, 100):
+            out += screw(m, arts, s * 236, z, 632.9, 4.4)
+    return out
 
 
 def dsub(m, arts, x, z, y, w, face, h=8.4, flange=None, lock=True, shell="steel", plate=None):
@@ -231,7 +248,7 @@ def dsub(m, arts, x, z, y, w, face, h=8.4, flange=None, lock=True, shell="steel"
 
 def chassis(m, arts):
     g = m["chromate"]
-    back = geo.box("chassis", (484, 1.6, 124), (0, PY - 3.0, 11), g, 0)
+    back = geo.box("chassis", (CHASSIS, 1.6, 124), (0, PY - 3.0, 11), g, 0)
     plate = geo.box("portplate", (197, 2.0, 124.5), (0.6, PY - 1.0, 11), g, 0.4, 1)
     x6, x7 = 39.6, 39.4
     notch = [(x6 - 7.4, 140), (x6 - 7.4, 114), *[(x6 - 7.4 * math.cos(math.pi * i / 8), 114 - 7.4 * math.sin(math.pi * i / 8)) for i in range(1, 8)], (x6 + 7.4, 114), (x6 + 7.4, 140)]
@@ -270,6 +287,11 @@ def fills(m):
 def cabinet(m, arts):
     """(fixed parts, front panel, rear cover)"""
     fixed = [*shell(m), *skids(m, arts), *chassis(m, arts), *fills(m)]
+    return [*fixed, *front_rack(m, arts), *rear_rack(m, arts)], front_panel(m, arts), rear_cover(m, arts)
+
+
+def front_rack(m, arts):
+    """Front mounting rails and the slotted strip under the drive."""
     rail = [geo.box("rail", (14, 1.6, 530), (s * 236.5, 9, 10), m["case"], 0) for s in (-1, 1)]
     rail += [mark(m, arts, "hole", 7, (s * 237, 8.05, 24 + 31.75 * k + d)) for s in (-1, 1) for k in range(12, 17) for d in (0, 15.9)]
     # strip with upright slots between the drive and the front panel
@@ -278,4 +300,4 @@ def cabinet(m, arts):
     rail += [strip, thin(strip, 2.2, m, ((480, 365, 401), 4.0))]
     for s in (-1, 1):
         rail += screw(m, arts, s * 188, 385, 0.2, 4.2, -1)
-    return [*fixed, *rail], front_panel(m, arts), rear_cover(m, arts)
+    return rail
