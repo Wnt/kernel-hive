@@ -1,18 +1,18 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { publicAssetUrl } from '../data/publicAssetUrl';
-import { useMuseum } from '../state/store';
+import type { EnrichedVM } from '../types';
 import type { Stop, Tour } from './hall/engine';
 
 /** Every machine of one room with its picture; choosing one walks there. */
-export default function RoomList({ tour, part, here, onGo, onClose }: {
+export default function RoomList({ tour, lineup, part, here, onGo, onClose }: {
   tour: Tour;
+  lineup: EnrichedVM[];
   part: number;
   /** The station the visitor is at. */
   here: string | null;
   onGo: (stop: Stop) => void;
   onClose: () => void;
 }) {
-  const lineup = useMuseum((state) => state.listedVms);
   const { label, color } = tour.parts[part];
   const machines = useMemo(() => tour.stops.flatMap((stop) => {
     const vm = stop.part === part && lineup.find(({ id }) => id === stop.station);

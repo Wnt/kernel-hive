@@ -6,6 +6,7 @@ import { reach } from '../analytics';
 import type {
   EnrichedVM,
   PosterBlock,
+  PosterDoc,
   PosterImage,
 } from '../types';
 import { PosterTable } from './posterBlocks';
@@ -85,6 +86,7 @@ export default function ExhibitPoster({
   osId,
   vm,
   machine,
+  brochure,
   onUse,
   onClose,
 }: {
@@ -92,11 +94,14 @@ export default function ExhibitPoster({
   vm: EnrichedVM;
   /** The computer the exhibit stands on in the 3D museum. */
   machine?: string;
+  /** What to show of an exhibit without a station, which has no poster of its own. */
+  brochure?: { doc: PosterDoc; facts: [string, string][] };
   /** Opens the station itself; left out where one is already at it. */
   onUse?: () => void;
   onClose: () => void;
 }) {
-  const poster = usePosterDoc(osId);
+  const own = usePosterDoc(osId);
+  const poster = brochure?.doc ?? own;
   // The machine's own manuals (registry/examples/<id>/index.json) — linked here
   // too, so they are one tap away without opening the type-in editor.
   const manuals = useTypeInDoc(osId)?.manuals ?? [];
@@ -223,7 +228,7 @@ export default function ExhibitPoster({
         </header>
 
         <dl className="exhibit-poster-facts" aria-label="Exhibit facts">
-          {[...(machine ? [['Machine', machine]] : []), ...factRows(vm)].map(([label, value]) => (
+          {(brochure?.facts ?? [...(machine ? [['Machine', machine]] : []), ...factRows(vm)]).map(([label, value]) => (
             <div key={label}>
               <dt>{label}</dt>
               <dd>{value}</dd>
