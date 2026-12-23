@@ -30,14 +30,15 @@ export async function fetchPacked(name: string): Promise<ArrayBuffer> {
   return new Response(body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
 
-const bitmaps = new ImageBitmapLoader()
-  .setOptions({ imageOrientation: 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+const AS_IS = { imageOrientation: 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' } as const;
+const bitmaps = new ImageBitmapLoader().setOptions(AS_IS);
+const reduced = new ImageBitmapLoader().setOptions({ ...AS_IS, resizeWidth: 480, resizeQuality: 'high' });
 
 export async function fetchTexture(
   name: string,
-  { srgb = true, repeat = true, mipmaps = true } = {},
+  { srgb = true, repeat = true, mipmaps = true, small = false } = {},
 ): Promise<Texture> {
-  const made = new Texture(await bitmaps.loadAsync(name.includes('/posters/') ? name : url(name)));
+  const made = new Texture(await (small ? reduced : bitmaps).loadAsync(name.includes('/posters/') ? name : url(name)));
   made.flipY = false; // ImageBitmaps ignore it; uvs are turned instead
   if (srgb) made.colorSpace = SRGBColorSpace;
   if (repeat) made.wrapS = made.wrapT = RepeatWrapping;
@@ -47,6 +48,9 @@ export async function fetchTexture(
   made.needsUpdate = true;
   return made;
 }
+
+/** A station's picture small enough that a hall full of them fits a phone. */
+export const SMALL = { repeat: false, small: true };
 
 /** Pictures shared by several rooms, fetched once for as long as one hall lives. */
 export class TextureShelf {

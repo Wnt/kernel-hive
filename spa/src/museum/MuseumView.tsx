@@ -8,6 +8,7 @@ import { watchStation } from './hall/liveStream';
 import { beginHallEpisode, endHallEpisode, noteHallApproach, noteHallOpen } from './hallEngagement';
 import { listenToHall, type Asked, type Controls } from './input';
 import RoomList from './RoomList';
+import TakeApart from './TakeApart';
 import ThumbStick from './ThumbStick';
 import VisitPanel from './VisitPanel';
 import './museum.css';
@@ -68,9 +69,10 @@ function Closed({ error }: { error: unknown }) {
   );
 }
 
+const machineOf = (tour: Tour, station: string | null) =>
+  tour.parts.flatMap(({ machines }) => machines).find(({ id }) => id === station);
 /** The computer a station's system runs on here, as its exact model says. */
-const hardwareOf = (tour: Tour, station: string) =>
-  tour.parts.flatMap(({ machines }) => machines).find(({ id }) => id === station)?.machine;
+const hardwareOf = (tour: Tour, station: string) => machineOf(tour, station)?.machine;
 
 function Visit({ tour, onError }: {
   tour: Tour;
@@ -92,6 +94,8 @@ function Visit({ tour, onError }: {
   const [reading, setReading] = useState<string | null>(null);
   /** The room whose list of machines is open. */
   const [listed, setListed] = useState<number | null>(null);
+  /** The machine being taken apart. */
+  const [apart, setApart] = useState<{ part: number; station: string } | null>(null);
   const [planOpen, setPlanOpen] = useState(() => window.innerWidth >= 1000);
   // The mouse was captured when something was opened, so closing it takes it back.
   const resume = useRef(false);
@@ -139,6 +143,7 @@ function Visit({ tour, onError }: {
   }, []);
   const go = useCallback((next: Stop) => {
     toTour();
+    setApart(null);
     // Coming back from a walk of one's own the address may not change at all.
     if (walked.current === next) hall.current?.go(next);
     setParams((current) => {
@@ -162,6 +167,7 @@ function Visit({ tour, onError }: {
   const close = useCallback(() => {
     setReading(null);
     setListed(null);
+    setApart(null);
     if (resume.current) controls.current?.capture();
     resume.current = false;
   }, []);
@@ -184,6 +190,7 @@ function Visit({ tour, onError }: {
     free,
     reading: reading !== null,
     station,
+    apart: apart !== null,
     step,
     home: () => go(stops[0]),
     wander,
@@ -197,6 +204,13 @@ function Visit({ tour, onError }: {
     },
     read,
     enter,
+    takeApart: () => {
+      if (!station || !machineOf(tour, station)?.open) return;
+      letGo();
+      setListed(null);
+      setApart({ part, station });
+    },
+    part: (by) => hall.current?.bench.step(by),
     list: () => { if (listed === null) showList(state.part); else close(); },
     plan: () => {
       // Behind a captured mouse the plan is hidden: show it, and next time go on.
@@ -210,7 +224,7 @@ function Visit({ tour, onError }: {
       setPlanOpen(!planOpen);
     },
     escape: () => {
-      if (listed !== null) close();
+      if (listed !== null || apart) close();
       else if (free && hall.current) go(hall.current.nearestStop());
     },
     onCapture: (state) => {
@@ -248,9 +262,10 @@ function Visit({ tour, onError }: {
     };
   }, [part, vm]);
 
+  const apartName = lineup.find(({ id }) => id === apart?.station)?.displayName ?? '';
   const readVm = lineup.find(({ id }) => id === reading);
   return (
-    <div className={`museum${free ? ' is-free' : ''}${free && mouse === 'held' ? ' is-held' : ''}`}>
+    <div className={`museum${free ? ' is-free' : ''}${free && mouse === 'held' ? ' is-held' : ''}${apart ? ' is-apart' : ''}`}>
       <canvas ref={canvas} aria-label="3D view of the museum" style={{ cursor: thing ? 'pointer' : undefined }} />
       {!open && <div className="museum-loading grid-empty">Opening the museum…</div>}
       <VisitPanel
@@ -274,6 +289,7 @@ function Visit({ tour, onError }: {
         onStep={step}
         onRead={read}
         onUse={enter}
+        onApart={page.takeApart}
         onList={showList}
         onFree={() => {
           wander();
@@ -301,6 +317,17 @@ function Visit({ tour, onError }: {
         hall.current!.redraw();
       }}
       />}
+      {apart && hall.current && (
+        <TakeApart
+          key={`${apart.part}/${apart.station}`}
+          hall={hall.current}
+          part={apart.part}
+          station={apart.station}
+          name={apartName}
+          units={machineOf(tour, apart.station)!.open!}
+          onClose={close}
+        />
+      )}
       {readVm && (
         <ExhibitPoster
           osId={readVm.id}

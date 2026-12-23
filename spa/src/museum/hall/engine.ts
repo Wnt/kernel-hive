@@ -5,12 +5,13 @@ import {
   SphereGeometry, Vector2, WebGLRenderer, type Object3D, type Texture,
 } from 'three';
 import { ExactModels, disposeTree } from './exact';
+import { Bench, type BenchState } from './bench';
 import { BOARD_ROOM, boardsOf, printBoard, standBoard, type Board, type StandingBoard } from './board';
-import { fetchFile, posterOf, TextureShelf } from './files';
+import { fetchFile, posterOf, SMALL, TextureShelf } from './files';
 import { Ground, placed } from './ground';
 import { Outline } from './outline';
 import { drawBoard, drawCard, fontsReady, type Label } from './paper';
-import { buildPlace, gainOf, printCard, type HallMachine, type Place, type TourPart } from './place';
+import { buildPlace, gainOf, printCard, type HallMachine, type Place, type TourPart, type Unit } from './place';
 import { liveQuad } from './liveQuad';
 import { warm } from './warm';
 import { aim, Visitor, type View } from './visitor';
@@ -32,6 +33,7 @@ const CRIMSON = '#94131a';
 const REACH = { machine: 3.4, card: 3.4, board: 6 };
 /** The words cover the foot of the picture, so its middle sits a little higher. */
 const LIFT = 0.045;
+const BENCH_LIFT = 0.09;
 const FOV = { machine: 44, room: 64 };
 
 export async function loadTour(listed: ReadonlySet<string>): Promise<Tour> {
@@ -76,6 +78,9 @@ export class Hall {
   private sky = new Mesh(new SphereGeometry(200, 24, 12), new MeshBasicMaterial({ side: BackSide }));
   private shelf = new TextureShelf();
   private exact: ExactModels;
+  /** A machine being taken apart. */
+  readonly bench: Bench;
+  private benched = false;
   private ground: Ground;
   private coming: (Promise<void> | null)[];
   private veils: (Mesh | null)[];
@@ -108,6 +113,7 @@ export class Hall {
     this.scene.add(this.sky);
     const warmed = (root: Object3D) => warm(root, this.renderer, this.camera, () => this.closed);
     this.exact = new ExactModels(this.renderer, this.scene, this.shelf, () => this.redraw(), warmed);
+    this.bench = new Bench(this.exact, () => this.redraw());
     this.ground = new Ground(tour.parts);
     this.visitor = new Visitor(this.ground);
     this.places = tour.parts.map(() => null);
@@ -190,7 +196,7 @@ export class Hall {
     for (const { id, card } of [...place.machines].sort((a, b) => far(a) - far(b))) {
       const label = this.labels.get(id);
       if (!card || !label) continue;
-      const picture = await this.shelf.get(posterOf(id), { repeat: false }).catch(() => null);
+      const picture = await this.shelf.get(posterOf(id), SMALL).catch(() => null);
       if (this.closed || this.printedPart !== part) return;
       printCard(card, drawCard(label, color ?? CRIMSON, (picture?.image ?? null) as CanvasImageSource | null));
       this.redraw();
@@ -264,6 +270,17 @@ export class Hall {
     this.redraw();
   }
 
+  takeApart(part: number, station: string, unit: Unit, say: (state: BenchState) => void) {
+    const [place, machine] = [this.places[part], this.machine(part, station)];
+    if (!place || !machine) return Promise.reject(new Error(`${station} is not there to open`));
+    return this.bench.open(machine, place, unit, say);
+  }
+
+  pickPart(at: [number, number]) {
+    this.castFrom(at);
+    this.bench.pick(this.ray);
+  }
+
   /** The ray through a point of the page, or through the middle of the picture. */
   private castFrom(at: [number, number] | null) {
     const box = this.canvas.getBoundingClientRect();
@@ -323,6 +340,7 @@ export class Hall {
 
   private look(now: number) {
     this.lookedAt = now;
+    if (this.bench.active) return;
     const thing = this.free || this.pointer ? this.thingAt(this.pointer) : null;
     if (JSON.stringify(thing) === JSON.stringify(this.thing)) return;
     this.thing = thing;
@@ -363,12 +381,13 @@ export class Hall {
       const part = ground.part(x, z);
       return part < 0 || places[part] !== null;
     };
-    const moving = visitor.update(dt, loaded);
+    const walking = visitor.update(dt, loaded);
+    const moving = this.bench.update(dt) || walking;
     const part = Math.max(0, ground.part(...visitor.at));
-    const state = { part, arrived: !visitor.moving, waiting: visitor.moving && !moving };
+    const state = { part, arrived: !visitor.moving, waiting: visitor.moving && !walking };
     const words = JSON.stringify(state);
     if (words !== this.said) { this.said = words; this.events.onMove(state); }
-    const lift = this.free ? 0 : LIFT;
+    const lift = this.bench.active ? BENCH_LIFT : this.free ? 0 : LIFT;
     if (this.lift !== lift) {
       this.lift += (lift - this.lift) * Math.min(1, dt * 6);
       if (Math.abs(this.lift - lift) < 1e-4) this.lift = lift;
@@ -387,6 +406,7 @@ export class Hall {
     if (!moving && !this.dirty) return;
     this.dirty = moving;
     visitor.place(this.camera);
+    this.bench.place(this.camera);
     this.camera.updateMatrixWorld();
     this.sky.position.copy(this.camera.position);
     // From inside a room only that room and the aula can be seen.
@@ -403,6 +423,9 @@ export class Hall {
     for (const { group } of this.boards) group.visible = part === 0;
     this.renderer.setClearColor(0x000000, 1);
     this.renderer.render(this.scene, this.camera);
+    if (this.bench.active) this.outline.set(this.bench.chosen);
+    else if (this.benched) this.outline.set(this.shapesOf(this.thing));
+    this.benched = this.bench.active;
     this.outline.draw(this.renderer, this.scene, this.camera);
   }
 

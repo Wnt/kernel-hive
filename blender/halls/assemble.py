@@ -11,12 +11,15 @@ only the shadow under it then waits for the next bake.
 import argparse
 import json
 import shutil
+import sys
 from pathlib import Path
 
-from collection import exact_models
+from collection import exact_models, lineup
 from PIL import Image
+from rooms import set_years
 
 HERE = Path(__file__).resolve().parent
+MACHINES = HERE.parent / "hq/machines"
 
 ERAS = ["1960s–70s", "1980–1983", "1984–1989", "1990–1994", "1995–1999", "2000s", "2010s", "2020s"]
 SHOWN = ("key", "id", "name", "year")
@@ -25,6 +28,18 @@ SHOWN = ("key", "id", "name", "year")
 def webp(source, target, quality, **more):
     if not target.exists() or target.stat().st_mtime < source.stat().st_mtime:
         Image.open(source).convert("RGB").save(target, quality=quality, method=4, **more)
+
+
+def openable(hq, model):
+    """What of a machine comes apart: the units its page names and whose parts are there."""
+    about = MACHINES / f"{model}.json"
+    units = json.loads(about.read_text()).get("open", []) if about.exists() else []
+    return [
+        # Its views are named after steps: closed, open to look inside, all apart.
+        {"unit": u["unit"], "name": u["name"], "open": min(int(step) for step in u["views"] if step != "0")}
+        for u in units
+        if (hq / f"{u['unit']}.open.glb").exists()
+    ]
 
 
 def main():
@@ -63,15 +78,22 @@ def main():
                 if "with" in models[machine["id"]]:
                     machine["with"] = models[machine["id"]]["with"]
                     used_models |= {other["model"]: by_id[other["model"]] for other in machine["with"]}
+                if units := openable(args.hq, machine["hq"]):
+                    machine["open"] = units
         parts.append({"file": name, "label": label, "color": spec["materials"].get("era", {}).get("color"),
                       "place": spec["place"], "walk": spec["walk"],
                       "machines": machines})
+    if moved := set_years([part["machines"] for part in parts], lineup()):
+        sys.exit("these belong in another room by now, cook the rooms again:\n" + "\n".join(
+            f"  {station}: baked {baked}, now {year}" for station, baked, year in moved))
     (args.site / "tour.json").write_text(json.dumps({"parts": parts}))
     for name in tex:
         shutil.copy(HERE / "tex" / name, args.site / "tex")
     for name, model in used_models.items():
         for kind in ("near", "far"):
             shutil.copy(args.hq / model[kind], args.site / "hq" / f"{name}.{kind}.glb")
+    for unit in {u["unit"] for part in parts for m in part["machines"] for u in m.get("open", ())}:
+        shutil.copy(args.hq / f"{unit}.open.glb", args.site / "hq")
     total = sum(f.stat().st_size for f in args.site.rglob("*") if f.is_file())
     print(len(parts), "parts,", len(used_models), "exact models,", round(total / 1e6, 1), "MB")
 
