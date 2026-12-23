@@ -1,0 +1,8 @@
+[
+  {"id": "crayxmp", "name": "CRAY X-MP/48", "year": 1984, "open": true},
+  {"id": "voyager", "name": "SPARCstation Voyager", "year": 1994},
+  {"id": "ultra80", "name": "Sun Ultra 80", "year": 1999},
+  {"id": "blade1000", "name": "Sun Blade 1000", "year": 2000},
+  {"id": "g5", "name": "Power Mac G5", "year": 2004},
+  {"id": "ultra45", "name": "Sun Ultra 45", "year": 2006}
+]
