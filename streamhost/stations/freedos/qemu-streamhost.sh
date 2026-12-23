@@ -29,7 +29,7 @@ nohup qemu-system-x86_64 \
   -display dbus,p2p=on,audiodev=snd0 \
   -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0 \
   \
-  -drive file=/data/gallery-guests/FreeDOS/freedos.qcow2,format=qcow2,if=ide -netdev user,id=n0 -device ne2k_pci,netdev=n0 \
+  -drive file=/data/gallery-guests/FreeDOS/freedos.qcow2,format=qcow2,if=ide -netdev user,id=n0,restrict=on -device ne2k_pci,netdev=n0 \
   -qmp unix:/data/vms/streamhost/stations/freedos/qmp.sock,server=on,wait=off \
   -pidfile /data/vms/streamhost/stations/freedos/qemu.pid \
   >"/data/vms/streamhost/stations/freedos/qemu.log" 2>&1 &

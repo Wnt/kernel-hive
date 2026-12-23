@@ -731,6 +731,15 @@ else
   ACCEL_ARG="-enable-kvm"
   [ "$ACCEL" = "tcg" ] && ACCEL_ARG="-accel tcg"
 
+  # Containment: QEMU given no network option adds a default NIC on an open
+  # user-mode network. Spell that same NIC out with a restricted backend (same
+  # model, address and MAC, so a golden still loads). A tile that names its own
+  # network, or passes -nodefaults, is left alone; launcher_net.py lints those.
+  case " ${DISK_ARG} ${EXTRA} " in
+    *" -net"* | *" -nic "* | *" -nodefaults "*) ;;
+    *) EXTRA="-net nic -net user,restrict=on${EXTRA:+ ${EXTRA}}" ;;
+  esac
+
   cat >"${BASE_OUT}/qemu-streamhost.sh" <<EOF
 #!/bin/bash
 # Launch tile '${TILE}' (VMID ${VMID}) QEMU with the streamhost display wiring.

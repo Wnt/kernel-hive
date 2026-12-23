@@ -101,7 +101,7 @@ nohup "$QEMU" -L /opt/qemu-sparc/share/qemu \
   -device scsi-hd,scsi-id=3,drive=hd0 \
   -drive if=none,id=cd0,media=cdrom,file=$A/sunos414.iso,format=raw,readonly=on \
   -device scsi-cd,scsi-id=6,drive=cd0,physical_block_size=512 \
-  -net nic,model=lance -net user \
+  -net nic,model=lance -net user,restrict=on \
   -serial unix:$D/serial.sock,server=on,wait=off \
   $LOADVM \
   -qmp unix:$D/qmp.sock,server=on,wait=off \

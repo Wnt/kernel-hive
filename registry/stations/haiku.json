@@ -148,7 +148,7 @@
         "--boot",
         "c",
         "--extra",
-        "-device VGA,id=vga0,edid=on,xres=1920,yres=1200 -netdev user,id=n0,hostfwd=tcp:127.0.0.1:5807-:22 -device e1000,netdev=n0",
+        "-device VGA,id=vga0,edid=on,xres=1920,yres=1200 -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:5807-:22 -device e1000,netdev=n0",
         "--env-append-file",
         "$T/haiku/station.env.fixture",
         "--loadvm-launch",
@@ -163,7 +163,7 @@
       "audioDevice": "hda",
       "inputDevice": "usb",
       "boot": "c",
-      "extraArgs": "-device VGA,id=vga0,edid=on,xres=1920,yres=1200 -netdev user,id=n0,hostfwd=tcp:127.0.0.1:5807-:22 -device e1000,netdev=n0",
+      "extraArgs": "-device VGA,id=vga0,edid=on,xres=1920,yres=1200 -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:5807-:22 -device e1000,netdev=n0",
       "mediaArgs": "-drive file=/data/vms/streamhost/stations/haiku/haiku-persist.qcow2,format=qcow2,if=ide",
       "accel": "kvm",
       "binary": "qemu-system-x86_64",
@@ -176,7 +176,7 @@
         "-display dbus,p2p=on,audiodev=snd0",
         "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device intel-hda -device hda-output,audiodev=snd0",
         "-usb -device usb-tablet",
-        "-device VGA,id=vga0,edid=on,xres=1920,yres=1200 -netdev user,id=n0,hostfwd=tcp:127.0.0.1:5807-:22 -device e1000,netdev=n0",
+        "-device VGA,id=vga0,edid=on,xres=1920,yres=1200 -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:5807-:22 -device e1000,netdev=n0",
         "-qmp unix:/data/vms/streamhost/stations/haiku/qmp.sock,server=on,wait=off",
         "-pidfile /data/vms/streamhost/stations/haiku/qemu.pid"
       ],
@@ -198,7 +198,7 @@
           "-display dbus,p2p=on,audiodev=snd0",
           "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device intel-hda -device hda-output,audiodev=snd0",
           "-usb -device usb-tablet",
-          "-device VGA,id=vga0,edid=on,xres=1920,yres=1200 -netdev user,id=n0,hostfwd=tcp:127.0.0.1:5807-:22 -device e1000,netdev=n0",
+          "-device VGA,id=vga0,edid=on,xres=1920,yres=1200 -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:5807-:22 -device e1000,netdev=n0",
           "-qmp unix:/data/vms/streamhost/stations/haiku/qmp.sock,server=on,wait=off",
           "-pidfile /data/vms/streamhost/stations/haiku/qemu.pid"
         ]

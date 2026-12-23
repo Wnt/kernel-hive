@@ -87,6 +87,7 @@ nohup "$QEMU" \
   $INSTALL \
   -serial unix:$D/serial.sock,server=on,wait=off \
   $LOADVM \
+  -net nic -net user,restrict=on \
   -qmp unix:$D/qmp.sock,server=on,wait=off \
   -pidfile $D/qemu.pid \
   >"$D/qemu.log" 2>&1 &

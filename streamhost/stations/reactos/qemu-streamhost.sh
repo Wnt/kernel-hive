@@ -35,6 +35,7 @@ nohup qemu-system-x86_64 \
   -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0 \
   -usb -device usb-tablet \
   \
+  -net nic -net user,restrict=on \
   -qmp unix:/data/vms/streamhost/stations/reactos/qmp.sock,server=on,wait=off \
   -pidfile /data/vms/streamhost/stations/reactos/qemu.pid \
   >"/data/vms/streamhost/stations/reactos/qemu.log" 2>&1 &

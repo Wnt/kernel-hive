@@ -3,6 +3,8 @@
 # production launcher and this setup QEMU intentionally use the same emulated
 # device tree; only the display/audio host backends differ. The framebuffer is
 # gated twice: first on Wanderer, then on the open AROS Shell saved as `golden`.
+# The bake ends with the Shell open and the pointer 1.11 times too fast. Finish it
+# by hand (Trident: Clip off; close the Shell; recapture): docs/guests/aros.md.
 # No old-pool image is consulted. Kill QEMU only through this tile's pidfile.
 set -euo pipefail
 

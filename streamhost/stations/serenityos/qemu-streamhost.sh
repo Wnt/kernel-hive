@@ -25,6 +25,7 @@ nohup qemu-system-x86_64 \
   -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0 \
   \
   -kernel /data/gallery-guests/SerenityOS/Kernel/Kernel -append root=nvme0:1:0 -drive file=/data/vms/streamhost/stations/serenityos/serenity.qcow2,if=none,format=qcow2,id=boot-drive -device i82801b11-bridge,id=bridge4 -device nvme,serial=deadbeef,drive=boot-drive,bus=bridge4,logical_block_size=4096,physical_block_size=4096 \
+  -net nic -net user,restrict=on \
   -qmp unix:/data/vms/streamhost/stations/serenityos/qmp.sock,server=on,wait=off \
   -pidfile /data/vms/streamhost/stations/serenityos/qemu.pid \
   >"/data/vms/streamhost/stations/serenityos/qemu.log" 2>&1 &
