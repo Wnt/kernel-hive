@@ -150,7 +150,7 @@ def pci(m, arts):
     slots = [(x0, x1, Z(c + 18.8), Z(c - 18.8)) for c in cz]
     out.append(holed("pcisheet", X(503), X(172), Z(904), Z(215), Y, slots, m["zinc"], 2.4))
     for a, b, c, d in slots:
-        out.append(holed("bracket", a, b, c, d, Y - 2.4, [], m["steel"]))
+        out.append(holed("bracket", a, b, c, d, Y - 2.4, [], m["plate"]))
     latch = [(X(157), X(123), Z(c + e + 8.4), Z(c + e - 8.4)) for c in cz for e in (-5.2, 14.2)]
     out.append(holed("latches", X(171.4), X(106), Z(904), Z(215), Y, latch, m["zinc"], 2.0))
     out.append(slab("pcifoot", X(543.8), X(106), Z(941), Z(905), Y - 1, Y + 0.6, m["zinc"]))
@@ -207,14 +207,16 @@ def psu(m, arts, px):
         out.append(geo.box("blade", (4.0, 15.0 + 2 * (n == 2), 2.0), (ix + dx, y - 6.0, iz + dz - 1.0), m["steel"], 0.4, 1))
     # lever: thumb block, stem, and the foot that frames the inlet
     xa, xb = X(px + 156), X(px + 83)
-    out.append(geo.prism("lever", pt.rounded([(xa, Z(826)), (xb - 1.5, Z(826)), (xb, Z(818)), (xb, Z(779)), (xb - 2, Z(773)), (xa + 2, Z(773)), (xa, Z(779))], 1.0, 1), "y", y + 5.0, y + 7.0, m["steel"], 0.4, 1))
-    out.append(geo.box("stem", (12.2, 6.0, Z(778) - Z(915)), (X(px + 119), y + 7.0, Z(915)), m["steel"], 0.8, 2))
-    out.append(slab("web", xa + 1, xb - 1, Z(822), Z(778), y, y + 5.2, m["steel"], 0.5))
-    foot = geo.prism("foot", pt.rounded([(X(px + 222), Z(916)), (X(px + 99), Z(916)), (X(px + 99), Z(828)), (X(px + 216), Z(828)), (X(px + 222), Z(834))], 1.2, 1), "y", y + 2.9, y + 4.1, m["steel"])
+    out.append(geo.prism("lever", pt.rounded([(xa, Z(826)), (xb - 1.5, Z(826)), (xb, Z(818)), (xb, Z(779)), (xb - 2, Z(773)), (xa + 2, Z(773)), (xa, Z(779))], 1.0, 1), "y", y + 5.0, y + 7.0, m["black"], 0.4, 1))
+    out.append(geo.box("stem", (12.2, 6.0, Z(778) - Z(915)), (X(px + 119), y + 7.0, Z(915)), m["black"], 0.8, 2))
+    out.append(slab("web", xa + 1, xb - 1, Z(822), Z(778), y, y + 5.2, m["black"], 0.5))
+    foot = geo.prism("foot", pt.rounded([(X(px + 222), Z(916)), (X(px + 99), Z(916)), (X(px + 99), Z(828)), (X(px + 216), Z(828)), (X(px + 222), Z(834))], 1.2, 1), "y", y + 2.9, y + 4.1, m["black"])
     geo.cut(foot, [geo.box("c", (23.4, 20, 31.4), (ix, y + 3, iz - 15.7), None, 0)])
     out.append(foot)
     for q in (112, 127):
-        out.append(slab("tab", X(px + q + 5), X(px + q - 5), Z(931), Z(914), y, y + 3.4, m["steel"], 0.3))
+        out.append(slab("tab", X(px + q + 5), X(px + q - 5), Z(931), Z(914), y, y + 3.4, m["black"], 0.3))
+    # yellow label with two warning triangles between the inlet and the grille
+    out.append(geo.decal("psulabel", 24, 12, (X(px + 196), y + 0.2, Z(789)), (-1, 0, 0), (0, 0, 1), m["print"], arts["warning"][0]))
     return out + pt.screw(m, arts, X(px + 120), Z(799), y + 10, 3.2, 1.6, n=14)
 
 

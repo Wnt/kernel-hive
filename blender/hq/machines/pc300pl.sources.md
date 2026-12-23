@@ -96,3 +96,43 @@ MEASURED = printed in a document or a connector standard; SCALED = measured in a
 | ref_hiiri | oldcomputer.info ibm41.jpg |
 | hiiri_ylhaalta | V/mouse 12j3618-ylhaalta |
 | nappaimisto_takaa | V/keyboard takareuna |
+
+## Inside
+
+Set-up: machine B (eBay 267801798973), whose rear and CD-ROM drive are those of the closed model: LG CRD-8322B, Sony MPF920, IBM DPTA-373420, Delta supply, 350 MHz Pentium II with a black heat sink, three memory modules, no cards. Machine A (158112613172) is a second 6862 with the same system board; its Creative modem is left out. V: `video-frames/pc300pl/`, files `sisar6862-*`, a third 6862 with an Astec supply. S: `logos/sisar300pl-kuoren-sisatarra`, the label inside the cover of a 300PL of another type: used only for the outline of the riser card, because its drawing of the system board agrees with the photographed 6862 board.
+
+| Part | Value | Source | Certainty |
+|---|---|---|---|
+| System board, size | 345.4 x 228.6 mm, NLX | A/13 squared up on the bodies of seven chips (28, 27, 27, 35, 20 x 14 mm and so on); the outline then came out as NLX within 1 mm; B/03 squared up in the same way agrees within 1 mm, 2 mm at the worst | SCALED |
+| System board, parts | 7 quad packages, 3 ball grid arrays, 18 small-outline packages, 46 electrolytic capacitors, sockets, coil, regulator, switch block, jumper J9: places in `pc300pl_layout.py` | A/13, B/03 | SCALED, +-1 mm; small resistors and capacitors are fields of the right place and direction, not one by one |
+| Chip names | intel 82558B, S3 Trio3D On Board 86C366, CRYSTAL CS4235-KQ, smsc FDC37C673 A7459-AIC, Pulse PE-68515, intel (bridge chip, its lower lines are scratched over), "-10" and JAPAN on the graphics memory, IBM on the BIOS label | A/13, crops at 6 to 10 times | READ. Left blank: date and lot codes, the part number of the memory chips, the rest of the bridge chip and of the BIOS label |
+| Chip set | Intel 440BX under its own heat sink | the start-up screen B/07 and the package; the chip itself is covered | INFERENCE |
+| Revision of the board | print "BUS FREQUENCY MULTIPLIER", DIMM0-2, J1-J5, J9, U8-U41 as in the photos; no revision letter could be read; the settings in the multiplier table are drawn as dashes | A/13 | READ in part |
+| Board under the diskette drive | coil, two power transistors at the front edge, battery | A/13 (first two); battery: S, position ESTIMATE +-10 mm | mixed |
+| Tracks | bundles where A/13 shows bundles, the rest filler | A/13 | simplified |
+| Solder sides of both boards | plain mask, solder points of the sockets | - | ESTIMATE. PENDING: request 329 |
+| Riser card | 254 x 118.5 mm, 3 PCI, 2 ISA, NLX connector in two parts, headers for diskette and IDE 2 at the front end | S scaled by the connectors; V/nousukortti, B/03 for colours and capacitors | SCALED +-4 mm |
+| Riser card, back | 20-pin supply connector, IDE 1 | S (drawing), V/virtalahde (the plug) | place SCALED, details ESTIMATE |
+| Processor | SECC cartridge, print "80523PY350512PE SL2U3", "COSTA RICA", "FRU - 02K2778", "intel" (the first two digits, 80, are nearly covered by the label), black sink with upright ribs and two clips | B/03, B/07 (348 MHz measured) | SCALED; number of ribs +-2 |
+| Memory | three 168-pin modules, 8 chips a side, chips unmarked | B/03 | chip marking left out: not readable |
+| Drive cage | folded sheet, turns up about two hex-head bolts at its rear, keyhole hangers for the disk | A/12, A/14, V/levykehikko; heading "Rotating the drive cage" in IBM's "Installing Options in Your Personal Computer" for 6275 and 6862 | SCALED +-5 mm |
+| CD-ROM drive, diskette drive | bodies of the closed model; labels set anew without serial numbers and dates | B/03 | SCALED |
+| Hard disk | IBM DPTA-373420, 34.2 GB: named by B/07; body of the 3.5 in form | B/07; place under the CD-ROM drive V/runko-edesta | label (its layout, speed and voltages too), board and underside ESTIMATE. PENDING: request 329 |
+| Power supply | 147 x 134 x 100 mm, Delta Electronics DPS-145PB; label lines as far as readable: model number and currents are blurred, so uncertain | B/03; vents of the front V/virtalahde (an Astec, so ESTIMATE) | SCALED +-5 mm |
+| Front fan | 92 mm Nidec BETA V in a cream holder with a tray for wires | B/03, V/tuuletin | fan SCALED, holder simplified |
+| Zinc of the chassis | two tones: #909397 on everything that is hidden while the cover is on, #a0a3a7 on the rear and the underside, in the closed model too | B/03: front rim and centre wall read 0.90 of the CD-ROM drive's top, the shaded left rim 0.74, the lit rear rim 1.1; the model gives 0.87 to 0.95 all round, in even light; A/06, A/08, B/06 for the rear | by eye against the drives |
+| Closed rear | sheet darkened from #bcbeba to #a0a3a7 | A/06, A/08, B/06 show a mid-grey sheet, clearly darker than the port plate | by eye beside B/06 |
+| Folded rims | rear 14.5 mm with two 26 mm latch cut-outs and bent tongues, a half-round bite and one screw behind the ribbed module; front 14.5 to 17.5 mm; left 10.3 mm, broken over 28 mm; right 5.8 mm inward and 3.6 mm outward, with gaps at the bolt and beside the supply | B/03 (scale 2.9 px/mm, from the 395 mm depth), A/12 | SCALED +-2 mm; left is about 1 mm and right 2 to 3 mm narrower than in the photo, so that board, cage and supply can pass |
+| Top of the centre wall | 8.5 mm wide in front, 4 mm beside the riser card, with a lug screwed over the rear rim | B/03 | SCALED +-1 mm |
+| Vents of the left side | flat slots 5.6 x 3 mm, 8.45 x 7.1 mm apart, 14 rows, from 13 to 120 mm from the rear, stepped round a pressed-in ramp under the gap of the rim | A/12 from outside, B/03 from inside | SCALED +-5 mm; the slots in the ramp itself are left out, its depth is an ESTIMATE |
+| Ledge of the left wall | raised step 14.5 to 17 mm wide along the board, in three lengths, three bent-up tabs, cream corner block | B/03, A/13 | places SCALED +-5 mm, height ESTIMATE |
+| Flanges of the drive cage | 9 mm, 13 mm at four ears with dark notches | B/03 | SCALED +-2 mm |
+| Front wall | three fields of vents, openings for the drives | V/runko-edesta, V/runko-ritila-edesta | counts READ, sizes ESTIMATE |
+| Cables | diskette (blue plug at the riser card), IDE to disk and CD-ROM drive, CD sound, supply leads | B/03, A/12 | ways of the IDE cable and sound lead in the drive bay ESTIMATE |
+| Inside of the cover | steel plate with white rivets, copper spring fingers, label | V/sisus-ja-kansi, S | plate and fingers simplified; switch table of the label not readable, drawn as dashes |
+| Order of the steps | cover, cage up, disk out, cage back: headings of IBM's booklet; the rest from what holds what | manualslib.com/manual/439735 (headings only) | cage lifted off its bolts and board pulled sideways: INFERENCE |
+
+| View | Photo |
+|---|---|
+| b3 | B/03 |
+| a13 | A/13 |

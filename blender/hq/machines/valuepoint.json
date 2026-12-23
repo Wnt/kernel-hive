@@ -1078,6 +1078,50 @@
    ]
   ]
  },
+ "open": [
+  {
+   "unit": "valuepoint",
+   "name": "Computer",
+   "views": {
+    "0": [
+     [
+      -0.55,
+      0.6,
+      0.95
+     ],
+     [
+      0,
+      0.05,
+      -0.05
+     ]
+    ],
+    "1": [
+     [
+      -0.2,
+      0.95,
+      0.98
+     ],
+     [
+      -0.2,
+      0.05,
+      -0.02
+     ]
+    ],
+    "8": [
+     [
+      -0.05,
+      1.3,
+      1.5
+     ],
+     [
+      -0.05,
+      0.05,
+      0.07
+     ]
+    ]
+   }
+  }
+ ],
  "page": {
   "maker_year": "IBM, about 1994",
   "intro": "A slimline 486 office PC from IBM's low-cost PS/ValuePoint line, with a PS/2 colour display, a Model M keyboard and a two-button mouse.",
@@ -1101,6 +1145,14 @@
    [
     "Mouse",
     "IBM PS/2 mouse 33G5430, 109 × 67 × 35 mm. Top and underside from photos; its height is that of a sister model and its side profile is an estimate."
+   ],
+   [
+    "Inside",
+    "System board of machine type 6384 /D: its outline, sockets and connectors are measured from the drawing in IBM's service manual, and its visible chips from a photo of an opened 433DX/D. Power supply, drive trays and cables follow photos of the same machine and its sister 6482."
+   ],
+   [
+    "Estimates inside",
+    "The chips under the drives, the riser card and the power supply, the tracks, the rear side of the riser card and the maker of the hard disk are in no photo and are estimates. So is the exact distance of the front frame from the front: two photos differ by 20 mm. The processor's print follows a photo of another chip of the same type. The loudspeaker is left out, because its place is not known."
    ],
    [
     "Left out",
