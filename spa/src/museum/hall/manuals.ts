@@ -6,7 +6,6 @@ import {
   BoxGeometry, CanvasTexture, Group, Mesh, MeshBasicMaterial, PlaneGeometry,
   type MeshStandardMaterial, type PerspectiveCamera, type Scene,
 } from 'three';
-import { publicAssetUrl } from '../../data/publicAssetUrl';
 import spots from '../manualSpots.json';
 import { solid } from './board';
 import { Bundle } from './bundle';
@@ -24,6 +23,8 @@ import type { Leaf } from './sheet';
 
 type Spot = { at: number[]; stand?: boolean };
 const SPOTS = spots as Record<string, Spot>;
+/** Where each guide's words are: files of the bundle, for strangers to read as well. */
+const FILES = import.meta.glob<string>('../manuals/*.json', { eager: true, query: '?url&no-inline', import: 'default' });
 const A5: [number, number] = [148, 210];
 /** Sheets of a guide that are there to see, and how wide its pages are drawn: in the hand and on the desk. */
 const MOST = TIGHT ? 2 : 3;
@@ -34,7 +35,7 @@ interface Pile { machine: HallMachine; part: number; root: Group; loose: LooseSh
 const read = new Map<string, Promise<Manual>>();
 function fetchManual(station: string): Promise<Manual> {
   const coming = read.get(station) ?? patiently(async () => {
-    const response = await fetch(publicAssetUrl(`/manuals/${station}.json`));
+    const response = await fetch(FILES[`../manuals/${station}.json`]);
     if (!response.ok) throw new Error(`${station}'s guide: ${response.status}`);
     return response.json() as Promise<Manual>;
   });
@@ -92,6 +93,7 @@ export class Manuals {
   }
 
   get open() { return this.held.open; }
+  get stations() { return Object.keys(FILES).map((path) => path.replace(/^.*\/|\.json$/g, '')); }
 
   /** Lays the guides of a room on its desks; until somebody comes in they are blank. */
   furnish(place: Place, part: number, { file }: Pick<TourPart, 'file'>) {

@@ -1,5 +1,5 @@
 // The pages of the paper guides that lie beside machines with nothing but a
-// prompt, or with a desktop unlike today's. A guide is public/manuals/<station>.json.
+// prompt, or with a desktop unlike today's. A guide is ../manuals/<station>.json.
 import { INK, SOFT, font, sheet, write } from './paper';
 
 /** One piece of a page; `type` is what one types in, `keys` a key and what it does. */

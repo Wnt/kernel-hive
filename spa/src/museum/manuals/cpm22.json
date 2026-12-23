@@ -74,8 +74,8 @@
               "Move back to drive A"
             ],
             [
-              "type name.ext",
-              "Shows a text file"
+              "type b:printest.1",
+              "Shows a text file, here in German"
             ],
             [
               "ren new=old",

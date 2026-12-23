@@ -80,10 +80,6 @@
               "Move about; where am I"
             ],
             [
-              "df",
-              "Room left on the disk"
-            ],
-            [
               "vi file",
               "The editor; :q! leaves it"
             ]

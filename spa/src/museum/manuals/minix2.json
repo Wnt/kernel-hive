@@ -21,8 +21,8 @@
         {
           "keys": [
             [
-              "Ctrl+C",
-              "Stops a command"
+              "Delete",
+              "Stops a command; Ctrl+C does not"
             ],
             [
               "Ctrl+D",
@@ -66,6 +66,9 @@
             "cc hello.c",
             "./a.out"
           ]
+        },
+        {
+          "p": "The compiler gives two warnings about old habits. The program works all the same."
         },
         {
           "keys": [

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { wordsOf, type Manual } from './hall/manualPage';
 import spots from './manualSpots.json';
 
-const guides = Object.fromEntries(Object.entries(import.meta.glob<Manual>('../../public/manuals/*.json', { eager: true, import: 'default' }))
+const guides = Object.fromEntries(Object.entries(import.meta.glob<Manual>('./manuals/*.json', { eager: true, import: 'default' }))
   .map(([path, manual]) => [path.replace(/^.*\/|\.json$/g, ''), manual]));
 const stations = Object.keys(guides);
 

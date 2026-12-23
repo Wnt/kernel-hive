@@ -231,7 +231,7 @@ function best({ above, xs, zs }, onto, card, eye) {
   return (seen(0.97) ?? seen(0.85))?.spot.map(round) ?? null;
 }
 
-const guides = new Set((process.env.GUIDES?.split(' ') ?? readdirSync(join(ROOT, 'spa/public/manuals')).map((name) => name.replace('.json', ''))));
+const guides = new Set((process.env.GUIDES?.split(' ') ?? readdirSync(join(ROOT, 'spa/src/museum/manuals')).map((name) => name.replace('.json', ''))));
 const checking = process.argv[3] === 'check';
 const file = join(ROOT, 'spa/src/museum/manualSpots.json');
 const now = JSON.parse(readFileSync(file));

@@ -33,10 +33,8 @@ const guideAt = (station) => page.evaluate((id) => {
 const press = ([x, y]) => (touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
 
 const all = await page.evaluate(() => window.__museumHall.tour.stops.filter(({ station, part }) => station && part).map(({ station }) => station));
-const guides = await page.evaluate(async (ids) => {
-  const found = await Promise.all(ids.map(async (id) => ((await fetch(`/manuals/${id}.json`)).headers.get('content-type')?.includes('json') ? id : null)));
-  return found.filter(Boolean);
-}, all);
+const written = await page.evaluate(() => window.__museumHall.manuals.stations);
+const guides = all.filter((id) => written.includes(id));
 check(guides.length > 0, `${guides.length} guides`);
 for (const [i, station] of (chosen.length ? chosen : guides).entries()) {
   await page.evaluate((id) => {
