@@ -151,9 +151,20 @@ learned the hard way:
 
 **MacWeb 2.0** is also installed and is far lighter, but it sends **no `Host:`
 header**, so it cannot use the retronet's `:80` origin at all (the origin answers
-`400`). Its HTTP proxy is therefore set to `http://10.99.0.2:3128/`, saved in
-`Preferences:MacWeb (2) Preferences`, and it browses through that (seen on the live
-station 2026-12-23). The copy sourced is the French build.
+`400`). It is set to the `:3128` forward proxy (Édition → Préférences →
+Coupe-feu, http `10.99.0.2` port `3128`; in the golden since 2026-12-23) and
+browses from there. The copy sourced is the French build. Its start page,
+`galaxy.einet.net`, is not in the corpus, so it opens on the museum's "Not in the
+Museum's Internet" page with the search box; the "URL de base" field could not be
+edited.
+
+**Rare crashes, cause unknown (2026-12-23):** in about 60 resets, one came up
+with an empty system-bomb dialog, and one Netscape launch after MacWeb ended with
+"error of type 16"; a second reset cleared both. Once the reset of a guest that
+had been idle-paused for 7 minutes ended QEMU itself (`qemu: fatal: DOUBLE MMU
+FAULT` in `qemu.log`): the station then shows nothing until
+`systemctl restart streamhost@macos753`. The bomb also followed a long idle pause
+(34 minutes); 3-minute pauses never reproduced it.
 
 ### Getting files into this guest
 
@@ -197,9 +208,8 @@ LaserWriter software again brings the fault back.**
 - A raw HFS image on `scsi-cd` is not mounted (the guest offers to initialize it).
   Files go in with `hcopy` on the hard disk image instead.
 - Cancelled jobs go to the Trash; empty it before a capture.
-- One cold boot in about ten aborted QEMU with `target/m68k/translate.c:650:insn_opsize:
-  code should not be reached`; the same images booted on the next try. Cause unknown.
-  Resets restore the checkpoint and do not go through a cold boot.
+- A cold boot can fail; boot again. See
+  [Aborts and bombs after a reset](#aborts-and-bombs-after-a-reset).
 - **For a clone, slirp `guestfwd …-cmd:nc` is wrong for LPR**: `nc` outlives the
   guest's connection and keeps the printer's LPD busy for everybody. Use a tap in a
   network namespace with SNAT to a claimed retronet address, so the guest can keep
@@ -207,6 +217,37 @@ LaserWriter software again brings the fault back.**
 
 A rebuild does this in the builder's `--print` phase; MacTCP must be configured
 for it to print.
+
+## Aborts and bombs after a reset
+
+**Cause (2026-12-23): a `loadvm` into a paused guest.** QEMU 11.0.2 throws away its
+translated 68040 code for a `loadvm` only when it stops a *running* guest for it. The
+station is paused after 60 s without a visitor, and `reset-tile.sh` sent its `loadvm`
+straight into that. The restored RAM then ran under the last visitor's translations:
+a bomb without text, a dead desktop, an application that dies at launch, or QEMU's
+own aborts (`DOUBLE MMU FAULT`, `insn_opsize: code should not be reached`).
+
+On clones. A round opens the hard disk, restores, and opens it again; "with a
+program" opens a program or folder on it as well, before and after the restore:
+
+| | broken after the restore | QEMU aborted, with a program |
+|---|---|---|
+| `loadvm` while paused | **24 of 25** | **15 of 35** (both messages) |
+| `loadvm` while running | 0 of 25 | |
+| `reset-tile.sh` on a paused guest, with its `cont` | 0 of 25 | |
+| `loadvm` while paused, QEMU with `qemu-patches/0013` and `0014` | 0 of 25 | 0 of 40 |
+
+- `info jit` shows it without a crash: the TB flush count stays the same.
+- `reset-tile.sh` sends `cont` before the `loadvm`, as `labctl reset` always did.
+  Anything else that restores this guest must do the same until the binary has
+  [`qemu-patches/0013`](../../streamhost/qemu-patches/README.md).
+- The checkpoint is good; nothing needs recapturing for this.
+- **Cold boots are a separate, open matter.** One aborted with `insn_opsize` during the
+  printing work. 52 more on clones (20 plain, 13 with the pointer device driven
+  throughout, 19 under broadcast traffic) gave no abort, and one hang on a white
+  screen under broadcast traffic. The station starts from its checkpoint and never
+  cold-boots by itself. `qemu-patches/0014` turns that abort into the 68040's
+  illegal instruction exception.
 
 ## Pointer — absolute, by writing Mac OS's own globals
 

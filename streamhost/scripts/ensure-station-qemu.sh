@@ -24,7 +24,7 @@ if [ "${SH_STATION_RUNTIME:-}" = "x11" ]; then
   exec "$(dirname "$0")/ensure-station-x11.sh" "$TILE"
 fi
 
-BASE="/data/vms/streamhost/stations/$TILE"
+BASE="${STREAMHOST_TILES_DIR:-/data/vms/streamhost/stations}/$TILE"
 PIDFILE="$BASE/qemu.pid"
 QMP="$BASE/qmp.sock"
 LAUNCHER="$BASE/qemu-streamhost.sh"
@@ -50,12 +50,29 @@ if [ "${SH_QEMU_MODE:-}" = "pve" ]; then
   exit 1
 fi
 
+# An emulator that aborted leaves its pidfile AND its socket file behind, and the
+# recorded pid may already belong to somebody else. Only a refused connection
+# proves that nobody listens; a busy monitor (EAGAIN) is a live one.
+qmp_listening() {
+  python3 - "$QMP" <<'PY'
+import socket, sys
+s = socket.socket(socket.AF_UNIX)
+s.setblocking(False)
+try:
+    s.connect(sys.argv[1])
+except (ConnectionRefusedError, FileNotFoundError):
+    sys.exit(1)
+except OSError:
+    pass
+PY
+}
+
 if [ -f "$PIDFILE" ]; then
   PID="$(cat "$PIDFILE" 2>/dev/null || true)"
   case "$PID" in
     '' | *[!0-9]*) ;;
     *)
-      if kill -0 "$PID" 2>/dev/null && [ -S "$QMP" ]; then
+      if kill -0 "$PID" 2>/dev/null && [ -S "$QMP" ] && qmp_listening; then
         exit 0
       fi
       ;;

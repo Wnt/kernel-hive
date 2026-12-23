@@ -1,0 +1,96 @@
+From: Kernel Hive lab <lab@localhost>
+Subject: [PATCH] tcg: flush translated code for a loadvm into a stopped VM
+
+loadvm replaces the content of RAM behind the back of the mechanism that
+invalidates translation blocks, so TCG has to drop all of them.  It did so
+from a vm_change_state handler on RUN_STATE_RESTORE_VM.  vm_stop() only
+notifies when it actually stops something: for a VM that is already stopped
+(QMP "stop", then loadvm, then "cont") the handler never ran.  The guest then
+executed blocks translated from the RAM of before the loadvm wherever the
+old and the new content of a page differed, and crashed in arbitrary ways.
+
+"info jit" shows it: the TB flush count goes up by one for a loadvm into a
+running VM and stays the same for one into a stopped VM.
+
+Flush from the accelerator's synchronize_pre_loadvm hook instead, which
+qemu_loadvm_state() calls on every path with all vCPUs stopped.
+---
+--- a/accel/tcg/tcg-accel-ops.c
++++ b/accel/tcg/tcg-accel-ops.c
+@@ -198,6 +198,25 @@
+     cpu_watchpoint_remove_all(cpu, BP_GDB);
+ }
+ 
++static void tcg_synchronize_pre_loadvm(CPUState *cpu)
++{
++    /*
++     * loadvm will update the content of RAM, bypassing the usual
++     * mechanisms that ensure we flush TBs for writes to memory
++     * we've translated code from, so we must flush all TBs.
++     *
++     * Do it here and not from a vm_change_state handler: vm_stop() does not
++     * notify when the VM is already stopped, so a loadvm into a paused guest
++     * used to keep every TB of the old RAM and run them against the new one.
++     *
++     * All vCPUs are stopped, so we are exclusive; the flush is global, so
++     * once is enough.
++     */
++    if (cpu == first_cpu) {
++        tb_flush__exclusive_or_serial();
++    }
++}
++
+ static void tcg_accel_ops_init(AccelClass *ac)
+ {
+     AccelOpsClass *ops = ac->ops;
+@@ -219,6 +238,7 @@
+         }
+     }
+ 
++    ops->synchronize_pre_loadvm = tcg_synchronize_pre_loadvm;
+     ops->cpu_reset_hold = tcg_cpu_reset_hold;
+     ops->supports_guest_debug = tcg_supports_guest_debug;
+     ops->insert_breakpoint = tcg_insert_breakpoint;
+--- a/accel/tcg/tcg-all.c
++++ b/accel/tcg/tcg-all.c
+@@ -38,7 +38,6 @@
+ #include "qemu/target-info.h"
+ #ifndef CONFIG_USER_ONLY
+ #include "hw/core/boards.h"
+-#include "exec/tb-flush.h"
+ #include "system/runstate.h"
+ #endif
+ #include "accel/accel-ops.h"
+@@ -84,23 +83,6 @@
+ 
+ bool one_insn_per_tb;
+ 
+-#ifndef CONFIG_USER_ONLY
+-static void tcg_vm_change_state(void *opaque, bool running, RunState state)
+-{
+-    if (state == RUN_STATE_RESTORE_VM) {
+-        /*
+-         * loadvm will update the content of RAM, bypassing the usual
+-         * mechanisms that ensure we flush TBs for writes to memory
+-         * we've translated code from, so we must flush all TBs.
+-         *
+-         * vm_stop() has just stopped all cpus, so we are exclusive.
+-         */
+-        assert(!running);
+-        tb_flush__exclusive_or_serial();
+-    }
+-}
+-#endif
+-
+ static int tcg_init_machine(AccelState *as, MachineState *ms)
+ {
+     TCGState *s = TCG_STATE(as);
+@@ -143,8 +125,6 @@
+     default:
+         g_assert_not_reached();
+     }
+-
+-    qemu_add_vm_change_state_handler(tcg_vm_change_state, NULL);
+ #endif
+ 
+     tcg_allowed = true;

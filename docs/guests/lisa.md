@@ -130,11 +130,16 @@ desktop LOS wrote at its last clean shutdown.
   coordinates that are Lisa pixels; the Lisa's own arrow lands on the
   commanded pixel (proven on the ROM menu icon, the Preferences icon and its
   check boxes, the Disk icon and folder icons). Buttons over XTEST with
-  `SH_BTN_MIN_HOLD_MS=150`: xdotool's instant press/release never registered
-  on LisaEm, a 150 ms hold did every time. A double-click is two such presses
-  ~70 ms apart (opened Preferences and the Disk window).
+  `SH_BTN_MIN_HOLD_MS=250`: xdotool's instant press/release never registered
+  on LisaEm, a 150 ms hold did every time. The same knob is the minimum GAP
+  between two presses, and the gap needs more: with 150 ms a visitor's quick
+  double-click only selected the icon (gaps of 100 and 200 ms failed, 250 ms
+  and more opened it), so the floor is now 250 ms, the daemon's maximum. Proven
+  2026-12-23: 11 of 11 double-clicks of 90 ms presses opened or closed their
+  window (after a dwell on the icon; the Lisa's arrow trails a fast move).
 - Keyboard: XTEST keys into LisaEm (the display's US layout), pacing 40/40.
-  Typing proof in a LisaWrite document: see the wave record's proofs table.
+  Proven in a LisaWrite document (2026-12-23): capitals, digits and
+  punctuation land.
 
 ## Rest state
 
