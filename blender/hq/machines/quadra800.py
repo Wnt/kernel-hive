@@ -52,6 +52,8 @@ def materials(a):
         "screen": pl.material("screen", "#1c2224", 0.1),
         "tube": pl.material("tube", "#1c2224", 0.12),
     }
+    m["behind"] = pl.material("behind", "#ffffff", 0.52, tex=f"{a}/quadra_decals.png")
+    m["behind"]["noao"] = True  # sheet of the power supply behind the rear grille: as bright as in the open machine
     m["chrome"]["noao"] = True  # the small bright parts sit deep in the port column
     return m
 
@@ -188,3 +190,8 @@ def build(a, arts):
         "panels": {"panel_cover": {"of": "system", "parts": cover, "pivot": (x, y + 195, 180), "move": (0, -13, 400), "order": 1}},
         "bays": {"system": ((x - 85, y + 30, 21), (x + 85, y + 362, 346))},
     }
+
+
+from machines.quadra800_open import open_art, open_kit  # noqa: E402
+
+__all__ = ["art", "build", "open_art", "open_kit"]
