@@ -70,6 +70,8 @@ CHAR_KEYS = {
     "\\": ("backslash", False),
     "-": ("minus", False),
     "_": ("minus", True),
+    "/": ("slash", False),
+    '"': ("apostrophe", True),
 }
 
 

@@ -102,6 +102,8 @@ damaged.
   valid; but it is a **from-scratch Windows rebuild**, so it needs a human go and a
   post-capture framebuffer gate. The DOS side (gallery menu, KEEN/COSMO/DOOM games) is
   independent and unaffected.
+  *(2026-12-23: the live image holds only `DOS`, `WIN10` and `WINDOWS`; there is no gallery menu
+  and there are no games in it, whatever the lines below say.)*
 
 ### Option B — PROMOTED LIVE 2026-07-14 (user-approved; guest checkpoint done + framebuffer-gated)
 
