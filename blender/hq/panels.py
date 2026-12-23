@@ -14,7 +14,13 @@ All in desk millimetres (front -Y, up +Z), with the machine already placed. near
 far.glb keep one joined mesh a group; `build.py -- <machine> <dir> --case` writes the panels
 as nodes and leaves the fill_* parts out. There a node's origin is the pivot and its extras
 hold group, order, axis, deg and move in glTF axes and metres (x right, y up, z front).
+
+Keys that a visitor presses can be nodes of their own in near.glb: kit["controls"], see `loosen`. Their objects stay in
+their group or panel as well, so that nothing else changes:
+  "controls": {"key_a": {"of": "phone", "parts": [...], "at": (x, y, z), "under": "keys", "press": (0, 0, -0.5)}}
 """
+
+import json
 
 try:
     import bpy
@@ -44,12 +50,55 @@ def tag(parts, doors, group):
     return out
 
 
-def _only(ob, want):
+def tag_controls(controls, group):
+    """Mark the faces of what a visitor can press; call before the group is joined."""
+    for i, d in enumerate(controls.values(), 1):
+        if d["of"] == group:
+            for ob in d["parts"]:
+                ob.data.attributes.new("control", "INT", "FACE").data.foreach_set("value", [i] * len(ob.data.polygons))
+
+
+def loosen(groups, controls):
+    """Cut the controls loose from the joined and shaded groups: they keep their share of the shade map.
+
+    Each becomes a node whose origin is `at`, under an empty node named `under` if it has one. Its extra "hq" tells in glTF
+    axes: press [x, y, z] mm to add to the node's position, and tilt {way: [x, y, z, degrees]} to turn it by."""
+    out, homes = [], {}
+    for i, (name, d) in enumerate(controls.items(), 1):
+        ob = next(o for o in groups if o.name == d["of"])
+        p = ob.copy()
+        p.data = ob.data.copy()
+        p.name = p.data.name = name
+        bpy.context.collection.objects.link(p)
+        _only(p, i, "control")
+        _drop_slots(p)
+        at = Vector(d["at"])
+        p.data.transform(Matrix.Translation(-at))
+        p.location = at
+        about = {k: gl(d[k]) for k in ("press",) if k in d}
+        if "tilt" in d:
+            about["tilt"] = {way: [*gl(axis), deg] for way, (axis, deg) in d["tilt"].items()}
+        if about:
+            p["hq"] = json.dumps(about)
+        if home := d.get("under"):
+            if home not in homes:
+                homes[home] = bpy.data.objects.new(home, None)
+                bpy.context.collection.objects.link(homes[home])
+            p.parent = homes[home]
+        out.append(p)
+    for ob in {d["of"] for d in controls.values()}:
+        ob = next(o for o in groups if o.name == ob)
+        _only(ob, 0, "control")
+        _drop_slots(ob)
+    return [*homes.values(), *out]
+
+
+def _only(ob, want, layer="panel"):
     import bmesh
 
     bm = bmesh.new()
     bm.from_mesh(ob.data)
-    lay = bm.faces.layers.int["panel"]
+    lay = bm.faces.layers.int[layer]
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if f[lay] != want], context="FACES")
     bm.to_mesh(ob.data)
     bm.free()
