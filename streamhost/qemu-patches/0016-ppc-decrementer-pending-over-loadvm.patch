@@ -1,0 +1,34 @@
+From: Kernel Hive lab <lab@localhost>
+Subject: [PATCH] ppc: a decrementer that ran out before the snapshot still interrupts
+
+The decrementer of a G3 or G4 interrupts once, on the edge.  A snapshot taken
+after the edge and before the guest took the interrupt carries only the negative
+counter: the pending interrupt is not in the stream, and the restored guest
+waits for it for ever.  Network and pointer still work, but the clock and every
+timer stand still.  The busier the host, the wider the window.
+
+Raise it on load when the counter is negative.  Old snapshots are cured too.
+Applies after 0015.
+---
+diff --git a/target/ppc/machine.c b/target/ppc/machine.c
+index 7a23277..f35ea9b 100644
+--- a/target/ppc/machine.c
++++ b/target/ppc/machine.c
+@@ -315,6 +315,17 @@ static int cpu_post_load(void *opaque, int version_id)
+          * triggered types (including HDEC) would need to carry more state.
+          */
+         cpu_ppc_store_decr(env, env->spr[SPR_DECR]);
++        /*
++         * Edge triggered (G3, G4): a decrementer that ran out before the
++         * snapshot may have had its interrupt still pending, and that is not in
++         * the stream. The guest would wait for it for ever: no clock, no
++         * timers. One interrupt too many is harmless, the handler looks at the
++         * timebase.
++         */
++        if (env->mmu_model == POWERPC_MMU_32B &&
++            (int32_t)env->spr[SPR_DECR] < 0) {
++            ppc_set_irq(cpu, PPC_INTERRUPT_DECR, 1);
++        }
+         pmu_mmcr01a_updated(env);
+     }
+ 

@@ -18,7 +18,7 @@
 # binary predates the subsection and still wedges — after any binary change
 # here, re-bake the golden cold and re-prove the restore with the guest's
 # menubar clock advancing two ticks in a fresh process.
-# Rebuild whenever the fork moves (with streamhost/qemu-patches 0013 and 0015):
+# Rebuild whenever the fork moves (with streamhost/qemu-patches 0013, 0015, 0016):
 #   ../configure --target-list=ppc-softmmu --enable-slirp --enable-dbus-display \
 #     --disable-docs --disable-gtk --disable-sdl --disable-vnc --disable-spice \
 #     --disable-opengl --disable-werror --disable-tools --prefix=/opt/qemu-ppc-fast

@@ -25,6 +25,7 @@ mine" — the same rule as AGENTS.md rule 7, applied to a filename.
 | 0013 | `tcg-flush-tbs-on-loadvm-into-stopped-vm` | every TCG station — a `loadvm` into a paused guest left the old translated code in place (not yet on the fork) |
 | 0014 | `m68k-ori-size-3-is-illegal` | `macos753`, `aux` — opcodes `00c0`-`00cf` raise illegal instruction instead of aborting QEMU (not yet on the fork) |
 | 0015 | `ppc-hash32-translation-banks` | `macosx`, `macos9` — a PowerPC guest keeps its translations over an address-space switch and a `tlbie`; widescreen modes for `qemu_vga.ndrv` (not yet on the fork) |
+| 0016 | `ppc-decrementer-pending-over-loadvm` | `macosx`, `macos9` — a snapshot taken with the decrementer interrupt pending restored a guest with no clock (not yet on the fork) |
 
 Retired numbers are **not** reissued: `0009` and `0010` stay struck through so a
 reference to them in an old report or registry field still resolves.
@@ -48,7 +49,7 @@ independently applicable — worse than naming what the thing actually is:
 patch and takes **no** number; a new *device* takes the next number. If you are
 adding a `layout=` or a `publish=` value, you are in the first case.
 
-Next free: **0016**. Add your row in the same commit that adds the patch, so the
+Next free: **0017**. Add your row in the same commit that adds the patch, so the
 number and the claim land together rather than the claim living in someone's
 chat scrollback.
 
@@ -212,11 +213,20 @@ translations and swaps them. For the same work the `macosx` guest needs half the
 host CPU (120 process starts 14.6 s before, 7.6 s after; `openssl md5` 6.6 s and
 3.5 s). The EDID hunk is what offers 1680x1050 to a Mac guest.
 
-**Build.** Fork `kernel-hive` 67f7e8b1e9 + `0013` + `0015`, configured as in
+**Build.** Fork `kernel-hive` 67f7e8b1e9 + `0013` + `0015` + `0016`, configured as in
 `streamhost/stations/macos9/qemu-streamhost.sh`, stripped to
 `/opt/qemu-ppc-fast/bin`; `share/qemu` is a copy of `/opt/qemu-ppc/share/qemu`.
 `/opt/qemu-ppc` stays as it is for the goldens baked before 2026-12-23. The
 vmstate format is the same in both.
+
+## `0016-ppc-decrementer-pending-over-loadvm.patch` — a restored Mac with no clock
+
+`target/ppc/machine.c`, one hunk. On a loaded host the decrementer often runs out a
+moment before `savevm`, and the interrupt it owes the guest was not saved. The
+restored `macos9` looked perfect, passed `checkpoint-guard`'s framebuffer proof and
+never ticked again. The sign: `info registers` shows `DECR` above `80000000` and
+falling steadily. It is a property of the snapshot, so every restore of that golden
+fails the same way; with the patch the same golden runs.
 
 ## `seabios/` — firmware patches (not QEMU, not on the fork)
 

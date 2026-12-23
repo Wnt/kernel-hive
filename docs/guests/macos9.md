@@ -23,7 +23,7 @@ see Golden / reset for why nothing weaker counts).
 the box):
 
 - **Binary**: `/opt/qemu-ppc-fast/bin/qemu-system-ppc` — standalone build of the
-  kernel-hive QEMU fork (11.0.2) plus `streamhost/qemu-patches` `0013` and `0015`; pve-qemu ships no ppc target.
+  kernel-hive QEMU fork (11.0.2) plus `streamhost/qemu-patches` `0013`, `0015` and `0016`; pve-qemu ships no ppc target.
   Configure line in the launcher header. **ninja installs no firmware**: copy
   `pc-bios/{openbios-ppc,vgabios-stdvga.bin,qemu_vga.ndrv}` to
   `/opt/qemu-ppc-fast/share/qemu/` or the machine will not start / Mac OS will not
@@ -137,6 +137,9 @@ consume pointer input.** `checkpoint-guard`'s framebuffer proof PASSES on a
 dead checkpoint here (it reported SSIM 0.996 and "guest running" on one that
 was already wedged), because a wedged guest still holds a perfect-looking
 frame and QEMU still reports `running`. A single good frame proves nothing.
+
+A second way to the same frozen clock, found 2026-12-23: a golden captured with the
+decrementer interrupt pending. Patch `0016` cures it, for existing goldens too.
 
 **Warm reset is BROKEN**: `system_reset` hangs the machine at the exception
 vector (NIP=0x4, LR in OpenBIOS). Never use it — reset is `loadvm golden`,
