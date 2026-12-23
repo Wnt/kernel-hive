@@ -28,11 +28,16 @@ YC = 283.0  # rear edge of the covers
 YS = 301.0  # rear face of the access panel's lock strip: 602 mm behind the bezel's nose
 STEP = (-94.0, -58.0)  # the slope from XM out to XR
 PITCH, SLOT0, SLOTS = 13.93, 26.0, 30
-RIB = 32
+RIB = 32  # teeth on the front edge of a side cover
+TOOTH = 14.0  # pitch of the teeth on the front edge of the side covers, and of the louvres on the left
 BUMP = TOP - 6.2
 TOPX = (-100.0, 57.0)  # the seams between access panel, top cover and right cover
-DENTS = (-148.0, 149.0)
+DENTS = (-139.0, 170.0)  # middles of the two press points, 92 mm long each
 WALL = 3.0
+VENT = (112.0, 269.0)  # the louvre field of the access panel, front and rear end
+LEFT = [FOOT + 32.4 + TOOTH * i for i in range(28)]  # middles of its 28 louvres
+STRIP = 440.0  # height of the lock strip, which ends 5 mm below the top
+SPLIT = -55.5  # the floor is two sheets that meet here
 
 
 def rx(px):
@@ -56,18 +61,13 @@ def slot_z(i):
 
 
 def ribs(m, x, side):
-    """The stepped front edge of a side cover: one shingle a louvre, its face tipped up, then down. `side` is the outward sign."""
-    plan = [(0, -238.0), (0, -247.0), (2.6, -254.8), (8.0, -260.0), (16.0, -262.0), (29.6, -262.0), (29.6, -238.2)]
-    step = 445.0 / RIB
-    loops = []
-    for i in range(2 * RIB + 1):
-        deep = 0.0 if i % 2 else 2.6
-        z = FOOT + step * (i // 2 + (0.42 if i % 2 else 0.0))
-        k = [0, 0.75, 1, 1, 1, 1, 0]
-        lp = []
-        for (dx, y), w in zip(plan, k, strict=True):
-            lp.append(geo.Vector((x - side * dx, y + deep * w, z)))
-        loops.append(lp)
+    """The front edge of a side cover: a zigzag, 3.5 mm deep, extruded across the front. `side` is the outward sign."""
+    plan = [(0, -238.0, 0), (0, -258.8, 1), (3.2, -262.0, 1), (29.6, -262.0, 1), (29.6, -238.2, 0)]
+    teeth = [(TOP, 2.2)]
+    for i in range(RIB - 1):
+        teeth += [(TOP - 6.3 - TOOTH * i, 0.0), (TOP - 13.3 - TOOTH * i, 3.5)]
+    teeth += [(TOP - 6.3 - TOOTH * (RIB - 1), 0.0), (FOOT, 2.3)]
+    loops = [[geo.Vector((x - side * dx, y + deep * w, z)) for dx, y, w in plan] for z, deep in teeth[::-1]]
     bm = geo.bmesh.new()
     vs = [[bm.verts.new(p) for p in lp] for lp in loops]
     for a, b in zip(vs, vs[1:], strict=False):
@@ -93,7 +93,7 @@ def seam_x(y, shift=0.0):
     """The access panel's edge on the top: straight, with a wave round each press point."""
     x = TOPX[0]
     for c in DENTS:
-        t = (y - c) / 62
+        t = (y - c) / 46
         if abs(t) < 1:
             x += 11.0 * math.cos(math.pi * t / 2) ** 2
     return x + shift
@@ -102,30 +102,30 @@ def seam_x(y, shift=0.0):
 def seam_line(shift, y0=-238.0, y1=YC):
     ys = [y0]
     for c in DENTS:
-        ys += [c + 62 * (k / 7 - 1) for k in range(15)]
+        ys += [c + 46 * (k / 7 - 1) for k in range(15)]
     return [(seam_x(y, shift), y) for y in [*ys, y1]]
 
 
 def dent(ob, m, c):
-    """Lens-shaped press point, sunk into the edge of the access panel's top."""
-    pts = [(seam_x(c) - 7.5 + s * 5.2 * math.cos(math.pi * t / 2), c + 31 * t) for s, ts in ((1, range(-6, 6)), (-1, range(6, -6, -1))) for t in [q / 6 for q in ts]]
-    mid = (seam_x(c) - 7.5, c)
-    small = [(mid[0] + (x - mid[0]) * 0.55, mid[1] + (y - mid[1]) * 0.8) for x, y in pts]
+    """Lens-shaped press point, sunk into the access panel's top between the seam's wave and a flat arc 2 mm beyond the seam's line."""
+    ts = [q / 6 for q in range(-6, 7)]
+    pts = [(seam_x(c + 34 * t) - 1.6, c + 34 * t) for t in ts]
+    pts += [(TOPX[0] + 1.6 - 3.8 * math.cos(math.pi * t / 2), c + 34 * t) for t in ts[-2:0:-1]]
+    mid = (seam_x(c) - 6.0, c)
+    small = [(mid[0] + (x - mid[0]) * 0.6, mid[1] + (y - mid[1]) * 0.8) for x, y in pts]
     geo.cut(ob, [geo.loft("c", [geo.xy(small, TOP - 1.9), geo.xy(pts, TOP + 0.4), geo.xy(pts, TOP + 4)], None)])
 
 
 def access_panel(m, arts, logo=None):
-    """Left side, 30 louvres at the rear, a top edge with two press points, and the strip with the lock behind it."""
+    """Left side, 28 louvres at the rear, a top edge with two press points, and the strip with the lock behind it."""
     out = [ribs(m, XL, -1)]
     side = box("side", XL, XL + WALL, -238.3, YC, FOOT, TOP - 3.5, m["cover"], 0)
-    y1 = YC - 40.0  # the louvres run 130 mm forward from here
-    cuts = [box("c", XL - 4, XL + 8, y1 - 130, y1, slot_z(i) - 2.3, slot_z(i) + 2.3, None, 0) for i in range(SLOTS)]
-    geo.cut(side, cuts)
+    a, b = VENT
+    geo.cut(side, [box("c", XL - 4, XL + 8, a, b, z - 2.75, z + 2.75, None, 0) for z in LEFT])
     out.append(side)
-    for i in range(SLOTS):  # the blade above each slot is pressed inwards
-        a = geo.hull("blade", [(XL + 0.6, y1 - 130, slot_z(i) + 2.3), (XL + 1.4, y1 - 130, slot_z(i) + 2.3), (XL + 1.4, y1, slot_z(i) + 2.3), (XL + 0.6, y1, slot_z(i) + 2.3)],
-                     [(XL + 5.2, y1 - 130, slot_z(i) - 2.6), (XL + 6.0, y1 - 130, slot_z(i) - 2.6), (XL + 6.0, y1, slot_z(i) - 2.6), (XL + 5.2, y1, slot_z(i) - 2.6)], m["cover"])  # fmt: skip
-        out.append(a)
+    for z in LEFT:  # a pale slat stands behind each slot: dark shows only above it and past its rear end
+        up_, lo = (XL + 1.9, z + 1.75), (XL + 3.0, z - 3.2)
+        out.append(geo.face("blade", [(up_[0], a, up_[1]), (up_[0], b - 4.6, up_[1]), (lo[0], b - 4.6, lo[1]), (lo[0], a, lo[1])], (-1, 0, 0), m["cover"]))
     for j in (0, 1):
         q = [(XL + 3.5 * (1 - math.cos(math.pi / 2 * i / 3)), TOP - 3.5 + 3.5 * math.sin(math.pi / 2 * i / 3)) for i in range(4)]
         if j == 0:
@@ -135,7 +135,7 @@ def access_panel(m, arts, logo=None):
     for c in DENTS:
         dent(top, m, c)
     out.append(top)
-    strip = geo.prism("strip", geo.rrect(27.2, 444.2, 1.0, 1, XL + 13.6, FOOT + 222), "y", YC - 2, YS, m["cover"])
+    strip = geo.prism("strip", geo.rrect(27.2, STRIP, 1.0, 1, XL + 13.6, FOOT + STRIP / 2), "y", YC - 2, YS, m["cover"])
     geo.bevel(strip, 1.4, 2, 60)
     x, z = rx(710), rz(78)
     geo.cut(strip, [box("c", x - 7.6, x + 7.6, YS - 0.8, YS + 3, z - 8.3, z + 8.3, None, 0)])
@@ -146,8 +146,8 @@ def access_panel(m, arts, logo=None):
                         m["steel"], False, False))  # fmt: skip
     if logo:
         rect, asp = arts[logo]
-        w = 111.0
-        out.append(geo.decal("d_side", w, w / asp, (XL - 0.12, -100.0, FOOT + 445 * 0.80), (0, -1, 0), (0, 0, 1), m["decal"], rect))
+        w = 101.6
+        out.append(geo.decal("d_side", w, w / asp, (XL - 0.12, -139.5, TOP - 69.7), (0, -1, 0), (0, 0, 1), m["decal"], rect))
     return out
 
 
@@ -183,7 +183,10 @@ def right_cover(m):
         ring += [(x - 6 * a, y - 6 * b, s) for (x, y), (a, b), s in list(zip(line, norm, size, strict=True))[::-1]]
         cuts.append(geo.loft("c", [[geo.Vector((x, y, z - s)) for x, y, s in ring], [geo.Vector((x, y, z)) for x, y, s in ring]], None))
     geo.cut(wall, cuts)
+    geo.cut(wall, [box("c", XR - 0.8, XR + 3, y - 4, y + 4, z - 1.2, z + 1.2, None, 0) for y in (STEP[1] + 13, YC - 11) for z in (FOOT + 11, BUMP - 11)])  # four small notches
     out.append(wall)
+    toe = [q for q in right_path(0.6) if STEP[0] - 10 < q[1] < 0]
+    out.append(geo.prism("rtoe", [(XM - 3, toe[0][1]), *toe, (XR - 0.6, SPLIT - 1), (XM - 3, SPLIT - 1)], "z", FOOT + 0.2, FOOT + 2.2, m["cover"]))  # closes the step from below
     for i in range(SLOTS):  # the pale blade that leans in behind each slot of the flat part
         z = slot_z(i) + 2.4
         out.append(geo.face("rblade", [(XM - 0.4, -231.0, z + 0.1), (XM - 0.4, STEP[0] - 9, z + 0.1), (XM - 5.4, STEP[0] - 9, z - 5.2), (XM - 5.4, -231.0, z - 5.2)], (1, 0, 0), m["cover"]))
@@ -263,21 +266,18 @@ def power_supply(m, arts):
     out.append(plate)
     for b in TABS:
         cx, cz = rx(339.5), rz(b)
-        ear = geo.prism("ear", [(cx + 5.4 * math.cos(math.pi * 2 * i / 16), cz + 5.4 * math.sin(math.pi * 2 * i / 16)) for i in range(16)], "y", YB + 0.05, y - 0.02, m["zinc"])
+        ear = geo.prism("ear", [(cx + 5.4 * math.cos(math.pi * 2 * i / 16), cz + 5.4 * math.sin(math.pi * 2 * i / 16)) for i in range(16)], "y", YB + 0.05, y + 0.02, m["zinc"])
         out += [ear, *up.phillips(m, arts, cx, cz, y, 3.6, 1.7)]
     for a, b in PSU_SCREWS:
         out += up.phillips(m, arts, rx(a), rz(b), y, 3.6, 1.7)
     out += [geo.move(o, (ix, y, iz), (0, -90, 0)) for o in up.inlet(m, 0, 0, 0)]
-    # handle: a bent steel rod in two pressed dimples
+    # handle: a bent steel rod that goes straight into the plate
     hx, zt, zb = rx(193), rz(376), rz(804)
     r, reach = 3.7, 40.0
     pts = [(hx, y - 2, zt - 5), (hx, y + reach - 14, zt - 5)]
     pts += [(hx, y + reach - 14 + 14 * math.sin(a), zt - 5 - 14 + 14 * math.cos(a)) for a in (math.radians(q) for q in (22, 45, 68, 90))]
     pts += [(p[0], p[1], zt + zb - p[2]) for p in pts[::-1]]
     out.append(geo.tube("handle", pts, r, m["steel"], 10, 1))
-    for z in (zt - 5, zb + 5):
-        ring = [geo.xz([(hx + q * math.cos(t), z + q * math.sin(t)) for t in up.ring(20)], y + d) for q, d in ((9.5, 0), (8.6, 0.9), (6.2, 1.0), (4.0, 0.2))]
-        out.append(geo.loft("dimple", ring, m["zinc"], False, False))
     return out
 
 
@@ -326,24 +326,46 @@ def rear_sheet(m, arts, holes, fields=("fan1", "fan2")):
     return out
 
 
+def dish(name, rings, mat):
+    """Skin over rings that looks down: a hollow pressed into the floor."""
+    ob = geo.loft(name, rings, mat, False, True)
+    if sum(p.normal.z * p.area for p in ob.data.polygons) > 0:
+        ob.data.flip_normals()
+    return ob
+
+
+def underside(m, z):
+    """The floor, seen in a video frame of a real one: two zinc-plated sheets, two round hollows, a pressed field with four screws."""
+    rear = geo.prism("bottom", [(-122, SPLIT + 0.8), (122, SPLIT + 0.8), (122, YB - 1.4), (-122, YB - 1.4)], "z", z, z + 1.2, m["zinc"])
+    front = geo.prism("bottom", [(-122, YF), (XM - 5, YF), (XM - 5, SPLIT - 0.8), (-122, SPLIT - 0.8)], "z", z, z + 1.2, m["zinc"])
+    out = [rear, front]
+    spots = [(66.5, y) for y in (213, 71.5)]
+    geo.cut(rear, [geo.cylinder("c", 17.4, z - 4, z + 5, "z", None, p, 20) for p in spots])
+    for cx, cy in spots:
+        out.append(dish("dimple", [geo.xy([(cx + r * math.cos(t), cy + r * math.sin(t)) for t in up.ring(20)], z + d) for r, d in ((17.5, 0), (16.4, 0.4), (12.6, 2.1), (7.6, 3.4), (2.5, 3.9))], m["zinc"]))
+    field = (135.5, 117.0, -19.8, -174.0)  # width, depth, middle
+    geo.cut(front, [geo.prism("c", geo.rrect(*field[:2], 6, 3, *field[2:]), "z", z - 4, z + 5, None)])
+    out.append(dish("pan", [geo.xy(geo.rrect(field[0] - 2 * i, field[1] - 2 * i, 6, 3, *field[2:]), z + d) for i, d in ((0, 0), (1.5, 0.3), (6.5, 1.9), (8, 2.1))], m["zinc"]))
+    for x, y, k in ((-76, -141, "steel"), (30, -218, "steel"), (-76, -219, "dark"), (30, -141, "dark")):
+        out.append(geo.cylinder("screw", 3.8, z - 0.1, z + 2.4, "z", m[k], (x, y), 9))
+    pins = [(x, 270) for x in (-92, -41, 10)] + [(x, -46) for x in (-100, -48, 3, 54, 104)] + [(x, -241) for x in (-101, -48, 5, 57)] + [(11.5, 64), (11.5, -22)]
+    out += [geo.face("fill_pin", [(x + 1.5 * math.cos(t), y + 1.5 * math.sin(t), z - 0.05) for t in up.ring(5)], (0, 0, -1), m["dark"]) for x, y in pins]
+    return out
+
+
+FEET = ((-104, 262), (112.5, 257), (112, -27), (-103, -228), (72.5, -223))
+
+
 def chassis(m):
-    """Bottom, top, right side and front of the sheet-metal frame, and the five feet (both service manuals, "Chassis Foot")."""
+    """Bottom, top and front of the sheet-metal frame, and the five feet (both service manuals, "Chassis Foot")."""
     z0, z1 = FOOT + 3.4, TOP - 5
-    out = [geo.prism("bottom", [(-122, YF), (XM - 5, YF), (XM - 5, STEP[0] - 4), (XR - 5, STEP[1] + 4), (XR - 5, YB - 1.4), (-122, YB - 1.4)], "z", z0, z0 + 1.2, m["zinc"]),
-           box("roof", -118, XM - 5, YF, YB - 1.4, z1 - 1.2, z1, m["zinc"], 0)]  # fmt: skip
-    front = box("cfront", -108, XM - 19, YF + 1.5, YF + 2.7, z0, z1, m["zinc"], 0)
+    out = [*underside(m, z0), box("roof", -118, XM - 5, YF, YB - 1.4, z1 - 1.2, z1, m["zinc"], 0)]
+    front = box("cfront", -108, XM - 19, YF + 1.5, YF + 2.7, z0 + 1.2, z1, m["zinc"], 0)
     geo.cut(front, [box("c", -98, 60, YF - 5, YF + 5, 262, 432, None, 0)])
     out.append(front)
-    pan = box("pan", -88, 52, -232, -96, z0 - 1.6, z0 + 0.4, m["zinc"], 1.4, 2)
-    out.append(pan)
-    for x, y in ((-104, 262), (106, 262), (106, -40), (-104, -240), (66, -240)):
-        ring = [geo.xy([(x + q * math.cos(t), y + q * math.sin(t)) for t in up.ring(18)], z) for q, z in ((9.6, 0), (11, 1.2), (11, z0 + 0.2))]
+    for x, y in FEET:
+        ring = [geo.xy([(x + q * math.cos(t), y + q * math.sin(t)) for t in up.ring(14)], z) for q, z in ((8.6, 0), (10, 1.2), (10, z0 + 0.2))]
         out.append(geo.loft("foot", ring, m["dark"], True, False))
-    for y in (18, 150):  # two round openings in the floor
-        ring = [(44 + 15 * math.cos(t), y + 15 * math.sin(t)) for t in up.ring(28)]
-        out.append(geo.loft("fill_round", [geo.xy(ring, z0 - 0.05)], m["dark"], True, False))
-        if out[-1].data.polygons[0].normal.z > 0:
-            out[-1].data.flip_normals()
     return out
 
 
@@ -352,7 +374,7 @@ def stuffing(m):
     d = 7.5
     a, b = STEP
     pts = [(XL + d + 2, YF + 6), (XM - d, YF + 6), (XM - d, a + 2), (XR - d, b + 8), (XR - d, YB - 5.6), (XL + d + 2, YB - 5.6)]
-    return [geo.prism("fill_core", pts, "z", FOOT + 6, TOP - 8, m["dark"])]
+    return [geo.prism("fill_core", pts, "z", FOOT + 8, TOP - 8, m["dark"])]
 
 
 BAY = ((-96, -250, 14), (54, 262, 438))
@@ -376,10 +398,10 @@ def materials(a, cover):
     g = {"grain": a}
     m = {
         "cover": pl.material("cover", cover, 0.56, normal=0.2, **g),
-        "zinc": pl.material("zinc", "#d2dce0", 0.42, 0.25, normal=0.12, **g),
+        "zinc": pl.material("zinc", "#d6dad9", 0.42, 0.25, normal=0.12, **g),
         "steel": pl.material("steel", "#c3c5c4", 0.34, 0.8),
         "dark": pl.material("dark", "#141416", 0.6),
-        "vent": pl.material("vent", "#e8f1f4", 0.42, 0.25, tex=f"{a}/vents.png", blend=True),
+        "vent": pl.material("vent", "#ecefec", 0.42, 0.25, tex=f"{a}/vents.png", blend=True),
         "decal": pl.material("decal", "#ffffff", 0.75, tex=f"{a}/decals.png", blend=True),
         "print": pl.material("print", "#ffffff", 0.5, tex=f"{a}/print.png"),
     }
@@ -392,7 +414,7 @@ def far(m):
     """Silhouette for the far version."""
     plan = [(XL, -250), (XL + 10, -262), (XM - 10, -262), (XM, -250), (XM, STEP[0]), (XR, STEP[1]), (XR, YC), (XL, YC)]
     out = [geo.prism("f", plan, "z", FOOT, BUMP, m["cover"]), box("f", XL, XM, -255, YC, BUMP - 0.1, TOP, m["cover"], 0)]
-    out.append(box("f", XL, XL + 27.2, YC - 0.1, YS, FOOT, TOP - 1, m["cover"], 0))
+    out.append(box("f", XL, XL + 27.2, YC - 0.1, YS, FOOT, FOOT + STRIP, m["cover"], 0))
     x = rx(193)
     out.append(box("f", x - 3.5, x + 3.5, YC + 30, YC + 37, rz(800), rz(380), m["steel"], 0))
     return out

@@ -2,7 +2,8 @@
 bays with the console at its end, the console typewriter on its table, the Type 30 display with light pen on the table that holds its
 electronics. Built in the frame of pdp1_layout and shifted at the end. Sizes: pdp1.sources.md. The tube is dark: no emulator runs here.
 
-How it opens (nothing is shown inside; how the panels are held is an ESTIMATE unless said):
+How the closed model's panels open (how they are held is an ESTIMATE unless said). The opened versions with their insides:
+pdp1_inside.py for the computer, pdp1_display_inside.py for the display table.
 1. panel_door_left_1 .. _8, panel_door_right_1 .. _8: double doors of the four bays, hinged at the bay posts (manual F17, figures 2-3, 2-4).
 2. panel_header, panel_punch_left, panel_punch_right, panel_low: sheets of the console end come straight out, 180 mm.
    The tape rack comes with the left punch sheet. Tape reader, operator panel and shelf stay.
@@ -110,3 +111,15 @@ def far(m):
                 mat.node_tree.links.remove(ln)
             sock.default_value = 0
     return place(distant.solids(m["blue"]), lay.SHIFT)
+
+
+def open_art(a):
+    from machines import pdp1_inside_art
+
+    return pdp1_inside_art.artwork(a)
+
+
+def open_kit(a, arts):
+    from machines import pdp1_inside
+
+    return pdp1_inside.open_kit(a, arts)
