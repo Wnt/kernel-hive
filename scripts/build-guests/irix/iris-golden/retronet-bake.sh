@@ -36,8 +36,10 @@ if grep search.retronet $B >/dev/null; then :; else
   rm -f /tmp/b.html
 fi
 
+# shellcheck disable=SC2196 # IRIX grep has no -E
 egrep -v '^#|^$|mcast' /etc/hosts
 cat /etc/config/ifconfig-1.options /etc/resolv.conf
 ls -l /etc/config/static-route.options
+# shellcheck disable=SC2196
 chkconfig | egrep 'network|routed|timed'
 grep HREF $B
