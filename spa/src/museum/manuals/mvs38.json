@@ -37,15 +37,11 @@
             [
               "End",
               "Clears to the end of the field"
-            ],
-            [
-              "Alt+C",
-              "Clear the screen"
             ]
           ]
         },
         {
-          "note": "X SYSTEM at the bottom means: wait, the machine is busy. If it stays, press Esc."
+          "note": "An X at the bottom means wait. Red arrows beside it mean you typed where there is no field: press Esc, then Tab."
         }
       ]
     },
@@ -53,7 +49,7 @@
       "heading": "Make a data set",
       "blocks": [
         {
-          "p": "A file is called a data set here. In option 6, make one and ask about it:"
+          "p": "A file is called a data set here. In option 6, make one and ask about it. Press Enter at each ***."
         },
         {
           "type": [
@@ -68,7 +64,7 @@
           "keys": [
             [
               "1",
-              "Browse: read a data set"
+              "Browse: type 'SYS1.PARMLIB' at Data Set Name"
             ],
             [
               "2",
@@ -93,7 +89,7 @@
           ]
         },
         {
-          "note": "If you fall out of the menu, the screen says READY. Type ISPF to return. Alt+1 is the PA1 key, which interrupts."
+          "note": "If you fall out of the menu, the screen says READY. Type ISPF to return."
         }
       ]
     }

@@ -48,12 +48,12 @@
       "blocks": [
         {
           "type": [
-            "busybox | more",
+            "busybox",
             "top"
           ]
         },
         {
-          "p": "The first is a list, the second a live view of the machine. Press q to leave either. Now a clock that ticks five times:"
+          "p": "The first is the list of names, the second a live view of the machine; q leaves it. Now a clock that ticks five times:"
         },
         {
           "type": [
@@ -76,7 +76,7 @@
             ],
             [
               "dmesg | more",
-              "What the kernel said at start"
+              "What the kernel said at start; q leaves"
             ],
             [
               "vi file",

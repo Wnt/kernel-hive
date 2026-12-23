@@ -158,12 +158,12 @@ die() {
 #     -enable-kvm -cpu host -m 64 -vga cirrus \
 #     -drive file=freedos.qcow2,format=qcow2,if=ide,index=0 -boot c \
 #     -audiodev pa,id=snd,out.buffer-length=100000,out.latency=50000 \
-#     -device sb16,audiodev=snd \
+#     -device sb16,audiodev=snd -device adlib,audiodev=snd \
 #     -netdev user,id=n0 -device ne2k_pci,netdev=n0 -snapshot
 #
 # neko-qemu / launch-qemu.sh environment for this station:
 #   OS_NAME=FreeDOS  QEMU_MACHINE="pc-i440fx-11.0,acpi=off,pcspk-audiodev=snd"  QEMU_MEM=64
-#   QEMU_VGA=cirrus  QEMU_SOUND="-device sb16,audiodev=snd"
+#   QEMU_VGA=cirrus  QEMU_SOUND="-device sb16,audiodev=snd -device adlib,audiodev=snd"
 #   ACCEL=kvm   (launch-qemu.sh emits -enable-kvm; /dev/kvm is mapped into the CT)
 #   GUEST_DISK=/guests/FreeDOS/freedos.qcow2  GUEST_FMT=qcow2
 #   GUEST_IF=ide  GUEST_BOOT=c
@@ -547,12 +547,12 @@ MENU_BAT
   # FastDoom sound-bank data dir (ADLIBFX/SC55/... .BIN)
   DATADIR="$(find "$FD" -type d -iname 'DATA' | head -1)"
   [[ -n "$DATADIR" ]] && cp -f "$DATADIR"/*.[Bb][Ii][Nn] "$G/DOOM/DATA/" 2>/dev/null || true
-  # FastDoom defaults both devices to None when FDOOM.CFG is absent. QEMU's SB16
-  # PCM DSP works, but its FM path is not detected by FastDoom, so enable digital
-  # Sound Blaster effects and leave music off instead of aborting during FM init.
+  # FastDoom defaults both devices to None when FDOOM.CFG is absent. Effects go to
+  # QEMU's SB16; music goes to `-device adlib` (2 = AdLib), because the SB16 model
+  # itself has no FM chip. Without that device FastDoom stops during FM init.
   crlf_to "$G/DOOM/FDOOM.CFG" <<'FASTDOOM_CFG'
 snd_channels 8
-snd_musicdevice 0
+snd_musicdevice 2
 snd_sfxdevice 3
 FASTDOOM_CFG
   # Doom shareware IWAD
@@ -583,10 +583,11 @@ FASTDOOM_CFG
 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
 DUKE3D_CFG
   # The historical blob incorrectly used device 13 (NumSoundCards/no sound) for
-  # effects and an invalid 1-bit mixer. Keep music at 13 because this QEMU SB16
-  # has no FM chip for Duke to detect; device 0 is the working SB16 PCM effects.
+  # effects and an invalid 1-bit mixer. Device 0 is Sound Blaster for both effects (the
+  # SB16) and music (the FM chip of the station's separate adlib device).
   sed -i \
     -e 's/^FXDevice = 13/FXDevice = 0/' \
+    -e 's/^MusicDevice = 13/MusicDevice = 0/' \
     -e 's/^NumVoices = 4/NumVoices = 8/' \
     -e 's/^NumBits = 1/NumBits = 16/' \
     -e 's/^MixRate = 11000/MixRate = 22050/' \
@@ -750,7 +751,7 @@ QUAKE_CFG
     nice -n15 "$BOOT_QEMU" \
       -machine pc,acpi=off "${AR_ACCEL[@]}" -m 64 -vga cirrus \
       -drive file="$RAW_IMG",format=raw,if=ide,index=0 -boot c \
-      -audiodev none,id=snd -device sb16,audiodev=snd \
+      -audiodev none,id=snd -device sb16,audiodev=snd -device adlib,audiodev=snd \
       -netdev user,id=n0 -device ne2k_pci,netdev=n0 \
       -monitor "unix:${AR_MON},server,nowait" -pidfile "$AR_PID" \
       -display none -daemonize
@@ -872,7 +873,7 @@ log "framebuffer-verify: booting headless (VNC :${VNC_DISP}, monitor ${MON_SOCK}
 "$QEMU_BIN" \
   -machine pc-i440fx-11.0,acpi=off,pcspk-audiodev=snd -cpu pentium -m 64 -vga cirrus \
   -drive file="$QCOW2_PATH",format=qcow2,if=ide,index=0 -boot c \
-  -audiodev none,id=snd -device sb16,audiodev=snd \
+  -audiodev none,id=snd -device sb16,audiodev=snd -device adlib,audiodev=snd \
   -netdev user,id=n0 -device ne2k_pci,netdev=n0 \
   -snapshot \
   -vnc ":${VNC_DISP}" \
