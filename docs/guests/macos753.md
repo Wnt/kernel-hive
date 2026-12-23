@@ -24,6 +24,7 @@ by other means. This one runs `qemu-system-m68k -M q800`.
 | Audio | Apple Sound Chip (`asc`) over `-audiodev dbus` |
 | Disk | 1900 MB qcow2, single HFS partition, ~29.5 MB used |
 | Network | **`dp83932` (SONIC), on the retronet bridge `vmbr-rn` at `10.99.0.23`** (2026-08-23) |
+| Printer | **hpm477 by LPR**, the default printer ([Printing to hpm477](#printing-to-hpm477)) |
 
 ### Why not pve-qemu
 
@@ -82,7 +83,8 @@ qcow2 files are therefore one unit: back up or clone `macos753-golden.qcow2`
 alone and you have a `golden` tag with no machine state behind it.
 
 The scene is a quiet Finder desktop: `Macintosh HD` top-right, empty Trash
-bottom-right, no window open, nothing selected.
+bottom-right, the printer's icon below the hard disk, no window open, nothing
+selected.
 
 **Baked into the checkpoint, and none of it cosmetic:**
 
@@ -161,6 +163,46 @@ Files go in **offline** with `hfsutils` against a raw copy of the disk:
 the whole point** — a classic Mac application *is* its resource fork, so a plain
 `.zip` of one is useless. The proof it worked is the file appearing in the Finder
 with its real icon.
+
+## Printing to hpm477
+
+File > Print in Note Pad, SimpleText or Netscape goes to the museum's printer
+([`hpm477.md`](hpm477.md), 10.99.0.50) with nothing to choose first: the desktop
+printer **HP Color LaserJet MFP M477fdw** is the default, and its icon is on the
+desktop. The page is in the output bin about 25 s later.
+
+| | |
+|---|---|
+| Driver | Apple **LaserWriter 8.5.1** (October 1997), Easy Install over the 8.3.4 that System 7.5.3 brings. It adds ColorSync, Desktop Printer Extension/Spooler and PrintingLib; Desktop Printer Utility is in `Apple Extras:Apple LaserWriter Software`. |
+| Transport | **LPR** to `10.99.0.50:515`, queue `raw`, over **MacTCP 2.0.6**. Open Transport is not needed: PrintingLib has a MacTCP sender and uses it when the system has no Open Transport. |
+| PPD | our own [`hpm477.ppd`](../../scripts/build-guests/tiles/macos753-print/hpm477.ppd) (level 3, colour, A4 default, duplex), in `Extensions:Printer Descriptions` as `HP Color LaserJet M477` |
+| Sender | the job comes from 10.99.0.23, user `Visitor`, host `Quadra800` (Sharing Setup: owner `Visitor`, Macintosh `Quadra 800`; with those empty the driver sends the literal words `username` and `hostname`) |
+| Printing | in the background (Desktop PrintMonitor); the visitor goes on working |
+
+**The one-byte fix, and why it is there.** As shipped, the job never ended: the
+page came out, but the queue stayed busy and held the printer's LPD connection.
+PrintingLib's MacTCP sender sets `urgentFlag` beside `pushFlag` in every TCPSend
+(68K half, `move.b #1,$24(a3)`), so every send carries one TCP urgent byte. The
+printer takes that byte out of the stream, as TCP receivers do, and waits for a
+data file that stays a byte short. The guest's PrintingLib has that flag set to 0
+([`mac_files.py fix`](../../scripts/build-guests/tiles/macos753-print/mac_files.py));
+the exchange then runs to its last acknowledgement in about 7 s. **Installing the
+LaserWriter software again brings the fault back.**
+
+**Traps.**
+
+- `unar -forks visible` writes AppleDouble `.rsrc` files, not bare resource forks;
+  an application packed from one refuses to open with "error of type -50".
+- A raw HFS image on `scsi-cd` is not mounted (the guest offers to initialize it).
+  Files go in with `hcopy` on the hard disk image instead.
+- Cancelled jobs go to the Trash; empty it before a capture.
+- **For a clone, slirp `guestfwd …-cmd:nc` is wrong for LPR**: `nc` outlives the
+  guest's connection and keeps the printer's LPD busy for everybody. Use a tap in a
+  network namespace with SNAT to a claimed retronet address, so the guest can keep
+  10.99.0.23.
+
+A rebuild does this in the builder's `--print` phase; MacTCP must be configured
+for it to print.
 
 ## Pointer — absolute, by writing Mac OS's own globals
 
