@@ -28,10 +28,11 @@ def face(name, px):
     path = os.path.join(os.environ.get("HQ_FONTS", ""), name + ".ttf")
     if os.path.exists(path):
         return art.ImageFont.truetype(path, max(4, round(px)))
-    return art.font({"MPLUSRounded1c-Medium": "WenQuanYi Zen Hei", "ZenKakuGothicNew-Medium": "WenQuanYi Zen Hei"}.get(name, name), px)
+    return art.font({"MPLUSRounded1c-Medium": CJK, "ZenKakuGothicNew-Medium": CJK}.get(name, name), px)
 
 
 KANA, GOTHIC, SANS, BOLD = "MPLUSRounded1c-Medium", "ZenKakuGothicNew-Medium", "Nimbus Sans", "Nimbus Sans:bold"
+CJK = "WenQuanYi Zen Hei,Hiragino Sans GB"  # without $HQ_FONTS: Linux, macOS
 
 
 def inked(mask, ink):
