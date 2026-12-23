@@ -72,7 +72,7 @@ def paint_inside(obs, m, centre):
         for f in me.polygons:
             p, n = w @ big.get(f.index, (0, f.center))[1], (w.to_3x3() @ f.normal).normalized()
             hit = tree.ray_cast(p + n * 0.05, n, 8)[0]
-            if n.dot(p - c) < -1 and (hit is None or abs(n.z) > 0.7 or f.area > 400):
+            if n.dot(p - c) < -1 and (hit is None or abs(n.z) > 0.7 or abs(p.x) > 180 or f.area > 400):
                 inner.append(f)
         if inner:
             me.materials.append(m["paint"])
