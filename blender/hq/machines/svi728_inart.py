@@ -2,20 +2,18 @@
 sides, and an atlas with chip faces and labels. All drawn from svi728_layout.py; no photo and no page of the manual is used.
 The bundles of tracks follow the runs of the real board in number and direction, not track by track."""
 
-import math
 import random
 
 import art
 import bits
 from machines import svi728_layout as lay
+from machines.svi728_under import BROWN, HOLE, PAD, cutout, joints, main_under, pads, rf_pads, rf_under
 from machines.zx81_art import face
 from machines.zx81_inart import Sheet, bundle, smooth
 
 SILK, PPM = (226, 232, 224), 11.0
 MASK, TRACK, POUR = (14, 78, 54), (104, 160, 92), (112, 168, 90)
-UNDER_MASK, UNDER_TRACK, UNDER_POUR = (10, 80, 56), (56, 134, 88), (82, 146, 84)
-TIN, PAD, PAD_HI, HOLE = (186, 160, 104), (186, 188, 178), (224, 226, 218), (30, 40, 34)
-BROWN, COPPER, BROWN_SILK = (150, 92, 52), (176, 114, 68), (226, 214, 196)
+TIN, BROWN_SILK = (186, 160, 104), (226, 214, 196)
 KB_BROWN = (138, 78, 26)
 # fmt: off
 COLOURS = {
@@ -88,66 +86,6 @@ BARE = [  # tinned or lacquer-free corners
 # fmt: on
 
 
-def chip_pads(x, y, pins, wide, lying, pitch=25.4):
-    half, n = (76.2 if wide else 38.1), pins // 2
-    out = []
-    for s in (-1, 1):
-        for i in range(n):
-            t = (i - (n - 1) / 2) * pitch
-            out.append((x + t, y + s * half) if lying else (x + s * half, y + t))
-    return out
-
-
-def small_pads(axial, discs, cans, transistors):
-    out = [p for q in axial for p in (q[:2], q[2:4])]
-    out += [(x + s * 25 * (1 - a), y + s * 25 * a) for x, y, a, *_ in discs for s in (-1, 1)]
-    out += [(x + s * 0.2 * d * 10, y) for x, y, d, *_ in cans for s in (-1, 1)]
-    for x, y, rz in transistors:
-        c, n = math.cos(math.radians(rz)), math.sin(math.radians(rz))
-        out += [(x + q * c, y - q * n) for q in (-18, 0, 18)]
-    return out
-
-
-def flat_pads():
-    x0, x1, y, n = lay.FLAT
-    return [(x0 + 30 + i * (x1 - x0 - 60) / (n - 1), y) for i in range(n)]
-
-
-def pads():
-    """Every hole of the main board with a lead in it, or waiting for one."""
-    out = [p for c in lay.CHIPS for p in chip_pads(*c[2:7])] + [p for c in lay.EMPTY for p in chip_pads(*c[1:6])]
-    out += small_pads(lay.AXIAL, lay.DISCS, lay.CANS, lay.TRANSISTORS) + flat_pads()
-    for x0, x1, a, b in ((1449, 2060, 221, 273), (1396, 2006, 98, 126)):
-        out += [(x0 + i * (x1 - x0) / 24, y) for i in range(25) for y in (a, b)]
-    out += [(637 + i * 21.8, y) for i in range(7) for y in (107, 150)]
-    for y0 in lay.JOY:
-        out += [(131, y0 - 41 + 27.7 * i) for i in range(4)] + [(160, y0 - 55 + 27.7 * i) for i in range(5)]
-    out += [(174, 122), (249, 122), (323, 122), (199, 146), (298, 146), (174, 170), (249, 170), (323, 170)]
-    out += [(200, 450), (300, 450), (326, 450), (200, 526), (300, 526), (326, 526)]
-    x, y = lay.TRIMMER
-    out += [(x - 24, y), (x + 24, y), (lay.CRYSTAL[0], lay.CRYSTAL[1] - 25), (lay.CRYSTAL[0], lay.CRYSTAL[1] + 25)]
-    return out + [(lay.P13[0], y) for y in lay.P13[1]] + [(lay.P14[0], y) for y in lay.P14[1]]
-
-
-def rf_pads():
-    out = [p for _, x, y, n, w, turn, _ in lay.R_CHIPS for p in chip_pads(x, y, n, w, abs(turn))]
-    out += small_pads(lay.R_AXIAL, lay.R_DISCS, lay.R_CANS, lay.R_TRANSISTORS) + [p for q in lay.R_LINKS for p in q]
-    out += [(x + s * 45, y) for x, y in lay.R_DIODES for s in (-1, 1)]
-    out += [(x + (i - 1) * 25, 1290) for x in lay.REGULATORS for i in range(3)]
-    out += [(lay.P1[0], y) for y in lay.P1[1]] + [(lay.P2[0], y) for y in lay.P2[1]]
-    out += [(1040, y) for y in (350, 435, 500, 580, 650, 730, 810)] + [
-        (140, 60),
-        (145, 98),
-        (200, 200),
-        (980, 112),
-        (980, 158),
-        (980, 250),
-    ]
-    out += [(x + d, y + e) for x, y, _ in lay.R_POTS for d, e in ((-25, 26), (25, 26), (0, -26))]
-    x, y = lay.R_TRIMMER
-    return [*out, (x - 24, y), (x + 24, y), (lay.R_CRYSTAL[0], 862), (lay.R_CRYSTAL[0], 912)]
-
-
 def grid(s, col, w):
     """Straight buses of the three groups of memory chips: the same shape repeated from chip to chip."""
     for i in range(14):
@@ -168,21 +106,6 @@ def grid(s, col, w):
         s.line(smooth([(1629, y), (1660, y), (1680, y - 12), (1705, y)]), w, col)
         s.line(smooth([(1705, y), (1730, y + 4), (1755, y)]), w, col)
         s.line(smooth([(1755, y), (1780, y + 12), (1810, y - 4), (1831, y)]), w, col)
-
-
-def cutout(s, pts, w, h):
-    """What lies outside the outline."""
-    k = s.k
-    m = art.Image.new("L", s.im.size, 255)
-    art.ImageDraw.Draw(m).polygon([(x * k, y * k) for x, y in pts], fill=0)
-    s.im.paste((16, 22, 18), (0, 0), m)
-
-
-def joints(s, at, r=9.6):
-    for x, y in at:
-        s.dot(x, y, r, PAD)
-        s.dot(x - 1.5, y - 1.5, r * 0.62, PAD_HI)
-        s.dot(x + 1, y + 1, r * 0.3, (120, 124, 116))
 
 
 def mottle(s, polys, base, seed):
@@ -293,46 +216,6 @@ def main_top(path):
     s.save(path)
 
 
-def main_under(path):
-    """Solder side in the frame of the upper side: its tracks run from the rear to the front."""
-    s = Sheet(lay.W, lay.H, 1350 / lay.W, UNDER_MASK)
-    for p in [*POURS[:1], *POURS[3:4], *POURS[6:12]]:
-        s.poly(p, UNDER_POUR)
-    s.box(0, 1786, 1900, 1814, UNDER_POUR)
-    s.box(0, 0, lay.W, 34, UNDER_POUR)
-    d, at = random.Random(31), pads()
-    for x in range(120, 2200, 25):  # from pad to pad between the rows
-        y, end = 230 + d.uniform(0, 60), 1330 if x > 1890 else 1780
-        while y < end:
-            ln = d.choice((120, 180, 260, 420, 560))
-            j = d.choice((-25, -12, 0, 12, 25))
-            q = [(x, y), (x, y + ln * 0.35), (x + j, y + ln * 0.35 + abs(j)), (x + j, min(y + ln, end))]
-            if d.random() < 0.86:
-                s.line(smooth(q), 12, (6, 62, 44))
-                s.line(smooth(q), 6, UNDER_TRACK)
-                for e in (q[0], q[-1]):
-                    s.dot(*e, 9.5, PAD)
-            y += ln + d.uniform(14, 40)
-    for i in range(25):  # between the cartridge connector and the expansion header
-        s.line(
-            smooth([(1396 + i * 25.4, 126), (1398 + i * 25.4, 160), (1446 + i * 25.4, 196), (1449 + i * 25.4, 221)]),
-            6,
-            UNDER_TRACK,
-        )
-    for w, p in ((26, [(1180, 700), (1180, 1500), (1240, 1520), (1240, 1790)]), (24, [(1470, 520), (1450, 900), (1470, 1250), (1440, 1420), (1440, 1790)]), (24, [(1890, 700), (1890, 1100), (1960, 1110)]),
-                 (26, [(130, 460), (180, 540), (190, 900)]), (24, [(480, 330), (480, 520)]), (24, [(770, 860), (790, 1250), (800, 1370)]), (24, [(590, 1370), (590, 1790)]), (24, [(410, 1370), (410, 1790)])):  # fmt: skip
-        s.line(smooth(p), w + 8, (6, 62, 44))
-        s.line(smooth(p), w, UNDER_POUR)
-    joints(s, at, 13)
-    for x, y in [*lay.SCREWS, *lay.STANDOFFS]:
-        s.dot(x, y, 36, (168, 170, 160))
-        s.dot(x, y, 18, HOLE)
-    for q in lay.SLOTS:
-        s.box(*q, HOLE)
-    cutout(s, lay.OUTLINE, lay.W, lay.H)
-    s.save(path)
-
-
 def rf_top():
     s = Sheet(lay.RW, lay.RH, 1024 / lay.RW, BROWN)
     ink = BROWN_SILK
@@ -364,56 +247,6 @@ def rf_top():
     joints(s, rf_pads(), 10)
     for x, y in lay.R_SCREWS:
         s.dot(x, y, 30, (170, 120, 80))
-        s.dot(x, y, 17, HOLE)
-    cutout(s, lay.R_OUTLINE, lay.RW, lay.RH)
-    return s.im.resize((1024, 1052), art.Image.LANCZOS)
-
-
-def rf_under():
-    """Broad copper with narrow gaps; the runs are laid between the leads by rule, only the large fields follow the real board."""
-    s = Sheet(lay.RW, lay.RH, 1024 / lay.RW, (128, 74, 42))
-    for p in ([(0, 0), (1215, 0), (1215, 118), (1296, 118), (1296, 330), (1110, 330), (1110, 44), (130, 40), (130, 330), (0, 330)], [(274, 130), (955, 130), (955, 370), (395, 370), (395, 230), (274, 230)], [(1010, 330), (1230, 330), (1230, 540), (1010, 540)],
-              [(1200, 330), (1296, 330), (1296, 1010), (1200, 1010)], [(1020, 580), (1220, 580), (1220, 840), (1020, 840)], [(1010, 850), (1200, 850), (1200, 970), (1060, 970)], [(0, 1300), (1296, 1300), (1296, 1332), (0, 1332)], [(1200, 1250), (1296, 1230), (1296, 1332), (1200, 1332)],
-              [(46, 866), (134, 866), (134, 940), (46, 940)]):  # fmt: skip
-        s.poly(p, COPPER)
-    s.box(474, 204, 868, 304, (128, 74, 42))
-    for t, x, y, h in (
-        ("SVI-728", 648, 230, 14),
-        ("POWER & VIDEO", 592, 260, 14),
-        ("VERSION 1.3", 612, 290, 14),
-        ("SVI", 790, 248, 34),
-    ):
-        s.word(x, y, t, h, COPPER, mirror=True, spread=3)
-    d, at = random.Random(12), sorted(rf_pads())
-    for i, (x, y) in enumerate(at):
-        near = sorted(at, key=lambda q: math.dist(q, (x, y)))[1:9]
-        for q in d.sample(near, 2 if i % 2 else 1):
-            if 14 < math.dist(q, (x, y)) < 190:
-                m = (
-                    (q[0], y + math.copysign(abs(q[0] - x), q[1] - y))
-                    if abs(q[1] - y) > abs(q[0] - x)
-                    else (x + math.copysign(abs(q[1] - y), q[0] - x), q[1])
-                )
-                s.line([(x, y), m, q], 10, COPPER)
-    for i in range(5):
-        s.line(
-            smooth(
-                [
-                    (105, 372 + i * 25),
-                    (60 + i * 14, 440 + i * 8),
-                    (90 + i * 14, 560),
-                    (130 + i * 13, 640),
-                    (130 + i * 13, 860),
-                    (180 + i * 8, 930 - i * 10),
-                    (330, 930 - i * 12),
-                ]
-            ),
-            7,
-            COPPER,
-        )
-    joints(s, at, 14)
-    for x, y in lay.R_SCREWS:
-        s.dot(x, y, 32, COPPER)
         s.dot(x, y, 17, HOLE)
     cutout(s, lay.R_OUTLINE, lay.RW, lay.RH)
     return s.im.resize((1024, 1052), art.Image.LANCZOS)
@@ -452,6 +285,8 @@ def key_board(contacts):
                 P(172, y),
             ]
             d.line(pts, fill=(120, 60, 26), width=8, joint="curve")
+    a, b = P(*lay.KB_HOLE)
+    d.ellipse((a - 1.3 * k, b - 1.3 * k, a + 1.3 * k, b + 1.3 * k), fill=(20, 14, 10))
     for _ in range(46):
         a, b = P(q.uniform(-172, 172), q.uniform(y0 + 6, y1 - 6))
         d.ellipse((a - 4, b - 4, a + 4, b + 4), fill=(120, 60, 28) if q.random() < 0.7 else (40, 26, 18))

@@ -228,7 +228,7 @@ def far_monitor(m):
         geo.loft(
             "f",
             [
-                geo.xz(rect(-W / 2, W / 2, -Q, Q), 0),
+                geo.xz(rect(-W / 2, W / 2, -Q, Q), 3.2),  # just behind the picture, which would not show else
                 geo.xz(rect(-W / 2, W / 2, -Q, Q), 14),
                 geo.xz(rect(-W / 2 + 14, W / 2 - 14, -Q + 14, Q - 14), 38),
             ],

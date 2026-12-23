@@ -72,7 +72,7 @@ Fonts: Noto Sans JP and Michroma (both OFL, google/fonts), Nimbus Sans.
 
 ## Inside
 
-The open version (`fsa1gt_open.py`, `_board.py`, `_units.py`, `_inart.py`, tables in `_layout.py` and `_vias.py`). Paths below
+The open version (`fsa1gt_open.py`, `_board.py`, `_units.py`, `_inart.py`, solder side in `_under.py`, tables in `_layout.py` and `_vias.py`). Paths below
 `ref/fsa1gt/`; the photos are for local comparison only, and the board, the chip faces and all labels are drawn from the tables.
 
 | | picture | what it shows |
@@ -83,21 +83,29 @@ The open version (`fsa1gt_open.py`, `_board.py`, `_units.py`, `_inart.py`, table
 | I4 | `lisakuvat/sisus-levyasema-1.jpg`, `video/drives/levyasema-*` | underside of the drive with its belt, the drive taken out |
 | I5 | `video/pcb/led-kortti-ugyOkFZVNwM-09m00s.jpg` | lamp board DFUP0466ZAUc behind the front strip |
 | I6 | `video/case/pohja-b-iJmcI97rDeQ-00m35s.jpg` | battery room open from below |
+| I7 | Panasonic, service manual ("Technical Guide") of the FS-A1GT, in Japanese, https://archive.org/details/panasonicturborgtsm, leaves 11-12, 33, 37, 38, 56-57 | order of the work, both sides of the main board, lamp and switch boards, keyboard film, exploded view with parts list. Reference for shapes and places only: no page, drawing or sentence of it is used |
+| I8 | `video/drives/*teraskehikko*-iJmcI97rDeQ-*.jpg` (01m44s, 01m55s, 02m00s, 04m15s) | steel frame of the drive, off and on, from below |
+| I9 | `video/keyboard/nappaimiston-*-OljRuAFwizM-*.jpg` (small frames), `video/keyboard/nappaimiston-pohjapelti-viisto*-ugyOkFZVNwM-*.jpg` | rear plate of the keyboard, its film, the frame without the film |
+| I10 | `video/case/tyhja-alakuori-*-OljRuAFwizM-54m01s.jpg` (small frame) | empty lower case with its steel floor |
+| I11 | `video/pcb/emolevy-alapuoli-osa-ugyOkFZVNwM-03m50s.jpg`, `video/pcb/emolevy-juotospuoli-360p-OljRuAFwizM-42m45s.jpg` | solder side of the board: part of it close up, the whole at an angle |
 
 | item | modelled | source | |
 |---|---|---|---|
-| Main board | 315.8 x 194.7 mm and a tongue under the rear sockets, notch at the right, window in the middle, nine screws | I1 | SCALED on the pin pitches; fitted to the sockets of the closed model with 2 to 5 mm of error. Thickness ESTIMATE |
+| Main board | 315.8 x 194.7 mm and a tongue under the rear sockets, notch at the right, two notches in the rear edge, window in the middle, nine screws | I1, I7 | SCALED on the pin pitches; outline, window and screws agree with I7; fitted to the sockets of the closed model with 2 to 5 mm of error. Thickness ESTIMATE |
 | Chips | 4 large flat packs, V9958, 2 ROMs, 4 + 4 memory chips, YM2413, 32 KB memory, 19 small ones; prints as in the photo | I1 | places SCALED; pin counts from the types. Where a print is not sharp the chip is blank; the second lines on IC14, IC15 and some date codes are uncertain |
 | Capacitors, coils, regulators, sockets on the board | places and colours | I1, I2, I3 | places SCALED, heights ESTIMATE |
 | Holes, print, copper | holes and printed words from the photo; tracks run between the right chips | I1 | holes SCALED, courses of the tracks ESTIMATE |
-| Solder side of the board | the pads of the upper side mirrored through | none | ESTIMATE, kept plain |
+| Solder side of the board | some 240 small parts (resistors, capacitors, 19 transistors, 2 diodes), rows of the slots, printed bars along the long chips and one across the whole board, open areas | I7, I11 | places SCALED from I7, colours from I11. Places in brackets in I7 are taken as not fitted: ESTIMATE. Fine tracks simplified; part numbers left out; place of the long bar within about 2 mm |
 | Disk drive | 139 x 98 x 25 mm, belt from a small pulley to a black wheel, two green boards, label EME-213 | I3, I4 | SCALED to the disk slot; type read from the label, its smaller lines uncertain; print of the processor uncertain |
-| Drive frame | steel sheet with three feet | I2, I3 | outline and the opening under the drive ESTIMATE |
+| Drive frame | two rails with a closed plate a little lower between them, spring tongue, black strip at the slot end, two screws to the drive, four to the machine, spring that earths the keyboard | I7, I8 | outline and tongue SCALED; heights, sheet thickness and the course of the folded edges ESTIMATE |
+| Shield under the board | steel floor with three raised tabs at the front, small tabs under the board's screws, two uprights at the right, open over the vents | I7, I10 | outline from I7 and I10; rear edge, thickness and heights ESTIMATE |
+| Plate behind the rear sockets | steel plate with holes, brackets of the controller sockets | I7 | shape SCALED roughly, thickness ESTIMATE |
 | Transformer | laminated core on two feet with star washers, orange winding form, yellow and white leads to the board, blue and white to the switch | I2, I3 | SCALED, height ESTIMATE. Mains voltage 100 V as for every Japanese set |
 | Backup batteries | two AAA cells in line, room opened from below, red and blue lead to the board | I2, I3, I6 | place SCALED; size AAA from the length of the room; sleeves without a maker's name |
-| Keyboard | the closed model's keys on a thin sloping plate, three steel tabs, two film tails | I3, I1 | plate, switches and lower side ESTIMATE: no picture shows them. The tails follow from CN11 and CN12 |
-| Upper half inside | shaft for the cartridge, lamp and switch boards, two grey ribbons, screw posts | I3, I5 | SCALED roughly; the left one of the boards ESTIMATE |
-| Lower case inside | tray, posts, ribs, slits in the floor, battery room, switch block | I2, I3 | posts follow the screws; ribs, corner posts and the switch block ESTIMATE |
-| Order of the work | batteries, five screws, upper half, keyboard, drive, transformer, board | I3 | lifting the chips is for show: all are soldered |
+| Keyboard | the closed model's keys on a black frame, steel rear plate with 17 screws (I7 gives 18, one place not found), three tabs, three rubber pegs, a yellow foam pad, two film tails | I7, I9 | screws SCALED from I7; pegs and pad SCALED from a small frame; the tails leave over the right edge and fold back under the plate as in I9. Tails: number of tracks, exact course ESTIMATE; length of the pegs, depth of the frame ESTIMATE. The film between frame and plate is not modelled |
+| Upper half inside | shaft for the cartridge, lamp board on three clips, switch board on two screws, one grey ribbon from each (9 and 6 wires), screw posts | I3, I5, I7 | outlines of both boards SCALED from I7; the lamp board ends 17 mm short at the right, at the corner moulding of the closed model; depth behind the strip ESTIMATE |
+| Lower case inside | tray, posts, ribs, slits in the floor, battery room, switch block | I2, I3, I10 | posts follow the screws; ribs, some posts and the switch block ESTIMATE. The tall post through the board's window stands 8 mm too far forward, so that the board can slide past it |
+| Case screws | three at the front, two in the rear corners; the inner rear pair holds only the main board | I7 | the closed model shows the inner pair but not the corner pair |
+| Order of the work | batteries, screws, upper half, keyboard, drive, transformer, board | I3, I7 | main order as in I7. Differences: I7 undoes the two slot screws only just before the board, and does not take out the batteries or the transformer. Lifting the chips is for show: all are soldered |
 
 There is no separate power supply board: the rectifier and the regulators sit at the left end of the main board.

@@ -137,7 +137,7 @@ def lower(m, uv, base, flat):
     geo.cut(
         tray, [geo.box("t", (a1 - a0 + 0.4, b1 - b0, 1.6), ((a0 + a1) / 2 - 0.2, (b0 + b1) / 2, 1.5), None, 0)], mat
     )
-    geo.cut(tray, [geo.cylinder("t", 3.0, 0, 9, "z", None, q, 14) for q in case.SCREWS], mat)
+    geo.cut(tray, [geo.cylinder("t", 3.0, 0, 9, "z", None, q, 14) for q in (*case.SCREWS, *lay.CORNER_SCREWS)], mat)
     geo.cut(
         tray, [geo.box("t", (6, 37.1, 6), (197.6, 154.05, 9.8), None, 0)], mat
     )  # room for the rear controller socket
@@ -163,20 +163,24 @@ def lower(m, uv, base, flat):
     # posts
     post = lambda x, y, z, r=3.6, n=12: p.append(geo.cylinder("post", r, FLOOR - 0.2, z, "z", mat, (x, y), n))  # noqa: E731
     for u, v in lay.SCREWS:
-        post(lay.X(u), lay.Y(v), lay.Z0 - 0.1)
+        under = (u, v) in lay.STARS[:-1]  # these go through a tab of the shield
+        post(lay.X(u), lay.Y(v), lay.Z0 - (1.3 if under else 0.1), 2.6 if under else 3.6)
+    for x, y in lay.CASE_FRONT:
+        post(x, y, 10.4, 4.6)
+    post(*lay.KEY_POST, 2.6)
+    post(-138.6, 82.2, 27.2, 2.6)  # left screw of the keyboard
+    for x, y in lay.CORNER_SCREWS:
+        post(x, y, 26.0, 4.0)
     for x, y, z in lay.FRAME_FEET[1:]:
         post(x, y, z, 3.0)
     for x, y in lay.EARS:
         post(x, y, 19.2, 4.4)
-    for x, y in ((-192.6, 196.4), (-163.0, 196.4), (-192.8, 106.0)):  # corner posts beside the transformer
+    for x, y in ((-163.0, 196.4), (-192.8, 106.0)):  # corner posts beside the transformer
         post(x, y, 26.0, 2.6)
-    for x, y in ((186.5, 189.0), (-178.0, 20.0), (-178.0, -36.0), (120.0, -48.0)):
-        post(x, y, lay.Z0 if x < 0 else 9.4, 2.8)
+    post(-178.0, 20.0, lay.Z0, 2.8)
     rib = lambda x, y, w, d, z: p.append(geo.box("rib", (w, d, z - FLOOR + 0.2), (x, y, FLOOR - 0.2), mat, 0))  # noqa: E731
     rib(-196.2, 158, 1.8, 82, 24.0)
     rib(-131.6, 60, 1.4, 92, 8.0)
-    rib(-60, -30, 250, 1.4, 7.6)
-    rib(-168, 0, 1.4, 60, 7.4)
     # vents: rows of slits in the floor, dark, as the prints below show them
     for x, y, nx, ny, px, py, w, d in (
         (148.5, 163.5, 9, 3, 6.2, 16.0, 2.6, 13.0),
@@ -239,20 +243,98 @@ def battery_cover(m, decal):
     return [*p, *decal]
 
 
-def case_screws(m, uv, decals, rear):
-    """Three short ones under the front edge, or the two long ones at the rear; each takes its printed recess along."""
-    k, spots = bits.Kit(uv), case.SCREWS[3:] if rear else case.SCREWS[:3]
+def case_screws(m, uv, decals, which):
+    """Case screws under the front edge and in the rear corners, or the pair that holds the board; each takes its printed recess along."""
+    k = bits.Kit(uv)
+    spots, top = {
+        "front": (case.SCREWS[:3], 14.6),
+        "corner": (lay.CORNER_SCREWS, 34.0),
+        "board": (case.SCREWS[3:], 20.0),
+    }[which]
+    own = [o for o in decals if (span(o, 1)[0] > 60) == (which == "board")]
+    if which == "corner":  # the closed model has no print for these two: use copies of its others
+        for i, (x, y) in enumerate(lay.CORNER_SCREWS):
+            o = own[i] = own[i].copy()
+            o.data = o.data.copy()
+            bpy.context.collection.objects.link(o)
+            d = (x - sum(span(o, 0)) / 2, y - sum(span(o, 1)) / 2)
+            for v in o.data.vertices:
+                v.co.x, v.co.y = v.co.x + d[0], v.co.y + d[1]
+        own = own[:2]
     for x, y in spots:
-        top = 24.0 if rear else 14.6
         k.at(x, y, 0).tube([(2.7, 2.0), (2.7, 3.4), (1.6, 4.4)], "steel", "z", 14)
         k.tube([(1.5 if j % 2 else 1.2, 4.2 + j * (top - 4.6) / 14) for j in range(15)] + [(0.3, top)], "steel", "z", 8)
-    return [k.make("bits_casescrews", m["bits"]), *(o for o in decals if (span(o, 1)[0] > 60) == rear)]
+    return [k.make("bits_casescrews", m["bits"]), *own]
 
 
 # --- upper half -----------------------------------------------------------------------------------------
 
 
-LAMP_AT = ((46.0, 105.4, 64.0), (76.0, 105.4, 64.0))  # where the two ribbons leave the lamp board
+TIP = -(90 - case.STRIP_A)
+
+
+def behind(x, deep, h):
+    """Place behind the front strip: along it, depth, height on it."""
+    a = math.radians(-TIP)
+    return (
+        x,
+        case.STRIP0[0] + deep * math.cos(a) + h * math.sin(a),
+        case.STRIP0[1] - deep * math.sin(a) + h * math.cos(a),
+    )
+
+
+LAMP_AT = (
+    behind(17.8, 13.4, 8.4),
+    behind(4.6, 17.0, 6.0),
+)  # where the ribbons leave the lamp board and the switch board
+
+
+def front_boards(m, uv, rects, flat):
+    """Lamp board on three clips and switch board on two screws, behind the dark strip; seen from behind when the lid is off."""
+    out = []
+    k = bits.Kit(uv, rects)
+    here = lambda x, deep, h: k.at(*behind(x, deep, h), 0, 0, TIP)  # noqa: E731
+    for pts, deep in ((lay.LED_BOARD, 12.0), (lay.SWITCH_BOARD, 14.8)):
+        ob = geo.prism("bits_frontboard", pts, "y", deep, deep + 1.4, m["bits"])
+        out.append(flat(geo.move(ob, (0, *case.STRIP0), (TIP, 0, 0)), "ledpcb"))
+
+    def face(x, deep, h):
+        """Frame on the rear side of a board: x to the left as seen from behind, y up, z out of the board."""
+        here(x, deep, h)
+        k.m = k.m @ bits.Matrix.Rotation(-math.pi / 2, 4, "X") @ bits.Matrix.Rotation(math.pi, 4, "Z")
+
+    for name, x, deep, h in (("ledname", 125, 13.42, 25.4), ("swname", -98, 16.22, 24.0)):
+        face(x, deep, h)
+        k.label(name, 22.0, 2.7)
+
+    def joints(spots, deep):
+        for x, h in spots:
+            here(x, deep, h).box(1.3, 0.5, 1.3, "tin", z=-0.6)
+
+    joints([(x + s * 1.3, 19.5) for x in lay.LEDS for s in (-1, 1)], 13.6)
+    joints([(68.4, 18.6), (72.0, 18.6), *((8.6 + 2.3 * i, 22.0) for i in range(9))], 13.6)
+    joints([(-27.6 + 2.3 * i, 26.0) for i in range(6)], 16.4)
+    joints(
+        [(x, 12.4) for x in (-92, -89, -86, -64, -61, -58, -29, -25, -21, -17, -13)]
+        + [(-122, 19.8), (-118, 19.8), (-4, 16), (2, 16), (-4, 22), (2, 22)],
+        16.4,
+    )
+    for x in lay.LEDS:  # lamps, microphone, slider, switch and push button on the front side
+        here(x, 9.4, 18.0).box(4.4, 5.0, 4.4, "white", z=-1.0)
+    here(70.4, 8.6, 18.6).tube([(4.6, 3.3), (4.6, -3.3)], "steel", "y", 18)
+    here(-75.4, 11.0, 9.0).box(38, 7.4, 6.4, "steel")
+    here(-21.0, 11.0, 8.4).box(17, 7.4, 8.0, "steel")
+    here(-3.0, 11.0, 14.6).box(9, 7.4, 9.0, "black")
+    here(-119.0, 10.0, 18.0).box(5.0, 9.4, 5.0, "white")
+    # the switch board's ribbon, laid along it to the middle of the machine
+    here(-8.8, 16.6, 6.0).box(38.0, 0.5, 11.0, "flat")
+    for x in (46.5, 102.0, 163.0):  # clips of the strip, hooked over the board
+        here(x, 13.0, 15.6).box(2.6, 3.4, 1.8, "black")
+        here(x, 14.3, 17.0).box(2.6, 1.2, 1.6, "black")
+    for x in (-87.9, -19.2):
+        face(x, 16.2, 18.7)
+        k.screw(2.5, 0, 1.5)
+    return [*out, k.make("bits_lid", m["bits"])]
 
 
 def upper(m, uv, rects, top, flap, flat):
@@ -267,7 +349,7 @@ def upper(m, uv, rects, top, flap, flat):
     p = []
     for x, y in case.SCREWS[:3]:
         z = case.deck_z(y) - 3.6
-        p.append(geo.cylinder("post", 3.0, 12.4, z, "z", mat, (x, y), 12))
+        p.append(geo.cylinder("post", 3.0, 11.6, z, "z", mat, (x, y), 12))
     # shaft under the flap: guides a cartridge to the upper slot
     shaft = geo.box("bits_shaft", (119, 27.4, 18.4), (-46, 164.4, 43.2), m["bits"], 0)
     geo.cut(shaft, [geo.box("t", (116.4, 24.8, 30), (-46, 164.4, 44.6), None, 0)], m["bits"])
@@ -279,25 +361,9 @@ def upper(m, uv, rects, top, flap, flat):
     for q in shaft.data.polygons:
         q.material_index = 0
     p.append(shaft)
-    k = bits.Kit(uv, rects)
-    for x, y in case.SCREWS[3:]:
-        k.at(x, y, 0).tube([(3.0, 14.4), (3.0, 43.4)], "grey", "z", 12)
-    # lamp and switch boards behind the dark strip
-    slope = -(90 - case.STRIP_A)
-    for x, w, name in ((92, 142, "ledname"), (-71, 112, None)):
-        k.at(x, 104.0, 64.6, 0, 0, slope).box(w, 1.4, 13.6, "ledpcb", z=-6.8)
-        k.m = k.m @ bits.Matrix.Rotation(math.pi, 4, "Z")
-        n = 34 if name else 20
-        for i in range(n):
-            a = (i + 0.5) / n - 0.5
-            k.box(1.0, 0.5, 1.0, "tin", a * w * 0.94, -0.8, (-3.6, 1.2, 4.0)[i % 3])
-        if name:
-            for i in range(9):
-                k.box(3.0, 0.5, 1.6, ("smddark", "smd")[i % 2], (i - 4) * 14, -0.9, -1.6)
-    for s in (-1, 1):  # clips that hold the boards
-        for x in (26, 92, 158, -20, -122):
-            k.at(x, 104.6 + s * 0.6, 57.2).box(3.0, 1.0, 1.6, "black")
-    p.append(k.make("bits_lid", m["bits"]))
+    for x, y in lay.CORNER_SCREWS:
+        p.append(geo.cylinder("post", 3.0, 26.4, 62.0, "z", mat, (x, y), 12))
+    p += front_boards(m, uv, rects, flat)
     return [*top, *flap, *p]
 
 
@@ -403,8 +469,8 @@ def open_kit(a, arts):
     own = split_base(base)
     ic = pcb.chips(m, uv, rects)
     obs = {
-        "base": lower(m, uv, base, flat), "battery_cover": battery_cover(m, own["cover"]), "batteries": units.batteries(m, uv, rects), "screws_case": case_screws(m, uv, own["screws"], False), "screws_rear": case_screws(m, uv, own["screws"], True),
-        "panel_top": upper(m, uv, rects, top, flap, flat), "keyboard": [*keys, *units.keyboard_base(m, uv, flat)], "drive": [*units.drive(m, uv, rects), *own["shutter"]], "drive_frame": units.drive_frame(m, uv, flat),
+        "base": lower(m, uv, base, flat), "battery_cover": battery_cover(m, own["cover"]), "batteries": units.batteries(m, uv, rects), "screws_case": case_screws(m, uv, own["screws"], "front"), "screws_corner": case_screws(m, uv, own["screws"], "corner"), "screws_rear": case_screws(m, uv, own["screws"], "board"),
+        "panel_top": upper(m, uv, rects, top, flap, flat), "keyboard": [*keys, *units.keyboard_base(m, uv, flat)], "drive": [*units.drive(m, uv, rects), *own["shutter"]], "drive_frame": units.drive_frame(m, uv, flat), "shield": units.shield(m, uv, flat),
         "transformer": units.transformer(m, uv, rects), "screws_board": pcb.screws(m, uv), "clips_printer": own["bails"], "cable_mains": cord, **plugs(m, uv),
         "mainboard": [pcb.board(m, uv), ic.pop("").make("bits_logic", m["bits"]), *pcb.loose(m, uv, rects, flat), *own["board"]],
         **{n: [k.make("bits_" + n, m["bits"])] for n, k in ic.items()},
@@ -442,17 +508,19 @@ def parts(obs, home):
         P("battery_cover", "Battery cover", obs["battery_cover"], [go(1, (0, 0, -60), (0.25, 0.5)), go(1, (-112, -40, 0), (0.45, 0.8)), go(1, (0, 0, -57), (0.75, 1)), down], note="It opens from below, so the batteries can be changed without opening the case."),
         P("batteries", "Backup batteries", obs["batteries"], [go(1, (0, 0, -40), (0.45, 0.68)), go(1, (-80, -40, 0), (0.64, 0.92)), go(1, (0, 0, -81), (0.84, 1)), down], note="Two AAA cells in line. They keep the 32 KB of backed-up memory alive when the machine is off."),
         P("screws_case", "Front case screws", obs["screws_case"], [go(2, (0, 0, -46), (0, 0.5)), go(2, (0, -50, 0), (0.45, 0.85)), go(2, (0, 0, -70), (0.8, 1)), down], note="Three short screws under the front edge."),
-        P("screws_rear", "Rear case screws", obs["screws_rear"], [go(2, (0, 0, -46), (0, 0.5)), go(2, (24, -280, 0), (0.45, 0.85)), go(2, (0, 0, -70), (0.8, 1)), down], note="Two longer ones that also pass through the main board beside the upper cartridge slot."),
-        P("panel_top", "Upper case", obs["panel_top"], [go(3, (0, 0, 118), (0.22, 0.55)), go(3, (0, 46, 0), (0.5, 0.75)), op.hinge(3, back, side, -104, (0.55, 1))], ao=(2048, 2048), note="Lifts off with the lamp and switch boards behind the dark strip. The box under the flap guides a cartridge into the upper slot."),
-        P("plug_lamps", "Lamp board plugs", obs["plug_lamps"], [go(3, (0, 0, 40), (0.2, 0.34)), go(3, (0, 0, 70), (0.34, 0.62)), go(3, (10, 84, -48), (0.6, 1))]),
-        P("keyboard", "Keyboard", obs["keyboard"], [go(4, (0, 0, 70), (0, 0.45)), go(4, (0, -215, 0), (0.35, 0.85)), go(4, (0, 0, -62), (0.75, 1))], ao=(2048, 1024), planar=("keyw", "keyg"), note="88 keys on a plate of their own. Two film tails plug into the main board under the number pad."),
+        P("screws_corner", "Rear case screws", obs["screws_corner"], [go(2, (0, 0, -46), (0, 0.5)), go(2, (0, -302, 0), (0.45, 0.85)), go(2, (0, 0, -70), (0.8, 1)), down], note="Two longer ones in the rear corners. These five hold the two halves of the case together."),
+        P("screws_rear", "Slot screws", obs["screws_rear"], [go(2, (0, 0, -46), (0, 0.5)), go(2, (24, -280, 0), (0.45, 0.85)), go(2, (0, 0, -70), (0.8, 1)), down], note="These two do not hold the case: they fix the main board beside the cartridge slots, and could stay until the board comes out."),
+        P("panel_top", "Upper case", obs["panel_top"], [go(3, (0, 0, 118), (0.22, 0.55)), go(3, (0, 46, 0), (0.5, 0.75)), op.hinge(3, back, side, -104, (0.55, 1))], ao=(2048, 2048), note="Lifts off with two small boards behind the dark strip: the lamp board on three clips, the switch board on two screws. The box under the flap guides a cartridge into the upper slot."),
+        P("plug_lamps", "Lamp board plugs", obs["plug_lamps"], [go(3, (0, 0, 40), (0.2, 0.34)), go(3, (0, 0, 70), (0.34, 0.62)), go(3, (6, 46, 66), (0.55, 1))]),
+        P("keyboard", "Keyboard", obs["keyboard"], [go(4, (0, 0, 70), (0, 0.45)), go(4, (0, -215, 0), (0.35, 0.85)), go(4, (0, 0, -62), (0.75, 1))], ao=(2048, 1024), planar=("keyw", "keyg"), note="88 keys on a black frame, closed from below by a steel plate. Three screws hold it, and two film tails plug into the main board under the number pad."),
         P("drive", "Disk drive", obs["drive"], [*off, go(9, (0, 0, 96), (0, 0.45)), op.hinge(9, mid, (0, math.cos(math.radians(30)), math.sin(math.radians(30))), 180, (0.4, 1))], ao=(1024, 512), note="3.5 inch, 720 KB, made by Matsushita. A rubber belt turns the disk, so an old drive often needs a new belt."),
         P("plug_drive", "Drive lead", obs["plug_drive"], [go(5, (0, 0, 26), (0, 0.14)), go(5, (0, 0, 94), (0.15, 0.5)), go(5, (176, 0, 0), (0.45, 0.85)), go(5, (22, -10, -92), (0.75, 1)), go(9, (0, -80, 30), (0, 0.3)), go(9, (232, 0, 20), (0.25, 0.75)), go(9, (0, 80, 0), (0.75, 1))]),
-        P("drive_frame", "Drive frame", obs["drive_frame"], list(off), note="Steel sheet that carries the drive over the main board."),
+        P("drive_frame", "Drive frame", obs["drive_frame"], list(off), note="Steel tray on four screws that carries the drive over the main board. The small spring at its front corner earths the keyboard."),
         P("transformer", "Mains transformer", obs["transformer"], [go(6, (0, 0, 70), (0.2, 0.6)), go(6, (-104, 0, 0), (0.5, 0.88)), go(6, (0, -20, -66), (0.78, 1))], note="Turns 100 V mains into low voltage. The rest of the power supply sits on the main board."),
         P("plug_power", "Power plug", obs["plug_power"], [go(6, (0, 0, 44), (0, 0.2)), go(6, (0, 0, 40), (0.2, 0.6)), go(6, (-104, 0, 0), (0.5, 0.88)), go(6, (24, -56, -66), (0.78, 1))]),
         P("plug_battery", "Battery plug", obs["plug_battery"], [go(6, (0, 0, 14), (0, 0.2)), go(6, (-12, 0, 0), (0.2, 0.4))]),
-        P(M, "Main board", obs[M], out, ao=(2048, 2048), note="Marked DFUP0466ZAUa. Voltage regulators, sockets and the upper cartridge slot all sit on it."),
+        P("shield", "Shield plate", obs["shield"], parent="base", note="Steel sheet under the main board. Its three raised tabs sit on the posts of the front case screws."),
+        P(M, "Main board", obs[M], out, ao=(2048, 2048), note="Marked DFUP0466ZAUa. Voltage regulators, sockets and the upper cartridge slot all sit on it; some 240 small parts are on its lower side."),
         P("screws_board", "Board screws", obs["screws_board"], [go(7, (0, 0, 16), (0, 0.1))], M),
         P("clips_printer", "Printer socket clips", obs["clips_printer"], [go(7, (0, 26, 0), (0, 0.1))], M, note="Wire clips that hold the printer plug."),
         P("ic_cpu", "R800 processor", obs["ic_cpu"], up(34, 0, 0.8), M, note="ASCII's 16-bit processor, which understands Z80 code. It gave the MSX turbo R its name and its speed."),
