@@ -143,6 +143,51 @@ describe('sendKeyEvent — suppressedMods (AltGr composing modifiers) unchanged'
   });
 });
 
+describe('sendKeyEvent — nothing a visitor pressed stays down', () => {
+  type Edge = [code: string, key: string, down: boolean, mods?: string];
+  const run = (edges: Edge[]) => {
+    const { handle, scancodes } = makeHandle();
+    for (const [code, key, down, mods = ''] of edges) {
+      handle.sendKeyEvent({ key, code, getModifierState: (m) => mods.split(' ').includes(m) }, down);
+    }
+    const stuck = new Set<number>();
+    for (const s of scancodes) { if (s.down) stuck.add(s.code); else stuck.delete(s.code); }
+    return { scancodes, stuck: [...stuck] };
+  };
+
+  it('a symbol key that repeats after Shift came up (Finnish Shift+7)', () => {
+    expect(run([
+      ['ShiftLeft', 'Shift', true], ['Digit7', '/', true], ['ShiftLeft', 'Shift', false],
+      ['Digit7', '7', true], ['Digit7', '7', false],
+    ]).stuck).toEqual([]);
+  });
+
+  it('a held key that Shift turns into a symbol as it repeats', () => {
+    expect(run([
+      ['Digit7', '7', true], ['ShiftLeft', 'Shift', true], ['Digit7', '/', true],
+      ['Digit7', '/', false], ['ShiftLeft', 'Shift', false],
+    ]).stuck).toEqual([]);
+    expect(run([
+      ['Backslash', "'", true], ['ShiftLeft', 'Shift', true], ['Backslash', '*', true],
+      ['Backslash', '*', false], ['ShiftLeft', 'Shift', false],
+    ]).stuck).toEqual([]);
+  });
+
+  it('Ctrl+A on a French keyboard, Ctrl let go of first', () => {
+    expect(run([
+      ['ControlLeft', 'Control', true, 'Control'], ['KeyQ', 'a', true, 'Control'],
+      ['ControlLeft', 'Control', false], ['KeyQ', 'a', false],
+    ]).stuck).toEqual([]);
+  });
+
+  it("Windows' Ctrl under AltGr, pressed before the AltGraph flag is up", () => {
+    expect(run([
+      ['ControlLeft', 'Control', true, 'Control'], ['AltRight', 'AltGraph', true, 'AltGraph'],
+      ['ControlLeft', 'Control', false, 'AltGraph'], ['AltRight', 'AltGraph', false],
+    ]).stuck).toEqual([]);
+  });
+});
+
 describe('station.key.orphanedRelease probe', () => {
   it('counts a keyup whose physical code was never recorded as pressed', () => {
     const { handle, scancodes } = makeHandle();

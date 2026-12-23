@@ -1,0 +1,39 @@
+//  heldKeys — which scancode each physical key (KeyboardEvent.code) put down.
+//  A keyup's e.key may have changed since the press: Shift or Ctrl let go of
+//  first, another layout, a repeat that now makes another character. So a key is
+//  released by what it PRESSED, never by what its release would resolve to
+//  (session 6a888f3d; docs/lab/INPUT-DEBUGGING.md).
+
+export interface HeldKeys {
+  /** A real make. One physical key holds one scancode: a repeat that makes
+   *  another one lets go of the first. */
+  press(code: string, scancode: number): void;
+  /** Releases what the key pressed; false when it holds nothing. */
+  release(code: string): boolean;
+  /** The scancode has been released by other means. */
+  forget(scancode: number): void;
+  clear(): void;
+}
+
+export function createHeldKeys(send: (scancode: number, down: boolean) => void): HeldKeys {
+  const held = new Map<string, number>();
+  const release = (code: string) => {
+    const scancode = held.get(code);
+    if (scancode == null) return false;
+    held.delete(code);
+    send(scancode, false);
+    return true;
+  };
+  return {
+    press(code, scancode) {
+      if (held.get(code) !== scancode) release(code);
+      held.set(code, scancode);
+      send(scancode, true);
+    },
+    release,
+    forget(scancode) {
+      for (const [code, sc] of held) if (sc === scancode) held.delete(code);
+    },
+    clear: () => held.clear(),
+  };
+}

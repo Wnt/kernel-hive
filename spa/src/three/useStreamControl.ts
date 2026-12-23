@@ -39,6 +39,7 @@ import {
 // streamClient/keysym.ts (ts-src 600-line hard cap).
 import { XK, keysymFromKeyboardEvent } from './streamClient/keysym';
 import { createKeyHold } from './keyHold';
+import { createHeldKeys } from './heldKeys';
 import { withSyntheticInput } from './usageStats';
 import { createSyntheticTyping } from './syntheticTyping';
 import type { KeyChord } from '../types';
@@ -188,11 +189,8 @@ export function createStreamController(
   // AltGr-composing modifier keys (Right-Alt / Windows' synthetic Left-Ctrl) we
   // swallowed on keydown — their keyup must be swallowed too.
   const suppressedMods = new Set<string>();
-  // Physical e.code -> the scancode sendCharEvent PUT ON THE WIRE for its
-  // keydown (real, non-tap makes). The release must send exactly that, never
-  // one re-resolved from e.key: Shift releasing in the same tick turned '?' into
-  // '=' and left the real key stuck (session 6a888f3d; docs/lab/INPUT-DEBUGGING.md).
-  const charScancodes = new Map<string, number>();
+  // What each physical key put on the wire as a real make (heldKeys.ts).
+  const held = createHeldKeys((sc, down) => rawScancode(sc, down));
   let lastClipboard = '';
   let disposed = false;
   let bootDismissed = false;
@@ -247,7 +245,7 @@ export function createStreamController(
       downScancodes.add(code);
     } else if (!downScancodes.delete(code)) {
       // A release for a scancode we never recorded as pressed. This is the
-      // exact signature of a stuck-key bug (see charScancodes above) — count it
+      // exact signature of a stuck-key bug (see heldKeys.ts) — count it
       // so "keys sometimes stick" is a number, not something someone has to
       // eyeball out of clientlog.jsonl.
       reach('station.key.orphanedRelease', 'auto');
@@ -281,11 +279,8 @@ export function createStreamController(
     const code = e.code ?? e.key;
 
     // keyup of a key that was forwarded as a real make/break (matching-shift
-    // path): sendKeyEvent's charScancodes check (above it in the file) already
-    // handles the normal case by releasing the PRESS-TIME scancode from the
-    // physical code before we ever get here. This branch is only the fallback
-    // for a keyup that reaches sendCharEvent with no recorded press (e.g. the
-    // keydown never came through this path) — resolve from e.key as before.
+    // path): sendKeyEvent has already released what the key pressed (heldKeys).
+    // Only a keyup with no recorded press gets here — resolve it from e.key.
     if (!down) {
       const s = asciiToScancode(physicalChar(e.key, false, physMap));
       if (!s) return false;
@@ -305,7 +300,7 @@ export function createStreamController(
     // Shift+key, never Ctrl+Alt+key.
     if (altGr) {
       for (const sc of [CTRL_L, CTRL_R, ALT_R, ALT_L]) {
-        if (downScancodes.has(sc)) { downScancodes.delete(sc); client.sendKeyScancode(sc, false); }
+        if (downScancodes.has(sc)) { downScancodes.delete(sc); held.forget(sc); client.sendKeyScancode(sc, false); }
       }
     }
 
@@ -313,10 +308,8 @@ export function createStreamController(
     if (needShift === guestShiftDown() && !altGr) {
       // Shift already correct, nothing to strip → forward a real make/break so
       // key-HOLD still works (letters/digits/gaming/space and matching symbols).
-      // Record the scancode against the PHYSICAL code so its keyup releases
-      // exactly this scancode, never one re-derived from e.key later.
-      charScancodes.set(code, s.code);
-      rawScancode(s.code, true);
+      tappedCodes.delete(code); // held now: its keyup must be heard
+      held.press(code, s.code);
       return true;
     }
 
@@ -340,23 +333,15 @@ export function createStreamController(
     const ks = keysymFromKeyboardEvent(e);
     if (disposed) return ks;
 
-    const code = e.code ?? e.key;
+    const code = e.code || e.key;
     if (keyHold.dropEvent(code, down)) return ks;
-    // Swallow the keyup half of a tap emitted on keydown by sendCharEvent.
-    if (!down && tappedCodes.has(code)) { tappedCodes.delete(code); return ks; }
-
-    // Release of a key sendCharEvent forwarded as a real make/break: send the
-    // SAME scancode the press did, from the physical code — checked here, ahead
-    // of the single-char/modifier gating below, because a keyup's e.key can
-    // already have changed to something that gate would route differently (or
-    // reject outright) by the time it arrives. See charScancodes above.
+    // A release goes by the physical key, ahead of all the gating below: whatever
+    // was really pressed comes up, AltGr's modifiers included, and only then is
+    // the keyup half of a tap (sendCharEvent) swallowed.
     if (!down) {
-      const heldSc = charScancodes.get(code);
-      if (heldSc != null) {
-        charScancodes.delete(code);
-        rawScancode(heldSc, false);
-        return ks;
-      }
+      const tapped = tappedCodes.delete(code);
+      if (held.release(code)) { suppressedMods.delete(code); return ks; }
+      if (tapped) return ks;
     }
 
     const mod = (name: string) =>
@@ -401,7 +386,8 @@ export function createStreamController(
     // POSITIONAL path: physical KeyboardEvent.code → set1 (Enter/Tab/Esc/arrows/
     // F-keys/modifiers/numpad, letter-shortcuts, and any char we can't ASCII-map).
     const sc = codeToScancode(e.code);
-    if (sc != null) rawScancode(sc, down);
+    if (sc != null && down) { tappedCodes.delete(code); held.press(code, sc); }
+    else if (sc != null) rawScancode(sc, false);
     else if (ks != null) sendKey(ks, down); // fallback for odd keys w/o a code
     return ks;
   };
@@ -413,10 +399,7 @@ export function createStreamController(
     keyHold.reset();
     for (const sc of downScancodes) client.sendKeyScancode(sc, false);
     downScancodes.clear();
-    // charScancodes values are a subset of downScancodes — clear it alongside,
-    // same lifetime, or a stale physical-code entry would outlive the guest
-    // key it once named and mis-map the NEXT press of that physical key.
-    charScancodes.clear();
+    held.clear(); // same lifetime as downScancodes
   };
 
   const holdKeyboard = () => keyHold.hold(() => {
@@ -458,7 +441,7 @@ export function createStreamController(
   const setConnected = (open: boolean) => {
     if (state.channelOpen === open) return;
     state.channelOpen = open;
-    if (!open) { downScancodes.clear(); charScancodes.clear(); }
+    if (!open) { downScancodes.clear(); held.clear(); }
     emit();
   };
 
