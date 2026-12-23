@@ -23,7 +23,7 @@ export default function VisitPanel({ tour, part, walking, held, aimed, button, w
   button: string | null;
   /** What that is, for those who hear the page. */
   words: string;
-  /** Nobody is signed in. */
+  /** What the way to the sign-in page is called; null for those who have no need of it. */
   door: string | null;
   where: () => Visitor | null;
   onFind: () => void;
