@@ -96,7 +96,7 @@ export interface HallMachine extends TourMachine {
 }
 /** A button on a card: what to aim at, and the button itself to draw a line round. */
 interface CardButton { unit: Unit; target: Mesh; frame: Mesh }
-export interface Card { mesh: Mesh; target: Mesh; face: ShaderMaterial; buttons: CardButton[] }
+export interface Card { mesh: Mesh; target: Mesh; face: ShaderMaterial; blank: Texture; buttons: CardButton[] }
 export interface Place {
   group: Group;
   machines: HallMachine[];
@@ -242,9 +242,14 @@ const AULA_REACH = 20;
 const TARGET = new BoxGeometry(1.1, 0.7, 0.8);
 const CARD_TARGET = new BoxGeometry(0.26, 0.32, 0.18);
 const CARD_SCALE = 1.4;
-const BLANK = new DataTexture(new Uint8Array([255, 253, 248, 255]), 1, 1);
-BLANK.colorSpace = SRGBColorSpace;
-BLANK.needsUpdate = true;
+/** An unprinted card. Each place has its own: one kept for good would keep hold of
+ *  every graphics context that ever drew it, and of all the memory in it. */
+function blankPaper() {
+  const blank = new DataTexture(new Uint8Array([255, 253, 248, 255]), 1, 1);
+  blank.colorSpace = SRGBColorSpace;
+  blank.needsUpdate = true;
+  return blank;
+}
 
 /** The last two triangles of a baked card are its printed face, corners in reading order. */
 function buildCard(geometry: BufferGeometry, paper: ShaderMaterial, face: ShaderMaterial, units: Unit[]): Card {
@@ -267,7 +272,7 @@ function buildCard(geometry: BufferGeometry, paper: ShaderMaterial, face: Shader
   const middle = (k: number) => (position.getComponent(position.count - 4, k) + position.getComponent(position.count - 1, k)) / 2;
   target.position.set(middle(0), middle(1), middle(2));
   const corners = [4, 3, 2].map((back) => new Vector3().fromBufferAttribute(position, position.count - back));
-  return { mesh, target, face, buttons: buildButtons(units, corners) };
+  return { mesh, target, face, blank: face.uniforms.map.value as Texture, buttons: buildButtons(units, corners) };
 }
 
 /** How far beside a button one may aim, in metres. */
@@ -300,8 +305,8 @@ function buildButtons(units: Unit[], [origin, right, down]: Vector3[]): CardButt
 }
 
 /** Prints a picture on a card, or leaves it blank. */
-export function printCard({ face }: Card, picture: Texture | null) {
-  face.uniforms.map.value = picture ?? BLANK;
+export function printCard({ face, blank }: Pick<Card, 'face' | 'blank'>, picture: Texture | null) {
+  face.uniforms.map.value = picture ?? blank;
 }
 
 /** The picture of a part's baked light. */
@@ -373,6 +378,7 @@ export async function buildPlace(part: TourPart, shelf: TextureShelf): Promise<P
     group.add(built);
   }));
 
+  const blank = blankPaper();
   const exhibitMaterial = shader({ LIGHT_IN_VERTEX: '', HAS_MAP: '', EXHIBIT: '' }, {
     ...shared, map: { value: atlas }, screens: { value: spec.screens },
   });
@@ -389,7 +395,7 @@ export async function buildPlace(part: TourPart, shelf: TextureShelf): Promise<P
     let card: Card | null = null;
     if (baked.card) {
       card = buildCard(exhibitGeometry(raw, baked.card, spec.scale), exhibitMaterial, shader(
-        { LIGHT_IN_VERTEX: '', HAS_MAP: '', EXHIBIT: '' }, { ...shared, map: { value: BLANK } },
+        { LIGHT_IN_VERTEX: '', HAS_MAP: '', EXHIBIT: '' }, { ...shared, map: { value: blank } },
       ), about.open ?? []);
       holder.add(card.mesh, card.target, ...card.buttons.flatMap(({ target, frame }) => [target, frame]));
     }
