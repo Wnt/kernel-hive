@@ -251,6 +251,16 @@ fn a_batch_is_a_post_traces_body() {
     assert_eq!(v["spans"].as_array().unwrap().len(), 2);
 }
 
+/// The same for the log lane, whose resource also names the station.
+#[test]
+fn a_log_batch_is_a_post_logs_body() {
+    let body = super::spool::log_batch("win95", &[r#"{"b":"a"}"#.to_string()]);
+    let v: serde_json::Value = serde_json::from_str(&body).unwrap();
+    assert_eq!(v["resource"]["service.instance.id"], "win95");
+    assert_eq!(v["resource"]["session.id"], "unknown");
+    assert_eq!(v["logs"].as_array().unwrap().len(), 1);
+}
+
 /// The spool is the whole collection path, so its two failure behaviours are
 /// worth a test each: a reader must never see a half-written file, and a
 /// station whose collector never runs must lose its OLDEST spans rather than
