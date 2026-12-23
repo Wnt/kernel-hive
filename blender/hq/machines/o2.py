@@ -23,6 +23,9 @@ import ports
 import sgi_input
 
 from machines import o2_art, o2_case, o2_keys, o2_rear, paint, place
+from machines.o2_inside import open_art, open_kit
+
+__all__ = ["art", "build", "open_art", "open_kit"]
 
 AT = (190, 30, 0)  # the computer on the desk
 KEYS, MOUSE = ((-196, -262, 0), 0), ((92, -258, 0), -6)
@@ -121,7 +124,7 @@ def build(a, arts):
     av_all = av + o2_rear.side_sockets(m, arts)
     skin.append(o2_case.scoop(m))
     skin += o2_rear.side_signs(m, arts, o2_case.Skin(skin)) + o2_case.marks(m, arts, skin)
-    plinth = o2_case.base(m)
+    plinth = o2_case.base(m, arts)
     system = plinth + [o2_case.badge(m, arts, plinth)] + o2_case.buttons(m, arts) + o2_case.slot_backs(m) + o2_rear.lock_bar(m, arts) + o2_rear.supply_metal(m)
     system.append(geo.box("fill_rear", (184, 1, 134), (-4.6, 104.5, 11), m["void"], 0))  # behind the joints between the rear plates
     system.append(geo.box("fill_rear", (166, 1, 97), (3.0, 104.5, 145), m["void"], 0))

@@ -35,6 +35,8 @@ const CRIMSON = '#94131a';
 const REACH = { machine: 3.4, card: 3.4, board: 6 };
 /** The words cover the foot of the picture, so its middle sits a little higher. */
 const LIFT = 0.045;
+/** Metres from a door at which one waits for its room. */
+const DOORSTEP = 4;
 const FOV = { machine: 44, room: 64 };
 
 export async function loadTour(listed: ReadonlySet<string>): Promise<Tour> {
@@ -497,13 +499,28 @@ export class Hall {
     this.redraw();
   }
 
+  /** Whether a step to x, z comes too near a room that is still loading: from a few
+   *  metres away the doorway is in the picture, closer only its bare glow. */
+  private shut(x: number, z: number) {
+    const { at: [fromX, fromZ], yaw, trip } = this.visitor;
+    const heading = trip && this.ground.part(...trip.points[trip.points.length - 1]);
+    return this.veils.some((veil, i) => {
+      if (!veil || this.places[i]) return false;
+      const [dx, dz] = [veil.position.x - x, veil.position.z - z];
+      const far = Math.hypot(dx, dz);
+      if (far > DOORSTEP || far >= Math.hypot(veil.position.x - fromX, veil.position.z - fromZ)) return false;
+      // Others only pass by.
+      return trip ? heading === i : -Math.sin(yaw) * dx - Math.cos(yaw) * dz > far / 2;
+    });
+  }
+
   private frame(now: number) {
     const dt = Math.min(0.1, (now - this.before) / 1000);
     this.before = now;
     const { visitor, ground, places } = this;
     const loaded = (x: number, z: number) => {
       const part = ground.part(x, z);
-      return part < 0 || places[part] !== null;
+      return (part < 0 || places[part] !== null) && !this.shut(x, z);
     };
     const walking = visitor.update(dt, loaded);
     const benching = this.bench.update(dt);

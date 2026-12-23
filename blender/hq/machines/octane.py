@@ -35,7 +35,7 @@ def materials(a):
         "teal": pl.material("teal", "#245a67", 0.46, normal=0.28, **g),
         "tealin": pl.material("teal_in", "#1f525c", 0.5),
         "blank": pl.material("blank", "#1f505c", 0.45),
-        "button": pl.material("button", "#12665f", 0.4),
+        "button": pl.material("button", "#245a67", 0.4),
         "base": pl.material("base", "#424b52", 0.5, **g),
         "cast": pl.material("cast", "#b4b8b7", 0.55, 0.25, speck=f"{a}/octane_cast.png"),
         "sheet": pl.material("sheet", "#cdd0d0", 0.36, 0.5, speck=f"{a}/octane_zinc.png"),
@@ -139,7 +139,7 @@ def build(a, arts):
     back = {"of": "octane", "pivot": (x, y, 200)}
     panels = {
         "panel_door": {"of": "octane", "parts": sets["door"], "pivot": (x + 137, y - 250, 200), "axis": (0, 0, 1), "deg": 92, "move": (-22, off[1] - 6, off[2]), "order": 2},
-        "panel_arm": {"of": "octane", "parts": sets["arm"], "pivot": (x + front.ARM_PIVOT[0], y + front.ARM_PIVOT[1], 300), "axis": (0, 0, 1), "deg": 155, "move": (8, off[1], off[2] - 6.6), "order": 2},
+        "panel_arm": {"of": "octane", "parts": sets["arm"], "pivot": (x + front.ARM_PIVOT[0], y + front.ARM_PIVOT[1], 300), "axis": (0, 0, 1), "deg": 155, "move": (8, off[1], off[2]), "order": 2},
         "panel_supply": {**back, "parts": sets["supply"], "move": (0, 190, 0), "order": 1},
         "panel_pci": {**back, "parts": sets["pci"], "move": (0, 120, 0), "order": 1},
         "panel_system": {**back, "parts": sets["system"], "move": (0, 260, 0), "order": 1},

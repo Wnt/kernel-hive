@@ -1,5 +1,5 @@
 """Loudspeakers, digital amplifier and power adapter of the Power Mac G4 Cube, each round its own origin (desk z = 0,
-front -Y, millimetres). Shapes SCALED from photos against the Cube; the adapter's size is an ESTIMATE."""
+front -Y, millimetres). Shapes SCALED from photos against the Cube; the adapter's scale comes from its mains inlet."""
 
 import math
 
@@ -11,9 +11,9 @@ from machines import g4cube_glass as gl
 
 BALL, CZ, TILT = 46.0, 42.4, -18.0
 SPEAKER_CORD = (0.0, 43.0, 20.0)
-AMP = (36.0, 62.0, 16.0)
+AMP = (36.0, 70.0, 16.0)
 AMP_REAR = (0.0, AMP[1] / 2 + 5.0, 8.0)
-BRICK = (112.0, 165.0, 38.0)
+BRICK = (112.0, 153.5, 38.0)
 
 
 def _rings(prof, n):
@@ -115,17 +115,17 @@ def far_ball(m, arts, side):
 def amplifier(m, arts):
     """Black module in a clear case: apple on top, headphone socket in front, three leads at the rear."""
     w, d, h = AMP
-    core = geo.prism("amp_core", geo.rrect(w - 5, h - 5, 5.4, 5, 0, h / 2), "y", -d / 2 + 2.0, d / 2 - 5, m["amp"], 0.4, 1)
-    face = ports.turned("amp_rim", [(geo.rrect(w - 4, h - 4, 5.9, 5), -d / 2 + 1.4), (geo.rrect(w - 4, h - 4, 5.9, 5), -d / 2 + 0.8), (geo.rrect(w - 6, h - 6, 4.9, 5), -d / 2 + 0.8), (geo.rrect(w - 6, h - 6, 4.9, 5), -d / 2 + 1.8)], m["ring"], 0, h / 2)
-    jack = geo.decal("d_ampface", 12.0, 4.0 * 2.0, (0, -d / 2 + 1.7, h / 2), (1, 0, 0), (0, 0, 1), m["sheet"], _mid(arts["ampface"][0], 0.4, 0.8))
+    core = geo.prism("amp_core", geo.rrect(w - 5, h - 5, 5.4, 5, 0, h / 2), "y", -d / 2 + 5.0, d / 2 - 5.5, m["amp"], 0.4, 1)
+    s, y = geo.rrect(w - 9, 6.0, 2.99, 5, 0, h / 2), d / 2 - 5.5
+    inlay = geo.prism("amp_inlay", s, "y", y, y + 0.7, m["ring"])  # white plate the three leads stand in
+    jack = geo.decal("d_ampface", 12.0, 4.0 * 2.0, (0, -d / 2 + 4.95, h / 2), (1, 0, 0), (0, 0, 1), m["sheet"], _mid(arts["ampface"][0], 0.4, 0.8))
     q = [(1.6, -d / 2 - 0.8), (0.2, -d / 2 + 0.2), (0.0, -d / 2 + 1.6), (0.0, d / 2 - 2), (1.6, d / 2)]
     skin = geo.loft("amp_case", [geo.xz(geo.rrect(w - 2 * i, h - 2 * i, 7.6 - i, 5, 0, h / 2), y) for i, y in q], m["sclear"], False, True)
     gl.toned(skin, arts["glass"], 160)
     d_ = m["decal"]
-    top = [geo.decal("d_ampapple", 6.4, 6.4, (0, 4, h - 2.42), (1, 0, 0), (0, 1, 0), d_, arts["pro_white"][0]),
-           geo.decal("d_ampusb", 6.0, 6.0, (0, -5, h - 2.42), (1, 0, 0), (0, 1, 0), d_, arts["usbmark"][0])]  # fmt: skip
-    boots = [geo.cylinder("amp_boot", 2.4, d / 2 - 6, d / 2 + 5, "y", m["cord"], (x, h / 2), 8, 0.3) for x in (-9, 0, 9)]
-    return [core, face, jack, *boots, *top, skin]
+    top = [geo.decal("d_ampapple", 7.6, 7.6, (0, 0, h - 2.42), (1, 0, 0), (0, 1, 0), d_, arts["apple_line"][0])]
+    boots = [geo.cylinder("amp_boot", 2.0 if x else 2.6, y, d / 2 + 5, "y", m["cord"], (x, h / 2), 8, 0.3) for x in (-9, 0, 9)]
+    return [core, inlay, jack, *boots, *top, skin]
 
 
 def _mid(r, fu, fv):
@@ -143,7 +143,7 @@ def brick(m, arts):
     q = [(9.5, -d / 2 + 15), (8.6, -d / 2 + 2), (7.6, -d / 2 + 0.4), (1.2, -d / 2), (0.0, -d / 2 + 1.2), (0.0, d / 2 - 1.2), (1.2, d / 2), (7.6, d / 2 - 0.4), (8.6, d / 2 - 2), (9.5, d / 2 - 15)]
     body = geo.loft("brick_case", [geo.xz(sec(i), y) for i, y in q], m["brick"])
     out = [body]
-    flat = [p.index for p in body.data.polygons if p.normal.z > 0.99]  # the print lies on the flat itself: no rim of its own
+    flat = [p.index for p in body.data.polygons if abs(p.normal.z) > 0.6 and abs(p.normal.y) < 0.1 and abs(p.center.z - h / 2) > 13]  # the holes run on over the start of the curve
     body.data.materials.append(m["sheet"])
     lay = pl.layer(body.data, "art").data
     for i in flat:
@@ -151,16 +151,18 @@ def brick(m, arts):
         p.material_index = 1
         for li in p.loop_indices:
             v = body.data.vertices[body.data.loops[li].vertex_index].co
-            lay[li].uv = gl.put(arts["brick"][0], 0.5 + v.y / d, 0.5 - v.x / (w - h))
+            up = p.normal.z > 0
+            lay[li].uv = gl.put(arts["brick" if up else "bricklow"][0], 0.5 + v.y / d, 0.5 - v.x / BRICK_PRINT * (1 if up else -1))
     out.append(geo.decal("d_brick", 7.5, 7.5, (0, 0, h + 0.62), (1, 0, 0), (0, 1, 0), m["decal"], arts["apple_brick"][0]))
     for s in (-1, 1):  # comb of air slits round the set-back ends
         y = s * (d / 2 - 8.0)
-        for i in range(17):
-            x = (i - 8) * 3.6
-            if s > 0 and abs(x) < 15:
-                continue
-            for z in (0.5 + 8.95, 0.5 + h - 8.95):
-                out.append(geo.box("brick_slit", (1.3, 6.5, 0.3), (x, y, z - 0.15), m["brickd"], 0))
+        for i in range(27):
+            run, half, r = (i - 13) * 3.3, (w - h) / 2, h / 2 - 9.2
+            a = max(0.0, abs(run) - half) / r  # the outermost ones lie in the round
+            x = math.copysign(min(abs(run), half) + r * math.sin(a), run)
+            for up in (-1, 1):
+                at = [(x + 0.8 * p * math.cos(a), y + q, h / 2 + 0.5 + up * r * math.cos(a) - 0.8 * p * math.copysign(math.sin(a), run) * up) for p, q in ((-1, -3.2), (1, -3.2), (1, 3.2), (-1, 3.2))]
+                out.append(geo.face("brick_slit", at, (-math.copysign(math.sin(a), run), 0, -up), m["dark"]))
     c = ports.circle
     out.append(geo.loft("brick_boot", [geo.xz(ports.at(c(r, 16), 0, h / 2 + 0.5), y) for r, y in ((6.0, -d / 2 + 15), (6.0, -d / 2 + 9), (5.2, -d / 2 + 8), (3.6, -d / 2 + 8), (3.4, -d / 2 - 3))], m["cord"], False, True))
     o, i = ports.iec_outline(27.5, 19.6, 5.4, 2.0), ports.iec_outline(24.6, 16.8, 5.0, 1.4)
@@ -171,9 +173,10 @@ def brick(m, arts):
         out.append(geo.box("brick_pin", (2.0, 10, 4.0), (x, y - 3, h / 2 + 0.5 + z - 2), m["steel"], 0.3, 1))
     for sx in (-1, 1):
         for sy in (-1, 1):
-            out.append(geo.box("brick_foot", (14, 6, 0.8), (sx * 30, sy * 66, 0.0), m["brickd"], 0.2, 1))
+            out.append(geo.box("brick_foot", (14, 6, 0.8), (sx * 29, sy * 69, 0.0), m["brickd"], 0.2, 1))
     return out
 
 
+BRICK_PRINT = 104.0
 BRICK_DC = (0.0, -BRICK[1] / 2 - 3.0, BRICK[2] / 2 + 0.5)
 BRICK_AC = (0.0, BRICK[1] / 2 - 11.0, BRICK[2] / 2 + 0.5)

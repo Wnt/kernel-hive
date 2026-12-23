@@ -1,5 +1,5 @@
 {
-  "version": "9a07517e902c",
+  "version": "ddf677528e3e",
   "files": {
     "atlas.webp": {
       "size": 2280822,
@@ -362,8 +362,8 @@
       "sha256": "a812a48dd245b567877b1d374b9c8cb7c17685994964cd25cabbe82fbc603a85"
     },
     "hq/fmtowns.open.glb.gz": {
-      "size": 3007096,
-      "sha256": "265f0088943eb7635a1b8e5103b0fb3c99493c4572673f2f72f3160b6e5ceba5"
+      "size": 3052243,
+      "sha256": "dde4058c7f051dff2d2a0937638de073155b596b0694e9ad238ad5072819cf1a"
     },
     "hq/fsa1gt.far.glb.gz": {
       "size": 81518,
@@ -374,8 +374,8 @@
       "sha256": "cb5f488c66adf07bc2c86852c7ce8724fc7e4f82b306be259a6ceed54c98489c"
     },
     "hq/fsa1gt.open.glb.gz": {
-      "size": 2683699,
-      "sha256": "a58c50cddc460ad62b698529a8fb077a4ef75beaff838e49888138e3ab5d29ec"
+      "size": 2915887,
+      "sha256": "05b54e903980ba053b8fd2e090c23f9ff0103695b7feac87f58fa92292f14ac6"
     },
     "hq/g4.far.glb.gz": {
       "size": 128780,
@@ -650,8 +650,8 @@
       "sha256": "1d8c030c43a81dec10c8c25da587f2eb1d62d1e2f70760c24d386514028b0726"
     },
     "hq/nokia9300.open.glb.gz": {
-      "size": 3229870,
-      "sha256": "8971ba43f6fc07d19f8127b706a1f1a08a576325f15696e7285f78478ab55514"
+      "size": 3180666,
+      "sha256": "c1f5c07741b53dcf9f50f56c4809a20739c78ba27faac58d2fd59a891185d41e"
     },
     "hq/nws3260.far.glb.gz": {
       "size": 227754,
@@ -686,8 +686,8 @@
       "sha256": "a4fc6d3b71f63f305572e689308e8c67692b42c31e364a91c9d50ed14ea8407c"
     },
     "hq/palm.open.glb.gz": {
-      "size": 1072147,
-      "sha256": "2084e3586c94afcf074d75ec38314064a9bdc9920560ecb12ee328197dc4d9b9"
+      "size": 1147116,
+      "sha256": "b690bcea346e6b7afefb33a65e296598d19c5b95e1c454877ea91c2eac543103"
     },
     "hq/pc300pl.far.glb.gz": {
       "size": 399990,
@@ -877,6 +877,10 @@
       "size": 1099105,
       "sha256": "45505042c06f9eea4047ac63bc2e230b88e27fd47b8f12aabfd287e161a31efc"
     },
+    "hq/sv328.open.glb.gz": {
+      "size": 2732230,
+      "sha256": "ae956e5fa6baf6f6d819dd4e3aad2f0bb089bdcb3060a4727b632b477eaff170"
+    },
     "hq/svi728.far.glb.gz": {
       "size": 150248,
       "sha256": "56dcbf0f5ebe18a2641201fe5d2ddd2a44ebc2bf3e55d74e3cafec5b30eefc99"
@@ -886,8 +890,8 @@
       "sha256": "faf3017fb41acb214dea7269385d8bcbb66dfaf7ab5810325fd144f03b51e80f"
     },
     "hq/svi728.open.glb.gz": {
-      "size": 2671414,
-      "sha256": "d3b367c22cdb859725236d44d1eb2b0129c8cb3faf9738b0a3eeefaab65de6e8"
+      "size": 2699523,
+      "sha256": "ddf18b2dac0cb33c5c9c8be86204d8ae55c7fea49cb0ebfc9e8de09549a3fd85"
     },
     "hq/svi738.far.glb.gz": {
       "size": 181690,
@@ -1718,8 +1722,8 @@
       "sha256": "478f8bf8b56ed9cb8dc8914e3d3e38cad14f0a495af52d77dcd5825f1711c3e5"
     },
     "tour.json": {
-      "size": 64470,
-      "sha256": "9bd882e1c932362fc2ed9018162831bca68cb92ffbfa43538fee650dca3bd7e8"
+      "size": 64590,
+      "sha256": "51acf85ab75ba459e6d615e8e1f6a423febef6ff7425f69ef80f4847d7bbd7d7"
     }
   }
 }

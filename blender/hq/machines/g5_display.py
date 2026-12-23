@@ -10,21 +10,21 @@ import ports
 
 from machines import g5_ports as gp
 
-W, H, D = 471.0, 320.0, 36.0
-CAP = 5.0
+W, H, D = 471.0, 314.0, 36.0
+CAP = 1.6  # the white caps lie almost flush in the ends of the sheet
 PIC = (433.4, 270.9)  # 1680 x 1050 of 0.258 mm
-LOW = 27.0  # bezel below the picture
+LOW = 22.3  # bezel below the picture
 BASE = 410.0 - H - 1.5  # lower edge of the panel above the desk
 TILT = 5.0
 HINGE = (62.0, 246.0)  # y, z of the pin
 FACE = HINGE[0] - 11.0 - D  # y of the front
 PZ = BASE + LOW + PIC[1] / 2  # middle of the picture
-CABLE = (0.0, FACE + D + 20.0, 172.0)
+CABLE = (0.0, FACE + D + 20.0, BASE + 66.0)
 LEAN = math.radians(17.5)
 
 
 def section(x, inset=0.0, seg=5):
-    return geo.yz(geo.rrect(D - 2 * inset, H - 2 * inset, 7.0 - inset, seg, FACE + D / 2, BASE + H / 2), x)
+    return geo.yz(geo.rrect(D - 2 * inset, H - 2 * inset, 9.0 - inset, seg, FACE + D / 2, BASE + H / 2), x)
 
 
 def shell(m):
@@ -74,12 +74,12 @@ def stand(m):
             w -= 2 * (16 - math.sqrt(max(0.0, 256 - (16 - end) ** 2)))
         loops.append([geo.Vector((x * w / 2, y + e * ny, z + e * nz)) for x, e in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
     ob = geo.loft("stand", loops, m["alu"])
-    mid = 0.40 * knee
+    mid = 0.48 * knee
     c = (0, HINGE[0] + mid * math.sin(LEAN), HINGE[1] - mid * math.cos(LEAN))
     turn = (math.degrees(LEAN), 0, 0)
-    geo.cut(ob, [geo.move(geo.prism("c", geo.rrect(38, 58, 18.9, 7), "y", -20, 20, None), c, turn)])
+    geo.cut(ob, [geo.move(geo.prism("c", geo.rrect(40, 74, 19.9, 7), "y", -20, 20, None), c, turn)])
     geo.bevel(ob, 0.7, 1, 50)
-    lip = [geo.xz(geo.rrect(w, h, w / 2 - 0.1, 7), y) for w, h, y in ((37.8, 57.8, -3.0), (40.6, 60.6, -3.4), (35.0, 55.0, -3.4), (35.0, 55.0, 3.4), (40.6, 60.6, 3.4), (37.8, 57.8, 3.0))]
+    lip = [geo.xz(geo.rrect(w, h, w / 2 - 0.1, 7), y) for w, h, y in ((39.8, 73.8, -3.0), (44.0, 78.0, -3.5), (36.6, 70.6, -3.5), (36.6, 70.6, 3.5), (44.0, 78.0, 3.5), (39.8, 73.8, 3.0))]
     out = [ob, geo.move(geo.loft("stand_grommet", lip, m["white"], False, False), c, turn)]
     out.append(geo.cylinder("hinge_pin", 6.4, -43, 43, "x", m["alu"], (HINGE[0], HINGE[1] + 1), 20, 0.6))
     for s in (-1, 1):
@@ -94,14 +94,15 @@ def stand(m):
 def back(m, arts, body):
     y = FACE + D
     r, u = (-1, 0, 0), (0, 0, 1)
-    out = [pt.mark(m, arts, "apple_rear", 62, (0, y + 0.06, BASE + H * 0.74), r, u)]
+    out = [pt.mark(m, arts, "apple_rear", 51, (0, y + 0.06, BASE + H * 0.74), r, u)]
     out.append(geo.cylinder("cable_disc", 23, y - 0.5, y + 1.0, "y", m["white"], (0, CABLE[2]), 32, 0.4))
     out.append(ports.grip("cable_gland", [(13, 13, 6.4, y), (12.4, 12.4, 6.1, y + 14), (9.6, 9.6, 4.7, y + 15), (9.0, 9.0, 4.4, y + 21)], m["white"], 0, CABLE[2]))
-    out.append(geo.prism("lock_slot", geo.rrect(3.4, 7.2, 1.2, 2, 0, CABLE[2] - 34), "y", y - 1, y + 0.12, m["black"]))
-    out.append(pt.mark(m, arts, "cinema", 4.0, (0, y + 0.06, CABLE[2] - 46), r, u))
-    for made, x in ((gp.fw400(m), 108), (gp.fw400(m), 88), (gp.usb_a(m), 60), (gp.usb_a(m), 40)):
-        out += gp.set_in(body, made, x, BASE + 13, y)
-    out += [pt.mark(m, arts, n, 4.4, (x, y + 0.06, BASE + 22), r, u) for n, x in (("firewire", 98), ("usb", 50))]
+    out.append(geo.prism("lock_slot", geo.rrect(7.2, 3.4, 1.2, 2, 0, BASE + 31), "y", y - 1, y + 0.12, m["black"]))
+    out.append(pt.wide(m, arts, "cinema", 37, (0, y + 0.06, BASE + 16), r, u))
+    out.append(pt.wide(m, arts, "cinema_low", 42, (0, y + 0.06, BASE + 10.3), r, u))
+    for made, x in ((gp.fw400(m), 173), (gp.fw400(m), 152), (gp.usb_a(m), 124), (gp.usb_a(m), 102)):
+        out += gp.set_in(body, made, x, BASE + 13.2, y)
+    out += [pt.mark(m, arts, n, 4.4, (x, y + 0.06, BASE + 20.8), r, u) for n, x in (("firewire", 162.5), ("usb", 113))]
     out.append(geo.box("hinge_bracket", (78, HINGE[0] - y + 1, 9), (0, (HINGE[0] + y) / 2 - 0.5, HINGE[1] - 3.5), m["pale"], 0.8, 1))
     return out
 
@@ -110,7 +111,7 @@ def side(m, arts):
     """Touch buttons on the right-hand cap."""
     x, y = W / 2, FACE + D / 2
     out = []
-    for name, z, ring in (("plus", 98, True), ("sun", 84.5, False), ("minus", 71, True), ("power", 36, True)):
+    for name, z, ring in (("plus", 80, True), ("sun", 67.5, False), ("minus", 55, True), ("power", 22, True)):
         if ring:
             q = [(5.8, -0.1), (5.7, 0.15), (5.3, 0.15), (5.2, -0.1)]
             out.append(geo.loft("touch_ring", [geo.yz(ports.circle(a, 24, y, BASE + z), x + b) for a, b in q], m["satin"], False, False))
@@ -123,8 +124,8 @@ def display(m, arts):
     ob, body = shell(m)
     glass, edge = geo.crt_glass(PIC[0] + 3.0, PIC[1] + 3.0, 0, FACE + 2.6, PZ, PIC, m["screen"], m["screen"])
     body += [edge, *back(m, arts, ob), *side(m, arts), ob]
-    body.append(pt.mark(m, arts, "apple_front", 14, (0, FACE - 0.05, BASE + 13.5)))
-    body.append(geo.cylinder("status_led", 0.8, FACE - 0.1, FACE + 0.5, "y", m["ledoff"], (W / 2 - 40, BASE + 12), 10))
+    body.append(pt.mark(m, arts, "apple_front", 11.8, (0, FACE - 0.05, BASE + 13)))
+    body.append(geo.cylinder("status_led", 0.5, FACE - 0.05, FACE + 0.5, "y", m["sock"], (W / 2 - 41, BASE + 12.3), 10))
     for o in [*body, glass]:
         geo.move(o, (0, 0, 0), (-TILT, 0, 0), (0, *HINGE))
     return body + stand(m), glass

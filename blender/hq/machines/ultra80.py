@@ -188,3 +188,6 @@ def far_bezel(m):
     half, z0, z1 = SPEC["box"]
     out = [geo.loft("fb", loops, m["skin"]), uc.box("fb", -half, half, uc.YF - 40, uc.YF, z0, z1, m["bezel"], 0)]
     return place(out, (uc.XC, 0, 0))
+
+
+from machines.ultra80_open import open_art, open_kit  # noqa: E402, F401

@@ -1,0 +1,177 @@
+"""The Color LaserJet Pro MFP M477fdw as separate parts, for openable.py.
+
+Order of the work: HP's repair manual for the M377, M452 and M477, "Removal and replacement", duplex model: paper tray,
+doors, right and left cover, scanner assembly, fax board, top cover with the touch panel, fuser to the rear. Covers, doors,
+paper tray, scanner, lid, sockets and leads are the closed model's own objects. Sources and estimates: m477.sources.md, "Inside".
+"""
+
+import openable as op
+import pipeline as pl
+from machines import m477_open_boards as boards
+from machines import m477_open_drive as right
+from machines import m477_open_frame as fr
+from machines import m477_open_units as units
+from machines import m477_open_fuser as hot
+from machines import place
+
+STEPS = ["Unplug the cables and lift the lid", "Pull out the paper tray and open the front door", "Slide out the cartridge drawer and lift out the four toner cartridges", "Open the rear door and take off both side covers",
+         "Lift off the scanner with its document feeder", "Lift off the fax board and the top cover with the touch panel", "Draw the fuser and the transfer belt out at the rear", "Lift out the laser scanner",
+         "Take off the formatter and the engine controller", "Take out the fans, the motors and the power supplies"]  # fmt: skip
+
+
+def open_art(a):
+    from machines import m477, m477_inart
+
+    return {**m477.art(a), **m477_inart.artwork(a)}
+
+
+def materials(a):
+    return {
+        "inside": pl.material("inside", "#ffffff", 0.5, tex=f"{a}/m477_inside.png"),
+        "steel": pl.material("sheetsteel", "#b3b8bc", 0.42, 0.55),
+        "black": pl.material("blackplastic", "#1d1e20", 0.5),
+        "belt": pl.material("beltfilm", "#2e2f32", 0.6),
+        "shade": fr.shade_material(),
+    }
+
+
+def open_kit(a, arts):
+    from machines import m477
+
+    at = m477.AT
+    kit = m477.build(a, arts)
+    kit["groups"]["screen"] = [kit["glass"]]  # a flat panel: `closed` keeps only the picture of a tube by itself
+    shut = op.closed(kit, "system", "scanner", "cables", "screen")
+    m = materials(a)
+    m["white"] = next(q for q in shut["scanner"] if q.name.split(".")[0] == "scanner").data.materials[0]
+    o = fr.sort(shut, at)
+    for n in ("panel_scanner_lid", "panel_front_door", "panel_paper_tray", "panel_rear_door", "screen"):
+        o[n] = shut[n]
+    for n, sign in (("cable_net", -1), ("cable_mains", 1)):
+        o[n] = [c for c in shut["cables"] if fr.box_of(c, at)[0][0] * sign > 0]
+    new = {
+        "frame": fr.frame(m, arts), "panel_rear_door": fr.door_unit(m, arts), "panel_front_door": fr.arms(m, arts), "top_cover": fr.bay(m, arts),
+        "scanner": fr.recess(m), "drawer": units.drawer(m, arts), "belt": units.belt(m, arts), "fuser": hot.fuser(m, arts), "laser": units.laser(m, arts),
+        "formatter": boards.formatter(m, arts), "engine": boards.engine(m, arts), "fax": boards.fax(m, arts), "supply": boards.supply(m, arts), "drive": right.drive(m, arts), "fuser_supply": right.fuser_supply(m, arts),
+        "fan_toner": right.fan(m, arts, -160.0, 198.0), "fan_supply": right.fan(m, arts, -163.0, 64.0), **{"toner_" + q: units.cartridge(m, arts, q) for q in "kcmy"},
+    }  # fmt: skip
+    for n, obs in fr.shades(m).items():
+        new[n] = new.get(n, []) + obs
+    for n, obs in new.items():
+        o[n] = o.get(n, []) + place(obs, at)
+    return {
+        "parts": parts(o, at),
+        "steps": STEPS,
+        "replaces": ["system", "scanner", "cables", "screen"],
+        "at": (0, 0, 0),
+        "cables": [],
+    }
+
+
+def parts(o, at):
+    mv, hinge, P = op.move, op.hinge, op.Part
+    X, Z = (1, 0, 0), (0, 0, 1)
+
+    def p(x, y, z):
+        return (x + at[0], y + at[1], z + at[2])
+
+    # leads: straight out, laid flat, then round the right side to the front of the desk
+    Y = (0, 1, 0)
+    net = [
+        mv(1, (0, 130, 0), (0, 0.2)),
+        hinge(1, p(-181.5, 300, 112), Y, 90, (0.2, 0.4)),
+        mv(1, (0, 0, -99), (0.2, 0.4)),
+    ]
+    net += [mv(1, (540, 0, 0), (0.35, 0.7)), mv(1, (0, -930, 0), (0.7, 1))]
+    mains = [
+        mv(1, (0, 130, 0), (0, 0.2)),
+        hinge(1, p(166, 300, 40), Y, 90, (0.2, 0.4)),
+        mv(1, (0, 0, -22.5), (0.2, 0.4)),
+    ]
+    mains += [mv(1, (364, 0, 0), (0.35, 0.7)), mv(1, (0, -930, 0), (0.7, 1))]
+    tray = [mv(2, (0, -330, 0), (0, 0.45)), mv(2, (-455, -40, 0), (0.45, 0.8))]
+    door = [hinge(2, p(0, -229, 69), X, 90, (0.6, 1))]
+    drawer = [mv(3, (0, -215, -14), (0, 0.25)), mv(3, (0, -225, 14), (0.25, 0.5))]
+
+    def toner(i):
+        return [mv(3, (0, 0, 84), (0.5 + 0.06 * i, 0.82 + 0.06 * i))]
+
+    left = [mv(4, (0, 16, 0), (0.35, 0.45)), mv(4, (-120, 0, 0), (0.45, 0.65)), mv(4, (-520, 330, 0), (0.6, 1))]
+    right = [mv(4, (0, 16, 0), (0.35, 0.45)), mv(4, (120, 0, 0), (0.45, 0.65)), mv(4, (590, 330, 0), (0.6, 1))]
+    scanner = [
+        mv(5, (0, 0, 32), (0, 0.15)),
+        mv(5, (0, 24, 0), (0.15, 0.3)),
+        mv(5, (0, 0, 298), (0.3, 0.65)),
+        mv(5, (-430, 320, -50), (0.55, 1)),
+    ]
+    top = [mv(6, (0, 0, 330), (0.3, 0.75)), mv(6, (435, 330, -30), (0.65, 1))]
+    fax = [mv(6, (0, 0, 60), (0, 0.2)), mv(6, (-250, -20, 60), (0.15, 0.4))]
+    fuser = [
+        mv(7, (0, 130, 0), (0, 0.25)),
+        mv(7, (0, 20, 270), (0.25, 0.65)),
+        mv(7, (0, -90, 0), (0.6, 0.8)),
+        mv(7, (0, 150, 55), (0.6, 1)),
+    ]
+    belt = [mv(7, (0, 0, 20), (0.4, 0.48)), mv(7, (0, 385, 0), (0.48, 0.75)), mv(7, (0, 120, 220), (0.75, 1))]
+    laser = [mv(8, (0, 0, 130)), mv(8, (0, -70, 10), (0.5, 1))]
+    formatter = [
+        mv(9, (-110, 0, 0), (0, 0.3)),
+        mv(9, (-150, -140, 20), (0.3, 1)),
+        hinge(9, p(-180, 148, 237), Z, 90, (0.35, 0.9)),
+    ]
+    engine = [
+        mv(9, (-190, 0, 0), (0.15, 0.45)),
+        mv(9, (-120, -200, 0), (0.45, 1)),
+        hinge(9, p(-175, 44, 106), Z, 90, (0.45, 0.95)),
+    ]
+    fan1 = [
+        mv(10, (120, 0, 0), (0, 0.15)),
+        mv(10, (150, -160, -134), (0.15, 0.5)),
+        hinge(10, p(163, -160, 198), Z, -90, (0.2, 0.5)),
+    ]
+    fan2 = [
+        mv(10, (90, 0, 0), (0, 0.15)),
+        mv(10, (80, -160, 0), (0.15, 0.5)),
+        hinge(10, p(163, -163, 64), Z, -90, (0.2, 0.5)),
+    ]
+    drive = [
+        mv(10, (130, 0, 0), (0.25, 0.5)),
+        mv(10, (150, -40, 50), (0.5, 1)),
+        hinge(10, p(165, 10, 180), Z, -90, (0.5, 1)),
+    ]
+    supply = [
+        mv(10, (170, 0, 0), (0.15, 0.4)),
+        mv(10, (120, -110, 0), (0.4, 1)),
+        hinge(10, p(180, 60, 60), Z, 90, (0.45, 0.95)),
+    ]
+    heat = [mv(10, (150, 0, 0), (0.1, 0.35)), mv(10, (0, -90, 0), (0.35, 0.5)), mv(10, (340, 0, 0), (0.45, 0.8))]
+    names = (("k", "Black"), ("c", "Cyan"), ("m", "Magenta"), ("y", "Yellow"))
+    notes = ("Each cartridge holds the toner and its own light-sensitive drum.", "Cyan, magenta and yellow dots together make all the other colours.", "The drum turns against the belt and leaves its picture there.", "From the front the row runs black, cyan, magenta, yellow.")  # fmt: skip
+    cassette = "Holds 250 sheets, and slides out to the front."
+    return [
+        P("chassis", "Steel frame", o["frame"], ao=(2048, 1024), note="Two steel side plates hold every other part in its place."),
+        P("cable_net", "Network cable", o["cable_net"], net, note="Links the printer to the office network."),
+        P("cable_mains", "Power cable", o["cable_mains"], mains),
+        P("panel_scanner_lid", "Lid with document feeder", o["panel_scanner_lid"], [hinge(1, p(0, 214, 354), X, -58, (0.3, 1)), hinge(5, p(0, 214, 354), X, 58, (0, 0.3))], "scanner", ao=(1024, 1024), note="Draws in up to 50 sheets and reads both sides in one pass."),
+        P("scanner", "Flatbed scanner", o["scanner"], scanner, ao=(1024, 1024), note="A row of light sensors under the glass reads the page line by line."),
+        P("panel_paper_tray", "Paper tray", o["panel_paper_tray"], tray, ao=(1024, 512), note=cassette),
+        P("panel_front_door", "Front door", o["panel_front_door"], door, ao=(1024, 1024), note="It is also a small tray for envelopes and thick paper."),
+        P("drawer", "Cartridge drawer", o["drawer"], drawer, ao=(1024, 512), note="Carries the four cartridges out to the front in one pull."),
+        *(P("toner_" + q, n + " toner cartridge", o["toner_" + q], toner(i), "drawer", ao=(512, 512), note=notes[i]) for i, (q, n) in enumerate(names)),
+        P("panel_rear_door", "Rear door", o["panel_rear_door"], [hinge(4, p(0, 224, 21), X, -90, (0, 0.35))], ao=(1024, 1024), note="Its guides turn the sheet round for printing on the other side."),
+        P("cover_left", "Left cover", o["cover_left"], left, ao=(1024, 1024)),
+        P("cover_right", "Right cover", o["cover_right"], right, ao=(1024, 1024), note="The slots at the front let the fans breathe."),
+        P("top_cover", "Top cover with touch panel", o["top_cover"], top, ao=(1024, 1024), mates=("scanner",), note="Printed pages land on the dark tray in its middle."),
+        P("screen", "Touch screen", o["screen"], parent="top_cover"),
+        P("fax", "Fax board", o["fax"], fax, ao=(512, 512), note="Has two telephone sockets: one for the line and one for a telephone."),
+        P("fuser", "Fuser", o["fuser"], fuser, ao=(1024, 512), note="Hot rollers melt the toner into the paper."),
+        P("belt", "Transfer belt", o["belt"], belt, ao=(1024, 1024), note="Gathers the four colours in one turn, then hands them to the paper."),
+        P("laser", "Laser scanner", o["laser"], laser, ao=(1024, 1024), note="Laser beams draw the page as lines on the four drums."),
+        P("formatter", "Formatter board", o["formatter"], formatter, ao=(1024, 1024), note="The printer's computer: it turns a document into dots."),
+        P("engine", "Engine controller", o["engine"], engine, ao=(1024, 512), note="Runs motors, lasers and heat, and makes high voltage for the toner."),
+        P("fan_toner", "Cartridge fan", o["fan_toner"], fan1, ao=(512, 512), note="Draws in cool air for the cartridges and the fuser."),
+        P("fan_supply", "Power supply fan", o["fan_supply"], fan2, ao=(512, 512)),
+        P("drive", "Motors and driver board", o["drive"], drive, ao=(1024, 1024), note="Three motors turn the drums, the toner rollers and the fuser."),
+        P("supply", "Power supply", o["supply"], supply, ao=(1024, 512), note="Turns mains power into the low voltage of the boards and motors."),
+        P("fuser_supply", "Fuser power supply", o["fuser_supply"], heat, ao=(512, 512), note="Feeds the heater of the fuser."),
+    ]  # fmt: skip

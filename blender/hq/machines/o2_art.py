@@ -7,7 +7,7 @@ import keyboard as kb
 import ports
 from sgi_art import TOPCUT, cube_flat, rear_icon, specks, wordmark
 
-from machines import o2_keys, o2_marks
+from machines import o2_keys, o2_marks, o2_under
 
 # plain colours that share one sheet: colour, roughness, metalness
 SWATCH = {
@@ -217,6 +217,8 @@ def artwork(a):
     d.rectangle((26, 6, 38, 58), fill=(12, 12, 13, 255))
     d.rectangle((6, 26, 58, 38), fill=(12, 12, 13, 255))
     put("cross", cross)
+    for n, pic in o2_under.artwork(polygons).items():
+        put(n, pic)
     at.im.save(f"{a}/o2_decals.png")
 
     sheet = art.Atlas(2048, 1024, (24, 24, 26, 255))

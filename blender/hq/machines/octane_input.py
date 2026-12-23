@@ -105,11 +105,11 @@ def outline(w, ln, n=0):
 
 
 def crown(x, y):
-    """Height of the mouse's back: highest behind the middle, falling to the buttons; a finger dimple in each button."""
+    """Height of the mouse's back: highest behind the middle, falling to the buttons; a soft hollow in each button (VF)."""
     z = 34.5 - 0.0029 * (y + 14) ** 2 - 0.0062 * x * x
     for c in (-18.0, 0.0, 18.0):
-        d = ((x - c) / 7.5) ** 2 + ((y - 45) / 11.0) ** 2
-        z -= 2.5 * math.exp(-d * 1.3)
+        d = ((x - c) / 7.0) ** 2 + ((y - 43) / 8.5) ** 2
+        z -= 3.4 * math.exp(-d * 1.2)
     return z
 
 

@@ -99,7 +99,7 @@ def cables(m):
     b = off(BRICK, (au.BRICK_DC[1], 0, au.BRICK_DC[2]))
     dx, dy = ux + cp.DC[0], uy + cp.DC[1]
     out.append(geo.tube("dccord", [(b[0] + 1, b[1], b[2]), (b[0] - 14, b[1], b[2] - 3), (b[0] - 34, b[1] - 2, 5), (b[0] - 52, b[1] - 16, 3.2), (dx - 66, dy + 96, 3.2), (dx - 44, dy + 68, 3.3),
-                                   (dx - 22, dy + 42, 4.2), (dx - 8, dy + 20, 7.5), (dx - 1.5, dy + 6, 14), (dx, dy, 23)], 3.0, c, 8, 6))  # fmt: skip
+                                   (dx - 22, dy + 42, 4.2), (dx - 8, dy + 20, 7.5), (dx - 1.5, dy + 6, 17), (dx, dy, 33)], 3.0, c, 8, 6))  # fmt: skip
     # mains
     x, y, z = off(BRICK, (au.BRICK_AC[1] + 4, 0, au.BRICK_AC[2]))
     s = [(23.0, 15.5, 3, 0), (23.0, 15.5, 3, 12), (25.5, 17.5, 4, 12.4), (25.5, 17.5, 4, 34), (20, 15, 5, 40), (12, 12, 5.5, 46)] + ports.relief(10, 46.2, 62, 4, 8)
@@ -157,7 +157,7 @@ def far_solids(m):
     for s in SPK:
         ob += place(au.far_speaker(k, s), SPK[s])
     ob += place([geo.box("f", (au.AMP[0], au.AMP[1], au.AMP[2]), (0, 0, 0), k, 0)], AMP)
-    ob += place([geo.prism("f", geo.rrect(au.BRICK[0], au.BRICK[2], 18.9, 2, 0, 19.5), "y", -82, 82, k)], BRICK, -90)
+    ob += place([geo.prism("f", geo.rrect(au.BRICK[0], au.BRICK[2], 18.9, 2, 0, 19.5), "y", 5 - au.BRICK[1] / 2, au.BRICK[1] / 2 - 5, k)], BRICK, -90)
     return ob
 
 
