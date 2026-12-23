@@ -80,6 +80,8 @@ def cage(m, arts):
         h = fold("cghang", (1.0, 128, 73.2 - 42), (x, yd, 42), m, 0)
         geo.cut(h, [geo.cylinder("s", 4.0, x - 3, x + 3, "x", None, (y, 60), 14) for y in (yd - 41, yd + 41)])
         geo.cut(h, [geo.box("s", (6, 12, 3.6), (x, y + 6, 58.2), None, 0) for y in (yd - 41, yd + 41)])
+        # open downwards where the screws stand after the disk has slid: that is the way out when the cage is turned up
+        geo.cut(h, [geo.box("s", (6, 8.4, 23), (x, y + 7.8, 41), None, 0) for y in (yd - 41, yd + 41)])
         out.append(h)
     k = Kit(arts)
     for x, s in ((x0, 1), (x1, -1)):
