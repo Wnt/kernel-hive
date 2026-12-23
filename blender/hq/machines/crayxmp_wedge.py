@@ -70,7 +70,7 @@ def spot(s, u, d, z):
     return (s * 278 + u * math.cos(a) - d * math.sin(a), -1163 + u * math.sin(a) + d * math.cos(a), z)
 
 
-def supplies(m, arts):
+def supplies(m, arts, rows=SUPPLIES):
     a, b = m["cx_alu"], m["cx_box"]
     out = []
     for s in (-1, 1):
@@ -78,7 +78,7 @@ def supplies(m, arts):
         for d in (40, 130, 230):
             p = spot(s, 0, d, 431)
             out.append(geo.cylinder("hole", 5, 430, 431.6, "z", m["cx_void"], p[:2], 8))
-    for s, u0, u1, z0, z1, d in SUPPLIES:
+    for s, u0, u1, z0, z1, d in rows:
         out.append(tilted(s, u0, u1, 10, 10 + d, z0, z1, b, "ps", 4))
         # three leads from the screws on top of each to the feed-throughs in the cold plate
         far, near = (u0 + 30, u0 + 100) if u0 < 0 else (u1 - 30, u1 - 100)

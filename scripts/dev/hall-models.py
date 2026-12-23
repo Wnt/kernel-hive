@@ -7,7 +7,8 @@
 <models> is the folder of the exact models, with manifest.json. The building and
 its light are taken from the published release, so nothing is baked: only a machine
 that moves from a table to the floor has to wait for that. A machine's near, far and
-open files always come from the folder together.
+open files always come from the folder together. --hold <model> keeps one as the
+published hall has it, for a model that has to wait for its light or a check.
 
 --publish checks the models, packs and pushes the hall, commits release.json, pushes
 main through its gate, deploys the page and keeps the two newest halls on the server.
@@ -82,6 +83,8 @@ def faults(site):
     screens = {name for name, nodes in names.items() if any(node.get("name") == "screen" for node in nodes)}
     for machine in {m["id"]: m for m in machines(site) if "hq" in m}.values():
         shown = [other["model"] for other in machine.get("with", ()) if other.get("screen")] or [machine["hq"]]
+        if machine.get("station") is False:
+            shown = []  # no picture has to run on it
         found += [
             f"{machine['id']}: {model}.{kind}.glb has no screen"
             for model in shown
@@ -99,6 +102,24 @@ def faults(site):
 
 def machines(site):
     return [m for part in json.loads((site / "tour.json").read_text())["parts"] for m in part["machines"]]
+
+
+def hold(before, after, names):
+    """Leaves these models as the published hall has them."""
+    old = {m["id"]: m for m in machines(before) if m.get("hq") in names}
+    if missing := set(names) - {m["hq"] for m in old.values()}:
+        sys.exit(f"not in the published hall, so it cannot stay as it was: {', '.join(sorted(missing))}")
+    tour = json.loads((after / "tour.json").read_text())
+    for machine in (m for part in tour["parts"] for m in part["machines"] if m.get("hq") in names):
+        machine.pop("open", None)
+        if units := old[machine["id"]].get("open"):
+            machine["open"] = units
+    (after / "tour.json").write_text(json.dumps(tour))
+    for name in names:
+        for new in (after / "hq").glob(f"{name}.*.glb"):
+            new.unlink()
+        for was in (before / "hq").glob(f"{name}.*.glb"):
+            shutil.copy(was, after / "hq")
 
 
 def changes(before, after):
@@ -135,20 +156,27 @@ def waiting(models, site):
     shown = {m["hq"] for m in machines(site) if "hq" in m}
     joined = {other["model"] for model in listed for other in model.get("with", ())}
     return [
-        f"{model['machine']}: {'needs a new bake for its place' if model['stations'] else 'has no station'}"
+        f"{model['machine']}: {'needs a new bake for its place' if model['stations'] else 'has no place yet'}"
         for model in listed
         if model["id"] not in shown | joined
     ]
 
 
+def live():
+    """The version that main has, which is the one on the site."""
+    path = RELEASE.relative_to(REPO)
+    return json.loads(subprocess.check_output(["git", "show", f"origin/main:{path}"], cwd=REPO))["version"]
+
+
 def publish(site, batch, ssh, trailers):
-    old = json.loads(RELEASE.read_text())["version"]
+    old = live()
     tool = REPO / "scripts/dev/publish-hall.py"
     run("nice", "-n19", tool, "pack", site)
     new = json.loads(RELEASE.read_text())["version"]
     run("nice", "-n19", tool, "push", "--ssh", ssh, stdout=subprocess.DEVNULL)
     words = "\n".join(f"{title}: {', '.join(names)}" for title, names in batch)
-    run("git", "commit", "-q", "-m", f"Museum: a batch of machine models\n\n{words}", *trailers, RELEASE)
+    if subprocess.run(["git", "diff", "--quiet", RELEASE], cwd=REPO, check=False).returncode:
+        run("git", "commit", "-q", "-m", f"Museum: a batch of machine models\n\n{words}", *trailers, RELEASE)
     for _ in range(6):  # others push to main too, and its gate takes a while
         run("git", "fetch", "-q", "origin", "main")
         run("git", "merge", "-q", "--no-edit", "origin/main")
@@ -177,6 +205,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("models", type=Path)
     parser.add_argument("--publish", action="store_true")
+    parser.add_argument("--hold", action="append", default=[], metavar="MODEL", help="leave this one as it is")
     parser.add_argument("--trailer", action="append", default=[], help="a last line for the commit message")
     parser.add_argument("--ssh", default="ssh lab", help="how to reach the server")
     args = parser.parse_args()
@@ -190,6 +219,7 @@ def main():
     run("nice", "-n19", sys.executable, REPO / "blender/halls/assemble.py", base, site, "--hq", args.models)
     if max(path.stat().st_mtime for path in args.models.iterdir()) != newest:
         sys.exit("the models changed while they were read: run this again")
+    hold(base, site, args.hold)
     batch = changes(base, site)
     for title, names in batch:
         print(f"{title} ({len(names)}): {', '.join(names)}")
@@ -197,7 +227,9 @@ def main():
         print("waits:", line)
     if broken := faults(site):
         sys.exit("not fit to publish:\n  " + "\n  ".join(broken))
-    if not batch:
+    run("git", "fetch", "-q", "origin", "main")
+    fresh = json.loads(RELEASE.read_text())["version"] != live()  # a new bake, packed here
+    if not batch and not fresh:
         print("the hall has everything")
     elif args.publish:
         publish(site, batch, args.ssh, [f"--trailer={line}" for line in args.trailer])

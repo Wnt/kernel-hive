@@ -2,11 +2,12 @@
 the teleprinter on its stand, one cabinet of the central unit behind the console, one tape unit and the cable duct between them.
 Origin on the floor in the middle of the exhibit, front -Y. Sizes and sources: elea9003.sources.md. There is no screen.
 
-How it opens (the wings of the cabinet are seen open in photographs; the other ways are ESTIMATES):
+The version that comes apart: elea9003_open.py. The panels below are only for `--case` (the wings of the cabinet are seen open in
+photographs; the other ways are ESTIMATES):
 1. panel_face: the framed field of 40 x 31 tiles turns up on its upper edge; panel_caps_face, its round caps, goes with it.
 2. panel_keys: the tray of the desk keyboard turns up on its rear edge; panel_caps_keys goes with it.
 3. panel_lower: the light sheet under the desk comes 150 mm forward.
-4. panel_wing_left, panel_wing_right: the thick wings turn out on their rear corners.
+4. panel_wing_left, panel_wing_right: the thick wings turn out on the rear corners of the core.
 5. panel_tape_door: the glazed door of the tape unit turns on its left side (its pane stays, it is part of the common glass).
 Console body, core of the cabinet and tape unit are empty behind them.
 """
@@ -32,11 +33,23 @@ def art(a):
     return print_art.artwork(a)
 
 
-def materials(a):
+def open_art(a):
+    from machines import elea9003_inside_art
+
+    return elea9003_inside_art.artwork(a)
+
+
+def open_kit(a, arts):
+    from machines import elea9003_open
+
+    return elea9003_open.open_kit(a, arts, build)
+
+
+def materials(a, panel="elea9003_panel"):
     m = {
         "print": pl.material("el_print", "#ffffff", 0.45, tex=f"{a}/elea9003_print.png", shine=f"{a}/elea9003_shine.png"),
-        "panel": pl.material("el_panel", "#ffffff", 0.55, tex=f"{a}/elea9003_panel.png"),
-        "glow": pl.material("el_lit", "#ffffff", 0.4, tex=f"{a}/elea9003_panel.png"),
+        "panel": pl.material("el_panel", "#ffffff", 0.55, tex=f"{a}/{panel}.png"),
+        "glow": pl.material("el_lit", "#ffffff", 0.4, tex=f"{a}/{panel}.png"),
         "alu": pl.material("el_alu", "#ffffff", 0.45, tex=f"{a}/elea9003_alu.png", shine=f"{a}/elea9003_alu_shine.png"),
     }
     for n, (c, rough, _) in print_art.FLAT.items():  # stand-ins: swatch() turns them all into `print`
@@ -57,8 +70,8 @@ def shifted(p):
     return tuple(a + b for a, b in zip(p, lay.SHIFT, strict=True))
 
 
-def build(a, arts):
-    m = materials(a)
+def build(a, arts, panel="elea9003_panel"):
+    m = materials(a, panel)
     con = console.hood(m) + [console.small_badge(m, arts)] + console.body(m, arts)
     cab = cabinet.core(m) + cabinet.duct(m, arts)
     unit = tape.placed(tape.case(m, arts) + tape.controls(m, arts) + tape.deck(m, arts))
@@ -78,7 +91,7 @@ def build(a, arts):
     }
     for s, name in ((-1, "left"), (1, "right")):
         parts = cabinet.wing(m, arts, s, s < 0)
-        panels[f"panel_wing_{name}"] = {"of": "cabinet", "parts": parts, "pivot": (s * cabinet.HW, cabinet.Y1, 900), "axis": (0, 0, 1), "deg": s * 62, "order": 1}
+        panels[f"panel_wing_{name}"] = {"of": "cabinet", "parts": parts, "pivot": (s * (cabinet.CORE + 1), cabinet.Y1, 900), "axis": (0, 0, 1), "deg": s * 75, "order": 1}
     glass = tape.placed([tape.pane(m["clear"])])[0]
     glass.name = "clear"
     glass.hide_render = True  # must neither shade nor hide what lies behind it in the bakes

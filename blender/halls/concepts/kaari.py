@@ -967,6 +967,34 @@ def niche(kit, helper, stops, shell, k, key, bay):
             picture_lamp(kit)
 
 
+def centrepiece(kit, helper, stops, key):
+    """A machine that is walked round, on a rug under a ring of light. Returns the room it takes."""
+    (x0, _, z0), (x1, y1, z1) = helper.floor[helper.by_key[key]["id"]]
+    x, z = -(x0 + x1) / 2, -(z0 + z1) / 2
+    r = math.hypot(x1 - x0, z1 - z0) / 2
+    turned(kit, "copper", [(r + 0.44, 0), (r + 0.44, 0.02), (r + 0.34, 0.02)])
+    turned(kit, "carpet", [(r + 0.35, 0.017), (0, 0.017)])
+    side, front = min(r * 0.8, (x1 - x0) / 2 + 0.1), (z1 - z0) / 2 + 0.25
+    helper.cards[key] = (side - x, 0.92 + 0.72 - 0.017, front - z)
+    helper.machine(kit, key, x, 0.017, z)
+    turned(kit, "copper", [(0.13, 0.017), (0.13, 0.03), (0.012, 0.034), (0.012, 0.9)], side, front, sides=32)
+    turned(kit, "white", [(0.0, 0.9), (0.15, 0.9), (0.16, 0.91), (0.15, 0.92), (0, 0.92)], side, front, sides=32)
+    high, half = max(y1 + 0.75, 2.75), max(0.8, r * 0.62)
+    turned(kit, "copper", [(half - 0.07, high), (half - 0.07, high + 0.06), (half + 0.07, high + 0.06), (half + 0.07, high)])
+    turned(kit, "lamp", [(half - 0.07, high + 0.01), (half + 0.07, high + 0.01)])
+    for i in range(3):
+        a = math.tau * i / 3
+        pipe(kit, "copper", np.array([(half * math.sin(a), high + 0.06, half * math.cos(a)), (half * 0.7 * math.sin(a), 3.95, half * 0.7 * math.cos(a))]), 0.006)
+    for i in range(10):
+        a = math.tau * i / 10
+        kit.area(half * math.sin(a), high - 0.01, half * math.cos(a), (0, -1, 0), 0.14, 0.14, 26, (1, 0.9, 0.78))
+    stand, look = kit.place([(0.25, 0, front + 1.9), (0, 0.55 * y1, 0)])
+    facing = kit.turn((0, 0, 1))
+    stops.append({"key": key, "stand": [stand[0], stand[2]], "yaw": math.atan2(facing[0], facing[2]),
+                  "look": look.tolist()})
+    return r
+
+
 def cornice(kit, shell):
     """A lip round the wall over the niches; a line of light behind it washes the vault."""
     s = shell.reach(2.36)
@@ -1039,6 +1067,8 @@ def room(kit, helper, era=2):
     kit.material("frost", "#e6eef4", emit=1.9, fine=0.05)  # even as the sky; clear glass shows the hall's back
     kit.material("ground", GROUNDS[era], "room/carpet-albedo.jpg", 1.4)
     keys = helper.keys(era)
+    free = [key for key in keys if helper.by_key[key]["id"] in helper.open]
+    keys = [key for key in keys if key not in free]
     around, middle = share_out(keys, {key for key in keys if helper.by_key[key]["id"] in {*helper.towers, *helper.floor}})
     niches = len(around)
     bays = [Bay(helper.floor.get(helper.by_key[key]["id"]), niches > 9) for key in around]
@@ -1051,7 +1081,14 @@ def room(kit, helper, era=2):
     for k, holes in enumerate(shell.openings):
         for hole in holes[1:]:
             skylight(kit, shell, k, hole, 0.09, 0.5, 0, "frost")
-    core = island(kit, helper, stops, middle) if middle else seat(kit)
+    # One to walk round stands before the door, and what else is in the middle moves back.
+    back = -plan.z * 0.3 if free else 0.0
+    with kit.at(0, 0, back):
+        core = island(kit, helper, stops, middle) if middle else seat(kit)
+    obstacles = [[0, back, core + 0.35]]
+    for key, x in zip(free, (np.arange(len(free)) - (len(free) - 1) / 2) * 4.6):
+        with kit.at(x, 0, plan.z * 0.36):
+            obstacles.append([x, plan.z * 0.36, centrepiece(kit, helper, stops, key) + 0.35])
     eye(kit, shell, 2.0, 3.88)
     size = plan.x / 5.1
     kit.area(0, 4.45, 0, (0, -1, 0), 2.4 * size, 3.4 * size, 420 * size**2, (0.93, 0.97, 1))  # daylight under the pane
@@ -1111,7 +1148,7 @@ def room(kit, helper, era=2):
         "sky": (1.6, 1.85, 2.15),
         "exposure": -0.15, "screens": 1.3, "background": "#dfe8ef",
         "place": {"pos": (radial(k) * (TUNNEL_END + WALL + threshold)).tolist(), "rotY": -k},
-        "walk": {"outline": room_outline(plan, threshold), "obstacles": [[0, 0, core + 0.35]], "stops": stops,
+        "walk": {"outline": room_outline(plan, threshold), "obstacles": obstacles, "stops": stops,
                  "door": [0, threshold]},
     }
 
