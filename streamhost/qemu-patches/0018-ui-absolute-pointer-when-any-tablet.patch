@@ -1,0 +1,31 @@
+From: Kernel Hive lab <lab@localhost>
+Subject: [PATCH] ui/input: a console is absolute when any handler is
+
+qemu_input_event_send() gives an absolute event to the first handler that takes
+one, but qemu_input_is_absolute() looked only at the handler in front, and the
+D-Bus display refuses absolute motion on its answer.  mac99 always has a USB
+mouse beside -device usb-tablet, and which is in front depends on which one the
+guest polled last.
+---
+diff --git a/ui/input.c b/ui/input.c
+index 147e69c..465ca55 100644
+--- a/ui/input.c
++++ b/ui/input.c
+@@ -462,9 +462,14 @@ bool qemu_input_is_absolute(QemuConsole *con)
+ {
+     QemuInputHandlerState *s;
+ 
+-    s = qemu_input_find_handler(INPUT_EVENT_MASK_REL | INPUT_EVENT_MASK_ABS,
+-                                con);
+-    return (s != NULL) && (s->handler->mask & INPUT_EVENT_MASK_ABS);
++    /*
++     * qemu_input_event_send() gives an absolute event to the first handler
++     * that takes one, so ask the same question here.  With a mouse and a
++     * tablet on one machine (mac99 always has a USB mouse) the handler that
++     * the guest polled last is in front, and that is a matter of luck.
++     */
++    s = qemu_input_find_handler(INPUT_EVENT_MASK_ABS, con);
++    return s != NULL;
+ }
+ 
+ int qemu_input_scale_axis(int value,

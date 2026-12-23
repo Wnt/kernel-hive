@@ -36,16 +36,15 @@ opens the corpus's `www.apple.com` of May 1998, the iMac announcement.
 iChat AV 2 knows only AIM accounts, and the gateway's OSCAR door takes a UIN as the
 screen name. The server setting is `10.99.0.2` port `5190` in the account's Server
 Settings. HiveBot comes from the server-side list and shows by name.
-Only HiveBot is on that list: iChat shows every other station as a bare number, so the
-full roster is not for this one. After a fleet-wide `seed_contacts.py ssi --apply` put
-it back with `rn-tool.py ssi-seed 10300 10000=HiveBot` in CT 951.
+Only HiveBot is on that list: iChat shows every other station as a bare number. The
+roster row says so (`"ssiContacts": "bot"`), and `seed_contacts.py ssi` keeps to it.
 
 ## Sign-in after a restore, and how to capture the golden
 
 A messenger that is signed in when the golden is captured is a dead one after the
 restore: its TCP connection is hours old and iChat answers with the alert "Lost connection with AIM" and stays offline. So the golden holds iChat open and **offline**,
 and a small AppleScript applet that is waiting for the gateway. After a restore the
-applet's next try succeeds and the messenger signs in within ten seconds.
+applet's next try succeeds and the messenger signs in within half a minute.
 
 The applet has to be waiting *during* the capture, so the guest must not reach the
 gateway then. Block it on labhost for the time of the capture, and only this tap:
@@ -64,19 +63,24 @@ nft delete table bridge capture_macosx
 serve/reset-tile.sh macosx     # and look at the frame: signed in
 ```
 
-The applet starts by itself at every cold boot (the visitor's login item `/Library/Application Support/Kernel Hive/Sign In.app`, built with `osacompile`, `LSUIElement` so that it has no Dock icon). Its source:
+The applet starts by itself at every cold boot (the visitor's login item `/Library/Application Support/Kernel Hive/Sign In.app`, built with `osacompile -s`, `LSUIElement` so that it has no Dock icon). It stays: a station that sleeps for more than a few minutes loses its connection, iChat then says *Lost connection with AIM* and does not try again by itself. The applet signs it in within 15 seconds and the alert goes away. If the visitor quits iChat, it stays quit. Its source:
 
 ```applescript
-repeat 1200 times
+on idle
 	try
-		do shell script "/usr/bin/curl -s -m 2 http://10.99.0.2/ >/dev/null"
-		exit repeat
-	on error
-		delay 1
+		do shell script "/bin/ps -axc | /usr/bin/grep -q iChat"
+		tell application "iChat" to set s to (status is offline)
+		if s then
+			do shell script "/usr/bin/curl -s -m 2 http://10.99.0.2/ >/dev/null"
+			tell application "iChat" to log in
+			return 20
+		end if
 	end try
-end repeat
-tell application "iChat" to log in
+	return 15
+end idle
 ```
+
+To test it without a long sleep, `ss -K dst 10.99.0.45` in CT 951 cuts the connection.
 
 With the gateway blocked, iChat started from the Dock settles at *Offline* without an
 alert. Wait for the Buddy List and move the pointer.

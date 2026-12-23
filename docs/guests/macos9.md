@@ -23,7 +23,7 @@ see Golden / reset for why nothing weaker counts).
 the box):
 
 - **Binary**: `/opt/qemu-ppc-fast/bin/qemu-system-ppc` — standalone build of the
-  kernel-hive QEMU fork (11.0.2) plus `streamhost/qemu-patches` `0013`, `0015` and `0016`; pve-qemu ships no ppc target.
+  kernel-hive QEMU fork (11.0.2) plus `streamhost/qemu-patches` `0013` and `0015` to `0018`; pve-qemu ships no ppc target.
   Configure line in the launcher header. **ninja installs no firmware**: copy
   `pc-bios/{openbios-ppc,vgabios-stdvga.bin,qemu_vga.ndrv}` to
   `/opt/qemu-ppc-fast/share/qemu/` or the machine will not start / Mac OS will not

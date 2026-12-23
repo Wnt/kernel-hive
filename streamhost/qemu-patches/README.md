@@ -26,6 +26,8 @@ mine" — the same rule as AGENTS.md rule 7, applied to a filename.
 | 0014 | `m68k-ori-size-3-is-illegal` | `macos753`, `aux` — opcodes `00c0`-`00cf` raise illegal instruction instead of aborting QEMU (not yet on the fork) |
 | 0015 | `ppc-hash32-translation-banks` | `macosx`, `macos9` — a PowerPC guest keeps its translations over an address-space switch and a `tlbie`; widescreen modes for `qemu_vga.ndrv` (not yet on the fork) |
 | 0016 | `ppc-decrementer-pending-over-loadvm` | `macosx`, `macos9` — a snapshot taken with the decrementer interrupt pending restored a guest with no clock (not yet on the fork) |
+| 0017 | `openpic-lines-over-loadvm` | `macosx`, `macos9` — an external interrupt pending at the snapshot was lost, and the restored guest's network card stayed deaf (not yet on the fork; every `mac99` and OpenPIC station is exposed) |
+| 0018 | `ui-absolute-pointer-when-any-tablet` | `macosx` — a visitor's pointer did not move when the guest had polled the built-in USB mouse last (not yet on the fork) |
 
 Retired numbers are **not** reissued: `0009` and `0010` stay struck through so a
 reference to them in an old report or registry field still resolves.
@@ -213,7 +215,7 @@ translations and swaps them. For the same work the `macosx` guest needs half the
 host CPU (120 process starts 14.6 s before, 7.6 s after; `openssl md5` 6.6 s and
 3.5 s). The EDID hunk is what offers 1680x1050 to a Mac guest.
 
-**Build.** Fork `kernel-hive` 67f7e8b1e9 + `0013` + `0015` + `0016`, configured as in
+**Build.** Fork `kernel-hive` 67f7e8b1e9 + `0013` + `0015` to `0018`, configured as in
 `streamhost/stations/macos9/qemu-streamhost.sh`, stripped to
 `/opt/qemu-ppc-fast/bin`; `share/qemu` is a copy of `/opt/qemu-ppc/share/qemu`.
 `/opt/qemu-ppc` stays as it is for the goldens baked before 2026-12-23. The
@@ -227,6 +229,20 @@ restored `macos9` looked perfect, passed `checkpoint-guard`'s framebuffer proof 
 never ticked again. The sign: `info registers` shows `DECR` above `80000000` and
 falling steadily. It is a property of the snapshot, so every restore of that golden
 fails the same way; with the patch the same golden runs.
+
+## `0017-openpic-lines-over-loadvm.patch` — a restored Mac that hears no network
+
+`hw/intc/openpic.c`, `target/ppc/machine.c`. The same loss as `0016`, for external
+interrupts. The signs in `macosx`: ARP requests go unanswered while the guest sends
+SYNs, and any other interrupt (one pointer move) cures it. That is why a test that
+drives the guest first never sees it: **leave a restored guest alone for a minute and
+look whether its messenger signs in.**
+
+## `0018-ui-absolute-pointer-when-any-tablet.patch` — a pointer that ignores visitors
+
+`ui/input.c`. `info mice` shows the state: a star at *QEMU HID Mouse* instead of the
+tablet. QMP `input-send-event` finds the tablet either way, so prove a pointer through
+the daemon, with `scripts/dev/station-drive.py`. To force the bad order: `mouse_set 2`.
 
 ## `seabios/` — firmware patches (not QEMU, not on the fork)
 

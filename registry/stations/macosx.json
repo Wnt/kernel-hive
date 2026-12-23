@@ -195,7 +195,7 @@
   "emulator": {
     "family": "QEMU",
     "version": "11.0.2",
-    "source": "github.com/Wnt/qemu @ kernel-hive (11.0.2 + fast-poll + cpu/tb_env vmstate) + streamhost/qemu-patches 0013, 0015 and 0016, built to /opt/qemu-ppc-fast",
+    "source": "github.com/Wnt/qemu @ kernel-hive (11.0.2 + fast-poll + cpu/tb_env vmstate) + streamhost/qemu-patches 0013 and 0015 to 0018, built to /opt/qemu-ppc-fast",
     "driver": "mac99"
   },
   "ui": "desktop",

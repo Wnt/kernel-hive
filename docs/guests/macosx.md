@@ -81,7 +81,7 @@ racing disk transports here.
 - Launcher: `streamhost/stations/macosx/qemu-streamhost.sh` — carries the
   complete device set and the reasoning
 - Binary: `/opt/qemu-ppc-fast/bin/qemu-system-ppc` (QEMU 11.0.2, the standalone
-  kernel-hive fork plus patches `0013`, `0015` and `0016`, shared with `macos9`). Patch
+  kernel-hive fork plus patches `0013` and `0015` to `0018`, shared with `macos9`). Patch
   `0015` halves the host CPU this guest needs for the same work; see
   [`streamhost/qemu-patches/README.md`](../../streamhost/qemu-patches/README.md). Its
   `cpu/tb_env` vmstate patch is required for any PowerPC checkpoint.

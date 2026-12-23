@@ -6,7 +6,7 @@
   14.6 s of the server's CPU and now takes 7.6 s. The emulator used to forget every
   address translation each time the system entered or left its kernel; now it keeps
   them.
-- It is on the museum's network. iChat AV signs in by itself and HiveBot is in the
+- It is on the museum's network. iChat AV signs in by itself, also after a nap, and HiveBot is in the
   Buddy List, Safari opens the museum's old web, and the
   [HP printer](station:hpm477) is in every Print dialog.
 

@@ -1,0 +1,56 @@
+From: Kernel Hive lab <lab@localhost>
+Subject: [PATCH] openpic: drive the CPU lines again after loadvm
+
+The CPU does not carry the state of its interrupt lines.  An interrupt that
+the OpenPIC had raised and the CPU had not taken yet at the snapshot was lost
+in the restore: the PIC believed its line was up, so it never raised it again.
+On mac99 the network card then stopped receiving until some other device
+interrupted.
+---
+diff --git a/hw/intc/openpic.c b/hw/intc/openpic.c
+index cd353a0..30d44a7 100644
+--- a/hw/intc/openpic.c
++++ b/hw/intc/openpic.c
+@@ -1460,6 +1460,28 @@ static int openpic_post_load(void *opaque, int version_id)
+         write_IRQreg_ivpr(opp, i, opp->src[i].ivpr);
+     }
+ 
++    /*
++     * The CPU does not carry the state of its input lines, and the loop above
++     * only acts on changes. Drive the lines again, or an interrupt that was
++     * raised but not yet taken at the snapshot is lost, and with it every
++     * further one of a level source that nobody serves.
++     */
++    for (i = 0; i < opp->nb_cpus; i++) {
++        IRQDest *dst = &opp->dst[i];
++        int n;
++
++        for (n = 0; n < OPENPIC_OUTPUT_NB; n++) {
++            bool on = n == OPENPIC_OUTPUT_INT ?
++                dst->raised.priority > dst->ctpr &&
++                dst->raised.priority > dst->servicing.priority :
++                dst->outputs_active[n] > 0;
++
++            if (dst->irqs && on) {
++                qemu_irq_raise(dst->irqs[n]);
++            }
++        }
++    }
++
+     return 0;
+ }
+ 
+diff --git a/target/ppc/machine.c b/target/ppc/machine.c
+index f35ea9b..af829fa 100644
+--- a/target/ppc/machine.c
++++ b/target/ppc/machine.c
+@@ -329,6 +329,9 @@ static int cpu_post_load(void *opaque, int version_id)
+         pmu_mmcr01a_updated(env);
+     }
+ 
++    /* Interrupt controllers may have driven their lines before this. */
++    ppc_maybe_interrupt(env);
++
+     return 0;
+ }
+ 

@@ -75,6 +75,12 @@ end repeat
 tell application "Finder" to open file "ICQ" of desktop
 ```
 
+**After a long sleep ICQ does not come back by itself.** When the gateway has dropped the
+connection, ICQ 3.4 shows *Error Logging in: The connection has timed out*, with *Auto-reconnect
+to server* on or off. OK and then *Connect* sign it in again, and so does a reset. An applet
+cannot do it: ICQ answers `close window` and `quit` from AppleScript, but its modal loop
+goes on, and `status` and `connected` of its scripting dictionary only return errors.
+
 ## Printing
 
 LaserWriter 8 sends over LPR to `10.99.0.50` with the PPD that `macos753` uses,

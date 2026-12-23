@@ -124,7 +124,13 @@ def live_stations(roster: dict, have: set[str]) -> list[dict]:
 
 
 def ssi_contacts_for(roster: dict, station: str, live: list[dict]) -> list[dict]:
-    """One station's server-side SSI cross-list: the bot + every OTHER live station."""
+    """One station's server-side SSI cross-list: the bot + every OTHER live station.
+
+    A station with `ssiContacts: "bot"` gets the bot alone: iChat has no use for the
+    alias TLV and would show the fleet as a column of bare numbers.
+    """
+    if station_entry(roster, station).get("ssiContacts") == "bot":
+        return [roster["bot"]]
     return [roster["bot"], *[s for s in live if s["station"] != station]]
 
 

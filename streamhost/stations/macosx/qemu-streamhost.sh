@@ -40,7 +40,7 @@
 #
 # TCG, NO KVM: ppc guest on x86 host.
 #
-# /opt/qemu-ppc-fast is the same fork plus streamhost/qemu-patches 0013, 0015, 0016:
+# /opt/qemu-ppc-fast is the same fork plus streamhost/qemu-patches 0013, 0015 to 0018:
 # half the host CPU for the same work, and the mode list that has 1680x1050 (the
 # 16:10 desktop of a Cinema Display). On /opt/qemu-ppc the guest falls back to a
 # smaller mode.
