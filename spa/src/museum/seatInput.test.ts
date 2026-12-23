@@ -13,6 +13,7 @@ vi.mock('../ui/grid/StreamView/env', () => ({ isTouchDevice: () => true }));
 
 /** A page of 400 by 800 with the machine's screen, 640 by 480, on its upper 300 pixels. */
 function sit({ rel = false } = {}) {
+  const asked = { paused: false };
   const page = Object.assign(new EventTarget(), {
     setTimeout: (fn: () => void, ms: number) => setTimeout(fn, ms), clearTimeout: (id: number) => clearTimeout(id),
   });
@@ -25,6 +26,7 @@ function sit({ rel = false } = {}) {
     sendMouseMoveRel: (x: number, y: number) => sent.push(`by ${x},${y}`),
     sendMouseButton: (b: number, down: boolean, x?: number, y?: number) => sent.push(`${down ? '+' : '-'}${b}${x === undefined ? '' : ` ${x},${y}`}`),
     getResolution: () => ({ w: 640, h: 480 }), setAudioEnabled: () => {}, releaseAllKeys: () => {},
+    sendKeyEvent: ({ code }: KeyboardEvent, down: boolean) => sent.push(`${down ? '+' : '-'}${code}`),
   } as unknown as StreamControlHandle;
   const zoom = vi.fn();
   const onLeave = vi.fn();
@@ -44,7 +46,7 @@ function sit({ rel = false } = {}) {
   }
   act(() => { create(createElement(Probe)); });
   const stop = listenAtSeat(canvas, hall, { touch, pressed, spot }, () => ({
-    control, paused: false, onInput: () => {}, onHold: () => {}, onLeave, onKeyboard, keys: null,
+    control, paused: asked.paused, onInput: () => {}, onHold: () => {}, onLeave, onKeyboard, keys: null,
   }));
   const fire = (type: string, x: number, y: number, more: Partial<PointerEvent> = {}) => act(() => {
     const event = Object.assign(new Event(type, { cancelable: true }), {
@@ -60,7 +62,10 @@ function sit({ rel = false } = {}) {
     fire('pointerup', x, y, more);
     fire('click', x, y, more);
   };
-  return { fire, tap, sent, zoom, onLeave, onKeyboard, stop, pressed, touch: () => touch };
+  const key = (type: string, code: string) => {
+    window.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), { key: code, code }));
+  };
+  return { asked, key, fire, tap, sent, zoom, onLeave, onKeyboard, stop, pressed, touch: () => touch };
 }
 
 describe('at a machine in the hall', () => {
@@ -144,6 +149,19 @@ describe('at a machine in the hall', () => {
     window.dispatchEvent(Object.assign(new Event('keydown', { cancelable: true }), { key: 'Escape', code: 'Escape' }));
     vi.advanceTimersByTime(5000);
     expect(sent).toEqual(['+0 80,80', '-0 80,80', 'left']);
+  });
+
+  it('a key held as a page comes over the machine still comes up, and a tapped Escape does not get up', () => {
+    const { asked, key, sent, onLeave } = sit();
+    vi.stubGlobal('document', Object.assign(document, { fullscreenElement: null }));
+    key('keydown', 'KeyA');
+    key('keydown', 'Escape');
+    asked.paused = true;
+    key('keyup', 'KeyA');
+    key('keyup', 'Escape');
+    vi.advanceTimersByTime(5000);
+    expect(sent).toEqual(['+KeyA', '-KeyA']);
+    expect(onLeave).not.toHaveBeenCalled();
   });
 
   it('the next tap after the button is a right click, with a finger and with a pen', () => {
