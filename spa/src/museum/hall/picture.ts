@@ -8,7 +8,7 @@ import {
   UnsignedIntType, Vector2, Vector3, WebGLRenderTarget, ZeroFactor,
   type BufferGeometry, type IUniform, type Material, type Object3D, type Scene, type Texture, type WebGLRenderer,
 } from 'three';
-import { LEAN } from './lean';
+import { PLAIN } from './lean';
 import type { Place } from './place';
 import { floorInSight, MIRROR, mirroringFloors, underFloor } from './shine';
 
@@ -333,7 +333,7 @@ export class Darkroom {
 
   constructor(private renderer: WebGLRenderer, plainly: (draw: () => void) => void) {
     const able = renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float');
-    this.picture = LEAN || !able ? null : new Picture(renderer, plainly);
+    this.picture = PLAIN || !able ? null : new Picture(renderer, plainly);
   }
 
   /** Whether things that come now will be drawn on a picture first, which takes other shaders than the page. */

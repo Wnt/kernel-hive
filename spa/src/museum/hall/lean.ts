@@ -5,6 +5,8 @@ import { ImageBitmapLoader, Mesh, type Material, type Object3D, type Texture, ty
 import type { GLTFLoaderPlugin, GLTFParser } from 'three/addons/loaders/GLTFLoader.js';
 
 export const LEAN = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+/** Without floor mirror, beams and glow. A phone gets them only at ?picture=full, to measure what they cost it. */
+export const PLAIN = LEAN && new URLSearchParams(window.location.search).get('picture') !== 'full';
 
 /** Longest sides in pixels: of the pictures one sees, and of those that only shape the shine. */
 export interface Sizes { color: number; other: number }
