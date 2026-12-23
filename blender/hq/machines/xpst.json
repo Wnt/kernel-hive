@@ -786,6 +786,14 @@
     "The older drive of a second machine of the same model, as the first one has a later replacement"
    ],
    [
+    "Inside",
+    "The system board is read from square-on video frames of T500 machines and of an earlier XPS with nearly the same board, scaled by its mounting holes. Drive cage, supply, beam, air duct and card guide are scaled from frames of open towers. The order of the steps follows Dell's owner's manual."
+   ],
+   [
+    "Estimates inside",
+    "The solder side of the system board, the far sides of the drive cage and of the card guide, the undersides of the drives, the component sides of both cards, the hard drive's circuit board and the heights of small parts. Single tracks and tiny parts are drawn in the manner of the board."
+   ],
+   [
     "Left out",
     "Loudspeakers, mains cords, and the serial number and service tag"
    ],
@@ -965,5 +973,49 @@
     ]
    ]
   ]
- }
+ },
+ "open": [
+  {
+   "unit": "xpst",
+   "name": "Tower",
+   "views": {
+    "0": [
+     [
+      0.52,
+      0.76,
+      1.4
+     ],
+     [
+      0.0,
+      0.165,
+      0.06
+     ]
+    ],
+    "2": [
+     [
+      -1.4,
+      0.66,
+      0.85
+     ],
+     [
+      -0.3,
+      0.2,
+      -0.05
+     ]
+    ],
+    "10": [
+     [
+      -1.0,
+      0.98,
+      1.75
+     ],
+     [
+      -0.5,
+      0.13,
+      0.08
+     ]
+    ]
+   }
+  }
+ ]
 }

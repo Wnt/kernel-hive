@@ -521,16 +521,16 @@ def cable_power(k):
     four = ("yellow", "black", "black", "red")
     for i, c in enumerate(four):  # to the disk backplane, down behind the grey ribbon
         o = i * 2.2
-        out.append(k.wire([(-14, 84, 356 - o), (-10, 62, 352 - o), (8, 40, 360 - o), (20, 0, 361 - o), (34, -36, 354 - o), (56, -55 - 0.5 * o, 326),
-                           (64, -56 - 0.5 * o, 260), (66, -54 - 0.5 * o, 200), (62, -50 - o, 168 - o), (58, -62 - o, 152 - o), (62, -78 - o, 158 - o),
+        out.append(k.wire([(-14, 84, 356 - o), (-10, 62, 352 - o), (8, 40, 360 - o), (20, 0, 361 - o), (34, -18, 354 - o), (56, -24 - 0.5 * o, 312), (63, -36 - 0.5 * o, 286),
+                           (64, -45 - 0.5 * o, 250), (66, -53 - 0.5 * o, 200), (62, -50 - o, 168 - o), (58, -62 - o, 152 - o), (62, -78 - o, 158 - o),
                            (74, -79.6 - i * 4.3, 177), (77, -79.6 - i * 4.3, 182)], 0.95, c, 5, 4))  # fmt: skip
         out.append(k.wire([(-16, 84, 362 - o), (-20, 66, 354 - o), (-22, 68, 370 - o), (-18, 56 - o, 384 - o), (-14, 24, 384.5 - o), (-10 + i * 4.8, -8, 380.5),
                            (-10 + i * 4.8, -22, 380.5)], 0.95, c, 5, 4))  # fmt: skip
         # spare drive lead that hangs unused beside the board
-        out.append(k.wire([(20 + i, 0, 358), (34, -34, 350), (58 + 0.4 * o, -52, 318), (74, -53, 240), (78, -53, 120), (72, -56 - 0.4 * o, 66),
-                           (66, -62 - 0.5 * o, 52), (62 + 0.6 * o, -70, 42 + 0.5 * o)], 0.95, ("yellow", "black", "black", "yellow")[i], 4, 3))  # fmt: skip
-    plug = k.box(58, 70, -84, -68, 30, 40, "black", 0.8)
-    out.append(geo.move(plug, rot=(-40, 0, 0), about=(64, -70, 40)))
+        out.append(k.wire([(20 + i, 0, 358), (34, -16, 350), (58 + 0.4 * o, -24, 312), (70, -38, 284), (74, -46, 240), (78, -48, 150), (78, -47 - 0.4 * o, 98),
+                           (70, -61 - 0.5 * o, 86), (62 + 0.6 * o, -70, 82 + 0.5 * o)], 0.95, ("yellow", "black", "black", "yellow")[i], 4, 3))  # fmt: skip
+    plug = k.box(58, 70, -84, -68, 70, 80, "black", 0.8)
+    out.append(geo.move(plug, rot=(-40, 0, 0), about=(64, -70, 80)))
     out.append(k.box(64, 75.9, -97, -75, 177.6, 186.4, "ivory", 0.8))
     out.append(k.box(-14, 8, -23.4, -12, 376.4, 384.6, "white", 0.8))
     path = [
@@ -539,7 +539,7 @@ def cable_power(k):
         (-4, 46, 352),
         (10, 30, 350),
         (24, -6, 352),
-        (40, -34, 344),
+        (40, -20, 344),
     ]  # the loom's common run
     out += bundle(k, ("black", "yellow", "black", "red", "black", "orange", "black", "yellow", "black"), path, 0.95)
     out += [tie(k, -20, 63, 350, 8.4, "y", "black"), tie(k, 10, 30, 352, 7.4, "y", "clip")]
@@ -704,7 +704,7 @@ def ultra20_open(a, arts):
         ao=(1024, 1024),
     )
     add("panel_side", [*units.side_panel(k), *by["thumbs"]], "Side panel",
-        [shift(1, 0, 24, 0), hinge(1, (lid, 0, 19.3), (0, 1, 0), -90), shift(1, -70, -24, -16)],
+        [shift(1, 0, 18, 0), hinge(1, (lid, 0, 19.3), (0, 1, 0), -90), shift(1, -70, -18, -16)],
         "Two green thumbscrews at the back; then the panel slides back and tilts away.")  # fmt: skip
     add(
         "panel_bezel",
@@ -717,7 +717,9 @@ def ultra20_open(a, arts):
         "cable_sata",
         cable_sata(inky),
         "SATA cables",
-        [during(0.3, 0.55, shift(3, -190, 0, 0)), during(0.55, 0.8, shift(3, 0, -70, 390))],
+        [during(0, 0.014, shift(3, -8, 0, 0)),
+         during(0.014, 0.09, shift(3, -180, -45, 0)),
+         during(0.09, 0.25, shift(3, -2, -25, 390))],
         "From the motherboard to the SATA backplane.",
         ao=None,
     )
@@ -725,7 +727,11 @@ def ultra20_open(a, arts):
         "cable_ide",
         cable_ide(inky),
         "IDE ribbon cable",
-        [during(0.2, 0.45, shift(3, -250, 0, 0)), during(0.45, 0.75, shift(3, 0, -25, 330))],
+        [during(0.25, 0.264, shift(3, -5, 0, 0)),
+         during(0.264, 0.277, shift(3, -3, 0, 0)),
+         during(0.277, 0.296, shift(3, -45, 15, -15)),
+         during(0.296, 0.369, shift(3, -195, 0, 0)),
+         during(0.369, 0.5, shift(3, -2, -40, 345))],
         "Connects the DVD drive to the motherboard.",
         ao=None,
     )
@@ -733,17 +739,19 @@ def ultra20_open(a, arts):
         "cable_front",
         cable_front(inky),
         "Front panel cables",
-        # last of the three: back from behind the drive cage first, then out past it
-        [
-            during(0.4, 0.52, shift(3, 0, 15, 0)),
-            during(0.52, 0.8, shift(3, -200, 0, 0)),
-            during(0.8, 1, shift(3, 0, -275, 150)),
-        ],
+        # last of the three, low and close past the lip of the open side and the system fan
+        [during(0.5, 0.515, shift(3, -16, 0, -4)),
+         during(0.515, 0.536, shift(3, -44, 0, 0)),
+         during(0.536, 0.567, shift(3, -65, 4, 0)),
+         during(0.567, 0.591, shift(3, -50, 0, 0)),
+         during(0.591, 0.608, shift(3, -25, 0, 24)),
+         during(0.608, 0.75, shift(3, 0, -264, 130))],
         "USB, FireWire, audio and the power button to the motherboard.",
         ao=None,
     )
     for n in (1, 2):
-        add(f"hdd_{n}", units.hdd(inky, n), f"Hard disk {n}", [shift(4, -250 - 40 * (n - 1), 0, 0)],
+        add(f"hdd_{n}", units.hdd(inky, n), f"Hard disk {n}", [shift(4, -310 - 40 * (n - 1), 0, 0),
+             during(0, 0.1, shift(9, 0, -12, 0)), during(0.9, 1, shift(9, 0, 12, 0))],
             "250 GB SATA disk in Sun's bracket. It pulls out of the side.")  # fmt: skip
     add(
         "cdrom",
@@ -755,24 +763,30 @@ def ultra20_open(a, arts):
     add("io_board", [*by["io"], *io_board(k)], "Front I/O board", [during(0, 0.1, shift(4, 0, 0, 2.5)), during(0.1, 1, shift(4, 0, -195, 0))],
         "USB, FireWire, audio and the power button.")  # fmt: skip
     add("psu", [*by["psu"], *psu(k)], "Power supply",
-        [shift(5, 0, -14, -9), shift(5, -230, 0, 0), shift(5, 0, 150, 215)], "AcBel 400 W, Sun part number 300-1794.")  # fmt: skip
+        # forward and down under the lip of the open side, out, then clear of the case
+        [during(0, 0.207, shift(5, -24, -24, -12)), during(0.207, 0.413, shift(5, -36, -8, -4)),
+         during(0.413, 0.62, shift(5, -170, 2, 1)), during(0.62, 1, shift(5, 0, 166, 221))],
+        "AcBel 400 W, Sun part number 300-1794.")  # fmt: skip
     add(
         "cable_power",
         cable_power(inky),
         "Power cables",
-        # the leads swing back about their exit from the supply, so that they clear the drive cage in step 5
-        [during(0, 0.1, shift(3, -26, 0, 0)), during(0.1, 0.2, hinge(3, (-6, 84, 350), (1, 0, 0), 8))],
+        # the leads swing back about their exit from the supply, then the plugs pull off;
+        # in step 5 they swing further back and dip on the way out, behind the drive cage
+        [during(0.75, 0.85, hinge(3, (-6, 84, 350), (1, 0, 0), 8)), during(0.85, 1, shift(3, -26, 0, 0)),
+         during(0, 0.15, hinge(5, (-6, 84, 350), (1, 0, 0), 8)), during(0.92, 1, hinge(5, (-6, 84, 350), (1, 0, 0), -8)),
+         during(0, 0.12, shift(5, 0, 0, -10)), during(0.92, 1, shift(5, 0, 0, 10))],
         "Leave the box together with the power supply.",
         parent="psu",
         ao=None,
     )
-    add("card_quadro", [*by["card"], *units.graphics(k)], "Graphics card", [shift(6, 0, -11, 0), shift(6, -60, -9, 0), shift(6, -380, 56, -40), hinge(6, (27, 110, 150), (0, 1, 0), 70)],
+    add("card_quadro", [*by["card"], *units.graphics(k)], "Graphics card", [shift(6, 0, -11, 0), shift(6, -60, -21, 0), shift(6, -380, 68, -40), hinge(6, (27, 110, 150), (0, 1, 0), 70)],
         "nVidia Quadro FX 1400, PCI Express x16.")  # fmt: skip
     add(
         "fan",
         units.fan(k),
         "System fan",
-        [during(0, 0.3, shift(6, 0, -13, 0)), during(0.3, 1, shift(6, -220, 0, 0))],
+        [during(0, 0.3, shift(6, 0, -18, 0)), during(0.3, 0.85, shift(6, -220, 0, 0)), during(0.85, 1, shift(6, 0, 5, 0))],
         "92 mm Delta fan that blows out of the back.",
     )
     add("heatsink", units.heatsink(k), "CPU heatsink and fan", [shift(7, -350, 0, 0)],
@@ -790,9 +804,12 @@ def ultra20_open(a, arts):
         units.cage(k),
         "Drive cage",
         [
-            during(0, 0.1, shift(8, 0, 3, 0)),
-            during(0.1, 0.5, shift(8, -60, 0, 0)),
-            during(0.5, 1, shift(8, -90, -3, 0)),
+            during(0, 0.15, shift(8, 0, 18, 0)),
+            during(0.15, 0.5, shift(8, -60, 0, 0)),
+            during(0.5, 1, shift(8, -90, -18, 0)),
+            # out of the motherboard's way in step 9, and back
+            during(0, 0.1, shift(9, 0, -12, 0)),
+            during(0.9, 1, shift(9, 0, 12, 0)),
         ],
         "Holds the two hard disks above the lower grille.",
     )
@@ -800,10 +817,11 @@ def ultra20_open(a, arts):
         "backplane",
         units.backplane(inky),
         "SATA backplane",
-        [shift(8, -60, 0, 0)],
+        [shift(8, -60, 0, 0), during(0, 0.1, shift(9, 0, -12, 0)), during(0.9, 1, shift(9, 0, 12, 0))],
         "The disks plug straight into its connectors.",
     )
-    add("mainboard", [*by["ports"], *mainboard(k)], "Motherboard", [shift(9, 0, -16, 0), shift(9, -200, 0, 0)],
+    add("mainboard", [*by["ports"], *mainboard(k)], "Motherboard", [during(0.1, 0.14, shift(9, -4, 0, 0)), during(0.14, 0.22, shift(9, 0, 0, 14)), during(0.22, 0.4, shift(9, 0, -19, 0)),
+         during(0.4, 0.9, shift(9, -196, 0, 0)), during(0.9, 1, shift(9, 0, 3, -14))],
         "Tyan Tomcat K8E (S2865) with the nVidia nForce4 Ultra chipset.", ao=(1024, 1024))  # fmt: skip
     add("ic_opteron", units.cpu(k), "AMD Opteron processor", [shift(10, -70, 0, 0)],
         "Socket 939, one 64-bit core.", "mainboard")  # fmt: skip
