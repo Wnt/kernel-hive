@@ -131,12 +131,12 @@ def logo_keyboard(k=24):
 
 def badge1950(k=20):
     w, h = 66.6, 13.9
-    im = art.Image.new("RGB", (round(w * k), round(h * k)), (116, 129, 152))
+    im = art.Image.new("RGB", (round(w * k), round(h * k)), (146, 147, 143))
     d = art.ImageDraw.Draw(im)
-    d.rectangle((0, 0, im.width - 1, im.height - 1), outline=(150, 162, 182), width=round(0.25 * k))
-    c = commodore(39.4 * k, (222, 226, 232), 0.142)
+    d.rectangle((0, 0, im.width - 1, im.height - 1), outline=(170, 171, 167), width=round(0.25 * k))
+    c = commodore(39.4 * k, (240, 241, 238), 0.142)
     im.paste(c, (round(4 * k), round(6.9 * k - c.height / 2)), c)
-    n = ink("1950", face("Michroma.ttf", 200), (222, 226, 232), 17.6 * k, 4.3 * k, 9)
+    n = ink("1950", face("Michroma.ttf", 200), (240, 241, 238), 17.6 * k, 4.4 * k, 12)
     im.paste(n, (round(44.4 * k), round(6.75 * k - n.height / 2)), n)
     return im.convert("RGBA")
 
@@ -380,9 +380,11 @@ WORDS = {  # rear panel legends: text, width, capital height (mm), off 900137589
 
 
 def artwork(a):
+    from machines import a3000_mon_art
+
     out = {}
-    at = art.Atlas(2048, 2048, bg=(30, 31, 34, 255), pad=6)
-    dt = art.Atlas(2048, 1536, pad=6)
+    at = art.Atlas(2048, 3072, bg=(30, 31, 34, 255), pad=6)
+    dt = art.Atlas(2048, 3072, pad=6)
 
     def put(name, pic, atlas=at):
         out[name] = (atlas.add(pic.convert("RGBA")), pic.width / pic.height)
@@ -402,6 +404,7 @@ def artwork(a):
     for n, c in SWATCH.items():
         r = at.add(art.Image.new("RGB", (18, 18), c))
         out["swatch"][n] = ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
+    a3000_mon_art.add(put, dt)
     at.im.convert("RGB").save(f"{a}/a3000_plates.png")
 
     put("front", logo_front(), dt)

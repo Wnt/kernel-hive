@@ -97,9 +97,10 @@ def cables(m):
     geo.shade(out[1], math.radians(80))
     vx, vz, vy = rear.X(rear.VGA[0]), rear.VGA[1], UNIT[1] + rear.F + 0.3
     out += ports.dsub_plug(m, vx, vz, vy, 31.5, 15.5, 32, "cable", 24.99, 7.6, 2.5, 9)
+    # the display cord leaves its rear on the right, falls behind the computer and crosses to the port along the desk
     sx, sy, sz = (p + q for p, q in zip(mon.EXIT, MON, strict=True))
-    sy += 19
-    p = [(sx, sy - 2, sz), (sx, sy + 8, sz - 1), (sx - 2, sy + 28, sz - 26), (sx - 6, sy + 40, 120), (sx - 12, sy + 44, 60), (vx + 4, vy + 78, 22), (vx, vy + 58, vz), (vx, vy + 47, vz)]
+    p = [(sx, sy, sz), (sx, sy + 16, sz), (sx - 3, sy + 42, sz - 26), (sx - 10, sy + 58, 140), (sx - 20, sy + 66, 56), (sx - 46, sy + 74, 9), (sx - 84, sy + 78, 3.8), (0, sy + 78, 3.8),
+         (vx + 44, vy + 88, 3.8), (vx + 10, vy + 82, 5), (vx, vy + 64, vz - 2), (vx, vy + 47, vz)]  # fmt: skip
     return [*out, geo.tube("video", p, 3.8, c, 10, 6)]
 
 
@@ -134,7 +135,7 @@ def build(a, arts):
     uy = UNIT[1]
     return {
         "groups": {"system": body, "monitor": parts, "keyboard": keys, "cables": cords},
-        "glass": glass, "ground": paint(m["cream"]), "far": lambda: far_solids(m), "noao": (),
+        "glass": glass, "ground": paint(m["cream"]), "far": lambda: far_solids(m), "noao": (), "far_size": 2048,
         "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "keyboard": (2048, 1024), "cables": (512, 512)},
         "planar": {"keyboard": ("keywhite", "keygrey")},
         "panels": {
