@@ -30,6 +30,8 @@ interface Spec {
   exposure: number;
   screens: number;
   sky: [number, number, number];
+  /** The way it shines, and its colour; only the entrance hall has clear glass in its roof. */
+  sun?: { way: [number, number, number]; color: [number, number, number] };
   place: Placement;
   lamps: Lamp[];
   materials: Record<string, { color: string; tex: string | null; emit: number; alpha?: number }>;

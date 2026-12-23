@@ -120,7 +120,7 @@ const DEVELOP = `
 /** The sun over the entrance hall, as blender/halls/concepts/kaari.py has it. */
 const SUN = { way: new Vector3(0.42, -1, -0.62).normalize(), color: new Vector3(1, 0.86, 0.66) };
 
-const LOOK = { glow: 0.07, beams: 0.012, corners: 0.35 };
+const LOOK = { glow: 0.07, beams: 0.012, corners: 0.2 };
 
 /** Keeps the tone curve and the sunbeams off a see-through thing that is to be read. */
 export function asItIs(mesh: Mesh<BufferGeometry, Material>) {
@@ -168,7 +168,11 @@ class Picture {
   lay(walls: Mesh[]) { this.floors.push(...mirroringFloors(walls)); }
 
   /** Finds out where the sun falls through the dome. Nothing in the hall moves, so once is enough. */
-  shine(walls: Mesh[], dome: Vector3) {
+  shine(walls: Mesh[], dome: Vector3, from: Place['spec']['sun']) {
+    if (from) {
+      SUN.way.fromArray(from.way).normalize();
+      SUN.color.fromArray(from.color);
+    }
     const { renderer } = this;
     const reach = Math.hypot(dome.x, dome.y) * 1.05;
     const sun = new OrthographicCamera(-reach, reach, reach, -reach, 1, reach * 4);
@@ -336,11 +340,11 @@ export class Darkroom {
   get develops() { return this.picture !== null && !this.leaving; }
 
   /** A place now stands in the hall. The entrance hall is the one with clear glass in its roof. */
-  open({ walls, group }: Pick<Place, 'walls' | 'group'>, sunny: boolean) {
+  open({ walls, group, spec }: Pick<Place, 'walls' | 'group' | 'spec'>, sunny: boolean) {
     this.picture?.lay(walls);
     if (!sunny) return;
     const shell = new Box3().setFromObject(group.children.reduce((a, b) => (tall(b) > tall(a) ? b : a)));
-    this.picture?.shine(walls, shell.max);
+    this.picture?.shine(walls, shell.max, spec.sun);
   }
 
   /** Says whether the next picture will differ although nothing in the hall moves. */
