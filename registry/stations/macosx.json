@@ -36,7 +36,7 @@
       "exec_key": null,
       "console": "fb",
       "udp_port": 54218,
-      "notes": "Mac OS X 10.3 Panther under TCG on mac99. NO NIC by operator scope. Absolute pointer via usb-tablet. Reset is loadvm golden; warm system_reset is not trusted on -M mac99 (see macos9)."
+      "notes": "Mac OS X 10.3 Panther under TCG on mac99. On the retronet at 10.99.0.45 (sungem, DHCP), DNS names lead to the gateway. Absolute pointer via usb-tablet. Reset is loadvm golden; warm system_reset is not trusted on -M mac99 (see macos9)."
     }
   },
   "render": {
@@ -116,7 +116,7 @@
         "--env-append-file",
         "$T/macosx/station.env.fixture"
       ],
-      "deviceSetId": "macosx-mac99-pmu-g4-1024x768x32-usbtablet-nonic",
+      "deviceSetId": "macosx-mac99-pmu-g4-1680x1050x32-usbtablet-sungem",
       "launcher": "streamhost/stations/macosx/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/macosx/station.env.fixture",
       "binary": "/opt/qemu-ppc/bin/qemu-system-ppc",
@@ -133,7 +133,7 @@
         "-M mac99,via=pmu -cpu g4",
         "-g 1024x768x32",
         "-display dbus,p2p=on",
-        "-nic none (deliberate: no networking on this station)",
+        "-netdev tap,ifname=macosxrn0 -device sungem (retronet, DHCP reservation)",
         "-device usb-tablet (MEASURED absolute pointer; macos9 cannot do this)",
         "-drive file=$D/disk.qcow2,format=qcow2,cache=writeback,aio=threads",
         "-loadvm golden -S (when the checkpoint exists)",
@@ -187,7 +187,7 @@
       "System Preferences"
     ],
     "blurb": "Aqua arrives: Apple’s NeXT-derived Unix foundation becomes the Macintosh, with protected memory, the Dock and a rebuilt Finder on the same PowerPC machine as the classic Mac OS it replaced.",
-    "notes": "Mac OS X 10.3 Panther on QEMU mac99 under TCG, on the same emulated Power Mac G4 as the macos9 exhibit. 10.2 Jaguar was the first target and panics on this machine inside IOSCSIMultimediaCommandsDevice/IODVDStorageFamily (its ATAPI CD stack cannot drive the emulated optical device) — do not switch back. Unlike macos9 this guest drives QEMU's usb-tablet natively, so the pointer is truly absolute at unity scale. Installed from disc 1 alone, customised down to Essential System Software + BSD Subsystem (1.1 GB, which is also what removes the installer's demand for disc 2). No networking, deliberately."
+    "notes": "Mac OS X 10.3 Panther on QEMU mac99 under TCG, on the same emulated Power Mac G4 as the macos9 exhibit. 10.2 Jaguar was the first target and panics on this machine inside IOSCSIMultimediaCommandsDevice/IODVDStorageFamily (its ATAPI CD stack cannot drive the emulated optical device) — do not switch back. Unlike macos9 this guest drives QEMU's usb-tablet natively, so the pointer is truly absolute at unity scale. Installed from disc 1 alone, customised down to Essential System Software + BSD Subsystem (1.1 GB, which is also what removes the installer's demand for disc 2). On the retronet with a messenger and the museum printer."
   },
   "emulator": {
     "family": "QEMU",
@@ -197,10 +197,23 @@
   },
   "ui": "desktop",
   "network": {
-    "status": "none",
-    "note": "NO NIC AT ALL (-nic none, which suppresses QEMU's default user-mode sungem on mac99). Operator scope for this add: ordinary station first — no retronet, no networking. The guest's TCP/IP and AppleTalk control panels were never configured. The golden is baked with this device set; adding a NIC later means a cold re-bake (chokanji/macos753 pattern)."
+    "status": "host-only",
+    "note": "sungem (the machine's own GMAC) on a guarded tap of vmbr-rn, DHCP by reservation, no default route. Every name resolves to the retronet gateway."
   },
   "notes": [
     "LIVE 2026-09-20. Panther installed from disc 1 with a customised 1.1 GB package set; golden baked and restore-proven in a fresh process. The install wall — the installer refuses a freshly partitioned volume until QEMU is RESTARTED — is documented in docs/lab/MACOSX-WAVE.md."
-  ]
+  ],
+  "retronet": {
+    "planes": [
+      "web",
+      "icq",
+      "print"
+    ],
+    "address": "10.99.0.45",
+    "addressing": "dhcp",
+    "link": "tap macosxrn0 on vmbr-rn",
+    "guard": "MACOSXRN-IN",
+    "joined": "2026-12-23",
+    "doc": "docs/lab/retronet/STATION-macosx.md"
+  }
 }

@@ -36,7 +36,7 @@
       "exec_key": null,
       "console": "fb",
       "udp_port": 54150,
-      "notes": "no exec channel: Mac OS 9 has no shell, no telnet and no serial console - the framebuffer is the only observation surface. NO NIC by operator scope (ordinary station, no retronet). Warm reset is BROKEN on -M mac99 (system_reset hangs at the exception vector, NIP=0x4): reset is loadvm golden, cold boot is a fresh QEMU process, never system_reset."
+      "notes": "no exec channel: Mac OS 9 has no shell, no telnet and no serial console - the framebuffer is the only observation surface. On the retronet at 10.99.0.44 (sungem, DHCP). Warm reset is BROKEN on -M mac99 (system_reset hangs at the exception vector, NIP=0x4): reset is loadvm golden, cold boot is a fresh QEMU process, never system_reset."
     }
   },
   "render": {
@@ -46,7 +46,7 @@
     "bringUpGroup": 8,
     "signalOrder": 67,
     "actionMapOrder": 39,
-    "stationsManifestPrelude": "\n# macos9 (slot 150) — the fleet's FIRST PowerPC station: qemu-system-ppc\n#   -M mac99,via=pmu (Power Mac G4), Mac OS 9.2.2, from the kernel-hive QEMU\n#   fork installed to /opt/qemu-ppc (pve-qemu ships no ppc target). TCG only.\n#   via=pmu is MANDATORY (via=cuda breaks USB input) and the machine provides\n#   its OWN USB kbd+mouse — adding -device usb-kbd/usb-mouse splits input\n#   routing across two HID mice and clicks go nowhere. NO NIC (-nic none),\n#   deliberately: no retronet, no networking, by operator scope.\n#   RELATIVE USB HID pointer — Mac OS 9 has no usb-tablet driver; tracking\n#   pinned 'Very Slow' = linear 0.18 px/unit, hence SH_CURSOR_SCALE=5.5556.\n",
+    "stationsManifestPrelude": "\n# macos9 (slot 150) — the fleet's FIRST PowerPC station: qemu-system-ppc\n#   -M mac99,via=pmu (Power Mac G4), Mac OS 9.2.2, from the kernel-hive QEMU\n#   fork installed to /opt/qemu-ppc (pve-qemu ships no ppc target). TCG only.\n#   via=pmu is MANDATORY (via=cuda breaks USB input) and the machine provides\n#   its OWN USB kbd+mouse — adding -device usb-kbd/usb-mouse splits input\n#   routing across two HID mice and clicks go nowhere. NIC: sungem on the\n#   retronet (rn-tapnet.sh), DHCP by reservation.\n#   RELATIVE USB HID pointer — Mac OS 9 has no usb-tablet driver; tracking\n#   pinned 'Very Slow' = linear 0.18 px/unit, hence SH_CURSOR_SCALE=5.5556.\n",
     "bindingPrelude": ""
   },
   "stream": {
@@ -117,7 +117,7 @@
         "--env-append-file",
         "$T/macos9/station.env.fixture"
       ],
-      "deviceSetId": "macos9-mac99-pmu-g4-1024x768x32-nonic",
+      "deviceSetId": "macos9-mac99-pmu-g4-1024x768x32-sungem",
       "launcher": "streamhost/stations/macos9/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/macos9/station.env.fixture",
       "binary": "/opt/qemu-ppc/bin/qemu-system-ppc",
@@ -134,7 +134,7 @@
         "-M mac99,via=pmu -cpu g4",
         "-g 1024x768x32",
         "-display dbus,p2p=on",
-        "-nic none (deliberate: no networking on this station)",
+        "-netdev tap,ifname=macos9rn0 -device sungem (retronet, DHCP reservation)",
         "-drive file=$D/macos9-golden.qcow2,format=qcow2,cache=writeback,aio=threads",
         "-loadvm golden -S (when the checkpoint exists)",
         "-qmp unix:$D/qmp.sock,server=on,wait=off -pidfile $D/qemu.pid",
@@ -187,7 +187,7 @@
       "AppleScript"
     ],
     "blurb": "The last classic Mac OS — the platinum desktop Apple shipped alongside early Mac OS X, still with one menu bar, no protected memory, and the Finder as the whole machine.",
-    "notes": "The lineup's first PowerPC guest, and the end of the line that macos753 begins: the same Finder lineage five years and one architecture later. No networking, deliberately."
+    "notes": "The lineup's first PowerPC guest, and the end of the line that macos753 begins: the same Finder lineage five years and one architecture later. On the retronet with a messenger and the museum printer."
   },
   "emulator": {
     "family": "QEMU",
@@ -197,7 +197,20 @@
   },
   "ui": "desktop",
   "network": {
-    "status": "none",
-    "note": "NO NIC AT ALL (-nic none, which suppresses QEMU's default user-mode sungem on mac99). Operator scope for this add: ordinary station first — no retronet, no networking. The guest's TCP/IP and AppleTalk control panels were never configured. The golden is baked with this device set; adding a NIC later means a cold re-bake (chokanji/macos753 pattern)."
+    "status": "host-only",
+    "note": "sungem (the machine's own GMAC) on a guarded tap of vmbr-rn, DHCP by reservation, no default route. Every name resolves to the retronet gateway."
+  },
+  "retronet": {
+    "planes": [
+      "web",
+      "icq",
+      "print"
+    ],
+    "address": "10.99.0.44",
+    "addressing": "dhcp",
+    "link": "tap macos9rn0 on vmbr-rn",
+    "guard": "MACOS9RN-IN",
+    "joined": "2026-12-23",
+    "doc": "docs/lab/retronet/STATION-macos9.md"
   }
 }

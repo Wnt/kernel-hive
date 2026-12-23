@@ -40,10 +40,11 @@
 #
 # TCG, NO KVM: ppc guest on x86 host.
 #
-# NO NIC (-nic none): operator scope for this add is an ordinary station, no
-# retronet. QEMU would otherwise auto-create a user-mode sungem on mac99.
-# If networking is ever wanted it must go in BEFORE the first `savevm golden`
-# — a NIC added afterwards is a device-set change and a full re-bake.
+# NIC: sungem, the Ethernet of the machine itself; the guest has Apple's driver.
+# It is a real bridged port on the retronet (rn-tapnet.sh), DHCP by reservation,
+# no default route. The MAC is in the golden's device state: the real one is
+# RN_MACOSX_MAC in the box's registry/local.env, the placeholder below is for the
+# public repo. docs/lab/retronet/STATION-macosx.md
 #
 # NO AUDIO: QEMU's mac99 has no sound device in this fork.
 #
@@ -54,6 +55,10 @@ D=/data/vms/streamhost/stations/macosx
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
 sleep 0.3
 rm -f "$D/qmp.sock" "$D/qemu.pid"
+RN_MACOSX_MAC="$(sed -n 's/^RN_MACOSX_MAC=//p' /data/kernel-hive/registry/local.env 2>/dev/null | tail -1)"
+RN_MACOSX_MAC="${RN_MACOSX_MAC:-02:00:00:00:00:2d}"
+# The tap and its guard chain first: a guest never starts uncontained.
+"$D/rn-tapnet.sh" up
 LOADVM=""
 qemu-img snapshot -l "$D/disk.qcow2" 2>/dev/null | grep -qw golden && LOADVM="-loadvm golden -S"
 # streamhost display fast-poll (fork patch); its run-state idle gate keeps a
@@ -66,7 +71,8 @@ nohup /opt/qemu-ppc/bin/qemu-system-ppc \
   -M mac99,via=pmu -cpu g4 \
   -g 1024x768x32 \
   -display dbus,p2p=on \
-  -nic none \
+  -netdev tap,id=rn0,ifname=macosxrn0,script=no,downscript=no \
+  -device sungem,netdev=rn0,mac="$RN_MACOSX_MAC" \
   -device usb-tablet \
   -drive file=$D/disk.qcow2,format=qcow2,cache=writeback,aio=threads \
   $LOADVM \
