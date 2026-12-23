@@ -69,6 +69,22 @@ screen's actual text via `Ascii()`. That matters: four consecutive screens here
 differ by one line, and a lit-pixel or "did it change" wait cannot tell
 `ENTER USERID` from `ENTER CURRENT PASSWORD`. Nothing waits on a sleep.
 
+**One loop answers whatever step is on the screen, and repeats an answer that had
+no effect** (2026-12-23). The first version sent `TSO` once; under load that left
+visitors on `INPUT NOT RECOGNIZED`. What a clone showed about sending early:
+
+| What reaches VTAM | Screen | Cure |
+|---|---|---|
+| Enter without the text (keyboard still locked) | `INPUT NOT RECOGNIZED` | `Clear`, `TSO` again |
+| anything before VTAM owns the terminal | blank, for good: VTAM ignores that connection also after it is up | a new connection (`Disconnect`, `Connect`) |
+| a second, late `TSO` | `USERID TSO NOT AUTHORIZED ... REENTER -` | answer with the userid |
+
+`TSO` is asked for until `ENTER USERID` shows, waiting 15 s, then 30 s, and so
+on. Every later step is answered again after 15 s, but only while x3270 reports
+an unlocked keyboard (`x3270if -s 1` is `U`): x3270 queues input typed under the
+X clock and plays it into the next screen. The whole logon ends after 270 s
+(`MVS38_LOGON_TIMEOUT_S`), inside the launcher's 300 s wait for `logon.ok`.
+
 ### The Hercules logo is replaced, on purpose
 
 Stock `herclogo.txt` prints `$(VERSION)`, `$(HOSTNAME)`, `$(HOSTOS)`,

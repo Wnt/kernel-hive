@@ -1,0 +1,30 @@
+From: Kernel Hive museum
+Subject: atari400: a floating PORTB bit reads high on an XL, not "as last written"
+
+On the XL machines the PIA's port B drives the memory map: bit 0 enables the OS
+ROM, bit 1 disables BASIC. The board pulls those lines up, so a bit that the
+data direction register turns into an input goes HIGH. MAME kept its last
+driven value instead.
+
+Software written for the 400/800, where port B is joysticks 3 and 4, clears the
+whole PIA in one loop: $D301=0 (OS ROM off), $D302/$D303=0 (the same address is
+now the direction register), $D305=0 (mirror: all inputs). On the real machine
+the last write brings the OS ROM back within microseconds. Here it stayed off,
+the next interrupt jumped into RAM and the screen went black: Star Raiders does
+this at its cold start (seen 2026-12-23: PC running in page zero, OS ROM gone).
+
+The case the old code was written for still holds: bit 0 floats high, so the
+1200XL ROM is enabled at its jump.
+
+--- a/src/mame/atari/atari400.cpp
++++ b/src/mame/atari/atari400.cpp
+@@ -1889,7 +1889,8 @@ void a1200xl_state::pia_portb_w(uint8_t data)
+ 
+ 	// On a1200xl BIOS jumps from PC=0xc550, expecting ROM to be still
+ 	// enabled at PC=0xe40c, needing direction to work properly.
+-	const u8 new_mmu = (data & ~dir) | (m_mmu & dir);
++	// The lines have pull-ups: a bit set to input floats high.
++	const u8 new_mmu = data | dir;
+ 
+ 	if (m_mmu != new_mmu)
+ 	{
