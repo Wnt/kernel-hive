@@ -106,25 +106,32 @@ def slots(m, arts):
     w, h, cx, cz = zone(REAR, SLOTS)
     y = face(REAR)
     deep = y - 5.0
-    out = [geo.loft("slot_frame", [geo.xz(geo.rrect(w - 2 * i, h - 2 * i, 3.4, 3, cx, cz), t) for t, i in ((y, 0), (y + 0.3, 0.3), (y - 0.4, 1.0), (deep, 2.4))], m["alu"], False, False)]
     left = off(REAR, SLOTS[0], 0)[0]  # x falls towards the viewer's right
+    zs = [off(REAR, 0, v)[2] for v in CARD_V]
+    # top and viewer's left edge drop straight to the covers; the right-hand and the lower wall slope in
+    x1, x2, z1, z2 = left - w + 9.4, left - 0.9, zs[3] - 8.6, cz + h / 2 - 0.9
+    floor = geo.rrect(x2 - x1, z2 - z1, 3.0, 3, (x1 + x2) / 2, (z1 + z2) / 2)
+    rings = [geo.xz(geo.rrect(w - 2 * i, h - 2 * i, 3.4, 3, cx, cz), t) for t, i in ((y, 0), (y + 0.3, 0.3), (y - 0.3, 0.7))]
+    out = [geo.loft("slot_frame", [*rings, geo.xz(floor, deep)], m["alu"], False, False)]
 
     def bar(name, u0, u1, zc, hh, y0, y1, mat, r=0.3):
         return geo.prism(name, geo.rrect(u1 - u0, hh, r, 4, left - (u0 + u1) / 2, zc), "y", y0, y1, mat)
 
     back = geo.prism("slot_plate", geo.rrect(w - 4.6, h - 4.6, 3, 2, cx, cz), "y", deep - 1.2, deep, m["alu"])
-    zs = [off(REAR, 0, v)[2] for v in CARD_V]
     geo.cut(back, [geo.box("c", (91.5, 6, 13.6), (left - 48.4, deep, z - 6.8), None, 0) for z in zs])
     out.append(back)
     for i, z in enumerate(zs):
-        out.append(bar(f"slot_cover_{i + 1}" if i < 3 else "agp_bracket", 1.6, 93.4, z, 13.0, deep - 2.4, deep - 1.4, m["steel" if i < 3 else "chromate"]))
+        out.append(bar(f"slot_cover_{i + 1}" if i < 3 else "agp_bracket", 1.6, 93.4, z, 13.0, deep - 2.4, deep - 1.4, m["alu" if i < 3 else "chromate"]))
         if i < 3:
-            out.append(geo.bevel(emb := bar(f"slot_cover_{i + 1}_emboss", 4.4, 86, z, 9.4, deep - 1.5, deep - 0.9, m["steel"], 4.6), 0.4, 1) or emb)
+            out.append(geo.bevel(emb := bar(f"slot_cover_{i + 1}_emboss", 4.4, 86, z, 9.4, deep - 1.5, deep - 0.9, m["alu"], 4.6), 0.4, 1) or emb)
         for dz in (8.3, 10.6):  # the two pressed ribs above every slot
             out.append(geo.bevel(rib := bar("slot_rib", 7, 94, z + dz, 1.7, deep - 0.2, deep + 0.7, m["alu"], 0.8), 0.35, 1) or rib)
-    for v in (-33.0, -21.0):  # screws in the right-hand wall
-        c = geo.cylinder("slot_screw", 2.2, 0, 0.9, "x", m["steel"], (y - 2.6, off(REAR, 0, v)[2]), 12)
-        out.append(geo.move(c, (left - w + 1.4, 0, 0)))
+    a, b = (left - w + 0.7, y - 0.3), (x1, deep)  # the slots' numbers on the sloping wall, 1 for the graphics card
+    ln = math.dist(a, b)
+    run = ((a[0] - b[0]) / ln, (a[1] - b[1]) / ln, 0)
+    for i, z in enumerate(zs):
+        at = ((a[0] + b[0]) / 2 - run[1] * -0.08, (a[1] + b[1]) / 2 + abs(run[0]) * 0.08, z)
+        out.append(pt.mark(m, arts, f"slot_{4 - i}", 4.4, at, run))
     out.append(geo.box("fill_slots", (w - 5, 1, h - 5), (cx, deep - 6, cz - h / 2 + 2.5), m["black"], 0))
     # graphics card: DVI at the viewer's left, ADC at the right
     z = zs[3]
@@ -147,7 +154,7 @@ def slots(m, arts):
 
 
 def grille(m, c):
-    """Fan opening: grey moulded grid on the diagonal, 8.75 mm apart, thin ridges over paler sloping walls."""
+    """Fan opening: moulded grid on the diagonal, 8.75 mm apart, pale flat bars over darker sloping walls."""
     x, y, z = off(REAR, c[0], c[1])
     r = c[2]
 
@@ -155,7 +162,7 @@ def grille(m, c):
         return ports.circle(q, n, x, z)
 
     out = [geo.loft("fan_rim", [geo.xz(circ(r + 0.15), y + 0.02), geo.xz(circ(r - 0.45), y + 0.06), geo.xz(circ(r - 0.6), y - 2.0)], m["mplain"], False, False)]
-    out += [sh.pit(geo.loft("fan_wall", [geo.xz(circ(r - 0.6), y - 0.4), geo.xz(circ(r - 1.0), y - 7.0)], m["grid"], False, False))]
+    out += [sh.pit(geo.loft("fan_wall", [geo.xz(circ(r - 0.6), y - 0.4), geo.xz(circ(r - 1.0), y - 7.0)], m["slope"], False, False))]
     pitch = 8.75
     k = int(r / pitch)
     s2 = math.sqrt(0.5)
@@ -171,8 +178,8 @@ def grille(m, c):
             def quad(w, px=px, pz=pz, ln=ln, s=s):
                 return [(px + s2 * a - s * s2 * b, pz + s * s2 * a + s2 * b) for a, b in ((-ln, -w), (ln, -w), (ln, w), (-ln, w))]
 
-            out.append(geo.loft("fan_grid", [geo.xz(quad(0.42), t), geo.xz(quad(0.5), t - 0.35)], m["grid"], True, False))
-            out.append(geo.loft("fan_slope", [geo.xz(quad(0.5), t - 0.35), geo.xz(quad(1.3), t - 6.0)], m["slope"], False, False))
+            out.append(geo.loft("fan_grid", [geo.xz(quad(0.58), t), geo.xz(quad(0.65), t - 0.35)], m["grid"], True, False))
+            out.append(geo.loft("fan_slope", [geo.xz(quad(0.65), t - 0.35), geo.xz(quad(1.3), t - 6.0)], m["slope"], False, False))
     out.append(ports.plate("fill_fan", ports.circle(r + 0.2, 24), x, z, y - 7.2, m["black"]))
     return out
 
@@ -221,7 +228,7 @@ def underside(m, arts):
     out.append(geo.prism("rating_plate", geo.rrect(28, 54, 2.5, 3, 0, -94), "z", z - 0.25, z + 0.1, m["plate"]))
     out.append(pt.wide(m, arts, "rating", 46, (0, -94, z - 0.32), *dn))
     out.append(pt.wide(m, arts, "fcc", 176, (5, 34, z - 0.06), *dn))
-    out.append(pt.wide(m, arts, "approvals", 20, (-11, -44, z - 0.06), *dn))
+    out.append(pt.wide(m, arts, "approvals", 87, (-11, -10.5, z - 0.06), *dn))
     for sx in (-1, 1):
         for sy in (-1, 1):
             out.append(geo.prism("pad", geo.rrect(8.6, 40, 1.8, 2, sx * 68, sy * 209), "z", -UP, 0.4, m["pad"], 0.2, 1))

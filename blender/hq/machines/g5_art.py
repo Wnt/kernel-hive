@@ -23,7 +23,7 @@ LIP = 0.5  # slope of the lip of a hole
 SWATCH = {
     "white": "#e9eae8", "cream": "#dfdcc9", "pale": "#d5d8d9", "sock": "#33363a", "dark": "#17191c", "black": "#0b0c0e", "tongue": "#d8d9d6",
     "tongue_d": "#26282b", "gold": "#b99a55", "alu2": "#a9acaf", "well": "#5d6063", "pad": "#a9b0b8", "cable": "#e4e5e2", "k_cord": "#e4e5e2",
-    "k_silver": "#c9cccd", "k_white": "#e9eae8", "k_dark": "#3a3d40", "ledoff": "#c4c7c6", "red": "#9c2a24", "grid": "#8b888c", "slope": "#eceeef", "plate": "#64798a", "bright": "#f0f2f2",
+    "k_silver": "#c9cccd", "k_white": "#e9eae8", "k_dark": "#3a3d40", "ledoff": "#c4c7c6", "red": "#9c2a24", "grid": "#c2c3c4", "slope": "#8d9092", "plate": "#aeacb0", "bright": "#f0f2f2",
 }  # fmt: skip
 
 
@@ -278,6 +278,16 @@ def spin(n=220):
     return im
 
 
+def numeral(s, n=64):
+    """Number of a card slot: pale on a grey disc."""
+    im = art.Image.new("RGBA", (n * 4, n * 4), (92, 92, 96, 0))
+    art.ImageDraw.Draw(im).ellipse((4, 4, n * 4 - 5, n * 4 - 5), fill=(92, 92, 96, 255))
+    im = im.resize((n, n), art.Image.LANCZOS)
+    w = art.text(s, "Lato:bold", round(n * 0.62), (222, 224, 226))
+    im.alpha_composite(w, (round((n - w.width) / 2), round((n - w.height) / 2)))
+    return im
+
+
 def door_slit(w=163.33, h=25.79, k=7):
     """Slit round the optical door, 1 mm of nothing outside it: a thin grey line."""
     s = k * 3
@@ -291,16 +301,22 @@ def door_slit(w=163.33, h=25.79, k=7):
     return out
 
 
-def approvals(n=90):
-    """Row of approval signs beside the rating plate: a triangle with a tick, a double-framed word."""
-    im = art.Image.new("RGBA", (n * 4, n), (70, 92, 112, 0))
-    d, f = art.ImageDraw.Draw(im), (70, 92, 112, 255)
+def approvals(n=52):
+    """Row of approval signs beside the rating plate: a triangle with a tick, a double-framed word, two pairs of letters,
+    an exclamation mark in a ring, and letters in a ring."""
+    im = art.Image.new("RGBA", (n * 13, n), (92, 92, 96, 0))
+    d, f = art.ImageDraw.Draw(im), (92, 92, 96, 255)
     d.line([(n * 0.1, n * 0.88), (n * 0.5, n * 0.12), (n * 0.9, n * 0.88), (n * 0.1, n * 0.88)], fill=f, width=n // 11, joint="curve")
     d.line([(n * 0.36, n * 0.6), (n * 0.48, n * 0.74), (n * 0.66, n * 0.46)], fill=f, width=n // 14)
     for i, r in ((0.0, 0.14), (0.1, 0.1)):
         d.rounded_rectangle((n * (1.9 + i), n * (0.12 + i), n * (3.1 - i), n * (0.9 - i)), n * r, outline=f, width=n // 22)
     w = art.text("VCI", "Lato:bold", round(n * 0.42), f[:3])
     im.alpha_composite(w, (round(n * 2.5 - w.width / 2), round(n * 0.51 - w.height / 2)))
+    for s, x, size, ring in (("FC", 4.3, 0.95, 0), ("CE", 7.3, 0.95, 0), ("!", 9.4, 0.7, 0.46), ("SP", 12.2, 0.5, 0.42)):
+        w = art.text(s, "Lato:bold", round(n * size), f[:3])
+        im.alpha_composite(w, (round(n * x - w.width / 2), round(n * 0.5 - w.height / 2)))
+        if ring:
+            d.ellipse((n * (x - ring), n * (0.5 - ring), n * (x + ring), n * (0.5 + ring)), outline=f, width=n // 14)
     return im
 
 
@@ -377,9 +393,6 @@ def keys():
     ks += kb.row(n * kb.U, 0, [(1, word(f"F{i}")) for i in (14, 15, 16)], row=0)[0]
     vol = [(1, ic(pro._speaker(q))) for q in (1, 3, 0)]
     ks += kb.row((n + 3 + pro.GAP) * kb.U, 0, [*vol, (1, ic(pro._eject, 3.8))], row=0)[0]
-    for k in ks:  # caps lock fills its place up to the A, which the Pro Keyboard leaves to a filler
-        if any(q[-1] == "caps lock" for q in (k.items or ())):
-            k.w = 1.75 * kb.U
     return ks
 
 
@@ -405,8 +418,8 @@ def artwork(a):
         out["swatch"][n] = ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
     at.im.convert("RGB").save(f"{a}/g5_sheet.png")
     put("apple_side", apple(700, (150, 150, 158)))
-    put("apple_rear", apple(360, (158, 158, 165)))
-    put("apple_front", apple(200, (150, 153, 156)))
+    put("apple_rear", apple(360, (172, 172, 178)))
+    put("apple_front", apple(200, (196, 198, 200)))
     put("apple_white", apple(300, (150, 153, 156)))
     for n, f in (("firewire", firewire), ("usb", usb), ("airport", airport), ("bluetooth", bluetooth), ("speaker", speaker), ("linein", linein),
                  ("ethernet", ethernet), ("phone", phone), ("headphones", headphones), ("power", power), ("sun", sun), ("plus", sign(True)),
@@ -423,12 +436,16 @@ def artwork(a):
            "interference, and it must accept any interference received. This Class B digital apparatus",
            "complies with the Canadian Interference-Causing Equipment Regulations.",
            "Apparaten skall anslutas till jordat uttag."]  # fmt: skip
-    put("fcc", lines([(2.0, s) for s in fcc], 12, (70, 92, 112), step=1.45, align="l"))
+    put("fcc", lines([(2.0, s) for s in fcc], 12, (92, 92, 96), step=1.45, align="l"))
     put("approvals", approvals())
     put("door_slit", door_slit())
     put("spin", spin())
     put("cinema", lines([(3.0, "Cinema Display")], 24, GREY))
-    put("kbd_name", lines([(2.2, "Apple Keyboard"), (1.8, "Model No: A1048")], 20, GREY))
+    put("cinema_low", lines([(3.0, "Designed by Apple in California   Model No. A1081")], 11, GREY))
+    put("kbd_name", lines([(4.6, "Keyboard")], 24, GREY, spec="Lato:bold"))
+    put("kbd_low", lines([(1.5, "Designed by Apple in California   Model No. A1048"), (1.5, "Rated 5V DC, 500mA max.")], 13, GREY, step=1.3))
+    for i in range(1, 5):
+        put(f"slot_{i}", numeral(str(i)))
     put("mouse_name", lines([(2.4, "Apple Mouse")], 24, GREY))
     put("mouse_apple", apple(260, (150, 153, 156)))
 
