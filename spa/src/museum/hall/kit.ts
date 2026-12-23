@@ -127,7 +127,7 @@ class Cable {
           const ring = (i * (ALONG + 1) + s) * ROUND;
           const [here, next] = [ring + r, ring + ((r + 1) % ROUND)];
           color.toArray(colors, here * 3);
-          if (s < ALONG) index.push(here, next, next + ROUND, here, next + ROUND, here + ROUND);
+          if (s < ALONG) index.push(here, next + ROUND, next, here, here + ROUND, next + ROUND);
         }
       }
     });

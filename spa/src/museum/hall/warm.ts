@@ -1,29 +1,53 @@
-// The first time a thing is drawn its pictures and shapes are sent to the
-// graphics card, which stops the picture for a moment. Here that is done ahead,
-// a little in each frame, into a single point nobody sees.
-import { Mesh, WebGLRenderTarget, type Object3D, type PerspectiveCamera, type WebGLRenderer } from 'three';
+// The first time a thing is drawn its shaders are compiled and its pictures and
+// shapes are sent to the graphics card, which stops the picture for a moment.
+// Here that is done ahead, a little in each frame.
+import {
+  Mesh, MeshBasicMaterial, ShaderMaterial, WebGLRenderTarget,
+  type Material, type Object3D, type PerspectiveCamera, type Scene, type Texture, type WebGLRenderer,
+} from 'three';
 
 const AT_ONCE_MS = 4;
-const frame = () => new Promise(requestAnimationFrame);
+const next = () => new Promise((resolve) => { setTimeout(resolve, 12); }); // also in a hidden tab
 
-export async function warm(root: Object3D, renderer: WebGLRenderer, camera: PerspectiveCamera, stopped: () => boolean) {
-  const point = new WebGLRenderTarget(1, 1);
-  const meshes: Mesh[] = [];
+function texturesOf(material: Material): Texture[] {
+  const values = material instanceof ShaderMaterial
+    ? Object.values(material.uniforms).map(({ value }) => value as unknown) : Object.values(material) as unknown[];
+  return values.filter((value): value is Texture => {
+    const texture = value as Texture | null;
+    // What was drawn by the card itself is there already.
+    return Boolean(texture?.isTexture && texture.image) && !(texture as Texture & { isRenderTargetTexture?: boolean }).isRenderTargetTexture;
+  });
+}
+
+export async function warm(root: Object3D, scene: Scene, renderer: WebGLRenderer, camera: PerspectiveCamera, stopped: () => boolean) {
   root.updateMatrixWorld(true);
+  const meshes: Mesh[] = [];
   root.traverse((part) => { if (part instanceof Mesh && part.visible) meshes.push(part); });
-  let began = 0;
-  for (const mesh of meshes) {
+  await renderer.compileAsync(root, camera, scene);
+  const point = new WebGLRenderTarget(1, 1);
+  const plain = new MeshBasicMaterial();
+  const work = [
+    ...[...new Set(meshes.flatMap((mesh) => [mesh.material].flat().flatMap(texturesOf)))]
+      .map((texture) => () => renderer.initTexture(texture)),
+    ...meshes.map((mesh) => () => {
+      // Any material will do to send a shape; the plainest is the quickest.
+      const [{ material, frustumCulled }, target] = [mesh, renderer.getRenderTarget()];
+      Object.assign(mesh, { material: plain, frustumCulled: false });
+      renderer.setRenderTarget(point);
+      renderer.render(mesh, camera);
+      renderer.setRenderTarget(target);
+      Object.assign(mesh, { material, frustumCulled });
+    }),
+  ];
+  let began = performance.now();
+  for (const one of work) {
+    if (stopped()) break;
+    one();
     if (performance.now() - began > AT_ONCE_MS) {
-      await frame();
+      await next();
       began = performance.now();
     }
-    if (stopped()) break;
-    const { frustumCulled } = mesh;
-    mesh.frustumCulled = false;
-    renderer.setRenderTarget(point);
-    renderer.render(mesh, camera);
-    renderer.setRenderTarget(null);
-    mesh.frustumCulled = frustumCulled;
   }
   point.dispose();
+  plain.dispose();
 }

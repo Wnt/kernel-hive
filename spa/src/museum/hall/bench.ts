@@ -2,6 +2,7 @@
 // parts, the eye leaves the visitor's head to circle the table, and everything
 // goes back the same way.
 import { Box3, MathUtils, PerspectiveCamera, Vector3, type Object3D, type Raycaster } from 'three';
+import type { BareTable } from './bare';
 import type { ExactModels } from './exact';
 import type { Kit, KitPart } from './kit';
 import type { HallMachine, Place, Unit } from './place';
@@ -17,6 +18,13 @@ export interface BenchState {
 }
 
 const FOV = 38;
+const tan = (degrees: number) => Math.tan((degrees * Math.PI) / 180);
+/** Half the width of the view, as the tangent of its angle: a tall narrow picture
+ *  opens wider rather than stepping far back. */
+const HALF_WIDTH = 0.3;
+const WIDEST = tan(38);
+const WALL_ROOM = 0.25;
+const FAR = 9;
 const LOOK_S = 1.4;
 const HOME = { yaw: 0.35, pitch: 0.55, zoom: 1 };
 const smooth = (k: number) => k * k * (3 - 2 * k);
@@ -38,9 +46,19 @@ export class Bench {
   private center = new Vector3();
   private eye = new PerspectiveCamera();
   private asked = 0;
+  private wall = { way: new Vector3(), from: new Vector3(), room: 0 };
+  private table: BareTable | null = null;
+  /** What the panel hides of the picture, in pixels from its right and its foot. */
+  covered = { right: 0, bottom: 0 };
   private still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  constructor(private exact: ExactModels, private redraw: () => void) {}
+  constructor(
+    private exact: ExactModels,
+    private bareTable: (place: Place, machine: HallMachine) => Promise<BareTable>,
+    /** How far one can go from a point in a direction before a wall, at most `far`. */
+    private clear: (from: Vector3, way: Vector3, far: number) => number,
+    private redraw: () => void,
+  ) {}
 
   get active() { return this.kit !== null; }
 
@@ -52,11 +70,17 @@ export class Bench {
     this.asked += 1;
     const { asked } = this;
     const kit = await this.exact.fetchKit(machine, unit);
-    if (asked !== this.asked) { this.exact.dropKit(kit.scene); return false; }
+    // Without its piece of light only the shade of the machine stays on the table.
+    const table = await this.bareTable(place, machine).catch(() => null);
+    if (asked !== this.asked) {
+      this.exact.dropKit(kit.scene);
+      table?.dispose();
+      return false;
+    }
     const { near } = this;
-    this.clear();
+    this.empty();
     this.exact.standKit(machine, kit.scene);
-    Object.assign(this, { machine, kit, say, near, leaving: false, turn: { ...HOME } });
+    Object.assign(this, { machine, kit, table, say, near, leaving: false, turn: { ...HOME } });
     this.boxes = Array.from({ length: kit.steps.length + 1 }, (_, step) => {
       kit.set(step);
       return new Box3().setFromObject(kit.scene);
@@ -133,6 +157,7 @@ export class Bench {
     // Whole, it is the closed model again, with its picture and its leads.
     this.kit.scene.visible = t > 0;
     this.exact.hide(this.machine, t > 0);
+    this.table?.show(t > 0);
   }
 
   private tell() {
@@ -170,7 +195,7 @@ export class Bench {
       this.center.lerp(goal, still ? 1 : 1 - Math.exp(-5 * dt));
       moved = true;
     }
-    if (this.leaving && this.t === 0 && this.near === 0) this.clear();
+    if (this.leaving && this.t === 0 && this.near === 0) this.empty();
     return moved;
   }
 
@@ -183,6 +208,18 @@ export class Bench {
     return box;
   }
 
+  /** How far back the eye can go that way. Looking for walls takes a while, so a
+   *  small turn makes do with the last answer. */
+  private room(way: Vector3) {
+    const { center, wall } = this;
+    if (wall.way.distanceTo(way) > 0.04 || wall.from.distanceTo(center) > 0.08) {
+      wall.way.copy(way);
+      wall.from.copy(center);
+      wall.room = Math.max(0.5, this.clear(center, way, FAR) - WALL_ROOM);
+    }
+    return wall.room;
+  }
+
   /** The middle of it all, or from close by the chosen part. */
   private middle() {
     const middle = this.box().getCenter(new Vector3());
@@ -192,33 +229,43 @@ export class Bench {
   }
 
   /** Takes the camera from the visitor's eyes to the bench. */
-  place(camera: PerspectiveCamera) {
+  place(camera: PerspectiveCamera, wide: number, high: number) {
     if (!this.kit || !this.machine) return;
     const { eye, center, turn } = this;
     const { elements } = this.machine.holder.matrixWorld;
     const yaw = Math.atan2(elements[8], elements[10]) + turn.yaw;
     const flat = Math.cos(turn.pitch);
-    // All of it has to fit, also on a tall narrow screen.
-    const half = Math.min(Math.tan((FOV * Math.PI) / 360), Math.tan((FOV * Math.PI) / 360) * camera.aspect);
+    // All of it has to fit beside the panel, also on a tall narrow screen.
+    const { right, bottom } = this.covered;
+    const across = Math.max(0.35, 1 - right / wide) * camera.aspect;
+    const share = Math.min(Math.max(0.35, 1 - bottom / high), across);
+    let open = Math.min(WIDEST, Math.max(tan(FOV / 2), HALF_WIDTH / across));
     const size = this.box().getSize(new Vector3()).length() / 2;
-    const distance = Math.max(0.22, (size * 0.92 * turn.zoom) / Math.sin(Math.atan(half)));
-    eye.position.set(
-      center.x + Math.sin(yaw) * flat * distance, center.y + Math.sin(turn.pitch) * distance, center.z + Math.cos(yaw) * flat * distance,
-    );
+    let distance = Math.max(0.22, (size * 0.92 * turn.zoom) / Math.sin(Math.atan(open * share)));
+    const way = new Vector3(Math.sin(yaw) * flat, Math.sin(turn.pitch), Math.cos(yaw) * flat);
+    // Never into a wall or through the ceiling: the view opens wider instead.
+    const room = this.room(way);
+    if (room < distance) {
+      open = Math.min(1, (open * distance) / room);
+      distance = room;
+    }
+    const fov = (Math.atan(open) * 360) / Math.PI;
+    eye.position.copy(center).addScaledVector(way, distance);
     eye.lookAt(center);
     const k = smooth(this.near);
     camera.position.lerp(eye.position, k);
     camera.quaternion.slerp(eye.quaternion, k);
-    camera.fov += (FOV - camera.fov) * k;
+    camera.fov += (fov - camera.fov) * k;
     camera.updateProjectionMatrix();
   }
 
-  private clear() {
+  private empty() {
     if (!this.kit || !this.machine) return;
     for (const thing of this.put) thing.visible = true;
     this.exact.hide(this.machine, false);
     this.exact.dropKit(this.kit.scene);
-    Object.assign(this, { kit: null, machine: null, part: null, put: [], t: 0, goal: 0, near: 0 });
+    this.table?.dispose();
+    Object.assign(this, { kit: null, table: null, machine: null, part: null, put: [], t: 0, goal: 0, near: 0 });
     this.redraw();
   }
 }

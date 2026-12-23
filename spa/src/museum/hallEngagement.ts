@@ -84,7 +84,7 @@ export function noteHallApproach(tileId: string): void {
   } catch { /* noop */ }
 }
 
-/** A machine was opened FROM the hall (MuseumView navigates to /os/<id>). */
+/** A machine was opened FROM the hall (used where it stands, or on /os/<id>). */
 export function noteHallOpen(tileId: string): void {
   try {
     if (!episode) return;

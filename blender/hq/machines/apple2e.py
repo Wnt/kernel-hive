@@ -2,7 +2,7 @@
 
 Sources and the state of every size: apple2e.sources.md. Origin: middle of the computer's footprint.
 
-How it opens (nothing inside is modelled yet):
+How the closed model opens (what is inside: apple2e_open.py):
   order 1  panel_leads     every cord and ribbon is pulled off and drawn back 250 mm,
            panel_mouse     and the mouse goes with its lead
   order 1  panel_monitor   lifts off the drives, straight up 330 mm
@@ -178,3 +178,6 @@ def build(a, arts):
         glass["group"], glass["order"], glass["deg"] = "monitor", 1, 0.0
         glass["axis"], glass["move"] = panels.gl((1, 0, 0)), panels.gl((0, 0, 330), 0.001)
     return kit
+
+
+from machines.apple2e_open import open_art, open_kit  # noqa: E402, F401

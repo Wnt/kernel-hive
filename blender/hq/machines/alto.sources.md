@@ -122,6 +122,56 @@ MEASURED = figure in a document. SCALED = from a photo or an undimensioned drawi
 | Cables from display to J2 and J5 | black leads with grey plugs | types from DWG 216410 and 216414; their run and the connector at the display end are not shown in any photo | ESTIMATE |
 | Display mains cord | left out; the inlet is there | - | - |
 
+## Inside (the version that comes apart)
+
+More short names:
+
+- **CH** = drawing 216302E "Assembly, Processor Chassis" (5 sheets), **BW** = 216284C "Assembly, Backwiring Board", **DC** = 216400B "Assembly, Cable, Disk (internal)":
+  bitsavers `pdf/xerox/alto/`. No dimensions in CH; scaled from the 15.24 mm slot pitch and the width of the cabinet.
+- **AS** = the assembly drawings of the cards, same place: 216644/216664A (storage), 216646B, 217115A, 216645B, 216643A, 216642A, 216381D, 216339D, 216323D, 216389E.
+- **BP**, **CA**, **TL** = bitsavers photos `Alto2_Backplane.JPG`, `Alto2_Cards.JPG`, `Alto2_TopLeft.JPG` (the last is also DB `muu-kortikehikko-alto2.jpg`): one machine, its chassis pulled out.
+- **RE** = DB `kotelo-takaa-2-alto2-takapaneeli-pois.jpg`, the same machine from the rear. **FC** = VF-R `internals/runko-tuulettimet`. **DR** = VF-R `drives/levyasema-ulkona-kansi-auki`.
+
+Order of the steps: warnings printed on the chassis (TL): disk cable off before the chassis passes its first stop, chassis not out while the drive is extended.
+That the drive is lifted off to the left, and that the cards float beside the chassis, is only a way to show them. The disk cable and the power cord stay beside the drive's place until step 4, as in RE. The inside of the rear cover is painted like its outside: ESTIMATE.
+
+| Item | Modelled | Source | Kind |
+|---|---|---|---|
+| Closed model, rear: chassis plate | now 424 mm wide (it was 484), a yellow bracket at each side, painted rails with round holes. The version that opens has every hole (15.9 mm apart) and the slots and screws of the brackets; the closed one, at its triangle limit, every second hole and plain brackets | RE; DWG 216299 view A-A | SCALED |
+| Processor chassis | yellow chromate sheet, 421 x 343 x 605 mm; open over the cards (right) and the backplane (left), open top at the rear; two open front corners; cross bar and white nylon edging at the rear | CH sheets 1 and 2; BP, CA, TL, FC | SCALED |
+| Slides of the chassis and of the drive | plated, three members, low on the chassis; travel 606 mm | BP, CA, RE, DR | shape SCALED; travel ESTIMATE (BP, CA and TL show about 560 mm) |
+| Card slots | 21, pitch 15.24 mm, numbered 1 to 21 from the top on both posts | CH sheet 5; CA | count MEASURED, pitch SCALED |
+| Cards fitted | 1-4 storage, 7 terminator, 8 memory data, 9 memory address, 10 control RAM, 11 control, 12 arithmetic, 13 display, 14 Ethernet, 21 disk; 5, 6, 15-20 empty | CH sheet 5, extended memory version; CA | MEASURED |
+| Card size | 187 x 258 mm and 12 mm of contacts | AS, 17.78 mm between columns of chips (0.7 in) | SCALED |
+| Chips on nine cards | every chip and resistor strip in its place: ethernet 73, display 68, alu 70, disk 63, control 89, cram 95, address 95, data 87, terminator 14 | AS | SCALED, places within about 1 mm |
+| Sockets | red under 14-pin chips, turquoise under 16-pin chips; coloured walls with the legs above | CA: the row at the edge of slot 9 (ten 16-pin) is all turquoise, of slot 12 red, red, turquoise, turquoise as in AS | SCALED by eye |
+| Storage card | five columns; green resistor networks at the edge, 40 memory chips, logic behind | AS 216664 (only its ends are drawn); CA for the edge | columns SCALED, rows between the ends ESTIMATE |
+| Numbers printed on the chips | left out | cannot be read | - |
+| Levers | two bent metal levers a card | AS, CA | SCALED, simplified |
+| Backplane | 240 x 337 mm, tinned, 21 double rows of 61 pins, five red lamps, a toggle switch, two bus bars with six studs, "ALTO II PWB NO. 216288" | BP, TL; BW | SCALED |
+| Wrapped wires | mostly blue, dense in the upper half; a pale loop | BP | look SCALED, single wires ESTIMATE |
+| Slotted sheets before and behind the cards | two openings a slot, a rib between with a bright lip; ends of the openings square, rounded in the photo | RE | SCALED, simplified |
+| Fans | four of 119 mm, black, five blades, grey-green hub; expanded metal filter in front | CH item list (Rotron WR2H1); FC; RE for the filter | size MEASURED, blades ESTIMATE |
+| Breaker | toggle on a small plate in the left front corner | TL, FC; CH | SCALED |
+| Labels on the chassis | "EXTENDED MEMORY" and two red framed warnings | TL, read; small print of the second line partly | text read, typeface ESTIMATE |
+| Supplies of +12 V and +15/-15 V | three light blue boxes, square holes in the rear face, terminal strips on top; Raytheon label without its serial number | RE, TL; CH item list | plan SCALED, height ESTIMATE |
+| 5 V supply | dark blue, 74 x 234 mm in plan, rounded slots, terminal strip on top | RE, CA, TL; CH item list (LH Research) | plan SCALED, height ESTIMATE |
+| Masking tape on the leads of the light blue supplies | one plain piece a supply | RE, TL | ESTIMATE |
+| Handwriting, project stickers | left out | - | - |
+| Leads on top of the light blue supplies | eight loose leads each, blue lugs, a nylon tie, over the edge and down; six go on across the tray | RE, TL | look SCALED by eye, single leads ESTIMATE |
+| Finish of the sheets | dark olive chromate with green, pink and gold clouds, drawn; cut edges, folds and the rear cross bar bright gold | CA, BP, TL, RE | tones by eye, places of the clouds ESTIMATE |
+| Terminal covers | a yellow sheet over each group of terminals | TL, RE; CH 216453, 216454 | SCALED |
+| Terminal block TB1 between the supplies | left out | CH shows it, no photo does | - |
+| Power leads | orange and red loom from the 5 V supply to the studs, yellow and blue lugs | BP, TL | SCALED, single leads ESTIMATE |
+| Leads beside the cards | nine loose leads, red, orange, black, yellow, white, purple, two nylon ties | CA | SCALED by eye; their ends ESTIMATE |
+| Flat cables | grey-blue, red first wire: two 50-way at slot 9, one each at slots 13, 14 and 21; they fold forwards and down, the one of slot 21 in an arch | CA; AS for the ways | ends and main folds SCALED by eye, the rest ESTIMATE |
+| Flat cable over the connector plate | comes over the tray, folds over the edge of the plate and hangs down behind it; its far end is not known | RE | SCALED by eye |
+| Disk cable at the rear of the drive | flat cable in a black clamp on a plate with a grey rectangular connector | DC; VF-R `cables/levyaseman-liitin`; FC | shape SCALED, place on the drive ESTIMATE |
+| Power cord of the drive | black, three twisted strands, metal hood; one coil above the light blue supply and a wide loop below. In RE it goes behind the cross bar, here over it, so that it can be taken away | RE | SCALED by eye, place on the drive ESTIMATE |
+| Diablo drive, above | plated frame with two cross bars, black cartridge well, green board across the rear, cards at both sides, positioner with a turquoise disc, brass plates | DR | SCALED by eye |
+| Diablo drive, underneath and behind | plain sheet | no photo | ESTIMATE |
+| Leads from the keyboard and display, mains cord | stay where they are when the chassis runs out | they belong to the closed model's cables; on a real machine they are unplugged first | simplified |
+
 ## Views that match a photo
 
 | View | Photo | Note |

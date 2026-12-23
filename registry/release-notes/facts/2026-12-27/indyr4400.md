@@ -11,5 +11,7 @@
 - Two of the fixes are the museum's own: the emulator left the sound chip out of
   its saved states, and it never noticed that IRIX was idle, because the idle
   loop is 60 steps long and the check came every 320.
+- Windows can be moved and **resized from every edge and corner**, and `fsn`, the
+  3D file browser, starts from its desktop icon (2026-12-23).
 
 Sources: docs/guests/indyr4400.md "Measured cost" and "Audio".
