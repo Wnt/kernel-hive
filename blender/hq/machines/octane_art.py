@@ -9,13 +9,13 @@ import sgi_art
 
 INK = (24, 26, 30)
 SILVER = (222, 226, 226)
-TEAL = (140, 226, 233)
-PLATE = (124, 122, 119)
+TEAL = (22, 98, 108)
+PLATE = (190, 192, 191)  # silver foil: light in soft light, dark only against a flash
 SS = 4
 # plain colours that share one material with the printed parts: fewer draws
 PATCH = {
     "latch": "#364553", "black": "#1d1e21", "fan": "#2b2c30", "dark": "#1a1b1d", "red": "#b8252b", "white": "#e9e9e4", "ivory": "#d8d9d2",
-    "rod": "#7d7468", "gold": "#c99a34", "teal_in": "#1c4853", "blank": "#1f505c", "button": "#12665f", "kpanel": "#8d929c", "seam": "#6d6c68", "mouse": "#b7b6b0", "cable": "#b8b7b0",
+    "rod": "#7d7468", "gold": "#c99a34", "teal_in": "#1c4853", "blank": "#1f505c", "button": "#245a67", "kpanel": "#8d929c", "seam": "#6d6c68", "mouse": "#b7b6b0", "cable": "#b8b7b0",
 }  # fmt: skip
 
 # OCTANE as printed on the door; millimetres from the left end of the O, traced from VF (width) and FS90 (height)
@@ -129,6 +129,12 @@ def signs():
     for x in (0.06, 0.66):
         d.line((x * k, 0.05 * k, (x + 0.5) * k, 0.9 * k), fill=f, width=round(0.075 * k))
     out["par"] = done(im)
+    im, d, k = canvas(1.8, 1.1)  # network: one square above two, on a common line
+    for x, y in ((0.9, 0.18), (0.42, 0.9), (1.38, 0.9)):
+        d.rectangle(((x - 0.17) * k, (y - 0.15) * k, (x + 0.17) * k, (y + 0.15) * k), fill=f)
+    for q in ((0.02, 0.54, 1.78, 0.54), (0.9, 0.2, 0.9, 0.54), (0.42, 0.54, 0.42, 0.9), (1.38, 0.54, 1.38, 0.9)):
+        d.line([v * k for v in q], fill=f, width=round(0.07 * k))
+    out["lan"] = done(im)
     im, d, k = canvas(0.95, 0.85)
     d.polygon([(0.02 * k, 0.42 * k), (0.93 * k, 0.03 * k), (0.93 * k, 0.82 * k)], fill=f)
     out["tri"] = done(im)
@@ -181,7 +187,7 @@ def signs():
 
 
 def rear_plate():
-    """The type plate over the fan, 133 x 28.6 mm. Words that cannot be read in any photo are left out."""
+    """The type plate over the fan, 133 x 28.6 mm."""
     k = 11 * 2
     w, h = 133, 28.6
     im = art.Image.new("RGB", (round(w * k), round(h * k)), PLATE)
@@ -218,8 +224,8 @@ def rear_plate():
     say("EN60950", 90.0, 6.1, 1.1, anchor="mm")
     ce(d, k, 77.6, 21.6, 5.4, t)
     say("Model No: CMNB015ANF", 97.4, 3.9, 1.3)
-    for i, s in enumerate(("This device", "with FCC", "and European", "requirements.", "full information.")):
-        say(s, 97.4, 8.0 + 2.0 * i, 1.05)
+    for i, s in enumerate(("This device has been tested for home or", "office use to comply with FCC Part 15,", "Canada DOC, Japan VCCI and European", "radio frequency emissions requirements.", "Refer to User Manual for full information.")):
+        say(s, 97.4, 8.0 + 2.0 * i, 1.2)
     say("VCCI", 103.6, 20.0, 1.05, anchor="ms")
     say("Class 1", 103.6, 21.7, 1.05, anchor="ms")
     say("CISPR 22", 119.5, 20.0, 1.05, anchor="ms")
@@ -232,7 +238,7 @@ def rear_plate():
     rng = np.random.default_rng(5)
     px = np.asarray(im).astype(float)
     n = rng.normal(0, 7, px.shape[:2]) + (rng.random(px.shape[:2]) > 0.985) * rng.uniform(20, 70, px.shape[:2])
-    dark = px[..., 2] < 165
+    dark = px[..., 0] > 120  # the foil, not the print
     return art.Image.fromarray(np.clip(px + (n * np.where(dark, 1, 0.3))[..., None], 0, 255).astype("uint8"))
 
 
@@ -250,7 +256,7 @@ def cpu_label():
     k = 24
     im = art.Image.new("RGB", (97 * k, round(21.2 * k)), (38, 116, 128))
     d = art.ImageDraw.Draw(im)
-    silver = (142, 138, 130)
+    silver = (182, 182, 177)
     boxes = ((2.0, 1.4, 43.0, 10.2, "CPU UPGRADE  1"), (2.0, 10.9, 43.0, 19.8, "CPU UPGRADE  2"), (48.0, 10.9, 95.0, 19.8, "CPU UPGRADE  3"), (43.7, 1.4, 95.0, 10.2, ""))
     for x0, y0, x1, y1, s in boxes:
         d.rectangle((x0 * k, y0 * k, x1 * k, y1 * k), fill=silver)
@@ -350,15 +356,15 @@ def metal(path, tones, spangle, seed, stretch=1, n=512):
 
 
 def mesh(path):
-    """Vent mesh behind the slots: staggered round holes in dull steel, tileable."""
+    """Brown mesh behind the slots: staggered rows of flat openings, tileable (SLOTS, SIDE)."""
     n = 256
-    im = art.Image.new("RGB", (n * 2, n * 2), (128, 126, 115))
+    im = art.Image.new("RGB", (n * 2, n * 2), (124, 114, 98))
     d = art.ImageDraw.Draw(im)
     p = n * 2 / 20
     for r in range(-1, 22):
         for c in range(-1, 22):
             x, y = (c + 0.5 * (r % 2)) * p, r * p
-            d.ellipse((x - p * 0.36, y - p * 0.36, x + p * 0.36, y + p * 0.36), fill=(24, 23, 21))
+            d.ellipse((x - p * 0.40, y - p * 0.27, x + p * 0.40, y + p * 0.27), fill=(24, 23, 21))
     im.resize((n, n), art.Image.LANCZOS).save(path)
 
 
