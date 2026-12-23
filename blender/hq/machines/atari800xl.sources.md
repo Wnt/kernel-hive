@@ -59,3 +59,29 @@ CX40 joystick: left out.
 ## Television
 
 `tv_fidelity14.py`; its sources are listed in spectrum.sources.md.
+
+## Inside
+
+Board: **CO61851 REV D**, GX-211, week 42 of 1984, PAL (GTIA C014889, ANTIC C021698, modulator C061659). Chosen because one
+PAL machine is photographed straight from above on both sides, and the revision is printed on its solder side.
+
+| what | source |
+|---|---|
+| Both sides of the board, lid from inside, both sides of the keyboard, bezel, flaps, base from below | oldcrap.org, "Atari 800XL" (2018) |
+| Upper shield in place, its foam strips, spring cover of the expansion port, red resistor packs RN1 to RN4 | linuxjedi.co.uk, "Atari 800XL: Restoration Part 1" (a UK PAL machine, board CA024807-001 REV A) |
+| Order of taking apart, four board screws, names of the parts, which chips have sockets | Atari 800XL Field Service Manual FD100740, revision 02, June 1985 |
+| Edge and bare metal of the lower shield behind the vents, solder side of a second revision D board | sale photos and video frames, for comparison only |
+
+SCALED: every chip and small part, squared up from the two photos at 10 px a millimetre, 2.54 mm pin pitch; 0.1004 mm a pixel across
+and 0.0985 from front to rear, so that the sockets meet the openings of the closed case (within about 1.5 mm).
+The machine in the board photo has hand-made resistor packs under tape; the red packs are taken from the other machine.
+ESTIMATE:
+- the lower shield, a plain pan: no picture of it off the board (requested); only its right edge and its metal are seen;
+- height of the upper shield (14 mm over the board), of the modulator, of the foam strips and of all small parts;
+- the slopes of the lower shield, set so that the board can slide out over the bosses and the well of the case;
+- height of the screw bosses, the board posts and the ribs in the base; the cream frame under the bezel where the keyboard hides it;
+- colour bands and values of resistors, numbers of resistors and capacitors in the silk screen, minor copper tracks;
+- the narrow black lip round the keys: it is the key plate of the closed model, opened so that the keys pass;
+- U4 is BASIC and U5 the operating system as in the silk screen of the photo; the parts list of the manual names them the other way round.
+
+The expansion port's cover, the lid, the keyboard, the sockets and the base are the objects of the closed machine.
