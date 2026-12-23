@@ -158,6 +158,11 @@ export class Hall {
     this.renderer.setAnimationLoop((now) => this.frame(now));
     // On a phone a room comes when one heads for it; elsewhere all come in time.
     if (window.matchMedia('(pointer: coarse)').matches) return;
+    // Nobody waits for them: the hall is open as soon as the visitor stands in it.
+    void this.fetchRest();
+  }
+
+  private async fetchRest() {
     for (let i = 1; i < this.places.length && !this.closed; i += 1) {
       await this.fetchPart(i).catch(() => {});
     }
@@ -168,8 +173,7 @@ export class Hall {
       for (const machine of place.machines) machine.holder.visible = this.labels.has(machine.id);
       // The room opens with its machines in it, not with their shadows only.
       if (!this.closed) await this.exact.add(place);
-      // Only the first part comes at once; the picture stands still until then anyway.
-      if (this.places[0]) await warm(place.group, this.scene, this.renderer, this.camera, () => this.closed);
+      await warm(place.group, this.scene, this.renderer, this.camera, () => this.closed);
       if (this.closed) { disposeTree(place.group); return; }
       this.scene.add(place.group);
       this.places[index] = place;
