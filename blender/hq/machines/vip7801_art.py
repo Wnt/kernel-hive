@@ -13,7 +13,12 @@ TOPCUT = (6.0, 5.4)
 GOLD, WHITE = (232, 217, 172), (226, 226, 220)
 TONES = {"a": ((222, 218, 206), (34, 34, 38)), "b": ((68, 71, 76), (232, 230, 222)), "c": ((34, 36, 42), (232, 230, 222)),
          "r": ((150, 26, 42), (236, 226, 218))}  # fmt: skip
-HELV, BOLD, NARROW, OBLIQUE = "Helvetica", "Helvetica Neue:style=Medium", "Helvetica Neue:style=Condensed Bold", "Helvetica:oblique"
+HELV, BOLD, NARROW, OBLIQUE = (
+    "Helvetica",
+    "Helvetica Neue:style=Medium",
+    "Helvetica Neue:style=Condensed Bold",
+    "Helvetica:oblique",
+)
 
 
 # --- the word mark: capitals 100 high, x from the left of the H, y up from the base line -------------
@@ -41,7 +46,12 @@ def _soft(pts, r=4.5, n=3):
         (ax, ay), (bx, by) = ends
         for j in range(n + 1):
             t = j / n
-            out.append(((1 - t) ** 2 * ax + 2 * t * (1 - t) * x + t * t * bx, (1 - t) ** 2 * ay + 2 * t * (1 - t) * y + t * t * by))
+            out.append(
+                (
+                    (1 - t) ** 2 * ax + 2 * t * (1 - t) * x + t * t * bx,
+                    (1 - t) ** 2 * ay + 2 * t * (1 - t) * y + t * t * by,
+                )
+            )
     return out
 
 
@@ -161,7 +171,9 @@ def contacts(n, male, ppm=20):
     for count, y in ((top, 2.4), (n - top, 5.2)):
         for i in range(count):
             x = w / 2 + (i - (count - 1) / 2) * 2.77
-            for r, c in ((0.62, (190, 176, 130, 255)),) if male else ((0.95, (58, 58, 58, 255)), (0.62, (3, 3, 3, 255))):
+            for r, c in (
+                ((0.62, (190, 176, 130, 255)),) if male else ((0.95, (58, 58, 58, 255)), (0.62, (3, 3, 3, 255)))
+            ):
                 d.ellipse([(x - r) * ppm, (y - r) * ppm, (x + r) * ppm, (y + r) * ppm], fill=c)
     return im
 
@@ -172,11 +184,14 @@ def vent(ppm=3):
     for j in range(5):
         for i in range(24):
             x, y = 5 + i * 10, 15 + j * 30
-            d.rounded_rectangle([(x - 1.6) * ppm, (y - 11) * ppm, (x + 1.6) * ppm, (y + 11) * ppm], 1.5 * ppm, fill=(3, 3, 3, 255))
+            d.rounded_rectangle(
+                [(x - 1.6) * ppm, (y - 11) * ppm, (x + 1.6) * ppm, (y + 11) * ppm], 1.5 * ppm, fill=(3, 3, 3, 255)
+            )
     return im
 
 
 # --- keys: 108, positions from two photos of the VIP7800 keyboard, legends from the VIP7300's -------------
+# Two photos of the VIP7300's 108 keys agree on most of them; where they differ, those of the BO1810 stand: ESTIMATE.
 
 FN = -1.0  # row number of the function keys; keys.py gives them their own place
 
@@ -192,21 +207,50 @@ def layout():
 
     run(FN, 0, [(1.5, "CLEAR\nRESET", "r"), *((1, f"F{i}", "b") for i in range(1, 7))])
     run(FN, 8, [*((1, f"F{i}", "b") for i in range(7, 13)), (1.5, "TRANSMIT", "r")])
-    run(FN, 16, [(1, "EOP\nERASE\nEOF", "b"), (1, "ESC", "b"), (1, "CLR\nTAB\nSET", "b")])
-    run(FN, 19.5, [(1, "DEL", "b"), (1, "AUTO\nLF", "b"), (1, "LOCAL", "b")])
+    run(FN, 16, [(1, "", "b"), (1, "", "b"), (1, "", "b")])
+    run(FN, 19.5, [(1, "PRINT", "b"), (1, "AUTO\nLF", "b"), (1, "LOCAL", "b")])
     top = ["!\n1", '"\n2', "#\n3", "$\n4", "%\n5", "&\n6", "'\n7", "(\n8", ")\n9", "0", "=\n-", "~\n^", "\u00a6\n\\"]
-    run(0, 0, [(1, "CTL", "b"), *((1, s, "a") for s in top), (1.5, "BACK\nSPACE", "b")])
-    run(1, 0, [(1.5, "TAB", "b"), *((1, c, "a") for c in "QWERTYUIOP"), (1, "`\n@", "a"), (1, "{\n[", "a"), (1, "_", "a"), (1, "TAB", "b")])
-    run(2, 0, [(1.75, "CAPS\nLOCK", "b"), *((1, c, "a") for c in "ASDFGHJKL"), (1, "+\n;", "a"), (1, "*\n:", "a"), (1, "}\n]", "a"), (1.75, "RETURN", "b")])
-    run(3, 0, [(1, "", "b"), (1.25, "SHIFT", "b"), *((1, c, "a") for c in "ZXCVBNM"), (1, "<\n,", "a"), (1, ">\n.", "a"), (1, "?\n/", "a"),
-               (1.25, "SHIFT", "b"), (1, "", "b"), (1, "LF", "b")])  # fmt: skip
+    run(0, 0, [(1, "", "b"), *((1, s, "a") for s in top), (1.5, "BACK\nSPACE", "b")])
+    run(
+        1,
+        0,
+        [
+            (1.5, "TAB", "b"),
+            *((1, c, "a") for c in "QWERTYUIOP"),
+            (1, "`\n@", "a"),
+            (1, "{\n[", "a"),
+            (1, "_", "a"),
+            (1, "TAB", "b"),
+        ],
+    )
+    run(
+        2,
+        0,
+        [
+            (1.75, "CAPS\nLOCK", "b"),
+            *((1, c, "a") for c in "ASDFGHJKL"),
+            (1, "+\n;", "a"),
+            (1, "*\n:", "a"),
+            (1, "}\n]", "a"),
+            (1.75, "RETURN", "b"),
+        ],
+    )
+    run(3, 0, [(1, "CTL", "b"), (1.25, "SHIFT", "b"), *((1, c, "a") for c in "ZXCVBNM"), (1, "<\n,", "a"), (1, ">\n.", "a"), (1, "?\n/", "a"),
+               (1.25, "SHIFT", "b"), (1, "ESC", "b"), (1, "LF", "b")])  # fmt: skip
     run(4, 3.25, [(8, "", "a")])
     run(0, 16, [(1.5, "\u2212", "c"), (1.5, "+", "c")])
     for r, s in enumerate(("789", "456", "123"), 1):
         run(r, 16, [(1, c, "c") for c in s])
     run(4, 16, [(2, "0", "c"), (1, ".", "c")])
-    for r, s in enumerate((("", "", ""), ("", "<up>", ""), ("<left>", "HOME", "<right>"), ("", "<down>", ""), ("", "", ""))):
-        run(r, 19.5, [(1, q, "b") for q in s])
+    block = (
+        ("EOP\nERASE\nEOF", "CLR\nTAB\nSET", ""),
+        ("DEL\nCHAR\nINS", "<up>", "DEL\nLINE\nINS"),
+        ("<left>", "HOME", "<right>"),
+        ("SEG<d>\nSCROL", "<down>", "SEG<u>\nSCROL"),
+        ("TEXT\nFORM", "", "ATTRB"),
+    )
+    for r, s in enumerate(block):
+        run(r, 19.5, [(1, q, "r" if (r, i) == (0, 2) else "b") for i, q in enumerate(s)])
     return out
 
 
@@ -216,9 +260,23 @@ def _arrow(d, x0, y0, x1, y1, ink, k, bar=False):
     ux, uy = (x1 - x0) / n, (y1 - y0) / n
     d.line([x0 * k, y0 * k, (x1 - ux) * k, (y1 - uy) * k], fill=ink, width=round(0.36 * k))
     a, b = 2.0, 0.62
-    d.polygon([(p * k, q * k) for p, q in ((x1, y1), (x1 - ux * a - uy * b, y1 - uy * a + ux * b), (x1 - ux * a + uy * b, y1 - uy * a - ux * b))], fill=ink)
+    d.polygon(
+        [
+            (p * k, q * k)
+            for p, q in (
+                (x1, y1),
+                (x1 - ux * a - uy * b, y1 - uy * a + ux * b),
+                (x1 - ux * a + uy * b, y1 - uy * a - ux * b),
+            )
+        ],
+        fill=ink,
+    )
     if bar:
-        d.line([(x1 - uy * 1.2) * k, (y1 - ux * 1.2) * k, (x1 + uy * 1.2) * k, (y1 + ux * 1.2) * k], fill=ink, width=round(0.36 * k))
+        d.line(
+            [(x1 - uy * 1.2) * k, (y1 - ux * 1.2) * k, (x1 + uy * 1.2) * k, (y1 + ux * 1.2) * k],
+            fill=ink,
+            width=round(0.36 * k),
+        )
 
 
 def keytop(w, h, s, tone, ppm):
@@ -241,12 +299,23 @@ def keytop(w, h, s, tone, ppm):
         y = cy + cap / 2 - step * (len(lines) - 1) / 2
         for q in lines:
             f = art.font(spec, cap * k / 0.717)
+            if q[-3:] in ("<u>", "<d>"):  # small arrow after the word
+                up = 1 if q[-3:] == "<u>" else -1
+                q, e = q[:-3], cx + f.getlength(q[:-3]) / k / 2 + 0.5
+                _arrow(d, e, y - cap / 2 + up * 1.35, e, y - cap / 2 - up * 1.35, ink, k)
+                d.text(((cx - 0.9) * k, y * k), q, font=f, fill=ink, anchor="ms")
+                y += step
+                continue
             wide, room = f.getlength(q), (w - 1.0) * k
             if wide > room:  # long words are set narrower, not smaller
                 pic = art.Image.new("L", (round(wide), round(cap * k * 1.5)), 0)
                 art.ImageDraw.Draw(pic).text((0, cap * k * 1.2), q, font=f, fill=255, anchor="ls")
                 pic = pic.resize((round(room), pic.height), art.Image.LANCZOS)
-                im.paste(art.Image.new("RGB", pic.size, ink), (round(cx * k - pic.width / 2), round((y - cap * 1.2) * k)), pic)
+                im.paste(
+                    art.Image.new("RGB", pic.size, ink),
+                    (round(cx * k - pic.width / 2), round((y - cap * 1.2) * k)),
+                    pic,
+                )
             else:
                 d.text((cx * k, y * k), q, font=f, fill=ink, anchor="ms")
             y += step
