@@ -292,7 +292,7 @@ def open_kit(a, arts):
     # plugs and ribbons
     add("connector_optical", "DVD-ROM cable plug", un.optical_plugs(m, arts),
         [mv(4, (0, 24, 0), (0, 0.1)), lay_down(4, (22, 16.0, 288.4), 90, (0.6, 0.9), (1, 0, 0)), mv(4, (0, -112, -53.4), (0.6, 1))], "")  # fmt: skip
-    add("connector_drive", "Drive ribbon cable", un.door_ribbon(m, arts), world(2, (0, -16, 0)), "", **dr)
+    add("connector_drive", "Drive ribbon cable", un.door_ribbon(m, arts), world(2, (0, -14.5, 0)), "", **dr)
     y, z = lay.POWER
     main = (lay.FACE - 17.4, y, z)
     add("connector_power", "Main power plug", un.power_plug(m, arts),
