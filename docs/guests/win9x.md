@@ -161,6 +161,32 @@ structural for an agent-driven pointer. What was tried and what is left:
   and a cold-boot golden for win95, and finding USER's cursor position in this
   image. Not started.
 
+## What a visitor clicks on win98se (2026-12-23, LIVE)
+
+Every desktop icon, the Start menu's main entries, a DOS prompt and both browsers were
+tried on the golden. What was wrong, and what the golden now does:
+
+| fault | cause | repair |
+|---|---|---|
+| MS-DOS Prompt turned the whole screen into stripes (a 1600x176 picture) until a reset | VBEMP: any DOS box in a **window** wedges the CRTC. A re-set of the mode brings the desktop back, but text typed in the box is then drawn in the wrong places | `MS-DOS Prompt.pif` > Properties > Screen > **Full-screen**: clean text, and `exit` returns to an intact desktop |
+| Internet Explorer opened on "Not in the Museum's Internet" | the `First Home Page` value pointed at an IE 5 update page, the start page at winworldpc.com | `home.microsoft.com`; the search page is `search.retronet` |
+| Opera's home page and all five Speed Dials were dead links | the same, and redir.opera.com | `home.microsoft.com`; Yahoo!, Microsoft, Netscape, AOL, AltaVista |
+| *Free AOL & Unlimited Internet* (desktop, Start menu) opened a dead page | an ad-tracking address | `free.aol.com`, which the museum has |
+
+Browsers and shortcuts:
+[`win98se-visitor/install.sh`](../../scripts/build-guests/tiles/win98se-visitor/install.sh),
+then MS-DOS Prompt by hand, then the recapture line of the next section.
+
+- **Opera 10.63 is slow, not dead:** 40 s and more from double-click to window on a loaded host.
+- **Still open:** Start > Run > `command` uses `C:\WINDOWS\command.PIF`, which stays
+  windowed because `labctl exec` runs through it, so that route still stripes the screen.
+- **vmdisp9x, which cured this on win95, did not come up here:** installed through Display
+  Properties, the first boot stopped on a black screen and the second on the splash (one
+  attempt, on a busy host, after a shutdown that ScanDisk called improper). Take it up on a clone.
+- The exec channel cannot keep a long name by copying over the 8.3 one: `copy /y X OPERAP~1.INI`
+  leaves a file called `OPERAP~1.INI`, and Opera writes itself a fresh profile. Delete, then
+  copy to the long name.
+
 ## Printing to hpm477 — win98se (2026-12-20, LIVE)
 
 win98se prints to [`hpm477`](hpm477.md), the retronet's emulated HP M477 at
@@ -193,7 +219,7 @@ of it live. Finally it deletes `C:\PRNSRC`, `KFETCH.EXE` and the log.
 3. Print from an app and check `curl -s 127.0.0.1:31477/api/pages`. Close the
    app and the HiveBot greeting window.
 4. Recapture:
-   `CPG_SETTLE=20 CPG_DIRTY_CMD='labctl exec win98se "start notepad"' CPG_MASK="1420,66,166x206 ICQ 2001b contact list: follows the live presence of other stations" checkpoint-guard recapture win98se`.
+   `CPG_SETTLE=8 CPG_DIRTY_CMD='labctl exec win98se "start notepad"' CPG_MASK="1420,66,166x206 ICQ 2001b contact list: follows the live presence of other stations" checkpoint-guard recapture win98se`.
    The scene has no keyboard focus, so the guard needs the dirty command. The
    contact list follows other stations' presence, so it needs the mask. With
    both set, the restore proof was byte-identical.

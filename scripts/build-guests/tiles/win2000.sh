@@ -488,18 +488,17 @@ inject_software() {
   local ALLUSERS
   ALLUSERS="$(find "$MNT" -maxdepth 3 -type d -ipath '*/Documents and Settings/All Users/Desktop' -print -quit 2>/dev/null)"
   local readme="${RETRO}/RETRO-README.txt"
-  cat >"$readme" <<'TXT'
-Windows 2000 Professional — Kernel Hive retro tile
-==================================================
-Preinstalled browsers: Internet Explorer 5  +  Opera.
+  # Notepad of this age needs CR LF; nt-visitor/visitor.vbs writes the same text live.
+  sed 's/$/\r/' >"$readme" <<'TXT'
+Windows 2000 Professional
+=========================
 
-C:\RETRO\Installers\  — run once by hand (ordinary setups):
-    Firefox 2.0.0.20, Winamp 2.95, DOSBox 0.74-3, GTA 1 (Rockstar free).
-C:\RETRO\Games\       — DOS shareware, play via DOSBox:
-    DOOM 1.9, Duke Nukem 3D 1.3d, Quake 1.06, Freedoom (bonus WADs).
+Browsers:  Internet Explorer and Opera, on the museum's own 1990s web.
+Games:     Death Rally and Porrasturvat on the desktop. Pinball, Solitaire,
+           FreeCell and Minesweeper in Start, Programs, Accessories, Games.
 
-Note: QEMU's driverless VM-Generation-ID device is pre-marked as a failed install
-offline, so its Found New Hardware wizard stays suppressed on cold boot.
+C:\RETRO\Installers   Firefox 2 and DOSBox 0.74, to install by hand.
+C:\RETRO\Games        Duke Nukem 3D, Quake and Freedoom, as zip files.
 TXT
   cp -f "$readme" "${RETRO}/" 2>/dev/null || true
   [ -n "$ALLUSERS" ] && cp -f "$readme" "${ALLUSERS}/RETRO-README.txt" 2>/dev/null || true
