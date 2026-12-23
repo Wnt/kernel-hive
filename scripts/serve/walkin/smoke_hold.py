@@ -168,7 +168,7 @@ def run(broker, first: str, second: str, frames: Path, offset: list, budget: flo
     # --- the window ends --------------------------------------------------
     away = broker.claim(visitor, second)  # leave it again, so it is a hold when it lapses
     # A visitor DRIVING a machine has sent `POST /walkin/engage`, which is what
-    # keeps the 180-second idle window fresh and takes the session out of it
+    # keeps the idle window fresh
     # (`Holding.retime`). Without standing in for that here, the clock jump
     # below idle-reaps the machine they are on as well, and the proof that a
     # lapsing HOLD posts no session-end is measured against the wrong machine —

@@ -119,7 +119,9 @@ function useDecodedSize(ref: React.RefObject<HTMLElement | null>, clone: string 
  * Untrusted events are ignored: a dispatched click is software, and both
  * "somebody is here" and "their minute has started" are facts about a person.
  */
-function useStageInput(ref: React.RefObject<HTMLElement | null>, note: () => void, live: boolean) {
+function useStageInput(
+  ref: React.RefObject<HTMLElement | null>, keys: HTMLElement | null, note: () => void, live: boolean,
+) {
   useEffect(() => {
     if (!live) return;
     const el = ref.current;
@@ -136,13 +138,15 @@ function useStageInput(ref: React.RefObject<HTMLElement | null>, note: () => voi
       note();
     };
     const onStage = MEANINGFUL_EVENTS.filter((type) => type !== 'keydown');
-    for (const type of onStage) el.addEventListener(type, onEdge, opts);
+    // The on-screen keyboard is drawn outside the stage, and is input all the same.
+    const surfaces = keys ? [el, keys] : [el];
+    for (const type of onStage) for (const one of surfaces) one.addEventListener(type, onEdge, opts);
     window.addEventListener('keydown', onKey, opts);
     return () => {
-      for (const type of onStage) el.removeEventListener(type, onEdge, opts);
+      for (const type of onStage) for (const one of surfaces) one.removeEventListener(type, onEdge, opts);
       window.removeEventListener('keydown', onKey, opts);
     };
-  }, [ref, note, live]);
+  }, [ref, keys, note, live]);
 }
 
 /** What the button over a still picture offers to do. A machine that stopped is
@@ -193,7 +197,7 @@ export function HeroStage({
   const claim = phase.kind === 'live' ? phase.claim : null;
   const station = hero.station;
   const size = useDecodedSize(stageRef, claim?.clone ?? null);
-  useStageInput(stageRef, hero.noteInput, claim !== null);
+  useStageInput(stageRef, keysEl, hero.noteInput, claim !== null);
 
   const state = runStateOf(hero, size);
   const shown = station ?? POSTER_STATION;

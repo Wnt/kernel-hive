@@ -13,8 +13,8 @@ warm without the museum feeling it.
 Ends, and their reason codes (ledger §3.1):
 
     release  the visitor left            (no code; they know)
-    TTL      20 minutes                  WALKIN_TTL
-    idle     3 minutes with no input     WALKIN_IDLE
+    TTL      90 minutes                  WALKIN_TTL
+    idle     10 minutes with no input    WALKIN_IDLE
     closed   access dropped to Closed    WALKIN_CLOSED
 
 The reason is recorded per user AND per clone identity, because a dropped client
@@ -24,7 +24,7 @@ machine that no longer exists. Both roads answer the ledger §3.3 message —
 
     {"type": "session-end", "reason": "WALKIN_TTL"}
 
-— rather than a bare 404, so the visitor is told their twenty minutes are up
+— rather than a bare 404, so the visitor is told their time is up
 instead of "connection lost". Lane 4 prefers this code over anything it inferred.
 """
 
@@ -470,12 +470,10 @@ class Broker(holds.Holding, Warming):
                     reason = self.end_reason_for(session, CLOSE_REASON_TTL)
                     ended.append((member.identity, reason))
                     retired.append(self._end(member, reason))
-                elif session and not session.idle_exempt and now - session.last_input_at >= IDLE_SECONDS:
-                    # The idle window is three minutes and the TTL is twenty, so
-                    # the idle reap should be the COMMON one; if it is not, the
-                    # 3-minute window is not doing what it was added to do.
-                    # `idle_exempt` (session.py): the anonymous budget's own
-                    # deadline ends it instead, once retimed past this window.
+                elif session and now - session.last_input_at >= IDLE_SECONDS:
+                    # The idle window is much shorter than the TTL, so the idle
+                    # reap should be the COMMON one; if it is not, the window is
+                    # not doing what it was added to do.
                     hit("walkin.reap.idle")
                     ended.append((member.identity, CLOSE_REASON_IDLE))
                     retired.append(self._end(member, CLOSE_REASON_IDLE))

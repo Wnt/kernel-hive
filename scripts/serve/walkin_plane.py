@@ -125,7 +125,7 @@ def _watchdog(auth):
 
     **It sleeps to the next DEADLINE, not to a flat tick**, and that is the
     difference between a budget and that same budget plus up to fifteen more
-    seconds given away for free. `WALKIN_TICK_SECS` is 15: a twenty-minute
+    seconds given away for free. `WALKIN_TICK_SECS` is 15: a ninety-minute
     walk-in TTL does not care, but a short anonymous budget enforced on that
     grid gives away a real slice of itself. So the sleep is `min(tick, whatever
     is due soonest)` and the anonymous wall lands within one pass of the

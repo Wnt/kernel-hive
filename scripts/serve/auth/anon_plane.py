@@ -29,7 +29,7 @@ machine; for one who has not, there is no deadline to race yet.
 The cost of that move is that the budget no longer bounds a claim, so
 `enforce()` gained a second job: releasing a hold nobody ever touched
 (`anon.UNENGAGED_SECONDS`). Without it a crawler holds one of twenty-four cells
-until the 20-minute session TTL, which is the pool gone.
+until the session TTL, which is the pool gone.
 
 **The clock starts BEFORE the claim, not after.** `broker._claim` stamps
 `expires_at` under its lock and only then resumes the guest, which can take
@@ -132,7 +132,7 @@ class AnonPlane:
     # ---- the budget, as the routes see it ----------------------------------
 
     def ttl_for(self, user) -> float | None:
-        """None means "no cap" — an ordinary walk-in keeps the 1200s TTL."""
+        """None means "no cap" — an ordinary walk-in keeps the pool's own TTL."""
         if not anon.is_anon(user):
             return None
         return float(self.budget.claim_ttl(anon.anon_id_of(user), self._now()))
@@ -178,8 +178,10 @@ class AnonPlane:
         if not anon.is_anon(user):
             return None
         vid = anon.anon_id_of(user)
+        first = not self.budget.engaged(vid)
         left = self.budget.engage(vid, self._now())
-        hit("walkin.anon.engaged")
+        if first:  # the page repeats this while they drive
+            hit("walkin.anon.engaged")
         own = None
         try:
             own = broker.own_of(str(user.get("id", ""))) or {}
@@ -213,7 +215,9 @@ class AnonPlane:
         contract says must not see one (anyone with a real account)."""
         if not anon.is_anon(user):
             return None
-        return self.budget.block(anon.anon_id_of(user), self._now())
+        vid = anon.anon_id_of(user)
+        self.budget.heard(vid, self._now())
+        return self.budget.block(vid, self._now())
 
     # ---- crossing the wall -------------------------------------------------
 
@@ -262,9 +266,12 @@ class AnonPlane:
         now = self._now()
         frozen: list[str] = []
         for vid, clone, deadline in self.budget.running():
-            if now < deadline:
-                continue
             uid = anon.user_for(vid)["id"]
+            if now < deadline:
+                # The idle reap may have taken it; they spend nothing without one.
+                if (broker.own_of(uid) or {}).get("clone") != clone:
+                    self.budget.settle(vid, now)
+                continue
             station = ""
             try:
                 own = broker.own_of(uid) or {}
@@ -281,16 +288,18 @@ class AnonPlane:
                 frozen.append(identity)
                 if self.tickets is not None:
                     self.tickets.revoke_clone(identity)
-        for vid, clone in self.budget.unengaged(now):
+        for vid, clone in dict.fromkeys(self.budget.unengaged(now) + self.budget.absent(now)):
             # NOT a freeze and NOT a reserve: nothing happened on this machine,
-            # so there is no work to keep and no wall to put in front of it.
+            # so there is no work to keep and no wall to put in front of it,
+            # or their page is gone and nobody is there to see one.
             # The cell goes back to the pool and the visitor keeps their whole
             # minute — if they turn out to be there after all, the page asks
             # for the SAME station again (landing/heroSession.ts resumeTarget)
             # and they get a fresh copy of it, which is the honest answer.
             try:
                 broker.release(anon.user_for(vid)["id"], clone)
-                hit("walkin.anon.unengaged")
+                if not self.budget.engaged(vid):
+                    hit("walkin.anon.unengaged")
             except Exception as exc:  # noqa: BLE001 — a stuck cell must not stop the pass
                 sys.stderr.write(f"[auth] could not release un-engaged {clone}: {type(exc).__name__}: {exc}\n")
             self.budget.settle(vid, now)

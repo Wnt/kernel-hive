@@ -46,7 +46,7 @@ with highly optimized round-trip latency.**
 - **A private 1990s internet.** Period browsers reach an archived 1998 web;
   ICQ, AIM and IRC connect the machines to each other and to a chatbot. No
   route to today. ([`docs/lab/RETRONET-BRIEF.md`](docs/lab/RETRONET-BRIEF.md))
-- **Walk in before signing up.** A stranger gets five minutes at the controls
+- **Walk in before signing up.** A stranger gets ninety minutes at the controls
   with no account at all. Register with a passkey to get a private clone of
   Windows 3.11, OS/2 Warp or Rhapsody, reaped after the visit.
   ([`docs/lab/WALKIN-BRIEF.md`](docs/lab/WALKIN-BRIEF.md))
@@ -57,7 +57,7 @@ with highly optimized round-trip latency.**
 
 No invitation or account is required to start: the front door opens into
 a 3D museum you can walk through, room by room, and sit down at a running machine
-for five minutes at the controls. The same collection is a plain page at
+for ninety minutes at the controls. The same collection is a plain page at
 [`/grid`](https://kernelhive.madekivi.fi/grid). Register
 with a passkey for a private Windows 3.11, OS/2 Warp or Rhapsody clone.
 An invited account opens the whole floor: every live machine, its write-up,

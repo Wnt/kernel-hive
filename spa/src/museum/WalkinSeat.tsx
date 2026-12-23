@@ -1,18 +1,14 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useSession } from '../data/SessionContext';
 import { ConversionGate } from '../landing/gate/ConversionGate';
 import { heroBlockedLine } from '../landing/heroPolicy';
 import { useHeroSession } from '../landing/useHeroSession';
 import type { RuntimeVMManifestEntry } from '../types';
-import { engageWalkin } from '../walkin/api';
 import { WALKIN_ANON_BUDGET_COPY, WALKIN_CLOSED_COPY } from '../walkin/reasons';
 import { accessAllows } from '../walkin/sessionEnd';
 import type { Hall } from './hall/engine';
 import Icon from './icons';
 import Seat from './Seat';
-
-/** The server takes a copy back from an account that has not used it for three minutes. */
-const STILL_HERE_MS = 60_000;
 
 /**
  * Sitting down as a visitor without an invitation: they get a copy of the machine
@@ -43,14 +39,6 @@ export default function WalkinSeat({ hall, canvas, part, vm, onLeave, onFull, on
     const timer = window.setTimeout(stop, claim.ttlSeconds * 1000);
     return () => window.clearTimeout(timer);
   }, [claim, role, stop]);
-
-  const told = useRef(0);
-  const used = useCallback(() => {
-    noteInput();
-    if (role === 'anon' || !claim || Date.now() - told.current < STILL_HERE_MS) return;
-    told.current = Date.now();
-    void engageWalkin(claim.clone).catch(() => {});
-  }, [claim, noteInput, role]);
 
   const waiting = !copy || hero.expired;
   useEffect(() => {
@@ -86,7 +74,7 @@ export default function WalkinSeat({ hall, canvas, part, vm, onLeave, onFull, on
           part={part}
           vm={copy}
           paused={hero.expired}
-          onInput={used}
+          onInput={noteInput}
           onRetry={stop}
           onLeave={onLeave}
           onFull={onFull}

@@ -59,7 +59,7 @@ function state(): WalkinState {
 // and, since 2026-09-10, started by the visitor's FIRST TOUCH rather than by
 // the page load. A preview that started counting on arrival would show the
 // exact behaviour the engagement rule exists to remove.
-const ANON_BUDGET_SECONDS = 300;
+const ANON_BUDGET_SECONDS = 5400;
 let anonEngagedAt: number | null = null;
 
 function anonBudget(): WalkinAnonBudget {
@@ -117,7 +117,7 @@ function claim(os?: string): WalkinClaim | WalkinQueued {
     // gallery streams. That makes the play surface real to look at on a staged
     // build; the live plane replaces it with the clone's own endpoint.
     signalEndpoint: `/signal/${station}.json`,
-    ttlSeconds: 1200,
+    ttlSeconds: 5400,
   };
 }
 

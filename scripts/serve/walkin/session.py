@@ -10,8 +10,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-TTL_SECONDS = 20 * 60
-IDLE_SECONDS = 3 * 60
+TTL_SECONDS = 90 * 60
+# Counted from the last press, tap or key: the page repeats `POST /walkin/engage`
+# while the visitor drives (`landing/heroPolicy.ts ENGAGE_EVERY_MS`). With turns
+# this long it is the idle window, not the TTL, that returns a forgotten machine.
+IDLE_SECONDS = 10 * 60
 EXTENSION_SECONDS = 10 * 60
 # Matches the pool's total warm capacity (3 stations x poolSize 8, raised
 # 2026-09-10 alongside poolSize from a cap of 6). At this value the cap stops
@@ -66,16 +69,6 @@ class Session:
     started_at: float
     expires_at: float
     last_input_at: float
-    # Set once, by `Holding.retime` (walkin/holds.py), the instant an anonymous
-    # visitor's budget clock starts. From there this session's whole remaining
-    # life IS the anonymous budget — `AnonPlane.enforce` already polices it,
-    # every tick, ahead of `Broker.tick` itself, freezing rather than
-    # destroying at the exact deadline. The ordinary idle window is a second,
-    # SHORTER bound with nothing keeping it fresh once `engage()` has fired its
-    # one signal (`note_input` has no other caller), which was harmless only
-    # while the budget stayed under it. `expires_at` is still an unconditional
-    # backstop either way, so this never leaves a session unbounded.
-    idle_exempt: bool = False
     # The last instant this session was the visitor's FOREGROUND machine: set
     # when it is claimed or thawed, and again when it is frozen (the moment it
     # stopped being in front of them). With several sessions per visitor it is

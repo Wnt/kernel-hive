@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   GRACE_WARN_SECONDS,
   HIDDEN_GRACE_MS,
+  IDLE_GRACE_MS,
   MEANINGFUL_EVENTS,
   UNENGAGED_GRACE_MS,
   budgetRunning,
@@ -118,10 +119,14 @@ describe('releaseDue', () => {
     expect(releaseDue(hold({ hiddenSince: T0, now: T0 + 1 }))).toBe('hidden');
   });
 
-  it('never releases a visible cell the visitor has engaged with', () => {
-    // From here the broker's TTL and idle windows own the session; a second,
-    // shorter client rule would end sessions the server believes are alive.
-    expect(releaseDue(hold({ engagedAt: T0, now: T0 + 10 * 60_000 }))).toBeNull();
+  it('keeps a visible cell for as long as the visitor drives it', () => {
+    const now = T0 + 80 * 60_000;
+    expect(releaseDue(hold({ engagedAt: T0, lastPresenceAt: now - IDLE_GRACE_MS + 1, now }))).toBeNull();
+  });
+
+  it('releases a driven cell that nobody has touched for the idle window', () => {
+    const driven = { engagedAt: T0, lastPresenceAt: T0 + 60_000 };
+    expect(releaseDue(hold({ ...driven, now: T0 + 60_000 + IDLE_GRACE_MS }))).toBe('idle');
   });
 
   it('gives an engaged cell the longer grace when the tab goes hidden', () => {

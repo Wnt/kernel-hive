@@ -161,6 +161,8 @@ function stoppedLine(stop: StopReason | undefined, name: string): string {
   switch (stop) {
     case 'never-driven':
       return `Still there? Nothing was clicked or typed, so ${name} went back to the pool for the next visitor. Bring it back whenever you like. It will be a clean copy, and your intro time has not started.`;
+    case 'idle':
+      return `Nothing was clicked or typed for a while, so ${name} went back to the pool for the next visitor. Bring it back whenever you like. It will be a clean copy.`;
     case 'hidden':
       return `This tab went to the background, so ${name} went back to the pool instead of being held for nobody. Bring it back whenever you like. It will be a clean copy.`;
     default:

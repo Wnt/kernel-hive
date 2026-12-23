@@ -56,6 +56,9 @@ class PoolDouble:
     def session_end(self, user_id):
         return None
 
+    def holds_of(self, user_id):
+        return []
+
     def claim(self, user_id, station, ttl=None):
         if station not in self.free:
             raise RuntimeError(f"no walk-in pool for {station!r}")
@@ -101,7 +104,7 @@ class PoolDouble:
 
     def note_input(self, clone):
         # The real broker restamps `last_input_at`, which is what keeps a
-        # driven session out of the 180-second idle reap. Recorded rather than
+        # driven session out of the idle reap. Recorded rather than
         # simulated: what these tests care about is that the route calls it at
         # all, since until `/walkin/engage` existed nothing in production did.
         self.inputs.append(clone)
@@ -406,6 +409,29 @@ class TestEngageRoute(AnonRouteCase):
         self.plane.enforce(self.pool)
         self.assertEqual(self.pool.own_of(anon.user_for("v1")["id"])["clone"], out["clone"], "still theirs")
         self.assertNotIn(out["clone"], self.pool.frozen)
+
+    def test_a_touched_cell_whose_page_went_silent_goes_back(self):
+        self.plane.budget.budget = 90 * 60
+        out = self.call("/walkin/claim", "POST", {"os": "os2warp"}, self.stranger()).json
+        self.touch(out["clone"])
+        for _ in range(20):  # an open page asks for the state
+            self.clock.tick(60)
+            self.call("/walkin/state", cookies=self.stranger())
+            self.plane.enforce(self.pool)
+        user = anon.user_for("v1")["id"]
+        self.assertEqual(self.pool.own_of(user)["clone"], out["clone"], "twenty minutes on, still theirs")
+        self.clock.tick(anon.ABSENT_SECONDS)
+        self.plane.enforce(self.pool)
+        self.assertIsNone(self.pool.own_of(user))
+
+    def test_a_visitor_whose_cell_was_reaped_stops_spending(self):
+        out = self.call("/walkin/claim", "POST", {"os": "os2warp"}, self.stranger()).json
+        self.touch(out["clone"])
+        self.clock.tick(10)
+        self.pool.release(anon.user_for("v1")["id"], out["clone"])  # as the idle reap does
+        self.plane.enforce(self.pool)
+        self.clock.tick(40)
+        self.assertEqual(self.call("/walkin/state", cookies=self.stranger()).json["anon"]["remainingSeconds"], 50)
 
     def test_the_watchdog_wakes_for_the_sweep(self):
         self.call("/walkin/claim", "POST", {"os": "os2warp"}, self.stranger())
