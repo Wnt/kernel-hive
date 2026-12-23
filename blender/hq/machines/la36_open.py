@@ -156,40 +156,41 @@ def parts(o):
     foot = p(0, 588, 328)
     X = (1, 0, 0)
     big, mid, small = (1024, 1024), (1024, 512), (512, 512)
+    # the shafts leave to the left, so the printer comes out in front of its neighbours first
+    FORWARD = [mv(6, (0, 0, 90), (0, 0.08)), mv(6, (0, -450, 0), (0.06, 0.2))]
+    BACK = [mv(6, (0, 450, 0), (0.52, 0.66)), mv(6, (0, 0, -90), (0.66, 0.74))]
     shell = ("panel_housing", "panel_cover", "base", "keyboard")
     return [
         P("base", "Stand", o["base"], ao=big, mates=("panel_housing",), note="Two steel columns on levelling feet. The shallow cabinet between them holds the electronics."),
         P("cable_cords", "Mains and data cords", o["cable_cords"], note="The mains cord is fixed to the machine. The grey cable leads to the computer."),
-        P("panel_sheet", "Printed paper", o["panel_sheet"], [mv(1, (0, 330, 160), (0, 0.35)), mv(1, (640, 0, 0), (0.35, 0.65)), mv(1, (0, -240, -843), (0.62, 1)), hinge(1, (0, 187, 685), X, 48.7, (0.45, 0.8))], ao=small, mates=("panel_housing", "panel_cover"), note="Up to 132 characters on a line, printed at 30 characters a second."),
+        P("panel_sheet", "Printed paper", o["panel_sheet"], [mv(1, (0, 270, 160), (0, 0.35)), mv(1, (640, 0, 0), (0.35, 0.65)), mv(1, (0, -100, -843), (0.62, 1)), hinge(1, (0, 187, 685), X, 48.7, (0.45, 0.8))], ao=small, mates=("panel_housing", "panel_cover"), note="Up to 132 characters on a line, printed at 30 characters a second."),
         P("paper_supply", "Paper supply", o["paper_supply"], ao=small,
           note="Fan-folded paper stands on the floor and climbs through a slot under the machine."),
-        P("paper_strip", "Paper in the tractors", o["paper_strip"], [mv(2, (0, 0, 230), (0.45, 0.65)), mv(2, (640, 0, 0), (0.65, 0.83)), mv(2, (0, -270, -978), (0.8, 1)), hinge(2, (0, 34, 758), X, -90, (0.65, 0.83))],
+        P("paper_strip", "Paper in the tractors", o["paper_strip"], [mv(2, (0, 0, 230), (0.45, 0.65)), mv(2, (640, 0, 0), (0.65, 0.83)), mv(2, (0, -38, -978), (0.8, 1)), hinge(2, (0, 34, 758), X, -90, (0.65, 0.83))],
           note="Pins on both sides pull the paper by the holes in its edges."),
-        P("panel_cover", "Printer cover", o["panel_cover"], [mv(2, (0, 0, 16), (0, 0.12)), hinge(2, lid, (1, 0, 0), -78, (0.1, 0.4)), mv(2, (0, 0, 364), (0.4, 0.62)), mv(2, (-790, 0, 0), (0.62, 0.85)), mv(2, (0, 0, -150), (0.85, 1)),
-          hinge(2, lid, (1, 0, 0), 78, (0.85, 1))], ao=mid, mates=shell, note="Opened to change the paper or the ribbon. The clear window belongs to it."),
-        P("panel_housing", "Printer housing", o["panel_housing"], [mv(3, (0, -1.2, 5), (0, 0.08)), hinge(3, left, (0, 1, 0), -20, (0.08, 0.28)), mv(3, (-10, 0, 0), (0.14, 0.28)), mv(3, (0, 1.2, 195), (0.28, 0.5)), hinge(3, left, (0, 1, 0), 20, (0.5, 0.63)),
-          mv(3, (-780, 0, 0), (0.62, 0.86)), mv(3, (0, 0, -260), (0.85, 1))], ao=big, mates=shell, note="Eight screws from below hold it. It is tilted so that it clears the paper knob."),
+        P("panel_cover", "Printer cover", o["panel_cover"], [mv(2, (0, 0, 16), (0, 0.12)), hinge(2, lid, X, -78, (0.1, 0.4)), mv(2, (0, 0, 364), (0.4, 0.58)), mv(2, (0, -1185, 0), (0.55, 0.75)), mv(2, (-760, 0, 0), (0.72, 0.88)), mv(2, (0, 0, -1150), (0.85, 1)), hinge(2, lid, X, 78, (0.72, 0.9))], ao=mid, mates=shell, note="Opened to change the paper or the ribbon. The clear window belongs to it."),
+        P("panel_housing", "Printer housing", o["panel_housing"], [mv(3, (0, -1.2, 5), (0, 0.08)), hinge(3, left, (0, 1, 0), -20, (0.08, 0.28)), mv(3, (-10, 0, 0), (0.14, 0.28)), mv(3, (0, 1.2, 195), (0.28, 0.48)), hinge(3, left, (0, 1, 0), 20, (0.46, 0.58)), mv(3, (0, -645, 0), (0.54, 0.74)), mv(3, (-710, 0, 0), (0.74, 0.88)), mv(3, (0, 0, -882), (0.85, 1))], ao=big, mates=shell, note="Eight screws from below hold it. It is tilted so that it clears the paper knob."),
         P("ribbon", "Ribbon and spools", o["ribbon"], [mv(4, (0, 0, 290), (0, 0.3)), mv(4, (760, 0, 0), (0.3, 0.65))], note="An inked cloth ribbon runs from one spool to the other and back again."),
         P("print_head", "Print head", o["print_head"], [mv(4, (0, 0, 230), (0.4, 0.8)), mv(4, (0, -150, 0), (0.8, 1))], note="Seven electromagnets each shoot a fine wire against the ribbon. Letters are built from dots."),
-        P("belt", "Toothed belt", o["belt"], [mv(5, (0, -23, 0), (0, 0.1)), mv(5, (0, 0, 150), (0.1, 0.25)), mv(5, (760, 0, 0), (0.25, 0.45)), mv(5, (0, 0, -60), (0.45, 0.55))], note="It pulls the carriage and also turns the ribbon drive."),
+        P("belt", "Toothed belt", o["belt"], [mv(5, (0, -23, 0), (0, 0.1)), mv(5, (0, 0, 150), (0.1, 0.25)), mv(5, (690, 0, 0), (0.25, 0.45)), mv(5, (0, 0, -60), (0.45, 0.55))], note="It pulls the carriage and also turns the ribbon drive."),
         P("carriage_motor", "Carriage motor", o["carriage_motor"], [mv(5, (60, 0, 0), (0.3, 0.42)), mv(5, (370, 0, 0), (0.42, 0.65))], ao=small,
           note="A direct-current motor. The encoder on its rear end tells the electronics where the head is."),
         P("carriage", "Carriage and its shafts", o["carriage"], [mv(5, (0, -14, 0), (0.42, 0.47)), mv(5, (0, 0, 170), (0.47, 0.7)), mv(5, (760, 14, 0), (0.7, 1))], ao=small, note="The print head rides on it from margin to margin."),
-        P("shafts", "Tractor shafts and gears", o["shafts"], [mv(6, (-620, 0, 0), (0, 0.18)), mv(6, (0, 0, 130), (0.18, 0.28)), mv(6, (620, 0, 0), (0.28, 0.46)), mv(6, (0, 0, 60), (0.46, 0.52)), mv(6, (760, 0, 0), (0.52, 0.72))],
+        P("shafts", "Tractor shafts and gears", o["shafts"], [*FORWARD, mv(6, (-620, 0, 0), (0.2, 0.32)), mv(6, (0, 0, 190), (0.32, 0.42)), mv(6, (620, 0, 0), (0.42, 0.54)), mv(6, (0, 450, 0), (0.52, 0.64)), mv(6, (0, 0, -90), (0.64, 0.7)), mv(6, (760, 0, 0), (0.7, 0.82))],
           note="The square shaft turns both tractors. The knob at its end moves the paper by hand."),
-        P("tractors", "Tractors", o["tractors"], [mv(6, (0, 0, 290), (0.6, 0.85))], ao=small, note="The right one slides along the shaft to fit paper of another width."),
-        P("paper_motor", "Paper motor", o["paper_motor"], [mv(6, (62, 0, 0), (0.55, 0.68)), mv(6, (0, 0, 130), (0.68, 0.85)), mv(6, (-190, 0, 0), (0.85, 1))], ao=small, note="A stepping motor: each step moves the paper by an exact amount."),
-        P("ribbon_deck", "Ribbon deck", o["ribbon_deck"], [mv(7, (0, 0, 170), (0, 0.3))], note="One folded steel sheet carries both spools. Two drivers turn them through ratchet wheels."),
-        P("printer_frame", "Printer frame", o["printer_frame"], [mv(7, (0, 0, 60), (0.3, 0.5))], ao=mid, note="Two side plates joined by the print bar, the flat bar behind the paper that the wires strike. Springs at both ends stop the carriage."),
-        P("keyboard", "Keyboard", o["keyboard"], [mv(7, (0, 0, 12), (0.35, 0.4)), mv(7, (0, -200, 0), (0.4, 0.55)), mv(7, (-790, 0, 0), (0.55, 0.8)), mv(7, (0, 0, -262), (0.75, 0.92)), mv(7, (0, 400, 0), (0.88, 1))], ao=mid, mates=("panel_housing",), note="Typewriter keys, a number pad and eight mode keys behind one bezel."),
-        P("control_board", "Control panel board", o["control_board"], [mv(7, (0, 0, 12), (0.35, 0.4)), mv(7, (0, -200, 0), (0.4, 0.55)), mv(7, (-790, 0, 0), (0.55, 0.8)), mv(7, (0, 0, -332), (0.75, 0.92)), mv(7, (0, 400, 0), (0.88, 1))], note="It carries the switches for speed and line mode, the lamps and the power switch."),
+        P("tractors", "Tractors", o["tractors"], [*FORWARD, *BACK, mv(6, (0, 0, 290), (0.82, 1))], ao=small, note="The right one slides along the shaft to fit paper of another width."),
+        P("paper_motor", "Paper motor", o["paper_motor"], [*FORWARD, *BACK, mv(6, (62, 0, 0), (0.76, 0.84)), mv(6, (0, 0, 130), (0.84, 0.94)), mv(6, (-145, 0, 0), (0.94, 1))], ao=small, note="A stepping motor: each step moves the paper by an exact amount."),
+        P("ribbon_deck", "Ribbon deck", o["ribbon_deck"], [*FORWARD, *BACK, mv(7, (0, 0, 170), (0, 0.3))], note="One folded steel sheet carries both spools. Two drivers turn them through ratchet wheels."),
+        P("printer_frame", "Printer frame", o["printer_frame"], [*FORWARD, *BACK, mv(7, (0, 0, 60), (0.3, 0.5))], ao=mid, note="Two side plates joined by the print bar, the flat bar behind the paper that the wires strike. Springs at both ends stop the carriage."),
+        P("keyboard", "Keyboard", o["keyboard"], [mv(7, (0, 0, 22), (0.3, 0.4)), mv(7, (0, -250, 0), (0.4, 0.65)), mv(7, (0, 0, -722), (0.65, 0.95))], ao=mid, mates=("panel_housing",), note="Typewriter keys, a number pad and eight mode keys behind one bezel."),
+        P("control_board", "Control panel board", o["control_board"], [mv(7, (0, 0, 6), (0.35, 0.4)), mv(7, (0, -430, 0), (0.4, 0.65)), mv(7, (0, 0, -699), (0.65, 0.95))], note="It carries the switches for speed and line mode, the lamps and the power switch."),
         P("panel_rear", "Rear door", o["panel_rear"], [hinge(8, foot, (1, 0, 0), -92, (0, 0.45))], ao=mid, mates=("base",), note="It drops down on hinges at its foot. The logic board is screwed to its inside."),
-        P("mainboard", "Logic board", o["mainboard"], [mv(8, (0, -120, 0), (0.5, 0.72)), mv(8, (0, 0, 330), (0.72, 1))], "panel_rear", ao=mid,
+        P("mainboard", "Logic board", o["mainboard"], [mv(8, (0, -200, 0), (0.5, 0.75)), mv(8, (0, 0, 100), (0.75, 1))], "panel_rear", ao=mid,
           note="DEC M7728. There is no microprocessor: counters, gates and three read-only memories run the terminal."),
         P("capacitors", "Capacitors", o["capacitors"], [mv(9, (0, 0, 3), (0, 0.03)), mv(9, (0, 350, 0), (0.03, 0.35)), mv(9, (0, 0, 39), (0.06, 0.12)), mv(9, (110, 0, 0), (0.35, 0.5))], ao=small, note="Four large capacitors smooth the supply for the motors and the logic."),
         P("transformer", "Transformer", o["transformer"], [mv(9, (8, 0, 3), (0.1, 0.13)), mv(9, (0, 14, 0), (0.13, 0.16)), mv(9, (0, 0, 39), (0.16, 0.24)), mv(9, (0, 316, 0), (0.24, 0.48))], ao=small, note="It keeps its output steady when the mains voltage varies. The steel box behind it is the mains filter."),
-        P("fan", "Fan", o["fan"], [mv(9, (9, 0, 0), (0.36, 0.42)), mv(9, (0, 330, 0), (0.42, 0.65)), mv(9, (-114, 0, 0), (0.65, 0.78))], ao=small, note="It draws air through the slots in the side of the stand."),
-        P("power_board", "Power board", o["power_board"], [mv(9, (0, 262, 0), (0.6, 1))], ao=mid, note="DEC 54-10805. Its power transistors on the metal plate drive both motors and the seven magnets of the head."),
+        P("fan", "Fan", o["fan"], [mv(9, (9, 0, 0), (0.36, 0.42)), mv(9, (0, 330, 0), (0.42, 0.65)), mv(9, (-62, 0, 0), (0.65, 0.78))], ao=small, note="It draws air through the slots in the side of the stand."),
+        P("power_board", "Power board", o["power_board"], [mv(9, (0, 200, 0), (0.6, 1))], ao=mid, note="DEC 54-10805. Its power transistors on the metal plate drive both motors and the seven magnets of the head."),
     ]  # fmt: skip
 
 
