@@ -1,0 +1,308 @@
+// A bundle of papers held before the eyes over a darkened hall. The top sheet is
+// drawn aside by hand and bends as it goes; the sheet under it comes to light. One
+// put aside is drawn back, and one printed on both sides turns over.
+import { Group, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3, type PerspectiveCamera, type Ray, type Raycaster } from 'three';
+import { Cloth } from './cloth';
+import { oddOf } from './loose';
+import type { Pages } from './pages';
+import { asItIs } from './picture';
+import { A4, rigid, Sheet, type Leaf } from './sheet';
+
+const FAR = 0.5; // metres before the eye
+const [WIDE, HIGH] = A4;
+/** How far aside a sheet goes, in millimetres of its own. */
+const ASIDE = WIDE * 1.07;
+const LAYER = 1.2;
+/** Sheets put aside, and those from the top down, that are there to see. */
+const [BEFORE, AFTER] = [2, 4];
+const POOL = BEFORE + 1 + AFTER;
+const TURN_S = 0.6;
+/** Read so near, paper has to bend more than it would to look like paper. */
+const SOFT = 0.1;
+/** A hand that went this far puts a sheet aside, or brings one back. */
+const [GO, HOLD] = [38, 4];
+/** The one put aside is out of sight on a phone, so it comes faster than the finger. */
+const REACH = 1.7;
+const still = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const smooth = (k: number) => { const at = Math.min(1, Math.max(0, k)); return at * at * (3 - 2 * at); };
+
+interface Slot {
+  sheet: Sheet;
+  /** Which of the leaves it shows. */
+  i: number;
+  /** 0 with its printed side up, 1 turned over. */
+  turned: number;
+  rests: boolean;
+}
+
+export class Bundle {
+  readonly group = new Group();
+  leaves: Leaf[] = [];
+  at = 0;
+  /** The side of the top sheet that is up. */
+  side = 0;
+  private desk = new Group();
+  private shown = 0;
+  private dark = new Mesh(new PlaneGeometry(20, 20), new MeshBasicMaterial({
+    color: '#120d0a', transparent: true, depthTest: false, toneMapped: false,
+  }));
+  private slots: Slot[];
+  /** Where in the hall the papers are picked up, until they are. */
+  private from: Matrix4 | null = null;
+  private fresh = false;
+  private hand: { start: Vector3; far: Vector3; grip: Vector3; on: Vector3; slot: Slot | null; back: boolean } | null = null;
+
+  constructor(private pages: Pages) {
+    this.group.matrixAutoUpdate = false;
+    this.group.visible = false;
+    this.dark.renderOrder = 20;
+    asItIs(this.dark);
+    this.dark.position.z = -FAR - 0.3;
+    // The papers lie over all that stands in the hall, and over each other as they do.
+    this.dark.onAfterRender = (renderer) => renderer.clearDepth();
+    this.desk.position.z = -FAR;
+    this.group.add(this.dark, this.desk);
+    const paint = new MeshBasicMaterial({ transparent: true, toneMapped: false, vertexColors: true });
+    this.slots = Array.from({ length: POOL }, () => {
+      const sheet = new Sheet(A4, paint, { shaded: true, stiff: SOFT });
+      for (const mesh of sheet.meshes) {
+        mesh.renderOrder = 21;
+        asItIs(mesh);
+      }
+      this.desk.add(sheet.group);
+      return { sheet, i: NaN, turned: 0, rests: true };
+    });
+  }
+
+  get open() { return this.leaves.length > 0; }
+
+  get leaf(): Leaf | null { return this.leaves[this.at] ?? null; }
+
+  /** Takes papers up from a place in the hall, or puts them away with none. */
+  show(leaves: Leaf[], from: Matrix4 | null = null) {
+    this.leaves = leaves;
+    [this.at, this.side, this.shown, this.hand] = [0, 0, 0, null];
+    [this.from, this.fresh] = [from, true];
+    for (const slot of this.slots) {
+      slot.sheet.cloth.letGo();
+      slot.i = NaN;
+    }
+    this.group.visible = this.open;
+    this.deal();
+  }
+
+  /** So many sheets on; at either end of the bundle nothing happens. */
+  step(by: number) {
+    const next = Math.min(this.leaves.length - 1, Math.max(0, this.at + by));
+    if (next === this.at) return false;
+    [this.at, this.side] = [next, 0];
+    this.deal();
+    return true;
+  }
+
+  /** Turns the top sheet over; false when nothing is on its other side. */
+  turn() {
+    if ((this.leaf?.pages.length ?? 0) < 2) return false;
+    this.side = 1 - this.side;
+    for (const slot of this.slots) if (slot.i === this.at) slot.rests = false;
+    return true;
+  }
+
+  private slotOf(i: number) { return this.slots.find((slot) => slot.i === i) ?? null; }
+
+  /** Gives the sheets near the top their leaves. */
+  private deal() {
+    for (let i = this.at - BEFORE; i <= this.at + AFTER; i += 1) {
+      const slot = this.slots[((i % POOL) + POOL) % POOL];
+      const leaf = this.leaves[i] ?? null;
+      const known = slot.i === i;
+      // Under the top sheet one is only a layer higher now.
+      const deep = slot.rests && Math.abs(i - this.at) > 1;
+      slot.i = i;
+      slot.sheet.group.visible = leaf !== null;
+      if (!leaf) continue;
+      // One further on and one back are fetched before they are asked for.
+      slot.sheet.print(this.pages, Math.abs(i - this.at) < 2 ? leaf : null);
+      slot.rests = false;
+      if (!known) slot.turned = 0;
+      if (!known || deep) this.settle(slot);
+    }
+  }
+
+  /** Where a sheet of the bundle belongs, on the desk before the eyes. */
+  private home({ i, turned }: Slot): Matrix4 {
+    const on = i - this.at;
+    const odd = (salt: number) => (on ? oddOf(this.leaves[i]?.key ?? '', salt) : 0);
+    const angle = Math.PI * smooth(turned);
+    return new Matrix4().makeRotationZ(odd(1) * 0.012).multiply(new Matrix4().makeRotationY(angle)).setPosition(
+      (on < 0 ? -ASIDE : 0) + odd(2) * 2.5, odd(3) * 2, (on < 0 ? on : -on) * LAYER + Math.sin(angle) * (WIDE / 2 + 4),
+    );
+  }
+
+  private settle(slot: Slot) {
+    slot.rests = true;
+    slot.sheet.cloth.lay(this.home(slot));
+    slot.sheet.write();
+    this.light(slot);
+  }
+
+  update(dt: number): boolean {
+    if (!this.open) return false;
+    let moved = this.shown < 1;
+    this.shown = still() ? 1 : Math.min(1, this.shown + dt / 0.3);
+    let top = false;
+    for (const slot of this.slots) {
+      if (slot.rests || !slot.sheet.group.visible) continue;
+      const { sheet: { cloth }, i } = slot;
+      moved = true;
+      const goal = i === this.at ? this.side : Math.round(slot.turned);
+      slot.turned = goal ? Math.min(1, slot.turned + dt / TURN_S) : Math.max(0, slot.turned - dt / TURN_S);
+      if (still() && !cloth.held) {
+        slot.turned = goal;
+        this.settle(slot);
+      } else {
+        const { speed, off } = cloth.update(dt, this.forces(slot));
+        if (off < 0.25 && speed < 6 && slot.turned === goal && !cloth.held) this.settle(slot);
+        slot.sheet.write();
+        this.light(slot);
+      }
+      top ||= Math.abs(i - this.at) < 2;
+    }
+    // What moves above it changes the light on the one below.
+    if (top) for (const i of [this.at, this.at + 1]) { const slot = this.slotOf(i); if (slot) this.light(slot); }
+    return moved;
+  }
+
+  private forces(slot: Slot) {
+    const { i, turned, sheet: { cloth } } = slot;
+    const on = i - this.at;
+    // The sheet comes off the bundle where it is held first, and farther and farther from there.
+    const drawn = cloth.held ? this.hand : null;
+    const loose = drawn ? drawn.far.length() * 2.6 : 0;
+    const grasp = (x: number, y: number) => (drawn ? smooth((Math.hypot(x - drawn.on.x, y - drawn.on.y) - loose) / 90) : 1);
+    const turning = turned > 0 && turned < 1;
+    const floor = (on <= 0 ? on : -on) * LAYER;
+    return {
+      home: this.home(slot),
+      pull: (x: number, y: number) => grasp(x, y) * (turning ? 26 - (Math.abs(x) / WIDE) * 20 : y < -HIGH * 0.36 ? 24 : 11 - Math.max(0, on)),
+      gravity: cloth.held ? 2500 : 0,
+      air: 4,
+      solid: (at: Float32Array, j: number) => { if (at[j + 2] < floor) at[j + 2] = floor; },
+    };
+  }
+
+  /** Paper is brightest where it faces the eye and the lamp, and darker under another sheet. */
+  private light(slot: Slot) {
+    const { normals, at } = slot.sheet.cloth;
+    const over = slot.i > this.at ? this.slotOf(slot.i - 1) : null;
+    const lid = over?.sheet.cloth.at;
+    const row = (Cloth.across + 1) * 3;
+    const edges = lid && Array.from({ length: Cloth.down + 1 }, (_, y) => {
+      const line = lid.subarray(y * row, (y + 1) * row).filter((_value, k) => k % 3 === 0);
+      return [Math.min(...line), Math.max(...line)];
+    });
+    slot.sheet.shade((i) => {
+      const [x, y, z] = [normals[i * 3], normals[i * 3 + 1], normals[i * 3 + 2]];
+      const facing = Math.abs(x * -0.3 + y * 0.35 + z * 0.887) / 0.887;
+      const light = Math.min(1, 0.42 + 0.58 * facing);
+      if (!edges || !lid) return light;
+      const [ax, ay] = [at[i * 3], at[i * 3 + 1]];
+      const [left, right] = edges[Math.floor(i / (Cloth.across + 1))];
+      const lift = lid[i * 3 + 1] - ay;
+      const cover = smooth((ax - left) / 36 + 0.5) * smooth((right - ax) / 36 + 0.5) * smooth(1.6 - Math.abs(lift) / 90);
+      return light * (1 - 0.28 * cover);
+    });
+  }
+
+  /** Keeps the papers before the eye, wherever it is. */
+  hold(camera: PerspectiveCamera) {
+    if (!this.open || !this.group.parent) return;
+    const tall = 2 * FAR * Math.tan((camera.fov * Math.PI) / 360);
+    const high = Math.min(tall * 0.94, (tall * camera.aspect * 0.92 * HIGH) / WIDE);
+    this.desk.scale.setScalar(high / HIGH);
+    this.dark.material.opacity = 0.78 * smooth(this.shown);
+    this.group.parent.updateWorldMatrix(true, false);
+    this.group.matrix.copy(this.group.parent.matrixWorld).invert().multiply(camera.matrixWorld);
+    this.group.updateMatrixWorld(true);
+    if (this.fresh) this.pickUp();
+  }
+
+  /** The papers start where they lay, or from below. */
+  private pickUp() {
+    this.fresh = false;
+    if (still()) return;
+    const into = this.desk.matrixWorld.clone().invert();
+    const start = this.from ? rigid(into.multiply(this.from)) : new Matrix4().makeRotationX(-0.6).setPosition(0, -HIGH * 1.3, 0);
+    for (const slot of this.slots) {
+      if (!slot.sheet.group.visible || slot.i < this.at) continue;
+      slot.sheet.cloth.lay(start.clone().multiply(new Matrix4().makeTranslation(0, 0, (this.at - slot.i) * LAYER)));
+      slot.sheet.write();
+      slot.rests = false;
+    }
+  }
+
+  /** Where the sheets are in the hall, for whoever takes them out of the hands. */
+  places(): Map<string, Matrix4> {
+    return new Map(this.slots.filter(({ sheet }) => sheet.group.visible)
+      .map((slot) => [this.leaves[slot.i].key, this.desk.matrixWorld.clone().multiply(this.home(slot))]));
+  }
+
+  /** Which sheet of the bundle a ray hits; all that lie under the top one count as it. */
+  hit(ray: Raycaster): number | null {
+    const meshes = new Map(this.slots.filter(({ sheet }) => sheet.group.visible)
+      .flatMap(({ sheet, i }) => sheet.meshes.map((mesh) => [mesh as unknown, i] as const)));
+    const [found] = ray.intersectObjects(this.slots.filter(({ sheet }) => sheet.group.visible).map(({ sheet }) => sheet.group), true);
+    return found ? Math.min(this.at, meshes.get(found.object)!) : null;
+  }
+
+  // --- the hand --------------------------------------------------------------------
+  /** Where a ray in the hall meets the desk. */
+  private spot(ray: Ray): Vector3 {
+    const { origin, direction } = ray.clone().applyMatrix4(this.desk.matrixWorld.clone().invert());
+    return origin.addScaledVector(direction, -origin.z / direction.z);
+  }
+
+  /** A finger or the mouse is put on the papers. */
+  grab(ray: Ray) { this.hand = { start: this.spot(ray), far: new Vector3(), grip: new Vector3(), on: new Vector3(), slot: null, back: false }; }
+
+  drag(ray: Ray) {
+    const { hand } = this;
+    if (!hand) return;
+    const far = hand.far.copy(this.spot(ray)).sub(hand.start);
+    if (!hand.slot) {
+      if (far.length() < HOLD) return;
+      hand.back = far.x > Math.abs(far.y) && this.at > 0;
+      hand.slot = this.slotOf(hand.back ? this.at - 1 : this.at);
+      if (!hand.slot) { this.hand = null; return; }
+      hand.grip.copy(hand.start);
+      if (hand.back) hand.grip.x = -ASIDE + WIDE * 0.45;
+      hand.on.copy(hand.grip);
+      if (hand.back) hand.on.x += ASIDE;
+      hand.slot.sheet.cloth.grab(hand.grip);
+      hand.slot.rests = false;
+    }
+    const by = hand.back ? REACH : 1;
+    hand.slot.sheet.cloth.drag(new Vector3(
+      hand.grip.x + far.x * by, hand.grip.y + far.y, Math.min(85, far.length() * 0.8),
+    ));
+  }
+
+  /** Lets go: 1 when the top sheet was put aside, -1 when the last one was brought back. */
+  letGo(): -1 | 0 | 1 {
+    const { hand } = this;
+    this.hand = null;
+    if (!hand?.slot) return 0;
+    hand.slot.sheet.cloth.letGo();
+    if (hand.far.length() < GO) return 0;
+    if (hand.back) return hand.far.x > GO ? -1 : 0;
+    // To the right is the way back, of which there is none here.
+    return hand.far.x > Math.abs(hand.far.y) ? 0 : 1;
+  }
+
+  dispose() {
+    this.group.removeFromParent();
+    for (const { sheet } of this.slots) sheet.dispose();
+    this.dark.geometry.dispose();
+    this.dark.material.dispose();
+  }
+}

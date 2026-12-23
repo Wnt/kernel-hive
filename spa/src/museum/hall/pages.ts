@@ -1,19 +1,32 @@
 // Pictures of printed pages, fetched when they are looked at. The ones looked
 // at last are kept.
-import type { Mesh, MeshBasicMaterial, MeshStandardMaterial, Texture } from 'three';
+import { CanvasTexture, SRGBColorSpace, type Mesh, type MeshBasicMaterial, type MeshStandardMaterial, type Texture } from 'three';
 import { fetchTexture } from './files';
+import { TIGHT } from './lean';
 
-const KEPT = 12;
+const KEPT = TIGHT ? 8 : 12;
+/** A page: a picture's own address, such as /posters/<station>/<page>.webp, or what draws it once
+ *  somebody looks at it. The same page is always the same function. */
+export type Page = string | (() => HTMLCanvasElement | Promise<HTMLCanvasElement>);
 export type Paper = Mesh & { material: MeshBasicMaterial | MeshStandardMaterial };
 
 export class Pages {
-  private shelf = new Map<string, Promise<Texture | null>>();
-  private wanted = new WeakMap<Paper, string | null>();
+  private shelf = new Map<Page, Promise<Texture | null>>();
+  private wanted = new WeakMap<Paper, Page | null>();
 
   constructor(private changed: () => void) {}
 
-  private get(url: string) {
-    const coming = this.shelf.get(url) ?? fetchTexture(url, { repeat: false }).catch((error: unknown) => {
+  private async make(page: Page): Promise<Texture> {
+    if (typeof page === 'string') return fetchTexture(page, { repeat: false, most: TIGHT ? 1200 : 2048 });
+    const drawn = new CanvasTexture(await page());
+    drawn.colorSpace = SRGBColorSpace;
+    drawn.flipY = false; // as all pictures here
+    drawn.anisotropy = 8;
+    return drawn;
+  }
+
+  private get(url: Page) {
+    const coming = this.shelf.get(url) ?? this.make(url).catch((error: unknown) => {
       this.shelf.delete(url);
       console.warn('[museum]', error);
       return null;
@@ -30,7 +43,7 @@ export class Pages {
   }
 
   /** Prints a page on a sheet; null leaves the sheet white. */
-  print(sheet: Paper, url: string | null) {
+  print(sheet: Paper, url: Page | null) {
     if (this.wanted.get(sheet) === url) return;
     this.wanted.set(sheet, url);
     this.put(sheet, null);

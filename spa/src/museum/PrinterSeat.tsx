@@ -5,7 +5,7 @@ import { useLiveStream } from '../three/useLiveStream';
 import type { RuntimeVMManifestEntry } from '../types';
 import { LOCAL_KEYS_ATTR } from '../ui/grid/StreamView/keyboardLock';
 import type { Hall } from './hall/engine';
-import type { Leaf } from './hall/heldSheets';
+import type { Leaf } from './hall/sheet';
 import type { Aimed } from './hall/printers';
 import Icon from './icons';
 import { listenAtPrinter, type Under } from './printerInput';
@@ -58,23 +58,28 @@ export default function PrinterSeat({ hall, canvas, part, vm, printer, onLeave, 
     if (!rig || !leaves.length) return;
     held.current = why;
     hall.unzoom();
-    rig.held.show(leaves);
+    rig.pickUp(leaves);
     setWords(leaves[0].words);
-    hall.redraw();
   }, [hall]);
   const putDown = useCallback(() => {
     held.current = null;
     hall.unzoom();
-    hall.printers.rig?.held.show([]);
+    hall.printers.rig?.putDown();
     hardware.sheets.close();
     setWords('');
-    hall.redraw();
   }, [hall, hardware]);
 
+  /** The last sheet was drawn out of the bin by hand, and lies on the table. */
+  const drawn = useRef(false);
   // The printer answers a take with the sheets it gave.
   useEffect(() => hardware.sheets.subscribe(() => {
     const { viewer } = hardware.sheets.snapshot();
     if (!viewer || held.current) return;
+    if (drawn.current) {
+      drawn.current = false;
+      hardware.sheets.close();
+      return;
+    }
     const keys = new Set(viewer.sheets.map(({ key }) => key));
     const { bin, taken } = printer.sheets();
     hold('read', [...bin, ...taken].filter(({ key }) => keys.has(key)));
@@ -92,9 +97,9 @@ export default function PrinterSeat({ hall, canvas, part, vm, printer, onLeave, 
     setClose(true);
   };
   const takeOut = (bin: Leaf[]) => {
-    printer.take();
     // The printer in its own room answers with the sheets; the one that came along has them already.
     if (hall.printers.beside) hold('read', bin);
+    printer.take();
   };
 
   const besidePanel = (aimed: Aimed) => close && (typeof aimed === 'string' || !NEAR_PANEL.has(aimed.name));
@@ -140,7 +145,8 @@ export default function PrinterSeat({ hall, canvas, part, vm, printer, onLeave, 
     if (under.on !== 'sheet' || !row) return;
     if (under.index !== row.at) { step(under.index - row.at); return; }
     const { current: why } = held;
-    if (why === 'read' || !row.leaf) { turn(); return; }
+    // One reads the front, then the back, then the next sheet.
+    if (why === 'read' || !row.leaf) { if (row.side === 1 ? !step(1) : !row.turn() && !step(1)) turn(); return; }
     const { key } = row.leaf;
     putDown();
     if (why === 'glass') void hardware.scanner.putOnGlass(key);
@@ -148,9 +154,10 @@ export default function PrinterSeat({ hall, canvas, part, vm, printer, onLeave, 
   };
   const step = (by: number) => {
     const row = hall.printers.rig?.held;
-    if (!row?.step(by)) return;
+    if (!row?.step(by)) return false;
     hall.unzoom();
     setWords(row.leaf?.words ?? '');
+    return true;
   };
   const turn = () => { if (hall.printers.rig?.held.turn()) hall.redraw(); };
   const back = (byKey: boolean) => {
@@ -173,7 +180,7 @@ export default function PrinterSeat({ hall, canvas, part, vm, printer, onLeave, 
   const asked = {
     control: live ? control : null,
     touches: close && !starting,
-    onClick: click, onHover: hover, onStep: step, onTurn: turn, onBack: back,
+    onClick: click, onHover: hover, onPull: (key: string) => { drawn.current = printer.pull(key); }, onStep: (by: number) => { step(by); }, onTurn: turn, onBack: back,
     onInput: () => { if (live) noteInput(); },
   };
   const latest = useRef({ asked, onFull });
