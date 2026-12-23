@@ -146,7 +146,7 @@ def open_kit(a, arts):
         "Upper front",
         [],
         [mv(3, (0, -200, 0), (0, 0.4)), mv(3, (406, 0, 46), (0.4, 0.8)), mv(3, (0, 150, 0), (0.8, 1))],
-        "",
+        "The part of the front round the drives.",
         c["panel_front_upper"],
         ao=half,
     )
@@ -155,7 +155,7 @@ def open_kit(a, arts):
         "Top cover",
         [],
         [mv(3, (0, 0, 68), (0.45, 1))],
-        "",
+        "Closes the tower from above.",
         c["panel_top"],
         ao=big,
     )
@@ -170,7 +170,7 @@ def open_kit(a, arts):
             f"Diskette drive {i}",
             unit.floppy(m, arts, z),
             out,
-            "3.5-inch drive for 1.2 MB diskettes." if i == 0 else "",
+            "3.5-inch drive for 1.2 MB diskettes." if i == 0 else "Reads 3.5-inch diskettes, like the drive beside it.",
             was[f"drive{i}"],
             ao=half,
         )
@@ -191,6 +191,7 @@ def open_kit(a, arts):
         "CD cable with its interface card",
         unit.cd_cable(m, arts),
         [mv(10, (0, 60, 0), (0.1, 0.4)), mv(10, (30, 0, 150), (0.4, 1))],
+        "Carries the data of the CD drive to its interface card.",
         parent="drive_cd",
     )
     add(
@@ -294,6 +295,7 @@ def open_kit(a, arts):
         "Power supply cover",
         unit.supply_cover(m, arts),
         [mv(10, (-60, 0, 0), (0, 0.4)), mv(10, (60, 0, 156), (0.4, 1))],
+        "Keeps hands off the mains voltage in the power supply.",
         parent="psu",
         ao=half,
     )

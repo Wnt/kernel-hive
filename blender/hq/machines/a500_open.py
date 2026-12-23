@@ -382,21 +382,21 @@ RISE = 80.0
 
 NAMES = {
     "base": ("Bottom case", "Moulded plastic; the opening at the front right is the memory bay."),
-    "screws_front": ("Front case screws", ""), "screws_rear": ("Rear case screws", ""), "screws_drive": ("Disk drive screws", "Two long screws hold the drive from below, through the main board."),
-    "panel_lid": ("Top case", ""), "panel_trapdoor": ("Memory bay door", "A 512 KB memory card plugs in behind this door without opening the case."),
+    "screws_front": ("Front case screws", "They hold the two halves of the case together at the front."), "screws_rear": ("Rear case screws", "They hold the two halves of the case together at the back."), "screws_drive": ("Disk drive screws", "Two long screws hold the drive from below, through the main board."),
+    "panel_lid": ("Top case", "The upper half of the case, with the opening for the keyboard and the cooling slots."), "panel_trapdoor": ("Memory bay door", "A 512 KB memory card plugs in behind this door without opening the case."),
     "panel_expansion": ("Expansion port cover", "Hard disks and accelerators connect here, straight to the processor bus."),
     "keyboard": ("Keyboard", "The whole computer is built under its keyboard."), 
     "keyboard_controller": ("Keyboard controller board", "A small computer of its own: its chip reads the keys and sends them to the Amiga over a serial line."),
-    "shield_top": ("Top shield", "Tinned steel keeps radio interference inside."), "shield_expansion": ("Expansion port shield", ""),
+    "shield_top": ("Top shield", "Tinned steel keeps radio interference inside."), "shield_expansion": ("Expansion port shield", "Metal round the expansion port on the left side. It keeps radio noise in."),
     "floppy_drive": ("3.5 inch disk drive", "Stores 880 KB on one disk; the Amiga has no other built-in storage."),
     "mainboard": ("Main board", "Revision 5; B52/ROCK LOBSTER, etched into its corner, is the name the designers gave it."),
     "connectors": ("Rear connectors", "Mouse and joystick, sound, disk drive, serial, parallel, power and video."),
-    "insulation": ("Insulation sheet", ""), "shield_bottom": ("Bottom shield", ""),
+    "insulation": ("Insulation sheet", "Keeps the solder joints of the board off the metal shield."), "shield_bottom": ("Bottom shield", "Sheet metal under the board. With the top shield it keeps radio noise in."),
     "ic_cpu": ("68000 processor", "Runs at 7.16 MHz in this American model."), "ic_agnus": ("Fat Agnus", "Shares out the memory and holds the blitter, which moves picture blocks without the processor."),
     "ic_denise": ("Denise", "Makes the picture, sprites and up to 4096 colours."), "ic_paula": ("Paula", "Plays four channels of sampled sound and reads the disk."),
     "ic_gary": ("Gary", "Glue logic: decides which chip answers each address."), "ic_cia": ("Two 8520 interface chips", "Timers and the ports for keyboard, printer and drive control."),
     "ic_rom": ("Kickstart ROM", "Holds the core of the operating system, 256 KB."), "ram": ("Memory chips", "Sixteen chips make the 512 KB of memory."),
-    "cable_drive": ("Disk drive plugs", ""), "cable_keyboard": ("Keyboard lead plug", ""),
+    "cable_drive": ("Disk drive plugs", "One plug carries the data of the disk drive, the other its power."), "cable_keyboard": ("Keyboard lead plug", "Joins the keyboard, which has a processor of its own, to the main board."),
 }  # fmt: skip
 AO = {
     "base": (1024, 1024),

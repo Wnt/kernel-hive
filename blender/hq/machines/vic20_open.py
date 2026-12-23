@@ -271,7 +271,7 @@ def open_kit(a, arts):
         P("keycaps", "Keycaps", caps, [up(4, (0, 0, 40), (0.45, 1))], "keyboard", ao=(2048, 1024), mates=("panel_lid", "keyboard"), planar=("key",),
           note="Graphics characters are printed on the front of the caps."),
         P("cable_keyboard", "Keyboard cable", [key], [up(3, (0, 0, 280))], note="Twenty wires from the keyboard to the main board."),
-        P("cable_led", "Power lamp cable", [lamp], [up(3, (0, 7, 0), (0, 0.12)), up(3, (0, 0, 372), (0.12, 1))]),
+        P("cable_led", "Power lamp cable", [lamp], [up(3, (0, 7, 0), (0, 0.12)), up(3, (0, 0, 372), (0.12, 1))], note="Feeds the red power lamp in the upper case."),
         P("card", "Foil card", under, [up(6, (0, 0, 36), (0.5, 0.64)), up(6, (0, -212, 0), (0.62, 0.86)), up(6, (0, 0, -30), (0.86, 1))], note="Foil-faced card that wraps round the board and keeps radio noise in."),
         P("card_flap", "Foil card flap", flap, [op.hinge(5, fold, (1, 0, 0), 178), op.hinge(6, fold, (1, 0, 0), -178, (0.82, 1))], "card", note="The half of the card that lies over the chips."),
         P("mainboard", "Main board", [inside.board(), *inside.small_parts(), *inside.power_parts(), inside.sockets()],

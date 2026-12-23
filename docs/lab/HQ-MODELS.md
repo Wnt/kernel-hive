@@ -87,7 +87,8 @@ Rules for whoever shows it:
 - While a unit is open, hide the whole near model and the other units' files, and show only the open one: the parts need the
   room where the monitor and the leads stand. At t = 0 swap back; the open unit at rest fills the same box as the near groups in `replaces`.
 - One step takes about a second. Closing is the same timeline backwards.
-- `name` is the label at a part, `note` an optional sentence for it. Step names tell what is done, in the imperative: "Lift the lid off".
+- `name` is the label at a part, `note` a short sentence for it: what it is or does. Every part has both, because
+  the hall shows them when a visitor clicks the part; `check_open.py` names the parts that lack one. Step names tell what is done, in the imperative: "Lift the lid off".
 
 `replaces` lists exactly the near groups the unit stands in for, no others. `python3 blender/hq/check_open.py <dir>/<unit>.open.glb`
 checks the file against all of this; with `<machine>.near.glb` in the same folder it also compares the boxes. It must say `ok` before
