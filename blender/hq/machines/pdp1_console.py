@@ -258,19 +258,17 @@ def punch(m):
     fixed = [geo.box("lining", (b - a + 8, 2, z1 - z0), ((a + b) / 2, 62, z0), m["pd_door2"], 0)]
     for x in (a - 3, b + 3):
         fixed.append(geo.box("lining", (2, 46, z1 - z0), (x, 40, z0), m["pd_door2"], 0))
-    # chute: two bent guides, black between
-    for s, x in ((-1, a + 1.0), (1, b - 1.0)):
-        g = [
-            (x, z0 - 4),
-            (x, z0 + 138),
-            (x - s * 2.6, z0 + 138),
-            (x - s * 2.6, z0 + 118),
-            (x - s * 7, z0 + 108),
-            (x - s * 7, z0 + 8),
-            (x - s * 2.6, z0 - 4),
-        ]
-        fixed.append(geo.prism("guide", g if s < 0 else g[::-1], "y", -17, 30, m["pd_alu"], 0.7, 1))
-    fixed.append(geo.box("chute", (b - a - 4, 2, 128), ((a + b) / 2, 20, z0 - 2), m["pd_void"], 0))
+    # below the blue lining the slot is open: two bright guides, chamfered at the top, and the end of a punched tape between them
+    fixed.append(geo.box("chute", (b - a + 4, 2, 148), ((a + b) / 2, 58, z0), m["pd_void"], 0))
+    for s, x in ((-1, a), (1, b)):
+        g = [(x, z0 + 18), (x, z0 + 106), (x - s * 3.4, z0 + 100), (x - s * 3.4, z0 + 18)]
+        fixed.append(geo.prism("guide", g if s < 0 else g[::-1], "y", -9, 40, m["pd_alu"], 0.3, 1))
+    side = [(50, z0 + 130), (34, z0 + 92), (18, z0 + 58), (2, z0 + 36), (-14, z0 + 22), (-24, z0 + 9)]
+    side += [(y - 0.5, z - 0.5) for y, z in reversed(side)]
+    mid = (a + b) / 2 - 1
+    tape = geo.prism("tape", side, "x", mid - 12.7, mid + 12.7, m["pd_tape"])
+    geo.shade(tape, math.radians(60))
+    fixed.append(tape)
     return left, right, fixed
 
 

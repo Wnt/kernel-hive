@@ -18,7 +18,7 @@ FLAT = {
     "pd_alu": ("#b9b8b2", 0.34, 0.6), "pd_alu2": ("#a3a29d", 0.38, 0.6), "pd_chrome": ("#d6d6d3", 0.14, 0.7), "pd_steel": ("#b4b5b2", 0.28, 0.6), "pd_brass": ("#c2ad78", 0.25, 0.9),
     "pd_black": ("#1b1b1d", 0.5, 0.0), "pd_void": ("#0b0b0c", 0.9, 0.0), "pd_lamp": ("#d5d0a6", 0.35, 0.0), "pd_lit": ("#ffb14a", 0.3, 0.0), "pd_lithot": ("#ffd88a", 0.3, 0.0),
     "pd_red": ("#b52a26", 0.45, 0.0), "pd_rack": ("#1f74b0", 0.35, 0.0), "pd_tape": ("#d3c263", 0.8, 0.0), "pd_tape2": ("#bdb99f", 0.8, 0.0), "pd_paper": ("#e9e7de", 0.8, 0.0),
-    "pd_key": ("#7f776c", 0.45, 0.0), "pd_deck": ("#c8c3b5", 0.6, 0.0), "pd_tan": ("#a08b72", 0.5, 0.0), "pd_seam": ("#232a30", 0.8, 0.0), "pd_door2": ("#2b4a63", 0.45, 0.0),
+    "pd_key": ("#67645e", 0.42, 0.0), "pd_deck": ("#c8c3b5", 0.6, 0.0), "pd_tan": ("#a08b72", 0.5, 0.0), "pd_knob": ("#7d7d7a", 0.5, 0.0), "pd_red2": ("#7d1d1b", 0.8, 0.0), "pd_seam": ("#232a30", 0.8, 0.0), "pd_door2": ("#2b4a63", 0.45, 0.0),
     "pd_rubber": ("#161617", 0.55, 0.0), "pd_post": ("#b4b4ae", 0.5, 0.2),
 }  # fmt: skip
 
@@ -188,13 +188,26 @@ def dec_plate(w, h, k):
     im = Image.new("RGB", (round(w * q), round(h * q)), (186, 187, 184))
     d = art.ImageDraw.Draw(im)
     bw = 0.415 * w / 7
-    f = font("BarlowSemi-Medium.ttf", h * 0.80 * q)
+    f = font("BarlowSemi-Medium.ttf", h * 0.8 * q)
     for i, c in enumerate("digital"):
         x = 0.03 * w + bw * i
-        d.rectangle((x * q, 0.14 * h * q, (x + bw * 0.88) * q, 0.86 * h * q), fill=(24, 24, 26))
+        d.rectangle((x * q, 0.09 * h * q, (x + bw * 0.9) * q, 0.91 * h * q), fill=(12, 12, 13))
         d.text(((x + bw * 0.44) * q, 0.62 * h * q), c, font=f, fill=(228, 229, 226), anchor="ms")
     for s, y in (("EQUIPMENT", 0.33), ("CORPORATION", 0.68)):
         spaced(d, 0.475 * w, y * h, s, 0.21 * h, 0.485 * w, (40, 41, 44), q, "l", "Barlow-Medium.ttf")
+    return im.resize((round(w * k), round(h * k)), Image.LANCZOS)
+
+
+def scale(w, h, k):
+    """Scale on the front of the typewriter's carriage where it stands clear of the shell: a tick a character, a figure every five."""
+    q = k * 3
+    im = Image.new("RGB", (round(w * q), round(h * q)), (20, 20, 21))
+    d = art.ImageDraw.Draw(im)
+    for i in range(38):
+        x, five = 2 + 2.54 * i, i % 5 == 1
+        d.line((x * q, 2 * q, x * q, (5.4 if five else 3.6) * q), fill=INK, width=round(0.35 * q))
+        if five:
+            spaced(d, x, 8.2, str(104 + i), 2.2, None, INK, q)
     return im.resize((round(w * k), round(h * k)), Image.LANCZOS)
 
 
@@ -308,8 +321,9 @@ def artwork(a):
     add("operator", operator(4.0), 4, 4, 0.42, 0.0)
     add("ledge", ledge(4.0), 4, 980, 0.42, 0.0)
     add("header", header(5.6), 4, 1222, 0.45, 0.0)
-    add("plate", dec_plate(79, 15, 7.0), 1356, 1222, 0.55, 0.1)
+    add("plate", dec_plate(79, 15, 7.0), 1356, 1222, 0.85, 0.0)
     add("soroban", soroban(27, 16, 9.0), 1356, 1336, 0.3, 0.0)
+    add("scale", scale(97, 12, 2.9), 1756, 1488, 0.6, 0.0)
     add("window", display_window(150, 62, 2.6), 1356, 1488, 0.25, 0.0)
     add("brushed", brushed(512, 256), 1356, 1660, 0.36, 0.62)
     add("turned", turned(128), 1612, 1336, 0.3, 0.8)
