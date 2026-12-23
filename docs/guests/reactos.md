@@ -9,6 +9,25 @@
 
 **Status: LIVE + GUI-confirmed.** Station running at http://192.0.2.12:8106/ as its own compose project `osgallery-reactos`; listed on the :8080 index. Framebuffer verified via neko screenshot API — the ReactOS 0.4.14 blue desktop / LiveCD wizard renders live (see `scratchpad/reactos-tile-8106*.jpg`, `data/gallery-guests/ReactOS/reactos-desktop.png`).
 
+## The checkpoint (made anew 2026-12-23)
+
+- 1920x1080, Notepad open and focused **beside** the desktop icons (it used to lie on top of
+  all six), clock hidden, screensaver and monitor power-off disabled, no floppy.
+- **Never put a floppy in this guest before a checkpoint.** The earlier checkpoint took its
+  settings from a floppy that was then ejected. fastfat kept the dead volume, and the second
+  Explorer window that looked at A: ended in `Media change detected!`, `Page fault at high IRQL`
+  and the kernel debugger: the whole machine stood still, pointer included, every time. A guest
+  that never saw a floppy opens four Explorer windows and A: without trouble.
+- How it was made on the live station, with a wake lease held: QMP `system_reset`, Enter twice
+  in the LiveCD wizard, the `reg add` lines of `streamhost/stations/reactos/golden-bake.sh`
+  typed in a Command Prompt, Taskbar Properties > Show clock off, Display Properties > Settings
+  > 1920x1080 (confirm within 10 seconds), Start > Run > notepad, window dragged right, then
+  `checkpoint-guard recapture reactos`. `golden-bake.sh` itself still makes an 800x600 one.
+- To see what the kernel says, start a clone with `-serial file:ser.log`; the checkpoint loads
+  with it.
+- Start > Help and Support does nothing: 0.4.14 has no help to show, and its Explorer ignores
+  the `NoSMHelp` policy that would hide the entry.
+
 **OS:** ReactOS **0.4.14** (build `0.4.14-release-125-g5b02d38`, reports NT 5.2 / Build 3790). Open-source (GPLv2 / LGPLv2.1 / BSD components — NOT abandonware; official ReactOS SourceForge release). Binary/driver-compatible Windows NT 5 (2000/XP-era) clone. Boots the **live CD** to a Windows-2000-style desktop (Start menu, taskbar, ReactOS Explorer). Era ~mid-2000s.
 
 ### ⚠️ VERSION PIN — use 0.4.14, NOT 0.4.15
