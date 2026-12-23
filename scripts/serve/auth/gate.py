@@ -54,7 +54,7 @@ except ImportError:  # pragma: no cover - import shape only
 # `/` is open, and it is THE inversion of the funnel (LANDING-REDESIGN-CONTRACT).
 # It used to redirect a session-less browser to /login, which meant the first
 # thing the museum ever showed a stranger was a form asking them to make a
-# passkey for a machine they had not seen. The landing page is now the front
+# passkey for a machine they had not seen. The 3D museum is now the front
 # door for everyone — stranger, walk-in and invited — and a front door that 302s
 # is not one. What it publishes is the app shell: the same bundle /assets/
 # already serves unauthenticated, and every route it CALLS is still fenced.

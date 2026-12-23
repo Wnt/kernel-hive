@@ -38,7 +38,7 @@ import { chromium } from 'playwright';
 // authorized server-side) so the route renders StreamView rather than the
 // exhibit notes an anonymous caller would otherwise get.
 
-const BASE = process.argv[2];
+const BASE = process.argv[2] && process.argv[2].replace(/\/$/, '') + '/grid';
 const WIDTH = Number(process.argv[3] ?? 400);
 const TAG = process.argv[4] ?? `w${WIDTH}`;
 const STATION_URL = process.argv[5] ?? null;

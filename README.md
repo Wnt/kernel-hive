@@ -55,8 +55,10 @@ with highly optimized round-trip latency.**
 
 **[kernelhive.madekivi.fi](https://kernelhive.madekivi.fi)**
 
-No invitation or account is required to start: the front door puts a running
-machine in front of you and gives you five minutes at the controls. Register
+No invitation or account is required to start: the front door opens into
+a 3D museum you can walk through, room by room, and sit down at a running machine
+for five minutes at the controls. The same collection is a plain page at
+[`/grid`](https://kernelhive.madekivi.fi/grid). Register
 with a passkey for a private Windows 3.11, OS/2 Warp or Rhapsody clone.
 An invited account opens the whole floor: every live machine, its write-up,
 photographs of the real hardware, and the private 1990s internet. Sign-in uses
@@ -283,7 +285,7 @@ straight into the running system.
 
 <a href="https://kernelhive.madekivi.fi"><img src="docs/media/museum-3d.webp" alt="The 3D museum: a rendered office floor of period workstations, each screen streaming its live machine, with a KC 85/4 placard in front" width="100%"></a>
 
-*The 3D museum (early access). A walkable floor where every monitor is a live machine.*
+*The 3D museum. A walkable floor where every monitor is a live machine.*
 <!-- museum-views:end -->
 
 

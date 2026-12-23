@@ -25,7 +25,7 @@ const logs = [];
 page.on('console', m => logs.push(`[console.${m.type()}] ${m.text().slice(0, 300)}`));
 page.on('pageerror', e => logs.push(`[pageerror] ${String(e).slice(0, 300)}`));
 
-await page.goto(GALLERY_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
+await page.goto(`${GALLERY_URL.replace(/\/$/, '')}/grid`, { waitUntil: 'domcontentloaded', timeout: 30000 });
 await page.waitForTimeout(3000);
 console.error('# grid loaded');
 

@@ -4,6 +4,10 @@ Coordinator-authored, 2026-09-10. Streams implement against THIS, not against
 each other. Where this contradicts a stream's own judgement, this wins; raise it
 with the coordinator instead of diverging.
 
+> **Since 2026-12-23 this page is at `/grid`.** `/` is the 3D museum for every
+> visitor, and a stranger sits down there at the same clones, with the same claim,
+> engage and wall (`spa/src/museum/WalkinSeat.tsx`). Read `/` below as `/grid`.
+
 ## The goal
 
 A random stranger lands, sees a **real machine already running**, drives it with

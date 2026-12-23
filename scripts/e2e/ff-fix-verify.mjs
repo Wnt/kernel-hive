@@ -38,7 +38,7 @@ for (let run = 1; run <= RUNS; run++) {
       return realFetch(url, opts);
     };
   });
-  await page.goto(ORIGIN + '/', { waitUntil: 'domcontentloaded' });
+  await page.goto(ORIGIN + '/grid', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(2500);
   const re = new RegExp(TILE, 'i');
   let card = page.locator('button.os-card').filter({ hasText: re }).first();

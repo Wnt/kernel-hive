@@ -59,7 +59,7 @@ await page.addInitScript(() => {
   window.VideoDecoder.isConfigSupported = RealVideoDecoder.isConfigSupported.bind(RealVideoDecoder);
 });
 
-await page.goto(`${ORIGIN}/`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+await page.goto(`${ORIGIN}/grid`, { waitUntil: 'domcontentloaded', timeout: 30000 });
 const label = new RegExp(TILE, 'i');
 let card = page.locator('button.os-card').filter({ hasText: label }).first();
 if (await card.count() === 0) card = page.getByText(label).first();

@@ -1293,7 +1293,7 @@ gallery-manifest.json` piped to the live webroot path, and the same for
 `OS_FAMILY` in `spa/src/ui/keyboard/keyboardProfiles.ts`, or its virtual keyboard
 falls back to `generic`.
 
-**The 3D museum gets the station at its next bake.** Until then `/museum` lists it
+**The 3D museum gets the station at its next bake.** Until then the museum lists it
 under "Elsewhere in the gallery" and opens it from there, so a landing never waits for
 it. See [`blender/halls/README.md`](../../blender/halls/README.md).
 

@@ -86,19 +86,17 @@ export default function App() {
       <div className="appbar-actions">
         <IdentityBadge />
         {/* The navigation is the role fence made visible. A walk-in is refused
-            /museum, /fleet and /about at the gate (gate.py WALKIN_PATHS), and a
-            link that 302s the visitor back to where they started teaches them
-            the site is broken. So they get the two surfaces they DO have —
-            which the grid's own scope switch already spans — and the operator
-            keeps the four they have always had. Nothing here grants access;
-            the gate does that, whatever this renders. */}
+            /fleet and /about at the gate (gate.py WALKIN_PATHS), and a link
+            that 302s the visitor back to where they started teaches them the
+            site is broken. So they get only the surfaces they DO have. Nothing
+            here grants access; the gate does that, whatever this renders. */}
         <div className="seg appbar-seg">
-          <NavLink to="/" end className={({ isActive }) => (isActive ? 'active' : '')}>
+          <NavLink to="/" end className={({ isActive }) => (isActive ? 'active' : '')}>3D Museum</NavLink>
+          <NavLink to="/grid" className={({ isActive }) => (isActive ? 'active' : '')}>
             {walkin ? 'Machines' : 'Grid'}
           </NavLink>
           {!walkin && (
             <>
-              <NavLink to="/museum" className={({ isActive }) => (isActive ? 'active' : '')}>3D Museum (early access)</NavLink>
               <NavLink to="/fleet" className={({ isActive }) => (isActive ? 'active' : '')}>Fleet table</NavLink>
               <NavLink to="/about" className={({ isActive }) => (isActive ? 'active' : '')}>About</NavLink>
             </>
@@ -118,33 +116,31 @@ export default function App() {
   return (
     <div className="app-root" ref={appRootRef}>
       <Routes>
-        {/* ---------- DEFAULT: the landing hero for a stranger, the plain
-            grid for everyone else ----------
-            A live, driveable machine above the fold and the decade-grouped
-            collection below it (landing/LandingPage.tsx) — but only for role
-            'anon' ON AN ORIGIN WHERE THE WALK-IN PLANE ACTUALLY EXISTS
-            (heroAudience.ts's showsLandingHero() + useWalkinPlaneAvailable(),
-            required together as `showHero` above). The LAN origin resolves
-            `anon` too (no /auth/* there at all) but has no broker behind
-            `/walkin/state` — a capability check, not a hostname test, so a
-            LAN visitor still gets a hero on the very first frame and settles
-            on the grid the instant the check confirms there is nothing to
-            claim, rather than a machine that 404s the moment it is touched.
-            It replaces the three static poster cards a stranger used to get
-            at /walkin, which told nobody what this museum is because it
-            asked them to press something before anything moved.
-
-            `admin`, `viewer` and `walkin` get `/` exactly as it rendered
-            before this session (`git show d9476c3e:spa/src/App.tsx`): the
-            plain grid behind the shared TopBar. A conversion pitch and a
-            free-minute countdown are noise to a visitor who already has a
-            seat — see heroAudience.ts for the full decision and its test. */}
+        {/* ---------- DEFAULT: the 3D museum, for every role ----------
+            Everybody walks every room. What a machine does when one sits down
+            at it depends on the role: the shared station, a clone of one's own,
+            or its picture and card (museum/MuseumView.tsx). A browser that
+            cannot draw the hall is sent on to /grid. */}
         <Route
           path="/"
-          element={collection}
+          element={(
+            <Suspense fallback={<div className="grid-empty">Opening the museum…</div>}>
+              <MuseumView />
+            </Suspense>
+          )}
         />
+        {/* Published addresses of the museum, from before it was the front page. */}
+        <Route path="/museum" element={<MuseumRedirect />} />
+        <Route path="/museum2" element={<MuseumRedirect />} />
 
-        {/* ---------- the 2D collection, under an address of its own ---------- */}
+        {/* ---------- the 2D collection ----------
+            The plain grid behind the shared TopBar for `admin`, `viewer` and
+            `walkin`. A stranger gets the landing page: a live, driveable
+            machine above the fold and the same collection below it — but only
+            ON AN ORIGIN WHERE THE WALK-IN PLANE ACTUALLY EXISTS (`showHero`,
+            see heroAudience.ts). The LAN origin resolves `anon` too but has no
+            broker behind `/walkin/state`, so it settles on the grid instead of
+            a machine that 404s the moment it is touched. */}
         <Route path="/grid" element={collection} />
 
         {/* ---------- Full-viewport live stream of one station (deep-linkable) ---------- */}
@@ -174,39 +170,18 @@ export default function App() {
         <Route path="/admin/walkin" element={<AdminPage />} />
         <Route path="/admin/observability" element={<ObservabilityPage />} />
 
-        {/* ---------- 3D museum ---------- */}
-        <Route
-          path="/museum"
-          element={(
-            <Suspense fallback={<div className="grid-empty">Opening the museum…</div>}>
-              <MuseumView />
-            </Suspense>
-          )}
-        />
-        <Route path="/museum2" element={<MuseumRedirect />} />
-
         {/* ---------- the walk-in surfaces, in the SAME router ----------
             They used to be a second app booted by main.tsx from the path
             alone, which is what left a signed-up walk-in stranded on the root
             URL. One router, one grid, one placard; the role decides what is in
             them.
 
-            `/walkin` is the DOOR, and it means two different things by role.
-            A stranger with no account gets the landing page — what they are
-            being offered, live pool counts, and one tap to make a passkey. A
-            visitor who already HAS a walk-in account has walked through it
-            already, so they are sent to the museum proper, where their own
-            machines are the grid's default scope.
-
             `/walkin/exhibits` is kept — it is a published path and the walk-in
             landing links to it — but for an ACCOUNT it is now just the grid at
             its wider scope, not a separate listing to maintain. */}
         {/* `/walkin` is now `/` for everyone. It stays as a REDIRECT because
             it is a published path — the one printed on the door — and a
-            bookmark that 404s is a visitor lost for good. The role split it
-            used to carry is gone with the landing page it split: a stranger
-            and a walk-in account get the same front door now, and the server's
-            `anon` budget is what tells them apart. */}
+            bookmark that 404s is a visitor lost for good. */}
         <Route path="/walkin" element={<Navigate to="/" replace />} />
         <Route
           path="/walkin/exhibits"
@@ -219,11 +194,11 @@ export default function App() {
         <Route path="/walkin/play/:os" element={<div className="walkin-root"><WalkinPlay /></div>} />
 
         {/* ---------- `/walkin/<station>` — the landing page, pinned ----------
-            `/` claims whichever machine the broker has, which made the front
-            door a DIFFERENT station on every load: a refresh, a restored tab
+            `/grid` claims whichever machine the broker has, which made it a
+            DIFFERENT station on every load: a refresh, a restored tab
             or the visitor's own back button handed them a machine they had not
             chosen and took away the one they were using. So the first claim
-            publishes itself here (landing/stationUrl.ts rewrites `/` to this
+            publishes itself here (landing/stationUrl.ts rewrites `/grid` to this
             address, REPLACE not push) and this address claims that station on
             the way back in.
 
@@ -239,7 +214,7 @@ export default function App() {
             address means the surface that DOES seat an account: /walkin/play. */}
         <Route path="/walkin/:os" element={<PinnedWalkin showHero={showHero} onOpenPlacard={openPoster} />} />
 
-        {/* ---------- unknown path → grid ---------- */}
+        {/* ---------- unknown path → museum ---------- */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
@@ -264,7 +239,7 @@ function PinnedWalkin(
 
 function MuseumRedirect() {
   const { search } = useLocation();
-  return <Navigate to={{ pathname: '/museum', search }} replace />;
+  return <Navigate to={{ pathname: '/', search }} replace />;
 }
 
 // Full-viewport live stream of a single station, deep-linked at /os/:osId. StreamView
@@ -289,7 +264,7 @@ function OsStreamRoute({
   const vms = useMuseum((s) => s.vms);
   const vm = vms.find((entry) => entry.id === osId);
   if (vms.length === 0) return <div className="grid-empty">Loading the collection…</div>;
-  if (!vm) return <Navigate to="/" replace />; // unknown / missing osId → grid
+  if (!vm) return <Navigate to="/grid" replace />; // unknown / missing osId → grid
 
   const backOut = () => {
     if (
@@ -299,7 +274,7 @@ function OsStreamRoute({
     ) {
       navigate(-1);
     } else {
-      navigate({ pathname: '/', search: location.search });
+      navigate({ pathname: '/grid', search: location.search });
     }
   };
 
