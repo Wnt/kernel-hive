@@ -328,7 +328,13 @@ def casting(m, arts):
     ]
     for s in (-1, 1):
         out.append(geo.prism("arm", prof, "x", *sorted((s * 176, s * 184)), c, 1.2, 2))
-        foot = [(96, 189.4), (163, 189.4), (168, 193), (163, 195.5), (96, 195.5)]
+        foot = [
+            (100.5, 189.4),
+            (163, 189.4),
+            (168, 193),
+            (163, 195.5),
+            (100.5, 195.5),
+        ]  # starts behind the ends of the studs
         out.append(geo.prism("lug", foot, "x", *sorted((s * 152, s * 178)), c, 1.0, 2))
         for z, y0 in ((228, 82), (268, 70)):  # ribs on the outer face
             out.append(

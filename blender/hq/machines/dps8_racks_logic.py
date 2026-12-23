@@ -360,7 +360,7 @@ def foot_cables(k, kc):
     boot(k, kc, "L", sl.z(3, "A") + 1)
     boot(k, kc, "R", sl.z(3, "A") + 1)
     z = sl.z(2, "L")
-    floor = sl.LOW + 8
+    floor = sl.LOW + 25  # they lie on the plate at the foot, not in it
     k.lead(
         [
             (rt[0] + 56, 74, z + 1),

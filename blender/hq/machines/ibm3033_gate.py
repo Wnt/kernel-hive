@@ -207,7 +207,7 @@ def gate_wires(k):
 def card(k, y, mark):
     """One logic card across the gate, its parts under a punched black cover, connectors and levers at the right."""
     x0, x1 = X0 + 5, X1 - 6
-    k.at((x0 + x1) / 2, y, H / 2).box(x1 - x0, 1.6, 206, "chip", z=-103, floor=True)
+    k.at((x0 + x1) / 2, y, H / 2).box(x1 - x0, 1.6, 202.4, "chip", z=-101.2, floor=True)
     k.box(x1 - x0 - 6, 8, 200, "chip", z=-100, y=-4.8, x=-2, taper=0.4, floor=True)
     f = -9.0
     a, b = -(x1 - x0) / 2 + 2, (x1 - x0) / 2 - 6

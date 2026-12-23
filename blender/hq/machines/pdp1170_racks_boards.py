@@ -233,7 +233,7 @@ def cage(k):
     for x in (66, 150, 240):
         for n in range(1, 45):
             y = lay.slot(n)
-            k.bar(x, x + 11, y - 5.4, y + 5.4, z, z + 3.4, "guidew", "z-")
+            k.bar(x, x + 11, y - 5.4, y + 5.4, z, z + 1.9, "guidew", "z-")  # solid, so the card runs over it
     k.quad([(x0 + 2, y1, t0 - 0.2), (290, y1, t0 - 0.2), (290, y0, t0 - 0.2), (x0 + 2, y0, t0 - 0.2)], "floor")
     k.face_x("blocks", 290, lay.slot(1) - 9, lay.slot(44) + 9, lay.CARD_Z - 1, lay.CARD_Z + H + 1)
     k.bar(290.2, x1 - 4, y0 + 2, y1 - 2, r1, t0, "blocky")
