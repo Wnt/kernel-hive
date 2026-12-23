@@ -750,8 +750,8 @@ promoted 2026-07-31. The sandbox copies stay as the build/experiment stage.
   roll back along the lineage is a one-variable change. **The live value is set
   in `station.env`, and that file is the only authority on which seed is
   serving** — `x11-runtime.sh`'s own default is a fallback, not the answer.
-  Today `station.env` names **`irix65-apps-v8.chd`** (see the FSN section at the
-  end of this file); the lineage behind it is v3 (deterministically bare
+  Today `station.env` names **`irix65-apps-v15.chd`** (see the FSN section at the
+  end of this file); the early lineage behind it is v3 (deterministically bare
   desktop — two cold boots from independent clones gave md5-identical
   framebuffers — plus `/.sgisession` running `xset m 1/1 0` for a 1:1 pointer
   from login), v5 (host-only networking, both root web servers off,
@@ -2512,6 +2512,17 @@ promoted 444 + `chattr +i`. Everything the login touched (`.Sgiresources`,
 `.desktop-IRIS`, the `Desktop/` entries the desktop auto-creates) was restored or
 removed before the halt, so the delta against v8 is the three files above, the
 scan-database copy, and the regenerated `.otr`/`mime.types`/`mailcap`.
+**The icon starts fsn since `irix65-apps-v15.chd`** (2026-12-23, md5
+`4b1581f48ecd2fc4211a6cb3ad9df52e`, v14 + the one rule change). Until v14 the
+rule's `CMD` lines ended in `&`, and a double-click started nothing, although the
+`filetype` check above passed. `fsn /usr` in a winterm always worked. Test an icon by
+double-clicking it. Send the double-click from a browser, or as
+`DOWN1`/`UP1` pairs with ~100 ms gaps; mamectl's `DCLICK1` started nothing here.
+Bake: `irix-serial-rig.sh` on v14, edit `Fsn.ftr`, `cd /usr/lib/filetype && make`
+(over a minute, so run it detached), halt, then `capture-checkpoint.sh`.
+Pair: `golden.sta` md5 `9fa8b21d…`, `disk-golden.chd` md5 `041230d1…`.
+**Rollback:** `IRIX_GOLDEN` back to v14, and copy back `assets/irix/state/prev-v14/`.
+
 Cutover to v9 was done 2026-08-04 (`IRIX_GOLDEN` in `station.env`, harvested into
 `station.env.fixture` with the savestate work below).
 
