@@ -69,3 +69,33 @@ https://www.computerhistory.org/collections/catalog/102692002 , http://www.oocit
 
 A collector's table gives 280 x 220 x 38 mm for the computer. That is ruled out: against the 25 contacts of the cartridge socket
 (61 mm at 2.54 mm pitch) the side measures about 250 mm, and at 185 mm of width the phono sockets come out at their standard 8.3 mm.
+
+## Inside
+
+Machine shown: the European (PAL) one. Main board PB8203910-2 "MPF-II E", colour card PB8200350-6 "PFR", keyboard board PB8200320-4.
+
+BI = photos of an opened PAL machine from a Belgian listing, one with the keyboard off, squared up to 10 pixels a millimetre with the
+2.54 mm pitch of the chips; W = a second PAL machine from a listing (keyboard board, rear of the board); VI = frames of a video of an
+opened NTSC machine (chips that the colour card hides, underside of the keyboard's board). None of them is in the repo. No schematic or
+service manual of the MPF-II was found on the web (one search, December 2026; it gave only the MPF-I family).
+
+| Item | Modelled | Source | Status |
+|---|---|---|---|
+| Main board | outline, chips, sockets, resistors, capacitors, prints, main bundles of tracks | BI | SCALED, about 1 mm |
+| Chips under the colour card and the speaker | places and types | VI | SCALED on the NTSC board; maker's lines ESTIMATE where the photo does not show them |
+| Short tracks between the chips | approximate ways | BI | ESTIMATE |
+| Sign under the cap | Chinese name, three signs; only the first is sharp in the photo | BI | second and third ESTIMATE |
+| Processor | 40 pins, in a socket, face left blank | BI (its rear end only), VI (R6502P) | print not seen on a PAL board |
+| ROM | two 28-pin EPROMs, M21-2 and M21-1, windows under black lacquer | BI | SCALED |
+| RAM | eight TMM4164P-3 in sockets | BI | SCALED |
+| Colour card | outline, parts, prints, header, screw, rubber foot | BI | SCALED |
+| Keyboard | stands on four brass spacers on the main board; flat lead of 16 wires at the left | BI, W, VI | SCALED; run of the lead ESTIMATE |
+| Rear sockets, regulator, modulator | faces from the closed model; backs | BI, W | SCALED; heights ESTIMATE |
+| Loudspeaker | 57 mm, cone up, right rear | BI | place SCALED; basket, magnet and how it is held ESTIMATE |
+| Heights of all parts, spacer lengths | usual sizes of such parts, fitted between the board and the case | - | ESTIMATE |
+| Solder side of the main board and of the colour card | joints only, no tracks | not seen | ESTIMATE |
+| Inside of both halves of the case | plain, with posts at the four screws; rests under the board | not seen | ESTIMATE |
+| Case screws, board screws | heads from the closed model and BI; lengths | BI | lengths ESTIMATE |
+
+The photos put the right rear screw post at about x 79 mm, y 221 mm and the right front one at x 78 mm; the closed model has x 60 and
+72 mm. The inside follows the closed model, so that screws and posts meet.

@@ -1,11 +1,12 @@
 import { publicAssetUrl } from '../data/publicAssetUrl';
-import { Fragment, useEffect, useRef, type CSSProperties } from 'react';
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { usePosterDoc, useTypeInDoc } from '../data/posterDocs';
 import { reach } from '../analytics';
 import type {
   EnrichedVM,
   PosterBlock,
+  PosterDoc,
   PosterImage,
 } from '../types';
 import { PosterTable } from './posterBlocks';
@@ -16,9 +17,11 @@ import { gallerySlotIndex } from './posterGallerySection';
 import { beginPosterReadEpisode } from './posterReadEpisode';
 
 function PosterFigure({ image, hero = false }: { image: PosterImage; hero?: boolean }) {
+  const [missing, setMissing] = useState(false);
+  if (missing) return null;
   return (
     <figure className={hero ? 'exhibit-poster-hero' : 'exhibit-poster-figure'}>
-      <img src={publicAssetUrl(image.src)} alt={image.alt} />
+      <img src={publicAssetUrl(image.src)} alt={image.alt} onError={() => setMissing(true)} />
       <figcaption>
         {image.caption}
         {image.credit && <span className="exhibit-poster-credit"> {image.credit}</span>}
@@ -85,6 +88,7 @@ export default function ExhibitPoster({
   osId,
   vm,
   machine,
+  brochure,
   onUse,
   onClose,
 }: {
@@ -92,11 +96,14 @@ export default function ExhibitPoster({
   vm: EnrichedVM;
   /** The computer the exhibit stands on in the 3D museum. */
   machine?: string;
+  /** What to show of an exhibit without a station, which has no poster of its own. */
+  brochure?: { doc: PosterDoc; facts: [string, string][] };
   /** Opens the station itself; left out where one is already at it. */
   onUse?: () => void;
   onClose: () => void;
 }) {
-  const poster = usePosterDoc(osId);
+  const own = usePosterDoc(osId);
+  const poster = brochure?.doc ?? own;
   // The machine's own manuals (registry/examples/<id>/index.json) — linked here
   // too, so they are one tap away without opening the type-in editor.
   const manuals = useTypeInDoc(osId)?.manuals ?? [];
@@ -223,7 +230,7 @@ export default function ExhibitPoster({
         </header>
 
         <dl className="exhibit-poster-facts" aria-label="Exhibit facts">
-          {[...(machine ? [['Machine', machine]] : []), ...factRows(vm)].map(([label, value]) => (
+          {(brochure?.facts ?? [...(machine ? [['Machine', machine]] : []), ...factRows(vm)]).map(([label, value]) => (
             <div key={label}>
               <dt>{label}</dt>
               <dd>{value}</dd>

@@ -32,9 +32,10 @@ const toEdge = (outline: Point[], x: number, z: number) => {
     const [ax, az] = outline[i];
     const [ex, ez] = [outline[j][0] - ax, outline[j][1] - az];
     const k = Math.min(1, Math.max(0, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1)));
-    least = Math.min(least, Math.hypot(ax + ex * k - x, az + ez * k - z));
+    const [dx, dz] = [ax + ex * k - x, az + ez * k - z];
+    least = Math.min(least, dx * dx + dz * dz);
   }
-  return least;
+  return Math.sqrt(least);
 };
 
 /** Turns a part's own x, z into the museum's. */

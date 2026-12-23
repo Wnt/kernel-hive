@@ -52,3 +52,45 @@ Frame: axis of the C, floor, millimetres; phi from the front (-y) toward +x.
 | ref_ends | `xmp-Cray-XMP48-p1010245.jpg` |
 | ref_panel | `xmp-Cray-XMP48-p1010244.jpg` |
 | ref_wedge | `xmp-Cray-xmp-Blu1.jpg` (another machine: blue, two clear columns) |
+
+## Inside
+
+The version that comes apart: `crayxmp_open.py`, `crayxmp_inside.py`, `crayxmp_slots.py`, `crayxmp_inside_art.py`. No photo shows the EPFL machine open but for its two
+clear covers. The insides therefore come from sister machines of the X-MP family: the Kiel machine (`kiel-*.jpg`), two machines in Cray's own
+rooms (`xmp-P1-image0000365A.jpg` = 365A, `...370A` = 370A, `...420A` = 420A) and one module photographed from all sides (`xmp-XMPboard-1` to `-4.jpg`). Which modules, empty
+shelves and wires stood in which column of the EPFL machine is not known: ESTIMATE.
+
+| Item | What is modelled | Source | Kind |
+|---|---|---|---|
+| Module | two copper plates 9.83 mm apart, a board on each face | `xmp-XMPboard-3` (plates 8.5 to 9.5 apart), pitch of the closed model | SCALED |
+| Boards | 152.4 x 203.2 mm (6 x 8 in) | proportion 0.75 in `xmp-XMPboard-1`, `xmp-xmpboard2.jpg`; the 6 x 8 in are taken as the scale | ESTIMATE of the scale; everything else on the module SCALED from it |
+| Copper plate | 173.4 x 210 x 3.2 mm, tab 110 x 19, step at a rear corner | `xmp-XMPboard-1`, `-2`, flat scan `xmp-xmpboard2.jpg` (173.8) | SCALED |
+| Chips | 80 on the face "2BIA", 94 on "2BID", places read one by one | `xmp-XMPboard-1`, `-2` | SCALED; heights ESTIMATE |
+| Markings of the chips | five real kinds, dealt out in turn | `xmp-XMPboard-1`, `-4` | READ; which chip carries which: ESTIMATE |
+| Tracks, pads, small discs | free-hand in the manner of the photo | `xmp-XMPboard-1`, `-4` | ESTIMATE |
+| Inner two boards of the module | the pictures of the two outer ones again | none | ESTIMATE |
+| Bare copper under the lifted board | plain sheet | none | ESTIMATE |
+| Front and rear connectors | black with ribs, two bridges with screws; cream with gold pins in groups | `xmp-XMPboard-1`, `-4` | SCALED; number of ribs and pins ESTIMATE |
+| Contact arms | black left, white right, metal lug, L-shaped | `xmp-XMPboard-1`, crop of the arm; in place `kiel-12` | SCALED |
+| Posts and block between the plates | four posts | `xmp-XMPboard-3` (two seen on one side); its connector block is left out | SCALED, other side ESTIMATE |
+| Stamp on the copper tab | left out: may be a serial number | | |
+| Full column | tabs with two bright clips, arms, red plugs | `kiel-12`, `kiel-13` | SEEN; 144 plates as in the closed model |
+| Shelves | one for 4 plates (36 a column), 8 empty ones shown | `kiel-13`: 4.1 plates a shelf, `kiel-12`: 4.0, 365A: 4.4 | COUNTED; that they stand in this column ESTIMATE |
+| Shelf plate, finger blocks at the sides | open frame with a lip | `kiel-12`, `kiel-13` | SEEN; depth and thickness ESTIMATE |
+| Connectors of the chassis at the back of a slot | plain black strips | none | ESTIMATE |
+| Plate with the warning label at the foot of a column | hung before the stack | `kiel-13`, 420A | SEEN; height reduced to fit, text under WARNING not legible: bars |
+| Floor of the columns, dark front under it, dark wall behind the wires | plain sheets | none | ESTIMATE |
+| Bays inside the C | one a column, bright rails, ladder openings every 90 mm | 370A (90 mm), `kiel-10` | SCALED; depth of the ladder ESTIMATE |
+| Wire mat | pale blue and dark twisted pairs, white and orange bundles, black cables from below, ties, a loop of black cable | `kiel-08`, `kiel-10`, 370A | SEEN; drawn, not wire for wire |
+| Frame of an inner cover comes off with its sheet | | bays without frames in 370A, `kiel-06` | SEEN; way of fixing ESTIMATE |
+| Power supplies under the seat | the clear wedge once more; low by 2 % and narrow by 5.5 % to clear the seat | `xmp-X-MP-Power-supplies.jpg`, `kiel-13` | SEEN; the same set in every segment ESTIMATE |
+| Blue fan box with honeycomb front | right upper corner | `xmp-X-MP-Power-supplies.jpg`, `kiel-18` | SCALED by eye |
+| Board under the cushions | black sheet | none | ESTIMATE |
+| Order and ways of the parts | doors and covers off first | bare machines in 420A, 365A, `kiel-11`; module drawn out by hand `kiel-19`, `kiel-11` | the module's way SEEN, the rest ESTIMATE |
+
+| View | Photo |
+|---|---|
+| power supplies under the seat | `xmp-X-MP-Power-supplies.jpg` |
+| columns | `kiel-13.jpg`, `kiel-12.jpg` |
+| module in its layers | `xmp-XMPboard-1.jpg` |
+| wire mat | `kiel-10.jpg`, `kiel-08.jpg` |

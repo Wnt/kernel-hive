@@ -44,7 +44,7 @@ export async function loadTour(listed: ReadonlySet<string>): Promise<Tour> {
     return part.walk.stops.flatMap((stop): Stop[] => {
       const machine = part.machines.find(({ key }) => key === stop.key);
       // A station that has left the lineup since the hall was baked is not shown.
-      if (machine && !listed.has(machine.id)) return [];
+      if (machine && machine.station !== false && !listed.has(machine.id)) return [];
       const at = move(stop.stand);
       const [x, z] = move([stop.look[0], stop.look[2]]);
       return [{
@@ -108,6 +108,9 @@ export class Hall {
   /** The picture of the machine last used stays on its glass; it is the hall's own. */
   private desktop: CanvasTexture | null = null;
 
+  /** Where the tour was last asked to go. */
+  private goal: Stop | null = null;
+
   constructor(
     private canvas: HTMLCanvasElement,
     readonly tour: Tour,
@@ -158,6 +161,11 @@ export class Hall {
     this.renderer.setAnimationLoop((now) => this.frame(now));
     // On a phone a room comes when one heads for it; elsewhere all come in time.
     if (window.matchMedia('(pointer: coarse)').matches) return;
+    // Nobody waits for them: the hall is open as soon as the visitor stands in it.
+    void this.fetchRest();
+  }
+
+  private async fetchRest() {
     for (let i = 1; i < this.places.length && !this.closed; i += 1) {
       await this.fetchPart(i).catch(() => {});
     }
@@ -168,8 +176,7 @@ export class Hall {
       for (const machine of place.machines) machine.holder.visible = this.labels.has(machine.id);
       // The room opens with its machines in it, not with their shadows only.
       if (!this.closed) await this.exact.add(place);
-      // Only the first part comes at once; the picture stands still until then anyway.
-      if (this.places[0]) await warm(place.group, this.scene, this.renderer, this.camera, () => this.closed);
+      await warm(place.group, this.scene, this.renderer, this.camera, () => this.closed);
       if (this.closed) { disposeTree(place.group); return; }
       this.scene.add(place.group);
       this.places[index] = place;
@@ -218,7 +225,15 @@ export class Hall {
   redraw() { this.dirty = true; }
 
   go(stop: Stop) {
-    this.fetchPart(stop.part).catch(this.events.onError);
+    this.goal = stop;
+    const room = this.fetchPart(stop.part);
+    // A walk waits at the door for its room; a jump would land in the dark.
+    if (this.places[stop.part] || !this.visitor.jumps(stop.at)) this.head(stop);
+    else void room.then(() => { if (this.goal === stop && !this.closed) this.head(stop); }, () => {});
+    room.catch(this.events.onError);
+  }
+
+  private head(stop: Stop) {
     if (!this.visitor.walk(stop.at, stop.view)) this.visitor.stand(stop.at, stop.view);
     this.redraw();
   }
@@ -239,6 +254,7 @@ export class Hall {
 
   /** Off the tour and onto one's own feet, from right here. */
   wander() {
+    this.goal = null;
     if (!this.free) this.visitor.trip = null;
     this.free = true;
     this.pointer = null;

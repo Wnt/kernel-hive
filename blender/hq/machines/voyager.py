@@ -29,12 +29,12 @@ def far(m):
     out = [b(-L.XC, L.XB, L.F, L.YF, 0, L.HB, v, 1.5, 1), b(-L.XC, L.XC, L.YF, L.B, 0, L.HB, v, 1.5, 1)]
     out += [b(L.GAP1, L.XC, L.YF, L.YR, 0.5, L.HC, c, 1.5, 1), b(-L.XC, L.GAP0, L.YF, L.YR, L.HB, L.HC, c, 1.5, 1)]
     out += [b(L.GAP0, L.GAP1, L.GAPY, L.YR, L.HB, L.HC, c, 0), b(-L.XR, L.XR, L.RY0, L.RY1, L.HB, L.HT, c, 1.5, 1)]
-    out.append(geo.cylinder("f", 11, -105, 117, "x", c, (-3.4, 209), 8))
+    out.append(geo.cylinder("f", 11, -122.8, 122.6, "x", c, (-3.4, 209), 8))
     s = 1
     rw, rh = L.RASTER
     f = [
         geo.xz(geo.rrect(L.DW - a, L.DH - a, 3, s, 0, L.DH / 2), y)
-        for a, y in ((9, L.DD + 6), (0, L.DD + 2), (0, 1.5), (3, 0))
+        for a, y in ((9, L.DD + 6), (0, L.DD - 0.5), (0, 1.5), (3, 0))
     ]
     f += [geo.xz(geo.rrect(rw + a, rh + a, 1, s, 0, L.RZ), y) for a, y in ((18, 0), (6.4, 6.6), (-1, 7.0))]
     out.append(geo.move(geo.loft("f", f, c, True, False), L.DAT, (L.TILT, 0, 0)))

@@ -51,3 +51,31 @@ Daves Vintage Apple Tech on the Apple Pro Speakers M7963. Plan positions of the 
 
 The museum shows the 15-inch Studio Display with the Apple Display Connector: Apple's own user guide pairs it with the Cube, and its service
 manual shows it from every side.
+
+## Insides (`g4cube.open.glb`)
+
+Built by `g4cube_inside.py` (parts, steps), `g4cube_boards.py`, `g4cube_units.py`, `g4cube_layout.py` (tables), `g4cube_board_art.py` and `g4cube_inside_art.py`.
+"C" are the photos of a bare core on Wikimedia Commons (Binarysequence, CC BY-SA 4.0), each straightened on the four corners of the frame; SERVICE is
+Apple's service manual. A film of the same work was looked at beside them. All were measured, never used as a texture.
+
+| item | modelled | source | how |
+|---|---|---|---|
+| Order of the steps | graphics card, modem, memory, converter, top plate, disk, logic board, wireless door, drive, heat sink | SERVICE | seen; Apple takes the disk before the top plate; ways and distances ESTIMATE |
+| Logic board | 167 x 149 mm, face 46.5 mm behind the middle; "820-1100-A" | C Main PCB, Main PCB 2, straightened from two sides | SCALED, the two agree within 1 mm |
+| Logic board, chips and sockets | every tall part at its own place, wording as read | the same | SCALED, about 1 mm |
+| Small parts and tracks of all boards | rows and bundles of the same density | by eye | ESTIMATE |
+| Graphics card | 82.6 x 147 mm, 11 x 11 pin heat sink, eight memory chips, "109-72700-01"; the green clip is part of the machine | C Video card; SERVICE p. 40-41 | SCALED |
+| Riser | 141 x 39 mm, beside the memory | C Video card, Hard drive | SCALED; its rear ESTIMATE |
+| Memory | three 168-pin modules | C Hard drive, Video card; the standard for the size | place SCALED |
+| Modem | 54.4 x 55.6 mm in a black sheet with approvals | C Modem card | SCALED; wording redrawn, no numbers |
+| DC-to-DC board | 37 x 144 mm on edge, chokes and cans towards the middle | C Wifi module slot, Video card, Main PCB | outside SCALED, inner side SCALED to about 2 mm |
+| Processor board, heat spreaders | under the logic board, 98 x 112 mm | SERVICE p. 77 | seen; size and parts ESTIMATE |
+| Ethernet card | edge only is seen in the photos | C Hard drive | place SCALED, face ESTIMATE |
+| Columns, aerials, door, strap, drive cage | steel channels, two holes, white plates 27 x 38 mm, three-armed pad | C Hard drive, Wifi module slot | SCALED, about 1 mm; depth ESTIMATE |
+| Hard disk | 3.5-inch disk on its long side behind the drive | C Hard drive; form factor | place SCALED; sockets ESTIMATE; no numbers |
+| Lithium cell | Saft LS 14250 | C Hard drive | SCALED |
+| Heat sink | 15 fins at 8 mm, in two halves; three captive screws in the front one | C Touch button, SERVICE | pitch SCALED, height ESTIMATE |
+| Top plate | opening 126 x 90 mm with a tongue and the collar of the button | photo of the loose plate, straightened on its corners | SCALED, about 1 mm |
+| Power button board | black board with two screws and a white switch | C Touch button and film | seen; size ESTIMATE |
+| Optical drive, front panel | upright slot-loading drive behind a plain sheet with one pressed field | SERVICE, film | place SCALED; label wording ESTIMATE |
+| Inside of the sleeve | black mesh behind the vent, collar of the button, two white pads | film | seen; size ESTIMATE |

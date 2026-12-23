@@ -24,7 +24,7 @@ HERE = Path(__file__).resolve().parent
 MACHINES = HERE.parent / "hq/machines"
 
 ERAS = ["1960s–70s", "1980–1983", "1984–1989", "1990–1994", "1995–1999", "2000s", "2010s", "2020s"]
-SHOWN = ("key", "id", "name", "year")
+SHOWN = ("key", "id", "name", "year", "station")
 
 
 def webp(source, target, quality, **more):
@@ -74,7 +74,7 @@ def main():
             webp((args.out / patch["file"]).with_suffix(".png"), args.site / patch["file"], 100, lossless=True)
         used = {mesh["material"] for mesh in spec["meshes"]}
         tex |= {m["tex"] for key, m in spec["materials"].items() if m["tex"] and key in used}
-        machines = [{key: m[key] for key in SHOWN} for m in spec["machines"]]
+        machines = [{key: m[key] for key in SHOWN if key in m} for m in spec["machines"]]
         for machine, baked in zip(machines, spec["machines"], strict=True):
             if machine["id"] in models and on_floor(models[machine["id"]]) and not baked.get("floor"):
                 if "body" not in baked:
