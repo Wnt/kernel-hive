@@ -25,6 +25,9 @@ machines show a picture of their screen and their card.
 - Press L, or open the board at a room's entrance, for the list of its machines.
 - Take a machine apart: more than forty so far, from the ZX81 and the Commodore 64 to the
   SGI Indy, open step by step, down to the chips, and every part says what it is.
+- Pick up a paper guide from the table of a machine that greets one with a bare
+  prompt or an unfamiliar desktop, 53 of them: a few pages on what to type or
+  press first. The sheets are simulated paper, leafed through one by one.
 - A visitor without an account has ninety minutes at the machines, up from five.
 
 **How it is made:** the building, its light and nearly sixty exact machine
