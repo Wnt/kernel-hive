@@ -15,7 +15,7 @@ emulators:
 | Input | `mamesock` → MAME ioport | `mamesock` → Iris `Ps2::push_kb` / `push_mouse_input` |
 | Reset | `relaunch` (+ a captured MAME savestate) | `relaunch` (+ Iris's in-process `ci_rollback`) |
 
-Both run the same IRIX 6.5.22 install — this station's disk is literally derived
+Both are on the museum's offline web. Both run the same IRIX 6.5.22 install — this station's disk is literally derived
 from the `irix` station's seed CHD (see *Media* below). What differs is the chip
 and the emulator, which is the exhibit.
 
@@ -435,10 +435,8 @@ namespaces.
 Whether it also gets a `systemd-nspawn` container is an operator decision
 recorded in [`../lab/IRIS-DEBRIDGE-BRIEF.md`](../lab/IRIS-DEBRIDGE-BRIEF.md) §5,
 with nspawn as the recommended default on the grounds that Iris is third-party
-code opening loopback TCP listeners of its own. It is new ground either way: no
-landed station combines nspawn with `shm` capture, and `--private-network` hides
-Iris's own listeners — the monitor console, a future retronet `pcap` bridge —
-from the host, so the netns has to be designed rather than bolted on.
+code opening loopback TCP listeners of its own. `--private-network` hides those
+listeners from the host, so the netns had to be designed rather than bolted on.
 
 **Landed: nspawn, and it is the first station in the lineup that combines a
 container with `shm` capture.** The namespace audit, read off the live payload:
@@ -643,30 +641,14 @@ neither.
 
 ## Known gaps
 
-- **Links that leave the machine are still dead.** Netscape's Search, Guide and Shop
-  buttons and any typed outside address need a network. Desktop icons and Toolchest
-  entries no longer lead there: see "Desktop without a network" below.
+- **Netscape's Search and Shop buttons** ask for pages that are not in the corpus and
+  get the museum's "Not in the Museum's Internet" page, which has a search box.
 - **InfoSearch has no man-page index.** `sgindexAdmin -update man` had not finished after
   15 minutes, so the Toolchest entry was removed; the link on the InfoSearch page itself
   still ends in an error page.
 - **Mozilla asks once to convert the profile** and takes minutes to start. Open Web
   Browser and Start.Demos open Netscape.
 
-- **Networking is parked — but the conversion makes the fix trivial, and did
-  not take it.** IRIX reports `ec0: machine has bad ethernet address
-  00:00:00:00:00:00` and falls back to standalone mode. On the bridge the fix
-  was a one-time PROM step (`setenv -f eaddr 08:00:69:xx:xx:xx`, then `rtc save`
-  from Iris's monitor console) and it was attempted and **not** landed:
-  interrupting the PROM countdown needed keys delivered before the X focus fix
-  existed in a cold boot, and 60 s of `Esc` through QMP never caught the window.
-  Iris's own `[network] mac` config key is **backdoor-injected into the emulated
-  NVRAM before boot** precisely so the guest needs no `setenv` — one config
-  line, no keystroke race. With `[network] mode = "pcap"` bridging the guest's
-  raw frames onto a station tap, that is the retronet web plane and an IM client
-  the `irix` sibling already has. **Deliberately out of scope for this
-  conversion**: it is a separate device-set change and a separate golden, and a
-  conversion that also changes the network is two changes sharing one rollback.
-  It is the next wave.
 - **Iris's own `--ci-socket` costs the frame plane, so the exec channel is off.**
   Measured 2026-09-10 on the integration rig: with the ci socket armed, the Indy
   ran **ten minutes at ~200 % CPU and published no frame at all**; with it empty,
@@ -682,7 +664,18 @@ neither.
   channel, and the refresh loop sleeps the frame remainder **twice**, so a
   nominal 60 Hz delivers ~30 Hz on a fast host.
 
-## Desktop without a network (golden of 2026-12-23)
+## Network: the museum's web
+
+Netscape reaches the museum's offline web since 2026-12-23: any typed address is
+answered by the retronet gateway. The toolbar has `www.sgi.com` and `Web Search`
+beside the local pages. Web only: no ICQ, no mail, no printing. Wiring, address,
+containment and the bake: [`STATION-indyr4400.md`](../lab/retronet/STATION-indyr4400.md).
+
+`ttyd1` is a getty with a passwordless root, on `127.0.0.1:8881` in the container's
+netns. It is a text console into the guest, and the easiest way to run commands there:
+`nsenter -t $(cat .../mame.pid) -n` and a TCP client. Log out before a `SAVEST`.
+
+## The desktop's local pages
 
 Start.Demos used to open a dead page behind two Netscape dialogs, and several Toolchest
 entries ended in an error window. The cure is the guest's own web server, not a network:
@@ -700,11 +693,10 @@ entries ended in an error window. The cure is the guest's own web server, not a 
   Start.Demos. The Icon Catalog lost InPerson, SGImeeting, SiliconSurf, WebSetup and the
   two Supportfolio links.
 
-Captured with `SAVEST` on a clone (runbook step 6), restored there in a fresh process,
-then the whole `state/` was swapped in. The live restore is byte-identical to the clone's
-frame, and a demo starts from the guide page. The state before it is kept as
-`stations/indyr4400/state.bak-localweb-20261223`: stop the unit, swap the two directories,
-start it.
+Before 2026-12-23's network golden the state was the same desktop without a network. It is
+kept as `stations/indyr4400/state.bak-nonet-20261223`, and the one before the local pages
+as `state.bak-localweb-20261223`. To go back: stop the unit, set `IRIS_NET=off` in
+`station.env`, swap the directory in as `state`, start it.
 
 ## Rollback
 
