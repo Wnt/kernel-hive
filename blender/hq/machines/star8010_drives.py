@@ -1,4 +1,4 @@
-"""Units inside the 8010's cabinet: floppy drive, rigid disk, power supply, mains board, fans, transformer, filter.
+"""Units inside the 8010's cabinet: brackets of the floppy drive (the drive: star8010_floppy.py), rigid disk, power supply, mains board, fans, transformer, filter.
 Places: star8010_layout.py. What is seen in a photo and what is only drawn or estimated: star8010.sources.md, "Inside"."""
 
 import math
@@ -25,7 +25,7 @@ def ring(k, r0, r1, axis, a, b, p, q, col, n=32):
             k.poly([s + i, s + j, t + j, t + i], col)
 
 
-# --- floppy drive ---------------------------------------------------------------------
+# --- floppy drive's brackets ---------------------------------------------------------------------
 
 
 def bracket(m, uv, rects, s):
@@ -64,58 +64,6 @@ def bracket_bits(k, s):
         bar(k, x, x + 1.2, y - 13, y + 13, 477.5, 503, "nylon")
         for q in (482, 494):
             bar(k, x + 1.2, x + 2.6, y - 9, y + 9, q, q + 5, "nylon")
-
-
-def floppy_body(k):
-    """Shugart type 8 inch drive behind its bezel. The outline and the order of its units follow figure 4-5; sizes ESTIMATE."""
-    x0, x1, y0, y1, z0, z1 = lay.DRIVE
-    c = "cast"
-    bar(k, x0, x1, y0, y1, z0, z0 + 10, c)
-    for a, b in ((x0, x0 + 9), (x1 - 9, x1)):
-        bar(k, a, b, y0, y0 + 205, z0 + 10, z1 - 26, c)
-        bar(k, a, b, y0 + 205, y1, z0 + 10, z0 + 52, c)
-    bar(k, x0 + 9, x1 - 9, y0, y0 + 14, z0 + 10, z0 + 38, c)
-    bar(k, x0 + 9, x1 - 9, y0 + 6, y0 + 10, z1 - 42, z1 - 22, "matt")
-    bar(k, x0 + 3, x1 - 3, y0 - 1.2, y0 + 0.1, z0, z0 + 38, "matt")  # black front face behind the joint of the bezel
-    bar(k, x0 + 9, x1 - 9, y0 + 198, y0 + 206, z0 + 10, z0 + 74, c)
-    for s in (-1, 1):  # screws and stiffening ribs on the outside of the casting
-        for y in (y0 + 24, y0 + 96, y0 + 176):
-            bar(k, *sorted((s * (x1 - 0.2), s * (x1 + 0.7))), y - 3, y + 3, z0 + 10, z1 - 30, c)
-        for y, z in ((y0 + 50, z0 + 5), (y0 + 150, z0 + 5), (y0 + 260, z0 + 30)):
-            k.at(s * x1, y, z).tube([(4, 0), (4, s * 0.4)], "matt", "x", 12)
-    # disk guides, clamp arm over the spindle, head carriage on two rods, stepper at the rear
-    for s in (-1, 1):
-        bar(k, *sorted((s * 99, s * 84)), y0 + 14, y0 + 198, z0 + 46, z0 + 50, "matt")
-        rod(k, 3.2, "y", y0 + 104, y0 + 198, s * 26, z0 + 44, "tinplate")
-    rod(k, 19, "z", z0 + 10, z0 + 52, 0, y0 + 72, "tinplate", 28)
-    rod(k, 23, "z", z0 + 58, z0 + 74, 0, y0 + 72, "matt", 28)
-    bar(k, -84, 84, y0 + 46, y0 + 56, z0 + 80, z0 + 86, "tinplate")
-    bar(k, -13, 13, y0 + 46, y0 + 104, z0 + 74, z0 + 80, "tinplate")
-    bar(k, -36, 36, y0 + 118, y0 + 160, z0 + 36, z0 + 54, c)
-    bar(k, -16, 16, y0 + 110, y0 + 168, z0 + 60, z0 + 70, "matt")
-    rod(k, 4, "y", y0 + 100, y0 + 206, 0, z0 + 28, "brass")
-    rod(k, 28, "y", y0 + 206, y0 + 254, 0, z0 + 40, "motor", 28)
-    # drive motor at the right of the rear, standing, its cooling fan on top; the capacitor beside it
-    cx, cy = x1 - 48, y1 - 52
-    rod(k, 43, "z", z0 + 10, z0 + 74, cx, cy, "motor", 32)
-    rod(k, 36, "z", z0 + 74, z0 + 82, cx, cy, "tinplate", 28)
-    ring(k, 41, 43, "z", z0 + 82, z0 + 100, cx, cy, "tinplate")
-    for i in range(10):
-        a = math.tau * i / 10
-        k.at(cx, cy, z0 + 84, math.degrees(a)).box(26, 1.2, 13, "alu", x=25)
-    rod(k, 12, "z", z0 + 82, z0 + 97, cx, cy, "alu", 18)
-    rod(k, 17, "y", y1 - 92, y1 - 14, x0 + 34, z0 + 29, "alu", 22)
-    rod(k, 17.4, "y", y1 - 14, y1 - 8, x0 + 34, z0 + 29, "matt", 22)
-    # control board over the left half of the rear
-    a0, a1, b0, b1, zz = x0 + 4, x0 + 128, y0 + 212, y1 - 2, z0 + 66
-    bar(k, a0, a1, b0, b1, zz, zz + 1.6, "green_edge")
-    k.at((a0 + a1) / 2, (b0 + b1) / 2, zz + 1.65).label("floppyboard", a1 - a0, b1 - b0)
-    for i in range(4):
-        for j in range(4):
-            k.at(a0 + 18 + 28 * i, b0 + 16 + 22 * j, zz + 1.7).box(19, 6.4, 4.4, "chip", taper=0.3)
-    bar(k, a0 + 14, a0 + 80, b1 - 12, b1 - 2, zz + 1.6, zz + 11, "header")
-    for q in ((a0 + 5, b0 + 5), (a1 - 5, b0 + 5), (a0 + 5, b1 - 5), (a1 - 5, b1 - 5)):
-        rod(k, 3, "z", z0 + 50, zz + 3.2, *q, "tinplate", 8)
 
 
 # --- rigid disk ------------------------------------------------------------------------
@@ -241,8 +189,8 @@ def disk(k):
         )
     bar(k, x0 + 76, x0 + 76.4, 77, 92, 181, 206, "matt")
     # motor capacitor and the small motor control board below
-    rod(k, 16, "y", 262, 330, x0 + 44, z0 + 22, "alu", 20)
-    rod(k, 16.5, "y", 330, 337, x0 + 44, z0 + 22, "matt", 20)
+    rod(k, 16, "z", z0 + 6, z0 + 78, x0 + 44, 306, "alu", 20)  # upright under the motor (figure 4-6)
+    rod(k, 16.5, "z", z0 + 78, z0 + 85, x0 + 44, 306, "matt", 20)
     bar(k, x0 + 72, x0 + 73.6, 216, 344, z0 + 6, z0 + 62, "green_edge")
     facing(k, "r", 216, 344, z0 + 6, z0 + 62, x0 + 73.65, "supplyboard")
     for i in range(4):
@@ -306,21 +254,22 @@ def supply(k):
         (x0, x1, y0, y0 + t, z0, 288),
         (x0, x1 - 22, y0, y0 + t, 288, 368),
         (x0, x1, y1 - t, y1, z0, z1),
-        (x0, x1, y0 + t, y1 - t, z0, z0 + t),
+        (x0, x0 + 6, y0 + t, y1 - t, z0, z0 + t),
+        (x0 + 118, x1, y0 + t, y1 - t, z0, z0 + t),
+        (x0 + 6, x0 + 118, y0 + t, y0 + 6, z0, z0 + t),
+        (x0 + 6, x0 + 118, y0 + 118, y1 - t, z0, z0 + t),
         (x0, x0 + t, y0 + t, y1 - t, z0 + t, z1),
     ):
         bar(k, *q, "frame")
-    # top is open but for the fan's plate (figure 4-4): a fan lying at the front, the two boards standing behind the side plate
+    # figure 4-4: open at the top, the fan at the foot over an opening, the two boards standing behind the side plate
     ya, yb = y0 + t, y1 - t
-    bar(k, x0 + t, x1, ya, yb, z1 - 40, z1 - 38.6, "frame")
-    cx, cy = x0 + 62, y0 + 62
-    fan(k, cx, cy, z1 - 38, 119, 34)
+    fan(k, x0 + 62, y0 + 62, z0 + t + 0.2, 119, 34)
     for x, n in ((x1 - 12, 0), (x0 + 24, 1)):
-        bar(k, x, x + 1.6, ya + 2, yb - 2, z0 + 6, z1 - 42, "green_edge")
+        bar(k, x, x + 1.6, ya + 2, yb - 2, z0 + 40, z1 - 8, "green_edge")
         for way, at in (("r", x + 1.65), ("l", x - 0.05)):
-            facing(k, way, ya + 2, yb - 2, z0 + 6, z1 - 42, at, "supplyboard")
+            facing(k, way, ya + 2, yb - 2, z0 + 40, z1 - 8, at, "supplyboard")
     for i, (y, z, r) in enumerate(
-        ((452, 300, 17), (492, 300, 17), (532, 300, 17), (452, 360, 12), (486, 360, 12), (520, 372, 14))
+        ((452, 304, 17), (492, 304, 17), (532, 304, 17), (452, 360, 12), (486, 360, 12), (520, 372, 14))
     ):
         rod(k, r, "x", x0 + 26, x0 + 78 + 6 * (i % 2), y, z, "bluecap" if i < 3 else "cap", 20)
     bar(k, x0 + 30, x0 + 92, 440, 500, 410, 462, "lam")

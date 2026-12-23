@@ -5,6 +5,7 @@ import random
 import art
 import inside_art as ia
 from machines import star8010_layout as lay
+from machines import star8010_sa850 as sa
 
 K = 3.5  # pixels a millimetre on the big boards
 
@@ -377,6 +378,31 @@ def green(w, h, k, seed, rows, mask=(30, 92, 58), prints=()):
     return b.im
 
 
+def floppy_board():
+    """Underside board of the SA850, as seen from below with the front at the right."""
+    k = 2.9
+    b = ia.Board(192, 192, (26, 84, 52), lambda x, y: (x * k, (192 - y) * k), 12, (112, 168, 124), k)
+    b.fabric(260, 2.54, 0.22)
+    s = sa.S
+    for u, v, pins, _ in sa.CHIPS:
+        x, y = (u - 300) * s, 192 - (v - 338) * s
+        for i in range(pins // 2):
+            for q in (-1, 1):
+                b.dot(x + (i - (pins / 2 - 1) / 2) * 2.54, y + q * 4, 0.75, ia.PAD)
+    for u, v, up in sa.SMALL:
+        x, y = (u - 300) * s, 192 - (v - 338) * s
+        for q in (-1, 1):
+            b.dot(x + (0 if up else q * 5), y + (q * 5 if up else 0), 0.7, ia.PAD)
+    for i, u in enumerate((415, 510, 610, 712, 806, 882)):
+        for v in (358, 1003):
+            b.word((u - 300) * s, 192 - (v - 338) * s, "FEDCBA"[i], 3)
+    for i, v in enumerate((437, 513, 590, 665, 742, 803, 880, 957)):
+        b.word((564 - 300) * s, 192 - (v - 338) * s, str(i + 1), 3)
+    for i in range(25):  # fingers of P1 at the rear edge
+        b.rect(4.6, 192 - (574 + i * 8.7 - 338) * s, 8, 1.5, fill=EXTRA["finger"])
+    return b.im
+
+
 def fan_hub():
     im, d = ia.sheet(40, 40, 9, (34, 34, 36))
     d.ellipse((6, 6, 353, 353), fill=(178, 178, 172), outline=INK, width=4)
@@ -402,7 +428,7 @@ def artwork(a):
     pics.append(("b_plain", plain.resize((plain.width // 2, plain.height // 2), art.Image.BOX)))
     pics += [("solder", solder_side()), ("legs", legs()), *tops(), ("ac", ac_board()), ("psu", psu_plate()), ("disk_label", disk_label()), ("matrix", matrix_label()),
              ("corcom", corcom()), ("pulley", pulley()), ("bp_front", backplane(False)), ("bp_rear", backplane(True)), ("mesh", mesh()), ("ribbon", ribbon()),
-             ("gold", chromate(204, 24, 6, 9)), ("diskboard", green(290, 190, 2.5, 11, 420)), ("floppyboard", green(200, 300, 2, 12, 420)), ("panelboard", green(200, 44, 6, 13, 160)),
+             ("gold", chromate(204, 24, 6, 9)), ("diskboard", green(290, 190, 2.5, 11, 420)), ("floppyboard", floppy_board()), ("panelboard", green(200, 44, 6, 13, 160)),
              ("hub", fan_hub()), ("winding", windings()), ("supplyboard", green(150, 270, 2, 14, 300, (42, 92, 52)))]  # fmt: skip
     less = {
         "pulley": 0.42,
@@ -414,8 +440,8 @@ def artwork(a):
         "panelboard": 0.6,
         "corcom": 0.8,
         "matrix": 0.88,
-        "diskboard": 0.8,
-        "solder": 0.7,
+        "diskboard": 0.72,
+        "solder": 0.62,
     }
     pics = [
         (n, im.resize((round(im.width * less[n]), round(im.height * less[n])), art.Image.LANCZOS) if n in less else im)
