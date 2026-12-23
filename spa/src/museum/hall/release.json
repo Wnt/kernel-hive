@@ -1,5 +1,5 @@
 {
-  "version": "01765145aaee",
+  "version": "930e60696212",
   "files": {
     "atlas.webp": {
       "size": 2280822,
@@ -62,8 +62,8 @@
       "sha256": "543f3db35260a9fb031547fefc45198d34f36e97897f7e1b4e3d0c287a003708"
     },
     "hq/a3000.open.glb.gz": {
-      "size": 2756212,
-      "sha256": "7e186b64cd3fa5a7a74b704bf88b437b17b0e60fa6b8b52bd575f49ee46ca456"
+      "size": 2756242,
+      "sha256": "c88b0b291856b193be442a8be153204bd29030132eca160ef5d2669be8c51fa0"
     },
     "hq/a500.far.glb.gz": {
       "size": 98187,
@@ -1062,8 +1062,8 @@
       "sha256": "45505042c06f9eea4047ac63bc2e230b88e27fd47b8f12aabfd287e161a31efc"
     },
     "hq/sv328.open.glb.gz": {
-      "size": 2732230,
-      "sha256": "ae956e5fa6baf6f6d819dd4e3aad2f0bb089bdcb3060a4727b632b477eaff170"
+      "size": 2731855,
+      "sha256": "688a877a406f3a7baf69ba270c710b41b1592301bc179ec48b8d8529baff3b4c"
     },
     "hq/svi728.far.glb.gz": {
       "size": 150248,
@@ -1074,8 +1074,8 @@
       "sha256": "faf3017fb41acb214dea7269385d8bcbb66dfaf7ab5810325fd144f03b51e80f"
     },
     "hq/svi728.open.glb.gz": {
-      "size": 2699571,
-      "sha256": "4905052f1e0a97c12421fc28bc2b28654601491d5c10e71a34f9e5a89cb2a44f"
+      "size": 2699543,
+      "sha256": "6d9d1a482bb40beed17e6a887afdcaa2bfe32f08cfe4532e7521a9f9b60988bc"
     },
     "hq/svi738.far.glb.gz": {
       "size": 181690,
@@ -1086,8 +1086,8 @@
       "sha256": "e7d51fecd7bb773ffc642166cc27768d90ce915bfac86d93a4bcae30244a1448"
     },
     "hq/svi738.open.glb.gz": {
-      "size": 2858963,
-      "sha256": "12fcc843119637f47563372b1410f3d1c96226e482f79d54c48e2db02aafba66"
+      "size": 2859158,
+      "sha256": "b3c2984165769815548a3dd109fee157e0bf908063dd28c4600e64b32d5f2546"
     },
     "hq/ultra20.far.glb.gz": {
       "size": 99087,
@@ -1158,8 +1158,8 @@
       "sha256": "ed3b7ff20a7999674d8a1a9db45a3fd5f1a2bbb9f3a33499c2c5d132582dc186"
     },
     "hq/vic20.open.glb.gz": {
-      "size": 1818149,
-      "sha256": "22479c2115e093afc2d636469d425b61a87b263d913290b48b9bb741269bd952"
+      "size": 1818148,
+      "sha256": "bd56f4950c67c55b3ca4401595eca590bcf0ffab9a9a4eaafa474fa4b964952c"
     },
     "hq/vip7801.far.glb.gz": {
       "size": 149892,
