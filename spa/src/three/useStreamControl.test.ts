@@ -166,6 +166,17 @@ describe('station.key.stuckAtSessionEnd probe', () => {
     expect(scancodes).toEqual([{ code: 0x1e, down: false }]); // releaseAllKeys cleaned it up
   });
 
+  it('dispose() lets go of a mouse button that is still down, and only of that', () => {
+    const { c } = fakeClient();
+    const sent = vi.spyOn(c, 'sendButton');
+    const { handle } = createStreamController(c, { getResolution: () => ({ w: 640, h: 480 }) });
+    handle.sendMouseButton(0, true, 5, 6);
+    handle.sendMouseButton(2, true, 5, 6);
+    handle.sendMouseButton(2, false, 5, 6);
+    handle.dispose();
+    expect(sent.mock.calls.slice(3).map(([button, down]) => [button, down])).toEqual([[0, false]]);
+  });
+
   it('does not fire when every key was released before dispose()', () => {
     const { handle } = makeHandle();
     handle.sendKeyEvent({ key: 'a', code: 'KeyA', getModifierState: noMods }, true);

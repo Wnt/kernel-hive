@@ -180,6 +180,7 @@ export function createStreamController(
 
   // Scancodes we believe are down (for release-all on blur / dispose).
   const downScancodes = new Set<number>();
+  const downButtons = new Set<number>();
   const keyHold = createKeyHold(); // visitor's keys vs a typist
   // e.code keys we emitted as a self-contained tap (see sendCharEvent) — their
   // paired keyup must be swallowed so the guest sees exactly one make/break.
@@ -233,6 +234,7 @@ export function createStreamController(
     // guest — the sinks that use the carried point coalesce the duplicate.
     if (x != null && y != null) client.sendMoveAbs(x, y);
     client.sendButton(button, down, x, y);
+    downButtons[down ? 'add' : 'delete'](button);
   };
 
   const sendWheel = (dx: number, dy: number) => {
@@ -583,6 +585,7 @@ export function createStreamController(
     onStateChange: (cb) => { listeners.add(cb); return () => listeners.delete(cb); },
     dispose: () => {
       if (disposed) return;
+      for (const button of downButtons) sendMouseButton(button, false);
       disposed = true;
       // Keys still down at session end = a release never forwarded (the
       // other end of station.key.orphanedRelease); released below, but counted.

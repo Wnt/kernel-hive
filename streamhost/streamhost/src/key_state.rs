@@ -1,4 +1,4 @@
-// Per-SESSION held-key bookkeeping, dispatch of type=3 key records, and the
+// Per-SESSION held-key (and held mouse button) bookkeeping, dispatch of type=3 key records, and the
 // release the daemon owes the guest when a session ends -- including an
 // ABNORMAL end (client vanished, transport closed, task aborted), which is
 // the entire point.
@@ -6,8 +6,7 @@
 // THE GAP THIS CLOSES: a visitor's tab can crash mid-keystroke and never send
 // the keyup it owes. Nothing upstream of this module tracked what a session
 // had put DOWN, so a crashed tab left the guest holding whatever was down
-// forever -- unlike `MouseState`'s buttons (input.rs), which at least reset
-// on the NEXT session's `reset_for_session()`. The fix has to live in the
+// forever. The fix has to live in the
 // DAEMON: it is the authority on what the guest believes, and a client that
 // has crashed cannot clean up after itself.
 //
@@ -28,6 +27,11 @@
 // Release. A client's own bookkeeping (or its absence, if it crashed) is
 // never consulted.
 //
+// MOUSE BUTTONS ARE OWED THE SAME WAY. `MouseState::reset_for_session` only
+// clears the daemon's own idea of what is down; until 2026-12-23 nothing told
+// the GUEST, so a session that ended mid-press (the visitor got up, the link
+// dropped) left it dragging whatever the next one pointed at.
+//
 // THE `Drop`/I-O CONSTRAINT, and why this is not `MouseState`'s shape
 // verbatim. `Drop::drop` cannot `.await`, and the dbus keyboard Release is a
 // zbus method call -- genuinely async. `MouseState`'s `Drop` (input.rs)
@@ -41,7 +45,7 @@
 // `transport::serve` (beside the rel-bridge pacer it mirrors) performs the
 // actual release.
 
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 use std::sync::Arc;
 
 use tokio::sync::{mpsc, Mutex};
@@ -56,8 +60,18 @@ use crate::realtime_input::InputRouter;
 /// `qnum`) -- teardown replays exactly that value, not the wire keycode.
 pub struct KeyState {
     held: HashSet<u16>,
-    reap: mpsc::UnboundedSender<Vec<u16>>,
+    buttons: BTreeSet<u8>,
+    reap: ReapSender,
 }
+
+/// What a session still had down when it ended.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Owed {
+    keys: Vec<u16>,
+    buttons: Vec<u8>,
+}
+
+pub type ReapSender = mpsc::UnboundedSender<Owed>;
 
 pub type SharedKeys = Arc<Mutex<KeyState>>;
 
@@ -65,9 +79,10 @@ pub type SharedKeys = Arc<Mutex<KeyState>>;
 /// (`run_reaper` below). Never reused across a reconnect -- unlike
 /// `MouseState`, a new session owes nothing its predecessor held; the
 /// predecessor's own teardown already queued that release.
-pub fn new_session(reap: mpsc::UnboundedSender<Vec<u16>>) -> SharedKeys {
+pub fn new_session(reap: ReapSender) -> SharedKeys {
     Arc::new(Mutex::new(KeyState {
         held: HashSet::new(),
+        buttons: BTreeSet::new(),
         reap,
     }))
 }
@@ -85,6 +100,15 @@ impl KeyState {
         }
     }
 
+    /// The same for a mouse button.
+    pub(crate) fn note_button(&mut self, button: u8, down: bool) {
+        if down {
+            self.buttons.insert(button);
+        } else {
+            self.buttons.remove(&button);
+        }
+    }
+
     #[cfg(test)]
     pub(crate) fn held_for_test(&self) -> &HashSet<u16> {
         &self.held
@@ -97,11 +121,13 @@ impl Drop for KeyState {
     /// twice (it cannot, `Drop` runs once, but the invariant is what makes
     /// the design safe) or races its own last `note_sent` never double-queues.
     fn drop(&mut self) {
-        if self.held.is_empty() {
+        if self.held.is_empty() && self.buttons.is_empty() {
             return;
         }
-        let owed: Vec<u16> = self.held.drain().collect();
-        let _ = self.reap.send(owed);
+        let _ = self.reap.send(Owed {
+            keys: self.held.drain().collect(),
+            buttons: std::mem::take(&mut self.buttons).into_iter().collect(),
+        });
     }
 }
 
@@ -258,11 +284,25 @@ pub async fn run_reaper(
     cap: Capture,
     cfg: Arc<Config>,
     router: Option<Arc<InputRouter>>,
-    mut rx: mpsc::UnboundedReceiver<Vec<u16>>,
+    mut rx: mpsc::UnboundedReceiver<Owed>,
 ) {
     let routed = router.as_ref().filter(|r| r.routes_keys(&cfg)).cloned();
-    while let Some(owed) = rx.recv().await {
-        for value in owed {
+    let pointer = router.as_ref().filter(|r| r.routes_buttons(&cfg)).cloned();
+    while let Some(Owed { keys, buttons }) = rx.recv().await {
+        for button in buttons {
+            crate::probes::probe!(BUTTON_FORCE_RELEASE_TEARDOWN);
+            eprintln!("[input] teardown release btn={button}");
+            // Where the guest's cursor is: nobody points any more.
+            match &pointer {
+                Some(r) => {
+                    if let Err(e) = r.try_button(button, false) {
+                        eprintln!("[input] teardown release btn={button} REJECTED err={e:?}");
+                    }
+                }
+                None => crate::input::button(&cap, button as u32, false).await,
+            }
+        }
+        for value in keys {
             count_forced_release();
             match &routed {
                 Some(r) => {

@@ -296,7 +296,7 @@ async fn handle_session(
     pauser: Option<Arc<crate::idle::IdlePauser>>,
     input_router: Option<Arc<crate::realtime_input::InputRouter>>,
     mouse: input::SharedMouse,
-    key_reap_tx: tokio::sync::mpsc::UnboundedSender<Vec<u16>>,
+    key_reap_tx: crate::key_state::ReapSender,
 ) -> Result<()> {
     let req = incoming.await?;
     eprintln!("[transport] SESSION path={}", req.path());

@@ -136,6 +136,16 @@ describe('at a machine in the hall', () => {
     expect(sent).toEqual(['+0 320,240', '-0']);
   });
 
+  it('nothing is still pressed by the time the page hears that one leaves', () => {
+    const { fire, sent, onLeave } = sit();
+    const mouse = { pointerType: 'mouse' };
+    fire('pointerdown', 50, 50, mouse);
+    onLeave.mockImplementation(() => sent.push('left'));
+    window.dispatchEvent(Object.assign(new Event('keydown', { cancelable: true }), { key: 'Escape', code: 'Escape' }));
+    vi.advanceTimersByTime(5000);
+    expect(sent).toEqual(['+0 80,80', '-0 80,80', 'left']);
+  });
+
   it('the next tap after the button is a right click, with a finger and with a pen', () => {
     const { tap, sent, touch } = sit();
     act(() => touch().setArm('right-click'));

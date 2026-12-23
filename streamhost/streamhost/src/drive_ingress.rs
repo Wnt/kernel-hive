@@ -250,7 +250,7 @@ pub fn spawn(
     cap: Capture,
     mouse: crate::input::SharedMouse,
     router: Option<Arc<crate::realtime_input::InputRouter>>,
-    key_reap_tx: tokio::sync::mpsc::UnboundedSender<Vec<u16>>,
+    key_reap_tx: crate::key_state::ReapSender,
     pauser: Option<Arc<crate::idle::IdlePauser>>,
 ) {
     let Some(dir) = socket_dir() else {
@@ -495,7 +495,7 @@ async fn serve(
         );
     }
     release(&cell, &dir, &cfg.tile, &lease);
-    // Held keys are reaped by `key_state`'s reaper when `keys` drops, so an agent
+    // Held keys and buttons are reaped by `key_state`'s reaper when `keys` drops, so an agent
     // killed mid-keystroke cannot leave a key down on a live exhibit.
     match r {
         Ok(inner) => inner,

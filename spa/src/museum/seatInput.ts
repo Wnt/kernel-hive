@@ -199,7 +199,7 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
   // Not before the click is over, or it would press what getting up brings under the finger.
   canvas.addEventListener('click', () => {
     if (aside?.pointerType === 'touch' && hall.onKeyboard([aside.clientX, aside.clientY])) ask().onKeyboard();
-    else if (aside) ask().onLeave(false);
+    else if (aside) leave(false);
     aside = null;
   }, { signal });
   canvas.addEventListener('pointerup', lift, { signal });
@@ -247,8 +247,7 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
       ask().keys?.typed(event.code, true);
       ask().onHold(true);
       escape = window.setTimeout(() => {
-        letEscapeGo();
-        ask().onLeave(true);
+        leave(true);
       }, HOLD_MS);
       return;
     }
@@ -282,6 +281,11 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
     for (const button of pressed) control?.sendMouseButton(button, false, spot.current?.x, spot.current?.y);
     pressed.clear();
     [on, right] = [null, null];
+  };
+  // Before the page hears of it: it closes the line to the machine first and stops this last.
+  const leave = (byKey: boolean) => {
+    letGo();
+    ask().onLeave(byKey);
   };
   window.addEventListener('blur', letGo, { signal });
   window.addEventListener('pagehide', letGo, { signal });

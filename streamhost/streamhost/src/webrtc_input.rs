@@ -80,7 +80,7 @@ pub fn spawn(
     cap: Capture,
     mouse: crate::input::SharedMouse,
     router: Option<Arc<crate::realtime_input::InputRouter>>,
-    key_reap_tx: tokio::sync::mpsc::UnboundedSender<Vec<u16>>,
+    key_reap_tx: crate::key_state::ReapSender,
     pauser: Option<Arc<crate::idle::IdlePauser>>,
 ) {
     let Some(path) = socket_path(&cfg.tile) else {

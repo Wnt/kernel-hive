@@ -11,10 +11,7 @@
 //! the reaper channel, which is the seam these tests exercise directly.
 use super::*;
 
-fn channel() -> (
-    mpsc::UnboundedSender<Vec<u16>>,
-    mpsc::UnboundedReceiver<Vec<u16>>,
-) {
+fn channel() -> (ReapSender, mpsc::UnboundedReceiver<Owed>) {
     mpsc::unbounded_channel()
 }
 
@@ -32,7 +29,7 @@ fn teardown_releases_keys_still_held() {
         // `session` drops here -> KeyState::drop -> queued on `rx`.
     }
     let owed = rx.try_recv().expect("teardown must queue a release batch");
-    let owed: std::collections::HashSet<u16> = owed.into_iter().collect();
+    let owed: std::collections::HashSet<u16> = owed.keys.into_iter().collect();
     assert_eq!(owed, [0x1e, 0x30].into_iter().collect());
     assert!(rx.try_recv().is_err(), "exactly one batch, not one per key");
 }
@@ -108,7 +105,28 @@ fn a_sessions_teardown_never_releases_another_sessions_keys() {
     let owed = rx
         .try_recv()
         .expect("session A's own teardown must release its key");
-    assert_eq!(owed, vec![0x1e]);
+    assert_eq!(owed.keys, vec![0x1e]);
+}
+
+/// A session that ends mid-press owes the guest that button's release, and one
+/// whose click was over owes nothing.
+#[test]
+fn teardown_releases_mouse_buttons_still_held() {
+    let (tx, mut rx) = channel();
+    let dragging = new_session(tx.clone());
+    let clicked = new_session(tx);
+    dragging.blocking_lock().note_button(0, true);
+    dragging.blocking_lock().note_button(2, true);
+    dragging.blocking_lock().note_button(2, false);
+    clicked.blocking_lock().note_button(0, true);
+    clicked.blocking_lock().note_button(0, false);
+
+    drop(clicked);
+    assert!(rx.try_recv().is_err(), "a finished click owes no release");
+    drop(dragging);
+    let owed = rx.try_recv().expect("the held button must be released");
+    assert_eq!(owed.buttons, vec![0]);
+    assert!(owed.keys.is_empty());
 }
 
 /// The probe is the whole point of this plane (docs/ANALYTICS.md §8): a

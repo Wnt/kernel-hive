@@ -574,6 +574,8 @@ pub async fn handle(
                     st.buttons &= !bit;
                 }
             }
+            // Before the edge, so a session cut short on the way still owes the release.
+            keys.lock().await.note_button(btn as u8, down);
             // THE CARRIED POSITION. The client states where this edge happens, in
             // the same atomic record as the edge, so the press can no longer be
             // separated from its coordinates by the network. Applied FIRST and in

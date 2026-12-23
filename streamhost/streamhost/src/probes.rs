@@ -168,6 +168,13 @@ probes! {
         "a session ended (including abnormally) with a key still held, and the daemon released it",
     ),
 
+    // The same for a mouse button: the guest would go on dragging.
+    BUTTON_FORCE_RELEASE_TEARDOWN => (
+        "button.forceRelease.teardown",
+        "key_state.rs",
+        "a session ended (including abnormally) with a mouse button still held, and the daemon released it",
+    ),
+
     // ---- ABR ---------------------------------------------------------------
     // Split up/down deliberately. A station that only ever goes DOWN is stuck
     // at a degraded tier and the upshift hysteresis is mis-tuned; equal counts
