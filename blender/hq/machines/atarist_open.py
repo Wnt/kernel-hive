@@ -17,7 +17,7 @@ from machines import atarist_case as case
 from machines import atarist_inart as pictures
 from machines import atarist_layout as lay
 from machines import place
-from machines.atarist_units import DRIVE_POSTS, drive, drive_cover, psu, psu_shield, slab
+from machines.atarist_units import bored, drive, drive_cover, psu, psu_shield, slab, tray_sides
 
 try:
     import bpy
@@ -35,6 +35,7 @@ LID_SCREWS = (
 )  # as the holes underneath; the posts stand where the board has its holes
 FRONT_SCREWS = ((228, 28), (45.5, 17.5), (-228, 28))
 DRIVE_SCREWS = ((127.5, 271), (199, 178), (128, 178))
+LID_FOOT = 12.2  # the lid's posts stand on the board: ESTIMATE
 LID_POSTS = [(X(x), Y(y)) for x, y, *_ in lay.HOLES[:4]]
 
 
@@ -100,15 +101,12 @@ def post(mat, x, y, z0, z1, r, rib=0.0, hole=None):
 
 
 def base_posts(m):
-    out = []
-    for x, y in LID_POSTS:
-        out += post(m["base"], x, y, 5.4, 7.4, 4.6) + post(m["base"], x, y, 7.4, 20.0, 1.9, hole=(20.0, m["void"], 1.1))
-    for x, y in DRIVE_POSTS:
-        out += post(m["base"], x, y, 5.4, 7.4, 5.0) + post(
-            m["base"], x, y, 7.4, lay.DRIVE[4] - 0.1, 2.8, hole=(lay.DRIVE[4] - 0.1, m["void"], 1.4)
-        )
-    for x, y in FRONT_SCREWS:
-        out += post(m["base"], x, y, 7.0, 17.6, 3.6, hole=(17.6, m["void"], 1.4))
+    """Low bosses under the lower shield: the board has only screw holes, and the drive's pillars stand on the board (W, F)."""
+    out = [bored(m["base"], x, y, 5.4, 7.4, 4.6, 6.9) for x, y in LID_SCREWS]
+    out += [bored(m["base"], x, y, 5.4, 7.4, 5.0, 6.9) for x, y in DRIVE_SCREWS]
+    out += [
+        bored(m["base"], x, y, 14.0 if y < 20 else 10.4, 17.6, 3.6, 15.0) for x, y in FRONT_SCREWS
+    ]  # from the sloping floor up
     for x, y in ((X(98), Y(490)), (X(637), Y(490)), (X(108), Y(787)), (X(1352), Y(1019))):  # carry the lower shield
         out += post(m["base"], x, y, 5.4, 7.4, 3.0)
     return out
@@ -118,12 +116,20 @@ def lid_inside(m, obs):
     """The real strip lets the keyboard's frame reach under it: its hidden front wall ends higher; and the screw posts."""
     wall = next(o for o in obs if stem(o) == "strip")
     geo.cut(wall, [slab(-231, 231, 110, 122.5, 30, 54.9)], wall.data.materials[0])
+    geo.cut(wall, [slab(-234.4, 234.4, 150, 162, 10, 60)])  # as the cheeks below
+    rear = next(o for o in obs if stem(o) == "block")
+    geo.cut(rear, [slab(-234.4, 234.4, 286, 290.9, 10, 48.9)])  # inside the rear corners; the lip that shows stays
     for o in take(obs, "web", where=lambda c: 110 < c.y < 125 and abs(c.x) < 50):
         geo.move(o, (0, 0, 4.4))
         obs.append(o)
+    for o in take(
+        obs, "web", where=lambda c: abs(c.x) > 200
+    ):  # hidden cheeks: thinner, or they rub on the tray when the lid tilts
+        geo.cut(o, [slab(-234.4, 234.4, 150, 170, 10, 70)])
+        obs.append(o)
     new = []
     for x, y in LID_POSTS:
-        new += post(m["case"], x, y, 20.1, 66.6, 2.6, 0, (20.1, m["void"], 1.2))
+        new += post(m["case"], x, y, LID_FOOT, 66.6, 2.6, 0, (LID_FOOT, m["void"], 1.2))
     for x, y in FRONT_SCREWS:
         s = (y + 5 * case.SIN) / case.COS
         new += post(
@@ -473,7 +479,12 @@ def open_kit(a, arts):
         "edge",
         "p_edge",
     )
+    sockets += take(
+        pc, "shield", where=lambda p: 195 < p.y < 210
+    )  # plate under the cartridge connector, above the board
     cheeks = take(pc, "shield")
+    for v in (v for o in cheeks for v in o.data.vertices if v.co.x > -208):
+        v.co.x = -210.9  # their hidden ends would reach into the board
     front = take(pc, "bezel", "shutter", "eject")
     marks = take(pc, "d_i_floppy", where=lambda p: p.x > 200)  # the disk sign sits on the lid's side
     print(
@@ -492,7 +503,7 @@ def open_kit(a, arts):
     ic = board.chips(m, uv, rects)
     tin, can = board.shifter_box(m)
     group = {
-        "base": [*pc, *base_posts(m)], "panel_top": [*lid_inside(m, lid), *marks],
+        "base": [*tray_sides(pc), *base_posts(m)], "panel_top": [*lid_inside(m, lid), *marks],
         "screws_case": [screws(m, uv, [*((x, y, 6.5) for x, y in LID_SCREWS), *((x, y, 14.0) for x, y in FRONT_SCREWS)], 15.0, 2.7, "bits_casescrews")],
         "keyboard": [*keyboard(m, uv, rects), *keys, *ports], "keycaps": caps, "psu_shield": psu_shield(m, uv), "drive_cover": drive_cover(m, uv, rects),
         "drive": drive(m, uv, rects, front), "screws_drive": [screws(m, uv, [(x, y, 6.5) for x, y in DRIVE_SCREWS], 22.0, 2.5, "bits_drivescrews")],
@@ -514,30 +525,49 @@ def open_kit(a, arts):
 def parts(g):
     P, go = op.Part, op.move
     big, mid, small = (1024, 1024), (1024, 512), (512, 512)
-    rear = (0, -330 + 288.0, 12.0)
-    tilt = [
-        op.hinge(6, rear, (1, 0, 0), -5, (0, 0.25)),
-        go(6, (4, -9, 0), (0.2, 0.4)),
-        go(6, lay.ASSEMBLY, (0.4, 1)),
-        op.hinge(6, rear, (1, 0, 0), 5, (0.6, 1)),
+    # The top case comes free on the left first (F): it turns about its lower right edge until the keys are clear, then slides to the
+    # right off the drive's front, which sits 2 mm in the slot (its button 4 mm), and only then goes up.
+    edge = (238, -330 + 230, 20)
+    lift = [
+        op.hinge(2, edge, (0, 1, 0), 10, (0, 0.4)),
+        go(2, (-1.0, 0, 0), (0.12, 0.24)),
+        go(2, (2.55, 0, 2), (0.36, 0.46)),
+        go(2, (4, 0, 14), (0.46, 0.58)),
+        go(2, (0, 0, lay.LID[2] - 16), (0.55, 0.88)),
+        op.hinge(2, edge, (0, 1, 0), -10, (0.68, 0.92)),
+        go(2, (-1.55, lay.LID[1], 0), (0.68, 1)),
+    ]
+    # The electronics slide forward until sockets, inlet and switch are out of the rear wall while the front rises over the tray's
+    # sloping floor (F: lifted by the front edge); then a little to the right, off the port wall, and up.
+    rear = (0, -330 + 295.0, 19.0)
+    out = [
+        go(6, (0, -2, 0), (0, 0.12)),
+        op.hinge(6, rear, (1, 0, 0), -1.4, (0.02, 0.2)),
+        go(6, (0, -6.5, 0), (0.12, 0.34)),
+        op.hinge(6, rear, (1, 0, 0), -1.6, (0.33, 0.5)),
+        go(6, (1.6, 0, 0), (0.33, 0.45)),
+        go(6, (0, 0, lay.ASSEMBLY[2]), (0.48, 0.9)),
+        op.hinge(6, rear, (1, 0, 0), 3, (0.62, 0.85)),
+        go(6, (2.4, 0, 0), (0.7, 0.9)),
+        go(6, (0, lay.ASSEMBLY[1] - 0.5, 0), (0.7, 1)),
     ]
     chip = lambda dz, a=0.0: [go(9, (0, 0, dz), (0.25 + a, 1))]  # noqa: E731
     return [
-        P("base", "Base", g["base"], ao=big, note="The tall posts carry the disk drive; the others take the screws of the top case."),
+        P("base", "Base", g["base"], ao=big, note="All ten screws, seven for the top case and three for the disk drive, go in from below."),
         P("screws_case", "Case screws", g["screws_case"], [go(1, (0, 0, -48), (0.4, 1))], note="Seven screws, all from below."),
-        P("panel_top", "Top case", g["panel_top"], [go(2, (4, 0, 0), (0, 0.15)), go(2, (0, 0, lay.LID[2]), (0.12, 0.7)), go(2, (0, lay.LID[1], 0), (0.5, 1))], ao=big, note="Its ribbed roof lets the warm air of the power supply out."),
+        P("panel_top", "Top case", g["panel_top"], lift, ao=big, note="Its ribbed roof lets the warm air of the power supply out."),
         P("keyboard", "Keyboard", g["keyboard"], [go(3, (0, 0, 85), (0, 0.5)), go(3, (0, lay.KEYS[1], 0), (0.4, 0.9)), go(3, (0, 0, lay.KEYS[2] - 85), (0.6, 1))], ao=mid,
           note="It has its own small processor, which also reads the mouse and the joysticks."),
         P("keycaps", "Key caps", g["keycaps"], [], "keyboard", ao=(1024, 512), mates=("keyboard",)),
-        P("psu_shield", "Shield of the power supply", g["psu_shield"], [go(4, lay.HOOD, (0, 1))], ao=small),
+        P("psu_shield", "Shield of the power supply", g["psu_shield"], [go(4, (0, 0, 60), (0, 0.4)), go(4, (0, lay.HOOD[1], lay.HOOD[2] - 60), (0.25, 1))], ao=small),
         P("drive_cover", "Connector cover", g["drive_cover"], [go(5, (0, 0, lay.DRV[2] + 32), (0, 0.4))], ao=(256, 256)),
         P("screws_drive", "Drive screws", g["screws_drive"], [go(5, (0, 0, -62), (0.15, 0.5))]),
         P("drive", "Disk drive", g["drive"], [go(5, (0, 0, lay.DRV[2]), (0.45, 0.9)), go(5, (lay.DRV[0], lay.DRV[1], 0), (0.7, 1))], ao=small,
           note="Double-sided 3.5 inch drive, 720 KB a disk. In the first ST machines it was a separate box."),
-        P("shield_bottom", "Lower shield", g["shield_bottom"], tilt, ao=small),
+        P("shield_bottom", "Lower shield", g["shield_bottom"], out, ao=small),
         P("shield_top", "Upper shield", g["shield_top"], [go(8, lay.UPPER, (0, 0.7))], "shield_bottom", ao=big, note="Zinc-plated steel. It keeps the computer from disturbing radios and televisions nearby."),
-        P("psu", "Power supply", g["psu"], [go(7, (0, -8, 0), (0, 0.2)), go(7, lay.PSU, (0.2, 1))], "shield_bottom", ao=small, note="Built in, so the 1040STF needed no power brick on the desk."),
-        P("mainboard", "Main board", g["mainboard"], [go(8, lay.BOARD, (0.3, 1))], "shield_bottom", ao=big, note="C070523-001 revision D of 1987."),
+        P("psu", "Power supply", g["psu"], [go(7, (0, 0, 60), (0, 0.35)), go(7, (0, lay.PSU[1] - 8, lay.PSU[2] - 60), (0.25, 1))], "shield_bottom", ao=small, note="Built in, so the 1040STF needed no power brick on the desk."),
+        P("mainboard", "Main board", g["mainboard"], [go(8, (0, 0, lay.BOARD[2]), (0.3, 0.85)), go(8, (0, lay.BOARD[1], 0), (0.75, 1))], "shield_bottom", ao=big, note="C070523-001 revision D of 1987. The black posts carry the disk drive."),
         P("shifter_can", "Lid of the Shifter's box", g["shifter_can"], [go(9, (0, 0, 64), (0, 0.5))], "mainboard", note="A shield within the shield, round the chip that makes the picture."),
         P("ic_shifter", "Shifter", g["ic_shifter"], [go(9, (0, 0, 40), (0.45, 1))], "mainboard", note="Turns 32 KB of memory into the picture: 16 of 512 colours, or sharp black and white."),
         P("ic_cpu", "68000 processor", g["ic_cpu"], chip(32), "mainboard", note="Motorola's 16/32-bit processor at 8 MHz, the family of the first Macintosh and the Amiga."),

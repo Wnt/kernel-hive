@@ -87,5 +87,9 @@ Shifter's box, never for places).
 | Disk drive | black top with four pads, grey front | W; front from the closed model | SCALED; underside ESTIMATE, plain |
 | Connector cover | C070543 with oval hole | S 01 | SCALED |
 | Keyboard | light frame C070597-011, green board, HD6301V1, diodes, resistors, bracket with both sockets, lead with 8-way plug | W | SCALED by eye; tracks and the left half of its back ESTIMATE |
-| Posts and screws | seven case screws, three drive screws | closed model's holes, F | places SCALED, heights ESTIMATE |
+| Posts and screws | seven case screws, three drive screws; the drive's three black sleeves and one metal column stand on the board, which has only screw holes at the case's posts | closed model's holes, F (drive taken out), W (bare board) | places SCALED, heights ESTIMATE; the lid's posts standing on the board ESTIMATE |
 | Order of work | nine steps | F, W | |
+| Top case coming off | left side first, turning about the lower right edge, then off the drive's front and up | F ("lift the cover from the left") | angle of 10 degrees fitted to the model's own clearances |
+| Electronics coming out | front edge raised 3 degrees, forward 8.5 mm out of the rear wall, then up | F (picture of the assembly held by its front edge) | distances fitted to the model |
+| Notch in the tray's right wall | 104.7 mm wide, open upwards, where the drive's front stands | W (tray with the drive in it) | size from the drive, ESTIMATE |
+| Hidden clearances | cheeks of the lid beside the groove, inside of its rear corners and of the port wall 1 mm thinner than in the closed model | none: hidden, needed for the two movements above | ESTIMATE |
