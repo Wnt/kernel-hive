@@ -126,7 +126,12 @@ export default function PrinterSeat({ hall, canvas, part, vm, printer, onLeave, 
   };
 
   const click = (under: Under) => {
-    if (under.on === 'printer') { actOn(under.aimed)?.run(); return; }
+    if (under.on === 'printer') {
+      actOn(under.aimed)?.run();
+      // What was aimed at has moved or changed; the next move of the mouse says what is there now.
+      hall.printers.aim(null);
+      return;
+    }
     const row = hall.printers.rig?.held;
     if (under.on !== 'sheet' || !row) return;
     if (under.index !== row.at) { step(under.index - row.at); return; }

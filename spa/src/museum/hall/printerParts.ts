@@ -4,7 +4,7 @@
 // Every name of a node is here. One the model does not have is left out.
 import type { Travel } from './joint';
 
-type Three = [number, number, number];
+export type Three = [number, number, number];
 export type JointName = 'front' | 'inner' | 'leaf' | 'rear' | 'tray2' | 'lid' | 'power' | 'latch' | 'back' | 'home' | 'help';
 
 export const JOINTS: Record<JointName, { node: string; travel: Travel; speed?: number }> = {
@@ -37,6 +37,8 @@ export interface Spot {
   tilt?: number;
   /** The button that goes down with it. */
   presses?: JointName;
+  /** The part of it that shows while it is shut, where that is less than the whole. */
+  shows?: [Three, Three];
   /** Only there while this flag of the printer holds. */
   when?: string;
 }
@@ -59,11 +61,11 @@ export const SPOTS: Spot[] = [
   // Folded down as tray 1 the whole door is the tray, and what is behind it opens the printer.
   { name: 'folded', on: 'front', low: [-208, 67, 167], high: [208, 244, 238], parts: ['tray1'], when: 'doorTray1' },
   { name: 'inner', on: 'inner', low: [-190, 80, 170], high: [190, 240, 226], parts: ['front-door'], when: 'doorTray1' },
-  { name: 'door', on: 'front', low: [-207, 160, 168], high: [207, 243, 237], parts: ['front-door'] },
-  { name: 'tray1', on: 'front', low: [-207, 68, 168], high: [207, 160, 237], parts: ['tray1', 'front-door'] },
+  { name: 'door', on: 'front', low: [-207, 160, 168], high: [207, 243, 237], parts: ['front-door'], shows: [[-207, 160, 215], [207, 243, 237]] },
+  { name: 'tray1', on: 'front', low: [-207, 68, 168], high: [207, 160, 237], parts: ['tray1', 'front-door'], shows: [[-207, 68, 215], [207, 160, 237]] },
   { name: 'jamFront', low: [-105, 75, 150], high: [105, 130, 232], parts: ['jam-front'], when: 'jamFront' },
   { name: 'paper2', on: 'tray2', low: [-105, 45, -60], high: [105, 68, 205], parts: ['jam-tray2', 'paper2'], when: 'tray2Out' },
-  { name: 'tray2', on: 'tray2', low: [-207, 5, -70], high: [207, 66, 237], parts: ['tray2'] },
+  { name: 'tray2', on: 'tray2', low: [-207, 5, -70], high: [207, 66, 237], parts: ['tray2'], shows: [[-207, 5, 215], [207, 66, 237]] },
   { name: 'jamRear', low: [-105, 60, -225], high: [105, 200, -165], parts: ['jam-rear'], when: 'jamRear' },
   { name: 'rear', on: 'rear', low: [-167, 20, -238], high: [138, 301, -200], parts: ['rear-door'] },
   { name: 'cord', low: [-185, 296, -245], high: [-150, 330, -210], parts: ['cord'] },

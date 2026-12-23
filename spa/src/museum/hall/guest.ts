@@ -60,7 +60,7 @@ function sign(from: string, color: string, light: number) {
   const face = new MeshBasicMaterial({ color: new Color('#fff').multiplyScalar(light * 1.5) });
   const plate = new Mesh(sheetShape(0.25, 0.172), face);
   plate.name = FURNITURE;
-  plate.position.set(0.325, TOP + 0.082, AHEAD + DEEP / 2 - 0.075);
+  plate.position.set(0.235, TOP + 0.082, AHEAD + DEEP / 2 - 0.075);
   plate.rotation.x = -0.35;
   const back = new Mesh(new PlaneGeometry(0.25, 0.172), new MeshBasicMaterial({ color: new Color('#d9d3c6').multiplyScalar(light) }));
   back.rotation.y = Math.PI;

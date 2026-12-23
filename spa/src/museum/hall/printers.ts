@@ -50,7 +50,7 @@ export class Printers {
     try {
       const { scene } = await this.exact.fetchKit(machine, 'm477');
       if (this.closed || (machine.sign && this.guest?.machine !== machine)) { this.exact.dropKit(scene); return; }
-      const rig = new PrinterRig(scene, this.redraw);
+      const rig = new PrinterRig(scene, this.redraw, machine.sign !== undefined);
       this.exact.standIn(machine, scene);
       rig.stand();
       this.rigs.set(machine, rig);

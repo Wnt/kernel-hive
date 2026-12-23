@@ -11,7 +11,7 @@ import { Joint } from './joint';
 import { Pages, type Paper } from './pages';
 import {
   IN_BIN, IN_FEEDER, IN_TRAY_1, IN_TRAY_2, JAMMED, JOINTS, LINE_JACK, ON_GLASS, ON_TABLE, PANEL_VIEW, SPOTS,
-  type JointName, type Lying, type Spot,
+  type JointName, type Lying, type Spot, type Three,
 } from './printerParts';
 import { fillPicture } from './seat';
 
@@ -55,7 +55,8 @@ export class PrinterRig {
   private pitch = 0.36;
   private rest: number;
 
-  constructor(readonly scene: Object3D, private redraw: () => void) {
+  /** `guest`: it came beside a machine, on a small table with a sign and no leads to the wall. */
+  constructor(readonly scene: Object3D, private redraw: () => void, private guest = false) {
     this.root = scene.getObjectByName('machine') ?? scene;
     this.rest = scene.rotation.y;
     this.pages = new Pages(redraw);
@@ -74,7 +75,19 @@ export class PrinterRig {
       ...Object.fromEntries(Object.entries(JAMMED).map(([flag, lying]) => [flag, this.sheet(lying)])),
     };
     this.cord = this.phoneCord();
+    this.dull();
     this.leads = ['cable_mains', 'cable_net', 'cables'].flatMap((name) => this.root.getObjectByName(name) ?? []);
+  }
+
+  /** Read from close by, the panel would be hidden by the lamps that shine in its glass. */
+  private dull() {
+    for (const name of ['screen', 'top_cover']) {
+      this.root.getObjectByName(name)?.traverse((part) => {
+        if (!(part instanceof Mesh) || !(part.material instanceof MeshStandardMaterial) || part.material.roughness > 0.2) return;
+        part.material.roughness = 0.4;
+        part.material.userData.sheen = 0.25;
+      });
+    }
   }
 
   /** Puts a thing that was measured with everything shut on the part it moves with. */
@@ -85,17 +98,18 @@ export class PrinterRig {
   }
 
   private stake(spot: Spot) {
-    const [low, high] = [new Vector3(...spot.low), new Vector3(...spot.high)];
-    const shape = new BoxGeometry(...high.clone().sub(low).toArray());
-    const target = new Mesh(shape);
+    const box = (from: Three, to: Three) => {
+      const [low, high] = [new Vector3(...from), new Vector3(...to)];
+      const made = new Mesh(new BoxGeometry(...high.clone().sub(low).toArray()), new MeshBasicMaterial());
+      made.position.copy(low).add(high).divideScalar(2);
+      made.rotation.x = spot.tilt ?? 0;
+      this.fix(made, spot.on);
+      return made;
+    };
+    const target = box(spot.low, spot.high);
     target.visible = false;
-    const frame = new Mesh(shape, new MeshBasicMaterial());
+    const frame = box(...spot.shows ?? [spot.low, spot.high]);
     frame.layers.disableAll(); // only the line round it is drawn
-    for (const box of [target, frame]) {
-      box.position.copy(low).add(high).divideScalar(2);
-      box.rotation.x = spot.tilt ?? 0;
-      this.fix(box, spot.on);
-    }
     return { spot, target, frame };
   }
 
@@ -192,7 +206,7 @@ export class PrinterRig {
       this.scene.rotation.y = this.rest + this.yaw.now;
       moved = true;
     }
-    const facing = Math.cos(this.yaw.now) > Math.cos(BEHIND);
+    const facing = !this.guest && Math.cos(this.yaw.now) > Math.cos(BEHIND);
     for (const lead of this.leads) lead.visible = facing;
     this.cord.visible = Boolean(this.flags.cordIn) && facing;
     // Paper goes on tray 1 when the tray is there for it.
@@ -228,10 +242,11 @@ export class PrinterRig {
     }
     const { flags, pile } = this;
     const reach = new Box3(new Vector3(-215, 0, -236), new Vector3(215, flags.lidOpen ? 735 : 415, 240));
-    if (flags.tray2Out) reach.max.z = 455;
+    if (this.guest) reach.max.set(370, reach.max.y, 525); // its sign too
+    if (flags.tray2Out) reach.max.z = Math.max(reach.max.z, 455);
     if (flags.doorOpen) reach.max.z = Math.max(reach.max.z, 420);
     if (flags.doorTray1) reach.max.z = 540;
-    if (pile[0].visible) reach.max.z = Math.max(reach.max.z, 440);
+    if (pile[0].visible) reach.max.z = Math.max(reach.max.z, 525);
     const corners = [reach.min, reach.max].flatMap(({ x }) => [reach.min, reach.max].flatMap(({ y }) => (
       [reach.min, reach.max].map(({ z }) => world([x, y, z])))));
     // The printer turns, the eye stays in front of where it stood.
@@ -254,8 +269,8 @@ export class PrinterRig {
   shapeOf(aimed: Spot | 'pile'): Object3D[] {
     if (aimed === 'pile') return this.pile.filter(({ visible }) => visible);
     const joint = aimed.on && !['feeder', 'paper2'].includes(aimed.name) ? this.joints.get(aimed.on) : undefined;
-    // Two spots share the front door until it stands open.
-    if (joint && (aimed.on !== 'front' || this.flags.doorOpen || this.flags.doorTray1)) return [joint.node];
+    // Of what is shut only the front shows, and the front door has two spots.
+    if (joint && (!aimed.shows || joint.goal)) return [joint.node];
     return this.spots.filter(({ spot }) => spot === aimed).map(({ frame }) => frame);
   }
 

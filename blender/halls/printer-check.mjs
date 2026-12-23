@@ -133,7 +133,8 @@ if (process.env.ONLY !== 'guest') {
   await use('lid-down', [180, 380, 90], null, 'panel_scanner_lid');
   await use('panel', [-145, 372, 140]);
   await use('panel-home', [-144.7, 354.7, 166.5], 'key {"key":"home"');
-  await press(await at([-120, 368, 146]));
+  // The status line at the foot of the real screen: a touch there opens nothing.
+  await press(await at([-112, 360, 158]));
   await wait(2500);
   await shoot('panel-touched');
   await page.keyboard.press('Escape');
@@ -196,7 +197,7 @@ check('it asked nothing of the real bin', !calls.slice(asked).some((call) => cal
 await page.keyboard.press('Escape');
 await wait(1000);
 await shoot('guest-pile');
-await press(await at([325, 82, 495]));
+await press(await at([235, 60, 505]));
 await wait(2500);
 check('sent away by its sign', await page.evaluate(() => window.__museumHall.printers.beside) === null);
 await shoot('guest-gone');

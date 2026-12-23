@@ -200,7 +200,7 @@ export class ExactModels {
       // Until the light has been caught a neighbour's will do, rather than none.
       material.envMap = light ?? this.all.find((other) => other.light)?.light ?? null;
       // The picture of the hall was drawn with its exposure in it.
-      material.envMapIntensity = 1;
+      material.envMapIntensity = (material.userData as { sheen?: number }).sheen ?? 1;
       for (const map of [material.map, material.normalMap, material.roughnessMap]) if (map) map.anisotropy = 8;
       material.needsUpdate = true;
     });
