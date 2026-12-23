@@ -12,7 +12,7 @@ import art
 import ports
 
 SWATCH = {"dark": "#17181b", "void": "#050506", "black": "#1d1e21", "gold": "#b9a265", "white": "#d8d6cc", "red": "#a82430",
-          "rubber": "#26262a", "brass": "#c2a24e", "board": "#2f6b45", "lampoff": "#4b4a3e", "darkscrew": "#43454b", "rcacream": "#e4dcc2", "fanframe": "#b89d78", "blade": "#38231f", "groove": "#8f8c7d", "bpanel": "#2c3349"}  # fmt: skip
+          "rubber": "#26262a", "brass": "#c2a24e", "board": "#2f6b45", "lampoff": "#4b4a3e", "darkscrew": "#43454b", "rcacream": "#e4dcc2", "fanframe": "#b89d78", "blade": "#38231f", "groove": "#8f8c7d", "cord": "#c9c3b1", "cable": "#c6c2b0", "hood": "#b9b5a4", "mcord": "#b7b4a2", "seam": "#6a6557", "wellk": "#2a2926", "keyled": "#39452f", "bpanel": "#2c3349"}  # fmt: skip
 CORNERS = ((136, 62), (1316, 118), (1306, 1400), (130, 1356))  # badge, clockwise from the top left
 B_OUT = [(225, 306), (230, 299), (380, 303), (480, 308), (560, 316), (625, 332), (680, 362), (718, 402), (738, 450), (743, 495), (736, 545), (712, 590),
          (675, 620), (620, 643), (680, 670), (730, 706), (760, 750), (773, 810), (768, 870), (745, 925), (700, 965), (640, 990), (580, 1002), (520, 1005),
@@ -357,6 +357,23 @@ def stamped():
     return out.resize((44 * 16, 6 * 16), art.Image.LANCZOS)
 
 
+def vga_face(w, h):
+    """Blue socket of the display card, as in VP."""
+    p = [((i - 2) * 2.29 + s, z, 0.55) for s, z in ((0.57, 1.98), (-0.57, 0), (0.57, -1.98)) for i in range(5)]
+    return ports.face_art(w, h, p, bg=(40, 62, 160))
+
+
+def print_rows(rows, face="Helvetica", ink=(62, 60, 56)):
+    """Small print of the keyboard and the mouse, one word above the other."""
+    f = art.font(face, 60)
+    w = max(f.getlength(s) for s in rows)
+    im = art.Image.new("RGBA", (round(w) + 12, 58 * len(rows) + 16), (*ink, 0))
+    d = art.ImageDraw.Draw(im)
+    for i, s in enumerate(rows):
+        d.text((im.width / 2, 48 + 58 * i), s, font=f, fill=(*ink, 255), anchor="ms")
+    return im
+
+
 def artwork(a):
     out = {}
     at, dt = art.Atlas(2048, 2048, bg=(30, 31, 34, 255), pad=6), art.Atlas(2048, 1024, pad=6)
@@ -373,6 +390,7 @@ def artwork(a):
     put("minidin", small_din([(-2.3, 1.3), (2.3, 1.3), (-2.3, -0.7), (2.3, -0.7)], [(0, -2.5, 2.4, 1.3), (0, 3.2, 1.9, 0.9)]))
     put("mouse", small_din([(-1.9, 1.6), (1.9, 1.6), (-2.4, -0.2), (2.4, -0.2), (-1.1, -2.2), (1.1, -2.2)], [(0, 1.3, 1.3, 2.0)]))
     put("scsi", scsi())
+    put("vga", vga_face(17.3, 8.7))
     v = art.Image.new("RGB", (15 * 20, 8 * 20), (172, 32, 44))  # selector: red, "230" reading upwards
     art.ImageDraw.Draw(v).rectangle((70, 0, 112, 160), fill=(120, 20, 30))
     t = art.Image.new("RGB", (150, 90), (172, 32, 44))
@@ -394,7 +412,16 @@ def artwork(a):
         put("cd_" + s, cd_sign(s), dt)
     put("taiwan", stamped(), dt)
     put("cross", cross(), dt)
+    for s, rows in (("l_num", ("Num", "Lock")), ("l_caps", ("Caps", "Lock")), ("l_scroll", ("Scroll", "Lock"))):
+        put(s, print_rows(rows), dt)
+    put("microsoft", print_rows(("Microsoft",), "Helvetica Neue:bold:italic"), dt)
     dt.im.save(f"{a}/be_decals.png")
+
+    import keyboard as kb
+
+    from machines import bebox_desk
+
+    out["keys"] = kb.legends(bebox_desk.keys(), f"{a}/be_keys.png", (58, 57, 54), "Helvetica", bebox_desk.TOP, 9.0, (2048, 1536))
     zinc().save(f"{a}/be_zinc.png")
     leds().save(f"{a}/be_leds.png")
     return out

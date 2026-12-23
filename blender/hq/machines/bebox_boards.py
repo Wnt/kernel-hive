@@ -203,6 +203,20 @@ def memory(m, arts, i):
     return k.make("bits_ram", m["inside"])
 
 
+def video_card(m, arts):
+    """PCI display card, parts downwards. The print side is seen in VP; the parts side is in no photo (ESTIMATE)."""
+    w, h = lay.CARD
+    a = lay.YA - 444.4 + 1.8  # rear edge, just inside the bracket
+    k = Kit(arts, (lay.BX - 5.0, lay.YA - a, lay.ZH + lay.PCI[1][1] + 0.8), ((0, -1, 0), (-1, 0, 0), (0, 0, -1)))
+    slab(k, [(0, 12), (42.5, 12), (42.5, 0), (125.5, 0), (125.5, 12), (w, 12), (w, h), (0, h)], "video", (0, 0, w, h))
+    for x, y, bx, by, top in lay.CARD_FLAT:
+        k.flat(x, y, bx, by, top, 3.0, "xy" if bx > 20 else "y")
+    for x, y in lay.CARD_CANS:
+        k.at(x, y).can(5, 6)
+    k.at(6.4, lay.BX - 5.0 - 50.7).box(12, 31, 12.4, "blue", floor=True)  # body of the display socket
+    return k.make("bits_video", m["inside"])
+
+
 def battery(m, arts):
     """Lithium cell; its black holder and clip come with it."""
     k = Kit(arts, *BOARD)

@@ -7,4 +7,5 @@ Chosen over the Compaq 151FS because its name is printed in grey on the case col
 | Item | Modelled | Source | Status |
 |---|---|---|---|
 | Whole display | 368 x 373 x 384.5 mm | `gateway.sources.md` | as there: outer size MEASURED on the Sony twin, rear of the foot ESTIMATE |
-| Captive video cable, mains cord | left out; the cable's short boot remains | - | - |
+| Captive video cable | with the bebox model, `bebox_desk.py`; only its short boot is here | - | - |
+| Mains cord | left out | - | - |

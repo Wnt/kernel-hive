@@ -13,6 +13,7 @@ D = front.D
 YR = D - 16.6  # the recessed plate
 YL, YM = YR + 3.0, YR + 6.0  # the two steps of the plastic port bezel
 STRIP, NARROW, BOX, SHELF, SLOT0, SLOTS = 38.0, 19.3, 117.4, 192.2, 180.6, 8
+VGA_U, VGA_SLOT = 48.8, 1  # the display card's socket: second slot from above, as in VP
 IN = 7.6  # the recessed field was measured on its own; its zero lies this far in from the edge
 
 
@@ -129,10 +130,17 @@ def panel(m, arts):
 
 
 def slots(m, arts):
-    """Blank slot covers: flat steel with a raised rib that stops short of both ends."""
+    """Blank slot covers: flat steel with a raised rib that stops short of both ends. The bracket of the display card is plain."""
     out = []
     for i in range(SLOTS):
         z = SLOT0 - 6.3 - 20.32 * i
+        if i == VGA_SLOT:
+            card = [slab("bracket", 20.6, 117.2, z - 9.2, z + 9.2, YR - 2.0, YR - 0.9, m["bracket"], 0)]
+            card += ports.dsub(m, arts, 15, U(VGA_U), z, YR - 0.9, "vga", size=(16.3, 7.8, 24.99))
+            for o in card:
+                o.name = "card_" + o.name
+            out += card
+            continue
         out.append(slab("blank", 20.6, 117.2, z - 9.2, z + 9.2, YR - 2.0, YR - 0.9, m["bracket"], 0))
         p = [(rect(27.2 + d, 107.6 - d, z - 5.2 + d, z + 5.2 - d, 2.0 - d * 0.6, 4), y) for d, y in ((0, YR - 1.0), (0.15, YR + 1.0), (0.5, YR + 1.8), (1.2, YR + 2.2))]
         out.append(geo.loft("blankrib", [geo.xz(q, y) for q, y in p], m["bracket"], False, True))
