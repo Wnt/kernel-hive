@@ -97,7 +97,7 @@ self-verifying, CRLF-preserving) is the whole in-guest prep:
 | Guest IP | **DHCP** — `retronet-dhcp` reserves `RN_WIN311_MAC → 10.99.0.27/24`, DNS `10.99.0.2`, **NO router option**. Proven in-guest: `ipconfig /all` shows the MAC, the lease, DNS `10.99.0.2` and an **empty Default Gateway** |
 | Stack | MS TCP/IP-32 (wolverine) over RTL8029 NDIS3 (`PCIND$`), DHCP client `vdhcp.386` — all pre-existing |
 | Browser | **Netscape Navigator 4.08 (16-bit)**, `C:\Netscape\Comm\Program\netscape.exe`, home `http://www.mrshowbiz.com/`, **no proxy** — the wildcard DNS + `:80` origin serve the corpus by `Host` |
-| Pointer / exec | warpd agent (`AGENT.EXE`) on the **COM1 unix-socket serial chardev** — *not* on the netdev, so the swap cost the pointer nothing. Verified live after restore (warpd `M` verbs move the cursor). There is no exec channel |
+| Pointer / exec | warpd agent (`KHPTR.EXE`) on the **COM1 unix-socket serial chardev** — *not* on the netdev, so the swap cost the pointer nothing. Verified live after restore (warpd `M` verbs move the cursor). There is no exec channel |
 | Launcher | `streamhost/stations/win311/qemu-streamhost.sh` (TCG, `-cpu pentium`, `pc-i440fx-11.0`, patched SeaBIOS, `-vga std`, sb16, two golden qcow2s) |
 
 ## The golden — cold re-bake, and how the SeaBIOS fix was kept
@@ -189,13 +189,18 @@ this document was sufficient as-built and **nothing about it changed**.
 
 ## Gotchas specific to win311
 
-- **NCSA Mosaic cannot use the seamless web** — it predates the `Host:` header
-  (same class of fault as os2warp's WebExplorer). It is left as period
-  furniture; its home page is un-archived NCSA. A proxy-form fix would need
-  Mosaic's proxy INI keys — deliberately not done, Netscape is the exhibit.
-- **IE5's own start page was not touched** (it keeps its registry-style config);
-  IE3's `IEXPLORE.INI` points at the corpus. Any URL a visitor types still
-  resolves — un-archived hosts get the period miss page.
+- **NCSA Mosaic goes through the proxy door.** It predates the `Host:` header
+  (same class of fault as os2warp's WebExplorer), so the seamless web answers it
+  with an error. `C:\WINDOWS\MOSAIC.INI` carries `http_proxy=http://10.99.0.2:3128/`
+  and `Home Page=http://www.xerox.com/`; `www.mrshowbiz.com` loads too, but its
+  1998 tables fall apart in Mosaic 2.1.
+- **IE5's home page is `http://www.mrshowbiz.com/`**, set in its Internet Options
+  dialog (it lives in the registry, not in an INI file). The donor's
+  `www.google.com/ncr` ended every start in *IEXPLORE caused a General Protection
+  Fault in module USER.EXE*.
+- **The pointer agent is `C:\KHPTR.EXE`, never `AGENT.EXE`.** Windows 3.x starts
+  no second program with the module name of a running one, so under the old name
+  the Agent newsreader in the Internet group did nothing at all.
 - **The `qmp-type.py` text path eats bare backslashes** (`unicode_escape`);
   type guest paths as `C:\\\\dir\\\\file` when driving installs.
 - The savevm scene note in `station.env.fixture` used to describe a maximized
@@ -207,7 +212,7 @@ this document was sufficient as-built and **nothing about it changed**.
   Alt+F4 (QMP `sendkey`) closes Netscape, then IE3 (the one is stacked behind
   the other), back to a clean Program Manager with every group cascaded open
   and no application window on top, then recapture. Not a guest autostart bug
-  — `WINDOWS/WIN.INI [windows]` `load=`/`run=` only names `AGENT.EXE` (the
+  — `WINDOWS/WIN.INI [windows]` `load=`/`run=` only names `KHPTR.EXE` (the
   warpd pointer agent) and `runonc16.exe` (stock RunOnce), no browser — so nothing
   reintroduces the open window on its own; a future recapture just needs the
   same close-both-windows step first if a browser was opened to verify or

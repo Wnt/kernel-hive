@@ -277,7 +277,7 @@ BounceOnModeset=1
 **Device set** now: `-accel tcg -m 64 -smp 1 -machine pc-i440fx-11.0 -cpu pentium
 … -vga std …` (the ONLY launcher change is `-vga cirrus` → `-vga std`; SB16, ne2k,
 COM1 serial for the warpd agent, and the two IDE checkpoint disks are unchanged). The
-COM1 `AGENT.EXE` warpd pointer agent is device-set-safe and auto-starts; it reads
+COM1 `KHPTR.EXE` warpd pointer agent is device-set-safe and auto-starts; it reads
 `GetSystemMetrics` so it lands 1:1 at 1024×768 with no code change.
 
 **Acceptance (all framebuffer-verified on a `/data/vms/sandbox/win311-vbesvga-*`
