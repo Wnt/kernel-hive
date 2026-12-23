@@ -8,6 +8,7 @@ See docs/lab/HQ-MODELS.md, "Machines that open".
 """
 
 import json
+import math
 import os
 from dataclasses import dataclass, field
 
@@ -28,6 +29,23 @@ def move(step, by, span=(0, 1)):
 def hinge(step, at, axis, deg, span=(0, 1)):
     """Turn about the line through `at` along `axis`, right-hand rule."""
     return {"step": step, "span": list(span), "at": _up(at), "axis": _up(axis), "deg": deg}
+
+
+def turn(step, at, *hinges, span=(0, 1)):
+    """One turn about the point `at` that ends where these (axis, degrees) turns, done one after another, would end.
+
+    Two `hinge`s of one part about the same point but different axes do not do that: each adds its own shift, so the part
+    ends up beside its place."""
+    w, v = 1.0, (0.0, 0.0, 0.0)
+    for axis, deg in hinges:
+        n, h = math.hypot(*axis), math.radians(deg) / 2
+        c, s = math.cos(h), [q / n * math.sin(h) for q in axis]
+        cross = (s[1] * v[2] - s[2] * v[1], s[2] * v[0] - s[0] * v[2], s[0] * v[1] - s[1] * v[0])
+        w, v = c * w - sum(p * q for p, q in zip(s, v)), tuple(c * v[k] + w * s[k] + cross[k] for k in range(3))
+    size = math.hypot(*v)
+    if size < 1e-9:
+        return hinge(step, at, (0, 0, 1), 0, span)
+    return hinge(step, at, tuple(q / size for q in v), math.degrees(2 * math.atan2(size, w)), span)
 
 
 def _up(p):
@@ -117,7 +135,10 @@ def build(kit, a, path, quick=False):
         o = obs[p.id]
         o.hide_render = False
         o.parent = obs[p.parent] if p.parent else root
-        o["hq"] = json.dumps({"name": p.name, "note": p.note, "motions": p.motions, **({"rests": list(p.rests)} if p.rests else {})}, ensure_ascii=False)
+        o["hq"] = json.dumps(
+            {"name": p.name, "note": p.note, "motions": p.motions, **({"rests": list(p.rests)} if p.rests else {})},
+            ensure_ascii=False,
+        )
     count = {k: pl.tris(o) for k, o in obs.items()}
     draws = sum(len({f.material_index for f in o.data.polygons}) for o in obs.values())
     print("[hq] open tris", json.dumps(count), sum(count.values()), "draws", draws, flush=True)
