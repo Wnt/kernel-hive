@@ -40,6 +40,11 @@
 .museum-eras button[aria-pressed='true'] { background: var(--era); color: #fff; font-weight: 700; }
 .museum .museum-eras button:focus-visible { outline-offset: -4px; }
 
+.museum-aimed {
+  position: absolute; z-index: 4; left: 50%; top: calc(50% + 34px); transform: translateX(-50%); width: max-content;
+  max-width: calc(100% - 24px); padding: 8px 12px; border-radius: 6px; background: #c8201a; color: #fff;
+  font: 700 17px/1.2 var(--font-ui); pointer-events: none;
+}
 /* With the mouse captured there is nothing to click: only the picture and the keys. */
 .museum.is-held .museum-bar { visibility: hidden; }
 
@@ -49,7 +54,7 @@
   pointer-events: none; transition: transform 0.12s;
 }
 .museum-cross.is-on { transform: scale(1.7); background: #c8201a; box-shadow: 0 0 0 1.2px #fff; }
-.museum:is(.is-apart, .is-seated) :is(.museum-bar, .museum-plan, .museum-cross, .museum-stick) { display: none; }
+.museum:is(.is-apart, .is-seated) :is(.museum-bar, .museum-plan, .museum-cross, .museum-aimed, .museum-stick) { display: none; }
 .museum.is-seated canvas { cursor: zoom-out; }
 .museum.is-seated canvas[data-over='screen'] { cursor: crosshair; }
 .museum-pill {

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { publicAssetUrl } from '../data/publicAssetUrl';
 import type { EnrichedVM } from '../types';
-import type { Stop, Tour } from './hall/tour';
+import { inOrder, type Stop, type Tour } from './hall/tour';
 
 const touch = window.matchMedia('(pointer: coarse)').matches;
 interface Row { key: string; vm: EnrichedVM; year: number | string; stop: Stop | null }
@@ -24,10 +24,12 @@ export default function Finder({ tour, lineup, part, here, onRoom, onGo, onElsew
   const [words, setWords] = useState('');
   const { inRooms, placeless } = useMemo(() => {
     const row = (vm: EnrichedVM, stop: Stop | null): Row => ({ key: stop?.key ?? vm.id, vm, stop, year: vm.era_year ?? vm.year });
-    const rows = tour.stops.flatMap((stop) => {
-      const vm = lineup.find(({ id }) => id === stop.station);
-      return vm ? [row(vm, stop)] : [];
-    }).sort((a, b) => Number(a.year) - Number(b.year) || a.vm.displayName.localeCompare(b.vm.displayName));
+    const known = new Map(lineup.map((vm) => [vm.id, vm]));
+    const yearOf = (id: string) => known.get(id)?.era_year ?? known.get(id)?.year;
+    const rows = tour.parts.flatMap((room, i) => inOrder(room, yearOf).flatMap((id) => {
+      const stop = tour.stops.find((one) => one.part === i && one.station === id);
+      return stop ? [row(known.get(id)!, stop)] : [];
+    }));
     const placed = new Set(rows.map(({ vm }) => vm.id));
     return { inRooms: rows, placeless: lineup.filter(({ id }) => !placed.has(id)).map((vm) => row(vm, null)) };
   }, [lineup, tour]);

@@ -11,7 +11,7 @@ const PLAN_MS = 10_000;
 
 /** What little lies over the picture while one walks: two signs, the middle of
  *  the picture to aim with, and the floor plan for as long as one is moving. */
-export default function VisitPanel({ tour, part, walking, held, aimed, words, where, onFind, onGo }: {
+export default function VisitPanel({ tour, part, walking, held, aimed, button, words, where, onFind, onGo }: {
   tour: Tour;
   part: number;
   walking: boolean;
@@ -19,6 +19,8 @@ export default function VisitPanel({ tour, part, walking, held, aimed, words, wh
   held: boolean;
   /** There is something to open in the middle of the picture. */
   aimed: boolean;
+  /** What the button there says, which is too small on its card to read from afar. */
+  button: string | null;
   /** What that is, for those who hear the page. */
   words: string;
   where: () => Visitor | null;
@@ -40,7 +42,9 @@ export default function VisitPanel({ tour, part, walking, held, aimed, words, wh
         </button>
       </nav>
       {plan && <FloorPlan tour={tour} part={part} where={where} onGo={onGo} />}
-      {(touch || held) && <span className={`museum-cross${aimed ? ' is-on' : ''}`} aria-hidden="true" />}
+      {(touch || held) && (button
+        ? <span className="museum-aimed" aria-hidden="true">{button}</span>
+        : <span className={`museum-cross${aimed ? ' is-on' : ''}`} aria-hidden="true" />)}
       <p className="museum-heard" role="status">{words}</p>
     </>
   );
