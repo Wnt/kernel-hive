@@ -167,6 +167,18 @@ Four board photos and one of the open machine took three rounds this way.
 
 `b160l` predates this: its cover is joined into `system`, and the body is solid.
 
+## Keys that go down
+
+A closed model can have its keys as nodes of their own in `near.glb`: `kit["controls"]`, see `loosen` in `blender/hq/panels.py`; the first is
+`nokia9300`. They are cut loose after the shade is baked, so the model looks the same with and without them.
+
+- A key is `key_<id>`, with the id of the station's drawing in `spa/src/ui/device/` and `_` for `.`: `key_a`, `key_k1`, `key_shift_l`, `key_cba1`.
+  Keys that the drawing does not have take another prefix: `cover_5`, `cover_send`.
+- They hang under empty nodes: `keys` (what one sees when sitting down), `command_keys`, `cover_keys`.
+- The node's extra `hq` is JSON: `press` `[x, y, z]`, millimetres to add to the node's `position` when the key is down, and for a joystick
+  `tilt`, `{up, down, left, right: [x, y, z, degrees]}`, axis and angle to turn the node by. Its origin is the pivot.
+- One material and so one draw a key: the dark sides are a patch in the same picture as the legends.
+
 ## Close-up checklist: ports, plugs, vents, logos
 
 Jonni's review found these too coarse on the first machines. Model them for each machine from

@@ -139,6 +139,29 @@ def key(name, pts, z0, z1, mat, edge=0.3, dark=None):
     return ob
 
 
+def control(name, *obs):
+    """What moves when one presses it: a node of its own in near.glb (see `controls` in nokia9300.py)."""
+    for ob in obs:
+        ob["control"] = name
+    return list(obs)
+
+
+def one_draw(ob, arts):
+    """The dark sides of a key take a black patch of the skin, so that the whole key has one material."""
+    dark = {i for i, x in enumerate(ob.data.materials) if x.name == "void"}
+    if dark:
+        u0, v0, u1, v1 = arts["night"]
+        uv = ob.data.uv_layers["art"].data
+        for f in ob.data.polygons:
+            if f.material_index in dark:
+                f.material_index = 0
+                for li in f.loop_indices:
+                    uv[li].uv = ((u0 + u1) / 2, (v0 + v1) / 2)
+        for i in sorted(dark, reverse=True):
+            ob.data.materials.pop(index=i)
+    return ob
+
+
 def turned(name, prof, y, z, mat, n=28, grow=0.0, ends=0.0):
     """Turned part along x through (y, z): prof is (x, radius)."""
     pr = [(x, r + grow) for x, r in prof]
@@ -234,15 +257,15 @@ def lid(m, arts, case):
                 if v.co.z > z:
                     v.co.z -= 0.24 * max(0.0, abs(v.co.y - mid) - lay.CREASE)
             geo.shade(cap, math.radians(9))
-        out.append(skin(cap, arts, "front"))
+        out += control("cover_" + lay.COVER_ID.get(name, name), one_draw(skin(cap, arts, "front"), arts))
     for q in (354.5 - 24.6, 354.5 + 24.6):  # ridges on the 5
         x, y = lay.outer(q, 587)
-        out.append(skin(geo.box("ridge", (5.6, 0.36, 0.24), (x, y, z + 0.38), m["skin"], 0.11, 2), arts))
+        out += control("cover_5", skin(geo.box("ridge", (5.6, 0.36, 0.24), (x, y, z + 0.38), m["skin"], 0.11, 2), arts))
     out += navigation(m, arts)
-    out.append(disc("power", [(2.35, z - 0.95), (2.35, z + 0.05), (2.2, z + 0.2), (1.95, z + 0.24), (1.8, z + 0.1)], px, py, m["chrome"], 32, False))
-    out.append(mark(m, arts, "power", 3.5, (px, py, z + 0.13), (0, -1, 0), (1, 0, 0)))
+    out += control("cover_power", disc("power", [(2.35, z - 0.95), (2.35, z + 0.05), (2.2, z + 0.2), (1.95, z + 0.24), (1.8, z + 0.1)], px, py, m["chrome"], 32, False))
+    out += control("cover_power", mark(m, arts, "power", 3.5, (px, py, z + 0.13), (0, -1, 0), (1, 0, 0)))
     (cx, cy), side = lay.LCD
-    out.append(cuts(mark(m, arts, "idle", side - 0.4, (cx, cy, z + 0.02), (0, -1, 0), (1, 0, 0), "lcd"), GRID_X, GRID_Y))
+    out += control("screen_outer", cuts(mark(m, arts, "idle", side - 0.4, (cx, cy, z + 0.02), (0, -1, 0), (1, 0, 0), "lcd"), GRID_X, GRID_Y))
     for ob in out:
         dome(ob)
 
@@ -255,7 +278,7 @@ def lid(m, arts, case):
     geo.cut(frame, [geo.box("c", (hw, hh, 1.6), (gx, gy, s - 1), None, 0)], m["black"])
     for i in range(4):
         geo.cut(frame, [plate("c", lay.inset(lay.command_key(i), -0.22), s - 1, s + 0.8, None)], m["void"])
-        out.append(skin(key("command", lay.command_key(i), s + 0.75, s - 0.16, m["skin"], 0.22, m["void"]), arts, up=-1))
+        out += control(f"key_cba{i + 1}", one_draw(skin(key("command", lay.command_key(i), s + 0.75, s - 0.16, m["skin"], 0.22, m["void"]), arts, up=-1), arts))
     carve(frame, m, ("right_out", "left_out"), True)
     # insert at the connector end, right under the seam of the cover, and the joints at the outer tips of the hinge
     ey0, ey1, ez = -36.5, -20.0, 15.45
@@ -331,12 +354,14 @@ def navigation(m, arts):
     out = [dish, disc("gap", [(7.72, z - 1.0), (6.9, z - 0.95)], nx, ny, m["void"], 40)]
     out.append(disc("navring", [(7.35, z - 1.2), (7.35, z + 0.35), (7.1, z + 0.6), (6.7, z + 0.68), (4.9, z + 0.55), (4.65, z + 0.42)], nx, ny, m["skin"], 48, False, False))
     skin(out[-1], arts)
+    ring_at = len(out) - 1
     out.append(disc("navgroove", [(4.65, z + 0.42), (3.6, z + 0.28), (3.35, z - 0.4)], nx, ny, m["satin"], 48, False, True))
-    out.append(disc("navball", [(3.2, z - 0.35), (3.2, z + 0.5), (3.02, z + 0.95), (2.55, z + 1.35), (1.8, z + 1.62), (0.9, z + 1.75), (0.25, z + 1.78)], nx, ny, m["chrome"], 32, False))
+    out += control("cover_nav_select", disc("navball", [(3.2, z - 0.35), (3.2, z + 0.5), (3.02, z + 0.95), (2.55, z + 1.35), (1.8, z + 1.62), (0.9, z + 1.75), (0.25, z + 1.78)], nx, ny, m["chrome"], 32, False))
     for i in range(4):
         a = i * math.pi / 2
         w = [(nx + r * math.cos(a + t), ny + r * math.sin(a + t)) for r, t in ((4.45, -0.17), (4.45, 0.0), (4.45, 0.17), (3.85, 0.12), (3.75, 0.0), (3.85, -0.12))]
         out.append(plate("tick", lay.ccw(w), z + 0.33, z + 0.42, m["void"]))
+    control("cover_nav", *(o for o in out[ring_at:] if "control" not in o))
     return out
 
 
@@ -532,8 +557,8 @@ def deck(m, arts, out):
     lug = [lay.bow(-65.96, y) for y in (-37.8, -34, -29, -24, -19, -14, -9.7)]
     out.append(skin(plate("lug", lay.ccw([*lug, (-63.9, -9.7), (-63.9, -37.8)]), PART - 0.3, PART - 0.012, m["skin"]), arts))
     for ent in lay.board():
-        out.append(skin(key("keytop", lay.board_key(ent), s - 1.3, s + 0.13, m["skin"], 0.22, m["void"]), arts, "deck"))
+        out += control(lay.key_id(ent[0]), one_draw(skin(key("keytop", lay.board_key(ent), s - 1.3, s + 0.13, m["skin"], 0.22, m["void"]), arts, "deck"), arts))
         if ent[0] in "FJ" and len(ent[0]) == 1:
-            out.append(skin(geo.box("ridge", (6.4, 0.26, 0.2), ((ent[1] + ent[2]) / 2, -ent[3] - 1.0, s + 0.02), m["skin"], 0.09, 1), arts))
+            out += control(lay.key_id(ent[0]), skin(geo.box("ridge", (6.4, 0.26, 0.2), ((ent[1] + ent[2]) / 2, -ent[3] - 1.0, s + 0.02), m["skin"], 0.09, 1), arts))
     prof = [(3.2, s - 1.45), (3.15, s - 0.7), (2.9, s - 0.2), (2.6, s - 0.06), (2.35, s - 0.18), (2.1, s - 0.06), (1.8, s - 0.18), (1.5, s - 0.06), (1.15, s - 0.2), (0.85, s - 0.1), (0.3, s - 0.06)]
-    out.append(disc("stick", prof, sx, sy, m["satin"], 36, False))
+    out += control("key_joy", disc("stick", prof, sx, sy, m["satin"], 36, False))

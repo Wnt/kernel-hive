@@ -1,5 +1,5 @@
 """Gateway 2000 Vivitron 1572 display (made by Sony) on its own, for the hall beside the bebox. The model is the display of the gateway
-set, imported, not copied. Its captive video cable is left out. Desk frame: origin at the middle of the foot, front -Y, millimetres.
+set, imported, not copied. Its captive video cable comes with the bebox (bebox_desk.py). Desk frame: origin at the middle of the foot, front -Y, millimetres.
 """
 
 import commodore as cbm
