@@ -7,8 +7,9 @@ from pathlib import Path
 import numpy as np
 from rooms import room_of, year_of
 
-# Machines to look at, with no station: id (of the exact model), name, year, and "open" for
-# one that is walked round and so stands on the open floor of its room.
+# Machines to look at, with no station: id (of the exact model), name, year, "open" for
+# one that is walked round and so stands on the open floor of its room, and "behind" for the
+# metres to keep free at the back of one whose rear opens.
 EXHIBITS = Path(__file__).with_name("exhibits.json")
 REGISTRY = Path(__file__).resolve().parents[2] / "scripts/stations-registry.py"
 
@@ -71,7 +72,7 @@ def solid_parts(folder):
 
     def parts(model):
         for name, box in model.get("groups_m", {}).items():
-            if name not in ("cables", "screen", "keys", "mouse") and box[1][1] > 0.1:
+            if name not in ("cables", "screen", "keys", "keyboard", "mouse") and box[1][1] > 0.06:
                 yield np.array(box)
 
     found = {}
@@ -86,8 +87,9 @@ def clear_card(low, high, parts):
     """How far to move a card, whose box is given, so that nothing of its machine
     hides it from somebody in front: forwards, and to the right if there is room."""
     eye, move, wide = 1.2, np.zeros(3), high[0] - low[0]
-    for (_, _, back), (right, _, front) in parts:
-        if any(z > low[2] and right > low[0] * (eye - z) / (eye - high[2]) for z in (back, front)):
+    for (_, _, back), (right, top, front) in parts:
+        hides = any(z > low[2] and right + 0.01 > low[0] * (eye - z) / (eye - low[2]) for z in (back, front))
+        if hides if top > 0.1 else right > low[0] and back < high[2] and front > low[2]:  # a low one only if it runs into the card
             move[2] = max(move[2], min(front + 0.01 + high[2] - low[2], 0.29) - high[2])
             move[0] = max(move[0], min(0.80, right + 0.03 + wide) - high[0])
     return move
@@ -123,6 +125,7 @@ class Helper:
         self.ends = ends or {}  # where the leads of the exact ones end on the table
         self.boxes, self.floor = boxes or {}, floor or {}
         self.open = {station for station, entry in show().items() if entry.get("open")}
+        self.behind = {station: entry["behind"] for station, entry in show().items() if "behind" in entry}
         self.cards = {}  # key -> where its card stands, if not beside it on the table
         index = json.loads((out / "exhibits-index.json").read_text())
         self.about, self.by_key = {}, {}

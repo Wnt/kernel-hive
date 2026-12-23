@@ -1,7 +1,7 @@
 // Taking a machine apart where it stands. Its closed model gives way to a kit of
 // parts, the eye leaves the visitor's head to circle the table, and everything
 // goes back the same way.
-import { Box3, MathUtils, PerspectiveCamera, Vector3, type Object3D, type Raycaster } from 'three';
+import { Box3, MathUtils, PerspectiveCamera, Ray, Vector3, type Object3D, type Raycaster } from 'three';
 import type { BareTable } from './bare';
 import type { ExactModels } from './exact';
 import type { Kit, KitPart } from './kit';
@@ -42,6 +42,8 @@ export class Bench {
   /** What the parts fill after each step, in the hall. */
   private boxes: Box3[] = [];
   private put: Object3D[] = [];
+  /** The machines on the floor that stay, and would be in the way of the eye. */
+  private tall: Box3[] = [];
   private part: KitPart | null = null;
   private center = new Vector3();
   private eye = new PerspectiveCamera();
@@ -54,7 +56,7 @@ export class Bench {
 
   constructor(
     private exact: ExactModels,
-    private bareTable: (place: Place, machine: HallMachine) => Promise<BareTable>,
+    private bareTable: (place: Place, machines: HallMachine[]) => Promise<BareTable>,
     /** How far one can go from a point in a direction before a wall, at most `far`. */
     private clear: (from: Vector3, way: Vector3, far: number) => number,
     private redraw: () => void,
@@ -70,31 +72,47 @@ export class Bench {
     this.asked += 1;
     const { asked } = this;
     const kit = await this.exact.fetchKit(machine, unit);
-    // Without its piece of light only the shade of the machine stays on the table.
-    const table = await this.bareTable(place, machine).catch(() => null);
     if (asked !== this.asked) {
       this.exact.dropKit(kit.scene);
-      table?.dispose();
       return false;
     }
     const { near } = this;
     this.empty();
     this.exact.standKit(machine, kit.scene);
-    Object.assign(this, { machine, kit, table, say, near, leaving: false, turn: { ...HOME } });
+    Object.assign(this, { machine, kit, say, near, leaving: false, turn: { ...HOME } });
     this.boxes = Array.from({ length: kit.steps.length + 1 }, (_, step) => {
       kit.set(step);
       return new Box3().setFromObject(kit.scene);
     });
     this.center.copy(this.boxes[0].getCenter(new Vector3()));
+    // A machine on the floor is as tall as its visitor: looked at from higher up, the lamps would be in the way.
+    if (machine.floor) this.turn.pitch = 0.2;
     // What the parts would run into makes room: neighbours and the card.
     const room = this.boxes.reduce((all, box) => all.union(box), new Box3()).expandByScalar(0.04);
-    this.put = place.machines.flatMap(({ holder, body, card, target }): Object3D[] => {
-      if (holder === machine.holder) return card ? [card.mesh] : [];
-      if (!holder.visible) return [];
-      const other = place.machines.find((one) => one.target === target)!;
-      return new Box3().setFromObject(body ?? this.exact.shape(other) ?? target).intersectsBox(room) ? [holder] : [];
-    });
+    const away = [machine];
+    this.put = machine.card ? [machine.card.mesh] : [];
+    this.tall = [];
+    for (const other of place.machines) {
+      if (other === machine || !other.holder.visible) continue;
+      const box = new Box3().setFromObject(other.body ?? this.exact.shape(other) ?? other.target);
+      if (box.intersectsBox(room)) {
+        away.push(other);
+        this.put.push(other.holder);
+      } else if (other.floor) {
+        box.max.y += 1; // nobody looks from on top of one either
+        this.tall.push(box);
+      }
+    }
     for (const thing of this.put) thing.visible = false;
+    this.wall.room = 0;
+    this.wall.way.set(0, 0, 0);
+    // Without their pieces of light only the shade of the machines stays there.
+    this.bareTable(place, away).then((table) => {
+      if (this.kit !== kit) { table.dispose(); return; }
+      this.table = table;
+      table.show(this.t > 0);
+      this.redraw();
+    }).catch((error: unknown) => console.warn('[museum]', error));
     this.show(0);
     this.to(open);
     return true;
@@ -215,7 +233,9 @@ export class Bench {
     if (wall.way.distanceTo(way) > 0.04 || wall.from.distanceTo(center) > 0.08) {
       wall.way.copy(way);
       wall.from.copy(center);
-      wall.room = Math.max(0.5, this.clear(center, way, FAR) - WALL_ROOM);
+      const ray = new Ray(center, way);
+      const near = this.tall.map((box) => ray.intersectBox(box, new Vector3())?.distanceTo(center) ?? FAR);
+      wall.room = Math.max(0.5, Math.min(this.clear(center, way, FAR), ...near) - WALL_ROOM);
     }
     return wall.room;
   }

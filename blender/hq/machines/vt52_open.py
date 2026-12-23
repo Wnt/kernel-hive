@@ -169,7 +169,7 @@ def open_kit(a, arts):
         P("connector_anode", "High voltage lead", new["anode"], [turned(6, (0, -30, 0), (0, 0.18))], "crt", note="Carries about 11,000 volts. The tube must be discharged before anyone touches it."),
         P("capacitors", "Smoothing capacitors", new["caps"], [], "housing", ao=(256, 256), note="They even out the supply voltages. In this model they stay in the housing."),
         P("keyboard", "Keyboard", [*closed["keyboard"], *new["keys"]],
-          [turned(7, (0, 0, 340), (0, 0.35)), turned(7, (-592, -20, 0), (0.3, 0.8)), roll(7, -17.7, 100, (0.35, 0.75)), op.hinge(7, (0, -240, 100), (1, 0, 0), TILT, (0.4, 0.8)), turned(7, (0, 0, -592.5), (0.75, 1))], "housing",
+          [turned(7, (0, -4, 0), (0, 0.04)), turned(7, (0, 0, 340), (0, 0.35)), turned(7, (-592, -16, 0), (0.3, 0.8)), roll(7, -17.7, 100, (0.35, 0.75)), op.hinge(7, (0, -240, 100), (1, 0, 0), TILT, (0.4, 0.8)), turned(7, (0, 0, -592.5), (0.75, 1))], "housing",
           ao=(1024, 512), note="81 keys on one circuit board, with the chips that find out which key is down."),
         P("crt", "Picture tube", [*new["crt"], *o["edge"]],
           [turned(8, (0, 5, 0), (0, 0.06)), turned(8, (0, 0, 400), (0.05, 0.4)), turned(8, (360, 30, 0), (0.35, 0.8)), roll(8, -85, 190, (0.4, 0.8)), turned(8, (0, 0, -469), (0.78, 1))], "housing", ao=(1024, 1024),

@@ -93,3 +93,6 @@ def build(a, arts):
         "ao_size": {"terminal": (2048, 2048), "keyboard": (2048, 1024), "cables": (512, 512)},
         "planar": {"keyboard": ("key",)},
     }  # fmt: skip
+
+
+from machines.la36_open import open_art, open_kit  # noqa: E402, F401
