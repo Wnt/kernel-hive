@@ -1,4 +1,5 @@
-"""Microsoft IntelliMouse Optical in black. Local frame: x 0 the middle, y -63 the front (cord end), y 63 the lit tail, z 0 the desk."""
+"""Microsoft IntelliMouse Optical in black. Local frame: x 0 the middle, y -63 the front (cord end), y 63 the lit tail, z 0 the desk.
+The caller turns the whole mouse half round, so that the cord points away from the visitor; CORD is the place after that turn."""
 
 import math
 
@@ -106,7 +107,7 @@ def mouse(m, arts):
     return out
 
 
-CORD = (0.0, -74.0, 6.8)
+CORD = (0.0, 74.0, 6.8)
 
 
 def far(k):
