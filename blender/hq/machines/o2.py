@@ -23,6 +23,9 @@ import ports
 import sgi_input
 
 from machines import o2_art, o2_case, o2_keys, o2_rear, paint, place
+from machines.o2_inside import open_art, open_kit
+
+__all__ = ["art", "build", "open_art", "open_kit"]
 
 AT = (190, 30, 0)  # the computer on the desk
 KEYS, MOUSE = ((-196, -262, 0), 0), ((92, -258, 0), -6)

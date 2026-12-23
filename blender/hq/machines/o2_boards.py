@@ -112,12 +112,14 @@ def metal_rear(k, m, out):
     sheet = geo.prism("rear", pts, "y", -4.4, -3.4, z)
     holes = [
         ((27, 108), (54, 75)),
-        ((7, 21), (12, 44)),
-        ((26, 54), (11, 45)),
-        ((60, 76), (11, 27)),
-        ((82, 106), (12, 26)),
-        ((112, 156), (11, 26)),
-        ((159, 219), (11, 26)),
+        ((17.2, 31), (14.5, 42.5)),
+        ((32, 61.6), (13, 27.5)),
+        ((32, 61.6), (33, 46)),
+        ((63.8, 78.6), (14, 28)),
+        ((80, 109.4), (13.5, 28)),
+        ((113.2, 152.2), (13.5, 26.5)),
+        ((156.4, 215), (13.5, 26.5)),
+        ((79, 146), (30, 43.5)),
     ]
     geo.cut(sheet, [geo.box("s", (b - a, 6, d - c), ((a + b) / 2, -4, c), None, 0) for (a, b), (c, d) in holes], z)
     out.append(sheet)
@@ -136,7 +138,7 @@ def metal_rear(k, m, out):
         k.box(0.6, 6, 5.2, "spring", lay.WIDE - 2.6, -4.2, 6 + i * 7.6, floor=True)
 
 
-LATCH = (80.0, -9.0)
+LATCH = (72.0, -9.0)
 
 
 def latch(m):
@@ -146,12 +148,14 @@ def latch(m):
     arc = [(x + r * math.cos(math.radians(a)), y + r * math.sin(math.radians(a))) for a in range(-104, 1, 8)]
     disc = geo.prism("lever", [(x - 14, y + 4), (x - 12, y - 14), *arc, (x + r, y + 4)], "z", 0.1, 1.3, m["bay"])
     arm = geo.box("lever", (r + 4, 2.4, 5), (x + r / 2 + 2, y + 5.2, 0.1), m["bay"], 0.4, 1)
-    tab = geo.box("lever", (9, 14, 9), (x + r + 8, y + 10.6, 0.1), m["bay"], 1.4, 2)
     rivet = geo.cylinder("rivet", 3.2, -0.4, 0.2, "z", m["alu"], LATCH, 16)
-    return [disc, arm, tab, rivet]
+    return [disc, arm, rivet]
 
 
 # --- main board ------------------------------------------------------------------
+
+
+RIM = {"grey": 4, "plum": 1, "gold": 9.9}  # how far the chip shows round its sink
 
 
 def outline():
@@ -175,23 +179,23 @@ def pin_sink(k, x, y, z, w, h, nx, ny, tall, col, foot=2.0, size=0.55):
 def rear_sockets(k):
     """Housings behind the sockets of the rear plate, and their feet on the board."""
     y = -4.4
-    k.box(14, 14, 31, "tin", 14, y - 7, Z)  # keyboard and mouse
-    k.box(32, 15, 34, "tin", 40, y - 7.5, Z)  # two serial ports, one above the other
+    k.box(13.4, 14, 33, "tin", 24.2, y - 7, Z)  # keyboard and mouse
+    k.box(28, 15, 37, "tin", 45.6, y - 7.5, Z)  # two serial ports, one above the other
     for s in (-1, 1):
-        k.box(5, 14, 25, "clamp", 40 + s * 14, y - 7.6, Z, taper=0.2)
-    k.box(16, 13.6, 14, "brass", 68, y - 6.8, Z)  # Ethernet
+        k.box(4, 14, 25, "clamp", 45.6 + s * 12.4, y - 7.6, Z, taper=0.2)
+    k.box(16, 13.6, 18.6, "brass", 71.1, y - 6.8, Z)  # Ethernet
     for i in range(8):
-        k.box(0.8, 5, 0.3, "gold", 68 + (i - 3.5) * 1.5, y - 9, Z + 14)
-    k.box(24, 8, 12, "header", 94, y - 4, Z)  # display
-    k.box(27, 10, 12, "header", 134, y - 5, Z)  # printer
-    k.box(48, 10, 12, "header", 189, y - 5, Z)  # SCSI
-    for x, n in ((94, 8), (134, 18), (189, 34)):
+        k.box(0.8, 5, 0.3, "gold", 71.1 + (i - 3.5) * 1.5, y - 9, Z + 18.6)
+    k.box(24, 8, 17, "header", 94.6, y - 4, Z)  # display
+    k.box(27, 10, 16, "header", 132.7, y - 5, Z)  # printer
+    k.box(48, 10, 16, "header", 185.7, y - 5, Z)  # SCSI
+    for x, n in ((94.6, 8), (132.7, 18), (185.7, 34)):
         w = {8: 1.9, 18: 1.35, 34: 1.27}[n]
         d = 8 if n == 8 else 10
         for i in range(n):
             u = x + (i - (n - 1) / 2) * w
             k.wire([(u, y - d, Z + 8), (u, y - d - 1.8, Z + 6.6), (u, y - d - 2.2, Z)], 0.28, "silver")
-    for x in (80, 108, 117, 151, 160, 218):
+    for x in (82, 107, 115, 150, 157.6, 214):
         k.box(6.6, 11, 8, "clamp", x, y - 5.5, Z, taper=0.4)
         k.at(x, y - 7, Z + 8)
         k.tube([(2, 0), (1.6, 0.9)], "silver", n=10)
@@ -257,26 +261,24 @@ def board(m, arts, sockets=()):
             k,
             *f.b.place(x, y),
             Z + 2.8,
-            w - 4 if tone == "grey" else w - 1,
-            h - 4 if tone == "grey" else h - 1,
+            w - RIM[tone],
+            h - RIM[tone],
             nx,
             ny,
             tall,
-            "finblack" if tone == "grey" else "plum",
+            "plum" if tone == "plum" else "finblack",
             1.6,
         )
-    x, y, w, h = lay.EDGE
-    x, y = f.b.place(x, y)
-    k.box(4.4, h, 7, "header", x - 2.6, y, Z)
-    for i in range(8):
-        k.box(3, 0.7, 0.6, "silver", x - 2.4, y + (i - 3.5) * 4, Z + 7)
-    k.box(w - 1.6, h, 0.6, "film", x + 1.4, y, Z)
+    for x, y, w, h in lay.CPU_SOCKETS:
+        x, y = f.b.place(x, y)
+        k.box(w - 4, h - 1.4, 3, "cream", x, y, Z)
+        k.box(w - 6, 1.2, 0.1, "tan", x, y, Z + 3)
+        for s in (-1, 1):
+            k.box(3.4, h, 5, "cream", x + s * (w / 2 - 1), y, Z)
     memory_sockets(k)
     rear_sockets(k)
     for q in lay.SCREWS:
         ib.screw(k, *f.b.place(*q), Z, 3.2)
-    x, y = f.b.place(*lay.on(100, 172))  # the processor board's connector
-    k.box(96, 9, 6.6, "header", x, y, Z)
     return [*out, f.make(m), u.make(m), *sockets]
 
 
@@ -320,6 +322,29 @@ def cpu(m, arts):
     return [*out, f.make(m)]
 
 
+def adapter(m, arts):
+    """Card for the 1600SW: it stands on the long cream socket and looks out through the option slot."""
+    f, u = ib.Face(arts, lay.ADAPTER, "adapter"), ib.Face(arts, lay.ADAPTER, "adapter_under", True)
+    k = f.k
+    (x, y, z), (w, _h) = lay.ADAPTER.at, lay.ADAPTER.size
+    f.parts(lay.ADAPTER_PARTS)
+    cx = x + w / 2 - 5
+    k.box(31, 9, 12, "header", cx, y - 5, z)
+    for i in range(18):
+        for j in range(2):
+            q = cx + (i - 8.5) * 1.3
+            k.wire(
+                [(q, y - 9.4, z + 9 - j * 3), (q, y - 11.4 - j, z + 7 - j * 3), (q, y - 12.4 - j * 1.4, z)],
+                0.24,
+                "silver",
+            )
+    for s in (-1, 1):
+        k.box(6, 10, 11, "clamp", cx + s * 19, y - 5.4, z, taper=0.3)
+    mx, my = lay.BOARD.place(*lay.MEZZ[:2])
+    k.box(41, 5.6, z - 1.6 - (Z + 13), "cream", mx, my, Z + 13)
+    return [f.plate(m, u), f.make(m), u.make(m)]
+
+
 def memory(m, arts, i):
     """Memory module i, counted from the processor's side; chips on both faces."""
     k = ib.loose(arts)
@@ -351,13 +376,13 @@ def card_tray(m, arts):
     def box(size, at, r=0.0):
         out.append(geo.box("sheet", size, at, s, r, 1))
 
-    x0, x1, y0, y1, top = 4.0, 129.0, -201.0, -9.0, 80.0
+    x0, x1, y0, y1, top = 4.0, 129.0, -195.6, -9.0, 80.0
     yc = (y0 + y1) / 2
     out.append(
         geo.prism("sheet", [(x0, y0), (x1 + 2, y0), (x1 + 2, y1 - 6), (x1 - 3, y1), (x0, y1)], "z", FLOOR, FLOOR + 1, s)
     )
     box((1, y1 - y0, 4), (x1 + 1.6, yc - 3, FLOOR - 4))
-    box((1, y1 - y0, top - 21), (x0, yc, 21))  # wall behind the riser
+    box((1, y1 - y0, top - 26), (x0, yc, 26))  # wall behind the riser
     box((9, y1 - y0, 1), (x0 + 4, yc, top - 1))
     wall = geo.prism(
         "sheet", [(x0, 40), (x1 - 6, 40), (x1 + 2, 44), (x1 + 2, top + 1), (x0, top + 1)], "y", y0 - 1, y0, s
@@ -386,22 +411,22 @@ def card_tray(m, arts):
         )
     )
     # riser: stands in the long socket of the main board and passes through the floor
-    x, (ry, ln) = 9.6, (-121.0, 152.0)
+    x, (ry, ln) = 9.6, (-114.5, 140.0)
     k.box(1.6, ln, 60, "pcb", x, ry, 14, floor=True)
     picture(k, "riser", (x + 0.8, ry - ln / 2, 34), (0, ln, 0), (0, 0, 40), 0.03)
     picture(k, "riser", (x - 0.8, ry + ln / 2, 34), (0, -ln, 0), (0, 0, 40), 0.03)
     zc, a = 60.0, x + 0.8
     for s_ in (-1, 1):
-        k.box(12, 142, 3.6, "cream", a + 6, ry, zc + s_ * 3 - 1.8, floor=True)
+        k.box(12, 129, 3.6, "cream", a + 6, ry, zc + s_ * 3 - 1.8, floor=True)
         for i in range(56):
-            k.box(0.06, 0.9, 1.5, "tan", a + 12, ry + (i - 27.5) * 2.5, zc + s_ * 3 - 0.75)
-    k.box(7, 142, 2.6, "contact", a + 3.5, ry, zc - 1.3)
-    for d in (-70, 0, 18, 70):
+            k.box(0.06, 0.9, 1.5, "tan", a + 12, ry + (i - 27.5) * 2.28, zc + s_ * 3 - 0.75)
+    k.box(7, 129, 2.6, "contact", a + 3.5, ry, zc - 1.3)
+    for d in (-63.6, -18.4, -1.6, 63.6):
         k.box(12, 1.8, 2.6, "cream", a + 6, ry + d, zc - 1.3)
     picture(k, "riser_label", (a + 2.4, ry + 10, zc + 4.8), (0, -76, 0), (7, 0, 0), 0.05)
-    picture(k, "riser_code", (a + 2, ry + 64, zc + 4.8), (0, -36, 0), (8, 0, 0), 0.05)
+    picture(k, "riser_code", (a + 2, ry + 58, zc + 4.8), (0, -36, 0), (8, 0, 0), 0.05)
     picture(k, "tray_words", (44, y0, 70), (-30, 0, 0), (0, 0, 3.2), 0.05)
-    for px, py in ((x0 + 0.6, ry + 72), (x0 + 0.6, ry - 72)):
+    for px, py in ((x0 + 0.6, ry + 66), (x0 + 0.6, ry - 66)):
         k.at(px, py, 62, ry=90)
         k.tube([(3, 0), (3, 1.2), (1.8, 2)], "silver", n=12)
         k.at()
