@@ -31,6 +31,7 @@ set -euo pipefail
 
 FWD="RETRONET-FWD"
 IN="RETRONET-IN"
+ES40_SERIAL="21964,21965,21974,21975"
 BR="${2:-${RN_BRIDGE:-vmbr-rn}}"
 
 # ip6tables is best-effort: the CT is configured ip6=manual (link-local only,
@@ -79,6 +80,10 @@ fw_up() {
   iptables -A "$IN" -i "$BR" -d "$addr" -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
   iptables -A "$IN" -i "$BR" -j DROP
   if has6; then ip6tables -A "$IN" -i "$BR" -j DROP; fi
+
+  # es40 (tru64, w2kalpha) binds its two serial consoles to every address and
+  # has no option for it. Only labhost itself uses them, over loopback.
+  iptables -A "$IN" ! -i lo -p tcp -m multiport --dports "$ES40_SERIAL" -j DROP
 }
 
 fw_down() {
