@@ -289,7 +289,7 @@ def lower(m, arts, p, q):
             o, e = jack(m, arts, x, 9.3, y + 0.8)
             hs.append(o)
             extra += e
-        q.append(sheet("rjshell", rect(a, b, 3.8, 15.8, 0.3), hs, y + 0.8, y - 8.5, m["steel"]))
+        q.append(sheet("rjshell", rect(a, b, 3.8, 15.8, 0.3), hs, y + 0.8, y - 8.5, m["steel"], inner=m["dark"]))
         q += extra
     q.append(say(m, arts, "ilo", 2.5, 35.4, 17.5, y))
     q.append(say(m, arts, "net1r", 8.2, 37.1, 8.6, y))

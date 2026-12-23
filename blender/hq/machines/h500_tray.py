@@ -153,8 +153,8 @@ def bar(m, arts):
         (120, SHROUD + 3.4),
     ]
     geo.cut(b, [geo.prism("c", back, "y", ya - 2.5 + s, yb + 2.5 - s, w)])
-    # behind the slot lies the tray, which the way in through the bar ends below
-    dark = tint(flat("barslot", rect(yc - 6, 345, yc + 6, 431), "x", hi + s + 0.4, m["black"], LEFT), m, arts, "void")
+    # the slot's whole length has the tray's black behind it
+    dark = tint(flat("barslot", rect(yc - 6, 300, yc + 6, 431), "x", hi + s + 0.4, m["black"], LEFT), m, arts, "void")
     return [a, b, dark, picture(m, arts, "emboss", 78.6, 21.6, (lo - 0.06, yc, 192), (0, 0, 1), (0, 1, 0), "decal")]
 
 

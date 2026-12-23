@@ -52,9 +52,9 @@ def _area(p):
     return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(p, p[1:] + p[:1], strict=True)) / 2
 
 
-def sheet(name, outer, holes, a, b, mat, axis="y", rim=True, back=False, walls=True, short=0.0):
+def sheet(name, outer, holes, a, b, mat, axis="y", rim=True, back=False, walls=True, short=0.0, inner=None):
     """Plate across `axis`: its face at depth a, holes and rim running back to depth b. Hole walls no longer than
-    `short` are left out (the cut corners of small slots)."""
+    `short` are left out (the cut corners of small slots); `inner` is their material, when not the plate's."""
     put, s = PLACE[axis], 1 if a > b else -1
     normal = put(0, 0, s) - put(0, 0, 0)
     loops = [list(outer), *[list(h) for h in holes]]
@@ -87,7 +87,12 @@ def sheet(name, outer, holes, a, b, mat, axis="y", rim=True, back=False, walls=T
             f.normal_update()
             if f.normal.dot(out if k == 0 else -out) < 0:
                 f.normal_flip()
-    return new(name, bm, mat)
+            if k and inner:
+                f.material_index = 1
+    ob = new(name, bm, mat)
+    if inner:
+        ob.data.materials.append(inner)
+    return ob
 
 
 def rect(x0, x1, z0, z1, r=0.0, seg=1):

@@ -9,7 +9,7 @@ line leads out of the case is dropped. The opening version (--case) keeps everyt
 import math
 
 import geo
-from machines.h500_case import B, F, PY, SHROUD, TOP, VENT, W
+from machines.h500_case import B, F, PY, SHROUD, TOP, VENT, W, flat, rect, tint
 
 try:
     from mathutils import Vector
@@ -85,6 +85,13 @@ def _round(n=90):
 
 def _solid(ob, f):
     return ob.data.materials[f.material_index].blend_method != "BLEND"
+
+
+def backs(m, arts):
+    """A black sheet behind the tray's openings, where the door's inner face is left out: else one sees daylight through them.
+    Its front and top edges keep clear of the white sheets."""
+    sheets = rect(F + DEEP + 6, SHROUD + 3, B - 12, TOP - DEEP - 2), rect(B - 70, 34, B - 12, SHROUD + 3)
+    return [tint(flat("trayback", p, "x", 88, m["black"], (-1, 0, 0)), m, arts, "void") for p in sheets]
 
 
 def close(parts, at):

@@ -41,6 +41,7 @@ def build(a, arts):
     if not {"--case", "--open"} & set(sys.argv):
         left = set(closed.close([*unit, *glass, *right], AT))
         unit, glass, right = ([o for o in parts if o in left] for parts in (unit, glass, right))
+        unit += place(closed.backs(m, arts), AT)
 
     mon, screen = desk.monitor(m, arts)
     place([*mon, screen], MON)
