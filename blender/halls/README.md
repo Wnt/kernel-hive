@@ -109,11 +109,11 @@ Paper guides lie beside the machines that greet one with only a prompt, or with 
 unlike today's. The words are in `spa/public/manuals/<station>.json`: two to four pages of
 `p`, `steps`, `type` (what to type in), `keys` and `note` blocks, as in the files there.
 `hall/manualPage.ts` draws a page with letters as large as it has room for, and
-`hall/manuals.ts` lays the sheets on the desk and hands them to the visitor. Every line in a
-guide has been tried on the station; try it again when its golden changes.
+`hall/manuals.ts` lays the sheets on the desk and hands them to the visitor. Try each
+line on a clone of the station before it goes in a guide, and again when its golden changes.
 `node blender/halls/manual-spots.mjs <site>` finds each guide a flat place clear of the machine,
 its card and its leads, and writes `spa/src/museum/manualSpots.json`: run it after adding
-a guide, or when a model changes shape. A guide on the hall's own table is as bright as the baked
+a guide, or when a model or a table changes shape (`check` after the site tells whether that is due). A guide on the hall's own table is as bright as the baked
 light there (`hall/tableLight.ts`); one on a machine's own desk has the machine's light.
 `manual-check.mjs` photographs them in a browser and reads one.
 

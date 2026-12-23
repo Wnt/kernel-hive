@@ -25,7 +25,8 @@ const { MeshoptDecoder } = await load('examples/jsm/libs/meshopt_decoder.module.
 
 const DESK = 0.72; // the height a machine's own frame has its table at
 const SHEET = [0.148, 0.21];
-const AROUND = 0.015; // free on each side of it
+const AROUND = 0.015; // free on each side of it, where it lies on something of the machine's
+const BESIDE = 0.035; // and on the table, between it and the machine: the lower sheets stick out
 const CELL = 0.01;
 const FLAT = 0.005;
 const EDGE = 0.025; // free between it and the edge of a table
@@ -180,7 +181,7 @@ function sheetOf(turn, more) {
 function lies(above, onto, x, z, turn) {
   if (!onto) {
     for (const [a, b] of sheetOf(turn, EDGE)) if (!above.table[above.cell(x + a, z + b)]) return null;
-    for (const [a, b] of sheetOf(turn, AROUND)) if (above.taken[above.cell(x + a, z + b)]) return null;
+    for (const [a, b] of sheetOf(turn, BESIDE)) if (above.taken[above.cell(x + a, z + b)]) return null;
     return 0;
   }
   let [low, top] = [Infinity, -Infinity];
