@@ -79,7 +79,7 @@ INFO = {
     "hard_disk_a": ("Hard disk, bay A", "", [(3, (190, 0, 0), (0.5, 0.8)), (3, (0, 150, 60), (0.8, 1))], 1024, None),
     "optical_drive": ("SuperDrive", "", [(4, (230, 0, 0), (0, 0.6)), (4, (0, -270, 0), (0.6, 1))], 1024, None),
     "graphics_card": ("Graphics card", "It sits in an AGP slot. The three slots above it are PCI-X.", [(5, (0, -14, 0), (0, 0.1)), (5, (190, 0, 0), (0.1, 0.6)), (5, (0, 230, 0), (0.6, 1))], 1024, None),
-    "processor_fans": ("Processor fans", "Two of the nine fans. The computer sets the speed of each air zone on its own.", [(6, (180, 0, 0), (0, 0.6)), (6, (0, -200, 0), (0.6, 1))], 1024, None),
+    "processor_fans": ("Processor fans", "Two of the nine fans. The computer sets the speed of each air zone on its own.", [(6, (216, 0, 0), (0, 0.6)), (6, (0, -200, 0), (0.6, 1))], 1024, None),
     "memory": ("Memory modules", "PC3200 DDR. Modules go in as pairs, one in the upper bank and one in the lower.", [(7, (196, 0, 0), (0, 0.7)), (7, (0, -170, 0), (0.7, 1))], 1024, None),
     "card_fan": ("Card fan and loudspeaker", "", [(8, (240, 0, 0), (0, 0.6)), (8, (0, -260, 0), (0.6, 1))], 1024, None),
     "heat_sink_cover": ("Heat sink cover", "", [(9, (200, 0, 0), (0, 0.5)), (9, (0, -330, 0), (0.5, 1))], 1024, None),

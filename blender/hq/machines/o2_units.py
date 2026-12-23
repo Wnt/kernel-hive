@@ -246,7 +246,7 @@ def chassis(m, arts):
     cy, d, up = (y0 + y1) / 2, y1 - y0, -81.0
 
     def sheet(size, at):
-        out.append(geo.box("sheet", size, at, z, 0))
+        out.append(geo.box("sheet", size, at, m["floor"] if size[2] == 1 and size[1] > 9 else z, 0))
 
     sheet((x1 - x0, d, 1), ((x0 + x1) / 2, cy, z0))
     sheet((x1 - up, d, 1), ((up + x1) / 2, cy, z1))

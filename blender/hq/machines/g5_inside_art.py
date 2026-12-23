@@ -25,13 +25,16 @@ def cap():
     w, h = round(150.6 * k), round(178 * k)
     im, gl = art.Image.new("RGB", (w, h), ALU), art.Image.new("L", (w, h), 120)
     d, g = art.ImageDraw.Draw(im), art.ImageDraw.Draw(gl)
-    f = art.font("Lato:semibold", 47 * k)
+    f = art.font("Lato:heavy", 47 * k)
     a, b, c, e = f.getbbox("G5")
+    mark = art.Image.new("L", (c - a, e - b), 0)
+    art.ImageDraw.Draw(mark).text((-a, -b), "G5", font=f, fill=255)
+    mark = mark.resize((round(56.4 * k), round(34.6 * k)), art.Image.LANCZOS)
     for i in range(2):
-        # the letters stand in the middle: 57 mm wide, 34 high
-        x, y = w / 2 - (a + c) / 2 + 1.5 * k, (44.5 + 89 * i) * k - (b + e) / 2
-        d.text((x, y), "G5", font=f, fill=(186, 188, 192))
-        g.text((x, y), "G5", font=f, fill=190)
+        # the letters stand in the middle, 56.4 x 34.6 mm, polished like a mirror
+        at = (round(w / 2 - mark.width / 2), round((44.5 + 89 * i) * k - mark.height / 2))
+        im.paste((222, 224, 228), at, mark)
+        gl.paste(222, at, mark)
     d.rectangle((0, h / 2 - 1.4, w, h / 2 + 1.4), fill=(84, 85, 86))
     return im, gl
 

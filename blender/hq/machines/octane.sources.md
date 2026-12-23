@@ -37,7 +37,7 @@ OG = Octane Workstation Owner's Guide 007-3435 (figures and chapter 7).
 | PCI blank, power supply, fan guard, black rod handle | supply 131 x 120 mm, 38 mm proud; blank plate, so the 413 mm depth that SGI gives with a PCI module does not apply | FS93, BACK; depth from SGI (375 against 337 mm) | SCALED / MEASURED |
 | Mains inlet | under the supply, earth pin down | OG fig. 1-2 | SCALED, pin side ESTIMATE |
 | Latches | four blue-black heads with captive screws, screws driven home | FS93, m-14, m-15 | SCALED; thickness ESTIMATE |
-| Chassis under the cover | plain sheet box, so that the case is not empty from outside | OG chapter 7, T/inside | ESTIMATE, to be replaced when the machine is made to open |
+| Chassis under the cover | plain sheet box, so that the case is not empty from outside | OG chapter 7, T/inside | ESTIMATE; the openable machine has its own case, see Insides |
 | Keyboard | RT6856T, SGI 062-0002-001, granite; 101 keys, panel with three lamps | T/fuel-set/k1-k4, ss-key-granite | SCALED on the 19.05 mm key pitch; side profile ESTIMATE |
 | Mouse | oval, three buttons with a soft hollow in each, blunt front, button line bowed towards the lead, 66 x 114 mm | VF, T/fuel-set/ss-key-granite, Commons "Octane and SGI CRT monitor" (three Octane sets) | SCALED; height 34 mm ESTIMATE. The speckled mouse with round dimples in the video frames (part 063-0001-001, family S100) is another model |
 | Monitor lead | granite 13W3 lead with ferrite; route on the desk | VR, OG fig. 1-3 | SCALED; route ESTIMATE |
@@ -75,3 +75,29 @@ Every row is a panel in `octane.py` (`sets` holds its objects before they are jo
 | stays | - | lockbar, base, base_floor, base_foot, frame, frame_beam, frame_screw, frame_label, grille, grille_slat, grille_boss, grille_rivet, cpu_label, fan_guard, fan_hub, fan_blade, fill_fan, rivet, chassis_side, chassis_mesh, chassis_top, chassis_front, chassis_floor |
 
 The moves of the panels are only far enough to show the pieces; the opening itself is not designed here. The leads are named `fill_...`: they are pulled out first, so an opened machine has none.
+
+## Insides
+
+Code: `octane_inside.py` (parts, steps), `octane_layout.py`, `octane_boards.py`, `octane_units.py`, artwork `octane_board_art.py`, `octane_inside_art.py`.
+Order of the steps: OG chapter 7 and two teardown films. X = photos of the bare boards at archive.irixnet.org; FILM = frames in massa/ref/video-frames/octane/
+(etupelti, levypaikat, virtalahde-..., emolevy, grafiikkakortti, xio-liitin). All for local comparison only.
+
+| Item | From | Kind |
+| --- | --- | --- |
+| Main board (IP30): outline, chips, sockets, solder points | X, flattened; scale from 28 mm chips | MEASURED on the photo, 1 mm; heights ESTIMATE |
+| Where the main board lies in its module | its Ethernet jack under the opening of the closed machine's plate | SCALED |
+| Rods and black bar of the module | FILM (emolevy) | SCALED; thickness ESTIMATE |
+| Latches of the module | FILM shows a rod with the two heads beside the plate; how it passes the frame is not seen | stub between plate and head ESTIMATE |
+| Processor module, sinks, memory | X, FILM | SCALED |
+| Graphics board (SE), carrier with four slots | X, FILM; place from the closed machine's connectors | SCALED |
+| Front sheet: outline, holes, rivets, screws, pressed marks, speaker, lamp holder, test plug | FILM, straight frame of the bare front | SCALED, 2 mm; depths ESTIMATE |
+| Label on it | FILM; part number READ, the small table left as lines | SCALED |
+| Drive bay: rails, springs, backplane with its fields of holes | FILM, straight frame into the empty bay | SCALED, 2 mm; depth ESTIMATE |
+| Frontplane | its sockets stand where the modules' connectors come; its face towards the rear from X at an angle | outline ESTIMATE, 5 mm; small parts ESTIMATE |
+| Power supply: face with plugs, openings, holes | FILM, two straight frames | SCALED, 2 mm |
+| Power supply: honeycomb on the sides, warning label | FILM; the side towards the main board is not seen and is mirrored | SCALED / ESTIMATE |
+| Strip with the mains inlet under the supply | FILM (takaa-suoraan) shows it belongs to the supply; cut from the closed machine's frame | SCALED |
+| Fan behind the bay | size from the opening of the rear frame | SCALED; hood ESTIMATE |
+| Steel case: dividers, floors, shelves | openings of the closed machine, X | SCALED at the openings; inside ESTIMATE |
+
+Serial numbers on labels are left out.
