@@ -6,15 +6,17 @@ Both are built lying in the frame of `mac128k_layout` (x right, y down the page,
 
 import math
 
+import apple
 import geo
+import mac_rear
 from indy_boards import loose, paint, swatch
 from machines import mac128k_board_art as art_, mac128k_layout as lay  # noqa: F401  (registers the bluecap)
 from machines.lisa_boards import Face, outline, smooth, stand
 import pipeline as pl
 
-LOGIC_Z = 16.6  # top of the logic board
-LOGIC_X = -105.5  # its left edge, seen from the front
-FRONT, SHORT = 37.8, 0.907  # front edge; the still gives 221 mm, the case has 201 between foot and sockets
+LOGIC_Z = 17.9  # top of the logic board
+LOGIC_X = -104.7  # its left edge, seen from the front
+FRONT = 44.0  # its front edge, so that the sockets come out at the back
 CARD_X = -110.6  # component side of the analog board
 
 
@@ -40,7 +42,7 @@ def bundle(pts, cols, m, arts, r=0.75, gap=1.6, along=(1, 0, 0)):
 
 def on_logic(x, y, z=0.0):
     """Place on the logic board -> the case."""
-    return FRONT + x * SHORT, LOGIC_X + y, LOGIC_Z + z
+    return FRONT + x, LOGIC_X + y, LOGIC_Z + z
 
 
 def logic(m, arts, seen):
@@ -81,7 +83,8 @@ def logic(m, arts, seen):
         for s in (-1, 1):
             k.box(0.7, 0.7, 7.5, "gold", s * 1.27, (i - 4.5) * 2.54)
     # shells of the sockets, each with its row of legs
-    for y, wd in ((63.5 - 15, 28), (101 - 15, 28), (147 - 15, 44), (193 - 15, 28)):
+    for at, wd in ((mac_rear.MODEM, 28), (mac_rear.PRINT, 28), (mac_rear.DISK, 44), (mac_rear.MOUSE, 28)):
+        y = at - LOGIC_X
         k.at(216, -y)
         k.box(14, wd - 8, 11.6, "sigma", 0, 0, 0.6)
         k.box(4, wd + 3, 12.4, "sigma", 6, 0, 0.6)
@@ -96,7 +99,7 @@ def logic(m, arts, seen):
                 "silver",
                 4,
             )
-    k.at(214, -(37 - 15))
+    k.at(214, -(mac_rear.AUDIO - LOGIC_X))
     k.box(14, 13, 12, "sigma", 0, 0, 0.4)
     k.at(9, -195)
     k.box(16, 14, 13.4, "grey", 0, 0, 0.3)
@@ -109,8 +112,6 @@ def logic(m, arts, seen):
     k.box(12, 0.9, 9, "silver", 6, -93, 0.4)
     k.at()
     out = [board, f.make(m)]
-    for o in out:
-        o.data.transform(geo.Matrix.Diagonal((SHORT, 1, 1, 1)))
     # the page's right looks to the rear, its upper edge to the left
     return [*stand(out, (LOGIC_X, FRONT, LOGIC_Z), (0, 0, 90)), *seen]
 
@@ -156,11 +157,11 @@ def analog(m, arts, seen):
         k.tube([(8, 11), (8, 14), (4, 14.6), (4, 27), (3.4, 27.6)], "sigma", n=18)
     # heat sinks: plates on edge with their transistors
     for y, z, w, tall in (
-        (152, 82, 26, 40),
-        (118, 138, 26, 36),
-        (92, 146, 24, 44),
-        (112, 258, 36, 48),
-        (104, 258, 36, 46),
+        (161, 89.5, 26, 40),
+        (121.5, 161.5, 26, 36),
+        (95, 170.5, 24, 44),
+        (110.5, 291.5, 36, 48),
+        (102.5, 291.5, 36, 46),
     ):
         _upright(k, y, z)
         k.box(1.6, w, tall, "silver", z=1)
@@ -168,13 +169,13 @@ def analog(m, arts, seen):
         k.tube([(1.8, 0), (1.8, 0.1)], "silver", n=8)
         k.box(0.8, 5, 5, "silver", 1.2, 3, 26)
     # mains transformer: ferrite frame, taped winding, paper label
-    _upright(k, 74, 90)
+    _upright(k, 78, 96.5)
     k.box(46, 12, 38, "ferrite", z=1, taper=0.6)
     k.box(34, 30, 30, "yoke", z=4, taper=2)
     k.box(26, 31, 26, "tape", z=6.4, taper=1.5)
     k.box(18, 14, 0.4, "white", 0, 0, 34)
     # flyback transformer: potted cylinder, ferrite bow, the red lead from its top
-    _upright(k, 160, 266)
+    _upright(k, 150, 299.5)
     k.tube([(21, 0), (22, 1), (22, 38), (20, 40), (9, 40.6), (8, 45), (4, 46.6)], "sigma", n=32)
     for z in (0, 30):
         k.box(34, 13, 9, "ferrite", -22, 0, z + 4, taper=0.6)
@@ -187,29 +188,29 @@ def analog(m, arts, seen):
         u0, u1 = (r[0] + (r[2] - r[0]) * t / n for t in (i, i + 1))
         k.quad(c, (u0, r[1], u1, r[3]))
     # width coil and linearity coil
-    _upright(k, 142, 290)
+    _upright(k, 133, 321)
     k.tube(
         [(11, 0), (11, 4), (6, 4.6, "winding"), (7, 6, "yoke"), (7, 20, "sigma"), (7.6, 20), (7.6, 27), (6, 27.6)],
         "sigma",
         n=20,
     )
-    _upright(k, 86, 291)
+    _upright(k, 92.5, 323)
     k.tube([(6, 0), (6.4, 1, "yoke"), (6.4, 16, "white"), (4, 16), (4, 34), (3, 34.4)], "white", n=16)
     # white sockets for the harness
-    for y, z, ln, along in ((119, 182, 44, "y"), (190, 199, 36, "z")):
+    for y, z, ln, along in ((119.5, 213.5, 44, "y"), (183.5, 233.5, 36, "z")):
         _upright(k, y, z, 0, rz=0 if along == "y" else 90)
         k.box(ln, 5, 3.4, "white")
         k.box(ln, 1.4, 11, "white", 0, 3)
         for i in range(int(ln / 3.96)):
             k.box(1, 1, 11, "silver", (i - (int(ln / 3.96) - 1) / 2) * 3.96)
     # brightness control with its shaft towards the wheel under the front edge
-    _upright(k, 34, 74, 9)
+    _upright(k, 37, 65.6, 14)
     k.tube([(8, -4), (8.6, -3), (8.6, 4), (4, 4.6, "sigma"), (3, 5), (3, 10)], "silver", "x", 18)
-    k.box(3, 13, 9, "silver", -4, 0, -9)
-    # battery box, open to the rear and leaning with the back; switch and inlet bodies
+    k.box(3, 10, 14, "silver", -4, 0, -14)
+    # battery box, open to the rear and upright like the back; switch and inlet bodies
     k.at()
-    lean = 7.6
-    for y, z, dy, dz, tall, col, wall in ((248, 209, 40, 76, 29, "sigma", 1.8),):
+    lean = apple.TILT
+    for y, z, dy, dz, tall, col, wall in ((*apple.upright(249, 215), 40, 76, 29, "sigma", 1.8),):
         _upright(k, y, z, 0.6, rz=-lean)
         k.box(dy, dz, wall, col)
         k.box(dy, dz, wall, col, z=tall - wall)
@@ -218,45 +219,38 @@ def analog(m, arts, seen):
         k.box(wall, dz, tall, col, -(dy - wall) / 2)
         k.box(3, dz + 3, 1.6, col, dy / 2 - 2, 0, tall)
         k.tube([(5, tall), (5, tall + 2), (2, tall + 2), (2, tall)], col, n=12)
-    _upright(k, 243.5, 146, 0.6, rz=-lean)
+    _upright(k, *apple.upright(256, 152), 0.6, rz=-lean)
     k.box(26, 31, 26, "cream", taper=0.4)
     k.box(7, 26, 2.4, "white", -4, 0, 26)
     for s in (-1, 1):
         k.tube([(1.6, 28.4), (1.6, 28.6)], "sigma", n=10)
         k.box(3, 3, 0.1, "sigma", -4, s * 7, 28.5)
-    _upright(k, 233, 100, 0.6, rz=-lean)
+    _upright(k, *apple.upright(251, 101), 0.6, rz=-lean)
     k.box(20, 31, 31, "sigma", taper=0.8)
     k.at()
     board = outline(m, f, u, lay.ANALOG_EDGE[::-1])
-    parts = stand([board, f.make(m)], (CARD_X, 22, 312), (90, 90, 0))
-    return [*parts, *seen]
+    parts = stand([board, f.make(m)], (CARD_X, *lay.EDGE), (90, 90, 0))
+    return [*map(apple.tilt, parts), *seen]
 
 
 def shield(m, arts):
-    """White card on the solder side, a little smaller than the board, on four posts."""
-    pts = [
-        (25, 309),
-        (25, 68),
-        (240, 68),
-        (242, 88),
-        (249, 88),
-        (251, 116),
-        (247, 116),
-        (264, 246),
-        (244, 249),
-        (252, 262),
-        (240, 309),
-    ]
-    ob = geo.prism("bits", [(-y, z) for y, z in pts][::-1], "z", 0, 0.9, m["print"])
-    r = arts["shield"]
-    paint(ob, lambda p: (r[0] + (r[2] - r[0]) * (p.x + 272) / 250, r[1] + (r[3] - r[1]) * (p.y - 62) / 250))
+    """White card on the solder side, a little smaller than the board, on four posts. Outline: see mac128k_layout."""
+    case = ((63, 333), (62, 321), (51, 320), (43, 250), (53, 249), (49, 217), (40, 217), (31, 144), (41, 143), (34, 94), (25, 94), (21, 62), (55, 53),
+            (87, 48), (88, 54), (113, 53), (113, 45), (168, 41), (169, 46), (193, 43), (193, 35), (246, 30), (248, 63), (265.5, 62), (265, 135), (247, 135.5),
+            (247, 187), (264.5, 187), (263.5, 242), (254, 264), (244, 265), (246, 280), (229, 312))  # fmt: skip
+    pts = [apple.upright(*q) for q in case]
+    ob = geo.prism("bits", [(-y, z) for y, z in pts], "z", 0, 0.9, m["print"])
+    r, (w, h) = arts["shield"], art_.CARD
+    paint(
+        ob, lambda p: (r[0] + (r[2] - r[0]) * (p.x + art_.REAR) / w, r[1] + (r[3] - r[1]) * (p.y - lay.EDGE[1] + h) / h)
+    )
     k = loose(arts)
-    for y, z in ((34, 300), (34, 80), (232, 80), (236, 300)):
+    for y, z in (apple.upright(*q) for q in ((76, 321), (52, 95), (250, 74), (236, 285))):
         k.at(-y, z, -3)
-        k.tube([(1.6, 0), (1.6, 3), (3, 3.9), (2, 5)], "white", n=10)
+        k.tube([(1.6, 0), (1.6, 3), (3, 3.9), (2, 5)], "sigma", n=10)
     k.at()
     # seen from outside: page right = front = -y, page up = z, out of the page = -x
-    return stand([ob, k.make("bits", m["print"])], (CARD_X - 5.2, 0, 0), (90, -90, 0))
+    return [apple.tilt(o) for o in stand([ob, k.make("bits", m["print"])], (CARD_X - 5.2, 0, 0), (90, -90, 0))]
 
 
 def harness(m, arts, plug):
@@ -267,13 +261,17 @@ def harness(m, arts, plug):
     k.box(5.4, 40, 11, "white", taper=0.4)
     k.at(-80, 186, 84, ry=30)
     k.tube([(5, -14), (8, -13.6), (8, 13.6), (5, 14)], "sleeve", n=20)
-    k.at(-97, 119, 182)
-    k.box(9, 43, 5, "white", 0, 0, -1)
-    k.at(-97, 190, 199)
-    k.box(9, 5, 36, "white", 0, -1, -18)
     k.at()
     out = [k.make("bits", m["print"])]
-    down = [(-94, 190, 190), (-84, 190, 160), (-84, 188, 120), (-80, 186, 84), (x - 8, y, 58), (x, y - 1, z + 14)]
+    k = loose(arts)
+    k.at(-97, 119.5, 213.5)
+    k.box(9, 43, 5, "white", 0, 0, -1)
+    k.at(-97, 183.5, 233.5)
+    k.box(9, 5, 36, "white", 0, -1, -18)
+    k.at()
+    top = [(-94, *apple.leaned(183.5, 224)), (-84, *apple.leaned(184, 194))]
+    down = [*top, (-84, 190, 126), (-80, 186, 84), (x - 8, y, 60), (x, y - 1, z + 14)]
     out += bundle(down, ("rwire", "ywire", "orangelead", "nwire", "kwire", "gwire"), m, arts, 0.8, 1.5, (0.2, 1, 0.3))
-    yoke = [(-94, 119, 184), (-76, 119, 196), (-56, 122, 214), (-34, 124, 222), (-29, 118, 226)]
-    return out + bundle(yoke, ("gwire", "ywire", "bwire", "rwire"), m, arts, 0.9, 1.7, (0, 1, 0.4))
+    yoke = [(-94, 119.5, 216), (-76, 119, 224), (-56, 121, 230), (-34, 123, 231), (-29, 118, 232.5)]
+    yoke = bundle(yoke, ("gwire", "ywire", "bwire", "rwire"), m, arts, 0.9, 1.7, (0, 1, 0.4))
+    return [*out, *(apple.tilt(o) for o in (k.make("bits", m["print"]), *yoke))]

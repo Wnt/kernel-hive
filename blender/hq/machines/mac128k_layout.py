@@ -2,14 +2,18 @@
 
 LOGIC     read off a video still of the board from straight above, scaled by the 2.54 mm pitch of the
           68000's 64 legs; the upper and lower margin from a second still laid over the first.
-ANALOG    a still taken at an angle, flattened by the outline of the board and the known places of the
-          mains inlet, the switch and the battery box. Places to about 5 mm, heights by eye: ESTIMATED.
+ANALOG    outline from a square-on photo of the sister machine without its rear case, flattened by the
+          measured profile of the front: the board follows the front, so its frame is that of apple.py
+          before the front leans. Parts from a still taken at an angle, flattened by the outline, the
+          mains inlet, the switch, the battery box and the holes over the three adjusters. Places to
+          about 5 mm, heights by eye: ESTIMATED.
 """
 
 from indy_layout import Board
 
 LOGIC = Board((221, 221), (0, 0, 0))
-ANALOG = Board((250, 250), (0, 0, 0))
+ANALOG = Board((248, 281), (0, 0, 0))
+EDGE = (22, 339)  # its upper front corner
 
 
 def _at(rows, dx=5, dy=15):
@@ -67,41 +71,41 @@ SILK = _at([
 
 
 def A(y, z):
-    """Place in the case (depth, height) -> place on the analog board."""
-    return y - 22, 312 - z
+    """Place behind the upright front (depth, height) -> place on the analog board."""
+    return y - EDGE[0], EDGE[1] - z
 
 
-ANALOG_EDGE = [A(*p) for p in ((24, 311), (24, 64), (244, 64), (270, 252), (270, 258), (245.5, 311))]
+ANALOG_EDGE = [A(*p) for p in ((22, 339), (22, 58.5), (268, 58.5), (240.6, 294), (208.5, 338))]
 # cans standing: depth, height in the case, diameter, length, colour, colour of the top
-CANS = ((158, 165, 15, 38, "capred", "captop"), (170, 180, 15, 38, "capred", "captop"), (138, 128, 14, 36, "capred", "captop"), (176, 96, 14, 38, "sigma", "captop"), (174, 113, 14, 38, "sigma", "captop"),
-        (78, 128, 15, 35, "sigma", "captop"), (74, 158, 18, 30, "sigma", "captop"), (112, 291, 20, 45, "capnavy", "captop"), (228, 288, 10, 22, "capred", "captop"),
-        (166, 226, 10, 20, "sigma", "captop"), (46, 76, 9, 16, "capred", "captop"), (60, 236, 9, 14, "capnavy", "captop"), (136, 222, 8, 14, "sigma", "captop"))  # fmt: skip
+CANS = ((158, 195.5, 15, 38, "capred", "captop"), (167.5, 212.5, 15, 38, "capred", "captop"), (142, 150, 14, 36, "capred", "captop"), (184, 110, 14, 38, "sigma", "captop"), (179.5, 132.5, 14, 38, "sigma", "captop"),
+        (81.5, 147.5, 15, 35, "sigma", "captop"), (77, 184.5, 18, 30, "sigma", "captop"), (108, 322, 20, 45, "capnavy", "captop"), (204, 319.5, 10, 22, "capred", "captop"),
+        (159, 261, 10, 20, "sigma", "captop"), (47.5, 74.5, 9, 16, "capred", "captop"), (63.5, 269.5, 9, 14, "capnavy", "captop"), (132.5, 256.5, 8, 14, "sigma", "captop"))  # fmt: skip
 # blocks: depth, height in the case, size along both, tall, colour
-LUMPS = ((190, 126, 8, 20, 15, "filmred"), (216, 128, 20, 12, 17, "tape"), (64, 292, 28, 9, 15, "filmred"), (42, 150, 12, 4.4, 8, "filmred"), (52, 167, 12, 4.4, 8, "filmred"), (40, 187, 12, 4.4, 8, "filmred"),
-         (118, 214, 7.2, 19.4, 4, "chip"), (100, 204, 7.2, 19.4, 4, "chip"), (74, 206, 7.2, 19.4, 4, "chip"), (58, 212, 7.2, 10, 4, "chip"), (132, 200, 5, 12, 9, "filmred"), (44, 215, 5, 5, 8, "chip"))  # fmt: skip
+LUMPS = ((193.5, 149.5, 8, 20, 15, "filmred"), (218.5, 153, 20, 12, 17, "tape"), (67, 323, 28, 9, 15, "filmred"), (45, 174, 12, 4.4, 8, "filmred"), (55.5, 194.5, 12, 4.4, 8, "filmred"), (44, 217.5, 12, 4.4, 8, "filmred"),
+         (117, 248, 7.2, 19.4, 4, "chip"), (101, 237, 7.2, 19.4, 4, "chip"), (76.5, 239, 7.2, 19.4, 4, "chip"), (61.5, 245, 7.2, 10, 4, "chip"), (130.5, 233.5, 5, 12, 9, "filmred"), (48.5, 248, 5, 5, 8, "chip"))  # fmt: skip
 DISCS = (
-    (206, 190, 13),
-    (206, 199, 13),
-    (206, 208, 13),
-    (148, 238, 17),
-    (214, 112, 15),
-    (40, 262, 11),
+    (199, 224.5, 13),
+    (197.5, 234, 13),
+    (196.5, 243.5, 13),
+    (142, 272.5, 17),
+    (219.5, 132.5, 15),
+    (46, 295, 11),
 )  # ceramic, standing
-CHOKES = ((152, 148, 18), (60, 180, 16), (50, 272, 20))
-TRIMMERS = ((206, 225), (218, 247))
+CHOKES = ((154, 175, 18), (63.5, 210, 16), (55, 304.5, 20))
+TRIMMERS = ((199.5, 261.5), (204, 283))
 RESISTORS = [("res", *A(y, z), up) for y, z, up in (
-    (186, 224, False), (186, 230, False), (186, 236, False), (150, 208, True), (155, 208, True), (128, 236, False), (128, 242, False), (92, 224, False), (92, 230, False), (92, 236, True),
-    (76, 228, True), (80, 228, True), (84, 194, False), (100, 190, False), (62, 196, True), (228, 268, False), (200, 158, True), (196, 142, False), (186, 154, True), (178, 206, True), (128, 100, True),
-    (136, 100, True), (38, 120, True), (44, 120, True), (56, 112, False), (34, 212, True), (34, 236, True), (96, 304, False), (150, 304, False), (190, 302, False))]  # fmt: skip
+    (176.5, 259.5, False), (176, 265.5, False), (175.5, 271, False), (146.5, 242.5, True), (151, 242.5, True), (124.5, 270.5, False), (124, 276.5, False), (93, 258, False), (92.5, 264, False), (92.5, 270, True),
+    (78, 262, True), (82, 262, True), (86, 226, False), (101.5, 222, False), (65.5, 228, True), (206.5, 301.5, False), (198, 188.5, True), (197, 169.5, False), (185.5, 183.5, True), (171.5, 240.5, True), (134.5, 113, True),
+    (142.5, 113.5, True), (40, 135.5, True), (46.5, 136, True), (59, 125.5, False), (39, 244.5, True), (40, 269.5, True), (94, 333.5, False), (139, 333.5, False), (171.5, 331.5, False))]  # fmt: skip
 RESISTORS += [
     ("diode", *A(y, z), up)
     for y, z, up in (
-        (194, 292, False),
-        (118, 238, True),
-        (112, 238, True),
-        (184, 142, True),
-        (146, 118, False),
-        (70, 250, True),
-        (208, 270, False),
+        (176, 323, False),
+        (115.5, 272.5, True),
+        (110.5, 272.5, True),
+        (185.5, 169, True),
+        (151, 137.5, False),
+        (72.5, 283.5, True),
+        (190, 303.5, False),
     )
 ]

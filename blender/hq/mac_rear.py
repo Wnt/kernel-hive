@@ -25,15 +25,15 @@ import geo
 import ports as pt
 from parts import mark
 
-BACK = 277.0  # the back is built upright at this depth, then leaned by apple.on_back
+BACK = 276.0
 SWATCH = {
     "black": "#17181c", "pale": "#d6cdb2", "rocker": "#8f897b", "brass": "#a98a52", "grey": "#4a4a4b",
     "clear": "#cfd0c9", "cable": "#8f897c", "dark": "#151514",
 }  # fmt: skip
-MOUSE, DISK, PRINT, MODEM, AUDIO = 72.0, 27.9, -17.0, -54.1, -78.1
-ROW = 23.4
-PLATE = (85.4, 94.6)
-INLET = (-91.4, 98.4)
+MOUSE, DISK, PRINT, MODEM, AUDIO = 73.5, 29.4, -15.5, -52.6, -77.7
+ROW = 24.7
+PLATE = (86.6, 100.8)
+INLET = (-93.4, 101.0)
 
 
 # --- art stage -------------------------------------------------------------
@@ -251,14 +251,14 @@ def prints(a, put):
 # --- geometry --------------------------------------------------------------
 
 
-def back(m, arts, ob, lean):
-    """`ob` is the shell; `lean` turns a part built upright at y = BACK onto the sloping back."""
+def back(m, arts, ob):
+    """`ob` is the shell. Places are read off two photos of the back, flattened: about 1 mm."""
     y, c, d = BACK, m["case"], m["dark"]
     out = []
 
     def recess(x, z, w, h, dep, r=1.0, mat=None, top=3):
         o = geo.prism("s", geo.rrect(w, h, r, 4, x, z), "y", y - dep, y + top, None)
-        geo.cut(ob, [lean(o)], mat or c)
+        geo.cut(ob, [o], mat or c)
 
     def block(name, x, z, w, h, lo, hi, mat, r=0.4, seg=2):
         out.append(geo.box(name, (w, hi - lo, h), (x, y + (lo + hi) / 2, z - h / 2), m[mat], r, seg))
@@ -268,41 +268,41 @@ def back(m, arts, ob, lean):
         out.append(mark(m, arts, name, h, (x, y + off, z), (-1, 0, 0)))
 
     # badge and name plate in their shallow beds
-    recess(102.9, 238.6, 18.2, 17.4, 0.9, 1.2)
-    recess(64.1, 238.6, 58.0, 17.4, 0.9, 1.2)
-    out.append(mark(m, arts, "badge", 17.0, (102.9, y - 0.7, 238.6), (-1, 0, 0)))
-    out.append(mark(m, arts, "plate", 17.0, (64.1, y - 0.7, 238.6), (-1, 0, 0)))
-    recess(-35.0, 121.7, PLATE[0] + 0.8, PLATE[1] + 0.8, 0.5, 3.6)
-    out.append(mark(m, arts, "rating", PLATE[1], (-35.0, y - 0.4, 121.7), (-1, 0, 0)))
+    recess(101.8, 252.1, 17.0, 16.8, 0.9, 1.2)
+    recess(63.7, 252.1, 55.8, 16.8, 0.9, 1.2)
+    out.append(mark(m, arts, "badge", 16.2, (101.8, y - 0.7, 252.1), (-1, 0, 0)))
+    out.append(mark(m, arts, "plate", 16.2, (63.7, y - 0.7, 252.1), (-1, 0, 0)))
+    recess(-34.4, 127.7, PLATE[0] + 0.8, PLATE[1] + 0.8, 0.5, 3.6)
+    out.append(mark(m, arts, "rating", PLATE[1], (-34.4, y - 0.4, 127.7), (-1, 0, 0)))
     # one straight channel: battery door, switch, mains inlet
     f = y - 2.6
-    recess(-94.8, 161.5, 30.0, 171.0, 2.6, 3.2)
-    door = block("door", -94.8, 209.0, 25.4, 74.6, -2.7, -0.9, "case", 0.5)
-    geo.cut(door, [geo.box("s", (10.6, 6, 5.4), (-94.6, y, 240.8), None, 0)], c)
-    block("latchgap", -92.6, 243.2, 9.4, 5.2, -2.65, -2.3, "dark", 0)
-    block("latch", -95.2, 244.6, 7.6, 3.6, -2.4, 0.1, "case", 0.5)
-    pic("i_battery", -95.6, 206.0, 12.4, -0.85)
-    for z in (169.6, 119.6):  # joints across the channel
-        block("joint", -94.8, z, 29.4, 0.3, -2.62, -2.52, "rocker", 0)
+    recess(-94.9, 168.2, 29.6, 183.4, 2.6, 3.2)
+    door = block("door", -93.2, 220.3, 26.0, 77.8, -2.7, -0.9, "case", 0.5)
+    geo.cut(door, [geo.box("s", (10.6, 6, 5.4), (-91.0, y, 253.6), None, 0)], c)
+    block("latchgap", -91.0, 256.2, 9.4, 5.2, -2.65, -2.3, "dark", 0)
+    block("latch", -91.4, 257.4, 7.6, 3.6, -2.4, 0.1, "case", 0.5)
+    pic("i_battery", -92.8, 218.6, 12.4, -0.85)
+    for z in (180.0, 128.4):  # joints across the channel
+        block("joint", -94.9, z, 29.4, 0.3, -2.62, -2.52, "rocker", 0)
     # switch: pale frame, rocker pressed in at the top
-    block("frame", -92.0, 145.6, 15.2, 30.0, -2.7, -1.5, "pale", 0.9)
-    block("gap", -92.0, 145.6, 11.6, 26.4, -1.8, -1.44, "black", 0)
+    block("frame", -93.1, 152.0, 14.6, 31.0, -2.7, -1.5, "pale", 0.9)
+    block("gap", -93.1, 152.0, 11.6, 26.4, -1.8, -1.44, "black", 0)
     rk = geo.prism(
         "rocker", [(-3.0, 12.4), (-1.2, 12.4), (-0.9, 0.6), (1.5, -12.2), (-3.0, -12.4)], "x", -5.0, 5.0, m["rocker"]
     )
     geo.bevel(rk, 0.45, 2, 30)
-    out.append(geo.move(rk, (-92.0, y, 145.6)))
-    out.append(mark(m, arts, "i_on", 5.0, (-92.0, y - 0.82, 152.0), (-1, 0, 0), (0, 0.02, 1)))
-    out.append(mark(m, arts, "i_off", 4.4, (-92.0, y + 0.72, 138.4), (-1, 0, 0), (0, -0.18, 1)))
-    pic("i_ac", -92.0, 115.8, 11.0, -2.5)
+    out.append(geo.move(rk, (-93.1, y, 152.0)))
+    out.append(mark(m, arts, "i_on", 5.0, (-93.1, y - 0.82, 158.4), (-1, 0, 0), (0, 0.02, 1)))
+    out.append(mark(m, arts, "i_off", 4.4, (-93.1, y + 0.72, 144.8), (-1, 0, 0), (0, -0.18, 1)))
+    pic("i_ac", -93.4, 122.6, 11.0, -2.5)
     # mains inlet stands on end: black surround, earth blade to the left
     x, z = INLET
-    recess(x, z, 23.4, 29.2, 14.0, 4.6, m["black"])
+    recess(x, z, 23.6, 30.8, 14.0, 4.6, m["black"])
     ring = [
         (geo.rrect(w, h, r, 4), y - q)
         for w, h, r, q in (
-            (23.4, 29.2, 4.6, 2.8),
-            (23.0, 28.8, 4.4, 1.9),
+            (23.6, 30.8, 4.6, 2.8),
+            (23.2, 30.4, 4.4, 1.9),
             (18.4, 24.8, 2.6, 1.9),
             (17.4, 24.4, 2.4, 4.2),
         )
@@ -314,27 +314,27 @@ def back(m, arts, ob, lean):
     for b in pt.blades(m, 0, 0, y - 2.0):
         out.append(geo.move(b, (x, 0, z), (0, -90, 0)))
     # security slot low on the left
-    geo.cut(ob, [lean(geo.box("s", (5.6, 20, 34.4), (109.0, y, 69.4), None, 0))], d)
-    pic("i_lock", 96.6, 75.6, 12.0)
+    geo.cut(ob, [geo.box("s", (6.0, 20, 35.2), (107.3, y, 77.0), None, 0)], d)
+    pic("i_lock", 95.6, 82.4, 12.0)
     # case screws deep in their holes
     for s in (-1, 1):
-        o = geo.prism("s", pt.circle(5.1, 20, s * 96.9, 42.2), "y", y - 11, y + 3, None)
-        geo.cut(ob, [lean(o)], c)
+        o = geo.prism("s", pt.circle(5.1, 20, s * 97.9, 44.7), "y", y - 11, y + 3, None)
+        geo.cut(ob, [o], c)
         out.append(
             pt.turned(
                 "screw",
                 [(pt.circle(3.9, 14), y - 11), (pt.circle(3.9, 14), y - 7.6), (pt.circle(3.3, 14), y - 7)],
                 m["grey"],
-                s * 96.9,
-                42.2,
+                s * 97.9,
+                44.7,
                 False,
                 True,
             )
         )
-        out.append(pt.plate("torx", pt.circle(1.6, 6), s * 96.9, 42.2, y - 6.95, m["black"]))
-        pic("i_warn", s * 96.9, 51.6, 7.0)
+        out.append(pt.plate("torx", pt.circle(1.6, 6), s * 97.9, 44.7, y - 6.95, m["black"]))
+        pic("i_warn", s * 97.9, 54.2, 7.0)
     # the socket row
-    recess(0, 25.0, 220.4, 20.8, 5.0, 3.6)
+    recess(0, 24.9, 221.4, 24.2, 5.0, 3.6)
     f = y - 5.0
     for x, n, name, dx in (
         (MOUSE, 9, "mouse", 1.5),
@@ -343,19 +343,19 @@ def back(m, arts, ob, lean):
         (MODEM, 9, "phone", -1.0),
     ):
         w = 45.9 if n == 19 else 32.4
-        geo.cut(ob, [lean(geo.box("s", (w, 8, 12.0), (x, f + 2, ROW - 6.0), None, 0))], c)
+        geo.cut(ob, [geo.box("s", (w, 11, 12.0), (x, f + 0.5, ROW - 6.0), None, 0)], c)
         out.append(pt.plate("flange", geo.rrect(w - 0.2, 11.8, 0.4, 1), x, ROW, f - 1.9, m["steel"]))
         out.extend(pt.dsub(m, arts, n, x, ROW, f - 1.9, f"d{n}", posts=False))
         for q in (-1, 1):  # round threaded posts
             s = [(pt.circle(r, 12), f - 1.9 + e) for r, e in ((2.6, 0), (2.6, 5.6), (2.2, 6.0), (1.3, 6.0), (1.3, 3.0))]
             out.append(pt.turned("post", s, m["steel"], x + q * pt.DSUB[n][2] / 2, ROW, False, True))
-        pic("i_" + name, x + dx, 43.6, 12.1)
+        pic("i_" + name, x + dx, 45.8, 12.1)
     x = AUDIO
-    geo.cut(ob, [lean(geo.prism("s", pt.circle(5.2, 20, x, ROW + 0.4), "y", f - 2, f + 9, None))], c)
+    geo.cut(ob, [geo.prism("s", pt.circle(5.2, 20, x, ROW + 0.4), "y", f - 5, f + 9, None)], c)
     out += pt.jack(m, x, ROW + 0.4, f - 2, 3.5, 1.9, 3.4)
     out[-1] = pt.plate("ahole", pt.circle(1.9, 12), x, ROW + 0.4, f + 0.2, m["black"])
-    pic("i_note", x - 2.1, 43.6, 12.1)
-    return [lean(o) for o in out]
+    pic("i_note", x - 2.1, 45.8, 12.1)
+    return out
 
 
 def phone_socket(m, x, z, y, s=1):

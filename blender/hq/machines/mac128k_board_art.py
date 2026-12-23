@@ -1,11 +1,12 @@
 """The Macintosh's logic and analog boards, the card over the analog board, and its labels, drawn from `mac128k_layout`."""
 
+import apple
 import art
 import indy_board_art as ib
 from indy_board_art import SILK, mix
 from machines import lisa_board_art as lb, mac128k_layout as lay
 
-TOP, SIDE, UNDER = 7.0, 5.0, 1.75  # pixels a millimetre
+TOP, SIDE, UNDER = 7.0, 5.0, 1.6  # pixels a millimetre
 GREEN = (130, 174, 146)
 ib.MASK.update({"mac_logic": (34, 46, 42), "mac_analog": GREEN})
 ib.RIM.update({"mac_logic": (34, 112, 70), "mac_analog": mix(GREEN, (70, 140, 90), 0.3)})
@@ -87,12 +88,12 @@ def analog():
     p.ground()
     r, A = p.rng, lay.A
     for _ in range(90):  # broad copper seen through the thin mask
-        x, y = r.uniform(4, 240), r.uniform(4, 244)
+        x, y = r.uniform(4, 240), r.uniform(4, 275)
         ln, wd = r.uniform(10, 46), r.uniform(1, 5)
         q = [(x, y), (x + ln, y)] if r.random() < 0.5 else [(x, y), (x, y + ln)]
         p.line(q, mix(GREEN, (92, 142, 108), r.uniform(0.3, 1)), wd)
     for _ in range(420):
-        p.disc(r.uniform(6, 230), r.uniform(6, 240), r.uniform(0.5, 0.9), mix((206, 208, 196), GREEN, 0.2), 150)
+        p.disc(r.uniform(6, 230), r.uniform(6, 272), r.uniform(0.5, 0.9), mix((206, 208, 196), GREEN, 0.2), 150)
     for y, z, d, *_ in lay.CANS:
         x, v = A(y, z)
         p.d.ellipse(p.box(x, v, d + 2, d + 2), outline=SILK, width=max(1, round(0.3 * p.k)))
@@ -106,20 +107,28 @@ def analog():
     for y, z in lay.TRIMMERS:
         x, v = A(y, z)
         p.d.rectangle(p.box(x, v, 24, 22), outline=SILK, width=max(1, round(0.4 * p.k)))
-    for y, z, s in ((214, 262, 11), (180, 150, 12), (224, 210, 9)):  # triangles by the dangerous places
+    for y, z, s in ((184, 291, 11), (180.5, 178.5, 12), (212, 245.5, 9)):  # triangles by the dangerous places
         x, v = A(y, z)
         tri = [(x, v - s * 0.55), (x + s * 0.6, v + s * 0.45), (x - s * 0.6, v + s * 0.45), (x, v - s * 0.55)]
         p.line(tri, SILK, 0.7)
         p.line([(x + 1, v - 2.6), (x - 1, v + 0.6), (x + 1, v + 0.4), (x - 0.8, v + 3.4)], SILK, 0.5)
-    x, v = A(160, 268)
+    x, v = A(150, 300)
     p.d.ellipse(p.box(x, v, 56, 56), outline=SILK, width=max(1, round(0.4 * p.k)))
-    x, v = A(236, 278)
+    x, v = A(214, 311)
     p.text(x, v, "INSPECTION", 2.2, -62, (70, 84, 76))
     for i, s in enumerate(("L5", "R17", "C14", "C24", "Q3", "R28", "U2", "C31", "T1", "Q11", "CR5", "R42")):
-        x, v = A(60 + (i * 37) % 150, 106 + (i * 53) % 190)
+        x, v = A(60 + (i * 37) % 150, 112 + (i * 53) % 210)
         p.text(x, v, s, 2)
-    p.apple(*A(56, 306), 3, "apple computer")
+    p.apple(*A(58, 334), 3, "apple computer")
+    for y, z in SPEAKER:
+        p.disc(*A(y, z), 3.4, (24, 30, 26))
     return p.done()
+
+
+# seven holes over the loudspeaker, in the frame of the board
+SPEAKER = [
+    apple.upright(*q) for q in ((69, 133.5), (79, 147), (62, 149), (53, 135.5), (85.5, 131.5), (75.5, 118), (59, 120))
+]
 
 
 def under(board, name, legs, col):
@@ -148,58 +157,76 @@ def analog_under():
     return under(lay.ANALOG, "mac_analog", [(x + d, y) for x, y in legs for d in (-3, 3)], (90, 150, 110))
 
 
+CARD, REAR = (254, 286), 272.0  # size of the picture of the card, and the depth of its left edge
+
+
 def shield(k=3.4):
-    """White card behind the analog board, seen from outside: the front of the machine is on the right."""
-    im = art.Image.new("RGB", (round(250 * k), round(250 * k)), (226, 224, 214))
+    """White card behind the analog board, seen from outside: the front of the machine is on the right.
+
+    Places are read off the flattened photo, in the frame of the case."""
+    im = art.Image.new("RGB", (round(CARD[0] * k), round(CARD[1] * k)), (226, 224, 214))
     d = art.ImageDraw.Draw(im)
 
     def at(y, z):
-        return (272 - y) * k, (312 - z) * k
+        u, v = apple.upright(y, z)
+        return (REAR - u) * k, (lay.EDGE[1] - v) * k
 
     def dot(y, z, r, col):
         x, v = at(y, z)
         d.ellipse((x - r * k, v - r * k, x + r * k, v + r * k), fill=col)
 
-    dot(56, 98, 16, (40, 118, 72))
-    for a, b in ((0, 0), (10, 0), (-10, 0), (5, 8.6), (-5, 8.6), (5, -8.6), (-5, -8.6)):
-        dot(56 + a, 98 + b, 2.6, (20, 34, 26))
-        dot(56 + a - 0.7, 98 + b - 0.7, 1.7, (150, 170, 156))
-    for y, z, r in (
-        (86, 134, 2.8),
-        (82, 154, 2.8),
-        (206, 225, 3.2),
-        (218, 247, 3.2),
-        (110, 262, 3),
-        (190, 286, 1.2),
-        (70, 84, 1),
-    ):
-        dot(y, z, r, (24, 26, 25))
-    x, v = at(222, 100)
-    s = 26 * k
-    tri = [(x, v - s * 0.5), (x + s * 0.58, v + s * 0.5), (x - s * 0.58, v + s * 0.5)]
-    d.line([*tri, tri[0], tri[1]], fill=RED, width=round(1.4 * k), joint="curve")
-    d.line(
-        [(x + 2 * k, v - 5 * k), (x - 2 * k, v + 2 * k), (x + 2 * k, v + 1.4 * k), (x - k, v + 8 * k)],
-        fill=RED,
-        width=round(k),
-    )
-    f, big = art.font("Nimbus Sans", 3.1 * k), art.font("Nimbus Sans:bold", 4 * k)
-    x, v = at(196, 116)
-    d.text((x, v), "WARNING: HIGH VOLTAGE", font=big, fill=RED)
-    rows = (
-        "Disconnect power before removing this cover.",
-        "Refer servicing to qualified personnel.",
-        "No adjustments inside for the user.",
-    )
-    for i, t in enumerate(rows):
-        d.text((x, v + (6.4 + i * 4.6) * k), t, font=f, fill=RED)
-    for y, z, t in (
-        (196, 247, "BRIGHTNESS"),
-        (184, 225, "CUT-OFF"),
-        (72, 160, "HEIGHT"),
-        (74, 140, "WIDTH"),
-        (100, 270, "FOCUS"),
-    ):
+    def rows(y, z, lines, size, gap, bold=False):
         x, v = at(y, z)
-        d.text((x, v), t, font=f, fill=RED, anchor="lm")
+        f = art.font("Nimbus Sans:bold" if bold else "Nimbus Sans", size * k)
+        for i, t in enumerate(lines):
+            d.text((x, v + i * gap * k), t, font=f, fill=RED)
+
+    dot(69, 133, 24.6, (40, 118, 72))
+    for y, z in SPEAKER:
+        x, v = (REAR - y) * k, (lay.EDGE[1] - z) * k
+        for r, col in ((4.2, (196, 186, 140)), (3.4, (20, 34, 26))):
+            d.ellipse((x - r * k, v - r * k, x + r * k, v + r * k), fill=col)
+    dot(184, 306.5, 1.8, (24, 26, 25))
+    # hole over each adjuster, the arrow round it, its picture and its name in six languages
+    size = ("Width", "Largeur", "Breite", "Ampiezza", "Anchura", "Bredo")
+    names = (
+        (122, 311, size),
+        (228.5, 258.5, ("Cut-off", "Luminosit\u00e9 Maximum", "Helligkeitsgrenze", "Limite della Luminosit\u00e0", "Luminosidad M\u00e1xima", "Maximal Ljusstyrka")),
+        (221.5, 237.5, ("Focus", "Mise au Point", "Fokus", "Fuoco", "Foco", "Focus")),
+        (89, 222, ("Height", "Hauteur", "H\u00f6he", "Altezza", "Altura", "H\u00f6jd")),
+        (87, 202, ("Voltage", "Voltage", "Spannung", "Voltaggio", "Voltaje", "Utsp\u00e4nning")),
+    )  # fmt: skip
+    thin = round(0.4 * k)
+    for n, (y, z, lines) in enumerate(names):
+        dot(y, z, 4.5, (24, 26, 25))
+        x, v = at(y, z)
+        d.arc((x - 8.5 * k, v - 8.5 * k, x + 8.5 * k, v + 8.5 * k), 205, 335, fill=RED, width=thin)
+        for s in (-1, 1):
+            d.line([(x + s * 9.8 * k, v - 3.4 * k), (x + s * 7.7 * k, v - 3.6 * k), (x + s * 8.6 * k, v - 5.8 * k)], fill=RED, width=thin)  # fmt: skip
+        x += 21 * k
+        d.rounded_rectangle((x - 5.8 * k, v - 5.8 * k, x + 5.8 * k, v + 5.8 * k), k, outline=RED, width=thin)
+        if n == 1:
+            d.ellipse((x - 2 * k, v - 2 * k, x + 2 * k, v + 2 * k), outline=RED, width=thin)
+        elif n == 4:
+            for q in (-1, 1):
+                d.line([(x - 4.4 * k, v + q * k), (x + 4.4 * k, v + q * k)], fill=RED, width=thin)
+        else:
+            d.rounded_rectangle((x - 4 * k, v - 3.2 * k, x + 4 * k, v + 3.2 * k), 1.6 * k, outline=RED, width=thin)
+            a, b = {0: (3, 0), 2: (3.2, 2.2), 3: (0, 2.6)}[n]
+            d.line([(x - a * k, v - b * k), (x + a * k, v + b * k)], fill=RED, width=thin)
+            if n == 2:
+                d.line([(x - a * k, v + b * k), (x + a * k, v - b * k)], fill=RED, width=thin)
+        x0, v0 = x + 7.4 * k, v - 9 * k
+        f = art.font("Nimbus Sans:bold", 2.1 * k)
+        for i, t in enumerate(lines):
+            d.text((x0, v0 + i * 2.9 * k), t, font=f, fill=RED)
+    x, v = at(219.5, 104)
+    s = 43 * k
+    tri = [(x, v - s * 0.5), (x + s * 0.56, v + s * 0.5), (x - s * 0.56, v + s * 0.5)]
+    d.line([*tri, tri[0], tri[1]], fill=RED, width=round(2.4 * k), joint="curve")
+    bolt = [(2.2, -8), (-3, 3), (2.4, 0.6), (0.4, 11)]
+    d.line([(x + a * k, v + b * k) for a, b in bolt], fill=RED, width=round(1.8 * k), joint="curve")
+    d.polygon([(x + a * k, v + b * k) for a, b in ((-2.6, 9), (3, 9.6), (0, 15.4))], fill=RED)
+    danger = ("Danger: High Voltage", "Danger : Haute Tension", "Gefahr: Hohe Spannung", "Pericolo: Alta Tensione", "Peligro: Alta Tensi\u00f3n", "Varning! H\u00f6gsp\u00e4nning")  # fmt: skip
+    rows(192, 130, danger, 4.2, 5.8, True)
     return im

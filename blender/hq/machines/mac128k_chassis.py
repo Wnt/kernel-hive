@@ -1,4 +1,5 @@
-"""Sheet metal, disk drive and picture tube of the Macintosh 128K, in the frame of apple.py.
+"""Sheet metal, disk drive and picture tube of the Macintosh 128K. All of it is square to the front, so it is
+built behind the upright front of apple.py and then leaned with it.
 
 SCALED    from stills of the machine without its rear case (from behind, below and the right) against the
           bezel, the row of sockets and the 3.5-inch drive, whose sizes are known.
@@ -13,10 +14,10 @@ from indy_boards import cheap_box, loose, swatch
 from machines.lisa_boards import smooth
 from machines.lisa_chassis import screws
 
-TRAY = 37.0  # top of the shelf over the logic board
-REAR = 243.0
-BAY = (-4.0, 104.0, 53.0, 158.0, 130.6)  # disk drive's hood: left, right, front, rear, top
-DRIVE = (0.4, 99.6, 36.0, 156.0, 80.0)
+TRAY = 69.0  # top of the shelf over the logic board
+REAR = 257.0
+BAY = (-4.0, 104.0, 53.0, 158.0, 145.0)  # disk drive's hood: left, right, front, rear, top
+DRIVE = (0.4, 99.6, 36.0, 156.0, 91.0)
 NECK = 182.0
 
 
@@ -28,38 +29,48 @@ def _hole(pts, z):
 
 def chassis(m, arts):
     z, k = m["zinc"], loose(arts)
-    x0, x1 = -109.0, 109.0
-    tray = cheap_box((x1 - x0, REAR - 53, 1.2), (0, (53 + REAR) / 2, TRAY - 1.2), z)
+    x0, x1 = -106.6, 117.6  # either side of the logic board
+    cx, wide = (x0 + x1) / 2, x1 - x0
+    tray = cheap_box((wide, REAR - 53, 1.2), (cx, (53 + REAR) / 2, TRAY - 1.2), z)
     windows = (
         [(8, 136), (8, 86), (60, 86), (96, 116), (96, 136)],
-        [(-10, 212), (52, 150), (86, 150), (86, 226), (-10, 226)],
+        [(-10, 218), (52, 156), (86, 156), (86, 253), (-10, 253)],
         [(-34, 206), (-34, 128), (6, 128), (6, 176)],
-        [(-94, 206), (-94, 160), (-46, 160), (-46, 206)],
+        [(-94, 236), (-94, 160), (-46, 160), (-46, 236)],
         [(-96, 136), (-96, 72), (-46, 72), (-46, 136)],
     )
     geo.cut(tray, [_hole(w, TRAY) for w in windows], z)
-    rear = cheap_box((218, 1.2, 26), (0, REAR - 0.6, TRAY - 1.2), z)
+    geo.cut(tray, [geo.box("s", (42, 46, 12), (-99, 61, TRAY - 6), None, 0)], z)  # way out for the brightness control
+    rear = cheap_box((wide, 1.2, 26), (cx, REAR - 0.6, TRAY - 1.2), z)
     geo.cut(
         rear,
         [geo.cylinder("s", 8.6, REAR - 6, REAR + 6, "y", None, (x, TRAY + 11.6), 24) for x in (-78, -39, 0, 39, 78)],
         z,
     )
-    out = [tray, rear, cheap_box((218, 7, 1.2), (0, REAR - 4, TRAY + 23.6), z)]
+    out = [tray, rear, cheap_box((wide, 7, 1.2), (cx, REAR - 4, TRAY + 23.6), z)]
     for x in (x0, x1):  # flanks: up behind the front, down to the logic board
         s = 1 if x > 0 else -1
-        low = cheap_box((1.2, 168, TRAY - 18.6), (x - s * 0.6, 144, 18.6), z)
+        y0 = 62 if s > 0 else 82
+        side = [apple.upright(y0, 16), apple.upright(206, 14), (206, TRAY), (y0, TRAY)]
+        low = geo.prism("low", side, "x", min(x, x - s * 1.2), max(x, x - s * 1.2), z)
         holes = [
-            geo.cylinder("s", r, x - 5, x + 5, "x", None, (84 + 30 * i, 27.4), 20) for i, r in enumerate((7, 6, 5, 4))
+            geo.cylinder("s", r, x - 5, x + 5, "x", None, (y, 55.1), 20)
+            for r, y in ((7.2, 91.8), (6, 113), (5, 133), (4, 151))
         ]
+        for a, b in ((86, 113), (126, 153), (165, 193)):  # slots over the edge of the logic board
+            slot = [apple.upright(*q) for q in ((a, 21), (b, 21), (b, 24.5), (a, 24.5))]
+            holes.append(geo.prism("s", slot, "x", x - 5, x + 5, None))
         geo.cut(low, holes, z)
         out.append(low)
+        if s < 0:
+            continue
         out.append(
             geo.prism(
                 "rib",
                 [(53.6, TRAY), (66, TRAY), (62, TRAY + 26), (53.6, TRAY + 26)],
                 "x",
-                x - s * 1.2 if s > 0 else x,
-                x if s > 0 else x + 1.2,
+                x - 1.2,
+                x,
                 z,
             )
         )
@@ -90,13 +101,13 @@ def chassis(m, arts):
         out += [side, cheap_box((9, d - c, 1.2), (x - s * 4.5, (c + d) / 2, TRAY), hood)]
     screws(
         k,
-        [(x, y, 84 + 8, w) for x, w in ((a, "-x"), (b, "x")) for y in (72, 138)]
+        [(x, y, 103, w) for x, w in ((a, "-x"), (b, "x")) for y in (72, 138)]
         + [(x, y, TRAY + 1.2, "z") for x in (a - 5, b + 1) for y in (64, 146)],
         3,
     )
-    screws(k, [(x, REAR, TRAY + 4, "y") for x in (-100, 100)], 3)
+    screws(k, [(x, REAR, TRAY + 4, "y") for x in (-96, 106)], 3)
     out.append(k.make("bits", m["print"]))
-    return out
+    return [apple.tilt(o) for o in out]
 
 
 def drive(m, arts):
@@ -194,22 +205,23 @@ def drive(m, arts):
     out.append(
         geo.decal("label", 42, 13, (x1 + 0.05 - 0.4, 88, zb + 9), (0, 1, 0), (0, 0, 1), m["print"], arts["drive_label"])
     )
-    return out
+    return [apple.tilt(o) for o in out]
 
 
 def ribbon(m, arts, foot):
     """Flat cable from the rear of the drive, down through the shelf to its header on the logic board."""
     x0, x1, _, y1, zb = DRIVE
     x = (x0 + x1) / 2 - 22
-    fx, fy, fz = foot[1], foot[0], foot[2]
+    fx = foot[1]
+    fy, fz = apple.upright(foot[0], foot[2])
     path = [
         (x, y1 - 1, zb + 25),
         (x, y1 + 8, zb + 24),
         (x, y1 + 16, zb + 8),
-        (x + 1, y1 + 26, 66),
-        ((x + fx) / 2, y1 + 44, 57),
-        (fx, fy - 12, 52),
-        (fx, fy - 4, 44),
+        (x + 1, y1 + 32, zb - 8),
+        ((x + fx) / 2, y1 + 58, zb - 15),
+        (fx, y1 + 74, TRAY),
+        (fx, fy - 6, fz + 15),
         (fx, fy, fz + 9),
     ]
     pts = smooth([geo.Vector(p) for p in path], 6)
@@ -228,7 +240,7 @@ def ribbon(m, arts, foot):
     k.at(x, y1 - 1.6, zb + 21)
     k.box(27, 5, 9, "sigma")
     k.at()
-    return [k.make("bits", m["print"])]
+    return [apple.tilt(k.make("bits", m["print"]))]
 
 
 def _dense(pts, n):
@@ -311,10 +323,10 @@ def tube(m, arts, edge):
         for p in (
             (101, 30, 84),
             (90, 56, 74),
-            (58, 90, 54),
-            (32, 106, 36),
-            (-10, 110, 42),
-            (-58, 88, 62),
+            (56, 92, 46),
+            (32, 106, 34),
+            (-10, 110, 38),
+            (-56, 92, 48),
             (-88, 58, 78),
             (-101, 30, 84),
         )
@@ -341,7 +353,7 @@ def tube(m, arts, edge):
         patch(arts["high_voltage"], m["print"], 38, 14, 80, 4, 90),
     ]
     for o in out:
-        geo.move(o, (0, 0, cz))
+        apple.tilt(geo.move(o, (0, 0, cz)))
     return [*out, *edge]
 
 
@@ -363,13 +375,13 @@ def neck_socket(m, arts):
             for p in (
                 (x, NECK + 3, z),
                 (x - 8, NECK + 14, z - 6),
-                (-34, NECK + 14 - i, 206 + i * 2),
-                (-72, 188, 200 + i * 3),
-                (-98, 189, 188 + i * 4),
+                (-34, NECK + 14 - i, 216 + i * 2),
+                (-72, 188, 218 + i * 3),
+                (-98, 183, 224 + i * 4),
             )
         ]
         out.append(swatch(geo.tube("wire", smooth(pts), 0.9, m["print"], 5, 1), arts[c]))
-    return out
+    return [apple.tilt(o) for o in out]
 
 
 def anode_lead(m, arts):
@@ -379,16 +391,16 @@ def anode_lead(m, arts):
     k.tube([(17, -1), (17, 1), (13, 4), (7, 8), (6, 13), (3, 14)], "sleeve", n=26)
     k.at()
     path = [
-        (-64, 160, 266),
-        (-58, 158, 257),
-        (-44, 154, 250),
-        (-14, 151, 250),
-        (22, 146, 252),
-        (54, 134, 251),
-        (84, 122, 245),
-        (93, 107, 230),
-        (86, 98, 219),
-        (75, 90, 217),
+        (-64, 150, 299),
+        (-58, 149, 288),
+        (-44, 148, 276),
+        (-14, 146, 268),
+        (22, 142, 264),
+        (54, 133, 259),
+        (84, 122, 252),
+        (93, 107, 237),
+        (86, 98, 226),
+        (75, 90, 224),
     ]
     lead = geo.tube("lead", smooth([geo.Vector(p) for p in path]), 2.3, m["print"], 8, 1)
-    return [k.make("bits", m["print"]), swatch(lead, arts["capred"])]
+    return [apple.tilt(o) for o in (k.make("bits", m["print"]), swatch(lead, arts["capred"]))]

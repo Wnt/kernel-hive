@@ -35,19 +35,18 @@ def _is(ob, names):
 def hollow(shell, mat):
     """The closed machine's rear case is solid: give it walls, and holes where the boards reach through."""
     hw = 118.2
-    prof = [(-6, 9), (237, 9), (237, 46), (244.6, 48), (272.4, 259.4), (247.4, 312.8), (12, 339.4), (-6, 340)]
+    prof = [(-6, 9), (268.8, 9), (268.8, 39), (272.8, 41), (272.8, 277.4), (246.2, 321.6), (50, 339), (-6, 343)]
     room = geo.prism("s", prof, "x", -hw, hw, None)
-    grip = geo.box("s", (113, 220, 120), (0, 219, 258), None, 0)
+    grip = geo.box("s", (110, 220, 120), (0, 234.6, 275), None, 0)
     geo.cut(room, [grip], None)
     geo.cut(shell, [room], mat)
-    lean = -7.6
     ways = [
-        ((26, 30, 75), (-94.8, 277, 171.5)),
-        ((15.6, 30, 30.4), (-92, 277, 130.4)),
-        ((24, 34, 29.8), (-91.4, 270, 83.5)),
+        geo.box("s", (26, 30, 76), (-93.2, 276, 182), None, 0),
+        geo.box("s", (15, 30, 31.4), (-93.1, 276, 136.3), None, 0),
+        geo.box("s", (24, 34, 31.4), (-93.4, 269, 85.3), None, 0),
     ]
-    for size, at in ways:
-        geo.cut(shell, [geo.move(geo.box("s", size, at, None, 0), (0, 0, 0), (lean, 0, 0), (0, 277, 260))], mat)
+    for tool in ways:
+        geo.cut(shell, [tool], mat)
     return shell
 
 
@@ -64,15 +63,17 @@ def insides(a, arts, kit):
         geo.move(o, tuple(-c for c in CPU))
     case = m["case"]
     hollow(next(o for o in rear if o.name == "shell"), case)
-    bezel, foot = (next(o for o in front if o.name == n) for n in ("bezel", "foot"))
+    bezel, foot, arm = (next(o for o in front if o.name == n) for n in ("bezel", "foot", "arm"))
     # room behind the front for the flange of the tube and the front edge of the logic board
-    geo.cut(bezel, [geo.box("s", (206, 12, 172), (0, 22, 231 - 86), None, 0)], case)
-    walls = [geo.box("s", (112, 24, 80), (-61, 17, 62), None, 0), geo.box("s", (120, 20, 80), (57, 21.4, 62), None, 0)]
-    geo.cut(bezel, walls, case)
+    geo.cut(bezel, [apple.tilt(geo.box("s", (206, 12, 172), (0, 21, apple.OZ - 86), None, 0))], case)
+    walls = [geo.box("s", (112, 24, 80), (-61, 17, 73), None, 0), geo.box("s", (120, 20, 80), (57, 21.4, 73), None, 0)]
+    geo.cut(bezel, [apple.tilt(o) for o in walls], case)
     for o in front:  # the dark joint is a plate: only its rim shows on the closed machine
         if o.name.startswith("gap"):
-            geo.cut(o, [geo.box("s", (235, 60, 340), (0, 30, 1), None, 0)], None)
-    geo.cut(foot, [geo.box("s", (228, 16, 40), (0, 45, 8), None, 0)], case)
+            geo.cut(o, [geo.box("s", (236.6, 60, 340), (0, 30, 1), None, 0)], None)
+    for o in (arm, foot):
+        geo.cut(o, [apple.tilt(geo.box("s", (236, 60, 30), (0, 47.2, 58.2), None, 0))], case)
+    geo.cut(foot, [geo.box("s", (236, 24, 90), (0, 48, 8), None, 0)], case)
     foot_at = bd.on_logic(*bd.lay.SOCKET_DISK[:2])
     plug = bd.on_logic(*bd.lay.SOCKET_POWER[:2])
     out = {
@@ -116,13 +117,13 @@ INFO = {
                   [(2, (0, 330, 0), (0, 0.6)), (2, (440, -270, 0), (0.6, 1))], 2048, None),
     "logic_board": ("Logic board", "Motorola 68000 at 7.8 MHz, 128 KB of memory in sixteen chips and 64 KB of ROM.", [(3, (0, 330, 0), (0.25, 0.75)), (3, (0, 40, 0), (0.75, 1))], 2048, None),
     "cable_ribbon": ("Disk drive ribbon", "", [(3, (0, 0, 9), (0, 0.25))], None, "disk_drive"),
-    "cable_harness": ("Power and video harness", "", [(3, (0, 0, 30), (0, 0.25))], None, "analog_board"),
-    "analog_board": ("Analog board", "Power supply, deflection and high voltage for the picture tube. There is no fan: air rises past it.", [(4, (-250, 0, 0), (0.35, 1))], 2048, None),
-    "cable_neck": ("Socket of the tube", "", [hinge(4, (-98, 129, 200), (0, 0, 1), 11, (0, 0.35))], None, "analog_board"),
-    "cable_anode": ("High voltage lead", "Carries about 12,000 volts while the machine runs.", [hinge(4, (-64, 100, 266), (0, 0, 1), 24, (0, 0.35))], None, "analog_board"),
+    "cable_harness": ("Power and video harness", "", [(3, (0, 0, 46), (0, 0.25))], None, "analog_board"),
+    "analog_board": ("Analog board", "Power supply, deflection and high voltage for the picture tube. There is no fan: air rises past it.", [(4, (0, 35, 0), (0.35, 0.55)), (4, (-250, 0, 0), (0.55, 1))], 2048, None),
+    "cable_neck": ("Socket of the tube", "", [hinge(4, (-98, 175, 205), (0, 0, 1), 11, (0, 0.35))], None, "analog_board"),
+    "cable_anode": ("High voltage lead", "Carries about 12,000 volts while the machine runs.", [hinge(4, (-64, 118, 275), (0, 0, 1), 24, (0, 0.35))], None, "analog_board"),
     "insulating_card": ("Insulating card", "", [(5, (-90, 0, 0))], 512, "analog_board"),
     "chassis": ("Chassis", "Steel shelf between the logic board and the drive, with the drive's hood.", [(6, (0, 190, 0))], 1024, None),
-    "disk_drive": ("Disk drive", "Sony 3.5-inch, single-sided: 400 KB a disk.", [(7, (0, 130, 0), (0, 0.6)), (7, (0, 0, 120), (0.6, 1))], 1024, "chassis"),
+    "disk_drive": ("Disk drive", "Sony 3.5-inch, single-sided: 400 KB a disk.", [(7, (0, 129, -14.7), (0, 0.6)), (7, (0, 0, 120), (0.6, 1))], 1024, "chassis"),
     "picture_tube": ("Picture tube", "Samsung 9-inch monochrome, 512 by 342 dots.", [(8, (0, 60, 0), (0, 0.4)), (8, (0, 0, 260), (0.4, 1))], 1024, None),
     "screen": ("Screen", "", [], None, "picture_tube"),
 }  # fmt: skip
