@@ -438,13 +438,13 @@ def open_kit(a, arts, built):
     tray = units.tray(m, uv, rects)
     for g in (*sheets.values(), tray):
         plated(g, {"zinc": m["sheet"]})
-    turn = [UP(4, 100, (0, 0.4)), op.hinge(4, (-192, 0, -2), (0, 1, 0), -180, (0.25, 1))]
+    turn = [UP(4, 106, (0, 0.4)), op.hinge(4, (-192, 0, -2), (0, 1, 0), -180, (0.25, 1))]
     out = [UP(7, 130, (0.14, 0.66)), up(7, (0, 235, 0), (0.6, 1))]  # supply, fan and leads together
     # main board: front edge up over the wall and the front posts, forward by the length of its slots until the connectors
     # leave their openings, then up off the tall posts and level again
     foot = (0, lay.Y0 + 268, ZB)
-    pull = [op.hinge(10, foot, (1, 0, 0), 13, (0.6, 1)), up(10, (0, -8.3, 0), (0.025, 0.26)), up(10, (0, -0.7, 0), (0.28, 0.38)), UP(10, 105, (0.27, 1)),
-            up(10, (0, -7, 0), (0.6, 1)), op.hinge(10, foot, (1, 0, 0), -13, (0, 0.27))]  # fmt: skip
+    pull = [op.hinge(10, foot, (1, 0, 0), 13, (0.6, 1)), up(10, (0, -6.8, 0), (0.025, 0.26)), up(10, (0, -1.2, 0), (0.29, 0.37)), UP(10, 105, (0.27, 1)),
+            up(10, (0, -8, 0), (0.6, 1)), op.hinge(10, foot, (1, 0, 0), -13, (0, 0.27))]  # fmt: skip
     parts = [
         P("base", "Lower case", [*base["tray"], *tray], ao=(1536, 1024), note="Posts pass through the main board and carry the metal frame."),
         P("mouse", "Mouse", shell["mouse"] + shell["cables"], [up(1, (90, 0, 0), (0, 0.4))], ao=(512, 512), note="Three buttons."),
@@ -460,7 +460,7 @@ def open_kit(a, arts, built):
         P("psu", "Power supply", sheets["psu"], out, ao=(1024, 512), note="Sony APS-09, 100 to 240 V."),
         P("fan", "Fan", sheets["fan"], [*out, up(7, (-40, 0, 0), (0.6, 1))], ao=(512, 512), note="Blows out through the grille at the left rear corner."),
         P("connector_power", "Main board power lead", units.power_leads(m, uv, rects), [UP(7, 4.5, (0, 0.06)), up(7, (0, -3.4, 0), (0.05, 0.14)), *out]),
-        P("connector_disk", "Disk power lead", units.disk_leads(m, uv, rects), [up(6, (-9, 0, 14), (0, 0.15)), *out]),
+        P("connector_disk", "Disk power lead", units.disk_leads(m, uv, rects), [up(6, (-9, 0, 24), (0, 0.15)), *out]),
         P("frame", "Metal frame", sheets["frame"], [UP(8, 215, (0, 0.7)), up(8, (110, 260, 0), (0.6, 1))], ao=(1024, 1024), note="Carries the drives and the supply above the main board."),
         P("card_serial", "Serial card RSL-01", serial_card(m, uv, rects, flat, base["card"]), [up(9, (0, 150, 0))], ao=(512, 512), note="One more RS-232C port, in the expansion slot."),
         P("mainboard", "Main board MPU-16", board, [*pull],

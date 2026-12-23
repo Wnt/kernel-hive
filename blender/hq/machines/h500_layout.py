@@ -18,7 +18,7 @@ SCREWS = [(33.02, 6.35), (165.1, 6.35), (237.49, 6.35), (10.16, 163.83), (165.1,
 # name, first a of the body, b of its middle, length
 SLOTS = [("x1", 42.6, 163.0, 25.0), ("x16", 42.6, 184.6, 89.6), ("x4", 42.6, 223.0, 39.0), ("x16", 42.6, 244.6, 89.6), ("x4", 42.6, 284.6, 39.0)]  # fmt: skip
 DIMMS = [186.3, 195.7, 205.1, 214.5]  # a of the closed model's lit sticks; the photo has 183.5, 194, 204.5, 214
-DIMM_B = 88.6  # middle of the memory sockets; 85.6 in the photo, 92.5 in the closed model
+DIMM_B = 85.6  # middle of the memory sockets
 M2 = [(155.3, 162.0), (152.6, 265.5)]
 NUTS = [(77.0, 162.5), (96.8, 162.5), (114.8, 162.5), (73.7, 266.0), (93.6, 266.0), (111.6, 266.0)]
 BATTERY = (104.2, 225.6)
@@ -140,3 +140,12 @@ TOPPANEL = (28.2, 145.0, 163.2, 158.2)  # lid with the maker's mark, and the fla
 TOPPLATE = (72.8, 158.2, 154.6, 178.0)
 GRILLE = (166.6, 198.0, 243.2, 264.9)
 CORNER = {"a": (26.2, 58.7), "b": (10.4, 34.8), "end_a": 166.4, "end_b": 138.4}
+
+# --- the cooler's loop in the case frame, shared by the closed and the open model -------------------------
+
+# two swivelling elbows at the pump, then each hose from there to the radiator; it hangs over the graphics card without touching
+ELBOWS = [(29.0, 37.0, 330.0), (29.0, 43.0, 308.6)]
+HOSES = [
+    [ELBOWS[0], (17, 36, 328), (5, 26, 313), (-3, 8, 290), (-9, -16, 269), (-14, -42, 264), (-19, -61, 283), (-22, -67, 325), (-22, -79, 368), (-18, -97, 392), (-12, -114, 386), (-12, -128, 385)],
+    [ELBOWS[1], (16, 42, 306), (3, 31, 295), (-10, 10, 275), (-20, -14, 262.5), (-28, -42, 261), (-34, -65, 276), (-35, -76, 316), (-31, -88, 352), (-25, -103, 372), (-19, -117, 371), (-18, -128, 371)],
+]  # fmt: skip

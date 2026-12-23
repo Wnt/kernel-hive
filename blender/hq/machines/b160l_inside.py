@@ -377,7 +377,7 @@ def open_kit(m, arts, unit):
         P("retainer_memory", "Memory retainer", memory_clip(m, uv, rects), [up(7, (0, 0, 110), (0.3, 1))], note="Keeps the memory modules in their sockets."),
         P(T, "Storage tray", dr.tray(m, uv, rects, u["scsi"]), [up(6, (0, -26, 0), (0, 0.18)), up(6, (0, 0, 100), (0.14, 0.45)), up(6, (0, 526, 0), (0.42, 1))], ao=(1024, 1024),
           note="Carries the drives above the system board."),
-        P("panel_drives", "Storage tray cover", dr.cover(m, uv, rects), [up(3, (0, -12, 0), (0, 0.15)), up(3, (0, 0, 90), (0.12, 0.4)), up(3, (-150, 492, 0), (0.36, 0.86)), up(3, (0, 0, -60), (0.84, 1))],
+        P("panel_drives", "Storage tray cover", dr.cover(m, uv, rects), [up(3, (0, -12, 0), (0, 0.15)), up(3, (0, 0, 90), (0.12, 0.4)), up(3, (-150, 492, 0), (0.36, 0.86)), up(3, (0, 0, -56), (0.84, 1))],
           ao=(1024, 1024), note="The label shows how the machine comes apart."),
         P("floppy_carrier", "Floppy carrier", dr.carrier(m, uv, rects), [up(5, (0, 0, 60), (0, 0.6))], T, note="Empty pan for a 3.5-inch floppy drive, an option."),
         P("disk", "Hard disk", dr.disk(m, uv, rects), [up(5, (0, 0, 60), (0.2, 0.9))], T, note="3.5-inch SCSI disk on a slide that locks without tools."),

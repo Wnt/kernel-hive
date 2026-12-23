@@ -108,7 +108,9 @@ def chassis(m, arts, panel):
     out.append(cheap_box((x1 - SPLIT, 1, 5), (cx, B - 12, top - 4), z))
     out.append(cheap_box((160, 5, w), (SPLIT + 80, FRONT + 2.5, top), z))
     out.append(cheap_box((5, 320, w), (x1 - 2.5, B - 170, top), z))
-    out.append(cheap_box((4, 316, w), (SPLIT + 2.6, B - 170, 61.5), z))
+    # the rim stops at the opening of the loom: the supply lifts straight out with its wires
+    for y0, y1 in ((B - 328, LOOM_Y - 21), (LOOM_Y + 13, B - 12)):
+        out.append(cheap_box((4, y1 - y0, w), (SPLIT + 2.6, (y0 + y1) / 2, 61.5), z))
     for x in (-50, 88):
         out.append(geo.prism("lance", [(x - 3, B - 8), (x + 3, B - 8), (x, B - 5)], "z", top + 1, top + 1.5, z))
     # inner brackets of the two option slots, lip at the foot
@@ -358,10 +360,10 @@ def lid_inside(m):
 # name: Finnish, English, one sentence, moves (step, (x, y, z) in mm)
 INFO = {
     "panel_lid": ("Plastic cover", "One moulding without screws; the latch at the rear releases it.",
-                  [(1, (0, 0, 3)), (1, (0, -46, 0)), (2, (0, -12, 0)), (2, (0, 0, 330)), (2, (0, 202, 0))]),
+                  [(1, (0, 0, 3)), (1, (0, -46, 0)), (2, (0, -22, 0)), (2, (0, 0, 330)), (2, (0, 212, 0))]),
     "drive_cage_top": ("Upper drive bracket", "Fitted even when empty, as it holds up the monitor that stands on the cover.",
                        [(3, (-3, 0, 0)), (3, (0, 0, 150)), (3, (190, 0, 0))]),
-    "cable_scsi": ("SCSI cable", "The ribbon, its terminator and the disk's power lead.", [(4, (0, 5, 0)), (4, (0, 0, 130)), (4, (70, -210, 0))]),
+    "cable_scsi": ("SCSI cable", "The ribbon, its terminator and the disk's power lead.", [(4, (0, 0, 130)), (4, (70, -205, 0))]),
     "hdd": ("Hard disk", "The 3.5-inch SCSI disk that IRIX starts from.", [(5, (0, 0, 25)), (5, (0, 4, 0)), (5, (0, 0, 80)), (5, (190, -30, 0))]),
     "drive_cage": ("Lower drive bracket", None, [(6, (-6, 6, 0)), (6, (0, 0, 70)), (6, (196, -36, 0)), (6, (0, 0, -48))]),
     "card_cpu": ("CPU module", "The MIPS processor sits under the pin heat sink. Two screws hold the module.",

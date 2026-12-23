@@ -121,11 +121,7 @@ def aer(m, arts, at, axes, light=None):
 # --- liquid cooler ---------------------------------------------------------------------------------------
 
 RAD = (-67.0, 55.0, -157.0, -130.0, 127.0, 403.0)
-ELBOWS = [(29.0, 37.0, 330.0), (29.0, 43.0, 308.6)]
-HOSES = [
-    [ELBOWS[0], (17, 36, 328), (5, 26, 313), (-3, 8, 290), (-9, -16, 269), (-14, -42, 264), (-19, -61, 283), (-22, -67, 325), (-22, -79, 368), (-18, -97, 392), (-12, -114, 386), (-12, -128, 385)],
-    [ELBOWS[1], (16, 42, 306), (3, 31, 295), (-10, 10, 275), (-20, -14, 262.5), (-28, -42, 261), (-34, -65, 276), (-35, -76, 316), (-31, -88, 352), (-25, -103, 372), (-19, -117, 371), (-18, -128, 371)],
-]  # fmt: skip
+ELBOWS, HOSES = lay.ELBOWS, lay.HOSES
 
 
 def cooler(m, arts):
@@ -274,58 +270,43 @@ def bx(k, x0, x1, y0, y1, z0, z1, col, top=None):
     k.at((x0 + x1) / 2, (y0 + y1) / 2, z0).box(x1 - x0, y1 - y0, z1 - z0, col, top=top, floor=True)
 
 
-ENDS = {"atx": (88.0, -82.0, 258.0), "eps": (88.0, 170.0, 356.0), "gpu": (44.0, 26.0, 66.0)}
+# where the bound leads end: at their plugs on the board, and (with "_in") near the power supply
+ENDS = {
+    "atx": (88.0, -82.0, 258.0),
+    "eps": (88.0, 170.0, 356.0),
+    "gpu": (44.0, 26.0, 66.0),
+    "atx_in": (88.0, -36.0, 112.0),
+    "eps_in": (88.0, 52.0, 118.0),
+}
 
 
 def loom(m, arts):
-    """Leads of the power supply up to where they turn towards their plugs, with the plugs in the supply itself."""
+    """The two long leads of the power supply as they lie behind the tray, bound with ties. Their loose ends are drawn by the player."""
+    k = Kit(arts)
+    bundle(k, 20, [ENDS["atx_in"], (88, -46, 134), (88, -66, 190), (88, -80, 232), ENDS["atx"]])
+    bundle(k, 8, [ENDS["eps_in"], (88, 66, 150), (88, 112, 214), (88, 152, 276), (88, 168, 326), ENDS["eps"]])
+    for at, r in (((88, -57, 162), 10), ((88, 90, 183), 7.5)):
+        k.at(*at).box(r * 1.7, r * 1.9, 3.0, "ink", floor=True)
+    # shrunk sleeves where the loose ends begin
+    for n, w, d in (("atx", 13.4, 19.2), ("atx_in", 13.4, 19.2), ("eps", 8.8, 14.8), ("eps_in", 8.8, 14.8)):
+        x, y, z = ENDS[n]
+        z0 = z - 2 if n.endswith("_in") else z - 14
+        bx(k, x - w / 2, x + w / 2, y - d / 2, y + d / 2, z0, z0 + 16, "ink")
+    return [k.make("bits_loom", m["inside"])]
+
+
+def plugs_supply(m, arts):
+    """The four plugs in the supply itself, with the short leads that stay in the basement."""
     k = Kit(arts)
     for x0, x1, z in ((-47.6, 14.2, 84.7), (15.2, 50.0, 84.7), (15.2, 33.0, 56.7), (-47.4, -33.4, 56.7)):
         bx(k, x0 + 0.5, x1 - 0.5, 46, 61.2, z - 4.4, z + 4.4, "ink")
         bx(k, (x0 + x1) / 2 - 2.4, (x0 + x1) / 2 + 2.4, 50, 61, z + 4.4, z + 6.4, "ink")
-    bundle(
-        k,
-        20,
-        [
-            (-17, 46, 84.7),
-            (-12, 32, 80),
-            (18, 12, 62),
-            (62, -4, 58),
-            (84, -20, 82),
-            (88, -44, 130),
-            (88, -66, 190),
-            (88, -80, 232),
-            ENDS["atx"],
-        ],
-    )
-    bundle(
-        k,
-        8,
-        [
-            (33, 46, 84.7),
-            (40, 34, 82),
-            (62, 36, 74),
-            (84, 44, 100),
-            (88, 66, 150),
-            (88, 112, 214),
-            (88, 152, 276),
-            (88, 168, 326),
-            ENDS["eps"],
-        ],
-    )
     bundle(k, 14, [(24, 46, 56.7), (27, 38, 54), (36, 30, 56), ENDS["gpu"]])
-    bundle(
-        k, 4, [(-40, 46, 56.7), (-40, 30, 50), (-20, 10, 40), (30, 6, 36), (60, 12, 38)], r=1.3
-    )  # spare drive string, tied back
-    for at, r in (((88, -57, 162), 10), ((88, 90, 183), 7.5)):
-        k.at(*at).box(r * 1.7, r * 1.9, 3.0, "ink", floor=True)
-    x, y, z = ENDS["atx"]  # shrunk sleeves where the loose ends begin
-    bx(k, x - 7, x + 6.4, y - 9.6, y + 9.6, z - 14, z + 2, "ink")
-    x, y, z = ENDS["eps"]
-    bx(k, x - 4.4, x + 4.4, y - 7.4, y + 7.4, z - 14, z + 2, "ink")
+    # spare drive string, tied back
+    bundle(k, 4, [(-40, 46, 56.7), (-40, 30, 50), (-20, 14, 44), (8, 14, 42), (24, 22, 42)], r=1.3)
     x, y, z = ENDS["gpu"]
     k.at(x, y, z, 0, 40).box(17, 10, 12, "ink", z=-10, floor=True)
-    return [k.make("bits_loom", m["inside"])]
+    return [k.make("bits_plugsupply", m["inside"])]
 
 
 def plug_atx(m, arts):

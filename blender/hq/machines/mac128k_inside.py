@@ -106,6 +106,7 @@ def insides(a, arts, kit):
 
 
 # id: name, note, motions (step, by, span), side of its AO map, parent
+RESTS = {"cable_harness": ("analog_board",)}  # soft or sliding parts that stay in their holder
 INFO = {
     "front_bezel": ("Front bezel", "Carries the picture tube and, under its lip, the brightness wheel.", [], 1024, None),
     "keyboard": ("Keyboard", "58 keys and no cursor keys: the pointing was left to the mouse.", [(1, (0, -130, 0))], 1024, None),
@@ -116,14 +117,14 @@ INFO = {
     "rear_case": ("Rear case", "On the real one the signatures of the design team are moulded inside. Five Torx screws hold it, one of them in the battery compartment.",
                   [(2, (0, 330, 0), (0, 0.45)), (2, (0, 0, 50), (0.45, 0.55)), (2, (440, 0, 0), (0.55, 0.75)), (2, (0, -270, 0), (0.75, 0.9)), (2, (0, 0, -50), (0.9, 1))], 2048, None),
     "logic_board": ("Logic board", "Motorola 68000 at 7.8 MHz, 128 KB of memory in sixteen chips and 64 KB of ROM.", [(3, (0, 330, 0), (0.25, 0.75)), (3, (0, 40, 0), (0.75, 1))], 2048, None),
-    "cable_ribbon": ("Disk drive ribbon", "", [(3, (0, 0, 9), (0, 0.25))], None, "disk_drive"),
-    "cable_harness": ("Power and video harness", "", [hinge(3, (-94, 152, 224), (65, -66, 8), 5, (0, 0.25)), hinge(4, (-94, 152, 224), (65, -66, 8), 11, (0, 0.35))], None, "analog_board"),
-    "analog_board": ("Analog board", "Power supply, deflection and high voltage for the picture tube. There is no fan: air rises past it.", [(4, (0, 35, 0), (0.35, 0.55)), (4, (-250, 0, 0), (0.55, 1))], 2048, None),
+    "cable_ribbon": ("Disk drive ribbon", "", [(3, (0, 0, 9), (0, 0.25)), (7, (0, 0, 48), (0, 0.12))], None, "disk_drive"),
+    "cable_harness": ("Power and video harness", "", [hinge(3, (-94, 152, 224), (65, -66, 8), 3, (0, 0.25))], None, "analog_board"),
+    "analog_board": ("Analog board", "Power supply, deflection and high voltage for the picture tube. There is no fan: air rises past it.", [(4, (0, 3, 0), (0.35, 0.4)), (4, (-6, 0, 0), (0.4, 0.46)), (4, (0, 0, 48), (0.46, 0.58)), (4, (0, 32, 0), (0.58, 0.64)), (4, (-244, 0, 0), (0.64, 0.88)), (4, (0, 0, -48), (0.88, 1))], 2048, None),
     "cable_neck": ("Socket of the tube", "", [hinge(4, (-98, 175, 205), (0, 0, 1), 11, (0, 0.35))], None, "analog_board"),
     "cable_anode": ("High voltage lead", "Carries about 12,000 volts while the machine runs.", [hinge(4, (-64, 118, 275), (0, 0, 1), 32, (0, 0.35))], None, "analog_board"),
     "insulating_card": ("Insulating card", "", [(5, (-90, 0, 0))], 512, "analog_board"),
     "chassis": ("Chassis", "Steel shelf between the logic board and the drive, with the drive's hood.", [(6, (0, 190, 0))], 1024, None),
-    "disk_drive": ("Disk drive", "Sony 3.5-inch, single-sided: 400 KB a disk.", [(7, (0, 129, -8), (0, 0.6)), (7, (0, 0, 120), (0.6, 1))], 1024, "chassis"),
+    "disk_drive": ("Disk drive", "Sony 3.5-inch, single-sided: 400 KB a disk.", [(7, (0, 129, -8), (0.12, 0.6)), (7, (0, 0, 120), (0.6, 1))], 1024, "chassis"),
     "picture_tube": ("Picture tube", "Samsung 9-inch monochrome, 512 by 342 dots.", [(8, (0, 60, 0), (0, 0.4)), (8, (0, 0, 260), (0.4, 1))], 1024, None),
     "screen": ("Screen", "", [], None, "picture_tube"),
 }  # fmt: skip
@@ -138,7 +139,7 @@ def open_kit(a, arts):
     made = []
     for name, (label, note, moves, size, parent) in INFO.items():
         part = Part(
-            name, label, objs.pop(name), [q if isinstance(q, dict) else move(*q) for q in moves], parent, note=note
+            name, label, objs.pop(name), [q if isinstance(q, dict) else move(*q) for q in moves], parent, note=note, rests=RESTS.get(name, ())
         )
         part.ao = (size, size) if size else None
         made.append(part)

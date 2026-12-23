@@ -96,7 +96,7 @@
    ["Monitor", "HP EliteDisplay E232, 23 inches, 549 × 337 mm panel, from HP's figures and photos of one."],
    ["Keyboard", "Dell KB216, US layout, 442 × 127 mm, from Dell's data sheet and product photo."],
    ["Mouse", "Logitech M100, 113 × 62 × 38 mm by Logitech's figures. Outline from the maker's photo."],
-   ["Estimates", "Order of the graphics card's outputs, rear of the power supply, plugs, the monitor's sockets, keyboard and mouse seen from the side. Left out: power cords and serial numbers."]
+   ["Estimates", "Depth of the cable bar, openings of the front frame, depth of the graphics card's power leads, plugs, the monitor's sockets, keyboard and mouse seen from the side. Left out: power cords and serial numbers."]
   ],
   "open": [[-1.25, 0.72, 0.85], [-0.3, 0.23, 0]],
   "apart": [[-1.6, 0.9, 1.4], [-0.15, 0.25, 0]]

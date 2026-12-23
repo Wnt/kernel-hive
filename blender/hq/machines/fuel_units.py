@@ -359,7 +359,7 @@ def supply(m, arts):
         s, t = math.cos(a) * (2 + i * 0.36), math.sin(a) * (2 + i * 0.36)
         py = ty + (i // 2 - 5) * 4.2
         px = tx + (2.4 if i % 2 else -2.4)
-        way = [(sx, sy + s, 130 + t), (sx + 14, sy + s, 130 + t), (sx + 44 + s, sy - 10, 138 + t), (sx + 76 + s * 1.5, sy - 48 + t, 136 + t), (sx + 90 + s * 1.5, sy - 90 + t * 1.6, 108 + s * 2), (px + s * 0.6, py + t * 0.4, 66), (px, py, 34), (px, py, 27)]  # fmt: skip
+        way = [(sx, sy + s, 130 + t), (sx + 14, sy + s, 130 + t), (sx + 42 + s, sy - 10, 138 + t), (sx + 68 + s * 1.5, sy - 48 + t, 136 + t), (sx + 81 + s * 1.5, sy - 90 + t * 1.6, 108 + s * 2), (px + s * 0.6, py + t * 0.4, 66), (px, py, 34), (px, py, 27)]  # fmt: skip
         k.wire(_smooth(way), 1.3, c, 6)
     k.box(12, 54, 9, "header", tx, ty, 18.7)
     k.at(sx + 1, sy, 130, ry=90)
