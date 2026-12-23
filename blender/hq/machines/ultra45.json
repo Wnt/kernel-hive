@@ -613,8 +613,16 @@
     "The right-hand side and the underside, for which no photo was found; the depth of the recesses; the dim shapes behind the holes; the shape of the video plug."
    ],
    [
+    "Inside",
+    "Places on the system board, in the fan tray and in the disk bays measured from Sun's own straight-on photo of the open machine, which shows two processors and eight memory slots. What comes apart, and in which order, follows Sun's service manual."
+   ],
+   [
+    "Estimates inside",
+    "How far every part stands up from the board, the solder side, the tracks, the underside of the processors, the sizes of the backplanes and the power supply, the circuit board of the audio module, and the far ends of the cables."
+   ],
+   [
     "Left out",
-    "Serial numbers, approval numbers too small to read, the power cords, and the inside of the machine."
+    "Serial numbers, approval numbers too small to read, and the power cords."
    ]
   ],
   "cams": [
@@ -762,5 +770,49 @@
     ]
    ]
   ]
- }
+ },
+ "open": [
+  {
+   "unit": "ultra45",
+   "name": "Computer",
+   "views": {
+    "0": [
+     [
+      -0.95,
+      0.8,
+      1.6
+     ],
+     [
+      0,
+      0.19,
+      -0.02
+     ]
+    ],
+    "2": [
+     [
+      -1.315,
+      0.64,
+      0.494
+     ],
+     [
+      -0.375,
+      0.23,
+      -0.006
+     ]
+    ],
+    "10": [
+     [
+      -2.15,
+      1.12,
+      1.3
+     ],
+     [
+      -0.46,
+      0.43,
+      -0.04
+     ]
+    ]
+   }
+  }
+ ]
 }

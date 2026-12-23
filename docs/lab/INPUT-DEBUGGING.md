@@ -873,13 +873,16 @@ Some stations cannot be driven naively:
   — including a button-only one, which walks the pointer mid-click through any
   check that already passed. Zero-valued relative events are dropped by QEMU and
   do NOT drain it; a residue needs real +/-1 events, one sync each. It never
-  arises while the station runs `x11warp` (that sink sends no relative motion at
-  all), only on the fallback path. Measured evidence and the exact numbers are
+  arises while the station runs `x11warp` (that sink moves relatively only in a
+  drag, in steps of 100 or less), only on the fallback path. Measured evidence and the exact numbers are
   in [`../guests/sunos414.md`](../guests/sunos414.md#the-sun-mouse-accumulator-a-127-pixel-trap-on-the-fallback-path).
-- **That guest's Y axis is INVERTED** relative to QEMU relative input — a
-  positive `dy` moves the guest pointer UP — and OpenWindows ships pointer
-  acceleration `2/1` threshold `15`. Anything that reckons deltas on sunos414 is
-  neither 1:1 nor sign-aligned unless it accounts for both.
+- **OpenWindows ships pointer acceleration `2/1`**, so a relative count moves the
+  sunos414 pointer 2 px until acceleration is set to 1/1.
+- **A drag that stops after its first step, on a station that warps through X,
+  is an `XGrabServer`**: olwm holds one for every window move, resize and held
+  menu, and a grabbed server reads nobody else's requests. Test it with a
+  `QueryPointer` during the drag; the fix is `SH_X11WARP_GRAB=relative`
+  ([`../guests/sunos414.md`](../guests/sunos414.md#dragging-a-window-olwm-grabs-the-x-server)).
 
 ## Thresholds, and what they are sized against
 

@@ -110,6 +110,14 @@ def opened_case(m, objs):
     return objs
 
 
+def opened_bays(objs):
+    """The hidden inner faces of the pillars and bay sides run through the CD-ROM drive; open them at its height, so that the cover clears it."""
+    for o in objs:
+        if base(o) in ("bayside", "pillar"):
+            box = geo.box("c", (149.2, 60, 43.3), (0, 20 + Y0, 237.2), None, 0)
+            geo.cut(o, [box], o.data.materials[0])
+
+
 def during(a, b, fn, *args):
     return fn(*args, span=(a, b))
 
@@ -138,6 +146,7 @@ def open_kit(a, arts):
         "Sheet steel, with covers over the five ISA and three PCI slots.",
         ao=(1024, 1024),
     )
+    opened_bays(old["panel_cover"])
     add("panel_cover", "Cover", old["panel_cover"], [during(0, 0.5, mv, 2, (0, -500, 0)), during(0.5, 0.75, mv, 2, (330, 0, 0)), during(0.75, 1, mv, 2, (0, 480, 0))],
         "Blue steel and the front moulding in one piece. The two light bars on the front show the load of the two processors.", ao=(1024, 1024))  # fmt: skip
     add(
@@ -147,7 +156,7 @@ def open_kit(a, arts):
         [mv(1, (0, 40, 0))],
         "Two brass screws, turned with a coin.",
     )
-    add("cable_scsi", "SCSI cable", desk(units.cable_scsi(m, arts)), [during(0.15, 0.17, mv, 3, (0, 0, -2.9)), during(0.17, 0.27, mv, 3, (-24, 0, 0)), during(0.27, 0.32, mv, 3, (0, 0, -14)), during(0.32, 0.46, mv, 3, (-266, 0, 0)), during(0.46, 0.6, mv, 3, (-10, -500, -164))],
+    add("cable_scsi", "SCSI cable", desk(units.cable_scsi(m, arts)), [during(0.15, 0.25, mv, 3, (-24, 3, -6)), during(0.25, 0.29, mv, 3, (0, -3, -2)), during(0.29, 0.45, mv, 3, (-266, 0, 0)), during(0.45, 0.6, mv, 3, (-10, -500, -172.9))],
         "50 wires from the main board to the hard disk and the CD-ROM drive.")  # fmt: skip
     add(
         "cable_audio",

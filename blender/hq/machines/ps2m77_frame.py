@@ -105,7 +105,9 @@ def chassis(m, arts):
         geo.box("column", (13.5, 1, TOP - FLOOR), (-84.4, 122.5, FLOOR), g, 0),
     ]  # the riser's plate lies against it
     out.append(geo.box("reartop", (424, 12, 1), (0, rear.STEEL - 7, 160), g, 0))
-    out.append(geo.box("post", (1, 12, 120), (rear.X(WINDOW - 6), rear.STEEL - 7.2, 41), g, 0))
+    out.append(
+        geo.box("post", (1, 12, 117.5), (rear.X(WINDOW - 6), rear.STEEL - 7.2, 43.5), g, 0)
+    )  # above the port plate
     for x, y in ((150, 92), (44, 96), (-42, 96)):  # shallow dimples of the top plate
         k.at(x, y, TOP + 1).tube([(8.0, 0.02), (6.6, -0.02 + 0.5), (5.0, 0.55, "tin"), (4.6, 0.2)], "zincdark", "z", 20)
     for x, y, r in ((-62, 118, 2.4), (196, 60, 2.4), (62, 128, 2.0)):
