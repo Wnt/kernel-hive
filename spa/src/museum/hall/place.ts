@@ -47,7 +47,15 @@ interface Spec {
 interface Joined { model: string; pos: [number, number, number]; rotY: number; screen?: boolean }
 /** A part of the set that comes apart: hq/<unit>.open.glb, what to call it and
  *  the step after which one sees inside. */
-export interface Unit { unit: string; name: string; open: number }
+export interface Unit {
+  unit: string;
+  name: string;
+  open: number;
+  /** The model it belongs to, when that only stands with the machine, and where. */
+  joined?: string;
+  pos?: [number, number, number];
+  rotY?: number;
+}
 interface TourMachine {
   key: string;
   id: string;

@@ -112,7 +112,7 @@ def motions():
         "drive_cage": [during(0, 0.5, 8, (-612, 0, 0)), during(0.5, 0.75, 8, (0, 170, -276))],
         "drive_optical": [during(0.72, 0.9, 8, (0, -225, 0)), during(0.88, 1, 8, (0, 0, -98))],
         "drive_floppy": [during(0.3, 0.42, 8, (0, 106, 0)), during(0.42, 0.62, 8, (-270, 0, 0)), during(0.62, 0.86, 8, (0, -400, 0)), during(0.84, 1, 8, (0, 0, -234))],
-        "drive_bracket": [during(0.35, 0.47, 8, (0, 62, 0)), during(0.48, 0.66, 8, (-148, 0, 0)), during(0.64, 0.84, 8, (0, -539, 0)), during(0.8, 0.92, 8, (104, 0, 0)), during(0.88, 1, 8, (0, 0, -204))],
+        "drive_bracket": [during(0.35, 0.47, 8, (0, 62, 0)), during(0.48, 0.66, 8, (-148, 0, 0)), during(0.64, 0.84, 8, (0, -504, 0)), during(0.8, 0.92, 8, (104, 0, 0)), during(0.88, 1, 8, (0, 0, -204))],
         "drive_disk": [during(0, 0.25, 8, (-148, 0, 0)), during(0.2, 0.34, 8, (0, 0, 70)), during(0.34, 0.54, 8, (0, -262, 0)), during(0.52, 0.66, 8, (103, 0, 0)), during(0.6, 0.72, 8, (0, 0, -103))],
         "card_guide": [during(0, 0.08, 9, (-16, 0, 2)), during(0.08, 0.18, 9, (0, 24, 0)), during(0.18, 0.45, 9, (-414, 0, 0)), during(0.28, 0.4, 9, (0, 0, 75)), during(0.42, 0.6, 9, (0, 184, 0)), during(0.58, 0.7, 9, (0, 0, -105))],
         "mainboard": [during(0.36, 0.44, 9, (0, -32, 0)), during(0.44, 0.56, 9, (-60, 0, 0)), during(0.54, 0.6, 9, (0, 0, 10)), during(0.58, 0.78, 9, (-240, 0, 0)), turn(0.78, 1, 9, bay, (0, 0, 1), 90), during(0.78, 1, 9, (0, 18, -36))],
@@ -220,4 +220,11 @@ def open_kit(a, arts):
     for n, (title, note, ao) in NAMES.items():
         parent = "mainboard" if n in ON_BOARD else "drive_cage" if n == "drive_optical" else None
         parts.append(op.Part(n, title, objs[n], way[n], parent=parent, ao=ao, note=note))
-    return {"parts": parts, "steps": STEPS, "replaces": ["system"], "at": mac.TOWER, "cables": leads(ends)}
+    return {
+        "parts": parts,
+        "steps": STEPS,
+        "replaces": ["system"],
+        "at": mac.TOWER,
+        "cables": leads(ends),
+        "motions": [op.move(1, (400, 0, 0))],
+    }  # to the right on the table: the parts lie at the left

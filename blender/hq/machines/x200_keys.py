@@ -42,7 +42,7 @@ def _icons():
 
     def shift(s, x, y, c):
         o = [(0, -2.0), (2.1, 0.2), (1.0, 0.2), (1.0, 2.0), (-1.0, 2.0), (-1.0, 0.2), (-2.1, 0.2), (0, -2.0)]
-        s.line([(x + a, y + b) for a, b in o], 0.36, c)
+        s.line([(x + a, y + b) for a, b in o], 0.5, c)
 
     def tab(s, x, y, c):
         for f, dy in ((-1, -3.4), (1, 3.4)):
@@ -51,11 +51,11 @@ def _icons():
             s.line([(x + f * 3.15, y + dy - 1.3), (x + f * 3.15, y + dy + 1.3)], 0.42, c)
 
     def enter(s, x, y, c):
-        s.line([(x + 2.6, y - 1.6), (x + 2.6, y + 0.6), (x - 1.6, y + 0.6)], 0.5, c)
+        s.line([(x + 2.6, y - 1.6), (x + 2.6, y + 0.6), (x - 1.6, y + 0.6)], 0.7, c)
         s.poly([(x - 2.9, y + 0.6), (x - 1.1, y - 0.8), (x - 1.1, y + 2.0)], c)
 
     def back(s, x, y, c):
-        s.line([(x - 1.4, y), (x + 1.8, y)], 0.55, c)
+        s.line([(x - 1.4, y), (x + 1.8, y)], 0.75, c)
         s.poly([(x - 2.0, y), (x - 0.2, y - 1.5), (x - 0.2, y + 1.5)], c)
 
     def windows(s, x, y, c):
@@ -71,9 +71,9 @@ def _icons():
                 s.poly([at(u, b0) for u in t] + [at(u, b1) for u in reversed(t)], c)
 
     def menu(s, x, y, c):
-        s.rect(x - 1.7, y - 2.3, x + 1.7, y + 2.2, t=0.35, line=c)
+        s.rect(x - 1.9, y - 2.4, x + 1.9, y + 2.4, c)
         for i in range(4):
-            s.line([(x - 1.0, y - 1.4 + i * 0.85), (x + 1.0, y - 1.4 + i * 0.85)], 0.32, c)
+            s.line([(x - 1.2, y - 1.5 + i * 0.9), (x + 1.2, y - 1.5 + i * 0.9)], 0.35, KEY)
         s.poly([(x + 0.3, y + 0.4), (x + 2.6, y + 2.3), (x + 1.4, y + 2.4), (x + 0.6, y + 3.0)], c)
 
     def page(f):
@@ -136,7 +136,7 @@ def _icons():
                     c,
                 )
             f = -1 if way == "u" else 1
-            s.poly([(x + 3.4, y + f * 1.1), (x + 2.4, y - f * 0.9), (x + 4.4, y - f * 0.9)], c)
+            s.poly([(x + 3.3, y + f * 1.3), (x + 2.6, y - f * 1.1), (x + 4.0, y - f * 1.1)], c)
 
         return g
 
@@ -172,11 +172,12 @@ def _icons():
         s.rect(x + 0.9, y + 0.8, x + 3.9, y + 1.35, c)
 
     def store(s, x, y, c):
-        s.rect(x - 3.8, y - 1.3, x - 1.0, y + 1.4, t=0.35, line=c)
-        s.rect(x - 3.0, y - 0.3, x - 1.8, y + 0.6, c)
-        s.poly([(x + 0.6, y), (x - 0.7, y - 1.0), (x - 0.7, y + 1.0)], c)
-        s.rect(x + 1.0, y - 1.5, x + 3.6, y + 1.5, t=0.35, line=c, r=0.7)
-        s.line([(x + 1.0, y - 0.5), (x + 3.6, y - 0.5)], 0.3, c)
+        s.rect(x - 4.0, y - 1.6, x - 0.4, y + 1.2, t=0.4, line=c)
+        for i in range(3):
+            s.line([(x - 3.5 + i * 0.8, y + 0.5), (x - 2.8 + i * 0.8, y - 0.9)], 0.32, c)
+        s.poly([(x + 0.9, y + 0.6), (x - 0.7, y - 0.6), (x - 0.7, y + 1.8)], c)
+        s.rect(x + 1.2, y - 1.6, x + 4.0, y + 1.6, t=0.4, line=c, r=0.7)
+        s.line([(x + 1.2, y - 0.5), (x + 4.0, y - 0.5)], 0.35, c)
 
     def nlock(s, x, y, c):
         mk.padlock(s, x, y, 2.9, c, "1")
@@ -185,7 +186,7 @@ def _icons():
         mk.padlock(s, x, y, 3.4, c, "A")
 
     return {k: v for k, v in locals().items() if callable(v) and k not in ("arrow", "page", "skip", "sun")} | {
-        "left": arrow("l"), "right": arrow("r"), "up": arrow("u"), "down": arrow("d"), "prev": page(-1), "next": page(1),
+        "left": arrow("l", 1.25), "right": arrow("r", 1.25), "up": arrow("u", 1.25), "down": arrow("d", 1.25), "prev": page(-1), "next": page(1),
         "first": skip(-1), "last": skip(1), "bright": sun("u"), "dim": sun("d")}  # fmt: skip
 
 
@@ -204,31 +205,33 @@ def layout():
             key(x * U, (x + w) * U, y, y + U, "n", *marks)
             x += w
 
-    def two(a, b, extra=None, small=3.0):
-        m = [(3.0, 4.6, small, a, WHITE), (3.0, 11.9, 3.5, b, WHITE)]
-        return (1, *m, *([(7.6, 11.4, 2.7, extra, WHITE)] if extra else []))
+    def two(a, b, extra=None):
+        """Legends one above the other; the signs are cut larger than the figures."""
+        size = {"{": 3.5, "}": 3.5, "[": 3.3, "]": 3.3, "<": 4.6, ">": 4.6, ",": 4.8, ".": 4.8, "+": 4.4}
+        m = [(3.0, 6.0, size.get(a, 3.6), a, WHITE), (3.0, 12.7, size.get(b, 4.1), b, WHITE)]
+        return (1, *m, *([(8.6, 12.3, 2.7, extra, WHITE)] if extra else []))
 
     def let(c, extra=None):
-        return (1, (2.8, 6.3, 3.4, c, WHITE), *([(11.3, 10.8, 2.6, extra, WHITE)] if extra else []))
+        return (1, (3.0, 7.3, 4.4, c, WHITE), *([(9.1, 12.0, 2.6, extra, WHITE)] if extra else []))
 
     def word(w, s, dx=2.6, *more):
-        return (w, (dx, 8.8, 2.35, s, WHITE), *more)
+        return (w, (dx, 8.8, 2.35 if s == "Backspace" else 2.6, s, WHITE), *more)
 
     n = [two("~", "`"), *(two(a, b) for a, b in zip("!@#$%^", "123456")), two("&", "7", "7"), two("*", "8", "8"), two("(", "9", "9"),
          two(")", "0", "/"), two("_", "-"), two("+", "="), word(2, "Backspace", 9.2, (6.0, 7.7, None, "back", WHITE))]  # fmt: skip
     row(0, 0, n)
     row(U, 0, [word(1.5, "Tab", 2.6, (14.0, 7.6, None, "tab", WHITE)), *(let(c) for c in "QWERTY"), let("U", "4"), let("I", "5"), let("O", "6"), let("P", "*"),
-               two("{", "["), two("}", "]"), (1.5, (3.2, 5.6, 3.0, "¦", WHITE), (3.2, 11.4, 3.0, "\\", WHITE))])  # fmt: skip
+               two("{", "["), two("}", "]"), (1.5, (3.2, 6.0, 3.3, "¦", WHITE), (3.2, 12.3, 3.3, "\\", WHITE))])  # fmt: skip
     row(2 * U, 0, [word(1.75, "CapsLk", 2.6, (17.6, 7.6, None, "clock", WHITE)), *(let(c) for c in "ASDFGH"), let("J", "1"), let("K", "2"), let("L", "3"),
-                   (1, (4.2, 5.4, 3.2, ":", WHITE), (4.2, 11.4, 3.2, ";", WHITE), (8.6, 10.6, 3.0, "-", WHITE)),
-                   (1, (3.6, 6.2, 3.4, "\"", WHITE), (3.8, 12.4, 3.4, "'", WHITE))])  # fmt: skip
-    key(12.75 * U, 15 * U, 2 * U, 3 * U, "enter", (6.8, 7.4, None, "enter", WHITE), (11.0, 8.6, 2.35, "Enter", WHITE))
+                   (1, (3.8, 6.2, 4.6, ":", WHITE), (3.8, 12.4, 4.6, ";", WHITE), (8.6, 12.0, 3.0, "-", WHITE)),
+                   (1, (3.4, 6.8, 4.2, "\"", WHITE), (3.6, 13.0, 4.2, "'", WHITE))])  # fmt: skip
+    key(12.75 * U, 15 * U, 2 * U, 3 * U, "enter", (6.8, 7.4, None, "enter", WHITE), (11.0, 8.7, 2.6, "Enter", WHITE))
     row(3 * U, 0, [word(2.25, "Shift", 7.6, (4.4, 7.6, None, "shift", WHITE)), *(let(c) for c in "ZXCVBN"), let("M", "0"), two("<", ",", ), two(">", ".", "."),
-                   two("?", "/", "+"), (2.75, (7.0, 7.6, None, "shift", WHITE), (10.4, 8.8, 2.35, "Shift", WHITE))])  # fmt: skip
+                   two("?", "/", "+"), (2.75, (7.0, 7.6, None, "shift", WHITE), (10.4, 8.8, 2.6, "Shift", WHITE))])  # fmt: skip
     y0, y1 = 4 * U, 5 * U
-    for x0, x1, *m in ((0, 18.5, (2.6, 8.2, 2.35, "Fn", BLUE)), (18.5, 41, (2.6, 8.2, 2.35, "Ctrl", WHITE)), (41, 57, (7.7, 7.6, None, "windows", WHITE)),
-                       (57, 76, (2.6, 8.2, 2.35, "Alt", WHITE)), (76, 175.5, (5.0, 8.0, None, "zoom", BLUE)), (175.5, 194.5, (3.0, 8.2, 2.35, "Alt", WHITE)),
-                       (194.5, 213, (5.0, 7.2, None, "menu", WHITE)), (213, 231, (3.0, 8.2, 2.35, "Ctrl", WHITE))):  # fmt: skip
+    for x0, x1, *m in ((0, 18.5, (2.6, 8.4, 2.6, "Fn", BLUE)), (18.5, 41, (2.6, 8.4, 2.6, "Ctrl", WHITE)), (41, 57, (7.7, 7.6, None, "windows", WHITE)),
+                       (57, 76, (2.6, 8.4, 2.6, "Alt", WHITE)), (76, 175.5, (5.0, 8.0, None, "zoom", BLUE)), (175.5, 194.5, (3.0, 8.4, 2.6, "Alt", WHITE)),
+                       (194.5, 213, (5.0, 7.2, None, "menu", WHITE)), (213, 231, (3.0, 8.4, 2.6, "Ctrl", WHITE))):  # fmt: skip
         key(x0, x1, y0, y1, "n", *m)
     for i, (a, b) in enumerate((([("prev", 6.6, WHITE)], [("left", 5.2, WHITE), ("first", 11.6, BLUE)]), ([("up", 5.4, WHITE), ("stop", 11.8, BLUE)], [("down", 5.4, WHITE), ("play", 11.6, BLUE)]),
                                 ([("next", 5.8, WHITE)], [("right", 4.8, WHITE), ("last", 11.4, BLUE)]))):  # fmt: skip
@@ -244,10 +247,10 @@ def layout():
             -14.3,
             -0.9,
             "f",
-            (2.5, 4.4, 2.35, f"F{i + 1}", WHITE),
+            (2.4, 4.6, 2.6, f"F{i + 1}", WHITE),
             *([(ic[1], 7.4, None, ic[0], BLUE)] if ic else []),
         )
-    key(0, 17.9, -29.0, -14.6, "f", (2.5, 5.0, 2.35, "Esc", WHITE))
+    key(0, 17.9, -29.0, -14.6, "f", (2.4, 5.2, 2.6, "Esc", WHITE))
     for i, (a, b, *ic) in enumerate((("PrtSc", "SysRq"), ("ScrLk", "NmLk", "nlock"), ("Pause", "Break"))):
         key(
             178 + 18 * i,
@@ -255,16 +258,16 @@ def layout():
             -26.6,
             -14.6,
             "f",
-            (2.2, 3.9, 2.2, a, WHITE),
-            (2.2, 7.4, 2.0, b, BLUE),
-            *([(11.6, 6.4, None, ic[0], BLUE)] if ic else []),
+            (2.0, 4.0, 2.4, a, WHITE),
+            (2.0, 7.6, 2.2, b, BLUE),
+            *([(12.4, 6.4, None, ic[0], BLUE)] if ic else []),
         )
     for i, (a, ia, b, ib) in enumerate(
         (("Insert", None, "Delete", None), ("Home", "bright", "End", "dim"), ("PgUp", "lamp", "PgDn", None))
     ):
         x0, x1 = 237.9 + 16 * i, 253.9 + 16 * i
         for s, ic, q0, q1 in ((a, ia, -26.6, -14.6), (b, ib, -14.3, -0.9)):
-            key(x0, x1, q0, q1, "f", (1.9, 4.0, 2.2, s, WHITE), *([(4.4, 7.0, None, ic, BLUE)] if ic else []))
+            key(x0, x1, q0, q1, "f", (1.8, 4.1, 2.4, s, WHITE), *([(4.4, 7.0, None, ic, BLUE)] if ic else []))
     return out
 
 
@@ -282,16 +285,21 @@ def picture():
             x, y = a + dx - x0, c + dy - y0
             if size is None:
                 ICON[what](s, x, y, ink)
-            elif what == "-" and size > 2:
-                s.rect(x, y - 1.55, x + 2.3, y - 1.1, ink)
+            elif what == "-":
+                s.rect(x, y - 1.9, x + (3.1 if size > 4 else 2.4), y - 1.2, ink)
+            elif what in "/+." and dx > 8:  # the small signs of the number pad
+                s.text(x, y, 3.4 / 0.72, what, "Nimbus Sans:bold", ink)
             elif what == "*":
                 s.text(x, y + 0.9, size / 0.72 * 1.35, what, "Nimbus Sans:bold", ink)
             elif what == "_":
-                s.rect(x, y - 1.6, x + 3.6, y - 1.1, ink)
+                s.rect(x, y - 0.6, x + 5.2, y + 0.2, ink)
             else:
-                s.text(x, y, size / 0.72, what, "Nimbus Sans:bold" if size < 2.5 else "Nimbus Sans", ink)
-                if size > 2.5 and what not in "@&%":  # the legends are a little bolder than the regular weight
-                    s.text(x + 0.12, y, size / 0.72, what, "Nimbus Sans", ink)
+                heavy = what in "+<>;:,./?"
+                s.text(x, y, size / 0.72, what, "Nimbus Sans:bold" if heavy else "Nimbus Sans", ink)
+                q = 0.1 if len(what) > 1 or what in "@&%" else 0.2
+                if not heavy:  # the legends are bolder than the regular weight, thinner than the bold one
+                    for ex, ey in ((q, 0), (0, -q / 2), (q, -q / 2)):
+                        s.text(x + ex, y + ey, size / 0.72, what, "Nimbus Sans", ink)
     for x in (100.0, 157.2):  # the raised bars on F and J, drawn: light edge above, shade below
         y = 2 * U + 12.4 - y0
         s.rect(x - 2.2 - x0, y - 0.35, x + 2.2 - x0, y + 0.05, (74, 75, 79))
@@ -312,7 +320,7 @@ def picture():
             if math.hypot(px, py) < 3.5:
                 s.oval(cx + px, cy + py, 0.2, ink=(150, 20, 26))
     for a, b in ((98.6, 118.4), (134.8, 154.8)):  # red strips of the two outer buttons
-        s.rect(a - x0, 114.1 - y0, b - x0, 115.2 - y0, (206, 44, 44))
+        s.rect(a - x0, 115.2 - y0, b - x0, 116.4 - y0, (206, 44, 44))
     for i in range(7):
         s.oval(126.75 + (i - 3) * 2.75 - x0, 101.6 - y0, 0.62, ink=(168, 200, 214))
     return s.done()
@@ -354,14 +362,16 @@ def cap(k, mat, solid=False):
     side, back, front = (1.7, 0.9, 3.3) if fk else (1.95, 0.95, 4.9)
     top = 0.1 if fk else 0.35
 
+    near, far = (2.4, 1.2) if fk else (3.6, 1.4)  # the two corners towards the user are much rounder
+
     def ring(l, b, r, f, z, rad):
         w, h = (x1 - x0) - l - r, (y1 - y0) - b - f
         X, Y = XY(x0 + l + w / 2, y0 + b + h / 2)
         return geo.xy(geo.rrect(w, h, rad, 2, X, Y), z)
 
     g = 0.42
-    loops = [ring(g, g, g, g, -5.2, 0.9), ring(g + 0.1, g + 0.05, g + 0.1, g + 0.15, -2.9, 0.9), ring(side - 0.35, back - 0.15, side - 0.35, front - 0.55, top - 0.45, 1.5),
-             ring(side + 0.1, back + 0.25, side + 0.1, front + 0.1, top, 1.4), ring(side + 2.6, back + 2.4, side + 2.6, front + 2.0, top - 0.22, 1.2)]  # fmt: skip
+    loops = [ring(g, g, g, g, -5.2, 0.9), ring(g + 0.1, g + 0.05, g + 0.1, g + 0.15, -2.9, 0.9), ring(side - 0.35, back - 0.15, side - 0.35, front - 0.55, top - 0.45, (near, far, far, near)),
+             ring(side + 0.1, back + 0.25, side + 0.1, front + 0.1, top, (near - 0.2, far - 0.1, far - 0.1, near - 0.2)), ring(side + 2.6, back + 2.4, side + 2.6, front + 2.0, top - 0.22, 1.2)]  # fmt: skip
     ob = geo.loft("caps", loops, mat, solid, True)
     geo.shade(ob, math.radians(28))
     return ob
@@ -420,9 +430,9 @@ def unit(m, arts):
     x, y = XY(143, 41)
     out.append(geo.box("tray", (291, 108, 1.2), (x, y, -6.9), m["trayc"], 0, 1))  # flange under the edge of the case
     for x0, x1 in ((71.7, 78.8), (151.2, 159.8), (231.8, 237.6)):  # blanks between the key groups
-        for y0, y1 in ((-13.6, -1.2), *(((-26.0, -14.6),) if x0 > 200 else ())):
-            X, Y = XY((x0 + x1) / 2, (y0 + y1) / 2)
-            out.append(geo.box("blank", (x1 - x0, y1 - y0, 3.6), (X, Y, -5.0), k, 0.5, 1))
+        y0, y1 = (-26.2 if x0 > 200 else -13.6), -1.2  # the right-hand one runs on past both rows
+        X, Y = XY((x0 + x1) / 2, (y0 + y1) / 2)
+        out.append(geo.box("blank", (x1 - x0, y1 - y0, 3.6), (X, Y, -5.0), k, 0.5, 1))
     # strip with the volume, ThinkVantage and power buttons, sloping up to the rear
     X0, X1 = XY(19.3, 0)[0], XY(175.4, 0)[0]
     prof = [(-31.4, -5), (-31.4, -0.5), (-30.9, 0.0), (-18.0, -0.7), (-16.6, -1.6), (-16.2, -5)]
@@ -469,7 +479,16 @@ def unit(m, arts):
 
     out.append(button("left", [(y, 97.2, inner(y) - 0.45, z) for y, z in prof], k))
     out.append(button("right", [(y, 253.5 - inner(y) + 0.45, 156.8, z) for y, z in prof], k))
-    mid = ((99.4, -1.2), (102.7, -1.25), (104.0, -0.3), (106.0, -0.05), (113.0, -0.2), (116.2, -0.5), (117.8, -2.0))
+    mid = (
+        (99.4, -1.2),
+        (102.7, -1.25),
+        (104.0, -0.3),
+        (106.0, -0.05),
+        (113.0, -0.15),
+        (116.6, -0.4),
+        (117.4, -1.0),
+        (117.8, -2.6),
+    )
     out.append(button("middle", [(y, inner(y) + 0.1, 253.5 - inner(y) - 0.1, z) for y, z in mid], k))
     for ob in out:
         if ob.name.startswith("tray"):

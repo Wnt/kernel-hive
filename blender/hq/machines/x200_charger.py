@@ -1,6 +1,7 @@
 """65 W mains adapter of the ThinkPad X200 with its two leads; it lies on the desk behind the machine's left side.
 
-The adapter's own size is an estimate (108 x 46 x 29 mm, in the proportions of the photo where it is held up).
+Lenovo 42T5283 (92P1154). Its proportions, label, lead relief and mains plug follow a photo from straight above; the
+scale (108 x 46 x 29 mm) is an estimate, as no source gives the size.
 """
 
 import math
@@ -9,35 +10,45 @@ import geo
 
 L, W, H = 108.0, 46.0, 29.0
 CORD, MAINS = 1.9, 3.1
+PIP = [2 * math.pi * i / 10 for i in range(10)]
+CHARGER = 38.5, 89.5  # the label, as drawn in x200_art
 
 
 def brick(m, arts):
     """Adapter on its flat side, label up, length along X, head of the label at +X. The machine's lead leaves the +X end sideways."""
     out = []
-    ob = geo.loft("brick", [geo.xy(geo.rrect(L - a, W - a, 4.0, 4), z) for a, z in ((2.4, 0.0), (0.6, 1.0), (0, 2.4), (0, H / 2 - 0.4), (0.7, H / 2 - 0.3), (0.7, H / 2 + 0.3), (0, H / 2 + 0.4),
+    ob = geo.loft("brick", [geo.xy(geo.rrect(L - a, W - a, 2.6, 3), z) for a, z in ((2.4, 0.0), (0.6, 1.0), (0, 2.4), (0, H / 2 - 0.4), (0.7, H / 2 - 0.3), (0.7, H / 2 + 0.3), (0, H / 2 + 0.4),
                                                                               (0, H - 2.6), (0.6, H - 1.0), (2.4, H))], m["black"])  # fmt: skip
+    x, y, e = -L / 2, -W / 2, 4.6  # the corner next to the bar strip is cut off
+    geo.cut(ob, [geo.prism("c", [(x - 2, y - 2), (x + e + 2, y - 2), (x - 2, y + e + 2)], "z", -1, H + 1, None)])
     geo.cut(
         ob, [geo.prism("c", geo.rrect(20.4, 14.8, 4.0, 3, 0, H / 2), "x", -L / 2 - 2, -L / 2 + 3.0, None)], m["dark"]
     )
     geo.shade(ob, math.radians(24))
     out.append(ob)
-    out.append(geo.box("sheet", (95.4, 43, 0.3), (-1, 0, H - 0.12), m["label"], 0.12, 1))
-    out.append(
-        geo.decal("p_charger", 95, 42.6, (-1, 0, H + 0.24), (1, 0, 0), (0, 1, 0), m["plate"], arts["charger"][0])
-    )
-    # moulded relief of the fixed lead: a wedge lying along the end, ribbed towards the corner
-    st = [(8.0, 3.0, 8.0), (7.0, 5.6, 11.0), (3.0, 7.2, 12.0), (-9.0, 7.2, 11.0)]
-    for i in range(4):
-        w, h = 7.0 - i * 0.5, 9.6 - i * 1.0
-        st += [
-            (-9.8 - i * 3.6, w - 1.4, h - 1.6),
-            (-11.2 - i * 3.6, w - 1.4, h - 1.6),
-            (-11.4 - i * 3.6, w, h),
-            (-13.2 - i * 3.6, w, h),
-        ]
-    st.append((-26.5, 4.4, 4.6))
+    lh, lw = CHARGER
+    out.append(geo.box("sheet", (lw + 0.4, lh + 0.4, 0.3), (0, 0, H - 0.12), m["label"], 0.12, 1))
+    out.append(geo.decal("p_charger", lw, lh, (0, 0, H + 0.24), (1, 0, 0), (0, 1, 0), m["plate"], arts["charger"][0]))
+    for x in (-1, 1):  # a round pip in each corner of the lid
+        for y in (-1, 1):
+            q = [
+                geo.xy([(x * 49.6 + r * math.cos(t), y * 17.8 + r * math.sin(t)) for t in PIP], H + z)
+                for r, z in ((1.9, -0.2), (1.8, 0.25), (1.1, 0.5))
+            ]
+            out.append(geo.loft("pip", q, m["black"], False, True))
+    # fixed lead: a slanting root, then a slotted sleeve along the end, a little clear of it
+    x = L / 2
+    root = [(x - 0.4, 17.4), (x - 0.4, 4.6), (x + 0.9, 3.0), (x + 0.9, 0.0), (x + 6.6, 0.0), (x + 7.0, 11.0)]
+    ob = geo.prism("collar", root, "z", H / 2 - 5.0, H / 2 + 5.0, m["cordc"])
+    geo.shade(ob, math.radians(30))
+    out.append(ob)
+    st = [(3.0, 5.4, 9.0), (-6.6, 5.6, 8.0)]
+    for i in range(5):
+        y, w, h = -7.0 - i * 3.2, 5.7 - i * 0.1, 7.8 - i * 0.35
+        st += [(y, w - 1.3, h - 1.3), (y - 1.1, w - 1.3, h - 1.3), (y - 1.2, w, h), (y - 3.1, w, h)]
+    st.append((-24.4, 4.6, 5.0))
     ob = geo.loft(
-        "collar", [geo.xz(geo.rrect(w, h, min(w, h) * 0.3, 3, L / 2 + 3.4, H / 2), y) for y, w, h in st], m["cordc"]
+        "collar", [geo.xz(geo.rrect(w, h, min(w, h) * 0.3, 3, L / 2 + 3.75, H / 2), y) for y, w, h in st], m["cordc"]
     )
     geo.shade(ob, math.radians(30))
     out.append(ob)
@@ -98,7 +109,7 @@ def leads(m, plugged, brick_out, brick_in, end):
     bx, by, bz = brick_out
     c = CORD
     path = [(x + 1, y, z), (x - 12, y - 1, z - 2.5), (x - 26, y - 7, 5.5), (x - 34, y - 13, 7.6), (x - 60, y - 29, 7.6), (x - 78, y - 36, c), (x - 104, y - 34, c), (x - 122, y - 10, c), (x - 116, y + 26, c), (x - 98, y + 58, c), (bx - 1, by - 62, c),
-            (bx, by - 36, 6.0), (bx, by - 12, bz - 1.6), (bx, by + 2, bz)]  # fmt: skip
+            (bx, by - 36, 6.0), (bx, by - 12, bz - 1.6), (bx, by + 6, bz)]  # fmt: skip
     out.append(geo.tube("cord", path, c, m["cordc"], 8, 5))
     a, b = geo.Vector(path[3]), geo.Vector(path[4])
     d = (b - a).normalized()
@@ -128,13 +139,18 @@ def leads(m, plugged, brick_out, brick_in, end):
     x, y, z = brick_in
     s = [
         (17.0, 11.6, 3.6, 2.5),
-        (17.0, 11.6, 3.6, 0.0),
-        (18.6, 13.6, 4, -0.4),
-        (18.6, 13.6, 4, -13),
-        (15, 11, 4, -20),
-        (9, 8, 3.6, -26),
-        (7.4, 7.4, 3.4, -40),
+        (17.0, 11.6, 3.6, -5.0),
+        (23.0, 15.4, 2.0, -5.0),
+        (23.5, 16.0, 2.0, -5.6),
+        (23.2, 16.0, 2.2, -17),
+        (21.6, 15.4, 3.0, -21),
+        (16.4, 13.0, 4, -28),
+        (14.0, 12.0, 4, -35),
     ]
+    for i in range(5):  # slotted relief
+        q = -35.2 - i * 4.2
+        s += [(10.8, 9.2, 3, q), (10.8, 9.2, 3, q - 1.5), (13.6, 11.6, 3.6, q - 1.6), (13.6, 11.6, 3.6, q - 4.1)]
+    s += [(13.2, 11.2, 3.6, -59), (8, 8, 3.4, -60)]
     ob = geo.loft("c5plug", [geo.yz(geo.rrect(w, h, r, 3, y, z), x + q) for w, h, r, q in s], m["cordc"])
     geo.shade(ob, math.radians(35))
     out.append(ob)
@@ -143,9 +159,9 @@ def leads(m, plugged, brick_out, brick_in, end):
     e = geo.Vector((math.cos(math.radians(turn)), math.sin(math.radians(turn)), 0))
     zc = 18.0
     path = [
-        (x - 39, y, z),
-        (x - 56, y - 1, z - 2.6),
-        (x - 76, y - 7, z - 8),
+        (x - 50, y, z),
+        (x - 62, y - 0.8, z - 1.0),
+        (x - 77, y - 7, z - 7.6),
         (x - 95, y - 24, c),
         (x - 105, y - 58, c),
         (ex - e.x * 96, ey - e.y * 96, c),
@@ -223,10 +239,10 @@ def far_lead(m, plugged, brick_out, brick_in, end):
     def on(q, side=0.0):
         return (ex + e[0] * q - e[1] * side, ey + e[1] * q + e[0] * side, 18)
 
-    out.append(round_body("c5plug", (x, y, z), (x - 40, y, z), [(0, 7.5), (0.4, 7.2), (0.7, 4.2), (1, 3.5)], k, 6))
+    out.append(round_body("c5plug", (x, y, z), (x - 56, y, z), [(0, 10), (0.28, 10), (0.55, 6.2), (1, 6)], k, 6))
     out.append(
         geo.tube(
-            "mains", [(x - 20, y, z), (x - 72, y - 4, 7), (x - 97, y - 26, 3), (*on(-96)[:2], 3), on(-44)], 3.1, k, 5, 3
+            "mains", [(x - 50, y, z), (x - 77, y - 7, 7), (x - 97, y - 26, 3), (*on(-96)[:2], 3), on(-44)], 3.1, k, 5, 3
         )
     )
     out.append(round_body("schuko", on(-46), on(18), [(0, 5), (0.42, 7.5), (0.54, 9), (0.71, 18), (1, 18)], k, 12))

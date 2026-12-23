@@ -10,7 +10,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { fetchPacked, fetchTexture, pictureOf, SMALL, type TextureShelf } from './files';
 import { Kit } from './kit';
-import { gainOf, type HallMachine, type Lamp, type Place } from './place';
+import { gainOf, type HallMachine, type Lamp, type Place, type Unit } from './place';
 
 /** The part of a station's picture that fills its glass, where the emulator draws a wide
  *  black border round it: left, top, width, height as shares of the picture. */
@@ -39,6 +39,8 @@ interface Exact {
   sharp: Texture | null;
   /** A kit of its parts stands in its place. */
   replaced: boolean;
+  /** The same for one of the models that stand with it. */
+  away: string | null;
   light: Texture | null;
   at: Vector3;
 }
@@ -53,6 +55,8 @@ async function fetchModel(name: string) {
   return (await made).scene;
 }
 
+const joinedName = (model: string) => `with ${model}`;
+
 /** A machine's model with those that belong to it, such as a cabinet's terminal. */
 async function fetchWhole({ hq, with: joined = [] }: HallMachine, kind: 'near' | 'far') {
   const [whole, ...others] = await Promise.all([hq!, ...joined.map(({ model }) => model)]
@@ -60,6 +64,7 @@ async function fetchWhole({ hq, with: joined = [] }: HallMachine, kind: 'near' |
   others.forEach((other, i) => {
     const { pos, rotY, screen } = joined[i];
     const holder = new Group();
+    holder.name = joinedName(joined[i].model);
     holder.position.set(...pos);
     holder.rotation.y = rotY;
     holder.add(other);
@@ -138,7 +143,7 @@ export class ExactModels {
       machine.holder.add(stand);
       stand.add(far);
       const at = stand.getWorldPosition(new Vector3()).add(new Vector3(0, machine.floor ? 1 : 0.3, 0));
-      const exact: Exact = { machine, place, stand, far, near: null, screen, sharp: null, replaced: false, light: null, at };
+      const exact: Exact = { machine, place, stand, far, near: null, screen, sharp: null, replaced: false, away: null, light: null, at };
       this.dress(exact, far);
       this.all.push(exact);
     }));
@@ -220,6 +225,12 @@ export class ExactModels {
       const wanted = nearest.includes(exact);
       if (wanted && !exact.near) this.fetchNear(exact);
       const near = exact.near instanceof Object ? exact.near : null;
+      for (const { model } of exact.machine.with ?? []) {
+        for (const whole of [exact.far, near]) {
+          const other = whole?.getObjectByName(joinedName(model));
+          if (other) other.visible = model !== exact.away;
+        }
+      }
       if (near) near.visible = wanted && !exact.replaced;
       exact.far.visible = !(wanted && near) && !exact.replaced;
     }
@@ -264,14 +275,19 @@ export class ExactModels {
     return kit;
   }
 
-  standKit(machine: HallMachine, kit: Object3D) {
+  standKit(machine: HallMachine, kit: Object3D, { pos = [0, 0, 0], rotY = 0 }: Unit) {
+    kit.position.set(...pos);
+    kit.rotation.y = rotY;
     this.all.find((candidate) => candidate.machine === machine)!.stand.add(kit);
     kit.updateMatrixWorld(true);
   }
 
-  /** The parts need the room of the whole machine, its screen and leads too. */
-  hide(machine: HallMachine, hidden: boolean) {
-    this.all.find((candidate) => candidate.machine === machine)!.replaced = hidden;
+  /** The parts need the room of the whole machine, its screen and leads too. A
+   *  terminal that stands with a machine gives only its own. */
+  hide(machine: HallMachine, hidden: boolean, { joined }: Unit) {
+    const exact = this.all.find((candidate) => candidate.machine === machine)!;
+    if (joined) exact.away = hidden ? joined : null;
+    else exact.replaced = hidden;
   }
 
   dropKit(kit: Object3D) {

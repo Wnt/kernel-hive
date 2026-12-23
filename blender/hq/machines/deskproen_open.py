@@ -382,10 +382,10 @@ def open_kit(a, arts):
         "Hood lock lead",
         units.lock_lead(m, arts),
         [  # off the board, then round to the side on the end that stays at the lock
-            go(7, (5, 0, 0), 0.5, 0.58),
-            go(7, (0, 0, 8), 0.58, 0.66),
+            go(7, (0, 0, 12), 0.5, 0.6),
+            go(7, (5, 0, 0), 0.6, 0.66),
             turn(7, lock, (0, 0, 1), 90, 0.66, 0.92),
-            go(7, (-5, 0, -8), 0.92, 1),
+            go(7, (-5, 0, -12), 0.92, 1),
         ],
         "The lock under the power supply keeps the hood shut.",
     )

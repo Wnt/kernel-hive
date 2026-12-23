@@ -18,7 +18,7 @@ from machines.vip7801_inart import open_art
 from machines.vt100_open import base, share, take
 
 STEPS = [
-    "Unplug the mains cord and the keyboard",
+    "Turn the terminal and unplug the mains cord and the keyboard",
     "Undo one screw and pull out the power supply",
     "Press the catch and slide out the logic unit",
     "Undo two screws and lift off the hood",
@@ -168,22 +168,29 @@ def open_kit(a, arts):
 
     ax, way, plus = vt.at, vt.way, vip7801.plus
     up, back = (0, SA * 345, CA * 345), (0, -SA * 345, -CA * 345 - 24.8)
+    aside = [
+        mv(1, (0, 460, 0), (0.5, 0.75)),
+        mv(1, (-470, 0, 0), (0.7, 0.95)),
+    ]  # the mains cord, to the free corner in front
+    # In the museum a wall stands close behind.  The unit first turns its rear to the left, where the table has room for
+    # what is drawn out of it, and moves to the right.
+    turn = [op.hinge(1, (0, 0, 0), (0, 0, 1), 90, (0, 0.5)), mv(1, (320, 66, 0), (0, 0.5))]
     parts = [
         P("base", "Cabinet front and base", [*sys, *new["base"]], ao=(1024, 1024),
           note="Two slides on the side walls carry the logic unit, and a fixed connector at the front takes its contacts. How the tube is fastened to the front is an estimate."),
         P("chassis", "Metal chassis", [*behind, *new["chassis"]], ao=(1024, 1024),
           note="Drawn after Honeywell's patents of 1981: a rail for the power supply and a bundle of wires from its connector to the base. The exact outline is an estimate."),
-        P("panel_hood", "Hood", [*hood, *new["hood"]], [mv(4, up, (0.2, 0.55)), mv(4, (500, 0, 0), (0.55, 0.8)), mv(4, back, (0.8, 1))], ao=(1024, 1024),
+        P("panel_hood", "Hood", [*hood, *new["hood"]], [mv(4, up, (0.2, 0.55)), mv(4, (0, 835, 0), (0.55, 0.8)), mv(4, back, (0.8, 1))], ao=(1024, 1024),
           note="Roof and sides in one moulding, with a row of air slots. That it lifts off this way is an estimate."),
         P("screws_hood", "Hood screws", [*screws, *new["screws"]], [mv(4, (0, 46, 0), (0, 0.15)), mv(4, (0, 0, -231.6), (0.12, 0.3))], note="One in each upper corner of the black rear panel."),
-        P("cable_inlet", "Mains connector", inlet, [mv(1, (0, 60, 0), (0, 0.4)), mv(1, (330, 0, 0), (0.4, 1)), mv(1, (0, 0, -131.7), (0.45, 0.85))],
+        P("cable_inlet", "Mains connector", inlet, [*aside, mv(1, (0, 0, -131.7), (0.6, 0.8))],
           note="In Honeywell's patent the plug traps the wire handle of the power supply, so nobody can pull out a live unit. An earlier version had a finger hole instead."),
-        P("cable_mains", "Mains cord", mains, [mv(1, (0, 60, 0), (0, 0.4)), mv(1, (330, 0, 0), (0.4, 1))]),
-        P("cable_plug", "Keyboard plug", kplug, [mv(1, (0, 55, 0), (0, 0.4)), mv(1, (-250, 0, -46.8), (0.35, 0.8)), op.hinge(1, (rear.J1, rear.TRAY + 20 + term[1], 60), (0, 0, 1), 180, (0.5, 1))], note="25 pins, held by two thumbscrews."),
+        P("cable_mains", "Mains cord", mains, aside),
+        P("cable_plug", "Keyboard plug", kplug, [mv(1, (0, 55, 0), (0.55, 0.7)), mv(1, (-250, -32, -46.8), (0.7, 0.9)), op.hinge(1, (rear.J1, rear.TRAY + 20 + term[1], 60), (0, 0, 1), 180, (0.75, 1))], note="25 pins, held by two thumbscrews."),
         P("cable_keyboard", "Keyboard cord", [*kcord, *grommet], note="It runs from the keyboard round the cabinet to the socket marked KEYBOARD at the rear."),
         P("psu", "Power supply", [back_of_psu, *power, *new["psu"]], [mv(2, (0, 330, 0), (0, 0.55)), mv(2, (130, 0, 0), (0.55, 0.8)), mv(2, (0, 0, PSU_DOWN), (0.75, 1))], ao=(512, 512),
           note="Switch, mains inlet and supply in one closed box that plugs into the chassis, as in Honeywell's patent drawing. One screw holds it. What is inside the box is not known."),
-        P("logic_cover", "Logic unit, upper half", new["upper"], out(mv(6, (0, 0, 66), (0.25, 0.45)), mv(6, (-500, 0, 0), (0.45, 0.8)), mv(6, (0, 0, -96.7), (0.8, 1))), ao=(1024, 1024),
+        P("logic_cover", "Logic unit, upper half", new["upper"], out(mv(6, (0, 0, 66), (0.25, 0.45)), mv(6, (-402, 0, 0), (0.45, 0.8)), mv(6, (0, 0, -96.7), (0.8, 1))), ao=(1024, 1024),
           note="Follows the patent drawing: plastic with cooling slots, and square holes where metal springs on the board touch the chassis."),
         P("panel_memory", "Memory lid", new["lid"], out(mv(5, (0, 0, 60 + DROP), (0, 0.25)), mv(5, (284, 0, 0), (0.25, 0.5)), mv(5, (0, 0, -15.7), (0.5, 0.6))),
           note="A small window, so that the character set can be changed without opening the unit."),
@@ -195,7 +202,7 @@ def open_kit(a, arts):
         P("logic_base", "Logic unit, lower half", [*bottom, *new["lower"]], out(), ao=(1024, 1024),
           note="A ribbed plastic tray with runners on its sides. A springy catch in the middle of the rear edge locks it into the terminal."),
         P("crt", "Picture tube", [*new["crt"], *edge],
-          [mv(7, (0, 84 * CA, -84 * SA), (0.3, 0.5)), mv(7, (0, SA * 260, CA * 260), (0.5, 0.65)), mv(7, (-480, 0, 0), (0.65, 0.82)), mv(7, (80, -330, 0), (0.75, 0.9)),
+          [mv(7, (0, 84 * CA, -84 * SA), (0.3, 0.5)), mv(7, (0, SA * 260, CA * 260), (0.5, 0.65)), mv(7, (-480, 0, 0), (0.65, 0.82)), mv(7, (130, -330, 0), (0.75, 0.9)),
            op.hinge(7, (0, -40, 99), (1, 0, 0), -14, (0.8, 1)), mv(7, (0, 0, -77.8 - CA * 260), (0.85, 1))], ao=(512, 512),
           note="12 inches across. The copper coil round its neck steers the beam. The glass behind the front and the coil are reconstructed."),
         P("screen", "Screen", glass, [], "crt", note="24 lines of 80 characters, and a line for messages."),
@@ -227,6 +234,7 @@ def open_kit(a, arts):
         "replaces": ["terminal", "keyboard", "cables", "screen"],
         "at": (0, 0, 0),
         "cables": cables,
+        "motions": turn,
     }
 
 

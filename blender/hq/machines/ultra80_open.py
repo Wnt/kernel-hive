@@ -75,12 +75,20 @@ def turn(step, a, b, at, axis, deg):
     return op.hinge(step, at, axis, deg, (a, b))
 
 
-Z90 = ((0, 0, 1), 90)  # what looked to the open side now looks to the front
+FRONT = ((0, 0, 1), -90)  # what looked to the front of the tower now looks to the viewer
+# The tower turns its open side to the viewer and stands in the middle of the table, a little back: everything has room beside and before it.
+AXIS, BACK = 22, 290
+ROOT = [turn(1, 0, 0.32, (0, 0, 0), (0, 0, 1), 90), go(1, 0, 0.32, (AXIS + 330, BACK - 40, 0))]
 
 
-def fly(step, a, b, c, to, out, spin=Z90, high=345.0, along=False):
-    """Out to the left, up over what already lies there, across, and down to `to` (middle in x and y, underside in z).
-    along: first forwards, then across, for what ends in front of the machine."""
+def spot(x, z, up=0):
+    """A place on the table (x to the right of its middle, z towards the viewer) in the turned enclosure's own axes."""
+    return -BACK - z, AXIS - x, up
+
+
+def fly(step, a, b, c, to, out, spin=None, high=345.0, along=False):
+    """Out of the open side, up over what already lies there, across, and down to `to` (middle in x and y, underside in z).
+    along: first sideways, then towards the viewer."""
     t = lambda q: a + (b - a) * q  # noqa: E731
     mid = [(p + q) / 2 for p, q in c]
     half = (c[2][1] - c[2][0]) / 2
@@ -103,15 +111,6 @@ def fly(step, a, b, c, to, out, spin=Z90, high=345.0, along=False):
     return way
 
 
-def over(step, a, b, c, to):
-    """Fans and their bracket: out to the left, forwards past the front at a height above the drives, and down on the right."""
-    t = lambda q: a + (b - a) * q  # noqa: E731
-    mid = [(p + q) / 2 for p, q in c]
-    up = max(0.0, 480 - c[2][0])
-    return [go(step, t(0), t(0.2), (-190, 0, 0)), go(step, t(0.17), t(0.4), (0, 0, up)), go(step, t(0.36), t(0.55), (0, -420 - mid[1], 0)), go(step, t(0.5), t(0.8), (to[0] - mid[0] + 190, 0, 0)),
-            go(step, t(0.76), t(0.88), (0, to[1] + 420, 0)), go(step, t(0.86), t(1), (0, 0, to[2] - c[2][0] - up))]  # fmt: skip
-
-
 def card(step, a, b, c, to, forward):
     """A card leaves its slot, its bracket clears the rear sheet, and it flies like the other parts."""
     c = [tuple(q + d for q in lim) for lim, d in zip(c, (-14, -forward, 0), strict=True)]
@@ -123,40 +122,47 @@ def card(step, a, b, c, to, forward):
     ]
 
 
+def tower(unhooked=0.0):
+    """Motions of what the Ultra 80 and the Blade 1000 share. The covers stand behind, on both sides of the tower."""
+    return {
+        "chassis": [],
+        "panel_access": [*([go(1, 0.32, 0.36, (0, unhooked, 0))] if unhooked else []), turn(1, 0.36, 0.5, (-127, 0, 6.5), (0, 1, 0), -12), go(1, 0.46, 0.64, (-470, 0, 60)), turn(1, 0.56, 0.66, (-127, 0, 6.5), (0, 1, 0), 12),
+                         go(1, 0.62, 0.78, (0, 560, 134)), turn(1, 0.74, 0.9, (-108.5, 20, 229), (0, 0, 1), 180), go(1, 0.88, 1, (794, 0, 0))],
+        "panel_bezel": [go(2, 0, 0.2, (0, -170, 0)), turn(2, 0.2, 0.4, (-21, -280, 220), (0, 0, 1), -90), go(2, 0.2, 0.3, (-280, 0, 0)), go(2, 0.28, 0.4, (0, 320, 0)), go(2, 0.78, 0.9, (0, -580, 0)), go(2, 0.86, 1, (426, 0, 0))],
+        "panel_top": [go(2, 0.1, 0.35, (0, 0, 190))],
+        # behind the tower and out beside it, then round to show its outer side
+        "panel_right": [go(2, 0.1, 0.18, (76, 0, 0)), go(2, 0.18, 0.42, (0, -588.5, 0)), go(2, 0.42, 0.54, (-467, 0, 0)), turn(2, 0.52, 0.68, (91, 10.5, 229), (0, 0, 1), 180), go(2, 0.66, 0.78, (508, 0, 0)), go(2, 0.76, 0.86, (0, 38, 200))],
+        "drive_bracket": [go(3, 0.35, 0.75, (0, -170, 0))],
+        "drive_optical": [go(3, 0.6, 1, (0, -200, 0))],
+                "psu": [go(9, 0.54, 0.7, (0, 420, 0)), go(9, 0.7, 0.76, (-67, 0, 0)), turn(9, 0.76, 0.88, (67, 178.5, 225), (0, 0, 1), -90), go(9, 0.76, 0.9, (0, 178, 0)), go(9, 0.9, 1, (10, 0, 0))],
+    }  # fmt: skip
+
+
 def motions(box):
     f = lambda n, *q, **k: fly(*q[:3], box[n], *q[3:], **k)  # noqa: E731
-    way = {
-        "chassis": [],
-        "panel_access": [turn(1, 0, 0.3, (-127, 0, 6.5), (0, 1, 0), -12), go(1, 0.25, 0.5, (-470, 0, 60)), turn(1, 0.4, 0.6, (-127, 0, 6.5), (0, 1, 0), 12), turn(1, 0.55, 0.85, (-120, 20, 229), (0, 0, 1), -90),
-                         go(1, 0.5, 1, (60, 430, 130))],
-        "panel_bezel": [go(2, 0, 0.3, (0, -170, 0)), go(2, 0.25, 0.8, (345, -80, 0)), turn(2, 0.4, 0.8, (-21, -280, 220), (0, 0, 1), -14)],
-        "panel_top": [go(2, 0.2, 0.6, (0, 0, 190))],
-        "panel_right": [go(2, 0.2, 0.3, (8, 0, 0)), go(2, 0.3, 0.6, (0, 0, 480)), go(2, 0.55, 0.85, (392, 330, 0)), turn(2, 0.6, 0.85, (100, 20, 229), (0, 0, 1), -90), go(2, 0.82, 1, (0, 0, -480))],
-        "cable_drives": f("cable_drives", 3, 0, 0.5, (-20, -560, 0), 200, high=60, along=True),
-        "drive_bracket": [go(3, 0.3, 0.8, (0, -200, 0))],
-        "drive_optical": [go(3, 0.6, 1, (0, -230, 0))],
-        "drive_floppy": [go(3, 0.6, 1, (0, -230, 0))],
-        "drive_disk": f("drive_disk", 4, 0, 0.55, (-212, -770, 0), 190),
-        "drive_bay": f("drive_bay", 4, 0.45, 1, (-212, -590, 0), 240),
+    way = tower() | {
+        "cable_drives": f("cable_drives", 3, 0, 0.45, spot(575, 270), 200),
+        "drive_floppy": [go(3, 0.6, 1, (0, -200, 0))],
+        "drive_disk": f("drive_disk", 4, 0, 0.55, spot(396, 250), 190),
+        "drive_bay": f("drive_bay", 4, 0.45, 1, spot(400, -95), 240),
         "cable_power": [go(5, 0.06, 0.16, (-34, 0, 0)), go(5, 0.26, 0.42, (0, -112, -3)), go(5, 0.42, 0.56, (86, 0, 0))],
         "cable_power_2": [go(5, 0, 0.1, (-34, 0, 0)), go(5, 0.1, 0.2, (0, -26, 34)), go(5, 0.2, 0.3, (80, 0, 0)), go(5, 0.3, 0.4, (0, 0, -90))],
-        "converter": f("converter", 5, 0.08, 0.6, (-385, 60, 0), 180),
-        "riser": f("riser", 5, 0.45, 0.88, (-585, -205, 0), 170),
+        "converter": f("converter", 5, 0.08, 0.6, spot(690, 70), 180),
+        "riser": f("riser", 5, 0.45, 0.88, spot(-80, 200), 170),
         "ram_1": [go(5, 0.86, 1, (0, 0, 66))],
-        "air_guide": f("air_guide", 6, 0, 0.42, (-480, 60, 0), 150),
-        "fan_1": [*over(6, 0.24, 0.66, box["fan_1"], (600, -330, 0))],
-        "fan_2": [*over(6, 0.4, 0.82, box["fan_2"], (727, -330, 0))],
-        "fan_bracket": [go(6, 0.54, 0.58, (0, -12, 0)), *over(6, 0.58, 1, box["fan_bracket"], (690, -70, 0))],
-        "shroud": f("shroud", 7, 0.6, 1, (-620, 60, 0), 160),
-        "cable_disk": [go(8, 0, 0.12, (0, -52, 0)), *f("cable_disk", 8, 0.12, 0.5, (-20, -770, 0), 240, high=230, along=True)],
-        "card_graphics": card(8, 0.2, 0.76, box["card_graphics"], (-565, -345, 0), 6),
-        "card_audio": card(8, 0.4, 1, box["card_audio"], (-385, -205, 0), 12),
-        "psu": [go(9, 0, 0.35, (0, 420, 0)), go(9, 0.33, 0.5, (0, 0, 470)), go(9, 0.48, 0.64, (185, 0, 0)), go(9, 0.62, 0.85, (0, -470, 0)), go(9, 0.83, 1, (0, 0, -470))],
-        "mainboard": [go(10, 0, 0.14, (0, -40, 0)), go(10, 0.14, 0.45, (-260, 0, 0)), go(10, 0.4, 0.62, (0, 0, 300)), go(10, 0.6, 0.86, (-200, 150, 0)), turn(10, 0.62, 0.86, (-5, 130, 226), (0, 0, 1), 90),
-                      go(10, 0.86, 1, (0, 0, -130))],
+        "air_guide": f("air_guide", 6, 0, 0.42, spot(805, 60), 150),
+        "fan_1": f("fan_1", 6, 0.24, 0.66, spot(175, 110), 190, spin=FRONT),
+        "fan_2": f("fan_2", 6, 0.4, 0.82, spot(320, 110), 190, spin=FRONT),
+        "fan_bracket": [go(6, 0.54, 0.58, (0, -12, 0)), *f("fan_bracket", 6, 0.58, 1, spot(552, -100), 200, spin=FRONT)],
+        "shroud": f("shroud", 7, 0.6, 1, spot(740, -100), 160),
+        "cable_disk": [go(8, 0, 0.12, (0, -52, 0)), *f("cable_disk", 8, 0.12, 0.5, spot(95, 310), 240)],
+        "card_graphics": card(8, 0.2, 0.76, box["card_graphics"], spot(-520, -40), 6),
+        "card_audio": card(8, 0.4, 1, box["card_audio"], spot(-280, 60), 12),
+        "mainboard": [go(10, 0, 0.14, (0, -40, 0)), go(10, 0.14, 0.4, (-260, 0, 0)), go(10, 0.36, 0.5, (0, 0, 130)), go(10, 0.5, 0.76, (0, 443, 0)), go(10, 0.74, 0.9, (260, 0, 0)), go(10, 0.88, 1, (0, 0, -148))],
     }  # fmt: skip
-    for i, (x, y) in enumerate(((-640, -465), (-475, -465), (-640, -620), (-475, -620))):
-        way[f"ic_cpu_{4 - i}"] = f(f"ic_cpu_{4 - i}", 7, 0.13 * i, 0.13 * i + 0.4, (x, y, 0), 150)
+    way["psu"] = [m | {"span": [(q - 0.54) / 0.46 for q in m["span"]]} for m in way["psu"]]
+    for i, (x, z) in enumerate(((-610, 105), (-440, 105), (-610, 255), (-440, 255))):
+        way[f"ic_cpu_{4 - i}"] = f(f"ic_cpu_{4 - i}", 7, 0.13 * i, 0.13 * i + 0.4, spot(x, z), 150)
     return way
 
 
@@ -265,5 +271,6 @@ def open_kit(a, arts):
         "steps": STEPS,
         "replaces": ["system"],
         "at": mac.AT_UNIT,
+        "motions": ROOT,
         "cables": leads([p[1] for p in plugs]),
     }
