@@ -114,7 +114,7 @@ function Visit({ tour, onError }: {
 
   useEffect(() => {
     const labels = new Map(lineup.map((vm) => [vm.id, {
-      name: vm.displayName, year: vm.era_year ?? vm.year, machine: hardwareOf(tour, vm.id),
+      name: vm.displayName, year: vm.era_year ?? vm.year, machine: hardwareOf(tour, vm.id), blurb: vm.blurb,
     }]));
     const made = new Hall(canvas.current!, tour, labels, {
       onMove: setState, onThing: setThing, onError: (error) => console.warn('[museum]', error),

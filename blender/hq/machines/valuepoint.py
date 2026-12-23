@@ -47,7 +47,7 @@ def materials(a):
         "pearl": pl.material("pearl", "#c5c0af", 0.6, normal=0.4, **g),
         "sheet": pl.material("sheet", "#bdb9ab", 0.62, normal=0.7, **g),
         "greige": pl.material("greige", "#868980", 0.62, normal=0.4, **g),
-        "zinc": pl.material("zinc", "#a7a8a4", 0.5, 0.2),
+        "zinc": pl.material("zinc", "#8f9291", 0.5, 0.2),
         "bright": pl.material("bright", "#d3d4d1", 0.42, 0.25),
         "steel": pl.material("steel", "#c6c7c4", 0.3, 0.9),
         "ivory": pl.material("ivory", "#d0cab9", 0.55, normal=0.3, **g),
@@ -166,3 +166,6 @@ def build(a, arts):
         },
         "bays": {"system": ((-196, uy + 170, 6), (196, uy + 392, 142))},
     }  # fmt: skip
+
+
+from machines.valuepoint_open import open_art, open_kit  # noqa: E402, F401

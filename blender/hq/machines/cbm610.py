@@ -133,3 +133,6 @@ def build(a, arts):
 
 
 LEFT = (-1, 0, 0)
+
+
+from machines.cbm610_open import open_art, open_kit  # noqa: E402,F401
