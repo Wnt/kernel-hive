@@ -261,7 +261,10 @@ FX!32 has translated.) Evidence and the FX!32 inventory:
 ## Rollback
 
 - Station off: `systemctl stop streamhost@w2kalpha` (ExecStop kills by pidfile).
-- ICQ Start-menu golden (2026-12-23, the current one): the set before it is kept as
+- ICQ-window golden (2026-12-24, the current one): the set before it is kept as
+  `assets/w2kalpha/{nt.img,golden.axp,rom}.bak-icqwin-20261224`, hashes in
+  `SHA256SUMS.bak-icqwin-20261224`. Stop the station, move the three back, start it.
+- ICQ Start-menu golden (2026-12-23): the set before it is kept as
   `assets/w2kalpha/{nt.img,golden.axp,rom}.bak-icqmenu-20261223`, hashes in
   `SHA256SUMS.bak-icqmenu-20261223`. Stop the station, move the three back, start it.
 - ICQ-shortcut golden (2026-12-23): the set before it is kept as
@@ -402,26 +405,33 @@ NetDetect Agent and Database Converter were opened from the menu (the converter 
 close ICQ first, which is its own message). Uninstall ICQ was not run, only its target
 checked. Before the bake, read and close HiveBot's message: an unread one is saved too.
 
+**The ICQ window (2026-12-24).** It used to open half drawn: no contact list, buttons in
+the wrong place. Neither the emulated graphics card nor FX!32 was at fault. ICQ places its
+parts in one `BeginDeferWindowPos` batch that starts with the banner, an ActiveX control
+(`{9F9012BA-E55B-11D3-ADE7-0090270D8F00}`). That control was registered under its short name
+from the x86 config bed, `ICQHTT~1.OCX`; the ntfs-3g copy of the folder has no short names,
+so the control never loaded, its window was NULL and the whole batch was dropped. The fix
+is the long path in both values, written over `labctl exec`, then a Windows restart:
+
+```
+echo Set s=CreateObject("WScript.She"+"l"+"l"):k="HKCR\CLSID\{9F9012BA-E5"+"5B-1"+"1D3-ADE7-0"+"090270D8F0"+"0}\":p="C:\Program Files (x86)\ICQ\icqht"+"tpcontrol.ocx":s.RegWrite k+"InprocServer32\",p,"REG_SZ":s.RegWrite k+"To"+"olboxBitmap32\",p+", 1","REG_SZ" >C:\f.vbs
+cscript C:\f.vbs & del C:\f.vbs
+```
+
+The golden carries ICQ signed in with its window open. It was baked on a clone in its own
+network namespace that held a private copy of the ICQ server, with the gateway's MAC address.
+
 Restore is ~1.5 s of actual work; the launcher's `ES40_RESTORE` also makes es40
 skip the ~30 s SRM decompress (the console it inflates is overwritten by the
 restored memory image anyway).
 
 ## Remaining work (tracked in w2kalpha-HANDOFF.md)
 
-- **The ICQ window has no contact list, and buttons in the wrong place.** Neither the
-  emulated graphics card nor FX!32 is at fault: the contact list window exists and is
-  visible, but is 0x0 pixels, and the buttons sit where the dialog template puts them,
-  so ICQ's own layout never took effect. ICQ places all the parts in one
-  `BeginDeferWindowPos` batch that starts with the banner at the top, an ActiveX control
-  (`{9F9012BA-E55B-11D3-ADE7-0090270D8F00}`, `icqhttpcontrol.ocx`). The banner object has
-  no window here, so the first `DeferWindowPos` gets a NULL handle and the batch is lost
-  (the same calls on valid windows work under FX!32). The control is registered as
-  `C:\Program Files (x86)\ICQ\ICQHTT~1.OCX`, the short name from the x86 config bed. The
-  program folder was copied in with ntfs-3g, which makes no short names, so that file does
-  not exist here. `InprocServer32` and `ToolboxBitmap32` of that class are the only two
-  values in `HKLM\SOFTWARE` that name ICQ by a short name. **Repair, not yet proven on
-  screen and not in the golden:** write the long path `icqhttpcontrol.ocx` into both and
-  start ICQ afresh. The golden carries ICQ signed in but minimised to the tray.
+- **ICQ can hang while it starts or shuts down.** One of three cold boots left ICQ's main
+  thread waiting, using no CPU, where the banner control is created; a second ICQ started
+  from the desktop icon then only spins. Main, Shut Down hung twice, both times on an
+  ICQ started before the window fix; it is untried since. The cause is not known. A reset cures it, and visitors get a running ICQ
+  from the checkpoint. A cold start of ICQ takes about nine minutes until it is online.
 - A single far pointer move can stop short while the guest is busy; the next moves
   correct it. A script on `ctl.sock` must go in steps of about 250 px, and in one
   connection: every new connection homes the pointer to the top left corner. The right
