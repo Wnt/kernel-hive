@@ -71,5 +71,16 @@
       ["Ports", [0.02, 0.14, -0.6], [0.02, 0.05, -0.23]]
     ],
     "photo": {"file": "spa/public/posters/cbm8032/gallery/01-commodore-pet-8032.webp", "alt": "A real Commodore CBM 8032 computer", "cap": "unused"}
-  }
+  },
+  "open": [
+    {
+      "unit": "cbm8032",
+      "name": "Computer",
+      "views": {
+        "0": [[-0.49, 0.53, 0.87], [0, 0.18, 0]],
+        "1": [[0.13, 0.78, 1.0], [0, 0.25, 0.0]],
+        "9": [[0.05, 0.92, 1.7], [0.0, 0.29, 0.1]]
+      }
+    }
+  ]
 }
