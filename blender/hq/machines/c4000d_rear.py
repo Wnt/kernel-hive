@@ -272,16 +272,68 @@ def recess(m, arts):
     cuts += [box_cut(32, 190 + 20.25 * i, 130, 204 + 20.25 * i, 0.4, y0, y1, 1) for i in range(7)]
     geo.cut(fl, cuts)
     out.append(fl)
-    y = B - POCKET - 1.3
+    ob = out[0]  # towards the glass the wall is only what the feet of the covers leave of it
+    bm = geo.bmesh.new()
+    bm.from_mesh(ob.data)
+    side = [f for f in bm.faces if abs(f.calc_center_median().x - R(142, 0)[0]) < 0.1]
+    geo.bmesh.ops.delete(bm, geom=side, context="FACES")
+    bm.to_mesh(ob.data)
+    bm.free()
     for i in range(7):
+        if i in (1, 2):  # the card's: a bare tab of the case with its screw hole
+            x, z = R(141.4, slot_dz(i))
+            out.append(geo.box("tab", (1.0, 10.6, 7), (x, FOOT + 0.1, z - 3.5), k, 0))
+            out.append(hole(m, arts, x - 0.55, FOOT, z, 1.3))
+            continue
         dz = 197 + 20.25 * i
-        name = "fill_cover" if i in (1, 2) else "cover"
-        if i not in (1, 2):
-            out.append(geo.decal(name, 99, 18.4, _p(81, dz, y), (-1, 0, 0), (0, 0, 1), m["dec2"], arts["cover"][0]))
-        # its foot turns outwards beside the slot and carries the screw
-        out.append(geo.box(name, (9, 9, 1.2), (*R(135.5, 0)[:1], B - POCKET + 4.4, TOP - dz + 5.4), k, 0.2, 1))
-        out.append(geo.box("ledge", (11, 1.4, 12), (*R(136, 0)[:1], B - POCKET + 0.7, TOP - dz - 7), k, 0.3, 1))
-        out += screw(m, arts, 136.5, dz - 0.5, 2.9, B - POCKET + 1.4)
+        out.append(
+            geo.decal(
+                "cover", 99, 18.4, _p(81, dz, B - POCKET - 1.3), (-1, 0, 0), (0, 0, 1), m["dec2"], arts["cover"][0]
+            )
+        )
+        out += foot(m, arts, i) + slot_screw(m, arts, i)
+    return out
+
+
+FOOT = B - 6.6  # middle of the feet, which lie in the recess's wall towards the glass
+FX = R(142, 0)[0]
+
+
+def slot_dz(i):
+    """Height of a slot's screw: near the upper end of the foot."""
+    return 190.4 + 20.25 * i
+
+
+def hole(m, arts, x, y, z, r):
+    pts = [(x, y + r * math.cos(t), z + r * math.sin(t)) for t in up.ring(8)]
+    return sw(geo.face("x", pts, (-1, 0, 0), m["print"]), m, arts, "void")
+
+
+def foot(m, arts, i):
+    """A slot cover's end, folded to the rear: it lies flat against the case and looks towards the glass."""
+    z = TOP - slot_dz(i)
+    out = [geo.box("foot", (1.2, 11.6, 20.2), (FX - 0.6, FOOT - 0.4, z - 16.9), m["black"], 0.25, 1)]
+    q = [(FX - 1.25, FOOT + a, z - b) for a, b in ((5.1, 5.2), (1.6, 5.2), (1.6, 7.5), (5.1, 7.5))]
+    out.append(sw(geo.face("x", q, (-1, 0, 0), m["print"]), m, arts, "void"))
+    return [*out, hole(m, arts, FX - 1.25, FOOT + 0.8, z - 11.6, 1.2)]
+
+
+def slot_screw(m, arts, i):
+    """Pan head with its flange and a cross, turned towards the glass; the tip shows in the recess."""
+    z, x = TOP - slot_dz(i), FX - 1.2
+    q = [
+        geo.yz([(FOOT + r * math.cos(t), z + r * math.sin(t)) for t in up.ring(12)], x - e)
+        for r, e in ((4.7, 0), (4.7, 0.9), (3.7, 1.2), (3.3, 2.7))
+    ]
+    out = [geo.loft("scr", q, m["black"], False, True)]
+    out.append(geo.cylinder("scr", 1.5, x + 0.8, x + 4.6, "x", m["black"], (FOOT, z), 6))
+    for a in (0.35, 0.35 + math.pi / 2):
+        c, s = math.cos(a), math.sin(a)
+        p = [
+            (x - 2.76, FOOT + u * c - v * s, z + u * s + v * c)
+            for u, v in ((-2.6, -0.5), (2.6, -0.5), (2.6, 0.5), (-2.6, 0.5))
+        ]
+        out.append(sw(geo.face("x", p, (-1, 0, 0), m["print"]), m, arts, "void"))
     return out
 
 
@@ -376,7 +428,12 @@ def fitted(m, arts):
             out.append(sw(geo.loft("jack", q, m["print"], False, False), m, arts, JACK[n]))
             out.append(sw(geo.face("jackw", q[-1], (0, 1, 0), m["print"]), m, arts, "deep"))
             n += 1
-    out += card_bracket(m, arts) + supply(m, arts)
+    out += [
+        *card_bracket(m, arts),
+        sw(card_foot(m["print"]), m, arts, "grey"),
+        *slot_screw(m, arts, 2),
+        *supply(m, arts),
+    ]
     for ob in out:
         ob.name = "fill_" + ob.name
     return out
@@ -422,19 +479,41 @@ def card_bracket(m, arts):
     return out
 
 
+def card_foot(mat):
+    """End of the card's double bracket, notched round the empty screw hole of the upper slot."""
+    y0, y1, z0, z1 = FOOT - 5.4, FOOT + 5.4, TOP - 247.7, TOP - 210
+    pts = [
+        (y0, z0),
+        (y1, z0),
+        (y1, z1),
+        (FOOT + 2.6, z1),
+        (FOOT + 2.6, z1 - 4),
+        (FOOT - 2.6, z1 - 4),
+        (FOOT - 2.6, z1),
+        (y0, z1),
+    ]
+    return geo.prism("foot", pts, "x", FX - 1.2, FX, mat)
+
+
+# Corsair's straight picture of the RM850's end has the fan on top; here it looks down, so everything is turned by half a turn
+PSU_INLET, PSU_SWITCH = (57.0, 388.2), (79.3, 392.3)
+
+
 def supply(m, arts):
     y = B - 1.6
-    x, z = R(112.7, 391.4)
-    out = [geo.decal("psu", 144, 77, (x, y, z), (-1, 0, 0), (0, 0, 1), m["dec2"], arts["psu"][0])]
+    x, z = R(113.0, 391.4)
+    out = [geo.decal("psu", 149.6, 77, (x, y, z), (-1, 0, 0), (0, 0, 1), m["dec2"], arts["psu"][0])]
     out.append(sw(geo.box("psub", (150, 160, 86), (x, B - 96, 31), m["print"], 0), m, arts, "deep"))
-    ix, iz = R(60.2, 389)
-    sx, sz = R(83, 389)
-    out += up.inlet(m, ix, iz, y - 0.4)
-    # the switch stands on its end between the inlet and the grille, I on top, resting on it
+    ix, iz = R(*PSU_INLET)
+    sx, sz = R(*PSU_SWITCH)
+    ear = [(11.1, 14.6), (4.4, 22.6), (1.8, 24.4), (-1.8, 24.4), (-4.4, 22.6), (-11.1, 14.6)]
+    for s in (1, -1):  # the two ears of the standing inlet and their screws
+        pts = [(ix + s * a, iz + s * b) for a, b in ear]
+        out.append(geo.prism("ear", pts, "y", y - 0.4, y + 1.4, m["black"]))
+        out += screw(m, arts, PSU_INLET[0], PSU_INLET[1] - s * 20.1, 2.3, y + 1.4)
+    out += [geo.move(o, rot=(0, -90, 0), about=(ix, 0, iz)) for o in up.inlet(m, ix, iz, y - 0.4)]
+    # the switch stands on its end beside it, I on top, resting on it
     out += [geo.move(o, rot=(0, -90, 0), about=(sx, 0, sz)) for o in up.mains_switch(m, arts, sx, sz, y - 0.4)]
-    qx, qz = R(169.5, 396.6)
-    out.append(geo.box("bt", (12, 3, 12), (qx, y + 0.6, qz - 6), m["black"], 0.6, 2))
-    out.append(geo.box("bt", (7.6, 1.6, 7.6), (qx, y + 2.6, qz - 3.8), m["black"], 0.5, 2))
     for rx, dz in PSU_SCREWS:
         out += screw(m, arts, rx, dz, 3.4)
     return out

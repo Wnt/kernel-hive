@@ -54,42 +54,13 @@ def owner(ob):
         return "filter_bottom"
     if n in ("cover", "corsair", "mark") and lim[2][0] >= 126 and x < 90 and y < 0:
         return "cover_cable"
-    if n == "rail" and x > 0 and z < 60:  # hidden behind the door: made again, lower, as the photo shows it
-        return None
-    if n == "ledge" and any(abs(z - (466 - 197 - 20.25 * i - 1)) < 3 for i in (1, 2)):
-        return None
-    if (
-        n == "cover" and y > B - 14 and any(abs(z - (466 - 197 - 20.25 * i + 6)) < 2 for i in (1, 2))
-    ):  # feet of the card's own bracket
-        return None
-    if n == "scr" and y > B - 14 and (is_at(x, z, 136.5, 216.75) or is_at(x, z, 136.5, 237)):
-        return None
-    if n == "x" and y > B - 14 and (is_at(x, z, 136.5, 216.75) or is_at(x, z, 136.5, 237)):
-        return None
     return "chassis"
 
 
-def is_at(x, z, rx, dz):
-    a, b = rear.R(rx, dz)
-    return abs(a - x) < 2 and abs(b - z) < 2
-
-
-def open_slots(ob, name):
-    """Free the two slots of the graphics card. The closed model walls the recess off towards the glass; in the photo of the built machine
-    the feet of the slot covers are seen from that side, so the way out is open there."""
-    if name == "pocket":
-        bm = geo.bmesh.new()
-        bm.from_mesh(ob.data)
-        side = [f for f in bm.faces if f.calc_center_median().x < -23.5 and 134 < f.calc_center_median().z < 279]
-        geo.bmesh.ops.delete(bm, geom=side, context="FACES")
-        bm.to_mesh(ob.data)
-        bm.free()
-        return
+def open_slots(ob):
+    """Cut the floor of the recess away where the card's bracket and its foot stand, all the way to the side that is open."""
     y = B - rear.POCKET
-    geo.cut(ob, [rear.box_cut(31.3, 207.5, 134.0, 247.3, 0.4, y - 4, y + 3, 1)])
-    for i in (1, 2):
-        dz = 197 + 20.25 * i
-        geo.cut(ob, [rear.box_cut(133, dz - 8, 145, dz - 4.7, 0.2, y - 4, y + 3, 1)])
+    geo.cut(ob, [rear.box_cut(31.3, 207.5, 146.0, 248.2, 0.4, y - 4, y + 3, 1)])
 
 
 # --- ways out ---------------------------------------------------------------------------------------------
@@ -154,6 +125,7 @@ def motions(objs):
         "panel_filter": [op.move(2, (0, 0, 120), (0.3, 0.7))],
         "filter_bottom": w("filter_bottom", 2, 0.4, 1, [(0, 290, 0)], (690, 60), high=490),
         "screws_rear": [op.move(3, (0, 34, 0), (0, 0.12)), *w("screws_rear", 3, 0.1, 0.5, [(0, 40, 0)], (20, -330), [((1, 0, 0), 90)], high=520)],
+        "screw_card": w("screw_card", 3, 0, 0.45, [(-22, 0, 0), (-150, 0, 0)], (-470, -330), [((0, 1, 0), 90)], high=0),
         "cable_gpu": w("cable_gpu", 3, 0.05, 0.5, [(-17, 0, 0), (-90, 0, 0), (0, 0, 100), (-130, 0, 0)], (-590, -430), [((0, 1, 0), 90)]),
         "card_graphics": w("card_graphics", 3, 0.42, 1, [(-9, 0, 0), (-1, -4, 0), (-3.4, -4, 0), (0, -10, 0), (-190, 0, 0)], (-385, -170), [Z90, ((1, 0, 0), -90)]),
         "fan_cpu": w("fan_cpu", 4, 0, 0.55, [(-14, 0, 0), (-180, 0, 0)], (-620, -190)),
@@ -172,8 +144,7 @@ def motions(objs):
         "drive_cage": w("drive_cage", 10, 0, 0.7, [(0, 0, 4.5), (230, 0, 0)], (440, -140), [ZM90]),
         "tray_1": [op.move(10, (95, 0, 0), (0.72, 0.95))],
         "tray_2": [op.move(10, (45, 0, 0), (0.72, 0.95))],
-        "bracket_ssd_1": w("bracket_ssd_1", 10, 0.2, 0.85, [(200, 0, 0)], (570, -120), [ZM90]),
-        "bracket_ssd_2": w("bracket_ssd_2", 10, 0.35, 1, [(200, 0, 0)], (665, -120), [ZM90]),
+        "bracket_ssd": w("bracket_ssd", 10, 0.2, 0.9, [(200, 0, 0)], (617, -120), [ZM90]),
     }  # fmt: skip
     return out
 
@@ -186,7 +157,8 @@ NAMES = {
     "filter_front": ("Front dust filter", "", None),
     "panel_filter": ("Top dust filter", "Held by magnets.", None),
     "filter_bottom": ("Bottom dust filter", "Slides out at the rear, under the power supply.", (256, 256)),
-    "screws_rear": ("Screws", "Two for the graphics card, four for the power supply.", None),
+    "screws_rear": ("Power supply screws", "Four hold the supply to the rear wall.", None),
+    "screw_card": ("Graphics card screw", "Holds the end of the card's bracket.", None),
     "cable_gpu": ("Graphics power cable", "Two 6-pin plugs feed the card.", None),
     "card_graphics": ("Graphics card", "Nvidia GeForce GTX 980. Its fan blows the warm air out at the rear.", (1024, 512)),
     "fan_cpu": ("Cooler fan", "120 mm, held to the fins by two wire clips.", (256, 256)),
@@ -204,8 +176,7 @@ NAMES = {
     "drive_cage": ("Drive cage", "For two 3.5-inch disks. Two screws in the floor hold it.", (512, 512)),
     "tray_1": ("Lower drive tray", "Empty.", None),
     "tray_2": ("Upper drive tray", "Empty.", None),
-    "bracket_ssd_1": ("Rear SSD bracket", "For a 2.5-inch drive. One screw holds it.", None),
-    "bracket_ssd_2": ("Front SSD bracket", "For a 2.5-inch drive. One screw holds it.", None),
+    "bracket_ssd": ("SSD brackets", "Each takes a 2.5-inch drive. One screw holds it.", None),
 }  # fmt: skip
 PARENT = {"tray_1": "drive_cage", "tray_2": "drive_cage", "latch_cpu": "mainboard"}
 
@@ -236,12 +207,13 @@ def open_kit(a, arts):
             if part is None:
                 geo.bpy.data.objects.remove(ob)
                 continue
-            if base in ("pocket", "pfloor"):
-                open_slots(ob, base)
+            if base == "pfloor":
+                open_slots(ob)
             objs[part].append(ob)
     x, z = rear.R(149.3, 94)
     for n, obs in {
-        "chassis": [*units.shield(s, m), *units.lip(m), *units.far_wall(m), *units.guide(s, m), *(geo.box("ledge", (7.0, 1.4, h), (-23, B - 11.3, 466 - 197 - 20.25 * i + 5 - h), m["black"], 0.3, 1) for i, h in ((1, 12), (2, 2.4)))],
+        "chassis": [*units.shield(s, m), *units.far_wall(m), *units.guide(s, m)],
+        "screw_card": rear.slot_screw(m, s.arts, 2),
         "filter_front": units.filter_frame(m),
         "screws_rear": gpu.screws(m, s),
         "cable_gpu": gpu.leads(s, m),
@@ -260,8 +232,7 @@ def open_kit(a, arts):
         "drive_cage": units.cage(m),
         "tray_1": units.tray(m, 0),
         "tray_2": units.tray(m, 1),
-        "bracket_ssd_1": units.ssd(s, m, 0),
-        "bracket_ssd_2": units.ssd(s, m, 1),
+        "bracket_ssd": [*units.ssd(s, m, 0), *units.ssd(s, m, 1)],
     }.items():  # fmt: skip
         objs[n] += obs
     go = motions(objs)

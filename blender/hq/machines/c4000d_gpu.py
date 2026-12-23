@@ -76,18 +76,16 @@ def card(s, m):
     out += bracket
     k = s.kit()
     bx(k, x - 49.4, x + 49.4, PLATE - 1.1, PLATE - 0.6, TOP - 246.4, TOP - 208.4, "nickel")
-    for i in (1, 2):  # feet that turn outwards over the ledges
-        z = TOP - 197 - 20.25 * i
-        bx(k, -25.0, -15.0, PLATE - 1.1, B - 4.0, z + 5.4, z + 6.6, "nickel")
+    bx(k, rear.FX - 1.1, x - 49.4, PLATE - 1.1, PLATE - 0.6, TOP - 247.0, TOP - 208.4, "nickel")
+    out.append(s.dress(rear.card_foot(s.inside), "nickel", (), True))
+    bx(k, rear.FX - 1.2, rear.FX, PLATE - 1.1, rear.FOOT - 5.4, TOP - 247.7, TOP - 210, "nickel")
     out.append(s.done(k, "plate", True))
     return out
 
 
 def screws(m, s):
-    """The six screws at the rear that hold the card and the power supply."""
+    """The four screws at the rear that hold the power supply."""
     out = []
-    for i in (1, 2):
-        out += rear.screw(m, s.arts, 136.5, 196.5 + 20.25 * i, 2.9, B - rear.POCKET + 1.4)
     for rx, dz in rear.PSU_SCREWS:
         out += rear.screw(m, s.arts, rx, dz, 3.4)
     return out

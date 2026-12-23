@@ -10,7 +10,7 @@ import pipeline as pl
 from machines import c4000d_in as shut
 from machines import c4000d_layout as lay
 from machines import c4000d_rear as rear
-from machines.c4000d_case import B, F, S
+from machines.c4000d_case import B, F
 from machines.c4000d_shop import X, bx, pic
 
 SHEET = 88.5  # right face of the motherboard tray
@@ -120,7 +120,7 @@ def supply(s, m):
     """RM850: rear face as in the closed model, name bands on both long sides, modular sockets, 140 mm fan looking down."""
     body = geo.box("solid", (150, 160, PZ1 - PZ0), (2.3, (PY0 + PY1) / 2, PZ0), s.inside, 1.6, 1)
     geo.cut(body, [geo.cylinder("c", 67, PZ0 - 5, PZ0 + 22, "z", None, (2.3, (PY0 + PY1) / 2), 40)])
-    geo.cut(body, [geo.box("c", (40, 26, 34), (rear.R(66, 0)[0], PY1, 77 - 17), None, 0)])
+    geo.cut(body, [geo.box("c", (46, 26, 34), (rear.R(68, 0)[0], PY1, 77 - 17), None, 0)])
     h = PZ1 - PZ0
     faces = [("psuface", (0, -1, 0), (PX0, 0, PZ0), (150, 0, 0), (0, 0, h))]
     out = [s.dress(body, "psu", faces)]
@@ -156,10 +156,13 @@ def supply(s, m):
             for c in (0, 1):
                 k.poly([a + c, b + c, b + c + 1, a + c + 1], "blade")
                 k.poly([a + c + 1, b + c + 1, b + c, a + c], "blade")
-    for i in range(14):
-        o = -58.5 + 9 * i
-        half = math.sqrt(68**2 - o * o)
-        k.at().wire([(2.3 + o, mid - half, PZ0 - 0.3), (2.3 + o, mid + half, PZ0 - 0.3)], 0.8, "psu", 5)
+    for i in range(-8, 9):
+        half = math.sqrt(68**2 - (7.9 * i) ** 2)
+        k.at().wire([(2.3 + 7.9 * i, mid - half, PZ0 - 0.3), (2.3 + 7.9 * i, mid + half, PZ0 - 0.3)], 0.8, "psu", 5)
+    for r in (25.4, 41.4, 57.3):  # three rings behind the bars
+        k.at(2.3, mid, PZ0 + 1.0, rx=180).ring(
+            [(r - 0.8, 0), (r, 0.8), (r + 0.8, 0), (r, -0.8), (r - 0.8, 0)], "psu", 36
+        )
     for x in (-1, 1):
         for y in (-1, 1):
             for e, r in ((57, 3.4), (70, 2.2)):
@@ -477,12 +480,3 @@ def filter_frame(m):
 def far_wall(m):
     """Inner side of the slot recess: the closed model has only its face towards the rear."""
     return [geo.box("rail", (0.8, rear.POCKET - 0.4, 306), (84.8, B - 0.3 - rear.POCKET / 2, 136), m["black"], 0)]
-
-
-def lip(m):
-    """Lower edge of the right side: 6 mm high between its corner plates, as in the straight photo, so that the supply can slide out."""
-    k = m["black"]
-    x0, x1 = 109.9, 112.9
-    out = [geo.box("rail", (3, B - S - 2, 6), (111.4, (S + B) / 2, 30), k, 0.4, 1)]
-    out += [geo.box("rail", (x1 - x0, 20, 20), (111.4, y, 30), k, 0.4, 1) for y in (S + 11, B - 11)]
-    return out
