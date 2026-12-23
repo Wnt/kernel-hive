@@ -1,6 +1,6 @@
-"""DECSYSTEM-2020 without its terminal: the KS10 cabinet with a table beside it (ks10.py). The hall sets the
-VT100 from its own file on the table, at the place given in ks10_racks.json, "with"; the console cable ends
-in that terminal's COMM. connector. No picture tube here, so the kit has no `glass`."""
+"""DECSYSTEM-2020 without its terminals: the KS10 cabinet with a table beside it (ks10.py). The hall sets
+them from their own files, at the places given in ks10_racks.json, "with": the LA36 console on the floor and a
+VT52 on the table. The console cable ends in the plug of the LA36's own cord. No picture tube here, so no `glass`."""
 
 from machines import ks10, ks10_art
 from machines.ks10_racks_inside import open_art, open_kit

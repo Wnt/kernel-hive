@@ -122,18 +122,16 @@ def control(m, arts):
     return turned(parts, CTL_X, CTL_Y, CTL_Z)
 
 
-def cable(m, comm, at, spot, rim):
-    """Console line: from the CTY socket over its arm, down the cable space, out under the foot rail, along the
-    floor and up behind the table, over its rear edge into the terminal's COMM. connector. `comm` = that
-    connector and `spot` = where the terminal's origin stands, `rim` = the table's rear edge; at = the cabinet."""
-    h, s = m["hood"], m["steel"]
+def cable(m, at, joint, rim):
+    """Console line: from the CTY socket over its arm, down the cable space, out under the foot rail and along the
+    floor behind the table to the LA36, where it takes the plug of that terminal's own cord. DEC used two cables too
+    (T1 fig. 2-1, note 4). at = the cabinet, `joint` = the plug's face, looking to +x, `rim` = the table's rear edge."""
+    h, s, g = m["hood"], m["steel"], m["cable"]
     ax, ay, _ = at
-    x, y, z = (p + q for p, q in zip(comm, spot, strict=True))
-    parts = [sh.box("hoodshell", x - 5.6, x + 5.6, y + 2.6, y + 9.5, z - 20.4, z + 20.4, s, 0.5, 1),
-             sh.box("hood", x - 7.6, x + 7.6, y + 9.5, y + 36, z - 26.6, z + 26.6, h, 2.5, 2)]  # fmt: skip
-    for q in (-23.5, 23.5):
-        parts.append(sh.rod("thumb", 2.9, y + 7.8, y + 9.6, x, z + q, s, 12))
-    parts.append(geo.cylinder("relief", 5.6, y + 34, y + 47, "y", h, (x, z), 16, 1.0))
+    x, y, z = joint
+    parts = [sh.box("jointrim", x + 0.4, x + 7, y - 11, y + 11, 0.2, 2 * z - 0.2, g, 1.6, 2),
+             sh.box("joint", x + 6, x + 38, y - 9.6, y + 9.6, 0.6, 2 * z - 0.6, g, 2, 2),
+             geo.cylinder("relief", 5.2, x + 36, x + 50, "x", g, (y, z - 1), 16, 1.0)]  # fmt: skip
     px, pz = PLATE_X - CTY[0] + ax, PLATE_Z + CTY[1]
     py = PLATE_Y + ay
     parts += [sh.box("hoodshell", px - 20.4, px + 20.4, py + 6.4, py + 11, pz - 5.6, pz + 5.6, s, 0.5, 1),
@@ -147,8 +145,8 @@ def cable(m, comm, at, spot, rim):
     way = [(px, py + 40, pz), (px, py + 62, pz), (px + 6, py + 98, pz + 10), (over - 12, py + 122, top + 4), (over, py + 130, top + 6),
            (over + 20, py + 134, top - 6), (over + 48, py + 130, top - 60), (over + 58, py + 120, top - 160), (over + 56, py + 116, 800),
            (over + 60, py + 112, 400), (over + 58, py + 108, 130), (over + 62, py + 106, 34), (over + 88, py + 104, r + 4), (over + 124, py + 106, r),
-           (over + 230, py + 128, r), (over + 380, py + 230, r), (x - 420, rim + 150, r), (x - 170, rim + 168, r), (x - 60, rim + 130, r),
-           (x - 14, rim + 74, 30), (x - 4, rim + 46, 130), (x, rim + 36, 420), (x, rim + 34, z - 140), (x, rim + 32, z - 54), (x, y + 66, z - 12), (x, y + 54, z - 1),
-           (x, y + 40, z)]  # fmt: skip
+           (over + 230, py + 150, r), (over + 330, py + 260, r), (over + 425, rim + 20, r), (over + 560, rim + 76, r), (x - 1200, rim + 84, r), (x - 600, rim + 54, r),
+           (x - 120, rim + 38, r), (x + 50, rim + 10, r), (x + 112, rim - 40, r), (x + 130, rim - 98, r), (x + 112, y + 26, r), (x + 82, y + 4, r + 0.8), (x + 60, y, z - 1.6),
+           (x + 42, y, z - 1)]  # fmt: skip
     parts.append(geo.tube("ctycable", way, r, m["cable"], 10, 4))
     return parts
