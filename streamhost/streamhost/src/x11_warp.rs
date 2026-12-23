@@ -80,11 +80,10 @@
 //!   pointer helper, a QMP `mouse_move`, a rollback to `dbus-rel` — and it
 //!   outlives whoever left it. Zero-valued rel events do NOT drain it (QEMU
 //!   drops them); draining needs real ±1 events, one sync each, and this sink
-//!   has no relative channel to send them on — so this note is the mitigation.
-//! - The guest's Y axis is INVERTED relative to QEMU rel input (a positive
-//!   dy moves the guest pointer UP), and OpenWindows ships acceleration 2/1
-//!   threshold 15. Moot under x11warp; fatal to anything that injects relative
-//!   motion here assuming otherwise.
+//!   does not send them. (`SH_X11WARP_GRAB=relative`, `x11_grab.rs`, is the
+//!   one place it moves relatively: in a drag, and while the server is grabbed.)
+//! - OpenWindows ships pointer acceleration 2/1: relative motion travels twice
+//!   its count until that is set to 1/1. Positive dy moves the pointer DOWN.
 //!
 //! Shape is `MgaCtlSink`'s, proven: browser receive paths only `try_lock` and
 //! offer; connect/warp/query/reconnect live in one background worker.
@@ -116,6 +115,12 @@ const HEALTH_DOWN: u8 = 2;
 const READBACK_NONE: u8 = 0;
 const READBACK_CONFIRMED: u8 = 1;
 const READBACK_UNCONFIRMED: u8 = 2;
+/// The X server was grabbed: the position is the relative model's (`grab`).
+const READBACK_RELATIVE: u8 = 3;
+
+/// The held-button handoff for a window manager that grabs the X server.
+#[path = "x11_grab.rs"]
+mod grab;
 
 /// `SH_X11WARP_TRACE=on|1`: per-event tracing — ingress, every warp, every
 /// readback with its verdict. journald supplies the timestamps.
@@ -191,6 +196,8 @@ struct Counters {
     /// Armed windows that expired without `edge_done()` — a caller that
     /// panicked or bailed between the gate release and the injection.
     arm_expired: AtomicU64,
+    /// Drags that met a grabbed X server and went on as relative motion.
+    grabs: AtomicU64,
 }
 
 /// One warp target. `verify` marks an ordered record's restate: it must be
@@ -199,6 +206,8 @@ struct Warp {
     x: u32,
     y: u32,
     verify: bool,
+    /// Button mask AFTER this event; only meaningful on a `verify` record.
+    buttons: u16,
 }
 
 struct Pending {
@@ -240,6 +249,7 @@ impl Shared {
         let readback = match self.readback.load(Ordering::Relaxed) {
             READBACK_CONFIRMED => "confirmed",
             READBACK_UNCONFIRMED => "unconfirmed",
+            READBACK_RELATIVE => "relative",
             _ => "none",
         };
         let err = self
@@ -259,7 +269,7 @@ impl Shared {
         format!(
             "accepted={} coalesced={} dropped={} overflow={} backend-down={} warps={} \
              warp-confirmed={} warp-retries={} warp-gaveup={} hold-timeout={} arm-expired={} \
-             last-readback={} edge-witness=warp-confirmed-then-handoff \
+             grabs={} last-readback={} edge-witness=warp-confirmed-then-handoff \
              on-backend-down=motion-stops golden-state={} last-err={}",
             c.accepted.load(Ordering::Relaxed),
             c.coalesced.load(Ordering::Relaxed),
@@ -272,6 +282,7 @@ impl Shared {
             c.gaveup.load(Ordering::Relaxed),
             c.hold_timeout.load(Ordering::Relaxed),
             c.arm_expired.load(Ordering::Relaxed),
+            c.grabs.load(Ordering::Relaxed),
             readback,
             golden_state(self.repair_marker.as_deref()),
             if err.is_empty() { "-" } else { &err },
@@ -304,6 +315,7 @@ impl Shared {
                 x,
                 y,
                 verify: false,
+                buttons: 0,
             })
         })
     }
@@ -461,12 +473,14 @@ impl RealtimeInputSink for X11WarpSink {
                     x: mx,
                     y: my,
                     verify: false,
+                    buttons: 0,
                 });
             }
             p.ordered.push_back(Warp {
                 x: tx,
                 y: ty,
                 verify: true,
+                buttons: event.buttons,
             });
             self.shared.edge_pending.fetch_add(1, Ordering::AcqRel);
         }
@@ -509,12 +523,14 @@ impl Drop for X11WarpSink {
 /// returns (input.rs does, unconditionally); a caller that dies in between is
 /// backstopped by the counted `arm-expired` expiry.
 pub async fn ordered_warp_then_hold(
+    cap: &crate::capture::Capture,
     router: Option<&Arc<crate::realtime_input::InputRouter>>,
     button: u8,
     down: bool,
     at: Option<(u32, u32, u32, u32)>,
 ) {
     let Some(router) = router else { return };
+    grab::offer_relative(cap.main_conn.as_ref());
     if let Err(e) = router.try_button_at(button, down, at) {
         // BackendDown/Overflow: nothing was enqueued, nothing to wait for —
         // the edge falls straight through to PS/2, loudly.
@@ -615,7 +631,7 @@ fn worker(display: String, shared: Arc<Shared>) {
                     .unwrap_or_else(std::sync::PoisonError::into_inner)
                     .clear();
                 backoff_ms = 50;
-                if let Err(e) = run_connection(&shared, &conn, root) {
+                if let Err(e) = run_connection(&shared, &Arc::new(conn), root) {
                     shared.set_err(&format!("connection lost: {e:#}; reconnecting"));
                 }
             }
@@ -656,7 +672,7 @@ fn worker(display: String, shared: Arc<Shared>) {
     }
 }
 
-fn run_connection(shared: &Shared, conn: &X11Conn, root: u32) -> anyhow::Result<()> {
+fn run_connection(shared: &Shared, conn: &Arc<X11Conn>, root: u32) -> anyhow::Result<()> {
     use x11rb::protocol::xproto::ConnectionExt as _;
     // Restate the current browser-truth target once, then go Healthy.
     let (cx, cy) = {
@@ -671,6 +687,7 @@ fn run_connection(shared: &Shared, conn: &X11Conn, root: u32) -> anyhow::Result<
     let mut last_stat = Instant::now();
     // When the worker itself armed the window (set on confirm, below).
     let mut armed_since: Option<Instant> = None;
+    let mut grabs = grab::Grabs::from_env(conn, root)?;
 
     loop {
         if last_stat.elapsed() >= Duration::from_secs(10) {
@@ -698,15 +715,24 @@ fn run_connection(shared: &Shared, conn: &X11Conn, root: u32) -> anyhow::Result<
             continue;
         }
         armed_since = None;
+        let idle = match grabs.as_mut() {
+            Some(g) => g.poll(shared)?,
+            None => Duration::from_secs(1),
+        };
 
         let Some(w) = shared.take_next() else {
             let guard = shared
                 .pending
                 .lock()
                 .unwrap_or_else(std::sync::PoisonError::into_inner);
-            let _ = shared.cv.wait_timeout(guard, Duration::from_secs(1));
+            let _ = shared.cv.wait_timeout(guard, idle);
             continue;
         };
+
+        if let Some(g) = grabs.as_mut() {
+            g.take(shared, &w)?;
+            continue;
+        }
 
         let started = Instant::now();
         warp_to(conn, root, w.x, w.y)?;

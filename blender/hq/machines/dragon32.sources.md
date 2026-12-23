@@ -33,7 +33,7 @@ kotelo-edesta, kotelo-pohja, kotelo-pakkauksessa-johdot, pistoke-virtalahde, pis
 | MONITOR | 5 pin DIN, 180 degrees, set back, dark grey face | more/kotelo-takaa; 287771296325/13 | SCALED; colour by eye |
 | J.STK left and right, TAPE | 5 pin DIN behind one long opening; joysticks 240 degrees, tape 180 | 287771296325/17 | SCALED about 1.5 mm |
 | RESET | black button, 8.5 mm, stands 7.5 mm out of an 11.2 mm hole | video/ports/vasen-kylki-din-lahelta, -liittimet; more/kotelo-pohja | SCALED, about 1 mm |
-| P I/O | 2 x 10 pins in a black shroud | 287771296325/17; video/ports/vasen-kylki-kokonaan | SCALED; depth ESTIMATE |
+| P I/O | 2 x 10 pins in a blue shroud with ejectors | 287771296325/17; video/ports/vasen-kylki-kokonaan; colour, slots, ears and depth: opened issue 6 machine (257798554675) | SCALED; depth ESTIMATE |
 | TV | phono socket, 8.3 mm, ends 1 mm inside the wall in a 14.5 mm hole; grey insulation, bright tin of the modulator behind it | place 287771296325/17; look and depth video/ports/vasen-kylki-liittimet, -kokonaan, -suoraan | SCALED, about 1 mm |
 | Moulded words on the skirt and the rear | TV, RESET, L J.STK, TAPE, R J.STK, P I/O; TRANS. SUPPLY, ON/OFF, MONITOR | 287771296325/13, /17; more/kotelo-sivu-vasen, -takaa | SCALED; relief 0.4 mm ESTIMATE |
 | Cartridge port | mouth, black guide, 40 way edge socket | more/kotelo-sivu-oikea; 287771296325/14 | SCALED; depth of the guide ESTIMATE |
@@ -62,3 +62,41 @@ kotelo-edesta, kotelo-pohja, kotelo-pakkauksessa-johdot, pistoke-virtalahde, pis
 
 Shared model `tv_fidelity14.py`; its sources are in `spectrum.sources.md`. A Fidelity set with the Dragon is a typical
 pairing, not a documented one: ESTIMATE. The picture is the station's own `desktop.webp`.
+
+## Inside
+
+Main board: **"DRAGON DATA LTD CPU UK 32K MKII ISSUE 6 (P/N.48127)"**, TCL 8322, with sixteen 4116 memory chips. Chosen because one
+such machine is photographed straight from above, whole and in quarters, with its text readable. Power board: the blue "Iss. 3"
+that the same machine has; its rear half, which those photos cut off, is filled in from open/muu-sisus-nappaimisto-1. It is the board of the Dragon 32, not of the 64: two PIAs, two 8 KB ROMs, no serial port.
+
+| What | Source |
+|---|---|
+| Main board: every chip, connector and small part, print, outline, holes; the boards in the case; cartridge cover; both ribbons | sale photos of an issue 6 machine (listing 257798554675), for comparison only |
+| Power board with a readable layout; heat sink, modulator, order of the parts along the rear | open/muu-sisus-nappaimisto-1 (blue board); video/internals/avattu-suoraan (brown board, same layout) |
+| Heat sink and its three regulators from close by; solder side of the keyboard ("A/W 107044-1F"), its ribbon and white socket | exxosforum.co.uk, thread on a Dragon 32 repair |
+| Heights of the parts, brackets, ribs and posts of the base, stripped power board | retrohax.net, "Dragon 32" (issue 2 main board) |
+| Voltages, regulators, wiring of the power board | Dragon Data drawing "P.S.U.", 1-4-82, as shown at retrohax.net |
+| Lid from inside; solder side of a main board | video/internals/kansi-sisapuoli-suoraan; video/pcb/emolevy-alta (an older issue) |
+
+SCALED: main board squared up at 2400 x 1700 px, 0.1004 mm a pixel across and 0.0993 from front to rear, from the 2.54 mm pin
+pitch. Reset button, three DIN sockets and printer port then land on the openings of the closed case within 0.7 mm; the cartridge
+connector was 2.3 mm off and stands where the closed model has it. The power board is read from the video frame within about 2 mm.
+
+ESTIMATE:
+- solder side of the power board: no picture (requested); only the pads are known, the tracks between them are plain;
+- solder side of the main board: colour, ground areas and character from an older issue, pads from the issue 6 front; a small router
+  (dragon32_tracks.py) joins pads that stand near each other, so which pad goes to which is invented;
+- heights of both boards over the floor, of the parts, of the heat sink (17 mm over the board) and of the modulator;
+- walls of the cartridge cover: its top, hole, feet and screws are in the photos; the slit over the pins of the connector is closed by a
+  black strip, because photos of the port show plain black there. Under the cover is the light floor of the case (listing 287771296325, 14);
+- dark lip inside the seam, narrow flanges behind the printer port and the sockets, black shades at the rear ones: they close gaps to the case;
+- the tan board of the keyboard is dark under the rim of the lid's opening, where photos of closed machines show black; a narrow black
+  ledge in front of the space bar does the same there;
+- which chips have sockets: the SAM and the two ROMs stand higher in the photos, the others look soldered in;
+- posts under the boards, exact places of the ribs, length of all screws; values of small parts and minor copper;
+- notch in the board under the printer header: the header of the closed model reaches lower than the board.
+
+The printer header is blue with ejectors, open and closed, as on every opened machine; two closed machines seem to have a black one.
+Keyboard board: 87 mm deep, 38.5 to 125.6 mm along the slope, SCALED from the straight photo of the open machine; its front edge ends
+under the space bar. Its ribbon has sixteen ways for a matrix of eight columns and seven rows (PB0-PB7, PA0-PA6).
+Numbers on stickers are left out. Voltage regulators are LM309K (+5 V), 7812 (+12 V) and LM7905 (-5 V, beside the heat sink).

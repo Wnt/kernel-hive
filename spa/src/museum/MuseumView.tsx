@@ -5,6 +5,7 @@ import { useMuseum } from '../state/store';
 import { deviceDrawingFor } from '../ui/device/deviceRegistry';
 import ExhibitPoster from '../ui/ExhibitPoster';
 import { mayDrive } from '../ui/grid/exhibitAccess';
+import { brochureOf, exhibitRows } from './exhibits';
 import { Hall, loadTour, type Stop, type Thing, type Tour } from './hall/engine';
 import { HallMissing } from './hall/files';
 import { watchStation } from './hall/liveStream';
@@ -83,7 +84,8 @@ function Visit({ tour, onError }: {
   tour: Tour;
   onError: (error: unknown) => void;
 }) {
-  const lineup = useMuseum((state) => state.listedVms);
+  const stations = useMuseum((state) => state.listedVms);
+  const lineup = useMemo(() => [...stations, ...exhibitRows(tour)], [stations, tour]);
   const { role } = useSession();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -315,6 +317,7 @@ function Visit({ tour, onError }: {
       {!open && <div className="museum-loading grid-empty">Opening the museum…</div>}
       <VisitPanel
         tour={tour}
+        lineup={lineup}
         stop={free ? null : stop}
         part={free ? state.part : stop.part}
         waiting={state.waiting}
@@ -346,6 +349,7 @@ function Visit({ tour, onError }: {
       {listed !== null && (
         <RoomList
           tour={tour}
+          lineup={lineup}
           part={listed}
           here={station}
           onGo={(next) => {
@@ -390,6 +394,7 @@ function Visit({ tour, onError }: {
           osId={readVm.id}
           vm={readVm}
           machine={hardwareOf(tour, readVm.id)}
+          brochure={brochureOf(readVm)}
           onUse={drives(readVm) ? () => sitAt(readVm.id) : undefined}
           onClose={close}
         />

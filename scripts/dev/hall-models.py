@@ -82,6 +82,8 @@ def faults(site):
     screens = {name for name, nodes in names.items() if any(node.get("name") == "screen" for node in nodes)}
     for machine in {m["id"]: m for m in machines(site) if "hq" in m}.values():
         shown = [other["model"] for other in machine.get("with", ()) if other.get("screen")] or [machine["hq"]]
+        if machine.get("station") is False:
+            shown = []  # no picture has to run on it
         found += [
             f"{machine['id']}: {model}.{kind}.glb has no screen"
             for model in shown
@@ -135,20 +137,27 @@ def waiting(models, site):
     shown = {m["hq"] for m in machines(site) if "hq" in m}
     joined = {other["model"] for model in listed for other in model.get("with", ())}
     return [
-        f"{model['machine']}: {'needs a new bake for its place' if model['stations'] else 'has no station'}"
+        f"{model['machine']}: {'needs a new bake for its place' if model['stations'] else 'has no place yet'}"
         for model in listed
         if model["id"] not in shown | joined
     ]
 
 
-def publish(site, batch, ssh):
-    old = json.loads(RELEASE.read_text())["version"]
+def live():
+    """The version that main has, which is the one on the site."""
+    path = RELEASE.relative_to(REPO)
+    return json.loads(subprocess.check_output(["git", "show", f"origin/main:{path}"], cwd=REPO))["version"]
+
+
+def publish(site, batch, ssh, trailers):
+    old = live()
     tool = REPO / "scripts/dev/publish-hall.py"
     run("nice", "-n19", tool, "pack", site)
     new = json.loads(RELEASE.read_text())["version"]
     run("nice", "-n19", tool, "push", "--ssh", ssh, stdout=subprocess.DEVNULL)
     words = "\n".join(f"{title}: {', '.join(names)}" for title, names in batch)
-    run("git", "commit", "-q", "-m", f"Museum: a batch of machine models\n\n{words}", RELEASE)
+    if subprocess.run(["git", "diff", "--quiet", RELEASE], cwd=REPO, check=False).returncode:
+        run("git", "commit", "-q", "-m", f"Museum: a batch of machine models\n\n{words}", *trailers, RELEASE)
     for _ in range(6):  # others push to main too, and its gate takes a while
         run("git", "fetch", "-q", "origin", "main")
         run("git", "merge", "-q", "--no-edit", "origin/main")
@@ -177,6 +186,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("models", type=Path)
     parser.add_argument("--publish", action="store_true")
+    parser.add_argument("--trailer", action="append", default=[], help="a last line for the commit message")
     parser.add_argument("--ssh", default="ssh lab", help="how to reach the server")
     args = parser.parse_args()
     if args.publish and subprocess.check_output(["git", "status", "--porcelain"], cwd=REPO):
@@ -196,10 +206,12 @@ def main():
         print("waits:", line)
     if broken := faults(site):
         sys.exit("not fit to publish:\n  " + "\n  ".join(broken))
-    if not batch:
+    run("git", "fetch", "-q", "origin", "main")
+    fresh = json.loads(RELEASE.read_text())["version"] != live()  # a new bake, packed here
+    if not batch and not fresh:
         print("the hall has everything")
     elif args.publish:
-        publish(site, batch, args.ssh)
+        publish(site, batch, args.ssh, [f"--trailer={line}" for line in args.trailer])
 
 
 if __name__ == "__main__":

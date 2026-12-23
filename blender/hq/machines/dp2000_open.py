@@ -83,7 +83,7 @@ def open_kit(a, arts):
         "A label inside explains the board and its switches.", got["panel_cover"], ao=big)  # fmt: skip
     add("panel_bezel", "Front", [], [slide(3, (0, -40, 45), 0, 0.25), slide(3, (0, -220, 0), 0.25, 0.85), turn(3, (0, 30, 4), east, -90, 0.4, 0.85), slide(3, (0, 0, -33), 0.85, 1)],
         "Held by latches, no screws.", got["panel_bezel"], ao=big)  # fmt: skip
-    add("bracket_cards", "Card guide", inside.guide(m, arts), [slide(4, (0, 0, 5), 0, 0.08), slide(4, (0, 9, 0), 0.08, 0.16), slide(4, (0, 0, 145), 0.16, 0.45), slide(4, (-140, 345, 0), 0.45, 0.8), slide(4, (0, 0, -155), 0.8, 1)],
+    add("bracket_cards", "Card guide", inside.guide(m, arts), [slide(4, (0, 0, 9), 0, 0.08), slide(4, (0, 9, 0), 0.08, 0.16), slide(4, (0, 0, 141), 0.16, 0.45), slide(4, (-140, 345, 0), 0.45, 0.8), slide(4, (0, 0, -155), 0.8, 1)],
         "Steadies long cards; the grille has room for a second fan.")  # fmt: skip
     add(
         "battery",
@@ -201,7 +201,7 @@ def open_kit(a, arts):
         "cable_drives",
         "Drive power leads",
         inside.drive_leads(m, arts),
-        [slide(5, (0, 18, 0), 0, 0.2)],
+        [slide(5, (-4, 0, 4), 0, 0.06), slide(5, (0, 18, 0), 0.06, 0.2), slide(5, (4, 0, -4), 0.2, 0.28)],
         "One plug for each drive.",
         parent="psu",
     )

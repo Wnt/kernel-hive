@@ -361,7 +361,7 @@ def open_kit(a, arts):
         # thin things would be smaller than a dot of the shade maps and come out black: they are parts without one
         P("rack_fittings", "Terminal panels, clamps and slides", kit("rack", rack_bits, panels317, rib.bay_cables), parent="base",
           note="The two gold-edged H317-E panels take 32 terminal lines."),
-        P("panel_frontdoor", "Front door", plain(ks10_case.front_door(m)), [hinge(1, (*ks10_case.PIN, 700), (0, 0, 1), -110)], ao=(1024, 1024),
+        P("panel_frontdoor", "Front door", plain(ks10_case.front_door(m)), [hinge(1, (*ks10_case.PIN, 700), (0, 0, 1), -90)], ao=(1024, 1024),
           note="A quarter turn with a hexagon key opens it. The foam frame leads air from the slots to the card cage."),
         P("panel_backdoor", "Rear door", plain(ks10_case.back_door(m, arts)), [hinge(2, (-ks10_case.KNUCKLE[0], ks10_case.D - ks10_case.KNUCKLE[1], 790), (0, 0, 1), 110)], ao=(1024, 1024)),
         P("panel_left", "Left end panel", [ks10_case.end_panel(m, -1)], [move(3, (-620, 0, 0))], ao=(512, 512)),
@@ -384,7 +384,7 @@ def open_kit(a, arts):
           [move(6, (0, -330, 0), (0, 0.35))], note="They keep the cabinet from tipping when the drawer is out."),
         P("slides", "Drawer slides", kit("slides", slides), [move(6, (0, -lay.OUT / 2, 0), (0.3, 1))]),
         P("drawer", "BA11-K option drawer", kit("drawer", kc.sized(kc.drawer_body, True)),
-          [move(6, (0, -lay.OUT, 0), (0.3, 1)), hinge(7, (0, lay.PIVOT_Y, lay.PIVOT_Z), (1, 0, 0), -90, (0, 0.6))], ao=(1024, 1024),
+          [move(6, (0, -lay.OUT, 0), (0.3, 1)), hinge(7, (0, lay.PIVOT_Y, lay.PIVOT_Z), (1, 0, 0), -90, (0, 0.62))], ao=(1024, 1024),
           note="Unibus options: terminal lines and the magnetic tape controller. It has a power supply of its own."),
         P("drawer_rear", "Drawer front frame, guides and rear panel", plain(drawer_front(m)) + kit("drawer_rear", kc.sized(kc.drawer_body, False), kc.drawer_guides, kc.drawer_rear, drawer_mesh), parent="drawer"),
         P("drawer_boards", "Option boards", kit("options", kc.option_boards) + boards("option_faces", kc.option_faces), parent="drawer", note="They stand on edge, with coloured guides for every other slot."),

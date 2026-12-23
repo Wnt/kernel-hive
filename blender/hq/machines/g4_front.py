@@ -5,6 +5,7 @@ import math
 import geo
 import pipeline as pl
 
+from machines import g4_apple as ga
 from machines import g4_shell as sh
 
 Z0, Z1 = 110.0, 319.0
@@ -72,5 +73,5 @@ def front(m, arts):
     for x, n in ((-8.0, "reset"), (8.0, "nmi")):
         parts.append(ring("f_small", [(4.0, 0.7), (3.9, 1.6), (3.3, 2.0), (2.8, 1.2), (2.6, 1.8), (1.4, 2.0)], 123, m["btn"], x, 18))
         parts.append(_mark(m, arts, n, 3.8, x, 123, 2.1))
-    parts.append(geo.wrap_decal("d_apple", lambda u, v: on(17 * u, 337 + 17 * v, 0.12), m["decal"], arts["apple_front"][0], 2, 3))
+    parts.append(ga.mark("d_apple", lambda u, v: on(17 * u, 337 + 17 * v, 0.12), m["decal"], arts["apple_front"][0], grow=0.03, n=2, per=1))
     return parts

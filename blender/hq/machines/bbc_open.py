@@ -173,9 +173,9 @@ def open_kit(a, arts):
     at = lambda x, y, z: (x + DX, y + DY, z + DZ)  # noqa: E731
     keys_out = [up(4, (0, 0, 95), (0, 0.45)), up(4, (0, -262, 0), (0.35, 0.85)), up(4, (0, 0, -80), (0.75, 1))]
     psu_out = [
-        up(6, (0, -6.4, 0), (0.15, 0.35)),
+        up(6, (0, -5.2, 0), (0.15, 0.35)),
         up(6, (0, 0, 130), (0.3, 0.65)),
-        up(6, (0, -60, 0), (0.42, 0.65)),
+        up(6, (0, -61.2, 0), (0.42, 0.65)),
         up(6, (-212, 0, 0), (0.62, 1)),
     ]
     # the sockets leave the rear wall, the rear edge rises, and the header latches draw back from under the shelf

@@ -17,6 +17,7 @@ import pipeline as pl
 from machines import crayxmp_art as print_art
 from machines import crayxmp_bench as bench
 from machines import crayxmp_far as distant
+from machines import crayxmp_inside_art as inside_art
 from machines import crayxmp_layout as lay
 from machines import crayxmp_tower as tower
 from machines import crayxmp_wedge as wedge
@@ -102,6 +103,17 @@ def build(a, arts):
         "ground": paint(m["cx_frame"]), "far": lambda: far(m), "far_size": 2048,
         "ao_size": {"tower": (2048, 2048), "bench": (1024, 1024), "wedge": (1024, 1024)},
     }  # fmt: skip
+
+
+def open_art(a):
+    return inside_art.artwork(a)
+
+
+def open_kit(a, arts):
+    """The version that comes apart: crayxmp_open.py."""
+    from machines import crayxmp_open
+
+    return crayxmp_open.build(a, arts, materials(a))
 
 
 def far(m):

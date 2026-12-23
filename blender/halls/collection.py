@@ -7,6 +7,9 @@ from pathlib import Path
 import numpy as np
 from rooms import room_of, year_of
 
+# Machines to look at, with no station: id (of the exact model), name, year, and "open" for
+# one that is walked round and so stands on the open floor of its room.
+EXHIBITS = Path(__file__).with_name("exhibits.json")
 REGISTRY = Path(__file__).resolve().parents[2] / "scripts/stations-registry.py"
 
 
@@ -15,7 +18,18 @@ def exact_models(folder):
     manifest = json.loads((folder / "manifest.json").read_text())
     # A station that both a terminal and the whole installation name gets the installation.
     order = sorted(manifest["machines"], key=lambda model: "with" in model)
-    return {station: model for model in order for station in model["stations"]}
+    found = {station: model for model in order for station in model["stations"]}
+    for model in manifest["machines"]:
+        if model["id"] in show():
+            if model["id"] in found:
+                raise ValueError(f"{model['id']}: both a station and an exhibit without one")
+            found[model["id"]] = model
+    return found
+
+
+def show():
+    """Id -> what exhibits.json says of a machine without a station."""
+    return {entry["id"]: entry for entry in json.loads(EXHIBITS.read_text())}
 
 
 def exact_pieces(folder):
@@ -91,9 +105,11 @@ def standing(folder):
 
 
 def lineup():
-    """Every station the gallery announces, oldest first. A showcase is only a poster."""
+    """Every station the gallery announces and the machines without one, oldest first. A showcase is only a poster."""
     manifest = json.loads(subprocess.check_output(["python3", REGISTRY, "emit", "gallery-manifest.json"]))
     listed = [entry for entry in manifest["entries"] if entry.get("listed") is not False and entry["transport"] != "showcase"]
+    listed += [{"id": e["id"], "displayName": e["name"], "era_year": e["year"], "order": 10000 + i}
+               for i, e in enumerate(show().values())]
     return sorted(listed, key=lambda entry: (entry["era_year"], entry["order"]))
 
 
@@ -106,6 +122,7 @@ class Helper:
         self.solid = solid or {}
         self.ends = ends or {}  # where the leads of the exact ones end on the table
         self.boxes, self.floor = boxes or {}, floor or {}
+        self.open = {station for station, entry in show().items() if entry.get("open")}
         self.cards = {}  # key -> where its card stands, if not beside it on the table
         index = json.loads((out / "exhibits-index.json").read_text())
         self.about, self.by_key = {}, {}
