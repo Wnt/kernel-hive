@@ -35,6 +35,7 @@ nohup qemu-system-x86_64 \
   -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device intel-hda -device hda-output,audiodev=snd0 \
   $LOADVM \
   -drive if=pflash,unit=0,format=raw,readonly=on,file=/usr/share/pve-edk2-firmware/OVMF_CODE_4M.fd -drive if=pflash,unit=1,format=qcow2,file=$VARS -device ahci,id=ahci0 -drive if=none,id=disk0,file=$DISK,format=qcow2 -device ide-hd,drive=disk0,bus=ahci0.0 -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0 -device usb-kbd,bus=xhci.0 \
+  -net nic -net user,restrict=on \
   -qmp unix:$TILE_DIR/qmp.sock,server=on,wait=off \
   -pidfile $TILE_DIR/qemu.pid \
   >"$TILE_DIR/qemu.log" 2>&1 &

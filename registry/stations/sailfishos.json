@@ -170,7 +170,7 @@
         "--boot",
         "c",
         "--extra",
-        "-drive file=/data/gallery-guests/SailfishOS/sailfishos-gui.qcow2,format=qcow2,if=ide -device usb-kbd -netdev user,id=n0 -device e1000,netdev=n0 -snapshot",
+        "-drive file=/data/gallery-guests/SailfishOS/sailfishos-gui.qcow2,format=qcow2,if=ide -device usb-kbd -netdev user,id=n0,restrict=on -device e1000,netdev=n0 -snapshot",
         "--loadvm-launch",
         "/data/gallery-guests/SailfishOS/sailfishos-gui.qcow2"
       ],
@@ -182,7 +182,7 @@
       "smp": 2,
       "inputDevice": "usb",
       "boot": "c",
-      "extraArgs": "-drive file=/data/gallery-guests/SailfishOS/sailfishos-gui.qcow2,format=qcow2,if=ide -device usb-kbd -netdev user,id=n0 -device e1000,netdev=n0 -snapshot",
+      "extraArgs": "-drive file=/data/gallery-guests/SailfishOS/sailfishos-gui.qcow2,format=qcow2,if=ide -device usb-kbd -netdev user,id=n0,restrict=on -device e1000,netdev=n0 -snapshot",
       "accel": "kvm",
       "binary": "qemu-system-x86_64",
       "deviceSetSummary": [
@@ -194,7 +194,7 @@
         "-vga std",
         "-display dbus,p2p=on",
         "-usb -device usb-tablet",
-        "-drive file=/data/gallery-guests/SailfishOS/sailfishos-gui.qcow2,format=qcow2,if=ide -device usb-kbd -netdev user,id=n0 -device e1000,netdev=n0 -snapshot",
+        "-drive file=/data/gallery-guests/SailfishOS/sailfishos-gui.qcow2,format=qcow2,if=ide -device usb-kbd -netdev user,id=n0,restrict=on -device e1000,netdev=n0 -snapshot",
         "-qmp unix:/data/vms/streamhost/stations/sailfishos/qmp.sock,server=on,wait=off",
         "-pidfile /data/vms/streamhost/stations/sailfishos/qemu.pid"
       ],
@@ -215,7 +215,7 @@
           "-vga std",
           "-display dbus,p2p=on",
           "-usb -device usb-tablet",
-          "-drive file=/data/gallery-guests/SailfishOS/sailfishos-gui.qcow2,format=qcow2,if=ide -device usb-kbd -netdev user,id=n0 -device e1000,netdev=n0 -snapshot",
+          "-drive file=/data/gallery-guests/SailfishOS/sailfishos-gui.qcow2,format=qcow2,if=ide -device usb-kbd -netdev user,id=n0,restrict=on -device e1000,netdev=n0 -snapshot",
           "-qmp unix:/data/vms/streamhost/stations/sailfishos/qmp.sock,server=on,wait=off",
           "-pidfile /data/vms/streamhost/stations/sailfishos/qemu.pid"
         ]

@@ -46,6 +46,7 @@ nohup qemu-system-i386 \
   -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0 \
   \
   -drive file=/data/gallery-guests/Xenix/xenix.qcow2,format=qcow2,if=ide,index=0,media=disk \
+  -net nic -net user,restrict=on \
   -qmp unix:/data/vms/streamhost/stations/xenix/qmp.sock,server=on,wait=off \
   -pidfile /data/vms/streamhost/stations/xenix/qemu.pid \
   >"/data/vms/streamhost/stations/xenix/qemu.log" 2>&1 &

@@ -39,6 +39,7 @@ nohup qemu-system-x86_64 \
   \
   -drive file=/data/vms/streamhost/stations/minix2/disk.qcow2,format=qcow2,if=none,id=hd0 \
   -device ide-hd,drive=hd0,bus=ide.0,unit=0,cyls=200,heads=16,secs=32 \
+  -net nic -net user,restrict=on \
   -qmp unix:/data/vms/streamhost/stations/minix2/qmp.sock,server=on,wait=off \
   -pidfile /data/vms/streamhost/stations/minix2/qemu.pid \
   >"/data/vms/streamhost/stations/minix2/qemu.log" 2>&1 &

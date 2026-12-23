@@ -44,7 +44,7 @@ nohup qemu-system-x86_64 \
   -display dbus,p2p=on,audiodev=snd0 \
   -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0 \
   -usb -device usb-tablet \
-  -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
+  -netdev user,id=n0,restrict=on -device virtio-net-pci,netdev=n0 \
   -qmp unix:/data/vms/streamhost/stations/openbsd/qmp.sock,server=on,wait=off \
   -pidfile /data/vms/streamhost/stations/openbsd/qemu.pid \
   >"/data/vms/streamhost/stations/openbsd/qemu.log" 2>&1 &
