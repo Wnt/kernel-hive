@@ -124,7 +124,7 @@ export class Hall {
     this.scene.add(this.sky);
     const warmed = (root: Object3D) => warm(root, this.scene, this.renderer, this.camera, () => this.closed);
     this.exact = new ExactModels(this.renderer, this.scene, this.shelf, () => this.redraw(), warmed);
-    this.bench = new Bench(this.exact, (place, machine) => BareTable.load(this.renderer, place, machine),
+    this.bench = new Bench(this.exact, (place, machines) => BareTable.load(this.renderer, place, machines),
       (from, way, far) => this.clearance(from, way, far), () => this.redraw());
     this.seat = new Seat((machine) => {
       const quad = this.live?.machine === machine ? this.live.quad : null;
