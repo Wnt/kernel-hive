@@ -7,6 +7,7 @@ import art
 from machines import c4000d_board as board
 from machines import c4000d_k380 as k380
 from machines import h500_desk_art as desk
+from machines.a3000_art import face
 from ultra_ports_art import Face, cross, dvi, rj45, rocker, usb_grip
 
 SWATCH = {
@@ -320,35 +321,51 @@ def label():
     return f.done()
 
 
-PSU = (144.0, 77.0)
+PSU = (149.6, 77.0)
 
 
 def psu():
-    """Rear of the supply, seen through the case's opening: hexagon punching and the inlet's hole left open, the switch's hole shut."""
-    k, ss = 7, 2
-    im = art.Image.new("RGBA", (round(PSU[0] * k * ss), round(PSU[1] * k * ss)), (188, 189, 188, 255))
+    """Rear of the RM850, seen through the case's opening. Laid out in the pixels of Corsair's straight picture (fan up, 9.57 a millimetre,
+    outline 35..1470 by 338..1160), then given half a turn, because here the fan looks down. The inlet's hole is left open."""
+    k, ss, u = 7, 2, 9.57
+    q = k * ss / u
+    im = art.Image.new("RGBA", (round(1435 * q), round(822 * q)), (30, 30, 32, 255))
     d = art.ImageDraw.Draw(im)
-    p, r = 4.0, 1.62  # pitch and half height of a hole
-    for j in range(24):
-        for i in range(40):
-            x, y = 2 + i * p + (p / 2 if j % 2 else 0), 2.4 + j * p * 0.866
-            if x > PSU[0] - 2 or y > PSU[1] - 2.4:
+
+    def at(x, y):
+        return (x - 35) * q, (y - 338) * q
+
+    def solid(x, y):
+        if 358 < x < 497 and y > 765 or 968 < x < 1160 and 612 < y < 865 or x > 1145 and 598 < y < 965:
+            return True  # label, switch, inlet
+        if abs(x - 1288) < 70 + max(0, 45 - abs(y - 770) * 0.12) and 530 < y < 1030:
+            return True
+        return any(math.hypot(x - a, y - b) < 48 for a, b in ((88, 388), (1415, 390), (88, 1005), (1185, 1098)))
+
+    for j in range(23):
+        for i in range(37):
+            x, y = 88 + 37.3 * i + (18.6 if j % 2 else 0), 381 + 33.45 * j
+            if x > 1420 or solid(x, y):
                 continue
-            if x < 56.5 and y < 51.5 or (118 < x < 141 and 34 < y < 54):
-                continue
-            pts = [
-                (x + r * math.cos(math.radians(30 + 60 * n)), y + r * math.sin(math.radians(30 + 60 * n)))
-                for n in range(6)
-            ]
-            d.polygon([(a * k * ss, b * k * ss) for a, b in pts], fill=(120, 121, 121, 0))
-    z = 36.1 - 0.3  # the inlet's well goes through the plate
-    d.rounded_rectangle(
-        [q * k * ss for q in (19.5 - 13.0, z - 9.3, 19.5 + 13.0, z + 9.3)], 2 * k * ss, fill=(20, 20, 21, 0)
-    )
-    im = im.resize((round(PSU[0] * k), round(PSU[1] * k)), art.Image.LANCZOS)
-    b = sail(round(11.5 * k), (108, 115, 131))
-    im.paste(b, (round(15.5 * k), round(7 * k)), b)
-    return im
+            for r, c in ((18.6, (62, 62, 65, 255)), (16.2, (20, 20, 21, 0))):
+                a = [math.radians(30 + 60 * n) for n in range(6)]
+                d.polygon([at(x + r * math.cos(t), y + r * math.sin(t)) for t in a], fill=c)
+    d.rectangle([*at(1201, 648), *at(1375, 893)], fill=(20, 20, 21, 0))
+    d.rounded_rectangle([*at(378, 783), *at(472, 1096)], 8 * q, fill=(58, 58, 61, 255))
+    d.rounded_rectangle([*at(382, 787), *at(468, 1092)], 8 * q, fill=(12, 7, 10, 255))
+    f = face("LeagueGothic.ttf", 200)
+    x0, y0, x1, y1 = f.getbbox("RM850")
+    t = art.Image.new("RGBA", (x1 - x0, y1 - y0), (238, 238, 236, 0))
+    art.ImageDraw.Draw(t).text((-x0, -y0), "RM850", font=f, fill=(238, 238, 236, 255))
+    t = t.resize((round(140 * q), round(43 * q)), art.Image.LANCZOS).rotate(90, expand=True)
+    im.alpha_composite(t, tuple(round(v) for v in at(400, 872)))
+    im = im.rotate(180)
+    x, y = (
+        0.2 * k * ss,
+        5.5 * k * ss,
+    )  # corner of the picture's window: rx 38.2, dz 352.9; the supply's own is 38, 347.4
+    im = im.crop((round(x), round(y), round(x + PSU[0] * k * ss), round(y + PSU[1] * k * ss)))
+    return im.resize((round(PSU[0] * k), round(PSU[1] * k)), art.Image.LANCZOS)
 
 
 BRACKET = (99.0, 38.0)
