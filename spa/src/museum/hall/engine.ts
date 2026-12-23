@@ -6,6 +6,7 @@ import {
 } from 'three';
 import { ExactModels, disposeTree } from './exact';
 import { Bench, type BenchState } from './bench';
+import { BareTable } from './bare';
 import { BOARD_ROOM, boardsOf, printBoard, standBoard, type Board, type StandingBoard } from './board';
 import { fetchFile, posterOf, SMALL, TextureShelf } from './files';
 import { Ground, placed } from './ground';
@@ -33,7 +34,6 @@ const CRIMSON = '#94131a';
 const REACH = { machine: 3.4, card: 3.4, board: 6 };
 /** The words cover the foot of the picture, so its middle sits a little higher. */
 const LIFT = 0.045;
-const BENCH_LIFT = 0.09;
 const FOV = { machine: 44, room: 64 };
 
 export async function loadTour(listed: ReadonlySet<string>): Promise<Tour> {
@@ -96,7 +96,8 @@ export class Hall {
   pointer: [number, number] | null = null;
   private thing: Thing | null = null;
   private lookedAt = 0;
-  private lift = LIFT;
+  /** How far the picture's middle is moved, as shares of its width and height. */
+  private shift = [0, LIFT];
   private outline = new Outline();
   private boards: StandingBoard[] = [];
   private printedPart = -1;
@@ -111,9 +112,9 @@ export class Hall {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.toneMapping = AgXToneMapping;
     this.scene.add(this.sky);
-    const warmed = (root: Object3D) => warm(root, this.renderer, this.camera, () => this.closed);
+    const warmed = (root: Object3D) => warm(root, this.scene, this.renderer, this.camera, () => this.closed);
     this.exact = new ExactModels(this.renderer, this.scene, this.shelf, () => this.redraw(), warmed);
-    this.bench = new Bench(this.exact, () => this.redraw());
+    this.bench = new Bench(this.exact, (place, machine) => BareTable.load(this.renderer, place, machine), () => this.redraw());
     this.ground = new Ground(tour.parts);
     this.visitor = new Visitor(this.ground);
     this.places = tour.parts.map(() => null);
@@ -156,8 +157,8 @@ export class Hall {
       for (const machine of place.machines) machine.holder.visible = this.labels.has(machine.id);
       // The room opens with its machines in it, not with their shadows only.
       if (!this.closed) await this.exact.add(place);
-      // The part one waits for comes at once; one that comes ahead of the visitor, without a jerk.
-      if (this.places[0] && !this.visitor.moving) await warm(place.group, this.renderer, this.camera, () => this.closed);
+      // Only the first part comes at once; the picture stands still until then anyway.
+      if (this.places[0]) await warm(place.group, this.scene, this.renderer, this.camera, () => this.closed);
       if (this.closed) { disposeTree(place.group); return; }
       this.scene.add(place.group);
       this.places[index] = place;
@@ -369,7 +370,7 @@ export class Hall {
 
   private raise() {
     const { clientWidth: w, clientHeight: h } = this.canvas;
-    this.camera.setViewOffset(w, h, 0, h * this.lift, w, h);
+    this.camera.setViewOffset(w, h, w * this.shift[0], h * this.shift[1], w, h);
     this.redraw();
   }
 
@@ -387,10 +388,14 @@ export class Hall {
     const state = { part, arrived: !visitor.moving, waiting: visitor.moving && !walking };
     const words = JSON.stringify(state);
     if (words !== this.said) { this.said = words; this.events.onMove(state); }
-    const lift = this.bench.active ? BENCH_LIFT : this.free ? 0 : LIFT;
-    if (this.lift !== lift) {
-      this.lift += (lift - this.lift) * Math.min(1, dt * 6);
-      if (Math.abs(this.lift - lift) < 1e-4) this.lift = lift;
+    const { clientWidth: wide, clientHeight: high } = this.canvas;
+    const { right, bottom } = this.bench.covered;
+    const shift = this.bench.active ? [right / 2 / wide, bottom / 2 / high] : [0, this.free ? 0 : LIFT];
+    if (shift.some((goal, i) => goal !== this.shift[i])) {
+      this.shift = this.shift.map((from, i) => {
+        const to = from + (shift[i] - from) * Math.min(1, dt * 6);
+        return Math.abs(to - shift[i]) < 1e-4 ? shift[i] : to;
+      });
       this.raise();
     }
     if (now - this.lookedAt > 60) this.look(now);
@@ -406,7 +411,7 @@ export class Hall {
     if (!moving && !this.dirty) return;
     this.dirty = moving;
     visitor.place(this.camera);
-    this.bench.place(this.camera);
+    this.bench.place(this.camera, wide, high);
     this.camera.updateMatrixWorld();
     this.sky.position.copy(this.camera.position);
     // From inside a room only that room and the aula can be seen.

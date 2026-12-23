@@ -37,11 +37,11 @@ hood. Used: 330 x 478 mm, housing 462 deep, 507 with the hood: the published dep
 | Asset tag of a university, front | left out: not part of the machine | V-front | - |
 | Top cover | one folded sheet: top, both upper sides and the walls of the side grooves below them; two screws a side in the groove, two screw heads near the front edge | V-side (the lower sheets are off there), V-off, V-disk, CCH3, AD | SCALED |
 | Lower side sheets | separate, top edge turned in 18 mm, which closes the groove from below | V-side, V-front, AD | SCALED |
-| Frame | brown posts, cross bars at the height of the strip, plinth set back 14 mm | V-off, V-all, V-front | SCALED |
+| Frame | posts and bars in grey taupe, brown plinth (see "Frame, colour" below), cross bars at the height of the strip, plinth set back 14 mm | V-off, V-all, V-front | SCALED |
 | Feet | four screw feet, bright steel: slender stem on a small disc, 21 mm wide | AD, HW, V-front | SCALED, ±4 mm |
 | Rear panel, one moulding | as the front; two round fan openings 112 mm, cable opening 139 x 110 mm, mains opening 79 x 51 mm | V-side, straightened as a plane: 136 x 111, 78 x 52 | SCALED, ±5 mm; the cable opening is 6 mm further left (from behind) than the frame gives, so that the plug of J1 clears its edge |
 | Black strip, rear | light print in three groups; the middle one has two lines, 106 mm wide | V-side and V-fans, enlarged | "No user serviceable parts inside. Refer servicing to qualified personnel." fits the widths of the blurred words: ESTIMATE. The word before it and the outer groups cannot be read and are only hinted by bars: PENDING 221 |
-| Fans | two of the 120 mm class behind a brown plate, square wire guards with four rings and four screws, light motor hub 51 mm, bright flashes swept nearly along its rim out to 64 mm; no crossbar in front of them | V-fans, scaled by the 105 mm between the screws | SCALED; depth ESTIMATE |
+| Fans | two of the 120 mm class behind a taupe plate, square wire guards with four rings and four screws, light motor hub 51 mm, bright flashes swept nearly along its rim out to 64 mm; no crossbar in front of them | V-fans, scaled by the 105 mm between the screws | SCALED; depth ESTIMATE |
 | Safety switch under the fans | slot, metal strip, knob and paper tag "PULL TO CHEAT"; seen only when the rear panel is off | V-fans | SCALED |
 | Backplane | green board with printed names: J1 I/O OPTION, J2 TABLET, J3 KEYBOARD, J4 RS-232, J5 DISPLAY, J6, GPIB, J13, Three Rivers mark on its side; upper screws of J2 to J5 level, those of J1 3 mm higher | V-back | SCALED |
 | J1 / J5 | 37-pin D, upright | V-back: flange 69 mm to scale | SCALED + MEASURED (connector standard) |
@@ -98,3 +98,45 @@ Each camera was solved from the pixels of known points; the views look straight,
 | ref_liittimet | `video-frames/perq/internals/taustalevy-QJY9k6KB66M-07m25s.jpg` (compare with the rear panel taken off) |
 | ref_nappaimisto | `muut-lahteet-2026-12-22/perq/kotelo-edesta-3rcc-mainos-01.jpg` (keyboard) |
 | ref_taulu | `muut-lahteet-2026-12-22/perq/kotelo-edesta-3rcc-mainos-01.jpg` (tablet, top right) |
+
+## Inside
+
+The version that opens: `perq.open.glb`, the cabinet only. Short names of the pictures used here:
+FARA = `pc/pilvi-refs-v2/perq/inside-01-frame-no-case-maydell.jpg`, a sister model (page "PERQ 1", ICL-made, cream frame); FARD-1, -3, -4 = `inside-disk-01`, `-03`, `-04-…-maydell.jpg`, the disk of that sister.
+SCAN = `inside-board-{cpu,mem,iob}-{top,bot}-bitsavers.jpg`, flat scans of Three Rivers boards; MEMP = `inside-board-mem-photo-maydell.jpg` (sister).
+VR = `video-frames/perq/internals/takaa-tuulettimet-kortit-…-02m35s`, VP = `taustalevy-…-07m25s`, VQ = `korttikehikko-takaa-…-06m25s`, VS = `kylki-auki-kiintolevy-…-02m45s`: a Three Rivers machine in one video.
+AD2 = `muu-3rcc-varikuva-sisus-runko.jpg`, Three Rivers' own colour picture of the open frame. LSSM = `sisus-korttikehikko-kortti-jatkokortilla-lssm-01.jpg`, `sisus-korttikehikko-lssm-02.jpg`, a Three Rivers machine.
+SA = Shugart, SA4000 OEM manual 39005-1 (April 1979), bitsavers.
+
+| Item | What is modelled | Photo or document | Kind |
+|---|---|---|---|
+| Boards, outline | 304.8 x 393 mm, edges with their notches, 2 x 50 gold fingers a side towards the backplane, 13 or 25 a side in front | SCAN, scale from the 2.54 mm finger pitch | MEASURED |
+| CPU board PRQ-PCB-CPU-D | 246 chips and 10 empty places, 8 resistor networks, about 130 capacitors, change wires, two stiffeners | SCAN | places MEASURED on the pins (about 1 mm), types read where legible; heights package sizes |
+| Memory board PRQ-PCB-MEG-B-1 | 195 chips and 81 empty places: 4 filled rows of 17 TMS4164 and 4 empty rows, address chips, crystal can, change wires | SCAN; MEMP for the look from an angle | as above |
+| I/O board | 155 chips and 49 empty places: Z80, its SIO, CTC, uPD765, TMS9914, two TMS2532 in 28-pin sockets, four 9403, two oscillators, resistor headers, regulator, electrolytic | SCAN | as above; small upright resistors and discs of the analogue corner are only partly there |
+| Type lines of small chips | those that could not be read carry the type of the same chip elsewhere on the board | SCAN | ESTIMATE |
+| Unit numbers beside the chips | left out except on empty memory places, where they are outlines only | SCAN | left out |
+| Tracks | drawn pattern in the real colours, not the real tracks | SCAN | ESTIMATE |
+| Solder sides | pins from the same table, white outlines on CPU and memory, none on I/O | SCAN | MEASURED; prints partly |
+| Ejectors | lower corner white (CPU), green (memory), red (I/O), upper corner black | SCAN, LSSM | colour SEEN, shape SCALED |
+| Board places | five slots 27.4 mm apart; CPU option, CPU, memory, I/O, I/O option from the disk side. The two option slots are empty | order VP, LSSM; pitch from a camera solved on VR (rest 3.5 px), checked on the ejectors in FARA (within 5 mm) | SCALED |
+| Backplane | the closed model's board; ten sockets, two rows of 50 wire pins behind each, bus lines, stud pairs marked +5, slot names | VR, VP, VQ | SCALED; wire wraps left out |
+| Card cage | galvanised divider, side sheet, floor with guides, label strip in colours, shelf with its orange label | LSSM; FARA for the outline | SCALED, about 5 mm; upper guides ESTIMATE |
+| Power supply | black perforated box under the cage | LSSM (box, lid), FARA (front face) | outline SCALED; its inside is not shown by any picture and is not modelled: PENDING 307 |
+| Disk, body | Shugart SA4000 series, 556 x 422.4 x 133.4 mm, shock mounts | SA, page of dimensions | MEASURED |
+| Disk, logic side | belt cover, motor, actuator board with eight power transistors, heat sink, damper, box with caution label, start capacitor, three logic boards | FARD-3 squared up on the pan; VS for the Three Rivers machine (plain damper) | SCALED; heights ESTIMATE |
+| Disk, type on its plate | "4008" is the type in the sister model; the Three Rivers plate is not legible | FARD-3 | ESTIMATE |
+| Damper | plain, as in VS; AD2 shows a yellow label ring on it | VS, AD2 | two Three Rivers machines differ |
+| Disk, platter side | smoked cover, hub clamp, arm, motor cap, caution label | FARD-1 (sister); how dark the cover is: FARA, AD2 | SCALED by eye |
+| Under the smoked cover | one platter and the arm as they show through it | FARD-1 | SCALED by eye, number of platters ESTIMATE |
+| Floppy drive | the closed model's front on a galvanised chassis with motor pulley | FARA, AD2 | sides SCALED; rear half ESTIMATE: PENDING 306 |
+| Frame, added | crossbar switch, interlock knob (held in while the front panel is on), channel under the bar, floor rail, mid plate, perforated floor, side labels | FARA, AD2, LSSM, VR | SCALED; two bars under the floppy drive ESTIMATE |
+| Frame, colour | posts, bars, fan plate, relay box and small plates taupe #8a7e71, perforated floor a little darker, only the plinth in the brown of the panels #635147 | LSSM, both pictures; VS and VR agree under warm light, AD2 in print | by eye against the white label on the post in LSSM: ESTIMATE of the exact shade; closed model changed with it |
+| Frame, front upper bar | the closed model has one above the drive, hidden by the top cover; the open one leaves it out | FARA, AD2 show none | corrected |
+| Danger box | taupe box with two relays, two white connectors and its print | VP, VQ | SCALED; words read in VP |
+| Mains filter box behind the inlet | shorter than in the closed model, which had it reach into the disk | FARD-1 shows the disk pan there | corrected; depth ESTIMATE |
+| Ribbon cables | I/O board JA and JB round the side sheet to latched headers, second pair to disk and floppy; the first pair with every fifth wire red and a slanted fold | FARA (course); LSSM (red wires and fold, there on the upper one of the pair) | ends SEEN, course ESTIMATE; lower cable taken to be the same: ESTIMATE |
+| Wire bundles | red, black and brown bundle with white ties in front of the left rear post, down to the floor; black and white one behind the post; one along the rail of the upper bay; disk and floppy leads with their colours | VS, AD2 (both bundles, ties), VR (the one behind the post), VP (red wires under the backplane), FARD-3 | places SEEN; number of wires and where they end ESTIMATE; the one behind the post lies closer to it than in AD2, inside the closed rear panel |
+
+Left out: serial numbers and hand-written board numbers, the stickers of later owners, the wire wraps on the backplane, the wiring of the option slots, which
+are empty, and the wires between supply, backplane and fans except those named above. How far and where each part travels when the machine opens is chosen for the view.

@@ -186,10 +186,12 @@ function Visit({ tour, onError }: {
   const station = open ? seen?.station ?? here?.station ?? null : null;
   const part = seen?.part ?? here?.part ?? 0;
 
+  // The card already shows the machine one is on the way to, so its keys work too.
+  const ahead = open && !free ? stop.station : station;
   const page: Asked = {
     free,
     reading: reading !== null,
-    station,
+    station: ahead,
     apart: apart !== null,
     step,
     home: () => go(stops[0]),
@@ -205,10 +207,10 @@ function Visit({ tour, onError }: {
     read,
     enter,
     takeApart: () => {
-      if (!station || !machineOf(tour, station)?.open) return;
+      if (!ahead || !machineOf(tour, ahead)?.open) return;
       letGo();
       setListed(null);
-      setApart({ part, station });
+      setApart({ part: free ? part : stop.part, station: ahead });
     },
     part: (by) => hall.current?.bench.step(by),
     list: () => { if (listed === null) showList(state.part); else close(); },

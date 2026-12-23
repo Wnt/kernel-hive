@@ -2,6 +2,8 @@
 
 FIRST = (1980, 1984, 1990, 1995, 2000, 2010, 2020)  # the first year of era 1, 2, ...
 
+TABLE = 0.72  # metres; nothing taller than a table stands on one
+
 
 def year_of(entry):
     """A gallery entry's year. Without one a machine would end up in some room by chance."""
@@ -13,6 +15,11 @@ def year_of(entry):
 
 def room_of(year):
     return sum(year >= first for first in FIRST)
+
+
+def on_floor(model):
+    """Whether an exact model stands on the floor: a cabinet, or a desk of its own."""
+    return model.get("floor", model["size_m"][1] > TABLE)
 
 
 def set_years(parts, entries):

@@ -23,6 +23,20 @@ def art(a):
     return ibm3033_art.artwork(a)
 
 
+def open_art(a):
+    from machines import ibm3033_inside_art
+
+    return ibm3033_inside_art.open_art(a)
+
+
+def open_kit(a, arts):
+    """The terminal as separate parts; the keyboard is its own unit, ibm3033_keyboard.py."""
+    import openable
+    from machines import ibm3033_open
+
+    return ibm3033_open.terminal(a, arts, openable.closed(build(a, arts), "terminal"), TERM)
+
+
 def build(a, arts):
     c = ibm3033_case
     m = c.materials(a)

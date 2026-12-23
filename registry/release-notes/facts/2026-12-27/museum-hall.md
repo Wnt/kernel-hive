@@ -15,8 +15,8 @@ the gallery on a table in the room of its year.
 - Look at a machine and press E to read about it, or Enter to use it. The
   station's live picture runs on the machine's own screen, curved like the glass.
 - Press L, or open the board at a room's entrance, for the list of its machines.
-- Take a machine apart: the Commodore 64 and its 1541 disk drive open step by
-  step, down to the chips, and every part says what it is. More follow.
+- Take a machine apart: fourteen so far, from the ZX81 and the Commodore 64 to the
+  SGI Indy, open step by step, down to the chips, and every part says what it is.
 
 **How it is made:** the building, its light and more than forty exact machine
 models are built in Blender from photographs and measurements (`blender/halls`,
