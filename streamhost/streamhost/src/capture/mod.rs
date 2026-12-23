@@ -15,6 +15,7 @@
 //   * `listener` : the p2p Listener server (Unix.Map + v1 copy path), `CapStats`,
 //                  and `register_listener`.
 //   * `guard`    : the guest-QEMU RSS guard (recycles the listener on backlog).
+//   * `guest_lost` : ends the daemon when that QEMU process is gone.
 //   * this file  : constants, the `Capture` handle, the QMP handshake, and
 //                  `connect()` wiring it all together.
 //
@@ -57,6 +58,7 @@ use tokio::sync::Notify;
 
 mod frame;
 mod guard;
+mod guest_lost;
 mod listener;
 mod shm;
 mod x11;
@@ -149,6 +151,9 @@ pub async fn connect(qmp_path: &str) -> anyhow::Result<Capture> {
         "{{\"execute\":\"add_client\",\"arguments\":{{\"protocol\":\"@dbus-display\",\"fdname\":\"dbusdisp\"}}}}"
     )?;
     let _ = qmp_line(&mut reader);
+
+    // Before anything else can wait on this QEMU: from here on its death ends us.
+    tokio::spawn(guest_lost::watch(main_a.try_clone()?, qmp_path.to_string()));
 
     let main_fd: RawFd = main_a.into_raw_fd();
     let main_conn = build_conn_client(main_fd).await;
