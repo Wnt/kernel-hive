@@ -140,5 +140,19 @@ class ShipTest(unittest.TestCase):
         self.assertFalse(p.exists())
 
 
+class DoubleQuotedStationTest(unittest.TestCase):
+    """Log batches of older daemons name the station as ""win95"", which is no JSON."""
+
+    def test_it_is_put_right_on_the_way(self):
+        body = b'{"resource":{"service.instance.id":""win95"","session.id":"unknown"},"logs":[]}'
+        sent = json.loads(SHIP.stamp_batch_id(body, "a.json"))
+        self.assertEqual(sent["resource"]["service.instance.id"], "win95")
+        self.assertEqual(sent["batchId"], "a.json")
+
+    def test_text_in_a_record_is_left_alone(self):
+        body = json.dumps({"logs": [{"b": '"service.instance.id":""win95""'}]}).encode()
+        self.assertEqual(json.loads(SHIP.stamp_batch_id(body, "a"))["logs"], json.loads(body)["logs"])
+
+
 if __name__ == "__main__":
     unittest.main()

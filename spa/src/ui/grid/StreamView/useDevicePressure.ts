@@ -12,7 +12,7 @@ const PRESSURE_RANK: Record<CpuPressure, number> = { nominal: 0, fair: 1, seriou
 
 interface PressureRecordLike { source: string; state: CpuPressure }
 interface PressureObserverLike {
-  observe: (source: string, opts?: { sampleInterval?: number }) => void;
+  observe: (source: string, opts?: { sampleInterval?: number }) => Promise<void> | void;
   disconnect: () => void;
 }
 type PressureObserverCtor = new (
@@ -49,7 +49,8 @@ export function useDevicePressure(active: boolean): DevicePressureState {
           }
           setState((s) => (s.cpu === worst ? s : { ...s, cpu: worst }));
         });
-        observer.observe('cpu', { sampleInterval: 1000 });
+        // Chrome refuses by REJECTING (permissions policy in an embedded page), not by throwing.
+        void Promise.resolve(observer.observe('cpu', { sampleInterval: 1000 })).catch(() => { /* denied */ });
       } catch { observer = null; /* unsupported / permissions-policy */ }
     }
 
