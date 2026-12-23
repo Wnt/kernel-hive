@@ -24,7 +24,9 @@ def rating(k=10):
     s.text("COLOR MONITOR", 3.6, 12.8, 24.4, 2.6, False)
     s.text("MODEL NO.:  1950-B", 3.6, 18.8, 29, 2.6, False)
     s.text("POWER RATING: 120V~60Hz 1.2A", 3.4, 24.9, 50, 2.6, False)
-    for i, (t, w) in enumerate((("Commodore Business Machines, Inc.", 56), ("1200 Wilson Drive", 28), ("West Chester, Pa. 19380", 37.6))):
+    for i, (t, w) in enumerate(
+        (("Commodore Business Machines, Inc.", 56), ("1200 Wilson Drive", 28), ("West Chester, Pa. 19380", 37.6))
+    ):
         s.text(t, 3.4, 31.2 + 4.3 * i, w, 2.8)
     s.d.rectangle((66.3 * s.k, 3 * s.k, 66.6 * s.k, 51.4 * s.k), fill=INK)
     s.d.rectangle((125.8 * s.k, 3 * s.k, 126.1 * s.k, 51.4 * s.k), fill=INK)
@@ -36,9 +38,15 @@ def rating(k=10):
     for i, (t, w) in enumerate(rows):
         s.text(t, 69.9, 15.4 + 3.75 * i, w, 2.5, False)
     s.rule(69.5, 123, 34.3, 0.3)
-    for i, (t, w) in enumerate((("THIS DEVICE COMPLIES WITH DHHS", 51), ("RADIATION PERFORMANCE STANDARDS,", 56), ("21 CFR SUBCHAPTER J.", 33))):
+    for i, (t, w) in enumerate(
+        (("THIS DEVICE COMPLIES WITH DHHS", 51), ("RADIATION PERFORMANCE STANDARDS,", 56), ("21 CFR SUBCHAPTER J.", 33))
+    ):
         s.text(t, 67.9, 36.8 + 5.3 * i, w, 2.6, False)
-    for t, y, w, u, x1, w1 in (("WARNING:", 5.4, 19, "SHOCK HAZARD-DO NOT OPEN", 149, 32.5), ("PRECAUCION:", 10.4, 25, "RIESGO DE CHOQUE ELECTRICO,", 155, 32), ("AVIS:", 20.7, 9.6, "RISQUE DE CHOC ELECTRIQUE NE PAS", 139.3, 41)):
+    for t, y, w, u, x1, w1 in (
+        ("WARNING:", 5.4, 19, "SHOCK HAZARD-DO NOT OPEN", 149, 32.5),
+        ("PRECAUCION:", 10.4, 25, "RIESGO DE CHOQUE ELECTRICO,", 155, 32),
+        ("AVIS:", 20.7, 9.6, "RISQUE DE CHOC ELECTRIQUE NE PAS", 139.3, 41),
+    ):
         s.text(t, 128, y, w, 3.4)
         s.text(u, x1, y + 1.3, w1, 2.1, False)
     s.text("NO ABRIR", 154.6, 16.4, 10, 2.1, False)
@@ -109,8 +117,12 @@ def holes(k=14):
     for i in range(n):
         for j in range(r):
             x, y = (i + 0.5) * px, (j + 0.5) * py
-            d.rounded_rectangle(((x - 1.95) * k, (y - 1.75) * k, (x + 1.95) * k, (y + 1.95) * k), 0.6 * k, fill=(232, 229, 218, 255))
-            d.rounded_rectangle(((x - 1.8) * k, (y - 1.75) * k, (x + 1.8) * k, (y + 1.7) * k), 0.5 * k, fill=(20, 20, 20, 255))
+            d.rounded_rectangle(
+                ((x - 1.95) * k, (y - 1.75) * k, (x + 1.95) * k, (y + 1.95) * k), 0.6 * k, fill=(232, 229, 218, 255)
+            )
+            d.rounded_rectangle(
+                ((x - 1.8) * k, (y - 1.75) * k, (x + 1.8) * k, (y + 1.7) * k), 0.5 * k, fill=(20, 20, 20, 255)
+            )
     return im
 
 

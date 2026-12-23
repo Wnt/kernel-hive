@@ -1,5 +1,5 @@
 {
-  "version": "43de71060dae",
+  "version": "9a07517e902c",
   "files": {
     "atlas.webp": {
       "size": 2280822,
@@ -170,8 +170,8 @@
       "sha256": "d26918a1081d9adab4b07fd86caede30f9c62fbe43c6d919355313ef6530c1fc"
     },
     "hq/bebox.open.glb.gz": {
-      "size": 2012207,
-      "sha256": "b89368564d3531a9b93b19d8c5c696319f7125b444f650220220a05818e1bc4c"
+      "size": 2012989,
+      "sha256": "b0551def55753513934367dab3a281be26e36a7afa08bf80c02966aa2d9d92c9"
     },
     "hq/blade1000.far.glb.gz": {
       "size": 269398,
@@ -253,6 +253,10 @@
       "size": 1811591,
       "sha256": "055259f5ed5ecc561d3c12ca50b453013659f15ab82b42d47cecd615f41a0aa7"
     },
+    "hq/crayxmp.open.glb.gz": {
+      "size": 3424471,
+      "sha256": "a71077a1bafeac16a2c1eb3d3325217d0458e607a9e6b7912534372b7b0067bf"
+    },
     "hq/dc5800.far.glb.gz": {
       "size": 180762,
       "sha256": "c3db7fb4160a5a9f887855e130e40eb90664fe7ff09cd821467b492a8c073c33"
@@ -286,8 +290,8 @@
       "sha256": "241eb66bbd26dacc0562329b719ec5be8276bb7aa727972083e3a0a388377ce1"
     },
     "hq/deskproen.open.glb.gz": {
-      "size": 2631260,
-      "sha256": "ce66f2f1432889322173ff5e011f212ec29227f309af507958bcf039d721e3f2"
+      "size": 2631039,
+      "sha256": "a6d7235f515533b23cd0bd5f97d75bde42d03b566ac64b46d39d69e6b57840bf"
     },
     "hq/dim8100.far.glb.gz": {
       "size": 190090,
@@ -310,8 +314,8 @@
       "sha256": "f93bb98a6421f2fdc58cc07b5defbcc47125e1c088bfe67cdaa90b65a011966d"
     },
     "hq/dp2000.open.glb.gz": {
-      "size": 2287677,
-      "sha256": "87804a12ae185a71fd63e3878aba729d3b311d582c11d3d6deebdfbb505b7b9d"
+      "size": 2287518,
+      "sha256": "18dd653e7edfafee86b5b64e3c8658a8873759f934a76c19f1236b904857973c"
     },
     "hq/dps8_racks.far.glb.gz": {
       "size": 138687,
@@ -357,6 +361,10 @@
       "size": 1440924,
       "sha256": "a812a48dd245b567877b1d374b9c8cb7c17685994964cd25cabbe82fbc603a85"
     },
+    "hq/fmtowns.open.glb.gz": {
+      "size": 3007096,
+      "sha256": "265f0088943eb7635a1b8e5103b0fb3c99493c4572673f2f72f3160b6e5ceba5"
+    },
     "hq/fsa1gt.far.glb.gz": {
       "size": 81518,
       "sha256": "b52781f35be1070477f7f8d8f24c253ca297802388c95f09f653213df185cb42"
@@ -364,6 +372,10 @@
     "hq/fsa1gt.near.glb.gz": {
       "size": 1290622,
       "sha256": "cb5f488c66adf07bc2c86852c7ce8724fc7e4f82b306be259a6ceed54c98489c"
+    },
+    "hq/fsa1gt.open.glb.gz": {
+      "size": 2683699,
+      "sha256": "a58c50cddc460ad62b698529a8fb077a4ef75beaff838e49888138e3ab5d29ec"
     },
     "hq/g4.far.glb.gz": {
       "size": 128780,
@@ -406,8 +418,8 @@
       "sha256": "7b3d2f38cad23b77ac76ed9652c2118277c08b968682e310b74451a0152bfd83"
     },
     "hq/gateway.open.glb.gz": {
-      "size": 2197242,
-      "sha256": "a69c2e33128649b36d232c43d4906ed53ff898a3e4d3f4d4e3e1bba208e61ad9"
+      "size": 2199317,
+      "sha256": "e624e5a725d26940619e2d2ec38752b9d050f66a4ebcc18cbac7805827ecf53e"
     },
     "hq/gt40.far.glb.gz": {
       "size": 292388,
@@ -450,8 +462,8 @@
       "sha256": "4e012d6d6a925c89f6118e6ffbd9f8129c8bfb902438c28f733436f47f53f4e4"
     },
     "hq/ibm5160.open.glb.gz": {
-      "size": 2594834,
-      "sha256": "8df25ce6918d53b9296056468faf9c6a901fac2e65f361c5b0e65a2ab72cb8c9"
+      "size": 2610627,
+      "sha256": "6b571a895779f4778062009c1bb93e25c463e9aa8a9f3f2fba66ceb5d775586b"
     },
     "hq/iigs.far.glb.gz": {
       "size": 89797,
@@ -601,6 +613,10 @@
       "size": 1126400,
       "sha256": "03073e86b002fde0c45d54fe9f1382b48b0ded253d7ea6b8e32a6f02891ade79"
     },
+    "hq/mpf2.open.glb.gz": {
+      "size": 2675037,
+      "sha256": "198b870d41905d9120f0dd7e3ec2c2ea01c3bad0759a7d893623ed16f1d59bcd"
+    },
     "hq/next.far.glb.gz": {
       "size": 94871,
       "sha256": "73de6ad4fd29ee8740e272f7918e3723fffc69171d4684137e74d60725146a51"
@@ -632,6 +648,10 @@
     "hq/nokia9300.near.glb.gz": {
       "size": 3058067,
       "sha256": "1d8c030c43a81dec10c8c25da587f2eb1d62d1e2f70760c24d386514028b0726"
+    },
+    "hq/nokia9300.open.glb.gz": {
+      "size": 3229870,
+      "sha256": "8971ba43f6fc07d19f8127b706a1f1a08a576325f15696e7285f78478ab55514"
     },
     "hq/nws3260.far.glb.gz": {
       "size": 227754,
@@ -750,8 +770,8 @@
       "sha256": "f3d0bbd490cebfba037a1ac03195b9e92d715d0802a86a640645636171386d0e"
     },
     "hq/ps2m77.open.glb.gz": {
-      "size": 2502912,
-      "sha256": "0b1245ad061ddb5846f15e6972210231734b9bf2bea3801f9c48cc1e2b99828f"
+      "size": 2501357,
+      "sha256": "1969dcad04e7ae105bbd5947a2f9c3235951399dda0eedb66ee14a8e341ac9c0"
     },
     "hq/ql.far.glb.gz": {
       "size": 77752,
@@ -865,6 +885,10 @@
       "size": 1148342,
       "sha256": "faf3017fb41acb214dea7269385d8bcbb66dfaf7ab5810325fd144f03b51e80f"
     },
+    "hq/svi728.open.glb.gz": {
+      "size": 2671414,
+      "sha256": "d3b367c22cdb859725236d44d1eb2b0129c8cb3faf9738b0a3eeefaab65de6e8"
+    },
     "hq/svi738.far.glb.gz": {
       "size": 181690,
       "sha256": "f61cf0bc1d18cedf9fc28c412990d5db7e47af0ba22df9949b866079aef759c9"
@@ -872,6 +896,10 @@
     "hq/svi738.near.glb.gz": {
       "size": 1402477,
       "sha256": "e7d51fecd7bb773ffc642166cc27768d90ce915bfac86d93a4bcae30244a1448"
+    },
+    "hq/svi738.open.glb.gz": {
+      "size": 2858963,
+      "sha256": "12fcc843119637f47563372b1410f3d1c96226e482f79d54c48e2db02aafba66"
     },
     "hq/ultra20.far.glb.gz": {
       "size": 99087,
@@ -892,6 +920,10 @@
     "hq/ultra45.near.glb.gz": {
       "size": 1971153,
       "sha256": "6fd1b41e49392bb21cb87f4a47a950404fd965a664b68112eefe96c13b78d5a5"
+    },
+    "hq/ultra45.open.glb.gz": {
+      "size": 2496929,
+      "sha256": "bdf769223b37c0e9a7a738638f79f19d46681dd9f96fefdab6e3875f72558312"
     },
     "hq/ultra80.far.glb.gz": {
       "size": 277295,
@@ -1686,8 +1718,8 @@
       "sha256": "478f8bf8b56ed9cb8dc8914e3d3e38cad14f0a495af52d77dcd5825f1711c3e5"
     },
     "tour.json": {
-      "size": 63980,
-      "sha256": "ad745c714f8b148b8457984c80ab14af2df6908056abc440d46883f311d190e1"
+      "size": 64470,
+      "sha256": "9bd882e1c932362fc2ed9018162831bca68cb92ffbfa43538fee650dca3bd7e8"
     }
   }
 }

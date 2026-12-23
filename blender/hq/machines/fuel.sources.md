@@ -71,3 +71,21 @@ Dark backs that stand in for the inside are named `fill_*` and are dropped from 
 | `ref_sisus` | `inside/ss-interior.jpg` |
 | `ref_takaa` | `ss-back.jpg` |
 | `ref_nappis` | `msu/m-19.jpg` (straight from above, no solved camera) |
+
+## Insides
+
+Code: `fuel_inside.py` (parts, steps), `fuel_layout.py`, `fuel_boards.py`, `fuel_units.py`, `fuel_case.py`, artwork `fuel_board_art.py`, `fuel_inside_art.py`.
+P = photos of two opened machines (archive.irixnet.org, sgidepot.co.uk). 3-9, 4-19, 4-45, 4-46 = figures of G.
+
+| Item | Source | Status |
+|---|---|---|
+| Side view: place and size of every unit | 3-9, read in pixels, with the case's 441 x 473 mm | SCALED, about 2 mm |
+| Depth from the open side | standard sizes of drives and supply; supply, fan and graphics bracket from the rear photo, CD drive from the front photo | ESTIMATE between those |
+| Front wall behind the bezel: about 480 openings, raised field, screws, covers of the two empty bays and of the lower drive cage | lines of 4-45 and 4-19, squared up on the wall's four corners | SCALED, about 1 mm; the field stands out 8.5 mm: ESTIMATE |
+| Grey frame inside the bezel: windows, screws, hooks | 4-46, drawn obliquely | places SCALED, about 5 mm; depth ESTIMATE |
+| Switch and lamp unit | 4-19, 4-45, 4-47 | shape SCALED, depth ESTIMATE |
+| System board, processor board, graphics board, memory | P | places SCALED, small parts filled in |
+| Air duct, fan housings, their labels | P | SCALED |
+| Order of the steps | G, chapter 4; graphics module after sgidepot's photo guide, which tilts it out of its sockets | followed |
+
+The bezel's tabs, the harness of the switches and the leads of the fans' plugs are simplified. Serial numbers are left out and bar codes are random.

@@ -5,7 +5,7 @@ import math
 
 import geo
 from machines import fmtowns_layout as lay
-from machines.fmtowns_open_boards import FRONT, REAR, Kit, feet
+from machines.fmtowns_open_boards import FRONT, LEFT, REAR, RIGHT, Kit, feet
 
 FLAT = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
 
@@ -154,48 +154,9 @@ def floppy(m, arts, z):
             k.at(DX + q * 50.6, y, z + 9, 0, 90 * q).screw(2.4, 0, 1.0)
     k.at(DX - 8, y1 + 0.2, z + 3).box(46, 5.6, 7.2, "sock")
     k.at(DX - 8, y1 + 3.0, z + 6.6, 0, 0, -90).label("idc17", 45, 5.6, 0, 0, 0.04)
-    k.at(DX + 34, y1 + 0.2, z + 3).box(12, 5.6, 7, "wwhite")
     for x, y in ((-40, 30), (40, 30), (-40, 146), (40, 146)):
         k.at(DX + x, y, z + 24.6).screw(2.0, 0, 0.8)
     out.append(k.make("bits_floppy", m["inside"]))
-    return out
-
-
-def floppy_cable(m, arts):
-    """Flat cable from both drives to the midplane."""
-    k = kit(arts)
-    y = 163.4
-    for z in DRIVES:
-        k.at(DX - 8, y - 0.4, z + 3.6).box(50, 4.0, 6.4, "sock2")
-    k.at(DX, 167.0, 245.0).box(50, 1.8, 8.0, "sock2")
-    k.at().ribbon(
-        [(DX - 8, y + 2.2, 281), (DX - 8, y + 2.4, 268), (DX - 8, y + 2.4, 254), (DX - 8, y + 2.6, 246)],
-        43,
-        (1, 0, 0),
-        3,
-    )
-    return [k.make("bits_floppycable", m["inside"])]
-
-
-def drive_plate(m, arts):
-    """Sheet over the drives with its bent handle, round hole and two screws."""
-    s = m["frame"]
-    z = 296.9
-    plate = geo.box("driveplate", (103, 118, 1.0), (DX, 90, z), s, 0)
-    geo.cut(
-        plate,
-        [
-            geo.cylinder("t", 7, z - 5, z + 5, "z", None, (DX + 22, 62), 24),
-            geo.box("t", (30, 12, 9), (DX - 18, 120, z - 4), None, 0),
-        ],
-        s,
-    )
-    out = [plate, *[geo.box("driveplate", (1.0, 118, 14), (DX + q * 51.6, 90, z - 14), s, 0) for q in (-1, 1)]]
-    out.append(geo.box("driveplate", (40, 1.0, 1.6), (DX, 31.5, z + 0.8), s, 0))
-    k = kit(arts)
-    for q in (-1, 1):
-        k.at(DX + q * 38, 140, z + 1.0).screw(2.8, 0, 0.9)
-    out.append(k.make("bits_plate", m["inside"]))
     return out
 
 
@@ -233,24 +194,29 @@ def cd_unit(m, arts):
 
 
 def cd_cable(m, arts):
-    """Wide grey flat cable of the CD unit; its other end sits on the small interface card before the midplane."""
+    """Wide flat cable of the CD unit and the small upright card that takes it to the midplane; its face shows from the left side."""
     k = kit(arts)
     x, z = -8.0, 99.7
     k.at(x, 67.4, z - 4).box(50, 5.0, 8, "sock2")
+    k.at().ribbon([(x, 69.6, z + 1), (x, 78, z + 4), (x, 88, z - 2), (x, 94, z - 12)], 43, (1, 0, 0), 5)
+    y = 118.0
     k.at().ribbon(
-        [(x, 69.6, z + 1), (x, 80, z + 14), (x, 102, z + 36), (x, 128, z + 42), (x, 142, z + 26), (x, 144.4, z - 6)],
-        43,
-        (1, 0, 0),
+        [(-28, y, 92), (-25, y, 112), (-14, y, 124), (-10, y, 104), (-11, y, 74), (-2, y, 60), (8, y, 72), (10, y, 88)],
+        44,
+        (0, 1, 0),
         5,
     )
-    k.at(x, 144.4, z - 14).box(50, 3.4, 8, "sock2")
-    k.at(x, 147.0, z - 32).box(56, 1.6, 60, "edge2")  # interface card
-    for i in range(18):
-        k.at(x + (i - 8.5) * 2.8, 145.4, z + 10).box(1.0, 1.4, 5.0, "pin")
-    for i, y in enumerate((-20, 0, 20)):
-        k.at(x + y, 148.0, z - 22 + 4 * (i % 2)).box(11, 1.8, 6, "body")
-    k.at().lead([(22, 66, 118), (25, 78, 108), (20, 96, 92), (22, 116, 96)], 1.2, "wyellow")
-    return [k.make("bits_cdcable", m["inside"])]
+    c = kit(arts, (-34.8, 139, 72), LEFT)
+    c.at().box(46, 68, 1.6, "edge2")  # the card, solder side to the left
+    for i in range(22):
+        for q in (0, 2.54):
+            c.at(14 + q, (i - 10.5) * 2.54).box(1.3, 1.3, 0.5, "pin", z=1.6)
+            c.at(-20 + q, (i - 10.5) * 2.54).box(1.3, 1.3, 0.5, "pin", z=1.6)
+    k.at(-30.2, 118, 78).box(5.6, 9, 16, "sock2")
+    k.at().lead(
+        [(22, 66, 118), (18, 78, 112), (6, 92, 100), (-4, 104, 92), (-20, 118, 96), (-32, 130, 100)], 1.0, "wyellow"
+    )
+    return [k.make("bits_cdcable", m["inside"]), c.make("bits_cdcard", m["inside"])]
 
 
 def front_board(m, arts):
@@ -325,10 +291,19 @@ def speaker(m, arts):
 
 
 def battery(m, arts):
+    """Round pack lying in its cup, one end to the left side, with its two leads."""
     x, y, z, r, ln = lay.BATTERY
-    k = kit(arts, (x, y, z))
+    k = kit(arts, (x, y, z), LEFT)
     k.at().tube(
-        [(r - 1, 0), (r, 0.8), (r, ln - 0.8), (r - 1.4, ln), (r - 4, ln + 0.1, "wwhite"), (3, ln + 0.2, "wwhite")],
+        [
+            (0.1, 0),
+            (r - 1, 0),
+            (r, 0.8),
+            (r, ln - 0.8),
+            (r - 1.4, ln),
+            (r - 4, ln + 0.1, "wwhite"),
+            (0.1, ln + 0.2, "wwhite"),
+        ],
         "battery",
         "z",
         24,
@@ -336,16 +311,18 @@ def battery(m, arts):
     for q in (0.34, 0.67):
         k.at().tube([(r + 0.12, ln * q - 0.4), (r + 0.12, ln * q + 0.4)], "wgrey", "z", 24)
     for i, c in enumerate(("wred", "wblack")):
+        a = 3 - 5 * i
         k.at().lead(
-            [
-                (2 - 4 * i, 0, ln),
-                (1 - 3 * i, -4, ln + 8),
-                (-2 - 3 * i, -13, ln + 12),
-                (-4 - 2 * i, -20, ln + 4),
-                (-5 - 2 * i, -22, ln - 8),
-            ],
-            0.7,
-            c,
+            [(a, 2, ln), (a - 1, 9, ln + 3.5), (a - 2, 19, ln + 3.5), (a - 3, 24, ln - 4), (a - 3, 23, ln - 16)], 0.7, c
         )
-    k.at(-6, -22, ln - 15).box(6, 5, 7, "wwhite")
+    k.at(-3.5, 23, 4).box(6, 7, 6, "wwhite")
     return [k.make("bits_battery", m["inside"])]
+
+
+def clamp(m, arts):
+    """Steel strip with two screws on the outside of the inner wall: it holds the card of the slots."""
+    k = kit(arts, (66.1, 201, 219), RIGHT)
+    k.at().box(12, 140, 1.0, "aludark")
+    for q in (-1, 1):
+        k.at(0, q * 62, 1.0).screw(3.2, 0, 0.9)
+    return [k.make("bits_clamp", m["inside"])]

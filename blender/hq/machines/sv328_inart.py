@@ -13,7 +13,7 @@ from machines.zx81_inart import Sheet
 
 SILK, PPM = (226, 234, 224), 11.0
 MASK, TRACK = (10, 80, 57), (32, 128, 87)
-UNDER_MASK, UNDER_TRACK = (9, 76, 54), (28, 118, 80)
+UNDER_MASK, UNDER_TRACK = (12, 88, 60), (42, 138, 94)
 TIN, TIN_HI, HOLE = (150, 154, 146), (208, 211, 204), (24, 40, 32)
 GOLD = (176, 142, 84)
 COLOURS = {
@@ -21,7 +21,7 @@ COLOURS = {
     "coil": (172, 174, 164), "ferrite": (206, 160, 128), "crystalgrey": (156, 158, 156), "yellow": (226, 206, 36), "goldpin": (198, 160, 84), "steel": (182, 184, 180), "tinplate": (186, 184, 178),
     "white": (226, 226, 220), "glue": (166, 172, 112), "alu": (176, 174, 162), "sink": (40, 48, 52), "zinc": (126, 130, 128), "lacquer": (196, 34, 22), "darkred": (112, 18, 18), "tape": (24, 24, 27),
     "kbframe": (30, 31, 33), "stem": (196, 204, 192), "film": (206, 210, 210), "spring": (44, 58, 58), "phenol": (132, 72, 40), "void": (9, 9, 9), "contact": (190, 160, 92), "switchtin": (196, 192, 174), "redtape": (196, 62, 66),
-    "steelgrey": (84, 88, 88),
+    "steelgrey": (84, 88, 88), "kapton": (180, 148, 40),
 }  # fmt: skip
 BANDS = {"k": (28, 24, 22), "n": (112, 60, 32), "r": (192, 40, 34), "o": (218, 98, 34), "y": (224, 188, 40), "g": (52, 122, 60), "b": (112, 62, 34), "v": (116, 62, 140),
          "w": (226, 224, 214), "d": (178, 140, 66)}  # fmt: skip
@@ -154,12 +154,12 @@ def silk(s):
 
 
 def main_top(path):
-    s = Sheet(lay.W, lay.H, 3072 / lay.W, MASK)
+    s = Sheet(lay.W, lay.H, 2944 / lay.W, MASK)
     copper(s, cu.TOP_AREAS, cu.TOP_LINES, MASK, TRACK)
     for t, u, v, h in lay.COPPER_TEXT:
         s.word(u, v, t, h, tuple(round((a + 2 * b) / 3) for a, b in zip(MASK, TRACK, strict=True)), spread=1.0)
-    bare(s, lay.BARE[:3] + lay.BARE[4:5] + lay.BARE[7:], (158, 152, 122), 3)
-    bare(s, [lay.BARE[3], lay.BARE[5], lay.BARE[6]], (172, 138, 80), 5)
+    bare(s, lay.BARE[:4] + lay.BARE[5:6] + lay.BARE[8:], (158, 152, 122), 3)
+    bare(s, [lay.BARE[4], lay.BARE[6], lay.BARE[7]], (172, 138, 80), 5)
     silk(s)
     solder(s, 28)
     for u, v in (
@@ -193,12 +193,22 @@ def main_top(path):
 
 def main_under(path):
     """In the frame of the upper side, so the lettering in the copper is mirrored."""
-    s = Sheet(lay.W, lay.H, 2048 / lay.W, UNDER_MASK)
+    s = Sheet(lay.W, lay.H, 1728 / lay.W, UNDER_MASK)
     copper(s, cu.UNDER_AREAS, cu.UNDER_LINES, UNDER_MASK, UNDER_TRACK)
     s.box(3562, 1500, 3672, 1700, UNDER_TRACK)
     solder(s, 82)
     for u, v in lay.BOARD_SCREWS:
         s.dot(u, v, 40, (164, 160, 146))
+    for q in lay.BARE[:4] + lay.BARE[5:6]:  # corners and the middle of the front, bare for the flaps of the shield
+        s.poly(q, (168, 152, 106))
+    for u, v in lay.SINK_HOLES:
+        s.dot(u, v, 62, (176, 142, 84))
+        s.dot(u, v, 44, (22, 26, 24))
+    for u, v in lay.SOLDER_SPOTS:
+        s.dot(u, v, 34, TIN)
+        s.dot(u - 8, v - 8, 16, TIN_HI)
+    for q in lay.TAPES:
+        s.poly(q, COLOURS["tape"])
     fingers(s, True)
     s.word(980, 172, "328-01 VERSION 1-0", 16, UNDER_TRACK, 0, True, 1.0)
     s.save(path)
