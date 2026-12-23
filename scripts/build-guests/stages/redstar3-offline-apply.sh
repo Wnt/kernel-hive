@@ -26,4 +26,11 @@ for desktop in esavermanager kmix intcheck_kde; do
   fi
 done
 
+# Without pci=nocrs the vesa driver gets only the banked VGA window, and one click
+# takes 20-30 s to show under KVM; the TSC options keep clock reads in the guest.
+grub="$root/boot/grub/grub.conf"
+[ -f "$grub" ]
+grep -q 'pci=nocrs' "$grub" ||
+  sed -i '/^[^#]*kernel .*vmlinuz/s/$/ pci=nocrs clocksource=tsc tsc=reliable/' "$grub"
+
 sync

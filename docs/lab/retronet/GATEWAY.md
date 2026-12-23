@@ -324,9 +324,11 @@ chains:
 
 - `RETRONET-FWD` — retronet↔retronet returns, everything else in or out of
   `vmbr-rn` is dropped. No routing *through* the box.
-- `RETRONET-IN` — traffic the retronet *starts* toward labhost may reach
-  `10.99.0.1` and nothing else. Without it, a routed guest could open labhost's
-  LAN listeners, the gallery included, by dialling the box's LAN address.
+- `RETRONET-IN` — nothing on the retronet may *start* a connection to labhost,
+  on its bridge address or any other. The rule matches the interface, so it does
+  not depend on the address a guest gives itself; the per-station `<TILE>RN-IN`
+  chains are a second lock on top. Replies to labhost-initiated connections
+  (X pointers, exec agents) come back to `10.99.0.1`.
 
 Neither lock touches the traffic that matters: the bot's connection and QEMU's
 `guestfwd` are both **labhost-initiated**, so their replies arrive addressed to
@@ -339,7 +341,7 @@ inside the CT and re-probing:
 FAIL  a default route exists via eth0          <- lock 1 broken on purpose
 PASS  1.1.1.1:443 unreachable (timed out)      <- lock 2 holding
 PASS  <labhost LAN address>:8443 blocked       <- the gallery, unreachable
-PASS  10.99.0.1:22 open                        <- the bridge address, allowed
+PASS  10.99.0.1:22 blocked                     <- the bridge address, replies only
 ```
 
 Reproduce the standing proof any time:

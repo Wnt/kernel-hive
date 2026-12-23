@@ -28,11 +28,11 @@
 (
   n=0
   while [ "$n" -lt 60 ]; do
-    ping -c 1 spacejam.com >/dev/null 2>&1 && break
+    ping -c 1 www.bebits.com >/dev/null 2>&1 && break
     sleep 2
     n=$((n + 1))
   done
   sleep 2
-  /boot/apps/NetPositive http://spacejam.com/
+  /boot/apps/NetPositive http://www.bebits.com/
 ) &
 /boot/home/config/boot/icbm-watchdog.sh >/dev/null 2>&1 &

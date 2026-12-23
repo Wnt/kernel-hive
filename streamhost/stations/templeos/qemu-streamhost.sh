@@ -43,6 +43,7 @@ nohup qemu-system-x86_64 \
   $LOADVM \
   -chardev socket,id=ser0,path=$BASE/serial.sock,server=on,wait=off \
   -serial chardev:ser0 \
+  -net nic -net user,restrict=on \
   -qmp unix:$BASE/qmp.sock,server=on,wait=off \
   -pidfile $BASE/qemu.pid \
   >"$BASE/qemu.log" 2>&1 &

@@ -31,6 +31,7 @@ nohup qemu-system-x86_64 \
   $LOADVM \
   -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0 \
   -monitor tcp:127.0.0.1:7112,server,nowait \
+  -net nic -net user,restrict=on \
   -qmp unix:/data/vms/streamhost/stations/qnx/qmp.sock,server=on,wait=off \
   -pidfile /data/vms/streamhost/stations/qnx/qemu.pid \
   >"/data/vms/streamhost/stations/qnx/qemu.log" 2>&1 &

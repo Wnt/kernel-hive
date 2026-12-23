@@ -154,9 +154,9 @@
       "deviceSetSummary": [
         "supervisor PID in $D/qemu.pid owns both QEMU processes",
         "bridge: pc-i440fx-11.0, 768 MiB, std VGA, dbus display, usb-tablet, e1000",
-        "bridge: hostfwd 127.0.0.1:59284->:22 and 127.0.0.1:6610->:6000; lean Xorg -listen tcp -ac; no Linux WM/DM",
+        "bridge: restricted SLIRP, hostfwd 127.0.0.1:59284->:22 and 127.0.0.1:6610->:6000; lean Xorg -listen tcp -ac; no Linux WM/DM",
         "OpenVMS: pc-q35-11.0, 8192 MiB, OVMF, AHCI DKA0, e1000, display none",
-        "OpenVMS: independent SLIRP reaches bridge through 10.0.2.2:6610",
+        "OpenVMS: own restricted SLIRP; one guestfwd 10.0.2.2:6610 reaches the bridge Xorg, nothing else",
         "OpenVMS: unconditional -loadvm leanx-preconnect",
         "captured bridge QMP: $D/qmp.sock; OpenVMS control QMP: $D/openvms-qmp.sock"
       ],
@@ -171,9 +171,9 @@
         "deviceSetSummary": [
           "supervisor PID in $D/qemu.pid owns both QEMU processes",
           "bridge: pc-i440fx-11.0, 768 MiB, std VGA, dbus display, usb-tablet, e1000",
-          "bridge: hostfwd 127.0.0.1:59284->:22 and 127.0.0.1:6610->:6000; lean Xorg -listen tcp -ac; no Linux WM/DM",
+          "bridge: restricted SLIRP, hostfwd 127.0.0.1:59284->:22 and 127.0.0.1:6610->:6000; lean Xorg -listen tcp -ac; no Linux WM/DM",
           "OpenVMS: pc-q35-11.0, 8192 MiB, OVMF, AHCI DKA0, e1000, display none",
-          "OpenVMS: independent SLIRP reaches bridge through 10.0.2.2:6610",
+          "OpenVMS: own restricted SLIRP; one guestfwd 10.0.2.2:6610 reaches the bridge Xorg, nothing else",
           "OpenVMS: unconditional -loadvm leanx-preconnect",
           "captured bridge QMP: $D/qmp.sock; OpenVMS control QMP: $D/openvms-qmp.sock"
         ]

@@ -4,7 +4,8 @@ import {
   CanvasTexture, LinearMipmapLinearFilter, SRGBColorSpace,
   type Mesh, type MeshBasicMaterial, type PerspectiveCamera, type Raycaster, type Texture,
 } from 'three';
-import { PICTURE, type ExactModels } from './exact';
+import type { ExactModels } from './exact';
+import { partOn, sizeOf } from './fit';
 import { hasScreen, liveQuad } from './liveQuad';
 import type { HallMachine } from './place';
 import { screensOf, type Seat } from './seat';
@@ -68,13 +69,9 @@ export class Glass {
 
   still(machine: HallMachine | null): HTMLCanvasElement {
     const canvas = document.createElement('canvas');
-    [canvas.width, canvas.height] = [640, 480];
     const picture = machine && (this.live?.machine === machine ? this.live.picture : this.exact.poster(machine));
-    const image = picture?.image as VideoFrame | HTMLImageElement | ImageBitmap | HTMLCanvasElement | null | undefined;
-    if (image) {
-      [canvas.width, canvas.height] = 'displayWidth' in image
-        ? [image.displayWidth, image.displayHeight] : [image.width, image.height];
-    }
+    const image = picture?.image as CanvasImageSource | null | undefined;
+    [canvas.width, canvas.height] = sizeOf(picture) ?? [640, 480];
     // The stream's session asks for the same context again and gets this one.
     const context = canvas.getContext('2d', { alpha: false })!;
     try {
@@ -102,7 +99,10 @@ export class Glass {
     const { width, height } = desktop.image as HTMLCanvasElement;
     const { userData } = desktop as { userData: { size?: string } };
     // A texture keeps the size it was first sent with.
-    if (userData.size !== `${width}x${height}`) desktop.dispose();
+    if (userData.size !== `${width}x${height}`) {
+      desktop.dispose();
+      if (this.live) this.exact.show(this.live.machine, desktop); // it may fill another part of the glass
+    }
     userData.size = `${width}x${height}`;
     desktop.needsUpdate = true;
     this.redraw();
@@ -127,11 +127,13 @@ export class Glass {
     }
     if (!uv) return null;
     const [left, top, width, height] = this.shown;
-    return [left + uv.x * width, top + uv.y * height];
+    // The bars beside a picture belong to its edge.
+    const within = (share: number) => Math.min(Math.max(share, 0), 1);
+    return [within(left + uv.x * width), within(top + uv.y * height)];
   }
 
   /** The part of the picture that fills the glass. */
-  private get shown() { return PICTURE[this.live?.machine.id ?? ''] ?? [0, 0, 1, 1]; }
+  private get shown() { return partOn(this.live?.machine.id ?? '', this.live?.picture); }
 
   /** Where on the page a point of the picture is; for one that is not on the glass, the nearest that is. */
   pageOf([across, down]: Point): Point | null {

@@ -34,7 +34,7 @@ nohup qemu-system-x86_64 \
   -device AC97,audiodev=snd0 \
   -usb -device usb-tablet \
   -drive file="$DISK",if=ide,index=0,media=disk,format=qcow2 \
-  -netdev user,id=net0,hostfwd=tcp:127.0.0.1:58791-10.0.2.15:7777 \
+  -netdev user,id=net0,restrict=on,hostfwd=tcp:127.0.0.1:58791-10.0.2.15:7777 \
   -device e1000,netdev=net0 \
   -no-shutdown $LOADVM \
   -qmp unix:$D/qmp.sock,server=on,wait=off \

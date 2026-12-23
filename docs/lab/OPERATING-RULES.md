@@ -92,6 +92,17 @@ work directly on the live station so the operator can watch at `/os/<id>`. The
 golden stays protected: recapture only through `checkpoint-guard` (§7), and keep a
 one-move rollback for everything else you change.
 
+**A guest is driven by strangers, so its network is contained.** A station
+launcher never gives its guest an open user-mode network: write `restrict=on` on
+every `user` backend, and name the network even when the guest needs none,
+because QEMU adds an open one to a command line that is silent. QEMU's own
+default NIC is `-net nic -net user,restrict=on` (same device, so a golden still
+loads); `hostfwd=` works through it. `stations-registry.py validate` refuses a
+launcher that breaks this, and `smoke-rig.sh` refuses to publish such a rig. A
+guest that must dial one thing gets one `guestfwd=`, listed with its reason in
+`scripts/stations_registry/validate_net.py`. Firewall rules for a bridge match on
+the interface, never on the guest's address, which is the guest's to change.
+
 ## 5. A new station: source your own media, land it host-native
 
 Fetch install media and ROMs yourself from the lab's archival sources — see

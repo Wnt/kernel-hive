@@ -17,7 +17,8 @@
 #            between the retronet and the WAN is the absence of a NAT rule.
 #   INPUT    labhost's own services. A routed retronet guest could otherwise
 #            open the box's LAN listeners — the gallery included — by dialling
-#            labhost's LAN address. Only the bridge address stays reachable.
+#            labhost's LAN address or the bridge address. Neither accepts a new
+#            connection from the bridge, whatever source the guest uses.
 #
 # WHAT IT DOES NOT BREAK. Both real consumers of the retronet server reach it
 # from labhost ITSELF: the bot's outbound connection and QEMU's slirp
@@ -30,6 +31,7 @@ set -euo pipefail
 
 FWD="RETRONET-FWD"
 IN="RETRONET-IN"
+ES40_SERIAL="21964,21965,21974,21975"
 BR="${2:-${RN_BRIDGE:-vmbr-rn}}"
 
 # ip6tables is best-effort: the CT is configured ip6=manual (link-local only,
@@ -69,12 +71,19 @@ fw_up() {
     ensure_jump "$ipt" INPUT "$IN"
   done
 
-  # INPUT: the bridge address is the whole of labhost as far as the retronet is
-  # concerned. IPv4 keeps that one address; IPv6 keeps nothing, because nothing
-  # on this plane is configured for IPv6 in the first place.
-  iptables -A "$IN" -i "$BR" -d "$addr" -j RETURN
+  # INPUT: matched on the INTERFACE, never on a source address, because a guest
+  # owns its own address and MAC. labhost dials the guests (X pointers, exec
+  # agents, probes) from the bridge address, so replies to that address come
+  # back; nothing on the retronet may OPEN a connection to labhost. The
+  # per-station <TILE>RN-IN chains are a second lock, not this one. IPv6 keeps
+  # nothing, because nothing on this plane is configured for it.
+  iptables -A "$IN" -i "$BR" -d "$addr" -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
   iptables -A "$IN" -i "$BR" -j DROP
   if has6; then ip6tables -A "$IN" -i "$BR" -j DROP; fi
+
+  # es40 (tru64, w2kalpha) binds its two serial consoles to every address and
+  # has no option for it. Only labhost itself uses them, over loopback.
+  iptables -A "$IN" ! -i lo -p tcp -m multiport --dports "$ES40_SERIAL" -j DROP
 }
 
 fw_down() {

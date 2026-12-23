@@ -158,6 +158,7 @@
         "INSTALL PHASE ONLY: -device scsi-hd,scsi-id=5 helper.qcow2 (System 7.5.3) + -device scsi-hd,scsi-id=3 cd-overlay.qcow2 (writable overlay over AUX_3.0.1_Install.iso; scsi-cd hangs A/UX Startup)",
         "-serial unix:$D/serial.sock,server=on,wait=off",
         "-loadvm golden -S (when the checkpoint exists)",
+        "-net nic -net user,restrict=on",
         "-qmp unix:$D/qmp.sock,server=on,wait=off -pidfile $D/qemu.pid"
       ],
       "launcherParity": {

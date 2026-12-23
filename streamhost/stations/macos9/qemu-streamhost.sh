@@ -6,7 +6,7 @@
 #
 # THE BINARY IS NOT pve-qemu. The fleet package ships no ppc target, so this
 # station runs a standalone build of the kernel-hive QEMU fork installed at
-# /opt/qemu-ppc (the macos753/-m68k arrangement). Its checkpoint is baked AND
+# /opt/qemu-ppc-fast (the macos753/-m68k arrangement). Its checkpoint is baked AND
 # restored by this binary, so pve's pbs-state vmstate section never appears.
 #
 # THE FORK MUST INCLUDE THE cpu/tb_env VMSTATE PATCH (fork commit 196124d,
@@ -18,12 +18,12 @@
 # binary predates the subsection and still wedges — after any binary change
 # here, re-bake the golden cold and re-prove the restore with the guest's
 # menubar clock advancing two ticks in a fresh process.
-# Rebuild whenever the fork moves:
+# Rebuild whenever the fork moves (with streamhost/qemu-patches 0013, 0015, 0016):
 #   ../configure --target-list=ppc-softmmu --enable-slirp --enable-dbus-display \
 #     --disable-docs --disable-gtk --disable-sdl --disable-vnc --disable-spice \
-#     --disable-opengl --disable-werror --disable-tools --prefix=/opt/qemu-ppc
+#     --disable-opengl --disable-werror --disable-tools --prefix=/opt/qemu-ppc-fast
 # and copy pc-bios/{openbios-ppc,vgabios-stdvga.bin,qemu_vga.ndrv} into
-# /opt/qemu-ppc/share/qemu/ — ninja alone installs no firmware, and the machine
+# /opt/qemu-ppc-fast/share/qemu/ — ninja alone installs no firmware, and the machine
 # needs all three (OpenBIOS boots it, Mac OS drives the display via the ndrv).
 #
 # via=pmu IS MANDATORY. The default via=cuda breaks USB keyboard and mouse in
@@ -35,9 +35,11 @@
 # TCG, NO KVM: ppc guest on x86 host. Starts PAUSED at the checkpoint (-S) and
 # leans on idle auto-pause; an unwatched station costs ~0.
 #
-# NO NIC, DELIBERATELY (-nic none). QEMU otherwise auto-creates a default
-# user-mode sungem NIC on mac99. Operator scope for this add: ordinary station,
-# no retronet, no networking. The golden is baked with this exact device set.
+# NIC: sungem, the Ethernet of the machine itself; the guest has Apple's driver.
+# It is a real bridged port on the retronet (rn-tapnet.sh), DHCP by reservation,
+# no default route. The MAC is in the golden's device state: the real one is
+# RN_MACOS9_MAC in the box's registry/local.env, the placeholder below is for the
+# public repo. docs/lab/retronet/STATION-macos9.md
 #
 # NO AUDIO: QEMU's mac99 has no sound device (the community "screamer" patch is
 # not in the fork). Nothing to declare, nothing to capture.
@@ -59,19 +61,24 @@ D=/data/vms/streamhost/stations/macos9
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
 sleep 0.3
 rm -f "$D/qmp.sock" "$D/qemu.pid"
+RN_MACOS9_MAC="$(sed -n 's/^RN_MACOS9_MAC=//p' /data/kernel-hive/registry/local.env 2>/dev/null | tail -1)"
+RN_MACOS9_MAC="${RN_MACOS9_MAC:-02:00:00:00:00:2c}"
+# The tap and its guard chain first: a guest never starts uncontained.
+"$D/rn-tapnet.sh" up
 LOADVM=""
 qemu-img snapshot -l "$D/macos9-golden.qcow2" 2>/dev/null | grep -qw golden && LOADVM="-loadvm golden -S"
 # streamhost display fast-poll (fork patch); its run-state idle gate keeps a
 # paused TCG station at ~0 cost.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden -S (or vanish on a cold boot)
-nohup /opt/qemu-ppc/bin/qemu-system-ppc \
+nohup /opt/qemu-ppc-fast/bin/qemu-system-ppc \
   -name streamhost-macos9 \
   -accel tcg -m 512 \
   -M mac99,via=pmu -cpu g4 \
   -g 1024x768x32 \
   -display dbus,p2p=on \
-  -nic none \
+  -netdev tap,id=rn0,ifname=macos9rn0,script=no,downscript=no \
+  -device sungem,netdev=rn0,mac="$RN_MACOS9_MAC" \
   -drive file=$D/macos9-golden.qcow2,format=qcow2,cache=writeback,aio=threads \
   $LOADVM \
   -qmp unix:$D/qmp.sock,server=on,wait=off \

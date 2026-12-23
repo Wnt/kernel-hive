@@ -176,8 +176,10 @@ restorable until this one is live. `savevm golden`, VM_SIZE 84.1 MiB, VM_CLOCK
 `NOT_CONNECTED`. The framebuffer cannot show this; the gateway journal is the
 only proof. The station therefore runs `/root/bin/icq-session`
 (`streamhost/stations/suse64/icq-session`) from `~/.xinitrc` instead of a bare
-`gtkicq &`: it restarts the client every 100 s, inside the reaper's window. Each
-restart re-logs in with no GUI step because `gtkicqrc` keeps the shipped default
+`gtkicq &`: every 3 s it compares the hardware clock with the system clock, and a
+jump of more than 20 s (a restore, an idle pause) restarts the client. Until
+2026-12-23 it restarted every 100 s, and each new window took the focus from the
+visitor. Each restart re-logs in with no GUI step because `gtkicqrc` keeps the shipped default
 `Server "icq.mirabilis.com"` — which the retronet DNS resolves to the gateway —
 and carries HiveBot in its `Contacts` section.
 
@@ -187,6 +189,11 @@ edited in Options → Network — the file still reads `icq.mirabilis.com` — a
 restart of the client also loses the contact list. So a recapture of this golden
 must re-do the Options → Network server edit and re-add HiveBot before `savevm`;
 seeding the file does not work.
+
+**Recaptured 2026-12-23** with that script and without a trap: the padlock on the
+KDE panel asked for the root password. `/opt/kde/bin/klock` is now a wrapper,
+`exec /opt/kde/bin/kmatrix.kss -test`, which shows a saver and ends on a key or
+click; the original is `klock.real`.
 
 **Correction to an assumption that was carried for a while:** GtkICQ 0.60 signs
 in with the **v4** legacy flow, not v5. That matters because

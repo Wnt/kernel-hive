@@ -1,7 +1,11 @@
 # FreeDOS 1.3 retro-games station
 
-The station boots a 512 MiB qcow2 directly to `MENU.BAT`, with eight DOS games and
-Arachne 1.99 GPL. The authoritative launcher is the `freedos` stanza in
+The station boots a 512 MiB qcow2 directly to `MENU.BAT`, with seven DOS games and
+Arachne 1.99 GPL. Wolfenstein 3D stays on the disk but is not in the menu: v1.4
+shareware gives a black screen under QEMU, also with `noal`, `nosb` and `nojoys`.
+`[A]` opens Arachne's local desktop page (`ARACHNE.BAT file:home.htm`), not a web
+address, so it does not start with a network error. Golden recaptured 2026-12-23
+with this menu. The authoritative launcher is the `freedos` stanza in
 `streamhost/stations-manifest.sh`:
 `pc-i440fx-11.0,acpi=off,pcspk-audiodev=snd0`, host CPU under KVM, 64 MiB, two
 vCPUs, Cirrus VGA, SB16, an NE2000 PCI NIC, and a PS/2 relative mouse. The

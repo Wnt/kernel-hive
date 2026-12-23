@@ -9,7 +9,7 @@
 #         Wolfenstein 3D shareware (staged), Cosmo's Cosmic Adventure ep.1
 #         (Apogee shareware), Jill of the Jungle ep.1 (Epic MegaGames shareware),
 #         and the Arachne 1.99 GPL DOS graphical web browser + NE2000 packet
-#         driver. 8 one-keypress menu entries ([1]-[8]) + [A] Arachne.
+#         driver. 7 one-keypress menu entries ([1]-[7]) + [A] Arachne.
 # TYPE  : DISK IMAGE. Base = the official FD13-FullUSB.zip live-USB image (itself
 #         a fully bootable FreeDOS). We turn it into a boot-to-games guest by
 #         host-side surgery on its FAT16 filesystem (delete installer cache +
@@ -54,7 +54,7 @@
 #     shows a video-mode wizard whose "Try selected graphics mode" needs one
 #     mouse click (CTMOUSE is loaded, so a gallery visitor does it once). This is
 #     inherent to Arachne and does NOT block the games menu or the build.
-#   * Wolfenstein 3D is STAGED only — it black-screens under QEMU (known Wolf3D
+#   * Wolfenstein 3D is STAGED only and NOT in the menu — it black-screens under QEMU (known Wolf3D
 #     v1.4 timing/keyboard bug, not profile-fixable). Its download is best-effort
 #     and NON-FATAL; the other five games do not depend on it.
 #
@@ -450,23 +450,21 @@ echo      [1]  Doom (shareware)         - FastDoom engine
 echo      [2]  Freedoom  (100%% free)    - FastDoom engine
 echo      [3]  Duke Nukem 3D  (shareware ep.1)
 echo      [4]  Quake  (shareware ep.1)
-echo      [5]  Wolfenstein 3D  (shareware ep.1)
-echo      [6]  Commander Keen 1  (shareware)
-echo      [7]  Cosmos Cosmic Adventure  (shareware ep.1)
-echo      [8]  Jill of the Jungle  (shareware ep.1)
+echo      [5]  Commander Keen 1  (shareware)
+echo      [6]  Cosmos Cosmic Adventure  (shareware ep.1)
+echo      [7]  Jill of the Jungle  (shareware ep.1)
 echo.
 echo      [A]  Arachne - DOS graphical web browser
 echo      [C]  Command prompt        [R]  Reboot
 echo    ============================================================
 echo.
-choice /C:12345678ACR /N Pick a game (1-8), A, C, R?
-if errorlevel 11 goto REBOOT
-if errorlevel 10 goto PROMPT
-if errorlevel 9 goto WEB
-if errorlevel 8 goto JILL
-if errorlevel 7 goto COSMO
-if errorlevel 6 goto KEEN
-if errorlevel 5 goto WOLF
+choice /C:1234567ACR /N Pick a game (1-7), A, C, R?
+if errorlevel 10 goto REBOOT
+if errorlevel 9 goto PROMPT
+if errorlevel 8 goto WEB
+if errorlevel 7 goto JILL
+if errorlevel 6 goto COSMO
+if errorlevel 5 goto KEEN
 if errorlevel 4 goto QUAKE
 if errorlevel 3 goto DUKE
 if errorlevel 2 goto FREEDOOM
@@ -492,11 +490,6 @@ cd \GAMES\QUAKE
 QUAKE.EXE
 cd \
 goto TOP
-:WOLF
-cd \GAMES\WOLF3D
-WOLF3D.EXE
-cd \
-goto TOP
 :KEEN
 cd \GAMES\KEEN
 KEEN1.EXE
@@ -520,7 +513,7 @@ pause
 cd \
 goto TOP
 :RUNWEB
-call ARACHNE.BAT
+call ARACHNE.BAT file:home.htm
 cd \
 goto TOP
 :PROMPT

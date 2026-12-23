@@ -18,7 +18,7 @@ protocol 1:1 — including real button presses (menus, drags, wheel), so no
 `SH_WARPD_BUTTONS=qemu` hybrid is needed.
 
 Since 2026-07-26 the agent does **guest-side latest-wins move coalescing**
-(mirrors win9x/win311): `emit()` reopens `/dev/mousein` per event, so replaying
+(mirrors win9x/win311): `emit()` opened `/dev/mousein` per event, so replaying
 every queued `M` under a sustained pen-hover chain made the guest fall behind
 and the cursor rubber-band ever farther. `serve()` now pends only the newest
 `M`, flushing it before any non-move verb (Q/P/R/B) and once per `read()` chunk,
@@ -28,6 +28,11 @@ sustained sweep left the cursor tracking the commanded x to within the cursor
 hotspot offset (flat, no growth) and settling on the final point in ~0.01 s;
 the pre-coalescing agent lagged 80–400 px during the sweep and took 6–15 s to
 drain after input stopped.
+
+Since 2026-12-23 the agent keeps `/dev/mousein` **open from press to release**.
+The kernel's `devmouse` counts buttons per open file, so a release written to a new
+open released nothing: no click ever ended, menus stayed up, and the golden itself
+held a stuck button. A connection that ends in the middle of a press releases too.
 
 Wiring:
 
@@ -83,6 +88,11 @@ after `loadvm`. To re-res the station, edit `VGASIZE` + `FIXTURE_COMMAND` (and, 
 the aspect changes, the scene sample points) in `scripts/build-guests/tiles/9front.sh`.
 Do not move the checkpoint back to the former early-boot point; that deliberately
 imposed a post-reset rio/network delay.
+
+The scene never stands still (stats, load graph, cat clock), so a recapture with
+`checkpoint-guard` needs `CPG_MASK` over those three; the one of 2026-12-23 masked
+12.2 % of the frame and proved the rest at SSIM 1.0. A window has the keyboard only
+after a click in it: click the boot terminal before you type the `window` lines.
 
 ### 1920×1080 resolution bump (2026-07-27)
 

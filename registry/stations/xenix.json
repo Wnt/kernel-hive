@@ -143,6 +143,7 @@
         "-display dbus,p2p=on,audiodev=snd0",
         "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0",
         "-drive file=/data/gallery-guests/Xenix/xenix.qcow2,format=qcow2,if=ide,index=0,media=disk",
+        "-net nic -net user,restrict=on",
         "-qmp unix:/data/vms/streamhost/stations/xenix/qmp.sock,server=on,wait=off",
         "-pidfile /data/vms/streamhost/stations/xenix/qemu.pid"
       ],
@@ -164,6 +165,7 @@
           "-display dbus,p2p=on,audiodev=snd0",
           "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0",
           "-drive file=/data/gallery-guests/Xenix/xenix.qcow2,format=qcow2,if=ide,index=0,media=disk",
+          "-net nic -net user,restrict=on",
           "-qmp unix:/data/vms/streamhost/stations/xenix/qmp.sock,server=on,wait=off",
           "-pidfile /data/vms/streamhost/stations/xenix/qemu.pid"
         ]
@@ -221,7 +223,7 @@
     "snapshot": "golden",
     "mouse": "SKIP",
     "keyboard": "PASS",
-    "fixture": "SCO Xenix 386 2.3.4 text console at a logged-in root shell on Multiscreen tty01; no pointer surface."
+    "fixture": "SCO Xenix 386 2.3.4 multi-user text console, root logged in on Multiscreen tty01 to tty04 (Alt+F1 to Alt+F4), tty01 shown; no pointer surface."
   },
   "migrationExceptions": [],
   "notes": [
@@ -237,7 +239,7 @@
       "who",
       "ls /usr"
     ],
-    "runCommand": "ls -l /unix",
+    "runCommand": "ls -l /xenix",
     "perCharMs": 80
   }
 }

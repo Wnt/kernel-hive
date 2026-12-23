@@ -86,6 +86,10 @@ server instead of a device.
   Kate, KCalc and kdegames a click away.
 
 - Snapshot `golden` on `disk.qcow2`: **recaptured 2026-12-20 15:16:31** with `checkpoint-guard` (VM_SIZE 136 MiB, VM_CLOCK 0000:25:11.555; restore SSIM 1.0, byte-identical) to carry the hpm477 print queue — see [Printing to hpm477](#printing-to-hpm477). The seed image `/data/gallery-guests/FREEBSD411/freebsd411.qcow2` still holds the 2026-09-03 golden without the queue; it is used only when `disk.qcow2` is missing. The 2026-09-03 golden: VM_SIZE 118 MiB, VM_CLOCK 0000:06:02.670, baked 09:58:56 under the shipped KVM launcher on the **e1000** retronet device set; restore proven by framebuffer — after `-loadvm golden -S` + `cont`, a typed `ping -c 3 10.99.0.2` is answered 3/3 and the guest's own frames are captured leaving tap `freebsd411rn0` (`evidence/retronet-e1000-golden-restore-proof.png`). Two older goldens are kept beside the seed image: `freebsd411.rtl8139-rn.qcow2` (112 MiB, 0000:01:24.239, 09:12:43) and `freebsd411.pre-rn.qcow2` (113 MiB, 0003:07:42.509, 06:28:53).
+- **Recaptured 2026-12-23** (`checkpoint-guard`): Lock Session is off
+  (`[KDE Action Restrictions][$i] lock_screen=false` in root's `kdeglobals`; it asked
+  for a password that no visitor has), and the Konsole sits lower, so the desktop
+  icons are visible.
 - Autologin route: `/etc/gettytab` `Al|Autologin:al=root:tc=Pc:`, `/etc/ttys` `ttyv0 "/usr/libexec/getty Al" cons25 on secure`, `/root/.login` runs `startx; logout` on ttyv0, `/root/.xinitrc` = `xset s off; xset -dpms; xhost +10.0.2.2; exec startkde`; `startx` patched to `listen_tcp=""` (4.4.0 ships `-nolisten tcp`). Cold boot to the desktop with no input: ~72 s.
 - Quiet boot: `sendmail_enable="NONE"`, `blanktime="NO"`, `/etc/hosts` `10.0.2.15 freebsd411.local freebsd411`, static ed0 10.0.2.15/24; KDE: kpersonalizer FirstLogin=false, ktip RunOnStart=false, screensaver off, aRts off, Konsole in `~/.kde/Autostart`. Full file list: `docs/lab/FREEBSD411-WAVE.md` §Golden.
 

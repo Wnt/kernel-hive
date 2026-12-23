@@ -192,7 +192,7 @@ emit haiku \
   --vga none --fps 30 --disk-raw \
   "-drive file=/data/vms/streamhost/stations/haiku/haiku-persist.qcow2,format=qcow2,if=ide" \
   --boot c --extra \
-  "-device VGA,id=vga0,edid=on,xres=1920,yres=1200 -netdev user,id=n0,hostfwd=tcp:127.0.0.1:5807-:22 -device e1000,netdev=n0" \
+  "-device VGA,id=vga0,edid=on,xres=1920,yres=1200 -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:5807-:22 -device e1000,netdev=n0" \
   --env-append-file "$T/haiku/station.env.fixture" --loadvm-launch \
   /data/vms/streamhost/stations/haiku/haiku-persist.qcow2
 
@@ -252,7 +252,7 @@ emit ninefront \
   127.0.0.1:57793 --audio on --audio-dev hda --input-dev ps2 --mem 1024 \
   --smp 2 --machine pc-q35-11.0 --cpu host --vga std --fps 60 --boot c \
   --extra \
-  "-drive file=/data/gallery-guests/9front/9front-11554.amd64.qcow2,if=none,id=hd0,format=qcow2 -device ide-hd,drive=hd0,bus=ide.0 -netdev user,id=n0,hostfwd=tcp:127.0.0.1:57793-:7777 -device virtio-net-pci,netdev=n0" \
+  "-drive file=/data/gallery-guests/9front/9front-11554.amd64.qcow2,if=none,id=hd0,format=qcow2 -device ide-hd,drive=hd0,bus=ide.0 -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:57793-:7777 -device virtio-net-pci,netdev=n0" \
   --loadvm-launch /data/gallery-guests/9front/9front-11554.amd64.qcow2
 
 # ---------------------------------------------------------------------------
@@ -441,7 +441,7 @@ emit sailfishos \
   --tile sailfishos --vmid 104 --udp 54104 --pointer abs --audio off \
   --input-dev usb --mem 1536 --smp 2 --machine pc-i440fx-11.0 --cpu host \
   --vga std --fps 30 --boot c --extra \
-  "-drive file=/data/gallery-guests/SailfishOS/sailfishos-gui.qcow2,format=qcow2,if=ide -device usb-kbd -netdev user,id=n0 -device e1000,netdev=n0 -snapshot" \
+  "-drive file=/data/gallery-guests/SailfishOS/sailfishos-gui.qcow2,format=qcow2,if=ide -device usb-kbd -netdev user,id=n0,restrict=on -device e1000,netdev=n0 -snapshot" \
   --loadvm-launch /data/gallery-guests/SailfishOS/sailfishos-gui.qcow2
 
 # templeos (VMID 105) — LiveCD (TempleOS.ISO), audio OFF, PS/2, plain std VGA.
@@ -965,11 +965,11 @@ emit chokanji \
 
 # macos9 (slot 150) — the fleet's FIRST PowerPC station: qemu-system-ppc
 #   -M mac99,via=pmu (Power Mac G4), Mac OS 9.2.2, from the kernel-hive QEMU
-#   fork installed to /opt/qemu-ppc (pve-qemu ships no ppc target). TCG only.
+#   fork installed to /opt/qemu-ppc-fast (pve-qemu ships no ppc target). TCG only.
 #   via=pmu is MANDATORY (via=cuda breaks USB input) and the machine provides
 #   its OWN USB kbd+mouse — adding -device usb-kbd/usb-mouse splits input
-#   routing across two HID mice and clicks go nowhere. NO NIC (-nic none),
-#   deliberately: no retronet, no networking, by operator scope.
+#   routing across two HID mice and clicks go nowhere. NIC: sungem on the
+#   retronet (rn-tapnet.sh), DHCP by reservation.
 #   RELATIVE USB HID pointer — Mac OS 9 has no usb-tablet driver; tracking
 #   pinned 'Very Slow' = linear 0.18 px/unit, hence SH_CURSOR_SCALE=5.5556.
 emit macos9 \
@@ -1088,7 +1088,8 @@ emit slackware \
 
 # ubuntu (VMID 183) — Ubuntu 4.10 Warty Warthog live CD (GNOME 2.8), KVM/i440fx acpi=off, std VGA, USB tablet, no NIC, no audio.
 emit ubuntu \
-  --tile ubuntu --vmid 183 --udp 54183 --pointer abs --audio off --fps 30 \
+  --tile ubuntu --vmid 183 --udp 54183 --pointer abs --input-backend x11warp \
+  --cursor-scale 1.0 --cursor-off-x 0 --cursor-off-y 0 --audio off --fps 30 \
   --input-dev usb --launcher-file "$T/ubuntu/qemu-streamhost.sh" \
   --env-append-file "$T/ubuntu/station.env.fixture"
 
@@ -1294,7 +1295,7 @@ emit its \
   "$T/its/station.env.fixture"
 
 # macosx (VMID 218) — Mac OS X 10.3 Panther on a PowerPC G4 mac99 under TCG,
-# on the standalone /opt/qemu-ppc fork build. True absolute pointer (usb-tablet).
+# on the standalone /opt/qemu-ppc-fast fork build. True absolute pointer (usb-tablet).
 emit macosx \
   --tile macosx --vmid 218 --udp 54218 --pointer abs --cursor-scale 1.0 \
   --cursor-off-x 0 --cursor-off-y 0 --audio off --fps 30 --launcher-file \

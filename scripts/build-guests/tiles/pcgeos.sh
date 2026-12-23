@@ -17,7 +17,7 @@
 #      truetype.geo font driver -- it #GPs (KR-11) under KVM when GeoWrite opens a document),
 #      mcopy -s the ensemble dir onto the FAT16 partition (offset 32256) as
 #      ::/ENSEMBLE, rewrite FDAUTO.BAT so `call \MENU.BAT` becomes
-#      `cd \ENSEMBLE` + `loader`, convert back to qcow2.
+#      `cd \ENSEMBLE` + `loader`, raise FILES to 183, convert back to qcow2.
 #   3. verify: boot the composed disk headless on the pinned device set,
 #      screendump after ~35s, assert it is not black/text-mode, keep the
 #      frame as verify-desktop.png.
@@ -162,8 +162,12 @@ text = "\n".join(
     line for line in text.splitlines()
     if "lights out launcher" not in line.lower()
 )
-open(path, "w", encoding="latin-1").write(text + "\n")
+# CRLF is not cosmetic: GEOS calls an LF-only GEOS.INI "damaged" as soon as it
+# writes to it (Email, Exit to DOS) and stops with KR-09 when the Documents
+# folder looks up a file type (2026-12-23, docs/guests/pcgeos.md).
+open(path, "w", encoding="latin-1", newline="\r\n").write(text + "\n")
 PY
+  [ "$(grep -c $'\r$' "$ENS_DIR/geos.ini")" = "$(wc -l <"$ENS_DIR/geos.ini")" ] || die "geos.ini is not CRLF throughout"
   grep -A2 '^\[mouse\]' "$ENS_DIR/geos.ini" | grep -q "Basebox Mouse" || die "geos.ini [mouse] is not the zip default"
   grep -qi "screenBlanker = false" "$ENS_DIR/geos.ini" || die "geos.ini screenBlanker patch failed"
   if grep -q "truetype.geo" "$ENS_DIR/geos.ini"; then die "geos.ini still loads truetype.geo"; fi
@@ -204,6 +208,19 @@ PY
   mdel -i "$MCOPY_DISK" "::/FDAUTO.BAT"
   mcopy -i "$MCOPY_DISK" "$WORK/fdauto.bat.new" "::/FDAUTO.BAT"
   mtype -t -i "$MCOPY_DISK" "::/FDAUTO.BAT" | grep -qi '^cd \\ENSEMBLE' || die "FDAUTO.BAT rewrite did not stick"
+
+  # With the 40 file handles of the base disk, GeoCalc, GeoFile, Email and WebMagick
+  # stop with KR-11: FreeDOS runs off the end of its file table. 183 is no round
+  # number on purpose: together with CTMOUSE loaded first and the KHPAD variable it
+  # leaves CTMOUSE at the address the pointer device writes to (KH_RAMABS_ADDR,
+  # 0x76e0). docs/guests/pcgeos.md has the reasoning.
+  log "FILES=183, CTMOUSE first"
+  mtype -i "$MCOPY_DISK" "::/FDCONFIG.SYS" >"$WORK/fdconfig.sys"
+  printf 'FILES=183\r\n' >>"$WORK/fdconfig.sys"
+  mcopy -o -i "$MCOPY_DISK" "$WORK/fdconfig.sys" "::/FDCONFIG.SYS"
+  mcopy -o -i "$MCOPY_DISK" "$WORK/fdauto.bat.new" "::/GEOSAUTO.BAT"
+  printf '%s\r\n' '@SET KHPAD=xxxxxxxxxxxxxxxx' '@\FREEDOS\BIN\CTMOUSE' '@SET KHPAD=' '@\GEOSAUTO.BAT' >"$WORK/fdauto.bat.first"
+  mcopy -o -i "$MCOPY_DISK" "$WORK/fdauto.bat.first" "::/FDAUTO.BAT"
 
   log "converting composed disk to qcow2"
   qemu-img convert -f raw -O qcow2 "$WORK/disk.raw" "$WORK/disk.qcow2"

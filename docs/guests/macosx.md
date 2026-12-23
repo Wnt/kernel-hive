@@ -1,6 +1,6 @@
 # macosx guest
 
-Status: **LIVE, listed, golden baked and restore-proven (2026-09-20).** The
+Status: **LIVE, listed, golden baked and restore-proven (2026-12-23).** The
 bring-up account — including the install wall that cost this station its longest
 hour and the three theories that were killed before the real cause was found —
 is [`docs/lab/MACOSX-WAVE.md`](../lab/MACOSX-WAVE.md). This file carries the
@@ -80,18 +80,20 @@ racing disk transports here.
 
 - Launcher: `streamhost/stations/macosx/qemu-streamhost.sh` — carries the
   complete device set and the reasoning
-- Binary: `/opt/qemu-ppc/bin/qemu-system-ppc` (QEMU 11.0.2, the standalone
-  kernel-hive fork build, the same one `macos9` and `macos753` use). Its
+- Binary: `/opt/qemu-ppc-fast/bin/qemu-system-ppc` (QEMU 11.0.2, the standalone
+  kernel-hive fork plus patches `0013`, `0015` and `0016`, shared with `macos9`). Patch
+  `0015` halves the host CPU this guest needs for the same work; see
+  [`streamhost/qemu-patches/README.md`](../../streamhost/qemu-patches/README.md). Its
   `cpu/tb_env` vmstate patch is required for any PowerPC checkpoint.
 - Machine: `mac99,via=pmu`, `-cpu g4`, `-accel tcg` (no KVM path: ppc on x86)
 - RAM: **1024 MB** (not macos9's 512 — Mac OS X has a real VM subsystem and a
   guest that swaps under TCG never finishes)
-- Display: `-g 1024x768x32`, `-display dbus,p2p=on`
+- Display: `-g 1680x1050x32`, `-display dbus,p2p=on`. The mode is in the guest's
+  list only with patch `0015`
 - Storage: single **6 GB** qcow2, APM, one non-journaled `Mac OS Extended`
   volume named `Macintosh HD` (~1.3 GB used)
-- NIC: **none**, deliberately (operator scope: ordinary station, no retronet).
-  QEMU would otherwise auto-create a user-mode `sungem` on mac99. Any NIC must
-  be added BEFORE a re-bake of the golden.
+- NIC: `sungem` on the retronet; web, iChat and printing:
+  [`STATION-macosx.md`](../lab/retronet/STATION-macosx.md)
 - Audio: none (this fork's mac99 has no sound device)
 - Input: **`-device usb-tablet`**, plus the machine's own `via=pmu` USB
   keyboard. Do not add `-device usb-kbd`/`usb-mouse`.
@@ -115,6 +117,8 @@ over.** Five-target sweep on the installed Aqua desktop, located with
 | (140,640) | (140,640) | 0 px |
 | (900,660) | (900,660) | 0 px |
 
+Repeated at 1680x1050 on 2026-12-23 with the same result.
+
 The Aqua arrow's hotspot is its own top-left tip, so sprite origin == pointer:
 **unity scale, zero offset, 0 px error at all five targets.** Clicks activated
 the controls under them (Apple menu, System Preferences panes, Finder sidebar,
@@ -130,7 +134,7 @@ SEPARATE qcode (`meta_l q`), not a `meta_l-q` string.
 
 - Reset mode: `loadvm` with snapshot `golden` (warm `system_reset` is not
   trusted on `-M mac99`; see `macos9`)
-- Golden: **baked 2026-09-20, re-baked 2026-12-23**, 234 MiB vmstate, entirely inside the single main
+- Golden: **baked cold 2026-12-23**, entirely inside the single main
   disk — `qemu-img snapshot -l` shows one snapshot, so no `--golden-extra`
 - Restore proof, strict protocol: a FRESH QEMU process with
   `-loadvm golden -S`, then `cont`; the guest's own menu-bar clock advanced
@@ -138,14 +142,14 @@ SEPARATE qcode (`meta_l q`), not a `meta_l-q` string.
   ((800,200) and (300,560), both located exactly). SSIM alone would have passed
   on a wedged guest and proves nothing.
 - Scene: one brushed-metal Finder window on the `visitor` home folder in icon
-  view, `Macintosh HD` on the desktop, the Dock along the bottom **with Terminal
-  added to it**, cursor parked at (512,384), nothing selected
-- No dead shortcuts (re-baked 2026-12-23; the guest has no network): Safari's
-  home page is `file:///Users/visitor/Sites/index.html` (Apple's own page), the
-  Dock's `www.apple.com/macosx` spring is removed
+  view, the iChat Buddy List to its right, `Macintosh HD` on the desktop, the Dock
+  along the bottom, cursor parked at (840,525), nothing selected
+- iChat is captured offline and signs in after the restore. The capture needs the
+  gateway blocked: [`STATION-macosx.md`](../lab/retronet/STATION-macosx.md)
+- The Dock's `www.apple.com/macosx` spring is removed
   (`defaults write com.apple.dock persistent-others '()'`), and the "Send
-  Registration" alias is deleted from the home folder. Mail and iChat still open
-  on their account assistants: there is no server for them
+  Registration" alias is deleted from the home folder. Mail still opens on its
+  account assistant: there is no mail server for it
 - The exhibit cannot blank itself: Energy Saver computer sleep dragged to Never,
   display sleep and hard-disk sleep unticked, screen-saver delay dragged to
   Never

@@ -6,6 +6,8 @@ line-length = 120
 extend-exclude = [
   # Python 2.6 BY DESIGN — runs inside the Solaris 10 guest (no py3 there).
   "streamhost/guest-agents/solaris/warpd.py",
+  # Python 2.3 — runs inside the ubuntu guest (Warty, 2004).
+  "scripts/build-guests/assets/ubuntu/xfwd.py",
 ]
 
 [lint]

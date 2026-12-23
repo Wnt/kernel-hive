@@ -163,6 +163,17 @@ Buttons and the relative fallback still travel the Microsoft serial mouse on
 `scripts/build-guests/tiles/slackware/xwarp.py` — raw core protocol, because
 xdotool segfaults against an XFree86 3.3 server and labhost has no python-xlib.
 
+**A fresh QEMU has a dead mouse; `mousewake` revives it.** QEMU's `msmouse`
+ignores every event until the guest raises DTR and RTS, and it does not keep that
+fact in the checkpoint. X raises the lines once, at its start, so after
+`-loadvm golden` in a new process no button worked, from 3 November to 23 December 2026.
+`/usr/local/bin/mousewake` (source `scripts/build-guests/tiles/slackware/mousewake.c`,
+started by `.xinitrc`) compares the CMOS clock with the system clock every second. A
+jump means a restore: it then stops X, drops and raises the lines, throws away the
+mouse's plug-and-play string (X reads it as a click) and lets X go on. Buttons
+answer about two seconds after a restore. After any change here, test with
+a restart of the unit; `labctl reset` keeps the old QEMU and hides the fault.
+
 **Trap.** An X client holding a pointer grab defeats `XWarpPointer`: the request
 returns cleanly and the pointer does not move. Measured with Arena during its own
 shutdown — a single `MISMATCH` immediately after closing an app is that, not a
@@ -223,6 +234,9 @@ power-on; `savevm golden` at VM_CLOCK 0000:00:42.223, VM_SIZE 16.7 MiB, stored i
   dock's xload load-graph bar redrawing on its own 5-second timer.
   `xwarp.py 10.99.0.31:0 100 700 900 100` exact after the restore.
   Staged as `disk.qcow2.rn-new` beside the live golden, never over it.
+
+- **Recaptured 2026-12-23** with `mousewake` (SSIM 0.99915), proven after a unit
+  restart and after a reset: dock, Start menu, xfm, xcalc, xv, Arena and games open.
 
 ## Known gaps
 

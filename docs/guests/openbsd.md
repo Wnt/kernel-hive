@@ -149,6 +149,12 @@ is what keeps the vesa driver off its native 1920x1200 preferred mode.
 
 ## Checkpoint
 
+Recaptured 2026-12-23: the earlier golden swallowed the first key typed after a
+restore. **Open:** about 1 restore in 15 leaves the guest frozen (old and new
+golden alike, on a clone too): a LAPIC timer interrupt is pending (IRR 192) but
+never delivered to the halted vCPU after `loadvm` under KVM. A second Restore
+cures it.
+
 Golden baked by the coordinator; `loadvm` restores RAM + disk together (see
 `streamhost/stations/openbsd/station.env.fixture` for the runtime pointer
 facts). golden baked 2026-09-03 03:08 on the smoke rig with the station device set: VM_SIZE 904 MiB, VM_CLOCK 0000:03:04 (re-baked on the -smp 1 device set); one loadvm restore proven pixel-identical (framebuffer diff empty): record the measured `VM_SIZE` / `VM_CLOCK` from the

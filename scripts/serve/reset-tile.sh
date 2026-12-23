@@ -343,7 +343,15 @@ case "$RESETMODE" in
         REL_PID="$(systemctl show -p MainPID --value "streamhost@${TILEDIR}.service" 2>/dev/null)"
         case "$REL_PID" in
           '' | 0 | *[!0-9]*) ;;
-          *) kill -USR2 "$REL_PID" 2>/dev/null || true ;;
+          *)
+            # Only to a daemon that handles it: SIGUSR2's default action ends the
+            # process, and a later SH_INPUT_BACKEND line (oberon: ramabs) or a
+            # missing `reset` trigger leaves it unhandled.
+            REL_CGT="$(awk '/^SigCgt:/ {print $2}' "/proc/$REL_PID/status" 2>/dev/null)"
+            if [ $((0x${REL_CGT:-0} & 0x800)) -ne 0 ]; then
+              kill -USR2 "$REL_PID" 2>/dev/null || true
+            fi
+            ;;
         esac
       fi
       if [ "$POSTKEYS" != "-" ]; then

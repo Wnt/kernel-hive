@@ -186,6 +186,7 @@
         "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device intel-hda -device hda-output,audiodev=snd0",
         "-usb -device usb-tablet",
         "-drive file=/data/vms/streamhost/stations/helenos/golden.qcow2,if=ide,index=0,media=disk",
+        "-net nic -net user,restrict=on",
         "-qmp unix:/data/vms/streamhost/stations/helenos/qmp.sock,server=on,wait=off",
         "-pidfile /data/vms/streamhost/stations/helenos/qemu.pid"
       ],
@@ -209,6 +210,7 @@
           "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device intel-hda -device hda-output,audiodev=snd0",
           "-usb -device usb-tablet",
           "-drive file=/data/vms/streamhost/stations/helenos/golden.qcow2,if=ide,index=0,media=disk",
+          "-net nic -net user,restrict=on",
           "-qmp unix:/data/vms/streamhost/stations/helenos/qmp.sock,server=on,wait=off",
           "-pidfile /data/vms/streamhost/stations/helenos/qemu.pid"
         ]

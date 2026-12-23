@@ -140,6 +140,21 @@ qemu-system-x86_64 -machine pc -enable-kvm -cpu host -m 512 \
   the clone strictly by its pidfile and relaunching with `-loadvm golden`, the HID
   tablet was still current/absolute and corner/centre motion still changed the
   real 1024x768 framebuffer.
+- **The arrow under the mouse, and a clean desktop (2026-12-23).** Poseidon's
+  `hid.class` gives an absolute axis the option *Clip 5 % to 95 %, Stretch* by
+  default. The arrow then runs 1.11 times as far from the centre as the mouse, up
+  to 100 pixels off near the edges of the 1920x1080 screen. Every golden made
+  from a cold boot needs this by hand, after `AddUSBHardware`: Prefs, Trident,
+  Devices, "QEMU USB Tablet", Settings, Action, then for "X axis" and for
+  "Y axis" select the "Mouse position" action and switch **Clip** off; Use, and
+  Use again in Trident and in its question. The change is live at once and exists
+  only in the checkpoint (the CD is read-only). Then close all windows, the Shell
+  too: it covers the desktop icons. Recapture with `checkpoint-guard recapture
+  aros` (`CPG_DIRTY_CMD="labctl key aros meta_r e; sleep 3"`).
+- **Two icons do nothing, by design of the CD.** `HD0:NDOS` is the unformatted
+  scratch disk that holds the checkpoint. `Moria3D` wants a 320-wide 8-bit screen
+  ("Could not open Screen", seen only from a Shell). Its icon is in `/.backdrop`
+  on the read-only CD, so *Put away* has no effect.
 - **LIVE PROMOTION (2026-07-15/16 UTC).** Backed up the PS/2 checkpoint, launcher,
   and env to `/data/vms/streamhost/backups/amigaos-pre-abs-20260716T0237Z`, then
   recaptured and emitted the registry-backed candidate. The live process has

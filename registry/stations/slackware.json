@@ -161,7 +161,7 @@
         "-display dbus,p2p=on,audiodev=snd0",
         "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0",
         "-chardev msmouse,id=ms0 -serial chardev:ms0",
-        "-netdev user,id=n0,hostfwd=tcp:127.0.0.1:6084-10.0.2.15:6000 -device ne2k_isa,netdev=n0",
+        "-netdev tap,id=rn0,ifname=slackwarern0,script=no,downscript=no -device ne2k_isa,netdev=rn0",
         "-drive file=$BASE/disk.qcow2,format=qcow2,if=ide",
         "-drive file=$BASE/grub-boot.iso,format=raw,if=ide,index=2,media=cdrom,readonly=on",
         "-qmp unix:$BASE/qmp.sock,server=on,wait=off",

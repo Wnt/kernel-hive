@@ -200,7 +200,7 @@ These only take effect when the volume is booted as the actual boot disk
 ## Ready scene
 
 1024×768×16 blue R5 desktop, Deskbar top-right, Tracker, a Terminal, **and
-NetPositive showing the museum corpus page `http://spacejam.com/`** — both
+NetPositive showing the museum corpus page `http://www.bebits.com/`** — both
 windows opened automatically by `UserBootscript`, which is tracked at
 `streamhost/stations/beos/UserBootscript`. Framebuffer-verified.
 
@@ -211,6 +211,11 @@ script waits for a **name** to resolve before opening the browser; waiting only
 for the gateway's IP to answer is not enough, and a NetPositive started too
 early caches the failed lookup and bakes a "Web site not found" page into the
 fixture.
+
+The start page was `spacejam.com` until 2026-12-23. That page is one server-side
+image map, and the museum has no server behind it, so no link on it worked.
+BeBits, the BeOS software site, has plain links. The golden was recaptured with
+`checkpoint-guard` on that day.
 
 ## Golden / reset
 

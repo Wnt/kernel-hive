@@ -157,6 +157,20 @@
       "nick": "freebsd411",
       "client": "unix-oscar",
       "onboarded": false
+    },
+    {
+      "station": "macos9",
+      "uin": "92200",
+      "nick": "macos9",
+      "client": "icqmac34",
+      "onboarded": true
+    },
+    {
+      "station": "macosx",
+      "uin": "10300",
+      "nick": "macosx",
+      "client": "ichat2",
+      "onboarded": true
     }
   ]
 }

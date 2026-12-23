@@ -36,7 +36,7 @@
       "exec_key": null,
       "console": "fb",
       "udp_port": 54150,
-      "notes": "no exec channel: Mac OS 9 has no shell, no telnet and no serial console - the framebuffer is the only observation surface. NO NIC by operator scope (ordinary station, no retronet). Warm reset is BROKEN on -M mac99 (system_reset hangs at the exception vector, NIP=0x4): reset is loadvm golden, cold boot is a fresh QEMU process, never system_reset."
+      "notes": "no exec channel: Mac OS 9 has no shell, no telnet and no serial console - the framebuffer is the only observation surface. On the retronet at 10.99.0.44 (sungem, DHCP). Warm reset is BROKEN on -M mac99 (system_reset hangs at the exception vector, NIP=0x4): reset is loadvm golden, cold boot is a fresh QEMU process, never system_reset."
     }
   },
   "render": {
@@ -46,7 +46,7 @@
     "bringUpGroup": 8,
     "signalOrder": 67,
     "actionMapOrder": 39,
-    "stationsManifestPrelude": "\n# macos9 (slot 150) — the fleet's FIRST PowerPC station: qemu-system-ppc\n#   -M mac99,via=pmu (Power Mac G4), Mac OS 9.2.2, from the kernel-hive QEMU\n#   fork installed to /opt/qemu-ppc (pve-qemu ships no ppc target). TCG only.\n#   via=pmu is MANDATORY (via=cuda breaks USB input) and the machine provides\n#   its OWN USB kbd+mouse — adding -device usb-kbd/usb-mouse splits input\n#   routing across two HID mice and clicks go nowhere. NO NIC (-nic none),\n#   deliberately: no retronet, no networking, by operator scope.\n#   RELATIVE USB HID pointer — Mac OS 9 has no usb-tablet driver; tracking\n#   pinned 'Very Slow' = linear 0.18 px/unit, hence SH_CURSOR_SCALE=5.5556.\n",
+    "stationsManifestPrelude": "\n# macos9 (slot 150) — the fleet's FIRST PowerPC station: qemu-system-ppc\n#   -M mac99,via=pmu (Power Mac G4), Mac OS 9.2.2, from the kernel-hive QEMU\n#   fork installed to /opt/qemu-ppc-fast (pve-qemu ships no ppc target). TCG only.\n#   via=pmu is MANDATORY (via=cuda breaks USB input) and the machine provides\n#   its OWN USB kbd+mouse — adding -device usb-kbd/usb-mouse splits input\n#   routing across two HID mice and clicks go nowhere. NIC: sungem on the\n#   retronet (rn-tapnet.sh), DHCP by reservation.\n#   RELATIVE USB HID pointer — Mac OS 9 has no usb-tablet driver; tracking\n#   pinned 'Very Slow' = linear 0.18 px/unit, hence SH_CURSOR_SCALE=5.5556.\n",
     "bindingPrelude": ""
   },
   "stream": {
@@ -117,10 +117,10 @@
         "--env-append-file",
         "$T/macos9/station.env.fixture"
       ],
-      "deviceSetId": "macos9-mac99-pmu-g4-1024x768x32-nonic",
+      "deviceSetId": "macos9-mac99-pmu-g4-1024x768x32-sungem",
       "launcher": "streamhost/stations/macos9/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/macos9/station.env.fixture",
-      "binary": "/opt/qemu-ppc/bin/qemu-system-ppc",
+      "binary": "/opt/qemu-ppc-fast/bin/qemu-system-ppc",
       "machine": "mac99",
       "accel": "tcg",
       "cpu": "g4",
@@ -128,13 +128,13 @@
       "smp": 1,
       "vga": "std",
       "deviceSetSummary": [
-        "/opt/qemu-ppc/bin/qemu-system-ppc",
+        "/opt/qemu-ppc-fast/bin/qemu-system-ppc",
         "-name streamhost-macos9",
         "-accel tcg -m 512",
         "-M mac99,via=pmu -cpu g4",
         "-g 1024x768x32",
         "-display dbus,p2p=on",
-        "-nic none (deliberate: no networking on this station)",
+        "-netdev tap,ifname=macos9rn0 -device sungem (retronet, DHCP reservation)",
         "-drive file=$D/macos9-golden.qcow2,format=qcow2,cache=writeback,aio=threads",
         "-loadvm golden -S (when the checkpoint exists)",
         "-qmp unix:$D/qmp.sock,server=on,wait=off -pidfile $D/qemu.pid",
@@ -142,7 +142,7 @@
       ],
       "launcherParity": {
         "status": "byte-identical",
-        "reason": "tracked verbatim launcher IS the deployed launcher; the golden was re-baked cold 2026-08-24 by checkpoint-guard with this exact device set on the standalone /opt/qemu-ppc build carrying the cpu/tb_env vmstate patch (fork 196124d) — a pre-patch golden wedges on every restore"
+        "reason": "the tracked verbatim launcher IS the deployed launcher; the golden was baked cold 2026-12-23 with this exact device set (sungem added) on /opt/qemu-ppc-fast, which carries the cpu/tb_env vmstate patch — a pre-patch binary resumes a PowerPC checkpoint with the timebase jumped forward and wedges the guest"
       }
     }
   },
@@ -154,7 +154,7 @@
     "snapshot": "golden",
     "mouse": "UNVERIFIED",
     "keyboard": "UNVERIFIED",
-    "fixture": "Quiet Mac OS 9.2.2 Finder desktop at 1024x768, millions of colors (Power Mac G4 mac99 under TCG): Macintosh HD top-right, empty Trash bottom-right, no window open, nothing selected, Control Strip along the bottom, cursor parked dead-centre (512,384). Energy Saver sleep pinned to Never; Mouse tracking pinned to 'Very Slow' (the only non-accelerated setting, linear 0.18 px/unit) and double-click speed slowest so a click pair survives the stream; Setup Assistant quit and disarmed. Re-baked cold 2026-08-24 on the tb_env-patched fork binary and captured by checkpoint-guard; restore-proven by the strict protocol — fresh QEMU process, the guest's own menubar clock advancing across two ticks, then pointer motion consumed on the framebuffer (SSIM alone passes on a wedged guest and proves nothing)."
+    "fixture": "Quiet Mac OS 9.2.2 Finder desktop at 1024x768, millions of colors (Power Mac G4 mac99 under TCG): Macintosh HD top-right, below it Sherlock 2, the desktop printer HP Color LaserJet, Browse the Internet, Mail, QuickTime Player and ICQ, empty Trash bottom-right, no window open, Control Strip along the bottom, cursor parked dead-centre (512,384). ICQ is captured not running; the startup item 'ICQ Sign In' waits for the gateway and opens it after a restore. Energy Saver sleep pinned to Never; Mouse tracking pinned to 'Very Slow' (the only non-accelerated setting, linear 0.18 px/unit) and double-click speed slowest so a click pair survives the stream. Baked cold 2026-12-23 by checkpoint-guard."
   },
   "spa": {
     "archetypeId": "apple-studio",
@@ -176,6 +176,7 @@
       "Finder 9.2",
       "Sherlock 2",
       "QuickTime Player",
+      "ICQ 3.4",
       "SimpleText",
       "Control Strip"
     ],
@@ -184,20 +185,34 @@
       "Finder",
       "Sherlock 2",
       "QuickTime Player",
+      "ICQ",
       "AppleScript"
     ],
     "blurb": "The last classic Mac OS — the platinum desktop Apple shipped alongside early Mac OS X, still with one menu bar, no protected memory, and the Finder as the whole machine.",
-    "notes": "The lineup's first PowerPC guest, and the end of the line that macos753 begins: the same Finder lineage five years and one architecture later. No networking, deliberately."
+    "notes": "The lineup's first PowerPC guest, and the end of the line that macos753 begins: the same Finder lineage five years and one architecture later. On the retronet with a messenger and the museum printer."
   },
   "emulator": {
     "family": "QEMU",
     "version": "11.0.2",
-    "source": "github.com/Wnt/qemu @ kernel-hive (11.0.2 + fast-poll + cpu/tb_env vmstate), built to /opt/qemu-ppc",
+    "source": "github.com/Wnt/qemu @ kernel-hive (11.0.2 + fast-poll + cpu/tb_env vmstate) + streamhost/qemu-patches 0013, 0015 and 0016, built to /opt/qemu-ppc-fast",
     "driver": "mac99"
   },
   "ui": "desktop",
   "network": {
-    "status": "none",
-    "note": "NO NIC AT ALL (-nic none, which suppresses QEMU's default user-mode sungem on mac99). Operator scope for this add: ordinary station first — no retronet, no networking. The guest's TCP/IP and AppleTalk control panels were never configured. The golden is baked with this device set; adding a NIC later means a cold re-bake (chokanji/macos753 pattern)."
+    "status": "host-only",
+    "note": "sungem (the machine's own GMAC) on a guarded tap of vmbr-rn, DHCP by reservation, no default route. Every name resolves to the retronet gateway."
+  },
+  "retronet": {
+    "planes": [
+      "web",
+      "icq",
+      "print"
+    ],
+    "address": "10.99.0.44",
+    "addressing": "dhcp",
+    "link": "tap macos9rn0 on vmbr-rn",
+    "guard": "MACOS9RN-IN",
+    "joined": "2026-12-23",
+    "doc": "docs/lab/retronet/STATION-macos9.md"
   }
 }

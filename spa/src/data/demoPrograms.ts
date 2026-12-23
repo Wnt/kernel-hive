@@ -424,7 +424,7 @@ const DEMO_PROGRAMS = {
       "who",
       "ls /usr"
     ],
-    "runCommand": "ls -l /unix",
+    "runCommand": "ls -l /xenix",
     "perCharMs": 80
   },
   "zxspectrum": {

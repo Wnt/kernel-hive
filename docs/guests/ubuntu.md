@@ -73,10 +73,8 @@ The MAC lives in gitignored `registry/local.env` `RN_UBUNTU_MAC`; the committed
 launcher carries the placeholder and reads the real value at boot. Full
 as-built: [`../lab/retronet/STATION-ubuntu.md`](../lab/retronet/STATION-ubuntu.md).
 
-- **Pointer**: `usb-tablet`. Linux 2.6.8's `mousedev` turns the tablet's
-  absolute 0..32767 range into PS/2-style deltas scaled against
-  `mousedev.xres`/`yres`, which default to **1024x768** — not this screen's
-  resolution. See *Pointer status* below.
+- **Pointer**: motion through the guest X server; the `usb-tablet` carries the
+  buttons. See *Pointer status* below.
 - **Screen**: `-vga std` (Bochs VGA BIOS), XFree86 comes up at **640x480**
   (vesa, no DDC).
 - **No exec channel.** `operator.labctl.exec_kind` is `none`, `console` is
@@ -91,7 +89,12 @@ kiosk, bridge or second VM in the path.
 
 ## Checkpoint
 
-The live golden is the **2026-12-20 print recapture**
+The live golden is the **2026-12-23 visitor-check recapture**, taken from the
+print golden below. It adds the X forwarder above, kills `xscreensaver` (a
+restore moves the clock, and the saver then greeted the visitor with a black
+screen; it also makes *Computer > Lock screen* do nothing instead of asking for
+a password nobody has), and sets Gaim's `away_when_idle` to 0 (a restore opened
+the "Sorry, I ran out for a bit!" window). Its base is the **2026-12-20 print recapture**
 (`checkpoint-guard recapture ubuntu`, VM_SIZE 307 MiB, VM_CLOCK
 0000:27:11.167): the retronet session below plus the CUPS repair and the `M477`
 queue of [Printing to hpm477](#printing-to-hpm477), captured live from the
@@ -136,22 +139,20 @@ the device vmstate — `loadvm` would have restored the old, NIC-less machine):
 
 ## Pointer status
 
-**Fixed on the daemon side, framebuffer proof pending the first station-up.**
-On the golden clone, a raw QMP `input-send-event` abs move to the screen centre
-overshot off the desktop and a move to (0,0) landed at ~(130,390): Linux 2.6.8's
-`mousedev` maps the tablet's 0..32767 range onto its default 1024x768 and emits
-the *difference* as PS/2-style deltas, while X runs at 640x480, so every raw
-move travels 1.6x too far. The station therefore declares
-`SH_CURSOR_SCALE=0.625` (= 640/1024, `stream.pointer.scale` in the registry):
-the daemon multiplies the client pixel by it before `SetAbsPosition`
-(`streamhost/src/input.rs` `set_abs`), which cancels the rescale exactly — the
-same mechanism tinycore ships as 0.783. X acceleration is off inside the golden
-(`xset m 1 1`), which is required for the delta sum to stay 1:1 — the retronet
-re-bake preserved it, and any future recapture must run `xset m 1 1` again
-before `savevm` or the declared scale stops cancelling. A corner MOVEA that pins
-the cursor at (0,0) re-syncs X and mousedev after a restore.
-Alternative that removes the need for the scale: X at 1024x768 (edit the
-`Modes` line in `/etc/X11/XF86Config-4`, restart X, re-bake).
+**Absolute through the guest's own X server (x11warp), proven on the
+framebuffer 2026-12-23.** The usb-tablet cannot aim on this guest: Linux 2.6.8's
+`mousedev` turns its positions into deltas that drift away from the client. With
+the scale that should cancel the 1024x768 default (`SH_CURSOR_SCALE=0.625`) and
+X acceleration off, a glide of 12-pixel steps still ended in the top right
+corner. `dbus-rel` is refused by QEMU while a tablet is present. So the daemon
+warps the pointer over the retronet bridge (`SH_X11WARP_DISPLAY=10.99.0.30:0`)
+and the tablet only carries the buttons.
+
+X runs with `-nolisten tcp`, so the golden carries `~warty/.xfwd.py`
+([`xfwd.py`](../../scripts/build-guests/assets/ubuntu/xfwd.py)), which forwards
+port 6000 to `/tmp/.X11-unix/X0` for `10.99.0.1` only, and `xhost +local:`.
+Start both again before any re-bake from a cold boot:
+`xhost +local:; (setsid python .xfwd.py >/dev/null 2>&1 </dev/null &)`.
 
 ## Rollback
 
