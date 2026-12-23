@@ -69,6 +69,7 @@ export class Hall {
   private veils: (Mesh | null)[];
   private ray = new Raycaster();
   private resizing: ResizeObserver;
+  private resized = false;
   private dirty = true;
   private before = performance.now();
   private said = '';
@@ -126,7 +127,8 @@ export class Hall {
     this.places = tour.parts.map(() => null);
     this.coming = tour.parts.map(() => null);
     this.veils = tour.parts.map((part) => this.veil(part));
-    this.resizing = new ResizeObserver(() => this.resize());
+    // A new size empties the canvas, so it is given only right before the next picture.
+    this.resizing = new ResizeObserver(() => { this.resized = true; });
     this.resizing.observe(canvas.parentElement!);
     canvas.addEventListener('webglcontextrestored', events.onLost);
     this.resize();
@@ -483,6 +485,7 @@ export class Hall {
 
   private resize() {
     const { clientWidth: w, clientHeight: h } = this.canvas.parentElement!;
+    this.resized = false;
     if (!w || !h) return;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setSize(w, h, false);
@@ -514,6 +517,7 @@ export class Hall {
   private frame(now: number) {
     const dt = Math.min(0.1, (now - this.before) / 1000);
     this.before = now;
+    if (this.resized) this.resize();
     const { visitor, ground, places } = this;
     const loaded = (x: number, z: number) => {
       const part = ground.part(x, z);
