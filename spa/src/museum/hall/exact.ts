@@ -2,8 +2,8 @@
 // start; the near one is fetched when the visitor comes close. Their light is a
 // picture of the baked hall taken from where the machine stands, lamps included.
 import {
-  Color, CubeCamera, Group, HalfFloatType, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry,
-  PMREMGenerator, SphereGeometry, Vector3, WebGLCubeRenderTarget,
+  Color, CubeCamera, Group, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+  PlaneGeometry, PMREMGenerator, SphereGeometry, Vector3, WebGLCubeRenderTarget,
   type Object3D, type Scene, type Texture, type WebGLRenderer, type WebGLRenderTarget,
 } from 'three';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -180,6 +180,7 @@ export class ExactModels {
   /** Lets go of all machines of a room that is left. */
   removePlace(place: Place) {
     for (const machine of place.machines) this.removeMachine(machine);
+    place.around?.dispose();
     // Some that stay may have had only the light of one that went.
     for (const exact of this.all) if (!exact.light) this.dressAll(exact);
   }
@@ -357,31 +358,46 @@ export class ExactModels {
   }
 
   private catchLight(exact: Exact) {
-    const { place } = exact;
-    const target = new WebGLCubeRenderTarget(128, { type: HalfFloatType });
+    // Without the machine itself.
+    const holder = exact.machine.holder.visible;
+    exact.machine.holder.visible = false;
+    const target = this.lookRound(exact.place, exact.at, 128);
+    exact.machine.holder.visible = holder;
+    exact.lit = this.pmrem.fromCubemap(target.texture);
+    exact.light = exact.lit.texture;
+    target.dispose();
+    this.caught = performance.now();
+    this.dressAll(exact);
+  }
+
+  /** Gives a place's copper, tables and floors something to mirror. */
+  surround(place: Place) {
+    place.around = this.lookRound(place, place.shine.middle.value as Vector3, LEAN ? 128 : 256, true);
+    place.shine.around.value = place.around.texture;
+    place.shine.reach.value = place.reach;
+  }
+
+  /** A picture of a place all round a point, its lamps as bright as they are. The
+   *  machines are left out: their light on each other is too faint to be worth the time. */
+  private lookRound(place: Place, at: Vector3, size: number, blurred = false) {
+    const target = new WebGLCubeRenderTarget(size, {
+      type: HalfFloatType, generateMipmaps: blurred, minFilter: blurred ? LinearMipmapLinearFilter : LinearFilter,
+    });
     const eye = new CubeCamera(0.05, 120, target);
-    eye.position.copy(exact.at);
+    eye.position.copy(at);
     const lamps = new Group();
     const gain = gainOf(place.spec);
     for (const lamp of place.spec.lamps) lamps.add(lampMesh(lamp, gain));
     place.group.add(lamps);
     const { visible } = place.group;
     place.group.visible = true;
-    // Without the machines: their light on each other is too faint to be worth the time.
-    const holder = exact.machine.holder.visible;
-    exact.machine.holder.visible = false;
     for (const { stand } of this.all) stand.visible = false;
     eye.update(this.renderer, this.scene);
     for (const { stand } of this.all) stand.visible = true;
-    exact.machine.holder.visible = holder;
     place.group.visible = visible;
     place.group.remove(lamps);
     disposeTree(lamps);
-    exact.lit = this.pmrem.fromCubemap(target.texture);
-    exact.light = exact.lit.texture;
-    target.dispose();
-    this.caught = performance.now();
-    this.dressAll(exact);
+    return target;
   }
 
   dispose() {

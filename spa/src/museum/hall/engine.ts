@@ -18,9 +18,10 @@ import { Loupe } from './loupe';
 import { Outline } from './outline';
 import { drawBoard, drawCard, fontsReady, type Label } from './paper';
 import { buildPlace, gainOf, lightOf, printCard, type HallMachine, type Place, type TourPart, type Unit } from './place';
-import { FURNITURE } from './guest';
+import { Darkroom } from './picture';
 import { Printers } from './printers';
 import { Seat, screensOf } from './seat';
+import { shapesOf } from './shapes';
 import { Spent } from './spent';
 import { inOrder, type Stop, type Thing, type Tour } from './tour';
 import { warm } from './warm';
@@ -83,6 +84,7 @@ export class Hall {
   /** Called after each picture, for what the page draws over it. */
   onDrawn: (() => void) | null = null;
   private outline = new Outline();
+  private darkroom: Darkroom;
   private boards: StandingBoard[] = [];
   private printedPart = -1;
   private glass: Glass;
@@ -100,6 +102,7 @@ export class Hall {
   ) {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.toneMapping = AgXToneMapping;
+    this.darkroom = new Darkroom(this.renderer);
     this.scene.add(this.sky);
     const warmed = (root: Object3D) => {
       this.keys.prepare(root);
@@ -170,6 +173,8 @@ export class Hall {
       if (this.closed) { disposeTree(place.group); return; }
       this.scene.add(place.group);
       this.places[index] = place;
+      this.exact.surround(place);
+      if (!index) this.darkroom.letSunIn(place);
       const veil = this.veils[index];
       if (veil) this.scene.remove(veil);
       if (!index) this.standBoards(place);
@@ -472,17 +477,8 @@ export class Hall {
     this.redraw();
   }
 
-  private shapesOf(thing: Thing | null): Object3D[] {
-    if (!thing) return [];
-    if (thing.kind === 'board') return this.boards.filter(({ part }) => part === thing.part).map(({ target }) => target);
-    const machine = this.machine(thing.part, thing.station);
-    if (!machine) return [];
-    const { card, sign } = machine;
-    if (thing.kind === 'away') return sign ? [sign] : [];
-    if (thing.kind === 'card') return card ? [card.mesh] : [];
-    if (thing.kind === 'apart') return card?.buttons.filter(({ unit }) => unit === thing.unit).map(({ frame }) => frame) ?? [];
-    const printed = new Set<Object3D | undefined>([card?.mesh, ...card?.buttons.map(({ frame }) => frame) ?? []]);
-    return machine.holder.children.filter((part) => !printed.has(part) && part.name !== FURNITURE);
+  private shapesOf(thing: Thing | null) {
+    return shapesOf(thing, thing && thing.kind !== 'board' ? this.machine(thing.part, thing.station) : null, this.boards);
   }
 
   private resize() {
@@ -575,7 +571,7 @@ export class Hall {
     this.exact.update(this.camera.position);
     for (const { group } of this.boards) group.visible = part === 0;
     this.renderer.setClearColor(0x000000, 1);
-    this.renderer.render(this.scene, this.camera);
+    if (this.darkroom.draw(this.scene, this.camera, { part, still: this.seat.active, dt, moving })) this.redraw();
     if (this.bench.active) this.outline.set(this.bench.chosen);
     else if (this.seat.active) this.outline.set(this.printers.outlined);
     else if (this.wasAway) this.outline.set(this.shapesOf(this.thing));
@@ -592,6 +588,7 @@ export class Hall {
     this.printers.dispose();
     this.exact.dispose();
     this.outline.dispose();
+    this.darkroom.dispose();
     disposeTree(this.scene);
     this.shelf.dispose();
     this.renderer.dispose();

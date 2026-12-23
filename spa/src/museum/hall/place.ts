@@ -4,12 +4,15 @@
 import {
   BoxGeometry, BufferAttribute, BufferGeometry, Color, DataTexture, DoubleSide, Group, Mesh,
   MeshBasicMaterial, SRGBColorSpace, ShaderMaterial, Vector3,
-  type IUniform, type Texture,
+  type IUniform, type Texture, type WebGLCubeRenderTarget,
 } from 'three';
 import { fetchFile, fetchPacked, type TextureShelf } from './files';
 import { ATLAS_SIZE, BAKED_SIZE, LEAN } from './lean';
 import { cardButtonShares } from './paper';
 import type { Place as Placement, Walk } from './ground';
+import {
+  finishOf, finishUniforms, SHINE_FRAGMENT, SHINE_VERTEX, SHINE_VERTEX_MAIN, shineUniforms, smoothNormals,
+} from './shine';
 
 interface Packed { offset: number; low: number[]; step: number[] }
 interface PackedExhibit { offset: number; vertices: number; triangles: number; light: number }
@@ -94,7 +97,17 @@ export interface HallMachine extends TourMachine {
 /** A button on a card: what to aim at, and the button itself to draw a line round. */
 interface CardButton { unit: Unit; target: Mesh; frame: Mesh }
 export interface Card { mesh: Mesh; target: Mesh; face: ShaderMaterial; buttons: CardButton[] }
-export interface Place { group: Group; machines: HallMachine[]; spec: Spec; walls: Mesh[]; light: Texture }
+export interface Place {
+  group: Group;
+  machines: HallMachine[];
+  spec: Spec;
+  walls: Mesh[];
+  light: Texture;
+  /** What its copper, tables and floor mirror (shine.ts), and how far its walls are from the middle. */
+  shine: Record<string, IUniform>;
+  reach: number;
+  around: WebGLCubeRenderTarget | null;
+}
 
 const VERTEX = `
   attribute vec4 albedo;
@@ -103,11 +116,17 @@ const VERTEX = `
     varying vec3 vLight;
   #else
     attribute vec2 light;
-    varying vec2 vLight;
+    centroid varying vec2 vLight;
   #endif
   varying vec2 vUv;
   varying vec4 vAlbedo;
+  #ifdef SHINE
+    ${SHINE_VERTEX}
+  #endif
   void main() {
+    #ifdef SHINE
+      ${SHINE_VERTEX_MAIN}
+    #endif
     vUv = uv;
     #ifdef LIGHT_IN_VERTEX
       vLight = light.rgb;
@@ -137,7 +156,11 @@ const FRAGMENT = `
   #ifdef LIGHT_IN_VERTEX
     varying vec3 vLight;
   #else
-    varying vec2 vLight;
+    // At an edge the middle of a pixel lies beside the piece, where the picture holds the light of another.
+    centroid varying vec2 vLight;
+  #endif
+  #ifdef SHINE
+    ${SHINE_FRAGMENT}
   #endif
   void main() {
     vec3 surface = color * vAlbedo.rgb;
@@ -156,6 +179,9 @@ const FRAGMENT = `
     // A touch of contrast and colour, before the tone curve softens both.
     seen = 0.2 * pow(max(seen, 1e-5) / 0.2, vec3(contrast));
     seen = max(mix(vec3(dot(seen, vec3(0.2126, 0.7152, 0.0722))), seen, richness), 0.0);
+    #ifdef SHINE
+      seen = shine(seen, surface, light * gain);
+    #endif
     // One bad pixel would blacken every machine lit by a picture of the hall.
     if (!(seen.r + seen.g + seen.b < 1e4)) seen = vec3(0.0);
     gl_FragColor = vec4(seen, opacity);
@@ -211,6 +237,8 @@ function exhibitGeometry(raw: ArrayBuffer, { offset, vertices, triangles, light 
   return geometry;
 }
 
+/** Metres from the middle of the entrance hall to its wall. */
+const AULA_REACH = 20;
 const TARGET = new BoxGeometry(1.1, 0.7, 0.8);
 const CARD_TARGET = new BoxGeometry(0.26, 0.32, 0.18);
 const CARD_SCALE = 1.4;
@@ -304,6 +332,12 @@ export async function buildPlace(part: TourPart, shelf: TextureShelf): Promise<P
   group.position.set(...spec.place.pos);
   group.rotation.y = spec.place.rotY;
   const shared = { range: { value: spec.range }, gain: { value: gainOf(spec) } };
+  const shining = shineUniforms();
+  // The way in is part of a room's outline, so only its sides and its back tell how large it is.
+  const { outline } = part.walk;
+  const reach = part.walk.door
+    ? (Math.max(...outline.map(([x]) => x)) - Math.min(...outline.map(([, z]) => z))) / 2 + 0.7 : AULA_REACH;
+  (shining.middle.value as Vector3).set(0, part.walk.door ? 1.8 : 3, 0).applyEuler(group.rotation).add(group.position);
 
   const walls: Mesh[] = [];
   await Promise.all(spec.meshes.map(async (mesh) => {
@@ -322,9 +356,15 @@ export async function buildPlace(part: TourPart, shelf: TextureShelf): Promise<P
     if (inVertices) defines.LIGHT_IN_VERTEX = '';
     if (map) defines.HAS_MAP = '';
     const alpha = material.alpha ?? 1;
+    const finish = finishOf(mesh.material);
+    if (finish) {
+      defines.SHINE = '';
+      smoothNormals(geometry);
+    }
     const built = new Mesh(geometry, shader(defines, {
       ...shared, map: { value: map }, lightMap: { value: lightMap },
       color: { value: new Color(material.color) }, emit: { value: material.emit },
+      ...(finish && { ...shining, ...finishUniforms(finish) }),
     }, alpha));
     if (alpha === 1) walls.push(built);
     group.add(built);
@@ -362,5 +402,5 @@ export async function buildPlace(part: TourPart, shelf: TextureShelf): Promise<P
     return { ...about, floor: baked.floor ?? false, aside: asideOf(about, baked.matrix, part.walk.stops), holder, target, body, card };
   });
   group.updateMatrixWorld(true);
-  return { group, machines, spec, walls, light: lightMap };
+  return { group, machines, spec, walls, light: lightMap, shine: shining, reach, around: null };
 }
