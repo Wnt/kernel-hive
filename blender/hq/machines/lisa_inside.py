@@ -280,7 +280,7 @@ INFO = {
     "mouse": ("Mouse", "One button; its plug latches into the port plate, so it comes off first.", [(2, (0, 34, 0), (0, 0.2)), (2, (340, 0, 0), (0.2, 0.6))], 512, None),
     "cable_mouse": ("Mouse lead", "", [], None, "mouse"),
     "cable_keyboard": ("Keyboard cord", "", [], None, None),
-    "front_panel": ("Front panel", "Two pads underneath release it: no tools.", [(1, (0, -330, 0)), (1, (-420, 0, -60), (0.6, 1))], 1024, None),
+    "front_panel": ("Front panel", "Two pads underneath release it: no tools.", [(1, (0, -330, 0)), (1, (-450, 0, -60), (0.6, 1))], 1024, None),
     "back_panel": ("Back panel", "", [(2, (0, 170, 0), (0.4, 0.6)), (2, (560, 0, 0), (0.6, 1))], 1024, None),
     "power_supply": ("Power supply", "Datapower, Apple part 699-0189: 5, 12, 35, -5 and -12 volts.", [(3, (0, 250, 0), (0, 0.6)), (3, (-190, 0, 0), (0.6, 1))], 2048, None),
     "card_cage": ("Card cage", "Processor, memory and I/O boards stand on the motherboard; the whole cage slides out.", [(4, (0, 270, 0))], 1024, None),

@@ -90,3 +90,43 @@ MEASURED = a figure given by the maker or a standard. SCALED = read from a photo
 `panel_door_upper`, `panel_door_lower` (with band, display and system controller), `panel_rear_door`, `panel_side_left_1`..`_4` and `panel_side_right_1`..`_4` (bottom to top), `panel_top`,
 `panel_cage1_cover`, `panel_cage2_io`, `panel_cage3_cover`, `panel_graphics_io`, `panel_main_io`, `panel_remote_control`, `panel_scsi_1` (upper), `panel_scsi_2`, `panel_power`.
 Bays: `cage1`, `cage2`, `cage3`. Stand-ins that drop out: `fill_core`, `fill_side`.
+
+## Inside
+
+Short names: RCC1, RCC2, RCC3, RSCSI, RMC3, RIP25 = `muut/onyx/rack-rcc1.jpg`, `-rcc2`, `-rcc3`, `-rscsib`, `-rmc3`, `-rip25`, photos of this very rack. DESK = `muut/onyx/desk-*.jpg`, the deskside machine.
+PAGE = the slot list and notes of `tyo/onyx/ref/page-gisparks.html`. GIS = `tyo/onyx/ref/gis-*.jpg`, pictures from the same collector's site. Guide as above.
+`onyx_layout.py` keeps the places of the board parts in the pixels of the photo they were read from.
+
+| Item | Modelled | Source | Status |
+|---|---|---|---|
+| Set-up, cage 1 | baffles in slots 2, 4, 6, 8, slot 10 empty; system controller, 512T, 303 and 303 power boards | RCC1; PAGE lists a baffle in slot 10 too, the photo shows a gap there and is followed | SCALED |
+| Set-up, cage 2 | memory 1, baffles 3, 7 and 19, processors 5, I/O 9 and 11, video 13, GE12 16, RM6 17, DG4 21 | PAGE, RCC2. The baffle at 19 is in the photo, not in the list; its slot is read from the pitch of the levers | SCALED |
+| Slot pitch, board size | 20.32 mm; boards 367 x 400 mm (9U) | VME standard; depth of the boards from their proportions in GIS | pitch MEASURED, place of the boards in the cage ESTIMATE |
+| MC3 memory board | black heat sink, 32 module sockets all filled, five LSI packages with copper-coloured lids, flat steel stay across the modules, steel stay along the ejector edge, green field with white grid and stamps, red, white and violet parts | RMC3 for the revision, colours and small parts; `gis-newmc3.jpg` for places; RCC2 slot 1 for the edge stay | SCALED; chips of the modules, height of the stays and small parts ESTIMATE |
+| IP25 processor board | R10000 x 4 under four bright heat sinks, three black heat sinks, four lidded chips, five LSI packages, bars, red and white parts between the black sinks | RIP25, `gis-ip25.jpg` | SCALED, oblique photo, about 4 mm; "one processor under each bright sink" is inferred from the count |
+| IO4 I/O board | one SCSI mezzanine and the VCAM; green and dark red boards with sockets at the ejector edge; oval regulator between two black combs; one grey lever | `gis-newio4.jpg`, another IO4 of the same collector. PAGE says that slot 11 of this rack holds a VCAM and TWO "MEZZ SCSI" boards: the model follows the photo and has one | SCALED; one mezzanine instead of two ESTIMATE |
+| GE12-4, RM6-64, DG4-2 | steel frames, pin-fin heat sinks; RM6 and DG4 with two metal-framed pin connectors end to end in the upper half | `gis-ge12-4.jpg`, `gis-rm6-64.jpg`, `gis-dg4-2.jpg`, edges RCC2; no front plane over their edges, as PAGE says and RCC2 shows | SCALED; number of pins ESTIMATE |
+| Tracks, holes and the smallest parts of all boards | drawn at random | none | ESTIMATE |
+| Solder sides | rows and fields of solder points under the real places of the parts of each board | no photo of these backs; character of `desk-backbackplanere2.jpg` | ESTIMATE |
+| Lettering on boards | SiliconGraphics, Computer Systems, MEZ SCIP, COPYRIGHT SILICON GRAPHICS INC, LSI; labels that cannot be read are grey lines; part numbers left out | GIS | type face ESTIMATE |
+| I/O board in slot 9, video board in slot 13 | edges and connectors; slot 13 with a metal-framed connector high up, where the ribbons start | RCC2 shows only the edges | connector SCALED by eye, rest ESTIMATE |
+| Air baffles | black boxes, ivory levers, two labels read from top to bottom; "CAUTION / This assembly is part of the cooling system. / Remove only when replacing with a PCB assembly." | RCC1; wording from `desk-io4closeup.jpg`, the same label | front SCALED, depth ESTIMATE |
+| Power boards, system controller | black carriers with grey, glittering foam | RCC1; PAGE. What is inside them shows in no photo of the rack | front SCALED, rest ESTIMATE, plain |
+| Place of the boards of cage 1 | their levers stand at the lower rail; carriers and baffles are 440 mm deep so that they reach the midplane | levers and rail in RCC1 | front SCALED by eye, depth ESTIMATE |
+| Midplane | connectors on both sides, three to a slot; ordered rows of pads, pairs of capacitors | drawing `tyo/onyx/ref/guide-1-3.onyx.system.chassis.gif`; guide: boards of cages 1 and 2 plug into the same plane; look of `desk-frontbackplanere2.jpg` | DRAWING; size, colour, pads and capacitors ESTIMATE |
+| Card guides, rails, cords, contact strips | black guides, zinc rails | RCC1, RCC2, RCC3 | SCALED by eye |
+| Card cage 3 | empty; bright rear wall, green board in a thin steel frame with one long black socket and two groups of round pads, two pairs of comb rails set apart, brown-black mesh floor | RCC3; depth of the rails from their width in the photo | SCALED by eye |
+| Inside of the I/O panel | chromated steel plates with a screw at each end and copper fingers in the joints; two brass channels at the free edge behind ANALOG 1 and 2, green boards nearer the hinge behind the 9-way sockets, pierced box, long upright board; grey dashes for the stamped part numbers | RCC2, places from the sockets of RCC2IO2 on the outside | places SCALED, heights by eye |
+| Wrapped cables | five black vinyl sleeves with white stitches, each from a plug on a board (slots 9, 11, 11, 13, 21) to a socket of the panel, folded in a heap; white tags, plaited and braided leads | RCC2 shows at least four, their colours and the heap | kinds as seen; number, width 72 mm, routes, folds and which plug each belongs to ESTIMATE |
+| Ribbons | three grey ribbons with a red edge from the connector high in slot 13 to the three sockets at the free edge, one in a wide bend | RCC2 | routes and width of about 45 mm ESTIMATE |
+| SCSI boxes | eight bays, shiny dividers cut at a slant in front, backplane in one piece of board for each bay between steel strips, eight sockets, pierced wall, brown mesh floor; five sleds: upper box bay 1, lower box bays 1, 2, 7, 8 | RSCSI; `gis-scsibackplane.jpg` | SCALED, depth ESTIMATE |
+| Disk sled | front with four fields of small open cells, tray, half-height disk, adapter board | front RSCSI. The disks that stay in the boxes carry the yellow label of RSCSI. The loose one shows the disk of the deskside machine with its copper strip, `desk-sled*.jpg`: no photo shows a disk of this rack from the side | SCALED on 5.25 inch; size and shape of the cells ESTIMATE |
+| Blowers | two, one above each cage; black inlet ring on a wide flange with six round bolts, seven curved blades, brass-coloured hub, motor bars on brackets at both sides | `desk-bigblower*.jpg`: PAGE says these came "from the top of a terminator chassis", its name for the rack. Guide: two 11-inch vaned rotors in the top | rotor MEASURED, housing SCALED, its place in depth and the brackets ESTIMATE; the label is grey lines |
+| Offline switchers | the photographed fronts on plain zinc boxes | front `rack-rols.jpg`; guide: they make 48 V DC from the mains | body ESTIMATE |
+| Bays behind the switchers | two plain zinc bays with floor rails, a wall between them and one socket each | no photo; guide: "mounted in a special power supply enclosure", drawing `piirros-rack-2-16.gif` | ESTIMATE |
+| Order of taking apart | front first, then rear | guide for doors, covers and which cage opens where; no service manual was read | ways and order ours |
+
+At the end, seen from the front, what stays in card cage 2, the connector panel, the cover of cage 3 and the rear door are hidden behind the rack: turn the view.
+
+Not taken apart: side covers, top, power box, graphics and main I/O panels stay on the rack.
+Not read: SGI's rackmount installation instructions 108-7042-020 on techpubs.jurassic.nl, whose robots file shuts out this kind of reader.
