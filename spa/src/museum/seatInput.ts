@@ -4,6 +4,7 @@ import { resolveMoveSamples } from '../input/moveSamples';
 import { isDeviceKeyActivation, isDeviceKeyTabNav, isTypingField, needsPreventDefault } from '../ui/grid/StreamView/keyboardLock';
 import type { Hall } from './hall/engine';
 import { pinch, wheelZoom } from './input';
+import type { ModelKeys } from './modelKeys';
 
 /** Escape held this long gets up; let go of sooner it belongs to the machine. */
 export const HOLD_MS = 700;
@@ -23,6 +24,8 @@ interface Asked {
   onLeave: (byKey: boolean) => void;
   /** A finger tapped the machine's own keyboard. */
   onKeyboard: () => void;
+  /** The keys on the model, on a machine where they can be pressed. */
+  keys: ModelKeys | null;
 }
 
 /**
@@ -59,7 +62,7 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
   const holding = new Set<number>();
   let leftAt = -Infinity;
   const pointAt = (x: number, y: number, nearest: boolean) => {
-    const spot = hall.seat.settled ? hall.screenAt([x, y], nearest) : null;
+    const spot = hall.seat.settled && ask().keys?.pointer !== false ? hall.screenAt([x, y], nearest) : null;
     const size = ask().control?.getResolution();
     if (!spot || !size) return null;
     return { x: Math.round(spot[0] * (size.w - 1)), y: Math.round(spot[1] * (size.h - 1)) };
@@ -73,7 +76,9 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
     if (event.pointerType === 'touch') {
       fingers.set(event.pointerId, [event.clientX, event.clientY]);
       canvas.setPointerCapture(event.pointerId);
-      if (fingers.size > 1) {
+      // A finger that holds a key leaves the others free to press more of them.
+      if (fingers.size > 1 && !ask().keys?.chord(event)) {
+        ask().keys?.letGo();
         // The first finger was no press after all, or is let go of.
         if (late) window.clearTimeout(late.timer);
         late = null;
@@ -82,7 +87,14 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
         return;
       }
     }
+    if (ask().keys?.down(event)) {
+      canvas.setPointerCapture(event.pointerId);
+      ask().onInput();
+      return;
+    }
     if (!hall.screenAt([event.clientX, event.clientY])) {
+      // Between two keys, or on the case round them: a miss, not a way out.
+      if (ask().keys?.onCase(event)) return;
       if (on === null && event.button === 0) beside = event.pointerId;
       return;
     }
@@ -119,11 +131,15 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
       last = point;
     }
     if (!point && leftAt === Infinity) leftAt = event.timeStamp;
-    over(point !== null || Boolean(hall.screenAt([event.clientX, event.clientY])));
+    const { keys } = ask();
+    if (keys?.at(event)) canvas.dataset.over = 'key';
+    else if (keys?.pointer === false) canvas.dataset.over = keys.onCase(event) ? 'machine' : 'room';
+    else over(point !== null || Boolean(hall.screenAt([event.clientX, event.clientY])));
     if (held && !late) chord.move(event, last?.x, last?.y);
   }, { signal });
   const lift = (event: PointerEvent) => {
     fingers.delete(event.pointerId);
+    if (ask().keys?.up(event)) return;
     if (pinching) {
       pinching = fingers.size > 0;
       return;
@@ -153,6 +169,7 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
   canvas.addEventListener('pointerup', lift, { signal });
   canvas.addEventListener('pointercancel', lift, { signal });
   canvas.addEventListener('lostpointercapture', ({ pointerId }) => {
+    ask().keys?.up({ pointerId });
     if (!holding.has(pointerId)) chord.lost(pointerId, last?.x, last?.y);
     if (on === pointerId) on = null;
   }, { signal });
@@ -178,6 +195,7 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
   const forward = (event: KeyboardEvent, down: boolean) => {
     event.stopImmediatePropagation(); // no key of the page's own while one sits here
     ask().control?.sendKeyEvent(event, down);
+    ask().keys?.typed(event.code, down);
     if (needsPreventDefault(event, document.fullscreenElement !== null) && !isDeviceKeyTabNav(event.target, event.key)) {
       event.preventDefault();
     }
@@ -187,6 +205,7 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
       event.preventDefault();
       event.stopImmediatePropagation();
       if (event.repeat || escape) return;
+      ask().keys?.typed(event.code, true);
       ask().onHold(true);
       escape = window.setTimeout(() => {
         letEscapeGo();
@@ -202,6 +221,7 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
   window.addEventListener('keyup', (event) => {
     if (event.key === 'Escape') {
       event.stopImmediatePropagation();
+      ask().keys?.typed(event.code, false);
       if (!escape) return;
       letEscapeGo();
       ask().onInput();
@@ -217,7 +237,8 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
     if (escape) letEscapeGo();
     if (late) window.clearTimeout(late.timer);
     late = null;
-    const { control } = ask();
+    const { control, keys } = ask();
+    keys?.letGo();
     control?.releaseAllKeys();
     for (const button of pressed) control?.sendMouseButton(button, false, last?.x, last?.y);
     pressed.clear();

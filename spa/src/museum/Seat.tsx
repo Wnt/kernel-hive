@@ -7,6 +7,7 @@ import { LOCAL_KEYS_ATTR } from '../ui/grid/StreamView/keyboardLock';
 import { OnScreenKeyboard } from '../ui/keyboard/OnScreenKeyboard';
 import type { Hall } from './hall/engine';
 import Icon from './icons';
+import { modelKeys } from './modelKeys';
 import { HOLD_MS, listenAtSeat } from './seatInput';
 
 const touch = window.matchMedia('(pointer: coarse)').matches;
@@ -53,13 +54,15 @@ export default function Seat({ hall, canvas, part, vm, onLeave, onFull }: {
 
   useEffect(() => {
     if (!hall.sit(part, vm.id, glass)) latest.current.onFull();
-    setKeyed(hall.seat.keys.length > 0);
+    const keys = modelKeys(vm.id, hall, () => latest.current.control);
+    setKeyed(keys !== null || hall.seat.keys.length > 0);
     const stop = listenAtSeat(canvas, hall, () => ({
       control: latest.current.control,
       onInput: () => { if (latest.current.live) latest.current.noteInput(); },
       onHold: setHolding,
       onLeave: latest.current.onLeave,
       onKeyboard: () => setKeyboard(true),
+      keys,
     }));
     return () => {
       stop();

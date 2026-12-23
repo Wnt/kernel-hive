@@ -72,3 +72,22 @@ describe('sitting down at a machine', () => {
     expect(deskOf(model, [], FRONT)).toBeNull();
   });
 });
+
+describe('taking up something that lies on the table', () => {
+  it('looks at a screen that lies back from above, with every key in the picture', () => {
+    const model = new Group();
+    const screen = new Mesh(new PlaneGeometry(0.1, 0.03));
+    screen.name = 'screen';
+    screen.rotation.x = -1.1;
+    model.add(screen);
+    model.updateMatrixWorld(true);
+    const keys = [new Vector3(-0.06, 0, 0.02), new Vector3(0.06, 0, 0.06)];
+    const desk = { ...deskOf(model, screensOf(model), FRONT)!, keys, whole: true };
+    expect(desk.down).toBeCloseTo(1.1);
+    const eye = new PerspectiveCamera(36, 0.5, 0.05, 50);
+    lookAtDesk(desk, 0.5, eye);
+    eye.updateMatrixWorld(true);
+    expect(eye.position.y).toBeGreaterThan(eye.position.z);
+    for (const key of keys) expect(Math.abs(key.clone().project(eye).x)).toBeLessThanOrEqual(0.951);
+  });
+});
