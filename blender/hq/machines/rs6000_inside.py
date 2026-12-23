@@ -119,7 +119,7 @@ def open_kit(m, a, arts, unit):
     hinge = front.HINGE
     parts = [
         P("base", "Chassis", base, ao=(1536, 768), note="Zinc-plated steel, painted outside. The printer port stays on its rear panel."),
-        P("panel_cover", "Cover", case, [mv(3, (0, -460, 0), (0.12, 0.5)), up(3, 330, (0.45, 0.75)), mv(3, (0, 900, 0), (0.7, 1))], ao=(1024, 1024),
+        P("panel_cover", "Cover", case, [mv(3, (0, -460, 0), (0.12, 0.5)), up(3, 400, (0.45, 0.75)), mv(3, (0, 770, 0), (0.7, 1))], ao=(1024, 1024),
           note="Bezel and steel cover are one piece that slides forward off the frame."),
         P("panel_door", "Front door", door, [op.hinge(1, hinge, (1, 0, 0), 88), op.hinge(3, hinge, (1, 0, 0), -88, (0, 0.12))], "panel_cover", ao=(512, 512), note="Hides the drives and the power switch."),
         P("screws_cover", "Cover screws", cover_screws, [mv(2, (0, 60, 0))]),
@@ -147,7 +147,7 @@ def open_kit(m, a, arts, unit):
         P("psu", "Power supply", drv.supply(*q, psu), [mv(9, (0, -32, 0), (0.25, 0.5)), up(9, 150, (0.45, 1))], ao=(1024, 512), note="200 W. Its fan also cools the drives."),
         P("fan", "Fan", drv.fan(*q), [mv(10, (0, 16, 0), (0.5, 0.6)), up(10, 165, (0.6, 0.88)), mv(10, (0, -42, 0), (0.87, 1))], ao=(512, 512), note="Blows in through the front over the processor."),
         P("guides", "Card guides", plain(drv.guides(sheet, uv, rects)), [up(10, 200, (0, 0.45)), mv(10, (0, 70, 0), (0.42, 0.62))], ao=(512, 512), note="Hold the front ends of full-length cards."),
-        P("mainboard", "System board", [*cards.mainboard(m, uv, rects, br), *ports], [mv(11, (0, -36, 0), (0, 0.15)), up(11, 118, (0.15, 0.45)), mv(11, (0, -440, 0), (0.42, 0.9)), up(11, -103, (0.85, 1))], ao=(1152, 1536),
+        P("mainboard", "System board", [*cards.mainboard(m, uv, rects, br), *ports], [mv(11, (0, -36, 0), (0, 0.15)), up(11, 118, (0.15, 0.45)), mv(11, (0, -412, 0), (0.42, 0.9)), up(11, -103, (0.85, 1))], ao=(1152, 1536),
           note="PowerPC 601 at 66 MHz under the heat sink. The long brown socket takes a cache card."),
     ]  # fmt: skip
     for i in range(len(lay.DIMM_X)):

@@ -390,7 +390,14 @@ def open_kit(m, arts, unit):
         *(P(f"cache_{i + 1}", f"Cache module {i + 1}", cache[i], [up(9, (0, 0, 72 - 14 * i), (0.1 * i, 0.8 + 0.1 * i))], "mainboard", note="Second-level cache, fitted in pairs." if i == 0 else "") for i in range(2)),
         P("heatsink", "Heat sink", bd.heatsink(m, uv, rects), [up(9, (0, 0, 62), (0.2, 1))], "mainboard", note="Under it sits the PA-7300LC processor at 160 MHz."),
     ]  # fmt: skip
-    return {"parts": parts, "steps": STEPS, "replaces": ["system"], "cables": [], "at": AT}
+    return {
+        "parts": parts,
+        "steps": STEPS,
+        "replaces": ["system"],
+        "cables": [],
+        "at": AT,
+        "motions": [op.move(1, (0, -225, 0))],
+    }  # drawn forward on the table: the case and the storage tray go behind it
 
 
 SIMM = [(10 + 11.0 * i, 17, 7.4, 17) for i in range(4)] + [(65 + 11.0 * i, 17, 7.4, 17) for i in range(4)]

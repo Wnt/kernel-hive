@@ -51,7 +51,7 @@ def open_kit(a, arts):
     parts = [
         P("base", "Lower shell", low, ao=(1024, 512), note="Catches in the slots along its edge hold the top cover. There is no screw to be seen from below."),
         P("cable_cord", "Coiled cord", cord, [mv(1, (0, 18 * math.cos(math.radians(foot)), 18 * math.sin(math.radians(foot))), (0, 0.4)), mv(1, (0, 60, 0), (0.4, 1))], note="It runs to the foot of the display."),
-        P("panel_keytop", "Top cover", lid, [up(2, 95, top, (0, 0.45)), mv(2, (0, -245, 0), (0.4, 0.85)), mv(2, (0, 0, -100), (0.8, 1))], ao=(1024, 512),
+        P("panel_keytop", "Top cover", lid, [up(2, 95, top, (0, 0.45)), mv(2, (0, -208, 0), (0.4, 0.85)), mv(2, (0, 0, -100), (0.8, 1))], ao=(1024, 512),
           note="The paper strip with the names of the function keys is on it, and so are the two fillers beside the space bar."),
         P("keyboard_board", "Key plate and circuit board", loaded, [up(3, 70, top)], ao=(1536, 768),
           note="An 8048 microcontroller scans the switches. The metal shell takes the cord, the black socket in the middle the mouse."),

@@ -138,11 +138,11 @@ def open_kit(m, a, arts, at, rz):
         ]
         parts.append(P(f"card_{pid}", name, [*rearplate, *body], go, ao=(512, 768), note=note))
     parts += [
-        P("panel_front", "Front cover", covers["front"], [mv(7, y=-330, a=0, b=0.7), mv(7, x=-300, a=0.6)], ao=(1024, 1024), note="Two screws at the foot, then straight forward."),
+        P("panel_front", "Front cover", covers["front"], [mv(7, y=-265, a=0, b=0.7), mv(7, x=-300, a=0.6)], ao=(1024, 1024), note="Two screws at the foot, then straight forward."),
         P("panel_left", "Left side cover", covers["left"], [hinge(8, (-unit.W / 2, 0, 472), (0, 1, 0), 12, 0, 0.3), mv(8, x=-2.4, a=0, b=0.3), mv(8, z=-9, a=0.3, b=0.42), mv(8, x=-170, a=0.4), mv(8, z=9, a=0.7), hinge(8, (-unit.W / 2, 0, 472), (0, 1, 0), -12, 0.7)], ao=(1024, 1024), note="Two screws at the foot. Its lugs hook under the top cover."),
         P("panel_right", "Right side cover", covers["right"], [hinge(8, (unit.W / 2, 0, 472), (0, 1, 0), -12, 0, 0.3), mv(8, x=2.4, a=0, b=0.3), mv(8, z=-9, a=0.3, b=0.42), mv(8, x=170, a=0.4), mv(8, z=9, a=0.7), hinge(8, (unit.W / 2, 0, 472), (0, 1, 0), 12, 0.7)], ao=(1024, 1024)),
         P("panel_top", "Top cover", covers["top"], [mv(9, z=170)], ao=(1024, 1024), note="Diskette and tape units can clip onto it."),
-        P("shield", "Backplane shield", cards.shield_plate(m), [mv(10, y=-300, a=0, b=0.8), mv(10, x=130, a=0.5)], ao=(512, 512), note="Plain steel sheet with seven holes."),
+        P("shield", "Backplane shield", cards.shield_plate(m), [mv(10, y=-280, a=0, b=0.8), mv(10, x=130, a=0.5)], ao=(512, 512), note="Plain steel sheet with seven holes."),
         P("screws_backplane", "Backplane screws", cards.screws(*q), [mv(11, y=-40, a=0, b=0.25), mv(11, y=-150, a=0.25)], note="Eight come out. The ninth, in the middle, stays."),
         P("backplane", "Backplane", cards.backplane(m, uv, rects, br), [mv(11, y=-150, a=0.25)], ao=(1024, 1536), note="Everything plugs into this board. There is hardly a cable inside the machine."),
         P("chips", "Boot, ID and settings chips", chips, [mv(12, x=-34)], "card_iop", note="The ID chip holds the machine's own network number, so it must move along to a new card."),
@@ -152,4 +152,11 @@ def open_kit(m, a, arts, at, rz):
         if o not in kept:
             bpy.data.objects.remove(o)
     place(list(kept), (0, 0, 0), rz)
-    return {"parts": parts, "steps": STEPS, "replaces": ["system"], "cables": [], "at": at}
+    return {
+        "parts": parts,
+        "steps": STEPS,
+        "replaces": ["system"],
+        "cables": [],
+        "at": at,
+        "motions": [op.move(1, (0, -212, 0), (0, 0.4))],
+    }  # drawn forward on the table: most of it comes out at the rear
