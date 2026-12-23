@@ -196,7 +196,7 @@ def open_kit(a, arts):
         "Steel frame with the rear, the top and the feet. Two bays for hard disks are empty.",
         ao=(2048, 1024),
     )
-    add("panel_door", "Side door", door + cs.door_inside(m, arts) + cs.airport_holder(m, arts), [op.hinge(1, (UX + ax, UY, az), (0, 1, 0), 90), mv(1, (0, 2.8, 0), (0, 0.12)), mv(1, (0, -2.8, 0), (0.4, 0.5))],
+    add("panel_door", "Side door", door + cs.door_inside(m, arts) + cs.airport_holder(m, arts), [op.hinge(1, (UX + ax, UY, az), (0, 1, 0), 90), mv(1, (1.5, 2.8, 0), (0, 0.12)), mv(1, (-1.5, -2.8, 0), (0.4, 0.5))],
         "Turns down on a hinge along its lower edge. The main board is on its inside, beside a holder for an AirPort card.", ao=(1024, 1024), planar=(), rests=("chassis",))  # fmt: skip
     add(
         "panel_left",
@@ -208,7 +208,7 @@ def open_kit(a, arts):
     )
     add("panel_front", "Front panel", front, [mv(10, (0, -110, 0), (0.45, 1))],
         "Two drive doors, the loudspeaker grille and the power button.", ao=(512, 512))  # fmt: skip
-    add("handles", "Front handles", handles, [*route(10, (0, -95, 0), (60, 0, 0), (0, -139, 0), (284, 0, 0), t1=0.5),
+    add("handles", "Front handles", handles, [mv(10, (4, 0, 0), (0, 0.01)), *route(10, (0, -95, 0), (56, 0, 0), (0, -139, 0), (284, 0, 0), t1=0.5),
          op.hinge(10, (UX, UY - 192, 216), (1, 0, 0), 90, (0.5, 0.8)), mv(10, (0, 0, -174), (0.8, 1))],
         "Clear polycarbonate. Each foot of a handle is held by one screw.")  # fmt: skip
 
@@ -255,16 +255,18 @@ def open_kit(a, arts):
         parent="bay_drives",
     )
 
-    fan = ((95, 0, 0), (0, 0, 58), (110, 0, 0), (0, -415, 0), (-645, 0, 0), (0, 0, -152))
+    # the fan first tips and goes back a little, clear of the front panel board beside it
+    fan = [mv(5, (0, 12, 0), (0, 0.012)), op.hinge(5, (250, 100, 150), (0, 0, 1), -3, (0, 0.012)), mv(5, (95, 0, 0), (0.012, 0.0483)), op.hinge(5, (345, 100, 208), (0, 0, 1), 3, (0.06, 0.12))]
+    fan += route(5, (0, 0, 58), (110, 0, 0), (0, -427, 0), (-645, 0, 0), (0, 0, -152), t0=0.0483, t1=0.75)
     add(
         "fan",
         "Main fan",
         un.main_fan(m, arts),
-        route(5, *fan, t1=0.75),
+        fan,
         "120 mm across. It cools the whole case.",
         ao=(256, 256),
     )
-    spk = ((0, 20, 0), (86, 0, 0), (0, 0, 40), (114, 0, 0), (0, -440, 0), (-170, 0, 0), (0, 0, -212))
+    spk = ((0, 20, 0), (100, 0, 0), (0, 0, 40), (100, 0, 0), (0, -440, 0), (-170, 0, 0), (0, 0, -212))
     add("speaker", "Loudspeaker", un.loudspeaker(m, arts), route(5, *spk, t0=0.25),
         "Sits in a box of milky plastic behind the front panel.")  # fmt: skip
     box = ((0, 20, 0), (86, 0, 0), (0, 0, 40), (114, 0, 0), (0, -440, 0), (-90, 0, 0), (0, 0, -134))
