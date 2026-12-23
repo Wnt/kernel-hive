@@ -12,12 +12,14 @@ export const LATCHED = 0.45;
 /** The middle of a stick, where a push is a press; and how far round it one can push, in millimetres. */
 const HUB = 2.2;
 const ROUND = 2.4;
-/** The case reaches this far beyond the keys and the screen. */
-const RIM = 8;
 const DOWN_S = 0.035;
 const UP_S = 0.09;
-const GLOW = new Color('#6f9fd6');
-const GLOW_MOST = 0.5;
+/** What a key is tinted with while it is down. Darker than the key, so that its print stays readable. */
+const TINT = new Color('#7fa9dc');
+/** Print on metal would shine as the metal does, and be gone under a lamp. */
+const METAL = 0.05;
+/** One corner of so many is enough to tell how large the case is in the picture. */
+const FEW = 4;
 
 /** The ways of a stick, and the ends of their ids in the drawing. */
 const WAYS = { up: '.u', down: '.d', left: '.l', right: '.r' } as const;
@@ -38,8 +40,8 @@ interface Cap {
   up: Vector3;
   /** Its place among the keys drawn together. */
   still: { mesh: Mesh; from: number; count: number } | null;
-  /** It has a material of its own to light up. */
-  lit: boolean;
+  /** The colour it has at rest, once it has a material of its own. */
+  color: Color | null;
   depth: number;
   /** How far down it was last wanted, and how far a press still has to get even if
    *  it was let go of meanwhile. */
@@ -59,7 +61,7 @@ function capOf(node: Object3D, frame: Matrix4): Cap | null {
   return {
     id: node.name.replace(/^key_/, '').replace(/_/g, '.'), mesh: node as Cap['mesh'], press: way, tilt,
     at: node.position.clone(), turned: node.quaternion.clone(), box, middle: box.getCenter(new Vector3()),
-    up: way.clone().normalize().negate(), still: null, lit: false, depth: 0, goal: 0, due: 0, lean: { way: null, share: 0 },
+    up: way.clone().normalize().negate(), still: null, color: null, depth: 0, goal: 0, due: 0, lean: { way: null, share: 0 },
   };
 }
 
@@ -73,7 +75,8 @@ export class KeyBed {
   private inverse = new Matrix4();
   private local = new Ray();
 
-  private constructor(private home: Object3D, private caps: Cap[], private whole: Box3) {}
+  /** `body` is what the keys are in. */
+  private constructor(private home: Object3D, private caps: Cap[], private body: Mesh[], private whole: Box3) {}
 
   /** Null for a model without such keys, as the simple one for far away. */
   static of(model: Object3D): KeyBed | null {
@@ -88,10 +91,19 @@ export class KeyBed {
     if (!caps.length) return null;
     const whole = new Box3();
     for (const { box } of caps) whole.union(box);
-    home.getObjectByName('screen')?.traverse((part) => {
-      if (part instanceof Mesh) whole.union(new Box3().setFromBufferAttribute(part.geometry.attributes.position).applyMatrix4(frame.clone().multiply(part.matrixWorld)));
+    // What meets the keys is their case; a charger or a cord lies beside it.
+    const body: Mesh[] = [];
+    const boxes: Box3[] = [];
+    home.traverse((part) => {
+      if (!(part instanceof Mesh) || nodes.includes(part)) return;
+      const box = new Box3().setFromBufferAttribute(part.geometry.attributes.position as never)
+        .applyMatrix4(frame.clone().multiply(part.matrixWorld));
+      if (!box.intersectsBox(whole)) return;
+      body.push(part);
+      boxes.push(box);
     });
-    const bed = new KeyBed(home, caps, whole.expandByScalar(RIM));
+    for (const box of boxes) whole.union(box);
+    const bed = new KeyBed(home, caps, body, whole);
     bed.join(frame);
     return bed;
   }
@@ -103,7 +115,10 @@ export class KeyBed {
       const shapes = caps.map(({ mesh }) => mesh.geometry.clone().applyMatrix4(frame.clone().multiply(mesh.matrixWorld)));
       const geometry = mergeGeometries(shapes) as BufferGeometry | null;
       if (!geometry?.index) continue; // they go on being drawn one by one
-      const joined = new Mesh(geometry, material);
+      const plain = material.clone();
+      plain.metalness = Math.min(METAL, plain.metalness);
+      for (const { mesh } of caps) mesh.material = plain;
+      const joined = new Mesh(geometry, plain);
       this.home.add(joined);
       let from = 0;
       caps.forEach((cap, i) => {
@@ -117,18 +132,25 @@ export class KeyBed {
 
   get ids() { return this.caps.flatMap(({ id, tilt }) => (tilt ? [...Object.values(WAYS), '.c'].map((end) => id + end) : [id])); }
 
-  /** The corners of all keys, in the hall's metres. */
+  /** Where the keys and their case are, in the hall's metres. */
   corners(): Vector3[] {
     this.home.updateWorldMatrix(true, false);
-    return this.caps.flatMap(({ box: { min, max } }) => [min, max].flatMap(({ x }) => [min, max].flatMap(({ y }) => (
+    const keys = this.caps.flatMap(({ box: { min, max } }) => [min, max].flatMap(({ x }) => [min, max].flatMap(({ y }) => (
       [min, max].map(({ z }) => new Vector3(x, y, z).applyMatrix4(this.home.matrixWorld))))));
+    const cases = this.body.flatMap((part) => {
+      part.updateWorldMatrix(true, false);
+      const { position } = part.geometry.attributes;
+      return Array.from({ length: Math.ceil(position.count / FEW) }, (_, i) => (
+        new Vector3().fromBufferAttribute(position, i * FEW).applyMatrix4(part.matrixWorld)));
+    });
+    return [...keys, ...cases];
   }
 
   private aim(ray: Ray) {
     return this.local.copy(ray).applyMatrix4(this.inverse.copy(this.home.matrixWorld).invert());
   }
 
-  /** Whether a ray meets the machine round its keys and its screen. */
+  /** Whether a ray meets the machine the keys are in. */
   touches(ray: Ray) { return this.aim(ray).intersectsBox(this.whole); }
 
   /** The key a ray hits, or the nearest one no more than `slack` millimetres from it. */
@@ -189,10 +211,10 @@ export class KeyBed {
 
   private pose(cap: Cap) {
     const { mesh, press, tilt, at, turned, still, depth, lean } = cap;
-    if (!cap.lit) {
-      // The pictures stay shared with the other keys; only the light is its own.
+    if (!cap.color) {
+      // The pictures stay shared with the other keys; only the colour is its own.
       mesh.material = mesh.material.clone();
-      cap.lit = true;
+      cap.color = mesh.material.color.clone();
     }
     if (still && mesh.visible === !depth) {
       mesh.visible = depth > 0;
@@ -212,8 +234,7 @@ export class KeyBed {
       const [x, y, z, degrees] = tilt[lean.way];
       mesh.quaternion.premultiply(new Quaternion().setFromAxisAngle(new Vector3(x, y, z).normalize(), (degrees * depth * Math.PI) / 180));
     }
-    mesh.material.emissive.copy(GLOW);
-    mesh.material.emissiveIntensity = GLOW_MOST * depth;
+    mesh.material.color.copy(cap.color).lerp(TINT, depth);
   }
 }
 

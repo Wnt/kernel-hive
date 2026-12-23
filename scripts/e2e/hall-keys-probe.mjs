@@ -92,7 +92,7 @@ async function visit(name, options, keys) {
 const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true };
 const tries = [
   ['wide', { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 }, ['app.tel', 'menu', 'esc', 'joy.r', 'shift.l', 'hash', 'cba4', 'app.desk']],
-  ['tall', PHONE, ['app.tel', 'app.desk', 'joy.r']],
+  ['tall', PHONE, ['app.tel', 'app.desk', 'joy.r', 'k7', 'bksp']],
   ['flat', { ...PHONE, viewport: { width: 844, height: 390 } }, ['menu', 'esc']],
 ];
 for (const [name, options, keys] of tries) {

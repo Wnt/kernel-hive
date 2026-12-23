@@ -23,13 +23,17 @@ function phone() {
     });
     keys.add(key);
   });
-  machine.add(keys, screen);
+  const body = new Mesh(new BoxGeometry(90, 11, 40), new MeshStandardMaterial());
+  body.position.set(18, 5.5, 0);
+  const charger = new Mesh(new BoxGeometry(10, 10, 10), new MeshStandardMaterial());
+  charger.position.set(-90, 5, 0);
+  machine.add(keys, screen, body, charger);
   model.add(machine);
   model.position.set(3, 0.7, -2);
   model.rotation.y = 0.8;
   model.updateMatrixWorld(true);
   const bed = KeyBed.of(model)!;
-  const joined = machine.children[2] as Mesh;
+  const joined = machine.children[4] as Mesh;
   const node = (name: string) => model.getObjectByName(name) as Mesh<BoxGeometry, MeshStandardMaterial>;
   /** From above on a point given in the model's millimetres. */
   const above = (x: number, z: number) => new Ray(new Vector3(x, 300, z).applyMatrix4(machine.matrixWorld), new Vector3(0, -1, 0));
@@ -53,7 +57,8 @@ describe('the keys on a model', () => {
     expect(bed.at(above(-5.5, 0), 2.5)).toBe('a');
     expect(bed.at(above(-9, 0), 2.5)).toBeNull();
     expect(bed.touches(above(-9, 0))).toBe(true);
-    expect(bed.touches(above(-60, 0))).toBe(false);
+    // The charger beside it is not the phone.
+    expect(bed.touches(above(-90, 0))).toBe(false);
   });
 
   it('takes a push on the stick, or just beside it, as that way', () => {
@@ -70,8 +75,8 @@ describe('the keys on a model', () => {
     expect(bed.update(1, down)).toBe(true);
     expect([node('key_k1').visible, node('key_a').visible]).toEqual([true, false]);
     expect(node('key_k1').position.y).toBeCloseTo(11.3);
-    expect(node('key_k1').material.emissiveIntensity).toBeGreaterThan(0);
-    expect(node('key_a').material.emissive.getHex()).toBe(0);
+    expect(node('key_k1').material.color.getHexString()).toBe('7fa9dc');
+    expect(node('key_a').material.color.getHexString()).toBe('ffffff');
     const { index } = joined.geometry;
     // Of the third key nothing is left in the joined shape; the others are untouched.
     expect(new Set(Array.from(index!.array).slice(72, 108)).size).toBe(1);
@@ -113,7 +118,7 @@ describe('the keys on a model', () => {
     const beds = new KeyBeds(() => {});
     beds.prepare(model);
     expect(beds.ready).toBe(false);
-    expect(beds.use(model)!.corners()).toHaveLength(32);
+    expect(beds.use(model)!.corners().length).toBeGreaterThan(4 * 8);
     expect(beds.ready).toBe(true);
     beds.press(new Map([['a', 1]]));
     beds.update(1);
