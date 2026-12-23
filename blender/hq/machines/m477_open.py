@@ -41,6 +41,8 @@ def open_kit(a, arts):
     at = m477.AT
     kit = m477.build(a, arts)
     kit["groups"]["screen"] = [kit["glass"]]  # a flat panel: `closed` keeps only the picture of a tube by itself
+    for n in m477.TOUCH:  # the buttons stay with the moulding they sit in
+        kit["groups"]["scanner" if n.startswith("key_") else "system"] += kit["groups"].pop(n)
     shut = op.closed(kit, "system", "scanner", "cables", "screen")
     m = materials(a)
     m["white"] = next(q for q in shut["scanner"] if q.name.split(".")[0] == "scanner").data.materials[0]
@@ -62,7 +64,7 @@ def open_kit(a, arts):
     return {
         "parts": parts(o, at),
         "steps": STEPS,
-        "replaces": ["system", "scanner", "cables", "screen"],
+        "replaces": ["system", "scanner", "cables", "screen", *m477.TOUCH],
         "at": (0, 0, 0),
         "cables": [],
     }
