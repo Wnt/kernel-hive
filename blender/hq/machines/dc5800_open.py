@@ -41,7 +41,7 @@ def rim(m):
         return [(c + a, h + b) if not up else (h + b, c + a) for a, b in q]
 
     for lo, hi, wedges, clips in (
-        (359.5, 374.7, (172, 281, 391), (50, 100, 134, 208, 241, 319, 352)),
+        (359.5, 374.7, (172, 281, 391), (50, 100, 134, 208, 241)),
         (4.2, 18.6, (70, 168, 273, 384), (39.5, 98, 134, 206, 238, 310, 342)),
     ):
         ob = slab("rim", 78.5, 79.5, 27.6, 426.0, lo, hi, z)
@@ -51,6 +51,8 @@ def rim(m):
             [geo.prism("c", wedge(c, h, False), "x", 70, 90, None) for c in wedges]
             + [geo.prism("c", clip(c, h, False), "x", 70, 90, None) for c in clips],
         )
+        if lo > 300:  # ESTIMATE: the upper fold is shallower where the power supply comes out past it
+            geo.cut(ob, [geo.prism("c", [(266, 350), (412, 350), (412, 369.8), (266, 369.8)], "x", 70, 90, None)])
         out.append(ob)
         for c in clips:  # sprung tongue in each slot
             out.append(slab("tongue", 78.2, 79.2, c - 6, c + 10.2, h - 1.6, h + 1.6, z))
@@ -317,7 +319,9 @@ def open_kit(a, arts):
         [
             during(0, 0.25, mv, 1, (0, 13, 0)),
             during(0.25, 0.6, mv, 1, (190, 0, 0)),
-            during(0.6, 1, mv, 1, (-250, 560, 0)),
+            during(0.6, 0.72, mv, 1, (55, 280, 0)),
+            during(0.73, 0.87, op.hinge, 1, put((79, 217, 190)), (0, 0, 1), 90),  # turned to stand along the back wall
+            during(0.87, 1, mv, 1, (-555, 198, 0)),
         ],
         "Held by one thumbscrew; no tools needed.",
         old["panel_side"],
@@ -331,9 +335,9 @@ def open_kit(a, arts):
             during(0, 0.08, mv, 2, (0, -15, 4)),
             during(0, 0.55, op.hinge, 2, put((0, 25.6, 368)), (1, 0, 0), -28),
             during(0.3, 0.7, mv, 2, (0, -175, -4)),
-            during(0.7, 1, mv, 2, (-250, -70, 0)),
+            during(0.7, 1, mv, 2, (-250, 20, 0)),
         ],
-        "",
+        "Black plastic front. It swings out at the foot and lifts off.",
         old["panel_bezel"],
         ao=(768, 768),
     )
@@ -342,10 +346,12 @@ def open_kit(a, arts):
         "Data cables",
         leads.data_leads(m, arts),
         [
-            during(0, 0.08, mv, 5, (13, 6, 0)),
-            during(0.08, 0.16, mv, 5, (40, 0, 0)),
-            during(0.16, 0.36, mv, 5, (260, -6, 0)),
-            during(0.36, 0.56, mv, 5, (-140, -31, 289)),
+            during(0, 0.08, mv, 5, (100, 0, -15)),  # the data cables' ends off the board and drives, out to the open side
+            during(0.08, 0.16, mv, 5, (130, 0, 0)),
+            during(0.16, 0.24, mv, 5, (0, 0, 100)),
+            during(0.24, 0.3, mv, 5, (20, 15, 0)),
+            during(0.32, 0.368, mv, 5, (0, 0, 204)),
+            during(0.36, 0.4, mv, 5, (-77, -1, 0)),
         ],
         "Two SATA cables and the leads of the front panel.",
     )
@@ -354,11 +360,10 @@ def open_kit(a, arts):
         "Power supply",
         unit.supply(m, arts),
         [
-            during(0.06, 0.14, mv, 5, (0, -16, 0)),
-            during(0.2, 0.28, mv, 5, (0, 0, -20)),
-            during(0.26, 0.88, mv, 5, (313, 0, 0)),
-            during(0.88, 0.94, mv, 5, (0, 0, 309)),
-            during(0.94, 1, mv, 5, (-140, -29, 0)),
+            during(0.4, 0.48, mv, 5, (0, -18, 0)),
+            during(0.58, 0.86, mv, 5, (313, 0, 0)),
+            during(0.86, 0.93, mv, 5, (0, 0, 289)),
+            during(0.93, 1, mv, 5, (-140, -27, 0)),
         ],
         "300 watts, with a fan of its own.",
         was["psu"],
@@ -369,9 +374,9 @@ def open_kit(a, arts):
         "Power leads",
         leads.power_leads(m, arts),
         [
-            during(0, 0.06, mv, 5, (45, 0, 16)),
-            during(0.06, 0.14, mv, 5, (0, 9.1, 0)),
-            during(0.88, 1, mv, 5, (-45, -9.1, -16)),
+            during(0.3, 0.4, mv, 5, (0, 8, 0)),
+            during(0.4, 0.48, mv, 5, (0, 9.1, 0)),
+            during(0.86, 0.96, mv, 5, (0, -17.1, 0)),
         ],
         "A 24-pin plug for the board, four pins for the processor, and one string for the drives.",
         parent="psu",
@@ -396,7 +401,7 @@ def open_kit(a, arts):
             during(0.4, 0.55, mv, 4, (0, -40, 0)),
             during(0.55, 1, mv, 4, (0, -290, -1)),
         ],
-        "",
+        "Writes and reads DVDs and CDs.",
         was["optical"],
         ao=(512, 512),
     )
@@ -405,7 +410,7 @@ def open_kit(a, arts):
         "Card reader",
         unit.reader(m, arts),
         [during(0.3, 1, mv, 4, (0, -250, 0))],
-        "",
+        "Reads the memory cards of cameras, and has a USB socket.",
         was["reader"],
         ao=(256, 256),
     )
@@ -436,7 +441,7 @@ def open_kit(a, arts):
         [
             during(0.38, 0.48, mv, 6, (0, 13.4, -2)),
             during(0.48, 0.8, mv, 6, (200, 0, 0)),
-            during(0.8, 1, mv, 6, (0, -128, -48)),
+            during(0.8, 1, mv, 6, (0, -128, -17)),
         ],
         "92 mm. It blows through the processor cooler, which has no fan of its own.",
         ao=(256, 256),
@@ -450,7 +455,7 @@ def open_kit(a, arts):
             during(0.3, 0.45, mv, 6, (0, 30, -30)),
             during(0.82, 1, mv, 6, (0, -85, -24)),
         ],
-        "",
+        "Leads the front fan's air through the cooler.",
         ao=(256, 256),
     )
     add(
@@ -479,12 +484,12 @@ def open_kit(a, arts):
         "heatsink_cpu",
         "Processor cooler",
         unit.cooler(m, arts),
-        [during(0, 0.6, mv, 7, (200, 0, 0)), during(0.6, 1, mv, 7, (0, -5, -56))],
+        [during(0, 0.6, mv, 7, (200, 0, 0)), during(0.6, 1, mv, 7, (0, -5, -51))],
         "Two copper heat pipes carry the heat up into the fins.",
         ao=(512, 512),
     )
-    add("mainboard", "System board", [board.board(m, arts)], [during(0, 0.08, mv, 8, (0, -2, 0)), during(0.08, 0.34, op.hinge, 8, put((-34, 432, 0)), (0, 0, 1), 28), during(0.34, 0.42, mv, 8, (0, -14, 92)),
-         during(0.42, 0.6, mv, 8, (200, 0, 30)), during(0.6, 0.92, op.hinge, 8, put((-34, 432, 0)), (0, 0, 1), -28), during(0.6, 0.92, mv, 8, (-30, 418.4, 0)), during(0.88, 1, mv, 8, (0, 0, -72))],
+    add("mainboard", "System board", [board.board(m, arts)], [during(0, 0.08, mv, 8, (0, -6, 0)), during(0.08, 0.34, op.hinge, 8, put((-34, 432, 0)), (0, 0, 1), 30), during(0.34, 0.36, mv, 8, (0, -14, 100)),
+         during(0.36, 0.6, mv, 8, (200, 0, 30)), during(0.6, 0.92, op.hinge, 8, put((-34, 432, 0)), (0, 0, 1), -30), during(0.6, 0.92, mv, 8, (-30, 312, 0)), during(0.88, 1, mv, 8, (0, 0, -80))],
         "Intel Q33 chipset with its own graphics. The print names it Cheetah REV.A.", was["board"], ao=(768, 768))  # fmt: skip
     ob, at = board.lever(m, arts)
     add(
@@ -492,7 +497,7 @@ def open_kit(a, arts):
         "Socket lever",
         [ob],
         [during(0, 0.15, op.hinge, 9, put(at), (0, 1, 0), -120)],
-        "",
+        "Holds the socket clamp down.",
         parent="mainboard",
     )
     ob, at = board.clamp(m, arts)
@@ -526,7 +531,7 @@ def open_kit(a, arts):
             f"Memory module {i + 1}",
             [board.memory(m, arts, i)],
             [during(0.1 * i, 0.6 + 0.1 * i, mv, 9, (62, 0, 0))],
-            "DDR2. The board takes up to 8 GB." if not i else "",
+            "DDR2. The board takes up to 8 GB." if not i else "DDR2, like the first module.",
             parent="mainboard",
         )
     add(

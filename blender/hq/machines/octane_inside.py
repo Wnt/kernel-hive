@@ -71,26 +71,26 @@ def _s(z):
 
 # id: name, note, motions (step, by, span), side of its AO map, parent
 INFO = {
-    "keyboard": ("Keyboard", "", [], 1024, None),
-    "mouse": ("Mouse", "", [], 512, None),
-    "cable_rear": ("Cords", "", [(1, (0, 82, 0), (0, 0.12)), (1, (-12, 0, 440), (0.12, 0.24)), (1, (0, 758, 0), (0.24, 0.38)), (1, (12, 0, -440), (0.38, 0.48))], None, None),
+    "keyboard": ("Keyboard", "101 keys in granite, made for SGI.", [], 1024, None),
+    "mouse": ("Mouse", "Three buttons, as IRIX expects.", [], 512, None),
+    "cable_rear": ("Cords", "Power, monitor, keyboard and mouse all plug into the rear.", [(1, (0, 82, 0), (0, 0.12)), (1, (-12, 0, 440), (0.12, 0.24)), (1, (0, 758, 0), (0.24, 0.38)), (1, (12, 0, -440), (0.38, 0.48))], None, None),
     "system_module": ("System module", "Everything but the graphics sits on this one tray. It plugs straight into the frontplane.", [(1, (0, 330, 0), (0.5, 0.82)), (1, (210, 0, 0), (0.82, 1))], 2048, None),
     "main_board": ("Main board", "IP30. No bus joins the parts: HEART and BRIDGE each have their own line to the crossbar on the frontplane.", [], 2048, "system_module"),
-    "memory_strap": ("Strap", "", [(2, _s(90), (0, 1))], 512, "main_board"),
-    "memory": ("Memory modules", "", [(3, _s(60), (0, 1))], 1024, "main_board"),
+    "memory_strap": ("Strap", "A metal plate that holds the memory modules in their sockets.", [(2, _s(90), (0, 1))], 512, "main_board"),
+    "memory": ("Memory modules", "SGI's own kind of module. They go in as pairs.", [(3, _s(60), (0, 1))], 1024, "main_board"),
     "processor": ("Processor module", "A MIPS R10000 with its cache, under the sink.", [(4, _s(12), (0, 0.15)), (4, (0, -16, 0), (0.15, 0.35)), (4, _s(98), (0.35, 1))], 1024, "main_board"),
     "xio_carrier": ("XIO module", "Four slots, A to D, two on each side of one sheet.", [(5, (0, 330, 0), (0, 0.65)), (5, (-210, 0, 0), (0.65, 1))], 1024, None),
-    "xio_lever": ("Bar of the module", "", [(5, (0, 34, 0), (0, 0.2))], 512, "xio_carrier"),
+    "xio_lever": ("Bar of the module", "Sliding it out pushes the module off the frontplane.", [(5, (0, 34, 0), (0, 0.2))], 512, "xio_carrier"),
     "graphics": ("Graphics board", "In slot A. Its picture goes straight to the monitor, not through the main board.", [(6, (0, -18, 0), (0, 0.35)), (6, (94, 0, 0), (0.35, 1))], 1024, "xio_carrier"),
-    "power_supply": ("Power supply", "", [(7, (0, 340, 0), (0, 0.7))], 1024, None),
+    "power_supply": ("Power supply", "It slides in from the rear and plugs straight into the frontplane.", [(7, (0, 340, 0), (0, 0.7))], 1024, None),
     "pci_blank": ("Blank panel", "A cage for three PCI cards goes in here.", [(7, (0, 150, 0), (0.7, 1))], None, None),
-    "bezel": ("Bezel", "", [(8, (0, -110, 0), (0.4, 0.6)), (8, (0, 0, 430), (0.6, 1))], 2048, None),
+    "bezel": ("Bezel", "The plastic front, curved in every direction. Two buttons release it.", [(8, (0, -110, 0), (0.4, 0.6)), (8, (0, 0, 430), (0.6, 1))], 2048, None),
     "cover": ("Cover", "Top and both sides are one moulding.", [(9, (0, 0, 410), (0, 1))], 1024, None),
-    "disk_1": ("Disk, SCSI ID 1", "", [(10, (0, -300, 0), (0, 0.6)), (10, (-250, 0, 0), (0.6, 1))], 1024, None),
-    "disk_2": ("Disk, SCSI ID 2", "", [(10, (0, -300, 0), (0, 0.6)), (10, (-250, 0, 0), (0.6, 1))], 1024, None),
+    "disk_1": ("Disk, SCSI ID 1", "9.1 GB, made by IBM. It slides in on a black sled and plugs itself in.", [(10, (0, -300, 0), (0, 0.6)), (10, (-250, 0, 0), (0.6, 1))], 1024, None),
+    "disk_2": ("Disk, SCSI ID 2", "A second disk of the same kind on a sled of its own.", [(10, (0, -300, 0), (0, 0.6)), (10, (-250, 0, 0), (0.6, 1))], 1024, None),
     "frontplane": ("Frontplane", "The crossbar chip on this board switches the lines from every module.", [(11, (0, 0, 1.5), (0, 0.05)), (11, (0, -300, 0), (0.05, 0.7)), (11, (300, 0, 0), (0.7, 1))], 2048, None),
-    "bay_fan": ("Fan", "", [(12, (0, 90, 0), (0, 1))], 1024, "frontplane"),
-    "chassis": ("Steel case", "", [], 2048, None),
+    "bay_fan": ("Fan", "It sits behind the drive bay and draws air past the disks.", [(12, (0, 90, 0), (0, 1))], 1024, "frontplane"),
+    "chassis": ("Steel case", "The modules slide into it from the rear and the disks from the front.", [], 2048, None),
 }  # fmt: skip
 SPARE = (
     "bezel_lock_pocket",
@@ -177,9 +177,9 @@ def open_kit(a, arts):
                 name, label, out.pop(name), [move(*q) for q in moves], parent, (size, size) if size else None, note=note
             )
         )
-    for name, label, p, deg in (
-        ("door", "Door", (137, -250), 90),
-        ("door_arm", "Arm of the door", desk.octane_front.ARM_PIVOT, 155),
+    for name, label, note, p, deg in (
+        ("door", "Door", "It hides the drive bays, the power button and the reset button.", (137, -250), 90),
+        ("door_arm", "Arm of the door", "It joins the door to the front and swings out with it.", desk.octane_front.ARM_PIVOT, 155),
     ):
         made.append(
             Part(
@@ -188,6 +188,7 @@ def open_kit(a, arts):
                 out.pop(name),
                 [hinge(8, (p[0] + at[0], p[1] + at[1], 200), (0, 0, 1), deg, (0, 0.36))],
                 "bezel",
+                note=note,
             )
         )
     if out:

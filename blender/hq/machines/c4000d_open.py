@@ -154,7 +154,7 @@ NAMES = {
     "panel_glass": ("Glass panel", "Tempered glass. Two screws at the rear hold it.", None),
     "panel_right": ("Right panel", "Behind it run the cables.", (256, 256)),
     "panel_front": ("Front panel", "Pierced steel that lets the air through.", (512, 1024)),
-    "filter_front": ("Front dust filter", "", None),
+    "filter_front": ("Front dust filter", "A fine net behind the front panel keeps the dust out.", None),
     "panel_filter": ("Top dust filter", "Held by magnets.", None),
     "filter_bottom": ("Bottom dust filter", "Slides out at the rear, under the power supply.", (256, 256)),
     "screws_rear": ("Power supply screws", "Four hold the supply to the rear wall.", None),
