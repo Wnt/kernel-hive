@@ -2,7 +2,7 @@
 // what happened. It knows nothing of React; MuseumView owns one of these.
 import {
   AgXToneMapping, BackSide, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Raycaster, Scene,
-  SphereGeometry, Vector2, Vector3, WebGLRenderer, type Object3D, type Texture,
+  SphereGeometry, Vector2, Vector3, WebGLRenderer, type Intersection, type Object3D, type Texture,
 } from 'three';
 import { ExactModels, disposeTree } from './exact';
 import { Bench } from './bench';
@@ -21,6 +21,7 @@ import { buildPlace, gainOf, lightOf, printCard, type HallMachine, type Place, t
 import { FURNITURE } from './guest';
 import { Printers } from './printers';
 import { Seat, screensOf } from './seat';
+import { Spent } from './spent';
 import { inOrder, type Stop, type Thing, type Tour } from './tour';
 import { warm } from './warm';
 import { Visitor } from './visitor';
@@ -75,6 +76,7 @@ export class Hall {
   pointer: [number, number] | null = null;
   private thing: Thing | null = null;
   private lookedAt = 0;
+  private spent = new Spent();
   /** How far the picture's middle is moved, as shares of its width and height. */
   private shift = [0, 0];
   private loupe = new Loupe();
@@ -379,6 +381,7 @@ export class Hall {
     const [place, machine] = [this.places[part], this.machine(part, station)];
     if (!place || !machine) return Promise.reject(new Error(`${station} is not there to open`));
     this.halt();
+    this.spent.press({ kind: 'apart', part, station, unit }, this.pointer);
     return this.bench.open(machine, place, unit, say);
   }
 
@@ -400,11 +403,6 @@ export class Hall {
     this.ray.setFromCamera(at ? new Vector2(
       ((at[0] - box.left) / box.width) * 2 - 1, 1 - ((at[1] - box.top) / box.height) * 2,
     ) : new Vector2(), this.camera);
-  }
-
-  private wallAhead() {
-    const walls = this.places.flatMap((place) => (place?.group.visible ? place.walls : []));
-    return this.ray.intersectObjects(walls, false)[0] as ReturnType<Raycaster['intersectObject']>[0] | undefined;
   }
 
   /** How far one gets from a point before a wall or a ceiling. */
@@ -454,15 +452,19 @@ export class Hall {
   /** The spot on the floor under a point of the page. */
   floorAt(at: [number, number]): [number, number] | null {
     this.castFrom(at);
-    const wall = this.wallAhead();
+    const walls = this.places.flatMap((place) => (place?.group.visible ? place.walls : []));
+    const wall = this.ray.intersectObjects(walls, false)[0] as Intersection | undefined;
     return wall && wall.point.y < 0.3 && this.ground.near(wall.point.x, wall.point.z, 0.6) >= 0
       ? [wall.point.x, wall.point.z] : null;
   }
 
+  /** What a click, a key or a tap anywhere opens now. */
+  aimed() { return this.spent.left(this.thingAt(this.pointer), this.pointer); }
+
   private look(now: number) {
     this.lookedAt = now;
     if (this.away) return;
-    const thing = this.thingAt(this.pointer);
+    const thing = this.aimed();
     if (JSON.stringify(thing) === JSON.stringify(this.thing)) return;
     this.thing = thing;
     this.outline.set(this.shapesOf(thing));
@@ -494,10 +496,7 @@ export class Hall {
 
   private raise() {
     const { clientWidth: w, clientHeight: h } = this.canvas;
-    const { zoom, x, y } = this.loupe;
-    this.camera.setViewOffset(
-      w * zoom, h * zoom, w * (x * zoom - 0.5 + this.shift[0]), h * (y * zoom - 0.5 + this.shift[1]), w, h,
-    );
+    this.loupe.frame(this.camera, w, h, this.shift);
     this.redraw();
   }
 
