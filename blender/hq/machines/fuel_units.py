@@ -10,7 +10,10 @@ from machines.o2_boards import picture
 
 on, rect = lay.on, lay.rect
 FACE = 192.0  # sheets that look out of the open side
-FAN = (on(0, 217)[1], 116.0)  # middle of the rear fan
+BAY = 168.0  # the sheet over the wide bays lies deeper: the drive is 146 mm wide and its place is known from the front
+END = 495.5  # pixel of the front wall
+DEEP = 149.0  # the supply is 150 mm wide, as its plate at the rear shows
+FAN = (230.6, 127.2)  # middle of the rear fan
 
 
 def _box(out, mat):
@@ -247,32 +250,32 @@ def bays(m, arts):
     """Cages of the 5.25 inch bays and of the third disk: riveted to the case."""
     f = m["frame"]
     slots = [
-        geo.box("s", (13, 7, 8), (*on(x, y), FACE - 3), None, 0) for x in (408, 447, 484) for y in (46, 76, 93, 126)
+        geo.box("s", (13, 7, 8), (*on(x, y), BAY - 3), None, 0) for x in (408, 447, 484) for y in (46, 76, 93, 126)
     ]
-    out = [_sheet(m, 393, 488, 21, 129, slots)]
+    out = [_sheet(m, 393, 488, 21, 129, slots, BAY)]
     slots = [geo.box("s", (10, 6, 8), (*on(x, y), FACE - 3), None, 0) for x, y in ((421, 141), (478, 141), (439, 156), (421, 163), (478, 163))]  # fmt: skip
     out.append(_sheet(m, 408, 488, 131, 180, slots))
     box = _box(out, f)
-    box(393, 488, 128, 129, 42, FACE)
-    box(393, 488, 21, 22, 42, FACE)
-    box(393, 488, 21, 129, 42, 43)
+    box(393, 488, 128, 129, 18, BAY)
+    box(393, 488, 21, 22, 18, BAY)
+    box(393, 488, 21, 129, 18, 19)
     box(408, 488, 131, 132, 90, FACE)
     box(408, 488, 179, 180, 90, FACE)
     box(408, 488, 132, 179, 90, 91)
     for q in (57, 93):
-        box(394, 487, q, q + 1, 170, FACE)
+        box(394, 487, q, q + 1, 150, BAY)
     k = ib.loose(arts)
     for q in (40, 74, 109):
         x, y = on(431, q)
-        out.append(geo.box("boss", (17, 7, 2), (x, y, FACE + 1), f, 0.9, 2))
+        out.append(geo.box("boss", (17, 7, 2), (x, y, BAY + 1), f, 0.9, 2))
     # the spring wire that holds the rails
     a = [on(*q) for q in ((412, 24), (446, 24), (452, 72), (441, 134), (438, 134))]
     b = [on(*q) for q in ((412, 24), (409, 60), (420, 134), (423, 134))]
     for w in (a, b):
-        k.wire([(x, y, FACE + 4.4) for x, y in w], 1.0, "silver", 6)
+        k.wire([(x, y, BAY + 4.4) for x, y in w], 1.0, "silver", 6)
     for px in (421, 440):
         x, y = on(px, 134)
-        k.box(9, 3.6, 5, "silver", x, y, FACE + 1.2)
+        k.box(9, 3.6, 5, "silver", x, y, BAY + 1.2)
     return [*out, k.make("bits", m["print"])]
 
 
@@ -281,23 +284,23 @@ def rail(out, k, m, px, py, letter=True):
     x0, y = on(px, py)
     x1 = on(486, 0)[0]
     pl = m["duct"]
-    out.append(geo.box("rail", (x1 - x0, 10, 2.4), ((x0 + x1) / 2, y, FACE + 1.6), pl, 0.6, 1))
-    out.append(geo.box("rail", (14, 14, 3.4), (x0 + 5, y, FACE + 1.6), pl, 1, 2))
-    k.box(x1 - x0 - 44, 1.6, 0.05, "alloy", (x0 + x1) / 2 + 10, y + 1, FACE + 4.02)
+    out.append(geo.box("rail", (x1 - x0, 10, 2.4), ((x0 + x1) / 2, y, BAY + 1.6), pl, 0.6, 1))
+    out.append(geo.box("rail", (14, 14, 3.4), (x0 + 5, y, BAY + 1.6), pl, 1, 2))
+    k.box(x1 - x0 - 44, 1.6, 0.05, "alloy", (x0 + x1) / 2 + 10, y + 1, BAY + 4.02)
 
 
 def optical(m, arts):
     out, k = [], ib.loose(arts)
-    x0, x1 = on(356, 0)[0], on(503, 0)[0]
+    x0, x1 = on(356, 0)[0], on(495, 0)[0]
     y0, y1 = on(0, 55.5)[1], on(0, 23)[1]
     cx, w = (x0 + x1) / 2, x1 - x0
-    out.append(geo.box("cd", (w, y1 - y0, 146), (cx, (y0 + y1) / 2, 45), m["pale"], 0.6, 1))
-    k.box(3, y1 - y0 - 6, 130, "header", x0 - 1, (y0 + y1) / 2, 52, floor=True)
-    for z, ln in ((92, 60), (150, 21)):
+    out.append(geo.box("cd", (w, y1 - y0, 146), (cx, (y0 + y1) / 2, 21), m["pale"], 0.6, 1))
+    k.box(3, y1 - y0 - 6, 130, "header", x0 - 1, (y0 + y1) / 2, 28, floor=True)
+    for z, ln in ((68, 60), (126, 21)):
         k.box(5, 9, ln, "black", x0 - 3, y0 + 12, z - ln / 2, floor=True)
     for x in (x0 + 30, x0 + 110):
         for y in (y0 + 10, y0 + 22):
-            k.box(4, 4, 0.05, "black", x, y, 191.02)
+            k.box(4, 4, 0.05, "black", x, y, 167.02)
     return [*out, k.make("bits", m["print"])]
 
 
@@ -312,7 +315,7 @@ def bar(m, arts):
     f = m["frame"]
     out = []
     box = _box(out, f)
-    main = box(150, 503, 284, 297, FACE + 5.2, FACE + 6.6)
+    main = box(150, 495, 284, 297, FACE + 5.2, FACE + 6.6)
     holes = [geo.cylinder("s", 3.6, FACE - 4, FACE + 12, "z", None, on(px, 290.5), 16) for px in (240, 419)]
     geo.cut(main, holes, f)
     box(162, 486, 283.4, 284.4, FACE - 12, FACE + 6.6)
@@ -323,7 +326,7 @@ def bar(m, arts):
         k.box(x1 - x0, 1.8, 10, "clipgreen", (x0 + x1) / 2, on(0, y)[1], FACE - 12, floor=True)
         k.box(14, 3.4, 13, "clipgreen", x0 + 4, on(0, y)[1], FACE - 13, floor=True)
         k.box(x1 - x0 - 50, 0.8, 3, "silver", (x0 + x1) / 2 + 8, on(0, y)[1] + 1.2, FACE - 8, floor=True)
-    x, y = on(494, 290.5)
+    x, y = on(486, 290.5)
     out.append(geo.prism("rib", geo.rrect(18, 9, 4, 4, x, y), "z", FACE + 6.4, FACE + 7.4, f))
     ib.screw(k, x + 3, y, FACE + 7.4, 3, 1.4)
     out.append(geo.box("clip", (24, 9, 2), (*on(172, 290.5), FACE + 6.6), f, 0.8, 2))
@@ -336,15 +339,15 @@ def bar(m, arts):
 def supply(m, arts):
     out = []
     box = _box(out, m["pale"])
-    box(161, 300, 26, 88, 40, 189, 0.6)
+    box(151, 300, 26, 88, 2, DEEP, 0.6)
     k = ib.loose(arts)
     x, y = on(184, 86)
-    picture(k, "supply", (x, y, 189), (78 * 0.9, 0, 0), (0, 60 * 0.9, 0), 0.05)
+    picture(k, "supply", (x, y, DEEP), (78 * 0.9, 0, 0), (0, 60 * 0.9, 0), 0.05)
     x0, y0 = on(161, 88)
     x1, y1 = on(300, 26)
     for x, y in ((x0 + 5, y0 + 5), (x1 - 5, y0 + 5), (x1 - 5, y1 - 5), (x0 + 5, y1 - 5)):
-        ib.screw(k, x, y, 189, 2.6, 0.8)
-    for z in (62, 96, 130):
+        ib.screw(k, x, y, DEEP, 2.6, 0.8)
+    for z in (28, 62, 96):
         picture(k, "perf", (x1, y0 + 12, z + 30), (0, 0, -30), (0, 28, 0), 0.05)
         picture(k, "perf", (x0 + 40 + z / 2, y0, z), (30, 0, 0), (0, 0, 28), 0.05)
     # its bundle: over the edge, to the board's 24-way socket and to the drives
@@ -356,18 +359,18 @@ def supply(m, arts):
         s, t = math.cos(a) * (2 + i * 0.36), math.sin(a) * (2 + i * 0.36)
         py = ty + (i // 2 - 5) * 4.2
         px = tx + (2.4 if i % 2 else -2.4)
-        way = [(sx, sy + s, 168 + t), (sx + 14, sy + s, 168 + t), (sx + 44 + s, sy - 10, 160 + t), (sx + 76 + s * 1.5, sy - 48 + t, 136 + t), (sx + 90 + s * 1.5, sy - 90 + t * 1.6, 108 + s * 2), (px + s * 0.6, py + t * 0.4, 66), (px, py, 34), (px, py, 27)]  # fmt: skip
+        way = [(sx, sy + s, 130 + t), (sx + 14, sy + s, 130 + t), (sx + 44 + s, sy - 10, 138 + t), (sx + 76 + s * 1.5, sy - 48 + t, 136 + t), (sx + 90 + s * 1.5, sy - 90 + t * 1.6, 108 + s * 2), (px + s * 0.6, py + t * 0.4, 66), (px, py, 34), (px, py, 27)]  # fmt: skip
         k.wire(_smooth(way), 1.3, c, 6)
     k.box(12, 54, 9, "header", tx, ty, 18.7)
-    k.at(sx + 1, sy, 168, ry=90)
+    k.at(sx + 1, sy, 130, ry=90)
     k.tube([(11, 0), (11, 1.6), (9.6, 1.6), (9.6, 0.4)], "black", n=20)
     k.at()
     x, y = on(352, 46)
-    _molex(k, [(sx, sy + 7, 160), (sx + 16, sy + 8, 164), (x - 26, y + 2, 176), (x - 14, y, 158)], (x - 8, y - 4, 150), 1)  # fmt: skip
+    _molex(k, [(sx, sy + 7, 126), (sx + 16, sy + 8, 132), (x - 26, y + 2, 156), (x - 14, y, 158)], (x - 8, y - 4, 150), 1)  # fmt: skip
     return [*out, k.make("bits", m["print"])]
 
 
-LEAD = (on(300, 0)[0], on(0, 88)[1] + 38, 172)  # where the disk's lead leaves the supply
+LEAD = (on(300, 0)[0], on(0, 88)[1] + 38, 146)  # where the disk's lead leaves the supply
 
 
 def disk_lead(m, arts):
@@ -375,7 +378,7 @@ def disk_lead(m, arts):
     k = ib.loose(arts)
     x, y = on(341, 243)
     sx, sy, z = LEAD
-    _molex(k, [(sx, sy, z), (sx + 20, sy - 8, 178), (sx + 34, sy - 52, 184), (x - 34, y + 90, 184), (x - 40, y + 30, 170), (x - 16, y + 4, 112)], (x - 8, y + 4, 104.6), 1)  # fmt: skip
+    _molex(k, [(sx, sy, z), (sx + 20, sy - 8, 158), (sx + 34, sy - 52, 184), (x - 34, y + 90, 184), (x - 40, y + 30, 170), (x - 16, y + 4, 112)], (x - 8, y + 4, 104.6), 1)  # fmt: skip
     return [k.make("bits", m["print"])]
 
 
@@ -432,31 +435,25 @@ def chassis(m, arts):
     f = m["frame"]
     out = []
     box = _box(out, f)
-    box(148, 504, 10, 408, 0, 1.4)  # wall behind the boards
-    box(148, 504, 10, 11.2, 0, 195)
-    box(148, 504, 406.8, 408, 0, 195)
-    front = box(488, 489.2, 11, 407, 1, 195)
-    cuts = [geo.box("s", (8, 42, 149), (on(488, 0)[0], on(0, y)[1], 43.5), None, 0) for y in (39, 75, 111)]
-    cuts.append(geo.box("s", (8, 52, 102), (on(488, 0)[0], on(0, 156)[1], 90), None, 0))
-    cuts += [geo.cylinder("s", r, on(480, 0)[0], on(496, 0)[0], "x", None, (on(0, y)[1], z), 24) for y, z, r in ((219, 146, 36), (313, 86, 38), (371, 62, 25), (371, 138, 25))]  # fmt: skip
-    geo.cut(front, cuts, f)
+    box(148, END, 10, 408, 0, 1.4)  # wall behind the boards
+    box(148, END, 11.6, 12.6, 0, 200.5)
+    box(148, END, 406.8, 408, 0, 200.5)
     # frame round the open side
-    box(148, 504, 10, 23, 195, 196.4)
-    box(148, 504, 393, 408, 195, 196.4)
-    box(148, 160, 23, 393, 195, 196.4)
-    box(488, 504, 23, 393, 195, 196.4)
-    box(148, 504, 23, 24, 184, 195)
-    box(159, 160, 24, 393, 184, 195)
+    box(148, END, 10, 21, 200.5, 202)
+    box(148, END, 393, 408, 200.5, 202)
+    box(148, 160, 21, 393, 195, 196.4)
+    box(488, END, 21, 393, 195, 196.4)
+    box(148, END, 21, 22, 184, 200.5)
     k = ib.loose(arts)
     for i, px in enumerate((189, 226, 264, 302, 340, 379, 417, 456)):  # spring clips that the side panel snaps into
         x, y = on(px, 400)
-        k.box(15, 12, 0.6, "black", x, y, 196.4)
-        k.box(7, 10, 2.6, "silver", x, y + 1, 196.8)
+        k.box(15, 12, 0.6, "black", x, y, 202)
+        k.box(7, 10, 2.6, "silver", x, y + 1, 202.2)
         x, y = on(px - 20 + (i % 3) * 3, 13)
-        k.box(15, 5, 1.6, "header", x, y, 196.4)
-        k.box(12, 3, 2.2, "silver", x, y, 196.4)
+        k.box(15, 5, 1.6, "header", x, y, 202)
+        k.box(12, 3, 2.2, "silver", x, y, 202.2)
     for py in (45, 87, 125, 163, 274, 306, 342, 381):
-        x, y = on(498, py)
+        x, y = on(490, py)
         k.box(10, 9, 0.6, "black", x, y, 196.4)
         k.box(8, 7, 2.8, "silver", x, y, 196.6)
     for px in (150, 200, 250, 300):  # posts under the boards
