@@ -73,11 +73,11 @@ def kit(a, arts):
     P = op.Part
     parts = [
         P("base", "Foot of the display", base, ao=(1024, 1024), note="It stands over the keyboard. All plugs of the keyboard, the mouse and the display are on its rear."),
-        P("panel_cover", "Rear cover", lay(*cover), [op.move(1, (0, 400, 18), (0, 0.55)), op.move(1, (470, 0, 0), (0.55, 1))], ao=(1024, 1024),
+        P("panel_cover", "Rear cover", lay(*cover), [op.move(1, (0, 60, 0), (0, 0.12)), op.move(1, (0, 0, 8), (0.1, 0.18)), op.move(1, (0, 340, 0), (0.12, 0.55)), op.move(1, (470, 0, 0), (0.55, 1))], ao=(1024, 1024),
           note="Moulded in one piece, with an air grille high on its back."),
         P("frame", "Metal frame", [*lay(di.bottom(m)), *part("frame", di.frame)], [op.move(8, (0, 0, 105), (0.4, 1))], ao=(512, 512),
           note="Two straps hold the front frame. The black sheet at the side cools a power transistor."),
-        P("panel_bezel", "Front frame", [*lay(ad.front(m), joint, *di.bezel_inside(m)), *part("pot", di.pot)], [mv(8, (0, -150, 0), (0, 0.5)), op.move(8, (0, 0, 105), (0.5, 1))], ao=(1024, 1024),
+        P("panel_bezel", "Front frame", [*lay(ad.front(m), joint, *di.bezel_inside(m)), *part("pot", di.pot)], [op.move(8, (0, -50, 0), (0, 0.2)), op.move(8, (0, -98.3, 22.4), (0.18, 0.5)), op.move(8, (0, 0, 105), (0.5, 1))], ao=(1024, 1024),
           note="The slide control inside its edge sets the brightness."),
         P("mask", "Black mask", lay(ad.mask(m)), [mv(7, (0, -150, 0), (0, 0.3)), mv(7, (-420, 0, 0), (0.3, 0.6))], ao=(512, 512)),
         P("crt", "Picture tube", [*lay(di.bulb(m)), edge, *part("tube", di.tube_bits)], [mv(7, (0, -330, 0), (0.45, 1))],

@@ -26,6 +26,9 @@ from machines import g5_input as gi
 from machines import g5_shell as sh
 from machines import g5_tower as gt
 from machines import paint, place
+from machines.g5_inside import open_art, open_kit
+
+__all__ = ["art", "build", "open_art", "open_kit"]
 
 UNIT = (355, 20, 0)
 MON = (-60, -30, 0)

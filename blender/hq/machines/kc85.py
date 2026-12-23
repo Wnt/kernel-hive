@@ -81,4 +81,6 @@ def build(a, arts):
     }
 
 
-__all__ = ["art", "build", "geo"]
+from machines.kc85_open import open_art, open_kit  # noqa: E402
+
+__all__ = ["art", "build", "geo", "open_art", "open_kit"]

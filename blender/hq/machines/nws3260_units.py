@@ -142,7 +142,7 @@ def power_leads(m, uv, rects):
         f = i - 3.5
         zt, g = lay.PW4[4], lay.PSU[2] - 2.6  # down in front of the box, then flat below the recess
         cable(k, [(px + f * 2.8, py, zt + 12), (px + f * 2.6, py - 4, zt + 15), (px - 1 + f * 2.4, g, zt + 8), (px - 3 + f * 2.2, g, 58), (px - 6 + f * 2.0, g - 1, 46.5), (px - 14 + f * 1.8, g - 10, 43.3),
-                  (x + 26 + f * 1.8, y + 12, 43.3), (x + 6 + f * 3, y + 3, 38), (x + f * 3.96, y, ZB + 13)], 1.05, c, 4, 3)  # fmt: skip
+                  (x + 26 + f * 1.8, y + 8, 43.6), (x + 9 + f * 2.6, y - 6, 43.4), (x + 2 + f * 3.4, y - 5.6, 37), (x + f * 3.96, y - 0.4, ZB + 13)], 1.05, c, 4, 3)  # fmt: skip
     # second lead: from CN202 down between supply and fan to the blue connector at the board's left edge
     x, y = lay.at(*lay.CN8[:2])
     k.at(x, y, ZB + 3).box(4, 12.4, 7, "switch", floor=True, taper=0.2)
@@ -244,13 +244,13 @@ def scsi_ribbon(m, uv, rects):
     dx = lay.DISK[0] - 5.5
     path = [
         (a, y - 8, z + 0.5),
-        (dx - 24, y - 8, z + 0.5),
-        (dx - 14, y - 8, z + 2),
-        (dx - 6, y - 8, z + 8),
-        (dx - 3, y - 8, z + 16),
+        (dx - 4, y - 8, z + 0.5),
+        (dx - 1.1, y - 8, z + 1.2),
+        (dx - 0.4, y - 8, z + 5),
+        (dx - 0.3, y - 8, z + 16),
     ]
     strip(k, path, w, "rib50", (0, -1, 0), 0.2)
-    k.at(dx + 0.4, y - 8 - w / 2, z + 14).box(9, 69, 6.6, "ribbon", floor=True, taper=0.3)
+    k.at(dx + 2.1, y - 8 - w / 2, z + 14).box(5.6, 69, 6.6, "ribbon", floor=True, taper=0.3)
     return [k.make("bits_ribbon", m["bits"])]
 
 
