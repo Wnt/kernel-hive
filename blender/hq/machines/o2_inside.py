@@ -89,7 +89,7 @@ INFO = {
     "disk_sled": ("Disk sled", "", [(5, (0, 280, 0), (0.4, 0.8)), (5, (45, 0, 0), (0.8, 1))], 1024, None),
     "bay_cover": ("Cover of the second bay", "A second disk goes in here.", [(5, (0, 400, 0), (0, 0.4))], None, None),
     "hard_disk": ("Hard disk", "IBM, 3.5-inch SCSI; one connector carries both data and power.", [(6, off(75), (0, 1))], 1024, "disk_sled"),
-    "av_module": ("Audio and video module", "Its sockets look out through the side of the case.", [(7, (0, 260, 0), (0, 0.6)), (7, (-200, 60, 0), (0.6, 1))], 1024, None),
+    "av_module": ("Audio and video module", "Its sockets look out through the side of the case.", [(7, (1, 0, 0), (0, 0.08)), (7, (0, 260, 0), (0.08, 0.6)), (7, (-201, 60, 0), (0.6, 1))], 1024, None),
     "power_supply": ("Power supply", "Made by Sony. Its fan is the only one of the case.", [(8, (0, 250, 0), (0, 0.6)), (8, (0, 0, 130), (0.6, 1))], 1024, None),
     "top_cover": ("Lid", "", [(9, (0, 0, 470), (0, 0.4))], 512, None),
     "tray_door": ("Door of the CD tray", "", [(9, (0, -90, 0), (0, 0.2)), (9, (190, 0, 0), (0.2, 0.45))], None, None),

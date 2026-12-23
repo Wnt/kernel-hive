@@ -189,6 +189,7 @@ def insides(a, arts, kit):
 
 Y = AT[1]
 # id: name, note, motions (step, by, span), side of its AO map, parent
+RESTS = {"cable_power": ("power_supply",)}  # soft or sliding parts that stay in their holder
 INFO = {
     "tray": ("Tray", "Cast magnesium. The fins under the power supply are part of it, and the fan blows between them.", [], 2048, None),
     "soundbox": ("Sound Box", "Holds the speaker, the microphone and the sockets for headphones and keyboard.", [], 1024, None),
@@ -227,7 +228,7 @@ def open_kit(a, arts):
     made = []
     for name, (label, note, moves, size, parent) in INFO.items():
         part = Part(
-            name, label, objs.pop(name), [q if isinstance(q, dict) else move(*q) for q in moves], parent, note=note
+            name, label, objs.pop(name), [q if isinstance(q, dict) else move(*q) for q in moves], parent, note=note, rests=RESTS.get(name, ())
         )
         part.ao = (size, size) if size else None
         made.append(part)

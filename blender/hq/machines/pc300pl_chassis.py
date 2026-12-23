@@ -107,10 +107,10 @@ def rims(m, k):
     # left: broken where the wall is pressed in
     out.append(strip("rim", x0, LEFT, FRONT, 312, zl, m))
     out.append(strip("rim", x0, LEFT, 340, 420, zl, m))
-    # right: folded inward only between the drive cage and the supply, outward along the cage
-    out.append(strip("rim", 211, x1, 247, 281, z, m))
-    out.append(strip("rim", x1 - 1, 220.4, 40, 221, z, m))
-    out.append(strip("rim", x1 - 1, 220.4, 239, 281, z, m))
+    # right: folded inward between the drive cage and the supply; along the cage flush, as the cover's side ribs pass it
+    out.append(strip("rim", 215.2, x1, 247, 281, z, m))
+    out.append(strip("rim", x1 - 1, x1 - 0.1, 40, 221, z, m))
+    out.append(strip("rim", x1 - 1, x1 - 0.1, 239, 281, z, m))
     k.at(-213.8, 411, zl).tube([(4.4, 0), (4.4, 1.6), (2.4, 1.8), (2.2, 0.6)], "black", "z", 14)
     k.at(-176, 409.5, zl - 5).screw(3.0, h=1.4)
     k.at(63, 409.5, z + 1.0).tube([(2.0, 0), (2.0, 0.15)], "black", "z", 12)
@@ -236,5 +236,5 @@ def chassis(m, arts, obs):
     for x in (-188, -100, -8, 26):
         for y in (84, 236, 380):
             k.at(x, y, 2.8).box(9, 5, 5.0, "housing", taper=0.4)
-    k.at(-207, 97, 2.8).box(9, 22, 14, "housing", taper=0.6)
+    k.at(-213.8, 97, 2.8).box(9, 22, 14, "housing", taper=0.6)  # beside the board's way out of the riser
     return [*obs, *out, k.make("bits_chassis", m["inside"])]

@@ -45,7 +45,8 @@ def logic_board(m, arts):
     f, u = ib.Face(arts, lay.MAIN, "main"), ib.Face(arts, lay.MAIN, "g5blue", True)
     k = f.k
     (w, h), (sx, sy) = lay.MAIN.size, lay.STEP
-    out = [plate(f, m, u, [(0, 0), (0, sy), (sx, sy), (sx, h - 5), (sx + 5, h), (w, h), (w, 0)])]
+    # upper corners rounded like the opening it comes out of
+    out = [plate(f, m, u, [(0, 14), (0, sy), (sx, sy), (sx, h - 5), (sx + 5, h), (w, h), (w, 14), (w - 4, 5), (w - 14, 0), (14, 0), (4, 5)])]
     f.smalls("g5_main")
     f.parts(lay.PARTS)
     cans(k, f, lay.CANS)

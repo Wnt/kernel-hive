@@ -136,3 +136,6 @@ def build(a, arts):
         "panels": panels,
         "bays": {"cage1": ((-215, y + 190, 755), (215, y + 640, 1150)), "cage2": ((-215, y + 660, 755), (215, y + 1095, 1150)), "cage3": ((-215, y + 660, 210), (215, y + 1095, 595))},
     }  # fmt: skip
+
+
+from machines.onyx_open import open_art, open_kit  # noqa: E402, F401
