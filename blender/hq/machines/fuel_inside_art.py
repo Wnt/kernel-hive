@@ -2,12 +2,12 @@
 
 import art
 from indy_inside_art import galvanised
-from machines import fuel_board_art as bb, lisa_inside_art as li, next_inside_art as ni, o2_inside_art as o2
+from machines import fuel_board_art as bb, fuel_case as case, lisa_inside_art as li, next_inside_art as ni, o2_inside_art as o2
 
 SIZE = (4096, 3072)
 COLOURS = o2.COLOURS | {
     "pcb": (bb.GREEN, 0), "pimm": (bb.PIMM, 0), "gfxgreen": ((26, 82, 58), 0), "fin": ((150, 152, 152), 190), "relayyellow": ((226, 188, 48), 0), "purple": (bb.PURPLE, 60), "slot": ((62, 46, 42), 0),
-    "clipgreen": ((58, 156, 120), 0), "wviolet": ((110, 74, 170), 0), "iron": ((62, 62, 66), 60), "amber": ((206, 142, 66), 0), "pale": (bb.ib.PLAIN["pale"], 100), "railblue": ((28, 84, 178), 0), "tin": ((196, 196, 192), 180),
+    "clipgreen": ((58, 156, 120), 0), "wviolet": ((110, 74, 170), 0), "iron": ((62, 62, 66), 60), "amber": ((206, 142, 66), 0), "pale": (bb.ib.PLAIN["pale"], 100), "railblue": ((28, 84, 178), 0), "tin": ((196, 196, 192), 180), "carrier": ((117, 118, 125), 0),
 }  # fmt: skip
 INK = (28, 28, 30)
 
@@ -97,6 +97,21 @@ def dimples():
     return im
 
 
+def openings(shift):
+    """The front wall with its openings, 211 x 476 mm."""
+    k = 4
+    im, d = _blank(211, 476, k, (150, 160, 159))
+    squares, rounds, odd = case.drawing(shift)
+    dark = (17, 18, 20)
+    for x, y, w, h in squares:
+        d.rectangle([q * k for q in (x - w / 2, y - h / 2, x + w / 2, y + h / 2)], fill=dark)
+    for x, y, r in rounds:
+        d.ellipse([q * k for q in (x - r, y - r, x + r, y + r)], fill=dark)
+    for p in odd:
+        d.polygon([(x * k, y * k) for x, y in p], fill=dark)
+    return im.resize((211 * 3, 476 * 3), art.Image.LANCZOS)
+
+
 def artwork(a):
     galvanised(f"{a}/galv.png")
     W, H = SIZE
@@ -104,7 +119,7 @@ def artwork(a):
     shine = art.Image.new("L", SIZE, 0)
     out = {}
     pics = {"main": bb.main_board(), "pimm_board": bb.processor_board(), "graphics": bb.graphics_board(), "dimm": bb.dimm(), "supply": supply_label(), "duct": duct_label("013-3472-002"), "shroud": duct_label("013-3473-001"),
-            "disk": disk_label(), "ribbon": cable_words(), "tag": tag(), "slots": dimples(), "perf": o2.perforated(), "code": o2.code(8)}  # fmt: skip
+            "disk": disk_label(), "ribbon": cable_words(), "tag": tag(), "slots": dimples(), "perf": o2.perforated(), "code": o2.code(8), "wall": openings(False), "field": openings(True)}  # fmt: skip
 
     def add(pic, metal=None):
         r = at.add(pic.convert("RGBA"))
