@@ -45,6 +45,8 @@ def span(kind):
     """(across, along) in mm of a part's outline on the board."""
     if kind in ("net", "ram", "x14", "x16"):
         return {"net": 20.6, "ram": 20.6, "x14": 18.2, "x16": 20.6}[kind], 9.4
+    if isinstance(kind, str) and kind[0] in "ep":
+        kind = int(kind[1:])
     if isinstance(kind, str):
         return (2.6, float(kind[1:])) if kind[0] == "s" else (float(kind[1:]), 2.6)
     return (17.0 if kind == 24 else 9.4), kind / 2 * 2.54 + 1.6
@@ -85,16 +87,35 @@ def card(name, legend, k=3.7):
                 [v * k for v in (u - w / 2 - 0.6, t - h / 2 - 0.6, u + w / 2 + 0.6, t + h / 2 + 0.6)],
                 outline=ia.mix(GREEN, SILK, 0.35),
             )
-            if isinstance(kind, int):
+            if name == "control" and kind != "s15" and str(kind)[0] != "h":
+                capacitor(d, k, *((u - 7.6, t) if t < 120 else (u + 1, t - h / 2 - 3.0)), t < 120)
+            elif isinstance(kind, int):
                 words(im, f"A{n}", u, t - h / 2 - 2.0, 1.2, k, SILK)
                 y = (t + h / 2 + 2.6) * k
                 d.ellipse((u * k - 9, y - 4, u * k + 9, y + 4), fill=(186, 140, 62))
                 for s in (-1, 1):
                     d.line((u * k + s * 9, y, u * k + s * 15, y), fill=(190, 190, 184), width=2)
-    if legend:
+    if name == "control":  # the one card with a straight photo: its legend runs along the side
+        words(im, legend, lay.WIDE - 5.4, 108, 3.4, k, SILK, turn=270)
+        for x, y in ((112, 10.4), (112, 15.8), (134, 10.4), (134, 15.8), (156, 10.4), (18, 145), (45, 145), (68, 145), (127, 114), (147, 114), (171, 114)):  # fmt: skip
+            d.line((x * k - 22, y * k, x * k + 22, y * k), fill=(190, 190, 184), width=2)
+            d.rectangle((x * k - 11, y * k - 4, x * k + 11, y * k + 4), fill=(206, 184, 148))
+            for i, c in enumerate(((150, 60, 40), (40, 36, 34), (176, 44, 40))):
+                d.rectangle((x * k - 7 + 5 * i, y * k - 4, x * k - 5 + 5 * i, y * k + 4), fill=c)
+        for y in (232.5, 237.5):
+            d.rectangle((161 * k, y * k - 7, 173 * k, y * k + 7), fill=(186, 186, 176))
+    elif legend:
         words(im, legend, lay.WIDE * 0.5, 5.6, 2.6, k, SILK, turn=180)
     d.rectangle((0, 0, im.width - 1, im.height - 1), outline=ia.mix(GREEN, GILT, 0.5), width=2)
     return im
+
+
+def capacitor(d, k, x, y, up):
+    """Red dipped capacitor lying on the board, with its two wires."""
+    a, b, c = (4, 9, 15) if up else (9, 4, 15)
+    x, y = x * k, y * k
+    d.line((x, y - c, x, y + c) if up else (x - c, y, x + c, y), fill=(190, 190, 184), width=2)
+    d.rounded_rectangle((x - a - 1, y - b, x + a + 1, y + b), 4, fill=(176, 26, 38))
 
 
 def under(k=3):
@@ -125,6 +146,27 @@ def socket(pins, colour, k=12):
         for i in range(pins // 2):
             y = (ln - (pins / 2 - 1) * 2.54) / 2 + i * 2.54
             d.rectangle([v * k for v in (s, y - 0.5, s + 1.2, y + 0.5)], fill=(176, 176, 168))
+    return im
+
+
+def open_socket(pins, colour, k=12):
+    """Empty socket: gilt mouths of the contacts, two round holes in the web between them."""
+    ln = pins / 2 * 2.54 + 1.6
+    im, d = canvas(9.4, ln, colour, k)
+    for s in (0.9, 8.5):
+        for i in range(pins // 2):
+            y = (ln - (pins / 2 - 1) * 2.54) / 2 + i * 2.54
+            d.ellipse([v * k for v in (s - 0.75, y - 0.75, s + 0.75, y + 0.75)], fill=(196, 172, 112))
+            d.ellipse([v * k for v in (s - 0.35, y - 0.35, s + 0.35, y + 0.35)], fill=(30, 28, 26))
+    for y in (4.2, ln - 4.2):
+        d.ellipse([v * k for v in (3.5, y - 1.2, 5.9, y + 1.2)], fill=ia.mix(colour, (0, 0, 0), 0.6))
+    return im
+
+
+def paper(k=10):
+    """Chip with a blank paper label stuck on it: the version numbers written there are left out."""
+    im = chip(6.4, 19.4, CHIP, k)
+    art.ImageDraw.Draw(im).rounded_rectangle([v * k for v in (0.5, 4.2, 5.9, 15.4)], 8, fill=(222, 214, 184))
     return im
 
 
@@ -457,6 +499,12 @@ def chromedge(path, size=256):
     im.save(path)
 
 
+def dark(source, path):
+    """The two terminal covers: the same finish, much darker in the photos."""
+    im = art.Image.open(source).convert("RGB").resize((512, 512), art.Image.LANCZOS)
+    im.point([round(v * f) for f in (0.46, 0.45, 0.42) for v in range(256)]).save(path)
+
+
 def flank(pins, colour, k=12):
     """Long side of a socket: its coloured wall, and the legs of the chip that go in from above."""
     ln = pins / 2 * 2.54 + 1.6
@@ -471,11 +519,12 @@ def flank(pins, colour, k=12):
 def artwork(a):
     chromate(f"{a}/alto_chromate.png")
     chromedge(f"{a}/alto_chromedge.png")
+    dark(f"{a}/alto_chromate.png", f"{a}/alto_chromdark.png")
     seen = {}
     for name, legend, _ in lay.CARDS.values():
         seen.setdefault("c_" + name, card(name, legend))
     pics = [*seen.items(), ("under", under()), ("fingers", fingers()), ("back", backplane()), ("ribbon", ribbon()), ("fan", fan()), ("mesh", mesh()),
-            ("s14", socket(14, RED)), ("s16", socket(16, TEAL)), ("s18", socket(18, (46, 46, 48))), ("s14e", flank(14, RED)), ("s16e", flank(16, TEAL)), ("s18e", flank(18, (46, 46, 48))), ("chip", chip(6.4, 19.4, CHIP)), ("ram", chip(6.8, 19.6, (78, 62, 92))),
+            ("s14", socket(14, RED)), ("s16", socket(16, TEAL)), ("s18", socket(18, (46, 46, 48))), ("s16o", open_socket(16, TEAL)), ("s18o", open_socket(18, (46, 46, 48))), ("paper", paper()), ("s14e", flank(14, RED)), ("s16e", flank(16, TEAL)), ("s18e", flank(18, (46, 46, 48))), ("chip", chip(6.4, 19.4, CHIP)), ("ram", chip(6.8, 19.6, (78, 62, 92))),
             ("net", chip(7.6, 20.4, (150, 208, 178))), ("rom", chip(13.4, 31, (150, 146, 134))), ("numbers", numbers()), ("breaker", breaker()), ("dsply", tape("DSPLY")),
             ("extended", label(82, 10, [("EXTENDED MEMORY", 5, 4.2)], frame=0, ink=(28, 28, 30))),
             ("warn_disk", label(98, 38, [("WARNING!", 7.5, 3.8), ("DISCONNECT DISK CABLE FROM PM MODULE", 14, 2.2), ("BEFORE PULLING CHASSIS BEYOND FIRST STOP", 18.4, 2.2), ("CAUTION!", 25, 3.4), ("115 VAC EXPOSED IF PULLED BEYOND FIRST STOP", 31.4, 2.1)], frame=1.2)),
