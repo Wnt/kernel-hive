@@ -1,5 +1,5 @@
 {
-  "version": "d59d71a06003",
+  "version": "9b39883a992f",
   "files": {
     "atlas.webp": {
       "size": 2280822,
@@ -266,16 +266,16 @@
       "sha256": "a931b0a4bfc1578af25dd65ebcf243d062fd6705fdc7af299d2035af0a5a962c"
     },
     "hq/cdc6600.far.glb.gz": {
-      "size": 212809,
-      "sha256": "6f33a2ec9467e0e14f7fbec725375fbcb16896b17a0d5fc870e11c276406a35d"
+      "size": 212633,
+      "sha256": "7b1c9c3c3bfd4afc167522d469e78f0b66dee250d3cd811e916d7b67d9df56d2"
     },
     "hq/cdc6600.near.glb.gz": {
-      "size": 3118958,
-      "sha256": "278cb647260a74d54cab9cec5e4000e027f9761a13fdcd779cdd8441e8765bf6"
+      "size": 3200765,
+      "sha256": "59a08725f467954d82a73c4fa019077f4b0cbc57a423c7de43d8172af180e90a"
     },
     "hq/cdc6600.open.glb.gz": {
-      "size": 3007734,
-      "sha256": "7f0c20fc970abacfeb0485d001c6c91b30c5b0577105925f88f536c00ccd7053"
+      "size": 3083603,
+      "sha256": "501ee9b59e4111ec5234540bf9a45c27d4edf958076aabe3209dd7cbf8f01247"
     },
     "hq/cdc6600_console.open.glb.gz": {
       "size": 692282,
@@ -410,8 +410,8 @@
       "sha256": "ac9d5fbe8d495e9c60ec0dd5a55b3f798970fa6ad313ad727c9849b9d471120b"
     },
     "hq/elea9003.open.glb.gz": {
-      "size": 1899935,
-      "sha256": "91496ee19b4b4cf3d9514b40e778640ad561b91112b796d1e58862bfc160386b"
+      "size": 1899933,
+      "sha256": "c9eeeb54783939562a7206ee4a59478313ddc6dab329cb851b884fd81622e4f7"
     },
     "hq/es40.far.glb.gz": {
       "size": 84228,
@@ -646,8 +646,8 @@
       "sha256": "4fc0b13f4d9b313951f55f4b58ad6aafd5f3b52686d1c09eb9f31677714c6c3e"
     },
     "hq/la36.open.glb.gz": {
-      "size": 2199233,
-      "sha256": "659656e7c89f80b366d385ab47a6ae92a1ea167a56bc9e29c20e2cbd31bae12a"
+      "size": 2199187,
+      "sha256": "6f8b3202cbf03a16feabbeab8696f3dc4b41b87991f602b95652d812ee947437"
     },
     "hq/lisa.far.glb.gz": {
       "size": 91328,
@@ -1222,8 +1222,8 @@
       "sha256": "66939ddb3182c01bbee93ead9b861fe87de935536653b92d1f6e1197bcd07e94"
     },
     "hq/vt52.open.glb.gz": {
-      "size": 2489884,
-      "sha256": "8d0c174e5c180822a3595dfccac69a8f929722232f4a91d7639832eadf3d334a"
+      "size": 2490166,
+      "sha256": "23b5cb868f957eb8d434797dcdc65d3cfe9b1b1edb628b672fe4811a33870b57"
     },
     "hq/x200.far.glb.gz": {
       "size": 374423,
