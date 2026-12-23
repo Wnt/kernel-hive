@@ -22,6 +22,23 @@ def slab(x0, x1, y0, y1, z0, z1, mat=None, name="k"):
     return geo.box(name, (x1 - x0, y1 - y0, z1 - z0), ((x0 + x1) / 2, (y0 + y1) / 2, z0), mat, 0)
 
 
+def bored(mat, x, y, z0, z1, r, seat):
+    """Boss with a bore for the shank of a screw, wider up to `seat` for its head."""
+    ob = geo.cylinder("post", r, z0, z1, "z", mat, (x, y), 14)
+    geo.cut(ob, [board.disc(x, y, 1.7, z0 - 1, z1 + 1, 10)])
+    geo.cut(ob, [board.disc(x, y, 2.9, z0 - 1, seat, 10)])
+    return ob
+
+
+def tray_sides(obs):
+    """Room in the tray's side walls: a notch for the front of the drive (W; the top case hides it), and on the left the port
+    wall thinner behind its outer skin, where cartridge cheeks and MIDI sockets slide forward on their way out."""
+    by = {o.name.split(".")[0]: o for o in obs}
+    geo.cut(by["tray"], [slab(229, 236, 165.8, 270.5, 27.2, 60)])
+    geo.cut(by["port_wall"], [slab(-223.95, -220, 160, 283, 9.6, 41)])
+    return obs
+
+
 def psu_shield(m, uv):
     """Dark perforated hood with four cut corners; the rear is open towards the mains inlet."""
     x0, x1, y0, y1, z0, z1, t = X(8), X(668), Y(500), Y(16), Z1 + 1.0, 57.0, 0.8

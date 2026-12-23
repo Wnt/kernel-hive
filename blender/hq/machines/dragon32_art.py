@@ -13,7 +13,7 @@ RED = (216, 48, 42)
 # plain small parts sample a flat patch of the decal atlas each: fewer draws
 SWATCH = {"void": "#050506", "black": "#161618", "soft": "#242426", "rubber": "#5b626b", "nickel": "#bdbcb6", "gold": "#c2a058", "white": "#e4e1d8",
           "grey": "#85898c", "hood": "#4d565e", "lead": "#18181a", "leadgrey": "#8b8e90", "leadwhite": "#dcdad2", "red": "#c9302a", "iron": "#6d6d6a",
-          "blackrib": "#1d1d20", "bay": "#373c41", "dinface": "#34363a", "zinc": "#a39a6c", "dull": "#8a7443", "dinlight": "#74787d", "tan": "#cdac74"}  # fmt: skip
+          "blackrib": "#1d1d20", "bay": "#373c41", "dinface": "#34363a", "zinc": "#a39a6c", "dull": "#8a7443", "dinlight": "#74787d", "tan": "#cdac74", "headerblue": "#2a5aa2"}  # fmt: skip
 
 U = 19.05
 SLOPE = math.degrees(math.atan2(35.4, 163.5))  # of the keyboard panel
