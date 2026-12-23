@@ -11,6 +11,7 @@ import { printBoard, standBoard, type StandingBoard } from './board';
 import { TextureShelf } from './files';
 import { Glass } from './glass';
 import { Ground, placed } from './ground';
+import { KeyBeds } from './keybed';
 import type { KitPart } from './kit';
 import { Loupe } from './loupe';
 import { Outline } from './outline';
@@ -51,6 +52,8 @@ export class Hall {
   readonly bench: Bench;
   /** A machine being used. */
   readonly seat: Seat;
+  /** The keys of its own that go down as they are pressed. */
+  readonly keys = new KeyBeds(() => this.redraw());
   private wasAway = false;
   private ground: Ground;
   private coming: (Promise<void> | null)[];
@@ -89,14 +92,20 @@ export class Hall {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.toneMapping = AgXToneMapping;
     this.scene.add(this.sky);
-    const warmed = (root: Object3D) => warm(root, this.scene, this.renderer, this.camera, () => this.closed);
+    const warmed = (root: Object3D) => {
+      this.keys.prepare(root);
+      return warm(root, this.scene, this.renderer, this.camera, () => this.closed);
+    };
     this.exact = new ExactModels(this.renderer, this.scene, this.shelf, () => this.redraw(), warmed);
     this.bench = new Bench(this.exact, (place, machines) => BareTable.load(this.renderer, place, machines),
       (from, way, far) => this.clearance(from, way, far), () => this.redraw());
     this.seat = new Seat((machine) => {
       const quad = this.glass.quadOf(machine);
       const model = machine.body ?? this.exact.model(machine);
-      return model && { model, screens: quad ? [quad] : screensOf(model), pose: this.printers.poseOf(machine) };
+      const bed = model && this.keys.use(model);
+      return model && {
+        model, screens: quad ? [quad] : screensOf(model), pose: this.printers.poseOf(machine), keys: bed ? () => bed.corners() : undefined,
+      };
     }, () => this.redraw());
     this.glass = new Glass(this.exact, this.seat, this.camera, canvas, (at) => { this.castFrom(at); return this.ray; }, () => this.redraw());
     this.ground = new Ground(tour.parts);
@@ -288,17 +297,12 @@ export class Hall {
   }
 
   /** Whether a point of the page is on the keyboard of the machine in use. */
-  onKeyboard([x, y]: [number, number]) {
-    const box = this.canvas.getBoundingClientRect();
-    const [low, high] = [[Infinity, Infinity], [-Infinity, -Infinity]];
-    for (const key of this.seat.keys) {
-      const at = key.clone().project(this.camera);
-      [((at.x + 1) / 2) * box.width, ((1 - at.y) / 2) * box.height].forEach((value, i) => {
-        low[i] = Math.min(low[i], value);
-        high[i] = Math.max(high[i], value);
-      });
-    }
-    return [x - box.left, y - box.top].every((value, i) => value > low[i] - 8 && value < high[i] + 8);
+  onKeyboard(at: [number, number]) { return this.seat.overKeys(at, this.camera, this.canvas.getBoundingClientRect()); }
+
+  /** The ray through a point of the page. */
+  rayAt(at: [number, number]) {
+    this.castFrom(at);
+    return this.ray.ray;
   }
 
   /** The canvas on the glass has a new frame. */
@@ -483,8 +487,9 @@ export class Hall {
     };
     const walking = visitor.update(dt, loaded);
     const benching = this.bench.update(dt);
+    const pressing = this.keys.update(dt);
     const turning = this.printers.update(dt, this.seat.active);
-    const moving = this.seat.update(dt) || benching || turning || walking;
+    const moving = this.seat.update(dt) || benching || pressing || turning || walking;
     const part = Math.max(0, ground.part(...visitor.at));
     const state = { part, arrived: !visitor.moving, waiting: visitor.moving && !walking };
     const words = JSON.stringify(state);

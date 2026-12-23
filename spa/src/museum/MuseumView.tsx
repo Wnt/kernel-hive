@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSession } from '../data/SessionContext';
 import { useMuseum } from '../state/store';
-import { deviceDrawingFor } from '../ui/device/deviceRegistry';
 import type { RuntimeVMManifestEntry } from '../types';
 import ExhibitPoster from '../ui/ExhibitPoster';
 import { mayDrive } from '../ui/grid/exhibitAccess';
@@ -212,13 +211,12 @@ function Visit({ tour, onError }: {
   const seen = open && thing && thing.kind !== 'board' ? thing : null;
   const station = seen?.station ?? null;
   const part = seen?.part ?? 0;
-  /** Uses a machine where it stands, or on its own page if its screen is not enough for that. */
+  /** Uses a machine where it stands, or on its own page if its screen and keys are not enough for that. */
   const sitAt = (id: string) => {
     const at = state.part;
     const wantedVm = lineup.find((one) => one.id === id);
     if (!drives(wantedVm)) { read(id); return; }
-    const drawn = id !== PRINTER_STATION && deviceDrawingFor(id);
-    if (wantedVm?.transport !== 'streamhost' || drawn || !hall.current?.usable(at, id)) { enter(id); return; }
+    if (wantedVm?.transport !== 'streamhost' || !hall.current?.usable(at, id)) { enter(id); return; }
     noteHallOpen(id);
     letGo();
     setReading(null);

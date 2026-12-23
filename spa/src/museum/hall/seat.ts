@@ -8,6 +8,8 @@ const FOV = 36;
 const SIT_S = 0.9;
 /** How steeply one looks down over the keyboard. */
 const DOWN = 0.25;
+/** A screen that lies back further than this is looked at from above, as something in the hand. */
+const LYING = 0.6;
 /** The part of the picture that the machine may fill. */
 const FILL = 0.95;
 const UP = new Vector3(0, 1, 0);
@@ -19,6 +21,10 @@ export interface Desk {
   keys: Vector3[];
   /** The way the screen faces, level with the floor. */
   facing: Vector3;
+  /** How steeply one looks down, if not as at a computer. */
+  down?: number;
+  /** Every key matters, also in a tall narrow picture. */
+  whole?: boolean;
 }
 
 function corners(mesh: Mesh): Vector3[] {
@@ -68,16 +74,17 @@ function facingOf(screens: Mesh[], front: Vector3) {
       sum.add(b.clone().sub(a).cross(c.clone().sub(a)));
     }
   }
-  sum.y = 0;
-  if (sum.lengthSq() < 1e-12) return front.clone();
-  return sum.normalize().multiplyScalar(sum.dot(front) < 0 ? -1 : 1);
+  const level = new Vector3(sum.x, 0, sum.z);
+  if (level.lengthSq() < 1e-12) return { facing: front.clone(), tilt: 0 };
+  const side = level.dot(front) < 0 ? -1 : 1;
+  return { facing: level.clone().normalize().multiplyScalar(side), tilt: Math.atan2(sum.y * side, level.length()) };
 }
 
 /** Finds the screen and the keyboard of a machine; null when it has no screen. */
 export function deskOf(model: Object3D, screens: Mesh[], front: Vector3): Desk | null {
   const screen = screens.flatMap(corners);
   if (!screen.length) return null;
-  const facing = facingOf(screens, front);
+  const { facing, tilt } = facingOf(screens, front);
   let keys = meshes(model, (name) => name === 'keyboard' || name === 'keys' || name === 'deck').flatMap(corners);
   if (!keys.length) {
     // Not named apart from the machine: what lies before the screen and below it.
@@ -94,7 +101,7 @@ export function deskOf(model: Object3D, screens: Mesh[], front: Vector3): Desk |
           && Math.abs(point.clone().sub(middle).dot(side)) < 0.28;
       });
   }
-  return { screen, keys, facing };
+  return { screen, keys, facing, down: tilt > LYING ? tilt : undefined };
 }
 
 /** Puts an eye that looks `ahead` where these points fill a picture of this shape. */
@@ -117,12 +124,12 @@ export function fillPicture(all: Vector3[], ahead: Vector3, aspect: number, eye:
 }
 
 /** Puts an eye where the desk fills a picture of this shape. */
-export function lookAtDesk({ screen, keys, facing }: Desk, aspect: number, eye: PerspectiveCamera) {
-  const down = keys.length ? DOWN : 0;
+export function lookAtDesk({ screen, keys, facing, down: lying, whole }: Desk, aspect: number, eye: PerspectiveCamera) {
+  const down = lying ?? (keys.length ? DOWN : 0);
   const ahead = facing.clone().multiplyScalar(-Math.cos(down)).addScaledVector(UP, -Math.sin(down));
   const right = new Vector3().crossVectors(ahead, UP).normalize();
   let shown = keys;
-  if (aspect < 1) {
+  if (aspect < 1 && !whole) {
     // A tall narrow picture gives its width to the screen, not to the keyboard's ends.
     const [low, high] = range(screen, (point) => point.dot(right));
     const spare = (high - low) * 0.06;
@@ -153,7 +160,7 @@ export class Seat {
 
   /** `look` gives a machine's model as it stands there now, and its screens. */
   constructor(
-    private look: (machine: HallMachine) => { model: Object3D; screens: Mesh[]; pose?: Pose | null } | null,
+    private look: (machine: HallMachine) => { model: Object3D; screens: Mesh[]; pose?: Pose | null; keys?: () => Vector3[] } | null,
     private redraw: () => void,
   ) {}
 
@@ -168,6 +175,19 @@ export class Seat {
 
   /** The points of the machine's own keyboard. */
   get keys(): Vector3[] { return this.desk?.keys ?? []; }
+
+  /** Whether a point of the page is on that keyboard; `box` is where the picture is. */
+  overKeys([x, y]: [number, number], camera: PerspectiveCamera, box: DOMRect) {
+    const [low, high] = [[Infinity, Infinity], [-Infinity, -Infinity]];
+    for (const key of this.keys) {
+      const at = key.clone().project(camera);
+      [((at.x + 1) / 2) * box.width, ((1 - at.y) / 2) * box.height].forEach((value, i) => {
+        low[i] = Math.min(low[i], value);
+        high[i] = Math.max(high[i], value);
+      });
+    }
+    return [x - box.left, y - box.top].every((value, i) => value > low[i] - 8 && value < high[i] + 8);
+  }
 
   sit(machine: HallMachine): boolean {
     const { near } = this;
@@ -195,6 +215,7 @@ export class Seat {
     this.pose = seen.pose ?? null;
     this.desk = this.pose ? { screen: seen.screens.flatMap(corners), keys: [], facing: front }
       : deskOf(seen.model, seen.screens, front) ?? this.desk;
+    if (this.desk && seen.keys && !this.pose) this.desk = { ...this.desk, keys: seen.keys(), whole: true };
   }
 
   /** Moves on by dt seconds and says whether anything moved. */

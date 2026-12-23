@@ -4,9 +4,11 @@ import { bindingFromManifest } from '../three/archetypeRegistry';
 import { useLiveStream } from '../three/useLiveStream';
 import type { RuntimeVMManifestEntry } from '../types';
 import { LOCAL_KEYS_ATTR } from '../ui/grid/StreamView/keyboardLock';
+import { deviceDrawingFor } from '../ui/device/deviceRegistry';
 import { OnScreenKeyboard } from '../ui/keyboard/OnScreenKeyboard';
 import type { Hall } from './hall/engine';
 import Icon from './icons';
+import { modelKeys } from './modelKeys';
 import { HOLD_MS, listenAtSeat } from './seatInput';
 import { usePicture } from './usePicture';
 import Waiting from './Waiting';
@@ -41,18 +43,25 @@ export default function Seat({ hall, canvas, part, vm, onLeave, onFull }: {
   const [keyed, setKeyed] = useState(true);
   const live = phase === 'live';
 
+  // The model with its keys may come after one has sat down. A machine with a drawing
+  // of its own is used by those keys, and without them needs the page's keyboard.
+  useEffect(() => {
+    setKeyed(deviceDrawingFor(vm.id) ? hall.keys.ready : hall.seat.keys.length > 0);
+  }, [hall, live, vm.id]);
+
   const latest = useRef({ control, live, onLeave, onFull, noteInput });
   useEffect(() => { latest.current = { control, live, onLeave, onFull, noteInput }; });
 
   useEffect(() => {
     if (!hall.sit(part, vm.id, glass)) latest.current.onFull();
-    setKeyed(hall.seat.keys.length > 0);
+    const keys = modelKeys(vm.id, hall, () => latest.current.control);
     const stop = listenAtSeat(canvas, hall, () => ({
       control: latest.current.control,
       onInput: () => { if (latest.current.live) latest.current.noteInput(); },
       onHold: setHolding,
       onLeave: latest.current.onLeave,
       onKeyboard: () => setKeyboard(true),
+      keys,
     }));
     return () => {
       stop();
