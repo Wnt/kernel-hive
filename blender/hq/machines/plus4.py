@@ -87,3 +87,6 @@ def build(a, arts):
         },
         "bays": {"computer": ((x - 138, y + 40, z + 3.2), (x + 138, y + 156, z + 13))},
     }
+
+
+from machines.plus4_open import open_art, open_kit  # noqa: E402,F401
