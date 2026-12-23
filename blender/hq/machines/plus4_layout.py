@@ -70,9 +70,9 @@ AXIAL = [
     (885, 412, 1005, 412, "bead"), (1085, 412, 1200, 412, "bead"), (875, 497, 992, 497, "bead"), (1025, 505, 1140, 505, "bead"), (1560, 505, 1560, 580, "bead"),
     (1010, 590, 1118, 590, "bead"), (1105, 615, 1213, 615, "bead"), (1095, 857, 1205, 857, "bead"), (1535, 120, 1535, 238, "bead"), (1570, 120, 1570, 238, "bead"), (1605, 120, 1605, 238, "bead"),
 ]  # fmt: skip
-# ferrite beads standing on end with a hairpin lead: foot of the bead, foot of the lead
+# ferrite beads standing on end with a hairpin lead: foot of the bead, foot of the lead; the four at CN7 stand free behind the modulator
 STANDING = [
-    *((x, 147, x, 200) for x in (270, 310, 350, 427, 463, 500, 537, 612)), *((x, 260, x, 210) for x in (100, 137, 175, 210)),
+    *((x, 147, x, 200) for x in (270, 310, 350, 427, 463, 500, 537, 612)), *((x, 206, x, 227) for x in (100, 137, 175, 210)),
     *((x, 152, x, 203) for x in (2067, 2108, 2153, 2192, 2238, 2282)), *((x, 118, x, 166) for x in (1667, 1915, 1960, 2000)), (2325, 220, 2325, 268), (2365, 220, 2365, 268),
 ]  # fmt: skip
 # ceramic discs: both pads, diameter mm, lean in degrees (+: towards the left hand of the line between the pads), colour

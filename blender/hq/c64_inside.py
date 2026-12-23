@@ -423,6 +423,7 @@ def c64_open(a, arts):
 
     P, up = op.Part, op.move
     back = (0, c64.REAR - 1.5, c64.PART)
+    jack_at = (39, 100.5, 23.5)  # middle of the aerial socket
     parts = [
         P("base", "Base", base, ao=(1024, 1024), mates=(), note="Three screw posts, the cooling slots and the openings for the ports."),
         P("screws_base", "Case screws", [screws], [up(1, (0, 0, -38), (0.4, 1))], note="Three screws along the front edge of the base."),
@@ -433,7 +434,9 @@ def c64_open(a, arts):
         P("keycaps", "Keycaps", caps, [up(4, (0, 0, 40), (0.45, 1))], "keyboard", ao=(2048, 1024), mates=("panel_lid", "keyboard"), planar=("key",),
           note="PETSCII graphics are printed on the front of the caps."),
         P("shield", "RF shield", shield(m), [up(5, (0, 0, 48), (0.25, 1))], note="Foil-faced card under the main board that keeps radio noise in."),
-        P("mainboard", "Main board", [*board(m, uv, rects), sockets(m, uv)], [up(5, (0, 0, 100), (0, 0.8))], ao=(2048, 1024),
+        P("mainboard", "Main board", [*board(m, uv, rects), sockets(m, uv)],
+          # the aerial socket sits in a closed hole of the base: front edge up, forward out of the hole, then up and level again
+          [op.hinge(5, jack_at, (1, 0, 0), -8, (0, 0.25)), up(5, (0, -6, 0), (0.2, 0.35)), up(5, (0, 0, 100), (0.32, 0.85)), op.hinge(5, jack_at, (1, 0, 0), 8, (0.5, 0.85)), up(5, (0, 6, 0), (0.6, 0.9))], ao=(2048, 1024),
           note="ASSY 250407, from 1983."),
         P("vic_shield", "VIC-II shield can", vic_shield(m), [up(6, (0, 0, 72))], "mainboard",
           note="Covers the video chip and the clock circuit and carries heat away."),
@@ -463,9 +466,7 @@ def c64_open(a, arts):
         "ic_logic": ("Support logic", 14, "Helper chips for addresses, joysticks and the clock."),
     }
     for n, (en, dz, note) in names.items():
-        parts.append(
-            P(n, en, ic[n], [up(7, (0, 0, dz), (0, 0.8) if dz > 30 else (0.2, 1))], "mainboard", note=note)
-        )
+        parts.append(P(n, en, ic[n], [up(7, (0, 0, dz), (0, 0.8) if dz > 30 else (0.2, 1))], "mainboard", note=note))
     rainbow = [
         "#3a2a20",
         "#a8322a",

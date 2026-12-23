@@ -328,7 +328,8 @@ def open_kit(a, arts):
           [op.move(7, (0, 130, 0), (0, 0.4)), op.move(7, sheet - back - Vector((0, 130, 0)), (0.4, 1)), op.hinge(7, back, (0, 0, 1), 180, (0.45, 1))],
           "panel_monitor", (512, 512)),
         P("crt", "Picture tube with its deflection coils", tube,
-          [op.move(8, (0, 275, 0), (0.35, 0.58)), op.move(8, (tube_to.x, 0, tube_to.z), (0.58, 0.82)), op.move(8, (0, tube_to.y - 275, 0), (0.8, 1)),
+          # lowered on the way out: its band is as high as the rear opening under the tab of the top screw
+          [op.move(8, (0, 275, 0), (0.35, 0.6)), op.move(8, (0, 0, -26), (0.385, 0.46)), op.move(8, (0, 0, 26), (0.6, 0.8)), op.move(8, (tube_to.x, 0, tube_to.z), (0.6, 0.82)), op.move(8, (0, tube_to.y - 275, 0), (0.8, 1)),
            op.hinge(8, middle(tube), (0, 0, 1), 52, (0.62, 1))],
           "panel_monitor", (1024, 1024), note="A 9-inch black and white tube, type 9VATP4."),
         P("screen", "Picture", s["screen"], parent="crt"),
@@ -344,9 +345,9 @@ def open_kit(a, arts):
           [op.move(5, (0, 0, 62), (0, 0.25)), op.move(5, (0, -118, 0), (0.2, 0.5)), op.move(5, (-225, 0, 0), (0.5, 0.8)), op.move(5, (0, -62, -70), (0.78, 1))], ao=(512, 512),
           note="23 000 microfarads: it evens out the supply before the regulators."),
         P("mainboard", "Main board", b["mainboard"],
-          [op.move(6, (0, -16, 0), (0, 0.15)), op.move(6, (0, 0, 72), (0.15, 0.45)), op.move(6, (0, -384, 0), (0.42, 0.9)), op.move(6, (0, 0, -20), (0.9, 1))],
+          [op.move(6, (0, 0, 6), (0, 0.08)), op.move(6, (0, -16, 0), (0.08, 0.2)), op.move(6, (0, 0, 66), (0.2, 0.45)), op.move(6, (0, -384, 0), (0.42, 0.9)), op.move(6, (0, 0, -20), (0.9, 1))],
           ao=(1024, 1024), note="ASSY 320008. All the edge connectors are simply tongues of this board."),
-        P("regulators", "Voltage regulators on their heat sinks", b["regulators"], [op.move(9, (-115, -25, 25))], "mainboard", (512, 512),
+        P("regulators", "Voltage regulators on their heat sinks", b["regulators"], [op.move(9, (0, 0, 25), (0, 0.35)), op.move(9, (-115, -25, 0), (0.3, 1))], "mainboard", (512, 512),
           note="Four regulators share the load, each on its own black sheet."),
         *(P(i, n, b[i], [op.move(9, (0, 0, h), (t, t + 0.6))], "mainboard", note=note) for i, n, h, t, note in (
             ("ic_cpu", "Processor MOS 6502", 75, 0.4, "It runs at 1 MHz."),
