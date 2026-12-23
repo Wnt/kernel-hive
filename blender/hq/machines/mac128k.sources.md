@@ -15,3 +15,22 @@ plus a curved face were fitted to them together. Seller photos and video frames 
 | Mouse | 62 x 97 mm body, 37 mm high (was 33) | height from the same page; its 109 mm length is taken to include the cord's strain relief; body from Museums Victoria | MEASURED; what the 109 mm covers is an inference |
 | Rear sockets, left to right from behind | mouse DE-9, drive DB-19, printer DE-9, modem DE-9, sound | `open-sources-2026-12-22/mac128/liittimet-takaa-unaltered.jpg` | photo, order agrees |
 | Right edge of the back, top to bottom | battery door, switch, mains inlet | same photo | photo, order agrees |
+
+## Insides (`mac128k.open.glb`)
+
+Built by `mac128k_inside.py` (parts, steps), `mac128k_chassis.py`, `mac128k_boards.py`, `mac128k_layout.py` (tables), `mac128k_board_art.py` and `mac128k_inside_art.py`.
+**V** = stills of four repair videos of this model (private references, looked at and measured, never used as a texture).
+
+| Item | Modelled | Source | Kind |
+|---|---|---|---|
+| Steps 1-4 | cords, rear case, logic board, analog board | V ZoetLdcn69E, H9dxJ7uNXOA | seen; distances ESTIMATE |
+| Steps 5-8 | insulating card, chassis, drive, tube | V ZoetLdcn69E, _OHPGy6Nu0 | seen loose; order partly ESTIMATE |
+| Logic board | 221 x 221 mm; chips, resistors, capacitors, connectors by name | V _OHPGy6Nu0 25:30 from straight above, scaled on the 2.54 mm pitch of the 68000; margins from ZoetLdcn69E 2:10 | SCALED, about 1 mm; tracks and small resistors by eye |
+| Logic board, depth in the case | shortened to 201 mm (9 %) | the closed model leaves no more between foot and sockets | ESTIMATE: the depth of the foot or of the sockets is a little off |
+| Analog board | outline with the cut corner, large parts | V _OHPGy6Nu0 26:15, flattened from an angle; H9dxJ7uNXOA 7:00 | places about 5 mm, heights by eye: ESTIMATE; small parts filled in |
+| Insulating card | white, red triangle, seven holes over the speaker's place | V H9dxJ7uNXOA 7:35, ZoetLdcn69E 3:25 | form seen; small print ESTIMATE |
+| Chassis | shelf with windows, rear edge with five holes, drive's hood | V H9dxJ7uNXOA 6:55, 7:00, 8:15 | SCALED by eye, about 5 mm |
+| Disk drive | Sony OA-D34V, 400 KB | V _OHPGy6Nu0 8:45-9:25, 21:30 | large parts seen, sizes ESTIMATE |
+| Picture tube | Samsung 9-inch, yoke, braid, labels | V H9dxJ7uNXOA 7:00, TiJTBwFGgXs 9:00 | outline by eye, length ESTIMATE; serial number left out |
+| Harness, leads, ribbon | routes and colours | V H9dxJ7uNXOA 7:00 | by eye |
+| Inside of the rear case | plain walls | V gfLpYNmaSHA 0:00 | wall thickness ESTIMATE; the moulded signatures are not modelled |
