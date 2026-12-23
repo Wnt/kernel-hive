@@ -34,6 +34,18 @@ def art(a):
     return print_art.artwork(a)
 
 
+def open_art(a):
+    from machines import cdc6600_inside_art
+
+    return cdc6600_inside_art.artwork(a)
+
+
+def open_kit(a, arts):
+    from machines import cdc6600_open
+
+    return cdc6600_open.kit(a, arts)
+
+
 def materials(a):
     m = {
         "grey": pl.material("cd_grey", "#66625f", 0.5, grain=a, normal=0.3),
