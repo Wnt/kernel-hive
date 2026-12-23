@@ -90,4 +90,22 @@ describe('taking up something that lies on the table', () => {
     expect(eye.position.y).toBeGreaterThan(eye.position.z);
     for (const key of keys) expect(Math.abs(key.clone().project(eye).x)).toBeLessThanOrEqual(0.951);
   });
+
+  it('lies on its side in a tall picture, its left end up and its keys larger', () => {
+    const screen = [-0.05, 0.05].flatMap((x) => [new Vector3(x, 0.03, -0.04), new Vector3(x, 0.02, -0.01)]);
+    const keys = [-0.06, 0.06].flatMap((x) => [new Vector3(x, 0.01, 0), new Vector3(x, 0.01, 0.045)]);
+    const look = (turned: boolean) => {
+      const eye = new PerspectiveCamera(36, 0.5, 0.01, 50);
+      lookAtDesk({ screen, keys, facing: FRONT, down: 1.3, whole: true }, 0.5, eye, turned);
+      eye.updateMatrixWorld(true);
+      const [left, , right] = keys.map((key) => key.clone().project(eye));
+      for (const point of [...screen, ...keys]) {
+        const { x, y } = point.clone().project(eye);
+        expect(Math.max(Math.abs(x), Math.abs(y))).toBeLessThanOrEqual(0.951);
+      }
+      return { left, long: Math.hypot((right.x - left.x) * 0.5, right.y - left.y) };
+    };
+    expect(look(true).left.y).toBeGreaterThan(0.5);
+    expect(look(true).long).toBeGreaterThan(look(false).long * 1.3);
+  });
 });

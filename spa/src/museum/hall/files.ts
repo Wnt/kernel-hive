@@ -73,7 +73,7 @@ export async function fetchTexture(
   name: string,
   { srgb = true, repeat = true, mipmaps = true, small = false, most = Infinity, shut = false } = {},
 ): Promise<Texture> {
-  const from = /\/(posters|mfp)\//.test(name) ? name : url(name);
+  const from = /^(\/|blob:)|\/(posters|mfp)\//.test(name) ? name : url(name);
   let width = 0;
   const open = async () => {
     const whole = await (small ? reduced : bitmaps).loadAsync(from);

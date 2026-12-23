@@ -21,6 +21,8 @@ import Waiting from './Waiting';
 
 const touch = window.matchMedia('(pointer: coarse)').matches;
 const LOCAL_KEYS = { [LOCAL_KEYS_ATTR]: '' };
+/** Whoever has laid a machine on its side once finds the next one so. */
+let onSide = false;
 /** The hall enlarges its picture itself (hall/loupe.ts), so to the fingers it is never enlarged. */
 const WHOLE = { mode: 'none', s: 1, x: 0, y: 0 } as GestureState;
 
@@ -55,6 +57,8 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
   const [keyboard, setKeyboard] = useState(false);
   /** The model has keys of its own to tap for a keyboard. */
   const [keyed, setKeyed] = useState(true);
+  /** In a tall picture it lies on its side, for its keys to be as large as in a wide one. */
+  const [turned, setTurned] = useState(onSide);
   const live = phase === 'live';
   // A copy that was taken back is over at once; behind the wall it may yet become the visitor's.
   const gone = phase === 'error' && session.message === GONE_MESSAGE && !paused;
@@ -65,6 +69,12 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
   useEffect(() => {
     setKeyed(deviceDrawingFor(vm.id) ? hall.keys.ready : hall.seat.keys.length > 0);
   }, [hall, live, vm.id]);
+
+  useEffect(() => {
+    onSide = turned;
+    hall.seat.turned = turned;
+    hall.redraw();
+  }, [hall, turned]);
 
   // One finger is the trackpad of the station page. The picture is on the glass, so
   // that is where its size on the page is measured, enlarged as it is.
@@ -159,6 +169,18 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
             onClick={() => fingers.setArm(armed ? 'none' : 'right-click')}
           >
             <Icon name="right" />
+          </button>
+        )}
+        {touch && drawing && !drawing.parts && keyed && (
+          <button
+            {...LOCAL_KEYS}
+            type="button"
+            className="museum-icon museum-turn"
+            aria-label="Turn the machine on its side"
+            aria-pressed={turned}
+            onClick={() => setTurned(!turned)}
+          >
+            <Icon name="turn" />
           </button>
         )}
         {touch && !keyed && !keyboard && (
