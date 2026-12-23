@@ -57,6 +57,7 @@ def open_kit(a, arts):
           note="An 8048 microcontroller scans the switches. The metal shell takes the cord, the black socket in the middle the mouse."),
         P("keycaps", "Keycaps", caps, [up(4, 45, top)], "keyboard_board", ao=(1024, 512), note="Light grey for typing, dark grey for commands such as COPY, MOVE and UNDO."),
         P("keys_function", "Function keys", fkeys, [up(5, 30, top)], "keyboard_board", note="Ribbed, without print: the paper strip in front of them says what they do."),
+        # the four clips round each wheel reach 1 mm over its rim and hold it: it snaps out from under them, a touch the real part makes too
         P("wheels", "Thumb wheels", wheels, [up(6, 48, foot)], note="Turning a wheel screws its foot in or out, which sets the slope of the keyboard."),
     ]  # fmt: skip
     kept = {o for p in parts for o in p.objs}

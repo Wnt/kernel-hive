@@ -668,7 +668,7 @@ def chassis(m, arts, uv, rects, br, case):
     k.at(bx + 3.2, -112.4, 17).box(7, 62, 8.6, "socket", floor=True)
     k.box(0.1, 52, 2.4, "gold", x=3.56, z=3.2)
     k.at(bx + 2.6, -112.4, 40).box(5, 70, 8, "socket", floor=True)
-    k.at(bx + 3, -64, 24).box(6, 12, 22, "latch", floor=True)
+    k.at(bx + 1.6, -64, 24).box(3.2, 12, 22, "latch", floor=True)  # ends inside the plug, which goes straight up
     k.at(bx + 3, -162, 20).box(6, 10, 14, "tin", floor=True)
     pcb = geo.prism("bits_plane", [(-170, 8), (-54, 8), (-54, 54), (-170, 54)], "x", bx - 1.6, bx, m["boards"])
     la = pl.layer(pcb.data, "art").data
@@ -766,7 +766,7 @@ def drive_cable(m, uv, rects):
             5,
         )
     k.at(-14, -56, 24.4).box(14.6, 9, 7.4, "orange", floor=True, z=-3.9)
-    k.at(-186.6, -66, 26).box(9, 14, 20, "latch", floor=True)
+    k.at(-187.4, -66, 26).box(5.6, 14, 20, "latch", floor=True)  # between its socket and the disk
     k.at(-3.4, -82.4, 32).box(5, 66, 8.6, "socket", floor=True)
     for i in range(24):  # the fan of wires behind the CD-ROM's plug
         c = ("wred", "white", "wyellow", "wblue", "wgreen", "wblack", "orange")[i % 7]
@@ -827,7 +827,7 @@ def open_kit(a, arts):
         P("cable_drives", "Drive cable", drive_cable(m, uv, rects), [UP(4, 96)], note="Carries SCSI from the main board to the disks and the CD-ROM."),
         P("cable_power", "Power plug", power_plug(m, uv, rects), [UP(4, 62)]),
         P("cable_speaker", "Speaker plug", small_plug(m, uv, rects, lay.WHITE4[0], "bits_plug2"), [UP(7, 30, (0.75, 1)), UP(8, 52)]),
-        P("psu", "Power supply", psu(m, uv, rects, r["psu"]), [up(5, (0, -11, 0), (0, 0.3)), UP(5, 120, (0.3, 1))], ao=(1024, 512), note="150 W, PEX668-31. The outlet feeds the monitor."),
+        P("psu", "Power supply", psu(m, uv, rects, r["psu"]), [up(5, (-1.5, -11, 0), (0, 0.3)), UP(5, 120, (0.3, 1))], ao=(1024, 512), note="150 W, PEX668-31. The outlet feeds the monitor."),
         P("panel_rear", "Rear panel", rear_panel(m, r["panel"]), [up(6, (0, 96, 0))], ao=(1024, 512), note="Off first, so that the ports can come out with the board."),
         P("panel_slot", "Empty slot cover", blank(m, r["blank"]), [], "panel_rear", note="SBus slot 1 is free."),
         P("mainboard", "Main board", [*mainboard(m, uv, rects, br), *r["board"]], [UP(8, 52)], ao=(1536, 768),
@@ -852,7 +852,7 @@ def open_kit(a, arts):
     return {
         "parts": parts,
         "steps": STEPS,
-        "replaces": ["system", "cables", "monitor", "keyboard", "mouse", "screen"],
+        "replaces": ["system"],
         "cables": cables,
         "at": (-60, 130, 0),
     }

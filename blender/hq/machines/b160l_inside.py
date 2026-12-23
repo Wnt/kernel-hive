@@ -284,7 +284,17 @@ def speaker_holder(k, x, y, c):
         bar(*sorted((s * 20.6, s * 26.0)), y - 0.6, y + 2.4, 11.6, 21)
         bar(*sorted((s * 8.6, s * 12.4)), y + 3, f0, 80.6, 84.4)
         k.at(x + s * 9.4, y + 3, 78.0).tube([(0.3, 0), (2.0, 0.2), (2.0, 6.4), (0.3, 6.6)], c, "z", 12)
-    k.at(x, 0, 66).tube([(17.4, y + 5), (17.4, f1), (15.8, f1), (15.8, y + 5), (17.4, y + 5)], c, "y", 32)
+    # the arch stands over the loudspeaker's magnet and is open below, so that the loudspeaker comes out straight
+    k.at(x, 0, 66)
+    ends, n = [(17.4, y + 5), (17.4, f1), (15.8, f1), (15.8, y + 5)], 22
+    turn = [math.radians(-112 + 224 * i / n) for i in range(n + 1)]
+    q = [k._add([(r * math.sin(a), d, r * math.cos(a)) for r, d in ends]) for a in turn]
+    for a, b in zip(q, q[1:], strict=False):
+        for i in range(4):
+            j = (i + 1) % 4
+            k.poly([a + i, b + i, b + j, a + j], c)
+    k.poly([q[0] + i for i in range(4)], c)
+    k.poly([q[-1] + i for i in (3, 2, 1, 0)], c)
 
 
 def card_clip(m, uv, rects):
@@ -357,8 +367,8 @@ def open_kit(m, arts, unit):
         P("panel_case", "Case", u["case"], [up(2, (0, -482, 0), (0, 0.32)), up(2, (0, 0, 135), (0.3, 0.5)), up(2, (0, 966, 0), (0.46, 0.84)), up(2, (0, 0, -135), (0.82, 1))],
           ao=(1536, 1024), note="Painted steel with a plastic front. One cover for the whole computer."),
         P("screws_rear", "Thumbscrews", u["screws"], [up(1, (0, 26, 0))], note="Four of them hold the tray in the case."),
-        P("backplane", "Backplane", backplane(m, uv, rects, br), [up(11, (0, 0, 165), (0.35, 1))], ao=(1024, 512), note="Links the system board, the option slots and the power supply."),
-        P("psu", "Power supply", psu(m, uv, rects, u["inlet"]), [up(11, (0, -16, 0), (0, 0.2)), up(11, (-150, 0, 4), (0.18, 0.7))], ao=(1024, 512), note="200 W, Delta DPS-200QB."),
+        P("backplane", "Backplane", backplane(m, uv, rects, br), [up(11, (0, 0, 165), (0, 0.36))], ao=(1024, 512), note="Links the system board, the option slots and the power supply."),
+        P("psu", "Power supply", psu(m, uv, rects, u["inlet"]), [up(11, (0, -16, 0), (0.3, 0.42)), up(11, (0, 0, 8), (0.42, 0.52)), up(11, (-150, 0, 0), (0.52, 0.94)), up(11, (0, 0, -4), (0.9, 1))], ao=(1024, 512), note="200 W, Delta DPS-200QB."),
         P("shroud", "Fan holder", shroud(m, uv, rects), ao=(512, 512)),
         P("fan_1", "Fan, option side", one_fan(m, uv, rects, 0), [up(10, (0, 0, 100), (0.3, 1))], ao=(512, 512), note="Cools the option cards."),
         P("fan_2", "Fan, processor side", one_fan(m, uv, rects, 1), [up(10, (0, 0, 100), (0.3, 1))], ao=(512, 512), note="Cools the processor and the memory."),
