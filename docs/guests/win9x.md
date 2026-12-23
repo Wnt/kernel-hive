@@ -219,7 +219,7 @@ of it live. Finally it deletes `C:\PRNSRC`, `KFETCH.EXE` and the log.
 3. Print from an app and check `curl -s 127.0.0.1:31477/api/pages`. Close the
    app and the HiveBot greeting window.
 4. Recapture:
-   `CPG_SETTLE=20 CPG_DIRTY_CMD='labctl exec win98se "start notepad"' CPG_MASK="1420,66,166x206 ICQ 2001b contact list: follows the live presence of other stations" checkpoint-guard recapture win98se`.
+   `CPG_SETTLE=8 CPG_DIRTY_CMD='labctl exec win98se "start notepad"' CPG_MASK="1420,66,166x206 ICQ 2001b contact list: follows the live presence of other stations" checkpoint-guard recapture win98se`.
    The scene has no keyboard focus, so the guard needs the dirty command. The
    contact list follows other stations' presence, so it needs the mask. With
    both set, the restore proof was byte-identical.
