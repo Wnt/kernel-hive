@@ -123,7 +123,7 @@ INFO = {
     "cable_anode": ("High voltage lead", "Carries about 12,000 volts while the machine runs.", [hinge(4, (-64, 118, 275), (0, 0, 1), 24, (0, 0.35))], None, "analog_board"),
     "insulating_card": ("Insulating card", "", [(5, (-90, 0, 0))], 512, "analog_board"),
     "chassis": ("Chassis", "Steel shelf between the logic board and the drive, with the drive's hood.", [(6, (0, 190, 0))], 1024, None),
-    "disk_drive": ("Disk drive", "Sony 3.5-inch, single-sided: 400 KB a disk.", [(7, (0, 129, -14.7), (0, 0.6)), (7, (0, 0, 120), (0.6, 1))], 1024, "chassis"),
+    "disk_drive": ("Disk drive", "Sony 3.5-inch, single-sided: 400 KB a disk.", [(7, (0, 129, -8), (0, 0.6)), (7, (0, 0, 120), (0.6, 1))], 1024, "chassis"),
     "picture_tube": ("Picture tube", "Samsung 9-inch monochrome, 512 by 342 dots.", [(8, (0, 60, 0), (0, 0.4)), (8, (0, 0, 260), (0.4, 1))], 1024, None),
     "screen": ("Screen", "", [], None, "picture_tube"),
 }  # fmt: skip
