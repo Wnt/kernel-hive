@@ -5,7 +5,7 @@
     {
       "heading": "Your new desk",
       "blocks": [
-        { "p": "The grey field is a desktop, and the pictures on it are things: folders, documents, a printer. This is where that idea was first sold, in 1981. There is no double-click yet. You point at a thing, and then say what to do with it by pressing a key." },
+        { "p": "The grey field is a desktop, and the pictures on it are things: folders, documents, a printer. This is where that idea was first sold, in 1981. You point at a thing, and then say what to do with it by pressing a key. A double-click opens it too." },
         { "steps": [
           "Click the Directory icon, bottom right. It turns dark: it is selected.",
           "Press F7. On a Star that key says OPEN.",
