@@ -5,6 +5,7 @@ doors, right and left cover, scanner assembly, fax board, top cover with the tou
 paper tray, scanner, lid, sockets and leads are the closed model's own objects. Sources and estimates: m477.sources.md, "Inside".
 """
 
+import commodore as cbm
 import openable as op
 import pipeline as pl
 from machines import m477_open_boards as boards
@@ -12,7 +13,13 @@ from machines import m477_open_drive as right
 from machines import m477_open_frame as fr
 from machines import m477_open_units as units
 from machines import m477_open_fuser as hot
+from machines import m477_open_tray1 as tray1
 from machines import place
+
+try:
+    import bpy
+except ImportError:
+    bpy = None
 
 STEPS = ["Unplug the cables and lift the lid", "Pull out the paper tray and open the front door", "Slide out the cartridge drawer and lift out the four toner cartridges", "Open the rear door and take off both side covers",
          "Lift off the scanner with its document feeder", "Lift off the fax board and the top cover with the touch panel", "Draw the fuser and the transfer belt out at the rear", "Lift out the laser scanner",
@@ -49,15 +56,20 @@ def open_kit(a, arts):
     o = fr.sort(shut, at)
     for n in ("panel_scanner_lid", "panel_front_door", "panel_paper_tray", "panel_rear_door", "screen"):
         o[n] = shut[n]
+    o["panel_front_door"], o["front_door_inner"] = tray1.split(o["panel_front_door"])
     for n, sign in (("cable_net", -1), ("cable_mains", 1)):
         o[n] = [c for c in shut["cables"] if fr.box_of(c, at)[0][0] * sign > 0]
     new = {
-        "frame": fr.frame(m, arts), "panel_rear_door": fr.door_unit(m, arts), "panel_front_door": fr.arms(m, arts), "top_cover": fr.bay(m, arts),
+        "frame": fr.frame(m, arts), "panel_rear_door": fr.door_unit(m, arts), "front_door_inner": fr.arms(m, arts), "top_cover": fr.bay(m, arts),
         "scanner": fr.recess(m), "drawer": units.drawer(m, arts), "belt": units.belt(m, arts), "fuser": hot.fuser(m, arts), "laser": units.laser(m, arts),
         "formatter": boards.formatter(m, arts), "engine": boards.engine(m, arts), "fax": boards.fax(m, arts), "supply": boards.supply(m, arts), "drive": right.drive(m, arts), "fuser_supply": right.fuser_supply(m, arts),
         "fan_toner": right.fan(m, arts, -160.0, 198.0), "fan_supply": right.fan(m, arts, -163.0, 64.0), **{"toner_" + q: units.cartridge(m, arts, q) for q in "kcmy"},
     }  # fmt: skip
-    for n, obs in fr.shades(m).items():
+    tones = {n: bpy.data.materials[n] for n in ("black", "blue", "grey", "plate", "print")}  # of the closed model
+    folded = tray1.parts(m | tones)
+    for obs in folded.values():
+        cbm.swatch(obs, arts["swatch"], tones["print"])
+    for n, obs in [*folded.items(), *fr.shades(m).items()]:
         new[n] = new.get(n, []) + obs
     for n, obs in new.items():
         o[n] = o.get(n, []) + place(obs, at)
@@ -93,8 +105,11 @@ def parts(o, at):
     ]
     mains += [mv(1, (364, 0, 0), (0.35, 0.7)), mv(1, (0, -741, 0), (0.7, 1))]
     tray = [mv(2, (0, -330, 0), (0, 0.45)), mv(2, (-455, 0, 0), (0.4, 0.7)), mv(2, (0, 100, 0), (0.68, 1))]
-    door = [mv(2, (0, -3, 0), (0.58, 0.62)), hinge(2, p(0, -229, 69), X, 90, (0.6, 1)), mv(2, (0, 3, 0), (0.85, 1))]
-    drawer = [mv(3, (0, -215, -14), (0, 0.25)), mv(3, (0, -225, 14), (0.25, 0.5))]
+
+    def door():  # the inner panel goes with it, but stays up when only tray 1 is opened
+        return [hinge(2, p(0, -238, 67.8), X, 90, (0.6, 1))]  # so low that it clears the paper tray's front
+
+    drawer = [mv(3, (0, -215, -7), (0, 0.25)), mv(3, (0, -225, 7), (0.25, 0.5))]
 
     def toner(i):
         return [mv(3, (0, 0, 84), (0.5 + 0.06 * i, 0.82 + 0.06 * i))]
@@ -162,10 +177,15 @@ def parts(o, at):
         P("panel_scanner_lid", "Lid with document feeder", o["panel_scanner_lid"], [hinge(1, p(0, 214, 354), X, -58, (0.3, 1)), hinge(5, p(0, 214, 354), X, 58, (0, 0.3))], "scanner", ao=(1024, 1024), note="Draws in up to 50 sheets and reads both sides in one pass."),
         P("scanner", "Flatbed scanner", o["scanner"], scanner, ao=(1024, 1024), note="A row of light sensors under the glass reads the page line by line."),
         P("panel_paper_tray", "Paper tray", o["panel_paper_tray"], tray, ao=(1024, 512), note=cassette),
-        P("panel_front_door", "Front door", o["panel_front_door"], door, ao=(1024, 1024), note="It is also a small tray for envelopes and thick paper."),
+        P("panel_front_door", "Front door", o["panel_front_door"], door(), ao=(1024, 512), note="Pull it down alone and it becomes tray 1."),
+        P("front_door_inner", "Inner door panel", o["front_door_inner"], door(), ao=(1024, 512), note="Comes down with the door when the toner catch on the left side is pressed."),
+        P("tray1", "Tray 1", o["tray1"], parent="panel_front_door", ao=(512, 512), note="Takes 50 sheets, and also envelopes and thick paper."),
+        P("tray1_guide_left", "Left paper guide", o["tray1_guide_left"], parent="tray1", note="Slides against the edge of the paper to keep it straight."),
+        P("tray1_guide_right", "Right paper guide", o["tray1_guide_right"], parent="tray1", note="Slides against the edge of the paper to keep it straight."),
+        P("tray1_leaf", "Tray 1 extension", o["tray1_leaf"], parent="tray1", ao=(256, 256), note="Folds out to hold up long paper."),
         P("drawer", "Cartridge drawer", o["drawer"], drawer, ao=(1024, 512), note="Carries the four cartridges out to the front in one pull."),
         *(P("toner_" + q, n + " toner cartridge", o["toner_" + q], toner(i), "drawer", ao=(512, 512), note=notes[i]) for i, (q, n) in enumerate(names)),
-        P("panel_rear_door", "Rear door", o["panel_rear_door"], [hinge(4, p(0, 224, 21), X, -90, (0, 0.35))], ao=(1024, 1024), note="Its guides turn the sheet round for printing on the other side.", rests=("chassis",)),
+        P("panel_rear_door", "Rear door", o["panel_rear_door"], [hinge(4, p(0, 234, 20), X, -90, (0, 0.35))], ao=(1024, 1024), note="Its guides turn the sheet round for printing on the other side.", rests=("chassis",)),
         P("cover_left", "Left cover", o["cover_left"], left, ao=(1024, 1024), note="Plastic side cover. It comes off once the paper tray and the doors are open."),
         P("cover_right", "Right cover", o["cover_right"], right, ao=(1024, 1024), note="The slots at the front let the fans breathe."),
         P("top_cover", "Top cover with touch panel", o["top_cover"], top, ao=(1024, 1024), mates=("scanner",), note="Printed pages land on the dark tray in its middle."),

@@ -162,9 +162,9 @@ def build(a, arts):
         "ao_size": {"system": (2048, 2048), "scanner": (2048, 2048), "output_tray": (512, 512), "button_power": (256, 256), "button_toner": (256, 256)},
         "panels": {
             "panel_scanner_lid": {"of": "scanner", "parts": lid, "pivot": at(0, 214, 354), "axis": (1, 0, 0), "deg": -64, "order": 1},
-            "panel_front_door": {"of": "system", "parts": front, "pivot": at(0, -229, 69), "axis": (1, 0, 0), "deg": 90, "order": 1},
+            "panel_front_door": {"of": "system", "parts": front, "pivot": at(0, -238, 67.8), "axis": (1, 0, 0), "deg": 90, "order": 1},
             "panel_paper_tray": {"of": "system", "parts": tray, "pivot": at(0, -238, 5), "move": (0, -260, 0), "order": 1},
-            "panel_rear_door": {"of": "system", "parts": back, "pivot": at(0, 224, 21), "axis": (1, 0, 0), "deg": -90, "order": 1},
+            "panel_rear_door": {"of": "system", "parts": back, "pivot": at(0, 234, 20), "axis": (1, 0, 0), "deg": -90, "order": 1},
         },
         "bays": {"system": (at(-190, -204, 68), at(190, 188, 240))},
     }
