@@ -1,0 +1,7 @@
+<launcher priority="-2" pkg="nfeske/pkg/rcalc/2025-09-08">
+	<route>
+		<service name="Gui"> <child name="wm"/> </service>
+		<service name="Report" label="clipboard"> <child name="wm"/> </service>
+		<service name="ROM" label="clipboard"> <child name="wm"/> </service>
+	</route>
+</launcher>

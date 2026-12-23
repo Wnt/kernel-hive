@@ -1,0 +1,13 @@
+<launcher priority="-2" pkg="genodelabs/pkg/system_shell/2025-04-28">
+	<route>
+		<service name="Gui"> <child name="wm"/> </service>
+		<service name="File_system" label_prefix="config ->"> <parent identity="config"/> </service>
+		<service name="File_system" label_prefix="report ->"> <parent identity="report"/> </service>
+		<service name="File_system" label_prefix="target ->"> <child name="default_fs_rw"/> </service>
+		<service name="File_system" label_prefix="fonts ->"> <child name="fonts_fs"/> </service>
+		<service name="ROM" label="vimrc"> <parent label="config -> vimrc"/> </service>
+		<service name="Report" label="clipboard"> <child name="wm"/> </service>
+		<service name="ROM" label="clipboard"> <child name="wm"/> </service>
+		<service name="RM"> <parent/> </service>
+	</route>
+</launcher>

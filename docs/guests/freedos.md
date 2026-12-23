@@ -12,6 +12,13 @@ vCPUs, Cirrus VGA, SB16, an NE2000 PCI NIC, and a PS/2 relative mouse. The
 machine's existing PC speaker is routed to the same `snd0` backend; this is
 required by Commander Keen 1 and Cosmo's digital effects.
 
+## Doom's display mode
+
+The menu runs `FDOOMVBD.EXE`, FastDoom's VESA direct build: a steady 35 frames per
+second. The default `FDOOM.EXE` draws in the planar mode Y, where every write to
+video memory leaves KVM, and gave 3-7 frames per second here. `FDOOM13H.EXE` is as
+fast but tears. Measured 2026-12-23 on a clone of this station.
+
 ## Game audio configuration
 
 FastDoom is staged with `FDOOM.CFG` selecting Sound Blaster digital effects and

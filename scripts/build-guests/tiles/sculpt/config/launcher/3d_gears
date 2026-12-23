@@ -1,0 +1,7 @@
+<launcher priority="-2" pkg="genodelabs/pkg/mesa_gears/2025-04-28">
+	<route>
+		<service name="Gui"> <child name="wm"/> </service>
+		<service name="Gpu"> <child name="black_hole"/> </service>
+		<service name="ROM" label_prefix="mesa_gpu"> <child name="software_gl"/> </service>
+	</route>
+</launcher>

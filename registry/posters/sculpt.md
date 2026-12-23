@@ -28,10 +28,11 @@ literal.
 
 ## What you're looking at
 
-The dark screen with the node graph is the Leitzentrale at rest. From the
-**Hardware** box, branches run to the platform drivers Sculpt has started — the
-**ps2** input driver, the **vesa fb** framebuffer, **usb** with its **usb hid**
-child, and **ahci** for storage — while **Config**, **Info**, **GUI** and
-**ram fs** sit below as core services. The top bar (**Settings · Files ·
-Components · Network · Log**) switches what the graph shows. Add a component and
-a new node appears, wired live into the system you are watching.
+The screen opens on the Leitzentrale with the **+** menu unfolded. Tick a program
+and watch a new node join the graph while its window opens beside it: a shell, a
+text editor, a web browser on the museum's own internet, two small games, two
+emulated Ataris. Untick it and the node is gone. Behind the menu, branches run
+from the **Hardware** box to the drivers Sculpt has started: the **vesa fb**
+framebuffer, **usb** with its **usb hid** child, **ahci** with the disk the
+programs are read from. Click any node to see what it uses and what it is allowed
+to touch.

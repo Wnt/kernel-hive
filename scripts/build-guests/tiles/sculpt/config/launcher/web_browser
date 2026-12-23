@@ -1,0 +1,15 @@
+<launcher priority="-2" pkg="cproc/pkg/falkon_qt6-jemalloc/2025-04-11">
+	<route>
+		<service name="Gui"> <child name="wm"/> </service>
+		<service name="Nic"> <child name="nic_router"/> </service>
+		<service name="Rtc"> <child name="system_clock"/> </service>
+		<service name="Play"> <child name="black_hole"/> </service>
+		<service name="Record"> <child name="black_hole"/> </service>
+		<service name="Capture"> <child name="black_hole"/> </service>
+		<service name="File_system"> <child name="recall_fs"/> </service>
+		<service name="Report" label="falkon -> shape"> <child name="wm"/> </service>
+		<service name="Report" label="clipboard"> <child name="wm"/> </service>
+		<service name="ROM" label="clipboard"> <child name="wm"/> </service>
+		<service name="RM"> <parent/> </service>
+	</route>
+</launcher>

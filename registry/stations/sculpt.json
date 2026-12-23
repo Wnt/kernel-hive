@@ -10,12 +10,12 @@
         "prelude": "",
         "value": {
           "key": "sculpt",
-          "script": "tiles/serenityos.sh",
-          "outputDir": "SerenityOS",
-          "class": "heavy",
-          "estimated": "~20-60m",
+          "script": "tiles/sculpt.sh",
+          "outputDir": "Sculpt",
+          "class": "fast",
+          "estimated": "~2-4m",
           "automation": "full",
-          "produces": "_disk_image + Kernel (compiled)",
+          "produces": "sculpt.qcow2 (release image + depot packages)",
           "flags": []
         }
       }
@@ -203,12 +203,12 @@
       "depot package manager",
       "runtime sandbox"
     ],
-    "periodBrowser": "Morph (Falkon/WebKit)",
+    "periodBrowser": "Falkon (Qt WebEngine)",
     "iconicApps": [
       "Leitzentrale",
-      "Text editor",
-      "Terminal",
-      "System log"
+      "System shell",
+      "Falkon web browser",
+      "Numpty Physics"
     ],
     "blurb": "A microkernel desktop where the running system is a live, editable graph of components. Genode Labs\u2019 Sculpt turns the OS itself into the interface: every driver, service and application is a node you can add, connect and inspect on screen."
   },
@@ -225,14 +225,14 @@
     "resetMode": "loadvm",
     "snapshot": "golden",
     "mouse": "PASS",
-    "keyboard": "UNVERIFIED",
-    "fixture": "Genode Sculpt 25.04 Leitzentrale at 1024x768: the component graph (Hardware -> ps2 / vesa fb / usb+usb hid / ahci / nic; Config, Info, GUI, ram fs in use, depot, nic router) with the '+' menu open on its Options tab (acpi support, audio, black hole, mixer, system clock, touchpad, trace logger, vm fs) and the Network panel showing Wired 10.99.0.38/24; pointer parked at (701,451). Baked 2026-09-09 with savevm on the shipped device set (q35, AHCI, EHCI usb-mouse+usb-kbd, e1000 on tap sculptrn0); loadvm restores framebuffer-identical (diff bbox None) and the pointer drives afterwards."
+    "keyboard": "PASS",
+    "fixture": "Genode Sculpt 25.04 at 1024x768: the component graph with a window manager running, and the '+' menu open on Options, which lists thirteen programs (3d gears, asteroids, atari 800, atari falcon, bubble universe, calculator, cpu monitor, lua playground, nano3d, physics game, system shell, text editor, web browser). Every one starts from the depot on the station's own disk; windows open in front of the graph and take the keyboard on a click. Network Wired on 10.99.0.38/24, its panel closed; pointer parked at (701,451). Captured 2026-12-23 with checkpoint-guard on the shipped device set."
   },
   "migrationExceptions": [
     "pointer-vmmouse-implicit"
   ],
   "notes": [
-    "scaffolded from serenityos on 2026-09-09; TODO: media, museum, spa"
+    "recapture: CPG_DIRTY_CMD must send F12 through reset-hmp.sock (typing changes nothing in this scene); the exact line is in docs/guests/sculpt.md"
   ],
   "retronet": {
     "planes": [
