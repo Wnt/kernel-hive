@@ -75,6 +75,21 @@ def bulkhead(m, y):
     return out
 
 
+def strip(k, x, y, n, along, z, step=9.5):
+    """Barrier strip: black, a screw in every compartment."""
+    ln = n * step + 3
+    ax, ay = (ln, 16) if along == "x" else (16, ln)
+    bar(k, x - ax / 2, x + ax / 2, y - ay / 2, y + ay / 2, z, z + 8, "black")
+    for i in range(n + 1):
+        q = -ln / 2 + 1.5 + i * step
+        a, b = (x + q, y) if along == "x" else (x, y + q)
+        w, d = (1.4, 16) if along == "x" else (16, 1.4)
+        bar(k, a - w / 2, a + w / 2, b - d / 2, b + d / 2, z + 8, z + 14, "black", False)
+        if i < n:
+            a, b = (a + step / 2, b) if along == "x" else (a, b + step / 2)
+            rod(k, 3.2, "z", z + 8, z + 10, a, b, "tin", 6)
+
+
 def fittings(k):
     """Small and printed things on the sheets."""
     facing(k, "r", lay.BULK_F + 1, 98, Z0 + 1, Z1 - 2, lay.CARD_X - 12.3, "numbers")
@@ -133,18 +148,23 @@ def harness(k):
             "nylon",
             4,
         )
-    for i, c in enumerate(("loomo", "loomr", "loomw", "loomo", "lugy", "black")):  # over the tray to the backplane
+    x, y = lay.TB1
+    strip(k, x, y, 6, "y", Z0 + T, 13)  # barrier strip TB1 on the tray, two plates joining its screws in pairs
+    for i in (0, 2):
+        bar(k, x - 7, x - 2, y - 38 + 13 * i, y - 16 + 13 * i, Z0 + T + 10, Z0 + T + 11, "tin")
+    for i, c in enumerate(("loomo", "loomr", "loomw", "loomo", "lugy", "black")):  # over the tray to the barrier strip
+        to = y - 32.5 + 13 * i
+        crimp = lug(k, (x + 4, to, Z0 + T + 11.5), (x + 13, to, Z0 + T + 13), "lugb", 2.8)
         q = 3.4 * (i % 3) + r.uniform(-1, 1)
         cable(
             k.at(),
             [
-                (74, 552 + q, 300 - 3 * i),
-                (72, 550 + q, 262 - 3 * i),
-                (58 - q, 540, 190),
-                (38 + q, 520 + 2 * i, 104),
-                (4, 470 + q, 34 + 3 * (i // 3)),
-                (-60, 400 + q, 17 + 3 * (i // 3)),
-                (-118, 336 + q, 17),
+                (74, 520 + q, 300 - 3 * i),
+                (72, 508 + q, 262 - 3 * i),
+                (58 - q, 478, 190),
+                (38 + q, 452 + 2 * i, 104),
+                (18, 424 + q, 38 + 3 * (i // 3)),
+                crimp,
             ],
             1.7,
             c,
@@ -201,7 +221,7 @@ COLOUR = {
     "net": "black",
     "ram": "black",
 }
-TOPS = {14: "s14", 16: "s16", 18: "s18", 22: "s18", 24: "s18", "x14": "s14", "x16": "s16"}
+TOPS = {14: "s14", 16: "s16", 18: "s18", 22: "s18", 24: "s18", "x14": "s14", "x16": "s16", "e16": "s16o", "e18": "s18o"}
 
 
 def part(k, kind, x, y, z):
@@ -211,9 +231,13 @@ def part(k, kind, x, y, z):
         k.at(x, y, z).box(*((ln, 2.4) if kind[0] == "s" else (2.4, ln)), 6.0, "chip")
         return
     n = kind if isinstance(kind, int) else {"x14": 14}.get(kind, 16)
+    state = kind[0] if kind in ("e16", "e18", "p16", "p18") else ""
+    if state:  # an empty socket, or a chip under a paper label
+        n = int(kind[1:])
+        kind = kind if state == "e" else n
     ln = n / 2 * 2.54 + 1.6
     w = 17.0 if kind == 24 else 9.4
-    k.at(x, y, z, rz=0 if isinstance(kind, str) else 90)  # the box's length lies along y before the turn
+    k.at(x, y, z, rz=0 if isinstance(kind, str) and not state else 90)  # the box's length lies along y before the turn
     if kind == "ram":
         k.box(7.8, ln - 1, 1.2, "tin", taper=0.1)
         k.box(6.8, ln - 1.4, 2.4, "ceramic", z=1.2, top="ram")
@@ -223,13 +247,15 @@ def part(k, kind, x, y, z):
         k.box(7.8, 20.6, 7.4, "net", z=1.6, top="net")
         return
     f = len(k.t)
-    k.box(w, ln, 4.4, COLOUR[kind], top=TOPS.get(kind))
-    u0, v0, u1, v1 = k.rects[TOPS[kind] + "e"][0]
+    k.box(w, ln, 4.4, COLOUR[n if state else kind], top=TOPS[kind])
+    u0, v0, u1, v1 = k.rects[TOPS[n if state else kind] + "e"][0]
     k.t[f + 1] = k.t[f + 3] = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]  # coloured wall and legs
+    if state == "e":
+        return
     if kind == 24:
         k.box(13.6, ln - 2.4, 4.0, "ceramic", z=4.4, top="rom", taper=0.3)
     else:
-        k.box(6.3, ln - 2.6, 3.6, "chip", z=4.2, top="chip", taper=0.3)
+        k.box(6.3, ln - 2.6, 3.6, "chip", z=4.2, top="paper" if state else "chip", taper=0.3)
 
 
 def lever(k, y, z, side):
@@ -264,8 +290,8 @@ def card(n):
             k.poly([j + p, j + (p + 1) % 4, i + (p + 1) % 4, i + p], "cardedge")
         # contacts at the backplane, tongues at the lever edge
         for u, w, c0, c1 in [
-            (lay.WIDE / 2, 158.0, a - 12, a),
-            *((sum(t) / 2, t[1] - t[0], x, x + 12) for t in tongues),
+            (lay.WIDE / 2, 158.0, x - lay.DEEP, a),
+            *((sum(t) / 2, t[1] - t[0], x, x + 14.5) for t in tongues),
         ]:
             yy = y1 - u
             bar(k, c0, c1, yy - w / 2, yy + w / 2, z - T, z, "cardedge")
@@ -290,7 +316,7 @@ def card(n):
 
 def sockets(k):
     """The connectors of the backplane that take the cards, and the guides at both sides."""
-    a = lay.CARD_X - lay.LONG
+    a = lay.CARD_X - lay.DEEP + 12
     for n in range(1, lay.SLOTS + 1):
         z = lay.slot(n) - T / 2
         for s in (-1, 1):
@@ -483,7 +509,7 @@ def mid_chassis(k):
 
 
 def mid_drive(k):
-    slide(k, 223.2, 228, 40, 590, 450, 486)
+    slide(k, 223.2, 227.6, 40, 590, 450, 486)
 
 
 def chassis_slides(k):
@@ -506,16 +532,18 @@ def screws(m, arts):
 def gilt(m, obs, size=360.0):
     """Lay the drawn chromate tile over every sheet in true size, each sheet from another place of it. Cut edges, lips and
     the rear cross bar are the bright gold of the folds."""
-    bright = m["chromedge"]
+    bright, dark = m["chromedge"], m["chromdark"]
     for nr, ob in enumerate(obs):
         if not any(x and x.name == m["chromate"].name for x in ob.data.materials):
             continue
         la = pl.layer(ob.data, "art").data
         ob.data.materials.append(bright)
+        if ob.name.split(".")[0] == "termcover":
+            ob.data.materials[0] = dark
         last, gold = len(ob.data.materials) - 1, ob.name.split(".")[0] in ("crossbar", "bulklip", "toplip")
         du, dv = nr * 0.381 % 1, nr * 0.617 % 1
         for f in ob.data.polygons:
-            if ob.data.materials[f.material_index].name != m["chromate"].name:
+            if ob.data.materials[f.material_index].name not in (m["chromate"].name, dark.name):
                 continue
             n = [abs(v) for v in f.normal]
             i, j = ((1, 2), (0, 2), (0, 1))[n.index(max(n))]

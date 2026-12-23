@@ -226,7 +226,7 @@ def denoise(pixels):
     tree.links.new(clean.outputs[0], done.inputs[0])
     scene.render.image_settings.file_format = "OPEN_EXR"
     scene.render.filepath = path
-    bpy.ops.render.render(write_still=True, scene="denoise")
+    bpy.ops.render.render(write_still=True, scene=scene.name)  # a second one gets another name
     result = bpy.data.images.load(path)
     out = np.empty(size * size * 4, np.float32)
     result.pixels.foreach_get(out)

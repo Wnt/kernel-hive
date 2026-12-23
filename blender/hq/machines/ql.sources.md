@@ -79,3 +79,35 @@ UK distributor; a museum page (`open/LAHTEET.md`) says Taxan. `manual/s2`, `s3`,
 | Runs of all leads | free | none | ESTIMATE |
 
 Not modelled: network and aerial leads (the monitor is on RGB), extra cartridges, manual, scratches and stickers.
+
+## Inside
+
+The opened computer (`ql_open.py`, `ql_openboard.py`, `ql_opendrive.py`, `ql_layout.py`, `ql_inart.py`; `ql_layout_tracks.py` holds the traced copper). Board: **Issue 6**, marked
+"sinclair QL (c) 1984 ISS.6". P = eBay 128208785310, photos 15, 16 and 20 to 23 (the machine of the closed model, opened), SM = Sinclair QL Service Manual, October 1985
+(spectrumcomputing.co.uk), ZX = photos of the opened ZX Microdrive on oldcomputr.com and hackaday.com, a sister of the QL's drives, used for the head and the underside. V = stills of videos of other opened QLs (`ql-video-refs/ql/`).
+Pictures were used for comparison only; every label and both faces of the boards are drawn. The monitor stays closed.
+
+| Part | What was read | Source | Status |
+|---|---|---|---|
+| Order of the work | eight case screws, top half, keyboard, drives (two screws from above, one from below each), main board | SM section 2 | read |
+| Board outline, chips, connectors, small parts | three squared-up photos tied to the 0.1 inch pin rows and to the rear openings; stretched up to 2 % across and shortened 1.7 % in depth to meet the closed model | P, checked against SM fig. 5.2 | SCALED |
+| Chip markings | read where legible: 68008, CLA2310 (ZX8301), ZX8302, 8049, two ROMs, RAM, 74LS chips, MC1377, ULA 2G007E; no serial numbers | P | SCALED |
+| Two resistors soldered over the ZX8302 | a modification of the period, seen on two machines; the thin black wire from their joint to IC38 is on one only and is left out, because the chip lifts off | P22, V internals/jaahdytyslevy | SCALED |
+| Sockets | IC18 (red), IC22, IC23, IC24, IC33 and IC34 stand in sockets, the other chips are soldered | P20, P22 | SCALED; height 3.6 mm ESTIMATE |
+| Tracks, top | traced from P22 squared up on the pads, the right end from P21; about 1 mm | P21, P22 | SCALED where visible; under parts, sockets and shadows the lines are carried on: ESTIMATE, listed apart as `TOP_HIDDEN` |
+| Tracks, underside | traced from one video still squared up on the pads; places within 1 to 2.5 mm | V pcb/emolevyn-alapuoli | SCALED; `BOTTOM_HIDDEN` and what the still blurs: ESTIMATE |
+| Heights above the board, reset switch, bodies of the NET jacks | not measurable from above | P | ESTIMATE |
+| Heat sink and regulator | 8 + 8 fins, MC7805CT with one screw, three-way plug | P | SCALED; height ESTIMATE |
+| Microdrive chassis | 72 mm wide, scale from the 20 mm between the pegs of the test jig | P, SM fig. 4.1 | SCALED |
+| Microdrive board, head, switch, ribbon | ULA 2G007E, MC78M05CT, Burgess microswitch, tape head with two gaps | P; head and rear face also ZX | SCALED |
+| Microdrive motor | 29 mm across, 20 mm high; its screws are 25 mm apart | ZX | ESTIMATE |
+| Tin shield of the drive board, underside of the chassis | partly visible | P, ZX | ESTIMATE |
+| Lower screw of each drive | moved about 5 mm to meet the screw of the closed model | SM | SCALED, then moved |
+| Speaker | glued to the floor below the drives; place within 5 mm | SM | ESTIMATE |
+| Keyboard | keys held by sleeves, rubber mat with domes, membrane with tails of 9 and 11 ways, aluminium plate with six screws | SM section 2, P | order and plate SCALED; heights of the layers ESTIMATE |
+| Membrane | paths traced from a still that shows the whole sheet; clear on the real machine, drawn opaque in the grey of the plate below | V keyboard/kalvo-l8P8wsdjCFo-02m35s | SCALED; not see-through |
+| Tails | under the plate to its front lip, folded back to their sockets; yellow tape over both | P20, P23 | SCALED; radius of the fold ESTIMATE |
+| Flat cable of each drive | one ribbed band rolled up between drive and board; it stays whole on the drive when that is lifted out | P21 | SCALED; its end at the main board is not drawn joined |
+| Lamp leads and plug | colours and run | P | SCALED; exact run ESTIMATE |
+| Posts and ribs of the case | rear posts and those beside the drives from the photos, the rest from the screws | P | places SCALED, sizes ESTIMATE |
+| Stand-ins of the closed model | board strips, modulator block, sill, guide and roller give way to the real parts; a hidden wall beside the second drive, a little of the ribbed end from inside and thin strips across the rear sockets are cut away. Black screens behind vents, drive slots and sockets rise with the top half: they stand for the dark inside of the closed case, the real one has none | - | changed |

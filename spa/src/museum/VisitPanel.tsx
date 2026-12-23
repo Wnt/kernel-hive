@@ -1,17 +1,19 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { useMuseum } from '../state/store';
 import FloorPlan from './FloorPlan';
+import type { EnrichedVM } from '../types';
 import type { Stop, Thing, Tour } from './hall/engine';
 
 const touch = window.matchMedia('(pointer: coarse)').matches;
 
 /** Everything around the picture: where am I, what is this, open it, move on. */
 export default function VisitPanel({
-  tour, stop, part, waiting, mouse, thing, listed, planOpen,
-  onPlan, onGo, onRoom, onStep, onRead, onUse, onApart, onList, onFree, onTour,
+  tour, lineup, stop, part, waiting, mouse, thing, listed, planOpen,
+  onPlan, onGo, onRoom, onStep, onRead, onUse, drives, onApart, onList, onFree, onTour,
 }: {
   tour: Tour;
+  /** Every machine there is to see, with or without a station. */
+  lineup: EnrichedVM[];
   /** null while walking freely. */
   stop: Stop | null;
   part: number;
@@ -28,13 +30,14 @@ export default function VisitPanel({
   onStep: (by: 1 | -1) => void;
   onRead: (station: string) => void;
   onUse: (station: string) => void;
+  /** Whether this visitor may use a machine. */
+  drives: (vm: EnrichedVM) => boolean;
   /** Takes the machine in front apart. */
   onApart: () => void;
   onList: (part: number) => void;
   onFree: () => void;
   onTour: () => void;
 }) {
-  const lineup = useMuseum((state) => state.listedVms);
   const machines = useMemo(() => {
     const shown = new Map(tour.stops.flatMap((one) => (one.station && one.part ? [[one.station, one] as const] : [])));
     return lineup.flatMap((vm) => {
@@ -106,14 +109,14 @@ export default function VisitPanel({
                   <>
                     <button type="button" onClick={() => onRead(vm.id)}>Read about it</button>
                     {machine?.open && <button type="button" onClick={onApart}>Take it apart</button>}
-                    <button type="button" className="is-main" onClick={() => onUse(vm.id)}>Use this machine</button>
+                    {drives(vm) && <button type="button" className="is-main" onClick={() => onUse(vm.id)}>Use this machine</button>}
                   </>
                 ) : <button type="button" onClick={() => onList(part)}>{part ? 'Machines in this room' : 'Highlights'}</button>}
               </div>
             </div>
             <button type="button" className="museum-step" aria-label="Next stop" onClick={() => onStep(1)}>›</button>
           </section>
-        ) : thing ? <Sight tour={tour} thing={thing} onRead={onRead} onUse={onUse} onApart={onApart} onList={onList} />
+        ) : thing ? <Sight tour={tour} lineup={lineup} thing={thing} onRead={onRead} onUse={onUse} drives={drives} onApart={onApart} onList={onList} />
           : <FreeHint mouse={mouse} label={waiting ? 'Opening the room…' : label} />}
         <nav className="museum-eras" aria-label="Rooms" ref={eras}>
           {tour.parts.map((one, i) => (
@@ -150,16 +153,18 @@ function FreeHint({ mouse, label }: { mouse: 'held' | 'free' | 'refused'; label:
 }
 
 /** What is in the middle of the picture, and what can be done with it. */
-function Sight({ tour, thing, onRead, onUse, onApart, onList }: {
+function Sight({ tour, lineup, thing, onRead, onUse, drives, onApart, onList }: {
   tour: Tour;
+  lineup: EnrichedVM[];
   thing: Thing;
   onRead: (station: string) => void;
   onUse: (station: string) => void;
+  /** Whether this visitor may use a machine. */
+  drives: (vm: EnrichedVM) => boolean;
   /** Takes the machine in front apart. */
   onApart: () => void;
   onList: (part: number) => void;
 }) {
-  const lineup = useMuseum((state) => state.listedVms);
   const vm = thing.kind !== 'board' ? lineup.find(({ id }) => id === thing.station) : undefined;
   const opens = vm && tour.parts[thing.part].machines.find(({ id }) => id === vm.id)?.open;
   return (
@@ -168,7 +173,7 @@ function Sight({ tour, thing, onRead, onUse, onApart, onList }: {
       <span>
         {vm ? (
           <>
-            {thing.kind === 'machine' && (
+            {thing.kind === 'machine' && drives(vm) && (
               <button type="button" onClick={() => onUse(vm.id)}>{!touch && <kbd>Click</kbd>} Use this machine</button>
             )}
             <button type="button" onClick={() => onRead(vm.id)}>{!touch && <kbd>E</kbd>} Read about it</button>

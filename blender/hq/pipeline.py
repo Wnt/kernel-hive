@@ -164,9 +164,9 @@ def tris(ob):
     return len(ob.data.loop_triangles)
 
 
-def _part_overlaps(ob, size=2048):
+def _part_overlaps(ob, size=2048, part=True):
     """Smart-project lays parallel faces of one connected part (a step, the floor of a recess) over each other, and each then
-    wears the other's shade as a dark stripe. Gives such faces an island of their own; returns how many there were."""
+    wears the other's shade as a dark stripe. Gives such faces an island of their own (unless `part` is false); returns how many there were."""
     import numpy as np
 
     me = ob.data
@@ -196,8 +196,8 @@ def _part_overlaps(ob, size=2048):
     for (a, b), n in sorted(clash.items(), key=lambda q: -q[1]):
         if n >= 6 and a not in move and b not in move:
             move.add(min(a, b, key=lambda i: me.polygons[i].area))
-    if not move:
-        return 0
+    if not move or not part:
+        return len(move)
     edges = {}
     for i in move:
         for e in me.polygons[i].edge_keys:
@@ -251,11 +251,17 @@ def ao_unwrap(ob, margin=0.004, planar=()):
     bpy.ops.uv.select_all(action="SELECT")
     bpy.ops.uv.pack_islands(margin=margin)  # smart_project alone spills over the edge
     bpy.ops.object.mode_set(mode="OBJECT")
-    if _part_overlaps(ob):
+    # the packer itself may lay one island over another; by their boxes (AABB) it cannot, at the price of some room
+    for shape in ("CONCAVE", "AABB", "AABB"):
+        if not _part_overlaps(ob):
+            break
         bpy.ops.object.mode_set(mode="EDIT")
         bpy.ops.uv.select_all(action="SELECT")
-        bpy.ops.uv.pack_islands(margin=margin)
+        bpy.ops.uv.pack_islands(margin=margin, shape_method=shape)
         bpy.ops.object.mode_set(mode="OBJECT")
+    else:
+        if left := _part_overlaps(ob, part=False):
+            raise RuntimeError(f"{ob.name}: {left} faces still lie over others in the shade map after three packings")
     _fill_map(ob)
     if not planar:
         return

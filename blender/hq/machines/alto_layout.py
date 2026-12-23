@@ -18,7 +18,7 @@ BULK_X = (-140.0, 127.0)
 
 # --- cards ----------------------------------------------------------------------
 SLOTS, PITCH, SLOT1 = 21, 15.24, 336.6
-WIDE, LONG, DEEP = 187.0, 258.0, 270.0  # across, from the lever edge to the shoulder, to the end of the contacts
+WIDE, LONG, DEEP = 187.0, 252.0, 270.0  # across, from the lever edge to the shoulder, to the end of the contacts
 CARD_X, CARD_Y = 127.0, 287.0  # lever edge; the side of the card that is at the rear
 
 
@@ -67,6 +67,11 @@ PS2 = ((78.0, 208.0), (424.0, 508.0), (32.0, 330.0))
 PS3 = ((78.0, 208.0), (524.0, 594.0), (32.0, 330.0))
 PS4 = ((-199.0, -125.0), (355.0, 589.0), (34.0, 332.0))
 
+# Barrier strip TB1 on the tray: its middle, x and y (drawing 216302, sheet 1)
+TB1 = (-40.0, 389.0)
+
 # --- disk drive --------------------------------------------------------------------
 DRIVE_X, DRIVE_Y, DRIVE_Z = 214.0, (6.0, 575.0), (405.0, 539.0)
 DRIVE_OUT = 670.0
+# Connectors in the finned rear panel: x, z of the middle, width, height (Diablo manual, figure 2-5)
+P1, P2, P5 = (51.0, 506.0, 20.0, 26.0), (-68.0, 490.0, 18.0, 52.0), (107.0, 490.0, 18.0, 52.0)

@@ -13,6 +13,8 @@ import art
 import geo
 import pipeline as pl
 
+from machines import g4_apple as ga
+
 try:
     from mathutils import Vector
     from mathutils.bvhtree import BVHTree
@@ -203,12 +205,12 @@ def display(m, arts):
             x = 2 * u * half
             return onto((x, y - 17 * v + (3 + 1.6 * i) * (2 * u) ** 2, 600), (0, 0, -1), 1.3)
 
-        parts.append(geo.wrap_decal("d_vent", at, m["decal"], arts["sd_vent"][0], 18, 2))
+        parts.append(geo.wrap_decal("d_vent", at, m["decal"], arts["sd_vent"][0], 18, 1))
     # apples: both sides of the band, and the large one of the rear
     rect = arts["sd_apple"][0]
     for s in (-1, 1):
-        parts.append(geo.wrap_decal("d_side", lambda u, v, s=s: onto((s * 400, 53 + s * 46 * u, 337 + 46 * v), (-s, 0, 0)), m["decal"], rect, 3, 4))
-    parts.append(geo.wrap_decal("d_rear", lambda u, v: onto((-80 * u, 700, 306 + 76 * v), (0, -1, 0)), m["decal"], rect, 8, 8))
+        parts.append(ga.mark("d_side", lambda u, v, s=s: onto((s * 400, 53 + s * 46 * u, 337 + 46 * v), (-s, 0, 0)), m["decal"], rect, n=4))
+    parts.append(ga.mark("d_rear", lambda u, v: onto((-80 * u, 700, 306 + 76 * v), (0, -1, 0)), m["decal"], rect))
     parts += _rear(m, arts, onto)
     parts += _legs(m, arts)
     return parts, glass
@@ -265,8 +267,8 @@ def _front(m, arts):
     _facing(lip, (0, -1, 0))
     mask = geo.loft("sd_maskring", [_bowed(ow + 2, z0 - 1, z1 + 1, 4, 4, 0.4, 1, 2, 0), _bowed(334, CZ - 125, CZ + 125, 4, 4, tube, 0, 0, 0)], m["sd_mask"], False, False)
     parts = [edge, ribs, lip, mask]
-    r, asp = arts["sd_apple"]
-    parts.append(geo.decal("d_front", 14 * asp, 14, (0, -0.2, 137), (1, 0, 0), (0, 0, 1), m["decal"], r))
+    r = arts["sd_apple"][0]
+    parts.append(ga.mark("d_front", lambda u, v: (14 * u, -0.2, 137 + 14 * v), m["decal"], r, grow=0.03, n=1, per=1))
     btn = geo.loft("sd_button", [geo.xz([(141 + q * math.cos(t), 141 + q * math.sin(t)) for t in (2 * math.pi * i / 24 for i in range(24))], y)
                                  for q, y in ((8.2, 0.6), (8.2, -1.0), (7.4, -1.8), (6.6, -1.6), (3, -1.2))], m["sd_lamp"], False, True)  # fmt: skip
     parts.append(btn)

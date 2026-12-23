@@ -43,6 +43,13 @@ or better exact model needs no bake, only `assemble.py` and the steps after it;
 the shadow under it waits for the next one. Without a release, or without its
 files, `/museum` says so and links to the grid.
 
+Between bakes one command does all of this for the models:
+
+```sh
+scripts/dev/hall-models.py models/             # what is new, what waits, what is broken
+scripts/dev/hall-models.py models/ --publish   # release, main, deploy; keeps the last hall
+```
+
 `cook.py` needs a Blender with OpenImageDenoise: the blender.org build has it, the
 Ubuntu package does not. `sketch.py` draws quick stills of a part instead of
 baking it.

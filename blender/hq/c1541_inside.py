@@ -119,7 +119,7 @@ def chassis(m):
             )
     back = slab("back", CX0 + t, CX1 - t, CY1 - t, CY1, 8, zt - 3, m["zinc"])
     geo.cut(back, [geo.box("h", (30, 9, 20), (20.9, CY1, 21.2), None, 0), geo.box("h", (17.4, 9, 29.4), (61.4, CY1, 21.3), None, 0),
-                   geo.cylinder("h", 8, CY1 - 5, CY1 + 5, "y", None, (-24, 37), 24), geo.box("h", (30, 9, 14), (-60, CY1, 30), None, 0)], m["zinc"])  # fmt: skip
+                   geo.cylinder("h", 10.2, CY1 - 5, CY1 + 5, "y", None, (-24, 37), 24), geo.box("h", (30, 9, 14), (-60, CY1, 30), None, 0)], m["zinc"])  # fmt: skip
     floor = slab("floor", CX0 + t, CX1 - t, 26, CY1 - t, 8, 8 + t, m["zinc"])
     geo.cut(
         floor,
@@ -540,7 +540,7 @@ def inlet(m, uv, front):
     k.at(61.4, 166, 21.5).box(15, 22, 28, "black", floor=True)
     for x in (-24.0,):
         k.at(x, 175, 37).tube([(7.4, 0), (7.4, -24), (5.4, -25), (5.4, -31)], "black", "y", 18)
-        k.at(x, 172, 37).tube([(11, 0), (11, -3)], "brass", "y", 6)
+        k.at(x, 172, 37).tube([(12.4, 0), (12.4, -3)], "brass", "y", 6)
     x = 20.9
     for i, (c, pts) in enumerate((
         ("black", [(x - 12, 148, 32), (x - 20, 136, 42), (-20, 138, 44), (-24, 145, 38)]), ("black", [(x + 10, 148, 30), (48, 138, 40), (58, 150, 36), (60, 156, 34)]),
@@ -569,6 +569,12 @@ def case(m, arts):
             lid.append(high)
         else:
             where.get(n, power).append(o)
+    for o in base:  # the lip and the edge of the base are open above inlet and fuse, so that the chassis lifts out
+        n = o.name.split(".")[0]
+        if n in ("tray", "core"):
+            geo.cut(o, [geo.box("t", (19.8, 16, 8), (-24, B, 37), None, 0)], m["fd"])
+        if n == "core":
+            geo.cut(o, [geo.box("t", (29.4, 16, 8), (20.9, B, 37), None, 0)], m["fd"])
     for x, y in POSTS:
         base.append(geo.cylinder("post", 5.2, 5, cbm.DP - 0.6, "z", m["fd"], (x, y), 16))
         lid.append(geo.cylinder("post", 4.6, cbm.DP + 0.4, 92, "z", m["fd"], (x * 0.985, y * 0.985), 14))
@@ -612,10 +618,11 @@ def open_kit(a, arts):
         P("chassis", "Chassis", chassis(m), [up(5, (0, 0, 78))], ao=(1024, 1024), note="Zinc-plated steel frame that carries everything inside."),
         P("drive_mech", "Disk mechanism", mech, [up(6, (0, -40, 0), (0, 0.3)), up(6, (0, -190, 0), (0.2, 1))], "chassis", ao=(1024, 1024),
           note="Mitsumi D500 for 5¼-inch disks. Turn the lever to clamp the disk."),
-        P("transformer", "Transformer", transformer(m, uv), [up(6, (0, 0, 62), (0.2, 1))], "chassis", note="Turns mains voltage into 9 and 16 volts. It is why the drive runs warm."),
-        P("power_inlet", "Mains inlet, switch and fuse", mains, [up(6, (0, 60, 0), (0.2, 1))], "chassis", note="The metal box behind the inlet filters noise from the mains."),
+        P("transformer", "Transformer", transformer(m, uv), [up(6, (0, 0, 62), (0.1, 0.45)), up(6, (0, -52, 0), (0.35, 0.62))], "chassis", note="Turns mains voltage into 9 and 16 volts. It is why the drive runs warm."),
+        P("power_inlet", "Mains inlet, switch and fuse", mains,
+          [up(6, (0, -40, 0), (0.42, 0.6)), up(6, (0, 0, 58), (0.6, 0.8)), up(6, (0, 100, 0), (0.77, 1))], "chassis", note="The metal box behind the inlet filters noise from the mains."),
         P("board_servo", "Motor control board", servo(m, uv, rects), [up(7, (0, 0, 62))], "drive_mech", note="Keeps the disk turning at 300 revolutions a minute."),
-        P("motor_spindle", "Drive motor", motor(m, uv, rects), [up(7, (0, 0, 74), (0.15, 1))], "drive_mech", note="Copal LC-177. Turns the disk through a rubber belt."),
+        P("motor_spindle", "Drive motor", motor(m, uv, rects), [up(7, (0, 0, 74))], "drive_mech", note="Copal LC-177. Turns the disk through a rubber belt."),
         P("head", "Read and write head", head(m, uv), [up(7, (0, 0, 50), (0.1, 0.9))], "drive_mech", note="Slides on two rails over 35 tracks. One side of the disk only."),
         P("motor_stepper", "Stepper motor", stp, [up(7, (0, 0, -44))], "drive_mech", note="Moves the head from track to track, 1.8 degrees a step."),
         P("flywheel", "Flywheel and belt", fly, [up(7, (0, 0, -58), (0.1, 1))], "drive_mech", note="Its weight smooths out the speed of the disk."),

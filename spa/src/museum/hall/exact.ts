@@ -29,7 +29,8 @@ interface Exact {
   stand: Group;
   far: Object3D;
   near: Object3D | 'coming' | 'failed' | null;
-  screen: Texture;
+  /** The station's poster; null leaves the glass dark. */
+  screen: Texture | null;
   /** The same picture whole, while the near version is there. */
   sharp: Texture | null;
   /** A kit of its parts stands in its place. */
@@ -111,15 +112,15 @@ export class ExactModels {
       if (!machine.hq) return;
       const [far, screen] = await Promise.all([
         fetchWhole(machine, 'far'),
-        this.shelf.get(posterOf(machine.id), SMALL),
+        machine.station === false ? null : this.shelf.get(posterOf(machine.id), SMALL),
       ]).catch((error: unknown) => {
         console.warn('[museum]', error); // one missing model leaves the others standing
-        return [];
+        return [null, null];
       });
-      if (!far || !screen) return;
+      if (!far) return;
       if (this.closed) { disposeTree(far); return; }
       const stand = new Group();
-      stand.position.y = machine.floor ? 0 : DESK;
+      stand.position.y = DESK;
       machine.holder.add(stand);
       stand.add(far);
       const at = stand.getWorldPosition(new Vector3()).add(new Vector3(0, machine.floor ? 1 : 0.3, 0));
@@ -137,13 +138,15 @@ export class ExactModels {
       const { material } = part;
       if (part.name === 'screen' || part.parent?.name === 'screen') {
         // The glass stays the model's own; only the picture is lit into it.
-        material.emissive.set('#fff');
         const picture = this.live.get(machine) ?? (group === far ? null : sharp) ?? screen;
-        const [left, top, width, height] = PICTURE[machine.id] ?? [0, 0, 1, 1];
-        picture.offset.set(left, top);
-        picture.repeat.set(width, height);
-        material.emissiveMap = picture;
-        material.emissiveIntensity = place.spec.screens * gain;
+        if (picture) {
+          const [left, top, width, height] = PICTURE[machine.id] ?? [0, 0, 1, 1];
+          picture.offset.set(left, top);
+          picture.repeat.set(width, height);
+          material.emissive.set('#fff');
+          material.emissiveMap = picture;
+          material.emissiveIntensity = place.spec.screens * gain;
+        }
       }
       // Until the light has been caught a neighbour's will do, rather than none.
       material.envMap = light ?? this.all.find((other) => other.light)?.light ?? null;
@@ -211,7 +214,8 @@ export class ExactModels {
   private fetchNear(exact: Exact) {
     exact.near = 'coming';
     Promise.all([
-      fetchWhole(exact.machine, 'near'), fetchTexture(posterOf(exact.machine.id), { repeat: false }),
+      fetchWhole(exact.machine, 'near'),
+      exact.screen && fetchTexture(posterOf(exact.machine.id), { repeat: false }),
     ]).then(async ([near, sharp]) => {
       exact.sharp = sharp;
       this.dress(exact, near);

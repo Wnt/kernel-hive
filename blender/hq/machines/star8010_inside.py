@@ -13,7 +13,7 @@ import geo
 import openable as op
 import pipeline as pl
 from inside import cable, smooth
-from machines import merge, star8010, star8010_cards, star8010_drives, star8010_unit
+from machines import merge, star8010, star8010_cards, star8010_drives, star8010_floppy, star8010_unit
 from machines import star8010_layout as lay
 
 kc, dr, unit = star8010_cards, star8010_drives, star8010_unit
@@ -54,14 +54,14 @@ def backplane(k):
     # ring lugs and their leads down the right edge, 5 volts across the middle (figure 3-2)
     x = x1 - 5
     for z, c in (
-        (258, "wgrey"),
-        (240, "wviolet"),
-        (212, "wviolet"),
-        (188, "wviolet"),
-        (126, "wviolet"),
-        (92, "wviolet"),
-        (38, "wwhite"),
-        (18, "wyellow"),
+        (260, "wgrey"),
+        (235, "wviolet"),
+        (200, "wviolet"),
+        (172, "wviolet"),
+        (112, "wviolet"),
+        (74, "wviolet"),
+        (31, "wwhite"),
+        (13, "wyellow"),
     ):
         k.at(x, y1, z0 + z).tube([(4.6, 0), (4.6, 1), (3.2, 1), (3.2, 3.4)], "tinplate", "y", 6)
         cable(
@@ -134,7 +134,26 @@ def frame_bits(k):
     dr.ac_hooks(k)
 
 
+def bundle(k, line, cols, per, r=1.2, turn=0.55, fat=6):
+    """Twisted loom round a middle line."""
+    line = smooth(line, per)
+    for i, c in enumerate(cols):
+        a = math.tau * i / len(cols)
+        pts = []
+        for j, p in enumerate(line):
+            d = (line[min(j + 1, len(line) - 1)] - line[max(j - 1, 0)]).normalized()
+            s = d.cross(geo.Vector((1, 0, 0))).normalized()
+            t = d.cross(s)
+            b = a + j * turn
+            pts.append(p + (s * math.cos(b) + t * math.sin(b)) * (fat if i % 2 else fat * 0.66))
+        k.at().wire(pts, r, c, 4)
+
+
+PAIRS = ("wred", "wyellow", "wgreen", "wblue", "worange", "wwhite", "wbrown", "wviolet", "wlblue", "wblack", "wwhite", "wred")  # fmt: skip
+
+
 def twisted(k):
+    """Bundle of twisted pairs along the shelf behind the mains board, over the power supply to the rear connectors."""
     for x, w, z in ((-99, 22, 362), (-122, 16, 300), (-76, 16, 300)):  # backs of the plugs on the connector plate
         bar(k, x - w, x + w, unit.PANEL - 12, unit.PANEL - 0.2, z - 6, z + 6, "matt")
     for x in (-122, -76):
@@ -151,22 +170,8 @@ def twisted(k):
             6,
             4,
         )
-    """Bundle of twisted pairs along the shelf behind the mains board, over the power supply to the rear connectors."""
-    cols = (
-        "wred",
-        "wyellow",
-        "wgreen",
-        "wblue",
-        "worange",
-        "wwhite",
-        "wbrown",
-        "wviolet",
-        "wlblue",
-        "wblack",
-        "wwhite",
-        "wred",
-    )
-    line = smooth(
+    bundle(
+        k,
         [
             (60, 52, 396),
             (62, 110, 392),
@@ -182,18 +187,55 @@ def twisted(k):
             (-99, 533, 430),
             (-99, 533, 374),
         ],
+        PAIRS,
         8,
     )
-    for i, c in enumerate(cols):
-        a = math.tau * i / len(cols)
-        pts = []
-        for j, p in enumerate(line):
-            d = (line[min(j + 1, len(line) - 1)] - line[max(j - 1, 0)]).normalized()
-            s = d.cross(geo.Vector((1, 0, 0))).normalized()
-            t = d.cross(s)
-            b = a + j * 0.55
-            pts.append(p + (s * math.cos(b) + t * math.sin(b)) * (6 if i % 2 else 4))
-        k.at().wire(pts, 1.2, c, 4)
+
+
+def floor_loom(k):
+    """Second loom of figure 4-9 (item 19): from the slot in the front sheet along the pan under the rigid disk to the rear plate."""
+    bar(k, 24, 46, 27, 38, 149, 167, "nylon")
+    bundle(
+        k,
+        [
+            (35, 38, 158),
+            (33, 44, 146),
+            (24, 54, 126),
+            (22, 110, 124),
+            (22, 230, 124),
+            (22, 350, 124),
+            (14, 410, 124),
+            (-24, 450, 125),
+            (-60, 492, 134),
+            (-90, 524, 178),
+            (-97, 533, 236),
+        ],
+        PAIRS[1:9],
+        3,
+        1.2,
+        0.6,
+        4.4,
+    )
+    bar(k, -119, -75, unit.PANEL - 12, unit.PANEL - 0.2, 232, 244, "matt")
+    for y in (130, 300):  # clips on the pan, seen in the drawing
+        bar(k, 14, 30, y - 5, y + 5, 129.6, 131, "frame")
+        for x in (14, 28.6):
+            bar(k, x, x + 1.4, y - 5, y + 5, 116, 129.6, "frame")
+
+
+def floor_tail(k):
+    """Its front end, plugged on the options board."""
+    x, y, z = lay.slot(2) + 6, lay.CARD_Y, lay.CARD_Z + 89
+    bar(k, x - 3.5, x + 5.5, y - 8, y, z - 31, z + 31, "header")
+    bundle(
+        k,
+        [(x + 1, y - 5, z - 30), (x + 8, y - 9, z - 40), (0, y - 9, 162), (24, 12, 157), (35, 23, 158)],
+        PAIRS[1:9],
+        3,
+        1.1,
+        0.6,
+        3,
+    )
 
 
 # --- wiring that comes out -----------------------------------------------------------------------
@@ -245,7 +287,7 @@ def plug_wires(k, name, end, cols):
         e = (end[0], end[1] + (a - across / 2) * 0.9, end[2] + (b - 1) * 1.6)
         mid = (x + 12, p[1] + (e[1] - p[1]) * 0.12, p[2] + 1)
         far = (x + 15, p[1] + (e[1] - p[1]) * 0.55, p[2] + (e[2] - p[2]) * 0.4)
-        cable(k.at(), [p, (x + 5, p[1], p[2]), mid, far, e], 1.4, cols[i % len(cols)], 5, 3)
+        cable(k.at(), [p, (x + 5, p[1], p[2]), mid, far, e], 1.4, cols[i % len(cols)], 5, 2)
 
 
 def lug(k, y, z, ang):
@@ -354,7 +396,7 @@ def harness(k):
             1.4,
             "wwhite",
             5,
-            4,
+            3,
         )
     # 5 volt leads: violet to the return, orange to +5 V, one orange pair round the bottom
     (ra, rb, rc, rd), (va, vb, vc, vd) = lay.TERMINALS
@@ -364,7 +406,7 @@ def harness(k):
                               (118, ((f, 520, 340), (f, 480, 380), (f, 418, 392), (137, 409, 366)), "worange", 0), (172, ((f, 510, 298), (f, 470, 340), (f, 419, 372), (137, 409, 352)), "worange", 2),
                               (250, ((f, 552, 236), (f, 546, 204), (f, 500, 184), (f - 4, 440, 206), (134, 412, 232)), "worange", 0)):  # fmt: skip
         e = lug(k, *(r if col == "wviolet" else v), ang)
-        cable(k.at(), [e, *way, (131, 406 + dy, way[-1][2] - 12)], 2.1, col, 6, 5)
+        cable(k.at(), [e, *way, (131, 406 + dy, way[-1][2] - 12)], 2.1, col, 6, 4)
         at = way[0]
         mid = [(p + q) / 2 for p, q in zip(e, at, strict=True)]
         bar(k, mid[0] - 2.4, mid[0] + 2.4, mid[1] - 5, mid[1] + 5, mid[2] - 3.4, mid[2] + 3.4, "nylon")
@@ -481,25 +523,25 @@ def open_kit(a, arts):
         P("base", "Cabinet frame", base, ao=(1536, 1536), note="Sheet steel, painted black. Shelves divide it: floppy drive on top, card cage at the lower left, rigid disk beside it, power supply at the rear."),
         P("frame_fittings", "Card guides, grille and shelf", kit("frame", guides, frame_bits), parent="base"),
         P("backplane", "Backplane", kit("backplane", backplane), parent="base", note="It joins the six boards. Slot 1 is the one nearest the rigid disk."),
-        P("cable_pairs", "Twisted pairs to the rear connectors", kit("pairs", twisted), parent="base"),
+        P("cable_pairs", "Looms to the rear connectors", kit("pairs", twisted, floor_loom), parent="base"),
         P("panel_front", "Front cover", covers["front"], [move(1, (0, 0, -6), (0, 0.06)), move(1, (0, -70, 0), (0.06, 0.3)), move(1, (-560, 0, 0), (0.3, 1))], ao=(512, 512), note="Two quarter-turn studs hold it at the foot."),
         P("panel_rear", "Rear cover", covers["rear"], [move(1, (0, 330, 0))], ao=(512, 512), note="The cables leave through the open foot of its deep lower half."),
         P("panel_left", "Left side cover", covers["left"], [move(2, (-640, 0, 0))], ao=(512, 512)),
         P("panel_right", "Right side cover", covers["right"], [move(2, (230, 0, 0), (0, 0.35)), move(2, (0, 760, 0), (0.35, 1))], ao=(512, 512)),
         P("panel_top", "Top cover", covers["top"], [move(3, (0, 0, 300))], ao=(512, 512), note="Six nuts under the deck hold it."),
-        P("maintenance_panel", "Maintenance panel", panel, [move(4, (0, -135, 0))], note="Four red digits show how far a start has come. The flap hides them, two buttons and the mains switch."),
+        P("maintenance_panel", "Maintenance panel", panel, [move(4, (0, -135, 0), (0, 0.8)), move(4, (0, 0, -8), (0.75, 1))], note="Four red digits show how far a start has come. The flap hides them, two buttons and the mains switch."),
         P("maintenance_board", "Maintenance panel board and mains switch", kit("panel", panel_back), parent="maintenance_panel"),
         P("cable_harness", "Wiring harness", kit("harness", harness), [move(5, (14, 0, 0), (0, 0.2)), move(5, (330, 0, 0), (0.2, 0.6)), move(5, (0, 260, 0), (0.6, 1))],
           note="White: mains. Violet and orange: the 5 volts, 0 and +. An engineer only unplugs it and folds it aside; here it comes out whole."),
         P("bracket_left", "Floppy drive bracket, left", sheets(dr.bracket, -1) + kit("bracketl", lambda k: dr.bracket_bits(k, -1)), [move(6, (-230, 0, 0), (0, 0.4))]),
         P("bracket_right", "Floppy drive bracket, right", sheets(dr.bracket, 1) + kit("bracketr", lambda k: dr.bracket_bits(k, 1)), [move(6, (250, 0, 0), (0, 0.4)), move(6, (0, -330, 0), (0.4, 0.8))],
           note="The factory's modification label sits on it: each struck-out number stood for a change made."),
-        P("floppy", "8-inch floppy disk drive", drive + kit("drive", dr.floppy_body), [move(6, (0, -430, 0), (0.35, 1))], ao=(512, 512), note="Double-sided, made by Shugart. Its outline follows the service drawing; the sizes inside are estimates."),
+        P("floppy", "8-inch floppy disk drive", drive + kit("drive", star8010_floppy.body), [move(6, (0, -430, 0), (0.35, 0.75)), move(6, (0, 0, 95), (0.7, 0.9)), op.hinge(6, (0, 200, 536), (0, 1, 0), 90, (0.82, 1))], note="A Shugart SA850 type, turned on its side here: the disk rides on one face, the circuit board and the belt are on the other."),
         P("card_ac", "Mains distribution board", kit("ac", dr.ac_board), [move(7, (0, 0, 5), (0, 0.2)), move(7, (250, 0, 0), away)], note="Five fuses, F1 to F5. The slots at its top hang on three screws."),
         P("ac_shield", "Fuse shield", dr.ac_shield(m), parent="card_ac", note="Clear plastic over the live fuses."),
         P("ac_screws", "Mains board screws", kit("acs", dr.ac_screws), [move(7, (4, 0, 0), (0, 0.15))], "card_ac"),
-        P("cable_flat", "Flat cables of the rigid disk", kit("flat", flat_cables), [move(8, (0, -170, 0), (0, 0.25)), move(8, (330, 0, 0), (0.25, 0.6))], note="Data and control, from the drive's board to the input/output board in slot 4."),
-        P("disk", "10 MB rigid disk", kit("disk", dr.disk), [move(8, (215, 0, 0), (0.25, 0.7))], note="Eight-inch disks in a sealed casting, turned by a belt. The lever locks the spindle before the drive is moved."),
+        P("cable_flat", "Front cables of the boards", kit("flat", flat_cables, floor_tail), [move(8, (14, 0, 0), (0.45, 0.55)), move(8, (0, -170, 0), (0.55, 0.75)), move(8, (316, 0, 0), (0.75, 1))], note="Two flat cables join the rigid disk to the board in slot 4. The loom beside them starts at slot 2."),
+        P("disk", "10 MB rigid disk", kit("disk", dr.disk), [move(8, (215, 0, 0), (0, 0.45))], note="Eight-inch disks in a sealed casting, turned by a belt. The lever locks the spindle before the drive is moved."),
         P("disk_screws", "Rigid disk clip screws", kit("clips", dr.disk_clip_bits), parent="disk_cover"),
         P("disk_cover", "Rigid disk cover", sheets(dr.disk_cover) + sheets(dr.disk_clips) + kit("cover", dr.disk_cover_bits), [move(8, (215, 0, 0), (0.7, 1))], "disk", ao=(512, 512)),
         P("psu", "Power supply", sheets(dr.supply_plate) + kit("psu", dr.supply), [move(9, (290, 0, 0))], note="Gives 5 and 12 volts. Wait two minutes after unplugging it, says the plate."),

@@ -44,7 +44,7 @@ export async function loadTour(listed: ReadonlySet<string>): Promise<Tour> {
     return part.walk.stops.flatMap((stop): Stop[] => {
       const machine = part.machines.find(({ key }) => key === stop.key);
       // A station that has left the lineup since the hall was baked is not shown.
-      if (machine && !listed.has(machine.id)) return [];
+      if (machine && machine.station !== false && !listed.has(machine.id)) return [];
       const at = move(stop.stand);
       const [x, z] = move([stop.look[0], stop.look[2]]);
       return [{

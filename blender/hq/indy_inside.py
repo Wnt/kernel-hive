@@ -358,11 +358,11 @@ def lid_inside(m):
 # name: Finnish, English, one sentence, moves (step, (x, y, z) in mm)
 INFO = {
     "panel_lid": ("Plastic cover", "One moulding without screws; the latch at the rear releases it.",
-                  [(1, (0, -46, 0)), (2, (0, 0, 330)), (2, (0, 190, 0))]),
+                  [(1, (0, 0, 3)), (1, (0, -46, 0)), (2, (0, -12, 0)), (2, (0, 0, 330)), (2, (0, 202, 0))]),
     "drive_cage_top": ("Upper drive bracket", "Fitted even when empty, as it holds up the monitor that stands on the cover.",
                        [(3, (-3, 0, 0)), (3, (0, 0, 150)), (3, (190, 0, 0))]),
     "cable_scsi": ("SCSI cable", "The ribbon, its terminator and the disk's power lead.", [(4, (0, 5, 0)), (4, (0, 0, 130)), (4, (70, -210, 0))]),
-    "hdd": ("Hard disk", "The 3.5-inch SCSI disk that IRIX starts from.", [(5, (0, 0, 25)), (5, (0, 4, 0)), (5, (0, 0, 70)), (5, (190, -30, 0))]),
+    "hdd": ("Hard disk", "The 3.5-inch SCSI disk that IRIX starts from.", [(5, (0, 0, 25)), (5, (0, 4, 0)), (5, (0, 0, 80)), (5, (190, -30, 0))]),
     "drive_cage": ("Lower drive bracket", None, [(6, (-6, 6, 0)), (6, (0, 0, 70)), (6, (196, -36, 0)), (6, (0, 0, -48))]),
     "card_cpu": ("CPU module", "The MIPS processor sits under the pin heat sink. Two screws hold the module.",
                  [(7, (0, 0, 14)), (7, (0, 6, 0)), (7, (0, 0, 96)), (7, (-20, -205, 0))]),
@@ -370,9 +370,9 @@ INFO = {
     "card_graphics": ("Graphics board", "The Newport board, with its REX3 chip under the black heat sink.",
                       [(10, (0, -20, 0)), (10, (0, 0, 165)), (10, (225, 219, -75))]),
     "psu": ("Power supply", "Sony's 171 W supply, which also carries the front buttons.",
-            [(8, (0, -7, 0)), (8, (0, 0, 80)), (8, (-150, 0, -40))]),
+            [(8, (0, -9, 0)), (8, (0, 0, 80)), (8, (-150, 0, -40))]),
     "mainboard": ("Main board", "Memory controller MC, video chip VINO, audio chip HAL2 and every rear connector but the monitor's.",
-                  [(11, (0, -20, 0)), (11, (0, 0, 74)), (11, (0, 225, 0))]),
+                  [(11, (0, -24, 0)), (11, (0, 0, 74)), (11, (0, 225, 0))]),
     "base": ("Metal chassis", None, []),
 }  # fmt: skip
 

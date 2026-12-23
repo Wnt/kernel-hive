@@ -91,7 +91,9 @@ Rules for whoever shows it:
 
 `replaces` lists exactly the near groups the unit stands in for, no others. `python3 blender/hq/check_open.py <dir>/<unit>.open.glb`
 checks the file against all of this; with `<machine>.near.glb` in the same folder it also compares the boxes. It must say `ok` before
-a unit goes to main.
+a unit goes to main. With `--motion` it also runs the steps in Blender and names the parts that pass through each other, with the
+step, the time and the place (glTF axes, mm). Parts that sit in one another may touch where they touch at rest while they part,
+and what 1 mm of play would clear is let through; anything else is named. The player's loose cables are not tested.
 
 ### Building one
 
@@ -107,7 +109,7 @@ draws its artwork:
 | `steps` | name of each step |
 | `replaces` | the near groups this unit stands in for |
 | `at` | mm, where the unit stands on the desk |
-| `cables` | optional loose wires between two parts, drawn by the player (`openable.end`) |
+| `cables` | optional loose wires between two parts, drawn by the player (`openable.end`): `wires` (colours), `r`, `a`, `b`; `flat: True` makes a ribbon, `r` then being half its thickness; `reach: [mm, mm]` sets how far each end runs straight on, for a higher or lower arch |
 | `motions` | optional motions of the whole unit |
 
 - Everything a visitor can read is in English: part names, notes, steps, buttons and page text.
@@ -116,6 +118,11 @@ draws its artwork:
 - Motions: `move(step, (x, y, z))` in mm and `hinge(step, point, axis, degrees)`, in model axes;
   `span=(from, to)` uses a part of the step. The exporter turns them into glTF axes in the
   node's `hq` extra. Motions add up, so a lid that swings open in step 2 can swing back in 3.
+- A hinge turns the part about a point of its **rest place** (and of its parent's frame), and all moves are added after the turning,
+  whatever step or order they were given in. So give `point` where the hinge is when the machine is closed, not where an earlier
+  move has carried it, and give moves in the unturned axes. Hinges with the same point and axis add their degrees. With two
+  different hinges on one part each shifts by its own point alone, so the second does not turn about its point: use one point,
+  or put the second hinge on a parent.
 - A part moves with its `parent`, on top of its own motions: chips and cans hang on the board.
 - Order: screws or latches, lid, large units, shields, main board, chips last. Lift the unit
   first if screws leave downwards. Nothing may pass through anything else; reassembly is the
