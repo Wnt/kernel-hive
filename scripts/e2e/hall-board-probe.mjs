@@ -3,7 +3,7 @@
 //   node hall-board-probe.mjs <origin/base/> <out-dir> [station ...]
 // The page has to be built with VITE_HALL_BASE=/hall/, as for hall-keys-probe.mjs, whose
 // needs are the same. BROWSER=webkit tries Safari's engine; its touches are made by script.
-// It types only where a line of text does no harm: vic20 and freedos.
+// SHAPES=phone,side tries only those pages. It types only where a line of text does no harm: vic20 and freedos.
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
@@ -26,6 +26,8 @@ const TYPED = {
   freedos: ['V', 'E', 'R', 'Enter'],
 };
 
+const shapes = process.env.SHAPES?.split(',') ?? Object.keys(PAGES);
+
 async function visit(station, shape) {
   const name = `${station}-${shape}`;
   const context = await browser.newContext({ ignoreHTTPSErrors: true, ...PAGES[shape] });
@@ -33,15 +35,20 @@ async function visit(station, shape) {
   const shot = (what) => page.screenshot({ path: `${out}/${name}-${what}.png` });
   page.on('pageerror', (error) => faults.push(`${name}: ${error.message}`));
   await page.goto(`${base}museum?at=${station}&role=viewer`);
+  // A machine may stand in the entrance as well as in its own room: the one before the visitor is meant.
   await page.waitForFunction((id) => {
-    const near = window.__museumHall?.exact.all.find((one) => one.machine.id === id)?.near;
-    return near !== null && typeof near === 'object';
+    const hall = window.__museumHall;
+    if (!hall) return false;
+    const away = ({ at }) => at.distanceTo(hall.camera.position);
+    const [nearest] = hall.exact.all.filter(({ machine }) => machine.id === id).sort((a, b) => away(a) - away(b));
+    window.__probed = nearest;
+    return nearest?.near !== null && typeof nearest?.near === 'object';
   }, station, { timeout: 90000 });
   await page.waitForTimeout(1500);
   /** Where the machine is on the page, or once one sits at it the middle of its keyboard. */
-  const spot = (seated) => page.evaluate(([id, keys]) => {
+  const spot = (seated) => page.evaluate((keys) => {
     const hall = window.__museumHall;
-    const point = hall.exact.all.find((one) => one.machine.id === id).at.clone().setY(0.75);
+    const point = window.__probed.at.clone().setY(0.75);
     if (keys) {
       point.set(0, 0, 0);
       for (const key of hall.seat.keys) point.add(key);
@@ -50,7 +57,7 @@ async function visit(station, shape) {
     point.project(hall.camera);
     const box = document.querySelector('.museum canvas').getBoundingClientRect();
     return [box.left + ((point.x + 1) / 2) * box.width, box.top + ((1 - point.y) / 2) * box.height];
-  }, [station, seated]);
+  }, seated);
   await page.touchscreen.tap(...await spot(false));
   await page.waitForFunction(() => window.__museumHall.seat.settled, null, { timeout: 15000 });
   const live = await page.waitForFunction(() => !document.querySelector('.museum-pill'), null, { timeout: 60000 }).then(() => true, () => false);
@@ -97,7 +104,7 @@ async function visit(station, shape) {
 }
 
 for (const station of stations) {
-  for (const shape of Object.keys(PAGES)) {
+  for (const shape of shapes) {
     await visit(station, shape).catch((error) => faults.push(`${station}-${shape}: ${error.message.slice(0, 300)}`));
   }
 }

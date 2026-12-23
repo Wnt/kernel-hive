@@ -12,6 +12,7 @@
 .machine-keys-strip button[aria-pressed='true'] { opacity: 1; box-shadow: inset 0 -3px currentColor; }
 .museum .machine-keys-strip button:focus-visible { outline-color: currentColor; outline-offset: -4px; }
 .machine-keys-strip .machine-keys-close { display: grid; place-items: center; margin-left: auto; opacity: 0.85; }
+@media (max-height: 499px) { .machine-keys-strip, .machine-keys-strip button { height: 32px; } }
 .machine-keys-well {
   display: flex; justify-content: center; border-radius: 5px; background: var(--well); box-shadow: 0 0 0 2px var(--shell-dark);
 }
