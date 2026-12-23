@@ -151,8 +151,9 @@ learned the hard way:
 
 **MacWeb 2.0** is also installed and is far lighter, but it sends **no `Host:`
 header**, so it cannot use the retronet's `:80` origin at all (the origin answers
-`400`); it would need the `:3128` forward proxy. The copy sourced is the French
-build.
+`400`). Its HTTP proxy is therefore set to `http://10.99.0.2:3128/`, saved in
+`Preferences:MacWeb (2) Preferences`, and it browses through that (seen on the live
+station 2026-12-23). The copy sourced is the French build.
 
 ### Getting files into this guest
 
@@ -166,7 +167,7 @@ with its real icon.
 
 ## Printing to hpm477
 
-File > Print in Note Pad, SimpleText or Netscape goes to the museum's printer
+File > Print in Note Pad or Netscape goes to the museum's printer
 ([`hpm477.md`](hpm477.md), 10.99.0.50) with nothing to choose first: the desktop
 printer **HP Color LaserJet MFP M477fdw** is the default, and its icon is on the
 desktop. The page is in the output bin about 25 s later.
@@ -196,6 +197,9 @@ LaserWriter software again brings the fault back.**
 - A raw HFS image on `scsi-cd` is not mounted (the guest offers to initialize it).
   Files go in with `hcopy` on the hard disk image instead.
 - Cancelled jobs go to the Trash; empty it before a capture.
+- One cold boot in about ten aborted QEMU with `target/m68k/translate.c:650:insn_opsize:
+  code should not be reached`; the same images booted on the next try. Cause unknown.
+  Resets restore the checkpoint and do not go through a cold boot.
 - **For a clone, slirp `guestfwd …-cmd:nc` is wrong for LPR**: `nc` outlives the
   guest's connection and keeps the printer's LPD busy for everybody. Use a tap in a
   network namespace with SNAT to a claimed retronet address, so the guest can keep
