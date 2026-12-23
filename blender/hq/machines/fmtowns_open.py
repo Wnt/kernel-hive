@@ -233,7 +233,7 @@ def open_kit(a, arts):
             mv(6, (0, 150, 0), (0, 0.2)),
             mv(6, (572, 0, 0), (0.2, 0.5)),
             turn(6, 0, 390, 180, (0.3, 0.6)),
-            mv(6, (0, 0, 420), (0.5, 0.8)),
+            mv(6, (0, 0, 370), (0.5, 0.8)),
             mv(6, (0, -340, 0), (0.8, 1)),
         ],
         "Three expansion slots, a fan grille and openings for the sockets.",

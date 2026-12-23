@@ -324,7 +324,7 @@ def parts(o, at):
     return [
         P("base", "Lower case", o["base"], ao=(1024, 1024), note="A folded steel pan with a bright steel lining."),
         P("panel_lid", "Lid", o["panel_lid"], lid, ao=(1024, 1024), note="One steel sheet for the top and both sides."),
-        P("screws_rear", "Rear lid screws", o["screws_rear"], [mv(1, (0, 30, 0), (0, 0.6)), mv(1, (0, 12, 24), (0.5, 1))], "panel_lid"),
+        P("screws_rear", "Rear lid screws", o["screws_rear"], [mv(1, (0, 14, 0), (0, 0.6)), mv(1, (0, 20, 0), (0.5, 1))], "panel_lid"),
         P("screw_left", "Left lid screw", o["screw_left"], [mv(1, (-34, 0, 0))], "panel_lid"),
         P("screw_right", "Right lid screw", o["screw_right"], [mv(1, (34, 0, 0))], "panel_lid"),
         P("backplane", "Expansion backplane", o["backplane"], back, ao=(512, 512), note="Takes two expansion cards, which Acorn called podules."),

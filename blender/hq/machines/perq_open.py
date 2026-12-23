@@ -256,21 +256,21 @@ def open_kit(arts, m, shell, unit):
         ]
 
     disk_way = [
-        mv(8, (-360, 0, 0), (0.25, 1)),
+        mv(8, (-330, 0, 0), (0.25, 1)),
         hinge(9, at(-80, 325, 260), (0, 0, 1), -128, (0.25, 0.62)),
-        mv(9, (-190, 0, 0), (0.25, 0.6)),
+        mv(9, (-160, 0, 0), (0.25, 0.6)),
     ]
     parts = [
         P("frame", "Frame", [*rest, *frame(m, arts, unit)], [], ao=(1536, 1536), note="Welded steel. The box at the rear holds the power relays."),
         P("switch_interlock", "Interlock switch", new(interlock(m, arts)), [mv(1, (0, -14.4, 0), (0.05, 0.2))], note="Pushed in by the front panel; it stops the machine when the panel comes off."),
-        P("panel_front", "Front panel", shell["panel_front"], [mv(1, (0, -260, 0), (0, 0.5)), mv(1, (-640, -160, 0), (0.45, 1))], ao=(1024, 1024)),
-        P("panel_rear", "Rear panel", shell["panel_rear"], [mv(2, (0, 290, 0), (0, 0.5)), mv(2, (-590, 40, 0), (0.45, 1))], ao=(1024, 1024)),
+        P("panel_front", "Front panel", shell["panel_front"], [mv(1, (0, -260, 15), (0, 0.35)), mv(1, (650, 0, 0), (0.3, 0.75)), mv(1, (0, 350, 0), (0.75, 1))], ao=(1024, 1024)),
+        P("panel_rear", "Rear panel", shell["panel_rear"], [mv(2, (0, 290, 0), (0, 0.5)), mv(2, (650, 40, 0), (0.45, 1))], ao=(1024, 1024)),
         P("panel_top", "Top cover", shell["panel_top"], [mv(3, (0, 0, 430))], ao=(1024, 1024)),
-        P("panel_left", "Left side sheet", shell["panel_left"], [mv(4, (-150, 0, 0), (0, 0.35)), mv(4, (0, 720, 0), (0.3, 1))], ao=(512, 512)),
-        P("panel_right", "Right side sheet", shell["panel_right"], [mv(4, (150, 0, 0), (0, 0.35)), mv(4, (340, 720, 0), (0.3, 1))], ao=(512, 512)),
+        P("panel_left", "Left side sheet", shell["panel_left"], [mv(4, (-300, 0, 0), (0, 0.5)), mv(4, (0, 450, 0), (0.3, 0.8)), mv(4, (-374, 0, 0), (0.5, 1))], ao=(512, 512)),
+        P("panel_right", "Right side sheet", shell["panel_right"], [mv(4, (150, 0, 0), (0, 0.3)), mv(4, (0, 290, 0), (0.2, 0.5)), mv(4, (525, 0, 0), (0.5, 1))], ao=(512, 512)),
         P("floppy", "Floppy drive", [*drive, *new(hdd.floppy_body(m, arts))], [mv(5, (0, -400, 0))], ao=(1024, 1024), note="8-inch, an option of the machine."),
         P("cable_floppy", "Floppy drive cable", new(pin.floppy_cable(m, arts)), [], note="Stays with the cage; the drive slides off its plugs."),
-        P("cable_io", "I/O board cables", new(pin.io_cables(m, arts)), [mv(6, (0, -25, 0), (0, 0.3)), mv(6, (330, -40, 0), (0.3, 1))], note="JA above JB, from the front of the I/O board to the side of the cage."),
+        P("cable_io", "I/O board cables", new(pin.io_cables(m, arts)), [mv(6, (0, -25, 0), (0, 0.3)), mv(6, (280, -40, 0), (0.3, 1))], note="JA above JB, from the front of the I/O board to the side of the cage."),
         P("cable_disk", "Hard disk cable", new(pin.disk_cable(m, arts)), [mv(6, (14, 0, 0), (0.2, 0.4)), hinge(6, at(pin.FLAP[0], 0, pin.FLAP[1]), (0, 1, 0), 98, (0.4, 1))]),
         P("connector_disk", "Hard disk cable plug", new(pin.disk_plug(m, arts)), [mv(8, (0, 9.4, 0), (0, 0.2))], note="Runs under the power supply."),
         P("connector_power", "Hard disk supply plug", new(hdd.power_plug(m, arts)), [mv(8, (0, 19.5, 0), (0, 0.2))]),
@@ -279,11 +279,11 @@ def open_kit(arts, m, shell, unit):
         P("card_io", "I/O board", cards["iob"], out("iob", 200, 2), ao=(768, 576), note="A Z80 looks after the disk, floppy, keyboard, tablet and serial ports."),
         P("hdd", "Hard disk", new(hdd.disk(m, arts)), disk_way, ao=(1024, 1024), note="Shugart SA4000 series, 14-inch platter, turned by a belt."),
         P("hdd_guard", "Belt cover", new(hdd.belt_guard(m, arts)), [mv(9, (-130, 0, 0), (0, 0.25)), mv(9, (0, 0, -20), (0, 0.25))], "hdd"),
-        P("hdd_cover", "Smoked disk cover", new(hdd.smoked(m, arts)), [mv(9, (190, 0, 0), (0.62, 0.82)), mv(9, (40, -520, 0), (0.76, 1))], "hdd", note="Opened only in a clean room in real life."),
+        P("hdd_cover", "Smoked disk cover", new(hdd.smoked(m, arts)), [mv(9, (190, 0, 0), (0.62, 0.82)), mv(9, (154, 209, 0), (0.78, 1))], "hdd", note="Opened only in a clean room in real life."),
         P("cage", "Card cage", new(pin.cage(m, arts)), [], ao=(1024, 1024), note="Five slots: CPU option, CPU, memory, I/O and I/O option."),
-        P("psu", "Power supply", new(pin.supply(m, arts)), [mv(10, (0, 0, 12), (0, 0.15)), mv(10, (330, 0, 0), (0.15, 1))], ao=(512, 512), note="Switching supply. No picture shows its inside, so it stays closed."),
+        P("psu", "Power supply", new(pin.supply(m, arts)), [mv(10, (0, 0, 12), (0, 0.15)), mv(10, (300, 0, 0), (0.15, 1))], ao=(512, 512), note="Switching supply. No picture shows its inside, so it stays closed."),
         P("fans", "Fan plate", fans, [mv(11, (0, 230, 0))], ao=(1024, 1024), note="Two 120 mm fans and the switch that stops the machine when the panel is off."),
-        P("backplane", "Backplane", new(pin.backplane(m, arts, [])) + bare, [mv(12, (0, 13.4, 0), (0, 0.15)), mv(12, (350, 0, 0), (0.15, 1))], ao=(1024, 1024), note="Carries the slots and the connectors at the rear."),
+        P("backplane", "Backplane", new(pin.backplane(m, arts, [])) + bare, [mv(12, (0, 13.4, 0), (0, 0.15)), mv(12, (300, 0, 0), (0.15, 1))], ao=(1024, 1024), note="Carries the slots and the connectors at the rear."),
     ]  # fmt: skip
     wires = ["#c9502a", "#202022", "#c9502a", "#5c408c"]
     ends = {
@@ -297,6 +297,7 @@ def open_kit(arts, m, shell, unit):
     return {
         "parts": parts,
         "steps": STEPS,
+        "motions": [mv(1, (370, -80, 0))],  # to the middle of the table: its parts go to both sides
         "replaces": ["system", "cables"],
         "cables": [{"wires": wires, "r": 1.4, **ends}, {"wires": ["#202022", "#d8d4c8"], "r": 1.3, **lead}],
         "at": (0, 0, 0),

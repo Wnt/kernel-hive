@@ -60,7 +60,7 @@ def open_kit(a, arts):
         return op.end(node, q, (*turn(*out[:2]), out[2]), (*turn(*spread[:2]), spread[2]))
 
     P, mv = op.Part, op.move
-    away = turn(0, -265)
+    away = turn(0, 395)  # behind the keyboard: there is no table left in front of it
     parts = [
         P("base", "Base", [*low, *new["base"]], ao=(1024, 512), note="One sheet bent to a U. The on and off switch and the cable stay on it."),
         P("panel_lid", "Lid", [*lid, *new["lid"]], [mv(2, (0, 0, 95), (0, 0.4)), mv(2, (*away, 0), (0.35, 0.85)), mv(2, (0, 0, -95), (0.75, 1))], ao=(1024, 512)),

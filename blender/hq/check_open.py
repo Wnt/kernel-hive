@@ -1,10 +1,11 @@
 """Check <unit>.open.glb files against the shared form (docs/lab/HQ-MODELS.md, "Machines that open").
 
-    python3 blender/hq/check_open.py [--motion] <dir>/pet2001.open.glb [more ...]
+    python3 blender/hq/check_open.py [--motion] [--table] <dir>/pet2001.open.glb [more ...]
 
 Reads the glb only, packed or not. Beside it, <machine>.near.glb is used if it is there: at step 0
 the open unit must fill the same box as the near groups it replaces. --motion also runs the steps in Blender
-(check_motion.py; some seconds a unit) and tells which parts pass through each other. Exit status 1 on any fault.
+(check_motion.py; some seconds a unit) and tells which parts pass through each other; --table
+tells which parts leave the table or enter the walls of a museum niche (check_table.py). Exit status 1 on any fault.
 """
 
 import glob
@@ -114,16 +115,17 @@ def check(path):
     return unit, bad, size
 
 
-def motion(path):
-    """Parts that pass through each other while the steps run, one line each."""
+def in_blender(path, what):
+    """The faults that check_<what>.py finds, one line each."""
     blender = os.environ.get("BLENDER") or shutil.which("blender")
     if not blender:
-        return ["--motion needs Blender: put it on PATH or in BLENDER"]
-    run = [blender, "-b", "--python-exit-code", "3", "--python", f"{HERE}/check_motion.py", "--", path]
+        return [f"--{what} needs Blender: put it on PATH or in BLENDER"]
+    run = [blender, "-b", "--python-exit-code", "3", "--python", f"{HERE}/check_{what}.py", "--", path]
     out = subprocess.run(run, capture_output=True, text=True)
-    lines = [x[7:] for x in out.stdout.splitlines() if x.startswith("MOTION ")]
+    tag = what.upper() + " "
+    lines = [x[len(tag) :] for x in out.stdout.splitlines() if x.startswith(tag)]
     if out.returncode or lines[-1:] != ["done"]:
-        return [f"check_motion.py failed: {(out.stdout + out.stderr)[-600:]}"]
+        return [f"check_{what}.py failed: {(out.stdout + out.stderr)[-600:]}"]
     for x in out.stdout.splitlines():
         if x.startswith("GRAZE "):
             print("  ~", x[6:])
@@ -131,11 +133,12 @@ def motion(path):
 
 
 if __name__ == "__main__":
-    worst, files = 0, [f for f in sys.argv[1:] if f != "--motion"]
+    worst, files = 0, [f for f in sys.argv[1:] if f not in ("--motion", "--table")]
     for f in files:
         u, faults, sizes = check(f)
-        if "--motion" in sys.argv:
-            faults += motion(f)
+        for what in ("motion", "table"):
+            if f"--{what}" in sys.argv:
+                faults += in_blender(f, what)
         print(u, "FAULTS" if faults else "ok", sizes)
         for x in faults:
             print("  -", x)

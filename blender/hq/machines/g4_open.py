@@ -208,8 +208,7 @@ def open_kit(a, arts):
     )
     add("panel_front", "Front panel", front, [mv(10, (0, -110, 0), (0.45, 1))],
         "Two drive doors, the loudspeaker grille and the power button.", ao=(512, 512))  # fmt: skip
-    add("handles", "Front handles", handles, [mv(10, (4, 0, 0), (0, 0.01)), *route(10, (0, -95, 0), (56, 0, 0), (0, -139, 0), (284, 0, 0), t1=0.5),
-         op.hinge(10, (UX, UY - 192, 216), (1, 0, 0), 90, (0.5, 0.8)), mv(10, (0, 0, -174), (0.8, 1))],
+    add("handles", "Front handles", handles, [mv(10, (4, 0, 0), (0, 0.01)), *route(10, (0, -95, 0), (56, 0, 0), (0, -139, 0), (284, 0, 0), t1=0.7)],
         "Clear polycarbonate. Each foot of a handle is held by one screw.")  # fmt: skip
 
     # on the door
