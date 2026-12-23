@@ -180,3 +180,6 @@ def build(a, arts):
         },
         "bays": {"system": ((x - 78, y + 32, 15), (x + 86, y + 414, 360))},
     }  # fmt: skip
+
+
+from machines.dc5800_open import open_art, open_kit  # noqa: E402, F401
