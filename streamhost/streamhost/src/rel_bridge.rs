@@ -36,8 +36,8 @@ use tokio::sync::{Mutex, Notify};
 use crate::capture::Capture;
 use crate::config::Config;
 use crate::input::{
-    home_pin, rel_max_step, rel_motion, rel_quantum, rel_step_pace_ms, MouseState, SharedMouse,
-    HOME_SETTLE_MS,
+    home_pin, home_settle_ms, rel_max_step, rel_motion, rel_quantum, rel_step_pace_ms, MouseState,
+    SharedMouse,
 };
 
 /// Daemon-wide "the guest's cursor was replaced" counters. Bumped by SIGUSR2
@@ -280,7 +280,7 @@ pub(crate) async fn pin_home(cap: &Capture, cfg: &Config, st: &mut MouseState) {
     }
     let pin = home_pin(cfg.cursor_scale);
     rel_motion(cap, -pin, -pin).await;
-    tokio::time::sleep(Duration::from_millis(HOME_SETTLE_MS)).await;
+    tokio::time::sleep(Duration::from_millis(home_settle_ms())).await;
     st.rel.homed_at_origin();
     if crate::input_telemetry::enabled() {
         eprintln!(
