@@ -5,8 +5,12 @@ import { ImageBitmapLoader, Mesh, type Material, type Object3D, type Texture, ty
 import type { GLTFLoaderPlugin, GLTFParser } from 'three/addons/loaders/GLTFLoader.js';
 
 export const LEAN = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
-/** Without floor mirror, beams and glow. A phone gets them only at ?picture=full, to measure what they cost it. */
-export const PLAIN = LEAN && new URLSearchParams(window.location.search).get('picture') !== 'full';
+/** Gigabytes, as far as the browser tells: Safari never does, others say no more than 8 or so. */
+const memory = () => (navigator as { deviceMemory?: number }).deviceMemory ?? 0;
+const wish = () => new URLSearchParams(window.location.search).get('picture');
+/** Without floor mirror, beams and glow, for phones with little memory. A slow one leaves them
+ *  out by itself (picture.ts); ?picture=full or plain chooses, to measure what they cost. */
+export const PLAIN = LEAN && wish() !== 'full' && (wish() === 'plain' || memory() < 8);
 
 /** Longest sides in pixels: of the pictures one sees, and of those that only shape the shine. */
 export interface Sizes { color: number; other: number }
