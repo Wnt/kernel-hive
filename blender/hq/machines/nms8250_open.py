@@ -172,8 +172,8 @@ def open_kit(a, arts):
         P("partition", "Partition and shelf", o["partition"], [mv(8, (0, 60, 215), (0.62, 1))], ao=(512, 512), note="Keeps the mains side apart and carries the analog board."),
         P("cartridge_slots", "Cartridge slots", o["cartridge_slots"], [mv(8, (-1.4, 0, 0), (0, 0.05)), mv(8, (0, 0, 9), (0.05, 0.12)), mv(8, (-7.6, 0, 0), (0.12, 0.2)), mv(8, (0, 0, 80), (0.2, 0.55)), mv(8, (135, 0, 0), (0.55, 1))], ao=(512, 512),
           note="Two slots on the right side of the case."),
-        P("power_supply", "Power supply board", o["power_supply"], [mv(8, (0, 0, 80), (0, 0.3)), mv(8, (-200, -40, 0), (0.3, 0.62))], ao=(512, 512)),
-        P("transformer", "Mains transformer", o["transformer"], [mv(8, (0, 0, 100), (0, 0.3)), mv(8, (-200, 20, 0), (0.3, 0.62))], ao=(512, 512)),
+        P("power_supply", "Power supply board", o["power_supply"], [mv(8, (0, 0, 80), (0.12, 0.36)), mv(8, (0, -40, 0), (0.34, 0.45)), mv(8, (-200, 0, 0), (0.42, 0.62))], ao=(512, 512)),
+        P("transformer", "Mains transformer", o["transformer"], [mv(8, (0, 0, 100), (0, 0.23)), mv(8, (-200, 20, 0), (0.22, 0.44))], ao=(512, 512)),
         P("mainboard", "Main board", o["mainboard"], [mv(9, (0, 0, 95))], ao=(1024, 768), note="Made by Sanyo in Japan."),
     ]  # fmt: skip
     for n, name, dz, note in (
