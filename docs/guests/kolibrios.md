@@ -18,6 +18,16 @@ re-select the mode at the boot menu to recapture. NOTE: the live checkpoint scen
 a **clean auto-booted desktop** (taskbar clock on), not a TINYPAD-open surface
 as older notes below imply.
 
+## Shortcuts to programs that are not on the CD (2026-12-23)
+
+App+ and the Game Center list programs that this English CD does not carry. In
+the golden's RAM disk a `;` stands before these lines, so that no icon does
+nothing: `FPlay` (it needs a file name), `Cubeline` and `Guide` in
+`/sys/settings/app_plus.ini`; `Dungeons`, `Klavisha` and `Millioneer` in
+`/sys/settings/games.ini`. A golden made from a cold boot needs the same edit:
+in the Shell `tinypad /sys/settings/app_plus.ini`, Ctrl+S, Alt+X; then
+`checkpoint-guard recapture kolibrios`.
+
 ## Clean rebuild trial (2026-07-14)
 
 `scripts/build-guests/tiles/kolibrios.sh` was run from an empty, namespaced box
