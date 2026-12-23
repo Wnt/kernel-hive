@@ -40,7 +40,10 @@ FONT="${MVS38_FONT:-3270-20}"
 MODEL="${MVS38_MODEL:-3279-2-E}"
 TITLE="${MVS38_WINTITLE:-MVS 3.8j}"
 USER_ID="${MVS38_TSO_USER:-HERC01}"
-TIMEOUT="${MVS38_LOGON_TIMEOUT_S:-180}"
+# The whole logon, all steps and retries together. It must end before the outer
+# launcher stops waiting for logon.ok (MVS38_PANEL_TRIES, 300 s), and both must
+# fit in the unit's 600 s start limit after a slow IPL.
+TIMEOUT="${MVS38_LOGON_TIMEOUT_S:-270}"
 KEYMAP_RES="$(awk '!/^#/ && NF { printf "%s\\n", $0 }' "$WORK/kh.keymap")"
 
 rm -f "$WORK/logon.ok"
@@ -56,7 +59,7 @@ x3270 -display "$DISP" -model "$MODEL" -efont "$FONT" -charset us \
 XPID=$!
 trap 'kill -TERM "$XPID" 2>/dev/null || true' EXIT TERM INT
 
-xif() { x3270if -t "$SPORT" "$@" 2>/dev/null; }
+xif() { timeout 15 x3270if -t "$SPORT" "$@" 2>/dev/null; }
 screen() { xif 'Ascii()'; }
 
 # the script port comes up a moment after the process does
@@ -69,50 +72,111 @@ for _ in $(seq 1 120); do
   sleep 0.25
 done
 
-logon() {
-  local i s
-  # Wait for the 3270 session itself, then for Hercules' device logo to have
-  # been painted — Ascii() is empty until the first write reaches the screen.
-  xif "Wait($TIMEOUT,3270Mode)" >/dev/null || return 1
-  for _ in $(seq 1 "$TIMEOUT"); do
-    [ -n "$(screen | tr -d ' \n')" ] && break
+# The step the screen is on, read from its LAST non-blank lines: TSO scrolls in
+# line mode, so an answered prompt stays on the screen above the next one.
+step() {
+  local s tail
+  s="$(screen)"
+  case "$s" in *'ISPF primary option menu'*) echo menu && return ;; esac
+  tail="$(grep -o '.*[^[:space:]]' <<<"$s" | tail -2)"
+  case "$tail" in
+    *'NOT RECOGNIZED'*) echo refused ;;
+    *PASSWORD*) echo password ;;
+    # REENTER follows a userid TSO does not know, such as a second, late `TSO`.
+    *'ENTER USERID'* | *'REENTER -'*) echo userid ;;
+    *[[:space:]]'***' | '***') echo more ;;
+    *) echo other ;;
+  esac
+}
+
+# Is the keyboard waiting for the host (the X clock)? x3270 QUEUES actions sent
+# in that state and plays them into whatever screen comes next, so a retry then
+# would clear or mistype the very prompt it is waiting for.
+busy() { [ "$(xif -s 1)" = L ]; }
+
+# Hercules paints its logo on every new connection: the first write to a screen.
+wait_paint() { # $1 seconds
+  local end=$((SECONDS + $1))
+  while [ -z "$(screen | tr -d ' \n')" ]; do
+    [ "$SECONDS" -lt "$end" ] || return 1
     sleep 1
   done
+}
 
-  # Clear, then ask VTAM for TSO. Clear is not decoration: the logo's fields are
-  # PROTECTED, so typing into them only locks the keyboard (X SYSTEM); Clear
-  # blanks the screen locally and unlocks it. MEASURED 2026-09-20 — this is
-  # exactly the wall a visitor hits on the raw station.
+# Ask VTAM for a TSO logon. MEASURED 2026-12-23 on a clone: input sent before
+# VTAM owns the terminal is not refused but LOST, and VTAM then ignores that
+# connection for good, also after it is up. Only a new connection cures it, so
+# every silent attempt starts with one. Clear is not decoration either: the
+# logo's fields are PROTECTED, so typing into them only locks the keyboard
+# (X SYSTEM); Clear blanks the screen locally and unlocks it.
+ask_vtam() { # $1 attempt, $2 step on the screen
+  echo "mvs38-session: asking VTAM for TSO, attempt $1 (screen: $2)"
+  if [ "$1" -gt 1 ] && [ "$2" != refused ]; then
+    xif 'Reset()' >/dev/null
+    xif 'Disconnect()' >/dev/null
+    xif "Connect(127.0.0.1:$PORT)" >/dev/null
+    wait_paint 15 || return 0
+  fi
   xif 'Clear()' >/dev/null
   xif 'String("TSO")' >/dev/null
   xif 'Enter()' >/dev/null
+}
 
-  wait_text() { # $1 extended regex
-    local n=0
-    while [ "$n" -lt "$TIMEOUT" ]; do
-      screen | grep -qE "$1" && return 0
+# One loop, one deadline. Each pass reads the screen and answers the step it
+# finds; the next screen is the only proof an answer arrived. The same step still
+# showing after `wait` seconds is answered again, and TSO is asked for until
+# ENTER USERID is on the screen: TCAS says it is initialized before VTAM routes
+# logons, and on a loaded box a `TSO` sent at once met INPUT NOT RECOGNIZED,
+# which was then a visitor's first screen (2026-12-23): the keyboard was still
+# locked, so VTAM got the Enter without the text.
+RETRY="${MVS38_LOGON_RETRY_S:-15}"
+logon() {
+  local end s last='' sent=0 wait="$RETRY" tries=0 asked=0
+  end=$((SECONDS + TIMEOUT))
+  wait_paint "$TIMEOUT" || return 1
+  while [ "$SECONDS" -lt "$end" ]; do
+    s="$(step)"
+    [ "$s" = menu ] && return 0
+    # Answered and not yet moved on, or past ENTER USERID and TSO is working.
+    if { [ "$s" = "$last" ] && [ $((SECONDS - sent)) -lt "$wait" ]; } ||
+      { [ "$s" = other ] && [ "$asked" = 1 ]; }; then
       sleep 1
-      n=$((n + 1))
-    done
-    return 1
-  }
-
-  wait_text 'ENTER USERID' || return 1
-  xif "String(\"$USER_ID\")" >/dev/null
-  xif 'Enter()' >/dev/null
-
-  wait_text 'ENTER CURRENT PASSWORD' || return 1
-  xif "String(\"$(cat "$WORK/tso.pass")\")" >/dev/null
-  xif 'Enter()' >/dev/null
-
-  # TSO then shows the site welcome and a TK5 fortune, each ending in the `***`
-  # "press Enter" prompt, before ISPLOGON starts ISPF. The count of those pages
-  # is a TK5 customisation, not a constant, so this waits for the DESTINATION
-  # and answers any `***` it meets on the way.
-  for i in $(seq 1 "$TIMEOUT"); do
-    s="$(screen)"
-    case "$s" in *'ISPF primary option menu'*) return 0 ;; esac
-    case "$s" in *'***'*) xif 'Enter()' >/dev/null ;; esac
+      continue
+    fi
+    wait="$RETRY"
+    case "$s" in
+      userid | password)
+        # Still the host's turn: the answer is on its way, a second one would
+        # land in the next prompt.
+        if busy; then
+          sleep 1
+          continue
+        fi
+        asked=1
+        if [ "$s" = userid ]; then
+          xif "String(\"$USER_ID\")" >/dev/null
+        else
+          xif "String(\"$(cat "$WORK/tso.pass")\")" >/dev/null
+        fi
+        xif 'Enter()' >/dev/null
+        ;;
+      # The site welcome and a TK5 fortune each end in a `***` "press Enter"
+      # page before ISPLOGON starts ISPF. How many is a TK5 customisation.
+      more)
+        busy || xif 'Enter()' >/dev/null
+        wait=1
+        ;;
+      *)
+        asked=0
+        tries=$((tries + 1))
+        ask_vtam "$tries" "$s"
+        # Wait longer each time: a new connection must not cut off a slow answer.
+        [ "$s" = refused ] && wait=2 || wait=$((RETRY * tries))
+        s=other
+        ;;
+    esac
+    last="$s"
+    sent=$SECONDS
     sleep 1
   done
   return 1
