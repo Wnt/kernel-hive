@@ -12,8 +12,9 @@ MEASURED = a figure given by the maker or a standard. SCALED = read from a photo
   (nextgov.com/digital-government/1996/02/sgi-revs-processors-system-software/238771), so 1996.
 - Configuration, as photographed: card cage 1 behind its closed cover; card cage 2 with the I/O panel of the photographed rack (Sirius Video, three more serial boards, SCSI, one extra I/O board on EBus 09);
   card cage 3 empty behind a blank cover; two SCSI boxes; power box with two offline switchers; single-phase 208-230 V inlet. Cages, boxes and supply are empty shells.
-- Sold with it (guide, ch. 1): a 21 inch 1600 x 1200 colour monitor (488 x 474 x 534 mm, 33 kg) on a 13W3 cable, a Silicon Graphics keyboard and a mouse. Not modelled here: wanted are the granite SGI 21 inch CRT, the keyboard and the mouse,
-  standing on a table of their own; no document or photo shows them on or against the rack. So there is no `screen`.
+- Sold with it (guide, ch. 1 and 3): a 21 inch 1600 x 1200 colour monitor (488 x 474 x 534 mm, 33 kg) on a 13W3 cable, a 101-key keyboard and a mouse. They are units of their own, placed by `with` in onyx.json: `mon_sgi21` (Hitachi CM2198MSG),
+  `set_onyx` (granite Onyx keyboard and mouse, all signal leads) and `table_onyx`, a plain table of our own. No document or photo shows them on or against the rack, so they stand beside it, to its right. The monitor's screen is dark: this machine has no station,
+  so there is no `screen`. The video lead goes to the 13W3 socket Chan 0, the keyboard lead to the keyboard socket of the main I/O panel; both run along the floor and in under the rear door, inside the rack's own depth. Views named `sarja...` and `plugi_...` show them.
 
 ## Sources by item
 

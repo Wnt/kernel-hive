@@ -1,0 +1,27 @@
+{
+ "name": "Keyboard, mouse and leads of the Onyx",
+ "part": true,
+ "views": {
+  "yleis": [[2.1, 1.7, 1.9], [0.75, 0.5, 0.0], 34, 1400, 1100],
+  "ylh": [[0.8, 3.4, 0.01], [0.8, 0.7, 0], 34, 1400, 1200],
+  "ref_keys": [[1.0024, 1.3504, 0.8087], [1.0360, 0.74, 0.4571], 32.66, 1536, 1028, [], 5.24],
+  "nappaim": [[1.0, 1.35, 0.50], [1.0, 0.73, 0.488], 46, 1800, 900],
+  "merkit": [[0.86, 0.98, 0.56], [0.86, 0.75, 0.47], 36, 1500, 1000],
+  "lamput": [[1.17, 0.94, 0.52], [1.17, 0.755, 0.45], 36, 1500, 1000],
+  "ref_mouse": [[1.31, 1.12, 0.56], [1.31, 0.73, 0.49], 22, 820, 1100],
+  "hiiri_ylh": [[1.31, 1.12, 0.501], [1.31, 0.73, 0.5], 22, 1000, 1000],
+  "ref_hkylki": [[0.95, 0.80, 0.5], [1.31, 0.737, 0.5], 20, 1400, 700, ["keyboard"]],
+  "plugi_oikea": [[1.33, 0.88, 0.24], [1.215, 0.737, 0.36], 40, 1400, 1000],
+  "nplugit": [[1.1, 0.95, 0.2], [1.0, 0.735, 0.38], 48, 1600, 900]
+ },
+ "page": {
+  "maker_year": "Silicon Graphics, about 1994",
+  "intro": "The granite keyboard and three-button mouse made for the Onyx, with their leads and the monitor's lead laid to the rack's rear panels.",
+  "dims": [
+   ["Keyboard", "470 x 196 mm, scaled from a photo by the 19.05 mm key pitch"],
+   ["Mouse", "66 x 104 mm, scaled from photos"],
+   ["Left out", "Mains cords, and the extra legends on the photographed keyboard's caps"]
+  ],
+  "cams": [["Overview", [2.1, 1.7, 1.9], [0.75, 0.5, 0.0], 34], ["Keyboard", [1.0, 1.35, 0.95], [1.0, 0.73, 0.47], 36]]
+ }
+}

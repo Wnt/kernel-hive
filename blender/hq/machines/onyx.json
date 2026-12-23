@@ -1,6 +1,19 @@
 {
  "name": "Silicon Graphics Onyx",
  "views": {
+  "plugi_mon": [[0.93, 0.95, -0.33], [0.985, 0.862, -0.17], 36, 1400, 1000],
+  "plugi_kuva": [[0.1, 0.78, -0.72], [0.017, 0.715, -0.53], 36, 1400, 1000, ["doors"]],
+  "plugi_nappis": [[0.03, 0.69, -0.7], [-0.05, 0.633, -0.53], 34, 1400, 1000, ["doors"]],
+  "plugi_vasen": [[0.72, 0.86, 0.24], [0.795, 0.738, 0.375], 36, 1400, 1000],
+  "sarja": [[2.6, 1.9, 3.2], [0.62, 0.68, 0], 36, 1500, 1300],
+  "sarjaedesta": [[0.65, 0.95, 5.2], [0.65, 0.78, 0], 24, 1500, 1300],
+  "sarjataka": [[1.6, 1.7, -3.4], [0.6, 0.6, 0], 36, 1500, 1300],
+  "sarjaylh": [[0.65, 5.6, 0.01], [0.65, 0, 0], 26, 1500, 1100],
+  "lattia": [[0.95, 0.75, -1.6], [0.35, 0.1, -0.45], 38, 1500, 1100],
+  "plugit": [[0.06, 0.74, -0.98], [0.0, 0.67, -0.516], 30, 1500, 1000, ["doors"]],
+  "nousu": [[0.25, 0.5, -1.5], [0.05, 0.36, -0.55], 34, 1100, 1400, ["doors"]],
+  "monplugi": [[0.8, 1.05, -0.75], [0.985, 0.86, -0.2], 30, 1400, 1000],
+  "kaapinalta": [[0.25, 0.22, -1.15], [0.05, 0.12, -0.58], 34, 1500, 900],
   "yleis": [
    [
     1.9,
@@ -534,8 +547,12 @@
     "The outside of the rear door, the top and the feet at the rear follow SGI's line drawings or are estimates. The small purple badge is too blurred in the photo to read: its word is inferred from the machine's graphics, its lettering is an estimate."
    ],
    [
-    "Not shown",
-    "The 21-inch monitor, keyboard and mouse that were sold with it."
+    "Desk set",
+    "The 21-inch monitor, keyboard and mouse that were sold with it, on a plain table of our own beside the rack. The monitor is scaled from the line drawings in the owner's guide, the keyboard and mouse from photos."
+   ],
+   [
+    "Whole set",
+    "1971 x 1580 x 1221 mm with the table; the leads go in under the rear door"
    ],
    [
     "Inside",
@@ -547,6 +564,20 @@
    ]
   ],
   "cams": [
+   [
+    "Whole set",
+    [
+     2.6,
+     1.9,
+     3.2
+    ],
+    [
+     0.62,
+     0.68,
+     0
+    ],
+    36
+   ],
    [
     "Overview",
     [
@@ -692,6 +723,35 @@
      ]
     ]
    }
+  }
+ ],
+ "with": [
+  {
+   "model": "table_onyx",
+   "pos": [
+    1.025,
+    0,
+    0.21
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "mon_sgi21",
+   "pos": [
+    1.025,
+    0.72,
+    0.135
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "set_onyx",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "rotY": 0
   }
  ]
 }

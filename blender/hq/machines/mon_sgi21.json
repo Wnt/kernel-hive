@@ -1,0 +1,34 @@
+{
+ "name": "Silicon Graphics 21-inch monitor (Hitachi CM2198MSG)",
+ "part": true,
+ "views": {
+  "yleis": [[-0.75, 0.75, 1.25], [0, 0.24, -0.03], 28, 1400, 1200],
+  "edesta": [[0, 0.25, 2.2], [0, 0.24, 0], 17, 1200, 1200],
+  "kylki": [[2.3, 0.25, -0.04], [0, 0.24, -0.04], 17, 1200, 1200],
+  "takaa": [[0.7, 0.7, -1.3], [0, 0.24, -0.03], 28, 1400, 1200],
+  "liittimet": [[0.05, 0.24, -0.95], [0.0, 0.15, -0.29], 26, 1500, 900],
+  "nimi": [[0.1, 0.16, 0.75], [0, 0.07, 0.22], 22, 1500, 800],
+  "nauha": [[0.0, 0.10, 0.62], [0, 0.055, 0.22], 34, 1900, 700],
+  "ref_front": [[0, 0.25, 2.4], [0, 0.24, 0.2], 16, 1200, 1200],
+  "ref_iso": [[1.5, 1.35, 1.5], [0, 0.24, -0.03], 19, 1200, 1280],
+  "ref_isorear": [[-1.5, 1.35, -1.5], [0, 0.24, -0.03], 19, 1300, 1280],
+  "ref_strip": [[0, 0.32, 1.5], [0, 0.13, 0.2], 20, 1434, 1110],
+  "ref_rear": [[0, 0.3, -1.9], [0, 0.12, -0.3], 19, 1780, 940]
+ },
+ "page": {
+  "maker_year": "Silicon Graphics / Hitachi, 1994",
+  "intro": "The granite 21-inch colour monitor that Silicon Graphics shipped as the standard monitor of the Onyx, made by Hitachi. It is modelled from the line drawings in the owner's guide, for no photo of it was found.",
+  "dims": [
+   ["Monitor", "488 x 474 x 534 mm (width x height x depth, the owner's guide)"],
+   ["Shape", "Scaled from line drawings of this monitor and of its elder sister CM2187SG"],
+   ["Estimates", "Colour and speckle, the lettering's exact form, the foot's depth and place, and the tube's radius"],
+   ["Left out", "The mains cord and the type plate, which no source shows"]
+  ],
+  "cams": [
+   ["Overview", [-0.75, 0.75, 1.25], [0, 0.24, -0.03], 28],
+   ["Front", [0, 0.25, 2.2], [0, 0.24, 0], 17],
+   ["Rear", [0.7, 0.7, -1.3], [0, 0.24, -0.03], 28],
+   ["Connectors", [0.05, 0.24, -0.95], [0.0, 0.15, -0.29], 26]
+  ]
+ }
+}
