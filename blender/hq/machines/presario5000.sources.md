@@ -127,3 +127,5 @@ K is taken at an angle. Its camera was solved from 21 points of the closed model
 | `ref_gallery` | `posters/win98se/gallery/02-compaq-presario-5000.webp` |
 | `ref_top` | 5311AP `kotelo-ylhaalta-tm.jpg` |
 | `ref_poster_keys` | poster page 2, picture of the keyboard |
+
+The round hole in the disk cage is 30 mm, not 32 mm (ESTIMATE), so that no faces lie over each other in the shade map.

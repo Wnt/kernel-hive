@@ -237,7 +237,7 @@ def open_kit(a, arts):
         "Zinc-plated steel; the top and the right side are one painted sheet fixed to it.",
         ao=(1024, 1024),
     )
-    add("panel_side", "Side panel", side, [mv(1, (0, 40, 0), (0.3, 0.45)), mv(1, (-40, 0, 0), (0.45, 0.55)), mv(1, (-110, 0, 0), (0.55, 0.7)), mv(1, (0, 385, 0), (0.7, 1)), mv(2, (290, 0, 0))],
+    add("panel_side", "Side panel", side, [mv(1, (-6, 40, 0), (0.3, 0.45)), mv(1, (-34, 0, 0), (0.45, 0.55)), mv(1, (-110, 0, 0), (0.55, 0.7)), mv(1, (0, 385, 0), (0.7, 1)), mv(2, (290, 0, 20))],
         "One sheet with 39 slots, held by the thumb latch at the rear.", ao=(512, 512))  # fmt: skip
     add(
         "panel_front",
@@ -251,7 +251,7 @@ def open_kit(a, arts):
         "cable_optical",
         "Optical drive cable",
         [drv.optical_cable(arts)],
-        [mv(4, (-22, 14, -20), (0.00, 0.05)), mv(4, (0, 15, -30), (0.05, 0.15)), mv(4, (-200, 0, 0), (0.15, 0.40)), mv(4, (43, 5, 290), (0.72, 1.00))],
+        [mv(3, (-250, 0, 0), (0.25, 0.3)), mv(3, (71, 34, 240), (0.3, 0.4))],  # off both drives and out of the supply's way
         "One flat cable serves both drives.",
     )
     add(
@@ -271,7 +271,7 @@ def open_kit(a, arts):
         "cable_front",
         "Front panel lead",
         [drv.front_cable(arts)],
-        [mv(4, (-14, 17, 0), (0.50, 0.55)), mv(4, (-165, 0, 0), (0.55, 0.75)), mv(4, (0, -215, 330), (0.77, 1.00))],
+        [mv(4, (0, 5, 0), (0.00, 0.05)), mv(4, (-14, 12, 0), (0.50, 0.55)), mv(4, (-165, 0, 0), (0.55, 0.75)), mv(4, (0, -215, 330), (0.77, 1.00))],
         "Power button and lamps.",
     )
     z = ins.CARD_Z
@@ -300,9 +300,9 @@ def open_kit(a, arts):
         [mv(6, (0, 0, 150), (0.6, 0.76)), rot(6, ((x0 + x1) / 2, (y0 + y1) / 2, z0), (0, 0, 1), 90, (0.76, 0.9)), mv(6, (0, -150, 0), (0.76, 0.92)), mv(6, (0, 0, -145), (0.9, 1))],
         "Stands on end in its cage, sockets up.", parent="cage_disk")  # fmt: skip
     # back and down under the top rail, past the drive cable and the rear post, then out and up beside the case
-    away = [mv(3, (0, -7, 0), (0.2, 0.25)), mv(3, (0, 0, -5), (0.25, 0.35)), mv(3, (-44, 0, 0), (0.38, 0.44)), mv(3, (0, 0, -140), (0.38, 0.54)),
-            mv(3, (0, -10, 0), (0.36, 0.5)), mv(3, (-12, 0, 0), (0.5, 0.58)), mv(3, (-40, 0, 0), (0.58, 0.7)), mv(3, (-100, 0, 0), (0.7, 0.82)),
-            mv(3, (0, 0, 219), (0.82, 0.9)), mv(3, (30, 290, 0), (0.88, 1))]  # fmt: skip
+    away = [mv(3, (0, -9, 0), (0.2, 0.25)), mv(3, (0, 0, -2), (0.22, 0.32)), mv(3, (-40, 0, 0), (0.38, 0.44)), mv(3, (0, 0, -140), (0.46, 0.62)),
+            mv(3, (0, -16, 0), (0.32, 0.54)), mv(3, (-24, 0, 0), (0.5, 0.58)), mv(3, (-80, 0, 0), (0.58, 0.7)), mv(3, (-140, 0, 0), (0.7, 0.82)),
+            mv(3, (118, 0, 0), (0.82, 0.88)), mv(3, (0, 298, 0), (0.87, 0.94)), mv(3, (0, 0, 216), (0.93, 1))]  # fmt: skip
     add("screws_psu", "Power supply screws", screws, [mv(3, (0, 45, 0), (0, 0.15))])
     add(
         "psu",
@@ -316,7 +316,7 @@ def open_kit(a, arts):
         "cable_power",
         "Power leads",
         [drv.power_leads(arts)],
-        [mv(3, (-14, 14, -10), (0, 0.2)), mv(3, (0, 0, 10), (0.9, 1))],
+        [mv(3, (-60, 20, -6), (0, 0.06)), mv(3, (46, -16, -4), (0.9, 1))],
         "One plug for the board, one for the processor's supply, one for each drive.",
         parent="psu",
     )
@@ -343,7 +343,7 @@ def open_kit(a, arts):
         "ic_cpu",
         "Intel Pentium 4 processor",
         [ins.processor(arts)],
-        [mv(8, (-38, 0, 0), (0, 0.45)), mv(8, (0, 176, -185), (0.45, 1))],
+        [mv(8, (-38, 0, 0), (0, 0.45)), mv(8, (0, 176, -171), (0.45, 1))],
         "1.5 GHz in the machine this model follows.",
         parent=b,
     )

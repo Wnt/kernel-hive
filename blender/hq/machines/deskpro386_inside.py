@@ -92,7 +92,7 @@ def guide(k):
     k.at(-113, 25.1, 72).box(104, 2.4, 60, "guide", floor=True)
     for a in (*lay.ISA_A, lay.SHORT[0] + 0.2):
         for s in (-1.8, 1.8):
-            k.at(X0 + a + s, 31.6, 70).box(1.6, 11, 64, "guide", floor=True)
+            k.at(X0 + a + s, 28.1, 92).box(1.6, 4, 42, "guide", floor=True)  # ESTIMATE: the board's front edge passes behind
     for x in (-143.4, -123.2, -102.8, -82.6):
         k.at(x, 27.0, 98).box(16, 2.0, 2.4, "guide", floor=True)
 
@@ -142,31 +142,35 @@ def cage(m, arts):
             slot("x", y, 120, 5, 5, x - 4, x + 4) for y in (40, 90, 146, 250, 316)
         ]
         geo.cut(w, holes, z)
+        if x == x1:  # ESTIMATE: the lower rear corner is cut away for the supply's lead to the board
+            corner = [(262, z0 - 5), (y1 + 5, z0 - 5), (y1 + 5, 96), (262, 96)]
+            geo.cut(w, [geo.prism("c", corner, "x", x - 4, x + 4, None)], z)
         out.append(w)
     k = Kit(arts)
-    k.at((x0 + x1) / 2, (y0 + y1) / 2, z0).box(x1 - x0 - 1.2, y1 - y0, 1.0, "dull", floor=True)
-    k.at((x0 + x1) / 2, 226.6, z0 + 1).box(x1 - x0 - 1.2, 1.0, 30, "zinc", floor=True)
+    # ESTIMATE: the floor stops short of the right wall, the board's cables and their plugs come up between the two
+    k.at((x0 + x1 - 12) / 2, (y0 + y1) / 2, z0).box(x1 - x0 - 12.6, y1 - y0, 1.0, "dull", floor=True)
+    k.at((x0 + x1 - 17) / 2, 226.6, z0 + 1).box(x1 - x0 - 17.6, 1.0, 30, "zinc", floor=True)
     for x, s in ((x0, -1), (x1, 1)):  # turned edges that carry the shelf and the plate
         k.at(x + s * 3.6, 278, 128.4).box(7.4, 103, 0.9, "zinc", floor=True)
         k.at(x + s * 3.0, 93, 137.4).box(6.2, 134, 0.9, "zinc", floor=True)
     for y in (44, 140):  # rails for the two lower bays
         for z1 in (77.8, 106.4):
-            for x in (x0 + 4, x1 - 3.0):
-                k.at(x, y + 20, z1).box(6.6, 60, 0.9, "zinc", floor=True)
+            for x, wide in ((x0 + 4, 6.6), (x1 - 8.0, 4.0)):  # the right one is narrow, the cables pass outside it
+                k.at(x, y + 20, z1).box(wide, 60, 0.9, "zinc", floor=True)
     return [*out, k.make("bits_cage", m["inside"])]
 
 
 def drive(m, arts):
     """Body of the 3.5-inch drive on its tray, behind the front of the closed model."""
     k = Kit(arts)
-    tray = [(-42, 15), (110, 15), (110, 150), (96, 168), (-28, 168), (-42, 150)]
+    tray = [(-42, 15), (97, 15), (97, 150), (86, 168), (-28, 168), (-42, 150)]  # short of the board's cable plugs
     n = k._add([(x, y, 108.0) for x, y in tray] + [(x, y, 109.0) for x, y in tray])
     k.poly([n + 6 + i for i in range(6)], "fdsteel")
     k.poly([n + i for i in reversed(range(6))], "fdsteel")
     for i in range(6):
         j = (i + 1) % 6
         k.poly([n + i, n + j, n + 6 + j, n + 6 + i], "fdsteel")
-    for x in (-41.6, 109.6):
+    for x in (-41.6, 96.6):
         k.at(x, 87, 109).box(0.9, 124, 12, "fdsteel")
     x = 34.9
     k.at(x, 90, 110.2).box(101.6, 145, 22.6, "fdsteel", floor=True)
@@ -296,10 +300,10 @@ def ribbon_diskette(m, arts):
         [
             (x, y, z),
             (111, y, z + 0.6),
-            (116.8, y, 30),
-            (118, y + 6, 58),
-            (118.2, y + 40, 100),
-            (113.6, y + 48, 122),
+            (111.9, y, 30),
+            (111.9, y + 6, 58),
+            (111.9, y + 40, 100),
+            (108, y + 48, 122),
             (100, y + 50, 128),
             (70, y + 52, 125),
             (36, y + 53, 114),
@@ -338,10 +342,10 @@ def ribbon_disk(m, arts):
         [
             (x, y, z),
             (111, y, z + 0.6),
-            (117.4, y, 30),
-            (119.4, y, 58),
-            (119.6, y - 3, 100),
-            (114, y - 5, 114.4),
+            (110.8, y, 30),
+            (110.8, y, 58),
+            (110.8, y - 3, 100),
+            (108, y - 5, 114.4),
             (100, y - 6, 117),
             (84, y - 7, 108),
             (72, y - 7, 86),
@@ -365,11 +369,11 @@ def ribbon_third(m, arts):
         [
             (x, y, z),
             (111, y, z + 0.6),
-            (116.6, y, 30),
-            (117.4, y, 58),
-            (117.4, y + 6, 92),
-            (117.4, y + 40, 112),
-            (117.6, y + 92, 121),
+            (110.5, y, 30),
+            (110.5, y, 58),
+            (110.5, y + 6, 92),
+            (110.5, y + 40, 112),
+            (110.5, y + 92, 121),
         ],
         w,
         (0, 0.96, 0.28),
@@ -393,7 +397,7 @@ def lead_main(m, arts):
                 (x + 7.4, q, BZ + 6),
                 (x + 12.4, q, BZ + 7),
                 (x + 15.8, (q * 2 + t) / 3, 44 + (i % 4) * 2),
-                (124, t, 66 + (i % 3) * 5),
+                (116.8, t, 66 + (i % 3) * 5),  # ends against the face of the supply
             ],
             1.15,
             "wcream",
@@ -410,19 +414,19 @@ def leads_drive(m, arts):
     ways = (
         (
             lay.DRIVE_POWER[1],
-            [(109, 0, 24.4), (117, 6, 30), (118.4, 26, 76), (118.6, 40, 118), (112, 54, 142), (98, 58, 141)],
+            [(107, 0, 24.4), (109.2, 6, 30), (109.2, 26, 76), (109.2, 40, 118), (106, 54, 142), (95, 58, 141)],
             (78, 326, 134.4),
             200,
         ),
         (
             lay.DRIVE_POWER[2],
             [
-                (109, 0, 24.4),
-                (117, -2, 30),
-                (118, -12, 80),
-                (117.6, -40, 114),
-                (108, -48, 122.6),
-                (74, -48, 112),
+                (107, 0, 24.4),
+                (109.2, -2, 30),
+                (109.2, -12, 80),
+                (109.2, -28, 114),
+                (104, -31, 122.6),
+                (74, -36, 112),
                 (24, -46, 90),
             ],
             (-2, 214, 76),
@@ -436,7 +440,7 @@ def leads_drive(m, arts):
             o = (i - 1.5) * 2.0
             e = (end[0] - 11 * c - o * 1.6 * s, end[1] - 11 * s + o * 1.6 * c, end[2])
             pts = [(x - 0.4, y + o * 0.86, BZ + 5.4)] + [
-                (p[0] + (0.6 * o if j > 2 else 0), y + p[1] + o, p[2] - (0 if j < 3 else 0.5 * abs(o)))
+                (p[0] + (0.6 * o if j > 3 else 0), y + p[1] + o, p[2] - (0 if j < 3 else 0.5 * abs(o)))
                 for j, p in enumerate(way)
             ]
             k.at().lead([*pts, e], 1.0, col, 5, 5)
