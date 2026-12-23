@@ -96,7 +96,7 @@ export class Kit {
         if (Math.abs(turn.deg) < 1e-4) continue;
         turned.setFromAxisAngle(about.fromArray(turn.axis).normalize(), (turn.deg * Math.PI) / 180);
         node.quaternion.premultiply(turned);
-        at.fromArray(turn.at);
+        at.fromArray(turn.at).multiplyScalar(scale);
         node.position.add(at).sub(back.copy(at).applyQuaternion(turned));
       }
     }
