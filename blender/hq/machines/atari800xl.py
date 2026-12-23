@@ -147,3 +147,8 @@ def build(a, arts):
         },
         "bays": {"system": ((x - 170, y + 14, z + 3.2), (x + 170, y + 188, z + 18))},
     }
+
+
+from machines.atari800xl_open import open_art, open_kit  # noqa: E402
+
+__all__ = ["art", "build", "open_art", "open_kit"]

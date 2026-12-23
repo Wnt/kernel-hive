@@ -30,6 +30,7 @@ from machines import ps2m77_rear as rear
 from machines import ps2m77_unit as unit
 from machines import valuepoint_art as vpa
 from machines import valuepoint_modelm as kbd
+from machines.ps2m77_open import open_art, open_kit  # noqa: F401
 
 UNIT = (0, -140, 0)
 MON = (0, UNIT[1] + 87, unit.H)
