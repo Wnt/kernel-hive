@@ -61,7 +61,7 @@ Frame: x from the slit between the front doors, y from the face of the front doo
 | Cards | five racks, edges and caps strewn at random | inside-01, open-01 | ESTIMATE |
 | Rear: backpanel, wire-wrap, copper side strips, plenum | 308 x 1549 | inside-04, inside-05 | ESTIMATE |
 | Timer in the power column | black box 104 x 72 | open-01 | ESTIMATE |
-| Desk | 1200 x 750 x 720 | front-06 shows a white table top; legs invented | ESTIMATE |
+| Desk | 1200 x 850 x 720 | front-06 shows a white table top; legs invented | ESTIMATE |
 
 Left out on purpose: the white tag under the keys and the coloured dots on the trim of front-01 (added by an owner), numbers of any kind. A Mainz version
 would carry "Cii Honeywell Bull" with the tree and the Multics emblem on the blue panel (front-02): not modelled, as front-01 is the plainer American machine.

@@ -183,7 +183,7 @@ The block is optional and absent means listed, so every entry without it behaves
 exactly as before. `hidden` removes the tile from the 2D grid, the 3D museum hall
 and their era/total counts — and from nothing else. It stays a full lineup
 entry: it still ships in the rendered `gallery-manifest.json` (flagged `"listed": false`,
-row intact), still streams, still keeps its scene bindings, keyboard profile and
+row intact), still streams, still keeps its keyboard profile and
 poster, so the SPA parity tests pass untouched and nothing has to be deleted and
 restored.
 

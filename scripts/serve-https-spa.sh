@@ -131,13 +131,15 @@ deploy() {
     msg "         (cd spa && npm run build)"
     exit 1
   fi
+  # The 3D museum's models are not in dist/: the bundle names a release of them.
+  python3 "$REPO/scripts/dev/publish-hall.py" check --ssh "$SSH" || exit 1
   msg "deploying dist + server to $HOST:$SERVE_DIR"
   $SSH "mkdir -p $WEBROOT $HOST_PKI"
   # Timestamped safety tar of the current webroot before replacing UI entries;
   # keep the newest 3.
   msg "backing up current webroot -> $SERVE_DIR/webroot-backup-<epoch>.tar.gz (keep 3)"
   $SSH "if [ -n \"\$(ls -A $WEBROOT 2>/dev/null)\" ]; then \
-          tar czf $SERVE_DIR/webroot-backup-\$(date +%s).tar.gz -C $WEBROOT . && \
+          tar czf $SERVE_DIR/webroot-backup-\$(date +%s).tar.gz --exclude=./hall -C $WEBROOT . && \
           ls -1t $SERVE_DIR/webroot-backup-*.tar.gz 2>/dev/null | tail -n +4 | xargs -r rm -f; \
         else echo '[serve-https] webroot empty, nothing to back up'; fi"
   # Extract to a staging dir, then replace only top-level entries shipped by

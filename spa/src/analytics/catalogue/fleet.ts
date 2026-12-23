@@ -54,14 +54,11 @@ export const FLEET_PROBES = {
     grades: ['act'],
   },
   // ---- the WebGL hall ------------------------------------------------------
-  // The hall is the most expensive surface in the gallery — a parametric room,
-  // dressing, grounding shadows, a machine assembly per station — and nothing
-  // has ever said how often anybody opens it. Paired against `boot.index.fetch`
-  // (fetched once per catalog load, i.e. once per visit, by every surface)
-  // this reads as "of the visits that loaded the gallery, how many entered the
-  // 3D hall". The pairing is honest in both directions: the hall genuinely
-  // consumes that document — `entriesForHall` carries `bootVideo` through and
-  // ScreenPlane decodes those loops onto the CRTs.
+  // The hall is the most expensive surface in the gallery — tens of megabytes
+  // of models and baked light — and nothing else says how often anybody opens
+  // it. Paired against `boot.index.fetch` (fetched once per catalog load, i.e.
+  // once per visit, by every surface) this reads as "of the visits that loaded
+  // the gallery, how many entered the 3D hall".
   //
   // WHAT IT IS NOT: a head-to-head against the 2D grid. The grid is not
   // separately instrumented (its files belong to another instrumentation
@@ -69,7 +66,7 @@ export const FLEET_PROBES = {
   // Read it as a floor on how much of the audience the hall ever reaches.
   'hall.entered': {
     area: 'hall',
-    owner: 'src/scene/hallEngagement.ts',
+    owner: 'src/museum/hallEngagement.ts',
     what: 'the 3D hall was mounted in front of somebody, in a visible tab',
     grades: ['show'],
     consumes: 'boot.index.fetch',
@@ -93,10 +90,9 @@ export const FLEET_FLOWS = {
     steps: ['open', 'narrow', 'chooseStation'],
   },
   // ---- getting from the hall to a machine ----------------------------------
-  // `approach` is not a proximity model invented for this metric: it is the
-  // scene's OWN focus state (scene/screenTiers.ts), the same signal that
-  // decides whether to spend a live stream texture on a screen. See
-  // scene/hallEngagement.ts for the exact condition and its limits.
+  // `approach` is standing still at a machine's stop, the same signal that
+  // decides whether to open a live stream for its screen. See
+  // museum/hallEngagement.ts for the exact condition and its limits.
   'hall.navigate': {
     area: 'hall',
     what: 'entering the 3D hall and leaving it by opening a machine',
@@ -171,16 +167,16 @@ export const FLEET_METRICS = {
   // everything else in the SPA combined; this says what it converts.
   'hall.navigate.toFirstStationMs': {
     area: 'hall',
-    owner: 'src/scene/hallEngagement.ts',
+    owner: 'src/museum/hallEngagement.ts',
     what: 'a high value means the hall is scenery people wander rather than a way to reach a machine — spend the next hour on the grid instead',
     scale: 'ms',
   },
   // Approached-but-not-opened. The nearest thing to "they looked and moved on"
-  // that is observable without eye tracking; see scene/hallEngagement.ts for
+  // that is observable without eye tracking; see museum/hallEngagement.ts for
   // what "approached" is defined as and what it cannot tell you.
   'hall.navigate.stationsApproached': {
     area: 'hall',
-    owner: 'src/scene/hallEngagement.ts',
+    owner: 'src/museum/hallEngagement.ts',
     what: 'a high value means visitors stand in front of machine after machine without opening any — the placards are not telling people what they are looking at',
     scale: 'count',
   },

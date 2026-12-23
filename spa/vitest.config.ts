@@ -2,7 +2,7 @@ import { defineConfig } from 'vitest/config';
 
 // Unit-test config for the SPA's PURE-LOGIC modules only (parsers/adapters/
 // state helpers) — the three.js/DOM-heavy modules (streamClient.ts,
-// StreamView.tsx, the R3F SceneV2 graph, …) are out of scope here;
+// StreamView.tsx, the hall's WebGL, …) are out of scope here;
 // see docs/history/TECH-DEBT-INVENTORY.md item 14. Tests run under plain Node
 // (no jsdom) since none of the covered modules touch window/document.
 //
@@ -41,8 +41,7 @@ export default defineConfig({
         'src/analytics/metrics.ts',
         'src/data/galleryManifest.ts',
         'src/input/moveSamples.ts',
-        'src/scene/hallEngagement.ts',
-        'src/scene/progressiveLoading.ts',
+        'src/museum/hallEngagement.ts',
         'src/three/annexb.ts',
         'src/three/guestQuirks.ts',
         'src/three/streamClient/auGate.ts',
