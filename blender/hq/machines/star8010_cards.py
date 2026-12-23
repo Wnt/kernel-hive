@@ -27,8 +27,8 @@ def rod(k, r, axis, a, b, p, q, col, n=12):
 
 def hexscrew(k, x, y, z, axis="x", way=1, r=4.4):
     """Hexagon head with its washer; `way` is where it looks along the axis."""
-    k.at(x, y, z).tube([(r * 1.25, 0), (r * 1.25, way * 0.7)], "tinplate", axis, 14)
-    k.at(x, y, z).tube([(r, way * 0.7), (r, way * 3.0), (r * 0.8, way * 3.5)], "tinplate", axis, 6)
+    k.at(x, y, z).tube([(r * 1.25, 0), (r * 1.25, way * 0.7)][::way], "tinplate", axis, 14)
+    k.at(x, y, z).tube([(r, way * 0.7), (r, way * 3.0), (r * 0.8, way * 3.5)][::way], "tinplate", axis, 6)
 
 
 def out(x, y, z):
