@@ -87,6 +87,34 @@ No published case size was found; the 15.50 x 8.63 x 12.00 in of the 4900/5000/5
 | Mouse | Compaq wheel mouse by Logitech, M-S69: seam, split, oval wheel slot, mark on the left, pads, ball ring | photos 07, 08, 16 | plan SCALED, 117 mm length and height ESTIMATE |
 | Cords | PS/2 plugs, moulded; blue DE-15 plug on the monitor's fixed cable | poster page 1, listing photo 12 (blue video plug) | SCALED, routes free |
 
+## Inside
+
+No photo shows the inside of the 5320US that the closed model follows. The inside follows **another tower of the series, marked 5SPXE1** ("K" below: `video-frames/presario5000/internals/kylki-auki-jfXwl5PA8cM-00m50s.jpg`, its rear
+`ports/takapaneeli-suoraan-jfXwl5PA8cM-00m40s.jpg`): the same connectors in the same order on the port shield, the same power supply with its inlet on its side and the same fan guard. The insides of the 5311AP and the 5008US were
+**not** used for the board or the supply: they have another board (monitor and game ports on it), another shield and another supply. Only their sheet metal was looked at. No service guide for this case was found.
+K is taken at an angle. Its camera was solved from 21 points of the closed model (2 to 8 pixels off), and every part was cast on to the board at its own height; `presario5000_layout.py` keeps the result. Check: board 245 x 241 mm, slot pitch 20.7 mm (standard 20.32), memory slot keys at their standard places.
+
+| Item | Modelled | Source | Status |
+|---|---|---|---|
+| Which parts | supply, two optical drives, diskette drive, hard disk on end, one graphics card | K; fronts and rear of the closed model | SCALED; K has two cards, the closed model's rear one |
+| System board | 244 x 240 mm, three PCI slots, one AGP slot, three memory slots, regulator with finned heat sink, two bridge chips, battery, small chips | K | SCALED, about 3 mm; the board's name and chip markings cannot be read |
+| Board parts under cables | IDE, diskette and main power sockets, two of the screws | none | ESTIMATE |
+| Small resistors and capacitors | where K shows them close together | K | areas SCALED, single places invented; tracks and solder side ESTIMATE |
+| Dark connector on the lower edge | outline | K | SCALED; its use is not known |
+| Connector bodies | teal, magenta and steel, on the board behind the shield | K | SCALED, depth ESTIMATE |
+| Processor fan and heat sink | 60 mm fan, nine blades, rays of fins, teal lever | K | SCALED; fins under the fan and clip ESTIMATE |
+| Processor and socket | Pentium 4 in a flat package | label of the closed model's machine names the processor | ESTIMATE: covered in every photo |
+| Memory module | one 168-pin module in the first slot | slots in K are empty | ESTIMATE |
+| Graphics card | bracket and monitor socket from the closed model, in the first PCI slot | - | board ESTIMATE |
+| Power supply | box, blue label (bar code and serial number left out) | K | SCALED; depth 171 mm; far end, holes and height behind the opening ESTIMATE; inside not modelled |
+| Supply leads | colours, plugs for the board, the processor and the drives | K | SCALED; order of the colours and routes simplified |
+| Flat cables | grey with a red edge; one to both optical drives, one with a blue plug to the disk | K | SCALED; diskette cable ESTIMATE |
+| Drive cages, white levers, disk cage, latch, rails | plain sheet, slots, tongues and keyholes | K, 5008US frames | SCALED, about 5 mm; embossed part numbers left out; count of tongues ESTIMATE |
+| Card brackets | ledge and screws moved to the closed model's bracket plane | K | SCALED |
+| Drive bodies | 146 mm wide, rear sockets | rear ends in K | lengths SCALED; sockets ESTIMATE |
+| Hard disk | 101.6 x 25.4 x 146.6 mm, plain label | standard size | faces ESTIMATE |
+| Order of taking apart | side panel, front, supply, cables, card, drives, board | CD chapter 9 for panel and front | the rest ESTIMATE |
+
 ## Views that match photos
 
 | View | Photo |

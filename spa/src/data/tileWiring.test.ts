@@ -1,6 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { ASSEMBLIES_BY_TILE } from '../scene/machines';
-import { EXHIBIT_IDENTITIES } from '../scene/machineIdentity';
 import { OS_FAMILY } from '../ui/keyboard/keyboardProfiles';
 import { posterFor } from './posterIndex';
 
@@ -10,11 +8,6 @@ import { posterFor } from './posterIndex';
 //  every one of them has been forgotten at least once:
 //
 //    - OS_FAMILY            -> covered by keyboardProfiles.test.ts
-//    - ASSEMBLIES_BY_TILE   -> covered by machines.test.ts
-//    - EXHIBIT_IDENTITY     -> a type-level Record exhaustiveness check, so it
-//                              fails `npm run build` and NOTHING else. A branch
-//                              could be green on the whole vitest suite and
-//                              still not compile. That is what this file is for.
 //    - posters              -> registry/posters/<id>.md and the 1024x768 hero
 //                              at spa/public/posters/<id>/desktop.webp. mpf2
 //                              shipped with neither. Their presence on disk is
@@ -62,16 +55,6 @@ const museumRows: MuseumCopy[] = lineup.map((tile) => ({ id: tile.id, ...tile.mu
 describe('every production tile is fully wired into the SPA', () => {
   it('has entries in the lineup at all (guards against an empty manifest)', () => {
     expect(streamhostTiles.length).toBeGreaterThan(0);
-  });
-
-  it.each(streamhostTiles.map((tile) => tile.id))('%s has a scene exhibit identity', (id) => {
-    // Missing entries here fail `npm run build` with a Record exhaustiveness
-    // error and no test — this makes the same omission visible in the suite.
-    expect(EXHIBIT_IDENTITIES[id as keyof typeof EXHIBIT_IDENTITIES]).toBeDefined();
-  });
-
-  it.each(streamhostTiles.map((tile) => tile.id))('%s has a machine assembly', (id) => {
-    expect(ASSEMBLIES_BY_TILE[id as keyof typeof ASSEMBLIES_BY_TILE]).toBeDefined();
   });
 
   it.each(streamhostTiles.map((tile) => tile.id))('%s has a keyboard profile', (id) => {

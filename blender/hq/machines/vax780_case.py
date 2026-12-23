@@ -21,16 +21,17 @@ SLOT, PITCH = 7.1, 12.7
 JOINT = 6.0  # dark line between a door and the end panel beside it
 UPPER, LOWER = ((1319.0, 1370.5), (1260.0, 1311.5)), ((727.5, 779.0), (668.0, 719.5))  # slot rows, z
 BASE0, BASE1, BASE_Y = 59.0, 108.0, 42.0
-COVER0, COVER1 = 1479.0, 1521.5  # blue front edge of the top cover
-STRIP0, STRIP1, STRIP_Y = 1433.0, 1478.0, 17.0
+COVER0, COVER1, COVER_Y = 1482.5, 1525.5, 17.0  # blue front edge of the top cover
+STRIP0, STRIP1, STRIP_Y = 1433.0, 1478.0, 21.0
+LOGO_Z = 1456.0  # middle height of the word marks and of the control panel
 
 
 def materials(a):
     g = {"grain": a}
     m = {
         "cream": pl.material("cream", "#cbc8c0", 0.5, normal=0.5, **g),
-        "blue": pl.material("blue", "#346196", 0.42, normal=0.5, **g),
-        "smoke": pl.material("smoke", "#34343a", 0.5),
+        "blue": pl.material("blue", "#3a6fac", 0.42, normal=0.5, **g),
+        "smoke": pl.material("smoke", "#4a4a50", 0.5),
         "char": pl.material("char", "#55585f", 0.5, normal=0.5, **g),
         "black": pl.material("black", "#131316", 0.6, normal=0.6, **g),
         "zinc": pl.material("zinc", "#b3aa86", 0.45, 0.6),
@@ -46,10 +47,10 @@ def materials(a):
 
     for n, c in vax780_art.PLAIN.items():
         m[n] = pl.material("p_" + n, "#%02x%02x%02x" % c, 0.45)
-    lit = pl.material("lit", "#1f9a48", 0.35)
+    lit = pl.material("lit", "#178a42", 0.35)
     p = lit.node_tree.nodes["Principled BSDF"]
     p.inputs["Emission Color"].default_value = pl.srgb("#1fe060")
-    p.inputs["Emission Strength"].default_value = 0.45
+    p.inputs["Emission Strength"].default_value = 0.22
     m["lit"] = lit
     return m
 
@@ -164,18 +165,20 @@ def end_panel(m, side):
     for z in (300, 800, 1300):  # hat rails inside
         a, b = (2, END - 1) if side < 0 else (1 - END, -2)
         out.append(slab("endrail", a, b, 62, DEPTH - 62, z, z + 40, m["cream"]))
+    a, b = (END - 1.6, END - 0.05) if side < 0 else (0.05 - END, 1.6 - END)  # the inner face, seen in the recess over the ledge
+    out.append(slab("endface", a, b, 13, STRIP_Y + 8, 1425.5, 1512, m["cream"]))
     return out
 
 
 def cover(m, x0, x1):
     """Blue top: a sheet with a rounded front edge and a folded rear one; lugs beneath."""
-    f, b, t = 8.0, DEPTH - 6, 1.5
+    f, b, t = COVER_Y, DEPTH - 6, 1.5
     top = COVER1
 
     def path(i):
         r = 9 - i
         arc = [(f + 9 - r * math.sin(q), top - 9 + r * math.cos(q)) for q in (math.pi / 2 * (1 - k / 5) for k in range(6))]
-        return [(f + 12, COVER0 + i), (f + i, COVER0 + i), *arc, (b - i, top - i), (b - i, 1505)]
+        return [(f + 6, COVER0 + i), (f + i, COVER0 + i), *arc, (b - i, top - i), (b - i, 1505)]
 
     pts = path(0) + path(t)[::-1]
     ob = geo.prism("cover", pts, "x", x0, x1, m["blue"])
@@ -187,18 +190,24 @@ def cover(m, x0, x1):
 
 
 def header(m, x0, x1, gap0, gap1, cov0, cov1, end=None):
-    """Smoked strip between the cover's edge and a blue ledge, on a sheet-metal channel; dark square near the right end.
+    """Smoked strip between the cover's edge and a sloping blue ledge, on a blue sheet-metal channel that shows as a narrow lip
+    over the strip; dark square near the right end.
     x0, x1: the end panels' inner faces. The strip stops gap0 and gap1 short of them and the cover cov0 and cov1, black
     behind; the ledge does not."""
     s0, s1, e = x0 + gap0, x1 - gap1, end or x1
     k = m["black"]
-    out = [slab("strip", s0, s1, STRIP_Y, STRIP_Y + 4, STRIP0 - 2, STRIP1 + 10, m["smoke"]),
-           slab("ledge", x0 + 0.4, e - 0.4, 7, STRIP_Y + 4, STRIP0 - 7, STRIP0, m["blue"], 1.5, 2),
+    y, z = STRIP_Y, STRIP0  # the ledge from behind: a low riser, a groove, a slope of 10 mm, the front face
+    ledge = [(y + 4, z - 8.2), (y + 4, z + 0.6), (y - 0.9, z + 0.6), (y - 1.3, z), (y - 1.3, z - 0.8), (y - 1.9, z - 0.8), (y - 9.8, z - 3.3), (y - 10.7, z - 3.9),
+             (y - 11, z - 4.8), (y - 11, z - 7.4), (y - 10.4, z - 8.2)]  # fmt: skip
+    out = [slab("strip", s0, s1, STRIP_Y, STRIP_Y + 4, STRIP0 - 2, STRIP1, m["smoke"]),
+           slab("lip", s0, s1, STRIP_Y - 2.5, STRIP_Y + 4, STRIP1 - 0.4, STRIP1 + 2.2, m["blue"], 0.8, 1),
+           geo.prism("ledge", ledge, "x", x0 + 0.4, e - 0.4, m["blue"]),
            slab("headback", x0 + 0.4, e - 0.4, STRIP_Y + 4, STRIP_Y + 6, STRIP0 - 7, COVER1 - 4, k),
            slab("headback", x0 + 0.4, e - 0.4, STRIP_Y + 6, STRIP_Y + 40, STRIP0 - 7, STRIP0 - 5, k)]  # fmt: skip
     for a, b in ((x0 + 0.4, x0 + cov0 - 0.4), (x1 - cov1 + 0.4, x1 - 0.4)):  # the slits beside the cover and the strip are black
         if b - a > 2:
-            out.append(slab("headside", a, b, 12, 14, STRIP0, COVER1 - 6, m["void"]))
+            out.append(slab("headside", a, b, COVER_Y + 4, COVER_Y + 6, COVER0, COVER1 - 6, m["void"]))
+            out.append(slab("headside", a, b, STRIP_Y + 1.5, STRIP_Y + 3.5, STRIP0, COVER0, m["void"]))
     for a, b in ((x0 + 0.4, x0 + 24), (x1 - 24, x1 - 0.4)):  # seen from above through the slit beside the cover
         out.append(slab("headside", a, b, STRIP_Y + 6, DEPTH - 14, 1500.5, 1501.5, k))
     out.append(slab("patch", s1 - 35, s1 - 14, STRIP_Y - 0.8, STRIP_Y + 1, (STRIP0 + STRIP1) / 2 - 9.5, (STRIP0 + STRIP1) / 2 + 9.5, k, 0.4, 1))
@@ -301,12 +310,22 @@ def frame(m, arts, w, x0, x1, bare=False):
         for y0, y1 in ((36, 44), (710, 722)):  # panel hangers at the corners
             for a, b in ((lo + 22, lo + 80), (hi - 52, hi - 6)):
                 bar(0, 3, y0, y1, a, b, 1, k)
-        xh = x + s * 42
         rect, asp = arts["holes"]
-        out.append(geo.decal("holes", 1290, 1290 / asp, (xh, 45.8, lo + 95 + 645), (0, 0, 1), (-1, 0, 0), m["decal"], rect))
+        if bare and s < 0:  # the right front rack rail stands inside the frame: its holes are 465.1 (19 in rack) from the left rail's
+            xh, a, b = x0 + 2 + 42 + 465.1, 340.0, 1396.0
+            out.append(slab("post", xh - 9, xh + 33, 46, 48, a - 22, hi - 46, z))
+            out.append(slab("post", xh + 31, xh + 33, 48, 118, a - 22, hi - 46, z))
+            for lo_, hi_ in ((UPPER[1][0], UPPER[0][1]), (LOWER[1][0], LOWER[0][1])):  # it must not shine through the closed door's slots
+                out.append(slab("fill_post", xh - 11, xh + 35, 44.4, 45.6, lo_ - 10, hi_ + 10, m["void"]))
+            u0, v0, u1, v1 = rect
+            rect = (u0, v0, u0 + (u1 - u0) * (b - a) / 1290, v1)
+        else:
+            xh, a, b = x + s * 42, lo + 95, lo + 95 + 1290
+        out.append(geo.decal("holes", b - a, 1290 / asp, (xh, 45.8, (a + b) / 2), (0, 0, 1), (-1, 0, 0), m["decal"], rect))
     for y0, y1 in ((46, 70), (684, 708)):
         out.append(slab("rail", x0 + 54, x1 - 54, y0, y1, hi - 46, hi, z))
-        out.append(slab("rail", x0 + 54, x1 - 54, y0, y1, lo, lo + 24, z))
+        a, b = (108, 138) if bare and y0 < 100 else (lo, lo + 24)
+        out.append(slab("rail", x0 + 54, x1 - 54, y0, y1, a, b, z))
     out.append(slab("floor", x0 + 54, x1 - 54, 70, 684, lo, lo + 2, z))
     out.append(slab("base", x0 - 4, x1 + 4 if x1 < w else w - 6, BASE_Y, BASE_Y + 3, BASE0, BASE1, k))
     for x in (x0 + 26, x1 - 30):
@@ -326,15 +345,23 @@ def frame(m, arts, w, x0, x1, bare=False):
     return out
 
 
+def rocker_holes():
+    """Cutters for the two rockers' openings in the strip."""
+    from machines import vax780_art as va
+
+    return [slab("c", x - 7.8, x + 7.8, STRIP_Y - 3, STRIP_Y + 9, LOGO_Z - 18.8, LOGO_Z + 15.8, None) for x in va.SWITCH]
+
+
 def rocker(m, x, z, y, down):
-    """White rocker with narrow ends in a black housing; `down` presses its lower half."""
-    out = [slab("housing", x - 9, x + 9, y - 1.4, y + 2, z - 19, z + 19, m["ink"], 0.6, 1)]
-    hexa = [(-3.6, -17), (3.6, -17), (7.8, 0), (3.6, 17), (-3.6, 17), (-7.8, 0)]
-    out.append(slab("rockbase", x - 7.4, x + 7.4, y - 2.6, y, z - 17, z + 17, m["ink"], 0.6, 1))
-    t = 0.22 if down else 0.1
-    far = [(x + p, y - 1.2, z + q) for p, q in hexa]
-    near = [(x + p * 0.84, y - 6.2 + (-0.1 if q > 0 else 0) - q * t * 0.55, z + q * 0.96) for p, q in hexa]
-    out.append(geo.hull("rocker", far, near, m["white"], 0.5, 1))
+    """Ivory rocker filling its opening; `down`: the upper half is pressed in and the lower one stands out. Its front face is as
+    wide as the body in the middle and narrows toward both ends, so that the sides are bevelled there."""
+    out = [slab("housing", x - 7.7, x + 7.7, y + 3, y + 4.2, z - 17.2, z + 17.2, m["ink"])]
+    s = -1 if down else 1
+    # along the rocker, from the end that stands out: place, half width of the body and of its front face, how far that stands out
+    path = [(16.4, 7.1, 6.6, 1.2), (15.6, 7.1, 6.2, 2.4), (11.0, 7.1, 3.9, 8.0), (10.0, 7.1, 3.9, 8.1), (5.0, 7.1, 5.4, 5.4), (0.0, 7.1, 6.9, 3.3),
+            (-8.0, 6.2, 5.9, 1.7), (-16.4, 5.0, 4.6, 0.8)]  # fmt: skip
+    loops = [[geo.Vector((x + a, y - b, z + s * t)) for a, b in ((-v, -3), (-v, 0.2), (-w, p), (w, p), (v, 0.2), (v, -3))] for t, v, w, p in path]
+    out.append(geo.loft("rocker", loops, m["ivory"]))
     return out
 
 
@@ -342,7 +369,7 @@ def controls(m, arts):
     """Console control panel and the word marks on the CPU strip."""
     from machines import vax780_art as va
 
-    y, zc = STRIP_Y, (STRIP0 + STRIP1) / 2
+    y, zc = STRIP_Y, LOGO_Z
     e = 0.15
     out = [mark(m, arts, "digital", va.BLOCK / arts["digital"][1], (102 + va.BLOCK / 2, y - e, zc))]
     w = 252 * va.K
@@ -354,14 +381,16 @@ def controls(m, arts):
         d = 3 * (u1 - u0) / (b - a)  # 3 mm less at each end: at a distance the neighbour in the atlas bleeds into the edge
         out.append(mark(m, {n: ((u0 + d, v0, u1 - d, v1), (b - a - 6) / va.STRIP)}, n, va.STRIP, ((a + b) / 2, y - e, zc)))
     for i, sx in enumerate(va.SWITCH):
-        out += rocker(m, sx, zc, y, i == 0)
+        out += rocker(m, sx, zc - 1.5, y, i == 0)
     for n, lx in va.LAMPS:
-        out.append(rod("lampring", 4.9, y - 1.6, y + 1, lx, zc, m["ink"], 14, 0.6))
-        on = n in ("RUN", "POWER")
-        prof = [(3.4, 1.4), (3.4, 2.4), (2.7, 3.4), (1.4, 4.0)]
-        loops = [[geo.Vector((lx + r * math.cos(math.tau * i / 14), y - d, zc + r * math.sin(math.tau * i / 14))) for i in range(14)] for r, d in prof]
+        on, z = n in ("RUN", "POWER"), zc + va.LAMP_Z
+        out.append(rod("lampring", 5.0, y - 0.25, y + 1, lx, z, m["ink"], 18))  # the dark line round the lens
+        prof = [(4.7, 0), (4.6, 2.9), (4.2, 3.5), (3.7, 3.5), (3.3, 3.0)]  # a cap with a rim and a flat, sunk face
+        loops = [[geo.Vector((lx + r * math.cos(math.tau * i / 18), y - d, z + r * math.sin(math.tau * i / 18))) for i in range(18)] for r, d in prof]
         lens = geo.loft("lens", loops, m["lit"] if on else m["lens_red"])
         out.append(lens)
     k = va.KEY
-    out += [rod("key", 10, y - 3, y + 1, k, zc, m["steel"], 32, 0.9), mark(m, arts, "barrel", 19.4, (k, y - 3.15, zc))]
+    prof = [(10.4, -0.5), (10.3, 1.6), (8.9, 4.9), (8.3, 5.5), (7.6, 5.6), (7.1, 5.2), (6.9, 4.2)]  # turned collar round a sunk barrel
+    loops = [[geo.Vector((k + r * math.cos(math.tau * i / 32), y - d, zc + r * math.sin(math.tau * i / 32))) for i in range(32)] for r, d in prof]
+    out += [geo.loft("key", loops, m["steel"]), mark(m, arts, "barrel", 13.6, (k, y - 4.35, zc))]
     return out

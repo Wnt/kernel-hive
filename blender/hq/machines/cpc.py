@@ -151,3 +151,6 @@ def build(a, arts):
         "panels": {"panel_top": {"of": "system", "parts": top, "pivot": (x, y, z + 20), "move": (0, 0, 170), "order": 1}},
         "bays": {"system": ((x - 225, y - 70, z + 12), (x + 145, y + 50, z + 20))},
     }
+
+
+from machines.cpc_open import open_art, open_kit  # noqa: E402, F401

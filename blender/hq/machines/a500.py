@@ -271,3 +271,6 @@ def build(a, arts):
         },
         "bays": {"system": ((x - 208, y + 19, 6), (x + 208, y + 134, 50))},
     }
+
+
+from machines.a500_open import open_art, open_kit  # noqa: E402, F401

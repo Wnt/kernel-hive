@@ -1,0 +1,73 @@
+import { ImageBitmapLoader, LinearFilter, RepeatWrapping, SRGBColorSpace, Texture } from 'three';
+import { publicAssetUrl } from '../../data/publicAssetUrl';
+import { version } from './release.json';
+
+// The hall's models and baked light are too big for git. They are published to
+// the server under /hall/<version>/ (scripts/dev/publish-hall.py), and
+// release.json names the version this build was made for.
+export class HallMissing extends Error {}
+
+const base: string = import.meta.env.VITE_HALL_BASE ?? '/hall/';
+// Some hosts know no .gz; hall-preview.sh names the packed files otherwise.
+const packed: string = import.meta.env.VITE_HALL_PACKED ?? '.gz';
+const url = (name: string) => `${base}${version}/${name}`;
+export const posterOf = (station: string) => publicAssetUrl(`/posters/${station}/desktop.webp`);
+
+export async function fetchFile(name: string): Promise<Response> {
+  if (!version) throw new HallMissing('no hall release');
+  const response = await fetch(url(name));
+  // The dev server answers an unknown path with the app's own page.
+  if (response.status === 404 || response.headers.get('content-type')?.startsWith('text/html')) {
+    throw new HallMissing(name);
+  }
+  if (!response.ok) throw new Error(`${name}: ${response.status}`);
+  return response;
+}
+
+/** Models and geometry are published gzipped, which halves them. */
+export async function fetchPacked(name: string): Promise<ArrayBuffer> {
+  const { body } = await fetchFile(`${name}${packed}`);
+  return new Response(body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+}
+
+const AS_IS = { imageOrientation: 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' } as const;
+const bitmaps = new ImageBitmapLoader().setOptions(AS_IS);
+const reduced = new ImageBitmapLoader().setOptions({ ...AS_IS, resizeWidth: 480, resizeQuality: 'high' });
+
+export async function fetchTexture(
+  name: string,
+  { srgb = true, repeat = true, mipmaps = true, small = false } = {},
+): Promise<Texture> {
+  const made = new Texture(await (small ? reduced : bitmaps).loadAsync(name.includes('/posters/') ? name : url(name)));
+  made.flipY = false; // ImageBitmaps ignore it; uvs are turned instead
+  if (srgb) made.colorSpace = SRGBColorSpace;
+  if (repeat) made.wrapS = made.wrapT = RepeatWrapping;
+  made.generateMipmaps = mipmaps;
+  if (!mipmaps) made.minFilter = LinearFilter;
+  made.anisotropy = 8;
+  made.needsUpdate = true;
+  return made;
+}
+
+/** A station's picture small enough that a hall full of them fits a phone. */
+export const SMALL = { repeat: false, small: true };
+
+/** Pictures shared by several rooms, fetched once for as long as one hall lives. */
+export class TextureShelf {
+  private shelf = new Map<string, Promise<Texture>>();
+
+  get(name: string, options?: Parameters<typeof fetchTexture>[1]) {
+    let coming = this.shelf.get(name);
+    if (!coming) {
+      coming = fetchTexture(name, options);
+      this.shelf.set(name, coming);
+      coming.catch(() => this.shelf.delete(name)); // so that it can be tried again
+    }
+    return coming;
+  }
+
+  dispose() {
+    for (const coming of this.shelf.values()) coming.then((texture) => texture.dispose(), () => {});
+    this.shelf.clear();
+  }
+}

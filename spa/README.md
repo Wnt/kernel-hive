@@ -7,7 +7,7 @@ over WebTransport and are decoded in-browser with WebCodecs. The legacy neko
 transport has been removed. Browsers without WebCodecs retain the streamhost
 platform WebRTC fallback in `src/three/webRtcFallbackClient.ts`.
 
-Stack: Vite + React + TypeScript, react-three-fiber for the 3D museum, zustand
+Stack: Vite + React + TypeScript, three.js for the 3D museum, zustand
 for state.
 
 ## Routes
@@ -15,9 +15,10 @@ for state.
 - `/` — 2D grid of tiles (`src/ui/grid/GridView.tsx`); click a card to open a
   live `StreamView` with full keyboard/mouse control.
 - `/os/:osId` — direct link to one tile's stream.
-- `/museum` — the registry-driven 3D hall (`src/scene/`): real-scale
-  parametric hardware, constrained rail navigation, info cards, focused live
-  screens, and click-through into `/os/:osId`.
+- `/museum` — the walkable 3D museum (`src/museum/`): an entrance hall and a room
+  for each era, a guided tour from machine to machine, the live picture on the
+  screen one stands at, and a click through to `/os/:osId`. Its models are not in
+  git: see [`blender/halls/README.md`](../blender/halls/README.md).
 
 Rename the museum via `MUSEUM_NAME` in `src/config.ts` — it flows through the
 whole UI.

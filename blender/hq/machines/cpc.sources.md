@@ -57,3 +57,32 @@ settles request 147. V also settles request 149, and request 150 but for the wor
 | 12 V lead | computer to the 12V DC socket in the monitor front | same, N 02 | SCALED |
 | Where the two leads leave the monitor | below the front edge, 28 mm left of the 12 V socket and 10 mm left of it | N 02, gallery 03, V `*/ctm644-alalista-*` | SCALED, about 10 mm |
 | Lead lengths, coils | a coiled stretch in each of the three leads | same drawing, museum photo, gallery 04 | coils SCALED, lengths ESTIMATE |
+
+## Inside
+
+The opened computer (`cpc_open.py`, `cpc_openboard.py`, `cpc_opendrive.py`, `cpc_layout.py`, `cpc_inart.py`). Board revision: Amstrad Z70290, "R1 6", "94HB",
+copyright 1985, with the 40010 gate array and no heat sink. V = video stills in `video-frames/cpc/internals/sisus-*` (Amstrad 6128 with English keys),
+G = gallery 04 (a second Amstrad 6128 with the same board), D = "Servicing the Amstrad CPC6128 Disk Drive" on dataserve-retro.co.uk, SM = Amstrad service
+manual, which shows the earlier board Z70210. Pictures were used for comparison only; every label and both faces of the board are drawn.
+
+| Part | What was read | Source | Status |
+|---|---|---|---|
+| Board outline, chips, screws | squared-up still, 7 pixels to 1 mm, tied to the 0.1 inch pin rows and to the three edge connectors of the closed model | V, checked against G | SCALED |
+| Chip markings | read where legible: Z80, ROMs, AY-3-8912, 8255, 6845, RAM, HAL, 40010, Z765A, SED9420C, IC114, IC115, IC205, IC209 to IC212; maker's triangle on the 74LS chips; date lines left out | V, G | SCALED |
+| Type numbers of IC101, IC104, IC105, IC106, IC109, IC110, IC112, IC113, IC203, IC206, IC207, IC208 | not legible in the photos; types as in the parts list for the earlier board | SM parts list | ESTIMATE for this revision |
+| Earth wire | from the board's right edge over the floor to the front screw of the drive's angle | V, G | SCALED |
+| Mould mark | four round marks and "D-4G13" on the floor | V | SCALED |
+| Dark walls and ledge behind the rear openings (in the lid), black strip on the floor below them | not on the real machine: they keep light out, so that the closed state looks as the closed model does | - | added |
+| What lies under the leads (IC203, audio amplifier, small headers, 12 V filter) | places from the board drawing | SM p. 16 | ESTIMATE for this revision |
+| Copper traces, solder side | general run and pour only, pads under every part | V; no picture of the solder side | ESTIMATE |
+| Resistor bands, capacitor values | not read | - | ESTIMATE |
+| Heights of parts and connectors | usual sizes of the types | - | ESTIMATE |
+| Leads to switch, volume control, drive | course, colours, cable tie, clip | V | SCALED; the ribbon under the drive ESTIMATE |
+| Keyboard back plate | grey steel sheet 363 x 116 mm with a step at one corner, holes, label (numbers left out) | V | left half SCALED, right half ESTIMATE |
+| Keyboard frame, plungers, contact foil | - | SM p. 3 | ESTIMATE |
+| Loudspeaker, lamp board | 40 mm, in the lid | SM p. 3 | place ESTIMATE, behind the tall slots |
+| Case posts | at the seven screws, two of them through the board | V, closed model | SCALED, heights ESTIMATE |
+| Drive EME-155, top | loading plate, head lever, motor, stepper motor, sensors | V, `drives/` stills | SCALED, heights ESTIMATE |
+| Drive, underside | control board PT NO. 30001, flywheel, belt | D, SM p. 37 | SCALED; single small parts on the board not placed one by one |
+| Belt | 230 mm round, flat, 3 x 0.6 mm | sellers of spares | length from sellers, section ESTIMATE |
+| Order of opening | screws below and at the side, lid turned over to the left, plugs, drive, board | SM p. 3, D | - |

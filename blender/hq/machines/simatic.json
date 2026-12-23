@@ -532,7 +532,15 @@
    ],
    [
     "Opens",
-    "Battery, painted cover, memory card door, rear panel and disk come out"
+    "In the order of Siemens' manual: cover, battery, rear panel, disk and memory. Then the port panel and the two boards."
+   ],
+   [
+    "Inside",
+    "Main board, memory module, power supply and their parts are placed from the photo from straight above in Siemens' manual. The PC/104 spacers, 80.0 and 73.7 mm apart by that standard, prove the scale."
+   ],
+   [
+    "Estimates inside",
+    "The underside of the main board with its processor and chipset, the inner face of the heat sink, the depth of the sockets, the disk's underside and most heights. No photo shows them."
    ],
    [
     "Labels",
@@ -673,6 +681,62 @@
    ],
    "rotY": 0.2,
    "screen": true
+  }
+ ],
+ "open": [
+  {
+   "unit": "simatic",
+   "name": "Computer",
+   "views": {
+    "0": [
+     [
+      0.199,
+      0.3384,
+      0.3965
+     ],
+     [
+      0.0,
+      0.0264,
+      0.0065
+     ]
+    ],
+    "2": [
+     [
+      0.15,
+      0.44,
+      0.5
+     ],
+     [
+      0.005,
+      0.065,
+      -0.06
+     ]
+    ],
+    "4": [
+     [
+      0.12,
+      0.58,
+      0.8
+     ],
+     [
+      0.02,
+      0.06,
+      -0.06
+     ]
+    ],
+    "9": [
+     [
+      0.03,
+      0.64,
+      0.88
+     ],
+     [
+      0.0,
+      0.06,
+      -0.04
+     ]
+    ]
+   }
   }
  ]
 }

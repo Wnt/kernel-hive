@@ -21,6 +21,10 @@ from machines import dps8_racks_case as case
 from machines import dps8_racks_inside as inside
 from machines import dps8_racks_layout as lay
 from machines import paint, place
+from machines.dps8_racks_inside_art import open_art
+from machines.dps8_racks_open import open_kit
+
+__all__ = ["art", "build", "open_art", "open_kit"]
 
 try:
     import bpy
@@ -34,7 +38,7 @@ def art(a):
     return print_art.artwork(a)
 
 
-DESK = (-2338.0, -1003.0, 1200.0, 750.0, 720.0)  # centre x and y, width, depth, height: for the terminal, all ESTIMATE
+DESK = (-2338.0, -1003.0, 1200.0, 850.0, 720.0)  # centre x and y, width, depth, height: for the terminal, all ESTIMATE
 
 
 def desk(m, top="white", legs="frame", plain=False):

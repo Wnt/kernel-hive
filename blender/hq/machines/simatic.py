@@ -167,3 +167,6 @@ def build(a, arts):
         # the room for PC/104 cards above the main board; everything below it is modelled as real parts
         "bays": {"system": ((ux + 84, uy + 28, uz + 37), (ux + 250, uy + 118, uz + 43))},
     }  # fmt: skip
+
+
+from machines.simatic_open import open_art, open_kit  # noqa: E402, F401

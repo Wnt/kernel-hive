@@ -3,8 +3,7 @@
 #
 # WHY. Nine parallel new-station waves on 2026-09-03 each landed by hand, one at
 # a time, through a coordinator. A window took 5-25 minutes and almost none of
-# it was thinking: take the lock, merge main, un-break the two SPA scene tables a
-# clean-but-wrong merge had just produced, regenerate, run the gate, push,
+# it was thinking: take the lock, merge main, regenerate, run the gate, push,
 # box-deploy, swap the golden, take the smoke rig down, station-up, re-home the
 # claims, prove it on the framebuffer, deploy the SPA, re-arm the dark launches
 # the SPA deploy had just wiped, release the lock. Every step is documented;
@@ -190,18 +189,10 @@ for b in ${merges[@]+"${merges[@]}"}; do
   run git -C "$REPO_ROOT" merge --no-edit FETCH_HEAD || fail "merge conflict with $b"
 done
 
-# ---- 3 rebuild the two SPA scene tables --------------------------------------
-# NOT a merge: main's table, plus THIS station's row at its lineup index. A
-# three-way merge of two waves that each appended a row resolves cleanly and
-# wrongly, and vitest only says so at push time.
-step "3 rebuild the SPA scene rows from origin/main"
-run python3 "$SCRIPT_DIR/spa-scene-rows.py" "$id" --base-ref origin/main --apply ||
-  fail "spa-scene-rows refused — see its message (a --tuple is usually what is missing)"
-
-# ---- 4 regenerate + validate + the scene suite -------------------------------
+# ---- 3 regenerate + validate + vitest ----------------------------------------
 # Regenerate AFTER the merge, not before: generated artifacts auto-merge cleanly
 # into content neither branch ever had (AGENT-CI-EXIT-RULE.md).
-step "4 regenerate, validate, vitest"
+step "3 regenerate, validate, vitest"
 run python3 "$REPO_ROOT/scripts/stations-registry.py" generate || fail "registry generate failed"
 run python3 "$REPO_ROOT/scripts/stations-registry.py" validate || fail "registry validate failed"
 if [ "$dry" = 1 ]; then
@@ -210,20 +201,20 @@ elif [ -d "$REPO_ROOT/spa/node_modules" ]; then
   (cd "$REPO_ROOT/spa" && npx vitest run) || fail "vitest failed"
 else
   say "SKIPPED vitest: spa/node_modules is absent in this worktree (npm ci, or symlink it)"
-  say "  the pre-push gate below still owes it — do not push a red scene suite"
+  say "  the pre-push gate below still owes it — do not push a red suite"
 fi
 
-# ---- 5 commit + push ---------------------------------------------------------
-step "5 commit + push (the pre-push gate is the gate)"
+# ---- 4 commit + push ---------------------------------------------------------
+step "4 commit + push (the pre-push gate is the gate)"
 if [ "$dry" = 1 ]; then
   say "WOULD RUN: git add -A && git commit -m '$id: land' && git push origin HEAD:main"
   git -C "$REPO_ROOT" status --short | sed 's/^/   /'
 elif [ -n "$(git -C "$REPO_ROOT" status --porcelain)" ]; then
   run git -C "$REPO_ROOT" add -A || fail "git add failed"
-  run git -C "$REPO_ROOT" commit -q -m "$id: land — merge main, rebuild scene rows, regenerate" ||
+  run git -C "$REPO_ROOT" commit -q -m "$id: land — merge main, regenerate" ||
     fail "git commit failed"
 else
-  say "nothing to commit (merge + rebuild produced no change)"
+  say "nothing to commit (merge + regenerate produced no change)"
 fi
 if [ "$no_push" = 1 ]; then
   say "--no-push: stopping before the push. Nothing on the box has been touched."
@@ -233,13 +224,13 @@ fi
 rollback_hint="nothing is deployed yet; git reset --hard origin/main on this branch"
 run git -C "$REPO_ROOT" push origin HEAD:main || fail "push refused (gate red, or main moved — re-run to re-merge)"
 
-# ---- 6 deploy the commit -----------------------------------------------------
-step "6 box-deploy the pushed commit"
+# ---- 5 deploy the commit -----------------------------------------------------
+step "5 box-deploy the pushed commit"
 rollback_hint="the box checkout carries this commit; a revert needs a new commit + box-deploy --apply"
 run "$SCRIPT_DIR/box-deploy.sh" --apply || fail "box-deploy --apply failed"
 
-# ---- 7 golden swap -----------------------------------------------------------
-step "7 golden disk"
+# ---- 6 golden swap -----------------------------------------------------------
+step "6 golden disk"
 if [ -z "$golden" ]; then
   say "no --golden: the live disk is untouched"
 else
@@ -277,8 +268,8 @@ else
   done
 fi
 
-# ---- 8 take the smoke rig down ----------------------------------------------
-step "8 smoke rig"
+# ---- 7 take the smoke rig down ----------------------------------------------
+step "7 smoke rig"
 if [ "$dry" = 1 ]; then
   say "WOULD RUN: smoke-rig.sh $id --down (if a rig is up)"
 elif ssh -n "$LAB" "test -e /data/vms/sandbox/$KH_SESSION/smoke/qmp.sock" 2>/dev/null; then
@@ -288,8 +279,8 @@ else
   say "no smoke rig socket for this session — nothing to take down"
 fi
 
-# ---- 9 bring the station up --------------------------------------------------
-step "9 station-up (emit, binary, unit, manifests, checks)"
+# ---- 8 bring the station up --------------------------------------------------
+step "8 station-up (emit, binary, unit, manifests, checks)"
 # Stamped BEFORE station-up, because station-up's last act is POST /restore —
 # the reset an IM client has to survive. rn-verify --since needs a mark that
 # predates it, or a login line from the PREVIOUS run reads as this run's proof.
@@ -302,12 +293,12 @@ fi
 say "reset mark: $reset_ts"
 run "$SCRIPT_DIR/station-up.sh" "$id" || fail "station-up did not come back green"
 
-# ---- 10 re-home the claims ---------------------------------------------------
+# ---- 9 re-home the claims ---------------------------------------------------
 # A claim taken by the WAVE session becomes unfindable the moment the wave ends;
 # the next session's kh-claim then says "not yours" about a live station's own
 # port. Move every claim whose purpose names this station onto the station
 # session, which outlives the wave.
-step "10 re-home claims: $KH_SESSION -> $station_session"
+step "9 re-home claims: $KH_SESSION -> $station_session"
 if [ "$dry" = 1 ]; then
   say "WOULD RUN: for each claim of $KH_SESSION mentioning $id: kh-claim release, then take as $station_session"
 else
@@ -322,7 +313,7 @@ except ValueError:
 for row in rows:
     # NEVER re-home the landing window. Its purpose reads
     # "landing window: <wave> / <station>", so it matches this filter, and
-    # re-homing it moves the LANE LOCK onto a session that never ends: step 14
+    # re-homing it moves the LANE LOCK onto a session that never ends: step 13
     # then releases it as the wave session, silently fails because it is no
     # longer the owner, and every sibling queues behind a station that landed
     # (measured 2026-09-20, vax43bsd — it held the window after landing while
@@ -342,8 +333,8 @@ for row in rows:
   say "verify: ssh lab \"KH_SESSION='$station_session' kh-claim ls --mine\""
 fi
 
-# ---- 11 proofs (the framebuffer is the only proof — AGENTS.md rule 9) --------
-step "11 proofs"
+# ---- 10 proofs (the framebuffer is the only proof — AGENTS.md rule 9) --------
+step "10 proofs"
 shot="/data/vms/sandbox/${KH_SESSION}/$id-landed.png"
 run ssh -n "$LAB" "labctl shot $id $shot" || fail "labctl shot failed — the guest is not painting"
 say "shot: $shot   (LOOK AT IT; a green unit is not a proof)"
@@ -379,7 +370,7 @@ print(next((r["uin"] for r in rows if r.get("station") == sys.argv[1] and r.get(
     # rn-verify reads `ip link`, systemd and CT 951 — it only answers ON labhost.
     # Run from CT950 it reports tap=none unit=inactive for a station that is up
     # (sculpt, 2026-09-09: a landed station failed its own proof step). The
-    # box already carries this commit (step 6), so call the deployed copy.
+    # box already carries this commit (step 5), so call the deployed copy.
     rn_remote="$(printf '%q ' "${rn_args[@]}")"
     run ssh -n "$LAB" "/data/kernel-hive/scripts/retronet/rn-verify.sh $rn_remote" ||
       fail "rn-verify says $id is not on the plane (tap, reservation, fdb, or the post-reset ICQ login)"
@@ -390,8 +381,8 @@ print(next((r["uin"] for r in rows if r.get("station") == sys.argv[1] and r.get(
   fi
 fi
 
-# ---- 12 SPA ------------------------------------------------------------------
-step "12 SPA build + deploy"
+# ---- 11 SPA ------------------------------------------------------------------
+step "11 SPA build + deploy"
 if [ "$no_spa" = 1 ]; then
   say "--no-spa: the gallery still serves the previous bundle"
 elif [ "$dry" = 1 ]; then
@@ -401,13 +392,13 @@ else
   run "$REPO_ROOT/scripts/serve-https-spa.sh" deploy || fail "SPA deploy failed"
 fi
 
-# ---- 13 dark launches --------------------------------------------------------
-step "13 dark-launch overlays"
+# ---- 12 dark launches --------------------------------------------------------
+step "12 dark-launch overlays"
 say "publish_manifests re-overlays serve/darklaunch.d itself now — no hand re-arm."
 say "confirm: ssh lab 'python3 /data/vms/streamhost/serve/darklaunch-station.py reapply'"
 
-# ---- 14 release --------------------------------------------------------------
-step "14 release the landing window"
+# ---- 13 release --------------------------------------------------------------
+step "13 release the landing window"
 if [ "$keep_window" = 1 ]; then
   say "--keep-window: still yours; release with '$WAVE_SH land end $id'"
 elif [ "$dry" = 1 ]; then

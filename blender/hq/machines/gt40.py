@@ -15,14 +15,24 @@ card cage, the console screws to the front of the chassis on sheets 1 and 2 of t
 Distances are ours. Bay: the whole chassis between floor, roof, front and rear plate.
 """
 
+import openable
 import pipeline as pl
-from machines import gt40_art, gt40_cpu, gt40_desk, gt40_display, paint, place
+from machines import gt40_art, gt40_cpu, gt40_desk, gt40_display, gt40_inside_art, gt40_open, paint, place
 
 AT = (-150.0, -190.0, 0.0)
 
 
 def art(a):
     return gt40_art.artwork(a)
+
+
+def open_art(a):
+    return gt40_inside_art.open_art(a)
+
+
+def open_kit(a, arts):
+    """The terminal; the keyboard opens as a unit of its own (gt40_keyboard.py)."""
+    return gt40_open.terminal(a, arts, openable.closed(build(a, arts), "display", "system", "cables"), AT, materials)
 
 
 def materials(a):

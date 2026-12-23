@@ -23,8 +23,8 @@ export interface VMManifestEntry {
   iconicApps?: string[];   // iconic games/apps
   blurb?: string;          // one-line curator note
 
-  // Runtime lineup/binding fields. SceneV2 selects its model assembly from
-  // archetypeId; the grid uses the same metadata for stream/poster behavior.
+  // Runtime lineup/binding fields. The grid and the museum bind
+  // their streams through archetypeId.
   order?: number;
   /** Soft hide (registry `listing`): false ⇒ this exhibit is NOT announced —
    *  no grid card, no desk in the 3D hall, not in any count. The row is still

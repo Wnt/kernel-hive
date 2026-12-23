@@ -21,6 +21,8 @@ from parts import wide
 
 from machines import nws3260_art as print_art
 from machines import nws3260_case as case
+from machines import nws3260_inside as inside
+from machines import nws3260_inside_art as inside_art
 from machines import nws3260_kbd as kbd
 from machines import nws3260_lid as lids
 from machines import paint, place
@@ -28,6 +30,14 @@ from machines import paint, place
 
 def art(a):
     return print_art.artwork(a)
+
+
+def open_art(a):
+    return inside_art.artwork(a)
+
+
+def open_kit(a, arts):
+    return inside.open_kit(a, arts, build(a, arts))
 
 
 def materials(a):

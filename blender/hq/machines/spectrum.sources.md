@@ -66,3 +66,24 @@ Photo numbers are listing/picture. They were compared locally only; none is in t
 | Rear feet | | not visible | ESTIMATE |
 
 Left out: the home-made wire loop on the aerial slots of the television, stickers, scratches.
+
+## Inside
+
+Files: `spectrum_layout.py` (places), `spectrum_inart.py` (artwork), `spectrum_open.py` (geometry and steps). One board only: **Issue 4B, SRC168, 1984, 48 KB**.
+
+| Part | From | Status |
+| --- | --- | --- |
+| Board outline, holes, chips, small parts, colours of bands, texts on chips, words on the board | `muut-lahteet-2026-12-22/spectrum/sisus-48k-01.jpg`, straight from above, squared up at 10 px/mm; scale from the 2.54 mm edge contacts | SCALED |
+| Rear edge of the board at y = 138.9 | screw holes, modulator, sockets and heat sink notch of the same photo against the screws and openings of the case | SCALED |
+| Electrolytic capacitors, indigo and black | the same photo | SCALED, their printed text is made up |
+| Heat sink: outline, height, bend, foam pads, bolt | Issue 4A, 960304713238/01 and /04, solved from two camera angles, about 3 mm | SCALED; thickness 1.4 mm and shape of the web ESTIMATE |
+| 7805 regulator, shape and place | Issue 4A, 960304713238 (the 4B board of the main photo has a modern replacement) | SCALED |
+| Modulator ASTEC UM1233 E36, sockets, crystals, coil, speaker, keyboard sockets | main photo; heights from 960304713238 | plan SCALED, heights partly ESTIMATE |
+| Tracks on both sides | main photo and 407439101304/08 for density, direction, wide copper and the wrinkled foil | the wide ones and the bundles SCALED, single thin tracks ESTIMATE: laid by a small router between real leads |
+| Solder side | 960304713238 (4A) and 407439101304/08 (3B); no photo of a 4B solder side | ESTIMATE where the two differ; the copper field under the modulator is left without its words |
+| Lid inside: five posts, slots for the tails, clips, bosses, half dome, ejector marks | 407439101304/05, 960272239535/14 | SCALED, heights ESTIMATE |
+| Keyboard tails: 5 and 8 lines, colour, bare ends | 407439101304/05, 198881420783/11-13 | SCALED |
+| Keyboard membrane, printed face; underside of the rubber mat | no photo found; 8 half rows by 5 columns is how the keyboard is read | ESTIMATE, picture asked for |
+| Posts in the base | places from the screws; no photo of an empty base | shape ESTIMATE |
+
+The closed model draws the board's rear edge 3.5 mm further back (y = 142.4) and its contacts gold; the photo has them bright tin. The opened file follows the photo.
