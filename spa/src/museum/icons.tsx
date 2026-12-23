@@ -7,6 +7,7 @@ const PATHS = {
   full: 'M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5',
   together: 'M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5',
   right: 'M12 3a6 6 0 0 1 6 6v6a6 6 0 0 1-12 0V9a6 6 0 0 1 6-6zM12 3v7M6 10h12M15 6.5v.5',
+  turn: 'M5 3h7v11H5zM16 5a5 5 0 0 1 4 5M18 8.5l2 2 1.5-2.3M9 18v3h11v-7h-4',
   keyboard: 'M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M18 10h.01M8 14.5h8',
 };
 
