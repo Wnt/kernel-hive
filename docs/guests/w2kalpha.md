@@ -408,12 +408,20 @@ restored memory image anyway).
 
 ## Remaining work (tracked in w2kalpha-HANDOFF.md)
 
-- **The ICQ window has no contact list, and buttons in the wrong place.** This is not
-  a repaint fault of the checkpoint: ICQ closed and started afresh on the running guest
-  lays the window out the same way, and neither resizing nor Simple Mode changes it. It
-  is ICQ 2001b under FX!32. The main menu, the status and the message window work,
-  slowly (the window takes up to a minute). The golden therefore carries ICQ signed in
-  but minimised to the tray.
+- **The ICQ window has no contact list, and buttons in the wrong place.** Neither the
+  emulated graphics card nor FX!32 is at fault: the contact list window exists and is
+  visible, but is 0x0 pixels, and the buttons sit where the dialog template puts them,
+  so ICQ's own layout never took effect. ICQ places all the parts in one
+  `BeginDeferWindowPos` batch that starts with the banner at the top, an ActiveX control
+  (`{9F9012BA-E55B-11D3-ADE7-0090270D8F00}`, `icqhttpcontrol.ocx`). The banner object has
+  no window here, so the first `DeferWindowPos` gets a NULL handle and the batch is lost
+  (the same calls on valid windows work under FX!32). The control is registered as
+  `C:\Program Files (x86)\ICQ\ICQHTT~1.OCX`, the short name from the x86 config bed. The
+  program folder was copied in with ntfs-3g, which makes no short names, so that file does
+  not exist here. `InprocServer32` and `ToolboxBitmap32` of that class are the only two
+  values in `HKLM\SOFTWARE` that name ICQ by a short name. **Repair, not yet proven on
+  screen and not in the golden:** write the long path `icqhttpcontrol.ocx` into both and
+  start ICQ afresh. The golden carries ICQ signed in but minimised to the tray.
 - A single far pointer move can stop short while the guest is busy; the next moves
   correct it. A script on `ctl.sock` must go in steps of about 250 px, and in one
   connection: every new connection homes the pointer to the top left corner. The right
