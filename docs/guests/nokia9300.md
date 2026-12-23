@@ -36,9 +36,10 @@ buttons below it, a joystick and the keyboard.
 ## Emulator
 
 **EKA2L1**, the Symbian emulator, from our fork `github.com/Wnt/EKA2L1`,
-branch **`s80-integration` @ `d9bd13ac9`** (GPL-3; pinned in
+branch **`s80-integration` @ `ddc13d3ab`** (GPL-3; pinned in
 `tiles/nokia9300.sh`), run on the **full ROM stack**. It is `0dd7cab29` (agent
-I10) plus the content wave of 2026-09-28 and `s80-open-doc` of 2026-12-20:
+I10) plus the content wave of 2026-09-28, `s80-open-doc` of 2026-12-20 and the connection
+work of 2026-12-23:
 
 - **`s80-content` @ `93df7a8fb`** (CB1; ekatests 358/358): `--install-drive
   <c|d|e>` for headless SIS installs (default C: on Series 80; the install no
@@ -76,6 +77,23 @@ I10) plus the content wave of 2026-09-28 and `s80-open-doc` of 2026-12-20:
       with one.
     - `RComm::Open` fails, so Infrared reports an error instead of swallowing
       the job.
+- **Connection monitoring and web links @ `ddc13d3ab`** (2026-12-23; ekatests
+  366/366):
+  - The ROM's connection monitor server, which Tools › Conn. manager starts,
+    long-polls `RConnection::AllInterfaceNotification`. That opcode (`0x55`)
+    completed at once with an empty buffer, so the server took it for an
+    interface going up, failed to attach and asked again without end, and the
+    phone stood still. Opcodes `0x4A`, `0x55`–`0x56` and `0x5B`–`0x66` are now
+    answered as the ROM's `esocksvr.dll` and `nifman.dll` answer them
+    (`services/src/socket/monitor.cpp`): a notification stays outstanding until
+    an interface or its sub-connection opens or closes, a data threshold is
+    passed or the connection turns idle or active. A socket opened on an
+    `RConnection` counts its bytes there. The Connection manager lists Web's
+    connection as "Host network" with its data and duration; Disconnect ends it.
+  - `AppForDocument` and `RecognizeData` type a URL by its scheme
+    (`X-Epoc-Url/http`, `https`, `mailto`, `fax`, `sms`), as the ROM's
+    `weburlrec.mdl` and `msgurlrec.mdl` do. The application whose AIF registers
+    the type opens it, so Desk › Nokia.com opens Web on its address.
 
 `0dd7cab29` itself is every Series 80 branch of the 2026-09-24/25 wave merged
 onto upstream master `39858137e` by agents I2–I10:
@@ -112,8 +130,8 @@ server and FBS (the pre-switch station).
 
 Built on labhost by `scripts/build-guests/emulators/build-eka2l1.sh` (pinned
 fork commit, trixie build root under nspawn, shared ccache, mold; the configure
-stamp is gated, so the binary logs `EKA2L1 v0.0.1 (s80-integration-d9bd13ac9)`),
-sha256 `201a6f33…b986`. The configure stamp carries the branch as well as the
+stamp is gated, so the binary logs `EKA2L1 v0.0.1 (s80-integration-ddc13d3ab)`),
+sha256 `7092a39a…ec93`. The configure stamp carries the branch as well as the
 pin: `version.h` bakes `<branch>-<sha>`, so a pin built first under a test
 branch reconfigures when it is built again as `s80-integration`. The station runs the whole installed tree (`compat/
 patch/ resources/ scripts/ tools/` beside `eka2l1_qt`), not the binary alone.
@@ -502,13 +520,20 @@ LIVE display before it can be patched for an x11 rig.
 
 ## Rollback
 
-The previous install, `s80-integration` @ `0c22e86bb` with golden v4 (no
-print settings), is kept as `assets/nokia9300/eka2l1.prev`, and golden v4 +
-the SysState overlay as `stations/nokia9300/golden.prev`. The pair is the
-exact pre-2026-12-20 combination (the fixture did not change). One command:
+The previous build, `s80-integration` @ `d9bd13ac9` (sha256 `201a6f33…b986`),
+is kept as `assets/nokia9300/eka2l1.prev`. It runs on the same golden v5:
 
 ```bash
-ssh lab 'A=/data/vms/streamhost/assets/nokia9300 S=/data/vms/streamhost/stations/nokia9300; mv $A/eka2l1 $A/eka2l1.v5 && mv $A/eka2l1.prev $A/eka2l1 && mv $S/golden $S/golden.v5 && mv $S/golden.prev $S/golden && systemctl restart streamhost@nokia9300'
+ssh lab 'A=/data/vms/streamhost/assets/nokia9300; mv $A/eka2l1 $A/eka2l1.ddc13d3ab && mv $A/eka2l1.prev $A/eka2l1 && systemctl restart streamhost@nokia9300'
+```
+
+The build before that, `0c22e86bb`, is kept as `assets/nokia9300/eka2l1.0c22e86bb`,
+and its golden v4 (no print settings) + the SysState overlay as
+`stations/nokia9300/golden.prev`. The pair is the exact pre-2026-12-20
+combination (the fixture did not change). One command:
+
+```bash
+ssh lab 'A=/data/vms/streamhost/assets/nokia9300 S=/data/vms/streamhost/stations/nokia9300; mv $A/eka2l1 $A/eka2l1.v5 && mv $A/eka2l1.0c22e86bb $A/eka2l1 && mv $S/golden $S/golden.v5 && mv $S/golden.prev $S/golden && systemctl restart streamhost@nokia9300'
 ```
 
 A lasting rollback also re-pins `tiles/nokia9300.sh` to `0c22e86bb` with the
@@ -547,13 +572,14 @@ the overlay dir, regenerate its `MANIFEST.sha256`, run `tiles/nokia9300.sh --gol
 
 ## Known gaps / OPEN
 
-- **Desk › Nokia.com does nothing** (2026-12-23): the ROM's web link
-  (`http://am.mobile.nokia.com/am`) opens no application, with Web running or
-  not, and logs nothing. The same address opens from Web's own home page.
-- **Tools › Conn. manager freezes the phone** for about a minute with a blank
-  window, then Desk returns; F5-F12 do not answer meanwhile. The log fills with
-  `[Service.Esock]: Unimplemented socket connection opcode: 93`. Both need work in
-  the emulator, not in the golden.
+- **Desk › Nokia.com ends on the museum's own 404** ("Not in the Museum's
+  Internet"): `am.mobile.nokia.com` is not in the retronet corpus.
+- **The status-pane clock is one hour ahead in winter** (2026-12-23: 00:21 when
+  Helsinki had 23:21), as if summer time were always on.
+- **RConnection** `0x57`–`0x5A` (stopping and following a single
+  sub-connection) are not implemented. The Connection manager's Details names no
+  application, and a socket opened without an `RConnection` is not counted in
+  its data.
 - **Kiosk verbs.** `ekactl list`, `focus` and `switch` read the ROM window
   server through the ROM window bridge; it answers `ERR ROM window bridge not
   ready` until SysState publishes its first snapshot. `quit` does not depend on
