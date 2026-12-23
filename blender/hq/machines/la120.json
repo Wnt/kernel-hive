@@ -30,6 +30,18 @@
   "ref_taka": [[0, 0.5, -9], [0, 0.5, 0], 5.4, 1100, 1200],
   "ref_esite": [[-1.7, 1.75, 1.75], [-0.1, 0.55, 0], 24, 1400, 1300]
  },
+ "open": [
+  {
+   "unit": "la120",
+   "name": "Terminal",
+   "views": {
+    "0": [[-1.134, 1.512, 1.89], [0, 0.4, 0]],
+    "1": [[-1.1, 1.75, 2.6], [-0.2, 0.45, 0.05]],
+    "2": [[-0.956, 2.039, 3.317], [-0.1, 0.68, 0]],
+    "9": [[-0.4, 1.95, 3.4], [0.05, 0.68, 0]]
+   }
+  }
+ ],
  "page": {
   "maker_year": "Digital Equipment Corporation, 1978",
   "intro": "DEC's LA120 DECwriter III, the printing terminal that DEC's installation manual names as the console of the VAX-11/780.",

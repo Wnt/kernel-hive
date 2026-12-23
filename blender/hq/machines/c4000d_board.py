@@ -4,7 +4,6 @@ Drawn in the pixel frame of the square-on photo of the built machine, whose boar
 import math
 
 import art
-from PIL import ImageFilter
 
 PX = 585 / 244.0  # photo pixels a mm on the board
 X0, Y0 = 507.0, 153.0  # its rear upper corner in the photo
@@ -407,6 +406,7 @@ REV = [[(1172, 272), (1130, 420)], [(1172, 285), (1255, 285), (1262, 320), (1235
 def stamped():
     """The name as the photo shows it: nothing but the shadowed and the lit edges of a shape in bare metal."""
     import numpy as np
+    from PIL import ImageFilter
 
     from machines.c4000d_art import curve
 

@@ -3,7 +3,7 @@ millimetres.
 
 Only the terminal; the DPS-8/M cabinets are a machine of their own, dps8_racks.
 
-How it comes apart (ESTIMATE: no source shows it opened):
+How the closed model comes apart (ESTIMATE; the opened version, vip7801_open.py, follows two Honeywell patents):
 0. pull the mains and the keyboard plug.
 1. panel_hood: undo the two screws in the upper corners of the black rear panel, lift the hood (roof and flanks) up and back.
    The front frame with the tube, the black pan and the rear panel with its sockets stay.
@@ -53,25 +53,78 @@ def build(a, arts):
         n = len(k.frame_loop(0, 0, 9, 9))
         h = [0, 2, 5, 8, 11, 13, 16]
         keep = h + [n - 1 - i for i in reversed(h)]
-        front = geo.loft("f", [few(k.frame_loop(d, e, rt, rb), keep) for d, e, rt, rb in ((k.SEAM, 0, 15, 0.6), (3, 0, 9.5, 9), (0, 2, 7.5, 7), (0, 5.5, 1.2, 1.2), (k.SUNK, 6.3, 0.7, 0.7), (k.SUNK, k.BORDER, 0.5, 0.5))], c)
+        front = geo.loft(
+            "f",
+            [
+                few(k.frame_loop(d, e, rt, rb), keep)
+                for d, e, rt, rb in (
+                    (k.SEAM, 0, 15, 0.6),
+                    (3, 0, 9.5, 9),
+                    (0, 2, 7.5, 7),
+                    (0, 5.5, 1.2, 1.2),
+                    (k.SUNK, 6.3, 0.7, 0.7),
+                    (k.SUNK, k.BORDER, 0.5, 0.5),
+                )
+            ],
+            c,
+        )
         x0, x1, z0, z1, r = k.MOUTH
         w, hh, gr = k.GLASS
         rim = [geo.xz(geo.rrect(x1 - x0, z1 - z0, r, 3, (x0 + x1) / 2, (z0 + z1) / 2), y) for y in (-6, k.SUNK)]
         rim += [geo.xz(geo.rrect(w, hh, gr, 3, *k.TUBE), y) for y in (29, 44)]
         geo.cut(front, [k.lean(geo.loft("s", rim, None))], c)
-        foot = geo.hull("f", [(-229, 46, 0), (229, 46, 0), (229, 60, 0), (-229, 60, 0)], [(-226, 40.5, 76), (226, 40.5, 76), (226, 76, 68), (-226, 76, 68)], c)
-        shell = geo.loft("f", [k.arch(t, 0, 15, 3)[0:1] + k.arch(t, 0, 15, 3)[2:-2] + k.arch(t, 0, 15, 3)[-1:] for t in (0, 0.2, 0.4, 0.6, 0.8, 1)], c)
-        prof = [((425, 219), 195.8), ((431, 219), 195.8), (vip7801_rear.FACE[0], 196), (vip7801_rear.FACE[1], 203), ((449.8, 64.8), 203), ((445.5, 64.8), 205), ((447, -2.5), 205), ((425, -2.5), 205)]
+        foot = geo.hull(
+            "f",
+            [(-229, 46, 0), (229, 46, 0), (229, 60, 0), (-229, 60, 0)],
+            [(-226, 40.5, 76), (226, 40.5, 76), (226, 76, 68), (-226, 76, 68)],
+            c,
+        )
+        shell = geo.loft(
+            "f",
+            [
+                k.arch(t, 0, 15, 3)[0:1] + k.arch(t, 0, 15, 3)[2:-2] + k.arch(t, 0, 15, 3)[-1:]
+                for t in (0, 0.2, 0.4, 0.6, 0.8, 1)
+            ],
+            c,
+        )
+        prof = [
+            ((425, 219), 195.8),
+            ((431, 219), 195.8),
+            (vip7801_rear.FACE[0], 196),
+            (vip7801_rear.FACE[1], 203),
+            ((449.8, 64.8), 203),
+            ((445.5, 64.8), 205),
+            ((447, -2.5), 205),
+            ((425, -2.5), 205),
+        ]
         rear = geo.loft("f", [[geo.Vector((s * x, *p)) for p, x in prof] for s in (1, -1)], c)
         pan = geo.box("f", (412, 377, 19), (0, 248, -20), c, 0)
         feet = [geo.box("f", (20, 20, 6), (x, y, -k.FOOT), c, 0) for x in (-180, 180) for y in (85, 412)]
         kb = vip7801_keys
-        kbd = [geo.loft("f", [kb.ring(0, 1.2, 0, 4, 1), kb.ring(0.04, 0, 0, 4, 1), kb.ring(0.9, 0, 0, 4, 1), kb.ring(1, 2.5, 0, 4, 1)], c)]
+        kbd = [
+            geo.loft(
+                "f",
+                [
+                    kb.ring(0, 1.2, 0, 4, 1),
+                    kb.ring(0.04, 0, 0, 4, 1),
+                    kb.ring(0.9, 0, 0, 4, 1),
+                    kb.ring(1, 2.5, 0, 4, 1),
+                ],
+                c,
+            )
+        ]
         kbd.append(geo.box("f", (446, 190, 9), (0, 124, 3.2), c, 0))
         rows = [(0, 15.5, 0, 4), (3.25, 11.25, 4, 5), (16, 19, 0, 5), (19.5, 22.5, 0, 5)]
         rows = [(a0, b, -p * kb.U, -q * kb.U) for a0, b, p, q in rows]
         rows += [(a0, b, kb.FROW + kb.U, kb.FROW) for a0, b in ((0, 7.5), (8, 15.5), (16, 19), (19.5, 22.5))]
-        kbd += [kb.lay(geo.box("f", ((b - a0) * kb.U - 3, p - q - 3, 11), (((a0 + b) / 2 - kb.MID) * kb.U, (p + q) / 2, -2), c, 0)) for a0, b, p, q in rows]
+        kbd += [
+            kb.lay(
+                geo.box(
+                    "f", ((b - a0) * kb.U - 3, p - q - 3, 11), (((a0 + b) / 2 - kb.MID) * kb.U, (p + q) / 2, -2), c, 0
+                )
+            )
+            for a0, b, p, q in rows
+        ]
         return [*place([front, foot, shell, rear, pan, *feet], TERM), *place(kbd, KEYS)]
 
     room = ((-150, 130, 8), (150, 405, 170))
@@ -86,3 +139,6 @@ def build(a, arts):
         "ao_size": {"terminal": (2048, 2048), "keyboard": (2048, 1024), "cables": (1024, 512)},
         "planar": {"keyboard": ("key",)},
     }  # fmt: skip
+
+
+from machines.vip7801_open import open_art, open_kit  # noqa: E402,F401

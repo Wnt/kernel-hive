@@ -90,3 +90,8 @@ def build(a, arts):
         "ao_size": {"terminal": (2048, 2048), "keyboard": (2048, 1024), "stand": (1024, 1024), "cables": (256, 256)},
         "planar": {"keyboard": ("key",)},
     }  # fmt: skip
+
+
+from machines.la120_open import open_art, open_kit  # noqa: E402
+
+__all__ = ["art", "build", "open_art", "open_kit"]

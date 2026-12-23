@@ -158,7 +158,7 @@ def parts(o, at):
         P("panel_front_door", "Front door", o["panel_front_door"], door, ao=(1024, 1024), note="It is also a small tray for envelopes and thick paper."),
         P("drawer", "Cartridge drawer", o["drawer"], drawer, ao=(1024, 512), note="Carries the four cartridges out to the front in one pull."),
         *(P("toner_" + q, n + " toner cartridge", o["toner_" + q], toner(i), "drawer", ao=(512, 512), note=notes[i]) for i, (q, n) in enumerate(names)),
-        P("panel_rear_door", "Rear door", o["panel_rear_door"], [hinge(4, p(0, 224, 21), X, -90, (0, 0.35))], ao=(1024, 1024), note="Its guides turn the sheet round for printing on the other side."),
+        P("panel_rear_door", "Rear door", o["panel_rear_door"], [hinge(4, p(0, 224, 21), X, -90, (0, 0.35))], ao=(1024, 1024), note="Its guides turn the sheet round for printing on the other side.", rests=("chassis",)),
         P("cover_left", "Left cover", o["cover_left"], left, ao=(1024, 1024)),
         P("cover_right", "Right cover", o["cover_right"], right, ao=(1024, 1024), note="The slots at the front let the fans breathe."),
         P("top_cover", "Top cover with touch panel", o["top_cover"], top, ao=(1024, 1024), mates=("scanner",), note="Printed pages land on the dark tray in its middle."),

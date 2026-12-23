@@ -57,7 +57,10 @@ def spot(x, r):
 # wells in key pitches: main block with the space bar, pad, cluster, four groups of function keys
 WELLS = [[(0, 0), (15.5, 0), (15.5, -4), (11.25, -4), (11.25, -5), (3.25, -5), (3.25, -4), (0, -4)], [(16, 0), (19, 0), (19, -5), (16, -5)],
          [(19.5, 0), (22.5, 0), (22.5, -5), (19.5, -5)]]  # fmt: skip
-WELLS += [[(a, FROW / U + 1), (b, FROW / U + 1), (b, FROW / U), (a, FROW / U)] for a, b in ((0, 7.5), (8, 15.5), (16, 19), (19.5, 22.5))]
+WELLS += [
+    [(a, FROW / U + 1), (b, FROW / U + 1), (b, FROW / U), (a, FROW / U)]
+    for a, b in ((0, 7.5), (8, 15.5), (16, 19), (19.5, 22.5))
+]
 
 
 def keys(m, arts):
@@ -72,7 +75,9 @@ def keys(m, arts):
         del s
     out = []
     for tone, ks in by.items():
-        ob = kb.caps("caps_" + tone, ks, {"a": m["key"]}, made["flat"][tone], vip7801_art.TOPCUT, 11.6, 0.5, sculpt, 1.8, True, 2)
+        ob = kb.caps(
+            "caps_" + tone, ks, {"a": m["key"]}, made["flat"][tone], vip7801_art.TOPCUT, 11.6, 0.5, sculpt, 1.8, True, 2
+        )
         geo.move(ob, (0, 0, -2.0))
         out.append(lay(ob))
     return out
@@ -102,12 +107,19 @@ def keyboard(m, arts):
         if v.co.z < BASE + 1:
             v.co.z = BASE - 5
     geo.cut(top, [under], c)
-    geo.cut(top, [lay(geo.prism("s", inset([((x - MID) * U, y * U) for x, y in q], -0.9), "z", -9, 12, None)) for q in WELLS], c)
+    geo.cut(
+        top,
+        [lay(geo.prism("s", inset([((x - MID) * U, y * U) for x, y in q], -0.9), "z", -9, 12, None)) for q in WELLS],
+        c,
+    )
     lid = [top, *strip(m, arts)]
     parts = keys(m, arts)
     b = m["rear"]
     y1 = BACK[0] + BACK[1]
-    plan = [geo.xy(geo.rrect(2 * (LOW - e), y1 - f - e, 4, 2, 0, (f + y1 - e) / 2), z) for e, f, z in ((3.4, 9.5, BASE + 1.5), (3.4, 9.5, BASE - 0.4), (17, 26, BASE - 1.0), (18, 27, 3.0))]
+    plan = [
+        geo.xy(geo.rrect(2 * (LOW - e), y1 - f - e, 4, 2, 0, (f + y1 - e) / 2), z)
+        for e, f, z in ((3.4, 9.5, BASE + 1.5), (3.4, 9.5, BASE - 0.4), (17, 26, BASE - 1.0), (18, 27, 3.0))
+    ]
     parts.append(geo.loft("kpan", plan, b))
     parts.append(lay(geo.box("switchplate", (440, 142, 1.2), (0, -27, -5.6), m["void"], 0)))
     for x in (-222, 222):  # posts that carry the switch plate
