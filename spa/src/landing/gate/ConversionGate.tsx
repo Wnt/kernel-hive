@@ -111,7 +111,7 @@ export function ConversionGate(props: {
         ) : (
           <>
             <p className="gate-lede">
-              but your {stationTitle} station is still here, exactly as you left it.
+              But your {stationTitle} station is still here, exactly as you left it.
             </p>
 
             {capable ? (
