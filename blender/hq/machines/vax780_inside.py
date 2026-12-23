@@ -1,5 +1,6 @@
-"""VAX-11/780 cabinets, opened: supplies, blowers, console computer and floppy drive, and the whole open kit.
-Boards and cages are in vax780_boards.py, the Unibus box of the expansion cabinet in vax780_box.py. Everything is built in the cabinet's
+"""VAX-11/780 cabinets, opened: blowers, console computer and floppy drive, and the whole open kit.
+Boards and cages are in vax780_boards.py, the Unibus box of the expansion cabinet in vax780_box.py, the power supplies in
+vax780_supply.py. Everything is built in the cabinet's
 frame (vax780_layout.py) and moved into the pair's frame at the end. Sources: vax780_racks.sources.md, "Inside"."""
 
 import random
@@ -14,6 +15,7 @@ import pipeline as pl
 from commodore import swatch
 from machines import place, vax780_box, vax780_inside_art
 from machines import vax780_layout as lay
+from machines import vax780_supply as ps
 from machines.vax780_boards import (
     Kit,
     PLATED,
@@ -33,155 +35,6 @@ def open_art(a):
     return vax780_inside_art.artwork(a)
 
 
-# --- supplies -------------------------------------------------------------------------------------------------------
-
-
-def supply(k, x, whole=False):
-    """H7100. whole: the one that comes out, with its open frame behind the front box."""
-    w, dep, h = lay.SUPPLY
-    y, z = lay.SUPPLY_Y, lay.SUPPLY_Z
-    top = z + h
-    k.bar(x, x + w, y, y + 92, z, top, "zinc", "y-")
-    k.sheet("supply", x, x + w, z, top, y)
-    k.outline(
-        [
-            (x + 4, top),
-            (x + w - 4, top),
-            (x + w - 4, top + 7),
-            (x + w - 9, top + 12),
-            (x + 9, top + 12),
-            (x + 4, top + 7),
-        ],
-        y + 12,
-        y + 14,
-        "zinc",
-    )
-    k.tube_at(x + w / 2, y + 9, top + 6, [(4, 0), (4, 3)], "steel", "y", 8)
-
-    def on(px, down, prof, col, n=10):  # turned part on the face, built towards the viewer
-        k.tube_at(x + px, y, top - down, [(r, -d) for r, d in reversed(prof)], col, "y", n)
-
-    for i, d in enumerate(lay.LAMPS):
-        on(lay.LAMP_X, d, [(4.4, 0), (4.4, 1.6), (3.4, 2)], "blackp")
-        on(lay.LAMP_X, d, [(2.6, 1), (2.6, 3), (1.2, 4)], "ledgreen" if i == 0 else "ledoff", 8)
-    k.bar(x + 11, x + 23, y - 1.5, y, top - 104.5, top - 92.5, "blackp", "y+")
-    on(17, 98.5, [(4.2, 1), (4.2, 5), (3, 6)], "steel")
-    # breaker: black well, two white levers joined by a bar
-    k.outline(
-        [
-            (x + 124 + a, top - 82 + b)
-            for a, b in ((5, 0), (29, 0), (34, 5), (34, 14), (29, 19), (5, 19), (0, 14), (0, 5))
-        ],
-        y - 1.2,
-        y - 0.2,
-        "blackp",
-    )
-    for px in (132, 151):
-        k.bar(x + px - 4, x + px + 4, y - 14, y - 1, top - 78, top - 66, "plasticw", "y+")
-        for d in (58, 103):
-            on(px, d, [(3.2, 0), (3.2, 1.4), (2, 2.4)], "steel", 8)
-    k.bar(x + 126, x + 157, y - 19, y - 12, top - 72, top - 64, "plasticw")
-    # carrying bar
-    zb = top - 121
-    k.bar(x + 6, x + w - 6, y - 24, y - 21, zb - 6, zb + 6, "alu")
-    for px in (6, w - 9):
-        k.bar(x + px, x + px + 3, y - 22, y, zb - 6, zb + 6, "alu", "y+")
-    # inlet, regulator plug, sense connector
-    on(38, 249, [(23, 0), (23, 4), (21, 5)], "blackp", 20)
-    on(142, 249, [(13, 0), (13, 3), (11, 4)], "steel", 14)
-    k.bar(x + 86, x + 112, y - 4, y, top - 264, top - 245, "nylon", "y+")
-    k.bar(x + 89, x + 109, y - 4.4, y - 3.9, top - 261, top - 248, "blackp", "y+")
-    b = y + dep - 24
-    if not whole:
-        k.bar(x + 2, x + w - 2, y + 92, b, z, top - 8, "zincdark", "y-")
-    else:
-        for xx in (x + 2, x + w - 14):
-            for zz in (z, top - 20):
-                k.bar(xx, xx + 12, y + 92, b, zz, zz + 12, "zinc", "y- y+")
-        k.bar(x + 14, x + w - 14, y + 92, b, z, z + 3, "zinc", "y- y+")
-        for px in (52, 118):  # the two capacitors and their straps
-            k.tube_at(
-                x + px,
-                y + 100,
-                z + 70,
-                [(28, 0, "blackp"), (30, 2), (30, 128), (27, 131, "capsilver")],
-                "capblue",
-                "y",
-                18,
-            )
-            k.tube_at(x + px, y + 152, z + 70, [(31, 0), (31, 12)], "alu", "y", 18)
-        for i, px in enumerate((34, 82, 130)):  # slots A, B and C
-            k.bar(x + px, x + px + 1.8, y + 104, b - 74, z + 112, top - 22, "pcbdark")
-            for j in range(5):
-                k.bar(
-                    x + px + 1.8,
-                    x + px + 10 + 6 * (j % 2),
-                    y + 116 + 40 * j,
-                    y + 138 + 40 * j,
-                    z + 124 + 22 * ((i + j) % 4),
-                    z + 160 + 22 * ((i + j) % 4),
-                    ("chipb", "capblue", "copper")[(i + j) % 3],
-                    "x-",
-                )
-        k.bar(x + 20, x + w - 60, b - 62, b - 4, z + 6, z + 98, "transformer")
-        for i in range(9):  # heat sink on the rear panel
-            k.bar(x + w - 52 + 4.6 * i, x + w - 50 + 4.6 * i, b - 46, b, z + 8, z + 130, "alu", "y+")
-    k.bar(x + 1, x + w - 1, b, b + 3, z, top - 6, "zinc")
-    k.bar(x + 18, x + 62, b + 3, b + 12, z + 210, z + 226, "nylon", "y-")
-    k.bar(x + 82, x + 104, b + 3, b + 12, z + 210, z + 222, "nylon", "y-")
-    for i, px in enumerate((30, 60, 104, 134)):
-        k.bar(x + px, x + px + 14, b + 3, b + 16, z + 150, z + 164, "copper", "y-")
-
-
-def lead_ends(i):
-    """Heavy leads of supply i: (from, to, colour), rear terminal to the backplane strips above."""
-    x = lay.SUPPLY_X[i]
-    b = lay.SUPPLY_Y + lay.SUPPLY[1] - 5
-    z = lay.SUPPLY_Z + 157
-    aim = {0: 310, 1: 345, 2: 370, 3: 720}[i]
-    out = []
-    for j, px in enumerate((37, 67, 111, 141)):
-        out.append(
-            ((x + px, b, z), (aim + 16 * j, lay.BACK_Y + 30, lay.CARD_Z - 20), "wirered" if j % 2 == 0 else "wireblack")
-        )
-    return out
-
-
-def leads(k, i):
-    for a, b, col in lead_ends(i):
-        k.pipe(
-            [
-                a,
-                (a[0], a[1] + 40, a[2]),
-                (a[0] * 0.6 + b[0] * 0.4, a[1] + 62, a[2] + 50),
-                (b[0], b[1] + 8, b[2] - 60),
-                b,
-            ],
-            5.2,
-            col,
-            6,
-        )
-
-
-def mains_plug(k, i):
-    """Black plug in the round inlet, its cord bent down behind the shelf's front."""
-    x, y, z = lay.SUPPLY_X[i] + 38, lay.SUPPLY_Y, lay.SUPPLY_Z + 34
-    s = -1 if i == 3 else 1
-    k.tube_at(x, y - 34, z, [(14, 0), (19, 6), (21, 12), (21, 29)], "wireblack", "y", 16)
-    k.pipe(
-        [
-            (x, y - 32, z),
-            (x + 10 * s, y - 42, z),
-            (x + 34 * s, y - 40, z - 4),
-            (x + 46 * s, y - 30, z - 22),
-            (x + 48 * s, y - 22, lay.SHELF[1] - 2),
-        ],
-        5,
-        "wireblack",
-        7,
-    )
-
-
 # --- lower bays -----------------------------------------------------------------------------------------------------
 
 
@@ -192,6 +45,9 @@ def shelf(k):
     k.bar(74, 1107, y0, y1, z0, z1, "zinc")
     k.bar(74, 1107, y1, 700, z1 - 3, z1 - 1, "zinc")
     k.bar(74, 1107, 684, 706, z0, z1, "zinc")
+    for x in (87, 405, 780):  # channels that stiffen the shelf between the blowers
+        for q in ((x - 34, x - 31, z0 - 17, z0), (x + 31, x + 34, z0 - 17, z0), (x - 34, x + 34, z0 - 20, z0 - 17)):
+            k.bar(q[0], q[1], 71, 280, q[2], q[3], "zinc")
     a, b = lay.POST
     k.bar(a, b, 46, 48, 118, z0, "zinc")
     k.bar(b - 2, b, 48, 110, 118, z0, "zinc")
@@ -235,36 +91,46 @@ def shelf(k):
 
 
 def blower(k, x, y=470):
-    z = lay.SHELF[0] - 6
-    k.tube_at(x, y, z - 122, [(150, 0), (164, 4), (165, 14), (165, 108), (160, 118), (150, 122)], "drum", "z", 28)
-    k.tube_at(x, y, z - 214, [(58, 0), (70, 5), (72, 12), (72, 84), (60, 92)], "motor", "z", 18)
+    """Smooth drum hung under the shelf, a narrower motor below it with its cord at the front, a square mouth to the rear."""
+    z = lay.SHELF[0] - 3
+    k.tube_at(x, y, z - 128, [(150, 0), (161, 2), (165, 7), (165, 126), (165, 128)], "drum", "z", 36)
+    k.tube_at(
+        x, y, z - 212, [(52, 0), (66, 4), (72, 14), (72, 60), (74, 61), (74, 71), (72, 72), (72, 84)], "motor", "z", 24
+    )
+    k.bar(x - 9, x + 9, y - 80, y - 73, z - 154, z - 140, "steel")  # clamp of the motor's band
     for i in range(3):  # the arms that carry the motor
         keep = k.m
-        k.at(x, y, 0, 40 + 120 * i)
-        k.bar(66, 140, -5, 5, z - 132, z - 123, "zincdark")
+        k.at(x, y, 0, 90 + 120 * i)
+        k.bar(66, 142, -6, 6, z - 137, z - 128, "zincdark")
+        k.bar(136, 142, -6, 6, z - 128, z - 121, "zincdark")
         k.m = keep
-    a, b, c, d, y0, y1 = x - 60, x + 100, z - 112, z - 10, y + 120, 690  # open square outlet to the plenum
+    a, b, c, d, y0, y1 = x - 60, x + 100, z - 115, z - 13, y + 120, 690  # open square outlet to the plenum
     for q in ((a, a + 1.5, c, d), (b - 1.5, b, c, d), (a, b, c, c + 1.5), (a, b, d - 1.5, d)):
         k.bar(q[0], q[1], y0, y1, q[2], q[3], "zinc")
     for q in ((a - 6, a, c - 6, d + 6), (b, b + 6, c - 6, d + 6), (a, b, c - 6, c), (a, b, d, d + 6)):  # its flange
         k.bar(q[0], q[1], y1 - 2, y1, q[2], q[3], "zinc")
     for i in range(9):  # the wheel's blades at the back of the outlet
         k.bar(a + 12 + 16 * i, a + 15 + 16 * i, y0 + 30, y0 + 46, c + 2, d - 2, "motor", "z- z+")
-    k.bar(x + 30, x + 62, y - 92, y - 74, z - 190, z - 130, "zincdark")
-    k.pipe(
-        [
-            (x + 46, y - 84, z - 190),
-            (x + 60, y - 60, z - 260),
-            *(
-                ((x + 90, y + 60, z - 330), (x + 96, 640, 232))
-                if x > 500
-                else ((x + 100, y + 105, z - 330), (x + 130, y + 120, 126), (640, 600, 124), (657, 600, 150))
-            ),
-        ],
-        4.5,
-        "wireblack",
-        6,
-    )
+    # inlet on the front of the motor, plug, and the cord: right, up under the shelf, to the rear and down to the controller
+    m = z - 184
+    k.bar(x - 11, x + 11, y - 82, y - 66, m - 15, m + 15, "steel")
+    k.bar(x - 9, x + 9, y - 106, y - 82, m - 12, m + 12, "wireblack")
+    s = x + 178 if x < 900 else x + 108
+    path = [
+        (x + 6, y - 97, m),
+        (x + 40, y - 101, m),
+        (x + 84, y - 112, m + 14),
+        (x + 104, y - 138, z - 90),
+        (x + 114, y - 150, z - 26),
+        (s, y - 120, z - 12),
+        (s, y + 150, z - 14),
+        (s, y + 184, z - 50),
+    ]
+    if x < 500:  # across the floor to the controller
+        path += [(s, y + 184, 200), (s + 30, y + 180, 126), (620, 640, 124), (664, 620, 150)]
+    else:
+        path += [(s, y + 184, 230)]
+    k.pipe(path, 4.5, "wireblack", 6, 3)
 
 
 def console(k):
@@ -392,7 +258,7 @@ STEPS = [
     "Unlock and open the front doors", "Unlock and open the rear doors", "Loosen the thumb screws and take off the exhaust plenum",
     "Turn the fasteners and lift off the top covers", "Pull off the end panels", "Unscrew the airflow panel",
     "Slide the UNIBUS box out on its rails", "Lift off its cover and pull a board", "Swing the floppy drive out",
-    "Slide boards out of the card cages", "Unplug the memory power supply and pull it out",
+    "Slide boards out of the card cages", "Unplug the memory power supply, pull it out and take off its side cover",
 ]  # fmt: skip
 
 
@@ -473,9 +339,11 @@ def open_kit(a, arts):
 
     def supplies(k):
         for i in range(3):
-            supply(k, lay.SUPPLY_X[i])
-            mains_plug(k, i)
-            leads(k, i)
+            ps.closed(k, lay.SUPPLY_X[i])
+            ps.mains_plug(k, i)
+            ps.leads(k, i)
+        ps.link(k, 0, 103)
+        ps.link(k, 1, 71)
 
     cpu, exp = vr.CPU, vr.EXP
     w, dep, e = vc.CPU_W, vc.DEPTH, vr.EDGE
@@ -502,7 +370,7 @@ def open_kit(a, arts):
         P("end_exp", "Left end panel", ep["end_exp"], [up(5, (-250, 0, 0))], ao=(512, 512)),
         P("end_right", "Right end panel", cp["end_right"], [up(5, (250, 0, 0))], ao=(512, 512)),
         P("panel_air", "Airflow panel", mk("airflow", cpu, airflow), [up(6, (0, -420, 0), (0, 0.4)), up(6, (0, 0, -974), (0.4, 0.8)), H(6, pt(cpu, 1067, 176, 978), (1, 0, 0), 90, (0.8, 1))], note="Holds the draught back where no boards are fitted."),
-        P("cages", "Card cages and SBI backplane", mk("cages", cpu, cages), ao=(2048, 1024), note="Processor at the left, UNIBUS adapter in the middle, memory at the right."),
+        P("cages", "Card cages and SBI backplane", mk("cages", cpu, cages, ps.strips, ps.headers), ao=(2048, 1024), note="Processor at the left, UNIBUS adapter in the middle, memory at the right."),
         P("cable_sbi", "SBI cables", mk("sbi", cpu, bus_cables), note="The synchronous backplane interconnect ties processor, memory and adapters together."),
         P("cable_unibus", "UNIBUS cables", mk("unibus", cpu, unibus_cables, expander_panel), note="From the adapter to the neighbouring cabinet."),
         P("boards", "Circuit boards", mk("boards", cpu, boards), note="The processor fills more than twenty boards of ordinary TTL chips."),
@@ -510,9 +378,10 @@ def open_kit(a, arts):
         P("card_unibus", "UNIBUS adapter board M8271", mk("ucb", cpu, lambda k: plain_board(k, sx("dw", 2), rng, "chipb")), [up(10, (0, -260, 0), (0.1, 0.9))], note="Slot 2 of the DW780."),
         P("card_memory", "Memory board", mk("ram", cpu, lambda k: plain_board(k, sx("ms", 10), rng, "chipc")), [up(10, (0, -345, 0), (0.2, 1))], note="One of the arrays of the MS780."),
         P("supplies", "Power supplies H7100", mk("supplies", cpu, supplies), ao=(1024, 1024), note="One for the floating point unit and two for the processor."),
-        P("psu_memory", "Memory power supply H7100", mk("psu", cpu, lambda k: supply(k, lay.SUPPLY_X[3], True)), [up(11, (0, -470, 0), (0.35, 1))], ao=(1024, 512), note="Five lamps tell what went wrong."),
-        P("plug_memory", "Power plug", mk("plug", cpu, lambda k: mains_plug(k, 3)), [up(11, (0, -60, 12), (0, 0.15)), up(11, (235, 0, 0), (0.15, 0.35))]),
-        P("leads_memory", "Memory supply leads", mk("leads", cpu, lambda k: leads(k, 3)), [up(11, (0, 70, 0), (0, 0.25))]),
+        P("psu_memory", "Memory power supply H7100", mk("psu", cpu, lambda k: ps.whole(k, lay.SUPPLY_X[3])), [up(11, (0, -500, 0), (0.35, 0.8))], ao=(1024, 1024), note="Five lamps tell what went wrong. The two large capacitors store the rectified mains."),
+        P("psu_cover", "Side cover of the power supply", mk("cover", cpu, lambda k: ps.cover(k, lay.SUPPLY_X[3])), [up(11, (0, -500, 0), (0.35, 0.8)), up(11, (150, 0, 0), (0.8, 1))]),
+        P("plug_memory", "Power plug", mk("plug", cpu, lambda k: ps.mains_plug(k, 3)), [up(11, (0, -60, 12), (0, 0.15)), up(11, (350, 0, 0), (0.15, 0.35))]),
+        P("leads_memory", "Memory supply leads", mk("leads", cpu, ps.memory_leads), [up(11, (0, 70, 0), (0, 0.25))]),
         P("blowers", "Blowers", mk("blowers", cpu, *(lambda k, x=x: blower(k, x) for x in lay.BLOWERS)), ao=(1024, 512), note="Three drums under the shelf move the cooling air."),
         P("console", "LSI-11 console computer", mk("console", cpu, console), ao=(512, 512), note="A small PDP-11 that starts the VAX and watches over it."),
         P("floppy", "Floppy drive RX01", mk("floppy", cpu, floppy), [H(9, pt(cpu, *lay.PIVOT, 400), z, -78)], ao=(1024, 512), note="Eight-inch disk with the microcode and the console program."),

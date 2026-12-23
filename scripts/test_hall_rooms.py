@@ -37,6 +37,11 @@ class HallRooms(unittest.TestCase):
         self.assertEqual(rooms.set_years(baked, entries), [("perq", 1983, 1986)])
         self.assertEqual(lisa["year"], 1983)
 
+    def test_cabinets_stand_on_the_floor(self):
+        self.assertTrue(rooms.on_floor({"size_m": [4.4, 1.85, 1.9]}))
+        self.assertFalse(rooms.on_floor({"size_m": [0.6, 0.56, 0.7]}))
+        self.assertTrue(rooms.on_floor({"size_m": [0.6, 0.56, 0.7], "floor": True}))
+
     def test_every_station_in_the_gallery_has_a_year(self):
         command = [sys.executable, str(REPO / "scripts/stations-registry.py"), "emit", "gallery-manifest.json"]
         for entry in json.loads(subprocess.check_output(command, stderr=subprocess.DEVNULL))["entries"]:

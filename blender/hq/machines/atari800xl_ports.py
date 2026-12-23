@@ -128,7 +128,7 @@ def rear(m, arts, low):
         p += [geo.box("lug", (6.2, 1.3, 1.0), (mid + i * 6.4 - 9.6, Y - 4.0, 6.0 + s * 4.6), m["steel"], 0) for i in range(4)]
     for i in range(25):
         for zz in (5.27, 6.9):
-            p.append(geo.face("way", [(mid + (i - 12) * 2.54 + u, Y - 7.4 + v, zz) for u, v in ((-0.8, -3), (0.8, -3), (0.8, 3), (-0.8, 3))], (0, 0, 1 if zz > 6 else -1), m["gold"]))
+            p.append(geo.face("way", [(mid + (i - 12) * 2.54 + u, Y - 7.4 + v, zz) for u, v in ((-0.8, -3), (0.8, -3), (0.8, 3), (-0.8, 3))], (0, 0, 1 if zz > 6 else -1), m["tin"]))
     p.append(geo.box("fill_shade", (344, 0.4, 28), (0, 191.4, 3.0), m["void"], 0))
     y = Y + 0.05
     for s, px, pz in (("PERIPHERAL", 139.4, 2.6), ("MONITOR", -11.4, 4.6), ("TVOUT", -63.2, 4.6), ("POWERIN", -134.4, 4.6), ("PON", -163.6, 28.4), ("POFF", -163.6, 3.4), ("PARALLEL", 49.1, 18.8)):

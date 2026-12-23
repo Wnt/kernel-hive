@@ -43,7 +43,7 @@ def open_art(a):
 
 def cord(k):
     """Coiled mains cord behind the drawer: straight out of its rear, down and up again as a coil, to the top of the post (C6)."""
-    y, rx = lay.DRAWER[3] + 28, lay.RX
+    y, rx = lay.DRAWER[3] + 24, lay.RX
 
     def at(u, z, dy=0):
         return (rx - u, y + dy, z)
@@ -227,12 +227,12 @@ def drawer_front(m):
     x0, x1, y0, y1, z0, z1 = lay.FRAME
     c, rx = m["char"], lay.RX
     a, b = rx - 212, rx + 186
-    ob = sh.box("bezel", a, b, y0, y1, z0, z1, c, 2, 2)
+    ob = sh.box("bezel", a, b, y0, lay.DRAWER[2], z0, z1, c, 2, 2)
     lo, hi = lay.WINDOW_Z
     geo.cut(
         ob,
         [
-            geo.prism("c", geo.rrect(q - p, hi - lo, 9, 4, rx + (p + q) / 2, (lo + hi) / 2), "y", y0 - 5, y1 + 5, None)
+            geo.prism("c", geo.rrect(q - p, hi - lo, 9, 4, rx + (p + q) / 2, (lo + hi) / 2), "y", y0 - 5, y1 + 12, None)
             for p, q in lay.WINDOWS
         ],
     )
@@ -331,6 +331,7 @@ def open_kit(a, arts):
     m = ks10_case.materials(a, arts)
     uv, rects = arts["in_uv"], arts["in"]
     m["bits"] = pl.material("bits", "#ffffff", 0.72, tex=f"{a}/ks10_inside.png")
+    m["boards"] = pl.material("boards", "#ffffff", 0.6, tex=f"{a}/ks10_boards.png")
     m["smoke"] = pl.material("smoke", "#8f8778", 0.12)
     q = m["smoke"].node_tree.nodes["Principled BSDF"]
     q.inputs["Alpha"].default_value, m["smoke"].blend_method = 0.32, "BLEND"
@@ -342,9 +343,11 @@ def open_kit(a, arts):
     def kit(name, *draw):
         return [kc.kit_part(name, uv, rects, m["bits"], *draw)]
 
+    def boards(name, draw):
+        return [kc.kit_part(name, arts["board_uv"], arts["board"], m["boards"], draw)]
+
     def one(n):
-        spec = lay.BOARDS[n]
-        return kit(f"card{n}", lambda k: kc.board(k, n, spec, lay.LONG, "board"))
+        return boards(f"card{n}", lambda k: kc.full_board(k, n, True))
 
     # the dark sheets that close the empty cabinet off (fill_...) stay out
     base = [*(o for o in ks10_case.cap(m) if not o.name.startswith("fill")), *ks10_case.header(m, arts), *ks10_case.frame(m, arts), *gold_rails(m), *ks10_case.feet(m, False),
@@ -372,11 +375,11 @@ def open_kit(a, arts):
         P("cardcage", "KS10 card cage", kit("cage", kc.cage, kc.blower), ao=(1024, 1024),
           note="29 slots, numbered from the right. A blower at the bottom sends air up between the boards."),
         P("cage_fittings", "Cage wiring and power distribution", kit("cage_fittings", kc.cage_screws, kc.hooks, kc.blower_lead, kc.distribution, kc.rear_wires), parent="cardcage"),
-        P("cards", "Boards in the cage", kit("cards", kc.boards), parent="cardcage",
+        P("cards", "Boards in the cage", kit("cards", kc.boards) + boards("extended", kc.extended), parent="cardcage",
           note="From the left: disk controller (RH11), Unibus adapters, console, processor, memory."),
         P("card_console", "Console board M8616", one(n1), [move(5, (0, -345, 0), (0, 0.8))], note="Slot 18. Its own 8080 microprocessor starts and watches the main processor."),
-        P("card_cpu", "Processor board M8620", one(n2), [move(5, (0, -310, 0), (0.1, 0.9))], note="Slot 13, one of the four boards of the processor. No photo of its face: shown plain."),
-        P("card_memory", "Memory board M8629", one(n3), [move(5, (0, -275, 0), (0.2, 1))], note="Slot 4. Memory sits in slots 1 to 8, its controller in slot 9. Shown plain."),
+        P("card_cpu", "Processor board M8620", one(n2), [move(5, (0, -310, 0), (0.1, 0.9))], note="Slot 13, one of the four boards of the processor. Ten 40-pin packages, the 2901 bit slices, work side by side."),
+        P("card_memory", "Memory board M8629", one(n3), [move(5, (0, -275, 0), (0.2, 1))], note="Slot 4. Memory sits in slots 1 to 8, its controller in slot 9. Eight rows of memory chips cover most of it."),
         P("stabilizers", "Stabilizers", plain([*ks10_case.stabilisers(m), *(sh.box("slide", *sorted((s * 312, s * 328)), 30, 420, 52, 78, m["char"]) for s in (-1, 1))]),
           [move(6, (0, -330, 0), (0, 0.35))], note="They keep the cabinet from tipping when the drawer is out."),
         P("slides", "Drawer slides", kit("slides", slides), [move(6, (0, -lay.OUT / 2, 0), (0.3, 1))]),
@@ -384,7 +387,7 @@ def open_kit(a, arts):
           [move(6, (0, -lay.OUT, 0), (0.3, 1)), hinge(7, (0, lay.PIVOT_Y, lay.PIVOT_Z), (1, 0, 0), -90, (0, 0.6))], ao=(1024, 1024),
           note="Unibus options: terminal lines and the magnetic tape controller. It has a power supply of its own."),
         P("drawer_rear", "Drawer front frame, guides and rear panel", plain(drawer_front(m)) + kit("drawer_rear", kc.sized(kc.drawer_body, False), kc.drawer_guides, kc.drawer_rear, drawer_mesh), parent="drawer"),
-        P("drawer_boards", "Option boards", kit("options", kc.option_boards), parent="drawer", note="They stand on edge, with coloured guides for every other slot."),
+        P("drawer_boards", "Option boards", kit("options", kc.option_boards) + boards("option_faces", kc.option_faces), parent="drawer", note="They stand on edge, with coloured guides for every other slot."),
         P("panel_drawer", "Drawer bottom cover", plain(under(m)), [move(7, (0, 0, -80), (0.6, 0.72)), move(7, (520, 0, 0), (0.72, 1))], "drawer"),
         P("psu", "H7130 power supply", kit("psu", supply), [hinge(8, rod_at, (0, 0, 1), 100)],
           note="Made by LH Research and hung upside down on a swing mount, so that the backplane behind it can be reached."),

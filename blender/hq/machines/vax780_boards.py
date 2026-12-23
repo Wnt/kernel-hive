@@ -47,6 +47,10 @@ class Kit(bits.Kit):
         p = [(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)]
         self.quad([p[1], p[0], p[3], p[2]] if back else p, name)
 
+    def sheet_x(self, name, y0, y1, z0, z1, x):
+        """Picture on an upright face that looks to the right."""
+        self.quad([(x, y0, z0), (x, y1, z0), (x, y1, z1), (x, y0, z1)], name)
+
     def outline(self, pts, y0, y1, col):
         """Plate cut along `pts` (x, z), counter-clockwise from the front."""
         n, k = self._add([(x, y0, z) for x, z in pts]), len(pts)
@@ -64,8 +68,8 @@ class Kit(bits.Kit):
         )
         self.poly(list(range(n, n + 8)), col)
 
-    def pipe(self, pts, r, col, n=6):
-        self.wire(smooth(pts), r, col, n)
+    def pipe(self, pts, r, col, n=6, per=4):
+        self.wire(smooth(pts, per), r, col, n)
 
 
 def plating(pts, rects, name):
@@ -114,7 +118,7 @@ def lever(k, x, up):
     k.poly([n + 12 + i for i in range(4)] if up else [n + 15 - i for i in range(4)], "lever")
 
 
-def stiffener(k, x, tabs=(35, -35), col="alu"):
+def stiffener(k, x, tabs=(35, -35), col="edgebar"):
     """Metal edge of a board: a light bar in lengths. The foot of each length bends left into a tab, and the tabs of
     neighbouring boards line up into rows across the cage."""
     y0, y1, m = lay.CARD_Y - 8, lay.CARD_Y, lay.MID_Z
@@ -342,13 +346,10 @@ def cages(k):
     for i in range(6):
         x = a + 30 + 24 * i
         k.bar(x, x + 9, d, d + 14, z - 14, z + 14, "nylon", "y-")
-    for i in range(6):  # +5 V and return
-        x = a + 200 + 16 * i
-        k.bar(x, x + 13, d + 1, d + 4, z - 92, z - 2, "alu")
-    for a, b in (ends["dw"], ends["ms"]):
-        for i in range(3):
-            x = (a + b) / 2 - 30 + 24 * i
-            k.bar(x, x + 9, d, d + 14, z - 14, z + 14, "nylon", "y-")
+    a, b = ends["dw"]
+    for i in range(3):
+        x = (a + b) / 2 - 30 + 24 * i
+        k.bar(x, x + 9, d, d + 14, z - 14, z + 14, "nylon", "y-")
 
 
 def flat(k, pts, z0, z1, col, th=1.4):

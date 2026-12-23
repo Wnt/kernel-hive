@@ -28,8 +28,9 @@ the views `foto*` in apple2e.json repeat them.
 | Reset | wide flat top 14.4 x 14.2 in a hole 17.6 x 17.2, legend in the middle | A03 | SCALED |
 | Lamp plate | cream plate, its middle sunk 1.2 and open to the front, "Enhanced" with green window, in the third place of the front row | A01, A03 | SCALED |
 | Rear panel | dark grained plate, openings 1 to 12 with their numbers | A05, A06, A07 | MEASURED |
-| Covers | 1, 3, 4, 5, 8, 9, 10, 11, 12 closed, as on unit A; raised 2.7 with a sloping edge | A06, A07; relief by eye from upJd9Q_nEyU 01m55s | MEASURED, relief SCALED |
-| Opening 2 | DB-19 female, upright, 10 holes in the left column, hexagonal posts 38.5 apart (disk port); its flange lies behind the shaped opening of the panel | A06, upJd9Q_nEyU 01m55s | MEASURED |
+| Covers | 1, 3, 4, 5, 8, 9, 10, 11, 12 closed, as on unit A, and 2 (next row); raised 2.7 with a sloping edge | A06, A07; relief by eye from upJd9Q_nEyU 01m55s | MEASURED, relief SCALED |
+| Opening 2 | an ordinary cover with its number. Unit A has the socket of a later disk card there; this desk has a Disk II card, whose cables leave through opening 7 | size as covers 1 and 3 beside it | SCALED, the cover is a choice |
+| Rear crossbar of the upper shell | beige bar under the lid between the rear corners, 17 deep, open below and dark inside, eight slots 31 x 3.6 at 35 | tO5s0pSviOg 00m45s, 06m20s; dxl8DjTFuJc 02m45s; upJd9Q_nEyU 05m50s | SCALED, height ESTIMATE |
 | Opening 6 | DE-9 female of the mouse card, upright. Unit A has a cover here: the card and its place are my choice | connector as the machine's own DE-9; no photo of a mouse card's connector found (request 59 partly answered) | ESTIMATE |
 | Opening 7 | open slot with the narrow foot; both drive ribbons enter here, as unit A's one ribbon does | A06, A07; ribbons through openings in _sa1qNFPovI 04m25s | MEASURED |
 | Video | phono jack, pink core, silver bracket, far left seen from the rear | A06 | MEASURED |
@@ -87,3 +88,31 @@ the views `foto*` in apple2e.json repeat them.
 | Mains plug of the computer | the same plug | 115 V machine; its plug is not photographed | ESTIMATE |
 | Layout | two drives side by side on the lid, 52 apart, drive 1 left, monitor on both | G03 | SCALED |
 | Feet of the drives on the lid | tilted 0.74 degrees with the lid's field | follows from the two solves | ESTIMATE |
+
+## Inside
+
+The closed machine is the beige Enhanced IIe for 115 V, so the inside is that machine: the NTSC main board 820-0064 ("APPLE IIe (c) 1982"),
+not the PAL board of 1984 nor the platinum one, with the four chips of the enhancement kit. Files: `apple2e_layout.py` (places),
+`apple2e_inart.py` (drawing), `apple2e_boards.py`, `apple2e_open.py`. Pictures: listing 128249713571 (called IIe B below), and frames of the videos
+tO5s0pSviOg (beige NTSC), dxl8DjTFuJc (beige PAL, for case, supply and memory card) and upJd9Q_nEyU (enhanced NTSC board, disk card).
+
+| item | what is modelled | source | state |
+|---|---|---|---|
+| Main board place | 237 x 292, squared up on ten points that the closed underside has as well: four rear screws, five stand-offs; residue up to 2 mm | IIe B 03 | SCALED |
+| Main board height | component side 13.6 above the desk | follows from the bodies of the cassette jacks of the closed model | ESTIMATE |
+| Chips, connectors, small parts | 31 chips, seven slots 19.05 apart, auxiliary connector, headers, about 140 small parts | IIe B 03 to 07; right edge behind the flat cable: tO5s0pSviOg 10m40s | SCALED; resistor stripes are not the real values |
+| Chip print | read off the photos where it can be read; HAL, AY-5-3600 and the "74LS02" beside the 65C02 are types only | IIe B 03, 04; upJd9Q_nEyU 05m50s | part ESTIMATE |
+| Enhancement chips | 65C02, ROMs 342-0304-A and 342-0303-A, video ROM 342-0265-A | 65C02 and video ROM: upJd9Q_nEyU 05m50s; numbers of the two ROMs: general knowledge, not seen on a photo | part ESTIMATE |
+| Tracks | main bundles by eye, the rest drawn at random between real pads; on the main board none cross | IIe B 03, 06 | ESTIMATE |
+| Solder side of all boards | pads where the chips stand, tracks invented | no photo | ESTIMATE |
+| Disk II interface card | slot 6, 113 x 72 and contacts; eight chips, headers one above the other | upJd9Q_nEyU 01m40s; in its slot: IIe B 11 | SCALED; prints 341-0028, 9334PC and NE556N not readable, ESTIMATE |
+| Drive cable ends | full width all the way: out of the plug, one flat fold, along the card and behind it to opening 7, where they end just inside | that a fold is needed follows from the plugs; the path itself is not photographed | ESTIMATE |
+| Covers seen from inside | behind a tall cover one long black trough with a rounded lower end, behind a short one a wide block with a tongue | IIe B 03, 05; the wide one at 12 is not seen | SCALED, depth and 12 ESTIMATE |
+| Mouse interface card | 670-0030, slot 4, 180 x 66 and contacts; six chips, lead with a sleeved ferrite and the DE-9 of opening 6 | photo on computers.popcorn.cx (a later 1983/87 card; the print here says 1983); list of parts in MAME's mouse.cpp | SCALED; slot 4 is the usual one, ESTIMATE |
+| Extended 80-column card | 607-0103, 128 x 66 and contacts, cut corner at the keyboard end | dxl8DjTFuJc 02m20s | SCALED |
+| Power supply | gold box 78 x 231 x 61, label without its serial number, leads over the top to J14 | IIe B 03 (camera solved), dxl8DjTFuJc 02m20s | SCALED; the neck to the rear panel ESTIMATE |
+| Keyboard | hangs on four studs in the upper shell; a steel plate with two open notches at each end. IIe B has two brackets on the base instead, but their screws are missing from the closed model's underside | tO5s0pSviOg 06m20s, 07m20s, 08m40s | SCALED; studs read from 07m20s against the keyboard opening, about 5 mm uncertain |
+| Keyboard underside | green solder side, white label, flat cable at the right | tO5s0pSviOg 06m20s | places of the joints ESTIMATE |
+| Loudspeaker | 57 across, magnet up, on four bent posts at the four short slots; twisted lead to the front right corner | tO5s0pSviOg 09m40s, 10m40s; dxl8DjTFuJc 02m20s | SCALED |
+| Shell and lid inside | dark, three posts a side at the case screws | tO5s0pSviOg 07m20s | posts simplified, ESTIMATE |
+| Rear panel and base inside | bare metal; a square pressed up at each front foot | IIe B 03; tO5s0pSviOg 10m40s | SCALED, height ESTIMATE |

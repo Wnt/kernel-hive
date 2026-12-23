@@ -1,15 +1,32 @@
 """HP Visualize B160L desk set."""
 
+import math
+
 import geo
 import hp
 import hp_art
 import hp_ports as hpp
 import ports as pt
 from commodore import swatch
+from machines import b160l_case as bc
+from machines import b160l_rear as br
 from machines import paint, place
 
 
 AT_MON = (-52, -68, hp.H)
+
+
+def open_art(a):
+    from machines import b160l_inside_art
+
+    return b160l_inside_art.open_art(a)
+
+
+def open_kit(a, arts):
+    from machines import b160l_inside as bi
+
+    m = bi.materials(hp.materials(a), a)
+    return bi.open_kit(m, arts, unit(m, arts))
 
 
 def art(a):
@@ -55,11 +72,55 @@ def cords(m):
     return out
 
 
+def unit(m, arts):
+    """The computer as {piece: objects}: the closed model joins them, the open one moves them."""
+    return {**bc.front(m, arts), **br.rear(m, arts)}
+
+
+def drop_unseen(obs, reach=900.0, n=64):
+    """The closed model needs no inner sides of its sheets: remove every face from which no straight line leads out."""
+    import bmesh
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+
+    vs, fs = [], []
+    for o in obs:
+        k = len(vs)
+        vs += [v.co.copy() for v in o.data.vertices]
+        fs += [[k + i for i in p.vertices] for p in o.data.polygons]
+    tree = BVHTree.FromPolygons(vs, fs)
+    rays = []
+    for i in range(n):  # even spread over the sphere
+        z = 1 - (2 * i + 1) / n
+        r, t = math.sqrt(1 - z * z), i * 2.399963
+        rays.append(Vector((r * math.cos(t), r * math.sin(t), z)))
+    for o in obs:
+        if o.name.startswith(("d_", "badge", "parisc", "ctl", "fill", "led", "jack")):
+            continue
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        gone = []
+        for f in bm.faces:
+            c = f.calc_center_median()
+            spots = [c, *(v.co.lerp(c, 0.12) for v in f.verts)]
+            seen = any(
+                d.dot(f.normal) > 0.04 and tree.ray_cast(p + f.normal * 0.02, d, reach)[0] is None
+                for p in spots
+                for d in rays
+            )
+            if not seen:
+                gone.append(f)
+        bmesh.ops.delete(bm, geom=gone, context="FACES")
+        bm.to_mesh(o.data)
+        bm.free()
+    return [o for o in obs if o.data.polygons]
+
+
 def build(a, arts):
     m = hp.materials(a)
     at_unit, at_mon = (-40, 120, 0), AT_MON
     at_keys, at_mouse = (-60, -246, 0), (292, -212, 0)
-    unit = place(hp.unit(m, arts), at_unit)
+    box = place(drop_unseen([o for obs in unit(m, arts).values() for o in obs]), at_unit)
     mon, glass = hp.monitor(m, arts)
     place([*mon, glass], at_mon)
     keys = place(hp.keyboard(m, arts), at_keys, 1.2)
@@ -74,10 +135,10 @@ def build(a, arts):
             *place(hp.far_mouse(m), at_mouse, -8),
         ]
 
-    for g in (unit, mon, keys, mouse, cables):
+    for g in (box, mon, keys, mouse, cables):
         swatch(g, arts["swatch"], m["print"])
     return {
-        "groups": {"system": unit, "monitor": mon, "keyboard": keys, "mouse": mouse, "cables": cables},
+        "groups": {"system": box, "monitor": mon, "keyboard": keys, "mouse": mouse, "cables": cables},
         "glass": glass,
         "ground": paint(m["case"]),
         "far": far,

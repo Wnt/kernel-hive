@@ -147,3 +147,6 @@ def build(a, arts):
         },
         "bays": {"system": ((ux - 82, uy - 175, 20), (ux + 82, uy - 20, 255))},
     }  # fmt: skip
+
+
+from machines.presario5000_open import open_art, open_kit  # noqa: E402, F401  (circular: it reads this file)

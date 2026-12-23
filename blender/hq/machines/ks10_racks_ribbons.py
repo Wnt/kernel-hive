@@ -130,7 +130,7 @@ def cage_cables(k):
     pts = [(x, f - 8, z), (x - 10, y + 6, z), (x - 52, y, z + 6), (xl + 48, y + 1, z + 48), (xl + 2, y + 5, z + 86)]
     ribbon(k, pts, [UP, UP, (-0.1, 0, 1), (0.5, 0, 1), (0.7, 0, 1)])
     x = s(18) + 6
-    bar(k, x - 4, x + 4, f - 9, f + 6, 292, 342, "plugblue")
+    bar(k, x - 4, x + 4, f - 9, lay.CARD_Y + 22, 291, 352, "plugblue")
     top = 711
     pts = [(x, f - 8, 318), (x + 2, f - 22, 344), (x - 2, f - 30, 430), (x + 3, f - 30, 560), (x + 24, f - 24, 650), (x + 66, f - 10, 700), (x + 110, f - 4, top),
            (lay.HOOKS[4], f - 4, top), (lay.CAGE[1] + 14, f + 4, top + 1), (lay.CAGE[1] + 44, f + 60, top + 8)]  # fmt: skip

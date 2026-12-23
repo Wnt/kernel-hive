@@ -23,12 +23,14 @@ export interface Asked {
   station: string | null;
   /** A machine is being taken apart. */
   apart: boolean;
+  /** A machine is being used: mouse and keys are its own (seatInput.ts). */
+  seated: boolean;
   step: (by: 1 | -1) => void;
   home: () => void;
   wander: () => void;
   open: (thing: Thing) => void;
   read: (station: string) => void;
-  enter: (station: string) => void;
+  use: (station: string) => void;
   /** Takes the machine the visitor is at apart, if it can be. */
   takeApart: () => void;
   /** One step further apart, or back together. */
@@ -111,14 +113,14 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
     return Math.hypot(a[0] - b[0], a[1] - b[1]);
   };
   canvas.addEventListener('pointerdown', (event) => {
-    if (held()) return;
+    if (held() || ask().seated) return;
     fingers.set(event.pointerId, [event.clientX, event.clientY]);
     canvas.setPointerCapture(event.pointerId);
     if (grip) { grip.moved = Infinity; return; }
     grip = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: 0 };
   }, { signal });
   canvas.addEventListener('pointermove', (event) => {
-    if (held()) return;
+    if (held() || ask().seated) return;
     if (!grip) {
       if (event.pointerType === 'mouse') hall.pointer = [event.clientX, event.clientY];
       return;
@@ -179,6 +181,7 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
   let last = 0;
   canvas.addEventListener('wheel', (event) => {
     event.preventDefault();
+    if (ask().seated) return;
     if (ask().apart) {
       hall.bench.zoom(Math.exp((event.deltaMode === 1 ? event.deltaY * 24 : event.deltaY) * 0.0015));
       return;
@@ -207,7 +210,7 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
     const { target, key, code } = event;
     if (target instanceof HTMLElement && target.closest('select, input') && event.key !== 'Escape') return;
     const page = ask();
-    if (page.reading) return;
+    if (page.reading || page.seated) return;
     if (page.apart) {
       if (key === 'Escape') page.escape();
       else if (key === 'ArrowRight' || key === 'ArrowUp') page.part(1);
@@ -226,9 +229,9 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
     } else if (key === 'ArrowRight' || key === 'ArrowDown') page.step(1);
     else if (key === 'ArrowLeft' || key === 'ArrowUp') page.step(-1);
     else if (key === 'Home') page.home();
-    else if (key === 'Escape') { if (performance.now() - letGoAt > ESCAPE_REST_MS) page.escape(); }
+    else if (key === 'Escape') { if (!event.repeat && performance.now() - letGoAt > ESCAPE_REST_MS) page.escape(); }
     else if (event.repeat) return;
-    else if (key === 'Enter' && !onControl) { if (page.station) page.enter(page.station); }
+    else if (key === 'Enter' && !onControl) { if (page.station) page.use(page.station); }
     else if (code === 'KeyE') {
       const thing = page.free ? hall.thingAt(hall.pointer) : null;
       if (thing) page.open(thing);

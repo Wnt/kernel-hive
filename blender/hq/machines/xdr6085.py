@@ -67,14 +67,15 @@ def spot(p, loc, rz):
     return (loc[0] + p[0] * math.cos(a) - p[1] * math.sin(a), loc[1] + p[0] * math.sin(a) + p[1] * math.cos(a), loc[2] + p[2])
 
 
-def cables(m):
-    """Coiled keyboard cord to the pedestal, mouse cord, three cords from the display to the processor, mains cord."""
-    c, out = m["cable"], []
+def kb_(x, y, z):
+    """A point of the flat keyboard frame, on the desk."""
+    return spot(kbd.lifted(x, y, z), KEYS, 0)
 
-    def kb_(x, y, z):
-        return spot(kbd.lifted(x, y, z), KEYS, 0)
 
-    # keyboard: leaves the rear under the function strip, coiled behind it, round to the socket at the right
+def keyboard_cord(m):
+    """Coiled cord with both plugs."""
+    out = []
+    # leaves the rear under the function strip, coiled behind it, round to the socket at the right
     ends, p = mon.plug(m)
     out += place(ends, MON, MON_RZ)
     px, py, pz = spot(p, MON, MON_RZ)
@@ -87,6 +88,12 @@ def cables(m):
     out += [*turns,
             geo.tube("cord", [a, (a[0] - 1, a[1] + 14, a[2] - 1), (a[0] + 5, a[1] + 34, 15), (c0[0] - 7, c0[1] + 2, c0[2] + 1), c0], w, k, 7, 4),
             geo.tube("cord", [c1, (c1[0] + 7, c1[1] + 4, c1[2] + 1), (px + 1, py - 40, 14), (px + 14, py - 16, pz - 3), (px + 8, py - 1, pz), (px - 4, py, pz)], w, k, 7, 4)]  # fmt: skip
+    return out
+
+
+def cables(m):
+    """Coiled keyboard cord to the pedestal, mouse cord, three cords from the display to the processor, mains cord."""
+    c, k, out = m["cable"], m["coil"], keyboard_cord(m)
     # mouse: out of the channel at the keyboard's right side
     q0 = kb_(kbd.CW / 2 - 1, 128, 3)
     q1, q2 = spot((0, 55, 9), MOUSE, MOUSE_RZ), spot((-3, 78, 6), MOUSE, MOUSE_RZ)
@@ -163,7 +170,8 @@ def for_the_bake(m, art_dir):
     line, pale = pl.material("farline", "#211917", 0.8), pl.material("farpale", "#a19b8c", 0.6)
     ivory = pl.material("farivory", "#c4bdab", 0.6)
     extra = {"system": place([*unit.far_lines(line), *unit.far_filling(m["brown"]), *rear.far_filling(line)], UNIT, UNIT_RZ),
-             "desk": place(kbd.far_lines(pale), KEYS) + place([geo.box("l", (53, 91, 6.4), (0, 0, 0.5), ivory, 0)], MOUSE, MOUSE_RZ)}  # fmt: skip
+             "keyboard": place(kbd.far_lines(pale), KEYS),
+             "desk": place([geo.box("l", (53, 91, 6.4), (0, 0, 0.5), ivory, 0)], MOUSE, MOUSE_RZ)}  # fmt: skip
     for group, obs in extra.items():
         me = bpy.data.objects[group].data
         bm = bmesh.new()
@@ -198,9 +206,10 @@ def build(a, arts):
     panels = {"front": unit.front_cover(m), "left": unit.side_cover(m, -1), "right": unit.side_cover(m, 1), "top": unit.top_cover(m), "rear": rear.rear_cover(m, arts)}
     body = unit.base(m) + unit.chassis(m) + unit.switch_module(m, arts) + rear.frame(m) + rear.cards(m, arts) + rear.supply(m, arts) + rear.clamp(m, arts)
     parts, glass = mon.monitor(m)
-    desk = place(kbd.keyboard(m, arts), KEYS) + place(kbd.mouse(m, arts), MOUSE, MOUSE_RZ) + place(kbd.pad(m, arts), PADS, PAD_RZ)
+    keys = place(kbd.keyboard(m, arts), KEYS)
+    desk = place(kbd.mouse(m, arts), MOUSE, MOUSE_RZ) + place(kbd.pad(m, arts), PADS, PAD_RZ)
     cords = cables(m)
-    for group in (body, parts, desk, cords, *panels.values()):
+    for group in (body, parts, keys, desk, cords, *panels.values()):
         cbm.swatch(group, arts["swatch"], m["plate"])
     for group in (body, *panels.values()):
         place(group, UNIT, UNIT_RZ)
@@ -215,10 +224,10 @@ def build(a, arts):
         return spot((x, y, z), UNIT, UNIT_RZ)
 
     return {
-        "groups": {"system": body, "monitor": parts, "desk": desk, "cables": cords},
+        "groups": {"system": body, "monitor": parts, "keyboard": keys, "desk": desk, "cables": cords},
         "glass": glass, "ground": paint(m["ivory"]), "far": lambda: far_solids(m, a), "noao": (),
-        "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "desk": (2048, 2048), "cables": (512, 512)},
-        "planar": {"desk": ("key", "keydark")},
+        "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "keyboard": (2048, 2048), "desk": (1024, 1024), "cables": (512, 512)},
+        "planar": {"keyboard": ("key", "keydark")},
         "panels": {
             "panel_rear": {"of": "system", "parts": panels["rear"], "pivot": at((rear.XC + rear.XE) / 2, rear.COVER - 4, 62), "axis": ax, "deg": -94, "order": 1},
             "panel_front": {"of": "system", "parts": panels["front"], "pivot": at(0, 0, 250), "move": way(y=-220), "order": 2},
@@ -234,3 +243,15 @@ def bay_box():
     """The empty card cage, as an upright box that fits inside the turned processor."""
     p = [spot((x, y, 0), UNIT, UNIT_RZ) for x, y in ((-78, 40), (78, 40), (78, 226), (-78, 226))]
     return ((max(p[0][0], p[3][0]), max(p[0][1], p[1][1]), 64), (min(p[1][0], p[2][0]), min(p[2][1], p[3][1]), 464))
+
+
+def open_art(a):
+    from machines import xdr6085_inside_art
+
+    return print_art.artwork(a) | xdr6085_inside_art.artwork(a)
+
+
+def open_kit(a, arts):
+    from machines import xdr6085_inside
+
+    return xdr6085_inside.open_kit(materials(a), a, arts, UNIT, UNIT_RZ)

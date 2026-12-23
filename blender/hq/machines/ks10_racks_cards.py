@@ -4,6 +4,7 @@ Places: ks10_racks_layout.py. Sources: ks10_racks.sources.md, "Inside"."""
 import math
 
 import bits
+from machines import ks10_racks_boards as data
 from machines import ks10_racks_layout as lay
 
 Z0, Z1 = lay.CARD_Z
@@ -46,9 +47,17 @@ def fingers(k, x, y, side=1):
 def board(k, n, spec, length, col):
     """Full-height board on edge: laminate, metal stiffener, two ejectors, number plates, and the first two rows of parts
     behind the front edge, which is all the photos show of it."""
-    name, tabs, tint = spec
     x, y = lay.slot(n), lay.CARD_Y
     bar(k, x - 0.8, x + 0.8, y + 4, y + length, Z0, Z1, col)
+    shell(k, n, spec)
+    front_rows(k, x, y, spec[2])
+    fingers(k, x, y + length)
+
+
+def shell(k, n, spec):
+    """Stiffener, ejectors and number plates along the front edge."""
+    name, tabs, _ = spec
+    x, y = lay.slot(n), lay.CARD_Y
     metal = "alu" if n in (5, 18, 16) else "alodine"
     bar(k, x - 2.4, x + 1.6, y - 1, y + 6, Z0 + 8, Z1 - 8, metal)
     for z, up in ((Z1 - 2, True), (Z0 + 2, False)):
@@ -59,13 +68,83 @@ def board(k, n, spec, length, col):
             bar(k, x - 2.6, x + 9.6, y - 6, y + 1, z - 2.4, z + 2.4, metal)
             if i in (0, 1) and (i == 1 or not tabs & 2):
                 facing(k, "f", x - 2.4, x + 9.4, z - 2.2, z + 2.2, y - 6.05, "t_" + name)
+
+
+def front_rows(k, x, y, tint):
+    """The first two rows of parts as C2 shows them."""
     for i in range(29):
         z = Z0 + 18 + 12.95 * i
         if tint == "chip" or i < 23:
             bar(k, x + 0.8, x + 5.6, y + 12, y + 19, z, z + 7, tint, False)
         bar(k, x + 0.8, x + 5.0, y + 26, y + 46, z, z + 7.2, "chip", False)
         bar(k, x + 0.8, x + 2.2, y + 25.2, y + 46.8, z - 0.5, z + 7.7, "tin", False)
-    fingers(k, x, y + length)
+
+
+def place(k, name, x, y, v, u, a, b, h, side, top=None):
+    """Raised part on a board that stands in the cage: middle (v, u), a x b, h high. Its top shows the same piece of the board's
+    picture, so that marks and notches stay in place."""
+    u0, v0, u1, v1 = k.rects["f_" + name][0]
+    yy, zz = (y + v - a / 2, y + v + a / 2), (Z0 + u - b / 2, Z0 + u + b / 2)
+    low, high = x + 0.8, x + 0.8 + h
+    ring = [(yy[0], zz[0]), (yy[1], zz[0]), (yy[1], zz[1]), (yy[0], zz[1])]
+    k.at()
+    n = k._add([(q, *p) for q in (low, high) for p in ring])
+    for i in range(4):
+        j = (i + 1) % 4
+        k.poly([n + i, n + j, n + 4 + j, n + 4 + i], side)
+    uv = [(u0 + (u1 - u0) * (p - y) / data.DEEP, v0 + (v1 - v0) * (q - Z0) / (Z1 - Z0)) for p, q in ring]
+    k.poly([n + 4, n + 5, n + 6, n + 7], top or uv)
+
+
+def printed(k, name, x, y, v0, v1, u0=0.0, u1=Z1 - Z0, lift=0.02):
+    """Piece of a board's picture on its component side."""
+    a, b, c, d = k.rects["f_" + name][0]
+    high = Z1 - Z0
+    rect = (
+        a + (c - a) * v0 / data.DEEP,
+        b + (d - b) * u0 / high,
+        a + (c - a) * v1 / data.DEEP,
+        b + (d - b) * u1 / high,
+    )
+    facing(k, "r", y + v0, y + v1, Z0 + u0, Z0 + u1, x + 0.8 + lift, rect)
+
+
+HEIGHT = {
+    "dip": (3.6, "chip"),
+    "wide": (4.0, "chip"),
+    "delay": (6.4, "delay"),
+    "can": (6.6, "can"),
+    "can2": (6.0, "canend"),
+    "conn": (8.6, "header"),
+}
+
+
+def full_board(k, n, whole):
+    """Extended hex board: laminate, stiffener, ejectors, plates. The faces of M8616, M8620 and M8629 come from DEC's drawings;
+    `whole` = every package stands out (a board that slides out), else only those at the front edge. The other boards show the front
+    rows of the photos and behind them the M8620's picture: ESTIMATE."""
+    name, _, tint = spec = lay.BOARDS[n]
+    x, y = lay.slot(n), lay.CARD_Y + 0.4
+    known = name in data.BOARDS
+    shell(k, n, spec)
+    bar(k, x - 0.8, x + 0.8, y, y + data.BODY, Z0, Z1, "board")
+    for u in data.FINGERS:
+        bar(k, x - 0.8, x + 0.8, y + data.BODY, y + data.DEEP, Z0 + u, Z0 + u + data.FINGER_W, "board")
+        printed(k, name if known else "M8620", x, y, data.BODY, data.DEEP, u, u + data.FINGER_W)
+    printed(k, name if known else "M8620", x, y, 6.5 if known else 48, data.BODY)
+    if not known:
+        front_rows(k, x, lay.CARD_Y, tint)
+        return
+    for kind, (high, side) in HEIGHT.items():
+        for (v, a, b), us in data.BOARDS[name].get(kind, {}).items():
+            if whole or v - a / 2 < 20:
+                for u in us:
+                    place(k, name, x, y, v, u, a, b, high, side)
+    if name == "M8629":  # the first row of capacitors is what C2 shows of a memory board
+        for (v, a, b), us in data.M8629["cap"].items():
+            for u in us if v < 20 else ():
+                if u < 300:
+                    place(k, name, x, y, v, u, a, b, 5.0, tint, tint)
 
 
 def grip(k, name, ox, oy, oz, way):
@@ -108,15 +187,33 @@ def small(k, n, name, row, rows):
 
 
 def boards(k):
-    """Everything in the cage but the three boards that slide out."""
-    for n, spec in lay.BOARDS.items():
-        if n not in lay.PULLED:
-            board(k, n, spec, lay.LONG, "board")
+    """The disk controller's boards at the left of the cage."""
     for n, spec in lay.REGULAR.items():
         board(k, n, spec, lay.SHORT, "boardgreen")
     for n, items in lay.SMALL.items():
         for q in items:
             small(k, n, *q)
+    for n, (name, row) in lay.SINGLE.items():
+        z1 = Z1 - row * lay.ROW
+        deep = 60 if name == "G727" else 120  # G727 is a short grant card down at the backplane: both lengths ESTIMATE
+        x, y1 = lay.slot(n), lay.CARD_Y + lay.SHORT
+        bar(k, x - 0.8, x + 0.8, y1 - deep, y1, z1 - 63, z1 - 2, "boardgreen")
+        bar(k, x - 2, x + 2, y1 - deep - 7, y1 - deep, z1 - 60, z1 - 5, "magenta")
+
+
+def extended(k):
+    """The computer's own boards but the three that slide out, and faces for the disk controller's: ESTIMATE, after the M8620."""
+    for n in lay.BOARDS:
+        if n not in lay.PULLED:
+            full_board(k, n, False)
+    y = lay.CARD_Y + 0.4
+    for n in lay.REGULAR:
+        printed(k, "M8620", lay.slot(n), y, 48, 205)
+    for n, items in lay.SMALL.items():
+        for name, row, rows in items:
+            if name != "M9300":
+                high = Z1 - Z0 - row * lay.ROW
+                printed(k, "M8620", lay.slot(n), y, 22, 205, high - rows * lay.ROW + 3, high - 1)
 
 
 # --- the cage -----------------------------------------------------------------
@@ -329,45 +426,54 @@ def rear_wires(k):
 def option_boards(k):
     """Boards of the BA11-K, on edge, contacts down. Row F lies in front."""
     z0, z1 = lay.BAY_Z
+    for n in lay.GRANT:  # row D, low at the backplane; height ESTIMATE
+        x, y0 = lay.bay(n), lay.BAY_Y + 2 * lay.ROW
+        bar(k, x - 0.8, x + 0.8, y0 + 2, y0 + 62, z0, z0 + 60, "boardgreen")
+        bar(k, x - 2, x + 2, y0 + 5, y0 + 59, z0 + 60, z0 + 67, "magenta")
     for n, items in lay.OPTIONS.items():
         x = lay.bay(n)
         for name, row, rows in items:
             y0 = lay.BAY_Y + row * lay.ROW
             y1 = y0 + rows * lay.ROW - 1
             bar(k, x - 0.8, x + 0.8, y0, y1, z0, z1, "boardgrey" if name == "M9300" else "boardgreen")
-            if name == "M9202":  # the jumper to the next backplane is two boards, an inch apart
-                bar(k, x + 12.7 - 0.8, x + 12.7 + 0.8, y0, y1, z0, z1, "boardgrey")
+            if name == "M9202":  # the jumper to the next backplane is two boards, in slots 11 and 9
+                bar(k, x + 25.4 - 0.8, x + 25.4 + 0.8, y0, y1, z0, z1, "boardgrey")
             if rows == 1:
                 bar(k, x - 2, x + 2, y0, y1, z1, z1 + 7, "magenta")
             for i in range(0, rows - 1, 2):
                 grip(k, name, x, y0 + (i + 1) * lay.ROW, z1, "u")
-            for j in range(4 if rows > 2 else 0):  # the rows of parts seen through the front windows
-                for i in range(12):
-                    bar(
-                        k,
-                        x + 0.8,
-                        x + 4.8,
-                        y0 + 12 + 30 * j,
-                        y0 + 32 + 30 * j,
-                        z0 + 16 + 14.5 * i,
-                        z0 + 23 + 14.5 * i,
-                        "chip",
-                        False,
-                    )
+
+
+def option_faces(k):
+    """Component sides of the option boards, contacts down: ESTIMATE, a piece of the M8620's picture."""
+    u0, v0, u1, v1 = k.rects["f_M8620"][0]
+
+    def at(v, u):
+        return u0 + (u1 - u0) * v / data.DEEP, v0 + (v1 - v0) * u / (Z1 - Z0)
+
+    (z0, z1), low = lay.BAY_Z, 270.0
+    top = low - (z1 - z0)
+    for n, items in lay.OPTIONS.items():
+        x, y = lay.bay(n) + 0.84, lay.BAY_Y
+        for name, row, rows in items:
+            if name not in ("M9300", "M9202"):
+                a, b = row * lay.ROW + 1, (row + rows) * lay.ROW - 2
+                m = k.at()._add([(x, y + a, z0), (x, y + b, z0), (x, y + b, z1), (x, y + a, z1)])
+                k.poly([m, m + 1, m + 2, m + 3], [at(low, a), at(low, b), at(top, b), at(top, a)])
 
 
 def drawer_body(k):
     """Sheet box, card guides, backplanes below, supply section with its slotted rear panel."""
     x0, x1, y0, y1, z0, z1 = lay.DRAWER
     c = "cage"
-    wall = lay.BAY_Y + 6 * lay.ROW + 6  # the supply section begins behind the boards
+    wall = lay.WALL  # the supply section begins behind the boards
     for a, b in ((x0, x0 + 1.6), (x1 - 1.6, x1)):
         bar(k, a, b, y0, y1, z0, z1, c)
     bar(k, x0, x1, wall, wall + 1.6, z0, z1, c)
     bar(k, x0, x1, wall, y1, z1 - 1.6, z1, c)  # top and bottom of the supply section
     bar(k, x0, x1, wall, y1, z0, z0 + 1.6, c)
     # inner frame with two rows of windows and the 24 coloured guides
-    ya = lay.FACE + 30
+    ya = lay.GUIDES_Y[0]
     a, b = x0 + 26, x1 - 47
     zs = (z0 + 52, 895, 963, 976, 1045, z1 - 26)
     bar(k, a - 6, b + 8, ya, ya + 1.6, z0 + 16, 895, c)
@@ -375,6 +481,11 @@ def drawer_body(k):
     bar(k, a - 6, b + 8, ya, ya + 1.6, 1045, zs[-1], c)
     for q in ((a - 6, a + 8), (b - 6, b + 8)):
         bar(k, *q, ya, ya + 1.6, 895, 1045, c)
+    yr = lay.GUIDES_Y[1]  # its twin behind the boards
+    bar(k, a - 6, b + 8, yr, yr + 1.6, 1045, zs[-1], c)
+    bar(k, a - 6, b + 8, yr, yr + 1.6, z0 + 16, 895, c)
+    for p, q in ((x0, x0 + lay.FLANGE[0]), (x1 - lay.FLANGE[1], x1)):
+        bar(k, p, q, y0, wall, z1 - 1.6, z1, c)
     # backplanes and the plate round them
     p0, p1 = lay.BAY_Y - 10, lay.BAY_Y + 408
     g0, g1 = lay.bay(24) - 6.35, lay.bay(1) + 6.35
@@ -404,9 +515,18 @@ def sized(draw, big):
 def drawer_guides(k):
     """The drawer's small parts: too thin for a shade map."""
     x0, x1, _, _, z0, _ = lay.DRAWER
-    ya, p0, wall = lay.FACE + 30, lay.BAY_Y - 10, lay.BAY_Y + 6 * lay.ROW + 6
+    ya, p0, wall = lay.GUIDES_Y[0], lay.BAY_Y - 10, lay.WALL
+    _, _, y0, y1, _, z1 = lay.DRAWER
+    k.at().quad([(x0, wall, z1 + 0.1), (x1, wall, z1 + 0.1), (x1, y1, z1 + 0.1), (x0, y1, z1 + 0.1)], "ba_top")
+    for i in range(12):  # two rows of round holes in the sides; the drawing shows the right one
+        y, z = y0 + (55.8 if i < 6 else 17.7) + 77 * (i % 6), z1 - (36.7 if i < 6 else 74.8)
+        ring = [(y + 12.7 * math.cos(math.tau * q / 12), z + 12.7 * math.sin(math.tau * q / 12)) for q in range(12)]
+        for x in (x0 - 0.1, x1 + 0.1):
+            m = k.at()._add([(x, *p) for p in (ring if x > x0 else ring[::-1])])
+            k.poly(list(range(m, m + 12)), "dkhole")
     for n in range(1, 25):
         x, col = lay.bay(n), "magenta" if n % 2 == 0 else "clip"
+        bar(k, x - 2.2, x + 2.2, lay.GUIDES_Y[1] - 6, lay.GUIDES_Y[1], 973, 1048, col)
         for q0, q1 in ((892, 966), (973, 1048)):
             bar(k, x - 2.2, x + 2.2, ya + 2, ya + 6, q0, q1, col)
     for a_, b_ in lay.UNITS:  # pale ends of the connector blocks, seen under the inner frame (C2)
