@@ -15,6 +15,9 @@ How the cabinet comes apart (photos of an open Alto II, drawing 216299):
 import geo
 from machines import alto_art, alto_cabinet, alto_desk, alto_display, alto_drive, paint, place
 from machines.alto_cabinet import CORD, DROWS, DX, FLOOR, J5, PY, H, tint
+from machines.alto_open import open_art, open_kit
+
+__all__ = ["art", "build", "open_art", "open_kit"]
 
 CAB = (0, -319.0, -FLOOR)
 BACK = 35.0  # how much further back than in the photo the display and the keyboard stand

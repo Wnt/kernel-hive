@@ -211,7 +211,7 @@ def mains_plate(m, arts):
 
 def rear_frame(m, arts):
     """Fan plate behind the upper half of the moulding, with the interlock knob, and a closing bar above the board."""
-    b = m["brown"]
+    b = m["taupe"]
     y = D - case.T - 11
     p = geo.box("fanplate", (278, 1.6, 164), (0, y, 500), b, 0)
     geo.cut(p, [geo.cylinder("s", 57, y - 9, y + 9, "y", None, c, 72) for c in FANS], b)

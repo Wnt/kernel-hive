@@ -84,6 +84,11 @@ def layout():
     return keys()[0]
 
 
+def stem(k):
+    """Middle of a key in the flat keyboard frame."""
+    return k.x + k.w / 2, KY - k.y - k.h / 2
+
+
 def seat(ob):
     return kb.tilt_onto(ob, SLOPE, KY, ztop(KY) - SINK)
 
@@ -98,7 +103,21 @@ def flat(name, w, d, x, y, z0, z1, mat, r=0.4, seg=1):
     return geo.move(ob, (x, y, ztop(y)), (SLOPE, 0, 0))
 
 
-def keyboard(m, arts):
+def solid(m):
+    """Outside of the case without its key wells."""
+    case = geo.prism("kcase", [(0.6, 4.4), (0, 6.0), (0, ztop(0)), (CD, BACK), (CD, 8), (CD - 3, 4.4)], "x", -CW / 2, CW / 2, m["ivory"])
+    # round the four upright corners, then every edge
+    case = round_plan(case, 6.0)
+    geo.bevel(case, 1.3, 2, 40)
+    return case
+
+
+def wells(z0):
+    """Cutters of the three key fields, down to z0 under the key plane."""
+    return [seat(geo.prism("well", geo.rrect(b + 2.6, 5 * U + 2.6, 1.2, 2, a + b / 2, -2.5 * U), "z", z0, 40, None)) for a, b in ((LEFT, 2.5 * U), (MAIN, FIELD), (NUM, 4 * U))]
+
+
+def key_caps(m, arts):
     caps, slabs = keys()
     kb.assign(caps, arts["keys"])
     white = arts["keys"]["white"]
@@ -109,14 +128,14 @@ def keyboard(m, arts):
     low = kb.caps("caps_low", slabs, mats, white, (2.6, 2.4), 7.0, 0.3, {2: (0, 0)}, 1.4, False, 1, False)
     top = kb.caps("caps", caps, mats, white, TOP, 13.2, 0.7, sculpt, 1.8, True, 2, False)
 
-    case = geo.prism("kcase", [(0.6, 4.4), (0, 6.0), (0, ztop(0)), (CD, BACK), (CD, 8), (CD - 3, 4.4)], "x", -CW / 2, CW / 2, m["ivory"])
-    # round the four upright corners, then every edge
-    case = round_plan(case, 6.0)
-    geo.bevel(case, 1.3, 2, 40)
-    for a, b in ((LEFT, 2.5 * U), (MAIN, FIELD), (NUM, 4 * U)):
-        well = geo.prism("well", geo.rrect(b + 2.6, 5 * U + 2.6, 1.2, 2, a + b / 2, -2.5 * U), "z", -3.4, 40, None)
-        geo.cut(case, [seat(well)], m["pit"])
-    out = [case, seat(low), seat(top)]
+    # lamp window in the Lock cap
+    lamp = geo.box("lamp", (4.6, 1.5, 0.3), (MAIN + 10.0, -2 * U - 6.4, 13.05), m["hood"], 0)
+    return [seat(low), seat(top), seat(lamp)]
+
+
+def cover_parts(m, arts):
+    """What is fixed to the top of the case: fillers, function strip, logo."""
+    out = []
     for a, b in ((1.5, 2.8), (11.8, 13.0)):  # the two blank fillers beside the space bar
         f = geo.box("filler", ((b - a) * U - 0.6, U + 1.4, 9), (MAIN + (a + b) / 2 * U, -4.55 * U, -3.6), m["ivory"], 0.6, 2)
         out.append(seat(f))
@@ -126,17 +145,30 @@ def keyboard(m, arts):
     y = 141.0
     rect, asp = arts["logo_g"]
     out.append(geo.decal("d_klogo", 8.7 * asp, 8.7, geo.Vector((155.0, y, ztop(y))) + n * 0.08, (1, 0, 0), up, m["decal"], rect))
-    # lamp window in the Lock cap
-    out.append(seat(geo.box("lamp", (4.6, 1.5, 0.3), (MAIN + 10.0, -2 * U - 6.4, 13.05), m["hood"], 0)))
-    for x in (-205, 205):  # screw feet, turned out
+    return out
+
+
+def feet(m, xs=(-205, 205), y=168):
+    """Screw feet, turned out."""
+    out = []
+    for x in xs:
         n_ = 36
-        ring = lambda r, z, rib=0.0, x=x: [geo.Vector((x + (r - rib * (i % 2)) * math.cos(2 * math.pi * i / n_), 168 + (r - rib * (i % 2)) * math.sin(2 * math.pi * i / n_), z)) for i in range(n_)]  # noqa: E731
+        ring = lambda r, z, rib=0.0, x=x: [geo.Vector((x + (r - rib * (i % 2)) * math.cos(2 * math.pi * i / n_), y + (r - rib * (i % 2)) * math.sin(2 * math.pi * i / n_), z)) for i in range(n_)]  # noqa: E731
         foot = geo.loft("kfoot", [ring(11, -11.5), ring(12, -10.5, 0.7), ring(12, 2, 0.7), ring(9, 2.2), ring(9, 8)], m["ivory"])
         geo.shade(foot, math.radians(25))
         out.append(foot)
-    for x in (-200, 0, 200):
-        out.append(geo.cylinder("kpad", 7, 0.8, 5.5, "z", m["black"], (x, 14), 16))
-    return [rise(ob) for ob in out]
+    return out
+
+
+def pads(m, top=5.5):
+    return [geo.cylinder("kpad", 7, 0.8, top, "z", m["black"], (x, 14), 16) for x in (-200, 0, 200)]
+
+
+def keyboard(m, arts):
+    case = solid(m)
+    for well in wells(-3.4):
+        geo.cut(case, [well], m["pit"])
+    return [rise(ob) for ob in (case, *key_caps(m, arts), *cover_parts(m, arts), *feet(m), *pads(m))]
 
 
 def round_plan(ob, r):
