@@ -776,7 +776,14 @@ def aula(kit, helper):
             out = radial(shell.seams[k])
             x, z = corners[-1]
             pad(kit, side * x, z, 1.25)
-            track(kit, [(side * x, z) + out[[0, 2]] * d for d in (1.2, 5.0, TUNNEL_END + WALL - math.hypot(x, z))], (1.3, 1.3))
+            # It ends a little beside the line on which its room stands, and must meet that room's own lane:
+            # it eases over to the line before the tube that leads there.
+            ahead = out[[0, 2]]
+            start, beside = (side * x, z) @ ahead, (side * x, z) - ((side * x, z) @ ahead) * ahead
+            d = np.concatenate([np.linspace(start + 1.2, 20.4, 40), [TUNNEL_END - 2.5, TUNNEL_END + WALL]])
+            ease = 1 - np.clip((d - start - 1.2) / (20.4 - start - 1.2), 0, 1)
+            ease = ease * ease * (3 - 2 * ease)
+            track(kit, d[:, None] * ahead + ease[:, None] * beside, (1.3, 1.3))
 
     # Six highlights, each on a land of its own at the end of a short track, in the
     # order one meets them walking round: in on the left and back out on that side.
