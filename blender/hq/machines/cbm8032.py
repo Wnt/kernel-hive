@@ -3,7 +3,7 @@
 Sources and the state of every dimension: cbm8032.sources.md. Origin: middle of the computer's footprint; the drive stands
 DRIVE mm to the right of it as its own group.
 
-How the case opens (nothing inside is modelled yet):
+How the case opens (the inside is in cbm8032_open.py):
   order 1  panel_shell    rear shell of the monitor, 2 screws at the neck: straight back 300 mm (estimate)
   order 1  panel_cover    upper case: turns 46 degrees up about the piano hinge at the rear, held by the prop rod;
            panel_deck     keyboard and monitor front with the tube stay on it, so all of them share the hinge
@@ -161,3 +161,6 @@ def far(m):
     for o in d:
         geo.move(o, (DRIVE, 0, 0))
     return out + d
+
+
+from machines.cbm8032_open import open_art, open_kit  # noqa: E402, F401

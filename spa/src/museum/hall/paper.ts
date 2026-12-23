@@ -76,10 +76,12 @@ export function drawCard({ name, machine, year }: Label, color: string, picture:
   }
   y = write(pen, String(year), { x: edge, y, width, most: 1, weight: 700, size: 60, color, leading: 1.1 });
   // A long name is set smaller sooner than cut.
-  const size = [66, 56, 46].find((one) => {
+  const size = [66, 56, 46, 40].find((one) => {
     pen.font = font(700, one);
-    return wrap((part) => pen.measureText(part).width, name, width, 9).length * one * 1.08 < foot - y - (machine ? 50 : 10);
-  }) ?? 40;
+    const measure = (part: string) => pen.measureText(part).width;
+    return name.split(/\s+/).every((word) => measure(word) <= width)
+      && wrap(measure, name, width, 9).length * one * 1.08 < foot - y - (machine ? 50 : 10);
+  }) ?? 34;
   y = write(pen, name, { x: edge, y: y + 4, width, most: 4, weight: 700, size, color: INK, leading: 1.08 });
   if (machine && machine !== name && y < foot - 46) {
     write(pen, machine, { x: edge, y: y + 8, width, most: 1, weight: 500, size: 32, color: SOFT });

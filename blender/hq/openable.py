@@ -91,6 +91,11 @@ def build(kit, a, path, quick=False):
             pl.grain_uv(o)
             pl.order_layers(o, *([("art",)] if p.id == "screen" else []))  # a live picture needs its UV first
         obs[p.id] = geo.join(p.objs, p.id)
+    # whatever a machine leaves in the scene, such as its closed self, stands where the parts are and would shade them black
+    left = [o for o in bpy.context.scene.objects if o.type == "MESH" and o not in obs.values()]
+    print("[hq] open, hidden from the bake:", len(left), *sorted(o.name for o in left)[:8], flush=True)
+    for o in left:
+        o.hide_render = True
     if not quick:
         for p in kit["parts"]:
             if not p.ao:
