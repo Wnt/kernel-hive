@@ -115,6 +115,7 @@ guide has been tried on the station; try it again when its golden changes.
 its card and its leads, and writes `spa/src/museum/manualSpots.json`: run it after adding
 a guide, or when a model changes shape. A guide on the hall's own table is as bright as the baked
 light there (`hall/tableLight.ts`); one on a machine's own desk has the machine's light.
+`manual-check.mjs` photographs them in a browser and reads one.
 
 Its paper bends and falls: `hall/cloth.ts` is one sheet as a grid of points,
 `hall/sheet.ts` draws it, `hall/loose.ts` has piles that lie somewhere and are drawn from,

@@ -15,7 +15,7 @@
           ]
         },
         {
-          "p": "Commands start with a colon. This one lists the system directory, with files from 1977 to 1987:"
+          "p": "Commands start with a colon. This one lists the system directory, with some files from 1977 and 1978:"
         },
         {
           "type": [
@@ -23,7 +23,7 @@
           ]
         },
         {
-          "note": "At --More-- press Space for the next page. Ctrl+C or Ctrl+Z gets you out of most things."
+          "note": "At --More-- press Space for the next page, or Backspace to stop. A * at the start of a line means DDT is listening."
         }
       ]
     },
@@ -31,7 +31,7 @@
       "heading": "Read the manual, 1980s style",
       "blocks": [
         {
-          "p": "INFO is a small web of help pages from before there was a web. Start it, then move with single keys."
+          "p": "INFO is a small web of help pages from before there was a web. Start it. Then type MITS and press Enter to follow the menu line called ITS: M is for menu."
         },
         {
           "type": [
@@ -41,16 +41,24 @@
         {
           "keys": [
             [
+              "Q",
+              "Leaves INFO"
+            ],
+            [
+              "D",
+              "INFO: back to the first page"
+            ],
+            [
+              "H",
+              "INFO: a lesson for beginners"
+            ],
+            [
               "Ctrl+Z",
               "Calls DDT back from any program"
             ],
             [
-              "Ctrl+C",
-              "Interrupts"
-            ],
-            [
               "Ctrl+L",
-              "Draws the screen again"
+              "In DDT: clears the screen"
             ],
             [
               "Esc",
