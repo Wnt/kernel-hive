@@ -180,6 +180,7 @@ function Visit({ tour, onError }: {
     return () => {
       hall.current = null;
       setOpen(false);
+      setThing(null); // a new hall tells only of what one looks at there
       made.dispose();
     };
   }, [lineup, lost, onError, tour]);
