@@ -167,7 +167,7 @@ export const EXHIBITS: Record<string, Exhibit> = {
   onyx: {
     short: 'A graphics supercomputer the size of a refrigerator, built to draw whole worlds in real time.',
     facts: [
-      ['Year', '1996'],
+      ['Year', '1996; the first Onyx came out in 1993'],
       ['Maker', 'Silicon Graphics'],
       ['Processors', 'MIPS R10000 at 195 MHz, up to four on a board'],
       ['Graphics', 'InfiniteReality'],

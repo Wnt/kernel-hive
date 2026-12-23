@@ -109,9 +109,32 @@ def hollow_cover(cover, inner):
             v.co.z = inlid.cover_height(v.co.x, v.co.y, 1.1)
     geo.cut(cover, [room], inner)
     geo.cut(cover, [works.hole(*lay.POWER, 2.55, 15, 30, 28)], inner)
+    # the keys come up through real openings, with two thin bars between their columns
+    for q in lay.phone_wells():
+        geo.cut(cover, [plate("c", lay.inset(q, 0.03), 14, 20.6, None)], inner)
+    geo.cut(cover, [plate("c", lay.inset(lay.ccw([lay.outer(*q) for q in lay.NAVPLATE]), 0.5), 14, 20.6, None)], inner)
     (cx, cy), side = lay.LCD
     e = side / 2 - 0.15
     geo.cut(cover, [box(cx - e, cx + e, cy - e, cy + e, 15, 30)], inner)
+
+
+def nav_ring(ob, inner):
+    """The plate round the scroll key is part of the cover: open its floor, and give it a back."""
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    floor = max(bm.faces, key=lambda f: len(f.verts))
+    bmesh.ops.delete(bm, geom=[floor], context="FACES_ONLY")
+    ob.data.materials.append(inner)
+    back = bmesh.ops.duplicate(bm, geom=[*bm.verts, *bm.edges, *bm.faces])["geom"]
+    faces = [f for f in back if isinstance(f, bmesh.types.BMFace)]
+    for v in (v for v in back if isinstance(v, bmesh.types.BMVert)):
+        v.co.z -= 0.12
+    bmesh.ops.reverse_faces(bm, faces=faces)
+    for f in faces:
+        f.material_index = len(ob.data.materials) - 1
+    bm.to_mesh(ob.data)
+    bm.free()
+    return ob
 
 
 def hollow_frame(frame, inner, edge):
@@ -129,7 +152,15 @@ HOLE, SIDES = 0.95, 14
 # steel plates over the cards, seen from inside: x0, x1, y0, y1, depth (the raised one is over the memory card)
 PLATES = [(-22.6, 2.4, -44.7, -5.2, 3.8), (-49.6, -22.9, -45.4, -5.2, 3.86)]
 # fields pressed into them: round the contacts of both cards, and the bed of the spring that holds the SIM card
-PRESSED = [(-9.6, 1.3, -37.0, -28.2), (-45.4, -28.0, -40.6, -32.8), (-21.8, -3.4, -22.6, -10.6)]
+PRESSED = [(-9.6, 1.3, -37.0, -28.2), (-45.4, -28.0, -40.6, -32.8), (-20.8, -0.9, -23.0, -10.4)]
+DIMPLES = [
+    *((-13.0 - 4.3 * i, -43.4) for i in range(8)),
+    (-4.6, -7.4),
+    (-7.6, -8.6),
+    (-10.6, -7.4),
+    (-16.0, -7.6),
+    (-19.6, -7.6),
+]
 WINDOW = [
     (-28.9, -14.0),
     (-28.9, -15.2),
@@ -203,6 +234,7 @@ def hollow_tray(tray, inner, steel):
     for x0, x1, y0, y1 in PRESSED:
         geo.cut(tray, [plate("c", lay.ccw(works.rect(x0, y0, x1, y1, 1.6)), 3.68, 8, None)], steel)
     geo.cut(tray, [plate("c", lay.ccw(WINDOW), 2, 8, None)], steel)
+    geo.cut(tray, [works.hole(x, y, 0.65, 3.6, 8, 10) for x, y in DIMPLES], steel)
     geo.cut(tray, [works.hole(x, y, HOLE, 2, 5, SIDES) for x, y in inl.SIM_HOLES + inl.MMC_HOLES], steel)
     for n in ("right_out", "left_out"):
         geo.cut(tray, [turned("c", lay.PODS[n], 0, lay.PART, None, 28, 0.05, 0.05)], inner)
@@ -221,7 +253,8 @@ def posts(w):
     k.at(*works.MIC).tube(
         [(4.5, 3.8), (4.5, 4.75), (4.4, 4.85), (4.05, 4.85), (4.0, 4.7), (4.0, 3.8)], "caseback", "z", 28
     )
-    return k.make("bits_posts", w.m)
+    film = [(-20.0, -11.0), (-1.6, -11.0), (-1.6, -22.4), (-17.6, -22.4), (-20.0, -20.0)]
+    return [k.make("bits_posts", w.m), w.slab("bits_film", film, 3.6, 3.78, "dome")]
 
 
 def hollow_deck(deck, inner):
@@ -230,6 +263,17 @@ def hollow_deck(deck, inner):
     sx, sy = lay.STICK
     geo.cut(deck, [plate("c", geo.rrect(8.9, 8.9, 2.4, 4, sx, sy), 8, 12.5, None)], inner)
     return geo.part(deck, box(-56.0, 56.2, -3.8, 3, 8, 13), inner)
+
+
+def ear_seal(w):
+    """Pale gasket behind the slots of the earpiece."""
+    x, y = lay.EAR
+    top = inlid.cover_height(x, y, 1.1)
+    k = w.kit()
+    k.at(x, y, top + 0.05, 0, 0, 180).box(4.6, 12.0, 0.3, "ivory")
+    for d in (-2.0, 2.0):
+        k.at(x, y + d, top - 0.25, 0, 0, 180).box(1.0, 1.0, 0.03, "grey")
+    return k.make("bits_earseal", w.m)
 
 
 def pane(w):
@@ -261,7 +305,8 @@ def objects(a, arts):
     (cover,), (frame,), (tray, ir), (deck,) = (
         take(q, n) for q, n in ((lid, "caps_cover"), (lid, "frame"), (stay, "tray"), (stay, "deck"))
     )
-    hollow_cover(cover, dark)
+    silver = pl.material("coversilver", "#b9bcbf", 0.3, 0.75)
+    hollow_cover(cover, silver)
     frame, frame_edge = hollow_frame(frame, dark, inner)
     grey = frame_edge.data.materials.find(inner.name)
     for f in frame_edge.data.polygons:  # the dark of the shut seam would read as a black bar here
@@ -286,9 +331,9 @@ def objects(a, arts):
     for v in idle.data.vertices:
         v.co.z = top
     obs = {
-        "panel_cover": [cover],
+        "panel_cover": [cover, nav_ring(*take(lid, "navplate"), silver), ear_seal(w), pane(w)],
         "keypad": [
-            *take(lid, "keycap", "ridge", "navplate", "gap", "navring", "navgroove", "navball", "tick"),
+            *take(lid, "keycap", "ridge", "gap", "navring", "navgroove", "navball", "tick"),
             *inlid.keypad_mat(w, lay.phone_wells()),
         ],
         "earpiece": [*inlid.earpiece(w), *inlid.power_key(w, take(lid, "power", "p_power"))],
@@ -330,7 +375,7 @@ def objects(a, arts):
         "panel_battery": door,
         "release": take(stay, "release", "catch_top"),
     }
-    base["base"] = [tray, ir, posts(w), *stay]
+    base["base"] = [tray, ir, *posts(w), *stay]
     for group, up in ((obs, True), (base, False)):
         for parts in group.values():
             swatch(parts, w.uv, w.m)

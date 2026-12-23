@@ -217,15 +217,17 @@ def lay_on(ob, ground, lift=0.12):
     return ob
 
 
-# The swell across the rear: x, upper and lower edge, height above the shell. Seen from behind it runs out to the left; on the right
-# it hides behind the column and comes out again with a blade to take hold of below it.
+# The swell across the rear: x, upper and lower edge, height above the shell. Seen from behind it runs out to both sides from the arm,
+# which hides behind the column.
 SWELL_L = [(84.5, 237, 206, 6), (100, 233.5, 206, 6), (120, 228.5, 205, 5.6), (140, 221.5, 203, 5), (160, 214, 201, 3.6), (180, 208, 198, 1.8), (192, 204, 196, 0.6), (199, 202, 195, -1)]
-SWELL_R = [(-18, 240, 210, 6), (-60, 238, 208, 6), (-100, 233, 206, 6), (-138, 224, 204, 5.4), (-160, 216.5, 196, 4.4), (-180, 207, 184, 2.6), (-194, 200, 182, 0.7), (-201, 197, 181, -1)]
-BLADE = [(-104, 218, 196, 9), (-120, 213.5, 192, 10), (-138, 206.5, 184.5, 10), (-150, 202, 178, 9.6), (-162, 196, 171, 9), (-172, 188.5, 165, 8.4), (-180, 180.5, 160.5, 7.6), (-186, 172.5, 158.5, 6.4), (-189.5, 166, 160, 3), (-190.5, 164, 162, -1)]
+SWELL_R = [(-18, 240, 210, 6), (-60, 238, 208, 8), (-100, 233, 206, 9), (-138, 224, 204, 7.4), (-160, 216.5, 196, 5.4), (-180, 207, 184, 3), (-194, 200, 182, 0.7), (-201, 197, 181, -1)]
+# The tilt lever, a crescent that hangs free from the arm, clear of the shell: x, upper and lower edge. Lifted from popcorn-16 in the
+# plane where the side photo (IMG 7209) shows it, which also gives its lean.
+LEVER = [(-98, 229, 207), (-112, 226, 204), (-126, 221, 200), (-140, 215.5, 194.5), (-152, 210, 189), (-163, 204, 183.5), (-173, 198, 177), (-181, 192, 172.5), (-186.5, 186.5, 171.5), (-190, 180, 174.5)]
 
 
-def raised(name, rows, back, mat, edge):
-    """A blade that grows out of the shell: sections of `rows`, rounded over with `edge` (0 a soft swell, 1 a firm rim)."""
+def raised(name, rows, back, mat):
+    """A soft swell that grows out of the shell: sections of `rows`."""
     from mathutils.bvhtree import BVHTree
 
     tree = BVHTree.FromPolygons([v.co for v in back.data.vertices], [list(p.vertices) for p in back.data.polygons])
@@ -241,8 +243,7 @@ def raised(name, rows, back, mat, edge):
             q = i / 12
             z = hi + (lo - hi) * q
             soft = (1 - math.cos(math.pi * q / 0.65)) / 2 if q < 0.65 else math.sin(math.pi / 2 * min(1.0, (1 - q) / 0.35))
-            firm = (1 - abs(2 * q - 1) ** 5) ** 0.5
-            ring.append(geo.Vector((x, shell(x, z) + up * (soft + (firm - soft) * edge) - 0.3, z)))
+            ring.append(geo.Vector((x, shell(x, z) + up * soft - 0.3, z)))
         deep = [geo.Vector((x, shell(x, z) - 4, z)) for z in (lo, hi)]
         loops.append(ring + deep)
     ob = geo.loft(name, loops, mat)
@@ -256,7 +257,7 @@ def sockets(m, arts, back):
     top = [(18, 206), (84.5, 206), (84.5, 236.5), (62, 239), (40, 240.3), (18, 240.6)]
     out = [geo.loft("shelf", [geo.xz(top, y - 8), geo.xz(top, y + 4), geo.xz([(x, z if z < 207 else z - 2.2) for x, z in top], y + 5)], m["case"])]
     out.append(geo.box("shelfseam", (66.5, 0.4, 0.6), (51.2, y + 5, 219.6), m["dark"], 0))
-    out += [raised("swell", SWELL_L, back, m["case"], 0), raised("swell", SWELL_R, back, m["case"], 0), raised("blade", BLADE, back, m["case"], 1)]
+    out += [raised("swell", SWELL_L, back, m["case"]), raised("swell", SWELL_R, back, m["case"])]
     out.append(geo.wrap_decal("d_label", lambda u, v: (51.2 - u * 66.5, back_y(161.5 + v * 87) + 0.5, 161.5 + v * 87), m["decal"], arts["label"][0], 1, 14))
     out.append(ports.turned("dcjack", [(ports.circle(4.4, 18), y + 4.8), (ports.circle(4.4, 18), y + 6.4), (ports.circle(2.8, 18), y + 6.4), (ports.circle(2.8, 18), y + 2)], m["steel"], 64.5, 224))
     out.append(ports.turned("sensor", [(ports.circle(2.8, 14), y + 4.8), (ports.circle(2.8, 14), y + 5.6), (ports.circle(1.7, 14), y + 5.6), (ports.circle(1.7, 14), y + 2)], m["dark"], 51.5, 212.5))
@@ -310,17 +311,37 @@ def stand(m):
         ob = geo.loft(name, loops, m[mat], False, True)
         geo.shade(ob, math.radians(40))
         out.append(ob)
-    # arm from the column to the panel, and the lever that hangs under it
-    out.append(geo.prism("arm", [(BACK - 6, 252), (REAR - 57, 247), (REAR - 57, 206), (BACK + 12, 206), (BACK - 6, 214)], "x", -95, -25, m["dark"], 2, 2))
-    out.append(geo.prism("armlever", [(BACK + 24, 236), (BACK + 28, 236), (BACK + 27, 205), (BACK + 21, 180), (BACK + 17, 178), (BACK + 15, 184), (BACK + 19, 206)], "x", -102, -96, m["dark"], 1, 1))
+    # arm from the column to the panel, and the lever that hangs from it beside the column
+    out.append(geo.prism("arm", [(BACK - 6, 252), (REAR - 57, 247), (REAR - 57, 206), (BACK + 12, 206), (BACK - 6, 214)], "x", -106, -25, m["case"], 5, 3))
+    loops = []
+    for x, hi, lo in LEVER:
+        ring = []
+        for i in range(12):
+            t = math.tau * i / 12
+            z = (hi + lo) / 2 + (hi - lo) / 2 * math.sin(t)
+            lean = 19 + 7 * min(1.0, max(0.0, (z - 178) / 45))
+            ring.append(geo.Vector((x, BACK + lean + 2.6 * math.copysign(abs(math.cos(t)) ** 0.7, math.cos(t)), z)))
+        loops.append(ring)
+    ob = geo.loft("armlever", loops, m["case"])
+    geo.shade(ob, math.radians(50))
+    out.append(ob)
     pts = foot(0)
     rows = [(foot(1.2), 0.0), (pts, 1.6), (pts, 4.5), (foot(1.6), 8.0), (foot(6), 11.5), (foot(16), 14.6), (foot(34), 17.2), (foot(55), 18.6), (foot(74), 19)]
     ob = geo.loft("foot", [geo.xy(p, z) for p, z in rows], m["case"])
     geo.shade(ob, math.radians(40))
     out.append(ob)
-    lz = 52  # height lever
+    # height lever: a blue tab that comes out of the column's rear and turns down
+    lz = 52
     r = column(lz)[4]
-    out.append(geo.prism("lever", geo.rrect(22, 15, [7, 3, 3, 7], 4, 36, lz), "y", r - 3, r + 2.2, m["blue"], 1.4, 2))
+    loops = []
+    for i in range(9):  # half a moon seen from behind: the lip draws in to both sides
+        u = (i - 4) / 4
+        k = math.sqrt(max(0.0, 1 - u * u)) * 0.85 + 0.15
+        prof = [(r - 2, lz + 6), (r + 5 * k, lz + 5.5), (r + 10 * k, lz + 2), (r + 12 * k, lz + 2 - 5 * k), (r + 12 * k, lz + 2 - 11 * k), (r + 9 * k, lz + 2 - 11 * k)]
+        loops.append(geo.yz([*prof, (r + 8 * k, lz + 2 - 4 * k), (r + 4 * k, lz + 2 - 1.5 * k), (r - 2, lz)], 36 + 12 * u))
+    ob = geo.loft("lever", loops, m["blue"])
+    geo.shade(ob, math.radians(50))
+    out.append(ob)
     return out
 
 

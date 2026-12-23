@@ -21,7 +21,7 @@ BODY = {
     "cf": (19.993, -8.741, -2.354),
 }
 # flare of the base, from its rear middle to its front middle: how far it stands out at the desk, and how much it swells on the way
-FLARE = (19.03, 14.79, 9.43, 14.36, 19.6, 13.8, 8.1, 9.6)
+FLARE = (22.5, 10.7, 6.7, 14.0, 19.6, 13.8, 8.1, 9.6)
 SWELL = (0.03, 1, 1, 0.46, 0.67, 0, 0.29, 0.74)
 TURN = (17.3, 8.3, 1.87)  # its turned-in lower edge: height, depth in front, depth at the sides
 DESK = 1.9  # height at which FLARE is measured

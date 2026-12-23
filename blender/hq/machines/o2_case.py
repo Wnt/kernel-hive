@@ -8,6 +8,7 @@ import numpy as np
 from sgi_art import cube_paths
 
 from machines import o2_shape as sh
+from machines import o2_under
 
 WALL = 2.5
 CACHE = {}
@@ -18,7 +19,7 @@ JOINT_F = [(-90, 40.4), (-79.6, 41.6), (-68.2, 42.9), (-56, 45.2), (-38, 46.6), 
 JOINT_L = [(-125, 41.4), (-117, 41.4), (-108.3, 41.3), (-100.8, 43.1), (-93.4, 46.3), (-76.7, 52.2), (-58.1, 56.4), (-39.5, 60.1), (-21, 63.1), (-2.5, 65.6), (6, 66.8), (8.6, 66.5),
            (10.5, 64.9), (13.3, 61.8), (17.9, 58.8), (23.5, 57.4), (29, 57.5), (43.8, 59), (62.2, 60.6), (84.3, 62.2), (88.9, 62.8), (92.6, 64.2), (96.2, 67.3), (99, 70.9),
            (100.6, 73.9), (102, 75.2), (106.3, 75.6), (116, 74.6), (140, 74.4)]  # fmt: skip
-JOINT_R = [(-125, 72.5), (-112, 74), (-85, 76), (-40, 77.5), (0, 79.5), (40, 82.5), (80, 87), (113, 90.5), (140, 90.5)]
+JOINT_R = [(-125, 72.5), (-113, 73.4), (-97, 74.8), (-71, 79.3), (-55, 81.8), (-39, 83.9), (-22, 86), (-6, 87.7), (10, 89.2), (26, 90.3), (57, 91.7), (88, 91.4), (113, 90.5), (140, 90.5)]
 LID_SIDE = [(-99.5, 64.6), (-92, 65.8), (-60, 69.6), (-24, 71.7), (0, 72.3), (26, 72.6), (57, 73), (80, 72.6), (108, 71.3)]
 LID_FRONT = [(0, -108.3), (14, -109.3), (26, -109.9), (36, -109.6), (50, -106.7), (64.6, -99.5)]
 DOOR = [(-61.4, 290.6), (-64.2, 282.6), (-66.2, 271.2), (-66.8, 262.6), (-65.8, 257.4), (-63.2, 254.8), (-59.6, 253.6), (-40.3, 252.2), (-20, 251.4), (0.2, 251.2), (24.6, 251.9),
@@ -33,10 +34,12 @@ SLOTS_F = [[(10.6, 42.7), (21.7, 43.1), (33.2, 44), (46.5, 45.7), (58.3, 48.1), 
 SLOTS_L = [[(80.5, 51.4), (62.2, 49.1), (43.7, 47.7), (16, 45.8), (-11.7, 43.6), (-30.2, 41.1), (-48.6, 38.4), (-67.2, 34.8), (-79.5, 32)],
            [(85, 36.6), (62.2, 34.9), (43.7, 33.8), (16, 32.2), (-11.7, 30.6), (-30.1, 29.1), (-48.6, 26.6), (-67.1, 23.3), (-76, 21.9)],
            [(87.6, 21.8), (62.2, 20.1), (43.7, 19.4), (16, 18.3), (-11.7, 17.3), (-30.1, 16.2), (-48.5, 14.7), (-72, 12.2)]]  # fmt: skip
-# five on the right, where the base stands higher; their rear half is seen too flat to measure, and is an estimate
-SLOTS_R = [[(-84, 53.6), (-62, 54.6), (-40, 55.5), (0, 56.8), (40, 57.6), (85, 58)], [(-84, 42.2), (-62, 43.6), (-40, 45), (0, 46), (40, 46.5), (85, 46.5)],
-           [(-84, 31.4), (-62, 32.8), (-40, 34.4), (0, 35.4), (40, 35.6), (85, 35)], [(-84, 21.2), (-62, 22.8), (-40, 24.4), (0, 25.2), (40, 25), (85, 24)],
-           [(-82, 12.6), (-62, 13.8), (-40, 14.8), (0, 15.2), (40, 14.8), (85, 13.6)]]  # fmt: skip
+# five on the right, where the base stands higher, from a video frame straight from the side
+SLOTS_R = [[(-88.9, 55.6), (-79.4, 57.8), (-63.5, 60.9), (-44.5, 63.4), (-22.4, 65.8), (-0.3, 67.8), (18.6, 69.2), (41.9, 70.7), (63.4, 71.6), (83.5, 72)],
+           [(-88.7, 43.6), (-78.5, 45.6), (-62.8, 48.5), (-44, 50.9), (-22.3, 53.3), (-0.6, 54.8), (18, 56), (41.1, 57.4), (62.4, 58.3), (84.5, 58.9)],
+           [(-87, 31.7), (-77.6, 33.6), (-62.1, 36.6), (-43.6, 39.1), (-22.2, 41), (-0.8, 42.2), (17.5, 43.1), (40.4, 44.3), (61.5, 44.8), (85.6, 45.1)],
+           [(-84.4, 20.2), (-76.8, 21.7), (-61.4, 24.6), (-43.2, 26.9), (-22.2, 28.5), (-1.1, 29.5), (17.1, 30.4), (39.7, 31), (60.7, 31.3), (85.8, 31.3)],
+           [(-83, 11.1), (-73, 12.1), (-60.9, 13.5), (-42.8, 14.8), (-22, 15.6), (-1.2, 16.3), (16.7, 17), (39.1, 17.6), (60, 17.9), (87.4, 18.3)]]  # fmt: skip
 # the crease on the left of the front: edges of the narrow bevel between two fields of the skin, height: (left x, right x)
 CREASE = [(238, -41.8, -40.2), (226, -46.6, -42.8), (216, -49.1, -45), (204, -51.9, -46.8), (191.6, -54.1, -48.7), (179, -56, -50.1), (167, -57.4, -51), (154.5, -59, -52.2),
           (142, -60, -53), (129.5, -60.4, -53.4), (117, -60.6, -53.6), (104, -60.6, -53.7), (91.5, -60.4, -53.6), (79, -59.4, -53.3), (69.6, -56.9, -52.9), (60, -53.4, -52.2)]  # fmt: skip
@@ -100,6 +103,7 @@ def base_ring(z, zs=None, inset=0.0, side=1, **kw):
     out = 0.7 + sh.spread(sh.FLARE, **kw) * q * (1 + sh.spread(sh.SWELL, **kw) * (1 - q))
     f = min(max((sh.TURN[0] - z) / (sh.TURN[0] - sh.DESK), 0.0), 1.0)
     out = out - (1 - math.sqrt(1 - f * f)) * np.interp(b[:, 1], [-110, -40], sh.TURN[1:])
+    out = out - 2.4 * np.interp(b[:, 1], [102, 110], [0, 1]) * np.clip(1 - 9 * q, 0, 1)  # at the rear corners it starts a step further in
     return b + sh.normals(b) * (out - inset)[:, None]
 
 
@@ -160,7 +164,7 @@ def button_cuts(grow=0.7):
 
 def skin(m):
     """The blue shell, hollow, with its openings. Returns (skin, door)."""
-    a, b = skin_rings(), skin_rings(WALL, rows=(3, 4))
+    a, b = skin_rings(), skin_rings(WALL, rows=(3, 3))
     loops = a + [shrink(a[-1], 0.6), shrink(a[-1], 0.1)] + [shrink(b[-1], 0.1, WALL), shrink(b[-1], 0.6, WALL)] + b[::-1]
     ob = geo.loft("skin", loops, m["blue"], closed=True)
     geo.cut(ob, [geo.prism("c", lid_outline(0.5), "z", 262, 340, None)])
@@ -372,16 +376,16 @@ def lid(m):
     return out
 
 
-def base(m):
+def base(m, arts):
     """Dark plinth: walls, floor and the tray behind the modules."""
     kw = {"ns": NS, "nc": NCO, "nf": NFR}
     c = sh.section(sh.BODY, [65.0], **kw)[0]
     half = {}
     for s in (1, -1):
-        zs = np.array([joint(s * x, y) for x, y in c]) - 0.7
+        zs = np.array([joint(s * x, y) - (0.7 if y < 90 else -0.4) for x, y in c])  # closed at the rear corners, where one would see through
         rows = []
         for inset in (0.0, WALL):
-            levels = [None, 0.02, 0.08, 0.17, 0.3, 0.5, 0.72, 0.88, 1.0] if not inset else [None, 0.5, 1.0]
+            levels = [None, 0.02, 0.08, 0.17, 0.3, 0.5, 0.72, 0.88, 1.0] if not inset else [None, 1.0]
             for u in levels:
                 z = np.full(len(c), 3.0) if u is None else 3.4 + (zs - 3.4) * u
                 k = inset + (2.0 if u is None else 0.0)
@@ -396,15 +400,13 @@ def base(m):
         geo.cut(ob, [geo.prism("c", dish_outline(*q[:3], 0.97), "y", -170, -118, None)])
     cuts = [geo.prism("c", sliver(q, 2.6), "y", -165, -110, None) for q in SLOTS_F]
     cuts += [geo.prism("c", sliver(q, 3.3), "x", -130, -80, None) for q in SLOTS_L]
-    cuts += [geo.prism("c", sliver(q, 3.0), "x", 80, 130, None) for q in SLOTS_R]
+    cuts += [geo.prism("c", sliver(q, 3.4), "x", 80, 130, None) for q in SLOTS_R]
     geo.cut(ob, cuts)
-    edge = whole(*[np.column_stack([base_ring(3.4, 60.0, 2.2, **kw), np.zeros(len(c))])] * 2)
-    floor = geo.loft("floorplate", [[geo.Vector((x, y, z)) for x, y, _ in edge[::2]] for z in (3.1, 6.0)], m["base"])
-    out = [ob, floor]
-    for x in (-80, 80):
-        for y in (-95, 95):
-            out.append(geo.cylinder("foot", 8, 0, 3.4, "z", m["blk"], (x, y), 14, 0))
-    return out
+    edge = whole(*[np.column_stack([base_ring(3.4, 60.0, 2.2, **kw), np.zeros(len(c))])] * 2)[::2]
+    under, holes = o2_under.build(m, arts, [geo.Vector(p) for p in edge])
+    floor = geo.loft("floorplate", [[geo.Vector((x, y, z)) for x, y, _ in edge] for z in (o2_under.FLOOR, 6.0)], m["base"])
+    geo.cut(floor, holes, m["void"])
+    return [ob, floor, *under]
 
 
 def base_point(i, z, zs, inset, kw):
@@ -418,8 +420,8 @@ def sliver(line, h):
     """Long slot that runs to a point at both ends, round a line of (along, z)."""
     p = smooth(line, 10)
     n = len(p) - 1
-    up = [(a, z + 0.12 + h / 2 * math.sin(math.pi * (0.06 + 0.88 * i / n)) ** 0.7) for i, (a, z) in enumerate(p)]
-    dn = [(a, z - 0.12 - h / 2 * math.sin(math.pi * (0.06 + 0.88 * i / n)) ** 0.7) for i, (a, z) in enumerate(p)]
+    up = [(a, z + 0.12 + h / 2 * math.sin(math.pi * (0.02 + 0.96 * i / n)) ** 0.7) for i, (a, z) in enumerate(p)]
+    dn = [(a, z - 0.12 - h / 2 * math.sin(math.pi * (0.02 + 0.96 * i / n)) ** 0.7) for i, (a, z) in enumerate(p)]
     return up + dn[::-1]
 
 

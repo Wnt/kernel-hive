@@ -25,8 +25,14 @@ def lid_chassis(w):
         "magnesium",
         "ui",
         None,
-        [low, *(hole(x, y, 0.7) for x, y in inl.LID_SCREWS), geo.box("c", (10.4, 13, 5), (-57.4, -36, 14), None, 0)],
+        [
+            low,
+            *(hole(x, y, 0.7) for x, y in inl.LID_SCREWS),
+            geo.prism("c", lay.ccw(inl.LID_GAP), "z", 14, 19, None),
+            *(hole(x, y, 0.6) for x, y in ((7.8, -33.5), (-37.0, -32.4))),
+        ],
     )
+    branch = w.slab("bits_branch", inl.BRANCH, 15.86, 16.0, "flex", "ui")
     k = w.kit()
     edge = outline(1.8, -64.0, 64.0)
     for i, b in enumerate(edge):  # rim
@@ -61,7 +67,12 @@ def lid_chassis(w):
         k.at(59.4, y, 15.47, 0, 0, 180).box(4.4, 4.8, 0.35, "steel").tube(
             [(1.7, 0.35), (1.2, 0.6), (0.4, 0.68)], "gold", "z", 14
         )
-    return [plate, white, k.make("bits_lid", w.m)]
+    x0, y0, x1, y1 = inl.WIDE_SOCKET  # its socket looks at the back of the wide display
+    k.at((x0 + x1) / 2, (y0 + y1) / 2, 15.86, 0, 0, 180).box(x1 - x0, y1 - y0, 0.5, "chip")
+    k.box(1.0, y1 - y0 - 1.6, 0.06, "grey", z=0.5)
+    for s in (-1, 1):
+        k.at(x0 + 3.1 + s * 2.2, (y0 + y1) / 2, 15.34, 0, 0, 180).box(0.7, y1 - y0 - 1.8, 0.04, "goldlid")
+    return [plate, white, branch, k.make("bits_lid", w.m)]
 
 
 def cover_height(x, y, below):
@@ -114,9 +125,12 @@ def outer_display(w, picture):
     (cx, cy), side = lay.LCD
     top = cover_height(cx, cy, 0) - 1.15
     k = w.kit()
-    k.at(cx, cy).box(34.0, 34.6, 1.7, "clear", z=16.2, floor=True)
+    k.at(cx, cy).box(34.0, 34.6, 1.6, "clear", z=16.3, floor=True)
     k.box(33.0, 33.8, 0.35, "lcdframe", z=17.9)
     k.box(29.4, 29.4, top - 18.25, "lcdframe", z=18.25)
+    # seen from behind: white sheet, and the orange lead along one edge
+    k.at(cx - 2.6, cy, 16.3, 0, 0, 180).box(28.0, 33.6, 0.05, "dome")
+    k.at(cx + 14.2, cy, 16.3, 0, 0, 180).box(5.2, 33.6, 0.07, "flex")
     # its lead: orange, over the edge to the socket beside it
     k.at()
     lead = [
@@ -150,10 +164,15 @@ def keypad_mat(w, wells):
         (-10, -6.6),
     ]
     mat = geo.prism("mat", lay.ccw(lay.rounded(pts, 1.0, 2)), "z", 18.0, 18.6, None)
-    w.dress(mat, "clear")
+    w.dress(mat, "dome")
     k = w.kit()
     for x, y in (*inl.DOMES, *inl.NAV_DOMES):
         k.at(x, y).tube([(0.9, 17.0), (1.1, 17.2), (1.3, 18.05)], "clear", "z", 10)
+    for i, (x, y) in enumerate((*inl.DOMES, *inl.NAV_DOMES)):  # the dark keys show through the white mat
+        if i < len(inl.DOMES):
+            k.at(x, y, 18.0, 0, 0, 180).box(4.8, 5.4, 0.04, "grey")
+        else:
+            k.at(x, y, 18.0, 0, 0, 180).tube([(1.9, 0), (1.9, 0.04)], "grey", "z", 14)
     posts = [w.dress(geo.prism("post", lay.inset(q, 0.35), "z", 18.55, 19.65, None), "rubber") for q in wells]
     return [mat, *posts, k.make("bits_studs", w.m)]
 
@@ -184,10 +203,21 @@ def wide_display(w, edge):
     """The 640 x 200 module: steel tray behind the glass."""
     x0, y0, x1, y1 = SCREEN_BOX
     k = w.kit()
-    k.at((x0 + x1) / 2, (y0 + y1) / 2).box(x1 - x0, y1 - y0, 2.55, "steel", z=12.72, floor=True)
+    # steel back; at the connector end a green board lies a step lower and carries the socket
+    step = x0 + 12.4
+    k.at((x0 + x1) / 2, (y0 + y1) / 2).box(x1 - x0, y1 - y0, 1.85, "steel", z=12.72, floor=True)
+    k.at((step + x1) / 2, (y0 + y1) / 2).box(x1 - step, y1 - y0, 0.75, "steel", z=14.52, floor=True)
     k.at()
-    # its back is seen through the opening of the frame: the label reads from there
-    k.quad([(x0, y0, 15.29), (x1, y0, 15.29), (x1, y1, 15.29), (x0, y1, 15.29)], "screen_back")
+    u0, v0, u1, v1 = w.rects["screen_back"][0]
+    um = u0 + (u1 - u0) * (step - x0) / (x1 - x0)
+    for a, b, z, ua, ub in ((x0, step, 14.59, u0, um), (step, x1, 15.29, um, u1)):
+        k.quad([(a, y0, z), (b, y0, z), (b, y1, z), (a, y1, z)], (ua, v0, ub, v1))
+    a, b, c, d = inl.WIDE_SOCKET
+    k.at((a + c) / 2, (b + d) / 2).box(c - a - 0.8, d - b, 0.5, "chip", z=14.59).box(
+        1.4, d - b - 2.4, 0.08, "grey", z=15.09
+    )
+    for px, py, sx, sy in ((6.6, 24.0, 2.8, 2.8), (7.8, 31.4, 4.4, 5.6)):
+        k.at(x0 + px, y1 - py).box(sx, sy, 0.45, "chip", z=14.59)
     gx, gy = lay.GLASS
     e = 1.6
     for q in (
@@ -221,13 +251,41 @@ def key_mat(w, well):
         "steel",
         None,
         "kbunder",
-        [geo.box("c", (17.0, 17, 9), (54.4, -39.9, 5), None, 0), geo.box("c", (8, 25.6, 9), (-60, -28.25, 5), None, 0)],
+        [
+            geo.prism("c", geo.rrect(9.6, 9.6, 2.4, 4, *lay.STICK), "z", 5, 14, None),
+            geo.box("c", (8, 25.6, 9), (-60, -28.25, 5), None, 0),
+        ],
         True,
     )
     mat = w.slab("bits_keymat", lay.inset(lay.ccw(well), 0.25), 9.5, 10.52, "rubber")
     k = w.kit()
-    for x, y in inl.KEY_DOMES:
-        a = 1.7
-        for s in (-1, 1):
-            k.at(x + s * a * 0.55, y, 9.13, 0, 0, 180).tube([(1.9, 0), (1.7, 0.3), (0.3, 0.34)], "rubber", "z", 10)
-    return [plate, mat, k.make("bits_pads", w.m)]
+    for i, (x, y) in enumerate(inl.KEY_DOMES):
+        pad(k, x, y, *inl.pad_size(i))
+    # light frame round the joystick
+    ring = geo.prism("bits_ring", geo.rrect(12.0, 11.6, 3.0, 4, *lay.STICK), "z", 8.98, 9.3, None)
+    geo.cut(ring, [geo.prism("c", geo.rrect(9.6, 9.6, 2.4, 4, *lay.STICK), "z", 5, 14, None)])
+    return [plate, mat, w.dress(ring, "ivory"), k.make("bits_pads", w.m)]
+
+
+def pad(k, x, y, wide, high):
+    """Oval rubber pad with a small stud; it hangs from the plate over its switch."""
+    r = min(wide, high) / 2
+    ends = [(r * math.cos(math.pi * i / 10), r * math.sin(math.pi * i / 10)) for i in range(11)]
+    top, right = max(0.0, high / 2 - r), max(0.0, wide / 2 - r)
+
+    def oval(f, z):
+        q = [(a, b + top) for a, b in ends[:6]] + [(a, b + top) for a, b in ends[5:]]
+        q = [(a + (right if i < 6 else -right), b) for i, (a, b) in enumerate(q)]
+        q += [(-a, -b) for a, b in q]
+        return [(x + a * f, y + b * f, z) for a, b in q]
+
+    k.at()
+    rows = [oval(1.0, 9.13), oval(0.9, 8.86), oval(0.78, 8.9)]
+    n = [k._add(q) for q in rows]
+    m = len(rows[0])
+    for a, b in zip(n, n[1:], strict=False):
+        for i in range(m):
+            j = (i + 1) % m
+            k.poly([a + j, a + i, b + i, b + j], "rubber")
+    k.poly([n[-1] + i for i in reversed(range(m))], "rubber")
+    k.at(x, y, 8.9, 0, 0, 180).tube([(0.9, 0), (0.75, 0.12), (0.2, 0.14)], "chipside", "z", 10)

@@ -53,3 +53,35 @@ Photos are private references, named here by path only.
 | ref_naytto_edesta, _sivu, _takaa | `muut/kuvat/sunoheis/naytto-prem-365-1399_front.jpg`, `_side.jpg`, `_rear.jpg` |
 | ref_nappaimet | `muut/kuvat/sunoheis/type6-dex-835497.jpg` |
 | ref_numerot | `muut/kuvat/sunoheis/type6-xah-right.jpg` |
+
+## Inside
+
+Drawn by `ultra80_open.py` (parts, steps, motions), `ultra80_frame.py` and `ultra80_frame_art.py` (chassis, power supply, cages, drives,
+fans, speaker: shared with the Sun Blade 1000), `ultra80_boards.py` (boards and what is shaped round them), `ultra80_layout.py` (places of
+the chips), `ultra80_inart.py` (atlas). Main sources: `muut/kuvat/ultra80/kasikirja-U80_left_zoom.jpg` (Sun's photo of the open machine,
+straight on), `piirros-kasikirja-U80_left_callout.gif` (names) and `ohje-huolto.pdf` (service manual: parts, order of removal).
+Bare parts: `muut/kuvat/ultra80-osat/`. Frames of two videos of opened machines, `massa/ref/video-frames/ultra80/` (sources in its `LAHTEET.md`): one is an "expert" version, its card and badge were not used.
+
+| Part | What | Source | Status |
+|---|---|---|---|
+| Chassis | partition, floor, perforated front, slot tabs | Sun's photo, manual drawings | SCALED; sheets behind the power supply and the exact outline of the partition ESTIMATE |
+| Main board | 292 x 416 mm, chips, slots, sockets, rear connectors | `emolevy-hj-1.jpg`, squared up; figures `emolevy-kasikirja-1/2.gif` | SCALED; words on chips only where read; small parts by density; solder side ESTIMATE, PENDING: request 442. The revision could not be read on the photo, the manual's part list gives 501-5168 |
+| Memory riser | eight sockets, eight capacitors, two green brackets with captive screws | `muistinousu-ft-1/2.png`, `muistinousu-hj-1.jpg` | SCALED |
+| Memory modules | sixteen, chips on one face | the riser's photos, Sun's photo | SEEN; label with bars and the part number of the manual; back plain |
+| Processor modules | cream cover with two slits, black heat sinks on both sides, levers | `suoritin-ft5539-1/2/3.png`, chips `suoritin-kasikirja-1.gif` | SCALED; the cover's label, the sinks' printing and the screws of the solder side left out |
+| Shroud and air guide | purple plastic, shelf and floor with oval openings | Sun's photo from the side, `suoritinkehikko`, `auki-ylaosa` | SCALED from the side; size of the ovals and depth ESTIMATE |
+| Access panel, inside | steel sheet, pressed field, mesh, foam pads, service label | `kylkilevy-sisapuoli` | SCALED; lowest fifth is hidden in the frame, ESTIMATE; the label's layout follows the frame, its drawings are simplified, words left out |
+| Galvanised steel | bare grey sheets of the chassis | `auki-*` frames, Sun's photo | SEEN |
+| Floor label | name of the chassis, bars | `auki-suoraan` | SEEN; serial number and date left out |
+| DC-to-DC converter | bracket, fan, two boards, two plugs | `dcmuunnin-ft-1/2.jpg`, Sun's photo | SCALED; chips of the upper board by eye; coils and parts between the boards ESTIMATE |
+| Fans and bracket | 120 mm, round ring in front, square flange and sticker towards the boards | `tuuletin-ft-1/2/3.jpg`, Sun's photo | SCALED; date code left out |
+| Drive bay and disk | two cells, green torque tool, one disk in the lower cell | Sun's photo | SCALED; SCSI board behind the disks and the disk's underside ESTIMATE |
+| CD-ROM and diskette drive | in the peripheral cage | Sun's photo (cage), manual (places) | cage SCALED; drives ESTIMATE. The closed model shows blank covers in front of them |
+| Elite3D graphics | two boards in slots 1 and 2 | edges in Sun's photo, bracket of the closed model | outline SCALED; faces ESTIMATE; PENDING: request 440 |
+| Audio module | slot 0 | bracket of the closed model, manual | face ESTIMATE; PENDING: request 441 |
+| Power supply | 300-1357, 670 W: outlet of the leads, two fan grilles, label on top | `blade1000-osat/virtalahde-ft-1/2/3.jpg` (the same part number as in the Ultra 80 manual's list) | front end and label SCALED; the clear cover round the leads is left out; inside ESTIMATE |
+| Loudspeaker | stays in the chassis | Sun's photo, manual | place SCALED; depth ESTIMATE |
+| Power leads | thick bundle of red, orange, brown and black over the memory to J4107, red and white to J4106 | Sun's photo | colours and route in front of the board's sheet SEEN; number of wires, and all behind the sheet, ESTIMATE |
+| Leads | drive cable in clear film, power and lamp leads, disk cable | Sun's photo | SEEN in front of the partition; the blue leads end in a plug at the partition and the disk cable's way is ESTIMATE |
+
+Left out on purpose: serial numbers, date codes and owners' labels seen in the photos.

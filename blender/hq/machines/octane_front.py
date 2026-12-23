@@ -13,10 +13,16 @@ BACK = -281.0  # the recess's rear wall
 X0, X1 = -76.0, 77.0  # its sides
 TOP = 385.0
 FLOOR = 249.0
-BAYS = ((343.0, 33.6), (298.8, 34.4))  # lower edge and height of the two openings
+BAYS = ((341.4, 36.4), (295.4, 36.6))  # lower edge and height of the two openings
 SWITCH = -291.0  # plate with the switches
 ARM_TOP = 361.4
+VENT = (-6, 7.34, 7.3, 288.5, 5.1, 5.0)  # middle, pitch across and down, height of the first row, a hole's size (RECESS)
 LEDGE = 19.0  # depth of the clear bar, bare when the door is open (DOOR)
+
+
+def ledge(x):
+    """The clear bar is deep at the left and runs out thin at the right end (RECESS, DOOR)."""
+    return LEDGE - 13.5 * s.smooth((x - 40) / 96)
 
 
 def recess(m, arts):
@@ -52,26 +58,30 @@ def recess(m, arts):
     out.append(case.skin("bezel_wall", [[[(X1, f(X1, z) if z > ARM_TOP else -299, z) for z in zu], [(X1, BACK, z) for z in zu]]], t, 0, 32, (-1, 0, 0)))
     # the ledge behind the light bar
     lx = [s.STEP + 0.6, *case.lerp(X0, 44, 6), 60, X1 - 0.1, X1 + 0.1, 100, 118, 133]
-    rows = [[(x, s.main(x, s.BAR) + d, z) for x in lx] for d, z in ((LEDGE - 1, s.BAR + 0.6), (LEDGE + 1, s.BAR + 4.0))]
+    rows = [[(x, s.main(x, s.BAR) + ledge(x) + d, z) for x in lx] for d, z in ((-1, s.BAR + 0.6), (1, s.BAR + 4.0))]
     rows += [[(x, (BACK if x > X0 - 1 else s.strip(x, 250) + 0.5) + (0 if x < X1 else -8), FLOOR - 2.5 + (3.5 if x > 50 else 0)) for x in lx]]
     out.append(case.skin("bezel_ledge", [rows], t, 0, 32, (0, -0.3, 1)))
     # rear wall: one sheet with the two bays and the grid; round the bays a raised frame, 4 mm wide at the sides
     wall = geo.box("bezel_back", (X1 - X0 + 2, 2.6, TOP - FLOOR + 8), ((X0 + X1) / 2, BACK + 1.3, FLOOR - 7), t, 0)
-    a, b = [[(x, y, z) for x, z in ((-58.6 + i, 292.8 + i), (46.6 - i, 292.8 + i), (46.6 - i, TOP - 0.2), (-58.6 + i, TOP - 0.2))] for y, i in ((BACK + 0.2, 0), (BACK - 3.4, 1.6))]
+    a, b = [[(x, y, z) for x, z in ((-58.6 + i, 292.6 + i), (46.6 - i, 292.6 + i), (46.6 - i, TOP - 0.2), (-58.6 + i, TOP - 0.2))] for y, i in ((BACK + 0.2, 0), (BACK - 3.4, 1.6))]
     frame = geo.hull("bezel_bay_frame", a, b, t, 0)
     bays = [((-6, BACK + 1, z), (98.4, 14, h)) for z, h in BAYS]
     geo.cut(frame, [geo.box("s", size, at, None, 0) for at, size in bays], t)
     cuts = [geo.box("s", size, at, None, 0) for at, size in bays]
+    lips = []  # each hole has a slanting lip under it
     for r in range(6):
         for c in range(14):
             if r == 5 and c > 12:
                 continue
-            cuts.append(geo.box("s", (4.7, 9, 4.2), (-6 - 47.7 + 7.34 * c, BACK + 1, 286.4 - 7.3 * r), None, 0))
+            x, z = VENT[0] + VENT[1] * (c - 6.5), VENT[3] - VENT[2] * r - VENT[5] / 2
+            cuts.append(geo.box("s", (VENT[4], 9, VENT[5]), (x, BACK + 1, z), None, 0))
+            a, b, e = [[(x + q * w, y, zz) for q in (-1, 1)] for w, y, zz in ((VENT[4] / 2, BACK + 0.4, z), (3.5, BACK - 1.1, z - 1.6), (3.5, BACK, z - 1.9))]
+            lips.append(geo.face("bezel_lip", [a[0], a[1], b[1], b[0]], (0, -1, 1), t))
+            lips.append(geo.face("bezel_lip", [b[0], b[1], e[1], e[0]], (0, -1, -1), t))
+            lips += [geo.face("bezel_lip", [a[q], b[q], e[q]], (2 * q - 1, -0.3, 0), t) for q in (0, 1)]
     geo.cut(wall, cuts, m["tealin"])
     out += [wall, frame]
-    for r in range(6):  # each row of holes has a lip under it
-        w = 101 if r < 5 else 93
-        out.append(geo.box("bezel_lip", (w, 1.6, 1.3), (-6 - (101 - w) / 2, BACK - 0.6, 284.2 - 7.3 * r), t, 0.3, 1))
+    out.append(geo.join(lips, "bezel_lip"))
     out.append(geo.box("bezel_shade", (114, 1, 47), (-6, BACK + 8, 242), m["black"], 0))  # it is black behind every opening
     out.append(geo.box("fill_vent", (112, 1, 97), (-6, BACK + 9, 289), m["black"], 0))
     return out
@@ -100,17 +110,17 @@ def switches(m, arts):
     y = SWITCH
     plate = geo.box("bezel_switch_plate", (41.0, 3, ARM_TOP - 244), (97.8, y + 1.5, 245), m["teal"], 0.8, 2)
     geo.cut(plate, [geo.cylinder("s", 10.6, y - 2, y + 9, "y", None, (98.4, 303), 32)], m["tealin"])
-    geo.cut(plate, [geo.cylinder("s", 5.3, y - 2, y + 9, "y", None, (98.2, 272), 24)], m["tealin"])
+    geo.cut(plate, [geo.cylinder("s", 5.8, y - 2, y + 9, "y", None, (98.2, 271.4), 24)], m["tealin"])
     ring = [geo.xz([(98.4 + r * math.cos(2 * math.pi * i / 32), 303 + r * math.sin(2 * math.pi * i / 32)) for i in range(32)], yy)
             for r, yy in ((12.6, y - 0.05), (12.0, y - 0.8), (11.0, y - 0.9), (10.6, y - 0.1))]  # fmt: skip
     collar = geo.loft("bezel_switch_ring", ring, m["teal"], False, False)
     dome = [geo.xz([(98.4 + r * math.cos(2 * math.pi * i / 28), 303 + r * math.sin(2 * math.pi * i / 28)) for i in range(28)], yy)
             for r, yy in ((10.0, y + 4), (10.0, y - 0.4), (9.0, y - 1.3), (6.5, y - 2.0), (3.2, y - 2.4))]  # fmt: skip
     power = geo.loft("power_button", dome, m["button"], False, True)
-    out = [plate, collar, power, geo.cylinder("reset_button", 4.2, y + 5, y + 9, "y", m["tealin"], (98.2, 272), 20)]
+    out = [plate, collar, power, geo.cylinder("reset_button", 4.0, y + 7, y + 8.4, "y", m["dark"], (98.2, 271.4), 14)]  # it lies in the dark of its hole
     out.append(geo.box("bezel_shade", (42, 1, 114), (98.7, y + 8.6, 246), m["black"], 0))
     out.append(mark(m, arts, "power", 5.0, (98.4, y - 0.12, 320.5)))
-    out.append(mark(m, arts, "reset", 5.0, (98.2, y - 0.12, 284.5)))
+    out.append(mark(m, arts, "reset", 5.0, (98.2, y - 0.12, 283.0)))
     return out
 
 
@@ -118,16 +128,16 @@ def arm(m):
     """The solid grey plate that carries the door (DOOR, m-2, m-12): two prongs from the recess's right edge, cut out round the
     switches, then a full plate as far as the door. No photo shows it with the door shut: ESTIMATE, folded into the recess."""
     y0, y1 = -299.4, -297.2
-    z0, z1 = 245.0, 374.2
-    r = 5.0
+    z0, z1 = 245.4, 360.6
+    r = 4.0
 
     def at(d, z):  # d = distance from the hinge edge
         return (X1 - 0.6 - d, z)
 
     q = [0, 0.5, 1.05, math.pi / 2]
-    c = 36.0
-    pts = [at(0, z0 + 1.2), at(1.2, z0), at(94, z0), at(96, z0 + 2), at(96, z1 - 2), at(94, z1), at(1.2, z1), at(0, z1 - 1.2), at(0, z1 - 6.6)]
-    pts += [at(c - r + r * math.sin(a), z1 - 6.6 - r + r * math.cos(a)) for a in q]
+    c = 41.0
+    pts = [at(0, z0 + 1.2), at(1.2, z0), at(94, z0), at(96, z0 + 2), at(96, z1 - 2), at(94, z1), at(1.2, z1), at(0, z1 - 1.2), at(0, z1 - 4.9)]
+    pts += [at(c - r + r * math.sin(a), z1 - 4.9 - r + r * math.cos(a)) for a in q]
     pts += [at(c - r + r * math.cos(a), z0 + 5.0 + r - r * math.sin(a)) for a in q]
     pts.append(at(0, z0 + 5.0))
     plate = geo.prism("door_arm", pts, "y", y0, y1, m["base"], 0.6, 1)
@@ -144,13 +154,13 @@ def light_bar(m, fine=True):
 
     def slab(name, d0, d1, z0, z1, mat):
         f = [(x, s.main(x, s.BAR) + d0) for x in xs]
-        loop = f + [(x, s.main(x, s.BAR) + d1) for x in reversed(xs)]
+        loop = f + [(x, s.main(x, s.BAR) + (d1 or ledge(x))) for x in reversed(xs)]
         return geo.loft(name, [geo.xy(loop, z0), geo.xy(loop, z1)], mat)
 
     b = s.BAR
     out = [slab("light_bar", 0.5, 1.6, b - 0.75, b + 0.75, m["bar"])]
     out += [slab("light_bar_line", 0.3, 1.0, z, z + 0.4, m["clear"]) for z in (b - 1.15, b + 0.75)]
-    return [slab("light_bar_body", 1.4, LEDGE, b - 1.1, b + 1.1, m["clear"]), *out] if fine else out
+    return [slab("light_bar_body", 1.4, None, b - 1.1, b + 1.1, m["clear"]), *out] if fine else out
 
 
 def release(m):
