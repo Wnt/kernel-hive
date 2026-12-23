@@ -1,4 +1,5 @@
 import type { Ray } from 'three';
+import { isMacPlatform } from '../three/composeKey';
 import type { StreamControlHandle } from '../three/useStreamControl';
 import { deviceDrawingFor } from '../ui/device/deviceRegistry';
 import { createDeviceSender } from '../ui/device/deviceSender';
@@ -99,6 +100,11 @@ export class ModelKeys {
 
   /** A key of the visitor's own keyboard: it is sent as it is, and only shown here. */
   typed(code: string, down: boolean) {
+    // A Mac never reports a key that is let go of while Command is down.
+    if (!down && code.startsWith('Meta') && isMacPlatform()) {
+      this.typing.clear();
+      this.show();
+    }
     const id = this.byCode.get(code);
     if (!id || this.typing.has(id) === down) return;
     if (down) this.typing.add(id);

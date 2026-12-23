@@ -126,9 +126,9 @@ class TestSwitchingHolds(SwitchCase):
         # the visitor was happily driving.
         self.broker.claim("v1", "os2warp")
         on_screen = self.broker.claim("v1", "win311")["clone"]
-        # The idle window (180 s) is a SECOND, shorter clock than the hold, and
-        # it is not what this test is about: a real visitor who is driving has
-        # sent `POST /walkin/engage`, which is what `retime` stands in for here.
+        # The idle window is a SECOND clock beside the hold's, and it is not what
+        # this test is about: a real visitor who is driving has sent
+        # `POST /walkin/engage`, which is what `retime` stands in for here.
         self.broker.retime("v1", on_screen, broker_mod.TTL_SECONDS)
         self.clock[0] += HOLD_SECONDS + 1
         self.broker.tick()

@@ -2615,9 +2615,12 @@ launch RUNNING — a relaunch can happen under a live visitor. Consequences:
 - A **cold-boot fallback** now pauses ~60 s in when unvisited (warmup 0) —
   the same mid-boot pause every QEMU station accepts; the first visitor watches
   the rest of the boot live. Loud, rare, accepted.
-- `labctl reset irix` is unchanged: mamectl-first (`LOADST golden`, guest
-  ends running, the pauser re-pauses it after 60 s idle); its fallback arm is
-  a service restart, which lands paused-at-checkpoint like any start.
+- `labctl reset irix` is a service restart, like the visitor's Restore button
+  (`SH_MAME_RESET_INPROCESS=0`). It used to be an in-process `LOADST golden`,
+  which froze the picture: measured 2026-12-23, `fb.shm`'s sequence number stops
+  at the restore while the guest runs on and its pointer moves, so the stream
+  shows the previous visitor's screen until the service restarts. Do not judge
+  irix by a shot taken after a raw `LOADST`.
 
 Rollback: `IRIX_START_PAUSED=off` restores the run-then-pause launch —
 restore `SH_IDLE_PAUSE_WARMUP_SECS=780` with it, or an unvisited launch is

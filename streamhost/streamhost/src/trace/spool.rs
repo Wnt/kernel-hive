@@ -63,13 +63,13 @@ pub fn log_spool_dir(tile: &str) -> PathBuf {
 /// process can know, and a per-record `sid` is the seam if it ever becomes one.
 pub fn log_batch(tile: &str, records: &[String]) -> String {
     let mut s = String::with_capacity(128 + records.iter().map(|x| x.len() + 1).sum::<usize>());
-    s.push_str("{\"resource\":{\"service.name\":\"kernel-hive-daemon\",\"service.instance.id\":\"");
+    s.push_str("{\"resource\":{\"service.name\":\"kernel-hive-daemon\",\"service.instance.id\":");
     // The tile name is a registry id (`^[a-z0-9-]+$`, enforced by
     // stations-registry.py), so it needs no escaping — but it is escaped
     // anyway, because "the caller always passes a safe value" is the assumption
-    // that eventually is not true.
+    // that eventually is not true. The escaper writes the quotes too.
     crate::trace::push_str_json_pub(&mut s, tile);
-    s.push_str("\",\"session.id\":\"unknown\"},\"logs\":[");
+    s.push_str(",\"session.id\":\"unknown\"},\"logs\":[");
     for (i, rec) in records.iter().enumerate() {
         if i > 0 {
             s.push(',');

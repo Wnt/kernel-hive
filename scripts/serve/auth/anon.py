@@ -1,4 +1,4 @@
-"""The anonymous visitor: a cookie, a 5-minute budget, and one held machine.
+"""The anonymous visitor: a cookie, a 90-minute budget, and one held machine.
 
 The funnel used to run backwards. A stranger reaching the museum was asked for a
 passkey BEFORE they were allowed to touch anything, which is the wrong order for
@@ -10,7 +10,7 @@ browser can edit.
 
 Three facts hold the design up.
 
-  * **The budget belongs to the VISITOR, not to the session.** Five minutes of
+  * **The budget belongs to the VISITOR, not to the session.** Ninety minutes of
     connected time, carried across station switches, reloads and
     back-navigation. If switching machines reset the clock, a stranger could hop
     the pool forever and never convert; trying all three has to cost the same
@@ -56,7 +56,13 @@ COOKIE_NAME = "osg_anon"
 #: How long a stranger may drive before the wall. Connected time, not wall
 #: clock: a visitor who claims, leaves the tab and comes back an hour later
 #: still has whatever they had left.
-BUDGET_SECONDS = 300
+BUDGET_SECONDS = 90 * 60
+
+#: How long an engaged visitor's page may stay silent before their machine goes
+#: back. The page asks for `/walkin/state` every 15 seconds while it is open, so
+#: this silence is a phone that was locked, a browser that was killed or a
+#: network that is gone: none of them could release the machine themselves.
+ABSENT_SECONDS = 120
 
 #: How long a claimed machine may sit UN-ENGAGED before the pool takes it back.
 #:
@@ -73,7 +79,7 @@ BUDGET_SECONDS = 300
 #: so this is a slow reader's whole visit plus margin before their machine is
 #: ever at risk. Anything that is NOT a person never touches the guest at all,
 #: and gets its cell recycled inside two minutes rather than holding it until
-#: the 20-minute session TTL. It is deliberately LONGER than the browser's own
+#: the session TTL. It is deliberately LONGER than the browser's own
 #: un-engaged release (`landing/heroPolicy.ts UNENGAGED_GRACE_MS`, 100s): the
 #: page hands its own cell back first, and this is the backstop for a client
 #: that will not, which is exactly the client that cannot be trusted to.
@@ -201,6 +207,7 @@ class _Visit:
         "clone",
         "claimed_at",
         "engaged",
+        "seen",
         "held_clone",
         "held_station",
         "held_until",
@@ -220,6 +227,8 @@ class _Visit:
         # second un-touched grace, and the clock resumes on the next claim.
         self.claimed_at = 0.0
         self.engaged = False
+        # When their page last asked for anything.
+        self.seen = now
         # What is being kept for them after the wall.
         self.held_clone = ""
         self.held_station = ""
@@ -306,7 +315,7 @@ class AnonBudget:
                 visit.claimed_at = 0.0
                 return 0
             visit.clone = clone
-            visit.claimed_at = now
+            visit.claimed_at = visit.seen = now
             visit.since = now if visit.engaged else None
             return self._claim_ttl(visit, left)
 
@@ -344,7 +353,7 @@ class AnonBudget:
         with self._lock:
             visit = self._visits.setdefault(visitor, _Visit(now))
             visit.engaged = True
-            visit.touched = now
+            visit.touched = visit.seen = now
             left = int(max(0, self.budget - self._used(visit, now)))
             if left > 0 and visit.clone and visit.since is None:
                 visit.since = now
@@ -357,6 +366,20 @@ class AnonBudget:
         with self._lock:
             visit = self._visits.get(visitor)
             return bool(visit and visit.engaged)
+
+    def heard(self, visitor: str, now: float | None = None) -> None:
+        """Their page is open and asking."""
+        now = self._now() if now is None else now
+        with self._lock:
+            visit = self._visits.get(visitor)
+            if visit is not None:
+                visit.seen = now
+
+    def absent(self, now: float | None = None) -> list[tuple[str, str]]:
+        """`(visitor, clone)` for every machine whose page has gone silent."""
+        now = self._now() if now is None else now
+        with self._lock:
+            return [(vid, v.clone) for vid, v in self._visits.items() if v.clone and now - v.seen >= ABSENT_SECONDS]
 
     def unengaged(self, now: float | None = None) -> list[tuple[str, str]]:
         """`(visitor, clone)` for every hold that has never been touched and is

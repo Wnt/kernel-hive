@@ -59,6 +59,7 @@ use tokio::net::UnixStream;
 use tokio::sync::Notify;
 use tokio::time::Instant;
 
+use crate::btn_dwell::BtnDwell;
 use crate::mame_input::{key_for, KeyMap};
 use crate::ptr_grid::{GridReckon, GridStep, PtrGrid};
 use crate::realtime_input::{
@@ -206,6 +207,8 @@ struct Shared {
     grid: Option<PtrGrid>,
     /// `SH_MAMESOCK_KEYMAP`, frozen at construction. None = the IRIX matrix.
     keymap: Option<Arc<KeyMap>>,
+    /// `SH_BTN_MIN_HOLD_MS`, frozen at construction. Zero = edges go straight out.
+    btn_hold: Duration,
 }
 
 pub struct MameSockSink {
@@ -214,6 +217,15 @@ pub struct MameSockSink {
 
 impl MameSockSink {
     pub fn new(path: String, grid: Option<PtrGrid>, keymap: Option<Arc<KeyMap>>) -> Arc<Self> {
+        Self::with_btn_hold(path, grid, keymap, BtnDwell::hold_from_env())
+    }
+
+    fn with_btn_hold(
+        path: String,
+        grid: Option<PtrGrid>,
+        keymap: Option<Arc<KeyMap>>,
+        btn_hold: Duration,
+    ) -> Arc<Self> {
         match grid {
             Some(g) => eprintln!(
                 "[input-router] mamesock sink socket={path} count-grid {}x{}",
@@ -238,6 +250,7 @@ impl MameSockSink {
             closed: AtomicBool::new(false),
             grid,
             keymap,
+            btn_hold,
         });
         tokio::spawn(mamesock_task(path, shared.clone()));
         let log_shared = shared.clone();
@@ -595,6 +608,7 @@ async fn run_connection(
     // already-released button away), a fresh statement of the current target,
     // then re-press whatever the visitor is still holding.
     let mut outstanding = AckLedger::default();
+    let mut dwell = BtnDwell::new(shared.btn_hold);
     let mut preamble = vec![
         Cmd::edge("UP1"),
         Cmd::edge("UP2"),
@@ -610,14 +624,26 @@ async fn run_connection(
     }
 
     loop {
+        // Set when the head of the queue is a button edge still inside its
+        // dwell: nothing behind it may overtake it.
+        let mut held_until;
         loop {
+            let now = Instant::now();
             let next = {
                 let mut p = shared.pending.lock().unwrap();
+                held_until = p
+                    .ordered
+                    .front()
+                    .and_then(|cmd| dwell.wait_until(&cmd.line, now));
+                if held_until.is_some() {
+                    break;
+                }
                 p.ordered
                     .pop_front()
                     .or_else(|| p.latest_move.take().map(|(x, y)| Cmd::movea(x, y)))
             };
             let Some(cmd) = next else { break };
+            dwell.sent(&cmd.line, now);
             if let Err(e) = send_cmd(wr, seq, cmd, &mut outstanding).await {
                 eprintln!("[mamesock] write failed: {e}; reconnecting");
                 return;
@@ -630,6 +656,8 @@ async fn run_connection(
         let deadline = outstanding.deadline();
         tokio::select! {
             _ = shared.notify.notified() => {}
+            _ = tokio::time::sleep_until(held_until.unwrap_or_else(Instant::now)),
+                    if held_until.is_some() => {}
             line = lines.next_line() => match line {
                 Ok(Some(line)) => on_reply(&line, &mut outstanding),
                 Ok(None) => {

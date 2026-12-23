@@ -41,8 +41,10 @@ carry (`00c02750` on every bake so far).
 - **Pointer 1:1.** Seven `MOVEA` targets across the screen; the arrow's red pixels
   sat at the same (-2, +2) from every target that leaves them visible.
 - **Mouse.** Double-click opens the Workbench1.3 disk and the Shell; the right
-  button pulls down the Workbench menu. FS-UAE samples the buttons once a frame, so
-  the daemon holds a press for 150 ms.
+  button pulls down the Workbench menu. FS-UAE samples the buttons once a frame, so a
+  press must last: one 10 ms click in three was lost on 2026-12-23 and a 10 ms
+  double-click did nothing. `SH_BTN_MIN_HOLD_MS=150` stretches them, but only from the
+  daemon build that has `btn_dwell.rs`: before it the mamesock sink ignored the setting.
 - **Keys.** `makedir` and `dir` typed into the Shell.
 - **Sound.** The drive's clicks and motor reach the FIFO (peak 21844 of 32767).
 
@@ -62,15 +64,14 @@ carry (`00c02750` on every bake so far).
   half a minute before the desktop appears. Wait for the disk icon, not for a still
   picture.
 
-## Rollback to the kiosk
+## Before 2026-12-23
 
-Until 2026-12-23 the station was a Debian 12 guest running the distribution's
-FS-UAE 3.1.66 in a window. The mouse went through as relative motion, so the
-Amiga's pointer drifted 75 to 180 pixels away from the visitor's. The kiosk's disk
-(with its `golden` snapshot) and launcher are kept in the station dir as
-`overlay.qcow2.debridged-bak` and `qemu-streamhost.sh.debridged-bak`.
-[`../lab/DEBRIDGE-ROLLBACK.md`](../lab/DEBRIDGE-ROLLBACK.md) has the three moves; the
-repo side is a revert of the conversion commit.
+The station was a Debian 12 guest running the distribution's FS-UAE 3.1.66 in a
+window. The mouse went through as relative motion, so the Amiga's pointer drifted
+75 to 180 pixels away from the visitor's. The kiosk's disk and launcher were
+deleted on 2026-12-23 once the new station had passed its browser check. Going back
+means the revision of `scripts/build-guests/tiles/amiga.sh` before commit
+`8c2fa04a`, which built it.
 
 ## License / media provenance (copyrighted media — free in this private collection; binaries NEVER committed)
 The Kickstart ROM + Workbench ADF are copyrighted Commodore/Cloanto property,

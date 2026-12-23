@@ -306,6 +306,9 @@ phase_configure() {
   guest_shutdown
 }
 
+# Phase P: the museum's printer (LaserWriter 8.5.1, an LPR desktop printer).
+# shellcheck source=/dev/null
+. "$HERE/macos753-print/phase.sh"
 # Phase E: the checkpoint, on the PRODUCTION device set (dbus display + dbus
 # audio), because a checkpoint is only valid for the device set it was baked on.
 phase_checkpoint() {
@@ -377,6 +380,7 @@ main() {
       phase_grow
       phase_install
       phase_configure
+      phase_print
       phase_checkpoint
       ;;
     --qemu) phase_qemu ;;
@@ -387,8 +391,9 @@ main() {
       ;;
     --install) phase_install ;;
     --configure) phase_configure ;;
+    --print) phase_print ;;
     --checkpoint) phase_checkpoint ;;
-    *) die "usage: $0 [--all|--qemu|--media|--disk|--install|--configure|--checkpoint]" ;;
+    *) die "usage: $0 [--all|--qemu|--media|--disk|--install|--configure|--print|--checkpoint]" ;;
   esac
 }
 

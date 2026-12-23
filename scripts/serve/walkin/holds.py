@@ -4,7 +4,7 @@ The pool's founding invariant is that **a clone is never handed to a second
 visitor** — a session ends, the machine is destroyed, the next visitor's comes
 off the golden. This module does not weaken that. It adds the one case where a
 machine outlives the session that was on it *for the same human*: the anonymous
-stranger who has just run out of their five minutes and is being asked to make
+stranger who has just run out of their intro time and is being asked to make
 a passkey.
 
 Recycling their clone at that moment would make the ask hollow. The strongest
@@ -28,11 +28,8 @@ decorative instead of real:
     running behind a wall.
   * **The idle reap must not eat the hold.** `last_input_at` is written by
     `POST /walkin/engage` (`walkin/routes.py::_engage`) and by nothing else, so
-    without a restamp at freeze time the ordinary 180-second idle window would
-    still be counting from whenever the visitor last engaged — which, once a
-    budget can run longer than three minutes, is well before the wall itself
-    (`retime`, below, exempts the same session from that window the instant it
-    starts spending; freezing is the second half, for the moment it stops).
+    without a restamp at freeze time the ordinary idle window would still be
+    counting from whenever the visitor last engaged.
     Freezing therefore restamps `last_input_at`, which is the only honest thing
     to do with it: the visitor is not idle, they are stopped.
 
@@ -190,7 +187,7 @@ class Holding:
         **A session whose clock already ran out is retired, not frozen**, and
         that distinction is the whole difference between a hold and an exploit:
         freezing an expired session would hand it `HOLD_SECONDS` of fresh life,
-        so a visitor whose twenty minutes (or whose anonymous budget) were spent
+        so a visitor whose turn (or whose anonymous budget) were spent
         could keep resurrecting the same machine by pressing the switcher. It
         also broke the ledger's oldest promise out loud — `test_broker
         .test_a_reload_after_the_clock_ran_out_gets_a_fresh_clone` went red the
@@ -440,16 +437,6 @@ class Holding:
         the caller is `POST /walkin/engage`, which any visitor can send as often
         as they like. A re-arm that could push `expires_at` out would be a
         browser voting itself more time.
-
-        **It also takes this session out of the ordinary idle reap**
-        (`session.idle_exempt`, `Broker.tick`). `note_input` — the only thing
-        that keeps the idle window's clock current — has exactly one caller,
-        this session's own `POST /walkin/engage`, and that fires once per clone
-        (`landing/useHeroSession.ts noteInput`). A budget under three minutes
-        never noticed, because its own deadline always arrived first; one over
-        three minutes would otherwise be cut short by a window nothing is
-        refreshing, while the visitor is still driving. `expires_at` — set
-        above, never lengthened — remains the backstop regardless.
         """
         with self._lock:
             member = self._members.get(identity)
@@ -457,7 +444,6 @@ class Holding:
                 raise BrokerError(f"{identity} is not yours")
             now = self._now()
             member.session.expires_at = min(member.session.expires_at, now + max(0.0, float(ttl)))
-            member.session.idle_exempt = True
             return member.session.ttl_left(now)
 
     def ticket_ttl_for(self, identity: str, default: int) -> int:

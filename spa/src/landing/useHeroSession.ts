@@ -16,6 +16,7 @@ import {
   type HeroPhase,
 } from './heroSession';
 import {
+  ENGAGE_EVERY_MS,
   budgetRunning,
   graceSecondsLeft,
   heroPlayable,
@@ -149,9 +150,9 @@ export function useHeroSession(pinned: string | null = null): HeroSession {
   // says nothing about the guest — but proof a person is here, so it pushes the
   // un-engaged release out instead of cancelling it.
   const lastPresenceRef = useRef<number | null>(null);
-  // The clone the server has already been told about, so one visitor tapping
-  // ten times sends one request per machine and not ten.
-  const engagedCloneRef = useRef<string | null>(null);
+  // The clone the server was last told about and when, so a visitor typing away
+  // sends one request a minute and not one per key.
+  const toldRef = useRef<{ clone: string; at: number } | null>(null);
   const hiddenSinceRef = useRef<number | null>(isVisible() ? null : Date.now());
   const attemptsRef = useRef(0);
   const opRef = useRef(0);
@@ -311,7 +312,8 @@ export function useHeroSession(pinned: string | null = null): HeroSession {
    * demonstrably usable rather than merely painted"
    * (walkin/playTelemetry.ts) — a press on a switcher chip proves a person is
    * on the page and proves nothing about the guest. And this is the event the
-   * SERVER's clock starts on: `POST /walkin/engage` is reported once per clone,
+   * SERVER's clock starts on: `POST /walkin/engage` is reported at once for
+   * a new clone and then once a minute (the idle window counts from it),
    * fire-and-forget, because the request is a NOTIFICATION and the visitor must
    * not wait on it to keep typing. A dropped one costs them nothing — their
    * minute simply has not started yet — and the server's un-engaged sweep is
@@ -323,13 +325,15 @@ export function useHeroSession(pinned: string | null = null): HeroSession {
     setEngaged(true);
     telRef.current?.drove();
     const clone = heldClone(phaseRef.current);
-    if (clone && engagedCloneRef.current !== clone) {
-      engagedCloneRef.current = clone;
+    const told = toldRef.current;
+    if (clone && (told?.clone !== clone || Date.now() - told.at >= ENGAGE_EVERY_MS)) {
+      const telling = { clone, at: Date.now() };
+      toldRef.current = telling;
       void engageWalkin(clone).catch(() => {
-        // Let the next machine try again: an engage that never landed is a
+        // Let the next press try again: an engage that never landed is a
         // clock that never started, and the visitor should not be charged for
         // a request they cannot see.
-        if (engagedCloneRef.current === clone) engagedCloneRef.current = null;
+        if (toldRef.current === telling) toldRef.current = null;
       });
     }
   }, [notePresence]);

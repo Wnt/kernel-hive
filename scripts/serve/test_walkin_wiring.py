@@ -291,23 +291,21 @@ class WalkinWiring(unittest.TestCase):
         self.assertEqual(state["access"], "closed")
         self.assertEqual(state["closeReason"], "WALKIN_CLOSED")
 
-    def _reap_by_ttl(self):
+    def _reap_by_ttl(self, seconds):
         """Run the watchdog with its clock wound past the TTL, then put it back.
 
-        The TTL is twenty minutes and a test may not wait for it, but the reap
+        The TTL is ninety minutes and a test may not wait for it, but the reap
         has to be the REAL one: `set_access("closed")` ends sessions too and is
         the one reason that must NOT leave a readable verdict, so closing the
         plane would prove the opposite of what this is for.
         """
-        from walkin import broker as walkin_broker  # noqa: PLC0415
-
         real = self.broker._now
         orphans = self.broker.reap_orphans
         # `tick` also sweeps orphan clone DIRECTORIES, which goes through
         # `clone-guard` — not installed under a test interpreter, and not what
         # this is exercising. The session half of the tick is the real one.
         self.broker.reap_orphans = lambda: []
-        self.broker._now = lambda: real() + walkin_broker.TTL_SECONDS + 1
+        self.broker._now = lambda: real() + seconds + 1
         try:
             self.broker.tick()
         finally:
@@ -338,7 +336,7 @@ class WalkinWiring(unittest.TestCase):
         status, doc, _ = self.get(endpoint, cookie=cookie)
         self.assertEqual(status, 200, doc)
 
-        self._reap_by_ttl()
+        self._reap_by_ttl(claim["ttlSeconds"])
 
         status, gone, _ = self.get(endpoint, cookie=cookie)
         self.assertEqual(status, 410, f"a reaped stranger must be told why, not refused: {gone}")
@@ -351,7 +349,7 @@ class WalkinWiring(unittest.TestCase):
         status, claim, _ = self.get("/walkin/claim", method="POST", body={}, cookie=cookie)
         self.assertEqual(status, 200, claim)
         clone = claim["clone"]
-        self._reap_by_ttl()
+        self._reap_by_ttl(claim["ttlSeconds"])
 
         # Their own clone: explained.
         self.assertEqual(self.get(f"/signal/{clone}.json", cookie=cookie)[0], 410)

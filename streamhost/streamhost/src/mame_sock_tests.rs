@@ -478,3 +478,39 @@ fn edge_cmds_keep_mamecmd_order_and_bits() {
     assert_eq!(lines(0b001, 0b101), vec!["DOWN2"]); // right press, left held
     assert!(lines(0b010, 0b010).is_empty());
 }
+
+/// `SH_BTN_MIN_HOLD_MS`: a click whose edges arrive in one batch reaches the
+/// module as a press the emulator can sample, and nothing overtakes the edge
+/// that is being held back.
+#[tokio::test(start_paused = true)]
+async fn an_instant_click_is_stretched_to_the_button_dwell() {
+    const HOLD: Duration = Duration::from_millis(150);
+    let (dir, listener) = crate::sink_mock::bind("mame-dwell");
+    let log = crate::sink_mock::spawn_paced_module(listener, HELLO, PACE, is_key, None);
+    let sink = MameSockSink::with_btn_hold(
+        dir.join("ctl.sock").to_str().unwrap().to_string(),
+        None,
+        None,
+        HOLD,
+    );
+    crate::sink_mock::wait_until("healthy + preamble", Duration::from_secs(5), || {
+        sink.health() == SinkHealth::Healthy && log.acked() >= PREAMBLE.len()
+    })
+    .await;
+
+    let t0 = Instant::now();
+    sink.try_pointer_abs(ev(1, 50, 60, 1)).unwrap();
+    sink.try_pointer_abs(ev(2, 50, 60, 0)).unwrap();
+    sink.try_pointer_abs(ev(3, 70, 80, 0)).unwrap();
+    crate::sink_mock::wait_until("the release", Duration::from_secs(5), || {
+        log.verbs().len() >= PREAMBLE.len() + 5
+    })
+    .await;
+
+    assert!(t0.elapsed() >= HOLD, "released after {:?}", t0.elapsed());
+    assert_eq!(
+        log.verbs()[PREAMBLE.len()..],
+        ["MOVEA 50 60", "DOWN1", "MOVEA 50 60", "UP1", "MOVEA 70 80"]
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}

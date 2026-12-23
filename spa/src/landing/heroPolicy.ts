@@ -92,6 +92,16 @@ export const GRACE_WARN_SECONDS = 30;
  */
 export const HIDDEN_GRACE_MS = 30_000;
 
+/**
+ * How long a machine the visitor HAS driven may go without a press or a key.
+ * Shorter than the broker's own window (`walkin/session.py IDLE_SECONDS`, 10
+ * minutes), so that the page hands it back itself and can say why.
+ */
+export const IDLE_GRACE_MS = 9 * 60_000;
+
+/** How often the broker hears again that the visitor is still driving. */
+export const ENGAGE_EVERY_MS = 60_000;
+
 export interface HoldFacts {
   now: number;
   /** When the broker handed this cell over. */
@@ -116,7 +126,7 @@ function untouchedSince(f: Pick<HoldFacts, 'claimedAt' | 'lastPresenceAt'>): num
 }
 
 /** Why the hero is handing its cell back, or null to keep holding. */
-export type ReleaseReason = 'never-driven' | 'hidden';
+export type ReleaseReason = 'never-driven' | 'hidden' | 'idle';
 
 /**
  * Is the visitor's minute running right now?
@@ -149,10 +159,9 @@ export function budgetRunning(f: { holding: boolean; engaged: boolean }): boolea
  *      visitor who pressed one chip and left is still a visitor who left.
  *   3. Engaged, but hidden past the longer grace — a real visitor who left.
  *
- *  A visible, engaged cell is never released here: from that point it is the
- *  broker's TTL and idle windows that own the session (walkin/sessionEnd.ts),
- *  and a second, shorter client-side rule would only end sessions the server
- *  believes are alive.
+ *   4. Engaged and visible, but nothing pressed for IDLE_GRACE_MS — a page left
+ *      open. A turn is long, so without this it would keep the machine from
+ *      the next visitor for the rest of it.
  */
 export function releaseDue(f: HoldFacts): ReleaseReason | null {
   const engaged = f.engagedAt !== null;
@@ -160,6 +169,7 @@ export function releaseDue(f: HoldFacts): ReleaseReason | null {
   if (!engaged && hidden) return 'hidden';
   if (!engaged && f.now - untouchedSince(f) >= UNENGAGED_GRACE_MS) return 'never-driven';
   if (engaged && hidden && f.now - (f.hiddenSince as number) >= HIDDEN_GRACE_MS) return 'hidden';
+  if (engaged && f.now - untouchedSince(f) >= IDLE_GRACE_MS) return 'idle';
   return null;
 }
 

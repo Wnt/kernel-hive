@@ -19,7 +19,7 @@
 #           * builds a SECOND FAT16 disk (D:) from scratch and stages the three
 #             freely-redistributable shareware DOS games on it with launchers,
 #           * cross-builds the Win16 serial pointer agent with OpenWatcom 1.9,
-#             injects it as C:\AGENT.EXE, and registers it in WIN.INI load=, and
+#             injects it as C:\KHPTR.EXE, and registers it in WIN.INI load=, and
 #           * cold-boots the emitted pinned-machine fixture and saves its
 #             loadvm-compatible `golden` snapshot after framebuffer verification.
 #
@@ -71,7 +71,7 @@
 #
 # Idempotent + re-runnable: base image and ZIPs are cached-by-checksum and every
 # output is rebuilt from those clean inputs. OpenWatcom embeds build metadata,
-# so AGENT.EXE is source-reproducible but is not promised byte-identical.
+# so KHPTR.EXE is source-reproducible but is not promised byte-identical.
 ###############################################################################
 set -euo pipefail
 
@@ -264,7 +264,10 @@ printf 'drive c: file="%s" offset=%s\n' "$HDA_IMG" "$HDA_PART_OFFSET" >"$MTOOLSR
 
 # Build the Win16 (NE) COM1 pointer agent with the pinned OpenWatcom 1.9. Win16
 # headers are in h/win; the generic DOS/OS2 INCLUDE path cannot find windows.h.
-AGENT_EXE="${RUN_DIR}/AGENT.EXE"
+# The file must not be called AGENT.EXE: wlink takes the NE module name from the
+# output name, and Windows 3.x starts no second program with a loaded module's
+# name, so the Forte Agent newsreader (C:\AGENT\AGENT.EXE) would stay a dead icon.
+AGENT_EXE="${RUN_DIR}/KHPTR.EXE"
 log "C: building Win16 serial agent with OpenWatcom 1.9"
 (
   cd "$RUN_DIR"
@@ -273,7 +276,7 @@ log "C: building Win16 serial agent with OpenWatcom 1.9"
     INCLUDE="$WATCOM_ROOT/h/win:$WATCOM_ROOT/h" \
     wcl -q -bcl=windows -mc -fe="$AGENT_EXE" "$AGENT_SRC"
 )
-file "$AGENT_EXE" | grep -q 'NE .*MS Windows 3.00' || die "AGENT.EXE is not a Win16 NE executable"
+file "$AGENT_EXE" | grep -q 'NE .*MS Windows 3.00' || die "KHPTR.EXE is not a Win16 NE executable"
 log "C: agent built ($(size_of "$AGENT_EXE") bytes, sha256 $(sha_of "$AGENT_EXE"))"
 
 orig_autoexec="${RUN_DIR}/AUTOEXEC.orig"
@@ -304,8 +307,8 @@ log "C: ready — AUTOEXEC.BAT patched, original saved as C:\\AUTOEXEC.RTT"
 # Install and auto-start the serial pointer agent. The pristine base has an
 # empty [windows] load= line; replacing that line is deterministic and starts
 # the hidden Win16 app whenever AUTOEXEC.BAT launches Windows.
-log "C: injecting C:\\AGENT.EXE and registering WIN.INI [windows] load="
-MTOOLSRC="$MTOOLSRC_C" mcopy -o "$AGENT_EXE" "c:/AGENT.EXE"
+log "C: injecting C:\\KHPTR.EXE and registering WIN.INI [windows] load="
+MTOOLSRC="$MTOOLSRC_C" mcopy -o "$AGENT_EXE" "c:/KHPTR.EXE"
 winini_orig="${RUN_DIR}/WIN.orig.ini"
 winini_new="${RUN_DIR}/WIN.new.ini"
 MTOOLSRC="$MTOOLSRC_C" mtype "c:/WINDOWS/WIN.INI" >"$winini_orig"
@@ -316,16 +319,16 @@ awk '
     line=$0; sub(/\r$/, "", line)
     if (line ~ /^\[/) in_windows=(tolower(line) == "[windows]")
     if (in_windows && tolower(line) ~ /^load=/) {
-      print "load=C:\\AGENT.EXE"; replaced=1; next
+      print "load=C:\\KHPTR.EXE"; replaced=1; next
     }
     print line
   }
   END { if (!replaced) exit 42 }
 ' "$winini_orig" | sed 's/$/\r/' >"$winini_new" || die "WIN.INI [windows] load= line not found"
 MTOOLSRC="$MTOOLSRC_C" mcopy -o "$winini_new" "c:/WINDOWS/WIN.INI"
-MTOOLSRC="$MTOOLSRC_C" mtype "c:/WINDOWS/WIN.INI" | tr -d '\r' | grep -xF 'load=C:\AGENT.EXE' >/dev/null ||
+MTOOLSRC="$MTOOLSRC_C" mtype "c:/WINDOWS/WIN.INI" | tr -d '\r' | grep -xF 'load=C:\KHPTR.EXE' >/dev/null ||
   die "WIN.INI agent autostart verification failed"
-log "C: serial agent installed; Windows autostart is load=C:\\AGENT.EXE"
+log "C: serial agent installed; Windows autostart is load=C:\\KHPTR.EXE"
 
 # ---------------------------------------------------------------------------
 # 2b. FONT/TEXT FIX — force the CPU-rendered STANDARD VGA display driver.
@@ -678,8 +681,8 @@ exit "$verify_rc"
 #   C: hda.img (256 MB raw, FAT16 @ sector 63)
 #      \AUTOEXEC.BAT       (patched: auto `win`, then games prompt + D: PATH)
 #      \AUTOEXEC.RTT       (untouched rtts original, ends `fdapm poweroff`)
-#      \AGENT.EXE          (Win16 COM1 pointer agent, OpenWatcom 1.9 NE binary)
-#      \WINDOWS\WIN.INI    ([windows] load=C:\AGENT.EXE auto-start)
+#      \KHPTR.EXE          (Win16 COM1 pointer agent, OpenWatcom 1.9 NE binary)
+#      \WINDOWS\WIN.INI    ([windows] load=C:\KHPTR.EXE auto-start)
 #      \WINDOWS\WIN.RTT    (untouched rtts original WIN.INI)
 #      \WINDOWS\SYSTEM.INI (patched: display.drv=vga.drv, 386grabber=vga.3gr —
 #                           CPU-rendered VGA so all GUI text renders under QEMU)

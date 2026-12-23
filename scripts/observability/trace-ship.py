@@ -64,6 +64,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import ssl
 import sys
 import urllib.error
@@ -124,6 +125,11 @@ def record_count(path: Path, key: str) -> int:
         return 0
 
 
+# Daemons built before 2026-12-23 wrote the station as ""win95"", which is no JSON:
+# every log batch was refused and sent again every two minutes, for ever.
+DOUBLE_QUOTED = re.compile(rb'("service\.instance\.id":)""([a-z0-9-]+)""')
+
+
 def stamp_batch_id(body: bytes, name: str) -> bytes:
     """Name the batch after its spool file, for the LOG lane's idempotency.
 
@@ -137,7 +143,7 @@ def stamp_batch_id(body: bytes, name: str) -> bytes:
     is what refuses it, and rewriting it first would only change the error.
     """
     try:
-        doc = json.loads(body)
+        doc = json.loads(DOUBLE_QUOTED.sub(rb'\1"\2"', body))
     except ValueError:
         return body
     if not isinstance(doc, dict):

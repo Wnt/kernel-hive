@@ -17,6 +17,7 @@ class Kit:
         self.big = []
         self.small = []  # (material, points, faces, uv0, flat: one loose face)
         self.lights = []  # area lights: centre, facing, width, height, watts, colour
+        self.spreads = {}  # of those area lights that shine in a cone: which one, its angle in degrees
         self.points = []  # point lights: centre, radius, watts, colour
         self.glow = []  # emitters seen by the bake only: 4 points, colour, strength
         self.materials = {}
@@ -235,7 +236,9 @@ class Kit:
         self.mesh(material, points, faces)
 
     # -- light ----------------------------------------------------------------
-    def area(self, x, y, z, facing, w, h, watts, color=(1, 0.95, 0.87)):
+    def area(self, x, y, z, facing, w, h, watts, color=(1, 0.95, 0.87), spread=180):
+        if spread < 180:
+            self.spreads[len(self.lights)] = spread
         self.lights.append((self.place([(x, y, z)])[0], self.turn(facing), w, h, watts, color))
 
     def point(self, x, y, z, r, watts, color=(1, 0.8, 0.55)):

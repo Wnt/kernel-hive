@@ -17,8 +17,8 @@ describe('reason codes', () => {
   });
 
   it('says how long the session was, in the numbers the broker used', () => {
-    expect(walkinReasonCopy('WALKIN_TTL', { ttlSeconds: 1200 }).title).toBe('Your 20 minutes are up.');
-    expect(walkinReasonCopy('WALKIN_IDLE', { idleSeconds: 180 }).title).toBe('Ended after 3 minutes idle.');
+    expect(walkinReasonCopy('WALKIN_TTL', { ttlSeconds: 5400 }).title).toBe('Your 90 minutes are up.');
+    expect(walkinReasonCopy('WALKIN_IDLE', { idleSeconds: 600 }).title).toBe('Ended after 10 minutes idle.');
     expect(walkinReasonCopy('WALKIN_TTL', { ttlSeconds: 600 }).title).toBe('Your 10 minutes are up.');
   });
 
@@ -32,13 +32,13 @@ describe('reason codes', () => {
     expect(copy.detail).toContain('still here');
     // The number follows the server, so a retuned budget cannot make it lie —
     // and it reads as MINUTES, this module's own convention elsewhere
-    // ('Your 20 minutes are up.', 'Ended after 3 minutes idle.'), not seconds.
+    // ('Your 90 minutes are up.', 'Ended after 10 minutes idle.'), not seconds.
     expect(walkinReasonCopy('WALKIN_ANON_BUDGET', { budgetSeconds: 600 }).title)
       .toBe('Your 10 minutes of intro time are up.');
     // No windows at all ⇒ the system fallback. `WalkinPlay.tsx`'s `EndedCard`
     // is the one production caller that never passes `budgetSeconds` — this
     // has to match the live server's default or that surface lies.
-    expect(walkinReasonCopy('WALKIN_ANON_BUDGET').title).toBe('Your 5 minutes of intro time are up.');
+    expect(walkinReasonCopy('WALKIN_ANON_BUDGET').title).toBe('Your 90 minutes of intro time are up.');
   });
 
   it('finds the budget code on the refusal body the server actually sends', () => {
@@ -69,8 +69,8 @@ describe('resolveEndReason', () => {
   it('falls back to the facts the client can see', () => {
     expect(resolveEndReason({ access: 'closed', allowed: false })).toBe('WALKIN_CLOSED');
     expect(resolveEndReason({ secondsLeft: 0 })).toBe('WALKIN_TTL');
-    expect(resolveEndReason({ idleSeconds: 200 })).toBe('WALKIN_IDLE');
-    expect(resolveEndReason({ idleSeconds: 200, idleWindowSeconds: 600 })).toBeNull();
+    expect(resolveEndReason({ idleSeconds: 600 })).toBe('WALKIN_IDLE');
+    expect(resolveEndReason({ idleSeconds: 200 })).toBeNull();
   });
 
   it('claims nothing when no walk-in fact explains the drop', () => {

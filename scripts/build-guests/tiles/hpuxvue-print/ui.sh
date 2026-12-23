@@ -66,4 +66,9 @@ if ! grep -q "kernel-hive (hpuxvue-print)" Mosaic; then
   cat Mosaic.prekh /tmp/Mosaic.print >Mosaic
   chmod 444 Mosaic
 fi
+
+# 5. Mail opens on its messages, not on "create $HOME/.elm (y/n)?".
+for d in /.elm /Mail; do
+  [ -d $d ] || { mkdir $d && chmod 700 $d; }
+done
 echo KH_UI_OK

@@ -26,7 +26,7 @@ export const WALKIN_CLOSED_COPY = 'Walk-in access is currently closed.';
  *  That wall is where a visitor actually meets the end of the intro time, so it
  *  gets warm, fixed words. walkinReasonCopy below is the SYSTEM fallback for
  *  anywhere else the code surfaces, and follows this module's own convention of
- *  naming the window ("Your 20 minutes are up."). The two differ on purpose. */
+ *  naming the window ("Your 90 minutes are up."). The two differ on purpose. */
 export const WALKIN_ANON_BUDGET_COPY = 'Your intro time is up.';
 
 // No code is a substring of another, so the scan order below carries no meaning.
@@ -48,7 +48,7 @@ export interface WalkinReasonCopy {
 /**
  * Copy for one code. `ttlSeconds` / `idleSeconds` / `budgetSeconds` are the
  * numbers the SERVER actually ran with, so the sentence stays true if the
- * windows are retuned; the ledger's defaults (1200s TTL, 180s idle, 300s
+ * windows are retuned; the ledger's defaults (5400s TTL, 600s idle, 5400s
  * anonymous budget) are the fallback — the one production caller with no
  * budget window of its own to pass (`WalkinPlay.tsx`'s `EndedCard`) relies on
  * this default matching the live server's.
@@ -57,9 +57,9 @@ export function walkinReasonCopy(
   reason: WalkinReason,
   windows: { ttlSeconds?: number; idleSeconds?: number; budgetSeconds?: number } = {},
 ): WalkinReasonCopy {
-  const ttlMinutes = Math.max(1, Math.round((windows.ttlSeconds ?? 1200) / 60));
-  const idleMinutes = Math.max(1, Math.round((windows.idleSeconds ?? 180) / 60));
-  const budgetMinutes = Math.max(1, Math.round((windows.budgetSeconds ?? 300) / 60));
+  const ttlMinutes = Math.max(1, Math.round((windows.ttlSeconds ?? 5400) / 60));
+  const idleMinutes = Math.max(1, Math.round((windows.idleSeconds ?? 600) / 60));
+  const budgetMinutes = Math.max(1, Math.round((windows.budgetSeconds ?? 5400) / 60));
   switch (reason) {
     case 'WALKIN_CLOSED':
       return {

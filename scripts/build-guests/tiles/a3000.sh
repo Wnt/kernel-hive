@@ -136,6 +136,24 @@ cp "$SSHD" "$SS"
 log "Startup-Sequence edit (floppy Startup-sequence -> Startup-sequence.HD, no PickMap branch):"
 cat "$WORK/startup-sequence.diff" >&2
 
+# --- put merged drawers' icons beside each other ----------------------------
+# Every icon keeps the place its own floppy gave it, so after the merge the System
+# drawer covered Shell, Tools covered Prefs and CLI covered Fountain: a visitor could
+# not click what was underneath. A .info file holds the position at byte 58 (x, y)
+# and, for a disk or drawer, the window's height at byte 84.
+python3 - "$S" <<'PY'
+import struct, sys
+for name, x, y in (("Shell", 116, 1), ("Prefs", 104, 63), ("System/Fountain", 270, 4)):
+    path = f"{sys.argv[1]}/{name}.info"
+    data = bytearray(open(path, "rb").read())
+    data[58:66] = struct.pack(">ii", x, y)
+    open(path, "wb").write(data)
+path = f"{sys.argv[1]}/disk.info"
+data = bytearray(open(path, "rb").read())
+data[84:86] = struct.pack(">h", 132)
+open(path, "wb").write(data)
+PY
+
 # --- write the merge tree onto the hardfile ---------------------------------
 (cd "$S" && find . -mindepth 1 -maxdepth 1) | sed 's|^\./||' | while read -r c; do
   "$XDFTOOL" "$HDF" write "$S/$c" "$c"

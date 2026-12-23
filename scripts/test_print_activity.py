@@ -30,6 +30,7 @@ class Registry(unittest.TestCase):
         by_ip = print_senders.load_registry(ROOT / "registry" / "stations")
         self.assertEqual(by_ip["10.99.0.35"], "freebsd411")
         self.assertEqual(by_ip["10.99.0.14"], "solaris")
+        self.assertEqual(by_ip["10.99.0.23"], "macos753")
         self.assertNotIn(PRINTER, by_ip)  # the printer does not print to itself
         self.assertNotIn("10.99.0.1", by_ip)  # labhost is no station
 

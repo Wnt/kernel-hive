@@ -18,9 +18,10 @@ import { Loupe } from './loupe';
 import { Outline } from './outline';
 import { drawBoard, drawCard, fontsReady, type Label } from './paper';
 import { buildPlace, gainOf, lightOf, printCard, type HallMachine, type Place, type TourPart, type Unit } from './place';
-import { FURNITURE } from './guest';
+import { Darkroom } from './picture';
 import { Printers } from './printers';
 import { Seat, screensOf } from './seat';
+import { shapesOf } from './shapes';
 import { Spent } from './spent';
 import { inOrder, type Stop, type Thing, type Tour } from './tour';
 import { warm } from './warm';
@@ -68,6 +69,7 @@ export class Hall {
   private veils: (Mesh | null)[];
   private ray = new Raycaster();
   private resizing: ResizeObserver;
+  private resized = false;
   private dirty = true;
   private before = performance.now();
   private said = '';
@@ -83,6 +85,7 @@ export class Hall {
   /** Called after each picture, for what the page draws over it. */
   onDrawn: (() => void) | null = null;
   private outline = new Outline();
+  private darkroom: Darkroom;
   private boards: StandingBoard[] = [];
   private printedPart = -1;
   private glass: Glass;
@@ -100,10 +103,12 @@ export class Hall {
   ) {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.toneMapping = AgXToneMapping;
+    this.renderer.localClippingEnabled = true;
+    this.darkroom = new Darkroom(this.renderer, (draw) => this.exact.plainly(draw));
     this.scene.add(this.sky);
     const warmed = (root: Object3D) => {
       this.keys.prepare(root);
-      return warm(root, this.scene, this.renderer, this.camera, () => this.closed);
+      return warm(root, this.scene, this.renderer, this.camera, this.darkroom.develops, () => this.closed);
     };
     this.exact = new ExactModels(this.renderer, this.scene, this.shelf, () => this.redraw(), warmed);
     this.bench = new Bench(this.exact, (place, machines) => BareTable.load(this.renderer, place, machines),
@@ -123,7 +128,8 @@ export class Hall {
     this.places = tour.parts.map(() => null);
     this.coming = tour.parts.map(() => null);
     this.veils = tour.parts.map((part) => this.veil(part));
-    this.resizing = new ResizeObserver(() => this.resize());
+    // A new size empties the canvas, so it is given only right before the next picture.
+    this.resizing = new ResizeObserver(() => { this.resized = true; });
     this.resizing.observe(canvas.parentElement!);
     canvas.addEventListener('webglcontextrestored', events.onLost);
     this.resize();
@@ -166,10 +172,12 @@ export class Hall {
       for (const machine of place.machines) machine.holder.visible = this.labels.has(machine.id);
       // The room opens with its machines in it, not with their shadows only.
       if (!this.closed) await this.exact.add(place);
-      await warm(place.group, this.scene, this.renderer, this.camera, () => this.closed);
+      await warm(place.group, this.scene, this.renderer, this.camera, this.darkroom.develops, () => this.closed);
       if (this.closed) { disposeTree(place.group); return; }
       this.scene.add(place.group);
       this.places[index] = place;
+      this.exact.surround(place);
+      this.darkroom.open(place, !index);
       const veil = this.veils[index];
       if (veil) this.scene.remove(veil);
       if (!index) this.standBoards(place);
@@ -437,16 +445,17 @@ export class Hall {
     // A machine's box is roomy, to be easy to hit. With something else behind it,
     // such as its card or a board, only the machine itself is in the way.
     const found = hits.length < 2 ? hits[0]
-      : hits.find(({ thing }) => thing.kind !== 'machine' || this.touches(thing)) ?? hits[0];
+      : hits.find(({ thing }, i) => thing.kind !== 'machine'
+        || this.touches(thing, hits.slice(i).find((other) => other.thing.kind !== 'machine')?.distance)) ?? hits[0];
     // The box round a card stands before the buttons printed on it.
     const button = found.thing.kind === 'card' && hits.find(({ thing }) => thing.kind === 'apart');
     return (button || found).thing;
   }
 
-  private touches({ part, station }: { part: number; station: string }) {
+  private touches({ part, station }: { part: number; station: string }, before = Infinity) {
     const machine = this.machine(part, station);
     const shape = machine && (machine.body ?? this.exact.shape(machine));
-    return Boolean(shape) && this.ray.intersectObject(shape!, true).length > 0;
+    return Boolean(shape) && this.ray.intersectObject(shape!, true)[0]?.distance < before;
   }
 
   /** The spot on the floor under a point of the page. */
@@ -472,21 +481,13 @@ export class Hall {
     this.redraw();
   }
 
-  private shapesOf(thing: Thing | null): Object3D[] {
-    if (!thing) return [];
-    if (thing.kind === 'board') return this.boards.filter(({ part }) => part === thing.part).map(({ target }) => target);
-    const machine = this.machine(thing.part, thing.station);
-    if (!machine) return [];
-    const { card, sign } = machine;
-    if (thing.kind === 'away') return sign ? [sign] : [];
-    if (thing.kind === 'card') return card ? [card.mesh] : [];
-    if (thing.kind === 'apart') return card?.buttons.filter(({ unit }) => unit === thing.unit).map(({ frame }) => frame) ?? [];
-    const printed = new Set<Object3D | undefined>([card?.mesh, ...card?.buttons.map(({ frame }) => frame) ?? []]);
-    return machine.holder.children.filter((part) => !printed.has(part) && part.name !== FURNITURE);
+  private shapesOf(thing: Thing | null) {
+    return shapesOf(thing, thing && thing.kind !== 'board' ? this.machine(thing.part, thing.station) : null, this.boards);
   }
 
   private resize() {
     const { clientWidth: w, clientHeight: h } = this.canvas.parentElement!;
+    this.resized = false;
     if (!w || !h) return;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setSize(w, h, false);
@@ -518,6 +519,7 @@ export class Hall {
   private frame(now: number) {
     const dt = Math.min(0.1, (now - this.before) / 1000);
     this.before = now;
+    if (this.resized) this.resize();
     const { visitor, ground, places } = this;
     const loaded = (x: number, z: number) => {
       const part = ground.part(x, z);
@@ -575,7 +577,7 @@ export class Hall {
     this.exact.update(this.camera.position);
     for (const { group } of this.boards) group.visible = part === 0;
     this.renderer.setClearColor(0x000000, 1);
-    this.renderer.render(this.scene, this.camera);
+    if (this.darkroom.draw(this.scene, this.camera, { part, still: this.seat.active, dt, moving })) this.redraw();
     if (this.bench.active) this.outline.set(this.bench.chosen);
     else if (this.seat.active) this.outline.set(this.printers.outlined);
     else if (this.wasAway) this.outline.set(this.shapesOf(this.thing));
@@ -589,9 +591,7 @@ export class Hall {
     this.renderer.setAnimationLoop(null);
     this.resizing.disconnect();
     this.canvas.removeEventListener('webglcontextrestored', this.events.onLost);
-    this.printers.dispose();
-    this.exact.dispose();
-    this.outline.dispose();
+    for (const helper of [this.printers, this.exact, this.outline, this.darkroom]) helper.dispose();
     disposeTree(this.scene);
     this.shelf.dispose();
     this.renderer.dispose();

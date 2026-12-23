@@ -67,7 +67,7 @@ lives under `/auth/` because it is an admin control.
 |---|---|---|---|---|
 | `/walkin/state` | GET | public | — | `{"access":"closed\|invited\|open","pools":[{"os":"os2warp","free":2,"size":3}],"notice":"…"}`, plus `"anon":{…}` for an anonymous caller — §3.4, plus `"holds":[{"os":"win311","clone":"walkin-win311-3","secondsLeft":241}]` when the caller holds frozen machines — §3.5. `holds` is omitted entirely when empty, never sent as `[]` |
 | `/walkin/signup` | POST | public | WebAuthn attestation | `{"handle":"bold-turing","role":"walkin"}` |
-| `/walkin/claim` | POST | **anon**, walkin, viewer, admin | `{"os":"os2warp"}` — **`os` is OPTIONAL** | `{"clone":"walkin-os2warp-3","station":"os2warp","signalEndpoint":"/signal/walkin-os2warp-3.json","ttlSeconds":1200}` or `{"queued":true,"position":2}`. **Idempotent per account** (2026-09-08): a claim for the `os` the account already holds and is still DRIVING answers the SAME clone with `"resumed":true` and the TTL that is LEFT — a reload or back-navigation re-attaches, never restarts the clock. A claim for a different `os` **freezes** the held clone rather than retiring it, and reserves it for this same visitor — §3.5. A claim for an `os` this visitor already has FROZEN thaws that same clone (same qcow2, same vmstate, same screen), also answering `"resumed":true`, but with a FRESH TTL, never the remainder of the hold (§3.5). **`os` omitted** (2026-09-10) picks uniformly at random among enabled pools with free capacity, which is how a stranger gets a machine without knowing what to ask for; `station` is the id actually chosen and is present on every claim. **An anonymous caller needs no passkey** and gets `ttlSeconds` = the longest their visit can still last (§3.4): their REMAINING budget once their clock is running, and the un-engaged window on top of it before it is. Never a fresh 300. |
+| `/walkin/claim` | POST | **anon**, walkin, viewer, admin | `{"os":"os2warp"}` — **`os` is OPTIONAL** | `{"clone":"walkin-os2warp-3","station":"os2warp","signalEndpoint":"/signal/walkin-os2warp-3.json","ttlSeconds":5400}` or `{"queued":true,"position":2}`. **Idempotent per account** (2026-09-08): a claim for the `os` the account already holds and is still DRIVING answers the SAME clone with `"resumed":true` and the TTL that is LEFT — a reload or back-navigation re-attaches, never restarts the clock. A claim for a different `os` **freezes** the held clone rather than retiring it, and reserves it for this same visitor — §3.5. A claim for an `os` this visitor already has FROZEN thaws that same clone (same qcow2, same vmstate, same screen), also answering `"resumed":true`, but with a FRESH TTL, never the remainder of the hold (§3.5). **`os` omitted** (2026-09-10) picks uniformly at random among enabled pools with free capacity, which is how a stranger gets a machine without knowing what to ask for; `station` is the id actually chosen and is present on every claim. **An anonymous caller needs no passkey** and gets `ttlSeconds` = the longest their visit can still last (§3.4): their REMAINING budget once their clock is running, and the un-engaged window on top of it before it is. Never a fresh 5400. |
 | `/walkin/engage` | POST | **anon**, walkin, viewer, admin | `{"clone":"…"}` — must be the caller's own | `{"ok":true}` plus `"anon":{…}` for an anonymous caller. **The visitor touched the machine** (2026-09-10): starts their budget clock, cuts the session back to it, and restamps the broker's idle window — the first production caller `Broker.note_input` has ever had. A clone that is not the caller's is refused **403** `walkin_not_yours`. Idempotent: the second call finds the clock already running. |
 | `/walkin/release` | POST | owner | `{"clone":"…"}` | `{"ok":true}` |
 | `/walkin/reset` | POST | owner | `{"clone":"…"}` | same shape as claim |
@@ -171,16 +171,18 @@ anything.
 |---|---|
 | Role | `anon` — synthesized per request, never stored, never granted by an admin |
 | Identity | cookie `osg_anon`, `HttpOnly; Secure; SameSite=Lax; Path=/`, 30 days |
-| Budget | **300 seconds (5 minutes) of connected time per VISITOR**, not per session, **counted from their first meaningful input** |
+| Budget | **5400 seconds (90 minutes) of connected time per VISITOR**, not per session, **counted from their first meaningful input** |
 | What starts the clock | `POST /walkin/engage` — a real pointer press, tap or key **on the guest**. Never a mousemove, wheel, scroll or focus |
 | Un-engaged release | **120 s** server-side (`anon.UNENGAGED_SECONDS`), **100 s** in the browser (`landing/heroPolicy.ts UNENGAGED_GRACE_MS`) — the page hands its own cell back first, the server is the backstop |
+| Idle release | **10 minutes** without a press, tap or key (`walkin/session.py IDLE_SECONDS`), **9** in the browser (`IDLE_GRACE_MS`); the page repeats `/walkin/engage` once a minute while they drive |
+| Silent page | **120 s** without `GET /walkin/state` (`anon.ABSENT_SECONDS`): a locked phone or a killed browser |
 | Hold after exhaustion | `HOLD_SECONDS` (5 minutes, `walkin/session.py`), on their last clone — the same window as the switch hold (§3.5); `auth/anon.py` imports it rather than keeping its own copy, which used to be 120 s |
 | Broker user id | `anon:<visitor id>` — the pool needs no role model |
 | Refusal | 403 `{"error":"WALKIN_ANON_BUDGET","reason":…,"anon":{…}}` |
 
 ```ts
 anon = {                    // GET /walkin/state, present ONLY for role==='anon'
-  budgetSeconds: number,    // 300
+  budgetSeconds: number,    // 5400
   remainingSeconds: number, // counts DOWN across switches, reloads and back-nav
                             // — but only once `engaged`; before that it stands
                             // still at the full budget
@@ -226,7 +228,7 @@ Seven rules the implementation may not trade away:
    thing that makes holding the socket useless. Registering (`/walkin/signup`)
    promotes the visitor to `walkin`, and `reassign` (§3.5) hands them back
    their LAST-USED machine — the one behind the wall, thawed — with
-   `"resumed":true` and the ordinary 1200 s TTL; any OTHER holds they were
+   `"resumed":true` and the ordinary TTL; any OTHER holds they were
    carrying are released at the same instant rather than left to lapse.
 4. **A station never changes under the visitor.** A different machine comes from
    the visitor pressing a switcher chip and from nothing else. Every route back
@@ -288,8 +290,8 @@ the anonymous budget running out, §3.4): vCPUs are stopped via QMP; the ticket
 door shuts FIRST, under the broker lock, before any QMP round trip, and stays
 shut even if the pause itself fails (a clone that will not pause is destroyed
 rather than left running behind a wall); `last_input_at` is restamped so the
-180-second idle reaper does not eat the hold. That idle window is a SECOND,
-SHORTER clock — it applies only to the machine a visitor is actively DRIVING,
+idle reaper (10 minutes) does not eat the hold. That idle window is a SECOND
+clock — it applies only to the machine a visitor is actively DRIVING,
 and `POST /walkin/engage` is what keeps it fresh; freezing exempts the
 outgoing machine from it the instant it stops being driven.
 

@@ -9,7 +9,7 @@
  *   B n x y     move to (x,y) then click button n    (n 4/5 = wheel: ignored)
  *
  * Build (OpenWatcom 1.9, Win16; -bcl=windows implies -bt=windows):
- *   wcl -bcl=windows -mc -fe=AGENT.EXE agent.c
+ *   wcl -bcl=windows -mc -fe=KHPTR.EXE agent.c
  */
 #include <windows.h>
 #include <string.h>

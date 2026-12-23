@@ -44,7 +44,7 @@ known Windows 95 bug; it is not evidence of a Windows 3.11 VMD service. The docu
 The current path is:
 
 ```text
-streamhost warpd -> Unix serial.sock -> QEMU COM1 -> Win16 AGENT.EXE message queue
+streamhost warpd -> Unix serial.sock -> QEMU COM1 -> Win16 KHPTR.EXE message queue
                move -> SetCursorPos
              button -> delayed QEMU PS/2 button (preferred), or window PostMessage
 ```
@@ -334,7 +334,7 @@ Installation is an offline, reversible checkpoint-image operation:
    `C:\WINDOWS\SYSTEM`, and preserve the original `SYSTEM.INI`;
 3. add `device=GALLHID.386` under `[386Enh]`, set `[boot] mouse.drv=GALMOUSE.DRV`, and retain the
    stock `mouse=*vmd`/PS/2 configuration until the DOS-box tests say otherwise;
-4. leave `C:\AGENT.EXE`, its `WIN.INI load=` entry, COM1, and `serial.sock` present for the first
+4. leave `C:\KHPTR.EXE`, its `WIN.INI load=` entry, COM1, and `serial.sock` present for the first
    rollout. The agent may sit idle while the host selects PV input; rollback then requires only a
    launcher/env switch plus the known-good checkpoint, not emergency disk surgery;
 5. add the custom PCI device at an explicit, scratch-validated `pci.0` address/pin to the verbatim

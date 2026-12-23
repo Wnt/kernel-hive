@@ -78,7 +78,7 @@ describe('heroCaption', () => {
     // The second half of the operator's bug: the page used to say "take
     // another" and then hand the visitor a different OS. It now offers back
     // the machine they were on, so the sentence has to name it.
-    for (const stop of ['never-driven', 'hidden', 'left'] as const) {
+    for (const stop of ['never-driven', 'hidden', 'idle', 'left'] as const) {
       expect(heroCaption('stopped', 'win311', stop)).toContain('win311');
     }
   });
@@ -87,13 +87,13 @@ describe('heroCaption', () => {
     // The pool never recycles a used clone, so a machine that comes back is a
     // FRESH copy. Saying "the same machine" and handing over a clean desktop
     // is the one lie on this page a visitor would actually notice.
-    for (const stop of ['never-driven', 'hidden', 'left'] as const) {
+    for (const stop of ['never-driven', 'hidden', 'idle', 'left'] as const) {
       expect(heroCaption('stopped', 'win311', stop)).toMatch(/clean copy/i);
     }
   });
 
   it('never says "disconnected" or leaves a stopped stage wordless', () => {
-    for (const stop of ['never-driven', 'hidden', 'left'] as const) {
+    for (const stop of ['never-driven', 'hidden', 'idle', 'left'] as const) {
       const line = heroCaption('stopped', 'win311', stop);
       expect(line).not.toMatch(/disconnect/i);
       expect(line).toMatch(/bring it back/i);

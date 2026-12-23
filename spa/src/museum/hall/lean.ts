@@ -2,9 +2,16 @@
 // Android stops programs when that runs out: first the screen recorder, then the
 // page itself. So a phone gets smaller pictures and lets go of what is out of sight.
 import { ImageBitmapLoader, Mesh, type Material, type Object3D, type Texture, type WebGLRenderer } from 'three';
+import type { Answer, Ask } from './shrink.worker';
 import type { GLTFLoaderPlugin, GLTFParser } from 'three/addons/loaders/GLTFLoader.js';
 
 export const LEAN = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+/** Gigabytes, as far as the browser tells: Safari never does, others say no more than 8 or so. */
+const memory = () => (navigator as { deviceMemory?: number }).deviceMemory ?? 0;
+const wish = () => new URLSearchParams(window.location.search).get('picture');
+/** Without floor mirror, beams and glow, for phones with little memory. A slow one leaves them
+ *  out by itself (picture.ts); ?picture=full or plain chooses, to measure what they cost. */
+export const PLAIN = LEAN && wish() !== 'full' && (wish() === 'plain' || memory() < 8);
 
 /** Longest sides in pixels: of the pictures one sees, and of those that only shape the shine. */
 export interface Sizes { color: number; other: number }
@@ -27,10 +34,39 @@ export async function shrink(bitmap: ImageBitmap, most: number): Promise<ImageBi
   return w === bitmap.width && h === bitmap.height ? bitmap : resized(bitmap, w, h);
 }
 
+type Helper = (bitmap: ImageBitmap, w: number, h: number) => Promise<Answer>;
+
+/** The worker, once it has said that it runs; null where it does not. */
+let helper: Promise<Helper | null> | null = null;
+
+const callHelper = () => new Promise<Helper | null>((resolve) => {
+  if (typeof Worker === 'undefined') { resolve(null); return; }
+  const worker = new Worker(new URL('./shrink.worker.ts', import.meta.url), { type: 'module' });
+  const waiting = new Map<number, (answer: Answer) => void>();
+  let asked = 0;
+  worker.onerror = () => resolve(null);
+  worker.onmessage = ({ data }: MessageEvent<Answer | 'ready'>) => {
+    if (data === 'ready') {
+      resolve((bitmap, w, h) => new Promise((answer) => {
+        asked += 1;
+        waiting.set(asked, answer);
+        worker.postMessage({ id: asked, bitmap, w, h } satisfies Ask, [bitmap]);
+      }));
+      return;
+    }
+    waiting.get(data.id)?.(data);
+    waiting.delete(data.id);
+  };
+});
+
 /** The picture in another size, in place of the one given. */
 export async function resized(bitmap: ImageBitmap, w: number, h: number): Promise<ImageBitmap> {
-  const small = await createImageBitmap(bitmap, { ...AS_IS, resizeWidth: w, resizeHeight: h, resizeQuality: 'high' });
-  bitmap.close();
+  helper ??= callHelper().catch(() => null);
+  const help = await helper;
+  const { bitmap: given, made } = help ? await help(bitmap, w, h) : { bitmap, made: false };
+  if (made) return given;
+  const small = await createImageBitmap(given, { ...AS_IS, resizeWidth: w, resizeHeight: h, resizeQuality: 'high' });
+  given.close();
   return small;
 }
 

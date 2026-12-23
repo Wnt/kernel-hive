@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import StreamView from '../ui/grid/StreamView';
 import type { OSBinding } from '../three/archetypeRegistry';
 import type { WalkinClaim, WalkinState } from '../data/walkinTypes';
-import { claimWalkin, fetchWalkinState, releaseWalkin, resetWalkin } from './api';
+import { claimWalkin, engageWalkin, fetchWalkinState, releaseWalkin, resetWalkin } from './api';
 import {
   phaseAfterClaim,
   phaseAfterClaimError,
@@ -12,6 +12,7 @@ import {
   releasesCloneOnEnd,
   type Phase,
 } from './playPhase';
+import { ENGAGE_EVERY_MS } from '../landing/heroPolicy';
 import { accessAllows, clockText, resolveEndReason } from './sessionEnd';
 import { walkinReasonCopy, type WalkinReason } from './reasons';
 import { currentAccount } from './passkey';
@@ -33,7 +34,7 @@ import { IdentityBadge } from '../ui/IdentityBadge';
 //      on the cell they still hold (the broker answers the claim `resumed`),
 //      or on a free one — the transitions are playPhase.ts, with tests.
 
-const IDLE_WINDOW_SECONDS = 180;
+const IDLE_WINDOW_SECONDS = 600;
 
 /** The station view's binding for a clone: the station's identity, the CLONE's
  *  endpoint. archetype/accent are cosmetic and safe to default. */
@@ -56,6 +57,7 @@ export default function WalkinPlay() {
   const [secondsLeft, setSecondsLeft] = useState(0);
   const claimRef = useRef<WalkinClaim | null>(null);
   const lastInputRef = useRef(Date.now());
+  const toldAtRef = useRef(0);
   const roleRef = useRef('walkin');
 
   // ---- the claim attempt (playTelemetry.ts) ---------------------------------
@@ -90,6 +92,7 @@ export default function WalkinPlay() {
         telRef.current?.held();
         claimRef.current = next.claim;
         lastInputRef.current = Date.now();
+        toldAtRef.current = 0;
         setSecondsLeft(next.claim.ttlSeconds);
         setPhase(next);
       } catch (reason) {
@@ -179,7 +182,19 @@ export default function WalkinPlay() {
   const noteDeliberateInput = useCallback(() => {
     lastInputRef.current = Date.now();
     telRef.current?.drove();
+    // The broker counts its idle window from what it is told here.
+    if (!claimRef.current || Date.now() - toldAtRef.current < ENGAGE_EVERY_MS) return;
+    toldAtRef.current = Date.now();
+    void engageWalkin(claimRef.current.clone).catch(() => { toldAtRef.current = 0; });
   }, []);
+
+  // The station view takes keys from the window, so they are counted there too.
+  const playing = phase.kind === 'playing';
+  useEffect(() => {
+    if (!playing) return undefined;
+    window.addEventListener('keydown', noteDeliberateInput, true);
+    return () => window.removeEventListener('keydown', noteDeliberateInput, true);
+  }, [noteDeliberateInput, playing]);
 
   if (phase.kind === 'playing') {
     const low = secondsLeft <= 120;
@@ -188,7 +203,6 @@ export default function WalkinPlay() {
         className="walkin-play"
         onPointerDown={noteDeliberateInput}
         onPointerMove={noteInput}
-        onKeyDown={noteDeliberateInput}
       >
         <div className="walkin-play-chrome">
           <span className="walkin-play-name">{phase.resumed ? `Your ${os}, right where you left it` : `Your ${os}`}</span>
@@ -261,7 +275,7 @@ function EndedCard({
 }) {
   const navigate = useNavigate();
   const copy = phase.reason
-    ? walkinReasonCopy(phase.reason, { ttlSeconds: 1200, idleSeconds: IDLE_WINDOW_SECONDS })
+    ? walkinReasonCopy(phase.reason, { ttlSeconds: 5400, idleSeconds: IDLE_WINDOW_SECONDS })
     : null;
   const title = copy?.title ?? 'That session ended.';
   const detail =

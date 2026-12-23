@@ -39,9 +39,11 @@
 #          http://www.mrshowbiz.com/  in C:\Netscape\Users\jj\prefs.js
 #        Navigator Gold 3 (C:\NETSCAPE\NETSCAPE.INI [Main] Home Page) — same.
 #        IE3 (C:\WINDOWS\IEXPLORE.INI [Main] Home Page) — same.
-#      NCSA Mosaic is left alone: it sends no Host: header, so the seamless
-#      no-proxy web cannot serve it (same class of fault as os2warp's
-#      WebExplorer — see docs/lab/retronet/WEB-STATION-os2warp.md).
+#   4. NCSA Mosaic (C:\WINDOWS\MOSAIC.INI) sends no Host: header, so it goes
+#      through the gateway's proxy door like os2warp's WebExplorer, and opens
+#      the same page: http://www.xerox.com/, which a 1996 browser lays out well.
+#   IE5 keeps its home page in the registry (REG.DAT); it is set in its own
+#   Internet Options dialog, not here.
 #
 # Every write preserves CRLF (Windows INI parsing is line-ending sensitive) and
 # is verified back. All mounting inside chroot-guard run-private.
@@ -155,6 +157,16 @@ if os.path.exists(p):
         open(p, "wb").write(nb)
     ok = b"Home Page=http://www.mrshowbiz.com/" in (nb if mode == "prep" else b)
     checks.append((ok, "WINDOWS/IEXPLORE.INI: Home Page -> www.mrshowbiz.com"))
+p = os.path.join(root, "WINDOWS/MOSAIC.INI")
+if os.path.exists(p):
+    b = open(p, "rb").read()
+    want = (b"Home Page=http://www.xerox.com/", b"http_proxy=http://10.99.0.2:3128/")
+    nb = re.sub(rb"(?mi)^Home Page=.*?(\r?)$", want[0] + rb"\1", b, count=1)
+    nb = re.sub(rb"(?mi)^http_proxy=.*?(\r?)$", want[1] + rb"\1", nb, count=1)
+    if mode == "prep" and nb != b:
+        open(p, "wb").write(nb)
+    ok = all(w in (nb if mode == "prep" else b) for w in want)
+    checks.append((ok, "WINDOWS/MOSAIC.INI: www.xerox.com through the proxy door"))
 # Netscape 4.08 (the exhibit): prefs.js of the one profile.
 p = os.path.join(root, "Netscape/Users/jj/prefs.js")
 for cand in ("Netscape/Users/jj/prefs.js", "NETSCAPE.1/USERS/JJ/PREFS.JS"):

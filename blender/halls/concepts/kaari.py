@@ -176,7 +176,7 @@ def arc_lamp(kit, x, z, y, side, watts):
     with kit.at(head[0], y + 2.6, head[1]):
         turned(kit, "shade", [(0.33, 0), (0.32, 0.05), (0.24, 0.12), (0.12, 0.16), (0.02, 0.17)], sides=32)
         turned(kit, "lamp", [(0.0, 0.012), (0.315, 0.012)], sides=32)
-        kit.area(0, -0.02, 0, (0, -1, -0.12), 0.42, 0.42, watts, (1, 0.86, 0.68))
+        kit.area(0, -0.02, 0, (0, -1, -0.12), 0.42, 0.42, watts, (1, 0.86, 0.68), 95)
 
 
 # -- the shell ----------------------------------------------------------------
@@ -657,6 +657,11 @@ def climb(kit, shell, k):
         stop = foot + inwards * (1.3 + 0.35 * lane)
         track(kit, [foot + inwards * 0.02, stop - inwards * 0.09], (0.07, 0.07), "copper", edge=None)
         via(kit, *stop, 0.16)
+        if lane == 0:  # a light sunk in the floor grazes the pier
+            at = foot + inwards * 0.62
+            turned(kit, "copper", [(0.2, 0), (0.2, 0.014), (0.15, 0.014)], *at, sides=28)
+            turned(kit, "lamp", [(0.15, 0.012), (0, 0.012)], *at, sides=28)
+            kit.area(at[0], 0.03, at[1], unit(np.array([-inwards[0] * 0.22, 1, -inwards[1] * 0.22])), 0.24, 0.24, 150, (1, 0.8, 0.54), 100)
 
 
 def eye(kit, shell, r, y):
@@ -688,18 +693,20 @@ def pit(kit):
     turned(kit, "dark", [(r - 0.13, 0.2), (r - 0.13, -0.5), (r - 0.95, -0.52)], x, z, a, b, sides=96)
     turned(kit, "mosaic", [(r - 0.93, -0.5), (r - 0.95, -0.55), (r - 0.9, -0.62), (r - 0.86, -0.75), (r - 0.9, -0.87),
                            (r - 1.0, -0.9)], x, z, a, b, sides=96)
-    back = [(r - 0.14, 0.17), (r - 0.18, 0.21), (r - 0.25, 0.2), (r - 0.29, 0.14), (r - 0.36, -0.3), (r - 0.36, -0.36)]
+    # Tucked under the rim at the back. Each cushion rounds off towards the next one and
+    # meets it in a shallow groove: an open gap would hold no light at all.
+    back = [(r - 0.12, 0.16), (r - 0.18, 0.21), (r - 0.25, 0.2), (r - 0.29, 0.14), (r - 0.36, -0.3), (r - 0.36, -0.36)]
     seat = [(r - 0.36, -0.36), (r - 0.9, -0.33), (r - 0.97, -0.36), (r - 1.0, -0.42), (r - 0.98, -0.5),
             (r - 0.9, -0.53)]
     count = 14
-    for i in range(count):  # separate cushions, a finger apart
-        p, q = a + (b - a) * i / count + 0.002, a + (b - a) * (i + 1) / count - 0.002
-        turned(kit, "seat", back, x, z, p, q, sides=96)
-        turned(kit, "seat", seat, x, z, p, q, sides=96)
-        for end in (p, q):
-            section = [(math.sin(end) * rr + x, yy, -math.cos(end) * rr + z)
-                       for rr, yy in [*back, *seat[1:], (r - 0.14, -0.53)]]
-            kit.mesh("seat", section, [tuple(range(len(section)))])
+    share = np.concatenate([[0, 0.004, 0.012, 0.025, 0.045], np.linspace(0.08, 0.92, 9), [0.955, 0.975, 0.988, 0.996, 1]])
+    sink = 0.022 * (1 - np.sqrt(np.clip(1 - (1 - np.minimum(share, 1 - share).clip(0, 0.045) / 0.045) ** 2, 0, 1)))
+    for i in range(count):
+        angles = a + (b - a) * (i + share) / count
+        for line, inwards in ((back, (0.8, -0.3)), (seat, (0.35, -0.9))):
+            rows = [np.column_stack([x + np.sin(angles) * (rr + sink * inwards[0]), yy + sink * inwards[1],
+                                     z - np.cos(angles) * (rr + sink * inwards[0])]) for rr, yy in line]
+            kit.grid("seat", rows, tuple(rows[0][len(share) // 2] + (0, 3, 0)), crease=180)
     turned(kit, "mosaic", [(r + 0.4, -0.9), (3.0, -0.9)], x, z, sides=96)
     turned(kit, "copper", [(3.0, -0.9), (3.0, -0.885), (2.9, -0.885)], x, z, sides=96)
     turned(kit, "carpet", [(2.92, -0.888), (0, -0.888)], x, z, sides=96)
@@ -769,7 +776,14 @@ def aula(kit, helper):
             out = radial(shell.seams[k])
             x, z = corners[-1]
             pad(kit, side * x, z, 1.25)
-            track(kit, [(side * x, z) + out[[0, 2]] * d for d in (1.2, 5.0, TUNNEL_END + WALL - math.hypot(x, z))], (1.3, 1.3))
+            # It ends a little beside the line on which its room stands, and must meet that room's own lane:
+            # it eases over to the line before the tube that leads there.
+            ahead = out[[0, 2]]
+            start, beside = (side * x, z) @ ahead, (side * x, z) - ((side * x, z) @ ahead) * ahead
+            d = np.concatenate([np.linspace(start + 1.2, 20.4, 40), [TUNNEL_END - 2.5, TUNNEL_END + WALL]])
+            ease = 1 - np.clip((d - start - 1.2) / (20.4 - start - 1.2), 0, 1)
+            ease = ease * ease * (3 - 2 * ease)
+            track(kit, d[:, None] * ahead + ease[:, None] * beside, (1.3, 1.3))
 
     # Six highlights, each on a land of its own at the end of a short track, in the
     # order one meets them walking round: in on the left and back out on that side.
@@ -787,7 +801,7 @@ def aula(kit, helper):
         with kit.at(x, 0.11, z, turn):
             mushroom(kit, "white", 0, 0, 0)
             exhibit(kit, helper, stops, key, 0, 0)
-            arc_lamp(kit, 0, 0, 0, side, 110)
+            arc_lamp(kit, 0, 0, 0, side, 165)
         obstacles.append([x, z, 0.95])
 
     # The name, on the pier between the two middle tunnels.
@@ -801,9 +815,9 @@ def aula(kit, helper):
                   "diagonal": ((-10.6, 1.7, 11.0), (4, 4.3, -5), 66),
                   "highlight": ((1.2, 1.55, 12.7), (4.4, 1.35, 8.0), 52)},
         "signs": signs,
-        "sky": (1.25, 1.5, 1.8),
-        "sun": ((0.42, -1, -0.62), 11.0, (1, 0.9, 0.76)),
-        "exposure": 0.35, "screens": 1.6, "background": "#dfe8ef",
+        "sky": (0.24, 0.42, 0.85),
+        "sun": ((0.42, -1, -0.62), 32.0, (1, 0.88, 0.68)),
+        "bounces": 2, "exposure": -0.6, "screens": 3.0, "background": "#dfe8ef",
         "place": {"pos": [0, 0, 0], "rotY": 0},
         "walk": {"outline": aula_outline(shell), "obstacles": obstacles, "stops": stops,
                  "doors": [(radial(a) * (TUNNEL_END + WALL))[[0, 2]].tolist() for a in shell.seams[:8]]},
@@ -971,8 +985,8 @@ def niche(kit, helper, stops, shell, k, key, bay):
             for x, z in [(x, z) for x in across for z in ((-0.24, -0.95) if bay.deep > 2 else (-0.24,))]:
                 turned(kit, "lamp", [(0, 1.975), (0.13, 1.975)], x, z, sides=32)
                 turned(kit, "copper", [(0.13, 1.97), (0.15, 1.97), (0.155, 2.15)], x, z, sides=32)
-                kit.area(x, 1.955, z, (0, -1, 0.08), 0.24, 0.24, 26 if bay.half < 1 else 45, (1, 0.88, 0.72))
-            picture_lamp(kit, bay.half, 24)
+                kit.area(x, 1.955, z, (0, -1, 0.08), 0.24, 0.24, 52 if bay.half < 1 else 85, (1, 0.86, 0.66), 110)
+            picture_lamp(kit, bay.half, 48)
         return
     with kit.at(foot[0], 0, foot[2], turn):
         # From wall to wall of the hollow behind its rounded edge, which is not quite symmetric.
@@ -1007,7 +1021,7 @@ def niche(kit, helper, stops, shell, k, key, bay):
         # The lamp hides behind the brow of the niche.
         turned(kit, "lamp", [(0, 1.985), (0.13, 1.985)], middle, -0.24, sides=32)
         turned(kit, "copper", [(0.13, 1.98), (0.15, 1.98), (0.155, 2.1)], middle, -0.24, sides=32)
-        kit.area(middle, 1.965, -0.24, (0, -1, 0.08), 0.24, 0.24, 26, (1, 0.88, 0.72))
+        kit.area(middle, 1.965, -0.24, (0, -1, 0.08), 0.24, 0.24, 52, (1, 0.86, 0.66), 110)
         with kit.at(middle, 0, 0):
             picture_lamp(kit)
 
@@ -1042,6 +1056,20 @@ def cover(box):
     return [(a, 0.0, r) if wide > deep else (0.0, a, r) for a in at]
 
 
+def light_ring(kit, half, high, count, watts, lean=0.0):
+    """A ring of light hung from the vault. lean turns its lamps towards the middle."""
+    turned(kit, "copper", [(half - 0.07, high), (half - 0.07, high + 0.06), (half + 0.07, high + 0.06), (half + 0.07, high)])
+    turned(kit, "lamp", [(half - 0.07, high + 0.01), (half + 0.07, high + 0.01)])
+    for i in range(3):
+        a = math.tau * i / 3
+        up = 0.7 * min(half, 1.6)  # inside the round land in the crown
+        pipe(kit, "copper", np.array([(half * math.sin(a), high + 0.06, half * math.cos(a)), (up * math.sin(a), 3.95, up * math.cos(a))]), 0.006)
+    for i in range(count):
+        a = math.tau * i / count
+        kit.area(half * math.sin(a), high - 0.01, half * math.cos(a), unit(np.array([-lean * math.sin(a), -1, -lean * math.cos(a)])),
+                 0.14, 0.14, watts, (1, 0.9, 0.78), 100)
+
+
 def centrepiece(kit, helper, stops, key):
     """A machine that is walked round, on a rug under a ring of light. Returns the circles it takes."""
     (x0, _, z0), (x1, y1, z1) = helper.floor[helper.by_key[key]["id"]]
@@ -1055,14 +1083,7 @@ def centrepiece(kit, helper, stops, key):
     turned(kit, "copper", [(0.13, 0.017), (0.13, 0.03), (0.012, 0.034), (0.012, 0.9)], side, front, sides=32)
     turned(kit, "white", [(0.0, 0.9), (0.15, 0.9), (0.16, 0.91), (0.15, 0.92), (0, 0.92)], side, front, sides=32)
     high, half = max(y1 + 0.75, 2.75), max(0.8, r * 0.62)
-    turned(kit, "copper", [(half - 0.07, high), (half - 0.07, high + 0.06), (half + 0.07, high + 0.06), (half + 0.07, high)])
-    turned(kit, "lamp", [(half - 0.07, high + 0.01), (half + 0.07, high + 0.01)])
-    for i in range(3):
-        a = math.tau * i / 3
-        pipe(kit, "copper", np.array([(half * math.sin(a), high + 0.06, half * math.cos(a)), (half * 0.7 * math.sin(a), 3.95, half * 0.7 * math.cos(a))]), 0.006)
-    for i in range(10):
-        a = math.tau * i / 10
-        kit.area(half * math.sin(a), high - 0.01, half * math.cos(a), (0, -1, 0), 0.14, 0.14, 26, (1, 0.9, 0.78))
+    light_ring(kit, half, high, 10, 48)
     # From where all of a wide one fits in the picture.
     stand, look = kit.place([(0.25, 0, front + max(1.9, 0.6 * (x1 - x0))), (0, 0.55 * y1, 0)])
     facing = kit.turn((0, 0, 1))
@@ -1083,13 +1104,15 @@ def cornice(kit, shell):
         rows = np.concatenate(rows)
         return np.concatenate([rows, rows[:1]]) + (0, height, 0)
 
-    nose = [(-0.02, -0.08), (0.1, -0.02), (0.135, 0.03), (0.14, 0.07), (0.13, 0.1), (0.115, 0.1), (0.11, 0.03),
-            (-0.02, 0.03)]
+    nose = [(-0.08, -0.17), (0.01, -0.13), (0.1, -0.04), (0.135, 0.02), (0.14, 0.07), (0.13, 0.1), (0.115, 0.1), (0.11, 0.03),
+            (-0.08, 0.03)]  # it reaches down over the wall's seam above the arches
     rows = [ring(*n) for n in nose]
     m = len(rows[0]) // 2
-    for name, part, small in (("shell", rows[:7], False), ("lamp", rows[6:], True)):
+    for name, part, small in (("shell", rows[:8], False), ("lamp", rows[7:], True)):
         face = np.cross(part[0][m] - part[0][m - 1], part[1][m] - part[0][m])
         kit.grid(name, part, tuple(part[0][m] + face * 50), crease=180, small=small)
+    # The back of the lamps would light the wall inside the lip.
+    kit.grid("dark", [ring(-0.08, 0.026), ring(0.11, 0.026)], "down", small=True)
     # Many short lamps: long ones would show over the lip where the wall bends, and leave cones on the vault.
     line = ring(0.07, 0.055)
     run = lengths(line)
@@ -1099,17 +1122,29 @@ def cornice(kit, shell):
         towards = unit(np.cross((0, 1, 0), along))
         towards = towards if towards @ (x, 0, z) < 0 else -towards
         with kit.at(x, y, z, math.atan2(towards[0], towards[2])):
-            kit.area(0, 0, 0, (0, 1, 0.6), 0.3, 0.04, 3.8 * run[-1] / count, (1, 0.9, 0.78))
+            kit.area(0, 0, 0, (0, 1, 0.6), 0.3, 0.04, 2.0 * run[-1] / count, (1, 0.9, 0.78))
 
 
-def picture_lamp(kit, half=0.0, watts=16):
+def lid(shell):
+    """What keeps the sky off the outside of the walls and the niches, for it would show
+    as a line of light along their feet. Rows of points; only the light meets them."""
+    s = shell.reach(2.95)
+    rim = np.concatenate([shell.point(k, np.linspace(shell.seam(k, s), shell.seam(k + 1, s), 17), s, -0.03)[:-1]
+                          for k in range(len(shell.seams))])
+    rim = np.concatenate([rim, rim[:1]])
+    away = rim * (1, 0, 1)
+    away = away + unit(away) * 6
+    return np.stack([rim, away + (0, 2.95, 0), away - (0, 1, 0), rim * 0 - (0, 1, 0)])
+
+
+def picture_lamp(kit, half=0.0, watts=34):
     """A lamp on a thin arm out of the cornice: it lights the machine's face, which
     the one inside the niche passes by."""
     for x in [0.0] if half < 1 else np.linspace(-0.5, 0.5, 2 if half < 2 else 3) * half:
         pipe(kit, "copper", spline([(x, 2.4, 0.05), (x, 2.5, 0.35), (x, 2.52, 0.62), (x, 2.45, 0.78)], 20), 0.009)
         turned(kit, "copper", [(0.075, 2.39), (0.08, 2.4), (0.06, 2.45), (0.012, 2.47)], x, 0.79, sides=28)
         turned(kit, "lamp", [(0, 2.395), (0.075, 2.395)], x, 0.79, sides=28)
-        kit.area(x, 2.38, 0.79, unit(np.array([0, -1.35, -0.95])), 0.13, 0.13, watts, (1, 0.9, 0.78))
+        kit.area(x, 2.38, 0.79, unit(np.array([0, -1.35, -0.95])), 0.13, 0.13, watts, (1, 0.9, 0.78), 100)
 
 
 def island(kit, helper, stops, keys):
@@ -1125,6 +1160,8 @@ def island(kit, helper, stops, keys):
         a = -math.tau * i / len(keys)
         exhibit(kit, helper, stops, key, math.sin(a) * (r - 0.59), math.cos(a) * (r - 0.59), a)
     turned(kit, "copper", [(r * 0.27, 0.72), (r * 0.27, 0.728), (r * 0.22, 0.728)])
+    # Outside the table's edge, for the machines' faces look that way.
+    light_ring(kit, r + 0.15, 2.8, 14, 21, 0.45)
     return r
 
 
@@ -1134,6 +1171,7 @@ def seat(kit):
     turned(kit, "dark", [(0.72, 0.0), (0.72, 0.1)])
     turned(kit, "seat", [(0.8, 0.1), (0.86, 0.14), (0.88, 0.3), (0.86, 0.4), (0.78, 0.44), (0.5, 0.45), (0.42, 0.45)])
     turned(kit, "white", [(0.42, 0.44), (0.36, 0.7), (0.3, 0.74), (0, 0.74)])
+    light_ring(kit, 0.8, 2.75, 8, 34)
     return 0.9
 
 
@@ -1147,7 +1185,7 @@ GIANTS_AT = [(-2.95, 6.3, 0.16), (3.0, 6.3, -0.16), (0.0, 0.3, 0.0), (3.1, -6.8,
 def room(kit, helper, era=2):
     materials(kit)
     kit.material("era", ERA_COLORS[era])
-    kit.material("frost", "#e6eef4", emit=1.9, fine=0.05)  # even as the sky; clear glass shows the hall's back
+    kit.material("frost", "#e6eef4", emit=0.9, fine=0.05)  # even as the sky; clear glass shows the hall's back
     kit.material("ground", GROUNDS[era], "room/carpet-albedo.jpg", 1.4)
     keys = helper.keys(era)
     free = [key for key in keys if helper.by_key[key]["id"] in helper.open]
@@ -1181,7 +1219,7 @@ def room(kit, helper, era=2):
             obstacles += centrepiece(kit, helper, stops, key)
     eye(kit, shell, 2.0, 3.88)
     size = plan.x / 5.1
-    kit.area(0, 4.45, 0, (0, -1, 0), 2.4 * size, 3.4 * size, 420 * size**2, (0.93, 0.97, 1))  # daylight under the pane
+    kit.area(0, 4.45, 0, (0, -1, 0), 2.4 * size, 3.4 * size, 85 * size**2, (0.82, 0.92, 1))  # daylight under the pane
     cornice(kit, shell)
 
     # The way back to the aula, behind the visitor.
@@ -1243,7 +1281,7 @@ def room(kit, helper, era=2):
         "signs": [{"text": ERAS[era], "pos": (0, 2.58 + height / 2, front), "rotY": 0, "height": height,
                    "color": "#8c1016", "depth": 0.06}],
         "sky": (1.6, 1.85, 2.15),
-        "exposure": -0.15, "screens": 1.3, "background": "#dfe8ef",
+        "bounces": 6, "exposure": -0.85, "lid": lid(shell), "screens": 2.1, "background": "#dfe8ef",
         "place": {"pos": (radial(k) * (TUNNEL_END + WALL + threshold)).tolist(), "rotY": -k},
         "walk": {"outline": room_outline(plan, threshold), "obstacles": obstacles, "stops": stops,
                  "door": [0, threshold]},
