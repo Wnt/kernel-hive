@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useSession } from '../data/SessionContext';
 import { useMuseum } from '../state/store';
 import { deviceDrawingFor } from '../ui/device/deviceRegistry';
 import ExhibitPoster from '../ui/ExhibitPoster';
+import { mayDrive } from '../ui/grid/exhibitAccess';
 import { Hall, loadTour, type Stop, type Thing, type Tour } from './hall/engine';
 import { HallMissing } from './hall/files';
 import { watchStation } from './hall/liveStream';
@@ -82,6 +84,7 @@ function Visit({ tour, onError }: {
   onError: (error: unknown) => void;
 }) {
   const lineup = useMuseum((state) => state.listedVms);
+  const { role } = useSession();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const { stops } = tour;
@@ -205,10 +208,13 @@ function Visit({ tour, onError }: {
 
   // The card already shows the machine one is on the way to, so its keys work too.
   const ahead = open && !free ? stop.station : station;
+  /** The same visitors use a machine here as on its own page; the others read about it. */
+  const drives = (one: { transport: Parameters<typeof mayDrive>[1] } | undefined) => one !== undefined && mayDrive(role, one.transport);
   /** Uses a machine where it stands, or on its own page if its screen is not enough for that. */
   const sitAt = (id: string) => {
     const at = free ? state.part : stop.part;
     const wantedVm = lineup.find((one) => one.id === id);
+    if (!drives(wantedVm)) { read(id); return; }
     if (wantedVm?.transport !== 'streamhost' || deviceDrawingFor(id) || !hall.current?.usable(at, id)) { enter(id); return; }
     noteHallOpen(id);
     // From half way there the eye would fly through the walls.
@@ -282,9 +288,10 @@ function Visit({ tour, onError }: {
 
   const seated = seat !== null;
   const vm = lineup.find(({ id }) => id === station);
+  const watched = drives(vm);
   useEffect(() => {
     // Sitting at a machine one has its stream already.
-    if (!vm || seated) return undefined;
+    if (!vm || !watched || seated) return undefined;
     let end = () => {};
     const timer = window.setTimeout(() => {
       noteHallApproach(vm.id);
@@ -297,7 +304,7 @@ function Visit({ tour, onError }: {
       window.clearTimeout(timer);
       end();
     };
-  }, [part, seated, vm]);
+  }, [part, seated, vm, watched]);
 
   const apartName = lineup.find(({ id }) => id === apart?.station)?.displayName ?? '';
   const seatVm = lineup.find(({ id }) => id === seat?.station);
@@ -327,6 +334,7 @@ function Visit({ tour, onError }: {
         onStep={step}
         onRead={read}
         onUse={sitAt}
+        drives={drives}
         onApart={page.takeApart}
         onList={showList}
         onFree={() => {
@@ -382,7 +390,7 @@ function Visit({ tour, onError }: {
           osId={readVm.id}
           vm={readVm}
           machine={hardwareOf(tour, readVm.id)}
-          onUse={() => sitAt(readVm.id)}
+          onUse={drives(readVm) ? () => sitAt(readVm.id) : undefined}
           onClose={close}
         />
       )}

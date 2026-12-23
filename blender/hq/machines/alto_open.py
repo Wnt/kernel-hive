@@ -59,13 +59,57 @@ def drive_frame(k):
             bar(k, *sorted((s * (x - 2.4), s * x)), y, y + 24, z0 + 2, z1 - 24, "zincs")
         for y in (110, 190):  # rollers that carry the cartridge
             rod(k, 7, "x", *sorted((s * (x - 4), s * (x - 1))), y, 470, "zincs", 12)
-    for a, b in ((66, 110), (286, 312), (y1 - 14, y1)):
+    for a, b in ((66, 110), (286, 312), (y1 - 16, y1)):
         bar(k, -x + 24, x - 24, a, b, z1 - 2, z1, "zincs")
         bar(k, -x + 24, x - 24, a, a + 2, z1 - 14, z1 - 2, "zincs")
     for i in (-96, -46, 8, 40, 96):
         rod(k, 4, "z", z1, z1 + 0.15, i, 299, "black", 10)
-    bar(k, 20, 76, y1, y1 + 6.6, 460, 480, "grey")  # sockets of the two cables
-    bar(k, 138, 162, y1, y1 + 6.6, 455, 494, "black")
+    bar(k, -50, 34, y1 - 34, y1 - 18, z1 - 9, z1 - 5, "zincs")  # handle of the board across the rear
+
+
+def drive_rear(k):
+    """Finned heat sink across the whole rear, the connectors P5, P1 and P2 in gaps between its fins."""
+    x, (_, y1), (z0, z1) = lay.DRIVE_X, lay.DRIVE_Y, lay.DRIVE_Z
+    bar(k, -x + 8, x - 8, y1 - 15, y1 - 12, z0 + 2, z1 - 14, "well")
+    n = 46
+    for i in range(n):
+        at = -x + 12 + (2 * x - 24) * i / (n - 1)
+        top = min([z1 - 14] + [z - h / 2 - 8 for px, z, w, h in (lay.P1, lay.P2, lay.P5) if abs(at - px) < w / 2 + 7])
+        bar(k, at - 1.1, at + 1.1, y1 - 12, y1 + 6, z0 + 6, top, "well")
+    for (px, z, w, h), c in ((lay.P1, "black"), (lay.P2, "grey"), (lay.P5, "grey")):
+        bar(k, px - w / 2 - 3, px + w / 2 + 3, y1 - 12, y1 - 8, z - h / 2 - 6, z + h / 2 + 6, "greydark")
+        bar(k, px - w / 2, px + w / 2, y1 - 8, y1 + 9, z - h / 2, z + h / 2, c)
+        for s in (-1, 1):  # screws that hold the board behind
+            rod(k, 2.6, "y", y1 - 8, y1 - 5, px, z + s * (h / 2 + 3), "tin", 8)
+    px, z, w, h = lay.P5
+    for i in range(11):
+        for j in range(3):
+            bar(
+                k,
+                px - 6 + 5 * j,
+                px - 4 + 5 * j,
+                y1 + 9,
+                y1 + 9.3,
+                z - 23.5 + 4.4 * i,
+                z - 21.5 + 4.4 * i,
+                "black",
+                False,
+            )
+
+
+def drive_under(k):
+    """Underside: slotted intake along the front, the white filter behind it, the bottom cover with its raised panel."""
+    z0 = lay.DRIVE_Z[0]
+    for i in range(48):
+        at = -168 + 336 * i / 47
+        bar(k, at - 1.8, at + 1.8, 62, 78, z0 - 0.3, z0, "black")
+    for s in (-1, 1):
+        rod(k, 4.5, "z", z0 - 1.5, z0, s * 184, 70, "tin", 10)
+    bar(k, -172, 172, 96, 142, z0 - 1.2, z0, "ceramic")
+    bar(k, -166, 166, 146, 430, z0 - 1.0, z0, "zincs")
+    bar(k, -146, 146, 164, 412, z0 - 2.6, z0 - 1.0, "zincs")
+    for x in (-150, -84, 0, 84, 150):
+        rod(k, 3.4, "z", z0 - 3.0, z0 - 1.0, x, 154, "tin", 8)
 
 
 def drive_well(k):
@@ -159,6 +203,7 @@ def open_kit(a, arts):
     m = alto_cabinet.materials(a)
     m["chromate"] = pl.material("chromate", "#ffffff", 0.58, 0.35, tex=f"{a}/alto_chromate.png")
     m["chromedge"] = pl.material("chromedge", "#ffffff", 0.36, 0.75, tex=f"{a}/alto_chromedge.png")
+    m["chromdark"] = pl.material("chromdark", "#ffffff", 0.92, tex=f"{a}/alto_chromdark.png")
     m["boards"] = pl.material(
         "boards", "#ffffff", 0.95, tex=f"{a}/alto_inside.png"
     )  # cards stay dark green in low light
@@ -187,27 +232,36 @@ def open_kit(a, arts):
         mark(m, arts, "mesh", 15.0, (63.3 * i, alto_cabinet.D + 3.55, z)) for i in range(-3, 4) for z in (512, 183, 158)
     ]
     P, move = op.Part, op.move
-    aside = [move(2, (0, 40, 0)), move(4, (0, 45, 0), (0, 0.08)), move(4, (-600, 0, 0), (0.08, 0.34))]
+    aside = [move(2, (0, 40, 0)), move(4, (0, 45, 0), (0, 0.08)), move(4, (-600, 0, 0), (0.08, 0.2))]
+    loose = [
+        move(4, (-16, 0, 0), (0.12, 0.15)),
+        move(4, (0, 0, 172), (0.15, 0.22)),
+        move(4, (0, 260, 0), (0.22, 0.27)),
+        move(4, (-584, 0, 0), (0.27, 0.36)),
+        move(4, (0, 0, -172), (0.36, 0.42)),
+    ]
     out = lay.OUT
     parts = [
         P("base", "Cabinet", base, ao=(2048, 2048), note="Steel cabinet on ball casters. The disk drive and the processor run in it on slides."),
         P("rails", "Slides in the cabinet", kit("rails", al.fixed_slides), parent="base"),
         P("panel_rear", "Rear cover", cover, [move(1, (0, 15, 0), (0, 0.2)), move(1, (640, 0, 0), (0.2, 1))], ao=(512, 512)),
-        P("cable_disk", "Disk cable", kit("cable_disk", ap.disk_cable), aside,
+        P("cable_disk", "Disk cable", kit("cable_disk", ap.tail), loose,
           note="It must be off before the processor chassis can be pulled out all the way: a label on the chassis says so."),
+        P("cable_disk_end", "Disk cable, end at the drive", kit("cable_disk_end", ap.disk_cable), [op.hinge(2, ap.JOINT, (1, 0, 0), -95.5)], "cable_disk",
+          note="The plate holds a rectangular connector and the clamp of the flat cable."),
         P("cable_power", "Power cord of the disk drive", kit("cable_power", ap.disk_cord), aside),
         P("drive", "Disk drive, front", front, [move(3, (0, -lay.DRIVE_OUT, 0), (0, 0.45)), move(3, (0, 0, 30), (0.45, 0.55)), move(3, (-690, 0, 0), (0.66, 1))], ao=(1024, 1024),
           note="Diablo model 31. One removable cartridge holds 2.5 megabytes."),
-        P("drive_inside", "Disk drive, seen from above", kit("drive", drive_frame, drive_well, drive_cards, positioner), parent="drive",
+        P("drive_inside", "Disk drive, seen from above", kit("drive", drive_frame, drive_rear, drive_under, drive_well, drive_cards, positioner), parent="drive",
           note="The cartridge goes into the black well. The turquoise disc belongs to the mechanism that moves the heads."),
         P("slides_drive", "Middle slides of the drive", kit("slides_drive", al.mid_drive), [move(3, (0, -lay.DRIVE_OUT / 2, 0), (0, 0.45)), move(3, (0, lay.DRIVE_OUT / 2, 0), (0.48, 0.64))]),
         P("chassis", "Processor chassis", chassis, [move(4, (0, -out, 0), (0.35, 1))], ao=(1536, 1536), mates=("cards", "supply1", "supply2", "supply3", "supply4", "backplane"),
           note="Sheet steel with a yellow chromate finish. The cards lie flat, one above the other, and fans at the front blow air between them."),
-        P("chassis_fittings", "Slot numbers, labels, breaker and slides", kit("fittings", al.fittings, al.harness, al.sockets, al.chassis_slides, ap.floor_flats, ap.tail), parent="chassis"),
+        P("chassis_fittings", "Slot numbers, labels, breaker and slides", kit("fittings", al.fittings, al.harness, al.sockets, al.chassis_slides, ap.floor_flats), parent="chassis"),
         P("slides_chassis", "Middle slides of the chassis", kit("slides_chassis", al.mid_chassis), [move(4, (0, -out / 2, 0), (0.35, 1))]),
         P("backplane", "Backplane", kit("backplane", al.back_board, al.pins, al.wraps, al.back_fittings, al.back_loom, ap.loom_low), parent="chassis",
           note="21 rows of connectors joined by hand-wrapped blue wire. The five red lamps show that the supply voltages are there."),
-        P("fans", "Four fans", kit("fans", al.fans), parent="chassis"),
+        P("fans", "Four fans", kit("fans", al.fans), parent="chassis", note="Four Rotron fans, each moving 75 cubic feet of air a minute."),
         P("panel_front", "Front cover", alto_cabinet.front_panel(m, arts), [move(5, (0, -360, 0), (0, 0.8))], "chassis", ao=(1024, 1024), note="Screwed to the chassis: it comes out with it."),
         P("filter", "Air filter", kit("filter", al.filter_frame), [move(5, (0, -190, 0), (0.3, 1))], "chassis"),
         P("cable_flat", "Flat cables", kit("cable_flat", ap.flats), [move(6, (20, 0, 0), (0, 0.3)), move(6, (0, 0, 440), (0.3, 1))], "chassis",
@@ -229,22 +283,32 @@ def open_kit(a, arts):
           note="Orange and red leads take 5 volts to the bus bars of the backplane."),
     ]  # fmt: skip
     ups = {
-        "supply1": (lay.PS1, 400, "+15 V supply"),
-        "supply2": (lay.PS2, 440, "-15 V supply"),
-        "supply3": (lay.PS3, 480, "+12 V supply"),
+        "supply1": (
+            lay.PS1,
+            400,
+            "15 V supply, PS1",
+            "One of two alike for +15 and -15 volts, 12 amperes. Made by Raytheon.",
+        ),
+        "supply2": (
+            lay.PS2,
+            440,
+            "15 V supply, PS2",
+            "One of two alike for +15 and -15 volts, 12 amperes. Made by Raytheon.",
+        ),
+        "supply3": (lay.PS3, 480, "12 V supply, PS3", "12 volts, 15 amperes. Made by Raytheon."),
     }
-    for i, (key, (box, up, name)) in enumerate(ups.items()):
+    for i, (key, (box, up, name, note)) in enumerate(ups.items()):
         way = [move(9, (0, 0, up), (0.2 - 0.1 * i, 0.8 - 0.1 * i))]
         if i == 0:  # its front end stands under the top sheet: back first, once the next one is out of the way
             way = [move(9, (0, 26, 0), (0.6, 0.7)), move(9, (0, 0, up), (0.7, 1))]
         elif i == 1:
             way.insert(0, move(9, (0, 14, 0), (0, 0.1)))
         parts.append(P(key, name, kit(key, lambda k, box=box: ap.rayt(k, box)), way, "chassis",
-                       note="Made by Raytheon." if i else "Three light blue supplies, made by Raytheon, stand in a row."))  # fmt: skip
+                       note=note))  # fmt: skip
     parts.append(
         P(
             "supply4",
-            "5 V supply",
+            "5 V supply, PS4",
             kit("supply4", ap.lhr),
             [move(9, (0, 10, 0), (0, 0.15)), move(9, (0, 0, 400), (0.15, 0.9))],
             "chassis",

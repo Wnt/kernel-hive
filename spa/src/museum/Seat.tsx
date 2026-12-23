@@ -9,6 +9,8 @@ import type { Hall } from './hall/engine';
 import { HOLD_MS, listenAtSeat } from './seatInput';
 
 const touch = window.matchMedia('(pointer: coarse)').matches;
+/** A sleeping machine wakes sooner than this. */
+const SLOW_MS = 8000;
 const LOCAL_KEYS = { [LOCAL_KEYS_ATTR]: '' };
 
 /**
@@ -35,6 +37,13 @@ export default function Seat({ hall, canvas, part, vm, onLeave, onFull }: {
   const [holding, setHolding] = useState(false);
   const [keyboard, setKeyboard] = useState(false);
   const live = phase === 'live';
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    setSlow(false);
+    if (live) return undefined;
+    const timer = window.setTimeout(() => setSlow(true), SLOW_MS);
+    return () => window.clearTimeout(timer);
+  }, [live]);
 
   const latest = useRef({ control, live, onLeave, onFull, noteInput });
   useEffect(() => { latest.current = { control, live, onLeave, onFull, noteInput }; });
@@ -95,8 +104,9 @@ export default function Seat({ hall, canvas, part, vm, onLeave, onFull }: {
   const keys = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const measure = () => {
+      if (!bar.current) return; // one is getting up
       hall.seat.covered = {
-        top: bar.current!.getBoundingClientRect().bottom,
+        top: bar.current.getBoundingClientRect().bottom,
         bottom: keys.current ? window.innerHeight - keys.current.getBoundingClientRect().top : 0,
       };
       hall.redraw();
@@ -116,10 +126,9 @@ export default function Seat({ hall, canvas, part, vm, onLeave, onFull }: {
       <section ref={bar} className="museum-seat" aria-label={`Using ${vm.displayName}`}>
         <h1>{vm.displayName}</h1>
         <p aria-live="polite" className={holding ? 'is-holding' : undefined} style={{ '--hold': `${HOLD_MS}ms` } as React.CSSProperties}>
-          {phase === 'error' ? 'The machine does not answer.'
-            : !live ? 'Connecting to the machine…'
-              : touch ? 'Tap the screen to use it, or beside it to step back.'
-                : <><kbd>Esc</kbd> held down, or a click beside the screen, steps back</>}
+          {phase === 'error' ? 'This machine is not running right now. Step back and try another one.'
+            : touch ? 'Tap the screen to use it, or beside it to step back.'
+              : <><kbd>Esc</kbd> held down, or a click beside the screen, steps back</>}
         </p>
         <span>
           {phase === 'error' && <button {...LOCAL_KEYS} type="button" className="museum-button" onClick={reconnectNow}>Try again</button>}
@@ -132,6 +141,11 @@ export default function Seat({ hall, canvas, part, vm, onLeave, onFull }: {
           <button {...LOCAL_KEYS} type="button" className="museum-button" onClick={() => onLeave(false)}>Step back</button>
         </span>
       </section>
+      {!live && phase !== 'error' && (
+        <p className="museum-seat-wait" role="status">
+          {slow ? 'Still waiting. A sleeping machine can take half a minute.' : 'Waking the machine…'}
+        </p>
+      )}
       {keyboard && (
         <div ref={keys} className="museum-seat-keys">
           <OnScreenKeyboard handle={control} osId={vm.id} variant="sheet" onRequestClose={() => setKeyboard(false)} />
