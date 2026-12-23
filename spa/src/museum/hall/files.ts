@@ -13,6 +13,25 @@ const packed: string = import.meta.env.VITE_HALL_PACKED ?? '.gz';
 const url = (name: string) => `${base}${version}/${name}`;
 export const posterOf = (station: string) => publicAssetUrl(`/posters/${station}/desktop.webp`);
 
+/** What stands on the glass of machines without a station: a station's picture
+ *  that fits, or one drawn for the machine. The others are switched off. */
+const LIT: Record<string, string> = {
+  voyager: 'voyager/screen',
+  cdc6600: 'cdc6600/screen',
+  ultra80: 'solaris/desktop',
+  blade1000: 'solaris/desktop',
+  ultra45: 'solaris/desktop',
+  fuel: 'irix/desktop',
+  o2: 'irix/desktop',
+  octane: 'irix/desktop',
+  g4cube: 'macos9/desktop',
+  g5: 'macosx/desktop',
+};
+export const pictureOf = ({ id, station }: { id: string; station?: boolean }) => {
+  if (station !== false) return posterOf(id);
+  return id in LIT ? publicAssetUrl(`/posters/${LIT[id]}.webp`) : null;
+};
+
 export async function fetchFile(name: string): Promise<Response> {
   if (!version) throw new HallMissing('no hall release');
   const response = await fetch(url(name));
