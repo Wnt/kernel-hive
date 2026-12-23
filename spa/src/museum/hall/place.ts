@@ -3,7 +3,7 @@
 // compute per frame.
 import {
   Box3, BoxGeometry, BufferAttribute, BufferGeometry, Color, DataTexture, DoubleSide, Group, Mesh,
-  MeshBasicMaterial, SRGBColorSpace, ShaderMaterial, Vector3,
+  MeshBasicMaterial, Plane, SRGBColorSpace, ShaderMaterial, Vector3,
   type IUniform, type Object3D, type Texture, type WebGLCubeRenderTarget,
 } from 'three';
 import { fetchFile, fetchPacked, type TextureShelf } from './files';
@@ -125,6 +125,7 @@ const VERTEX = `
   #ifdef SHINE
     ${SHINE_VERTEX}
   #endif
+  #include <clipping_planes_pars_vertex>
   void main() {
     #ifdef SHINE
       ${SHINE_VERTEX_MAIN}
@@ -140,7 +141,9 @@ const VERTEX = `
     #else
       vAlbedo = vec4(1.0, 1.0, 1.0, 0.0);
     #endif
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+    gl_Position = projectionMatrix * mvPosition;
+    #include <clipping_planes_vertex>
   }`;
 const FRAGMENT = `
   uniform sampler2D map;
@@ -164,7 +167,9 @@ const FRAGMENT = `
   #ifdef SHINE
     ${SHINE_FRAGMENT}
   #endif
+  #include <clipping_planes_pars_fragment>
   void main() {
+    #include <clipping_planes_fragment>
     vec3 surface = color * vAlbedo.rgb;
     #ifdef HAS_MAP
       surface *= texture2D(map, vUv).rgb;
@@ -210,6 +215,16 @@ function shader(defines: Record<string, string>, uniforms: Record<string, IUnifo
     },
   });
 }
+
+/** What hangs over the tables or stands tall beside them. */
+const OVERHEAD = /^(copper|shade|lamp|white)$/;
+/** Of those, what lies behind both planes is left out: bench.ts looks past the lamps. */
+export const PAST_LAMPS = { height: new Plane(new Vector3(0, -1, 0)), depth: new Plane(new Vector3(0, 0, -1)) };
+export function seeLamps() {
+  PAST_LAMPS.height.constant = 1e3;
+  PAST_LAMPS.depth.constant = 1e3;
+}
+seeLamps();
 
 /** Undo cook.py's 16-bit packing. flip: pictures have their first row at the top. */
 function widen(raw: ArrayBuffer, { offset, low, step }: Packed, count: number, flip = false) {
@@ -392,6 +407,9 @@ export async function buildPlace(part: TourPart, shelf: TextureShelf): Promise<P
       color: { value: new Color(material.color) }, emit: { value: material.emit },
       ...(finish && { ...shining, ...finishUniforms(finish) }),
     }, alpha));
+    if (mesh.kind === 'small' && OVERHEAD.test(mesh.material)) {
+      Object.assign(built.material, { clipping: true, clipIntersection: true, clippingPlanes: Object.values(PAST_LAMPS) });
+    }
     if (alpha === 1) walls.push(built);
     group.add(built);
   }));

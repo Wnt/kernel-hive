@@ -103,6 +103,7 @@ export class Hall {
   ) {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.toneMapping = AgXToneMapping;
+    this.renderer.localClippingEnabled = true;
     this.darkroom = new Darkroom(this.renderer, (draw) => this.exact.plainly(draw));
     this.scene.add(this.sky);
     const warmed = (root: Object3D) => {

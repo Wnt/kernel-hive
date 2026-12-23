@@ -5,7 +5,7 @@ import { Box3, MathUtils, PerspectiveCamera, Ray, Vector3, type Object3D, type R
 import type { BareTable } from './bare';
 import type { ExactModels } from './exact';
 import type { Kit, KitPart } from './kit';
-import type { HallMachine, Place, Unit } from './place';
+import { PAST_LAMPS, seeLamps, type HallMachine, type Place, type Unit } from './place';
 
 const FOV = 38;
 const tan = (degrees: number) => Math.tan((degrees * Math.PI) / 180);
@@ -56,7 +56,7 @@ export class Bench {
     /** How far one can go from a point in a direction before a wall, at most `far`. */
     private clear: (from: Vector3, way: Vector3, far: number) => number,
     private redraw: () => void,
-  ) {}
+  ) { seeLamps(); }
 
   get active() { return this.kit !== null; }
 
@@ -247,7 +247,8 @@ export class Bench {
     const across = camera.aspect;
     const share = Math.min(1, across);
     let open = Math.min(WIDEST, Math.max(tan(FOV / 2), HALF_WIDTH / across));
-    const size = this.box().getSize(new Vector3()).length() / 2;
+    const box = this.box();
+    const size = box.getSize(new Vector3()).length() / 2;
     let distance = Math.max(0.22, (size * 0.92 * turn.zoom) / Math.sin(Math.atan(open * share)));
     const way = new Vector3(Math.sin(yaw) * flat, Math.sin(turn.pitch), Math.cos(yaw) * flat);
     // Never into a wall or through the ceiling: the view opens wider instead.
@@ -259,6 +260,9 @@ export class Bench {
     const fov = (Math.atan(open) * 360) / Math.PI;
     eye.position.copy(center).addScaledVector(way, distance);
     eye.lookAt(center);
+    // A lamp above the parts and nearer than they are would be in the way.
+    PAST_LAMPS.height.constant = box.max.y + 0.1;
+    PAST_LAMPS.depth.setFromNormalAndCoplanarPoint(way.clone().negate(), center);
     const k = smooth(this.near);
     camera.position.lerp(eye.position, k);
     camera.quaternion.slerp(eye.quaternion, k);
@@ -268,6 +272,7 @@ export class Bench {
 
   private empty() {
     if (!this.kit || !this.machine || !this.unit) return;
+    seeLamps();
     for (const thing of this.put) thing.visible = true;
     this.exact.hide(this.machine, false, this.unit);
     this.exact.dropKit(this.kit.scene);
