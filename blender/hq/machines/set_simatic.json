@@ -1,0 +1,73 @@
+{
+ "name": "Keyboard, mouse and leads of the SIMATIC box",
+ "part": true,
+ "views": {
+  "yleis": [
+   [
+    0.25,
+    0.62,
+    0.66
+   ],
+   [
+    -0.27,
+    0.02,
+    0.14
+   ],
+   36,
+   1700,
+   1100
+  ],
+  "ylhaalta": [
+   [
+    -0.28,
+    1.35,
+    0.1401
+   ],
+   [
+    -0.28,
+    0.0,
+    0.14
+   ],
+   32,
+   1700,
+   1100
+  ],
+  "edesta": [
+   [
+    -0.28,
+    0.2,
+    1.4
+   ],
+   [
+    -0.28,
+    0.03,
+    0.15
+   ],
+   26,
+   1700,
+   800
+  ]
+ },
+ "page": {
+  "maker_year": "HP, 2008",
+  "intro": "HP's KU-0316 USB keyboard, an HP optical mouse and the leads that join them and the monitor to the SIMATIC box.",
+  "dims": [
+   [
+    "Keyboard",
+    "458 x 163 x 25 mm, as in the dc5800 set"
+   ],
+   [
+    "Mouse",
+    "62.1 x 117 x 39.5 mm; its USB plug is an estimate"
+   ],
+   [
+    "Video lead",
+    "DVI-D with two thumbscrews, plug shape estimated"
+   ],
+   [
+    "Left out",
+    "The mains leads"
+   ]
+  ]
+ }
+}

@@ -158,6 +158,11 @@ def turned(x, y, at):
     return at[0] + x * math.cos(a) - y * math.sin(a), at[1] + x * math.sin(a) + y * math.cos(a)
 
 
+def cord(name, pts, r, mat, n):
+    """A smooth lead that does not sink into the desk."""
+    return geo.tube(name, [(p.x, p.y, max(p.z, r + 0.1)) for p in leads.path(pts, 20, 0.27)], r, mat, n, 1)
+
+
 def cables(m):
     """The cords of keyboard and mouse run between the display and the tower to its rear, over the display's cable."""
     y0, b, cx = -rear.D / 2, REAR - CY, CORD[0] - CX
@@ -172,7 +177,7 @@ def cables(m):
     r, (px, py, pz) = 2.6, (rear.U(25.4), y0 + rear.D + 2.2, 218.0)
     out = din_plug(m, px, py, pz)
     d = leads.drop(px, py + 38, pz, 1, 0)
-    out.append(leads.lead("kcord", [k(cx, b + 5, CORD[2]), k(cx, b + 12, CORD[2] - 1), k(cx - 6, b + 20, 6), k(cx - 24, b + 25, 2.7), k(-200, b + 24, 2.7), (146, -70, 2.7), (138, 40, 2.7), (140, 190, 2.7),
+    out.append(cord("kcord", [k(cx, b + 5, CORD[2]), k(cx, b + 12, CORD[2] - 1), k(cx - 6, b + 20, 6), k(cx - 24, b + 25, 2.7), k(-200, b + 24, 2.7), (146, -70, 2.7), (138, 40, 2.7), (140, 190, 2.7),
                                     (144, 236, 7), (147, 264, 11.6), (151, 284, 6), *low(d[1:3], r), *d[3:]], r, m["cord"], 8))  # fmt: skip
     # mouse: first of the four serial ports
     r, (qx, qy, qz) = 2.1, (rear.V(97.4), y0 + rear.YL, 285.8)
@@ -181,7 +186,7 @@ def cables(m):
     t = mouse.CORD
     f = turned(0, 1, (0, 0))
     s = turned(t[0], t[1], MOUSE)
-    out.append(leads.lead("mcord", [(s[0] - 2 * f[0], s[1] - 2 * f[1], t[2]), (s[0] + 7 * f[0], s[1] + 7 * f[1], t[2] - 0.5), (s[0] + 17 * f[0] - 2, s[1] + 17 * f[1], t[2] - 4), (s[0] + 30 * f[0] - 12, s[1] + 30 * f[1], 2.2),
+    out.append(cord("mcord", [(s[0] - 2 * f[0], s[1] - 2 * f[1], t[2]), (s[0] + 7 * f[0], s[1] + 7 * f[1], t[2] - 0.5), (s[0] + 17 * f[0] - 2, s[1] + 17 * f[1], t[2] - 4), (s[0] + 30 * f[0] - 12, s[1] + 30 * f[1], 2.2),
                                     k(205, b + 32, 2.2), k(60, b + 34, 2.2), k(-90, b + 34, 2.2), k(-205, b + 38, 2.2), (160, -50, 2.2), (150, 50, 2.2), (154, 190, 2.2), (161, 236, 7), (165, 264, 11.2), (166, 292, 6), (150, 318, 2.2),
                                     (112, 330, 2.2), *low(e[:3], r), *e[3:]], r, m["mcord"], 8))  # fmt: skip
     # display
@@ -193,7 +198,7 @@ def cables(m):
         return (*turned(mon.EXIT[0] + x, mon.EXIT[1] - 151 + y, SCREEN), z)
 
     ez = mon.EXIT[2]
-    out.append(leads.lead("vcable", [w(0, -3, ez), w(0, 9, ez - 0.6), w(0, 22, ez - 7), w(-1, 30, ez - 24), w(-4, 36, 38), w(-14, 40, 13), w(-36, 40, 4.4), (290, 272, 4.4), (220, 264, 4.4), (150, 264, 4.4),
+    out.append(cord("vcable", [w(0, -3, ez), w(0, 9, ez - 0.6), w(0, 22, ez - 7), w(-1, 30, ez - 24), w(-4, 36, 38), w(-14, 40, 13), w(-36, 40, 4.4), (290, 272, 4.4), (220, 264, 4.4), (150, 264, 4.4),
                                      (100, 270, 4.4), (72, 281, 7), (56, 287, 24), (vx, g + 31, vz - 80), (vx, g + 31, vz - 42), (vx, g + 24, vz - 17), (vx, g + 11, vz - 4), (vx, g, vz)], 4.1, m["cable"], 10))  # fmt: skip
     return out
 
