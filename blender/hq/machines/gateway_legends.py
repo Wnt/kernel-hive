@@ -101,6 +101,8 @@ def legend(s):
         return [("fn", 1.8, 4.2, 3.3, hollow_up), ("t", 5.8, 7.6, 2.5, "Shift")]
     if s == "ENTER":
         return [("t", 3.8, 8.4, 2.6, "Enter"), ("fn", 14.0, 7.6, 5.0, ret)]
+    if s == "BACK":
+        return [("fn", 1.8, 7.4, 5.0, line_arrow((-1, 0))), ("t", 8.0, 8.4, 2.4, "Backspace")]
     if s == "WIN":
         return [("fn", 2.4, 3.6, 6.4, windows)]
     if s == "MENU":

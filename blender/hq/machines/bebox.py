@@ -1,5 +1,6 @@
-"""BeBox, the production Dual603 tower of 1996, for the station beos. The tower stands alone: no photo shows a monitor or
-keyboard that belongs to it and can be identified (bebox.sources.md). Origin at the desk centre, front -Y, millimetres.
+"""BeBox, the production Dual603 tower of 1996, for the station beos. Be sold it without display, keyboard and
+mouse: the last two are a set of the time (bebox_desk.py), the display is a model of its own, placed by "with" in bebox.json.
+Origin at the middle of the tower, front -Y, millimetres.
 
 How it opens, in this order:
   1 panel_screws   the two brass screws at the rear come out backwards, 40 mm
@@ -14,6 +15,7 @@ import pipeline as pl
 import ultra_ports as up
 
 from machines import bebox_art as print_art
+from machines import bebox_desk as desk
 from machines import bebox_front as front
 from machines import bebox_rear as rear
 from machines import paint, place
@@ -44,6 +46,9 @@ def materials(a):
         "iec": pl.material("iec", "#1f2023", 0.55),
         "decal": pl.material("decal", "#ffffff", 0.6, tex=f"{a}/be_decals.png", blend=True),
         "print": pl.material("print", "#ffffff", 0.5, tex=f"{a}/be_plates.png"),
+        "ivory": pl.material("ivory", "#cbc4b1", 0.55, normal=0.2, **g),
+        "key": pl.material("key", "#d3cdbb", 0.55, tex=f"{a}/be_keys.png"),
+        "keydark": pl.material("keydark", "#a19c8f", 0.55, tex=f"{a}/be_keys.png"),
         "leds": pl.material("leds", "#ffffff", 0.3, tex=f"{a}/be_leds.png"),
     }
     for n in ("blue", "navy", "bezel", "hammer"):  # satin paint: less sheen at a low angle
@@ -87,7 +92,7 @@ def far_solids(m):
     out.append(geo.prism("f", [*o, (62, 40), (-62, 40)], "z", f.RIB0, f.TOP - 0.5, c))
     for o in out[:2]:
         level(o, t.YR - 2, f.D)
-    return place(out, SPOT)
+    return place(out, SPOT) + desk.far_solids(m)
 
 
 def level(ob, y0, y1):
@@ -109,13 +114,14 @@ def build(a, arts):
     body.append(geo.box("fill_core", (188, 376, 366), (0, 245, 14), m["void"], 0))
     o = [(x, front.arc_y(x) + 4) for x in (-60, -40, -20, 0, 20, 40, 60)]
     body.append(geo.prism("fill_foot", [*o, (76, 42), (76, 47), (-76, 47), (-76, 42)], "z", 10.5, 11.5, m["void"]))  # dark gap behind the ribs, seen from below
-    for group in (cover, screws, body):
+    keys, mice, cords = desk.build(m, arts)
+    for group in (cover, screws, body, keys, mice, cords):
         cbm.swatch(group, arts["swatch"], m["print"])
     place([*cover, *screws, *body], SPOT)
     y0 = SPOT[1]
     return {
-        "groups": {"system": body}, "ground": paint(m["blue"]), "far": lambda: far_solids(m), "noao": (), "far_size": 2048,
-        "ao_size": {"system": (2048, 2048)},
+        "groups": {"system": body, "keyboard": keys, "mouse": mice, "cables": cords}, "ground": paint(m["blue"]), "far": lambda: far_solids(m), "noao": ("cables",), "far_size": 2048,
+        "ao_size": {"system": (2048, 2048), "keyboard": (2048, 1024), "mouse": (512, 512)}, "planar": {"keyboard": ("key", "keydark")},
         "panels": {
             "panel_screws": {"of": "system", "parts": screws, "pivot": (0, y0 + front.D, 190), "move": (0, 40, 0), "order": 1},
             "panel_cover": {"of": "system", "parts": cover, "pivot": (0, y0, 200), "move": (0, -520, 0), "order": 2},
