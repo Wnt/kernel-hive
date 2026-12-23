@@ -53,6 +53,33 @@ two drives, 512K; its own rear and underside. Sharper photos of the same parts o
 | Screws and holes | six bright screws, seven holes | E 237154628735/10 | SCALED |
 | Label | 89 x 68 mm, turned a quarter; the number field is left empty | E 237154628735/12; E 198704512931/07 | SCALED |
 
+## Inside
+
+For `sam.open.glb` (`sam_layout.py`, `sam_layout_tracks.py`, `sam_inart.py`, `sam_open.py`, `sam_open_board.py`, `sam_open_drive.py`).
+R = retrohax.net, "Sam Coupé refurb", photos of one machine taken apart; W = worldofsam.org, pages "Internal PCB", "Disassembly",
+"Keyboard", "Drive issues", "Replacement parts". All pictures were compared locally only; boards and labels are drawn from the tables.
+
+| Item | Modelled | Source | Basis |
+|---|---|---|---|
+| Main board | version 1.1, "SAM Coupé 1989", T-shaped, 418 x 146 mm in the model | W, scans of both sides of a bare board; R; E 178562050890/07 | SCALED |
+| Scale of the board | drawn 4 % larger than the scan by its 2.54 mm pitch: so its sockets and seven screws meet the openings and holes of the closed model | the scan against the closed model, within 3 mm | SCALED |
+| Tracks, pads, print | wide, straight and slanted tracks and the pads at their places; the fan beside the custom chip read by eye; some thin joins are missing | the scans | SCALED |
+| Chips | Z80B (GoldStar Z8400B PS), custom chip in an 84-pin carrier (VLSI VGT7910-7058, SAM-COUPE-1B), 27C256 ROM, two TMS44C256, SAA1099P, MC1377P, one 6-pin opto coupler without its print | R; places from the scan | SCALED, print read from the photos |
+| Name of the custom chip | the photo shows no "VGC 10023"; the print of the photo is used | R | SCALED |
+| Resistors, diodes, capacitors, transistors | number and place from the print of the board; colours by group; bands not by value | the scan, R | SCALED, values ESTIMATE |
+| Heights over the board, bodies of the sockets behind the panel | board top 15.2 mm over the desk | sockets of the closed model; shapes from R | ESTIMATE |
+| Memory card, 256 KB | 38 x 45 mm, socket for 26 pins, two chips, one capacitor; goes in from below behind the label plate | E 178562050890/07; W, fitting instructions | SCALED; its tracks and underside ESTIMATE |
+| Opening behind the label plate | 62 x 77 mm; bare back of the plate | R | SCALED |
+| Holes for the case screws, bosses of the base, blue resistor network behind CON1, hoods of the DIN sockets | five holes and one in the rear panel, at the screws | R; E 178562050890/07, /08 | SCALED; slope of the hoods ESTIMATE |
+| Screws and order of the work | drives first, two screws each; six case screws; lid, two keyboard tails; seven board screws | W, "Disassembly"; R | from the text |
+| Lid from inside | keyboard well with four screw holes and a slot for the tails, screw posts with ribs, open grooves | E 178562050890/08; W | SCALED; depth of the well and thickness of the ribs ESTIMATE |
+| Keyboard | black frame with white plungers, rubber mat with domes, green membrane, metal backing plate, tails of 8 and 9 ways | R; W, "Keyboard" | order and colours from the photos; domes and contacts at the keys of the model; tracks of the membrane, thickness and small screws ESTIMATE |
+| Drive shell | two plastic halves with clips, 14 slots, faint outline on top | R | SCALED; inside, underside and rear opening ESTIMATE |
+| Drive | Citizen U0DC-09A: flywheel, belt, idler, two motors, head carriage, upper plate with lever and springs, floor with cut-outs, bar code label without its number | R; W, "Drive issues" | SCALED by the 101.6 mm width, from photos laid out flat (upper side, small board, underside); holes, bracket, lever, slits, cans and sockets at their places; heights and the tiny chip parts ESTIMATE |
+| Controller card | VL1772-02PC in a socket, SN74LS04N, a second 14-pin chip whose print cannot be read (left blank), 32-pin plug and 26-pin socket underneath | R | SCALED; tracks ESTIMATE |
+| Disk drive 2 | the same shell and card, a plain steel box inside: it stays closed | none | left out |
+| Loops of the keyboard tails | free | none | ESTIMATE |
+
 ## Power supply and leads
 
 | Item | Modelled | Source | Basis |
@@ -67,7 +94,7 @@ two drives, 512K; its own rear and underside. Sharper photos of the same parts o
 | DIN plug at POWER | moulded, ribbed relief | E 198704512931/16 | SCALED; detail PENDING: request 185 |
 | Aerial lead | phono plug at the supply, coaxial plug at the set | user's guide (text); the lead in its box E 198704512931/13 | plug shapes PENDING: request 185 |
 | Runs of the leads | free | none | ESTIMATE |
-| Drive units behind the fronts | not modelled: each front comes off with a 5 mm black backing | none | left out |
+| Drive units behind the fronts | in the closed model each front has a 5 mm black backing; the drives themselves are in the open version | see "Inside" | SCALED |
 | Second plug hanging behind the television | the loop aerial lead of the set itself, unplugged while the computer is connected | `tv_fidelity14.py` | see its table |
 
 ## Television

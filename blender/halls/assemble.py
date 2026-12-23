@@ -4,6 +4,8 @@
     python3 blender/halls/assemble.py <out-dir> <site-dir> [--hq dir]
 
 out-dir holds cook.py's files; parts that are missing are left out of the tour.
+A folder this program made will do too: then only the machines are renewed, so new
+models and new ones that come apart are published without computing any light.
 A machine with an exact model is swapped here even if it was baked without one:
 only the shadow under it then waits for the next bake.
 """
@@ -16,7 +18,7 @@ from pathlib import Path
 
 from collection import exact_models, lineup
 from PIL import Image
-from rooms import set_years
+from rooms import on_floor, set_years
 
 HERE = Path(__file__).resolve().parent
 MACHINES = HERE.parent / "hq/machines"
@@ -26,6 +28,9 @@ SHOWN = ("key", "id", "name", "year")
 
 
 def webp(source, target, quality, **more):
+    if not source.exists():
+        shutil.copy(source.with_suffix(".webp"), target)
+        return
     if not target.exists() or target.stat().st_mtime < source.stat().st_mtime:
         Image.open(source).convert("RGB").save(target, quality=quality, method=4, **more)
 
@@ -65,11 +70,17 @@ def main():
         shutil.copy(args.out / f"{name}.bin", args.site)
         # Lossy packing shows as squares on plain walls.
         webp(args.out / f"{name}-light.png", args.site / f"{name}-light.webp", 100, lossless=True)
+        for patch in spec.get("bare", ()):
+            shutil.copy(args.out / patch["file"], args.site)
         used = {mesh["material"] for mesh in spec["meshes"]}
         tex |= {m["tex"] for key, m in spec["materials"].items() if m["tex"] and key in used}
         machines = [{key: m[key] for key in SHOWN} for m in spec["machines"]]
-        for machine in machines:
-            if machine["id"] in models:
+        for machine, baked in zip(machines, spec["machines"], strict=True):
+            if machine["id"] in models and on_floor(models[machine["id"]]) and not baked.get("floor"):
+                if "body" not in baked:
+                    sys.exit(f"{name}: {machine['id']} was baked on a table, but its model stands on the floor")
+                print(f"{name}: {machine['id']} keeps its old model until it is baked on the floor")
+            elif machine["id"] in models:
                 machine["hq"] = models[machine["id"]]["id"]
                 machine["machine"] = models[machine["id"]]["machine"]
                 used_models[machine["hq"]] = models[machine["id"]]

@@ -1,0 +1,177 @@
+"""Case and front of the HP Visualize B160L, in the pieces it really comes apart into.
+
+Both files of the machine are made from these lists: `machines/b160l.py` joins them all for the closed model,
+`b160l_inside.py` hands them to the parts that move.  What only hides emptiness is an object called fill_<what>.
+
+  case      outer cover: lid, sides, floor, front bulkhead, grille moulding and drive bezel in one, as it slides off
+  knobs     power and mute buttons, lamps, volume wheel and two jacks: they stand on the main board
+  cd        front of the CD-ROM drive
+"""
+
+import math
+
+import geo
+import ports as pt
+from hp import B, F, H, W, face, plan, ring24, wheel, wrap
+from hp_art import CTRL
+from parts import mark
+
+SPLIT, GL = 17.0, -209.0  # joint of grille and bezel, left end of the grille
+WELL = (50.0, 202.0, 30.9, 87.4)  # opening for the drives: x0, x1, z0, z1
+WALL, SHEET = 2.6, 1.6
+BACK = B - 1.0  # rear edge of the side walls
+DX, DT = 51.6, 73.6  # upper left corner of the CD-ROM's front
+
+
+def slab(m, name, pts, z0, z1, r, seg=2, mat="case"):
+    ob = geo.prism(name, pts, "z", z0, z1, m[mat])
+    geo.bevel(ob, r, seg, 50)
+    return ob
+
+
+def shell(m):
+    """Folded cover, open at the rear; the wider band on the right is part of its side."""
+    body = slab(m, "body", [(-W / 2, F + 25), (200, F + 25), (200, BACK), (-W / 2, BACK)], 5, 95.5, 1.2)
+    band = slab(m, "band", [(190, F + 28.6), (W / 2, F + 28.6), (W / 2, B - 6), (190, B - 6)], 17, 93, 1.4)
+    lid = slab(m, "lid", plan(-W / 2, 203, 13, B), 95, H, 3.2, 4)
+    s = SHEET
+    room = [(-W / 2 + s, 5 + s), (200 - s, 5 + s), (200 - s, 17 + s), (W / 2 - s, 17 + s), (W / 2 - s, 93 - s)]
+    room += [(200 - s, 93 - s), (200 - s, 97), (-W / 2 + s, 97)]
+    for ob in (body, band):
+        geo.cut(ob, [geo.prism("c", room, "y", F + 25 + s + (3.6 if ob is band else 0), B + 20, None)])
+    # windows of the front bulkhead, behind the grille and behind the bezel
+    geo.cut(body, [geo.box("c", (218, 20, 81), (-97, F + 25, 8), None, 0)])
+    geo.cut(body, [geo.box("c", (190, 20, 81), (115, F + 25, 8), None, 0)])
+    geo.cut(band, [geo.box("c", (40, 20, 70.8), (198.8, F + 28, 18.6), None, 0)])
+    geo.cut(lid, [geo.prism("c", plan(-W / 2 + s, 203 - s, 13 + s, B + 20), "z", 80, H - s, None)])
+    # folded rim round the open end, so that the tray's rear plate closes it with a thin joint (hBn5U5xAd3Y 12m45s)
+    rim = geo.box("rim", (W / 2 + 200, 6, H - s - 111.3), ((201 - s - W / 2) / 2, BACK - 3, 111.4), m["case"], 0)
+    return [body, band, lid, rim]
+
+
+def grille(m, arts):
+    pitch, gap, top, p = 8.05, 3.7, 85.9, []
+    lo = 5.0
+    for i in range(11):
+        z1 = 93.0 if i == 0 else top - gap / 2 - (i - 1) * pitch
+        z0 = lo if i == 10 else top + gap / 2 - i * pitch
+        p.append(slab(m, "slat", plan(GL, SPLIT - 0.5, 0, F + 24), z0, z1, 0.8 if i else 1.6))
+    p.append(slab(m, "post", plan(GL + 3, GL + 14, 3.5, F + 24, 2), 6, 92, 0.3, 1))
+    for a in (-150, -92, -35):  # ribs seen through the slots
+        p.append(slab(m, "rib", plan(a, a + 2.5, 3, F + 24, 1), 6, 92, 0.2, 1))
+    p.append(geo.prism("fill_deep", plan(GL + 13, SPLIT - 1, 3.6, F + 24.5), "z", 6, 92, m["dark"]))
+    p.append(slab(m, "bfill", plan(GL + 13, -118, -0.05, F + 20, 4), 71.7, 84.0, 0.4, 1))
+    p.extend(wrap("badge", -193.0, -122.0, 72.75, 82.95, m["print"], arts["bunit"][0], 0.35, 4))
+    at = (-215.9, F + 24.9, 82)
+    p.append(geo.decal("parisc", 12.4, 11.6, at, (1, 0, 0), (0, 0, 1), m["print"], arts["parisc"][0]))
+    return p
+
+
+def _ring(grow, y):
+    x0, x1, z0, z1 = WELL
+    w, h, r = x1 - x0 + grow, z1 - z0 + grow, 1.0 + grow / 2
+    return geo.xz(geo.rrect(w, h, r, 2, (x0 + x1) / 2, (z0 + z1) / 2), y)
+
+
+def bezel(m, arts):
+    """Moulding round the drives: a 2.6 mm wall, the frame of the opening runs back inside."""
+    x0, x1, z0, z1 = WELL
+    bz = geo.prism("bezel", plan(SPLIT + 0.5, W / 2, 0, F + 27.6), "z", 5, 93, m["case"])
+    geo.bevel(bz, 1.8, 3, 50)
+    t = WALL
+    geo.cut(bz, [geo.prism("c", plan(SPLIT + 0.5 + t, W / 2 - t, t, F + 40), "z", 5 + t, 93 - t, None)])
+    mid = ((x0 + x1) / 2, (z0 + z1) / 2)
+    tool = geo.loft(
+        "c",
+        [geo.xz(geo.rrect(x1 - x0 + 5, z1 - z0 + 4, 1.5, 2, *mid), F - 3), _ring(0, F + 11), _ring(0, F + 30)],
+        None,
+    )
+    geo.cut(bz, [tool])
+    # the funnel's sheet starts just inside the bowed front wall and goes on as the frame of the drives
+    lead = [(x, face(x) + 1.8, z) for x, _, z in _ring(2.6, 0)]
+    shell_ = [(x, face(x) + 2.0, z) for x, _, z in _ring(6.0, 0)]
+    frame = geo.loft(
+        "wellframe",
+        [lead, _ring(0, F + 11), _ring(0, F + 20), _ring(3, F + 20), _ring(3.4, F + 12), shell_],
+        m["case"],
+        False,
+        False,
+        True,
+    )
+    holes = [
+        geo.cylinder("h", r, F - 3, F + 14, "y", None, (x, z), 20)
+        for x, z, r in ((65.6, 22, 5.6), (118.8, 22, 4.2), (173.7, 20.4, 3.4), (189, 20, 3.4))
+    ]
+    holes += [geo.box("h", (1.7, 20, 4.8), (x, F + 5, 19.6), None, 0) for x in (92, 96.2, 100.4, 104.6)]
+    holes += [
+        geo.box("h", (6.4, 20, 1.7), (79, F + 5, 21.6), None, 0),
+        geo.box("h", (26.4, 20, 6.2), (141.8, F + 5, 18.6), None, 0),
+    ]
+    geo.cut(bz, holes, m["dark"])
+    p = [bz, frame]
+    for x, w in ((x0 + 0.6, 24.2), (175.4, 26)):  # blank squares on both sides of the floppy opening
+        p.append(geo.box("bl", (w, 6, 11.8), (x + w / 2, F + 11.6, 75.2), m["case"], 0.5, 2))
+    # grey blank in the floppy opening: no drive fitted, as in c44 and c75
+    p.append(geo.box("bm", (99.4, 6, 12.4), (125.1, F + 13.2, 74.8), m["blank"], 0.8, 2))
+    p.append(geo.box("fill_void", (x1 - x0, 2, z1 - z0), (mid[0], F + 19, z0), m["dark"], 0))
+    p.append(geo.box("fill_strip", (180, 1, 21), (125, F + 15, 8.6), m["dark"], 0))
+    p.extend(wrap("ctl", CTRL[0], CTRL[0] + CTRL[2], CTRL[1], CTRL[1] + CTRL[3], m["decal"], arts["ctl"][0], 0.2, 10))
+    return p
+
+
+def bit(m, name, w, h, x, z, y, mat, bv=0.5, d=6.0):
+    """x, z: lower left corner; y: depth of its face behind F."""
+    return geo.box(name, (w, d, h), (x + w / 2, F + y + d / 2, z), m[mat], bv, 2)
+
+
+def cd_front(m, arts):
+    """Frame bars round the tray's door, controls below it."""
+    dx, dt, y = DX, DT, 10.6
+    p = [
+        bit(m, "cd", 148.8, 4.6, dx, dt - 5.1, 11.0, "drive"),
+        bit(m, "cd", 8.2, 19.6, dx, dt - 24.4, 11.4, "drive", 0.3),
+        bit(m, "cd", 11.6, 19.6, dx + 137.2, dt - 24.4, 11.4, "drive", 0.3),
+        bit(m, "cd", 148.8, 17.8, dx, dt - 42.4, 11.0, "drive"),
+        bit(m, "tray", 127.8, 18.6, dx + 8.8, dt - 24.0, 10.4, "drive", 0.7),
+        mark(m, arts, "disc", 5.4, (dx + 23, F + 10.2, dt - 13.4)),
+        geo.cylinder("jk", 0.6, F + y, F + y + 2, "y", m["dark"], (dx + 134, dt - 30.6), 18),
+    ]
+    jack = pt.jack(m, dx + 17, dt - 30.4, 0, 3.0, 1.8, 1.0, "dark")
+    p += [geo.move(ob, (0, F + y, 0), (0, 0, 180), (dx + 17, 0, 0)) for ob in jack]  # made looking to the rear
+    p.append(geo.cylinder("jk", 1.9, F + y + 0.2, F + y + 2, "y", m["dark"], (dx + 17, dt - 30.4), 16))
+    p.append(mark(m, arts, "phones", 5.2, (dx + 24.4, F + 10.8, dt - 30.6)))
+    p.append(mark(m, arts, "wedge", 2.1, (dx + 37.4, F + 10.8, dt - 27.0)))
+    p.append(bit(m, "wslot", 14.2, 4.4, dx + 30.6, dt - 33.0, 10.7, "dark", 0.2, 2))
+    p.append(wheel(m, dx + 37.7, F + 17.6, dt - 32.6, 8.6, 3.6))
+    p.append(bit(m, "cl", 5, 3.0, dx + 97.4, dt - 33.0, 10.6, "dark", 0.2, 2))
+    p.append(bit(m, "ej", 14, 6.0, dx + 112, dt - 37, 9.4, "blank", 0.7, 4))
+    p.append(mark(m, arts, "eject", 2.8, (dx + 119, F + 10.8, dt - 28.4)))
+    return p
+
+
+def knobs(m):
+    """Controls that stand on the main board and reach through the bezel's lip."""
+    p = [
+        geo.cylinder("pwr", 5.0, face(65.6) - 1.4, F + 18, "y", m["case"], (65.6, 22), 28, 0.8),
+        geo.cylinder("mute", 3.7, face(118.8) - 1.6, F + 18, "y", m["blank"], (118.8, 22), 22, 0.7),
+        geo.box("led", (5.8, 3, 1.3), (79, face(79) + 2.2, 21.8), m["led"], 0.2, 1),
+        wheel(m, 141.8, face(141.8) + 11.6, 19.3, 15.0, 4.8),
+    ]
+    for x, z in ((173.7, 20.4), (189, 20)):
+        y0 = face(x)
+        ring = [geo.xz([(x + r * math.cos(t), z + r * math.sin(t)) for t in ring24()], y0 + dy)
+                for r, dy in ((3.3, 3.6), (3.2, -0.3), (2.2, -0.3), (1.9, 0.8), (1.7, 6))]  # fmt: skip
+        p.append(geo.loft("jack", ring, m["steel"], False, False))
+    return p
+
+
+def feet(m):
+    return [geo.box("foot", (26, 26, 6), (a * 180, b * 175, 0), m["dark"], 1.2, 1) for a in (-1, 1) for b in (-1, 1)]
+
+
+def front(m, arts):
+    return {
+        "case": [*shell(m), *grille(m, arts), *bezel(m, arts), *feet(m)],
+        "knobs": knobs(m),
+        "cd": cd_front(m, arts),
+    }

@@ -190,3 +190,6 @@ def build(a, arts):
         },
         "bays": {"system": ((-212, uy + 34, 41), (202, uy + 306, 103))},
     }  # fmt: skip
+
+
+from machines.a1000_open import open_art, open_kit  # noqa: E402, F401

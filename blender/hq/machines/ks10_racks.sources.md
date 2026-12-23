@@ -74,17 +74,18 @@ C2 and C6 were scaled with fitted cameras (`ks10_racks_layout.py`); depths behin
 | Item | Modelled | Source | Status |
 |---|---|---|---|
 | Card cage | 401 wide, z 146 to 757, black; 29 slots 12.7 apart, slot 1 at the right | C2, MUL | SCALED; its depth 335 ESTIMATE |
-| Which board is in which slot | 1-8 M8629, 9 M8618, 11 M8623, 12 M8622, 13 M8620, 14 M8621, 16 and 19 M8619, 18 M8616, 21 M9014/M7297/M7296, 22 M7295, 23 M7294, 24-26 M5904, 28-29 M9300 | MUL; C2 shows the same slots filled, slot 8 empty; M9300, M9014, M7296 read in C2 | document + photo; M688 and G727 left out |
-| Board size | hex 398.8 high; 304.8 deep (slots 1-19), 215.9 (21-29) | height C2; DEC's extended and regular hex | height SCALED, depth ESTIMATE |
-| Board fronts | metal stiffener, two bent ejectors, number plates at four heights, first two rows of parts, coloured parts on memory boards | C2, K4 | SCALED; parts simplified |
-| Faces of M8616, M8620, M8629 | plain laminate | no photo | ESTIMATE |
+| Which board is in which slot | 1-7 M8629, 9 M8618, 11 M8623, 12 M8622, 13 M8620, 14 M8621, 16 and 19 M8619, 18 M8616, 21 M9014/M7297/M7296, 22 M7295, 23 M7294, 24-26 M5904, 24-25 M688 (row E), 27-29 G727 (row D), 28-29 M9300 | MUL-K; C2 | document + photo. MUL-K fills 7 and 8 first and reserves 1-6; C2's machine has 1-7 filled and 8 empty, and C2 is followed. M688 and G727 are hidden in C2: their shape ESTIMATE |
+| Board size | hex 398.8 high; 312.7 deep with the contacts (slots 1-19), 215.9 (21-29) | DEC's board drawings, scaled by the 398.8; C2 | document; the short boards' depth ESTIMATE |
+| Board fronts | metal stiffener, two bent ejectors, number plates at four heights; memory boards: 21 coloured capacitors 14 apart, slot 4's brown | C2, K4; the M8629 drawing has the same plates and the same capacitors | SCALED; the other boards' front rows simplified |
+| Faces of M8616, M8620, M8629 | packages, capacitors, resistors, delay lines and connectors in their places, read from the outlines; places marked SPARE are empty | DEC component-side drawings in MP00540 (KS10 Maintenance Schematics, Mar 1981), PDF pages 10 (rev E), 111, 219 | document, +/- 1 mm; a few resistors may be missing. Conductors, marks on the packages, colours and heights ESTIMATE; solder sides plain |
+| Faces of the other boards | the M8620's picture behind the front rows, also on the disk controller's and the drawer's boards | none | ESTIMATE |
 | M9300 | brown, four small packages, lamp, upright resistors | K4, C2 (oblique) | part places +/- 5; behind the front third ESTIMATE |
 | Hooked rods, keepers, blower with its Torin label, lead with red and white connector | as seen | C2, K4 | SCALED; blower's shape behind its front ESTIMATE |
 | Power distribution board | three terminal strips, two headers | M1 fig. 5-6 | parts from the figure; size and place ESTIMATE |
 | Backplanes | processor 20 slots, RH11 9 slots; wire-wrap, blue wires, green strips, red leads, white bundle | C6 | drawn in kind, not wire by wire; depths ESTIMATE |
 | Backplane cover | black, 395 x 410 | K5 | SCALED |
-| BA11-K drawer | 432 x 262 x 622, front frame 456 with three windows, 24 guides in two colours, rear slots in six groups | C2, C6 | SCALED; length ESTIMATE |
-| Drawer boards | DD11-DK, RH11-C, LP20's place empty | MUL gives the slots, K6 the handles; which end slot 1 is at follows M1 fig. 5-4 | side ESTIMATE; no board is named by slot on the page |
+| BA11-K drawer | 432 x 262, chassis 635 deep, flush with the rear rail; supply section 157 deep behind 478 of board space; two frames of 24 guides, magenta in even slots, white in odd; round holes in the sides; lid of the supply with its warning label and two regulators | BA11 (E-UA-BA11-K-0, sheet 1: 25.00 in, 10.44 in, views A-A, top and right side), C2, C6 | document + photo; front frame as in C2 (the drawing's own bezel is 17 mm deeper); holes on the left side and the lid's colours ESTIMATE |
+| Drawer boards | DD11-DK, RH11-C, LP20's place empty; M9202 joins slots 9 and 11; G727 in slots 1-7, 9, 17-19 | MUL-B, K6 the handles; which end slot 1 is at follows M1 fig. 5-4 | order from the document; slot 1's side and the G727's height ESTIMATE |
 | Drawer from below | three units, four regulators | M1 fig. 5-4 | arrangement from the figure, sizes ESTIMATE |
 | H7130 power supply | 129 x 224 x 320, hung upside down on a hinge rod, plastic shield | C6, K5, T1 fig. 1-7 "swing mount" | SCALED; depth ESTIMATE; small print is grey lines |
 | H317-E panels | two, 16 plugs each | K3, K5, K6, T1 figs. 1-4, 1-7 | SCALED; depth place ESTIMATE |
@@ -99,4 +100,4 @@ C2 and C6 were scaled with fitted cameras (`ks10_racks_layout.py`); depths behin
 | step 2, rear | C6 |
 | step 9, rear | C6 |
 
-PENDING: request 250 (component sides of M8616, M8620 and M8629; a BA11-K drawer from above with slot 1 in view).
+MUL-K, MUL-B: Module Utilization charts of the KS10 cage and the BA11-K, KS10 Maintenance Guide Vol. 1 (EK-OKS10-MG-001, Jun 1979), leaves 111 and 112. BA11: MP00311 BA11-K Mounting Box, leaf 6. None of them shows on which side of the drawer slot 1 is.

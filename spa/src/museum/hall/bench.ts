@@ -2,6 +2,7 @@
 // parts, the eye leaves the visitor's head to circle the table, and everything
 // goes back the same way.
 import { Box3, MathUtils, PerspectiveCamera, Vector3, type Object3D, type Raycaster } from 'three';
+import type { BareTable } from './bare';
 import type { ExactModels } from './exact';
 import type { Kit, KitPart } from './kit';
 import type { HallMachine, Place, Unit } from './place';
@@ -38,9 +39,16 @@ export class Bench {
   private center = new Vector3();
   private eye = new PerspectiveCamera();
   private asked = 0;
+  private table: BareTable | null = null;
+  /** What the panel hides of the picture, in pixels from its right and its foot. */
+  covered = { right: 0, bottom: 0 };
   private still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  constructor(private exact: ExactModels, private redraw: () => void) {}
+  constructor(
+    private exact: ExactModels,
+    private bareTable: (place: Place, machine: HallMachine) => Promise<BareTable>,
+    private redraw: () => void,
+  ) {}
 
   get active() { return this.kit !== null; }
 
@@ -52,11 +60,17 @@ export class Bench {
     this.asked += 1;
     const { asked } = this;
     const kit = await this.exact.fetchKit(machine, unit);
-    if (asked !== this.asked) { this.exact.dropKit(kit.scene); return false; }
+    // Without its piece of light only the shade of the machine stays on the table.
+    const table = await this.bareTable(place, machine).catch(() => null);
+    if (asked !== this.asked) {
+      this.exact.dropKit(kit.scene);
+      table?.dispose();
+      return false;
+    }
     const { near } = this;
     this.clear();
     this.exact.standKit(machine, kit.scene);
-    Object.assign(this, { machine, kit, say, near, leaving: false, turn: { ...HOME } });
+    Object.assign(this, { machine, kit, table, say, near, leaving: false, turn: { ...HOME } });
     this.boxes = Array.from({ length: kit.steps.length + 1 }, (_, step) => {
       kit.set(step);
       return new Box3().setFromObject(kit.scene);
@@ -133,6 +147,7 @@ export class Bench {
     // Whole, it is the closed model again, with its picture and its leads.
     this.kit.scene.visible = t > 0;
     this.exact.hide(this.machine, t > 0);
+    this.table?.show(t > 0);
   }
 
   private tell() {
@@ -192,14 +207,16 @@ export class Bench {
   }
 
   /** Takes the camera from the visitor's eyes to the bench. */
-  place(camera: PerspectiveCamera) {
+  place(camera: PerspectiveCamera, wide: number, high: number) {
     if (!this.kit || !this.machine) return;
     const { eye, center, turn } = this;
     const { elements } = this.machine.holder.matrixWorld;
     const yaw = Math.atan2(elements[8], elements[10]) + turn.yaw;
     const flat = Math.cos(turn.pitch);
-    // All of it has to fit, also on a tall narrow screen.
-    const half = Math.min(Math.tan((FOV * Math.PI) / 360), Math.tan((FOV * Math.PI) / 360) * camera.aspect);
+    // All of it has to fit beside the panel, also on a tall narrow screen.
+    const { right, bottom } = this.covered;
+    const half = Math.tan((FOV * Math.PI) / 360)
+      * Math.min(Math.max(0.35, 1 - bottom / high), Math.max(0.35, 1 - right / wide) * camera.aspect);
     const size = this.box().getSize(new Vector3()).length() / 2;
     const distance = Math.max(0.22, (size * 0.92 * turn.zoom) / Math.sin(Math.atan(half)));
     eye.position.set(
@@ -218,7 +235,8 @@ export class Bench {
     for (const thing of this.put) thing.visible = true;
     this.exact.hide(this.machine, false);
     this.exact.dropKit(this.kit.scene);
-    Object.assign(this, { kit: null, machine: null, part: null, put: [], t: 0, goal: 0, near: 0 });
+    this.table?.dispose();
+    Object.assign(this, { kit: null, table: null, machine: null, part: null, put: [], t: 0, goal: 0, near: 0 });
     this.redraw();
   }
 }
