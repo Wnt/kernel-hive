@@ -76,3 +76,58 @@ The orange-red label on the 869 box in vcf is left out: it cannot be read and ma
 | ref_dsc593, paneeli | _commons/DSC09593 (doors open there) |
 | ref_tsd1 | _commons/VAX_11-780_TSD (1) |
 | kiskot (open) | kotelo-etu-chm-02.jpg, the expansion cabinet |
+
+## Inside
+
+The open unit `vax780_racks` (`vax780_layout.py`, `vax780_inside_art.py`, `vax780_boards.py`, `vax780_inside.py`, `vax780_box.py`). CPU frame: x from the cabinet's outer left
+edge, y from the front, z from the floor. More sources: **fin** DSC09567 (P. Finnegan, CC BY 2.0, Commons: another 11/780, straight on, slot numbers
+readable); **bp** VAX 11 780 CPU Backplane (Commons); **clk** eleven photos of one M8232; **ka** KA780 module utilization (Hardware Handbook 1980-81 p. 8
+and the KA780 print set); **ps** H7100 print set MP00480 sheets 2 and 15; **ud** H9602-D print set MP00577 (Unibus options cabinet, BA11-K).
+"SCALED chm-02" = 5.03 mm a pixel at the front plane, camera 2.95 m away, corrected for depth.
+
+| Item | Modelled | Source | Kind |
+|---|---|---|---|
+| Order of opening | front doors, rear doors, plenum, covers, end panels, then the units | IN 1.2, 12; UG 5 | READ |
+| KA780 cage | 29 slots, pitch 12.7, slot 1 at the right; slots 21 and 17 empty, black blanks in 19 and 18 | ka; fin shows the same slots filled | MEASURED pitch, slots READ; x SCALED chm-02 |
+| Boards | extended hex, 398.5 x 305, component side to the right | clk, handbook (15.7 x 12 in); side: fin | MEASURED |
+| Board fronts | light metal bar in three lengths, each foot bent left into a tab at +-35 from the middle, the tabs in two rows; silver levers top and bottom, outer end to the right, in oval holes | fin close up, chm-02 | SCALED |
+| Rows of chips behind the fronts | on about two boards in three, at three depths | fin | count and places ESTIMATE |
+| M numbers of the KA780 | table in `vax780_layout.py` | ka | READ; the names of slots 7 and 8 differ between the two lists, so only the numbers are used |
+| DW780 cage | 6 slots: M8273, M8272, M8271, M8270 in 4-1, black blanks in 6 and 5 | handbook; fin | READ; x SCALED chm-02 |
+| MS780 cage | 20 slots, boards in 16-10 and 8-5 | chm-02 | SCALED; this does not match the MS780-A/C list, so its boards carry no M numbers |
+| M8232 clock board, slot 16 | 398.5 x 305; every chip, transistor, resistor and capacitor of the photo in its place; four tabs | clk, squared up at 5 px a mm; slot ka, its red lamps show there in fin | SCALED, heights ESTIMATE |
+| The two other boards that slide out | plain boards with rows of chips | no photo of a face | ESTIMATE |
+| Cage rails, slot strips, bent wire bales | odd numbers white, even ones purple on black | fin | SCALED, relief ESTIMATE |
+| Backplanes | board 25 behind the cards, wire side under a clear sheet, red DANGER label on the CPU's | bp, austin rear-01 | SCALED; wire pattern drawn at random |
+| SBI cables | six flat cables at each joint, six long ones to the far-end terminator | IN fig 12-2 | READ, sizes ESTIMATE |
+| Unibus flat cables | three from the DW780's paddle card over the cages | IN fig 12-1 | READ; led to the left, where this pair has its expansion cabinet: ESTIMATE |
+| Dummy MBA panels, terminator, airflow panel | zinc panel; black panel with an orange stripe | chm-02, IN fig 10-2 | SCALED |
+| H7100 supplies | four, 175.3 x 283 (flange 295) x 444.5 deep, pitch 180; five lamps, reset button, two-pole breaker, bar handle | ps; face fin (an H7100A), chm-02 | MEASURED outside, face SCALED |
+| Ratings printed on the supplies | "120V @ 12A", "50/60 Hz" | fin, on an H7100A; the plain H7100's print cannot be read in chm-02 | ESTIMATE for this machine |
+| Inside of the supply that comes out | open frame, two large capacitors, three upright boards | ps sheet 15 | places SCALED off the drawing, colours ESTIMATE |
+| Blank supply panels | cream and zinc | chm-02 | SCALED |
+| Metal of frame, shelf, cages, supplies | yellow-chromated zinc: olive gold with soft violet, green and straw patches; the open file's own drawn sheet, the closed model's zinc is flat | fin, chm-02 | by eye |
+| Sheets at both sides of the cages and supplies, plate over the cages | between the posts, z 640-1441; over the cages y 308-660 | IN fig 12-1 (both sheets), fig 10-5; dark in chm-02 | READ, sizes ESTIMATE |
+| Sheet at the left of the expansion cabinet | full depth between the posts | the dark wall in chm-02 | ESTIMATE |
+| Panels behind the two missing supplies | zinc | "power supply simulator panel", IN fig 12-2 (names one) | READ, the second and the sizes ESTIMATE |
+| Expander I/O panel | nine tall connectors and three small ones on the wall to the neighbour, UNIBUS cables in J1-J3 | IN fig 12-1 detail Y | READ; on the left here as the expansion cabinet is; size ESTIMATE |
+| 869D body, angles of the connector panel | 466 x 214 x 113 behind the closed model's panel | IN fig 10-5, 12-2 | that they are there READ, depth ESTIMATE |
+| Blowers | three drums under the shelf, motor below, square outlet to the rear | chm-02 (one drum), MP p. 11 (three outlets) | drum SCALED, the rest ESTIMATE |
+| Battery and clock panel, LSI-11 box | 92 and 94 high, in the 19-inch bay at the left | chm-02 (places); the LSI-11's front from front-02 and UG fig 2-1, in chm-02 it is off | SCALED; print on the battery panel is letter shapes only |
+| WARNING strip over the memory cage | orange, 198 long | fin; a reddish strip in the same place in chm-02 | wording READ, size SCALED |
+| Supply leads, harness at the right post, blower cords | red and black, 9-12 thick | austin rear-01, front-02 | runs ESTIMATE |
+| Floppy drive (RX01) on its swing-out carrier | pivot bar at the left, white disk cover on top, plate with a black opening and a handle | chm-02, front-02, video frame | SCALED; depth ESTIMATE |
+| 19-inch bay of the expansion cabinet | front rails are the closed model's (holes at x 64 and 529); the box, its slides and the rollers stand centred between them; the right rear rail opposite the front one | chm-02; rear ESTIMATE | SCALED |
+| Lower front beam of the CPU cabinet | z 108-128, in the open file only (the closed model has 94-118, hidden by its doors) | chm-02 | SCALED |
+| Bar with screws under the header, both cabinets | z 1409-1426, a screw every 115 | chm-02 | SCALED, in the open file only |
+| Unibus box BA11-K | 482.6 x 265 x 674, slides, z 373-638 | ud p. 30 | MEASURED outside; place from the black slide left hanging in chm-02. The chassis is 426 wide to clear the rails. Its bezel is 14 thick, not 39: the closed model's door leaves no more room. **The museum's cabinet no longer holds the box** |
+| Unibus boards | M9302, M7819, M9014 and grant cards | ud sheet 2 (DD11-DK) | slots READ, faces ESTIMATE |
+| Regulators and fan of the BA11-K | behind the cards | ud p. 30 | READ, shapes ESTIMATE |
+| Distribution panel H317, strain-relief bars, connector plate | z 727-848, 632 and 1203, 164-302 | ud sheet 2 | SCALED off a sketch |
+| Cable rollers, wire trough | two black tubes with white bands; wire frame at the rear | chm-02, ud sheet 2 | SCALED |
+
+The far-end terminator's rear cover, the AC/DC LO board and the cable hold-down bar of IN fig 10-5 and 12-2 are not modelled.
+
+The expansion cabinet's front door opens 108 degrees here, not 100, so that the Unibus box can pass it.
+
+Left out: the thin silver panel with a green switch in the museum's expansion cabinet (in no DEC document), owners' labels, tags.
