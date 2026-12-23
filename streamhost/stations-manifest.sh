@@ -789,8 +789,8 @@ emit indyr4400 \
   "$T/indyr4400/x11-runtime.sh" --aux-file "$T/indyr4400/nspawn-inner.sh" \
   --aux-file "$T/indyr4400/fetch-assets.sh" --aux-file \
   "$T/indyr4400/kh-reset.sh" --aux-file "$T/indyr4400/indy.keymap" \
-  --aux-file "$T/indyr4400/ctl.py" --env-append-file \
-  "$T/indyr4400/station.env.fixture"
+  --aux-file "$T/indyr4400/ctl.py" --aux-file "$T/indyr4400/rn-wire.py" \
+  --env-append-file "$T/indyr4400/station.env.fixture"
 
 # star (VMID 240) — Darkstar (C#/mono 6.8) -> Xerox 8010 "Dandelion"
 #   -> Pilot + ViewPoint 2.0, logged on. ssh 5840. Silent exhibit (the 8010 has
