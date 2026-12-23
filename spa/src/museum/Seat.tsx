@@ -9,6 +9,8 @@ import type { GestureState, Vec2 } from '../ui/grid/StreamView/types';
 import { useTouchControl } from '../ui/grid/StreamView/useTouchControl';
 import { deviceDrawingFor } from '../ui/device/deviceRegistry';
 import { OnScreenKeyboard } from '../ui/keyboard/OnScreenKeyboard';
+import { boardFor } from './board';
+import MachineKeyboard from './board/MachineKeyboard';
 import type { Hall } from './hall/engine';
 import Icon from './icons';
 import { modelKeys } from './modelKeys';
@@ -19,6 +21,8 @@ import Waiting from './Waiting';
 
 const touch = window.matchMedia('(pointer: coarse)').matches;
 const LOCAL_KEYS = { [LOCAL_KEYS_ATTR]: '' };
+/** Whoever has laid a machine on its side once finds the next one so. */
+let onSide = false;
 /** The hall enlarges its picture itself (hall/loupe.ts), so to the fingers it is never enlarged. */
 const WHOLE = { mode: 'none', s: 1, x: 0, y: 0 } as GestureState;
 
@@ -53,6 +57,8 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
   const [keyboard, setKeyboard] = useState(false);
   /** The model has keys of its own to tap for a keyboard. */
   const [keyed, setKeyed] = useState(true);
+  /** In a tall picture it lies on its side, for its keys to be as large as in a wide one. */
+  const [turned, setTurned] = useState(onSide);
   const live = phase === 'live';
   // A copy that was taken back is over at once; behind the wall it may yet become the visitor's.
   const gone = phase === 'error' && session.message === GONE_MESSAGE && !paused;
@@ -64,9 +70,17 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
     setKeyed(deviceDrawingFor(vm.id) ? hall.keys.ready : hall.seat.keys.length > 0);
   }, [hall, live, vm.id]);
 
+  useEffect(() => {
+    onSide = turned;
+    hall.seat.turned = turned;
+    hall.redraw();
+  }, [hall, turned]);
+
   // One finger is the trackpad of the station page. The picture is on the glass, so
   // that is where its size on the page is measured, enlarged as it is.
   const drawing = deviceDrawingFor(vm.id);
+  /** A keyboard for the thumbs that is the machine's own. */
+  const board = boardFor(vm.id);
   const pointed = drawing?.pointer !== 'none';
   const pointerRel = Boolean(binding.pointerRel);
   const controlRef = useRef(control);
@@ -123,6 +137,7 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
     const measure = () => {
       hall.seat.covered = keys.current ? window.innerHeight - keys.current.getBoundingClientRect().top : 0;
       hall.seat.over = buttons.current && window.innerWidth < window.innerHeight ? buttons.current.getBoundingClientRect().bottom : 0;
+      hall.seat.bare = Boolean(keys.current && board);
       hall.redraw();
     };
     measure();
@@ -134,8 +149,9 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
       window.removeEventListener('resize', measure);
       hall.seat.covered = 0;
       hall.seat.over = 0;
+      hall.seat.bare = false;
     };
-  }, [hall, keyboard]);
+  }, [board, hall, keyboard]);
 
   return (
     <section aria-label={`Using ${vm.displayName}`}>
@@ -155,6 +171,18 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
             <Icon name="right" />
           </button>
         )}
+        {touch && drawing && !drawing.parts && keyed && (
+          <button
+            {...LOCAL_KEYS}
+            type="button"
+            className="museum-icon museum-turn"
+            aria-label="Turn the machine on its side"
+            aria-pressed={turned}
+            onClick={() => setTurned(!turned)}
+          >
+            <Icon name="turn" />
+          </button>
+        )}
         {touch && !keyed && !keyboard && (
           <button {...LOCAL_KEYS} type="button" className="museum-icon" aria-label="Keyboard" onClick={() => setKeyboard(true)}>
             <Icon name="keyboard" />
@@ -168,7 +196,8 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
       {!holding && !paused && <Waiting phase={phase} onRetry={onRetry ?? reconnectNow} />}
       {keyboard && (
         <div ref={keys} className="museum-seat-keys" onPointerDownCapture={() => { if (live) onInput?.(); }}>
-          <OnScreenKeyboard handle={control} osId={vm.id} variant="sheet" onRequestClose={() => setKeyboard(false)} />
+          {board ? <MachineKeyboard board={board} control={control} onClose={() => setKeyboard(false)} />
+            : <OnScreenKeyboard handle={control} osId={vm.id} variant="sheet" onRequestClose={() => setKeyboard(false)} />}
         </div>
       )}
     </section>

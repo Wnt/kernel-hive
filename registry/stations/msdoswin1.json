@@ -137,7 +137,9 @@
         "--launcher-file",
         "$T/msdoswin1/qemu-streamhost.sh",
         "--aux-file",
-        "$T/msdoswin1/qmpc.py"
+        "$T/msdoswin1/qmpc.py",
+        "--env-append-file",
+        "$T/msdoswin1/station.env.fixture"
       ],
       "deviceSetId": "msdoswin1-current",
       "launcher": "streamhost/stations/msdoswin1/qemu-streamhost.sh",

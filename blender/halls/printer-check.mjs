@@ -91,6 +91,22 @@ const at = (point, node) => page.evaluate(([[x, y, z], name]) => {
   return [((spot.x + 1) / 2) * innerWidth, ((1 - spot.y) / 2) * innerHeight];
 }, [point, node]);
 const press = async ([x, y]) => { if (touch) await page.touchscreen.tap(x, y); else { await page.mouse.move(x, y); await wait(120); await page.mouse.click(x, y); } };
+/** Draws with the mouse or a finger, photographed on the way. */
+const cdp = await context.newCDPSession(page);
+const drag = async ([x0, y0], [x1, y1], name) => {
+  const point = (k) => ({ x: x0 + (x1 - x0) * k, y: y0 + (y1 - y0) * k });
+  const send = (type, k) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [point(k)] });
+  if (touch) await send('touchStart', 0);
+  else { await page.mouse.move(x0, y0); await page.mouse.down(); }
+  for (let i = 1; i <= 24; i += 1) {
+    if (touch) await send('touchMove', i / 24);
+    else { const { x, y } = point(i / 24); await page.mouse.move(x, y); }
+    await wait(16);
+    if (name && i % 12 === 0) await shoot(`${name}-${i / 12}`);
+  }
+  if (touch) await send('touchEnd', 1);
+  else await page.mouse.up();
+};
 const use = async (name, point, asked, node) => {
   const before = calls.length;
   await press(await at(point, node));
@@ -152,16 +168,41 @@ if (process.env.ONLY !== 'guest') {
   await wait(1500);
   check('between two keys one stays at the panel', await view() === 'panel');
   await leavePanel();
-  await use('bin-taken', [-28, 278, 140], 'take');
+  // Sheet by sheet: the printer hears of it when the bin is empty.
+  const papers = () => page.evaluate(() => { const { loose } = window.__museumHall.printers.rig; return ['bin', 'pile'].map((pile) => loose.shapesOf(pile).length); });
+  const pull = async (name) => { const from = await at([-28, 266, 235]); await drag(from, [from[0] + 25, from[1] + height * 0.16], name); await wait(1800); await shoot(`${name}-lies`); };
+  const asked = calls.length;
+  await pull('first-sheet');
+  check(`one sheet on the table, one in the bin: ${await papers()}`, String(await papers()) === '1,1' && calls.length === asked);
+  await pull('second-sheet');
+  check(`both on the table: ${await papers()}, ${calls.slice(asked).join()}`, String(await papers()) === '0,2' && calls.slice(asked).some((call) => call.startsWith('take')));
+  await press(await at([-70, 4, 420]));
+  await wait(1500);
+  const held = () => page.evaluate(() => { const { held: { open, at: on, side } } = window.__museumHall.printers.rig; return `${open} ${on} ${side}`; });
+  check(`the pile is in the hands: ${await held()}`, await held() === 'true 0 0');
+  await shoot('in-hand');
+  const swipe = (by, name) => drag([width / 2 - by * 60, height * 0.62], [width / 2 + by * 90, height * 0.58], name);
+  await swipe(-1, 'leaf-aside');
+  await wait(1200);
+  check(`the next sheet: ${await held()}`, await held() === 'true 1 0');
+  await shoot('leaf-next');
+  await swipe(1, 'leaf-back');
+  await wait(1200);
+  check(`the first one again: ${await held()}`, await held() === 'true 0 0');
   await press([width / 2, height / 2]);
-  await wait(900);
+  await wait(300);
+  await shoot('sheet-turning');
+  await wait(1200);
   await shoot('sheet-turned');
   await page.keyboard.press('ArrowRight');
   await wait(1200);
   await shoot('sheet-next');
   await page.keyboard.press('Escape');
-  await wait(1200);
+  await wait(350);
+  await shoot('falling-back');
+  await wait(1800);
   await shoot('pile');
+  check(`they lie on the table again: ${await papers()}`, String(await papers()) === '0,2');
   if (!touch) {
     await page.mouse.move(width * 0.5, height * 0.6);
     await page.mouse.down();

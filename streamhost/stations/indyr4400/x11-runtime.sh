@@ -49,7 +49,11 @@
 #     filesystem, read a host file it was not handed, or signal a host process;
 #   * --private-network: only `lo`. The monitor console is therefore reachable
 #     only from inside the netns (`nsenter -t <mame.pid> -n`), which is a
-#     feature: stream C/D drive the machine over the ci socket instead;
+#     feature: stream C/D drive the machine over the ci socket instead. The
+#     retronet does not change that: Iris hands its Ethernet frames to a unix
+#     socket in run/, and rn-wire.py OUTSIDE the container carries them to the
+#     station's tap on vmbr-rn (IRIS_NET=retronet). The emulator process still
+#     has no interface, no route and no CAP_NET_RAW;
 #   * --read-only root: $ASSETS/rootfs is a SKELETON of mount points and
 #     symlinks with the host's /usr bound in read-only. Nothing in the root is
 #     writable at all -- strictly stronger than medley's --volatile=overlay,
@@ -90,7 +94,8 @@
 #               the reaper resolves it through /proc/<pid>/exe, never a
 #               cmdline grep (AGENTS.md rule 5);
 #   xvfb.pid    the container's Xvfb (x11 mode only);
-#   nspawn.pid  the supervisor, so a leaked container never lingers.
+#   nspawn.pid  the supervisor, so a leaked container never lingers;
+#   wire.pid    rn-wire.py, the Ethernet cable (retronet mode only).
 #
 # Knobs (station.env, the systemd EnvironmentFile):
 #   SH_STATION SH_CAPTURE SH_X11_DISPLAY SH_SHM_PATH SH_MAMECTL_SOCK
@@ -98,6 +103,10 @@
 #   IRIS_ASSETS IRIS_BIN IRIS_DISK IRIS_GEOM IRIS_MEM_BANKS IRIS_STATE
 #   IRIS_CI_SOCK IRIS_PTR_MODE IRIS_UID_BASE IRIS_STANDBY_DELAY_S
 #   IRIS_MONITOR_ADDR KH_PROVENANCE IRIS_BASE (rig override)
+#   IRIS_NET  retronet | off (default: the Ethernet cable is unplugged)
+#   IRIS_SEED  bake only: cold boot from the disk.raw.overlay{,.dirty} pair in
+#             this directory instead of from the bare disk asset
+#   RN_TAP_IF RN_TAP_GUEST_MAC  rig overrides, read by rn-tapnet.sh too
 # The emulator geometry knobs are NOT separate keys: IRIS_SHM_GEOMETRY (the
 # published crop) and IRIS_CTL_SCREEN (the pointer clamp + the HELLO banner)
 # both come from IRIS_GEOM, so the frame the daemon maps, the surface the
@@ -155,6 +164,13 @@ KEYMAP="${SH_MAMESOCK_KEYMAP:-$BASE/indy.keymap}"
 PIDFILE="$BASE/mame.pid"
 XPIDFILE="$BASE/xvfb.pid"
 NPIDFILE="$BASE/nspawn.pid"
+WPIDFILE="$BASE/wire.pid"
+NET="${IRIS_NET:-off}"
+NETSOCK="$RUN/net.sock"
+WIRE="$BASE/rn-wire.py"
+[ -f "$WIRE" ] || WIRE="$(dirname "$(readlink -f "$0")")/rn-wire.py"
+TAPNET="$BASE/rn-tapnet.sh"
+[ -f "$TAPNET" ] || TAPNET="$(dirname "$(readlink -f "$0")")/rn-tapnet.sh"
 LOG="$BASE/iris.log"
 INNER="$BASE/nspawn-inner.sh"
 [ -f "$INNER" ] || INNER="$(dirname "$(readlink -f "$0")")/nspawn-inner.sh"
@@ -184,6 +200,14 @@ case "$CAPTURE" in
   x11) ;;
   *) die "unknown SH_CAPTURE=$CAPTURE (shm | x11)" ;;
 esac
+case "$NET" in
+  retronet)
+    [ -f "$TAPNET" ] || die "IRIS_NET=retronet needs $TAPNET (box-deploy installs it)"
+    [ -f "$WIRE" ] || die "IRIS_NET=retronet needs $WIRE (it travels as an emit --aux-file)"
+    ;;
+  off) ;;
+  *) die "unknown IRIS_NET=$NET (retronet | off)" ;;
+esac
 
 # --- reap: Iris by /proc/<pid>/exe scoped to THIS station's asset dir, then the
 # supervisor. SIGCONT before TERM — a SIGSTOPped standby never runs to handle
@@ -207,6 +231,14 @@ station_nspawn_pid() {
   [ "$(readlink "/proc/$p/exe" 2>/dev/null)" = "$(readlink -f "$(command -v systemd-nspawn)")" ] || return 1
   grep -qz -- "--machine=$MACHINE" "/proc/$p/cmdline" 2>/dev/null || return 1
   printf '%s\n' "$p"
+}
+reap_wire() {
+  local p
+  p="$(cat "$WPIDFILE" 2>/dev/null || true)"
+  case "$p" in '' | *[!0-9]*) return 0 ;; esac
+  # Python's exe says nothing about the station; its --sock argument does.
+  if grep -qzx -- "$NETSOCK" "/proc/$p/cmdline" 2>/dev/null; then kill -TERM "$p" 2>/dev/null || true; fi
+  rm -f "$WPIDFILE"
 }
 reap_previous() {
   local p
@@ -237,6 +269,7 @@ PREV_INIT="$(nspawn_init_pids "$(cat "$NPIDFILE" 2>/dev/null || true)")"
 nspawn_stop_container "$(cat "$NPIDFILE" 2>/dev/null || true)" || true
 reap_previous ||
   die "previous iris still alive after SIGKILL: $(station_emu_pids | tr '\n' ' ')— refusing to start a second one into one mapping"
+reap_wire
 rm -f "$PIDFILE" "$XPIDFILE" "$NPIDFILE"
 
 # --- restore or cold boot, decided by the failure ledger --------------------
@@ -262,10 +295,34 @@ rm -rf "$WORK" "$RUN" "$X11DIR"
 mkdir -p "$WORK/tmp" "$RUN" "$X11DIR" "$STATE_DIR"
 mkfifo -m 660 "$AFIFO"
 ln -sfn "$DISK" "$WORK/disk.raw"
+SEED="${IRIS_SEED:-}"
+if [ -n "$SEED" ]; then
+  [ -z "$STATE" ] || die "IRIS_SEED needs IRIS_STATE= (a cold boot)"
+  cp --reflink=auto "$SEED"/disk.raw.overlay "$SEED"/disk.raw.overlay.dirty "$WORK/"
+elif [ -z "$STATE" ] && [ "$NET" = retronet ]; then
+  # The bare asset is the install from before the network: another address and a
+  # default route. An IRIX whose address does not fit the link can hang in boot
+  # (docs/lab/retronet/WEB-STATION-irix.md), and nothing on it would work.
+  say "cold boot of the bare disk asset: the Ethernet cable stays unplugged" >&2
+  NET=off
+fi
 # /work/saves -> the persistent state dir. Dangling from the host's point of
 # view (the target is a container path) and correct from inside, the same shape
 # the disk symlink above uses. Iris writes saves/<name>/ and saves/.cas here.
 ln -sfn /state "$WORK/saves"
+# --- the Ethernet port ---------------------------------------------------------
+# Never Iris's built-in NAT gateway: it opens host sockets for the guest. The
+# port is either the offline retronet bridge or an unplugged cable. The real MAC
+# is box-local (rule 1); Iris writes it into the blank NVRAM of a cold boot, and a
+# restored golden carries its own copy, so the two must be the same address.
+NETDEV='type = "none"'
+if [ "$NET" = retronet ]; then
+  GUEST_MAC="${RN_TAP_GUEST_MAC:-$(sed -n 's/^[[:space:]]*RN_INDYR4400_MAC=//p' /data/kernel-hive/registry/local.env 2>/dev/null | tail -1 | tr -d '\042\047')}"
+  [ -n "$GUEST_MAC" ] || die "no RN_INDYR4400_MAC in the box's registry/local.env"
+  NETDEV="type = \"net\"
+backend = \"stream:unix:$NETSOCK\"
+mac = \"$GUEST_MAC\""
+fi
 cat >"$WORK/iris.toml" <<TOML
 # iris.toml — written fresh by x11-runtime.sh on every launch; edit the
 # launcher, not this file. disk.raw is a SYMLINK to the read-only asset and
@@ -284,6 +341,10 @@ type    = "audio"
 at      = "audio"
 backend = "file:$AFIFO"
 
+[[devices]]
+at = "ethernet"
+$NETDEV
+
 [scsi.1]
 path    = "/work/disk.raw"
 cdrom   = false
@@ -299,6 +360,21 @@ chown -R "$UIDBASE:$UIDBASE" "$WORK" "$RUN" "$X11DIR"
 # the directory itself has to be enterable and writable by the container's root.
 chown "$UIDBASE:$UIDBASE" "$STATE_DIR"
 chmod 1777 "$X11DIR"
+
+if [ "$NET" = retronet ]; then
+  # The guard first, then the wire, then the machine: a guest never runs on an
+  # unguarded port. The wire outlives a LOADST; Iris reconnects to it.
+  RN_TAP_GUEST_MAC="$GUEST_MAC" bash "$TAPNET" up || die "rn-tapnet.sh up failed — refusing to start on the bridge unguarded"
+  python3 -I "$WIRE" --sock "$NETSOCK" --tap "${RN_TAP_IF:-indyr4400rn0}" --mac "$GUEST_MAC" --uid "$UIDBASE" \
+    >"$BASE/wire.log" 2>&1 </dev/null &
+  echo $! >"$WPIDFILE"
+  for _ in $(seq 1 40); do
+    [ -S "$NETSOCK" ] && break
+    kill -0 "$(cat "$WPIDFILE")" 2>/dev/null || die "rn-wire.py died: $(cat "$BASE/wire.log")"
+    sleep 0.1
+  done
+  [ -S "$NETSOCK" ] || die "rn-wire.py made no socket at $NETSOCK"
+fi
 
 BINDS=(--bind="$WORK:/work" --bind="$RUN" --bind="$STATE_DIR:/state")
 if [ "$CAPTURE" = shm ]; then
@@ -425,7 +501,7 @@ else
   [ -n "$XV" ] && echo "$XV" >"$XPIDFILE"
 fi
 
-say "pid=$IPID nspawn=$(cat "$NPIDFILE") uidbase=$UIDBASE capture=$CAPTURE audio=$AFIFO geom=$GEOM ptr=$PTR_MODE state=${STATE:-<none: COLD BOOT, ~7 min through PROM + IRIX autoconfig — the exhibit is degraded until it reaches the login>}"
+say "pid=$IPID nspawn=$(cat "$NPIDFILE") uidbase=$UIDBASE capture=$CAPTURE audio=$AFIFO geom=$GEOM ptr=$PTR_MODE net=$NET state=${STATE:-<none: COLD BOOT, ~7 min through PROM + IRIX autoconfig — the exhibit is degraded until it reaches the login>}"
 
 # A restore that produced a frame has still not proven the guest SERVICES its
 # queue — a restored MIPS with a dead i8042 repaints happily and takes no input

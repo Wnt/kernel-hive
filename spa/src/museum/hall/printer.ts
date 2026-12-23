@@ -5,19 +5,20 @@ import {
   Box3, BoxGeometry, CatmullRomCurve3, Mesh, MeshBasicMaterial, MeshStandardMaterial, TubeGeometry, Vector3,
   type Object3D, type PerspectiveCamera, type Raycaster,
 } from 'three';
-import { disposeTree } from './exact';
-import { HeldSheets, sheetShape, type Leaf } from './heldSheets';
+import { Bundle } from './bundle';
 import { Joint } from './joint';
+import { LooseSheets } from './loose';
 import { Pages, type Paper } from './pages';
 import {
   IN_BIN, IN_FEEDER, IN_TRAY_1, IN_TRAY_2, JAMMED, JOINTS, LINE_JACK, ON_GLASS, ON_TABLE, PANEL_VIEW, SPOTS,
-  type JointName, type Lying, type Spot, type Three,
+  outOfPrinter, SLOT_Z, type JointName, type Placed, type Spot, type Three,
 } from './printerParts';
 import { fillPicture } from './seat';
+import { sheetShape, type Leaf } from './sheet';
 
 const MOST_IN_BIN = 6;
 const MOST_ON_TABLE = 5;
-const THICK = 0.45; // mm from one sheet of a pile to the next
+const BIN = SPOTS.find(({ name }) => name === 'bin')!;
 const BEHIND = 0.35; // turned this far, the leads to the wall would sweep the table
 
 export interface PrinterState {
@@ -35,21 +36,20 @@ const quarter = Math.PI / 2;
 
 export class PrinterRig {
   view: View = 'whole';
-  readonly held: HeldSheets;
+  /** The papers in the visitor's hands. */
+  readonly held: Bundle;
+  /** Those in the bin and on the table. */
+  readonly loose: LooseSheets<'bin' | 'pile'>;
   private root: Object3D;
   private joints = new Map<JointName, Joint>();
   private spots: { spot: Spot; target: Mesh; frame: Mesh }[] = [];
   private pages: Pages;
   private paper = new MeshStandardMaterial({ color: '#f6f4ee', roughness: 0.92 });
-  private bin: Paper[];
-  private pile: Paper[];
   private feeder: Paper;
   private plain: Record<string, Paper>;
   private cord: Mesh;
   private leads: Object3D[];
   private flags: PrinterState['flags'] = {};
-  /** How far the newest sheet has come out, 1 when it lies in the bin. */
-  private out = 1;
   private newest: string | null | undefined;
   private yaw = { now: 0, goal: 0 };
   private pitch = 0.36;
@@ -60,15 +60,16 @@ export class PrinterRig {
     this.root = scene.getObjectByName('machine') ?? scene;
     this.rest = scene.rotation.y;
     this.pages = new Pages(redraw);
-    this.held = new HeldSheets(this.pages);
+    this.held = new Bundle(this.pages);
+    this.loose = new LooseSheets(this.root, this.pages, {
+      bin: { lying: IN_BIN, most: MOST_IN_BIN, untidy: 0.35, printed: 2 }, pile: { lying: ON_TABLE, most: MOST_ON_TABLE, untidy: 1, printed: 2 },
+    }, outOfPrinter, SLOT_Z);
     scene.updateMatrixWorld(true);
     for (const [name, { node, travel, speed }] of Object.entries(JOINTS)) {
       const found = this.root.getObjectByName(node);
       if (found) this.joints.set(name as JointName, new Joint(found, travel, speed));
     }
     for (const spot of SPOTS) this.spots.push(this.stake(spot));
-    this.bin = Array.from({ length: MOST_IN_BIN }, (_, i) => this.sheet(IN_BIN, i));
-    this.pile = Array.from({ length: MOST_ON_TABLE }, (_, i) => this.sheet(ON_TABLE, i));
     this.feeder = this.sheet(IN_FEEDER);
     this.plain = {
       glassDoc: this.sheet(ON_GLASS), tray2Paper: this.sheet(IN_TRAY_2), doorTray1: this.sheet(IN_TRAY_1),
@@ -113,12 +114,10 @@ export class PrinterRig {
     return { spot, target, frame };
   }
 
-  private sheet({ at: [x, y, z], dip, size, on }: Lying, i = 0): Paper {
+  private sheet({ at: [x, y, z], dip, size, on }: Placed): Paper {
     const paper = new Mesh(sheetShape(...size), this.paper.clone());
     paper.rotation.set(dip - quarter, 0, 0);
-    // No two sheets fall on a pile alike.
-    if (i) paper.rotation.z = Math.sin(i * 2.3) * 0.02;
-    paper.position.set(x + Math.sin(i * 1.7) * 2, y + i * THICK, z);
+    paper.position.set(x, y, z);
     paper.visible = false;
     this.fix(paper, on);
     return paper;
@@ -148,26 +147,28 @@ export class PrinterRig {
     aim('lid', Boolean(flags.lidOpen));
     const top = bin[0]?.key ?? null;
     // A sheet that comes while one watches slides out; those there already just lie there.
-    if (top && this.newest !== undefined && top !== this.newest && !this.held.open) this.out = 0;
+    const comes = this.newest !== undefined && top !== this.newest && !this.held.open;
     this.newest = top;
-    this.lay(this.bin, bin);
-    this.lay(this.pile, taken);
+    this.loose.lay({ bin, pile: taken }, comes ? top : null);
     this.feeder.visible = feeder !== null || Boolean(flags.feederDocDown || flags.feederDocUp);
     this.pages.print(this.feeder, feeder);
     for (const [flag, paper] of Object.entries(this.plain)) paper.visible = flag !== 'doorTray1' && Boolean(flags[flag]);
     this.redraw();
   }
 
-  /** The newest of them on top of a pile. */
-  private lay(pile: Paper[], leaves: Leaf[]) {
-    const high = Math.min(pile.length, leaves.length);
-    pile.forEach((paper, i) => {
-      paper.visible = i < high;
-      this.pages.print(paper, i === high - 1 ? leaves[0].pages[0] ?? null : null);
-    });
+  /** Takes papers in hand to read or choose from; those that lay here are gone from there. */
+  pickUp(leaves: Leaf[]) {
+    this.held.show(leaves, this.loose.places());
+    this.loose.hide(leaves.map(({ key }) => key));
+    this.redraw();
   }
 
-  private get topSheet() { return this.bin.filter(({ visible }) => visible).pop(); }
+  /** Lets go of them, and they fall back on their pile. */
+  putDown() {
+    this.loose.comeBack(this.held.places());
+    this.held.show([]);
+    this.redraw();
+  }
 
   /** Drags the printer round on its table, and the eye up and down before it. */
   turn(dx: number, dy: number) {
@@ -186,7 +187,7 @@ export class PrinterRig {
 
   /** Back as it stood before anybody touched it. */
   leave() {
-    this.held.show([]);
+    if (this.held.open) this.putDown();
     this.faceFront();
     this.view = 'whole';
     this.pitch = 0.36;
@@ -199,6 +200,7 @@ export class PrinterRig {
   update(dt: number): boolean {
     this.unfold();
     let moved = this.held.update(dt);
+    moved = this.loose.update(dt) || moved;
     for (const joint of this.joints.values()) moved = joint.update(dt) || moved;
     if (this.yaw.now !== this.yaw.goal) {
       this.yaw.now += (this.yaw.goal - this.yaw.now) * (1 - Math.exp(-12 * dt));
@@ -211,15 +213,6 @@ export class PrinterRig {
     this.cord.visible = Boolean(this.flags.cordIn) && facing;
     // Paper goes on tray 1 when the tray is there for it.
     this.plain.doorTray1.visible = Boolean(this.flags.doorTray1) && (this.joints.get('front')?.now ?? 1) > 0.97;
-    const { topSheet } = this;
-    if (this.out < 1 && topSheet) {
-      this.out = Math.min(1, this.out + dt / 1.1);
-      const [, y, z] = IN_BIN.at;
-      const back = (1 - this.out) * IN_BIN.size[1];
-      topSheet.position.z = z - back * Math.cos(IN_BIN.dip);
-      topSheet.position.y = y + this.bin.indexOf(topSheet) * THICK + back * Math.sin(IN_BIN.dip);
-      moved = true;
-    }
     return moved;
   }
 
@@ -240,13 +233,13 @@ export class PrinterRig {
       fillPicture(PANEL_VIEW.points.map(world), ahead, aspect, eye);
       return;
     }
-    const { flags, pile } = this;
+    const { flags } = this;
     const reach = new Box3(new Vector3(-215, 0, -236), new Vector3(215, flags.lidOpen ? 735 : 415, 240));
     if (this.guest) reach.max.set(370, reach.max.y, 525); // its sign too
     if (flags.tray2Out) reach.max.z = Math.max(reach.max.z, 455);
     if (flags.doorOpen) reach.max.z = Math.max(reach.max.z, 420);
     if (flags.doorTray1) reach.max.z = 540;
-    if (pile[0].visible) reach.max.z = Math.max(reach.max.z, 525);
+    if (this.loose.shapesOf('pile').length) reach.max.z = Math.max(reach.max.z, 552);
     const corners = [reach.min, reach.max].flatMap(({ x }) => [reach.min, reach.max].flatMap(({ y }) => (
       [reach.min, reach.max].map(({ z }) => world([x, y, z])))));
     // The printer turns, the eye stays in front of where it stood.
@@ -260,14 +253,16 @@ export class PrinterRig {
   hit(ray: Raycaster): Spot | 'pile' | null {
     const there = new Map<Object3D, Spot | 'pile'>();
     for (const { spot, target } of this.spots) if (!spot.when || this.flags[spot.when]) there.set(target, spot);
-    if (this.pile[0].visible) there.set(this.pile[0], 'pile');
     const [found] = ray.intersectObjects([...there.keys()], false);
+    const sheet = this.loose.hit(ray);
+    if (sheet && sheet.distance < (found?.distance ?? Infinity) + 0.02) return sheet.pile === 'pile' ? 'pile' : BIN;
     return found ? there.get(found.object)! : null;
   }
 
   /** What to draw a line round for a spot. */
   shapeOf(aimed: Spot | 'pile'): Object3D[] {
-    if (aimed === 'pile') return this.pile.filter(({ visible }) => visible);
+    if (aimed === 'pile') return this.loose.shapesOf('pile');
+    if (aimed === BIN && this.loose.shapesOf('bin').length) return this.loose.shapesOf('bin');
     const joint = aimed.on && !['feeder', 'paper2'].includes(aimed.name) ? this.joints.get(aimed.on) : undefined;
     // Of what is shut only the front shows, and the front door has two spots.
     if (joint && (!aimed.shows || joint.goal)) return [joint.node];
@@ -281,7 +276,7 @@ export class PrinterRig {
 
   dispose() {
     this.pages.dispose();
-    this.held.group.removeFromParent();
-    disposeTree(this.held.group);
+    this.held.dispose();
+    this.loose.dispose();
   }
 }

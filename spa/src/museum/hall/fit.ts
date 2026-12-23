@@ -19,6 +19,7 @@ const GLASS: Record<string, number> = {
   macosx: 4 / 3, winxp: 4 / 3, aros: 4 / 3, reactos: 1.314,
   // HP's 19-inch monitor of 2008, 5:4.
   pcbsd: 1.2475, redstar2: 1.2475, redstar3: 1.2475, templeos: 1.2475, toaruos: 1.2475, alpine: 1.2475,
+  qnx: 1.2475, // the same panel on SIMATIC's
   sculpt: 16 / 9, ninefront: 1.6,
 };
 
@@ -41,7 +42,10 @@ export function partOn(id: string, picture: Texture | null | undefined): Part {
 
 const INSIDE = `#include <emissivemap_fragment>
 #ifdef USE_EMISSIVEMAP
-  totalEmissiveRadiance *= step(abs(vEmissiveMapUv.x - 0.5), 0.5) * step(abs(vEmissiveMapUv.y - 0.5), 0.5);
+  // Fades over the one pixel past the edge: a hard cut climbs a bright picture's side in steps.
+  vec2 pastEdge = (abs(vEmissiveMapUv - 0.5) - 0.5) / max(fwidth(vEmissiveMapUv), vec2(1e-6));
+  vec2 shown = clamp(1.0 - pastEdge, 0.0, 1.0);
+  totalEmissiveRadiance *= shown.x * shown.y;
 #endif`;
 
 /** Leaves the glass dark where the picture ends, rather than drawing its edge out. */

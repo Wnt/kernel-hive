@@ -110,7 +110,9 @@
         "--fps",
         "30",
         "--launcher-file",
-        "$T/qnx/qemu-streamhost.sh"
+        "$T/qnx/qemu-streamhost.sh",
+        "--env-append-file",
+        "$T/qnx/station.env.fixture"
       ],
       "deviceSetId": "qnx-current",
       "launcher": "streamhost/stations/qnx/qemu-streamhost.sh",

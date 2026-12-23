@@ -118,7 +118,7 @@ export class Hall {
       const model = machine.body ?? this.exact.model(machine);
       const bed = model && this.keys.use(model);
       return model && {
-        model, screens: quad ? [quad] : screensOf(model), pose: this.printers.poseOf(machine), keys: bed ? () => bed.corners() : undefined,
+        model, screens: quad ? [quad] : screensOf(model), pose: this.printers.poseOf(machine), keys: bed ? (close) => bed.corners(close) : undefined,
       };
     }, () => this.redraw());
     this.glass = new Glass(this.exact, this.seat, this.camera, canvas, (at) => { this.castFrom(at); return this.ray; }, () => this.redraw());
