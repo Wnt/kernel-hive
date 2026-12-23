@@ -107,7 +107,7 @@ draws its artwork:
 | `steps` | name of each step |
 | `replaces` | the near groups this unit stands in for |
 | `at` | mm, where the unit stands on the desk |
-| `cables` | optional loose wires between two parts, drawn by the player (`openable.end`) |
+| `cables` | optional loose wires between two parts, drawn by the player (`openable.end`): `wires` (colours), `r`, `a`, `b`; `flat: True` makes a ribbon, `r` then being half its thickness; `reach: [mm, mm]` sets how far each end runs straight on, for a higher or lower arch |
 | `motions` | optional motions of the whole unit |
 
 - Everything a visitor can read is in English: part names, notes, steps, buttons and page text.
