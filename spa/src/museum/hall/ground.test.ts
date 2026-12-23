@@ -49,4 +49,13 @@ describe('the museum floor', () => {
     }
     expect(at[1]).toBeLessThan(-1);
   });
+
+  it('goes round what comes to stand on the floor, until it is taken away again', () => {
+    const before = ground.clearance(-2.6, 2.6);
+    const unblock = ground.block(-2.6, 2.6, 0.7);
+    expect(ground.clearance(-2.6, 2.6)).toBeLessThan(-0.5);
+    for (const [x, z] of ground.path([-3.6, 3.6], [-1.4, 1.6])!) expect(Math.hypot(x + 2.6, z - 2.6)).toBeGreaterThan(0.6);
+    unblock();
+    expect(ground.clearance(-2.6, 2.6)).toBe(before);
+  });
 });

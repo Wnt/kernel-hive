@@ -1,0 +1,199 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { stationAttrs } from '../analytics/stationAttrs';
+import { bindingFromManifest } from '../three/archetypeRegistry';
+import { useLiveStream } from '../three/useLiveStream';
+import type { RuntimeVMManifestEntry } from '../types';
+import { LOCAL_KEYS_ATTR } from '../ui/grid/StreamView/keyboardLock';
+import type { Hall } from './hall/engine';
+import type { Leaf } from './hall/heldSheets';
+import type { Aimed } from './hall/printers';
+import Icon from './icons';
+import { listenAtPrinter, type Under } from './printerInput';
+import { callsOf, offerOf } from './printouts';
+import { usePicture } from './usePicture';
+import type { HallPrinter } from './usePrinters';
+import Waiting from './Waiting';
+
+/** Why sheets are held: to read them, or to choose what goes on the glass or into the feeder. */
+type Held = 'read' | 'glass' | 'feeder';
+const NEAR_PANEL = new Set(['panel', 'back', 'home', 'help']);
+
+/**
+ * The office printer in use where it stands. Its doors, trays, buttons and paper
+ * are used on the model itself, its panel is the live screen, and its sheets are
+ * held up to be read. Every step back is a click beside, or Escape.
+ */
+export default function PrinterSeat({ hall, canvas, part, vm, printer, onLeave, onFull, onAway }: {
+  hall: Hall;
+  canvas: HTMLCanvasElement;
+  part: number;
+  vm: RuntimeVMManifestEntry;
+  printer: HallPrinter;
+  /** byKey: Escape is still held down. */
+  onLeave: (byKey: boolean) => void;
+  onFull: () => void;
+  /** The sign on the table was pressed: this printer is not needed any more. */
+  onAway: () => void;
+}) {
+  const { hardware } = printer;
+  const binding = useMemo(() => bindingFromManifest(vm), [vm]);
+  const [glass] = useState(() => hall.still(part, vm.id));
+  const attrs = useMemo(() => stationAttrs(binding), [binding]);
+  const session = useLiveStream(binding, true, { control: true, stationAttrs: attrs });
+  const { phase, control, reconnectNow, noteInput } = session;
+  usePicture(hall, glass, session);
+  const [flags, setFlags] = useState(hardware.snapshot);
+  const [words, setWords] = useState('');
+  const [close, setClose] = useState(false);
+  const held = useRef<Held | null>(null);
+  const live = phase === 'live';
+
+  useEffect(() => hardware.subscribe(() => setFlags(hardware.snapshot())), [hardware]);
+  useEffect(() => { hall.printers.call(callsOf(flags)); }, [flags, hall]);
+  useEffect(() => { if (live) control?.setAudioEnabled(true); }, [control, live]);
+
+  const hold = useCallback((why: Held, leaves: Leaf[]) => {
+    const rig = hall.printers.rig;
+    if (!rig || !leaves.length) return;
+    held.current = why;
+    hall.unzoom();
+    rig.held.show(leaves);
+    setWords(leaves[0].words);
+    hall.redraw();
+  }, [hall]);
+  const putDown = useCallback(() => {
+    held.current = null;
+    hall.unzoom();
+    hall.printers.rig?.held.show([]);
+    hardware.sheets.close();
+    setWords('');
+    hall.redraw();
+  }, [hall, hardware]);
+
+  // The printer answers a take with the sheets it gave.
+  useEffect(() => hardware.sheets.subscribe(() => {
+    const { viewer } = hardware.sheets.snapshot();
+    if (!viewer || held.current) return;
+    const keys = new Set(viewer.sheets.map(({ key }) => key));
+    const { bin, taken } = printer.sheets();
+    hold('read', [...bin, ...taken].filter(({ key }) => keys.has(key)));
+    hardware.sheets.close();
+  }), [hardware, hold, printer]);
+
+  const choose = useCallback((why: 'glass' | 'feeder') => {
+    const { library } = hardware.scanner.snapshot();
+    hold(why, library.map(({ name, title, preview }) => ({ key: name, pages: [preview], words: title })));
+  }, [hardware, hold]);
+
+  const lookClose = () => {
+    hall.unzoom();
+    hall.printers.rig?.look('panel');
+    setClose(true);
+  };
+  const takeOut = (bin: Leaf[]) => {
+    printer.take();
+    // The printer in its own room answers with the sheets; the one that came along has them already.
+    if (hall.printers.beside) hold('read', bin);
+  };
+
+  /** What using a place on the printer does, and what it is called. */
+  const actOn = (aimed: Aimed): { label: string; run: () => void } | null => {
+    if (aimed === 'sign') return { label: 'Take this printer away', run: onAway };
+    if (aimed === 'pile') return { label: 'Look at the printed sheets', run: () => hold('read', printer.sheets().taken) };
+    // The keys are too small to press from where one sees the whole printer.
+    if (!close && NEAR_PANEL.has(aimed.name)) return { label: 'Touch panel', run: lookClose };
+    const { ready, glass: onGlass } = hardware.scanner.snapshot();
+    if (aimed.name === 'glass' && ready) {
+      return onGlass ? { label: 'Take the document off the glass', run: () => void hardware.scanner.putOnGlass(null) }
+        : { label: 'Put a document on the glass', run: () => choose('glass') };
+    }
+    if (aimed.name === 'bin') {
+      const { bin } = printer.sheets();
+      return bin.length ? { label: 'Take the printed sheets', run: () => takeOut(bin) } : null;
+    }
+    const offer = offerOf(aimed.parts, flags);
+    if (!offer) return null;
+    return {
+      label: offer.label,
+      run: () => {
+        hall.printers.rig?.press(aimed);
+        if (offer.action.call === 'feeder' && Number(offer.action.body?.sheets) > 0 && ready) { choose('feeder'); return; }
+        hardware.act(offer.action);
+        // Documents are chosen by touching the glass, not in the station page's own dialog.
+        if (offer.action.call === 'ui') hardware.scanner.close();
+      },
+    };
+  };
+
+  const click = (under: Under) => {
+    if (under.on === 'printer') {
+      actOn(under.aimed)?.run();
+      // What was aimed at has moved or changed; the next move of the mouse says what is there now.
+      hall.printers.aim(null);
+      return;
+    }
+    const row = hall.printers.rig?.held;
+    if (under.on !== 'sheet' || !row) return;
+    if (under.index !== row.at) { step(under.index - row.at); return; }
+    const { current: why } = held;
+    if (why === 'read' || !row.leaf) { turn(); return; }
+    const { key } = row.leaf;
+    putDown();
+    if (why === 'glass') void hardware.scanner.putOnGlass(key);
+    else void hardware.scanner.loadFeeder([{ front: key }]);
+  };
+  const step = (by: number) => {
+    const row = hall.printers.rig?.held;
+    if (!row?.step(by)) return;
+    hall.unzoom();
+    setWords(row.leaf?.words ?? '');
+  };
+  const turn = () => { if (hall.printers.rig?.held.turn()) hall.redraw(); };
+  const back = (byKey: boolean) => {
+    if (held.current) putDown();
+    else if (close) {
+      hall.unzoom();
+      hall.printers.rig?.look('whole');
+      setClose(false);
+    } else onLeave(byKey);
+  };
+  const hover = (under: Under) => {
+    const use = under.on === 'printer' ? actOn(under.aimed) : null;
+    hall.printers.aim(use && under.on === 'printer' ? under.aimed : null);
+    canvas.dataset.over = under.on === 'glass' ? 'screen' : use || under.on === 'sheet' ? 'part' : under.on === 'printer' ? 'case' : 'room';
+    canvas.title = use?.label ?? '';
+    if (!held.current) setWords(use?.label ?? '');
+  };
+
+  const starting = Boolean(flags.panelStarting && !flags.panelResponsive);
+  const asked = {
+    control: live ? control : null,
+    touches: close && !starting,
+    onClick: click, onHover: hover, onStep: step, onTurn: turn, onBack: back,
+    onInput: () => { if (live) noteInput(); },
+  };
+  const latest = useRef({ asked, onFull });
+  useEffect(() => { latest.current = { asked, onFull }; });
+  useEffect(() => {
+    if (!hall.sit(part, vm.id, glass)) latest.current.onFull();
+    const stop = listenAtPrinter(canvas, hall, () => ({ ...latest.current.asked, sheets: held.current !== null }));
+    return () => {
+      stop();
+      canvas.title = '';
+      hall.rise();
+    };
+  }, [canvas, glass, hall, part, vm.id]);
+
+  return (
+    <section aria-label={`Using ${vm.displayName}`}>
+      <div className="museum-corner">
+        <button {...{ [LOCAL_KEYS_ATTR]: '' }} type="button" className="museum-icon" aria-label="Full page" title="Full page" onClick={onFull}>
+          <Icon name="full" />
+        </button>
+      </div>
+      <p className="museum-heard" aria-live="polite">{words}</p>
+      {close && (starting ? <p className="museum-pill is-waiting is-low" role="status">The printer is starting…</p>
+        : <Waiting phase={phase} onRetry={reconnectNow} />)}
+    </section>
+  );
+}

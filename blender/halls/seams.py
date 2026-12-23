@@ -66,10 +66,12 @@ def blend(pixels, pieces, rects, swaps, hidden):
                             for _, _, _, start, end in spans]).clip(0.01, 0.15)
     met = 0
     for i in np.flatnonzero(seen):
-        near = [j for _, j, _ in tree.find_range(at[i], apart[i]) if owner[j] != owner[i] and face[j] @ face[i] > 0.94]
-        if near:
-            best = min(near, key=lambda j: ((at[j] - at[i]) ** 2).sum())
-            change[i] = (light[best] - light[i]) / 2
+        near = [j for _, j, _ in tree.find_range(at[i], 2.5 * apart[i])
+                if owner[j] != owner[i] and face[j] @ face[i] > 0.94]
+        if any(((at[j] - at[i]) ** 2).sum() <= apart[i] ** 2 for j in near):
+            # At the edge of a patch of sun the light differs from one sample to the next:
+            # only what lies outside all of those opposite is a fault.
+            change[i] = (light[i].clip(light[near].min(0), light[near].max(0)) - light[i]) / 2
             met += 1
     print("seams:", met, "of", n, "edge samples meet another piece")
     for number, side, t, start, end in spans:

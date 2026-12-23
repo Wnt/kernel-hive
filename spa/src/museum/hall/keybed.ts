@@ -1,0 +1,287 @@
+// The keys of a machine's own keyboard: they go down and light up on the model, and
+// a ray finds the one it hits. In the model each is a node named after the key of the
+// station's device drawing (docs/lab/HQ-MODELS.md, "Keys that go down"). The keys at
+// rest are drawn together; only one that moves is drawn on its own.
+import {
+  Box3, BufferGeometry, Color, Matrix4, Mesh, MeshStandardMaterial, Quaternion, Ray, Vector3, type Object3D,
+} from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+/** How far a modifier that waits for its key stays down. */
+export const LATCHED = 0.45;
+/** The middle of a stick, where a push is a press; and how far round it one can push, in millimetres. */
+const HUB = 2.2;
+const ROUND = 2.4;
+const DOWN_S = 0.035;
+const UP_S = 0.09;
+/** What a key is tinted with while it is down. Darker than the key, so that its print stays readable. */
+const TINT = new Color('#7fa9dc');
+/** Print on metal shines as the metal does, and would be gone under a lamp: keycaps are matt plastic. */
+const PLASTIC = { metalness: 0.05, roughness: 1, roughnessMap: null, metalnessMap: null };
+/** One corner of so many is enough to tell how large the case is in the picture. */
+const FEW = 4;
+
+/** The ways of a stick, and the ends of their ids in the drawing. */
+const WAYS = { up: '.u', down: '.d', left: '.l', right: '.r' } as const;
+type Way = keyof typeof WAYS;
+type Turn = [x: number, y: number, z: number, degrees: number];
+
+interface Cap {
+  /** Its id in the drawing; a stick has five that begin so. */
+  id: string;
+  mesh: Mesh<BufferGeometry, MeshStandardMaterial>;
+  press: Vector3;
+  tilt: Record<Way, Turn> | null;
+  /** Where it is at rest, in the frame of the model's millimetres. */
+  at: Vector3;
+  turned: Quaternion;
+  box: Box3;
+  middle: Vector3;
+  up: Vector3;
+  /** Its place among the keys drawn together. */
+  still: { mesh: Mesh; from: number; count: number } | null;
+  /** The colour it has at rest, once it has a material of its own. */
+  color: Color | null;
+  depth: number;
+  /** How far down it was last wanted, and how far a press still has to get even if
+   *  it was let go of meanwhile. */
+  goal: number;
+  due: number;
+  lean: { way: Way | null; share: number };
+}
+
+function capOf(node: Object3D, frame: Matrix4): Cap | null {
+  const { hq } = node.userData as { hq?: string };
+  if (!(node instanceof Mesh) || !(node.material instanceof MeshStandardMaterial) || !hq) return null;
+  const { press, tilt = null } = JSON.parse(hq) as { press?: [number, number, number]; tilt?: Record<Way, Turn> };
+  if (!press) return null;
+  const own = new Matrix4().multiplyMatrices(frame, node.matrixWorld);
+  const box = new Box3().setFromBufferAttribute(node.geometry.attributes.position as never).applyMatrix4(own);
+  const way = new Vector3(...press);
+  return {
+    id: node.name.replace(/^key_/, '').replace(/_/g, '.'), mesh: node as Cap['mesh'], press: way, tilt,
+    at: node.position.clone(), turned: node.quaternion.clone(), box, middle: box.getCenter(new Vector3()),
+    up: way.clone().normalize().negate(), still: null, color: null, depth: 0, goal: 0, due: 0, lean: { way: null, share: 0 },
+  };
+}
+
+/** How far a point is outside a key, seen from above. */
+function outside({ x, z }: Vector3, { box: { min, max }, up, tilt }: Cap) {
+  const more = tilt ? ROUND : 0;
+  return Math.hypot(Math.max(min.x - more - x, 0, x - max.x - more), Math.max(min.z - more - z, 0, z - max.z - more) / up.y);
+}
+
+export class KeyBed {
+  private inverse = new Matrix4();
+  private local = new Ray();
+
+  /** `body` is what the keys are in. */
+  private constructor(private home: Object3D, private caps: Cap[], private body: Mesh[], private whole: Box3) {}
+
+  /** Null for a model without such keys, as the simple one for far away. */
+  static of(model: Object3D): KeyBed | null {
+    model.updateMatrixWorld(true);
+    const nodes: Object3D[] = [];
+    model.traverse((node) => { if (node.name.startsWith('key_')) nodes.push(node); });
+    // The keys hang under empty nodes, all in the frame of the machine itself.
+    const home = nodes[0]?.parent?.parent;
+    if (!home) return null;
+    const frame = home.matrixWorld.clone().invert();
+    const caps = nodes.map((node) => capOf(node, frame)).filter((cap) => cap !== null);
+    if (!caps.length) return null;
+    const whole = new Box3();
+    for (const { box } of caps) whole.union(box);
+    // What meets the keys is their case; a charger or a cord lies beside it.
+    const body: Mesh[] = [];
+    const boxes: Box3[] = [];
+    home.traverse((part) => {
+      if (!(part instanceof Mesh) || nodes.includes(part)) return;
+      const box = new Box3().setFromBufferAttribute(part.geometry.attributes.position as never)
+        .applyMatrix4(frame.clone().multiply(part.matrixWorld));
+      if (!box.intersectsBox(whole)) return;
+      body.push(part);
+      boxes.push(box);
+    });
+    for (const box of boxes) whole.union(box);
+    const bed = new KeyBed(home, caps, body, whole);
+    bed.join(frame);
+    return bed;
+  }
+
+  /** One drawing for all keys of a material, instead of one for each. */
+  private join(frame: Matrix4) {
+    for (const material of new Set(this.caps.map(({ mesh }) => mesh.material))) {
+      // A stick has no print to read: it keeps its shine, and is drawn by itself.
+      const caps = this.caps.filter(({ mesh, tilt }) => mesh.material === material && !tilt);
+      if (!caps.length) continue;
+      const shapes = caps.map(({ mesh }) => mesh.geometry.clone().applyMatrix4(frame.clone().multiply(mesh.matrixWorld)));
+      const geometry = mergeGeometries(shapes) as BufferGeometry | null;
+      if (!geometry?.index) continue; // they go on being drawn one by one
+      const plain = material.clone();
+      Object.assign(plain, PLASTIC);
+      for (const { mesh } of caps) mesh.material = plain;
+      const joined = new Mesh(geometry, plain);
+      this.home.add(joined);
+      let from = 0;
+      caps.forEach((cap, i) => {
+        const count = shapes[i].index!.count;
+        cap.still = { mesh: joined, from, count };
+        cap.mesh.visible = false;
+        from += count;
+      });
+    }
+  }
+
+  get ids() { return this.caps.flatMap(({ id, tilt }) => (tilt ? [...Object.values(WAYS), '.c'].map((end) => id + end) : [id])); }
+
+  /** Where the keys and their case are, in the hall's metres. */
+  corners(): Vector3[] {
+    this.home.updateWorldMatrix(true, false);
+    const keys = this.caps.flatMap(({ box: { min, max } }) => [min, max].flatMap(({ x }) => [min, max].flatMap(({ y }) => (
+      [min, max].map(({ z }) => new Vector3(x, y, z).applyMatrix4(this.home.matrixWorld))))));
+    const cases = this.body.flatMap((part) => {
+      part.updateWorldMatrix(true, false);
+      const { position } = part.geometry.attributes;
+      return Array.from({ length: Math.ceil(position.count / FEW) }, (_, i) => (
+        new Vector3().fromBufferAttribute(position, i * FEW).applyMatrix4(part.matrixWorld)));
+    });
+    return [...keys, ...cases];
+  }
+
+  private aim(ray: Ray) {
+    return this.local.copy(ray).applyMatrix4(this.inverse.copy(this.home.matrixWorld).invert());
+  }
+
+  /** Whether a ray meets the machine the keys are in. */
+  touches(ray: Ray) { return this.aim(ray).intersectsBox(this.whole); }
+
+  /** The key a ray hits, or the nearest one no more than `slack` millimetres from it. */
+  at(ray: Ray, slack: number): string | null {
+    const { origin, direction } = this.aim(ray);
+    let best: { cap: Cap; spot: Vector3; far: number } | null = null;
+    for (const cap of this.caps) {
+      const towards = direction.dot(cap.up);
+      if (towards >= 0) continue;
+      const spot = origin.clone().addScaledVector(direction, cap.up.dot(cap.middle.clone().sub(origin)) / towards);
+      const far = outside(spot, cap);
+      if (far <= slack && far < (best?.far ?? Infinity)) best = { cap, spot, far };
+    }
+    if (!best) return null;
+    const { cap: { id, tilt, middle }, spot } = best;
+    if (!tilt) return id;
+    const [x, z] = [spot.x - middle.x, spot.z - middle.z];
+    if (Math.hypot(x, z) < HUB) return `${id}.c`;
+    if (Math.abs(x) > Math.abs(z)) return id + (x < 0 ? WAYS.left : WAYS.right);
+    return id + (z < 0 ? WAYS.up : WAYS.down);
+  }
+
+  /** Moves the keys towards how far each is wanted down, and says whether any moved. */
+  update(dt: number, wanted: ReadonlyMap<string, number>): boolean {
+    let moved = false;
+    for (const cap of this.caps) {
+      const goal = cap.tilt ? this.lean(cap, wanted) : wanted.get(cap.id) ?? 0;
+      // A tap shorter than a picture is seen too: the key gets down before it comes up.
+      if (goal > cap.goal) cap.due = goal;
+      cap.goal = goal;
+      const to = Math.max(cap.due, goal);
+      if (cap.depth === to) continue;
+      const step = dt / (to > cap.depth ? DOWN_S : UP_S);
+      cap.depth = to > cap.depth ? Math.min(to, cap.depth + step) : Math.max(to, cap.depth - step);
+      if (cap.depth >= cap.due) cap.due = 0;
+      this.pose(cap);
+      moved = true;
+    }
+    return moved;
+  }
+
+  /** All keys up at once, for a keyboard nobody uses any more. */
+  rest() {
+    for (const cap of this.caps) {
+      if (!cap.depth) continue;
+      Object.assign(cap, { depth: 0, goal: 0, due: 0 });
+      this.pose(cap);
+    }
+  }
+
+  /** Which way a stick is pushed; it keeps leaning that way while it comes back. */
+  private lean(cap: Cap, wanted: ReadonlyMap<string, number>) {
+    const press = wanted.get(`${cap.id}.c`) ?? 0;
+    const way = (Object.keys(WAYS) as Way[]).find((one) => wanted.get(cap.id + WAYS[one])) ?? null;
+    if (way || press) cap.lean = { way, share: press };
+    return way ? 1 : press;
+  }
+
+  private pose(cap: Cap) {
+    const { mesh, press, tilt, at, turned, still, depth, lean } = cap;
+    if (!cap.color) {
+      // The pictures stay shared with the other keys; only the colour is its own.
+      mesh.material = mesh.material.clone();
+      cap.color = mesh.material.color.clone();
+    }
+    if (still && mesh.visible === !depth) {
+      mesh.visible = depth > 0;
+      const index = still.mesh.geometry.index!;
+      const own = mesh.geometry.index!;
+      // The corners of the keys follow each other in the joined shape as their triangles do.
+      const first = still.mesh.userData as { corners?: number[] };
+      first.corners ??= Array.from(index.array);
+      for (let i = 0; i < own.count; i += 1) {
+        index.setX(still.from + i, first.corners[depth ? still.from : still.from + i]);
+      }
+      index.needsUpdate = true;
+    }
+    mesh.position.copy(at).addScaledVector(press, depth * (tilt ? lean.share : 1));
+    mesh.quaternion.copy(turned);
+    if (tilt && lean.way) {
+      const [x, y, z, degrees] = tilt[lean.way];
+      mesh.quaternion.premultiply(new Quaternion().setFromAxisAngle(new Vector3(x, y, z).normalize(), (degrees * depth * Math.PI) / 180));
+    }
+    mesh.material.color.copy(cap.color).lerp(TINT, depth);
+  }
+}
+
+/** The keys of the machine in use, whichever of its models stands there. */
+export class KeyBeds {
+  private made = new WeakMap<Object3D, KeyBed>();
+  private bed: KeyBed | null = null;
+  /** How far each key is wanted down, from 0 to 1. */
+  private wanted: ReadonlyMap<string, number> = new Map();
+  /** The same with every key that was wanted since the last picture: a quick tap is over by then. */
+  private since = new Map<string, number>();
+
+  constructor(private redraw: () => void) {}
+
+  /** Makes the keys of a model that has just arrived ready to move. */
+  prepare(model: Object3D) {
+    const bed = KeyBed.of(model);
+    if (bed) this.made.set(model, bed);
+  }
+
+  has(model: Object3D) { return this.made.has(model); }
+
+  use(model: Object3D): KeyBed | null {
+    const bed = this.made.get(model) ?? null;
+    if (this.bed !== bed) this.bed?.rest();
+    this.bed = bed;
+    return bed;
+  }
+
+  press(wanted: ReadonlyMap<string, number>) {
+    this.wanted = wanted;
+    for (const [id, depth] of wanted) this.since.set(id, Math.max(depth, this.since.get(id) ?? 0));
+    this.redraw();
+  }
+
+  /** Whether the machine in use has keys to press. */
+  get ready() { return this.bed !== null; }
+
+  at(ray: Ray, slack: number) { return this.bed?.at(ray, slack) ?? null; }
+
+  touches(ray: Ray) { return this.bed?.touches(ray) ?? false; }
+
+  update(dt: number) {
+    const { since } = this;
+    this.since = new Map(this.wanted);
+    return this.bed?.update(dt, since) ?? false;
+  }
+}

@@ -84,6 +84,8 @@ export interface HallMachine extends TourMachine {
   body: Mesh | null;
   /** The card beside it, with a face of its own to print on. */
   card: Card | null;
+  /** The sign that takes it away again, on a printer that came beside another machine. */
+  sign?: Mesh;
 }
 /** A button on a card: what to aim at, and the button itself to draw a line round. */
 interface CardButton { unit: Unit; target: Mesh; frame: Mesh }

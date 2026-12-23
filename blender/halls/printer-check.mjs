@@ -1,0 +1,204 @@
+// Uses the office printer of the hall in a real browser, against a printer made up
+// here: node printer-check.mjs <url of /museum> <out-prefix> [folder of hq models]
+// Doors, trays and prints are answered by this script, so the real printer is left
+// alone; only its picture is the real stream. Every step is photographed, and what
+// went wrong is said with FAIL. SIZE=390x844 TOUCH=1 is a phone.
+import { createRequire } from 'node:module';
+import { existsSync, readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+
+const { chromium } = createRequire(`${process.env.NODE_PATH ?? process.cwd()}/`)('playwright');
+const [,, url, out, models] = process.argv;
+const [width, height] = (process.env.SIZE ?? '1440x900').split('x').map(Number);
+const touch = Boolean(process.env.TOUCH);
+const FROM = process.env.FROM ?? 'win95';
+const browser = await chromium.launch({ channel: 'chrome', headless: !process.env.HEADED });
+const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, ignoreHTTPSErrors: true, serviceWorkers: 'block' });
+
+// --- the made-up printer ---------------------------------------------------------------
+const paint = await context.newPage();
+await paint.setViewportSize({ width: 608, height: 856 });
+const sheets = {};
+for (const [name, words] of [['one', 'Quarterly letter'], ['two', 'Second page'], ['back', 'The other side']]) {
+  await paint.setContent(`<body style="margin:60px;font:22px/1.5 Georgia"><h1>${words}</h1>${`<p>${'The quick brown fox jumps over the lazy dog. '.repeat(5)}</p>`.repeat(4)}`);
+  sheets[name] = await paint.screenshot();
+}
+await paint.close();
+const unit = {
+  phase: 'ready', power: 'on', responsive: true,
+  hw: { doors: { front: false, rear: false }, tray2_out: false, paper: { 1: 0, 2: 100 }, cord: true, feeder: 0 },
+  engine: { doors: { front: false, rear: false }, tray2_out: false, stuck: [] },
+  scanner: { models: true, originals: true, feeder: { sheets: 0, loaded: false, documents: [] }, glass: { original: null } },
+};
+const own = { source: 'network', station: FROM, job: 7, proto: 'raw', name: 'letter.doc' };
+let tray = [
+  { serial: 1, run: 1, sheet: 1, image: 'one', source: 'local', job: 5 },
+  { serial: 2, run: 1, sheet: 2, image: 'two', duplex: true, face: 'front', source: 'copy', job: 6 },
+  { serial: 3, run: 1, sheet: 2, image: 'back', duplex: true, face: 'back', source: 'copy', job: 6 },
+];
+let jobs = [];
+const calls = [];
+const act = {
+  door: ({ name, open }) => { unit.engine.doors[name] = open; unit.hw.doors[name] = open; if (name === 'front' && open) unit.hw.paper[1] = 0; },
+  tray: ({ out: is }) => { unit.engine.tray2_out = is; unit.hw.tray2_out = is; },
+  paper: ({ tray: which, level }) => { unit.hw.paper[which] = level; },
+  phone: ({ cord }) => { unit.hw.cord = cord; },
+  power: ({ on }) => { unit.power = on ? 'on' : 'off'; },
+  glass: ({ original }) => { unit.scanner.glass.original = original; },
+  feeder: ({ documents = [] }) => {
+    unit.scanner.feeder = { sheets: documents.length, loaded: documents.length > 0, documents: documents.map((one) => (typeof one === 'string' ? { front: one } : one)) };
+  },
+  take: () => { const taken = tray.filter((one) => !one.taken); tray = tray.map((one) => ({ ...one, taken: true })); return { taken }; },
+};
+const json = (route, body) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(body) });
+await context.route('**/mfp/hpm477/**', (route) => {
+  const request = route.request();
+  const path = new URL(request.url()).pathname.replace(/^.*\/mfp\/hpm477/, '');
+  if (path.startsWith('/pages/')) return route.fulfill({ contentType: 'image/png', body: sheets[path.slice(7)] });
+  if (path.startsWith('/originals/')) return route.fulfill({ contentType: 'image/png', body: sheets.two });
+  if (path === '/api/originals') return json(route, { items: ['chart', 'letter', 'table'].map((name) => ({ name, title: name })) });
+  if (path === '/api/pages') return json(route, { tray });
+  if (path === '/api/state') return json(route, unit);
+  if (request.method() === 'POST') {
+    const name = path.replace('/api/', '');
+    const body = request.postDataJSON() ?? {};
+    calls.push(`${name} ${JSON.stringify(body)}`);
+    return json(route, act[name]?.(body) ?? {});
+  }
+  return json(route, {});
+});
+await context.route('**/print-activity?**', (route) => json(route, { printer: 'hpm477', jobs, jammed: false }));
+if (models) {
+  await context.route('**/hq/m477.*.glb.gz', (route) => {
+    const file = `${models}/${new URL(route.request().url()).pathname.split('/').pop().replace('.gz', '')}`;
+    return existsSync(file) ? route.fulfill({ contentType: 'application/gzip', body: gzipSync(readFileSync(file)) }) : route.continue();
+  });
+}
+
+// --- the visit -----------------------------------------------------------------------------
+const page = await context.newPage();
+page.on('pageerror', (error) => console.log('FAIL page error', error.message));
+page.on('console', (message) => { if (message.type() === 'error' || /\[museum\]/.test(message.text())) console.log(message.type(), message.text().slice(0, 300)); });
+let shots = 0;
+const shoot = async (name) => { await page.screenshot({ path: `${out}-${String(shots).padStart(2, '0')}-${name}.png` }); shots += 1; };
+const check = (what, right) => console.log(right ? 'ok  ' : 'FAIL', what);
+const wait = (ms) => page.waitForTimeout(ms);
+/** Where on the page a point of the printer in use is, in its own millimetres. */
+const at = (point, node) => page.evaluate(([[x, y, z], name]) => {
+  const hall = window.__museumHall;
+  const root = hall.printers.rig.scene.getObjectByName(name ?? 'machine');
+  const spot = root.localToWorld(hall.camera.position.clone().set(x, y, z)).project(hall.camera);
+  return [((spot.x + 1) / 2) * innerWidth, ((1 - spot.y) / 2) * innerHeight];
+}, [point, node]);
+const press = async ([x, y]) => { if (touch) await page.touchscreen.tap(x, y); else { await page.mouse.move(x, y); await wait(120); await page.mouse.click(x, y); } };
+const use = async (name, point, asked, node) => {
+  const before = calls.length;
+  await press(await at(point, node));
+  await wait(2600);
+  if (asked) check(`${name}: ${calls.slice(before).join(', ') || 'nothing asked'}`, calls.slice(before).some((call) => call.startsWith(asked)));
+  await shoot(name);
+};
+const seated = () => page.evaluate(() => window.__museumHall.seat.settled);
+const go = async (key) => {
+  await page.evaluate((stop) => { const hall = window.__museumHall; hall.go(hall.tour.stops.find((one) => one.key === stop)); }, key);
+  await page.waitForFunction(() => !window.__museumHall.visitor.moving, null, { timeout: 40000 });
+  await wait(1500);
+};
+const sit = async () => { await press([width / 2, height / 2]); await page.waitForFunction(() => window.__museumHall.seat.settled, null, { timeout: 8000 }).catch(() => {}); };
+
+await page.goto(url);
+await page.waitForFunction(() => window.__museumHall?.places[0], null, { timeout: 60000 });
+if (process.env.ONLY !== 'guest') {
+  await go('hpm477');
+  await page.waitForFunction(() => window.__museumHall.printers.rigs.size > 0, null, { timeout: 20000 }).catch(() => console.log('FAIL no moving parts'));
+  await wait(1500);
+  await shoot('standing');
+  await sit();
+  check('at the printer', await seated());
+  await wait(4000);
+  await shoot('whole');
+  await use('door-open', [0, 200, 236], 'door {"name":"front","open":true');
+  await use('door-shut', [0, 200, 225], 'door {"name":"front","open":false', 'panel_front_door');
+  await use('tray1-down', [0, 100, 236], 'paper {"tray":1,"level":100');
+  await use('tray1-up', [120, 200, 220], 'paper {"tray":1,"level":0', 'panel_front_door');
+  await use('tray2-out', [0, 30, 236], 'tray {"tray":2,"out":true');
+  await use('paper2', [0, 50, 170], 'paper {"tray":2,"level":0', 'panel_paper_tray');
+  await use('tray2-in', [0, 30, 236], 'tray {"tray":2,"out":false', 'panel_paper_tray');
+  await use('lid-up', [180, 380, 90]);
+  await use('glass', [60, 354, -20]);
+  await press([width / 2, height / 2]);
+  await wait(2000);
+  check(`document on the glass: ${unit.scanner.glass.original}`, unit.scanner.glass.original !== null);
+  await shoot('glass-has');
+  await use('lid-down', [180, 380, 90], null, 'panel_scanner_lid');
+  await use('panel', [-145, 372, 140]);
+  await use('panel-home', [-144.7, 354.7, 166.5], 'key {"key":"home"');
+  // The status line at the foot of the real screen: a touch there opens nothing.
+  await press(await at([-112, 360, 158]));
+  await wait(2500);
+  await shoot('panel-touched');
+  await page.keyboard.press('Escape');
+  await wait(1500);
+  await use('bin-taken', [-28, 278, 140], 'take');
+  await press([width / 2, height / 2]);
+  await wait(900);
+  await shoot('sheet-turned');
+  await page.keyboard.press('ArrowRight');
+  await wait(1200);
+  await shoot('sheet-next');
+  await page.keyboard.press('Escape');
+  await wait(1200);
+  await shoot('pile');
+  if (!touch) {
+    await page.mouse.move(width * 0.5, height * 0.6);
+    await page.mouse.down();
+    await page.mouse.move(width * 0.5 + 340, height * 0.6, { steps: 12 });
+    await page.mouse.up();
+    await wait(1200);
+    await shoot('back');
+    await use('cord', [-168, 312, -230], 'phone');
+    await use('rear-door', [0, 200, -236], 'door {"name":"rear","open":true');
+  }
+  await page.keyboard.press('Escape');
+  await wait(1800);
+  check('got up', !(await seated()));
+  await shoot('up-again');
+}
+
+await go(FROM);
+await sit();
+check(`at ${FROM}`, await seated());
+await wait(4000);
+tray = [...tray, { serial: 9, run: 1, sheet: 9, image: 'one', ...own }];
+jobs = [{ key: '2026-12-23T08:00:00#7', state: 'done', proto: 'raw', sides: 1, pages: 1, opened: null }];
+await wait(5500);
+await shoot('printed');
+check('a printer came', await page.evaluate(() => window.__museumHall.printers.beside) === FROM);
+await press([12, height - 12]);
+await wait(1800);
+if (await seated()) { await page.evaluate(() => window.__museumHall.visitor.at); await page.keyboard.down('Escape'); await wait(900); await page.keyboard.up('Escape'); await wait(1500); }
+await page.evaluate(() => {
+  const hall = window.__museumHall;
+  const { at: [x, z] } = hall.printers.guest;
+  const [vx, vz] = hall.visitor.at;
+  hall.visitor.yaw = Math.atan2(vx - x, vz - z);
+  hall.visitor.pitch = -0.45;
+  hall.redraw();
+});
+await wait(3500);
+await shoot('guest');
+await sit();
+check('at the printer that came', await seated());
+await wait(1500);
+await shoot('guest-whole');
+const asked = calls.length;
+await use('guest-bin', [-28, 278, 140]);
+check('it asked nothing of the real bin', !calls.slice(asked).some((call) => call.startsWith('take')));
+await page.keyboard.press('Escape');
+await wait(1000);
+await shoot('guest-pile');
+await press(await at([235, 60, 505]));
+await wait(2500);
+check('sent away by its sign', await page.evaluate(() => window.__museumHall.printers.beside) === null);
+await shoot('guest-gone');
+await browser.close();

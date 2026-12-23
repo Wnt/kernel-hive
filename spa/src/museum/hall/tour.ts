@@ -15,8 +15,9 @@ export interface Stop {
   view: View;
 }
 export interface Tour { parts: TourPart[]; stops: Stop[]; boards: Board[] }
-/** What one can open: a machine, the card beside it, a "Take it apart" button on that card, or the board at a room's entrance. */
-export type Thing = { kind: 'machine' | 'card'; part: number; station: string }
+/** What one can open: a machine, the card beside it, a "Take it apart" button on that card, the board at a
+ *  room's entrance, or the sign on the printer that came beside a machine, which takes it away again. */
+export type Thing = { kind: 'machine' | 'card' | 'away'; part: number; station: string }
   | { kind: 'apart'; part: number; station: string; unit: Unit }
   | { kind: 'board'; part: number };
 

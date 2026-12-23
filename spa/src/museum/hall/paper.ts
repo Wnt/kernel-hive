@@ -162,3 +162,27 @@ export function drawBoard(label: string, color: string, machines: Label[]) {
   });
   return printed(pen);
 }
+
+/** The sign on the table of a printer that came beside a machine. All of it is one button. */
+export function drawSign(from: string, color: string) {
+  const [w, h, edge] = [640, 440, 34];
+  const pen = sheet(w, h);
+  const width = w - edge * 2;
+  pen.fillStyle = color;
+  pen.fillRect(0, 0, w, 14);
+  write(pen, 'Printed from', { x: edge, y: 44, width, most: 1, weight: 500, size: 40, color: SOFT });
+  const size = [66, 56, 46].find((one) => {
+    pen.font = font(700, one);
+    return pen.measureText(from).width <= width;
+  }) ?? 40;
+  write(pen, from, { x: edge, y: 100, width, most: 2, weight: 700, size, color: INK, leading: 1.08 });
+  pen.fillStyle = color;
+  pen.beginPath();
+  pen.roundRect(24, h - 160, w - 48, 136, 16);
+  pen.fill();
+  pen.fillStyle = '#fff';
+  pen.font = font(700, 62);
+  const words = 'Take it away';
+  pen.fillText(words, (w - pen.measureText(words).width) / 2, h - 92 + 62 * 0.35);
+  return printed(pen);
+}

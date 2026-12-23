@@ -122,6 +122,20 @@ export class Ground {
     return (room[at] * (1 - s) + room[at + 1] * s) * (1 - t) + (room[at + w] * (1 - s) + room[at + w + 1] * s) * t;
   }
 
+  /** Something round comes to stand on the floor; the answer takes it away again. */
+  block(ox: number, oz: number, r: number): () => void {
+    const before: [at: number, room: number, open: number][] = [];
+    const reach = r + 1;
+    this.cells(ox - reach, ox + reach, oz - reach, oz + reach, (at, x, z) => {
+      const room = Math.min(this.room[at], Math.hypot(x - ox, z - oz) - r);
+      if (room === this.room[at]) return;
+      before.push([at, this.room[at], this.open[at]]);
+      this.room[at] = room;
+      this.open[at] = Number(room >= 0);
+    });
+    return () => { for (const [at, room, open] of before) [this.room[at], this.open[at]] = [room, open]; };
+  }
+
   /** Where a step of dx, dz ends: along a wall it slides instead of stopping. */
   slide([x, z]: Point, dx: number, dz: number): Point {
     const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / (CELL / 2)));
