@@ -34,6 +34,29 @@ media via the GitHub repo.
 - **archetypeHint:** **beige-tower-crt** (late-90s/2000s embedded/industrial PC). A QNX-flavoured
   variant — an industrial/automotive panel-PC or a beige mini-tower with a CRT — would be ideal.
 
+## Golden state (2026-12-23)
+
+Everything below lives in the guest's RAM disk (`/dev/ram0t77`, 4 MB, mounted over the
+LiveCD), so it exists only in the checkpoint. **A cold bake must do it again**, from
+Utilities > Terminal:
+
+1. `/etc/hosts` sends `www.google-analytics.com`, `ssl.google-analytics.com` and
+   `www.googletagmanager.com` to 127.0.0.1. Without it the browser's start page raises
+   "Server Certificate Not Yet Valid", because the guest clock is older than the certificate.
+2. `/root/.mozilla/firefox/profiles.ini` and `a.default/user.js` make a browser profile with
+   the disk cache off. A cache could fill the RAM disk, and on a full RAM disk the browser
+   closes at start without a word.
+3. No "Help": `/usr/help` is not on the LiveCD, so the viewer opened empty. It is removed
+   from the right-hand shelf (Configure > Shelf > Help > Remove > Done) and from the Launch
+   menu (`/root/.ph/launchmenu/.menu`, a copy of `/etc/photon/launchmenu/.menu` without the
+   two Help lines). The shelf reads the menu when it starts:
+   `slay shelf; nohup shelf >/dev/null 2>&1 &`.
+4. `slay` makes `shelf` leave a 2.7 MB core in `/var/dumps`. Delete it before the
+   recapture, or the browser does not start (point 2).
+
+The pointer is a relative PS/2 mouse. Buttons work and small steps move the arrow 1:1; a
+test tool that sends one large jump loses part of it.
+
 ## LIVE STATION STATUS (2026-07-04) — ✅ LIVE at :8112, Photon DESKTOP CONFIRMED, wired into :8080
 - **The live neko station at :8112 is UP (healthy) and renders the QNX Photon microGUI DESKTOP.**
   Verified via the neko admin screenshot API (POST `/api/login` admin/admin → GET
@@ -41,7 +64,8 @@ media via the GitHub repo.
   (Internet/Utilities/Games/Configure) + **System Monitor** + QNX clock. Proof:
   `/opt/osgallery/gallery-guests/QNX/qnx-photon-desktop-live.jpg`. `http://192.0.2.12:8112/` → 200.
   Station is **wired into the :8080 index**.
-- **KEY FINDING — QNX ignores SYNTHETIC MOUSE-BUTTON injection entirely.** Empirically, QNX 6.5's
+- **Neko-era only: QNX ignored synthetic mouse buttons.** On streamhost they work
+  (see "Golden state" below). Empirically, QNX 6.5's
   pointer accepts *motion* but **not synthetic button presses**, via **every** tested path: monitor
   `mouse_button`, VNC/RFB `PointerEvent` (both single- **and** dual-console), and `xdotool` XTest into
   the neko GTK X display `:99` — including window-focused / press-hold clicks. So the phgrafx **Exit**
