@@ -181,6 +181,29 @@ builder now strips that line; the golden was re-baked without the driver.
 32-bit access under a real-mode segment is the usual shape) and report upstream;
 until then TrueType fonts in `USERDATA` are not available to visitors.
 
+## Two faults behind the other KR codes (2026-12-23)
+
+GeoCalc, GeoFile, Email and WebMagick stopped with KR-11, the Documents folder
+with KR-09, and Email or *Exit to DOS* could say "GEOS.INI file is damaged".
+
+- **KR-11: too few DOS file handles.** The fault (gdb stub on a clone, breakpoint on
+  the INT 0Dh vector) is `mov si,es:[bx]` with ES:BX = 0000:FFFF in the FreeDOS
+  kernel, in the walk over the open-file table. GEOS appends a block of its own to
+  that table and ends the chain with offset FFFF; MS-DOS looks at the offset only,
+  FreeDOS wants FFFF:FFFF and reads on. It happens when the 40 `FILES` of the base
+  disk are used up. `FILES=183` in `FDCONFIG.SYS` keeps the walk away from the end.
+  The `truetype.geo` KR-11 above may be the same fault; not tried again.
+- **KR-09 and "damaged": line ends.** The builder wrote `GEOS.INI` with bare LF. GEOS
+  needs CRLF. On a running guest FreeDOS `EDIT` converts it (open, save).
+- **The pointer address stays 0x76e0.** More handles push CTMOUSE up by 59 bytes
+  each. `FDAUTO.BAT` therefore loads CTMOUSE first, with a filler variable
+  `KHPAD`, and then runs the old autoexec as `GEOSAUTO.BAT`; with exactly 183
+  handles CTMOUSE's memory block is at 0x7620 as before. Change neither number
+  alone; else re-derive the address.
+
+Repair on the live disk: start, F5 at the FreeDOS line, edit the files, reset the
+VM, wait for the desktop, `checkpoint-guard recapture pcgeos`.
+
 ## Known gaps / next
 
 - **Absolute pointer not attempted.** This station ships relative-only

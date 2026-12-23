@@ -139,5 +139,14 @@ the wire even if a guest process tried.
   `rn-tapnet.sh` committed for this station.
 - IM plane: n/a, no client is installed for this guest.
 - `/os/magiccap` smoke rig not published (`smoke-rig.sh` not run).
-- Cosmetic: the C: image still carries win98se's inherited desktop icons
-  (ICQ, Opera, AOL) alongside Magic Cap.
+- **Windows desktop (2026-12-23)**: a "Magic Cap" shortcut to `C:\MAGICCAP\MCW.EXE`
+  brings the program back after a visitor closes it. A fresh start first says "Your
+  modem isn't setup correctly"; OK leads to the Desk. The inherited ICQ, AOL and Opera
+  shortcuts are gone from the desktop, Start menu, Programs and quick launch: they
+  could reach nothing without a network. These edits were made in the golden by hand;
+  the builder does not make them, so a rebuild needs them again.
+- **A DOS window garbles the 640x480 picture** (seen with `command /k dir`; closing it
+  did not bring the picture back, a reset does). "MS-DOS Prompt" is removed from
+  Programs for that reason; Start > Run can still open one. Cause not looked for.
+- The Library shelf, the tote bag and the right-hand desk drawer are empty:
+  `Calc.pkg`, `Helpbook.pkg` and `Import.pkg` lie in `C:\MAGICCAP` but are not installed.
