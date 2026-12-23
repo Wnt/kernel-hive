@@ -270,10 +270,11 @@ impl RealtimeInputSink for X11TestSink {
             // coalesces. A rejected warp (BackendDown, Overflow) returns here
             // BEFORE the edges are enqueued, so a click never lands at a
             // position the guest did not confirm — loud in the router log,
-            // never silent.
+            // never silent. A RELEASE goes out all the same: where it lands is
+            // a detail, a button left down drags until the next event.
             let changed = st.buttons ^ event.buttons;
             let ordered = changed != 0 || event.wheel_v != 0 || event.wheel_h != 0;
-            warp.try_pointer_abs(PointerAbs {
+            let warped = warp.try_pointer_abs(PointerAbs {
                 seq: event.seq,
                 x: event.x,
                 y: event.y,
@@ -283,7 +284,16 @@ impl RealtimeInputSink for X11TestSink {
                 wheel_v: event.wheel_v,
                 wheel_h: event.wheel_h,
                 ordered,
-            })?;
+            });
+            if let Err(e) = warped {
+                if self.opts.buttons_xtest {
+                    for (bit, button) in releases(st.buttons, event.buttons) {
+                        self.push_edge(Field::Button(button), false)?;
+                        st.buttons &= !bit;
+                    }
+                }
+                return Err(e);
+            }
         } else if self.opts.abs {
             // TRUE ABSOLUTE: state the surface-clamped target, nothing else.
             // No homing, no Reckoner, no chunking — the X server owns the
@@ -324,7 +334,7 @@ impl RealtimeInputSink for X11TestSink {
             // left/right/middle order. On an Overflow st.buttons keeps the OLD
             // mask, so the missing edge is re-derived by the next event.
             let changed = st.buttons ^ event.buttons;
-            for (bit, button) in [(0b001u16, 1u8), (0b100, 3), (0b010, 2)] {
+            for (bit, button) in BUTTONS {
                 if changed & bit != 0 {
                     self.push_edge(Field::Button(button), event.buttons & bit != 0)?;
                 }
@@ -559,9 +569,28 @@ fn rel_chunks(dx: i32, dy: i32) -> Vec<(i16, i16)> {
     out
 }
 
+/// Wire bit -> X button number, in the cmd path's left/right/middle order.
+const BUTTONS: [(u16, u8); 3] = [(0b001, 1), (0b100, 3), (0b010, 2)];
+
+/// The buttons down in `held` and not in `wanted`.
+fn releases(held: u16, wanted: u16) -> impl Iterator<Item = (u16, u8)> {
+    BUTTONS
+        .into_iter()
+        .filter(move |(bit, _)| held & !wanted & bit != 0)
+}
+
 #[cfg(test)]
 mod tests {
-    use super::rel_chunks;
+    use super::{rel_chunks, releases};
+
+    #[test]
+    fn a_refused_warp_still_lets_buttons_go_and_presses_none() {
+        let up = |held, wanted| releases(held, wanted).collect::<Vec<_>>();
+        assert_eq!(up(0b001, 0), vec![(0b001, 1)]);
+        assert_eq!(up(0b111, 0b010), vec![(0b001, 1), (0b100, 3)]);
+        assert_eq!(up(0, 0b001), vec![]);
+        assert_eq!(up(0b001, 0b101), vec![]);
+    }
 
     #[test]
     fn small_delta_is_single_chunk() {
