@@ -63,14 +63,14 @@ def open_kit(a, arts):
     away = turn(0, 395)  # behind the keyboard: there is no table left in front of it
     parts = [
         P("base", "Base", [*low, *new["base"]], ao=(1024, 512), note="One sheet bent to a U. The on and off switch and the cable stay on it."),
-        P("panel_lid", "Lid", [*lid, *new["lid"]], [mv(2, (0, 0, 95), (0, 0.4)), mv(2, (*away, 0), (0.35, 0.85)), mv(2, (0, 0, -95), (0.75, 1))], ao=(1024, 512)),
+        P("panel_lid", "Lid", [*lid, *new["lid"]], [mv(2, (0, 0, 95), (0, 0.4)), mv(2, (*away, 0), (0.35, 0.85)), mv(2, (0, 0, -95), (0.75, 1))], ao=(1024, 512), note="Four screws from below hold it."),
         P("screws_lid", "Lid screws", new["screws"], [mv(1, (0, 0, -5.6))], "base", note="Flat heads, driven in from below."),
         P("keyboard_board", "Large key board", big, [mv(4, (0, 0, 150))], ao=(1024, 512),
           note="The white chip is a read-only memory: it turns the place of a key into its code. A slide switch chooses 64 or 128 characters."),
-        P("keycaps", "Keycaps", [main], [mv(7, (0, 0, 55))], "keyboard_board", ao=(1024, 512)),
+        P("keycaps", "Keycaps", [main], [mv(7, (0, 0, 55))], "keyboard_board", ao=(1024, 512), note="They pull straight off the stems of the switches."),
         P("board_cursor", "Cursor keys", small, [mv(5, (0, 0, 110))], note="Eight keys on a board and a bracket of their own."),
-        P("keycaps_cursor", "Cursor keycaps", [pad], [mv(7, (0, 0, 55))], "board_cursor"),
-        P("connector_keys", "Flat cable plug", plug, [mv(3, (0, 0, 26), (0, 0.5)), mv(3, (*turn(0, 42), -20), (0.4, 1))]),
+        P("keycaps_cursor", "Cursor keycaps", [pad], [mv(7, (0, 0, 55))], "board_cursor", note="Caps of the eight cursor keys."),
+        P("connector_keys", "Flat cable plug", plug, [mv(3, (0, 0, 26), (0, 0.5)), mv(3, (*turn(0, 42), -20), (0.4, 1))], note="Joins the large key board to the transmitter board."),
         P("board_m7011", "Transmitter board", new["sender"], [mv(6, (0, 0, 46))], note="M7011. It sends each key code to the processor one bit after the other."),
         P("speaker", "Loudspeaker", new["speaker"], [mv(6, (0, 0, 60), (0.2, 1))], note="It sounds the bell."),
     ]  # fmt: skip
