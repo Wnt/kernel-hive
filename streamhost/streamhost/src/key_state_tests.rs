@@ -12,7 +12,8 @@
 use super::*;
 
 fn channel() -> (ReapSender, mpsc::UnboundedReceiver<Owed>) {
-    mpsc::unbounded_channel()
+    let (tx, rx) = mpsc::unbounded_channel();
+    (ReapSender::new(tx), rx)
 }
 
 /// THE GAP, closed: a session that never sent its keyups (the crashed-tab

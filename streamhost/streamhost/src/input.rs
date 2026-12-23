@@ -538,6 +538,15 @@ pub async fn handle(
     if !crate::idle::wake_for_input().await {
         return;
     }
+    if matches!(rec[0], 1 | 2 | 4 | 6) {
+        let released = crate::key_state::release_vanished(cap, cfg, router, keys).await;
+        if !released.is_empty() {
+            let mut st = mouse.lock().await;
+            for btn in released {
+                st.buttons &= !(1u8 << (btn & 7));
+            }
+        }
+    }
     match rec[0] {
         1 if rec.len() >= 5 => {
             let x = u16::from_le_bytes([rec[1], rec[2]]) as u32;

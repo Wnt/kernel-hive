@@ -47,12 +47,14 @@
 
 use std::collections::{BTreeSet, HashSet};
 use std::sync::Arc;
+use std::time::Instant;
 
 use tokio::sync::{mpsc, Mutex};
 
 use crate::capture::{Capture, CONSOLE, I_KBD};
 use crate::config::Config;
 use crate::key_quirks::{key_gate, key_qnum, pace_edge, remap_key, KeyPacing};
+use crate::key_roster::{Heard, Roster};
 use crate::realtime_input::InputRouter;
 
 /// One session's held-key set: values already resolved to whatever was
@@ -61,6 +63,7 @@ use crate::realtime_input::InputRouter;
 pub struct KeyState {
     held: HashSet<u16>,
     buttons: BTreeSet<u8>,
+    heard: Heard,
     reap: ReapSender,
 }
 
@@ -68,10 +71,28 @@ pub struct KeyState {
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Owed {
     keys: Vec<u16>,
-    buttons: Vec<u8>,
+    pub(crate) buttons: Vec<u8>,
 }
 
-pub type ReapSender = mpsc::UnboundedSender<Owed>;
+/// The station's half of every session: where its debts go, and who else is here.
+#[derive(Clone)]
+pub struct ReapSender {
+    tx: mpsc::UnboundedSender<Owed>,
+    roster: Arc<Roster>,
+}
+
+impl ReapSender {
+    pub fn new(tx: mpsc::UnboundedSender<Owed>) -> Self {
+        Self {
+            tx,
+            roster: Arc::default(),
+        }
+    }
+
+    pub(crate) fn roster(&self) -> &Arc<Roster> {
+        &self.roster
+    }
+}
 
 pub type SharedKeys = Arc<Mutex<KeyState>>;
 
@@ -80,11 +101,15 @@ pub type SharedKeys = Arc<Mutex<KeyState>>;
 /// `MouseState`, a new session owes nothing its predecessor held; the
 /// predecessor's own teardown already queued that release.
 pub fn new_session(reap: ReapSender) -> SharedKeys {
-    Arc::new(Mutex::new(KeyState {
+    let roster = reap.roster.clone();
+    let session = Arc::new(Mutex::new(KeyState {
         held: HashSet::new(),
         buttons: BTreeSet::new(),
+        heard: Heard::default(),
         reap,
-    }))
+    }));
+    roster.join(&session);
+    session
 }
 
 impl KeyState {
@@ -109,6 +134,31 @@ impl KeyState {
         }
     }
 
+    /// This session's datagram plane is alive (key_roster.rs).
+    pub(crate) fn pulse(&mut self, now: Instant) {
+        self.heard.pulse(now);
+    }
+
+    /// What a client that went silent still holds, no longer this session's to
+    /// release.
+    pub(crate) fn take_if_silent(&mut self, now: Instant) -> Option<Owed> {
+        if self.heard.silent(now) {
+            self.take_owed()
+        } else {
+            None
+        }
+    }
+
+    fn take_owed(&mut self) -> Option<Owed> {
+        if self.held.is_empty() && self.buttons.is_empty() {
+            return None;
+        }
+        Some(Owed {
+            keys: self.held.drain().collect(),
+            buttons: std::mem::take(&mut self.buttons).into_iter().collect(),
+        })
+    }
+
     #[cfg(test)]
     pub(crate) fn held_for_test(&self) -> &HashSet<u16> {
         &self.held
@@ -121,13 +171,9 @@ impl Drop for KeyState {
     /// twice (it cannot, `Drop` runs once, but the invariant is what makes
     /// the design safe) or races its own last `note_sent` never double-queues.
     fn drop(&mut self) {
-        if self.held.is_empty() && self.buttons.is_empty() {
-            return;
+        if let Some(owed) = self.take_owed() {
+            let _ = self.reap.tx.send(owed);
         }
-        let _ = self.reap.send(Owed {
-            keys: self.held.drain().collect(),
-            buttons: std::mem::take(&mut self.buttons).into_iter().collect(),
-        });
     }
 }
 
@@ -272,45 +318,74 @@ fn count_forced_release() {
     crate::probes::probe!(KEY_FORCE_RELEASE_TEARDOWN);
 }
 
+/// Release everything in `owed` the same way it was sent: through the router
+/// when this station routes that kind of edge, otherwise straight down the dbus
+/// path, exactly as `handle_key` and `input::handle` decided for the live edge.
+async fn release(cap: &Capture, cfg: &Config, router: Option<&Arc<InputRouter>>, owed: Owed) {
+    let pointer = router.filter(|r| r.routes_buttons(cfg));
+    let routed = router.filter(|r| r.routes_keys(cfg));
+    for button in owed.buttons {
+        crate::probes::probe!(BUTTON_FORCE_RELEASE_TEARDOWN);
+        eprintln!("[input] teardown release btn={button}");
+        // Where the guest's cursor is: nobody points any more.
+        match pointer {
+            Some(r) => {
+                if let Err(e) = r.try_button(button, false) {
+                    eprintln!("[input] teardown release btn={button} REJECTED err={e:?}");
+                }
+            }
+            None => crate::input::button(cap, button as u32, false).await,
+        }
+    }
+    for value in owed.keys {
+        count_forced_release();
+        match routed {
+            Some(r) => {
+                let _ = r.key(value, false, false).await;
+            }
+            None => force_release_dbus(cap, value).await,
+        }
+    }
+}
+
+/// A pointer record of session `me` is about to be applied: first let go of what
+/// a visitor who vanished still holds (key_roster.rs). Awaited here, not queued
+/// to the reaper, so the release cannot land behind this session's own press.
+/// Returns the buttons it released.
+pub(crate) async fn release_vanished(
+    cap: &Capture,
+    cfg: &Config,
+    router: Option<&Arc<InputRouter>>,
+    me: &SharedKeys,
+) -> Vec<u8> {
+    let now = Instant::now();
+    let roster = {
+        let mut st = me.lock().await;
+        st.heard.input(now);
+        st.reap.roster.clone()
+    };
+    if roster.alone() {
+        return Vec::new();
+    }
+    let _turn = roster.turn.lock().await;
+    let mut buttons = Vec::new();
+    for owed in roster.take_silent(me, now).await {
+        buttons.extend(&owed.buttons);
+        release(cap, cfg, router, owed).await;
+    }
+    buttons
+}
+
 /// The reaper: one per station, spawned once in `transport::serve` beside the
-/// rel-bridge pacer it mirrors. Drains every session's held-key batch as
-/// sessions end and releases each value the same way it was sent -- through
-/// the router when this station routes keys, otherwise straight down the
-/// dbus path -- exactly as `handle_key` decided for the live keystroke.
-/// Routing is a STATION-level fact (`cfg` + the router's own backend), fixed
-/// for the process lifetime, so it is resolved once here rather than per
-/// released key.
+/// rel-bridge pacer it mirrors. Drains every session's held batch as sessions end.
 pub async fn run_reaper(
     cap: Capture,
     cfg: Arc<Config>,
     router: Option<Arc<InputRouter>>,
     mut rx: mpsc::UnboundedReceiver<Owed>,
 ) {
-    let routed = router.as_ref().filter(|r| r.routes_keys(&cfg)).cloned();
-    let pointer = router.as_ref().filter(|r| r.routes_buttons(&cfg)).cloned();
-    while let Some(Owed { keys, buttons }) = rx.recv().await {
-        for button in buttons {
-            crate::probes::probe!(BUTTON_FORCE_RELEASE_TEARDOWN);
-            eprintln!("[input] teardown release btn={button}");
-            // Where the guest's cursor is: nobody points any more.
-            match &pointer {
-                Some(r) => {
-                    if let Err(e) = r.try_button(button, false) {
-                        eprintln!("[input] teardown release btn={button} REJECTED err={e:?}");
-                    }
-                }
-                None => crate::input::button(&cap, button as u32, false).await,
-            }
-        }
-        for value in keys {
-            count_forced_release();
-            match &routed {
-                Some(r) => {
-                    let _ = r.key(value, false, false).await;
-                }
-                None => force_release_dbus(&cap, value).await,
-            }
-        }
+    while let Some(owed) = rx.recv().await {
+        release(&cap, &cfg, router.as_ref(), owed).await;
     }
 }
 

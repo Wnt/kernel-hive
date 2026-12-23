@@ -153,6 +153,7 @@ pub(super) fn spawn_datagram_plane(ctx: DatagramCtx) {
     };
 
     // ---- the receive loop itself: demux only, never inject ----
+    let heard = keys;
     tokio::spawn({
         let conn = conn.clone();
         async move {
@@ -160,6 +161,11 @@ pub(super) fn spawn_datagram_plane(ctx: DatagramCtx) {
                 let p = dg.payload();
                 if p.is_empty() {
                     continue;
+                }
+                // Any datagram, the ping above all, says the visitor is still
+                // there (key_roster.rs). A held lock skips one sign of many.
+                if let Ok(mut k) = heard.try_lock() {
+                    k.pulse(Instant::now());
                 }
                 if p[0] == 9 {
                     let _ = conn.send_datagram(p.clone()); // RTT ping: echo verbatim
