@@ -28,9 +28,11 @@ export async function warm(root: Object3D, scene: Scene, renderer: WebGLRenderer
   // Shaders differ by what they draw on: the page itself, or a picture still to be developed (picture.ts).
   const before = renderer.getRenderTarget();
   if (!LEAN) renderer.setRenderTarget(point);
-  const compiled = renderer.compileAsync(root, camera, scene);
+  renderer.compile(root, camera, scene);
   renderer.setRenderTarget(before);
-  await compiled;
+  // Not compileAsync: it throws in a timer and never ends when the hall closes meanwhile.
+  const programs = () => renderer.info.programs as unknown as { isReady: () => boolean }[];
+  while (!stopped() && !programs().every((program) => program.isReady())) await next();
   const plain = new MeshBasicMaterial();
   const work = [
     ...[...new Set(meshes.flatMap((mesh) => [mesh.material].flat().flatMap(texturesOf)))]
