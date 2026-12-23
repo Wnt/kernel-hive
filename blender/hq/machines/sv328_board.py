@@ -348,20 +348,6 @@ def small_parts(m, uv, rects):
     return k.make("bits_small", m["bits"])
 
 
-def bridge(m, uv, rects, obs):
-    """Zinc bridge over the expansion connector: the closed model's face with its long hole, a roof, two ears under board screws."""
-    plate = next(o for o in obs if o.name.startswith("bracket"))
-    geo.cut(plate, [geo.prism("t", geo.rrect(66, 7.6, 1.2, 3, -13.8, 11.2), "y", 195, 215, None)])
-    k = Kit(uv, rects)
-    x0, x1, z = -61.4, 28.0, 21.1
-    k.at((x0 + x1) / 2, 200.4, z - 0.6).box(x1 - x0, 7.4, 0.6, "zinc", top="bridgetop", floor=True)
-    for x, s in ((x0, -1), (x1, 1)):
-        k.at(x - s * 0.3, 200.0, ZB).box(0.6, 6.6, z - ZB - 0.6, "zinc", floor=True)
-    k.at(-68.4, 193.4, ZB).box(14.6, 7.4, 0.8, "zinc", floor=True)
-    k.at(25.6, 193.4, ZB).box(12.0, 7.4, 0.8, "zinc", floor=True)
-    return [*obs, k.make("bits_bridge", m["tinbits"])]
-
-
 def chips(m, uv, rects):
     """{part: [object]}; "" is the logic that stays on the board."""
     kits = {}
@@ -463,3 +449,14 @@ def board_screws(m, uv):
             8,
         )
     return [k.make("bits_boardscrews", m["tinbits"])]
+
+
+def solder_side(m, uv):
+    """What stands out under the board: the nuts of the heat sink under red lacquer and two wires at the colour encoder."""
+    k = Kit(uv)
+    for u, v in lay.SINK_NUTS:
+        k.at(X(u), Y(v), lay.Z0, 0, 180).tube([(3.4, 0.0), (3.2, 0.5), (2.6, 1.5), (0.9, 1.8)], "lacquer", "z", 6)
+    k.at()
+    for look, way in lay.WIRES:
+        k.wire([(X(u), Y(v), z) for u, v, z in way], 0.55, look, 5)
+    return k.make("bits_solderside", m["bits"])

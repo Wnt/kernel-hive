@@ -197,11 +197,10 @@ def combs(n=48, k=6, ln=94, w=14.0):
 
 
 def ribbon(n=34):
-    im = Image.new("RGB", (16, n * 6), COLOURS["ribbon1"])
+    im = Image.new("RGB", (16, n * 6), (206, 199, 184))
     d = ImageDraw.Draw(im)
     for i in range(n):
-        d.rectangle((0, i * 6, 16, i * 6 + 1), fill=(128, 130, 134))
-    d.rectangle((0, 0, 16, 5), fill=(186, 60, 54))
+        d.rectangle((0, i * 6, 16, i * 6 + 1), fill=(158, 151, 138))
     return im
 
 

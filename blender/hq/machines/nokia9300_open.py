@@ -2,6 +2,7 @@
 display; wide screen; keyboard; the works out of the back cover; the works in pieces. Case, keys, sockets and hinge are the closed
 machine's own objects (`openable.closed`), hollowed here. Works: nokia9300_works.py, nokia9300_inlid.py; places: nokia9300_inlay.py; pictures:
 nokia9300_inart.py; sources: nokia9300.sources.md, "Inside".
+The steel over the cards, its round holes and the ring round the microphone follow the manual's picture of the cover.
 ESTIMATE: wall thicknesses, posts and pockets of the case, where the hinge side of the frame and of the keyboard ends."""
 
 import math
@@ -123,10 +124,63 @@ def hollow_frame(frame, inner, edge):
     return geo.part(frame, box(-56.0, 56.2, -3.75, 3, 10, 30), edge)
 
 
-SIM_HOLE, MMC_HOLE = (-10.2, -36.6, 1.0, -27.8), (-44.4, -38.2, -28.7, -33.4)
+SIM_HOLE, MMC_HOLE = (-10.2, -36.6, 1.0, -27.8), (-44.4, -38.2, -28.7, -33.4)  # where the print is made anew
+HOLE, SIDES = 0.95, 14
+# steel plates over the cards, seen from inside: x0, x1, y0, y1, depth (the raised one is over the memory card)
+PLATES = [(-22.6, 2.4, -44.7, -5.2, 3.8), (-49.6, -22.9, -45.4, -5.2, 3.86)]
+# fields pressed into them: round the contacts of both cards, and the bed of the spring that holds the SIM card
+PRESSED = [(-9.6, 1.3, -37.0, -28.2), (-45.4, -28.0, -40.6, -32.8), (-21.8, -3.4, -22.6, -10.6)]
+WINDOW = [
+    (-28.9, -14.0),
+    (-28.9, -15.2),
+    (-30.6, -16.6),
+    (-42.6, -16.6),
+    (-44.3, -15.2),
+    (-44.3, -14.0),
+    (-42.6, -12.6),
+    (-30.6, -12.6),
+]
 
 
-def hollow_tray(tray, inner):
+def sieve(w, like, area, rect, spots, name):
+    """Steel seen from below, with a round hole for each spring: one cell round each hole.
+    It borrows a plain part of the print `like`, which fills `area` of its picture."""
+    z = like.data.vertices[0].co.z
+    u0, v0, u1, v1 = area
+    x0, y0, x1, y1 = rect
+    across = sorted({round(q[0], 3) for q in spots}), sorted({round(q[1], 3) for q in spots})
+    lines = [
+        [lo, *((a + b) / 2 for a, b in zip(v, v[1:], strict=False)), hi]
+        for v, lo, hi in zip(across, (x0, y0), (x1, y1), strict=True)
+    ]
+    k = w.kit()
+    k.at()
+    for i, cx in enumerate(across[0]):
+        for j, cy in enumerate(across[1]):
+            a, b, c, d = lines[0][i], lines[0][i + 1], lines[1][j], lines[1][j + 1]
+            angles = {math.atan2(q - cy, p - cx) for p in (a, b) for q in (c, d)}
+            angles |= {math.tau * n / SIDES - math.pi for n in range(SIDES)}
+            rim, frame = [], []
+            for t in sorted(angles):
+                u, v = math.cos(t), math.sin(t)
+                far = min(
+                    ((b if u > 0 else a) - cx) / u if abs(u) > 1e-9 else 1e9,
+                    ((d if v > 0 else c) - cy) / v if abs(v) > 1e-9 else 1e9,
+                )
+                rim.append((cx + u * HOLE, cy + v * HOLE, z))
+                frame.append((cx + u * far, cy + v * far, z))
+            m = len(rim)
+            n = k._add(rim + frame)
+            for e in range(m):
+                f = (e + 1) % m
+                q = [rim[e], rim[f], frame[f], frame[e]]
+                grain = [(0.2 + 0.36 * (p[1] - y0) / (y1 - y0), 0.634 + 0.1 * (p[0] - x0) / (x1 - x0)) for p in q]
+                uv = [(u0 + (u1 - u0) * s, v0 + (v1 - v0) * t) for s, t in grain]
+                k.poly([n + e, n + f, n + m + f, n + m + e], uv)
+    return k.make(name, like.data.materials[0])
+
+
+def hollow_tray(tray, inner, steel):
     cut = [
         shell(1.45, -51.8, 99, 7.15, 13), shell(2.45, -59.6, -51.0, 7.15, 13),  # room of the shield
         shell(1.8, -51.8, 2.6, 3.9, 8), shell(2.45, -58.4, -51.0, 3.9, 8), box(-40, 3.9, -48.0, -2.9, 5.2, 8),  # and of the board
@@ -137,11 +191,19 @@ def hollow_tray(tray, inner):
         box(-24.2, -1.8, -3.2, -1.3, 3.9, 13),  # lead through the hinge
         box(-63.4, -54.0, -40.0, -16.5, 6.2, 13),  # Pop-Port
         box(-62.4, -56.6, -15.0, -8.6, 2.55, 13),  # charging socket
-        works.hole(*works.MIC, 2.8, 1.8, 8, 24),
-        box(SIM_HOLE[0], SIM_HOLE[2], SIM_HOLE[1], SIM_HOLE[3], 2, 5), box(MMC_HOLE[0], MMC_HOLE[2], MMC_HOLE[1], MMC_HOLE[3], 2, 5),
+        box(-58.4, -50.8, -14.5, -9.1, 3.85, 13),  # its rear half
+        works.hole(*works.MIC, 4.0, 1.8, 8, 28),
+        box(-9.0, -0.1, -48.0, -44.9, 3.1, 8),  # infrared module
+        *(box(44.2, 45.8, y - 2.2, y + 2.2, 2.9, 8) for y in (-39.0, -21.9, -11.7)),  # slots for the tongues of the battery cover
     ]  # fmt: skip
     for c in cut:
         geo.cut(tray, [c], inner)
+    for c in PLATES:
+        geo.cut(tray, [box(*c, 8)], steel)
+    for x0, x1, y0, y1 in PRESSED:
+        geo.cut(tray, [plate("c", lay.ccw(works.rect(x0, y0, x1, y1, 1.6)), 3.68, 8, None)], steel)
+    geo.cut(tray, [plate("c", lay.ccw(WINDOW), 2, 8, None)], steel)
+    geo.cut(tray, [works.hole(x, y, HOLE, 2, 5, SIDES) for x, y in inl.SIM_HOLES + inl.MMC_HOLES], steel)
     for n in ("right_out", "left_out"):
         geo.cut(tray, [turned("c", lay.PODS[n], 0, lay.PART, None, 28, 0.05, 0.05)], inner)
     x0, x1, r = lay.TUBE
@@ -150,10 +212,15 @@ def hollow_tray(tray, inner):
 
 
 def posts(w):
+    """Screw posts with their brass threads, and the ring that holds the microphone."""
     k = w.kit()
     for x, y in inl.CASE_SCREWS:
         low, top = (2.65, 6.8) if x > 40 else (3.85, 5.3)
-        k.at(x, y).tube([(1.6, low), (1.4, top), (0.7, top), (0.7, low + 0.5)], "caseback", "z", 14)
+        k.at(x, y).tube([(1.6, low), (1.4, top), (1.15, top)], "caseback", "z", 14)
+        k.tube([(1.15, top - 0.02), (1.1, top + 0.06), (0.7, top + 0.06), (0.7, low + 0.5)], "gold", "z", 14)
+    k.at(*works.MIC).tube(
+        [(4.5, 3.8), (4.5, 4.75), (4.4, 4.85), (4.05, 4.85), (4.0, 4.7), (4.0, 3.8)], "caseback", "z", 28
+    )
     return k.make("bits_posts", w.m)
 
 
@@ -200,7 +267,7 @@ def objects(a, arts):
     for f in frame_edge.data.polygons:  # the dark of the shut seam would read as a black bar here
         if f.normal.z > 0.3:
             f.material_index = grey
-    tray, bar = hollow_tray(tray, inner)
+    tray, bar = hollow_tray(tray, inner, w.steel)
     deck, deck_edge = hollow_deck(deck, inner)
     geo.cut(ir, [box(-30, 20, -48.9, -40, -2, 20)])  # the infrared window was sawn from the tray
     for o in take(
@@ -210,6 +277,9 @@ def objects(a, arts):
     for o in stay:
         if stem(o) == "p_simplate":
             windows(o, [SIM_HOLE, MMC_HOLE])
+            print_, area = o, arts["simplate"][0]
+    stay.append(sieve(w, print_, area, SIM_HOLE, inl.SIM_HOLES, "p_simholes"))
+    stay.append(sieve(w, print_, area, MMC_HOLE, inl.MMC_HOLES, "p_mmcholes"))
     (idle,) = take(lid, "p_idle")
     (lx, ly), _ = lay.LCD
     top = inlid.cover_height(lx, ly, 0) - 1.13

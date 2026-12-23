@@ -28,6 +28,8 @@ def cabinet(mat):
     for x0, x1 in ((-HW, -cab.CORE), (cab.CORE, HW)):
         for y, s in ((cab.Y0, 1), (cab.Y1, -1)):
             out.append(geo.prism("foot", [(y, 0), (y + s * 65, 0), (y + s * 250, lay.FOOT), (y, lay.FOOT)], "x", x0, x1, mat))
+    a, b = cab.plinth_side(-1), cab.plinth_side(1)
+    out.append(geo.prism("plinth", [a[1], b[1], b[2], a[2]], "x", -HW + cab.BACK, HW - cab.BACK, mat))
     x, y = lay.POST
     for c in (x, x - lay.SPAN):
         out.append(geo.box("mast", (200, 180, 430), (c, y, lay.H - 3), mat, 0))
