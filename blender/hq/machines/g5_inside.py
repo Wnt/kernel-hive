@@ -64,6 +64,7 @@ STEPS = (
 # id: name, note, motions, side of its AO map, parent
 INFO = {
     "monitor": ("Cinema Display", "20 inches, 1680 by 1050 dots.", [], 2048, None),
+    "screen": ("Screen", "", [], None, "monitor"),
     "keyboard": ("Keyboard", "", [], 1024, None),
     "caps": ("Keys", "", [], 2048, "keyboard"),
     "mouse": ("Mouse and power supply of the display", "", [], 512, None),
@@ -145,7 +146,8 @@ def open_kit(a, arts):
     kit = desk.build(a, arts)
     groups = tuple(kit["groups"])
     away = kit["panels"]["panel_side"]
-    old = closed(kit, *groups)
+    kit["groups"]["screen"] = [kit["glass"]]  # a flat panel: `closed` itself keeps only a picture tube
+    old = closed(kit, *groups, "screen")
     at = (*desk.UNIT[:2], gt.UP)
     ink = arts["inside"]
     m = desk_materials(a, ink)
@@ -181,8 +183,7 @@ def open_kit(a, arts):
     ]
     stay = {*near, *cords[last - 1 :]}
     out |= {"cable_desk": [o for o in cords if o in stay], "cable_rear": [o for o in cords if o not in stay]}
-    out |= {g: old[g] for g in ("monitor", "keyboard", "caps", "mouse")}
-    out["monitor"] += old.get("screen", [])
+    out |= {g: old[g] for g in ("monitor", "screen", "keyboard", "caps", "mouse")}
     for name, was, now in (("chassis", "g5fan", "g5pale"), ("chassis", "mplain", "alu"), ("processor_fans", "g5fan", "g5pale"), ("optical_drive", "g5zinc", "g5alu"), ("side_panel", "steel", "alu")):  # fmt: skip
         merge(out[name], [(m["all"][was], m["all"][now])])  # draw calls
     made = []
