@@ -64,6 +64,8 @@ pub struct KeyState {
     held: HashSet<u16>,
     buttons: BTreeSet<u8>,
     heard: Heard,
+    /// The newest stamp (`cseq`) of this client whose position was applied.
+    cseq: u32,
     reap: ReapSender,
 }
 
@@ -106,6 +108,7 @@ pub fn new_session(reap: ReapSender) -> SharedKeys {
         held: HashSet::new(),
         buttons: BTreeSet::new(),
         heard: Heard::default(),
+        cseq: 0,
         reap,
     }));
     roster.join(&session);
@@ -132,6 +135,17 @@ impl KeyState {
         } else {
             self.buttons.remove(&button);
         }
+    }
+
+    /// Take the client stamp `cseq` as applied. `false` when it is stale: this
+    /// client has already said where the pointer went after it, and applying it
+    /// would rewind the cursor. Another client's stamps say nothing about it.
+    pub(crate) fn advance(&mut self, cseq: u32) -> bool {
+        let fresh = crate::input::newer(cseq, self.cseq);
+        if fresh {
+            self.cseq = cseq;
+        }
+        fresh
     }
 
     /// This session's datagram plane is alive (key_roster.rs).

@@ -70,9 +70,9 @@ pub struct MouseState {
     pub(crate) resume_epoch: u64,
     /// When the last warpd MOTION was sent (hybrid-buttons race guard; see type2).
     last_move: Option<std::time::Instant>,
-    /// Highest client stamp (`cseq`) whose POSITION has been applied. An absolute
-    /// move older than this is stale — the client has already told us where the
-    /// pointer went after it — so it is dropped instead of rewinding the cursor.
+    /// The client stamp (`cseq`) last applied, for the telemetry only: which stamp
+    /// is stale is each session's own question (`KeyState::advance`), as every
+    /// client counts from zero.
     applied_cseq: u32,
     /// Last absolute position actually applied, so a button's CARRIED point is
     /// only injected when it says something new. In the common case the move
@@ -84,7 +84,7 @@ pub struct MouseState {
 
 /// Is client stamp `a` newer than `b`? Signed wrap-around compare, so the u32
 /// rolling over is a seam rather than a cliff.
-fn newer(a: u32, b: u32) -> bool {
+pub(crate) fn newer(a: u32, b: u32) -> bool {
     (a.wrapping_sub(b) as i32) > 0
 }
 
@@ -111,9 +111,7 @@ impl MouseState {
     /// the guest-cursor position model (`rel`) and the daemon-wide re-home epochs.
     /// The guest cursor belongs to the guest, not the browser tab: a reload (a new
     /// WebTransport session) must keep tracking from where the cursor actually is,
-    /// not re-seed and force the visitor to corner-chase. Only the per-client stamp
-    /// state resets, because the SPA restarts its `cseq` counter each session --
-    /// persisting a high stamp would drop the new client's early moves as stale.
+    /// not re-seed and force the visitor to corner-chase.
     pub(crate) fn reset_for_session(&mut self) {
         self.applied_cseq = 0;
         self.last_abs = None;
@@ -600,7 +598,7 @@ pub async fn handle(
                 let mut st = mouse.lock().await;
                 if rec.len() >= 9 {
                     let cseq = u32::from_le_bytes([rec[5], rec[6], rec[7], rec[8]]);
-                    if !newer(cseq, st.applied_cseq) {
+                    if !keys.lock().await.advance(cseq) {
                         return;
                     }
                     st.applied_cseq = cseq;
@@ -641,14 +639,14 @@ pub async fn handle(
                 // Newer than anything applied, AND actually somewhere else: when
                 // the move datagram already won its race this is the position we
                 // are on, and re-sending it is pure cost.
-                if newer(cseq, st.applied_cseq) && st.last_abs != Some(at) {
+                let fresh = keys.lock().await.advance(cseq);
+                if fresh {
                     st.applied_cseq = cseq;
+                }
+                if fresh && st.last_abs != Some(at) {
                     st.last_abs = Some(at);
                     Some(at)
                 } else {
-                    if newer(cseq, st.applied_cseq) {
-                        st.applied_cseq = cseq;
-                    }
                     None
                 }
             } else {

@@ -143,3 +143,16 @@ fn probe_counts_exactly_the_keys_force_released() {
     }
     assert_eq!(crate::probes::KEY_FORCE_RELEASE_TEARDOWN.hits(), before + 3);
 }
+
+/// Two visitors on one station: the one who came later counts from zero again,
+/// and until 2026-12-23 every move of theirs was dropped as stale.
+#[test]
+fn each_session_orders_its_own_stamps() {
+    let (tx, _rx) = channel();
+    let first = new_session(tx.clone());
+    let second = new_session(tx);
+    assert!(first.blocking_lock().advance(5000));
+    assert!(second.blocking_lock().advance(1));
+    assert!(first.blocking_lock().advance(5001));
+    assert!(!first.blocking_lock().advance(4999), "its own late datagram");
+}
