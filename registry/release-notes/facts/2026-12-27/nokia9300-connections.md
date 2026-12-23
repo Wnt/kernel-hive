@@ -7,8 +7,10 @@
 2. Tools › Conn. manager opens. It lists the web browser's connection with the
    data received and sent and a running duration, and Disconnect ends it.
    Before, it froze the whole phone for about a minute.
+3. The clock shows Helsinki time in winter too. It ran one hour ahead, because
+   the phone's saved settings remembered September's summer time.
 
-**When:** live on 2026-12-23 at /os/nokia9300 (emulator fork s80-integration @ ddc13d3ab,
+**When:** live on 2026-12-23 at /os/nokia9300 (emulator fork s80-integration @ cad16c8cb,
 golden v5 unchanged).
 
 **What a visitor can do:**
