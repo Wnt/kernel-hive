@@ -80,6 +80,19 @@ The CD is itself a live Mac OS 9.2.2 system with the full Apple installer:
 - Scene: platinum desktop, purple stamped-Finder backdrop, Macintosh HD
   top-right, era aliases down the right edge, Trash bottom-right, Control
   Strip along the bottom.
+- Desktop programs open without first-run questions (re-baked 2026-12-23; the
+  guest has no network card, so nothing here may point at the internet):
+  Internet Explorer's home page is Apple's own
+  `file:///Macintosh%20HD/Documents/Web%20Pages/default.html`; the internet
+  set-up question is answered; Outlook Express opens at its Inbox (assistant
+  dismissed); QuickTime Player's first run is done; the "Register with Apple"
+  alias is deleted and the Trash is empty.
+- Before a recapture put the pointer at exactly (512,384). A golden with the
+  pointer elsewhere gives every visitor a constant offset (6 px, found
+  2026-12-23), because the relative pointer is counted from `SH_REL_HOME_TO`.
+- Reset with `serve/reset-tile.sh macos9`, the gallery's own path, before you
+  measure the pointer: `labctl reset` loads the snapshot without telling the
+  daemon, and the pointer is then off (measured +38,-7 px).
 
 ## Golden / reset
 
