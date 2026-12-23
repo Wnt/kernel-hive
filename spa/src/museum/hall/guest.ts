@@ -88,6 +88,6 @@ export function guestPrinter(place: Place, spot: { at: Point; rotY: number }, fr
   holder.add(table(light), target, plate);
   return {
     key: 'guest-printer', id: 'hpm477', name: 'HP Color LaserJet', year: 2016, hq: 'm477',
-    floor: false, holder, target, body: null, card: null, sign: plate,
+    floor: false, aside: 0, holder, target, body: null, card: null, sign: plate,
   };
 }
