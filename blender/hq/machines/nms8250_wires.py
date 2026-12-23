@@ -131,11 +131,11 @@ def drive_power(m, uv):
     of its other end."""
     k = Kit(uv)
     for i in range(5):  # open on top, so the four pins show between its ribs
-        k.at(50 + (i - 2) * 2.5, 154.6, 39.4).box(1.1, 5.2, 5.4, "nylon", floor=True)
-    k.at(50, 154.6, 39.4).box(11, 5.2, 1.0, "nylon", floor=True)
+        k.at(42.2 + (i - 2) * 2.5, 154.6, 39.4).box(1.1, 5.2, 5.4, "nylon", floor=True)
+    k.at(42.2, 154.6, 39.4).box(11, 5.2, 1.0, "nylon", floor=True)
     for i, q in enumerate(shell(k, "MQ", ZB)):
-        x = 50 + (i - 1.5) * 2.5
-        wire(k, [(x, 157, 41.6), (x - 1.6, 163, 41.6), (x - 7, 170, 39.6), (x - 13, 182, 28 + i % 2), (22 + i * 1.6, 204, 25.6), (0 + i * 1.6, 240, 26), (-11 + i * 1.6, 268, 26), (-26, 285 + i * 1.6, 27), (q[0] + 4, q[1], 28), q],
+        x = 42.2 + (i - 1.5) * 2.5
+        wire(k, [(x, 157, 41.6), (x - 1.6, 163, 41.6), (x - 7, 170, 39.6), (x - 11, 182, 28 + i % 2), (22 + i * 1.6, 204, 25.6), (0 + i * 1.6, 240, 26), (-11 + i * 1.6, 268, 26), (-26, 285 + i * 1.6, 27), (q[0] + 4, q[1], 28), q],
              0.7, ("red", "white")[i % 2], 5, 3)  # fmt: skip
     return [k.make("bits_drivepower", m["bits"], 60)]
 

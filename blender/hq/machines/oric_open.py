@@ -234,9 +234,9 @@ def open_kit(a, arts):
         P("modulator", "TV modulator", [*sort["modulator"], *groups["modulator"]], lift(32), "mainboard", note="Made by Astec: puts the picture on a television channel."),
         P("regulator", "Voltage regulator", groups["regulator"], lift(34), "mainboard", note="Brings the 9 volts of the mains adaptor down to 5; the black fins shed the heat."),
         P("keyboard", "Keyboard", seat(boards.keyboard(m, uv, rects)),
-          [up(7, w(0, 0, 118), (0.22, 0.6)), up(7, w(286, 6, 26), (0.55, 1)), turn(8, kb, tuple(turn3 @ geo.Vector((0, 1, 0))), 180, (0.1, 0.8)), up(8, w(0, 0, -138), (0.65, 1))],
+          [up(7, w(0, 0, 118), (0.22, 0.52)), up(7, w(286, 6, 26), (0.48, 0.84)), turn(8, kb, tuple(turn3 @ geo.Vector((0, 1, 0))), 180, (0.1, 0.8)), up(8, w(0, 0, -138), (0.65, 1))],
           "panel_top", ao=(1024, 1024), mates=(), note="Real key switches on a board of their own; the grey ribbon plugs onto long pins of the main board."),
-        P("screws_keyboard", "Keyboard screws", seat(boards.keyboard_bolts(m, uv, rects)), [up(7, w(0, 0, 170), (0, 0.25)), up(7, w(0, 0, -146), (0.8, 1))], "panel_top"),
+        P("screws_keyboard", "Keyboard screws", seat(boards.keyboard_bolts(m, uv, rects)), [up(7, w(0, 0, 170), (0, 0.25)), up(7, w(0, 0, -146), (0.82, 1))], "panel_top"),
         P("keycaps", "Keycaps", [*caps, *seat(boards.cap_stems(m, uv, rects))], [up(9, tuple(turn3 @ geo.Vector((0, 66, 62))))], "keyboard", ao=(2048, 1024), mates=("panel_top", "keyboard"), planar=("key",),
           note="Each is pushed onto the plunger of its switch."),
     ]  # fmt: skip

@@ -255,7 +255,9 @@ def base_inside(m, uv):
     out = []
     for u, v in case.SCREWS:  # posts the lid is screwed to
         x, y = case.under(u, v)
-        if (u, v) in ((98, 142), (213, 146)):  # these two come up through the board
+        if (u, v) == (98, 142):  # the well of the case itself reaches up through the board
+            continue
+        if (u, v) == (213, 146):  # comes up through the board
             z1, r = ZB - 1.7, 4.6
         elif u == 246:
             z1, r = 19, 3.0
@@ -426,14 +428,14 @@ def open_kit(a, arts):
         P("drive_front", "Drive front", sort["front"], [up(11, (0, -48, 0))], "drive", note="Slot with a flap, the lamp and the eject button."),
         P("drive_frame", "Mounting angle", units["frame"], [up(11, (-34, 0, 0))], "drive", note="Galvanised steel, screwed to two posts of the base."),
         P("drive_board", "Drive control board", units["pcb"], [up(11, (0, 0, -92), (0, 0.6)), up(11, (0, 74, 0), (0.5, 1))], "drive", ao=(512, 512), note="Marked PT NO. 30001. It runs both motors and amplifies the signal of the head."),
-        P("drive_belt", "Drive belt", units["belt"], [up(11, (0, 0, -58), (0.15, 0.7)), up(11, (0, 14, 0), (0.6, 1))], "drive", note="A 230 mm rubber belt. Worn belts are the usual reason why these drives stop."),
-        P("drive_flywheel", "Flywheel", units["fly"], [up(11, (0, 0, -34), (0.3, 1))], "drive", note="Turns the disc at 300 revolutions a minute."),
-        P("drive_motor", "Drive motor", units["motor"], [up(11, (0, 0, 44), (0, 0.5)), up(11, (-74, 34, -30), (0.5, 1))], "drive", note="A small d.c. motor with a brass pulley."),
+        P("drive_belt", "Drive belt", units["belt"], [up(11, (0, 0, -58), (0, 0.45)), up(11, (0, 14, 0), (0.45, 0.8))], "drive", note="A 230 mm rubber belt. Worn belts are the usual reason why these drives stop."),
+        P("drive_flywheel", "Flywheel", units["fly"], [up(11, (0, 0, -34), (0.4, 1))], "drive", note="Turns the disc at 300 revolutions a minute."),
+        P("drive_motor", "Drive motor", units["motor"], [up(11, (0, 0, 44), (0.3, 0.65)), up(11, (-74, 34, -30), (0.62, 1))], "drive", note="A small d.c. motor with a brass pulley."),
         P("screws_bracket", "Bracket screws", units["fixing"], [up(6, (0, 0, 34), (0, 0.6))], "drive_frame", note="The front one also holds the earth wire."),
         P("mainboard", "Main board", whole, [up(8, (0, 0, 118), (0.45, 1))], ao=(2048, 1024), note="Board Z70290. Three of its edges are the printer, expansion and second drive connectors."),
         P("cable_12v", "12 V lead", lead, [], "mainboard", note="Leads 12 volts from the monitor's supply to the disc drive."),
         P("controls", "Switch and volume control", [*sort["controls"], *main.controls(m, uv, rects)], [up(8, (0, 0, 42), (0, 0.3))], "mainboard", note="Both are read from the rear; the leads end in plugs on the main board."),
-        P("cable_floppy", "Disc drive ribbon", main.ribbon(m, uv, rects), [up(8, (0, 0, 30), (0, 0.3))], "mainboard", note="26 ways, passing under the drive to its rear, with the power leads beside it."),
+        P("cable_floppy", "Disc drive ribbon", main.ribbon(m, uv, rects), [up(8, (0, 0, 30), (0.02, 0.32))], "mainboard", note="26 ways, passing under the drive to its rear, with the power leads beside it."),
         P("screws_board", "Main board screws", main.screws(m, uv), [up(8, (0, 0, 22), (0.25, 0.45))], "mainboard"),
         P("cable_earth", "Earth wire", main.earth(m, uv, held), [turn(6, main.EARTH, (0, 1, 0), -38, (0.5, 1))], "mainboard", note="Joins the edge of the board to the metal frame of the drive."),
     ]  # fmt: skip

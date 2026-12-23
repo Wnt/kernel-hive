@@ -220,13 +220,34 @@ def parts(o, at):
     spot = (lay.mm(*lay.J17)[0] + 0.6, y0 + lay.mm(*lay.J17)[1], 0)
     lead = [mv(3, (0, 0, 7), (0, 0.25)), mv(3, (0, -8.4, 0), (0.22, 0.4)), mv(3, (-30, 0, 0), (0.38, 0.9)), mv(3, (0, 0, -0.6), (0.85, 1)),
             mv(6, (0, 0, 34), (0, 0.2)), mv(6, (-219, 5, 0), (0.18, 0.75)), hinge(6, spot, UP, 180, (0.35, 0.75)), mv(6, (0, -7, -48.6), (0.75, 1))]  # fmt: skip
+    # inner shield: its rear comes up first and leans forward past the latches, the front goes straight up behind the nose, and
+    # above it the whole sheet moves forward
+    sill = (0, y0 + 57, 9)
+    tin = [
+        mv(8, (-0.4, 0.4, 0), (0.16, 0.34)),
+        hinge(8, sill, X, 6.5, (0.16, 0.34)),
+        mv(8, (0, 0, 37), (0.32, 0.5)),
+        mv(8, (0.4, -4.55, 0), (0.47, 0.55)),
+        mv(8, (0, 0, 113), (0.56, 1)),
+        hinge(8, sill, X, -6.5, (0.7, 0.95)),
+    ]
+    # board of the supply: its rear edge lies under the mains inlet, so the front comes up first and it is drawn out at a slant
+    under = (0, y0 + 331.5, 45)
+    inner = [
+        mv(9, (0, -2.6, 0), (0.12, 0.22)),
+        hinge(9, under, X, -11.5, (0.22, 0.44)),
+        mv(9, (0, -9.4, 2.4), (0.42, 0.55)),
+        mv(9, (0, 0, 122.6), (0.53, 0.95)),
+        hinge(9, under, X, 11.5, (0.65, 0.9)),
+        mv(9, (0, 32, 0), (0.75, 1)),
+    ]
     return [
         P("base", "Case base", o["base"], ao=(1024, 1024), note="Nose, side walls and rear wall are one moulding."),
         P("panel_lid", "Top cover", o["panel_lid"], cover, ao=(1024, 1024), note="A steel sheet inside it keeps radio noise in."),
         P("latches", "Rear latches", o["latches"], [hinge(1, (0, y0 + 338, 79), X, 5, (0, 0.7)), hinge(2, (0, y0 + 338, 79), X, -5, (0.8, 1))]),
         P("psu", "Power supply", o["psu"], supply, ao=(1024, 512), mates=("psu_cover",), note="Made by Astec. It has no fan: air goes through the round holes."),
         P("psu_cover", "Power supply cover", o["psu_cover"], [mv(9, (0, 0, 110), (0, 0.5)), mv(9, (0, 90, 130), (0.4, 1))], "psu", ao=(512, 512)),
-        P("psu_board", "Power supply board", o["psu_board"], [mv(9, (0, 0, 125), (0.3, 0.9)), mv(9, (0, 20, 0), (0.75, 1))], "psu", ao=(512, 512), note="Turns the mains into +5, +12, -5 and -12 volts."),
+        P("psu_board", "Power supply board", o["psu_board"], inner, "psu", ao=(512, 512), note="Turns the mains into +5, +12, -5 and -12 volts."),
         P("plug_power", "Power lead", o["plug_power"], [mv(3, (0, 0, 40), (0, 0.45)), mv(4, (-4, -100, -20), (0.2, 1))], "psu"),
         P("card_memory", "Memory expansion card", o["card_memory"], card, ao=(1024, 512), note="32 chips of 256 kilobits: one more megabyte."),
         P("mainboard", "Main board", o["mainboard"], board, ao=(2048, 2048), mates=("ic_cpu", "ic_rom", "ic_doc", "ic_vgc", "ic_mega2", "ic_fpi", "ram", "ram_sound", "battery"), note="Seven slots, as in the Apple IIe. This one is the ROM 01 board."),
@@ -243,5 +264,5 @@ def parts(o, at):
         P("slot_clips", "Slot cover clips", o["slot_clips"], clips),
         P("speaker", "Speaker", o["speaker"], [mv(8, (0, 0, 3.4), (0, 0.06)), mv(8, (8.4, 5, 0), (0.05, 0.16)), mv(8, (0, 0, 60), (0.16, 0.4)), mv(8, (-28, -300, 0), (0.36, 0.8)), mv(8, (0, 0, -70), (0.75, 1))]),
         P("plug_speaker", "Speaker lead", o["plug_speaker"], lead, "speaker"),
-        P("shield", "Inner shield", o["shield"], [mv(8, (0, -0.95, 0), (0.18, 0.26)), mv(8, (0, 0, 150), (0.26, 1)), mv(8, (0, -3.2, 0), (0.36, 0.46))], ao=(1024, 1024), note="Tinned steel under and behind the board."),
+        P("shield", "Inner shield", o["shield"], tin, ao=(1024, 1024), note="Tinned steel under and behind the board."),
     ]  # fmt: skip
