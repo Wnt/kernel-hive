@@ -89,3 +89,12 @@ fetched when one is pressed.
 `hall/kit.ts` plays the steps, `hall/bench.ts` circles the camera round the table and makes
 room for the parts, `TakeApart.tsx` names the part one taps, with a line to it. The machine
 comes apart in one go, and the hall fits the picture to the parts itself.
+
+The office printer (`hpm477`) is used on the model itself. `hall/printerParts.ts`
+names the nodes of `m477.open.glb` that move and the places one takes hold of,
+`hall/printer.ts` moves them as the printer's own state says, and what a place does
+comes from the station page's drawing (`ui/device/hpm477/m477.json`), so both pages
+offer the same. A print from any other machine one sits at brings a second printer
+beside it (`usePrinters.ts`, `hall/printers.ts`) with the visitor's own sheets; it
+shows the one printer there is, and goes when one walks away or presses its sign.
+`printer-check.mjs` tries all of it in a browser against a made-up printer.
