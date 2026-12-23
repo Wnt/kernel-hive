@@ -108,12 +108,13 @@ def decal(unit, k=4):
     return im
 
 
-def meter(k=8):
-    im, d = new(42, 42, k, (16, 16, 18))
-    d.rectangle([q * k for q in (6, 16, 36, 24)], fill=(4, 4, 4), outline=(120, 118, 110), width=2)
+def meter(k=10):
+    """Elapsed time meter: a small square face, six figures, TOTAL HOURS (figure 4-17)."""
+    im, d = new(34, 34, k, (16, 16, 18))
+    d.rectangle([q * k for q in (3, 11, 31, 18.5)], fill=(4, 4, 4), outline=(120, 118, 110), width=2)
     for i in range(6):
-        put(im, k, "0", 9 + 4.8 * i, 20, 4, (220, 218, 208), "Helvetica:bold", "m")
-    put(im, k, "TOTAL HOURS", 21, 29, 2.6, (200, 198, 190), anchor="m")
+        put(im, k, "0", 5.9 + 4.45 * i, 14.8, 3.9, (220, 218, 208), "Helvetica:bold", "m")
+    put(im, k, "TOTAL HOURS", 17, 23, 2.5, (200, 198, 190), anchor="m")
     return im
 
 
@@ -203,12 +204,36 @@ def h7420_side(k=4):
 
 
 def vents(k=2):
-    im, d = new(100, 300, k, (24, 24, 27))
+    """Top of the fan housing: three small grids of slots, a pair of screws between them (figures 4-26, 4-27)."""
+    w, h = lay.PSU_BACK - lay.PSU_X[0] - 64, lay.PSU_Y[1] - lay.TRAFO_Y - 2
+    im, d = new(w, h, k, (24, 24, 27))
     for g in range(3):
-        for i in range(9):
-            for j in range(2):
-                y = 14 + 96 * g + 8 * i
-                d.rounded_rectangle([q * k for q in (12 + 40 * j, y, 46 + 40 * j, y + 3.4)], 1.6 * k, fill=(2, 2, 2))
+        y0 = h / 6 * (2 * g + 1)
+        for i in range(11):
+            for j in range(3):
+                x, y = w / 2 - 33 + 23 * j, y0 - 25 + 5 * i
+                d.rounded_rectangle([q * k for q in (x, y, x + 20, y + 2.2)], k, fill=(2, 2, 2))
+    for g in range(4):
+        y = min(max(h / 3 * g, 5), h - 5)
+        for x in (6, w - 6):
+            for s in (-5, 5) if 0 < g < 3 else (0,):
+                d.ellipse([q * k for q in (x - 2.4, y + s - 2.4, x + 2.4, y + s + 2.4)], fill=(170, 166, 154))
+        if 0 < g < 3:
+            d.line((0, y * k, w * k, y * k), fill=(8, 8, 9), width=2)
+    return im
+
+
+def trafotop(k=2):
+    """Lid of the transformer end: slots over fan 1, six screws."""
+    w, h = lay.PSU_X[1] - lay.PSU_X[0], lay.TRAFO_Y - lay.PSU_Y[0]
+    im, d = new(w, h, k, (24, 24, 27))
+    for i in range(12):
+        for j in range(2):
+            x, y = w / 2 - 26 + 27 * j, h / 2 - 32 + 5.6 * i
+            d.rounded_rectangle([q * k for q in (x, y, x + 25, y + 2.4)], k, fill=(2, 2, 2))
+    for x in (6, w - 6):
+        for y in (6, h / 2, h - 6):
+            d.ellipse([q * k for q in (x - 2.6, y - 2.6, x + 2.6, y + 2.6)], fill=(170, 166, 154))
     return im
 
 
@@ -231,45 +256,77 @@ def fan(k=4):
 
 
 def mj_rear(k=1.6):
-    """Rear of the memory frame: groups of air vents and the mains box, figure 4-29."""
+    """Rear of the memory frame: six groups of air vents, each row shorter than the one above; mains box, figure 4-29."""
     im, d = new(426.8, 256, k, (24, 24, 27))
-    for x0 in (24, 92, 300, 366):
-        for y0 in (30, 74, 118):
-            for i in range(5):
-                d.rounded_rectangle(
-                    [q * k for q in (x0 + 8 * i, y0, x0 + 8 * i + 3.4, y0 + 34)], 1.6 * k, fill=(2, 2, 2)
-                )
-    d.rectangle([q * k for q in (168, 150, 262, 226)], fill=(34, 34, 38), outline=(92, 90, 86), width=2)
-    d.rectangle([q * k for q in (178, 168, 196, 192)], fill=(190, 178, 140))
-    d.rectangle([q * k for q in (202, 168, 220, 192)], fill=(190, 178, 140))
-    d.rectangle([q * k for q in (228, 164, 250, 196)], fill=(8, 8, 9), outline=(120, 118, 112), width=2)
+
+    def slots(x, y, n):
+        for i in range(n):
+            d.rounded_rectangle([q * k for q in (x + 9 * i, y, x + 9 * i + 3.4, y + 22)], 1.6 * k, fill=(2, 2, 2))
+
+    for x, right, counts in (
+        (20, 0, (5, 4, 3)),
+        (92, 0, (2, 1, 1)),
+        (184, 1, (5, 3, 2)),
+        (232, 0, (4, 3, 3)),
+        (312, 0, (2, 1, 1)),
+        (408, 1, (4, 3, 1)),
+    ):
+        for j, n in enumerate(counts):
+            slots(x - 9 * (n - 1) - 3.4 if right else x, 18 + 32 * j, n)
+    d.rectangle([q * k for q in (154, 126, 272, 246)], fill=(34, 34, 38), outline=(92, 90, 86), width=2)
+    slots(166, 134, 3)
+    slots(240, 134, 3)
+    for x, n in ((186, 3), (224, 4)):  # J2, J1
+        d.rectangle([q * k for q in (x, 186, x + 11, 224)], fill=(190, 178, 140))
+        for i in range(n):
+            y = 186 + 38 * (i + 0.5) / n
+            d.ellipse([q * k for q in (x + 3, y - 2.5, x + 8, y + 2.5)], fill=(20, 20, 22))
+    d.rectangle([q * k for q in (239, 178, 266, 228)], fill=(8, 8, 9), outline=(120, 118, 112), width=2)
+    for y in (186, 206):
+        d.rounded_rectangle(
+            [q * k for q in (244, y, 261, y + 12)], 3 * k, fill=(52, 52, 56), outline=(130, 128, 120), width=2
+        )
+    for x, y in ((228, 178), (262, 172), (160, 238), (266, 238)):
+        d.ellipse([q * k for q in (x - 2.6, y - 2.6, x + 2.6, y + 2.6)], fill=(176, 172, 160))
     return im
 
 
-def rl_rear(k=1.8):
-    """Rear panel of an RL02 after figure 1-2 of its manual: fan, terminal covers, breaker, two cable sockets."""
+def rl_rear(k=2):
+    """Rear panel of an RL02 after figure 2-26 of its user guide: fan guard, terminal covers, breaker, cable sockets."""
     im, d = new(432, 230, k, (66, 67, 67))
-    for r in (52, 44, 36, 28, 20, 12):
-        d.ellipse(
-            [q * k for q in (118 - r, 84 - r, 118 + r, 84 + r)],
-            outline=(170, 168, 160) if r < 52 else (18, 18, 20),
-            width=2,
-            fill=(14, 14, 16) if r == 52 else None,
-        )
-    for x in (60, 116):
-        d.rectangle([q * k for q in (x, 156, x + 40, 186)], fill=(80, 81, 80), outline=(30, 30, 32), width=2)
-    d.rectangle([q * k for q in (200, 150, 232, 196)], fill=(10, 10, 12), outline=(140, 138, 130), width=2)
-    for y in (58, 92):
-        d.rectangle([q * k for q in (300, y, 392, y + 18)], fill=(20, 20, 22), outline=(170, 166, 154), width=2)
+    wire, dark = (170, 168, 160), (14, 14, 16)
+
+    def ring(x, y, r, **kw):
+        d.ellipse([q * k for q in (x - r, y - r, x + r, y + r)], **kw)
+
+    ring(104, 76, 54, fill=dark)
+    for r in (53, 45, 37, 29, 21, 13):
+        ring(104, 76, r, outline=wire, width=3)
+    for sx in (-1, 1):
+        d.line([q * k for q in (104 - 47 * sx, 29, 104 + 47 * sx, 123)], fill=wire, width=5)
+        for sy in (-1, 1):  # the four eyes it is screwed down with
+            ring(104 + 48 * sx, 76 + 48 * sy, 6, fill=wire)
+            ring(104 + 48 * sx, 76 + 48 * sy, 2.6, fill=(40, 40, 42))
+    for x in (46, 100):
+        d.rectangle([q * k for q in (x, 146, x + 44, 184)], fill=(88, 89, 88), outline=(30, 30, 32), width=2)
+        d.rectangle([q * k for q in (x + 18, 166, x + 36, 171)], fill=dark)
+        for px, py in ((x + 22, 155), (x + 5, 140), (x + 22, 191)):
+            ring(px, py, 2.6, fill=(150, 148, 140))
+    d.rectangle([q * k for q in (196, 140, 238, 196)], fill=(80, 81, 80), outline=(30, 30, 32), width=2)
+    d.rectangle([q * k for q in (207, 152, 227, 184)], fill=(10, 10, 12), outline=(140, 138, 130), width=2)
+    d.rounded_rectangle([q * k for q in (212, 156, 222, 172)], 2 * k, fill=(120, 118, 112))
+    ring(272, 84, 11, fill=(20, 20, 22), outline=(120, 118, 112), width=2)
+    for y in (32, 66):
+        d.rounded_rectangle([q * k for q in (312, y, 400, y + 20)], 3 * k, fill=(20, 20, 22), outline=wire, width=2)
         for i in range(20):
-            for j in (0, 1):
-                d.rectangle(
-                    [q * k for q in (305 + 4.2 * i, y + 5 + 6 * j, 306.6 + 4.2 * i, y + 6.6 + 6 * j)],
-                    fill=(206, 190, 130),
-                )
-    d.ellipse([q * k for q in (262, 132, 280, 150)], fill=(20, 20, 22))
-    for x, y in ((10, 12), (10, 216), (422, 12), (422, 216)):
-        d.ellipse([q * k for q in (x - 3, y - 3, x + 3, y + 3)], fill=(180, 178, 168))
+            for j in range(2):
+                x, z = 317 + 4.05 * i, y + 6 + 6 * j
+                d.rectangle([q * k for q in (x, z, x + 1.6, z + 1.6)], fill=(206, 190, 130))
+    for x in (11, 421):
+        for y in (14, 100, 214):
+            ring(x, y, 4, fill=(180, 178, 168))
+            d.line([q * k for q in (x - 2.6, y, x + 2.6, y)], fill=(60, 58, 54), width=2)
+            d.line([q * k for q in (x, y - 2.6, x, y + 2.6)], fill=(60, 58, 54), width=2)
     return im
 
 
