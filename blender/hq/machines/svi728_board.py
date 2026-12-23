@@ -7,8 +7,8 @@ import math
 import geo
 import pipeline as pl
 from bits import Kit
-from machines import svi728_inart as pictures
 from machines import svi728_layout as lay
+from machines import svi728_under as under
 
 try:
     from mathutils import Matrix
@@ -246,7 +246,7 @@ def main_parts(m, uv, rects):
         z = lay.shield_z(Y(y)) - 0.1 - ZB
         k.at(X(x), Y(y), ZB).tube([(2.9, 0), (2.9, z), (1.5, z, "void"), (1.5, z)], "brass", "z", 6)
     # flat lead of the keyboard: bare ends and white hot glue
-    for x, y in pictures.flat_pads():
+    for x, y in under.flat_pads():
         k.at(X(x), Y(y), ZB).wire([(0, 0, -0.2), (0, 0, 4.4)], 0.35)
     x0, x1, y, _ = lay.FLAT
     for i in range(5):  # long runs of glue that flow into each other
@@ -266,7 +266,7 @@ def main_parts(m, uv, rects):
     lump(k, X(2230), Y(1246), ZB, 7.5, 6.0, 2.4, "solder")  # the earth lead
     for s, _ in ((lay.SCREWS[3], 0), (lay.SCREWS[4], 1), (lay.STANDOFFS[1], 2)):
         lump(k, X(s[0]) + 3.2, Y(s[1]) - 2.6, ZB, 7.4, 5.4, 0.45, "lacquer", 40)
-    solder(k, pictures.pads(), X, Y, [*lay.SCREWS, *lay.STANDOFFS])
+    solder(k, under.pads(), X, Y, [*lay.SCREWS, *lay.STANDOFFS])
     return k.make("bits_small", m["bits"])
 
 
@@ -378,7 +378,7 @@ def rf_parts(m, uv, rects):
     x, y = lay.R_SCREWS[3]  # threaded post on that screw's place carries a corner of the shield
     z = lay.shield_z(RY(y)) - 0.1 - ZB
     k.at(RX(x), RY(y), ZB).tube([(2.9, 0), (2.9, z), (1.5, z, "void"), (1.5, z)], "brass", "z", 6)
-    solder(k, pictures.rf_pads(), RX, RY, lay.R_SCREWS, 1.0)
+    solder(k, under.rf_pads(), RX, RY, lay.R_SCREWS, 1.0)
     return k.make("bits_rfsmall", m["bits"])
 
 
