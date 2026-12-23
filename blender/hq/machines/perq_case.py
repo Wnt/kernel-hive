@@ -181,21 +181,21 @@ def side_cover(m, s):
 
 
 def frame(m):
-    """Brown frame, plinth and feet; the drive hangs in it. Only what shows when the covers are off."""
-    b = m["brown"]
+    """Taupe frame on a brown plinth, feet; the drive hangs in it. Only what shows when the covers are off."""
+    b, t = m["brown"], m["taupe"]
     out = []
     tray = geo.box("plinth", (324, D - 28, FOOT - PLINTH), (0, D / 2, PLINTH), b, 1.5, 2)
     geo.cut(tray, [geo.box("s", (300, D - 52, 40), (0, D / 2, PLINTH - 24), None, 0)], b)
     out.append(tray)
     for y in (T + 14, D - T - 14):
         for s in (-1, 1):
-            out.append(geo.box("post", (22, 24, H - FOOT - 3), (s * 150, y, FOOT), b, 0.8, 1))
+            out.append(geo.box("post", (22, 24, H - FOOT - 3), (s * 150, y, FOOT), t, 0.8, 1))
         h = 14 if y < 100 else 5  # the rear one lies above the fans, which stand free
-        out.append(geo.box("rail", (300, 20, h), (0, y, H - 3 - h), b, 0.8, 1))
-    out.append(geo.box("crossbar", (280, 3, 34), (0, T + 5, 502), b, 0.6, 1))
+        out.append(geo.box("rail", (300, 20, h), (0, y, H - 3 - h), t, 0.8, 1))
+    out.append(geo.box("crossbar", (280, 3, 34), (0, T + 5, 502), t, 0.6, 1))
     for s in (-1, 1):
         for z in (LOW - 6, H - 17, FOOT):
-            out.append(geo.box("siderail", (14, D - 90, 14), (s * 154, D / 2, z), b, 0))
+            out.append(geo.box("siderail", (14, D - 90, 14), (s * 154, D / 2, z), t, 0))
     for x in (-150, 150):
         for y in (45, D - 45):
             foot = [geo.xy([(x + r * math.cos(2 * math.pi * i / 24), y + r * math.sin(2 * math.pi * i / 24)) for i in range(24)], z) for r, z in ((9.4, 0.2), (10.6, 1.0), (10.6, 3.4), (9.0, 5.2), (5.2, 7.6), (4.2, 9.6), (4.2, PLINTH + 1))]
