@@ -135,7 +135,7 @@ def open_kit(a, arts):
         parent="panel_cover",
     )
     # the cell comes out in its holder, slides out of it along its own axis, and only then is the cover put aside
-    add("panel_battery", "Battery cover", holder, [mv(3, (0, -45, 0), (0, 0.35)), mv(3, (78, -10, 0), (0.75, 1))])
+    add("panel_battery", "Battery cover", holder, [mv(3, (0, -45, 0), (0, 0.35)), mv(3, (78, -10, 0), (0.75, 1))], note="One screw holds it. The backup battery comes out together with it.")
     add("battery", "Backup battery", cell, [mv(3, (0, -45, 0), (0, 0.35)), mv(3, (80, 0, 0), (0.35, 0.6)), mv(3, (0, 31, 0), (0.6, 0.8))],
         "A lithium cell that keeps the settings and the clock for at least five years.")  # fmt: skip
     add(
@@ -146,7 +146,7 @@ def open_kit(a, arts):
         "Four screws hold it.",
         ao=(512, 512),
     )
-    add("screws_rear", "Rear panel screws", screws_rear, [mv(4, (0, 28, 0), (0, 0.3))], parent="panel_rear")
+    add("screws_rear", "Rear panel screws", screws_rear, [mv(4, (0, 28, 0), (0, 0.3))], parent="panel_rear", note="Four screws. With the rear panel off, the hard disk can be reached.")
     x, z = 262 - 35.5, 39.0
     add("panel_cf", "Memory card door", c["panel_cf"], [hg(4, desk(x, 133, z), (0, 1, 0), 180, (0, 0.3))],
         "Turns half a revolution to free the slot for a CompactFlash card.", parent="panel_rear")  # fmt: skip
@@ -155,6 +155,7 @@ def open_kit(a, arts):
         "Disk holder",
         new(bd.tray(m, arts)),
         [mv(5, (0, 122, 0), (0, 0.4)), mv(5, (125, 0, 0), (0.4, 0.7)), mv(5, (0, -110, 0), (0.7, 1))],
+        note="It carries the disk and comes out of the bay together with it.",
     )
     add("drive_disk", "Hard disk", new(bd.disk(m, arts)), [mv(5, (0, 0, 42), (0.7, 1))], "2.5-inch, 80 GB or more. Siemens advises a new one every three years.",
         parent="drive_tray")  # fmt: skip
