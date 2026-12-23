@@ -120,7 +120,7 @@ def open_kit(a, arts):
         "replaces": ["computer", "keys"],
         "cables": cables(),
         "at": AT,
-        "motions": [op.move(1, (0, 0, RISE), (0, 0.3)), op.move(2, (0, 0, -RISE), (0, 0.25))],
+        "motions": [op.move(1, (0, 0, RISE), (0, 0.3)), op.move(2, (0, 0, -RISE), (0, 0.25)), op.move(3, (0, 80, 0), (0, 0.8))],  # back, so that the keyboard has room on the table
     }
 
 
