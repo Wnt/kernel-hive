@@ -188,6 +188,10 @@ PROVEN 2026-09-20:
   archive, either side of a session with writes — the read-only bind holds.
 - Idle standby: Hercules `SIGSTOP`ped for 180 s (state `T`) and `SIGCONT`ed,
   after which TSO answered `TIME` normally.
+- The daemon only signals a pid whose cmdline holds
+  `SH_IDLE_PAUSE_PROC_MATCH`. Hercules runs as `hercules -d -f conf/tk5.cnf`, so
+  the marker is `conf/tk5.cnf`; the asset path never matched (2026-12-23: every
+  pause and resume had been refused since the station went live).
 
 ## Driving it by hand
 

@@ -13,7 +13,10 @@ Section "Keyboard"
     XkbDisable
 EndSection
 Section "Pointer"
-    Protocol  "PS/2"
+    # NetBSD's opms driver hands out five-byte bus-mouse records, not raw PS/2
+    # packets. Read as "PS/2" they lost the buttons and threw the pointer 237 px
+    # to the left on every press (found 2026-12-23).
+    Protocol  "BusMouse"
     Device    "/dev/pms0"
 EndSection
 Section "Monitor"
@@ -47,7 +50,7 @@ Section "Screen"
     DefaultColorDepth 8
     Subsection "Display"
         Depth    8
-        Modes    "1024x768" "800x600"
+        Modes    "1024x768"   # one mode only: a second one lets Ctrl+Alt+KP_Plus pan the desktop
         ViewPort 0 0
     EndSubsection
 EndSection

@@ -251,13 +251,52 @@ echo "vice-native[$STATION]: pid=$(cat "$PIDFILE") shm=$SHM ctl=$CTL audio=${AFI
 # BindsTo scope, so `systemctl stop` takes it too. Only ever signals a pid whose
 # /proc/<pid>/exe is still OUR binary.
 # ---------------------------------------------------------------------------
+# freeze_published <pid>: SIGSTOP the emulator BETWEEN two frame publishes, the
+# same guard mame-native/x11-runtime.sh has. A stop that lands mid-copy leaves
+# the mapping's seqlock (offset 24) odd for as long as the station sleeps. The
+# daemon does not listen before its first untorn frame, and it is the daemon
+# that CONTs, so a restart that lost this race left the station unreachable
+# until something else woke it: c128 (its sequence word is odd about half the
+# time) stayed down 207 s after a Restore on 2026-12-23.
+freeze_published() {
+  local p=$1 i _ t word all
+  for i in $(seq 1 40); do
+    # Stop just AFTER a publish: wait, running, for an even word.
+    for _ in $(seq 1 200); do
+      word="$(od -An -t u8 -j 24 -N 8 "$SHM" 2>/dev/null | tr -d ' ')"
+      [ -n "$word" ] && [ $((word % 2)) = 0 ] && break
+      sleep 0.001
+    done
+    kill -STOP "$p" 2>/dev/null || return 1
+    # every thread stopped, not only the leader /proc/<pid>/stat reports on
+    for _ in $(seq 1 100); do
+      all=1
+      for t in /proc/"$p"/task/*/stat; do
+        [ "$(awk '{print $3}' "$t" 2>/dev/null)" = T ] || {
+          all=0
+          break
+        }
+      done
+      [ "$all" = 1 ] && break
+      sleep 0.002
+    done
+    word="$(od -An -t u8 -j 24 -N 8 "$SHM" 2>/dev/null | tr -d ' ')"
+    if [ "$all" = 1 ] && [ -n "$word" ] && [ $((word % 2)) = 0 ]; then
+      echo "vice-native[$STATION]: frozen between two publishes (try $i)"
+      return 0
+    fi
+    kill -CONT "$p" 2>/dev/null || return 1
+  done
+  echo "vice-native[$STATION]: no clean publish boundary in 40 tries; frozen anyway"
+  kill -STOP "$p" 2>/dev/null
+}
 if [ -n "${SH_IDLE_PAUSE_PIDFILE:-}" ] && [ "${SH_IDLE_PAUSE_SECS:-60}" != 0 ]; then
   (
     sleep "${VICE_NATIVE_STANDBY_DELAY_S:-8}"
     p="$(cat "$PIDFILE" 2>/dev/null || true)"
     [ -n "$p" ] || exit 0
     [ "$(readlink -f "/proc/$p/exe" 2>/dev/null)" = "$(readlink -f "$BIN")" ] || exit 0
-    kill -STOP "$p" 2>/dev/null &&
+    freeze_published "$p" &&
       echo "vice-native[$STATION]: standby — frozen at the scene (pid $p, ~0 CPU)"
   ) &
 fi
