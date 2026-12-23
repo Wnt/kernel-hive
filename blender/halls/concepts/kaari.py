@@ -351,7 +351,7 @@ def tube_between(kit, material, a, b):
 
 
 # -- the aula -----------------------------------------------------------------
-ERAS = ["1960s–70s", "1980–1983", "1984–1989", "1990–1994", "1995–1999", "2000s", "2010s", "2020s"]
+ERAS = ["1959–1979", "1980–1983", "1984–1989", "1990–1994", "1995–1999", "2000s", "2010s", "2020s"]
 ERA_COLORS = ["#c8641f", "#a83232", "#1f6f94", "#2b7a68", "#5d5a92", "#3d6f9e", "#a8782f", "#4b5560"]
 STEP = math.radians(22.4)  # from one tunnel to the next
 ERA_ANGLES = [(i - 3.5) * STEP for i in range(8)]
@@ -461,10 +461,14 @@ def entrance_stop(z):
 TALL = ("hpuxvue", "sunos414", "indyr4400", "solaris")  # one looks up a little more at these
 
 
+ASIDE = {"fmtowns": -0.12}  # metres: where its parts need room when it comes apart
+
+
 def exhibit(kit, helper, stops, key, x, z, turn=0.0, away=1.25, wall=None):
     """A machine on a top 0.72 m high, and the place to look at it from. wall: the z of one behind it."""
     station = helper.by_key[key]["id"]
     ends = helper.ends.get(station, [])
+    x += ASIDE.get(station, 0.0)
     if wall is not None and ends:  # its leads must come down before the wall behind, if there is room in front
         z += max(0.0, min(wall + 0.07 - z - min(b for _, b in ends), 0.42 - z - helper.boxes[station][1][2]))
     helper.machine(kit, key, x, 0.72, z, turn)
@@ -804,25 +808,31 @@ PITCH, TIGHT = 2.65, 2.28  # metres of wall to a niche, and in a room with many
 
 class Bay:
     """How wide, high and deep the hollow for one machine is. Those that stand on the
-    floor get as much as they need and no table; their fronts come out of the wall."""
+    floor get as much as they need and no table; their fronts come out of the wall.
+    behind: metres kept free at the back of one whose rear opens. A bench holds no machine."""
 
-    def __init__(self, box=None, many=False):
-        self.box = box
+    def __init__(self, box=None, many=False, behind=0.0, bench=False):
+        self.box, self.behind, self.bench = box, behind, bench
         self.half, self.high, self.deep, self.square = 0.92, 2.12, 0.62, 3.2
         self.pitch = TIGHT if many else PITCH
+        if bench:
+            self.half, self.pitch = 1.5, 3.9
         if box:
             (x0, _, z0), (x1, _, z1) = box
             self.wide = x1 - x0
             self.half = max(0.92, self.wide / 2 + 0.55)
             self.high, self.square = 2.2, 8 if self.half > 1 else 3.2
-            self.deep = max(0.62, z1 - z0 - 0.4)
+            self.deep = max(0.62, z1 - z0 - 0.4 + behind)
             self.pitch = max(self.pitch, 2 * self.half + 0.6)
 
 
 class Plan:
-    """A rounded capsule, between an ellipse and a rectangle, as long as its niches need."""
+    """A rounded capsule, between an ellipse and a rectangle, as long as its niches need, or of a given size."""
 
-    def __init__(self, bays):
+    def __init__(self, bays, size=None):
+        if size:
+            self.x, self.z = size
+            return
         # The seat in the middle and the way round it need the room that seven niches make.
         around = max(sum(bay.pitch for bay in bays), 7 * PITCH) + 2 * PITCH if len(bays) <= 9 else (
             sum(bay.pitch for bay in bays) + 2 * TIGHT)
@@ -891,7 +901,7 @@ def wall_frame(shell, k):
 def standing(kit, helper, stops, bay, key):
     """A machine on the floor of its bay, a stand with its card beside it."""
     (x0, _, z0), (x1, y1, z1) = bay.box
-    x, z = -(x0 + x1) / 2 - 0.15, 0.08 - bay.deep - z0
+    x, z = -(x0 + x1) / 2 - 0.15, 0.08 - bay.deep - z0 + bay.behind
     side, front = bay.wide / 2 + 0.12, min(z + z1, 0.4) - 0.05
     helper.cards[key] = (side - x, 0.92 + 0.72, front - z)
     helper.machine(kit, key, x, 0.0, z)
@@ -914,6 +924,11 @@ def niche(kit, helper, stops, shell, k, key, bay):
     tube_between(kit, "era", far, end)
     n = len(end) // 2
     kit.strip("era", end[:n + 1], end[n:][::-1], tuple(end[n // 2] + into))
+    if bay.bench:
+        across = (far - foot) @ (math.cos(turn), 0, -math.sin(turn))
+        with kit.at(foot[0], 0, foot[2], turn):
+            settle(kit, (across.max() + across.min()) / 2, (across.max() - across.min()) / 2)
+        return
     if bay.box:
         with kit.at(foot[0], 0, foot[2], turn):
             # The room's floor ends 0.95 m behind the wall, which bends away from a wide bay.
@@ -967,8 +982,38 @@ def niche(kit, helper, stops, shell, k, key, bay):
             picture_lamp(kit)
 
 
+def settle(kit, middle, wide):
+    """A red seat from wall to wall of a hollow, to look at the machines on the floor from."""
+    t = np.linspace(-math.pi / 2, math.pi / 2, 61)
+    x = middle + (wide + 0.03) * np.sign(t) * np.abs(np.sin(t)) ** 0.62
+    front = np.column_stack([x, np.zeros(61), 0.42 * np.cos(t).clip(0) ** 0.62 - 0.1])
+    back = np.column_stack([x, np.zeros(61), np.full(61, -0.62)])
+
+    def row(shrink, h):
+        return front + (0, h, -shrink)
+
+    nose = [(0.06, 0.45), (0.03, 0.443), (0.008, 0.42), (0, 0.38), (0.01, 0.2), (0.04, 0.12)]
+    kit.strip("seat", row(*nose[0]), back + (0, 0.45, 0), "up")
+    kit.grid("seat", [row(*n) for n in nose], (middle, 9, 0.6), crease=180, small=True)
+    kit.strip("dark", row(0.12, 0.13), row(0.12, 0.0), (middle, 0.06, 2.0))
+    for at in (middle - wide * 0.45, middle + wide * 0.45):
+        turned(kit, "lamp", [(0, 1.875), (0.1, 1.875)], at, -0.3, sides=32)
+        turned(kit, "copper", [(0.1, 1.87), (0.12, 1.87), (0.125, 2.1)], at, -0.3, sides=32)
+        kit.area(at, 1.855, -0.3, (0, -1, 0.08), 0.18, 0.18, 16, (1, 0.86, 0.68))
+
+
+def cover(box):
+    """Circles (x, z, radius) that together hide a machine's footprint, about its middle."""
+    wide, deep = box[1][0] - box[0][0], box[1][2] - box[0][2]
+    count = max(1, round(max(wide, deep) / min(wide, deep) * 1.4))
+    step = max(wide, deep) / count
+    at = [(i - (count - 1) / 2) * step for i in range(count)]
+    r = math.hypot(step, min(wide, deep)) / 2
+    return [(a, 0.0, r) if wide > deep else (0.0, a, r) for a in at]
+
+
 def centrepiece(kit, helper, stops, key):
-    """A machine that is walked round, on a rug under a ring of light. Returns the room it takes."""
+    """A machine that is walked round, on a rug under a ring of light. Returns the circles it takes."""
     (x0, _, z0), (x1, y1, z1) = helper.floor[helper.by_key[key]["id"]]
     x, z = -(x0 + x1) / 2, -(z0 + z1) / 2
     r = math.hypot(x1 - x0, z1 - z0) / 2
@@ -992,7 +1037,7 @@ def centrepiece(kit, helper, stops, key):
     facing = kit.turn((0, 0, 1))
     stops.append({"key": key, "stand": [stand[0], stand[2]], "yaw": math.atan2(facing[0], facing[2]),
                   "look": look.tolist()})
-    return r
+    return [(*kit.place([(x, 0, z)])[0][[0, 2]].tolist(), r + 0.35) for x, z, r in cover(((x0, 0, z0), (x1, 0, z1)))]
 
 
 def cornice(kit, shell):
@@ -1061,6 +1106,13 @@ def seat(kit):
     return 0.9
 
 
+# A room for the giants: its size, how far off it lies, and where they stand, oldest first.
+# The rows leave a way down the middle, past the one on it, and all along the wall.
+GIANTS = (8.2, 12.0)
+GIANTS_LOBBY = 4.7
+GIANTS_AT = [(-2.95, 6.3, 0.16), (3.0, 6.3, -0.16), (0.0, 0.3, 0.0), (3.1, -6.8, -0.12), (-1.75, -6.8, 0.12)]
+
+
 def room(kit, helper, era=2):
     materials(kit)
     kit.material("era", ERA_COLORS[era])
@@ -1070,9 +1122,15 @@ def room(kit, helper, era=2):
     free = [key for key in keys if helper.by_key[key]["id"] in helper.open]
     keys = [key for key in keys if key not in free]
     around, middle = share_out(keys, {key for key in keys if helper.by_key[key]["id"] in {*helper.towers, *helper.floor}})
-    niches = len(around)
-    bays = [Bay(helper.floor.get(helper.by_key[key]["id"]), niches > 9) for key in around]
-    plan = Plan(bays)
+    giants = len(free) > 1
+    if giants:  # more wall than its machines need: a bench between each two
+        if len(free) > len(GIANTS_AT):
+            raise ValueError(f"no place for {free[len(GIANTS_AT):]}")
+        around = [one for key in around for one in (key, None)][:-1]
+    niches, lobby = len(around), GIANTS_LOBBY if giants else LOBBY
+    bays = [Bay(helper.floor.get(helper.by_key[key]["id"]), niches > 9 and not giants, helper.behind.get(key, 0.0))
+            if key else Bay(bench=True) for key in around]
+    plan = Plan(bays, GIANTS if giants else None)
     shell = room_shell(plan, bays)
     shell.draw(kit, "shell", columns=17)
     stops = [entrance_stop(plan.z - 1.0)]
@@ -1083,12 +1141,13 @@ def room(kit, helper, era=2):
             skylight(kit, shell, k, hole, 0.09, 0.5, 0, "frost")
     # One to walk round stands before the door, and what else is in the middle moves back.
     back = -plan.z * 0.3 if free else 0.0
-    with kit.at(0, 0, back):
-        core = island(kit, helper, stops, middle) if middle else seat(kit)
-    obstacles = [[0, back, core + 0.35]]
-    for key, x in zip(free, (np.arange(len(free)) - (len(free) - 1) / 2) * 4.6):
-        with kit.at(x, 0, plan.z * 0.36):
-            obstacles.append([x, plan.z * 0.36, centrepiece(kit, helper, stops, key) + 0.35])
+    obstacles = []
+    if not giants:
+        with kit.at(0, 0, back):
+            obstacles.append([0, back, (island(kit, helper, stops, middle) if middle else seat(kit)) + 0.35])
+    for key, (x, z, turn) in zip(free, GIANTS_AT if giants else [(0, plan.z * 0.36, 0)]):
+        with kit.at(x, 0, z, turn):
+            obstacles += centrepiece(kit, helper, stops, key)
     eye(kit, shell, 2.0, 3.88)
     size = plan.x / 5.1
     kit.area(0, 4.45, 0, (0, -1, 0), 2.4 * size, 3.4 * size, 420 * size**2, (0.93, 0.97, 1))  # daylight under the pane
@@ -1098,7 +1157,7 @@ def room(kit, helper, era=2):
     edge, _, _ = shell.outline(niches, shell.openings[niches][0])
     out = np.array([0.0, 0.0, 1.0])
     far = reveal(kit, "shell", edge, np.tile(out, (len(edge), 1)), 0.25, 0.5)
-    threshold = plan.z + LOBBY
+    threshold = plan.z + lobby
     end = far + out * (threshold - WALL - far[:, 2])[:, None]
     tube_between(kit, "shell", far, end)
     doorway(kit, end, out, "shell", ((1.0, 0.95, 0.88), 0.9))
@@ -1119,11 +1178,18 @@ def room(kit, helper, era=2):
     # The aula's lane comes in, runs a loop and sends a branch to every niche.
     # A line at one distance from the wall would fold over itself in the corners of a small room.
     loop = plan(turns, ROOM_R, 0.0)[:, [0, 2]] * (1 - 1.68 / plan.x, 1 - 1.68 / plan.z)
-    track(kit, loop, (0.5, 0.5))
-    track(kit, [(0, threshold), (0, loop[128][1] + 0.27)], (1.3, 1.3))
+    if giants:  # no loop: the lane leads in between them, and their own rugs fill the floor
+        track(kit, [(0, threshold), (0, GIANTS_AT[2][1] + 3.4)], (1.3, 1.3))
+    else:
+        track(kit, loop, (0.5, 0.5))
+        track(kit, [(0, threshold), (0, loop[128][1] + 0.27)], (1.3, 1.3))
     for k in range(niches):
         foot, into, _ = wall_frame(shell, k)
         stop = (foot + into * 1.0)[[0, 2]]
+        if giants:
+            if around[k]:
+                pad(kit, *stop, 0.36)
+            continue
         near = loop[np.argmin(np.linalg.norm(loop - stop, axis=1))]
         track(kit, [near, stop], (0.3, 0.3), y=UNDER, edge=None)
         pad(kit, *stop, 0.36)
