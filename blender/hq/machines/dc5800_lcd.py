@@ -17,7 +17,7 @@ from machines import dc5800_front as front
 W, H, T = 414.0, 347.0, 58.0
 TOPZ = 440.0
 PANEL = (378.0, 303.0)
-RASTER = (378.0, 212.6)  # the stations' 16:9 picture over the full width, black above and below
+RASTER = (377.8, 302.8)  # all of the panel: the page fits each picture into it, with bars where the shapes differ
 CZ = TOPZ - 18.0 - PANEL[1] / 2
 LOW = TOPZ - H
 RIM = 29.0  # depth of the flat rim of the back

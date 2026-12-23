@@ -1,5 +1,5 @@
 {
-  "version": "d2b41785c031",
+  "version": "f2185da3a850",
   "files": {
     "atlas.webp": {
       "size": 2280822,
@@ -306,12 +306,12 @@
       "sha256": "e56be2fa0652eb97eb27ae0d1a2ef51f40dd5ea203a7b1e877e88474e8c370bd"
     },
     "hq/dc5800.far.glb.gz": {
-      "size": 180762,
-      "sha256": "c3db7fb4160a5a9f887855e130e40eb90664fe7ff09cd821467b492a8c073c33"
+      "size": 180744,
+      "sha256": "039a136622b45824b0576afd3c2d9ea72513aa1e3798a5b34052a9daa72ec7fd"
     },
     "hq/dc5800.near.glb.gz": {
-      "size": 1749080,
-      "sha256": "9c8f569ab2ca872aaeff937b037f9c4f778c1d7c82243e1510af78c766d0d2d9"
+      "size": 1749075,
+      "sha256": "2a69d434e6fba8bc6579e37aa76ae63bd587450b89ceaf040e2fb1056b8f3ea6"
     },
     "hq/dc5800.open.glb.gz": {
       "size": 2485797,

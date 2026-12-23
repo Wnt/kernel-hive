@@ -17,8 +17,9 @@ const CUT: Record<string, Part> = {
 /** How much wider than high the glass is. */
 const GLASS: Record<string, number> = {
   macosx: 4 / 3, winxp: 4 / 3, aros: 4 / 3, reactos: 1.314,
-  pcbsd: 16 / 9, redstar2: 16 / 9, templeos: 16 / 9, sculpt: 16 / 9, alpine: 16 / 9,
-  ninefront: 1.6,
+  // HP's 19-inch monitor of 2008, 5:4.
+  pcbsd: 1.2475, redstar2: 1.2475, redstar3: 1.2475, templeos: 1.2475, toaruos: 1.2475, alpine: 1.2475,
+  sculpt: 16 / 9, ninefront: 1.6,
 };
 
 type Image = VideoFrame | HTMLImageElement | ImageBitmap | HTMLCanvasElement;

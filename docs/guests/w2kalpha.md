@@ -261,6 +261,9 @@ FX!32 has translated.) Evidence and the FX!32 inventory:
 ## Rollback
 
 - Station off: `systemctl stop streamhost@w2kalpha` (ExecStop kills by pidfile).
+- ICQ Start-menu golden (2026-12-23, the current one): the set before it is kept as
+  `assets/w2kalpha/{nt.img,golden.axp,rom}.bak-icqmenu-20261223`, hashes in
+  `SHA256SUMS.bak-icqmenu-20261223`. Stop the station, move the three back, start it.
 - ICQ-shortcut golden (2026-12-23): the set before it is kept as
   `assets/w2kalpha/{nt.img,golden.axp,rom}.bak-icqlnk-20261223`, hashes in
   `SHA256SUMS.bak-icqlnk-20261223`. Stop the station, move the three back, start it.
@@ -390,8 +393,14 @@ cscript C:\f.vbs & del C:\f.vbs
 ```
 
 Baked with the serial bake, restored on a clone in its own network namespace (no contact
-with the live ICQ account), then staged; on the live station both icons open. The links
-under Start, Programs, ICQ carry no environment block and were not tried one by one.
+with the live ICQ account), then staged; on the live station both icons open.
+
+The five links under Start, Programs, ICQ named `C:\Program Files\ICQ` outright, a folder
+that does not exist here. A second bake the same day made them anew the same way, with
+target and working folder under `C:\Program Files (x86)\ICQ`. ICQ, License Agreement,
+NetDetect Agent and Database Converter were opened from the menu (the converter asks to
+close ICQ first, which is its own message). Uninstall ICQ was not run, only its target
+checked. Before the bake, read and close HiveBot's message: an unread one is saved too.
 
 Restore is ~1.5 s of actual work; the launcher's `ES40_RESTORE` also makes es40
 skip the ~30 s SRM decompress (the console it inflates is overwritten by the
@@ -406,7 +415,9 @@ restored memory image anyway).
   slowly (the window takes up to a minute). The golden therefore carries ICQ signed in
   but minimised to the tray.
 - A single far pointer move can stop short while the guest is busy; the next moves
-  correct it.
+  correct it. A script on `ctl.sock` must go in steps of about 250 px, and in one
+  connection: every new connection homes the pointer to the top left corner. The right
+  button is `DOWN2`/`UP2`.
 
 seed polish + re-capture (1:1 mouse) → then flip `reset.mouse` after a
 MOVEA/DOWN1 proof; guest de-bloat. PGO is measured and declined: ~1–2% on
