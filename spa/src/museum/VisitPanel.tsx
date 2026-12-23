@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import FloorPlan from './FloorPlan';
 import Icon from './icons';
-import type { Stop, Tour } from './hall/engine';
+import type { Stop, Tour } from './hall/tour';
 import type { Visitor } from './hall/visitor';
 
 const touch = window.matchMedia('(pointer: coarse)').matches;

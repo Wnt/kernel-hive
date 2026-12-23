@@ -7,67 +7,25 @@ import {
 import { ExactModels, PICTURE, disposeTree } from './exact';
 import { Bench } from './bench';
 import { BareTable } from './bare';
-import { BOARD_ROOM, boardsOf, printBoard, standBoard, type Board, type StandingBoard } from './board';
-import { fetchFile, TextureShelf } from './files';
+import { printBoard, standBoard, type StandingBoard } from './board';
+import { TextureShelf } from './files';
 import { Ground, placed } from './ground';
 import type { KitPart } from './kit';
+import { Loupe } from './loupe';
 import { Outline } from './outline';
 import { drawBoard, drawCard, fontsReady, type Label } from './paper';
 import { buildPlace, gainOf, printCard, type HallMachine, type Place, type TourPart, type Unit } from './place';
 import { hasScreen, liveQuad } from './liveQuad';
 import { Seat, screensOf } from './seat';
+import type { Stop, Thing, Tour } from './tour';
 import { warm } from './warm';
-import { aim, Visitor, type View } from './visitor';
-
-export interface Stop {
-  /** `<station>` at its place in a room, `aula:<station>` for a highlight, `aula`, `room:<n>`. */
-  key: string;
-  part: number;
-  station: string | null;
-  at: [number, number];
-  view: View;
-}
-export interface Tour { parts: TourPart[]; stops: Stop[]; boards: Board[] }
-/** What one can open: a machine, the card beside it, a "Take it apart" button on that card, or the board at a room's entrance. */
-export type Thing = { kind: 'machine' | 'card'; part: number; station: string }
-  | { kind: 'apart'; part: number; station: string; unit: Unit }
-  | { kind: 'board'; part: number };
+import { Visitor } from './visitor';
 
 const CRIMSON = '#94131a';
 /** Metres from which a visitor can open a thing. */
 const REACH = { machine: 3.4, card: 3.4, apart: 3.4, board: 6 };
-/** The picture as the eye sees it, and how much it can be enlarged by hand. */
-const WHOLE = { zoom: 1, x: 0.5, y: 0.5 };
-const CLOSEST = 5;
 /** Metres from a door at which one waits for its room. */
 const DOORSTEP = 4;
-const FOV = { machine: 44, room: 64 };
-
-export async function loadTour(listed: ReadonlySet<string>): Promise<Tour> {
-  const { parts } = await (await fetchFile('tour.json')).json() as { parts: TourPart[] };
-  const stops = parts.flatMap((part, index) => {
-    const move = placed(part.place);
-    return part.walk.stops.flatMap((stop): Stop[] => {
-      const machine = part.machines.find(({ key }) => key === stop.key);
-      // A station that has left the lineup since the hall was baked is not shown.
-      if (machine && machine.station !== false && !listed.has(machine.id)) return [];
-      const at = move(stop.stand);
-      const [x, z] = move([stop.look[0], stop.look[2]]);
-      return [{
-        key: machine ? `${index ? '' : 'aula:'}${machine.id}` : index ? `room:${index}` : 'aula',
-        part: index,
-        station: machine?.id ?? null,
-        at,
-        view: { ...aim(at, [x, stop.look[1], z]), fov: machine ? FOV.machine : FOV.room },
-      }];
-    });
-  });
-  const boards = boardsOf(parts);
-  // One walks round a board as round a table.
-  if (parts[0]) parts[0].walk.obstacles.push(...boards.map(({ at }): [number, number, number] => [...at, BOARD_ROOM]));
-  return { parts, stops, boards };
-}
-
 interface Events {
   /** Something in view changed that the page shows in words. */
   onMove: (state: { part: number; arrived: boolean; waiting: boolean }) => void;
@@ -105,9 +63,7 @@ export class Hall {
   private lookedAt = 0;
   /** How far the picture's middle is moved, as shares of its width and height. */
   private shift = [0, 0];
-  /** How much the picture is enlarged, round which point of it, and where that is going. */
-  private loupe = { ...WHOLE };
-  private loupeGoal = { ...WHOLE };
+  private loupe = new Loupe();
   /** Called after each picture, for what the page draws over it. */
   onDrawn: (() => void) | null = null;
   private outline = new Outline();
@@ -282,24 +238,12 @@ export class Hall {
    *  of the page to another. A walker looks straight ahead; at a machine one gets
    *  closer to what is between the fingers. */
   zoom(by: number, from: [number, number], to = from) {
-    const { zoom, x, y } = this.loupe;
-    const next = Math.min(CLOSEST, Math.max(1, zoom * by));
-    const box = this.canvas.getBoundingClientRect();
-    const middle = (at: number, a: number, b: number) => {
-      const there = at + (a - 0.5) / zoom - (b - 0.5) / next;
-      return Math.min(1 - 0.5 / next, Math.max(0.5 / next, there));
-    };
-    this.loupe = !this.seat.active ? { ...WHOLE, zoom: next } : {
-      zoom: next,
-      x: middle(x, (from[0] - box.left) / box.width, (to[0] - box.left) / box.width),
-      y: middle(y, (from[1] - box.top) / box.height, (to[1] - box.top) / box.height),
-    };
-    this.loupeGoal = { ...this.loupe };
+    this.loupe.enlarge(by, this.seat.active ? { box: this.canvas.getBoundingClientRect(), from, to } : null);
     this.raise();
   }
 
   private unzoom() {
-    this.loupeGoal = { ...WHOLE };
+    this.loupe.away();
     this.redraw();
   }
 
@@ -601,12 +545,7 @@ export class Hall {
       });
       this.raise();
     }
-    const { loupe, loupeGoal } = this;
-    if (loupe.zoom !== loupeGoal.zoom) {
-      const share = Math.abs(loupe.zoom - loupeGoal.zoom) < 0.004 ? 1 : 1 - Math.exp(-9 * dt);
-      for (const key of ['zoom', 'x', 'y'] as const) loupe[key] = share === 1 ? loupeGoal[key] : loupe[key] + (loupeGoal[key] - loupe[key]) * share;
-      this.raise();
-    }
+    if (this.loupe.update(dt)) this.raise();
     if (now - this.lookedAt > 60) this.look(now);
     if (part !== this.printedPart && places[part]) {
       places[this.printedPart]?.machines.forEach(({ card }) => {
