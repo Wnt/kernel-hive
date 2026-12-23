@@ -328,8 +328,9 @@ def open_kit(a, arts):
         "Front bezel",
         [],
         [
-            during(0, 0.45, op.hinge, 2, put((0, 25.6, 368)), (1, 0, 0), -28),
-            during(0.3, 0.7, mv, 2, (0, -190, 0)),
+            during(0, 0.08, mv, 2, (0, -15, 4)),
+            during(0, 0.55, op.hinge, 2, put((0, 25.6, 368)), (1, 0, 0), -28),
+            during(0.3, 0.7, mv, 2, (0, -175, -4)),
             during(0.7, 1, mv, 2, (-250, -70, 0)),
         ],
         "",
@@ -341,10 +342,10 @@ def open_kit(a, arts):
         "Data cables",
         leads.data_leads(m, arts),
         [
-            during(0.12, 0.22, mv, 5, (13, 0, 0)),
-            during(0.32, 0.7, mv, 5, (300, 0, 0)),
-            during(0.6, 0.7, mv, 5, (0, 0, -11)),
-            during(0.7, 1, mv, 5, (-140, -31, 300)),
+            during(0, 0.08, mv, 5, (13, 6, 0)),
+            during(0.08, 0.16, mv, 5, (40, 0, 0)),
+            during(0.16, 0.36, mv, 5, (260, -6, 0)),
+            during(0.36, 0.56, mv, 5, (-140, -31, 289)),
         ],
         "Two SATA cables and the leads of the front panel.",
     )
@@ -353,11 +354,11 @@ def open_kit(a, arts):
         "Power supply",
         unit.supply(m, arts),
         [
-            during(0, 0.12, mv, 5, (0, -14, 0)),
-            during(0.12, 0.22, mv, 5, (13, 0, 0)),
-            during(0.22, 0.32, mv, 5, (0, 0, -11)),
-            during(0.32, 0.7, mv, 5, (300, 0, 0)),
-            during(0.7, 1, mv, 5, (-140, -31, 300)),
+            during(0.06, 0.14, mv, 5, (0, -16, 0)),
+            during(0.2, 0.28, mv, 5, (0, 0, -20)),
+            during(0.26, 0.88, mv, 5, (313, 0, 0)),
+            during(0.88, 0.94, mv, 5, (0, 0, 309)),
+            during(0.94, 1, mv, 5, (-140, -29, 0)),
         ],
         "300 watts, with a fan of its own.",
         was["psu"],
@@ -367,7 +368,11 @@ def open_kit(a, arts):
         "cable_power",
         "Power leads",
         leads.power_leads(m, arts),
-        [during(0, 0.12, mv, 5, (0, 14, 0)), during(0.7, 1, mv, 5, (0, -14, 0))],
+        [
+            during(0, 0.06, mv, 5, (45, 0, 16)),
+            during(0.06, 0.14, mv, 5, (0, 9.1, 0)),
+            during(0.88, 1, mv, 5, (-45, -9.1, -16)),
+        ],
         "A 24-pin plug for the board, four pins for the processor, and one string for the drives.",
         parent="psu",
     )
@@ -386,7 +391,11 @@ def open_kit(a, arts):
         "drive_optical",
         "DVD writer",
         unit.optical(m, arts),
-        [during(0.3, 1, mv, 4, (0, -330, 0))],
+        [
+            during(0.3, 0.4, mv, 4, (0, 0, 1)),
+            during(0.4, 0.55, mv, 4, (0, -40, 0)),
+            during(0.55, 1, mv, 4, (0, -290, -1)),
+        ],
         "",
         was["optical"],
         ao=(512, 512),
@@ -425,9 +434,9 @@ def open_kit(a, arts):
         "Front fan",
         unit.fan_front(m, arts),
         [
-            during(0.38, 0.48, mv, 6, (0, 13.4, 0)),
+            during(0.38, 0.48, mv, 6, (0, 13.4, -2)),
             during(0.48, 0.8, mv, 6, (200, 0, 0)),
-            during(0.8, 1, mv, 6, (0, -128, -50)),
+            during(0.8, 1, mv, 6, (0, -128, -48)),
         ],
         "92 mm. It blows through the processor cooler, which has no fan of its own.",
         ao=(256, 256),
@@ -449,8 +458,9 @@ def open_kit(a, arts):
         "Rear fan",
         unit.fan_rear(m, arts),
         [
-            during(0.3, 0.45, mv, 3, (0, -14, 0)),
-            during(0.45, 0.8, mv, 3, (190, 0, 0)),
+            during(0.36, 0.42, mv, 3, (4, 0, 0)),
+            during(0.42, 0.5, mv, 3, (0, -14, 0)),
+            during(0.5, 0.8, mv, 3, (186, 0, 0)),
             during(0.8, 1, mv, 3, (0, 0, -92)),
             during(0.6, 1, mv, 6, (0, -92, 0)),
         ],
@@ -473,8 +483,8 @@ def open_kit(a, arts):
         "Two copper heat pipes carry the heat up into the fins.",
         ao=(512, 512),
     )
-    add("mainboard", "System board", [board.board(m, arts)], [during(0, 0.08, mv, 8, (0, -7.6, 0)), during(0.08, 0.28, op.hinge, 8, put((-34, 432, 0)), (0, 0, 1), 30), during(0.28, 0.42, mv, 8, (0, -14, 118)),
-         during(0.42, 0.72, mv, 8, (170, 0, 0)), during(0.72, 0.92, op.hinge, 8, put((-34, 432, 0)), (0, 0, 1), -30), during(0.72, 0.92, mv, 8, (0, 424, 0)), during(0.88, 1, mv, 8, (0, 0, -68))],
+    add("mainboard", "System board", [board.board(m, arts)], [during(0, 0.08, mv, 8, (0, -2, 0)), during(0.08, 0.34, op.hinge, 8, put((-34, 432, 0)), (0, 0, 1), 28), during(0.34, 0.42, mv, 8, (0, -14, 92)),
+         during(0.42, 0.6, mv, 8, (200, 0, 30)), during(0.6, 0.92, op.hinge, 8, put((-34, 432, 0)), (0, 0, 1), -28), during(0.6, 0.92, mv, 8, (-30, 418.4, 0)), during(0.88, 1, mv, 8, (0, 0, -72))],
         "Intel Q33 chipset with its own graphics. The print names it Cheetah REV.A.", was["board"], ao=(768, 768))  # fmt: skip
     ob, at = board.lever(m, arts)
     add(

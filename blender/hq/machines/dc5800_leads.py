@@ -42,7 +42,7 @@ def tie(k, at, ry=0, rz=0, rx=0, r=6.0, col="nylon"):
 def power_leads(m, arts):
     """The supply's leads: 24-pin plug, processor plug, one string for the drives."""
     k = Kit(arts)
-    out_ = [(46, 298, 343), (46, 284, 343)]
+    out_ = [(46, 298, 343), (46, 286, 343), (46, 274, 343), (46, 262, 342)]
     # main plug on the board
     ax, ay, az = spot(lay.ATX, 12.6)
     bx(k, ax, ax + 11, ay - 25.4, ay + 25.4, az - 4.6, az + 4.6, "ivory")
@@ -81,7 +81,7 @@ def power_leads(m, arts):
         cols,
         [
             *out_,
-            (48, 270, 338),
+            (46, 254, 338),
             (44, 250, 318),
             (40, 246, 296),
             (40, 262, 276),
@@ -106,7 +106,7 @@ def power_leads(m, arts):
         ("brown", "brown", "ink", "ink"),
         [
             *out_,
-            (44, 266, 340),
+            (45, 254, 339),
             (28, 252, 328),
             (-12, 256, 300),
             (-42, 226, 276),
@@ -125,7 +125,7 @@ def power_leads(m, arts):
     bx(k, 28, 58, y, y + 15, 326, 334, "plug")
     e = [(32 + 5 * i, y + 15, 330) for i in range(5)]
     e2 = [(33 + 4 * i, y + 26, 331) for i in range(5)]
-    bundle(k, q, [*out_, (48, 268, 346), (50, 246, 352), (48, 226, 346), e2, e], 0.95, 2.0)
+    bundle(k, q, [*out_, (48, 254, 345), (50, 240, 352), (48, 226, 346), e2, e], 0.95, 2.0)
     # angled plug on the disk
     bx(k, 71.0, 80.0, 48.5, 69.5, 171.5, 183.5, "plug")
     e = [(76, 51.5 + 4.2 * i, 171.5) for i in range(5)]

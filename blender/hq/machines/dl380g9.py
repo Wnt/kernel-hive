@@ -35,7 +35,7 @@ def art(a):
 def materials(a):
     g = {"grain": a}
     m = {
-        "galv": pl.material("galv", "#a6a9a9", 0.46, 0.15, normal=0.025, **g),
+        "galv": pl.material("galv", "#8f9394", 0.4, 0.6, normal=0.025, **g),
         "steel": pl.material("steel", "#c6c7c8", 0.3, 0.8),
         "satin": pl.material("satin", "#8b8c8f", 0.44, 0.3, normal=0.03, **g),
         "black": pl.material("black", "#151618", 0.46, normal=0.05, **g),
@@ -148,3 +148,6 @@ def build(a, arts):
         },
         "bays": {"system": ((ux - 212, uy + SEAM + 10, 4), (ux + 212, uy + B - 92, 70))},
     }
+
+
+from machines.dl380g9_open import open_art, open_kit  # noqa: E402, F401

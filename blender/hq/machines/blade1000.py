@@ -96,3 +96,6 @@ def build(a, arts):
         "panels": uc.panels("system", p, AT_UNIT),
         "bays": {"system": tuple(tuple(q + d for q, d in zip(c, AT_UNIT, strict=True)) for c in uc.BAY)},
     }
+
+
+from machines.blade1000_open import open_art, open_kit  # noqa: E402, F401

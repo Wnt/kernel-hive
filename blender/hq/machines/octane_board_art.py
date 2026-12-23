@@ -215,26 +215,26 @@ def frontplane():
 
 
 def backplane():
-    """Board at the end of the drive bay, seen from the front, 108 x 140 mm."""
+    """Board at the end of the drive bay, seen from the front, 113 x 131 mm. Holes counted in a straight film frame."""
 
     class Size:
-        size = (108, 140)
+        size = (113, 131)
 
     p = Board(Size, "oct_scsi", 6.0, None, 45)
     p.ground()
-    for x0, x1, y0, y1 in ((3, 31, 4, 26), (3, 20, 26, 48), (77, 105, 4, 20), (70, 105, 38, 50), (3, 34, 62, 74), (3, 21, 74, 102), (68, 105, 68, 78), (70, 105, 92, 104), (3, 34, 116, 128), (88, 105, 120, 128)):  # fmt: skip
-        x = x0 + 1.6
-        while x < x1:
-            y = y0 + 1.6
-            while y < y1:
-                p.hole(x, y, 1.5)
-                y += 4.3
-            x += 4.3
-    for i, y in enumerate((14, 72, 122)):
-        p.text(53, y, f"SCSI ID {3 - i}", 4.4, 0, bold=False)
-    p.cube(36, 54, 10)
-    p.text(59, 52, "SiliconGraphics", 4.4)
-    p.text(54, 57, "Computer Systems", 2.4)
-    for y in (31, 86, 138):
-        p.shadow(54, y, 70, 5, 0.6)
+    u = 4.45
+    rows = [(0, 0, 7), (0, 1, 7), (0, 2, 7), (0, 3, 6), (0, 4, 5), (0, 5, 5), (0, 6, 4), (0, 7, 4), (0, 11.4, 8), (0, 12.4, 8), (0, 13.4, 8), (0, 14.4, 5), (0, 15.4, 5), (0, 16.4, 5), (0, 17.4, 5), (0, 18.4, 5),
+            (0, 22.4, 8), (0, 23.4, 8), (0, 24.4, 8), (15.6, 0, 9), (16.6, 1, 8), (16.6, 2, 8), (17.6, 3, 7), (18.6, 4, 6), (19.6, 5, 5), (21.6, 6, 3), (15.6, 7, 9), (15.6, 8, 9), (15.6, 9, 9),
+            (15.6, 14, 9), (15.6, 15, 9), (19.6, 16, 5), (15.6, 19, 9), (15.6, 20, 9), (15.6, 21, 9), (18.6, 25, 6)]  # fmt: skip
+    for c, r, n in rows:
+        for i in range(n):
+            if 2.6 + (c + i) * u < 111:
+                p.hole(2.6 + (c + i) * u, 2.8 + r * u, 1.55)
+    for i, y in enumerate((13, 64.6, 111)):
+        p.text(54, y, f"SCSI ID {3 - i}", 4, 0, bold=False)
+    p.cube(35, 48, 8.6)
+    p.text(57, 46.8, "SiliconGraphics", 4.0, fit=33)
+    p.text(53, 51, "Computer Systems", 2.3, fit=25)
+    for y in (27.5, 74.5, 121.5):
+        p.shadow(55.5, y, 68, 5, 0.6)
     return p.done()
