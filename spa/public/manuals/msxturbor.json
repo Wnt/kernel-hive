@@ -1,0 +1,66 @@
+{
+  "title": "Panasonic FS-A1GT",
+  "subtitle": "MSX turbo R with MSX View",
+  "pages": [
+    {
+      "heading": "A Japanese desktop",
+      "blocks": [
+        {
+          "p": "This is MSX View, the graphical desktop of the last MSX computer. It speaks Japanese, but it works with the mouse. The programs are under 道具, which means tools."
+        },
+        {
+          "steps": [
+            "Click 道具 in the menu.",
+            "Choose DRAW, the drawing program.",
+            "If a menu is in your way, press Esc."
+          ]
+        },
+        {
+          "note": "Give it a moment after each click. The machine is fast for an MSX, but it loads from a floppy disk."
+        }
+      ]
+    },
+    {
+      "heading": "Draw, then write",
+      "blocks": [
+        {
+          "p": "In DRAW, a shape takes two clicks, not a drag."
+        },
+        {
+          "steps": [
+            "Click a tool, such as the rectangle.",
+            "Click where one corner should be.",
+            "Move the mouse and click the opposite corner."
+          ]
+        },
+        {
+          "p": "Under 道具 there is also TED, a text editor. It starts in Japanese: your letters come out as kana. Press the right Alt key to get our alphabet."
+        },
+        {
+          "keys": [
+            [
+              "道具",
+              "Tools: the programs"
+            ],
+            [
+              "保存",
+              "Save"
+            ],
+            [
+              "Right Alt",
+              "Kana, or our letters"
+            ],
+            [
+              "Enter",
+              "Accepts Japanese typing"
+            ],
+            [
+              "Esc",
+              "Cancels, closes a menu"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

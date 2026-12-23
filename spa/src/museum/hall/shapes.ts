@@ -9,7 +9,8 @@ export function shapesOf(thing: Thing | null, machine: HallMachine | null, board
   if (!thing) return [];
   if (thing.kind === 'board') return boards.filter(({ part }) => part === thing.part).map(({ target }) => target);
   if (!machine) return [];
-  const { card, sign } = machine;
+  const { card, sign, guide } = machine;
+  if (thing.kind === 'manual') return guide?.shapes() ?? [];
   if (thing.kind === 'away') return sign ? [sign] : [];
   if (thing.kind === 'card') return card ? [card.mesh] : [];
   if (thing.kind === 'apart') return card?.buttons.filter(({ unit }) => unit === thing.unit).map(({ frame }) => frame) ?? [];

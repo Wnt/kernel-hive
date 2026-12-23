@@ -1,0 +1,64 @@
+{
+  "title": "Apple Lisa",
+  "subtitle": "Lisa Office System 3.1, 1984",
+  "pages": [
+    {
+      "heading": "Paper, not programs",
+      "blocks": [
+        {
+          "p": "On the Lisa you do not start programs. You tear a sheet from a pad and write on it. She is slow: a window can take half a minute to open. Wait for it, and do not click again."
+        },
+        {
+          "steps": [
+            "Rest the pointer on Disk, at the lower right, and double-click.",
+            "Double-click the folder for LisaWrite.",
+            "Double-click the pad called LisaWrite Paper. A sheet comes off it.",
+            "Double-click the sheet. When it opens, type."
+          ]
+        },
+        {
+          "note": "The mouse has one button. Hold it down on a word in the top line to open a menu, and let go on your choice."
+        }
+      ]
+    },
+    {
+      "heading": "Draw, count, tidy up",
+      "blocks": [
+        {
+          "p": "LisaDraw works the same way: folder, pad, sheet. Choose a shape at the edge of the window and drag it on the paper. There is a clock and a calculator on the disk as well."
+        },
+        {
+          "keys": [
+            [
+              "Double-click",
+              "Opens an icon"
+            ],
+            [
+              "Drag",
+              "Moves an icon"
+            ],
+            [
+              "File/Print menu",
+              "Put a document away"
+            ],
+            [
+              "Edit menu",
+              "Undo, cut, copy, paste"
+            ],
+            [
+              "Desk menu",
+              "Goes from one window to another"
+            ],
+            [
+              "Wastebasket",
+              "Drag things there"
+            ]
+          ]
+        },
+        {
+          "note": "Preferences, at the bottom, sets the contrast of the screen, among other things. After a reset the Lisa needs two or three minutes."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "title": "VAX",
+  "subtitle": "4.3BSD Unix, 1986",
+  "pages": [
+    {
+      "heading": "Log in to 1986",
+      "blocks": [
+        {
+          "p": "This is the Unix that carried the early Internet. At login: type root; there is no password. The machine greets you with a question from a film."
+        },
+        {
+          "type": [
+            "root",
+            "hostname; who; date",
+            "fortune"
+          ]
+        },
+        {
+          "p": "FORTUNE gives a different saying each time. The semicolon puts several commands on one line."
+        },
+        {
+          "keys": [
+            [
+              "Ctrl+C",
+              "Stops a command"
+            ],
+            [
+              "Ctrl+Z",
+              "Suspends it; fg brings it back"
+            ],
+            [
+              "Ctrl+U",
+              "Forgets the line"
+            ],
+            [
+              "Ctrl+D",
+              "Logs out"
+            ]
+          ]
+        },
+        {
+          "note": "If the screen seems dead, press Ctrl+Q. You may have pressed Ctrl+S, which holds it."
+        }
+      ]
+    },
+    {
+      "heading": "Would you like to play a game?",
+      "blocks": [
+        {
+          "p": "Say yes. Look at the games, then go down into the dungeon:"
+        },
+        {
+          "type": [
+            "ls /usr/games",
+            "rogue"
+          ]
+        },
+        {
+          "p": "You are the @. Monsters are capital letters. Bump into them to fight, and look for the stairs, a % sign."
+        },
+        {
+          "keys": [
+            [
+              "h j k l",
+              "Left, down, up, right"
+            ],
+            [
+              "y u b n",
+              "Diagonally"
+            ],
+            [
+              "s",
+              "Search for hidden doors"
+            ],
+            [
+              "i",
+              "What you carry"
+            ],
+            [
+              ">",
+              "Go down, on the stairs"
+            ],
+            [
+              "?",
+              "Help"
+            ],
+            [
+              "Q, then y",
+              "Quit"
+            ]
+          ]
+        },
+        {
+          "p": "Prefer words? Type adventure, answer in plain English, and quit to stop."
+        }
+      ]
+    }
+  ]
+}

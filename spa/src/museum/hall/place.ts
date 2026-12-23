@@ -93,6 +93,9 @@ export interface HallMachine extends TourMachine {
   body: Mesh | null;
   /** The card beside it, with a face of its own to print on. */
   card: Card | null;
+  /** The paper guide beside it (manuals.ts): what to aim at, its sheets to draw a line round, and
+   *  whether it lies on the machine's `own` desk and not on the hall's table. */
+  guide?: { root: Group; target: Mesh; shapes: () => Object3D[]; own: boolean };
   /** The sign that takes it away again, on a printer that came beside another machine. */
   sign?: Mesh;
 }

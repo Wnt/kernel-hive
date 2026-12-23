@@ -1,0 +1,71 @@
+{
+  "title": "Windows 1.01",
+  "subtitle": "On MS-DOS, 1985",
+  "pages": [
+    {
+      "heading": "The first Windows",
+      "blocks": [
+        {
+          "p": "The window with the list of files is the MS-DOS Executive. It is the desktop: there are no icons yet. Files ending in .EXE are programs."
+        },
+        {
+          "steps": [
+            "Double-click REVERSI.EXE, or CALC.EXE, or CLOCK.EXE.",
+            "Start another one. The windows share the screen side by side, like tiles; they do not overlap.",
+            "Click a window to use it."
+          ]
+        },
+        {
+          "p": "From the keyboard, a letter jumps to the next file that begins with it, and Enter starts it. N and Enter opens the Notepad."
+        },
+        {
+          "note": "To close a window, open the box at its top left corner and choose Close."
+        }
+      ]
+    },
+    {
+      "heading": "Paint, and play Reversi",
+      "blocks": [
+        {
+          "p": "PAINT.EXE has its tools along the top; hold the left button to draw. In Reversi you must trap the other colour between two of yours, and the traps turn over."
+        },
+        {
+          "keys": [
+            [
+              "Click",
+              "Select, or choose from a menu"
+            ],
+            [
+              "Double-click",
+              "Start a program"
+            ],
+            [
+              "Letter, then Enter",
+              "Find a file and start it"
+            ],
+            [
+              "Arrow keys",
+              "Move through the list"
+            ],
+            [
+              "File menu",
+              "Run, copy, rename, delete"
+            ],
+            [
+              "View menu",
+              "Changes the list of files"
+            ]
+          ]
+        },
+        {
+          "p": "If you close Windows itself, you are in DOS, at C:\\>. This brings Windows back:"
+        },
+        {
+          "type": [
+            "win"
+          ]
+        }
+      ]
+    }
+  ]
+}

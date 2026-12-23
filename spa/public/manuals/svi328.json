@@ -1,0 +1,83 @@
+{
+  "title": "Spectravideo SV-328",
+  "subtitle": "SV Extended BASIC, 1983",
+  "pages": [
+    {
+      "heading": "Ok",
+      "blocks": [
+        {
+          "p": "A cousin of the MSX computers, a year older. Ok means that BASIC waits for you. Your keys give what is printed on them. Enter ends a line."
+        },
+        {
+          "type": [
+            "PRINT 2+2",
+            "BEEP",
+            "PLAY \"O4CEGO5C\""
+          ]
+        },
+        {
+          "p": "It counts, beeps, and plays a chord note by note."
+        },
+        {
+          "keys": [
+            [
+              "Ctrl+End",
+              "Stops a program"
+            ],
+            [
+              "Backspace",
+              "Rubs out"
+            ],
+            [
+              "CLS",
+              "Clears the screen"
+            ],
+            [
+              "LIST",
+              "Shows your program"
+            ],
+            [
+              "RUN",
+              "Starts it"
+            ],
+            [
+              "NEW",
+              "Forgets it"
+            ]
+          ]
+        },
+        {
+          "note": "Type slowly and evenly; the machine likes one key at a time."
+        }
+      ]
+    },
+    {
+      "heading": "House at night",
+      "blocks": [
+        {
+          "type": [
+            "20 SCREEN 1:COLOR 15,1,1:CLS",
+            "30 LINE(70,101)-(186,180),9,BF",
+            "40 LINE(60,100)-(128,50),6:LINE-(196,100),6",
+            "45 LINE-(60,100),6",
+            "50 PAINT(128,80),6",
+            "60 LINE(116,140)-(140,180),1,BF",
+            "80 CIRCLE(224,30),14,11:PAINT(224,30),11",
+            "90 FOR I=1 TO 40:PSET(RND(1)*190,RND(1)*45):NEXT",
+            "110 IF INKEY$=\"\" GOTO 110",
+            "120 COLOR 15,4,7",
+            "RUN"
+          ]
+        },
+        {
+          "p": "A house, a full moon and forty stars. Press any key to come back. Now light a window:"
+        },
+        {
+          "type": [
+            "70 LINE(84,116)-(104,132),11,BF"
+          ]
+        }
+      ]
+    }
+  ]
+}

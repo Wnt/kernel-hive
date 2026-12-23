@@ -1,0 +1,38 @@
+{
+  "title": "Xerox 6085 Daybreak",
+  "subtitle": "ViewPoint 2.0.5, the Star's faster and cheaper successor",
+  "pages": [
+    {
+      "heading": "Point, then say what",
+      "blocks": [
+        { "p": "You are looking at a desktop with one thing on it: a file drawer called Directory. A double-click does nothing here. You select a thing with the mouse, then press the key that says what to do with it." },
+        { "steps": [
+          "Click the Directory icon, bottom right. It turns dark.",
+          "Press Ctrl+O. On the real keyboard that key says OPEN.",
+          "Click a line in the window, and press Ctrl+O again to go in.",
+          "Click Close in the title bar to put it away."
+        ] },
+        { "note": "Press the mouse button and the keys calmly. This machine misses very short taps." }
+      ]
+    },
+    {
+      "heading": "The verbs",
+      "blocks": [
+        { "p": "The 6085 had a block of keys with words on them. Here you hold Ctrl and press the first letter of the word:" },
+        { "keys": [
+          ["Ctrl+O", "OPEN what is selected"],
+          ["Ctrl+P", "PROPERTIES: its option sheet"],
+          ["Ctrl+C", "COPY, then click where to"],
+          ["Ctrl+M", "MOVE, then click where to"],
+          ["Delete", "DELETE"],
+          ["Ctrl+U", "UNDO"],
+          ["Ctrl+N", "NEXT field in a form"],
+          ["Ctrl+H", "HELP"],
+          ["Esc", "STOP"]
+        ] },
+        { "p": "The left button selects. The right button stretches the selection to where you click." },
+        { "note": "The Star next to the older machines in this museum runs the same software. Compare the speed." }
+      ]
+    }
+  ]
+}

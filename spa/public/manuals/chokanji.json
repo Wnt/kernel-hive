@@ -1,0 +1,78 @@
+{
+  "title": "Chokanji",
+  "subtitle": "超漢字, a BTRON desktop from Japan",
+  "pages": [
+    {
+      "heading": "A desktop without programs",
+      "blocks": [
+        {
+          "p": "On this Japanese system you never start a program. You take a sheet of paper, and the right tool comes with it. The tall window at the right, 原紙箱, is the box of blank paper."
+        },
+        {
+          "keys": [
+            [
+              "原稿用紙",
+              "Writing paper"
+            ],
+            [
+              "画用紙",
+              "Drawing paper"
+            ],
+            [
+              "計算用紙",
+              "A spreadsheet"
+            ],
+            [
+              "カード用紙",
+              "Cards"
+            ],
+            [
+              "ブラウザ用紙",
+              "The web browser"
+            ],
+            [
+              "設定",
+              "The button for OK"
+            ]
+          ]
+        },
+        {
+          "steps": [
+            "Double-click a sheet.",
+            "A small window asks for its name. Keep the name it suggests: click 設定."
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Surf the web of 2002",
+      "blocks": [
+        {
+          "p": "Double-click ブラウザ用紙, the third row in the box, and click 設定. The browser opens at the Chokanji home page. Click its links."
+        },
+        {
+          "p": "The window at the upper left holds a collection of samples, 超漢字サンプル集. Double-click it. Each strip you see inside a document is a door to another document; double-click it to go through. Paper and links were the whole idea."
+        },
+        {
+          "keys": [
+            [
+              "Double-click",
+              "Opens a strip or a sheet"
+            ],
+            [
+              "Right button",
+              "The menu"
+            ],
+            [
+              "Key right of ;",
+              "Types a colon (Japanese keys)"
+            ]
+          ]
+        },
+        {
+          "note": "The pointer is a hand and starts slowly. Move it with small strokes."
+        }
+      ]
+    }
+  ]
+}

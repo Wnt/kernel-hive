@@ -1,0 +1,98 @@
+{
+  "title": "Magic Cap",
+  "subtitle": "General Magic, 1995",
+  "pages": [
+    {
+      "heading": "A desk in your hand",
+      "blocks": [
+        {
+          "p": "This was made for a small communicator with a touch screen, ten years too early. Your pointer is the finger. The room is the menu: touch a thing once to use it."
+        },
+        {
+          "steps": [
+            "Click the datebook on the desk.",
+            "Click the desk, at the bottom left, to come back.",
+            "Click the notebook, and write a note."
+          ]
+        },
+        {
+          "keys": [
+            [
+              "Telephone",
+              "Calls"
+            ],
+            [
+              "Name cards",
+              "The address book"
+            ],
+            [
+              "Postcard",
+              "Writes a message"
+            ],
+            [
+              "Notebook",
+              "Notes and drawings"
+            ],
+            [
+              "Datebook",
+              "The calendar"
+            ],
+            [
+              "Clock",
+              "The time, and alarms"
+            ]
+          ]
+        },
+        {
+          "note": "If it says that the modem is not set up, click OK. There is nobody to call any more."
+        }
+      ]
+    },
+    {
+      "heading": "Out of the room",
+      "blocks": [
+        {
+          "p": "The pointing hand at the top right leads to the Hallway, with doors to other rooms. Along the bottom edge lie your tools:"
+        },
+        {
+          "keys": [
+            [
+              "Desk",
+              "Back to your desk"
+            ],
+            [
+              "Stamp",
+              "Little pictures to stick on"
+            ],
+            [
+              "Lamp",
+              "Commands for what you see"
+            ],
+            [
+              "Tote bag",
+              "Carries things between rooms"
+            ],
+            [
+              "Tools",
+              "Pencils and shapes"
+            ],
+            [
+              "Keyboard",
+              "Letters to touch"
+            ],
+            [
+              "?",
+              "At the top left: help"
+            ]
+          ]
+        },
+        {
+          "p": "Open the postcard and decorate it with stamps. Two messages wait in the In box."
+        },
+        {
+          "note": "If the window is closed, double-click the Magic Cap icon behind it. Do not open a DOS window: it spoils the picture."
+        }
+      ]
+    }
+  ]
+}

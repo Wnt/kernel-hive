@@ -103,7 +103,7 @@ export class Bench {
     // What the parts would run into makes room: neighbours and the card.
     const room = this.boxes.reduce((all, box) => all.union(box), new Box3()).expandByScalar(0.04);
     const away = unit.joined ? [] : [machine]; // whose shade goes
-    this.put = machine.card ? [machine.card.mesh] : [];
+    this.put = [machine.card?.mesh, machine.guide?.root].flatMap((one) => one ?? []);
     this.tall = [];
     for (const other of place.machines) {
       if (other === machine || !other.holder.visible) continue;

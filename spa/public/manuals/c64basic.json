@@ -1,0 +1,85 @@
+{
+  "title": "Commodore 64",
+  "subtitle": "BASIC V2, 1982",
+  "pages": [
+    {
+      "heading": "READY.",
+      "blocks": [
+        {
+          "p": "READY. means the computer waits for you. Type letters without Shift: with Shift they turn into graphic signs. Enter ends a line."
+        },
+        {
+          "type": [
+            "PRINT 2+2",
+            "POKE 53280,2",
+            "POKE 53281,0"
+          ]
+        },
+        {
+          "p": "The border turns red and the paper black. Numbers from 0 to 15 are the sixteen colours."
+        },
+        {
+          "keys": [
+            [
+              "Esc",
+              "RUN/STOP: stops a program"
+            ],
+            [
+              "Backspace",
+              "Rubs out"
+            ],
+            [
+              "LIST",
+              "Shows your program"
+            ],
+            [
+              "NEW",
+              "Forgets it"
+            ],
+            [
+              "Esc with Page Up",
+              "Normal screen again"
+            ]
+          ]
+        },
+        {
+          "note": "There is no disk in the drive, so LOAD finds nothing."
+        }
+      ]
+    },
+    {
+      "heading": "The famous one-line maze",
+      "blocks": [
+        {
+          "p": "One line, and it never ends. Stop it with Esc."
+        },
+        {
+          "type": [
+            "10 PRINT CHR$(205.5+RND(1)); : GOTO 10",
+            "RUN"
+          ]
+        },
+        {
+          "p": "Next, coloured balls dropped straight into the screen's memory. NEW clears the maze program first."
+        },
+        {
+          "type": [
+            "NEW",
+            "10 PRINT CHR$(147)",
+            "20 X=INT(RND(1)*1000)",
+            "30 POKE 1024+X,81",
+            "40 POKE 55296+X,INT(RND(1)*16)",
+            "50 GOTO 20",
+            "RUN"
+          ]
+        },
+        {
+          "p": "Change the 81 in line 30 to 83 for hearts."
+        },
+        {
+          "note": "SYNTAX ERROR IN 40? Type line 40 again; it replaces the old one."
+        }
+      ]
+    }
+  ]
+}

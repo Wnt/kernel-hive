@@ -1,0 +1,78 @@
+{
+  "title": "TempleOS",
+  "subtitle": "5.03, Terry A. Davis, 2017",
+  "pages": [
+    {
+      "heading": "The prompt is a compiler",
+      "blocks": [
+        {
+          "p": "One man wrote all of this: the system, the language and the games. The prompt T:/Home> takes HolyC, his own kind of C, and each line runs as soon as you press Enter. A line ends in a semicolon. Text in quotes is printed."
+        },
+        {
+          "type": [
+            "\"Hello, visitor\\n\";",
+            "2+2;",
+            "Dir;"
+          ]
+        },
+        {
+          "p": "You get the greeting, the answer 4 and a list of files."
+        },
+        {
+          "keys": [
+            [
+              "Enter",
+              "Runs the line"
+            ],
+            [
+              "Backspace",
+              "Rubs out"
+            ],
+            [
+              "Ctrl+Alt+C",
+              "Stops a program"
+            ],
+            [
+              "F1",
+              "Help"
+            ],
+            [
+              "Esc",
+              "Leaves a document, saving it"
+            ],
+            [
+              "Shift+Esc",
+              "Leaves without saving"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Count, and ask the oracle",
+      "blocks": [
+        {
+          "p": "A loop on one line, printing the squares:"
+        },
+        {
+          "type": [
+            "I64 i;",
+            "for (i=0;i<10;i++) \"%d \",i*i;"
+          ]
+        },
+        {
+          "p": "Davis believed that the machine could speak for God. Press F7 a few times: each press writes a word picked by chance. He took the results seriously."
+        },
+        {
+          "steps": [
+            "Click MENU or File at the top to open a menu.",
+            "Click a coloured, underlined word in a help page to follow it."
+          ]
+        },
+        {
+          "note": "Everything runs with full power over the machine, so a wrong program can freeze it. Then use Reset."
+        }
+      ]
+    }
+  ]
+}

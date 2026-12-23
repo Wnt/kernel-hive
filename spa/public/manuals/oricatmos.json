@@ -1,0 +1,84 @@
+{
+  "title": "Oric Atmos",
+  "subtitle": "Extended BASIC V1.1, 1984",
+  "pages": [
+    {
+      "heading": "The one with ZAP",
+      "blocks": [
+        {
+          "p": "Ready means that it waits for you. Letters come out as capitals by themselves; the word CAPS in the corner says so. This BASIC has its own sound effects. Try them one at a time:"
+        },
+        {
+          "type": [
+            "ZAP",
+            "PING",
+            "SHOOT",
+            "EXPLODE"
+          ]
+        },
+        {
+          "p": "Then change the paper and the ink:"
+        },
+        {
+          "type": [
+            "PAPER 4:INK 3"
+          ]
+        },
+        {
+          "keys": [
+            [
+              "Ctrl+C",
+              "Stops a program"
+            ],
+            [
+              "Backspace",
+              "Rubs out"
+            ],
+            [
+              "CLS",
+              "Clears the screen"
+            ],
+            [
+              "PAPER 7:INK 0",
+              "Black on white again"
+            ],
+            [
+              "LIST",
+              "Shows your program"
+            ],
+            [
+              "NEW",
+              "Forgets it"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Sunburst",
+      "blocks": [
+        {
+          "p": "A drawing in the graphics screen:"
+        },
+        {
+          "type": [
+            "20 HIRES:PAPER 0:INK 7",
+            "40 FOR A=0 TO 6.2 STEP 0.1",
+            "50 CURSET 120,100,3:DRAW 90*COS(A),90*SIN(A),1",
+            "60 NEXT",
+            "70 FOR R=15 TO 90 STEP 15",
+            "80 CURSET 120,100,3:CIRCLE R,1",
+            "90 NEXT",
+            "RUN"
+          ]
+        },
+        {
+          "p": "White rays and rings. CURSET moves the pen, and DRAW counts from there. Change INK 7 to INK 3 for yellow. Type TEXT to get the normal screen back."
+        },
+        {
+          "note": "If a line is wrong, type it again with the same number."
+        }
+      ]
+    }
+  ]
+}

@@ -15,6 +15,7 @@ import { KeyBeds } from './keybed';
 import type { KitPart } from './kit';
 import { LEAN, roomsToLeave, TIGHT } from './lean';
 import { Loupe } from './loupe';
+import { Manuals } from './manuals';
 import { Outline } from './outline';
 import { drawBoard, drawCard, fontsReady, type Label } from './paper';
 import { buildPlace, gainOf, lightOf, printCard, type HallMachine, type Place, type TourPart, type Unit } from './place';
@@ -29,7 +30,7 @@ import { Visitor } from './visitor';
 
 const CRIMSON = '#94131a';
 /** Metres from which a visitor can open a thing. */
-const REACH = { machine: 3.4, card: 3.4, apart: 3.4, away: 3.4, board: 6 };
+const REACH = { machine: 3.4, card: 3.4, manual: 3.4, apart: 3.4, away: 3.4, board: 6 };
 /** Metres from a door at which one waits for its room. */
 const DOORSTEP = 4;
 /** Metres from a door at which its room is fetched. */
@@ -91,6 +92,8 @@ export class Hall {
   private glass: Glass;
   /** The office printer's moving parts, and the one that comes beside a machine that prints. */
   readonly printers: Printers;
+  /** The paper guides on the desks, and the one being read. */
+  readonly manuals: Manuals;
 
   /** Where the visitor was last sent. */
   private goal: Stop | null = null;
@@ -125,6 +128,7 @@ export class Hall {
     this.ground = new Ground(tour.parts);
     this.visitor = new Visitor(this.ground);
     this.printers = new Printers(this.exact, this.ground, this.visitor, () => this.redraw(), () => events.onPrinterLeft?.());
+    this.manuals = new Manuals(this.scene, this.exact, () => this.redraw());
     this.places = tour.parts.map(() => null);
     this.coming = tour.parts.map(() => null);
     this.veils = tour.parts.map((part) => this.veil(part));
@@ -176,6 +180,7 @@ export class Hall {
       if (this.closed) { disposeTree(place.group); return; }
       this.scene.add(place.group);
       this.places[index] = place;
+      this.manuals.furnish(place, index, this.tour.parts[index]);
       this.exact.surround(place);
       this.darkroom.open(place, !index);
       const veil = this.veils[index];
@@ -197,6 +202,7 @@ export class Hall {
     this.coming[index] = null;
     this.glass.forget(place.machines);
     this.printers.forget(place);
+    this.manuals.forget(place);
     this.exact.removePlace(place);
     this.scene.remove(place.group);
     disposeTree(place.group);
@@ -246,10 +252,17 @@ export class Hall {
     }
   }
 
+  private printManuals(part: number) {
+    const [x, z] = this.visitor.at;
+    return this.manuals.print(part, this.tour.parts[part].color ?? CRIMSON,
+      ({ holder: { matrixWorld: { elements } } }) => Math.hypot(elements[12] - x, elements[14] - z),
+      () => !this.closed && this.printedPart === part);
+  }
+
   redraw() { this.dirty = true; }
 
-  /** The eye is not in the visitor's head, but at a machine or on its way back. */
-  get away() { return this.bench.active || this.seat.active; }
+  /** The visitor is not walking: the eye is at a machine or on its way back, or on a paper in hand. */
+  get away() { return this.bench.active || this.seat.active || this.manuals.open; }
 
   go(stop: Stop) {
     this.goal = stop;
@@ -297,7 +310,7 @@ export class Hall {
    *  of the page to another. A walker looks straight ahead; at a machine one gets
    *  closer to what is between the fingers. */
   zoom(by: number, from: [number, number], to = from) {
-    this.loupe.enlarge(by, this.seat.active ? { box: this.canvas.getBoundingClientRect(), from, to } : null);
+    this.loupe.enlarge(by, this.seat.active || this.manuals.open ? { box: this.canvas.getBoundingClientRect(), from, to } : null);
     this.raise();
   }
 
@@ -373,6 +386,23 @@ export class Hall {
     return this.printers.rig?.held.hit(this.ray) ?? null;
   }
 
+  /** Takes up the paper guide of a machine; false when there is none to be had. */
+  takeManual(part: number, station: string) {
+    this.halt();
+    return this.manuals.take(this.machine(part, station), this.tour.parts[part].color ?? CRIMSON);
+  }
+
+  /** Which sheet of the guide in hand is under a point of the page. */
+  manualAt(at: [number, number]) {
+    this.castFrom(at);
+    return this.manuals.hit(this.ray);
+  }
+
+  putManual() {
+    this.unzoom();
+    this.manuals.putDown();
+  }
+
   /** Brings a printer beside a machine that prints. */
   bringPrinter(part: number, station: string, name: string) {
     const [place, machine] = [this.places[part], this.machine(part, station)];
@@ -428,10 +458,11 @@ export class Hall {
     const targets = new Map<Object3D, Thing>();
     this.places.forEach((place, part) => {
       if (!place?.group.visible || part !== here) return;
-      for (const { holder, target, card, sign, id } of place.machines) {
+      for (const { holder, target, card, sign, guide, id } of place.machines) {
         if (!holder.visible) continue;
         targets.set(target, { kind: 'machine', part, station: id });
         if (sign) targets.set(sign, { kind: 'away', part, station: id });
+        if (guide) targets.set(guide.target, { kind: 'manual', part, station: id });
         if (!card) continue;
         targets.set(card.target, { kind: 'card', part, station: id });
         for (const { target: button, unit } of card.buttons) targets.set(button, { kind: 'apart', part, station: id, unit });
@@ -529,7 +560,8 @@ export class Hall {
     const benching = this.bench.update(dt);
     const pressing = this.keys.update(dt);
     const turning = this.printers.update(dt, this.seat.active);
-    const moving = this.seat.update(dt) || benching || pressing || turning || walking;
+    const leafing = this.manuals.update(dt);
+    const moving = this.seat.update(dt) || leafing || benching || pressing || turning || walking;
     const part = Math.max(0, ground.part(...visitor.at));
     const state = { part, arrived: !visitor.moving, waiting: visitor.moving && !walking };
     const words = JSON.stringify(state);
@@ -553,6 +585,7 @@ export class Hall {
       });
       this.printedPart = part;
       void this.printCards(part, places[part]!);
+      void this.printManuals(part);
     }
     if (!moving && !this.dirty) return;
     this.dirty = moving;
@@ -561,6 +594,7 @@ export class Hall {
     this.seat.place(this.camera, wide, high);
     this.camera.updateMatrixWorld();
     this.printers.rig?.hold(this.camera);
+    this.manuals.hold(this.camera);
     this.sky.position.copy(this.camera.position);
     // From inside a room only that room and the aula can be seen.
     places.forEach((place, i) => { if (place) place.group.visible = part === 0 || i === 0 || i === part; });
@@ -580,6 +614,7 @@ export class Hall {
     if (this.darkroom.draw(this.scene, this.camera, { part, still: this.seat.active, dt, moving })) this.redraw();
     if (this.bench.active) this.outline.set(this.bench.chosen);
     else if (this.seat.active) this.outline.set(this.printers.outlined);
+    else if (this.manuals.open) this.outline.set([]);
     else if (this.wasAway) this.outline.set(this.shapesOf(this.thing));
     this.wasAway = this.away;
     this.outline.draw(this.renderer, this.scene, this.camera);
@@ -591,6 +626,7 @@ export class Hall {
     this.renderer.setAnimationLoop(null);
     this.resizing.disconnect();
     this.canvas.removeEventListener('webglcontextrestored', this.events.onLost);
+    this.manuals.dispose(this.places);
     for (const helper of [this.printers, this.exact, this.outline, this.darkroom]) helper.dispose();
     disposeTree(this.scene);
     this.shelf.dispose();

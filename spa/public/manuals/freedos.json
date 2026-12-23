@@ -1,0 +1,107 @@
+{
+  "title": "FreeDOS 1.3",
+  "subtitle": "A free DOS, full of 1990s games",
+  "pages": [
+    {
+      "heading": "Pick a game",
+      "blocks": [
+        {
+          "p": "Press one key from the menu; no Enter. The menu returns when you leave a game."
+        },
+        {
+          "keys": [
+            [
+              "1",
+              "Doom"
+            ],
+            [
+              "2",
+              "Freedoom"
+            ],
+            [
+              "3",
+              "Duke Nukem 3D"
+            ],
+            [
+              "4",
+              "Quake"
+            ],
+            [
+              "5",
+              "Commander Keen 1"
+            ],
+            [
+              "6",
+              "Cosmo's Cosmic Adventure"
+            ],
+            [
+              "7",
+              "Jill of the Jungle"
+            ],
+            [
+              "A",
+              "Arachne, a web browser"
+            ],
+            [
+              "C",
+              "The command prompt"
+            ]
+          ]
+        },
+        {
+          "note": "Esc opens the menu in most of the games, and Quit is in it. In Arachne, Alt+X leaves."
+        }
+      ]
+    },
+    {
+      "heading": "Doom in a minute, and DOS itself",
+      "blocks": [
+        {
+          "keys": [
+            [
+              "Arrow keys",
+              "Walk and turn"
+            ],
+            [
+              "Ctrl",
+              "Shoot"
+            ],
+            [
+              "Space",
+              "Open doors, press switches"
+            ],
+            [
+              "Shift",
+              "Run"
+            ],
+            [
+              "1 to 7",
+              "Change weapon"
+            ],
+            [
+              "Tab",
+              "The map"
+            ],
+            [
+              "Esc",
+              "Menu"
+            ]
+          ]
+        },
+        {
+          "p": "For DOS, press C at the menu. DIR lists the files, VER tells the version, and MENU brings the games back."
+        },
+        {
+          "type": [
+            "dir",
+            "ver",
+            "menu"
+          ]
+        },
+        {
+          "note": "If a listing runs too fast, add /p to stop at each page: dir /p"
+        }
+      ]
+    }
+  ]
+}

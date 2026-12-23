@@ -1,0 +1,97 @@
+{
+  "title": "PDP-11",
+  "subtitle": "2.11BSD Unix",
+  "pages": [
+    {
+      "heading": "Log in",
+      "blocks": [
+        {
+          "p": "Unix grew up on this family of machines. At login: type root. There is no password."
+        },
+        {
+          "type": [
+            "root",
+            "uname -a",
+            "date",
+            "who"
+          ]
+        },
+        {
+          "p": "The prompt # means you may do anything. Capital and small letters matter."
+        },
+        {
+          "keys": [
+            [
+              "Ctrl+C",
+              "Stops a command"
+            ],
+            [
+              "Ctrl+U",
+              "Forgets the line"
+            ],
+            [
+              "Ctrl+S, Ctrl+Q",
+              "Hold a listing, let it go"
+            ],
+            [
+              "Ctrl+D",
+              "Logs out; login: returns"
+            ],
+            [
+              "Backspace",
+              "Rubs out"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Read Unix, then add to it",
+      "blocks": [
+        {
+          "p": "The source of the whole system is on the disk, small enough for one person to know."
+        },
+        {
+          "type": [
+            "ls /usr/src",
+            "ls /usr/src/sys"
+          ]
+        },
+        {
+          "p": "And here is the C compiler. Type this, then Ctrl+D on an empty line:"
+        },
+        {
+          "type": [
+            "cat > hello.c",
+            "main() { printf(\"hello, world\\n\"); }"
+          ]
+        },
+        {
+          "p": "Compile it and run it:"
+        },
+        {
+          "type": [
+            "cc hello.c",
+            "./a.out"
+          ]
+        },
+        {
+          "keys": [
+            [
+              "more file",
+              "Reads page by page; q leaves"
+            ],
+            [
+              "cd /etc  and  pwd",
+              "Move about; where am I"
+            ],
+            [
+              "vi file",
+              "The editor; :q! leaves it"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

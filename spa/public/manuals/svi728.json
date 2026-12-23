@@ -1,0 +1,84 @@
+{
+  "title": "Spectravideo SVI-728",
+  "subtitle": "MSX BASIC 1.0, 1984",
+  "pages": [
+    {
+      "heading": "An MSX computer",
+      "blocks": [
+        {
+          "p": "MSX machines came from many makers, and all ran the same programs. Ok means that BASIC waits for you. Enter ends a line."
+        },
+        {
+          "type": [
+            "PRINT 2+2",
+            "BEEP",
+            "PLAY \"CDEFGAB\"",
+            "COLOR 15,8"
+          ]
+        },
+        {
+          "p": "The last line paints the screen red. COLOR 15,4,4 makes it blue again."
+        },
+        {
+          "keys": [
+            [
+              "Left+right Ctrl",
+              "Ctrl+STOP: stops a program"
+            ],
+            [
+              "Backspace",
+              "Rubs out"
+            ],
+            [
+              "Arrow keys",
+              "Edit a line; then Enter"
+            ],
+            [
+              "LIST",
+              "Shows your program"
+            ],
+            [
+              "RUN",
+              "Starts it"
+            ],
+            [
+              "NEW",
+              "Forgets it"
+            ],
+            [
+              "SCREEN 0",
+              "The text screen"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "String art",
+      "blocks": [
+        {
+          "p": "Only straight lines, but the eye sees curves:"
+        },
+        {
+          "type": [
+            "20 SCREEN 2:COLOR 15,1,1:CLS",
+            "30 FOR I=0 TO 180 STEP 10",
+            "40 LINE(0,I)-(I*1.4,191),7",
+            "50 LINE(255,191-I)-(255-I*1.4,0),13",
+            "60 NEXT I",
+            "70 CIRCLE(128,96),40,11:PAINT(128,96),11",
+            "100 IF INKEY$=\"\" GOTO 100",
+            "110 COLOR 15,4,4",
+            "RUN"
+          ]
+        },
+        {
+          "p": "A yellow ball hangs between two nets of thread. Press any key to come back. Change STEP 10 to STEP 5 for a finer net."
+        },
+        {
+          "note": "Syntax error in 40? Type line 40 again; it replaces the old one."
+        }
+      ]
+    }
+  ]
+}

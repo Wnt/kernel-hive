@@ -1,0 +1,91 @@
+{
+  "title": "DEC PDP-11",
+  "subtitle": "RT-11, RSX-11M and RSTS/E",
+  "pages": [
+    {
+      "heading": "Choose an operating system",
+      "blocks": [
+        {
+          "p": "One computer, three systems. Press 1, 2 or 3, without Enter, and wait for the prompt."
+        },
+        {
+          "keys": [
+            [
+              "1  RT-11",
+              "For the laboratory. Prompt: ."
+            ],
+            [
+              "2  RSX-11M",
+              "For the factory. Prompt: >"
+            ],
+            [
+              "3  RSTS/E",
+              "For the classroom. Prompt: $"
+            ]
+          ]
+        },
+        {
+          "p": "Commands may be typed in small letters. To change to another system, use Reset: the chooser comes back."
+        },
+        {
+          "note": "RSTS/E says that a START.COM file was not found. That is normal here; the $ comes after it."
+        }
+      ]
+    },
+    {
+      "heading": "Try each one",
+      "blocks": [
+        {
+          "p": "In RT-11, list the disk, then ask what machine this is:"
+        },
+        {
+          "type": [
+            "DIR",
+            "SHOW CONFIGURATION"
+          ]
+        },
+        {
+          "p": "In RSX-11M, ask the time, then the devices:"
+        },
+        {
+          "type": [
+            "TIM",
+            "DEV"
+          ]
+        },
+        {
+          "p": "In RSTS/E, ask who and what is running, then list the system's own files:"
+        },
+        {
+          "type": [
+            "SHOW SYSTEM",
+            "DIRECTORY [1,2]"
+          ]
+        },
+        {
+          "keys": [
+            [
+              "Ctrl+S",
+              "Holds a listing"
+            ],
+            [
+              "Ctrl+Q",
+              "Lets it go on"
+            ],
+            [
+              "Ctrl+C",
+              "Stops a command (twice in RT-11)"
+            ],
+            [
+              "Ctrl+U",
+              "Forgets the line you are typing"
+            ]
+          ]
+        },
+        {
+          "note": "RSX-11M was led by Dave Cutler, who later led Windows NT."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "title": "SCO Xenix",
+  "subtitle": "Microsoft's Unix, for the PC",
+  "pages": [
+    {
+      "heading": "Unix from Microsoft",
+      "blocks": [
+        {
+          "p": "Before Windows, Microsoft sold a Unix, and this is it. You are logged in as root, at the # prompt, on the first of four screens."
+        },
+        {
+          "type": [
+            "uname -a",
+            "who",
+            "ls /usr",
+            "ls -l /xenix"
+          ]
+        },
+        {
+          "p": "WHO lists root four times, once for each screen. The last line shows the kernel itself, one file."
+        },
+        {
+          "keys": [
+            [
+              "Alt+F1 to Alt+F4",
+              "Switch between the screens"
+            ],
+            [
+              "Ctrl+C",
+              "Stops a command"
+            ],
+            [
+              "Ctrl+D",
+              "Logs out"
+            ],
+            [
+              "Backspace",
+              "Rubs out"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Two people at one machine",
+      "blocks": [
+        {
+          "p": "Start a long listing on one screen and carry on working on another:"
+        },
+        {
+          "type": [
+            "ls -R /"
+          ]
+        },
+        {
+          "steps": [
+            "Press Alt+F2. This screen is free: type date.",
+            "Press Alt+F1 to see how the first one is doing.",
+            "Press Ctrl+C to stop it."
+          ]
+        },
+        {
+          "keys": [
+            [
+              "ls /usr/games",
+              "The games directory"
+            ],
+            [
+              "cat file",
+              "Shows a file"
+            ],
+            [
+              "more file",
+              "Page by page; q leaves"
+            ],
+            [
+              "cd /usr  and  pwd",
+              "Move about; where am I"
+            ],
+            [
+              "ps -ef",
+              "What is running"
+            ],
+            [
+              "vi file",
+              "The editor; :q! leaves it"
+            ]
+          ]
+        },
+        {
+          "note": "Do not turn the system off with shutdown or haltsys; there is no switch here to turn it on. Reset does."
+        }
+      ]
+    }
+  ]
+}

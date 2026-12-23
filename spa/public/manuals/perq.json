@@ -1,0 +1,73 @@
+{
+  "title": "PERQ 1",
+  "subtitle": "POS G.7, Three Rivers",
+  "pages": [
+    {
+      "heading": "A page that stands on end",
+      "blocks": [
+        {
+          "p": "The PERQ was one of the first workstations you could buy with a picture screen and a pointer. The screen has the shape of a sheet of paper. You are already logged in as Guest; the top line shows where you are, and a clock."
+        },
+        {
+          "steps": [
+            "Click the screen.",
+            "Type a question mark and press Enter to see the commands.",
+            "List the files of your directory:"
+          ]
+        },
+        {
+          "type": [
+            "?",
+            "directory"
+          ]
+        },
+        {
+          "note": "The arrow follows your mouse, but in this command window there is nothing to click. Type instead."
+        }
+      ]
+    },
+    {
+      "heading": "Around the system",
+      "blocks": [
+        {
+          "p": "The operating system is written in Pascal, and the processor was made to run Pascal. Programs end in .RUN; to start one, type its name."
+        },
+        {
+          "keys": [
+            [
+              "?",
+              "The list of commands"
+            ],
+            [
+              "help",
+              "Help"
+            ],
+            [
+              "directory",
+              "Files in this directory"
+            ],
+            [
+              "details",
+              "About this machine"
+            ],
+            [
+              "type file",
+              "Shows a text file"
+            ],
+            [
+              "Ctrl+C",
+              "Stops a command (press twice)"
+            ],
+            [
+              "Ctrl+S, Ctrl+Q",
+              "Hold the text, let it go"
+            ]
+          ]
+        },
+        {
+          "note": "Lost? Reset brings back the Guest prompt."
+        }
+      ]
+    }
+  ]
+}

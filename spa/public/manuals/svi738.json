@@ -1,0 +1,105 @@
+{
+  "title": "Spectravideo SVI-738",
+  "subtitle": "X'press, CP/M 2.2",
+  "pages": [
+    {
+      "heading": "A computer to carry",
+      "blocks": [
+        {
+          "p": "A home computer with a disk drive built in. A> means that drive A is listening."
+        },
+        {
+          "type": [
+            "DIR",
+            "TYPE WELCOME.TXT"
+          ]
+        },
+        {
+          "p": "The screen can switch between 80 narrow columns and 40 wide ones:"
+        },
+        {
+          "type": [
+            "STAT CON:=UC1:",
+            "STAT CON:=CRT:"
+          ]
+        },
+        {
+          "p": "The first gives 80, the second 40."
+        },
+        {
+          "keys": [
+            [
+              "Backspace",
+              "Rubs out"
+            ],
+            [
+              "DIR",
+              "Lists the disk"
+            ],
+            [
+              "STAT",
+              "Room left on the disk"
+            ]
+          ]
+        },
+        {
+          "note": "Wait for A> before you type. Keys pressed while the disk works are lost."
+        }
+      ]
+    },
+    {
+      "heading": "BASIC from the disk",
+      "blocks": [
+        {
+          "p": "Start BASIC, wait about twenty seconds for Ok, then type:"
+        },
+        {
+          "type": [
+            "MBASIC",
+            "10 PRINT \"HELLO FROM SPECTRAVIDEO CP/M\"",
+            "20 FOR I=1 TO 8",
+            "30 PRINT I;I*I",
+            "40 NEXT I",
+            "50 END",
+            "RUN"
+          ]
+        },
+        {
+          "p": "It says hello and prints the squares up to 64."
+        },
+        {
+          "keys": [
+            [
+              "LIST",
+              "Shows the program"
+            ],
+            [
+              "RUN",
+              "Starts it"
+            ],
+            [
+              "NEW",
+              "Forgets it"
+            ],
+            [
+              "RUN \"HELLO\"",
+              "Runs the program on the disk"
+            ],
+            [
+              "SAVE \"MINE\"",
+              "Saves yours, in capitals"
+            ],
+            [
+              "Ctrl+C",
+              "Stops a program"
+            ],
+            [
+              "SYSTEM",
+              "Back to A>"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

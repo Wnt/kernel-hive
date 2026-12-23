@@ -1,0 +1,93 @@
+{
+  "title": "MINIX 2.0.4",
+  "subtitle": "The teaching Unix",
+  "pages": [
+    {
+      "heading": "An operating system you can read",
+      "blocks": [
+        {
+          "p": "Andrew Tanenbaum wrote MINIX so that students could read a whole operating system. Its source is here. You are already logged in as root; the prompt is #."
+        },
+        {
+          "type": [
+            "ls /usr/src",
+            "ls /usr/src/kernel",
+            "head -40 /usr/src/kernel/proc.c"
+          ]
+        },
+        {
+          "p": "The last one opens the heart of the kernel: the part that decides which program runs next."
+        },
+        {
+          "keys": [
+            [
+              "Ctrl+C",
+              "Stops a command"
+            ],
+            [
+              "Ctrl+D",
+              "End of what you are typing"
+            ],
+            [
+              "more file",
+              "Reads page by page; q leaves"
+            ],
+            [
+              "man ls",
+              "The manual page for ls"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Write a C program",
+      "blocks": [
+        {
+          "p": "The compiler is here too. Type the program straight into a file:"
+        },
+        {
+          "type": [
+            "cat > hello.c",
+            "main()",
+            "{",
+            "  printf(\"Hello from MINIX\\n\");",
+            "}"
+          ]
+        },
+        {
+          "steps": [
+            "Press Ctrl+D on an empty line.",
+            "Compile it and run it:"
+          ]
+        },
+        {
+          "type": [
+            "cc hello.c",
+            "./a.out"
+          ]
+        },
+        {
+          "keys": [
+            [
+              "ls -l",
+              "Files with sizes and dates"
+            ],
+            [
+              "cd /usr/src",
+              "Go there; cd alone goes home"
+            ],
+            [
+              "mined hello.c",
+              "The screen editor"
+            ],
+            [
+              "Ctrl+X in mined",
+              "Leaves the editor"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

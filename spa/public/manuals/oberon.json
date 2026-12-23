@@ -1,0 +1,70 @@
+{
+  "title": "Oberon",
+  "subtitle": "Native Oberon 2.3.6, ETH Zurich",
+  "pages": [
+    {
+      "heading": "Every word is a button",
+      "blocks": [
+        {
+          "p": "There are no icons. Commands are ordinary words in ordinary text, written Module.Command, and you run one by clicking it with the middle button. The lower window at the right, System.Tool, is a page full of them."
+        },
+        {
+          "steps": [
+            "Find System.Directory in System.Tool.",
+            "Point at it and click the middle button. A list of files opens.",
+            "Middle click Script.Open to read the introduction."
+          ]
+        },
+        {
+          "note": "No middle button? Hold Ctrl and click."
+        }
+      ]
+    },
+    {
+      "heading": "Write your own menu",
+      "blocks": [
+        {
+          "p": "Because commands are only text, you can write them wherever you like."
+        },
+        {
+          "steps": [
+            "Click with the left button in System.Log, the upper window, to place the caret.",
+            "Type System.Time and a space.",
+            "Middle click the word you just typed. The time appears in the log."
+          ]
+        },
+        {
+          "keys": [
+            [
+              "Left button",
+              "Places the caret"
+            ],
+            [
+              "Middle button",
+              "Runs the word"
+            ],
+            [
+              "Right button",
+              "Selects text"
+            ],
+            [
+              "Close",
+              "Middle click in a title bar"
+            ],
+            [
+              "Grow",
+              "The same: a bigger window"
+            ],
+            [
+              "System.ShowModules",
+              "What is loaded"
+            ]
+          ]
+        },
+        {
+          "note": "Leave System.Quit and System.Reboot alone."
+        }
+      ]
+    }
+  ]
+}

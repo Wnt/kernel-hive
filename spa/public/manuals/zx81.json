@@ -1,0 +1,154 @@
+{
+  "title": "Sinclair ZX81",
+  "subtitle": "1 K of memory, 1981",
+  "pages": [
+    {
+      "heading": "One key, one word",
+      "blocks": [
+        {
+          "p": "An empty screen and a small K in the corner: the machine is ready. K means keyword. The next key gives a whole BASIC word, so press P once and PRINT appears. Then the cursor turns to L, for letters."
+        },
+        {
+          "steps": [
+            "Press P.",
+            "Press 2, then Shift+K for +, then 2.",
+            "Press Enter. The answer, 4, is at the top."
+          ]
+        },
+        {
+          "keys": [
+            [
+              "Shift+0",
+              "Rubs out, a word at a time"
+            ],
+            [
+              "Shift+Space",
+              "BREAK: stops a program"
+            ],
+            [
+              "Enter",
+              "NEWLINE: ends a line"
+            ],
+            [
+              "A, Enter",
+              "NEW: forgets the program"
+            ],
+            [
+              "K, Enter",
+              "LIST"
+            ]
+          ]
+        },
+        {
+          "note": "If the first key does nothing, press it again. An S in a line marks a mistake just after it."
+        }
+      ]
+    },
+    {
+      "heading": "Your first program",
+      "blocks": [
+        {
+          "p": "This one fills the screen with HELLO. The right column shows what appears."
+        },
+        {
+          "keys": [
+            [
+              "1 0 P",
+              "10 PRINT"
+            ],
+            [
+              "Shift+P",
+              "A quote mark"
+            ],
+            [
+              "H E L L O, Space",
+              "HELLO"
+            ],
+            [
+              "Shift+P",
+              "The closing quote"
+            ],
+            [
+              "Shift+X, Enter",
+              "; and the line is done"
+            ],
+            [
+              "2 0 G",
+              "20 GOTO"
+            ],
+            [
+              "1 0, Enter",
+              "10"
+            ],
+            [
+              "R, Enter",
+              "RUN"
+            ]
+          ]
+        },
+        {
+          "p": "It stops when there is no more room, with a short code at the bottom: the reason, and the line where it stopped. Press any key to see your program again."
+        }
+      ]
+    },
+    {
+      "heading": "Figure of eight",
+      "blocks": [
+        {
+          "p": "Press A, Enter first. Words: F is FOR, Q is PLOT, N is NEXT, R is RUN."
+        },
+        {
+          "type": [
+            "10 FOR T=0 TO 25 STEP .5",
+            "20 PLOT 20+12*SIN (T/4),22+10*SIN (T/2)",
+            "30 NEXT T",
+            "RUN"
+          ]
+        },
+        {
+          "keys": [
+            [
+              "Shift+L",
+              "="
+            ],
+            [
+              "Shift+4",
+              "TO"
+            ],
+            [
+              "Shift+E",
+              "STEP"
+            ],
+            [
+              "Shift+K",
+              "+"
+            ],
+            [
+              "Shift+B",
+              "*"
+            ],
+            [
+              "Shift+V",
+              "/"
+            ],
+            [
+              "Shift+I and Shift+O",
+              "( and )"
+            ],
+            [
+              "Shift+full stop",
+              "The comma"
+            ],
+            [
+              "Shift+Enter, then Q",
+              "SIN"
+            ]
+          ]
+        },
+        {
+          "note": "Never spell a word out. SIN has its own key too."
+        }
+      ]
+    }
+  ]
+}

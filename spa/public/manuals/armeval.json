@@ -1,0 +1,114 @@
+{
+  "title": "ARM Evaluation System",
+  "subtitle": "BBC BASIC on the first ARM, 1986",
+  "pages": [
+    {
+      "heading": "Meet the ancestor of your phone",
+      "blocks": [
+        {
+          "p": "The processor listening to you is the first ARM, on a board plugged into a BBC Micro. The > is BBC BASIC. Letters come out as capitals by themselves. After a reset, wait about a minute for the >."
+        },
+        {
+          "p": "How fast is it? Count to 20,000 and time it:"
+        },
+        {
+          "type": [
+            "10 T%=TIME",
+            "20 FOR I%=1 TO 20000:NEXT",
+            "30 PRINT\"20000 LOOPS \";(TIME-T%)/100",
+            "RUN"
+          ]
+        },
+        {
+          "p": "It answers 0.22 seconds. A home computer of the day needed many times longer."
+        },
+        {
+          "keys": [
+            [
+              "Esc",
+              "Stops a program"
+            ],
+            [
+              "Backspace",
+              "Rubs out"
+            ],
+            [
+              "NEW",
+              "Forgets the program"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "A Mandelbrot set, in minutes",
+      "blocks": [
+        {
+          "p": "Type NEW first. Then:"
+        },
+        {
+          "type": [
+            "20 MODE 2:T%=TIME",
+            "30 FOR Y%=0 TO 127:B=Y%/106-1.2",
+            "40 FOR X%=0 TO 159:A=X%/50-2.3",
+            "50 U=0:V=0:N%=0",
+            "60 REPEAT P=U*U:Q=V*V:V=(U+U)*V+B",
+            "70 U=P-Q+A:N%=N%+1:UNTIL N%=16 OR P+Q>4",
+            "80 IF N%=16 THEN 110",
+            "90 GCOL 0,N% MOD 7+1:PLOT 69,X%*8,Y%*4",
+            "100 PLOT 69,X%*8,1020-Y%*4",
+            "110 NEXT:NEXT",
+            "120 PRINT TAB(0,0);(TIME-T%)/100;\" SECONDS\"",
+            "RUN"
+          ]
+        },
+        {
+          "p": "The picture grows from top and bottom at once, then the time appears. MODE 7 brings back the plain screen."
+        }
+      ]
+    },
+    {
+      "heading": "Looking around",
+      "blocks": [
+        {
+          "p": "Commands with a star go to the operating system instead of BASIC."
+        },
+        {
+          "keys": [
+            [
+              "*HELP",
+              "Shows the versions of the system"
+            ],
+            [
+              "*CAT",
+              "Lists the disc"
+            ],
+            [
+              "LIST",
+              "Shows your program"
+            ],
+            [
+              "RUN",
+              "Starts it"
+            ],
+            [
+              "SAVE \"NAME\"",
+              "Keeps it on the disc"
+            ],
+            [
+              "LOAD \"NAME\"",
+              "Brings it back"
+            ],
+            [
+              "MODE 7",
+              "Text screen again"
+            ]
+          ]
+        },
+        {
+          "note": "To change a line, type it again with the same number. The letters may lag behind your fingers; wait for them."
+        }
+      ]
+    }
+  ]
+}

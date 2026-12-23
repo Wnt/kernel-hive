@@ -1,0 +1,99 @@
+{
+  "title": "Multics",
+  "subtitle": "MR12.8, Honeywell DPS-8/M",
+  "pages": [
+    {
+      "heading": "It is waiting for you to speak",
+      "blocks": [
+        {
+          "p": "Two lines and no question: Multics expects you to know what to say. Capital and small letters matter."
+        },
+        {
+          "steps": [
+            "Click the screen and type the line below.",
+            "At the password question, type multics (it does not show)."
+          ]
+        },
+        {
+          "type": [
+            "login Repair"
+          ]
+        },
+        {
+          "p": "When a line beginning with r and some numbers appears, the system is ready. The numbers are the time and what your command cost."
+        },
+        {
+          "keys": [
+            [
+              "#",
+              "Rubs out the letter before it"
+            ],
+            [
+              "@",
+              "Throws the line away"
+            ]
+          ]
+        },
+        {
+          "note": "Backspace does not work here: # is older. So lisr#t means list."
+        }
+      ]
+    },
+    {
+      "heading": "Ask the ancestor of Unix",
+      "blocks": [
+        {
+          "type": [
+            "who",
+            "date_time",
+            "list"
+          ]
+        },
+        {
+          "p": "You see who is logged in, the date, and your files, which Multics calls segments. Now make one of your own and list again: there are two."
+        },
+        {
+          "type": [
+            "create postcard",
+            "list"
+          ]
+        },
+        {
+          "keys": [
+            [
+              "who",
+              "Who is on the system"
+            ],
+            [
+              "help",
+              "The help system"
+            ],
+            [
+              "list",
+              "Your segments"
+            ],
+            [
+              "Ctrl+C",
+              "Interrupts"
+            ],
+            [
+              "release",
+              "After Ctrl+C: drop that work"
+            ],
+            [
+              "logout",
+              "Leave; the banner returns"
+            ],
+            [
+              ">  and  <",
+              "Path separator; the parent"
+            ]
+          ]
+        },
+        {
+          "note": "If the ready line says level 2, something is on hold. Type release."
+        }
+      ]
+    }
+  ]
+}

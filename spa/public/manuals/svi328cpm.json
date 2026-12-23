@@ -1,0 +1,88 @@
+{
+  "title": "Spectravideo SV-328",
+  "subtitle": "CP/M 2.2 with a disk drive",
+  "pages": [
+    {
+      "heading": "From games to business",
+      "blocks": [
+        {
+          "p": "With an expansion box, this home computer became an office machine. A> means that disk drive A is listening. Look at the disk and read the note on it:"
+        },
+        {
+          "type": [
+            "DIR",
+            "TYPE WELCOME.TXT"
+          ]
+        },
+        {
+          "p": "Then load BASIC. It takes about twenty seconds; wait for Ok."
+        },
+        {
+          "type": [
+            "MBASIC"
+          ]
+        },
+        {
+          "keys": [
+            [
+              "Ctrl+C",
+              "Stops a program"
+            ],
+            [
+              "Backspace",
+              "Rubs out"
+            ],
+            [
+              "SYSTEM",
+              "From BASIC back to A>"
+            ]
+          ]
+        },
+        {
+          "note": "Do not type while the disk is working."
+        }
+      ]
+    },
+    {
+      "heading": "A first program",
+      "blocks": [
+        {
+          "type": [
+            "NEW",
+            "10 PRINT \"SPECTRAVIDEO CP/M\"",
+            "20 FOR I=1 TO 5",
+            "30 PRINT I,I*I",
+            "40 NEXT I",
+            "RUN"
+          ]
+        },
+        {
+          "p": "It prints the title, then the numbers 1 to 5 with their squares. Change line 20 to count to 50: type it again with the same number, then RUN. Now save it, leave BASIC and find it on the disk:"
+        },
+        {
+          "type": [
+            "SAVE \"VISITOR\"",
+            "SYSTEM",
+            "DIR VISITOR.BAS"
+          ]
+        },
+        {
+          "keys": [
+            [
+              "LIST",
+              "Shows the program"
+            ],
+            [
+              "NEW",
+              "Forgets it"
+            ],
+            [
+              "LOAD \"VISITOR\"",
+              "Brings it back"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

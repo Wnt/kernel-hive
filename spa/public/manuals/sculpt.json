@@ -1,0 +1,69 @@
+{
+  "title": "Sculpt OS",
+  "subtitle": "Genode 25.04",
+  "pages": [
+    {
+      "heading": "The machine draws itself",
+      "blocks": [
+        {
+          "p": "You are looking at a map of a running system. Each box is one program, and each line shows what it may use. A program with no line to the network cannot reach it."
+        },
+        {
+          "steps": [
+            "Click a box, for example usb. It opens and tells about itself.",
+            "Click it again, or another one.",
+            "Click Log in the bar at the top to read what the parts say. Components brings the map back."
+          ]
+        },
+        {
+          "note": "The + menu is open when you arrive. Its Options, Add and Presets need downloads from the Internet, and they fail here. Click elsewhere."
+        }
+      ]
+    },
+    {
+      "heading": "Add a box to the map",
+      "blocks": [
+        {
+          "p": "The box called ram fs is a small disk made of memory. You can look into it, and watch the map grow."
+        },
+        {
+          "steps": [
+            "Click ram fs.",
+            "Choose Inspect. A new box appears in the map, and a new tab, Inspect, in the top bar.",
+            "Open the tab. It is a command line: click it and type."
+          ]
+        },
+        {
+          "type": [
+            "ls",
+            "echo hello"
+          ]
+        },
+        {
+          "keys": [
+            [
+              "Settings",
+              "Letter size, keyboard layout"
+            ],
+            [
+              "Files",
+              "Looks into the storage"
+            ],
+            [
+              "Components",
+              "The map"
+            ],
+            [
+              "Network",
+              "The connection"
+            ],
+            [
+              "Log",
+              "Messages from the parts"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

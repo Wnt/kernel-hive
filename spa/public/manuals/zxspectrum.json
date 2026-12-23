@@ -1,0 +1,146 @@
+{
+  "title": "ZX Spectrum",
+  "subtitle": "48 K, Sinclair BASIC, 1982",
+  "pages": [
+    {
+      "heading": "One key, one word",
+      "blocks": [
+        {
+          "p": "Press Enter and a flashing K appears. K means keyword: the next key gives a whole BASIC word, so press B once for BORDER. After it the cursor is L, for letters. Try B, 2, Enter: the border turns red."
+        },
+        {
+          "keys": [
+            [
+              "Right Shift",
+              "SYMBOL SHIFT, for signs"
+            ],
+            [
+              "Left Shift",
+              "CAPS SHIFT"
+            ],
+            [
+              "Left Shift+0",
+              "DELETE: rubs out"
+            ],
+            [
+              "Left Shift+Space",
+              "BREAK: stops a program"
+            ],
+            [
+              "A, Enter",
+              "NEW: starts afresh"
+            ],
+            [
+              "K, Enter",
+              "LIST"
+            ]
+          ]
+        },
+        {
+          "note": "A flashing ? marks a mistake in the line. The keys for punctuation do nothing here; the signs are on the letters."
+        }
+      ]
+    },
+    {
+      "heading": "Stripes",
+      "blocks": [
+        {
+          "p": "The right column shows what appears. Press Enter after each line."
+        },
+        {
+          "keys": [
+            [
+              "1 0 B 1",
+              "10 BORDER 1"
+            ],
+            [
+              "2 0 B 2",
+              "20 BORDER 2"
+            ],
+            [
+              "3 0 B 6",
+              "30 BORDER 6"
+            ],
+            [
+              "4 0 B 5",
+              "40 BORDER 5"
+            ],
+            [
+              "5 0 G 1 0",
+              "50 GO TO 10"
+            ],
+            [
+              "R",
+              "RUN"
+            ]
+          ]
+        },
+        {
+          "p": "The border breaks into dancing stripes, because the colours change faster than the television can draw. It is what people saw when a tape was loading. Stop it with left Shift+Space, then type A and Enter."
+        }
+      ]
+    },
+    {
+      "heading": "The seven times table",
+      "blocks": [
+        {
+          "p": "F is FOR, P is PRINT, N is NEXT and R is RUN, each at the start of a line."
+        },
+        {
+          "type": [
+            "10 FOR n=1 TO 12",
+            "20 PRINT n;\" x 7 = \";n*7",
+            "30 NEXT n",
+            "RUN"
+          ]
+        },
+        {
+          "p": "With the right Shift held:"
+        },
+        {
+          "keys": [
+            [
+              "L",
+              "="
+            ],
+            [
+              "F",
+              "TO"
+            ],
+            [
+              "O",
+              ";"
+            ],
+            [
+              "P",
+              "A quote mark"
+            ],
+            [
+              "B",
+              "*"
+            ],
+            [
+              "K and J",
+              "+ and -"
+            ],
+            [
+              "V",
+              "/"
+            ],
+            [
+              "8 and 9",
+              "( and )"
+            ],
+            [
+              "N",
+              "The comma"
+            ]
+          ]
+        },
+        {
+          "note": "It ends with 0 OK. Every message like this gives the line where the program stopped."
+        }
+      ]
+    }
+  ]
+}

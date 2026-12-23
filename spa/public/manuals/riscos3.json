@@ -1,0 +1,90 @@
+{
+  "title": "RISC OS 3.11",
+  "subtitle": "Acorn Archimedes",
+  "pages": [
+    {
+      "heading": "Three buttons",
+      "blocks": [
+        {
+          "p": "The desktop of the first ARM computers. The strip at the bottom is the icon bar. The mouse has three buttons, and each has its own job."
+        },
+        {
+          "keys": [
+            [
+              "Left: Select",
+              "Clicks and drags"
+            ],
+            [
+              "Middle: Menu",
+              "Opens the menu, anywhere"
+            ],
+            [
+              "Right: Adjust",
+              "Selects more, keeps things open"
+            ]
+          ]
+        },
+        {
+          "steps": [
+            "In the Apps window, double-click !Draw.",
+            "Nothing seems to happen, but its icon is now on the icon bar. Click it there: a drawing opens.",
+            "Press the middle button over the drawing. There is the menu."
+          ]
+        },
+        {
+          "note": "There is no menu bar to look for. When in doubt, press the middle button."
+        }
+      ]
+    },
+    {
+      "heading": "Things to open",
+      "blocks": [
+        {
+          "p": "Double-click a program in the Apps window, then click its icon on the bar. Try !Paint for pixels, !Edit for text and !Alarm for a clock."
+        },
+        {
+          "keys": [
+            [
+              "!Draw",
+              "Lines and curves, scalable"
+            ],
+            [
+              "!Paint",
+              "Pictures in pixels"
+            ],
+            [
+              "!Edit",
+              "A text editor"
+            ],
+            [
+              "!Calc",
+              "A calculator"
+            ],
+            [
+              "!Chars",
+              "Every letter of a font"
+            ],
+            [
+              "!Configure",
+              "Settings"
+            ],
+            [
+              "F12",
+              "A command line at the bottom"
+            ],
+            [
+              "Enter, on empty line",
+              "Back from it"
+            ]
+          ]
+        },
+        {
+          "p": "To leave a program, press the middle button on its icon on the bar and choose Quit."
+        },
+        {
+          "note": "There is no disk here, so nothing can be saved."
+        }
+      ]
+    }
+  ]
+}

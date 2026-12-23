@@ -228,8 +228,15 @@ export class ExactModels {
     });
   }
 
+  /** Gives what lies on a machine's own desk the light of the machine. */
+  relight(machine: HallMachine) {
+    const exact = this.all.find((candidate) => candidate.machine === machine);
+    if (exact) this.dressAll(exact);
+  }
+
   private dressAll(exact: Exact) {
-    for (const model of [exact.far, exact.near, exact.standIn]) if (model instanceof Object) this.dress(exact, model);
+    const { guide } = exact.machine;
+    for (const model of [exact.far, exact.near, exact.standIn, guide?.own ? guide.root : null]) if (model instanceof Object) this.dress(exact, model);
   }
 
   /** The station's running picture on the machine's own glass, or its poster again. */

@@ -1,0 +1,48 @@
+{
+  "title": "Xerox Star 8010",
+  "subtitle": "ViewPoint 2.0 on the machine that invented the office desktop",
+  "pages": [
+    {
+      "heading": "Your new desk",
+      "blocks": [
+        { "p": "The grey field is a desktop, and the pictures on it are things: folders, documents, a printer. This is where that idea was first sold, in 1981. There is no double-click yet. You point at a thing, and then say what to do with it by pressing a key." },
+        { "steps": [
+          "Click the Directory icon, bottom right. It turns dark: it is selected.",
+          "Press F7. On a Star that key says OPEN.",
+          "Click Workstation in the window and press F7 again.",
+          "Click Close All in the title bar when you have seen enough."
+        ] },
+        { "note": "The Star thinks before it acts. While the pointer is an hourglass, wait: your clicks are not lost, only early." }
+      ]
+    },
+    {
+      "heading": "The verbs",
+      "blocks": [
+        { "p": "Every program on the Star obeys the same few keys. Learn them once and you know the whole machine. First select, then press:" },
+        { "keys": [
+          ["F7", "OPEN what is selected"],
+          ["F8", "PROPERTIES: its option sheet"],
+          ["F4", "COPY, then click where to"],
+          ["F6", "MOVE, then click where to"],
+          ["F2", "DELETE"],
+          ["Page Up", "UNDO"],
+          ["Page Down", "STOP"],
+          ["Home", "NEXT field in a form"]
+        ] },
+        { "p": "The left mouse button selects. The right one adjusts: click it further on to stretch the selection up to there." }
+      ]
+    },
+    {
+      "heading": "Something to read",
+      "blocks": [
+        { "steps": [
+          "Click Help in the top right corner of the screen.",
+          "Click \"--READ ME FIRST, How To Use Help\" in the list.",
+          "Press F7. The document opens in a window of its own."
+        ] },
+        { "p": "It looks like a printed page, with its fonts and margins, because that is the point: what you see is what the laser printer would give you. In 1981 other office machines showed green letters and codes." },
+        { "note": "Scroll with the arrows at the window's right edge, and close the window with Close in its title bar." }
+      ]
+    }
+  ]
+}

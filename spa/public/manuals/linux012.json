@@ -1,0 +1,98 @@
+{
+  "title": "Linux 0.12",
+  "subtitle": "January 1992",
+  "pages": [
+    {
+      "heading": "Four months old",
+      "blocks": [
+        {
+          "p": "This is Linux before it was famous: a kernel by one student in Helsinki and a handful of borrowed tools. You are root, the administrator, and already logged in. The prompt is [/usr/root]#."
+        },
+        {
+          "type": [
+            "ls /",
+            "ls /usr/bin",
+            "ls /bin"
+          ]
+        },
+        {
+          "p": "The second list is nearly every command there is. The third is shorter still: only mkswap, sh and vi."
+        },
+        {
+          "keys": [
+            [
+              "Ctrl+C",
+              "Stops a command"
+            ],
+            [
+              "Ctrl+D",
+              "End of what you are typing"
+            ],
+            [
+              "Backspace",
+              "Rubs out"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Write a file",
+      "blocks": [
+        {
+          "p": "CAT copies what you type into a file. Finish with Ctrl+D on a line of its own."
+        },
+        {
+          "type": [
+            "cat > /tmp/note",
+            "hello from the museum"
+          ]
+        },
+        {
+          "steps": [
+            "Press Ctrl+D.",
+            "Read it back, search it with GREP, then remove it:"
+          ]
+        },
+        {
+          "type": [
+            "cat /tmp/note",
+            "grep museum /tmp/note",
+            "rm /tmp/note"
+          ]
+        },
+        {
+          "keys": [
+            [
+              "cat file",
+              "Shows a file"
+            ],
+            [
+              "more file",
+              "Shows it page by page; q leaves"
+            ],
+            [
+              "head file",
+              "Its first lines"
+            ],
+            [
+              "cd /  and  pwd",
+              "Move about; where am I"
+            ],
+            [
+              "df",
+              "Room left on the disk"
+            ],
+            [
+              "vi file",
+              "The editor; :q! leaves it"
+            ]
+          ]
+        },
+        {
+          "note": "The disk is almost full, so keep your notes short. There is no network and no man page."
+        }
+      ]
+    }
+  ]
+}

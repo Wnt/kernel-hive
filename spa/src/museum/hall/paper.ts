@@ -4,15 +4,15 @@ import { CanvasTexture, SRGBColorSpace } from 'three';
 
 export interface Label { name: string; machine?: string; year: number | string; blurb?: string }
 
-const INK = '#251b19';
-const SOFT = '#5f524c';
+export const INK = '#251b19';
+export const SOFT = '#5f524c';
 const PAPER = '#fffdf8';
-const font = (weight: number, size: number) => `${weight} ${size}px Inter, "Helvetica Neue", Arial, sans-serif`;
+export const font = (weight: number, size: number) => `${weight} ${size}px Inter, "Helvetica Neue", Arial, sans-serif`;
 
 export const fontsReady = () => Promise.all([500, 700].map((weight) => document.fonts.load(font(weight, 40))))
   .catch(() => []); // the fallback font will do
 
-function sheet(width: number, height: number) {
+export function sheet(width: number, height: number) {
   const canvas = document.createElement('canvas');
   Object.assign(canvas, { width, height });
   const pen = canvas.getContext('2d')!;
@@ -47,7 +47,7 @@ export function wrap(measure: (text: string) => number, text: string, width: num
   return line ? [...lines, line] : lines;
 }
 
-function write(pen: CanvasRenderingContext2D, text: string, at: {
+export function write(pen: CanvasRenderingContext2D, text: string, at: {
   x: number; y: number; width: number; most: number; weight: number; size: number; color: string; leading?: number;
 }) {
   pen.font = font(at.weight, at.size);

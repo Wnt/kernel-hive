@@ -1,0 +1,82 @@
+{
+  "title": "Commodore CBM 610",
+  "subtitle": "BASIC 4.0 with 128 K, 1982",
+  "pages": [
+    {
+      "heading": "The one that did not sell",
+      "blocks": [
+        {
+          "p": "Commodore built this for small offices. The 128 in the greeting is its memory in kilobytes; the Commodore 128 came three years later. Type in small letters, and press Enter after each line."
+        },
+        {
+          "type": [
+            "print 2+2",
+            "print 1982/7",
+            "print chr$(147)"
+          ]
+        },
+        {
+          "p": "The last one clears the screen."
+        },
+        {
+          "keys": [
+            [
+              "Esc",
+              "RUN/STOP: stops a program"
+            ],
+            [
+              "Backspace",
+              "Rubs out"
+            ],
+            [
+              "list",
+              "Shows your program"
+            ],
+            [
+              "new",
+              "Forgets it"
+            ],
+            [
+              "run",
+              "Starts it"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "A wave on 80 columns",
+      "blocks": [
+        {
+          "p": "The screen has no graphics, but it is wide. Let the machine plot a sine wave in stars:"
+        },
+        {
+          "type": [
+            "10 for i=0 to 60",
+            "20 print tab(38+int(30*sin(i/5)));\"*\"",
+            "30 next i",
+            "run"
+          ]
+        },
+        {
+          "p": "The wave rolls up the screen. Now ask it a harder question: which numbers up to 100 are squares plus one?"
+        },
+        {
+          "type": [
+            "new",
+            "10 for i=1 to 9",
+            "20 print i*i+1,",
+            "30 next i",
+            "run"
+          ]
+        },
+        {
+          "p": "The comma at the end puts the answers in columns."
+        },
+        {
+          "note": "To change a line, type it again with the same number."
+        }
+      ]
+    }
+  ]
+}

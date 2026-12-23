@@ -1,0 +1,89 @@
+{
+  "title": "Commodore Plus/4",
+  "subtitle": "BASIC 3.5 and 3-PLUS-1, 1984",
+  "pages": [
+    {
+      "heading": "Draw something",
+      "blocks": [
+        {
+          "p": "READY. means that BASIC waits. Type without Shift; with Shift, letters become graphic signs."
+        },
+        {
+          "type": [
+            "10 GRAPHIC 1,1",
+            "20 FOR R=10 TO 90 STEP 10",
+            "30 CIRCLE 1,160,100,R",
+            "40 NEXT",
+            "50 GETKEY A$",
+            "60 GRAPHIC 0",
+            "RUN"
+          ]
+        },
+        {
+          "p": "Rings grow from the middle. Press any key to return to the text."
+        },
+        {
+          "keys": [
+            [
+              "Esc",
+              "RUN/STOP: stops a program"
+            ],
+            [
+              "Backspace",
+              "Rubs out"
+            ],
+            [
+              "LIST",
+              "Shows your program"
+            ],
+            [
+              "NEW",
+              "Forgets it"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "The office inside",
+      "blocks": [
+        {
+          "p": "Four office programs are built into the machine. The start screen tells how to open them: F1, then Enter. You land in the word processor; type a few words."
+        },
+        {
+          "steps": [
+            "To change program, hold Tab and press C. A command line opens at the bottom.",
+            "Type tc and press Enter: the spreadsheet."
+          ]
+        },
+        {
+          "keys": [
+            [
+              "F1, Enter",
+              "Start 3-PLUS-1"
+            ],
+            [
+              "Tab with C",
+              "The command line"
+            ],
+            [
+              "tw, Enter",
+              "To the word processor"
+            ],
+            [
+              "tc, Enter",
+              "To the spreadsheet"
+            ],
+            [
+              "tf, Enter",
+              "To the file manager"
+            ]
+          ]
+        },
+        {
+          "note": "The command line takes one command and closes. A stray letter c may appear in your text. Reset brings BASIC back."
+        }
+      ]
+    }
+  ]
+}

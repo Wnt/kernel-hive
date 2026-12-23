@@ -1,0 +1,68 @@
+{
+  "title": "Interlisp Medley",
+  "subtitle": "Xerox Lisp environment, 1987",
+  "pages": [
+    {
+      "heading": "Talk Lisp",
+      "blocks": [
+        {
+          "p": "The window at the top left, the Exec, reads what you type and answers. Click in it first; nothing is heard before that. Lisp puts the verb first, and everything in brackets:"
+        },
+        {
+          "type": [
+            "(+ 40 2)"
+          ]
+        },
+        {
+          "p": "The answer is 42. It is worked out when the last bracket is closed and you press Enter."
+        },
+        {
+          "keys": [
+            [
+              "Click in the Exec",
+              "Gives it the keyboard"
+            ],
+            [
+              "Backspace",
+              "Rubs out"
+            ],
+            [
+              "Ctrl+E",
+              "Stops what is running"
+            ]
+          ]
+        },
+        {
+          "note": "Too few brackets? It keeps waiting. Type ) until it answers. Do not type (LOGOUT): it turns the machine off."
+        }
+      ]
+    },
+    {
+      "heading": "Teach it something new",
+      "blocks": [
+        {
+          "p": "Define the Fibonacci numbers, then ask for twelve of them. You can break the first line with Enter anywhere between words."
+        },
+        {
+          "type": [
+            "(defun fib (n) (if (< n 2) n",
+            "(+ (fib (- n 1)) (fib (- n 2)))))",
+            "(mapcar #'fib '(1 2 3 4 5 6 7 8 9 10 11 12))"
+          ]
+        },
+        {
+          "p": "It answers 1 1 2 3 5 8 and on to 144. Now one alone, 610, and a greeting:"
+        },
+        {
+          "type": [
+            "(fib 15)",
+            "(format t \"Hello from Xerox PARC~%\")"
+          ]
+        },
+        {
+          "p": "Then press the right mouse button on the grey background and hold it. That menu leads to the other tools. Let go outside it to choose nothing."
+        }
+      ]
+    }
+  ]
+}

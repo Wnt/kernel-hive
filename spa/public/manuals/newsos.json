@@ -1,0 +1,78 @@
+{
+  "title": "Sony NEWS",
+  "subtitle": "NEWS-OS 4.1R, 1991",
+  "pages": [
+    {
+      "heading": "Log in",
+      "blocks": [
+        {
+          "p": "Sony built this Unix workstation for its own engineers. The sharp black and white screen is a flat panel, a rare thing in its day."
+        },
+        {
+          "steps": [
+            "Click the login field.",
+            "Type demo and press Enter.",
+            "There is no password: press Enter again if it asks."
+          ]
+        },
+        {
+          "p": "The NEWS Desk desktop opens, with a menu bar."
+        },
+        {
+          "note": "Menus do not open with a click. Press the button, hold it, move to the line you want and let go. After a reset the machine needs about two minutes to start."
+        }
+      ]
+    },
+    {
+      "heading": "A 1991 desktop and the Unix below",
+      "blocks": [
+        {
+          "p": "Hold the Application menu and choose Terminal Emulator. Point at the new window and type:"
+        },
+        {
+          "type": [
+            "w",
+            "cat /etc/motd",
+            "cal 1991",
+            "man ls"
+          ]
+        },
+        {
+          "keys": [
+            [
+              "Space",
+              "Next page of a manual page"
+            ],
+            [
+              "q",
+              "Leaves it"
+            ],
+            [
+              "Ctrl+C",
+              "Stops a command"
+            ],
+            [
+              "ls /usr/games",
+              "Look for games"
+            ],
+            [
+              "ps ax",
+              "What is running"
+            ],
+            [
+              "df",
+              "Room on the disks"
+            ],
+            [
+              "exit",
+              "Closes the terminal"
+            ]
+          ]
+        },
+        {
+          "p": "The same menu has a small icon painter, sxbitmap, a text editor, sxedit, and a file manager for the same directories, shown as pictures."
+        }
+      ]
+    }
+  ]
+}

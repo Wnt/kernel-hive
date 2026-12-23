@@ -1,0 +1,73 @@
+{
+  "title": "Commodore PET 2001",
+  "subtitle": "The first PET, 1977",
+  "pages": [
+    {
+      "heading": "7167 bytes free",
+      "blocks": [
+        {
+          "p": "One of the first computers sold ready to use. Type without Shift: letters are capitals, and with Shift they become graphic signs. Enter ends a line."
+        },
+        {
+          "type": [
+            "PRINT 2+2",
+            "PRINT \"HELLO 1977\"",
+            "PRINT 7167/1024"
+          ]
+        },
+        {
+          "keys": [
+            [
+              "Esc",
+              "RUN/STOP: stops a program"
+            ],
+            [
+              "LIST",
+              "Shows your program"
+            ],
+            [
+              "RUN",
+              "Starts it"
+            ],
+            [
+              "NEW",
+              "Forgets it"
+            ]
+          ]
+        },
+        {
+          "note": "Backspace does not work here. If you mistype, press Enter, ignore the error and type the line again."
+        }
+      ]
+    },
+    {
+      "heading": "Snow of circles",
+      "blocks": [
+        {
+          "p": "The PET has no graphics commands. You put signs straight into the memory of the screen, which begins at 32768:"
+        },
+        {
+          "type": [
+            "10 PRINT CHR$(147)",
+            "20 X=INT(RND(1)*1000)",
+            "30 POKE 32768+X,81",
+            "40 GOTO 20",
+            "RUN"
+          ]
+        },
+        {
+          "p": "Circles fall on the screen until it is full. Press Esc to stop. For another sign, change 81; 83 is a heart. Then draw a wave:"
+        },
+        {
+          "type": [
+            "NEW",
+            "10 FOR I=0 TO 40",
+            "20 PRINT TAB(18+INT(15*SIN(I/4)));\"*\"",
+            "30 NEXT I",
+            "RUN"
+          ]
+        }
+      ]
+    }
+  ]
+}

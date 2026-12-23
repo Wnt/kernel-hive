@@ -1,0 +1,205 @@
+// The paper guides that lie beside machines with nothing but a prompt, or with a
+// desktop unlike today's: a few sheets on the desk, to pick up and leaf through.
+// They are the printer's paper (loose.ts, bundle.ts). Where each lies was
+// worked out by blender/halls/manual-spots.mjs.
+import { BoxGeometry, Group, Mesh, type MeshStandardMaterial, type PerspectiveCamera, type Raycaster, type Scene } from 'three';
+import { publicAssetUrl } from '../../data/publicAssetUrl';
+import spots from '../manualSpots.json';
+import { shadow, solid } from './board';
+import { Bundle } from './bundle';
+import type { ExactModels } from './exact';
+import { patiently } from './files';
+import { FURNITURE } from './guest';
+import { TIGHT } from './lean';
+import { LooseSheets } from './loose';
+import { drawManual, wordsOf, type Manual } from './manualPage';
+import { Pages } from './pages';
+import { fontsReady } from './paper';
+import { gainOf, type HallMachine, type Place, type TourPart } from './place';
+import { tableLight } from './tableLight';
+import type { Leaf } from './sheet';
+
+type Spot = { at: number[]; stand?: boolean };
+const SPOTS = spots as Record<string, Spot>;
+const A5: [number, number] = [148, 210];
+/** Sheets of a guide that are there to see, and how wide its pages are drawn: in the hand and on the desk. */
+const MOST = TIGHT ? 2 : 3;
+const [NEAR, FAR] = TIGHT ? [850, 300] : [1240, 480];
+
+interface Pile { machine: HallMachine; part: number; root: Group; loose: LooseSheets<'desk'>; pages: Pages; light: ReturnType<typeof tableLight> }
+
+const read = new Map<string, Promise<Manual>>();
+function fetchManual(station: string): Promise<Manual> {
+  const coming = read.get(station) ?? patiently(async () => {
+    const response = await fetch(publicAssetUrl(`/manuals/${station}.json`));
+    if (!response.ok) throw new Error(`${station}'s guide: ${response.status}`);
+    return response.json() as Promise<Manual>;
+  });
+  read.set(station, coming);
+  coming.catch(() => read.delete(station));
+  return coming;
+}
+
+/** The leg and the small shelf under a guide whose machine has no desk to lay it on. */
+function stand(high: number, light: number) {
+  const whole = new Group();
+  const add = (size: [number, number, number], y: number) => {
+    const part = solid(size, 0.005, '#c98a55', light);
+    part.position.y = y;
+    whole.add(part);
+  };
+  add([0.2, 0.012, 0.26], -0.006);
+  add([0.03, high - 0.024, 0.03], -high / 2);
+  add([0.24, 0.012, 0.24], 0.006 - high);
+  return whole;
+}
+
+export class Manuals {
+  /** The guide in the visitor's hands. */
+  readonly held: Bundle;
+  private inHand: Pages;
+  private piles = new Map<HallMachine, Pile>();
+  private taken: Pile | null = null;
+  /** Counts what was asked for, as a guide may come after its visitor has gone on. */
+  private asked = 0;
+  private shade = shadow(0.21, 0.28);
+
+  constructor(private scene: Scene, private exact: ExactModels, private redraw: () => void) {
+    this.inHand = new Pages(redraw);
+    this.held = new Bundle(this.inHand);
+    scene.add(this.held.group);
+  }
+
+  get open() { return this.held.open; }
+
+  /** Lays the guides of a room on its desks; until somebody comes in they are blank. */
+  furnish(place: Place, part: number, { file }: Pick<TourPart, 'file'>) {
+    for (const machine of place.machines) {
+      const spot = SPOTS[`${file}/${machine.key}`];
+      if (!spot || !machine.holder.visible) continue;
+      const { at: [x, y, z, turn] } = spot;
+      const root = new Group();
+      root.name = FURNITURE;
+      root.position.set(x, y, z);
+      root.rotation.y = turn;
+      const target = new Mesh(new BoxGeometry(0.19, 0.05, 0.25));
+      target.visible = false;
+      const papers = new Group();
+      papers.scale.setScalar(0.001);
+      root.add(target, papers);
+      if (spot.stand) root.add(stand(y, gainOf(place.spec)));
+      else {
+        const under = this.shade.clone();
+        under.position.y = 0.0007;
+        root.add(under);
+      }
+      machine.holder.add(root);
+      machine.holder.updateMatrixWorld(true);
+      const pages = new Pages(this.redraw);
+      const loose = new LooseSheets(papers, pages, {
+        desk: { lying: { at: [0, 1.2, 0], dip: 0, size: A5 }, most: MOST, untidy: 0.5, printed: 1 },
+      }, (point, i, high) => { point[i + 1] = Math.max(point[i + 1], high); });
+      const pile = { machine, part, root, loose, pages, light: tableLight(place, root) };
+      this.piles.set(machine, pile);
+      machine.guide = { root, target, shapes: () => loose.shapesOf('desk'), own: pile.light === null };
+      this.lay(pile, [0, 1].map((i) => this.leafOf(machine, i)));
+    }
+  }
+
+  private leafOf({ id }: HallMachine, i: number, words = '', page?: () => HTMLCanvasElement): Leaf {
+    return { key: `${id}/${i}`, pages: page ? [page] : [], words };
+  }
+
+  private lay({ machine, loose, light }: Pile, leaves: Leaf[]) {
+    loose.lay({ desk: leaves });
+    if (light) {
+      for (const sheet of loose.shapesOf('desk')) {
+        sheet.traverse((side) => {
+          if (side instanceof Mesh) Object.assign(side.material as MeshStandardMaterial, { lightMap: light, lightMapIntensity: Math.PI, needsUpdate: true });
+        });
+      }
+    } else this.exact.relight(machine);
+    this.redraw();
+  }
+
+  /** Prints the covers of the room one is in, nearest first, and lets go of the others'. */
+  async print(part: number, color: string, far: (machine: HallMachine) => number, still: () => boolean) {
+    for (const pile of this.piles.values()) {
+      if (pile.part === part) continue;
+      this.lay(pile, [0, 1].map((i) => this.leafOf(pile.machine, i)));
+      pile.pages.dispose();
+    }
+    await fontsReady();
+    for (const pile of [...this.piles.values()].filter((one) => one.part === part).sort((a, b) => far(a.machine) - far(b.machine))) {
+      const manual = await fetchManual(pile.machine.id).catch((error: unknown) => { console.warn('[museum]', error); return null; });
+      if (!still()) return;
+      if (!manual || this.piles.get(pile.machine) !== pile) continue;
+      this.lay(pile, manual.pages.map((_, i) => this.leafOf(pile.machine, i, '', () => drawManual(manual, i, color, FAR))));
+      await new Promise((resolve) => { setTimeout(resolve, 50); });
+    }
+  }
+
+  /** Takes a machine's guide in hand; false when there is none to be had, or it was put down before it came. */
+  async take(machine: HallMachine | null, color: string): Promise<boolean> {
+    this.asked += 1;
+    const { asked } = this;
+    const pile = machine && this.piles.get(machine);
+    if (!pile) return false;
+    const [manual] = await Promise.all([fetchManual(machine.id), fontsReady()]);
+    if (asked !== this.asked || this.piles.get(machine) !== pile) return false;
+    const leaves = manual.pages.map((page, i) => (
+      this.leafOf(machine, i, wordsOf(manual, page), () => drawManual(manual, i, color, NEAR))));
+    this.taken = pile;
+    this.held.show(leaves, pile.loose.placeOf(leaves[0].key));
+    pile.loose.hide(leaves.map(({ key }) => key));
+    this.redraw();
+    return true;
+  }
+
+  /** Lets go of it, and it falls back on its desk. */
+  putDown() {
+    this.asked += 1;
+    if (!this.taken) return;
+    this.taken.loose.comeBack(this.held.places());
+    this.taken = null;
+    this.held.show([]);
+    this.inHand.dispose();
+    this.redraw();
+  }
+
+  /** Which of the sheets in hand a ray hits. */
+  hit(ray: Raycaster) { return this.held.hit(ray); }
+
+  update(dt: number): boolean {
+    let moved = this.held.update(dt);
+    for (const { loose } of this.piles.values()) moved = loose.update(dt) || moved;
+    return moved;
+  }
+
+  hold(camera: PerspectiveCamera) { this.held.hold(camera); }
+
+  /** The guides of a room that is left. */
+  forget(place: Place) {
+    for (const machine of place.machines) {
+      const pile = this.piles.get(machine);
+      if (!pile) continue;
+      if (this.taken === pile) this.putDown();
+      this.piles.delete(machine);
+      delete machine.guide;
+      pile.loose.dispose();
+      pile.pages.dispose();
+      pile.light?.dispose();
+      for (const part of [...pile.root.children]) if (part instanceof Mesh && part.material === this.shade.material) part.removeFromParent();
+    }
+  }
+
+  dispose(places: Iterable<Place | null>) {
+    for (const place of places) if (place) this.forget(place);
+    this.held.dispose();
+    this.inHand.dispose();
+    this.scene.remove(this.held.group);
+    this.shade.geometry.dispose();
+    this.shade.material.map?.dispose();
+    this.shade.material.dispose();
+  }
+}

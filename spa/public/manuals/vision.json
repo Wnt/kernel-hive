@@ -1,0 +1,71 @@
+{
+  "title": "Visi On",
+  "subtitle": "VisiCorp, 1983",
+  "pages": [
+    {
+      "heading": "Before Windows",
+      "blocks": [
+        {
+          "p": "This was the first desktop with windows that you could buy for a PC. There are no icons and nothing to double-click. You build a sentence with the mouse: first the verb, from the strip at the bottom, then the thing you mean."
+        },
+        {
+          "steps": [
+            "Click HELP in the bottom strip. The line above it asks what you need help with.",
+            "Click OPEN in the strip.",
+            "Click Archives in the Services window. Its Help window opens."
+          ]
+        },
+        {
+          "note": "Move the mouse calmly and wait after each click. This is a PC of 1983, and it thinks aloud."
+        }
+      ]
+    },
+    {
+      "heading": "The words on the strip",
+      "blocks": [
+        {
+          "keys": [
+            [
+              "HELP",
+              "Explains what you point at next"
+            ],
+            [
+              "OPEN",
+              "Opens it"
+            ],
+            [
+              "CLOSE",
+              "Closes a window"
+            ],
+            [
+              "FULL",
+              "Makes it fill the screen"
+            ],
+            [
+              "FRAME",
+              "Moves or resizes a window"
+            ],
+            [
+              "OPTIONS",
+              "Settings of a program"
+            ],
+            [
+              "TRANSFER",
+              "Carries data between windows"
+            ],
+            [
+              "STOP",
+              "Stops what is going on"
+            ]
+          ]
+        },
+        {
+          "p": "Open two windows, then use FRAME to arrange them so that they overlap. The programs share the same strip, so what you learn in one works in all."
+        },
+        {
+          "note": "If you picked the wrong word, click STOP and begin the sentence again."
+        }
+      ]
+    }
+  ]
+}

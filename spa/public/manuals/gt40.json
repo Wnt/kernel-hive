@@ -1,0 +1,82 @@
+{
+  "title": "DEC GT40",
+  "subtitle": "Moonlander, 1973",
+  "pages": [
+    {
+      "heading": "Land with a pen of light",
+      "blocks": [
+        {
+          "p": "There is no keyboard. You hold a light pen: point at the glass and hold the left mouse button down to touch it. You are already falling, so be quick."
+        },
+        {
+          "keys": [
+            [
+              "Bar at the right",
+              "Throttle: slide along it"
+            ],
+            [
+              "Large arrows",
+              "Turn fast, left or right"
+            ],
+            [
+              "Small arrows",
+              "Turn slowly"
+            ],
+            [
+              "Words at the right",
+              "Choose an instrument"
+            ]
+          ]
+        },
+        {
+          "steps": [
+            "Turn until the ship stands upright.",
+            "Slide the throttle up to fall more slowly.",
+            "Watch the height and the speeds at the top."
+          ]
+        },
+        {
+          "note": "The first landing usually fails. The machine tells you so, and starts again by itself."
+        }
+      ]
+    },
+    {
+      "heading": "Better flying",
+      "blocks": [
+        {
+          "p": "Four instruments fit along the top. To change one, touch a word in the list, such as FUEL. It blinks. Then touch the instrument it should replace."
+        },
+        {
+          "keys": [
+            [
+              "HEIGHT",
+              "Distance to the ground below"
+            ],
+            [
+              "VER VEL",
+              "Speed downwards"
+            ],
+            [
+              "HOR VEL",
+              "Speed sideways"
+            ],
+            [
+              "ANGLE",
+              "How far you lean"
+            ],
+            [
+              "FUEL",
+              "What is left"
+            ]
+          ]
+        },
+        {
+          "p": "You come in from the left with a lot of speed sideways. Lean against it first and brake, then stand up and come down gently. Near the ground, the picture jumps closer."
+        },
+        {
+          "note": "The wide plain at the right is the easiest place. Somebody has opened a restaurant there. Try to land beside it, not on it."
+        }
+      ]
+    }
+  ]
+}

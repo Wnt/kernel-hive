@@ -1,0 +1,73 @@
+{
+  "title": "Sinclair QL",
+  "subtitle": "SuperBASIC, 1984",
+  "pages": [
+    {
+      "heading": "An empty black strip",
+      "blocks": [
+        {
+          "p": "The screen says nothing, but it is waiting. What you type appears in green in the black window at the bottom. Type a line and press Enter:"
+        },
+        {
+          "type": [
+            "PRINT 2+2",
+            "PAPER 4 : CLS",
+            "MODE 8"
+          ]
+        },
+        {
+          "p": "The answer comes in the red window, which then turns green. MODE 8 gives eight colours and larger letters, and MODE 4 gives four colours and smaller ones."
+        },
+        {
+          "keys": [
+            [
+              "Ctrl+Space",
+              "BREAK: stops a program"
+            ],
+            [
+              "Ctrl+Left arrow",
+              "Rubs out"
+            ],
+            [
+              "CLS",
+              "Clears the window"
+            ],
+            [
+              "LIST",
+              "Shows your program"
+            ],
+            [
+              "NEW",
+              "Forgets it"
+            ]
+          ]
+        },
+        {
+          "note": "Type calmly. The keyboard has its own small processor, and it is not a quick one."
+        }
+      ]
+    },
+    {
+      "heading": "Sunburst",
+      "blocks": [
+        {
+          "type": [
+            "20 MODE 8:WINDOW 512,200,0,0:PAPER 0:CLS",
+            "30 SCALE 100,0,0",
+            "40 FOR a=0 TO 354 STEP 6",
+            "50 INK a DIV 6 MOD 7+1",
+            "60 LINE 95,50 TO 95+46*COS(RAD(a)),50+46*SIN(RAD(a))",
+            "70 END FOR a",
+            "RUN"
+          ]
+        },
+        {
+          "p": "Sixty rays in seven colours, turning round the middle. SuperBASIC works in ordinary angles, once RAD has converted them, and closes a loop by name."
+        },
+        {
+          "p": "Change STEP 6 to STEP 3 for twice as many rays. To change a line, type it again with the same number."
+        }
+      ]
+    }
+  ]
+}

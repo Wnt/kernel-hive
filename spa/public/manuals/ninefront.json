@@ -1,0 +1,80 @@
+{
+  "title": "9front",
+  "subtitle": "Plan 9 from Bell Labs, continued",
+  "pages": [
+    {
+      "heading": "After Unix",
+      "blocks": [
+        {
+          "p": "The people who made Unix tried again, and this is where it led. The window at the bottom right is a terminal, with term% as its prompt. Click a window to give it the keyboard."
+        },
+        {
+          "type": [
+            "date",
+            "cal",
+            "fortune",
+            "ls /bin/games"
+          ]
+        },
+        {
+          "keys": [
+            [
+              "Delete",
+              "Stops a command (not Ctrl+C)"
+            ],
+            [
+              "Up and down arrows",
+              "Scroll the window"
+            ],
+            [
+              "Backspace",
+              "Rubs out"
+            ]
+          ]
+        },
+        {
+          "steps": [
+            "Hold the right button on the grey background.",
+            "Choose New and let go.",
+            "Hold the right button again and draw a rectangle: a new terminal."
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Click on text",
+      "blocks": [
+        {
+          "p": "The large window at the left is Acme, an editor in which words are commands. Click with the middle button on Newcol in its top line, and a column opens. Click Del in the same way to close a window. The right button on a file name opens that file."
+        },
+        {
+          "keys": [
+            [
+              "Left button",
+              "Selects text"
+            ],
+            [
+              "Middle, in a terminal",
+              "Menu: cut, paste, snarf (copy)"
+            ],
+            [
+              "Middle, in Acme",
+              "Runs the word"
+            ],
+            [
+              "Right, in Acme",
+              "Opens or finds the word"
+            ],
+            [
+              "Right, on background",
+              "Menu: New, Move, Delete, Hide"
+            ]
+          ]
+        },
+        {
+          "note": "Delete, in the background menu, turns the pointer into a cross. Click a window with the right button and it is gone. Do not type fshalt: it stops the machine."
+        }
+      ]
+    }
+  ]
+}

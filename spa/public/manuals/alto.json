@@ -1,0 +1,72 @@
+{
+  "title": "Xerox Alto",
+  "subtitle": "Alto Executive, Xerox PARC",
+  "pages": [
+    {
+      "heading": "The first personal workstation",
+      "blocks": [
+        {
+          "p": "The > at the top is the Alto Executive, waiting for the name of a program. There is no log-in. Capital or small letters both work, and the mouse has three buttons."
+        },
+        {
+          "steps": [
+            "Click the screen.",
+            "Type a question mark to see what is on the disk.",
+            "Then start the word processor, and give it half a minute:"
+          ]
+        },
+        {
+          "type": [
+            "bravo"
+          ]
+        },
+        {
+          "note": "Do not start Laurel, the mail program. It waits for an office network that is gone, and there is no way back."
+        }
+      ]
+    },
+    {
+      "heading": "Bravo and Draw",
+      "blocks": [
+        {
+          "p": "Bravo, from 1974, was the first word processor to show the page as it would print. Commands are single letters: press I to insert, type your sentence, then press Esc to finish."
+        },
+        {
+          "keys": [
+            [
+              "Left button",
+              "Selects one character"
+            ],
+            [
+              "Middle button",
+              "Selects a whole word"
+            ],
+            [
+              "Right button",
+              "Stretches the selection"
+            ],
+            [
+              "I",
+              "Insert text"
+            ],
+            [
+              "Esc",
+              "Ends the insertion"
+            ]
+          ]
+        },
+        {
+          "p": "The disk also holds a drawing program. Its tools are the little pictures down the left edge."
+        },
+        {
+          "type": [
+            "draw"
+          ]
+        },
+        {
+          "note": "To go from one program to the other, use Reset: the Executive returns."
+        }
+      ]
+    }
+  ]
+}

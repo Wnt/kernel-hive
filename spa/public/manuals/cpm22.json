@@ -1,0 +1,96 @@
+{
+  "title": "Kaypro II",
+  "subtitle": "CP/M 2.2, 1982",
+  "pages": [
+    {
+      "heading": "The portable office",
+      "blocks": [
+        {
+          "p": "A> means that disk drive A is listening. The list on the screen is what is on the disk. Type a command and press Enter; small letters are fine."
+        },
+        {
+          "type": [
+            "dir",
+            "dir b:",
+            "stat"
+          ]
+        },
+        {
+          "p": "The first two list drives A and B. STAT tells how much room is left on the disk."
+        },
+        {
+          "keys": [
+            [
+              "Ctrl+C",
+              "Back to A>, at an empty prompt"
+            ],
+            [
+              "Ctrl+S",
+              "Pauses a listing; any key goes on"
+            ],
+            [
+              "Backspace",
+              "Rubs out"
+            ]
+          ]
+        },
+        {
+          "note": "These symbols are not on this keyboard: # @ [ ] < > and the curly brackets."
+        }
+      ]
+    },
+    {
+      "heading": "Look inside a program",
+      "blocks": [
+        {
+          "p": "DUMP shows a file as the machine sees it. Let it look at itself:"
+        },
+        {
+          "type": [
+            "dump dump.com"
+          ]
+        },
+        {
+          "p": "Hexadecimal numbers roll by, two digits for each byte. A name with a star matches many files:"
+        },
+        {
+          "type": [
+            "dir *.com",
+            "stat *.com"
+          ]
+        },
+        {
+          "keys": [
+            [
+              "dir b:",
+              "What is on drive B"
+            ],
+            [
+              "b:",
+              "Move to drive B"
+            ],
+            [
+              "a:",
+              "Move back to drive A"
+            ],
+            [
+              "type name.ext",
+              "Shows a text file"
+            ],
+            [
+              "ren new=old",
+              "Renames a file"
+            ],
+            [
+              "era name.ext",
+              "Deletes a file, at once"
+            ]
+          ]
+        },
+        {
+          "p": "WordStar, the word processor of its day, is on drive B: type b: and then ws. X at its opening menu leaves it."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "title": "MIT ITS",
+  "subtitle": "Incompatible Timesharing System, PDP-10",
+  "pages": [
+    {
+      "heading": "Is anybody there?",
+      "blocks": [
+        {
+          "p": "The text on the screen is the whole welcome. Nobody asks for a password: at MIT's AI Lab, passwords were considered rude. You are talking to DDT, which is both the debugger and the command line."
+        },
+        {
+          "steps": [
+            "Click the screen, so that it hears your keys.",
+            "Press ? for the short help."
+          ]
+        },
+        {
+          "p": "Commands start with a colon. This one lists the system directory, with files from 1977 to 1987:"
+        },
+        {
+          "type": [
+            ":LISTF SYS;"
+          ]
+        },
+        {
+          "note": "At --More-- press Space for the next page. Ctrl+C or Ctrl+Z gets you out of most things."
+        }
+      ]
+    },
+    {
+      "heading": "Read the manual, 1980s style",
+      "blocks": [
+        {
+          "p": "INFO is a small web of help pages from before there was a web. Start it, then move with single keys."
+        },
+        {
+          "type": [
+            ":INFO"
+          ]
+        },
+        {
+          "keys": [
+            [
+              "Ctrl+Z",
+              "Calls DDT back from any program"
+            ],
+            [
+              "Ctrl+C",
+              "Interrupts"
+            ],
+            [
+              "Ctrl+L",
+              "Draws the screen again"
+            ],
+            [
+              "Esc",
+              "The Altmode key, shown as $"
+            ],
+            [
+              "?",
+              "Short help in DDT"
+            ],
+            [
+              ":?",
+              "Lists the colon commands"
+            ],
+            [
+              ":LISTF SYS;",
+              "Lists the directory SYS"
+            ]
+          ]
+        },
+        {
+          "note": "A directory name ends in a semicolon. LISTF with no name finds nothing."
+        }
+      ]
+    }
+  ]
+}

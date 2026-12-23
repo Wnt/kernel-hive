@@ -1,0 +1,91 @@
+{
+  "title": "bootOS",
+  "subtitle": "An operating system in 512 bytes",
+  "pages": [
+    {
+      "heading": "Everything here is tiny",
+      "blocks": [
+        {
+          "p": "The whole operating system fits in 512 bytes, less than this page of text. So does every program on the floppy. The $ is the prompt. Ask for the directory:"
+        },
+        {
+          "type": [
+            "dir"
+          ]
+        },
+        {
+          "p": "To run a program, type its name. Start with a gentle one:"
+        },
+        {
+          "type": [
+            "heart"
+          ]
+        },
+        {
+          "keys": [
+            [
+              "fbird",
+              "Flap between the pipes"
+            ],
+            [
+              "pillman",
+              "Eat the dots"
+            ],
+            [
+              "cubicdoom",
+              "A first-person shooter"
+            ],
+            [
+              "tetranglix",
+              "Falling blocks"
+            ],
+            [
+              "atomchess",
+              "Chess"
+            ],
+            [
+              "bootle",
+              "Guess the word"
+            ],
+            [
+              "pi",
+              "Digits of pi"
+            ]
+          ]
+        },
+        {
+          "note": "Ctrl+Alt+Del gets you out of any game and back to the $ in a moment. A wrong name answers Oops."
+        }
+      ]
+    },
+    {
+      "heading": "Type in a program, byte by byte",
+      "blocks": [
+        {
+          "p": "No language, just the numbers the processor eats. Type enter, then the three lines at the h prompt:"
+        },
+        {
+          "type": [
+            "enter",
+            "bb 17 7c 8a 07 84 c0 74 0c 53 b4 0e bb 0f 00 cd",
+            "10 5b 43 eb ee cd 20 48 65 6c 6c 6f 2c 20 77 6f",
+            "72 6c 64 0d 0a 00"
+          ]
+        },
+        {
+          "steps": [
+            "Press Enter once more on an empty line.",
+            "At the * type a name for it: hello",
+            "Back at the $, type hello again to run it."
+          ]
+        },
+        {
+          "p": "It says Hello, world. You have written machine code."
+        },
+        {
+          "note": "Backspace works, but does not wipe the letter on the screen. Do not type format: it empties the floppy without asking."
+        }
+      ]
+    }
+  ]
+}

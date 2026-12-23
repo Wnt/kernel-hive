@@ -1,0 +1,74 @@
+{
+  "title": "Commodore VIC-20",
+  "subtitle": "CBM BASIC V2, 1980",
+  "pages": [
+    {
+      "heading": "The friendly computer",
+      "blocks": [
+        {
+          "p": "READY. means that it waits for you. Type letters without Shift; with Shift they become graphic signs. Enter ends a line."
+        },
+        {
+          "type": [
+            "PRINT 2+2",
+            "POKE 36879,8"
+          ]
+        },
+        {
+          "p": "The second line turns the lights off: a black screen and border. POKE 36879,27 turns them on again. For a sound, turn up the volume and choose a note:"
+        },
+        {
+          "type": [
+            "POKE 36878,15",
+            "POKE 36876,220",
+            "POKE 36876,0"
+          ]
+        },
+        {
+          "keys": [
+            [
+              "Esc",
+              "RUN/STOP: stops a program"
+            ],
+            [
+              "Backspace",
+              "Rubs out"
+            ],
+            [
+              "LIST",
+              "Shows your program"
+            ],
+            [
+              "NEW",
+              "Forgets it"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Coloured balls",
+      "blocks": [
+        {
+          "p": "Only 22 letters fit on a line, and 3583 bytes in the memory. It is enough:"
+        },
+        {
+          "type": [
+            "10 PRINT CHR$(147)",
+            "20 X=INT(RND(1)*506)",
+            "30 POKE 7680+X,81",
+            "40 POKE 38400+X,INT(RND(1)*8)",
+            "50 GOTO 20",
+            "RUN"
+          ]
+        },
+        {
+          "p": "Line 30 puts a ball on the screen, and line 40 paints it. Press Esc to stop. Change 81 to 83 for hearts, or to 160 for solid squares."
+        },
+        {
+          "note": "?SYNTAX ERROR IN 40? Type line 40 again; it replaces the old one."
+        }
+      ]
+    }
+  ]
+}

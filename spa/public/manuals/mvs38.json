@@ -1,0 +1,101 @@
+{
+  "title": "IBM MVS 3.8j",
+  "subtitle": "A mainframe, through ISPF",
+  "pages": [
+    {
+      "heading": "How to talk to a mainframe",
+      "blocks": [
+        {
+          "p": "You are logged on as HERC01. The menu is a form: you fill in a field, and nothing happens until you press Enter. The cursor waits after Option ===>."
+        },
+        {
+          "steps": [
+            "Type 6 and press Enter: the command panel.",
+            "Type TIME and press Enter.",
+            "Press Enter again at *** to go on.",
+            "Press F3 to go back."
+          ]
+        },
+        {
+          "keys": [
+            [
+              "F3",
+              "Back"
+            ],
+            [
+              "F7 and F8",
+              "Page up and down"
+            ],
+            [
+              "Tab",
+              "Next field"
+            ],
+            [
+              "Esc",
+              "Frees a locked keyboard"
+            ],
+            [
+              "End",
+              "Clears to the end of the field"
+            ],
+            [
+              "Alt+C",
+              "Clear the screen"
+            ]
+          ]
+        },
+        {
+          "note": "X SYSTEM at the bottom means: wait, the machine is busy. If it stays, press Esc."
+        }
+      ]
+    },
+    {
+      "heading": "Make a data set",
+      "blocks": [
+        {
+          "p": "A file is called a data set here. In option 6, make one and ask about it:"
+        },
+        {
+          "type": [
+            "ALLOC DA(VISITOR.TEST) NEW CATALOG",
+            "LISTDS VISITOR.TEST"
+          ]
+        },
+        {
+          "p": "Now look at the rest of the main menu:"
+        },
+        {
+          "keys": [
+            [
+              "1",
+              "Browse: read a data set"
+            ],
+            [
+              "2",
+              "Edit"
+            ],
+            [
+              "3",
+              "Utilities"
+            ],
+            [
+              "6",
+              "Command: type TSO commands"
+            ],
+            [
+              "T",
+              "Tutorial"
+            ],
+            [
+              "X",
+              "Exit"
+            ]
+          ]
+        },
+        {
+          "note": "If you fall out of the menu, the screen says READY. Type ISPF to return. Alt+1 is the PA1 key, which interrupts."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "title": "Commodore 128",
+  "subtitle": "BASIC 7.0 and CP/M, 1985",
+  "pages": [
+    {
+      "heading": "Three computers in one",
+      "blocks": [
+        {
+          "p": "You are in the main one: BASIC 7.0 on 80 columns. Type letters without Shift; with Shift they become graphic signs. Enter ends a line."
+        },
+        {
+          "type": [
+            "PRINT 2+2",
+            "SOUND 1,30000,60",
+            "PLAY \"CDEFGAB\""
+          ]
+        },
+        {
+          "keys": [
+            [
+              "Esc",
+              "RUN/STOP: stops a program"
+            ],
+            [
+              "Backspace",
+              "Rubs out"
+            ],
+            [
+              "SCNCLR",
+              "Clears the screen"
+            ],
+            [
+              "LIST",
+              "Shows your program"
+            ],
+            [
+              "NEW",
+              "Forgets it"
+            ]
+          ]
+        },
+        {
+          "note": "Do not type GO64. The Commodore 64 inside uses another monitor socket, and this screen would freeze."
+        }
+      ]
+    },
+    {
+      "heading": "A rainbow",
+      "blocks": [
+        {
+          "type": [
+            "20 FAST:SCNCLR:COLOR 6,1",
+            "30 FOR K=0 TO 6:READ C:COLOR 5,C",
+            "40 FOR X=0 TO 78:Y=6+K+INT(5*SIN(X/8)+.5)",
+            "50 CHAR 1,X,Y,\" \",1:NEXT X,K",
+            "60 DATA 3,11,8,14,4,15,5",
+            "70 COLOR 5,2:CHAR 1,33,22,\"PRESS A KEY\"",
+            "80 GETKEY A$:COLOR 5,4:SCNCLR:SLOW",
+            "RUN"
+          ]
+        },
+        {
+          "p": "Seven coloured waves cross the screen. FAST doubles the speed of the processor, and SLOW puts it back."
+        },
+        {
+          "note": "Error in a line? Type that line again; it replaces the old one."
+        }
+      ]
+    },
+    {
+      "heading": "The other processor",
+      "blocks": [
+        {
+          "p": "Beside its own processor sits a Z80, put there to run CP/M, the business system before MS-DOS. Its disk is already in the drive."
+        },
+        {
+          "type": [
+            "BOOT"
+          ]
+        },
+        {
+          "p": "Give it a minute or so. The letters turn purple, and at the end A> appears. Then list the disk:"
+        },
+        {
+          "type": [
+            "DIR"
+          ]
+        },
+        {
+          "note": "There is no command to get from CP/M back to BASIC. Reset takes you there."
+        }
+      ]
+    }
+  ]
+}

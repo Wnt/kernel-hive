@@ -1,0 +1,93 @@
+{
+  "title": "Alpine Linux",
+  "subtitle": "3.24, the small one",
+  "pages": [
+    {
+      "heading": "Tiny, and everywhere",
+      "blocks": [
+        {
+          "p": "Much of today's Internet runs in little boxes made of Alpine. This is a whole one, running from memory. You are root; the prompt is localhost:~#."
+        },
+        {
+          "type": [
+            "cat /etc/alpine-release",
+            "uname -a",
+            "ls -l /bin"
+          ]
+        },
+        {
+          "p": "Look at the arrows in the last list. Nearly every command is the same program, BusyBox, under another name."
+        },
+        {
+          "keys": [
+            [
+              "Ctrl+C",
+              "Stops a command"
+            ],
+            [
+              "Tab",
+              "Completes a name"
+            ],
+            [
+              "Up arrow",
+              "The command before"
+            ],
+            [
+              "clear",
+              "Empties the screen"
+            ]
+          ]
+        },
+        {
+          "note": "There is no way out to the Internet, so new packages cannot be fetched."
+        }
+      ]
+    },
+    {
+      "heading": "One program, hundreds of names",
+      "blocks": [
+        {
+          "type": [
+            "busybox | more",
+            "top"
+          ]
+        },
+        {
+          "p": "The first is a list, the second a live view of the machine. Press q to leave either. Now a clock that ticks five times:"
+        },
+        {
+          "type": [
+            "for i in 1 2 3 4 5; do date; sleep 1; done"
+          ]
+        },
+        {
+          "keys": [
+            [
+              "free -m",
+              "Memory, in megabytes"
+            ],
+            [
+              "ps",
+              "What is running"
+            ],
+            [
+              "df -h",
+              "Room on the disks"
+            ],
+            [
+              "dmesg | more",
+              "What the kernel said at start"
+            ],
+            [
+              "vi file",
+              "The editor; :q! leaves it"
+            ]
+          ]
+        },
+        {
+          "note": "Everything lives in memory. Whatever you write is gone after a reset."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "title": "Microprofessor II",
+  "subtitle": "Multitech, Taiwan, 1982",
+  "pages": [
+    {
+      "heading": "The machine before Acer",
+      "blocks": [
+        {
+          "p": "Multitech, the company that made this small computer, later became Acer. A BASIC much like the Apple II's waits for you. There are only capitals. Enter ends a line."
+        },
+        {
+          "type": [
+            "PRINT 6*7",
+            "PRINT \"HELLO TAIWAN\""
+          ]
+        },
+        {
+          "keys": [
+            [
+              "Ctrl+C",
+              "Stops a program"
+            ],
+            [
+              "Left arrow",
+              "Goes back over a mistake"
+            ],
+            [
+              "HOME",
+              "A command: clears the screen"
+            ],
+            [
+              "LIST",
+              "Shows your program"
+            ],
+            [
+              "NEW",
+              "Forgets it"
+            ]
+          ]
+        },
+        {
+          "note": "Wait until the screen stands still before you type. It cannot listen while it prints. Keep lines under 38 letters."
+        }
+      ]
+    },
+    {
+      "heading": "Woven light",
+      "blocks": [
+        {
+          "type": [
+            "10 HGR",
+            "20 HCOLOR=3",
+            "30 FOR X=0 TO 279 STEP 7",
+            "40 HPLOT X,0 TO 279-X,159",
+            "50 NEXT",
+            "60 FOR Y=0 TO 159 STEP 5",
+            "70 HPLOT 0,Y TO 279,159-Y",
+            "80 NEXT",
+            "90 HCOLOR=INT(RND(1)*8)",
+            "100 GOTO 30",
+            "RUN"
+          ]
+        },
+        {
+          "p": "Lines turn round the middle of the screen and weave a pattern, again and again in new colours."
+        },
+        {
+          "steps": [
+            "Stop it with Ctrl+C.",
+            "Type TEXT to see letters again."
+          ]
+        },
+        {
+          "note": "?SYNTAX ERROR IN 40? Type line 40 again; it replaces the old one."
+        }
+      ]
+    }
+  ]
+}
