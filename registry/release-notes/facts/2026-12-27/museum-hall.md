@@ -12,14 +12,17 @@ the gallery on a table in the room of its year.
 - Take the guided tour from machine to machine, or press *Walk freely* and walk
   as in a first-person game: the mouse looks around, W A S D or the arrows walk,
   Shift runs, Esc frees the mouse. On a phone there is a thumb stick.
-- Look at a machine and press E to read about it, or Enter to use it. The
-  station's live picture runs on the machine's own screen, curved like the glass.
+- Look at a machine: its station's live picture runs on its own screen, curved like
+  the glass. Press E to read about it.
+- Click a machine to use it where it stands: its screen and keyboard fill the
+  picture, the keys go to the emulated machine, and so does the mouse over the
+  screen. Hold Esc, or click beside the screen, to step back to the same spot.
 - Press L, or open the board at a room's entrance, for the list of its machines.
-- Take a machine apart: fourteen so far, from the ZX81 and the Commodore 64 to the
+- Take a machine apart: more than forty so far, from the ZX81 and the Commodore 64 to the
   SGI Indy, open step by step, down to the chips, and every part says what it is.
 
-**How it is made:** the building, its light and more than forty exact machine
+**How it is made:** the building, its light and nearly sixty exact machine
 models are built in Blender from photographs and measurements (`blender/halls`,
 `blender/hq`). The light is computed beforehand, so the page only has to draw it.
 
-**Not claimed:** some forty machines still stand there as simpler models.
+**Not claimed:** some thirty machines still stand there as simpler models.

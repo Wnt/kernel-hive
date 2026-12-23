@@ -1,10 +1,10 @@
 // The hall on the screen: draws, loads room by room, walks the visitor and says
 // what happened. It knows nothing of React; MuseumView owns one of these.
 import {
-  AgXToneMapping, BackSide, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Raycaster, Scene,
-  SphereGeometry, Vector2, WebGLRenderer, type Object3D, type Texture,
+  AgXToneMapping, BackSide, CanvasTexture, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Raycaster, Scene,
+  SphereGeometry, SRGBColorSpace, Vector2, WebGLRenderer, type Object3D, type Texture,
 } from 'three';
-import { ExactModels, disposeTree } from './exact';
+import { ExactModels, PICTURE, disposeTree } from './exact';
 import { Bench, type BenchState } from './bench';
 import { BareTable } from './bare';
 import { BOARD_ROOM, boardsOf, printBoard, standBoard, type Board, type StandingBoard } from './board';
@@ -13,7 +13,8 @@ import { Ground, placed } from './ground';
 import { Outline } from './outline';
 import { drawBoard, drawCard, fontsReady, type Label } from './paper';
 import { buildPlace, gainOf, printCard, type HallMachine, type Place, type TourPart, type Unit } from './place';
-import { liveQuad } from './liveQuad';
+import { hasScreen, liveQuad } from './liveQuad';
+import { Seat, screensOf } from './seat';
 import { warm } from './warm';
 import { aim, Visitor, type View } from './visitor';
 
@@ -80,7 +81,9 @@ export class Hall {
   private exact: ExactModels;
   /** A machine being taken apart. */
   readonly bench: Bench;
-  private benched = false;
+  /** A machine being used. */
+  readonly seat: Seat;
+  private away = false;
   private ground: Ground;
   private coming: (Promise<void> | null)[];
   private veils: (Mesh | null)[];
@@ -101,7 +104,9 @@ export class Hall {
   private outline = new Outline();
   private boards: StandingBoard[] = [];
   private printedPart = -1;
-  private live: { machine: HallMachine; quad: Mesh | null } | null = null;
+  private live: { machine: HallMachine; picture: Texture; quad: Mesh | null } | null = null;
+  /** The picture of the machine last used stays on its glass; it is the hall's own. */
+  private desktop: CanvasTexture | null = null;
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -115,6 +120,11 @@ export class Hall {
     const warmed = (root: Object3D) => warm(root, this.scene, this.renderer, this.camera, () => this.closed);
     this.exact = new ExactModels(this.renderer, this.scene, this.shelf, () => this.redraw(), warmed);
     this.bench = new Bench(this.exact, (place, machine) => BareTable.load(this.renderer, place, machine), () => this.redraw());
+    this.seat = new Seat((machine) => {
+      const quad = this.live?.machine === machine ? this.live.quad : null;
+      const model = machine.body ?? this.exact.model(machine);
+      return model && { model, screens: quad ? [quad] : screensOf(model) };
+    }, () => this.redraw());
     this.ground = new Ground(tour.parts);
     this.visitor = new Visitor(this.ground);
     this.places = tour.parts.map(() => null);
@@ -261,14 +271,103 @@ export class Hall {
       }
       this.live = null;
     }
+    if (this.desktop && this.desktop !== picture) {
+      this.desktop.dispose();
+      this.desktop = null;
+    }
     const machine = picture && this.machine(part, station);
     if (machine && picture) {
       const quad = machine.body ? liveQuad(machine.body, picture) : null;
       if (quad) machine.holder.add(quad);
-      this.live = { machine, quad };
+      this.live = { machine, picture, quad };
       this.exact.show(machine, picture);
     }
     this.redraw();
+  }
+
+  /** Whether a machine stands there with a screen of its own to use it by. */
+  usable(part: number, station: string) {
+    const machine = this.machine(part, station);
+    if (!machine) return false;
+    if (machine.body) return hasScreen(machine.body);
+    const model = this.exact.model(machine);
+    return model !== null && screensOf(model).length > 0;
+  }
+
+  /** What a station's screen shows now, on a canvas for its stream to go on from. */
+  still(part: number, station: string): HTMLCanvasElement {
+    const canvas = document.createElement('canvas');
+    [canvas.width, canvas.height] = [640, 480];
+    const machine = this.machine(part, station);
+    const picture = machine && (this.live?.machine === machine ? this.live.picture : this.exact.poster(machine));
+    const image = picture?.image as VideoFrame | HTMLImageElement | ImageBitmap | HTMLCanvasElement | null | undefined;
+    if (image) {
+      [canvas.width, canvas.height] = 'displayWidth' in image
+        ? [image.displayWidth, image.displayHeight] : [image.width, image.height];
+    }
+    // The stream's session asks for the same context again and gets this one.
+    const context = canvas.getContext('2d', { alpha: false })!;
+    try {
+      if (image) context.drawImage(image, 0, 0);
+    } catch {
+      // A frame that closed meanwhile: the glass is dark until the stream begins.
+    }
+    return canvas;
+  }
+
+  /** Brings the eye to a machine, with this canvas on its glass; false when it cannot be used here. */
+  sit(part: number, station: string, canvas: HTMLCanvasElement): boolean {
+    const machine = this.machine(part, station);
+    if (!machine) return false;
+    const texture = new CanvasTexture(canvas);
+    texture.colorSpace = SRGBColorSpace;
+    texture.flipY = false; // the models' uvs start at the top left
+    texture.minFilter = LinearMipmapLinearFilter;
+    texture.anisotropy = 8;
+    this.show(part, station, texture);
+    this.desktop = texture;
+    Object.assign(this.visitor.push, { ahead: 0, right: 0, run: false });
+    return this.seat.sit(machine);
+  }
+
+  /** The canvas on the glass has a new frame. */
+  repaint() {
+    const { desktop } = this;
+    if (!desktop) return;
+    const { width, height } = desktop.image as HTMLCanvasElement;
+    const { userData } = desktop as { userData: { size?: string } };
+    // A texture keeps the size it was first sent with.
+    if (userData.size !== `${width}x${height}`) desktop.dispose();
+    userData.size = `${width}x${height}`;
+    desktop.needsUpdate = true;
+    this.redraw();
+  }
+
+  /** Where on the picture of the machine in use a point of the page is, as shares
+   *  from its top left. Off the glass null, or with `nearest` the nearest edge. */
+  screenAt(at: [number, number], nearest = false): [number, number] | null {
+    const { screens, middle } = this.seat;
+    const uvAt = (spot: [number, number]) => {
+      this.castFrom(spot);
+      return this.ray.intersectObjects(screens, false)[0]?.uv ?? null;
+    };
+    let uv = uvAt(at);
+    if (!uv && nearest && middle) {
+      const box = this.canvas.getBoundingClientRect();
+      const { x, y } = middle.project(this.camera);
+      let inside: [number, number] = [box.left + ((x + 1) / 2) * box.width, box.top + ((1 - y) / 2) * box.height];
+      let outside = at;
+      uv = uvAt(inside);
+      for (let i = 0; i < 12; i += 1) {
+        const half: [number, number] = [(inside[0] + outside[0]) / 2, (inside[1] + outside[1]) / 2];
+        const found = uvAt(half);
+        if (found) [uv, inside] = [found, half];
+        else outside = half;
+      }
+    }
+    if (!uv) return null;
+    const [left, top, width, height] = PICTURE[this.live?.machine.id ?? ''] ?? [0, 0, 1, 1];
+    return [left + uv.x * width, top + uv.y * height];
   }
 
   takeApart(part: number, station: string, unit: Unit, say: (state: BenchState) => void) {
@@ -341,7 +440,7 @@ export class Hall {
 
   private look(now: number) {
     this.lookedAt = now;
-    if (this.bench.active) return;
+    if (this.bench.active || this.seat.active) return;
     const thing = this.free || this.pointer ? this.thingAt(this.pointer) : null;
     if (JSON.stringify(thing) === JSON.stringify(this.thing)) return;
     this.thing = thing;
@@ -383,14 +482,17 @@ export class Hall {
       return part < 0 || places[part] !== null;
     };
     const walking = visitor.update(dt, loaded);
-    const moving = this.bench.update(dt) || walking;
+    const benching = this.bench.update(dt);
+    const moving = this.seat.update(dt) || benching || walking;
     const part = Math.max(0, ground.part(...visitor.at));
     const state = { part, arrived: !visitor.moving, waiting: visitor.moving && !walking };
     const words = JSON.stringify(state);
     if (words !== this.said) { this.said = words; this.events.onMove(state); }
     const { clientWidth: wide, clientHeight: high } = this.canvas;
     const { right, bottom } = this.bench.covered;
-    const shift = this.bench.active ? [right / 2 / wide, bottom / 2 / high] : [0, this.free ? 0 : LIFT];
+    const { covered } = this.seat;
+    const shift = this.bench.active ? [right / 2 / wide, bottom / 2 / high]
+      : this.seat.active ? [0, (covered.bottom - covered.top) / 2 / high] : [0, this.free ? 0 : LIFT];
     if (shift.some((goal, i) => goal !== this.shift[i])) {
       this.shift = this.shift.map((from, i) => {
         const to = from + (shift[i] - from) * Math.min(1, dt * 6);
@@ -412,6 +514,7 @@ export class Hall {
     this.dirty = moving;
     visitor.place(this.camera);
     this.bench.place(this.camera, wide, high);
+    this.seat.place(this.camera, wide, high);
     this.camera.updateMatrixWorld();
     this.sky.position.copy(this.camera.position);
     // From inside a room only that room and the aula can be seen.
@@ -429,8 +532,9 @@ export class Hall {
     this.renderer.setClearColor(0x000000, 1);
     this.renderer.render(this.scene, this.camera);
     if (this.bench.active) this.outline.set(this.bench.chosen);
-    else if (this.benched) this.outline.set(this.shapesOf(this.thing));
-    this.benched = this.bench.active;
+    else if (this.seat.active) this.outline.set([]);
+    else if (this.away) this.outline.set(this.shapesOf(this.thing));
+    this.away = this.bench.active || this.seat.active;
     this.outline.draw(this.renderer, this.scene, this.camera);
   }
 

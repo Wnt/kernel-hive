@@ -44,6 +44,10 @@
  "page": {
   "maker_year": "Compaq, 1999-2000",
   "intro": "A small Pentium III office computer of the kind that ran Windows 2000 Professional, with Compaq's 15-inch MV540 monitor on top.",
-  "dims": [["Computer", "318 x 90 x 371 mm (Compaq QuickSpecs)"], ["Monitor", "368 x 397 x 413 mm (Compaq manual)"], ["Keyboard", "457 x 38 x 165 mm (Compaq QuickSpecs)"], ["Mouse", "about 64 x 38 x 123 mm (from photos, height estimated)"]],
+  "dims": [["Computer", "318 x 90 x 371 mm (Compaq QuickSpecs)"], ["Monitor", "368 x 397 x 413 mm (Compaq manual)"], ["Keyboard", "457 x 38 x 165 mm (Compaq QuickSpecs)"], ["Mouse", "about 64 x 38 x 123 mm (from photos, height estimated)"],
+   ["Inside", "The processor board is measured in a 4K video frame taken straight from above and checked against the rear sockets. Riser board, drives, supply and cage come from frames of three opened machines of the same small case."],
+   ["Estimates inside", "Both solder sides, the tracks between the parts, the height of the cooler, the undersides and rear ends of the drives, and the way the flat cables run."]],
   "cams": [["Overview", [-0.62, 0.62, 1.15], [0, 0.18, 0.02]], ["Front", [0.05, 0.2, 0.85], [0, 0.06, 0.16]], ["Screen", [-0.45, 0.42, 0.75], [0, 0.32, 0.14]], ["Keyboard", [-0.02, 0.42, 0.66], [-0.02, 0.02, 0.31]], ["Rear", [0.25, 0.5, -1.4], [0, 0.2, 0]], ["Ports", [-0.03, 0.12, -0.5], [-0.02, 0.04, -0.2]]]
- }}
+ },
+ "open": [{"unit": "deskproen", "name": "Computer", "views": {"0": [[-0.45, 0.42, 0.72], [0, 0.03, 0.0]], "3": [[-0.42, 0.72, 1.0], [-0.1, 0.13, -0.06]], "9": [[-0.402, 1.24, 1.556], [-0.047, 0.096, 0.023]]}}]
+}

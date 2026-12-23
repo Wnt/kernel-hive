@@ -14,7 +14,7 @@ import { gainOf, type HallMachine, type Lamp, type Place } from './place';
 
 /** The part of a station's picture that fills its glass, where the emulator draws a wide
  *  black border round it: left, top, width, height as shares of the picture. */
-const PICTURE: Record<string, [number, number, number, number]> = { amiga: [0.148, 0.13, 0.704, 0.74] };
+export const PICTURE: Record<string, [number, number, number, number]> = { amiga: [0.148, 0.13, 0.704, 0.74] };
 
 const DESK = 0.72;
 const NEAR = 6.5;
@@ -162,6 +162,18 @@ export class ExactModels {
     if (!exact) return;
     this.dress(exact, exact.far);
     if (exact.near instanceof Object) this.dress(exact, exact.near);
+  }
+
+  /** The model that stands there now: the near one once it has arrived. */
+  model(machine: HallMachine): Object3D | null {
+    const exact = this.all.find((candidate) => candidate.machine === machine);
+    return exact ? (exact.near instanceof Object ? exact.near : exact.far) : null;
+  }
+
+  /** The poster on a machine's glass. */
+  poster(machine: HallMachine): Texture | null {
+    const exact = this.all.find((candidate) => candidate.machine === machine);
+    return exact?.sharp ?? exact?.screen ?? null;
   }
 
   /** Its simpler model, to find out what a ray hits. */
