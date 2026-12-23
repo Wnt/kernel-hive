@@ -102,7 +102,7 @@ export class Hall {
   ) {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.toneMapping = AgXToneMapping;
-    this.darkroom = new Darkroom(this.renderer);
+    this.darkroom = new Darkroom(this.renderer, (draw) => this.exact.plainly(draw));
     this.scene.add(this.sky);
     const warmed = (root: Object3D) => {
       this.keys.prepare(root);
@@ -174,7 +174,7 @@ export class Hall {
       this.scene.add(place.group);
       this.places[index] = place;
       this.exact.surround(place);
-      if (!index) this.darkroom.letSunIn(place);
+      this.darkroom.open(place, !index);
       const veil = this.veils[index];
       if (veil) this.scene.remove(veil);
       if (!index) this.standBoards(place);

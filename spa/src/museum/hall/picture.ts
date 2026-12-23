@@ -10,7 +10,7 @@ import {
 } from 'three';
 import { LEAN } from './lean';
 import type { Place } from './place';
-import { MIRROR, underFloor } from './shine';
+import { floorInSight, MIRROR, mirroringFloors, underFloor } from './shine';
 
 /** Height of what the floor mirrors: above the carpets, which lie on it. */
 const ABOVE = 0.02;
@@ -155,12 +155,17 @@ class Picture {
   private size = new Vector2();
   /** 1 while one walks, 0 at a machine, whose screen is to be read. */
   private airy = 1;
+  private floors: ReturnType<typeof mirroringFloors> = [];
 
-  constructor(private renderer: WebGLRenderer) {
+  /** `plainly` draws the hall with only so much in it as a blurred mirror shows. */
+  constructor(private renderer: WebGLRenderer, private plainly: (draw: () => void) => void) {
     this.sheet.frustumCulled = false;
     this.under.matrixAutoUpdate = false;
     this.under.matrixWorldAutoUpdate = false;
   }
+
+  /** Floors that mirror, for which the hall is drawn a second time. */
+  lay(walls: Mesh[]) { this.floors.push(...mirroringFloors(walls)); }
 
   /** Finds out where the sun falls through the dome. Nothing in the hall moves, so once is enough. */
   shine(walls: Mesh[], dome: Vector3) {
@@ -221,7 +226,7 @@ class Picture {
     Object.assign(MIRROR.mirror, { value: null });
     MIRROR.mirrored.value = 0;
     renderer.setRenderTarget(this.floor);
-    renderer.render(scene, under);
+    this.plainly(() => renderer.render(scene, under));
     MIRROR.mirror.value = this.floor.texture;
     MIRROR.mirrored.value = this.airy;
   }
@@ -234,9 +239,14 @@ class Picture {
     this.airy += (goal - this.airy) * Math.min(1, dt * 5);
     if (Math.abs(this.airy - goal) < 0.01) this.airy = goal;
     (MIRROR.screen.value as Vector2).copy(this.size);
-    if (this.airy) this.mirror(scene, camera);
+    // Only the entrance hall has such a floor: elsewhere it is seldom in the picture.
+    const mirrored = this.airy > 0 && floorInSight(this.floors, camera);
+    if (mirrored) this.mirror(scene, camera);
     renderer.setRenderTarget(this.drawn);
+    // Where everything stands was worked out for the mirror just now.
+    scene.matrixWorldAutoUpdate = !mirrored;
     renderer.render(scene, camera);
+    scene.matrixWorldAutoUpdate = true;
     MIRROR.mirrored.value = 0;
     MIRROR.mirror.value = null;
 
@@ -317,16 +327,18 @@ export class Darkroom {
   /** Too slow: the shaders for the plain way are being made. */
   private leaving = false;
 
-  constructor(private renderer: WebGLRenderer) {
+  constructor(private renderer: WebGLRenderer, plainly: (draw: () => void) => void) {
     const able = renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float');
-    this.picture = LEAN || !able ? null : new Picture(renderer);
+    this.picture = LEAN || !able ? null : new Picture(renderer, plainly);
   }
 
   /** Whether things that come now will be drawn on a picture first, which takes other shaders than the page. */
   get develops() { return this.picture !== null && !this.leaving; }
 
-  /** The entrance hall is the one with clear glass in its roof. */
-  letSunIn({ walls, group }: Pick<Place, 'walls' | 'group'>) {
+  /** A place now stands in the hall. The entrance hall is the one with clear glass in its roof. */
+  open({ walls, group }: Pick<Place, 'walls' | 'group'>, sunny: boolean) {
+    this.picture?.lay(walls);
+    if (!sunny) return;
     const shell = new Box3().setFromObject(group.children.reduce((a, b) => (tall(b) > tall(a) ? b : a)));
     this.picture?.shine(walls, shell.max);
   }

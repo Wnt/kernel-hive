@@ -1,7 +1,10 @@
 // What the baked light cannot hold, because it changes with the eye: the hall
 // mirrored in copper, lacquer and polished stone, and the bloom of a carpet's pile
 // seen from low down.
-import { BufferAttribute, Matrix4, Vector2, Vector3, type BufferGeometry, type IUniform } from 'three';
+import {
+  Box3, BufferAttribute, Frustum, Matrix4, Vector2, Vector3,
+  type BufferGeometry, type IUniform, type Material, type Mesh, type PerspectiveCamera, type ShaderMaterial,
+} from 'three';
 
 /** rough: 0 a mirror, 1 plaster. head: how much is thrown back straight on, more
  *  the flatter one looks. metal: its own colour is in the mirror, not under it.
@@ -43,6 +46,9 @@ export const SHINE_VERTEX_MAIN = `
   vNormalAt = mat3(modelMatrix) * normal;
   vAt = (modelMatrix * vec4(position, 1.0)).xyz;`;
 
+/** Metres above and below the ground within which a floor mirrors the hall. */
+const FLAT = 0.03;
+
 export const SHINE_FRAGMENT = `
   uniform samplerCube around;
   uniform vec3 middle;
@@ -79,7 +85,7 @@ export const SHINE_FRAGMENT = `
     // A thin pipe turns so much from one pixel to the next that it would sparkle.
     float blur = max(rough * 7.0, log2(max(length(fwidth(way)) * 128.0, 1.0)));
     vec3 back = textureLod(around, from + way * far, blur).rgb;
-    float ground = flatFloor * step(0.95, up.y) * step(abs(vAt.y), 0.03) * mirrored;
+    float ground = flatFloor * step(0.95, up.y) * step(abs(vAt.y), ${FLAT}) * mirrored;
     if (ground > 0.0) {
       vec2 at = gl_FragCoord.xy / screen;
       back = mix(back, inFloor(vec2(1.0 - at.x, at.y), 1.2 + rough * 6.0 * smoothstep(0.0, 0.5, facing)), ground);
@@ -185,6 +191,22 @@ export function smoothNormals(geometry: BufferGeometry) {
     (sum.lengthSq() ? sum.normalize() : look).toArray(own, i * 3);
   }
   geometry.setAttribute('normal', new BufferAttribute(own, 3));
+}
+
+/** Where among a place's shapes a floor mirrors the hall itself. */
+export function mirroringFloors(walls: Mesh<BufferGeometry, Material | Material[]>[]): { floor: Mesh; box: Box3 }[] {
+  return walls.filter(({ material }) => (material as ShaderMaterial).uniforms.flatFloor?.value).map((floor) => {
+    const box = new Box3().setFromObject(floor);
+    box.min.y = Math.max(box.min.y, -FLAT);
+    box.max.y = Math.min(box.max.y, FLAT);
+    return { floor, box };
+  });
+}
+
+/** Whether any of them can be in the picture. */
+export function floorInSight(floors: { floor: Mesh; box: Box3 }[], { projectionMatrix, matrixWorldInverse }: PerspectiveCamera) {
+  const sight = new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(projectionMatrix, matrixWorldInverse));
+  return floors.some(({ floor, box }) => floor.parent?.visible !== false && sight.intersectsBox(box));
 }
 
 /** The camera under the floor that sees what the floor at height `y` mirrors: the eye's

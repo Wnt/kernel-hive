@@ -294,6 +294,18 @@ export class ExactModels {
     }
   }
 
+  /** Draws the far versions only: all one can tell of a machine in the floor. */
+  plainly(draw: () => void) {
+    const near = this.all.filter((exact) => exact.near instanceof Object && exact.near.visible);
+    const swap = (plain: boolean) => near.forEach((exact) => {
+      (exact.near as Object3D).visible = !plain;
+      exact.far.visible = plain;
+    });
+    swap(true);
+    draw();
+    swap(false);
+  }
+
   private fetchNear(exact: Exact) {
     exact.near = 'coming';
     const picture = exact.screen ? pictureOf(exact.machine) : null;
