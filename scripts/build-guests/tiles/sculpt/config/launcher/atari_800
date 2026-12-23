@@ -1,0 +1,6 @@
+<launcher priority="-2" pkg="nfeske/pkg/atari800/2025-09-06">
+	<route>
+		<service name="Gui"> <child name="wm"/> </service>
+		<service name="File_system"> <child name="recall_fs"/> </service>
+	</route>
+</launcher>

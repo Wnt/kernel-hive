@@ -1,0 +1,7 @@
+<launcher priority="-2" pkg="nfeske/pkg/numptyphysics/2025-05-11">
+	<route>
+		<service name="Gui"> <child name="wm"/> </service>
+		<service name="Gpu"> <child name="black_hole"/> </service>
+		<service name="ROM" label_prefix="mesa_gpu"> <child name="software_gl"/> </service>
+	</route>
+</launcher>

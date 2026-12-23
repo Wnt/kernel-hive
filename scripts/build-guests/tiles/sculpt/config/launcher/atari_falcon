@@ -1,0 +1,11 @@
+<launcher priority="-2" pkg="nfeske/pkg/hatari/2025-06-18">
+	<route>
+		<service name="Gui"> <child name="wm"/> </service>
+		<service name="Gpu"> <child name="black_hole"/> </service>
+		<service name="ROM" label_prefix="mesa_gpu"> <child name="software_gl"/> </service>
+		<service name="File_system"> <child name="recall_fs"/> </service>
+		<service name="Rtc"> <child name="system_clock"/> </service>
+		<service name="Play"> <child name="black_hole"/> </service>
+		<service name="Record"> <child name="black_hole"/> </service>
+	</route>
+</launcher>
