@@ -2,7 +2,7 @@
 // rooms' entrances: the exhibition's own words, drawn on a canvas.
 import { CanvasTexture, SRGBColorSpace } from 'three';
 
-export interface Label { name: string; machine?: string; year: number | string }
+export interface Label { name: string; machine?: string; year: number | string; blurb?: string }
 
 const INK = '#251b19';
 const SOFT = '#5f524c';
@@ -58,37 +58,43 @@ function write(pen: CanvasRenderingContext2D, text: string, at: {
   return at.y + lines.length * step;
 }
 
-/** The card beside a machine, the shape of an A5 sheet: only what can be read from
- *  the table's edge. The rest is on the page it opens. */
-export function drawCard({ name, machine, year }: Label, color: string, picture: CanvasImageSource | null) {
-  const [w, h, edge] = [480, 681, 30];
+const LONGEST = 155;
+
+/** The part of a catalogue note that a card has room for: its first sentence, or
+ *  what that says before its dash. Nothing when that is too long as well. */
+export function inShort(blurb: string): string {
+  const [sentence] = blurb.split(/(?<=[.!?])\s+(?=[\p{Lu}\d“"])/u);
+  const short = [sentence, `${sentence.split(' — ')[0].replace(/[\s,;:.]+$/, '')}.`].find((text) => text.length <= LONGEST) ?? '';
+  // "(build 327. The …" was no end of a sentence.
+  return short.split('(').length === short.split(')').length ? short : '';
+}
+
+/** The card beside a machine, the shape of an A5 sheet: the year, the name and a
+ *  few words. The rest is on the page it opens. */
+export function drawCard({ name, machine, year, blurb = '' }: Label, color: string) {
+  const [w, h, edge] = [480, 681, 34];
   const pen = sheet(w, h);
   const width = w - edge * 2;
-  const foot = h - 84;
+  const foot = h - edge;
   pen.fillStyle = color;
-  pen.fillRect(0, 0, w, 14);
-  let y = 40;
-  if (picture) {
-    const { width: pw, height: ph } = picture as ImageBitmap;
-    const tall = Math.min(250, (w * ph) / pw);
-    pen.drawImage(picture, 0, 0, pw, (tall * pw) / w, 0, 14, w, tall); // the top of a tall picture
-    y = 14 + tall + 20;
-  }
-  y = write(pen, String(year), { x: edge, y, width, most: 1, weight: 700, size: 60, color, leading: 1.1 });
+  pen.fillRect(0, 0, w, 16);
+  const measure = (part: string) => pen.measureText(part).width;
+  let y = write(pen, String(year), { x: edge, y: 48, width, most: 1, weight: 700, size: 72, color, leading: 1.1 });
   // A long name is set smaller sooner than cut.
-  const size = [66, 56, 46, 40].find((one) => {
+  const size = [68, 58, 48, 40].find((one) => {
     pen.font = font(700, one);
-    const measure = (part: string) => pen.measureText(part).width;
-    return name.split(/\s+/).every((word) => measure(word) <= width)
-      && wrap(measure, name, width, 9).length * one * 1.08 < foot - y - (machine ? 50 : 10);
+    return name.split(/\s+/).every((word) => measure(word) <= width) && wrap(measure, name, width, 9).length <= 3;
   }) ?? 34;
-  y = write(pen, name, { x: edge, y: y + 4, width, most: 4, weight: 700, size, color: INK, leading: 1.08 });
-  if (machine && machine !== name && y < foot - 46) {
-    write(pen, machine, { x: edge, y: y + 8, width, most: 1, weight: 500, size: 32, color: SOFT });
+  y = write(pen, name, { x: edge, y: y + 8, width, most: 4, weight: 700, size, color: INK, leading: 1.08 });
+  if (machine && machine !== name) {
+    y = write(pen, machine, { x: edge, y: y + 10, width, most: 2, weight: 500, size: 32, color: SOFT });
   }
-  pen.fillStyle = color;
-  pen.fillRect(0, foot, w, h - foot);
-  write(pen, 'Read more', { x: edge, y: foot + 20, width, most: 1, weight: 700, size: 46, color: '#fff' });
+  const words = inShort(blurb);
+  const small = words && [36, 33, 30].find((one) => {
+    pen.font = font(500, one);
+    return wrap(measure, words, width, 99).length * one * 1.3 <= foot - y - 26;
+  });
+  if (small) write(pen, words, { x: edge, y: y + 26, width, most: 99, weight: 500, size: small, color: INK, leading: 1.3 });
   return printed(pen);
 }
 
