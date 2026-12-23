@@ -1,5 +1,5 @@
 {
-  "version": "4929dc3bdd74",
+  "version": "4819e4759150",
   "files": {
     "atlas.webp": {
       "size": 2280822,
@@ -318,12 +318,12 @@
       "sha256": "e56be2fa0652eb97eb27ae0d1a2ef51f40dd5ea203a7b1e877e88474e8c370bd"
     },
     "hq/dc5800.far.glb.gz": {
-      "size": 180744,
-      "sha256": "039a136622b45824b0576afd3c2d9ea72513aa1e3798a5b34052a9daa72ec7fd"
+      "size": 180819,
+      "sha256": "7eb48f17c48a1fb3a970b622e138930206b52623293212564ca76eec68b19193"
     },
     "hq/dc5800.near.glb.gz": {
-      "size": 1749075,
-      "sha256": "2a69d434e6fba8bc6579e37aa76ae63bd587450b89ceaf040e2fb1056b8f3ea6"
+      "size": 1764752,
+      "sha256": "06f80cf65a01775f069136127c77ae3c4300a81e2af1a2d9fe22428f7078e1e1"
     },
     "hq/dc5800.open.glb.gz": {
       "size": 2485797,
@@ -738,12 +738,12 @@
       "sha256": "e737da2e803bd660601243956e0b56039f6d1946ee577f3c933bc4954cb7bb7e"
     },
     "hq/mon_l1950g.far.glb.gz": {
-      "size": 56173,
-      "sha256": "b6f61ee23929a143d75020a72d769b9e577b409560219764f3b7dc192fb66c03"
+      "size": 56126,
+      "sha256": "b71fa0d76b67e56e8ebb6b4d46f799218ac32c0d697aae804775e2e32b0c5bc5"
     },
     "hq/mon_l1950g.near.glb.gz": {
-      "size": 618467,
-      "sha256": "2cafa36c5399335c1b2a2f70b901b315c2fb9ec6659823feb02cf9e3fda6d0c2"
+      "size": 624255,
+      "sha256": "aedc4af05fb817f7b66c3ca8d6e69b18ff38bdbd399119f5a384325f0198c111"
     },
     "hq/mon_mv540.far.glb.gz": {
       "size": 225216,
