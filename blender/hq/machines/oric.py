@@ -138,3 +138,6 @@ def build(a, arts):
         },
         "bays": {"system": ((x - 98, y + 62, z + 19), (x + 98, y + 146, z + 30))},
     }
+
+
+from machines.oric_open import open_art, open_kit  # noqa: E402, F401

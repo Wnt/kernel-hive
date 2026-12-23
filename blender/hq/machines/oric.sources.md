@@ -47,3 +47,28 @@ on the upper side and 1.5 mm on the rear and the underside. The key pitch itself
 The mains adaptor plugs straight into a wall socket (`photos/206779468178/03`, `video/cables/muuntaja-uk-pistoke-vLXbpS3Gwhs-05m15s.jpg`), so it is not on the
 desk and is not modelled: its low-voltage lead runs past the left side of the television and ends at the rear edge of the desk, like the mains lead of the set.
 The board, its chips and the speaker (`more/sisus-*.jpg`) are not modelled yet; the bay is empty for them.
+
+## Inside
+
+The opened machine (`oric_open.py`, `oric_openboard.py`, `oric_inart.py`; places in `oric_layout.py` and `oric_layout_tracks.py`) follows one real
+Atmos of 1984 (date codes 8411 to 8416). Its board is the one of the Oric-1: it is printed "ORIC-1, Designed by TANGERINE COMPUTER SYSTEMS Ltd,
+issue 4". Pictures of an Oric-1 were not used for parts that differ (keyboard, case). Photos were used for comparison and measuring only; boards
+and labels are drawn from the tables.
+
+| Part | Basis | Source |
+|---|---|---|
+| Main board outline, places of the parts, prints | SCALED: a still squared up on its corners, scale from the 0.1 in pin rows; 203.2 x 135.4 mm; it meets the openings of the closed model within about 1.5 mm | video vLXbpS3Gwhs 15m20s; checked with 13m45s, 15m45s and videos FxXmP9deeKk, pFL_ |
+| Tracks, parts side | measured where they are visible (round the loudspeaker, IC4, IC10, IC11, the ROM and the 6502A line by line); those under the loudspeaker and the chips ESTIMATE | same |
+| Solder side | heavy tracks, magnet and part of the bundles from a slanted still, about a third of the board out of sight there; short runs between pins ESTIMATE | vLXbpS3Gwhs 15m55s |
+| Keyboard board, solder side | SCALED: tracks, joints and screws measured, 264 x 131.7 mm; print KUOTIANG 3394V-0 (another machine has a Stackpole board) | vLXbpS3Gwhs 14m35s |
+| Keyboard, side of the keys | switches at the places of the keycaps; 4051, wire links, black webs, guides of the space bar; plungers are open square tubes with a contact strip, heights ESTIMATE. The laminate is drawn dark along the edge of the case opening, where it lies in the shade | FxXmP9deeKk 10m30s, vLXbpS3Gwhs 15m10s |
+| Posts and bosses of the upper half | places from the screw holes of the boards; heights ESTIMATE | FxXmP9deeKk 11m05s |
+| Floor of the red half | holes and slots of the closed model; collars and the mark of the mould by eye | FxXmP9deeKk 12m35s |
+| Height and slope of the main board | rear edge from the sockets of the closed model; 1.3 degrees ESTIMATE from the room over the floor | JE_J6myNk3k 03m15s |
+| Heights of the parts, depth of the loudspeaker, cooling fins (five a side) | ESTIMATE from slanted stills | JE_J6myNk3k 03m15s |
+| Order of opening | turned over, label and six screws, red half, three board screws, plug of the keyboard, five keyboard screws | videos above |
+
+Round sockets: the plastic is as black as the headers beside it (JE_J6myNk3k 03m15s), so the closed model has it at #1c1c1e; behind the front plate SK1 has a round barrel and SK2 a body with a notch.
+
+Chips: 6502A (Synertek), 6522A (Synertek), AY-3-8912, ULA HCS 10017, one 16 KB ROM (the second ROM place is empty), eight TMS4164-15, regulator TDB2905SP.
+Shown apart for the visitor although soldered in the real machine: all chips but the ULA and the ROM, the loudspeaker, the modulator and the regulator.
