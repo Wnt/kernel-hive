@@ -170,6 +170,16 @@ while every line of its own output claimed success — and **no
 and no substitution at all. (`grep -E` is absent too; `egrep` is the portable
 spelling here.)
 
+## Start.Demos
+
+The desktop icon `Start.Demos` opens `http://localhost/Demos`: SGI's demo guide, on the
+workstation's own Apache, which is off in the golden. Netscape then tries
+`www.localhost.com`, which the wildcard DNS answers, and the visitor got the 404 page.
+The corpus now has a page at that address, written by the museum, about the demos on
+this workstation. Its source is `scripts/retronet/web/museum-pages/`;
+`install-proxy.sh --apply pages` puts it in the corpus. Seen in Netscape on the station
+on 2026-12-23. It describes that desktop, so check it again when the golden changes.
+
 ## The second trap: a clone teardown that disarmed the live exhibit
 
 Met on 2026-08-24, during this join's own teardown, and fixed in
