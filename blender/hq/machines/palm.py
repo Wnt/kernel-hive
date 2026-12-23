@@ -112,3 +112,6 @@ def build(a, arts):
         },
         "bays": {"system": bay()},
     }
+
+
+from machines.palm_open import open_art, open_kit  # noqa: E402,F401

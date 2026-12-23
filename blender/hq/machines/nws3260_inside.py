@@ -414,6 +414,15 @@ def open_kit(a, arts, built):
     P, up, UP = op.Part, op.move, lambda s, z, span=(0, 1): op.move(s, (0, 0, z), span)
     rims = [o for o in base["tray"] if o.name.startswith("rim")]
     _, bar = cover.split_rim(rims[0])
+    # hidden pockets: behind the bezel of the floppy drive, and in the cover's bar where the drive's front end stands
+    geo.cut(rims[0], [geo.box("pocket", (13, 107.8, 14.4), (174.5, 19.4, 20.8), None, 0)])
+    geo.cut(
+        bar,
+        [
+            geo.box("pocket", (161, 13, 20), (77.5, -26.5, 18), None, 0),
+            geo.box("pocket", (8, 13, 20), (-154, -26.5, 18), None, 0),
+        ],
+    )
     for o in base[
         "tray"
     ]:  # the rear wall is recessed where the connector panel stands; closed, nobody sees the two meet
@@ -430,11 +439,11 @@ def open_kit(a, arts, built):
     for g in (*sheets.values(), tray):
         plated(g, {"zinc": m["sheet"]})
     turn = [UP(4, 100, (0, 0.4)), op.hinge(4, (-192, 0, -2), (0, 1, 0), -180, (0.25, 1))]
-    out = [UP(7, 130, (0, 0.6)), up(7, (0, 235, 0), (0.55, 1))]  # supply, fan and leads together
+    out = [UP(7, 130, (0.14, 0.66)), up(7, (0, 235, 0), (0.6, 1))]  # supply, fan and leads together
     # main board: front edge up over the wall and the front posts, forward by the length of its slots until the connectors
     # leave their openings, then up off the tall posts and level again
     foot = (0, lay.Y0 + 268, ZB)
-    pull = [op.hinge(10, foot, (1, 0, 0), 13, (0.6, 1)), up(10, (0, -8.3, 0), (0, 0.25)), up(10, (0, -0.7, 0), (0.28, 0.38)), UP(10, 105, (0.27, 1)),
+    pull = [op.hinge(10, foot, (1, 0, 0), 13, (0.6, 1)), up(10, (0, -8.3, 0), (0.025, 0.26)), up(10, (0, -0.7, 0), (0.28, 0.38)), UP(10, 105, (0.27, 1)),
             up(10, (0, -7, 0), (0.6, 1)), op.hinge(10, foot, (1, 0, 0), -13, (0, 0.27))]  # fmt: skip
     parts = [
         P("base", "Lower case", [*base["tray"], *tray], ao=(1536, 1024), note="Posts pass through the main board and carry the metal frame."),
@@ -445,12 +454,12 @@ def open_kit(a, arts, built):
         P("panel_top", "Top cover", top, turn, ao=(1536, 1024), note="The display stays on it."),
         P("panel_lid", "Display", shell["panel_lid"], [op.hinge(3, lids.HINGE, (1, 0, 0), lids.CLOSED - lids.OPEN)], "panel_top", ao=(1536, 1024), note="11-inch monochrome LCD, 1120 by 780 dots."),
         P("screen", "Picture", shell["screen"], [op.hinge(3, lids.HINGE, (1, 0, 0), lids.CLOSED - lids.OPEN)], "panel_top"),
-        P("connector_display", "Display cable", units.display_cable(m, uv, rects), [UP(5, 60, (0, 0.2)), up(5, (-150, 60, 30), (0.15, 0.45))], note="Passes through a ferrite clamp to the middle of the main board."),
+        P("connector_display", "Display cable", units.display_cable(m, uv, rects), [UP(5, 60, (0, 0.2)), up(5, (-165, 60, 30), (0.15, 0.45))], note="Passes through a ferrite clamp to the middle of the main board."),
         P("floppy", "Floppy drive", units.floppy(m, uv, rects, base["floppy"]), [UP(5, 80, (0.3, 0.6)), up(5, (215, -40, 0), (0.55, 1))], ao=(1024, 512), note="3.5-inch, under the palm rest."),
         P("hdd", "Hard disk", units.hard_disk(m, uv, rects), [UP(6, 90, (0.15, 0.55)), up(6, (235, 40, 0), (0.45, 1))], ao=(1024, 512), note="Seagate ST1480N, 426 MB, SCSI."),
         P("psu", "Power supply", sheets["psu"], out, ao=(1024, 512), note="Sony APS-09, 100 to 240 V."),
         P("fan", "Fan", sheets["fan"], [*out, up(7, (-40, 0, 0), (0.6, 1))], ao=(512, 512), note="Blows out through the grille at the left rear corner."),
-        P("connector_power", "Main board power lead", units.power_leads(m, uv, rects), out),
+        P("connector_power", "Main board power lead", units.power_leads(m, uv, rects), [UP(7, 4.5, (0, 0.06)), up(7, (0, -3.4, 0), (0.05, 0.14)), *out]),
         P("connector_disk", "Disk power lead", units.disk_leads(m, uv, rects), [up(6, (-9, 0, 14), (0, 0.15)), *out]),
         P("frame", "Metal frame", sheets["frame"], [UP(8, 215, (0, 0.7)), up(8, (110, 260, 0), (0.6, 1))], ao=(1024, 1024), note="Carries the drives and the supply above the main board."),
         P("card_serial", "Serial card RSL-01", serial_card(m, uv, rects, flat, base["card"]), [up(9, (0, 150, 0))], ao=(512, 512), note="One more RS-232C port, in the expansion slot."),

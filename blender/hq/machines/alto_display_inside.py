@@ -242,10 +242,23 @@ def tube_bits(k):
     k.at().wire([(p[0], p[1] - 14 * abs(2 * i / 14 - 1) ** 3, p[2]) for i, p in enumerate(pts)], 2.6, "spring", 6)
 
 
+def hoop(k, prof, col, n):
+    """Turned ring round the y axis, open in the middle: closed outline of (radius, distance), outer side first."""
+    rings = []
+    for r, d in prof:
+        rings.append(
+            k._add([(r * math.sin(2 * math.pi * i / n), d, r * math.cos(2 * math.pi * i / n)) for i in range(n)])
+        )
+    for a, b in zip(rings, rings[1:] + rings[:1], strict=True):
+        for i in range(n):
+            j = (i + 1) % n
+            k.poly([a + i, a + j, b + j, b + i], col)
+
+
 def yoke(k):
     """Deflection coil: white flange, black core, two red windings with tape, white ring with the centring magnets."""
-    k.at().tube([(20, 186), (52, 186), (54, 188), (54, 191), (48, 193), (44, 196)], "yokewhite", "y", 32)
-    k.at().tube([(43, 194), (41, 200), (31, 238)], "ferrite", "y", 24)
+    hoop(k.at(), [(52, 186), (54, 188), (54, 191), (48, 193), (44, 196), (36, 196), (40, 186)], "yokewhite", 32)
+    hoop(k.at(), [(43, 194), (41, 200), (31, 238), (16.5, 238), (16.5, 216), (36, 194)], "ferrite", 24)
     for up in (1, -1):
         rows = []
         for y, r in ((195, 47), (198, 48.5), (216, 43.5), (236, 37), (239, 34)):
@@ -273,13 +286,9 @@ def yoke(k):
         ]
         n = k._add(q)
         k.poly([n, n + 1, n + 2, n + 3] if up < 0 else [n + 3, n + 2, n + 1, n], "tapes")
-    k.at().tube(
-        [(33, 239), (38, 240), (38, 247), (36.6, 247.6), (36.6, 248.4), (38, 249), (38, 256), (34, 258), (19, 258)],
-        "yokewhite",
-        "y",
-        32,
-    )
-    k.at().tube([(19, 258), (19, 266), (17, 267)], "steel", "y", 20)
+    ring = [(33, 239), (38, 240), (38, 247), (36.6, 247.6), (36.6, 248.4), (38, 249), (38, 256), (34, 258), (16.5, 258)]
+    hoop(k.at(), [*ring, (16.5, 239)], "yokewhite", 32)
+    hoop(k.at(), [(19, 258), (19, 266), (17, 267), (16.5, 267), (16.5, 258)], "steel", 20)
     for a in (40, 160, 280):
         c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
         bar(k, 37 * c - 3, 37 * c + 3, 244, 252, 37 * s - 3, 37 * s + 3, "ferrite")
@@ -506,9 +515,10 @@ def board(k):
 def edge_plug(k):
     """Blue edge connector on the side of the board."""
     x, y = -BX - 1, BY + 0.8
-    bar(k, x - 12, x, y - 5, y + 5, -92, -18, "blueplug")
-    bar(k, x - 9, x - 3, y - 4, y + 4, -18, -10, "blueplug")
-    bar(k, x - 9, x - 3, y - 4, y + 4, -100, -92, "blueplug")
+    f = y - 2.2  # flat in front, where it runs along the post of the frame
+    bar(k, x - 12, x, f, y + 5, -92, -18, "blueplug")
+    bar(k, x - 9, x - 3, f, y + 4, -18, -10, "blueplug")
+    bar(k, x - 9, x - 3, f, y + 4, -100, -92, "blueplug")
     cols = ("orange", "yellow", "white", "greyw", "red", "green", "white", "red", "yellow", "black")
     for i, c in enumerate(cols):
         z = -28 - 6 * i

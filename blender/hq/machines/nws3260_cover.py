@@ -34,6 +34,8 @@ def cover_inside(m, uv, rects):
             holes.append(geo.box("h", (3.5, 3.5, 9), (x if i < 4 else x + 6, y, z0 - 3), None, 0))
     for q in (-1, 1):  # slots for the tabs of the keyboard brackets
         holes.append(geo.box("t", (4.4, 13, 9), (q * 163.4, -71.4, z0 - 3), None, 0))
+    for q in (-1, 1):  # its rear corners clear the tray's rim on the way up
+        holes.append(geo.box("r", (18, 4, 9), (q * 162.4, y1 + 0.1, z0 - 3), None, 0))
     geo.cut(ob, holes)
     k = bits.Kit(uv, rects)
     for i in (0, 1, 3):
