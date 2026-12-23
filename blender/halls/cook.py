@@ -205,6 +205,8 @@ def exhibit_pieces(helper, out, exact, cards):
                 p, uv, colour, faces = split_long(p, uv, colour, faces)
             elif helper.placed[order] in helper.cards:
                 p = p - (p[:, 0].mean(), p[:, 1].min(), p[:, 2].mean()) + helper.cards[helper.placed[order]]
+            elif station in helper.solid:
+                p = p + collection.clear_card(p.min(0), p.max(0), helper.solid[station])
             data = b"".join([np.column_stack([np.round(p * helper.scale), np.zeros(len(p))]).astype("<i2").tobytes(),
                              np.round(uv * 65535).astype("<u2").tobytes(), np.round(colour * 255).astype("u1").tobytes(),
                              faces.astype("<u2").tobytes()])
@@ -590,7 +592,7 @@ def write(args, kit, spec, names, big, small, exhibits, helper, lights, save=sav
     save(args.out / f"{args.part}-light.png", pack(pixels))
     for entry, light in patches:
         save(args.out / f"{args.part}-{entry['file']}.png", pack(light))
-    blob, meshes = bytearray(), []
+    blob, meshes, dark = bytearray(), [], {}
 
     def put(array):
         offset = len(blob)
@@ -616,6 +618,13 @@ def write(args, kit, spec, names, big, small, exhibits, helper, lights, save=sav
         return np.column_stack([light, np.zeros(len(light), "u1")])
 
     small_bytes = with_alpha(pack(small_light))
+    # A band that faces the wrong way takes its light from inside, and shows as a black line.
+    for i, name in enumerate(names):
+        for f in (f for f, m in zip(small["faces"], small["which"]) if m == i):
+            if small_light[list(f)].max() < 0.004:
+                dark[name] = dark.get(name, 0) + 1
+    if dark:
+        print("black small faces:", dark)
     for i, name in enumerate(names):
         chosen = big["faces"][big["which"] == i]
         if len(chosen):
@@ -628,6 +637,7 @@ def write(args, kit, spec, names, big, small, exhibits, helper, lights, save=sav
     for key, (station, frame) in zip(helper.placed, helper.machines):
         about = helper.about[station]
         machines.append({"key": key, "id": station, "name": about["name"], "year": about["year"],
+                         "floor": station in helper.floor,  # its feet are not at table height
                          "matrix": frame.T.ravel().round(5).tolist()})  # column by column, as three.js has it
     start = 0
     for piece in exhibits:
@@ -674,7 +684,8 @@ def main():
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     exact = collection.exact_pieces(args.hq) if args.hq else {}
-    helper = (collection.Helper(args.out, exact, collection.boxes(args.hq), collection.standing(args.hq)) if args.hq
+    helper = (collection.Helper(args.out, exact, collection.boxes(args.hq), collection.standing(args.hq),
+                                collection.solid_parts(args.hq), collection.loose_ends(args.hq)) if args.hq
               else collection.Helper(args.out))
     kit = Kit()
     concept = importlib.import_module(args.concept)

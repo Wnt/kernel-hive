@@ -461,10 +461,18 @@ def entrance_stop(z):
 TALL = ("hpuxvue", "sunos414", "indyr4400", "solaris")  # one looks up a little more at these
 
 
-def exhibit(kit, helper, stops, key, x, z, turn=0.0, away=1.25):
-    """A machine on a top 0.72 m high, and the place to look at it from."""
+def exhibit(kit, helper, stops, key, x, z, turn=0.0, away=1.25, wall=None):
+    """A machine on a top 0.72 m high, and the place to look at it from. wall: the z of one behind it."""
+    station = helper.by_key[key]["id"]
+    ends = helper.ends.get(station, [])
+    if wall is not None and ends:  # its leads must come down before the wall behind, if there is room in front
+        z += max(0.0, min(wall + 0.07 - z - min(b for _, b in ends), 0.42 - z - helper.boxes[station][1][2]))
     helper.machine(kit, key, x, 0.72, z, turn)
     with kit.at(x, 0, z, turn):
+        for a, b in ends:
+            if wall is None or z + b > wall + 0.03:
+                turned(kit, "dark", [(0.031, 0.72), (0.031, 0.727), (0.024, 0.733), (0.012, 0.736), (0, 0.736)], a, b,
+                       sides=28)
         stand, look = kit.place([(0, 0, away), (0, 0.72 + (0.2 if key in TALL else 0.12), 0)])
         facing = kit.turn((0, 0, 1))
     stops.append({"key": key, "stand": [stand[0], stand[2]], "yaw": math.atan2(facing[0], facing[2]),
@@ -732,9 +740,9 @@ def aula(kit, helper):
 
     # Six highlights, each on a land of its own at the end of a short track, in the
     # order one meets them walking round: in on the left and back out on that side.
-    places = {"c64": (-3.95, 10.0), "macsys1": (3.95, 10.0), "indyr4400": (9.2, 5.2), "sunos414": (2.9, -8.4),
-              "hpuxvue": (-2.9, -8.4), "solaris": (-9.2, 5.2)}
-    starts = {10.0: 2.4, 5.2: 5.5, -8.4: 5.7}  # under the lane they leave
+    places = {"c64": (-3.95, 10.0), "macsys1": (3.95, 10.0), "indyr4400": (9.2, 7.4), "sunos414": (2.9, -8.4),
+              "hpuxvue": (-2.9, -8.4), "solaris": (-9.2, 7.4)}  # clear of the board of the first room, seen from the entrance
+    starts = {10.0: 2.4, 7.4: 4.2, -8.4: 5.7}  # under the lane they leave
     stops, obstacles = [entrance_stop(15.0)], [[*PIT, PIT_R + 0.8]]
     for key, (x, z) in places.items():
         side = math.copysign(1, x)
@@ -829,6 +837,8 @@ class Plan:
         """A line round the room this far from its wall."""
         line = self(angle, ROOM_R, 0.0)
         along = unit(np.gradient(line, axis=0))
+        if np.linalg.norm(line[0] - line[-1]) < 1e-6:  # all round: the two ends must meet again
+            along[[0, -1]] = unit(line[1] - line[-2])
         return line + np.column_stack([-along[:, 2], 0 * angle, along[:, 0]]) * metres
 
 
@@ -888,7 +898,7 @@ def standing(kit, helper, stops, bay, key):
     turned(kit, "copper", [(0.13, 0), (0.13, 0.012), (0.012, 0.016), (0.012, 0.9)], side, front, sides=32)
     turned(kit, "white", [(0.0, 0.9), (0.15, 0.9), (0.16, 0.91), (0.15, 0.92), (0, 0.92)], side, front, sides=32)
     # Far enough back to see a wide one from end to end.
-    away = max(z + z1, 0.0) + (1.25 if bay.wide < 1.4 else 1.9 if bay.wide < 3 else 2.5)
+    away = max(z + z1, 0.0) + (1.25 if bay.wide < 1.4 else 1.9 if bay.wide < 2.4 else 2.5)
     stand, look = kit.place([(x / 2, 0, away), (x / 2, min(0.72 * y1, 1.15), z + z1 - 0.3)])
     facing = kit.turn((0, 0, 1))
     stops.append({"key": key, "stand": [stand[0], stand[2]], "yaw": math.atan2(facing[0], facing[2]),
@@ -906,36 +916,55 @@ def niche(kit, helper, stops, shell, k, key, bay):
     kit.strip("era", end[:n + 1], end[n:][::-1], tuple(end[n // 2] + into))
     if bay.box:
         with kit.at(foot[0], 0, foot[2], turn):
-            side = bay.half + 0.5  # runs on under the wall beside it
-            kit.strip("ground", [(-side, 0.003, -0.6), (side, 0.003, -0.6)],
+            # The room's floor ends 0.95 m behind the wall, which bends away from a wide bay.
+            side, start = bay.half + 0.5, bay.half**2 / 9 - 0.6
+            kit.strip("ground", [(-side, 0.003, start), (side, 0.003, start)],
                       [(-side, 0.003, -bay.deep - 0.02), (side, 0.003, -bay.deep - 0.02)], "up")
             standing(kit, helper, stops, bay, key)
-            lamps = max(1, round(bay.half * 2 / 1.5))
-            for i, z in [(i, z) for i in range(lamps) for z in ((-0.24, -0.95) if bay.deep > 2 else (-0.24,))]:
-                x = (i - (lamps - 1) / 2) * 1.5
-                turned(kit, "lamp", [(0, 2.065), (0.13, 2.065)], x, z, sides=32)
-                turned(kit, "copper", [(0.13, 2.06), (0.15, 2.06), (0.155, 2.18)], x, z, sides=32)
-                kit.area(x, 2.045, z, (0, -1, 0.08), 0.24, 0.24, 26 if bay.half < 1 else 45, (1, 0.88, 0.72))
+            # Under the flat part of the arch, which comes down towards its sides.
+            across = [0.0] if bay.half < 1 else np.linspace(-0.55, 0.55, 2 if bay.half < 2 else 4) * bay.half
+            for x, z in [(x, z) for x in across for z in ((-0.24, -0.95) if bay.deep > 2 else (-0.24,))]:
+                turned(kit, "lamp", [(0, 1.975), (0.13, 1.975)], x, z, sides=32)
+                turned(kit, "copper", [(0.13, 1.97), (0.15, 1.97), (0.155, 2.15)], x, z, sides=32)
+                kit.area(x, 1.955, z, (0, -1, 0.08), 0.24, 0.24, 26 if bay.half < 1 else 45, (1, 0.88, 0.72))
+            picture_lamp(kit, bay.half, 24)
         return
     with kit.at(foot[0], 0, foot[2], turn):
-        # As wide as the hollow is behind its rounded edge, so it never cuts into the wall beside.
+        # From wall to wall of the hollow behind its rounded edge, which is not quite symmetric.
+        across = (far - foot) @ (math.cos(turn), 0, -math.sin(turn))
+        sides = [np.interp(0.72, half[:, 1], x) for half, x in ((far[:n + 1], across[:n + 1]), (far[:n - 1:-1], across[:n - 1:-1]))]
+        middle, wide = sum(sides) / 2, abs(sides[0] - sides[1]) / 2
         t = np.linspace(-math.pi / 2, math.pi / 2, 61)
-        x = 0.817 * np.sign(t) * np.abs(np.sin(t)) ** 0.62
+        x = middle + wide * np.sign(t) * np.abs(np.sin(t)) ** 0.62
         front = np.column_stack([x, np.zeros(61), 0.56 * np.cos(t).clip(0) ** 0.62 - 0.1])
-        back = np.column_stack([x, np.zeros(61), np.full(61, -0.6)])
+        back = np.column_stack([x, np.zeros(61), np.full(61, -0.62)])
         nose = [(0.03, 0.7194), (0.0195, 0.7201), (0.005, 0.712), (0, 0.695), (0.01, 0.675), (0.05, 0.665)]
 
         def row(shrink, h):
             return front + (0, h, -shrink)
 
         kit.strip("white", row(0.02, 0.72), back + (0, 0.72, 0), "up")
-        kit.grid("white", [row(*n) for n in nose], (0, 0.6, 9), crease=180, small=True)
+        kit.grid("white", [row(*n) for n in nose], (0, 9, 0.6), crease=180, small=True)
         kit.strip("white", row(*nose[-1]), back + (0, 0.665, 0), "down")
-        exhibit(kit, helper, stops, key, 0, -0.08, away=1.2)
+        # A thin upstand hides the line where the top meets the hollow, which no lightmap draws straight.
+        path = np.array([(middle + wide, -0.09), (middle + wide, -0.62), (middle - wide, -0.62), (middle - wide, -0.09)])
+        inside = np.array([(-1, 0), (-1, 1), (1, 1), (1, 0)])
+
+        def lip(off, h):
+            at = path + inside * off
+            return np.column_stack([at[:, 0], np.full(4, h), at[:, 1]])
+
+        for a in range(3):
+            rows = [lip(*n)[a:a + 2] for n in ((0.012, 0.7204), (0.01, 0.733), (0.004, 0.737), (-0.01, 0.737))]
+            share = np.linspace(0, 1, 11 if a != 1 else 29)[:, None]
+            kit.grid("white", [p + (q - p) * share for p, q in rows], (middle, 0.9, -0.1), small=True)
+        exhibit(kit, helper, stops, key, middle, -0.08, away=1.2, wall=-0.62)
         # The lamp hides behind the brow of the niche.
-        turned(kit, "lamp", [(0, 1.985), (0.13, 1.985)], 0, -0.24, sides=32)
-        turned(kit, "copper", [(0.13, 1.98), (0.15, 1.98), (0.155, 2.1)], 0, -0.24, sides=32)
-        kit.area(0, 1.965, -0.24, (0, -1, 0.08), 0.24, 0.24, 26, (1, 0.88, 0.72))
+        turned(kit, "lamp", [(0, 1.985), (0.13, 1.985)], middle, -0.24, sides=32)
+        turned(kit, "copper", [(0.13, 1.98), (0.15, 1.98), (0.155, 2.1)], middle, -0.24, sides=32)
+        kit.area(middle, 1.965, -0.24, (0, -1, 0.08), 0.24, 0.24, 26, (1, 0.88, 0.72))
+        with kit.at(middle, 0, 0):
+            picture_lamp(kit)
 
 
 def cornice(kit, shell):
@@ -957,12 +986,26 @@ def cornice(kit, shell):
     for name, part, small in (("shell", rows[:7], False), ("lamp", rows[6:], True)):
         face = np.cross(part[0][m] - part[0][m - 1], part[1][m] - part[0][m])
         kit.grid(name, part, tuple(part[0][m] + face * 50), crease=180, small=small)
-    for k in range(len(shell.seams)):
-        a = (shell.seam(k, s) + shell.seam(k + 1, s)) / 2
-        x, y, z = shell.point(k, a, s, 0.075)
-        towards = -unit(np.array([x, 0, z]))
-        with kit.at(x, y + 0.06, z, math.atan2(towards[0], towards[2])):
-            kit.area(0, 0, 0, (0, 1, 0.6), 0.7, 0.05, 24, (1, 0.9, 0.78))
+    # Many short lamps: long ones would show over the lip where the wall bends, and leave cones on the vault.
+    line = ring(0.07, 0.055)
+    run = lengths(line)
+    count = round(run[-1] / 0.34)
+    spots = np.column_stack([np.interp((np.arange(count) + 0.5) * run[-1] / count, run, line[:, i]) for i in range(3)])
+    for (x, y, z), along in zip(spots, np.roll(spots, -1, axis=0) - np.roll(spots, 1, axis=0)):
+        towards = unit(np.cross((0, 1, 0), along))
+        towards = towards if towards @ (x, 0, z) < 0 else -towards
+        with kit.at(x, y, z, math.atan2(towards[0], towards[2])):
+            kit.area(0, 0, 0, (0, 1, 0.6), 0.3, 0.04, 3.8 * run[-1] / count, (1, 0.9, 0.78))
+
+
+def picture_lamp(kit, half=0.0, watts=16):
+    """A lamp on a thin arm out of the cornice: it lights the machine's face, which
+    the one inside the niche passes by."""
+    for x in [0.0] if half < 1 else np.linspace(-0.5, 0.5, 2 if half < 2 else 3) * half:
+        pipe(kit, "copper", spline([(x, 2.4, 0.05), (x, 2.5, 0.35), (x, 2.52, 0.62), (x, 2.45, 0.78)], 20), 0.009)
+        turned(kit, "copper", [(0.075, 2.39), (0.08, 2.4), (0.06, 2.45), (0.012, 2.47)], x, 0.79, sides=28)
+        turned(kit, "lamp", [(0, 2.395), (0.075, 2.395)], x, 0.79, sides=28)
+        kit.area(x, 2.38, 0.79, unit(np.array([0, -1.35, -0.95])), 0.13, 0.13, watts, (1, 0.9, 0.78))
 
 
 def island(kit, helper, stops, keys):
