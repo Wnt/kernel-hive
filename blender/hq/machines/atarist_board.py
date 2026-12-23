@@ -254,6 +254,18 @@ def sockets(k):
         k.at(X(62), 273.5 + a, ZT + 7.6).box(2.2, 2.0, 0.3, "red")
 
 
+def pillars(k):
+    """What carries the disk drive: three black sleeves for its screws and a metal column, each on a tinned collar."""
+    for i, (x, y, *_) in enumerate(lay.HOLES[4:8]):
+        h = lay.DRIVE[4] - 0.1 - ZT
+        k.at(X(x), Y(y), ZT)
+        k.tube([(4.4, 0), (4.4, 0.7), (3.3, 0.9)], "tin", "z", 14)
+        if i == 1:
+            k.tube([(3.2, 0.5), (3.2, h - 0.8), (2.6, h)], "gold", "z", 14)
+        else:
+            k.tube([(3.2, 0.5), (3.2, h), (1.7, h), (1.7, 0.0)], "socket", "z", 14)
+
+
 def fixed(m, uv, rects):
     """All that stays on the board when the chips are drawn."""
     k = bits.Kit(uv, rects)
@@ -303,6 +315,7 @@ def fixed(m, uv, rects):
     for i in range(n):
         k.box(0.8, 0.8, 7.0, "pin", x=(i - (n - 1) / 2) * 2.54)
     sockets(k)
+    pillars(k)
     leads(k)
     twist(k, lay.WIRE_A, ZT + 6.6)
     twist(k, lay.WIRE_B, ZT + 4.0)
