@@ -551,8 +551,33 @@ def led_back():
     return im
 
 
+def video_card(back=False):
+    """Display card. The print side shows tracks, pads and three white labels, as in the video; the labels stay without their numbers."""
+    k, (w, h) = 6, lay.CARD
+    im = Image.new("RGB", (round(w * k), round(h * k)), (24, 88, 58))
+    d, rng = ImageDraw.Draw(im), random.Random(96 + back)
+    spots = [(rng.uniform(4, w - 4), rng.uniform(14, h - 4)) for _ in range(330)]
+    for x, y in spots:
+        b = min((q for q in spots if q != (x, y)), key=lambda q: (q[0] - x) ** 2 + (q[1] - y) ** 2)
+        s = min(abs(b[0] - x), abs(b[1] - y))
+        m = (x + (s if b[0] > x else -s), y + (s if b[1] > y else -s))
+        d.line([(p * k, (h - q) * k) for p, q in ((x, y), m, b)], fill=(48, 124, 82), width=3)
+    for x, y in spots:
+        d.ellipse((x * k - 3, (h - y) * k - 3, x * k + 3, (h - y) * k + 3), fill=TIN)
+    for i in range(62):
+        if i not in (49, 50):
+            x = 45.8 + 1.27 * i
+            d.rectangle(((x - 0.45) * k, (h - 7.5) * k, (x + 0.45) * k, h * k), fill=(204, 168, 88))
+    if back:
+        for x, y, a, b in ((14, 60, 32, 10), (54, 44, 40, 15), (24, 74, 34, 6)):
+            d.rectangle((x * k, (h - y - b) * k, (x + a) * k, (h - y) * k), fill=(222, 220, 208))
+            for j in range(2, round(b) - 1, 2):
+                d.line(((x + 2) * k, (h - y - j) * k, (x + a * 0.8) * k, (h - y - j) * k), fill=(120, 120, 116), width=2)
+    return im.transpose(Image.FLIP_LEFT_RIGHT) if back else im
+
+
 def artwork(a):
-    pics = {"main": mainboard(), "main_b": mainboard(True), "io": io_board(), "io_b": io_board(True), "isa": isa(), "pci": pci(), "simmsocket": simm_socket(), "simm": simm(), "leads": leads(), "pga": pga(),
+    pics = {"main": mainboard(), "main_b": mainboard(True), "io": io_board(), "io_b": io_board(True), "isa": isa(), "pci": pci(), "video": video_card(), "video_b": video_card(True), "simmsocket": simm_socket(), "simm": simm(), "leads": leads(), "pga": pga(),
             "pciset": pciset(), "bridge": bridge(), "disklabel": disk_label(), "ledback": led_back(), "redlabel": red_label(), "hipot": seal(("HI-POT", "TEST OK"), (90, 96, 98)), "qc": seal(("Q.C.22", "PASS"), (72, 156, 146))}  # fmt: skip
     pics["qfp100"] = chip(14, 20, [], body=(44, 43, 46))
     pics["scsictrl"] = chip(14, 20, [("53C810", 1.8, 0.5, 0.45)])

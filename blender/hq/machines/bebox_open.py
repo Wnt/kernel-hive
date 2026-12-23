@@ -18,7 +18,7 @@ from machines import bebox_units as units
 
 Y0 = bebox.SPOT[1]  # desk = model + Y0
 STEPS = ["Undo the cover screws", "Slide the cover off to the front", "Unplug the cables", "Take out the hard disk and its shelf", "Slide the drives out", "Lift out the power supply",
-         "Take off the LED board and the loudspeaker", "Take out the port board", "Take out the main board", "Lift off the heat sinks, memory and battery"]  # fmt: skip
+         "Take out the display card, the LED board and the loudspeaker", "Take out the port board", "Take out the main board", "Lift off the heat sinks, memory and battery"]  # fmt: skip
 
 MAIN = ("scsi", "scsiface", "latch", "latchear")
 SHELL = ("dshell", "dface", "pin", "jack", "dbflange", "kbdring", "kbdface")
@@ -41,12 +41,14 @@ def span(o, i):
 
 def sort_closed(objs):
     """The closed machine's body by part, from name and place."""
-    out = {n: [] for n in ("chassis", "led", "psu", "psuscrews", "cd", "fd", "bezel", "io", "main")}
+    out = {n: [] for n in ("chassis", "led", "psu", "psuscrews", "cd", "fd", "bezel", "io", "main", "card")}
     for o in objs:
         n = base(o)
         (x0, x1), (y0, y1), (z0, z1) = (span(o, i) for i in range(3))
         z = (z0 + z1) / 2
-        if y1 < 46 and n in LEDS:
+        if n.startswith("card_"):
+            k = "card"
+        elif y1 < 46 and n in LEDS:
             k = "led"
         elif y1 < 60 and z0 > 190 and n not in ("frontsheet",):
             k = "cd" if z > 236 else "fd"
@@ -145,7 +147,7 @@ def open_kit(a, arts):
         "Chassis",
         opened_case(m, own["chassis"]),
         [],
-        "Sheet steel, with covers over the five ISA and three PCI slots.",
+        "Sheet steel, with room for five ISA and three PCI cards.",
         ao=(1024, 1024),
     )
     opened_bays(old["panel_cover"])
@@ -249,6 +251,20 @@ def open_kit(a, arts):
         [during(0.8, 1, mv, 3, (0, -14, 0))],
         "From the supply to the switch in the rear strip.",
         parent="psu",
+    )
+    cx, cy, cz = 40.0, 366.0 + Y0, 158.0
+    add(
+        "card_video",
+        "Display card",
+        [*own["card"], *desk([boards.video_card(m, arts)])],
+        [
+            during(0, 0.1, mv, 7, (-16, 0, 0)),
+            during(0.1, 0.2, mv, 7, (0, -12, 0)),
+            during(0.2, 0.55, mv, 7, (-324, 0, 0)),
+            during(0.55, 1, op.hinge, 7, (cx, cy, cz), (1, 0, 0), -90),
+            during(0.55, 1, mv, 7, (145, -8, 330)),
+        ],
+        "A PCI card with 2 MB of its own memory. The display plugs in here.",
     )
     add(
         "led_board",

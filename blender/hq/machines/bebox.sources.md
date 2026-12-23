@@ -61,7 +61,7 @@ so G 01 and OS esiversio were also used for the camera fit of the front. Colours
 | MIDI | 4 x DIN 5: in, out, in, out | VP; Be | SCALED |
 | Audio | phones and mic 3.5 mm; out and in RCA pairs, white left, red right | VP; Be | SCALED |
 | Plastic port bezel, raised lettering, outlined Be mark | drawn lettering, wording and places from the photo | VP | SCALED; step heights ESTIMATE |
-| Expansion slots | 8 (3 PCI above 5 ISA), pitch 20.32, blanks with a raised rib 80 x 10.4 and flat ends, "MADE IN TAIWAN" | VP label still; Be | pitch MEASURED; blanks in all slots: the cards in the photos are options and are left out |
+| Expansion slots | 8 (3 PCI above 5 ISA), pitch 20.32, blanks with a raised rib 80 x 10.4 and flat ends, "MADE IN TAIWAN" | VP label still; Be | pitch MEASURED; blanks in seven slots; the second holds the display card, see "Desk set". The network card of VP and PL is left out |
 | Approval label | silver, 74 x 37.5, CE / Canada / FCC / BEI-2-603-133 | VP taka-tyyppikilpi | SCALED; the serial label above it is left out on purpose |
 | Cover screws | two brass slotted | VP | SCALED |
 
@@ -75,11 +75,22 @@ so G 01 and OS esiversio were also used for the camera fit of the front. Colours
 | Power supply | plain closed sheet box | VR taka-ja-kylki-auki | height SCALED, length ESTIMATE; the slot for the leads is a real hole, open below (ESTIMATE) |
 
 ## Desk set
-Tower alone. The monitor in G 03 is seen only from the front and carries a house brand, and the keyboard is not identified, so neither can be modelled truthfully.
+**PL** = Be's packing list for a "Be Full System - 133MHz", October 1996, `https://archive.org/details/BeBoxPackingList`: "2MB PCI VGA Card", "Ethernet Card, NE2000 compatible",
+"101 Key Keyboard", "Serial Mouse". No makes are given and no display is listed, so display, keyboard and mouse are stand-ins, all ESTIMATE as to make.
+The keyboard is the plain one that stands beside two BeBoxes of different owners, G 03 and C3. It has the three Windows keys and so 104 keys, not the 101 of PL.
+The black mouse in G 03 is a later one and was not used.
 
 | Item | Modelled | Source | Kind |
 |---|---|---|---|
-| Monitor shown beside the tower | Gateway 2000 Vivitron 1572, `mon_bebox`, at (385, 0, 60) mm, turned -0.2 rad | `gateway.sources.md` | a stand-in of the period chosen for the hall, NOT a documented BeBox monitor |
+| Monitor shown beside the tower | Gateway 2000 Vivitron 1572, `mon_bebox`, at (420, 0, -40) mm, turned -0.2 rad | `gateway.sources.md` | a stand-in of the period chosen for the hall, NOT a documented BeBox monitor |
+| Keyboard, `bebox_desk.py` | key places, key colours, depth 170 of the case and its joint | G 03, squared up on the 19.05 mm key pitch; colours agree with C3 | SCALED |
+| Keyboard, rest | number pad, three lamps, right end, heights, no maker's name | outside both photos | ESTIMATE |
+| Keyboard plug | 5-pin DIN in the socket of the flush strip | VP (socket); Be | socket SCALED, shape of the plug ESTIMATE |
+| Mouse | Microsoft Mouse 2.0 of the gateway set, imported | `gateway.sources.md`; "Serial Mouse" in PL | choice ESTIMATE |
+| Mouse plug | 9-pin D-sub in SERIAL 1 | PL; VP (port) | which of the four ports, and shape of the plug: ESTIMATE |
+| Display card | plain bracket with a blue 15-pin socket in the second slot, 48.8 from the edge | VP case/taka 02m05s; PL | SCALED; no maker's name |
+| Display card, board | 158 x 84; print side with three labels, their numbers left out | VP internals/sisus-kylki-b 04m20s | size and the parts side ESTIMATE |
+| Display's cable | captive, from the foot of the display to the card | `gateway.sources.md` | route ESTIMATE |
 
 ## Photo requests
 104 (rear), 105 (sides, top, load bars), 106 (production front, rear, badge). The stills answer nearly all of them; only the underside is still unseen.
@@ -119,7 +130,7 @@ ESTIMATE:
 - how the shelf, the cage and the port panel are fastened; vent slots of the side sheet
 - route of the diskette cable, lengths and bends of all cables
 
-Left out: the additional front fan and the memory card adapter of the machine in the video, expansion cards, a cable between the LED
+Left out: the additional front fan and the memory card adapter of the machine in the video, the network card, a cable between the LED
 board and the main board (none can be followed in a photo). Serial numbers and dates are not drawn.
 
 ## Wikimedia Commons photos
