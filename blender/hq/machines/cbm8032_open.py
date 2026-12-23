@@ -323,7 +323,8 @@ def open_kit(a, arts):
           [move(6, (0, 0, 5), (0.28, 0.32)), move(6, (0, 230, 0), (0.3, 0.46)), move(6, (380, 0, -90), (0.45, 0.62)), move(6, (0, -260, 0), (0.6, 0.76))], "panel_monitor", (512, 512),
           note="It makes the scanning currents and the high voltage for the tube."),
         P("plug_monitor", "Plug of the monitor lead", [plug],
-          [move(6, (0, 0, 13), (0, 0.04)), move(6, (0, 250, 0), (0.04, 0.3)), move(6, (0, 0, -330), (0.28, 0.6)), move(6, (-373, 0, 0), (0.6, 1)), move(7, (0, -558, 0), (0.82, 1)), move(7, (0, 0, -100), (0.86, 1))],
+          [  # up, outwards past the big capacitor and the tube, then back
+           move(6, (0, 0, 17), (0, 0.05)), move(6, (40, 0, 23), (0.05, 0.1)), move(6, (0, 250, 0), (0.1, 0.32)), move(6, (0, 0, -357), (0.3, 0.6)), move(6, (-413, 0, 0), (0.6, 1)), move(7, (0, -558, 0), (0.82, 1)), move(7, (0, 0, -100), (0.86, 1))],
           "panel_monitor", note="It brings the picture signals and the supply up from the base."),
         P("transformer", "Mains transformer", [trans], [move(7, (0, -20, 44), (0.25, 0.42)), move(7, (0, -420, 0), (0.42, 0.68)), move(7, (-255, 0, 0), (0.68, 0.88)), move(7, (0, 0, -50), (0.88, 1))],
           ao=(512, 512), note="It stands on four spacers over a black plate."),

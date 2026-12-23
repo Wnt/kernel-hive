@@ -94,14 +94,20 @@ FIVE, WIDE = (-90, -45, 0, 45, 90), (-120, -60, 0, 60, 120)  # tape and monitor;
 
 def left_side(m):
     p = []
-    # printer port: 2 x 10 pins in a black shroud
+    # printer port: 2 x 10 pins in a blue shroud with ejectors, as in every opened machine
     x, z, w, h = PIO
     f = [geo.rrect(w + 2 * t, h + 2 * t, 1.6 if t else 0.6, 3, x, z) for t in (2.2, 0)]
     p.append(collar("rim", f[0], f[1], -2, 0.9, m["case"]))
-    shroud = geo.box("header", (43.6, 11, 11.4), (x, -8.0, z - 5.7), m["black"], 0.3, 1)
-    geo.cut(shroud, [geo.box("t", (40.4, 11, 8.8), (x, -5.0, z - 4.4), None, 0)], m["black"])
+    blue = m["headerblue"]
+    shroud = geo.box("header", (43.6, 8.6, 11.4), (x, -9.4, z - 5.7), blue, 0.3, 1)
+    geo.cut(shroud, [geo.box("t", (40.4, 11, 8.8), (x, -7.6, z - 4.4), None, 0)], blue)
+    geo.cut(shroud, [geo.box("t", (5.2, 7.4, 4), (x, -7.6, z + 3.6), None, 0)], blue)  # slot for the key of the plug
+    for s in (-1, 1):  # latches in the long wall, and the ejector ears at both ends
+        geo.cut(shroud, [geo.box("t", (4.0, 3.0, 4), (x + s * 9.6, -5.4, z + 3.6), None, 0)], blue)
+        ear = [(s * 21.4, -13.6), (s * 23.0, -13.6), (s * 23.0, -7.4), (s * 21.0, -3.0), (s * 18.2, -3.0), (s * 18.2, -4.7), (s * 21.4, -5.4)]
+        p.append(geo.prism("header", [(x + a, b) for a, b in ear[::s]], "z", z - 4.0, z + 5.6, blue))
     p.append(shroud)
-    p += [geo.box("pin", (0.64, 5, 0.64), (x + (i - 4.5) * 2.54, -8.0, z - 0.32 + s * 1.27), m["dull"], 0) for i in range(10) for s in (-1, 1)]
+    p += [geo.box("pin", (0.64, 5, 0.64), (x + (i - 4.5) * 2.54, -9.6, z - 0.32 + s * 1.27), m["dull"], 0) for i in range(10) for s in (-1, 1)]
     # joysticks and cassette recorder behind one long opening
     x, z, w, h = SLOT
     f = [geo.rrect(w + 2 * t, h + 2 * t, h / 2 + t - 0.01, 7, x, z) for t in (2.4, 0)]

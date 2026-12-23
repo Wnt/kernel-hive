@@ -206,6 +206,13 @@ def tapped(m, x, y, z0, z1, r, axis=1):
 
 def upper(m, obs, plain):
     new = []
+    # under their rims the slanted openings of the function keys widen, so that the keyboard comes straight out: ESTIMATE
+    y, z = kb.bevel_frame(0.32)
+    lean, half = math.atan2(8.8, 11), (kb.FH + 1.2) / 2
+    y, z = y - half * math.cos(lean), z - half * math.sin(lean)
+    cut = [(y + 2, z - 0.3), (y, z - 0.3), (y - 1.1, z - 1.3), (y - 1.1, z - 12), (y + 12, z - 12)]
+    tools = [geo.prism("relief", cut, "x", x0 - 0.7, x1 + 0.7, None) for _, x0, x1 in kb.FKEYS]
+    geo.cut(max(obs, key=lambda o: len(o.data.polygons)), tools, m["case"])
     for x, y in CASE_FRONT:
         new += tapped(m, x, y, case.part(y) + 0.4, 19.4, 3.6)
     for x, _ in CASE_REAR:  # half posts on the rear wall
@@ -214,7 +221,11 @@ def upper(m, obs, plain):
     for x, d in lay.KB_SCREWS:
         _, y, z = on_plate(x, d, 4.0)
         z1 = 19.4 if y < 60 else 40.2
-        new += tapped(m, x, y, z, z1, 2.9)
+        post = tapped(m, x, y, z, z1, 2.9)
+        if any(x0 < x < x1 for _, x0, x1 in kb.FKEYS) and y > 60:  # the key in front of it needs the room
+            bpy.data.objects.remove(post.pop())
+            geo.cut(post[0], [geo.box("c", (8, 20, 24), (x, 129.8, 20), None, 0)], m["case"])
+        new += post
     plain(new)
     return [*obs, *new]
 
@@ -295,6 +306,7 @@ def open_kit(a, arts):
     out, c80, s80 = 62, math.cos(math.radians(80)), math.sin(math.radians(80))
     turn = [
         go(3, (0, -out * s80, -out * c80), (0.2, 0.5)),
+        go(3, (0, 0.6 * c80, -0.6 * s80), (0.2, 0.26)),  # the slanted function keys need this much to the rear
         go(3, (176, 0, 0), (0.42, 0.8)),
         go(3, (0, 158, 236), (0.5, 1)),
         op.hinge(3, pivot, side, 132, (0.55, 1)),

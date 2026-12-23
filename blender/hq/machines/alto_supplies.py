@@ -6,26 +6,11 @@ import random
 
 from inside import cable, smooth
 from machines import alto_layout as lay
-from machines.alto_inside import H, T, Z0, lug, sheet
+from machines.alto_inside import H, T, Z0, lug, sheet, strip
 from machines.ks10_racks_cards import bar, facing, rod
 from machines.ks10_racks_ribbons import ribbon
 
 # --- supplies -------------------------------------------------------------------------
-
-
-def strip(k, x, y, n, along, z, step=9.5):
-    """Barrier strip: black, a screw in every compartment."""
-    ln = n * step + 3
-    ax, ay = (ln, 16) if along == "x" else (16, ln)
-    bar(k, x - ax / 2, x + ax / 2, y - ay / 2, y + ay / 2, z, z + 8, "black")
-    for i in range(n + 1):
-        q = -ln / 2 + 1.5 + i * step
-        a, b = (x + q, y) if along == "x" else (x, y + q)
-        w, d = (1.4, 16) if along == "x" else (16, 1.4)
-        bar(k, a - w / 2, a + w / 2, b - d / 2, b + d / 2, z + 8, z + 14, "black", False)
-        if i < n:
-            a, b = (a + step / 2, b) if along == "x" else (a, b + step / 2)
-            rod(k, 3.2, "z", z + 8, z + 10, a, b, "tin", 6)
 
 
 def rayt(k, box):
@@ -203,7 +188,7 @@ def tail(k):
             (-106, 627, 134),
             (-116, 629.5, 96),
             (-134, 628, 58),
-            (-146, 629, 24),
+            (-150, 630, 23),
         ],
         [
             (0.6, 0.8, 0),
@@ -238,25 +223,30 @@ def floor_flats(k):
 
 
 def disk_cable(k):
-    """At the rear of the drive: plate with the clamp of the flat cable and the rectangular connector; the cable hangs down."""
-    y, x, z = lay.DRIVE_Y[1] + 21, 58.0, 470.0
-    bar(k, x - 62, x + 36, y, y + 2.4, z - 26, z + 26, "zincd")
-    bar(k, x - 62, x - 32, y + 2.4, y + 6, z - 25, z + 25, "black")
-    for dx in (-58, -36, 32):
-        for dz in (-21, 21):
+    """The end at the drive: plate with the rectangular connector and, below it, the black clamp of the flat cable. The cable
+    goes down behind the connector plate, where it meets the length that hangs out over it."""
+    x, z, _, _ = lay.P2
+    y = lay.DRIVE_Y[1] + 21
+    bar(k, x - 26, x + 26, y, y + 2.4, z - 72, z + 34, "zincd")
+    bar(k, x - 25, x + 25, y + 2.4, y + 6, z - 72, z - 42, "black")
+    for dx in (-21, 21):
+        for dz in (-68, -46, 29):
             rod(k, 2.8, "y", y + 2.4, y + 7, x + dx, z + dz, "tin", 8)
-    bar(k, x - 20, x + 26, y - 14, y, z - 9, z + 9, "grey")
-    facing(k, "f", x - 20, x + 26, z - 9, z + 9, y - 14.1, "block")
-    ribbon(k, [(x - 40, y + 4, z), (x - 70, y + 6, z + 2), (x - 96, y + 11, z - 20), (x - 104, y + 11, z - 62), (x - 98, y + 8, z - 104)],
-           [(0, 0, 1), (0, 0, 1), (-0.7, 0, 0.7), (-1, 0, 0.1), (-1, 0, 0)], 48, 6)  # fmt: skip
+    bar(k, x - 9, x + 9, y - 11, y, z - 26, z + 26, "grey")
+    ribbon(k, [(x, y + 4, z - 60), (x, y + 5, z - 78), (-72, 618, 392), (-82, 634, 350), (-104, 638, 270), (-128, 638, 180), (-144, 637, 100), (-150, 636, 44), (-150, 634, 28), (-150, 631, 23)],
+           [(1, 0, 0)] * 6 + [(1, 0, -0.15), (1, 0, 0), (1, 0, 0), (1, 0, 0)], 48, 5)  # fmt: skip
+
+
+JOINT = (0, 632.0, 23.0)  # the lowest point of the loop: the unplugged end swings back about it on to the floor
 
 
 def disk_cord(k):
     """Black twisted power cord of the drive in its metal hood, coiled above the light blue supply."""
-    y, x, z = lay.DRIVE_Y[1] + 21, 150.0, 474.0
+    x, z = lay.P1[:2]
+    y = lay.DRIVE_Y[1] + 21
     bar(k, x - 14, x + 14, y - 14, y + 16, z - 24, z + 24, "zincd")
     bar(k, x - 9, x + 9, y - 7, y + 9, z - 32, z - 24, "zincd")
-    pts = [(x, y, z - 30), (x + 18, y + 10, z - 56)]
+    pts = [(x, y, z - 30), (x + 8, y + 10, z - 58), (x + 44, 624, z - 84)]
     pts += [
         (158 + 46 * math.cos(q), 635 - 1.35 * i, 366 + 50 * math.sin(q))
         for i, q in enumerate(math.radians(20 - 45 * i) for i in range(8))
