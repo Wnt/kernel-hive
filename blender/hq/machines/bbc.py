@@ -1,6 +1,6 @@
-"""Acorn BBC Micro Model B with a Microvitec Cub 653, for the stations bbcmicro and armeval.
-Desk set: computer, monitor, RGB lead, two mains cords. Not in this round: the disc drive and
-the ARM Evaluation System box. Every size and its source is in bbc.sources.md; the case is in
+"""Acorn BBC Micro Model B with a Microvitec Cub 653, for the station bbcmicro; armeval.py builds on it.
+Desk set: computer, monitor, RGB lead, two mains cords. Without a disc drive; the ARM
+Evaluation System with its box is armeval.py. Every size and its source is in bbc.sources.md; the case is in
 bbc_case.py, the monitor and leads in bbc_cub.py, the printed matter in bbc_art.py.
 
 How the case opens (Service Manual 1.4):

@@ -8,8 +8,8 @@ const CLICK_PX = 7;
 const FINGER_MS = 90;
 /** The panel has to see a press before it is let go of. */
 const TAP_MS = 80;
-/** A finger that went this far sideways changes the sheet. */
-const SWIPE_PX = 45;
+/** Millimetres one draws a sheet out of the bin before it is taken. */
+const PULL = 50;
 const HOVER_MS = 40;
 
 type Point = [number, number];
@@ -24,6 +24,8 @@ export interface Asked {
   sheets: boolean;
   onClick: (under: Under) => void;
   onHover: (under: Under) => void;
+  /** A sheet was drawn out of the bin. */
+  onPull: (key: string) => void;
   /** A sheet further on, or back. */
   onStep: (by: number) => void;
   onTurn: () => void;
@@ -79,7 +81,22 @@ export function listenAtPrinter(canvas: HTMLCanvasElement, hall: Hall, ask: () =
   // --- mouse and fingers ---------------------------------------------------------
   const fingers = new Map<number, Point>();
   let pinching = false;
-  let grip: { id: number; from: Point; at: Point; far: number } | null = null;
+  /** `holds`: what it moves once it has gone further than a click. */
+  let grip: { id: number; from: Point; at: Point; far: number; holds?: 'papers' | 'sheet' | 'view' } | null = null;
+  const paperless = () => {
+    rig()?.held.letGo();
+    rig()?.loose.letGo();
+  };
+  /** Takes hold of what is under the place where the finger or the mouse was put down. */
+  const take = (from: Point) => {
+    const { sheets, touches } = ask();
+    const papers = rig();
+    if (!papers || hall.enlarged || touches) return 'view';
+    hall.printers.aim(null);
+    if (!sheets) return papers.loose.grab(hall.rayAt(from)) ? 'sheet' : 'view';
+    papers.held.grab(hall.rayAt(from));
+    return 'papers';
+  };
   /** What a click was on, until the click itself has gone by. */
   let clicked: Under | null = null;
 
@@ -95,6 +112,7 @@ export function listenAtPrinter(canvas: HTMLCanvasElement, hall: Hall, ask: () =
       if (fingers.size > 1) {
         // The first finger was no press after all, or is let go of.
         touchUp();
+        paperless();
         [grip, pinching] = [null, true];
         return;
       }
@@ -135,7 +153,10 @@ export function listenAtPrinter(canvas: HTMLCanvasElement, hall: Hall, ask: () =
       grip.far = Math.max(grip.far, Math.hypot(to[0] - grip.from[0], to[1] - grip.from[1]));
       if (grip.far <= CLICK_PX) return;
       const { sheets, touches } = ask();
-      if (hall.enlarged) hall.zoom(1, from, to);
+      grip.holds ??= take(grip.from);
+      if (grip.holds === 'papers') rig()?.held.drag(hall.rayAt(to));
+      else if (grip.holds === 'sheet') rig()?.loose.drag(hall.rayAt(to));
+      else if (hall.enlarged) hall.zoom(1, from, to);
       else if (!sheets && !touches) rig()?.turn(dx, dy);
       return;
     }
@@ -157,11 +178,17 @@ export function listenAtPrinter(canvas: HTMLCanvasElement, hall: Hall, ask: () =
       return;
     }
     if (grip?.id !== event.pointerId) return;
-    const { far, from, at } = grip;
+    const { far, at, holds } = grip;
     grip = null;
-    if (event.type !== 'pointerup') return;
+    if (event.type !== 'pointerup') { paperless(); return; }
     if (far <= CLICK_PX) clicked = underAt(at);
-    else if (ask().sheets && !hall.enlarged && Math.abs(at[0] - from[0]) > SWIPE_PX) ask().onStep(at[0] < from[0] ? 1 : -1);
+    else if (holds === 'papers') {
+      const by = rig()?.held.letGo();
+      if (by) ask().onStep(by);
+    } else if (holds === 'sheet') {
+      const sheet = rig()?.loose.letGo();
+      if (sheet?.pile === 'bin' && sheet.far > PULL) ask().onPull(sheet.key);
+    }
   };
   canvas.addEventListener('pointerup', lift, { signal });
   canvas.addEventListener('pointercancel', lift, { signal });
@@ -195,6 +222,7 @@ export function listenAtPrinter(canvas: HTMLCanvasElement, hall: Hall, ask: () =
 
   const letGo = () => {
     touchUp();
+    paperless();
     [grip, pinching] = [null, false];
     fingers.clear();
   };

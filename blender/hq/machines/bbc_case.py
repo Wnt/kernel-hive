@@ -25,8 +25,8 @@ def panel(y):
     return Z0 + TS * y
 
 
-def seam(y):
-    return 5.0 + 47.5 * y / D
+def seam(y, rise=47.5):
+    return 5.0 + rise * y / D
 
 
 def roof(y):
@@ -39,16 +39,16 @@ def arc(cx, cy, r, a0, a1, n):
             for i in range(n + 1)]  # fmt: skip
 
 
-def lid_profile():
+def lid_profile(rise=47.5):
     p = [(0.5, seam(0) + GAP)]
     p += arc(4, panel(4) - 4 / COS, 4, 180, 90 + ANG, 5)
     p += [(BREAK - 5, panel(BREAK - 5)), (BREAK, panel(BREAK) - 0.15), (BREAK + 5, panel(BREAK) + 0.05)]
     p += arc(D - 4.5, 61.5, 4.5, 91, 4, 5)
-    return [*p, (D - 0.4, seam(D) + GAP)]
+    return [*p, (D - 0.4, seam(D, rise) + GAP)]
 
 
-def base_profile():
-    p = [(D - 0.4, seam(D) - GAP), (D, seam(D) - 1.2)]
+def base_profile(rise=47.5):
+    p = [(D - 0.4, seam(D, rise) - GAP), (D, seam(D, rise) - 1.2)]
     p += arc(D - 4, 4, 4, 0, -90, 4) + arc(4, 4, 4, -90, -180, 4)
     return [*p, (0.5, seam(0) - GAP)]
 
@@ -74,9 +74,9 @@ def inset(prof, d, over):
     return out
 
 
-def shell(name, prof, mat, lean, wall=0.0, over=0.0):
+def shell(name, prof, mat, lean, wall=0.0, over=0.0, w=W):
     r = R - wall
-    rows = [(W / 2 - wall - adv, inset(prof, wall + i, over)) for i, adv in geo.edge_arc(r, 4)]
+    rows = [(w / 2 - wall - adv, inset(prof, wall + i, over)) for i, adv in geo.edge_arc(r, 4)]
     rows = [(-x, p) for x, p in rows] + list(reversed(rows))
     return geo.loft(name, [[Vector((x * (1 - abs(z - seam(y)) * lean), y, z)) for y, z in p] for x, p in rows], mat)
 

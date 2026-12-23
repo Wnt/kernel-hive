@@ -90,7 +90,7 @@ export function resolvePress(
 }
 
 export function createDeviceSender(
-  drawing: DeviceDrawing,
+  drawing: Pick<DeviceDrawing, 'keys' | 'mods'>,
   getHandle: () => DeviceSenderHandle | null,
   opts?: { now?: () => number; timer?: Timer; gapMs?: number; chrHoldMs?: number },
 ): DeviceSender {

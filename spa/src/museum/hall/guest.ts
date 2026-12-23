@@ -2,7 +2,7 @@
 // it, the table it stands on and the sign that sends it away again.
 import { BoxGeometry, Color, Group, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3 } from 'three';
 import { shadow, solid } from './board';
-import { sheetShape } from './heldSheets';
+import { sheetShape } from './sheet';
 import { drawSign, fontsReady } from './paper';
 import { gainOf, type HallMachine, type Place } from './place';
 
