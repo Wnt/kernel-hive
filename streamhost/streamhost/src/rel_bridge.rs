@@ -36,8 +36,8 @@ use tokio::sync::{Mutex, Notify};
 use crate::capture::Capture;
 use crate::config::Config;
 use crate::input::{
-    home_pin, home_settle_ms, rel_max_step, rel_motion, rel_quantum, rel_step_pace_ms, MouseState,
-    SharedMouse,
+    home_pin, rel_max_step, rel_motion, rel_quantum, rel_step_pace_ms, MouseState, SharedMouse,
+    HOME_SETTLE_MS,
 };
 
 /// Daemon-wide "the guest's cursor was replaced" counters. Bumped by SIGUSR2
@@ -190,6 +190,9 @@ impl RelModel {
     }
 }
 
+/// One homing chunk of the paced sender: a single PS/2 packet per axis.
+const PIN_STEP: i32 = 127;
+
 /// Wake-ups shared between the input handlers and the pacer task.
 #[derive(Default)]
 pub struct PacerSignals {
@@ -279,8 +282,19 @@ pub(crate) async fn pin_home(cap: &Capture, cfg: &Config, st: &mut MouseState) {
         return;
     }
     let pin = home_pin(cfg.cursor_scale);
-    rel_motion(cap, -pin, -pin).await;
-    tokio::time::sleep(Duration::from_millis(home_settle_ms())).await;
+    if cfg.rel_paced {
+        // QEMU's PS/2 mouse queues about five packets (127 counts each) per
+        // event and keeps the rest until the NEXT event, so a pin sent whole
+        // is finished by the first steps of the walk: on QNX the cursor then
+        // sat exactly three steps short for the rest of the session.
+        for _ in 0..pin.div_euclid(PIN_STEP) + 1 {
+            rel_motion(cap, -PIN_STEP, -PIN_STEP).await;
+            tokio::time::sleep(Duration::from_millis(rel_step_pace_ms())).await;
+        }
+    } else {
+        rel_motion(cap, -pin, -pin).await;
+    }
+    tokio::time::sleep(Duration::from_millis(HOME_SETTLE_MS)).await;
     st.rel.homed_at_origin();
     if crate::input_telemetry::enabled() {
         eprintln!(

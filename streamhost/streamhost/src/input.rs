@@ -282,20 +282,7 @@ pub(crate) fn home_pin(cursor_scale: f64) -> i32 {
 /// host pointer once per emulated video field and warps it back — measured on
 /// Darkstar at ~45 fields/sec, ~22 ms a field. Paid ONCE per session, on the
 /// very first pointer sample.
-///
-/// SH_REL_HOME_SETTLE_MS overrides it for a guest that drains the pin slower
-/// (QNX Photon still loses ~180 px of the walk at 250).
-const HOME_SETTLE_MS: u64 = 250;
-
-pub(crate) fn home_settle_ms() -> u64 {
-    static V: std::sync::OnceLock<u64> = std::sync::OnceLock::new();
-    *V.get_or_init(|| {
-        std::env::var("SH_REL_HOME_SETTLE_MS")
-            .ok()
-            .and_then(|s| s.parse().ok())
-            .unwrap_or(HOME_SETTLE_MS)
-    })
-}
+pub(crate) const HOME_SETTLE_MS: u64 = 250;
 
 /// Pure chunker for `rel_motion_bounded` (unit-tested). Split (dx,dy) into a
 /// sequence of per-send deltas, each with |axis| <= MAX_REL_STEP, distributed
