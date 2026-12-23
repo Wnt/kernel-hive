@@ -4,8 +4,9 @@ Tower's own frame. Sources and estimates: fmtowns.sources.md, "Inside"."""
 import math
 
 import geo
+
 from machines import fmtowns_layout as lay
-from machines.fmtowns_open_boards import FRONT, LEFT, REAR, RIGHT, Kit, feet
+from machines.fmtowns_open_boards import FRONT, LEFT, REAR, RIGHT, Kit, feet, sheet
 
 FLAT = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
 
@@ -166,56 +167,81 @@ CDY = 62.0
 
 
 def cd_unit(m, arts):
-    """The drive behind the door: black mechanism, spindle motor and board at its rear, amber flat lead over the top."""
+    """The drive behind the door: black mechanism, board over its whole back, amber flat lead through the notch."""
     b = m["blackpl"]
     x0, x1, z0, z1 = -65.6, 61.6, 75.6, 195.8
-    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+    cx = (x0 + x1) / 2
     out = [geo.box("cdbody", (x1 - x0, 20, z1 - z0), (cx, 24.4 + 10, z0), b, 0.8, 2)]
-    out += [geo.box("cdrail", (5, 20, z1 - z0 - 8), (cx + q * 58, 52, z0 + 4), b, 0.6, 1) for q in (-1, 1)]
-    out += [geo.box("cdcarrier", (x1 - x0, 46, 1.6), (cx, 41, z), m["cage"], 0.3, 1) for z in (z0 - 2.2,)]
-    k = kit(arts, (cx, 58.0, cz), REAR)
-    k.at(0, 4, 0).box(112, 96, 1.6, "edge", z=-1.6)
-    k.label("drivepcb", 112, 96, 0, 0, 0.03)
-    for x, y, n in ((-30, 14, 30), (22, -12, 20)):
-        k.at(x, y).box(n * 0.5, n * 0.5, 2.6, "body", z=0.3, taper=0.3)
-        feet(k, n * 0.5, n * 0.5, 2.7, 16, 16)
-    for x, y in ((-6, 36), (6, 36), (38, 30), (44, -30), (-46, -22)):
-        k.at(x, y).tube([(3, 0), (3, 6.5), (2.7, 7, "cantop")], "can", "z", 12)
-    for x in (-40, -28):
-        k.at(x, -28).box(9, 6, 7, "blue", z=0.2, taper=0.4)
-    k.at(16, 30).box(28, 6, 6, "wwhite", z=0.1)
-    k.at(6, -36).box(48, 8, 6.6, "sock", z=0.1)
+    out += [geo.box("cdrail", (5, 20, z1 - z0 - 8), (cx + q * 53, 46.2, z0 + 4), b, 0.6, 1) for q in (-1, 1)]
+    out += [geo.box("cdcarrier", (113, 46, 1.6), (cx, 41, z), m["cage"], 0.3, 1) for z in (z0 - 2.2,)]
+    w, h = 113, 116
+    k = kit(arts, (55.0, 58.2, z0 + 2), REAR)  # board seen from the rear, lower left corner at 0
+    sheet(k, w, h, "drivepcb", "gold2", [(0, 0), (w, 0), (w, h), (92, h), (92, 96), (66, 96), (66, h), (0, h)])
+    for x, y, a, n in ((99, 74, 14, 20), (72, 44, 15, 20), (78, 23, 9, 10)):
+        k.at(x, y).box(a, a, 2.4, "body", z=0.3, taper=0.3)
+        feet(k, a, a, 2.5, n, n)
+    for x, y, a, b in ((28, 103, 8, 20), (34, 70, 8, 20), (103, 47, 5, 11)):
+        k.at(x, y, 0, 90).box(b, a, 2.4, "body", z=0.3, taper=0.3)
+        feet(k, b, a, 2.5, 16 if b > 12 else 10, 0)
+    for y in (88, 15):  # sheet clips that hold the board to the mechanism
+        k.at(1.6, y).box(8, 9, 0.8, "pin", z=0.05)
+        k.at(-2.6, y).box(0.8, 9, 12, "pin", z=-11.2)
+    for x in (20, 99):
+        k.at(x, 6).box(18, 4.6, 4.4, "din", z=0.05)
+    k.at(63, 8).box(48, 8, 6.6, "sock", z=0.05)
     k.label("idc17", 45, 6, 0, 0, 6.8)
     t = kit(arts)
     t.at(cx + 8, 36, z1 + 0.06).label("l_cd", 58, 12)
-    t.at(cx - 38, 38, z1).box(34, 26, 0.5, "flex")
-    t.at(cx - 38, 52, z1 - 14).box(30, 0.6, 14.4, "flex")
+    t.at(-24, 42, z1).box(25, 34, 0.5, "flex")
+    t.at(-24, 59.3, z1 - 14).box(25, 0.6, 14.4, "flex")
     return [*out, k.make("bits_cdboard", m["inside"]), t.make("bits_cdtop", m["inside"])]
 
 
 def cd_cable(m, arts):
-    """Wide flat cable of the CD unit and the small upright card that takes it to the midplane; its face shows from the left side."""
+    """Flat cable of the CD unit: it lies on edge, runs to the rear in a loop and ends behind the small card before the midplane."""
     k = kit(arts)
-    x, z = -8.0, 99.7
+    x, z = -8.0, 85.6
     k.at(x, 67.4, z - 4).box(50, 5.0, 8, "sock2")
-    k.at().ribbon([(x, 69.6, z + 1), (x, 78, z + 4), (x, 88, z - 2), (x, 94, z - 12)], 43, (1, 0, 0), 5)
-    y = 118.0
-    k.at().ribbon(
-        [(-28, y, 92), (-25, y, 112), (-14, y, 124), (-10, y, 104), (-11, y, 74), (-2, y, 60), (8, y, 72), (10, y, 88)],
-        44,
-        (0, 1, 0),
-        5,
-    )
-    c = kit(arts, (-34.8, 139, 72), LEFT)
-    c.at().box(46, 68, 1.6, "edge2")  # the card, solder side to the left
-    for i in range(22):
-        for q in (0, 2.54):
-            c.at(14 + q, (i - 10.5) * 2.54).box(1.3, 1.3, 0.5, "pin", z=1.6)
-            c.at(-20 + q, (i - 10.5) * 2.54).box(1.3, 1.3, 0.5, "pin", z=1.6)
-    k.at(-30.2, 118, 78).box(5.6, 9, 16, "sock2")
+    k.at().ribbon([(x, 69.6, z + 1), (x, 73.4, z + 1.6), (x, 75.4, z - 3), (x, 75.4, 60)], 43, (1, 0, 0), 5)
+    zm = 81.5  # from the fold on the width of the cable stands upright
+    path = [
+        (x - 21.5, 76.2),
+        (x + 14, 76.2),
+        (17, 80),
+        (21, 90),
+        (15, 102),
+        (0, 120),
+        (-9, 138),
+        (-14, 150),
+        (-21, 154),
+        (-26, 149),
+    ]
+    k.at().ribbon([(p, q, zm) for p, q in [*path, (-27.4, 138), (-27.6, 126)]], 43, (0, 0, 1), 6)
+    k.at(-30.0, 126, 57.5).box(5.8, 9, 48, "sock2")
+    c = kit(arts, (-34.8, 162, 38), LEFT)
+    sheet(c, 46, 68, "cdcard", "edge2")  # solder side to the left
     k.at().lead(
-        [(22, 66, 118), (18, 78, 112), (6, 92, 100), (-4, 104, 92), (-20, 118, 96), (-32, 130, 100)], 1.0, "wyellow"
+        [(22, 59, 118), (18, 76, 113), (6, 92, 108), (-8, 112, 107), (-22, 128, 106), (-31.4, 134, 101)], 1.0, "wyellow"
     )
+    k.at(22, 60.6, 115.5).box(6, 4.6, 5, "wwhite")
+    # loom in six colours with a black sleeve, from the drive down to the front board
+    for i, n in enumerate(("wbrown", "wred", "worange", "wyellow", "wgreen", "wblue")):
+        a, b = (i - 2.5) * 1.7, (i % 3 - 1) * 1.1
+        k.at().lead(
+            [
+                (-46 + a, 62, 112),
+                (-45 + a, 78, 111),
+                (-43 + b, 83, 100),
+                (-43 + b, 80 + i // 3, 88),
+                (-44 + a, 73, 76),
+                (-44 + a, 70, 66),
+            ],
+            0.8,
+            n,
+        )
+    k.at().lead([(-43, 82.8, 99), (-43, 81.6, 93), (-43, 80.4, 87)], 2.7, "wblack")
+    k.at(-45.6, 61, 109.5).box(12, 5, 5, "wwhite")
+    k.at(-44, 70, 60.5).box(12, 5, 6, "wwhite")
     return [k.make("bits_cdcable", m["inside"]), c.make("bits_cdcard", m["inside"])]
 
 
@@ -252,26 +278,12 @@ def speaker(m, arts):
     y, z, r = lay.SPEAKER
     k = kit(arts, (62.0, y, z), ((0, 0, 1), (1, 0, 0), (0, 1, 0)))
     r = 37.0
+    back = [(9, -21.6), (19, -21.6), (19, -13), (15, -12.6), (18, -9), (r - 6, -2)]
+    rim = [(r, -1.4, "rim"), (r, 0, "rim"), (r - 3, 0.42, "rim"), (r - 4.4, 1.0, "rim"), (r - 6.5, -0.2, "rim")]
+    cone = [(r - 8, -0.6, "cone"), (10, -7.6, "cone"), (8.4, -8.0, "rim"), (7.4, -6.0, "conecap"), (5, -4.9, "conecap")]
     k.at().tube(
-        [(9, -21.6), (19, -21.6), (19, -13), (15, -12.6), (18, -9), (r - 6, -2), (r, -1.4), (r, 0), (r - 3, 0.4)],
-        "wgrey",
-        "z",
-        36,
-    )
-    k.at().tube(
-        [
-            (r - 3, 0.42),
-            (r - 5, 1.2, "cone"),
-            (r - 8, 0.2, "cone"),
-            (12, -8, "cone"),
-            (11, -5, "cone"),
-            (6, -3, "cone"),
-            (1, -2.4, "cone"),
-        ],
-        "cone",
-        "z",
-        36,
-    )
+        [*back, *rim, *cone, (1, -4.6, "conecap")], "wgrey", "z", 36
+    )  # one piece: a second one would close the cone
     k.at(0, 0, -21.66, 0, 180).label("l_speaker", 16, 16)
     k.at(0, -26, -9).box(16, 5, 1.2, "phenol")
     for i, c in enumerate(("worange", "wwhite")):
