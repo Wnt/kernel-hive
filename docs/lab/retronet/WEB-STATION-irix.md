@@ -36,7 +36,7 @@ with `-video none`, and three things follow:
 | Default route | **NONE.** Containment Lock 1, enforced by the guest's own stack: `/etc/config/static-route.options` is removed and `routed` is off, so IRIX cannot form a packet to anything off `10.99.0.0/24`. |
 | Seamless web | `/etc/resolv.conf` = `10.99.0.2` + **no Netscape proxy** → type any URL and the gateway's wildcard DNS resolves it to itself, where the `:80` origin serves the corpus or the museum's miss page |
 | Browser | Netscape Communicator **4.8a**, `network.proxy.type 0`, home page `http://www.sgi.com/`, prefs seeded for **every interactive account** ([below](#the-quiet-browser-what-a-visitor-must-not-see)) |
-| Golden | `irix65-apps-v14.chd` since 2026-12-20: v12 (md5 `3959e55f6e86dba39c7d71108358ca76`, v10 + the quiet-browser fix below), then v13 adds gaim/ICQ ([`ICQ-STATION-irix.md`](ICQ-STATION-irix.md)) and v14 adds the hpm477 print queue ([`irix.md`](../../guests/irix.md#printing-to-hpm477)) |
+| Golden | `irix65-apps-v15.chd` since 2026-12-23: v12 (md5 `3959e55f6e86dba39c7d71108358ca76`, v10 + the quiet-browser fix below), then v13 adds gaim/ICQ ([`ICQ-STATION-irix.md`](ICQ-STATION-irix.md)) and v14 adds the hpm477 print queue ([`irix.md`](../../guests/irix.md#printing-to-hpm477)), v15 makes the fsn desktop icon start fsn |
 | Exec | **unchanged and non-network**: `labctl exec irix` rides a serial pty (`irixagent.pl` on `/dev/ttyd2`). Nothing about the retronet touches it — which is also why labhost never dials this guest. |
 
 ## Containment — the guest reaches the gateway and nothing else

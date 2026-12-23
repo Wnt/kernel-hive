@@ -190,7 +190,8 @@ def shield(m):
             (-127.5, f - 0.4), (-127.0, f), (-125.6, f - 1.2), (-122.8, f - 1.6), (-122.3, f - 2.3), (-122.7, f - 4.5),
             (-123.2, f - 4.4), (-122.9, f - 2.4), (-123.1, f - 2.1), (-125.8, f - 1.7),
         ]  # fmt: skip
-        p.append(geo.prism("spring", foot, "y", y - 8.55, y + 8.55, k))
+        # the first foot ends behind the edge of the nose, so that the sheet can rise past it
+        p.append(geo.prism("spring", foot, "y", y - (8.55 if i else 6.0), y + 8.55, k))
     edge = [(53.0, 24.0 + case.rise(53)), (331.0, 24.0 + case.rise(331))]
     p.append(geo.prism("wallr", [(53.0, FLOOR + 0.6), (331.0, FLOOR + 0.6), *reversed(edge)], "x", 133.5, 133.85, k))
     p.append(geo.tube("roll", [(133.05, y, z) for y, z in edge], 0.8, k, 8, 1))
