@@ -41,7 +41,7 @@ def materials(a):
         "cream": pl.material("cream", "#c9c6b6", 0.6, normal=0.4, **g),
         "mon": pl.material("mon", "#c9c6b8", 0.58, normal=0.3, **g),
         "bar": pl.material("bar", "#5653b0", 0.55, normal=0.3, **g),
-        "zinc": pl.material("zinc", "#bcbeba", 0.48, 0.1),
+        "zinc": pl.material("zinc", "#a0a3a7", 0.48, 0.1),
         "tin": pl.material("tin", "#f4f4ee", 0.26, 0.3),
         "steel": pl.material("steel", "#d8d8d4", 0.36, 0.35),
         "key": pl.material("key", "#d6d3c6", 0.55, tex=f"{a}/pc_keys.png"),
@@ -226,3 +226,6 @@ def clear(cover, body, uy):
                     if t.overlap(s):
                         hit.setdefault((o.name.split(".")[0], n.split(".")[0]), []).append(round(d[2]))
     print("[hq] cover lift:", hit or "clear", flush=True)
+
+
+from machines.pc300pl_open import open_art, open_kit  # noqa: E402, F401

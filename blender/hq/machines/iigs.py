@@ -201,3 +201,8 @@ def build(a, arts):
         glass["group"], glass["order"], glass["deg"] = "monitor", 1, 0.0
         glass["axis"], glass["move"] = panels.gl((1, 0, 0)), panels.gl((0, 0, UP), 0.001)
     return kit
+
+
+from machines.iigs_open import open_art, open_kit  # noqa: E402
+
+__all__ = ["art", "build", "geo", "open_art", "open_kit"]

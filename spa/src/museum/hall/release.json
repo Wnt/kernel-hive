@@ -1,5 +1,5 @@
 {
-  "version": "4066cc6d7917",
+  "version": "f24cc9dd160c",
   "files": {
     "atlas.webp": {
       "size": 2280822,
@@ -86,12 +86,12 @@
       "sha256": "52c7f465cbf299539a73d67c03d220fee75ca62a1457e309f6d6f41ca91395d4"
     },
     "hq/b160l.far.glb.gz": {
-      "size": 187022,
-      "sha256": "a660310b24a2e42305285b090c6b3ac30f96ed25f10742169ad39ca1a0c6bc10"
+      "size": 111023,
+      "sha256": "da50be51c773c05d1d181b2990aa2d136e08e24cab33716d7e532384f698ff51"
     },
     "hq/b160l.near.glb.gz": {
-      "size": 1466486,
-      "sha256": "9b8e13c707750c69b82176ec470a7ce5ce507b2bab45c1e89cc0ebf387956d76"
+      "size": 1455525,
+      "sha256": "845a1963f2be35f5b6c9f1d3403e50b08cbd8f1e406a33bc76a20a865988d758"
     },
     "hq/b160l.open.glb.gz": {
       "size": 2375068,
@@ -213,6 +213,10 @@
       "size": 2550058,
       "sha256": "241eb66bbd26dacc0562329b719ec5be8276bb7aa727972083e3a0a388377ce1"
     },
+    "hq/deskproen.open.glb.gz": {
+      "size": 2631260,
+      "sha256": "ce66f2f1432889322173ff5e011f212ec29227f309af507958bcf039d721e3f2"
+    },
     "hq/dim8100.far.glb.gz": {
       "size": 190090,
       "sha256": "44cdce422bae43732ee2d626c7771aad5c52b1f7a3dee7ba9367dd152ffaadc3"
@@ -232,6 +236,10 @@
     "hq/dp2000.near.glb.gz": {
       "size": 2268172,
       "sha256": "f93bb98a6421f2fdc58cc07b5defbcc47125e1c088bfe67cdaa90b65a011966d"
+    },
+    "hq/dp2000.open.glb.gz": {
+      "size": 2287677,
+      "sha256": "87804a12ae185a71fd63e3878aba729d3b311d582c11d3d6deebdfbb505b7b9d"
     },
     "hq/dragon32.far.glb.gz": {
       "size": 166051,
@@ -586,12 +594,12 @@
       "sha256": "0e94c490b1882cc5818c8bd0b30f47a724069fedf24ba715092c392708818e8f"
     },
     "hq/ultra20.far.glb.gz": {
-      "size": 171596,
-      "sha256": "a3c69422e5c60426110cf7a0b63b1718af913de8e64b3d7ea80a007d7a297914"
+      "size": 124990,
+      "sha256": "f74a4b97a40a81aea8d91a993705491141ed19d08617589bf5e64ed017a6521c"
     },
     "hq/ultra20.near.glb.gz": {
-      "size": 1455652,
-      "sha256": "89f7ef9ec24b714072a0e16bb748949d400c8276a7a6fdc59fb4e32ddfcaeca0"
+      "size": 1457246,
+      "sha256": "414c964471d4064c5de01700215a3176aa9241413b2fe4d3fd5fbda15eba6df6"
     },
     "hq/ultra20.open.glb.gz": {
       "size": 2861144,
@@ -774,8 +782,8 @@
       "sha256": "478f8bf8b56ed9cb8dc8914e3d3e38cad14f0a495af52d77dcd5825f1711c3e5"
     },
     "tour.json": {
-      "size": 58382,
-      "sha256": "49048a9741da6dc5f9f3769405db0a6555fc78d09cf8bf29d6ab2ec46dfcc0f8"
+      "size": 58635,
+      "sha256": "564889ced696ba7581a3d1374048371158b057db7654e3e3d4578cd724369390"
     }
   }
 }
