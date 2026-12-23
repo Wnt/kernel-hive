@@ -62,6 +62,35 @@ MEASURED = read from the vector drawing or a dimension; SCALED = from a squared-
 | USB strain relief | left out: an accessory, not on the unit in man/ports-01 | man/ports-07 | - |
 | Monitor shown beside the box | HP L1950g of 2008, `mon_l1950g`, at (-432, 0, -60) mm, turned 0.2 rad | `dc5800.sources.md` | a stand-in of the period chosen for the hall, NOT a documented monitor of the box, which has no screen of its own |
 
+## Inside
+
+The open version (`simatic_open.py`, `simatic_boards.py`, `simatic_layout.py`, `simatic_inart.py`) replaces the simplified inside of the closed model.
+Board: the one in the manual of the IPC427C, 10/2010, photo on page 115. No revision number can be read in it; its square code is drawn as a pattern without meaning.
+Order of the steps: manual pages 63 (six T8 screws, cover), 79 (battery with its holder), 73 and 77 (rear panel with four screws, then the disk in its holder) and 64 (memory).
+The manual stops there. That the port panel comes off next, then the supply, then the board, is read from the overlap of the sheets and screws: ESTIMATE.
+
+| Item | Modelled | Source | Basis |
+|---|---|---|---|
+| Scale of the board photo | 5.83 px a mm at board height | man/inside-07 | SCALED; the PC/104 spacers come out 80.0 and 73.7 mm apart and 85.7 mm deep, as the standard has them; memory module 67.6 mm, PC/104 pitch 2.0 mm |
+| Main board | 180.4 x 125 mm, upper face 25 mm above the mounting face | man/inside-07, inside-05; the network, USB and DVI openings of the closed model | places SCALED, height from the openings, outer edges ESTIMATE (hidden under the frame) |
+| Chips, tantalum capacitors, coils, diodes, header | 17 chips, 15 capacitors, 2 power coils | man/inside-07, inside-01, inside-03 | places SCALED, heights ESTIMATE; PLX, 1R4N, 0R7N read from the photo |
+| Small parts | about 650 solder joints, 450 plated holes and 155 bodies, each at its own place | read off man/inside-07 | SCALED; values not known |
+| Tracks | main bundles and copper areas | man/inside-07 | followed roughly; under the front frame ESTIMATE |
+| Memory | Micron MT8JSF12864HY-1G1D1, 1 GB, in its socket with two clamps; pink pad below | man/inside-01, inside-02, inside-07 | SCALED; date and code left out |
+| PC/104-Plus connector | 4 x 30 ways, pins through the board | man/inside-03, inside-05, inside-07 | SCALED, height ESTIMATE |
+| CompactFlash socket | feet, free pins, bracket and ejector lever | man/inside-04, inside-07 | outline SCALED, height ESTIMATE |
+| Board screws | 2 with springs, 4 hexagon spacers, 2 yellow edge screws | man/inside-01, inside-03, inside-07 | places SCALED |
+| Processor, graphics hub, I/O hub | under the board | manual p. 116 names a Celeron M or Core 2 at 1.2 GHz, GM45 and ICH9M | ESTIMATE: the processor between the sprung screws and under its field of capacitors, the hubs under the two other fields of plated holes; sizes from memory of those packages |
+| Inner face of the heat sink | plain, with two raised pads, posts and two side tabs | none | ESTIMATE |
+| Bodies of the sockets | blocks behind the closed model's shells | slots in man/inside-07, leds-01 | ESTIMATE; COM1 hangs under the board because its opening is lower than the board |
+| Power supply | Ptronic, Siemens A5E02083152, 60 W; label wording from the photo | man/inside-07, inside-03 | places SCALED, heights ESTIMATE; parts behind the ports from man/ports-04 |
+| Power lead | 12 leads, 3 mm pitch | man/inside-03, inside-07 | SCALED; where the leads meet the supply's board ESTIMATE |
+| Disk and holder | as in the closed model, now two parts | man/inside-06 | SCALED; undersides ESTIMATE |
+
+Not used: the frames of the later IPC427D (`sisar-427d-*`). It has another port panel and another board, so nothing in them is proved for this model.
+Looked for and not found: a better straight photo of the board. A thread in Siemens' support forum (post 1140391) is said to have photos of an opened unit; it answers 403 to tools.
+Known gap of the closed model that shows here: the top frame's window has no notches for the two yellow screws at its right side.
+
 ## Views that match a photo
 
 | View | Photo |

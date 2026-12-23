@@ -44,6 +44,14 @@
  "ref_top": [[0.232, 1.05, 0.1], [0.232, 0.3, 0.03], 22, 1500, 900, ["monitor", "keyboard", "mouse", "cables"]],
  "ref_poster_keys": [[-0.19, 0.75, 0.42], [-0.19, 0.0, 0.32], 32, 1800, 900, ["monitor"]]
 },
+"open": [
+ {"unit": "presario5000", "name": "Computer", "views": {
+  "0": [[0.15, 0.62, 1.55], [0.02, 0.15, 0.0]],
+  "1": [[0.12, 0.42, 1.0], [0.18, 0.19, 0.0]],
+  "2": [[0.25, 0.6, 1.5], [0.3, 0.2, 0.0]],
+  "8": [[0.12, 0.75, 1.9], [0.12, 0.27, 0.0]]
+ }}
+],
 "page": {
  "maker_year": "Compaq, 2000-2001",
  "intro": "A family tower for Windows 98 and Me, with a see-through blue front, a CD store in its lower half and the big Compaq Q on its side. It stands with Compaq's MV540 monitor, Internet Keyboard and wheel mouse, as on Compaq's own set-up poster.",
@@ -63,6 +71,14 @@
   [
    "Mouse",
    "about 61 x 117 mm (estimate)"
+  ],
+  [
+   "Inside",
+   "system board, coolers, slots, power supply, cages and cables scaled from one video frame of a tower of the same series with the same ports and power supply"
+  ],
+  [
+   "Estimates inside",
+   "graphics card, hard disk, memory, processor socket, drive cable sockets, copper tracks and undersides"
   ]
  ],
  "cams": [
