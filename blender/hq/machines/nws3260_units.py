@@ -59,8 +59,8 @@ def gold_screw(k, x, y, z, r=3.4):
         k.box(w, d, 0.05, "black", z=2.42)
 
 
-def post(k, x, y, z0, z1, r=4.6, hole=True):
-    prof = [(r + 0.5, z0), (r, z1)]
+def post(k, x, y, z0, z1, r=4.6, hole=True, foot=0.5):
+    prof = [(r + foot, z0), (r, z1)]
     k.at(x, y).tube([*prof, (1.9, z1), (1.9, z1 - 4, "black")] if hole else prof, "plastic", "z", 16)
 
 
@@ -72,7 +72,10 @@ def tray(m, uv, rects):
     for i, (x, y, ln) in enumerate(lay.OVALS):  # tall posts that pass through the board
         # each stands at the front end of its slot: the board slides forward by the rest of it when it comes out
         x, y = lay.at(x, y - (1.6 if ln < 14 else (ln - 10.0) / 2))
-        post(k, x, y, 3.4, 21.2 if y < 0 else ZF - lay.FLAT - 0.1, 4.4 if i != 2 else 4.0)
+        if ln < 14:
+            post(k, x, y, 3.4, 21.2 if y < 0 else ZF - lay.FLAT - 0.1, 4.4 if i != 2 else 4.0)
+        else:  # they taper: the board slides forward against them as it rises
+            post(k, x, y, 3.4, ZF - lay.FLAT - 0.1, 3.7, foot=1.2)
     for x, y in lay.HOLES:  # short ones under its fixing holes
         post(k, *lay.at(x, y), 3.4, ZB - 1.7, 4.2)
     for x, y in lay.POSTS:  # posts of the top cover on the ledge at both sides

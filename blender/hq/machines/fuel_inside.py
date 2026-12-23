@@ -73,22 +73,22 @@ INFO = {
     "bezel": ("Front", "The red mouldings sit on a grey frame.", [], 2048, None),
     "door": ("Door of the drives", "", [], 1024, "bezel"),
     "switches": ("Switches and lamps", "Power, reset and an interrupt for debugging. The round part is the loudspeaker.", [(13, (0, -90, 0), (0, 1))], 512, None),
-    "cable_disk": ("Power lead of the disk", "", [hinge(3, _L, (0, 1, 0), 88, (0, 0.4))], None, "power_supply"),
+    "cable_disk": ("Power lead of the disk", "", [(3, (0, 0, 14), (0, 0.04)), (3, (-35, 0, 0), (0.04, 0.08)), hinge(3, _L, (0, 1, 0), 88, (0.08, 0.34)), (3, (35, 0, -14), (0.34, 0.4))], None, "power_supply"),
     "drive_cage": ("Lower drive cage", "It swings out on its upper edge, so a disk can be changed without taking anything else apart.", [(3, (-82, 0, 0), (0.4, 0.6)), hinge(3, _P, (0, 1, 0), 72, (0.6, 1)), (5, (-200, -330, 0), (0, 0.4))], 1024, None),
     "hard_disk": ("Hard disk", "", [(4, (0, 190, 0), (0, 1))], 1024, "drive_cage"),
-    "bar": ("Stiffening bar", "", [(5, (-60, 0, 0), (0.4, 0.55)), (5, (0, 0, -140), (0.55, 0.7))], 1024, None),
-    "cable_scsi": ("SCSI cable", "", [(3, (0, 9, 0), (0.4, 0.5)), (5, (-130, 0, 0), (0.7, 0.85)), (5, (0, -460, -40), (0.85, 1))], None, None),
+    "bar": ("Stiffening bar", "", [(5, (-60, 0, 0), (0.4, 0.55)), (5, (0, 0, -134), (0.55, 0.7))], 1024, None),
+    "cable_scsi": ("SCSI cable", "", [(3, (0, 9, 0), (0.4, 0.5)), (5, (-190, 0, 0), (0.7, 0.85)), (5, (0, -460, -40), (0.85, 1))], None, None),
     "air_duct": ("Air duct", "One fan at the rear draws air over the processor, the two bridge chips and the memory through this duct.", [(6, (-330, 0, 0), (0, 1))], 1024, None),
     "rear_fan": ("Rear fan", "", [(7, (0, -22, 0), (0, 0.2)), (7, (-194, 0, 0), (0.2, 0.6)), (7, (0, 220, 0), (0.6, 1))], 1024, None),
     "memory": ("Memory modules", "They go in as pairs.", [(8, (-210, 0, 0), (0, 0.7)), (8, (0, 70, 0), (0.7, 1))], 1024, None),
     "graphics": ("Graphics module", "A VPro board in a case of its own. It plugs straight into the system board, not into a PCI slot.", [hinge(10, (-20, 487, 30), (0, 0, 1), -6, (0, 0.15)), (10, (0, -40, 0), (0.15, 0.35)), (10, (-24, 0, 0), (0.35, 0.42)), (10, (0, 0, 13), (0.42, 0.48)), (10, (-276, 0, 0), (0.48, 0.9)), hinge(10, (-20, 487, 30), (0, 0, 1), 6, (0.9, 1))], 1024, None),
-    "graphics_cover": ("Cover", "", [(11, (0, 0, 80), (0, 1))], 1024, "graphics"),
+    "graphics_cover": ("Cover", "", [(11, (0, 0, 68), (0, 1))], 1024, "graphics"),
     "front_fans": ("Front fans", "Three fans: one for the PCI cards, two for the graphics module.", [(9, (0, 0, 5), (0, 0.1)), (9, (-190, 0, 0), (0.1, 0.6)), (9, (0, -120, 0), (0.6, 1))], 1024, None),
     "drive_rail": ("Drive rail", "", [(12, (-60, 0, 0), (0, 0.25))], 512, None),
     "cd_drive": ("CD-ROM drive", "", [(12, (0, -330, 0), (0.25, 1))], 1024, None),
-    "power_supply": ("Power supply", "", [(14, (0, -3, 0), (0, 0.05)), (14, (-44, 0, 0), (0.05, 0.15)), (14, (0, -12.5, 0), (0.15, 0.22)), (14, (0, 0, -5.5), (0.22, 0.26)), (14, (-216, 0, 0), (0.26, 0.7)), (14, (0, 0, 120), (0.7, 1))], 1024, None),
+    "power_supply": ("Power supply", "", [(14, (0, -3, 0), (0, 0.05)), (14, (-44, 0, 0), (0.05, 0.15)), (14, (0, -12.5, 0), (0.15, 0.22)), (14, (0, 0, -8), (0.22, 0.26)), (14, (-216, 0, 0), (0.26, 0.7)), (14, (0, 0, 120), (0.7, 1))], 1024, None),
     "processor": ("Processor board", "One MIPS R14000 with its cache. SGI calls this board a PIMM.", [(15, (-42, 0, 0), (0, 0.3)), (15, (0, 100, 0), (0.3, 0.6)), (15, (-150, 0, 0), (0.6, 1))], 1024, None),
-    "main_board": ("System board", "", [(16, (-3, -14, 0), (0, 0.2)), (16, (-97, 0, 0), (0.2, 1))], 2048, None),
+    "main_board": ("System board", "", [(16, (-3, -9.1, 0), (0, 0.2)), (16, (-105, 0, 0), (0.2, 1))], 2048, None),
     "chassis": ("Steel case", "", [], 2048, None),
     "keyboard": ("Keyboard", "", [], 2048, None),
     "mouse": ("Mouse", "", [], 1024, None),
@@ -192,7 +192,7 @@ def open_kit(a, arts):
             part.motions = [hinge(2, (tx + desk.PIVOT[0], ty + desk.PIVOT[1], 240), (0, 0, 1), desk.SWING, (0, 0.6)), move(2, (0, -60, 0), (0.6, 0.8))]
         if name == "door":
             hx, hy = front.HINGE
-            part.motions = [hinge(2, (tx + hx, ty + hy, 410), (0, 0, 1), desk.DOOR, (0.75, 1))]
+            part.motions = [hinge(2, (tx + hx, ty + hy, 410), (0, 0, 1), desk.DOOR, (0.75, 1)), move(2, (0, -8, 0), (0.75, 0.85))]
     if out:
         raise ValueError(f"parts without a row in INFO: {json.dumps(list(out))}")
     return {"parts": made, "steps": STEPS, "at": (0, 0, 0), "replaces": list(groups)}

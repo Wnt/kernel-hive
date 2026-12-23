@@ -271,7 +271,7 @@ def open_kit(arts, m, shell, unit):
         P("floppy", "Floppy drive", [*drive, *new(hdd.floppy_body(m, arts))], [mv(5, (0, -400, 0))], ao=(1024, 1024), note="8-inch, an option of the machine."),
         P("cable_floppy", "Floppy drive cable", new(pin.floppy_cable(m, arts)), [], note="Stays with the cage; the drive slides off its plugs."),
         P("cable_io", "I/O board cables", new(pin.io_cables(m, arts)), [mv(6, (0, -25, 0), (0, 0.3)), mv(6, (330, -40, 0), (0.3, 1))], note="JA above JB, from the front of the I/O board to the side of the cage."),
-        P("cable_disk", "Hard disk cable", new(pin.disk_cable(m, arts)), [mv(6, (14, 0, 0), (0.2, 0.4)), hinge(6, at(pin.FLAP[0], 0, pin.FLAP[1]), (0, 1, 0), 101, (0.4, 1))]),
+        P("cable_disk", "Hard disk cable", new(pin.disk_cable(m, arts)), [mv(6, (14, 0, 0), (0.2, 0.4)), hinge(6, at(pin.FLAP[0], 0, pin.FLAP[1]), (0, 1, 0), 98, (0.4, 1))]),
         P("connector_disk", "Hard disk cable plug", new(pin.disk_plug(m, arts)), [mv(8, (0, 9.4, 0), (0, 0.2))], note="Runs under the power supply."),
         P("connector_power", "Hard disk supply plug", new(hdd.power_plug(m, arts)), [mv(8, (0, 19.5, 0), (0, 0.2))]),
         P("card_cpu", "CPU board", cards["cpu"], out("cpu", -330, 0), ao=(768, 576), note="A 20-bit microcoded processor of TTL chips. The chips with written names hold its fixed tables."),

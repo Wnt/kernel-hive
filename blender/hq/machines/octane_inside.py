@@ -73,7 +73,7 @@ def _s(z):
 INFO = {
     "keyboard": ("Keyboard", "", [], 1024, None),
     "mouse": ("Mouse", "", [], 512, None),
-    "cable_rear": ("Cords", "", [(1, (0, 60, 0), (0, 0.12)), (1, (0, 0, 440), (0.12, 0.24)), (1, (0, 780, 0), (0.24, 0.38)), (1, (0, 0, -440), (0.38, 0.48))], None, None),
+    "cable_rear": ("Cords", "", [(1, (0, 82, 0), (0, 0.12)), (1, (-12, 0, 440), (0.12, 0.24)), (1, (0, 758, 0), (0.24, 0.38)), (1, (12, 0, -440), (0.38, 0.48))], None, None),
     "system_module": ("System module", "Everything but the graphics sits on this one tray. It plugs straight into the frontplane.", [(1, (0, 330, 0), (0.5, 0.82)), (1, (210, 0, 0), (0.82, 1))], 2048, None),
     "main_board": ("Main board", "IP30. No bus joins the parts: HEART and BRIDGE each have their own line to the crossbar on the frontplane.", [], 2048, "system_module"),
     "memory_strap": ("Strap", "", [(2, _s(90), (0, 1))], 512, "main_board"),
@@ -88,7 +88,7 @@ INFO = {
     "cover": ("Cover", "Top and both sides are one moulding.", [(9, (0, 0, 410), (0, 1))], 1024, None),
     "disk_1": ("Disk, SCSI ID 1", "", [(10, (0, -300, 0), (0, 0.6)), (10, (-250, 0, 0), (0.6, 1))], 1024, None),
     "disk_2": ("Disk, SCSI ID 2", "", [(10, (0, -300, 0), (0, 0.6)), (10, (-250, 0, 0), (0.6, 1))], 1024, None),
-    "frontplane": ("Frontplane", "The crossbar chip on this board switches the lines from every module.", [(11, (0, -300, 0), (0, 0.7)), (11, (300, 0, 0), (0.7, 1))], 2048, None),
+    "frontplane": ("Frontplane", "The crossbar chip on this board switches the lines from every module.", [(11, (0, 0, 1.5), (0, 0.05)), (11, (0, -300, 0), (0.05, 0.7)), (11, (300, 0, 0), (0.7, 1))], 2048, None),
     "bay_fan": ("Fan", "", [(12, (0, 90, 0), (0, 1))], 1024, "frontplane"),
     "chassis": ("Steel case", "", [], 2048, None),
 }  # fmt: skip

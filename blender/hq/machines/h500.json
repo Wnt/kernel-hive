@@ -90,14 +90,21 @@
   "dims": [
    ["Case", "210 × 460 × 428 mm, NZXT's own figures. Front, top, side and rear measured from squared-up photos of white H500 cases."],
    ["Rear wall", "Slot pitch, 120 mm fan holes and I/O opening come out within 0.5 mm of the ATX standard."],
-   ["Inside", "Follows one real build: NZXT N7 Z370 board, Kraken cooler, four lit memory sticks, an Asus Strix graphics card and an NZXT E850 power supply. The lights belong to those parts, not to the case."],
+   ["Inside", "Follows one real build: NZXT N7 Z370 board, Kraken X52 cooler, four lit memory sticks, an Asus Strix GTX 1080 graphics card and an NZXT E850 power supply. Places on the boards are measured from squared-up review photos of the same models. The lights belong to those parts, not to the case."],
+   ["Estimates inside", "The main board's solder side, coin cell place and smallest parts, the cable routes behind the tray, the front port board, the drive cage, the make of the memory and the print on the processor are estimates. The tracks are drawn, not copied."],
    ["NZXT mark", "Outline taken from the case manual and checked against the front print."],
    ["Monitor", "HP EliteDisplay E232, 23 inches, 549 × 337 mm panel, from HP's figures and photos of one."],
    ["Keyboard", "Dell KB216, US layout, 442 × 127 mm, from Dell's data sheet and product photo."],
    ["Mouse", "Logitech M100, 113 × 62 × 38 mm by Logitech's figures. Outline from the maker's photo."],
-   ["Estimates", "Order of the graphics card's outputs, rear of the power supply, plugs, the monitor's sockets, keyboard and mouse seen from the side. Left out: power cords and serial numbers."]
+   ["Estimates", "Depth of the cable bar, openings of the front frame, depth of the graphics card's power leads, plugs, the monitor's sockets, keyboard and mouse seen from the side. Left out: power cords and serial numbers."]
   ],
   "open": [[-1.25, 0.72, 0.85], [-0.3, 0.23, 0]],
   "apart": [[-1.6, 0.9, 1.4], [-0.15, 0.25, 0]]
- }
+ },
+ "open": [
+  {"unit": "h500", "name": "Computer", "views": {
+   "0": [[-1.25, 0.72, 1.35], [-0.28, 0.22, 0]],
+   "3": [[-1.75, 0.95, 1.15], [-0.42, 0.24, 0.05]],
+   "10": [[-0.46, 1.0, 1.58], [-0.27, 0.12, 0.2]]}}
+ ]
 }
