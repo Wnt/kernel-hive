@@ -281,7 +281,7 @@ export async function buildPlace(part: TourPart, shelf: TextureShelf): Promise<P
     target.position.y = 1.02;
     if (baked.floor) {
       target.scale.set(1.3, 2.6, 1.3);
-      target.position.y = 0.92;
+      target.position.y = 1.64; // the frame of one on the floor is a table's height below it
     }
     holder.add(target);
     group.add(holder);
