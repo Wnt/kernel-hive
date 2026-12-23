@@ -187,16 +187,16 @@ def open_kit(a, arts):
         ao=(512, 512),
     )
     scsi, fd = drv.cables(m, arts)
-    # the power cable lies over the ribbons and the floppy ribbon over the SCSI ribbon: they leave in that order
+    # the floppy ribbon hangs over the lower end of the SCSI ribbon, and that one lies over the power cable: they leave in that order
     add(
         "cable_power",
         "Logic board power cable",
         unit.board_power(m, arts),
         [
-            mv(5, (-4, 0, 9), (0, 0.05)),
-            mv(5, (0, 0, 250), (0.05, 0.3)),
-            mv(5, (520, 0, 0), (0.3, 0.5)),
-            mv(5, (0, -110, -80), (0.5, 0.62)),
+            mv(5, (-4, 0, 9), (0.56, 0.62)),
+            mv(5, (0, 0, 250), (0.62, 0.76)),
+            mv(5, (520, 0, 0), (0.75, 0.9)),
+            mv(5, (0, -110, -80), (0.89, 1)),
         ],
         "Brings five and twelve volts to the board.",
     )
@@ -205,10 +205,10 @@ def open_kit(a, arts):
         "Floppy cable",
         fd,
         [
-            mv(5, (-6, 0, 0), (0.1, 0.2)),
-            mv(5, (0, 0, 210), (0.2, 0.45)),
-            mv(5, (540, 0, 0), (0.55, 0.74)),
-            mv(5, (0, -60, -360), (0.74, 0.92)),
+            mv(5, (-6, 0, 0), (0, 0.06)),
+            mv(5, (0, 0, 210), (0.06, 0.22)),
+            mv(5, (540, 0, 0), (0.22, 0.4)),
+            mv(5, (0, -60, -360), (0.4, 0.56)),
         ],
         "20 wires.",
     )
@@ -217,10 +217,10 @@ def open_kit(a, arts):
         "SCSI cable",
         scsi,
         [
-            mv(5, (-4, 0, 0), (0.3, 0.4)),
-            mv(5, (0, 0, 250), (0.4, 0.65)),
-            mv(5, (570, 0, 0), (0.65, 0.85)),
-            mv(5, (0, -60, -220), (0.85, 1)),
+            mv(5, (-4, 0, 0), (0.28, 0.34)),
+            mv(5, (0, 0, 250), (0.34, 0.52)),
+            mv(5, (570, 0, 0), (0.52, 0.7)),
+            mv(5, (0, -60, -220), (0.7, 0.84)),
         ],
         "One flat cable of 50 wires serves the hard disk and the CD-ROM drive.",
     )
@@ -273,9 +273,10 @@ def open_kit(a, arts):
     )
     board = [brd.main_board(m, arts)]
     out = [
-        mv(7, (0, -20, 0), (0.12, 0.25)),
-        op.hinge(7, (x + 90, y + 360, 0), (0, 0, 1), 90, (0.25, 0.8)),
-        mv(7, (90, -190, 40), (0.3, 1)),
+        mv(7, (0, -6, 0), (0.12, 0.2)),
+        mv(7, (16, 0, 0), (0.2, 0.32)),  # its rear corner goes past the upper clip of the chassis
+        op.hinge(7, (x + 90, y + 360, 0), (0, 0, 1), 90, (0.27, 0.8)),
+        mv(7, (74, -204, 40), (0.34, 1)),
     ]
     add(
         "mainboard",

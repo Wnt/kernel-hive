@@ -1,0 +1,73 @@
+# Silicon Graphics Fuel: what each detail is modelled from
+
+Code: `fuel.py`, `fuel_front.py`, `fuel_rear.py`, `fuel_keys.py`, `fuel_far.py`, helpers `fuel_kit.py`, artwork `fuel_art.py`, `fuel_keys_art.py`, `fuel_marks.py`. The display is `mon_gdm5411`.
+Photos are private references for comparison only, neither in this repo nor on any page.
+G = SGI, "Silicon Graphics Fuel Visual Workstation Hardware User's Guide", 007-4480-001, 2002.
+F, D, B, I = `ss-front.jpg`, `ss-door.jpg`, `ss-back.jpg`, `inside/ss-interior.jpg` (sgistuff.net): the machine that is modelled.
+C = `commons-front.jpg`, `commons-back.jpg`, `inside/commons-open.jpg` (Wikimedia Commons, Rules666, CC BY-SA 4.0). T = `tp-front.jpg`, `tp-rear.jpg` (tech-pubs.net).
+S = `sgidepot-*.jpg` (sgidepot): `fuel4s` rear, `jonasfuel1` right side and top, `winters1` left side, `winters2` open door, `winters4` open side.
+K = `msu/m-19.jpg` keyboard and mouse from above, `m-20.jpg` keyboard label, `m-21.jpg` mouse from below (address in `ADDRESSES.txt`; the set came with an Octane2).
+MEASURED = printed in a document; SCALED = measured in a photo with a solved camera or squared up; ESTIMATE = no source shows it well enough.
+
+Graphics: one VPro board without the Dual Channel Display option, its two extra DVI openings blanked. The V10 and the V12 carry the same bracket, and B cannot tell which one it is.
+
+| Item | Modelled | Source | Status |
+|---|---|---|---|
+| Height, depth | 483 x 493 mm | G | MEASURED |
+| Width of the case | 211 mm | G, page 120: 8.3 in | MEASURED |
+| Width of the bezel | 213 mm | F, C, T | SCALED. G prints 8.9 in (226 mm) "at the bezel"; four photos give 211 to 215 mm, so the photos are followed |
+| Curves of the front | radius 1875 mm upright, 394 mm across | F, D, C with solved cameras | SCALED |
+| Door, clear strip, lower front, grille opening | outlines traced on the solved surface | F, D, C | SCALED |
+| Grille | perforated bright sheet, 3.58 x 4.08 mm for two columns and two rows, holes about 0.73 of the pitch | F, C | SCALED |
+| Depth of the grille | 3 mm behind the red; from 130 mm height downwards it falls back to pass behind the foot's upper edge | F, C show no red wall beside it | ESTIMATE |
+| Slate foot | flat chamfer at each front corner, face 23 mm behind the foremost point, 36 mm at the corners; its upper edge under the grille | I, and F with C as a pair | SCALED; underside 6 mm above the desk ESTIMATE |
+| Slate band between bezel and case | 9.5 mm wide, 3 mm lower than the red edge | width I; depth from what F and C hide and S winters1 shows | width SCALED, depth ESTIMATE |
+| Finger scoop above the door | fades out to the right | F, D, S jonasfuel1 | outline SCALED, depth ESTIMATE |
+| "sgi", "silicon graphics fuel" | outlines traced from the squared-up photo | F | SCALED |
+| Inside of the door: frame, slots, power and reset buttons, lamps, jacks, drive cover | sizes read from one oblique photo | D, S winters2 | SCALED, about 5 mm; depths ESTIMATE |
+| CD drive | plain white front with tray, eject key, wheel, lamp, jack | D | SCALED; the drive's maker is not shown |
+| Openings of the case behind the bezel | | G, installation figures | ESTIMATE |
+| Rear plates, holes, screws, fan grille | every position from the squared-up photo | B, checked with C, T and S fuel4s | SCALED, about 1 mm |
+| Power inlet and ring-shaped fan openings | | B | SCALED |
+| I/O panel: keyboard, mouse, 2 USB, 2 serial, parallel, Ethernet, L1 port | order and signs | B, G | SCALED; depths ESTIMATE |
+| Four PCI blanks with their cover | | B | SCALED |
+| Graphics bracket: DVI-I, Swap Ready, stereo, Genlock | | B, G | SCALED |
+| Rear label | text set in Helvetica stand-in, white sticker left blank | B, C | SCALED; serial number left out |
+| Side panel, top | left panel flat; right side and top one flat sheet, more violet than the front | S winters1, jonasfuel1, winters4 | SCALED |
+| Floor, inner edges, feet | | G, I | ESTIMATE |
+| Keyboard | slate SGI 062-0046-001, 473 x 177 mm | K; its outline scaled by the 19.05 mm key pitch | SCALED from above; height and slope ESTIMATE, PENDING: request 391 |
+| Mouse | slate Logitech M-S43, SGI 063-0009-002 | K, outline from below | SCALED; height 37 mm and side shape ESTIMATE, PENDING: request 392 |
+| Leads | dark grey, blue plugs, white DVI-to-VGA adapter | K, `m-22.jpg` | plugs SCALED; course ESTIMATE. Mains leads of tower and display end in American wall plugs (NEMA 5-15) on the desk: ESTIMATE, no photo shows that end |
+| Colours | front #9c2c39, sides #9a3150, base #4b4e58, fine satin grain | F, C, S, compared beside F and C with a grey in the same picture | ESTIMATE |
+
+Why the slate set: figures 1-1 and 2-1 of G show this keyboard and mouse, not the older granite ones, and the slate display of the same series is the GDM-5411.
+
+## Units that come off
+
+G opens the machine so: loosen the two captive thumbscrews at the rear, pull the side panel to the rear and lift it off its lower edge; then the bezel comes off, its drive bay cover and door with it. Each unit is a set of objects whose names start with the unit's name (`<unit>_<n>_<part>`).
+
+| Unit | Name | Panel |
+|---|---|---|
+| Two thumbscrews | `side_screws` | `panel_screws`, 1 |
+| Side panel | `side_panel` | `panel_side`, 2 |
+| Bezel | `bezel_frame`, `bezel_strip`, `bezel_lower`, `bezel_lens`, `bezel_grille`, `bezel_base` | `panel_bezel`, 3 |
+| Cover of the empty drive bay, snaps out of the bezel | `bay_cover` | `panel_bezel`, 3 |
+| Door on the bezel | `door` | `panel_door`, 3 |
+| CD drive | `cdrom` | stays |
+| Power supply plate with inlet | `psu` | stays |
+| I/O panel with its connectors | `io_panel` | stays |
+| PCI blanks, their cover | `pci_blank_1` to `pci_blank_4`, `pci_cover` | stay |
+| Graphics bracket with its connectors | `gfx_bracket` | stays |
+| Rear fan | `rear_fan` | stays |
+| Right side and top; case | `top_cover`, `chassis` | stay |
+
+Dark backs that stand in for the inside are named `fill_*` and are dropped from the open version. The clear space inside is 205 x 392 x 464 mm.
+
+| View | Photo (`tyo/fuel/ref/`) |
+|---|---|
+| `ref_edesta` | `ss-front.jpg` |
+| `ref_edesta2` | `tp-front.jpg` |
+| `ref_kulma` | `commons-front.jpg` |
+| `ref_sisus` | `inside/ss-interior.jpg` |
+| `ref_takaa` | `ss-back.jpg` |
+| `ref_nappis` | `msu/m-19.jpg` (straight from above, no solved camera) |

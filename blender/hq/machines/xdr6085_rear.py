@@ -179,7 +179,7 @@ def frame(m):
     k, y = m["plum"], FACE - 10.0
     hw = unit.W / 2 - 4.0
     ob = geo.prism("rearsheet", geo.rrect(2 * hw, 528 - 58, 1, 1, 0, (528 + 58) / 2), "y", y - 1, y, k)
-    geo.cut(ob, [geo.box("s", (5 * PITCH - 1, 20, Z1 - Z0 - 4), (CX - 2 * PITCH, y, Z0 + 2), None, 0)], k)
+    geo.cut(ob, [geo.box("s", (5 * PITCH - 1, 20, Z1 - Z0 - 2.2), (CX - 2 * PITCH, y, Z0 + 0.2), None, 0)], k)
     geo.cut(ob, [geo.box("s", (XC - XE - 4, 20, 442.5), ((XC + XE) / 2 - 0.5, y, Z0 + 1), None, 0)], k)
     out = [ob, geo.box("fill_cards", (5 * PITCH, 1, Z1 - Z0), (CX - 2 * PITCH, y - 6, Z0), m["pit"], 0)]
     out.append(geo.box("fill_foot", (2 * hw, 1, 15), (0, FACE - 9.6, 49), m["pit"], 0))

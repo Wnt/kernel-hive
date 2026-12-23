@@ -30,7 +30,7 @@ STEPS = ["Pull off the expansion port cover", "Lift the computer and remove the 
          "Remove the four board screws and lift the board out", "Take off the metal shields", "Lift off the RF modulator and the cartridge guide",
          "Pull the chips", "Take the connectors off the board"]  # fmt: skip
 PCB = -9.5  # solder side of the keyboard's board, under the plane the keys stand on
-EARS = ((-168.0, 113.0), (-171.0, 38.0), (166.0, 113.0), (127.5, 36.5))
+EARS = ((-171.6, 113.0), (-171.0, 38.0), (166.0, 113.0), (127.5, 36.5))
 
 
 def open_art(a):
@@ -349,6 +349,7 @@ CHIPS = {
 def open_kit(a, arts):
     ins.COL.update(arts["in_uv"])
     ins.RECTS.update(arts["in"])
+    at = lambda x, y, z: tuple(q + d for q, d in zip((x, y, z), closed.AT_PC, strict=True))  # noqa: E731
     c = op.closed(closed.build(a, arts), "system", "keys")
     g = sort(c)
     m = materials(a)
@@ -358,6 +359,10 @@ def open_kit(a, arts):
     for o in sheet:
         o.data.materials.clear()
         o.data.materials.append(m["tin"])
+    # the shield of the expansion port passes through the step of the floor when the board slides forward
+    for o in g["base"]:
+        if o.name.split(".")[0] in ("lower", "field"):
+            geo.cut(o, [geo.box("t", (84.0, 12.0, 5.0), at(48.0, 193.2, -1.5), None, 0)])
     for o in g["rear"]:
         if o.name.split(".")[0] == "din":
             square_off(o)
@@ -374,8 +379,7 @@ def open_kit(a, arts):
     swatch([o for obs in new.values() for o in obs], arts["swatch"], m["plate"])
 
     P, up, turn = op.Part, op.move, op.hinge
-    at = lambda x, y, z: tuple(q + d for q, d in zip((x, y, z), closed.AT_PC, strict=True))  # noqa: E731
-    edge, y_axis, back, x_axis = at(190.0, 0, 21.0), (0, 1, 0), at(0, 200.0, 16.0), (1, 0, 0)
+    edge, y_axis, back, x_axis = at(190.0, 0, 21.0), (0, 1, 0), at(0, 205.7, 15.0), (1, 0, 0)
     lift = [
         up(3, (0, 0, 5), (0, 0.15)),
         turn(3, edge, y_axis, 46, (0.1, 1)),
@@ -383,15 +387,25 @@ def open_kit(a, arts):
         up(4, (0, 0, 226), (0, 0.85)),
     ]
     away = [*lift, up(5, (0, 190, 115), (0.55, 1))]
-    fetch = [up(5, (0, 0, -52), (0, 0.32)), up(5, (0, -205, 0), (0.28, 0.75)), up(5, (0, 0, -168), (0.6, 1))]
-    # flat on its posts the board slides left out of the joystick openings and forward out of the rear ones, then its front comes up
+    # square to the sloping deck until the caps are out of the bezel, down past the front of the lid, then forward
+    slope = math.radians(case.TILT)
+    out = (0, 18 * math.sin(slope), -18 * math.cos(slope))
+    fetch = [
+        up(5, out, (0, 0.12)),
+        up(5, (0, 0, -46), (0.11, 0.36)),
+        up(5, (0, -205 - out[1], 0), (0.33, 0.77)),
+        up(5, (0, 0, -174 - out[2]), (0.6, 1)),
+    ]
+    # a nudge to the left out of the joystick openings, the front comes up over the lip of the case, and the board slides
+    # forward out of the rear openings and from under the frame of the expansion port before it rises
     free = [
-        up(6, (-2.7, 0, 0), (0.1, 0.17)),
-        up(6, (0, -4.2, 0), (0.16, 0.24)),
-        turn(6, back, x_axis, -4.6, (0.23, 0.34)),
-        up(6, (0, -10.0, 0), (0.33, 0.44)),
-        up(6, (0, 0, 190), (0.43, 1)),
-        turn(6, back, x_axis, 4.6, (0.6, 0.85)),
+        up(6, (-1.1, 0, 0), (0.08, 0.14)),
+        turn(6, back, x_axis, -3.4, (0.13, 0.24)),
+        up(6, (0, -6.6, 0), (0.23, 0.33)),
+        up(6, (-1.6, 0, 0), (0.32, 0.37)),
+        up(6, (0, -7.6, 0), (0.33, 0.43)),
+        up(6, (0, 0, 190), (0.42, 1)),
+        turn(6, back, x_axis, 3.4, (0.6, 0.85)),
         up(6, (2.7, 14.2, 0), (0.68, 0.95)),
     ]
     main = "mainboard"
@@ -407,7 +421,7 @@ def open_kit(a, arts):
         P("keycaps", "Keycaps", g["keys"], [up(5, (0, 0, 34), (0.75, 1))], "keyboard", ao=(1024, 512), mates=("keyboard", "bezel"), planar=("key",)),
         P("cable_keyboard", "Keyboard ribbon", new["ribbon"], [up(4, (0, 0, 230), (0, 0.8)), *fetch, up(5, (34, 0, 0), (0.6, 1))], note="24 flat wires that plug straight into the main board."),
         P("screws_board", "Board screws", new["bscrews"], [up(6, (0, 0, 42), (0, 0.1))], main),
-        P("shield_top", "Upper shield", new["top"], [*free, up(7, (0, 0, 112), (0, 0.75)), up(7, (0, 60, 0), (0.45, 1))], ao=(1024, 512), note="Keeps radio noise in; the 270 holes let the heat out. Foam strips on it support the keyboard."),
+        P("shield_top", "Upper shield", new["top"], [*free, up(7, (0, 0, 28), (0, 0.3)), up(7, (0, 60, 0), (0.29, 0.62)), up(7, (0, 0, 84), (0.6, 1))], ao=(1024, 512), note="Keeps radio noise in; the 270 holes let the heat out. Foam strips on it support the keyboard."),
         P("shield_bottom", "Lower shield", new["bottom"], [*free, up(7, (0, 0, -84))]),
         P("shield_bus", "Expansion port shield", [*g["bus"], *new["bus"]], [up(7, (0, 32, 0), (0, 0.6)), up(7, (0, 0, 34), (0.5, 1))], main),
         P(main, "Main board", [*new["board"], *g["ways"]], free, ao=(1536, 768), note="Board CO61851 revision D, a PAL board from late 1984."),

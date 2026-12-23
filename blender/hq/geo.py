@@ -250,6 +250,9 @@ def move(ob, loc=(0, 0, 0), rot=(0, 0, 0), about=(0, 0, 0)):
     return ob
 
 
+ROUND = "round"  # vertex group of the cords, see `weigh`
+
+
 def tube(name, pts, rad, mat, n=8, per=6):
     """Cable: Catmull-Rom through pts, ring of n."""
     p = [Vector(q) for q in pts]
@@ -281,6 +284,7 @@ def tube(name, pts, rad, mat, n=8, per=6):
         )
     ob = loft(name, loops, mat)
     shade(ob, math.radians(60))  # few sides, still round
+    ob.vertex_groups.new(name=ROUND).add(range(len(ob.data.vertices)), 1.0, "REPLACE")
     return ob
 
 
@@ -409,16 +413,22 @@ def wrap_decal(name, at, mat, rect, nu=1, nv=8):
 
 def weigh(obs):
     """Face-area weighted normals: big flats stay flat, only the radii shade. All objects in
-    one evaluation, as each one costs a pass over the whole scene."""
+    one evaluation, as each one costs a pass over the whole scene. Cords (`tube`, also when joined
+    to other things) keep their round normals: in a bend the outer faces are the larger ones, all
+    normals would turn to them, and the cord would show dark smears."""
     for ob in obs:
         m = ob.modifiers.new("w", "WEIGHTED_NORMAL")
         m.keep_sharp, m.weight = True, 100
+        if ROUND in ob.vertex_groups:
+            m.vertex_group, m.invert_vertex_group = ROUND, True
     bpy.context.view_layer.update()
     dep = bpy.context.evaluated_depsgraph_get()
     made = [bpy.data.meshes.new_from_object(ob.evaluated_get(dep)) for ob in obs]
     for ob, me in zip(obs, made, strict=True):
         ob.modifiers.clear()
         ob.data = me
+        if ROUND in ob.vertex_groups:
+            ob.vertex_groups.remove(ob.vertex_groups[ROUND])
 
 
 def tube_y(x, z, cz, apex, radius, vert=1.0):

@@ -47,5 +47,10 @@
   "dims": [["Computer", "472 x 138 x 46 mm with feet (published size; details scaled from photos)"], ["Keys", "18.85 mm pitch, scaled from a photo; key travel and dish estimated"], ["Monitor", "320 x 393 x 303 mm (width x depth x height, published in the Vision QL owner's manual; cabinet proportions from one photo, rear from the manual's drawing, about 10 %; depth of the plinth and the lamp's colour estimated)"], ["Power supply", "112 x 84 x 60 mm (scaled from photos; height estimated)"], ["Microdrive cartridge", "34 x 44 mm, estimated from the drive slot"]],
   "cams": [["Overview", [-0.55, 0.62, 1.2], [0.05, 0.08, 0.1]], ["Keyboard", [-0.12, 0.3, 0.5], [-0.09, 0.03, 0.262]], ["Microdrives", [0.3, 0.13, 0.52], [0.16, 0.03, 0.3]], ["Ribbed end", [0.4, 0.13, 0.38], [0.21, 0.025, 0.27]], ["Rear", [0.55, 0.6, -1.25], [0.08, 0.08, 0]], ["Ports", [0.13, 0.07, -0.03], [0.165, 0.018, 0.193]], ["Monitor", [-0.55, 0.4, 0.62], [0, 0.15, 0]], ["Power supply", [0.42, 0.25, 0.35], [0.32, 0.03, 0.04]], ["Cartridge", [0.3, 0.13, 0.36], [0.297, 0.004, 0.24]], ["Monitor rear", [0.4, 0.35, -1.1], [0.02, 0.15, -0.25]]],
   "photo": {"file": "spa/public/posters/sinclairql/gallery/03-sinclair-ql-top.webp", "alt": "Sinclair QL seen from above, with its black keyboard on the left and the Microdrive housing on the right", "cap": "unused"}
- }
+ },
+ "open": [{"unit": "ql", "name": "Computer", "views": {
+  "0": [[-0.42, 0.62, 1.12], [0.0, 0.03, 0.24]],
+  "2": [[-0.25, 0.857, 1.245], [0.03, 0.145, 0.1]],
+  "8": [[-0.263, 0.96, 1.452], [0.07, 0.15, 0.12]]
+ }}]
 }

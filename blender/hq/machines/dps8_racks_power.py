@@ -64,8 +64,9 @@ def column(k, unit, bays):
     k.bar(X0, X1, TERMINALS - 44, TERMINALS - 40, sl.up(460), sl.HIGH, "void")
     if unit != "cpu":  # running-time meter in VJ1 (open-01)
         z = spot("vj1")[0] + 52
-        k.bar(X0 + 118, X0 + 222, 60, Y - 4, z, z + 72, "soft")
-        k.bar(X0 + 130, X0 + 174, 59, 60, z + 22, z + 58, "cream")
+        y = 60 if unit == "iom" else 68  # the memory unit's door has a box in front of it
+        k.bar(X0 + 118, X0 + 222, y, Y - 4, z, z + 72, "soft")
+        k.bar(X0 + 130, X0 + 174, y - 1, y, z + 22, z + 58, "cream")
     else:
         z0, z1 = spot("vj1")
         k.pin(X0 + 68, z1 - (z1 - z0) * 0.34, Y - 12, Y - 4, 5, "lampred", 12)
