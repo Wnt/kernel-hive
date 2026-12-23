@@ -177,7 +177,7 @@ def terminal(a, arts, closed, at, materials):
           note="The floor of the display's housing. Rails in its corners guide it on the processor."),
         P("panel_cover", "Upper display cover", high, [mv(3, (0, 0, 500), (0.15, 0.8)), mv(3, (0, 330, 0), (0.6, 1))], "display_base", ao=(1024, 1024),
           note="It is open at the rear, where the warm air leaves."),
-        P("screws_cover", "Cover screws", new["screws"], [mv(3, (0, 0, 12), (0.02, 0.15))], "panel_cover"),
+        P("screws_cover", "Cover screws", new["screws"], [mv(3, (0, 0, 12), (0.02, 0.15))], "panel_cover", note="Three on each side. Their exact places are an estimate."),
         P("chassis", "VR14 chassis", [*show, *new["vr"]], [], "display_base", ao=(2048, 1024), mates=("shield",),
           note="Tube, cards and deflection on the left, power supply on the right, a wall between them."),
         P("panel_mask", "Mask and control panel", [*front, *new["pots"]], [mv(7, (0, -350, 0), (0, 0.6))], "display_base", ao=(1024, 1024),
@@ -186,7 +186,7 @@ def terminal(a, arts, closed, at, materials):
           note="12 inches across the corners. The bulb is under vacuum and its coating stores a high-voltage charge."),
         P("screen", "Screen", closed["screen"], [], "crt", note="The beam draws every line straight from point to point: this is a vector display, without a raster."),
         P("yoke", "Deflection yoke", new["yoke"], [], "crt", note="Two pairs of coils that aim the beam."),
-        P("connector_neck", "Neck socket", new["neck"], [mv(7, (0, 24, 0), (0, 0.2))], "chassis"),
+        P("connector_neck", "Neck socket", new["neck"], [mv(7, (0, 24, 0), (0, 0.2))], "chassis", note="Sits on the pins at the end of the tube and feeds its electron gun."),
         P("shield", "Magnetic shield", new["shield"], [], "chassis", note="Keeps the field of the transformer away from the beam."),
     ]  # fmt: skip
     notes = {"a225x": ("Deflection preamplifier, first axis", "A225. One card for each axis: the two are alike."), "a225y": ("Deflection preamplifier, second axis", "A225. One card for each axis: the two are alike."),
@@ -206,16 +206,16 @@ def terminal(a, arts, closed, at, materials):
     parts += [
         P("heatsink_deflection", "Deflection amplifiers", new["sink"], [mv(5, (-150, 0, 0))], "chassis", note="Four power transistors drive the two pairs of coils."),
         P("board_g836", "Regulator board", new["g836"], [mv(6, (0, 0, 300), (0, 0.6))], "chassis", note="G836. Four connectors on its strip feed the rest of the display."),
-        P("heatsink_regulator", "Regulator heat sink", new["regsink"], [mv(6, (0, 0, 240), (0.2, 0.8))], "chassis"),
+        P("heatsink_regulator", "Regulator heat sink", new["regsink"], [mv(6, (0, 0, 240), (0.2, 0.8))], "chassis", note="Cools the transistors that keep the display's voltages steady."),
         P("supply_hv", "High-voltage supply", new["hv"], [mv(6, (-13, 0, 0), (0.35, 0.45)), mv(6, (0, 0, 270), (0.44, 1))], "chassis", note="Makes the anode voltage of the tube."),
         # --- processor
         P("base", "Processor chassis", [*sys, *new["cage"]], ao=(2048, 1024), note="The box of a PDP-11/05: card cage on the left, power supply on the right."),
         P("panel_left", "Left side panel", closed["panel_left"], aside(-1), ao=(512, 512), note="Four screws. The modules come out on this side."),
-        P("panel_right", "Right side panel", closed["panel_right"], aside(1), ao=(512, 512)),
+        P("panel_right", "Right side panel", closed["panel_right"], aside(1), ao=(512, 512), note="Covers the side where the power supply stands."),
         P("panel_top", "Top cover", top, [mv(9, (0, 0, 420), (0, 0.7)), mv(9, (0, 330, 0), (0.5, 1))], note="Four quarter-turn fasteners hold it."),
         P("panel_console", "Console", [*closed["panel_console"], *new["kyboard"]], [mv(10, (0, -110, 0), (0.35, 0.85)), mv(10, (0, 0, 15), (0.8, 1))], ao=(1024, 512),
           note="KY11-J: 16 switches set an address or a word, the lamps above them show it."),
-        P("connector_console", "Console cable plug", new["plug9"], [mv(10, (-52, 0, 0), (0, 0.25)), mv(10, (0, 0, -12.5), (0.2, 0.35))]),
+        P("connector_console", "Console cable plug", new["plug9"], [mv(10, (-52, 0, 0), (0, 0.25)), mv(10, (0, 0, -12.5), (0.2, 0.35))], note="Joins the console to processor module M7260."),
         P("connector_scope", "Display cable plug", new["plug3"], [mv(11, (0, 3, 0), (0, 0.06)), mv(11, (0, 0, 70), (0.05, 0.2))],
           note="P3. The X, Y and intensity signals for the display leave here."),
     ]  # fmt: skip
@@ -258,7 +258,7 @@ def terminal(a, arts, closed, at, materials):
         # through it and bends; these swing out stiff, so both pass the lip, and the mains cord its twin to the control box.
         P("cable_keyboard", "Keyboard cable", kbd, fold(590, 13, 64), note="It plugs into the display and runs on to the processor inside the thick grey cable."),
         P("cable_scope", "Display cable", scope, fold(bend.y, bend.z, 62), note="Position, intensity and keyboard signals in one jacket."),
-        P("cable_mains", "Mains cable", [main_low], [hg(1, gt(0, 620, 4.2), (1, 0, 0), -66, (0.15, 1)), mv(1, (0, 0, 30), (0, 0.2)), mv(1, (0, 0, -30), (0.6, 1))]),
+        P("cable_mains", "Mains cable", [main_low], [hg(1, gt(0, 620, 4.2), (1, 0, 0), -66, (0.15, 1)), mv(1, (0, 0, 30), (0, 0.2)), mv(1, (0, 0, -30), (0.6, 1))], note="Feeds the display. It is unplugged before the display is lifted off."),
         P("cable_desk", "Cables on the desk", [*cords, *new["bends"]], note="Mains, keyboard, serial line and the cord that feeds the processor."),
         P("pen", "Light pen", pen, [mv(1, (0, -110, 0), (0, 0.5)), hg(1, gt(0, 0, 160), (1, 0, 0), 90, (0.4, 1))],
           note="It sees the beam pass and tells the processor which line it points at."),

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import listed from '../../../blender/halls/exhibits.json';
-import type { Tour } from './hall/engine';
+import type { Tour } from './hall/tour';
 import { brochureOf, EXHIBITS, exhibitRows } from './exhibits';
 import { inShort } from './hall/paper';
 

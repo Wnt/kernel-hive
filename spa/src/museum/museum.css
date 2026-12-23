@@ -1,6 +1,5 @@
 .museum { position: absolute; inset: 0; overflow: hidden; background: #d9d8d4; }
 .museum canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; cursor: grab; }
-.museum.is-free canvas { cursor: crosshair; }
 .museum-loading { position: absolute; inset: 0; background: #e9e5dd; }
 .museum-closed a { display: block; margin-top: 10px; color: var(--accent); font-weight: 600; }
 
@@ -16,54 +15,21 @@
   font: 600 0.88em/1 var(--font-ui); white-space: nowrap;
 }
 
+.museum-icon {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 10px;
+  background: rgba(32, 24, 20, 0.62); color: #fff; cursor: pointer;
+}
+.museum-icon:hover { background: rgba(32, 24, 20, 0.85); }
+.museum .museum-icon:focus-visible { outline-color: #fff; outline-offset: -4px; }
 .museum-bar {
-  position: absolute; z-index: 5; inset: 12px 12px auto; display: flex; flex-wrap: wrap;
-  align-items: flex-start; gap: 8px; pointer-events: none;
+  position: absolute; z-index: 5; inset: 12px 12px auto; display: flex; justify-content: space-between; pointer-events: none;
 }
-.museum-bar > * { pointer-events: auto; flex: none; }
-.museum-bar > a { display: inline-flex; align-items: center; }
-.museum-bar > select { width: 190px; margin-left: auto; }
-.museum-modes {
-  display: flex; overflow: hidden; border: 1px solid var(--line-strong);
-  border-radius: 8px; background: var(--paper-raised);
-}
-.museum-modes button {
-  min-height: 38px; padding: 0 14px; border: 0; background: none; color: var(--ink);
-  font: 600 14px/1 var(--font-ui); cursor: pointer;
-}
-.museum-modes button:hover { background: var(--paper-sunken); }
-.museum-modes button[aria-pressed='true'] { background: var(--ink); color: var(--paper-raised); }
-
-.museum-dock {
-  position: absolute; z-index: 5; inset: auto 12px 14px; display: grid;
-  justify-items: center; gap: 8px; pointer-events: none;
-}
-.museum-dock > * { pointer-events: auto; min-width: 0; max-width: 100%; }
-.museum-card {
-  display: flex; align-items: stretch; width: min(500px, 100%); overflow: hidden;
-  border-radius: 12px; background: var(--paper-raised); box-shadow: var(--shadow-2);
-}
-.museum-card-body { flex: 1; min-width: 0; padding: 9px 10px 11px; text-align: center; }
-.museum-card p { margin: 0; color: var(--ink-muted); font: 500 14px/1.3 var(--font-ui); }
-.museum-card h1 { margin: 1px 0 8px; color: var(--ink); font: 700 20px/1.2 var(--font-ui); text-wrap: balance; }
-.museum-card-doors { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.museum-card-doors button {
-  min-height: 38px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 8px;
-  background: none; color: var(--ink); font: 600 14px/1 var(--font-ui); cursor: pointer;
-}
-.museum-card-doors button:hover { background: var(--paper-sunken); }
-.museum-card-doors .is-main { border-color: var(--accent); background: var(--accent); color: #fff; }
-.museum-card-doors .is-main:hover { background: var(--accent-ink); }
-.museum-step {
-  flex: none; width: 54px; border: 0; background: var(--accent); color: #fff;
-  font: 400 30px/1 var(--font-ui); cursor: pointer;
-}
-.museum-step:hover { background: var(--accent-ink); }
-.museum .museum-step:focus-visible { outline-color: #fff; outline-offset: -5px; }
+.museum-bar > * { pointer-events: auto; }
+.museum-corner { position: absolute; z-index: 6; top: 12px; right: 12px; display: flex; gap: 8px; }
+.museum-heard { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 
 .museum-eras {
-  display: flex; overflow-x: auto; scrollbar-width: none; border-radius: 10px;
-  background: var(--paper-raised); box-shadow: var(--shadow-1);
+  flex: none; display: flex; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line-strong);
 }
 .museum-eras button {
   --era: var(--accent);
@@ -74,13 +40,13 @@
 .museum-eras button[aria-pressed='true'] { background: var(--era); color: #fff; font-weight: 700; }
 .museum .museum-eras button:focus-visible { outline-offset: -4px; }
 
-.museum-hint {
-  margin: 0; padding: 9px 16px; border-radius: 10px; background: var(--paper-raised);
-  color: var(--ink-soft); font: 500 14px/1.5 var(--font-ui); text-align: center; box-shadow: var(--shadow-1);
+.museum-aimed {
+  position: absolute; z-index: 4; left: 50%; top: calc(50% + 34px); transform: translateX(-50%); width: max-content;
+  max-width: calc(100% - 24px); padding: 8px 12px; border-radius: 6px; background: #c8201a; color: #fff;
+  font: 700 17px/1.2 var(--font-ui); pointer-events: none;
 }
-.museum-hint b { margin-right: 10px; color: var(--ink); }
 /* With the mouse captured there is nothing to click: only the picture and the keys. */
-.museum.is-held :is(.museum-bar, .museum-eras) { visibility: hidden; }
+.museum.is-held .museum-bar { visibility: hidden; }
 
 .museum-cross {
   position: absolute; z-index: 4; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px;
@@ -88,76 +54,62 @@
   pointer-events: none; transition: transform 0.12s;
 }
 .museum-cross.is-on { transform: scale(1.7); background: #c8201a; box-shadow: 0 0 0 1.2px #fff; }
-.museum-sight {
-  padding: 9px 16px 10px; border-radius: 10px;
-  background: rgba(32, 24, 20, 0.92); color: #fff; font: 500 14px/1.35 var(--font-ui); text-align: center;
-}
-.museum-sight b { display: block; margin-bottom: 5px; font-size: 16px; }
-.museum-sight span { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; }
-.museum-sight button { min-height: 28px; padding: 0; border: 0; background: none; color: #fff; font: inherit; cursor: pointer; }
-.museum-sight button:hover { text-decoration: underline; }
-
-.museum.is-apart :is(.museum-bar, .museum-dock, .museum-cross, .museum-stick) { display: none; }
-
-.museum.is-seated :is(.museum-bar, .museum-dock, .museum-cross, .museum-stick) { display: none; }
+.museum:is(.is-apart, .is-seated) :is(.museum-bar, .museum-plan, .museum-cross, .museum-aimed, .museum-stick) { display: none; }
 .museum.is-seated canvas { cursor: zoom-out; }
 .museum.is-seated canvas[data-over='screen'] { cursor: crosshair; }
-.museum-seat {
-  position: absolute; z-index: 6; inset: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px;
-  padding: 7px 12px 7px 16px; background: rgba(32, 24, 20, 0.92); color: #fff;
-}
-.museum-seat h1 { margin: 0; font: 700 17px/1.2 var(--font-ui); }
-.museum-seat p { position: relative; flex: 1 1 240px; margin: 0; font: 500 14px/1.4 var(--font-ui); }
-.museum-seat p::after {
-  content: ''; position: absolute; left: 0; bottom: -5px; width: 100%; max-width: 330px; height: 3px;
-  background: #fff; transform: scaleX(0); transform-origin: left;
-}
-.museum-seat p.is-holding::after { transform: scaleX(1); transition: transform var(--hold) linear; }
-.museum-seat span { display: flex; gap: 8px; }
-.museum-seat .museum-button { min-height: 36px; }
-.museum-seat-wait {
+.museum-pill {
   position: absolute; z-index: 6; top: 45%; left: 50%; transform: translate(-50%, -50%); pointer-events: none;
   display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100% - 32px); margin: 0; padding: 12px 18px;
   border-radius: 10px; background: rgba(32, 24, 20, 0.92); color: #fff; font: 600 16px/1.4 var(--font-ui);
 }
-.museum-seat-wait::before {
+.museum-pill button {
+  flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 8px; background: #fff; color: #201814;
+  font: inherit; cursor: pointer; pointer-events: auto;
+}
+.museum-pill.is-waiting::before {
   content: ''; flex: none; width: 18px; height: 18px; border: 3px solid rgba(255, 255, 255, 0.35); border-top-color: #fff;
   border-radius: 50%; animation: museum-wait 1s linear infinite;
 }
 @keyframes museum-wait { to { transform: rotate(1turn); } }
-.museum-seat-keys { position: absolute; z-index: 6; inset: auto 0 0; }
-.museum-apart {
-  position: absolute; z-index: 6; left: 50%; bottom: 14px; width: min(640px, calc(100% - 24px)); transform: translateX(-50%);
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; padding: 11px 14px 13px; border-radius: 12px;
-  background: var(--paper-raised); color: var(--ink); box-shadow: var(--shadow-2);
+/* A short Escape is the machine's: only a longer one says what it will do. */
+.museum-hold { overflow: hidden; visibility: hidden; animation: museum-show 0s 0.2s forwards; }
+.museum-hold::after {
+  content: ''; position: absolute; inset: auto 0 0; height: 4px; background: #fff; transform-origin: left;
+  animation: museum-fill var(--hold) linear;
 }
-.museum-apart header { display: flex; align-items: center; gap: 8px 12px; }
-.museum-apart h1 { flex: 1; min-width: 0; margin: 0; font: 700 19px/1.2 var(--font-ui); }
-.museum-apart-words { min-height: 2.9em; margin: 0; color: var(--ink-soft); font: 500 14px/1.45 var(--font-ui); }
-.museum-apart-words b { color: var(--ink); }
-.museum-apart-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.museum-apart-steps > :is(input, select) { flex: 1 1 90px; min-width: 0; }
-.museum-apart-steps input { height: 40px; accent-color: var(--accent); }
-.museum-apart .museum-button:disabled { opacity: 0.45; cursor: default; }
+@keyframes museum-show { to { visibility: visible; } }
+@keyframes museum-fill { from { transform: scaleX(0); } }
+.museum-seat-keys { position: absolute; z-index: 6; inset: auto 0 0; }
+
+.museum-part { position: absolute; z-index: 5; inset: 0; pointer-events: none; }
+.museum-part svg { position: absolute; width: 100%; height: 100%; }
+.museum-part line { stroke: #57534a; stroke-width: 2; }
+.museum-part line:first-child { stroke: #f7f4ec; stroke-width: 5; }
+.museum-part circle { fill: #a03a1c; stroke: #f7f4ec; stroke-width: 2; }
+.museum-part p {
+  position: absolute; left: 0; top: 0; width: max-content; max-width: min(300px, calc(100% - 24px)); margin: 0; padding: 8px 11px 9px;
+  border: 1px solid #57534a; border-radius: 6px; background: #f7f4ec; color: #2b2521; font: 500 14px/1.4 var(--font-ui);
+}
+.museum-part b { display: block; font-size: 15px; }
 
 .museum-list {
-  --era: var(--accent);
-  position: absolute; z-index: 6; left: 12px; top: 64px; bottom: 14px; width: min(350px, calc(100% - 24px));
+  position: absolute; z-index: 6; left: 12px; top: 12px; bottom: 14px; width: min(350px, calc(100% - 24px));
   display: flex; flex-direction: column; overflow: hidden; border-radius: 12px;
   background: var(--paper-raised); color: var(--ink); box-shadow: var(--shadow-2);
 }
-.museum-list header {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 13px 10px 13px 18px; background: var(--era); color: #fff;
+.museum-list:focus { outline: none; }
+.museum-list form { flex: none; display: flex; gap: 4px; padding: 10px 8px 8px 12px; }
+.museum-list input {
+  flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 8px;
+  background: var(--paper); color: var(--ink); font: 500 16px/1 var(--font-ui);
 }
-.museum-list h2 { margin: 0; outline: none; font: 700 22px/1.2 var(--font-ui); }
-.museum-list header p { margin: 2px 0 0; font: 500 14px/1.3 var(--font-ui); }
+.museum-list input:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+.museum-none { padding: 14px 10px; color: var(--ink-muted); font: 500 14px/1.4 var(--font-ui); }
 .museum-close {
   flex: none; width: 44px; height: 44px; border: 0; border-radius: 8px; background: none;
-  color: #fff; font: 300 32px/1 var(--font-ui); cursor: pointer;
+  color: var(--ink); font: 300 32px/1 var(--font-ui); cursor: pointer;
 }
-.museum-close:hover { background: rgba(0, 0, 0, 0.18); }
-.museum .museum-close:focus-visible { outline-color: #fff; outline-offset: -4px; }
+.museum-close:hover { background: var(--paper-sunken); }
 .museum-list ul { flex: 1; min-height: 0; margin: 0; padding: 8px; overflow-y: auto; list-style: none; }
 .museum-list li button {
   display: flex; align-items: center; gap: 13px; width: 100%; padding: 6px; border: 0; border-radius: 8px;
@@ -169,7 +121,7 @@
 .museum-list b { display: block; color: var(--ink); font-size: 15px; }
 
 .museum-plan {
-  flex: none; width: 210px; max-height: 46vh; margin-left: calc(100% - 210px); padding: 8px;
+  position: absolute; z-index: 5; right: 12px; top: 64px; width: 210px; max-height: 46vh; padding: 8px;
   border: 1px solid var(--line-strong); border-radius: 10px;
   background: var(--paper-raised); box-shadow: var(--shadow-1);
 }
@@ -181,35 +133,19 @@
 .museum-plan-you { fill: var(--accent); stroke: #fff; stroke-width: 0.4; pointer-events: none; }
 
 .museum-stick {
-  display: none; position: absolute; z-index: 6; left: 24px; bottom: 132px; width: 116px; height: 116px;
+  display: none; position: absolute; z-index: 6; left: 24px; bottom: 40px; width: 116px; height: 116px;
   border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 50%; background: rgba(32, 24, 20, 0.4); touch-action: none;
 }
 .museum-stick span {
   position: absolute; inset: 30px; border-radius: 50%; background: rgba(255, 253, 248, 0.94); box-shadow: var(--shadow-1);
 }
-/* A phone on its side: the panel stands beside the machine. */
-@media (max-height: 520px) and (orientation: landscape) {
-  .museum-apart { left: auto; right: 10px; top: 10px; bottom: 10px; width: 290px; transform: none; align-content: start; overflow-y: auto; }
-  .museum-apart header { flex-wrap: wrap; }
-  .museum-apart header .museum-modes { order: 3; flex: 1 0 100%; }
-  .museum-apart header .museum-modes button { flex: 1; padding: 0 8px; }
-  .museum-apart-steps input { order: -1; flex-basis: 100%; }
-  .museum-apart-steps button { flex: 1 0 auto; }
-  .museum-apart-steps .museum-button { padding: 0 10px; }
-}
 @media (pointer: coarse) {
-  .museum-seat .museum-button { min-height: 44px; }
   .museum-stick { display: block; }
-  .museum-sight button { min-height: 44px; font-weight: 700; }
-}
-/* The list stands where the dock's left end would be. */
-@media (min-width: 760px) and (max-width: 1500px) {
-  .museum-list ~ .museum-stick { display: none; }
-  .museum:has(.museum-list) .museum-dock { left: 374px; }
+  /* A finger finds a room on the plan, but no single machine. */
+  .museum-plan { width: 150px; padding: 5px; }
+  .museum-plan-desk { pointer-events: none; }
 }
 @media (max-width: 759px) {
-  .museum-bar > select { width: 40px; flex: 1 1 120px; margin-left: 0; }
   .museum-list { top: auto; bottom: 0; left: 0; width: 100%; height: 62%; border-radius: 14px 14px 0 0; }
-  .museum-list ~ .museum-stick { display: none; }
-  .museum-hint { font-size: 13px; }
 }
+.museum-list ~ .museum-stick { display: none; }

@@ -1,93 +1,76 @@
 import { useEffect, useRef, useState } from 'react';
-import type { BenchState } from './hall/bench';
 import type { Hall } from './hall/engine';
+import type { KitPart } from './hall/kit';
 import type { Unit } from './hall/place';
+import Icon from './icons';
+import { labelAt } from './labelAt';
 
-/** The panel under a machine that is being taken apart. */
-export default function TakeApart({ hall, part, station, name, units, onClose }: {
+/** A machine in all its parts. A tap on one says what it is; a tap beside them all,
+ *  or the sign in the corner, puts the machine together again. */
+export default function TakeApart({ hall, part, station, name, unit, onClose }: {
   hall: Hall;
   part: number;
   station: string;
   name: string;
-  units: Unit[];
+  unit: Unit;
   onClose: () => void;
 }) {
-  const [unit, setUnit] = useState(units[0]);
-  const [state, setState] = useState<BenchState | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [state, setState] = useState<'coming' | 'open' | 'failed'>('coming');
+  const [chosen, setChosen] = useState<KitPart | null>(null);
   useEffect(() => {
     let left = false;
-    setState(null);
-    setFailed(false);
-    hall.takeApart(part, station, unit, (now) => { if (!left) setState(now); }).catch((error: unknown) => {
-      console.warn('[museum]', error);
-      if (!left) setFailed(true);
-    });
-    return () => { left = true; };
-  }, [hall, part, station, unit]);
-  // Leaving the page or changing the machine: everything goes back in its place.
-  useEffect(() => () => hall.bench.close(), [hall]);
-
-  const { bench } = hall;
-  // The machine is drawn in what the panel leaves free, beside it or above it.
-  const panel = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const measure = () => {
-      const { left, top, height } = panel.current!.getBoundingClientRect();
-      const aside = height > window.innerHeight * 0.75 && left > window.innerWidth / 3;
-      bench.covered = aside ? { right: window.innerWidth - left, bottom: 0 } : { right: 0, bottom: window.innerHeight - top };
-      hall.redraw();
-    };
-    const watching = new ResizeObserver(measure);
-    watching.observe(panel.current!);
-    window.addEventListener('resize', measure);
+    hall.takeApart(part, station, unit, (one) => { if (!left) setChosen(one); }).then(
+      () => { if (!left) setState('open'); },
+      (error: unknown) => {
+        console.warn('[museum]', error);
+        if (!left) setState('failed');
+      },
+    );
     return () => {
-      watching.disconnect();
-      window.removeEventListener('resize', measure);
+      left = true;
+      hall.bench.close(); // everything goes back in its place
     };
-  }, [bench, hall]);
-  const last = state?.steps.length ?? 0;
-  const chosen = state?.parts.find(({ id }) => id === state.part);
-  const step = Math.ceil((state?.at ?? 0) - 1e-3);
+  }, [hall, part, station, unit]);
   return (
-    <section ref={panel} className="museum-apart" aria-label={`Taking apart: ${name}`}>
-      <header>
-        <h1>{name}</h1>
-        {units.length > 1 && (
-          <div className="museum-modes" role="group" aria-label="What to open">
-            {units.map((one) => (
-              <button key={one.unit} type="button" aria-pressed={one === unit} onClick={() => setUnit(one)}>{one.name}</button>
-            ))}
-          </div>
-        )}
-        <button type="button" className="museum-button" onClick={onClose}>Done</button>
-      </header>
-      {state ? (
-        <>
-          <p className="museum-apart-words" aria-live="polite">
-            {chosen ? <><b>{chosen.name}.</b> {chosen.note}</>
-              : <><b>{step ? `${step}/${last} ${state.steps[step - 1]}.` : 'All in one piece.'}</b> Tap a part to see what it is. Drag to turn, scroll or pinch to zoom.</>}
-          </p>
-          <div className="museum-apart-steps">
-            <button type="button" className="museum-button" disabled={state.goal <= 0} onClick={() => bench.step(-1)}>Back</button>
-            <input
-              type="range" min={0} max={last} step={0.01} value={state.at} aria-label="How far it is taken apart"
-              aria-valuetext={step ? state.steps[step - 1] : 'All in one piece'}
-              onChange={({ target }) => bench.jump(Number(target.value))}
-            />
-            <button type="button" className="museum-button" disabled={state.goal >= last} onClick={() => bench.step(1)}>Next step</button>
-          </div>
-          <div className="museum-apart-steps">
-            <button type="button" className="museum-button" onClick={() => bench.to(state.goal >= last ? 0 : last)}>
-              {state.goal >= last ? 'Put it together' : 'Take it all apart'}
-            </button>
-            <select className="museum-button" aria-label="Find a part" value={state.part ?? ''} onChange={({ target }) => bench.choose(target.value || null)}>
-              <option value="">Find a part…</option>
-              {state.parts.map(({ id, name: called }) => <option key={id} value={id}>{called}</option>)}
-            </select>
-          </div>
-        </>
-      ) : <p className="museum-apart-words" role="status">{failed ? 'The parts did not load. Close this and try again.' : 'Fetching the parts…'}</p>}
+    <section aria-label={`Taking apart: ${name}`}>
+      <div className="museum-corner">
+        <button type="button" className="museum-icon" aria-label="Put it together" title="Put it together" onClick={onClose}>
+          <Icon name="together" />
+        </button>
+      </div>
+      {state !== 'open' && (
+        <p className={`museum-pill${state === 'coming' ? ' is-waiting' : ''}`} role="status">
+          {state === 'coming' ? 'Fetching the parts…' : 'The parts did not load.'}
+        </p>
+      )}
+      {chosen && <PartLabel key={chosen.id} hall={hall} part={chosen} />}
     </section>
+  );
+}
+
+/** The name of a part, with a line to where it was touched. */
+function PartLabel({ hall, part }: { hall: Hall; part: KitPart }) {
+  const frame = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const place = () => {
+      const at = hall.partAt();
+      const { current: box } = frame;
+      const words = box?.querySelector('p');
+      if (!at || !box || !words) return;
+      const { left, top, end } = labelAt(at, [words.offsetWidth, words.offsetHeight], [box.clientWidth, box.clientHeight]);
+      words.style.transform = `translate(${left}px, ${top}px)`;
+      const line = { x1: at[0], y1: at[1], x2: end[0], y2: end[1] };
+      for (const one of box.querySelectorAll('line')) for (const [key, value] of Object.entries(line)) one.setAttribute(key, String(value));
+      box.querySelector('circle')!.setAttribute('transform', `translate(${at.join(' ')})`);
+    };
+    place();
+    hall.onDrawn = place;
+    return () => { hall.onDrawn = null; };
+  }, [hall, part]);
+  return (
+    <div ref={frame} className="museum-part">
+      <svg aria-hidden="true"><line /><line /><circle r={5} /></svg>
+      <p role="status"><b>{part.name}</b>{part.note}</p>
+    </div>
   );
 }

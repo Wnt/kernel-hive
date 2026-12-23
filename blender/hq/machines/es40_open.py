@@ -139,13 +139,14 @@ def open_kit(a, arts):
     )
     add("panel_door_upper", "Upper front door", c["panel_door_upper"], [turn(1, -254, -2, -110, 0, 1)],
         "The little door inside it gives access to the controls without a key.", ao=big)  # fmt: skip
-    add("panel_door_lower", "Lower front door", c["panel_door_lower"], [turn(1, -254, -2, -110, 0, 1)], ao=mid)
+    add("panel_door_lower", "Lower front door", c["panel_door_lower"], [turn(1, -254, -2, -110, 0, 1)], ao=mid, note="It hides the second shelf of disks. Like the upper door it hangs on the left side.")
     add(
         "panel_top",
         "Top panel",
         c["panel_top"],
         [during(0, 0.15, mv, 2, (0, 60, 0)), during(0.15, 0.5, mv, 2, (0, 0, 420)), during(0.45, 0.8, mv, 2, (0, 560, 0))],
         ao=mid,
+        note="It slides back and lifts off. The system card cage is under it.",
     )
     add(
         "panel_right",
@@ -156,6 +157,7 @@ def open_kit(a, arts):
             during(0.6, 1, mv, 2, (160, 600, 0)),
         ],
         ao=mid,
+        note="Behind it are the PCI cards and the fans that cool them.",
     )
     add(
         "panel_fan_cover",
@@ -171,6 +173,7 @@ def open_kit(a, arts):
         c["panel_card_cover"],
         [during(0.15, 0.5, mv, 3, (0, 0, 220)), during(0.5, 1, mv, 3, (-470, 400, 60))],
         ao=mid,
+        note="Lies over the processors and memory. A quarter-turn screw with a pull ring holds it.",
     )
     add(
         "panel_pci_cover",
@@ -178,6 +181,7 @@ def open_kit(a, arts):
         c["panel_pci_cover"],
         [during(0, 0.4, mv, 3, (190, 0, 0)), during(0.4, 1, mv, 3, (200, 520, 0))],
         ao=mid,
+        note="Closes the side with the PCI cards. A quarter-turn screw with a pull ring holds it.",
     )
     add("fan_system", "Fans 5 and 6", get("fan56"), [during(0, 0.5, mv, 4, (0, 0, 220)), during(0.5, 1, mv, 4, (-300, -120, 60))],
         "The large main fan cools processors and memory. The small one takes over if it fails.", ao=mid)  # fmt: skip

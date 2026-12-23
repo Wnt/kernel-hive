@@ -50,17 +50,17 @@ def open_kit(a, arts):
     parts = [
         P("base", "Base casting", [*low, *new["low"]], ao=(1024, 512), note="Heavy cast metal: the keyboard stays where it is put."),
         P("cable_cord", "Keyboard cord", cord, note="It carries power to the keyboard and the key codes back."),
-        P("screws_lid", "Corner screws", new["screws"], [mv(1, (0, 0, -5))], "base"),
+        P("screws_lid", "Corner screws", new["screws"], [mv(1, (0, 0, -5))], "base", note="Four screws, turned out from underneath, free the cover."),
         P("panel_keytop", "Cover", [*lid, *new["lid"]], [mv(2, (0, 0, 90), (0, 0.4)), mv(2, (0, -285, 0), (0.35, 0.85)), mv(2, (0, 0, -90), (0.75, 1))], ao=(1024, 512),
           note="The flap at its front holds the Problem Determination Guide."),
         P("keyboard_keys", "Key assembly", new["keys"], [mv(5, (0, 0, 120))], ao=(1024, 512),
           note="Each key bends a spring until it snaps over and lifts a small plate off the printed board below: the switch has no contacts."),
         P("keycaps", "Keycaps", caps, [mv(3, (0, 0, 60))], "keyboard_keys", ao=(1024, 512), note="75 keys with the space bar."),
-        P("screws_ends", "End screws", new["ends"], [mv(5, (0, 0, 18), (0, 0.2))], "keyboard_keys"),
+        P("screws_ends", "End screws", new["ends"], [mv(5, (0, 0, 18), (0, 0.2))], "keyboard_keys", note="One at each end holds the key assembly."),
         P("card_keys", "Logic card", new["card"], [mv(6, (0, 55, 0), (0, 0.6)), mv(6, (0, 0, 40), (0.5, 1))], "keyboard_keys", ao=(512, 256),
           note="It scans the switches and sends the code of each key to the terminal."),
         P("connector_cable", "Cable plug", new["plug"], [mv(4, (0, 0, 26), (0.4, 0.65)), mv(4, (0, 58, 0), (0.6, 0.9)), mv(4, (0, 0, -14), (0.8, 1))], note="24 contacts; a bar clamps the wires."),
-        P("connector_clicker", "Clicker lead", new["lead"], [mv(4, (0, 0, 45), (0, 0.2)), mv(4, (0, 122, 0), (0.18, 0.5)), mv(4, (0, 0, -61), (0.42, 0.6))]),
+        P("connector_clicker", "Clicker lead", new["lead"], [mv(4, (0, 0, 45), (0, 0.2)), mv(4, (0, 122, 0), (0.18, 0.5)), mv(4, (0, 0, -61), (0.42, 0.6))], note="Black and white lead from the logic card to the clicker."),
         P("clicker", "Clicker", new["click"], [mv(7, (0, 0, 60))], note="A solenoid that knocks on the casting at every key, so that the keyboard sounds like a typewriter."),
     ]  # fmt: skip
     x, y, z = lay.COIL

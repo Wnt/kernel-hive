@@ -28,7 +28,7 @@ from machines import paint, place
 TOWER = (228.0, -170.0, case.FOOT)
 MON = (-122.0, -120.0, 0.0)
 KEYS = (-122.0, -345.0, 0.0)
-MOUSE = (190.0, -285.0, 0.0)
+MOUSE = (190.0, -308.0, 0.0)
 
 
 def art(a):
@@ -79,7 +79,7 @@ def cables(m, arts):
                                  (gx + 90, py + 104, r + 1), (kp[0] - 40, py + 98, 44), (kp[0] - 6, py + 78, kp[1] - 60), (kp[0], py + 60, kp[1] - 6), (kp[0], py + 31, kp[1])], r, c, 7, 5))  # fmt: skip
     sx, sy, sz = at(mouse.CORD, MOUSE)
     grey = m["mousegrey"]
-    out.append(geo.tube("cord", [(sx, sy, sz), (sx - 6, sy - 16, 3), (sx - 40, sy - 22, r), (sx - 78, sy + 12, r), (gx + 17, sy + 90, r), (gx + 10, 0, r), (gx + 12, 200, r), (gx + 34, py + 44, r), (gx + 96, py + 82, r + 1),
+    out.append(geo.tube("cord", [(sx, sy, sz), (sx - 2, sy + 13, 3), (sx - 16, sy + 23, r), (sx - 40, sy + 26, r), (sx - 64, sy + 34, r), (gx + 12, sy + 74, r), (gx + 10, 0, r), (gx + 12, 200, r), (gx + 34, py + 44, r), (gx + 96, py + 82, r + 1),
                                  (mp[0] - 34, py + 82, 50), (mp[0] - 6, py + 72, mp[1] - 60), (mp[0], py + 58, mp[1] - 8), (mp[0], py + 31, mp[1])], 1.9, grey, 7, 5))  # fmt: skip
     out += ports.minidin_plug(m, *kp, py, "violet", 20) + ports.minidin_plug(m, *mp, py, "green", 20)
     vx, vz, vy = tx + 57.7, tz + case.SLOT_Z[0], ty + case.SLOT
@@ -139,7 +139,7 @@ def hide_seams():
 def far_solids(m):
     hide_seams()
     k = m["case"]
-    return place(far_tower(m), TOWER) + place(mon.far(k), MON) + place(kbd.far(k), KEYS) + place(mouse.far(k), MOUSE)
+    return place(far_tower(m), TOWER) + place(mon.far(k), MON) + place(kbd.far(k), KEYS) + place(mouse.far(k), MOUSE, 180)
 
 
 def build(a, arts):
@@ -153,7 +153,7 @@ def build(a, arts):
     place([*left, *face, *body], TOWER)
     place([*screen_parts, glass], MON)
     place(keys, KEYS)
-    place(rat, MOUSE)
+    place(rat, MOUSE, 180)
     cords = cables(m, arts)
     for group in (left, face, body, screen_parts, keys, rat, cords):
         cbm.swatch(group, arts["swatch"], m["plate"])
