@@ -375,7 +375,7 @@ def open_kit(a, arts):
         P("connector_rear", "Rear sockets and power switch", [*g["rear"], *new["rear"]], [up(8, (0, 0, 9), (0, 0.3)), up(8, (0, 46, 0), (0.25, 1))], psu),
     ]  # fmt: skip
     for n, (name, dz, note) in CHIPS.items():
-        parts.append(P(n, name, new[n], [up(9, (0, 0, dz), (0, 0.8) if dz > 36 else (0.2, 1))], main, note=note))
+        parts.append(P(n, name, new[n], [up(9, (-3 if n == "ram" else 0, 0, dz), (0, 0.8) if dz > 36 else (0.2, 1))], main, note=note))
     q = case.on_panel(geo.box("tmp", (0.1, 0.1, 0.1), (-74.6, 123.9, -9.1), None, 0))
     start = q.data.vertices[0].co[:]
     geo.bpy.data.objects.remove(q)

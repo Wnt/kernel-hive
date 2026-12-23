@@ -110,8 +110,31 @@ def on_deck(u, v, dz=0.0):
     return (u, -64 - v * math.cos(a) - dz * math.sin(a), 141.5 - v * math.sin(a) + dz * math.cos(a))
 
 
+BASKET = [(-93, 27), (-60, 36), (-34, 50), (-20, 66), (-16, 90), (16, 90), (20, 66), (34, 50), (60, 36), (93, 27), (91, 23), (-91, 23)]
+
+
+def basket_opening(shell, m):
+    """The flared opening in the top cover in front of the platen, narrow at the platen and wide toward the typist."""
+    geo.cut(shell, [geo.prism("c", BASKET, "z", 196, 260, m["pd_void"])], m["pd_void"])
+    return shell
+
+
+def basket(m):
+    """In the opening: the fan of type bars, the ribbon and the two posts of the card holder."""
+    out = []
+    for i in range(19):
+        t = math.radians(-78 + 8.7 * i)
+        p, q = (0.0, 84.0), (74 * math.sin(t), 84 - 52 * math.cos(t))
+        ax, ay = p[0] + (q[0] - p[0]) * 0.34, p[1] + (q[1] - p[1]) * 0.34
+        out.append(geo.tube("typebar", [(ax, ay, 210), ((ax + q[0]) / 2, (ay + q[1]) / 2, 207), (q[0], q[1], 203)], 1.0, m["pd_steel"], 3, 1))
+    out.append(geo.box("ribbon", (30, 1.2, 6), (0, 89, 213), m["pd_red2"], 0))
+    for x in (-11, 11):
+        out.append(geo.box("cardpost", (5, 3, 24), (x, 86, 205), m["pd_steel"], 0.6, 1))
+    return out
+
+
 def build(m, arts):
-    out = [sweep("shell", SHELL, m["tw"], 28, 40)]
+    out = [basket_opening(sweep("shell", SHELL, m["tw"], 28, 40), m), *basket(m)]
     a = math.radians(TILT)
     right, up, nor = (1, 0, 0), (0, math.cos(a), math.sin(a)), (0, -math.sin(a), math.cos(a))
     del nor
@@ -147,21 +170,28 @@ def build(m, arts):
                 geo.box("seam", (0.6, y1 - y0 - 30, 1.1), (s * (HW - 2.4), (y0 + y1) / 2 + 12, z0), m["pd_seam"], 0)
             )
         out.append(geo.box("seam", (2 * HW - 40, 1.2, 1.1), (0, -34.2, z1), m["pd_seam"], 0))
-    for x in (-126, 122):
-        out.append(geo.box("tabhole", (25, 5, 15), (x, -45, 152), m["pd_void"], 1, 1))
-        tab = geo.box("tab", (21, 12, 7), (x, -51, 157), m["pd_deck"], 1.5, 1)
+    # RIBBON at the left, tabulator CLEAR and SET at the right: grey levers in dark slots
+    for x, w in ((-124, 50), (112, 24), (137, 24)):
+        out.append(geo.box("tabhole", (w + 3, 5, 24), (x, -45.5, 143), m["pd_void"], 0))
+        tab = geo.prism("tab", [(-44, 163), (-50, 164), (-68, 152), (-67, 149.5), (-50, 157), (-44, 157)], "x", x - w / 2, x + w / 2, m["pd_key"], 0.7, 1)
         out.append(tab)
-    # Soroban's base: the tray that stands out in front, light band, dark gap, feet
-    out.append(geo.box("band", (2 * HW - 26, 150, 20), (0, -119, 31), m["pd_deck"], 2, 1))
-    tray = [(-40, 8), (-190, 8), (-196, 15), (-196, 27), (-188, 32), (-40, 32)]
-    out.append(geo.prism("tray", tray, "x", -HW + 32, HW - 32, m["tw"], 2.5, 2))
+    # small windows beside the keys
+    for x in (-178, 178):
+        c = on_deck(x, 60, 0.0)
+        pane = geo.box("pane", (14, 14, 4), (0, 0, -2), m["pd_seam"], 0)
+        geo.move(pane, c, (TILT, 0, 0))
+        out.append(pane)
+    # Soroban's base: the tray that stands out in front, dark gap, feet
+    out.append(geo.box("band", (2 * HW - 40, 140, 12), (0, -112, 42), m["pd_void"], 0))
+    tray = [(-40, 8), (-176, 8), (-183, 15), (-187, 38), (-182, 43), (-40, 43)]
+    out.append(geo.prism("tray", tray, "x", -HW + 22, HW - 22, m["tw"], 2.5, 1))
     for x in (-1, 1):
         for y in (-150, 165):
             out.append(geo.cylinder("foot", 11, 0, 14, "z", m["pd_rubber"], (x * 150, y), 12))
-    return out + carriage(m)
+    return out + carriage(m, arts)
 
 
-def carriage(m):
+def carriage(m, arts):
     """Platen with its paper, end plates, knobs, paper bail and levers. The carriage stands to the right, as in the photo."""
     out = []
     cx, y, z, half = 62.0, 128.0, 224.0, 238.0
@@ -178,43 +208,27 @@ def carriage(m):
     sheet = geo.prism("paper", paper + inner, "x", cx - 200, cx + 196, m["pd_paper"])
     geo.shade(sheet, math.radians(60))
     out.append(sheet)
-    side = [(y - 26, 172), (y - 32, 212), (y - 30, 246), (y - 18, 262), (y + 36, 264), (y + 48, 254), (y + 40, 172)]
-    for x in (x0 - 7, x1):
-        out.append(geo.prism("end", side, "x", x, x + 7, m["tw"], 1.6, 2))
-    for s, x in ((-1, x0 - 7), (1, x1 + 7)):
-        out.append(geo.cylinder("axle", 5, x, x + s * 9, "x", m["pd_steel"], (y, z), 10))
-        out.append(
-            geo.cylinder(
-                "knob", 21, min(x + s * 8, x + s * 27), max(x + s * 8, x + s * 27), "x", m["pd_tan"], (y, z), 24, 2.2
-            )
-        )
-        out.append(
-            geo.cylinder(
-                "knobcap",
-                7,
-                min(x + s * 26, x + s * 28.5),
-                max(x + s * 26, x + s * 28.5),
-                "x",
-                m["pd_steel"],
-                (y, z),
-                14,
-                0.8,
-            )
-        )
-        out.append(
-            geo.tube(
-                "lever",
-                [(x + s * 4, y + 20, 262), (x + s * 5, y + 8, 276), (x + s * 6, y - 8, 284)],
-                1.8,
-                m["pd_steel"],
-                6,
-                3,
-            )
-        )
+    # end housings as wide as a hand, open slots on top with their levers, ribbed grey knobs
+    side = [(y - 30, 176), (y - 36, 184), (y - 36, 226), (y - 30, 246), (y - 16, 260), (y + 4, 265), (y + 46, 263), (y + 56, 254), (y + 56, 196), (y + 48, 176)]
+    for s, x in ((-1, x0), (1, x1)):
+        a, b = sorted((x, x + s * 44))
+        out.append(geo.prism("end", side, "x", a, b, m["tw"], 5, 2))
+        for u in (13, 30):
+            out.append(geo.box("endslot", (5, 34, 1), (x + s * u, y + 24, 263.6), m["pd_void"], 0))
+            top = [(x + s * u, y + 22, 258), (x + s * u, y + 18, 272), (x + s * u, y + 12, 283)]
+            out.append(geo.tube("lever", top, 2.0, m["pd_steel"], 5, 1))
+        out.append(geo.box("release", (8, 6, 26), (x + s * 34, y - 25, 236), m["pd_knob"], 1.5, 1))
+        e = x + s * 44
+        out.append(geo.cylinder("axle", 5, *sorted((e - s, e + s * 9)), "x", m["pd_steel"], (y, z), 10))
+        ring = [(y + r * math.cos(math.pi * i / 15), z + r * math.sin(math.pi * i / 15)) for i in range(30) for r in ((22.0 if i % 2 else 20.6),)]
+        out.append(geo.prism("knob", ring, "x", *sorted((e + s * 8, e + s * 28)), m["pd_knob"]))
+        out.append(geo.cylinder("knobcap", 17, *sorted((e + s * 27.5, e + s * 30)), "x", m["pd_knob"], (y, z), 24, 1.0))
+    # black front of the carriage with its scale, right of the shell
+    out.append(geo.box("front", (2 * half, 3, 30), (cx, y - 29, 186), m["pd_black"], 0.6, 1))
+    out.append(geo.decal("scale", 97, 12, (HW + 47, y - 30.8, 203), (1, 0, 0), (0, 0, 1), m["print"], arts["scale"]))
     out.append(geo.cylinder("bail", 2.6, x0 + 4, x1 - 4, "x", m["pd_steel"], (y - 26, z + 16), 10))
     for x in (cx - 118, cx + 20, cx + 140):
         out.append(geo.cylinder("roller", 7.5, x, x + 17, "x", m["pd_rubber"], (y - 26, z + 16), 14, 1))
-    # carriage return lever and release at the left
-    out.append(geo.box("release", (52, 7, 6), (x0 - 30, y - 34, 197), m["pd_black"], 1.5, 1))
-    out.append(geo.box("release", (44, 22, 8), (x0 - 2, y - 40, 190), m["pd_tan"], 2, 1))
+    # rack bar that stands out at the left
+    out.append(geo.box("rackbar", (70, 12, 9), (x0 - 60, y + 20, 184), m["pd_steel"], 1, 1))
     return out

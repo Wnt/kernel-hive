@@ -124,7 +124,7 @@ def open_kit(a, arts):
 
     add("chassis", "Heat sink and side walls", [*s["chassis"], *new(heat_sink_inside(m, arts))], [],
         "One aluminium extrusion with thirteen fins. It cools the processor without a fan.", ao=(1024, 1024))  # fmt: skip
-    add("panel_cover", "Cover", c["panel_cover"], [mv(2, (0, 0, 92), (0, 0.6)), mv(2, (0, 178, 0), (0.4, 1)), hg(2, desk(131, 244, 138), (1, 0, 0), 62, (0.4, 1))],
+    add("panel_cover", "Cover", c["panel_cover"], [mv(2, (0, 0, 92), (0, 0.6)), mv(2, (0, 178, 8), (0.4, 1)), hg(2, desk(131, 244, 138), (1, 0, 0), 62, (0.4, 1))],
         "Painted sheet with the plan of the ports printed on it.", ao=(512, 512))  # fmt: skip
     add(
         "screws_cover",
@@ -134,8 +134,9 @@ def open_kit(a, arts):
         "Six Torx T8 screws.",
         parent="panel_cover",
     )
-    add("panel_battery", "Battery cover", holder, [mv(3, (0, -45, 0), (0, 0.4)), mv(3, (78, -10, 0), (0.4, 1))])
-    add("battery", "Backup battery", cell, [mv(3, (0, -62, 0), (0.1, 0.5)), mv(3, (80, 48, 0), (0.5, 1))],
+    # the cell comes out in its holder, slides out of it along its own axis, and only then is the cover put aside
+    add("panel_battery", "Battery cover", holder, [mv(3, (0, -45, 0), (0, 0.35)), mv(3, (78, -10, 0), (0.75, 1))])
+    add("battery", "Backup battery", cell, [mv(3, (0, -45, 0), (0, 0.35)), mv(3, (80, 0, 0), (0.35, 0.6)), mv(3, (0, 31, 0), (0.6, 0.8))],
         "A lithium cell that keeps the settings and the clock for at least five years.")  # fmt: skip
     add(
         "panel_rear",
@@ -184,7 +185,7 @@ def open_kit(a, arts):
         "cable_power",
         "Power leads",
         new(bd.supply_lead(m, arts)),
-        [mv(8, (-7, 0, 0), (0, 0.1)), mv(8, (0, 0, 9), (0.1, 0.2))],
+        [mv(8, (-7, 0, 0), (0, 0.1)), mv(8, (0, 0, 15), (0.1, 0.2))],
         "Twelve leads in one plug.",
         parent="psu",
     )

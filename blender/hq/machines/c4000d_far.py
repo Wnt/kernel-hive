@@ -131,10 +131,10 @@ def shell(m):
     c = inside.B
     out = [geo.prism("f", fr, "y", F, S, k), b(2 * W, B - S, 6.6, 0, (S + B) / 2, 459.4), b(2 * W, B - S, 98, 0, (S + B) / 2, 29), b(28, B - S, 332, W - 14, (S + B) / 2, 127),
            b(2 * W - 28, 14, 332, -14, B - 7, 127), b(3, 20, 332, -W + 1.5, S + 10, 127), b(3, 16, 332, -W + 1.5, B - 9, 127), b(3, B - S - 36, 17, -W + 1.5, (S + B) / 2, 442),
-           b(35, 27, 325, 69, c - 295.5, 127), b(109, 267, 39, 18.5, c - 157, 214.5), b(120, 25, 120, -5, c - 186.5, 277), b(38, 7, 146, 61, c - 224, 266),
+           b(35, 27, 325, 69, c - 295.5, 127), b(109, 267, 39, 18.5, c - 157, 214.5), b(120, 25, 120, inside.FAN_X, c - 186.5, 277), b(38, 7, 146, 61, c - 224, 266),
            b(120, 26, 120, -34, B - 26, 312), b(120, 25, 120, 0, S + 17, 172)]  # fmt: skip
     # cooler in its real outline, the board's two heat sinks
-    out.append(geo.prism("f", [inside.fin_at(p) for p in inside.FIN], "x", -73.4, 10, k))
+    out.append(geo.prism("f", [inside.fin_at(p) for p in inside.FIN], "x", inside.STACK[0] - 0.4, inside.STACK[1], k))
     vrm = [(35, 185), (110, 185), (165, 480), (165, 680), (190, 860), (190, 965), (35, 965)]
     top = [
         (190, 300),

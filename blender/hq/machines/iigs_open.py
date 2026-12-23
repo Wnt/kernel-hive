@@ -225,11 +225,11 @@ def parts(o, at):
     sill = (0, y0 + 57, 9)
     tin = [
         mv(8, (-0.4, 0.4, 0), (0.16, 0.34)),
-        hinge(8, sill, X, 6.5, (0.16, 0.34)),
+        hinge(8, sill, X, 8, (0.16, 0.34)),
         mv(8, (0, 0, 37), (0.32, 0.5)),
         mv(8, (0.4, -4.55, 0), (0.47, 0.55)),
         mv(8, (0, 0, 113), (0.56, 1)),
-        hinge(8, sill, X, -6.5, (0.7, 0.95)),
+        hinge(8, sill, X, -8, (0.7, 0.95)),
     ]
     # board of the supply: its rear edge lies under the mains inlet, so the front comes up first and it is drawn out at a slant
     under = (0, y0 + 331.5, 45)

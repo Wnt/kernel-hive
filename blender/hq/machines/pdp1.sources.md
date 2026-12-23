@@ -7,6 +7,10 @@ gives page, author and licence), `muut/kuvat/pdp1/`, `ehdokkaat/kuvat/`.
 light pen. Main photos: `vasen.jpg` (V), `oikea.jpg` (O), `ohjauspaneeli.jpg` (P), `ehdokkaat/kuvat/pdp1-a-960.jpg` (A), `type30-45257.jpg`, `type30-67814.jpg`,
 `type30-23816.jpg` (T). Left out: chairs, books, amplifier, oscilloscope, the museum's other tables. Kept: the blue holder with tapes on the punch panel.
 
+**Second look, 23 December 2026.** 27 more colour photos of the same machine (Wikimedia Commons) were laid beside the model. Changed after them: the typewriter,
+the light pen (122 of metal in two thicknesses, black sleeve, lead in a loop: `PDP-1 light pen`), the DEC plate (`PDP-1 (2634996629)`) and the punch slot. Operator panel,
+reader, header, holder of tapes and module 4106 agreed.
+
 **Manuals.** F17 = PDP-1 Maintenance Manual 1962 (figures 2-2 to 2-8, 5-1 to 5-9, page 4-1); T30 = Type 30 brochure, June 1964. Both bitsavers.
 
 `type30-16078.jpg` is a detail of a printed reproduction, not of the museum's machine: used for nothing but the layout of the maker's plate.
@@ -36,9 +40,9 @@ Frame: middle of the console face, floor, millimetres.
 | Which lamps are lit | as in P | P | SEEN |
 | Header | in-out half only, lamps 12.55 apart | O, words F17 fig. 5-3 | SCALED; lamps drawn dark |
 | Tape reader | bins 1104-1277, 480 wide, 40 deep | V and O together, F17 fig. 5-7 | SCALED |
-| Punch slot, chute | x 193-225 | V, O, fig. 5-7 | SCALED; depth ESTIMATE |
+| Punch slot | x 193-225; blue lining over the upper half, two chamfered guides and the end of a tape below | V, O, fig. 5-7; Commons, `PDP-1 paper tape punch and reader at CHM` | SCALED; depth ESTIMATE |
 | Shelf | 608 in front, 680 at the wall | V, O | SCALED |
-| Typewriter | IBM electric by Soroban Engineering, 406 wide, 235 high without the carriage | A; keys and plate F17 fig. 5-9; shape fig. 2-2 | SCALED within about 5 %; rear ESTIMATE |
+| Typewriter | IBM electric by Soroban Engineering, 406 wide, 235 high without the carriage; flared opening before the platen, RIBBON and tabulator levers, two small windows, grey keys, end housings 44 wide, ribbed grey knobs, scale | A; Commons, `PDP-1 console typewriter`, `PDP-1 restored`, `Computer History Museum (2635003339)`; keys and plate F17 fig. 5-9; shape fig. 2-2 | SCALED within about 5 %; rear and the type bars in the opening ESTIMATE |
 | Typewriter table | 762 x 508, 669 high | A, O, V | SCALED within about 5 % |
 | Display table | 1270 x 864 | T30: 50 x 34 in | MEASURED (brochure) |
 | its height | 669 | A, solved with table and hood of known size; 709 without lens correction. The brochure says 24 in = 610 | SCALED, uncertain by 40 |

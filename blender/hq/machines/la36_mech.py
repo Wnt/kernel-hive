@@ -32,7 +32,21 @@ def tractor(m, x, s):
     z0, z1 = 774.0, 848.0
     pts = [(a + 3, z0), (b - 3, z0), (b, z0 + 4), (b, z1 - 12), (b - 6, z1), (a + 5, z1), (a, z1 - 14), (a, z0 + 4)]
     if s < 0:
-        pts = [(a + b - q, z) for q, z in reversed([(a + 3, z0), (b - 3, z0), (b, z0 + 4), (b, z1 - 12), (b - 6, z1), (a + 5, z1), (a, z1 - 14), (a, z0 + 4)])]
+        pts = [
+            (a + b - q, z)
+            for q, z in reversed(
+                [
+                    (a + 3, z0),
+                    (b - 3, z0),
+                    (b, z0 + 4),
+                    (b, z1 - 12),
+                    (b - 6, z1),
+                    (a + 5, z1),
+                    (a, z1 - 14),
+                    (a, z0 + 4),
+                ]
+            )
+        ]
     face = geo.prism("tractor", pts, "y", FACE, FACE + 1.6, st)
     slot = geo.prism("s", geo.rrect(5.2, 38, 2.5, 4, x, 803), "y", FACE - 5, FACE + 5, None)
     geo.cut(face, [slot], m["dark"])
@@ -70,6 +84,71 @@ def knob(m):
     return [ob, cap, dish, geo.cylinder("knobshaft", 6.3, -314, LEFT, "x", m["steel"], SHAFT, 16)]
 
 
+def coils(m, cx):
+    """Seven solenoids of the print head, four above three (Figures 7-4 and 7-6 of the 1977 manual); their leads end in one row
+    along the front edge of the board."""
+    parts = [
+        slab("headblock", cx - 27, cx + 27, 225, 231, 743, 764, m["zinc"], 1, 1),
+        slab("headboard", cx - 60, cx + 60, 172, 218, 737, 739, m["green"]),
+    ]
+    for i in range(7):
+        a = -17.25 + 5.75 * i
+        t = math.radians(a)
+        far, ln, h = (112, 30, 749.4) if i % 2 else (106, 32, 764.2)
+        at = (cx + math.sin(t) * far, 312 - math.cos(t) * far, h)
+        for n, r, y0, y1, mat, sides in (
+            ("solenoid", 7.4, 0, ln, m["ink"], 14),
+            ("coilend", 6.7, -1.2, 0, m["white"], 14),
+            ("coilhole", 1.7, -1.5, -1.2, m["dark"], 8),
+        ):
+            parts.append(geo.move(geo.cylinder(n, r, y0, y1, "y", mat, (0, 0), sides), at, (0, 0, a)))
+        for s in (0, 1):
+            x = cx - 39 + 6 * (2 * i + s)
+            top = (at[0] + 4 * s - 2, at[1] - 1.0, h - 4.5)
+            parts.append(
+                geo.tube(
+                    "headwire",
+                    [top, ((top[0] + x) / 2, 194 if i % 2 else 192, 743.5 if i % 2 else 752), (x, 177, 739.2)],
+                    0.65,
+                    m["white"],
+                    4,
+                    3,
+                )
+            )
+    return parts
+
+
+def chassis(m):
+    """Ribbon chassis: one galvanised sheet. Middle plate with a front flange and two ears, and a folded channel along the rear
+    from side plate to side plate, screwed to their rear edges (1977 manual, Figure 4 of the parts list, Figures 7-23 and 7-29)."""
+    g = pl.material("galv", "#a4a8a9", 0.42, 0.55)
+    x0, x1, r = -112.0, 117.0, 12.0
+    arc = [(r * math.cos(math.radians(q)), r * math.sin(math.radians(q))) for q in (0, 30, 60, 90)]
+    right = [(x1 + r - c, 460 - r + s) for c, s in arc]
+    left = [(x0 - r + c, 460 - r + s) for c, s in reversed(arc)]
+    top = [
+        (x0, 351),
+        (x1, 351),
+        *right,
+        (RIGHT - 1.8, 460),
+        (RIGHT - 1.8, 472),
+        (LEFT + 1.8, 472),
+        (LEFT + 1.8, 460),
+        *left,
+    ]
+    parts = [
+        geo.prism("reelplate", top, "z", 797, 799, g),
+        slab("reelplate", LEFT - 7, RIGHT + 7, 471, 472.6, 761, 799, g),
+        slab("reelplate", LEFT + 1.8, RIGHT - 1.8, 462, 471, 761, 762.4, g),
+    ]
+    ears = [(x0, 767), (x1, 767), (x1, 811), (x1 - 13, 811), (x1 - 13, 799), (x0 + 13, 799), (x0 + 13, 811), (x0, 811)]
+    parts.append(geo.prism("reelplate", ears, "y", 351, 352.6, g))
+    for x in (LEFT - 3, RIGHT + 3):
+        for h in (769, 790):
+            parts.append(geo.cylinder("deckscrew", 3.0, 472.6, 474.4, "y", m["zinc"], (x, h), 10))
+    return parts
+
+
 def mechanism(m):
     st, k, z = m["steel"], m["ink"], m["zinc"]
     side = [(212, 700), (212, 735), (300, 748), (322, 812), (330, 836), (356, 836), (366, 822), (470, 822), (470, 700)]
@@ -77,7 +156,19 @@ def mechanism(m):
     for x in (LEFT, RIGHT):
         parts.append(geo.prism("sideplate", side, "x", x - 1.2, x + 1.2, z))
     a = math.tau / 8
-    parts.append(geo.prism("feedshaft", [(SHAFT[0] + 5.2 * math.cos(a + i * math.tau / 4), SHAFT[1] + 5.2 * math.sin(a + i * math.tau / 4)) for i in range(4)], "x", LEFT, RIGHT + 8, st))
+    parts.append(
+        geo.prism(
+            "feedshaft",
+            [
+                (SHAFT[0] + 5.2 * math.cos(a + i * math.tau / 4), SHAFT[1] + 5.2 * math.sin(a + i * math.tau / 4))
+                for i in range(4)
+            ],
+            "x",
+            LEFT,
+            RIGHT + 8,
+            st,
+        )
+    )
     parts.append(geo.cylinder("guideshaft", 4.8, LEFT, RIGHT, "x", st, LOWER, 16))
     # print bar: a wide bright channel right behind the paper
     parts.append(slab("printbar", LEFT, RIGHT, 316, 350, 738, 766, st, 2, 2))
@@ -85,21 +176,22 @@ def mechanism(m):
     parts.append(slab("belt", -273, 291, 232, 238, 738, 748, m["rubber"]))
     for x in (-273, 291):
         parts.append(disc("pulley", 17, 736, 750, x, 235, m["white"], 24))
-    parts.append(geo.cylinder("rearrod", 3.2, LEFT, RIGHT, "x", st, (466, 796), 12))
     # carriage
     cx = -6.0
-    parts.append(slab("carriage", cx - 33, cx + 33, 246, 306, 732, 756, st, 2, 1))
-    parts.append(geo.loft("headplate", [[geo.Vector((cx + a, y, h)) for a, y in ((-9, 312), (9, 312), (24, 236), (-24, 236))] for h in (756, 764)], z))
-    for i in range(7):
-        t = math.radians(-24 + 8 * i)
-        c = geo.cylinder("solenoid", 7.6, 0, 38, "y", k, (0, 0), 10)
-        parts.append(geo.move(c, (cx + math.sin(t) * 100, 312 - math.cos(t) * 110 - (3 if i % 2 else 0), 758 + (7 if i % 2 else 0)), (0, 0, math.degrees(t))))
-    parts.append(slab("headboard", cx - 45, cx + 45, 172, 214, 740, 742, m["green"]))
+    parts.append(slab("carriage", cx - 33, cx + 33, 246, 306, 732, 756, k, 2, 1))
+    parts.append(
+        geo.loft(
+            "headplate",
+            [[geo.Vector((cx + a, y, h)) for a, y in ((-9, 312), (9, 312), (24, 236), (-24, 236))] for h in (756, 764)],
+            z,
+        )
+    )
+    parts += coils(m, cx)
     for x in (cx - 33, cx + 33):
         parts.append(disc("roller", 7.5, 756, 776, x, 296, k, 14, 0.8))
     parts.append(slab("flex", cx + 40, 285, 178, 216, 736, 736.6, m["grey"]))
     # ribbon
-    parts.append(slab("reelplate", -112, 117, 351, 469, 797, 799, z, 0.6, 1))
+    parts += chassis(m)
     for x in (-49, 53):
         parts.append(disc("reel", 41, 817.5, 820, x, 411, k, 32))
         parts.append(disc("ribbonroll", 33, 803, 818, x, 411, m["dark"], 24))
@@ -123,7 +215,18 @@ def mechanism(m):
 
 def path_points():
     """The paper seen from the side, (y, z), from the stack on the floor to its end behind the machine."""
-    feed = [(262, 58), (318, 60), (338, 74), (346, 110), (347, 250), (346, 480), (343, 620), (338, 672), (333, 730), (331.2, 768)]
+    feed = [
+        (262, 58),
+        (318, 60),
+        (338, 74),
+        (346, 110),
+        (347, 250),
+        (346, 480),
+        (343, 620),
+        (338, 672),
+        (333, 730),
+        (331.2, 768),
+    ]
     out = [(330.8, 800), (331.4, 830), (335, 844), (343, 849), (358, 849.6), (380, 848.7), (420, 848.4), (470, 848.4), (479, 845), (490, 822), (508, 800), (535, 792), (580, 791.5), (606, 787), (621, 768), (627, 730),
            (629, 660), (631, 590), (637, 520)]  # fmt: skip
     return feed, out
@@ -137,7 +240,9 @@ def smooth(pts, per=3):
         a, b, c, d = p[i - 1 : i + 3]
         for s in range(per):
             t = s / per
-            out.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t**3))
+            out.append(
+                0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t**3)
+            )
     return [(q.y, q.z) for q in [*out, p[-2]]]
 
 
@@ -169,7 +274,12 @@ def web(name, pts, mat, spans):
         k = 0.35 / max(1e-6, math.hypot(ny, nz))
         for off, flip in ((0, False), (k, True)):
             dy, dz = -ny * off, -nz * off
-            q = [((x0, ya + dy, za + dz), (u0, va)), ((x1, ya + dy, za + dz), (u1, va)), ((x1, yb + dy, zb + dz), (u1, vb)), ((x0, yb + dy, zb + dz), (u0, vb))]
+            q = [
+                ((x0, ya + dy, za + dz), (u0, va)),
+                ((x1, ya + dy, za + dz), (u1, va)),
+                ((x1, yb + dy, zb + dz), (u1, vb)),
+                ((x0, yb + dy, zb + dz), (u0, vb)),
+            ]
             if flip:
                 q.reverse()
             f = bm.faces.new([bm.verts.new(p) for p, _ in q])
@@ -226,7 +336,12 @@ def paper(m, arts):
     stack = geo.prism("stack", [*f, (200, z), (478, z), *reversed(b)], "x", *PAPER_X, m["sheet"])
     # the sheet on top of the stack shows its rules and holes
     u0, v0, u1, v1 = r["blank"]
-    top = web("paper", [(200.5, z + 0.5), (262, z + 0.7)], m["paper"], [(61.5, (u0, v0, u1, v0 + (v1 - v0) * 61.5 / la.BLANK))])
+    top = web(
+        "paper",
+        [(200.5, z + 0.5), (262, z + 0.7)],
+        m["paper"],
+        [(61.5, (u0, v0, u1, v0 + (v1 - v0) * 61.5 / la.BLANK))],
+    )
     return [*first, stack, top], second
 
 
@@ -239,11 +354,49 @@ def part_of(rect, f, start=False):
 def cords(m):
     """Mains cord with its plug and the grey interface cable, both through the plate under the cabinet."""
     g, k = m["grey"], m["rubber"]
-    parts = [geo.tube("cord", [(-243, 491, 312), (-243, 492, 280), (-238, 505, 160), (-226, 540, 40), (-205, 590, 8), (-150, 680, 4.4), (-90, 740, 4.4), (-40, 760, 4.4)], 4.0, k, 8, 5)]
-    parts.append(geo.tube("cable", [(-210, 491, 312), (-209, 492, 275), (-196, 510, 150), (-160, 550, 34), (-110, 600, 5.5), (0, 660, 3.6), (120, 690, 3.6), (220, 730, 3.6)], 3.4, g, 8, 5))
+    parts = [
+        geo.tube(
+            "cord",
+            [
+                (-243, 491, 312),
+                (-243, 492, 280),
+                (-238, 505, 160),
+                (-226, 540, 40),
+                (-205, 590, 8),
+                (-150, 680, 4.4),
+                (-90, 740, 4.4),
+                (-40, 760, 4.4),
+            ],
+            4.0,
+            k,
+            8,
+            5,
+        )
+    ]
+    parts.append(
+        geo.tube(
+            "cable",
+            [
+                (-210, 491, 312),
+                (-209, 492, 275),
+                (-196, 510, 150),
+                (-160, 550, 34),
+                (-110, 600, 5.5),
+                (0, 660, 3.6),
+                (120, 690, 3.6),
+                (220, 730, 3.6),
+            ],
+            3.4,
+            g,
+            8,
+            5,
+        )
+    )
     x, y, r = -40.0, 760.0, 4.4
     q = [(x - 2, 9, 9), (x + 6, 15, 12), (x + 26, 25, 21), (x + 36, 27, 23), (x + 38, 26, 22)]
-    parts.append(geo.loft("plug", [geo.yz(geo.rrect(w, h, min(w, h) * 0.32, 3, y, max(h / 2, r)), a) for a, w, h in q], k))
+    parts.append(
+        geo.loft("plug", [geo.yz(geo.rrect(w, h, min(w, h) * 0.32, 3, y, max(h / 2, r)), a) for a, w, h in q], k)
+    )
     for s in (-1, 1):
         parts.append(slab("blade", x + 37, x + 54, y + s * 6.4 - 0.8, y + s * 6.4 + 0.8, 11, 18, m["prong"]))
     parts.append(geo.cylinder("earth", 2.4, x + 37, x + 56, "x", m["steel"], (y, 6), 10, 0.8))

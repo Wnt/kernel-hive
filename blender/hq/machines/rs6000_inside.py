@@ -131,7 +131,7 @@ def open_kit(m, a, arts, unit):
         P("cable_scsi", "SCSI cable", drv.cable_scsi(*q), [mv(5, (0, 12, 13), (0.38, 0.48)), up(5, 135, (0.48, 0.68)), mv(5, (335, 0, 0), (0.66, 0.95)), up(5, -90, (0.88, 1))], note="Joins the hard disk and the CD-ROM drive to the system board."),
         P("cable_floppy", "Diskette cable", drv.cable_floppy(*q), [up(5, 13, (0.16, 0.24)), mv(5, (0, 12, 0), (0.18, 0.27)), up(5, 135, (0.27, 0.44)), mv(5, (320, -150, 0), (0.42, 0.7)), up(5, -90, (0.9, 1))]),
         P("cable_parallel", "Printer port cable", drv.cable_parallel(*q), [up(5, 13, (0, 0.1)), mv(5, (0, -14, 0), (0.1, 0.2)), up(5, 135, (0.2, 0.55)), mv(5, (330, 20, 0), (0.55, 0.95)), up(5, -90, (0.9, 1))]),
-        P("cable_power", "System board power plugs", drv.plugs_board(*q), [up(5, 70, (0, 0.2))], "psu"),
+        P("cable_power", "System board power plugs", drv.plugs_board(*q), [mv(5, (8, 0, 0), (0, 0.15)), up(5, 70, (0.1, 0.3))], "psu"),
         P("cable_drivepower", "Drive power plugs", drv.plugs_drives(*q), [mv(5, (0, 16, 0), (0.5, 0.65)), up(5, 48, (0.62, 0.8)), mv(5, (66, 90, 0), (0.78, 1))], "psu"),
         P("cable_lamps", "Lamp plug", drv.plug_lamps(*q), [mv(5, (0, -9, 0), (0, 0.2)), up(5, 126, (0.2, 0.6)), mv(5, (-46, -30, 0), (0.6, 0.9))]),
         P("cable_fan", "Fan plug", drv.plug_fan(*q), [up(5, 46, (0.2, 0.7)), mv(5, (0, -22, 0), (0.6, 1))], "fan"),

@@ -86,10 +86,10 @@ def name_plate(f, m, arts):
     x = lambda px: s0 + (px - 35) * k  # noqa: E731
     z = lambda py: top - (py - 27) * k  # noqa: E731
     d = lay.DOOR_D[0]
-    out = [f.box("plate", (x(35), x(2107)), (d - 9, d + 1), (z(424), z(332)), m["cd_alu"], 0.6, 1)]
-    out.append(f.box("plate", (x(35), x(2107)), (d - 9, d + 1), (z(47), z(27)), m["cd_alu"], 0.5, 1))
+    out = [f.box("plate", (x(35), x(2107)), (d - 9, d + 1), (z(424), z(332)), m["cd_sign"], 0.6, 1)]
+    out.append(f.box("plate", (x(35), x(2107)), (d - 9, d + 1), (z(47), z(27)), m["cd_sign"], 0.5, 1))
     for a, b in ((35, 54), (2086, 2107)):
-        out.append(f.box("plate", (x(a), x(b)), (d - 9, d + 1), (z(332), z(47)), m["cd_alu"], 0.5, 1))
+        out.append(f.box("plate", (x(a), x(b)), (d - 9, d + 1), (z(332), z(47)), m["cd_sign"], 0.5, 1))
     mid = z(424) + (z(332) - z(424)) / 2
     for i, (a, b) in enumerate(((0, lay.STRIP), (lay.STRIP, 496))):
         a, b = max(a, 0.8), min(b, 495.2)
@@ -98,5 +98,5 @@ def name_plate(f, m, arts):
         q = [(x(a), z(b)) for a, b in path]
         low = q[0][1] < z(430)
         tail = 0.4 if low and not closed else 0  # not in one plane with the ring of the 6: the baked shade would break up
-        out.append(lay.ribbon("letter", q, 6.2, d - (8.5 if low else 6.5) - tail, d + 0.5, m["cd_alu"], closed))
+        out.append(lay.ribbon("letter", q, 6.2, d - (8.5 if low else 6.5) - tail, d + 0.5, m["cd_sign"], closed))
     return out
