@@ -57,7 +57,7 @@ INFO = {
     "caps": ("Keys", "", [], 2048, "keyboard"),
     "mouse": ("Apple Pro Mouse", "The first optical mouse of Apple. The whole shell is the button.", [], 512, None),
     "cable_desk": ("Cords of the display", "", [], None, None),
-    "cable_cube": ("Display and power cords", "", [(1, (32, 0, 0), (0.45, 0.6)), (1, (0, 52, 0), (0.6, 0.9))], None, None),
+    "cable_cube": ("Display and power cords", "", [(1, (0, 50, 0), (0.45, 0.9))], None, None),
     "sleeve": ("Sleeve", "Clear acrylic, cast in one piece, with a sheet steel box glued into it. The touch switch lies under its top.", [*OVER, (3, (0, 0, 165), (0.5, 0.65)), (3, (330, 0, 0), (0.65, 0.85)), (3, (0, 0, -165), (0.85, 1))], 1024, None),
     "chassis": ("Core", "Two steel columns carry everything. Air rises through the middle on its own: there is no fan.", [*OVER, (3, (0, 0, 270), (0, 0.35)), (3, (0, -230, 0), (0.35, 0.5)), hinge(4, MID, (1, 0, 0), -180, (0.15, 0.45)), (4, (0, 230, 0), (0.45, 0.6)), hinge(4, MID, (0, 0, 1), 180, (0.6, 0.8)), (4, (0, 0, -326), (0.8, 1))], 2048, None),
     "handle": ("Latch and handle", "A push lets it spring out; it carries the whole core.", [(2, (0, 0, -88), (0.8, 1)), (4, (0, 0, 88), (0, 0.15))], 512, "chassis"),
