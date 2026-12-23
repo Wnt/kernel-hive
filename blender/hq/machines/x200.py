@@ -188,3 +188,6 @@ def build(a, arts):
         },
         "bays": {"base": ((-125, -78, 8.0), (125, 56, 12.2))},
     }  # fmt: skip
+
+
+from machines.x200_open import open_art, open_kit  # noqa: E402,F401
