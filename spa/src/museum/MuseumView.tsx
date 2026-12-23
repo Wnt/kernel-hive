@@ -379,7 +379,8 @@ function Visit({ tour, onError }: {
           onClose={close}
         />
       )}
-      <ThumbStick onPush={(push) => hall.current?.push(push)} />
+      {/* The thumb may still be on it when another finger opens something. */}
+      <ThumbStick onPush={(push) => hall.current?.push(seat || apart || reading !== null ? { ahead: 0, right: 0, run: false } : push)} />
       {apart && hall.current && (
         <TakeApart
           key={`${apart.part}/${apart.station}/${apart.unit.unit}`}
