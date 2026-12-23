@@ -4,7 +4,6 @@ import { deviceDrawingFor } from '../ui/device/deviceRegistry';
 import { createDeviceSender } from '../ui/device/deviceSender';
 import type { DeviceDrawing, ModRole } from '../ui/device/deviceTypes';
 import { LATCHED } from './hall/keybed';
-import { KEY_PLACES } from './hall/keyPlaces';
 
 /** A finger presses this late, in case another one follows it to zoom. */
 const FINGER_MS = 90;
@@ -117,8 +116,9 @@ export class ModelKeys {
   }
 }
 
-/** Null for a machine whose keys on the model are only looks. */
+/** Null for a machine without a drawing whose keys the model could have, and for one
+ *  with doors and trays, which is used in ways of its own. */
 export function modelKeys(station: string, hall: KeyedHall, control: () => StreamControlHandle | null): ModelKeys | null {
-  const drawing = KEY_PLACES[station] ? deviceDrawingFor(station) : null;
-  return drawing && new ModelKeys(drawing, hall, control);
+  const drawing = deviceDrawingFor(station);
+  return drawing && !drawing.parts ? new ModelKeys(drawing, hall, control) : null;
 }

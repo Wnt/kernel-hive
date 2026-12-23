@@ -88,14 +88,17 @@ export class Hall {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.toneMapping = AgXToneMapping;
     this.scene.add(this.sky);
-    const warmed = (root: Object3D) => warm(root, this.scene, this.renderer, this.camera, () => this.closed);
+    const warmed = (root: Object3D) => {
+      this.keys.prepare(root);
+      return warm(root, this.scene, this.renderer, this.camera, () => this.closed);
+    };
     this.exact = new ExactModels(this.renderer, this.scene, this.shelf, () => this.redraw(), warmed);
     this.bench = new Bench(this.exact, (place, machines) => BareTable.load(this.renderer, place, machines),
       (from, way, far) => this.clearance(from, way, far), () => this.redraw());
     this.seat = new Seat((machine) => {
       const quad = this.live?.machine === machine ? this.live.quad : null;
       const model = machine.body ?? this.exact.model(machine);
-      const bed = model && this.keys.use(machine.id, model);
+      const bed = model && this.keys.use(model);
       return model && { model, screens: quad ? [quad] : screensOf(model), keys: bed ? () => bed.corners() : undefined };
     }, () => this.redraw());
     this.ground = new Ground(tour.parts);
