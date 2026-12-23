@@ -11,7 +11,7 @@ const base: string = import.meta.env.VITE_HALL_BASE ?? '/hall/';
 // Some hosts know no .gz; hall-preview.sh names the packed files otherwise.
 const packed: string = import.meta.env.VITE_HALL_PACKED ?? '.gz';
 const url = (name: string) => `${base}${version}/${name}`;
-export const posterOf = (station: string) => publicAssetUrl(`/posters/${station}/desktop.webp`);
+const posterOf = (station: string) => publicAssetUrl(`/posters/${station}/desktop.webp`);
 
 /** What stands on the glass of machines without a station: a station's picture
  *  that fits, or one drawn for the machine. The others are switched off. */
