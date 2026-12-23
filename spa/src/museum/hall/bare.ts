@@ -9,17 +9,36 @@ const PLAIN = { srgb: false, repeat: false, mipmaps: false };
 
 interface Patch { at: Vector2; bare: Texture; stood: Texture }
 
+interface Piece { at: [number, number]; size: [number, number]; bare: Texture }
+
+/** Where the pieces of two machines overlap, each still has the other's shade. */
+async function lightest({ at: [x, y], size: [w, h], bare }: Piece, others: Piece[]) {
+  const canvas = new OffscreenCanvas(w, h);
+  const draw = canvas.getContext('2d')!;
+  draw.drawImage(bare.image as ImageBitmap, 0, 0);
+  draw.globalCompositeOperation = 'lighten';
+  for (const other of others) draw.drawImage(other.bare.image as ImageBitmap, other.at[0] - x, other.at[1] - y);
+  const both = new Texture(await createImageBitmap(canvas, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
+  both.flipY = false;
+  return both;
+}
+
 export class BareTable {
   private patches: Patch[] = [];
   private on = false;
 
   constructor(private renderer: WebGLRenderer, private light: Texture) {}
 
-  static async load(renderer: WebGLRenderer, { spec, light }: Place, { key }: HallMachine) {
+  static async load(renderer: WebGLRenderer, { spec, light }: Place, machines: HallMachine[]) {
     const table = new BareTable(renderer, light);
-    const wanted = (spec.bare ?? []).filter((one) => one.key === key);
-    table.patches = await Promise.all(wanted.map(async ({ file, at: [x, y], size: [w, h] }) => {
-      const bare = await fetchTexture(file, PLAIN);
+    const wanted = (spec.bare ?? []).filter((one) => machines.some(({ key }) => key === one.key));
+    const pieces = await Promise.all(wanted.map(async ({ key, file, at, size }) => (
+      { key, at, size, bare: await fetchTexture(file, PLAIN) })));
+    table.patches = await Promise.all(pieces.map(async (piece) => {
+      const { at: [x, y], size: [w, h] } = piece;
+      const others = pieces.filter((one) => one.key !== piece.key && one.at[0] < x + w && x < one.at[0] + one.size[0]
+        && one.at[1] < y + h && y < one.at[1] + one.size[1]);
+      const bare = others.length ? await lightest(piece, others) : piece.bare;
       const stood = new Texture(await createImageBitmap(light.image as ImageBitmap, x, y, w, h, {
         premultiplyAlpha: 'none', colorSpaceConversion: 'none',
       }));

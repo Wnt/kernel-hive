@@ -94,6 +94,12 @@ export function disposeTree(root: Object3D) {
   });
 }
 
+/** Without its picture a screen stays dark, but the machine stands there. */
+const unlit = (error: unknown) => {
+  console.warn('[museum]', error);
+  return null;
+};
+
 export class ExactModels {
   readonly all: Exact[] = [];
   private pmrem: PMREMGenerator;
@@ -117,7 +123,7 @@ export class ExactModels {
       const picture = pictureOf(machine);
       const [far, shared] = await Promise.all([
         fetchWhole(machine, 'far'),
-        picture ? this.shelf.get(picture, SMALL) : null,
+        picture ? this.shelf.get(picture, SMALL).catch(unlit) : null,
       ]).catch((error: unknown) => {
         console.warn('[museum]', error); // one missing model leaves the others standing
         return [null, null];
@@ -224,7 +230,7 @@ export class ExactModels {
     const picture = exact.screen ? pictureOf(exact.machine) : null;
     Promise.all([
       fetchWhole(exact.machine, 'near'),
-      picture ? fetchTexture(picture, { repeat: false }) : null,
+      picture ? fetchTexture(picture, { repeat: false }).catch(unlit) : null,
     ]).then(async ([near, sharp]) => {
       exact.sharp = sharp;
       this.dress(exact, near);
