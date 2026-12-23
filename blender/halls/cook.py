@@ -52,6 +52,9 @@ def grid_faces(count, rows, base):
     return np.column_stack([low, low + 1, low + n + 1, low + n])
 
 
+EDGE = 0.02  # points of the lightmap
+
+
 def grid_uv(rect, swap, size, points, rows):
     """Along the rows and across them the light runs by distance."""
     grid = points.reshape(rows, -1, 3)
@@ -65,7 +68,9 @@ def grid_uv(rect, swap, size, points, rows):
     x, y, w, h = rect
     if swap:
         across, up = up, across
-    return np.column_stack([(x + 0.5 + across * (w - 1)) / size, (y + 0.5 + up * (h - 1)) / size])
+    # The middle of the outermost points lies just inside, or the baker may miss them.
+    x0, y0, w, h = x + 0.5 - EDGE, y + 0.5 - EDGE, w - 1 + 2 * EDGE, h - 1 + 2 * EDGE
+    return np.column_stack([(x0 + across * w) / size, (y0 + up * h) / size])
 
 
 def big_pieces(kit, number, size):
@@ -377,6 +382,19 @@ def hidden_from_room(scene, ob, size, target):
     return pixels.reshape(size, size, 4)[..., 0]
 
 
+def covered(light, wide=7):
+    """Where a thin thing lies on the surface: a dark line or spot narrower than `wide`
+    points, almost without light. Its darkness would show beside the thing itself."""
+    def slide(values, pick):
+        for axis in (0, 1):
+            padded = np.pad(values, [(wide // 2,) * 2 if a == axis else (0, 0) for a in (0, 1)], mode="edge")
+            values = pick(np.lib.stride_tricks.sliding_window_view(padded, wide, axis=axis), axis=-1)
+        return values
+
+    bright = light.mean(axis=2)
+    return bright < 0.2 * slide(slide(bright, np.max), np.min)
+
+
 def nearest(known):
     """For each point of one piece, the row and column of a known point close to it."""
     at = np.stack(np.indices(known.shape), axis=-1)
@@ -431,27 +449,70 @@ def frame_pieces(pixels, rects, mirror):
         pixels[y0:y0 + len(rows), x0:x0 + len(columns)] = part[rows][:, columns]
 
 
+def slanted(piece, rect, swap):
+    """Whether the first and the last row of points of a piece slide sideways against the
+    points of light next to them, as at the top of an arch. Such an edge needs its own
+    light: that of its neighbour belongs further along."""
+    rows = rows_of(piece)
+    grid = piece[1].reshape(rows, -1, 3)
+    wide, high = (rect[3], rect[2]) if swap else (rect[2], rect[3])
+    middle = grid.mean(1)
+    run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(middle, axis=0), axis=1))])
+    found = []
+    for line, step in ((0, 1), (-1, -1)):
+        way = (run if step > 0 else run[-1] - run[::-1]) / max(run[-1], 1e-9)
+        towards = grid[::step]
+        i = min(int(np.searchsorted(way, 1 / (high - 1))), rows - 1)
+        t = (1 / (high - 1) - way[i - 1]) / max(way[i] - way[i - 1], 1e-9)
+        away = towards[i - 1] + (towards[i] - towards[i - 1]) * t - grid[line]
+        along = np.gradient(grid[line], axis=0)
+        length = np.linalg.norm(np.diff(grid[line], axis=0), axis=1).sum()
+        sideways = (away * along).sum(1) / np.maximum(np.linalg.norm(along, axis=1), 1e-9)
+        found.append(np.abs(sideways).max() > 1.5 * length / wide)
+    return found
+
+
+def smooth(pixels, rects):
+    """Without noise. The denoiser now and then leaves a piece as grainy as it was, which
+    one depends on what lies round it: take each from the picture that came out best."""
+    turns = (lambda a: a, lambda a: a.transpose(1, 0, 2), lambda a: a[::-1, ::-1])  # each its own inverse
+    tries = [turn(bake.denoise(np.ascontiguousarray(turn(pixels)))) for turn in turns]
+    result = tries[0].copy()
+    for x, y, w, h in rects:
+        if min(w, h) < 4:
+            continue
+        parts = [a[y:y + h, x:x + w] for a in tries]
+        rough = [sum(np.abs(np.diff(part, 2, axis)).mean() for axis in (0, 1)) for part in parts]
+        result[y:y + h, x:x + w] = parts[int(np.argmin(rough))]
+    return result
+
+
 def clean(pixels, hidden, rects, pieces, swap):
     """The baked light without its noise and without what no visitor sees."""
     rng = np.random.default_rng(1)
     pixels = np.minimum(pixels, 40)  # a single stray bright point becomes a blot
+    hidden = hidden.copy()
+    for x, y, w, h in rects:
+        if min(w, h) > 6:
+            hidden[y:y + h, x:x + w] |= covered(pixels[y:y + h, x:x + w])
     # A point half behind something has too little light as well.
     wide = hidden.copy()
     for axis in (0, 1):
         for step in (1, -1, 2, -2):
             wide |= np.roll(hidden, step, axis)
     ways = []
-    for x, y, w, h in rects:
+    for (x, y, w, h), piece, turned in zip(rects, pieces, swap):
         known = ~wide[y:y + h, x:x + w]
-        # The outermost points lie on the very edge, which the baker may miss.
+        # The outermost points lie on the very edge, where another surface may begin.
+        ends = [i for i, kept in zip((0, -1), slanted(piece, (x, y, w, h), turned)) if not kept]
         if h > 6:
-            known[[0, -1]] = False
+            known[[0, -1] if turned else ends] = False
         if w > 6:
-            known[:, [0, -1]] = False
+            known[:, ends if turned else [0, -1]] = False
         ways.append(nearest(known))
         grain(pixels[y:y + h, x:x + w], known, ways[-1], rng)
     frame_pieces(pixels, rects, mirror=True)
-    pixels = bake.denoise(pixels).copy()
+    pixels = smooth(pixels, rects)
     for (x, y, w, h), at in zip(rects, ways):
         pixels[y:y + h, x:x + w] = pixels[y:y + h, x:x + w][at[..., 0], at[..., 1]]
     seams.blend(pixels, pieces, rects, swap, hidden)
