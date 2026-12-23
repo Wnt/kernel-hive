@@ -152,7 +152,7 @@ export function drawBoard(label: string, color: string, machines: Label[]) {
   const width = w - edge * 2;
   write(pen, label, { x: edge, y: 50, width, most: 1, weight: 700, size: 88, color: '#fff' });
   write(pen, `${machines.length} machines in this room`, { x: edge, y: 158, width, most: 1, weight: 500, size: 32, color: '#fff' });
-  const foot = h - 92;
+  const foot = h - 36;
   const step = Math.min(58, (foot - 250) / machines.length);
   const size = Math.min(32, step * 0.66);
   machines.forEach(({ name, year }, i) => {
@@ -160,8 +160,5 @@ export function drawBoard(label: string, color: string, machines: Label[]) {
     write(pen, String(year), { x: edge, y, width: 90, most: 1, weight: 700, size, color });
     write(pen, name, { x: edge + 96, y, width: width - 96, most: 1, weight: 500, size, color: INK });
   });
-  pen.fillStyle = color;
-  pen.fillRect(0, foot, w, h - foot);
-  write(pen, 'Open the list with pictures', { x: edge, y: foot + 30, width, most: 1, weight: 700, size: 34, color: '#fff' });
   return printed(pen);
 }

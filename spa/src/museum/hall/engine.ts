@@ -17,7 +17,7 @@ import { drawBoard, drawCard, fontsReady, type Label } from './paper';
 import { buildPlace, gainOf, printCard, type HallMachine, type Place, type TourPart, type Unit } from './place';
 import { hasScreen, liveQuad } from './liveQuad';
 import { Seat, screensOf } from './seat';
-import type { Stop, Thing, Tour } from './tour';
+import { inOrder, type Stop, type Thing, type Tour } from './tour';
 import { warm } from './warm';
 import { Visitor } from './visitor';
 
@@ -162,9 +162,8 @@ export class Hall {
     void fontsReady().then(() => {
       if (this.closed) return;
       for (const board of this.boards) {
-        const { label, color, machines } = this.tour.parts[board.part];
-        const labels = machines.flatMap(({ id }) => this.labels.get(id) ?? [])
-          .sort((a, b) => Number(a.year) - Number(b.year));
+        const { label, color } = this.tour.parts[board.part];
+        const labels = inOrder(this.tour.parts[board.part], (id) => this.labels.get(id)?.year).map((id) => this.labels.get(id)!);
         printBoard(board, drawBoard(label, color ?? CRIMSON, labels));
       }
       this.redraw();

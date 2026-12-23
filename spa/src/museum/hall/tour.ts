@@ -22,6 +22,11 @@ export type Thing = { kind: 'machine' | 'card'; part: number; station: string }
 
 const FOV = { machine: 44, room: 64 };
 
+/** The machines of a room in the one order every list of them has: by year, and
+ *  those of a year as they stand in the hall. */
+export const inOrder = ({ machines }: Pick<TourPart, 'machines'>, yearOf: (station: string) => number | string | undefined): string[] => (
+  machines.map(({ id }) => id).filter((id) => yearOf(id) !== undefined).sort((a, b) => Number(yearOf(a)) - Number(yearOf(b))));
+
 export async function loadTour(listed: ReadonlySet<string>): Promise<Tour> {
   const { parts } = await (await fetchFile('tour.json')).json() as { parts: TourPart[] };
   const stops = parts.flatMap((part, index) => {
