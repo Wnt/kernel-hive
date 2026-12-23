@@ -270,10 +270,12 @@ export class Hall {
   /** Shows a station's running picture on its machine; null takes it away. */
   show(part: number, station: string, picture: Texture | null) { this.glass.show(this.machine(part, station), picture); }
 
-  /** Whether a machine stands there with a screen of its own to use it by. */
-  usable(part: number, station: string) {
+  /** Whether a machine stands there with a screen of its own to use it by, and `keyed` with keys to press too. */
+  usable(part: number, station: string, keyed: boolean) {
     const machine = this.machine(part, station);
-    return machine !== null && this.glass.usable(machine);
+    if (!machine || !this.glass.usable(machine)) return false;
+    const model = this.exact.model(machine);
+    return !keyed || (model !== null && this.keys.has(model));
   }
 
   /** What a station's screen shows now, on a canvas for its stream to go on from. */

@@ -118,6 +118,7 @@ describe('the keys on a model', () => {
     const beds = new KeyBeds(() => {});
     beds.prepare(model);
     expect(beds.ready).toBe(false);
+    expect([beds.has(model), beds.has(new Group())]).toEqual([true, false]);
     expect(beds.use(model)!.corners().length).toBeGreaterThan(4 * 8);
     expect(beds.ready).toBe(true);
     beds.press(new Map([['a', 1]]));

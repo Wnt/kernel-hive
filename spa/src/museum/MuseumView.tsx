@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSession } from '../data/SessionContext';
 import { useMuseum } from '../state/store';
 import type { RuntimeVMManifestEntry } from '../types';
+import { deviceDrawingFor } from '../ui/device/deviceRegistry';
 import ExhibitPoster from '../ui/ExhibitPoster';
 import { mayDrive } from '../ui/grid/exhibitAccess';
 import { PRINTER_STATION } from '../ui/grid/printPlane';
@@ -216,7 +217,10 @@ function Visit({ tour, onError }: {
     const at = state.part;
     const wantedVm = lineup.find((one) => one.id === id);
     if (!drives(wantedVm)) { read(id); return; }
-    if (wantedVm?.transport !== 'streamhost' || !hall.current?.usable(at, id)) { enter(id); return; }
+    // A machine with a drawing is used by the keys on its model, if it has them; the printer by its parts.
+    const drawing = deviceDrawingFor(id);
+    const keyed = drawing !== null && !drawing.parts;
+    if (wantedVm?.transport !== 'streamhost' || !hall.current?.usable(at, id, keyed)) { enter(id); return; }
     noteHallOpen(id);
     letGo();
     setReading(null);
