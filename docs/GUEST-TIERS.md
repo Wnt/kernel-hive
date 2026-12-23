@@ -69,11 +69,11 @@ flowchart TD
   subgraph T2[Tier 2 emulator bridge 9 stations]
     B1[QEMU KVM shared device set] --> B2[Debian bare X kiosk no window manager]
     B2 --> B3[One full screen emulator hatari FS-UAE SIMH LinApple ContrAlto Darkstar Dwarf]
-    B3 --> B4[Vintage machine Atari ST PDP-11 Amiga 1200 Alto Star]
+    B3 --> B4[Vintage machine Atari ST PDP-11 Alto Star]
   end
 
   subgraph T3[Tier 3 host native 29 stations MAME VICE FS-UAE es40 Previous Iris]
-    C1[One emulator on the bare metal host CPU under a pinned Xvfb or an shm framebuffer] --> C2[Vintage machine SGI Indy Amiga 3000 AlphaServer ES40 NeXTstation C64 Apple Lisa]
+    C1[One emulator on the bare metal host CPU under a pinned Xvfb or an shm framebuffer] --> C2[Vintage machine SGI Indy Amiga 500 AlphaServer ES40 NeXTstation C64 Apple Lisa]
   end
 
   subgraph T4[Tier 4 two QEMU X bridge 1 station openvms]
@@ -107,9 +107,9 @@ the schema but used by no station**.
   redstar3 rhapsody
   sailfishos sculpt serenityos solaris sunos414 suse64 templeos tinycore toaruos win11
   win2000 win311 win95 win98se winxp`
-- **Tier 2 (9)** — `alto amiga apple2 atarist daybreak decos gt40
+- **Tier 2 (8)** — `alto apple2 atarist daybreak decos gt40
   pdp11 star`
-- **Tier 3 (29)** — `a1000 amigaos35 amix amstradcpc apple2gs armeval bbcmicro c128 c64 c64basic cbm2 cbm8032
+- **Tier 3 (30)** — `a1000 amiga amigaos35 amix amstradcpc apple2gs armeval bbcmicro c128 c64 c64basic cbm2 cbm8032
   dragon32 indyr4400 irix kc854 medley mpf2 newsos nextstep oricatmos pet2001
   plus4 sinclairql tru64 vic20 w2kalpha zx81 zxspectrum`
 - **Tier 4 (1)** — `openvms` · **Tier 5 (2)** — `macos riscos`
@@ -142,7 +142,7 @@ drifted.
 
 The inner emulators still inside a kiosk, from the registry build rows: **Open
 SIMH** (`pdp11`, `gt40` VT11, `decos`), **Hatari** (`atarist`), **LinApple**
-(`apple2`), **FS-UAE** (`amiga` A1200),
+(`apple2`),
 **ContrAlto 2** on .NET (`alto`), **Darkstar** on mono (`star`) and
 **Dwarf/Draco** on OpenJDK (`daybreak`). Those three managed runtimes are why
 `alto`, `star` and `daybreak` are the hardest left to de-bridge: converting them
@@ -158,7 +158,7 @@ indy_4610, `newsos` nws3260, `bbcmicro`/`armeval` bbcb, `dragon32`, `oricatmos`,
 `kc854`, `sinclairql`, `zx81`, `zxspectrum`, `mpf2`, `amstradcpc` cpc6128), **VICE** (`c64` and `c64basic` x64sc,
 `c128` x128, `vic20` xvic, `plus4` xplus4, `pet2001` xpet, `cbm8032` xpet -model
 8032, `cbm2` xcbm2), **es40** (`tru64`, `w2kalpha`), **Previous** (`nextstep`),
-**FS-UAE** (`amigaos35` A4000/040, `amix` A3000, `a1000`, `a3000`), **LisaEm**
+**FS-UAE** (`amigaos35` A4000/040, `amix` A3000, `amiga` A500, `a1000`, `a3000`), **LisaEm**
 (`lisa`), **maiko** (`medley`) and **Iris** (`indyr4400`, SGI Indy R4400).
 Capture splits with the emulator, not with the tier: most publish their own
 framebuffer into shared memory (`SH_CAPTURE=shm`), while the stations that need
@@ -196,8 +196,8 @@ can disagree. `irix` is the live example: the registry declares
 `SH_AUDIO=on` with `SH_AUDIO_SOURCE=fifo`. Reading only the registry block for a
 station can give you the pre-fixture value.
 
-**Only 5 of 75 stations put their guest in a memory-capped cgroup** — the four
-original kiosks `c64 atarist apple2 amiga` and `irix`. Both scopes are
+**Only 4 of 75 stations put their guest in a memory-capped cgroup** — the three
+original kiosks `c64 atarist apple2` and `irix`. Both scopes are
 `BindsTo=` their unit, so `systemctl stop` reaches the whole tree; that binding
 was added after orphaned watchdogs survived a stop and poisoned a measurement
 campaign. Every other launcher is exec'd bare.
@@ -231,7 +231,7 @@ missing feature.
 | `a1000` | 3 host-native | FS-UAE/host | `x11-xtest` | abs | — | off | 50 | — |
 | `alpine` | 1 direct-QEMU | kvm | `qemu-usb-tablet` | abs | — | on | 60 | ssh |
 | `alto` | 2 bridge | bookworm | `qemu-usb-tablet` | abs | — | on | 30 | ssh |
-| `amiga` | 2 bridge | bookworm | `qemu-usb-tablet` | abs | — | on | 60 | ssh |
+| `amiga` | 3 host-native | FS-UAE/host | `x11-xtest` | abs | — | on | 50 | — |
 | `amigaos35` | 3 host-native | FS-UAE/host | `x11-xtest` | abs | — | off | 50 | — |
 | `amix` | 3 host-native | FS-UAE/host | `x11-xtest` | abs | — | off | 25 | — |
 | `amstradcpc` | 3 host-native | MAME/host | `none` | none | — | on | 60 | — |

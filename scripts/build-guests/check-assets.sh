@@ -350,7 +350,8 @@ ROWS=(
   # -- base-media: the four media blobs CAPTURED INTO the frozen bridge base at
   # /opt/bridge/media/ inside /data/vms/bridge/bridge-base.qcow2. Every bridge
   # station inherits them through its overlay; c64 boots GEOS.D64, atarist boots
-  # etos1024k.img, amiga boots the Kickstart + Workbench pair. They are on no
+  # etos1024k.img; the Kickstart + Workbench pair is unused there since amiga went
+  # host-native (its copies: the opt-file rows amiga below). They are on no
   # host path, so these rows read "will fetch" and exist for the HASH RECORD —
   # the same honest-hollow shape the nextstep/daybreak/star rows use.
   # To verify them for real, read the base READ-ONLY and never writable:
@@ -363,6 +364,8 @@ ROWS=(
   "opt-file|bridge-base|EmuTOS 1.3 1024k ROM image etos1024k.img (GPLv2; baked into the bridge base)|$ASSET_STAGING/bridge-base/etos1024k.img|sha256:e2692d0277d473128ac0557fd30a8995a8223a114e91b0e66e8af4ec35b59728|base-media"
   "opt-file|bridge-base|Amiga Kickstart 1.3 kick13.rom (baked into the bridge base)|$ASSET_STAGING/bridge-base/kick13.rom|sha256:ee05862d8102a08436ac4056da7d549db31625c7d47b24dfb7b3c9a5c113ca53|base-media"
   "opt-file|bridge-base|Amiga Workbench 1.3 boot ADF workbench13.adf (baked into the bridge base)|$ASSET_STAGING/bridge-base/workbench13.adf|sha256:3610df193fdbbfbd88da695732a5c3ed63e77ed3de20e187201289e3915bb2c2|base-media"
+  "opt-file|amiga|Amiga Kickstart 1.3 r34.005 ROM kick13.rom|/data/vms/streamhost/assets/amiga/kick13.rom|sha256:ee05862d8102a08436ac4056da7d549db31625c7d47b24dfb7b3c9a5c113ca53|preservation-source"
+  "opt-file|amiga|Amiga Workbench 1.3 (34.20) boot ADF workbench13.adf|/data/vms/streamhost/assets/amiga/workbench13.adf|sha256:3610df193fdbbfbd88da695732a5c3ed63e77ed3de20e187201289e3915bb2c2|preservation-source"
   # -- DELIBERATELY NOT LISTED, so a green run is not read as more than it is:
   #   * The six VICE stations (c64, vic20, plus4, pet2001, cbm8032, cbm2) and gt40
   #     have NO external media at all — VICE bundles every ROM they need, and
@@ -370,7 +373,7 @@ ROWS=(
   #     A row for them would be hollow, and a hollow row is worse than none.
   #   * alto: the Alto disk packs and microcode PROMs ship inside the pinned
   #     ContrAlto2 git tree the builder clones. Nothing is staged separately.
-  #   * amiga/c64: their media IS the base-media rows above, not a second copy.
+  #   * c64: its media IS the base-media row above, not a second copy.
   #   * The host-built MAME binaries under /data/vms/streamhost/assets/<tile>/mame/
   #     (the six build-mame-*.sh products bbcb/dragon/kc85/mpf2/oricatmos/zx81,
   #     plus irix's separately-built sgi; 68-122 MB each) are BUILD ARTIFACTS, not

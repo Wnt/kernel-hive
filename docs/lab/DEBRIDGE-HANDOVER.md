@@ -37,13 +37,13 @@ station is env.
 labhost was busy, and the ctlsock module paces keys in emulated time
 ([`../guests/amstradcpc.md`](../guests/amstradcpc.md)).
 
-**Nine stations still run a Debian bridge kiosk**, deliberately: each uses a
+**Eight stations still run a Debian bridge kiosk**, deliberately: each uses a
 different emulator, and the frame/input machinery is engine-specific.
 
 | Emulator | Stations |
 |---|---|
 | SIMH (3) | pdp11, gt40, decos |
-| one each | atarist (hatari), apple2 (LinApple), amiga (FS-UAE), alto (ContrAlto), star (Darkstar), daybreak (Dove/Mesa) |
+| one each | atarist (hatari), apple2 (LinApple), alto (ContrAlto), star (Darkstar), daybreak (Dove/Mesa) |
 
 Most of the ten are still on bookworm and are the last customers of the per-tile
 ABI chroots; converting or migrating them retires that dependency. `indyr4400`
