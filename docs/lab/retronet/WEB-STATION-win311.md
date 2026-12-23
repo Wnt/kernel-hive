@@ -201,6 +201,9 @@ this document was sufficient as-built and **nothing about it changed**.
 - **The pointer agent is `C:\KHPTR.EXE`, never `AGENT.EXE`.** Windows 3.x starts
   no second program with the module name of a running one, so under the old name
   the Agent newsreader in the Internet group did nothing at all.
+- **Box World's icon points at `C:\SOFTWARE\WINEXTRA\BOXWORLD.EXE`** (corrected in
+  the golden 2026-12-23; the donor's icon named a file that was not there). Every
+  other icon in the program groups names a file that exists.
 - **The `qmp-type.py` text path eats bare backslashes** (`unicode_escape`);
   type guest paths as `C:\\\\dir\\\\file` when driving installs.
 - The savevm scene note in `station.env.fixture` used to describe a maximized
