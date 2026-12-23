@@ -154,8 +154,10 @@ export class Seat {
   private eye = new PerspectiveCamera();
   private goal = new PerspectiveCamera();
   /** The desk and the shape of the picture that `goal` was made for. */
-  private made: { desk: Desk; aspect: number; turned: boolean } | null = null;
+  private made: { desk: Desk; aspect: number; turned: boolean; bare: boolean } | null = null;
   private pose: Pose | null = null;
+  /** The page shows this machine's keyboard itself: what is left free is for the screen alone. */
+  bare = false;
   /** What a keyboard on the page hides of the picture, in pixels from its foot. */
   covered = 0;
   /** What the buttons hide, in pixels from its top. */
@@ -258,12 +260,13 @@ export class Seat {
     const fov = (2 * Math.atan(Math.tan((FOV * Math.PI) / 360) / free) * 180) / Math.PI;
     const aspect = wide / (high * free);
     const turned = this.turned && aspect < 1;
-    if (this.made?.desk !== this.desk || this.made.aspect !== aspect || this.made.turned !== turned) {
+    const { made, bare } = this;
+    if (made?.desk !== this.desk || made.aspect !== aspect || made.turned !== turned || made.bare !== bare) {
       if (this.pose) this.pose(this.goal, aspect);
-      else lookAtDesk(this.desk, aspect, this.goal, turned);
-      if (!this.made || (!this.pose && this.made.turned === turned)) this.eye.quaternion.copy(this.goal.quaternion);
-      if (!this.made) this.eye.position.copy(this.goal.position);
-      this.made = { desk: this.desk, aspect, turned };
+      else lookAtDesk(bare ? { ...this.desk, keys: [] } : this.desk, aspect, this.goal, turned);
+      if (!made || (!this.pose && made.turned === turned && made.bare === bare)) this.eye.quaternion.copy(this.goal.quaternion);
+      if (!made) this.eye.position.copy(this.goal.position);
+      this.made = { desk: this.desk, aspect, turned, bare };
       this.redraw();
     }
     const k = smooth(this.near);
