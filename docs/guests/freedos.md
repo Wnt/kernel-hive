@@ -8,7 +8,7 @@ address, so it does not start with a network error. Golden recaptured 2026-12-23
 with this menu. The authoritative launcher is the `freedos` stanza in
 `streamhost/stations-manifest.sh`:
 `pc-i440fx-11.0,acpi=off,pcspk-audiodev=snd0`, host CPU under KVM, 64 MiB, two
-vCPUs, Cirrus VGA, SB16, an NE2000 PCI NIC, and a PS/2 relative mouse. The
+vCPUs, Cirrus VGA, SB16, AdLib, an NE2000 PCI NIC, and a PS/2 relative mouse. The
 machine's existing PC speaker is routed to the same `snd0` backend; this is
 required by Commander Keen 1 and Cosmo's digital effects.
 
@@ -21,12 +21,12 @@ fast but tears. Measured 2026-12-23 on a clone of this station.
 
 ## Game audio configuration
 
-FastDoom is staged with `FDOOM.CFG` selecting Sound Blaster digital effects and
-no music device. Duke3D's captured config selects Sound Blaster for PCM effects and
-no music device. QEMU's SB16 DSP works for both, while their FM detection fails
-on this profile; selecting Sound Blaster music makes either title abort during
-sound initialization. Quake and Jill use their existing configs. Keen 1 is
-PC-speaker-only, while Cosmo auto-detects music and uses PC speaker for effects.
+QEMU's SB16 plays digital effects but has no FM chip, so the launcher adds
+`-device adlib` on the same audio backend. FastDoom's `FDOOM.CFG` sends effects to
+the Sound Blaster (3) and music to AdLib (2); Duke3D uses Sound Blaster (0) for
+both. Without the adlib device either title stops during sound initialization.
+Quake, Cosmo and Jill use their own configs. Keen 1 is PC-speaker-only; Cosmo's
+effects also use the PC speaker. The adlib device is part of the golden's device set.
 
 ## Rebuild
 
