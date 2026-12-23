@@ -42,7 +42,18 @@ def layout():
     def add(x, r, s, w=1.0, tone="white", h=1.0, row=None):
         y = r if r < 0 else MAIN + r * U
         y = 0.0 if r < 0 else y
-        keys.append(kb.Key(X0 + x * U, y, w * U, h * U, print_art.legend(s) if s else (), tone, 0 if r < 0 else r if row is None else row, 0.5 if w < 4 else 0))
+        keys.append(
+            kb.Key(
+                X0 + x * U,
+                y,
+                w * U,
+                h * U,
+                print_art.legend(s) if s else (),
+                tone,
+                0 if r < 0 else r if row is None else row,
+                0.5 if w < 4 else 0,
+            )
+        )
         return x + w
 
     add(0, -1, "Esc", tone="grey")
@@ -85,14 +96,40 @@ def poly(pts, x0=X0):
 def wells():
     """Cutters round the key blocks; the main one follows the shorter bottom row."""
     g = 0.07
-    main = [(-g, -g), (15.5 + g, -g), (15.5 + g, 4 + g), (14.75 + g, 4 + g), (14.75 + g, 5 + g), (0.75 - g, 5 + g), (0.75 - g, 4 + g), (-g, 4 + g)]
-    arrows = [(17 - g, 2 - g), (18 + g, 2 - g), (18 + g, 3 - g), (19 + g, 3 - g), (19 + g, 4 + g), (16 - g, 4 + g), (16 - g, 3 - g), (17 - g, 3 - g)]
+    main = [
+        (-g, -g),
+        (15.5 + g, -g),
+        (15.5 + g, 4 + g),
+        (14.75 + g, 4 + g),
+        (14.75 + g, 5 + g),
+        (0.75 - g, 5 + g),
+        (0.75 - g, 4 + g),
+        (-g, 4 + g),
+    ]
+    arrows = [
+        (17 - g, 2 - g),
+        (18 + g, 2 - g),
+        (18 + g, 3 - g),
+        (19 + g, 3 - g),
+        (19 + g, 4 + g),
+        (16 - g, 4 + g),
+        (16 - g, 3 - g),
+        (17 - g, 3 - g),
+    ]
 
     def rect(a, b, c, d):
         return [(a - g, c - g), (b + g, c - g), (b + g, d + g), (a - g, d + g)]
 
     f = -1.55
-    return [main, arrows, rect(16, 19, 0, 1), rect(19.5, 23.5, 0, 5), rect(0, 1, f, f + 1), rect(1.55, 7.8, f, f + 1), rect(8.4, 14.65, f, f + 1)]
+    return [
+        main,
+        arrows,
+        rect(16, 19, 0, 1),
+        rect(19.5, 23.5, 0, 5),
+        rect(0, 1, f, f + 1),
+        rect(1.55, 7.8, f, f + 1),
+        rect(8.4, 14.65, f, f + 1),
+    ]
 
 
 def dig(ob, dark):
@@ -106,10 +143,23 @@ def enter(m, rects):
     a, b, c = MAIN + U, MAIN + 2 * U, MAIN + 3 * U
 
     def loop(i, front, back, z, r):
-        p = [(xr - i, -a - back), (xr - i, -c + front), (x1 + i, -c + front), (x1 + i, -b - back), (x2 + i, -b - back), (x2 + i, -a - back)]
+        p = [
+            (xr - i, -a - back),
+            (xr - i, -c + front),
+            (x1 + i, -c + front),
+            (x1 + i, -b - back),
+            (x2 + i, -b - back),
+            (x2 + i, -a - back),
+        ]
         return geo.xy(ports.rounded(p, r, 2), lambda x, y: z)
 
-    ls = [loop(0.45, 0.45, 0.45, 0, 0.7), loop(0.55, 0.55, 0.55, 2, 0.8), loop(2.7, 3.0, 1.0, HIGH - 0.9, 1.9), loop(3.1, 3.4, 1.4, HIGH - 0.2, 1.6), loop(3.5, 3.8, 1.8, HIGH, 1.4)]
+    ls = [
+        loop(0.45, 0.45, 0.45, 0, 0.7),
+        loop(0.55, 0.55, 0.55, 2, 0.8),
+        loop(2.7, 3.0, 1.0, HIGH - 0.9, 1.9),
+        loop(3.1, 3.4, 1.4, HIGH - 0.2, 1.6),
+        loop(3.5, 3.8, 1.8, HIGH, 1.4),
+    ]
     ob = geo.loft("enter", ls, m["keygrey"], False, True)
     geo.shade(ob, math.radians(50))
     lay = pl.layer(ob.data, "art").data
@@ -120,7 +170,11 @@ def enter(m, rects):
     px, py, s = X0 + 14.05 * U, -(MAIN + 2.52 * U), 14.0
     k = m["ink"]
     zt = HIGH + 0.03
-    for p in ([(px + s, py + 13.6), (px + s - 0.6, py + 13.6), (px + s - 0.6, py), (px + s, py)], [(px + 2, py + 0.3), (px + 2, py - 0.3), (px + s, py - 0.3), (px + s, py + 0.3)], [(px, py), (px + 3.6, py + 1.6), (px + 3.6, py - 1.6)]):
+    for p in (
+        [(px + s, py + 13.6), (px + s - 0.6, py + 13.6), (px + s - 0.6, py), (px + s, py)],
+        [(px + 2, py + 0.3), (px + 2, py - 0.3), (px + s, py - 0.3), (px + s, py + 0.3)],
+        [(px, py), (px + 3.6, py + 1.6), (px + 3.6, py - 1.6)],
+    ):
         out.append(geo.face("d_enter", geo.xy(p, zt), (0, 0, 1), k))
     return out
 
@@ -147,13 +201,23 @@ def low_legends(m, arts):
 def case(m):
     k = m["kbd"]
     f, r = -D / 2, D / 2
-    top = [(f + 0.4, FRONT - 2.2), (f + 2.2, FRONT), (r - 9, ztop(r - 9)), (r - 2.6, ztop(r - 2.6) - 1.2), (r, ztop(r) - 6)]
+    top = [
+        (f + 0.4, FRONT - 2.2),
+        (f + 2.2, FRONT),
+        (r - 9, ztop(r - 9)),
+        (r - 2.6, ztop(r - 2.6) - 1.2),
+        (r, ztop(r) - 6),
+    ]
     seam = [(r, 26.5), (f, 6.2)]
     upper = geo.prism("ktop", [*top, *seam][::-1], "x", -W / 2, W / 2, k, 1.7, 3)
     low = [(f, 5.6), (r, 25.9), (r - 1, 21.5), (r - 5, 18.4), (r - 10, 17.4), (f + 3.5, 0.6 + Z), (f + 0.6, 2.2 + Z)]
     lower = geo.prism("kbottom", low, "x", -W / 2, W / 2, k, 1.2, 2)
-    dark = geo.prism("kseam", [(f + 1, 4.6), (r - 1, 24.9), (r - 1, 27.4), (f + 1, 7.2)], "x", -W / 2 + 0.9, W / 2 - 0.9, m["seam"])
-    base = geo.prism("kbase", [(f + 5, 2.0 + Z), (r - 15, 18.5), (r - 23, Z), (f + 7, Z)], "x", -W / 2 + 4, W / 2 - 4, k, 0.8, 2)
+    dark = geo.prism(
+        "kseam", [(f + 1, 4.6), (r - 1, 24.9), (r - 1, 27.4), (f + 1, 7.2)], "x", -W / 2 + 0.9, W / 2 - 0.9, m["seam"]
+    )
+    base = geo.prism(
+        "kbase", [(f + 5, 2.0 + Z), (r - 15, 18.5), (r - 23, Z), (f + 7, Z)], "x", -W / 2 + 4, W / 2 - 4, k, 0.8, 2
+    )
     # wells of the two folding feet
     geo.cut(base, [geo.box("s", (19, 52, 6), (x, r - 46, -2), None, 0) for x in (-185, 185)], k)
     # raised plate behind the number row, fading out towards it, and the apron in front
@@ -167,7 +231,15 @@ def case(m):
         return 0.9 + (rise - 0.9) * (y - yl) / (y1 + 11.6 - yl)
 
     ins = [(x * (1 - 1.6 / (W / 2 - 10)), y + (-1.4 if y > 0 else 0)) for x, y in plan]
-    deck = geo.loft("deck", [[geo.Vector((x, y, -3)) for x, y in plan], [geo.Vector((x, y, h(y) - 0.5)) for x, y in plan], [geo.Vector((x, y, h(y))) for x, y in ins]], k)
+    deck = geo.loft(
+        "deck",
+        [
+            [geo.Vector((x, y, -3)) for x, y in plan],
+            [geo.Vector((x, y, h(y) - 0.5)) for x, y in plan],
+            [geo.Vector((x, y, h(y))) for x, y in ins],
+        ],
+        k,
+    )
     seat(deck)
     a0, a1 = -LINE, -(KY + D / 2 - 3.5)
     apron = geo.hull("apron", [(-W / 2 + 1.6, a1, -2), (W / 2 - 1.6, a1, -2), (W / 2 - 1.6, a0, -2), (-W / 2 + 1.6, a0, -2)],
@@ -210,7 +282,12 @@ def keyboard(m, arts):
     out.append(plate(m, arts, "klabel", 82, 51, (0, 0, Z - 0.05), (-1, 0, 0), (0, 1, 0)))
 
     def ring(r, d):
-        return [geo.Vector((EXIT[0] + r * math.cos(math.tau * i / 14), D / 2 + d, EXIT[2] + r * math.sin(math.tau * i / 14))) for i in range(14)]
+        return [
+            geo.Vector(
+                (EXIT[0] + r * math.cos(math.tau * i / 14), D / 2 + d, EXIT[2] + r * math.sin(math.tau * i / 14))
+            )
+            for i in range(14)
+        ]
 
     st = [ring(5.2, -1), ring(5.2, 1.6)]
     for i in range(5):
@@ -223,8 +300,33 @@ def keyboard(m, arts):
 
 def far(mat):
     f, r = -D / 2, D / 2
-    body = geo.prism("f", [(f, 3), (f + 1, FRONT), (r - 6, ztop(r - 6) + 1), (r, 30), (r, 24), (r - 8, 18), (r - 25, 0.5), (f + 10, 0.5)], "x", -W / 2, W / 2, mat)
+    body = geo.prism(
+        "f",
+        [(f, 3), (f + 1, FRONT), (r - 6, ztop(r - 6) + 1), (r, 30), (r, 24), (r - 8, 18), (r - 25, 0.5), (f + 10, 0.5)],
+        "x",
+        -W / 2,
+        W / 2,
+        mat,
+    )
     out = [body]
-    for a, b, c, d in ((0, 15.5, 0, 4), (0.75, 14.75, 4, 5), (16, 19, 0, 1), (16, 19, 3, 4), (17, 18, 2, 3), (19.5, 23.5, 0, 5), (0, 14.65, -1.55, -0.55)):
-        out.append(seat(geo.box("f", ((b - a) * U - 3, (d - c) * U - 3, 12), (X0 + (a + b) / 2 * U, -(MAIN + (c + d) / 2 * U), -3), mat, 0)))
+    for a, b, c, d in (
+        (0, 15.5, 0, 4),
+        (0.75, 14.75, 4, 5),
+        (16, 19, 0, 1),
+        (16, 19, 3, 4),
+        (17, 18, 2, 3),
+        (19.5, 23.5, 0, 5),
+        (0, 14.65, -1.55, -0.55),
+    ):
+        out.append(
+            seat(
+                geo.box(
+                    "f",
+                    ((b - a) * U - 3, (d - c) * U - 3, 12),
+                    (X0 + (a + b) / 2 * U, -(MAIN + (c + d) / 2 * U), -3),
+                    mat,
+                    0,
+                )
+            )
+        )
     return out

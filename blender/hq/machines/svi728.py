@@ -119,3 +119,6 @@ def build(a, arts):
         },
         "bays": {"system": ((x - 178, y + 26, z + 3.4), (x + 178, y + 196, z + 24))},
     }
+
+
+from machines.svi728_open import open_art, open_kit  # noqa: E402,F401
