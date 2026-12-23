@@ -104,6 +104,8 @@ function Visit({ tour, onError }: {
   const hall = useRef<Hall | null>(null);
   const controls = useRef<Controls | null>(null);
   const [open, setOpen] = useState(false);
+  /** Counts the times the graphics card lost the hall. */
+  const [lost, setLost] = useState(0);
   const [state, setState] = useState({ part: 0, arrived: false, waiting: false });
   const [held, setHeld] = useState(false);
   const [thing, setThing] = useState<Thing | null>(null);
@@ -135,6 +137,7 @@ function Visit({ tour, onError }: {
   const stop = stops.find(({ key }) => key === wanted)
     ?? stops.find(({ station }) => station === wanted) ?? stops[0];
   const first = useRef(stop);
+  const walked = useRef(stop);
 
   useEffect(() => {
     const labels = new Map(lineup.map((vm) => [vm.id, {
@@ -143,6 +146,12 @@ function Visit({ tour, onError }: {
     const made = new Hall(canvas.current!, tour, labels, {
       onMove: setState, onThing: setThing, onError: (error) => console.warn('[museum]', error),
       onPrinterLeft: () => printerLeft.current(),
+      onLost: () => {
+        setApart(null);
+        setSeat(null);
+        first.current = walked.current;
+        setLost((times) => times + 1);
+      },
     });
     hall.current = made;
     // The same handle check.mjs takes the tour with.
@@ -153,9 +162,8 @@ function Visit({ tour, onError }: {
       setOpen(false);
       made.dispose();
     };
-  }, [lineup, onError, tour]);
+  }, [lineup, lost, onError, tour]);
 
-  const walked = useRef(first.current);
   useEffect(() => {
     if (!open || walked.current === stop) return;
     walked.current = stop;

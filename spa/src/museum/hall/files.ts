@@ -1,5 +1,6 @@
 import { ImageBitmapLoader, LinearFilter, RepeatWrapping, SRGBColorSpace, Texture } from 'three';
 import { publicAssetUrl } from '../../data/publicAssetUrl';
+import { shrink } from './lean';
 import { version } from './release.json';
 
 // The hall's models and baked light are too big for git. They are published to
@@ -55,9 +56,14 @@ const reduced = new ImageBitmapLoader().setOptions({ ...AS_IS, resizeWidth: 480,
 
 export async function fetchTexture(
   name: string,
-  { srgb = true, repeat = true, mipmaps = true, small = false } = {},
+  { srgb = true, repeat = true, mipmaps = true, small = false, most = Infinity } = {},
 ): Promise<Texture> {
-  const made = new Texture(await (small ? reduced : bitmaps).loadAsync(/\/(posters|mfp)\//.test(name) ? name : url(name)));
+  const whole = await (small ? reduced : bitmaps).loadAsync(/\/(posters|mfp)\//.test(name) ? name : url(name));
+  const { width } = whole;
+  const image = await shrink(whole, most);
+  const made = new Texture(image);
+  // Places in the picture are given in the pixels it was made with.
+  made.userData.share = image.width / width;
   made.flipY = false; // ImageBitmaps ignore it; uvs are turned instead
   if (srgb) made.colorSpace = SRGBColorSpace;
   if (repeat) made.wrapS = made.wrapT = RepeatWrapping;
@@ -83,6 +89,15 @@ export class TextureShelf {
       coming.catch(() => this.shelf.delete(name)); // so that it can be tried again
     }
     return coming;
+  }
+
+  /** Lets go of a picture that only one room used. */
+  drop(name: string) {
+    this.shelf.get(name)?.then((texture) => {
+      texture.dispose();
+      (texture.image as ImageBitmap).close();
+    }, () => {});
+    this.shelf.delete(name);
   }
 
   dispose() {

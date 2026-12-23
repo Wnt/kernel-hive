@@ -4,12 +4,13 @@
 import {
   Color, CubeCamera, Group, HalfFloatType, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry,
   PMREMGenerator, SphereGeometry, Vector3, WebGLCubeRenderTarget,
-  type Object3D, type Scene, type Texture, type WebGLRenderer,
+  type Object3D, type Scene, type Texture, type WebGLRenderer, type WebGLRenderTarget,
 } from 'three';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { fetchPacked, fetchTexture, pictureOf, SMALL, type TextureShelf } from './files';
 import { Kit } from './kit';
+import { FAR_SIZES, LEAN, NEAR_SIZES, smallTextures } from './lean';
 import { gainOf, type HallMachine, type Lamp, type Place, type Unit } from './place';
 
 /** The part of a station's picture that fills its glass, where the emulator draws a wide
@@ -22,8 +23,8 @@ export const PICTURE: Record<string, [number, number, number, number]> = {
 
 const DESK = 0.72;
 const NEAR = 6.5;
-const MOST = 3; // near versions shown at once, some 30 draws each
-const KEPT = 8; // near versions held in memory, for a visitor who turns back
+const MOST = LEAN ? 2 : 3; // near versions shown at once, some 30 draws each
+const KEPT = LEAN ? 3 : 8; // near versions held in memory, for a visitor who turns back
 const CATCH_MS = 45; // between two light pictures, each six views of the hall
 const LIT = 16; // metres; from further away a neighbour's light will do
 
@@ -44,15 +45,22 @@ interface Exact {
   /** The same for one of the models that stand with it. */
   away: string | null;
   light: Texture | null;
+  /** What that light was drawn on, and is freed by. */
+  lit: WebGLRenderTarget | null;
   at: Vector3;
 }
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const farLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+if (LEAN) {
+  loader.register(smallTextures(NEAR_SIZES));
+  farLoader.register(smallTextures(FAR_SIZES));
+}
 // Models are unpacked one at a time: a room full at once would stop the picture.
 let unpacking: Promise<unknown> = Promise.resolve();
-async function fetchModel(name: string) {
+async function fetchModel(name: string, by = loader) {
   const raw = await fetchPacked(name);
-  const made = unpacking.then(() => new Promise((resolve) => { setTimeout(resolve); })).then(() => loader.parseAsync(raw, ''));
+  const made = unpacking.then(() => new Promise((resolve) => { setTimeout(resolve); })).then(() => by.parseAsync(raw, ''));
   unpacking = made.catch(() => {});
   return (await made).scene;
 }
@@ -62,7 +70,7 @@ const joinedName = (model: string) => `with ${model}`;
 /** A machine's model with those that belong to it, such as a cabinet's terminal. */
 async function fetchWhole({ hq, with: joined = [] }: HallMachine, kind: 'near' | 'far') {
   const [whole, ...others] = await Promise.all([hq!, ...joined.map(({ model }) => model)]
-    .map((name) => fetchModel(`hq/${name}.${kind}.glb`)));
+    .map((name) => fetchModel(`hq/${name}.${kind}.glb`, kind === 'far' ? farLoader : loader)));
   others.forEach((other, i) => {
     const { pos, rotY, screen } = joined[i];
     const holder = new Group();
@@ -150,11 +158,13 @@ export class ExactModels {
     stand.add(far);
     const at = stand.getWorldPosition(new Vector3()).add(new Vector3(0, machine.floor ? 1 : 0.3, 0));
     const exact: Exact = {
-      machine, place, stand, far, near: null, screen, sharp: null, replaced: false, standIn: null, away: null, light: null, at,
+      machine, place, stand, far, near: null, screen, sharp: null, replaced: false, standIn: null, away: null, light: null, lit: null, at,
     };
     this.dress(exact, far);
     this.all.push(exact);
   }
+
+  has(machine: HallMachine) { return this.all.some((exact) => exact.machine === machine); }
 
   /** Takes a machine away again that came later than its room. */
   removeMachine(machine: HallMachine) {
@@ -163,8 +173,16 @@ export class ExactModels {
     const [exact] = this.all.splice(index, 1);
     this.live.delete(machine);
     this.dropKit(exact.stand);
-    exact.light?.dispose();
+    exact.lit?.dispose();
     exact.sharp?.dispose();
+    if (machine.station === false) exact.screen?.dispose(); // its own copy
+  }
+
+  /** Lets go of all machines of a room that is left. */
+  removePlace(place: Place) {
+    for (const machine of place.machines) this.removeMachine(machine);
+    // Some that stay may have had only the light of one that went.
+    for (const exact of this.all) if (!exact.light) this.dressAll(exact);
   }
 
   /** Puts a model with moving parts in a machine's place, or with null the machine itself again. */
@@ -278,10 +296,12 @@ export class ExactModels {
       fetchWhole(exact.machine, 'near'),
       picture ? fetchTexture(picture, { repeat: false }).catch(unlit) : null,
     ]).then(async ([near, sharp]) => {
+      // Its room may have been left meanwhile.
+      if (!this.all.includes(exact)) { this.dropKit(near); sharp?.dispose(); return; }
       exact.sharp = sharp;
       this.dress(exact, near);
       await this.warmed(near);
-      if (this.closed) { disposeTree(near); return; }
+      if (this.closed || !this.all.includes(exact)) { this.dropKit(near); sharp?.dispose(); return; }
       exact.near = near;
       exact.stand.add(near);
       near.updateMatrixWorld(true);
@@ -358,7 +378,8 @@ export class ExactModels {
     place.group.visible = visible;
     place.group.remove(lamps);
     disposeTree(lamps);
-    exact.light = this.pmrem.fromCubemap(target.texture).texture;
+    exact.lit = this.pmrem.fromCubemap(target.texture);
+    exact.light = exact.lit.texture;
     target.dispose();
     this.caught = performance.now();
     this.dressAll(exact);
@@ -368,7 +389,7 @@ export class ExactModels {
     this.closed = true;
     this.pmrem.dispose();
     for (const exact of this.all) {
-      exact.light?.dispose();
+      exact.lit?.dispose();
       exact.sharp?.dispose();
       if (exact.machine.station === false) exact.screen?.dispose(); // its own copy
       disposeTree(exact.stand);

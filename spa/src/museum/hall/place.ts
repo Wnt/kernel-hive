@@ -7,6 +7,7 @@ import {
   type IUniform, type Texture,
 } from 'three';
 import { fetchFile, fetchPacked, type TextureShelf } from './files';
+import { ATLAS_SIZE, BAKED_SIZE, LEAN } from './lean';
 import { cardButtonShares } from './paper';
 import type { Place as Placement, Walk } from './ground';
 
@@ -272,13 +273,16 @@ export function printCard({ face }: Card, picture: Texture | null) {
   face.uniforms.map.value = picture ?? BLANK;
 }
 
+/** The picture of a part's baked light. */
+export const lightOf = ({ file }: Pick<TourPart, 'file'>) => `${file}-light.webp`;
+
 export async function buildPlace(part: TourPart, shelf: TextureShelf): Promise<Place> {
   const name = part.file;
   const [spec, raw, lightMap, atlas] = await Promise.all([
     fetchFile(`${name}.json`).then((response) => response.json() as Promise<Spec>),
     fetchPacked(`${name}.bin`),
-    shelf.get(`${name}-light.webp`, { srgb: false, repeat: false, mipmaps: false }),
-    shelf.get('atlas.webp', { repeat: false }),
+    shelf.get(lightOf(part), { srgb: false, repeat: false, mipmaps: false, most: LEAN ? BAKED_SIZE : Infinity }),
+    shelf.get('atlas.webp', { repeat: false, most: LEAN ? ATLAS_SIZE : Infinity }),
   ]);
   const group = new Group();
   group.position.set(...spec.place.pos);
