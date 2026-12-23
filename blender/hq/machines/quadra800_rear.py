@@ -68,9 +68,9 @@ def shell(m):
     return body
 
 
-def grille(m):
-    """Nineteen bars that bow outwards round 18 openings, four upright ribs behind them; the lowest five are closed.
-    Only the front of a bar has the colour of the case: its deeper part lies in the dark of the housing."""
+def grille(m, arts):
+    """Nineteen bars that bow outwards round 18 openings, four upright ribs behind them, all in the plastic of the case;
+    the lowest five openings are closed. In the dark behind the others lies the slotted sheet of the power supply."""
     import bpy
 
     x0, x1, z0, z1 = GR
@@ -81,24 +81,21 @@ def grille(m):
     def y(x):
         return FACE + BOW * 0.5 * (1 + math.cos(math.pi * (x - cx) / hw))
 
-    bar, lit = 2.5, 3.4
+    bar = 2.5
     p, pitch = [], (z1 - z0 + bar) / 18.0
-    vs, fs, tone = [], [], []
+    vs, fs = [], []
     for i in range(19):
         z = z0 - bar + i * pitch
         a = len(vs)
         for x in xs:
-            vs += [(x, 379.6, z + bar), (x, y(x) - lit, z + bar), (x, y(x), z + bar), (x, y(x), z), (x, y(x) - lit, z), (x, 379.6, z)]
+            vs += [(x, 379.6, z + bar), (x, y(x), z + bar), (x, y(x), z), (x, 379.6, z)]
         for j in range(n):
-            for e in range(5):
-                q = a + 6 * j + e
-                fs.append((q, q + 6, q + 7, q + 1))
-                tone.append(0 if e in (1, 2, 3) else 1)
+            for e in range(4):  # the back too: the inside of the cover shows when the machine is open
+                q, f = a + 4 * j + e, a + 4 * j + (e + 1) % 4
+                fs.append((q, q + 4, f + 4, f))
     me = bpy.data.meshes.new("bar")
     me.from_pydata(vs, [], fs)
     me.materials.append(k)
-    me.materials.append(m["black"])
-    me.polygons.foreach_set("material_index", tone)
     me.update()
     ob = bpy.data.objects.new("bar", me)
     bpy.context.collection.objects.link(ob)
@@ -106,13 +103,11 @@ def grille(m):
     p.append(ob)
     for i in range(1, 5):
         x = x0 + (x1 - x0) * i / 5
-        p.append(geo.box("rib", (2.2, 2.6, z1 - z0), (x, y(x) - 3.7, z0), k, 0))
-        p.append(geo.box("rib", (2.2, y(x) - 385.4, z1 - z0), (x, (y(x) - 5.0 + 380.4) / 2, z0), m["black"], 0))
+        p.append(geo.box("rib", (2.2, y(x) - 2.4 - 379.4, z1 - z0), (x, (y(x) - 2.4 + 379.4) / 2, z0), k, 0))
     p.append(geo.box("back", (x1 - x0 + 2, 1.2, 5 * pitch), (cx, 383.4, z0 - 1), m["back"], 0))
-    p.append(geo.box("fill_grille", (x1 - x0 + 2, 0.6, 13 * pitch + 2), (cx, 378.4, z0 + 5 * pitch - 1), m["void"], 0))
-    # edges of the power supply's sheet behind the openings
-    for x in (x0 + 9, x0 + 41, x0 + 68, x0 + 100, x0 + 124):
-        p.append(geo.box("fill_strut", (2.4, 0.5, 13 * pitch), (x, 379.2, z0 + 5 * pitch), m["sheet"], 0))
+    a, b = z0 + 5 * pitch - 3, z1 + 2
+    p.append(plate({**m, "plate": m["behind"]}, arts, "psugrille", x1 - x0 + 4, b - a, (cx, 374.7, (a + b) / 2), (-1, 0, 0)))
+    p[-1].name = "fill_grille"
     return p
 
 
@@ -212,5 +207,5 @@ def marks(m, arts):
 
 
 def panel(m, arts):
-    return [shell(m), *grille(m), *nubus(m), *coupler(m, INLET, 20.8, 27.8, False), *coupler(m, OUTLET, 25.6, 33.2, True), *sockets(m, arts), *screws(m), *marks(m, arts),
+    return [shell(m), *grille(m, arts), *nubus(m), *coupler(m, INLET, 20.8, 27.8, False), *coupler(m, OUTLET, 25.6, 33.2, True), *sockets(m, arts), *screws(m), *marks(m, arts),
             geo.box("fill_lock", (12, 0.6, 46), (RX(169.4), 380, Z0 + 15), m["void"], 0)]  # fmt: skip
