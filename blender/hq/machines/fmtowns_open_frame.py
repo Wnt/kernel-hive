@@ -4,6 +4,7 @@ Outlines of the steel frame: read off the squared-up photo F2/08. Tower's own fr
 import math
 
 import geo
+
 from machines import fmtowns_layout as lay
 from machines.fmtowns_open_units import kit
 
@@ -99,11 +100,13 @@ def cage(m, arts):
     wx0, wx1 = 64.3, 66.0
     sy, sz, _r = lay.SPEAKER
     # the upper part of the wall reaches further back than the lower one
-    outline = [(y0, z0), (y1, z0), (y1, 149), (390, 149), (390, z1), (y0, z1)]
+    fy = 78.0  # below the drives it starts behind the loudspeaker; the cream moulding stands before it
+    outline = [(y0, 238), (fy, 238), (fy, z0), (y1, z0), (y1, 149), (390, 149), (390, z1), (y0, z1)]
     wall = geo.prism("cage", outline, "x", wx0, wx1, c)
     cuts = [
         geo.cylinder("t", 34.4, 55, 75, "x", None, (sy, sz), 40),
         geo.prism("t", [(236, 90), (292, 90), (292, 140), (252, 140), (252, 132), (236, 132)], "x", 55, 75, None),
+        geo.box("t", (20, 17, 24), (65, 67.5, 241), None, 0),  # window beside the lower drive
         geo.box("t", (20, 5, 9), (65, 194, 276), None, 0),
         geo.box("t", (20, 5, 9), (65, 194, 152), None, 0),
     ]
@@ -113,7 +116,7 @@ def cage(m, arts):
     rib = lambda ya, yb, za, zb: b((1.3, yb - ya, zb - za), (wx1 + 0.6, (ya + yb) / 2, za), 0)  # noqa: E731
     out = [
         wall,
-        rib(140, 168, z0, z1), rib(212, 216, z0, z1), rib(216, 388, 256, 259), rib(62, 140, 154, 157),
+        rib(140, 168, z0, z1), rib(212, 216, z0, z1), rib(216, 388, 256, 259), rib(fy, 140, 154, 157), rib(82, 140, 247, 250),
         rib(216, 236, 140, 143), rib(292, 362, 140, 143), rib(384, 388, 149, 256),
         b((125, y1 + 28 - y0, 2.4), (1.8, (y0 + y1 + 28) / 2, z0 - 1.0)),
         b((22, 3, 274), (53, 167.0, z0 + 1)),  # frame that holds the midplane
@@ -142,6 +145,10 @@ def cage(m, arts):
     cream = geo.prism("cream", [(74, 50), (88, 50), (88, 128), (120, 142), (120, 217), (74, 217)], "x", 29.6, 30.8, v)
     out += [cream, geo.box("cream", (1.4, 46, 3), (29.2, 97, 208), v, 0)]
     out.append(geo.prism("cream", geo.rrect(20, 20, 4, 3, 128, 160), "x", 28.4, 29.6, v))
+    # its other side, seen from the right between the front and the loudspeaker
+    column = [(56, 30), (76, 30), (76, 158), (60.2, 158), (60.2, 236), (50, 236), (50, 158), (56, 158)]
+    out.append(geo.prism("cream", column, "x", 58.4, 60.4, v))
+    out += [geo.box("cream", (2, 6, 8), (61.3, 70, z), v, 0.4, 1) for z in (46, 142)]
     boss = geo.box("cream", (2.4, 26, 32), (28.6, 92, 150), v, 0.5, 1)
     geo.cut(boss, [geo.box("t", (9, 17, 23), (26.6, 92, 154.5), None, 0)], v)
     out.append(boss)
