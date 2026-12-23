@@ -13,8 +13,17 @@ REAR = ((-1, 0, 0), (0, 0, 1), (0, 1, 0))  # x to the left, parts to the rear
 FRONT = ((1, 0, 0), (0, 0, -1), (0, 1, 0))
 
 
-def sheet(k, w, h, name, edge, pts=None):
-    """Board 1.6 mm thick, lower left corner at 0, its parts' face at z = 0, printed on both sides."""
+def inside(x, y, pts):
+    """Is the point inside the outline?"""
+    odd = False
+    for (x0, y0), (x1, y1) in zip(pts, [*pts[1:], pts[0]], strict=True):
+        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) / (y1 - y0) * (x1 - x0):
+            odd = not odd
+    return odd
+
+
+def sheet(k, w, h, name, edge, pts=None, hole=None):
+    """Board 1.6 mm thick, lower left corner at 0, its parts' face at z = 0, printed on both sides; `hole` is a rectangular opening."""
     pts = pts or [(0, 0), (w, 0), (w, h), (0, h)]
     for z, n in ((0.0, name), (-1.6, name + "_b")):
         k.at()
@@ -22,7 +31,27 @@ def sheet(k, w, h, name, edge, pts=None):
         i = k._add([(x, y, z) for x, y in pts])
         uv = [(u0 + (u1 - u0) * (x / w if z == 0 else 1 - x / w), v0 + (v1 - v0) * y / h) for x, y in pts]
         idx = list(range(i, i + len(pts)))
-        k.poly(idx if z == 0 else idx[::-1], uv if z == 0 else uv[::-1])
+        if not hole:
+            k.poly(idx if z == 0 else idx[::-1], uv if z == 0 else uv[::-1])
+            continue
+        xs, ys = (sorted({p[i] for p in pts} | {hole[i], hole[i + 2]}) for i in (0, 1))
+        for xa, xb in zip(xs, xs[1:], strict=False):  # in tiles, around the opening and inside the outline
+            for ya, yb in zip(ys, ys[1:], strict=False):
+                mx, my = (xa + xb) / 2, (ya + yb) / 2
+                if (hole[0] < mx < hole[2] and hole[1] < my < hole[3]) or not inside(mx, my, pts):
+                    continue
+                q = [(xa, ya), (xb, ya), (xb, yb), (xa, yb)]
+                t = [(u0 + (u1 - u0) * (x / w if z == 0 else 1 - x / w), v0 + (v1 - v0) * y / h) for x, y in q]
+                n = k._add([(x, y, z) for x, y in q])
+                f = [n, n + 1, n + 2, n + 3]
+                k.poly(f if z == 0 else f[::-1], t if z == 0 else t[::-1])
+    if hole:
+        x0, y0, x1, y1 = hole
+        ring = [(x0, y0), (x0, y1), (x1, y1), (x1, y0)]
+        for i, (x, y) in enumerate(ring):
+            xb, yb = ring[(i + 1) % 4]
+            n = k._add([(x, y, -1.6), (xb, yb, -1.6), (xb, yb, 0), (x, y, 0)])
+            k.poly([n, n + 1, n + 2, n + 3], edge)
     for i, (x, y) in enumerate(pts):
         x1, y1 = pts[(i + 1) % len(pts)]
         n = k._add([(x, y, -1.6), (x1, y1, -1.6), (x1, y1, 0), (x, y, 0)])
@@ -251,24 +280,24 @@ def second_board(m, arts):
 
 def midplane(m, arts):
     k = Kit(arts["in"], (lay.MX, lay.MY, lay.MZ), REAR)
-    hole = [(0, 0), (lay.MW, 0), (lay.MW, lay.MH), (0, lay.MH)]
-    sheet(k, lay.MW, lay.MH, "middle", "edge2", hole)
+    sheet(k, lay.MW, lay.MH, "middle", "edge2", lay.MIDPLANE, lay.MIDHOLE)
     top = lay.Z + lay.H - lay.MZ
     for px, y0, y1, _n, _r in lay.EDGE:  # plugs for the main board's three sockets
         a, b = top - lay.v(y0), top - lay.v(y1)
         del px
         k.at(lay.MX - lay.X + 6.0, (a + b) / 2, 0, 90).box(a - b - 5, 7.4, 1.5, "sock2", z=0.05)
-    k.at(21, 64, 0, 90).box(72, 10.5, 3.6, "din", z=0.05)  # power
+    k.at(*lay.POWER, 0, 90).box(72, 10.5, 3.6, "din", z=0.05)  # power
     k.label("idc17", 66, 6, z=3.7)
     k.at(9.5, 188, 0, 90).box(34, 8, 7.0, "sock", z=0.05)
-    can(k, 96, 40, 8, 5.0)
+    can(k, 70, 122, 8, 5.0)
     for z, h in ((26, 192), (110, 34), (176, 30)):  # cream strip along the edge beside the main board, with its lugs
         k.at(lay.MW + (0.8 if h > 99 else 2.6), z + h / 2, -8.6).box(2.0, h, 18, "ivory", taper=0)
     rear = k.make("bits_midplane", m["inside"])
     k = Kit(arts["in"], (lay.MX - lay.MW, lay.MY - 1.6, lay.MZ), FRONT)
     # front face: headers for the drives, the CD unit and the front panel, two cans, the small interface card
-    k.at(62, 236, 0).box(52, 9, 3.6, "sock", z=0.05)
-    k.label("idc17", 45, 6, z=3.7)
+    for z in (277.7, 247.1):  # the two diskette drives plug straight in
+        k.at(48, z - lay.MZ).box(50, 8.6, 8.4, "sock", z=0.05)
+        k.label("idc17", 45, 6, z=8.5)
     k.at(24, 40, 0, 90).box(56, 9, 8.0, "sock", z=0.05)
     k.label("idc17", 45, 6, z=8.1)
     for x, y, n in ((92, 150, 6), (92, 118, 4), (40, 172, 5)):
