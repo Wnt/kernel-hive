@@ -275,6 +275,8 @@ function Visit({ tour, onError }: {
   const readVm = lineup.find(({ id }) => id === reading);
   const where = useCallback(() => hall.current?.visitor ?? null, []);
   const seenName = lineup.find(({ id }) => id === station)?.displayName ?? '';
+  const units = thing?.kind === 'apart' ? machineOf(tour, thing.station)?.open?.length ?? 0 : 0;
+  const button = thing?.kind !== 'apart' ? null : units > 1 ? `Take apart: ${thing.unit.name}` : 'Take it apart';
   const words = !open || !thing ? '' : thing.kind === 'board' ? `Machines in ${tour.parts[thing.part].label}`
     : thing.kind === 'card' ? `Read about ${seenName}`
       : thing.kind === 'apart' ? `Take ${seenName} apart` : seenName;
@@ -288,6 +290,7 @@ function Visit({ tour, onError }: {
         walking={open && !state.arrived}
         held={held}
         aimed={thing !== null}
+        button={button}
         words={words}
         where={where}
         onFind={page.list}
