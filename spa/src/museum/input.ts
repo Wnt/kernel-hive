@@ -1,4 +1,5 @@
-import type { Hall, Thing } from './hall/engine';
+import type { Hall } from './hall/engine';
+import type { Thing } from './hall/tour';
 
 const CLICK_PX = 6;
 /** Escape first lets go of the mouse; one soon after it is still the same press. */

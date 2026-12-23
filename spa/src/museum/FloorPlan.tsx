@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import type { Stop, Tour } from './hall/engine';
+import type { Stop, Tour } from './hall/tour';
 import { placed } from './hall/ground';
 import type { Visitor } from './hall/visitor';
 

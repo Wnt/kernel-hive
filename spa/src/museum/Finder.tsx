@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { publicAssetUrl } from '../data/publicAssetUrl';
 import type { EnrichedVM } from '../types';
-import type { Stop, Tour } from './hall/engine';
+import type { Stop, Tour } from './hall/tour';
 
 const touch = window.matchMedia('(pointer: coarse)').matches;
 interface Row { key: string; vm: EnrichedVM; year: number | string; stop: Stop | null }
