@@ -1,5 +1,5 @@
-import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import listed from '../../../blender/halls/exhibits.json';
 import type { Tour } from './hall/engine';
 import { brochureOf, EXHIBITS, exhibitRows } from './exhibits';
 import { inShort } from './hall/paper';
@@ -21,8 +21,8 @@ describe('machines without a station', () => {
   });
 
   it('all have their text and a picture', () => {
-    const listed = JSON.parse(readFileSync('../blender/halls/exhibits.json', 'utf8')) as { id: string }[];
-    const bare = listed.filter(({ id }) => !(id in EXHIBITS) || !existsSync(`public/posters/${id}/desktop.webp`));
+    const pictures = Object.keys(import.meta.glob('../../public/posters/*/desktop.webp'));
+    const bare = listed.filter(({ id }) => !(id in EXHIBITS) || !pictures.includes(`../../public/posters/${id}/desktop.webp`));
     expect(bare).toEqual([]);
   });
 });
