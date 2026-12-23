@@ -237,7 +237,7 @@ def open_kit(a, arts):
         "Power supply screws",
         [],
         [slide(7, (0, 50, 0), 0, 0.2), slide(7, (-190, 0, 0), 0.2, 0.5)],
-        "",
+        "They hold the supply to the rear wall.",
         old["psuscrews"],
     )
     add(
@@ -278,7 +278,7 @@ def open_kit(a, arts):
         "Cage screws",
         [],
         [slide(8, (0, -470, 0), 0, 0.4), slide(8, (0, 0, -120), 0.4, 0.7)],
-        "",
+        "They hold the hard disk cage to the chassis.",
         old["cagescrews"],
     )
     add(

@@ -266,6 +266,7 @@ def open_kit(a, arts):
         "Diskette drive cable",
         [drv.floppy_cable(arts)],
         [mv(4, (-14, 5, -3), (0.20, 0.25)), mv(4, (-165, 0, 0), (0.25, 0.45)), mv(4, (0, 150, 320), (0.47, 0.72))],
+        "34 wires.",
     )
     add(
         "cable_front",
@@ -279,7 +280,7 @@ def open_kit(a, arts):
         [mv(5, (-14, 0, 0), (0, 0.12)), mv(5, (0, -16, 0), (0.12, 0.2)), mv(5, (-265, 0, 0), (0.2, 0.55)), rot(5, (14, -84, z), (0, 1, 0), 90, (0.55, 0.75)), mv(5, (0, 0, 455), (0.55, 0.85)), mv(5, (0, 225, 0), (0.85, 1))],
         "Drives the monitor.")  # fmt: skip
     for pid, name, zz, kind, by, note in (
-        ("drive_dvd", "DVD-ROM drive", 304.2, "dvd", -205, ""),
+        ("drive_dvd", "DVD-ROM drive", 304.2, "dvd", -205, "Reads DVDs and CDs."),
         ("drive_cdrw", "CD-RW drive", 261.6, "cdrw", -205, "Writes CD-R and CD-RW discs."),
     ):
         obs = [geo.move(o, (0, FACE, zz)) for o in drop(bays.optical(m, arts, kind), "fill_")]
@@ -303,7 +304,7 @@ def open_kit(a, arts):
     away = [mv(3, (0, -9, 0), (0.2, 0.25)), mv(3, (0, 0, -2), (0.22, 0.32)), mv(3, (-40, 0, 0), (0.38, 0.44)), mv(3, (0, 0, -140), (0.46, 0.62)),
             mv(3, (0, -16, 0), (0.32, 0.54)), mv(3, (-24, 0, 0), (0.5, 0.58)), mv(3, (-80, 0, 0), (0.58, 0.7)), mv(3, (-140, 0, 0), (0.7, 0.82)),
             mv(3, (118, 0, 0), (0.82, 0.88)), mv(3, (0, 298, 0), (0.87, 0.94)), mv(3, (0, 0, 216), (0.93, 1))]  # fmt: skip
-    add("screws_psu", "Power supply screws", screws, [mv(3, (0, 45, 0), (0, 0.15))])
+    add("screws_psu", "Power supply screws", screws, [mv(3, (0, 45, 0), (0, 0.15))], "Four. They hold the supply to the rear wall.")
     add(
         "psu",
         "Power supply",

@@ -293,7 +293,7 @@ def open_kit(a, arts):
         "Heat sink",
         made(pcb.heatsink(arts), "heatsink"),
         [during(0, 0.6, mv, 9, (0, 0, 70))],
-        "",
+        "Sits on the processor. It has no fan of its own.",
         parent="mainboard",
     )
     add(
@@ -310,7 +310,7 @@ def open_kit(a, arts):
             f"Memory module {i + 1}",
             made(pcb.memory(arts, sock), f"ram{i}"),
             [mv(9, (0, 0, 42 + 12 * i))],
-            "72 contacts. The board has four sockets for them." if not i else "",
+            "72 contacts. The board has four sockets for them.",
             parent="mainboard",
         )
     add(

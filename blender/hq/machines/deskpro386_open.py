@@ -184,7 +184,7 @@ def open_kit(a, arts):
             slide(1, (30, -842, 0), 0.5, 0.85),
             slide(1, (0, 0, -182), 0.85, 1),
         ],
-        "",
+        "Holds the cover from above.",
         screws[True],
     )
     add(

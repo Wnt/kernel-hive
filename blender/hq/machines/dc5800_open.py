@@ -337,7 +337,7 @@ def open_kit(a, arts):
             during(0.3, 0.7, mv, 2, (0, -175, -4)),
             during(0.7, 1, mv, 2, (-250, 20, 0)),
         ],
-        "",
+        "Black plastic front. It swings out at the foot and lifts off.",
         old["panel_bezel"],
         ao=(768, 768),
     )
@@ -401,7 +401,7 @@ def open_kit(a, arts):
             during(0.4, 0.55, mv, 4, (0, -40, 0)),
             during(0.55, 1, mv, 4, (0, -290, -1)),
         ],
-        "",
+        "Writes and reads DVDs and CDs.",
         was["optical"],
         ao=(512, 512),
     )
@@ -410,7 +410,7 @@ def open_kit(a, arts):
         "Card reader",
         unit.reader(m, arts),
         [during(0.3, 1, mv, 4, (0, -250, 0))],
-        "",
+        "Reads the memory cards of cameras, and has a USB socket.",
         was["reader"],
         ao=(256, 256),
     )
@@ -455,7 +455,7 @@ def open_kit(a, arts):
             during(0.3, 0.45, mv, 6, (0, 30, -30)),
             during(0.82, 1, mv, 6, (0, -85, -24)),
         ],
-        "",
+        "Leads the front fan's air through the cooler.",
         ao=(256, 256),
     )
     add(
@@ -497,7 +497,7 @@ def open_kit(a, arts):
         "Socket lever",
         [ob],
         [during(0, 0.15, op.hinge, 9, put(at), (0, 1, 0), -120)],
-        "",
+        "Holds the socket clamp down.",
         parent="mainboard",
     )
     ob, at = board.clamp(m, arts)
@@ -531,7 +531,7 @@ def open_kit(a, arts):
             f"Memory module {i + 1}",
             [board.memory(m, arts, i)],
             [during(0.1 * i, 0.6 + 0.1 * i, mv, 9, (62, 0, 0))],
-            "DDR2. The board takes up to 8 GB." if not i else "",
+            "DDR2. The board takes up to 8 GB." if not i else "DDR2, like the first module.",
             parent="mainboard",
         )
     add(
