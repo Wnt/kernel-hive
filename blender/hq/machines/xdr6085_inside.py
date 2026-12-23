@@ -140,7 +140,7 @@ def open_kit(m, a, arts, at, rz):
     parts += [
         P("panel_front", "Front cover", covers["front"], [mv(7, y=-265, a=0, b=0.7), mv(7, x=-300, a=0.6)], ao=(1024, 1024), note="Two screws at the foot, then straight forward."),
         P("panel_left", "Left side cover", covers["left"], [hinge(8, (-unit.W / 2, 0, 472), (0, 1, 0), 12, 0, 0.3), mv(8, x=-2.4, a=0, b=0.3), mv(8, z=-9, a=0.3, b=0.42), mv(8, x=-170, a=0.4), mv(8, z=9, a=0.7), hinge(8, (-unit.W / 2, 0, 472), (0, 1, 0), -12, 0.7)], ao=(1024, 1024), note="Two screws at the foot. Its lugs hook under the top cover."),
-        P("panel_right", "Right side cover", covers["right"], [hinge(8, (unit.W / 2, 0, 472), (0, 1, 0), -12, 0, 0.3), mv(8, x=2.4, a=0, b=0.3), mv(8, z=-9, a=0.3, b=0.42), mv(8, x=170, a=0.4), mv(8, z=9, a=0.7), hinge(8, (unit.W / 2, 0, 472), (0, 1, 0), 12, 0.7)], ao=(1024, 1024)),
+        P("panel_right", "Right side cover", covers["right"], [hinge(8, (unit.W / 2, 0, 472), (0, 1, 0), -12, 0, 0.3), mv(8, x=2.4, a=0, b=0.3), mv(8, z=-9, a=0.3, b=0.42), mv(8, x=170, a=0.4), mv(8, z=9, a=0.7), hinge(8, (unit.W / 2, 0, 472), (0, 1, 0), 12, 0.7)], ao=(1024, 1024), note="Two screws at the foot, like the left one."),
         P("panel_top", "Top cover", covers["top"], [mv(9, z=170)], ao=(1024, 1024), note="Diskette and tape units can clip onto it."),
         P("shield", "Backplane shield", cards.shield_plate(m), [mv(10, y=-280, a=0, b=0.8), mv(10, x=130, a=0.5)], ao=(512, 512), note="Plain steel sheet with seven holes."),
         P("screws_backplane", "Backplane screws", cards.screws(*q), [mv(11, y=-40, a=0, b=0.25), mv(11, y=-150, a=0.25)], note="Eight come out. The ninth, in the middle, stays."),
