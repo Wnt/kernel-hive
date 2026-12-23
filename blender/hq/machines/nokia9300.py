@@ -155,3 +155,6 @@ def build(a, arts):
         },
         "bays": {"battery": ((x + w0 + 4.2, y - 19.8, z + 2.4), (x + w1 - 0.5, y + 19.8, z + 6.4))},
     }
+
+
+from machines.nokia9300_open import open_art, open_kit  # noqa: E402,F401
