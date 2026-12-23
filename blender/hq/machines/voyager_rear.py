@@ -191,22 +191,10 @@ def display(m, arts):
     for x in (-150, 150):
         for z in (17.0, h - 17.0):
             y = d + bow(x) - 1.6
-            parts.append(
-                pt.turned(
-                    "dscrew",
-                    [
-                        (pt.circle(3.4, 16), y),
-                        (pt.circle(3.4, 16), y + 0.4),
-                        (pt.circle(2.2, 16), y + 0.5),
-                        (pt.circle(2.0, 16), y - 0.6),
-                    ],
-                    m["cage"],
-                    x,
-                    z,
-                    False,
-                    True,
-                )
-            )
+            parts.append(geo.cylinder("dplug", 5.2, y - 0.5, y + 0.7, "y", m["brown"], (x, z), 24, 0.4))
+    # soft stop over the hinge's middle
+    y = d + bow(5)
+    parts.append(geo.prism("stop", geo.rrect(14.0, 4.4, 2.1, 4, 5.0, 157.4), "y", y - 1, y + 1.6, m["brown"], 0.5, 2))
     parts.append(mark(m, arts, "sun", 15.2, (-w / 2 + 62.5, -0.06, 21.0), (1, 0, 0), (0, 0, 1)))
     glass = geo.crt_glass(rw + 6.2, rh + 6.2, 0, 6.8, L.RZ, L.RASTER, m["screen"], m["edge"])
     for ob in [*parts, *glass]:
@@ -215,17 +203,11 @@ def display(m, arts):
 
 
 def hinge(m):
-    """Barrel in four lengths with a small insert, and the bracket that drops into the pocket."""
+    """Barrel in five lengths and the bracket that drops into the pocket. The left end lies behind the front cover's strip."""
     y, z, r, c = -3.4, 209.0, 11.0, m["cream"]
     out = []
-    for a, b, q, mat in (
-        (-105.0, -75.0, r, c),
-        (-74.4, -9.0, r, c),
-        (-8.6, 7.6, r - 0.5, c),
-        (8.0, 87.4, r, c),
-        (88.0, 117.0, r, c),
-    ):
-        out.append(geo.cylinder("hinge", q, a, b, "x", mat, (y, z), 28, 1.0 if q == r else 0.4))
-    out.append(bx(-4.0, 3.0, y + 2, y + 9.6, z + 7.4, z + 9.4, m["shade"], 0.4, 1, "hinge"))
+    for a, b, q in ((-122.8, -95.9, r), (-95.3, -12.9, r), (-12.5, 6.3, r - 0.4), (6.7, 91.7, r), (92.3, 122.6, r)):
+        out.append(geo.cylinder("hinge", q, a, b, "x", c, (y, z), 32, 1.6 if b - a < 40 and q == r else 0.4))
+    geo.cut(out[0], [bx(-130, L.GAP0 + 0.3, -20, L.YF + 2.7, 190, L.HC + 0.1)], c)
     out.append(bx(-99, 111, 3.2, 8.0, L.SHELF + 0.4, z, c, 0.8, 2, "bracket"))
     return out

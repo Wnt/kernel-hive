@@ -3,6 +3,8 @@
 Every moulding is hollow, 2.5 mm thick, and an object of its own; `voyager.py` says how each comes off.
 """
 
+import math
+
 import geo
 import ports as pt
 from machines import voyager_layout as L
@@ -140,28 +142,81 @@ def plug(m, ob, side, y, z):
     return bx(lo, hi, y - 6.3, y + 6.3, z - 6.3, z + 6.3, m["rubber"], 0.5, 2, "rubber")
 
 
+def taper(o, i, x0, x1):
+    """Cutter from the rectangle o at x0 to i at x1 (y0, y1, z0, z1), carried 1 mm out past x0."""
+    k = 1 / (x0 - x1)
+    o = [a + (a - b) * k for a, b in zip(o, i, strict=True)]
+    f = [[(x, r[a], r[b]) for a, b in ((0, 2), (1, 2), (1, 3), (0, 3))] for r, x in ((o, x0 + 1), (i, x1))]
+    return geo.hull("c", *f, None)
+
+
+def pocket(m, ob, y, z):
+    """Screw pocket of the right cap: sloping walls, the longest at the bottom, and the screw in a dark hole at its back.
+    A flush rubber plug (`capplug`, an object of its own) closes it as in photo A; the video frames show it without."""
+    x, c = L.XC, m["cream"]
+    cup = bx(x - 8.4, x - 2.3, y - 7.6, y + 7.6, z - 7.8, z + 7.8, c, 0, 1, "pocket")
+
+    def tool():
+        return taper((y - 6.1, y + 6.1, z - 6.5, z + 6.5), (y - 4.9, y + 4.9, z - 3.2, z + 5.9), x, x - 7.0)
+
+    geo.cut(ob, [tool()], c)
+    geo.cut(cup, [tool()], c)
+    geo.cut(cup, [bx(x - 9, x - 6.5, y - 4.3, y + 4.3, z - 2.6, z + 5.4)], m["black"])
+    screw = geo.cylinder("capscrew", 3.1, x - 8.8, x - 7.5, "x", m["steel"], (y, z + 1.4), 20, 0.5)
+    cross = [bx(x - 8.1, x - 7, y - a, y + a, z + 1.4 - b, z + 1.4 + b) for a, b in ((1.8, 0.4), (0.4, 1.8))]
+    for q in cross:
+        geo.cut(screw, [q], m["black"])
+    back = bx(x - 9.2, x - 8.5, y - 6, y + 6, z - 6, z + 6.6, m["black"], 0, 1, "fill_pocket")
+    e = 0.12  # the faint line round the plug
+    face, foot = (
+        (y - w, y + w, z - lo, z + hi) for w, lo, hi in ((6.1 - e, 6.5 - e, 6.5 - e), (5.75 - e, 5.6 - e, 6.35 - e))
+    )
+    ends = [
+        [(q, r[a], r[b]) for a, b in ((0, 2), (1, 2), (1, 3), (0, 3))] for r, q in ((face, x - 0.12), (foot, x - 2.0))
+    ]
+    return [cup, screw, back, geo.hull("capplug", *ends, m["rubber"])]
+
+
 def right_cap(m, arts):
+    """End plate with the diskette slot, the card opening and its sunk ledge, and two screw pockets."""
+    x, c = L.XC, m["cream"]
     ob = cap(m, 1)
-    out = [ob, plug(m, ob, 1, 21.5, 179.0), plug(m, ob, 1, 21.5, 28.0)]
-    c = m["cream"]
-    geo.cut(ob, [bx(L.XB, L.XC + 1, 3.8, 15.0, 57.0, 147.0)], c)
-    step = [(28.5, 57.0), (45.0, 57.0), (45.0, 147.0), (38.6, 147.0), (38.6, 131.0), (28.5, 131.0)]
-    geo.cut(ob, [geo.prism("c", step, "x", L.XB, L.XC + 1, None)], c)
-    n = ((0, 1, 0), (0, 0, 1))
-    out.append(mark(m, arts, "i_card", 4.4, (L.XC + 0.06, 33.0, 139.5), *n))
+    out = [ob, *pocket(m, ob, 21.5, 179.0), *pocket(m, ob, 21.5, 28.0)]
+    geo.cut(ob, [taper((3.8, 15.0, 57.0, 147.0), (4.4, 14.4, 59.6, 146.4), x, x - 2.6)], c)
+    ledge = bx(x - 6.4, x - 2.3, 26.6, 45.1, 55.6, 148.6, c, 0, 1, "cardledge")
+
+    def tool():
+        return taper((28.0, 45.0, 57.0, 147.0), (30.0, 43.6, 60.4, 145.8), x, x - 4.6)
+
+    geo.cut(ob, [tool()], c)
+    geo.cut(ledge, [tool()], c)
+    geo.cut(ledge, [bx(x - 8, x - 4, 30.3, 43.2, 62.4, 131.4)], c)
+    out.append(ledge)
+    out.append(mark(m, arts, "i_card", 4.0, (x - 4.54, 36.8, 138.0), (0, 1, 0), (0, 0, 1)))
     return out
 
 
 def slots(m):
-    """What shows through the right cap: the diskette drive's face and the two card slots. They stay on the chassis."""
-    x = 175.4
-    face = bx(x - 3, x, 1.0, 18.0, 52, 152, m["bezel"], 0.3, 1, "floppy")
-    geo.cut(face, [bx(x - 2.2, x + 1, 4.6, 7.6, 58.5, 145.5)], m["black"])
-    cage = bx(x - 9, x - 3.6, 25.0, 45.0, 52, 152, m["cage"], 0.3, 1, "cardcage")
-    out = [face, cage]
-    for y in (31.4, 39.6):
-        geo.cut(cage, [bx(x - 8.6, x, y - 2.6, y + 2.6, 60, 115)], m["black"])
-        out.append(bx(x - 4.2, x - 1.2, y - 1.8, y + 1.8, 118.5, 124.5, m["dark"], 0.5, 1, "eject"))
+    """What shows through the right cap: the diskette drive's flap, two card blanks and their eject buttons. They stay on the chassis."""
+    x = L.XC - 2.9
+    face = bx(x - 3, x, 1.0, 18.0, 52, 152, m["cream"], 0.3, 1, "floppy")
+    geo.cut(face, [bx(x - 2.4, x + 1, 4.6, 5.5, 59.9, 146.2)], m["black"])
+    geo.cut(face, [bx(x - 2.4, x + 1, 4.9, 6.6, 134.0, 146.2)], m["black"])
+    geo.cut(
+        face, [bx(x - 2.4, x + 1, 13.0, 13.6, 132.0, 146.2), bx(x - 2.4, x + 1, 13.0, 13.6, 61.0, 74.0)], m["black"]
+    )
+    geo.cut(face, [bx(x - 2.4, x + 1, 5.9, 13.6, 60.0, 60.6)], m["black"])
+    out = [face, bx(L.XC - 8.4, L.XC - 7.9, 29.0, 44.6, 60, 133, m["black"], 0, 1, "fill_cards")]
+    # card cage and diskette drive behind them, standing on the deck
+    out.append(bx(168.0, L.XC - 8.5, 12.6, 45.0, 46.9, 152, m["cage"], 0.4, 1, "cardcage"))
+    out.append(bx(160.0, x - 3, 1.4, 11.4, 52, 152, m["cage"], 0.4, 1, "drive"))
+    b = L.XC - 8.6
+    for y0, y1 in ((30.9, 36.2), (37.3, 42.6)):
+        bow = [(b + 3.8 + 3.0 * math.sin(math.pi * q / 53), 64.0 + q) for q in (0, 5, 11, 17, 24)]
+        bow += [(b + 7.15, 88.0), (b + 7.15, 95.2)]  # the raised band
+        bow += [(b + 3.8 + 3.0 * math.sin(math.pi * q / 53), 64.0 + q) for q in (31.2, 37, 43, 48, 53)]
+        out.append(geo.prism("cardblank", [(b, 64.0), *bow, (b, 117.0)], "y", y0, y1, m["blank"]))
+        out.append(bx(b, L.XC + 0.2, y0 + 0.1, y1 - 0.1, 119.4, 130.8, m["eject"], 0.5, 2, "eject"))
     return out
 
 
@@ -201,6 +256,7 @@ def front_cover(m):
     ob = geo.prism("frontcover", pts, "z", L.HB + 1.6, L.HC - 0.2, c)
     geo.cut(ob, [bx(-180, s, f - 5, 20, L.HC - T - 0.4, 220), bx(b + 0.25, 180, f - 5, 20, L.HC - T - 0.4, 220)], c)
     geo.cut(ob, [bx(a, b, f - 5, 20, L.SHELF, 220)], c)
+    geo.cut(ob, [bx(s + 0.8, a + 0.2, f + T, 20, L.SHELF, 220)], c)  # the hinge's left end lies behind the strip
     ribs = [
         bx(q - 1.2, q + 1.2, y - 3, y + T + 1, z0, z1)
         for q in (8.5 + (i - 14.5) * 7.6 for i in range(30))
@@ -211,10 +267,10 @@ def front_cover(m):
         ob,
         bx(a + 1, b - 1, y + 1.4, y + T + 0.8, 64.4, 66.8, c, 0, 1, "crossbar"),
         bx(a - T, b + T, y + T, 11.0, L.SHELF - T, L.SHELF, c, 0, 1, "shelf"),
+        bx(s + 0.8, a - T, f + T, y + T, L.SHELF - T, L.SHELF, c, 0, 1, "shelf"),
     ]
-    out.append(bx(a - T, b + T, 8.6, 11.0, L.SHELF, L.HC - 0.2, c, 0, 1, "pocket"))
-    out.append(bx(s, a - T, f + T, 7.4, L.HC - T, L.HC - 0.2, c, 0, 1, "lid"))
-    out += [bx(x, x + T, y + T, 8.6, L.SHELF, L.HC - 0.2, c, 0, 1, "pocket") for x in (a - T, b)]
+    out.append(bx(s, b + T, 8.6, 11.0, L.SHELF, L.HC - 0.2, c, 0, 1, "pocket"))
+    out.append(bx(b, b + T, y + T, 8.6, L.SHELF, L.HC - 0.2, c, 0, 1, "pocket"))
     out.append(bx(-108, 120, 9.6, 10.2, 49, 163, m["black"], 0, 1, "fill_ribs"))
     return out
 
@@ -241,11 +297,10 @@ def rear_cover(m):
     ]
     geo.cut(
         ob,
-        [geo.prism("c", path, "x", x - 1.05, x + 1.05, None) for x in ((i - 29.5) * 5.25 for i in range(60))],
-        m["shade"],
+        [geo.prism("c", path, "x", x - 1.15, x + 1.15, None) for x in ((i - 30) * 5.3 for i in range(61))],
+        m["cream"],
     )
-    tag = bx(-27, 27, L.RY1 - T, L.RY1 + 0.9, 186, 198.5, m["cream"], 0.5, 2, "tagframe")
-    geo.cut(tag, [bx(-25, 25, L.RY1 + 0.1, L.RY1 + 3, 188, 196.5)], m["cream"])
-    out = [ob, tag, bx(-160, 160, 13.5, 54.5, 208.6, 209.0, m["black"], 0, 1, "fill_top")]
-    out.append(bx(-160, 160, 54.5, 55.0, 48, 209, m["black"], 0, 1, "fill_rear"))
+    tag = bx(-23, 23, L.RY1 - T, L.RY1 + 1.4, 180, 196, m["cream"], 0.5, 2, "tag")
+    out = [ob, tag, bx(-161.4, 161.4, 13.5, 54.5, 208.6, 209.0, m["black"], 0, 1, "fill_top")]
+    out.append(bx(-161.4, 161.4, 54.5, 55.0, 48, 209, m["black"], 0, 1, "fill_rear"))
     return out
