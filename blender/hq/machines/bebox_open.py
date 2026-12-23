@@ -72,7 +72,7 @@ def sort_closed(objs):
 
 
 def opened_case(m, objs):
-    """Cuts that the closed model does not need: behind the sockets of the rear strip, in the side and in the front sheet."""
+    """Cuts that the closed model does not need: the lead slot of the supply, behind the sockets of the rear strip, in the side and in the front sheet."""
 
     def box(x, y, z):
         size = (x[1] - x[0], y[1] - y[0], z[1] - z[0])
@@ -103,6 +103,8 @@ def opened_case(m, objs):
             geo.cut(o, [tube(38, 40, 60, 18, 152, 40), tube(24, 40, 60, units.SPX, units.SPZ, 32)], mat)
         elif n == "psuplate":  # its upper edge would run into the roof
             geo.cut(o, [box((-99, 99), (430, 450), (384.5, 399))], mat)
+        elif n == "psubox":  # the slot that the leads come out of, open below
+            geo.cut(o, [box((-13.9, 53.9), (299, 330), (299, 326))], m["void"])
         elif n == "sidesheet":
             cuts = [geo.prism("c", geo.rrect(65, 181, 3, 2, 139.5 + Y0, 114.5), "x", 90, 110, None)]
             cuts += [geo.prism("c", geo.rrect(38, 9, 2, 2, 81 + Y0, z), "x", 90, 110, None) for z in range(36, 200, 24)]
@@ -233,9 +235,9 @@ def open_kit(a, arts):
         "Hard disk power lead",
         desk(units.cable_power_disk(m, arts)),
         [
-            during(0.6, 0.7, mv, 3, (-20, 0, 0)),
+            during(0.6, 0.7, mv, 3, (-10, 0, 0)),
             during(0.7, 0.8, op.hinge, 3, (hx - 20, hy + Y0, hz), (0, -1, 0), 50),
-            during(0.7, 0.8, mv, 3, (12, 0, 0)),
+            during(0.7, 0.8, mv, 3, (2, 0, 0)),
         ],
         "5 volts on the red wire, 12 on the yellow.",
         parent="psu",

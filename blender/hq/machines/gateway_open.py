@@ -162,7 +162,14 @@ def open_kit(a, arts):
         "cable_disk",
         "Hard disk cable",
         hd,
-        [slide(4, (-190, 0, 0), 0.05, 0.3), slide(4, (-200, -400, -200), 0.3, 0.8)],
+        [  # out of its socket, clear of the CD-ROM cable, then out
+            slide(4, (-8, 0, 0), 0.02, 0.06),
+            slide(4, (0, 10, 0), 0.06, 0.1),
+            slide(4, (-13, 0, 0), 0.1, 0.15),
+            slide(4, (0, 8, 0), 0.15, 0.19),
+            slide(4, (-169, 0, 0), 0.19, 0.36),
+            slide(4, (-200, -418, -200), 0.36, 0.8),
+        ],
         "40 wires. No disk was left on it.",
     )
     add(
@@ -173,7 +180,7 @@ def open_kit(a, arts):
             slide(4, (-11, 8, 0), 0.2, 0.28),
             slide(4, (0, 0, -85), 0.28, 0.4),
             slide(4, (-230, 0, 0), 0.4, 0.62),
-            slide(4, (-300, -408, -135), 0.62, 0.92),
+            slide(4, (-300, -408, -119), 0.62, 0.92),
         ],
         "The drive has a channel of its own on the board.",
     )
@@ -191,8 +198,8 @@ def open_kit(a, arts):
         "34 wires.",
     )
     card_at = (0, 311, 118)
-    add("card_video", "Graphics card", [boards.graphics(m, arts), *card_top(m, arts)], [slide(5, (-6, -6, 0), 0, 0.08), slide(5, (-6, -12, 0), 0.08, 0.14), slide(5, (-178, 0, 0), 0.14, 0.4),
-         turn(5, card_at, (-1, 1, 1), 120, 0.4, 1), slide(5, (-420, -182, 190), 0.4, 1)],
+    add("card_video", "Graphics card", [boards.graphics(m, arts), *card_top(m, arts)], [slide(5, (0, -2.2, 0), 0, 0.04), slide(5, (-11, 0, 0), 0.04, 0.12), slide(5, (0, -21.3, 0), 0.12, 0.2), slide(5, (-179, 0, 0), 0.2, 0.44),
+         turn(5, card_at, (-1, 1, 1), 120, 0.44, 1), slide(5, (-420, -176.5, 190), 0.44, 1)],
         "ATI 3D Rage II+ with composite and S-video outputs.", old["card"])  # fmt: skip
     add(
         "panel_bays",
@@ -252,7 +259,7 @@ def open_kit(a, arts):
         "cable_power",
         "Main power lead",
         units.main_lead(m, arts),
-        [slide(4, (-20, 0, 0), 0, 0.3)],
+        [slide(4, (-11, 0, 0), 0.12, 0.2), slide(4, (0, -6, 0), 0.66, 0.75)],
         "One plug with 20 contacts, new with the ATX board format.",
         parent="psu",
     )
@@ -260,7 +267,7 @@ def open_kit(a, arts):
         "cable_drives",
         "Drive power leads",
         units.drive_leads(m, arts),
-        [slide(4, (0, 0, 3), 0, 0.04), slide(4, (0, 14, 0), 0.04, 0.15), slide(4, (0, 0, -3), 0.15, 0.2)],
+        [turn(4, (34, 276.5, 380), up, -15, 0, 0.12)],  # they swing on the end that stays in the supply
         "One plug was left free for a hard disk.",
         parent="psu",
     )
@@ -305,7 +312,7 @@ def open_kit(a, arts):
         "Switches, lamps and speaker.",
     )
     pivot = (64, 281, 170)
-    add("mainboard", "Main board", [boards.board(m, arts)], [slide(9, (0, -14, 0), 0, 0.1), slide(9, (-340, 0, 0), 0.1, 0.55), turn(9, pivot, up, 90, 0.55, 1), slide(9, (-60, -190, 0), 0.55, 1)],
+    add("mainboard", "Main board", [boards.board(m, arts)], [slide(9, (0, -20.5, 0), 0, 0.12), slide(9, (-340, 0, 0), 0.12, 0.55), turn(9, pivot, up, 90, 0.55, 1), slide(9, (-60, -183.5, 0), 0.55, 1)],
         "Intel Advanced/ATX, one of the first boards in the ATX format.", old["board"], ao=(1024, 1024))  # fmt: skip
     add(
         "cooler",

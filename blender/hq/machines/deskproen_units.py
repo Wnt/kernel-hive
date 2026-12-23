@@ -82,26 +82,6 @@ def chassis(m, arts):
     k.at(129, 322.4, 8, 0, 90).tube([(2.6, -4), (2.6, 9)], "steel", "z", 10)
     for x, y in ((-138, 60), (-138, 130), (110, 60), (110, 130), (120, 200), (118, 250)):  # rivets in the bare floor
         k.at(x, y, 1.02).tube([(2.6, 0), (2.2, 0.6)], "steel", "z", 10)
-    x, y, _ = spot(269, 26)
-    for s in (-1, 1):  # white leads from the lock, looped once
-        k.at().lead(
-            [
-                (119 + s, 318.6, 9),
-                (112 + s, 311, 9),
-                (99, 306 + s, 12),
-                (92, 298 + s, 15),
-                (99 + s, 290, 16),
-                (106, 297 + s, 15.4),
-                (98, 305 + s, 17.6),
-                (84, 304 + s, 17),
-                (x + 9, y + s * 2, 14),
-                (x + 5.4, y + s * 2, 12),
-            ],
-            0.75,
-            "white",
-            5,
-            4,
-        )
     return [*out, k.make("bits_chassis", m["inside"])]
 
 
@@ -355,6 +335,32 @@ def frame(m, arts):
         k.at(-34.6, 348.8, c - 9, 0, 0, 90).tube([(4.2, 0), (4.2, 1.6), (3.4, 2.4)], "crystal", "z", 14)
         k.box(4.6, 0.8, 0.05, "shadow", z=2.42)
     return [*out, k.make("bits_frame", m["inside"])]
+
+
+def lock_lead(m, arts):
+    """The two white leads of the solenoid that locks the hood."""
+    k = Kit(arts)
+    x, y, _ = spot(269, 26)
+    for s in (-1, 1):  # white leads from the lock, looped once
+        k.at().lead(
+            [
+                (119 + s, 318.6, 9),
+                (112 + s, 311, 9),
+                (99, 306 + s, 12),
+                (92, 298 + s, 15),
+                (99 + s, 290, 16),
+                (106, 297 + s, 15.4),
+                (98, 305 + s, 17.6),
+                (84, 304 + s, 17),
+                (x + 9, y + s * 2, 14),
+                (x + 5.4, y + s * 2, 12),
+            ],
+            0.75,
+            "white",
+            5,
+            4,
+        )
+    return [k.make("bits_lock", m["inside"])]
 
 
 def loudspeaker(m, arts):

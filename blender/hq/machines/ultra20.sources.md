@@ -32,6 +32,9 @@ neither in this repo nor on any page. "Handbook" is the Sun System Handbook's pa
 | Back of the graphics card, solder side of the disks | none found | ESTIMATED |
 | CPU cooler with its duct and lever, disk bracket 540-3024, cage, backplane, drive bay lever | press close-ups of each | photo; cooler's underside ESTIMATED |
 | Cables inside: colour, route, plugs | Handbook photo and three press photos; runs hidden behind parts ESTIMATED | photo |
+| Order of the cables in depth | as they come off: audio and switch leads outermost, then the ribbon, the front panel leads, the supply's leads at the wall | ESTIMATED: the photos are taken straight on; drawn so that no lead runs through another |
+| Clips of the ribbon and bands of the floor saddles | clips open towards the wall; bands come off with the leads | look: photo; opening ESTIMATED |
+| Disk power lead | plug with the unused second plug on it; its wires up to the loom are drawn live | plug and colours: photo; hidden run ESTIMATED |
 | Side panel's inner face with the service sheet | press photo | photo |
 | Chassis front behind the bezel | User Guide drawings; its lower air holes from a press photo | drawing, partly ESTIMATED |
 | Part numbers and names | Handbook, component list | document |

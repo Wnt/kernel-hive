@@ -170,6 +170,7 @@ def supply(m, arts):
         geo.cylinder("s", 44.6, y1 - 5, y1 + 5, "y", None, (158.4, 53.2), 40),
         geo.prism("s", geo.rrect(28.8, 21.8, 2, 2, 84.4, 78.0), "y", y1 - 5, y1 + 5, None),
         geo.prism("s", geo.rrect(20.4, 9.8, 1, 2, 84.4, 53.2), "y", y1 - 5, y1 + 5, None),
+        geo.prism("s", geo.rrect(8, 14, 3.4, 3, 200, 50), "y", y0 - 5, y0 + 5, None),  # the leads of the mains switch
     ]
     geo.cut(ob, holes, c)
     k = Kit(arts)
@@ -235,7 +236,7 @@ def switch(m, arts):
     k.at(209, 34.4, 94).box(11, 1.6, 15, "chip", y=-0.6, floor=True)
     for s in (-1, 1):
         k.at(209 + 3.4 * s, 50, 99).box(4.6, 9, 7, "wred" if s < 0 else "wwhite", y=4, floor=True)
-    path = smooth([(209, 58, 102), (213, 66, 92), (215, 90, 60), (213, 150, 44), (207, 200, 36), (198, 233, 31), (199, 252, 34), (200, 266, 46), (200, 276, 54)], 9)  # fmt: skip
+    path = smooth([(209, 58, 102), (213, 66, 92), (215, 90, 60), (213, 150, 44), (207, 200, 36), (201, 222, 45), (200, 235, 51), (200, 248, 52), (200, 262, 52), (200, 276, 52)], 9)  # fmt: skip
     for w in range(2):
         pts = []
         for j, q in enumerate(path):

@@ -78,7 +78,7 @@ def case(k):
 
 
 def floor(k):
-    """Pressed field and rings of the bottom, adhesive cable saddles, the coil of the front lead."""
+    """Pressed field and rings of the bottom, adhesive cable saddles (their bands come off with the leads), the coil of the front lead."""
     out = []
     rim = [
         geo.xy(geo.rrect(178 - 2 * e, 372 - 2 * e, 14, 4, -4, 2), FOOT + 1.2 + d)
@@ -94,8 +94,6 @@ def floor(k):
     for y in (54, -17):  # two saddles hold the front panel's leads at the bottom
         z = FOOT + 1.2
         out.append(k.box(56, 84, y - 11, y + 11, z, z + 3.4, "clip", 0.8))
-        band = [(56, y, z + 3), (55, y, z + 12), (62, y, z + 17), (76, y, z + 17), (82, y, z + 12), (82, y, z + 3)]
-        out.append(k.strap(band, 6, 1.0, (0, 1, 0), "clip", 3))
         out.append(k.box(20, 57, y - 2.6, y + 2.6, z + 1.5, z + 2.6, "clip"))
         for i in range(7):
             out.append(k.box(23 + 4 * i, 25 + 4 * i, y - 1.5, y + 1.5, z + 2.5, z + 2.75, "grey"))
@@ -518,32 +516,46 @@ def cable_power(k):
         out.append(k.wire([(4 + i, 84, 342), (0 + i, 64, 330), (24, 78 + i, 306), (46, 112 + a, 286 + 2 * r), (62, y, z + 7),
                            (77, y, z)], 0.95, "yellow" if r == 0 else "black", 5, 4))  # fmt: skip
     out.append(k.box(64, 75.8, yb - 8.8, yb + 8.8, zb - 4.6, zb + 4.6, "ivory", 0.8))
-    four = ("yellow", "black", "black", "red")
-    for i, c in enumerate(four):  # to the disk backplane, down behind the grey ribbon
+    for i, c in enumerate(DISK_WIRES):  # to the DVD drive
         o = i * 2.2
-        out.append(k.wire([(-14, 84, 356 - o), (-10, 62, 352 - o), (8, 40, 360 - o), (20, 0, 361 - o), (34, -18, 354 - o), (56, -24 - 0.5 * o, 312), (63, -36 - 0.5 * o, 286),
-                           (64, -45 - 0.5 * o, 250), (66, -53 - 0.5 * o, 200), (62, -50 - o, 168 - o), (58, -62 - o, 152 - o), (62, -78 - o, 158 - o),
-                           (74, -79.6 - i * 4.3, 177), (77, -79.6 - i * 4.3, 182)], 0.95, c, 5, 4))  # fmt: skip
         out.append(k.wire([(-16, 84, 362 - o), (-20, 66, 354 - o), (-22, 68, 370 - o), (-18, 56 - o, 384 - o), (-14, 24, 384.5 - o), (-10 + i * 4.8, -8, 380.5),
                            (-10 + i * 4.8, -22, 380.5)], 0.95, c, 5, 4))  # fmt: skip
-        # spare drive lead that hangs unused beside the board
-        out.append(k.wire([(20 + i, 0, 358), (34, -16, 350), (58 + 0.4 * o, -24, 312), (70, -38, 284), (74, -46, 240), (78, -48, 150), (78, -47 - 0.4 * o, 98),
-                           (70, -61 - 0.5 * o, 86), (62 + 0.6 * o, -70, 82 + 0.5 * o)], 0.95, ("yellow", "black", "black", "yellow")[i], 4, 3))  # fmt: skip
-    plug = k.box(58, 70, -84, -68, 70, 80, "black", 0.8)
-    out.append(geo.move(plug, rot=(-40, 0, 0), about=(64, -70, 80)))
-    out.append(k.box(64, 75.9, -97, -75, 177.6, 186.4, "ivory", 0.8))
     out.append(k.box(-14, 8, -23.4, -12, 376.4, 384.6, "white", 0.8))
     path = [
         (-22, 84, 344),
         (-20, 62, 350),
         (-4, 46, 352),
-        (10, 30, 350),
-        (24, -6, 352),
-        (40, -20, 344),
+        (12, 30, 350),
+        (38, 4, 352),
     ]  # the loom's common run
     out += bundle(k, ("black", "yellow", "black", "red", "black", "orange", "black", "yellow", "black"), path, 0.95)
     out += [tie(k, -20, 63, 350, 8.4, "y", "black"), tie(k, 10, 30, 352, 7.4, "y", "clip")]
     return out
+
+
+DISK_WIRES = ("yellow", "black", "black", "red")
+DISK_PLUG = (70, -86, 177.6)
+
+
+def disk_plug(k):
+    """Plug of the disk backplane and the spare plug that hangs from it unused. The wires up to the loom are drawn live."""
+    out = [k.box(64, 75.9, -97, -75, 177.6, 186.4, "ivory", 0.8)]
+    for i, c in enumerate(DISK_WIRES):
+        y = -79.6 - i * 4.3
+        out.append(k.wire([(72.5, y, 178), (74, y + 1, 160), (77, -76 - i, 120), (72, -67 - i, 90), (62 + 1.3 * i, -70, 82 + 1.1 * i)], 0.95, c, 4, 3))  # fmt: skip
+    plug = k.box(58, 70, -84, -68, 70, 80, "black", 0.8)
+    out.append(geo.move(plug, rot=(-40, 0, 0), about=(64, -70, 80)))
+    return out
+
+
+def disk_leads():
+    """Live wires from the end of the loom, down behind the other cables between the board and the drive cage, to the disk plug."""
+    tint = {"yellow": "#d8b23a", "black": "#1c1c1e", "red": "#b3202a"}
+    return {
+        "wires": [tint[c] for c in DISK_WIRES], "r": 0.95, "reach": [100, 97],
+        "a": op.end("cable_power", (36, 6, 352), (0.62, -0.78, -0.06), (1.6, 1.3, 0)),
+        "b": op.end("cable_power_2", DISK_PLUG, (0.33, 0.71, -0.62), (0, -4.3, 0)),
+    }  # fmt: skip
 
 
 def cable_sata(k):
@@ -560,10 +572,10 @@ def cable_sata(k):
 
 
 def cable_ide(k):
-    """The ribbon folded lengthwise between the DVD drive and the primary header, with its green tab."""
+    """The ribbon folded lengthwise between the DVD drive and the primary header, with its green tab. It lies outside all other leads."""
     y0, z0 = yz(*uv2(1672, 310))
-    out = [k.strap([(40, -22, 380), (40, -8, 372), (41, 12, 356), (44, 14, 346), (50, -4, 342), (57, -28, 340), (64, -42, 326), (66, -46, 300),
-                    (66, -46, 220), (67, -45, 160), (68, -42, z0 + 14), (74, y0, z0)], 18, 3.0, (0.25, 1, 0), "ribbon", 5)]  # fmt: skip
+    out = [k.strap([(40, -22, 380), (34, -8, 374), (14, 6, 366), (6, 12, 353), (10, 0, 342), (28, -26, 340), (56, -41, 332), (61, -43.5, 308),
+                    (61, -43.5, 220), (61, -43.5, 160), (64, -42, z0 + 15), (74, y0, z0)], 18, 3.0, (0.25, 1, 0), "ribbon", 5)]  # fmt: skip
     out.append(k.box(20, 60, -23, -14, 376, 385.5, "black", 0.5))
     out.append(k.box(71, 78.9, y0 - 4.4, y0 + 4.4, z0 - 28, z0 + 28, "black", 0.5))
     tab = [
@@ -575,44 +587,46 @@ def cable_ide(k):
     ]
     out.append(k.strap(tab, 30, 0.9, (0, 1, 0), "tab", 4))
     for z, dy in ((322, 0), (190, 0)):  # hinged black cable clips on the wall
-        out.append(k.box(60, 90, -62, -34, z - 7, z + 7, "char", 1.2))
+        out.append(k.box(60, 61.6, -62, -34, z - 7, z + 7, "char", 0.6))  # open towards the wall, so it lifts off the leads
+        for q in (-62, -36.4):
+            out.append(k.box(61, 90, q, q + 1.2, z - 7, z + 7, "char"))
         for q in (-56, -48, -40):
             out.append(k.box(59.6, 60.1, q - 2.4, q + 2.4, z - 5.6, z + 5.6, "black", 0.0))
     return out
 
 
 def cable_front(k):
-    """Leads of the front I/O board: two blue FireWire cables, black USB, grey audio, thin switch wires."""
+    """Leads of the front I/O board: two blue FireWire cables, black USB, thin switch wires; and by themselves grey audio with its thin wires."""
     y0, y1 = yz(*uv2(1000, 0))[0], F + 92
-    out = []
+    out, small = [], []
     for i in (0, 1):
         o = 8 * i
-        out.append(k.wire([(26 + o, y1 - 2, 349), (24 + o, y1 + 24, 354), (36, -70, 354 - o), (62, -44, 340 - o), (82, -41 - 0.9 * o, 300),
-                           (86, -41 - 0.9 * o, 160), (86, -42 - 0.9 * o, 70), (82, -44 - 0.6 * o, 34 - 0.4 * o), (74, -24, 15 - 0.2 * o), (72 - o, 40, 15),
+        out.append(k.wire([(26 + o, y1 - 2, 349), (24 + o, y1 + 24, 354), (36, -70, 354 - o), (64, -44, 340 - o), (75, -41 - 0.9 * o, 300),
+                           (79, -41 - 0.9 * o, 160), (79, -42 - 0.9 * o, 70), (77, -44 - 0.6 * o, 34 - 0.4 * o), (74, -24, 15 - 0.2 * o), (72 - o, 40, 15),
                            (72 - o, 74, 17), (76 - o, y0 + 18 - 1.6 * o, 23)], 3.4, "sky", 8, 4))  # fmt: skip
         out.append(k.box(68, 78.9, y0 + 12 - 11 * i, y0 + 22 - 11 * i, 19, 27, ("red", "white")[i], 0.5))
     yu, zu = yz(*uv2(1222, 578))
     for o in (0, 4.6):
-        out.append(k.wire([(-6, y1 - 2, 349), (0, -118, 346), (30, -80, 338), (66, -50, 310), (76, -46, 240), (76, -45, 130), (70, -38, 80),
+        out.append(k.wire([(-6, y1 - 2, 349), (0, -118, 346), (30, -80, 344), (62, -52, 333), (67, -47, 308), (67, -46, 240), (71, -47, 160), (71.5, -49, 118), (67, -44, 78),
                            (62 - o * 0.4, -12, 60 - o), (62, yu - 16, zu - 6 - o), (75, yu - 2 + o * 0.7, zu)], 2.1, "black", 7, 4))  # fmt: skip
     ya, za = yz(*uv1(400, 455))
-    out.append(k.wire([(-40, y1 - 2, 349), (-34, -112, 342), (0, -60, 336), (20, 10, 330), (30, 60, 320), (44, 118, 317), (52, 158, 306),
+    small.append(k.wire([(-40, y1 - 2, 349), (-34, -112, 342), (-16, -60, 322), (-12, 10, 316), (-9, 56, 312), (8, 86, 304), (20, 118, 299), (46, 156, 292),
                        (62, 164, 276), (76, ya, za)], 1.9, "grey", 6, 4))  # fmt: skip
     yh, zh = yz(*uv1(1660, 535))
     for i, c in enumerate(("yellow", "red", "blue", "black")):
         o = 1.3 * i
-        out.append(k.wire([(62, -42, 312), (72, -32 - o, 296), (76, -25 - o, 270), (74, -30 - o, 250), (75, yh - 3.6 + 2.4 * i, zh + 5), (81, yh - 3.6 + 2.4 * i, zh)],
+        small.append(k.wire([(68, -29, 300), (72, -28 - o, 290), (76, -25 - o, 270), (74, -30 - o, 250), (75, yh - 3.6 + 2.4 * i, zh + 5), (81, yh - 3.6 + 2.4 * i, zh)],
                           0.6, c, 4, 4))  # fmt: skip
     for i, c in enumerate(("yellow", "white", "blue", "teal", "black")):  # twisted wires above the memory
         w = [
             (
-                60 + 1.5 * math.sin(1.4 * j + i * 1.26),
+                60 + 0.8 * j + 1.5 * math.sin(1.4 * j + i * 1.26),
                 60 - 11.5 * j,
-                312 + 1.8 * math.cos(1.4 * j + i * 1.26) - 0.25 * j,
+                308 + 1.8 * math.cos(1.4 * j + i * 1.26) - 1.4 * j,
             )
-            for j in range(10)
+            for j in range(2, 10)
         ]
-        out.append(k.wire([(30, 74, 322), *w[:-1], (66, -44, 320)], 0.6, c, 4, 3))
+        small.append(k.wire([(58, 46, 309), *w[:-1], (68, -31, 297)], 0.6, c, 4, 3))
     ye = yz(*uv2(1060, 940))[0]
     for i, c in enumerate(
         ("white", "red", "yellow", "teal", "blue", "orange")
@@ -621,13 +635,15 @@ def cable_front(k):
         out.append(k.wire([(80 - o, -50, 150), (80 - o, -52, 70), (76 - o, -44, 30), (68 - o, -20, 23), (64 - o * 0.6, 40, 21), (66, ye - 6 + o, 17 + 0.4 * o),
                            (72, ye - 6 + 2.4 * i, 24)], 0.6, c, 4, 4))  # fmt: skip
     out.append(k.box(70, 78.9, ye - 9, ye + 9, 20, 27, "black", 0.5))
+    for y in (54, -17):  # bands of the two saddles on the floor: they open and come off with the leads
+        z = FOOT + 1.2
+        band = [(56, y, z + 5), (55, y, z + 12), (62, y, z + 17), (76, y, z + 17), (82, y, z + 12), (82, y, z + 5)]
+        out.append(k.strap(band, 6, 1.0, (0, 1, 0), "clip", 3))
     # the plugs at the I/O board's back edge
     out.append(k.box(18, 44, y1 - 8, y1 + 6, 345, 353, "black", 0.6))
-    for (y, z), w in (((yu, zu), 12), ((ya, za), 12)):
-        out.append(
-            k.box(68, 78.9, y - w / 2, y + w / 2, z - 3, z + 3, "gold2" if w == 12 and y == yu else "black", 0.5)
-        )
-    return out
+    out.append(k.box(68, 78.9, yu - 6, yu + 6, zu - 3, zu + 3, "gold2", 0.5))
+    small.append(k.box(68, 78.9, ya - 6, ya + 6, za - 3, za + 3, "black", 0.5))
+    return out, small
 
 
 # --- the kit ---------------------------------------------------------------------------
@@ -644,6 +660,14 @@ def hinge(step, at, axis, deg):
 def during(a, b, motion):
     """The motion runs between the shares a and b of its step."""
     return (*motion, {"span": (a, b)})
+
+
+def route(step, a, b, *stops):
+    """One move after another through these places (mm from where the part rests), each with time by its length."""
+    legs = [[q - p for p, q in zip(u, v, strict=True)] for u, v in zip(((0, 0, 0), *stops), stops)]
+    share = [math.hypot(*leg) ** 0.6 for leg in legs]
+    ends = [a + (b - a) * sum(share[:i]) / sum(share) for i in range(len(legs) + 1)]
+    return [during(p, q, shift(step, *leg)) for p, q, leg in zip(ends, ends[1:], legs)]
 
 
 def spread(moves):
@@ -717,9 +741,7 @@ def ultra20_open(a, arts):
         "cable_sata",
         cable_sata(inky),
         "SATA cables",
-        [during(0, 0.014, shift(3, -8, 0, 0)),
-         during(0.014, 0.09, shift(3, -180, -45, 0)),
-         during(0.09, 0.25, shift(3, -2, -25, 390))],
+        route(3, 0, 0.14, (-10, 0, 0), (-24, 0, -9), (-190, 0, -9), (-190, -70, 390)),
         "From the motherboard to the SATA backplane.",
         ao=None,
     )
@@ -727,26 +749,28 @@ def ultra20_open(a, arts):
         "cable_ide",
         cable_ide(inky),
         "IDE ribbon cable",
-        [during(0.25, 0.264, shift(3, -5, 0, 0)),
-         during(0.264, 0.277, shift(3, -3, 0, 0)),
-         during(0.277, 0.296, shift(3, -45, 15, -15)),
-         during(0.296, 0.369, shift(3, -195, 0, 0)),
-         during(0.369, 0.5, shift(3, -2, -40, 345))],
+        # off the header, below the lead of the DVD drive, back past the edge of the drive cage
+        route(3, 0.33, 0.6, (-9, 0, 0), (-10, 2, -10), (-18, 5, -16), (-33, 8, -18), (-50, 15, -18), (-205, 15, -18), (-250, -25, 330)),
         "Connects the DVD drive to the motherboard.",
+        ao=None,
+    )
+    front, small = cable_front(inky)
+    add(
+        "cable_audio",
+        small,
+        "Audio and switch cables",
+        # outermost: over the edge of the heatsink, then forwards past the loom of the supply
+        route(3, 0.12, 0.38, (-3, 0, 0), (-9, 3, 9), (-21, 3, 9), (-27, 15, 9), (-36, 21, 9), (-42, 15, 12), (-63, -12, 12), (-87, -12, 12), (-135, -6, 12), (-200, -3, 12), (-330, -260, 250)),
+        "Thin leads of the front panel.",
         ao=None,
     )
     add(
         "cable_front",
-        cable_front(inky),
+        front,
         "Front panel cables",
-        # last of the three, low and close past the lip of the open side and the system fan
-        [during(0.5, 0.515, shift(3, -16, 0, -4)),
-         during(0.515, 0.536, shift(3, -44, 0, 0)),
-         during(0.536, 0.567, shift(3, -65, 4, 0)),
-         during(0.567, 0.591, shift(3, -50, 0, 0)),
-         during(0.591, 0.608, shift(3, -25, 0, 24)),
-         during(0.608, 0.75, shift(3, 0, -264, 130))],
-        "USB, FireWire, audio and the power button to the motherboard.",
+        # back past the edge of the drive cage, out, and up over the lip of the open side
+        route(3, 0.55, 0.85, (-5, 0, 0), (-7, 6, 3), (-22, 6, 3), (-34, 12, 3), (-62, 20, 3), (-90, 23, 3), (-125, 23, 3), (-150, 20, 22), (-205, 18, 24), (-200, -260, 154)),
+        "USB, FireWire and the power button to the motherboard.",
         ao=None,
     )
     for n in (1, 2):
@@ -764,19 +788,23 @@ def ultra20_open(a, arts):
         "USB, FireWire, audio and the power button.")  # fmt: skip
     add("psu", [*by["psu"], *psu(k)], "Power supply",
         # forward and down under the lip of the open side, out, then clear of the case
-        [during(0, 0.207, shift(5, -24, -24, -12)), during(0.207, 0.413, shift(5, -36, -8, -4)),
-         during(0.413, 0.62, shift(5, -170, 2, 1)), during(0.62, 1, shift(5, 0, 166, 221))],
+        route(5, 0, 1, (0, -4, 0), (-18, -21, 0), (-36, -30, -9), (-42, -30, -15), (-66, -30, -15), (-86, -48, -16), (-145, -51, -20), (-235, -51, -24), (-230, 136, 206)),
         "AcBel 400 W, Sun part number 300-1794.")  # fmt: skip
     add(
         "cable_power",
         cable_power(inky),
         "Power cables",
-        # the leads swing back about their exit from the supply, then the plugs pull off;
-        # in step 5 they swing further back and dip on the way out, behind the drive cage
-        [during(0.75, 0.85, hinge(3, (-6, 84, 350), (1, 0, 0), 8)), during(0.85, 1, shift(3, -26, 0, 0)),
-         during(0, 0.15, hinge(5, (-6, 84, 350), (1, 0, 0), 8)), during(0.92, 1, hinge(5, (-6, 84, 350), (1, 0, 0), -8)),
-         during(0, 0.12, shift(5, 0, 0, -10)), during(0.92, 1, shift(5, 0, 0, 10))],
+        [during(0.86, 0.9, shift(3, -12, 0, 0))],
         "Leave the box together with the power supply.",
+        parent="psu",
+        ao=None,
+    )
+    add(
+        "cable_power_2",
+        disk_plug(inky),
+        "Disk power plug",
+        route(3, 0.86, 1, (-9, 0, -8), (-182, 0, -8), (-184, 112, 130)),
+        "Feeds the disk backplane.",
         parent="psu",
         ao=None,
     )
@@ -850,7 +878,7 @@ def ultra20_open(a, arts):
         parent="mainboard",
     )
     return {"parts": parts, "steps": STEPS, "at": (292, 40, 0),
-            "replaces": ["system"]}  # fmt: skip
+            "replaces": ["system"], "cables": [disk_leads()]}  # fmt: skip
 
 
 def materials(a):

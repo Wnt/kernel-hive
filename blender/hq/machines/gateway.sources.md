@@ -132,7 +132,7 @@ two such cameras (B 17, B 21) agree within 3 to 6 mm.
 | Power supply | 150 x 136 x 86, PK-6145DT3, label on top, test stickers at the side | A 14; B 21, 24 | SOLVED; numbers on the stickers left out |
 | Fan | 92 mm under the supply, five-ring wire guard, turquoise label | A 10, 11; B 17, 21 | SOLVED |
 | Disk cage | bent sheet, 157 x 104, holes; empty | A 12; B 17, 21 | SOLVED; depth towards the tray ESTIMATE |
-| Bay shelf | plain sheet, 152 x 114 | depth set so that the main board can slide out past it | ESTIMATE |
+| Bay shelf | plain sheet, 152 x 107 | depth set so that the main board can slide out past it | ESTIMATE |
 | Drive bay plate | joggled plate, two windows, slots, hexagon screws | A 13; B 21 | SOLVED; that it comes off before the drives is an ESTIMATE |
 | CD-ROM drive body | rear at 202 mm behind the front; name Toshiba XM-5602B | A 03 (name), A 13; B 21 | size SOLVED; sockets at the rear ESTIMATE |
 | Diskette drive body | open at the rear, green board | A 13 | layout ESTIMATE |

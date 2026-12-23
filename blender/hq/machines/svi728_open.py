@@ -492,5 +492,5 @@ def kit(obs, home):
         "replaces": ["system", "keys"],
         "at": (0, 0, 0),
         "cables": cables,
-        "motions": [go(1, (0, 0, 60), (0, 0.4))],
+        "motions": [go(1, (0, 0, 60), (0, 0.4)), go(6, (0, 150, 0), (0, 0.7))],  # back, so that all of it fits on the table
     }

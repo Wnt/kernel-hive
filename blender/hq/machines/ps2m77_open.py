@@ -282,7 +282,7 @@ def open_kit(a, arts):
         "cable_power",
         "Power leads",
         frame.power_leads(m, arts),
-        path(3, (0.25, (0, 0, 0)), (0.11, (0, 0, 30)), (0.04, (0, 5, 10)), (0.6, (0, 0, 0))),  # after the SCSI cable
+        path(3, (0.25, (0, 0, 0)), (0.11, (0, 0, 30)), (0.04, (0, 0, 10)), (0.6, (0, 0, 0))),  # after the SCSI cable
         "Two plugs for the system board, one for each drive.",
         parent="psu",
     )
