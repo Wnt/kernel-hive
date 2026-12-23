@@ -195,12 +195,12 @@ function Visit({ tour, onError }: {
   const part = seen?.part ?? 0;
   /** The same visitors use a machine here as on its own page; the others read about it. */
   const drives = (one: { transport: Parameters<typeof mayDrive>[1] } | undefined) => one !== undefined && mayDrive(role, one.transport);
-  /** Uses a machine where it stands, or on its own page if its screen is not enough for that. */
+  /** Uses a machine where it stands, or on its own page if its screen and keys are not enough for that. */
   const sitAt = (id: string) => {
     const at = state.part;
     const wantedVm = lineup.find((one) => one.id === id);
     if (!drives(wantedVm)) { read(id); return; }
-    if (wantedVm?.transport !== 'streamhost' || deviceDrawingFor(id) || !hall.current?.usable(at, id)) { enter(id); return; }
+    if (wantedVm?.transport !== 'streamhost' || deviceDrawingFor(id)?.parts || !hall.current?.usable(at, id)) { enter(id); return; }
     noteHallOpen(id);
     letGo();
     setReading(null);
