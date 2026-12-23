@@ -6,7 +6,7 @@ import random
 import art
 import inside_art as ia
 from machines import pdp1170_art as pa
-from machines import pdp1170_racks_boards as pb
+from machines import pdp1170_racks_kb11 as kb
 from machines import pdp1170_racks_layout as lay
 from machines.pdp1170_racks_power_art import (
     INK,
@@ -25,11 +25,12 @@ from machines.pdp1170_racks_power_art import (
     p861b,
     put,
     rl_rear,
+    trafotop,
     vents,
     zinctop,
 )
 
-SIZE = (4096, 3712)
+SIZE = (4096, 4096)
 FLAT = {  # sRGB, roughness, metalness
     "steel": ((185, 183, 176), 0.35, 0.9), "void": ((4, 4, 4), 1, 0), "drawer": ((27, 27, 30), 0.5, 0), "hood": ((21, 21, 24), 0.42, 0), "hole": ((3, 3, 4), 1, 0),
     "slide": ((86, 82, 84), 0.42, 0.5), "slidedark": ((70, 68, 71), 0.45, 0.5), "screw": ((176, 172, 160), 0.35, 0.8), "zincbar": ((168, 163, 142), 0.45, 0.55), "lever": ((168, 162, 138), 0.42, 0.6),
@@ -38,7 +39,7 @@ FLAT = {  # sRGB, roughness, metalness
     "guidew": ((206, 202, 184), 0.45, 0), "blocky": ((24, 28, 26), 0.6, 0), "pcbgreen": ((34, 92, 60), 0.5, 0), "nylon": ((216, 208, 184), 0.45, 0), "nylonold": ((190, 176, 136), 0.45, 0),
     "wirered": ((160, 34, 44), 0.45, 0), "wireblack": ((24, 24, 27), 0.45, 0), "wireblue": ((44, 74, 158), 0.45, 0), "wireyellow": ((200, 170, 54), 0.45, 0), "wirewhite": ((208, 202, 184), 0.45, 0), "wiregrey": ((104, 104, 104), 0.5, 0),
     "bluecap": ((52, 104, 192), 0.4, 0), "yellowcap": ((210, 176, 70), 0.45, 0), "resistor": ((140, 84, 56), 0.5, 0), "psublack": ((22, 22, 25), 0.45, 0), "zn": ((168, 164, 150), 0.42, 0.75), "alu": ((176, 174, 166), 0.4, 0.7),
-    "neon": ((196, 84, 40), 0.3, 0), "cordgrey": ((158, 156, 148), 0.5, 0), "rlsheet": ((70, 71, 70), 0.5, 0), "casting": ((128, 130, 130), 0.55, 0.3), "well": ((38, 39, 41), 0.6, 0), "spindle": ((190, 190, 188), 0.3, 0.9), "ribbon": ((150, 150, 158), 0.5, 0),
+    "neon": ((196, 84, 40), 0.3, 0), "cordgrey": ((158, 156, 148), 0.5, 0), "cordwhite": ((204, 200, 188), 0.5, 0), "rlsheet": ((70, 71, 70), 0.5, 0), "casting": ((128, 130, 130), 0.55, 0.3), "well": ((38, 39, 41), 0.6, 0), "spindle": ((190, 190, 188), 0.3, 0.9), "ribbon": ((150, 150, 158), 0.5, 0),
 }  # fmt: skip
 
 
@@ -94,7 +95,7 @@ def label(k=4):
             put(im, k, "USED", c, 41, 2.0, anchor="m")
         for q, y in ((lay.LABELS.get(n), z0 + 5), (lay.LOWER.get(n), row[2] + 5)):
             if q:
-                put(im, k, q[0], c, y, 2.1, anchor="m")
+                put(im, k, q[0], c, y, 2.1 if len(q[0]) < 6 else 1.6, anchor="m")
                 put(im, k, q[1], c, y + 4, 2.1, anchor="m")
         if n in lay.LOWER:
             line(a, row[2], a + p, row[2], 0.6)
@@ -297,32 +298,6 @@ def rl11(k=4.4):
     return im
 
 
-def kb11(k=2.6):
-    """Processor board: columns of chips on slate, fine upright tracks. ESTIMATE, after the look of one photo."""
-    w, h = lay.BOARD
-    im, d = new(w, h, k, FLAT["slate"][0])
-    r = random.Random(8133)
-    tr = (118, 130, 126)
-    for x in range(8, 206, 2):
-        if r.random() < 0.75:
-            y = r.uniform(0, 120)
-            while y < h:
-                e = y + r.uniform(20, 160)
-                d.line(
-                    (x * k, y * k, x * k, min(h, e) * k),
-                    fill=ia.mix(FLAT["slate"][0], tr, r.uniform(0.2, 0.8)),
-                    width=1,
-                )
-                y = e + r.uniform(4, 30)
-    for x, y in pb.kb11_chips():
-        y = h - y
-        for i in range(8):
-            for s in (-1, 1):
-                a, b = x + s * 3.9, y + (i - 3.5) * 2.54
-                d.ellipse([q * k for q in (a - 0.7, b - 0.7, a + 0.7, b + 0.7)], fill=(176, 178, 170))
-    return im
-
-
 def legs(k=8):
     im, d = new(20, 3, k, (20, 20, 22))
     for i in range(8):
@@ -367,27 +342,40 @@ def mj_label(k=4):
     ):
         put(im, k, s, 5, 15 + 5.5 * i, 2.3)
         d.line([q * k for q in (2, 17.8 + 5.5 * i, 126, 17.8 + 5.5 * i)], fill=INK, width=2)
+    for x, y, s in (
+        (8, 33, "SLOT"),
+        (31, 33, "MODULE TYPE"),
+        (63, 31.6, "MODULE GROUP"),
+        (63, 34.6, "SER. NO."),
+        (102, 33, "MODULE (GROUP) FUNCTION"),
+    ):
+        put(im, k, s, x, y, 2.0, anchor="m", spec="Helvetica:bold")
+    top, pitch = 39.4, 4.22
+    d.line([q * k for q in (2, 36.9, 126, 36.9)], fill=INK, width=2)
     for i, s in enumerate(lay.MJ_LIST):
-        y = 34 + 4.35 * i
+        y = top + pitch * i
         put(im, k, f"{i + 1:02d}", 6, y, 2.1)
-        put(im, k, s, 18, y, 2.1)
-        if i % 3 == 1 and i < 12:
-            put(im, k, f"STACK {i // 3}  HIGH/ODD WORD", 82, y, 2.0)
-        if i > 13 and (i - 14) % 3 == 1:
-            put(im, k, f"STACK {3 - (i - 14) // 3}  LOW/EVEN WORD", 82, y, 2.0)
-        d.line([q * k for q in (2, y + 2.2, 126, y + 2.2)], fill=(90, 90, 90), width=1)
-    put(im, k, "MEMORY CONTROL & TIMING", 82, 34 + 4.35 * 12, 2.0)
-    put(im, k, "MEMORY TRANSCEIVER", 82, 34 + 4.35 * 13, 2.0)
+        for x, t in zip((18, 35), s.split(), strict=True):
+            put(im, k, t, x, y, 2.1)
+        j = i if i < 12 else i - 14
+        if j % 3 == 1 and i not in (12, 13):
+            t = (f"STACK {j // 3}", "HIGH/ODD WORD") if i < 12 else (f"STACK {3 - j // 3}", "LOW/EVEN WORD")
+            put(im, k, t[0], 102, y - 1.7, 2.1, anchor="m")
+            put(im, k, t[1], 102, y + 1.7, 2.1, anchor="m")
+        end = i in (12, 13) or j % 3 == 2  # the last two columns are ruled group by group
+        d.line([q * k for q in (2, y + 2.1, 126 if end else 48, y + 2.1)], fill=INK, width=1)
+    put(im, k, "MEMORY CONTROL & TIMING", 102, top + pitch * 12, 2.0, anchor="m")
+    put(im, k, "MEMORY TRANSCEIVER", 102, top + pitch * 13, 2.0, anchor="m")
     for x in (2, 14, 48, 78, 126):
-        d.line([q * k for q in (x, 31, x, 148)], fill=INK, width=2)
+        d.line([q * k for q in (x, 28.8, x, 148)], fill=INK, width=2)
     return im
 
 
 def artwork(a):
     pics = [
         ("label", label()), ("holes_top", rail(True)), ("holes_low", rail(False)), ("floor", floor()), ("mj_floor", mj_floor()), ("blocks", blocks()), ("wires", wires()),
-        ("pinrow", pins(560, 12, 2.6, True)), ("pincol", pins(12, 388, 2.6, False)), ("rl11", rl11().rotate(90, expand=True)), ("kb11", kb11().rotate(90, expand=True)), ("legs", legs()), ("pins", contact_pins()), ("h744", h744()), ("danger", danger()),
-        ("decal_upper", decal("UPPER")), ("decal_lower", decal("LOWER")), ("meter", meter()), ("p861", p861()), ("p861b", p861b()), ("breaker", breaker()), ("h7420_side", h7420_side()), ("vents", vents()), ("fanport", fanport()),
+        ("pinrow", pins(560, 12, 2.6, True)), ("pincol", pins(12, 388, 2.6, False)), ("rl11", rl11().rotate(90, expand=True)), *(("f_" + n, kb.face(n, new, ia.mix, FLAT["slate"][0]).rotate(90, expand=True)) for n in kb.FRAME), ("legs", legs()), ("pins", contact_pins()), ("h744", h744()), ("danger", danger()),
+        ("decal_upper", decal("UPPER")), ("decal_lower", decal("LOWER")), ("meter", meter()), ("p861", p861()), ("p861b", p861b()), ("breaker", breaker()), ("h7420_side", h7420_side()), ("vents", vents()), ("trafotop", trafotop()), ("fanport", fanport()),
         ("zinctop", zinctop()), ("fan", fan()), ("caution", caution()), ("mj_label", mj_label()), ("mj_rear", mj_rear()), ("rl_rear", rl_rear()), *(("n_" + s, number(s)) for s in ("M5904", "M8151", "M8152", "M8153", "M8139", "G7273")),
     ]  # fmt: skip
     print("[hq] inside art", sum(p.width * p.height for _, p in pics) / 1e6, "Mpx", flush=True)

@@ -2,13 +2,13 @@
 // what happened. It knows nothing of React; MuseumView owns one of these.
 import {
   AgXToneMapping, BackSide, CanvasTexture, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Raycaster, Scene,
-  SphereGeometry, SRGBColorSpace, Vector2, WebGLRenderer, type Object3D, type Texture,
+  SphereGeometry, SRGBColorSpace, Vector2, Vector3, WebGLRenderer, type Object3D, type Texture,
 } from 'three';
 import { ExactModels, PICTURE, disposeTree } from './exact';
 import { Bench, type BenchState } from './bench';
 import { BareTable } from './bare';
 import { BOARD_ROOM, boardsOf, printBoard, standBoard, type Board, type StandingBoard } from './board';
-import { fetchFile, posterOf, SMALL, TextureShelf } from './files';
+import { fetchFile, TextureShelf } from './files';
 import { Ground, placed } from './ground';
 import { Outline } from './outline';
 import { drawBoard, drawCard, fontsReady, type Label } from './paper';
@@ -119,7 +119,8 @@ export class Hall {
     this.scene.add(this.sky);
     const warmed = (root: Object3D) => warm(root, this.scene, this.renderer, this.camera, () => this.closed);
     this.exact = new ExactModels(this.renderer, this.scene, this.shelf, () => this.redraw(), warmed);
-    this.bench = new Bench(this.exact, (place, machine) => BareTable.load(this.renderer, place, machine), () => this.redraw());
+    this.bench = new Bench(this.exact, (place, machine) => BareTable.load(this.renderer, place, machine),
+      (from, way, far) => this.clearance(from, way, far), () => this.redraw());
     this.seat = new Seat((machine) => {
       const quad = this.live?.machine === machine ? this.live.quad : null;
       const model = machine.body ?? this.exact.model(machine);
@@ -207,9 +208,8 @@ export class Hall {
     for (const { id, card } of [...place.machines].sort((a, b) => far(a) - far(b))) {
       const label = this.labels.get(id);
       if (!card || !label) continue;
-      const picture = await this.shelf.get(posterOf(id), SMALL).catch(() => null);
       if (this.closed || this.printedPart !== part) return;
-      printCard(card, drawCard(label, color ?? CRIMSON, (picture?.image ?? null) as CanvasImageSource | null));
+      printCard(card, drawCard(label, color ?? CRIMSON));
       this.redraw();
       await new Promise((resolve) => { setTimeout(resolve, 50); });
     }
@@ -392,6 +392,14 @@ export class Hall {
   private wallAhead() {
     const walls = this.places.flatMap((place) => (place?.group.visible ? place.walls : []));
     return this.ray.intersectObjects(walls, false)[0] as ReturnType<Raycaster['intersectObject']>[0] | undefined;
+  }
+
+  /** How far one gets from a point before a wall or a ceiling. */
+  private clearance(from: Vector3, way: Vector3, far: number) {
+    // What the machine itself stands on or in is not in the way.
+    const ray = new Raycaster(from, way, 0.5, far);
+    const walls = this.places.flatMap((place) => (place?.group.visible ? place.walls : []));
+    return ray.intersectObjects(walls, false)[0]?.distance ?? far;
   }
 
   /** What is there to open under a point of the page, or in the middle of the picture. */

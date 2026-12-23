@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { wrap } from './paper';
+import { inShort, wrap } from './paper';
 
 const measure = (text: string) => text.length;
 
@@ -15,5 +15,22 @@ describe('text on a card', () => {
 
   it('keeps the last line whole when all of it fits', () => {
     expect(wrap(measure, 'one two three', 9, 2)).toEqual(['one two', 'three']);
+  });
+});
+
+describe('the few words on a card', () => {
+  const long = 'and on it went '.repeat(12);
+
+  it('are the first sentence of the catalogue note', () => {
+    expect(inShort('The other Indy. Same case, faster chip.')).toBe('The other Indy.');
+  });
+
+  it('stop at the dash when the sentence is long', () => {
+    expect(inShort(`A desktop in 64 KB — ${long}`)).toBe('A desktop in 64 KB.');
+  });
+
+  it('are left out when they are too long or cut in the middle', () => {
+    expect(inShort(long)).toBe('');
+    expect(inShort('A simulator (build 327. The last one).')).toBe('');
   });
 });

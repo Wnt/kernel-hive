@@ -23,8 +23,8 @@ def slot(n):
     return SLOT1 + PITCH * (n - 1)
 
 
-HEX = (6, 7, 8, 10, 11, 12, 14, 15, 16, 17, 18, 20, 21, 22, 24)  # hex boards that stay in
-OUT = {"processor": 9, "disk": 41}
+HEX = (6, 7, 8, 10, 11, 12, 14, 15, 16, 18, 20, 21, 22, 24)  # hex boards that stay in
+OUT = {"processor": 9, "cache": 17, "disk": 41}
 # short boards: slot, lowest and highest row (A is the top one), handle colour, number on the uppermost handle
 SHORT = [
     (1, "F", "E", "magenta", ""),
@@ -52,22 +52,29 @@ TABS = {
 RH = [("M8150", "MDP"), ("M5904", "MBS A"), ("M5904", "MBS B"), ("M5904", "MBS C")]
 RHC = [None, ("M8151", "CST"), ("M8152", "AWR"), ("M8153", "BCT")]
 LABELS = {
-    2: ("M8114", "FRH"), 3: ("M8115", "FRL"), 4: ("M8112", "FRM"), 5: ("M8113", "FXP"), 6: ("M8130", "DAP"), 7: ("M8131", "GRA"),
-    8: ("M8132", "IRC"), 9: ("M8133", "RAC"), 10: ("M8134", "PDR"), 11: ("M8135", "TMC"), 12: ("M8136", "UBC"), 14: ("M8137", "SAP"),
-    15: ("M8138", "SSR"), 16: ("M8140", "SCC"), 17: ("M8142", "CCB"), 18: ("M8143", "ADM"), 20: ("M8144", "DTM"), 21: ("M8145", "CDP"),
+    2: ("M8126", "FRH"), 3: ("M8127", "FRL"), 4: ("M8128", "FRM"), 5: ("M8129", "FXP"), 6: ("M8130", "DAP"), 7: ("M8131", "GRA"),
+    8: ("M8132", "IRC"), 9: ("M8123", "RAC"), 10: ("M8134", "PDR"), 11: ("M8135", "TMC"), 12: ("M8136", "UBC"), 14: ("M8137", "SAP"),
+    15: ("M8138-YA", "SSR"), 16: ("M8140", "SCC"), 17: ("M8142", "CCB"), 18: ("M8143", "ADM"), 20: ("M8144", "DTM"), 21: ("M8145", "CDP"),
     22: ("M8141", "MAP"), **{24 + i: RH[i % 4] for i in range(16)},
 }  # fmt: skip
-LOWER = {13: ("M8139", "TIG"), 40: ("M7800", "DL11"), **{24 + i: RHC[i % 4] for i in range(16) if i % 4}}
+LOWER = {13: ("M8139", "TIG"), 40: ("M7800-YA", "DL11"), **{24 + i: RHC[i % 4] for i in range(16) if i % 4}}
 UNUSED = (13, 19, 23)
 GROUPS = [(1, 1, "MISC"), (2, 5, "FLOATING POINT*"), (6, 13, "CENTRAL PROCESSOR"), (14, 16, "MEMORY MGT."), (17, 21, "CACHE MEMORY"), (22, 22, "MAP"), (23, 23, ""),
           (24, 27, "RH70 CONTROLLER A*"), (28, 31, "RH70 CONTROLLER B*"), (32, 35, "RH70 CONTROLLER C*"), (36, 39, "RH70 CONTROLLER D*"), (40, 44, "SMALL PERIPHERAL CONT.")]  # fmt: skip
 VOLTAGE = (1, 2, 13, 17, 25, 26, 27, 29, 30, 31, 33, 34, 35, 37, 38, 39, 40, 41, 42, 44)
+
+# power connectors of the backplane, upper and lower row: (slot they stand at, colour of the leads)
+PLUGS = {
+    792.0: ((10.2, "wirered"), (16.1, "wireblack"), (19.6, "wirered"), (23.2, "wireblack"), (28.1, "wirered"), (34.2, "wireblack")),
+    779.5: ((12.2, "wireblack"), (18.4, "wireblue"), (23.7, "wireyellow"), (32.1, "wireblack")),
+}  # fmt: skip
 
 # --- power ----------------------------------------------------------------------------------------------------------
 PSU_X = (350.0, 468.0)  # open side, back
 PSU_Y = (-180.0, 302.0)  # transformer end, regulator end
 PSU_Z = {"lower": 236.0, "upper": 492.0}  # undersides
 PSU_H, TRAFO_Y = 250.0, -36.0
+PSU_BACK = 498.0  # back of the fan housing, which stands out behind the transformer end
 REG = (62.0, 150.0, 108.0)  # width, height, depth of an H744
 REG_PITCH = 66.0
 FILLED = {"upper": ("D", "C", "B"), "lower": ("L", "K", "J", "H")}
