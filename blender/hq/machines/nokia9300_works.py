@@ -1,6 +1,7 @@
 """The works of the Nokia 9300: boards, flexible boards, shields, displays, battery and cards, in the frame of the closed phone.
 Places: nokia9300_inlay.py; pictures: nokia9300_inart.py; sources: nokia9300.sources.md, "Inside".
-ESTIMATE: every height inside the case. The manual gives none; they are stacked to fill the 21 mm of the closed phone."""
+Heights of the sockets, some chips, the infrared module and the microphone: part list of the manual (nokia9300.sources.md).
+ESTIMATE: the other heights inside the case; they are stacked to fill the 21 mm of the closed phone."""
 
 import math
 
@@ -31,6 +32,7 @@ class Works:
         path = f"{a}/nokia9300_inside.png"
         self.m = pl.material("inside", "#ffffff", 0.58, 0, tex=path)
         self.metal = pl.material("insidemetal", "#ffffff", 0.36, 0.72, tex=path)
+        self.steel = pl.material("cardsteel", "#8f8e89", 0.42, 0.75)
         self.clear = pl.material("clear_pane", "#ffffff", 0.08, 0, tex=f"{a}/nokia9300_pane.png", blend=True)
         self.uv = {k: tuple(v) for k, v in arts["in_uv"].items()}
         self.rects = arts["in"]
@@ -173,7 +175,7 @@ def block(k, box, h, col, top=None):
 def connectors(w, k):
     brick(w, k, "C", inl.SIM_BLOCK, 0.95, "plastic")
     for q in inl.SIM_SPRINGS:
-        down(k, *q).tube([(0.75, 0.95), (0.7, 1.7), (0.3, 2.05)], "gold", "z", 10)
+        down(k, *q).tube([(0.75, 0.95), (0.7, 1.85), (0.3, 2.2)], "gold", "z", 10)
     # battery contacts: three tapered springs that look out over the edge into the well
     x0, y0, x1, y1 = inl.BATTERY_BLOCK
     brick(w, k, "C", (x0, y0, x1, y1), 1.75, "plastic")
@@ -199,7 +201,7 @@ def connectors(w, k):
     brick(w, k, "C", (440, y0, x1, y1), 1.35, "plastic")
     for y in inl.MMC_SPRINGS:
         block(k, (x0 + 4, y - 25, 440, y + 25), 0.3, "gold")
-        block(k, (x0 + 24, y - 15, 446, y + 15), 1.95, "gold")
+        block(k, (x0 + 24, y - 15, 446, y + 15), 1.8, "gold")
     for y in range(int(y0) + 77, int(y1), 77):
         block(k, (x0, y - 6, 440, y + 6), 0.9, "plastic")
     # sockets of the two flexible boards: ivory body, dark bar that locks the lead
@@ -266,6 +268,16 @@ def popport(w, plugs):
 # --- shield with the key switches ---------------------------------------------------------------------------------------
 
 
+def tall():
+    """Pockets in the underside of the shield over the two parts that would touch it."""
+    out = []
+    for box, top in inl.TALL:
+        (x0, y0), (x1, y1) = inl.shield_mm(*box[:2]), inl.shield_mm(*box[2:])
+        size = abs(x1 - x0) + 0.5, abs(y1 - y0) + 0.5, top
+        out.append(geo.box("c", size, ((x0 + x1) / 2, (y0 + y1) / 2, 0), None, 0))
+    return out
+
+
 def shield(w):
     x0 = -57.4
     pts = clip(outline(1.95, x0, 63.2), -52.0) + clip(outline(2.75, x0, 63.2), hi=-52.0)
@@ -282,7 +294,7 @@ def shield(w):
         "magnesium",
         "keys",
         "shunder",
-        [*cuts, *(hole(x, y, 0.75) for x, y in inl.CASE_SCREWS)],
+        [*cuts, *tall(), *(hole(x, y, 0.75) for x, y in inl.CASE_SCREWS)],
     )
     k = w.kit()
     for path in inl.RIBS:
@@ -435,9 +447,10 @@ def socket_works(w, faces):
     """The charging socket's block with its two contacts, behind the closed machine's face."""
     k = w.kit()
     k.at(-59.6, -11.8).box(3.6, 5.0, 4.0, "case", z=3.95, floor=True)
+    k.at(-54.6, -11.8).box(6.6, 4.7, 2.45, "case", z=3.95, floor=True)
     for d in (-1.3, 1.3):
-        k.at(-57.0, -11.8 + d).box(2.4, 1.0, 0.25, "gold", z=6.4, floor=True)
-        k.at(-55.9, -11.8 + d).box(0.5, 1.0, 0.9, "gold", z=6.4, floor=True)
+        k.at(-55.2, -11.8 + d).box(5.2, 1.0, 0.25, "gold", z=6.4, floor=True)
+        k.at(-52.9, -11.8 + d).box(0.5, 1.0, 0.6, "gold", z=6.4, floor=True)
     return [*faces, k.make("bits_dcjack", w.m)]
 
 
@@ -446,8 +459,9 @@ MIC = (-57.0, -33.95)
 
 def microphone(w):
     k = w.kit()
-    k.at(*MIC).tube([(2.45, 1.9), (2.6, 2.2), (2.6, 4.3), (2.3, 4.7), (1.75, 4.7), (1.7, 4.4)], "rubber", "z", 24)
-    k.tube([(1.6, 4.35), (1.6, 4.55), (1.25, 4.6), (1.15, 4.5), (0.7, 4.5), (0.6, 4.75), (0.3, 4.8)], "gold", "z", 18)
+    boot = [(3.6, 1.85), (3.85, 2.15), (3.85, 4.4), (3.5, 4.75), (2.3, 4.75), (2.2, 4.4)]  # 7.7 across, 3 high
+    k.at(*MIC).tube(boot, "rubber", "z", 28)
+    k.tube([(2.15, 4.35), (2.15, 4.6), (1.5, 4.65), (1.4, 4.4), (0.8, 4.4), (0.7, 4.8), (0.3, 4.85)], "gold", "z", 20)
     return [k.make("bits_mic", w.m)]
 
 
