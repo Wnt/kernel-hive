@@ -234,3 +234,15 @@ def bay_box():
     """The empty card cage, as an upright box that fits inside the turned processor."""
     p = [spot((x, y, 0), UNIT, UNIT_RZ) for x, y in ((-78, 40), (78, 40), (78, 226), (-78, 226))]
     return ((max(p[0][0], p[3][0]), max(p[0][1], p[1][1]), 64), (min(p[1][0], p[2][0]), min(p[2][1], p[3][1]), 464))
+
+
+def open_art(a):
+    from machines import xdr6085_inside_art
+
+    return print_art.artwork(a) | xdr6085_inside_art.artwork(a)
+
+
+def open_kit(a, arts):
+    from machines import xdr6085_inside
+
+    return xdr6085_inside.open_kit(materials(a), a, arts, UNIT, UNIT_RZ)

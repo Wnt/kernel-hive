@@ -63,7 +63,7 @@
   "dims": [
    [
     "Processor",
-    "241 mm wide on a 297 mm base, 533 mm high, 317 mm deep, from the 1988 service manual. The front, the top and the card plates at the rear are measured from photos. The clamp at the foot of the rear, the tabs of the rear cover and the places of the power sockets come from the manual's drawings."
+    "241 mm wide on a 297 mm base, 533 mm high, 317 mm deep, from the 1988 service manual. The front, the top and the card plates at the rear are measured from photos. The clamp at the foot of the rear and the places of the power sockets come from the manual's drawings."
    ],
    [
     "Display",
@@ -210,5 +210,6 @@
    "alt": "Xerox 1186 workstation with its display, keyboard, mouse and black processor on a table",
    "cap": "Photo: William Ward, <a href=\"https://commons.wikimedia.org/wiki/File:XeroxWorkstation.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by/2.0\">CC BY 2.0</a>."
   }
- }
+ },
+ "open": [{"unit": "xdr6085", "name": "Processor", "views": {"0": [[0.8640000000000001, 0.62, -1.303], [0.314, 0.26, -0.153]], "6": [[-0.436, 0.95, -1.803], [0.334, 0.22, -0.40299999999999997]], "9": [[-0.6859999999999999, 1.0, 1.447], [0.314, 0.3, -0.153]], "12": [[-1.036, 1.15, -1.753], [0.334, 0.25, -0.303]]}}]
 }

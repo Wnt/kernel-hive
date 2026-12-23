@@ -17,14 +17,14 @@ FACE = 292.0  # plane of the card plates
 COVER = 308.0  # outer face of the rear cover
 SUPPLY = 256.0  # face of the power supply, behind the cover
 Z0, Z1 = 62.0, 505.0  # card plates, bottom and top
-CX, PITCH = 101.6, 30.0  # middle of C1, spacing
+CX, PITCH = 101.6, 25.4  # middle of C1, spacing: one inch, checked against the standard connectors in two rear photos
 RIGHT, UP = (-1, 0, 0), (0, 0, 1)
-XC = -36.0  # seam between C5 and the rear cover
-XE = -unit.W / 2 + 3.4  # outer edge of the rear cover
-SCREW = (490.0, 80.0)
-SPOT = {"display": 444.0, "enet": 441.5, "floppy": 359.0, "keybd": 294.0, "comm": 187.0, "printer": 126.0, "busext": 137.0}
+XC = -15.0  # seam between C5 and the rear cover
+XE = -unit.W / 2 + 10.5  # outer edge of the rear cover
+SCREW = (495.5, 80.0)
+SPOT = {"display": 444.0, "enet": 441.5, "floppy": 359.0, "keybd": 294.0, "comm": 187.0, "printer": 120.5, "busext": 137.0}
 LABEL_Z = 247.0
-OUTLET, INLET, NOTCH = (-98.0, 362.0), (-100.0, 314.0), 147.0
+OUTLET, INLET, NOTCH = (-80.0, 362.0), (-95.0, 314.0), 147.0
 
 
 def card_x(i):
@@ -104,9 +104,9 @@ def slide_latch(m, x, z):
     return out
 
 
-def thumbscrew(m, arts, x, z, turn, y=FACE, r=7.4):
-    """Black screw with a deep slot; the fine knurling round its edge is printed."""
-    n = 30
+def thumbscrew(m, arts, x, z, turn, y=FACE, r=6.8):
+    """Screw with a bright edge, a black top and a deep slot; the fine knurling round its edge is printed."""
+    n = 24
     ring = lambda q, d: [geo.Vector((x + q * math.cos(2 * math.pi * i / n), y + d, z + q * math.sin(2 * math.pi * i / n))) for i in range(n)]  # noqa: E731
     side = geo.loft("knurl", [ring(r, 0), ring(r, 5.6)], m["plate"], False, False)
     geo.shade(side, math.radians(40))
@@ -117,55 +117,61 @@ def thumbscrew(m, arts, x, z, turn, y=FACE, r=7.4):
         for li, v, t in zip(p.loop_indices, p.vertices, a, strict=True):
             t = 2 * math.pi if t < 1e-3 and max(a) > 5 else t
             lay[li].uv = (u0 + (u1 - u0) * (side.data.vertices[v].co.y - y) / 5.6, v0 + (v1 - v0) * t / (2 * math.pi))
-    head = geo.loft("thumb", [ring(r, 5.6), ring(r - 0.9, 6.4), ring(r - 1.6, 6.4), ring(r - 1.9, 5.4)], m["black"], False, True)
-    geo.shade(head, math.radians(25))
-    slit = geo.box("slit", (2 * r - 4.4, 0.4, 1.7), (x, y + 5.3, z - 0.85), m["zinc"], 0)
+    head = geo.loft("thumb", [ring(r, 5.6), ring(r - 0.7, 6.3), ring(r - 1.4, 6.3)], m["zinc"], False, False)
+    disc = geo.loft("thumb", [ring(r - 1.2, 6.2), ring(r - 1.2, 6.7), ring(r - 2.1, 6.7), ring(r - 2.4, 5.7)], m["black"], False, True)
+    geo.shade(disc, math.radians(25))
+    slit = geo.box("slit", (2 * r - 5.0, 0.4, 1.5), (x, y + 5.6, z - 0.75), m["zinc"], 0)
     geo.move(slit, (0, 0, 0), (0, turn, 0), (x, 0, z))
-    return [side, head, slit]
+    return [side, head, disc, slit]
 
 
-def cards(m, arts):
+def card(m, arts, i):
+    """Rear plate of card C(i) with its connectors, screws and prints."""
     out, k = [], m["plum"]
     names = ("DCM", "MEB", "MPB", "IOP", "PCE")
     turns = (40, -35, 15, 50, -10, 25, 60, -50, 5, 35)
     holes = {1: [("display", 15)], 3: [("busext", 25)], 4: [("enet", 15), ("floppy", 37), ("keybd", 9), ("comm", 25), ("printer", 25)]}
-    for i in range(1, 6):
-        x = card_x(i)
-        # plate with both long edges folded in, as a shallow tray
-        w = PITCH - 1.9
-        u = [(x - w / 2, FACE - 9), (x - w / 2, FACE - 0.6), (x - w / 2 + 0.6, FACE), (x + w / 2 - 0.6, FACE), (x + w / 2, FACE - 0.6), (x + w / 2, FACE - 9),
-             (x + w / 2 - 1, FACE - 9), (x + w / 2 - 1, FACE - 1), (x - w / 2 + 1, FACE - 1), (x - w / 2 + 1, FACE - 9)]  # fmt: skip
-        ob = geo.prism("card", u, "z", Z0, Z1, k)
-        cutters = [geo.prism("s", dee(SIZES[n][0] - 1.6, 6.4, x, SPOT[c]), "y", FACE - 6, FACE + 6, None) for c, n in holes.get(i, ())]
-        if cutters:
-            geo.cut(ob, cutters, m["pit"])
-        out.append(ob)
-        for j, z in enumerate(SCREW):
-            out += thumbscrew(m, arts, x, z, turns[2 * i - 2 + j])
-        out.append(print_(m, arts, f"slot{i}", 10.3, x, 476.4))
-        out.append(quad(m, arts, "card" + names[i - 1], 24.5, 34, x, LABEL_Z, FACE + 0.12))
-        if i < 5:
-            for s in range(7):
-                h = (Z1 - Z0 - 8) / 7
-                out.append(quad(m, arts, "fingers", 1.9, h, x - PITCH / 2, Z0 + 4 + h * (s + 0.5), FACE - 1.4))
-    x = card_x(1)
-    out += dsub(m, arts, x, SPOT["display"], 15, True)
-    out.append(print_(m, arts, "display", 4.1, x, SPOT["display"] + 23.6))
-    x = card_x(3)
-    out += dsub(m, arts, x, SPOT["busext"], 25, face="d25edge")
-    out.append(print_(m, arts, "busext", 8.6, x - 1, SPOT["busext"] + 33.4))
-    x = card_x(4)
+    x = card_x(i)
+    # plate with both long edges folded in, as a shallow tray
+    w = PITCH - 1.9
+    u = [(x - w / 2, FACE - 9), (x - w / 2, FACE - 0.6), (x - w / 2 + 0.6, FACE), (x + w / 2 - 0.6, FACE), (x + w / 2, FACE - 0.6), (x + w / 2, FACE - 9),
+         (x + w / 2 - 1, FACE - 9), (x + w / 2 - 1, FACE - 1), (x - w / 2 + 1, FACE - 1), (x - w / 2 + 1, FACE - 9)]  # fmt: skip
+    ob = geo.prism("card", u, "z", Z0, Z1, k)
+    cutters = [geo.prism("s", dee(SIZES[n][0] - 1.6, 6.4, x, SPOT[c]), "y", FACE - 6, FACE + 6, None) for c, n in holes.get(i, ())]
+    if cutters:
+        geo.cut(ob, cutters, m["pit"])
+    out.append(ob)
+    for j, z in enumerate(SCREW):
+        out += thumbscrew(m, arts, x, z, turns[2 * i - 2 + j])
+    out.append(print_(m, arts, f"slot{i}", 9.0, x, 478.4))
+    out.append(quad(m, arts, "card" + names[i - 1], 21, 29.1, x, LABEL_Z, FACE + 0.12))
+    if i < 5:
+        for s in range(7):
+            h = (Z1 - Z0 - 8) / 7
+            out.append(quad(m, arts, "fingers", 1.9, h, x - PITCH / 2, Z0 + 4 + h * (s + 0.5), FACE - 1.4))
+    if i == 1:
+        out += dsub(m, arts, x, SPOT["display"], 15, True)
+        out.append(print_(m, arts, "display", 4.1, x, SPOT["display"] + 23.6))
+    if i == 3:
+        out += dsub(m, arts, x, SPOT["busext"], 25, face="d25edge")
+        out.append(print_(m, arts, "busext", 8.6, x - 1, SPOT["busext"] + 33.4))
+    if i != 4:
+        return out
     out += slide_latch(m, x, SPOT["enet"]) + dsub(m, arts, x, SPOT["enet"], 15, y=FACE + 0.9, posts=False)
     out.append(print_(m, arts, "enet", 4.1, x - 4, SPOT["enet"] + 24.6))
-    for c, n, h, up in (("floppy", 37, 4.6, 38.6), ("keybd", 9, 4.4, 19.6), ("comm", 25, 8.6, 32.0), ("printer", 25, 4.4, 30.4)):
+    for c, n, h, up in (("floppy", 37, 4.6, 38.6), ("keybd", 9, 4.4, 19.6), ("comm", 25, 8.6, 32.0), ("printer", 25, 8.0, 33.3)):
         out += dsub(m, arts, x, SPOT[c], n)
         if c == "comm":
-            out.append(print_(m, arts, c, h, x - 6.5, SPOT[c] + 32.8))
-        elif c == "printer":  # beside the post, as the connectors stand almost end to end
-            out.append(print_(m, arts, c, h, x + 0.5, SPOT[c] + up))
+            out.append(print_(m, arts, c, h, x - 2, SPOT[c] + 32.8))
+        elif c == "printer":  # between the posts of the two connectors
+            out.append(print_(m, arts, c, h, x - 2, SPOT[c] + up))
         else:
             out.append(print_(m, arts, c, h, x, SPOT[c] + up))
     return out
+
+
+def cards(m, arts):
+    return [o for i in range(1, 6) for o in card(m, arts, i)]
 
 
 def frame(m):
@@ -173,21 +179,27 @@ def frame(m):
     k, y = m["plum"], FACE - 10.0
     hw = unit.W / 2 - 4.0
     ob = geo.prism("rearsheet", geo.rrect(2 * hw, 528 - 58, 1, 1, 0, (528 + 58) / 2), "y", y - 1, y, k)
-    geo.cut(ob, [geo.box("s", (149.0, 20, Z1 - Z0 - 4), (CX - 2 * PITCH, y, Z0 + 2), None, 0)], k)
-    geo.cut(ob, [geo.box("s", (77, 20, 430), ((XC + XE) / 2 - 0.5, y, Z0 + 10), None, 0)], k)
-    out = [ob, geo.box("fill_cards", (150, 1, Z1 - Z0), (CX - 2 * PITCH, y - 6, Z0), m["pit"], 0)]
+    geo.cut(ob, [geo.box("s", (5 * PITCH - 1, 20, Z1 - Z0 - 4), (CX - 2 * PITCH, y, Z0 + 2), None, 0)], k)
+    geo.cut(ob, [geo.box("s", (XC - XE - 4, 20, 442.5), ((XC + XE) / 2 - 0.5, y, Z0 + 1), None, 0)], k)
+    out = [ob, geo.box("fill_cards", (5 * PITCH, 1, Z1 - Z0), (CX - 2 * PITCH, y - 6, Z0), m["pit"], 0)]
     out.append(geo.box("fill_foot", (2 * hw, 1, 15), (0, FACE - 9.6, 49), m["pit"], 0))
     for x, top in ((CX + PITCH / 2 + 1.0, 471.0), (XC + 2.4, Z1 + 2)):
         out.append(geo.box("rail", (1.2, 12.5, top - Z0), (x, FACE - 5, Z0), m["steel"], 0))
-    # vent strip: a turned-over flange with slanted slots
-    x0, x1 = XC + 1.0, unit.W / 2 - 4.4
-    v = geo.box("ventstrip", (x1 - x0, 11, 22), ((x0 + x1) / 2, FACE - 5.5, Z1 + 0.8), k, 0.4, 1)
-    n, slots = 14, []
+    # vent above the cards: open sheet fins, leaning, over a bright edge
+    x0, x1 = XC + 2.0, unit.W / 2 - 5.0
+    out.append(geo.box("ventedge", (x1 - x0, 9, 0.9), ((x0 + x1) / 2, FACE - 5.5, Z1 + 0.6), m["steel"], 0))
+    out.append(geo.box("fill_vent", (x1 - x0, 1, 21), ((x0 + x1) / 2, FACE - 11.5, Z1 + 1), m["pit"], 0))
+    n, lean = 17, 5.2
+    p = (x1 - x0 - lean) / n
+    fins = []
     for i in range(n):
-        x = x0 + (x1 - x0) * (i + 0.5) / n
-        slots.append(geo.prism("s", [(x - 5.0, 509.5), (x - 1.2, 509.5), (x + 5.0, 523), (x + 1.2, 523)], "y", FACE - 8, FACE + 4, None))
-    geo.cut(v, slots, m["pit"])
-    return [*out, v]
+        x = x0 + lean + p * (i + 0.5)
+        q = [(x - 2.2, Z1 + 1.4), (x + 2.2, Z1 + 1.4), (x + 2.2 - lean, 526.6), (x - 2.2 - lean, 526.6)]
+        fins.append(geo.prism("vfin", q, "y", FACE - 9.6, FACE - 3.0, m["hood"]))
+    out.append(geo.join(fins, "vfins"))
+    # bright flange behind the tabs of the rear cover
+    out.append(geo.box("flange", (XC - XE - 8, 1.0, 19), ((XC + XE) / 2 + 2, FACE - 4.5, Z1 + 1), m["steel"], 0))
+    return out
 
 
 def pinned(m, x, z, n, body):
@@ -238,17 +250,24 @@ def supply(m, arts):
     out.append(geo.box("psuface", (w, 1.2, 222), (xm, y - 0.6, 281), m["zinc"], 0))
     out.append(geo.box("psublank", (w, 1.2, 217), (xm, y - 0.6, Z0 + 2), m["plum"], 0))
     out.append(geo.box("fill_supply", (w, 1, 430), (xm, y - 8, Z0 + 4), m["pit"], 0))
-    out += pinned(m, x1 - 8, 482, 4, m["white"]) + pinned(m, x1 - 8, 432, 6, m["redrib"])
-    vents = [geo.cylinder("s", 2.2, y - 6, y + 6, "y", None, (x0 + 5 + 7.4 * i, 400 + 9.0 * j + 4.5 * (i % 2)), 6) for i in range(4) for j in range(5)]
-    face = next(o for o in out if o.name.startswith("psuface"))
-    geo.cut(face, vents, m["pit"])
+    out += pinned(m, x1 - 8, 478, 4, m["white"]) + pinned(m, x1 - 8, 424, 6, m["redrib"])
+    holes = []  # flat and dark, as the case is closed behind them
+    for i in range(7):
+        for j in range(14):
+            c = (x0 + 5 + 5.7 * i, 398 + 6.4 * j)
+            pts = [(c[0] + 2.2 * math.cos(t * math.pi / 4), y + 0.12, c[1] + 2.2 * math.sin(t * math.pi / 4)) for t in range(8)]
+            holes.append(geo.face("hole", pts, (0, 1, 0), m["void"]))
+    out.append(geo.join(holes, "holes"))
     ox, oz = OUTLET
     ix, iz = INLET
     out += coupler(m, ox + 4, oz, True) + coupler(m, ix + 6, iz, False)
-    out += [geo.cylinder("fuse", 5.4, y, y + 4, "y", m["black"], (x1 - 7, 388), 16, 0.5), geo.cylinder("fusecap", 4.0, y + 3.8, y + 4.8, "y", m["zinc"], (x1 - 7, 388), 14, 0.3),
-            geo.box("fuseslit", (5, 0.3, 1.1), (x1 - 7, y + 4.8, 387.5), m["void"], 0)]  # fmt: skip
-    out += [geo.box("vswitch", (10, 5, 17), (x1 - 5.8, y + 1.5, 285), m["red"], 0.5, 1), print_(m, arts, "v115", 3.0, x1 - 5.8, 296, y + 4.1)]
-    out.append(quad(m, arts, "supply", 26, 54, x1 - 14, 246, y + 0.4))
+    fx, fz = x1 - 8.5, 361.0
+    out += [geo.cylinder("fuse", 5.4, y, y + 4, "y", m["black"], (fx, fz), 16, 0.5), geo.cylinder("fusecap", 4.2, y + 3.8, y + 4.8, "y", m["white"], (fx, fz), 14, 0.3),
+            geo.box("fuseslit", (5, 0.3, 1.1), (fx, y + 4.8, fz - 0.5), m["void"], 0)]  # fmt: skip
+    out += [geo.box("vswitch", (10, 5, 15), (x1 - 13, y + 1.5, 284), m["red"], 0.5, 1), print_(m, arts, "v115", 3.0, x1 - 13, 293, y + 4.1)]
+    out.append(quad(m, arts, "supply", 20, 41.5, x1 - 10.6, 326, y + 0.4))
+    out += thumbscrew(m, arts, x1 - 5.5, 271, 20, y, 5.0)
+    out += thumbscrew(m, arts, (x0 + x1) / 2, 84, -30, y, 5.0)
     return out
 
 
@@ -258,8 +277,8 @@ def rear_cover(m, arts):
     k, y0, y1 = m["cover"], FACE - 6.0, COVER
     yb = y1 - 2.4  # the ground that ribs, louvres and panels stand on
     x0, x1 = XE, XC - 0.6  # right and left edge as seen from behind
-    z0, z1 = 60.0, 527.0
-    lz0, lz1, wz = 370.0, 486.0, 430.0  # louvres; top of the pocket
+    z0, z1 = 60.0, 505.0
+    lz0, lz1, wz = 370.0, 498.0, 430.0  # louvres; top of the pocket
     xm, w, split = (x0 + x1) / 2, x1 - x0, x1 - 44.0  # inner edge of the pocket
     body = geo.box("rcover", (w, yb - y0, z1 - z0), (xm, (y0 + yb) / 2, z0), k, 1.2, 2)
     geo.cut(body, [geo.box("s", (w - 5, yb - y0, z1 - z0 - 5), (xm, (y0 + yb) / 2 - 2.5, z0 + 2.5), None, 0)], k)
@@ -268,12 +287,12 @@ def rear_cover(m, arts):
     notch = geo.box("s", (30, 60, 26), (x1, y1 - 10, NOTCH - 13), None, 0.8, 1)
     geo.cut(body, [notch], m["pit"])
     out = [body]
-    # closed block: six broad ribs with narrow grooves
-    p = (x1 - split) / 6
-    out += [geo.box("rib", (p - 1.9, 3.4, lz1 - wz + 4), (x1 - p * (i + 0.5), yb + 0.9, wz - 1), k, 0.5, 1) for i in range(6)]
+    # closed block: five broad ribs with narrow grooves
+    p = (x1 - split) / 5
+    out += [geo.box("rib", (p - 2.6, 3.4, z1 - wz - 0.4), (x1 - p * (i + 0.5), yb + 0.9, wz - 1), k, 0.5, 1) for i in range(5)]
     # louvres: slats as wide as the gaps, the cross bar set back between them
-    q = (split - x0 - 1.5) / 4
-    out += [geo.box("fin", (q * 0.52, 15.0, lz1 - lz0 + 4), (split - q * (i + 0.5), y1 - 7.5, lz0 - 2), k, 0.5, 1) for i in range(4)]
+    q = (split - x0 - 1.5) / 6
+    out += [geo.box("fin", (q * 0.52, 15.0, lz1 - lz0 + 4), (split - q * (i + 0.5), y1 - 7.5, lz0 - 2), k, 0.5, 1) for i in range(6)]
     out.append(geo.box("crossbar", (split - x0 - 2, 5, 21), ((x0 + split) / 2, y1 - 6.5, wz - 1), k, 0))
     out.append(geo.box("fill_louvre", (split - x0 - 2, 1.0, lz1 - lz0), ((x0 + split) / 2, y0 - 6, lz0), m["pit"], 0))
     # pocket: back wall with an opening left free beside C5, slanted right wall, sloping floor, lintel
@@ -290,11 +309,11 @@ def rear_cover(m, arts):
         out.append(pan)
     # squeeze tabs with their arrows
     for s, name in ((1, "arr_r"), (-1, "arr_l")):
-        x = (x0 + x1) / 2 + s * 17.5
-        out.append(geo.box("tabgap", (32.6, 1.2, 25.6), (x, y1 - 2.7, 494.2), m["seam"], 0))
-        out.append(geo.box("tab", (30.6, 4.4, 23.6), (x, y1 - 0.2, 495.2), k, 1.0, 2))
+        x = -76.0 + s * 12.0
+        out.append(geo.box("tabneck", (9, 5, 6.0), (x, y0 + 4, z1 - 3), k, 0))
+        out.append(geo.box("tab", (16.6, 12.0, 11.0), (x, y1 - 5.2, z1 + 1.8), k, 0.8, 2))
         rect, asp = arts[name]
-        out.append(geo.decal("d_" + name, 15, 15 / asp, (x, y1 + 2.08, 507), RIGHT, UP, m["decal"], rect))
+        out.append(geo.decal("d_" + name, 12, 12 / asp, (x, y1 + 0.88, z1 + 7.3), RIGHT, UP, m["decal"], rect))
     return out
 
 
