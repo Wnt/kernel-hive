@@ -89,7 +89,7 @@ def terminal(a, arts, closed, term):
         P("avo", "Advanced video board", new["avo"], [mv(3, (95, 0, 0))], "mainboard",
           note="An option: more lines of 132 characters, bold, blink and underline, and four sockets for program memory."),
         P("fasteners", "Pop fasteners", pops, [mv(4, (0, 0, -9))], note="Two under the front lip and two at the rear edge hold the top cover."),
-        P("panel_top", "Top cover", [*top, *new["top"]], [mv(5, (0, -4, 0), (0, 0.1)), mv(5, (0, 0, 345), (0.03, 0.45)), mv(5, (0, 594, 0), (0.4, 0.85)), mv(5, (0, 0, -420), (0.8, 1))],
+        P("panel_top", "Top cover", [*top, *new["top"]], [mv(5, (0, -4, 0), (0, 0.1)), mv(5, (0, 0, 345), (0.03, 0.45)), mv(5, (0, 528, 0), (0.4, 0.85)), mv(5, (0, 0, -420), (0.8, 1))],
           ao=(1024, 1024), note="The black front moulding is fixed to it; the picture tube stays behind."),
         P("chassis", "CRT chassis", [*new["chassis"], *brass], [mv(8, (0, -2, 0), (0.1, 0.2)), mv(8, (0, 0, 200), (0.15, 1))], ao=(1024, 1024),
           note="Yellow-chromated steel. It carries the tube, the supply and the card frame. There is no fan: air rises through the holes."),
