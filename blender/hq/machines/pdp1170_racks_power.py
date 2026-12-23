@@ -45,14 +45,17 @@ def supply(k, unit):
     b, t, zt = "psublack", lay.TRAFO_Y, z0 + lay.PSU_H
     k.bar(x0 - 6, x1, y0, y1, z0, z0 + 2, b)
     k.bar(x0 - 6, x0 - 4, y0, y1, z0 - 8, z0 + 12, b)
-    k.bar(x1 - 2, x1, t, y1, z0 + 2, z0 + 214, b)
-    k.bar(x0 + 20, x1 - 2, y1 - 2, y1, z0 + 2, z0 + 214, b)
-    k.bar(x0 + 64, x1 - 2, t, y1 - 2, z0 + 170, z0 + 214, b)  # fan housing
+    back = lay.PSU_BACK
+    k.bar(x0 + 20, x1, y1 - 2, y1, z0 + 2, z0 + 214, b)
+    k.bar(x0 + 64, x1, t, y1 - 2, z0 + 170, z0 + 214, b)  # fan housing, over the regulators and behind them
+    k.bar(x1, back, t, y1, z0 + 2, z0 + 214, b)
+    for y in (t + 8, y1 - 8):
+        k.screw_x(back, y, z0 + 100, 3.2, 1)
     k.quad(
         [
             (x0 + 64, t, z0 + 214.2),
-            (x1 - 2, t, z0 + 214.2),
-            (x1 - 2, y1 - 2, z0 + 214.2),
+            (back, t, z0 + 214.2),
+            (back, y1 - 2, z0 + 214.2),
             (x0 + 64, y1 - 2, z0 + 214.2),
         ],
         "vents",
@@ -64,10 +67,30 @@ def supply(k, unit):
     k.face_x("danger", x0 - 0.2, y0 + 2, t - 2, z0 + 4, zt - 2)
     for y, z in ((t - 9, zt - 48), (t - 9, zt - 58), (y0 + 10, z0 + 14)):
         k.screw_x(x0, y, z, 3.2)
-    k.quad([(x0, y0, zt + 0.2), (x1, y0, zt + 0.2), (x1, t, zt + 0.2), (x0, t, zt + 0.2)], "vents")
+    k.quad([(x0, y0, zt + 0.2), (x1, y0, zt + 0.2), (x1, t, zt + 0.2), (x0, t, zt + 0.2)], "trafotop")
     k.face_x("h7420_side", x1 + 0.2, y0 + 8, y0 + 130, zt - 80, zt - 30, True)
     k.face_y("breaker", y0 - 0.3, x0 + 10, x1 - 10, zt - 105, zt - 15)
     k.rod((x0 + 34, y0, zt - 78), [(9, 0), (9, -5), (6, -8)][::-1], "neon", "y", 12)
+    # mains cord out of the back of the transformer end, down to an outlet of the 861; paper label at the rear end
+    drop = 6 if unit == "upper" else -10
+    cy, oy = lay.CONTROL[2], y0 + 34
+    k.rod((x1, oy, zt - 74), [(11, 0), (11, 5), (8, 8)], "psublack", "x", 10)
+    k.pipe(
+        [
+            (x1 + 2, oy, zt - 74),
+            (x1 + 20, oy - 4, zt - 84),
+            (x1 + 22, oy - 6 + drop, zt - 140),
+            (x1 + 22, -110 + drop, 250),
+            (x1 + 14, -40 + drop, 200),
+            (x1 - 30 - 3 * drop, cy - 60, 160),
+            (lay.CONTROL[0] + 368 + (-24 if drop > 0 else 0) * 2, cy - 26, 178 if drop > 0 else 136),
+            (lay.CONTROL[0] + 368 + (-24 if drop > 0 else 0) * 2, cy - 1, 178 if drop > 0 else 136),
+        ],
+        6,
+        "cordwhite",
+        8,
+    )
+    k.bar(x0 + 74, back - 6, y1 - 32, y1 - 7, z0 + 214, z0 + 214.6, "cream", "z-")
     # plugs on the step, and the harness that runs along over the regulators
     for i, (x, z) in enumerate(((x0 + 14, zt - 16), (x0 + 14, zt - 40), (x0 + 50, zt - 30))):
         k.bar(x - 11, x + 11, t, t + 20, z - 8, z + 8, "nylonold", "y-")
@@ -93,13 +116,23 @@ def supply(k, unit):
 
 
 def meter(k):
-    """Elapsed time meter on the rear end of the upper supply."""
+    """Elapsed time meter: small square face on a screwed plate at the rear end of the upper supply."""
     x0, x1 = lay.PSU_X
     y, z = lay.PSU_Y[1], lay.PSU_Z["upper"]
-    k.bar(x0 + 20, x1, y, y + 2.5, z + 6, z + 100, "psublack")
-    k.rod(((x0 + x1) / 2 + 8, y + 2.5, z + 52), [(33, 0), (33, 5), (30, 7)], "psublack", "y", 24)
-    a, b = (x0 + x1) / 2 + 8, z + 52
-    k.face_y("meter", y + 9.8, a - 21, a + 21, b - 21, b + 21, True)
+    k.bar(x0 + 20, lay.PSU_BACK, y, y + 2.5, z + 6, z + 118, "psublack")
+    a, b = (x0 + 20 + lay.PSU_BACK) / 2, z + 64
+    k.bar(a - 17, a + 17, y + 2.5, y + 7, b - 17, b + 17, "psublack", "y-")
+    k.face_y("meter", y + 7.2, a - 17, a + 17, b - 17, b + 17, True)
+    for u, v in (
+        (a, b + 25),
+        (a - 24, b - 14),
+        (a + 24, b - 14),
+        (x0 + 28, z + 108),
+        (x0 + 28, z + 16),
+        (lay.PSU_BACK - 8, z + 108),
+        (lay.PSU_BACK - 8, z + 16),
+    ):
+        k.rod((u, y + 2.5, v), [(3.2, 0), (3.2, 1.6), (2.2, 2.2)], "screw", "y", 8)
 
 
 def control(k):
@@ -138,17 +171,8 @@ def mj_frame(k):
     k.bar(x0, x1, y0, y1, z0, z0 + 2, b)
     for a, c in ((x0, x0 + 2), (x1 - 2, x1)):
         k.bar(a, c, y0, y1, z0 + 2, z1 - 3, b)
-    k.bar(x0 + 2, x1 - 2, split, split + 3, z0 + 2, z1 - 3, b)
-    k.bar(x0 + 2, x1 - 2, split + 3, y1 - 2, z1 - 5, z1 - 3, b)
-    k.quad(
-        [
-            (x0 + 14, split + 14, z1 - 2.8),
-            (x1 - 14, split + 14, z1 - 2.8),
-            (x1 - 14, y1 - 12, z1 - 2.8),
-            (x0 + 14, y1 - 12, z1 - 2.8),
-        ],
-        "vents",
-    )
+    k.bar(x0 + 2, x1 - 2, split, split + 3, z0 + 2, z1 - 62, b)
+    mj_supply(k, split + 3)
     k.bar(x0 + 2, x1 - 2, y1 - 2, y1, z0 + 2, z1 - 3, b)
     k.face_y("mj_rear", y1 + 0.3, x0 + 4, x1 - 4, z0 + 4, z1 - 5, True)
     # front: frame with cross bars, two pale uprights
@@ -176,6 +200,36 @@ def mj_frame(k):
         k.poly([n + (i if s > 0 else 10 - i) for i in range(11)], "alu")
         for y in (y0 + 40, y0 + 120, y1 - 60):
             k.screw_x(x + s * 5, y, z0 + 76, 5, s)
+
+
+def mj_supply(k, y):
+    """Supply of the memory frame, open on top as in figure 4-29: two fans, transformer between four regulators."""
+    x0, x1, _, y1, z0, z1 = lay.MJ
+    mid, wall, (w, h, d) = (x0 + x1) / 2, y + 45, lay.REG
+    for s in (-1, 1):
+        x, z = mid + s * 106, z0 + 128
+        k.rod(
+            (x, y + 2, z), [(104, 0), (104, 32), (98, 34), (98, 6), (30, 6), (30, 28), (0.1, 30)], "psublack", "y", 28
+        )
+        k.quad(
+            [
+                (x - 50, wall - 0.4, z - 50),
+                (x + 50, wall - 0.4, z - 50),
+                (x + 50, wall - 0.4, z + 50),
+                (x - 50, wall - 0.4, z + 50),
+            ],
+            "fan",
+        )
+        for i in range(2):
+            u = mid + s * (x1 - mid - 38 - 68 * i)
+            k.bar(u - w / 2, u + w / 2, y1 - 6 - d, y1 - 6, z1 - 30 - h, z1 - 30, "psublack")
+            k.bar(u - 14, u + 14, y1 - 70, y1 - 56, z1 - 30, z1 - 10, "nylon", "z-")
+        k.bar(mid + s * 38 - 24, mid + s * 38 + 24, wall + 26, y1 - 22, z0 + 60, z1 - 44, "nylonold")  # windings
+    k.bar(x0 + 2, x1 - 2, wall, wall + 2, z0 + 2, z1 - 62, "drawer")
+    k.bar(mid - 30, mid + 30, wall + 12, y1 - 10, z0 + 40, z1 - 28, "slide")  # core
+    for i in range(5):  # its laminations
+        u = mid - 24 + 12 * i
+        k.bar(u - 1, u + 1, wall + 12, y1 - 10, z1 - 28, z1 - 27.4, "slidedark", "z-")
 
 
 def mj_modules(k, rng):
@@ -258,7 +312,7 @@ def rl_body(k):
     k.poly([c + i for i in range(n)], "well")
     k.rod(
         (cx, cy, floor),
-        [(74, 0), (74, 20), (70, 24), (58, 24.5), (58, 20), (40, 20), (38, 30), (18, 31), (14, 44), (5, 50)],
+        [(62, 0), (62, 18), (58, 22), (21, 22), (21, 33), (18, 35), (13, 35), (11, 42), (5, 53), (5, 58), (3, 60)],
         "spindle",
         "z",
         32,

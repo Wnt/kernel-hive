@@ -79,3 +79,49 @@ the same front moulding, so they serve as sister models for the parts named belo
 | ref_mouse_bottom | `ebay-2026-12-22/ibm-valuepoint/206436859713/02` |
 
 The cameras of the four 8513 views are fitted to its case; the stand differs a little in them (see the PENDING row).
+
+## Inside
+
+Board and chassis: the closed model is a 466DX2/D, machine type 6384 /D. IBM's service manual S61G-1423-01 (1993, a
+public document) shows two system boards for the /D models. The model follows its figure 11, "Type 2": the photo of a
+433DX/D shows the memory sockets lying front to back as in that figure. Check: the six rear connectors of figure 11
+agree with those of the closed model within 1 mm, so scale and place of the board follow from them. The boards of the
+60G97xx models and of type 6381 (FRU 52G7023) are other boards and were used only for the look of common parts.
+
+Photos, all under `ebay-2026-12-22/ibm-valuepoint/`: Q = `377695620533/07`, `/08` (433DX/D, same case); T =
+`327327045038/03` (sister type 6482, from above); R = `387600061188/02` to `/05` (older 433DX). The camera of Q `/07` was
+solved from the case's corners, the supply and the 3.5-inch drive (most points within 5 pixels), and the frame, clips, cage,
+vents and rear box were read off through it.
+
+C = "Intel i486 DX2 66 CPU SX955.jpg" by Dirk1981, Wikimedia Commons, CC BY-SA 3.0:
+<https://commons.wikimedia.org/wiki/File:Intel_i486_DX2_66_CPU_SX955.jpg>. Looked at only; the print is drawn anew.
+
+| Part | Value | Source | Status |
+|---|---|---|---|
+| System board, outline and all sockets | 230 x 319 mm; places of J3 to J26, U49, U53, U56, U58, MEM 1 to 4, VEM 1 and 2, battery, screws | manual, figure 11 | SCALED |
+| System board, visible chips | S3 graphics chip, 8 small chips, two lying blue capacitors, crystal, bar label | Q, squared up | SCALED; only "S3" can be read, so nothing else is printed |
+| System board, hidden chips | chip set, buffers, video memory, round capacitors, small parts | T for the kind of parts | ESTIMATE, without print |
+| System board, tracks and solder side | drawn | none | ESTIMATE. PENDING: request 295 |
+| Processor | 486DX2-66, ceramic, in socket U58 | model name; manual; C for the print | print after a real chip of this type, lot number and years left out; that this machine had the SX955 version is an ESTIMATE |
+| Cache module | on edge in U56; the manual gives external cache of 128 or 256 KB as standard on the 466DX2 /D | manual | shape ESTIMATE |
+| Memory | two 72-pin modules in MEM 1 and 2 | Q | SCALED |
+| Riser card | L shape, four slots left, one right, two rows of contacts, bare edge, two clips | manual, exploded view; Q for the edge and clips | outline SCALED; tracks and solder side ESTIMATE |
+| Drive tray with rail | zinc, holes, screw at the rear | Q, T | SCALED |
+| Tray for two large drives | shelf 29 mm above the desk, sides up to 106 mm, windows with folded tabs, holes, two front tabs through the frame | Q, T | SCALED, about 5 mm; the side towards the small drives is hidden and copies the other: ESTIMATE |
+| Front frame | folded rail 15 mm deep, bars, posts, two bowed straps, screws, contact springs, vent slots, feet of the card guide | Q, T | shapes SCALED; its place front to back is an ESTIMATE: T puts it 380 mm from the rear, Q about 360 mm, the model has 380 mm |
+| Straps of the upper bay | left out: the 5.25-inch drive takes their place | Q shows them over an empty bay | ESTIMATE |
+| Cover clips | five bent springs in front, three at the rear, narrower at the end | Q, T | SCALED |
+| Rear, inside | box over the slot covers with four rivets, screw plate and side bolt, two knock-outs, folds, slits | Q, T | SCALED; box set 12 mm higher than in Q to clear the slot frame of the closed model |
+| 3.5-inch drive | ALPS DFR723F34B with labels, serial number left out | Q | SCALED |
+| Hard disk | grey 3.5-inch AT disk below the diskette drive | Q shows only its rear | ESTIMATE, no maker's name |
+| 5.25-inch drive, rear end | edge contact and power socket | none | ESTIMATE |
+| Power supply | Delta DPS-200PB-8, IBM FRU 92F0411, the number the manual gives for the /D; labels without serial number and date | T for the labels, Q for the shape, vents and lid hooks | SCALED; its right side and underside ESTIMATE |
+| Power switch and its lead | box behind the front button, stepped shaft with a spring | Q, T | place SCALED, route of the lead ESTIMATE |
+| Cables | colours of the 12 supply leads, a spare drive lead with its plug, grey flat cables with a red edge, lamp leads | Q, T | routes simplified; loops shorter than in Q, whose leads hang free |
+| Sides of the tray | stepped, so that the folds of the cover have room | none | ESTIMATE; differs a little from the closed model, where the cover hides it |
+
+Left out: the loudspeaker (its place is in no photo; request 295), and the CD-ROM drive, sound card and network card that
+owners had added. The manual names the connector next to the mouse socket serial port A; the case strip prints B. The model
+keeps the print of the case. Its connector list calls J7 the disk and J9 the diskette connector, but the pin numbers in figure
+11 (34 on J7, 40 on J9) say the opposite; the model follows the pins. The manual has no removal chapter. The order of the
+steps is an ESTIMATE, worked out from what holds or covers what in the photos and the model.

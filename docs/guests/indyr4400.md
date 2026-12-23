@@ -317,6 +317,31 @@ and `200,900` one pixel low in y. A `mouse.down` on the Toolchest opened the
 typed into it with no dropped characters, and the SPA's own **↺ Restore to
 golden snapshot** put the scene back with the pointer live 1 px from target.
 
+**The register places the picture, not the pointer.** X writes
+`pointer + 31 - hotspot`, so the numbers above hold for the arrow, whose hot spot
+is 0,0. At a window edge 4Dwm puts up a resize cursor with its hot spot inside
+the picture, and until 2026-12-23 the loop then steered the picture's corner onto
+the target and the pointer off the edge: the arrow came back, the loop returned,
+and no edge or corner could be grabbed. No register holds the hot spot, but the
+first position write after a new picture moves the registers by exactly the
+difference. `Vc2::swaps` books that write, the loop adds the sum, and a return to
+the arrow's picture (or a restore) sets it back to 0,0. `CUR` reports it as
+`hot=x,y`. This is the `irix` station's `mame-vc2-cursor-swap.patch` in Iris.
+
+**A press waits for its own target only.** A button edge is applied when the
+MOVEA before it lands. A MOVEA sent after the edge used to replace that target,
+so a hand that moved on at once pressed somewhere along the way and the window
+stayed put. It now waits behind the edge.
+
+The proof: a script presses, moves 20 steps of 16 ms and releases, six
+times on a title bar and once on each edge and corner. The binary before the fix
+managed 0 of 14, the one after it 14 of 14 (2026-12-23), and the same moves work
+in a browser on the public station.
+
+**Recapture with the sound chip present.** A golden saved by an Iris started
+without the `[[devices]]` audio entry has no `hal2.bin`, and the live launcher
+then refuses it and boots IRIX cold.
+
 **One trap for anyone writing the next such probe.** The stream is a 5:4 picture
 in whatever box the layout gives it, so it is letterboxed, and mapping guest
 coordinates across the *element's* width lands tens of pixels out — the first run

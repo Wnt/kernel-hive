@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { BenchState } from './hall/bench';
 import type { Hall } from './hall/engine';
 import type { Unit } from './hall/place';
@@ -29,11 +29,28 @@ export default function TakeApart({ hall, part, station, name, units, onClose }:
   useEffect(() => () => hall.bench.close(), [hall]);
 
   const { bench } = hall;
+  // The machine is drawn in what the panel leaves free, beside it or above it.
+  const panel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const measure = () => {
+      const { left, top, height } = panel.current!.getBoundingClientRect();
+      const aside = height > window.innerHeight * 0.75 && left > window.innerWidth / 3;
+      bench.covered = aside ? { right: window.innerWidth - left, bottom: 0 } : { right: 0, bottom: window.innerHeight - top };
+      hall.redraw();
+    };
+    const watching = new ResizeObserver(measure);
+    watching.observe(panel.current!);
+    window.addEventListener('resize', measure);
+    return () => {
+      watching.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [bench, hall]);
   const last = state?.steps.length ?? 0;
   const chosen = state?.parts.find(({ id }) => id === state.part);
   const step = Math.ceil((state?.at ?? 0) - 1e-3);
   return (
-    <section className="museum-apart" aria-label={`Taking apart: ${name}`}>
+    <section ref={panel} className="museum-apart" aria-label={`Taking apart: ${name}`}>
       <header>
         <h1>{name}</h1>
         {units.length > 1 && (

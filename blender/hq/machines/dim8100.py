@@ -169,3 +169,6 @@ def build(a, arts):
         },
         "bays": {"system": ((x - 87, y + 30, z + 6), (x + 94, y + 376, z + 430))},
     }  # fmt: skip
+
+
+from machines.dim8100_open import open_art, open_kit  # noqa: E402, F401

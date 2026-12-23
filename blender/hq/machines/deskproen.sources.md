@@ -48,6 +48,31 @@ U = `ebay-2026-12-22/compaq-deskpro-en/820000800004`, V = `ebay-2026-12-22/compa
 Left out as not part of the machine: owner and seller stickers, serial numbers, the later DVD drives, yellowing.
 The gallery photos posters/win2000/gallery/03 and 04 show a hard disk and an open interior, not this case, so the page has no photo.
 
+## Inside
+
+The open model shows the small form factor unit only; the MV540 monitor stays closed. F2 is video gq_pBDOTGX0; the other frames
+are named by their video. Frames are in video-frames/deskproen/ (`internals`, `pcb`, `drives`).
+
+| Part | What is taken | Source | Grade |
+|---|---|---|---|
+| Processor board | "PROCESSOR BOARD, (C) 1999-2000 Compaq", Intel chip set; the graphics chip U384 and its memory are not fitted. Places of chips, sockets, capacitors and connectors | F2 06m50s, straight from above; checked against the rear sockets of the closed model | SCALED |
+| Small parts on the board | place and extent of each group | same frame | SCALED; the single parts inside a group ESTIMATE |
+| Copper tracks, vias | manner only | same frame | ESTIMATE |
+| Riser board | "SFF RISER BD. ASSY 010636-001", three PCI slots, edge connector, capacitors | F2 05m50s | SCALED |
+| Slot frame, drive cage, chassis inside | outline, slots, holes, spring latch, front hinge | F2 04m30s, 05m10s; khDXoXODpqw; tYIxP5Ndxp4 | SCALED; depth of flanges ESTIMATE |
+| Hard disk | Seagate Barracuda ATA III, ST320414A, 20 GB | F2 04m30s | SCALED on the 101.6 mm standard width |
+| CD-ROM drive | lid pressings and label, CED-8120B(M21) | F2 04m30s, squared up on the 146 mm width | SCALED |
+| Diskette drive | body and front | F2 05m10s, `drives` | SCALED; label and rear end ESTIMATE |
+| Power supply | outline with the slanted corner, fan and guard, opening pictograms, Series PDP-115 | F2 04m30s, `internals` | SCALED; the unreadable small print stands as thin lines |
+| Label inside the hood | board map and lamp table, word for word | NB-2ROTBIxk 03m05s | SCALED |
+| Flat cables, power leads | plugs, colours, pull tabs | F2 04m30s to 06m50s | SCALED; the exact folds ESTIMATE |
+| Cooler | frame, fan, lead with its red plug | F2 06m50s | SCALED from above; height and fins ESTIMATE |
+| Solder sides of both boards | pins at the places of the parts above | none | ESTIMATE |
+| Undersides and rear ends of the CD and diskette drives | plain sheet, sockets in the usual order | none | ESTIMATE |
+| Order of the steps | hood, drives swung up, supply, slot frame, board | pictograms on the supply label, F2 04m05s to 06m50s | the last steps ESTIMATE |
+
+Left out: serial numbers, dates and bar code numbers of the single machines.
+
 ## Comparison views
 
 Cameras solved from the photos; the roll in degrees is in the view itself.

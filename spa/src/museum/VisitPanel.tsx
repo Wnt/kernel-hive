@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useMuseum } from '../state/store';
 import FloorPlan from './FloorPlan';
+import type { RuntimeVMManifestEntry } from '../types';
 import type { Stop, Thing, Tour } from './hall/engine';
 
 const touch = window.matchMedia('(pointer: coarse)').matches;
@@ -9,7 +10,7 @@ const touch = window.matchMedia('(pointer: coarse)').matches;
 /** Everything around the picture: where am I, what is this, open it, move on. */
 export default function VisitPanel({
   tour, stop, part, waiting, mouse, thing, listed, planOpen,
-  onPlan, onGo, onRoom, onStep, onRead, onUse, onApart, onList, onFree, onTour,
+  onPlan, onGo, onRoom, onStep, onRead, onUse, drives, onApart, onList, onFree, onTour,
 }: {
   tour: Tour;
   /** null while walking freely. */
@@ -28,6 +29,8 @@ export default function VisitPanel({
   onStep: (by: 1 | -1) => void;
   onRead: (station: string) => void;
   onUse: (station: string) => void;
+  /** Whether this visitor may use a machine. */
+  drives: (vm: RuntimeVMManifestEntry) => boolean;
   /** Takes the machine in front apart. */
   onApart: () => void;
   onList: (part: number) => void;
@@ -106,14 +109,14 @@ export default function VisitPanel({
                   <>
                     <button type="button" onClick={() => onRead(vm.id)}>Read about it</button>
                     {machine?.open && <button type="button" onClick={onApart}>Take it apart</button>}
-                    <button type="button" className="is-main" onClick={() => onUse(vm.id)}>Use this machine</button>
+                    {drives(vm) && <button type="button" className="is-main" onClick={() => onUse(vm.id)}>Use this machine</button>}
                   </>
                 ) : <button type="button" onClick={() => onList(part)}>{part ? 'Machines in this room' : 'Highlights'}</button>}
               </div>
             </div>
             <button type="button" className="museum-step" aria-label="Next stop" onClick={() => onStep(1)}>›</button>
           </section>
-        ) : thing ? <Sight tour={tour} thing={thing} onRead={onRead} onUse={onUse} onApart={onApart} onList={onList} />
+        ) : thing ? <Sight tour={tour} thing={thing} onRead={onRead} onUse={onUse} drives={drives} onApart={onApart} onList={onList} />
           : <FreeHint mouse={mouse} label={waiting ? 'Opening the room…' : label} />}
         <nav className="museum-eras" aria-label="Rooms" ref={eras}>
           {tour.parts.map((one, i) => (
@@ -138,7 +141,7 @@ function FreeHint({ mouse, label }: { mouse: 'held' | 'free' | 'refused'; label:
   return (
     <p className="museum-hint">
       <b>{label}</b>
-      {touch ? 'Pull the knob to walk, swipe to look round, tap a machine to open it.'
+      {touch ? 'Pull the knob to walk, swipe to look round, tap a machine to use it.'
         : mouse === 'held' ? (
           <span>
             <kbd>W A S D</kbd> or arrows walk · <kbd>Shift</kbd> run · <kbd>L</kbd> machines in this room · <kbd>Esc</kbd> free the mouse
@@ -150,11 +153,13 @@ function FreeHint({ mouse, label }: { mouse: 'held' | 'free' | 'refused'; label:
 }
 
 /** What is in the middle of the picture, and what can be done with it. */
-function Sight({ tour, thing, onRead, onUse, onApart, onList }: {
+function Sight({ tour, thing, onRead, onUse, drives, onApart, onList }: {
   tour: Tour;
   thing: Thing;
   onRead: (station: string) => void;
   onUse: (station: string) => void;
+  /** Whether this visitor may use a machine. */
+  drives: (vm: RuntimeVMManifestEntry) => boolean;
   /** Takes the machine in front apart. */
   onApart: () => void;
   onList: (part: number) => void;
@@ -168,9 +173,11 @@ function Sight({ tour, thing, onRead, onUse, onApart, onList }: {
       <span>
         {vm ? (
           <>
+            {thing.kind === 'machine' && drives(vm) && (
+              <button type="button" onClick={() => onUse(vm.id)}>{!touch && <kbd>Click</kbd>} Use this machine</button>
+            )}
             <button type="button" onClick={() => onRead(vm.id)}>{!touch && <kbd>E</kbd>} Read about it</button>
             {opens && <button type="button" onClick={onApart}>{!touch && <kbd>O</kbd>} Take it apart</button>}
-            <button type="button" onClick={() => onUse(vm.id)}>{!touch && <kbd>Enter</kbd>} Use this machine</button>
           </>
         ) : <button type="button" onClick={() => onList(thing.part)}>{!touch && <kbd>E</kbd>} Machines in this room</button>}
       </span>

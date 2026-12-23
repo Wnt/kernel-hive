@@ -1,9 +1,10 @@
 """Check <unit>.open.glb files against the shared form (docs/lab/HQ-MODELS.md, "Machines that open").
 
-    python3 blender/hq/check_open.py <dir>/pet2001.open.glb [more ...]
+    python3 blender/hq/check_open.py [--motion] <dir>/pet2001.open.glb [more ...]
 
 Reads the glb only, packed or not. Beside it, <machine>.near.glb is used if it is there: at step 0
-the open unit must fill the same box as the near groups it replaces. Exit status 1 on any fault.
+the open unit must fill the same box as the near groups it replaces. --motion also runs the steps in Blender
+(check_motion.py; some seconds a unit) and tells which parts pass through each other. Exit status 1 on any fault.
 """
 
 import glob
@@ -11,7 +12,9 @@ import json
 import math
 import os
 import re
+import shutil
 import struct
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -111,10 +114,25 @@ def check(path):
     return unit, bad, size
 
 
+def motion(path):
+    """Parts that pass through each other while the steps run, one line each."""
+    blender = os.environ.get("BLENDER") or shutil.which("blender")
+    if not blender:
+        return ["--motion needs Blender: put it on PATH or in BLENDER"]
+    run = [blender, "-b", "--python-exit-code", "3", "--python", f"{HERE}/check_motion.py", "--", path]
+    out = subprocess.run(run, capture_output=True, text=True)
+    lines = [x[7:] for x in out.stdout.splitlines() if x.startswith("MOTION ")]
+    if out.returncode or lines[-1:] != ["done"]:
+        return [f"check_motion.py failed: {(out.stdout + out.stderr)[-600:]}"]
+    return lines[:-1]
+
+
 if __name__ == "__main__":
-    worst = 0
-    for f in sys.argv[1:]:
+    worst, files = 0, [f for f in sys.argv[1:] if f != "--motion"]
+    for f in files:
         u, faults, sizes = check(f)
+        if "--motion" in sys.argv:
+            faults += motion(f)
         print(u, "FAULTS" if faults else "ok", sizes)
         for x in faults:
             print("  -", x)

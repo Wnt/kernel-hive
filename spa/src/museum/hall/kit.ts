@@ -17,7 +17,8 @@ interface Motion {
   deg?: number;
 }
 interface CableEnd { node: string; at: Three; dir: Three; spread: Three }
-interface CableInfo { wires: string[]; r: number; a: CableEnd; b: CableEnd }
+/** `flat`: a ribbon, its wires side by side and `r` half its thickness. `reach`: mm each end runs straight on before it bends. */
+interface CableInfo { wires: string[]; r: number; a: CableEnd; b: CableEnd; flat?: boolean; reach?: [number, number] }
 interface RootInfo { steps: string[]; cables?: CableInfo[]; motions: Motion[] }
 interface PartInfo { name: string; note?: string; motions: Motion[] }
 
@@ -127,7 +128,7 @@ class Cable {
           const ring = (i * (ALONG + 1) + s) * ROUND;
           const [here, next] = [ring + r, ring + ((r + 1) % ROUND)];
           color.toArray(colors, here * 3);
-          if (s < ALONG) index.push(here, next, next + ROUND, here, next + ROUND, here + ROUND);
+          if (s < ALONG) index.push(here, next + ROUND, next, here, here + ROUND, next + ROUND);
         }
       }
     });
@@ -159,14 +160,15 @@ class Cable {
     const slack = Math.min(130, Math.max(18, a.at.distanceTo(b.at) * 0.55));
     const [point, along, side, up, out] = Array.from({ length: 5 }, () => new Vector3());
     const askew = new Vector3(0.3, 0.5, 0.81);
+    const { r: thick, flat, reach = [slack, slack] } = this.info;
     const count = this.info.wires.length;
     for (let i = 0; i < count; i += 1) {
       const place = i - (count - 1) / 2;
-      const reach = slack * (1 + 0.12 * Math.sin(i * 2.4)); // no two wires hang alike
+      const own = flat ? 1 : 1 + 0.12 * Math.sin(i * 2.4); // no two loose wires hang alike
       const p0 = a.at.clone().addScaledVector(a.spread, place);
       const p3 = b.at.clone().addScaledVector(b.spread, place);
-      const p1 = p0.clone().addScaledVector(a.dir, reach);
-      const p2 = p3.clone().addScaledVector(b.dir, reach);
+      const p1 = p0.clone().addScaledVector(a.dir, reach[0] * own);
+      const p2 = p3.clone().addScaledVector(b.dir, reach[1] * own);
       const [d1, d2, d3] = [p1.clone().sub(p0), p2.clone().sub(p1), p3.clone().sub(p2)];
       for (let s = 0; s <= ALONG; s += 1) {
         const t = s / ALONG;
@@ -174,14 +176,20 @@ class Cable {
         point.set(0, 0, 0).addScaledVector(p0, q * q * q).addScaledVector(p1, 3 * q * q * t)
           .addScaledVector(p2, 3 * q * t * t).addScaledVector(p3, t * t * t);
         along.set(0, 0, 0).addScaledVector(d1, q * q).addScaledVector(d2, 2 * q * t).addScaledVector(d3, t * t).normalize();
-        side.crossVectors(along, askew).normalize();
+        let wide = thick;
+        if (flat) {
+          side.copy(a.spread).lerp(b.spread, t);
+          wide = side.length() * 0.56; // a little over half the pitch: no gaps
+          side.addScaledVector(along, -side.dot(along)).normalize();
+        } else side.crossVectors(along, askew).normalize();
         up.crossVectors(side, along);
         for (let r = 0; r < ROUND; r += 1) {
           const angle = (2 * Math.PI * r) / ROUND;
           const k = (i * (ALONG + 1) + s) * ROUND + r;
-          out.set(0, 0, 0).addScaledVector(side, Math.cos(angle)).addScaledVector(up, Math.sin(angle));
+          const [x, y] = [Math.cos(angle), Math.sin(angle)];
+          out.set(0, 0, 0).addScaledVector(side, x * thick).addScaledVector(up, y * wide).normalize();
           this.normal.setXYZ(k, out.x, out.y, out.z);
-          out.multiplyScalar(this.info.r).add(point);
+          out.copy(point).addScaledVector(side, x * wide).addScaledVector(up, y * thick);
           this.position.setXYZ(k, out.x, out.y, out.z);
         }
       }

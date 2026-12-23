@@ -11,27 +11,29 @@ import ports
 from machines import next_bits as bits
 
 W, D, H = 397.8, 364.5, 63.5
-RIM, WALL = 7.0, 2.6  # foot of the lid, thickness of the casting
-BAND, PITCH = 50.4, 7.3  # foot of the plain top band; rib pitch
-LOW = 8.5  # inset of the plain lower band
+RIM, WALL = 6.4, 2.6  # foot of the lid, thickness of the casting
+EDGE = 1.25  # the ribs stand out this much farther than the plain top band
+BAND, RIB, PITCH = 50.1, 48.8, 7.0  # foot of the top band, head of the first rib, rib pitch
+LOW = 3.9  # inset of the plain lower band
 PANEL = 3.0
 ROW = 17.5  # height of the connector row
 # rear panel, from the middle; +x is on the viewer's left
-SCSI, SERA, SERB, DSP, MON, PRN, RJ, BNC, IEC = 140.0, 107.5, 92.5, 63.5, 15.0, -29.7, -56.0, -75.5, -137.0
-IEC_Z = 39.5
-FIN0, FIN1, FIN_Z, FIN_Y = -96.0, -174.0, 23.6, 100.0  # the finned channel under the power supply
-HB, HT = 179.0, 190.0  # half-width of the rear panel at its foot and head
+SCSI, SERA, SERB, DSP, MON, PRN, RJ, BNC, IEC = 146.2, 110.5, 94.0, 66.0, 14.6, -32.0, -59.5, -80.5, -141.0
+IEC_Z = 40.5
+VENT0, STEP, SCREW = 181.2, 6.03, -2.0  # first column of the vents, their pitch; the lid screw
+FIN0, FIN1, FIN_Z, FIN_Y = -100.5, -179.0, 24.2, 100.0  # the finned channel under the power supply
+HB, HT = 188.0, 190.3  # half-width of the rear panel at its foot and head
 
 
 def profile():
     """(inset, z) of the lid's outside from the top edge down."""
-    out = [(q, H - z) for q, z in geo.edge_arc(1.8, 3)]
-    out += [(0.25, BAND + 0.5), (0.7, BAND), (4.0, BAND - 0.1)]
+    out = [(EDGE + q, H - z) for q, z in geo.edge_arc(1.8, 3)]
+    out += [(EDGE, BAND + 0.3), (EDGE + 0.3, BAND), (3.0, BAND - 0.1), (3.0, RIB + 0.1)]
     for k in range(4):
-        p, z = 1.5 + 1.75 * k, BAND - 0.2 - PITCH * k
-        out += [(p + 2.7, z - 0.4), (p, z - 2.5), (p, z - 4.8), (p + 2.9, z - PITCH + 0.2)]
-    z = BAND - 0.2 - 4 * PITCH
-    return out + [(LOW + 1.4, z - 0.2), (LOW, z - 0.9), (LOW, RIM + 0.8), (LOW + 0.8, RIM)]
+        p, z = 0.35 * k, RIB - PITCH * k
+        out += [(p + 2.8, z), (p + 0.2, z - 3.1), (p + 0.2, z - 3.7), (p + 2.8, z - PITCH + 0.2)]
+    z = RIB - 4 * PITCH
+    return out + [(4.3, z - 0.1), (4.3, z - 1.4), (3.4, z - 1.7), (LOW, RIM + 0.8), (LOW + 0.8, RIM)]
 
 
 def lid(m, arts):
@@ -47,15 +49,15 @@ def lid(m, arts):
     geo.cut(ob, [geo.prism("c", gap, "y", D - 13, D + 5, None)], m["case"])
     # diskette slot in the right side, with the finger notch below it
     x = W / 2
-    slot = [(27, BAND - 5.6), (130, BAND - 5.6), (130, BAND - 0.6), (27, BAND - 0.6)]
+    slot = [(24, 42.4), (117.5, 42.4), (117.5, 48.9), (24, 48.9)]
     geo.cut(ob, [geo.prism("c", slot, "x", x - 14, x + 2, None)], m["dark"])
-    notch = [(68.5, BAND - 11.5), (88.5, BAND - 11.5), (88.5, BAND - 5.0), (68.5, BAND - 5.0)]
-    geo.cut(ob, [geo.prism("c", notch, "x", x - 5.6, x + 2, None)], m["case"])
-    geo.cut(ob, [geo.cylinder("c", 0.9, x - 14, x + 2, "x", None, (108, BAND - 12.4), 8)], m["dark"])
+    notch = [(60.7, 35.1), (79.6, 35.1), (79.6, 43), (60.7, 43)]
+    geo.cut(ob, [geo.prism("c", notch, "x", x - 4.2, x + 2, None)], m["case"])
+    geo.cut(ob, [geo.cylinder("c", 0.9, x - 14, x + 2, "x", None, (98.3, 36.2), 8)], m["dark"])
     bits.shaded(ob, 24)
     out = [ob]
     # the grained field of the top ends 9 mm from the edge in a faint line that cuts the label's corner
-    a, b, leg = W / 2 - 9, 9.0, 47.0
+    a, b, leg = W / 2 - 9 - EDGE, 9.0 + EDGE, 47.0
     line = [(-a, b), (a - leg, b), (a, b + leg), (a, D - b), (-a, D - b)]
     for p, q in zip(line, line[1:] + line[:1], strict=True):
         out.append(seam(m, p, q))
@@ -63,7 +65,7 @@ def lid(m, arts):
     leg = 39.0
     rect, asp = arts["corner"]
     k = leg / 2**0.5
-    foot = geo.Vector((W / 2 - 7.5, 7.5, H + 0.12))
+    foot = geo.Vector((W / 2 - 7.5 - EDGE, 7.5 + EDGE, H + 0.12))
     along, away = geo.Vector((0.5**0.5, 0.5**0.5, 0)), geo.Vector((-(0.5**0.5), 0.5**0.5, 0))
     out.append(corner(m, foot, along, away, k, rect))
     out.append(bits.badge(m, arts, 16.0, (0, 1.4, 35.4)))
@@ -89,10 +91,10 @@ def corner(m, foot, along, away, k, rect):
 
 
 def lips(m):
-    """Bright plates of the diskette drive that show in the slot. They belong to the drive, which is not here."""
-    x = W / 2 - 4.4
-    return [geo.box("fill_lip", (8, w, 0.6), (x - 0.8, y, BAND - 5.85), m["dull"], 0) for y, w in ((48.0, 40.0), (109.0, 41.0))] + [
-        geo.box("fill_slot", (3, 100, 12), (x - 12, 78, BAND - 12), m["black"], 0)]  # fmt: skip
+    """The sill of the diskette slot is bright on both sides of the finger notch; behind it is darkness."""
+    x = W / 2
+    return [geo.box("sill", (5.2, b - a, 0.35), (x - 4.0, (a + b) / 2, 42.4), m["dull"], 0) for a, b in ((24.2, 60.5), (79.8, 117.3))] + [
+        geo.box("fill_slot", (3, 94, 7), (x - 12, 70.7, 42), m["black"], 0)]  # fmt: skip
 
 
 def pan_faces(m, pan):
@@ -106,7 +108,7 @@ def pan_faces(m, pan):
 
 
 def tray(m, arts):
-    hw, y0, y1 = 183.0, 12.0, D - 0.4
+    hw, y0, y1 = 189.0, 10.5, D - 0.4
 
     def lp(i, z, r=3.0):
         return geo.xy(geo.rrect(2 * (hw - i), y1 - y0 - 2 * i, r, 2, 0, (y0 + y1) / 2), z)
@@ -124,10 +126,10 @@ def tray(m, arts):
     out.append(geo.box("bulkhead", (wide + 5, 2.4, FIN_Z - z0 + 1), (mid, FIN_Y - 1.2, z0), m["case"], 0))
     for x in (FIN0 + 1.2, FIN1 - 1.2):
         out.append(geo.box("cheek", (2.4, D - PANEL - FIN_Y, FIN_Z - z0 + 1), (x, (FIN_Y + D - PANEL) / 2, z0), m["case"], 0))
-    for i in range(1, 6):
-        x = FIN0 - i * wide / 6
+    for i in range(5):
+        x = FIN0 - 12.5 - 13.5 * i
         prof = [(FIN_Y - 1, z0), (D - 1.2, z0), (D, z0 + 1.2), (D, FIN_Z + 0.5), (FIN_Y - 1, FIN_Z + 0.5)]
-        out.append(geo.prism("fin", prof, "x", x - 1.1, x + 1.1, m["case"]))
+        out.append(geo.prism("fin", prof, "x", x - 1.4, x + 1.4, m["case"]))
     for sx in (-1, 1):
         for y in (36.0, 332.0):
             x = sx * 153.0 if (sx > 0 or y < 100) else -72.0  # the rear left foot stands inside the fins
@@ -145,14 +147,14 @@ def rear_panel(m):
     cuts = []
     for j, z in enumerate((46.4, 40.4, 34.4)):  # 46 columns; two of them give way to the screw
         for i in range(46):
-            x = 180.6 - 5.97 * i
+            x = VENT0 - STEP * i
             if j < 2 and i in (30, 31):
                 continue
             cuts.append(geo.cylinder("c", 1.95, a, b, "y", None, (x, z), 11))
     geo.cut(ob, cuts, m["void"])
     holes = [bits.hole(49.5, 13.4, SCSI, ROW - 0.6, a, b, 1.6), bits.hole(13.6, 13.6, SERA, ROW, a, b, 2), bits.hole(13.6, 13.6, SERB, ROW, a, b, 2),
              bits.hole(41, 12.6, DSP, ROW, a, b, 2.4), bits.hole(54.6, 12.8, MON, ROW, a, b, 2.4), bits.hole(33, 12.6, PRN, ROW, a, b, 2.4),
-             geo.cylinder("c", 6.3, a, b, "y", None, (BNC, ROW + 3.6), 20), bits.hole(30.4, 24.6, IEC, IEC_Z, a, b, 1.0)]  # fmt: skip
+             geo.cylinder("c", 6.3, a, b, "y", None, (BNC, ROW + 3.6), 20), bits.hole(33.2, 25.0, IEC, IEC_Z, a, b, 1.0)]  # fmt: skip
     # RJ45 opening with the round thumb relief under it
     holes.append(bits.hole(16.4, 14.2, RJ, 18.5, a, b, 0.4))
     t = [(RJ - 7.6, 12.4)] + [(RJ - 7.6 * c, 11.4 - 7.2 * s) for c, s in ((1, 0.05), (0.87, 0.5), (0.5, 0.87), (0, 1), (-0.5, 0.87), (-0.87, 0.5), (-1, 0.05))] + [(RJ + 7.6, 12.4)]  # fmt: skip
@@ -197,7 +199,7 @@ def port_row(m, arts):
 
 def inlet(m, x, z, y):
     """C14 inlet with its flush black flange."""
-    fl = geo.prism("inlet", geo.rrect(29.8, 24.0, 1.2, 2, x, z), "y", y - 18, y + 0.8, m["dark"], 0.4, 1)
+    fl = geo.prism("inlet", geo.rrect(32.6, 24.4, 1.2, 2, x, z), "y", y - 18, y + 0.8, m["dark"], 0.4, 1)
     geo.cut(fl, [geo.prism("c", ports.at(ports.iec_outline(24.4, 17.0, 4.6, 1.8, False), x, z), "y", y - 16.4, y + 3, None)], m["black"])
     return [fl, *ports.blades(m, x, z, y + 1.4, False)]
 
@@ -206,21 +208,21 @@ def prints(m, arts):
     """White symbols and texts of the rear panel. Those of the ports sit just above them."""
     y, z = D, 28.4
     out = []
-    for n, x, dz in (("scsi", SCSI, 0.2), ("A", SERA, 0), ("B", SERB, 0), ("dsp", DSP, 0), ("screen", MON, 0.8), ("paper", PRN, 0), ("net", RJ - 11.4, 1.2)):
+    for n, x, dz in (("scsi", SCSI, 0.2), ("A", SERA, 0), ("B", SERB, 0), ("dsp", DSP, 0), ("screen", MON, 0.8), ("paper", PRN, 0), ("net", RJ - 9.6, 1.2)):
         out.append(bits.rear_print(m, arts, "i_" + n, {"scsi": 9.4, "A": 7.2, "B": 7.2, "dsp": 23.6, "screen": 8.0, "paper": 15.4, "net": 9.0}[n], x, z + dz - 0.2, y))
-    out.append(bits.rear_print(m, arts, "volts", 18.5, -106.0, 32.6, y))
-    out.append(bits.rear_print(m, arts, "warn", 29.0, -170.0, 41.6, y))
+    out.append(bits.rear_print(m, arts, "volts", 18.5, -108.6, 32.6, y))
+    out.append(bits.rear_print(m, arts, "warn", 27.6, -173.5, 41.6, y))
     return out
 
 
 def screw(m, arts):
     """The one screw that holds the lid, in the vent field at the middle of the rear panel."""
-    return ports.screw(m, arts, 0.0, 42.6, D - 0.2, 3.9, 2.4, "smooth", 18)
+    return ports.screw(m, arts, SCREW, 42.6, D - 0.2, 3.9, 2.4, "smooth", 18)
 
 
 def fills(m):
     """Stand-ins for the power supply and the board: only darkness behind the holes."""
-    return [geo.box("fill_vent", (282, 1, 18), (46, D - PANEL - 1.6, 31.4), m["void"], 0), geo.box("fill_psu", (72, 1, 26), (-135, D - 24, 26.5), m["void"], 0),
+    return [geo.box("fill_vent", (282, 1, 18), (45, D - PANEL - 1.6, 31.4), m["void"], 0), geo.box("fill_psu", (72, 1, 26), (-141, D - 24, 26.5), m["void"], 0),
             geo.box("fill_row", (252, 1, 23), (37, D - PANEL - 4.6, 5.6), m["void"], 0)]  # fmt: skip
 
 
@@ -229,4 +231,4 @@ def far(mat):
         return geo.xy(geo.rrect(W - 2 * i, D - 2 * i, 2, 1, 0, D / 2), z)
 
     # the lowest strip stands upright: slanted, its bake rays would pick up the label underneath
-    return [geo.loft("f", [lp(LOW + 0.6, 1.8), lp(LOW, 7), lp(LOW, 21), lp(5.5, 24), lp(2, 47), lp(0.2, BAND), lp(0, H - 1.5), lp(1.5, H)], mat)]
+    return [geo.loft("f", [lp(LOW + 0.6, 1.8), lp(LOW, 7), lp(3.4, 19), lp(2.2, 22), lp(1.2, 47), lp(EDGE, BAND), lp(EDGE, H - 1.5), lp(EDGE + 1.5, H)], mat)]

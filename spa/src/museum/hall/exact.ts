@@ -14,12 +14,13 @@ import { gainOf, type HallMachine, type Lamp, type Place } from './place';
 
 /** The part of a station's picture that fills its glass, where the emulator draws a wide
  *  black border round it: left, top, width, height as shares of the picture. */
-const PICTURE: Record<string, [number, number, number, number]> = { amiga: [0.148, 0.13, 0.704, 0.74] };
+export const PICTURE: Record<string, [number, number, number, number]> = { amiga: [0.148, 0.13, 0.704, 0.74] };
 
 const DESK = 0.72;
 const NEAR = 6.5;
 const MOST = 3; // near versions shown at once, some 30 draws each
 const KEPT = 8; // near versions held in memory, for a visitor who turns back
+const CATCH_MS = 45; // between two light pictures, each six views of the hall
 const LIT = 16; // metres; from further away a neighbour's light will do
 
 interface Exact {
@@ -38,8 +39,14 @@ interface Exact {
 }
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-const fetchModel = async (name: string) =>
-  (await loader.parseAsync(await fetchPacked(name), '')).scene;
+// Models are unpacked one at a time: a room full at once would stop the picture.
+let unpacking: Promise<unknown> = Promise.resolve();
+async function fetchModel(name: string) {
+  const raw = await fetchPacked(name);
+  const made = unpacking.then(() => new Promise((resolve) => { setTimeout(resolve); })).then(() => loader.parseAsync(raw, ''));
+  unpacking = made.catch(() => {});
+  return (await made).scene;
+}
 
 /** A machine's model with those that belong to it, such as a cabinet's terminal. */
 async function fetchWhole({ hq, with: joined = [] }: HallMachine, kind: 'near' | 'far') {
@@ -87,6 +94,7 @@ export class ExactModels {
   private pmrem: PMREMGenerator;
   private live = new Map<HallMachine, Texture>();
   private closed = false;
+  private caught = 0;
 
   constructor(
     private renderer: WebGLRenderer,
@@ -114,7 +122,7 @@ export class ExactModels {
       stand.position.y = DESK;
       machine.holder.add(stand);
       stand.add(far);
-      const at = stand.getWorldPosition(new Vector3()).add(new Vector3(0, 0.3, 0));
+      const at = stand.getWorldPosition(new Vector3()).add(new Vector3(0, machine.floor ? 1 : 0.3, 0));
       const exact: Exact = { machine, place, stand, far, near: null, screen, sharp: null, replaced: false, light: null, at };
       this.dress(exact, far);
       this.all.push(exact);
@@ -156,6 +164,18 @@ export class ExactModels {
     if (exact.near instanceof Object) this.dress(exact, exact.near);
   }
 
+  /** The model that stands there now: the near one once it has arrived. */
+  model(machine: HallMachine): Object3D | null {
+    const exact = this.all.find((candidate) => candidate.machine === machine);
+    return exact ? (exact.near instanceof Object ? exact.near : exact.far) : null;
+  }
+
+  /** The poster on a machine's glass. */
+  poster(machine: HallMachine): Texture | null {
+    const exact = this.all.find((candidate) => candidate.machine === machine);
+    return exact?.sharp ?? exact?.screen ?? null;
+  }
+
   /** Its simpler model, to find out what a ray hits. */
   shape(machine: HallMachine): Object3D | null {
     return this.all.find((exact) => exact.machine === machine)?.far ?? null;
@@ -170,8 +190,13 @@ export class ExactModels {
   update(eye: Vector3) {
     const byDistance = this.all.map((exact) => ({ exact, distance: eye.distanceTo(exact.at) }))
       .sort((a, b) => a.distance - b.distance);
-    const dark = byDistance.find(({ exact, distance }) => distance < LIT && !exact.light && exact.place.group.visible);
-    if (dark) { this.catchLight(dark.exact); this.changed(); }
+    const dark = byDistance.find(({ exact, distance }) => distance < LIT && !exact.light
+      // Before a room stands in the hall there is nothing in it to catch.
+      && exact.place.group.parent !== null && exact.place.group.visible);
+    if (dark) {
+      if (performance.now() - this.caught > CATCH_MS) this.catchLight(dark.exact);
+      this.changed();
+    }
     const nearest = byDistance.filter(({ distance }) => distance < NEAR).slice(0, MOST).map(({ exact }) => exact);
     byDistance.filter(({ exact }) => exact.near instanceof Object).slice(KEPT).forEach(({ exact }) => this.forgetNear(exact));
     for (const exact of this.all) {
@@ -253,14 +278,19 @@ export class ExactModels {
     place.group.add(lamps);
     const { visible } = place.group;
     place.group.visible = true;
+    // Without the machines: their light on each other is too faint to be worth the time.
+    const holder = exact.machine.holder.visible;
     exact.machine.holder.visible = false;
+    for (const { stand } of this.all) stand.visible = false;
     eye.update(this.renderer, this.scene);
-    exact.machine.holder.visible = true;
+    for (const { stand } of this.all) stand.visible = true;
+    exact.machine.holder.visible = holder;
     place.group.visible = visible;
     place.group.remove(lamps);
     disposeTree(lamps);
     exact.light = this.pmrem.fromCubemap(target.texture).texture;
     target.dispose();
+    this.caught = performance.now();
     this.dress(exact, exact.far);
     if (exact.near instanceof Object) this.dress(exact, exact.near);
   }

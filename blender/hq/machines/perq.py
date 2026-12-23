@@ -14,13 +14,17 @@ import math
 
 import commodore as cbm
 import geo
+import openable as op
 import pipeline as pl
 
 from machines import paint, place
 from machines import perq_art as print_art
 from machines import perq_case as case
 from machines import perq_desk as desk
+from machines import perq_inside as inside
+from machines import perq_inside_art as inside_art
 from machines import perq_monitor as mon
+from machines import perq_open as opened
 from machines import perq_rear as rear
 
 UNIT = (-370.0, -330.0, 0.0)
@@ -33,12 +37,23 @@ def art(a):
     return print_art.artwork(a)
 
 
+def open_art(a):
+    return inside_art.artwork(a)
+
+
+def open_kit(a, arts):
+    """The cabinet alone; the pieces on the desk stay as they are."""
+    shell = op.closed(build(a, arts), "system")
+    return opened.open_kit(arts, inside.materials(a), shell, UNIT)
+
+
 def materials(a):
     g = {"grain": a}
     m = {
         "cream": pl.material("cream", "#d9d0bd", 0.55, normal=0.3, **g),
         "white": pl.material("white", "#cfc7b8", 0.5, normal=0.16, **g),
         "brown": pl.material("brown", "#635147", 0.58, normal=0.42, **g),
+        "taupe": pl.material("taupe", "#8a7e71", 0.55, normal=0.3, **g),
         "black": pl.material("black", "#1b1d20", 0.5, normal=0.2, **g),
         "drive": pl.material("drive", "#0d1216", 0.58, normal=0.2, **g),
         "pit": pl.material("pit", "#060505", 1.0),

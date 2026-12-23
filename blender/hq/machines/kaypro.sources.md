@@ -30,7 +30,9 @@ parts that all three share (latches, cord pegs, cord). Photo paths are under `eb
 | Power lamp | red, 5.2 mm | same | SCALED |
 | Drives | two full-height fronts 149.1 x 85.6 mm, slot rim, folding door open, red lamp; finger ramp from the level of the slot down over 30 mm (35 % of the height), half as bright again as the face | 237089337665/01, 257618007105/04, 11, 267699528229/04; size is the standard 5.25 in full-height front | SCALED; depth of the opening ESTIMATE |
 | Front lip | upright flange with three cross-head screws | 237089337665/01, 267699528229/04 | SCALED |
-| Rear vents | 12 + 12 slots 6.6 x 26 mm, pitch 12.7 mm | 267699528229/12 | SCALED |
+| Rear vents | 12 + 12 slots 6.6 x 26 mm, pitch 12.7 mm, the innermost 20.7 mm from the middle, 151.8 mm up | two square photographs of two units, `video-frames/kaypro/case/takaa-suoraan-eOtCtfeDpNw-03m45s.jpg` and retrocmp.de #4037 (rear), flattened by the corners of the hood; 267699528229/12 laid over them | MEASURED, the three agree within 1.5 mm |
+| Places on the rear panel | from the middle, right as seen from the front: J4 +41.3, J3 0.0, J2 -48.0, RESET +177.4, POWER +191.4, fuse +159.9, mains inlet +113.2, BRIGHTNESS -176.0, handle ends +-123.0 mm; prints and small screws beside them | same three; BRIGHTNESS -177 in the video frame, -174 in 267699528229/12 | MEASURED, +-1.5 mm |
+| Four screws of the power supply | +76.8 and -119.0 mm, 36.7 and 132.2 mm up | video frame and 267699528229/12; on #4037 they sit at +-99 mm, so units differ and the lead unit is followed | MEASURED |
 | J4 SERIAL I/O | DB-25 socket, all-plastic body, brass posts 47.04 mm apart | 267699528229/12, 237089337665/07; D-sub standard | SCALED |
 | J2 PRINTER OUTPUT | 36-way socket, steel shell, two wire bails | 267699528229/12 | SCALED |
 | J3 KEYBOARD | black four-way telephone socket, latch up, with clear plug | 267699528229/12, 257618007105/17 | SCALED; plug ESTIMATE (from the socket) |
@@ -54,5 +56,34 @@ parts that all three share (latches, cord pegs, cord). Photo paths are under `eb
 | Keyboard socket | beige, stands out of a slit in the rear wall | 267699528229/11, 257618007105/08 | SCALED |
 | Steps of SHIFT and CAPS LOCK | smooth, low, hollow across, 7.0 and 8.6 mm wide beside SHIFT, 9.5 mm beside CAPS LOCK with its red lamp | 257618007105/13, 237089337665/01 | SCALED; height ESTIMATE |
 | Keyboard catches, side screws | black wedges, two screws a side | 237089337665/01, 257618007105/07, 267699528229/11 | SCALED places, depth ESTIMATE |
-| Keyboard cord | black, coiled, round the left side to J3 | 257618007105/08, 17; UG page 9 | SCALED route |
+| Keyboard cord | black, coiled, round the left side, over the leg of the upper cord peg to J3 | 257618007105/08, 17; UG page 9 | SCALED route |
 | How the keyboard opens | plate with keys lifts off the tray | side screws in 267699528229/11 | ESTIMATE |
+
+## Inside
+
+The closed case opens after TM section 5.1: cords, ten screws, hood, main board, drives, drive cage, front panel. The unit of the closed
+model, **267699528229**, was photographed open (photos 04-08 and further); its photos lead. What they do not show comes from the retrocmp.de pages of a
+Kaypro II (open pictures) and from frames of a repair video (`video-frames/kaypro/`), which show other units. The main board lies at
+the top rear with its parts facing up; the monitor board lies on the floor under it.
+
+| Item | Modelled | Source | Kind |
+|---|---|---|---|
+| Order of opening | ten steps; keyboard and single units last | TM section 5.1; the last two steps are ours | MEASURED order, ESTIMATE from step 8 on |
+| Main board | the 81-240 type layout, 291.5 x 212 mm, 72 chips, ROMs 81-146 and 81-149, FD1793, Z80 CPU, SIO and two PIO | overhead photo at retrocmp.de; 267699528229/05, 06 | SCALED; unreadable chips are left blank, traces simplified |
+| Rear connectors of the board | J2, J3, J4 where the rear panel has its openings; J3 hangs under the board, two posts come through | 267699528229/05 and the measured rear panel | SCALED |
+| Holding of the board | two nylon pillars in front, bracket behind | 267699528229/06 | SCALED |
+| Rear braces | one nylon brace, left | 267699528229/06 | SCALED; other units have a metal brace on the right, not seen here |
+| Drives | two Tandon TM100-1A, full height, one head; supply socket on the rear | retrocmp.de Kaypro II pictures; Tandon manual 179059-001 rev. A; 267699528229/07 for the height of the white plugs | SCALED; heights of the works, parts of the servo board and place of the supply socket across the drive ESTIMATE |
+| Behind the fronts of the drives | dull black guide and clamp body | 257618007105/04, 11 show only black | ESTIMATE; the slit is closed a little way in |
+| Logic board of the drives | chips, plugs, resistor rows; terminator only in one drive | same | SCALED; unreadable chips left blank |
+| Drive cage | one bent sheet of brushed aluminium, grain round the bend, 181 mm deep | 267699528229/07, 08 | SCALED; the hexagon bolts on the sides ESTIMATE |
+| Ribbon | one 34-way cable, red edge; over the cage to its right half, a double flap 107 mm long forward, back over the rear edge, one loop between the drives | 267699528229/05, 07, 08 | SCALED; lies smoother than in the photographs |
+| Power supply | Astec AA12350, on edge on the four screws of the rear panel, with its rating label | frame of the repair video, squared up | SCALED; this is ANOTHER UNIT: the green supply of 267699528229 is seen only in part; its solder side ESTIMATE |
+| Monitor board | flyback, output transistor on its plate, capacitors | 267699528229/06 | SCALED on the visible side; the half behind the tube is ESTIMATE |
+| Picture tube | 9 in, steel band with four ears, black coating, yoke, neck board | 267699528229/06, 08; overhead photo | SCALED; depth and neck board ESTIMATE |
+| Fan | 80 mm cast frame, ringed motor towards the drives, red hexagon nuts, yellow label towards the main board | 267699528229/05, 07, 08 | SCALED places; the size is an ESTIMATE (photographs 07 and 08 disagree), so is the text of the label |
+| Switches and inlet from inside | reset, power switch with pink sleeves, ground screw, brightness control | 267699528229/06, 07 | SCALED; inner side of the inlet ESTIMATE (a black block; photograph 07 may show a metal can) |
+| Wires | anode lead, neck and yoke leads, brightness control to J1 and the monitor board, reset, mains, supply to main board and both drives, J7 to the power lamp | 267699528229/05, 06, 07, 08 | SCALED routes where seen; the inside of the bundles ESTIMATE. The reset leads end in the tied bundle; the red and black pair from the supply to the monitor board is not modelled |
+| Keyboard inside | zinc-grey steel plate with switches, foil pads, board PCB-2010 with its pads, notched rear edge and controller | retrocmp.de keyboard pictures | SCALED; depth of the switches and solder side of the board ESTIMATE |
+
+No serial numbers are shown.

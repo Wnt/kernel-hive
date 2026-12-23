@@ -48,4 +48,21 @@ describe('Kit', () => {
     expect(kit.partOf(badge)?.name).toBe('Lid');
     expect(kit.partOf(root)).toBeNull();
   });
+
+  it('draws a flat ribbon as wide as its row of wires and as thin as asked', () => {
+    const { root } = machine();
+    const end = (x: number) => ({ node: 'panel_lid', at: [x, 0, 0], dir: [0, 1, 0], spread: [0, 0, 2] });
+    const top = root.children[0];
+    const info = JSON.parse(top.userData.hq);
+    info.cables = [{ wires: Array(10).fill('#999999'), r: 0.4, flat: true, reach: [30, 30], a: end(0), b: end(50) }];
+    top.userData.hq = JSON.stringify(info);
+    new Kit(root).set(0);
+    const ribbon = top.children[top.children.length - 1] as Mesh;
+    ribbon.geometry.computeBoundingBox();
+    const size = ribbon.geometry.boundingBox!.getSize(new Vector3());
+    expect(size.z).toBeGreaterThan(19);
+    expect(size.z).toBeLessThan(21);
+    expect(size.y).toBeGreaterThan(22);
+    expect(size.y).toBeLessThan(24);
+  });
 });

@@ -38,7 +38,10 @@ interface Spec {
     light: Packed | number;
     index: number;
   }[];
-  machines: { key: string; matrix: number[]; body?: PackedExhibit; card?: PackedExhibit }[];
+  /** floor: it stands on the floor, not on a table. */
+  machines: { key: string; matrix: number[]; body?: PackedExhibit; card?: PackedExhibit; floor?: boolean }[];
+  /** Pieces of the light picture without a machine, in its pixels from the top left. */
+  bare?: { key: string; file: string; at: [number, number]; size: [number, number] }[];
 }
 /** A second model that belongs to a machine, in the machine's own coordinates. */
 interface Joined { model: string; pos: [number, number, number]; rotY: number; screen?: boolean }
@@ -55,6 +58,7 @@ export interface TourPart {
   machines: TourMachine[];
 }
 export interface HallMachine extends TourMachine {
+  floor: boolean;
   holder: Group;
   target: Mesh;
   body: Mesh | null;
@@ -62,7 +66,7 @@ export interface HallMachine extends TourMachine {
   card: Card | null;
 }
 export interface Card { mesh: Mesh; target: Mesh; face: ShaderMaterial }
-export interface Place { group: Group; machines: HallMachine[]; spec: Spec; walls: Mesh[] }
+export interface Place { group: Group; machines: HallMachine[]; spec: Spec; walls: Mesh[]; light: Texture }
 
 const VERTEX = `
   attribute vec4 albedo;
@@ -275,10 +279,14 @@ export async function buildPlace(part: TourPart, shelf: TextureShelf): Promise<P
     const target = new Mesh(TARGET);
     target.visible = false;
     target.position.y = 1.02;
+    if (baked.floor) {
+      target.scale.set(1.3, 2.6, 1.3);
+      target.position.y = 1.64; // the frame of one on the floor is a table's height below it
+    }
     holder.add(target);
     group.add(holder);
-    return { ...about, holder, target, body, card };
+    return { ...about, floor: baked.floor ?? false, holder, target, body, card };
   });
   group.updateMatrixWorld(true);
-  return { group, machines, spec, walls };
+  return { group, machines, spec, walls, light: lightMap };
 }

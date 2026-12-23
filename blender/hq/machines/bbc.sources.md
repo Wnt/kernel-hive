@@ -74,3 +74,30 @@ Photo folders (all under the reference store): `E1` = `ebay-2026-12-22/bbc-micro
 |---|---|---|---|
 | RGB lead | 6-pin DIN plug at both ends: metal body, fluted grip, black boot; grey lead | L 09-10 (side view) | SCALED; plug size and pin side ESTIMATE: no photo found, request 35 (hidden when plugged in) |
 | Mains cords | white, fixed at both machines, BS 1363 plugs with red fuse label | WR, E1 10; E3 05, 07 | SCALED; plug ESTIMATE |
+
+## Inside
+
+The opened computer (`bbc_open.py`, `bbc_shell.py`, `bbc_board.py`, `bbc_leads.py`, `bbc_psu.py`, `bbc_layout.py`, `bbc_inart.py`, `bbc_psuart.py`). Board revision: Acorn 203,000 issue 7, with the 8271 disc interface and Econet
+fitted, because the closed rear has the Econet socket. V1 = video stills `video-frames/bbc/*-xUCS-MFXZZA-*` (element14 teardown, loose issue 7 board), V2 = `*-vYZ1Ici1mmw-*`,
+V3 = `*-9d_hj6ZhXok-*`, E1 08-09 = the open issue 7 machine with Econet, X2 = `muut-lahteet-2026-12-22/bbc/sisus-bbcb-02.jpg` (an issue 4 board in the same case with the same supply). Pictures were used for comparison only; every label and both faces of the boards are drawn.
+
+| Part | What was read | Source | Status |
+|---|---|---|---|
+| Board outline, chips, sockets, connectors, screws | squared-up still, 9.84 pixels to 1 mm, tied to the 0.3 and 0.6 inch hole rows | V1 12:20, checked against E1 08-09 and V2 11:40 | SCALED |
+| Chip markings | read where legible, mixed from the issue 7 boards above; no serial numbers | V1, E1 | SCALED |
+| Video processor | VTI part marked Acorn Computer, no heat sink; the Ferranti part with a heat sink belongs to earlier boards | V1 | SCALED |
+| Resistor bands, small capacitor values | not read one by one | - | ESTIMATE |
+| Copper traces, both sides | main bundles, ground areas and pads; not track by track | V1 12:20 and 09:12 | ESTIMATE in detail |
+| Heights of parts on the board | oblique photos, usual sizes of the types | E1 08-09 | ESTIMATE |
+| Power supply, outside | Astec AA11660: pale yellow passivated sheet, slots with the green solder side behind them, caution label | V1 10:20, E1 09, X2 | SCALED, heights ESTIMATE |
+| Power supply, inside | transformer in amber tape, heat sinks, capacitors, chokes, rows of resistors, input leads | V2 12:30, V1 10:20 | SCALED places of the large parts; resistor bands, print and output leads ESTIMATE |
+| Mains cord | clamped in the end plate of the supply, runs through the opening at the rear | V2 12:30, V1 10:20 | SCALED |
+| Power leads | seven leads twisted loosely over each other, ties, push-on sleeves at four places, the fourth for −5 V | V1 07:20, E1 08-09, X2 | SCALED course |
+| Keyboard cable | flat blue-grey seventeen-way cable from the board, white housing on the keyboard's pins | V3 40:35, V2 08:45 | SCALED width; arch ESTIMATE |
+| Video socket, inside | nut with solder tag, white insulator, two white wires | V1 09:12 and 12:20, E1 08 | SCALED places, sizes ESTIMATE |
+| Keyboard board | component side bare, copper side green, four chips, ribbon header, loudspeaker at the left | V1 02:37 and 06:35, V2 17:42, V3 40:35 and 45:35 | SCALED; height in the case ESTIMATE |
+| Lower case | posts and screw tabs, moulding marks, hole in the well over the outlet, wall beside the supply, opening for the bus headers | V2 11:35, V1 07:20, X2 | SCALED; low front end of the wall and the two ridges on the shelf ESTIMATE |
+| Lid, inside | two forked lugs at the rear, cross rib, front screw posts | E1 08-09, V2 08:45 | lugs SCALED; rib, posts and places of the round moulding marks ESTIMATE |
+| Order of opening | four case screws, lid, keyboard, supply, board | SM 1.4, V1, V2, V3 | - |
+
+Differences from the real machine made for the show: the centre wire of the video socket lets go of it without a soldering iron, and the RAM, sound and teletext chips lift off although they are soldered. The openings of the closed case are backed with black sheets that only show from outside.

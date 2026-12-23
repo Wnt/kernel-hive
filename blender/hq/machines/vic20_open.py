@@ -264,7 +264,7 @@ def open_kit(a, arts):
     parts = [
         P("base", "Base", base + posts(), ao=(1024, 1024), note="Seven posts carry the main board. The slots under the power supply let cool air in."),
         P("screws_base", "Case screws", screws, [up(1, (0, 0, -38), (0.4, 1))], note="Three screws along the front edge, driven in from below."),
-        P("panel_lid", "Lid", lid + lid_inside(), [up(2, (0, 6, 0), (0, 0.3)), op.hinge(2, back, (1, 0, 0), -92), op.hinge(3, back, (1, 0, 0), 92, (0, 0.9)), up(3, (0, -6, 440))],
+        P("panel_lid", "Lid", lid + lid_inside(), [up(2, (0, 6, 0), (0.1, 0.4)), op.hinge(2, back, (1, 0, 0), -92), op.hinge(3, back, (1, 0, 0), 92, (0, 0.9)), up(3, (0, -6, 440))],
           ao=(2048, 1024), mates=("keycaps", "keyboard"), note="Hooks on tabs along the rear edge and carries the keyboard."),
         P("keyboard", "Keyboard", keyboard() + plate, [up(4, (0, 0, -136))], "panel_lid",
           note="The brown board holds the contacts. The keys are read as an 8 × 8 matrix; RESTORE has a line of its own."),
@@ -305,7 +305,10 @@ def open_kit(a, arts):
         "ic_logic": ("Support logic", 14, "Helper chips for addresses, buses and the clock."),
     }
     for n, (en, dz, note) in names.items():
-        parts.append(P(n, en, ic[n], [up(8, (0, 0, dz), (0, 0.85) if dz > 30 else (0.2, 1))], "mainboard", note=note))
+        aside = [up(8, (-1.2, 0, 0), (0.15, 0.3))] if n == "ram" else []  # clear of the discs that lean over its pins
+        parts.append(
+            P(n, en, ic[n], [*aside, up(8, (0, 0, dz), (0, 0.85) if dz > 30 else (0.2, 1))], "mainboard", note=note)
+        )
     tab = (TAB[0] + TAB[1]) / 2
     a0, a1 = tilt_point(tab, 7.5, -19.4), tilt_point(tab, 17.5, -21.4)
     colours = ["#{:02x}{:02x}{:02x}".format(*c) for c in vic20_inart.WIRES]
