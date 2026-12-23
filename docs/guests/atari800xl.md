@@ -99,7 +99,7 @@ sorts first). Files are in disk order:
 | `LASTWORD.XEX` | 0 (default highlight) | The Last Word 3.2 — 80-column word processor | RETURN → splash "The Last Word / Version 3.2 / By Jonathan Halliday" at ~7 s |
 | `LW.CFG` | 1 | The Last Word's own config file, not a program | do not select — listed because MyPicoDos lists every file (cosmetic, see §Open) |
 | `RIVRRAID.XEX` | 2 | River Raid (Activision, 1984) | RETURN → attract mode, scrolling river, score/bridge HUD |
-| `STARRAID.XEX` | 3 | Star Raiders (Atari, 1979) | RETURN → the STAR RAIDERS title screen (starfield + cruiser) at ~7 s |
+| `STARRAID.XEX` | 3 | Star Raiders (Atari, 1979) | RETURN → the STAR RAIDERS title screen (starfield + cruiser) at ~7 s; Start (F1) → about 6 s of black while the game itself loads, then `COPYRIGHT ATARI 1979` over moving stars; Start again → the mission. Needs the port B patch, see §Traps |
 | `XBASIC.XEX` | 4 | exit to Atari BASIC | RETURN → **does not reach BASIC**, returns to the menu — see §Open |
 | `DROPZONE.XEX` | — (on `hive2.atr`, D2:, not reachable) | Dropzone (Archer Maclean, 1984) | ships on disk but no menu path reaches it — see §Open |
 
@@ -299,6 +299,20 @@ code again:
    instead of running the program, which reads exactly like the "RETURN
    doesn't load" symptom below and cost three streams before it was
    separated out. Build single density (`dir2atr`'s default) instead.
+- **Star Raiders stayed black for ever after Start (fixed 2026-12-23).** Not the
+  disk, BASIC, the OS revision or the memory size: MAME's PIA. The game was
+  written for the 400/800, where PIA port B is joysticks 3 and 4, and its cold
+  start zeroes the whole chip: `$D301`=0, which on an XL switches the OS ROM
+  off, then through the mirrors the direction register, which makes the port an
+  input. On the real board the pull-ups then bring the ROM back at once. MAME
+  kept the last driven 0, so the next interrupt ran into RAM (measured: PC
+  running in page zero, `$D301` reading 0).
+  `scripts/build-guests/patches/mame-atari-xl-portb-pullup.patch` lets an input
+  bit float high. Measured on a clone with the station's golden (savestate
+  signature unchanged, `2e5e7e4d`): the title, Start, the demo, a mission with
+  the galactic chart (G), engine speed (5), hyperwarp (H) and the joystick fire
+  all work; River Raid, The Last Word and the menu are as before. Any other
+  400/800 title that clears the PIA had the same fault.
 - **`BOULDER.XEX` (fandal's dump) resets the whole machine on load, not an
   aborted load.** RETURN on that entry reproduces a byte-identical frame
   sequence to a cold boot, frame hash for frame hash — confirmed with the

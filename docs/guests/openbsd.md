@@ -142,6 +142,33 @@ Fix, shipped as `/etc/X11/xorg.conf.d/10-kh-tablet.conf` inside
 Not needed to reach this fix, and ruled out along the way: x11 pointer
 warping, a serial mouse, `vmmouse`.
 
+## The keyboard, and the desktop that stood still
+
+Now and then the whole desktop stopped: clock, pointer, everything, until the
+next key. It looked like a bad restore, because a second Restore cured it, and
+like a timer fault. It is neither (found 2026-12-23 by reading the stopped
+guest's memory): the kernel runs, the LAPIC timer keeps firing, and Xorg is
+asleep. Its input thread sits in `read()` on the console tty (wait channel
+`ttyin`) while it holds the server's input lock, and the main thread waits for
+that lock (`fsleep`). The `kbd` driver opens the tty blocking, and the thread is
+sometimes woken after a key with nothing left to read. Only the last key of a
+burst can leave it like that, since the next one ends the read; that is why it
+showed after typing a command. It can also be what swallowed the first key after
+a restore of the older golden.
+
+Fix: `/etc/X11/xorg.conf.d/30-kh-keyboard.conf` makes the driver read events from
+`/dev/wskbd0`, which it opens non-blocking.
+
+Measured on a clone, one key at a time with the desktop watched after each:
+before, 2 stops in 700 keys; after, none in 2100. Counting restores is a poor
+test for this fault: 45 restores with typing gave no stop before the fix and none
+after it, although other runs on the old golden stopped 2 times in 25, 1 in 40 and 1 in 8.
+
+`/etc/hosts` names the guest itself (`openbsd.my.domain`): the station's network
+is `restrict=on`, and `startx` asks `xauth` for the host name, so without that
+line a cold boot waits minutes for a DNS server that never answers. A restore
+does not boot and is not affected.
+
 ## Resolution pin
 
 See the device-set EDID note above — `-device VGA,edid=on,xres=1024,yres=768`
@@ -149,22 +176,15 @@ is what keeps the vesa driver off its native 1920x1200 preferred mode.
 
 ## Checkpoint
 
-Recaptured 2026-12-23: the earlier golden swallowed the first key typed after a
-restore. **Open:** about 1 restore in 15 leaves the guest frozen (old and new
-golden alike, on a clone too): a LAPIC timer interrupt is pending (IRR 192) but
-never delivered to the halted vCPU after `loadvm` under KVM. A second Restore
-cures it.
-
-Golden baked by the coordinator; `loadvm` restores RAM + disk together (see
-`streamhost/stations/openbsd/station.env.fixture` for the runtime pointer
-facts). golden baked 2026-09-03 03:08 on the smoke rig with the station device set: VM_SIZE 904 MiB, VM_CLOCK 0000:03:04 (re-baked on the -smp 1 device set); one loadvm restore proven pixel-identical (framebuffer diff empty): record the measured `VM_SIZE` / `VM_CLOCK` from the
-coordinator's bake and `loadvm` proof here once landed.
+`loadvm` restores RAM and disk together. The golden dates from 2026-12-23,
+recaptured twice that day with `checkpoint-guard`: first so that the first key
+after a restore is not swallowed, then with the keyboard file and the hosts line
+above. The guard proved the restore on the framebuffer, clock masked (`CPG_MASK`
+in `station.env.fixture`).
 
 - Snapshot name: `golden`, saved via QMP `human-monitor-command` `savevm golden`.
 - Carrier disk: `disk.qcow2` — the ONLY block device — staged at
   `/data/vms/streamhost/stations/openbsd/disk.qcow2`.
-- Restore proven: golden baked 2026-09-03 03:08 on the smoke rig with the station device set: VM_SIZE 904 MiB, VM_CLOCK 0000:03:04 (re-baked on the -smp 1 device set); one loadvm restore proven pixel-identical (framebuffer diff empty) — one `loadvm` cycle on a sandbox clone, per
-  the operator's no-proof-gate rule (a restoring golden is enough).
 
 ## Credentials
 
