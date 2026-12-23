@@ -182,6 +182,24 @@ determine which qcow2 holds 'win2000' checkpoint"*: its launcher assigns
 fix taught to follow `$D/name.qcow2`. Rollback therefore works only while the
 guest is RUNNING (query-block), which is the opposite of when you need it.
 
+### An x11warp station: drop the daemon's X connection afterwards
+
+The daemon of an `x11warp` station holds a TCP connection to the guest's X server.
+A `loadvm` takes the guest back to a moment when that connection had other sequence
+numbers, or did not exist, and the daemon waits for an answer for ever
+(`query_pointer(...).reply()` in `x11_warp.rs` has no timeout). Pointer and buttons
+are then dead, after every reset, until the connection is cut. Seen on redhat62,
+debian22 and suse64 in December 2026. After a recapture, cut it once on the box:
+
+```sh
+# h and n from SH_X11WARP_DISPLAY=h:n in the station's station.env
+ss -K dst "$h" dport = $((6000 + n))
+```
+
+Then `labctl reset <station>` and click something. **OPEN:** the guard could do this
+itself, and the daemon should give up on a reply after a second or two. The other
+x11warp stations (`amix`, `netbsd14`, `sunos414`) have not been checked.
+
 ### Which disk it backs up, and how it knows
 
 It asks the running QEMU (`query-block`), not the launcher: that resolves whatever

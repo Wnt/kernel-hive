@@ -44,7 +44,8 @@ and writes `/cfg/cirno/termrc`:
 
 The retry loop tolerates network startup ordering. Binding `#m` supplies
 `/dev/mousein` before rio has completed its normal namespace setup. The agent
-also reopens the mouse device for every event, and forks each accepted TCP
+opens the mouse device for an event and keeps it open from a button press to its
+release (the kernel counts buttons per open), and forks each accepted TCP
 connection with `RFFDG`, so independent proof connections cannot block the
 persistent streamhost connection.
 

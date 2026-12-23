@@ -142,9 +142,8 @@ have restored the old, NIC-less machine).
 
 - Cold boot to the GNOME 2.8 desktop **with the NIC attached: 58.9 s**
   (`fb-wait.py --settle 15`), faster than the 89.5 s the air-gapped golden took.
-- Idle prep, in the same script as the account: `xset s off`, **`xset m 1 1`**
-  (load-bearing — `SH_CURSOR_SCALE=0.625` only cancels the mousedev 1024x768
-  rescale if X acceleration is off), `gnome-screensaver-command -d`.
+- Idle prep, in the same script as the account: `xset s off`, `xset m 1 1`.
+  Warty's saver is `xscreensaver`, which must be killed as well.
 - Scene: Gaim Buddy List open on the left with HiveBot listed, Firefox closed
   (globe on the panel), terminal closed (`disown -a; exit`, so Gaim survives the
   shell that started it), no dialogs.
@@ -305,5 +304,6 @@ ssh lab 'bridge fdb show dev ubunturn0'                                  # the g
 - `museum.periodBrowser` stays **Firefox 0.9.3**, which is what Warty ships; the
   frame proves *Mozilla Firefox 0.9* rendering, the point release was not read
   off the About box.
-- Pointer is unchanged: still the daemon-side `SH_CURSOR_SCALE=0.625`
-  correction, and `xset m 1 1` is preserved inside the new golden.
+- Pointer: since 2026-12-23 the daemon warps it in the guest X server over this
+  NIC (`10.99.0.30:6000`, answered by `~warty/.xfwd.py` for `10.99.0.1` only);
+  see [the guest doc](../../guests/ubuntu.md#pointer-status).

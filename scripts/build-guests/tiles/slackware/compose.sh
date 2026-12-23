@@ -250,6 +250,8 @@ xclock -geometry 120x120-40+40 &
 # an xterm that owns the client, exactly as solaris ran climm in a dtterm.
 [ -x /usr/local/bin/micq ] && xterm -geometry 80x22+48+320 -sb -title "ICQ - retronet" \\
   -bg "#000040" -fg "#e0e0e0" -e /usr/local/bin/icq-session &
+# Raise the serial mouse lines again after a checkpoint restore: docs/guests/slackware.md
+[ -x /usr/local/bin/mousewake ] && /usr/local/bin/mousewake
 exec $WM > /var/log/wm.log 2>&1
 F
 chmod 755 root/.xinitrc
@@ -308,6 +310,15 @@ if [ -x "$EXTRAS/micq" ]; then
   echo "  micq: installed from $EXTRAS/micq"
 else
   echo "  micq: MISSING at $EXTRAS/micq — the ICQ half of the station will not start"
+fi
+# mousewake: a QEMU started with -loadvm has a dead msmouse until the guest raises DTR/RTS
+# again. Built in the guest like micq (gcc -O -o mousewake mousewake.c).
+mkdir -p usr/local/src
+install -m 644 "$SELF_DIR/mousewake.c" usr/local/src/mousewake.c
+if [ -x "$EXTRAS/mousewake" ]; then
+  install -m 755 "$EXTRAS/mousewake" usr/local/bin/mousewake
+else
+  echo "  mousewake: MISSING at $EXTRAS/mousewake — no mouse button works after a restore"
 fi
 # ~/.micqrc: UIN, password and the client-side contact list. ICQ v5 has NO server-side
 # roster (SSI/feedbag is OSCAR-only), so the contact list is a GUEST-SIDE file and

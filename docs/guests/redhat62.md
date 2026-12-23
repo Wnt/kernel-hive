@@ -112,6 +112,29 @@ is on disk but the screensaver was never observed to be off; `%post` running
 `/sbin/lilo` assumes anaconda writes `lilo.conf` before `%post` (builder must
 confirm on a fresh run).
 
+**Recaptured 2026-12-23** (SSIM 1.0) with two repairs:
+
+- The Netscape shortcuts on the desktop point to pages that the museum web has.
+- **Lock screen** in the GNOME menu asked for a password that no visitor knows.
+  `/usr/X11R6/bin/xscreensaver-command` is now a wrapper that turns `-lock` into
+  `-activate`, so the entry shows the saver and any movement ends it. The original
+  is `xscreensaver-command.real`:
+
+  ```sh
+  #!/bin/sh
+  r=/usr/X11R6/bin/xscreensaver-command.real
+  [ "$1" = -lock ] || exec $r "$@"
+  $r -version >/dev/null 2>&1 || exit 1    # the panel starts xscreensaver and asks again
+  $r -activate >/dev/null 2>&1
+  exit 0                                   # else the panel says "Cannot lock screen"
+  ```
+
+  The panel leaves the xscreensaver daemon running. End it with
+  `xscreensaver-command -exit` before a recapture, or the saver comes on by itself.
+
+HiveBot's chat window opens about 30 s after a sign-on and takes the keyboard
+focus. Let it open before you type into a terminal.
+
 ## Open items
 
 - No retronet join yet (no NIC path beyond the loopback X forward).

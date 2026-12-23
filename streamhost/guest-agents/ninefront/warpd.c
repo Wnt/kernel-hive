@@ -19,7 +19,8 @@
  * Transport: TCP. announce/listen/accept on tcp!*!7777 (reached from the host
  * over a QEMU hostfwd). Each accepted connection runs in a child process, so
  * a persistent streamhost client and independent proof clients can coexist.
- * /dev/mousein is reopened for each command so loadvm is safe.
+ * /dev/mousein is reopened for each command so loadvm is safe, except between a
+ * press and its release (see emit). A connection that ends mid-press releases.
  *
  * Latest-wins move coalescing (mirrors win9x/warpnet.c serve() and
  * win311/agent.c flush_move()): a sustained pen-hover chain queues dozens of
@@ -42,24 +43,35 @@ now(void)
 int
 emit(int x, int y, int b)
 {
+	static char *path[] = {"/mnt/term/dev/mousein", "/dev/mousein"};
+	static int held[nelem(path)] = {-1, -1};
 	char buf[64];
-	char *path[] = {"/mnt/term/dev/mousein", "/dev/mousein"};
-	int i, mfd, n, wrote;
+	int i, n, wrote;
 
 	/*
-	 * Reopen for every event: a savevm/loadvm cannot retain a usable mousein
-	 * fd. Try both the terminal-native device and its conventional /dev bind;
-	 * after restore either namespace path may be the one rio still consumes.
+	 * Reopen for every event while no button is down: a savevm/loadvm cannot
+	 * retain a usable mousein fd. Try both the terminal-native device and its
+	 * conventional /dev bind; after restore either namespace path may be the
+	 * one rio still consumes.
+	 *
+	 * From a press to its release keep the fd: devmouse.c compares a write's
+	 * buttons with those last written on the SAME open file, so a release on a
+	 * fresh open changes nothing, the button stays down and rio waits for it
+	 * forever (menus never close, every later click is lost).
 	 */
 	n = snprint(buf, sizeof buf, "A %d %d %d %lud", x, y, b, now());
 	wrote = 0;
 	for(i = 0; i < nelem(path); i++){
-		mfd = open(path[i], OWRITE);
-		if(mfd < 0)
+		if(held[i] < 0)
+			held[i] = open(path[i], OWRITE);
+		if(held[i] < 0)
 			continue;
-		if(write(mfd, buf, n) == n)
+		if(write(held[i], buf, n) == n)
 			wrote = 1;
-		close(mfd);
+		if(b == 0){
+			close(held[i]);
+			held[i] = -1;
+		}
 	}
 	return wrote;
 }
@@ -78,13 +90,15 @@ serve(int fd)
 	char buf[1024], line[256];
 	char *f[8];
 	int n, i, nline, nf, curb, ok;
-	int havepend, pendx, pendy;
+	int havepend, pendx, pendy, lastx, lasty;
 
 	nline = 0;
 	curb = 0;
 	havepend = 0;
 	pendx = 0;
 	pendy = 0;
+	lastx = 0;
+	lasty = 0;
 	while((n = read(fd, buf, sizeof buf)) > 0){
 		for(i = 0; i < n; i++){
 			char c = buf[i];
@@ -128,7 +142,9 @@ serve(int fd)
 				case 'P':
 					if(nf >= 4){
 						curb |= btnmask(atoi(f[1]));
-						emit(atoi(f[2]), atoi(f[3]), curb);
+						lastx = atoi(f[2]);
+						lasty = atoi(f[3]);
+						emit(lastx, lasty, curb);
 					}
 					break;
 				case 'R':
@@ -160,6 +176,8 @@ serve(int fd)
 			havepend = 0;
 		}
 	}
+	if(curb)
+		emit(lastx, lasty, 0);
 }
 
 void

@@ -132,9 +132,12 @@ three archive sections (`navigator-smotif-477`/`navigator-base-477`/`netscape-ba
 non-free, `netscape-base-4` contrib for the wrapper, `libstdc++2.9-glibc2.1` from
 main/oldlibs), licence + first-run page dismissed inside the golden. ICQ: GnomeICU
 0.90b (CD1), ICQ v5/UDP on the legacy gateway door `10.99.0.2:4000`, UIN 18200;
-a v5 client is not SSI-aware, so `ssi-seed` cannot list HiveBot — **OPEN**: the
-client-local contact file format (0.90b ignored a seeded `[Contacts]` stanza; its
-Add-Contact search segfaults). The v5 session reads offline for ~90 s after a
+a v5 client is not SSI-aware, so `ssi-seed` cannot list HiveBot. The contact is
+client-local: `[NewContacts]` with `10000=HiveBot` in `~/.gnome/GnomeICU`, added
+while GnomeICU is stopped (a clean ICQ → Exit writes the file).
+**HiveBot must be on that list.** A message from an unknown sender makes 0.90b ask
+for the sender's details, and the answer crashes it: until 2026-12-23 a visitor got
+"gnomeicu has crashed" 30 s after the sign-on. The v5 session reads offline for ~90 s after a
 restore and returns by itself.
 
 ## Printing to hpm477
@@ -200,5 +203,11 @@ GnomeICU applet green (signed in as 18200). Restore proof on a fresh launch with
 the scene with the typed line reverted (`rig/g2v.png`, `g3v.png`, `g5v.png`).
 Earlier goldens: 06:33 relative pointer (46.5 MiB), 07:47 x11warp + DMA (44.9 MiB).
 
-**OPEN:** HiveBot in the GnomeICU contact list (see §Retronet). Follow-ups: a GNOME
+**Recaptured 2026-12-23** (SSIM 1.0): HiveBot is in the GnomeICU contact list and
+answers; the Netscape launchers open `http://search.retronet/` instead of an empty
+URL that gave an error dialog; entries of the GNOME menu and the Window Maker menu
+whose program is not installed are gone (original: `/etc/X11/WindowMaker/menu.orig`);
+`/usr/bin/x-terminal-emulator` links to `xterm`, which the dock needs.
+
+Follow-ups: a GNOME
 1.0 type-in demo beyond the shell one-liners; the clock applet stays (as pcgeos).

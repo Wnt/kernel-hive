@@ -3,7 +3,7 @@
 # Lives in the guest at /root/bin/icq-session and is launched from ~/.xinitrc
 # INSTEAD of a bare `gtkicq &`. This copy is the source of truth.
 #
-# WHY A TIMER AND NOT A WATCHDOG. slackware's watchdog
+# WHY A CLOCK CHECK AND NOT ONLY A WATCHDOG. slackware's watchdog
 # (docs/lab/retronet/STATION-slackware.md) restarts its client when the client
 # EXITS. GtkICQ 0.60 gives you no such edge in the case that matters:
 #
@@ -20,15 +20,24 @@
 #     STARTUP ("Couldn't determine hostname"), which is why the loop also
 #     self-heals a guest that comes up before the gateway does.
 #
-# So the session is refreshed on a timer instead. 100 s keeps every session
-# inside the 120 s reaper with margin. A fresh start re-logs in with no GUI step:
-# gtkicqrc's Server is "icq.mirabilis.com", which the retronet DNS resolves to
-# the gateway 10.99.0.2, and the Contacts section carries HiveBot — which is why
-# the contact MUST be in the file and not only in the running process.
+# So the session is refreshed when the guest has been away: a restore or an idle
+# pause shows as a jump between the hardware clock (the host's time) and the system
+# clock (which stood still). A timer of 100 s did this until 2026-12-23, but each
+# restart put a new window on top of the visitor's work and took the focus. A fresh
+# start re-logs in with no GUI step: gtkicqrc's Server is "icq.mirabilis.com", which
+# the retronet DNS resolves to the gateway 10.99.0.2, and the Contacts section
+# carries HiveBot — which is why the contact MUST be in the file and not only in the
+# running process.
+off() { set -- `awk '/^rtc_date/{d=$3} /^rtc_time/{t=$3} END{print d, t}' /proc/rtc`
+  echo $((`date -d "$1 $2" +%s` - `date +%s`)); }
 while :; do
   gtkicq &
   p=$!
-  sleep 100
+  o=`off`
+  while sleep 3; kill -0 $p 2>/dev/null; do
+    n=`off`; d=$((n - o)); o=$n
+    [ $d -gt 20 -o $d -lt -20 ] && break
+  done
   kill $p 2>/dev/null
   wait $p 2>/dev/null
   sleep 1

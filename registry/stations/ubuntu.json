@@ -83,11 +83,12 @@
     "touch": false,
     "pointer": {
       "transport": "abs",
-      "method": "qemu-usb-tablet",
+      "backend": "x11warp",
+      "method": "x11-warp-tablet-buttons",
       "absolute": true,
       "present": true,
-      "device": "usb-tablet",
-      "scale": 0.625,
+      "device": "guest X server (motion) + usb-tablet (buttons)",
+      "scale": 1.0,
       "offset": [
         0,
         0
@@ -105,8 +106,6 @@
       "SH_FPS": "30",
       "SH_HOST_IP": "192.0.2.10",
       "SH_ADVERTISE_HOST": "192.0.2.10",
-      "SH_POINTER": "abs",
-      "SH_CURSOR_SCALE": "0.625",
       "SH_CURSOR_OFF_X": "0",
       "SH_CURSOR_OFF_Y": "0",
       "SH_AUDIO": "off",
@@ -126,6 +125,14 @@
         "54183",
         "--pointer",
         "abs",
+        "--input-backend",
+        "x11warp",
+        "--cursor-scale",
+        "1.0",
+        "--cursor-off-x",
+        "0",
+        "--cursor-off-y",
+        "0",
         "--audio",
         "off",
         "--fps",
@@ -251,11 +258,11 @@
     "snapshot": "golden",
     "mouse": "PASS",
     "keyboard": "PASS",
-    "fixture": "Ubuntu 4.10 live CD session as 'warty' on the 640x480 GNOME 2.8 desktop with the Gaim 1.0 Buddy List open and signed in as UIN 18300 (HiveBot and the retronet fleet listed by name); Firefox 0.9 closed, its globe on the top panel; no dialog, screensaver off; absolute USB tablet and keyboard ready"
+    "fixture": "Ubuntu 4.10 live CD session as 'warty' on the 640x480 GNOME 2.8 desktop with the Gaim 1.0 Buddy List open and signed in as UIN 18300 (HiveBot and the retronet fleet listed by name); Firefox 0.9 closed, its globe on the top panel; no dialog, no screensaver or lock; absolute pointer through the guest X server"
   },
   "notes": [
     "Live CD, not an install: the golden vmstate lives in an otherwise empty 1G qcow2 (ubuntu.qcow2) alongside the read-only ISO — both are the device set",
-    "Pointer: usb-tablet abs, but Linux 2.6.8 mousedev rescales the tablet to 1024x768 while X runs at 640x480 — SH_CURSOR_SCALE=0.625 (640/1024) on the daemon's abs path cancels it (same trick as tinycore's 0.783); measured on the golden clone: unscaled (0,0) landed at ~(130,390)",
+    "Pointer: x11warp over the retronet bridge. Linux 2.6.8 mousedev turns the tablet into deltas that drift away from the client whatever the scale (measured 2026-12-23), so motion goes through the guest X server: ~warty/.xfwd.py in the golden forwards 10.99.0.30:6000 to the X unix socket for labhost only (X itself runs -nolisten tcp)",
     "AC97 together with ACPI hangs the 2.6.8 live boot at the usplash bar (measured 2026-09-03, 3 rigs raced); ship acpi=off and no audio",
     "Scaffolded from redstar2 on 2026-09-03"
   ]
