@@ -82,7 +82,7 @@ INFO = {
     "processor_fans": ("Processor fans", "Two of the nine fans. The computer sets the speed of each air zone on its own.", [(6, (216, 0, 0), (0, 0.6)), (6, (0, -200, 0), (0.6, 1))], 1024, None),
     "memory": ("Memory modules", "PC3200 DDR. Modules go in as pairs, one in the upper bank and one in the lower.", [(7, (196, 0, 0), (0, 0.7)), (7, (0, -170, 0), (0.7, 1))], 1024, None),
     "card_fan": ("Card fan and loudspeaker", "", [(8, (240, 0, 0), (0, 0.6)), (8, (0, -260, 0), (0.6, 1))], 1024, None),
-    "heat_sink_cover": ("Heat sink cover", "", [(9, (200, 0, 0), (0, 0.5)), (9, (0, -330, 0), (0.5, 1))], 1024, None),
+    "heat_sink_cover": ("Heat sink cover", "", [(9, (234, 0, 0), (0, 0.5)), (9, (0, -330, 0), (0.5, 1))], 1024, None),
     "processor_a": ("Processor A", "PowerPC 970FX, a 64-bit chip made by IBM.", [(10, (185, 0, 0), (0, 0.3)), (10, (0, 260, 0), (0.3, 0.5))], 1024, None),
     "processor_b": ("Processor B", "PowerPC 970FX, a 64-bit chip made by IBM.", [(10, (185, 0, 0), (0.5, 0.8)), (10, (0, 260, 0), (0.8, 1))], 1024, None),
     "divider": ("Divider", "It parts the air of the cards from the air of the processors.", [(11, (0, 0, 2), (0, 0.05)), (11, (190, 0, 0), (0.05, 0.3)), (11, (0, 0, 290), (0.3, 0.5)), (11, (-190, 0, 0), (0.5, 0.6))], 1024, None),

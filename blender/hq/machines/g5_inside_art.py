@@ -24,7 +24,7 @@ def cap():
     k = 4.6
     w, h = round(150.6 * k), round(178 * k)
     im, gl = art.Image.new("RGB", (w, h), ALU), art.Image.new("L", (w, h), 120)
-    d, g = art.ImageDraw.Draw(im), art.ImageDraw.Draw(gl)
+    d = art.ImageDraw.Draw(im)
     f = art.font("Lato:heavy", 47 * k)
     a, b, c, e = f.getbbox("G5")
     mark = art.Image.new("L", (c - a, e - b), 0)
