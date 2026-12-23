@@ -92,6 +92,7 @@ CANS = [(401, 48, 5, 11, "bluecan", 0, 0), (862, 477, 5, 11, "bluecan", 70, 80),
 TRANSISTORS = [(319, 277, 90), (319, 365, 90), (455, 194, 90), (960, 307, 90)]
 TRIMMER, CRYSTAL, RELAY = (1524, 1127), (1472, 955), (180, 453, 337, 513)
 JOY = (395, 745)  # y of the two sockets at the left end
+JOY_PINS = [(51, y) for y in (270, 520, 617, 867)]  # earth pins of their frames
 P13, P14 = (2192, (578, 616, 655, 695, 737, 780, 819)), (2212, (377, 405, 427, 454, 477))
 EDGE, HEADER = (1423, 2060, 213, 286), (1350, 2060, 43, 145)  # cartridge connector, expansion header
 SLOTS = [(1170, 205, 1206, 292), (2205, 205, 2246, 292), (45, 360, 80, 428), (45, 710, 80, 778)]  # openings for the feet of the cartridge slot, latches of the joystick sockets
@@ -141,11 +142,17 @@ def shield_z(y):
 
 FRONT_Z = 18.6
 SLOT = (-72.5, 47.5, 167.5, 197.5)  # housing of the cartridge slot
-KB_PCB, KB_TUB = (359.0, -12.0, 106.4), (372.0, -11.5, 113.0)  # width, front and rear edge in the sloping frame of the keys
-# screws of the keyboard's board seen from below: x of the machine, distance along the slope (from lid.png of the photo, squared up)
-KB_SCREWS = [(163, 82), (125, 82), (23, 94), (-49, 94), (-115, 94), (-178, 95), (64, 62), (-10, 62), (-77, 62), (-151, 60), (164, 42), (126, 42), (4, 22), (164, 1), (126, 1), (58, 2), (-95, 4), (-169, 5), (-35, -7)]
-LID_SCREWS = [(142.0, 110.4), (44.0, 110.4), (-53.0, 110.4), (-151.0, 110.4), (183.4, 32.0), (-183.4, 32.0)]
-LID_FRONT = [(120.0, -15.0), (45.0, -15.0), (-45.0, -15.0), (-90.0, -15.0)]
+# Keyboard, in the sloping frame of the keys: x of the machine and distance along the slope. Measured from the photo of the turned
+# lid against the marks of the keys that show through the board; the front edge is held back by the posts of the front screws.
+KB_PCB, KB_TUB = (367.0, -15.4, 106.2), (384.0, -21.8, 116.3)  # width, front and rear edge
+KB_SCREWS = [(164.9, 84.2), (126.4, 83.9), (23.6, 94.3), (-49.1, 93.7), (-115.6, 93.1), (-179.0, 93.5), (64.1, 64.4), (-10.7, 63.8), (-78.2, 63.2), (-152.7, 60.7), (164.6, 46.3), (126.1, 46.0), (2.3, 26.2), (163.1, 7.6), (124.7, 7.3), (56.1, 7.7), (-97.9, 8.4), (-172.2, 8.8), (-37.9, -1.5),
+             (97.6, 94.5), (95.3, 35.8), (5.7, -1.2), (-64.5, 27.5), (-160.7, 17.6), (-137.9, -1.3)]  # fmt: skip
+KB_HOLE = (-120.8, 27.2)  # the one hole of the photo that is left without a screw: ESTIMATE which
+LAMPS = ((-171.9, 17.1), (-171.9, -1.5))  # pins of the two lamps
+LAMP_CUT = (-177.4, -166.4, -7.0, 23.0)  # opening in the rubber sheet round them
+KB_LEAD = (-137.2, -5.2)  # middle of the row of the flat lead
+LID_SCREWS = [(144.0, 112.4), (45.0, 112.4), (-53.0, 112.0), (-151.3, 111.8), (186.7, 37.5), (-186.7, 37.5)]
+LID_FRONT = [(142.0, -18.0), (62.0, -18.0), (-50.0, -18.0), (-138.0, -18.0)]
 # fmt: on
 
 
