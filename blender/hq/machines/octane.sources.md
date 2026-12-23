@@ -7,6 +7,7 @@ Short names: `ref/muut/octane/` = M; `tyo/octane/ref/` = T; both outside the rep
 FRONT = M/irixnet-octane-front-1802.jpg, SIDE = M/irixnet-octane-side-1802.jpg, DOOR = M/irixnet-octane-door-1802.jpg, BACK = M/irixnet-octane-back-1802.jpg
 (later "sgi" print, same mouldings; lens data in the files); FS90 / FS93 = T/inside/FS0310090.jpg / FS0310093.jpg and VF / VR / VL = M/vcnet-SGI_Octane_front / rear / rear-label.jpg (original model).
 m-N, k1 = T/fuel-set/ (an Octane2, same mouldings, blue). CF, CO, CD = SGI_Octane_Front, SgiOctane, SgiOctaneOpenDoor in M/sgi-ohje/_commons/ (Wikimedia Commons, original front; authors and licences in source.txt there).
+RECESS, SLOTS, PLATE, PORTS, STRAIGHT, FOOT = video frames in massa/ref/video-frames/octane/ (etuluukku-auki, katto-ja-ylaraot, takakilpi, the four port close-ups, takaa-suoraan, kuutiologo-ja-jalusta; links in LAHTEET.md there; reference only).
 OG = Octane Workstation Owner's Guide 007-3435 (figures and chapter 7).
 
 "SCALED (camera)" = the photo's camera was solved from its lens data, SGI's outside size and connectors of standard size, then the point was read in mm. Spread between photos 1-3 mm.
@@ -19,28 +20,28 @@ OG = Octane Workstation Owner's Guide 007-3435 (figures and chapter 7).
 | Width | the solved cameras alone give 282-289 mm; SGI's 279.4 is used | FRONT, SIDE, BACK | note |
 | Roof, front and side curves | roof arched both ways; the front's belly is deepest near the light bar and the top leans back; side joint, seam at x -91 (top) to -20 (bottom) | cameras of m-8, m-9, m-10, SIDE, FRONT and FS90 solved from the case's corners, joints and slots; CF agrees | SCALED (camera), depth +-4 mm: no photo is straight from the side |
 | Left strip | about 5 mm lower than the door at the front, level from 95 mm before the rear; rear rim set 6 mm forward left of x -73 | FS90, BACK, FS93 | SCALED (camera) |
-| Side slots | four a side, y -246/-185, -165/-127, -104/-78, -53/-40, with slanting rib faces, rolled roof edge, mesh behind | SIDE | SCALED (camera); depth of the roll and of the mesh ESTIMATE |
+| Side slots | four a side, y -246/-185, -165/-127, -104/-78, -53/-40, with slanting rib faces, rolled roof edge, brown mesh behind | SIDE, SLOTS | SCALED (camera); depth of the roll and of the mesh ESTIMATE |
 | Same slots on the left side | mirrored; the photos show them only at an angle | FS90, FRONT, OG fig. 1-3 | SCALED |
-| Light bar | clear bar over the full width, shut: dark edge with thin bright lines at height 236; 19 mm deep, bare when the door is open | FS90, CF, CO; depth from DOOR, CD | height SCALED +-3 mm, depth SCALED, thickness ESTIMATE |
+| Light bar | clear bar over the full width, shut: dark edge with thin bright lines at height 236; 19 mm deep at the left, running out to 5 mm at the right, bare when the door is open | FS90, CF, CO; depth from DOOR, CD, RECESS | height SCALED +-3 mm, depth SCALED, thickness ESTIMATE |
 | OCTANE lettering | 85 mm long, O 18.7 x 11.9 mm, small capitals 6.1 mm, traced letter by letter | VF, FS90; CF agrees | SCALED |
 | Cube and "SiliconGraphics" | cube radius 9.7 mm at x 0.6, standing on the surface, pale metal a little warmer than the grey name; name 52.4 mm long | FS90, VF; size and tint CF, CO, CD | SCALED, tint ESTIMATE between photos |
-| Behind the door | closed recess, two blank drive panels (darker and smoother) in a raised frame, vent grid of 6 rows of 14, power button, reset hole, zinc end of the lockbar | DOOR, CD, m-2, m-12 | SCALED (camera); black flange behind the panels ESTIMATE |
-| Door arm | solid grey plate with two prongs round the switches and a pin below | DOOR, m-2, m-12, CD, M/vcnet front with the door swung | SCALED; its place with the door shut (folded into the recess) ESTIMATE |
-| Signs beside power and reset | bar in a broken ring; arrow ring | m-12, CD | SCALED |
+| Behind the door | closed recess, two blank drive panels (97.6 mm wide, openings 36.5 mm high) in a raised frame, 6 rows of 14 holes 5.1 x 5.0 mm with a slanting lip under each, power button in the case's teal, black reset hole, zinc end of the lockbar | RECESS (straight on; scale from the 7.34 mm pitch), DOOR, CD, m-2, m-12 | SCALED +-1 mm; black flange behind the panels ESTIMATE |
+| Door arm | solid grey plate 115 mm high, two prongs round the 41 mm wide switch plate, a pin below | RECESS, DOOR, m-2, m-12, CD | SCALED; its place with the door shut (folded into the recess) ESTIMATE |
+| Signs beside power and reset | bar in a broken ring; arrow ring | m-12, CD, RECESS | SCALED |
 | Base | dark tray with a closed finger scoop at the seam | FS90, FRONT, SIDE, m-8, CF | SCALED; underside and feet ESTIMATE. The teal tabs over the base in CF are taken as a badly seated bezel: no other photo shows them |
 | Rear frame, louvres, boss | one casting up to both corners, four louvres shortening downwards, boss in the second, fan opening 87 mm | FS93, BACK, m-13 | SCALED (camera) |
-| Type plate | 133 x 28.6 mm; only the words that can be read are printed: the FCC sentence is in fragments, "CMNB015ANF" as far as it is legible | VL, BACK | SCALED, text PARTLY READ |
+| Type plate | 133 x 28.6 mm, silver foil with dark teal print (it turns dark with light print only against a flash, as in VL); address of the US-made machine from VL, the test sentence from PLATE; "CMNB015ANF" without its last digits, which differ between machines | VL, PLATE, BACK, STRAIGHT | SCALED, text READ |
 | CPU label | three fields, bar code sticker left out | BACK | SCALED |
-| System module | order, places and signs of all ports; Ethernet notch to the left | FS93, BACK, m-16; order also OG p. 28 (named drawing) | SCALED (camera); connector sizes standard |
+| System module | order, places and signs of all ports; Ethernet notch to the left, network sign beside it | FS93, BACK, m-16, PORTS; order also OG p. 28 (named drawing) | SCALED (camera); connector sizes standard |
 | XIO module | original layout: one graphics board (13W3, stereo DE-9), two blanks | FS93, VR | SCALED (camera) |
 | PCI blank, power supply, fan guard, black rod handle | supply 131 x 120 mm, 38 mm proud; blank plate, so the 413 mm depth that SGI gives with a PCI module does not apply | FS93, BACK; depth from SGI (375 against 337 mm) | SCALED / MEASURED |
 | Mains inlet | under the supply, earth pin down | OG fig. 1-2 | SCALED, pin side ESTIMATE |
 | Latches | four blue-black heads with captive screws, screws driven home | FS93, m-14, m-15 | SCALED; thickness ESTIMATE |
 | Chassis under the cover | plain sheet box, so that the case is not empty from outside | OG chapter 7, T/inside | ESTIMATE, to be replaced when the machine is made to open |
 | Keyboard | RT6856T, SGI 062-0002-001, granite; 101 keys, panel with three lamps | T/fuel-set/k1-k4, ss-key-granite | SCALED on the 19.05 mm key pitch; side profile ESTIMATE |
-| Mouse | three buttons, blunt front, button line bowed towards the lead, 66 x 114 mm; dimples left out | T/fuel-set/ss-key-granite, VF | SCALED; height 34 mm ESTIMATE |
+| Mouse | oval, three buttons with a soft hollow in each, blunt front, button line bowed towards the lead, 66 x 114 mm | VF, T/fuel-set/ss-key-granite, Commons "Octane and SGI CRT monitor" (three Octane sets) | SCALED; height 34 mm ESTIMATE. The speckled mouse with round dimples in the video frames (part 063-0001-001, family S100) is another model |
 | Monitor lead | granite 13W3 lead with ferrite; route on the desk | VR, OG fig. 1-3 | SCALED; route ESTIMATE |
-| Colours | teal #245a67, base #424b52 | FS90, FRONT, SIDE, BACK, CF, CO | ESTIMATE between flash and daylight photos; red kept clear of zero, as in all six |
+| Colours | teal #245a67, base #424b52 | FS90, FRONT, SIDE, BACK, CF, CO | ESTIMATE between flash and daylight photos |
 
 ## Reference views
 

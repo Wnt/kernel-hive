@@ -60,7 +60,13 @@
    ],
    13,
    1200,
-   1200
+   1200,
+   [
+    "keyboard",
+    "mouse",
+    "cables",
+    "mon_1600sw"
+   ]
   ],
   "ylhaalta": [
    [
@@ -307,18 +313,24 @@
   ],
   "pohja": [
    [
-    0.49,
-    -0.5,
-    0.37
+    0.19,
+    -0.62,
+    -0.0301
    ],
    [
     0.19,
-    0.02,
+    0.0,
     -0.03
    ],
-   24,
+   28,
    1200,
-   1200
+   1200,
+   [
+    "keyboard",
+    "mouse",
+    "cables",
+    "mon_1600sw"
+   ]
   ],
   "auki": [
    [
@@ -597,7 +609,7 @@
   "dims": [
    [
     "Computer",
-    "229 x 305 x 267 mm (Silicon Graphics' data sheet; photos give the same within one per cent); 278 mm deep with the base's tray"
+    "229 x 305 x 267 mm (Silicon Graphics' data sheet; photos give the same within one per cent); 281 mm deep with the base's tray"
    ],
    [
     "Outline",
@@ -613,7 +625,7 @@
    ],
    [
     "Estimates",
-    "Underside, rear half of the slots on the right side, depth of the crease on the front, depth of the side sockets and levers, height of the keyboard, course of the leads"
+    "Depth of the steps on the underside, depth of the crease on the front, depth of the side sockets and levers, height of the keyboard, course of the leads"
    ]
   ],
   "cams": [
