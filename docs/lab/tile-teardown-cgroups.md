@@ -96,3 +96,24 @@ detected and repaired in ~45 s (`livewatch: guest unresponsive; relaunching MAME
 (`0::/system.slice/qcap-<tile>-<ts>.scope`), so it dies with the service too.
 Verified on the real framebuffer, not the log: the shm screendump showed the
 guest re-running its "Starting up the system…" boot.
+
+## When the emulator dies by itself (QEMU stations)
+
+The daemon holds one end of QEMU's dbus-display socket. When QEMU is gone
+(abort, kill, the guest powering itself off) the kernel hangs that socket up, and
+the daemon exits with code 87 after `SH_GUEST_LOST_SECS` (default 5, PVE stations
+60, `0` = never). `Restart=on-failure` then runs `ensure-station-qemu.sh`, which
+launches QEMU from its golden (`streamhost/src/capture/guest_lost.rs`). Before
+2026-12-23 the daemon stayed up and served the last frame until somebody restarted
+the unit.
+
+- **Stopped on purpose:** `systemctl stop` and `restart` end the daemon with
+  SIGTERM inside that wait, and systemd does not restart a unit it was told to stop.
+- **Crash loop:** a guest that dies within 5 minutes of its daemon's start doubles
+  the wait: 5, 10, 20 s and so on up to 5 minutes. The count is in
+  `/run/streamhost/guest-lost/<station>` and starts over after one good run.
+- **Working on a station's QEMU by hand:** stop the unit first; killing only QEMU
+  now brings it back within seconds.
+
+Stations with another emulator (MAME, VICE, Iris) are not covered here: they have
+their own watchdogs in their launchers.
