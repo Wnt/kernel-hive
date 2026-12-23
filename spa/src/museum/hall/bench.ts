@@ -31,6 +31,7 @@ const smooth = (k: number) => k * k * (3 - 2 * k);
 
 export class Bench {
   private machine: HallMachine | null = null;
+  private unit: Unit | null = null;
   private kit: Kit | null = null;
   private say: (state: BenchState) => void = () => {};
   private t = 0;
@@ -68,18 +69,18 @@ export class Bench {
   get chosen(): Object3D[] { return this.part ? [this.part.node] : []; }
 
   /** Fetches the parts and begins; false when something else was asked for meanwhile. */
-  async open(machine: HallMachine, place: Place, { unit, open }: Unit, say: (state: BenchState) => void) {
+  async open(machine: HallMachine, place: Place, unit: Unit, say: (state: BenchState) => void) {
     this.asked += 1;
     const { asked } = this;
-    const kit = await this.exact.fetchKit(machine, unit);
+    const kit = await this.exact.fetchKit(machine, unit.unit);
     if (asked !== this.asked) {
       this.exact.dropKit(kit.scene);
       return false;
     }
     const { near } = this;
     this.empty();
-    this.exact.standKit(machine, kit.scene);
-    Object.assign(this, { machine, kit, say, near, leaving: false, turn: { ...HOME } });
+    this.exact.standKit(machine, kit.scene, unit);
+    Object.assign(this, { machine, unit, kit, say, near, leaving: false, turn: { ...HOME } });
     this.boxes = Array.from({ length: kit.steps.length + 1 }, (_, step) => {
       kit.set(step);
       return new Box3().setFromObject(kit.scene);
@@ -89,7 +90,7 @@ export class Bench {
     if (machine.floor) this.turn.pitch = 0.2;
     // What the parts would run into makes room: neighbours and the card.
     const room = this.boxes.reduce((all, box) => all.union(box), new Box3()).expandByScalar(0.04);
-    const away = [machine];
+    const away = unit.joined ? [] : [machine]; // whose shade goes
     this.put = machine.card ? [machine.card.mesh] : [];
     this.tall = [];
     for (const other of place.machines) {
@@ -114,7 +115,7 @@ export class Bench {
       this.redraw();
     }).catch((error: unknown) => console.warn('[museum]', error));
     this.show(0);
-    this.to(open);
+    this.to(unit.open);
     return true;
   }
 
@@ -169,12 +170,12 @@ export class Bench {
   }
 
   private show(t: number) {
-    if (!this.kit || !this.machine) return;
+    if (!this.kit || !this.machine || !this.unit) return;
     this.t = t;
     this.kit.set(t);
     // Whole, it is the closed model again, with its picture and its leads.
     this.kit.scene.visible = t > 0;
-    this.exact.hide(this.machine, t > 0);
+    this.exact.hide(this.machine, t > 0, this.unit);
     this.table?.show(t > 0);
   }
 
@@ -280,12 +281,12 @@ export class Bench {
   }
 
   private empty() {
-    if (!this.kit || !this.machine) return;
+    if (!this.kit || !this.machine || !this.unit) return;
     for (const thing of this.put) thing.visible = true;
-    this.exact.hide(this.machine, false);
+    this.exact.hide(this.machine, false, this.unit);
     this.exact.dropKit(this.kit.scene);
     this.table?.dispose();
-    Object.assign(this, { kit: null, table: null, machine: null, part: null, put: [], t: 0, goal: 0, near: 0 });
+    Object.assign(this, { kit: null, table: null, machine: null, unit: null, part: null, put: [], t: 0, goal: 0, near: 0 });
     this.redraw();
   }
 }
