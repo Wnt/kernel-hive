@@ -153,7 +153,7 @@ def open_kit(a, arts):
         "panel_cover",
         "Cover",
         [],
-        [slide(3, (0, 440, 0), 0, 0.55), slide(3, (400, 0, 0), 0.55, 0.8), slide(3, (0, -300, 0), 0.8, 1)],
+        [slide(3, (0, 440, 0), 0.1, 0.55), slide(3, (400, 0, 0), 0.55, 0.8), slide(3, (0, -300, 0), 0.8, 1)],
         "Top, one side and bottom are a single sheet.",
         got["panel_cover"],
         ao=(1024, 1024),
@@ -197,6 +197,8 @@ def open_kit(a, arts):
         ],
         "34 wires.",
     )
+    # the whole tower comes forward while the cover slides off behind it, so that the cover clears the wall of the niche
+    forward = [slide(3, (0, -140, 0), 0, 0.2), slide(3, (0, 140, 0), 0.8, 1)]
     card_at = (0, 311, 118)
     add("card_video", "Graphics card", [boards.graphics(m, arts), *card_top(m, arts)], [slide(5, (0, -2.2, 0), 0, 0.04), slide(5, (-11, 0, 0), 0.04, 0.12), slide(5, (0, -21.3, 0), 0.12, 0.2), slide(5, (-179, 0, 0), 0.2, 0.44),
          turn(5, card_at, (-1, 1, 1), 120, 0.44, 1), slide(5, (-420, -176.5, 190), 0.44, 1)],
@@ -286,7 +288,7 @@ def open_kit(a, arts):
         [
             slide(8, (0, 22, 0), 0.1, 0.2),
             slide(8, (-190, 0, 0), 0.2, 0.45),
-            slide(8, (0, -430, -150), 0.45, 0.75),
+            slide(8, (0, -385, -150), 0.45, 0.75),
             slide(8, (190, 0, 0), 0.75, 1),
         ],
         "Empty: the hard disk had been taken out.",
@@ -347,7 +349,7 @@ def open_kit(a, arts):
             "72 pins, 8 MB. They work in pairs.",
             parent="mainboard",
         )
-    return {"parts": parts, "steps": STEPS, "replaces": ["system"], "at": (0, 0, 0)}
+    return {"parts": parts, "steps": STEPS, "replaces": ["system"], "at": (0, 0, 0), "motions": forward}
 
 
 def card_top(m, arts):

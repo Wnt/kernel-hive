@@ -6,6 +6,7 @@ import math
 
 import geo
 
+from machines import deskproen_layout as lay
 from machines.deskproen_boards import Kit, spot
 from machines.deskproen_case import H
 from machines.gateway_units import slot_hole
@@ -340,6 +341,8 @@ def frame(m, arts):
 def lock_lead(m, arts):
     """The two white leads of the solenoid that locks the hood."""
     k = Kit(arts)
+    x, y, z = spot(*lay.LOCK, 2.2)
+    k.at(x, y, z).box(6.0, 10.6, 5.4, "white", floor=True)
     x, y, _ = spot(269, 26)
     for s in (-1, 1):  # white leads from the lock, looped once
         k.at().lead(

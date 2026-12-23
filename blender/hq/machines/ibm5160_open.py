@@ -234,7 +234,7 @@ def open_kit(m, arts, at):
     mv = op.move
     add("chassis", "Chassis", chassis(m, arts), [], "Steel pan with the drive bay and the rear panel.", ao=(1024, 1024))
     add("panel_cover", "Cover", unit.bezel(m, arts) + unit.cover(m, arts),
-        [during(0, 0.6, mv, 2, (0, -420, 0)), during(0.6, 1, mv, 2, (-470, 0, 0))], "Front moulding and sheet steel in one piece.", ao=(1024, 1024))  # fmt: skip
+        [during(0, 0.6, mv, 2, (0, -420, 0)), during(0.6, 1, mv, 2, (-470, 0, 0)), during(0.85, 1, mv, 2, (0, 45, 0))], "Front moulding and sheet steel in one piece.", ao=(1024, 1024))  # fmt: skip
     add("screws_cover", "Cover screws", rear.cover_screws(m), [mv(1, (0, 45, 0))], "Five hexagon screws at the rear.")
     fd, hd = ribbons(arts)
     add(
@@ -390,4 +390,6 @@ def open_kit(m, arts, at):
         "Four banks of nine 64-kilobit chips: 256 KB with parity.",
         parent="mainboard",
     )
-    return {"parts": parts, "steps": STEPS, "replaces": ["system"], "at": at}
+    # the whole machine makes room at the left: its cover has to lie on the same table
+    aside = [during(0.6, 1, mv, 2, (160, 0, 0))]
+    return {"parts": parts, "steps": STEPS, "replaces": ["system"], "at": at, "motions": aside}

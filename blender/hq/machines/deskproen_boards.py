@@ -190,7 +190,8 @@ def small(k):
     k.at(a - 2.6, h, 0).box(4.6, 9.4, 3.2, "white", z=0.2)
     k.at(a - 4.6, h, 0).box(1.0, 9.4, 8.6, "white", z=0.2)
     a, h = lay.LOCK
-    k.at(a, h, 0).box(10.6, 6.0, 7.4, "white", z=0.2)
+    k.at(a, h, 0).box(10.6, 6.0, 1.8, "white", z=0.2)  # its plug is on the lead
+    pins(k, lay.grid(a, h, 2, 1, 2.54, 0), 6.0, 0.1)
     a, h = lay.SPEAKER
     k.at(a, h, 0).box(5.6, 8.4, 6.0, "white", z=0.2)
     a, h, w, t = lay.SERIAL
