@@ -11,7 +11,8 @@
         {
           "steps": [
             "Double-click REVERSI.EXE, or CALC.EXE, or CLOCK.EXE.",
-            "Start another one. The windows share the screen side by side, like tiles; they do not overlap.",
+            "The Executive is now the small disk at the bottom left. Double-click it to get the list back, and start another program.",
+            "The windows share the screen like tiles; they do not overlap.",
             "Click a window to use it."
           ]
         },
@@ -19,7 +20,7 @@
           "p": "From the keyboard, a letter jumps to the next file that begins with it, and Enter starts it. N and Enter opens the Notepad."
         },
         {
-          "note": "To close a window, open the box at its top left corner and choose Close."
+          "note": "To open a menu, hold the button down, move to the line you want, and let go. Double-click the box at the top left corner of a window to close it."
         }
       ]
     },
@@ -27,13 +28,17 @@
       "heading": "Paint, and play Reversi",
       "blocks": [
         {
-          "p": "PAINT.EXE has its tools along the top; hold the left button to draw. In Reversi you must trap the other colour between two of yours, and the traps turn over."
+          "p": "PAINT.EXE has its tools along the top; hold the left button to draw. In Reversi you are red: trap blue between two of yours, and it turns red. You may click where the pointer becomes a cross."
         },
         {
           "keys": [
             [
               "Click",
-              "Select, or choose from a menu"
+              "Select"
+            ],
+            [
+              "Hold, move, let go",
+              "Choose from a menu"
             ],
             [
               "Double-click",

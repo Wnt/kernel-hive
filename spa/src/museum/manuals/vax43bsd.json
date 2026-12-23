@@ -82,7 +82,7 @@
             ],
             [
               "?",
-              "Help"
+              "Help; then * for all the keys"
             ],
             [
               "Q, then y",
@@ -91,7 +91,7 @@
           ]
         },
         {
-          "p": "Prefer words? Type adventure, answer in plain English, and quit to stop."
+          "p": "Prefer words? Type wump to hunt the Wumpus in a cave. It says which tunnels leave your room: m moves, s shoots. Ctrl+C stops the game."
         }
       ]
     }

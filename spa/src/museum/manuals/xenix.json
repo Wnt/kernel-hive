@@ -45,17 +45,17 @@
       "heading": "Two people at one machine",
       "blocks": [
         {
-          "p": "Start a long listing on one screen and carry on working on another:"
+          "p": "Start something endless on one screen and carry on working on another:"
         },
         {
           "type": [
-            "ls -R /"
+            "yes hello"
           ]
         },
         {
           "steps": [
             "Press Alt+F2. This screen is free: type date.",
-            "Press Alt+F1 to see how the first one is doing.",
+            "Press Alt+F1: the first one is still saying hello.",
             "Press Ctrl+C to stop it."
           ]
         },
