@@ -1,9 +1,10 @@
 # DEC DECSYSTEM-2020 (KS10) cabinet, `ks10_racks`: what each detail is modelled from
 
-**The terminal is a stand-in.** The hall sets the finished VT100 on the table (`with` in the .json). No source found shows a VT100 (or a VT52) as the console of a 2020. DEC's own
-installation manual documents the LA36 printing terminal (M1 4.12.5 "LA36 CTY Cables", 6.4.1). The console line
-is an ordinary serial line of 110 to 9600 baud (M2 p. 3), so a VT100 can be connected to it.
-PENDING: request 175 (photos of a VT52), request 177 (a 2020 in use, showing its console terminal).
+**The terminals** are models of their own (`la36`, `vt52`), set in place by `with` in the .json.
+The LA36 is the console: T1 fig. 2-1 (p. 2-2) draws "LA36 CONSOLE TERMINAL" on the KS10, M1 4.12.5 (p. 4-14) tells how to connect "LA36 CTY Cables" to the transition plate.
+The VT52 is a user's terminal. ITS on the KS10 is used with one: the PDP-10/its project lists a VT52 for its `pdp10-ks` and `simh` builds (README, "Terminal Emulators") and
+keeps a DZ11 line for it (`build/simh/boot`). That is today's project, not a period record: no photo of a VT52 beside a 2020 has been found, so the pairing and both places are ESTIMATE.
+PENDING: request 177 (a 2020 in use, showing its terminals).
 
 Photos are in `ref/muut-lahteet-2026-12-22/ks10/`, private comparison material; all artwork is drawn.
 **C1** `kotelo-edesta-1`, **C2** `sisus-edesta-ovet-auki-2`, **C3** `kotelo-sivu-vasen-viisto-3`, **C4** `kotelo-sivu-oikea-viisto-4`,
@@ -32,9 +33,11 @@ A site preparation guide could not be had: bitsavers.org refused the request (HT
 | Feet | two black stabilisers, four levelling feet with the thread through the plate and a nut under it, four casters, black base rails, two round plugs | C1, C5 | SCALED; casters' swivel angles free |
 | Transition plate | black, 483 x 70; KLINIK, CTY 25-way; LP TAPE DISK Massbus, labels 6 under the connectors; arm with sloping gusset back to the rear post | K6, C6, C2, M1 fig. 4-4 | SCALED; height corrected by 50 to z 1228: C2 and C6, each with its camera fitted, agree; left arm K6, right arm mirrored: ESTIMATE; depth in the cabinet ESTIMATE |
 | 861C power control | 483 x 133, 12 outlets, switch, breaker with OFF, two lamps, three remote sockets; box stands forward of its ears | C6, M1 fig. 5-3 | SCALED; the 30 step and the box depth ESTIMATE |
-| Console cable | grey, grey hood, from CTY over the arm, down the cable space, out under the foot rail, up over the table's rear edge | K5, K6 | plug at CTY SCALED; route ESTIMATE; its terminal end is a stand-in |
+| Console cable | grey, grey hood, from CTY over the arm, down the cable space, out under the foot rail, along the floor behind the table to the LA36 | K5, K6 | plug at CTY SCALED; route ESTIMATE |
+| Joint with the LA36's cord | in-line plug and socket on the floor behind the LA36, 50 long with its strain relief | T1 fig. 2-1 note 4: "BC03M-25 provided with processor. BC03M-9 provided with terminal", so two cables in series | two cables: document; the connectors' look and place ESTIMATE; the real cables are longer |
+| VT52's line | its plug lies unconnected on the table | none | OURS: the wall of H317-E sockets it would go to is inside the cabinet |
 | Colours | door cooler grey than the end panels, orange, charcoal rear | C1, C5 | judged by eye |
-| Table | 900 x 760 x 730, laminate top, square legs | none | OURS, not DEC's: a neutral place for the terminal |
+| Table | 900 x 900 x 730, laminate top, square legs | none | OURS, not DEC's: carries the VT52 and its cords |
 | Floor pan | dark sheet | none | ESTIMATE: hides the empty cabinet's floor behind the lower slots |
 
 ## Width
@@ -49,7 +52,7 @@ DEC's table is in whole inches and says 27 (686 mm). Four photos say 700:
 
 Height by the same scale: 1511 in C2, against DEC's 1524; the feet can be screwed up and down.
 
-Left out: frog and collection stickers, embossed asset tapes, seller labels, ground wires, mains lead, card cage, power supply,
+Left out: the VT52's line to the cabinet, both terminals' mains sockets, frog and collection stickers, embossed asset tapes, seller labels, ground wires, mains lead, card cage, power supply,
 ribbon cables, H317-E terminal panels, cable clamps, UL sticker (only the UL sticker is still missing in the version that opens, see "Inside").
 
 | View | Photo path |
