@@ -340,6 +340,8 @@ export async function buildPlace(part: TourPart, shelf: TextureShelf): Promise<P
   (shining.middle.value as Vector3).set(0, part.walk.door ? 1.8 : 3, 0).applyEuler(group.rotation).add(group.position);
 
   const walls: Mesh[] = [];
+  // One shape at a time with a pause between them, so that a visitor already walking about is not held up.
+  let smoothing: Promise<unknown> = Promise.resolve();
   await Promise.all(spec.meshes.map(async (mesh) => {
     const material = spec.materials[mesh.material];
     const geometry = new BufferGeometry();
@@ -359,7 +361,8 @@ export async function buildPlace(part: TourPart, shelf: TextureShelf): Promise<P
     const finish = finishOf(mesh.material);
     if (finish) {
       defines.SHINE = '';
-      smoothNormals(geometry);
+      smoothing = smoothing.then(() => new Promise((resolve) => { setTimeout(resolve); })).then(() => smoothNormals(geometry));
+      await smoothing;
     }
     const built = new Mesh(geometry, shader(defines, {
       ...shared, map: { value: map }, lightMap: { value: lightMap },
