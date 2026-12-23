@@ -175,7 +175,7 @@ desktop. The page is in the output bin about 25 s later.
 |---|---|
 | Driver | Apple **LaserWriter 8.5.1** (October 1997), Easy Install over the 8.3.4 that System 7.5.3 brings. It adds ColorSync, Desktop Printer Extension/Spooler and PrintingLib; Desktop Printer Utility is in `Apple Extras:Apple LaserWriter Software`. |
 | Transport | **LPR** to `10.99.0.50:515`, queue `raw`, over **MacTCP 2.0.6**. Open Transport is not needed: PrintingLib has a MacTCP sender and uses it when the system has no Open Transport. |
-| PPD | our own [`hpm477.ppd`](../../scripts/build-guests/tiles/macos753-print/hpm477.ppd) (level 3, colour, A4 default, duplex), in `Extensions:Printer Descriptions` as `HP Color LaserJet M477` |
+| PPD | our own [`hpm477.ppd`](../../scripts/build-guests/tiles/macos753-print/hpm477.ppd) (level 3, colour, duplex; Page Setup still opens at US Letter, the driver's own default, and the printer lays it on A4), in `Extensions:Printer Descriptions` as `HP Color LaserJet M477` |
 | Sender | the job comes from 10.99.0.23, user `Visitor`, host `Quadra800` (Sharing Setup: owner `Visitor`, Macintosh `Quadra 800`; with those empty the driver sends the literal words `username` and `hostname`) |
 | Printing | in the background (Desktop PrintMonitor); the visitor goes on working |
 
