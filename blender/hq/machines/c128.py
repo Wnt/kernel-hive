@@ -115,3 +115,6 @@ def build(a, arts):
         },
         "bays": {"computer": ((x - 200, y - 30, 8), (x + 3, y + 138, 28)), "computer_right": ((x + 19, y - 30, 8), (x + 196, y + 138, 28))},
     }  # fmt: skip
+
+
+from machines.c128_open import open_art, open_kit  # noqa: E402,F401
