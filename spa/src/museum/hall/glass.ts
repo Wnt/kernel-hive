@@ -52,6 +52,11 @@ export class Glass {
     this.redraw();
   }
 
+  /** Takes the picture away from the machines of a room that is left. */
+  forget(machines: HallMachine[]) {
+    if (this.live && machines.includes(this.live.machine)) this.show(null, null);
+  }
+
   usable(machine: HallMachine) {
     if (machine.body) return hasScreen(machine.body);
     const model = this.exact.model(machine);

@@ -5,6 +5,7 @@ import {
   Mesh, MeshBasicMaterial, ShaderMaterial, WebGLRenderTarget,
   type Material, type Object3D, type PerspectiveCamera, type Scene, type Texture, type WebGLRenderer,
 } from 'three';
+import { keepOnCard, LEAN } from './lean';
 
 const AT_ONCE_MS = 4;
 const next = () => new Promise((resolve) => { setTimeout(resolve, 12); }); // also in a hidden tab
@@ -48,6 +49,7 @@ export async function warm(root: Object3D, scene: Scene, renderer: WebGLRenderer
       began = performance.now();
     }
   }
+  if (LEAN && !stopped()) keepOnCard(root, renderer);
   point.dispose();
   plain.dispose();
 }

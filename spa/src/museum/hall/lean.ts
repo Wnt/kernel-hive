@@ -1,0 +1,105 @@
+// What a phone keeps of the hall. Its graphics memory is the system's own, and
+// Android stops programs when that runs out: first the screen recorder, then the
+// page itself. So a phone gets smaller pictures and lets go of what is out of sight.
+import { ImageBitmapLoader, Mesh, type Material, type Object3D, type Texture, type WebGLRenderer } from 'three';
+import type { GLTFLoaderPlugin, GLTFParser } from 'three/addons/loaders/GLTFLoader.js';
+
+export const LEAN = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+
+/** Longest sides in pixels: of the pictures one sees, and of those that only shape the shine. */
+export interface Sizes { color: number; other: number }
+export const NEAR_SIZES: Sizes = { color: 2048, other: 1024 };
+export const FAR_SIZES: Sizes = { color: 1024, other: 512 };
+/** The baked light of a part, and the pictures all rooms share. */
+export const BAKED_SIZE = 2048;
+export const ATLAS_SIZE = 3072;
+
+const AS_IS = { imageOrientation: 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' } as const;
+
+/** What a picture of w x h becomes when neither side may be longer than `most`. */
+export function fitted(w: number, h: number, most: number): [number, number] {
+  const share = Math.min(1, most / Math.max(w, h));
+  return [Math.max(1, Math.round(w * share)), Math.max(1, Math.round(h * share))];
+}
+
+export async function shrink(bitmap: ImageBitmap, most: number): Promise<ImageBitmap> {
+  const [w, h] = fitted(bitmap.width, bitmap.height, most);
+  return w === bitmap.width && h === bitmap.height ? bitmap : resized(bitmap, w, h);
+}
+
+/** The picture in another size, in place of the one given. */
+export async function resized(bitmap: ImageBitmap, w: number, h: number): Promise<ImageBitmap> {
+  const small = await createImageBitmap(bitmap, { ...AS_IS, resizeWidth: w, resizeHeight: h, resizeQuality: 'high' });
+  bitmap.close();
+  return small;
+}
+
+// Whole pictures are large, so no more than one is open at a time.
+let opening: Promise<unknown> = Promise.resolve();
+
+/** Loads a model's pictures no larger than `most`. */
+class SmallLoader extends ImageBitmapLoader {
+  constructor(private most: number) { super(); }
+
+  override load(url: string, onLoad?: (data: ImageBitmap) => void, _?: unknown, onError?: (error: unknown) => void) {
+    const blob = fetch(url).then((response) => response.blob());
+    const made = opening.then(async () => shrink(await createImageBitmap(await blob, AS_IS), this.most));
+    opening = made.catch(() => {});
+    made.then(onLoad, onError);
+  }
+}
+
+interface TextureDef { source?: number; extensions?: { EXT_texture_webp?: { source: number } } }
+interface MaterialDef { pbrMetallicRoughness?: { baseColorTexture?: { index: number } }; emissiveTexture?: { index: number } }
+
+/** Which textures of a file one sees as pictures. */
+export function pictured(materials: MaterialDef[]): Set<number> {
+  return new Set(materials
+    .flatMap(({ pbrMetallicRoughness: surface, emissiveTexture }) => [surface?.baseColorTexture?.index, emissiveTexture?.index])
+    .filter((index) => index !== undefined));
+}
+
+/** Takes the place of the loader's own way to a texture. */
+export const smallTextures = ({ color, other }: Sizes) => (parser: GLTFParser): GLTFLoaderPlugin => {
+  const { textures = [], materials = [] } = parser.json as { textures?: TextureDef[]; materials?: MaterialDef[] };
+  const seen = pictured(materials);
+  const loaders = { color: new SmallLoader(color), other: new SmallLoader(other) };
+  return {
+    name: 'EXT_texture_webp',
+    loadTexture(index) {
+      const { source, extensions } = textures[index];
+      const image = extensions?.EXT_texture_webp?.source ?? source;
+      if (image === undefined) return null;
+      return parser.loadTextureImage(index, image, seen.has(index) ? loaders.color : loaders.other)
+        .then((texture: Texture | null) => {
+          if (texture) texture.userData.single = true;
+          return texture!;
+        });
+    },
+  };
+};
+
+/** Once a model's pictures are on the graphics card the page needs no copy of its own. */
+export function keepOnCard(root: Object3D, renderer: WebGLRenderer) {
+  const pictures = new Set<Texture>();
+  root.traverse((part) => {
+    if (!(part instanceof Mesh)) return;
+    for (const material of [part.material as Material | Material[]].flat()) {
+      for (const value of Object.values(material)) {
+        const texture = value as Texture | null;
+        if (texture?.isTexture && texture.userData.single) pictures.add(texture);
+      }
+    }
+  });
+  // Several textures can share one image, so none is closed before all are there.
+  for (const texture of pictures) renderer.initTexture(texture);
+  for (const texture of pictures) (texture.image as ImageBitmap).close();
+}
+
+/** The rooms to let go of: all but the one the visitor is in or on the way to, and the
+ *  nearest others, `kept` in all. The entrance hall stays. */
+export function roomsToLeave(rooms: { part: number; far: number; needed: boolean }[], kept: number): number[] {
+  return rooms.filter(({ part }) => part > 0)
+    .sort((a, b) => Number(b.needed) - Number(a.needed) || a.far - b.far)
+    .slice(kept).filter(({ needed }) => !needed).map(({ part }) => part);
+}

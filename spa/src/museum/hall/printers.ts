@@ -49,7 +49,7 @@ export class Printers {
     this.waking.add(machine);
     try {
       const { scene } = await this.exact.fetchKit(machine, 'm477');
-      if (this.closed || (machine.sign && this.guest?.machine !== machine)) { this.exact.dropKit(scene); return; }
+      if (this.closed || !this.exact.has(machine) || (machine.sign && this.guest?.machine !== machine)) { this.exact.dropKit(scene); return; }
       const rig = new PrinterRig(scene, this.redraw, machine.sign !== undefined);
       this.exact.standIn(machine, scene);
       rig.stand();
@@ -118,6 +118,15 @@ export class Printers {
     machine.holder.removeFromParent();
     disposeTree(machine.holder);
     this.redraw();
+  }
+
+  /** The printers of a room that is left. */
+  forget(place: Place) {
+    for (const machine of place.machines) {
+      this.rigs.get(machine)?.dispose();
+      this.rigs.delete(machine);
+      this.states.delete(machine);
+    }
   }
 
   /** What of the printer in use a ray hits first; null beside it. */

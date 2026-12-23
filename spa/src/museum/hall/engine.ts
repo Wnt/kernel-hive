@@ -13,10 +13,11 @@ import { Glass } from './glass';
 import { Ground, placed } from './ground';
 import { KeyBeds } from './keybed';
 import type { KitPart } from './kit';
+import { LEAN, roomsToLeave } from './lean';
 import { Loupe } from './loupe';
 import { Outline } from './outline';
 import { drawBoard, drawCard, fontsReady, type Label } from './paper';
-import { buildPlace, gainOf, printCard, type HallMachine, type Place, type TourPart, type Unit } from './place';
+import { buildPlace, gainOf, lightOf, printCard, type HallMachine, type Place, type TourPart, type Unit } from './place';
 import { FURNITURE } from './guest';
 import { Printers } from './printers';
 import { Seat, screensOf } from './seat';
@@ -29,12 +30,18 @@ const CRIMSON = '#94131a';
 const REACH = { machine: 3.4, card: 3.4, apart: 3.4, away: 3.4, board: 6 };
 /** Metres from a door at which one waits for its room. */
 const DOORSTEP = 4;
+/** Metres from a door at which its room is fetched. */
+const COMES = LEAN ? 9 : 13;
+/** Rooms a phone holds besides the entrance hall. */
+const ROOMS = 2;
 interface Events {
   /** Something in view changed that the page shows in words. */
   onMove: (state: { part: number; arrived: boolean; waiting: boolean }) => void;
   /** What the visitor is looking at or pointing to, or null. */
   onThing: (thing: Thing | null) => void;
   onError: (error: unknown) => void;
+  /** The graphics card was taken away and given back empty: all has to be made anew. */
+  onLost: () => void;
   /** The visitor walked away from the printer that had come beside a machine. */
   onPrinterLeft?: () => void;
 }
@@ -116,6 +123,7 @@ export class Hall {
     this.veils = tour.parts.map((part) => this.veil(part));
     this.resizing = new ResizeObserver(() => this.resize());
     this.resizing.observe(canvas.parentElement!);
+    canvas.addEventListener('webglcontextrestored', events.onLost);
     this.resize();
   }
 
@@ -140,7 +148,7 @@ export class Hall {
     this.visitor.stand(stop.at, stop.view);
     this.renderer.setAnimationLoop((now) => this.frame(now));
     // On a phone a room comes when one heads for it; elsewhere all come in time.
-    if (window.matchMedia('(pointer: coarse)').matches) return;
+    if (LEAN) return;
     // Nobody waits for them: the hall is open as soon as the visitor stands in it.
     void this.fetchRest();
   }
@@ -169,6 +177,33 @@ export class Hall {
       throw error;
     });
     return this.coming[index]!;
+  }
+
+  /** Gives a room's memory back; its door glows again until it is fetched anew. */
+  private leave(index: number) {
+    const place = this.places[index];
+    if (!place) return;
+    this.places[index] = null;
+    this.coming[index] = null;
+    this.glass.forget(place.machines);
+    this.printers.forget(place);
+    this.exact.removePlace(place);
+    this.scene.remove(place.group);
+    disposeTree(place.group);
+    this.shelf.drop(lightOf(this.tour.parts[index]));
+    const veil = this.veils[index];
+    if (veil) this.scene.add(veil);
+  }
+
+  /** Which rooms a phone need not hold. */
+  private spare(part: number): Set<number> {
+    if (!LEAN || this.away) return new Set();
+    const [x, z] = this.visitor.at;
+    return new Set(roomsToLeave(this.veils.map((veil, i) => ({
+      part: i,
+      far: veil ? Math.hypot(veil.position.x - x, veil.position.z - z) : 0,
+      needed: i === part || i === this.goal?.part,
+    })), ROOMS));
   }
 
   private standBoards(hall: Place) {
@@ -529,10 +564,12 @@ export class Hall {
     const spec = places[0]?.spec;
     if (spec) this.sky.material.color.setRGB(...spec.sky).multiplyScalar(gainOf(spec));
     // Whoever walks towards a door on their own finds the room open too.
+    const spare = this.spare(part);
+    for (const i of spare) this.leave(i);
     this.veils.forEach((veil, i) => {
-      if (!veil || this.coming[i]) return;
+      if (!veil || this.coming[i] || spare.has(i)) return;
       const { x, z } = veil.position;
-      if (Math.hypot(x - visitor.at[0], z - visitor.at[1]) < 13) this.fetchPart(i).catch(this.events.onError);
+      if (Math.hypot(x - visitor.at[0], z - visitor.at[1]) < COMES) this.fetchPart(i).catch(this.events.onError);
     });
     this.exact.update(this.camera.position);
     for (const { group } of this.boards) group.visible = part === 0;
@@ -550,6 +587,7 @@ export class Hall {
     this.closed = true;
     this.renderer.setAnimationLoop(null);
     this.resizing.disconnect();
+    this.canvas.removeEventListener('webglcontextrestored', this.events.onLost);
     this.printers.dispose();
     this.exact.dispose();
     this.outline.dispose();
