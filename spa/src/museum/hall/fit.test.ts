@@ -13,7 +13,7 @@ describe('the part of a picture that fills the glass', () => {
   });
 
   it('leaves bars beside an old desktop on a wide screen', () => {
-    const [left, top, width, height] = partOn('templeos', picture(640, 480));
+    const [left, top, width, height] = partOn('sculpt', picture(1024, 768));
     expect([top, height]).toEqual([0, 1]);
     expect(width).toBeCloseTo(4 / 3);
     expect(left).toBeCloseTo(-1 / 6);
