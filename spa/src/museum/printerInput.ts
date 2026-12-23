@@ -9,7 +9,7 @@ const FINGER_MS = 90;
 /** The panel has to see a press before it is let go of. */
 const TAP_MS = 80;
 /** Millimetres one draws a sheet out of the bin before it is taken. */
-const PULL = 90;
+const PULL = 50;
 const HOVER_MS = 40;
 
 type Point = [number, number];
@@ -92,6 +92,7 @@ export function listenAtPrinter(canvas: HTMLCanvasElement, hall: Hall, ask: () =
     const { sheets, touches } = ask();
     const papers = rig();
     if (!papers || hall.enlarged || touches) return 'view';
+    hall.printers.aim(null);
     if (!sheets) return papers.loose.grab(hall.rayAt(from)) ? 'sheet' : 'view';
     papers.held.grab(hall.rayAt(from));
     return 'papers';

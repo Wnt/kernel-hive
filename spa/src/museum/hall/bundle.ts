@@ -6,7 +6,7 @@ import { Cloth } from './cloth';
 import { oddOf } from './loose';
 import type { Pages } from './pages';
 import { asItIs } from './picture';
-import { A4, rigid, Sheet, type Leaf } from './sheet';
+import { A4, rigid, Sheet, type Leaf, type Whereabouts } from './sheet';
 
 const FAR = 0.5; // metres before the eye
 const [WIDE, HIGH] = A4;
@@ -47,8 +47,8 @@ export class Bundle {
     color: '#120d0a', transparent: true, depthTest: false, toneMapped: false,
   }));
   private slots: Slot[];
-  /** Where in the hall the papers are picked up, until they are. */
-  private from: Matrix4 | null = null;
+  /** Where in the hall the papers are picked up. */
+  private from: ReadonlyMap<string, Whereabouts> = new Map();
   private fresh = false;
   private hand: { start: Vector3; far: Vector3; grip: Vector3; on: Vector3; slot: Slot | null; back: boolean } | null = null;
 
@@ -78,8 +78,8 @@ export class Bundle {
 
   get leaf(): Leaf | null { return this.leaves[this.at] ?? null; }
 
-  /** Takes papers up from a place in the hall, or puts them away with none. */
-  show(leaves: Leaf[], from: Matrix4 | null = null) {
+  /** Takes papers up from where they lie in the hall, or puts them away with none. */
+  show(leaves: Leaf[], from: ReadonlyMap<string, Whereabouts> = new Map()) {
     this.leaves = leaves;
     [this.at, this.side, this.shown, this.hand] = [0, 0, 0, null];
     [this.from, this.fresh] = [from, true];
@@ -155,7 +155,8 @@ export class Bundle {
       if (slot.rests || !slot.sheet.group.visible) continue;
       const { sheet: { cloth }, i } = slot;
       moved = true;
-      const goal = i === this.at ? this.side : Math.round(slot.turned);
+      // What is still to be read lies with its printed side up.
+      const goal = i === this.at ? this.side : i > this.at ? 0 : Math.round(slot.turned);
       slot.turned = goal ? Math.min(1, slot.turned + dt / TURN_S) : Math.max(0, slot.turned - dt / TURN_S);
       if (still() && !cloth.held) {
         slot.turned = goal;
@@ -198,8 +199,12 @@ export class Bundle {
     const lid = over?.sheet.cloth.at;
     const row = (Cloth.across + 1) * 3;
     const edges = lid && Array.from({ length: Cloth.down + 1 }, (_, y) => {
-      const line = lid.subarray(y * row, (y + 1) * row).filter((_value, k) => k % 3 === 0);
-      return [Math.min(...line), Math.max(...line)];
+      const edge: [number, number] = [Infinity, -Infinity];
+      for (let k = y * row; k < (y + 1) * row; k += 3) {
+        edge[0] = Math.min(edge[0], lid[k]);
+        edge[1] = Math.max(edge[1], lid[k]);
+      }
+      return edge;
     });
     slot.sheet.shade((i) => {
       const [x, y, z] = [normals[i * 3], normals[i * 3 + 1], normals[i * 3 + 2]];
@@ -232,19 +237,24 @@ export class Bundle {
     this.fresh = false;
     if (still()) return;
     const into = this.desk.matrixWorld.clone().invert();
-    const start = this.from ? rigid(into.multiply(this.from)) : new Matrix4().makeRotationX(-0.6).setPosition(0, -HIGH * 1.3, 0);
     for (const slot of this.slots) {
       if (!slot.sheet.group.visible || slot.i < this.at) continue;
-      slot.sheet.cloth.lay(start.clone().multiply(new Matrix4().makeTranslation(0, 0, (this.at - slot.i) * LAYER)));
+      // One too deep in the pile to be seen there comes from its top.
+      const lay = this.from.get(this.leaves[slot.i].key) ?? this.from.get(this.leaves[0].key);
+      const start = lay ? rigid(into.clone().multiply(lay.at)) : new Matrix4().makeRotationX(-0.6).setPosition(0, -HIGH * 1.3, 0);
+      slot.turned = Number(lay?.turned ?? false);
+      slot.sheet.cloth.lay(start);
       slot.sheet.write();
       slot.rests = false;
     }
   }
 
   /** Where the sheets are in the hall, for whoever takes them out of the hands. */
-  places(): Map<string, Matrix4> {
+  places(): Map<string, Whereabouts> {
     return new Map(this.slots.filter(({ sheet }) => sheet.group.visible)
-      .map((slot) => [this.leaves[slot.i].key, this.desk.matrixWorld.clone().multiply(this.home(slot))]));
+      .map((slot) => [this.leaves[slot.i].key, {
+        at: this.desk.matrixWorld.clone().multiply(this.home(slot)), turned: slot.turned > 0.5,
+      }]));
   }
 
   /** Which sheet of the bundle a ray hits; all that lie under the top one count as it. */

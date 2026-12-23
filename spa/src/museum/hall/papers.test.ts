@@ -2,6 +2,7 @@ import { Group, Matrix4, PerspectiveCamera, Ray, Vector3 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { Bundle } from './bundle';
 import { LooseSheets } from './loose';
+import type { Cloth } from './cloth';
 import type { Pages } from './pages';
 import { IN_BIN, ON_TABLE, outOfPrinter, SLOT_Z } from './printerParts';
 import type { Leaf } from './sheet';
@@ -48,8 +49,8 @@ describe('sheets in the bin', () => {
     loose.lay({ bin: [two], pile: [one] });
     const took = settle(loose);
     expect(took).toBeGreaterThan(0.4);
-    expect(took).toBeLessThan(3.2);
-    const lies = root.worldToLocal(new Vector3().setFromMatrixPosition(loose.placeOf('one')!));
+    expect(took).toBeLessThan(2.2);
+    const lies = root.worldToLocal(new Vector3().setFromMatrixPosition(loose.places().get('one')!.at));
     expect(lies.distanceTo(new Vector3(...ON_TABLE.at))).toBeLessThan(15);
     expect(loose.shapesOf('bin')).toHaveLength(1);
   });
@@ -60,7 +61,7 @@ describe('sheets in the bin', () => {
     loose.lay({ bin: [leaf('new'), leaf('old')], pile: [] }, 'new');
     const took = settle(loose);
     expect(took).toBeGreaterThan(1.1);
-    expect(took).toBeLessThan(3.5);
+    expect(took).toBeLessThan(3.2);
   });
 
   it('are gone while they are in the hands', () => {
@@ -68,9 +69,51 @@ describe('sheets in the bin', () => {
     loose.lay({ bin: [leaf('one')], pile: [] });
     loose.hide(['one']);
     expect(loose.grab(ray(-28, 268, 240))).toBe(false);
-    loose.comeBack(new Map([['one', new Matrix4().setPosition(0, 0.8, 0.8)]]));
+    loose.comeBack(new Map([['one', { at: new Matrix4().setPosition(0, 0.8, 0.8), turned: false }]]));
     expect(loose.shapesOf('bin')).toHaveLength(1);
     expect(settle(loose)).toBeGreaterThan(0.4);
+  });
+});
+
+describe('papers put down', () => {
+  it('fall in order without going through each other, and lie as they were held', () => {
+    const { loose, root } = bin();
+    const leaves = [leaf('a', 2), leaf('b'), leaf('c')];
+    loose.lay({ bin: [], pile: leaves });
+    const camera = new PerspectiveCamera(36, 1.6, 0.05, 50);
+    camera.position.set(0.1, 0.75, 1.3);
+    camera.lookAt(0.1, 0.2, 0);
+    camera.updateMatrixWorld(true);
+    const held = new Bundle(pages);
+    new Group().add(held.group);
+    const lift = () => {
+      held.show(leaves, loose.places());
+      loose.hide(leaves.map(({ key }) => key));
+      held.hold(camera);
+      settle(held);
+    };
+    lift();
+    held.turn();
+    settle(held);
+    loose.comeBack(held.places());
+    held.show([]);
+    const cloth = (key: string) => (loose as unknown as { items: Map<string, { sheet: { cloth: Cloth } }> }).items.get(key)!.sheet.cloth;
+    let [t, low] = [0, Infinity];
+    while (loose.update(1 / 33) && t < 4) {
+      t += 1 / 33;
+      const [b, c] = [cloth('b'), cloth('c')];
+      const middle = Math.floor(b.at.length / 6) * 3;
+      const over = [0, 1, 2].reduce((sum, k) => sum + (b.at[middle + k] - c.at[middle + k]) * c.normals[middle + k], 0);
+      low = Math.min(low, over);
+    }
+    expect(low).toBeGreaterThan(0.2);
+    expect(t).toBeLessThan(2.3);
+    expect(loose.places().get('a')!.turned).toBe(true);
+    expect(Math.min(...cloth('a').at.filter((_, i) => i % 3 === 1))).toBeGreaterThan(0);
+    expect(root.children).toHaveLength(3);
+    // Taken up again, one reads the front.
+    lift();
+    expect(held.places().get('a')!.turned).toBe(false);
   });
 });
 

@@ -158,7 +158,7 @@ export class PrinterRig {
 
   /** Takes papers in hand to read or choose from; those that lay here are gone from there. */
   pickUp(leaves: Leaf[]) {
-    this.held.show(leaves, this.loose.placeOf(leaves[0].key));
+    this.held.show(leaves, this.loose.places());
     this.loose.hide(leaves.map(({ key }) => key));
     this.redraw();
   }
@@ -239,7 +239,7 @@ export class PrinterRig {
     if (flags.tray2Out) reach.max.z = Math.max(reach.max.z, 455);
     if (flags.doorOpen) reach.max.z = Math.max(reach.max.z, 420);
     if (flags.doorTray1) reach.max.z = 540;
-    if (this.loose.shapesOf('pile').length) reach.max.z = Math.max(reach.max.z, 525);
+    if (this.loose.shapesOf('pile').length) reach.max.z = Math.max(reach.max.z, 552);
     const corners = [reach.min, reach.max].flatMap(({ x }) => [reach.min, reach.max].flatMap(({ y }) => (
       [reach.min, reach.max].map(({ z }) => world([x, y, z])))));
     // The printer turns, the eye stays in front of where it stood.
