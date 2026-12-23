@@ -39,8 +39,8 @@ function outlines(key: BoardKey, pitch: number, row: number, { side, back, front
 
 function Print({ mark, box: [x0, y0, w, h], front, look, scale }: { mark: Mark; box: [number, number, number, number]; front: number; look: BoardLook; scale: number }) {
   const ink = mark.ink ?? look.ink;
-  // A word stays on its key, however narrow.
-  const size = Math.min(mark.size * scale, mark.text && mark.text.length > 2 ? (w * 0.88) / (mark.text.length * 0.54) : Infinity);
+  // A word stays on its key, however narrow, and is as large as the others on such keys.
+  const size = Math.min(mark.size * scale, mark.text && mark.text.length > 1 ? (w * 0.84) / (Math.max(mark.text.length, 6) * 0.54) : Infinity);
   const onFront = mark.front || mark.signs;
   // Print in the corner of a wide key is as near the edge as on the others.
   const at = { x: x0 + mark.x * (mark.x < 0.4 ? Math.min(w, PRINTED_AT * scale) : w), y: onFront ? y0 + h + front / 2 : y0 + mark.y * h, size };
