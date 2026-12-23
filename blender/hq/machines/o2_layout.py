@@ -1,8 +1,9 @@
 """Where everything sits in the modules of the SGI O2 (1996, R5000).
 
-SYSTEM MODULE  read off a photo of the module on a table, flattened with a camera fitted to its rear plate (error 2 pixels);
+SYSTEM MODULE  first read off a photo of the module on a table, flattened with a camera fitted to its rear plate (error 2 pixels);
         scale from the 25 mm between the screws of a DE-9 socket. Good to about 2 mm on the board, 3 mm for what stands on
-        it. `o2_points.json` holds the solder points and small parts found in the same picture: positions, no picture. A chip whose words are too small to read in the photo has "?" and gets strokes that spell nothing.
+        it. Then checked against two film frames of a bare board (`o2.sources.md`): what lies under the processor board, the 128 mm
+        of the 64-bit socket and the front edge come from there. `o2_points.json` holds the solder points and small parts found in the same picture: positions, no picture. A chip whose words are too small to read in the photo has "?" and gets strokes that spell nothing.
 UNITS   sizes of the drives are those of their classes; the sleds follow photos at an angle: ESTIMATED to 3 mm.
 
 The system module is built lying down as it lies on the table: x from the edge with the keyboard sockets (the foot of the
@@ -12,11 +13,11 @@ computer), y down from its rear plate, z up from its black tray. `o2_inside` sta
 from indy_layout import Board
 
 LEFT, REAR, TOP = 1.0, 3.0, 9.0  # corner and upper face of the board in the module
-WIDE, DEEP = 233.0, 209.0  # the module
+WIDE, DEEP = 230.0, 204.0  # the module
 STEP = 136.5  # left of this the module is 81.5 high, right of it 50
 TALL, LOW = 81.5, 50.0
-BOARD = Board((230, 205), (LEFT, -REAR, TOP))
-CPU = Board((124, 99), (23.4, -106.0, TOP + 9.0))
+BOARD = Board((227.6, 197), (LEFT, -REAR, TOP))
+CPU = Board((124, 97), (23.4, -102.6, TOP + 9.0))
 CPU_CUT = (62.4, 29.4)  # the processor board is an L: nothing right of and behind this corner
 
 
@@ -47,24 +48,43 @@ PARTS = [
     # around the graphics
     _p(135.2, 61.6, 6.4, 17.4, 1.4, "tsop:h", 90, "?"),
     _p(154.4, 112, 11, 11, 2.6, "qfp", 180, "?"), _p(157, 127, 15, 6.2, 1.4, "tsop:v", 180, "?"),
-    _p(159, 146, 6.4, 17.4, 1.4, "tsop:h", 90, "?"), _p(159, 172, 6.4, 17.4, 1.4, "tsop:h", 90, "?"),
-    *[_p(18.6, y, 2.2, 3.6, 2, "box:cap", 0) for y in (78.4, 102, 111, 119, 128, 174)],
+    # under the processor board, from the film of a bare module
+    _p(39.4, 113, 27.4, 27.4, 3.4, "qfp", 180), _p(49.4, 152.8, 27.4, 27.4, 3.4, "qfp", 90),
+    _p(134.9, 166.4, 6.4, 17.4, 1.4, "tsop:h", 90, "?"), _p(137, 183.4, 20, 13.4, 5, "box:xtal", 0),
+    _p(76, 168, 12.6, 11, 2.4, "box:cap", 0), _p(76, 168, 6, 6.6, 4, "box:xtal", 0), _p(100, 168, 8.8, 4.8, 2.6, "box:xtal", 0),
+    _p(111, 167, 8.6, 5, 1.8, "so:v", 0, "?"), _p(88.7, 169, 4, 8.4, 1.8, "so:h", 90), _p(27.7, 138.6, 4, 8, 1.8, "so:h", 90),
+    _p(26.3, 153.8, 4, 8, 1.8, "so:h", 90), _p(43.2, 176.4, 3.8, 5.4, 1.8, "so:h", 90), _p(55.4, 177.4, 3.8, 5.4, 1.8, "so:h", 90),
+    _p(82.7, 180.6, 5.4, 3.8, 1.8, "so:v", 0), _p(121.4, 182, 4, 7.6, 1.8, "so:h", 90), _p(54, 183.6, 4.6, 4, 2.6, "box:black", 0),
+    *[_p(x, y, w, h, 2.4, "box:cap", 0) for x, y, w, h in ((22.6, 168.6, 3.2, 5.8), (99, 176.5, 6, 3), (110.4, 176.5, 6, 3), (68, 180.4, 6.2, 3), (36, 182, 3, 5.8), (21.8, 73.2, 5.4, 3), (22, 79.4, 5.4, 3))],
+    *[_p(18.6, y, 2.2, 3.6, 2, "box:cap", 0) for y in (102, 111, 119, 128)],
 ]  # fmt: skip
-SLANT = [(*on(x, y), 17.4, 6.6, 1.4, 41) for x, y in ((151, 62.3), (153, 76.8), (153, 93))]  # memory chips set askew
+SLANT = [(*on(x, y), 17.4, 6.6, 1.4, 41) for x, y in ((151, 62.3), (153, 76.8), (153, 93))]
+SLANT += [
+    (*on(x, y), 17.4, 6.6, 1.4, -43) for x, y in ((153.9, 140.7), (154.3, 156.4), (150.4, 168))
+]  # memory chips set askew
 
-PCI = (*on(10.4, 118), 10, 146, 11)
+PCI = (*on(10.4, 112.5), 10, 129, 11)  # 64 bits: 128 mm by the standard
 MEZZ = (*on(111, 45), 43, 6.4, 13)  # for the flat panel adapter
 SINKS = (
     (*on(110.2, 68.6), 32.6, 34, 8, 6, 14, "grey"),
-    (*on(122.6, 110), 39.6, 39.6, 10, 10, 10, "plum"),
+    (*on(122.6, 111.6), 39.6, 39.6, 10, 10, 10, "plum"),
+    (*on(80, 111.6), 37.4, 37.4, 7, 7, 2.4, "gold"),
 )  # x, y, w, h, columns, rows, height of the pins, chip under it
-EDGE = (*on(92.4, 113), 6, 32)  # power connector of the processor board, with its strip of film
-SLOTS = [round(173 + 7.62 * i, 2) for i in range(8)]  # memory, module millimetres
-SLOT_Y = (23.0, 198.0)
-DIMM = (168.0, 31.8)
-FINGERS = ((18, 73), (77, 121), (125, 146))
-NOTCH = ((14, 18), (73, 77), (121, 125))  # gaps of the front edge
-SCREWS = [on(24, 91), on(8.4, 196)]
+CPU_SOCKETS = ((*on(104.8, 143.9), 44.8, 5.4), (*on(105, 153.4), 44.8, 5.4))
+SLOTS = [round(171.4 + 7.62 * i, 2) for i in range(8)]  # memory, module millimetres
+SLOT_Y = (23.0, 196.0)
+DIMM = (166.0, 31.8)
+FINGERS = ((20, 74), (78, 121))
+NOTCH = ((15, 20), (74, 78), (121, 126))  # gaps of the front edge
+SCREWS = [on(24, 91), on(8.4, 190)]
+ADAPTER = Board((82, 46), (67.8, -4.6, TOP + 21.4))  # flat panel adapter, on the long cream socket
+
+ADAPTER_PARTS = [
+    (12, 9, 7, 6, 3, "plcc", 0, ("?",)),
+    *[(x, y, 14, 6.2, 1.4, "tsop:v", 0, ("?",)) for x in (22, 42) for y in (22, 31)],
+    (59, 21, 11.6, 11.6, 3.6, "plcc", 0, ("?",)), (69, 21, 5, 9, 1.8, "so:h", 90, ("?",)), (70, 31, 5, 7, 1.8, "so:h", 90, ("?",)),
+    (32.4, 30, 3.4, 5.4, 2.6, "box:orange", 0, ()), (60, 31, 3.4, 4, 2.6, "box:orange", 0, ()),
+]  # fmt: skip
 
 # on the processor board, its own millimetres
 CPU_FIELDS = ((7.2, 6.8, 14.6, 24, 1), (26.4, 6.8, 14.6, 24, 1), (47.6, 6.8, 9.6, 24, 0))
@@ -80,4 +100,4 @@ CPU_PARTS = [
     (73.6, 39.2, 3.4, 2.4, 2, "box:cap", 0, ()),
 ]
 CPU_CRYSTAL = (118.4, 62, 4, 13)
-CPU_SCREWS = ((120, 35), (121.2, 94.4), (57, 2.6), (5, 3))
+CPU_SCREWS = ((120, 35), (121.2, 92.6), (57, 2.6), (5, 3))

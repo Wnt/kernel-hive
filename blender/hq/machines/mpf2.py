@@ -24,6 +24,7 @@ from machines import mpf2_desk as desk
 from machines import paint, place
 from machines import tv_fidelity14 as tv
 from machines import tv_fidelity14_art as tvprints
+from machines.mpf2_open import open_art, open_kit  # noqa: F401
 
 AT_TV, AT_PC, AT_KB, AT_PSU = (0, 0, 0), (22, -350, 0), (-10, -488, 0), (186, -312, 0)
 

@@ -72,3 +72,42 @@ No published size of the tower was found. Check of the scale: the 3.5 inch drive
 | Display mains cord | goes into the outlet of the tower | MAN | plug shape ESTIMATE |
 | Tower mains plug | lies on the desk behind | none | ESTIMATE |
 | Desk arrangement | tower on the right of the display, 15 mm apart, keyboard in front, mouse on the right | DESK, N (four sets) | from photos; cord routes free |
+
+## Inside
+
+Code: `fmtowns_open.py`, `fmtowns_open_boards.py`, `fmtowns_open_units.py`, `fmtowns_open_frame.py`, `fmtowns_layout.py` (places), `fmtowns_inart.py`, `fmtowns_inparts.py` (print).
+Short names: F2/08 = the seller's photo of the open 2F; ZYg = frames of a video in which a 2F is taken apart (`ref/fmtowns/video`, ZYgLnHVe7c4);
+F20s = small, coarse frames of one more video of that machine (_Ohg48WdvIg, 640 x 360), good for shape and layout only;
+G20 = three pages of a hobbyist maintenance guide (V2.1, pages 2, 15, 16; `ref/uudet2/fmtowns`): a 20F being taken apart, and a table that puts the 2F and
+the 20F in the same upright frame; F20 = photos and videos of an open 20F (`lisakuvat/sisus-*`, videos gNfiJ109aGo, tQIolLW6oaw, cipnQOhY7fE).
+F2 and ZYg show the same main board, with date codes of 1989: they are the model of the closed tower. **The 20F has a different main board, front board and
+midplane**; it was used for the frame and the order of the steps, which the two
+share (G20), and for the shape of parts that no photo of a 2F shows; never for the main board. What comes from a board of a 20F is marked ESTIMATE (20F).
+F2/08 was squared up with a solved camera (residuals up to 6 px in 1600); the two 40-pin ROM chips and the 40-pin controller give the scale.
+
+| Item | Modelled | Source | Status |
+|---|---|---|---|
+| Main board | 218 x 272 mm, places of all chips that can be seen, sockets, resistor packs, reference names | F2/08, ZYg 06m00 | SCALED, about 1 mm; heights ESTIMATE; tracks invented; chips that cannot be read are blank |
+| Main board, rearmost 40 mm and the outer 5 mm | hidden behind the steel frame; a few chips show through the latch windows | F2/08 | ESTIMATE |
+| Main board, revision | no part number can be read on it, so none is printed | - | - |
+| Processor | ceramic chip in a black socket at 17J; type and maker's lines | F2/08 | SCALED; print partly read, set after the known type (386DX, 16 MHz) |
+| Memory | three empty module sockets, ten upright memory chips | F2/08 | SCALED |
+| Solder sides | small bright pins from the places in front, vias, small flat parts, holes of the posts | cipnQOhY7fE 04m30 and 06m30, tQIolLW6oaw 02m00 (20F) | look ESTIMATE (20F); vias and small parts invented; the card slot, second socket and rear sub-board seen there belong to the other main board and are left out |
+| Rear connectors | those of the closed model, on the zinc plate that comes out with the boards | ZYg 05m25 | as the closed model |
+| Second board | behind the main board, parts to the card slots: large chips, memory, cans, socket for the riser card | ZYg 05m25 (one slanting photo) | order and kind of parts from the photo; places ESTIMATE, 5 mm and more; lower half mostly ESTIMATE; chips blank |
+| Riser card | two white 96-way sockets, notch, white catches | ZYg 05m25 | SCALED from the sockets |
+| Connecting board (midplane) | upright behind the drives; narrower foot, opening beside the plug of the supply, cream strip along its edge | ZYg 05m25 (foot, opening, plugs), F2/08; G20 | strip SCALED; the upper half lets light through and shows one small white plug (ZYg 08m16), so the crowded front of the 20F board (F20s 06m03) is not copied; outline from the 2F photo, sizes ESTIMATE (20F); right edge of the opening hidden: ESTIMATE; parts and connectors on it ESTIMATE (20F) |
+| Steel frame | outline of the openings, latch springs, slits and holes; top over the drives with its bent-up loop, ends in front of the handle | F2/08, ZYg 06m45 and 07m50, G20 | side SCALED, 1-2 mm; top, shelf and folds ESTIMATE |
+| Dark plastic cage | right wall with two openings and ribs, below the drives it starts behind the loudspeaker; longer at its top; roof that carries the handle; shelf with three pairs of card guides; loudspeaker ring | ZYg 05m25, 07m50, 07m55, 07m56, 08m00, 08m15, 08m19; G20 | shape from the 2F, simplified; sizes ESTIMATE |
+| Strip of the slot card | steel strip with two screws on the outside of the right wall | ZYg 07m55; G20 names its purpose | place and length measured against the loudspeaker, about 5 mm |
+| Cream moulding | beside the CD unit, with a raised square and a tab; a second column on the loudspeaker side | F2/08, ZYg 06m55, 07m35 and 07m56 | seen in the photos; depth and lower end ESTIMATE |
+| Power supply, box | grey-blue sheet in two halves, slots, white label | ZYg 05m25, F20 | sizes ESTIMATE from the space; label text shortened |
+| Power supply, board | TDK board, 176 x 120 mm, parts by place, colour and printed type | ZYg 08m45 (from above) | SCALED within the board; its overall size and position ESTIMATE |
+| Fan | 80 mm, seven blades, cream holder | ZYg 05m25 | shape from the photo; blade count ESTIMATE |
+| Diskette drives | two 3.5-inch drives; each plugs straight into the connecting board, without a cable | ZYg 05m25; G20 (table) | outside from the photo; undersides, plugs and sockets ESTIMATE |
+| CD-ROM drive | black mechanism, amber flat lead, white label; green board with yellow edges over its whole back, notch, three square and three long chips, two sheet clips | F20 (gNf 04m55), F20s 00m22 and 00m24 (probably this drive) | ESTIMATE (20F): chips and clips by place, about 5 mm; which edge is up, size of the board, depth, sockets and small parts ESTIMATE |
+| CD cable, interface card | wide beige flat cable standing on edge, in a loop; loom in six colours with a black sleeve; green card with two fields of pins, a rivet and tracks | F2/08, ZYg 06m55, 07m20, 07m29 and 07m49 | card and direction of the cable from the photos, size about 3 mm, course of single tracks invented; far ends, fold and plugs ESTIMATE |
+| Front board | amber board, seven green and three red lamps, green light block | F20; the table in G20 gives both models ten steps | ESTIMATE (20F) |
+| Loudspeaker | round, dark rim, grey-green cone with a small cap; 8 ohm, orange and white lead | ZYg 07m56 (front); F20 (rear) | diameter from the holes in the cover; 74 mm ESTIMATE |
+| Battery | black round pack, red and black lead with a white plug; lies in a ring-shaped cup, its end to the left side | ZYg 05m25 and 07m35 | position from the photo; sizes ESTIMATE. The 20F has two coin cells instead (G20) |
+| Order of the steps | side cover, screw, upper front, top cover, drives, front, rear and right cover, strip and fan; then main boards, slot card and supply together to the rear; the frame stays until then | ZYg, G20 | the CD front comes off completely here, G20 only shifts it; taking off the steel frame, and where the parts are laid, ESTIMATE |

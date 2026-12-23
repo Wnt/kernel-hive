@@ -72,7 +72,9 @@ def notch(c, mat):
         out.append(geo.face("nook", [(x, y0, z0), (x, y1, z0), (x, y1, z1), (x, y0, z1)], (n, 0, 0), mat))
     out.append(geo.face("nook", [(a, 0.03, z0), (b, 0.03, z0), (b, y1, r), (a, y1, r)], (0, -4.6, 6.4), mat))
     ring = [(p, r), (q, r), (q, s), (p, s)]
-    for (x0, za), (x1, zb), n in zip(ring, ring[1:] + ring[:1], ((0, 0, 1), (-1, 0, 0), (0, 0, -1), (1, 0, 0)), strict=True):
+    for (x0, za), (x1, zb), n in zip(
+        ring, ring[1:] + ring[:1], ((0, 0, 1), (-1, 0, 0), (0, 0, -1), (1, 0, 0)), strict=True
+    ):
         out.append(geo.face("nook", [(x0, y1, za), (x1, y1, zb), (x1, 9.0, zb), (x0, 9.0, za)], n, mat))
     return out
 
@@ -128,7 +130,9 @@ def bezel(m, arts):
         y, z = slope(67.3), 67.32
         out.append(geo.face("lipfloor", [(a, y, z), (b, y, z), (b, 16, 66.7), (a, 16, 66.7)], (0, 0, 1), cream))
         for x, n in ((a, 1), (b, -1)):
-            out.append(geo.face("lipwall", [(x, 10.0, 74.1), (x, 16, 74.1), (x, 16, 66.7), (x, y, z)], (n, 0, 0), cream))
+            out.append(
+                geo.face("lipwall", [(x, 10.0, 74.1), (x, 16, 74.1), (x, 16, 66.7), (x, y, z)], (n, 0, 0), cream)
+            )
     out.append(mark(m, arts, "front", 24.6, (u(45.2), -0.06, 102.4)))
     n = geo.Vector((0, -17.7, 10.0)).normalized()
     up = geo.Vector((0, 10.0, 17.7)).normalized()
@@ -169,13 +173,25 @@ def cover(m):
         pts = [(29.5, 3.4), (REAR, 3.4), (REAR, STEP + 1.3), (29.5, STEP + 1.3)]
         if s > 0:
             p0, p1 = PORTS
-            pts = [(29.5, 3.4), (p0, 3.4), (p0, STEP - 0.6), (p1, STEP - 0.6), (p1, 3.4), (REAR, 3.4), (REAR, STEP + 1.3), (29.5, STEP + 1.3)]
+            pts = [
+                (29.5, 3.4),
+                (p0, 3.4),
+                (p0, STEP - 0.6),
+                (p1, STEP - 0.6),
+                (p1, 3.4),
+                (REAR, 3.4),
+                (REAR, STEP + 1.3),
+                (29.5, STEP + 1.3),
+            ]
         x0, x1 = sorted((s * (b - t), s * b))
         out.append(geo.prism("skirt", pts, "x", x0, x1, m["cover"]))
         if s > 0:  # the edges at the ports are folded in
             for y0, y1 in ((p0 - 3.2, p0), (p1, p1 + 3.2)):
                 out.append(geo.box("fold", (5.6, y1 - y0, STEP - 4), (b - 2.5, (y0 + y1) / 2, 3.4), m["cover"], 0.9, 2))
-    neck = [geo.xz(geo.rrect(W - 2 * i, H - STEP - 2 * i, 4, 4, 0, (H + STEP) / 2 + 0.2), y) for i, y in ((1.7, SEAM - 0.5), (1.7, SEAM + 1.4))]
+    neck = [
+        geo.xz(geo.rrect(W - 2 * i, H - STEP - 2 * i, 4, 4, 0, (H + STEP) / 2 + 0.2), y)
+        for i, y in ((1.7, SEAM - 0.5), (1.7, SEAM + 1.4))
+    ]
     out.append(geo.loft("joint", neck, m["seam"], False, False))
     return out
 
@@ -187,10 +203,23 @@ def side_screws(m, arts, s):
         x = s * BW / 2
 
         def ring(r, d, x=x, y=y, s=s):
-            return [geo.Vector((x + s * d, y + r * math.cos(math.tau * i / 16), 18.5 + r * math.sin(math.tau * i / 16))) for i in range(16)]
+            return [
+                geo.Vector((x + s * d, y + r * math.cos(math.tau * i / 16), 18.5 + r * math.sin(math.tau * i / 16)))
+                for i in range(16)
+            ]
 
-        out.append(geo.loft("washer", [ring(6.0, -0.2), ring(6.0, 0.5), ring(5.2, 1.3), ring(4.0, 1.5), ring(3.9, 2.0), ring(2.4, 2.9)], m["cover"], False, True))
-        out.append(geo.decal("d_cross", 4.4, 4.4, (x + s * 2.95, y, 18.5), (0, s, 0), (0, 0, 1), m["decal"], arts["cross"][0]))
+        out.append(
+            geo.loft(
+                "washer",
+                [ring(6.0, -0.2), ring(6.0, 0.5), ring(5.2, 1.3), ring(4.0, 1.5), ring(3.9, 2.0), ring(2.4, 2.9)],
+                m["cover"],
+                False,
+                True,
+            )
+        )
+        out.append(
+            geo.decal("d_cross", 4.4, 4.4, (x + s * 2.95, y, 18.5), (0, s, 0), (0, 0, 1), m["decal"], arts["cross"][0])
+        )
     return out
 
 
@@ -200,7 +229,10 @@ def drive(m):
     a.append(geo.box("fill_eject", (23.4, 9, 5.8), (79.6, 5.0, 62.6), m["cream"], 0.6, 2))
     # the well: five dark walls, taken out when the case opens
     z0, z1 = 66.6, 86.0
-    f, r = [(x, 11.5, z) for x, z in ((-0.6, z0), (91.6, z0), (91.6, z1), (-0.6, z1))], [(x, 53.0, z) for x, z in ((-7, z0), (98, z0), (98, z1), (-7, z1))]
+    f, r = (
+        [(x, 11.5, z) for x, z in ((-0.6, z0), (91.6, z0), (91.6, z1), (-0.6, z1))],
+        [(x, 53.0, z) for x, z in ((-7, z0), (98, z0), (98, z1), (-7, z1))],
+    )
     for q, n in (((0, 1), (0, 0, 1)), ((1, 2), (-1, 0, 0)), ((2, 3), (0, 0, -1)), ((3, 0), (1, 0, 0))):
         a.append(geo.face("fill_well", [f[q[0]], f[q[1]], r[q[1]], r[q[0]]], n, m["void"]))
     a.append(geo.face("fill_well", r, (0, -1, 0), m["void"]))

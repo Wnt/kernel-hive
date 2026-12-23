@@ -131,18 +131,18 @@ def cables(m):
     fx, fy, fz = port(gt.PORT_U, 31.9)
     seat(gi.fw_plug(m), (fx, fy, fz))
     out.append(geo.tube("fwcord", [(a[0], a[1] + 5, 6), (a[0] + 26, a[1] + 2, 8), (fx + 14, fy + 100, fz - 80), (fx, fy + 62, fz - 10), (fx, fy + 39, fz)], s, c, 6, 7))
-    b = off(BRICK, (-34, -57, 14.5))
-    out.append(geo.tube("dccord", [(j[0] - 14, j[1] - 5, 6), (j[0] - 34, j[1] - 12, 3), (BRICK[0] + 70, BRICK[1] + 40, 2.6), (BRICK[0] + 62, BRICK[1] - 60, 2.6), (b[0] + 24, b[1] - 34, 2.6), (b[0] + 2, b[1] - 18, 9), b], s, c, 6, 7))
+    b = off(BRICK, (gi.DC_X, 77, 14.5))
+    out.append(geo.tube("dccord", [(j[0] - 14, j[1] - 5, 6), (j[0] - 34, j[1] - 12, 3), (b[0] + 26, b[1] + 62, 2.6), (b[0] + 4, b[1] + 26, 5), b], s, c, 6, 7))
     # mains leads of the computer and of the display's supply, each to a plug lying behind the desk
     x, y, z = port(0, 62.3)
     out.append(ports.iec_plug(m, x, z, y, mat="cable"))
     end = (x + 84, y + 206, 9.6)
     out.append(geo.tube("mains", [(x, y + 57, z), (x + 3, y + 82, z - 8), (x + 18, y + 104, 26), (x + 52, y + 118, 3.8), (x + 88, y + 140, 3.7), (end[0], end[1] - 26, 5), end], 3.6, c, 8, 6))
     seat(gi.mains_plug(m), end)
-    x, y, z = off(BRICK, (30, 48.3, 14.5))
+    x, y, z = off(BRICK, (gi.INLET_X, 48.3, 14.5))
     out.append(ports.iec_plug(m, x, z, y, mat="cable"))
-    end = (x - 142, y + 210, 9.6)
-    out.append(geo.tube("mains", [(x, y + 57, z), (x - 12, y + 74, 13), (x - 50, y + 92, 13.4), (x - 92, y + 112, 12.6), (x - 128, y + 138, 4), (end[0], end[1] - 26, 5), end], 3.6, c, 8, 6))
+    end = (x - 90, y + 224, 9.6)
+    out.append(geo.tube("mains", [(x, y + 57, z), (x - 2, y + 80, 9), (x - 16, y + 108, 3.8), (x - 48, y + 134, 3.7), (x - 80, y + 164, 3.7), (end[0], end[1] - 26, 5), end], 3.6, c, 8, 6))
     seat(gi.mains_plug(m), end)
     return out
 

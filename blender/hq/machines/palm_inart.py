@@ -10,11 +10,12 @@ from machines.palm_art import Sheet
 
 MASK, MASK_LO, TRACK, POUR = (14, 62, 48), (11, 50, 41), (46, 108, 78), (20, 76, 56)
 SILK, TIN, GOLD = (206, 204, 62), (198, 200, 194), (196, 146, 58)
+ETCHED = (82, 130, 104)
 WHITE, GREY = (228, 230, 224), (150, 150, 152)
 COLOURS = {
-    **bits.PATCHES, "chip": (44, 42, 45), "cream": (228, 219, 192), "tantal": (222, 158, 48), "tantaldark": (52, 52, 58), "winding": (166, 84, 42), "coil": (74, 68, 68), "brown": (108, 74, 54),
-    "res": (40, 38, 38), "ccap": (150, 118, 92), "zener": (150, 78, 62), "bead": (84, 70, 68), "amber": (176, 116, 20), "kapton": (196, 98, 14), "brass": (196, 172, 92), "piezo": (232, 226, 190),
-    "pcbedge": (70, 104, 66), "flex": (228, 228, 224), "mat": (142, 156, 138), "lcdback": (146, 150, 148), "lcdside": (52, 56, 56), "cellblack": (26, 26, 28), "cellgreen": (76, 176, 48),
+    **bits.PATCHES, "chip": (44, 42, 45), "cream": (228, 219, 192), "tantal": (222, 158, 48), "tantaldark": (52, 52, 58), "winding": (190, 104, 52), "coil": (74, 68, 68), "brown": (108, 74, 54),
+    "res": (40, 38, 38), "ccap": (150, 118, 92), "zener": (122, 72, 60), "bead": (84, 70, 68), "amber": (176, 116, 20), "kapton": (196, 98, 14), "brass": (196, 172, 92), "piezo": (232, 226, 190),
+    "pcbedge": (70, 104, 66), "flex": (228, 228, 224), "mat": (112, 121, 121), "matring": (84, 91, 92), "creamlow": (190, 180, 152), "drivergreen": (38, 116, 52), "tape": (58, 46, 48), "lcdback": (146, 150, 148), "lcdside": (52, 56, 56), "cellblack": (26, 26, 28), "cellgreen": (76, 176, 48),
     "screwblack": (34, 34, 37), "glassedge": (128, 146, 130), "steel": (160, 160, 157), "silver": (158, 158, 154), "solder": (172, 173, 170), "knob": (204, 200, 194),
 }  # fmt: skip
 BOLD, PLAIN = "Nimbus Sans:bold", "Nimbus Sans"
@@ -72,8 +73,8 @@ def board_rear():
         s.line([(-7.8, z), (-9.2 - 0.05 * i, z), (-10 - 0.05 * i, z + 1.2)], 0.14, TRACK)
     for i in range(20):  # vias
         s.disc(d.uniform(-10, 24), d.uniform(75.4, 77.2), 0.28, TIN)
-    ways(s, (-24, 84), (-27, 114), 8, 0.7, 0.7, 98)
-    ways(s, (12, 84), (4, 114), 26, 1.0, 1.0, 97)
+    for i in range(9):  # the long tracks along the upper edge
+        s.line([(-24, 111.9 + 0.42 * i), (27.5, 111.9 + 0.42 * i)], 0.14, (30, 88, 68))
     # contacts of the HotSync plug and their tracks
     for i in range(10):
         u = -9.65 + 1.985 * i
@@ -127,30 +128,57 @@ def board_rear():
     s.d = art.ImageDraw.Draw(s.im)
     for t, u, z, h, turn in lay.PRINT:
         s.word(t, PLAIN, u, z, h, SILK, turn=turn, middle=True, fat=5)
-    # under the memory card
-    for t, u, z, h, turn in (
-        ("US ROBOTICS INC.", -8, 104, 2.2, 0),
-        ("(C) 1997", -8, 100, 2.2, 0),
-        ("REV:", -18, 109, 2.0, 0),
+    # under the memory card: printed number, name etched in the copper, short tracks from the socket's contacts
+    for t, u, z, h, ink in (
+        ("170-0074-", -5.0, 109.6, 2.1, SILK),
+        ("REV:", 13.6, 109.6, 2.1, SILK),
+        ("US ROBOTICS INC.", 8.5, 105.0, 2.7, ETCHED),
+        ("(C) 1997", 1.6, 100.8, 2.4, ETCHED),
+        ("9723", -1.6, 94.4, 2.0, SILK),
     ):
-        s.word(t, PLAIN, u, z, h, SILK, turn=turn, middle=True, fat=5)
-    s.rect(-12, 107.6, -6, 110.4, 0, SILK)
+        s.word(t, PLAIN, u, z, h, ink, middle=True, fat=5)
+    s.rect(4.4, 107.9, 9.0, 111.3, 0, SILK)
+    s.rect(18.0, 107.9, 22.0, 111.3, 0, SILK)
+    s.arc(-9.6, 99.0, 1.9, 0, 360, 0.3, ETCHED)
+    s.arc(-13.4, 98.4, 1.5, 0, 360, 0.3, ETCHED)
+    frame(s, -13.0, 92.0, 4.4, 2.6)
+    s.rect(-14.2, 91.2, -11.8, 92.8, 0.2, TIN)
+    for u in (32, 31, 28, 26.6, 25.2, 23.8, 19.4, 18.0, 13.2, 11.8, 4.6, 3.2, -4.0, -17.4, -18.8):
+        s.line([(u, 87.0), (u, 88.4), (u + 1.5, 90.6)], 0.17, ETCHED)
+        s.disc(u + 1.5, 90.6, 0.32, TIN)
+    for u, z in ((-27.0, 112.6), (30.4, 112.4)):
+        s.disc(u, z, 1.2, (24, 88, 66))
+        s.disc(u, z, 0.7, TIN)
     for u, z, r in lay.HOLES:
         s.disc(u, z, r + 0.7, POUR)
     return s.done()
 
 
 def board_front():
-    """The side that faces the display. Only its lower strip shows in a frame; plain, ESTIMATE."""
+    """The side that faces the display. Its lower strip after small frames (6sOor8-CGVA 00m52s, 00m53s); the rest is plain, ESTIMATE."""
     x0, z0, x1, z1 = lay.BOARD_BOX
     s = Sheet(-x1, z0, -x0, z1, ppm=9, bg=(*MASK, 255))
     d = random.Random(5)
     for i in range(16):
         z = 52 + 3.6 * i
         s.line([(-32, z), (d.uniform(-20, 0), z), (d.uniform(2, 20), z + 2), (30, z + 2)], 0.3, TRACK)
-    for x in (-25.9, -12.1, 0.9, 14.0, 27.9):
-        for k in (-1, 1):
-            s.rect(x + k * 1.6 - 1.2, 12.2, x + k * 1.6 + 1.2, 16.2, 0.3, GOLD)
+    for x in (-25.9, -12.1, 14.0, 27.9):  # one split pad under each key
+        s.disc(x, 12.6, 1.9, GOLD)
+        s.line([(x - 2, 12.6), (x + 2, 12.6)], 0.35, MASK)
+        s.line([(x - 2.2, 15.4), (x + 2.2, 15.4)], 0.3, WHITE)
+    for z in (15.8, 8.4):
+        s.rect(-1.7, z - 1.1, 3.5, z + 1.1, 0.2, GOLD)
+        s.line([(0.9, z - 1.1), (0.9, z + 1.1)], 0.35, MASK)
+        s.rect(5.0, z - 0.5, 8.4, z + 0.5, 0, WHITE)
+    s.rect(-36.4, 12.4, -33.4, 16.2, 0.2, GOLD)
+    for _ in range(46):
+        x, z = d.uniform(-30, 33), d.uniform(5.5, 18)
+        if min(abs(x - q) for q in (-25.9, -12.1, 14.0, 27.9)) > 2.8 and not -3 < x < 9.5:
+            s.disc(x, z, 0.33, GOLD)
+    s.rect(-16.0, 5.2, -2.0, 5.9, 0, WHITE)  # print that cannot be read
+    s.rect(-7.0, 7.0, 0.5, 7.7, 0, WHITE)
+    for i in range(5):
+        frame(s, 1.6 + 2.2 * i, 5.6, 1.8, 1.4, WHITE, 0.2)
     return s.done()
 
 
@@ -160,23 +188,27 @@ def card():
     for i in range(36):
         u = -19.6 + 1.27 * i
         s.rect(u - 0.45, 84, u + 0.45, 87.0, 0.1, GOLD)
-    for i in range(13):
-        k = 0.55 * i
-        s.line(
-            [(3.4, 113.6 - k * 1.7), (7 + 0.2 * k, 113.6 - k * 1.7), (12.5 - 0.2 * k, 108.6 - k), (15.4, 108.6 - k)],
-            0.13,
-            (120, 104, 44),
-        )
-    d = random.Random(8)
-    for _ in range(26):
-        u, z = d.uniform(5, 14), d.uniform(95, 102)
-        k, up = d.choice((-1, 1)), d.choice((-1, 1))
-        s.line([(u, z), (u + 1.9 * k, z), (u + 2.7 * k, z + 0.8 * up)], 0.15, (140, 92, 38))
-        s.disc(u, z, 0.26, (176, 128, 64))
+    ink, via = (122, 106, 48), (178, 140, 72)
+    # U2 to the ROM: three slanting bundles one below the other, then two rows of vias with their tracks
+    for z0, z1, n in ((113.4, 109.4, 6), (109.0, 104.6, 5), (105.0, 100.8, 4)):
+        for i in range(n):
+            a, b = z0 - 0.62 * i, z1 - 0.62 * i
+            s.line([(3.4, a), (5.6 + 0.35 * i, a), (5.6 + 0.35 * i + (a - b), b), (15.6, b)], 0.16, ink)
+    for i in range(8):
+        u, z = 5.4 + 1.05 * i, 99.6 - 0.45 * (i % 3)
+        s.line([(u, z), (u, 96.8 - 0.3 * (i % 2)), (u + 1.0, 95.6 - 0.3 * (i % 2)), (u + 1.0, 94.0)], 0.16, ink)
+        s.disc(u, z, 0.27, via)
+        s.disc(u + 1.0, 94.0, 0.27, via)
+    for i in range(14):  # between the two RAMs and left of the first
+        z = 95.0 + 1.27 * i
+        s.line([(-11.4, z), (-10.2, z + 0.5), (-9.0, z + 0.5)], 0.16, ink)
+    for u in (-23.2, 29.3):
+        s.disc(u, 86.3, 0.95, WHITE)
+        s.disc(u, 86.3, 0.6, (20, 26, 24))
     for u, z, w, h in CARD_BOXES:
         frame(s, u, z, w, h, WHITE, 0.2)
-    for t, u, z, h, w in (("C2 U5", -23.9, 90.2, 1.35, 6.2), ("J1A", -23.8, 88.2, 1.4, 3.8), ("C5 U1  C3 U2", -9.2, 90.2, 1.1, 9.6), ("R1C6", 2.4, 90.2, 1.1, 4.0), ("C4", 4.6, 91.0, 1.0, 1.4), ("170-0087-", 15.6, 91.0, 1.5, 10.4),
-                          ("REV", 27.2, 91.0, 1.5, 3.7), ("U7", 30.8, 93.7, 1.4, 2.4), ("US ROBOTICS PALM COMPUTING DIV (C) 1997", 5.0, 88.0 - 0.1, 1.35, 49.6)):  # fmt: skip
+    for t, u, z, h, w in (("C2 U5", -23.9, 90.2, 1.35, 6.2), ("J1A", -23.8, 88.2, 1.4, 3.8), ("C5 U1  C3 U2", -9.2, 90.2, 1.1, 9.6), ("R1C6", 2.4, 90.2, 1.1, 4.0), ("C4", 7.4, 89.75, 0.8, 1.4), ("170-0087-", 15.6, 91.0, 1.5, 10.4),
+                          ("REV", 27.2, 91.0, 1.5, 3.7), ("U7", 30.8, 93.7, 1.4, 2.4), ("US ROBOTICS PALM COMPUTING DIV (C) 1997", 5.0, 88.2, 1.25, 49.6)):  # fmt: skip
         s.word(t, PLAIN, u - w / 2, z - h / 2, h, WHITE, w, fat=5)
     s.rect(21.2, 90.0, 25.0, 92.3, 0, WHITE)
     s.rect(29.4, 90.0, 32.1, 92.3, 0, WHITE)
@@ -214,6 +246,48 @@ def dragonball():
     for u, z in ((7.7, 7.9), (-7.7, -7.9), (7.7, -7.9)):
         s.disc(u, z, 0.75, (32, 31, 33))
     s.disc(-8.6, 8.6, 0.3, (28, 27, 29))
+    return s.done()
+
+
+def display_rear():
+    """Rear of the display: green driver board over the LCD, below it the pale backing of the writing area. Lettering not readable: bars."""
+    green, light, pale = COLOURS["drivergreen"], (58, 142, 66), (214, 216, 226)
+    s = Sheet(*lay.REAR, ppm=10, bg=(*pale, 255))
+    s.rect(-33.4, 25.2, 28.4, 46.0, 0.3, (84, 128, 104))
+    s.rect(-13.0, 40.6, 34.6, 46.4, 0, pale)
+    s.rect(-36.4, 47.2, 34.6, 112.8, 0, green)
+    s.rect(-34.6, 76.5, -20.6, 110.8, 1.0, light)
+    s.rect(-18.5, 71.5, 16.6, 83.0, 1.0, light)
+    for u, z in (
+        (-31, 107),
+        (-26, 109),
+        (-23, 104),
+        (-30, 101),
+        (-25, 98),
+        (-22, 80),
+        (-6, 49.4),
+        (18, 50.2),
+        (27, 50.4),
+        (22, 78),
+        (24, 57),
+    ):
+        s.disc(u, z, 0.8, (120, 176, 112))
+        s.disc(u, z, 0.4, (24, 70, 36))
+    for i in range(3):
+        s.rect(-31.5, 90.4 - 2.2 * i, -22.5 - 1.5 * i, 91.4 - 2.2 * i, 0, (116, 168, 104))
+    for z in (49.8, 48.2):
+        s.rect(12.0, z - 0.4, 27.0, z + 0.4, 0, (170, 200, 160))
+    s.rect(4.0, 48.0, 8.4, 51.6, 0.3, (222, 226, 214))
+    for u, z, ln, w, _ in lay.SOPS:
+        frame(s, u, z, ln + 0.8, w + 3.4, WHITE, 0.25)
+    for u, z in lay.PASSIVES:
+        frame(s, u, z, 2.3, 2.2, WHITE, 0.2)
+    for u, z in lay.DRIVES:
+        frame(s, u, z, 4.0, 7.0, WHITE, 0.25)
+    s.rect(-20.0, 52.8, -18.6, 74.0, 0, (196, 186, 150))
+    for u in (-31.5, -25.5, -20.0):
+        s.rect(u - 1.4, 48.4, u + 1.4, 51.4, 0.3, TIN)
+    s.rect(28.0, 54.0, 32.6, 57.0, 0.3, TIN)
     return s.done()
 
 
@@ -259,7 +333,7 @@ def moulded(rows, w, h, ring=None):
 
 def artwork(a):
     pics = {
-        "board": board_rear(), "boardfront": board_front(), "card": card(), "f_cpu": dragonball(), "digitizer": edge(), "cell": cell(), "flex": flex(),
+        "board": board_rear(), "boardfront": board_front(), "card": card(), "f_cpu": dragonball(), "digitizer": edge(), "disprear": display_rear(), "cell": cell(), "flex": flex(),
         "f_ram": chip(lay.RAM[1], lay.RAM[2], [("TOSHIBA", -1.9, -4.2, 1.2, 90), ("TC518512AFT-80V", 0.0, 0.0, 1.2, 90), ("JAPAN", 2.0, -5.2, 0.9, 90), ("9722HAK", 2.0, 4.6, 0.9, 90)]).done(),
         "f_rom": chip(lay.ROM[2], lay.ROM[3], [("SEC", -2.6, -5.0, 1.7, 90), ("0223-08", -2.7, 2.0, 0.85, 90), ("©1997", -1.4, 0.4, 0.85, 90), ("U.S.ROBOTICS,INC.", -0.1, 2.6, 0.85, 90), ("ALL RIGHTS", 1.2, 1.2, 0.85, 90),
                                                ("RESERVED 9723", 2.5, 2.0, 0.85, 90)]).done(),
@@ -268,7 +342,7 @@ def artwork(a):
         "t_door": moulded([("C2156", 14, 19, 1.7), ("TREND", 14, 16, 2.0), (">PC-ABS<", 14, 13.4, 1.2), ("160-0055-02", 14, 10.6, 2.0), ("REV   A", 14, 4, 2.0)], 28, 21, (17.4, 4, 1.8)),
         "t_back": moulded([("TREND   C2156", 11, 10.6, 1.6), ("160-0052-02", 11, 7.6, 1.8), ("REV B  PC-ABS", 11, 4.6, 1.5)], 22, 14),
     }  # fmt: skip
-    at = art.Atlas(3072, 3072, bg=(*MASK, 255), pad=5)
+    at = art.Atlas(3072, 3584, bg=(*MASK, 255), pad=5)
     uv, rects = {}, {}
     for n, im in sorted(pics.items(), key=lambda q: -q[1].height):
         rects[n] = (at.add(im), im.width / im.height)

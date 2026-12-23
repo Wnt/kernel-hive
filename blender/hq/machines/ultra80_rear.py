@@ -130,6 +130,10 @@ def ports(m, arts):
 
 
 def sticker(m, arts):
-    """Part-number label below the fan vent."""
+    """Part-number label below the fan vent, and the type label under the machine where its art is given."""
     x, z = uc.rx(574.5), uc.rz(398)
-    return [mark({**m, "decal": m["print"]}, arts, "label", 22.0, (x, uc.YB + 0.2, z), RIGHT)]
+    pm = {**m, "decal": m["print"]}
+    out = [mark(pm, arts, "label", 22.0, (x, uc.YB + 0.2, z), RIGHT)]
+    if "type" in arts:
+        out.append(mark(pm, arts, "type", 107.0, (-37.0, 181.5, uc.FOOT + 3.25), (0, -1, 0), (-1, 0, 0)))
+    return out

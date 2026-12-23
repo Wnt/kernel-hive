@@ -50,8 +50,8 @@ def badge(k=26):
     s = 2
     q = k * s
     w, h = 52.2, 14.6
-    im, d = canvas(w, h, q, bg=(226, 229, 232, 255))
-    ink = (38, 40, 92)
+    im, d = canvas(w, h, q, bg=(208, 204, 196, 255))
+    ink = (62, 50, 116)
 
     def brush(pts, a, b):
         """A pen stroke that swells from a to b."""
@@ -63,26 +63,30 @@ def badge(k=26):
             r = (a + (b - a) * i / len(p)) * 0.72
             d.ellipse(((x - r) * q, (y - r) * q, (x + r) * q, (y + r) * q), fill=ink)
 
-    x = 9.6
-    brush([(x + 1.0, 2.6), (x + 0.2, 6.6), (x + 0.9, 7.4), (x + 2.6, 6.9), (x + 3.8, 2.9)], 1.1, 0.7)  # U
-    brush([(x + 5.6, 2.7), (x + 4.5, 7.1), (x + 7.0, 6.9)], 1.0, 0.7)  # L
-    brush([(x + 6.2, 2.9), (x + 11.4, 2.3)], 1.1, 0.6)  # T
-    brush([(x + 8.9, 2.8), (x + 7.8, 7.4)], 0.9, 0.8)
-    brush([(x + 11.4, 3.2), (x + 10.3, 7.4)], 0.9, 0.8)  # R
-    brush([(x + 11.3, 3.2), (x + 14.0, 3.0), (x + 13.9, 4.2), (x + 11.4, 5.1), (x + 14.2, 7.3)], 0.7, 0.9)
-    brush([(x + 15.0, 7.4), (x + 18.4, 2.6), (x + 18.8, 6.7), (x + 21.8, 5.8)], 0.8, 0.9)  # A
-    brush([(x + 16.0, 5.8), (x + 18.6, 5.4)], 0.6, 0.6)
+    brush([(9.9, 2.5), (10.0, 7.1), (13.3, 3.0)], 0.95, 0.6)  # U
+    brush([(13.3, 3.0), (12.4, 7.9)], 0.75, 0.4)
+    brush([(15.4, 2.7), (13.8, 7.6), (17.0, 6.0)], 0.8, 0.5)  # L
+    brush([(16.3, 3.0), (21.8, 2.0)], 0.75, 0.5)  # T
+    brush([(19.4, 2.5), (17.9, 7.3)], 0.8, 0.55)
+    brush([(21.9, 3.2), (20.3, 7.1)], 0.75, 0.5)  # R
+    brush([(21.6, 3.2), (24.8, 3.0), (24.1, 4.4), (21.7, 5.4), (24.4, 7.2)], 0.6, 0.6)
+    brush([(24.4, 6.9), (27.6, 2.5), (29.6, 7.4)], 0.7, 0.4)  # A
+    brush([(25.2, 5.6), (30.2, 4.9)], 0.45, 0.35)
     f = art.font("Helvetica:bold", 8.1 * q)
     pic = art.Image.new("L", (round(20 * q), round(12 * q)), 0)
     art.ImageDraw.Draw(pic).text((2 * q, 0), "80", font=f, fill=255, stroke_width=round(0.12 * q))
     pic = pic.crop(pic.getbbox()).resize((round(9.4 * q), round(5.5 * q)), art.Image.LANCZOS)
     im.paste((198, 38, 58), (round(33.4 * q), round(2.0 * q)), pic)
-    d.rectangle((0, 10.0 * q, w * q, h * q), fill=(56, 62, 128))
+    d.rectangle((0, 10.0 * q, w * q, h * q), fill=(76, 66, 138))
     f = art.font("Helvetica:bold", 3.0 * q)
     for i, c in enumerate("elite"):
         d.text(((15.0 + 3.6 * i) * q, 12.2 * q), c, font=f, fill=(204, 212, 232), anchor="mm")
-    d.rectangle((31.8 * q, 10.9 * q, 37.8 * q, 13.6 * q), fill=(192, 44, 70))
-    d.text((34.8 * q, 12.25 * q), "3D", font=art.font("Helvetica:bold", 2.4 * q), fill=(226, 120, 138), anchor="mm")  # hardly legible in the photo
+    f = art.font("Helvetica:bold", 5.0 * q)  # red letters straight on the bar, as the "expert 3D-LITE" badge of the video has them
+    pic = art.Image.new("L", (round(12 * q), round(8 * q)), 0)
+    art.ImageDraw.Draw(pic).text((q, 0), "3D", font=f, fill=255, stroke_width=round(0.16 * q))
+    pic = pic.crop(pic.getbbox()).resize((round(6.4 * q), round(3.2 * q)), art.Image.LANCZOS)
+    im.paste((204, 40, 66), (round(31.6 * q), round(10.7 * q)), pic)
+    d.rectangle((0, 0, w * q - 1, h * q - 1), outline=(176, 172, 164), width=round(0.16 * q))
     return im.resize((round(w * k), round(h * k)), art.Image.LANCZOS)
 
 
@@ -225,9 +229,9 @@ def crescent(k=10):
     im = art.Image.new("L", (w * k * s, h * k * s), 0)
     d = art.ImageDraw.Draw(im)
     pts = [(w * k * s * i / 80, h * k * s * (1 - abs(2 * i / 80 - 1) ** 2.4)) for i in range(81)]
-    d.polygon([(0, 0), *pts, (w * k * s, 0)], fill=74)
+    d.polygon([(0, 0), *pts, (w * k * s, 0)], fill=30)
     a = im.resize((w * k, h * k), art.Image.LANCZOS)
-    out = art.Image.new("RGBA", a.size, (70, 86, 108, 0))
+    out = art.Image.new("RGBA", a.size, (74, 72, 90, 0))
     out.putalpha(a)
     return out
 
@@ -244,9 +248,82 @@ def groove(k=22):
         x, z = w * k * s * i / 1200, (h - 0.4) * k * s * (1 - u * u)
         d.ellipse((x - r, z - r, x + r, z + r), fill=215)
     a = im.resize((w * k, round(h * k)), art.Image.LANCZOS)
-    out = art.Image.new("RGBA", a.size, (48, 60, 84, 0))
+    out = art.Image.new("RGBA", a.size, (50, 48, 64, 0))
     out.putalpha(a)
     return out
+
+
+def pressed(px=300, depth=0.5, mm=101.6):
+    """The Sun mark sunk into a cover: its own colour, dark under the upper left edges, light on the lower right ones."""
+    mark = sun_mark.brand(px, (0, 0, 0)).getchannel("A")
+    pad = 12
+    m = art.Image.new("L", (mark.width + 2 * pad, mark.height + 2 * pad), 0)
+    m.paste(mark, (pad, pad))
+    k = mark.width / mm
+    ch = art.Image.eval
+
+    def moved(dx, dy):
+        out = art.Image.new("L", m.size, 0)
+        out.paste(m, (round(dx * k), round(dy * k)))
+        return ch(out, lambda v: 255 - v)
+
+    dark = sun_mark.ImageChops.multiply(m, moved(0.7 * depth, depth))
+    light = sun_mark.ImageChops.multiply(m, moved(-0.6 * depth, -0.8 * depth))
+    out = art.Image.new("RGBA", m.size, (92, 84, 78, 0))
+    out.putalpha(sun_mark.ImageChops.add(ch(dark, lambda v: v * 170 // 255), ch(m, lambda v: v * 16 // 255)))
+    glow = art.Image.new("RGBA", m.size, (255, 252, 246, 0))
+    glow.putalpha(ch(sun_mark.ImageChops.subtract(light, dark), lambda v: v * 120 // 255))
+    return art.Image.alpha_composite(out, glow).crop((pad, pad, m.width - pad, m.height - pad))
+
+
+def type_label(k=7):
+    """Type label under the machine: maker, ratings, approval marks. The lines for part and serial number are left blank. 131 x 107 mm."""
+    w, h = 131.0, 107.0
+    s = 2
+    q = k * s
+    im, d = canvas(w, h, q, bg=(222, 218, 212, 255))
+    ink = (44, 42, 46, 255)
+    sun = sun_mark.brand(round(12.5 * q), ink[:3])
+    im.paste(ink, (round(2.4 * q), round(1.6 * q)), sun.getchannel("A"))
+
+    def say(x, y, mm, *rows, spec="Helvetica:bold", step=1.6):
+        for i, st in enumerate(rows):
+            d.text((x * q, (y + mm * step * i) * q), st, font=art.font(spec, mm * 1.36 * q), fill=ink, anchor="ls")
+
+    def frame(x, y, a, b, t=0.3):
+        d.rectangle((x * q, y * q, (x + a) * q, (y + b) * q), outline=ink, width=round(t * q))
+
+    def ring(x, y, a, b, t=0.45):
+        d.ellipse(((x - a) * q, (y - b) * q, (x + a) * q, (y + b) * q), outline=ink, width=round(t * q))
+
+    say(14.5, 21.0, 1.9, "ELECTRICAL RATINGS: ~100-120V/200-240V, 47-63Hz, 9A/4A", "COMPLIANCE MODEL NUMBER: 180", "SERVICE CODE: A27", step=1.95)
+    ring(116.5, 18.4, 8.0, 5.2, 0.7)
+    say(112.6, 20.6, 4.2, "K")
+    say(14.4, 38.0, 4.8, "FC")
+    say(26.5, 34.6, 1.2, "Tested To Comply", "With FCC Standards")
+    say(14.6, 41.4, 1.2, "FOR HOME OR OFFICE USE")
+    ring(50.0, 36.4, 4.6, 4.6)
+    say(46.8, 38.4, 3.8, "UL")
+    ring(82.0, 36.0, 6.6, 4.4, 0.3)
+    say(77.2, 37.2, 2.2, "energy", spec="Helvetica:bold:italic")
+    frame(95.0, 34.4, 29.0, 5.2)
+    frame(14.6, 45.0, 26.0, 8.0)
+    ring(19.2, 49.0, 2.5, 2.5, 0.8)
+    say(25.4, 50.8, 3.4, "N218", spec="Helvetica:medium")
+    frame(47.0, 46.0, 7.6, 6.6)
+    say(56.0, 51.8, 4.2, "GS")
+    frame(71.0, 45.0, 13.6, 8.4)
+    say(74.6, 50.8, 3.0, "VCI")
+    say(90.0, 52.2, 5.4, "C E")
+    ring(113.0, 49.0, 5.2, 4.0, 0.3)
+    say(110.0, 50.6, 3.2, "PC")
+    say(14.8, 60.4, 1.45, "This Class B digital apparatus meets all requirements of the Canadian Interference-", "Causing Equipment Regulations.", spec="Helvetica:medium")
+    say(14.8, 67.8, 1.45, "Cet appareil numerique de la classe B respecte toutes les exigences du Reglements", "sur le materiel brouilleur du Canada.", spec="Helvetica:medium")
+    say(14.8, 75.0, 1.3, "PN:")
+    say(14.8, 88.0, 1.3, "SN:")
+    say(14.8, 100.0, 1.3, "Assembled in USA", spec="Helvetica:medium")
+    say(14.8, 103.6, 1.1, "Sun, Sun Microsystems, and the Sun logo are trademarks or registered trademarks of Sun Microsystems, Inc.", spec="Helvetica:medium")
+    return im.resize((round(w * k), round(h * k)), art.Image.LANCZOS)
 
 
 def rating(k=20):
@@ -306,7 +383,8 @@ def artwork(a):
     faces(put)
     put("badge", badge())
     put("label", label())
-    decals = {"sun": sun_mark.brand(360, BLUE), "side": sun_mark.brand(300, (150, 157, 148)), "driven": driven(), "crescent": crescent(), "groove": groove(), "rating": rating()}
+    put("type", type_label())
+    decals = {"sun": sun_mark.brand(360, BLUE), "side": pressed(), "driven": driven(), "crescent": crescent(), "groove": groove(), "rating": rating()}
     more, flat, keys = desk.artwork(a, usb=False)
     decals |= more
     prints |= flat

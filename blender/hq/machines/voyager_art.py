@@ -11,7 +11,7 @@ from machines import voyager_layout as L
 INK = (48, 40, 84)
 RELIEF = (108, 106, 118)  # moulded marks, seen as a thin shade
 SWATCH = {"dark": "#1b1b1d", "black": "#0f0f11", "gold": "#a8853c", "cable": "#b4ae9f", "acwhite": "#c9cacb", "button": "#8c898f", "metal2": "#9b9ca0",
-          "led": "#9be04f", "leddim": "#4d5c3a", "lens": "#221c20", "bezel": "#a8a294", "cage": "#77777a", "rubber": "#beb8a9", "shade": "#8d897f"}  # fmt: skip
+          "led": "#9be04f", "leddim": "#4d5c3a", "lens": "#221c20", "bezel": "#a8a294", "cage": "#77777a", "rubber": "#beb8a9", "blank": "#c6bfa6", "eject": "#8d9fb2", "brown": "#7d6d4c", "shade": "#8d897f"}  # fmt: skip
 
 
 def word(text, spec, w, k=26, ink=INK, weight=0.0):
@@ -107,11 +107,12 @@ def marks(put):
             d.rectangle((x * q, 0.3 * q, (x + 1.5) * q, 1.7 * q), outline=a["fill"], width=round(0.25 * q))
         d.polygon([(1.4 * q, 4.6 * q), (2.2 * q, 3.0 * q), (3.0 * q, 4.6 * q)], outline=a["fill"])
 
-    def card(d, q, a):
-        for x in (0.7, 6.9):
-            d.ellipse(((x - 0.4) * q, 1.6 * q, (x + 0.4) * q, 2.4 * q), fill=a["fill"])
-        for x in (3.0, 4.6):
-            line(d, q, a, (x, 0.3), (x, 3.7))
+    def card(d, q, a):  # 1 | 2
+        a = {**a, "fill": (128, 124, 114, 255)}
+        line(d, q, a, (0.7, 1.3), (1.4, 0.7), (1.4, 3.3))
+        line(d, q, a, (3.8, 0.3), (3.8, 1.8))
+        line(d, q, a, (3.8, 2.4), (3.8, 3.7))
+        line(d, q, a, (5.7, 1.3), (6.0, 0.8), (6.7, 0.7), (7.1, 1.2), (6.9, 1.9), (5.7, 3.3), (7.2, 3.3))
 
     for n, w, h, fn in (("i_card", 7.6, 4.0, card), ("i_power", 5.6, 5.6, power), ("i_scsi", 5.8, 5.6, scsi), ("i_net", 6.4, 3.0, net), ("i_par", 3.4, 4.2, par), ("i_video", 6.2, 3.6, video),
                         ("i_kbd", 7.4, 3.1, kbd), ("i_dc", 7.0, 2.3, dc), ("i_tri", 4, 4, tri), ("i_ac", 3.2, 2.4, ac), ("i_lock", 4.4, 4.9, lock)):  # fmt: skip

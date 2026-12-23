@@ -198,9 +198,12 @@ pub async fn set_abs(cap: &Capture, x: u32, y: u32, off_x: i32, off_y: i32, scal
 }
 
 pub async fn rel_motion(cap: &Capture, dx: i32, dy: i32) {
-    let Some(conn) = cap.main_conn.as_ref() else {
-        return;
-    };
+    if let Some(conn) = cap.main_conn.as_ref() {
+        rel_motion_on(conn, dx, dy).await;
+    }
+}
+
+pub(crate) async fn rel_motion_on(conn: &zbus::Connection, dx: i32, dy: i32) {
     let _ = conn
         .call_method(None::<&str>, CONSOLE, Some(I_MOUSE), "RelMotion", &(dx, dy))
         .await;
@@ -637,7 +640,7 @@ pub async fn handle(
                 }
             } else {
                 if cfg.input_backend == InputBackend::X11Warp {
-                    crate::x11_warp::ordered_warp_then_hold(router, btn as u8, down, at).await;
+                    crate::x11_warp::ordered_warp_then_hold(cap, router, btn as u8, down, at).await;
                 } else if let Some((x, y, _, _)) = at {
                     apply_move_abs(cap, cfg, mouse, router, x, y).await;
                 }

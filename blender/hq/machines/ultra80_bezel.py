@@ -15,6 +15,7 @@ import geo
 from machines import ultra80_case as uc
 
 NC = 18  # columns a side
+GAP = 249.0  # below this height a dark gap shows between the bezel's edge and the teeth of the covers
 
 
 def lerp(tab, q):
@@ -61,7 +62,7 @@ class Skin:
     def fwd(self, x, z):
         """How far the bezel stands in front of the chassis at (x, z)."""
         p = plain(self.prof, z)
-        e = min(p - 6, 13.0)
+        e = p - 2.5  # from the side the edge lies on the outline (Sun's own left photo, video frame of the left side)
         t = min(1.0, abs(x) / self.half(z))
         f = p - (p - e) * t**5 - 2.0 * t * t
         bw, z0, _ = self.s["box"]
@@ -77,6 +78,26 @@ class Skin:
 
     def y(self, x, z):
         return uc.YF - self.fwd(x, z)
+
+
+def flank(bm, edge, flip):
+    """Side wall from the skin's edge back to the teeth. Below GAP only its front 6 tenths are the skin; behind that it is dark."""
+    walls = []
+    for (p, q) in zip(edge, edge[1:], strict=False):
+        cuts = (0.0, 0.6, 1.0) if p.z < GAP and q.z < GAP else (0.0, 1.0)
+        for n, (s, t) in enumerate(zip(cuts, cuts[1:], strict=False)):
+            walls.append((p, q, s, t, n))
+    seen = {}
+
+    def at(c, t, n):
+        key = (round(c.z, 3), t, n)
+        if key not in seen:
+            seen[key] = bm.verts.new((c.x - math.copysign(0.6 * t, c.x), c.y + (uc.YF - 3.0 - c.y) * t, c.z))
+        return seen[key]
+
+    for p, q, s, t, n in walls:
+        a, b, c, d = at(p, s, n), at(q, s, n), at(q, t, n), at(p, t, n)
+        bm.faces.new((a, d, c, b) if flip else (a, b, c, d)).material_index = n
 
 
 def band(sk, m, name, top, low, first, last):
@@ -156,11 +177,8 @@ def band(sk, m, name, top, low, first, last):
         lip([bm.verts.new(v.co) for v in vs[0]], 1.2, 1.6)
     if low:
         lip([bm.verts.new(v.co) for v in vs[-1]][::-1], 5.0, 0.6)
-    for side in (0, -1):  # side walls back to the ribs
-        col_vs = [r[side] for r in vs]
-        back = [bm.verts.new((v.co.x - math.copysign(0.6, v.co.x), uc.YF - 3.0, v.co.z)) for v in col_vs]
-        for a, b, c, d in zip(col_vs, col_vs[1:], back[1:], back, strict=False):
-            bm.faces.new((a, d, c, b) if side == 0 else (a, b, c, d))
+    for side in (0, -1):
+        flank(bm, [r[side].co.copy() for r in vs], side == 0)
     if first:
         lip([bm.verts.new(v.co) for v in vs[0]], 8.0, 0.0)
     if last:  # arched chamfer, kick plate behind it, floor
@@ -182,6 +200,7 @@ def band(sk, m, name, top, low, first, last):
     ob = geo.bpy.data.objects.new(name, me)
     geo.bpy.context.collection.objects.link(ob)
     me.materials.append(m["skin"])
+    me.materials.append(m["dark"])
     geo.shade(ob, math.radians(26))
     return ob
 
@@ -257,6 +276,10 @@ def drive_box(m, half, z0, z1, y_top, y_low, bays, r=2.2):
     inner = geo.rrect(w - 5, z1 - z0 - 5, 1, 2, 0, (z0 + z1) / 2)
     geo.cut(ob, [geo.loft("c", [[geo.Vector((x, at(z) + 2.6, z)) for x, z in inner], geo.xz(inner, uc.YF + 5)], None)])
     geo.cut(ob, [uc.box("c", a, b, uc.YF - 60, uc.YF - 10, c, d, None, 0) for a, b, c, d in bays])
+    ts = [q / 8 for q in range(-8, 9)]  # the shallow crescent pressed into the top, 64 mm wide (video frames of both machines)
+    pts = [(32 * t, uc.YF - 9.5 - 9 * t * t) for t in ts] + [(32 * t, uc.YF - 15.5 - 3 * t * t) for t in ts[-2:0:-1]]
+    low = [(x * 0.9, y + (uc.YF - 13 - y) * 0.5) for x, y in pts]
+    geo.cut(ob, [geo.loft("c", [geo.xy(low, z1 - 1.1), geo.xy(pts, z1 + 0.1), geo.xy(pts, z1 + 3)], None)])
     return ob, at
 
 

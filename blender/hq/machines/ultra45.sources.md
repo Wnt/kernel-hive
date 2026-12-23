@@ -20,7 +20,7 @@ The photos were looked at and measured; nothing of them is in this repo. MEASURE
 | Mark on the side cover | 238 mm wide, 257 mm from the rear edge | unit photos 1 and 4, rectified by the case's corners | SCALED |
 | Side cover, handles | 79 x 63 mm, 48 mm from the cover's ends; pale frame, latch, rib, hollow | unit photos 1 and 4 | SCALED, depth ESTIMATE |
 | Stabilizer | loops, bar and disc, blue-grey plastic | Service manual, figure B-2; unit photo 4 | SCALED; disc and underside ESTIMATE |
-| Right-hand side | plain folded sheet | none found | PENDING, photo requested |
+| Right-hand side | plain folded sheet with the same Sun mark, 238 mm wide, 286 mm from the front | film of a real unit, turntable, side straight on: https://www.youtube.com/watch?v=GV8pDA9Lsuo at 0:12, measured against the case's corners | SCALED |
 | Underside, pads | four round pads | none found | PENDING, photo requested |
 | Rear panel, folded rim, 40 rivets, lock slot, padlock staple | places and sizes | Handbook, rear zoom | SCALED, staple's reach ESTIMATE |
 | Rear hole fields | 45 rows of 14 with the two steps, 40 rows of 2 beside the ports, 11 rows in the supply; pitches 5.70 x 4.82, 5.62 x 4.78, 5.70 x 4.86 | Handbook, rear zoom, rows and columns counted | SCALED |
@@ -41,7 +41,36 @@ The photos were looked at and measured; nothing of them is in this repo. MEASURE
 | Tower on the left of the monitor | | Installation Guide, figure 1-7 | document |
 | HD-15 plug, its thumbscrews, cable routes | | none found | ESTIMATE |
 
-Left out: serial and asset labels, the stickers of the used machine, approval numbers that cannot be read, the names pressed into the card's bracket, the power cords, the inside.
+Left out: serial and asset labels, the stickers of the used machine, approval numbers that cannot be read, the names pressed into the card's bracket, the power cords.
+
+## Inside
+
+Short names: HB = Sun System Handbook, `Ultra45_leftopen_zoom.jpg` (square-on, two processors, eight memory slots); OS = OSnews, `ultra45_7.jpg`, `_8` and `_9` (a pre-production unit);
+SP = photos of loose spare parts in `muut/kuvat/ultra45-osat/`; SM = service manual 819-1892-12, text and drawings; BD = the Handbook's board drawing (`emolevy-kasikirja-1.gif`).
+`ultra45_layout.py` keeps the places on the board in HB's own pixels. The board sits about 10 mm further forward and 1.6 mm lower than HB alone gives, because the depth of the closed model's port recess is itself an estimate.
+
+| Item | Modelled | Source | Status |
+|---|---|---|---|
+| Chassis | shelf over the supply, partition with slots, bay plate, release button, lower rail with its label | HB, OS | SCALED; pressings of the far wall after SM's drawing, partition's slots and all mounts ESTIMATE |
+| Fan tray | face with its label, handle hollow and four disk numbers, two hoods, three ring guards, honeycomb sheet, plug, rubber pegs | HB; SP `tuuletinkasetti` 1 to 3 | face SCALED; depth, number and pitch of holes ESTIMATE; emblem on the fans simplified |
+| System board | connectors, slots, sockets, chips, coils, capacitors | HB; names checked against BD | places SCALED, heights ESTIMATE; the revision cannot be read on any photo and is left out |
+| Smallest parts, tracks, solder side | drawn by lot | none legible | ESTIMATE |
+| Board tray | sheet, green-rimmed slot, latch, two upright handles with two slots each, warning print | HB, SP `emolevy` 1 to 4 | outline SCALED; handles by eye |
+| Processor sockets | contact field with a bare middle, pale strips, bushes | SP `emolevy-ft-1` | by eye, number of contacts ESTIMATE |
+| UltraSPARC IIIi modules | bare gold-coloured lid | SP `emolevy-ft-2` | by eye; pads under it ESTIMATE |
+| Processor coolers | dark fins, cover with pressed oval, 70 mm fan with ring guard, foot plate with four screws | HB, SP `emolevy` | outline SCALED, height ESTIMATE |
+| Memory | eight DDR modules | HB, SM | chips and label ESTIMATE, no maker's name |
+| Graphics card | Sun XVR-100, as on the closed model's rear | bracket from the closed model | layout of the card ESTIMATE |
+| Hard disks | four on sleds | HB (faces); SM | faces SCALED; disk's label and underside ESTIMATE, no maker's name |
+| Disk backplane | four disk sockets, foam strip, plugs on the tongue | SP `taustalevy` 1 and 2 | layout by eye, size ESTIMATE; outline simplified |
+| Fan backplane | small board with a black socket | SP `tuuletinlevy` | shape by eye, place ESTIMATE |
+| DVD and audio module | steel tray, circuit board, speaker, slim drive | SM's drawing, SP `etuliitinlevy-ft-1` | circuit board and labels ESTIMATE |
+| Power supply | flat box, two fans with ring guards, labels, contact springs, green sleeve | SP `virtalahde` 1 to 3 | labels' wording from the photo, serial numbers and dates left out; sizes ESTIMATE |
+| Power leads P1, P2 and to the disks | plugs and colours | HB, OS; pin counts SP | hidden ends ESTIMATE |
+| Signal cables | disks, DVD with green pull tab, sound, USB, fans | HB, OS, BD | far ends ESTIMATE |
+| Order of taking apart | ten steps | SM, chapters 3 to 7 | document; length of the moves chosen for the display |
+
+## Views that match a photo
 
 | View | Photo it is set beside |
 |---|---|
