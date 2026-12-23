@@ -1,4 +1,4 @@
-# win311 in-guest absolute-pointer agent — STATUS: BAKED + LIVE (AGENT.EXE in the live golden; coalescing rev baked 2026-07-08)
+# win311 in-guest absolute-pointer agent — STATUS: BAKED + LIVE (KHPTR.EXE in the live golden; coalescing rev baked 2026-07-08)
 
 `agent.c` is a tiny Win16 (NE) application for **Windows for Workgroups 3.11**
 (streamhost tile `win311`, 640x480 VGA, 386-enhanced under QEMU). It fixes the
@@ -50,11 +50,11 @@ OS/2 Warp 4 GA, so 1.9 is the standard for all DOS/Win16/OS2 agents; see
 ```sh
 WATCOM=/root/watcom PATH=$WATCOM/binl:$PATH \
   INCLUDE=$WATCOM/h/win:$WATCOM/h \
-  wcl -bcl=windows -mc -fe=AGENT.EXE agent.c
+  wcl -bcl=windows -mc -fe=KHPTR.EXE agent.c
 ```
 
-Output must be `NE ... for MS Windows 3.00` (verify: `file AGENT.EXE` and the
-`NE` signature at the `e_lfanew` offset, 0x80). Produces a ~4.3 KB `AGENT.EXE`.
+Output must be `NE ... for MS Windows 3.00` (verify: `file KHPTR.EXE` and the
+`NE` signature at the `e_lfanew` offset, 0x80). Produces a ~4.3 KB `KHPTR.EXE`.
 
 ## Inject into the win311 qcow2 (FAT16, offline)
 
@@ -65,9 +65,9 @@ first (and back up the golden qcow2 as `*.pre-agent`).
 modprobe nbd max_part=16
 qemu-nbd --connect=/dev/nbd7 -f qcow2 win311-golden.qcow2
 mount -t vfat /dev/nbd7p1 /mnt/win311
-cp AGENT.EXE /mnt/win311/AGENT.EXE                 # -> C:\AGENT.EXE
-# WINDOWS\WIN.INI  [windows]  load=C:\AGENT.EXE   (CRLF, no argument)
-#   set the empty  load=  line to  load=C:\AGENT.EXE  keeping CRLF endings
+cp KHPTR.EXE /mnt/win311/KHPTR.EXE                 # -> C:\KHPTR.EXE
+# WINDOWS\WIN.INI  [windows]  load=C:\KHPTR.EXE   (CRLF, no argument)
+#   set the empty  load=  line to  load=C:\KHPTR.EXE  keeping CRLF endings
 sync; umount /mnt/win311; qemu-nbd --disconnect /dev/nbd7
 ```
 
@@ -92,6 +92,12 @@ SH_POINTER=warpd
 SH_WARPD_ADDR=unix:<tiledir>/serial.sock
 SH_WARPD_BUTTONS=qemu          # Mode B — required for title-bar drags + menus
 ```
+
+**The name matters.** The linker takes the NE module name from the output file,
+and Windows 3.x does not start a second program whose module name is already
+loaded: it goes to the running one, without a message. While this agent was
+called `AGENT.EXE`, the Forte Agent newsreader (`C:\AGENT\AGENT.EXE`) in the
+Internet group was a dead icon. `KHPTR` is a name no program on the disk has.
 
 Because the disk was modified offline, the internal `golden` snapshot's disk is
 stale: after injecting you must **cold-boot** (not loadvm), reach a clean
