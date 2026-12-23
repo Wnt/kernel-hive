@@ -20,6 +20,7 @@ from .validate_acceptance import validate_acceptance, validate_rollout
 from .validate_emulator import validate_emulator, validate_ui
 from .validate_facts import validate_facts
 from .validate_mfp import validate_mfp
+from .validate_net import validate_net
 from .validate_pairs import validate_pairs
 from .validate_retronet import validate_retronet
 from .validate_schema import fail, validate_json_schema, validate_schema_shape
@@ -323,6 +324,7 @@ def validate() -> tuple[dict[str, Any], list[dict[str, Any]]]:
     validate_fleet_encoder(globals_doc, errors)
     validate_retronet(rows, errors)
     validate_mfp(rows, errors)
+    validate_net(rows, errors)
     validate_pairs(rows, errors)
     validate_acceptance(rows, errors)
     validate_rollout(rows, errors)

@@ -186,6 +186,18 @@ EOF_REMOTE
   -display dbus,p2p=on  -qmp unix:$qmp,server=on,wait=off  -pidfile $rig/qemu.pid"
 echo "-- qmp socket present: $qmp"
 
+step "0b guest network is contained"
+"$LABRUN" "$qmp" <<'EOF_REMOTE' || fail "the guest has an open user-mode network and a visitor would get it: start QEMU with -net nic -net user,restrict=on (or restrict=on on its -netdev user)"
+net="$(python3 /data/kernel-hive/scripts/qmp_hmp.py "$1" 'info network')" || {
+  echo "could not read 'info network' from $1" >&2
+  exit 1
+}
+case "$net" in
+  *restrict=off*) exit 1 ;;
+esac
+echo "-- no open user-mode network"
+EOF_REMOTE
+
 step "1 slot / port / vmid claims"
 slot="$(
   "$LABRUN" "$session" "$slot_arg" "$id" <<'EOF_REMOTE'

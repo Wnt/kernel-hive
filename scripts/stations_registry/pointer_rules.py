@@ -163,7 +163,9 @@ POINTER_METHODS: dict[str, tuple[set[str], tuple[str, ...], tuple[str, ...]]] = 
     # guest's X11R4 server over the launcher's loopback-only slirp redirect
     # (the patched uae_slirp_redir; stock 3.2.35 drops the option). The ledger
     # token is the same: without the redirect the daemon has nothing to warp.
-    "x11-warp-absolute": ({"x11warp", "x11test"}, ("10.0.2.15:6000",), ("usb-tablet",)),
+    # slackware: its only NIC is a retronet tap, so the daemon dials the guest's
+    # own bridge address and the ledger shows the tap instead of a forward.
+    "x11-warp-absolute": ({"x11warp", "x11test"}, ("10.0.2.15:6000", "rn0,script=no"), ("usb-tablet",)),
     # hpm477: the HP M477's touch panel (machine hp-neptune) registers as an
     # absolute pointer of QEMU's input layer when the emulator project's patch
     # 0139 is switched on (-global hp-neptune-panel.abs-input=on), so the

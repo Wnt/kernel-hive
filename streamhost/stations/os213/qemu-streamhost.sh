@@ -99,6 +99,7 @@ nohup "${OS213_QEMU:-/opt/qemu-os213/bin/qemu-system-x86_64}" \
   -device ide-hd,drive=hd0,bus=ide.0,unit=0 \
   $LOADVM \
   "${PTR_ARGS[@]}" \
+  -net nic -net user,restrict=on \
   -qmp unix:$D/qmp.sock,server=on,wait=off \
   -pidfile $D/qemu.pid \
   >"$D/qemu.log" 2>&1 &

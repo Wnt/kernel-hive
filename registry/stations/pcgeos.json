@@ -162,7 +162,7 @@
         "-vga std",
         "-display dbus,p2p=on,audiodev=snd0",
         "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0",
-        "-drive file=/data/vms/streamhost/stations/pcgeos/disk.qcow2,format=qcow2,if=ide -netdev user,id=n0 -device ne2k_pci,netdev=n0",
+        "-drive file=/data/vms/streamhost/stations/pcgeos/disk.qcow2,format=qcow2,if=ide -netdev user,id=n0,restrict=on -device ne2k_pci,netdev=n0",
         "-chardev socket,id=ptr0,path=$D/ptr.sock,server=on,wait=off",
         "-device kh-ramabs,chardev=ptr0,addr=0x76e0,layout=point16le,width=800,height=600,nudge-units=1,nudge-px=1",
         "-qmp unix:/data/vms/streamhost/stations/pcgeos/qmp.sock,server=on,wait=off",

@@ -688,7 +688,9 @@ captured surface is the kiosk's X root, so the emulator must fill it:
   per-station writable varstore, never a shared writable template.
 - NIC: use virtio-net for modern guests; e1000/rtl8139/pcnet for older inbox
   drivers. Put host forwards on the existing `-netdev user` backend so a later
-  reset does not accidentally add a guest-visible device.
+  reset does not accidentally add a guest-visible device. The backend carries
+  `restrict=on`, and a guest without a network still names one
+  ([`OPERATING-RULES.md` §4](OPERATING-RULES.md#4-never-experiment-on-a-live-station)).
 - Audio: `intel-hda` for modern guests, AC97 for many NT/Unix guests, SB16 for
   DOS/Win9x, or none. The guest must have a real driver. Match the production
   D-Bus audiodev and sample format during the checkpoint capture.

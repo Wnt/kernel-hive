@@ -35,7 +35,7 @@ The checkpoint records the QEMU device set; **every** launcher that wants
 ```
 
 - **No `-machine`** (QEMU default pc) and **no explicit `-netdev`** — the guest
-  uses QEMU's DEFAULT SLIRP user NIC. Display/audio *backends* (dbus vs
+  uses QEMU's default NIC on a restricted user network. Display/audio *backends* (dbus vs
   none/vnc) are not part of vmstate and may differ between the capture and
   production launchers; devices may not.
 - The host→guest ssh forward is **host-side SLIRP state**, re-added after every
