@@ -141,6 +141,7 @@ def chassis(m, arts):
     for sx in (-1, 1):
         for y in (F + 34, B - 34):
             p.append(geo.cylinder("pad", 9, 0, PAD + 0.2, "z", m["dark"], (sx * 78, y), 14))
+    p.append(wide(m, arts, "side", 238.0, (XO + 0.13, 1.5, 247.0), (0, 1, 0)))
     return p
 
 
