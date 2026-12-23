@@ -198,7 +198,8 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
       return;
     }
     if (page.apart) {
-      if (key !== 'Escape' && code !== 'KeyO') return;
+      // The O that took it apart may still be down.
+      if (event.repeat || (key !== 'Escape' && code !== 'KeyO')) return;
       page.escape();
       event.preventDefault();
       return;
