@@ -279,7 +279,7 @@ def open_kit(a, arts):
     parts += [
         P("cover_left", "Terminal cover of the 5 V supply", left, [move(8, (0, 0, 170), (0, 0.4)), move(8, (-150, 0, 0), (0.4, 1))], "chassis"),
         P("cover_right", "Terminal cover of the other supplies", right, [move(8, (0, 0, 140), (0, 0.4)), move(8, (420, 0, 0), (0.4, 1))], "chassis"),
-        P("cable_leads", "Leads of the 5 V supply", kit("leads", ap.loom_high), [op.hinge(8, ap.BEND, (1, 0, 0), 90, (0.35, 1))], "chassis",
+        P("cable_leads", "Leads of the 5 V supply", kit("leads", ap.loom_high), [op.hinge(8, ap.BEND, (1, 0, 0), 90, (0.35, 1))], "chassis", rests=("backplane",),
           note="Orange and red leads take 5 volts to the bus bars of the backplane."),
     ]  # fmt: skip
     ups = {

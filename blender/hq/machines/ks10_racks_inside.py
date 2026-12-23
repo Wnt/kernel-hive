@@ -369,7 +369,7 @@ def open_kit(a, arts):
           note="It comes off when an expansion cabinet is bolted on."),
         P("cable_cage", "Unibus and console cables", kit("cage_cables", rib.cage_cables), [move(4, (0, -430, 0), (0, 0.6)), move(4, (610, 0, 0), (0.45, 1))],
           note="Flat cables join the Unibus adapters to the disk controller and the option drawer. The round one is the console line."),
-        P("cable_drawer", "Massbus cables", kit("drawer_cables", rib.drawer_cables), [move(4, (0, 0, 34), (0, 0.12)), move(4, (0, -620, 0), (0.1, 0.6)), move(4, (640, 0, 0), (0.5, 1))],
+        P("cable_drawer", "Massbus cables", kit("drawer_cables", rib.drawer_cables), [move(4, (-30, 0, 0), (0, 0.1)), move(4, (0, 0, 34), (0.08, 0.2)), move(4, (0, -620, 0), (0.18, 0.65)), move(4, (670, 0, 0), (0.55, 1))],
           note="Three flat cables from the drawer to the connector plate at the top."),
         P("cable_cord", "Drawer power cord and rear cables", kit("cord", cord, rib.rear_cables), [move(4, (0, 330, 0))], note="Coiled, so that the drawer can be pulled out while it runs."),
         P("cardcage", "KS10 card cage", kit("cage", kc.cage, kc.blower), ao=(1024, 1024),

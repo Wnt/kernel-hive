@@ -124,38 +124,36 @@ def tray(m, arts):
     return out
 
 
+BAR = (-113.0, -62.0, 52.0, 70.6)  # rear to front, depth of the upper and of the lower part
+
+
 def bar(m, arts):
-    """The white cable bar: a folded sheet, open at the back. Upper part with its long slot, a step, then the wider foot that runs
-    over the shroud to the glass."""
+    """The white cable bar: a folded sheet, open at the back. The upper part with its long slot stands out from the tray; below a
+    slanting step the bar lies close to it, and a foot runs over the shroud to the glass (valk-johtopalkki)."""
     w = m["white"]
-    ya, yb, hi, lo, s = 208 - 321, 208 - 270, 52.0, 41.0, 1.4
-    yc = (ya + yb) / 2
-    a = geo.box("bar1", (79 - hi, yb - ya, 434.2 - 294), ((79 + hi) / 2, yc, 294), w, 1.0, 2)
-    geo.cut(a, [geo.box("c", (60, yb - ya - 2 * s, 432.8 - 280), (hi + s + 30, yc, 280), w, 0),
-                geo.prism("c", rect(yc - 1.6, 303, yc + 1.6, 428, 1.5, 2), "x", hi - 9, hi + 9, w)])  # fmt: skip
-    prof = [
-        (79, 296),
-        (hi, 296),
-        (hi, 292),
-        (lo, 274),
-        (lo, SHROUD + 3.4),
-        (-W + 7, SHROUD + 3.4),
-        (-W + 7, SHROUD + 0.2),
-        (79, SHROUD + 0.2),
-    ]
-    b = geo.prism("bar2", prof, "y", ya - 2.5, yb + 2.5, w, 0.9, 2)
-    back = [
-        (120, 294.8),
-        (hi + s, 294.8),
-        (hi + s, 291.6),
-        (lo + s, 273.6),
-        (lo + s, SHROUD + 3.4),
-        (120, SHROUD + 3.4),
-    ]
-    geo.cut(b, [geo.prism("c", back, "y", ya - 2.5 + s, yb + 2.5 - s, w)])
+    ya, yb, hi, lo = BAR
+    yc, s, z0 = (ya + yb) / 2, 1.4, SHROUD + 0.2
+    prof = [(79.2, 434), (hi, 434), (hi, 294), (lo, 274), (lo, z0 + 3.2), (-W + 9, z0 + 3.2), (-W + 9, z0), (79.2, z0)]
+    ob = geo.prism("bar", prof, "y", ya, yb, w, 0.9, 2)
+    back = [(120, 434 - s), (hi + s, 434 - s), (hi + s, 294.4), (lo + s, 274.4), (lo + s, z0 + 3.2), (120, z0 + 3.2)]
+    geo.cut(ob, [geo.prism("c", back, "y", ya + s, yb - s, w)])
+    geo.cut(ob, [geo.prism("c", rect(yc - 1.6, 303, yc + 1.6, 428, 1.5, 2), "x", hi - 9, hi + 9, w)])
     # the slot's whole length has the tray's black behind it
     dark = tint(flat("barslot", rect(yc - 6, 300, yc + 6, 431), "x", hi + s + 0.4, m["black"], LEFT), m, arts, "void")
-    return [a, b, dark, picture(m, arts, "emboss", 78.6, 21.6, (lo - 0.06, yc, 192), (0, 0, 1), (0, 1, 0), "decal")]
+    return [ob, dark, picture(m, arts, "emboss", 78.6, 21.6, (lo - 0.06, yc, 192), (0, 0, 1), (0, 1, 0), "decal")]
+
+
+def front_frame(m):
+    """Steel frame the radiator hangs on: two large openings through which the white front is seen, and long slots for its screws."""
+    y0, y1 = F + 27.6, F + 28.8
+    ob = geo.box("cfront", (175, y1 - y0, 408 - SHROUD), (-9.5, (y0 + y1) / 2, SHROUD), m["black"], 0)
+    geo.cut(
+        ob, [geo.prism("c", rect(-66, a, 54, b, 9, 3), "y", y0 - 5, y1 + 5, None) for a, b in ((138, 258), (272, 396))]
+    )
+    for x in (-78, 66):
+        cuts = [rect(x - 1.8, z, x + 1.8, z + 34, 1.7, 2) for z in (146, 200, 282, 340)]
+        geo.cut(ob, [geo.prism("c", c, "y", y0 - 5, y1 + 5, None) for c in cuts])
+    return ob
 
 
 def sleds(m, arts):

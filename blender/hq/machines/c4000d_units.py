@@ -24,7 +24,7 @@ def cooler(s, m):
     """45 fins on four heat pipes. Fins and pipe ends are the closed model's, traced from the photo of the built machine."""
     q = shut.fin_at
     pts = [q(p) for p in shut.FIN]
-    x0, x1, n = -73.0, 10.0, 45
+    (x0, x1), n = shut.STACK, 45
     out = []
     for i in range(n):
         x = x0 + (x1 - x0) * i / (n - 1)
@@ -39,8 +39,8 @@ def cooler(s, m):
     for i, (a, b) in enumerate(order):
         (ya, za), (yb, zb) = q(shut.PIPES[a]), q(shut.PIPES[b])
         yc = CPU_Y + 10.5 - 7.0 * i
-        ends = [(x0 - 2.4, ya, za), (x1 + 6, ya, za), (38, (ya * 2 + yc) / 3, za + 1), (58, (ya + 2 * yc) / 3, za - 5), (67.2, yc, za - 20), (67.4, yc, CPU_Z + 12), (67.4, yc, CPU_Z - 12), (67.2, yc, zb + 20),
-                (58, (yb + 2 * yc) / 3, zb + 5), (38, (yb * 2 + yc) / 3, zb - 1), (x1 + 6, yb, zb), (x0 - 2.4, yb, zb)]  # fmt: skip
+        ends = [(x0 - 2.4, ya, za), (x1 + 4, ya, za), (43, (ya * 2 + yc) / 3, za + 1), (58, (ya + 2 * yc) / 3, za - 5), (67.2, yc, za - 20), (67.4, yc, CPU_Z + 12), (67.4, yc, CPU_Z - 12), (67.2, yc, zb + 20),
+                (58, (yb + 2 * yc) / 3, zb + 5), (43, (yb * 2 + yc) / 3, zb - 1), (x1 + 4, yb, zb), (x0 - 2.4, yb, zb)]  # fmt: skip
         k.at().lead(ends, 3.0, "copper", 8, 4)
         for yy, zz in ((ya, za), (yb, zb)):  # rounded tips
             k.at(x0 - 2.3, yy, zz, ry=-90).tube([(3.0, 0), (2.5, 1.0), (1.2, 1.7)], "copper", "z", 8)
@@ -74,9 +74,9 @@ def cooler(s, m):
 
 def fan_cpu(s, m):
     """120 mm fan of the cooler with its wire clips, and the sleeved lead that dives behind the memory to its socket."""
-    x, z = -5.0, 337.0
+    x, z = shut.FAN_X, 337.0
     out = shut.fan(m, s.arts, x, z, B - 199, B - 174)
-    x0 = -73.0
+    x0 = shut.STACK[0]
     q = shut.fin_at
     for a, b, c in (((512, 92), (553, 156), (606, 100)), ((498, 596), (545, 514), (612, 552))):
         (y0, z0), (y1, z1), (y2, z2) = q(a), q(b), q(c)
