@@ -128,16 +128,18 @@ XT = {
     "f10": 0x44,
     "f11": 0x57,
     "f12": 0x58,
-    "home": 0x47,
-    "up": 0x48,
-    "pgup": 0x49,
-    "left": 0x4B,
-    "right": 0x4D,
-    "end": 0x4F,
-    "down": 0x50,
-    "pgdn": 0x51,
-    "insert": 0x52,
-    "delete": 0x53,
+    # The grey cursor block is 0xE0-prefixed, as the browser sends it
+    # (spa/src/three/guestQuirks.ts); the bare codes are the numeric keypad.
+    "home": 0xE047,
+    "up": 0xE048,
+    "pgup": 0xE049,
+    "left": 0xE04B,
+    "right": 0xE04D,
+    "end": 0xE04F,
+    "down": 0xE050,
+    "pgdn": 0xE051,
+    "insert": 0xE052,
+    "delete": 0xE053,
 }
 XT["ret"] = XT["enter"]
 XT["spc"] = XT["space"]
