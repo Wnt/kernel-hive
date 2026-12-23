@@ -17,7 +17,7 @@ FLAT = {
     "el_gloss": ("#0b0b0d", 0.13, 0.0), "el_black": ("#131315", 0.42, 0.0), "el_foot": ("#0e0e10", 0.5, 0.0), "el_void": ("#070708", 0.9, 0.0), "el_worn": ("#8f8c86", 0.45, 0.3),
     "el_white": ("#cfcec9", 0.42, 0.0), "el_cap": ("#aaa695", 0.45, 0.0), "el_capw": ("#d8d5ca", 0.42, 0.0), "el_capo": ("#9c8a48", 0.4, 0.0), "el_glow": ("#e8692c", 0.4, 0.0),
     "el_red": ("#760f18", 0.2, 0.0), "el_teal": ("#0a7068", 0.42, 0.0), "el_teald": ("#07514c", 0.5, 0.0), "el_navy": ("#22242e", 0.42, 0.0), "el_cream": ("#b9b6a9", 0.45, 0.0), "el_grey": ("#8d8c85", 0.45, 0.0),
-    "el_gold": ("#b27f3c", 0.3, 0.2), "el_brown": ("#5e4226", 0.36, 0.15), "el_browntop": ("#26221f", 0.6, 0.0), "el_paper": ("#e6e0cf", 0.8, 0.0), "el_steel": ("#b5b4b0", 0.28, 1.0), "el_dull": ("#7d7d7b", 0.4, 0.8),
+    "el_louvre": ("#80878b", 0.5, 0.0), "el_gold": ("#b27f3c", 0.3, 0.2), "el_brown": ("#5e4226", 0.36, 0.15), "el_browntop": ("#26221f", 0.6, 0.0), "el_paper": ("#e6e0cf", 0.8, 0.0), "el_steel": ("#b5b4b0", 0.28, 1.0), "el_dull": ("#7d7d7b", 0.4, 0.8),
     "el_rubber": ("#161618", 0.7, 0.0), "el_reel": ("#c6c5c0", 0.32, 0.6), "el_tape": ("#3a2a22", 0.4, 0.0), "el_inner": ("#5d625c", 0.6, 0.0), "el_ruler": ("#a9a79f", 0.25, 0.2), "el_seam": ("#3a393a", 0.6, 0.0), "el_rim": ("#4c4a46", 0.4, 0.2),
 }  # fmt: skip
 
@@ -331,6 +331,25 @@ def slots(w, h, k, pitch, bar, void, along):
     return im.resize((round(w * k), round(h * k)), Image.LANCZOS)
 
 
+LOUVRE = (506.0, 146.0)  # half of the plinth under a cabinet: its height, and the length of its lower edge
+SLOT = 8.1  # pitch of its slots
+
+
+def louvre(k):
+    """Half a plinth: grey sheet with upright slots right up to its sloping end, which the mesh cuts off; the joint is at the left."""
+    q = k * 3
+    w, h = LOUVRE
+    grey = (128, 135, 139)
+    im = Image.new("RGB", (round(w * q), round(h * q)), grey)
+    d = ImageDraw.Draw(im)
+    for i in range(int((w - 6) / SLOT)):
+        x = 6 + SLOT * i
+        d.rectangle((x * q, 18 * q, (x + 4.2) * q, 124 * q), fill=(9, 10, 12))
+        d.line(((x + 4.6) * q, 18 * q, (x + 4.6) * q, 124 * q), fill=shade(grey, 1.25), width=round(0.5 * q))
+    d.rectangle((0, 0, 0.9 * q, h * q), fill=(24, 25, 27))
+    return im.resize((round(w * k), round(h * k)), Image.LANCZOS)
+
+
 ROWS = ("1234567890-/", "QWERTYUIOP=%", "ASDFGHJKL*()", "ZXCVBNM,.:?+")
 
 
@@ -384,7 +403,7 @@ class Packer:
 
 
 def artwork(a):
-    SW, SH = 4096, 2048
+    SW, SH = 4096, 2320
     brushed(a)
     pan = panel_print()
     big = Image.new("RGB", (4096, 3136), rgb(FLAT["el_black"][0]))
@@ -393,7 +412,7 @@ def artwork(a):
     out = {"panel": (4 / 4096, 1 - (4 + pan.height) / 3136, (4 + pan.width) / 4096, 1 - 4 / 3136)}
     sheet = Image.new("RGB", (SW, SH), (60, 60, 60))
     shine = Image.new("RGB", (SW, SH), (255, 120, 0))
-    pack = Packer((4, 4, 2522, 1766), (2534, 4, 1556, 1766), (4, 1778, 4086, 266))
+    pack = Packer((4, 4, 2522, 1766), (2534, 4, 1556, 1766), (4, 1778, 4086, 266), (4, 2052, 4086, 264))
 
     def add(n, im, rough, metal):
         x, y = pack.place(*im.size)
@@ -413,6 +432,7 @@ def artwork(a):
     add("cover", logo(62, 12, 8, rgb("#1b1b1e"), (190, 188, 182), 0.96), 0.45, 0.0)
     add("vent", slots(480, 96, 1.8, 9.0, rgb(FLAT["el_teal"][0]), (4, 40, 38), "z"), 0.5, 0.0)
     add("grille", slots(700, 150, 1.7, 14.0, (26, 26, 28), (5, 5, 6), "z"), 0.6, 0.0)
+    add("louvre", louvre(1.75), 0.5, 0.0)
     flat = {}
     for n, (c, rough, metal) in FLAT.items():
         add(n, Image.new("RGB", (28, 28), rgb(c)), rough, metal)
