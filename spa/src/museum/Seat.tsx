@@ -115,22 +115,25 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
   usePicture(hall, glass, session);
   useEffect(() => { if (live) control?.setAudioEnabled(true); }, [control, live]);
 
-  // The machine is drawn above the keyboard.
+  // The machine is drawn above the keyboard, and in a tall picture below the buttons:
+  // there a screen is as wide as the page. In a wide one they stand beside it.
   const keys = useRef<HTMLDivElement>(null);
+  const buttons = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const measure = () => {
       hall.seat.covered = keys.current ? window.innerHeight - keys.current.getBoundingClientRect().top : 0;
+      hall.seat.over = buttons.current && window.innerWidth < window.innerHeight ? buttons.current.getBoundingClientRect().bottom : 0;
       hall.redraw();
     };
     measure();
-    if (!keys.current) return undefined;
     const watching = new ResizeObserver(measure);
-    watching.observe(keys.current);
+    if (keys.current) watching.observe(keys.current);
     window.addEventListener('resize', measure);
     return () => {
       watching.disconnect();
       window.removeEventListener('resize', measure);
       hall.seat.covered = 0;
+      hall.seat.over = 0;
     };
   }, [hall, keyboard]);
 
@@ -139,7 +142,7 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
       {pointed && fingers.trackpadMode && !pointerRel && (
         <SeatCursor hall={hall} control={control} cursorRef={fingers.cursorRef} heldRef={fingers.heldRef} />
       )}
-      <div className="museum-corner">
+      <div ref={buttons} className="museum-corner">
         {touch && pointed && (
           <button
             {...LOCAL_KEYS}

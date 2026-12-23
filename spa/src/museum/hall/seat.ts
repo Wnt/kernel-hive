@@ -156,6 +156,8 @@ export class Seat {
   private pose: Pose | null = null;
   /** What a keyboard on the page hides of the picture, in pixels from its foot. */
   covered = 0;
+  /** What the buttons hide, in pixels from its top. */
+  over = 0;
   private still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   /** `look` gives a machine's model as it stands there now, and its screens. */
@@ -244,7 +246,7 @@ export class Seat {
   place(camera: PerspectiveCamera, wide: number, high: number) {
     if (!this.desk) return;
     // Only what the page leaves free is there to be filled.
-    const free = Math.max(0.35, 1 - this.covered / high);
+    const free = Math.max(0.35, 1 - (this.covered + this.over) / high);
     const fov = (2 * Math.atan(Math.tan((FOV * Math.PI) / 360) / free) * 180) / Math.PI;
     const aspect = wide / (high * free);
     if (this.made?.desk !== this.desk || this.made.aspect !== aspect) {

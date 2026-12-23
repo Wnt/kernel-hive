@@ -535,7 +535,7 @@ export class Hall {
     const words = JSON.stringify(state);
     if (words !== this.said) { this.said = words; this.events.onMove(state); }
     const { clientWidth: wide, clientHeight: high } = this.canvas;
-    const shift = [0, this.seat.active ? this.seat.covered / 2 / high : 0];
+    const shift = [0, this.seat.active ? (this.seat.covered - this.seat.over) / 2 / high : 0];
     if (shift.some((goal, i) => goal !== this.shift[i])) {
       this.shift = this.shift.map((from, i) => {
         const to = from + (shift[i] - from) * Math.min(1, dt * 6);
