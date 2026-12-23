@@ -1,0 +1,195 @@
+{"name": "Apple Power Mac G4 Cube", "views": {
+"yleis": [[0.45, 0.62, 1.75], [0.0, 0.14, 0], 30, 1500, 1000],
+"edesta": [[0.0, 0.25, 3.6], [0.0, 0.19, 0], 15, 1500, 850],
+"takaa": [[-0.35, 0.7, -1.7], [0.02, 0.14, 0], 30, 1500, 1000],
+"takamatala": [[0.45, 0.2, -1.4], [0.05, 0.14, 0], 32, 1500, 900],
+"kylki": [[2.2, 0.25, 0], [0, 0.18, 0], 18, 1400, 900],
+"kuutioetu": [[0.205, 0.13, 1.56], [0.205, 0.124, -0.04], 10.5, 1100, 1300, ["monitor", "keyboard", "caps", "mouse", "audio", "cables"]],
+"kuutioyla": [[0.185, 0.62, 0.58], [0.205, 0.13, -0.04], 20, 1000, 1300, ["monitor", "keyboard", "caps", "mouse", "audio", "cables"]],
+"kuutiovino": [[0.655, 0.55, 0.71], [0.205, 0.12, -0.04], 17, 1100, 1300, ["monitor", "keyboard", "caps", "mouse", "audio", "cables"]],
+"kuutiokylki": [[1.805, 0.13, -0.04], [0.205, 0.124, -0.04], 10.5, 1100, 1300, ["monitor", "keyboard", "caps", "mouse", "audio", "cables"]],
+"kuutiotaka": [[0.205, 0.13, -1.64], [0.205, 0.124, -0.04], 10.5, 1100, 1300, ["monitor", "keyboard", "caps", "mouse", "audio", "cables"]],
+"ylakansi": [[0.205, 0.75, 0.38], [0.205, 0.245, -0.035], 17, 1300, 1000, ["monitor", "keyboard", "caps", "mouse", "audio", "cables"]],
+"nappi": [[0.225, 0.42, 0.02], [0.205, 0.246, -0.085], 26, 1300, 900, ["monitor", "keyboard", "caps", "mouse", "audio", "cables"]],
+"ritila": [[0.325, 0.4, 0.12], [0.225, 0.246, -0.04], 28, 1300, 900, ["monitor", "keyboard", "caps", "mouse", "audio", "cables"]],
+"pohja": [[0.205, -0.8, -0.04], [0.205, 0.05, -0.0399], 16, 1300, 1300, ["monitor", "keyboard", "caps", "mouse", "audio", "cables"], 180],
+"pohjak": [[0.205, -0.17, -0.12], [0.205, 0.057, -0.046], 52, 1000, 1330, ["monitor", "keyboard", "caps", "mouse", "audio", "cables"], 180],
+"pohjavino": [[0.045, -0.28, -0.34], [0.205, 0.05, -0.06], 32, 1500, 1100, ["monitor", "keyboard", "caps", "mouse", "audio", "cables"], 180],
+"portit1": [[0.155, -0.12, -0.13], [0.16, 0.057, -0.098], 32, 1500, 900, ["monitor", "keyboard", "caps", "mouse", "audio", "cables"], 180],
+"portit2": [[0.25, -0.12, -0.13], [0.25, 0.057, -0.098], 32, 1500, 900, ["monitor", "keyboard", "caps", "mouse", "audio", "cables"], 180],
+"kortti": [[0.195, -0.09, -0.2], [0.22, 0.057, -0.117], 30, 1500, 800, ["monitor", "keyboard", "caps", "mouse", "audio", "cables"], 180],
+"kahva": [[0.115, -0.13, -0.1], [0.17, 0.057, -0.049], 34, 1400, 900, ["monitor", "keyboard", "caps", "mouse", "audio", "cables"], 180],
+"etiketti": [[0.205, -0.11, 0.039], [0.205, 0.057, 0.0389], 46, 1600, 500, ["monitor", "keyboard", "caps", "mouse", "audio", "cables"], 180],
+"takateksti": [[0.205, 0.11, -0.38], [0.205, 0.085, -0.13], 24, 1400, 1000, ["monitor", "keyboard", "caps", "mouse", "audio", "cables"]],
+"omena": [[0.255, 0.19, 0.32], [0.205, 0.155, 0.05], 24, 1100, 1100, ["monitor", "keyboard", "caps", "mouse", "audio", "cables"]],
+"jalka": [[0.425, 0.12, 0.32], [0.265, 0.03, 0.03], 26, 1300, 900, ["monitor", "keyboard", "caps", "mouse", "audio", "cables"]],
+"pistokkeet": [[0.305, -0.1, -0.46], [0.225, 0.03, -0.12], 26, 1400, 1000, ["monitor", "keyboard", "caps", "mouse", "audio"]],
+"aukko": [[0.225, 0.16, -0.64], [0.215, 0.05, -0.12], 24, 1400, 900, ["monitor"]],
+"auki": [[0.955, 0.75, 0.91], [0.205, 0.25, -0.04], 30, 1100, 1400, ["monitor", "keyboard", "caps", "mouse", "audio", "cables"]],
+"aukitaka": [[-0.395, 0.6, -0.94], [0.205, 0.25, -0.04], 30, 1100, 1400, ["monitor", "keyboard", "caps", "mouse", "audio", "cables"]],
+"aukiala": [[0.655, -0.25, -0.79], [0.205, 0.15, -0.04], 28, 1100, 1300, ["monitor", "keyboard", "caps", "mouse", "audio", "cables"]],
+"naytto": [[-0.12, 0.25, 1.63], [-0.12, 0.2, 0.03], 15.5, 1300, 1200, ["system", "sleeve", "keyboard", "caps", "mouse", "audio", "cables"]],
+"nayttovino": [[0.48, 0.35, 1.13], [-0.12, 0.19, -0.02], 23, 1400, 1200, ["system", "sleeve", "keyboard", "caps", "mouse", "audio", "cables"]],
+"nayttokylki": [[1.58, 0.22, -0.05], [-0.12, 0.2, -0.05], 15, 1000, 1200, ["system", "sleeve", "keyboard", "caps", "mouse", "audio", "cables"]],
+"nayttotaka": [[-0.47, 0.4, -1.17], [-0.12, 0.19, -0.03], 22, 1300, 1200, ["system", "sleeve", "keyboard", "caps", "mouse", "audio", "cables"]],
+"nayttousb": [[0.05, 0.28, -0.39], [-0.06, 0.18, -0.04], 26, 1400, 1000, ["system", "sleeve", "keyboard", "caps", "mouse", "audio", "cables"]],
+"nayttojalka": [[-0.09, 0.2, -0.57], [-0.12, 0.1, -0.07], 26, 1300, 1100, ["system", "sleeve", "keyboard", "caps", "mouse", "audio", "cables"]],
+"nayttonapit": [[-0.06, 0.12, 0.45], [-0.06, 0.105, 0.03], 26, 1500, 700, ["system", "sleeve", "keyboard", "caps", "mouse", "audio", "cables"]],
+"kaiutin": [[0.42, 0.12, 0.36], [0.365, 0.045, 0.01], 18, 1100, 1100, ["monitor", "system", "sleeve", "keyboard", "caps", "mouse"]],
+"kaiutinkylki": [[0.75, 0.09, 0.1], [0.365, 0.045, 0.01], 17, 1100, 1100, ["monitor", "system", "sleeve", "keyboard", "caps", "mouse"]],
+"vahvistin": [[0.03, 0.13, 0.26], [-0.05, 0.006, 0.038], 20, 1300, 1000, ["monitor", "system", "sleeve", "keyboard", "caps", "mouse"]],
+"virtalahde": [[0.1, 0.28, 0.12], [0.33, 0.015, -0.235], 24, 1400, 1000, ["monitor", "system", "sleeve", "keyboard", "caps", "mouse"]],
+"virtalahdetaka": [[0.62, 0.18, -0.02], [0.36, 0.015, -0.235], 24, 1400, 1000, ["monitor", "system", "sleeve", "keyboard", "caps", "mouse"]],
+"nappaimisto": [[-0.12, 0.42, 0.56], [-0.12, 0.01, 0.2], 42, 1700, 800],
+"hiiri": [[0.32, 0.18, 0.43], [0.18, 0.014, 0.235], 28, 1300, 1000]
+},
+"page": {
+ "maker_year": "Apple, 2000",
+ "intro": "The Power Mac G4 Cube hanging in its clear sleeve, with the ball loudspeakers, power adapter, 15-inch flat Studio Display, black Pro Keyboard and Pro Mouse, modelled from photographs down to the sockets on its underside.",
+ "dims": [
+  [
+   "Computer",
+   "195 × 195 × 248 mm (published size); core, vents and sockets scaled from photos; heat sink height and plugs estimated"
+  ],
+  [
+   "Display",
+   "409 × 401 × 170 mm (published size), 15.0-inch flat panel; tilt estimated"
+  ],
+  [
+   "Loudspeakers",
+   "about 92 mm across, scaled from photos"
+  ],
+  [
+   "Power adapter",
+   "about 112 × 165 × 38 mm, estimated from photos"
+  ],
+  [
+   "Keyboard",
+   "19.05 mm pitch, 109 keys, US layout"
+  ],
+  [
+   "Mouse",
+   "about 62 × 111 mm, scaled from photos"
+  ]
+ ],
+ "cams": [
+  [
+   "Overview",
+   [
+    0.45,
+    0.62,
+    1.75
+   ],
+   [
+    0.0,
+    0.14,
+    0
+   ]
+  ],
+  [
+   "Front",
+   [
+    0,
+    0.3,
+    1.7
+   ],
+   [
+    0,
+    0.16,
+    0
+   ]
+  ],
+  [
+   "Cube",
+   [
+    0.655,
+    0.55,
+    0.71
+   ],
+   [
+    0.205,
+    0.12,
+    -0.04
+   ]
+  ],
+  [
+   "Top",
+   [
+    0.205,
+    0.6,
+    0.28
+   ],
+   [
+    0.205,
+    0.245,
+    -0.04
+   ]
+  ],
+  [
+   "Underside",
+   [
+    0.085,
+    -0.25,
+    -0.3
+   ],
+   [
+    0.205,
+    0.05,
+    -0.06
+   ]
+  ],
+  [
+   "Display rear",
+   [
+    -0.47,
+    0.4,
+    -1.17
+   ],
+   [
+    -0.12,
+    0.19,
+    -0.03
+   ]
+  ],
+  [
+   "Loudspeaker",
+   [
+    0.45,
+    0.14,
+    0.42
+   ],
+   [
+    0.365,
+    0.045,
+    0.01
+   ]
+  ],
+  [
+   "Keyboard",
+   [
+    -0.12,
+    0.42,
+    0.56
+   ],
+   [
+    -0.12,
+    0.01,
+    0.2
+   ]
+  ],
+  [
+   "Rear",
+   [
+    -0.35,
+    0.7,
+    -1.7
+   ],
+   [
+    0.02,
+    0.14,
+    0
+   ]
+  ]
+ ]
+}
+}
