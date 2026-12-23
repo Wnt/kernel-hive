@@ -643,9 +643,14 @@ neither.
 
 ## Known gaps
 
-- **Netscape shows two dialogs at its first start** (visitor round, 2026-12-23). The
-  guest has no network, so nothing on the server side can cure it: it needs a new golden
-  with the dialogs already answered.
+- **Links that leave the machine are still dead.** Netscape's Search, Guide and Shop
+  buttons and any typed outside address need a network. Desktop icons and Toolchest
+  entries no longer lead there: see "Desktop without a network" below.
+- **InfoSearch has no man-page index.** `sgindexAdmin -update man` had not finished after
+  15 minutes, so the Toolchest entry was removed; the link on the InfoSearch page itself
+  still ends in an error page.
+- **Mozilla asks once to convert the profile** and takes minutes to start. Open Web
+  Browser and Start.Demos open Netscape.
 
 - **Networking is parked — but the conversion makes the fix trivial, and did
   not take it.** IRIX reports `ec0: machine has bad ethernet address
@@ -676,6 +681,30 @@ neither.
   `techomancer/iris`: `save_screenshot` writes the blue byte as the PNG's red
   channel, and the refresh loop sleeps the frame remainder **twice**, so a
   nominal 60 Hz delivers ~30 Hz on a fast host.
+
+## Desktop without a network (golden of 2026-12-23)
+
+Start.Demos used to open a dead page behind two Netscape dialogs, and several Toolchest
+entries ended in an error window. The cure is the guest's own web server, not a network:
+
+- **SGI's Apache runs** on `localhost` with `ServerName localhost`. Start.Demos, Find >
+  Demos, OutBox, Welcome to SGI and InfoSearch are served from it. Start it with
+  `apachectl start` in `/var/sgi_apache`, never with `/etc/init.d/sgi_apache start`: that
+  runs a configure step which empties `httpd.conf` when the host has no domain. It lives in
+  the checkpoint only; `chkconfig` is off, so a cold boot comes up without it.
+- **Netscape** opens `http://localhost/`, asks nothing at its first start, and has a
+  toolbar of local pages. The demo guide takes about two minutes to draw after a click.
+- **Removed from the Toolchest** (`system.chestrc`): Eject Media, Icon View of a Web Site
+  and FTP Site, Host QuickFind, On a Remote Workstation, In Automounted Directory, By
+  Remote Login, Man Pages; also the AppleTalk Manager chest. Find > Demos starts
+  Start.Demos. The Icon Catalog lost InPerson, SGImeeting, SiliconSurf, WebSetup and the
+  two Supportfolio links.
+
+Captured with `SAVEST` on a clone (runbook step 6), restored there in a fresh process,
+then the whole `state/` was swapped in. The live restore is byte-identical to the clone's
+frame, and a demo starts from the guide page. The state before it is kept as
+`stations/indyr4400/state.bak-localweb-20261223`: stop the unit, swap the two directories,
+start it.
 
 ## Rollback
 
