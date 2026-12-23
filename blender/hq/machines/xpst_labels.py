@@ -141,30 +141,53 @@ def selector():
 
 
 def rating_tower():
-    """The tower's own label under the foot, 78 x 46 mm: layout of the photo, no tag or serial number."""
-    s = Sheet(78, 46, 9, (200, 197, 186))
+    """The tower's own label under the foot, 74 x 70 mm: wording and marks as far as they can be read, no serial number,
+    no date and no tag."""
+    paper = (212, 209, 200)
+    s = Sheet(74, 70, 10, paper)
     b = "Nimbus Sans:bold"
-    s.text(3, 5, 2.6, "DELL COMPUTER CORPORATION", b)
-    s.text(3, 8.4, 2.4, "WWW.DELL.COM", b)
-    s.logo(56, 2.6, 18, INK, (200, 197, 186))
-    for i, t in enumerate(("This device complies with part 15 of the FCC Rules.", "Operation is subject to the following two conditions:",
-                           "(1) this device may not cause harmful interference, and", "(2) this device must accept any interference received.")):  # fmt: skip
-        s.text(3, 13 + 2.7 * i, 2.1, t)
-    s.text(3, 25.6, 2.4, "Tested To Comply With FCC Standards", b)
-    s.text(3, 28.8, 2.4, "FOR HOME OR OFFICE USE", b)
-    s.arc(8, 37.6, 3.4, 40, 320, 1.1)
-    s.text(8.8, 38.9, 3.8, "SA", b, anchor="ms")
-    s.oval(20, 37.6, 3.9, t=0.45)
-    s.text(18.8, 38.4, 4.4, "U", anchor="ms")
-    s.text(21.2, 39.9, 4.4, "L", anchor="ms")
-    s.arc(31.4, 37.6, 3.3, 95, 265, 0.9)
-    s.arc(38, 37.6, 3.3, 95, 265, 0.9)
-    s.line([(35, 37.6), (37.6, 37.6)], 0.9)
-    s.line([(48, 33.8), (43.6, 41.2), (52.4, 41.2), (48, 33.8)], 0.6)
-    s.line([(48, 36.4), (48, 39.2)], 0.6)
-    s.rect(58, 34, 73, 41.4, t=0.3, r=0.8)
-    s.text(62, 39.4, 3.6, "TÜV", b, anchor="ms")
-    s.text(69.2, 39.6, 4.4, "GS", b, anchor="ms")
+    s.text(23, 4.4, 2.3, "DELL COMPUTER CORPORATION", b)
+    for i, t in enumerate(("Volts: 115/230 V~", "Amps: 6.0/3.0A", "Hz: 60/50", "IC Class B ICES-3", "FCC Class: B")):
+        s.text(2.6, 9.4 + 3.5 * i, 2.6, t, b)
+    s.text(29, 14.4, 7.4, "F", b, anchor="ms", wide=0.9)  # FCC mark
+    s.arc(34.2, 11.9, 3.4, 45, 315, 1.0)
+    s.arc(34.2, 11.9, 1.8, 45, 315, 0.8)
+    s.text(40, 9.4, 1.9, "Tested To Comply")
+    s.text(40, 11.8, 1.9, "With FCC Standards")
+    s.text(40, 14.8, 2.1, "FOR HOME OR OFFICE USE", b)
+    s.text(6.5, 32.4, 3.6, "NOM", b, anchor="ms")
+    s.line([(2.6, 28.8), (10.4, 28.8)], 0.35)
+    s.rect(14, 28.2, 23, 33.8, t=0.4, r=2.4)
+    s.rect(15.2, 29.4, 21.8, 32.6, t=0.3, r=1.4)
+    s.text(18.5, 32.2, 2.8, "VCCI", "Nimbus Sans:oblique", anchor="ms", wide=0.9)
+    s.rect(26, 28, 32.4, 34, t=0.3)
+    s.line([(30.8, 28.8), (27.8, 31.6), (28.6, 33.2), (31.2, 32.2), (29.4, 30.4)], 0.55)
+    s.rect(36, 28.2, 48.6, 33.8, t=0.35, r=0.8)
+    s.text(39.4, 32.2, 3.0, "TÜV", b, anchor="ms")
+    s.rect(42.6, 28.2, 48.6, 33.8, INK, r=0.8)
+    s.text(45.6, 32.8, 4.4, "GS", b, paper, "ms")
+    s.oval(56, 31, 2.9, t=0.75)
+    s.text(56.3, 32.1, 3.1, "SA", b, anchor="ms")
+    s.oval(65.6, 31, 3.1, t=0.4)
+    s.text(64.6, 31.8, 3.6, "U", anchor="ms")
+    s.text(66.6, 32.9, 3.6, "L", anchor="ms")
+    s.text(64, 37.2, 1.5, "LISTED")
+    for i, t in enumerate(("This device complies with part 15 of the FCC Rules. Operation is subject to",
+                           "the following two conditions: (1) this device may not cause harmful",
+                           "interference, and (2) this device must accept any interference received.")):  # fmt: skip
+        s.text(2.6, 40.4 + 2.4 * i, 1.75, t)
+    s.text(28, 50.4, 2.1, "DELL COMPUTER CORPORATION", b)
+    s.text(34, 53.4, 2.1, "WWW.DELL.COM", b)
+    s.arc(6.0, 60, 2.9, 95, 265, 0.8)
+    s.arc(12.2, 60, 2.9, 95, 265, 0.8)
+    s.line([(9.4, 60), (11.8, 60)], 0.8)
+    s.oval(20.6, 60, 3.6, t=0.55)
+    s.line([(18.0, 57.4), (23.2, 62.6)], 0.55)
+    s.text(20.6, 61.4, 3.8, "T", b, anchor="ms")
+    s.line([(31, 56.2), (26.8, 63.2), (35.2, 63.2), (31, 56.2)], 0.65)
+    s.line([(31, 58.8), (31, 61.4)], 0.6)
+    s.oval(43, 59.4, 3.0, t=0.9)
+    s.text(43, 60.4, 2.2, "NEMKO", b, anchor="ms", wide=0.8)
     return s.done()
 
 

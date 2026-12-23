@@ -37,6 +37,7 @@ def _icons():
             s.line([p(-1.6, 0), p(0.8, 0)], 0.55 * q, c)
             s.line([p(0.1, -1.2), p(1.5, 0), p(0.1, 1.2)], 0.5 * q, c)
             s.poly([p(1.9, 0), p(0.4, -0.9), p(0.4, 0.9)], c)
+
         return f
 
     def shift(s, x, y, c):
@@ -61,7 +62,17 @@ def _icons():
         for i, (a, b) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
             x0, y0 = x + (a - 1) * 1.15 + 0.12, y + (b - 1) * 1.05 + 0.1
             k = -0.35
-            s.poly([(x0, y0 + 0.35), (x0 + 1.0, y0 + 0.05), (x0 + 2.0, y0 + 0.35), (x0 + 2.0 + k * 0, y0 + 2.1), (x0 + 1.0, y0 + 1.8), (x0, y0 + 2.1)], c)
+            s.poly(
+                [
+                    (x0, y0 + 0.35),
+                    (x0 + 1.0, y0 + 0.05),
+                    (x0 + 2.0, y0 + 0.35),
+                    (x0 + 2.0 + k * 0, y0 + 2.1),
+                    (x0 + 1.0, y0 + 1.8),
+                    (x0, y0 + 2.1),
+                ],
+                c,
+            )
 
     def menu(s, x, y, c):
         s.rect(x - 1.7, y - 2.3, x + 1.7, y + 2.2, t=0.35, line=c)
@@ -71,9 +82,21 @@ def _icons():
 
     def page(f):
         def g(s, x, y, c):
-            s.line([(x - 1.9, y + 1.4), (x - 1.9, y - 1.4), (x + 0.8, y - 1.4), (x + 1.9, y - 0.3), (x + 1.9, y + 1.4), (x - 1.9, y + 1.4)], 0.36, c)
+            s.line(
+                [
+                    (x - 1.9, y + 1.4),
+                    (x - 1.9, y - 1.4),
+                    (x + 0.8, y - 1.4),
+                    (x + 1.9, y - 0.3),
+                    (x + 1.9, y + 1.4),
+                    (x - 1.9, y + 1.4),
+                ],
+                0.36,
+                c,
+            )
             s.line([(x + 0.8, y - 1.4), (x + 0.8, y - 0.3), (x + 1.9, y - 0.3)], 0.3, c)
             s.poly([(x + f * 3.6, y), (x + f * 2.5, y - 1.0), (x + f * 2.5, y + 1.0)], c)
+
         return g
 
     def stop(s, x, y, c):
@@ -88,6 +111,7 @@ def _icons():
         def g(s, x, y, c):
             s.poly([(x - f * 1.5, y - 1.2), (x - f * 1.5, y + 1.2), (x + f * 1.0, y)], c)
             s.rect(x + f * 1.4 - 0.35, y - 1.2, x + f * 1.4 + 0.35, y + 1.2, c)
+
         return g
 
     def zoom(s, x, y, c):
@@ -105,9 +129,17 @@ def _icons():
             s.oval(x, y, 0.75, t=0.3, line=c)
             for i in range(8):
                 a = i * math.pi / 4
-                s.line([(x + 1.15 * math.cos(a), y + 1.15 * math.sin(a)), (x + 1.65 * math.cos(a), y + 1.65 * math.sin(a))], 0.28, c)
+                s.line(
+                    [
+                        (x + 1.15 * math.cos(a), y + 1.15 * math.sin(a)),
+                        (x + 1.65 * math.cos(a), y + 1.65 * math.sin(a)),
+                    ],
+                    0.28,
+                    c,
+                )
             f = -1 if way == "u" else 1
             s.poly([(x + 3.4, y + f * 1.1), (x + 2.4, y - f * 0.9), (x + 4.4, y - f * 0.9)], c)
+
         return g
 
     def lock(s, x, y, c):
@@ -208,11 +240,30 @@ def layout():
     f = [(0, 17.9, ()), (17.9, 35.8, ("lock", 4.0)), (35.8, 53.6, ("batt", 4.8)), (53.6, 71.5, ("sleep", 4.2)), (79, 97, ("radio", 5.6)), (97, 115, ()),
          (115, 133, ("show", 6.6)), (133, 151, ("pad", 6.8)), (160, 178, ("eject", 6.4)), (178, 196, ()), (196, 214, ()), (214, 231.5, ("store", 6.4))]  # fmt: skip
     for i, (x0, x1, ic) in enumerate(f):
-        key(x0, x1, -14.3, -0.9, "f", (2.5, 4.4, 2.35, f"F{i + 1}", WHITE), *([(ic[1], 7.4, None, ic[0], BLUE)] if ic else []))
+        key(
+            x0,
+            x1,
+            -14.3,
+            -0.9,
+            "f",
+            (2.5, 4.4, 2.35, f"F{i + 1}", WHITE),
+            *([(ic[1], 7.4, None, ic[0], BLUE)] if ic else []),
+        )
     key(0, 17.9, -29.0, -14.6, "f", (2.5, 5.0, 2.35, "Esc", WHITE))
     for i, (a, b, *ic) in enumerate((("PrtSc", "SysRq"), ("ScrLk", "NmLk", "nlock"), ("Pause", "Break"))):
-        key(178 + 18 * i, 196 + 18 * i - (i == 2) * 0.5, -26.6, -14.6, "f", (2.2, 3.9, 2.2, a, WHITE), (2.2, 7.4, 2.0, b, BLUE), *([(11.6, 6.4, None, ic[0], BLUE)] if ic else []))
-    for i, (a, ia, b, ib) in enumerate((("Insert", None, "Delete", None), ("Home", "bright", "End", "dim"), ("PgUp", "lamp", "PgDn", None))):
+        key(
+            178 + 18 * i,
+            196 + 18 * i - (i == 2) * 0.5,
+            -26.6,
+            -14.6,
+            "f",
+            (2.2, 3.9, 2.2, a, WHITE),
+            (2.2, 7.4, 2.0, b, BLUE),
+            *([(11.6, 6.4, None, ic[0], BLUE)] if ic else []),
+        )
+    for i, (a, ia, b, ib) in enumerate(
+        (("Insert", None, "Delete", None), ("Home", "bright", "End", "dim"), ("PgUp", "lamp", "PgDn", None))
+    ):
         x0, x1 = 237.9 + 16 * i, 253.9 + 16 * i
         for s, ic, q0, q1 in ((a, ia, -26.6, -14.6), (b, ib, -14.3, -0.9)):
             key(x0, x1, q0, q1, "f", (1.9, 4.0, 2.2, s, WHITE), *([(4.4, 7.0, None, ic, BLUE)] if ic else []))
@@ -335,10 +386,21 @@ def caps(mat):
 
 def button(name, spans, mat):
     """TrackPoint button: (y, x0, x1, z) stations towards the user, closed by a floor at -5."""
+
     def row(y, a, b, z, bottom=-5.0):
         (xa, ya), (xb, yb) = XY(a, y), XY(b, y)
         e = 0.5
-        return [geo.Vector(p) for p in ((xa, ya, bottom), (xa, ya, z - e), (xa + e, ya, z), (xb - e, yb, z), (xb, yb, z - e), (xb, yb, bottom))]
+        return [
+            geo.Vector(p)
+            for p in (
+                (xa, ya, bottom),
+                (xa, ya, z - e),
+                (xa + e, ya, z),
+                (xb - e, yb, z),
+                (xb, yb, z - e),
+                (xb, yb, bottom),
+            )
+        ]
 
     ob = geo.loft(name, [row(*s) for s in spans], mat)
     geo.shade(ob, math.radians(35))
@@ -353,7 +415,9 @@ def unit(m, arts):
     edge = [(-0.6, -29.6), (18.4, -29.6), (18.4, -31.8), (176.2, -31.8), (176.2, -27.4), (286.2, -27.4), (286.2, 99.0), (231.6, 99.0), (231.6, 96.0),
             (157.6, 96.0), (157.6, 119.0), (96.4, 119.0), (96.4, 96.0), (-0.6, 96.0)]  # fmt: skip
     a, b = XY(27.2, 2 * U + 0.5), XY(1.75 * U - 0.4, 3 * U - 0.4)  # the low step at the end of Caps Lock
-    out.append(geo.box("capstep", (b[0] - a[0], a[1] - b[1], 3.2), ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, -5.2), k, 0.6, 2))
+    out.append(
+        geo.box("capstep", (b[0] - a[0], a[1] - b[1], 3.2), ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, -5.2), k, 0.6, 2)
+    )
     out.append(geo.prism("tray", [XY(*p) for p in edge], "z", -6.6, -5.0, m["trayc"]))
     x, y = XY(143, 41)
     out.append(geo.box("tray", (291, 108, 1.2), (x, y, -6.9), m["trayc"], 0, 1))  # flange under the edge of the case
@@ -374,7 +438,10 @@ def unit(m, arts):
     out.append(pan)
     for x in (28.5, 41.2, 53.6):
         c = XY(x, -23.5)
-        r = [geo.xy([(c[0] + q * math.cos(a), c[1] + q * math.sin(a)) for a in (i * math.pi / 10 for i in range(20))], z) for q, z in ((3.2, -1.8), (3.2, 0.2), (2.8, 0.6), (1.4, 0.4))]
+        r = [
+            geo.xy([(c[0] + q * math.cos(a), c[1] + q * math.sin(a)) for a in (i * math.pi / 10 for i in range(20))], z)
+            for q, z in ((3.2, -1.8), (3.2, 0.2), (2.8, 0.6), (1.4, 0.4))
+        ]
         out.append(geo.loft("vol", r, k, False))
     out.append(geo.box("vantage", (18.2, 4.2, 2.3), (X, Y, -1.8), k, 0.5, 2))
     c = XY(160.5, -24)
@@ -388,7 +455,16 @@ def unit(m, arts):
     out.append(geo.loft("stick", r, k, False))
     # the button block: bar, two outer buttons with their red strips, middle button with the dots
     out.append(button("bar", [(96.2, 97.2, 156.8, -0.9), (99.0, 97.2, 156.8, -0.7)], k))
-    prof = ((99.4, -1.0), (103.0, -1.25), (109.5, -1.45), (112.4, -0.7), (113.8, 0.15), (115.3, 0.25), (116.6, -0.5), (117.6, -2.2))
+    prof = (
+        (99.4, -1.0),
+        (103.0, -1.25),
+        (109.5, -1.45),
+        (112.4, -0.7),
+        (113.8, 0.15),
+        (115.3, 0.25),
+        (116.6, -0.5),
+        (117.6, -2.2),
+    )
 
     def inner(y, a=115.2, b=121.0):
         return a + (b - a) * (y - 99.4) / 18.2

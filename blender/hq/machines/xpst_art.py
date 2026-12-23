@@ -11,13 +11,13 @@ import math
 import art
 
 INK = (30, 32, 38)
-BLUE = (66, 78, 150)
+BLUE = (68, 92, 160)
 GREY = (122, 126, 132)
 # plain small parts sample one patch each of the plate atlas: fewer materials, fewer draws
-SWATCH = {"dark": "#1a1b1d", "void": "#060607", "black": "#141416", "gold": "#b3924a", "silver": "#c9ccd1", "blue": "#424e96",
+SWATCH = {"dark": "#1a1b1d", "void": "#060607", "black": "#141416", "gold": "#b3924a", "silver": "#c9ccd1", "blue": "#4c66a8",
           "psu": "#bcb8bb", "bracket": "#8d867b", "copper": "#b79a86", "red": "#c8372c", "cream": "#cfc8b2", "purple": "#4f42a6",
           "teal": "#2d8f80", "vgablue": "#2b3f8c", "led": "#9fc22a", "ledoff": "#6e7068", "wheel": "#75777a", "brass": "#a58a4c",
-          "white": "#e4e2da", "ferrite": "#dcd7c8", "steelp": "#a9a9a6", "button": "#dcd7ca", "groove": "#77736a", "knobc": "#d8d2bf"}  # fmt: skip
+          "white": "#e4e2da", "rubber": "#5c6056", "ferrite": "#dcd7c8", "steelp": "#a9a9a6", "button": "#dcd7ca", "groove": "#77736a", "knobc": "#d8d2bf"}  # fmt: skip
 
 # x 0..1000 along the mark, y in the same unit from the top of the letters down
 D_OUT = [(0, 0), (160, 0), (205, 12), (238, 40), (262, 88), (267, 163), (246, 202), (214, 236), (170, 252), (0, 252)]
@@ -93,7 +93,9 @@ class Sheet:
 
     def arc(self, x, y, r, a, b, t, ink=INK, ry=None):
         ry = r if ry is None else ry
-        self.d.arc(((x - r) * self.k, (y - ry) * self.k, (x + r) * self.k, (y + ry) * self.k), a, b, fill=ink, width=self.w_(t))
+        self.d.arc(
+            ((x - r) * self.k, (y - ry) * self.k, (x + r) * self.k, (y + ry) * self.k), a, b, fill=ink, width=self.w_(t)
+        )
 
     def logo(self, x, y, w, ink, hole):
         logo(self.d, x * self.k, y * self.k, w * self.k, ink, hole)
@@ -103,7 +105,7 @@ class Sheet:
 
 
 def badge_plate():
-    """"Dimension XPS T500", 32.4 x 11.2 mm, satin silver."""
+    """ "Dimension XPS T500", 32.4 x 11.2 mm, satin silver."""
     s = Sheet(32.4, 11.2, 36, (196, 200, 205))
     for i, c in enumerate("Dimension"):
         x = (2.05, 6.15, 7.95, 12.7, 16.1, 19.4, 22.7, 24.7, 28.1)[i]
@@ -152,7 +154,13 @@ def intel():
     s.rect(0.15, 0.15, 18.85, 25.25, t=0.25, line=(186, 190, 196))
     c = (43, 47, 62)
     # the swirl: a loop left open at the upper right, thicker below
-    pts = [(9.6 + (7.3 + 0.35 * math.sin(math.radians(a))) * math.cos(math.radians(a)), 10.9 + 6.1 * math.sin(math.radians(a))) for a in range(-52, 292, 8)]
+    pts = [
+        (
+            9.6 + (7.3 + 0.35 * math.sin(math.radians(a))) * math.cos(math.radians(a)),
+            10.9 + 6.1 * math.sin(math.radians(a)),
+        )
+        for a in range(-52, 292, 8)
+    ]
     s.line(pts, 0.75, c)
     s.line([(12.0, 4.0), (14.4, 4.3), (15.9, 5.4), (16.0, 7.0)], 0.75, c)
     s.text(8.9, 10.7, 4.6, "intel", "URW Gothic:semibold", c, "ms")
@@ -183,7 +191,12 @@ def windows():
         s.poly([(x, y0 + wave(x)) for x in xs] + [(x, y1 + wave(x)) for x in reversed(xs)], ink)
 
     pane(8.6, 16.2, 5.4, 14.2, c)
-    for x0, y0, ink in ((9.4, 6.4, (200, 74, 52)), (12.9, 6.4, (96, 160, 84)), (9.4, 10.2, (76, 116, 190)), (12.9, 10.2, (226, 196, 66))):
+    for x0, y0, ink in (
+        (9.4, 6.4, (200, 74, 52)),
+        (12.9, 6.4, (96, 160, 84)),
+        (9.4, 10.2, (76, 116, 190)),
+        (12.9, 10.2, (226, 196, 66)),
+    ):
         pane(x0, x0 + 2.6, y0, y0 + 2.9, ink)
     for i in range(5):  # the flag breaks up into squares towards the left
         for j in range(7):
@@ -229,7 +242,18 @@ def marks_plate(s, p):
     s.rect(a - 3.2, b - 2.1, a + 3.2, b + 2.1, t=0.18, r=0.6)
     s.text(a, b + 1.1, 3.2, "VCI", "Nimbus Sans:oblique", anchor="ms")
     a, b = p(1150, 452)
-    s.line([(a - 3.6, b - 2.4), (a - 2.6, b - 3.2), (a + 2.6, b - 3.2), (a + 3.6, b - 2.4), (a + 0.8, b + 3.2), (a - 0.8, b + 3.2), (a - 3.6, b - 2.4)], 0.32)
+    s.line(
+        [
+            (a - 3.6, b - 2.4),
+            (a - 2.6, b - 3.2),
+            (a + 2.6, b - 3.2),
+            (a + 3.6, b - 2.4),
+            (a + 0.8, b + 3.2),
+            (a - 0.8, b + 3.2),
+            (a - 3.6, b - 2.4),
+        ],
+        0.32,
+    )
     s.text(a, b + 0.9, 4.2, "B", "Nimbus Roman:bold", anchor="ms")
     a, b = p(1266, 460)
     s.text(a, b, 3.7, "NOM", "Nimbus Sans Narrow:bold", anchor="ms", wide=1.05)
@@ -282,7 +306,17 @@ def marks_plate(s, p):
         if y == 633:
             s.arc(a + 8.5, b + 3.7, 1.5, 60, 290, 1.0)
             s.line([(a + 8.6, b + 3.6), (a + 9.8, b + 3.6), (a + 9.8, b + 5.8)], 0.9)
-            s.line([(a + 12.6, b + 1.0), (a + 10.7, b + 1.2), (a + 10.7, b + 2.6), (a + 12.8, b + 2.9), (a + 12.8, b + 4.2), (a + 10.4, b + 4.4)], 1.0)
+            s.line(
+                [
+                    (a + 12.6, b + 1.0),
+                    (a + 10.7, b + 1.2),
+                    (a + 10.7, b + 2.6),
+                    (a + 12.8, b + 2.9),
+                    (a + 12.8, b + 4.2),
+                    (a + 10.4, b + 4.4),
+                ],
+                1.0,
+            )
         else:
             for i, t in enumerate(("ERGONOMIE", "GEPRÜFT", "ERGONOMICS", "APPROVED")):
                 s.text(a + 10.0, b + 1.6 + 1.3 * i, 1.05, t, "Nimbus Sans:bold", anchor="ms")
@@ -309,7 +343,13 @@ def rating_plate():
     s.line([p(14, 402), p(1372, 402)], 0.35)
     s.text(*p(24, 431), 2.2, "RATING: AC 100-240V", r)
     a, q = p(256, 426)
-    s.line([(a + 1.8 * math.sin(i / 8 * math.pi) * 0 + (i - 8) * 0.22, q - 0.45 * math.sin(i / 8 * math.pi)) for i in range(17)], 0.2)
+    s.line(
+        [
+            (a + 1.8 * math.sin(i / 8 * math.pi) * 0 + (i - 8) * 0.22, q - 0.45 * math.sin(i / 8 * math.pi))
+            for i in range(17)
+        ],
+        0.2,
+    )
     s.text(*p(281, 431), 2.2, "60-50 Hz 1.8-0.9A", r)
     for i, t in enumerate(["X-Ray emission: Monitor complies with DHHS rules 21 CFR subchapter", *RATING]):
         s.text(*p(24, 450.5 + 20.75 * i), 2.28, t, r, wide=0.94)
@@ -393,13 +433,14 @@ def disk_icon(s, o, c):
 
 
 def power_arc(s, o, c):
-    s.arc(8 + o, 8 + o, 4.7, -48, 228, 0.36, c)
-    s.arc(8 + o, 8 + o, 3.5, -48, 228, 0.3, c)
+    s.arc(8 + o, 8 + o, 4.2, -52, 232, 0.5, c)
 
 
 def reset_icon(s, o, c):
     s.oval(4.5 + o, 4.5 + o, 2.5, t=0.26, line=c)
-    s.line([(2.1 + o, 4.1 + o), (3.6 + o, 4.5 + o), (4.5 + o, 5.7 + o), (5.4 + o, 4.5 + o), (6.9 + o, 4.1 + o)], 0.26, c)
+    s.line(
+        [(2.1 + o, 4.1 + o), (3.6 + o, 4.5 + o), (4.5 + o, 5.7 + o), (5.4 + o, 4.5 + o), (6.9 + o, 4.1 + o)], 0.26, c
+    )
 
 
 def lock_icon(s, o, c):
@@ -445,6 +486,7 @@ def artwork(a):
     lab.add(put)
     put("badge", badge_plate())
     put("leds", keys.led_panel())
+    put("kblabel", keys.type_label())
     out["swatch"] = {}
     for n, c in SWATCH.items():
         r = at.add(art.Image.new("RGB", (18, 18), c))

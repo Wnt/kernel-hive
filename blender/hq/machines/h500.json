@@ -24,6 +24,7 @@
   "sisus": [[-0.79, 0.33, -0.01], [-0.29, 0.29, -0.07], 50],
   "palkki": [[-0.64, 0.25, 0.17], [-0.25, 0.2, 0.04], 34],
   "pohja": [[-0.94, 0.03, 0.76], [-0.34, 0.08, 0.01]],
+  "alta": [[-0.95, -0.55, 0.35], [-0.29, 0.05, 0], 30],
   "naytto": [[-0.095, 0.45, 0.75], [0.155, 0.28, 0]],
   "nayttotaka": [[0.355, 0.5, -0.85], [0.155, 0.25, -0.05]],
   "nayttologo": [[0.055, 0.2, 0.32], [0.155, 0.14, -0.05], 30],
@@ -93,7 +94,7 @@
    ["NZXT mark", "Outline taken from the case manual and checked against the front print."],
    ["Monitor", "HP EliteDisplay E232, 23 inches, 549 × 337 mm panel, from HP's figures and photos of one."],
    ["Keyboard", "Dell KB216, US layout, 442 × 127 mm, from Dell's data sheet and product photo."],
-   ["Mouse", "Logitech M100. Outline from the maker's photo; its size is an estimate."],
+   ["Mouse", "Logitech M100, 113 × 62 × 38 mm by Logitech's figures. Outline from the maker's photo."],
    ["Estimates", "Order of the graphics card's outputs, rear of the power supply, plugs, the monitor's sockets, keyboard and mouse seen from the side. Left out: power cords and serial numbers."]
   ],
   "open": [[-1.25, 0.72, 0.85], [-0.3, 0.23, 0]],

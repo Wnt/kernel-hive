@@ -75,7 +75,7 @@ def clip(poly, edge):
 def fan_holes():
     """Square-punched guard: seven by seven inside a rounded octagon, the middle left solid."""
     cx, cz, st = X(FAN[0]), Z(FAN[1]), 12.55
-    edge = geo.rrect(86, 84, 35, 4, cx, cz)
+    edge = geo.rrect(86, 84, 35, 8, cx, cz)
     out = []
     for i in range(-3, 4):
         for j in range(-3, 4):
@@ -109,7 +109,11 @@ def ring_holes():
 
 def dee(u, z):
     """Opening of a PS/2 socket's steel shroud: round to the left, square to the right."""
-    return [(X(u) - 6.3, Z(z) - 6.4), *[(X(u) + 6.7 * math.cos(math.radians(a)), Z(z) + 6.7 * math.sin(math.radians(a))) for a in range(-80, 81, 16)], (X(u) - 6.3, Z(z) + 6.4)]
+    return [
+        (X(u) - 6.3, Z(z) - 6.4),
+        *[(X(u) + 6.7 * math.cos(math.radians(a)), Z(z) + 6.7 * math.sin(math.radians(a))) for a in range(-80, 81, 16)],
+        (X(u) - 6.3, Z(z) + 6.4),
+    ]
 
 
 def port_holes():
@@ -124,12 +128,31 @@ JACKS = ((3.7, 179.2), (3.7, 166.9), (3.7, 154.9))
 def sheet(m):
     """The steel rear wall, one plate with everything punched in it."""
     s = m["steel"]
-    body = [(X(131), Z(0)), (X(-24), Z(0)), (X(-24), Z(318)), (X(33.6), Z(318)), (X(33.6), Z(402)), (X(136), Z(402)), (X(136), Z(300)), (X(131), Z(300))]
+    body = [
+        (X(131), Z(0)),
+        (X(-24), Z(0)),
+        (X(-24), Z(318)),
+        (X(33.6), Z(318)),
+        (X(33.6), Z(402)),
+        (X(136), Z(402)),
+        (X(136), Z(300)),
+        (X(131), Z(300)),
+    ]
     ob = geo.prism("sheet", body, "y", F - 1.2, F, s)
     cuts = [*port_holes(), *(hole(ports.circle(4.7, 18, X(u), Z(z))) for u, z in JACKS)]
     cuts += [hole(rr(57.9, 301.5, 7, 3.2, 1.5, 3)), hole(rr(101, 212, 5, 6, 0.3))]
     cuts += [hole(rr(u, z, 12.5, 8.2, 4.05, 3)) for u, z in ((43, 286.7), (42.1, 216.5))]
-    cuts += [hole([(X(108), Z(z - 7.2)), (X(7 if i else -0.5), Z(z - 7.2)), (X(7 if i else -0.5), Z(z + 7.2)), (X(108), Z(z + 7.2))]) for i, z in enumerate(SLOTS)]
+    cuts += [
+        hole(
+            [
+                (X(108), Z(z - 7.2)),
+                (X(7 if i else -0.5), Z(z - 7.2)),
+                (X(7 if i else -0.5), Z(z + 7.2)),
+                (X(108), Z(z + 7.2)),
+            ]
+        )
+        for i, z in enumerate(SLOTS)
+    ]
     geo.cut(ob, cuts, s)
     geo.cut(ob, fan_holes(), s)
     geo.cut(ob, ring_holes(), s)
@@ -139,14 +162,41 @@ def sheet(m):
 
 def behind(m, arts):
     """What shows through the punchings: darkness, the case fan's motor label and wires."""
-    out = [geo.box("fill_dark", (156, 0.6, 398), (2, F - 24, 28), m["void"], 0)]
-    out.append(geo.box("fill_ports", (44, 0.6, 156), (X(13), F - 9, Z(146)), m["void"], 0))
+    out = [geo.box("fill_ports", (44, 0.6, 156), (X(13), F - 9, Z(146)), m["void"], 0)]
     x, z = X(FAN[0]), Z(FAN[1])
-    out.append(ports.plate("fill_label", ports.circle(21.5, 30), x, z + 2, F - 11, m["plate"], arts["fanlabel"][0], (44, 44)))
-    out.append(ports.turned("fill_hub", [(ports.circle(25, 30), F - 16), (ports.circle(25, 30), F - 11.6), (ports.circle(21.5, 30), F - 11.2)], m["black"], x, z + 2))
+    out.append(
+        ports.plate("fill_label", ports.circle(21.5, 30), x, z + 2, F - 11, m["plate"], arts["fanlabel"][0], (44, 44))
+    )
+    out.append(
+        ports.turned(
+            "fill_hub",
+            [(ports.circle(25, 30), F - 16), (ports.circle(25, 30), F - 11.6), (ports.circle(21.5, 30), F - 11.2)],
+            m["black"],
+            x,
+            z + 2,
+        )
+    )
     for i, c in enumerate(("red", "vgablue", "red")):
-        out.append(geo.tube("fill_wire", [(X(60 + 2 * i), F - 12, Z(296)), (X(63 + 2 * i), F - 9, Z(284)), (X(70 + 2 * i), F - 10, Z(270))], 0.8, m[c], 4, 3))
-        out.append(geo.tube("fill_wire", [(X(56 + 2 * i), F - 12, Z(390)), (X(64 + 2 * i), F - 10, Z(362)), (X(58 + 2 * i), F - 13, Z(330))], 0.9, m[c], 4, 3))
+        out.append(
+            geo.tube(
+                "fill_wire",
+                [(X(60 + 2 * i), F - 12, Z(296)), (X(63 + 2 * i), F - 9, Z(284)), (X(70 + 2 * i), F - 10, Z(270))],
+                0.8,
+                m[c],
+                4,
+                3,
+            )
+        )
+        out.append(
+            geo.tube(
+                "fill_wire",
+                [(X(56 + 2 * i), F - 12, Z(390)), (X(64 + 2 * i), F - 10, Z(362)), (X(58 + 2 * i), F - 13, Z(330))],
+                0.9,
+                m[c],
+                4,
+                3,
+            )
+        )
     return out
 
 
@@ -175,7 +225,9 @@ def shield(m, arts):
     geo.cut(ob, port_holes(), m["steel"])
     out = [printed(ob, arts["ports"][0], (X(u1), X(u0), Z(z0), Z(z1)), m["plate"], True)]
     a0, a1, b0, b1 = lab.AUDIO
-    ob = geo.prism("audio", [(X(a1), Z(b0)), (X(a0), Z(b0)), (X(a0), Z(b1)), (X(a1), Z(b1))], "y", y - 0.1, y + th, m["steel"])
+    ob = geo.prism(
+        "audio", [(X(a1), Z(b0)), (X(a0), Z(b0)), (X(a0), Z(b1)), (X(a1), Z(b1))], "y", y - 0.1, y + th, m["steel"]
+    )
     geo.cut(ob, [hole(ports.circle(4.7, 18, X(u), Z(z))) for u, z in JACKS], m["steel"])
     out.append(printed(ob, arts["audio"][0], (X(a1), X(a0), Z(b0), Z(b1)), m["plate"]))
     mm = {**m, "steel": m["shiny"], "print": m["plate"]}
@@ -184,18 +236,34 @@ def shield(m, arts):
         out.append(geo.loft("shroud", [geo.xz(d, y + 0.7), geo.xz([(X(u) + (a - X(u)) * 0.93, Z(z) + (b - Z(z)) * 0.93) for a, b in d], y + 0.7),
                                        geo.xz([(X(u) + (a - X(u)) * 0.9, Z(z) + (b - Z(z)) * 0.9) for a, b in d], y - 2.2)], m["shiny"], False, True))  # fmt: skip
         n = 18
-        ring = [(ports.circle(5.2, n), y - 2.1), (ports.circle(5.2, n), y - 0.1), (ports.circle(4.7, n), y + 0.2), (ports.circle(4.5, n), y - 0.2)]
+        ring = [
+            (ports.circle(5.2, n), y - 2.1),
+            (ports.circle(5.2, n), y - 0.1),
+            (ports.circle(4.7, n), y + 0.2),
+            (ports.circle(4.5, n), y - 0.2),
+        ]
         out.append(ports.turned("sock", ring, m["black"], X(u), Z(z)))
-        out.append(ports.plate("sockf", ports.circle(4.55, n), X(u), Z(z), y - 0.2, m["plate"], arts["minidin"][0], (9.2, 9.2)))
+        out.append(
+            ports.plate("sockf", ports.circle(4.55, n), X(u), Z(z), y - 0.2, m["plate"], arts["minidin"][0], (9.2, 9.2))
+        )
     for u in (0.6, 10.2):
         w, h = 5.7, 13.4
-        o = [(rr(u, 270.8, w + 1.1, h + 1.1, 0.5), y - 3.6), (rr(u, 270.8, w + 1.1, h + 1.1, 0.5), y + 0.8), (rr(u, 270.8, w, h, 0.3), y + 0.8), (rr(u, 270.8, w, h, 0.3), y - 4.1)]
+        o = [
+            (rr(u, 270.8, w + 1.1, h + 1.1, 0.5), y - 3.6),
+            (rr(u, 270.8, w + 1.1, h + 1.1, 0.5), y + 0.8),
+            (rr(u, 270.8, w, h, 0.3), y + 0.8),
+            (rr(u, 270.8, w, h, 0.3), y - 4.1),
+        ]
         out.append(geo.loft("usb", [geo.xz(p, q) for p, q in o], m["shiny"], False, False))
         out.append(ports.plate("usbf", geo.rrect(w, h, 0.3, 1), X(u), Z(270.8), y - 4.0, m["void"]))
         out.append(geo.box("tongue", (2.0, 3.9, 11.6), (X(u) - 1.0, y - 2.0, Z(270.8) - 5.8), m["white"], 0.2, 1))
         for i in range(4):
             out.append(geo.box("pin", (0.2, 3.4, 1.1), (X(u) + 0.08, y - 2.1, Z(265.6) + 2.55 * i), m["gold"], 0))
-    for n, u, z, art_name, male in ((9, 4.0, 243.1, None, True), (25, 23.1, 225.2, "db25", False), (15, 23.5, 168.4, "da15", False)):
+    for n, u, z, art_name, male in (
+        (9, 4.0, 243.1, None, True),
+        (25, 23.1, 225.2, "db25", False),
+        (15, 23.5, 168.4, "da15", False),
+    ):
         f = flange(m, n, u, z, y + (th if n != 15 else 0))
         c = ports.dsub(mm, arts, n, X(u), Z(z), y + 0.5, art_name, male)
         out += upright(f + c, u, z)
@@ -226,15 +294,23 @@ def slots(m, arts):
         sec = [(math.cos(math.pi * k / n), math.sin(math.pi * k / n)) for k in range(n + 1)]
         loops = []
         for u, k in ((-1.5, 0.35), (0.2, 0.85), (2.5, 1.0), (103, 1.0), (106, 1.0)):
-            loops.append([geo.Vector((X(u), F - 0.2 + 2.0 * k * b, Z(zr) + 2.75 * (0.6 + 0.4 * k) * c)) for c, b in sec])
+            loops.append(
+                [geo.Vector((X(u), F - 0.2 + 2.0 * k * b, Z(zr) + 2.75 * (0.6 + 0.4 * k) * c)) for c, b in sec]
+            )
         r = geo.loft("bridge", loops, s)
         geo.shade(r, math.radians(50))
         out.append(r)
         rc, asp = arts["nick"]
         out.append(geo.decal("d_nick", 5, 3, (X(52), F + 1.92, Z(zr)), (-1, 0, 0), (0, 0, 1), dec, rc))
         # end of the bracket screw, driven in from the side
-        prof = [(0.8, 101.6), *[(1.65 if k % 2 else 1.2, 102.2 + 0.9 * k) for k in range(5)]]
-        out.append(geo.loft("thread", [[geo.Vector((X(u), F + 1.4 + b, Z(zr - 2.6) + a)) for a, b in ports.circle(q, 8)] for q, u in prof], m["steelp"]))
+        prof = [(0.8, 101.6), *[(1.65 if k % 2 else 1.2, 102.2 + 0.9 * k) for k in range(4)]]
+        out.append(
+            geo.loft(
+                "thread",
+                [[geo.Vector((X(u), F + 1.4 + b, Z(zr - 2.6) + a)) for a, b in ports.circle(q, 6)] for q, u in prof],
+                m["steelp"],
+            )
+        )
     return out
 
 
@@ -252,7 +328,20 @@ def cards(m, arts):
     jx, jz = X(76.7), Z(34.6)
     ob = geo.prism("rj11", geo.rrect(14, 9.8, 0.4, 1, jx, jz), "y", y - 0.2, y + 0.7, m["black"])
     out.append(ob)
-    pts = [(-4.9, 3.4), (-4.9, -2.2), (-3.0, -2.2), (-3.0, -3.3), (-1.6, -3.3), (-1.6, -4.1), (1.6, -4.1), (1.6, -3.3), (3.0, -3.3), (3.0, -2.2), (4.9, -2.2), (4.9, 3.4)]
+    pts = [
+        (-4.9, 3.4),
+        (-4.9, -2.2),
+        (-3.0, -2.2),
+        (-3.0, -3.3),
+        (-1.6, -3.3),
+        (-1.6, -4.1),
+        (1.6, -4.1),
+        (1.6, -3.3),
+        (3.0, -3.3),
+        (3.0, -2.2),
+        (4.9, -2.2),
+        (4.9, 3.4),
+    ]
     out.append(ports.plate("rjh", pts, jx, jz, y + 0.74, m["void"]))
     for i in range(4):
         out.append(geo.box("rjp", (0.45, 0.1, 1.9), (jx - 1.9 + 1.27 * i, y + 0.76, jz + 0.4), m["gold"], 0))
@@ -268,7 +357,22 @@ def supply(m, arts):
     x, z = X(15), Z(377)
     o, i = ports.iec_outline(33.5, 27.5, 7.5, 1.2), ports.iec_outline(27.4, 21.0, 5.6, 1.2)
     w = ports.iec_outline(25.2, 18.6, 5.2, 1.0)
-    out.append(ports.turned("inlet", [(o, y - 0.6), (o, y + 2.0), (ports.iec_outline(32.6, 26.6, 7.2, 1.2), y + 2.6), (i, y + 2.6), (w, y + 1.6), (w, y - 0.45)], m["black"], x, z))
+    out.append(
+        ports.turned(
+            "inlet",
+            [
+                (o, y - 0.6),
+                (o, y + 2.0),
+                (ports.iec_outline(32.6, 26.6, 7.2, 1.2), y + 2.6),
+                (i, y + 2.6),
+                (w, y + 1.6),
+                (w, y - 0.45),
+            ],
+            m["black"],
+            x,
+            z,
+        )
+    )
     out.append(ports.plate("inletf", w, x, z, y - 0.3, m["void"]))
     for dx, dz, h in ((-7, 2.0, 4), (7, 2.0, 4), (0, -2.2, 4.6)):
         out.append(geo.box("blade", (1.9, 1.7, h), (x + dx, y + 0.4, z + dz - h / 2), m["shiny"], 0.3, 1))
@@ -292,10 +396,21 @@ def supply(m, arts):
 
 
 def screw(m, arts, x, z, y, r, key, cross="cross"):
-    n = 16
-    ob = ports.turned("screw", [(ports.circle(q, n), y + d) for q, d in ((r, -0.2), (r, 0.7), (r * 0.82, 1.5), (r * 0.5, 1.9))], m[key], x, z, False, True)
+    n = 12
+    ob = ports.turned(
+        "screw",
+        [(ports.circle(q, n), y + d) for q, d in ((r, -0.2), (r, 0.7), (r * 0.82, 1.5), (r * 0.5, 1.9))],
+        m[key],
+        x,
+        z,
+        False,
+        True,
+    )
     geo.shade(ob, math.radians(45))
-    return [ob, geo.decal("d_cross", r * 1.35, r * 1.35, (x, y + 1.95, z), (-1, 0, 0), (0, 0, 1), m["decal"], arts[cross][0])]
+    return [
+        ob,
+        geo.decal("d_cross", r * 1.35, r * 1.35, (x, y + 1.95, z), (-1, 0, 0), (0, 0, 1), m["decal"], arts[cross][0]),
+    ]
 
 
 def details(m, arts):
@@ -303,7 +418,17 @@ def details(m, arts):
     out, b = [], m["beige"]
     for u, z in ((43, 286.7), (42.1, 216.5)):
         x = X(u) + 1.6
-        out.append(ports.turned("pinhead", [(ports.circle(q, 18), F + d) for q, d in ((4.1, -1), (4.1, 1.4), (3.5, 2.1), (1.6, 2.3))], m["black"], x, Z(z), False, True))
+        out.append(
+            ports.turned(
+                "pinhead",
+                [(ports.circle(q, 18), F + d) for q, d in ((4.1, -1), (4.1, 1.4), (3.5, 2.1), (1.6, 2.3))],
+                m["black"],
+                x,
+                Z(z),
+                False,
+                True,
+            )
+        )
         out.append(ports.plate("pinslot", geo.rrect(12.5, 8.2, 4.05, 4), X(u), Z(z), F - 0.5, m["dark"]))
     q = geo.rrect(9.6, 5.8, 2.8, 4, X(57.9), Z(301.5))
     out.append(geo.pipe("emb", [*q, q[0]], 0.7, F - 0.1, m["steel"], 5))
@@ -319,16 +444,45 @@ def details(m, arts):
     n = 36
 
     def star(rr_, y, dent):
-        return [geo.Vector((x + (rr_ - dent * (i % 2)) * math.cos(2 * math.pi * i / n), y, z + (rr_ - dent * (i % 2)) * math.sin(2 * math.pi * i / n))) for i in range(n)]
+        return [
+            geo.Vector(
+                (
+                    x + (rr_ - dent * (i % 2)) * math.cos(2 * math.pi * i / n),
+                    y,
+                    z + (rr_ - dent * (i % 2)) * math.sin(2 * math.pi * i / n),
+                )
+            )
+            for i in range(n)
+        ]
 
-    k = geo.loft("thumb", [star(5.2, D + 6, 0), star(6.8, D + 6.2, 0.45), star(6.8, D + 12.6, 0.45), star(6.0, D + 13.2, 0), star(4.6, D + 13.2, 0)], m["knobc"], True, True)
+    k = geo.loft(
+        "thumb",
+        [
+            star(5.2, D + 6, 0),
+            star(6.8, D + 6.2, 0.45),
+            star(6.8, D + 12.6, 0.45),
+            star(6.0, D + 13.2, 0),
+            star(4.6, D + 13.2, 0),
+        ],
+        m["knobc"],
+        True,
+        True,
+    )
     out.append(k)
     hexa = ports.circle(2.5, 6)
     out.append(ports.plate("hex", hexa, x, z, D + 13.24, m["groove"]))
-    out.append(ports.turned("hexr", [(ports.circle(2.9, 6), D + 13.2), (ports.circle(2.7, 6), D + 13.7), (ports.circle(2.4, 6), D + 13.2)], m["knobc"], x, z))
+    out.append(
+        ports.turned(
+            "hexr",
+            [(ports.circle(2.9, 6), D + 13.2), (ports.circle(2.7, 6), D + 13.7), (ports.circle(2.4, 6), D + 13.2)],
+            m["knobc"],
+            x,
+            z,
+        )
+    )
     # moulded base trim under the sheet, its foot block and the cover's latch
-    out.append(geo.box("trim", (116, 13, 13.5), (X(54), D - 7.5, 13.4), b, 1.4, 2))
-    out.append(geo.box("trimb", (21, 22, 19), (X(121.5), D - 11, 3.5), b, 1.6, 2))
+    out.append(geo.box("trim", (116, 32.5, 13.5), (X(54), D - 17.25, 13.4), b, 1.4, 2))
+    out.append(geo.box("trimb", (21, 33, 19), (X(121.5), D - 16.5, 3.5), b, 1.6, 2))
     return out
 
 
@@ -338,7 +492,15 @@ def latch(m):
 
 
 def panel(m, arts):
-    return [sheet(m), *behind(m, arts), *shield(m, arts), *slots(m, arts), *cards(m, arts), *supply(m, arts), *details(m, arts)]
+    return [
+        sheet(m),
+        *behind(m, arts),
+        *shield(m, arts),
+        *slots(m, arts),
+        *cards(m, arts),
+        *supply(m, arts),
+        *details(m, arts),
+    ]
 
 
 # --- plugs -----------------------------------------------------------------
@@ -351,27 +513,75 @@ def ps2_plug(m, arts, u, z, key):
         s = [(10.6, 10.6, 5.3, y), (10.6, 10.6, 5.3, y + 1.5), (12.2, 12.2, 6, y + 2.2), (12.4, 12.4, 6, y + 9), (12.0, 12.0, 6, y + 9.4), (12.0, 12.0, 6, y + 10.2), (12.4, 12.4, 6, y + 10.6),
              (12.6, 12.6, 6, y + 26), (11.6, 11.6, 5.8, y + 30), (9.0, 9.0, 4.5, y + 32.6), (6.0, 6.0, 3, y + 33.4)]  # fmt: skip
     else:
-        s = [(10.8, 10.8, 5.4, y), (11.2, 11.2, 5.6, y + 0.8), (11.4, 11.4, 5.7, y + 11), (13.8, 13.0, 5.0, y + 12), (14.0, 13.2, 5.0, y + 27), (12.6, 12.0, 5.0, y + 29.4), (7.4, 7.4, 3.7, y + 30.2), (6.4, 6.4, 3.2, y + 36)]
+        s = [
+            (10.8, 10.8, 5.4, y),
+            (11.2, 11.2, 5.6, y + 0.8),
+            (11.4, 11.4, 5.7, y + 11),
+            (13.8, 13.0, 5.0, y + 12),
+            (14.0, 13.2, 5.0, y + 27),
+            (12.6, 12.0, 5.0, y + 29.4),
+            (7.4, 7.4, 3.7, y + 30.2),
+            (6.4, 6.4, 3.2, y + 36),
+        ]
     loops = [geo.xz(geo.rrect(w, h, min(r, w * 0.495, h * 0.495), 3, x, zz), yy) for w, h, r, yy in s]
     ob = geo.loft("plug", loops, m[key], True, True)
     geo.shade(ob, math.radians(32))
     out = [ob, geo.cylinder("tip", 4.6, y - 1.5, y + 0.5, "y", m["shiny"], (x, zz), 16)]
     if key == "teal":
-        out.append(geo.decal("d_plug", 9, 6.3, (x, y + 19, zz + 6.33), (0, 1, 0), (1, 0, 0), m["decal"], arts["plugmark"][0]))
+        out.append(
+            geo.decal("d_plug", 9, 6.3, (x, y + 19, zz + 6.33), (0, 1, 0), (1, 0, 0), m["decal"], arts["plugmark"][0])
+        )
     return out, (x, y + s[-1][3] - y - 0.6, zz)
 
 
 def vga_plug(m):
     x, z, y = X(VGA[0]), Z(VGA[1]), F + 0.2
-    s = [(30.4, 14.6, 2.6, 5.4), (31.4, 15.6, 3.2, 6.2), (31.4, 15.6, 3.2, 24), (30.0, 14.6, 3.6, 26.6), (17.5, 13.6, 5.5, 28.6), (15, 13, 6, 33)]
-    s += [(q, q, q / 2, 33.4 + d) for q, d in ((12.4, 0), (12.4, 2.4), (10.8, 2.7), (10.8, 3.7), (12.0, 4.0), (12.0, 6.4), (10.4, 6.7), (10.4, 7.7), (11.4, 8), (11.4, 10.4), (9.4, 10.8))]
-    ob = geo.loft("vplug", [geo.xz(geo.rrect(w, h, min(r, w * 0.495, h * 0.495), 4, x, z), y + d) for w, h, r, d in s], m["vgablue"])
+    s = [
+        (30.4, 14.6, 2.6, 5.4),
+        (31.4, 15.6, 3.2, 6.2),
+        (31.4, 15.6, 3.2, 24),
+        (30.0, 14.6, 3.6, 26.6),
+        (17.5, 13.6, 5.5, 28.6),
+        (15, 13, 6, 33),
+    ]
+    s += [
+        (q, q, q / 2, 33.4 + d)
+        for q, d in (
+            (12.4, 0),
+            (12.4, 2.4),
+            (10.8, 2.7),
+            (10.8, 3.7),
+            (12.0, 4.0),
+            (12.0, 6.4),
+            (10.4, 6.7),
+            (10.4, 7.7),
+            (11.4, 8),
+            (11.4, 10.4),
+            (9.4, 10.8),
+        )
+    ]
+    ob = geo.loft(
+        "vplug",
+        [geo.xz(geo.rrect(w, h, min(r, w * 0.495, h * 0.495), 4, x, z), y + d) for w, h, r, d in s],
+        m["vgablue"],
+    )
     geo.shade(ob, math.radians(34))
     out = [ob, geo.box("vnose", (17.6, 5.4, 8.8), (x, y + 2.9, z - 4.4), m["shiny"], 0.6, 1)]
     for q in (-1, 1):  # knurled thumbscrews
         n = 20
-        star = [[geo.Vector((x + q * 12.5 + (rr_ - 0.35 * (i % 2)) * math.cos(2 * math.pi * i / n), y + d, z + (rr_ - 0.35 * (i % 2)) * math.sin(2 * math.pi * i / n))) for i in range(n)]
-                for rr_, d in ((3.3, 23), (3.3, 37), (2.5, 37.8))]
+        star = [
+            [
+                geo.Vector(
+                    (
+                        x + q * 12.5 + (rr_ - 0.35 * (i % 2)) * math.cos(2 * math.pi * i / n),
+                        y + d,
+                        z + (rr_ - 0.35 * (i % 2)) * math.sin(2 * math.pi * i / n),
+                    )
+                )
+                for i in range(n)
+            ]
+            for rr_, d in ((3.3, 23), (3.3, 37), (2.5, 37.8))
+        ]
         out.append(geo.loft("vthumb", star, m["vgablue"], False, True))
         out.append(geo.cylinder("vscrew", 1.4, y + 2.6, y + 7, "y", m["shiny"], (x + q * 12.5, z), 8))
     return out, (x, y + 43.4, z)

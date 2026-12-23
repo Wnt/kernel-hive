@@ -19,6 +19,43 @@ OX = -22.5 * kb.U / 2
 ANG, ZC, YC = 4.6, 21.0, 0.0
 
 
+def hollow_arrow(d, x, y, s, ink):
+    """The outlined Shift arrow, s high."""
+    p = [(0.36, 0), (0.72, 0.42), (0.52, 0.42), (0.52, 1), (0.2, 1), (0.2, 0.42), (0, 0.42)]
+    d.line(
+        [(x + a * s, y + b * s) for a, b in [*p, p[0], p[1]]], fill=ink, width=max(1, round(s * 0.09)), joint="curve"
+    )
+
+
+def tab_arrows(d, x, y, s, ink):
+    """Two arrows running against their stops, one each way."""
+    w = max(1, round(s * 0.1))
+    for dy, way in ((0, -1), (1.05 * s, 1)):
+        a, b = (x, x + s) if way < 0 else (x + s, x)
+        d.line((x, y + dy, x + s, y + dy), fill=ink, width=w)
+        d.line((a, y + dy - 0.26 * s, a, y + dy + 0.26 * s), fill=ink, width=w)
+        t = a - way * 0.08 * s
+        d.polygon(
+            [(t, y + dy), (t - way * 0.34 * s, y + dy - 0.17 * s), (t - way * 0.34 * s, y + dy + 0.17 * s)], fill=ink
+        )
+
+
+def rule(d, x, y, s, ink):
+    d.line((x, y, x + s, y), fill=ink, width=max(1, round(s * 0.035)))
+
+
+# legends set otherwise than on the shared board, after ku-0316-ylhaalta
+WORDS = {
+    "Tab": [("t", 1.5, 7.6, 2.1, "Tab"), ("fn", 7.2, 4.4, 4.4, tab_arrows)],
+    "Caps Lock": [("t", 1.5, 5.4, 2.1, "Caps\nLock")],
+    "Shift": [("fn", 1.5, 3.8, 4.8, hollow_arrow), ("t", 5.6, 7.4, 2.1, "Shift")],
+    "Backspace": [("a", 1.5, 4.4, 4.0, "l"), ("t", 6.4, 7.2, 2.1, "Backspace")],
+    "Enter": [("a", 1.5, 4.4, 4.0, "l"), ("t", 6.4, 7.2, 2.1, "Enter")],
+    "Print\nScreen": [("t", 1.4, 3.6, 2.0, "Print\nScrn"), ("fn", 1.4, 7.4, 7.6, rule), ("t", 1.4, 10.2, 2.0, "SysRq")],
+    "Pause": [("t", 1.4, 3.6, 2.0, "Pause"), ("fn", 1.4, 7.4, 7.6, rule), ("t", 1.4, 10.2, 2.0, "Break")],
+}
+
+
 def keys():
     """The shared 101-key block with this board's Windows keys, narrower gaps in the lowest row and its own words."""
     u, out = kb.U, []
@@ -31,6 +68,9 @@ def keys():
             (a, x, 5.6, 4.0, v) if a == "t" and len(str(v)) == 1 and str(v).isalnum() and s > 3 else (a, x, y, s, v)
             for a, x, y, s, v in k.items
         ]
+        name = next((v for kind, *_, v in k.items if kind == "t"), "")
+        if name in WORDS and k.x < 18 * u:
+            k.items = WORDS[name]
         out.append(k)
 
     def word(s):
@@ -162,15 +202,37 @@ def seam(y):
     return SEAM + 4.0 * max(0.0, -y / ML) ** 2
 
 
-def egg(k=1.0, n=48):
-    out = []
-    for i in range(n):
-        a = 2 * math.pi * i / n
-        c, s = math.cos(a), math.sin(a)
-        e = power(s * 40)
-        r = (abs(c / MW) ** e + abs(s / ML) ** e) ** (-1 / e)
-        out.append((r * c * k * (1 - 0.03 * s), r * s * k))
+def spread(n, fine=720):
+    """n angles that share out the outline by length and by bend alike, so that no corner looks cut."""
+    p = [outline(2 * math.pi * i / fine) for i in range(fine)]
+    cost, total = [0.0], 0.0
+    for i in range(fine):
+        a, b, c = p[i - 1], p[i], p[(i + 1) % fine]
+        u, v = math.atan2(b[1] - a[1], b[0] - a[0]), math.atan2(c[1] - b[1], c[0] - b[0])
+        total += math.dist(b, c) / 300 + abs((v - u + math.pi) % (2 * math.pi) - math.pi) / (2 * math.pi)
+        cost.append(total)
+    out, i = [], 0
+    for j in range(n):
+        while cost[i + 1] < total * j / n:
+            i += 1
+        out.append(2 * math.pi * i / fine)
     return out
+
+
+def outline(a):
+    c, s = math.cos(a), math.sin(a)
+    e = power(s * 40)
+    r = (abs(c / MW) ** e + abs(s / ML) ** e) ** (-1 / e)
+    return r * c * (1 - 0.03 * s), r * s
+
+
+ANGLES = {}
+
+
+def egg(k=1.0, n=56):
+    if n not in ANGLES:
+        ANGLES[n] = spread(n)
+    return [(x * k, y * k) for x, y in map(outline, ANGLES[n])]
 
 
 def mouse(m, arts):
@@ -186,9 +248,9 @@ def mouse(m, arts):
     p = [low, geo.loft("mgap", gap, m["dark"], False, False)]
     ups = [
         geo.xy(egg(q), lambda x, y: over(x, y) + 0.3)
-        for q in (0.998, 0.99, 0.97, 0.935, 0.88, 0.8, 0.7, 0.58, 0.44, 0.3, 0.15)
+        for q in (0.998, 0.99, 0.97, 0.935, 0.88, 0.8, 0.7, 0.56, 0.38, 0.18)
     ]
-    shell = geo.loft("mtop", ups, m["shell"], False, True)
+    shell = geo.loft("mtop", ups, m["matt"], False, True)
     for o in (*p, shell):
         geo.shade(o, math.radians(55))
     p.append(shell)
@@ -228,7 +290,7 @@ def mouse(m, arts):
             [Vector((x, wy + q * math.cos(t), zc + q * math.sin(t))) for t in (2 * math.pi * i / 24 for i in range(24))]
             for x, q in prof
         ],
-        m["shell"],
+        m["cable"],
     )
     geo.shade(wheel, math.radians(50))
     p.append(wheel)
@@ -238,7 +300,7 @@ def mouse(m, arts):
         return x, y, over(x, y) + 0.45
 
     p.append(geo.wrap_decal("mlogo", at, m["decal"], arts["hpsilver"][0], 5, 5))
-    p.append(geo.cylinder("mboot", 2.3, ML - 3, ML + 6, "y", m["shell"], (0, 9.5), 12, 0.5))
+    p.append(geo.cylinder("mboot", 2.3, ML - 3, ML + 6, "y", m["cable"], (0, 9.5), 12, 0.5))
     return p
 
 
@@ -252,7 +314,7 @@ def far_desk(m):
     s = kb.tilt_onto(block("f", -KW / 2 + 4, KW / 2 - 4, 3, 51, 0, 0.8, m["silver"]), ANG, YC, ZC)
     o = geo.loft(
         "f",
-        [geo.xy(egg(q, 14), lambda x, y, q=q: over(x, y) if q < 0.95 else 1.0) for q in (0.96, 0.94, 0.7, 0.3)],
+        [geo.xy(egg(q, 24), lambda x, y, q=q: over(x, y) if q < 0.95 else 1.0) for q in (0.96, 0.94, 0.8, 0.55, 0.25)],
         m["shell"],
     )
     return [k, keysf, s], [o]

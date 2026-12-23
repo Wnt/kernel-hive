@@ -12,17 +12,35 @@ CORD, MAINS = 1.9, 3.1
 
 
 def brick(m, arts):
-    """Adapter on its flat side, label up, length along X; the machine's lead leaves at +X."""
+    """Adapter on its flat side, label up, length along X, head of the label at +X. The machine's lead leaves the +X end sideways."""
     out = []
     ob = geo.loft("brick", [geo.xy(geo.rrect(L - a, W - a, 4.0, 4), z) for a, z in ((2.4, 0.0), (0.6, 1.0), (0, 2.4), (0, H / 2 - 0.4), (0.7, H / 2 - 0.3), (0.7, H / 2 + 0.3), (0, H / 2 + 0.4),
                                                                               (0, H - 2.6), (0.6, H - 1.0), (2.4, H))], m["black"])  # fmt: skip
-    geo.cut(ob, [geo.prism("c", geo.rrect(20.4, 14.8, 4.0, 3, 0, H / 2), "x", -L / 2 - 2, -L / 2 + 3.0, None)], m["dark"])
+    geo.cut(
+        ob, [geo.prism("c", geo.rrect(20.4, 14.8, 4.0, 3, 0, H / 2), "x", -L / 2 - 2, -L / 2 + 3.0, None)], m["dark"]
+    )
     geo.shade(ob, math.radians(24))
     out.append(ob)
-    out.append(geo.box("sheet", (90, 41, 0.3), (0, 0, H - 0.12), m["label"], 0.12, 1))
-    out.append(geo.decal("p_charger", 88, 40, (0, 0, H + 0.24), (1, 0, 0), (0, 1, 0), m["plate"], arts["charger"][0]))
-    # collar of the fixed lead, socket of the mains lead
-    out.append(geo.loft("collar", [geo.yz(geo.rrect(w, h, 3, 3, 0, H / 2), L / 2 + x) for w, h, x in ((12, 10, -1), (12, 10, 2.0), (8, 7.4, 3.4), (5.6, 5.6, 4.6), (5.0, 5.0, 14.0))], m["cordc"]))
+    out.append(geo.box("sheet", (95.4, 43, 0.3), (-1, 0, H - 0.12), m["label"], 0.12, 1))
+    out.append(
+        geo.decal("p_charger", 95, 42.6, (-1, 0, H + 0.24), (1, 0, 0), (0, 1, 0), m["plate"], arts["charger"][0])
+    )
+    # moulded relief of the fixed lead: a wedge lying along the end, ribbed towards the corner
+    st = [(8.0, 3.0, 8.0), (7.0, 5.6, 11.0), (3.0, 7.2, 12.0), (-9.0, 7.2, 11.0)]
+    for i in range(4):
+        w, h = 7.0 - i * 0.5, 9.6 - i * 1.0
+        st += [
+            (-9.8 - i * 3.6, w - 1.4, h - 1.6),
+            (-11.2 - i * 3.6, w - 1.4, h - 1.6),
+            (-11.4 - i * 3.6, w, h),
+            (-13.2 - i * 3.6, w, h),
+        ]
+    st.append((-26.5, 4.4, 4.6))
+    ob = geo.loft(
+        "collar", [geo.xz(geo.rrect(w, h, min(w, h) * 0.3, 3, L / 2 + 3.4, H / 2), y) for y, w, h in st], m["cordc"]
+    )
+    geo.shade(ob, math.radians(30))
+    out.append(ob)
     return out
 
 
@@ -47,7 +65,21 @@ def plug(m, at, axis):
     """The machine's round plug, seated: grey moulding with rings and a notched relief. Returns parts and cord start."""
     a = geo.Vector(axis).normalized()
     p = geo.Vector(at)
-    st = [(0.0, 5.0), (0.0, 6.4), (0.03, 6.75), (0.62, 6.75), (0.64, 6.2), (0.68, 6.2), (0.70, 6.75), (0.78, 6.75), (0.80, 6.2), (0.84, 6.2), (0.86, 6.7), (0.97, 6.4), (1.0, 5.4)]
+    st = [
+        (0.0, 5.0),
+        (0.0, 6.4),
+        (0.03, 6.75),
+        (0.62, 6.75),
+        (0.64, 6.2),
+        (0.68, 6.2),
+        (0.70, 6.75),
+        (0.78, 6.75),
+        (0.80, 6.2),
+        (0.84, 6.2),
+        (0.86, 6.7),
+        (0.97, 6.4),
+        (1.0, 5.4),
+    ]
     out = [round_body("jackplug", p + a * 0.2, p + a * 17.6, st, m["plug"], 20)]
     out.append(round_body("barrel", p - a * 9, p + a * 1, [(0, 3.6), (1, 3.6)], m["metal"], 14))
     q = p + a * 17.4
@@ -65,17 +97,44 @@ def leads(m, plugged, brick_out, brick_in, end):
     x, y, z = plugged
     bx, by, bz = brick_out
     c = CORD
-    path = [(x + 1, y, z), (x - 12, y - 1, z - 2.5), (x - 26, y - 7, 5.5), (x - 34, y - 13, 7.6), (x - 60, y - 29, 7.6), (x - 78, y - 36, c), (x - 104, y - 34, c), (x - 122, y - 10, c), (x - 116, y + 26, c), (x - 84, y + 62, c), (x - 40, y + 92, c), (x - 10, y + 124, c), (x - 8, y + 154, c),
-            (x - 28, y + 170, 4), (bx + 16, by, bz - 3), (bx - 1, by, bz)]  # fmt: skip
+    path = [(x + 1, y, z), (x - 12, y - 1, z - 2.5), (x - 26, y - 7, 5.5), (x - 34, y - 13, 7.6), (x - 60, y - 29, 7.6), (x - 78, y - 36, c), (x - 104, y - 34, c), (x - 122, y - 10, c), (x - 116, y + 26, c), (x - 98, y + 58, c), (bx - 1, by - 62, c),
+            (bx, by - 36, 6.0), (bx, by - 12, bz - 1.6), (bx, by + 2, bz)]  # fmt: skip
     out.append(geo.tube("cord", path, c, m["cordc"], 8, 5))
     a, b = geo.Vector(path[3]), geo.Vector(path[4])
     d = (b - a).normalized()
     mid = (a + b) / 2
-    st = [(0, 3.4), (0.02, 6.2), (0.06, 7.2), (0.2, 7.2), (0.22, 6.7), (0.26, 6.7), (0.28, 7.2), (0.44, 7.2), (0.46, 6.7), (0.5, 6.7), (0.52, 7.2), (0.7, 7.2), (0.72, 6.7), (0.76, 6.7), (0.78, 7.2), (0.94, 7.2), (0.98, 6.2), (1, 3.4)]
+    st = [
+        (0, 3.4),
+        (0.02, 6.2),
+        (0.06, 7.2),
+        (0.2, 7.2),
+        (0.22, 6.7),
+        (0.26, 6.7),
+        (0.28, 7.2),
+        (0.44, 7.2),
+        (0.46, 6.7),
+        (0.5, 6.7),
+        (0.52, 7.2),
+        (0.7, 7.2),
+        (0.72, 6.7),
+        (0.76, 6.7),
+        (0.78, 7.2),
+        (0.94, 7.2),
+        (0.98, 6.2),
+        (1, 3.4),
+    ]
     out.append(round_body("ferrite", mid - d * 14.6, mid + d * 14.6, st, m["cordc"], 18))
     # three-pole appliance plug at the adapter
     x, y, z = brick_in
-    s = [(17.0, 11.6, 3.6, 2.5), (17.0, 11.6, 3.6, 0.0), (18.6, 13.6, 4, -0.4), (18.6, 13.6, 4, -13), (15, 11, 4, -20), (9, 8, 3.6, -26), (7.4, 7.4, 3.4, -40)]
+    s = [
+        (17.0, 11.6, 3.6, 2.5),
+        (17.0, 11.6, 3.6, 0.0),
+        (18.6, 13.6, 4, -0.4),
+        (18.6, 13.6, 4, -13),
+        (15, 11, 4, -20),
+        (9, 8, 3.6, -26),
+        (7.4, 7.4, 3.4, -40),
+    ]
     ob = geo.loft("c5plug", [geo.yz(geo.rrect(w, h, r, 3, y, z), x + q) for w, h, r, q in s], m["cordc"])
     geo.shade(ob, math.radians(35))
     out.append(ob)
@@ -83,17 +142,38 @@ def leads(m, plugged, brick_out, brick_in, end):
     ex, ey, turn = end
     e = geo.Vector((math.cos(math.radians(turn)), math.sin(math.radians(turn)), 0))
     zc = 18.0
-    path = [(x - 39, y, z), (x - 56, y - 1, z - 2.6), (x - 76, y - 7, z - 8), (x - 95, y - 24, c), (x - 105, y - 58, c), (ex - e.x * 96, ey - e.y * 96, c), (ex - e.x * 66, ey - e.y * 66, zc - 6), (ex - e.x * 44, ey - e.y * 44, zc)]
+    path = [
+        (x - 39, y, z),
+        (x - 56, y - 1, z - 2.6),
+        (x - 76, y - 7, z - 8),
+        (x - 95, y - 24, c),
+        (x - 105, y - 58, c),
+        (ex - e.x * 96, ey - e.y * 96, c),
+        (ex - e.x * 66, ey - e.y * 66, zc - 6),
+        (ex - e.x * 44, ey - e.y * 44, zc),
+    ]
     out.append(geo.tube("mains", path, c, m["cordc"], 8, 5))
     # Schuko plug lying on its rim: ribbed relief, flared grip, drum with a notch for the earth spring on both flats
     p = geo.Vector((ex, ey, zc))
     st = [(0, 4.2)]
     for i in range(5):
-        st += [(0.02 + i * 0.11, 5.6 + i * 0.3), (0.075 + i * 0.11, 5.6 + i * 0.3), (0.08 + i * 0.11, 4.5), (0.125 + i * 0.11, 4.5)]
+        st += [
+            (0.02 + i * 0.11, 5.6 + i * 0.3),
+            (0.075 + i * 0.11, 5.6 + i * 0.3),
+            (0.08 + i * 0.11, 4.5),
+            (0.125 + i * 0.11, 4.5),
+        ]
     st += [(0.6, 8.0), (0.7, 9.0), (0.97, 17.0), (1.0, 17.6)]
     out.append(round_body("schuko", p - e * 46, p, st, m["cordc"], 24))
-    drum = geo.loft("schuko", [ring(p + e * q, e, r, 28) for q, r in ((-0.6, 17.4), (0.6, 18.0), (17.4, 18.0), (18.2, 17.4))], m["cordc"])
-    cuts = [geo.move(geo.box("c", (30, 6.4, 4.0), (6.0, 0, 15.6 if f > 0 else -19.6), None, 0), p, (0, 0, turn)) for f in (-1, 1)]
+    drum = geo.loft(
+        "schuko",
+        [ring(p + e * q, e, r, 44) for q, r in ((-0.6, 17.4), (0.6, 18.0), (17.4, 18.0), (18.2, 17.4))],
+        m["cordc"],
+    )
+    cuts = [
+        geo.move(geo.box("c", (30, 6.4, 4.0), (6.0, 0, 15.6 if f > 0 else -19.6), None, 0), p, (0, 0, turn))
+        for f in (-1, 1)
+    ]
     geo.cut(drum, cuts)
     geo.shade(drum, math.radians(35))
     out.append(drum)
@@ -110,10 +190,45 @@ def leads(m, plugged, brick_out, brick_in, end):
 def far_lead(m, plugged, brick_out, brick_in, end):
     x, y, z = plugged
     bx, by, bz = brick_out
-    a = geo.tube("cord", [(x + 30, y, z), (x - 26, y - 7, 5.5), (x - 78, y - 36, 2), (x - 122, y - 10, 2), (x - 84, y + 62, 2), (x - 10, y + 124, 2), (x - 28, y + 170, 4), (bx - 15, by, bz)], 2.0, m["black"], 4, 2)
+    k = m["black"]
+    path = [
+        (x + 17, y, z),
+        (x - 12, y - 1, z - 2.5),
+        (x - 34, y - 13, 7.6),
+        (x - 60, y - 29, 7.6),
+        (x - 104, y - 34, 2),
+        (x - 122, y - 10, 2),
+        (x - 98, y + 58, 2),
+        (bx, by - 40, 5),
+        (bx, by + 20, bz),
+    ]
+    out = [geo.tube("cord", path, 2.0, k, 5, 3)]
+    out.append(
+        round_body("jackplug", (x + 34, y, z), (x - 2, y, z), [(0, 6.6), (0.48, 6.6), (0.52, 4.2), (1, 2.6)], k, 8)
+    )
+    out.append(
+        round_body(
+            "ferrite",
+            (x - 34.5, y - 13.4, 7.6),
+            (x - 59.5, y - 28.6, 7.6),
+            [(0, 5), (0.08, 7.2), (0.92, 7.2), (1, 5)],
+            k,
+            8,
+        )
+    )
     x, y, z = brick_in
     ex, ey, turn = end
     e = (math.cos(math.radians(turn)), math.sin(math.radians(turn)))
-    b = geo.tube("mains", [(x, y, z), (x - 72, y - 4, 3), (x - 97, y - 26, 3), (ex - e[0] * 96, ey - e[1] * 96, 3), (ex - e[0] * 44, ey - e[1] * 44, 18)], 3.1, m["black"], 4, 2)
-    q = round_body("schuko", (ex - e[0] * 46, ey - e[1] * 46, 18), (ex + e[0] * 18, ey + e[1] * 18, 18), [(0, 5), (0.4, 8), (0.7, 18), (1, 18)], m["black"], 8)
-    return [a, b, q]
+
+    def on(q, side=0.0):
+        return (ex + e[0] * q - e[1] * side, ey + e[1] * q + e[0] * side, 18)
+
+    out.append(round_body("c5plug", (x, y, z), (x - 40, y, z), [(0, 7.5), (0.4, 7.2), (0.7, 4.2), (1, 3.5)], k, 6))
+    out.append(
+        geo.tube(
+            "mains", [(x - 20, y, z), (x - 72, y - 4, 7), (x - 97, y - 26, 3), (*on(-96)[:2], 3), on(-44)], 3.1, k, 5, 3
+        )
+    )
+    out.append(round_body("schuko", on(-46), on(18), [(0, 5), (0.42, 7.5), (0.54, 9), (0.71, 18), (1, 18)], k, 12))
+    out += [round_body("pin", on(16, s), on(37.2, s), [(0, 2.4), (1, 2.2)], m["metal"], 6) for s in (-9.5, 9.5)]
+    return out

@@ -43,8 +43,34 @@ def monitor(m, arts):
     # front frame, silver band round the side, black back that tapers off
     p.append(geo.loft("bez", [lp(PIC_W + 1.0, PIC_H + 1.0, 0.4, 3.4, MZ), lp(PIC_W + 1.0, PIC_H + 1.0, 0.4, 0.6, MZ), lp(PIC_W + 2.4, PIC_H + 2.4, 0.9, 0, MZ),
                               lp(MW - 2.2, MH - 2.2, 7, 0), lp(MW - 0.4, MH - 0.4, 8, 1.0), lp(MW - 0.4, MH - 0.4, 8, 5.4)], m["mshell"], False, False))  # fmt: skip
-    p.append(geo.loft("band", [lp(MW - 1.6, MH - 1.6, 7.6, 5.0), lp(MW, MH, 8, 5.6), lp(MW, MH, 8, 14.6), lp(MW - 1.6, MH - 1.6, 7.6, 15.2)], m["silver"], False, False))
-    back = geo.loft("mback", [lp(MW - 1.0, MH - 1.0, 8, 14.8), lp(MW - 1.4, MH - 1.4, 8, 18.5), lp(MW - 8, MH - 8, 10, 22.5), lp(MW - 60, MH - 46, 26, 31), lp(MW - 150, MH - 120, 40, 36), lp(MW - 240, MH - 200, 40, 37.5)], m["mshell"], False, True)
+    p.append(
+        geo.loft(
+            "band",
+            [
+                lp(MW - 1.6, MH - 1.6, 7.6, 5.0),
+                lp(MW, MH, 8, 5.6),
+                lp(MW, MH, 8, 14.6),
+                lp(MW - 1.6, MH - 1.6, 7.6, 15.2),
+            ],
+            m["silver"],
+            False,
+            False,
+        )
+    )
+    back = geo.loft(
+        "mback",
+        [
+            lp(MW - 1.0, MH - 1.0, 8, 14.8),
+            lp(MW - 1.4, MH - 1.4, 8, 18.5),
+            lp(MW - 8, MH - 8, 10, 22.5),
+            lp(MW - 60, MH - 46, 26, 31),
+            lp(MW - 150, MH - 120, 40, 36),
+            lp(MW - 240, MH - 200, 40, 37.5),
+        ],
+        m["mshell"],
+        False,
+        True,
+    )
     geo.shade(back, math.radians(40))
     geo.cut(back, [geo.prism("c", rect(-132, LIFT - 5, 132, LIFT + 78, 3, 2), "y", 21, 60, m["mshell"])])
     p.append(back)
@@ -68,7 +94,14 @@ def monitor(m, arts):
     # recess for the leads with the rating label, lock slot and clips; mounting pad behind the stand
     p.append(picture(m, arts, "rating", 140, 21, (4, 21.08, LIFT + 46), BACK, UP))
     p.append(lathe("lockr", [(5.4, 21), (5.4, 22.4), (4.4, 23)], "y", m["mshell"], (58, LIFT + 24), 16))
-    p.append(tint(flat("locks", rect(54.8, LIFT + 23, 61.2, LIFT + 25.2, 0.8, 2), "y", 23.05, m["mshell"], (0, 1, 0)), m, arts, "void"))
+    p.append(
+        tint(
+            flat("locks", rect(54.8, LIFT + 23, 61.2, LIFT + 25.2, 0.8, 2), "y", 23.05, m["mshell"], (0, 1, 0)),
+            m,
+            arts,
+            "void",
+        )
+    )
     for x in (34, -58):
         p.append(geo.box("clip", (10, 6, 8), (x, 24, LIFT + 14), m["mshell"], 1.0, 1))
     p.append(geo.box("conn", (190, 14, 14), (0, 28, LIFT + 63), m["mshell"], 1.0, 1))
@@ -120,7 +153,10 @@ def stand(m, arts):
         return 7.5 - 4.2 * (2 * x / bw) ** 2
 
     a, b = ring(68, 40), ring(67.2, 40)
-    bm = [geo.Vector((x, y + 30, bend(x) + 0.06)) for x, y in a], [geo.Vector((x, y + 30, bend(x) + 0.06)) for x, y in b]
+    bm = (
+        [geo.Vector((x, y + 30, bend(x) + 0.06)) for x, y in a],
+        [geo.Vector((x, y + 30, bend(x) + 0.06)) for x, y in b],
+    )
     out.append(tint(geo.loft("dring", list(bm), s, False, False), m, arts, "grey"))
     if out[-1].data.polygons[0].normal.z < 0:
         out[-1].data.flip_normals()
@@ -129,10 +165,30 @@ def stand(m, arts):
 
 def far_monitor(m):
     k = m["mshell"]
-    p = [geo.loft("f", [geo.xz(geo.rrect(w, h, 1, 1, 0, cz), y) for w, h, cz, y in ((PIC_W, PIC_H, MZ, 2.8), (PIC_W, PIC_H, MZ, 0), (MW, MH, HZ, 0), (MW, MH, HZ, 18), (MW - 60, MH - 46, HZ, 31), (MW - 240, MH - 200, HZ, 38))], k, False, True)]
+    p = [
+        geo.loft(
+            "f",
+            [
+                geo.xz(geo.rrect(w, h, 1, 1, 0, cz), y)
+                for w, h, cz, y in (
+                    (PIC_W, PIC_H, MZ, 2.8),
+                    (PIC_W, PIC_H, MZ, 0),
+                    (MW, MH, HZ, 0),
+                    (MW, MH, HZ, 18),
+                    (MW - 60, MH - 46, HZ, 31),
+                    (MW - 240, MH - 200, HZ, 38),
+                )
+            ],
+            k,
+            False,
+            True,
+        )
+    ]
     for ob in p:
         geo.move(ob, (0, 0, 0), (TILT, 0, 0), (0, 36, HZ))
-    legs = [geo.box("f", (36, 20, 88), (s * 38, 2, 0), k, 0) for s in (-1, 1)] + [geo.box("f", (112, 22, 242), (0, 3, 88), k, 0)]
+    legs = [geo.box("f", (36, 20, 88), (s * 38, 2, 0), k, 0) for s in (-1, 1)] + [
+        geo.box("f", (112, 22, 242), (0, 3, 88), k, 0)
+    ]
     p += [geo.move(o, (0, FOOT, 0), (-LEAN, 0, 0)) for o in legs]
     p += [geo.box("f", (213, 189, 6), (0, 30, 0), k, 0), geo.box("f", (60, 24, 70), (0, 48, HZ - 35), k, 0)]
     return p
@@ -194,7 +250,16 @@ KCORD = ((1187 - 902) / pic.PX, KD / 2, 11.5)
 
 def far_keyboard(m):
     y0, y1 = -KD / 2, KD / 2
-    prof = [(y0 + 2, 1), (y0, 8), (y0 + 2, deck(y0) + 1.0), (y0 + 4, deck(y0) + 3), (y1 - 24, deck(y1 - 24) + 3), (y1 - 3, deck(y1) + 1), (y1, deck(y1) - 2), (y1 - 1, 2)]
+    prof = [
+        (y0 + 2, 1),
+        (y0, 8),
+        (y0 + 2, deck(y0) + 1.0),
+        (y0 + 4, deck(y0) + 3),
+        (y1 - 24, deck(y1 - 24) + 3),
+        (y1 - 3, deck(y1) + 1),
+        (y1, deck(y1) - 2),
+        (y1 - 1, 2),
+    ]
     return [geo.prism("f", prof, "x", -KW / 2, KW / 2, m["mshell"])]
 
 
@@ -202,7 +267,22 @@ def far_keyboard(m):
 
 ML = 113.0
 # half widths of the top view against the distance from the front, both read off the maker's straight-down photo
-OUT = [(0.0, 0.14), (0.012, 0.27), (0.035, 0.350), (0.1, 0.405), (0.2, 0.446), (0.3, 0.474), (0.45, 0.497), (0.6, 0.490), (0.7, 0.470), (0.8, 0.415), (0.9, 0.300), (0.96, 0.196), (0.99, 0.10), (1.0, 0.05)]
+OUT = [
+    (0.0, 0.14),
+    (0.012, 0.25),
+    (0.035, 0.335),
+    (0.1, 0.409),
+    (0.2, 0.452),
+    (0.3, 0.480),
+    (0.45, 0.500),
+    (0.6, 0.491),
+    (0.7, 0.471),
+    (0.8, 0.427),
+    (0.9, 0.330),
+    (0.96, 0.220),
+    (0.99, 0.115),
+    (1.0, 0.05),
+]
 MWD = 62.0
 
 
@@ -214,11 +294,26 @@ def smooth(pts, t):
     f = (t - a) / (b - a)
     m0 = (q - p0) / max(b - a0, 1e-6) * (b - a)
     m1 = (q1 - p) / max(b1 - a, 1e-6) * (b - a)
-    return (2 * f**3 - 3 * f * f + 1) * p + (f**3 - 2 * f * f + f) * m0 + (3 * f * f - 2 * f**3) * q + (f**3 - f * f) * m1
+    return (
+        (2 * f**3 - 3 * f * f + 1) * p + (f**3 - 2 * f * f + f) * m0 + (3 * f * f - 2 * f**3) * q + (f**3 - f * f) * m1
+    )
 
 
 # height of the back along the middle (ESTIMATED profile, 38 mm at its top)
-HIGH = [(0, 9.2), (0.012, 14.5), (0.035, 19), (0.1, 24.5), (0.25, 31.4), (0.45, 36.8), (0.6, 38), (0.75, 35.4), (0.88, 27.5), (0.96, 17.5), (0.99, 11.8), (1.0, 9.2)]
+HIGH = [
+    (0, 9.2),
+    (0.012, 14.5),
+    (0.035, 19),
+    (0.1, 24.5),
+    (0.25, 31.4),
+    (0.45, 36.8),
+    (0.6, 38),
+    (0.75, 35.4),
+    (0.88, 27.5),
+    (0.96, 17.5),
+    (0.99, 11.8),
+    (1.0, 9.2),
+]
 
 
 def mpoint(t, s):
@@ -230,7 +325,38 @@ def mpoint(t, s):
 
 
 def mouse(m, arts):
-    ts = [0.0, 0.004, 0.012, 0.025, 0.045, 0.07, 0.10, 0.14, 0.19, 0.25, 0.31, 0.37, 0.43, 0.49, 0.55, 0.61, 0.66, 0.71, 0.755, 0.795, 0.83, 0.862, 0.89, 0.915, 0.937, 0.956, 0.972, 0.985, 0.994, 1.0]
+    ts = [
+        0.0,
+        0.004,
+        0.012,
+        0.025,
+        0.045,
+        0.07,
+        0.10,
+        0.14,
+        0.19,
+        0.25,
+        0.31,
+        0.37,
+        0.43,
+        0.49,
+        0.55,
+        0.61,
+        0.66,
+        0.71,
+        0.755,
+        0.795,
+        0.83,
+        0.862,
+        0.89,
+        0.915,
+        0.937,
+        0.956,
+        0.972,
+        0.985,
+        0.994,
+        1.0,
+    ]
     ss = [-1, -0.97, -0.9, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 0.9, 0.97, 1]
     bm = geo.bmesh.new()
     g = [[bm.verts.new(mpoint(t, s)) for s in ss] for t in ts]
@@ -246,7 +372,13 @@ def mouse(m, arts):
     def low(k, z):
         return [geo.Vector((p.x * k, p.y * k, z(p.z) if callable(z) else z)) for p in rim]
 
-    side = geo.loft("mside", [low(0.90, 0.6), low(0.96, 1.4), low(1.02, 4.5), low(1.03, lambda z: z - 2.6), low(1.0, lambda z: z + 0.05)], m["print"], True, False)
+    side = geo.loft(
+        "mside",
+        [low(0.90, 0.6), low(0.96, 1.4), low(1.02, 4.5), low(1.03, lambda z: z - 2.6), low(1.0, lambda z: z + 0.05)],
+        m["print"],
+        True,
+        False,
+    )
     geo.shade(side, math.radians(60))
     out = [top, tint(side, m, arts, "black")]
 
@@ -282,19 +414,52 @@ def mouse(m, arts):
         out.append(tint(s, m, arts, "void"))
     zc = on(0, yw).z - 6.4
     n = 44
-    prof = [(-4.4, 8.8), (-3.2, 10.3), (0, 10.9), (3.2, 10.3), (4.4, 8.8)]
-    loops = [[geo.Vector((x, yw + (r - (0.5 if k % 2 and abs(x) < 4 else 0)) * math.cos(2 * math.pi * k / n), zc + (r - (0.5 if k % 2 and abs(x) < 4 else 0)) * math.sin(2 * math.pi * k / n))) for k in range(n)] for x, r in prof]
+    prof = [(-3.6, 7.4), (-2.6, 9.7), (0, 10.9), (2.6, 9.7), (3.6, 7.4)]
+    loops = [
+        [
+            geo.Vector(
+                (
+                    x,
+                    yw + (r - (0.5 if k % 2 and abs(x) < 3 else 0)) * math.cos(2 * math.pi * k / n),
+                    zc + (r - (0.5 if k % 2 and abs(x) < 3 else 0)) * math.sin(2 * math.pi * k / n),
+                )
+            )
+            for k in range(n)
+        ]
+        for x, r in prof
+    ]
     out.append(tint(geo.loft("wheel", loops, m["print"]), m, arts, "rubber"))
     # the maker's mark towards the palm
     yl = ML / 2 - 0.757 * ML
     out.append(geo.wrap_decal("logi", lambda u, v: on(14 * u, yl + 11 * v, 0.14), m["decal"], arts["logi"][0], 4, 4))
-    out.append(tint(lathe("mrelief", [(2.6, ML / 2 - 2), (2.4, ML / 2 + 5), (1.8, ML / 2 + 9)], "y", m["print"], (0, 12), 10), m, arts, "black"))
+    out.append(
+        tint(
+            lathe("mrelief", [(2.6, ML / 2 - 2), (2.4, ML / 2 + 5), (1.8, ML / 2 + 9)], "y", m["print"], (0, 12), 10),
+            m,
+            arts,
+            "black",
+        )
+    )
     return out
 
 
 def far_mouse(m):
     def lp(k, z):
-        return [geo.Vector((x * w * MWD * k, ML / 2 - t * ML * k - (1 - k) * ML / 2, z)) for x, t, w in ((-1, 0.03, 0.33), (-1, 0.3, 0.45), (-1, 0.62, 0.49), (-1, 0.86, 0.4), (-1, 0.99, 0.12), (1, 0.99, 0.12), (1, 0.86, 0.4), (1, 0.62, 0.49), (1, 0.3, 0.45), (1, 0.03, 0.33))]
+        return [
+            geo.Vector((x * w * MWD * k, ML / 2 - t * ML * k - (1 - k) * ML / 2, z))
+            for x, t, w in (
+                (-1, 0.03, 0.33),
+                (-1, 0.3, 0.45),
+                (-1, 0.62, 0.49),
+                (-1, 0.86, 0.4),
+                (-1, 0.99, 0.12),
+                (1, 0.99, 0.12),
+                (1, 0.86, 0.4),
+                (1, 0.62, 0.49),
+                (1, 0.3, 0.45),
+                (1, 0.03, 0.33),
+            )
+        ]
 
     return [geo.loft("f", [lp(0.95, 0), lp(1.0, 10), lp(0.82, 27), lp(0.45, 36.5)], m["mshell"], False, True)]
 
@@ -304,7 +469,14 @@ def far_mouse(m):
 
 def dp_plug(m, cord=3.1):
     """DisplayPort cable plug: the connector standard's mating size, the grip's shape ESTIMATED."""
-    prof = [(18.6, 8.6, 1.6, 6.5), (20.4, 10.4, 2.0, 7.4), (20.4, 10.4, 2.0, 30), (18.4, 9.6, 2.6, 35), (10, 7.8, 3.4, 39), (cord * 2.5, cord * 2.5, 3, 42), (cord * 2.1, cord * 2.1, 3, 54)]
+    prof = [
+        (18.6, 8.6, 1.6, 6.5),
+        (20.4, 10.4, 2.0, 7.4),
+        (20.4, 10.4, 2.0, 30),
+        (18.4, 9.6, 2.6, 35),
+        (10, 7.8, 3.4, 39),
+        (cord * 2.5, cord * 2.5, 3, 42),
+        (cord * 2.1, cord * 2.1, 3, 54),
+    ]
     face = up.chamfer(0, 0, 15.6, 4.3, 0.3, 1.5)
     return [geo.loft("dpp", [up._oval(*p) for p in prof], m["cable"]), geo.prism("dps", face, "y", -2.4, 7, m["steel"])]
-

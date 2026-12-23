@@ -34,6 +34,15 @@ def art(a):
     return print_art.artwork(a)
 
 
+def lamp(a):
+    """The lit symbols: the same print, with some light of its own."""
+    mat = pl.material("lamp", "#26471f", 0.6, tex=f"{a}/x200_decals.png", blend=True)
+    q = mat.node_tree.nodes["Principled BSDF"]
+    q.inputs["Emission Color"].default_value = pl.srgb("#14ff0c")
+    q.inputs["Emission Strength"].default_value = 0.55
+    return mat
+
+
 def materials(a):
     g = {"grain": a}
     m = {
@@ -42,9 +51,10 @@ def materials(a):
         "key": pl.material("key", "#ffffff", 0.55, tex=f"{a}/x200_keys.png"),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/x200_decals.png", blend=True),
         "plate": pl.material("plate", "#ffffff", 0.45, tex=f"{a}/x200_plates.png"),
-        "screen": pl.material("screen", "#15171a", 0.2),
-        "panel": pl.material("panel", "#0d0e10", 0.3),
+        "screen": pl.material("screen", "#15171a", 0.55),
+        "panel": pl.material("panel", "#0d0e10", 0.55),
     }
+    m["lamp"] = lamp(a)
     m["steel"], m["print"] = m["metal"], m["plate"]
     for n, c in {**print_art.SWATCH, "label": "#232326"}.items():
         m[n] = pl.material(n, c, 0.5)
@@ -66,8 +76,29 @@ def desk(p):
 
 def far_solids(m):
     k = m["black"]
-    side = [(-96.6, 0), (-102, -5), (-91, -13.6), (-68, -18.2), (66, -18.4), (74, -23.4), (98, -22.9), (105, -16), (105, 0)]
-    base = [geo.prism("base", side, "x", -147.5, 147.5, k)]
+    side = [
+        (-96.6, 0),
+        (-102, -5),
+        (-91, -13.6),
+        (-68, -18.2),
+        (66, -18.4),
+        (74, -23.4),
+        (98, -22.9),
+        (105, -16),
+        (105, 0),
+        # a trench under the lid's bar: from higher up the bake would see the bar and print its lettering here
+        (104, 0),
+        (103.5, -12),
+        (92.5, -12),
+        (92, 0),
+    ]
+    base = [
+        geo.loft(
+            "base",
+            [geo.yz([(y * f, z) for y, z in side], x) for x, f in ((-147.5, 0.97), (-144, 1), (144, 1), (147.5, 0.97))],
+            k,
+        )
+    ]
     base.append(geo.box("keys", (287, 129, 0.9), (0.0, 61 - 34.5, -0.6), k, 0))
     base.append(geo.box("keys", (60, 22, 0.9), (-15.9, 61 - 107.6, -0.6), k, 0))
     base.append(geo.box("hump", (74, 69, 5), (-110, 70, -22.6), k, 0))
@@ -76,12 +107,22 @@ def far_solids(m):
     for x in (-128.5, 130.0):
         base.append(geo.box("hinge", (8.6, 7.4, 11.6), (x, 101.2, -1.0), k, 0))
     c = 81 - 81.6
-    rings = [((262.4, 164.5), 2.0, c), ((264.2, 166.3), 0.6, c), ((295, 210), 0.6, 0), ((295, 210), 7.5, 0), ((290, 205), 10.5, 0)]
-    top = [geo.loft("lid", [geo.xz(geo.rrect(w, h, 3, 1, 0, z), y) for (w, h), y, z in rings], k)]
+    rings = [
+        ((262.4, 164.5), 2.0, c),
+        ((264.2, 166.3), 0.6, c),
+        ((295, 210), 0.6, 0),
+        ((295, 210), 7.5, 0),
+        ((290, 205), 10.5, 0),
+    ]
+    top = [geo.loft("lid", [geo.xz(geo.rrect(w, h, 4.6 if w > 280 else 0.6, 3, 0, z), y) for (w, h), y, z in rings], k)]
     top.append(geo.box("bar", (246, 4, 12.4), (0, 1.1, -105), k, 0))
-    top.append(geo.box("lip", (293, 3, 8), (0, -0.4, 97), k, 0))
+    top.append(geo.prism("lip", geo.rrect(294.6, 8, (0.1, 4.8, 4.8, 0.1), 3, 0, 101), "y", -1.9, 1.1, k))
     out = stand(base + lid.opened(top))
-    b = geo.loft("brick", [geo.xy(geo.rrect(mains.L - a, mains.W - a, 4, 1), z) for a, z in ((0, 0), (0, mains.H - 1), (2, mains.H))], k)
+    b = geo.loft(
+        "brick",
+        [geo.xy(geo.rrect(mains.L - a, mains.W - a, 4, 1), z) for a, z in ((0, 0), (0, mains.H - 1), (2, mains.H))],
+        k,
+    )
     out.append(geo.move(b, BRICK, (0, 0, BRICK_TURN)))
     return out + mains.far_lead(m, *ends())
 
@@ -90,7 +131,7 @@ def ends():
     """Where the two leads begin and stop on the desk."""
     p = desk((-147.5 - 34.4, 96.5, -10.5))
     x, y, _ = BRICK
-    return p, (x + mains.L / 2 + 13.6, y, mains.H / 2), (x - mains.L / 2 + 3, y, mains.H / 2), SCHUKO
+    return p, (x + mains.L / 2 + 3.4, y - 27, mains.H / 2), (x - mains.L / 2 + 3, y, mains.H / 2), SCHUKO
 
 
 def build(a, arts):
@@ -99,7 +140,17 @@ def build(a, arts):
     m = materials(a)
     body, palm, hump = case.shells(m)
     case.openings(body, palm, hump, m)
-    base = [body, hump, *case.bottom(m, arts), *case.bay_roof(m, arts), *case.hinges(m), *port.left_side(m, arts), *port.right_side(m, arts), *port.front_edge(m), *port.hump_slots(m)]
+    base = [
+        body,
+        hump,
+        *case.bottom(m, arts),
+        *case.bay_roof(m, arts),
+        *case.hinges(m),
+        *port.left_side(m, arts),
+        *port.right_side(m, arts),
+        *port.front_edge(m),
+        *port.hump_slots(m),
+    ]
     rest = [palm, *case.deck(m, arts)]
     memory, disk = case.memory_cover(m, arts), case.hdd_cover(m)
     pack = case.battery(m, arts)
@@ -125,7 +176,7 @@ def build(a, arts):
         cbm.swatch(group, arts["swatch"] | {"label": arts["swatch"]["trayc"]}, m["plate"])
     return {
         "groups": {"base": [*base], "lid": top, "keyboard": [], "battery": [], "charger": brick, "cables": cords},
-        "glass": glass, "ground": paint(m["black"]), "far": lambda: far_solids(m), "noao": (), "far_cables": True,
+        "glass": glass, "ground": paint(m["black"]), "far": lambda: far_solids(m), "far_extra": lambda: stand(lid.opened([geo.join(lid.lamps(m, arts, -1.0, lid.BACK + 0.25), "lamps")])), "noao": (), "far_cables": True,
         "ao_size": {"base": (2048, 2048), "lid": (2048, 1024), "keyboard": (2048, 1024), "battery": (1024, 512), "charger": (512, 512), "cables": (512, 512)},
         "planar": {"keyboard": ("key",)},
         "panels": {

@@ -194,3 +194,46 @@ def hook_rim(x, y, mat, z=72.6, r=2.3, top=81.0):
         (x - r - 1.0, top),
     ]
     return geo.pipe("hookrim", pts, 1.0, y, mat, 4, 0.7)
+
+
+def cord(name, pts, rad, mat, n=8, turn=7.0, far=70.0):
+    """Lead through pts: centripetal Catmull-Rom, sampled finely and thinned to one ring for every `turn` degrees of
+    bend, so that bends are round and straight runs cost nothing."""
+    p = [Vector(q) for q in pts]
+    p = [p[0] * 2 - p[1], *p, p[-1] * 2 - p[-2]]
+    path = []
+    for a, b, c, d in zip(p, p[1:], p[2:], p[3:], strict=False):
+        t0, t1 = 0.0, max((b - a).length, 1e-3) ** 0.5
+        t2 = t1 + max((c - b).length, 1e-3) ** 0.5
+        t3 = t2 + max((d - c).length, 1e-3) ** 0.5
+        for i in range(24):
+            t = t1 + (t2 - t1) * i / 24
+            a1 = a * ((t1 - t) / (t1 - t0)) + b * ((t - t0) / (t1 - t0))
+            a2 = b * ((t2 - t) / (t2 - t1)) + c * ((t - t1) / (t2 - t1))
+            a3 = c * ((t3 - t) / (t3 - t2)) + d * ((t - t2) / (t3 - t2))
+            b1 = a1 * ((t2 - t) / (t2 - t0)) + a2 * ((t - t0) / (t2 - t0))
+            b2 = a2 * ((t3 - t) / (t3 - t1)) + a3 * ((t - t1) / (t3 - t1))
+            path.append(b1 * ((t2 - t) / (t2 - t1)) + b2 * ((t - t1) / (t2 - t1)))
+    path.append(p[-2])
+    keep, bend, run = [path[0]], 0.0, 0.0
+    for a, b, c in zip(path, path[1:], path[2:], strict=False):
+        bend += math.degrees((b - a).angle(c - b, 0.0))
+        run += (b - a).length
+        if bend >= turn or run >= far:
+            keep.append(b)
+            bend = run = 0.0
+    if (keep[-1] - path[-1]).length < rad:
+        keep.pop()
+    keep.append(path[-1])
+    loops, side = [], None
+    for i, q in enumerate(keep):
+        d = (keep[min(i + 1, len(keep) - 1)] - keep[max(i - 1, 0)]).normalized()
+        side = side or d.cross(Vector((0, 0, 1)))
+        side = (side - d * side.dot(d)).normalized()
+        up = side.cross(d)
+        loops.append(
+            [q + (side * math.cos(t) + up * math.sin(t)) * rad for t in (2 * math.pi * k / n for k in range(n))]
+        )
+    ob = geo.loft(name, loops, mat)
+    geo.shade(ob, math.radians(60))
+    return ob

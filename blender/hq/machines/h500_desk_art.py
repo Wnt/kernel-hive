@@ -23,7 +23,11 @@ def keys():
     def add(x0, x1, r, s=""):
         k.append((x0, r[0], x1, r[1], s))
 
-    for x, s in zip((50, 162, 242, 322, 402, 515, 595, 676, 756, 870, 950, 1031, 1111), ("Esc", *(f"F{i}" for i in range(1, 13))), strict=True):
+    for x, s in zip(
+        (50, 162, 242, 322, 402, 515, 595, 676, 756, 870, 950, 1031, 1111),
+        ("Esc", *(f"F{i}" for i in range(1, 13))),
+        strict=True,
+    ):
         add(x, x + 62, FR, s)
     for x, s in ((1214, "mute"), (1290, "vol-"), (1366, "vol+")):
         add(x, x + 60, FR, s)
@@ -35,14 +39,24 @@ def keys():
         add(166 + U * i, 228 + U * i, R1, s)
     add(1080, 1175, R1, "||\\")
     add(52, 171, R2, "Caps Lock")
-    for i, s in enumerate((*"ASDFGHJKL", ":|;", '"|\'')):
+    for i, s in enumerate((*"ASDFGHJKL", ":|;", "\"|'")):
         add(186 + U * i, 248 + U * i, R2, s)
     add(1023, 1175, R2, "Enter>")
     add(52, 208, R3, "Shift")
     for i, s in enumerate((*"ZXCVBNM", "<|,", ">|.", "?|/")):
         add(224 + U * i, 286 + U * i, R3, s)
     add(985, 1175, R3, "Shift>")
-    for a, b, s in ((52, 135, "Ctrl"), (148, 210, "Fn"), (224, 287, "win"), (300, 362, "Alt"), (376, 818, ""), (833, 895, "Alt"), (909, 971, "Fn"), (985, 1047, "menu"), (1061, 1175, "Ctrl>")):
+    for a, b, s in (
+        (52, 135, "Ctrl"),
+        (148, 210, "Fn"),
+        (224, 287, "win"),
+        (300, 362, "Alt"),
+        (376, 818, ""),
+        (833, 895, "Alt"),
+        (909, 971, "Fn"),
+        (985, 1047, "menu"),
+        (1061, 1175, "Ctrl>"),
+    ):
         add(a, b, R4, s)
     for i, s in enumerate(("Insert", "Home", "PgUp")):
         add(1210 + U * i, 1271 + U * i, R0, s)
@@ -54,7 +68,11 @@ def keys():
     n = [1461 + U * i for i in range(4)]
     for i, s in enumerate(("Num\nLock", "/", "*", "-")):
         add(n[i], n[i] + 61, R0, s)
-    for r, row in zip((R1, R2, R3), (("7~Home", "8~up", "9~PgUp"), ("4~left", "5~", "6~right"), ("1~End", "2~down", "3~PgDn")), strict=True):
+    for r, row in zip(
+        (R1, R2, R3),
+        (("7~Home", "8~up", "9~PgUp"), ("4~left", "5~", "6~right"), ("1~End", "2~down", "3~PgDn")),
+        strict=True,
+    ):
         for i, s in enumerate(row):
             add(n[i], n[i] + 61, r, s)
     add(n[3], n[3] + 61, (R1[0], R2[1]), "mid+")
@@ -72,7 +90,11 @@ def arrow(b, x, y, way, s, c=INK):
     dx, dy = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}[way]
     b.line([(x - dx * s, y - dy * s), (x + dx * s, y + dy * s)], c, 0.32)
     for q in (-1, 1):
-        b.line([(x + dx * s, y + dy * s), (x + dx * s * 0.2 + dy * q * s * 0.7, y + dy * s * 0.2 + dx * q * s * 0.7)], c, 0.32)
+        b.line(
+            [(x + dx * s, y + dy * s), (x + dx * s * 0.2 + dy * q * s * 0.7, y + dy * s * 0.2 + dx * q * s * 0.7)],
+            c,
+            0.32,
+        )
 
 
 def lock(b, x, y, c, s=1.0):
@@ -102,7 +124,15 @@ def legend(b, x, y, w, h, s):
             for j in (0, 1):
                 x0, y0 = cx - 2.4 + 2.5 * i, cy - 2.3 + 2.4 * j
                 k = 0.25 * (1 - i)
-                b.poly([(x0, y0 + (k if not j else 0)), (x0 + 2.2, y0), (x0 + 2.2, y0 + 2.2), (x0, y0 + 2.2 - (k if j else 0))], (196, 199, 202))
+                b.poly(
+                    [
+                        (x0, y0 + (k if not j else 0)),
+                        (x0 + 2.2, y0),
+                        (x0 + 2.2, y0 + 2.2),
+                        (x0, y0 + 2.2 - (k if j else 0)),
+                    ],
+                    (196, 199, 202),
+                )
     elif s == "menu":
         cx, cy = x + 4.2, y + 4.0
         c = INK
@@ -211,13 +241,31 @@ def hp_disc(b, x, y, r, disc, ink):
         d.polygon([at(p) for p in ((x0, z0), (x0 + t, z0), (x0 + t, z1), (x0, z1))], fill=255)
 
     def arch(x0, x1, z0, z1, t=0.19):  # top right corner turned
-        d.polygon([at(p) for p in ((x0, z1), (x1 + t - 0.16, z1), (x1 + t, z1 - 0.13), (x1 + t, z0), (x1, z0), (x1, z1 - 0.2), (x1 - 0.05, z1 - 0.17), (x0, z1 - 0.17))], fill=255)
+        d.polygon(
+            [
+                at(p)
+                for p in (
+                    (x0, z1),
+                    (x1 + t - 0.16, z1),
+                    (x1 + t, z1 - 0.13),
+                    (x1 + t, z0),
+                    (x1, z0),
+                    (x1, z1 - 0.2),
+                    (x1 - 0.05, z1 - 0.17),
+                    (x0, z1 - 0.17),
+                )
+            ],
+            fill=255,
+        )
 
     bar(-0.62, -0.50, 1.1)
     arch(-0.62, -0.23, -0.50, 0.42)
     bar(0.11, -1.1, 0.42)
     arch(0.11, 0.50, -0.38, 0.42)
-    d.polygon([at(p) for p in ((0.11, -0.50), (0.53, -0.50), (0.69, -0.37), (0.69, -0.3), (0.50, -0.33), (0.11, -0.33))], fill=255)
+    d.polygon(
+        [at(p) for p in ((0.11, -0.50), (0.53, -0.50), (0.69, -0.37), (0.69, -0.3), (0.50, -0.33), (0.11, -0.33))],
+        fill=255,
+    )
     round_ = art.Image.new("L", b.im.size, 0)
     art.ImageDraw.Draw(round_).ellipse(((x - r) * k, (y - r) * k, (x + r) * k, (y + r) * k), fill=255)
     empty = art.Image.new("L", b.im.size, 0)
@@ -258,11 +306,11 @@ def rating():
 
 
 def vent():
-    """A length of the monitor's slot line: 96 x 4 mm of small upright openings."""
+    """A length of the monitor's slot line: 96 x 4 mm of small upright openings: a black line with lighter bars, as the photo from behind shows it."""
     b = Board(96, 4, 16, (0, 0, 0, 0))
-    b.box(0, 0.4, 96, 3.6, (22, 22, 24, 255))
+    b.box(0, 0.4, 96, 3.6, (2, 2, 3, 255))
     for i in range(48):
-        b.box(0.5 + 2 * i, 0.7, 1.7 + 2 * i, 3.3, (3, 3, 4, 255), 0.2)
+        b.box(0.6 + 2 * i, 1.2, 1.3 + 2 * i, 2.8, (52, 54, 57, 255), 0.2)
     return b.done()
 
 
@@ -286,15 +334,30 @@ def logitech():
     """The maker's eye-and-rays mark with its name, 24 x 19 mm, as on the mouse of the period."""
     b = Board(14, 11, 40, (0, 0, 0, 0))
     c = (150, 150, 156, 255)
-    b.dot(5.2, 3.5, 3.2, c)
     k = b.k
-    b.d.ellipse(((5.0) * k, 0.9 * k, 10.4 * k, 5.6 * k), fill=(0, 0, 0, 0))
-    b.d.ellipse(((5.2) * k, 1.9 * k, 8.6 * k, 4.9 * k), fill=c)
-    b.d.ellipse(((5.9) * k, 2.5 * k, 8.0 * k, 4.3 * k), fill=(0, 0, 0, 0))
-    b.dot(7.1, 3.4, 0.62, c)
-    for a in (-52, -4, 44):
-        q = (math.cos(math.radians(a)), math.sin(math.radians(a)))
-        b.line([(7.2 + 2.3 * q[0], 3.4 + 2.2 * q[1]), (7.2 + 3.7 * q[0], 3.4 + 3.5 * q[1])], c, 0.62)
+
+    def oval(x, y, rx, ry, fill):
+        b.d.ellipse(((x - rx) * k, (y - ry) * k, (x + rx) * k, (y + ry) * k), fill=fill)
+
+    # read off the straight-down photo: a crescent, a small eye and three rays that swell in the middle
+    oval(5.8, 3.75, 3.2, 3.25, c)
+    oval(8.0, 3.75, 2.95, 3.9, (0, 0, 0, 0))
+    b.box(6.6, 0, 9, 8, (0, 0, 0, 0))
+    oval(7.55, 3.85, 1.75, 1.15, c)
+    oval(7.75, 3.75, 1.05, 0.72, (0, 0, 0, 0))
+    oval(7.75, 3.75, 0.62, 0.42, c)
+    for x0, y0, x1, y1 in ((8.8, 1.9, 10.6, 0.75), (9.75, 3.8, 11.6, 3.85), (9.1, 5.5, 10.6, 6.75)):
+        d = math.hypot(x1 - x0, y1 - y0)
+        n = (-(y1 - y0) / d, (x1 - x0) / d)
+        side = [
+            (x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 0.3 * math.sin(math.pi * t) ** 0.7)
+            for t in (i / 10 for i in range(11))
+        ]
+        b.poly(
+            [(x + n[0] * h, y + n[1] * h) for x, y, h in side]
+            + [(x - n[0] * h, y - n[1] * h) for x, y, h in reversed(side)],
+            c,
+        )
     b.text("Logitech", 7, 9.0, 1.95, c, "Lato:medium")
     return b.done()
 

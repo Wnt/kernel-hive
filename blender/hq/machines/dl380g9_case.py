@@ -63,10 +63,32 @@ def tray(m, arts, p, fill):
         for d, z in ((536, 47), (536, 16), (452, 47), (452, 16), (663, 52), (612, 34)):  # clinched studs
             c = (s * (LOW + 0.12), F + d, z)
             p.append(ink(m, arts, "rivet", 5.4, c, (0, s, 0)))
-        for z, a, b in ((50, 62, 128), (10, 62, 128)):  # pressed ribs near the front
+        p.append(ringed(m, s, F + 64, 27))
+        for d in (162, 190):
+            p.append(ink(m, arts, "dimple", 5.0, (s * (LOW + 0.12), F + d, 55), (0, s, 0)))
+        for z, a, b in ((48, 24, 92), (11, 20, 88)):  # pressed ribs either side of the first stud
             p.append(rib(m, s, F + a, F + b, z))
+    for w, a, b, a2, b2 in ((8, 24, 64, 67, 80), (55, 20, 60, 67, 80), (90, 22, 62, 69, 82), (148, 24, 64, 71, 84), (202, 26, 66, 74, 94),
+                            (300, 30, 70, 78, 98), (350, 32, 72, 80, 99), (428, 30, 101, 0, 0), (45, 183, 255, 114, 129)):  # fmt: skip
+        for y0, y1 in ((a, b), (a2, b2)):  # bars pressed into the floor
+            if y1:
+                r = arts["press"][0]
+                p.append(
+                    geo.decal(
+                        "d_press", y1 - y0, 4.6, (LOW - w, F + (y0 + y1) / 2, -0.1), (0, 1, 0), (1, 0, 0), m["decal"], r
+                    )
+                )
+    for d in (155, 262):  # joints of the floor sheets
+        p.append(block("seam", -LOW, LOW, F + d, F + d + 0.6, -0.08, 0.02, m["dark"]))
     x = -LOW - 0.15
     p.append(geo.decal("rating", 105, 44, (x, F + 370, 31), (0, -1, 0), (0, 0, 1), m["print"], arts["rating"][0]))
+
+
+def ringed(m, s, y, z):
+    """Clinched stud in its raised ring, behind the first rail stud."""
+    st = ((8.0, 0), (6.8, 0.6), (5.4, 0.1), (2.2, 0.4))
+    lp = [[geo.Vector((s * (LOW + q), a, b)) for a, b in disc(y, z, r, 16)] for r, q in st]
+    return geo.loft("ringed", lp, m["galv"], False, True)
 
 
 def rib(m, s, y0, y1, z):
@@ -88,6 +110,8 @@ def front_plate(m, arts, p):
     p.append(sheet("ftop", rect(-HALF + 2.7, HALF - 2.7, F, SEAM - 0.6), [], TOP, TOP - 1, m["galv"], "z", back=True))
     for s in (-1, 1):
         p.append(folded("fside", s, F, SEAM - 0.6, 70.0, m["galv"]))
+        for d in (36, 58, 79):
+            p.append(ink(m, arts, "dimple", 3.4, (s * (HALF + 0.1), F + d, 79), (0, s, 0)))
         p.append(
             block("notch", s * (HALF - 14), s * (HALF - 12.6), SEAM - 3, SEAM + 1, TOP - 0.6, TOP + 0.1, m["dark"])
         )

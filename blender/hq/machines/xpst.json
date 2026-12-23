@@ -595,6 +595,170 @@
    22,
    1300,
    700
+  ],
+  "pohja_torni": [
+   [
+    -0.272,
+    -1.25,
+    -0.085
+   ],
+   [
+    -0.272,
+    0.0,
+    -0.0849
+   ],
+   22,
+   1000,
+   1500,
+   [
+    "cables",
+    "keyboard",
+    "mouse"
+   ]
+  ],
+  "pohja_viisto": [
+   [
+    -0.62,
+    -0.62,
+    0.1
+   ],
+   [
+    -0.272,
+    0.01,
+    -0.07
+   ],
+   30,
+   1500,
+   1000,
+   [
+    "cables",
+    "keyboard",
+    "mouse",
+    "monitor"
+   ]
+  ],
+  "pohja_nappi": [
+   [
+    0.088,
+    -0.95,
+    0.262
+   ],
+   [
+    0.088,
+    0.0,
+    0.2619
+   ],
+   28,
+   1600,
+   800,
+   [
+    "system",
+    "monitor"
+   ]
+  ],
+  "pohja_nappi2": [
+   [
+    -0.2,
+    -0.2,
+    0.05
+   ],
+   [
+    -0.06,
+    0.0,
+    0.2
+   ],
+   34,
+   1500,
+   1000,
+   [
+    "system",
+    "monitor",
+    "cables"
+   ]
+  ],
+  "rako": [
+   [
+    -0.05,
+    0.36,
+    0.6
+   ],
+   [
+    -0.19,
+    0.36,
+    0.12
+   ],
+   22,
+   1100,
+   1100,
+   [
+    "monitor"
+   ]
+  ],
+  "rako_ala": [
+   [
+    0.02,
+    0.16,
+    0.62
+   ],
+   [
+    -0.19,
+    0.06,
+    0.12
+   ],
+   22,
+   1300,
+   1000,
+   [
+    "monitor",
+    "keyboard",
+    "mouse",
+    "cables"
+   ]
+  ],
+  "salpa_ala": [
+   [
+    -0.85,
+    0.1,
+    -0.38
+   ],
+   [
+    -0.354,
+    0.06,
+    -0.26
+   ],
+   16,
+   1300,
+   900
+  ],
+  "salpa_yla": [
+   [
+    -0.85,
+    0.52,
+    -0.38
+   ],
+   [
+    -0.354,
+    0.41,
+    -0.26
+   ],
+   16,
+   1300,
+   900
+  ],
+  "etujalka": [
+   [
+    -0.62,
+    0.3,
+    0.45
+   ],
+   [
+    -0.33,
+    0.03,
+    0.08
+   ],
+   26,
+   1300,
+   900
   ]
  },
  "page": {
@@ -603,19 +767,19 @@
   "dims": [
    [
     "Computer",
-    "203 \u00d7 445 \u00d7 437 mm, Dell's Reference Guide. Openings, buttons, badges, ports and slots are measured from photos of a T500. The depth of the front recess and of the bezel are estimates."
+    "203 × 445 × 437 mm, Dell's Reference Guide. Openings, buttons, badges, ports and slots are measured from photos of a T500. The depth of the front recess and of the bezel are estimates. The underside follows a T700r of the same case family."
    ],
    [
     "Monitor",
-    "410 \u00d7 400 \u00d7 420 mm. Front and curve of the glass (930 mm radius) are measured from photos. The depth, the mains inlet and the place of the video cable at the rear are estimates."
+    "410 × 400 × 420 mm. Front and curve of the glass (930 mm radius) are measured from photos. The depth, the mains inlet and the place of the video cable at the rear are estimates."
    ],
    [
     "Keyboard",
-    "462 \u00d7 167 mm from photos, keys at 19.05 mm. Heights are estimates."
+    "462 × 167 mm from photos, keys at 19.05 mm. Heights are estimates. The underside follows a US QuietKey of the same period."
    ],
    [
     "Mouse",
-    "115 \u00d7 66 \u00d7 40 mm, Microsoft's data for the IntelliMouse, whose body this one shares. Its label was not seen."
+    "115 × 66 × 40 mm, Microsoft's data for the IntelliMouse, whose body this one shares. Its label was not seen."
    ],
    [
     "DVD drive",

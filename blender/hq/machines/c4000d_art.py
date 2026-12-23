@@ -5,6 +5,7 @@ import math
 
 import art
 from machines import c4000d_board as board
+from machines import c4000d_k380 as k380
 from machines import h500_desk_art as desk
 from ultra_ports_art import Face, cross, dvi, rj45, rocker, usb_grip
 
@@ -22,11 +23,47 @@ BODY = [(712, 636), (745, 655), (790, 690), (835, 728), (866, 762), (877, 795), 
 SAILS = (
     [(597, 668), (620, 680), (643, 692), (650, 715), (652, 740), (630, 730), (612, 722), (607, 695)],
     [(659, 627), (685, 642), (708, 655), (718, 680), (722, 706), (700, 696), (680, 684), (672, 655)],
-    [(730, 578), (765, 603), (800, 635), (822, 662), (830, 685), (828, 708), (800, 690), (770, 670), (752, 655), (749, 630), (741, 603)],
+    [
+        (730, 578),
+        (765, 603),
+        (800, 635),
+        (822, 662),
+        (830, 685),
+        (828, 708),
+        (800, 690),
+        (770, 670),
+        (752, 655),
+        (749, 630),
+        (741, 603),
+    ],
 )
 GAPS = (
-    [(644, 676), (653, 676), (663, 706), (669, 750), (664, 790), (648, 828), (645, 826), (655, 790), (658, 750), (654, 706)],
-    [(706, 630), (714, 632), (727, 662), (737, 705), (737, 745), (730, 780), (717, 811), (713, 809), (722, 775), (725, 740), (723, 705), (716, 662)],
+    [
+        (644, 676),
+        (653, 676),
+        (663, 706),
+        (669, 750),
+        (664, 790),
+        (648, 828),
+        (645, 826),
+        (655, 790),
+        (658, 750),
+        (654, 706),
+    ],
+    [
+        (706, 630),
+        (714, 632),
+        (727, 662),
+        (737, 705),
+        (737, 745),
+        (730, 780),
+        (717, 811),
+        (713, 809),
+        (722, 775),
+        (725, 740),
+        (723, 705),
+        (716, 662),
+    ],
 )
 MARK = (322, 310)  # its box in those pixels
 
@@ -150,7 +187,11 @@ def roof():
         for v in (8.6, 114.5, 135):
             c = x + 23.5 - 44
             for q, col in ((4.6, (44, 44, 47)), (3.6, (22, 22, 24)), (2.5, (6, 6, 7))):
-                d.rounded_rectangle(((c - 17 - q) * k * ss, (v - q) * k * ss, (c + 17 + q) * k * ss, (v + q) * k * ss), q * k * ss, fill=col)
+                d.rounded_rectangle(
+                    ((c - 17 - q) * k * ss, (v - q) * k * ss, (c + 17 + q) * k * ss, (v + q) * k * ss),
+                    q * k * ss,
+                    fill=col,
+                )
     return im.resize((round(ROOF[0] * k), round(ROOF[1] * k)), art.Image.LANCZOS)
 
 
@@ -202,7 +243,14 @@ def usb_mark(f, x, z, c, s=1.0):
 
 def arc(f, x, z, r, a, b, c, t):
     """Arc in degrees, counter-clockwise from +x as the viewer sees it."""
-    f.line([(x + r * math.cos(math.radians(a + (b - a) * i / 28)), z + r * math.sin(math.radians(a + (b - a) * i / 28))) for i in range(29)], c, t)
+    f.line(
+        [
+            (x + r * math.cos(math.radians(a + (b - a) * i / 28)), z + r * math.sin(math.radians(a + (b - a) * i / 28)))
+            for i in range(29)
+        ],
+        c,
+        t,
+    )
 
 
 def icons():
@@ -259,8 +307,16 @@ def label():
     arc(f, 7.0, 0, 2.6, 80, 280, w, 0.55)
     arc(f, 12.2, 0, 2.6, 80, 280, w, 0.55)
     f.line([(9.7, 0), (11.6, 0)], w, 0.55)
-    for i, s in enumerate(("Corsair Components Limited", "Winnersh Triangle, Wokingham, UK", "Corsair Memory, BV", "Almere, Netherlands")):
-        f.d.text(f.q(15.6, 2.8 - 1.75 * i), s, font=art.font("Lato:medium" if i % 2 else "Lato:bold", 1.0 * f.k * 2.7), fill=w, anchor="lm")
+    for i, s in enumerate(
+        ("Corsair Components Limited", "Winnersh Triangle, Wokingham, UK", "Corsair Memory, BV", "Almere, Netherlands")
+    ):
+        f.d.text(
+            f.q(15.6, 2.8 - 1.75 * i),
+            s,
+            font=art.font("Lato:medium" if i % 2 else "Lato:bold", 1.0 * f.k * 2.7),
+            fill=w,
+            anchor="lm",
+        )
     return f.done()
 
 
@@ -268,7 +324,7 @@ PSU = (144.0, 77.0)
 
 
 def psu():
-    """Rear of the supply, seen through the case's opening: hexagon punching left open, inlet and switch holes shut."""
+    """Rear of the supply, seen through the case's opening: hexagon punching and the inlet's hole left open, the switch's hole shut."""
     k, ss = 7, 2
     im = art.Image.new("RGBA", (round(PSU[0] * k * ss), round(PSU[1] * k * ss)), (188, 189, 188, 255))
     d = art.ImageDraw.Draw(im)
@@ -280,10 +336,17 @@ def psu():
                 continue
             if x < 56.5 and y < 51.5 or (118 < x < 141 and 34 < y < 54):
                 continue
-            pts = [(x + r * math.cos(math.radians(30 + 60 * n)), y + r * math.sin(math.radians(30 + 60 * n))) for n in range(6)]
+            pts = [
+                (x + r * math.cos(math.radians(30 + 60 * n)), y + r * math.sin(math.radians(30 + 60 * n)))
+                for n in range(6)
+            ]
             d.polygon([(a * k * ss, b * k * ss) for a, b in pts], fill=(120, 121, 121, 0))
+    z = 36.1 - 0.3  # the inlet's well goes through the plate
+    d.rounded_rectangle(
+        [q * k * ss for q in (19.5 - 13.0, z - 9.3, 19.5 + 13.0, z + 9.3)], 2 * k * ss, fill=(20, 20, 21, 0)
+    )
     im = im.resize((round(PSU[0] * k), round(PSU[1] * k)), art.Image.LANCZOS)
-    b = sail(round(11.5 * k), (46, 47, 50))
+    b = sail(round(11.5 * k), (108, 115, 131))
     im.paste(b, (round(15.5 * k), round(7 * k)), b)
     return im
 
@@ -301,7 +364,10 @@ def bracket(ports):
         if 4 + cx < 54:
             tri(d, k * ss, 4 + cx, 22.0 + b, 22.0 + a, s, 0.55, 0.4, (10, 10, 11, 0))
     for x, y, w, h in ports:
-        d.rectangle(((x - w / 2) * k * ss, (y - h / 2) * k * ss, (x + w / 2) * k * ss, (y + h / 2) * k * ss), fill=(10, 10, 11, 0))
+        d.rectangle(
+            ((x - w / 2) * k * ss, (y - h / 2) * k * ss, (x + w / 2) * k * ss, (y + h / 2) * k * ss),
+            fill=(10, 10, 11, 0),
+        )
     return im.resize((round(BRACKET[0] * k), round(BRACKET[1] * k)), art.Image.LANCZOS)
 
 
@@ -422,9 +488,10 @@ def artwork(a, jacks, ports, card):
     grip = usb_grip()  # moulded in black here, so only a shade off the plug
     r, g, b, alpha = grip.split()
     put("grip", art.Image.merge("RGBA", [q.point(lambda v: v * 0.36) for q in (r, g, b)] + [alpha]))
-    put("swi", rocker("I"))
+    put("swi", turned(rocker("I"), 90))
     put("swo", rocker("O"))
-    mates = desk.extra(a)  # the same monitor, keyboard and mouse as beside the H500
+    k380.picture(a)
+    mates = desk.extra(a)  # the same monitor and mouse as beside the H500
     for name, pic in mates["clear"].items():
         q = {"hpblack": 0.45, "logi": 0.6, "mvent": 0.6, "mbtn": 0.7}.get(name, 1)
         put(name, pic.resize((round(pic.width * q), round(pic.height * q)), art.Image.LANCZOS))

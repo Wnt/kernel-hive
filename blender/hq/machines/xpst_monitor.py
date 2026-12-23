@@ -68,9 +68,18 @@ def shell(m):
         back.append(flat(292 - 2 * i, 104 + i, TOP_R - i, 10 - i * 0.6, D - d))
     c = geo.loft("mback", back, mat, True, True)
     geo.shade(c, math.radians(30))
-    j = geo.loft("mjoint", [flat(W - 4, Z0 + 2, top - 2, 9, SEAM - 3), flat(W - 4, Z0 + 2, top - 2, 9, SEAM + 4)], m["dark"], False, False)
+    j = geo.loft(
+        "mjoint",
+        [flat(W - 4, Z0 + 2, top - 2, 9, SEAM - 3), flat(W - 4, Z0 + 2, top - 2, 9, SEAM + 4)],
+        m["dark"],
+        False,
+        False,
+    )
     # plateau on the top, in front of the grille
-    p = [[geo.Vector((x, y, z)) for x, y in geo.rrect(w, y1 - y0, q, 4, 0, (y0 + y1) / 2)] for w, y0, y1, q, z in ((262, 90, 262, 16, 372), (250, 90, 252, 15, 389), (246, 90, 249, 14, 391))]
+    p = [
+        [geo.Vector((x, y, z)) for x, y in geo.rrect(w, y1 - y0, q, 4, 0, (y0 + y1) / 2)]
+        for w, y0, y1, q, z in ((262, 90, 262, 16, 372), (250, 90, 252, 15, 389), (246, 90, 249, 14, 391))
+    ]
     t = geo.loft("mplat", p, mat, False, True)
     geo.shade(t, math.radians(35))
     return [a, b, c, j, t]
@@ -86,14 +95,34 @@ def grille(m, back):
     y0, z1 = 268.0, TOP_R - 37.5
     wide = COLS * PITCH + BAR
     deep = 14.0
-    pocket = [(y0, topz(y0) + 5), (y0, topz(y0) - deep), (D - deep, topz(D) - deep), (D - deep, z1), (D + 5, z1), (D + 5, topz(D) + 5)]
+    pocket = [
+        (y0, topz(y0) + 5),
+        (y0, topz(y0) - deep),
+        (D - deep, topz(D) - deep),
+        (D - deep, z1),
+        (D + 5, z1),
+        (D + 5, topz(D) + 5),
+    ]
     geo.cut(back, [geo.prism("c", pocket, "x", -wide / 2 + BAR, wide / 2 - BAR, None)], mat)
     out, t = [], 3.4
     out.append(geo.box("deep", (wide - 2 * BAR, 0.4, 34), (0, D - deep + 1, z1 + 0.4), m["void"], 0))
-    f = [(y0 + 0.4, topz(y0) - deep + 1.2), (y0 + 0.4, topz(y0) - deep + 0.6), (D - deep, topz(D) - deep + 0.6), (D - deep, topz(D) - deep + 1.2)]
+    f = [
+        (y0 + 0.4, topz(y0) - deep + 1.2),
+        (y0 + 0.4, topz(y0) - deep + 0.6),
+        (D - deep, topz(D) - deep + 0.6),
+        (D - deep, topz(D) - deep + 1.2),
+    ]
     out.append(geo.prism("deep", f, "x", -wide / 2 + BAR, wide / 2 - BAR, m["void"]))
     e = 1.4
-    rib = [(y0 - 1, topz(y0 - 1)), (y0 - 1, topz(y0) - t), (D - t, topz(D) - t), (D - t, z1 - 1), (D, z1 - 1), (D, topz(D) - e), (D - e, topz(D))]
+    rib = [
+        (y0 - 1, topz(y0 - 1)),
+        (y0 - 1, topz(y0) - t),
+        (D - t, topz(D) - t),
+        (D - t, z1 - 1),
+        (D, z1 - 1),
+        (D, topz(D) - e),
+        (D - e, topz(D)),
+    ]
     for i in range(1, COLS):
         x = -wide / 2 + BAR / 2 + i * PITCH
         out.append(geo.prism("rib", rib, "x", x - BAR / 2, x + BAR / 2, mat))
@@ -123,7 +152,15 @@ def rear(m, arts):
     out.append(ob)
     for dx, dz in ((-7, 2.0), (7, 2.0), (0, -2.0)):
         out.append(geo.box("blade", (2.0, 1.2, 4.0), (84 + dx, y + 0.7, 132 + dz - 2), m["steelp"], 0))
-    out.append(ports.grip("mrelief", [(17, 17, 8, D - 1), (16, 16, 8, D + 3), *ports.relief(12.5, D + 3, D + 24, 4, 9.5)], m["cable"], EXIT[0], EXIT[2]))
+    out.append(
+        ports.grip(
+            "mrelief",
+            [(17, 17, 8, D - 1), (16, 16, 8, D + 3), *ports.relief(12.5, D + 3, D + 24, 4, 9.5)],
+            m["cable"],
+            EXIT[0],
+            EXIT[2],
+        )
+    )
     return out
 
 
@@ -131,7 +168,10 @@ def button(m, x, z, r, y, ring=0.9):
     """Round push button standing in a dark ring."""
     out = [geo.cylinder("bring", r + ring, y - 0.15, y + 1, "y", m["groove"], (x, z), 20)]
     n = 20
-    loops = [geo.xz(ports.circle(q, n, x, z), yy) for q, yy in ((r, y + 0.5), (r, y - 1.2), (r - 0.5, y - 1.7), (r * 0.5, y - 1.95))]
+    loops = [
+        geo.xz(ports.circle(q, n, x, z), yy)
+        for q, yy in ((r, y + 0.5), (r, y - 1.2), (r - 0.5, y - 1.7), (r * 0.5, y - 1.95))
+    ]
     b = geo.loft("btn", loops, m["mon"], False, True)
     if b.data.polygons[-1].normal.y > 0:
         b.data.flip_normals()
@@ -142,7 +182,18 @@ def button(m, x, z, r, y, ring=0.9):
 def pod(m, arts):
     """Control strip under the front, swivel neck and base."""
     mat, y = m["mon"], 12.0
-    prof = [(y, Z0 + 2), (y, 45.5), (y - 1.6, 44.6), (y - 2.4, 43), (y + 1.5, 35.5), (y + 5, 34), (212, 34), (232, 48), (232, Z0 + 12), (y, Z0 + 12)]
+    prof = [
+        (y, Z0 + 2),
+        (y, 45.5),
+        (y - 1.6, 44.6),
+        (y - 2.4, 43),
+        (y + 1.5, 35.5),
+        (y + 5, 34),
+        (212, 34),
+        (232, 48),
+        (232, Z0 + 12),
+        (y, Z0 + 12),
+    ]
     out = [geo.prism("pod", prof, "x", -138, 142, mat, 1.6, 2)]
     for x, n in zip((-84.7, -67.3, -49.7, -32.0, -14.0), ("menu", "ok", "minus", "plus", "enter"), strict=True):
         out += button(m, x, 54, 4.0, y)
@@ -154,9 +205,27 @@ def pod(m, arts):
     out.append(geo.decal("d_dell", 31, 31 / asp, (0, -0.08, 85.5), (1, 0, 0), (0, 0, 1), m["decal"], r))
 
     def ring(q, z, n=44):
-        return [geo.Vector((q * math.cos(2 * math.pi * i / n), 131 + q * math.sin(2 * math.pi * i / n), z)) for i in range(n)]
+        return [
+            geo.Vector((q * math.cos(2 * math.pi * i / n), 131 + q * math.sin(2 * math.pi * i / n), z))
+            for i in range(n)
+        ]
 
-    b = geo.loft("mbase", [ring(112, 0), ring(114, 1.5), ring(114, 6), ring(112.5, 8.5), ring(104, 11.5), ring(80, 17), ring(76, 20), ring(76, 36)], mat, True, False)
+    b = geo.loft(
+        "mbase",
+        [
+            ring(112, 0),
+            ring(114, 1.5),
+            ring(114, 6),
+            ring(112.5, 8.5),
+            ring(104, 11.5),
+            ring(80, 17),
+            ring(76, 20),
+            ring(76, 36),
+        ],
+        mat,
+        True,
+        False,
+    )
     geo.shade(b, math.radians(28))
     return [*out, b]
 
@@ -188,7 +257,20 @@ def far(mat):
         return geo.xz(geo.rrect(w, z1 - z0, 9, 1, 0, (z0 + z1) / 2), y)
 
     top = Z0 + H
-    out = [geo.loft("f", [f(W - 6, Z0 + 3, top - 3, 5.5), f(W, Z0, top, 11), f(W, Z0, top, STEP), f(362, 80, 385, STEP + 2), f(348, 80, TOP_C, CREASE), f(292, 104, TOP_R, D)], mat)]
+    out = [
+        geo.loft(
+            "f",
+            [
+                f(W - 6, Z0 + 3, top - 3, 5.5),
+                f(W, Z0, top, 11),
+                f(W, Z0, top, STEP),
+                f(362, 80, 385, STEP + 2),
+                f(348, 80, TOP_C, CREASE),
+                f(292, 104, TOP_R, D),
+            ],
+            mat,
+        )
+    ]
     hole = geo.hull("s", [(-172, -9, zc - 129), (172, -9, zc - 129), (172, -9, zc + 132), (-172, -9, zc + 132)],
                     [(-163, 26, CZ - 121), (163, 26, CZ - 121), (163, 26, CZ + 121), (-163, 26, CZ + 121)], None)  # fmt: skip
     geo.cut(out[0], [hole], mat)

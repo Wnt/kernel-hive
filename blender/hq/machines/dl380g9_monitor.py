@@ -47,10 +47,38 @@ def head(m):
     side = geo.loft("mband", [lp(0.5, 5.9, 6.6), lp(0.1, 6.2, 7), lp(0.1, lambda z: band_y(z), 7), lp(0.8, lambda z: band_y(z) + 0.5, 6.5)],
                     m["silver"], False, False)  # fmt: skip
     rows = [lp(0.8, lambda z: band_y(z) + 0.3, 6.5), lp(1.6, lambda z: band_y(z) + 1.4, 6)]
-    for i, k in ((5, 0.35), (11, 0.7), (20, 0.93), (32, 1.0), (52, 1.0), (80, 1.0), (112, 1.0), (145, 1.0)):
-        rows.append(lp(i, lambda z, k=k: band_y(z) + 1.4 + (rear_y(z) - band_y(z) - 1.4) * k, 6 if i < 32 else 3))
-    back = geo.loft("mback", rows, m["shell"], False, True)
+    for i, k in ((4, 0.32), (9, 0.62), (15, 0.84), (23, 0.96), (32, 1.0)):
+        rows.append(lp(i, lambda z, k=k: band_y(z) + 1.4 + (rear_y(z) - band_y(z) - 1.4) * k, 6 + 0.45 * i))
+    back = geo.loft("mback", rows, m["shell"], False, False)
+    straps(back, "z", len(rows[-1]))
     return front, side, back
+
+
+def straps(ob, axis, n):
+    """Closes the last loop (n points) with level strips, for a face whose bow depends on x or z alone: no kinks run
+    towards the corners."""
+    import bmesh
+
+    k, across, out = (0, 1, 2) if axis == "x" else (2, 0, 1)
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bm.verts.ensure_lookup_table()
+    vs = [bm.verts[len(bm.verts) - n + i] for i in range(n)]
+    rows = []
+    for v in sorted(vs, key=lambda v: v.co[k]):
+        if rows and abs(rows[-1][0].co[k] - v.co[k]) < 2e-3:
+            rows[-1].append(v)
+        else:
+            rows.append([v])
+    for r in rows:
+        r.sort(key=lambda v: v.co[across])
+    for lo, hi in zip(rows, rows[1:], strict=False):
+        f = bm.faces.new([*lo, *hi[::-1]])
+        f.normal_update()
+        if f.normal[out] < 0:
+            f.normal_flip()
+    bm.to_mesh(ob.data)
+    bm.free()
 
 
 def monitor(m, arts):
@@ -65,7 +93,8 @@ def monitor(m, arts):
     p.append(block("ventb", -222, 222, yv - 3.4, yv - 3.0, 121, 125.4, m["dark"]))
     for i in range(56):
         x = -220 + 8 * i
-        p.append(block("rib", x - 0.8, x + 0.8, yv - 3.2, yv - 0.6, 121.2, 125.2, sh))
+        u = [(x - 0.8, yv - 3.2), (x - 0.8, yv - 0.6), (x + 0.8, yv - 0.6), (x + 0.8, yv - 3.2)]
+        p.append(geo.loft("rib", [geo.xy(u, z) for z in (121.2, 125.2)], sh, False, False))
     glass, edge = geo.crt_glass(PIC[0] + 1, PIC[1] + 1, 0.0, 2.6, PICZ, (381.87, 286.4), m["screen"], m["tube"], 1)
     p.append(edge)
     p.append(ink(m, arts, "elite", 4, (-W / 2 + 27, -0.1, -Q + 21), X))
@@ -139,21 +168,22 @@ def sh_or(m, w):
 def stand(m, arts):
     s = m["silver"]
     fw, fd, fy = FOOT
-    foot = [(fw - 6, fd - 6, 3, 0.0), (fw - 1, fd - 1, 4, 1.2), (fw, fd, 4, 2.2)]
-    lp = [geo.xy(geo.rrect_n(w, d, r, 3, 6, 0, fy), z) for w, d, r, z in foot]
-    lp += [
-        geo.xy(geo.rrect_n(fw - i, fd - i, 4, 3, 6, 0, fy), lambda x, y, j=j: 5.0 + 2.8 * (1 - (2 * x / fw) ** 2) - j)
-        for i, j in ((0, 0.8), (1.4, 0))
-    ]
-    lp += [
-        geo.xy(geo.rrect_n(fw * q, fd * q, 3, 3, 6, 0, fy), lambda x, y: 5.0 + 2.8 * (1 - (2 * x / fw) ** 2))
-        for q in (0.7, 0.4)
-    ]
-    f = geo.loft("foot", lp, s)
+
+    def arch(x):  # the plate is bowed: it stands on its short sides
+        return 4.0 * (1 - (2 * x / fw) ** 2)
+
+    def rim(i, r, h):
+        return geo.xy(geo.rrect_n(fw - 2 * i, fd - 2 * i, r, 4, 8, 0, fy), lambda x, y: arch(x) + h)
+
+    f = geo.loft(
+        "foot", [rim(1.0, 4, 0.9), rim(0, 5, 1.6), rim(0, 5, 3.4), rim(0.3, 5, 4.0), rim(1.0, 4, 4.3)], s, False, False
+    )
+    straps(f, "x", len(geo.rrect_n(10, 10, 1, 4, 8)))
     geo.shade(f, math.radians(30))
-    p = [f]
+    pad = [geo.xy(geo.rrect_n(fw - 7, fd - 7, 3, 4, 8, 0, fy), z) for z in (0.0, lambda x, y: arch(x) + 1.0)]
+    p = [f, geo.loft("footpad", pad, m["dark"], True, False)]
     # the swivel's joint shows as a circle
-    ring = [[Vector((r * math.cos(a), 47 + r * math.sin(a), 5.0 + 2.8 * (1 - (2 * r * math.cos(a) / fw) ** 2) + 0.12)) for a in (math.pi * i / 24 for i in range(48))]
+    ring = [[Vector((r * math.cos(a), 47 + r * math.sin(a), 4.3 + arch(r * math.cos(a)) + 0.12)) for a in (math.pi * i / 24 for i in range(48))]
             for r in (62.6, 62.0)]  # fmt: skip
     o = geo.loft("swivel", ring, m["dark"], False, False)
     if o.data.polygons[0].normal.z < 0:
@@ -206,7 +236,9 @@ def far_monitor(m):
         )
     ]
     p = [geo.move(o, (0, 0, PZ), (LEAN, 0, 0)) for o in p]
-    p.append(geo.loft("f", [geo.xy(rect(-58, 58, a, b), z) for a, b, z in ((36, 64, 4), (71, 97, 310))], m["silver"]))
+    col = geo.loft("f", [geo.xy(rect(-58, 58, a, b), z) for a, b, z in ((36, 64, 4), (71, 97, 310))], m["silver"])
+    geo.cut(col, [block("w", -18.5, 18.5, 0, 160, 36, 98, None)])
+    p.append(col)
     p.append(block("f", -fw / 2, fw / 2, fy - fd / 2, fy + fd / 2, 0, 7, m["silver"]))
     return p
 

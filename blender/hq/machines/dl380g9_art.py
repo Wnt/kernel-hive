@@ -16,7 +16,7 @@ SWATCH = {
     "white": (222, 223, 222), "ink": (34, 35, 38), "blue": (28, 62, 178), "usb3": (20, 84, 190), "maroon": (134, 34, 56),
     "led": (112, 232, 60), "off": (126, 128, 130), "uid": (70, 190, 232), "psublue": (32, 148, 206), "gold": (196, 160, 82),
     "tongue": (206, 206, 200), "black": (20, 20, 22), "red": (170, 42, 40), "yellow": (206, 180, 50), "wire": (40, 64, 130),
-    "green": (46, 92, 66), "shadow": (10, 10, 11), "carrier": (43, 45, 48), "grey": (92, 95, 98),
+    "green": (46, 92, 66), "shadow": (10, 10, 11), "carrier": (43, 45, 48), "grey": (92, 95, 98), "strap": (36, 37, 41),
 }  # fmt: skip
 
 
@@ -167,7 +167,7 @@ def signs(put):
     def spring(im, d, q):  # what shows of a cage's contact springs between two carriers
         for i in range(12):
             d.rounded_rectangle(
-                (0.16 * q, (0.6 + 5.6 * i) * q, 0.5 * q, (3.9 + 5.6 * i) * q), 0.1 * q, fill=(168, 164, 150, 215)
+                (0.16 * q, (0.6 + 5.6 * i) * q, 0.5 * q, (3.9 + 5.6 * i) * q), 0.1 * q, fill=(96, 94, 88, 200)
             )
 
     one("spring", 0.7, 68, spring, 14)
@@ -183,12 +183,29 @@ def signs(put):
 
     one("torx", 3, 3, torx)
 
-    def cross(im, d, q):
-        for a in (0.45, 1.45):
-            d.rounded_rectangle((a * q if a > 1 else 0.2 * q, 0.2 * q if a > 1 else 1.12 * q, (1.9 if a > 1 else 2.8) * q,
-                                 (2.8 if a > 1 else 1.88) * q), 0.3 * q, fill=(48, 47, 45, 235))  # fmt: skip
+    def cross(im, d, q):  # cross recess with the wider mouth and the four small nicks between its arms
+        c, k = 1.5 * q, (44, 43, 42, 240)
+        for a in range(4):
+            u, v = (1, 0, -1, 0)[a], (0, 1, 0, -1)[a]
+            d.polygon(
+                [
+                    (c + (u * e - v * f) * q, c + (v * e + u * f) * q)
+                    for e, f in ((0, 0.42), (1.32, 0.3), (1.32, -0.3), (0, -0.42))
+                ],
+                fill=k,
+            )
+        for a in (-0.55, 0.55):
+            for b in (-0.55, 0.55):
+                d.ellipse((c + (a - 0.27) * q, c + (b - 0.27) * q, c + (a + 0.27) * q, c + (b + 0.27) * q), fill=k)
 
     one("cross", 3, 3, cross)
+
+    def press(im, d, q):  # a bar pressed into the floor, seen by its lit and its shaded edge
+        d.rounded_rectangle((0.2 * q, 0.2 * q, 39.8 * q, 4.8 * q), 2.3 * q, fill=(86, 88, 91, 150))
+        d.rounded_rectangle((0.5 * q, 0.9 * q, 39.5 * q, 4.8 * q), 2.0 * q, fill=(226, 228, 230, 220))
+        d.rounded_rectangle((1.1 * q, 1.2 * q, 38.9 * q, 4.0 * q), 1.4 * q, fill=(182, 185, 187, 255))
+
+    one("press", 40, 5, press, 8)
 
     def dimple(im, d, q):
         d.ellipse((0.1 * q, 0.1 * q, 3.9 * q, 3.9 * q), fill=(120, 124, 128, 120))
@@ -363,42 +380,16 @@ def signs(put):
 # --- the opaque sheet ----------------------------------------------------------------------------------------
 
 
-def badge():
-    """15.1 x 27.8 mm: HP mark over the three lines, on the satin plate."""
-    im, d, q = canvas(15.1, 27.8, (168, 167, 166))
-    d.rounded_rectangle(
-        (0.15 * q, 0.15 * q, 14.95 * q, 27.65 * q),
-        1.5 * q,
-        fill=(181, 180, 179),
-        outline=(118, 117, 118),
-        width=round(0.25 * q),
-    )
-    lg = hp_mark(round(9.0 * q), (40, 41, 46))
-    im.alpha_composite(lg, (round(3.05 * q), round(3.4 * q)))
-    for i, s in enumerate(("ProLiant", "DL380", "Gen9")):
-        write(im, s, 7.55 * q, (17.6 + 3.45 * i) * q, 3.05 * q, (44, 45, 50), GEO)
-        d.text(
-            (7.55 * q, (17.6 + 3.45 * i) * q),
-            s,
-            font=art.font(GEO, 3.05 * q),
-            fill=(44, 45, 50, 255),
-            anchor="mm",
-            stroke_width=round(0.05 * q),
-            stroke_fill=(44, 45, 50, 255),
-        )
-    return done(im)
-
-
 def xeon():
     """Intel's Xeon sticker of 2013, 10 x 14 mm, drawn freehand from the front photos."""
-    im, d, q = canvas(10, 14, (0, 113, 190), 24)
+    im, d, q = canvas(10, 14, (0, 84, 178), 24)
     for i, c in enumerate(
         ((170, 150, 60), (190, 120, 60), (120, 160, 80), (200, 180, 90), (150, 90, 60), (110, 150, 120))
     ):
         d.rectangle((i * 1.7 * q, 0, (i + 1) * 1.7 * q, 1.7 * q), fill=(*c, 255))
     w = (244, 247, 250)
     d.ellipse((1.5 * q, 2.6 * q, 8.6 * q, 7.6 * q), outline=(*w, 255), width=round(0.36 * q))
-    d.rectangle((5.6 * q, 2.3 * q, 7.0 * q, 3.2 * q), fill=(0, 113, 190, 255))
+    d.rectangle((5.6 * q, 2.3 * q, 7.0 * q, 3.2 * q), fill=(0, 84, 178, 255))
     write(im, "intel", 5.0 * q, 5.0 * q, 3.2 * q, w, "Lato:bold")
     write(im, "inside", 5.2 * q, 8.9 * q, 1.7 * q, (210, 226, 240), "Lato")
     write(im, "XEON", 5.0 * q, 11.8 * q, 2.0 * q, w, "Lato:bold", squeeze=1.1)
@@ -479,40 +470,6 @@ def warnings(put):
     put("hot", done(im))
 
 
-def rating():
-    """Regulatory label of the side wall: real layout and wording of the English part, no serial or product number."""
-    im, d, q = canvas(105, 44, (214, 214, 210), 9, 2)
-    t = (52, 52, 54)
-    im.alpha_composite(hp_mark(round(6 * q), t), (round(2 * q), round(1.6 * q)))
-    rows = ("Hewlett-Packard Company", "REGULATORY MODEL NUMBER: HSTNS-2145", "ProLiant DL380 Gen9   Server", "CAN ICES-3(A)/NMB-3(A)",
-            "Connect only to grounded outlet.", "INPUT:  50/60Hz  100-120/200-240V~", "Apparaten skall anslutas till jordat uttag.",
-            "Laite on liitettava suojakoskettimilla varustettuun pistorasiaan.", "This device complies with Part 15 of the FCC Rules.")  # fmt: skip
-    for i, s in enumerate(rows):
-        write(
-            im,
-            s,
-            (10 if i < 2 else 2) * q,
-            (3 + 2.75 * i) * q,
-            (2.4 if i == 0 else 1.85) * q,
-            t,
-            "Lato:bold" if i == 0 else "Lato:medium",
-            "lm",
-        )
-    for i in range(7):  # approval marks as plain roundels and frames
-        x = 4 + i * 8.4
-        (d.ellipse if i % 2 else d.rectangle)(
-            (x * q, 30 * q, (x + 5) * q, 35 * q), outline=(*t, 255), width=round(0.45 * q)
-        )
-    write(im, "CE", 69 * q, 32.4 * q, 6 * q, t, "Lato", squeeze=1.2)
-    d.rectangle((66 * q, 2 * q, 103 * q, 15 * q), outline=(*t, 255), width=round(0.3 * q))
-    d.rectangle((66 * q, 17 * q, 103 * q, 28 * q), outline=(*t, 255), width=round(0.3 * q))
-    for a, b, n in ((3, 15, 6), (18, 28, 4)):
-        for i in range(n):
-            yy = a + 1 + (b - a) * i / n
-            d.line((68 * q, yy * q, (100 - 7 * (i % 3)) * q, yy * q), fill=(*t, 255), width=round(0.5 * q))
-    return done(im, 2)
-
-
 def faces(put):
     """Mating faces of the connectors."""
 
@@ -553,8 +510,6 @@ def artwork(a, more=()):
         },
     )
     dec, put = (sheets[n][0].__setitem__ for n in ("dl_decals", "dl_print"))
-    put("rating", rating())
-    put("badge", badge())
     put("xeon", xeon())
     put("carrier", carrier_label())
     put("ring", ring())

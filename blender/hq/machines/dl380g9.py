@@ -12,13 +12,13 @@ from machines import dl380g9_desk as desk
 from machines import dl380g9_front as front
 from machines import dl380g9_monitor as monitor
 from machines import dl380g9_rear as rear
-from machines.dl380g9_kit import B, F, IO, SEAM, block
+from machines.dl380g9_kit import B, F, IO, SEAM, block, cord
 
 AT_UNIT, AT_MON, AT_KEYS, AT_MOUSE = (296, 50, 0), (-290, 90, 0), (-292, -190, 0), (-10, -200, 0)
 
 
 def art(a):
-    out = artwork.artwork(a, (art_desk.monitor, art_desk.desk))
+    out = artwork.artwork(a, (art_desk.labels, art_desk.monitor, art_desk.desk))
     out["ku0316"] = kb.legends(desk.keys(), f"{a}/dl_keys.png", (0, 0, 0), "Nimbus Sans", desk.TOPCUT)
     # `legends` prints on white; these caps are near black with pale ink, so turn the sheet round
     im = artwork.art.Image.open(f"{a}/dl_keys.png").convert("L")
@@ -35,21 +35,24 @@ def art(a):
 def materials(a):
     g = {"grain": a}
     m = {
-        "galv": pl.material("galv", "#b9bcbb", 0.4, 0.45, normal=0.025, **g),
+        "galv": pl.material("galv", "#a6a9a9", 0.46, 0.15, normal=0.025, **g),
         "steel": pl.material("steel", "#c6c7c8", 0.3, 0.8),
-        "satin": pl.material("satin", "#a3a4a6", 0.42, 0.35, normal=0.03, **g),
+        "satin": pl.material("satin", "#8b8c8f", 0.44, 0.3, normal=0.03, **g),
         "black": pl.material("black", "#151618", 0.46, normal=0.05, **g),
         "dark": pl.material("dark", "#101011", 0.7),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/dl_decals.png", blend=True),
         "print": pl.material("print", "#ffffff", 0.42, tex=f"{a}/dl_print.png"),
-        "shell": pl.material("shell", "#1f2124", 0.5, normal=0.06, **g),
-        "silver": pl.material("silver", "#a9aaac", 0.42, 0.35, normal=0.03, **g),
+        "shell": pl.material("shell", "#25272a", 0.52, normal=0.06, **g),
+        "matt": pl.material("matt", "#25272a", 0.66, normal=0.04, **g),  # the mouse
+        "silver": pl.material("silver", "#87888b", 0.45, 0.2, normal=0.03, **g),
         "screen": pl.material("screen", "#101114", 0.35),
         "tube": pl.material("tube", "#08090a", 0.3),
         "key": pl.material("key", "#ffffff", 0.5, tex=f"{a}/dl_keys.png"),
         "cable": pl.material("cable", "#1b1c1e", 0.5),
     }
     m["gold"] = m["steel"]
+    # hollows: no mirror light at a glancing look, or the walls of a black recess shine white
+    m["dark"].node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.0
     return m
 
 
@@ -77,16 +80,16 @@ def cables(m, arts):
     kx, kz = ux + 108.8, 5.5
     fx, fy, fz = ux - 186.8, uy + F, 55.4
     out = [
-        geo.tube("vcable", [(vx, back + 38, vz), (vx, back + 60, vz - 1), (vx - 20, back + 92, 5), (vx - 120, back + 84, 4), (0, back - 20, 4),
+        cord("vcable", [(vx, back + 38, vz), (vx, back + 60, vz - 1), (vx - 20, back + 92, 5), (vx - 120, back + 84, 4), (0, back - 20, 4),
                             (-120, 300, 4), (-230, 268, 4), (AT_MON[0] + 6, AT_MON[1] + 158, 14),
                             (AT_MON[0] + 3, AT_MON[1] + 96, 52), (AT_MON[0] - 6, AT_MON[1] + 54, 74),
-                            (mx + 8, my + 10, 94), (mx, my + 1, 120), (mx, my + 1, mz - 40)], 3.6, c, 8, 5),
-        geo.tube("kcable", [(AT_KEYS[0], AT_KEYS[1] + desk.KY1 + 6, 12), (AT_KEYS[0], AT_KEYS[1] + desk.KY1 + 22, 6), (AT_KEYS[0] + 50, -92, 2.2), (-150, -66, 2.2),
+                            (mx + 8, my + 10, 94), (mx, my + 1, 120), (mx, my + 1, mz - 40)], 3.6, c, 10),
+        cord("kcable", [(AT_KEYS[0], AT_KEYS[1] + desk.KY1 + 6, 12), (AT_KEYS[0], AT_KEYS[1] + desk.KY1 + 22, 6), (AT_KEYS[0] + 50, -92, 2.2), (-150, -66, 2.2),
                             (-60, 0, 2.2), (-20, 160, 2.2), (-6, 330, 2.2), (70, back + 90, 2.2), (260, back + 118, 2.2), (kx - 20, back + 104, 2.6),
-                            (kx, back + 74, 4), (kx, back + 40, kz)], 2.0, c, 6, 4),
-        geo.tube("mcable", [(AT_MOUSE[0] + 4.3, AT_MOUSE[1] + desk.ML + 4, 9.5), (AT_MOUSE[0] + 3, -112, 4), (-24, -62, 1.8), (-22, -14, 1.8), (6, 2, 1.8), (30, -28, 1.8), (38, -90, 1.8), (38, -180, 1.8), (40, -290, 1.8),
+                            (kx, back + 74, 4), (kx, back + 40, kz)], 2.0, c, 8),
+        cord("mcable", [(AT_MOUSE[0] + 4.3, AT_MOUSE[1] + desk.ML + 4, 9.5), (AT_MOUSE[0] + 3, -112, 4), (-24, -62, 1.8), (-22, -14, 1.8), (6, 2, 1.8), (30, -28, 1.8), (38, -90, 1.8), (38, -180, 1.8), (40, -290, 1.8),
                             (62, -372, 1.8), (92, -388, 9), (fx, fy - 82, 38), (fx, fy - 56, fz - 1),
-                            (fx, fy - 38, fz)], 1.7, c, 6, 5),
+                            (fx, fy - 38, fz)], 1.7, c, 8),
     ]  # fmt: skip
     out += place(usb_plug(m, arts, 4.0), (kx, back, kz))
     out += [geo.move(geo.move(o, rot=(0, 0, 180)), (fx, fy, fz)) for o in usb_plug(m, arts, 3.4)]
@@ -135,8 +138,9 @@ def build(a, arts):
         "ground": paint(m["galv"]),
         "far": far,
         "noao": ("cables",),
-        "ao_size": {"mouse": (512, 512), "keyboard": (2048, 1024)},
-        "planar": {"keyboard": ("key",)},
+        "ao_size": {"mouse": (1024, 1024), "keyboard": (2048, 1024)},
+        "planar": {"keyboard": ("key",), "mouse": ("matt",)},
+        "far_size": 2048,
         "panels": {
             "panel_cover": {"of": "system", "parts": lid, "pivot": (ux, uy, 86), "move": (0, 20, 180), "order": 1}
         },

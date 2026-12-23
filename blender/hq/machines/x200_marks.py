@@ -76,7 +76,10 @@ def thinkpad(s, x, y, w, ink=WHITE, red=(206, 34, 38), bg=None):
         """Quarter-round an outer corner."""
         cx = x0 - rad if right else x0 + rad
         cy = y0 + rad if top else y0 - rad
-        n = [(cx + rad * math.cos(a) * (1 if right else -1), cy - rad * math.sin(a) * (1 if top else -1)) for a in (i * math.pi / 16 for i in range(9))]
+        n = [
+            (cx + rad * math.cos(a) * (1 if right else -1), cy - rad * math.sin(a) * (1 if top else -1))
+            for a in (i * math.pi / 16 for i in range(9))
+        ]
         s.poly([(x + a * k, y + b * k) for a, b in [(x0, y0), *n]], bg)
 
     H, X, S = 364, 72, 51  # base line, x-height line, stem
@@ -147,7 +150,9 @@ def network(s, x, y, q, c):
     s.rect(x - 1.8 * k, y + 0.6 * k, x - 0.5 * k, y + 1.7 * k, c)
     s.rect(x + 0.5 * k, y + 0.6 * k, x + 1.8 * k, y + 1.7 * k, c)
     s.line([(x, y - 0.8 * k), (x, y)], 0.26 * k, c)
-    s.line([(x - 1.15 * k, y + 0.7 * k), (x - 1.15 * k, y), (x + 1.15 * k, y), (x + 1.15 * k, y + 0.7 * k)], 0.26 * k, c)
+    s.line(
+        [(x - 1.15 * k, y + 0.7 * k), (x - 1.15 * k, y), (x + 1.15 * k, y), (x + 1.15 * k, y + 0.7 * k)], 0.26 * k, c
+    )
 
 
 def smartcard(s, x, y, q, c):
@@ -208,7 +213,18 @@ def antenna(s, x, y, q, c):
 def bluetooth(s, x, y, q, c):
     k = q / 3
     s.oval(x, y, 0.85 * k, 1.35 * k, t=0.24 * k, line=c)
-    s.line([(x - 0.4 * k, y - 0.45 * k), (x + 0.35 * k, y + 0.35 * k), (x, y + 0.75 * k), (x, y - 0.75 * k), (x + 0.35 * k, y - 0.35 * k), (x - 0.4 * k, y + 0.45 * k)], 0.17 * k, c)
+    s.line(
+        [
+            (x - 0.4 * k, y - 0.45 * k),
+            (x + 0.35 * k, y + 0.35 * k),
+            (x, y + 0.75 * k),
+            (x, y - 0.75 * k),
+            (x + 0.35 * k, y - 0.35 * k),
+            (x - 0.4 * k, y + 0.45 * k),
+        ],
+        0.17 * k,
+        c,
+    )
 
 
 def mast(s, x, y, q, c):
@@ -220,7 +236,18 @@ def mast(s, x, y, q, c):
 def padlock(s, x, y, q, c, letter):
     """The keyboard-lock symbol: a house-shaped lock with a figure 1 or an A in it."""
     k = q / 3
-    s.line([(x - 1.0 * k, y + 1.25 * k), (x - 1.0 * k, y - 0.2 * k), (x, y - 1.3 * k), (x + 1.0 * k, y - 0.2 * k), (x + 1.0 * k, y + 1.25 * k), (x - 1.0 * k, y + 1.25 * k)], 0.24 * k, c)
+    s.line(
+        [
+            (x - 1.0 * k, y + 1.25 * k),
+            (x - 1.0 * k, y - 0.2 * k),
+            (x, y - 1.3 * k),
+            (x + 1.0 * k, y - 0.2 * k),
+            (x + 1.0 * k, y + 1.25 * k),
+            (x - 1.0 * k, y + 1.25 * k),
+        ],
+        0.24 * k,
+        c,
+    )
     s.text(x, y + 0.98 * k, 2.0 * k, letter, "Nimbus Sans:bold", c, "ms")
 
 
@@ -235,7 +262,16 @@ def disk(s, x, y, q, c):
 def power(s, x, y, q, c):
     k = q / 3
     s.oval(x, y, 1.2 * k, t=0.26 * k, line=c)
-    s.line([(x + 0.35 * k, y - 0.95 * k), (x - 0.45 * k, y + 0.1 * k), (x + 0.45 * k, y - 0.1 * k), (x - 0.35 * k, y + 0.95 * k)], 0.3 * k, c)
+    s.line(
+        [
+            (x + 0.35 * k, y - 0.95 * k),
+            (x - 0.45 * k, y + 0.1 * k),
+            (x + 0.45 * k, y - 0.1 * k),
+            (x - 0.35 * k, y + 0.95 * k),
+        ],
+        0.3 * k,
+        c,
+    )
 
 
 def battery(s, x, y, q, c):
@@ -258,14 +294,25 @@ def mains(s, x, y, q, c):
 def moon(s, x, y, q, c):
     k = q / 3
     a = [(1.15 * math.cos(t), 1.15 * math.sin(t)) for t in (math.radians(30 + 240 * i / 14) for i in range(15))]
-    b = [(0.62 + 0.95 * math.cos(t), -0.45 + 0.95 * math.sin(t)) for t in (math.radians(232 - 168 * i / 14) for i in range(15))]
+    b = [
+        (0.62 + 0.95 * math.cos(t), -0.45 + 0.95 * math.sin(t))
+        for t in (math.radians(232 - 168 * i / 14) for i in range(15))
+    ]
     s.poly([(x + p * k, y + r * k) for p, r in a + b], c)
 
 
 def laptop(s, x, y, q, c, fill=True):
     k = q / 4
     s.rect(x - 1.3 * k, y - 1.3 * k, x + 1.3 * k, y + 0.5 * k, c if fill else None, 0.24 * k, c)
-    s.poly([(x - 1.5 * k, y + 0.75 * k), (x + 1.5 * k, y + 0.75 * k), (x + 1.95 * k, y + 1.4 * k), (x - 1.95 * k, y + 1.4 * k)], c)
+    s.poly(
+        [
+            (x - 1.5 * k, y + 0.75 * k),
+            (x + 1.5 * k, y + 0.75 * k),
+            (x + 1.95 * k, y + 1.4 * k),
+            (x - 1.95 * k, y + 1.4 * k),
+        ],
+        c,
+    )
 
 
 def waves(s, x, y, q, c):
@@ -279,7 +326,17 @@ def waves(s, x, y, q, c):
 def speaker(s, x, y, q, c, way):
     """Loudspeaker with a slash, a down or an up wedge."""
     k = q / 3
-    s.poly([(x - 1.3 * k, y - 0.4 * k), (x - 0.7 * k, y - 0.4 * k), (x + 0.1 * k, y - 1.1 * k), (x + 0.1 * k, y + 1.1 * k), (x - 0.7 * k, y + 0.4 * k), (x - 1.3 * k, y + 0.4 * k)], c)
+    s.poly(
+        [
+            (x - 1.3 * k, y - 0.4 * k),
+            (x - 0.7 * k, y - 0.4 * k),
+            (x + 0.1 * k, y - 1.1 * k),
+            (x + 0.1 * k, y + 1.1 * k),
+            (x - 0.7 * k, y + 0.4 * k),
+            (x - 1.3 * k, y + 0.4 * k),
+        ],
+        c,
+    )
     if way == "mute":
         s.line([(x + 0.9 * k, y - 1.2 * k), (x - 1.2 * k, y + 1.2 * k)], 0.26 * k, c)
     else:

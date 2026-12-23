@@ -1,6 +1,8 @@
-"""Printed matter of the DL380 Gen9's desk mates: monitor legends and rating strip, keyboard signs."""
+"""Printed matter of the DL380 Gen9's desk mates: monitor legends and rating strip, keyboard signs; and the server's
+badge and regulatory label, handed on from dl380g9_art_label."""
 
 from machines.dl380g9_art import K, SANS, SANSB, canvas, done, hp_mark, write
+from machines.dl380g9_art_label import badge, mark, rating
 
 
 def monitor(put, dec):
@@ -36,11 +38,8 @@ def monitor(put, dec):
     write(im, "Input Rating  100-240V~  50/60 Hz", 100 * q, 7.6 * q, 2.6 * q, g, SANS, "lm")
     write(im, "Regulatory Model No.: HSTND-9421-H", 3 * q, 9.4 * q, 2.4 * q, g, SANS, "lm")
     write(im, "Made in China", 58 * q, 19 * q, 2.6 * q, g, SANS, "lm")
-    for i in range(5):
-        x = 102 + i * 10
-        (d.ellipse if i % 2 else d.rectangle)(
-            (x * q, 13 * q, (x + 6) * q, 19 * q), outline=(*g, 255), width=round(0.5 * q)
-        )
+    for name, x in (("CE", 104), ("UL", 119), ("FC", 131), ("TICK", 141), ("CCC", 152)):
+        mark(im, name, x * q, 16 * q, 5.4 * q, g)
     put("mrating", done(im, 2))
 
 
@@ -73,4 +72,9 @@ def desk(_put, dec):
     dec("ergo", done(im))
 
 
-__all__ = ["desk", "monitor"]
+def labels(put, _dec):
+    put("rating", rating())
+    put("badge", badge())
+
+
+__all__ = ["desk", "labels", "monitor"]

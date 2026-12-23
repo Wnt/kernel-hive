@@ -1,6 +1,6 @@
 """Rear of the DL380 Gen9 as the same unit has it (video N3AKT2ugl4A, ports/taka-virtalahde-ulkona): primary riser
 with three slot covers, no secondary riser, no FlexLOM card, one 500 W supply in PS1 and the filler plate in PS2.
-A DE-9 serial port sits in the knock-out over the supplies (lisa/liittimet-takaa-psu-sarja). Seen from behind,
+Over the supplies the punched plate that closes the opening of the optional serial port. Seen from behind,
 left is +X; positions were read off the photos squared up over a millimetre grid (SCALED)."""
 
 import geo
@@ -141,6 +141,35 @@ def middle(m, arts, p):
     p += screw(m, arts, -57.2, 35.2, EDGE, 3.0, 1.8)
 
 
+def knockout(m, x, z, y):
+    """Steel plate over the serial port's opening: two rows of seven slots, two screw holes, a lip above and below."""
+    holes = [
+        rect(x + 2.47 * i - 0.7, x + 2.47 * i + 0.7, z + s - 1.25, z + s + 1.25)
+        for i in range(-3, 4)
+        for s in (-2.0, 2.0)
+    ]
+    holes += [disc(x + s * 12.3, z, 1.45, 14) for s in (-1, 1)]
+    p = [sheet("koplate", geo.rrect(32.2, 11.5, 2.9, 3, x, z), holes, y + 0.9, y - 0.1, m["steel"])]
+    for s in (-1, 1):
+        p.append(
+            turned(
+                "korim",
+                [(2.0, y + 0.92), (1.7, y + 1.1), (1.45, y + 0.8)],
+                m["steel"],
+                x + s * 12.3,
+                z,
+                14,
+                False,
+                False,
+            )
+        )
+        a, b = sorted((z + s * 5.2, z + s * 6.0))
+        p.append(block("kolip", x - 5.9, x + 5.9, y - 0.1, y + 1.5, a, b, m["steel"], 0.25))
+        for t in (-1, 1):  # the nicks at the lip's ends
+            p.append(block("konick", x + t * 6.2 - 0.3, x + t * 6.2 + 0.3, y + 0.8, y + 0.94, a, b, m["dark"]))
+    return p
+
+
 def upper_right(m, arts, p):
     g, y = m["galv"], SFF
     holes = []
@@ -149,24 +178,15 @@ def upper_right(m, arts, p):
         zs = (78.7, 72.8, 66.9, 61.0) if i % 2 == 0 else (81.7, 75.75, 69.85, 63.9)
         holes += [hexagon(x, z, 5.4, 5.0, 62.0, 81.2) for z in zs]
     holes += [disc(-118, 74.6, 2.2, 14), disc(-118, 52.7, 2.2, 14)]
+    holes.append(rect(-103.4, -83.8, 48.4, 57.0))  # behind the plate
+    holes += [disc(x, 52.7, 1.45, 14) for x in (-105.9, -81.3)]
     p.append(sheet("sffwall", rect(-196.8, -71, 43.6, 85), [h for h in holes if len(h) > 2], y, y - 1.2, g))
-    p.append(block("vback", -114, -74, y - 9, y - 8, 60, 83, m["dark"]))
+    p.append(block("vback", -114, -74, y - 9, y - 8, 45, 83, m["dark"]))
     p.append(block("sffside", -206.5, -196.6, y - 0.6, y + 0.4, 43.6, 85, g))
     p.append(block("sffside", -206.6, -205.6, y, EDGE - 1, 43.6, 85, g))
     p.append(block("sffside", -71.6, -70.6, y, EDGE - 1, 43.6, 85, g))
     p.append(say(m, arts, "serial", 2.7, -93.4, 59.4, y))
-    # the socket stands in its own steel surround, held by two jack posts
-    p.append(
-        sheet(
-            "dplate",
-            rect(-109, -78.2, 46.9, 58.4, 2, 2),
-            [ports.at(ports.dshape(18.6, 10.0, 2.0), -93.6, 52.7)],
-            y + 0.7,
-            y - 0.4,
-            m["steel"],
-        )
-    )
-    p += ports.dsub(m, arts, 9, -93.6, 52.7, y, None, male=True)
+    p += knockout(m, -93.6, 52.7, y)
     p.append(say(m, arts, "PS2", 2.7, -76.4, 46.0, y))
     p.append(say(m, arts, "PS1", 2.7, -143.0, 46.0, y))
     holes = [hexagon(-211.3, z, 5.4, 5.0) for z in (72.5, 66.4, 60.3, 54.4, 48.3)]
@@ -182,6 +202,8 @@ def upper_right(m, arts, p):
     )
     p.append(block("edgeb", -214.6, -206.6, SFF - 4, SFF - 3, 43.6, 85, m["dark"]))
     p.append(block("shelf", -215.4, -71, B - 60, EDGE - 1.4, 42.2, 43.6, g))  # floor over the supplies
+    p.append(block("gapb", -71.4, -69.8, IO + 1, IO + 2, 1, 43, m["dark"]))  # dark between cage and bay
+    p.append(block("gapb", -69.8, -67.6, IO + 1, IO + 2, 19.8, 43, m["dark"]))  # and over the I/O panel's end
     p.append(block("bayl", -72.4, -71.2, B - 90, IO, 1, 43, g))
     p.append(block("bayl", -142.4, -141.4, B - 90, B - 8, 1, 42.4, g))
 
@@ -372,14 +394,24 @@ def supply(m, arts, p):
     # C14 inlet lying on its side, the chamfered (earth) corners to the outer wall
     ix = -199.8
     ch = [(ix + 8.2, 6.2), (ix + 8.2, 30.2), (ix - 4.6, 30.2), (ix - 8.2, 26.4), (ix - 8.2, 10.0), (ix - 4.6, 6.2)]
-    p.append(sheet("inlet", rect(-208.9, -188.1, 3.1, 33.5, 0.8), [ch], y + 2.2, y - 14, k))
+    p.append(sheet("inlet", rect(-208.9, -188.1, 3.1, 33.5, 0.8), [ch], y + 2.2, y + 1.0, k))
+    p.append(sheet("inletw", rect(-208.4, -188.6, 3.4, 33.2), [ch], y + 1.0, y - 14, m["dark"], rim=False))
     p.append(block("inletb", -208.4, -189, y - 13, y - 12, 4, 33, k))
     for x, z in ((ix + 2.0, 25.2), (ix - 2.0, 18.2), (ix + 2.0, 11.2)):
         p.append(block("blade", x - 2.0, x + 2.0, y - 13, y - 1.2, z - 1.0, z + 1.0, m["steel"], 0.4))
-    # release latch
-    lt = [(y - 2, 0.0), (y + 9.6, 0.8), (y + 11.6, 2.2), (y + 11.4, 4.4), (y + 9.4, 3.4), (y - 2, 2.4)]
-    la = geo.loft("latch", [geo.yz([(a, 33.7 + b) for a, b in lt], x) for x in (-199.4, -212.6)], None)
-    geo.bevel(la, 0.4, 1, 30)
+    # release latch: steel strip out of the supply's top edge, maroon cap on its end
+    p.append(block("strip", -206.6, -198.6, y - 2, y + 7, 37.6, 39.2, m["steel"], 0.2))
+    lt = [
+        (y + 4.4, 33.4),
+        (y + 5.2, 32.4),
+        (y + 13.6, 32.4),
+        (y + 14.8, 33.4),
+        (y + 14.8, 36.4),
+        (y + 13.2, 38.4),
+        (y + 4.4, 38.4),
+    ]
+    la = geo.loft("latch", [geo.yz(lt, x) for x in (-196.4, -207.0)], None)
+    geo.bevel(la, 0.6, 2, 30)
     p.append(paint(la, m, arts, "maroon"))
     # pull handle across the fan: flat bow with a wider foot at each end
     y1 = y + 15.0
@@ -388,8 +420,32 @@ def supply(m, arts, p):
     h = geo.prism("handle", bow, "z", 19.2, 23.6, k)
     geo.bevel(h, 0.6, 1, 40)
     p.append(h)
+    p.append(strap(m, arts, -173.4, y + 12.6, 20.4))
     for x in (-145.6, -188.3):
         p.append(block("hfoot", x - 1.2, x + 1.2, y - 0.2, y + 5, 15.6, 27.2, k, 0.6))
+
+
+def strap(m, arts, x, y, z, w=15.0):
+    """Hook-and-loop strap rolled up round the handle, as the unit wears it."""
+    import math
+
+    def lap(ry, rz, n=20):
+        return [
+            (y + ry * math.cos(a), z + rz * math.sin(a) - 0.6 * math.cos(a))
+            for a in (2 * math.pi * i / n for i in range(n))
+        ]
+
+    at = [
+        (x - w / 2, 8.6, 11.0),
+        (x - w / 2, 9.6, 12.2),
+        (x - w / 2 + 0.6, 10.2, 12.8),
+        (x + w / 2 - 0.6, 10.2, 12.8),
+        (x + w / 2, 9.6, 12.2),
+        (x + w / 2, 8.6, 11.0),
+    ]
+    o = geo.loft("strap", [geo.yz(lap(ry, rz), u) for u, ry, rz in at], m["black"], closed=True)
+    geo.shade(o, math.radians(40))
+    return paint(o, m, arts, "strap")
 
 
 def fan_unit(m, arts, p, cx, cz, y):

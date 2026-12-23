@@ -322,10 +322,10 @@ def ear(m, arts, s):
 
 
 def ear_badge(m, arts, y):
-    ob = geo.loft("badge", [geo.xz(geo.rrect(15.1, 27.8, 1.5, 3, 231.6, 17.7), y - 0.12)], m["print"], True, False)
+    ob = geo.loft("badge", [geo.xz(geo.rrect(15.3, 25.6, 1.3, 4, 231.6, 17.05), y - 0.12)], m["print"], True, False)
     if ob.data.polygons[0].normal.y > 0:
         ob.data.flip_normals()
-    uv(ob, arts["badge"][0], 231.6 - 7.55, 231.6 + 7.55, 3.8, 31.6)
+    uv(ob, arts["badge"][0], 231.6 - 7.65, 231.6 + 7.65, 4.25, 29.85)
     return ob
 
 

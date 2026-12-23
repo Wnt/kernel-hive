@@ -25,7 +25,7 @@ def UV(u, v):
 
 # (Y, z) round the side, from the front rim over the nose and along the floor to the rear; the second pair is the
 # direction a point gives way in when the section rounds off towards the two sides
-SIDE = [((-96.6, 0.0), (0.6, 0)), ((-101.2, -3.6), (0.9, 0)), ((-102.2, -5.0), (1, 0)), ((-101.4, -6.6), (0.9, 0.2)), ((-98.0, -9.4), (0.6, 0.6)), ((-91.0, -13.6), (0.3, 0.9)),
+SIDE = [((-94.0, 0.0), (0.5, 0)), ((-97.4, -0.7), (0.6, 0)), ((-99.9, -2.2), (0.8, 0)), ((-101.5, -4.0), (0.9, 0)), ((-102.2, -5.0), (1, 0)), ((-101.4, -6.6), (0.9, 0.2)), ((-98.0, -9.4), (0.6, 0.6)), ((-91.0, -13.6), (0.3, 0.9)),
         ((-80.0, -16.6), (0, 1)), ((-68.0, -18.0), (0, 1)), ((-60.0, FLOOR), (0, 1)), ((0.0, FLOOR), (0, 1)), ((60.0, FLOOR), (0, 1)), ((102.6, FLOOR), (-0.5, 1)), ((105.0, -16.0), (-1, 0)),
         ((105.0, -0.6), (-1, 0)), ((104.4, 0.0), (-1, 0)), ((0.0, 0.0), (0, 0)), ((-60.0, 0.0), (0, 0))]  # fmt: skip
 
@@ -33,7 +33,7 @@ SIDE = [((-96.6, 0.0), (0.6, 0)), ((-101.2, -3.6), (0.9, 0)), ((-102.2, -5.0), (
 def floor(v):
     """Height of the bottom at v, and its slope: the floor curves up towards the front edge."""
     y = HD - v
-    line = [p for p, _ in SIDE[3:10]]
+    line = [p for p, _ in SIDE[5:12]]
     for (y0, z0), (y1, z1) in zip(line, line[1:], strict=False):
         if y0 <= y <= y1:
             return z0 + (z1 - z0) * (y - y0) / (y1 - y0), (z1 - z0) / (y1 - y0)
@@ -78,7 +78,14 @@ def slots():
     return out
 
 
-HOLES = [(56, 130, 3.0), (5.6, 145, 3.0), (117.6, 102, 2.4), (246, 73, 3.1), (267, 134, 3.1), (281, 117, 3.1)]  # open wells
+HOLES = [
+    (56, 130, 3.0),
+    (5.6, 145, 3.0),
+    (117.6, 102, 2.4),
+    (246, 73, 3.1),
+    (267, 134, 3.1),
+    (281, 117, 3.1),
+]  # open wells
 SCREWS = [(5.8, 43), (6.6, 200), (112, 198), (210, 192), (284, 102)]
 DRAINS = [(29.5, 149.4, 7.6, 3.6), (267, 141, 7.8, 4.0), (201, 185, 7.6, 3.5)]
 MEM = (121.0, 87.0, 211.0, 170.0)  # memory cover: u0, v0, u1, v1
@@ -102,6 +109,17 @@ def shells(m):
     # shallow field round the TrackPoint buttons, and the step behind the keyboard
     a, b = XY(91.6, 0)[0], XY(162.6, 0)[0]
     geo.cut(solid, [cutter(a, b, 61 - 127.4, 61 - 100, -0.45, 2, 3.0), cutter(-143.6, 143.6, 92.2, 101.4, -1.7, 2)])
+    # finger scoops in front of the three lower arrow keys, sloping down to them
+    scoop = []
+    for z, deep in ((2.0, 1.0), (0.0, 1.0), (-0.7, 0.86), (-1.9, 0.42)):
+        q = [(231.2, 98.0)]
+        for i in range(3):
+            q += [
+                (231.2 + 18.47 * (i + t / 6), 99.4 + (1.5 + 3.3 * math.sin(math.pi * t / 6) ** 0.8) * deep)
+                for t in range(7)
+            ]
+        scoop.append(geo.xy([XY(*p) for p in [*q, (286.6, 98.0)]], z))
+    geo.cut(solid, [geo.loft("c", scoop, None)])
     # inside: main room, fan room
     p = [(-91.0, -6.7), (-91.0, -10.8), (-80.0, -14.4), (-62.0, -16.0), (64.0, -16.0), (64.0, -6.7)]
     geo.cut(solid, [geo.prism("c", p, "x", 2.2 - HW, HW - 2.2, None)], m["dark"])
@@ -110,14 +128,25 @@ def shells(m):
     x0, x1 = UV(219.8, 0)[0], UV(10.6, 0)[0]
     p = [(66.6, -40), (120, -40), (120, -2.7), (94.4, -2.7), (94.4, -7.3), (66.6, -7.3)]
     geo.cut(solid, [geo.prism("c", p, "x", x0, x1, None)], m["dark"])
-    geo.cut(solid, [cutter(x0, UV(109.4, 0)[0], 52.8, 67, -40, -16.6), cutter(UV(108.6, 0)[0], x1, 58.6, 67, -40, -16.6)], m["dark"])
+    geo.cut(
+        solid,
+        [cutter(x0, UV(109.4, 0)[0], 52.8, 67, -40, -16.6), cutter(UV(108.6, 0)[0], x1, 58.6, 67, -40, -16.6)],
+        m["dark"],
+    )
     geo.cut(solid, [cutter(-136, 136, -91, -39, -7.2, -2.55, 4)], m["dark"])  # hollow under the palm rest
     # palm rest: everything in front of the keyboard above a line round the front edge
     side = [(-112, -4.3), (-99.6, -4.3), (-97.0, -2.6), (None, -2.6), (None, 4), (-112, 4)]
 
     def saw(off):
         def lp(x, back):
-            return geo.yz([((back if y is None else y) + (off if y is None else 0), z - (0.35 * off if z < 0 else 0)) for y, z in side], x)
+            return geo.yz(
+                [
+                    ((back if y is None else y) + (off if y is None else 0), z - (0.35 * off if z < 0 else 0))
+                    for y, z in side
+                ],
+                x,
+            )
+
         return geo.loft("saw", [lp(-160, -32.0), lp(0, -32.0), lp(0.2, -20.0), lp(160, -20.0)], None)
 
     other = solid.copy()
@@ -139,23 +168,59 @@ def openings(case, palm, hump, m):
     x0, y0 = UV(MEM[2], MEM[3])
     geo.cut(case, [cutter(x0, x1, y0, y1, FLOOR - 1, FLOOR + 1.1, 3.6)], m["dark"])
     geo.cut(case, [cutter(x0 + 3, x1 - 3, y0 + 3, y1 - 3, FLOOR - 1, FLOOR + 4, 2)], m["dark"])
-    geo.cut(case, [geo.box("c", (6.6, HDD[1] - HDD[0] + 0.5, HDD[2] - HDD[3] + 0.4), (HW, (HDD[0] + HDD[1]) / 2, HDD[3] - 0.2), None, 0)], m["dark"])
-    geo.cut(case, [geo.box("c", (24, HDD[1] - HDD[0] - 7, 8.4), (HW - 9, (HDD[0] + HDD[1]) / 2, -15.6), None, 0)], m["dark"])
+    geo.cut(
+        case,
+        [
+            geo.box(
+                "c",
+                (6.6, HDD[1] - HDD[0] + 0.5, HDD[2] - HDD[3] + 0.4),
+                (HW, (HDD[0] + HDD[1]) / 2, HDD[3] - 0.2),
+                None,
+                0,
+            )
+        ],
+        m["dark"],
+    )
+    geo.cut(
+        case, [geo.box("c", (24, HDD[1] - HDD[0] - 7, 8.4), (HW - 9, (HDD[0] + HDD[1]) / 2, -15.6), None, 0)], m["dark"]
+    )
     geo.cut(case, [uvcut(u, v, w, h, floor(v)[0], 1.4) for u, v, w, h, z in slots() if z == FLOOR], void)
-    geo.cut(hump, [uvcut(u, v, w, h, z, 1.6) for u, v, w, h, z in slots() if z == HUMP] + [geo.cylinder("c", 3.1, HUMP - 1, HUMP + 3, "z", None, UV(246, 73), 18)], void)
+    geo.cut(
+        hump,
+        [uvcut(u, v, w, h, z, 1.6) for u, v, w, h, z in slots() if z == HUMP]
+        + [geo.cylinder("c", 3.1, HUMP - 1, HUMP + 3, "z", None, UV(246, 73), 18)],
+        void,
+    )
     wells = [geo.cylinder("c", r, FLOOR - 1, FLOOR + 1.7, "z", None, UV(u, v), 18) for u, v, r in HOLES if u != 246]
     wells += [uvcut(u, v, w, h, floor(v)[0] - 0.8, 2.4, 0.6) for u, v, w, h in DRAINS]
     wells += [uvcut(120.5, 79, 6.2, 7.6, FLOOR, 1.6, 0.6), uvcut(216.6, 67, 5.2, 7.2, FLOOR, 1.6, 0.4)]
-    wells += [geo.cylinder("c", 3.5, FLOOR - 3, floor(v)[0] + 1.3 + 2.0 * abs(floor(v)[1]), "z", None, UV(u, v), 20) for u, v in SCREWS]
+    wells += [
+        geo.cylinder("c", 3.5, FLOOR - 3, floor(v)[0] + 1.3 + 2.0 * abs(floor(v)[1]), "z", None, UV(u, v), 20)
+        for u, v in SCREWS
+    ]
     geo.cut(case, wells, void)
     geo.cut(case, [uvcut(187.5, 74.5, 51.4, 11.4, FLOOR, 1.7, 0.8)], m["dark"])
     # intake dashes low on the front slope
-    dash = [geo.move(geo.box("c", (5.4, 3.0, 1.3), (HW - u, -101.2, -8.7), None, 0), rot=(-40, 0, 0), about=(0, -100.4, -8.0)) for u in [133 + 7.6 * i + 2.7 for i in range(7)] + [229 + 7.2 * i + 2.7 for i in range(8)]]
-    dash += [geo.move(geo.box("c", (9.0, 3.0, 2.6), (HW - u, -101.2, -9.6), None, 0), rot=(-40, 0, 0), about=(0, -100.4, -8.0)) for u in (106, 198)]
+    dash = [
+        geo.move(
+            geo.box("c", (5.4, 3.0, 1.3), (HW - u, -101.2, -8.7), None, 0), rot=(-40, 0, 0), about=(0, -100.4, -8.0)
+        )
+        for u in [133 + 7.6 * i + 2.7 for i in range(7)] + [229 + 7.2 * i + 2.7 for i in range(8)]
+    ]
+    dash += [
+        geo.move(
+            geo.box("c", (9.0, 3.0, 2.6), (HW - u, -101.2, -9.6), None, 0), rot=(-40, 0, 0), about=(0, -100.4, -8.0)
+        )
+        for u in (106, 198)
+    ]
     geo.cut(case, dash, void)
     # palm rest: two latch holes, finger-print window
-    geo.cut(palm, [cutter(xc - 4.6, xc + 4.6, -101.0, -97.0, -2.6, 2) for xc in (XY(68.5, 0)[0], XY(218.5, 0)[0])], void)
+    geo.cut(
+        palm, [cutter(xc - 4.6, xc + 4.6, -101.0, -97.0, -2.6, 2) for xc in (XY(68.5, 0)[0], XY(218.5, 0)[0])], void
+    )
     X, Y = XY(186, 123.5)
+    groove = [(Y - 10.5, 0.02), (Y - 3.0, -0.5), (Y + 3.0, -0.5), (Y + 9.0, 0.02), (Y + 9.0, 2), (Y - 10.5, 2)]
+    geo.cut(palm, [geo.prism("c", groove, "x", X - 7.6, X + 7.6, None)])  # the finger's track over the reader
     geo.cut(palm, [cutter(X - 7.1, X + 7.1, Y - 2.9, Y + 2.9, -1.0, 2)], m["dark"])
     port.holes(case, palm, m)
     geo.cut(hump, port.hump_cuts(), void)
@@ -164,15 +229,35 @@ def openings(case, palm, hump, m):
 
 
 def screw(m, arts, x, y, z, r=2.7):
-    head = [geo.xy([(x + q * math.cos(a), y + q * math.sin(a)) for a in (i * math.pi / 8 for i in range(16))], h) for q, h in ((r, z + 1.0), (r, z + 0.2), (r - 0.5, z))]
-    return [geo.loft("screw", head, m["metal"], False), geo.decal("d_cross", r * 1.5, r * 1.5, (x, y, z - 0.05), R, UP, m["decal"], arts["cross"][0])]
+    head = [
+        geo.xy([(x + q * math.cos(a), y + q * math.sin(a)) for a in (i * math.pi / 8 for i in range(16))], h)
+        for q, h in ((r, z + 1.0), (r, z + 0.2), (r - 0.5, z))
+    ]
+    return [
+        geo.loft("screw", head, m["rubber"], False),
+        geo.decal("d_cross", r * 1.5, r * 1.5, (x, y, z - 0.05), R, UP, m["decal"], arts["cross"][0]),
+    ]
 
 
 def foot(m, u, v, w, h, top, low):
     x, y = UV(u, v)
     z, t = low + 1.0, 1.0
-    a = geo.loft("foot", [geo.xy(geo.rrect(w, h, w * 0.42, 4, x, y), top), geo.xy(geo.rrect(w, h, w * 0.42, 4, x, y), z - t + 0.4), geo.xy(geo.rrect(w - 1.2, h - 1.2, w * 0.36, 4, x, y), z - t)], m["rubber"], False)
-    b = geo.loft("foot", [geo.xy(geo.rrect(w * 0.5, h * 0.42, 0.6, 2, x, y), z - t - q) for q in (-0.1, 0.35)], m["rubber"], False)
+    a = geo.loft(
+        "foot",
+        [
+            geo.xy(geo.rrect(w, h, w * 0.42, 4, x, y), top),
+            geo.xy(geo.rrect(w, h, w * 0.42, 4, x, y), z - t + 0.4),
+            geo.xy(geo.rrect(w - 1.2, h - 1.2, w * 0.36, 4, x, y), z - t),
+        ],
+        m["rubber"],
+        False,
+    )
+    b = geo.loft(
+        "foot",
+        [geo.xy(geo.rrect(w * 0.5, h * 0.42, 0.6, 2, x, y), z - t - q) for q in (-0.1, 0.35)],
+        m["rubber"],
+        False,
+    )
     return [a, b]
 
 
@@ -181,18 +266,34 @@ def bottom(m, arts):
     k, out = m["black"], []
     out += foot(m, 10, 185, 9.4, 22, -13.4, -18.4) + foot(m, 284.4, 184, 9.4, 22, -13.4, -18.4)
     x, y = UV(280, 17.5)
-    out.append(geo.loft("foot", [geo.xy(geo.rrect(10, 25.6, 3.4, 4, x, y), z) for z in (HUMP + 0.5, HUMP - 0.6)], m["rubber"], False))
+    out.append(
+        geo.loft(
+            "foot", [geo.xy(geo.rrect(10, 25.6, 3.4, 4, x, y), z) for z in (HUMP + 0.5, HUMP - 0.6)], m["rubber"], False
+        )
+    )
     for dy in (-8, 0, 8):
         out.append(geo.box("foot", (9.0, 6.6, 1.8), (x, y + dy, HUMP - 1.9), m["rubber"], 0.9, 2))
     x, y = UV(5, 14)  # tall ribbed foot under the right rear corner
     out.append(geo.box("foot", (7.2, 27.4, 7.4), (x, y, -24.3), m["rubber"], 1.4, 2))
     for i in range(6):
         out.append(geo.box("foot", (5.2, 0.7, 0.5), (x, y - 9 + i * 3.6, -24.5), m["dark"], 0, 1))
-    pad = [geo.xy(geo.rrect(60 - 2 * i, 23 - 2 * i, 2.5, 3, *UV(88, 177)), z) for i, z in ((0, lambda x, y: floor(HD - y)[0] + 0.7), (0.3, -17.3), (1.4, -18.3))]
+    pad = [
+        geo.xy(geo.rrect(60 - 2 * i, 23 - 2 * i, 2.5, 3, *UV(88, 177)), z)
+        for i, z in ((0, lambda x, y: floor(HD - y)[0] + 0.7), (0.3, -17.3), (1.4, -18.3))
+    ]
     out.append(geo.loft("pad", pad, k, False))
-    plinth = [geo.xy(geo.rrect(63 - 2 * i, 50 - 2 * i, 2.5, 3, *UV(258.5, 98.5)), z) for i, z in ((0, FLOOR + 1), (1.0, FLOOR - 0.9), (2.0, FLOOR - 1.4))]
+    plinth = [
+        geo.xy(geo.rrect(63 - 2 * i, 50 - 2 * i, 2.5, 3, *UV(258.5, 98.5)), z)
+        for i, z in ((0, FLOOR + 1), (1.0, FLOOR - 0.9), (2.0, FLOOR - 1.4))
+    ]
     ob = geo.loft("plinth", plinth, k)
-    geo.cut(ob, [geo.cylinder("c", r, FLOOR - 4, FLOOR + 3, "z", None, UV(u, v), 20) for u, v, r in ((284, 102, 3.6), (281, 117, 3.2))])
+    geo.cut(
+        ob,
+        [
+            geo.cylinder("c", r, FLOOR - 4, FLOOR + 3, "z", None, UV(u, v), 20)
+            for u, v, r in ((284, 102, 3.6), (281, 117, 3.2))
+        ],
+    )
     out.append(ob)
     for u, v in SCREWS:
         out += screw(m, arts, *UV(u, v), floor(v)[0] + 0.25 + 2.0 * abs(floor(v)[1]))
@@ -200,12 +301,20 @@ def bottom(m, arts):
         out += std.screw(m, arts, HW - u, -8.0, HD - 0.35, 2.4, 0.7)
     # printed sheets
     e = 0.12
-    for n, u0, v0, w, h in (("rating", 6.4, 49.6, 63, 27), ("warning", 69.6, 49.6, 35, 27), ("recycling", 40.6, 76.8, 64, 40)):
+    for n, u0, v0, w, h in (
+        ("rating", 6.4, 49.6, 63, 27),
+        ("warning", 69.6, 49.6, 35, 27),
+        ("recycling", 40.6, 76.8, 64, 40),
+    ):
         x, y = UV(u0 + w / 2, v0 + h / 2)
         out.append(geo.box("sheet", (w, h, 0.3), (x, y, FLOOR - 0.2), m["label"], 0.12, 1))
         out.append(geo.decal("p_" + n, w - 0.3, h - 0.3, (x, y, FLOOR - 0.2 - 0.04), R, UP, m["plate"], arts[n][0]))
     z = FLOOR - 1.4 - e
-    for n, u0, v0, w, h in (("typeplate", 228, 82, 54, 15), ("strip1", 228, 97.4, 30, 5), ("strip2", 228, 102.8, 37, 6.4)):
+    for n, u0, v0, w, h in (
+        ("typeplate", 228, 82, 54, 15),
+        ("strip1", 228, 97.4, 30, 5),
+        ("strip2", 228, 102.8, 37, 6.4),
+    ):
         x, y = UV(u0 + w / 2, v0 + h / 2)
         out.append(geo.decal("p_" + n, w, h, (x, y, z), R, UP, m["plate"], arts[n][0]))
     z = FLOOR - e
@@ -215,7 +324,17 @@ def bottom(m, arts):
         out.append(mark(m, arts, n, h, (*UV(u, v), z - 0.2 * (1 + abs(t))), R, (0, 1, t)))
 
     out.append(wide(m, arts, "tx", 31, (*UV(89, 157), z), R, UP))
-    for n, u, v in (("i_sk", 66.4, 130), ("i_s", 14.2, 145), ("i_s", 14.8, 200), ("i_s", 120.2, 198), ("i_s", 218.4, 192), ("i_skl", 108.4, 102), ("i_skl", 157, 57), ("i_sl", 258.6, 134), ("i_skl", 254, 78.6)):
+    for n, u, v in (
+        ("i_sk", 66.4, 130),
+        ("i_s", 14.2, 145),
+        ("i_s", 14.8, 200),
+        ("i_s", 120.2, 198),
+        ("i_s", 218.4, 192),
+        ("i_skl", 108.4, 102),
+        ("i_skl", 157, 57),
+        ("i_sl", 258.6, 134),
+        ("i_skl", 254, 78.6),
+    ):
         sym(n, u, v, 2.6)
     sym("dockmark", 153.6, 73, 5)
     for u, v in ((21.4, 151), (258.4, 143), (192.6, 187)):
@@ -238,8 +357,12 @@ def bottom(m, arts):
 def memory_cover(m, arts):
     x1, y1 = UV(MEM[0] + 0.4, MEM[1] + 0.4)
     x0, y0 = UV(MEM[2] - 0.4, MEM[3] - 0.4)
-    ob = geo.prism("cover", geo.rrect(x1 - x0, y1 - y0, 3.4, 4, (x0 + x1) / 2, (y0 + y1) / 2), "z", FLOOR, FLOOR + 1.0, m["black"])
-    cuts = [uvcut(u, 98 + 3.9 * i, 5.2, 1.3, FLOOR, 0.7) for u in (131.2, 138.6) for i in range(5)] + [uvcut(151.8 + 8.7 * i, 162, 6.2, 1.2, FLOOR, 0.7) for i in range(7)]
+    ob = geo.prism(
+        "cover", geo.rrect(x1 - x0, y1 - y0, 3.4, 4, (x0 + x1) / 2, (y0 + y1) / 2), "z", FLOOR, FLOOR + 1.0, m["black"]
+    )
+    cuts = [uvcut(u, 98 + 3.9 * i, 5.2, 1.3, FLOOR, 0.7) for u in (131.2, 138.6) for i in range(5)] + [
+        uvcut(151.8 + 8.7 * i, 162, 6.2, 1.2, FLOOR, 0.7) for i in range(7)
+    ]
     cuts += [geo.prism("c", geo.rrect(8.4, 5.8, 2.8, 5, *UV(165, 87.0)), "z", FLOOR - 1, FLOOR + 0.8, None)]
     cuts += [geo.cylinder("c", 2.6, FLOOR - 1, FLOOR + 0.6, "z", None, UV(u, 91.6), 18) for u in (131, 201)]
     geo.cut(ob, cuts, m["void"])
@@ -252,8 +375,22 @@ def memory_cover(m, arts):
 
 
 def hdd_cover(m):
-    ob = geo.box("hddc", (1.7, HDD[1] - HDD[0] - 0.4, HDD[2] - HDD[3] - 0.5), (HW - 0.85 - 0.05, (HDD[0] + HDD[1]) / 2, HDD[3] + 0.2), m["black"], 0.5, 2)
-    lip = geo.box("hddc", (4.6, HDD[1] - HDD[0] - 0.4, 1.5), (HW - 2.6, (HDD[0] + HDD[1]) / 2, HDD[3] + 0.2 - 0.6), m["socket"], 0.5, 2)
+    ob = geo.box(
+        "hddc",
+        (1.7, HDD[1] - HDD[0] - 0.4, HDD[2] - HDD[3] - 0.5),
+        (HW - 0.85 - 0.05, (HDD[0] + HDD[1]) / 2, HDD[3] + 0.2),
+        m["black"],
+        0.5,
+        2,
+    )
+    lip = geo.box(
+        "hddc",
+        (4.6, HDD[1] - HDD[0] - 0.4, 1.5),
+        (HW - 2.6, (HDD[0] + HDD[1]) / 2, HDD[3] + 0.2 - 0.6),
+        m["socket"],
+        0.5,
+        2,
+    )
     return [ob, lip]
 
 
@@ -261,7 +398,17 @@ def hinges(m):
     """Two metal knuckles screwed to the case; they stay upright when the lid moves."""
     out = []
     for x0, x1 in ((14.7, 23.3), (273.7, 281.3)):
-        p = [(97.7, -2.0), (104.6, -2.0), (104.9, 6.0), (104.4, 8.6), (102.6, 10.3), (100.4, 10.6), (98.9, 10.3), (97.7, 9.0), (97.2, 5.0)]
+        p = [
+            (97.7, -2.0),
+            (104.6, -2.0),
+            (104.9, 6.0),
+            (104.4, 8.6),
+            (102.6, 10.3),
+            (100.4, 10.6),
+            (98.9, 10.3),
+            (97.7, 9.0),
+            (97.2, 5.0),
+        ]
         ob = geo.prism("hinge", p, "x", x0 - HW, x1 - HW, m["metal"], 0.5, 2)
         geo.shade(ob, math.radians(30))
         out.append(ob)
@@ -272,12 +419,28 @@ def deck(m, arts):
     """Finger-print reader and badge on the palm rest."""
     X, Y = XY(186, 123.5)
     out = []
-    ring = [geo.xy(geo.rrect(w, h, 0.5, 2, X, Y), z) for w, h, z in ((14.1, 5.7, -0.9), (14.1, 5.7, 0.12), (13.7, 5.3, 0.2), (11.7, 3.5, 0.1), (11.3, 3.1, -0.5))]
-    out.append(geo.loft("finger", ring, m["silver"], False, False))
-    out.append(geo.box("finger", (11.6, 3.4, 0.5), (X, Y, -0.85), m["gold"], 0.1, 1))
+    ring = [
+        geo.xy(geo.rrect(w, h, 0.5, 2, X, Y), z)
+        for w, h, z in ((14.1, 5.7, -1.0), (14.1, 5.7, -0.4), (13.9, 5.5, -0.32), (12.9, 4.5, -0.34), (12.7, 4.3, -0.7))
+    ]
+    out.append(geo.loft("finger", ring, m["spring"], False, False))
+    out.append(geo.box("finger", (13.0, 4.6, 0.4), (X, Y, -1.1), m["dark"], 0, 1))
+    out.append(geo.box("finger", (11.2, 2.7, 0.5), (X, Y, -0.95), m["sensor"], 0.1, 1))
+    out.append(geo.prism("finger", [(X - 1.0, Y + 5.3), (X, Y + 3.9), (X + 1.0, Y + 5.3)], "z", -0.6, -0.27, m["dark"]))
     X, Y = XY(262.4, 136.4)
     a = math.radians(38)
-    out.append(geo.decal("d_badge", 28.4, 11.6, (X, Y, 0.06), (math.cos(a), math.sin(a), 0), (-math.sin(a), math.cos(a), 0), m["decal"], arts["badgeclear"][0]))
+    out.append(
+        geo.decal(
+            "d_badge",
+            28.4,
+            11.6,
+            (X, Y, 0.06),
+            (math.cos(a), math.sin(a), 0),
+            (-math.sin(a), math.cos(a), 0),
+            m["decal"],
+            arts["badgeclear"][0],
+        )
+    )
     for x, w in ((XY(3, 0)[0], 11.5), (XY(142, 0)[0], 14)):  # bumpers in the sloping front edge
         b = geo.box("bump", (w, 2.0, 0.9), (x, 0, -0.3), m["rubber"], 0.3, 2)
         out.append(geo.move(b, (0, -100.4, -2.95), (38, 0, 0)))
@@ -290,7 +453,14 @@ def battery(m, arts):
     x0, x1 = UV(219.4, 0)[0], UV(11.0, 0)[0]
     prof = [(104.8, -3.0), (104.8, -13.5), (104.2, -18.0), (102.0, -21.4), (98.4, -22.9), (94.0, -22.9), (91.8, -22.0), (85.4, -21.9), (83.6, -22.9), (80.0, -23.6), (74.0, -23.4),
             (69.6, -21.4), (67.0, -18.6), (67.0, -8.4), (69.0, -7.9), (94.8, -7.9), (95.2, -4.0), (96.2, -3.0)]  # fmt: skip
-    pack = geo.loft("pack", [geo.yz([(y + (y - 86) * -s, z + (z + 13) * -s) for y, z in prof], x) for x, s in ((x0, 0.03), (x0 + 0.8, 0), (x1 - 0.8, 0), (x1, 0.03))], k)
+    pack = geo.loft(
+        "pack",
+        [
+            geo.yz([(y + (y - 86) * -s, z + (z + 13) * -s) for y, z in prof], x)
+            for x, s in ((x0, 0.03), (x0 + 0.8, 0), (x1 - 0.8, 0), (x1, 0.03))
+        ],
+        k,
+    )
     geo.shade(pack, math.radians(32))
     geo.cut(pack, [cutter(x0 + 6, x1 - 6, 85.9, 91.2, -30, -21.5)])
     geo.shade(pack, math.radians(32))

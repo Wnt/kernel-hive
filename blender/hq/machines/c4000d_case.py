@@ -35,10 +35,14 @@ def materials(a):
         "glass": pl.material("glass", "#090b0b", 0.04),
         "cable": pl.material("cable", "#141415", 0.72),
     }
-    m["veil"] = pl.material("veil", "#020202", 0.9, 1.0)  # the gloom inside: the viewer lets daylight fall through every hole
-    for name, alpha in (("glass", 0.34), ("veil", 0.85)):
+    m["veil"] = pl.material(
+        "veil", "#020202", 0.9, 1.0
+    )  # the gloom inside: the viewer lets daylight fall through every hole
+    for name, alpha in (("glass", 0.27), ("veil", 0.85)):
         m[name].node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = alpha
         m[name].blend_method = "BLEND"
+    m["bore"] = pl.material("bore", "#1c1c1e", 0.95)  # seen along the wall, where any gloss would shine white
+    m["bore"].node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.0
     m["veil"].use_backface_culling = True  # seen from outside only, not through the glass
     m["dark"], m["galv"] = m["black"], m["steel"]
     return m
@@ -137,7 +141,11 @@ def front(m, arts):
     pan = geo.prism("sheet", side, "y", y, y + 1.2, m["black"])
     geo.cut(pan, [geo.prism("c", [*top, *reversed(cut)], "y", y - 5, y + 5, None)])
     spans = [(0, 33)] * 6 + [(0, k, True)] * 2 + [(0, 33)] * 6
-    panel = [pan, *columns(m, x0, COL, ZT, PITCH, spans, y + 1.1, -1), *columns(m, x0, COL, ZT, PITCH, spans, y + 0.02, -1)]
+    panel = [
+        pan,
+        *columns(m, x0, COL, ZT, PITCH, spans, y + 1.1, -1),
+        *columns(m, x0, COL, ZT, PITCH, spans, y + 0.02, -1),
+    ]
     for x in (-89.5, 88.3):
         panel.append(geo.box("fold", (1.2, 10, 388), (x + 0.6, y + 6.1, 49.4), m["black"], 0))
     for z in (27.1, 458.5):
@@ -154,23 +162,44 @@ def front(m, arts):
 def fan(m, arts, x, z, y0, y1, face, label="hub", name="fan"):
     """120 mm fan: frame, nine blades, hub. `face` is the side the blades show towards."""
     fr = geo.prism(name, geo.rrect(120, 120, 5, 2, x, z), "y", y0, y1, m["black"])
-    geo.cut(fr, [geo.cylinder("c", 57.5, y0 - 1, y1 + 1, "y", None, (x, z), 36)])
+    geo.cut(fr, [geo.cylinder("c", 57.5, y0 - 1, y1 + 1, "y", None, (x, z), 36)], m["bore"])
     out = [fr]
     ym = (y0 + y1) / 2
     for i in range(9):
         t = 2 * math.pi * i / 9
         pts = []
-        for r, da, dy in ((19, -0.30, -8), (38, -0.16, -8), (56, -0.10, -7), (56, 0.36, 7), (38, 0.34, 8), (19, 0.24, 8)):
+        for r, da, dy in (
+            (19, -0.30, -8),
+            (38, -0.16, -8),
+            (56, -0.10, -7),
+            (56, 0.36, 7),
+            (38, 0.34, 8),
+            (19, 0.24, 8),
+        ):
             pts.append((x + r * math.cos(t + da), ym + dy * 0.9, z + r * math.sin(t + da)))
         out.append(geo.face(name, pts, (0, face, 0), m["black"]))
     out.append(geo.cylinder(name, 20.5, y0 + 1, y1 - 1, "y", m["black"], (x, z), 24))
     y = y1 - 0.9 if face > 0 else y0 + 0.9
     u0, v0, u1, v1 = arts[label][0]
-    disc = geo.face(name, geo.xz([(x + 19.6 * math.cos(t * math.pi / 14), z + 19.6 * math.sin(t * math.pi / 14)) for t in range(28)], y), (0, face, 0), m["print"])
-    out.append(tiled(disc, m["print"], lambda c: (u0 + u1) / 2 - face * (u1 - u0) * (c.x - x) / 40, lambda c: (v0 + v1) / 2 + (v1 - v0) * (c.z - z) / 40))
+    disc = geo.face(
+        name,
+        geo.xz([(x + 19.6 * math.cos(t * math.pi / 14), z + 19.6 * math.sin(t * math.pi / 14)) for t in range(28)], y),
+        (0, face, 0),
+        m["print"],
+    )
+    out.append(
+        tiled(
+            disc,
+            m["print"],
+            lambda c: (u0 + u1) / 2 - face * (u1 - u0) * (c.x - x) / 40,
+            lambda c: (v0 + v1) / 2 + (v1 - v0) * (c.z - z) / 40,
+        )
+    )
     for sx in (-52.5, 52.5):
         for sz in (-52.5, 52.5):
-            out.append(sw(geo.cylinder(name, 2.4, y0 - 0.1, y1 + 0.1, "y", m["print"], (x + sx, z + sz), 8), m, arts, "deep"))
+            out.append(
+                sw(geo.cylinder(name, 2.4, y0 - 0.1, y1 + 0.1, "y", m["print"], (x + sx, z + sz), 8), m, arts, "deep")
+            )
     for ob in out:
         ob.name = name
     return out
@@ -189,22 +218,53 @@ def roof(m, arts):
     out = [r]
     base = geo.face("roofp", geo.xy(geo.rrect(206, 355, 8, 4, cx, cy), 463.45), (0, 0, 1), m["print"])
     u0, v0, u1, v1 = arts["roof"][0]
-    out.append(tiled(base, m["print"], lambda c: u0 + (u1 - u0) * (c.y - S - 44) / 355, lambda c: v1 - (v1 - v0) * (c.x + W - 11) / 206))
+    out.append(
+        tiled(
+            base,
+            m["print"],
+            lambda c: u0 + (u1 - u0) * (c.y - S - 44) / 355,
+            lambda c: v1 - (v1 - v0) * (c.x + W - 11) / 206,
+        )
+    )
     # buttons and sockets
-    out.append(geo.prism("btn", geo.rrect(13.2, 13.2, 0.5, 2, PORTS["power"], y), "z", 461.2, TOP - 0.3, m["print"], 0.3, 2))
+    out.append(
+        geo.prism("btn", geo.rrect(13.2, 13.2, 0.5, 2, PORTS["power"], y), "z", 461.2, TOP - 0.3, m["print"], 0.3, 2)
+    )
     sw(out[-1], m, arts, "dark")
-    out.append(geo.prism("btn", geo.rrect(6.5, 6.5, 0.4, 2, PORTS["reset"], y), "z", 461.2, TOP - 0.3, m["print"], 0.25, 2))
+    out.append(
+        geo.prism("btn", geo.rrect(6.5, 6.5, 0.4, 2, PORTS["reset"], y), "z", 461.2, TOP - 0.3, m["print"], 0.25, 2)
+    )
     sw(out[-1], m, arts, "dark")
     up, ri = (0, 1, 0), (1, 0, 0)
     out.append(geo.decal("power", 8, 8, (PORTS["power"], y, TOP - 0.24), ri, up, m["decal"], arts["power"][0]))
     out.append(geo.decal("usbtop", 5.4, 12.4, (PORTS["usb"], y, TOP - 3.0), ri, up, m["print"], arts["usbtop"][0]))
-    ring = [geo.xy(geo.rrect(w, h, q, 2, PORTS["usb"], y), z) for w, h, q, z in ((6.3, 13.3, 0.4, TOP - 0.2), (5.5, 12.5, 0.2, TOP - 0.2), (5.5, 12.5, 0.2, TOP - 4))]
+    ring = [
+        geo.xy(geo.rrect(w, h, q, 2, PORTS["usb"], y), z)
+        for w, h, q, z in ((6.3, 13.3, 0.4, TOP - 0.2), (5.5, 12.5, 0.2, TOP - 0.2), (5.5, 12.5, 0.2, TOP - 4))
+    ]
     out.append(sw(geo.loft("ring", ring, m["print"], False, False), m, arts, "olive"))
-    out.append(sw(geo.face("cwell", geo.xy(geo.rrect(3.6, 9.4, 1.7, 2, PORTS["usbc"], y), TOP - 3.5), (0, 0, 1), m["print"]), m, arts, "deep"))
-    ring = [geo.xy(geo.rrect(w, h, w / 2 - 0.05, 3, PORTS["usbc"], y), z) for w, h, z in ((3.5, 9.3, TOP - 0.3), (3.1, 8.9, TOP - 0.3), (3.1, 8.9, TOP - 0.8), (3.0, 8.8, TOP - 3.4))]
+    out.append(
+        sw(
+            geo.face("cwell", geo.xy(geo.rrect(3.6, 9.4, 1.7, 2, PORTS["usbc"], y), TOP - 3.5), (0, 0, 1), m["print"]),
+            m,
+            arts,
+            "deep",
+        )
+    )
+    ring = [
+        geo.xy(geo.rrect(w, h, w / 2 - 0.05, 3, PORTS["usbc"], y), z)
+        for w, h, z in ((3.5, 9.3, TOP - 0.3), (3.1, 8.9, TOP - 0.3), (3.1, 8.9, TOP - 0.8), (3.0, 8.8, TOP - 3.4))
+    ]
     out.append(geo.loft("ring", ring[:3], m["steel"], False, False))
     out.append(sw(geo.loft("ring", ring[2:], m["print"], False, False), m, arts, "dark"))
-    out.append(sw(geo.prism("tongue", geo.rrect(0.75, 6.7, 0.3, 1, PORTS["usbc"], y), "z", TOP - 3.4, TOP - 0.8, m["print"]), m, arts, "deep"))
+    out.append(
+        sw(
+            geo.prism("tongue", geo.rrect(0.75, 6.7, 0.3, 1, PORTS["usbc"], y), "z", TOP - 3.4, TOP - 0.8, m["print"]),
+            m,
+            arts,
+            "deep",
+        )
+    )
     c = (PORTS["jack"], y)
     circ = [geo.xy([(c[0] + q * math.cos(t * math.pi / 10), c[1] + q * math.sin(t * math.pi / 10)) for t in range(20)], z)
             for q, z in ((3.6, TOP - 0.1), (3.2, TOP + 0.1), (2.4, TOP - 0.1), (1.85, TOP - 0.5), (1.85, TOP - 1.4))]  # fmt: skip
@@ -213,7 +273,15 @@ def roof(m, arts):
     out.append(geo.decal("icons", 76, 6, (0, S + 8, TOP + 0.04), ri, up, m["decal"], arts["icons"][0]))
     # magnetic filter
     flt = [net(m, geo.rrect(204.6, 353.6, 7.4, 4, cx, cy), "z", TOP - 0.45, (0, 0, 1))]
-    rim = [geo.xy(geo.rrect(w, h, q, 4, cx, cy), z) for w, h, q, z in ((205, 354, 7.6, TOP - 1.2), (205, 354, 7.6, TOP - 0.3), (202, 351, 6.2, TOP - 0.3), (202, 351, 6.2, TOP - 1.2))]
+    rim = [
+        geo.xy(geo.rrect(w, h, q, 4, cx, cy), z)
+        for w, h, q, z in (
+            (205, 354, 7.6, TOP - 1.2),
+            (205, 354, 7.6, TOP - 0.3),
+            (202, 351, 6.2, TOP - 0.3),
+            (202, 351, 6.2, TOP - 1.2),
+        )
+    ]
     flt.append(geo.loft("rim", rim, m["black"], False, False))
     tx = W - 173
     tab = geo.box("tab", (26, 11, 0.7), (tx, B - 1.5, TOP - 0.1), m["print"], 0)
@@ -232,9 +300,21 @@ def side(m, x):
         folds = [geo.box("fold", (9, 1, z1 - z0 - 4), (x - 5, y, z0 + 2), m["black"], 0) for y in (y0 + 0.6, y1 - 0.6)]
         return [p, *folds]
     glass = geo.face("pane", geo.yz(pts, x), (-1, 0, 0), m["glass"])
-    rim = [geo.yz([(y0 + d, z0 + d), (y1 - d, z0 + d), (y1 - d, z1 - d), (y0 + d, z1 - d)], x + e) for d, e in ((0, 3.6), (0, 0.5), (0.5, 0), (1.2, 0.05))]
+    rim = [
+        geo.yz([(y0 + d, z0 + d), (y1 - d, z0 + d), (y1 - d, z1 - d), (y0 + d, z1 - d)], x + e)
+        for d, e in ((0, 3.6), (0, 0.5), (0.5, 0), (1.2, 0.05))
+    ]
     edge = geo.loft("pane_edge", rim, m["black"], False, False)
-    return [edge, glass]
+    # steel strips glued to the inside, front and rear, that carry the hooks; only an open door shows them. ESTIMATE, after the steel door's
+    strips = [
+        geo.box("strip", (1.0, 17, z1 - z0 - 6), (x + 4.2, y, z0 + 3), m["black"], 0.3, 1) for y in (y0 + 10, y1 - 10)
+    ]
+    strips += [
+        geo.box("hook", (4.5, 5, 11), (x + 6.8, y, z), m["black"], 0.4, 1)
+        for y in (y0 + 3.6, y1 - 3.6)
+        for z in (66, 190, 300, 412)
+    ]
+    return [edge, *strips, glass]
 
 
 def chassis(m, arts):
@@ -252,7 +332,9 @@ def chassis(m, arts):
         out.append(geo.box("rib", (9, 118, 1.6), (x, -88, 27.7), k, 0.7, 2))
     fy0, fy1 = 32, 196
     tray = geo.prism("tray", [(-66, fy0), (66, fy0), (66, fy1), (-66, fy1)], "z", 25.4, 29.2, k, 0.6, 1)
-    cells = [geo.prism("c", geo.rrect(38, 73, 3, 2, x, y), "z", 20, 28.4, None) for x in (-42, 0, 42) for y in (74, 154)]
+    cells = [
+        geo.prism("c", geo.rrect(38, 73, 3, 2, x, y), "z", 20, 28.4, None) for x in (-42, 0, 42) for y in (74, 154)
+    ]
     geo.cut(tray, cells)
     out.append(tray)
     out.append(net(m, [(-64, fy0 + 2), (64, fy0 + 2), (64, fy1 - 2), (-64, fy1 - 2)], "z", 26.8, (0, 0, -1)))
@@ -266,9 +348,21 @@ def chassis(m, arts):
     for s in (-1, 1):
         x = s * 111.4
         d = 3.0
-        out += [geo.box("rail", (d, B - S - 2, 17.4), (x, (S + B) / 2, 442), k, 0.4, 1), geo.box("rail", (d, B - S - 2, 20), (x, (S + B) / 2, 30), k, 0.4, 1)]
+        out += [
+            geo.box("rail", (d, B - S - 2, 17.4), (x, (S + B) / 2, 442), k, 0.4, 1),
+            geo.box("rail", (d, B - S - 2, 20), (x, (S + B) / 2, 30), k, 0.4, 1),
+        ]
         out.append(geo.box("post", (d, 20, 392), (x, S + 11, 50), k, 0.4, 1))
-        c = [(B - 1, 50), (B - 1, 442), (B - 19.5, 442), (B - 19.5, 295.5), (B - 10, 286), (B - 10, 141), (B - 19.5, 131.5), (B - 19.5, 50)]
+        c = [
+            (B - 1, 50),
+            (B - 1, 442),
+            (B - 19.5, 442),
+            (B - 19.5, 295.5),
+            (B - 10, 286),
+            (B - 10, 141),
+            (B - 19.5, 131.5),
+            (B - 19.5, 50),
+        ]
         out.append(geo.prism("post", c, "x", x - d / 2, x + d / 2, k, 0.3, 1))
         for y, z in ((S + 11, 451), (B - 11, 451), (S + 11, 40), (B - 11, 40)):
             out.append(sw(geo.cylinder("scr", 2.6, x - 1.9, x + 1.9, "x", m["print"], (y, z), 10), m, arts, "deep"))
@@ -281,6 +375,10 @@ def chassis(m, arts):
     prof = [(TRAY + 1, y1), (54, y1 - 1), (52, y1 - 4), (52, y0 + 4), (54, y0 + 1), (TRAY + 1, y0)]
     out.append(geo.prism("cover", prof, "z", SHROUD, 452, k, 0.8, 2))
     out.append(geo.box("cover2", (10, 40, 300), (TRAY - 4, B - 349, 141), k, 1, 2))
-    out.append(geo.decal("corsair", 4.6, 47.9, (51.94, (y0 + y1) / 2, 160), (0, -1, 0), (0, 0, 1), m["decal"], arts["corsair"][0]))
+    out.append(
+        geo.decal(
+            "corsair", 4.6, 47.9, (51.94, (y0 + y1) / 2, 160), (0, -1, 0), (0, 0, 1), m["decal"], arts["corsair"][0]
+        )
+    )
     out.append(sw(geo.box("mark", (0.5, 2.6, 2.6), (51.9, (y0 + y1) / 2, 131), m["print"], 0), m, arts, "lime"))
     return out

@@ -7,7 +7,7 @@ How the tower opens, in this order (Dell's service drawing):
                   the top and rear lip in one piece) 25 mm back, then lift it off sideways. Animated as
                   one move, back and aside, so that the opened side is not hidden behind it
   2 panel_bezel   the front bezel with its blanks and buttons pulls straight forward; the drives stay
-  3 panel_foot    the base unclips downwards
+The base stays on: Dell takes the cover off with it in place, the tower lying on its right side.
 The bay is the bare steel box between the front wall and the rear panel.
 """
 
@@ -16,6 +16,7 @@ import pipeline as pl
 
 from machines import paint, place
 from machines import xpst_art as print_art
+from machines import xpst_base as base
 from machines import xpst_case as case
 from machines import xpst_keys as keys
 from machines import xpst_monitor as mon
@@ -39,7 +40,7 @@ def materials(a):
         "mon": pl.material("mon", "#d0cbbc", 0.6, normal=0.3, **g),
         "board": pl.material("board", "#d6d2c5", 0.55, normal=0.3, **g),
         "mwhite": pl.material("mwhite", "#dddad0", 0.42),
-        "steel": pl.material("steel", "#cbc9c2", 0.45, 0.25, normal=0.12, **g),
+        "steel": pl.material("steel", "#bcbcba", 0.42, 0.3, normal=0.12, **g),
         "shiny": pl.material("shiny", "#c9c7bf", 0.3, 0.45),
         "cable": pl.material("cable", "#d2cdbe", 0.5),
         "key": pl.material("key", "#e2dfd6", 0.5, tex=f"{a}/xpst_keys.png"),
@@ -49,6 +50,9 @@ def materials(a):
         "screen": pl.material("screen", "#1c2224", 0.12),
         "tube": pl.material("tube", "#272c2f", 0.14),
     }
+    # walls inside the foot and under the keyboard: the shade map takes the desk for their only neighbour and blackens them
+    m["inner"] = pl.material("inner", "#beb9ac", 0.6)
+    m["inner"]["noao"] = 1
     m["drive"] = m["beige"]
     for n, c in print_art.SWATCH.items():  # all end up in `plate`, see cbm.swatch
         m[n] = pl.material(n, c, 0.5)
@@ -67,10 +71,10 @@ def cables(m, arts):
     x, y, z = (p + q for p, q in zip(keys.CORD, KEYS, strict=True))
     r = 2.3
     out.append(geo.tube("cordk", [(x, y + 2, z), (x, y + 12, z - 3), (x - 22, y + 24, 4), (40, -150, r), (-60, -146, r), (-120, -118, r), (-138, -60, r), (-138, 200, r), (-134, 306, r), (-146, 372, r),
-                                  (-184, 394, 16), (kx + 8, ky + 60, 130), (kx + 2, ky + 40, 262), (kx, ky + 24, kz - 12), (kx, ky + 8, kz), (kx, ky - 1, kz)], 2.2, c, 8, 4))  # fmt: skip
+                                  (-184, 394, 16), (kx + 8, ky + 60, 130), (kx + 2, ky + 40, 262), (kx, ky + 24, kz - 12), (kx, ky + 8, kz), (kx, ky - 1, kz)], 2.2, c, 7, 4))  # fmt: skip
     x, y, z = (p + q for p, q in zip(mouse.cord_end(), MOUSE, strict=True))
     out.append(geo.tube("cordm", [(x, y - 2, z), (x, y + 10, z - 2), (x - 6, y + 24, 2), (330, -166, 2), (250, -156, 2), (100, -161, 2), (-60, -159, 2), (-132, -128, 2), (-150, -60, 2), (-150, 200, 2),
-                                  (-148, 300, 2), (-166, 356, 3), (-206, 372, 22), (mx - 9, my + 44, 130), (mx - 3, my + 30, 262), (mx, my + 18, mz - 10), (mx, my + 6, mz), (mx, my - 1, mz)], 1.95, c, 7, 4))  # fmt: skip
+                                  (-148, 300, 2), (-166, 356, 3), (-206, 372, 22), (mx - 9, my + 44, 130), (mx - 3, my + 30, 262), (mx, my + 18, mz - 10), (mx, my + 6, mz), (mx, my - 1, mz)], 1.95, c, 7, 3))  # fmt: skip
     x, y, z = (p + q for p, q in zip(mon.EXIT, MON, strict=True))
     R = 4.1
     out.append(geo.tube("cordv", [(x, y + 20, z), (x, y + 30, z - 1), (x - 4, y + 52, z - 26), (x - 14, y + 66, 34), (x - 50, y + 84, R), (-110, 402, R), (-180, 420, R), (-236, 418, R),
@@ -93,14 +97,20 @@ def ferrite(m, a, b):
     def ring(p, r):
         return [p + (u * math.cos(2 * math.pi * i / n) + v * math.sin(2 * math.pi * i / n)) * r for i in range(n)]
 
-    ob = geo.loft("ferrite", [ring(a, 5.0), ring(a, 8.6), ring(a + ax * 1.0, 9.6), ring(b - ax * 1.0, 9.6), ring(b, 8.6), ring(b, 5.0)], m["ferrite"], False, False)
+    ob = geo.loft(
+        "ferrite",
+        [ring(a, 5.0), ring(a, 8.6), ring(a + ax * 1.0, 9.6), ring(b - ax * 1.0, 9.6), ring(b, 8.6), ring(b, 5.0)],
+        m["ferrite"],
+        False,
+        False,
+    )
     geo.shade(ob, math.radians(40))
     return [ob]
 
 
 def far_solids(m):
     b = m["beige"]
-    return (place(case.far(b, b), TOWER) + place(mon.far(b), MON) + place(keys.far(b), KEYS) + place(mouse.far(b), MOUSE))
+    return place(case.far(b, b), TOWER) + place(mon.far(b), MON) + place(keys.far(b), KEYS) + place(mouse.far(b), MOUSE)
 
 
 def build(a, arts):
@@ -110,15 +120,21 @@ def build(a, arts):
     bezel = case.bezel(m, arts)
     cover, fixed = case.shell(m)
     cover += rear.latch(m)
-    foot = case.foot(m, arts)
-    body = [*fixed, *case.under(m, arts), *case.frame(m), *case.drives(m, arts), *rear.panel(m, arts)]
+    body = [
+        *fixed,
+        *base.foot(m, arts),
+        *base.under(m, arts),
+        *case.frame(m),
+        *case.drives(m, arts),
+        *rear.panel(m, arts),
+    ]
     parts, glass = mon.monitor(m, arts)
     board = keys.keyboard(m, arts)
     mice = mouse.mouse(m, arts)
     cords = cables(m, arts)
-    for group in (bezel, cover, foot, body, parts, board, mice, cords):
+    for group in (bezel, cover, body, parts, board, mice, cords):
         cbm.swatch(group, arts["swatch"], m["plate"])
-    place([*bezel, *cover, *foot, *body], TOWER)
+    place([*bezel, *cover, *body], TOWER)
     place([*parts, glass], MON)
     place(board, KEYS)
     place(mice, MOUSE)
@@ -131,7 +147,6 @@ def build(a, arts):
         "panels": {
             "panel_cover": {"of": "system", "parts": cover, "pivot": (tx - 82, ty + 230, 220), "move": (-130, 480, 0), "order": 1},
             "panel_bezel": {"of": "system", "parts": bezel, "pivot": (tx, ty, 220), "move": (0, -170, 0), "order": 2},
-            "panel_foot": {"of": "system", "parts": foot, "pivot": (tx, ty + 230, 10), "move": (0, 0, -60), "order": 3},
         },
-        "bays": {"system": ((tx - 76, ty + 36, 30), (tx + 78, ty + 424, 427))},
+        "bays": {"system": ((tx - 76, ty + 40, 31), (tx + 78, ty + 424, 427))} if case.HOLLOW else {},
     }  # fmt: skip

@@ -60,7 +60,20 @@ def shell(m):
             q = [(top, -12.9), (top + 0.74, -12.9), (low + 0.74, -4.1), (low, -4.1)]
             ribs.append(geo.prism("c", [P(261 - x if f else x, y) for x, y in q], "y", FACE - 1, FACE + 0.7, None))
     geo.cut(ob, ribs, m["void"])
-    geo.cut(ob, [geo.prism("c", [P(*q) for q in ((97, -15.4), (163.5, -15.4), (157, -8.8), (103.5, -8.8))], "y", FACE - 1, FACE + 0.35, None)], m["cardc"])
+    geo.cut(
+        ob,
+        [
+            geo.prism(
+                "c",
+                [P(*q) for q in ((97, -15.4), (163.5, -15.4), (157, -8.8), (103.5, -8.8))],
+                "y",
+                FACE - 1,
+                FACE + 0.35,
+                None,
+            )
+        ],
+        m["cardc"],
+    )
     # back: front-cap seam, shallow label field
     geo.cut(ob, [geo.box("c", (300, 2, 0.4), (0, BACK + 0.65, 93.0), None, 0)], m["dark"])
     x, z = B(47, 5.3)
@@ -71,9 +84,22 @@ def shell(m):
 
 def lip(m):
     p = [(0.9, 95.8), (-1.5, 97.0), (-1.9, 98.0), (-1.9, 103.6), (-1.2, 104.8), (0.0, 105.0), (3.0, 105.0), (3.0, 95.8)]
-    half = [(147.3, 4.6), (146.8, 2.6), (145.4, 1.0), (143.4, 0.2), (142.2, 0.0)]  # the corner of the lid seen from the front
+    half = [
+        (147.3, 4.6),
+        (146.8, 2.6),
+        (145.4, 1.0),
+        (143.4, 0.2),
+        (142.2, 0.0),
+    ]  # the corner of the lid seen from the front
     ends = [(-x, s) for x, s in half] + [(x, s) for x, s in reversed(half)]
-    ob = geo.loft("lip", [geo.yz([(y + (min(s, 0.8) * 0.6 if y < 0 else 0), z - (s if z > 103 else 0)) for y, z in p], x) for x, s in ends], m["black"])
+    ob = geo.loft(
+        "lip",
+        [
+            geo.yz([(y + (min(s, 0.8) * 0.6 if y < 0 else 0), z - (s if z > 103 else 0)) for y, z in p], x)
+            for x, s in ends
+        ],
+        m["black"],
+    )
     X, _ = P(131, 0)
     cuts = [_slab(X - 6, X + 6, 98.9, 103.4, -5, 1.4), geo.box("c", (75, 4, 6), (235.5 - HW, -2.6, 103.4), None, 0)]
     cuts += [_slab(P(px, 0)[0] - 3.4, P(px, 0)[0] + 3.4, 98.8, 103.2, -5, 1.6) for px in (57, 207)]
@@ -96,16 +122,34 @@ def strip(m, arts):
     """The raised bar over the hinge line with microphone, status lights and both names."""
     k = m["black"]
     x0, x1 = -123.4, 123.0
-    p = [(1.0, -92.6), (-0.5, -92.9), (-0.9, -93.6), (-0.9, -103.6), (-0.2, -104.7), (1.0, -105.0), (4.0, -105.0), (4.0, -92.6)]
+    p = [
+        (1.0, -92.6),
+        (-0.5, -92.9),
+        (-0.9, -93.6),
+        (-0.9, -103.6),
+        (-0.2, -104.7),
+        (1.0, -105.0),
+        (4.0, -105.0),
+        (4.0, -92.6),
+    ]
     ob = geo.prism("bar", p, "x", x0, x1, k)
     (cx, cz), (lx, lz) = P(52.5, 179), P(136, 178.7)
-    cuts = [geo.cylinder("c", 3.0, -3, -0.7, "y", None, (cx, cz), 28), _slab(lx - 26.4, lx + 26.4, lz - 3.3, lz + 3.3, -3, -0.7, 3.25)]
+    cuts = [
+        geo.cylinder("c", 3.0, -3, -0.7, "y", None, (cx, cz), 28),
+        _slab(lx - 26.4, lx + 26.4, lz - 3.3, lz + 3.3, -3, -0.7, 3.25),
+    ]
     geo.cut(ob, cuts)
     nx = P(72.3, 0)[0]
-    cuts = [geo.box("c", (0.7, 3, 3.0), (P(x, 0)[0], -1.2, P(0, 178.5)[1] - 1.5), None, 0) for x in (95, 97.4)] + [_slab(nx - 9.8, nx + 9.8, -110, -101.2, -3, 3.2)]
+    cuts = [geo.box("c", (0.7, 3, 3.0), (P(x, 0)[0], -1.2, P(0, 178.5)[1] - 1.5), None, 0) for x in (95, 97.4)] + [
+        _slab(nx - 9.8, nx + 9.8, -110, -101.2, -3, 3.2)
+    ]
     geo.cut(ob, cuts, m["void"])
     geo.shade(ob, math.radians(24))
-    out = [ob, geo.box("feed", (17.0, 0.9, 1.3), (nx - 0.6, 0.4, -104.4), m["silver"], 0.3, 1), geo.box("feed", (1.7, 1.5, 1.7), (nx + 8.6, 0.2, -104.5), m["brass"], 0.4, 2)]
+    out = [
+        ob,
+        geo.box("feed", (17.0, 0.9, 1.3), (nx - 0.6, 0.4, -104.4), m["silver"], 0.3, 1),
+        geo.box("feed", (1.7, 1.5, 1.7), (nx + 8.6, 0.2, -104.5), m["brass"], 0.4, 2),
+    ]
     y = -0.7 - 0.07
 
     def on(n, px, py, h, yy):
@@ -118,11 +162,23 @@ def strip(m, arts):
     return out
 
 
+def lamps(m, arts, front, back):
+    """The lit symbols on the bar (at depth `front`) and in the cover's window (at `back`)."""
+    ink, out = {"decal": m["lamp"]}, []
+    for n, px in (("lit_radio", 113.1), ("lit_power", 150.0)):
+        x, z = P(px, 178.7)
+        out.append(mark(ink, arts, n, 4.5, (x, front, z)))
+    x, z = B(160.6, 5.0)
+    k = 7.0 / 7.4  # the window is drawn a little smaller than its picture
+    out.append(mark(ink, arts, "lit_lid", 4.4 * k, (x - 0.2 * k, back, z), (1, 0, 0), (0, 0, -1)))
+    return out
+
+
 def display(m, arts):
     """Parts of the lid and the glass, still standing upright."""
-    out = [shell(m), lip(m), *hooks(m), *strip(m, arts)]
+    out = [shell(m), lip(m), *hooks(m), *strip(m, arts), *lamps(m, arts, -0.79, BACK + 0.09)]
     x, z = P(66.6, -8.4)
-    out.append(mark(m, arts, "ultra", 3.7, (x, FACE - 0.07, z)))
+    out.append(mark(m, arts, "ultra", 4.1, (x, FACE - 0.07, z)))
     x, _ = P(131, 0)
     out.append(mark(m, arts, "rays", 1.7, (x, -1.98, 98.0)))
     out.append(geo.box("light", (10.6, 0.3, 0.5), (x, -1.0, 103.0), m["grey"], 0, 1))
@@ -141,7 +197,18 @@ def display(m, arts):
     out.append(mark(m, arts, "lenovo_lid", 8.6, (x, y, z), r, u))
     x, z = B(267.5, 176.5)
     a = math.radians(37)
-    out.append(geo.decal("p_badge", 28.4, 11.6, (x, y, z), (math.cos(a), 0, -math.sin(a)), (-math.sin(a), 0, -math.cos(a)), m["plate"], arts["badge"][0]))
+    out.append(
+        geo.decal(
+            "p_badge",
+            28.4,
+            11.6,
+            (x, y, z),
+            (math.cos(a), 0, -math.sin(a)),
+            (-math.sin(a), 0, -math.cos(a)),
+            m["plate"],
+            arts["badge"][0],
+        )
+    )
     screen, edge = geo.crt_glass(262.3, 164.4, 0, 1.9, 81 - 81.6, RASTER, m["screen"], m["panel"])
     out.append(edge)
     return out, screen

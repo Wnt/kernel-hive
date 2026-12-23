@@ -33,7 +33,9 @@ def outline(n=48):
         a, b, c, d = p[i - 1], p[i], p[(i + 1) % m], p[(i + 2) % m]
         for k in range(6):
             t = k / 6
-            fine.append(0.5 * ((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t**3))
+            fine.append(
+                0.5 * ((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t**3)
+            )
     total = [0.0]
     for i in range(len(fine)):
         total.append(total[-1] + (fine[(i + 1) % len(fine)] - fine[i]).length)
@@ -63,7 +65,20 @@ def body(m):
     core = geo.Vector((*pt(385, 500), 0))
     loops = []
     # (how far in towards the spine, share of the height there)
-    prof = [(0.05, 0.0), (0.02, 0.05), (0.0, 0.16), (0.0, 0.36), (0.02, 0.54), (0.05, 0.7), (0.11, 0.83), (0.22, 0.91), (0.4, 0.955), (0.6, 0.987), (0.8, 0.998), (1.0, 1.0)]
+    prof = [
+        (0.05, 0.0),
+        (0.02, 0.05),
+        (0.0, 0.16),
+        (0.0, 0.36),
+        (0.02, 0.54),
+        (0.05, 0.7),
+        (0.11, 0.83),
+        (0.22, 0.91),
+        (0.4, 0.955),
+        (0.6, 0.987),
+        (0.8, 0.998),
+        (1.0, 1.0),
+    ]
     for i, f in prof:
         lp = []
         for p in edge:
@@ -88,7 +103,9 @@ def mouse(m, arts):
     out = [ob]
     wx, wy = pt(431, 105)
     geo.cut(ob, [geo.prism("c", geo.rrect(9.6, 15.6, 4.4, 5, wx, wy), "z", 14, 60, None)], m["groove"])
-    ring = [top(431 + 47 * math.cos(t), 105 + 69 * math.sin(t), 0.02) for t in [2 * math.pi * i / 22 for i in range(23)]]
+    ring = [
+        top(431 + 47 * math.cos(t), 105 + 69 * math.sin(t), 0.02) for t in [2 * math.pi * i / 22 for i in range(23)]
+    ]
     out.append(geo.tube("mring", ring, 0.7, m["mwhite"], 4, 1))
     # split between the buttons, and the seam behind them with its dip under the wheel
     seams = [[(424, 1), (424, 14), (424, 30)], [(434, 166), (435, 190), (435, 232)],
@@ -100,7 +117,14 @@ def mouse(m, arts):
     r, n = 9.2, 24
     rim = []
     for x, q in ((-3.6, r - 1.6), (-3.0, r - 0.3), (-1.4, r), (1.4, r), (3.0, r - 0.3), (3.6, r - 1.6)):
-        rim.append([geo.Vector((wx + x, wy + q * math.cos(2 * math.pi * i / n), c.z - 7.0 + q * math.sin(2 * math.pi * i / n))) for i in range(n)])
+        rim.append(
+            [
+                geo.Vector(
+                    (wx + x, wy + q * math.cos(2 * math.pi * i / n), c.z - 7.0 + q * math.sin(2 * math.pi * i / n))
+                )
+                for i in range(n)
+            ]
+        )
     wheel = geo.loft("wheel", rim, m["wheel"])
     geo.shade(wheel, math.radians(40))
     out.append(wheel)
@@ -114,7 +138,7 @@ def mouse(m, arts):
     out.append(geo.wrap_decal("d_ms", at, m["decal"], arts["microsoft"][0], 14, 4))
     x, y = pt(424, 0)
     out.append(geo.cylinder("mboot", 3.4, y - 4, y + 5, "y", m["cable"], (x, 12.5), 12))
-    out.append(geo.prism("mbase", [(p.x * 0.96, p.y * 0.97) for p in outline(40)], "z", 0.0, 1.4, m["groove"]))
+    out.append(geo.prism("mbase", [(p.x * 0.96, p.y * 0.97) for p in outline(40)], "z", 0.0, 1.4, m["mwhite"]))
     return out
 
 

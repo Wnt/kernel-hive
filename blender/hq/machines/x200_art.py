@@ -16,13 +16,19 @@ from machines import x200_keys as keys
 from machines import x200_marks as mk
 from machines.x200_marks import WHITE, clear
 
-SANS, BOLD, NARROW, NBOLD, CJK = "Nimbus Sans", "Nimbus Sans:bold", "Nimbus Sans Narrow", "Nimbus Sans Narrow:bold", "WenQuanYi Zen Hei"
+SANS, BOLD, NARROW, NBOLD, CJK = (
+    "Nimbus Sans",
+    "Nimbus Sans:bold",
+    "Nimbus Sans Narrow",
+    "Nimbus Sans Narrow:bold",
+    "WenQuanYi Zen Hei",
+)
 BLACK = (35, 35, 38)
 PRINT = (196, 198, 200)
-GREEN, OFF = (96, 255, 62), (112, 114, 118)
+GREEN, OFF = (70, 255, 46), (112, 114, 118)
 SWATCH = {"dark": "#141416", "void": "#060607", "trayc": "#1b1c1e", "rubber": "#2c2d30", "socket": "#1a1b1d", "gold": "#b99648", "silver": "#c3c5c8", "copper": "#7d4a2c",
           "blue": "#2f6fa8", "teal": "#2f8fb0", "pink": "#b8665f", "yellow": "#b8952e", "green": "#2b7a3c", "board": "#1f7a4a", "grey": "#77797d", "plug": "#5d5f64", "spring": "#9a9a92",
-          "white": "#d9d8d2", "brass": "#a98a4a", "usbw": "#c9c5b8", "cardc": "#26272a", "cordc": "#1a1a1c", "lens": "#8f9490"}  # fmt: skip
+          "white": "#d9d8d2", "brass": "#a98a4a", "usbw": "#c9c5b8", "cardc": "#26272a", "cordc": "#1a1a1c", "lens": "#8f9490", "sensor": "#8f6a2c"}  # fmt: skip
 
 
 def bars(s, x0, y0, x1, y1, ink, seed=3):
@@ -59,8 +65,24 @@ def fc(s, x, y, h, ink):
 
 def weee(s, x, y, h, ink, bar=True):
     k = h / 10
-    s.poly([(x - 2.6 * k, y - 2.6 * k), (x + 2.6 * k, y - 2.6 * k), (x + 1.9 * k, y + 3.4 * k), (x - 1.9 * k, y + 3.4 * k)], ink)
-    s.poly([(x - 1.8 * k, y - 1.9 * k), (x + 1.8 * k, y - 1.9 * k), (x + 1.3 * k, y + 2.8 * k), (x - 1.3 * k, y + 2.8 * k)], BLACK)
+    s.poly(
+        [
+            (x - 2.6 * k, y - 2.6 * k),
+            (x + 2.6 * k, y - 2.6 * k),
+            (x + 1.9 * k, y + 3.4 * k),
+            (x - 1.9 * k, y + 3.4 * k),
+        ],
+        ink,
+    )
+    s.poly(
+        [
+            (x - 1.8 * k, y - 1.9 * k),
+            (x + 1.8 * k, y - 1.9 * k),
+            (x + 1.3 * k, y + 2.8 * k),
+            (x - 1.3 * k, y + 2.8 * k),
+        ],
+        BLACK,
+    )
     s.line([(x - 3.1 * k, y - 3.2 * k), (x + 3.1 * k, y - 3.2 * k)], 0.8 * k, ink)
     s.line([(x - 4 * k, y - 4.4 * k), (x + 4 * k, y + 4.2 * k)], 0.75 * k, ink)
     s.line([(x + 4 * k, y - 4.4 * k), (x - 4 * k, y + 4.2 * k)], 0.75 * k, ink)
@@ -76,7 +98,9 @@ def ul(s, x, y, r, ink):
 
 
 def triangle(s, x, y, h, ink, inside=None):
-    s.line([(x - h * 0.58, y + h / 2), (x, y - h / 2), (x + h * 0.58, y + h / 2), (x - h * 0.58, y + h / 2)], h * 0.09, ink)
+    s.line(
+        [(x - h * 0.58, y + h / 2), (x, y - h / 2), (x + h * 0.58, y + h / 2), (x - h * 0.58, y + h / 2)], h * 0.09, ink
+    )
     if inside:
         s.text(x, y + h * 0.36, h * 0.62, inside, BOLD, ink, "ms")
 
@@ -110,10 +134,34 @@ def rating():
 def warning():
     s = mk.Sheet(35, 27, 18, BLACK)
     s.text(33.6, 1.8, 1.3, "NEW P/N", SANS, PRINT, "rs")
-    rows(s, 1.2, 3.3, 1.62, 1.42, ["COPYRIGHT CODE AND", "PARTS CONTAINED HEREIN", "COPYRIGHT 2008, LENOVO"], spec=NARROW, wide=1.15)
+    rows(
+        s,
+        1.2,
+        3.3,
+        1.62,
+        1.42,
+        ["COPYRIGHT CODE AND", "PARTS CONTAINED HEREIN", "COPYRIGHT 2008, LENOVO"],
+        spec=NARROW,
+        wide=1.15,
+    )
     rows(s, 1.2, 9.2, 1.62, 1.5, ["Manufactured for Lenovo", "(Singapore) Pte. Ltd.", "Made in China"])
     s.text(15.6, 12.5, 1.7, "中國製造/中国制造", CJK, PRINT)
-    rows(s, 1.2, 14.8, 1.55, 1.4, ["AUSTRALIA WARNING", "ONLY EQUIPMENT THAT HAS A", "TELECOMMUNICATIONS", "COMPLIANCE LABEL MAY BE", "CONNECTED TO THE HEADSET PORT"], spec=NARROW, wide=1.12)
+    rows(
+        s,
+        1.2,
+        14.8,
+        1.55,
+        1.4,
+        [
+            "AUSTRALIA WARNING",
+            "ONLY EQUIPMENT THAT HAS A",
+            "TELECOMMUNICATIONS",
+            "COMPLIANCE LABEL MAY BE",
+            "CONNECTED TO THE HEADSET PORT",
+        ],
+        spec=NARROW,
+        wide=1.12,
+    )
     s.text(1.2, 23.6, 1.6, "警告: 只有具有電信合格標籤的設備方可連接", CJK, PRINT)
     s.text(1.2, 25.7, 1.6, "警告: 只有具有电信合格标签的设备方可连接", CJK, PRINT)
     return s.done()
@@ -123,7 +171,20 @@ def recycling():
     s = mk.Sheet(64, 40, 18, BLACK)
     s.text(1.6, 3.6, 1.75, "802.11a/n無線LANを内蔵している場合,屋外でのご使用は 5.15-5.35GHz", CJK, PRINT)
     s.text(1.6, 5.8, 1.75, "電波法により禁止されています。本製品は鉛蓄電池を使用していません。", CJK, PRINT)
-    rows(s, 1.6, 9.6, 3.25, 3.05, ["This product contains Lithium Ion Battery, Lithium", "Battery and a lamp which contains mercury;", "dispose according to local, state, or federal laws."], spec=NARROW, wide=1.05)
+    rows(
+        s,
+        1.6,
+        9.6,
+        3.25,
+        3.05,
+        [
+            "This product contains Lithium Ion Battery, Lithium",
+            "Battery and a lamp which contains mercury;",
+            "dispose according to local, state, or federal laws.",
+        ],
+        spec=NARROW,
+        wide=1.05,
+    )
     s.text(2.6, 22.2, 2.5, "Z546", SANS, PRINT)
     tick_mark(s, 10.4, 21.2, 3.6, PRINT)
     s.text(13.0, 22.2, 2.5, "N14608", SANS, PRINT)
@@ -167,48 +228,100 @@ def strip(w, h, seed, inset=2.0):
 
 
 def charger():
-    """Label of the 65 W mains adapter, 88 x 40 mm; the two white strips belong to it."""
-    s = mk.Sheet(88, 40, 18, (24, 24, 26))
-    s.text(13.4, 5.6, 4.4, "AC Adapter", BOLD, PRINT)
-    s.text(43.5, 5.6, 4.0, "65W 20V", BOLD, PRINT)
-    mk.lenovo(s, 13.4, 11.6, 24, PRINT, (24, 24, 26))
-    s.text(38.6, 11.4, 1.6, "®", SANS, PRINT)
-    rows(s, 48, 8.6, 1.75, 1.5, ["MODEL: LENOVO 65W", "INPUT: 100-240V ~ 1.7A 50-60Hz", "OUTPUT: 20V == 3.25A", "MADE IN CHINA"], spec=SANS)
-    s.text(48, 15.7, 1.55, "輸入: 100-240V 1.7A 輸出: 20V 3.25A 中國製造", CJK, PRINT)
-    s.text(48, 17.6, 1.55, "输入: 100-240V 1.7A 输出: 20V 3.25A 中国制造", CJK, PRINT)
-    rows(s, 13.4, 14.3, 1.55, 1.3, ["FOR USE WITH I.T.E. ONLY", "This device complies with part 15 of the FCC Rules."], spec=NARROW)
-    triangle(s, 15.6, 20.0, 3.8, PRINT, "D")
-    triangle(s, 20.4, 20.0, 3.8, PRINT, "S")
-    triangle(s, 25.2, 20.0, 3.8, PRINT)
-    triangle(s, 18.0, 24.6, 3.8, PRINT, "F")
-    ce(s, 28.6, 22.4, 5.2, PRINT)
-    weee(s, 41.0, 21.6, 6.0, PRINT, False)
-    ul(s, 48.6, 22.6, 2.2, PRINT)
-    s.text(53.0, 23.4, 2.0, "US LISTED", BOLD, PRINT)
-    s.rect(63.6, 19.4, 70.0, 25.6, t=0.4, line=PRINT, r=1.0)
-    s.text(66.8, 23.6, 2.6, "GS", BOLD, PRINT, "ms")
-    fc(s, 72.6, 22.5, 4.4, PRINT)
-    s.oval(82.4, 22.4, 2.5, t=0.35, line=PRINT)
-    s.text(82.4, 23.4, 2.6, "PC", BOLD, PRINT, "ms")
-    s.rect(12.6, 28.4, 82.0, 38.8, (228, 226, 216), r=0.4)
-    bars(s, 15, 29.8, 79, 35.6, (24, 24, 26), 9)
-    s.rect(1.0, 1.2, 9.6, 38.8, (228, 226, 216), r=0.4)
-    k = (34, 34, 36)
-    s.text(5.3, 36.0, 1.5, "20V", BOLD, k, "ms")
-    for y, f in ((7.4, "b"), (18.4, "x"), (29.4, "h")):
-        if f == "b":
-            s.line([(1.9, y + 2.8), (5.3, y - 3.2), (8.7, y + 2.8), (1.9, y + 2.8)], 0.45, k)
-            s.line([(5.7, y - 1.3), (4.7, y + 0.8), (5.8, y + 0.5), (5.0, y + 2.3)], 0.45, k)
-        else:
-            s.oval(5.3, y, 3.4, t=0.45, line=k)
-            if f == "x":
-                for q in (-1, 1):
-                    s.line([(5.3 - 2.0, y - q * 2.0), (5.3 + 2.0, y + q * 2.0)], 0.5, k)
-            else:
-                s.line([(3.9, y - 1.8), (3.9, y + 1.8)], 0.5, k)
-                s.line([(6.7, y - 1.8), (6.7, y + 1.8)], 0.5, k)
-                s.line([(3.9, y), (6.7, y)], 0.5, k)
-    return s.done()
+    """Label of the 65 W mains adapter, 42.6 x 95 mm, head at the machine's lead; returned lying on its right side."""
+    pale, k = (228, 226, 216), (34, 34, 36)
+    s = mk.Sheet(42.6, 95, 18, (24, 24, 26))
+    s.text(1.3, 4.6, 3.5, "AC Adapter", BOLD, PRINT, wide=1.1)
+    s.text(40.6, 4.3, 2.9, "65W 20V", BOLD, PRINT, "rs")
+    mk.lenovo(s, 1.4, 9.9, 20.4, PRINT, (24, 24, 26))
+    for y in (6.2, 10.4, 14.5, 25.0):
+        s.line([(0.8, y), (41.4, y)], 0.18, PRINT)
+    rows(s, 23.0, 7.6, 1.6, 1.15, ["Registered Trademark", "of Lenovo"])
+    rows(s, 1.4, 12.0, 1.8, 1.3, ["Manufactured for Lenovo", "Product of China"])
+    rows(
+        s,
+        1.4,
+        16.4,
+        1.62,
+        1.35,
+        [
+            "MODEL: LENOVO 65W",
+            "INPUT: 100-240V ~ 1.7A 50-60Hz",
+            "OUTPUT: 20V == 3.25A",
+            "FOR USE WITH I.T.E. ONLY",
+            "This device complies with",
+            "part 15 of the FCC Rules.",
+        ],
+        spec=NARROW,
+        wide=1.1,
+    )
+    s.oval(34.6, 17.2, 2.9, 2.0, t=0.4, line=PRINT)
+    s.text(34.6, 18.0, 2.2, "PC", BOLD, PRINT, "ms")
+    s.oval(40.0, 22.4, 1.25, ink=pale)
+    s.text(1.4, 27.4, 1.55, "輸入: 100-240V 1.7A  中國製造", CJK, PRINT)
+    s.text(1.4, 29.6, 1.55, "输出: 20V 3.25A  中国制造", CJK, PRINT)
+    s.poly([(7.4, 30.6), (9.4, 32.3), (7.4, 34.0), (5.4, 32.3)], (120, 121, 123))
+    triangle(s, 11.4, 32.4, 2.8, PRINT)
+    s.oval(18.7, 32.4, 2.0, t=0.4, line=PRINT)
+    fc(s, 22.6, 32.3, 2.2, PRINT)
+    s.rect(1.0, 35.8, 7.4, 41.2, pale)  # quarter-round mark
+    s.arc(6.8, 41.0, 3.7, 180, 270, 1.7, (24, 24, 26))
+    for x in (11.6, 19.0):
+        s.poly([(x - 3.6, 41.2), (x, 35.6), (x + 3.6, 41.2)], pale)
+        s.poly([(x - 1.7, 38.6), (x + 1.7, 38.6), (x, 41.0)], (24, 24, 26))
+    s.text(11.6, 40.3, 1.5, "D", BOLD, pale, "ms")
+    s.text(19.0, 40.3, 1.5, "S", BOLD, pale, "ms")
+    s.oval(24.2, 36.8, 2.1, t=0.5, line=PRINT)
+    s.oval(30.0, 36.8, 1.8, t=0.4, line=PRINT)
+    s.oval(2.9, 43.6, 2.0, t=0.5, line=PRINT)
+    s.oval(7.6, 43.6, 2.0, ink=pale)
+    s.arc(7.9, 43.6, 1.0, 60, 300, 0.45, (24, 24, 26))
+    s.text(10.8, 45.0, 3.2, "N193", "P052", PRINT)
+    ul(s, 24.0, 44.8, 3.3, PRINT)
+    s.text(24.0, 49.6, 1.7, "LISTED", BOLD, PRINT, "ms")
+    s.text(28.2, 46.4, 1.5, "US", BOLD, PRINT)
+    s.rect(1.0, 46.2, 4.8, 49.4, (170, 171, 170))
+    s.oval(12.6, 50.6, 4.0, 2.7, t=0.45, line=PRINT)
+    s.text(12.6, 51.7, 2.9, "CCC", BOLD, PRINT, "ms")
+    weee(s, 4.0, 52.6, 5.6, PRINT, False)
+    s.rect(1.0, 57.2, 6.4, 58.8, pale)
+    ce(s, 8.0, 56.8, 5.4, PRINT)
+    s.rect(17.4, 51.8, 31.0, 59.6, (46, 46, 49), r=0.5)
+    rows(s, 22.0, 54.0, 1.7, 1.3, ["LEVEL IV", "EFFICIENCY"], spec=NARROW)
+    s.line([(1.8, 63.4), (5.0, 60.8)], 0.7, PRINT)
+    s.line([(1.8, 65.0), (5.0, 62.4)], 0.7, PRINT)
+    s.rect(5.8, 60.0, 17.2, 64.8, pale)
+    s.text(11.5, 62.7, 2.4, "SAFETY", "P052", k, "ms")
+    triangle(s, 21.4, 62.4, 3.4, (120, 121, 123))
+    s.text(27.4, 64.6, 5.2, "GS", BOLD, pale, "ms", wide=1.1)
+    s.text(27.8, 67.6, 1.9, "VDE", BOLD, PRINT, "ms")
+    small = [
+        "CAUTION: FOR INDOOR USE ONLY.",
+        "RISK OF ELECTRIC SHOCK.",
+        "DO NOT OPEN THE CASE.",
+        "ATTENTION: POUR USAGE",
+        "INTERIEUR SEULEMENT.",
+    ]
+    rows(s, 1.0, 67.4, 1.9, 1.35, small, spec=NARROW, wide=1.1)
+    s.rect(8.4, 77.8, 20.8, 82.0, pale)  # date strip, left blank on purpose
+    s.text(1.0, 80.6, 1.5, "DATE:", NARROW, PRINT)
+    s.oval(26.0, 78.4, 3.4, t=0.9, line=pale)
+    s.oval(26.0, 78.4, 1.7, ink=(130, 131, 132))
+    s.rect(31.4, 24.6, 41.4, 84, pale)  # bar strip down the right-hand side
+    tape = mk.Sheet(54, 6, 18, pale)
+    bars(tape, 0.5, 0, 53.5, 6, (24, 24, 26), 9)
+    tape = tape.im.rotate(-90, expand=True)  # drawn lying, stood up along the side
+    s.im.paste(tape, (round(32.2 * s.k), round(29 * s.k)))
+    s.poly([(0.4, 83.2), (41.4, 83.2), (41.4, 91.8), (39.4, 94.0), (0.4, 94.0)], pale)
+    s.line([(2.0, 91.4), (5.6, 85.6), (9.2, 91.4), (2.0, 91.4)], 0.45, k)
+    s.line([(6.0, 87.2), (5.0, 89.0), (6.1, 88.8), (5.3, 90.6)], 0.45, k)
+    for x in (17.6, 28.2):
+        s.oval(x, 88.6, 3.3, t=0.45, line=k)
+    for q in (-1, 1):
+        s.line([(17.6 - 2.1, 88.6 - q * 2.1), (17.6 + 2.1, 88.6 + q * 2.1)], 0.5, k)
+        s.line([(28.2 + q * 1.4, 86.9), (28.2 + q * 1.4, 90.3)], 0.5, k)
+    s.line([(26.8, 88.6), (29.6, 88.6)], 0.5, k)
+    return s.done().rotate(-90, expand=True)
 
 
 def badge():
@@ -235,23 +348,26 @@ def grid(w, h, draw, k=30, ink=WHITE):
     return s.done()
 
 
-def lights():
+def lights(lit):
     """The ten symbols over the hinge; lit as with the charger plugged in and the radio on."""
-    s = clear(52, 6.5, 30, (*OFF,))
+    s = clear(52, 6.5, 30, GREEN if lit else OFF)
     y = 3.25
     for x, f, on in ((113, mk.antenna, 1), (118.2, mk.bluetooth, 0), (123.4, mk.mast, 0), (140.2, mk.disk, 0), (145.2, mk.power, 1), (149.8, mk.battery, 1),
                      (154.6, mk.mains, 1), (159.4, mk.moon, 0)):  # fmt: skip
-        f(s, x - 110, y, 2.75, GREEN if on else OFF)
-    for x, t in ((130.6, "1"), (135.4, "A")):
+        if on == lit:
+            f(s, x - 110, y, 2.75, GREEN if on else OFF)
+    for x, t in () if lit else ((130.6, "1"), (135.4, "A")):
         mk.padlock(s, x - 110, y, 2.6, OFF, t)
     return s.done()
 
 
-def lidlights():
-    s = clear(25.4, 7.4, 30, GREEN)
-    s.rect(0.2, 0.2, 25.2, 7.2, t=0.35, line=(92, 94, 98), r=3.5)
+def lidlights(lit):
+    s = clear(25.4, 7.4, 30, GREEN if lit else OFF)
+    if not lit:
+        s.rect(0.2, 0.2, 25.2, 7.2, t=0.35, line=(92, 94, 98), r=3.5)
     for x, f, c in ((9.6, mk.battery, GREEN), (15.4, mk.mains, GREEN), (21.0, mk.moon, OFF)):
-        f(s, x, 3.7, 3.0, c)
+        if (c == GREEN) == bool(lit):
+            f(s, x, 3.7, 3.0, c)
     return s.done()
 
 
@@ -282,7 +398,14 @@ def artwork(a):
     def put(name, pic, atlas=at):
         out[name] = (atlas.add(pic), pic.width / pic.height)
 
-    for n, f in (("charger", charger), ("rating", rating), ("recycling", recycling), ("typeplate", typeplate), ("warning", warning), ("badge", badge)):
+    for n, f in (
+        ("charger", charger),
+        ("recycling", recycling),
+        ("rating", rating),
+        ("warning", warning),
+        ("typeplate", typeplate),
+        ("badge", badge),
+    ):  # tallest first
         put(n, f())
     put("strip1", strip(30, 5, 11))
     put("strip2", strip(37, 6.4, 12))
@@ -295,17 +418,38 @@ def artwork(a):
         out["swatch"][n] = ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
     at.im.convert("RGB").save(f"{a}/x200_plates.png")
 
-    g = [("lights", lights()), ("lidlights", lidlights())]
+    g = [("lights", lights(0)), ("lidlights", lidlights(0))]
+    # the lit symbols are prints of their own, cut close, so that they cover none of the others
+    for n, x0, x1, y0, y1, pic in (
+        ("lit_radio", 0.8, 5.4, 1.0, 5.5, lights(1)),
+        ("lit_power", 32.8, 47.2, 1.0, 5.5, lights(1)),
+        ("lit_lid", 7.4, 17.6, 1.5, 5.9, lidlights(1)),
+    ):
+        g.append((n, pic.crop(tuple(round(q * 30) for q in (x0, y0, x1, y1)))))
     g.append(("lenovo_strip", grid(21, 4.4, lambda s: mk.lenovo(s, 0.5, 4.0, 20))))
-    g.append(("lenovo_lid", grid(42.4, 8.6, lambda s: (mk.lenovo(s, 1.35, 7.95, 40, (92, 92, 94)), mk.lenovo(s, 1.2, 7.8, 40, (15, 15, 16), (15, 15, 16, 0))), 24, (15, 15, 16))))
+    g.append(
+        (
+            "lenovo_lid",
+            grid(
+                42.4,
+                8.6,
+                lambda s: (
+                    mk.lenovo(s, 1.35, 7.95, 40, (92, 92, 94)),
+                    mk.lenovo(s, 1.2, 7.8, 40, (15, 15, 16), (15, 15, 16, 0)),
+                ),
+                24,
+                (15, 15, 16),
+            ),
+        )
+    )
     g.append(("lenovo_bat", grid(24, 5, lambda s: mk.lenovo(s, 0.5, 4.5, 22, PRINT))))
     g.append(("badgeclear", badge_clear()))
     g.append(("x200", grid(13, 5, lambda s: s.text(6.5, 4.5, 5.6, "X200", NARROW, WHITE, "ms"))))
 
     def ultra(s):
-        for o, c in ((0.14, (112, 114, 118)), (0.0, (16, 16, 18))):
+        for o, c in ((0.2, (120, 122, 126)), (0.0, (11, 11, 12))):
             mk.waves(s, 2.6 + o, 2.1 + o, 5.4, c)
-            s.text(6.6 + o, 3.5 + o, 3.9, "UltraConnect", NBOLD, c, wide=0.8)
+            s.text(6.6 + o, 3.5 + o, 3.9, "UltraConnect", NBOLD, c, wide=0.84)
 
     g.append(("ultra", grid(24, 4.4, ultra, 30, (16, 16, 18))))
     for n, w, h, f, q in (("usb", 6.4, 3.6, mk.usb, 5.4), ("monitor", 4.8, 3.4, mk.screen, 4.0), ("net", 4.6, 4.4, mk.network, 4.0), ("card", 3.4, 4.2, mk.smartcard, 3.8),
@@ -315,12 +459,52 @@ def artwork(a):
     g.append(("v20", grid(7, 3, lambda s: s.text(3.5, 2.5, 3.0, "20V", BOLD, PRINT, "ms"), 30, PRINT)))
     for n, what, way in (("i_s", "s", 1), ("i_sk", "sk", 1), ("i_sl", "s", -1), ("i_skl", "sk", -1)):
         w = 2.8 + 4.8 * len(what)
-        g.append((n, grid(w, 3, lambda s, w=w, what=what, way=way: under_icons(s, 0.1 if way > 0 else w - 0.1, 1.5, what, way), 26, PRINT)))
-    g.append(("dockmark", grid(6, 5, lambda s: (s.line([(1.4, 4.0), (4.6, 0.8)], 0.4, PRINT), s.line([(0.6, 4.2), (4.6, 4.2)], 0.4, PRINT), s.poly([(1.0, 4.3), (1.4, 2.8), (2.6, 4.0)], PRINT)), 26, PRINT)))
+        g.append(
+            (
+                n,
+                grid(
+                    w,
+                    3,
+                    lambda s, w=w, what=what, way=way: under_icons(s, 0.1 if way > 0 else w - 0.1, 1.5, what, way),
+                    26,
+                    PRINT,
+                ),
+            )
+        )
+    g.append(
+        (
+            "dockmark",
+            grid(
+                6,
+                5,
+                lambda s: (
+                    s.line([(1.4, 4.0), (4.6, 0.8)], 0.4, PRINT),
+                    s.line([(0.6, 4.2), (4.6, 4.2)], 0.4, PRINT),
+                    s.poly([(1.0, 4.3), (1.4, 2.8), (2.6, 4.0)], PRINT),
+                ),
+                26,
+                PRINT,
+            ),
+        )
+    )
     g.append(("drop", grid(5, 7, drop, 26, PRINT)))
 
     def tx(s):
-        rows(s, 7.4, 2.4, 1.95, 1.8, ["TX FCC ID or IC Certification", "number for an installed WWAN", "transmitter card located under", "customer removable Keyboard"], spec=NARROW, wide=1.1)
+        rows(
+            s,
+            7.4,
+            2.4,
+            1.95,
+            1.8,
+            [
+                "TX FCC ID or IC Certification",
+                "number for an installed WWAN",
+                "transmitter card located under",
+                "customer removable Keyboard",
+            ],
+            spec=NARROW,
+            wide=1.1,
+        )
         s.poly([(5.6, 4.6), (3.4, 5.4), (5.6, 6.6)], PRINT)
         s.line([(1.0, 2.2), (1.0, 13)], 0.35, PRINT)
         s.line([(1.0, 8.0), (6.0, 8.0)], 0.35, PRINT)

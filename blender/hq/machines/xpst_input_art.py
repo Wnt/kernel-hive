@@ -41,7 +41,11 @@ def winkey(d, x, y, s, ink):
     for i in range(2):
         for j in range(2):
             a, b = x + s * (0.38 + 0.33 * i), y + s * (0.42 * j + 0.05 * (1 - i))
-            d.polygon([(a, b + s * 0.03), (a + s * 0.28, b), (a + s * 0.28, b + s * 0.36), (a, b + s * 0.39)], outline=ink, width=round(s * 0.05))
+            d.polygon(
+                [(a, b + s * 0.03), (a + s * 0.28, b), (a + s * 0.28, b + s * 0.36), (a, b + s * 0.39)],
+                outline=ink,
+                width=round(s * 0.05),
+            )
     for i in range(3):
         for j in range(4):
             a, b = x + s * (0.02 + 0.12 * i), y + s * (0.06 + 0.22 * j)
@@ -54,7 +58,15 @@ def menu(d, x, y, s, ink):
     d.rectangle((x, y, x + s * 0.78, y + s * 0.24), fill=ink)
     for i in (0.42, 0.6, 0.78):
         d.line((x + s * 0.14, y + s * i, x + s * 0.62, y + s * i), fill=ink, width=w)
-    d.polygon([(x + s * 0.55, y + s * 0.5), (x + s * 1.02, y + s * 0.98), (x + s * 0.78, y + s * 0.98), (x + s * 0.66, y + s * 1.2)], fill=ink)
+    d.polygon(
+        [
+            (x + s * 0.55, y + s * 0.5),
+            (x + s * 1.02, y + s * 0.98),
+            (x + s * 0.78, y + s * 0.98),
+            (x + s * 0.66, y + s * 1.2),
+        ],
+        fill=ink,
+    )
 
 
 def under(d, x, y, s, ink):
@@ -89,7 +101,12 @@ def legend(s):
     if s == "$|4€":
         return [("t", 3.2, 3.7, MID, "$"), ("t", 3.2, 8.3, MID, "4"), ("t", 6.4, 8.3, MID, "€")]
     if s == "Print":
-        return [("t", 1.2, 2.9, TINY, "Print"), ("t", 1.2, 5.1, TINY, "Screen"), ("t", 1.2, 8.1, TINY, "SysRq"), ("fn", 1.2, 5.9, 6.4, under)]
+        return [
+            ("t", 1.2, 2.9, TINY, "Print"),
+            ("t", 1.2, 5.1, TINY, "Screen"),
+            ("t", 1.2, 8.1, TINY, "SysRq"),
+            ("fn", 1.2, 5.9, 6.4, under),
+        ]
     if s == "Pause":
         return [("t", 1.4, 3.8, SMALL, "Pause"), ("t", 1.4, 6.9, SMALL, "Break"), ("fn", 1.4, 4.5, 6.4, under)]
     if "|" in s and len(s) == 3:
@@ -119,4 +136,40 @@ def led_panel():
         s.rect(x + 0.6, 5.0, x + 4.0, 6.2, (188, 206, 96) if i == 0 else (112, 110, 104))
         s.text(x - 1.6, 11.8, 2.9, t, "Nimbus Sans:bold", INK, wide=1.12)
         s.text(x - 1.6, 15.8, 2.9, "Lock", "Nimbus Sans:bold", INK, wide=1.12)
+    return s.done()
+
+
+def type_label():
+    """Label under the keyboard, 70 x 55 mm: wording and marks of the RT7D5JTW's, every number left out."""
+    paper = (176, 180, 190)
+    s = Sheet(70, 55, 14, paper)
+    b = "Nimbus Sans:bold"
+    s.logo(45.5, 4.0, 19.5, INK, paper)
+    s.text(8.4, 14.7, 2.1, "This device complies with Canada ICES-003 Class B.")
+    s.arc(11.6, 20.4, 3.0, 40, 330, 1.5)  # C-Tick
+    s.poly([(9.8, 19.6), (12.0, 22.4), (15.0, 17.0), (13.6, 16.9), (11.9, 20.0), (10.8, 18.6)])
+    s.logo(16, 20.4, 9.6, INK, paper)
+    s.text(33.5, 22.6, 6.6, "RU", "Nimbus Sans:bold:oblique", anchor="ms", wide=1.1)
+    s.text(27.6, 22.9, 2.0, "®", anchor="ls")
+    s.oval(48.4, 20.4, 3.4, t=0.8)
+    s.text(48.8, 21.6, 3.6, "SA", b, anchor="ms")
+    s.arc(59.6, 20.2, 2.6, 95, 265, 0.7)
+    s.arc(65.4, 20.2, 2.6, 95, 265, 0.7)
+    s.line([(63.0, 20.2), (65.2, 20.2)], 0.7)
+    s.text(55.6, 27.2, 1.7, "5 VDC")
+    s.text(55.6, 29.4, 1.7, "75mA MAX.")
+    s.oval(14.6, 30.8, 8.0, 4.2, t=0.25)
+    s.oval(14.6, 30.8, 5.4, 2.5, t=0.25)
+    s.text(14.6, 31.7, 2.6, "EMI(B)", anchor="ms")
+    s.rect(28.6, 28.6, 38.8, 34.8, t=0.35, r=0.6)
+    s.rect(29.6, 29.6, 37.8, 33.8, t=0.25, r=0.6)
+    s.text(33.7, 32.8, 3.4, "VCCI", "Nimbus Sans:oblique", anchor="ms", wide=0.9)
+    s.rect(43, 28.6, 52.4, 35.2, INK, r=1.2)
+    s.text(47.7, 34.2, 6.0, "GS", b, paper, "ms")
+    s.arc(59, 33.6, 3.0, 40, 330, 0.7)
+    s.text(57.4, 35.2, 4.6, "P", b, anchor="ms")
+    s.text(63.2, 34.6, 3.2, "T", b, anchor="ms")
+    s.text(5.6, 45.0, 1.95, "The Windows logo is a registered trademark of Microsoft Corporation.")
+    s.text(6.6, 47.9, 2.25, "WARNING:   IMPROPER OR PROLONGED KEYBOARD", track=0.06)
+    s.text(20.0, 51.0, 2.25, "USE MAY RESULT IN INJURY", track=0.06)
     return s.done()

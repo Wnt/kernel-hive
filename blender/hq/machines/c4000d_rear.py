@@ -23,7 +23,15 @@ RING = [
     ("usb3", 5.0, 87, None), ("usb3", 12.6, 87, None), ("rj", 24.2, 87, None),
     *(("jack", 6.5 + 13.0 * i, c, None) for c in (109, 123, 137) for i in range(2)),
 ]  # fmt: skip
-SIZE = {"btn": (8, 8), "usb2": (6.2, 13.7), "usb3": (6.2, 13.7), "hdmi": (6, 15.6), "dp": (6.2, 17.6), "opt": (9.6, 9.6), "rj": (14.6, 13.4)}
+SIZE = {
+    "btn": (8, 8),
+    "usb2": (6.2, 13.7),
+    "usb3": (6.2, 13.7),
+    "hdmi": (6, 15.6),
+    "dp": (6.2, 17.6),
+    "opt": (9.6, 9.6),
+    "rj": (14.6, 13.4),
+}
 JACK = ("pink", "orange", "lgreen", "black", "blue", "grey")
 
 
@@ -57,7 +65,9 @@ def outline(*pts):
 def box_cut(rx0, dz0, rx1, dz1, r, y0, y1, seg=2):
     x0, z0 = R(rx0, dz0)
     x1, z1 = R(rx1, dz1)
-    return geo.prism("c", geo.rrect(abs(x1 - x0), abs(z1 - z0), r, seg, (x0 + x1) / 2, (z0 + z1) / 2), "y", y0, y1, None)
+    return geo.prism(
+        "c", geo.rrect(abs(x1 - x0), abs(z1 - z0), r, seg, (x0 + x1) / 2, (z0 + z1) / 2), "y", y0, y1, None
+    )
 
 
 GS, GC = 8.33, 7.28  # triangle side and column of the rear grille
@@ -65,15 +75,49 @@ SPANS = [(5, 12)] * 2 + [(0, 17)] * 12 + [(5, 12)] * 2
 
 
 def corner(cx, cz, a0, r=6, n=4):
-    return [(cx + r * math.cos(math.radians(a0 + 90 * i / n)), cz - r * math.sin(math.radians(a0 + 90 * i / n))) for i in range(n + 1)]
+    return [
+        (cx + r * math.cos(math.radians(a0 + 90 * i / n)), cz - r * math.sin(math.radians(a0 + 90 * i / n)))
+        for i in range(n + 1)
+    ]
 
 
 def pocket_line():
     """Recess outline: the I/O leg above, the wider slot part below; the inner corner is a soft curve."""
     pts = [*corner(77, 30, 0, 6)[::-1], (83, 176)]
     pts += [(84.5, 182.5), (89, 186.5)]
-    pts += [*[(a, b) for a, b in ((139, 186.5), (141, 187.2), (142, 189))], (142, 329), (141, 331), (139, 332), (33, 332), (31, 330), (31, 26), (33, 24)]
+    pts += [
+        *[(a, b) for a, b in ((139, 186.5), (141, 187.2), (142, 189))],
+        (142, 329),
+        (141, 331),
+        (139, 332),
+        (33, 332),
+        (31, 330),
+        (31, 26),
+        (33, 24),
+    ]
     return pts
+
+
+PSU_SLOTS = ((41.8, 355.2), (182.8, 355.4), (180.4, 427.4), (41.8, 427.2))
+PSU_SCREWS = ((66.0, 354.2), (184.0, 364.6), (43.6, 427.0), (183.0, 427.6))  # the four the mounted supply uses
+
+
+def psu_line():
+    """Opening of the power supply: stepped corners, a notch over the inlet, one beside the upper right corner, a pierced round tab below."""
+
+    def notch(cx, cy, r, a0, a1, n=6):
+        return [
+            (
+                cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)),
+                cy + r * math.sin(math.radians(a0 + (a1 - a0) * i / n)),
+            )
+            for i in range(n + 1)
+        ]
+
+    top, low = 356.6, 428.7
+    return [(41.7, 360.2), (50.4, 360.2), (51.2, 359.4), (51.2, top), (63.6, top), *notch(66, 354.2, 2.4, 180, 360), (68.4, top), (177.8, top), (177.8, 360.2), (179.0, 361.6),
+            (181.2, 361.6), *notch(183.4, 364.2, 2.6, -90, 90, 5), (181.4, 366.8), (181.4, 369), (183.7, 369), (183.7, 420.6), (175.0, 420.6), (171.6, 424.6), (170.2, low), (161.6, low),
+            *notch(156.6, 427.2, 5.0, 17, -197, 8), (151.6, low), (50.0, low), (50.0, 424), (48.4, 421.8), (41.7, 421.8)]  # fmt: skip
 
 
 def wall(m, arts):
@@ -87,38 +131,82 @@ def wall(m, arts):
     cuts = [geo.prism("c", outline(*pocket_line()), "y", y0, y1, None), geo.prism("c", grille, "y", y0, y1, None)]
     for rx in (94.5, 200.5):
         cuts += [box_cut(rx - 2.4, 24.5, rx + 2.4, 57, 2.3, y0, y1), box_cut(rx - 2.4, 130, rx + 2.4, 161, 2.3, y0, y1)]
-    cuts += [box_cut(178.9, 174.5, 183.1, 192, 2, y0, y1), box_cut(167, 229, 181, 331, 0.6, y0, y1), box_cut(188, 229, 202, 331, 0.6, y0, y1)]
-    psu = [(41.7, 357), (44, 357), (44, 354), (181, 354), (181, 357), (183.7, 357), (183.7, 426), (181, 426), (181, 428.7), (44, 428.7), (44, 426), (41.7, 426)]
-    cuts.append(geo.prism("c", outline(*psu), "y", y0, y1, None))
+    cuts += [
+        box_cut(178.9, 174.5, 183.1, 192, 2, y0, y1),
+        box_cut(167, 229, 181, 331, 0.6, y0, y1),
+        box_cut(188, 229, 202, 331, 0.6, y0, y1),
+    ]
+    cuts += [box_cut(rx - 3.9, dz - 2.2, rx + 3.9, dz + 2.2, 2.15, y0, y1, 4) for rx, dz in PSU_SLOTS]
+    cuts.append(box_cut(154.1, 425.1, 159.1, 430.1, 2.45, y0, y1, 4))
+    cuts.append(geo.prism("c", outline(*psu_line()), "y", y0, y1, None))
     geo.cut(w, cuts)
     out.append(w)
     for y in (B - 1.1, B - 0.02):
         out += [geo.move(o, (W, 0, 0)) for o in case.columns(m, 91, GC, gz, GS, SPANS, y, 1, -1, "lat2")]
     for rx in (14.5, 213.3):  # folds beside the doors, drawn as dark lines
-        out.append(sw(geo.face("fold", geo.xz(outline((rx - 0.45, 14), (rx + 0.45, 14), (rx + 0.45, 436), (rx - 0.45, 436)), B + 0.04), (0, 1, 0), m["print"]), m, arts, "void"))
+        out.append(
+            sw(
+                geo.face(
+                    "fold",
+                    geo.xz(outline((rx - 0.45, 14), (rx + 0.45, 14), (rx + 0.45, 436), (rx - 0.45, 436)), B + 0.04),
+                    (0, 1, 0),
+                    m["print"],
+                ),
+                m,
+                arts,
+                "void",
+            )
+        )
     # raised rims: fan slots, supply opening
     for rx in (94.5, 200.5):
         for a, b in ((24.5, 57), (130, 161)):
             x, z = R(rx, (a + b) / 2)
-            q = [geo.xz(geo.rrect(ww, b - a + e, ww / 2 - 0.05, 3, x, z), y) for ww, e, y in ((8.2, 3.4, B - 0.1), (6.8, 2.0, B + 0.7), (5.0, 0.2, B + 0.5), (4.8, 0, B - 1))]
+            q = [
+                geo.xz(geo.rrect(ww, b - a + e, ww / 2 - 0.05, 3, x, z), y)
+                for ww, e, y in ((8.2, 3.4, B - 0.1), (6.8, 2.0, B + 0.7), (5.0, 0.2, B + 0.5), (4.8, 0, B - 1))
+            ]
             out.append(geo.loft("slot", q, k, False, False))
         for dz in (29, 134):
             out += screw(m, arts, rx, dz, 3.4)
     x, z = R(114, 391.5)
-    q = [geo.xz(geo.rrect(ww, h, r, 3, x, z), y) for ww, h, r, y in ((163, 92, 5, B - 0.1), (160, 89, 4, B + 1.2), (156, 85, 3, B + 1.2), (153, 82, 2, B - 0.1))]
+    q = [
+        geo.xz(geo.rrect(ww, h, r, 3, x, z), y)
+        for ww, h, r, y in ((163, 92, 5, B - 0.1), (160, 89, 4, B + 1.2), (156, 85, 3, B + 1.2), (153, 82, 2, B - 0.1))
+    ]
     out.append(geo.loft("emboss", q, k, False, False))
-    for rx, dz in ((20.5, 185.5), (20.5, 321), (20, 50), (77.5, 18), (126, 183), (151, 196), (151, 316), (64, 338), (127.5, 338), (201, 354), (201, 416)):
+    for rx, dz in (
+        (20.5, 185.5),
+        (20.5, 321),
+        (20, 50),
+        (77.5, 18),
+        (126, 183),
+        (151, 196),
+        (151, 316),
+        (64, 338),
+        (127.5, 338),
+        (201, 354),
+        (201, 416),
+    ):
         out += rivet(m, arts, rx, dz)
     for rx in (39.5, 188):
         out += screw(m, arts, rx, 5, 3.0)
     out += screw(m, arts, 181, 196, 3.8)
     for rx, dz in ((10.8, 36), (219, 36), (11, 407.5), (219, 407)):
         out += thumb(m, arts, rx, dz)
-    out.append(geo.decal("label", 84, 9.2, (*_p(124, 173, B + 0.06),), (-1, 0, 0), (0, 0, 1), m["dec2"], arts["label"][0]))
+    out.append(
+        geo.decal("label", 84, 9.2, (*_p(124, 173, B + 0.06),), (-1, 0, 0), (0, 0, 1), m["dec2"], arts["label"][0])
+    )
     fx, fz = R(149.3, 94)
     out += case.fan(m, arts, fx, fz, B - 28.5, B - 3.5, 1, "fanlbl")
-    for rx0, dz0, rx1, dz1, y in ((86, 8, 213, 186, B - 29.2), (174, 170, 188, 200, B - 27), (31, 186, 141, 331, B - POCKET - 3), (165, 228, 204, 332, B - 3.4)):
-        out.append(geo.face("veil", geo.xz(outline((rx0, dz0), (rx1, dz0), (rx1, dz1), (rx0, dz1)), y), (0, 1, 0), m["veil"]))
+    for rx0, dz0, rx1, dz1, y in (
+        (86, 8, 213, 186, B - 29.2),
+        (174, 170, 188, 200, B - 27),
+        (31, 186, 141, 331, B - POCKET - 3),
+        (165, 228, 204, 332, B - 3.4),
+    ):
+        out.append(
+            geo.face("veil", geo.xz(outline((rx0, dz0), (rx1, dz0), (rx1, dz1), (rx0, dz1)), y), (0, 1, 0), m["veil"])
+        )
     out += recess(m, arts)
     out += upright(m, arts)
     return out
@@ -132,7 +220,10 @@ def _p(rx, dz, y):
 def screw(m, arts, rx, dz, r, y=B):
     """Black pan head with a cross."""
     x, z = R(rx, dz)
-    q = [geo.xz([(x + d * math.cos(t), z + d * math.sin(t)) for t in up.ring(12)], y + e) for d, e in ((r, -0.4), (r, 0.9), (r * 0.8, 1.7), (r * 0.5, 2.0))]
+    q = [
+        geo.xz([(x + d * math.cos(t), z + d * math.sin(t)) for t in up.ring(12)], y + e)
+        for d, e in ((r, -0.4), (r, 0.9), (r * 0.8, 1.7), (r * 0.5, 2.0))
+    ]
     out = [geo.loft("scr", q, m["black"], False, True)]
     for a in (0, 90):
         b = geo.box("x", (r * 1.0, 0.1, 0.8), (0, 0, -0.4), m["print"], 0)
@@ -142,15 +233,31 @@ def screw(m, arts, rx, dz, r, y=B):
 
 def rivet(m, arts, rx, dz):
     x, z = R(rx, dz)
-    q = [geo.xz([(x + d * math.cos(t), z + d * math.sin(t)) for t in up.ring(12)], B + e) for d, e in ((3.2, -0.2), (3.0, 0.5), (2.2, 0.9), (1.2, 0.9), (1.1, 0.2))]
+    q = [
+        geo.xz([(x + d * math.cos(t), z + d * math.sin(t)) for t in up.ring(12)], B + e)
+        for d, e in ((3.2, -0.2), (3.0, 0.5), (2.2, 0.9), (1.2, 0.9), (1.1, 0.2))
+    ]
     return [geo.loft("riv", q, m["black"], False, True)]
 
 
 def thumb(m, arts, rx, dz):
     """Captive knurled screw with its lime ring."""
     x, z = R(rx, dz)
-    pts = [(x + (4.6 if i % 2 else 4.2) * math.cos(t), z + (4.6 if i % 2 else 4.2) * math.sin(t)) for i, t in enumerate(up.ring(32))]
-    out = [geo.loft("thumb", [geo.xz(pts, B + 2.6), geo.xz(pts, B + 11.4), geo.xz([(x + (a - x) * 0.86, z + (b - z) * 0.86) for a, b in pts], B + 12.2)], m["black"])]
+    pts = [
+        (x + (4.6 if i % 2 else 4.2) * math.cos(t), z + (4.6 if i % 2 else 4.2) * math.sin(t))
+        for i, t in enumerate(up.ring(32))
+    ]
+    out = [
+        geo.loft(
+            "thumb",
+            [
+                geo.xz(pts, B + 2.6),
+                geo.xz(pts, B + 11.4),
+                geo.xz([(x + (a - x) * 0.86, z + (b - z) * 0.86) for a, b in pts], B + 12.2),
+            ],
+            m["black"],
+        )
+    ]
     out.append(sw(geo.cylinder("lring", 4.75, B + 0.2, B + 2.7, "y", m["print"], (x, z), 20), m, arts, "lime"))
     return out + screw(m, arts, rx, dz, 3.0, B + 11.6)
 
@@ -183,7 +290,9 @@ def upright(m, arts):
     k = m["black"]
     out = []
     for rx in (174, 195):
-        out.append(geo.decal("vcover", 14, 96, _p(rx, 279, B - 1.6), (-1, 0, 0), (0, 0, 1), m["dec2"], arts["vcover"][0]))
+        out.append(
+            geo.decal("vcover", 14, 96, _p(rx, 279, B - 1.6), (-1, 0, 0), (0, 0, 1), m["dec2"], arts["vcover"][0])
+        )
         x, z = R(rx, 339.5)
         out.append(geo.box("vfoot", (13.4, 1.6, 9), (x, B + 0.8, z), k, 0.3, 1))
         x, z = R(rx - 1.5 if rx < 180 else rx - 5, 224)
@@ -191,7 +300,10 @@ def upright(m, arts):
         for i, t in enumerate(up.ring(28)):
             r = 5.6 if i % 2 else 5.1
             h.append((x + r * math.cos(t), B + 7.4 + r * math.sin(t)))
-        rings = [geo.xy([(x + (a - x) * f, B + 7.4 + (b - B - 7.4) * f) for a, b in h], z + e) for f, e in ((0.8, 0), (1, 0.7), (1, 9.2), (0.8, 10))]
+        rings = [
+            geo.xy([(x + (a - x) * f, B + 7.4 + (b - B - 7.4) * f) for a, b in h], z + e)
+            for f, e in ((0.8, 0), (1, 0.7), (1, 9.2), (0.8, 10))
+        ]
         out.append(geo.loft("knurl", rings, k))
         out.append(sw(geo.box("x", (6.4, 1, 0.1), (x, B + 7.4, z + 10), m["print"], 0), m, arts, "deep"))
     x, z = R(182.5, 224)
@@ -212,7 +324,10 @@ def fitted(m, arts):
     arts = {**arts, "usbw": arts["usb3"], "usbk": arts["usb2"]}
     y = B - POCKET - 0.9
     x, z = R(*IO)
-    out = [geo.decal("shield", 44.4, 158.4, (x, y, z), (-1, 0, 0), (0, 0, 1), m["dec2"], arts["shield"][0]), sw(geo.box("shieldb", (43, 1, 155), (x, y - 5, z - 77.5), m["print"], 0), m, arts, "void")]
+    out = [
+        geo.decal("shield", 44.4, 158.4, (x, y, z), (-1, 0, 0), (0, 0, 1), m["dec2"], arts["shield"][0]),
+        sw(geo.box("shieldb", (43, 1, 155), (x, y - 5, z - 77.5), m["print"], 0), m, arts, "void"),
+    ]
     n = 0
     for kind, h, c, _t in RING:
         x, z = R(BOARD + h, IO[1] - 79.4 + c)
@@ -232,11 +347,32 @@ def fitted(m, arts):
             out.append(geo.decal(kind, w - 0.4, t - 0.4, (x, y - 1.6, z), (0, 0, 1), (1, 0, 0), m["print"], q))
         elif kind == "opt":
             out.append(geo.decal("opt", 8.4, 8.4, (x, y + 0.7, z), (0, 0, 1), (1, 0, 0), m["print"], arts["opt"][0]))
-            out.append(geo.loft("optr", [geo.xz(geo.rrect(d, d, 0.6, 1, x, z), y + e) for d, e in ((9.6, -0.2), (9.6, 1.0), (8.3, 1.0), (8.3, 0.4))], m["black"], False, False))
+            out.append(
+                geo.loft(
+                    "optr",
+                    [
+                        geo.xz(geo.rrect(d, d, 0.6, 1, x, z), y + e)
+                        for d, e in ((9.6, -0.2), (9.6, 1.0), (8.3, 1.0), (8.3, 0.4))
+                    ],
+                    m["black"],
+                    False,
+                    False,
+                )
+            )
         elif kind == "btn":
-            out.append(sw(geo.cylinder("btn", 2.9, y - 1, y + 1.8, "y", m["print"], (x, z), 16, 0.3), m, arts, "red" if h > 10 else "black"))
+            out.append(
+                sw(
+                    geo.cylinder("btn", 2.9, y - 1, y + 1.8, "y", m["print"], (x, z), 16, 0.3),
+                    m,
+                    arts,
+                    "red" if h > 10 else "black",
+                )
+            )
         else:
-            q = [geo.xz([(x + d * math.cos(t), z + d * math.sin(t)) for t in up.ring(16)], y + e) for d, e in ((4.3, -0.3), (4.3, 1.6), (3.9, 2.0), (2.3, 2.0), (1.8, 1.4), (1.8, -3))]
+            q = [
+                geo.xz([(x + d * math.cos(t), z + d * math.sin(t)) for t in up.ring(16)], y + e)
+                for d, e in ((4.3, -0.3), (4.3, 1.6), (3.9, 2.0), (2.3, 2.0), (1.8, 1.4), (1.8, -3))
+            ]
             out.append(sw(geo.loft("jack", q, m["print"], False, False), m, arts, JACK[n]))
             out.append(sw(geo.face("jackw", q[-1], (0, 1, 0), m["print"]), m, arts, "deep"))
             n += 1
@@ -270,7 +406,17 @@ def card_bracket(m, arts):
                 out += up.dvi(m, arts, x, z, y)
                 continue
             w, t = (13.9, 4.4) if kind == "hdmi" else (15.9, 4.7)
-            face = up.chamfer(x, z, w, t, 0.3, 1.4) if kind == "hdmi" else [(x - w / 2, z - t / 2), (x + w / 2, z - t / 2), (x + w / 2, z + t / 2 - 0.1), (x - w / 2 + 2, z + t / 2), (x - w / 2, z + t / 2 - 2)]
+            face = (
+                up.chamfer(x, z, w, t, 0.3, 1.4)
+                if kind == "hdmi"
+                else [
+                    (x - w / 2, z - t / 2),
+                    (x + w / 2, z - t / 2),
+                    (x + w / 2, z + t / 2 - 0.1),
+                    (x - w / 2 + 2, z + t / 2),
+                    (x - w / 2, z + t / 2 - 2),
+                ]
+            )
             out.append(up.shell(m, face, 0.5, y - 0.4, y + 0.7, 3.4))
             out.append(up.plate(m, arts, kind, face, y - 2.4))
     return out
@@ -284,10 +430,11 @@ def supply(m, arts):
     ix, iz = R(60.2, 389)
     sx, sz = R(83, 389)
     out += up.inlet(m, ix, iz, y - 0.4)
-    # the switch stands on its end between the inlet and the grille
-    out += [geo.move(o, rot=(0, 90, 0), about=(sx, 0, sz)) for o in up.mains_switch(m, arts, sx, sz, y - 0.4)]
+    # the switch stands on its end between the inlet and the grille, I on top, resting on it
+    out += [geo.move(o, rot=(0, -90, 0), about=(sx, 0, sz)) for o in up.mains_switch(m, arts, sx, sz, y - 0.4)]
     qx, qz = R(169.5, 396.6)
     out.append(geo.box("bt", (12, 3, 12), (qx, y + 0.6, qz - 6), m["black"], 0.6, 2))
-    for rx, dz in ((46, 358), (180, 358), (46, 424.5), (180, 424.5)):
+    out.append(geo.box("bt", (7.6, 1.6, 7.6), (qx, y + 2.6, qz - 3.8), m["black"], 0.5, 2))
+    for rx, dz in PSU_SCREWS:
         out += screw(m, arts, rx, dz, 3.4)
     return out
