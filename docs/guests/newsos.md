@@ -3,7 +3,7 @@
 **Status 2026-08-18: LISTED.** `streamhost@newsos` is live and published (slot
 148 / UDP 54148): keyboard fixed, `labctl exec` (serialcsh_e) and the `demo`
 login working, hero + exhibition notes + a Sony NEWS hardware gallery in place.
-Still open: pointer plane (open-loop only), golden/idle-pause (no save state in
+Still open: golden/idle-pause (no save state in
 the driver).
 
 ## What it is
@@ -119,8 +119,21 @@ via `darklaunch-station.py publish newsos --rig … --entry entry.json`;
 Bound via the base ctlsock module (`MAME_CTL_PTR_PORTS=:hid`; the NEWS HLE
 mouse uses MAME's default `mouse_{buttons,x_axis,y_axis}` port names, so no
 ptr-tags patch). No hardware cursor, so MOVEA degrades to open-loop dead
-reckoning — made 1:1 by `-a 1 -t 1` on the X server (in `/etc/sxdm/Xservers`;
-`xset m 1 1` covers a running session too). **Binding the pointer freezes the
+reckoning, which needs two things to land where the visitor points:
+
+- **1:1 motion.** `-a 1 -t 1` on the X server (`/etc/sxdm/Xservers`) only lasts
+  until the server's first reset. X resets to its default 2/1 acceleration
+  whenever its last client leaves, which is what the greeter does at login.
+  So `/etc/sxdm/Xsession` reads `mwm & (sleep 5; /usr/bin/X11/xset m 1 1) &`:
+  `xset` must run while another client is connected, or its own exit resets it
+  again. The original is `Xsession.orig` beside it (2026-12-23).
+- **A known origin.** The daemon's homing at connect runs during the boot,
+  before the guest has a mouse, so X's own start point (280,196) stayed in
+  every later target. `SH_MAMESOCK_PTR_GRID` in the fixture homes on the first
+  movement instead. Its command sequence was proven on a clone; X also returns
+  the pointer to (280,196) at logout, and the 30 s re-home covers that.
+
+**Binding the pointer freezes the
 ROM monitor's `bo`** (measured 2026-08-18): the daemon's connect-time homing
 slam reaches the guest before the OS driver attaches, so drive the ROM
 monitor with the daemon detached, or let Automatic Boot skip the monitor
@@ -183,10 +196,6 @@ no-HUP), which is all this station ever does — reset = relaunch, no savestate.
 
 ## Open
 
-- **Pointer**: `news_hid` exposes `mouse_x_axis`/`mouse_y_axis`/buttons and
-  ctlsock reports "MOVEA unsupported (no cursor items)" — the relative
-  axis path (`mame-ctlsock-ptr-tags.patch`, irix's shape) is the next step
-  once X is up; until then the exhibit is keyboard-only.
 - Golden: none possible (no save state); "checkpoint" = the installed disk
   + Automatic Boot DIP + `/fastboot`. Standby (`SH_IDLE_PAUSE_SECS=60`) is ON
   since 2026-09-02, with `MAME_NATIVE_STANDBY_DELAY_S=200`: the launcher's

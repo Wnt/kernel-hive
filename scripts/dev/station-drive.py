@@ -35,6 +35,8 @@ Verbs (consumed left to right after `--`):
     down X Y [BTN]        press and hold at a point      (up X Y [BTN] releases)
     wheel DY              wheel up (+) / down (-) notches
     key NAME[+NAME...]    one chord by name: enter, esc, f1, ctrl+alt+del, a, 1
+    keydown NAME          hold one key (meta, shift...) while other verbs run;
+    keyup NAME            always release it in the same call
     type TEXT             US-ASCII text, paced
     pause MS              inter-event pacing ONLY. Never use it to wait for the
                           guest — that is fb-wait.py's job (rule 14).
@@ -114,6 +116,7 @@ XT = {
     "slash": 0x35,
     "rshift": 0x36,
     "alt": 0x38,
+    "meta": 0xE05B,
     "space": 0x39,
     "capslock": 0x3A,
     "f1": 0x3B,
@@ -347,6 +350,12 @@ def run_verbs(d, verbs):
             if i >= len(verbs):
                 raise SystemExit("station-drive: key expects a chord")
             d.chord(verbs[i].split("+"))
+            i += 1
+        elif v in ("keydown", "keyup"):
+            if i >= len(verbs) or verbs[i] not in XT:
+                raise SystemExit(f"station-drive: {v} expects one key name")
+            d.key(XT[verbs[i]], v == "keydown")
+            time.sleep(d.gap)
             i += 1
         elif v == "type":
             if i >= len(verbs):

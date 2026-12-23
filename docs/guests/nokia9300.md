@@ -547,6 +547,13 @@ the overlay dir, regenerate its `MANIFEST.sha256`, run `tiles/nokia9300.sh --gol
 
 ## Known gaps / OPEN
 
+- **Desk › Nokia.com does nothing** (2026-12-23): the ROM's web link
+  (`http://am.mobile.nokia.com/am`) opens no application, with Web running or
+  not, and logs nothing. The same address opens from Web's own home page.
+- **Tools › Conn. manager freezes the phone** for about a minute with a blank
+  window, then Desk returns; F5-F12 do not answer meanwhile. The log fills with
+  `[Service.Esock]: Unimplemented socket connection opcode: 93`. Both need work in
+  the emulator, not in the golden.
 - **Kiosk verbs.** `ekactl list`, `focus` and `switch` read the ROM window
   server through the ROM window bridge; it answers `ERR ROM window bridge not
   ready` until SysState publishes its first snapshot. `quit` does not depend on

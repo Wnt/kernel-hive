@@ -138,13 +138,18 @@ without the reconnect leaves the wire silent (measured: 150 s, gateway-side TCP
 probes only), which is the zombie of the section above with the checkbox
 showing ON.
 
-Two scene details decide whether the guard accepts the capture:
+Three scene details decide whether the guard accepts the capture:
 
 - **HiveBot's greeting makes the message window flash** (title bar and taskbar
   button), forever, until the window is activated once. A flashing scene is not
   idle-stable and the guard refuses it. Activate the message window, then move
   focus to the contact list (`ControlFocus` on its `ListBox1`: no caret, nothing
   to blink). `win95-kit.sh still` asks the guard's question in advance.
+- **Put the message window where no icon is.** ICQ opens it over the two icon
+  columns; `w9x-ui.py --station win95 move 'Message Session' 560 320` (in the
+  golden since 2026-12-23) leaves the whole desktop to the visitor. The *ICQ Shared
+  Files* icon needs the folder `C:\Program Files\ICQ\shared files`, which 2000b
+  does not create itself.
 - **Give the guard a probe that moves the screen**: text typed into ICQ's small
   search box stays under its SSIM bar. With the UI agent in the golden:
   `CPG_DIRTY_CMD='python3 <repo>/scripts/dev/w9x-ui.py --station win95 run "notepad.exe C:\\WINDOWS\\TIPS.TXT"'`.
@@ -234,8 +239,8 @@ The clone disk proven above was promoted to the station following the
 
 ## Disposition — golden lineage & rollback (FULL paths)
 
-- **LIVE golden:** internal snapshot `golden` (2026-12-21, the vmdisp9x display
-  driver capture, [`docs/guests/win9x.md`](../../guests/win9x.md)) in
+- **LIVE golden:** internal snapshot `golden` (2026-12-23: the scene tidied, on top of the
+  2026-12-21 vmdisp9x display driver capture, [`docs/guests/win9x.md`](../../guests/win9x.md)) in
   `/data/vms/streamhost/stations/win95/win95-golden.qcow2` — clean 1280×1024
   desktop, **ICQ 2000b build 3281 signed in as `95000`** (Simple Mode, roster
   by name, *Keep connection alive* ON and pinging, Server Host `10.99.0.2:5190`),

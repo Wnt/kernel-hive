@@ -199,6 +199,20 @@ their backslashes eaten, `-EncodedCommand` does not).
 3. **Windows Update disabled** (`wuauserv` + `UsoSvc` Disabled, `NoAutoUpdate=1`)
    — with no route out it would retry forever and pop toasts nobody can dismiss.
 
+## What a visitor clicks (2026-12-23, LIVE)
+
+With no internet these gave an error or nothing, and are unpinned in the golden (the
+apps stay installed, under Start, All): from the taskbar Microsoft 365 Copilot
+("ran into a problem"), Microsoft Store ("Check your connection") and Outlook (a .NET
+"Unhandled exception" box); from Start also Outlook, Store, Xbox, WhatsApp and
+LinkedIn. OneDrive's "Turn On Windows Backup" toast came a minute after each restore:
+answered "No thanks" in the golden. Edge is kept; it opens on its first-run page and
+has no web to show.
+
+The taskbar clock can turn over during a recapture, so it is masked:
+`CPG_SETTLE=8 CPG_MASK="1196,756,70x40 taskbar clock: ..." checkpoint-guard recapture win11`
+(about seven minutes).
+
 ## Network: link up, no internet
 
 `-netdev user,id=n0,restrict=on`. SLIRP still answers DHCP, so the adapter is up

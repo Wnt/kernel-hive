@@ -381,6 +381,15 @@ restored memory image anyway).
 
 ## Remaining work (tracked in w2kalpha-HANDOFF.md)
 
+Found by using the station as a visitor on 2026-12-23, to repair at the next bake
+(`checkpoint-guard` does not do this station):
+
+- The ICQ shortcuts (desktop "ICQ" and "ICQ Shared Files", Start, Programs, ICQ) open
+  with an error box, "C:\Program Files\ICQ is not accessible". The files are in
+  `C:\Program Files (x86)\ICQ`; the shortcuts still name the config bed's path.
+- The ICQ window comes back half drawn from the checkpoint: no contact list, pieces of
+  buttons. Clicking it does not repaint it.
+
 seed polish + re-capture (1:1 mouse) → then flip `reset.mouse` after a
 MOVEA/DOWN1 proof; guest de-bloat. PGO is measured and declined: ~1–2% on
 the post-JIT build, not worth the profile upkeep

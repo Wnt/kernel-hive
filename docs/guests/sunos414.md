@@ -96,6 +96,10 @@ Desktop" Help Viewer on the cg3 at 1024x768x8. `resetMode: loadvm`, snapshot
 `golden`; restore is instant and the guest starts frozen (`-S`) until the first
 visitor.
 
+**Last recapture 2026-12-23**, only to clear a line baked into the console
+window ("X11/NeWS Network security violation"); the scene is otherwise as
+described. Backup: `sunos414-golden.qcow2.cpg-bak-20261223T130859Z`.
+
 **Autologin → desktop.** The guest logs in on the console (getty → login →
 `~/.login`), and on `/dev/console` its `.login` execs
 `/usr/openwin/bin/gallery-session` (a wrapper that `exec`s `openwin -noauth`).

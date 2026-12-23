@@ -416,7 +416,29 @@ hpm477 page 8 (4 colour planes). Recaptured with `checkpoint-guard recapture win
 **Recapture trap:** the ICQ contact list repaints whenever another retronet
 station goes online or offline. The first promote refused at SSIM 0.998163 because
 `ubuntu` dropped offline between the capture and the re-proof. `resume` passed with
-`CPG_MASK="1742,88,150x160 …"` over the contact list (1.1 % of the frame). The mask
+`CPG_MASK="1742,218,150x160 …"` over the contact list (1.1 % of the frame). The mask
 is recorded in `.checkpoint-mask.json` beside the checkpoint. Declare the same mask
 for the next recapture, and close the HiveBot greeting window just before capturing
 ([checkpoint-guard.md](../lab/checkpoint-guard.md#three-things-that-refuse-a-recapture-on-an-im-carrying-station-2026-09-24-win2000)).
+
+## What a visitor clicks (2026-12-23, LIVE)
+
+Two faults were found by using the station as a visitor, and repaired in the golden:
+
+- **"Free AOL & Unlimited Internet"** (put there by the ICQ installer: desktop,
+  Favorites, Favorites bar, Start menu) pointed at a page the retronet does not
+  have. The four `.url` files now hold only `[InternetShortcut]`,
+  `URL=http://free.aol.com/` and the icon lines. `URL=` must be in the
+  `[InternetShortcut]` section: at the end of the file, after the
+  `{000214A0-…}` section, the shortcut opens nothing. From a Command Prompt in
+  `C:\Documents and Settings`:
+
+  ```bat
+  for /r . %f in (*AOL*.url) do @(echo [InternetShortcut]& echo URL=http://free.aol.com/& findstr Icon "%f")>c:\a.txt & copy /y c:\a.txt "%f"
+  ```
+
+- **The ICQ window lay over the minimise, restore and close buttons** of the
+  maximised Internet Explorer. It is now 130 pixels lower, and so is its
+  recapture mask.
+
+Recaptured with `CPG_SETTLE=8`, before the HiveBot greeting window comes up.
