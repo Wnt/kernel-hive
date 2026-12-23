@@ -14,9 +14,8 @@ import math
 import geo
 import keyboard as kb
 import pipeline as pl
-import ports as pt
 import hp_ports as hpp
-from hp_art import CTRL, KBTAG, MONBAR, TOPCUT, enhanced_keys
+from hp_art import KBTAG, MONBAR, TOPCUT, enhanced_keys
 from parts import mark
 
 W, D, H = 445.0, 452.0, 116.0
@@ -68,113 +67,6 @@ def wrap(name, x0, x1, z0, z1, mat, rect, lift=0.25, n=8):
         mid = ((a + b) / 2, (ya + yb) / 2, (z0 + z1) / 2)
         obs.append(geo.decal(name, math.hypot(b - a, yb - ya), z1 - z0, mid, (b - a, yb - ya, 0), (0, 0, 1), mat, r))
     return obs
-
-
-SPLIT, GL = 17.0, -209.0  # grille/bezel joint, grille's left end
-
-
-def unit(m, arts):
-    p = []
-
-    def slab(name, pts, z0, z1, r, seg=2, mat="case"):
-        ob = geo.prism(name, pts, "z", z0, z1, m[mat])
-        geo.bevel(ob, r, seg, 50)
-        p.append(ob)
-        return ob
-
-    # chassis cover, its wider middle band, and the overhanging lid
-    slab("body", [(-W / 2, F + 25), (200, F + 25), (200, B - 28), (-W / 2, B - 28)], 5, 95.5, 1.2)
-    slab("band", [(190, F + 28.6), (W / 2, F + 28.6), (W / 2, B - 6), (190, B - 6)], 17, 93, 1.4)
-    lid = slab("lid", plan(-W / 2, 203, 13, B), 95, H, 3.2, 4)
-    geo.cut(lid, [geo.box("c", (W + 20, 40, 30), (0, B - 8, 80.8), None, 0)])  # only a thin edge over the rear plate
-    grille(m, arts, slab, p)
-    bezel(m, arts, slab, p)
-    p.extend(hpp.rear(m, arts))
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            p.append(geo.box("foot", (26, 26, 6), (sx * 180, sy * 175, 0), m["dark"], 1.2, 1))
-    return p
-
-
-def grille(m, arts, slab, p):
-    pitch, gap, top = 8.05, 3.7, 85.9
-    lo = 5.0
-    for i in range(11):
-        z1 = 93.0 if i == 0 else top - gap / 2 - (i - 1) * pitch
-        z0 = lo if i == 10 else top + gap / 2 - i * pitch
-        slab("slat", plan(GL, SPLIT - 0.5, 0, F + 24), z0, z1, 0.8 if i else 1.6)
-    slab("post", plan(GL + 3, GL + 14, 3.5, F + 24, 2), 6, 92, 0.3, 1)
-    for a in (-150, -92, -35):  # ribs seen through the slots
-        slab("rib", plan(a, a + 2.5, 3, F + 24, 1), 6, 92, 0.2, 1)
-    p.append(geo.prism("deep", plan(GL + 13, SPLIT - 1, 3.6, F + 24.5), "z", 6, 92, m["dark"]))
-    slab("bfill", plan(GL + 13, -118, -0.05, F + 20, 4), 71.7, 84.0, 0.4, 1)
-    p.extend(wrap("badge", -193.0, -122.0, 72.75, 82.95, m["print"], arts["bunit"][0], 0.35, 4))
-
-
-    p.append(geo.decal("parisc", 12.4, 11.6, (-215.9, F + 24.9, 82), (1, 0, 0), (0, 0, 1), m["print"], arts["parisc"][0]))
-
-
-def bezel(m, arts, slab, p):
-    bz = slab("bezel", plan(SPLIT + 0.5, W / 2, 0, F + 27.6), 5, 93, 1.8, 3)
-    x0, x1, z0, z1 = 50.0, 202.0, 30.9, 87.4
-    well = geo.loft("well", [
-        geo.xz(geo.rrect(x1 - x0 + 5, z1 - z0 + 4, 1.5, 2, (x0 + x1) / 2, (z0 + z1) / 2), F - 3),
-        geo.xz(geo.rrect(x1 - x0, z1 - z0, 1.0, 2, (x0 + x1) / 2, (z0 + z1) / 2), F + 11),
-        geo.xz(geo.rrect(x1 - x0, z1 - z0, 1.0, 2, (x0 + x1) / 2, (z0 + z1) / 2), F + 20),
-    ], m["case"])  # fmt: skip
-    geo.cut(bz, [well])
-    holes = []
-    for x, z, r in ((65.6, 22, 5.6), (118.8, 22, 4.2), (173.7, 20.4, 3.4), (189, 20, 3.4)):
-        holes.append(geo.cylinder("h", r, F - 3, F + 14, "y", m["dark"], (x, z), 20))
-    for x in (92, 96.2, 100.4, 104.6):
-        holes.append(geo.box("h", (1.7, 20, 4.8), (x, F + 5, 19.6), m["dark"], 0))
-    holes += [
-        geo.box("h", (6.4, 20, 1.7), (79, F + 5, 21.6), m["dark"], 0),
-        geo.box("h", (26.4, 20, 6.2), (141.8, F + 5, 18.6), m["dark"], 0),
-    ]
-    geo.cut(bz, holes, m["dark"])
-
-    def bit(name, w, h, x, z, y, mat, bv=0.5, d=6.0):
-        """x, z: lower-left corner; y: depth of its face behind F."""
-        p.append(geo.box(name, (w, d, h), (x + w / 2, F + y + d / 2, z), m[mat], bv, 2))
-
-    dx, dt = 51.6, 73.6
-    p.append(geo.box("void", (x1 - x0, 2, z1 - z0), ((x0 + x1) / 2, F + 19, z0), m["dark"], 0))
-    # blanking row above the CD-ROM drive
-    bit("bl", 24.2, 11.8, x0 + 0.6, 75.2, 8.6, "case")
-    bit("bl", 26, 11.8, 175.4, 75.2, 8.6, "case")
-    bit("bm", 99.4, 12.4, 75.4, 74.8, 10.2, "blank", 0.8)
-    # CD-ROM: frame bars round a tray door
-    bit("cd", 148.8, 4.6, dx, dt - 5.1, 11.0, "drive")
-    bit("cd", 8.2, 19.6, dx, dt - 24.4, 11.4, "drive", 0.3)
-    bit("cd", 11.6, 19.6, dx + 137.2, dt - 24.4, 11.4, "drive", 0.3)
-    bit("cd", 148.8, 17.8, dx, dt - 42.4, 11.0, "drive")
-    bit("tray", 127.8, 18.6, dx + 8.8, dt - 24.0, 10.4, "drive", 0.7)
-    p.append(mark(m, arts, "disc", 5.4, (dx + 23, F + 10.2, dt - 13.4)))
-    y = 10.6
-    for x, z, r, mat, out in ((134, 30.6, 0.6, "dark", 0),):
-        p.append(geo.cylinder("jk", r, F + y - out, F + y + 2, "y", m[mat], (dx + x, dt - z), 18))
-    p += pt.jack(m, dx + 17, dt - 30.4, 0, 3.0, 1.8, 1.0, "dark")
-    for ob in p[-2:]:  # made looking to the rear: turn it to the front
-        geo.move(ob, (0, F + y, 0), (0, 0, 180), (dx + 17, 0, 0))
-    p.append(mark(m, arts, "phones", 5.2, (dx + 24.4, F + 10.8, dt - 30.6)))
-    p.append(mark(m, arts, "wedge", 2.1, (dx + 37.4, F + 10.8, dt - 27.0)))
-    bit("wslot", 14.2, 4.4, dx + 30.6, dt - 33.0, 10.7, "dark", 0.2, 2)
-    p.append(wheel(m, dx + 37.7, F + 17.6, dt - 32.6, 8.6, 3.6))
-    bit("cl", 5, 3.0, dx + 97.4, dt - 33.0, 10.6, "dark", 0.2, 2)
-    bit("ej", 14, 6.0, dx + 112, dt - 37, 9.4, "blank", 0.7, 4)
-    p.append(mark(m, arts, "eject", 2.8, (dx + 119, F + 10.8, dt - 28.4)))
-    # controls on the bowed lip
-    p.append(geo.cylinder("pwr", 5.0, face(65.6) - 1.4, F + 12, "y", m["case"], (65.6, 22), 28, 0.8))
-    p.append(geo.cylinder("mute", 3.7, face(118.8) - 1.6, F + 13, "y", m["blank"], (118.8, 22), 22, 0.7))
-    p.append(geo.box("led", (5.8, 3, 1.3), (79, face(79) + 2.1, 21.8), m["led"], 0.2, 1))
-    p.append(wheel(m, 141.8, face(141.8) + 9.4, 19.3, 11.6, 4.8))
-    for x, z in ((173.7, 20.4), (189, 20)):
-        y0 = face(x)
-        ring = [geo.xz([(x + r * math.cos(t), z + r * math.sin(t)) for t in ring24()], y0 + dy)
-                for r, dy in ((3.4, 0.6), (3.2, -0.3), (2.2, -0.3), (1.9, 0.8), (1.7, 6))]  # fmt: skip
-        p.append(geo.loft("jack", ring, m["steel"], False, False))
-    p.extend(wrap("ctl", CTRL[0], CTRL[0] + CTRL[2], CTRL[1], CTRL[1] + CTRL[3], m["decal"], arts["ctl"][0], 0.2, 10))
 
 
 def ring24(n=20):

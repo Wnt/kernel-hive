@@ -1,0 +1,81 @@
+# Sinclair QL, Vision QL monitor, power supply and Microdrive cartridge: sources
+
+PUBLISHED: a printed figure. SCALED: read off a photo and tied to the published size. ESTIMATE: no source shows or gives it.
+`photos/...`, `open/...` and `more/...` stand for `ql-refs/photos/`, `ql-refs/open-sources/` and `ql-refs/more/`; they were compared
+locally only, none is in the repository. `gallery/NN` is `spa/public/posters/sinclairql/gallery/` (openly licensed).
+
+## Computer (British version)
+
+| Item | Modelled | Source | Basis |
+|---|---|---|---|
+| Outer size | 472 x 138 x 46 mm with the feet | secondary figure in `open/LAHTEET.md` (sinclairql.net); the Computer History Museum gives 18 3/4 x 5 1/2 x 1 3/4 in = 476 x 140 x 44 mm, within 1.5 % | PUBLISHED, two sources that differ |
+| Deck, overhang, underside, right end | deck top 37.5, overhang from 21, housing 43.5 mm | `open/kotelo-sivu-oikea-1`, `kotelo-sivu-vasen-1`; front `photos/206674858649/09` | SCALED |
+| Lower case, draft, bevel at the lower front edge | 448 x 121 mm at its top, 1.6 mm draft | same; `photos/206674858649/06` | SCALED |
+| Grooves over deck, housing and left end | seven, pitch 18.85 mm, 0.6 mm wide | `gallery/03`; `open/kotelo-sivu-vasen-1` | SCALED; depth ESTIMATE |
+| Ribbed right end | 56 ribs over top and end, plain front and rear faces | `open/kotelo-sivu-oikea-1` (count from the pitch); `photos/128208785310/10`, `/11` | SCALED; depth 0.6 mm ESTIMATE |
+| Keyboard | 65 keys, key pitch 18.85 mm, square foot, round raised top cut straight at the rear, dished, half matt | `gallery/03`; `photos/206674858649/05`; heights `open/kotelo-sivu-vasen-1` | SCALED; dish 0.8 mm ESTIMATE, by the reflections in `ql-video-refs/ql/keyboard/oikea-puoli-lahelta` |
+| Legends | Helvetica, letters 5.45 mm, words 2.5 mm; slanted ' and ", tall narrow square brackets (3.8 x 2.0 mm), heavier signs | `gallery/03`; `ql-video-refs/ql/keyboard/oikea-puoli-lahelta`; drawn with Nimbus Sans | SCALED |
+| Raised "sinclair" | outline traced for the Spectrum, 82.4 mm wide with the long r, glossy | `gallery/03` (same proportions, 10.6 mm high) | SCALED; relief ESTIMATE |
+| Raised "QL" | 12.9 x 7.5 mm, tail of the Q below the line | `gallery/03`; `photos/128208785310/10` | SCALED; relief ESTIMATE |
+| Power lamp | smoked window front left, 1.7 x 5.4 mm | `gallery/03`; `photos/128208785310/08` | SCALED |
+| Drive lamps | two red bars left of each slot on the ledge | `photos/128208785310/05`, `/10`; `more/drives/kasetti-paikallaan` | SCALED |
+| Microdrive slots | two, 33.4 x 7.1 mm, open down to the ledge, solid case between them | `photos/206674858649/09`; `photos/128208785310/10` | SCALED; the parts seen inside ESTIMATE |
+| Front vent | 26 slots | `photos/206674858649/09`; `more/drives/kasetti-paikallaan` | SCALED |
+| Rear vent | 30 slots, open at the top edge | count `gallery/03`; shape `more/ports/takaa-net-virta-rgb-uhf` | SCALED |
+| Openings under the housing's rear edge | four, one pair with a post between | `open/kotelo-takaa-1`; `more/ports/takaa-net-virta-rgb-uhf` | SCALED |
+| NET, NET | 3.5 mm jacks with ribbed collar, on the edge of the board | `photos/128208785310/15`; `photos/206674858649/07` | SCALED |
+| POWER | three pins in a recess with two cut corners, block fills the opening | same | SCALED |
+| RGB | 8-pin DIN, notch up, reaches into the overhang | same | SCALED |
+| UHF | phono, cream insulator | same | SCALED |
+| SER1, SER2, CTL1, CTL2 | six-way sockets, latch at one side | `photos/128208785310/16`; `more/ports/takaa-ser-ctl-rom` | SCALED; six thin dark slanted springs deep inside, exact shape ESTIMATE |
+| ROM | round-ended cover in its groove | same | SCALED |
+| White lettering | Helvetica bold, 2.0 mm | `open/kotelo-takaa-1`; `photos/206674858649/07` | SCALED |
+| Reset button | block in an open notch, right end | `open/kotelo-sivu-oikea-1`; `photos/128208785310/11` | SCALED |
+| Cover of the drive expansion | joint in end and underside | `open/kotelo-sivu-oikea-1`; `photos/206674858649/06` | SCALED; not a part of its own |
+| Expansion slot, left end | opening 94 x 18 mm; its cover | opening `open/kotelo-sivu-vasen-1`; cover `more/case/vasen-paaty-lahelta` | SCALED |
+| Underside: six ring feet, six screws, slit, round mark, seven lines of raised text | as photographed; no serial number | `photos/206674858649/06`, `/08`; feet 2.5 mm high | SCALED; wording from there and `ql-video-refs/ql/case/pohja-JELGS3m1Fxk-04m40s`; the starts of some lines are blurred in both |
+| Four screws in the front flange | | `photos/206674858649/06` | SCALED |
+| Wall thickness | 2.1 to 2.5 mm | none | ESTIMATE |
+
+## Monitor: Vision QL
+
+Marked "sinclair VISION QL" on the front. The owner's manual names Kaga Electronics (Tokyo) as the maker and MBS Data Efficiency as the
+UK distributor; a museum page (`open/LAHTEET.md`) says Taxan. `manual/s2`, `s3`, `s8` stand for `ql-lisakuvat/piirros-visionql-s2`, `-s3`,
+`-s8`: pages of that manual (dunfield.classiccmp.org, visionql.pdf), compared locally only. The one usable photo is
+`open/naytto-ql-monitor-viisto-1`; a camera was fitted to nine corners of the cabinet in it (rest error under 1 % of the picture).
+
+| Item | Modelled | Source | Basis |
+|---|---|---|---|
+| Outer size | 320 W x 303 H x 393 D mm, the depth with the knobs and without the leads | `manual/s8` | PUBLISHED |
+| Cabinet: proportions, narrower at the rear | the photo-fitted shape at 320 mm wide | photo | SCALED to the published width |
+| Underside rises 13.6 degrees to the rear and lies level, so the screen leans back | the top seen from behind in `manual/s2` agrees with it | photo, fitted camera; `manual/s2` | SCALED slope; that it stands so: ESTIMATE |
+| Plinth | the 35 mm of height that the cabinet leaves over: a full-width band under the front on a foot 277 mm wide | `manual/s2`, `s3`; the photo does not show it | SCALED widths, about 10 %; depths and hidden shape ESTIMATE |
+| Tube | 12 inch, 90 degrees (`manual/s8`); radius 485 mm; visible 232 x 163 mm | outline from the photo, same proportion in `manual/s2`, `s3` | outline SCALED; radius ESTIMATE (usual for 12 inch). The manual's display area, 238 x 176 mm, is a maximum and larger than the opening in the photo |
+| Frame, funnel, shelf, four flaps, two knobs, catches | | photo | SCALED |
+| Knobs | brightness; push-on power switch | named in `manual/s2` | SCALED |
+| Power lamp under POWER | sunk window 5.6 x 2.1 mm | `manual/s2` (LED power indicator); photo | SCALED; its red ESTIMATE |
+| Marks "sinclair", "VISION QL", BRIGHT, ON, OFF, POWER | "VISION" is hardly legible | photo | SCALED |
+| Vents on top | two fields at the rear edge, 14 slots each | photo | field SCALED, count about +-1 |
+| Screw at the side joint | mirrored on the unseen left side | photo | left side ESTIMATE |
+| Rear: tube cover | 157 x 152 mm, sloping sides, plain panel 113 x 94 | `manual/s2` | SCALED from a sketch, about 10 % (4 % lower than drawn, as the rear wall is lower than the sketch has it); its depth, 60 mm, is what the published depth leaves |
+| Rear: connection panel | 49 x 124 mm on the left, both captive leads one above the other, picture above mains | `manual/s2`; leads also in the photo | SCALED, about 10 %; bushings ESTIMATE |
+| Rear: Focus | plate 19 x 15 mm, one adjuster | `manual/s2` | SCALED, about 10 % |
+| Rear: six adjusters | strip 98 x 19 mm: V.Position, H.Hold, V.Hold, V.Size, H.Position, gap, H.Size | `manual/s2` | SCALED, about 10 %; slotted heads ESTIMATE; the names are only in the manual, no lettering is shown on the set |
+
+## Power supply, cartridge, leads
+
+| Item | Modelled | Source | Basis |
+|---|---|---|---|
+| Power supply | 112 x 84 mm, 28 ribs, raised band, grooves, "sinclair" on the band | `more/cables/virtalahde`, `virtalahde-b`; scale from the keys beside it in `photos/206674858649/03` | SCALED, about 5 % |
+| its height | 60 mm | only at an angle | ESTIMATE |
+| its label and underside | none modelled | not visible | - |
+| Low-voltage lead: ribbed relief on the long side; mains lead from the plain end | | `more/cables/virtalahde`; `photos/206674858649/11` | SCALED |
+| Power plug | flat body 12 x 18 mm with a cross-ridged grip, ribbed tapering relief 22 mm | `photos/206674858649/06`; `ql-video-refs/ql/case/pohja-JELGS3m1Fxk-04m40s` (scale from the mat's squares) | SCALED; thickness 8.8 mm and the number of ridges ESTIMATE |
+| Mains plug | older white British plug: eight-sided, 46 x 48 mm, two small screws and a big one between the pins | `photos/206674858649/06` | SCALED from the pin spacing; height ESTIMATE |
+| RGB plug | metal DIN plug with black boot, `bbc_cub.din_plug` | lead in `photos/206674858649/03`, `/11` | SCALED; that the monitor's own lead has the same plug: ESTIMATE |
+| Microdrive cartridge | 34 x 44 mm, body 5.3 mm, stepped grip | shape `gallery/04`; `more/drives/microdrive-kasetti-etu`, `-taka` | shape SCALED, size ESTIMATE from the slot |
+| Labels QL-Easel on face and grip | drawn with Lato | `more/drives/microdrive-kasetti-etu`, `kasetti-paikallaan` | SCALED; typeface near, not equal |
+| Mains plug of the monitor | white BS 1363 plug, shared drawing `bbc_cub.mains_plug` | none | ESTIMATE |
+| Runs of all leads | free | none | ESTIMATE |
+
+Not modelled: network and aerial leads (the monitor is on RGB), extra cartridges, manual, scratches and stickers.

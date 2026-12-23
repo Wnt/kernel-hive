@@ -93,3 +93,30 @@ Tower alone. The monitor in G 03 is seen only from the front and carries a house
 | ref_ports | video-frames/bebox/ports/takapaneeli-suoraan-E0yv3veebDc-05m50s.jpg |
 | ref_badge | video-frames/bebox/logos/be-kilpi-etu-E0yv3veebDc-07m45s.jpg |
 | ref_label | video-frames/bebox/logos/taka-tyyppikilpi-E0yv3veebDc-11m25s.jpg |
+
+## Inside
+
+The open unit is a Dual603e-133, the machine the closed model follows (rear label BEI-2-603-133). Files: `bebox_layout.py` (places),
+`bebox_inart.py` (drawn artwork), `bebox_boards.py`, `bebox_units.py`, `bebox_open.py`.
+
+| What | From |
+|---|---|
+| Main board, places of all visible parts | Photo "Bebox.les entrailles", Popolon, CC BY-SA 3.0, Wikimedia Commons. The camera was solved from 26 contacts of the ISA and PCI connectors and the corners of the analyser socket; about 0.4 mm is left over |
+| Upper front corner of the board | video `_OHkrQYSmtE`, 06:30, squared up on the same frame |
+| Heat sinks, two processors, four memory modules, supply labels and louvres, drive cage, shelf, loudspeaker lead | video `E0yv3veebDc`, 04:20 to 11:35 |
+| Port board (ASSY 830 0002-08): chips, solder joints, print | the Commons photo, squared up; connectors where the closed model has them |
+| Hard disk lying across the shelf, ribbon over its edge | video `QhSdvigAVaA`, 01:30 |
+| Hard disk's lid and label | video `_OHkrQYSmtE`, 06:40, a Quantum Fireball; without its numbers and the logo of the computer maker it came from |
+| Names of the chips | print in the photos; MPC105, 82378ZB and 53C810 also in the dingusppc notes on the BeBox and in Be's hardware page as kept at ludd.ltu.se |
+
+ESTIMATE:
+
+- the main board behind the power supply (rear upper corner), where the 53C810 is placed because the documents name it and no photo shows it elsewhere
+- the rear edge of the board, its solder side, and the bodies of the connectors behind the port board
+- heights of the small parts; standard package sizes for the rest
+- bodies and rear connectors of the two drives, inside of the diskette drive
+- how the shelf, the cage and the port panel are fastened; vent slots of the side sheet
+- route of the diskette cable, lengths and bends of all cables
+
+Left out: the additional front fan and the memory card adapter of the machine in the video, expansion cards, a cable between the LED
+board and the main board (none can be followed in a photo). Serial numbers and dates are not drawn.
