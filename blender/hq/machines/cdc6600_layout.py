@@ -31,7 +31,7 @@ TRIM_Z = 2003.0  # the aluminium edge of the roof starts here
 
 # colour, roughness, metalness: small parts that share the printed sheet
 FLAT = {
-    "cd_alu": ("#a8a8a4", 0.36, 0.5), "cd_black": ("#17171a", 0.55, 0.0), "cd_void": ("#08080a", 0.95, 0.0), "cd_frame": ("#d3d1c9", 0.5, 0.15),
+    "cd_alu": ("#a8a8a4", 0.36, 0.5), "cd_sign": ("#c9c4b6", 0.55, 0.1), "cd_black": ("#17171a", 0.55, 0.0), "cd_void": ("#08080a", 0.95, 0.0), "cd_frame": ("#d3d1c9", 0.5, 0.15),
     "cd_navy": ("#171826", 0.5, 0.0), "cd_plinth": ("#1b1a1a", 0.75, 0.0), "cd_dial": ("#1c1d20", 0.4, 0.1), "cd_copper": ("#8a5a40", 0.38, 0.6),
     "cd_brass": ("#a58a55", 0.36, 0.6), "cd_hose": ("#232427", 0.6, 0.0), "cd_box": ("#8f9a9f", 0.45, 0.0), "cd_steel": ("#8e8f90", 0.4, 0.75),
     "cd_white": ("#e6e4dc", 0.45, 0.0), "cd_lamp": ("#5a0d14", 0.2, 0.0), "cd_red": ("#d0532c", 0.5, 0.0), "cd_amber": ("#b7a64a", 0.25, 0.0),

@@ -21,7 +21,7 @@ from machines.pc300pl_boards import Kit
 from machines.pc300pl_chassis import chassis, stem
 
 STEPS = [
-    "Unlock the cover and lift it off", "Unplug the cables", "Swing the drive cage up on its two bolts", "Take out the hard disk and its flat cable",
+    "Unlock the cover and lift it off", "Unplug the sound and diskette cables", "Swing the drive cage up on its two bolts", "Take out the hard disk and its flat cable",
     "Swing the cage back, lift it out and slide out the CD-ROM drive", "Undo one screw: diskette drive out, then the front fan", "Undo four screws and lift out the power supply",
     "Slide the system board out of the riser card and lift it out", "Lift out the riser card", "Pull the processor, the memory and the battery",
 ]  # fmt: skip
@@ -141,21 +141,21 @@ def parts(g):
     fan_to = (-425, -230, 50)
     out = [
         P("chassis", "Chassis", g["chassis"], [], ao=big, note="Zinc-plated steel. Its walls are folded over at the top. The small wall lengthwise in the middle parts the boards from the drives and the supply."),
-        P("panel_cover", "Cover", g["panel_cover"], [go(1, (0, -52, 320), (0, 0.5)), go(1, (0, 432, -70), (0.5, 1))], ao=big, note="The whole outer shell in one piece. A label inside shows the boards and the switch settings."),
-        P("cable_ide", "Flat cable of the CD-ROM drive and hard disk", g["cable_ide"], [go(2, (0, 12, 0), (0.1, 0.5)), go(4, (12, 0, 0), (0, 0.12)), go(4, (0, -72, 0), (0.12, 0.3)), go(4, (0, 0, 190), (0.3, 0.6)), go(4, (-10, -390, -192), (0.6, 1))]),
-        P("cable_diskette", "Diskette drive cable", g["cable_diskette"], [go(2, (-13, 0, 0), (0.25, 0.4)), go(2, (0, 11, 0), (0.4, 0.5)), go(2, (0, 0, 130), (0.5, 0.7)), go(2, (-40, -470, -195), (0.7, 1))]),
-        P("cable_audio", "CD sound cable", g["cable_audio"], [go(2, (-10, 11, 0), (0, 0.15)), go(2, (0, 0, 170), (0.15, 0.4)), go(2, (-262, -650, -180), (0.4, 0.9))], note="Takes the sound of music CDs to the audio circuit on the system board."),
-        P("drive_cage", "Drive cage", g["drive_cage"], [*up, swing(5, 168, (0, 0.4)), go(5, (0, 0, 150), (0.4, 0.6)), go(5, (330, 150, -178), (0.6, 0.85))], ao=mid_, note="Turns up on two bolts, so the hard disk underneath can be reached."),
-        P("drive_cdrom", "CD-ROM drive", g["drive_cdrom"], [go(5, (0, -225, -45), (0.8, 1))], parent="drive_cage", ao=low, note="LG CRD-8322B, 32-speed."),
+        P("panel_cover", "Cover", g["panel_cover"], [go(1, (0, -52, 320), (0, 0.5)), go(1, (0, 492, -70), (0.5, 1))], ao=big, note="The whole outer shell in one piece. A label inside shows the boards and the switch settings."),
+        P("cable_ide", "Flat cable of the CD-ROM drive and hard disk", g["cable_ide"], [go(4, (12, 0, 0), (0, 0.12)), go(4, (0, -72, 0), (0.12, 0.3)), go(4, (0, 0, 190), (0.3, 0.6)), go(4, (-10, -390, -192), (0.6, 1))]),
+        P("cable_diskette", "Diskette drive cable", g["cable_diskette"], [go(2, (-13, 6, 0), (0.25, 0.45)), go(6, (0, 0, 130), (0.25, 0.45)), go(6, (-40, -465, -195), (0.45, 0.7))]),
+        P("cable_audio", "CD sound cable", g["cable_audio"], [go(2, (0, 4, 12), (0, 0.1)), go(2, (-12, 7, 0), (0.1, 0.2)), go(2, (2, 0, 158), (0.2, 0.45)), go(2, (-262, -650, 0), (0.45, 0.8)), go(2, (0, 0, -180), (0.8, 0.95))], note="Takes the sound of music CDs to the audio circuit on the system board."),
+        P("drive_cage", "Drive cage", g["drive_cage"], [*up, swing(5, 168, (0, 0.4)), go(5, (0, 0, 150), (0.3, 0.6)), go(5, (330, 150, -178), (0.6, 0.85))], ao=mid_, note="Turns up on two bolts, so the hard disk underneath can be reached."),
+        P("drive_cdrom", "CD-ROM drive", g["drive_cdrom"], [go(5, (0, -225, 0), (0.8, 0.93)), go(5, (0, 0, -45), (0.92, 1))], parent="drive_cage", ao=low, note="LG CRD-8322B, 32-speed."),
         P("drive_disk", "Hard disk", g["drive_disk"], [*up, go(4, (0, -7.8, -1.7), (0, 0.15)), go(4, (0, -30, 141), (0.15, 0.5)), go(4, (330, 0, 0), (0.5, 1)), swing(5, 168, (0, 0.4)), go(5, (0, -292, -174), (0, 0.4))], ao=low, note="IBM DPTA-373420, 34.2 GB: the drive the start-up screen of the reference machine names."),
-        P("drive_diskette", "Diskette drive", g["drive_diskette"], [go(6, (0, 0, 150), (0, 0.2)), go(6, (-150, -205, -230), (0.2, 0.5))], ao=low, note="Sony MPF920. One screw holds it to the front wall."),
-        P("fan_front", "Front fan", g["fan_front"], [go(6, (-9, 0, 0), (0.45, 0.5)), go(6, (0, 0, 150), (0.5, 0.7)), go(6, (fan_to[0] - drv.FC[0] + 9, fan_to[1] - drv.FC[1] - y0, -148), (0.7, 1)), op.hinge(6, (drv.FC[0], drv.FC[1] + y0, 0), (0, 0, 1), 150, (0.7, 1))], ao=low, note="Nidec BETA V in a plastic holder that also carries the wires."),
+        P("drive_diskette", "Diskette drive", g["drive_diskette"], [go(6, (0, 0, 150), (0, 0.2)), go(6, (-150, -205, 0), (0.2, 0.38)), go(6, (0, 0, -230), (0.38, 0.5))], ao=low, note="Sony MPF920. One screw holds it to the front wall."),
+        P("fan_front", "Front fan", g["fan_front"], [go(6, (-9, 0, 0), (0.45, 0.5)), go(6, (0, 0, 150), (0.5, 0.68)), go(6, (fan_to[0] - drv.FC[0] + 9, fan_to[1] - drv.FC[1] - y0, 0), (0.68, 0.86)), go(6, (0, 0, -148), (0.86, 1)), op.hinge(6, (drv.FC[0], drv.FC[1] + y0, 0), (0, 0, 1), 150, (0.68, 0.86))], ao=low, note="Nidec BETA V in a plastic holder that also carries the wires."),
         P("screws_psu", "Power supply screws", g["screws_psu"], [go(7, (0, 32, 0), (0, 0.25)), go(7, (0, 0, 100), (0.25, 0.5))]),
-        P("psu", "Power supply", g["psu"], [go(7, (0, -45, 0), (0.25, 0.4)), go(7, (0, 0, 160), (0.4, 0.65)), go(7, (330, 260, -160), (0.65, 1))], ao=mid_, note="Delta Electronics, 145 W."),
-        P("leads_main", "Power leads of the boards", g["leads_main"], [go(2, (14, 0, 0), (0.5, 0.8))], parent="psu", note="They plug into the riser card, not into the system board."),
-        P("leads_drives", "Power leads of the drives", g["leads_drives"], [go(2, (0, 13, 0), (0.1, 0.35)), go(2, (0, 0, 14), (0.35, 0.5))], parent="psu"),
-        P("mainboard", "System board", g["mainboard"], [go(8, (-12.5, 0, 0), (0, 0.15)), go(8, (0, -24, 0), (0.15, 0.3)), go(8, (0, 0, 150), (0.3, 0.55)), go(8, (-323.5, -3, -120), (0.55, 1))], ao=big, note="NLX form, Intel 440BX chips, S3 Trio3D graphics, Crystal sound and Intel Ethernet on one board."),
-        P("riser", "Riser card", g["riser"], [go(9, (-16, 0, 0), (0, 0.15)), go(9, (0, 0, 170), (0.15, 0.5)), go(9, (riser_to[0] - brd.RX + 16, riser_to[1] - (brd.RY - lay.RW / 2 + y0), -165), (0.5, 1)), op.hinge(9, (brd.RX, brd.RY - lay.RW / 2 + y0, 0), (0, 0, 1), 90, (0.5, 1))], ao=mid_, note="Three PCI and two ISA slots. The system board plugs into its lower edge."),
+        P("psu", "Power supply", g["psu"], [go(7, (0, -45, 0), (0.25, 0.4)), go(7, (0, 0, 140), (0.4, 0.65)), go(7, (330, 260, 0), (0.65, 0.85)), go(7, (0, 0, -140), (0.85, 1))], ao=mid_, note="Delta Electronics, 145 W."),
+        P("leads_main", "Power leads of the boards", g["leads_main"], [go(2, (3, 0, 0), (0.5, 0.8))], parent="psu", note="They plug into the riser card, not into the system board."),
+        P("leads_drives", "Power leads of the drives", g["leads_drives"], [], parent="psu"),
+        P("mainboard", "System board", g["mainboard"], [go(8, (-12.5, -24, 0), (0, 0.3)), go(8, (0, 0, 150), (0.3, 0.55)), go(8, (-323.5, -3, 0), (0.55, 0.83)), go(8, (0, 0, -120), (0.83, 1))], ao=big, note="NLX form, Intel 440BX chips, S3 Trio3D graphics, Crystal sound and Intel Ethernet on one board."),
+        P("riser", "Riser card", g["riser"], [go(9, (-16, 0, 6), (0, 0.15)), go(9, (0, 0, 122), (0.15, 0.5)), go(9, (riser_to[0] - brd.RX + 16, riser_to[1] - (brd.RY - lay.RW / 2 + y0), 0), (0.5, 0.82)), go(9, (0, 0, -123), (0.82, 1)), op.hinge(9, (brd.RX, brd.RY - lay.RW / 2 + y0, 0), (0, 0, 1), 90, (0.5, 0.82))], ao=mid_, note="Three PCI and two ISA slots. The system board plugs into its lower edge."),
         P("ic_cpu", "Pentium II processor", g["ic_cpu"], [go(10, (0, 0, 100), (0, 0.6))], parent="mainboard", ao=low, note="350 MHz, in a cartridge that stands in Slot 1."),
         P("battery", "Battery", g["battery"], [go(10, (0, 0, 60), (0.3, 0.8))], parent="mainboard"),
     ]  # fmt: skip

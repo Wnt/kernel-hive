@@ -28,7 +28,6 @@ def supply_front(m, arts):
     k = Kit(arts)
     y = 301.85
     louvres(k, -88, 0, 340, 376, y, 15)
-    k.at(20, y, 306).box(68, 0.4, 20, "blackhole")
     for x in (-14.6, 54.6):
         k.at(x, y - 0.4, 305).box(1.4, 1.0, 22, "black")
     k.at(-96.6, 372, 379.0).box(0.5, 139, 4.9, "lid")  # rim of the lid over the side

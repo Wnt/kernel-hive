@@ -252,16 +252,17 @@ def ao_unwrap(ob, margin=0.004, planar=()):
     bpy.ops.uv.pack_islands(margin=margin)  # smart_project alone spills over the edge
     bpy.ops.object.mode_set(mode="OBJECT")
     # the packer itself may lay one island over another; by their boxes (AABB) it cannot, at the price of some room
-    for shape in ("CONCAVE", "AABB", "AABB"):
+    # if the same faces keep landing on each other, a wider gap makes it choose another layout
+    for shape, gap in (("CONCAVE", 1), ("AABB", 1), ("AABB", 1), ("AABB", 1.5), ("CONCAVE", 1.5)):
         if not _part_overlaps(ob):
             break
         bpy.ops.object.mode_set(mode="EDIT")
         bpy.ops.uv.select_all(action="SELECT")
-        bpy.ops.uv.pack_islands(margin=margin, shape_method=shape)
+        bpy.ops.uv.pack_islands(margin=margin * gap, shape_method=shape)
         bpy.ops.object.mode_set(mode="OBJECT")
     else:
         if left := _part_overlaps(ob, part=False):
-            raise RuntimeError(f"{ob.name}: {left} faces still lie over others in the shade map after three packings")
+            raise RuntimeError(f"{ob.name}: {left} faces still lie over others in the shade map after five packings")
     _fill_map(ob)
     if not planar:
         return

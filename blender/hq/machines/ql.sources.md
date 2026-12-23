@@ -111,3 +111,7 @@ Pictures were used for comparison only; every label and both faces of the boards
 | Lamp leads and plug | colours and run | P | SCALED; exact run ESTIMATE |
 | Posts and ribs of the case | rear posts and those beside the drives from the photos, the rest from the screws | P | places SCALED, sizes ESTIMATE |
 | Stand-ins of the closed model | board strips, modulator block, sill, guide and roller give way to the real parts; a hidden wall beside the second drive, a little of the ribbed end from inside and thin strips across the rear sockets are cut away. Black screens behind vents, drive slots and sockets rise with the top half: they stand for the dark inside of the closed case, the real one has none | - | changed |
+
+Checked afterwards against three openly licensed photos on Wikimedia Commons (QL-inside.jpeg, QL-rear.jpg, Sinclair_QL_Top.jpg): layout of the
+board, drives, heat sink, keyboard plate, tails, lamp leads and rear sockets agree. That machine has other ROMs (Minerva) and black screws in the
+keyboard plate; the model keeps the original ROMs and the plain screws of the photos above.

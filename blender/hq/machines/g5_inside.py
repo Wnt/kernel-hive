@@ -68,25 +68,25 @@ INFO = {
     "keyboard": ("Keyboard", "", [], 1024, None),
     "caps": ("Keys", "", [], 2048, "keyboard"),
     "mouse": ("Mouse and power supply of the display", "", [], 512, None),
-    "cable_desk": ("Keyboard and mouse cords", "", [], None, None),
-    "cable_rear": ("Cords at the back", "", [(1, (0, 60, 0), (0, 0.12)), (1, (0, 0, 60), (0.12, 0.2)), (1, (0, 200, 0), (0.2, 0.36)), (1, (0, 0, -60), (0.36, 0.42))], None, None),
+    "cable_desk": ("Keyboard, mouse and display cords", "", [], None, None),
+    "cable_rear": ("Mains lead and video plug", "", [(1, (0, 22, 0), (0, 0.05)), (1, (0, 38, 20), (0.05, 0.12)), (1, (0, 0, 40), (0.12, 0.2)), (1, (0, 200, 0), (0.2, 0.36)), (1, (0, 0, -60), (0.36, 0.42))], None, None),
     "side_panel": ("Side panel", "The pictures on its inside show how to add memory.", [], 2048, None),
     "mesh": ("Perforated sheets", "", [], None, None),
     "air_deflector": ("Air deflector", "It closes the four air zones. Without it the computer runs every fan at full speed.", [(2, (86, 0, 0), (0, 0.5)), (2, (0, -560, 0), (0.5, 1))], None, None),
     "cable_disks": ("Disk cables", "Serial ATA: one narrow cable for each disk.", [(3, (110, 0, 0), (0, 0.12)), (3, (0, 150, 130), (0.12, 0.3))], None, None),
-    "lever_a": ("Locking lever, bay A", "", [hinge(3, (88, un.PIVOT, un.DISK[1][0] + 21), (1, 0, 0), -90, (0.1, 0.3))], None, None),
-    "lever_b": ("Locking lever, bay B", "", [hinge(3, (88, un.PIVOT, un.DISK[0][0] + 21), (1, 0, 0), -90, (0.1, 0.3))], None, None),
+    "lever_a": ("Locking lever, bay A", "", [hinge(3, (88, un.PIVOT, un.DISK[1][0] + 21), (1, 0, 0), -75, (0.1, 0.3))], None, None),
+    "lever_b": ("Locking lever, bay B", "", [hinge(3, (88, un.PIVOT, un.DISK[0][0] + 21), (1, 0, 0), -75, (0.1, 0.3))], None, None),
     "hard_disk_b": ("Hard disk, bay B", "", [(3, (190, 0, 0), (0.3, 0.6)), (3, (0, 150, 0), (0.6, 0.75))], 1024, None),
     "hard_disk_a": ("Hard disk, bay A", "", [(3, (190, 0, 0), (0.5, 0.8)), (3, (0, 150, 60), (0.8, 1))], 1024, None),
     "optical_drive": ("SuperDrive", "", [(4, (230, 0, 0), (0, 0.6)), (4, (0, -270, 0), (0.6, 1))], 1024, None),
     "graphics_card": ("Graphics card", "It sits in an AGP slot. The three slots above it are PCI-X.", [(5, (0, -14, 0), (0, 0.1)), (5, (190, 0, 0), (0.1, 0.6)), (5, (0, 230, 0), (0.6, 1))], 1024, None),
     "processor_fans": ("Processor fans", "Two of the nine fans. The computer sets the speed of each air zone on its own.", [(6, (216, 0, 0), (0, 0.6)), (6, (0, -200, 0), (0.6, 1))], 1024, None),
     "memory": ("Memory modules", "PC3200 DDR. Modules go in as pairs, one in the upper bank and one in the lower.", [(7, (196, 0, 0), (0, 0.7)), (7, (0, -170, 0), (0.7, 1))], 1024, None),
-    "card_fan": ("Card fan and loudspeaker", "", [(8, (240, 0, 0), (0, 0.6)), (8, (0, -260, 0), (0.6, 1))], 1024, None),
+    "card_fan": ("Card fan and loudspeaker", "", [(8, (248, 0, 0), (0, 0.6)), (8, (0, -222, 0), (0.6, 1))], 1024, None),
     "heat_sink_cover": ("Heat sink cover", "", [(9, (234, 0, 0), (0, 0.5)), (9, (0, -330, 0), (0.5, 1))], 1024, None),
     "processor_a": ("Processor A", "PowerPC 970FX, a 64-bit chip made by IBM.", [(10, (185, 0, 0), (0, 0.3)), (10, (0, 260, 0), (0.3, 0.5))], 1024, None),
     "processor_b": ("Processor B", "PowerPC 970FX, a 64-bit chip made by IBM.", [(10, (185, 0, 0), (0.5, 0.8)), (10, (0, 260, 0), (0.8, 1))], 1024, None),
-    "divider": ("Divider", "It parts the air of the cards from the air of the processors.", [(11, (0, 0, 2), (0, 0.05)), (11, (190, 0, 0), (0.05, 0.3)), (11, (0, 0, 290), (0.3, 0.5)), (11, (-190, 0, 0), (0.5, 0.6))], 1024, None),
+    "divider": ("Divider", "It parts the air of the cards from the air of the processors.", [(11, (0, 0, 2), (0, 0.05)), (11, (60, 0, 0), (0.05, 0.13)), (11, (0, 0, -8), (0.13, 0.17)), (11, (130, 0, 0), (0.17, 0.3)), (11, (0, 0, 298), (0.3, 0.5)), (11, (-190, 0, 0), (0.5, 0.6))], 1024, None),
     "rear_fans": ("Rear fans", "", [(11, (0, -26, 0), (0.6, 0.7)), (11, (325, 0, 0), (0.7, 0.85)), (11, (0, 326, 0), (0.85, 1))], 1024, None),
     "modem": ("Modem and wireless card", "", [(12, (60, 0, 0), (0.85, 1))], 512, "logic_board"),
     "logic_board": ("Logic board", "One bus runs to each processor at half its clock rate.", [(12, (12, 0, 0), (0, 0.1)), (12, (0, 8, 0), (0.1, 0.2)), (12, (190, 0, 0), (0.2, 0.65)), (12, (0, 0, 70), (0.65, 0.85))], 2048, None),
@@ -172,15 +172,10 @@ def open_kit(a, arts):
     out["mesh"] = [*old["mesh"], *inner]
     place([o for obs in out.values() for o in obs], at)
     cords = old["cables"]
-    # the lead of the display's supply and the mouse cord stay; everything that ends at the tower comes off
+    # only the mains lead and the video plug stand in the way; the thin plugs beside the keyboard's stay in
     last = max(i for i, o in enumerate(cords) if o.name.split(".")[0] == "mains")
-    near = [o for o in cords if max(v.co.y for v in o.data.vertices) < -100 or o.name.startswith(("kbdcord", "dccord"))]
-    port = desk.port(gt.PORT_U, 23.7)  # the keyboard stays plugged in, it is in nobody's way
-    near += [
-        o
-        for o in cords
-        if all((v.co - geo.Vector(port)).length < 60 and abs(v.co.z - port[2]) < 9.4 for v in o.data.vertices)
-    ]
+    thin = ("kbdcord", "dccord", "videocord", "breakout", "usb", "fw")
+    near = [o for o in cords if max(v.co.y for v in o.data.vertices) < -100 or o.name.startswith(thin)]
     stay = {*near, *cords[last - 1 :]}
     out |= {"cable_desk": [o for o in cords if o in stay], "cable_rear": [o for o in cords if o not in stay]}
     out |= {g: old[g] for g in ("monitor", "screen", "keyboard", "caps", "mouse")}

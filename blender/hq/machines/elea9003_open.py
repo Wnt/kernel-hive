@@ -135,7 +135,7 @@ def open_kit(a, arts, build):
         for o in got[n]
     ]
     parts = [
-        P("console", "Console", console, ao=(1024, 1024), note="The operator's panel and desk keyboard. No picture of its inside is known, so it stays closed."),
+        P("console", "Console", console, ao=(1024, 1024), note="The operator's panel and desk keyboard. Its own frames of cards open to the rear, where the cabinet stands against it."),
         P("typewriter", "Teleprinter", got["typewriter"], ao=(512, 512)),
         P("core", "Fixed middle cabinet", got["cabinet"], ao=(1024, 1024), note="It carries the post of the overhead cable duct. Olivetti called the three bodies together a terna."),
         P("core_frame", "Frame and hinge bay of the middle cabinet", core, parent="core"),

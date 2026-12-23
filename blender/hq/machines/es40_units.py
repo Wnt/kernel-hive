@@ -47,7 +47,8 @@ def inner(m, arts):
     out = [
         # the wall stops at the back of the media cage, which reaches past it to the left
         side("wall", WALL + 0.6, -38, 690, 404, FLOOR + 1, 1.2, [(230, 292, 408, 560)], z),
-        side("wall", WALL + 0.6, 166, 690, FLOOR + 1, 750, 1.2, [(484, 654, 574, 604)], z),
+        # further right than its lower part: the system board slides left until its connector is out of this wall, and the side of the chassis stops it after 11 mm
+        side("wall", WALL + 6.2, 166, 690, FLOOR + 1, 750, 1.2, [(484, 654, 574, 604)], z),
         shelf(z),
         window("fanstand", -198, 49, FLOOR, 746, 176, 1.2, [(-158, 10, 575, 743)], z),
         window("fanstand5", -190, -62, FLOOR, 706, 72, 1.2, [(-182, -70, 578, 690)], z),

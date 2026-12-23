@@ -189,18 +189,19 @@ def insides(a, arts, kit):
 
 Y = AT[1]
 # id: name, note, motions (step, by, span), side of its AO map, parent
+RESTS = {"cable_power": ("power_supply",)}  # soft or sliding parts that stay in their holder
 INFO = {
     "tray": ("Tray", "Cast magnesium. The fins under the power supply are part of it, and the fan blows between them.", [], 2048, None),
     "soundbox": ("Sound Box", "Holds the speaker, the microphone and the sockets for headphones and keyboard.", [], 1024, None),
     "keyboard": ("Keyboard", "", [], 1024, None),
     "mouse": ("Mouse", "", [], 512, None),
     "cable_desk": ("Keyboard and mouse cords", "", [], None, None),
-    "cable_rear": ("Cords at the back", "One plug carries picture, sound, keyboard and power for the Sound Box.", [(1, (0, 250, 0), (0, 0.4))], None, None),
+    "cable_rear": ("Cords at the back", "One plug carries picture, sound, keyboard and power for the Sound Box.", [(1, (0, 30, 0), (0, 0.4))], None, None),
     "display": ("MegaPixel Color Display", "17-inch tube, 1120 by 832 dots.", [(1, (0, 0, 480), (0.4, 1))], 2048, None),
     "screen": ("Screen", "", [], None, "display"),
-    "lid_screw": ("Lid screw", "The only screw on the outside of the machine.", [(2, (0, 40, 0), (0, 0.2)), (2, (0, 0, -30), (0.2, 0.3))], None, None),
+    "lid_screw": ("Lid screw", "The only screw on the outside of the machine.", [(2, (0, 25, 0), (0, 0.2)), (2, (0, 0, -30), (0.2, 0.3))], None, None),
     "lid": ("Lid", "Cast magnesium, bare on the inside. The bright edges on the right show through the diskette slot.",
-            [hinge(2, (0, Y + 10, slab.RIM), (1, 0, 0), 30, (0.25, 0.6)), (2, (0, -20, 60), (0.6, 0.75)), (2, (0, 420, 0), (0.75, 1))], 2048, None),
+            [hinge(2, (0, Y + 10, slab.RIM), (1, 0, 0), 30, (0.25, 0.6)), (2, (0, -20, 160), (0.6, 0.75)), (2, (0, 394, 0), (0.75, 1))], 2048, None),
     "hard_disk": ("Hard disk", "Seagate ST1480N, 426 MB, SCSI. Its plate holds it clear of the board.", [(3, (0, 0, 150), (0.2, 0.6)), (3, (300, 40, 0), (0.6, 1))], 1024, None),
     "cable_disk": ("Disk cables", "SCSI ribbon and power lead.", [(3, (0, 0, 14), (0, 0.2))], None, "hard_disk"),
     "diskette_drive": ("Diskette drive", "Sony 3.5-inch drive for 2.88 MB disks. There is no eject button: the computer pushes the disk out.", [(4, (0, 0, 120), (0.2, 0.6)), (4, (300, -90, 0), (0.6, 1))], 1024, None),
@@ -227,7 +228,7 @@ def open_kit(a, arts):
     made = []
     for name, (label, note, moves, size, parent) in INFO.items():
         part = Part(
-            name, label, objs.pop(name), [q if isinstance(q, dict) else move(*q) for q in moves], parent, note=note
+            name, label, objs.pop(name), [q if isinstance(q, dict) else move(*q) for q in moves], parent, note=note, rests=RESTS.get(name, ())
         )
         part.ao = (size, size) if size else None
         made.append(part)

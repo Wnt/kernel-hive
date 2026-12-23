@@ -108,6 +108,23 @@ def draw(k, runs=None, seed=6600):
                 e = x + rnd.choice((-1, 1)) * rnd.uniform(14, 90)
                 y = y0 + reach + rnd.uniform(18, 60)
                 pair([a, (x + (e - x) * 0.25, a[1] + reach * 0.45), (max(152, min(802, e)), min(y, y0 + 160)), (max(152, min(802, e + (e - x) * 0.7)), y + rnd.uniform(0, 26))], some(*c), rnd.uniform(0.7, 1), 2.1)
+    # rows C to F between the lower modules: droops that hide the white sheet there, swags from side to side over the modules' tops
+    ends = [(150, MODULES[0][0]), *((p[1], q[0]) for p, q in zip(MODULES, MODULES[1:], strict=False)), (MODULES[-1][1], 804)]
+    for x0, x1 in ends:
+        for _ in range(round((x1 - x0) * 1.5)):
+            x = rnd.uniform(x0 + 1, x1 - 1)
+            y = rnd.uniform(322, 420)
+            e = min(803, max(152, x + rnd.gauss(0, 13)))
+            pair([(x, y), ((x + e) / 2 + rnd.uniform(-8, 8), y + 45), (e, y + rnd.uniform(90, 170))], some("black", "black", "black", "orange", "orange", "red"), rnd.uniform(0.6, 1), 2.1)
+    for _ in range(70):
+        x = rnd.uniform(160, 560)
+        e, y = min(800, x + rnd.uniform(90, 240)), rnd.uniform(328, 366)
+        pair([(x, y), ((x + e) / 2, y + rnd.uniform(10, 34)), (e, y + rnd.uniform(-8, 12))], some("black", "black", "orange", "purple"), rnd.uniform(0.65, 1), 2.1)
+    # the orange and red fan from the middle of row F down to row K
+    for _ in range(150):
+        x, y = rnd.uniform(330, 560), rnd.uniform(500, 640)
+        e = x + rnd.uniform(20, 150)
+        pair([(x, y), (x + (e - x) * 0.3, y + rnd.uniform(70, 130)), (e, y + rnd.uniform(170, 330))], some("orange", "orange", "red", "black"), rnd.uniform(0.65, 1), 2.1)
     # near layer: fans that leave the right rail in tiers, long droops, uprights
     for row in range(26):
         y = 506 + 34 * row

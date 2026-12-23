@@ -51,8 +51,8 @@ def materials(a):
         "grey": pl.material("cd_grey", "#66625f", 0.5, grain=a, normal=0.3),
         "cream": pl.material("cd_cream", "#d6cdb6", 0.42, grain=a, normal=0.15),
         "print": pl.material("cd_print", "#ffffff", 0.45, tex=f"{a}/cdc6600_print.png", shine=f"{a}/cdc6600_shine.png"),
-        "screen": pl.material("screen", "#75826f", 0.1),
-        "tube": pl.material("tube", "#75826f", 0.1),
+        "screen": pl.material("screen", "#26322a", 0.1),
+        "tube": pl.material("tube", "#26322a", 0.1),
     }
     for n, (c, rough, _) in lay.FLAT.items():  # stand-ins: swatch() turns them all into `print`
         m[n] = pl.material(n, c, rough)

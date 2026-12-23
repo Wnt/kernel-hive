@@ -193,7 +193,7 @@ def open_kit(a, arts):
         "cable_power",
         "Main power lead",
         inside.main_lead(m, arts),
-        [slide(5, (0, 0, 14), 0, 0.12), turn(5, inside.OUT, up, -20, 0.12, 0.3)],
+        [slide(5, (0, 0, 24), 0, 0.12), turn(5, inside.OUT, up, -20, 0.12, 0.3)],
         "Plugs into P1 on the main board.",
         parent="psu",
     )
@@ -209,7 +209,7 @@ def open_kit(a, arts):
         "cable_switch",
         "Power switch",
         inside.switch(m, arts),
-        [slide(8, (0, 56, 0), 0, 0.12), slide(8, (0, -30, 0), 0.6, 0.85)],
+        [slide(8, (0, 40, 0), 0, 0.12), slide(8, (0, -40, 0), 0.6, 0.85)],
         "Wired straight to the power supply.",
         parent="psu",
     )
@@ -225,7 +225,7 @@ def open_kit(a, arts):
     ram = (-166.5, 166.4, 27.2)
     add("ram_1", "Memory module", [boards.memory(m, arts)], [slide(10, (0, 0, 45), 0, 0.15), slide(10, (23, -106, 0), 0.15, 0.42), turn(10, ram, up, 90, 0.15, 0.42), slide(10, (0, 0, -48), 0.42, 0.52)],
         "168 contacts, so one is enough. Two sockets are free.", parent="mainboard")  # fmt: skip
-    add("cooler", "Heat sink", [boards.cooler(m, arts)], [slide(10, (0, 0, 40), 0.42, 0.55), slide(10, (52, -195, 0), 0.55, 0.78), slide(10, (0, 0, -53), 0.78, 0.86)],
+    add("cooler", "Heat sink", [boards.cooler(m, arts)], [slide(10, (0, 0, 40), 0.42, 0.55), slide(10, (52, -195, 0), 0.55, 0.78), slide(10, (0, 0, -49), 0.78, 0.86)],
         "No fan on it: the one in the power supply draws the air.", parent="mainboard")  # fmt: skip
     add("ic_cpu", "Pentium MMX processor", [boards.processor(m, arts)], [slide(10, (0, 0, 42), 0.72, 0.8), slide(10, (-107, -165, 0), 0.8, 0.94), slide(10, (0, 0, -51), 0.94, 1)],
         "200 MHz, in Socket 7.", parent="mainboard")  # fmt: skip

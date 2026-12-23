@@ -284,9 +284,9 @@ def open_kit(a, arts):
             go(2, (0, -1.5, 0), 0, 0.2),
             go(2, (0, 1.5, 0), 0.6, 0.8),
             go(4, (0, 230, 0), 0, 0.6),
-            go(4, (0, 0, 70), 0.6, 0.75),
+            go(4, (0, 0, 85), 0.6, 0.75),
             go(4, (0, 190, 0), 0.7, 0.9),
-            go(4, (0, 0, -70), 0.88, 1),
+            go(4, (0, 0, -85), 0.88, 1),
         ],
         "34 wires.",
         parent="drive_cage",
@@ -376,6 +376,19 @@ def open_kit(a, arts):
         "Serial port A is not on the board but on this lead.",
         old["serial"],
     )
+    lock = (119, 318.6, 9)
+    add(
+        "cable_lock",
+        "Hood lock lead",
+        units.lock_lead(m, arts),
+        [  # off the board, then round to the side on the end that stays at the lock
+            go(7, (5, 0, 0), 0.5, 0.58),
+            go(7, (0, 0, 8), 0.58, 0.66),
+            turn(7, lock, (0, 0, 1), 90, 0.66, 0.92),
+            go(7, (-5, 0, -8), 0.92, 1),
+        ],
+        "The lock under the power supply keeps the hood shut.",
+    )
     add(
         "panel_strip",
         "Front strip",
@@ -386,7 +399,7 @@ def open_kit(a, arts):
         **mid,
     )
 
-    add("mainboard", "Main board", [boards.mainboard(m, arts)], [go(8, (0, -8.6, 0), 0, 0.15), go(8, (0, 0, 130), 0.15, 0.5), go(8, (0, -360, 0), 0.4, 0.85), go(8, (0, 0, -125), 0.8, 1)],
+    add("mainboard", "Main board", [boards.mainboard(m, arts)], [go(8, (0, -7.6, 0), 0, 0.15), go(8, (0, 0, 130), 0.15, 0.5), go(8, (0, -361, 0), 0.4, 0.85), go(8, (0, 0, -125), 0.8, 1)],
         "Compaq called it the processor board. The place for a separate graphics chip is empty.", old["board"], **big)  # fmt: skip
     on = {"parent": "mainboard"}
     add(

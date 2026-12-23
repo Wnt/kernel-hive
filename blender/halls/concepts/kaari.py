@@ -1033,7 +1033,8 @@ def centrepiece(kit, helper, stops, key):
     for i in range(10):
         a = math.tau * i / 10
         kit.area(half * math.sin(a), high - 0.01, half * math.cos(a), (0, -1, 0), 0.14, 0.14, 26, (1, 0.9, 0.78))
-    stand, look = kit.place([(0.25, 0, front + 1.9), (0, 0.55 * y1, 0)])
+    # From where all of a wide one fits in the picture.
+    stand, look = kit.place([(0.25, 0, front + max(1.9, 0.6 * (x1 - x0))), (0, 0.55 * y1, 0)])
     facing = kit.turn((0, 0, 1))
     stops.append({"key": key, "stand": [stand[0], stand[2]], "yaw": math.atan2(facing[0], facing[2]),
                   "look": look.tolist()})

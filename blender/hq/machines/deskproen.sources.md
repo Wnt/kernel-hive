@@ -65,7 +65,7 @@ are named by their video. Frames are in video-frames/deskproen/ (`internals`, `p
 | Diskette drive | body and front | F2 05m10s, `drives` | SCALED; label and rear end ESTIMATE |
 | Power supply | outline with the slanted corner, fan and guard, opening pictograms, Series PDP-115 | F2 04m30s, `internals` | SCALED; the unreadable small print stands as thin lines |
 | Label inside the hood | board map and lamp table, word for word | NB-2ROTBIxk 03m05s | SCALED |
-| Flat cables, power leads | plugs, colours, pull tabs | F2 04m30s to 06m50s | SCALED; the exact folds ESTIMATE |
+| Flat cables, power leads | plugs, colours, pull tabs | F2 04m30s to 06m50s | SCALED; the exact folds ESTIMATE; the lead of the hood lock is a part of its own, its plug place ESTIMATE |
 | Cooler | frame, fan, lead with its red plug | F2 06m50s | SCALED from above; height and fins ESTIMATE |
 | Solder sides of both boards | pins at the places of the parts above | none | ESTIMATE |
 | Undersides and rear ends of the CD and diskette drives | plain sheet, sockets in the usual order | none | ESTIMATE |

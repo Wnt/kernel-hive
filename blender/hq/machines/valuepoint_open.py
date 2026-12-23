@@ -67,7 +67,7 @@ def open_kit(a, arts):
     aside = 235  # what stands to the right of the case
     # The rear end up first, then back along the slope: so the drives leave the front frame and pass the riser.
     # The player adds up the moves before it turns, so they are given in the tray's own, tilted frame.
-    tilt, back, rise = 20.0, 49.0, 160.0
+    tilt, back, rise = 24.0, 49.0, 160.0
     pivot = (0, 38 + unit.UNIT[1], 135)
     c, s = rise * math.cos(math.radians(tilt)), rise * math.sin(math.radians(tilt))
     lifted = [
@@ -87,8 +87,8 @@ def open_kit(a, arts):
         P("cable_disk", "Hard disk cable", inc.cable_disk(m, arts), [up(2, 156, (0.1, 0.5)), mv(2, (310, -240, 0), (0.52, 0.88)), up(2, -118, (0.86, 1))], note="40 wires, straight to the AT bus."),
         P("plugs_board", "System board power plugs", inc.plugs_board(m, arts), [up(2, 66, (0.4, 0.9))], "psu"),
         P("plugs_drives", "Drive power plugs", inc.plugs_drives(m, arts), [mv(2, (0, 22, 0), (0.3, 0.45)), up(2, 46, (0.55, 0.85)), mv(2, (40, 52, 0), (0.75, 1))], "psu"),
-        P("drive_525", "5.25-inch diskette drive", inn.drive525(m, arts, case.drive525(m)), [mv(3, (0, -260, 0), (0, 0.35)), mv(3, (aside, 0, 0), (0.33, 0.6)), mv(3, (0, -80, 45), (0.58, 0.72))], ao=(512, 512), note="1.2 MB, an option."),
-        P("tray_525", "Tray for two large drives", inn.tray525(m), [mv(3, (0, 32, 0), (0.36, 0.45)), up(3, 170, (0.45, 0.64)), mv(3, (aside, 0, 0), (0.62, 0.78)), mv(3, (0, -362, 0), (0.7, 0.9)), up(3, -170, (0.88, 1))], ao=(512, 512)),
+        P("drive_525", "5.25-inch diskette drive", inn.drive525(m, arts, case.drive525(m)), [mv(3, (0, -260, 0), (0, 0.2)), mv(3, (200, 0, 0), (0.2, 0.36)), up(3, 90, (0.34, 0.44)), mv(3, (0, 350, 0), (0.43, 0.56)), up(3, -184.5, (0.55, 0.66))], ao=(512, 512), note="1.2 MB, an option."),
+        P("tray_525", "Tray for two large drives", inn.tray525(m), [mv(3, (0, 32, 0), (0.36, 0.45)), up(3, 170, (0.45, 0.64)), mv(3, (aside, 0, 0), (0.66, 0.8)), mv(3, (0, -362, 0), (0.74, 0.9)), up(3, -170, (0.88, 1))], ao=(512, 512)),
         P("tray_35", "Drive tray and riser support", inn.tray35(m, arts), lifted, ao=(512, 512), note="Its long rail stiffens the case and holds the riser card upright."),
         P("screw_tray", "Tray screw", inn.tray_screw(m), [up(4, 34, (0, 0.12))], "tray_35"),
         P("drive_35", "3.5-inch diskette drive", inn.drive35(m, arts, case.drive35(m)), [up(8, 60)], "tray_35", ao=(512, 512), note="1.44 MB, made by Alps Electric."),
@@ -96,10 +96,10 @@ def open_kit(a, arts):
         P("riser", "Riser card", inn.riser(m, arts), [up(5, 215), op.hinge(8, (lay.RX, 253 + unit.UNIT[1], 0), (0, 0, 1), -90)], ao=(512, 512), note="Lets the adapter cards lie flat: four to the left, one to the right. Its front half brings out the fast local bus."),
         P("cable_lamps", "Lamp plugs", inc.lamp_plugs(m, arts), [up(5, 105, (0, 0.6)), mv(5, (24, -46, 0), (0.5, 1))], note="Power and hard disk lamps."),
         P("screws_psu", "Power supply screws", screws, [mv(6, (0, 46, 0), (0, 0.2))]),
-        P("psu", "Power supply", [*inn.supply(m, arts), *face], [mv(6, (0, -18, 0), (0.18, 0.32)), up(6, 170, (0.32, 0.6)), mv(6, (aside, 40, 0), (0.56, 0.84)), up(6, -170, (0.82, 1))], ao=(512, 512),
+        P("psu", "Power supply", [*inn.supply(m, arts), *face], [up(6, 6, (0.14, 0.2)), mv(6, (0, -28, 0), (0.2, 0.34)), up(6, 164, (0.34, 0.6)), mv(6, (aside, 50, 0), (0.56, 0.84)), up(6, -170, (0.82, 1))], ao=(512, 512),
           note="About 200 watts, made by Delta Electronics. It holds the only fan."),
-        P("power_switch", "Power switch", inn.power_switch(m, arts), [mv(6, (0, 38, 0), (0.02, 0.18))], "psu", note="Mains voltage runs to the front of the case and back."),
-        P("mainboard", "System board", [*inn.board(m, arts), *sockets], [up(7, 2.5, (0, 0.06)), mv(7, (0, -34, 0), (0.06, 0.2)), up(7, 170, (0.2, 0.5)), mv(7, (0, -410, 0), (0.47, 0.88)), up(7, -170, (0.85, 1))], ao=(1024, 1024),
+        P("power_switch", "Power switch", inn.power_switch(m, arts), [mv(6, (0, 60, 0), (0.02, 0.18))], "psu", note="Mains voltage runs to the front of the case and back."),
+        P("mainboard", "System board", [*inn.board(m, arts), *sockets], [up(7, 2.5, (0, 0.06)), mv(7, (0, -24, 0), (0.06, 0.2)), up(7, 170, (0.2, 0.5)), mv(7, (0, -420, 0), (0.47, 0.88)), up(7, -170, (0.85, 1))], ao=(1024, 1024),
           note="Graphics by S3 are built in, with sockets for more video memory."),
         P("ic_cpu", "Intel 486DX2-66 processor", inn.processor(m, arts), [up(8, 42)], "mainboard", note="Works at 66 MHz inside and 33 MHz outside."),
         P("cache", "Cache module", inn.cache(m, arts), [up(8, 52)], "mainboard", note="128 or 256 KB of fast memory, standard on this model."),
