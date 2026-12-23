@@ -1,6 +1,6 @@
-"""IBM RS/6000 7020-40P (1994) for the station aix432: the system unit alone. Desk frame: origin at the
-desk-top centre, front -Y, millimetres. No good photo of its POWERdisplay, keyboard and mouse exists here,
-so none is modelled (rs6000.sources.md, requests 90-92). The kit still wants a `glass`: that is the pair of
+"""IBM RS/6000 7020-40P (1994) for the station aix432: system unit, keyboard, three-button mouse and their leads
+(rs6000_input.py). Desk frame: origin at the desk-top centre, front -Y, millimetres. The monitor beside it is a
+model of its own, mon_14v; its signal lead belongs to this one and ends where MONITOR puts it. The kit still wants a `glass`: that is the pair of
 status lamps, named `lamps`, so the viewer finds no `screen` to put the station's picture on.
 
 How the unit opens, in this order:
@@ -17,13 +17,15 @@ import pipeline as pl
 from machines import paint, place
 from machines import rs6000_art as print_art
 from machines import rs6000_front as front
+from machines import rs6000_input as desk
 from machines import rs6000_rear as rear
 
 UNIT = (0, -223.5, 0)
+MONITOR = ((-0.519, 0, 0.04), 0.2)  # place and turn of the 14V, as `with` in rs6000.json
 
 
 def art(a):
-    return print_art.artwork(a)
+    return print_art.artwork(a) | desk.artwork(a)
 
 
 def materials(a):
@@ -78,7 +80,7 @@ def far_solids(m):
     x0, x1, z0, z1 = rear.WIN
     geo.cut(out[0], [f.block(x0, x1, rear.YS, 460, z0, 118)])
     out.append(geo.box("f", (452, 390, 4.2), (0, 252.4, 0), k, 0))
-    return place(out, UNIT)
+    return place(out, UNIT) + desk.far(k)
 
 
 def build(a, arts):
@@ -86,7 +88,14 @@ def build(a, arts):
     case = front.bezel(m, arts) + front.cover(m)
     door = front.door(m, arts)
     panel = rear.panel(m, arts)
-    body = rear.chassis(m) + front.drives(m, arts) + rear.supply(m, arts) + rear.fan(m) + rear.slots(m, arts) + rear.ports_row(m, arts)
+    body = (
+        rear.chassis(m)
+        + front.drives(m, arts)
+        + rear.supply(m, arts)
+        + rear.fan(m)
+        + rear.slots(m, arts)
+        + rear.ports_row(m, arts)
+    )
     # the two outer screws hold the cover; hexscrew returns three objects each, the panel comes first
     screws, body = [*panel[1:4], *panel[7:10]], [panel[0], *panel[4:7], *panel[10:], *body]
     glass = front.lamps(m)
@@ -96,8 +105,9 @@ def build(a, arts):
     uy = UNIT[1]
     hx, hy, hz = front.HINGE
     return {
-        "groups": {"system": body}, "glass": glass, "ground": paint(m["case"]), "far": lambda: far_solids(m),
-        "ao_size": {"system": (2048, 2048)},
+        "groups": {"system": body, **desk.everything(a, arts, UNIT, rear, MONITOR)}, "glass": glass, "ground": paint(m["case"]), "far": lambda: far_solids(m),
+        "ao_size": {"system": (2048, 2048), "keyboard": (2048, 1024), "mouse": (512, 512), "cables": (512, 512)},
+        "planar": {"keyboard": ("key", "keydark")},
         "panels": {
             "panel_door": {"of": "system", "parts": door, "pivot": (hx, uy + hy, hz), "axis": (1, 0, 0), "deg": 88, "move": (0, -460, 0), "order": 1},
             "panel_screws": {"of": "system", "parts": screws, "pivot": (0, uy + rear.Y, 113), "move": (0, 40, 0), "order": 2},

@@ -327,15 +327,16 @@ def inner(m, arts):
     bar(k, [(-206.4, 70), (-203.5, 70), (-203.5, 241), (-206.4, 241)], 138, 173, "black")
     for x0, x1 in ((-185.4, -180.6), (173, 179.4)):  # gaps below take the arms of the front door
         bar(k, [(-206.4, 172), (-203.5, 172), (-203.5, 241), (-206.4, 241)], x0, x1, "black")
-        bar(k, [(-166, 70), (-164, 70), (-164, 172), (-166, 172)], x0, x1, "black")
+        # on the right it stands just outside the power supply fan
+        bar(k, [(-166, 70), (-164, 70), (-164, 172), (-166, 172)], max(x0, 176.6) if x0 > 0 else x0, x1, "black")
     # white cross panel under the top cover, black duct at its right end
     bar(k, [(-206.4, 235), (-198, 235), (-198, 241), (-206.4, 241)], -164.5, 138, "black")
     bar(k, [(-206, 174), (-203.5, 172), (-200, 172), (-200, 235), (-206, 235)], -164.5, 97, "white")
     for x in (-120, -40, 40):
-        k.at(x, -206, 204, 90).box(46, 26, 0.7, "white", taper=0.4)
+        k.at(x, -206, 204, 0, 0, 90).box(46, 26, 0.7, "white", taper=0.4)
     bar(k.at(), [(-206.4, 171), (-198, 171), (-198, 235), (-206.4, 235)], 97, 138, "black")
     for i in range(5):
-        k.at(117, -206.4, 176 + i * 11, 90).box(30, 2, 0.8, "softblack")
+        k.at(117, -206.4, 176 + i * 11, 0, 0, 90).box(30, 2, 0.8, "softblack")
     k.at()
     for x0, x1 in ((LX, LX + 2.6), (RX - 2.4, RX)):
         bar(

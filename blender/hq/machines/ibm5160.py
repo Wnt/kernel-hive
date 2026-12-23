@@ -1,6 +1,5 @@
 """IBM PC/XT 5160 desk set for the stations vision, msdoswin1 and bootos: system unit, 5153 colour
-display, Model F keyboard and their cables. The Mouse Systems M-1 mouse is left out: no photograph of
-one was found (ibm5160.sources.md). Desk frame: origin at the desk-top centre, front -Y, millimetres.
+display, Model F keyboard, the PC Mouse of Mouse Systems on its pad, and their cables. Desk frame: origin at the desk-top centre, front -Y, millimetres.
 
 How the unit opens, in this order:
   1 panel_display, panel_video      unplug the display, lift it off to the rear: 260 mm back, 200 mm up
@@ -22,6 +21,7 @@ import pipeline as pl
 from machines import ibm5160_art as print_art
 from machines import ibm5160_kbd as kbd
 from machines import ibm5160_monitor as mon
+from machines import ibm5160_mouse as mouse
 from machines import ibm5160_open as inside
 from machines import ibm5160_open_art as inside_art
 from machines import ibm5160_rear as rear
@@ -31,6 +31,7 @@ from machines import paint, place
 UNIT = (0, -140, 0)
 MON = (0, UNIT[1] + 27, unit.H)
 KEYS = (6, -272, 0)
+PAD, MOUSE, TURN = (394, -266, 0), (404, -268, mouse.PAD[2]), -4  # to the right of the keyboard
 
 
 def art(a):
@@ -132,6 +133,18 @@ def cables(m):
     return out + video_plug(m, vx, vy, vz)
 
 
+def mouse_cord(m):
+    """From the mouse round the right of the unit to the serial card in the first slot."""
+    x, y, z = UNIT[0] + rear.slot_x(0), UNIT[1] + rear.BACK - 1.5, rear.Z(57.9)
+    out, (px, py, pz) = mouse.serial_box(m, x, y, z)
+    a, (cx, cy, cz) = math.radians(TURN), mouse.CORD
+    sx, sy, sz = MOUSE[0] + cx * math.cos(a) - cy * math.sin(a), MOUSE[1] + cx * math.sin(a) + cy * math.cos(a), MOUSE[2] + cz
+    r = 2.1
+    out.append(geo.tube("cord", [(sx, sy - 2, sz), (sx, sy + 9, sz - 0.4), (sx - 1, sy + 26, 7), (sx - 6, sy + 58, r + 0.8), (sx - 40, sy + 108, r + 0.6), (300, -40, r + 0.6), (278, 60, r + 0.6), (276, 240, r + 0.6),
+                                 (246, 340, r + 0.6), (160, 382, r + 0.6), (40, 390, r + 0.6), (-14, 390, r + 0.8), (-44, 384, 14), (px, 374, 48), (px, py + 26, pz - 8), (px, py + 12, pz), (px, py - 2, pz)], r, m["mcord"], 8, 6))  # fmt: skip
+    return out
+
+
 def hide_seams(m):
     """The near file is written before the far version is made: from here on its groups are only what
     the far bake looks at, and joints narrower than its pixels would come out as dotted lines."""
@@ -180,7 +193,7 @@ def far_solids(m):
                     [(u0 + 161, 31, 36), (u0 + 470, 31, 36), (u0 + 470, 31.01, 123), (u0 + 161, 31.01, 123)], None)  # fmt: skip
     geo.cut(box, [hole], k)
     out = place([box, geo.box("f", (432, 360, 8), (0, 226, 1.5), k, 0)], UNIT)
-    return out + place(mon.far(k), MON) + place(kbd.far(k), KEYS)
+    return out + place(mon.far(k), MON) + place(kbd.far(k), KEYS) + place(mouse.far(k), MOUSE, TURN) + place(mouse.far_pad(k), PAD)
 
 
 def build(a, arts):
@@ -192,7 +205,9 @@ def build(a, arts):
     parts, glass = mon.monitor(m, arts)
     keys = kbd.keyboard(m, arts)
     cords = cables(m)
-    for group in (cover, screws, body, parts, keys, cords):
+    mice = place(mouse.mouse(m, arts), MOUSE, TURN) + place(mouse.pad(m, arts), PAD)
+    mlead = mouse_cord(m)
+    for group in (cover, screws, body, parts, keys, cords, mice, mlead):
         cbm.swatch(group, arts["swatch"], m["plate"])
     place([*cover, *screws, *body], UNIT)
     place([*parts, glass], MON)
@@ -205,9 +220,9 @@ def build(a, arts):
         glass["group"], glass["order"], glass["deg"] = "monitor", 1, 0.0
         glass["axis"], glass["move"] = panels.gl((1, 0, 0)), panels.gl(off["move"], 0.001)
     return {
-        "groups": {"system": body, "monitor": [], "keyboard": [], "cables": []},
+        "groups": {"system": body, "monitor": [], "keyboard": [], "mouse": mice, "cables": mlead},
         "glass": glass, "ground": paint(m["cream"]), "far": lambda: far_solids(m), "noao": (),
-        "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "keyboard": (2048, 1024), "cables": (512, 512)},
+        "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "keyboard": (2048, 1024), "mouse": (512, 512), "cables": (512, 512)},
         "planar": {"keyboard": ("key", "keydark")},
         "panels": {
             "panel_display": {"of": "monitor", "parts": parts, **off},
