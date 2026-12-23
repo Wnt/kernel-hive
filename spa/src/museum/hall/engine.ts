@@ -5,11 +5,12 @@ import {
   SphereGeometry, SRGBColorSpace, Vector2, Vector3, WebGLRenderer, type Object3D, type Texture,
 } from 'three';
 import { ExactModels, PICTURE, disposeTree } from './exact';
-import { Bench, type BenchState } from './bench';
+import { Bench } from './bench';
 import { BareTable } from './bare';
 import { BOARD_ROOM, boardsOf, printBoard, standBoard, type Board, type StandingBoard } from './board';
 import { fetchFile, TextureShelf } from './files';
 import { Ground, placed } from './ground';
+import type { KitPart } from './kit';
 import { Outline } from './outline';
 import { drawBoard, drawCard, fontsReady, type Label } from './paper';
 import { buildPlace, gainOf, printCard, type HallMachine, type Place, type TourPart, type Unit } from './place';
@@ -27,14 +28,17 @@ export interface Stop {
   view: View;
 }
 export interface Tour { parts: TourPart[]; stops: Stop[]; boards: Board[] }
-/** What one can open: a machine, the card beside it, or the board at a room's entrance. */
-export type Thing = { kind: 'machine' | 'card'; part: number; station: string } | { kind: 'board'; part: number };
+/** What one can open: a machine, the card beside it, a "Take it apart" button on that card, or the board at a room's entrance. */
+export type Thing = { kind: 'machine' | 'card'; part: number; station: string }
+  | { kind: 'apart'; part: number; station: string; unit: Unit }
+  | { kind: 'board'; part: number };
 
 const CRIMSON = '#94131a';
-/** Metres from which a visitor on their own can open a thing. */
-const REACH = { machine: 3.4, card: 3.4, board: 6 };
-/** The words cover the foot of the picture, so its middle sits a little higher. */
-const LIFT = 0.045;
+/** Metres from which a visitor can open a thing. */
+const REACH = { machine: 3.4, card: 3.4, apart: 3.4, board: 6 };
+/** The picture as the eye sees it, and how much it can be enlarged by hand. */
+const WHOLE = { zoom: 1, x: 0.5, y: 0.5 };
+const CLOSEST = 5;
 /** Metres from a door at which one waits for its room. */
 const DOORSTEP = 4;
 const FOV = { machine: 44, room: 64 };
@@ -85,7 +89,7 @@ export class Hall {
   readonly bench: Bench;
   /** A machine being used. */
   readonly seat: Seat;
-  private away = false;
+  private wasAway = false;
   private ground: Ground;
   private coming: (Promise<void> | null)[];
   private veils: (Mesh | null)[];
@@ -95,14 +99,17 @@ export class Hall {
   private before = performance.now();
   private said = '';
   private closed = false;
-  /** Walking on one's own instead of following the tour. */
-  free = false;
   /** Where the mouse is on the page while it is not captured. */
   pointer: [number, number] | null = null;
   private thing: Thing | null = null;
   private lookedAt = 0;
   /** How far the picture's middle is moved, as shares of its width and height. */
-  private shift = [0, LIFT];
+  private shift = [0, 0];
+  /** How much the picture is enlarged, round which point of it, and where that is going. */
+  private loupe = { ...WHOLE };
+  private loupeGoal = { ...WHOLE };
+  /** Called after each picture, for what the page draws over it. */
+  onDrawn: (() => void) | null = null;
   private outline = new Outline();
   private boards: StandingBoard[] = [];
   private printedPart = -1;
@@ -110,7 +117,7 @@ export class Hall {
   /** The picture of the machine last used stays on its glass; it is the hall's own. */
   private desktop: CanvasTexture | null = null;
 
-  /** Where the tour was last asked to go. */
+  /** Where the visitor was last sent. */
   private goal: Stop | null = null;
 
   constructor(
@@ -214,11 +221,11 @@ export class Hall {
     await fontsReady();
     const [x, z] = this.visitor.at;
     const far = ({ holder: { matrixWorld: { elements } } }: HallMachine) => Math.hypot(elements[12] - x, elements[14] - z);
-    for (const { id, card } of [...place.machines].sort((a, b) => far(a) - far(b))) {
+    for (const { id, card, open = [] } of [...place.machines].sort((a, b) => far(a) - far(b))) {
       const label = this.labels.get(id);
       if (!card || !label) continue;
       if (this.closed || this.printedPart !== part) return;
-      printCard(card, drawCard(label, color ?? CRIMSON));
+      printCard(card, drawCard(label, color ?? CRIMSON, open.map(({ name }) => name)));
       this.redraw();
       await new Promise((resolve) => { setTimeout(resolve, 50); });
     }
@@ -226,8 +233,12 @@ export class Hall {
 
   redraw() { this.dirty = true; }
 
+  /** The eye is not in the visitor's head, but at a machine or on its way back. */
+  get away() { return this.bench.active || this.seat.active; }
+
   go(stop: Stop) {
     this.goal = stop;
+    this.unzoom();
     const room = this.fetchPart(stop.part);
     // A walk waits at the door for its room; a jump would land in the dark.
     if (this.places[stop.part] || !this.visitor.jumps(stop.at)) this.head(stop);
@@ -240,38 +251,56 @@ export class Hall {
     this.redraw();
   }
 
-  /** Look around by a drag of so many pixels. */
-  turn(dx: number, dy: number) {
-    const scale = (this.camera.fov * Math.PI) / 180 / this.canvas.clientHeight;
-    this.visitor.look(dx * scale, dy * scale);
-    this.redraw();
-  }
-
   /** The way a captured mouse turns the head: as far for a small movement as in any game. */
   aim(dx: number, dy: number, scale = 0.0022) {
-    const zoom = this.visitor.fov / 68;
+    const zoom = this.visitor.fov / 68 / this.loupe.zoom;
     this.visitor.look(-dx * scale * zoom, -dy * scale * zoom);
     this.redraw();
   }
 
-  /** Off the tour and onto one's own feet, from right here. */
-  wander() {
-    this.goal = null;
-    if (!this.free) this.visitor.trip = null;
-    this.free = true;
-    this.pointer = null;
+  /** The visitor's own keys or thumb. */
+  push(at: Visitor['push']) {
+    if (at.ahead || at.right) this.goal = null;
+    this.visitor.push = at;
+    this.redraw();
   }
 
   walkTo(spot: [number, number]) {
+    this.goal = null;
     if (this.visitor.walk(spot)) this.redraw();
   }
 
-  /** The stop nearest to where the visitor is, in the same part. */
-  nearestStop(): Stop {
-    const [x, z] = this.visitor.at;
-    const part = Math.max(0, this.ground.part(x, z));
-    const far = ({ at }: Stop) => Math.hypot(at[0] - x, at[1] - z);
-    return this.tour.stops.filter((stop) => stop.part === part).reduce((a, b) => (far(b) < far(a) ? b : a));
+  /** The visitor stays right here, whatever they were on the way to. */
+  private halt() {
+    this.goal = null;
+    this.visitor.trip = null;
+    this.visitor.push = { ahead: 0, right: 0, run: false };
+    this.unzoom();
+  }
+
+  /** Enlarges the picture `by` times, as two fingers do that moved from one point
+   *  of the page to another. A walker looks straight ahead; at a machine one gets
+   *  closer to what is between the fingers. */
+  zoom(by: number, from: [number, number], to = from) {
+    const { zoom, x, y } = this.loupe;
+    const next = Math.min(CLOSEST, Math.max(1, zoom * by));
+    const box = this.canvas.getBoundingClientRect();
+    const middle = (at: number, a: number, b: number) => {
+      const there = at + (a - 0.5) / zoom - (b - 0.5) / next;
+      return Math.min(1 - 0.5 / next, Math.max(0.5 / next, there));
+    };
+    this.loupe = !this.seat.active ? { ...WHOLE, zoom: next } : {
+      zoom: next,
+      x: middle(x, (from[0] - box.left) / box.width, (to[0] - box.left) / box.width),
+      y: middle(y, (from[1] - box.top) / box.height, (to[1] - box.top) / box.height),
+    };
+    this.loupeGoal = { ...this.loupe };
+    this.raise();
+  }
+
+  private unzoom() {
+    this.loupeGoal = { ...WHOLE };
+    this.redraw();
   }
 
   private machine(part: number, station: string): HallMachine | null {
@@ -344,8 +373,28 @@ export class Hall {
     texture.anisotropy = 8;
     this.show(part, station, texture);
     this.desktop = texture;
-    Object.assign(this.visitor.push, { ahead: 0, right: 0, run: false });
+    this.halt();
     return this.seat.sit(machine);
+  }
+
+  /** Gets up from it again. */
+  rise() {
+    this.unzoom();
+    this.seat.rise();
+  }
+
+  /** Whether a point of the page is on the keyboard of the machine in use. */
+  onKeyboard([x, y]: [number, number]) {
+    const box = this.canvas.getBoundingClientRect();
+    const [low, high] = [[Infinity, Infinity], [-Infinity, -Infinity]];
+    for (const key of this.seat.keys) {
+      const at = key.clone().project(this.camera);
+      [((at.x + 1) / 2) * box.width, ((1 - at.y) / 2) * box.height].forEach((value, i) => {
+        low[i] = Math.min(low[i], value);
+        high[i] = Math.max(high[i], value);
+      });
+    }
+    return [x - box.left, y - box.top].every((value, i) => value > low[i] - 8 && value < high[i] + 8);
   }
 
   /** The canvas on the glass has a new frame. */
@@ -388,15 +437,24 @@ export class Hall {
     return [left + uv.x * width, top + uv.y * height];
   }
 
-  takeApart(part: number, station: string, unit: Unit, say: (state: BenchState) => void) {
+  /** `say` hears which part is chosen. */
+  takeApart(part: number, station: string, unit: Unit, say: (part: KitPart | null) => void) {
     const [place, machine] = [this.places[part], this.machine(part, station)];
     if (!place || !machine) return Promise.reject(new Error(`${station} is not there to open`));
+    this.halt();
     return this.bench.open(machine, place, unit, say);
   }
 
   pickPart(at: [number, number]) {
     this.castFrom(at);
-    this.bench.pick(this.ray);
+    return this.bench.pick(this.ray);
+  }
+
+  /** Where on the page the chosen part was touched. */
+  partAt(): [number, number] | null {
+    const at = this.bench.mark?.project(this.camera);
+    const { clientWidth: w, clientHeight: h } = this.canvas;
+    return at ? [((at.x + 1) / 2) * w, ((1 - at.y) / 2) * h] : null;
   }
 
   /** The ray through a point of the page, or through the middle of the picture. */
@@ -426,28 +484,27 @@ export class Hall {
     const here = this.ground.part(...this.visitor.at);
     const targets = new Map<Object3D, Thing>();
     this.places.forEach((place, part) => {
-      // On one's own one opens what is within reach; on the tour, whatever is in sight.
-      if (!place?.group.visible || (this.free && part !== here)) return;
+      if (!place?.group.visible || part !== here) return;
       for (const { holder, target, card, id } of place.machines) {
         if (!holder.visible) continue;
         targets.set(target, { kind: 'machine', part, station: id });
-        if (card) targets.set(card.target, { kind: 'card', part, station: id });
+        if (!card) continue;
+        targets.set(card.target, { kind: 'card', part, station: id });
+        for (const { target: button, unit } of card.buttons) targets.set(button, { kind: 'apart', part, station: id, unit });
       }
     });
     for (const { group, target, part } of this.boards) if (group.visible) targets.set(target, { kind: 'board', part });
     const hits = this.ray.intersectObjects([...targets.keys()], false)
       .map(({ object, distance }) => ({ thing: targets.get(object)!, distance }))
-      .filter(({ thing, distance }) => !this.free || distance < REACH[thing.kind]);
+      .filter(({ thing, distance }) => distance < REACH[thing.kind]);
     if (!hits.length) return null;
     // A machine's box is roomy, to be easy to hit. With something else behind it,
     // such as its card or a board, only the machine itself is in the way.
     const found = hits.length < 2 ? hits[0]
       : hits.find(({ thing }) => thing.kind !== 'machine' || this.touches(thing)) ?? hits[0];
-    if (!this.free) {
-      const wall = this.wallAhead();
-      if (wall && wall.distance < found.distance - 0.35) return null;
-    }
-    return found.thing;
+    // The box round a card stands before the buttons printed on it.
+    const button = found.thing.kind === 'card' && hits.find(({ thing }) => thing.kind === 'apart');
+    return (button || found).thing;
   }
 
   private touches({ part, station }: { part: number; station: string }) {
@@ -466,8 +523,8 @@ export class Hall {
 
   private look(now: number) {
     this.lookedAt = now;
-    if (this.bench.active || this.seat.active) return;
-    const thing = this.free || this.pointer ? this.thingAt(this.pointer) : null;
+    if (this.away) return;
+    const thing = this.thingAt(this.pointer);
     if (JSON.stringify(thing) === JSON.stringify(this.thing)) return;
     this.thing = thing;
     this.outline.set(this.shapesOf(thing));
@@ -480,8 +537,11 @@ export class Hall {
     if (thing.kind === 'board') return this.boards.filter(({ part }) => part === thing.part).map(({ target }) => target);
     const machine = this.machine(thing.part, thing.station);
     if (!machine) return [];
-    if (thing.kind === 'card') return machine.card ? [machine.card.mesh] : [];
-    return machine.holder.children.filter((part) => part !== machine.card?.mesh);
+    const { card } = machine;
+    if (thing.kind === 'card') return card ? [card.mesh] : [];
+    if (thing.kind === 'apart') return card?.buttons.filter(({ unit }) => unit === thing.unit).map(({ frame }) => frame) ?? [];
+    const printed = new Set<Object3D | undefined>([card?.mesh, ...card?.buttons.map(({ frame }) => frame) ?? []]);
+    return machine.holder.children.filter((part) => !printed.has(part));
   }
 
   private resize() {
@@ -495,7 +555,10 @@ export class Hall {
 
   private raise() {
     const { clientWidth: w, clientHeight: h } = this.canvas;
-    this.camera.setViewOffset(w, h, w * this.shift[0], h * this.shift[1], w, h);
+    const { zoom, x, y } = this.loupe;
+    this.camera.setViewOffset(
+      w * zoom, h * zoom, w * (x * zoom - 0.5 + this.shift[0]), h * (y * zoom - 0.5 + this.shift[1]), w, h,
+    );
     this.redraw();
   }
 
@@ -530,15 +593,18 @@ export class Hall {
     const words = JSON.stringify(state);
     if (words !== this.said) { this.said = words; this.events.onMove(state); }
     const { clientWidth: wide, clientHeight: high } = this.canvas;
-    const { right, bottom } = this.bench.covered;
-    const { covered } = this.seat;
-    const shift = this.bench.active ? [right / 2 / wide, bottom / 2 / high]
-      : this.seat.active ? [0, (covered.bottom - covered.top) / 2 / high] : [0, this.free ? 0 : LIFT];
+    const shift = [0, this.seat.active ? this.seat.covered / 2 / high : 0];
     if (shift.some((goal, i) => goal !== this.shift[i])) {
       this.shift = this.shift.map((from, i) => {
         const to = from + (shift[i] - from) * Math.min(1, dt * 6);
         return Math.abs(to - shift[i]) < 1e-4 ? shift[i] : to;
       });
+      this.raise();
+    }
+    const { loupe, loupeGoal } = this;
+    if (loupe.zoom !== loupeGoal.zoom) {
+      const share = Math.abs(loupe.zoom - loupeGoal.zoom) < 0.004 ? 1 : 1 - Math.exp(-9 * dt);
+      for (const key of ['zoom', 'x', 'y'] as const) loupe[key] = share === 1 ? loupeGoal[key] : loupe[key] + (loupeGoal[key] - loupe[key]) * share;
       this.raise();
     }
     if (now - this.lookedAt > 60) this.look(now);
@@ -554,7 +620,7 @@ export class Hall {
     if (!moving && !this.dirty) return;
     this.dirty = moving;
     visitor.place(this.camera);
-    this.bench.place(this.camera, wide, high);
+    this.bench.place(this.camera);
     this.seat.place(this.camera, wide, high);
     this.camera.updateMatrixWorld();
     this.sky.position.copy(this.camera.position);
@@ -574,9 +640,10 @@ export class Hall {
     this.renderer.render(this.scene, this.camera);
     if (this.bench.active) this.outline.set(this.bench.chosen);
     else if (this.seat.active) this.outline.set([]);
-    else if (this.away) this.outline.set(this.shapesOf(this.thing));
-    this.away = this.bench.active || this.seat.active;
+    else if (this.wasAway) this.outline.set(this.shapesOf(this.thing));
+    this.wasAway = this.away;
     this.outline.draw(this.renderer, this.scene, this.camera);
+    this.onDrawn?.();
   }
 
   dispose() {

@@ -75,15 +75,17 @@ The cards beside the machines and the boards at the rooms' entrances are printed
 the browser from the registry's texts (`spa/src/museum/hall/paper.ts`), so a new text
 needs no bake. A baked card's last two triangles are its printed face. The boards
 stand beside each tunnel's mouth (`hall/board.ts`), reckoned from the room's `door`.
-One is on the guided tour or walks freely as in a first-person game; `input.ts` has
-the keys.
+One always walks, as in a first-person game; `input.ts` has the keys. Nothing is
+explained over the picture: a line round a thing says that a click or a tap opens it,
+and the floor plan shows only while one moves.
 
 ## Machines that come apart
 
 `assemble.py` copies `<unit>.open.glb` for every machine whose `blender/hq/machines/<id>.json`
 has `open` (docs/lab/HQ-MODELS.md, "The shared form") and lists its units in `tour.json`, those of the
 terminals and printers that stand with a machine too.
-Only those machines get "Take it apart" in the hall; the file is fetched when it is pressed.
+Only the cards of those machines get "Take it apart" buttons, one for each unit; the file is
+fetched when one is pressed.
 `hall/kit.ts` plays the steps, `hall/bench.ts` circles the camera round the table and makes
-room for the parts, `TakeApart.tsx` is the panel. The hall fits the picture to the parts
-itself, so of `views` it reads only the step after which one sees inside.
+room for the parts, `TakeApart.tsx` names the part one taps, with a line to it. The machine
+comes apart in one go, and the hall fits the picture to the parts itself.

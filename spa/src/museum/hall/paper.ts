@@ -70,13 +70,57 @@ export function inShort(blurb: string): string {
   return short.split('(').length === short.split(')').length ? short : '';
 }
 
-/** The card beside a machine, the shape of an A5 sheet: the year, the name and a
- *  few words. The rest is on the page it opens. */
-export function drawCard({ name, machine, year, blurb = '' }: Label, color: string) {
-  const [w, h, edge] = [480, 681, 34];
+const CARD = { w: 480, h: 681, edge: 34 };
+const ROW = [0, 104, 84, 72, 62];
+const ROW_GAP = 10;
+
+/** The buttons at a card's foot, one for each thing that comes apart: pixels of the drawing. */
+export function cardButtons(count: number) {
+  const row = ROW[Math.min(count, ROW.length - 1)];
+  return Array.from({ length: count }, (_, i) => {
+    const bottom = CARD.h - 24 - (count - 1 - i) * row;
+    return { left: 24, right: CARD.w - 24, top: bottom - row + ROW_GAP, bottom };
+  });
+}
+
+/** The same as shares of the card's width and height, the way its face is laid out. */
+export const cardButtonShares = (count: number) => cardButtons(count).map(({ left, right, top, bottom }) => (
+  { left: left / CARD.w, right: right / CARD.w, top: top / CARD.h, bottom: bottom / CARD.h }));
+
+/** Draws the buttons and says where the room above them ends. */
+function drawButtons(pen: CanvasRenderingContext2D, units: string[], color: string) {
+  const { h, edge } = CARD;
+  const buttons = cardButtons(units.length);
+  if (!buttons.length) return h - edge;
+  const alone = units.length === 1;
+  buttons.forEach(({ left, right, top, bottom }, i) => {
+    const text = alone ? 'Take it apart' : units[i];
+    pen.fillStyle = color;
+    pen.beginPath();
+    pen.roundRect(left, top, right - left, bottom - top, 14);
+    pen.fill();
+    pen.fillStyle = '#fff';
+    const size = [46, 38, 34, 30, 26].find((one) => {
+      pen.font = font(700, one);
+      return one < (bottom - top) * 0.62 && pen.measureText(text).width <= right - left - 28;
+    }) ?? 22;
+    pen.font = font(700, size);
+    pen.fillText(text, (left + right - pen.measureText(text).width) / 2, (top + bottom) / 2 + size * 0.35);
+  });
+  const { top } = buttons[0];
+  if (alone) return top - 20;
+  write(pen, 'Take apart', { x: edge, y: top - 40, width: 400, most: 1, weight: 700, size: 28, color: SOFT });
+  return top - 56;
+}
+
+/** The card beside a machine, the shape of an A5 sheet: the year, the name, a few
+ *  words and a button for each of its units that comes apart. The rest is on the
+ *  page it opens. */
+export function drawCard({ name, machine, year, blurb = '' }: Label, color: string, units: string[] = []) {
+  const { w, h, edge } = CARD;
   const pen = sheet(w, h);
   const width = w - edge * 2;
-  const foot = h - edge;
+  const foot = drawButtons(pen, units, color);
   pen.fillStyle = color;
   pen.fillRect(0, 0, w, 16);
   const measure = (part: string) => pen.measureText(part).width;
@@ -91,7 +135,7 @@ export function drawCard({ name, machine, year, blurb = '' }: Label, color: stri
     y = write(pen, machine, { x: edge, y: y + 10, width, most: 2, weight: 500, size: 32, color: SOFT });
   }
   const words = inShort(blurb);
-  const small = words && [36, 33, 30, 27].find((one) => {
+  const small = words && [36, 33, 30, 27, 24].find((one) => {
     pen.font = font(500, one);
     return wrap(measure, words, width, 99).length * one * 1.3 <= foot - y - 26;
   });

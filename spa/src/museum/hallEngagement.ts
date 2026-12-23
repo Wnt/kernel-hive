@@ -7,16 +7,15 @@
 //
 //  WHAT "APPROACHED" MEANS HERE, AND WHY IT IS HONEST
 //  --------------------------------------------------
-//  A machine is APPROACHED when the visitor has walked to its stop and stood
-//  still there for MuseumView's DWELL_MS. Not a proximity model invented for
+//  A machine is APPROACHED when the visitor has had it, within reach, in the
+//  middle of the picture for MuseumView's DWELL_MS. Not a proximity model invented for
 //  this metric:
 //
 //   1. The same edge opens a live stream for that machine's screen. The hall
 //      already believes this means "the visitor is at this machine".
-//   2. Only the machine one stands at is opened by a click or Enter; a click on
-//      any other walks there. So "approached but not opened" is literally "they
+//   2. Only a machine within reach is opened by a click, a tap or Enter. So "approached but not opened" is literally "they
 //      were in the one state from which opening was possible, and did not".
-//   3. The dwell keeps the machines one steps past on the tour out of the count.
+//   3. The dwell keeps the machines one walks past out of the count.
 //
 //  WHAT IT CANNOT TELL YOU, stated beside it because this plane's rule is that
 //  a measurement's limits travel with it:

@@ -7,16 +7,6 @@ import type { ExactModels } from './exact';
 import type { Kit, KitPart } from './kit';
 import type { HallMachine, Place, Unit } from './place';
 
-/** What the page shows of it. */
-export interface BenchState {
-  steps: string[];
-  /** Steps done, with fractions on the way, and where it is going. */
-  at: number;
-  goal: number;
-  parts: { id: string; name: string; note: string }[];
-  part: string | null;
-}
-
 const FOV = 38;
 const tan = (degrees: number) => Math.tan((degrees * Math.PI) / 180);
 /** Half the width of the view, as the tangent of its angle: a tall narrow picture
@@ -26,6 +16,9 @@ const WIDEST = tan(38);
 const WALL_ROOM = 0.25;
 const FAR = 9;
 const LOOK_S = 1.4;
+/** Seconds from whole to all in parts, and back. */
+const APART_S = 2.6;
+const TOGETHER_S = 1.2;
 const HOME = { yaw: 0.35, pitch: 0.55, zoom: 1 };
 const smooth = (k: number) => k * k * (3 - 2 * k);
 
@@ -33,7 +26,7 @@ export class Bench {
   private machine: HallMachine | null = null;
   private unit: Unit | null = null;
   private kit: Kit | null = null;
-  private say: (state: BenchState) => void = () => {};
+  private say: (part: KitPart | null) => void = () => {};
   private t = 0;
   private goal = 0;
   private leaving = false;
@@ -46,13 +39,13 @@ export class Bench {
   /** The machines on the floor that stay, and would be in the way of the eye. */
   private tall: Box3[] = [];
   private part: KitPart | null = null;
+  /** Where on the chosen part one touched it, in its own frame. */
+  private spot = new Vector3();
   private center = new Vector3();
   private eye = new PerspectiveCamera();
   private asked = 0;
   private wall = { way: new Vector3(), from: new Vector3(), room: 0 };
   private table: BareTable | null = null;
-  /** What the panel hides of the picture, in pixels from its right and its foot. */
-  covered = { right: 0, bottom: 0 };
   private still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   constructor(
@@ -68,8 +61,11 @@ export class Bench {
   /** The chosen part, to draw a line round. */
   get chosen(): Object3D[] { return this.part ? [this.part.node] : []; }
 
-  /** Fetches the parts and begins; false when something else was asked for meanwhile. */
-  async open(machine: HallMachine, place: Place, unit: Unit, say: (state: BenchState) => void) {
+  /** Where that spot is in the hall now. */
+  get mark(): Vector3 | null { return this.part && this.part.node.localToWorld(this.spot.clone()); }
+
+  /** Fetches the parts and takes it all apart; false when something else was asked for meanwhile. */
+  async open(machine: HallMachine, place: Place, unit: Unit, say: (part: KitPart | null) => void) {
     this.asked += 1;
     const { asked } = this;
     const kit = await this.exact.fetchKit(machine, unit.unit);
@@ -115,7 +111,8 @@ export class Bench {
       this.redraw();
     }).catch((error: unknown) => console.warn('[museum]', error));
     this.show(0);
-    this.to(unit.open);
+    this.goal = kit.steps.length;
+    this.redraw();
     return true;
   }
 
@@ -128,34 +125,23 @@ export class Bench {
     this.redraw();
   }
 
-  to(step: number) {
-    if (!this.kit) return;
-    this.goal = MathUtils.clamp(step, 0, this.kit.steps.length);
-    if (this.still.matches) this.jump(this.goal);
-    this.tell();
+  private choose(part: KitPart | null) {
+    if (part === this.part) return;
+    this.part = part;
+    this.say(part);
+    this.redraw();
   }
 
-  step(by: 1 | -1) { this.to(by > 0 ? Math.floor(this.goal) + 1 : Math.ceil(this.goal) - 1); }
-
-  /** Follows a hand on the slider. */
-  jump(t: number) {
-    if (!this.kit) return;
-    this.goal = t;
-    this.show(t);
-    this.tell();
-  }
-
-  choose(id: string | null) {
-    this.part = this.kit?.parts.find((part) => part.id === id) ?? null;
-    this.tell();
-  }
-
-  /** Chooses the part a ray hits; the same one again, or none, lets go of it. */
-  pick(ray: Raycaster) {
-    if (!this.kit) return;
+  /** Chooses the part a ray hits; the same one again, or none, lets go of it.
+   *  False when there was nothing to choose or to let go of. */
+  pick(ray: Raycaster): boolean {
+    if (!this.kit) return true;
     const [hit] = ray.intersectObject(this.kit.scene, true);
     const part = hit ? this.kit.partOf(hit.object) : null;
-    this.choose(part === this.part ? null : part?.id ?? null);
+    if (!hit && !this.part) return false;
+    if (part) part.node.worldToLocal(this.spot.copy(hit.point));
+    this.choose(part === this.part ? null : part);
+    return true;
   }
 
   orbit(dx: number, dy: number) {
@@ -179,17 +165,6 @@ export class Bench {
     this.table?.show(t > 0);
   }
 
-  private tell() {
-    const { kit, t, goal, part } = this;
-    if (kit && !this.leaving) {
-      this.say({
-        steps: kit.steps, at: t, goal, part: part?.id ?? null,
-        parts: kit.parts.map(({ id, name, note }) => ({ id, name, note })),
-      });
-    }
-    this.redraw();
-  }
-
   /** Moves on by dt seconds and says whether anything moved. */
   update(dt: number): boolean {
     if (!this.kit) return false;
@@ -197,9 +172,8 @@ export class Bench {
     let moved = false;
     if (this.t !== this.goal) {
       const left = this.goal - this.t;
-      const stride = (this.leaving ? this.kit.steps.length / 1.2 : Math.abs(left) > 3 ? 2 : 0.9) * dt;
+      const stride = (this.kit.steps.length / (this.leaving ? TOGETHER_S : APART_S)) * dt;
       this.show(still || Math.abs(left) <= stride ? this.goal : this.t + Math.sign(left) * stride);
-      this.tell();
       moved = true;
     }
     // On the way out the machine is half together before the eye turns away.
@@ -250,16 +224,15 @@ export class Bench {
   }
 
   /** Takes the camera from the visitor's eyes to the bench. */
-  place(camera: PerspectiveCamera, wide: number, high: number) {
+  place(camera: PerspectiveCamera) {
     if (!this.kit || !this.machine) return;
     const { eye, center, turn } = this;
     const { elements } = this.machine.holder.matrixWorld;
     const yaw = Math.atan2(elements[8], elements[10]) + turn.yaw;
     const flat = Math.cos(turn.pitch);
-    // All of it has to fit beside the panel, also on a tall narrow screen.
-    const { right, bottom } = this.covered;
-    const across = Math.max(0.35, 1 - right / wide) * camera.aspect;
-    const share = Math.min(Math.max(0.35, 1 - bottom / high), across);
+    // All of it has to fit, also on a tall narrow screen.
+    const across = camera.aspect;
+    const share = Math.min(1, across);
     let open = Math.min(WIDEST, Math.max(tan(FOV / 2), HALF_WIDTH / across));
     const size = this.box().getSize(new Vector3()).length() / 2;
     let distance = Math.max(0.22, (size * 0.92 * turn.zoom) / Math.sin(Math.atan(open * share)));

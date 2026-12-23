@@ -1,7 +1,5 @@
 import type { Hall, Thing } from './hall/engine';
 
-const WHEEL_STEP = 60;
-const WHEEL_REST_MS = 450;
 const CLICK_PX = 6;
 /** Escape first lets go of the mouse; one soon after it is still the same press. */
 const ESCAPE_REST_MS = 400;
@@ -13,33 +11,40 @@ const MOVES: Record<string, [ahead: number, right: number]> = {
   KeyD: [0, 1], ArrowRight: [0, 1],
 };
 
+/** Two fingers, one of which has just moved: how much further apart they are, and
+ *  the point between them before and after. */
+export function pinch(fingers: Map<number, [number, number]>, { pointerId, clientX, clientY }: Pick<PointerEvent, 'pointerId' | 'clientX' | 'clientY'>) {
+  const look = () => {
+    const [a, b] = [...fingers.values()];
+    return { far: Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])), middle: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] as [number, number] };
+  };
+  const before = look();
+  fingers.set(pointerId, [clientX, clientY]);
+  const after = look();
+  return { by: after.far / before.far, from: before.middle, to: after.middle };
+}
+
+/** How much closer a turn of the wheel brings things; browsers send a trackpad's pinch as one with Ctrl. */
+export const wheelZoom = ({ deltaMode, deltaY, ctrlKey }: WheelEvent) => (
+  Math.exp((deltaMode === 1 ? deltaY * 24 : deltaY) * (ctrlKey ? -0.01 : -0.0015)));
+
 /** What the page is showing, and what it can be asked to do. */
 export interface Asked {
-  /** Walking on one's own instead of following the tour. */
-  free: boolean;
   /** A page to read lies over the hall. */
   reading: boolean;
-  /** The machine the visitor stands at or looks at. */
-  station: string | null;
   /** A machine is being taken apart. */
   apart: boolean;
   /** A machine is being used: mouse and keys are its own (seatInput.ts). */
   seated: boolean;
-  step: (by: 1 | -1) => void;
   home: () => void;
-  wander: () => void;
   open: (thing: Thing) => void;
   read: (station: string) => void;
-  use: (station: string) => void;
-  /** Takes the machine the visitor is at apart, if it can be. */
-  takeApart: () => void;
-  /** One step further apart, or back together. */
-  part: (by: 1 | -1) => void;
+  /** Takes a machine apart, or puts it together again. */
+  takeApart: (thing: Thing | null) => void;
   list: () => void;
-  plan: () => void;
-  /** Escape with a free mouse. */
+  /** Escape with a free mouse, or a tap beside the parts. */
   escape: () => void;
-  onCapture: (state: 'held' | 'free' | 'refused') => void;
+  onCapture: (held: boolean) => void;
 }
 
 export interface Controls {
@@ -60,9 +65,9 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
   const touch = window.matchMedia('(pointer: coarse)').matches;
   const held = () => document.pointerLockElement === canvas;
   let letGoAt = -Infinity;
-  let everHeld = false;
 
-  const refused = () => { if (!signal.aborted) ask().onCapture(everHeld ? 'free' : 'refused'); };
+  // Without the mouse one drags to look round.
+  const refused = () => { if (!signal.aborted) ask().onCapture(false); };
   const capture = () => {
     if (touch || held()) return;
     if (!canvas.requestPointerLock) { refused(); return; }
@@ -77,14 +82,12 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
   };
   document.addEventListener('pointerlockerror', refused, { signal });
   document.addEventListener('pointerlockchange', () => {
-    if (held()) {
-      everHeld = true;
-      hall.pointer = null;
-    } else {
+    if (held()) hall.pointer = null;
+    else {
       letGoAt = performance.now();
       letGo();
     }
-    ask().onCapture(held() ? 'held' : 'free');
+    ask().onCapture(held());
   }, { signal });
 
   // --- the feet ---------------------------------------------------------------
@@ -97,8 +100,7 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
     }
     at.ahead = Math.sign(at.ahead);
     at.right = Math.sign(at.right);
-    Object.assign(hall.visitor.push, at);
-    hall.redraw();
+    hall.push(at);
   };
   function letGo() {
     down.clear();
@@ -108,10 +110,6 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
   // --- mouse and touch --------------------------------------------------------
   let grip: { id: number; x: number; y: number; moved: number } | null = null;
   const fingers = new Map<number, [number, number]>();
-  const spread = () => {
-    const [a, b] = [...fingers.values()];
-    return Math.hypot(a[0] - b[0], a[1] - b[1]);
-  };
   canvas.addEventListener('pointerdown', (event) => {
     if (held() || ask().seated) return;
     fingers.set(event.pointerId, [event.clientX, event.clientY]);
@@ -126,10 +124,10 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
       return;
     }
     const page = ask();
-    if (page.apart && fingers.size === 2 && fingers.has(event.pointerId)) {
-      const before = spread();
-      fingers.set(event.pointerId, [event.clientX, event.clientY]);
-      if (before > 0) hall.bench.zoom(before / Math.max(1, spread()));
+    if (fingers.size === 2 && fingers.has(event.pointerId)) {
+      const { by, from, to } = pinch(fingers, event);
+      if (page.apart) hall.bench.zoom(1 / by);
+      else hall.zoom(by, from, to);
       if (event.pointerId === grip.id) grip = { ...grip, x: event.clientX, y: event.clientY };
       return;
     }
@@ -137,10 +135,8 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
     const [dx, dy] = [event.clientX - grip.x, event.clientY - grip.y];
     grip = { ...grip, x: event.clientX, y: event.clientY, moved: grip.moved + Math.abs(dx) + Math.abs(dy) };
     if (grip.moved <= CLICK_PX) return;
-    // On one's own the head turns the way of the hand; on the tour one drags the picture.
     if (page.apart) hall.bench.orbit(dx, dy);
-    else if (page.free) hall.aim(dx, dy, event.pointerType === 'mouse' ? 0.004 : 0.006);
-    else hall.turn(dx, dy);
+    else hall.aim(dx, dy, event.pointerType === 'mouse' ? 0.004 : 0.006);
   }, { signal });
   canvas.addEventListener('pointerleave', () => { if (!grip) hall.pointer = null; }, { signal });
   canvas.addEventListener('mousemove', (event) => {
@@ -155,53 +151,37 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
     if (!clicked) return;
     const page = ask();
     const spot: [number, number] = [event.clientX, event.clientY];
-    if (page.apart) { hall.pickPart(spot); return; }
-    const thing = hall.thingAt(spot);
-    if (thing) { page.open(thing); return; }
-    if (touch || event.pointerType !== 'mouse') {
-      const floor = hall.floorAt(spot);
-      if (!floor) return;
-      page.wander();
-      hall.walkTo(floor);
+    if (page.apart) {
+      if (!hall.pickPart(spot)) page.escape();
       return;
     }
-    page.wander();
-    capture();
+    if (hall.away) return;
+    const tapped = hall.thingAt(spot);
+    if (event.pointerType === 'mouse') {
+      if (tapped) page.open(tapped);
+      else capture();
+      return;
+    }
+    // A tap anywhere is for what one aims at; only a button may be tapped by itself.
+    const thing = tapped?.kind === 'apart' ? tapped : hall.thingAt(null) ?? tapped;
+    if (thing) { page.open(thing); return; }
+    const floor = hall.floorAt(spot);
+    if (floor) hall.walkTo(floor);
   };
   canvas.addEventListener('pointerup', lift, { signal });
   canvas.addEventListener('pointercancel', lift, { signal });
   canvas.addEventListener('mousedown', (event) => {
-    if (!held() || event.button !== 0) return;
+    if (!held() || event.button !== 0 || hall.away) return;
     const thing = hall.thingAt(null);
     if (thing) ask().open(thing);
   }, { signal });
 
-  let pulled = 0;
-  let rest = 0;
-  let last = 0;
   canvas.addEventListener('wheel', (event) => {
     event.preventDefault();
     if (ask().seated) return;
-    if (ask().apart) {
-      hall.bench.zoom(Math.exp((event.deltaMode === 1 ? event.deltaY * 24 : event.deltaY) * 0.0015));
-      return;
-    }
-    if (ask().free) return;
-    const now = performance.now();
-    // One notch, or one trackpad flick, is one stop: the flick's long tail keeps
-    // extending the rest instead of carrying on down the row.
-    if (now < rest) {
-      if (now - last < 120) rest = Math.max(rest, now + 120);
-      last = now;
-      return;
-    }
-    if (now - last > 300) pulled = 0;
-    last = now;
-    pulled += event.deltaMode === 1 ? event.deltaY * 24 : event.deltaY;
-    if (Math.abs(pulled) < WHEEL_STEP) return;
-    ask().step(pulled > 0 ? 1 : -1);
-    pulled = 0;
-    rest = now + WHEEL_REST_MS;
+    const by = wheelZoom(event);
+    if (ask().apart) hall.bench.zoom(1 / by);
+    else hall.zoom(by, [event.clientX, event.clientY]);
   }, { passive: false, signal });
 
   // --- keys ---------------------------------------------------------------------
@@ -212,33 +192,29 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
     const page = ask();
     if (page.reading || page.seated) return;
     if (page.apart) {
-      if (key === 'Escape') page.escape();
-      else if (key === 'ArrowRight' || key === 'ArrowUp') page.part(1);
-      else if (key === 'ArrowLeft' || key === 'ArrowDown') page.part(-1);
-      else return;
+      if (key !== 'Escape' && code !== 'KeyO') return;
+      page.escape();
       event.preventDefault();
       return;
     }
     if (key === 'Shift') { if (down.size) push(true); return; }
     const onControl = target instanceof HTMLElement && target.closest('button, a') !== null;
-    if (code in MOVES && (page.free || code.startsWith('Key'))) {
-      if (!page.free) page.wander();
+    if (code in MOVES) {
       if (!event.repeat) capture();
       down.add(code);
       push(event.shiftKey);
-    } else if (key === 'ArrowRight' || key === 'ArrowDown') page.step(1);
-    else if (key === 'ArrowLeft' || key === 'ArrowUp') page.step(-1);
-    else if (key === 'Home') page.home();
+    } else if (key === 'Home') page.home();
     else if (key === 'Escape') { if (!event.repeat && performance.now() - letGoAt > ESCAPE_REST_MS) page.escape(); }
-    else if (event.repeat) return;
-    else if (key === 'Enter' && !onControl) { if (page.station) page.use(page.station); }
-    else if (code === 'KeyE') {
-      const thing = page.free ? hall.thingAt(hall.pointer) : null;
+    else if (event.repeat || hall.away) return;
+    else if (key === 'Enter' && !onControl) {
+      const thing = hall.thingAt(hall.pointer);
       if (thing) page.open(thing);
-      else if (page.station) page.read(page.station);
-    } else if (code === 'KeyO') page.takeApart();
+    } else if (code === 'KeyE') {
+      const thing = hall.thingAt(hall.pointer);
+      if (thing?.kind === 'board') page.open(thing);
+      else if (thing) page.read(thing.station);
+    } else if (code === 'KeyO') page.takeApart(hall.thingAt(hall.pointer));
     else if (code === 'KeyL') page.list();
-    else if (code === 'KeyM') page.plan();
     else return;
     event.preventDefault();
   }, { signal });

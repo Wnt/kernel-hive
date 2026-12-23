@@ -3,10 +3,11 @@
 // compute per frame.
 import {
   BoxGeometry, BufferAttribute, BufferGeometry, Color, DataTexture, DoubleSide, Group, Mesh,
-  SRGBColorSpace, ShaderMaterial,
+  MeshBasicMaterial, SRGBColorSpace, ShaderMaterial, Vector3,
   type IUniform, type Texture,
 } from 'three';
 import { fetchFile, fetchPacked, type TextureShelf } from './files';
+import { cardButtonShares } from './paper';
 import type { Place as Placement, Walk } from './ground';
 
 interface Packed { offset: number; low: number[]; step: number[] }
@@ -84,7 +85,9 @@ export interface HallMachine extends TourMachine {
   /** The card beside it, with a face of its own to print on. */
   card: Card | null;
 }
-export interface Card { mesh: Mesh; target: Mesh; face: ShaderMaterial }
+/** A button on a card: what to aim at, and the button itself to draw a line round. */
+interface CardButton { unit: Unit; target: Mesh; frame: Mesh }
+export interface Card { mesh: Mesh; target: Mesh; face: ShaderMaterial; buttons: CardButton[] }
 export interface Place { group: Group; machines: HallMachine[]; spec: Spec; walls: Mesh[]; light: Texture }
 
 const VERTEX = `
@@ -210,7 +213,7 @@ BLANK.colorSpace = SRGBColorSpace;
 BLANK.needsUpdate = true;
 
 /** The last two triangles of a baked card are its printed face, corners in reading order. */
-function buildCard(geometry: BufferGeometry, paper: ShaderMaterial, face: ShaderMaterial): Card {
+function buildCard(geometry: BufferGeometry, paper: ShaderMaterial, face: ShaderMaterial, units: Unit[]): Card {
   const { count } = geometry.index!;
   geometry.addGroup(0, count - 6, 0);
   geometry.addGroup(count - 6, 6, 1);
@@ -229,7 +232,37 @@ function buildCard(geometry: BufferGeometry, paper: ShaderMaterial, face: Shader
   target.visible = false;
   const middle = (k: number) => (position.getComponent(position.count - 4, k) + position.getComponent(position.count - 1, k)) / 2;
   target.position.set(middle(0), middle(1), middle(2));
-  return { mesh, target, face };
+  const corners = [4, 3, 2].map((back) => new Vector3().fromBufferAttribute(position, position.count - back));
+  return { mesh, target, face, buttons: buildButtons(units, corners) };
+}
+
+/** How far beside a button one may aim, in metres. */
+const BUTTON_ROOM = 0.045;
+
+/** The buttons where paper.ts draws them; `corner` gives the card's top left, top right and bottom left. */
+function buildButtons(units: Unit[], [origin, right, down]: Vector3[]): CardButton[] {
+  const across = right.clone().sub(origin);
+  const along = down.clone().sub(origin);
+  const [marginX, marginY] = [BUTTON_ROOM / across.length(), BUTTON_ROOM / along.length()];
+  const sheet = (left: number, top: number, end: number, bottom: number) => {
+    const at = [[left, top], [end, top], [left, bottom], [end, bottom]].flatMap(([u, v]) => (
+      origin.clone().addScaledVector(across, u).addScaledVector(along, v).toArray()));
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new BufferAttribute(new Float32Array(at), 3));
+    geometry.setIndex([0, 2, 1, 1, 2, 3]);
+    return new Mesh(geometry, new MeshBasicMaterial({ side: DoubleSide }));
+  };
+  const shares = cardButtonShares(units.length);
+  return units.map((unit, i) => {
+    const { left, right: end, top, bottom } = shares[i];
+    const last = i === units.length - 1;
+    // Between two buttons there is no gap to miss both by.
+    const target = sheet(left - marginX, top, end + marginX, last ? bottom + marginY : shares[i + 1].top);
+    target.visible = false;
+    const frame = sheet(left, top, end, bottom);
+    frame.layers.disableAll(); // only the outline draws it
+    return { unit, target, frame };
+  });
 }
 
 /** Prints a picture on a card, or leaves it blank. */
@@ -292,8 +325,8 @@ export async function buildPlace(part: TourPart, shelf: TextureShelf): Promise<P
     if (baked.card) {
       card = buildCard(exhibitGeometry(raw, baked.card, spec.scale), exhibitMaterial, shader(
         { LIGHT_IN_VERTEX: '', HAS_MAP: '', EXHIBIT: '' }, { ...shared, map: { value: BLANK } },
-      ));
-      holder.add(card.mesh, card.target);
+      ), about.open ?? []);
+      holder.add(card.mesh, card.target, ...card.buttons.flatMap(({ target, frame }) => [target, frame]));
     }
     const target = new Mesh(TARGET);
     target.visible = false;
