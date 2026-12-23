@@ -83,6 +83,7 @@ export function useTouchControl({
   gestureRef,
   stageRef,
   presentAspect,
+  track,
 }: {
   pointerRel: boolean;
   /** The picture is the exhibit's own touchscreen (a device drawing with
@@ -98,6 +99,8 @@ export function useTouchControl({
    *  on every exhibit whatever its resolution (input/trackpad setTrack). */
   stageRef: RefObject<HTMLDivElement | null>;
   presentAspect: PresentAspect | null;
+  /** Measures a picture that is not in a stage (useTouchGestures). */
+  track?: () => number;
 }): TouchControl {
   // Rel-pointer stations are BROKEN under direct absolute touch (a tap teleports a
   // cursor the guest draws from deltas), so they are trackpad-only. Every other
@@ -112,7 +115,7 @@ export function useTouchControl({
 
   const gestures = useTouchGestures({
     controlRef, pressedButtonsRef, pointerRel, trackpadRef, cursorRef, heldRef, gestureRef,
-    stageRef, presentAspect,
+    stageRef, presentAspect, track,
   });
   const { controller } = gestures;
 

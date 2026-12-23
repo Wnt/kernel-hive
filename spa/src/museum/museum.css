@@ -20,6 +20,7 @@
   background: rgba(32, 24, 20, 0.62); color: #fff; cursor: pointer;
 }
 .museum-icon:hover { background: rgba(32, 24, 20, 0.85); }
+.museum-icon[aria-pressed='true'] { background: #c8201a; }
 .museum .museum-icon:focus-visible { outline-color: #fff; outline-offset: -4px; }
 .museum-bar {
   position: absolute; z-index: 5; inset: 12px 12px auto; display: flex; justify-content: space-between; pointer-events: none;
@@ -84,6 +85,7 @@
 }
 @keyframes museum-show { to { visibility: visible; } }
 @keyframes museum-fill { from { transform: scaleX(0); } }
+.museum-cursor { position: fixed; z-index: 5; left: 0; top: 0; pointer-events: none; }
 .museum-seat-keys { position: absolute; z-index: 6; inset: auto 0 0; }
 
 .museum-part { position: absolute; z-index: 5; inset: 0; pointer-events: none; }
