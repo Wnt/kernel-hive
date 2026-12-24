@@ -49,7 +49,9 @@ def handle_offer(handler, tile, load_tiles):
         return handler._send(
             500, json.dumps({"error": "WebRTC upstream must be loopback HTTP"}), MIME[".json"], cache=False
         )
-    upstream = f"{WEBRTC_BRIDGE_UPSTREAM}/offer/{quote(tile, safe='')}"
+    # The bridge names its LAN address in the answer only for the LAN listener.
+    via = "public" if handler.public else "lan"
+    upstream = f"{WEBRTC_BRIDGE_UPSTREAM}/offer/{quote(tile, safe='')}?via={via}"
     try:
         req = Request(
             upstream,

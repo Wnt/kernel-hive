@@ -209,22 +209,26 @@ def check_gate_lists(output_keys: list[str]) -> list[str]:
     # The edge's DNAT range lives in three places that must agree, and when they
     # drift nothing on labhost notices: the station is active, its ticket is
     # accepted, signalling is valid, and the daemon simply never sees a session.
-    # registry-v1.json is the source of truth; assert the installer matches it.
+    # registry-v1.json is the source of truth; assert both holders match it.
     relay = json.loads((REGISTRY / "registry-v1.json").read_text())["ports"]
-    want = f'RELAY_RANGE_DEFAULT="{relay["publicRelayLow"]}-{relay["publicRelayHigh"]}"'
-    installer = REPO / "scripts/serve/install-public-relay.sh"
-    if installer.is_file() and want not in installer.read_text(encoding="utf-8"):
-        mismatches.append(
-            f"install-public-relay.sh does not carry {want} — the edge installer and "
-            f"registry-v1.json ports.publicRelay* must agree, or tiles ship unreachable"
-        )
+    relay_range = f"{relay['publicRelayLow']}-{relay['publicRelayHigh']}"
+    for want, holder in (
+        (f'RELAY_RANGE_DEFAULT="{relay_range}"', "scripts/serve/install-public-relay.sh"),
+        (f'MEDIA_RANGE_DEFAULT="{relay_range}"', "scripts/host/kh-media-egress.sh"),
+    ):
+        path = REPO / holder
+        if path.is_file() and want not in path.read_text(encoding="utf-8"):
+            mismatches.append(
+                f"{path.name} does not carry {want} — it and registry-v1.json "
+                f"ports.publicRelay* must agree, or tiles ship unreachable"
+            )
 
     if mismatches:
         raise RegistryError("generated-path gate lists out of sync:\n  - " + "\n  - ".join(mismatches))
     return [
         f"GATE-LISTS-IN-SYNC ({len(keys)} generated paths across 3 gate configs)",
-        f"PUBLIC-RELAY-RANGE-IN-SYNC ({relay['publicRelayLow']}-{relay['publicRelayHigh']}"
-        " in registry-v1.json == install-public-relay.sh)",
+        f"PUBLIC-RELAY-RANGE-IN-SYNC ({relay_range}"
+        " in registry-v1.json == install-public-relay.sh == kh-media-egress.sh)",
     ]
 
 
