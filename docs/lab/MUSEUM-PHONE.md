@@ -65,7 +65,10 @@ Magic Cap 1.0 has no fax reception (its program holds `AT+FTH`, `+FRH` and `+FTM
 no `+FRM`), so a fax to that machine is answered by Windows.
 
 Magic Cap dials in two commands, `ATDT 555-0150;` and then a bare `ATD`: the `;` ends a
-part of the number. `museum_modem()` adds that.
+part of the number. `museum_modem()` adds that. It also says "another page follows" after
+every card and hangs up; a card is one page whatever its length (95 lines tried), so its
+line has `one_page` and the exchange passes on "that was the last page". Without it Windows
+2000 and FaxWorks throw the card away and the printer says "Communication error".
 
 ## Adding a line
 

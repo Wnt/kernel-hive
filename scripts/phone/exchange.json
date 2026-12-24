@@ -12,7 +12,8 @@
       "name": "magiccap-out",
       "station": "magiccap",
       "number": "",
-      "socket": "/data/vms/streamhost/stations/magiccap/com1.sock"
+      "socket": "/data/vms/streamhost/stations/magiccap/com1.sock",
+      "defaults": { "one_page": true }
     },
     {
       "name": "magiccap-in",

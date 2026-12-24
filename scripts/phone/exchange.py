@@ -54,6 +54,7 @@ NS = 1_000_000_000
 EARLY_OK_NS = 250_000_000
 ANSWER_NS = 4 * NS  # by then an answer has come: a question of 1.2 s and T4, 3 s, on the unit's clock
 HOLD_OK_S = 5.0
+MPS, EOP = b"\xff\x13\x4f", b"\xff\x13\x2f"  # "another page follows", "that was the last"
 XON, XOFF = 0x11, 0x13
 XOFF_S = 5.0  # an XON that never comes must not end the line for good
 
@@ -96,10 +97,15 @@ def museum_modem(base):
     * Windows 2000 sends XOFF when a page comes faster than it reads. To the library any
       character ends the reception: here XOFF stops the bytes to the guest and XON
       lets them go again.
+    * Magic Cap says "another page follows" (MPS) after every card and hangs up, however
+      long the card is: it has one page, always. Windows 2000 and FaxWorks throw such a
+      page away and the printer reports an error. With `one_page` the line carries "that
+      was the last page" (EOP) in its place.
     """
 
     class MuseumModem(base):
         dialled = ""
+        one_page = False  # exchange.json, "defaults"
         _begun = ""  # the parts of a number that ended in `;`
         _tx_ends = 0  # when the transmission on the line ends (the unit's clock)
         _said_ok = False  # its OK is out, its end is not
@@ -127,6 +133,8 @@ def museum_modem(base):
         def _queue_tx(self):
             tx = self.tx
             asked = None
+            if self.one_page and tx["kind"] == "fth" and tx["mod"] == "v21":
+                tx["frames"] = [EOP if bytes(f) == MPS else f for f in tx["frames"]]
             if tx["kind"] == "fth" and tx["mod"] == "v21":
                 asked = (list(tx["frames"]), self.stats["frames_in"])
             if asked and asked == self._asked and self.now < self._due:
@@ -445,14 +453,9 @@ class Exchange:
             two = [ln for ln in self.lines if ln.patch is p]
             for ln in two:
                 self.pump(ln)
-                if ln.modem is p.left and not (ln.modem.call or ln.modem.offhook):
-                    log("caller-left", line=ln.name)  # patch.py ends the call for it
-                    ln.patch = None
-                    self.forget_clock(ln)
-            two = [ln for ln in two if ln.patch is p]
             # The first end that hangs up leaves the other a dead line until it does the same.
             if p.over and not any(ln.modem.call or ln.modem.offhook for ln in two):
-                log("call-end", line=two[0].name, other=two[-1].name)
+                log("call-end", line=two[0].name, other=two[1].name)
                 for ln in two:
                     ln.patch = None
                     self.forget_clock(ln)
