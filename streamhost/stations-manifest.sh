@@ -322,8 +322,9 @@ emit winxp \
 # SetCursorPos()es the cursor absolutely from the warpd M/P/R/B protocol over
 # COM1. SH_WARPD_BUTTONS=qemu keeps MOTION on the agent but routes BUTTONS
 # through the real QEMU PS/2 device for true window-manager semantics. The COM1
-# device comes from machine 'pc'; -serial chardev:ser0 only redirects its
-# BACKEND so the guest device set is UNCHANGED and loadvm golden still matches.
+# device comes from machine 'pc'. Its backend is a hub: serial.sock for the
+# agent, wake.sock for the telephone exchange, which keeps idle Windows awake
+# during a fax call. COM2 is the fax modem (docs/lab/MUSEUM-PHONE.md).
 # LAG+DRAG FIX (baked 2026-07-08): AGENT.EXE coalesces moves per COM1 drain
 # batch; the two-channel race is closed by SH_WARPD_BUTTON_DELAY_MS=80 with
 # SH_WARPD_PACE_MS=8 write pacing (empirical floor 50; 80 = 0 races observed).

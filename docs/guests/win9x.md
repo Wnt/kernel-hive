@@ -1710,3 +1710,20 @@ the builders do not make it.
 - **Recapture**: the desktop alone does not move for `checkpoint-guard`'s dirty check. win95:
   `CPG_DIRTY_CMD='labctl exec win95 "start notepad"'`. win98se: the same, and
   `CPG_MASK='1420,66,166x206 ICQ contact list'`.
+
+## Fax (win311)
+
+Windows for Workgroups 3.11 faxes from Mail with Microsoft At Work Fax, number (408) 555-0131,
+modem on COM2 ([`MUSEUM-PHONE.md`](../lab/MUSEUM-PHONE.md)). Made by hand on a clone on
+2026-12-24 and moved in as a whole disk; the builder does not make it.
+
+- **Mail runs minimised in the checkpoint** and answers after a few rings. The start screen's
+  way in is Mail and Fax in the Internet group, which raises the running Mail. The workgroup
+  is one mailbox, Visitor, with no password.
+- **It needs the exchange's wake** (`wake.sock`). With `POWER.EXE` idling the machine the fax
+  driver reads its port late and the call fails; 20 ms line feeds on COM1 cure it, 150 ms do
+  not. A guest program that ticks was tried and is not needed.
+- A sent page waits about half a minute before it dials. A received one is in the Inbox about
+  a minute after the call; Fax Viewer opens it at 100 %, wider than its window.
+- An address typed by hand (`[fax:5550101]`) is added to the address book by itself.
+- **Recapture**: `CPG_DIRTY_CMD='labctl key win311 ctrl esc; sleep 2'`.
