@@ -4,8 +4,8 @@ subtitle: 1998 · the last Magic Cap communicator, running from its own ROM
 hero: /posters/datarover/desktop.webp
 images:
   - src: /posters/datarover/desktop.webp
-    alt: TODO
-    caption: TODO
+    alt: The Magic Cap desk on a grey screen, with a telephone, a notebook, a clock and drawers
+    caption: The desk, where the DataRover starts. Every object on it opens something.
 ---
 ## Origins
 
@@ -25,7 +25,13 @@ The **modem is a program**. There is no modem chip: the processor makes and hear
 
 ## What you're looking at
 
-TODO
+The desk, on the DataRover's own screen. Your pointer is the **pen**. Tap a thing to use it: the telephone, the notebook, the datebook, the box of name cards. The row along the bottom has the tools: the first picture always brings you back to the desk, and the stamps, the magic lamp and the tote bag are beside it.
+
+The hand in the top right corner says where it leads: from the desk to the **hallway**, with doors to other rooms, and from there **downtown**, where the services have houses of their own. The keyboard picture in the bottom row draws a keyboard on the glass. Yours works too.
+
+This DataRover has a **telephone line**. Its number is 408 555 0184 and the museum's other machines can send it a **fax**: after two rings it answers by itself, and the fax lands in the In box on the desk. To send one, tap the postcard, pick a name from the cards, write, and mail it.
+
+It starts at 6 January 1998 every time, and forgets your visit when you reset it.
 
 ## Legacy
 
