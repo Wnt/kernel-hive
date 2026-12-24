@@ -120,6 +120,12 @@ The launcher types one `^Z` at bring-up, gated on lit pixels rather than on the
 keystroke, so the rest scene is a live DDT prompt. `^Z` is on the on-screen
 keyboard too: a visitor who logs out needs it back.
 
+**The simulator is patched** (`scripts/build-guests/patches/simh-idle-after-host-stop.patch`,
+also in `vax780`). Stock SIMH counts the time the daemon kept it stopped as idle time;
+after a stop of about 2.5 to 4 minutes that number overflows and it sleeps on for up to
+two minutes with the visitor's keys unread. Measured side by side after a stop of 170 s:
+stock gave no answer in 40 s, the patched one answered in 0.02 s.
+
 ## On-screen keyboard
 
 Family `its` in `spa/src/ui/keyboard/keyboardProfiles.data.pc.ts`. The verbs of
@@ -159,7 +165,7 @@ reached even by a visitor with a real keyboard.
 - Media pin: `rp0.dsk` 317132800 B
   `7974e21b959164ebbe8125643b6932cc895111e268550119befcd6fce4401a90`;
   `pdp10` 1548856 B
-  `6173472cb707d9ed34654e5fdbde5c84b7e59011c3c2221fe58d86f8620b3e10`.
+  `ae4818e18c358a7bd6a3d45be643b6cf2837327005340283b9df617c081b54cc`.
 - Credentials reference only (never values): `guest/its` — ITS has no passwords
   at all, which is the exhibit rather than an oversight; the container, not the
   guest, is the security boundary.

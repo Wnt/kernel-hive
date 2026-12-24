@@ -1,0 +1,19 @@
+SIMH: a simulator that was stopped (SIGSTOP) while it idled must not sleep on.
+
+The museum stops an emulator that nobody uses and continues it for the next
+visitor. The stop nearly always lands in the nanosleep of sim_idle, so the
+measured sleep is as long as the stop. Its length in instructions overflows the
+int32 act_cyc; when it wraps to a negative value sim_interval grows instead of
+shrinking and the simulator sleeps for minutes, with the keys unread.
+Measured on its: 120 s of stop gave one sleep of 135.673 s.
+
+--- a/sim_timer.c
++++ b/sim_timer.c
+@@ -1636,5 +1636,7 @@
+     sim_debug (DBG_IDL, &sim_timer_dev, "sleeping for %d ms - pending event on %s in %d %s\n", w_ms, sim_uname(sim_clock_queue), sim_interval, sim_vm_interval_units);
+ cyc_since_idle = sim_gtime() - sim_idle_end_time;       /* time since prior idle */
+ act_ms = sim_idle_ms_sleep (w_ms);                      /* wait */
++if (act_ms > w_ms + 1000)                               /* the host had stopped us: that was not idling */
++    act_ms = w_ms;
+ rtc->clock_time_idled += act_ms;
+ act_cyc = act_ms * sim_idle_cyc_ms;

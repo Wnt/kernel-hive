@@ -167,7 +167,7 @@
   },
   "emulator": {
     "family": "simh",
-    "version": "SIMH PDP-10 (KS10) as vendored by PDP-10/its, submodule commit 4d38373206cd7c0ce8b94f5e16bd4429cb96430f; binary sha256 6173472cb707d9ed34654e5fdbde5c84b7e59011c3c2221fe58d86f8620b3e10",
+    "version": "SIMH PDP-10 (KS10) as vendored by PDP-10/its, submodule commit 4d38373206cd7c0ce8b94f5e16bd4429cb96430f; binary sha256 ae4818e18c358a7bd6a3d45be643b6cf2837327005340283b9df617c081b54cc",
     "source": "github.com/PDP-10/its pinned at 0f7d67997f9f5d30208e117e73272031e74f16b9, built with `make EMULATOR=simh` on labhost by scripts/build-guests/tiles/its.sh; the simulator binary and the assembled RP06 are hashed in assets/its/MANIFEST.sha256",
     "driver": "pdp10"
   },

@@ -30,6 +30,8 @@ WORK="${WORK:-/data/vms/build-its}"
 UIDBASE="${ITS_UIDBASE:-2424832}" # 37*65536; clear of medley/indyr4400/vision/perq
 ROOTFS="${ITS_ROOTFS:-$ASSETS/rootfs}"
 
+IDLE_PATCH="$(base64 -w0 "$(dirname "${BASH_SOURCE[0]}")/../patches/simh-idle-after-host-stop.patch")"
+
 log() { printf '[build:%s] %s\n' "$OS_ID" "$*" >&2; }
 
 # --- 1. the ITS system itself ------------------------------------------------
@@ -46,6 +48,11 @@ git fetch origin
 git checkout "$ITS_REF"
 git submodule update --init --recursive
 git rev-parse HEAD >"$WORK/its.commit"
+# SIMH sleeps for minutes after a long SIGSTOP unless it is patched; the source has
+# CRLF line ends, the patch does not.
+git -C tools/simh checkout -- sim_timer.c
+sed -i 's/\r\$//' tools/simh/sim_timer.c
+printf '%s' '$IDLE_PATCH' | base64 -d | patch -d tools/simh -p1
 make EMULATOR=simh
 [ -f out/simh/rp0.dsk ] || { echo "its: build left no out/simh/rp0.dsk" >&2; exit 1; }
 [ -x tools/simh/BIN/pdp10 ] || { echo "its: build left no SIMH pdp10 binary" >&2; exit 1; }
