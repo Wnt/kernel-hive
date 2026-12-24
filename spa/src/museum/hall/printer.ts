@@ -159,7 +159,7 @@ export class PrinterRig {
   /** Takes papers in hand to read or choose from, in the order they lie here; those that lay
    *  here are gone from there. Gives the one on top. */
   pickUp(papers: Leaf[]): Leaf {
-    const leaves = this.loose.asTheyLie(this.loose.asTheyLie(papers, 'pile'), 'bin');
+    const leaves = this.loose.asTaken(papers);
     this.held.show(leaves, this.loose.places());
     this.loose.hide(leaves.map(({ key }) => key));
     this.redraw();

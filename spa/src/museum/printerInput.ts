@@ -10,6 +10,8 @@ const FINGER_MS = 90;
 const TAP_MS = 80;
 /** Millimetres one draws a sheet out of the bin before it is taken. */
 const PULL = 50;
+/** And so many pixels under a finger, which is less steady, however far off the printer stands. */
+const FINGER_PULL_PX = 56;
 const HOVER_MS = 40;
 
 type Point = [number, number];
@@ -178,7 +180,7 @@ export function listenAtPrinter(canvas: HTMLCanvasElement, hall: Hall, ask: () =
       return;
     }
     if (grip?.id !== event.pointerId) return;
-    const { far, at, holds } = grip;
+    const { far, from, at, holds } = grip;
     grip = null;
     if (event.type !== 'pointerup') { paperless(); return; }
     if (far <= CLICK_PX) clicked = underAt(at);
@@ -187,7 +189,8 @@ export function listenAtPrinter(canvas: HTMLCanvasElement, hall: Hall, ask: () =
       if (by) ask().onStep(by);
     } else if (holds === 'sheet') {
       const sheet = rig()?.loose.letGo();
-      if (sheet?.pile === 'bin' && sheet.far > PULL) ask().onPull(sheet.key);
+      const gone = event.pointerType !== 'touch' || Math.hypot(at[0] - from[0], at[1] - from[1]) >= FINGER_PULL_PX;
+      if (sheet?.pile === 'bin' && sheet.far > PULL && gone) ask().onPull(sheet.key);
     }
   };
   canvas.addEventListener('pointerup', lift, { signal });
