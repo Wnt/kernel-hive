@@ -19,6 +19,8 @@ const FEED_S = 1.1;
 const FALL_S = 2.5;
 /** Millimetres between two sheets that fall together. */
 const APART = 6;
+/** And between one that is drawn off a pile and the pile. */
+const DRAWN = 2;
 const quarter = Math.PI / 2;
 const turnedOver = new Matrix4().makeRotationY(Math.PI);
 const still = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -45,6 +47,8 @@ interface Item<Pile extends string> {
 export class LooseSheets<Pile extends string> {
   private items = new Map<string, Item<Pile>>();
   private hidden = new Set<string>();
+  /** The sheets of each pile from the top down, as they came to it. */
+  private orders = new Map<Pile, string[]>();
   private grip: { item: Item<Pile>; from: Vector3; at: Vector3; plane: Plane; eye: Vector3 } | null = null;
   private paper = new MeshStandardMaterial({ color: '#f6f4ee', roughness: 0.92 });
 
@@ -58,18 +62,26 @@ export class LooseSheets<Pile extends string> {
     private slot = 0,
   ) {}
 
-  /** What lies on each pile now, the newest first. A sheet that goes from one to another falls
-   *  there; `fed` has just been printed. */
+  /** What lies on each pile now, the newest first. What comes to a pile lies on top of what is
+   *  there, and a sheet that goes from one to another falls there; `fed` has just been printed. */
   lay(piles: Record<Pile, Leaf[]>, fed: string | null = null) {
     const there = new Set<string>();
     for (const pile of Object.keys(piles) as Pile[]) {
-      const seen = piles[pile].slice(0, this.spreads[pile].most);
+      const sorted = this.asTheyLie(piles[pile], pile);
+      this.orders.set(pile, sorted.map(({ key }) => key));
+      const seen = sorted.slice(0, this.spreads[pile].most);
       seen.forEach((leaf, i) => {
         there.add(leaf.key);
         this.put(leaf, pile, seen.length - 1 - i, leaf.key === fed, i < this.spreads[pile].printed);
       });
     }
     for (const [key, item] of this.items) if (!there.has(key)) this.remove(item);
+  }
+
+  /** Those of a pile from the top down; those that are new to it first. */
+  asTheyLie(leaves: Leaf[], pile: Pile): Leaf[] {
+    const at = (key: string) => (this.orders.get(pile) ?? []).indexOf(key);
+    return [...leaves].sort((a, b) => at(a.key) - at(b.key));
   }
 
   private put(leaf: Leaf, pile: Pile, order: number, fed: boolean, printed: boolean) {
@@ -227,8 +239,8 @@ export class LooseSheets<Pile extends string> {
       const forces = this.forces(item);
       const { speed, off } = sheet.cloth.update(dt, { ...forces, solid: (at, i) => this.solid(at, i, high) });
       const below = under[item.pile];
-      if (below && item.does !== 'hang') {
-        const gap = item.does === 'feed' ? THICK : APART + (high - below.high - APART) * settling(since);
+      if (below) {
+        const gap = item.does === 'fall' ? APART + (high - below.high - APART) * settling(since) : item.does === 'hang' ? DRAWN : THICK;
         sheet.cloth.stayOver(below.sheet.cloth, gap, { under: below.turned });
       }
       if (item.does !== 'hang') under[item.pile] = item;
