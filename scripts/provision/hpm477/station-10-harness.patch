@@ -1,0 +1,108 @@
+--- a/hw-emu/harness/live/fastpage.py
++++ b/hw-emu/harness/live/fastpage.py
+@@ -18,6 +18,7 @@
+ on the box: proofs/live4).
+ """
+ import os
++import pickle
+ import re
+ import sys
+ 
+@@ -67,7 +68,11 @@
+     out = []
+     total = acc = acc_rows = 0
+     y = 0
++    blank, blank2 = bytes(width), bytes(w2)
+     for y in range(0, len(rows) - n + 1, n):
++        if all(row == blank for row in rows[y:y + n]):    # most of a page: no ink, nothing to sum
++            out.append(blank2)
++            continue
+         s = 0
+         for row in rows[y:y + n]:
+             wide[1::2] = row
+@@ -88,7 +93,46 @@
+     return w2, out, total
+ 
+ 
++def _plane(outdir, page, ch, w, rows, b, scale):
++    """One plane: its PNG -> (w2, rows scaled, result record)."""
++    rows = [bytes(r) for r in rows]
++    w2, r2, ink = downscale_sum(w, rows, scale)
++    p = pageimg._png(os.path.join(outdir, 'page%d-ch%d.png' % (page, ch)), w2, len(r2),
++                     (bytes(r).translate(INV) for r in r2), False)
++    blank = bytes(w)
++    return w2, [bytes(r) for r in r2], {'png': p, 'width': w, 'lines': len(rows), 'bpp': b,
++                                        'ink_pixels': sum(w - r.count(0) for r in rows if r != blank), 'ink_sum': ink}
++
++
++def _planes(outdir, page, planes, scale):
++    """{ch: _plane()}, each plane in a forked child of its own: a person waits for this page."""
++    kids, res = {}, {}
++    for ch, (w, rows, b) in planes.items():
++        rd, wr = os.pipe()
++        pid = os.fork()
++        if not pid:
++            rc = 1
++            try:
++                os.close(rd)
++                with os.fdopen(wr, 'wb') as f:
++                    pickle.dump(_plane(outdir, page, ch, w, rows, b, scale), f)
++                rc = 0
++            finally:
++                os._exit(rc)
++        os.close(wr)
++        kids[ch] = pid, rd
++    for ch, (pid, rd) in kids.items():
++        with os.fdopen(rd, 'rb') as f:
++            data = f.read()
++        ok = os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]) == 0
++        w, rows, b = planes[ch]
++        res[ch] = pickle.loads(data) if ok else _plane(outdir, page, ch, w, rows, b, scale)
++    return res
++
++
+ def composite_row(c, m, yy, k, w):
++    if not (c.strip(b'\0') or m.strip(b'\0') or yy.strip(b'\0') or k.strip(b'\0')):
++        return b'\xff' * (w * 3)
+     out = bytearray(w * 3)
+     rs, gs, bs = [], [], []
+     for mo in _RUNS.finditer(k[:w]):
+@@ -122,14 +166,9 @@
+     if info['back'] or view != 'capture':
+         res['side'] = dict(info, view=view)
+     scaled = {}
+-    for ch, (w, rows, b) in planes.items():
+-        rows = [bytes(r) for r in rows]
+-        w2, r2, ink = downscale_sum(w, rows, scale)
++    for ch, (w2, r2, rec) in _planes(outdir, page, planes, scale).items():
+         scaled[ch] = (w2, r2)
+-        p = pageimg._png(os.path.join(outdir, 'page%d-ch%d.png' % (page, ch)), w2, len(r2),
+-                         (bytes(r).translate(INV) for r in r2), False)
+-        res['planes'][ch] = {'png': p, 'width': w, 'lines': len(rows), 'bpp': b,
+-                             'ink_pixels': sum(len(r) - r.count(0) for r in rows), 'ink_sum': ink}
++        res['planes'][ch] = rec
+     if scaled:
+         w = min(v[0] for v in scaled.values())
+         h = min(len(v[1]) for v in scaled.values())
+--- a/hw-emu/harness/live/liveunit.py
++++ b/hw-emu/harness/live/liveunit.py
+@@ -97,7 +97,7 @@
+ def default_icount(qemu=None):
+     """The supervisor's -icount string: LIVE_ICOUNT_PACED when the binary (default host.QEMU_BIN) has pace."""
+     return LIVE_ICOUNT_PACED if pace_supported(qemu or host.QEMU_BIN) else LIVE_ICOUNT
+-ENGINE_ARGS = '--timed --top-ms 1000 --pick-gap-ms 500'
++ENGINE_ARGS = '--timed --top-ms 300 --pick-gap-ms 200 --min-path-ms 1200 --exit-ms 300'
+ ENGINE_SCRIPT = os.path.join(HERE, 'engine_live.py')      # engine/engine_page.py + the announced slot
+ VIDEO_ARGS = ['-global', 'hp-neptune-uart.bridge-timed=on', '-global', 'hp-neptune-video.engine-top=on']
+ JOB_PCAP = 'jobs.pcap'                    # in the run directory (QEMU's working directory)
+--- a/hw-emu/harness/live/pagepool.py
++++ b/hw-emu/harness/live/pagepool.py
+@@ -43,7 +43,7 @@
+ 
+ 
+ class PoolPageWatcher(liveunit.PageWatcher):
+-    def __init__(self, cap_dir, out_dir, scale=4, keep_raw=False, log=None, settle_s=20.0, workers=None, poll_s=0.5,
++    def __init__(self, cap_dir, out_dir, scale=4, keep_raw=False, log=None, settle_s=20.0, workers=None, poll_s=0.1,
+                  fast=True):
+         liveunit.PageWatcher.__init__(self, cap_dir, out_dir, scale=scale, keep_raw=keep_raw, log=log,
+                                       settle_s=settle_s)

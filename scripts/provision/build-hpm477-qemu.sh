@@ -14,7 +14,7 @@
 #
 #   INPUTS (box-local, never in this repo — copied from the CT950 mirror ~/hp-emu):
 #     $IN/qemu-11.1.4.tar.xz            tools/out/qemu-dl/
-#     $IN/patches/*.patch               hw-emu/qemu/patches/
+#     $IN/patches/*.patch               hw-emu/qemu/patches/, and 0141 from hpm477/ here
 #     $IN/wheel-0.45.1-py3-none-any.whl the `wheel` QEMU's offline configure wants
 #   RUN ON labhost:
 #     IN=/data/vms/sandbox/<s>/pkg/inputs WORK=/data/vms/sandbox/<s>/pkg/build \
@@ -34,9 +34,9 @@ JOBS="${JOBS:-8}"
 NICE_LEVEL="${NICE_LEVEL:-19}"
 TARBALL_SHA256=2ec793f6eb71425797906837e05f7539df2ba580810d5bcfcbb06f2dc9b07458
 WHEEL_SHA256=708e7481cc80179af0e556bbf0cc00b8444c7321e2700b8d8580231d13017248
-# patches 0001-0140 (main25 0001-0136 + E3 0137-0139, delivery station-2, + E4 0140,
-# delivery station-5, 2026-12-20); sha256 of `cat patches/*.patch` (the project's patches_sha256)
-PATCHES_SHA256="${PATCHES_SHA256:-75c8c066ce2cf567f44ee7957d9ea90c9f07e8b231e91e0f82a3de3715688f29}"
+# patches 0001-0141 (main25 0001-0136 + E3 0137-0139, delivery station-2, + E4 0140,
+# delivery station-5, 2026-12-20, + 0141 of this repo, scripts/provision/hpm477/); sha256 of `cat patches/*.patch` (the project's patches_sha256)
+PATCHES_SHA256="${PATCHES_SHA256:-61c35be8d6544f896c39f72552d19194bbf3cdeb23076f4ee2d02e093a899f9b}"
 
 echo "$TARBALL_SHA256  $IN/qemu-11.1.4.tar.xz" | sha256sum -c -
 echo "$WHEEL_SHA256  $IN/wheel-0.45.1-py3-none-any.whl" | sha256sum -c -
