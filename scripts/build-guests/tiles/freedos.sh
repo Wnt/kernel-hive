@@ -587,12 +587,15 @@ DUKE3D_CFG
   # The historical blob incorrectly used device 13 (NumSoundCards/no sound) for
   # effects and an invalid 1-bit mixer. Device 0 is Sound Blaster for both effects (the
   # SB16) and music (the FM chip of the station's separate adlib device).
+  # The two add up in the stream: at the game's own volumes the sum clips by 2.5 dB.
   sed -i \
     -e 's/^FXDevice = 13/FXDevice = 0/' \
     -e 's/^MusicDevice = 13/MusicDevice = 0/' \
     -e 's/^NumVoices = 4/NumVoices = 8/' \
     -e 's/^NumBits = 1/NumBits = 16/' \
     -e 's/^MixRate = 11000/MixRate = 22050/' \
+    -e 's/^FXVolume = 220/FXVolume = 150/' \
+    -e 's/^MusicVolume = 200/MusicVolume = 140/' \
     "$G/DUKE3D/DUKE3D.CFG"
   log "staged Duke Nukem 3D shareware (+ SB16 PCM DUKE3D.CFG)"
 

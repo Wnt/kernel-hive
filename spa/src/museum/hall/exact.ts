@@ -15,7 +15,7 @@ import { FAR_SIZES, LEAN, NEAR_SIZES, smallTextures, TIGHT } from './lean';
 import { cover, gainOf, type HallMachine, type Lamp, type Place, type Unit } from './place';
 import { wholeGlass } from './tube';
 
-const DESK = 0.72;
+export const DESK = 0.72;
 const NEAR = 6.5;
 const MOST = TIGHT ? 1 : LEAN ? 2 : 3; // near versions shown at once, some 30 draws each
 const KEPT = TIGHT ? 1 : LEAN ? 3 : 8; // near versions held in memory, for a visitor who turns back
@@ -232,10 +232,12 @@ export class ExactModels {
     });
   }
 
-  /** Gives what lies on a machine's own desk the light of the machine. */
-  relight(machine: HallMachine) {
+  /** Gives what lies on a machine's own desk the light of the machine, or only `things` that came to it. */
+  relight(machine: HallMachine, things?: Object3D[]) {
     const exact = this.all.find((candidate) => candidate.machine === machine);
-    if (exact) this.dressAll(exact);
+    if (!exact) return;
+    if (things) for (const thing of things) this.dress(exact, thing);
+    else this.dressAll(exact);
   }
 
   private dressAll(exact: Exact) {

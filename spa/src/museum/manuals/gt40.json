@@ -44,7 +44,7 @@
       "heading": "Better flying",
       "blocks": [
         {
-          "p": "Four instruments fit along the top. To change one, touch a word in the list, such as FUEL. It blinks. Then touch the instrument it should replace."
+          "p": "Four instruments fit along the top. To change one, touch a word in the list, such as FUEL LEFT. Then touch the instrument it should replace. The pen feels only lit lines: slide along the word with the button held."
         },
         {
           "keys": [
@@ -65,7 +65,7 @@
               "How far you lean"
             ],
             [
-              "FUEL",
+              "FUEL LEFT",
               "What is left"
             ]
           ]

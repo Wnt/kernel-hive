@@ -26,6 +26,10 @@ const REACH = 1.7;
 const still = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const smooth = (k: number) => { const at = Math.min(1, Math.max(0, k)); return at * at * (3 - 2 * at); };
 
+/** Which of the sheets lies over which, from 0 at the bottom: the bundle, and over it those on their
+ *  way aside, the last one on top. */
+const layerOf = (on: number) => (on < 0 ? AFTER + 1 + BEFORE + on : AFTER - on);
+
 interface Slot {
   sheet: Sheet;
   /** Which of the leaves it shows. */
@@ -65,10 +69,15 @@ export class Bundle {
     const paint = new MeshBasicMaterial({ transparent: true, toneMapped: false, vertexColors: true });
     this.slots = Array.from({ length: POOL }, () => {
       const sheet = new Sheet(A4, paint, { shaded: true, stiff: SOFT });
-      for (const mesh of sheet.meshes) {
-        mesh.renderOrder = 21;
-        asItIs(mesh);
-      }
+      for (const mesh of sheet.meshes) asItIs(mesh);
+      // Paper hides what lies under it, however the two bend: each sheet is drawn as if the
+      // ones below it were not there. Its two sides are drawn one after the other.
+      const [first] = sheet.meshes;
+      const { onBeforeRender } = first;
+      first.onBeforeRender = (...given) => {
+        onBeforeRender.apply(first, given);
+        given[0].clearDepth();
+      };
       this.desk.add(sheet.group);
       return { sheet, i: NaN, turned: 0, rests: true };
     });
@@ -119,6 +128,7 @@ export class Bundle {
       // Under the top sheet one is only a layer higher now.
       const deep = slot.rests && Math.abs(i - this.at) > 1;
       slot.i = i;
+      slot.sheet.meshes.forEach((mesh, side) => { mesh.renderOrder = 21 + 2 * layerOf(i - this.at) + side; });
       slot.sheet.group.visible = leaf !== null;
       if (!leaf) continue;
       // One further on and one back are fetched before they are asked for.

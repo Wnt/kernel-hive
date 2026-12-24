@@ -37,8 +37,12 @@
               "Forgets it"
             ],
             [
-              "Esc with Page Up",
-              "Normal screen again"
+              "POKE 53280,14",
+              "The blue border again"
+            ],
+            [
+              "POKE 53281,6",
+              "The blue paper again"
             ]
           ]
         },

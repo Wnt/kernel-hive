@@ -65,8 +65,34 @@ function releaseFocus(e: MouseEvent<HTMLElement>) {
   if (e.detail > 0) e.currentTarget.blur();
 }
 
+/** How long the link to the printer stands on the picture; after that it is in the ☰ menu
+ *  (PrinterMenuRow), as anywhere on the picture it would cover something of the guest's own. */
+const PILL_MS = 8000;
+
+const usePrints = (osId: string) => useMuseum((s) => s.vms.find((v) => v.id === osId)?.print === 'client');
+
+/** The way to the printer in the station's menu. */
+export function PrinterMenuRow({ osId, style }: { osId: string; style: CSSProperties }) {
+  if (!usePrints(osId)) return null;
+  return (
+    <Link
+      to={PRINTER_PATH}
+      style={{ ...style, boxSizing: 'border-box', textDecoration: 'none' }}
+      title="This station prints to the HP M477 over the retronet: open the printer"
+      onClick={() => reach('station.print.pill', 'act')}
+    >
+      {'\u{1F5A8}\uFE0E Printer: HP M477'}
+    </Link>
+  );
+}
+
 export function PrintActivity({ osId }: { osId: string }) {
-  const prints = useMuseum((s) => s.vms.find((v) => v.id === osId)?.print === 'client');
+  const prints = usePrints(osId);
+  const [pill, setPill] = useState(true);
+  useEffect(() => {
+    const t = window.setTimeout(() => setPill(false), PILL_MS);
+    return () => clearTimeout(t);
+  }, []);
   const { notice, dismiss } = usePrintNotice(osId, prints);
   const navigate = useNavigate();
   const shown = useRef<string | null>(null);
@@ -92,16 +118,18 @@ export function PrintActivity({ osId }: { osId: string }) {
 
   return (
     <>
-      <Link
-        to={PRINTER_PATH}
-        {...local}
-        className="print-pill"
-        style={S.pill}
-        title="This station prints to the HP M477 over the retronet: open the printer"
-        onClick={() => reach('station.print.pill', 'act')}
-      >
-        {'\u{1F5A8}\uFE0E Prints to the HP M477 \u2192'}
-      </Link>
+      {pill && (
+        <Link
+          to={PRINTER_PATH}
+          {...local}
+          className="print-pill"
+          style={S.pill}
+          title="This station prints to the HP M477 over the retronet: open the printer"
+          onClick={() => reach('station.print.pill', 'act')}
+        >
+          {'\u{1F5A8}\uFE0E Prints to the HP M477 \u2192'}
+        </Link>
+      )}
       {notice && (
         <div role="status" aria-live="polite" className="print-notice" style={S.toast} data-stage={notice.stage}>
           <span style={S.text}>
@@ -121,7 +149,8 @@ export function PrintActivity({ osId }: { osId: string }) {
 
 const S: Record<string, CSSProperties> = {
   pill: {
-    position: 'absolute', left: 'max(10px, env(safe-area-inset-left))', bottom: 'max(10px, env(safe-area-inset-bottom))',
+    // Beside the back button, over no guest's Start button or dock.
+    position: 'absolute', left: 'calc(max(10px, env(safe-area-inset-left)) + 54px)', top: 'calc(max(10px, env(safe-area-inset-top)) + 9px)',
     zIndex: 62, padding: '4px 10px', borderRadius: 999, fontSize: 12, textDecoration: 'none',
     background: 'rgba(251,249,243,0.9)', color: 'var(--ink)', backdropFilter: 'blur(8px)',
     border: '1px solid var(--line)', boxShadow: '0 4px 14px rgba(20,16,10,0.18)',

@@ -22,6 +22,10 @@
               "RUN/STOP: stops a program"
             ],
             [
+              "Backspace",
+              "Rubs out"
+            ],
+            [
               "LIST",
               "Shows your program"
             ],
@@ -34,9 +38,6 @@
               "Forgets it"
             ]
           ]
-        },
-        {
-          "note": "Backspace does not work here. If you mistype, press Enter, ignore the error and type the line again."
         }
       ]
     },

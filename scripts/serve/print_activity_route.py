@@ -41,7 +41,7 @@ except ImportError:  # pragma: no cover - import shape only
 
 PRINTER = "hpm477"
 LIMIT = (2.0, 10.0)  # tokens per second, burst: a poll every few seconds, a few tabs
-SNAPSHOT_S = 1.5
+SNAPSHOT_S = 0.7
 UPSTREAM_TIMEOUT = 5.0
 JOBS_MAX = 5  # the newest jobs of the station answered
 OPEN_STATES = ("receiving", "waiting", "printing")

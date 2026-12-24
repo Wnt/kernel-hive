@@ -17,7 +17,7 @@
           ]
         },
         {
-          "p": "It counts, beeps, plays a scale and changes the colour of the screen. CLS alone makes it green again."
+          "p": "Wait for OK before each line, or letters get lost. It counts, beeps, plays a scale and changes the colour of the screen. CLS alone makes it green again."
         },
         {
           "keys": [
@@ -67,7 +67,7 @@
           ]
         },
         {
-          "p": "Coloured rings open like a flower and change for ever. Press End to stop; the text returns."
+          "p": "Coloured rings open like a flower and change for ever. Hold End down for a second to stop; the text returns."
         },
         {
           "p": "Now try STEP 1 in line 40, or one more number in line 50, which squeezes the circles:"
