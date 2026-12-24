@@ -133,6 +133,12 @@ the gateway, connects to `10.99.0.2:80`, and the `Host` header picks the corpus
 site. Blank `RN_PROXY_ORIGIN_LISTEN` disables the origin door and leaves the
 forward proxy alone.
 
+**Requests from before HTTP/1.0.** The WorldWideWeb browser on `nextstep` (1992)
+connects to port **2784**, HTTP's port before 80 was assigned, and sends
+`GET /path` with no version and no headers. The origin door listens there too, does
+not wait for headers, and answers such a request from **`info.cern.ch`**, because it
+cannot name a site. The reply is the bare document, as HTTP/0.9 has it.
+
 Every response is **HTTP/1.0 with an explicit `Content-Length` and
 `Connection: close` — no chunked transfer, no gzip** — which is what Netscape 4
 and IE5 expect from a proxy. Corpus files are served **untouched**: a
@@ -181,7 +187,7 @@ before running `install-proxy.sh`.
 | Knob | Default | Meaning |
 |---|---|---|
 | `RN_PROXY_LISTEN` | `10.99.0.2:3128` | forward-proxy bind `host:port` |
-| `RN_PROXY_ORIGIN_LISTEN` | `10.99.0.2:80` | `:80` origin (vhost) bind; **blank disables** the origin door |
+| `RN_PROXY_ORIGIN_LISTEN` | `10.99.0.2:80,10.99.0.2:2784` | origin (vhost) binds; **blank disables** the origin door. 2784 was HTTP's port before 80 |
 | `RN_PROXY_CORPUS` | `/data/retronet/corpus` | corpus root |
 | `RN_PROXY_SEARCH_HOSTS` | `search.retronet` | reserved hostname(s) routed to the search service (comma/space separated) |
 | `RN_PROXY_SEARCH_BACKEND` | `127.0.0.1:8090` | the search service — the sole outbound target |

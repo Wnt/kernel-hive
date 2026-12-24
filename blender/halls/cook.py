@@ -212,7 +212,9 @@ def exhibit_pieces(helper, out, exact, cards):
                 p, uv, colour, faces = cables.relay(station, bare_screen(p, colour, faces), uv, colour, faces)
                 p, uv, colour, faces = split_long(p, uv, colour, faces)
             elif helper.placed[order] in helper.cards:
-                p = p - (p[:, 0].mean(), p[:, 1].min(), p[:, 2].mean()) + helper.cards[helper.placed[order]]
+                at, turn = helper.cards[helper.placed[order]]
+                c, s = np.cos(turn), np.sin(turn)
+                p = (p - (p[:, 0].mean(), p[:, 1].min(), p[:, 2].mean())) @ np.array([[c, 0, -s], [0, 1, 0], [s, 0, c]]) + at
             elif station in helper.solid:
                 p = p + collection.clear_card(p.min(0), p.max(0), helper.solid[station])
             data = b"".join([np.column_stack([np.round(p * helper.scale), np.zeros(len(p))]).astype("<i2").tobytes(),

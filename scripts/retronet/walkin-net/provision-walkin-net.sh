@@ -222,7 +222,7 @@ step_services() {
   # an anonymous walk-in visitor steer what the museum fetches next is a hole
   # nobody asked for, and the read-only corpus mount means it could not be
   # written here anyway.
-  RN_VMID="$WI_VMID" RN_PROXY_LISTEN="$WI_CT_IP:3128" RN_PROXY_ORIGIN_LISTEN="$WI_CT_IP:80" \
+  RN_VMID="$WI_VMID" RN_PROXY_LISTEN="$WI_CT_IP:3128" RN_PROXY_ORIGIN_LISTEN="$WI_CT_IP:80,$WI_CT_IP:2784" \
     RN_PROXY_CORPUS="$WI_CORPUS" RN_PROXY_REQUESTS="" \
     "$web/install-proxy.sh" --apply install || die "walk-in proxy install failed"
   info "proxy :3128 + origin :80 installed (corpus read-only, no miss journal)"

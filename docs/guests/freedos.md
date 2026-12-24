@@ -37,6 +37,12 @@ Without the adlib device either title stops during sound initialization.
 Quake, Cosmo and Jill use their own configs. Keen 1 is PC-speaker-only; Cosmo's
 effects also use the PC speaker. The adlib device is part of the golden's device set.
 
+The audiodev carries `nsamples=960,timer-period=2500`. QEMU's adlib model writes
+only up to the end of its own ring per callback, so with the dbus default (480
+samples, 10 ms tick) it delivers half of real time, and the mixer holds the SB16
+back with it: the stream had a hole in every 40 ms. Measured on a clone, seconds of
+sound per second: default 0.49, 960 samples 0.98, 960 samples with a 2.5 ms tick 1.00.
+
 ## Rebuild
 
 Run `scripts/build-guests/tiles/freedos.sh` as root on the QEMU build host. `OUT_DIR`
