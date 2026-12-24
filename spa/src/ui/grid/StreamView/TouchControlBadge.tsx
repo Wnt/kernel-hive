@@ -57,6 +57,7 @@ export function TouchControlBadge({
     <DockedControl order={3} corner={CORNER}>
       <button
         type="button"
+        data-touch-badge
         style={armMode === 'right-click' ? { ...BTN, ...ON } : BTN}
         aria-pressed={armMode === 'right-click'}
         onPointerDown={(e) => e.stopPropagation()}

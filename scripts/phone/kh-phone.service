@@ -1,0 +1,25 @@
+[Unit]
+Description=kernel-hive: the museum's telephone exchange (fax between stations and the hpm477 printer)
+Documentation=file:///data/kernel-hive/docs/lab/MUSEUM-PHONE.md
+RequiresMountsFor=/data/kernel-hive
+
+[Service]
+Type=simple
+# Root: the printer's control socket and the stations' QEMUs belong to other users,
+# and the wake leases live in /run/streamhost. What it can reach is the sandbox below:
+# unix sockets only, so no call can leave the box.
+ExecStart=/usr/bin/python3 -I /data/kernel-hive/scripts/phone/exchange.py --config /data/kernel-hive/scripts/phone/exchange.json
+Restart=always
+RestartSec=2
+RestrictAddressFamilies=AF_UNIX
+PrivateNetwork=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/run/streamhost
+ProtectHome=yes
+PrivateTmp=yes
+MemoryMax=256M
+Nice=5
+
+[Install]
+WantedBy=multi-user.target
