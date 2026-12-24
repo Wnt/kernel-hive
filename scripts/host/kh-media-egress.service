@@ -1,0 +1,18 @@
+[Unit]
+Description=Kernel Hive media ports: replies only, to the edge tunnel and the LAN
+Documentation=file:///data/kernel-hive/docs/WEBRTC-PLATFORM.md
+DefaultDependencies=no
+After=local-fs.target
+Wants=network-pre.target
+Before=network-pre.target shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/kh-media-egress apply
+ExecReload=/usr/local/sbin/kh-media-egress apply
+ExecStop=/usr/local/sbin/kh-media-egress remove
+
+[Install]
+WantedBy=sysinit.target

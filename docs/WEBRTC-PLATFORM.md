@@ -68,11 +68,14 @@ the leading empty ticket frame is accepted and input flows, exactly as WebTransp
 does on the LAN.
 
 The daemon ingress is **env-gated**: it binds `input-<tile>.sock` only when its
-directory exists — that directory is the bridge's systemd `RuntimeDirectory`, so
-a host without the bridge creates no socket and nothing changes.
+directory exists — `/run/osgallery-webrtc`, root-owned and created by the
+bridge's `tmpfiles.d` entry, so a host without the bridge creates no socket and
+nothing changes. The directory outlives a bridge restart, and with it every
+station's input socket; `feeds.sock` in it is a link to the socket in the
+bridge's own runtime directory, `/run/osgallery-webrtc-bridge`.
 `OSGALLERY_WEBRTC_INPUT_DIR` overrides the directory (an isolated test); an empty
-value disables the ingress. The bridge finds the same directory automatically
-(`-input-dir`, default: the feed socket's directory). `webrtc-input` rows on both
+value disables the ingress. The bridge is given the same directory as
+`-input-dir` (default: the feed socket's directory). `webrtc-input` rows on both
 sides trace a session (see `docs/lab/STREAM-DEBUGGING.md`).
 
 Pion is the deliberate interim rather than in-process webrtc-rs: its
@@ -125,6 +128,28 @@ combination that works with the UDP mux:
 | host + replace (the old `SetNAT1To1IPs(…, Host)`) | `public:54200` only | breaks LAN visitors — the Firefox-Android proof below is a LAN visitor |
 | srflx (`ICECandidateTypeSrflx`) | `lan:54200` + `public:<ephemeral>` | pion gathers a mapped srflx candidate on a NEW socket (`ice/v4` `gatherCandidatesSrflxMapped`), not on the mux — a port the edge does not forward |
 | **host + append** | `lan:54200` + `public:54200` | both on the mux socket; LAN visitors pick the LAN pair, remote ones the public pair |
+
+### Who the bridge talks to
+
+The browser speaks first, always. The bridge (`peers.go`):
+
+- drops every candidate from the offer, so it learns a peer only from the check
+  that peer sends (peer-reflexive); mDNS names are not resolved;
+- accepts peers from two networks, `-tunnel-net` (every relayed visitor arrives
+  from the edge's tunnel address) and `-lan-net`;
+- names only the public address in its answer. An offer from the gallery's LAN
+  listener (`scripts/serve/webrtc.py` adds `?via=lan`) gets the LAN address too.
+
+`scripts/host/kh-media-egress.sh` states the same rule for the whole media range
+`54080-54511`, the streamhost QUIC listeners included, as an nftables output
+rule: these ports send replies only, to the tunnel or the LAN. It also reserves
+the range (`ip_local_reserved_ports`) so no other program's outgoing socket is
+given one of these ports. `kh-media-egress status` shows the drop counter. Both
+networks are read from the box's interfaces into
+`/etc/osgallery-webrtc/networks.env`; run `install` again if either changes.
+
+The bridge's unit runs as a user of its own (`DynamicUser`), without
+capabilities, and sees its binary and its sockets only.
 
 `main_test.go` `TestPublicIPIsAppendedOnTheMuxPort` gathers against a real mux
 and asserts exactly that shape. A remote session that works looks like this in
@@ -188,16 +213,21 @@ The generic bridge has one non-template unit:
 # Neither CT950 nor the box has a Go toolchain any more (only the box's old
 # module cache survived 2026-07-16). Fetch one into the sandbox; pion is pure
 # Go, so the static amd64 binary runs on the box unchanged:
-curl -sSL https://go.dev/dl/go1.24.7.linux-amd64.tar.gz | tar xz -C "$SANDBOX/build"
+curl -sSL https://go.dev/dl/go1.27.5.linux-amd64.tar.gz | tar xz -C "$SANDBOX/build"
 cd streamhost/webrtc-bridge
 GOROOT=$SANDBOX/build/go GOPATH=$SANDBOX/build/gopath PATH=$GOROOT/bin:$PATH \
   CGO_ENABLED=0 go test ./... && go build -trimpath -o $SANDBOX/build/osgallery-webrtc-bridge .
+# On the box (root), once and after a network change: the media-port rule and
+# /etc/osgallery-webrtc/networks.env, which the bridge needs.
+ssh lab "$SANDBOX/repo/scripts/host/kh-media-egress.sh install"
 # On the box (root): backs up the live binary with a timestamp, writes
 # /etc/osgallery-webrtc/bridge.env from SH_GALLERY_HOST, installs the unit,
 # restarts, and proves `ss -lun` shows udp/54200 + /healthz answers.
 ssh lab "$SANDBOX/repo/streamhost/webrtc-bridge/deploy/install-bridge.sh \
   $SANDBOX/build/osgallery-webrtc-bridge $SANDBOX/repo"
 ```
+
+`install-bridge.sh --rollback <stamp>` puts the previous binary and unit back.
 
 The restart drops every open WebRTC peer (they reconnect within the open UI
 session, see above); WebTransport stations never notice.

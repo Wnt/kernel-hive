@@ -6,6 +6,7 @@
 // never requires a page reload.
 
 import { flushNow, logClientEvent } from './clientDebug';
+import { waitForIceGathering } from './iceGathering';
 import { WebRtcFallbackInputClient, type FallbackInputSink } from './webRtcFallbackInput';
 
 const PLAYOUT_DELAY_URI = 'http://www.webrtc.org/experiments/rtp-hdrext/playout-delay';
@@ -82,6 +83,10 @@ export interface WebRtcFallbackSnapshot {
 
 export interface WebRtcFallbackCallbacks {
   onTrack: (stream: MediaStream, receiver: RTCRtpReceiver) => void;
+  /** The size of the decoded picture, before the state turns live and whenever the
+   *  guest changes it. A track has no size when it arrives, and in WebKit its
+   *  settings may never get one, so it comes from the decoder's own statistics. */
+  onSize: (width: number, height: number) => void;
   onState?: (
     state: WebRtcFallbackMediaState,
     error: string,
@@ -122,6 +127,7 @@ export class WebRtcFallbackClient {
   private lastPeerPacketsReceived = 0;
   private lastFrameProgressAt = 0;
   private lastEmittedState = '';
+  private size = '';
   private everLive = false;
   private callbacks: WebRtcFallbackCallbacks;
   private snapshot: WebRtcFallbackSnapshot = {
@@ -443,6 +449,7 @@ export class WebRtcFallbackClient {
             ? Number(stat.jitterBufferDelay ?? 0) * 1000 / emitted
             : 0;
           codecId = String(stat.codecId ?? '');
+          this.noteSize(Number(stat.frameWidth ?? 0), Number(stat.frameHeight ?? 0));
         } else if (stat.type === 'candidate-pair' && stat.state === 'succeeded'
           && (stat.nominated === true || stat.selected === true)) {
           this.snapshot.rttMs = Number(stat.currentRoundTripTime ?? 0) * 1000;
@@ -499,6 +506,14 @@ export class WebRtcFallbackClient {
       if (pc !== this.pc || this.disposed) return;
       this.snapshot.lastError = String(error);
     }
+  }
+
+  private noteSize(width: number, height: number) {
+    if (!width || !height) ({ width = 0, height = 0 } = this.receiver?.track.getSettings() ?? {});
+    if (!width || !height || this.size === `${width}x${height}`) return;
+    this.size = `${width}x${height}`;
+    logClientEvent('webrtc-size', this.size);
+    this.callbacks.onSize(width, height);
   }
 
   private refreshPeerStates(pc: RTCPeerConnection) {
@@ -580,21 +595,4 @@ export class WebRtcFallbackClient {
     const root = globalThis as typeof globalThis & { __kernelHiveWebRtcDebug?: () => WebRtcFallbackSnapshot };
     try { delete root.__kernelHiveWebRtcDebug; } catch { root.__kernelHiveWebRtcDebug = undefined; }
   }
-}
-
-async function waitForIceGathering(pc: RTCPeerConnection, timeoutMs: number) {
-  if (pc.iceGatheringState === 'complete') return;
-  await new Promise<void>((resolve, reject) => {
-    const timeout = window.setTimeout(() => {
-      pc.removeEventListener('icegatheringstatechange', changed);
-      reject(new Error('ICE gathering timed out'));
-    }, timeoutMs);
-    const changed = () => {
-      if (pc.iceGatheringState !== 'complete') return;
-      window.clearTimeout(timeout);
-      pc.removeEventListener('icegatheringstatechange', changed);
-      resolve();
-    };
-    pc.addEventListener('icegatheringstatechange', changed);
-  });
 }
