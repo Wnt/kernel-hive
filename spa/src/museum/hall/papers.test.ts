@@ -176,3 +176,17 @@ describe('a bundle in the hands', () => {
     over('c', 'd');
   });
 });
+
+describe('a paper guide', () => {
+  it('has its first page on top, also when the last ones come after two blank leaves', () => {
+    const root = new Group();
+    const loose = new LooseSheets(root, pages, {
+      desk: { lying: { at: [0, 1.2, 0], dip: 0, size: [148, 210] }, most: 3, untidy: 0.5, printed: 1, bound: true },
+    }, () => {});
+    loose.lay({ desk: ['1', '2'].map((key) => leaf(key, 0)) });
+    loose.lay({ desk: ['1', '2', '3', '4'].map((key) => leaf(key)) });
+    const high = (key: string) => new Vector3().setFromMatrixPosition(loose.places().get(key)!.at).y;
+    expect(high('1')).toBeGreaterThan(high('2'));
+    expect(high('2')).toBeGreaterThan(high('3'));
+  });
+});

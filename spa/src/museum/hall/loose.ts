@@ -10,8 +10,9 @@ import { rigid, Sheet, type Leaf, type Whereabouts } from './sheet';
 export interface Lying { at: [number, number, number]; dip: number; size: [number, number] }
 /** Where a pile lies, how many sheets of it are there to see, how untidy it is (0 to 1), and how
  *  many from the top down are printed while they lie there: the others are white, and their
- *  pictures are not fetched before they are taken in hand. */
-export interface Spread { lying: Lying; most: number; untidy: number; printed: number }
+ *  pictures are not fetched before they are taken in hand. A pile that is `bound` is one
+ *  document: its first page is on top, however its leaves came. */
+export interface Spread { lying: Lying; most: number; untidy: number; printed: number; bound?: boolean }
 
 const THICK = 0.6; // mm from one sheet of a pile to the next
 const FEED_S = 1.1;
@@ -91,6 +92,7 @@ export class LooseSheets<Pile extends string> {
 
   /** Those of a pile from the top down; those that are new to it first. */
   private asTheyLie(leaves: Leaf[], pile: Pile): Leaf[] {
+    if (this.spreads[pile].bound) return leaves;
     const at = (key: string) => (this.orders.get(pile) ?? []).indexOf(key);
     return [...leaves].sort((a, b) => at(a.key) - at(b.key));
   }
