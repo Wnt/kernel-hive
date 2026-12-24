@@ -1,0 +1,75 @@
+{
+  "title": "Windows 2000",
+  "subtitle": "Microsoft, 2000",
+  "pages": [
+    {
+      "heading": "Send a fax",
+      "blocks": [
+        {
+          "p": "This museum has a telephone exchange of its own, and this computer has a fax modem on it. It can call the other machines and the office printer, and nobody else."
+        },
+        {
+          "steps": [
+            "Double-click Send a Fax on the desktop and click Next.",
+            "Click Address Book, then a name, then To, then OK. Click Next.",
+            "Type a subject: it will not go on without one. Add a note and click Next.",
+            "Leave Now chosen, click Next, and Finish."
+          ]
+        },
+        {
+          "note": "The call takes about a minute. Then go to the other machine and see what came."
+        }
+      ]
+    },
+    {
+      "heading": "Get a fax",
+      "blocks": [
+        {
+          "p": "This machine answers the telephone by itself. Its number is 555-0120: send it something from another machine."
+        },
+        {
+          "steps": [
+            "When the call has ended, double-click Received Faxes on the desktop.",
+            "Double-click a fax to read it."
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "The museum's fax numbers",
+      "blocks": [
+        {
+          "p": "All of them are in the address book already."
+        },
+        {
+          "keys": [
+            [
+              "HP Printer",
+              "555-0150"
+            ],
+            [
+              "Magic Cap",
+              "555-0197"
+            ],
+            [
+              "OS/2 Warp",
+              "555-0140"
+            ],
+            [
+              "Windows 95",
+              "555-0195"
+            ],
+            [
+              "Windows 98",
+              "555-0198"
+            ],
+            [
+              "Windows XP",
+              "555-0101"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

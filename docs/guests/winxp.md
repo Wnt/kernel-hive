@@ -442,3 +442,13 @@ Two faults were found by using the station as a visitor, and repaired in the gol
   recapture mask.
 
 Recaptured with `CPG_SETTLE=8`, before the HiveBot greeting window comes up.
+
+## Fax
+
+(408) 555-0101 on the museum's telephone exchange ([`MUSEUM-PHONE.md`](../lab/MUSEUM-PHONE.md)), a modem on COM1. Fax Services comes
+from the installation CD (Windows Components). Desktop: Send a Fax, Fax Console; the Fax
+Monitor opens by itself during a call. The names are in Shared Contacts of the Address Book.
+Made by hand in the checkpoint on 2026-12-24.
+
+Recapture with `CPG_DIRTY_CMD='labctl key winxp meta_l; sleep 2'` and
+`CPG_MASK='1742,218,150x160 ICQ contact list'`.

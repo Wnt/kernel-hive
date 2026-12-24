@@ -1,0 +1,79 @@
+{
+  "title": "Windows 98",
+  "subtitle": "Microsoft, 1999",
+  "pages": [
+    {
+      "heading": "Send a fax",
+      "blocks": [
+        {
+          "p": "This museum has a telephone exchange of its own, and this computer has a fax modem on it. It can call the other machines and the office printer, and nobody else."
+        },
+        {
+          "steps": [
+            "Double-click Send a Fax on the desktop.",
+            "Click Address Book, then a name, then To, then OK. Click Next.",
+            "Choose a cover page and click Next.",
+            "Type a subject and a note. Click Next, Next again, and Finish."
+          ]
+        },
+        {
+          "note": "The call takes about a minute. Then go to the Windows 2000 machine and see what came."
+        }
+      ]
+    },
+    {
+      "heading": "Get a fax",
+      "blocks": [
+        {
+          "p": "This machine answers the telephone by itself. Its number is 555-0198: send it something from another machine."
+        },
+        {
+          "steps": [
+            "Leave the Inbox window open: the phone is answered only while it is.",
+            "When the call has ended, wait a minute. The fax comes to the Inbox.",
+            "Double-click it to read it."
+          ]
+        },
+        {
+          "note": "If the Inbox has been closed, double-click Inbox on the desktop."
+        }
+      ]
+    },
+    {
+      "heading": "The museum's fax numbers",
+      "blocks": [
+        {
+          "p": "All of them are in the address book already."
+        },
+        {
+          "keys": [
+            [
+              "HP Printer",
+              "555-0150"
+            ],
+            [
+              "Magic Cap",
+              "555-0197"
+            ],
+            [
+              "OS/2 Warp",
+              "555-0140"
+            ],
+            [
+              "Windows 95",
+              "555-0195"
+            ],
+            [
+              "Windows 2000",
+              "555-0120"
+            ],
+            [
+              "Windows XP",
+              "555-0101"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

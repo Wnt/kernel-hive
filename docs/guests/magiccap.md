@@ -136,10 +136,13 @@ from the printer's glass opened in Windows.
   the page arrives in the Windows Messaging Inbox, whose window lies behind Magic Cap.
   It appears 30 to 45 s after the call ended. **Microsoft Fax answers only while the
   Inbox program runs**: a visitor who closes it gets it back from the desktop icon.
-- **What it does that looks wrong and is its own**: the lower edge of the postcard is
-  missing on paper (the bytes Magic Cap sends end there), and the printer says
-  "Communication error" after the page is printed, because Magic Cap announces another
-  page and then hangs up.
+- **It says "another page follows" after every card and hangs up.** The exchange corrects
+  that word (`one_page`); before, the printer reported "Communication error" and Windows 2000
+  and FaxWorks threw the card away.
+- On the printer's paper the lower edge of the postcard is missing; the same card is whole in
+  Windows 2000 and OS/2. Not looked into.
+- The name cards of the other fax machines are company cards with only a fax number. Recapture
+  with `CPG_DIRTY_CMD='labctl key magiccap ctrl esc; sleep 2'`.
 - **How it was installed** (by hand in the golden; the builder does not do it): `WMS.EXE`
   and `AWFAX.EXE` from `tools/oldwin95/message/us` of the Windows 98 SE CD. The Inbox
   first died in MAPISP32 because a newer `MAPI32.DLL` (1.0.2536) was in the way: rename

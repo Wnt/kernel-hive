@@ -98,21 +98,21 @@
       "heading": "Send a fax",
       "blocks": [
         {
-          "p": "The office printer in this museum has a telephone line, and so does this desk. The two can call each other, and nobody else."
+          "p": "This museum has a telephone exchange of its own, and this desk is on it. It can call the office printer and five other computers, and nobody else."
         },
         {
           "steps": [
             "Click the postcard on the desk.",
-            "Choose HP Printer and click accept.",
+            "Choose HP Printer, or a Windows or OS/2 machine, and click accept.",
             "Type your message, then click send.",
-            "Go and see what the printer has put on paper."
+            "Go to the machine you wrote to and see your card."
           ]
         },
         {
-          "p": "The printer can call back. Its Fax button asks to be set up: say No. Dial 555-0197. When the call is over, wait a minute, then click Inbox at the bottom of the screen."
+          "p": "Others can fax this machine at 555-0197. When the call is over, wait a minute, then click Inbox at the bottom of the screen."
         },
         {
-          "note": "The printer may say Communication error after your card. This early Magic Cap hangs up too soon, but the page is printed."
+          "note": "The printer has this number in its phone book. Its Fax button asks to be set up: say No, then press the open book."
         }
       ]
     }

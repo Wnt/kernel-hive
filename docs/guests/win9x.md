@@ -1689,3 +1689,24 @@ agent: [`docs/lab/W9X-UI.md`](../lab/W9X-UI.md). What stays true underneath it:
   cache at `C:\WINDOWS\OPTIONS\CABS`; reproduce the transcript above before saving
   `golden`. Games disk = **D:**. KVM + `acpi=on` + usb-tablet is the verified profile.
 - **Footprint:** 967 MB (592 + 375).
+
+## Fax (win95, win98se)
+
+Both answer and send over the museum's telephone exchange ([`MUSEUM-PHONE.md`](../lab/MUSEUM-PHONE.md)): win95 is (408) 555-0195,
+win98se 555-0198, each with a modem on COM1. Made by hand in the checkpoint on 2026-12-24;
+the builders do not make it.
+
+- **win95**: Microsoft Fax from the Windows 95 CD, with the Inbox. COM1 had to be added in
+  Add New Hardware first. The Inbox Setup Wizard's list has the focus when it opens:
+  `down spc down spc` unticks the two mail services. Shutdown and restart park on a black or
+  striped screen: `system_reset`. After a restart ICQ asks for its password
+  (`scripts/dev/win95-kit.sh icq-pass`), and its server is set by hand under Preferences,
+  Connections, Server when the kit's `icq-server set` finds no Connections page.
+- **win98se**: `WMS.EXE` and `AWFAX.EXE` from `tools/oldwin95/message/us` on the Windows 98
+  CD. Never open a DOS box while its disk is busy. All power saving is Never: the monitor
+  went off after 15 minutes and a call found a black screen.
+- **Only an open Inbox answers.** A visitor who closed it gets it back from the desktop.
+- The address book (Personal Address Book) is a `.pab` file; copy it, there is no import.
+- **Recapture**: the desktop alone does not move for `checkpoint-guard`'s dirty check. win95:
+  `CPG_DIRTY_CMD='labctl exec win95 "start notepad"'`. win98se: the same, and
+  `CPG_MASK='1420,66,166x206 ICQ contact list'`.

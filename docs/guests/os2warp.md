@@ -795,3 +795,16 @@ since 2026-12-24, from every Presentation Manager program. The parts, all put in
 
 **From the desktop:** the print button of WebExplorer, then **Ok**. The first page
 after a restore, the Xerox home page of June 1998 in colour, came out in 32 s.
+
+## Fax
+
+(408) 555-0140 on the museum's telephone exchange ([`MUSEUM-PHONE.md`](../lab/MUSEUM-PHONE.md)), a modem on COM2. FaxWorks for OS/2
+2.00.01 (IBM Developer Connection 8) in `C:\FaxWorks`; its installer edits `CONFIG.SYS`, and
+fails while `C:\EA0*.CHK` files lie in the root. The phone book is `FAX.PBK`, written by
+`scripts/phone/phonebook.py`. Made by hand in the checkpoint on 2026-12-24.
+
+It answers only while the program runs (minimised is enough) and Fax, Receive, All calls is
+chosen, which a fresh start does not do. A cover sheet needs Enable ticked before Phone book
+can be pressed.
+
+Recapture with `CPG_DIRTY_CMD='labctl key os2warp ctrl esc; sleep 2'`.
