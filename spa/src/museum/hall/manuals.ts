@@ -82,6 +82,8 @@ export class Manuals {
   private inHand: Pages;
   private piles = new Map<HallMachine, Pile>();
   private taken: Pile | null = null;
+  /** The machines whose guides lie put away. */
+  private away: ReadonlySet<string> = new Set();
   /** Counts what was asked for, as a guide may come after its visitor has gone on. */
   private asked = 0;
   private shade = edgeShade();
@@ -124,9 +126,27 @@ export class Manuals {
       }, (point, i, high) => { point[i + 1] = Math.max(point[i + 1], high); });
       const pile = { machine, part, root, loose, pages, light: tableLight(place, root) };
       this.piles.set(machine, pile);
-      machine.guide = { root, target, shapes: () => loose.shapesOf('desk'), own: pile.light === null };
+      this.offer(pile);
       this.lay(pile, [0, 1].map((i) => this.leafOf(machine, i)));
     }
+  }
+
+  /** Puts away the guides of some machines, for a visitor whom they would tell of what does not work. */
+  putAway(ids: Iterable<string>) {
+    this.away = new Set(ids);
+    for (const pile of this.piles.values()) {
+      this.offer(pile);
+      if (!pile.machine.guide) { if (this.taken === pile) this.putDown(); } else if (!pile.light) this.exact.relight(pile.machine);
+    }
+    this.redraw();
+  }
+
+  /** Lets a guide be seen and taken, unless it is put away. */
+  private offer({ machine, root, loose, light }: Pile) {
+    const target = root.children[0] as Mesh;
+    root.visible = !this.away.has(machine.id);
+    if (root.visible) machine.guide = { root, target, shapes: () => loose.shapesOf('desk'), own: light === null };
+    else delete machine.guide;
   }
 
   private leafOf({ id }: HallMachine, i: number, words = '', page?: () => HTMLCanvasElement): Leaf {
@@ -167,7 +187,7 @@ export class Manuals {
     this.asked += 1;
     const { asked } = this;
     const pile = machine && this.piles.get(machine);
-    if (!pile) return false;
+    if (!pile || !pile.root.visible) return false;
     const [manual] = await Promise.all([fetchManual(machine.id), fontsReady()]);
     if (asked !== this.asked || this.piles.get(machine) !== pile) return false;
     const leaves = manual.pages.map((page, i) => (

@@ -99,3 +99,19 @@ line has `one_page` and the exchange passes on "that was the last page". Without
    Fax, Receive, All calls. The Windows 2000 and XP services need no window.
 5. Turn the guest's own power saving off: Windows 98 switches its monitor off after 15
    minutes, and a call then finds a black screen.
+
+## Walk-in copies have no line
+
+A visitor who is not signed in uses a copy of a machine, and a copy is kept apart
+from everything else. Its modem socket is in its own folder, where nobody
+answers, and its disk is an older one without the fax programs. The 3D hall
+therefore puts away the paper fax guides of the machines in `WALKIN_OS_IDS` for
+those visitors (`Manuals.putAway`, called from `MuseumView.tsx`). A signed-in
+user sees them. If one of those guides ever tells of something else than faxing,
+that rule needs another look.
+
+The copies are read from the station's own launcher, so a modem added to a
+station named in `registry/walkin/` changes them too, and can stop new ones from
+being made without anything looking wrong while the old ones last. Run
+`cd scripts && python3 -m unittest serve.walkin.test_landed_launchers
+serve.walkin.test_walkin` after any such change.
