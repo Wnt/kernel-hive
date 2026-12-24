@@ -127,6 +127,14 @@ class Timing(unittest.TestCase):
         self.m.tick(1_700_000_000)
         self.assertEqual(self.m.done, [1_900_000_000])
 
+    def test_the_end_of_one_carrier_is_not_the_end_of_the_next(self):
+        self.m.tick(1_700_000_000)
+        self.m.mode, self.m.wait = "wait", {"kind": "tx"}
+        self.m.line_event(1_900_000_000, "far v29-9600 off")
+        self.assertNotIn("far v29-9600 off", self.m.events)
+        self.m.line_event(3_000_000_000, "far v17-14400 off")
+        self.assertEqual(self.m.events[-1], "far v17-14400 off")
+
     def test_old_frames_go_when_the_program_speaks(self):
         self.m.unit_frames.append("a late answer")
         self.m._send_tx()

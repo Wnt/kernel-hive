@@ -97,6 +97,7 @@ def museum_modem(base):
         dialled = ""
         _begun = ""  # the parts of a number that ended in `;`
         _tx_ends = 0  # when the transmission on the line ends (the unit's clock)
+        _said_ok = False  # its OK is out, its end is not
         _asked = None  # the last V.21 frames sent, with the count of frames heard by then
         _due = 0  # when their answer is late (the unit's clock)
 
@@ -130,6 +131,12 @@ def museum_modem(base):
             w = text.split()
             if w[:1] == ["far"] and w[2:3] == ["on"] and w[-1].startswith("end="):
                 self._tx_ends = int(w[-1][4:])
+            if w[:1] == ["far"] and w[2:3] == ["off"] and self._said_ok:
+                # The program may have begun its next one: this end is not that one's.
+                self._said_ok = False
+                self.line_end = max(self.line_end, t)
+                self.far_busy_until = 0
+                return
             super().line_event(t, text)
 
         def tick(self, now):
@@ -145,13 +152,14 @@ def museum_modem(base):
                 end, self._tx_ends = self._tx_ends, 0
                 if self.mode == "wait" and self.wait["kind"] == "tx" and not self.wait.get("pending"):
                     self._tx_done(end)
+                    self._said_ok = True
 
         def _tx_done(self, t):
             self._tx_ends = 0
             super()._tx_done(t)
 
         def _hangup(self):
-            self._begun, self._asked = "", None
+            self._begun, self._asked, self._said_ok = "", None, False
             return super()._hangup()
 
         def reset_settings(self):
