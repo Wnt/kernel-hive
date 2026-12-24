@@ -25,7 +25,7 @@ every measurement below: [`docs/lab/RISCOS3-WAVE.md`](../lab/RISCOS3-WAVE.md).
 - Emulator: `scripts/build-guests/emulators/build-mame-native.sh riscos3`,
   stanza `emulators/native.d/riscos3.sh` (MAME `mame0289`, `SUBTARGET=aa310`).
 - Canonical output: `/data/vms/streamhost/assets/riscos3/mame-native/aa310`
-  (sha256 `543678a737748099f306b861644e0c70c47675d1597f815fd797b8a3a2e7b31c`),
+  (sha256 `96d0fe349a303264a80c2a482fe8e9e51e3bffe6413d1807001b59199614bf71`),
   rompath `.../mame-native/roms`.
 - No QEMU, no chroot, no container: frames `drawshm` → `fb.shm`, input over
   the `ctlsock` socket, published surface 1024x768. No audio and no network
@@ -61,6 +61,14 @@ every measurement below: [`docs/lab/RISCOS3-WAVE.md`](../lab/RISCOS3-WAVE.md).
 - Keyboard: `riscos3.keymap`, generated from the live ctlsock `KEYDUMP`
   (96 of 139 fields). Pacing 80/80 ms with `MAME_CTL_KEY_EXCL=:keyboard:ROW`.
   Proof: F12 held 0.4 s opens the RISC OS command line.
+- **Floating point works since 2026-12-24**
+  (`mame-arm-copro-undefined-trap.patch`), and `!Draw` with it: boxes,
+  ellipses, text and its menu, seen on the live station. FPEmulator claims its
+  vector while RISC OS boots, so the golden was taken again from a cold boot
+  under this binary (`golden.sta` sha256 `c2bba59f…f490453fe84d`): Desktop, one
+  Select click on Apps, pointer parked. The pair before it is kept as
+  `mame-native/aa310.pre-fpe` and `sta/golden.sta.pre-fpe`; put back both or
+  neither.
 - Cold-boot zero-input state: the bare Desktop, reached in 21 s.
 - Credentials reference only (never values): `guest/riscos3` — RISC OS 3.11
   has no login.

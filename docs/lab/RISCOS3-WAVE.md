@@ -102,6 +102,7 @@ Patches, in order:
 | `mame-ctlsock-ram-cursor` | supplies the `item@offset:width` cursor window and the `CAL_SX/SY` scale |
 | **`mame-ctlsock-item-window-sized`** (new, authored here) | that window only accepted a BYTE array; the VIDC cursor register is an element of a `u32[16]` |
 | **`mame-archimedes-kbd-mouse-carry`** (new, authored here) | upstream threw away the mouse's movement magnitude — see §Pointer (a) |
+| **`mame-arm-copro-undefined-trap`** (2026-12-24, authored here) | RISC OS does floating point in software: its FPEmulator module sits on the undefined instruction vector. MAME's ARM2 core skipped those instructions instead of trapping, and it dropped a stack writeback on FPEmulator's way out. `!Draw` drew nothing, and its menu stopped the machine |
 
 **A TRAP THAT COST THE FIRST BUILD.** `/data/assets-staging` is NOT the same
 filesystem in CT950 as it is on labhost. ROMs staged inside the container are

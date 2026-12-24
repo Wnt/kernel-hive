@@ -49,6 +49,10 @@
               "Pictures in pixels"
             ],
             [
+              "!Draw",
+              "Lines and shapes: pick a tool, click twice on the page"
+            ],
+            [
               "!Edit",
               "A text editor"
             ],
@@ -78,7 +82,7 @@
           "p": "To leave a program, press the middle button on its icon on the bar and choose Quit."
         },
         {
-          "note": "There is no disk here, so nothing can be saved. Leave !Draw alone: it shows no lines on this machine, and its menu stops everything until you use Reset."
+          "note": "There is no disk here, so nothing can be saved."
         }
       ]
     }
