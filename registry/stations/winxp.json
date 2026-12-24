@@ -154,6 +154,7 @@
         "-usb -device usb-tablet",
         "-drive file=$D/winxp-golden.qcow2,format=qcow2,if=ide",
         "-netdev tap,id=n0,ifname=winxprn0,script=no,downscript=no -device rtl8139,netdev=n0",
+        "-chardev socket,id=com1,path=$D/com1.sock,server=on,wait=off -serial chardev:com1",
         "-qmp unix:$D/qmp.sock,server=on,wait=off",
         "-pidfile $D/qemu.pid"
       ],
@@ -177,6 +178,7 @@
           "-usb -device usb-tablet",
           "-drive file=$D/winxp-golden.qcow2,format=qcow2,if=ide",
           "-netdev tap,id=n0,ifname=winxprn0,script=no,downscript=no -device rtl8139,netdev=n0",
+          "-chardev socket,id=com1,path=$D/com1.sock,server=on,wait=off -serial chardev:com1",
           "-qmp unix:$D/qmp.sock,server=on,wait=off",
           "-pidfile $D/qemu.pid"
         ]

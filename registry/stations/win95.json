@@ -178,6 +178,7 @@
         "-display dbus,p2p=on,audiodev=snd0",
         "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0",
         "-drive file=\"$DISK\",format=qcow2,if=ide -netdev tap,id=n0,ifname=win95rn0,script=no,downscript=no -device pcnet,netdev=n0,mac=\"$RN_WIN95_MAC\"",
+        "-chardev socket,id=com1,path=$D/com1.sock,server=on,wait=off -serial chardev:com1",
         "-qmp unix:$D/qmp.sock,server=on,wait=off",
         "-pidfile $D/qemu.pid"
       ],
@@ -199,6 +200,7 @@
           "-display dbus,p2p=on,audiodev=snd0",
           "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0",
           "-drive file=\"$DISK\",format=qcow2,if=ide -netdev tap,id=n0,ifname=win95rn0,script=no,downscript=no -device pcnet,netdev=n0,mac=\"$RN_WIN95_MAC\"",
+          "-chardev socket,id=com1,path=$D/com1.sock,server=on,wait=off -serial chardev:com1",
           "-qmp unix:$D/qmp.sock,server=on,wait=off",
           "-pidfile $D/qemu.pid"
         ]

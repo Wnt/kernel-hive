@@ -59,6 +59,7 @@ if [ -r "$RN_LOCAL_ENV" ]; then
 fi
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
+# COM1 is the station's fax modem: a line of the museum telephone exchange (docs/lab/MUSEUM-PHONE.md).
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
 nohup qemu-system-x86_64 \
   -name streamhost-win95 \
@@ -70,6 +71,7 @@ nohup qemu-system-x86_64 \
   -display dbus,p2p=on,audiodev=snd0 \
   -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0 \
   -drive file="$DISK",format=qcow2,if=ide -netdev tap,id=n0,ifname=win95rn0,script=no,downscript=no -device pcnet,netdev=n0,mac="$RN_WIN95_MAC" \
+  -chardev socket,id=com1,path=$D/com1.sock,server=on,wait=off -serial chardev:com1 \
   $LOADVM \
   -qmp unix:$D/qmp.sock,server=on,wait=off \
   -pidfile $D/qemu.pid \

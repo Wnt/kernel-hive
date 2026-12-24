@@ -1,12 +1,14 @@
 # The museum's telephone exchange
 
-Fax calls between stations and the office printer (`hpm477`), inside the box. Both
-directions were proven on clones on 2026-12-24 (`magiccap`: see its guest doc).
+Fax calls between stations, and between stations and the office printer (`hpm477`),
+inside the box. Every line below was proven in both directions on a clone first.
 
 | piece | where |
 |---|---|
 | exchange | `scripts/phone/exchange.py`, unit `kh-phone.service`, runs from `/data/kernel-hive` |
 | lines and numbers | `scripts/phone/exchange.json` |
+| a call between two stations | `scripts/phone/patch.py` |
+| phone books for the guests | `scripts/phone/phonebook.py` |
 | tests | `python3 scripts/phone/test_exchange.py` (no guest needed) |
 | sockets | `com1.sock`, `com2.sock` in the station's own directory, made by its QEMU |
 | log | `journalctl -u kh-phone` (JSON lines: calls, AT commands, T.30 frames) |
@@ -26,7 +28,14 @@ nothing converts or stores the page between them.
   `exchange.json` is not connected.
 - **The last seven digits decide** which line is meant, so a program's area code or
   long-distance prefix does not matter.
-- **One call at a time**: the printer has one line. A second caller gets `BUSY`.
+- **The printer has one line.** A second caller gets `BUSY`.
+- **Two stations talk directly.** `patch.py` turns one modem's line commands into the
+  other one's line events, with the durations of a real wire, on the wall clock. The
+  printer and its slow clock have no part in it, and several such calls can run at once.
+- **A repeated question is held back.** The printer's clock nearly stops while it draws
+  the page it just got, and just then the sender asks "did you get it". FaxWorks asked
+  three times over the answer and called a printed page an error. A question repeated
+  before its answer was due stays off the line, and its `OK` waits for the answer.
 - **The phone wakes a paused station.** While a call is up, and 90 s after, the exchange
   holds the station's wake lease.
 - **A station restart is not a modem reset.** The modem keeps the guest's settings when
@@ -40,6 +49,13 @@ nothing converts or stores the page between them.
 | (408) 555-0150 | `hpm477` | the printer's own fax |
 | (408) 555-0197 | `magiccap`, COM2 | Microsoft Fax in the Windows 98 under Magic Cap |
 | none | `magiccap`, COM1 | Magic Cap's own fax, which only calls out |
+| (408) 555-0195 | `win95` | Microsoft Fax, in the Inbox |
+| (408) 555-0198 | `win98se` | Microsoft Fax from the Windows 98 CD (`tools/oldwin95/message`) |
+| (408) 555-0120 | `win2000` | the Fax Service |
+| (408) 555-0101 | `winxp` | Fax Services and the Fax Console |
+| (408) 555-0140 | `os2warp`, COM2 | FaxWorks for OS/2 2.00.01 (IBM Developer Connection 8) |
+
+Reserved, not connected yet: (408) 555-0131 for `win311`.
 
 Magic Cap 1.0 has no fax reception (its program holds `AT+FTH`, `+FRH` and `+FTM`, and
 no `+FRM`), so a fax to that machine is answered by Windows.
@@ -54,4 +70,10 @@ part of the number. `museum_modem()` adds that.
    QEMU must be the listening end: with `reconnect-ms` QEMU 11.0.2 aborts, guest and
    all, when the exchange restarts (reproduced with an empty machine, 2026-12-24).
    A port that was not there before changes the device set: recapture the checkpoint.
-2. Add the line to `exchange.json` and restart `kh-phone`.
+2. Add the line to `exchange.json` and restart `kh-phone`. A line with a `title` is in the
+   phone book.
+3. Put the other machines in the guest's own address book, so that a visitor picks a name
+   and never needs a number. `phonebook.py --station <id> DIR` writes the file for FaxWorks
+   (`FAX.PBK`, its own format) and for the Windows Address Book (`MUSEUM.CSV`: File,
+   Import, Other Address Book). Microsoft Fax on 95 and 98 has no import: type the entries
+   once (Address Book, New Entry, Fax) and copy the `.pab` file to the other one.

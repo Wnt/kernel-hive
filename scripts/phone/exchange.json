@@ -4,7 +4,8 @@
     "station": "hpm477",
     "unit": "/var/lib/kh-hpm477/unit",
     "number": "408 555 0150",
-    "cord": true
+    "cord": true,
+    "title": "HP Printer"
   },
   "modems": [
     {
@@ -17,7 +18,43 @@
       "name": "magiccap-in",
       "station": "magiccap",
       "number": "408 555 0197",
-      "socket": "/data/vms/streamhost/stations/magiccap/com2.sock"
+      "socket": "/data/vms/streamhost/stations/magiccap/com2.sock",
+      "title": "Magic Cap"
+    },
+    {
+      "name": "win95",
+      "station": "win95",
+      "title": "Windows 95",
+      "number": "408 555 0195",
+      "socket": "/data/vms/streamhost/stations/win95/com1.sock"
+    },
+    {
+      "name": "win98se",
+      "station": "win98se",
+      "title": "Windows 98",
+      "number": "408 555 0198",
+      "socket": "/data/vms/streamhost/stations/win98se/com1.sock"
+    },
+    {
+      "name": "win2000",
+      "station": "win2000",
+      "title": "Windows 2000",
+      "number": "408 555 0120",
+      "socket": "/data/vms/streamhost/stations/win2000/com1.sock"
+    },
+    {
+      "name": "winxp",
+      "station": "winxp",
+      "title": "Windows XP",
+      "number": "408 555 0101",
+      "socket": "/data/vms/streamhost/stations/winxp/com1.sock"
+    },
+    {
+      "name": "os2warp",
+      "station": "os2warp",
+      "title": "OS/2 Warp",
+      "number": "408 555 0140",
+      "socket": "/data/vms/streamhost/stations/os2warp/com2.sock"
     }
   ]
 }

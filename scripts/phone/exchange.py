@@ -14,12 +14,13 @@ One process on labhost. It has two kinds of lines:
     the other).
 
 Any number a modem dials that is the printer's rings the printer; any number the
-printer dials that is a modem's rings that modem. Every other number is not
-connected (NO CARRIER, or endless ringing for the printer). NOTHING HERE CAN
-LEAVE THE BOX: there is no network socket and no trunk, only unix sockets named
-in the configuration, and an unknown number has nowhere to go.
+printer dials that is a modem's rings that modem; a modem that dials another modem
+gets a direct line to it (patch.py). Every other number is not connected (NO
+CARRIER, or endless ringing for the printer). NOTHING HERE CAN LEAVE THE BOX:
+there is no network socket and no trunk, only unix sockets named in the
+configuration, and an unknown number has nowhere to go.
 
-One call at a time (the printer has one line). While a call is up the exchange
+The printer has one line, so one call at a time with it. While a call is up the exchange
 holds the wake lease of the stations in it, so an idle-paused guest hears its
 phone ring and is not frozen in the middle of a page.
 
@@ -38,6 +39,11 @@ import socket
 import sys
 import time
 
+# The unit runs `python3 -I`, which leaves the script's own directory out.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from patch import Patch  # noqa: E402
+
 FAXSPI = "/machine/faxspi"
 POLL_CALL_S = 0.02  # a T.30 dialogue: carrier turnarounds are 75 ms
 POLL_IDLE_S = 0.4  # nothing is up: only "did the printer go off hook"
@@ -46,6 +52,8 @@ RETRY_S = 2.0
 SETTLE_S = 90.0  # the lease outlives the call: the guest files the page 30 to 45 s after it
 NS = 1_000_000_000
 EARLY_OK_NS = 250_000_000
+ANSWER_NS = 4 * NS  # by then an answer has come: a question of 1.2 s and T4, 3 s, on the unit's clock
+HOLD_OK_S = 5.0
 
 
 def log(kind: str, /, **kw) -> None:
@@ -78,12 +86,19 @@ def museum_modem(base):
     * A real modem forgets what it heard while nobody listened. The library keeps the
       frames, and a fax program that missed one would get it as the answer to its next
       question: they go when the program itself speaks.
+    * The printer's clock nearly stops while it draws the page it just got, and that is
+      when it is asked "did you get it". A fax program waits 3 s of its own time, asks
+      again on top of the answer, and reports a failure although the page was printed. A
+      question repeated before its answer was due stays off the line, and its OK waits
+      for the answer.
     """
 
     class MuseumModem(base):
         dialled = ""
         _begun = ""  # the parts of a number that ended in `;`
         _tx_ends = 0  # when the transmission on the line ends (the unit's clock)
+        _asked = None  # the last V.21 frames sent, with the count of frames heard by then
+        _due = 0  # when their answer is late (the unit's clock)
 
         def _dial(self, rest):
             number, self._begun = self._begun + digits(rest), ""
@@ -93,6 +108,19 @@ def museum_modem(base):
                 return None
             self.dialled = number
             return super()._dial(number)
+
+        def _queue_tx(self):
+            tx = self.tx
+            asked = None
+            if tx["kind"] == "fth" and tx["mod"] == "v21":
+                asked = (list(tx["frames"]), self.stats["frames_in"])
+            if asked and asked == self._asked and self.now < self._due:
+                self._note("repeat kept off the line")
+                self.mode, self.tx = "wait", None
+                self.wait = {"kind": "held", "until": None, "till": time.monotonic() + HOLD_OK_S}
+                return None
+            self._asked, self._due = asked, self.now + ANSWER_NS
+            return super()._queue_tx()
 
         def _send_tx(self):
             self.unit_frames.clear()
@@ -106,6 +134,13 @@ def museum_modem(base):
 
         def tick(self, now):
             super().tick(now)
+            # S1 counts the rings: At Work Fax reads it, and never the word RING.
+            self.s[1] = self.rings if self.call == "ringing-in" else 0
+            if self.mode == "wait" and self.wait["kind"] == "held":
+                late = time.monotonic() >= self.wait["till"]
+                if late or self.unit_frames:
+                    self.mode, self.wait = "cmd", None
+                    self._result("OK")
             if self._tx_ends and now >= self._tx_ends - EARLY_OK_NS:
                 end, self._tx_ends = self._tx_ends, 0
                 if self.mode == "wait" and self.wait["kind"] == "tx" and not self.wait.get("pending"):
@@ -116,7 +151,7 @@ def museum_modem(base):
             super()._tx_done(t)
 
         def _hangup(self):
-            self._begun = ""
+            self._begun, self._asked = "", None
             return super()._hangup()
 
         def reset_settings(self):
@@ -139,6 +174,7 @@ class ModemLine:
         for key, value in cfg.get("defaults", {}).items():
             setattr(self.modem, key, value)
         self.conn: socket.socket | None = None
+        self.patch: Patch | None = None  # its call with another station
         self.logged = 0
         self.next_try = 0.0
 
@@ -273,14 +309,19 @@ class Exchange:
         self.up = False
         self.next_try = time.monotonic() + RETRY_S
         for ln in self.lines:
-            ln.modem.drop(ln.modem.now)
-            ln.modem.take_cmds()
-            # The next unit's clock starts over: a modem that kept the old one would
-            # schedule everything far in its future.
-            ln.modem.now = 0
-            ln.modem.line_end = ln.modem.far_busy_until = 0
-            ln.flush_out()
+            if ln.patch is None:
+                ln.modem.drop(ln.modem.now)
+                ln.modem.take_cmds()
+                self.forget_clock(ln)
+                ln.flush_out()
         self.owner = None
+
+    @staticmethod
+    def forget_clock(ln: ModemLine) -> None:
+        """The next call has another clock: a modem that kept the old one would schedule
+        everything far in its future."""
+        ln.modem.now = 0
+        ln.modem.line_end = ln.modem.far_busy_until = 0
 
     # -- calls -------------------------------------------------------------------------------------
     def hold(self, station: str, seconds: float = SETTLE_S) -> None:
@@ -290,6 +331,9 @@ class Exchange:
         now = time.monotonic()
         if self.owner is not None:
             self.hold(self.owner.station)
+        for ln in self.lines:
+            if ln.patch is not None:
+                self.hold(ln.station)
         if now < self.next_lease:
             return
         self.next_lease = now + LEASE_REFRESH_S
@@ -303,6 +347,9 @@ class Exchange:
         """Carry what the modem wants to do to the line and to the guest."""
         for cmd in ln.modem.take_cmds():
             text = cmd.split(" ", 1)[1]
+            if ln.patch is not None:
+                ln.patch.command(ln.modem, cmd)
+                continue
             if self.owner is not ln:
                 # Settings of a modem that has no call (hang up, "no answer") are not the line's.
                 if not text.startswith(("ring ", "set answer busy")):
@@ -310,6 +357,9 @@ class Exchange:
                 if not self.place_call(ln):
                     ln.modem.take_cmds()
                     break
+                if ln.patch is not None:
+                    ln.patch.command(ln.modem, cmd)
+                    continue
             self.unit.command(cmd)
         if self.owner is ln and ln.modem.call is None and not ln.modem.offhook:
             log("call-end", line=ln.name)
@@ -319,6 +369,16 @@ class Exchange:
 
     def place_call(self, ln: ModemLine) -> bool:
         dialled = ln.modem.dialled
+        called = next((x for x in self.lines if x is not ln and same_number(dialled, x.number)), None)
+        if called is not None and called.conn is not None:
+            if called is self.owner or called.patch or called.modem.offhook or called.modem.call:
+                log("busy", line=ln.name, dialled=dialled)
+                self.refuse(ln, "BUSY")
+                return False
+            log("call", line=ln.name, to=called.number, dialled=dialled)
+            ln.patch = called.patch = Patch(ln.modem, called.modem)
+            self.next_lease = 0.0
+            return True
         if not same_number(dialled, self.unit.number):
             log("not-connected", line=ln.name, dialled=dialled)
             self.refuse(ln, "NO CARRIER")
@@ -352,6 +412,19 @@ class Exchange:
         self.refresh_leases()
         ln.modem.line_event(t, "state dialling -> ringback")
 
+    def poll_patches(self) -> None:
+        for p in {id(ln.patch): ln.patch for ln in self.lines if ln.patch}.values():
+            p.advance()
+            two = [ln for ln in self.lines if ln.patch is p]
+            for ln in two:
+                self.pump(ln)
+            # The first end that hangs up leaves the other a dead line until it does the same.
+            if p.over and not any(ln.modem.call or ln.modem.offhook for ln in two):
+                log("call-end", line=two[0].name, other=two[1].name)
+                for ln in two:
+                    ln.patch = None
+                    self.forget_clock(ln)
+
     def poll_unit(self) -> None:
         now = self.unit.clock()
         for t, text in self.unit.events():
@@ -367,8 +440,9 @@ class Exchange:
         if self.owner is not None:
             self.take_page_data(now)
         for ln in self.lines:
-            ln.modem.tick(now)
-            self.pump(ln)
+            if ln.patch is None:
+                ln.modem.tick(now)
+                self.pump(ln)
 
     def take_page_data(self, t: int) -> None:
         tx = self.owner.modem.unit_tx
@@ -392,17 +466,13 @@ class Exchange:
         if not data:
             self.close_serial(ln)
             return
-        now = self.unit.clock() if self.up else ln.modem.now
+        now = ln.modem.now
+        if ln.patch is not None:
+            now = ln.patch.now()
+        elif self.up:
+            now = self.unit.clock()
         ln.modem.dte_in(data, now)
-        self.pump(ln) if self.up else self.pump_offline(ln)
-
-    def pump_offline(self, ln: ModemLine) -> None:
-        """No printer: the modem still answers AT commands; dialling finds the line busy."""
-        if ln.modem.call == "dialling":
-            self.refuse(ln, "BUSY")
-        ln.modem.take_cmds()
-        ln.flush_out()
-        ln.flush_log()
+        self.pump(ln)
 
     def close_serial(self, ln: ModemLine) -> None:
         self.sel.unregister(ln.conn)
@@ -416,8 +486,7 @@ class Exchange:
             ln.modem._hangup()
             ln.modem.tx = None
             ln.modem.mode, ln.modem.wait = "cmd", None
-        if self.up:
-            self.pump(ln)
+        self.pump(ln)
 
     # -- main loop ---------------------------------------------------------------------------------
     def run(self) -> None:
@@ -428,12 +497,15 @@ class Exchange:
             if not self.up and now >= self.next_try:
                 self.connect_unit()
             self.connect_serials()
-            wait = max(0.0, next_poll - now) if self.up else 0.5
-            for key, _ in self.sel.select(wait):
+            wait = next_poll - now if self.up else 0.5
+            if any(ln.patch for ln in self.lines):
+                wait = min(wait, POLL_CALL_S)
+            for key, _ in self.sel.select(max(0.0, wait)):
                 try:
                     self.serial(key.data)
                 except Exception as e:
                     self.lose_unit(e)
+            self.poll_patches()
             if self.up and time.monotonic() >= next_poll:
                 try:
                     self.poll_unit()

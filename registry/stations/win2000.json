@@ -156,6 +156,7 @@
         "-usb -device usb-tablet",
         "-drive file=/data/gallery-guests/Win2000/win2k-pro.qcow2,format=qcow2,if=ide",
         "-netdev tap,id=n0,ifname=win2krn0,script=no,downscript=no -device rtl8139,netdev=n0",
+        "-chardev socket,id=com1,path=$B/com1.sock,server=on,wait=off -serial chardev:com1",
         "-qmp unix:/data/vms/streamhost/stations/win2000/qmp.sock,server=on,wait=off",
         "-pidfile /data/vms/streamhost/stations/win2000/qemu.pid"
       ],
@@ -180,6 +181,7 @@
           "-usb -device usb-tablet",
           "-drive file=/data/gallery-guests/Win2000/win2k-pro.qcow2,format=qcow2,if=ide",
           "-netdev tap,id=n0,ifname=win2krn0,script=no,downscript=no -device rtl8139,netdev=n0",
+          "-chardev socket,id=com1,path=$B/com1.sock,server=on,wait=off -serial chardev:com1",
           "-qmp unix:/data/vms/streamhost/stations/win2000/qmp.sock,server=on,wait=off",
           "-pidfile /data/vms/streamhost/stations/win2000/qemu.pid"
         ]
