@@ -120,7 +120,8 @@ systemctl start "$unit"
 
 # 4. proof
 sleep 3
-if ! ss -lun | grep -q ":$udp_port "; then
+# Read ss to its end: grep -q would end the pipe early, which pipefail reports as a failure.
+if [ "$(ss -lun | grep -c ":$udp_port ")" -eq 0 ]; then
   echo "install-bridge: bridge is NOT listening on udp/$udp_port" >&2
   systemctl --no-pager status osgallery-webrtc-bridge.service | tail -15 >&2
   exit 4
