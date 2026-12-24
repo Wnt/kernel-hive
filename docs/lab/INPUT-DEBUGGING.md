@@ -174,6 +174,11 @@ mismatch there can mean "paused", not "pointer broken" — check `labctl health
 streamhost never lets the guest go idle while you work it. `labctl health
 <station>` reporting `QEMU state: paused (idle-paused)` is the tell.
 
+Known gap in the daemon, not seen on a station: `x11_warp.rs` waits for the
+`QueryPointer` reply without a time limit. An X server that hangs with its
+connection open would hold the warp worker; held button edges are still released
+after `EDGE_HOLD_MAX`, and a dead server closes the connection and is reconnected.
+
 ## Driving a keyboard-only guest's GUI wizard: warp, read back, then click
 
 Several install-time wizards (an ICQ client's server-address dialog, a

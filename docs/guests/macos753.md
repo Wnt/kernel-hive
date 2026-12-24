@@ -238,9 +238,10 @@ program" opens a program or folder on it as well, before and after the restore:
 | `loadvm` while paused, QEMU with `qemu-patches/0013` and `0014` | 0 of 25 | 0 of 40 |
 
 - `info jit` shows it without a crash: the TB flush count stays the same.
+- Fixed in the binary since 2026-12-24: `/opt/qemu-m68k` (this station and `aux`)
+  has [`qemu-patches/0013`](../../streamhost/qemu-patches/README.md) and `0014`. The
+  one before is `qemu-system-m68k.pre-0013-bak` beside it.
 - `reset-tile.sh` sends `cont` before the `loadvm`, as `labctl reset` always did.
-  Anything else that restores this guest must do the same until the binary has
-  [`qemu-patches/0013`](../../streamhost/qemu-patches/README.md).
 - The checkpoint is good; nothing needs recapturing for this.
 - **Cold boots are a separate, open matter.** One aborted with `insn_opsize` during the
   printing work. 52 more on clones (20 plain, 13 with the pointer device driven
