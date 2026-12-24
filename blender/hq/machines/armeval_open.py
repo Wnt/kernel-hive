@@ -13,7 +13,7 @@ from machines import armeval as unit
 from machines import armeval_art as prints
 from machines import armeval_box as box
 from machines import armeval_layout as lay
-from machines import bbc, bbc_case, place
+from machines import bbc, place
 
 X, Y, ZB = lay.X, lay.Y, lay.ZB
 ZP = 28.4  # underside of the power supply's board
