@@ -12,7 +12,7 @@ const MOST = (16 * Math.PI) / 180;
 const EDGE = 0.96;
 
 /** How far to turn right, in radians, for a point at `angle` to the right to be in the picture. */
-export function turnFor(angle: number, fov: number, aspect: number): number {
+function turnFor(angle: number, fov: number, aspect: number): number {
   if (aspect >= 1 || angle > Math.PI / 2) return 0;
   return Math.min(MOST, Math.max(0, angle - Math.atan(tallnessOf(fov, aspect) * aspect * EDGE)));
 }
