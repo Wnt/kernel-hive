@@ -298,7 +298,16 @@ nlit() {
 }
 WIN="$(xdotool search --name "$WINTITLE" 2>/dev/null | head -1 || true)"
 if [ -n "$WIN" ]; then
-  xdotool windowfocus "$WIN" 2>/dev/null || true
+  # The window is in the tree before it is viewable, and X refuses focus to a
+  # window that is not viewable. Repeat until the server reports the focus here.
+  focused=0
+  for _ in $(seq 1 40); do
+    xdotool windowfocus "$WIN" 2>/dev/null || true
+    [ "$(xdotool getwindowfocus 2>/dev/null || true)" = "$WIN" ] && focused=1 && break
+    sleep 0.25
+  done
+  [ "$focused" = 1 ] ||
+    echo "mvs38[$TILE]: WARNING — the terminal has no X focus; typing may vanish" >&2
   # Centre it. x3270 sizes itself from the 3270 font — a 24x80 screen in
   # 3270-20 is not a size the launcher can predict — and with no window manager
   # in the container nothing else will place it, so it would otherwise sit at

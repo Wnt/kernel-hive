@@ -109,6 +109,18 @@
 #
 #     DISPLAY=$DISP xdotool windowfocus "$(xdotool search --name '<title>'|head -1)"
 #
+# One call is not enough: X refuses focus to a window that is in the tree but
+# not yet viewable (its and multics lost it that way). Repeat the call until
+# `xdotool getwindowfocus` gives the same window.
+#
+# One call is not enough: X refuses focus to a window that is in the tree but
+# not yet viewable (its and multics lost it that way). Repeat the call until
+# `xdotool getwindowfocus` gives the same window.
+#
+# One call is not enough: X refuses focus to a window that is in the tree but
+# not yet viewable (its and multics lost it that way). Repeat the call until
+# `xdotool getwindowfocus` gives the same window.
+#
 # (`xdotool key --window <id>` is NOT a substitute: it sends XSendEvent, which
 # xterm ignores by default. It looked like it worked here because unrelated
 # output arrived in the same second.)

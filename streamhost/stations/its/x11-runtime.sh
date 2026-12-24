@@ -257,7 +257,16 @@ nlit() {
 }
 WIN="$(xdotool search --name 'MIT ITS' 2>/dev/null | head -1 || true)"
 if [ -n "$WIN" ]; then
-  xdotool windowfocus "$WIN" 2>/dev/null || true
+  # The window is in the tree before it is viewable, and X refuses focus to a
+  # window that is not viewable. Repeat until the server reports the focus here.
+  focused=0
+  for _ in $(seq 1 40); do
+    xdotool windowfocus "$WIN" 2>/dev/null || true
+    [ "$(xdotool getwindowfocus 2>/dev/null || true)" = "$WIN" ] && focused=1 && break
+    sleep 0.25
+  done
+  [ "$focused" = 1 ] ||
+    echo "its[$TILE]: WARNING — the terminal has no X focus; typing may vanish" >&2
   base=-1
   prev=-1
   same=0
