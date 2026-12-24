@@ -25,8 +25,8 @@ function rounded(points: Point[], round: number): string {
 }
 
 /** The foot of a key and its top, clockwise from the upper left. */
-function outlines(key: BoardKey, pitch: number, row: number, { side, back, front }: BoardLook['slope']) {
-  const [w, h] = [key.w * pitch - 1.5, key.h * row - 1.5];
+function outlines(key: BoardKey, pitch: number, row: number, { side, back, front }: BoardLook['slope'], gap: number) {
+  const [w, h] = [key.w * pitch - gap, key.h * row - gap];
   const [a, b] = key.notch ? [key.notch.w * pitch, key.notch.h * row] : [0, 0];
   const foot: Point[] = key.notch ? [[a, 0], [w, 0], [w, h], [0, h], [0, b], [a, b]] : [[0, 0], [w, 0], [w, h], [0, h]];
   const inward = ([x0, y0]: Point, [x1, y1]: Point): Point => (y0 === y1 ? [0, x1 > x0 ? back : -front] : [y1 > y0 ? -side : side, 0]);
@@ -60,19 +60,20 @@ export const KeyCap = memo(function KeyCap({ item, look, pitch, row, depth }: {
   /** 0 up, 1 pressed. */
   depth: number;
 }) {
-  const scale = Math.max(0.8, Math.min(1.35, Math.min(pitch, row * 0.9) / PRINTED_AT));
+  const scale = Math.max(0.8, Math.min(1.35, Math.min(pitch, row * 0.9) / PRINTED_AT)) * (item.h < 0.7 ? 0.75 : 1);
+  const gap = look.gap ?? 1.5;
   const slope = { side: look.slope.side * scale, back: look.slope.back * scale, front: look.slope.front * scale };
-  const { foot, top } = outlines(item, pitch, row, slope);
+  const { foot, top } = outlines(item, pitch, row, slope, gap);
   const tone = look.tones[item.tone];
   const cap = rounded(top, look.round * scale);
   // The print of an L stands on its wide part.
   const [x0, y0] = top[0];
   const box: [number, number, number, number] = [x0, y0, top[1][0] - x0, top[2][1] - y0];
   return (
-    <g role="button" aria-label={item.name} transform={`translate(${(item.x * pitch + 0.75).toFixed(1)} ${(item.y * row + 0.75).toFixed(1)})`}>
+    <g role="button" aria-label={item.name} transform={`translate(${(item.x * pitch + gap / 2).toFixed(1)} ${(item.y * row + gap / 2).toFixed(1)})`}>
       <g className="key-cap" style={{ transform: `translateY(${depth * TRAVEL}px)` }}>
-        <path d={rounded(foot, 3)} fill={darker(tone, 0.28)} />
-        {foot.map((from, i) => {
+        <path d={rounded(foot, look.foot ?? 3)} fill={darker(tone, 0.28)} />
+        {!look.foot && foot.map((from, i) => {
           const next = (i + 1) % foot.length;
           const to = foot[next];
           const shade = from[1] === to[1] ? (to[0] > from[0] ? lighter(tone, 0.18) : darker(tone, 0.34)) : darker(tone, to[1] > from[1] ? 0.24 : 0.12);

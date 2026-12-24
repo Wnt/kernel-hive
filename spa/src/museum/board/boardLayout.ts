@@ -6,6 +6,8 @@ const WIDEST = 72;
 /** A key is this high at least, and at most: in a tall page there is room to spare. */
 const LOW = 34;
 const HIGH = 50;
+/** The whole keyboard may have rows this low before its middle block takes over. */
+const LEAST = 30;
 /** The strip with the pages, above the keys, is lower in a low page (board.css). */
 const STRIP = { low: 32, other: 40 };
 const LOW_PAGE = 500;
@@ -27,9 +29,9 @@ export function layoutOf(board: Board, wide: number, page: { wide: number; high:
   const tall = page.high > page.wide;
   const middle = board.middle?.(tall);
   const [first, ...rest] = board.narrow;
-  const pages = wide / board.full.w >= THUMB ? [board.full]
-    : middle && wide / middle.w >= THUMB ? [middle, ...rest] : [first, ...rest];
   const room = page.high * (tall ? 0.45 : 0.56) - (page.high < LOW_PAGE ? STRIP.low : STRIP.other);
+  const pages = wide / board.full.w >= THUMB && room / board.full.h >= LEAST ? [board.full]
+    : middle && wide / middle.w >= THUMB ? [middle, ...rest] : [first, ...rest];
   // The pages are equally high, so that the machine above stands still.
   const rows = Math.max(...pages.map(({ h }) => h));
   const row = Math.max(LOW, Math.min(HIGH, room / rows));

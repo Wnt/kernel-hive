@@ -55,6 +55,9 @@ export interface BoardLook {
   /** How far the top of a key lies inside its foot, in pixels: at the sides, behind, and towards the typist. */
   slope: { side: number; back: number; front: number };
   round: number;
+  /** The corners of its foot, and the space from key to key, if they are not those of a keyboard with high keys. */
+  foot?: number;
+  gap?: number;
 }
 
 export interface BoardSender {

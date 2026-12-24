@@ -3,7 +3,7 @@
 //   node hall-board-probe.mjs <origin/base/> <out-dir> [station ...]
 // The page has to be built with VITE_HALL_BASE=/hall/, as for hall-keys-probe.mjs, whose
 // needs are the same. BROWSER=webkit tries Safari's engine; its touches are made by script.
-// SHAPES=phone,side tries only those pages. It types only where a line of text does no harm: vic20 and freedos.
+// SHAPES=phone,side tries only those pages. It types only where a line of text does no harm: vic20, freedos and linux012.
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
@@ -24,6 +24,7 @@ const PAGES = {
 const TYPED = {
   vic20: ['Q', 'W', 'Shift', '2', 'H', 'I'],
   freedos: ['V', 'E', 'R', 'Enter'],
+  linux012: ['L', 'S', 'Enter'],
 };
 
 const shapes = process.env.SHAPES?.split(',') ?? Object.keys(PAGES);

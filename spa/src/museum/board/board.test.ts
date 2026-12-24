@@ -7,7 +7,9 @@ import { pcSender, WAITING } from './boardSender';
 import type { Board, BoardPage } from './boardTypes';
 import { Keys } from './Keys';
 
-const PC = { win311: boardFor('win311')!, win95: boardFor('win95')!, win2000: boardFor('win2000')!, winxp: boardFor('winxp')! };
+const PC = Object.fromEntries([
+  'win311', 'win95', 'win2000', 'winxp', 'pcbsd', 'debian22', 'nt4', 'os213', 'nt351', 'win98se', 'beos', 'msdoswin1', 'openbsd', 'win11', 'sculpt',
+].map((id) => [id, boardFor(id)!]));
 const VIC = boardFor('vic20')!;
 const ALL: [string, Board][] = [...Object.entries(PC), ['vic20', VIC]];
 const PHONE = { wide: 390, high: 844 };
@@ -46,7 +48,7 @@ describe('the keyboards', () => {
   it.each(ALL)('%s: a phone reaches every key of the real one', (_, board) => {
     const reached = new Set(board.narrow.flatMap(({ keys }) => keys.map(({ id }) => id)));
     // The second key of a pair does what the first does; Gateway's own macro keys do nothing here.
-    const doubles = /^(Shift|Control|Alt|Meta)Right$|^shift\.r$|\.left$|^way\.|^macro\./;
+    const doubles = /^(Shift|Control|Alt|Meta)Right$|^shift\.r$|\.left$|^way\.|^macro\.|^page\.|^Fn/;
     expect(board.full.keys.map(({ id }) => id).filter((id) => !reached.has(id) && !doubles.test(id))).toEqual([]);
   });
 
@@ -61,7 +63,7 @@ describe('the keyboards', () => {
       const downs = sent.filter((one) => one[0] === '+').map((one) => one.slice(1)).sort();
       const ups = sent.filter((one) => one[0] === '-').map((one) => one.slice(1)).sort();
       expect(ups, key).toEqual(downs);
-      const silent = /^macro\.|^way\.5$/.test(key) || (id === 'vic20' && /^(shift\.[lr]|ctrl|cbm)$/.test(key));
+      const silent = /^macro\.|^way\.5$|^page\.|^Fn/.test(key) || (id === 'vic20' && /^(shift\.[lr]|ctrl|cbm)$/.test(key));
       expect(downs.length > 0, key).toBe(!silent);
     }
   });
