@@ -25,6 +25,10 @@
               "RUN/STOP: stops a program"
             ],
             [
+              "Esc with Page Up",
+              "RUN/STOP and RESTORE: clean screen, usual colours"
+            ],
+            [
               "Backspace",
               "Rubs out"
             ],
