@@ -115,6 +115,12 @@ the VICE family's floor since 2026-08-17 (vic20's re-bisect with overlapping
 bursts: 40/40 corrupted 6 lines of 12, 60/60 none — see [`vic20.md`](vic20.md)).
 PAL TED, 35 568 cycles a frame, so 60 ms is three frames.
 
+**RUN/STOP is End** (since 2026-12-24). Upstream's `PLUS4/gtk3_sym.vkm` named
+End twice, and the later line (`=` with SHIFT) won, so no key at all stopped a
+running program. The fork drops that line; the old keymap is kept beside it as
+`gtk3_sym.vkm.pre-endkey`. Esc and F12 are the machine's own ESC key, not
+RUN/STOP. There is no RESTORE key on this machine.
+
 **Shift is staged: `SH_KEY_MOD_LEAD_MS=40`, two frames (2026-10-04).** `:` `*`
 `+` `@` are Shift+key on a US keyboard but plain Plus/4 keys (the keymap's
 *deshift*), and `'` `[` `]` the reverse. VICE used to flip SHIFT and set the

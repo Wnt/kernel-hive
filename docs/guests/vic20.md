@@ -290,3 +290,7 @@ withdraw it: `systemctl stop streamhost@vic20`, set `enabled: false` in
 documents. To rebuild it: `scripts/build-guests/tiles/vic20.sh --force`, which
 replaces `overlay.qcow2` — and therefore **destroys the checkpoint inside
 it** — then captures and proves a new one. Never delete `overlay.qcow2` by hand.
+
+**RUN/STOP + RESTORE** (hold Esc, press Page Up; STOP+RESTORE on the on-screen
+keyboard) works since 2026-12-24. The cause and the fix are in
+[`c64basic.md`](c64basic.md).
