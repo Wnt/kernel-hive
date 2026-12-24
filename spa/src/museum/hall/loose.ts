@@ -21,6 +21,8 @@ const FALL_S = 2.5;
 const APART = 6;
 /** And between one that is drawn off a pile and the pile. */
 const DRAWN = 2;
+/** How eagerly a sheet goes along with the hand that holds it, per second. */
+const ALONG = 24;
 const quarter = Math.PI / 2;
 const turnedOver = new Matrix4().makeRotationY(Math.PI);
 const still = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -42,6 +44,8 @@ interface Item<Pile extends string> {
   does: 'lie' | 'fall' | 'hang' | 'feed';
   /** Seconds since it does so. */
   since: number;
+  /** The pile it is on its way from, and which points of it are off that already. */
+  left?: { pile: Pile; off: Uint8Array };
 }
 
 export class LooseSheets<Pile extends string> {
@@ -78,8 +82,15 @@ export class LooseSheets<Pile extends string> {
     for (const [key, item] of this.items) if (!there.has(key)) this.remove(item);
   }
 
+  /** Papers to take up: the piles' own as they lie, one pile after the other, and then the rest. */
+  asTaken(leaves: Leaf[]): Leaf[] {
+    const all = [...this.orders.values()].flat();
+    const at = ({ key }: Leaf) => { const i = all.indexOf(key); return i < 0 ? Infinity : i; };
+    return [...leaves].sort((a, b) => (at(a) === at(b) ? 0 : at(a) - at(b)));
+  }
+
   /** Those of a pile from the top down; those that are new to it first. */
-  asTheyLie(leaves: Leaf[], pile: Pile): Leaf[] {
+  private asTheyLie(leaves: Leaf[], pile: Pile): Leaf[] {
     const at = (key: string) => (this.orders.get(pile) ?? []).indexOf(key);
     return [...leaves].sort((a, b) => at(a.key) - at(b.key));
   }
@@ -94,6 +105,7 @@ export class LooseSheets<Pile extends string> {
     const high = order * THICK;
     if (known) {
       const moves = known.pile !== pile;
+      if (moves) known.left = { pile: known.pile, off: new Uint8Array(known.sheet.cloth.at.length / 3) };
       Object.assign(known, { leaf, pile, home, high });
       if (moves && known.does !== 'hang') this.drop(known);
       if (known.does === 'lie') this.rest(known);
@@ -123,6 +135,7 @@ export class LooseSheets<Pile extends string> {
 
   private rest(item: Item<Pile>) {
     item.does = 'lie';
+    item.left = undefined;
     item.sheet.cloth.lay(item.home);
     item.sheet.write();
   }
@@ -157,6 +170,7 @@ export class LooseSheets<Pile extends string> {
       item.turned = at.turned;
       item.sheet.cloth.lay(rigid(into.clone().multiply(at.at)));
       item.sheet.write();
+      item.left = undefined;
       this.drop(item);
     }
     this.hide([]);
@@ -205,7 +219,7 @@ export class LooseSheets<Pile extends string> {
     const { grip } = this;
     const to = grip && this.rayHere(ray).intersectPlane(grip.plane, new Vector3());
     if (!to) return;
-    to.addScaledVector(grip.eye, Math.min(170, to.distanceTo(grip.from) * 0.9));
+    to.addScaledVector(grip.eye, Math.min(60, to.distanceTo(grip.from) * 0.4));
     const point = new Float32Array(to.toArray());
     this.solid(point, 0, 0);
     to.fromArray(point);
@@ -227,6 +241,10 @@ export class LooseSheets<Pile extends string> {
   update(dt: number): boolean {
     let moved = false;
     const under: Partial<Record<Pile, Item<Pile>>> = {};
+    const tops: Partial<Record<Pile, Item<Pile>>> = {};
+    for (const item of this.items.values()) {
+      if (item.does === 'lie' && item.sheet.group.visible && item.high >= (tops[item.pile]?.high ?? 0)) tops[item.pile] = item;
+    }
     // From the lowest up, as each stays over the one below.
     for (const item of [...this.items.values()].sort((a, b) => a.high - b.high)) {
       if (item.does === 'lie') {
@@ -244,6 +262,7 @@ export class LooseSheets<Pile extends string> {
         sheet.cloth.stayOver(below.sheet.cloth, gap, { under: below.turned });
       }
       if (item.does !== 'hang') under[item.pile] = item;
+      this.passOver(item, tops);
       if (item.does === 'feed' && since > FEED_S) this.drop(item);
       else if (item.does === 'fall' && ((off < 1 && speed < 40) || since > FALL_S)) this.rest(item);
       sheet.write();
@@ -251,10 +270,25 @@ export class LooseSheets<Pile extends string> {
     return moved;
   }
 
+  /** On its way it stays over the pile it comes from, until it has slid off that, and in the hand
+   *  over what lies below its own. */
+  private passOver({ sheet: { cloth }, pile, does, left }: Item<Pile>, tops: Partial<Record<Pile, Item<Pile>>>) {
+    const from = left && tops[left.pile];
+    if (from) cloth.stayOver(from.sheet.cloth, DRAWN, { under: from.turned }, left.off);
+    if (does !== 'hang') return;
+    for (const top of Object.values(tops) as Item<Pile>[]) {
+      if (this.spreads[top.pile].lying.at[1] < this.spreads[pile].lying.at[1]) cloth.stayOver(top.sheet.cloth, DRAWN, { under: top.turned });
+    }
+  }
+
   private forces(item: Item<Pile>): Forces {
     const { does, since, home } = item;
     const falls = { gravity: 9810, air: 7 };
-    if (does === 'hang') return { home, pull: () => 0, ...falls };
+    if (does === 'hang') {
+      // The whole of it goes the way the hand goes, or it would fold when it is pushed.
+      const by = this.grip ? this.grip.at.clone().sub(this.grip.from) : new Vector3();
+      return { home: new Matrix4().makeTranslation(by).multiply(home), pull: () => ALONG, lift: 0, ...falls };
+    }
     if (does === 'fall') {
       const eager = Math.min(24, 5 + since * 9);
       // Once it lies there it is laid straight, and its corners stand up again.

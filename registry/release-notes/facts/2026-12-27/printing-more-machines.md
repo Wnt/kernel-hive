@@ -1,0 +1,23 @@
+# printing: faster pages, and more machines that print — facts for release notes
+
+**What changed:** a page from Windows 95 now lies in the printer's bin 13 s after
+the visitor prints it; it took 35 s. Printing also works on a new machine:
+
+- **Rhapsody 5.1** (`rhapsody`): every program's Print panel, with the museum's
+  HP Color LaserJet M477 already chosen.
+
+**Since:** 24 December 2026.
+
+**What a visitor can do:** press Alt-P in OmniWeb on Rhapsody, then Return: the
+Apple home page of 8 May 1998 comes out of the printer in colour.
+
+**Why it was slow, and how it was fixed:** nothing slowed it down on purpose. A
+page without colour waited 20 s for the three colours that would never come. The
+rest was the cost of emulating the printer's own electronics: it now draws a page
+in 3 s, before 10-13 s, and reads what Windows sends in 5-8 s, before 11-12 s.
+
+**In the 3D hall:** sheets drawn from the bin and the piles on the table no longer
+show through each other, and keep the order they were laid in.
+
+**Not claimed:** visitors in the hall without an account cannot print; their
+copies of the machines are on a network of their own.
