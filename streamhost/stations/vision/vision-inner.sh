@@ -44,7 +44,7 @@ WORK=/work
 log() { echo "$(date -u +%FT%TZ) vision-inner: $*"; }
 
 chmod 1777 /tmp/.X11-unix 2>/dev/null || true
-rm -f "/tmp/.X11-unix/X$N"
+rm -f "/tmp/.X11-unix/X$N" "$WORK/scene.ready"
 
 Xvfb "$DISP" -screen 0 "${GEOM}x24" -nolisten tcp -noreset -ac \
   >"$WORK/xvfb.log" 2>&1 &
@@ -345,7 +345,9 @@ if [ "${VISION_AUTOSTART:-1}" = 1 ]; then
   fi
 
   if [ "$started" = 1 ] && [ "${VISION_CALIBRATE:-1}" = 1 ]; then
-    fb_settle 30 && log "splash settled" || log "splash did not settle"
+    # The splash asking for the mouse is painted at once and then stands still:
+    # wait for quiet, not for a change that has already been (that cost 30 s).
+    fb_quiet 3 30 && log "splash settled" || log "splash did not settle"
     if calibrate_pointer; then
       fb_settle 30 || true
       log "calibration walk done, ink=$(fb_ink)"
@@ -361,6 +363,9 @@ if [ "${VISION_AUTOSTART:-1}" = 1 ]; then
     fi
   fi
 fi
+
+# The scene is there: x11-runtime.sh freezes an unwatched station only after this.
+touch "$WORK/scene.ready"
 
 # `wait` returns >128 when a trap fires; loop until PCE is actually gone.
 while kill -0 "$PCEPID" 2>/dev/null; do
