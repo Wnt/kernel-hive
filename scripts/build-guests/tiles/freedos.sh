@@ -584,18 +584,16 @@ FASTDOOM_CFG
   base64 -d <<'DUKE3D_CFG' | gunzip >"$G/DUKE3D/DUKE3D.CFG"
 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
 DUKE3D_CFG
-  # The historical blob incorrectly used device 13 (NumSoundCards/no sound) for
-  # effects and an invalid 1-bit mixer. Device 0 is Sound Blaster for both effects (the
-  # SB16) and music (the FM chip of the station's separate adlib device).
-  # The two add up in the stream: at the game's own volumes the sum clips by 2.5 dB.
+  # The historical blob incorrectly used device 13 (NumSoundCards/no sound) and an invalid 1-bit
+  # mixer. Effects: 0, the SB16. Music: 3, AdLib, the same FM chip as device 0 plays but with
+  # the volume set in software. For device 0 the game turns the card's mixer, which QEMU's
+  # sb16 does not have, so every volume was full and the sum of the two clipped.
   sed -i \
     -e 's/^FXDevice = 13/FXDevice = 0/' \
-    -e 's/^MusicDevice = 13/MusicDevice = 0/' \
+    -e 's/^MusicDevice = 13/MusicDevice = 3/' \
     -e 's/^NumVoices = 4/NumVoices = 8/' \
     -e 's/^NumBits = 1/NumBits = 16/' \
     -e 's/^MixRate = 11000/MixRate = 22050/' \
-    -e 's/^FXVolume = 220/FXVolume = 150/' \
-    -e 's/^MusicVolume = 200/MusicVolume = 140/' \
     "$G/DUKE3D/DUKE3D.CFG"
   log "staged Duke Nukem 3D shareware (+ SB16 PCM DUKE3D.CFG)"
 
