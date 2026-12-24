@@ -1,0 +1,10 @@
+HOME=/home/warty
+OWNER=warty
+DISPLAY=:0
+PATH=/usr/local/bin:/usr/bin:/bin:/usr/X11R6/bin
+DEV=/dev/ttyS0
+LOCK=/var/lock/LCK..ttyS0
+NUMBER="408 555 0112"
+SPOOL=/var/spool/museumfax
+RES=72
+VIEW=ggv

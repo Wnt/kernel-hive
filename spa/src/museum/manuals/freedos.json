@@ -43,6 +43,10 @@
               "Arachne, a web browser"
             ],
             [
+              "F",
+              "Fax"
+            ],
+            [
               "C",
               "The command prompt"
             ]
@@ -100,6 +104,44 @@
         },
         {
           "note": "If a listing runs too fast, add /p to stop at each page: dir /p"
+        }
+      ]
+    },
+    {
+      "heading": "Send a fax",
+      "blocks": [
+        {
+          "p": "This museum has a telephone exchange of its own, and this computer has a fax modem on it. It can call the other machines and the office printer, and nobody else."
+        },
+        {
+          "steps": [
+            "Press F at the menu.",
+            "Press the letter beside a name.",
+            "Type your letter. Press Enter after each line.",
+            "Press F6, then Enter. The fax goes at once and takes about a minute."
+          ]
+        },
+        {
+          "p": "This machine answers only while it waits. Its number is 555-0106."
+        },
+        {
+          "keys": [
+            [
+              "1",
+              "Wait for a fax"
+            ],
+            [
+              "2",
+              "Read the faxes that came"
+            ],
+            [
+              "0",
+              "Back to the games"
+            ]
+          ]
+        },
+        {
+          "note": "In a fax you read, Alt+S makes it smaller, the arrow keys move it, and Esc closes it."
         }
       ]
     }

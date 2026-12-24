@@ -1,0 +1,13 @@
+HOME=/root
+OWNER=root
+DISPLAY=:0
+PATH=/usr/local/bin:/usr/bin:/bin:/usr/X11R6/bin
+DEV=/dev/tty00
+LOCK=/var/lock/LCK..tty00
+NUMBER="408 555 0130"
+SPOOL=/var/spool/museumfax
+RES=72
+VIEW="xli -geometry +60+40"
+NAME="OpenBSD"
+SMALL=yes
+SEND="xterm -title Fax -geometry 74x26+200+100 -e fax-ask"

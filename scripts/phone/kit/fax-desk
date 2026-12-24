@@ -1,0 +1,14 @@
+#!/bin/sh
+# What is printed on the printer "Fax" opens in efax-gtk, ready for a number.
+# The spooler runs as another user, so it only leaves the page in $SPOOL.
+. /etc/museumfax
+export HOME DISPLAY PATH
+cd $HOME
+while sleep 2; do
+  for f in $SPOOL/*.ps; do
+    [ -f "$f" ] || continue
+    n=$HOME/faxout/letter`date +%H%M%S`.ps
+    cat $f >$n && rm -f $f && ${SEND:-efax-gtk} $n >/dev/null 2>&1 &
+    sleep 1
+  done
+done

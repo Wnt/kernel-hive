@@ -119,3 +119,10 @@ recorded a 2.4 MiB VM state. A fresh QEMU process with `-loadvm golden` reported
 final qcow2 was 323,813,376 host bytes (306 MiB allocated); builder plus
 acceptance took 808 seconds. The trial directory measured 1.5 GiB before
 deletion.
+
+## Fax
+
+(408) 555-0106 on the museum's telephone exchange ([`MUSEUM-PHONE.md`](../lab/MUSEUM-PHONE.md)), a modem on COM1. BGFAX 1.70 in
+`C:\BGFAX`, behind F in the menu; `FAX.BAT` and the menu are in `scripts/phone/kit/freedos/`.
+A letter is typed with `COPY CON` (F6 ends it) and `MAKEFAX` makes the page. The machine answers
+only while it waits (1), so it is in no phone book.

@@ -217,3 +217,9 @@ The golden was re-baked on the new device set after a cold boot (2026-09-03
 08:52:21 UTC, VM_SIZE 80.5 MiB, VM_CLOCK 0000:02:11.960) and restore-proven.
 Full as-built, every measured fact and the traps:
 [`docs/lab/retronet/STATION-redhat62.md`](../lab/retronet/STATION-redhat62.md).
+
+## Fax
+
+(408) 555-0162 on the museum's telephone exchange ([`MUSEUM-PHONE.md`](../lab/MUSEUM-PHONE.md)), a modem on COM1 (`ttyS0`). efax-gtk: the foot menu, Internet, Fax. It answers
+by itself and opens a fax in a window. Installed with `scripts/phone/kit/` on 2026-12-24; the
+settings are in `/etc/museumfax`.

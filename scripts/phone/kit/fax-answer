@@ -1,0 +1,16 @@
+#!/bin/sh
+# The museum's fax line: answers the telephone, keeps each fax where efax-gtk lists
+# it (~/faxin) and opens it on the screen. A program that sends takes the modem
+# meanwhile, by the lock file (efax -s).
+. /etc/museumfax
+export HOME DISPLAY PATH
+cd $HOME && mkdir -p faxin faxout faxsent || exit 1
+while :; do
+  cd $HOME/faxin; d=`date +%y%m%d%H%M%S`; mkdir $d; cd $d
+  efax -ve -d$DEV -x$LOCK -iZ '-iE0&D2S7=120' '-i&C0' -iM0 "-l$NUMBER" -o1 \
+    -c1,5,0,2,0,0,0,0 -jS0=1 -s -w -r$d >$HOME/faxin/log 2>&1
+  if [ -s $d.001 ]; then
+    fax-view $d.0??
+  else cd ..; rm -rf $d; sleep 1
+  fi
+done

@@ -1,0 +1,5 @@
+#!/bin/sh
+# fax-as <command...>: as root, in the visitor's session, whatever shell that user has
+. /etc/museumfax
+echo ". /etc/museumfax; export HOME DISPLAY PATH; cd \$HOME; nohup $* >/dev/null 2>&1 </dev/null &" >/tmp/.as; chmod 755 /tmp/.as
+su $OWNER -c "sh /tmp/.as"

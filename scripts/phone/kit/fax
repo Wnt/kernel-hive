@@ -1,0 +1,16 @@
+#!/bin/sh
+# The fax program, with the museum's paths. /etc/museumfax says where things are.
+# Opened from a menu it has a short greeting ready, so only a number is needed.
+. /etc/museumfax
+export HOME DISPLAY PATH
+G=$HOME/faxout/greeting.ps
+if [ -z "$SEND$1" ]; then
+  T=`sed -n 's/^NAME: //p' /etc/efax-gtkrc`
+  [ -f $G ] || echo "%!PS-Adobe-2.0
+/Courier findfont 14 scalefont setfont
+72 650 moveto (Greetings from $T!) show
+72 620 moveto (Sent over the museum's own telephone line.) show
+showpage" >$G
+  set -- $G
+fi
+exec ${SEND:-efax-gtk} "$@"

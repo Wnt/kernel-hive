@@ -219,3 +219,13 @@ the short version:
   into this guest leaves shift held, so the rest of the line arrives uppercase and
   digits arrive as symbols. A bare `--keys shift` clears it; the reliable method is
   to type lowercase only and keep real commands in a file on a transfer CD.
+
+## Fax
+
+(408) 555-0114 on the museum's telephone exchange ([`MUSEUM-PHONE.md`](../lab/MUSEUM-PHONE.md)), a modem on COM1 (`tty00`). efax-gtk as a Linux program: hold the left button on the desktop, Fax. It answers
+by itself and opens a fax in a window. Installed with `scripts/phone/kit/` on 2026-12-24; the
+settings are in `/etc/museumfax`. `efax` is
+built on the machine: it sets a signal that NetBSD's Linux emulation refuses.
+
+root's crontab has no daily and weekly job any more: the checkpoint's clock came to 03:15 some 25
+minutes after a reset, and the job's messages went over every window.

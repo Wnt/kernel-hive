@@ -9,6 +9,7 @@ that gets the file. The files:
 
     FAX.PBK     FaxWorks for OS/2 (its phone book is this text file)
     MUSEUM.CSV  Windows Address Book: File, Import, Other Address Book, Text File
+    EFAXGTK     efax-gtk and fax-ask on the UNIX machines (~/.efax-gtk_addressbook)
     MUSEUM.TXT  for a person to read and to type from
 
 The printer's own book is written through its web page, once per launch: its seed and its
@@ -47,6 +48,8 @@ def write(book: list[tuple[str, str]], out: str) -> None:
     # FaxWorks: last name, company, fax, notes, first name, voice.
     table("FAX.PBK", [[title, NOTE, number, "", "", ""] for title, number in book])
     table("MUSEUM.CSV", [["Name", "Business Fax", "Company"], *([t, n, NOTE] for t, n in book)])
+    with open(os.path.join(out, "EFAXGTK"), "w", encoding="ascii", newline="\n") as f:
+        f.writelines(f"{title}\x03{number}\n" for title, number in book)
     with open(os.path.join(out, "MUSEUM.TXT"), "w", encoding="ascii", newline="\r\n") as f:
         f.writelines(f"{title:<16}{number}\n" for title, number in book)
 

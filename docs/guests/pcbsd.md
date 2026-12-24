@@ -140,3 +140,9 @@ keeps the working default). Pointer: **relative PS/2 only** — a usb-tablet was
 never moves on it, so it is not in the device set; X acceleration
 makes 1 unit ≈ 3.5 px under KDE (≈2 px in the installer). Timezone was left at the
 installer default (America/Los_Angeles); NTP and usage statistics unchecked.
+
+## Fax
+
+(408) 555-0108 on the museum's telephone exchange ([`MUSEUM-PHONE.md`](../lab/MUSEUM-PHONE.md)), a modem on COM1 (`cuad0`). efax-gtk as a Linux program: the menu, Internet, Fax. It answers
+by itself and opens a fax in a window. Installed with `scripts/phone/kit/` on 2026-12-24; the
+settings are in `/etc/museumfax`.

@@ -1,0 +1,38 @@
+#!/bin/sh
+# Sends a typed letter as a fax: for machines too small for efax-gtk. In a terminal window.
+# The book is efax-gtk's: name, byte 3, number.
+. /etc/museumfax
+export HOME DISPLAY PATH
+cd $HOME/faxout || exit 1
+B=$HOME/.efax-gtk_addressbook; L=/tmp/letter.$$; C=`printf '\003'`
+[ "$NAME" ] || NAME=`sed -n 's/^NAME: //p' /etc/efax-gtkrc`; trap 'rm -f $L*' 0
+clear
+echo "  FAX - this machine is $NUMBER"
+echo
+awk -F"$C" '{ n[NR] = sprintf("  %2d  %-26s", NR, $1) }
+  END { h = int((NR + 1) / 2); for (i = 1; i <= h; i++) print n[i] n[i + h] }' $B
+echo
+T=
+while [ -z "$T" ]; do
+  printf "To (a number from the list, or a telephone number): "; read a || exit
+  case $a in
+    ''|*[!0-9\ -]*) echo "Type a number, for example 1 or 555-0150.";;
+    ?|??) T=`sed -n "${a}p" $B | sed "s/.*$C//"`; N=`sed -n "${a}p" $B | sed "s/$C.*//"`;;
+    *) T=$a; N=$a;;
+  esac
+done
+echo
+echo "Type your letter to $N. End it with a line that has only a full stop."
+echo
+: >$L
+while read a; do [ "$a" = . ] && break; echo "$a" | fold -s -w 54 | sed "s/^/    /" >>$L; done
+grep . $L >/dev/null || exit
+{ echo; echo; echo; echo; cat $L; } >$L.t
+efix -ve -s1.3 -n$L.%03d $L.t </dev/null
+echo; echo "Calling $T ..."
+efax -vewi -d$DEV -x$LOCK -iZ '-iE0&D2S7=120' '-i&C0' -iM0 "-l$NUMBER" -o1 -c1,5,0,2,0,0,0,0 \
+  "-h    From $NAME ($NUMBER)   %d/%d" -t "$T" $L.0?? 2>&1 | tee $L.log
+if grep 'sent -> ' $L.log >/dev/null; then echo; echo "The fax to $N arrived."
+else echo; echo "The fax did not get through. The other machine may be in use: try again."
+fi
+echo; printf "Press Return to close this window."; read a

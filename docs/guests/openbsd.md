@@ -205,3 +205,9 @@ middle-click for the WindowList.
 Delete the station's `disk.qcow2` (the only block device, carrying the
 golden vmstate) and re-copy from the builder's pristine output:
 `/data/gallery-guests/OPENBSD/openbsd.qcow2`.
+
+## Fax
+
+(408) 555-0130 on the museum's telephone exchange ([`MUSEUM-PHONE.md`](../lab/MUSEUM-PHONE.md)), a modem on COM1 (`tty00`). The root menu's "fax" runs `fax-ask` in an xterm, and `xli` shows a fax. It answers
+by itself and opens a fax in a window. Installed with `scripts/phone/kit/` on 2026-12-24; the
+settings are in `/etc/museumfax`. `efax` and `xli` come from OpenBSD's own packages.

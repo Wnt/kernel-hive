@@ -226,3 +226,8 @@ A tcpdump of a repeat of the same pair shows a correct stream, and that page
 came out clean. A labhost probe that sent two jobs in one connection was also
 clean. So this is an intermittent fault in hpm477's LPD, not in the guest.
 
+## Fax
+
+(408) 555-0141 on the museum's telephone exchange ([`MUSEUM-PHONE.md`](../lab/MUSEUM-PHONE.md)), a modem on COM1 (`cuaa0`). efax-gtk as a Linux program: Fax on the desktop. It answers
+by itself and opens a fax in a window. Installed with `scripts/phone/kit/` on 2026-12-24; the
+settings are in `/etc/museumfax`.
