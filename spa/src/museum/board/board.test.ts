@@ -90,14 +90,16 @@ describe('the layout', () => {
   });
 
   it.each(ALL)('%s: keys are large enough and leave the machine its place', (_, board) => {
-    for (const [wide, high] of [[360, 640], [390, 844], [844, 390], [820, 1180], [1180, 820]]) {
-      const layout = layoutOf(board, wide - 6, { wide, high });
+    // The last two are a phone on its side, in full height and with Safari's bars; its strip and its rounded ends lie beside the keys.
+    for (const [wide, high, beside, below] of [[360, 640, 6, 0], [390, 844, 6, 0], [820, 1180, 6, 0], [1180, 820, 6, 0], [844, 390, 146, 25], [812, 311, 146, 25]]) {
+      const low = high < 400;
+      const layout = layoutOf(board, wide - beside, { wide, high, below });
       for (const page of layout.pages) {
         const { pitch, row } = layout.size(page);
         expect(pitch).toBeGreaterThan(33);
-        expect(row).toBeGreaterThanOrEqual(34);
+        expect(row).toBeGreaterThanOrEqual(low ? 27 : 34);
         expect(page.w * pitch).toBeLessThanOrEqual(wide);
-        expect(page.h * row).toBeLessThan(high * 0.62);
+        expect(page.h * row + below).toBeLessThan(high * 0.62);
       }
     }
   });

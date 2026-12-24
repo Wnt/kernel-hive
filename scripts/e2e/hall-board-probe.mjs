@@ -18,6 +18,8 @@ const TOUCH = { deviceScaleFactor: 2, hasTouch: true, isMobile: true };
 const PAGES = {
   phone: { ...TOUCH, viewport: { width: 390, height: 844 } },
   side: { ...TOUCH, viewport: { width: 844, height: 390 } },
+  // Safari's bars leave a phone on its side no more than this.
+  low: { ...TOUCH, viewport: { width: 812, height: 311 } },
   tablet: { ...TOUCH, viewport: { width: 820, height: 1180 } },
   tabletside: { ...TOUCH, viewport: { width: 1180, height: 820 } },
 };
@@ -78,7 +80,7 @@ async function visit(station, shape) {
     };
   });
   console.log(name, JSON.stringify(size));
-  if (size.beside || size.narrowest < 30 || size.share > 0.7) faults.push(`${name}: the keys do not fit`);
+  if (size.beside || size.narrowest < 30 || size.share > 0.65) faults.push(`${name}: the keys do not fit`);
   const tap = async (label) => {
     const box = await page.locator(`.key-board g[role=button][aria-label="${label}"]`).first().boundingBox();
     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);

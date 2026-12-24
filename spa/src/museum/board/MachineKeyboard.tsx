@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, use
 import { reach } from '../../analytics';
 import type { StreamControlHandle } from '../../three/useStreamControl';
 import { KeySurface } from '../../ui/keyboard/KeySurface';
-import { keyAt, layoutOf } from './boardLayout';
+import { keyAt, layoutOf, type Room } from './boardLayout';
 import type { Board, BoardPage } from './boardTypes';
 import { Keys } from './Keys';
 import { darker, lighter } from './shade';
@@ -43,10 +43,12 @@ export default function MachineKeyboard({ board, control, onClose }: { board: Bo
   }, [sender, control]);
 
   const place = useRef<HTMLDivElement>(null);
-  const [room, setRoom] = useState<{ wide: number; page: { wide: number; high: number } } | null>(null);
+  const [room, setRoom] = useState<{ wide: number; page: Room } | null>(null);
   useLayoutEffect(() => {
     const measure = () => {
-      if (place.current) setRoom({ wide: place.current.clientWidth, page: { wide: window.innerWidth, high: window.innerHeight } });
+      if (!place.current) return;
+      const { paddingTop, paddingBottom } = getComputedStyle(place.current.parentElement!);
+      setRoom({ wide: place.current.clientWidth, page: { wide: window.innerWidth, high: window.innerHeight, below: parseFloat(paddingTop) + parseFloat(paddingBottom) } });
     };
     measure();
     window.addEventListener('resize', measure);
