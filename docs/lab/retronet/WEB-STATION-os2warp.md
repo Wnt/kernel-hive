@@ -264,8 +264,9 @@ Then revert `registry/stations/os2warp.json`'s `network` block and drop the
   `http://www.ibm.com/`) and *Technical Notes* (now `file:///C:/technote.htm`; the
   shipped `file:C:\technote.htm` is refused) carry `C:\TCPIP\BIN` on their Browser
   page. Changing the URL also renames the object: put the title back on the Icon
-  page. The URL objects in the SciTech SNAP folder are unchanged and name pages the
-  corpus does not have.
+  page. The *SciTech SNAP Graphics/Pro* folder, left by a display driver that never
+  worked here, was deleted 2026-12-24 with its dead links; the golden has the
+  desktop without it.
 - **Cold boots re-raise the IBM Software Registration wizard** and open a stray
   EPM `.Untitled` window. Both must be cleared by hand before the recapture
   (`checkpoint-guard recapture` captures the scene exactly as it stands);

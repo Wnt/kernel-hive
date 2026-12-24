@@ -452,3 +452,13 @@ su guest -c "defaults write NSGlobalDomain NSPrinterHost hpm477"
 - KVM re-test with the fixed PIC (would take the station off TCG).
 - Real poster hero (a desktop screenshot) instead of the placeholder card.
 - Builder `tiles/rhapsody.sh` has not been run end-to-end.
+
+## Seen once: the window server quit
+
+On 2026-12-23 at 12:11 UTC the window server exited during a mouse test, just
+after a drag from the lower left of the desktop to the right edge (`PostScript
+error dps_err_write ... loginwindow: Exceeded 20 PostScript errors, exiting`).
+The desktop came back 40 seconds later without its windows. On 2026-12-24 about
+120 drags through the same input path did not repeat it: the same drag 25 times,
+then icons, windows, menus and the right button, to and past every edge. The
+cause is unknown. A reset restores the desktop.

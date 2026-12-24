@@ -51,17 +51,22 @@ matrix that long, in emulated time:
 The threshold is between 5 and 10 ms, about one i8021 scan period, against 1
 to 2 ms on the QL and the Oric. The station ships **20 ms**. The golden is
 pixel-identical under the new binary, and the savestate signature is
-unchanged (`87d97500`, 2883 entries). Exclusive scan is not set: it did not
-change the fault below.
+unchanged (`87d97500`, 2883 entries). Exclusive scan is not set: it changed
+nothing.
 
-**OPEN: a phantom `]`.** In about one run in three, at every lead, with and
-without exclusive scan and even with every edge 300 ms apart, one key the
-daemon never sent arrives: `]` or `}`, once `8`. Sometimes it never
-releases, autorepeats, and the Finder answers *That name is too long*.
-The daemon's records show only the keys sent. A likely place is the M0110
-emulation or its serial clock: the Mac's poll reply for "no key" is `0x7B`,
-which decoded as a key transition is a press of keycode `0x3D`, the `]` key.
-Not verified.
+**The phantom `]` (fixed 2026-12-24).** Now and then a key nobody pressed
+arrived, `]` or `}` and once `8`, and the Finder renamed the selected disk with
+it. MAME puts an M0120 keypad between the Mac and the keyboard, and the
+keypad's own 8021 passes the keyboard's bytes on by polling its clock line. The
+two microcontrollers ran in slices coarser than that loop, so the keypad
+sometimes lost a bit: the "no key" reply `0x7B` became `0x3D`, a press of `]`,
+and a Shift press `0x71` became an `8`. The wire between the keypad and the Mac
+was never at fault. `mame-m0120-keyboard-lockstep.patch` runs all processors in
+lockstep while a byte is on that wire. From the golden with nobody typing, 51
+of 2905 polls were wrong before and none of 1086 after. Live: a typed name
+stayed exact for 45 s in the open name field, and the disk opened under its own
+name. The golden is unchanged. Rollback:
+`assets/macsys1/mame-native/mac128.pre-lockstep-20261224`.
 
 **Fresh media per start (2026-10-05).** The station mounts per-start COPIES of
 immutable templates (`MAME_NATIVE_DISK_TEMPLATE`, mode 444, never handed to

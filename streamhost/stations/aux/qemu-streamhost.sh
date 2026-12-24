@@ -29,8 +29,10 @@
 # device selection (offset 120): SCSI 5 (helper) during the install, SCSI 0
 # afterwards. AUDIO IS NOT OPTIONAL on -M q800 (Apple Sound Chip).
 #
-# POINTER: ADB relative (dbus-rel). SH_CURSOR_SCALE is 1.0 until measured
-# against the installed A/UX desktop (X11 accel is the likely factor).
+# POINTER: ABSOLUTE. -device kh-ramabs writes the Mac environment's own cursor
+# globals, as on macos753, but A/UX keeps that environment in a paged process:
+# its low memory sits at guest-physical 0x4558000 in THIS golden, not at 0. A
+# re-bake moves it; scripts/dev/aux-ramabs-derive.py finds it again.
 #
 # THREE LAUNCH SHAPES, decided by what exists in $D:
 #   1. golden snapshot in the disk -> -loadvm golden -S (the exhibit)
@@ -45,7 +47,7 @@ DISK=$D/aux-golden.qcow2
 PRAM=$D/pram-golden.qcow2
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
 sleep 0.3
-rm -f "$D/qmp.sock" "$D/qemu.pid" "$D/serial.sock"
+rm -f "$D/qmp.sock" "$D/qemu.pid" "$D/serial.sock" "$D/ptr.sock"
 [ -f "$DISK" ] || qemu-img create -f qcow2 "$DISK" 1000M >/dev/null
 LOADVM=""
 INSTALL=""
@@ -80,6 +82,8 @@ nohup "$QEMU" \
   -bios $A/800.ROM \
   -g 1152x870x8 \
   -display dbus,p2p=on,audiodev=snd0 \
+  -chardev socket,id=ptr0,path=$D/ptr.sock,server=on,wait=off \
+  -device kh-ramabs,chardev=ptr0,addr=0x4558828,layout=macpoint16be,publish=crsrnew,width=1152,height=870 \
   -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 \
   -drive file=$PRAM,format=qcow2,if=mtd \
   -device scsi-hd,scsi-id=0,drive=hd0 \
