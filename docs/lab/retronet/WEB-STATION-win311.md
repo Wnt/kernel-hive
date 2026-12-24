@@ -170,6 +170,29 @@ acceptance evidence are in
 [`ICQ-STATION-win311.md`](ICQ-STATION-win311.md). The transport described in
 this document was sufficient as-built and **nothing about it changed**.
 
+## Printing to hpm477
+
+Windows prints to the museum's HP Color LaserJet M477 (`hpm477`, `10.99.0.50`) since
+2026-12-24. WfW 3.11 has a PostScript driver on its own disks but no TCP/IP print client,
+so two parts are joined by a file:
+
+- **The driver** is Microsoft's `PSCRIPT.DRV` 3.58 (disk 6). The printer description
+  `HPM477.WPD` is the disks' `TKPHZR31.WPD` (Tektronix Phaser III PXi: colour, PostScript
+  Level 2, plain `setpagedevice` paper commands) with the name at offset 0x14 replaced by
+  "HP Color LaserJet M477". Compressed files on the disks are KWAJ; libmspack opens them.
+- **The port** is a file: `C:\HP\OUT.PRN=` under `[ports]` in `WIN.INI`.
+- **The sender** is ours, `scripts/build-guests/assets/win311/hpport.c` (its header holds the
+  build line), started from `load=`. It takes a finished job (one that ends in `%%EOF`)
+  aside and sends it to the printer's raw port 9100 through `WINSOCK.DLL`.
+- **From the desktop:** **File > Print** in any program. A page from Write takes 14 s after a
+  restore. Netscape 4.08 prints www.mrshowbiz.com, two colour sheets, in 90 s; about 65 s of
+  that is Netscape itself, with or without Print Manager.
+- **The printer answers** the Ctrl-D around each job, so a sender must read until the printer
+  closes. One that closes at once resets the connection, and the job is lost.
+- **How the files got in:** the guest's own FTP client fetched them from a second station's
+  FTP server on the bridge; then `C:\HP` was made and `WIN.INI` replaced at the DOS prompt,
+  `smartdrv /c`, Ctrl-Alt-Del. Program Manager comes back in the same scene.
+
 ## Golden lineage & rollback (FULL paths)
 
 - **LIVE golden (2026-08-25):** internal snapshot `golden` in

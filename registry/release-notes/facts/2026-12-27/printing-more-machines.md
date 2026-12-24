@@ -17,6 +17,8 @@ the visitor prints it; it took 35 s. Printing also works on new machines:
 - **SGI Indy R4400** (`indyr4400`): Netscape prints SGI's home page of May 2000 in colour.
 - **BeOS R5** (`beos`): NetPositive prints BeBits in colour. BeOS could not print over a
   network, so the museum wrote it the missing part.
+- **Windows for Workgroups 3.11** (`win311`): every program's Print command, in colour,
+  through Microsoft's PostScript driver of 1993 and a small port program of the museum's own.
 
 **Since:** 24 December 2026.
 

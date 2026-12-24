@@ -260,7 +260,8 @@
   "retronet": {
     "planes": [
       "web",
-      "icq"
+      "icq",
+      "print"
     ],
     "address": "10.99.0.27",
     "addressing": "dhcp",
