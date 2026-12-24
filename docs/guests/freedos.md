@@ -8,23 +8,32 @@ address, so it does not start with a network error. Golden recaptured 2026-12-23
 with this menu. The authoritative launcher is the `freedos` stanza in
 `streamhost/stations-manifest.sh`:
 `pc-i440fx-11.0,acpi=off,pcspk-audiodev=snd0`, host CPU under KVM, 64 MiB, two
-vCPUs, Cirrus VGA, SB16, AdLib, an NE2000 PCI NIC, and a PS/2 relative mouse. The
+vCPUs, the std VGA, SB16, AdLib, an NE2000 PCI NIC, and a PS/2 relative mouse. The
 machine's existing PC speaker is routed to the same `snd0` backend; this is
 required by Commander Keen 1 and Cosmo's digital effects.
 
-## Doom's display mode
+## Display card and frame rate
 
-The menu runs `FDOOMVBD.EXE`, FastDoom's VESA direct build: a steady 35 frames per
-second. The default `FDOOM.EXE` draws in the planar mode Y, where every write to
-video memory leaves KVM, and gave 3-7 frames per second here. `FDOOM13H.EXE` is as
-fast but tears. Measured 2026-12-23 on a clone of this station.
+The station uses `-vga std`, not Cirrus. QEMU's Cirrus model sends every write in
+VGA mode 13h out of KVM. On it, Duke Nukem 3D refreshed only the top quarter of its
+picture (about 20 changes per second there, 3-4 in the rest), and its VESA mode
+showed the pages at a wrong offset. The std VGA maps mode 13h straight to memory.
+Measured on a clone 2026-12-24: Duke 28-33, Doom 35, Freedoom 31 and Quake 40
+changes per second over the whole picture (40 was the sampling limit).
+
+The menu runs `FDOOM13H.EXE`. `FDOOM.EXE` draws in the planar mode Y, which leaves
+KVM on every write on any card and gave 3-7 frames per second. `FDOOMVBD.EXE` is as
+fast as 13H, but its display surface is 320x200 instead of 640x400, so the stream
+loses colour detail.
 
 ## Game audio configuration
 
 QEMU's SB16 plays digital effects but has no FM chip, so the launcher adds
 `-device adlib` on the same audio backend. FastDoom's `FDOOM.CFG` sends effects to
 the Sound Blaster (3) and music to AdLib (2); Duke3D uses Sound Blaster (0) for
-both. Without the adlib device either title stops during sound initialization.
+both. `music_volume` is 15, the
+maximum: at the default the FM music was more than 30 dB below the effects.
+Without the adlib device either title stops during sound initialization.
 Quake, Cosmo and Jill use their own configs. Keen 1 is PC-speaker-only; Cosmo's
 effects also use the PC speaker. The adlib device is part of the golden's device set.
 

@@ -25,7 +25,7 @@ nohup qemu-system-x86_64 \
   -rtc base=localtime \
   -boot c \
   $LOADVM \
-  -vga cirrus \
+  -vga std \
   -display dbus,p2p=on,audiodev=snd0 \
   -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0 -device adlib,audiodev=snd0 \
   \

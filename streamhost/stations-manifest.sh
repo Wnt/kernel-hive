@@ -375,7 +375,7 @@ emit win98se \
   --aux-file "$T/win98se/shot.sh" --aux-file "$T/win98se/sk.py" \
   --env-append-file "$T/win98se/station.env.fixture"
 
-# freedos (VMID 95) — sb16 + routed PC-speaker audio, pc-i440fx-11.0,acpi=off, cirrus, ne2k NIC, PS/2 relative.
+# freedos (VMID 95) — sb16 + routed PC-speaker audio, pc-i440fx-11.0,acpi=off, std VGA, ne2k NIC, PS/2 relative.
 #   VERBATIM LAUNCHER: golden fixture — NO -snapshot (writes persist in
 #   freedos.qcow2) and boots straight into the baked snapshot via an
 #   unconditional -loadvm golden (fixture = the retro-games CHOICE menu).
