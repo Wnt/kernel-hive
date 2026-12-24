@@ -221,3 +221,12 @@ click; the original is `klock.real`.
 in with the **v4** legacy flow, not v5. That matters because
 [`GATEWAY.md`](../lab/retronet/GATEWAY.md)'s cleartext-password log line is a
 **v5-only** defect — it never applies to this station.
+
+## Fax
+
+(408) 555-0164 on the museum's telephone exchange ([`MUSEUM-PHONE.md`](../lab/MUSEUM-PHONE.md)), a modem on COM1 (`ttyS0`). efax-gtk: the K menu, Internet, Fax. It answers
+by itself and opens a fax in a window. Installed with `scripts/phone/kit/` on 2026-12-24; the
+settings are in `/etc/museumfax`. 
+
+GtkICQ loses its connection at a restore and is started again by `icq-session`. If it stays at
+"Connecting to Server" before a recapture, end `gtkicq` and wait until HiveBot is online.

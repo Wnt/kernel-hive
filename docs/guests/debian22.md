@@ -211,3 +211,9 @@ whose program is not installed are gone (original: `/etc/X11/WindowMaker/menu.or
 
 Follow-ups: a GNOME
 1.0 type-in demo beyond the shell one-liners; the clock applet stays (as pcgeos).
+
+## Fax
+
+(408) 555-0122 on the museum's telephone exchange ([`MUSEUM-PHONE.md`](../lab/MUSEUM-PHONE.md)), a modem on COM1 (`ttyS0`). efax-gtk: the foot menu, Applications, Fax. It answers
+by itself and opens a fax in a window. Installed with `scripts/phone/kit/` on 2026-12-24; the
+settings are in `/etc/museumfax`. `serial` is a module there, loaded by `/etc/init.d/rcS`.

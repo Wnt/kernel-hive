@@ -10,6 +10,7 @@ inside the box. Every line below was proven in both directions on a clone first.
 | lines and numbers | `scripts/phone/exchange.json` |
 | a call between two stations | `scripts/phone/patch.py` |
 | phone books for the guests | `scripts/phone/phonebook.py` |
+| fax programs for UNIX and FreeDOS guests | `scripts/phone/kit/` |
 | tests | `python3 scripts/phone/test_exchange.py` (no guest needed) |
 | sockets | `com1.sock`, `com2.sock` in the station's own directory, made by its QEMU |
 | log | `journalctl -u kh-phone` (JSON lines: calls, AT commands, T.30 frames) |
@@ -45,6 +46,14 @@ nothing converts or stores the page between them.
   answers of its own modem. Its line has `wake` in `exchange.json`: a second socket on the
   pointer agent's port (a QEMU `hub`), where the exchange writes a line feed every 20 ms
   during a call and 30 s after the last modem command. The agent ignores an empty line.
+- **A machine that waits for calls needs its modem as it left it.** The nine UNIX machines'
+  checkpoints were saved with `efax` waiting, after its modem commands. `left_as` in
+  `exchange.json` is that modem's state, given to the line when the exchange itself starts;
+  without it the machine is deaf until something sends the commands again.
+- **`patient`** holds the `OK` after "was that page all right?" until the answer comes, 12 s at
+  most: `efax` gives up sooner than the printer has drawn its page.
+- **`late_connect`** says `CONNECT` only when the other end has spoken: WinFax PRO on NT 4.0
+  takes an earlier one for silence.
 - **A station restart is not a modem reset.** The modem keeps the guest's settings when
   the serial socket closes, because a guest restored from its checkpoint believes the
   settings it made are still in force.
@@ -62,10 +71,24 @@ nothing converts or stores the page between them.
 | (408) 555-0120 | `win2000` | the Fax Service |
 | (408) 555-0101 | `winxp` | Fax Services and the Fax Console |
 | (408) 555-0140 | `os2warp`, COM2 | FaxWorks for OS/2 2.00.01 (IBM Developer Connection 8) |
+| (408) 555-0112 | `ubuntu` | efax-gtk |
+| (408) 555-0122 | `debian22` | efax-gtk |
+| (408) 555-0162 | `redhat62` | efax-gtk |
+| (408) 555-0164 | `suse64` | efax-gtk |
+| (408) 555-0141 | `freebsd411` | efax-gtk, a Linux program there |
+| (408) 555-0108 | `pcbsd` | efax-gtk, a Linux program there |
+| (408) 555-0114 | `netbsd14` | efax-gtk, a Linux program there; its `efax` is NetBSD's own |
+| (408) 555-0115 | `slackware`, COM2 | efax, with `fax-ask` in a terminal window |
+| (408) 555-0130 | `openbsd` | efax, with `fax-ask` in a terminal window |
+| (408) 555-0196 | `nt4` | WinFax PRO 10 |
+| (408) 555-0106 | `freedos` | BGFAX 1.70, in the menu under F |
+
+FreeDOS answers only while a visitor has chosen to wait for a fax, so it is in no phone book
+(it has no `title`).
 
 Every other machine that could have a fax program has its number already, under
 `reserved` in `exchange.json`; a caller gets no answer there.
-A phone book holds only machines that answer, so a reserved number is in none.
+`planned` names those whose station does not exist yet. A phone book holds only machines that answer, so a reserved number is in none.
 
 Magic Cap 1.0 has no fax reception (its program holds `AT+FTH`, `+FRH` and `+FTM`, and
 no `+FRM`), so a fax to that machine is answered by Windows.
@@ -88,7 +111,7 @@ line has `one_page` and the exchange passes on "that was the last page". Without
 3. Put the other machines in the guest's own address book, so that a visitor picks a name
    and never needs a number. `phonebook.py --station <id> DIR` writes the file for FaxWorks
    (`FAX.PBK`, its own format) and for the Windows Address Book (`MUSEUM.CSV`: File,
-   Import, Other Address Book). Microsoft Fax on 95 and 98 has no import: type the entries
+   Import, Other Address Book), and `EFAXGTK`, which is `~/.efax-gtk_addressbook`. Microsoft Fax on 95 and 98 has no import: type the entries
    once (Address Book, New Entry, Fax) and copy the `.pab` file to the other one. Mail in
    3.11 has none either: Mail, Address Book, New, Microsoft At Work Fax.
    The printer needs nothing: its launcher writes the book through the printer's web page
@@ -97,18 +120,44 @@ line has `one_page` and the exchange passes on "that was the last page". Without
 4. Leave the fax program running in the checkpoint. Microsoft Fax answers only while the
    Inbox is open (Mail in 3.11, minimised is enough), FaxWorks only while its window exists (minimised is enough) and after
    Fax, Receive, All calls. The Windows 2000 and XP services need no window.
+   The UNIX machines need no window: see below.
 5. Turn the guest's own power saving off: Windows 98 switches its monitor off after 15
    minutes, and a call then finds a black screen.
+6. Write the paper guide, `spa/src/museum/manuals/<id>.json`, and add the new name to the others'
+   last page: a test compares every list there with `exchange.json`. In FreeDOS the names are in
+   `kit/freedos/FAX.BAT`.
+7. Send the first fax after a reset *to* the station. A checkpoint can look right and still
+   fail that one.
+
+## The UNIX machines
+
+`kit/install-kit <station> "<title>" <number>`, as root in a directory with the kit's files,
+puts the scripts in `/usr/local/bin` and `conf.<station>` in `/etc/museumfax`;
+`kit/fax-menu <station>` then puts Fax in the desktop's menu and starts the answerer with the session.
+
+- `fax-answer` waits with `efax`, keeps what comes in `~/faxin` and opens it with `fax-view`.
+  **Never empty `~/faxin` while it runs.** `efax` has already chosen a directory in it for the
+  next fax; without that directory it answers and hangs up. Saved in a checkpoint, that is the
+  first fax after every reset (six machines, 2026-12-24). To clean up, end the waiting `efax`:
+  the loop makes a new directory. Then delete the older ones.
+- `fax` opens efax-gtk with a greeting ready. `fax-ask` asks for a name and a letter in a
+  terminal, on every one of them; on Slackware and OpenBSD it is all there is.
+- The printer called Fax (`fax-spool`, `fax-desk`) opens what is printed on it in efax-gtk.
+- efax-gtk 2 needs GTK 2, which only Ubuntu has. The others get efax-gtk 1.0.1a from Debian
+  3.0 with its own libraries in `/usr/local/museumfax`, started through its own `ld-linux.so.2`.
+  FreeBSD, PC-BSD and NetBSD run the same files with their Linux emulation.
+- The binaries are not in git. `kit.tgz` (that tree), `bin.openbsd.tgz`, `efax-src.tgz`, `efax-gtkrc`, BGFAX
+  1.70 and the WinFax PRO 10 CD are in the media archive as `museum-fax/…`.
 
 ## Walk-in copies have no line
 
 A visitor who is not signed in uses a copy of a machine, and a copy is kept apart
 from everything else. Its modem socket is in its own folder, where nobody
 answers, and its disk is an older one without the fax programs. The 3D hall
-therefore puts away the paper fax guides of the machines in `WALKIN_OS_IDS` for
-those visitors (`Manuals.putAway`, called from `MuseumView.tsx`). A signed-in
-user sees them. If one of those guides ever tells of something else than faxing,
-that rule needs another look.
+therefore puts away every paper guide that is about faxing alone (`FAX_GUIDES`, checked by
+`manuals.test.ts`) for those visitors, on the machines they cannot use as well
+(`Manuals.putAway`, called from `MuseumView.tsx`). A signed-in user sees them. Magic Cap's
+and FreeDOS's guides have other pages and stay.
 
 The copies are read from the station's own launcher, so a modem added to a
 station named in `registry/walkin/` changes them too, and can stop new ones from

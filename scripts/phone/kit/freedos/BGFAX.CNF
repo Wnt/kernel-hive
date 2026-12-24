@@ -1,0 +1,27 @@
+po=1
+ft=z
+sp=57600
+rp=C:\BGFAX
+id=408 555 0106
+ds=ATM1S7=90DT
+ms=ATM2S7=90X1DT
+dt=60
+mb=2
+sw=10
+fh=To: %to21% From: %fr42% %mo2%/%dy2%/%yr2%  %hr2%:%mi2%  Pg %pg2%/%mp2%
+fr=FreeDOS (408 555 0106)
+in=ATHZ
+an=ATA
+tc=ATHM
+bu=ATH1M
+ri=1
+in=AT+FCLASS=1
+do=Please press the [Esc] key to load the bulletin board.
+lo=Loading the bulletin board.  Please wait.
+ec=<echo>
+sl=2400
+ts=Calls are not accepted below 2400 bps.  Sorry.
+nd=Human callers are not being accepted at this time.
+mr=RING
+vr=RINGB
+vm=CONNECT VOICE

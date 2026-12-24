@@ -1,0 +1,25 @@
+#!/usr/bin/perl
+# The printer "Fax": leaves what it is given for fax-desk, plain text set as a page.
+# As a CUPS backend it is called with no words (to list itself), or with the job's.
+if ($0 =~ m!cups/backend! && !@ARGV) { print "direct fax \"Unknown\" \"Fax\"\n"; exit 0 }
+if ($0 =~ m!cups/backend! && $ARGV[5]) { open(STDIN, $ARGV[5]) || exit 1 }
+undef $/; $_ = <STDIN>;
+s/^\033%-12345X.*?(?=%!)//s;
+if (!/^\004?%!/) {
+    @lines = split(/\r?\n|\f/);
+    s/([()\\])/\\$1/g, s/\t/        /g, s/.\010//g for @lines;
+    $_ = "%!PS-Adobe-2.0\n"; $page = 0;
+    while (@lines) {
+        $page++; $y = 720;
+        $_ .= "%%Page: $page $page\n/Courier findfont 12 scalefont setfont\n";
+        for $l (splice(@lines, 0, 50)) {
+            $_ .= "54 $y moveto (" . substr($l, 0, 72) . ") show\n"; $y -= 13;
+        }
+        $_ .= "showpage\n";
+    }
+    $_ .= "%%EOF\n";
+}
+umask 0;
+$f = "/var/spool/museumfax/" . time . "$$";
+open(F, ">$f") || exit 1; print F $_; close F; chmod 0666, $f; rename $f, "$f.ps";
+exit 0;

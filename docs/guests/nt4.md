@@ -243,3 +243,15 @@ to the browser by the AOL icon, or by an address in Start, Run.
 
 Recaptured with the mask above, `CPG_SETTLE=8` and
 `CPG_DIRTY_CMD='labctl exec nt4 "start notepad"'`.
+
+## Fax
+
+(408) 555-0196 on the museum's telephone exchange ([`MUSEUM-PHONE.md`](../lab/MUSEUM-PHONE.md)), a modem on COM1 ("Standard 14400 bps Modem",
+Class 1). WinFax PRO 10; its controller is in Startup and answers by itself. The phone book has
+every other machine. Made by hand in the checkpoint on 2026-12-24.
+
+- **Control Panel's Modems did not open, and said nothing.** ICQ 2001b had put a Windows 9x
+  `cfgmgr32.dll` (25,600 bytes) in `system32`. SP6a does not carry the right one; it is
+  `I386\CFGMGR32.DL_` on the NT 4.0 CD (58,128 bytes unpacked). ICQ works with it too.
+- Send with an empty cover page opens an empty page to fill in: write a note first.
+- The line needs `late_connect`.

@@ -1,0 +1,10 @@
+HOME=/root
+OWNER=root
+DISPLAY=:0
+PATH=/usr/local/museumfax/bin:/usr/local/bin:/usr/bin:/bin:/usr/X11R6/bin:/opt/kde/bin
+DEV=/dev/ttyS0
+LOCK=/var/lock/LCK..ttyS0
+NUMBER="408 555 0164"
+SPOOL=/var/spool/museumfax
+RES=72
+VIEW="gv -spartan -media BBox"

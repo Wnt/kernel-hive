@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { FAX_GUIDES } from './faxGuides';
 import { wordsOf, type Manual } from './hall/manualPage';
 import spots from './manualSpots.json';
 
@@ -10,6 +11,10 @@ describe('the paper guides', () => {
   it('each have a place in the hall, and no place is without its guide', () => {
     const placed = new Set(Object.keys(spots).map((key) => key.split('/')[1]));
     expect([...placed].sort()).toEqual([...stations].sort());
+  });
+
+  it('about nothing but faxing are known, for they are put away from visitors without a line', () => {
+    expect(stations.filter((station) => guides[station].pages[0].heading === 'Send a fax').sort()).toEqual([...FAX_GUIDES].sort());
   });
 
   it.each(stations)('%s: a few pages, each with something on it', (station) => {

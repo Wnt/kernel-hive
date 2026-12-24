@@ -1,0 +1,25 @@
+#!/bin/sh
+# install-kit <station> "<title>" <number>: as root, in the directory with the files
+K=/usr/local/museumfax; S=$1; T=$2; N=$3
+cp conf.$S /etc/museumfax; . /etc/museumfax
+PATH=/usr/local/bin:$PATH:/sbin:/usr/sbin; export PATH
+mkdir -p /usr/local/bin
+if [ "$SMALL" ]; then     # no efax-gtk: efax built here, and fax-ask in a terminal window
+  if [ -f bin.$S.tgz ]; then gzip -dc bin.$S.tgz | tar xf -   # a machine without C headers
+  else gzip -dc efax-src.tgz | tar xf -; (cd efax-0.9a-* && make >/dev/null 2>&1; cp efax efix ..); gcc -O -o faxps faxps.c; fi
+  for f in efax efix; do cat $f >/usr/local/bin/$f; chmod 755 /usr/local/bin/$f; done
+fi
+[ -f kit.tgz ] && gzip -dc kit.tgz | (cd /usr/local && tar xf - 2>/dev/null)
+for f in faxps fax fax-ask fax-as fax-start fax-menu fax-view fax-answer fax-desk fax-spool; do cat $f > /usr/local/bin/$f; chmod 755 /usr/local/bin/$f; done
+# The BSDs run Linux programs, but the old ones do not start ld-linux.so.2 by itself: there
+# the Linux /lib is the kit's.
+E=; case `uname -sr` in FreeBSD*4.*) E=/usr/compat/linux;; NetBSD*) E=/emul/linux;; esac
+[ -z "$SMALL" ] && [ -x /usr/bin/brandelf ] && for f in /usr/local/bin/faxps $K/lib/ld-linux.so.2 `[ "$E" ] && ls $K/lib/* | grep -v '\.so'`; do brandelf -t Linux $f; done
+# (efax itself sets a signal that NetBSD's emulation refuses, so it is built there)
+[ "$E" = /emul/linux ] && gzip -dc efax-src.tgz | tar xf - && (cd efax-0.9a-* && make >/dev/null 2>&1; cat efax >$K/lib/efax)
+[ "$E" ] && { mkdir -p $E; [ -d $E/lib ] || ln -s $K/lib $E/lib; : >$K/direct; }
+[ -d /compat/linux/var/lock ] && chmod 1777 /compat/linux/var/lock
+mkdir -p $SPOOL; chmod 777 $SPOOL; chmod 666 $DEV; mkdir -p /var/lock; chmod 1777 /var/lock
+sed "s/^NAME:.*/NAME: $T/;s/^NUMBER:.*/NUMBER: $N/;s/^DEVICE:.*/DEVICE: `basename $DEV`/;s/^#CLASS:.*/CLASS: 1/;s/^PAGE:.*/PAGE: letter/;s/^VIEW_CMD:.*/VIEW_CMD: xli stdin/" efax-gtkrc > /etc/efax-gtkrc
+cat book.$S > $HOME/.efax-gtk_addressbook; : > $HOME/.efax-gtk_gpl; mkdir -p $HOME/faxin $HOME/faxout $HOME/faxsent
+chown -R $OWNER $HOME/.efax-gtk* $HOME/faxin $HOME/faxout $HOME/faxsent

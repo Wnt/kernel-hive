@@ -98,12 +98,12 @@
       "heading": "Send a fax",
       "blocks": [
         {
-          "p": "This museum has a telephone exchange of its own, and this desk is on it. It can call the office printer and five other computers, and nobody else."
+          "p": "This museum has a telephone exchange of its own, and this desk is on it. It can call the office printer and the other computers with a fax, and nobody else."
         },
         {
           "steps": [
             "Click the postcard on the desk.",
-            "Choose HP Printer, or a Windows or OS/2 machine, and click accept.",
+            "Choose HP Printer or one of the computers, and click accept.",
             "Type your message, then click send.",
             "Go to the machine you wrote to and see your card."
           ]

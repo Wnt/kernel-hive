@@ -1,0 +1,140 @@
+{
+  "title": "PC-BSD 1.5.1",
+  "subtitle": "PC-BSD Software, 2008",
+  "pages": [
+    {
+      "heading": "Send a fax",
+      "blocks": [
+        {
+          "p": "This museum has a telephone exchange of its own, and this computer has a fax modem on it. It can call the other machines and the office printer, and nobody else."
+        },
+        {
+          "steps": [
+            "Click the menu at the bottom left. Open Internet and choose Fax.",
+            "Click the Tel number button, click a name, then OK.",
+            "A greeting card is filled in already. Click Send fax.",
+            "The large box tells how the call goes. It takes about a minute."
+          ]
+        },
+        {
+          "note": "Then go to the machine you called and see what came."
+        }
+      ]
+    },
+    {
+      "heading": "Your own letter",
+      "blocks": [
+        {
+          "p": "Click in the window called Shell. Type this and press Enter:"
+        },
+        {
+          "type": [
+            "fax-ask"
+          ]
+        },
+        {
+          "steps": [
+            "Type the number before a name and press Enter.",
+            "Type your letter. Press Enter after each line.",
+            "End it with a line that has only a full stop. The fax goes at once."
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Get a fax",
+      "blocks": [
+        {
+          "p": "This machine answers the telephone by itself. Its number is 555-0108: send it something from another machine."
+        },
+        {
+          "steps": [
+            "Leave the machine as it is: no window has to be open.",
+            "When the call has ended, the fax opens in a window of its own.",
+            "Drag the page, or the bars beside it, to see the rest."
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "The museum's fax numbers",
+      "blocks": [
+        {
+          "p": "All of them are in the address book already."
+        },
+        {
+          "keys": [
+            [
+              "HP Printer",
+              "555-0150"
+            ],
+            [
+              "Debian 2.2",
+              "555-0122"
+            ],
+            [
+              "FreeBSD",
+              "555-0141"
+            ],
+            [
+              "Magic Cap",
+              "555-0197"
+            ],
+            [
+              "NetBSD",
+              "555-0114"
+            ],
+            [
+              "OS/2 Warp",
+              "555-0140"
+            ],
+            [
+              "OpenBSD",
+              "555-0130"
+            ],
+            [
+              "Red Hat 6.2",
+              "555-0162"
+            ],
+            [
+              "Slackware",
+              "555-0115"
+            ],
+            [
+              "SuSE Linux 6.4",
+              "555-0164"
+            ],
+            [
+              "Ubuntu",
+              "555-0112"
+            ],
+            [
+              "Windows 2000",
+              "555-0120"
+            ],
+            [
+              "Windows 3.11",
+              "555-0131"
+            ],
+            [
+              "Windows 95",
+              "555-0195"
+            ],
+            [
+              "Windows 98",
+              "555-0198"
+            ],
+            [
+              "Windows NT 4.0",
+              "555-0196"
+            ],
+            [
+              "Windows XP",
+              "555-0101"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

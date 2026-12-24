@@ -1,0 +1,11 @@
+#!/bin/sh
+# Opens received pages in grey, which a screen shows better than a fax's black and white.
+# efix makes four dots each way into one grey one.
+. /etc/museumfax
+o=/tmp/fax; rm -f $o.ps $o?.pgm
+pages() { for p in "$@"; do efix -ve -r`expr $RES \* 4` -opgm $p 2>/dev/null; done; }
+case $VIEW in
+  xv*|xli*) pages "$@" | faxps $RES $o; set -- $o?.pgm;;
+  *) pages "$@" | faxps $RES >$o.ps; set -- $o.ps;;
+esac
+$VIEW "$@" >/dev/null 2>&1 </dev/null &

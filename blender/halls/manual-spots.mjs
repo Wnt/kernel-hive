@@ -31,11 +31,14 @@ const CELL = 0.01;
 const FLAT = 0.005;
 const EDGE = 0.025; // free between it and the edge of a table
 const STAND = 0.92;
+const CARD = [0.26, 0.24];
 const EYE = 1.6; // as high as the visitor's eyes
 /** A machine whose table is full: how high the flat part of it is that takes a paper, a drawing tablet here. */
 const ONTO = { perq: 0.05 };
 /** Half the width a visitor with a wide screen sees of what is a metre away, with a little to spare. */
 const VIEW = 0.61;
+/** And how far to the left, for each metre away, a phone held upright shows, turned as it is for the card. */
+const PHONE = 0.48;
 /** Where leads go through the table. */
 const HOLES = JSON.parse(readFileSync(join(ROOT, 'blender/halls/loose-ends.json')));
 
@@ -193,13 +196,16 @@ function lies(above, onto, x, z, turn) {
   return top;
 }
 
-/** The share of a sheet that the machine does not hide from the visitor. */
-function inSight(above, eye, x, y, z, turn) {
+/** The share of a sheet that neither the machine nor its card hides from the visitor. */
+function inSight(above, card, eye, x, y, z, turn) {
   let [free, all] = [0, 0];
   for (const [a, b] of sheetOf(turn, 0)) {
     const from = new Vector3(x + a, y + 0.004, z + b);
     const steps = Math.ceil(from.distanceTo(eye) / CELL);
-    let clear = true;
+    // The card stands on end: what looks past it below its top, it hides.
+    const t = card ? (card.z - from.z) / (eye.z - from.z) : 0;
+    const past = t > 0 && t < 1 && from.clone().lerp(eye, t);
+    let clear = !(past && Math.abs(past.x - card.x) < CARD[0] / 2 && past.y < CARD[1]);
     for (let i = 2; clear && i < steps; i += 1) {
       const p = from.clone().lerp(eye, i / steps);
       clear = above.at(p.x, p.z) < p.y;
@@ -217,17 +223,18 @@ function best({ above, xs, zs }, onto, card, eye) {
     for (let x = xs[0]; x <= xs[1]; x += 0.02) {
       for (let z = zs[0]; z <= zs[1]; z += 0.02) {
         // Neither before the card, where it would hide its words, nor behind it.
-        if (card && Math.abs(x - card.x) < 0.2 && z > card.z - 0.34 && z < card.z + 0.3) continue;
+        if (card && Math.abs(x - card.x) < 0.2 && z > card.z - 0.6 && z < card.z + 0.3) continue;
         const y = lies(above, onto, x, z, turn);
         if (y === null || (onto && (y < onto[0] || y > onto[1]))) continue;
         if (sheetOf(turn, 0).some(([a, b]) => Math.abs(x + a - eye.x) > VIEW * (eye.z - z - b))) continue;
-        const cost = (zs[1] - z) + 0.4 * Math.abs(x - 0.35) + (x < 0 ? 0.08 : 0) + (turn > 1 ? 0.3 : 0) + (turn ? 0 : 0.01);
+        const cut = card && sheetOf(turn, 0).some(([a, b]) => eye.x - x - a > PHONE * (eye.z - z - b));
+        const cost = (zs[1] - z) + 0.4 * Math.abs(x - 0.35) + (x < 0 ? 0.08 : 0) + (turn > 1 ? 0.3 : 0) + (turn ? 0 : 0.01) + (cut ? 0.4 : 0);
         found.push({ cost, spot: [x, y + DESK, z, turn], y });
       }
     }
   }
   found.sort((a, b) => a.cost - b.cost);
-  const seen = (most) => found.find(({ y, spot }) => inSight(above, eye, spot[0], y, spot[2], spot[3]) > most);
+  const seen = (most) => found.find(({ y, spot }) => inSight(above, card, eye, spot[0], y, spot[2], spot[3]) > most);
   return (seen(0.97) ?? seen(0.85))?.spot.map(round) ?? null;
 }
 
@@ -264,7 +271,7 @@ for (const part of JSON.parse(read('tour.json')).parts) {
     if (checking) {
       const { at: [x, y, z, turn], stand: alone } = now[`${part.file}/${about.key}`];
       const flat = alone || lies(view.above, onto, x, z, turn);
-      const sight = inSight(view.above, eye, x, y - DESK, z, turn);
+      const sight = inSight(view.above, card, eye, x, y - DESK, z, turn);
       const right = flat !== null && (alone || Math.abs(flat + DESK - y) < 0.002) && sight > 0.8;
       if (!right) process.exitCode = 1;
       console.log(right ? 'ok  ' : 'FAIL', `${part.file}/${about.key}`, flat === null ? 'does not lie flat on the free table' : `${Math.round(sight * 100)} % in sight`);

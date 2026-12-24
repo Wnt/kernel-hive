@@ -1,0 +1,3 @@
+#!/bin/sh
+# Run by the session: the telephone's answerer and the "Fax" printer's desk.
+for p in fax-answer fax-desk; do nohup /usr/local/bin/$p >/dev/null 2>&1 </dev/null & done

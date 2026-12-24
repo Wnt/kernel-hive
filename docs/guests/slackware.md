@@ -272,3 +272,9 @@ power-on; `savevm golden` at VM_CLOCK 0000:00:42.223, VM_SIZE 16.7 MiB, stored i
   "`bare.i` has no NIC driver" was wrong: it ships `ne.o` as a module.
 - **a.out libs make `readelf` fail** under `set -o pipefail` in
   `compose.sh` — worked around, not fixed generally.
+
+## Fax
+
+(408) 555-0115 on the museum's telephone exchange ([`MUSEUM-PHONE.md`](../lab/MUSEUM-PHONE.md)), a modem on COM2 (`ttyS1`). No GTK: the fax button runs `fax-ask` in an xterm, and `xv` shows a fax. It answers
+by itself and opens a fax in a window. Installed with `scripts/phone/kit/` on 2026-12-24; the
+settings are in `/etc/museumfax`. `rc.local` sets the port with `setserial`.

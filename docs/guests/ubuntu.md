@@ -249,3 +249,16 @@ the restored session printed (bin page 35).
 - **No audio** by design — AC97 together with ACPI hangs the live boot; not
   revisited since dropping it is sufficient to ship. The network is no longer a
   gap: the station joined the retronet on 2026-09-03.
+
+## Fax
+
+(408) 555-0112 on the museum's telephone exchange ([`MUSEUM-PHONE.md`](../lab/MUSEUM-PHONE.md)), a modem on COM1 (`ttyS0`). efax-gtk 2: Applications, Internet, Fax. It answers
+by itself and opens a fax in a window. Installed with `scripts/phone/kit/` on 2026-12-24; the
+settings are in `/etc/museumfax`. 
+
+HiveBot opens a chat window about a minute after a reset, and the window takes the keyboard:
+type into a terminal only after that, or the text goes to the chat.
+
+After the checkpoint was moved to a device set with the modem, the rtl8139's receive ring was
+stuck. `ifconfig eth0 down; ifconfig eth0 up` in the guest and then `stop` and `cont` on the
+monitor cleared it. No default route is right here.

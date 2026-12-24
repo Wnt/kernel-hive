@@ -445,7 +445,21 @@ class PhoneBook(unittest.TestCase):
         for station, number in lines:
             self.assertRegex(number, r"^408 555 01\d\d$")  # the range nobody real can have
             row = os.path.join(self.HERE, "../../registry/stations", f"{station}.json")
-            self.assertTrue(os.path.exists(row), station)
+            if station not in self.cfg["planned"]:
+                self.assertTrue(os.path.exists(row), station)
+
+    def test_the_paper_guides_have_the_same_numbers(self):
+        guides = os.path.join(self.HERE, "../../spa/src/museum/manuals")
+        lists = 0
+        for station in {m["station"] for m in self.cfg["modems"]}:
+            with open(os.path.join(guides, f"{station}.json"), encoding="utf-8") as f:
+                pages = json.load(f)["pages"]
+            for page in pages:
+                if page["heading"] == "The museum's fax numbers":
+                    keys = next(b["keys"] for b in page["blocks"] if "keys" in b)
+                    self.assertEqual([tuple(k) for k in keys], phonebook.entries(self.cfg, station))
+                    lists += 1
+        self.assertGreater(lists, 10)
 
     def test_the_book_has_only_machines_that_answer(self):
         names = [t for t, _ in phonebook.entries(self.cfg, "win95")]
