@@ -368,6 +368,43 @@ class DirectLine(unittest.TestCase):
         self.run_to(2_000_000_000)
         self.assertEqual(self.b.events[1:], ["tx frame ff13fb", "tx off v21", "call cleared by the far end"])
 
+    def leave(self):
+        """Magic Cap: "another page follows", yes, goodbye."""
+        self.p.command(self.a, "at=0 v21 ff134f")
+        self.run_to(2_000_000_000)
+        self.p.command(self.b, "at=2000000000 v21 ff138c")
+        self.run_to(4_000_000_000)
+        self.b.events.clear()
+        self.p.command(self.a, "at=4000000000 v21 ff13fb")
+        self.p.command(self.a, "at=4900000000 hangup")
+
+    def test_a_caller_that_leaves_too_soon_is_spoken_for(self):
+        self.leave()
+        for t in range(8, 20):
+            self.run_to(t * 500_000_000)
+        self.assertEqual([e for e in self.b.events if "frame" in e], ["tx frame ff132f"] * 2)
+        self.assertFalse(self.p.over)
+        self.p.command(self.b, "at=9500000000 v21 ff138c")
+        self.run_to(20_000_000_000)
+        self.run_to(20_000_000_000)
+        self.assertEqual(self.b.events[-2:], ["tx off v21", "call cleared by the far end"])
+        self.assertIn("tx frame ff13fb", self.b.events)
+        self.assertEqual(self.a.events[-1], "far v21 off")
+
+    def test_and_not_for_ever(self):
+        self.leave()
+        for t in range(4, 60):
+            self.run_to(t * 1_000_000_000)
+        self.assertEqual(self.b.events.count("tx frame ff132f"), patch.ASKS)
+        self.assertEqual(self.b.events[-1], "call cleared by the far end")
+
+    def test_a_second_page_is_a_second_page(self):
+        self.p.command(self.a, "at=0 v21 ff134f")
+        self.p.command(self.a, "at=2000000000 hs v29-9600 abab")
+        self.p.command(self.a, "at=3000000000 hangup")
+        self.assertTrue(self.p.over)
+        self.assertIsNone(self.p.left)
+
 
 class StationToStation(unittest.TestCase):
     setUp = Calls.setUp

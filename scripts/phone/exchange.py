@@ -445,9 +445,14 @@ class Exchange:
             two = [ln for ln in self.lines if ln.patch is p]
             for ln in two:
                 self.pump(ln)
+                if ln.modem is p.left and not (ln.modem.call or ln.modem.offhook):
+                    log("caller-left", line=ln.name)  # patch.py ends the call for it
+                    ln.patch = None
+                    self.forget_clock(ln)
+            two = [ln for ln in two if ln.patch is p]
             # The first end that hangs up leaves the other a dead line until it does the same.
             if p.over and not any(ln.modem.call or ln.modem.offhook for ln in two):
-                log("call-end", line=two[0].name, other=two[1].name)
+                log("call-end", line=two[0].name, other=two[-1].name)
                 for ln in two:
                     ln.patch = None
                     self.forget_clock(ln)
