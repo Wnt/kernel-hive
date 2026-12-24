@@ -36,7 +36,7 @@ what era browsers (Netscape 4, IE5) expect from a proxy.
 
 Config (systemd EnvironmentFile /etc/retronet/proxy.env, or the environment):
   RN_PROXY_LISTEN          forward-proxy bind host:port (default 10.99.0.2:3128)
-  RN_PROXY_ORIGIN_LISTEN   :80 origin bind host:port    (default 10.99.0.2:80; blank disables)
+  RN_PROXY_ORIGIN_LISTEN   origin binds, comma list     (default 10.99.0.2:80,10.99.0.2:2784; blank disables)
   RN_PROXY_CORPUS          corpus root                  (default /data/retronet/corpus)
   RN_PROXY_SEARCH_HOSTS    reserved hostnames -> search (default search.retronet)
   RN_PROXY_SEARCH_BACKEND  the search service host:port (default 127.0.0.1:8090)
@@ -64,7 +64,7 @@ from rn_proxy_pages import era_page, is_search_engine, search_nav, search_query_
 
 # --- defaults (every one overridable from /etc/retronet/proxy.env) -----------
 DEF_LISTEN = "10.99.0.2:3128"
-DEF_ORIGIN_LISTEN = "10.99.0.2:80"
+DEF_ORIGIN_LISTEN = "10.99.0.2:80,10.99.0.2:2784"
 DEF_CORPUS = "/data/retronet/corpus"
 DEF_SEARCH_HOSTS = "search.retronet"
 DEF_SEARCH_BACKEND = "127.0.0.1:8090"
@@ -530,15 +530,12 @@ def load_config():
     bind_host, bind_port = split_hostport(listen, 3128)
     # The :80 origin door is optional — a blank RN_PROXY_ORIGIN_LISTEN disables it
     # (e.g. a run where nothing may bind a privileged port).
-    origin_addr = None
-    if origin:
-        origin_host, origin_port = split_hostport(origin, 80)
-        origin_addr = (origin_host, origin_port)
+    origin_addrs = [split_hostport(one, 80) for one in origin.split(",") if one.strip()]
     search_hosts = [h for h in re.split(r"[,\s]+", hosts) if h]
     backend_host, backend_port = split_hostport(backend, 8090)
     return {
         "addr": (bind_host, bind_port),
-        "origin_addr": origin_addr,
+        "origin_addrs": origin_addrs,
         "corpus": corpus,
         "search_hosts": search_hosts,
         "search_backend": (backend_host, backend_port),
@@ -556,8 +553,7 @@ def main():
     # Same handler, same corpus, on both doors: the forward proxy (:3128) and,
     # when configured, the :80 origin (vhost) that the no-proxy web rides on.
     servers = [make_server(cfg["addr"], cfg)]
-    if cfg["origin_addr"]:
-        servers.append(make_server(cfg["origin_addr"], cfg))
+    servers += [make_server(addr, cfg) for addr in cfg["origin_addrs"]]
     primary = servers[0]
     hosts = ",".join(sorted(primary.search_hosts)) or "(none)"
     backend = f"{primary.search_backend[0]}:{primary.search_backend[1]}"
