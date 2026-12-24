@@ -15,6 +15,8 @@ the visitor prints it; it took 35 s. Printing also works on new machines:
 - **OS/2 Warp 4.52** (`os2warp`): WebExplorer prints the Xerox home page of June 1998
   in colour. A small port program written for the museum carries the job.
 - **SGI Indy R4400** (`indyr4400`): Netscape prints SGI's home page of May 2000 in colour.
+- **BeOS R5** (`beos`): NetPositive prints BeBits in colour. BeOS could not print over a
+  network, so the museum wrote it the missing part.
 
 **Since:** 24 December 2026.
 

@@ -235,6 +235,24 @@ the launcher's `mac=` says; changing it is always a cold re-bake. The full
 dance, and the byte-verified backup of the previous golden, are in
 [`STATION-beos.md`](../lab/retronet/STATION-beos.md).
 
+## Printing to hpm477
+
+BeOS prints to the museum's HP Color LaserJet M477 (`hpm477`, `10.99.0.50`) since 2026-12-24.
+R5 has a PostScript driver but no way to send its output over a network, so the museum adds
+one: `scripts/build-guests/assets/beos/hpm477_transport.cpp`, a print transport add-on that
+writes the job to the printer's raw port 9100. Its header holds the build line; it is built
+in the guest with the guest's own gcc.
+
+- **Installed as** `/boot/home/config/add-ons/Print/transport/HP M477`, followed by
+  `mimeset`. Preferences > Printers > Add then offers **HP M477** under "Connected to".
+- **The printer** is "HP Color LaserJet M477": type PostScript, model Hewlett Packard >
+  HP Color LaserJet PS, the default. **Output in Color** in its Setup window is off until it is
+  ticked; the checkpoint is taken after one print, so NetPositive keeps the setting.
+- **From the desktop:** **File > Print** in NetPositive, then **OK**. BeBits comes out in
+  colour, on two sheets, the first after 28 s.
+- **A click must last** about 0.2 s to reach a button, and a menu needs a short one: a long
+  press on a pop-up menu picks what is under the pointer. Give the pointer 0.5 s to arrive.
+
 ## Rollback
 
 The **byte-verified backup of the pre-retronet (2026-08-18, hand-baked) golden**
