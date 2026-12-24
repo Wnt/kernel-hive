@@ -30,7 +30,7 @@ class FakeModem:
         self.out, self.cmds, self.events = [], [], []
         self.s, self.rings = [0] * 16, 0
         self.stats = {"frames_in": 0}
-        self.got = bytearray()
+        self.got, self.typed = bytearray(), bytearray()
         self.unit_tx, self.tx, self.rx_data, self.tx_data = None, None, [], []
         self.line_end = self.far_busy_until = 0
         self.unit_frames, self.done = [], []
@@ -78,6 +78,9 @@ class FakeModem:
 
     def unit_data(self, data, t):
         self.got += data
+
+    def dte_in(self, data, now):
+        self.typed += data
 
     def tick(self, now):
         pass
@@ -139,6 +142,24 @@ class Timing(unittest.TestCase):
         self.m.unit_frames.append("a late answer")
         self.m._send_tx()
         self.assertEqual(self.m.unit_frames, [])
+
+
+class FlowControl(unittest.TestCase):
+    def setUp(self):
+        self.m = exchange.museum_modem(FakeModem)(number="1")
+
+    def test_xoff_is_a_pause_and_not_a_key_that_ends_the_reception(self):
+        self.m.mode = "wait"
+        self.m.dte_in(b"\x13", 0)
+        self.assertEqual(self.m.typed, b"")
+        self.assertGreater(self.m.xoff_until, 0)
+        self.m.dte_in(b"\x11", 0)
+        self.assertEqual((self.m.typed, self.m.xoff_until), (b"", 0))
+
+    def test_a_page_may_have_any_byte(self):
+        self.m.mode = "data-tx"
+        self.m.dte_in(b"\x13\x11", 0)
+        self.assertEqual(self.m.typed, b"\x13\x11")
 
 
 class SlowPrinter(unittest.TestCase):

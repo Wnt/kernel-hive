@@ -54,6 +54,8 @@ NS = 1_000_000_000
 EARLY_OK_NS = 250_000_000
 ANSWER_NS = 4 * NS  # by then an answer has come: a question of 1.2 s and T4, 3 s, on the unit's clock
 HOLD_OK_S = 5.0
+XON, XOFF = 0x11, 0x13
+XOFF_S = 5.0  # an XON that never comes must not end the line for good
 
 
 def log(kind: str, /, **kw) -> None:
@@ -91,6 +93,9 @@ def museum_modem(base):
       again on top of the answer, and reports a failure although the page was printed. A
       question repeated before its answer was due stays off the line, and its OK waits
       for the answer.
+    * Windows 2000 sends XOFF when a page comes faster than it reads. To the library any
+      character ends the reception: here XOFF stops the bytes to the guest and XON
+      lets them go again.
     """
 
     class MuseumModem(base):
@@ -98,6 +103,7 @@ def museum_modem(base):
         _begun = ""  # the parts of a number that ended in `;`
         _tx_ends = 0  # when the transmission on the line ends (the unit's clock)
         _said_ok = False  # its OK is out, its end is not
+        xoff_until = 0.0  # the guest asked for silence
         _asked = None  # the last V.21 frames sent, with the count of frames heard by then
         _due = 0  # when their answer is late (the unit's clock)
 
@@ -109,6 +115,14 @@ def museum_modem(base):
                 return None
             self.dialled = number
             return super()._dial(number)
+
+        def dte_in(self, data, now):
+            if self.mode not in ("data-tx", "c2data"):  # there every byte is a page's
+                for b in data:
+                    if b in (XON, XOFF):
+                        self.xoff_until = time.monotonic() + XOFF_S if b == XOFF else 0.0
+                data = bytes(b for b in data if b not in (XON, XOFF))
+            return super().dte_in(data, now)
 
         def _queue_tx(self):
             tx = self.tx
@@ -199,6 +213,8 @@ class ModemLine:
         return True
 
     def flush_out(self) -> None:
+        if time.monotonic() < self.modem.xoff_until:
+            return
         data = self.modem.take_out()
         if data and self.conn is not None:
             try:
@@ -327,9 +343,12 @@ class Exchange:
     @staticmethod
     def forget_clock(ln: ModemLine) -> None:
         """The next call has another clock: a modem that kept the old one would schedule
-        everything far in its future."""
-        ln.modem.now = 0
-        ln.modem.line_end = ln.modem.far_busy_until = 0
+        everything far in its future. It has another page too: one that was cut short must
+        not be the beginning of the next."""
+        m = ln.modem
+        m.now = m.line_end = m.far_busy_until = 0
+        m.unit_tx, m.unit_hs, m.unit_hs_done, m.xoff_until = None, bytearray(), False, 0.0
+        m.unit_frames.clear()
 
     # -- calls -------------------------------------------------------------------------------------
     def hold(self, station: str, seconds: float = SETTLE_S) -> None:
