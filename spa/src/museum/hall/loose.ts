@@ -214,21 +214,24 @@ export class LooseSheets<Pile extends string> {
   /** Moves on by dt seconds and says whether anything moved. */
   update(dt: number): boolean {
     let moved = false;
-    let under: Item<Pile> | null = null;
+    const under: Partial<Record<Pile, Item<Pile>>> = {};
     // From the lowest up, as each stays over the one below.
-    for (const item of [...this.items.values()].filter(({ does }) => does !== 'lie').sort((a, b) => a.high - b.high)) {
+    for (const item of [...this.items.values()].sort((a, b) => a.high - b.high)) {
+      if (item.does === 'lie') {
+        if (item.sheet.group.visible) under[item.pile] = item;
+        continue;
+      }
       moved = true;
       item.since += dt;
       const { since, sheet, high } = item;
       const forces = this.forces(item);
       const { speed, off } = sheet.cloth.update(dt, { ...forces, solid: (at, i) => this.solid(at, i, high) });
-      if (item.does === 'fall') {
-        if (under?.pile === item.pile) {
-          const gap = APART + (high - under.high - APART) * settling(since);
-          sheet.cloth.stayOver(under.sheet.cloth, gap, { this: item.turned, under: under.turned });
-        }
-        under = item;
+      const below = under[item.pile];
+      if (below && item.does !== 'hang') {
+        const gap = item.does === 'feed' ? THICK : APART + (high - below.high - APART) * settling(since);
+        sheet.cloth.stayOver(below.sheet.cloth, gap, { under: below.turned });
       }
+      if (item.does !== 'hang') under[item.pile] = item;
       if (item.does === 'feed' && since > FEED_S) this.drop(item);
       else if (item.does === 'fall' && ((off < 1 && speed < 40) || since > FALL_S)) this.rest(item);
       sheet.write();
