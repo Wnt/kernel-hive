@@ -7,7 +7,7 @@
 #
 # THE BINARY IS NOT pve-qemu, AND QEMU IS NOT STARTED HERE DIRECTLY. The
 # printer is the emulator project's patched QEMU 11.1.4 (machine hp-neptune,
-# TCG, one vCPU, patches 0001-0140: "main25" + E3 + E4) plus its Python peers: a NAND bridge, the
+# TCG, one vCPU, patches 0001-0143: "main25" + E3 + E4) plus its Python peers: a NAND bridge, the
 # print-engine peer, the page-image workers, a user-space L2 gateway, and the
 # operator front end (hw-emu/harness/live/ui/frontend.py) that owns them all
 # and serves the hardware-plane API (/api/touch, /api/door, ...) on loopback.
@@ -67,7 +67,7 @@ case "$ID" in *[!a-z0-9-]* | '')
   ;;
 esac
 D="${HPM477_DIR:-/data/vms/streamhost/stations/$ID}"
-PKG="${HPM477_PKG:-/opt/hpemu-main25-e10}"
+PKG="${HPM477_PKG:-/opt/hpemu-main25-e11}"
 QEMU="${HPM477_QEMU:-$PKG/bin/qemu-system-arm}"
 SEED="${HPM477_SEED:-/data/vms/streamhost/assets/hpm477/seed/m477-demo}"
 UI_PORT="${HPM477_UI_PORT:-31477}"
