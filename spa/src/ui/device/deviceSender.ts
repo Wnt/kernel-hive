@@ -71,6 +71,8 @@ export function resolvePress(
   key: DeviceKey,
   mods: Partial<Record<ModRole, number>>,
 ): number[] {
+  const chord = mods.chr != null ? key.chrChord ?? key.chord : key.chord;
+  if (chord) return chord;
   const held = (roles: ModRole[]): number[] =>
     roles.flatMap((r) => (mods[r] != null ? [mods[r]] : []));
   if (key.kind === 'char' && mods.ctrl == null) {

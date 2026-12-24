@@ -73,6 +73,10 @@ export interface DeviceKey {
   chr?: string;
   /** The character Chr+Shift types, when it differs from `chr` (Ø, Æ). */
   chrShift?: string;
+  /** What the key sends in place of its keysym or character: several keys at
+   *  once, by their keysyms, whatever is held (`chrChord` while Chr is). */
+  chord?: number[];
+  chrChord?: number[];
   /** A Chr FUNCTION with no character (zoom, Bluetooth, brightness…): drawn
    *  as a blue glyph and sent positionally with Chr held. */
   chrGlyph?: Glyph;

@@ -10,11 +10,12 @@ import { Keys } from './Keys';
 
 const PC = Object.fromEntries([
   'win311', 'win95', 'win2000', 'winxp', 'pcbsd', 'debian22', 'nt4', 'os213', 'nt351', 'win98se', 'beos', 'msdoswin1', 'openbsd', 'win11', 'sculpt',
+  'hpuxvue', 'irix', 'indyr4400',
 ].map((id) => [id, boardFor(id)!]));
 const VIC = boardFor('vic20')!;
 const HOME = [
   'vic20', 'c64', 'c128', 'plus4', 'pet2001', 'cbm8032', 'cbm2', 'amiga', 'a1000', 'a3000', 'atarist', 'atari800xl', 'apple2e', 'apple2', 'apple2gs', 'zxspectrum', 'zx81', 'sinclairql', 'bbcmicro',
-  'riscos3', 'amstradcpc', 'oricatmos', 'dragon32', 'samcoupe', 'kc854', 'msx2', 'symbos', 'svi728', 'svi738', 'svi328', 'msxturbor', 'cpm22', 'mpf2',
+  'riscos3', 'amstradcpc', 'oricatmos', 'dragon32', 'samcoupe', 'kc854', 'msx2', 'symbos', 'svi728', 'svi738', 'svi328', 'msxturbor', 'cpm22', 'mpf2', 'macsys1', 'lisa', 'aux', 'macos9', 'sunos414', 'solaris', 'nextstep', 'newsos', 'fmtowns', 'alto', 'star', 'daybreak', 'medley', 'perq', 'pdp11', 'its', 'multics', 'mvs38',
 ];
 const ALL: [string, Board][] = [...Object.entries(PC), ...HOME.map((id): [string, Board] => [id, boardFor(id)!])];
 /** Keys that the real machine has and its emulator does not hear. */
@@ -22,6 +23,12 @@ const DEAF: Record<string, RegExp> = {
   amiga: /^pad\./, a3000: /^pad\./, atari800xl: /^(Break|Inverse)$/, apple2gs: /^(Clear|pad\.equals)$/, bbcmicro: /^(Break|Pipe)$/, samcoupe: /^pad\.dot$/, kc854: /^Lock$/,
   riscos3: /^(PrintScreen|ScrollLock|Break|NumLock|Pound|pad\.hash|NumpadDivide)$/, msx2: /^Bar$/, svi728: /^Bar$/, svi738: /^Bar$/, symbos: /^Dead$/, svi328: /^(Select|Print)$/,
   msxturbor: /^(Under|Cancel|Do|Pause|Select|Numpad(Multiply|Add))$/, mpf2: /^(Logo|Reset|fire\.[lr])$/,
+  lisa: /^option/, aux: /^(pad\.equals|power)$/, macos9: /^(pad\.equals|vol\.\w+|mute|eject)$/, indyr4400: /^(CapsLock|PrintScreen|Pause)$/,
+  ...Object.fromEntries(['sunos414', 'solaris'].map((id) => [id, /^(Stop|Again|Props|Undo|Front|Copy|Open|Paste|Find|Cut|Help|blank|sound\.\d)$/])),
+  nextstep: /^(vol|sun)\.|^power$/, newsos: /^(kana|nonconvert|convert|under|do)$/,
+  fmtowns: /^(Break|Copy|dictionary|word\..*|line\..*|width|katakana|cancel|nonconvert|convert|do|under|pf\..*|pad\..*)$/,
+  daybreak: /^(Numpad\w+|print|pad\.comma)$/, medley: /^(stop|center|print|NumpadDecimal|pad\.comma)$/, pdp11: /^(setup|Break|scroll)$/, its: /^(Break|scroll|repeat|copy|blank\.\d)$/,
+  multics: /^(clear|F\d+|transmit|print|auto\.lf|local|erase\.page|tab\.set|(char|line)\.edit|seg\..*|text|attribute|blank\.\d)$/, mvs38: /^(blank\.1|blink|ident|click)$/,
 };
 const PHONE = { wide: 390, high: 844 };
 
@@ -59,7 +66,7 @@ describe('the keyboards', () => {
   it.each(ALL)('%s: a phone reaches every key of the real one', (station, board) => {
     const reached = new Set(board.narrow.flatMap(({ keys }) => keys.map(({ id }) => id)));
     // The second key of a pair does what the first does; Gateway's own macro keys do nothing here.
-    const doubles = /^(Shift|Control|Alt|Meta)Right$|^shift\.r$|\.left$|^way\.|^macro\.|^page\.|^Fn|^ctrl\.r$|^symbol\.r$/;
+    const doubles = /^(Shift|Control|Alt|Meta)Right$|^shift\.r$|\.left$|^way\.|^macro\.|^page\.|^Fn|^ctrl\.r$|^symbol\.r$|^option\.right$|^tab\.right$/;
     expect(board.full.keys.map(({ id }) => id).filter((id) => !reached.has(id) && !doubles.test(id) && !DEAF[station]?.test(id))).toEqual([]);
   });
 
@@ -75,7 +82,7 @@ describe('the keyboards', () => {
       const ups = sent.filter((one) => one[0] === '-').map((one) => one.slice(1)).sort();
       expect(ups, key).toEqual(downs);
       // The emulator of the Commodores hears of a held key when another goes down.
-      const silent = /^macro\.|^way\.5$|^page\.|^Fn|^(shift\.[lr]|ctrl|cbm)$/.test(key) || !!DEAF[id]?.test(key);
+      const silent = /^macro\.|^way\.5$|^page\.|^Fn|^(shift\.[lr]|ctrl|cbm)$/.test(key) || (/^(its|multics|mvs38)$/.test(id) && /^(Shift\w+|ControlLeft|alt)$/.test(key)) || !!DEAF[id]?.test(key);
       expect(downs.length > 0, key).toBe(!silent);
     }
   });
@@ -84,10 +91,10 @@ describe('the keyboards', () => {
 describe('the keys of an emulator', () => {
   const files = import.meta.glob<string>('../../../../streamhost/stations/*/*.keymap', { query: '?raw', import: 'default', eager: true });
   const keymap = (name: string) => files[`../../../../streamhost/stations/${name}.keymap`];
-  const maps = HOME.map((id): [string, string] => [id, keymap(/^a\d000$|^amiga$/.test(id) ? 'fsuae-native/amiga' : `${id}/${id}`)]).filter(([, map]) => map);
-  it('knows the keymaps', () => { expect(maps.length).toBeGreaterThan(22); });
+  const maps = [...HOME, 'indyr4400'].map((id): [string, string] => [id, keymap(/^a\d000$|^amiga$/.test(id) ? 'fsuae-native/amiga' : `${id}/${id === 'indyr4400' ? 'indy' : id}`)]).filter(([, map]) => map);
+  it('knows the keymaps', () => { expect(maps.length).toBeGreaterThan(27); });
   it.each(maps)('%s: what a key sends is a key of the machine', (id, map) => {
-    const known = new Set([...map.matchAll(/^0x([0-9a-f]+)\s/gim)].map(([, code]) => parseInt(code, 16)));
+    const known = new Set([...map.matchAll(/^(?:0x)?([0-9a-f]+)\s/gim)].map(([, code]) => parseInt(code, 16)));
     const board = boardFor(id)!;
     const missing = board.full.keys.flatMap(({ id: key }) => {
       const { control, sent } = line();
@@ -107,7 +114,7 @@ describe('the drawing', () => {
       expect(drawn).not.toMatch(/NaN|undefined/);
       expect(drawn.match(/role="button"/g)).toHaveLength(page.keys.length);
       // Only a space bar is blank, and the middle of Gateway's arrows.
-      expect(page.keys.filter(({ marks }) => !marks.length).map(({ id }) => id.toLowerCase()).filter((id) => id !== 'space' && id !== 'way.5')).toEqual([]);
+      expect(page.keys.filter(({ marks, name }) => !marks.length && !/blank/i.test(name)).map(({ id }) => id.toLowerCase()).filter((id) => id !== 'space' && id !== 'way.5')).toEqual([]);
     }
   });
 });

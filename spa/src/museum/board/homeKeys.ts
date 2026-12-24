@@ -11,10 +11,12 @@ export interface Type {
   word: number;
   /** In the upper left corner, not in the middle. */
   corner?: boolean;
+  /** In the lower left corner. */
+  low?: boolean;
 }
 
 /** What a key tells an emulator that wants characters and not keys (printedSender). */
-export type Sent = Pick<DeviceKey, 'kind' | 'keysym'> & Partial<Pick<DeviceKey, 'base' | 'shift'>>;
+export type Sent = Pick<DeviceKey, 'kind' | 'keysym'> & Partial<Pick<DeviceKey, 'base' | 'shift' | 'chord' | 'chrChord'>>;
 
 export interface HomeKey {
   /**
@@ -45,16 +47,16 @@ const SIGNED = new Set(['cbm', 'win', 'menu', 'amiga', 'amigaOpen', 'apple', 'ap
 const middle = (text: string, size: number, y = 0.5, x = 0.5): Mark => ({ text, x, y, size, anchor: 'middle' });
 
 /** One thing printed on a key, with its middle at a height. */
-function mark(text: string, y: number, size: number, { word, corner }: Type): Mark {
+function mark(text: string, y: number, size: number, { word, corner, low }: Type): Mark {
   if (/^\^[a-zA-Z]/.test(text)) {
     const name = text.slice(1);
-    const sized = { x: corner ? 0.28 : 0.5, y, size: size * 0.5 };
+    const sized = { x: corner || low ? 0.28 : 0.5, y, size: size * 0.5 };
     return SIGNED.has(name) ? { sign: name as Mark['sign'], ...sized } : { glyph: name as Glyph, ...sized };
   }
-  const fits = text.length > 2 && !/^[Ff]\d+$/.test(text) ? Math.min(size, word) : size;
+  const fits = /^[Ff]\d+$/.test(text) ? size : text.length > 2 ? Math.min(size, word) : /^[A-Za-z\u3040-\u9fff]{2}$/.test(text) ? Math.min(size, word * 1.25) : size;
   // A star stands high in its line.
   const at = text === '*' ? y + 0.08 : y;
-  return corner ? { text, x: 0.14, y: at, size: fits } : middle(text, fits, at);
+  return corner || low ? { text, x: 0.14, y: at, size: fits } : middle(text, fits, at);
 }
 
 export function marksOf(key: KeyPrint, type: Type): Mark[] {
@@ -64,7 +66,7 @@ export function marksOf(key: KeyPrint, type: Type): Mark[] {
     : print === '' ? []
       : /.\|.|.\|$/.test(print) && print !== '||' ? pair(print, type)
         : print.includes('\n') ? lines(print, type)
-          : [mark(print, type.corner ? 0.36 : 0.5, print.length > 2 && !/^\^|^[Ff]\d+$/.test(print) ? type.word * 1.15 : type.one, type)];
+          : [mark(print, type.corner ? 0.36 : type.low ? 0.66 : 0.5, print.length > 2 && !/^\^|^[Ff]\d+$/.test(print) ? type.word * 1.15 : type.one, type)];
   if (signs) marks.push({ signs, x: 0.5, y: 0.5, size: 7 });
   if (front) marks.push({ ...middle(front, 7, 1), front: true });
   if (plate) marks.push({ ...middle(plate.text, 7.5), ink: plate.ink, plate: true });
@@ -78,7 +80,7 @@ function pair(print: string, type: Type): Mark[] {
 
 function lines(print: string, type: Type): Mark[] {
   const all = print.split('\n');
-  const [from, step] = all.length > 2 ? [0.2, 0.3] : type.corner ? [0.3, 0.36] : [0.28, 0.44];
+  const [from, step] = all.length > 2 ? [0.2, 0.3] : type.corner ? [0.3, 0.36] : type.low ? [0.34, 0.36] : [0.28, 0.44];
   return all.map((text, i) => mark(text, from + i * step, type.word, type));
 }
 
@@ -102,3 +104,5 @@ export type Placed = Pick<BoardKey, 'name' | 'tone' | 'marks'>;
 export const char = (base: string, shift?: string): Sent => ({ kind: 'char', keysym: base.charCodeAt(0), base, shift });
 export const named = (keysym: number): Sent => ({ kind: 'key', keysym });
 export const held = (keysym: number): Sent => ({ kind: 'mod', keysym });
+/** Several keys at once, by their keysyms. */
+export const chord = (...keysyms: number[]): Sent => ({ kind: 'key', keysym: keysyms[keysyms.length - 1], chord: keysyms });
