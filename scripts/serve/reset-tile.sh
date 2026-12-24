@@ -130,7 +130,7 @@ scene_wait() {
   local pid st spid delay limit t0 now
   pid="$(cat "$TDIR/mame.pid" 2>/dev/null || true)"
   [ -n "$pid" ] || return 0
-  read -r st spid _ <"$TDIR/scene.state" 2>/dev/null || return 0
+  read -r st spid _ 2>/dev/null <"$TDIR/scene.state" || return 0
   [ "$spid" = "$pid" ] || return 0
   delay="$(envval MAME_NATIVE_STANDBY_DELAY_S)"
   delay="${delay:-8}"
@@ -139,7 +139,7 @@ scene_wait() {
   limit=$((3 * delay + 15))
   t0="$(date +%s%N)"
   while :; do
-    read -r st spid _ <"$TDIR/scene.state" 2>/dev/null || st=
+    read -r st spid _ 2>/dev/null <"$TDIR/scene.state" || st=
     now="$(date +%s%N)"
     if [ "$st" = ready ] && [ "$spid" = "$pid" ]; then
       echo "scene ready in $(((now - t0) / 1000000)) ms"

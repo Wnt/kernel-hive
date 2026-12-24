@@ -1,0 +1,392 @@
+Darkstar: an absolute pointer for the Star station.
+
+Upstream measures how far the host pointer has moved from the middle of the
+window, puts it back there and skips the next event. Quick movements lose
+distance that way, up to 290 pixels, and nothing corrects it. Here every poll of
+the mouse counters gets the distance still missing between the host pointer and
+the cursor position that the I/O processor's firmware keeps in its own RAM
+(0x2139 and 0x213b, ViewPoint 2.0's Domino). Button changes wait until the cursor
+is where the button changed. No click is needed to take the mouse.
+
+Applied by scripts/build-guests/tiles/star.sh to commit 7ab55ff3.
+diff --git a/D/IOP/IOProcessor.cs b/D/IOP/IOProcessor.cs
+index adb9cad..ed72054 100644
+--- a/D/IOP/IOProcessor.cs
++++ b/D/IOP/IOProcessor.cs
+@@ -40,7 +40,7 @@ namespace D.IOP
+             _mem = new IOPMemoryBus(_io);
+             _cpu = new i8085(_mem, _io);
+             _keyboard = new Keyboard();
+-            _mouse = new Mouse();            
++            _mouse = new Mouse(_mem);
+ 
+             //
+             // 8" floppy drive used by the IOP
+diff --git a/D/IOP/MiscIO.cs b/D/IOP/MiscIO.cs
+index a5937b0..515d249 100644
+--- a/D/IOP/MiscIO.cs
++++ b/D/IOP/MiscIO.cs
+@@ -260,7 +260,7 @@ namespace D.IOP
+                         _todClock.ReadClockBit() |
+                         (_todClock.PowerLoss ? 0x20 : 0x0) |
+                         (_todClock.Interrupt ? 0x10 : 0x0) |
+-                        (int)(_iop.Mouse.Buttons) |
++                        (MouseAtRest ? 0 : (int)(_iop.Mouse.Buttons)) |
+                         (int)MiscInput1Flags.CSParity /* active low, we don't want parity errors */);
+ 
+                     if (Log.Enabled) Log.Write(LogComponent.IOPMisc, "Misc IO port MiscInput1 read {0:x2}", value);
+@@ -299,14 +299,14 @@ namespace D.IOP
+                     //
+                     // Mouse X counter
+                     //
+-                    value = (byte)_iop.Mouse.MouseX;
++                    value = MouseAtRest ? (byte)0 : (byte)_iop.Mouse.MouseX;
+                     break;
+ 
+                 case 0xee:
+                     //
+                     // Mouse Y counter
+                     //
+-                    value = (byte)_iop.Mouse.MouseY;
++                    value = MouseAtRest ? (byte)0 : (byte)_iop.Mouse.MouseY;
+                     break;
+                            
+                 default:
+@@ -317,6 +317,15 @@ namespace D.IOP
+             return value;
+         }
+ 
++        /// <summary>
++        /// During the power-on tests (panel codes below 900) the cursor position that
++        /// Mouse corrects does not exist yet, so the mouse has nothing to say.
++        /// </summary>
++        private bool MouseAtRest
++        {
++            get { return MPanelValue < 900; }
++        }
++
+         /// <summary>
+         /// The value of the MP display (displayed in red LEDs on the front of the Star)
+         /// </summary>
+diff --git a/D/IOP/Mouse.cs b/D/IOP/Mouse.cs
+index 1a9ecfd..a034e44 100644
+--- a/D/IOP/Mouse.cs
++++ b/D/IOP/Mouse.cs
+@@ -44,60 +44,168 @@ namespace D.IOP
+         Middle = 0x1,        
+     }
+ 
++    /// <summary>
++    /// The Star's mouse, driven by an absolute host pointer.
++    ///
++    /// The hardware reports movement only, in two counters the I/O processor polls
++    /// and clears.  Its firmware adds them to a cursor position that it keeps in its
++    /// own RAM.  So every poll is answered with the distance still missing between
++    /// that position and the host pointer: nothing is ever lost, and the cursor
++    /// cannot drift.
++    ///
++    /// A button takes effect where the host pointer was when it changed, so pointer
++    /// positions and button changes go through one queue.
++    /// </summary>
+     public class Mouse
+     {
+-        public Mouse()
++        public Mouse(I8085MemoryBus memory)
+         {
+-
++            _memory = memory;
+         }
+ 
+         public int MouseX
+         {
+-            get { return _mouseX; }
++            get { lock (_lock) { return Missing(_target.X, _cursorX); } }
+         }
+ 
+         public int MouseY
+         {
+-            get { return _mouseY; }
++            get { lock (_lock) { return Missing(_target.Y, _cursorY); } }
+         }
+ 
+         public StarMouseButton Buttons
+         {
+-            get { return _buttons; }
++            get
++            {
++                lock (_lock)
++                {
++                    Advance();
++                    return _buttons;
++                }
++            }
+         }
+ 
++        /// <summary>
++        /// The counters are computed on each read, so there is nothing to clear.
++        /// </summary>
+         public void Clear()
+         {
+-            _mouseX = 0;
+-            _mouseY = 0;
+         }
+ 
+         public void MouseDown(StarMouseButton button)
+         {
+-            _buttons |= button;
++            lock (_lock)
++            {
++                _requested |= button;
++                _queue.Enqueue(new Event(_last, _requested, true));
++            }
+         }
+ 
+         public void MouseUp(StarMouseButton button)
+         {
+-            _buttons &= (~button);
++            lock (_lock)
++            {
++                _requested &= (~button);
++                _queue.Enqueue(new Event(_last, _requested, true));
++            }
+         }
+ 
+-        public void MouseMove(int dx, int dy)
++        /// <summary>
++        /// Moves the cursor to a point on the Star's 1024x808 raster.
++        /// </summary>
++        public void MoveTo(int x, int y)
+         {
+-            _mouseX += dx;
+-            _mouseY += dy;
++            lock (_lock)
++            {
++                _last = new System.Drawing.Point(
++                    Math.Min(Math.Max(x, 0), 1023), Math.Min(Math.Max(y, 0), 807));
++
++                if (_queue.Count == 0)
++                {
++                    _target = _last;
++                }
++                else
++                {
++                    _queue.Enqueue(new Event(_last, _requested, false));
++                }
++            }
++        }
++
++        private int Missing(int target, ushort cursor)
++        {
++            int missing = target - (short)_memory.ReadWord(cursor);
++            return Math.Min(Math.Max(missing, -127), 127);
++        }
+ 
+-            // Clip into range (-128 to 127)
+-            _mouseX = Math.Max(-128, _mouseX);
+-            _mouseX = Math.Min(127, _mouseX);
++        /// <summary>
++        /// Takes the next pointer position or button change once the last one is done:
++        /// the cursor has arrived, and a button has been in its state long enough for
++        /// Pilot to see it.  The time limit keeps a cursor that cannot arrive (another
++        /// program owns the I/O processor) from holding the buttons back.
++        /// </summary>
++        private void Advance()
++        {
++            while (_queue.Count > 0)
++            {
++                Event next = _queue.Peek();
++                int since = unchecked(Environment.TickCount - _since);
++
++                if (since < 0 || since > _patience)
++                {
++                    // Waited long enough.
++                }
++                else if (_settling && since < _buttonDwell)
++                {
++                    return;
++                }
++                else if (next.IsButton && (MouseX != 0 || MouseY != 0))
++                {
++                    return;
++                }
++
++                _queue.Dequeue();
++                _target = next.Position;
++                _settling = next.IsButton;
++                _since = Environment.TickCount;
++
++                if (next.IsButton)
++                {
++                    _buttons = next.Buttons;
++                    return;
++                }
++            }
++        }
+ 
+-            _mouseY = Math.Max(-128, _mouseY);
+-            _mouseY = Math.Min(127, _mouseY);
++        private struct Event
++        {
++            public Event(System.Drawing.Point position, StarMouseButton buttons, bool isButton)
++            {
++                Position = position;
++                Buttons = buttons;
++                IsButton = isButton;
++            }
++
++            public readonly System.Drawing.Point Position;
++            public readonly StarMouseButton Buttons;
++            public readonly bool IsButton;
+         }
+ 
+-        private int _mouseX;
+-        private int _mouseY;
++        // Where the firmware (Domino, as loaded by ViewPoint 2.0) keeps the cursor.
++        private const ushort _cursorX = 0x2139;
++        private const ushort _cursorY = 0x213b;
++
++        private const int _buttonDwell = 60;
++        private const int _patience = 400;
++
++        private readonly object _lock = new object();
++        private readonly I8085MemoryBus _memory;
++        private readonly Queue<Event> _queue = new Queue<Event>();
+ 
++        private System.Drawing.Point _target;
++        private System.Drawing.Point _last;
++        private StarMouseButton _requested;
+         private StarMouseButton _buttons;
++        private bool _settling;
++        private int _since;
+     }
+ }
+diff --git a/D/UI/DWindow-IO.cs b/D/UI/DWindow-IO.cs
+index 9a5a875..cf4ad13 100644
+--- a/D/UI/DWindow-IO.cs
++++ b/D/UI/DWindow-IO.cs
+@@ -67,7 +67,6 @@ namespace D.UI
+ 
+             _currentCursorState = true;
+             _mouseCaptured = false;
+-            _skipNextMouseMove = false;
+ 
+             _capsLock = false;
+         }
+@@ -491,77 +490,21 @@ namespace D.UI
+ 
+         private void OnWinformsMouseMove(object sender, MouseEventArgs e)
+         {
+-            if (!_mouseCaptured)
+-            {
+-                return;
+-            }
+-
+-            if (_skipNextMouseMove)
++            if (!Capture())
+             {
+-                _skipNextMouseMove = false;
+                 return;
+             }
+ 
+-            //
+-            // Calclate the center of the window.
+-            //
+-            Point middle = new Point(DisplayBox.Width / 2, DisplayBox.Height / 2);
+-
+-            int dx = e.X - middle.X;
+-            int dy = e.Y - middle.Y;
+-
+-            if (dx != 0 || dy != 0)
+-            {
+-                _system.IOP.Mouse.MouseMove(dx, dy);
+-
+-                // Don't handle the very next Mouse Move event (which will just be the motion we caused in the
+-                // below line...)
+-                _skipNextMouseMove = true;
+-
+-                Cursor.Position = DisplayBox.PointToScreen(middle);
+-            }
+-        }
+-
+-        private void DoMouseMove(int x, int y)
+-        {            
+-            if (!_mouseCaptured)
+-            {
+-                return;
+-            }
+-
+-            if (_skipNextMouseMove)
+-            {
+-                _skipNextMouseMove = false;
+-                return;
+-            }
+-
+-            //
+-            // Calclate the center of the window.
+-            //
+-            int mx = DisplayBox.Width / 2;
+-            int my = DisplayBox.Height / 2;
+-
+-            int dx = x - mx;
+-            int dy = y - my;
+-
+-            if (dx != 0 || dy != 0)
+-            {
+-                _system.IOP.Mouse.MouseMove(dx, dy);
+-
+-                // Don't handle the very next Mouse Move event (which will just be the motion we caused in the
+-                // below line...)
+-                _skipNextMouseMove = true;
+-
+-                //
+-                // Move the mouse pointer to the middle of the window.
+-                //
+-                SDL.SDL_WarpMouseInWindow(_sdlWindow, mx, my);
+-            }
++            // The host pointer is absolute and never warped back: the Star's cursor
++            // follows it.  The raster sits inside the DisplayBox with a border.
++            _system.IOP.Mouse.MoveTo(
++                (int)(e.X / _displayScale) - _rasterLeft,
++                (int)(e.Y / _displayScale) - _rasterTop);
+         }
+ 
+         private void OnWinformsMouseDown(object sender, MouseEventArgs e)
+         {            
+-            if (!_mouseCaptured)
++            if (!Capture())
+             {
+                 return;
+             }
+@@ -633,6 +576,20 @@ namespace D.UI
+             }
+         }
+ 
++        /// <summary>
++        /// Takes the mouse if it is free.  An absolute pointer needs no click first,
++        /// and Alt or a lost focus lets go only until the pointer moves again.
++        /// </summary>
++        private bool Capture()
++        {
++            if (!_mouseCaptured)
++            {
++                CaptureMouse();
++            }
++
++            return _mouseCaptured;
++        }
++
+         private void CaptureMouse()
+         {
+             //
+@@ -1192,7 +1149,10 @@ namespace D.UI
+         //
+         // Mouse data
+         //
+-        private bool _skipNextMouseMove;
++
++        // The Star's 1024x808 raster inside the 1088x860 display.
++        private const int _rasterLeft = 32;
++        private const int _rasterTop = 28;
+         private bool _mouseCaptured;
+         private bool _currentCursorState;
+ 

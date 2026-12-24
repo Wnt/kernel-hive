@@ -15,14 +15,9 @@
 #     lives inside it). Runs WITHOUT -snapshot so savevm persists.
 #   * Device set MUST match the golden bake EXACTLY or -loadvm golden fails.
 #
-# TWO DEVIATIONS FROM THE USUAL BRIDGE DEVICE SET, and both are the pointer:
-#   * NO usb-tablet. The Star's mouse is RELATIVE and Darkstar has no absolute path at
-#     all — DWindow-IO differences the host pointer against the DisplayBox centre, feeds
-#     IOP.Mouse.MouseMove(dx,dy) and warps the pointer back. So the guest must see the
-#     plain PS/2 mouse and streamhost runs SH_POINTER=rel, exactly like c64/qnx/nt351.
-#   * vmport=off. With the VMware-mouse port live, QEMU's absolute handler absorbs the
-#     REL events before the guest's PS/2 driver sees them (the c64 lesson,
-#     docs/guests/c64.md).
+# The pointer is a usb-tablet: Darkstar is patched to move the Star's cursor to the
+# host pointer (scripts/build-guests/patches/darkstar-absolute-pointer.patch).
+# vmport=off is only there because the golden was baked with it.
 # The AC97 card stays in the device set for parity with the bake even though this exhibit
 # is SILENT: the 8010 has no sound hardware (SH_AUDIO=off).
 set -e
@@ -45,7 +40,7 @@ nohup qemu-system-x86_64 \
   -vga std \
   -display dbus,p2p=on,audiodev=snd0 \
   -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0 \
-  -usb \
+  -usb -device usb-tablet \
   -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:5840-:22 -device e1000,netdev=n0 \
   $LOADVM \
   -qmp unix:$BASE/qmp.sock,server=on,wait=off \

@@ -796,11 +796,11 @@ emit indyr4400 \
 
 # star (VMID 240) — Darkstar (C#/mono 6.8) -> Xerox 8010 "Dandelion"
 #   -> Pilot + ViewPoint 2.0, logged on. ssh 5840. Silent exhibit (the 8010 has
-#   no sound hardware). RELATIVE pointer: Darkstar has no absolute path, so the
-#   device set carries no usb-tablet and the machine type sets vmport=off.
+#   no sound hardware). ABSOLUTE pointer: usb-tablet, and a patched Darkstar that
+#   moves the Star cursor to it (patches/darkstar-absolute-pointer.patch).
 #   Fixture stanza pins the key dwell Darkstar needs.
 emit star \
-  --tile star --vmid 240 --udp 54138 --pointer rel --cursor-scale 1.0 \
+  --tile star --vmid 240 --udp 54138 --pointer abs --cursor-scale 1.0 \
   --cursor-off-x 0 --cursor-off-y 0 --audio off --fps 30 --launcher-file \
   "$T/star/qemu-streamhost.sh" --env-append-file \
   "$T/star/station.env.fixture"

@@ -30,6 +30,13 @@ export const aim = ([x, z]: Point, [tx, ty, tz]: [number, number, number]) => ({
   pitch: Math.atan2(ty - EYE, Math.hypot(tx - x, tz - z)),
 });
 
+/** Half the height of the picture a metre away. A tall narrow screen needs a taller view to
+ *  keep the width, but not one so tall that it bends. */
+export function tallnessOf(fov: number, aspect: number) {
+  const half = Math.tan((fov * Math.PI) / 360);
+  return Math.max(half, Math.min((half * 1.3) / aspect, 1.1));
+}
+
 export class Visitor {
   at: Point = [0, 0];
   yaw = 0;
@@ -177,11 +184,7 @@ export class Visitor {
   place(camera: PerspectiveCamera) {
     camera.position.set(this.at[0], EYE, this.at[1]);
     camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
-    // A tall narrow screen needs a taller view to keep the width,
-    // but not one so tall that it bends.
-    const half = Math.tan((this.fov * Math.PI) / 360);
-    const taller = Math.max(half, Math.min((half * 1.3) / camera.aspect, 1.1));
-    const fov = (2 * Math.atan(taller) * 180) / Math.PI;
+    const fov = (2 * Math.atan(tallnessOf(this.fov, camera.aspect)) * 180) / Math.PI;
     if (Math.abs(camera.fov - fov) > 1e-3) { camera.fov = fov; camera.updateProjectionMatrix(); }
   }
 }

@@ -14,7 +14,7 @@ This is **not** a duplicate of `daybreak`. That station is the 1985 Xerox 6085
 under Dwarf/Draco (Java), from the Dwarf project's own disk. This is the 1981
 8010 itself — the machine that introduced the desktop — under a different
 emulator, from bitsavers media, with a different processor, a different display
-size, a different keyboard idiom and a different pointer model.
+size and a different keyboard idiom.
 
 ## Media and licence
 
@@ -110,101 +110,36 @@ A side effect worth knowing: the off-screen System Menu is also where
 
 ## Input
 
-### The pointer is RELATIVE, and that is the correct answer
+### The pointer is absolute, through a patch to Darkstar
 
-**Darkstar has no absolute pointer path at all.** `DWindow-IO.cs` computes
-`dx = x − DisplayBox.Width/2`, feeds `IOP.Mouse.MouseMove(dx, dy)`, then
-`SDL_WarpMouseInWindow`s the host pointer back to the centre under
-`SDL_SetWindowGrab`. Feeding it absolute coordinates makes every sample a delta
-from the centre and the Star cursor runs away.
+The 8010's mouse reports movement in two counters. The I/O processor polls and clears
+them, and its firmware adds them to a cursor position in its own RAM. Upstream Darkstar
+feeds the counters by measuring how far the host pointer went from the middle of the
+window, then puts it back there and skips the next event. Movement that comes in between
+is lost: up to 290 px on a quick sweep, measured on this station, and nothing ever
+corrects it.
 
-That is not a blocker and it does not need a patched emulator: it is exactly what
-the gallery's **relative** pointer path is for. Six stations already ship it
-(`qnx`, `nt351`, `amstradcpc`, `c64`, `freedos`, `msdoswin1`). The chain here is:
+`scripts/build-guests/patches/darkstar-absolute-pointer.patch` answers each poll with the
+distance **still missing** between the host pointer and the firmware's cursor position:
 
-```
-browser absolute sample
-  -> streamhost SH_POINTER=rel (dbus-rel): calibrate, difference against the
-     previous target, corner-pin home on the first sample, chunk to <=256 px
-     per axis, pace 16 ms  [input.rs rel_motion_bounded]
-  -> QEMU PS/2 mouse (NO usb-tablet, machine vmport=off)
-  -> Linux generic PS/2 mouse -> X (acceleration OFF via xorg.conf.d, below)
-  -> SDL relative motion -> Darkstar dx/dy -> the Star cursor
-```
-
-Three things make it work, and all three are load-bearing:
-
-- **No `usb-tablet`, and `vmport=off`.** With either present QEMU's absolute /
-  VMware-mouse handler absorbs the REL events before the guest's PS/2 driver sees
-  them. This is the `c64` lesson (`docs/guests/c64.md`) applied unchanged.
-- **X pointer acceleration off — and `xset m` is NOT how you do that.** Under
-  libinput the core pointer control cheerfully reports `acceleration: 1/1
-  threshold: 0` while the DEVICE goes on applying its own adaptive profile. The
-  real switch is the `AccelProfile "flat"` InputClass the builder installs at
-  `/etc/X11/xorg.conf.d/20-star-pointer.conf`. Measured before it existed: about
-  **1.8x** on medium moves, so the Star cursor overshot every target. This cost
-  a full round of pointer measurements — `xset q` said the right thing the whole
-  time.
-- **The 256 px chunking already in the daemon is what this machine needs.** The
-  Star drops large single deltas — a 985 px jump applied only ~127 px, while
-  50 px steps at 120 ms apply 1:1 — and `rel_motion_bounded` is exactly a bounded,
-  paced walk. No new mechanism was invented and none was needed.
-
-The station therefore declares `stream.pointer.absolute = false` honestly and earns
-the derived **`Rel. pointer`** grid badge, which is what that badge is for.
-
-### What the pointer actually does, measured end to end
-
-Driven through the deployed UI in a real browser (`tests/e2e-live/star-rel-probe.mjs`),
-with the Star cursor located in the QMP framebuffer at each dwell:
-
-| commanded delta | applied to the Star cursor |
+| what | where |
 |---|---|
-| −336, +230 | **−336, +230** — exact |
-| +680, −500 | +663, clamped at the top edge (97.5 % in x) |
-| −344, +270 | clamped at the left edge, **+269** in y |
+| cursor x, y | words at `0x2139`, `0x213b` of the 8085's address space (Domino as loaded by ViewPoint 2.0; the same after every boot) |
+| the raster in the DisplayBox | 1024×808 at (32, 28) |
 
-**Gain is 1:1.** That is the number that decides whether this exhibit is usable
-and it is as good as it can be.
+So nothing can be lost, and a cursor that is off for any reason is right again at the next
+poll. The rest of the chain is ordinary: `SH_POINTER=abs`, `usb-tablet`, X, the form.
 
-**The ORIGIN is the honest caveat, and it is the shipped behaviour of the
-relative path rather than anything Star-specific.** Two things move it:
-
-- *Session seed.* The daemon pins the guest cursor into the top-left corner on
-  the first sample of a session and dead-reckons from there. The seeding sample
-  itself carries no motion, so the pointer's true origin is established one
-  sample later — invisible when a hand is moving, total when a test harness
-  teleports the pointer in a single event and then sits still.
-- *Edge clamping.* The `dbus-rel` bridge has no edge self-correction (that is
-  `ptr_reckon`, which only the `x11test`/`mamecmd` sinks use). Push the pointer
-  past a screen edge and the guest stops while the model keeps going, so the two
-  drift apart by the overshoot and stay drifted. Measured: after deliberately
-  clamping in both axes, an offset of about (−185, −170).
-
-**The recovery is a real gesture and worth knowing:** drag into the **top-left
-corner**. Both ends clamp there, and the offset goes to zero. A `loadvm golden`
-reset also re-parks the Star cursor in that corner, which is why the checkpoint is
-captured with it there rather than somewhere prettier.
-
-Two daemon fixes landed while measuring this, both of which make the seed more
-robust for every relative station: the homing pin is now bounded to 2048 counts per
-axis (8192 is ~65 PS/2 packets and takes most of a second to drain, and anything
-sent during the drain merges into it), and the seeding sample now sends the pin
-and nothing else, so the pin and the first walk cannot race through the queue.
-
-### Darkstar has to be told to take the mouse — once, at capture time
-
-Darkstar does not track the pointer until **the display has been clicked once**
-("Click on the display to capture mouse/keyboard" in its status bar); that click
-turns on the SDL grab. `launch.sh` performs it with real dwell a few seconds
-after the window appears, so the capture is armed **inside the checkpoint** and no
-visitor spends their first click buying it.
-
-The other half of the same switch: **either Alt key RELEASES the capture.** A
-visitor pressing Alt on a physical keyboard would silently kill the pointer until
-they clicked again, so the station remaps both Alt scancodes to an inert key
-(`SH_KEY_REMAP`, see `station.env.fixture`). The UI's `xerox-star` on-screen
-keyboard has no Alt button.
+- **A button waits for the cursor.** Positions and button changes go through one queue: a
+  press takes effect when the cursor has arrived where the pointer was at the press, and is
+  held for at least 60 ms. After 400 ms it goes through anyway.
+- **No click is needed to take the mouse**, and Alt or a lost focus lets go of it only
+  until the pointer moves again. Both Alt scancodes are remapped all the same
+  (`SH_KEY_REMAP`).
+- **The mouse says nothing during the power-on tests** (panel codes below 900).
+- **Menus open slowly.** Hold a spring-loaded menu button for three seconds, then move.
+  While a menu is open the arrow points left, and the row it picks is about 8 px below
+  where the ordinary arrow's tip would be.
 
 ### X autorepeat must be off
 
@@ -282,8 +217,8 @@ above timing:
 labctl exec star "su bridge -c '/usr/local/bin/stardrv key Home'"
 stardrv key <key>...     press / hold / release / gap, on the top-level window
 stardrv shift <key>      one shifted key, modifier led and held
-stardrv rel <dx> <dy>    walk the pointer in <=50 px steps around the centre
-stardrv click [dx dy]    optional walk, then a 400 ms button-1 dwell
+stardrv to <x> <y>       put the pointer there, in framebuffer pixels
+stardrv click [x y]      optional move, then a 400 ms button-1 dwell
 stardrv adjust           a 400 ms button-3 (ADJUST) dwell
 ```
 
@@ -306,9 +241,14 @@ The checkpoint erases all of this; it is recorded so it can be reproduced.
 | `Home` again | now the real **Logon Option Sheet** — Xerox 1981-1988 copyright, Name / Password / Default Domain / Default Organization |
 | Start | the **ViewPoint user desktop**: grey stipple, the `Free Disk Pages` header with a Help button, and the **Directory** icon bottom-right |
 
-Two hazards in that sequence: `Start` needs the pointer *precisely* on the
-button — a 57 px miss silently does nothing, with no hover feedback to warn you —
-and the machine logs out at the Desktop Creation step without asking.
+The account is `user:star:xerox3`, password `star`: append `3` to the template. On the
+Logon Option Sheet type `user` and the password, and append `3` to the Default
+Organization, which still says `xerox`. The machine logs out at the Desktop Creation step
+without asking.
+
+A session that ends by *End Session* does not need this again, if `System → Exit` wrote the
+disk image back. The checkpoint's own image is still the shipped one, as nothing here is
+ever shut down.
 
 ## The scene
 
@@ -326,9 +266,10 @@ RUNNING, and Pilot refuses to run it until its software option has been bought:
 "Product Factoring". The checkpoint therefore holds two things, in this order:
 
 1. **Options.** The header's menu button (`[≡]`, 899,38) → *Set Software Options*.
-   In the sheet, enter the published perpetual ViewPoint 2.0 key (see the time lock,
-   above) as the password, select the options and press *Store Options*.
-2. **The editor.** Directory → Workstation → Application Loader → `VP Document
+   Type the published perpetual ViewPoint 2.0 key (see the time lock, above) as the
+   password and press *Set Options*. Only then do the options react: select them, press
+   *Store Options*, and *Close*. The SSN changes when they are stored.
+2. **The editor.** Directory → Workstation → Loader → `VP Document
    Editor` → *Run*. The header says `Loading...`, then `Starting...`; this takes
    ten minutes or more on a loaded server. The STATUS column must say RUNNING.
 
@@ -336,12 +277,6 @@ Then *Close All*, a click on the empty desktop so that nothing is selected, and 
 pointer to the top-left corner. Letters change nothing on this screen, so
 `checkpoint-guard recapture star` needs a `CPG_DIRTY_CMD` that does, such as a
 click on Help; without one it refuses and leaves the old golden alone.
-
-Driving this by hand on a loaded server drops keys and clicks. Look at the caret
-or the highlight after each one before sending the next, hold a click for half a
-second or more, and re-home the pointer (one long move past the top-left corner)
-when it is not where it should be. The header menu is held open with the button;
-move through it in two short steps, or the highlight lags behind.
 
 Idle auto-pause is **ON** (`SH_IDLE_PAUSE_SECS=60`, the fleet default; flipped
 2026-08-11 — registration shipped `0` for fear of pausing Darkstar
@@ -351,8 +286,7 @@ discontinuity on `cont` — and the exhibit already lives on wrong wall time by
 design: every `loadvm golden` resumes the kiosk clock from capture day, with
 Darkstar's TOD pinned by `star.cfg` at emulator start (see the time lock,
 above). Proven on a sandbox clone: 2- and 20-minute QMP stop soaks both resumed
-to the intact desktop with the Star cursor still answering `stardrv rel`
-nudges.
+to the intact desktop with the Star cursor still answering.
 
 ## Shutting down
 
