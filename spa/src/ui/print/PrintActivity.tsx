@@ -125,9 +125,10 @@ export function PrintActivity({ osId }: { osId: string }) {
           className="print-pill"
           style={S.pill}
           title="This station prints to the HP M477 over the retronet: open the printer"
+          aria-label="Open the printer"
           onClick={() => reach('station.print.pill', 'act')}
         >
-          {'\u{1F5A8}\uFE0E Prints to the HP M477 \u2192'}
+          {'\u{1F5A8}\uFE0E'}
         </Link>
       )}
       {notice && (
@@ -148,12 +149,13 @@ export function PrintActivity({ osId }: { osId: string }) {
 }
 
 const S: Record<string, CSSProperties> = {
+  // As wide as the back button above it, so that it stands beside the picture and not on it.
   pill: {
-    // Beside the back button, over no guest's Start button or dock.
-    position: 'absolute', left: 'calc(max(10px, env(safe-area-inset-left)) + 54px)', top: 'calc(max(10px, env(safe-area-inset-top)) + 9px)',
-    zIndex: 62, padding: '4px 10px', borderRadius: 999, fontSize: 12, textDecoration: 'none',
+    position: 'absolute', left: 'max(10px, env(safe-area-inset-left))', top: 'calc(max(10px, env(safe-area-inset-top)) + 52px)',
+    zIndex: 60, boxSizing: 'border-box', width: 44, height: 44, display: 'flex', alignItems: 'center', justifyContent: 'center',
+    borderRadius: 10, fontSize: 18, lineHeight: 1, textDecoration: 'none',
     background: 'rgba(251,249,243,0.9)', color: 'var(--ink)', backdropFilter: 'blur(8px)',
-    border: '1px solid var(--line)', boxShadow: '0 4px 14px rgba(20,16,10,0.18)',
+    border: '1px solid var(--line)', boxShadow: '0 6px 20px rgba(20,16,10,0.22)',
   },
   toast: {
     position: 'absolute', right: 'max(14px, env(safe-area-inset-right))', bottom: 'max(14px, env(safe-area-inset-bottom))',

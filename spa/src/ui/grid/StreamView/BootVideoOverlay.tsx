@@ -217,6 +217,7 @@ export function BootVideoOverlay({
         transition: 'opacity 700ms ease',
       }}
       aria-hidden
+      data-boot-film={revealing ? undefined : ''}
     >
       <video
         ref={vref}

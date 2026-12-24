@@ -37,6 +37,7 @@ export function KeyboardToggleBadge({ onOpen }: { onOpen: () => void }) {
     <DockedControl order={4} corner={CORNER}>
       <button
         type="button"
+        data-touch-badge
         style={BTN}
         onPointerDown={(e) => e.stopPropagation()}
         onClick={onOpen}
