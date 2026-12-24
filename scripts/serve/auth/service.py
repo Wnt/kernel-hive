@@ -290,10 +290,9 @@ class AuthService:
 
     def begin_login(self, client_ip: str) -> tuple[str, dict]:
         self.limiter.check(f"login:{client_ip}")
-        creds = [credential_from_b64(c["data"]) for c in self.store.credentials()]
-        if not creds:
+        if not self.store.credentials():
             raise AuthError("no passkeys are registered yet", status=403)
-        return self.ceremonies.begin_authentication(creds)
+        return self.ceremonies.begin_authentication()
 
     def finish_login(self, cid: str, response: dict, ip: str, user_agent: str) -> tuple[dict, str]:
         records = self.store.credentials()
