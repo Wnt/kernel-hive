@@ -76,6 +76,7 @@ nohup qemu-system-x86_64 \
   -netdev tap,id=rn0,ifname=slackwarern0,script=no,downscript=no -device ne2k_isa,netdev=rn0,mac="$RN_SLACKWARE_MAC" \
   -drive file=/data/vms/streamhost/stations/slackware/disk.qcow2,format=qcow2,if=ide \
   -drive file=/data/vms/streamhost/stations/slackware/grub-boot.iso,format=raw,if=ide,index=2,media=cdrom,readonly=on \
+  -chardev socket,id=com1,path=/data/vms/streamhost/stations/slackware/com1.sock,server=on,wait=off -serial chardev:com1 \
   -qmp unix:/data/vms/streamhost/stations/slackware/qmp.sock,server=on,wait=off \
   -pidfile /data/vms/streamhost/stations/slackware/qemu.pid \
   >"/data/vms/streamhost/stations/slackware/qemu.log" 2>&1 &

@@ -79,6 +79,7 @@ nohup qemu-system-x86_64 \
   -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:6081-10.0.2.15:6000 -device ne2k_pci,netdev=n0 \
   -netdev tap,id=n1,ifname=redhat62rn0,script=no,downscript=no -device ne2k_pci,netdev=n1,mac="$RN_REDHAT62_MAC" \
   -display dbus,p2p=on \
+  -chardev socket,id=com1,path="$T/com1.sock",server=on,wait=off -serial chardev:com1 \
   -qmp unix:"$T/qmp.sock",server=on,wait=off \
   -monitor unix:"$T/reset-hmp.sock",server,nowait \
   -pidfile "$T/qemu.pid" \

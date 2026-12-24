@@ -63,6 +63,7 @@ nohup "${NETBSD14_QEMU:-/opt/qemu-beos/bin/qemu-system-x86_64}" \
   -drive file=/data/vms/streamhost/stations/netbsd14/disk.qcow2,format=qcow2,if=ide \
   -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:${X_PORT}-10.0.2.15:6000 -device ne2k_pci,netdev=n0 \
   -netdev tap,id=n1,ifname=netbsd14rn0,script=no,downscript=no -device ne2k_pci,netdev=n1,mac="$RN_NETBSD14_MAC" \
+  -chardev socket,id=com1,path=/data/vms/streamhost/stations/netbsd14/com1.sock,server=on,wait=off -serial chardev:com1 \
   -qmp unix:/data/vms/streamhost/stations/netbsd14/qmp.sock,server=on,wait=off \
   -pidfile /data/vms/streamhost/stations/netbsd14/qemu.pid \
   >"/data/vms/streamhost/stations/netbsd14/qemu.log" 2>&1 &

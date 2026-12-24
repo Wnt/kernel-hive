@@ -64,18 +64,72 @@
       "title": "OS/2 Warp",
       "number": "408 555 0140",
       "socket": "/data/vms/streamhost/stations/os2warp/com2.sock"
+    },
+    {
+      "name": "ubuntu",
+      "station": "ubuntu",
+      "title": "Ubuntu",
+      "number": "408 555 0112",
+      "socket": "/data/vms/streamhost/stations/ubuntu/com1.sock"
+    },
+    {
+      "name": "debian22",
+      "station": "debian22",
+      "title": "Debian 2.2",
+      "number": "408 555 0122",
+      "socket": "/data/vms/streamhost/stations/debian22/com1.sock"
+    },
+    {
+      "name": "redhat62",
+      "station": "redhat62",
+      "title": "Red Hat 6.2",
+      "number": "408 555 0162",
+      "socket": "/data/vms/streamhost/stations/redhat62/com1.sock"
+    },
+    {
+      "name": "suse64",
+      "station": "suse64",
+      "title": "SuSE Linux 6.4",
+      "number": "408 555 0164",
+      "socket": "/data/vms/streamhost/stations/suse64/com1.sock"
+    },
+    {
+      "name": "slackware",
+      "station": "slackware",
+      "title": "Slackware",
+      "number": "408 555 0115",
+      "socket": "/data/vms/streamhost/stations/slackware/com1.sock"
+    },
+    {
+      "name": "freebsd411",
+      "station": "freebsd411",
+      "title": "FreeBSD",
+      "number": "408 555 0141",
+      "socket": "/data/vms/streamhost/stations/freebsd411/com1.sock"
+    },
+    {
+      "name": "netbsd14",
+      "station": "netbsd14",
+      "title": "NetBSD",
+      "number": "408 555 0114",
+      "socket": "/data/vms/streamhost/stations/netbsd14/com1.sock"
+    },
+    {
+      "name": "openbsd",
+      "station": "openbsd",
+      "title": "OpenBSD",
+      "number": "408 555 0130",
+      "socket": "/data/vms/streamhost/stations/openbsd/com1.sock"
+    },
+    {
+      "name": "pcbsd",
+      "station": "pcbsd",
+      "title": "PC-BSD",
+      "number": "408 555 0108",
+      "socket": "/data/vms/streamhost/stations/pcbsd/com1.sock"
     }
   ],
   "reserved": {
-    "debian22": "408 555 0122",
-    "redhat62": "408 555 0162",
-    "suse64": "408 555 0164",
-    "slackware": "408 555 0115",
-    "ubuntu": "408 555 0112",
-    "freebsd411": "408 555 0141",
-    "netbsd14": "408 555 0114",
-    "openbsd": "408 555 0130",
-    "pcbsd": "408 555 0108",
     "nt4": "408 555 0196",
     "freedos": "408 555 0106",
     "win11": "408 555 0111",

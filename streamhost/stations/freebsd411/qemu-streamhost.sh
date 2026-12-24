@@ -84,6 +84,7 @@ nohup "${FREEBSD411_QEMU:-/opt/qemu-beos/bin/qemu-system-x86_64}" \
   -device scsi-hd,bus=scsi0.0,drive=hd0 \
   -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:${X_PORT}-10.0.2.15:6000 -device ne2k_pci,netdev=n0 \
   -netdev tap,id=rn0,ifname=freebsd411rn0,script=no,downscript=no -device e1000,netdev=rn0,mac="$RN_MAC" \
+  -chardev socket,id=com1,path=/data/vms/streamhost/stations/freebsd411/com1.sock,server=on,wait=off -serial chardev:com1 \
   -qmp unix:/data/vms/streamhost/stations/freebsd411/qmp.sock,server=on,wait=off \
   -pidfile /data/vms/streamhost/stations/freebsd411/qemu.pid \
   >"/data/vms/streamhost/stations/freebsd411/qemu.log" 2>&1 &

@@ -55,6 +55,7 @@ nohup qemu-system-x86_64 \
   -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0 \
   -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:${X_PORT}-10.0.2.15:6000 -device e1000,netdev=n0 \
   -netdev tap,id=n1,ifname=pcbsdrn0,script=no,downscript=no -device e1000,netdev=n1,mac="$RN_PCBSD_MAC" \
+  -chardev socket,id=com1,path=$SDIR/com1.sock,server=on,wait=off -serial chardev:com1 \
   -qmp unix:$SDIR/qmp.sock,server=on,wait=off \
   -pidfile $SDIR/qemu.pid \
   >"$SDIR/qemu.log" 2>&1 &

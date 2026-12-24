@@ -163,6 +163,7 @@
         "-usb -device usb-tablet",
         "-netdev tap,id=n0,ifname=ubunturn0,script=no,downscript=no -device rtl8139,netdev=n0,mac=\"$RN_UBUNTU_MAC\"",
         "-display dbus,p2p=on",
+        "-chardev socket,id=com1,path=\"$T/com1.sock\",server=on,wait=off -serial chardev:com1",
         "-qmp unix:\"$T/qmp.sock\",server=on,wait=off",
         "-monitor unix:\"$T/reset-hmp.sock\",server,nowait",
         "-pidfile \"$T/qemu.pid\""
@@ -184,6 +185,7 @@
           "-usb -device usb-tablet",
           "-netdev tap,id=n0,ifname=ubunturn0,script=no,downscript=no -device rtl8139,netdev=n0,mac=\"$RN_UBUNTU_MAC\"",
           "-display dbus,p2p=on",
+          "-chardev socket,id=com1,path=\"$T/com1.sock\",server=on,wait=off -serial chardev:com1",
           "-qmp unix:\"$T/qmp.sock\",server=on,wait=off",
           "-monitor unix:\"$T/reset-hmp.sock\",server,nowait",
           "-pidfile \"$T/qemu.pid\""

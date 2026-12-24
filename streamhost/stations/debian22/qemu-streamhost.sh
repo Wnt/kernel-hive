@@ -73,6 +73,7 @@ nohup qemu-system-x86_64 \
   -netdev tap,id=n1,ifname=debian22rn0,script=no,downscript=no \
   -device rtl8139,netdev=n1,mac=52:54:00:52:4e:24 \
   -display dbus,p2p=on \
+  -chardev socket,id=com1,path="$T/com1.sock",server=on,wait=off -serial chardev:com1 \
   -qmp unix:"$T/qmp.sock",server=on,wait=off \
   -monitor unix:"$T/reset-hmp.sock",server,nowait \
   -pidfile "$T/qemu.pid" \
