@@ -1,6 +1,6 @@
 --- a/hw-emu/harness/live/fastpage.py
 +++ b/hw-emu/harness/live/fastpage.py
-@@ -18,6 +18,7 @@
+@@ -18,6 +18,7 @@ pageimg.write_page's. Checked byte for b
  on the box: proofs/live4).
  """
  import os
@@ -8,7 +8,7 @@
  import re
  import sys
  
-@@ -67,7 +68,11 @@
+@@ -67,7 +68,11 @@ def downscale_sum(width, rows, n):
      out = []
      total = acc = acc_rows = 0
      y = 0
@@ -20,7 +20,7 @@
          s = 0
          for row in rows[y:y + n]:
              wide[1::2] = row
-@@ -88,7 +93,46 @@
+@@ -88,7 +93,46 @@ def downscale_sum(width, rows, n):
      return w2, out, total
  
  
@@ -67,7 +67,7 @@
      out = bytearray(w * 3)
      rs, gs, bs = [], [], []
      for mo in _RUNS.finditer(k[:w]):
-@@ -122,14 +166,9 @@
+@@ -122,14 +166,9 @@ def write_page(capdir, page, outdir, chm
      if info['back'] or view != 'capture':
          res['side'] = dict(info, view=view)
      scaled = {}
@@ -86,7 +86,7 @@
          h = min(len(v[1]) for v in scaled.values())
 --- a/hw-emu/harness/live/liveunit.py
 +++ b/hw-emu/harness/live/liveunit.py
-@@ -97,7 +97,7 @@
+@@ -97,7 +97,7 @@ def pace_supported(qemu):
  def default_icount(qemu=None):
      """The supervisor's -icount string: LIVE_ICOUNT_PACED when the binary (default host.QEMU_BIN) has pace."""
      return LIVE_ICOUNT_PACED if pace_supported(qemu or host.QEMU_BIN) else LIVE_ICOUNT
@@ -95,9 +95,39 @@
  ENGINE_SCRIPT = os.path.join(HERE, 'engine_live.py')      # engine/engine_page.py + the announced slot
  VIDEO_ARGS = ['-global', 'hp-neptune-uart.bridge-timed=on', '-global', 'hp-neptune-video.engine-top=on']
  JOB_PCAP = 'jobs.pcap'                    # in the run directory (QEMU's working directory)
+@@ -426,8 +426,10 @@ class PageWatcher(threading.Thread):
+                 self.serial = sum(1 for _ in f)
+ 
+     def _ready_pages(self, final=False):
+-        by = {}
++        by, ended = {}, set()
+         for n in os.listdir(self.cap_dir):
++            if n.startswith('page') and n.endswith('-end.txt'):       # the video model is through with this page
++                ended.add(int(n[4:-8]))
+             if n.startswith('page') and '-ch' in n and n.endswith('.txt'):
+                 try:
+                     by.setdefault(int(n[4:n.index('-ch')]), []).append(n)
+@@ -436,7 +438,7 @@ class PageWatcher(threading.Thread):
+         out = []
+         for pg, txts in sorted(by.items()):
+             newest = max(os.path.getmtime(os.path.join(self.cap_dir, t)) for t in txts)
+-            if final or len(txts) >= 4 or time.time() - newest > self.settle_s:
++            if final or pg in ended or len(txts) >= 4 or time.time() - newest > self.settle_s:
+                 out.append(pg)
+         return out
+ 
+@@ -470,6 +472,8 @@ class PageWatcher(threading.Thread):
+             rec['error'] = str(e)[:400]
+         shutil.rmtree(tmp, ignore_errors=True)
+         for n in os.listdir(self.cap_dir):
++            if n in ('page%d-end.txt' % pg, 'page%d-csc.bin' % pg, 'page%d-tag.raw' % pg, 'page%d-tag.txt' % pg):
++                os.unlink(os.path.join(self.cap_dir, n))      # nobody reads these again
+             if n.startswith('page%d-ch' % pg):
+                 src = os.path.join(self.cap_dir, n)
+                 if self.keep_raw and 'error' not in rec:
 --- a/hw-emu/harness/live/pagepool.py
 +++ b/hw-emu/harness/live/pagepool.py
-@@ -43,7 +43,7 @@
+@@ -43,7 +43,7 @@ def default_workers(cpus=None):
  
  
  class PoolPageWatcher(liveunit.PageWatcher):
@@ -106,3 +136,12 @@
                   fast=True):
          liveunit.PageWatcher.__init__(self, cap_dir, out_dir, scale=scale, keep_raw=keep_raw, log=log,
                                        settle_s=settle_s)
+@@ -114,6 +114,8 @@ class PoolPageWatcher(liveunit.PageWatch
+             rec['error'] = str(e)[:400]
+         shutil.rmtree(tmp, ignore_errors=True)
+         for n in os.listdir(self.cap_dir):
++            if n in ('page%d-end.txt' % pg, 'page%d-csc.bin' % pg, 'page%d-tag.raw' % pg, 'page%d-tag.txt' % pg):
++                os.unlink(os.path.join(self.cap_dir, n))      # nobody reads these again
+             if n.startswith('page%d-ch' % pg):
+                 src = os.path.join(self.cap_dir, n)
+                 if self.keep_raw and 'error' not in rec:

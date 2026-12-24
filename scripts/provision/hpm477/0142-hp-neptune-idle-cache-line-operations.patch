@@ -1,0 +1,362 @@
+From: kernel-hive <noreply@example.com>
+Date: Thu, 24 Dec 2026 04:20:00 +0200
+Subject: [PATCH] hp-neptune: a cache line operation that nobody waits for costs nothing
+
+While a page of PostScript is interpreted, the firmware cleans every buffer it
+gives to a device line by line, millions of lines, in the L1 by CP15 and in the
+L2 by a store to its controller. Each ended its translated block or made it be
+done again in two, and took the BQL, though nearly always no listener had
+anything to do with it. Now it is asked first, and such an operation is done in
+the middle of its block. The coprocessor register is known when the block is
+translated (there is one CPU), so it is not looked up by its key each time.
+A page from Windows 95 is interpreted in 5.5-8 s, before 11-12 s.
+
+---
+--- a/include/exec/ram-write-hook.h
++++ b/include/exec/ram-write-hook.h
+@@ -74,4 +74,14 @@ extern void *(*tcg_code_fetch_redirect)(
+  */
+ extern void (*ram_bus_write_notify)(ram_addr_t addr, ram_addr_t len);
+ 
++/*
++ * An MMIO store must be the last instruction of its block (can_do_io), as
++ * its device may read the clock or raise an interrupt; one that is not is
++ * found out here and the block done again in two parts. True: this store
++ * does neither now, so it needs no such care. Asked without the BQL, only
++ * when the store is not the last. NULL: none.
++ */
++struct MemoryRegion;
++extern bool (*tcg_mmio_store_quiet)(const struct MemoryRegion *mr, hwaddr off);
++
+ #endif
+--- a/accel/tcg/cputlb.c
++++ b/accel/tcg/cputlb.c
+@@ -1363,9 +1363,11 @@ static inline void cpu_unaligned_access(
+                                           mmu_idx, retaddr);
+ }
+ 
++bool (*tcg_mmio_store_quiet)(const struct MemoryRegion *mr, hwaddr off);
++
+ static MemoryRegionSection *
+ io_prepare(hwaddr *out_offset, CPUState *cpu, CPUTLBEntryFull *full,
+-           vaddr addr, uintptr_t retaddr)
++           vaddr addr, uintptr_t retaddr, bool store)
+ {
+     MemoryRegionSection *section;
+     hwaddr mr_offset;
+@@ -1373,7 +1375,9 @@ io_prepare(hwaddr *out_offset, CPUState
+     section = full->section;
+     mr_offset = full->xlat_offset + addr;
+     cpu->mem_io_pc = retaddr;
+-    if (!cpu->neg.can_do_io) {
++    if (!cpu->neg.can_do_io &&
++        !(store && tcg_mmio_store_quiet &&
++          tcg_mmio_store_quiet(section->mr, mr_offset))) {
+         cpu_io_recompile(cpu, retaddr);
+     }
+ 
+@@ -2081,7 +2085,7 @@ static uint64_t do_ld_mmio_beN(CPUState
+ 
+     tcg_debug_assert(size > 0 && size <= 8);
+ 
+-    section = io_prepare(&mr_offset, cpu, full, addr, ra);
++    section = io_prepare(&mr_offset, cpu, full, addr, ra, false);
+     mr = section->mr;
+ 
+     if (mr->lockless_io) {
+@@ -2104,7 +2108,7 @@ static Int128 do_ld16_mmio_beN(CPUState
+ 
+     tcg_debug_assert(size > 8 && size <= 16);
+ 
+-    section = io_prepare(&mr_offset, cpu, full, addr, ra);
++    section = io_prepare(&mr_offset, cpu, full, addr, ra, false);
+     mr = section->mr;
+ 
+     BQL_LOCK_GUARD();
+@@ -2599,7 +2603,7 @@ static uint64_t do_st_mmio_leN(CPUState
+ 
+     tcg_debug_assert(size > 0 && size <= 8);
+ 
+-    section = io_prepare(&mr_offset, cpu, full, addr, ra);
++    section = io_prepare(&mr_offset, cpu, full, addr, ra, true);
+     mr = section->mr;
+ 
+     BQL_LOCK_GUARD();
+@@ -2617,7 +2621,7 @@ static uint64_t do_st16_mmio_leN(CPUStat
+ 
+     tcg_debug_assert(size > 8 && size <= 16);
+ 
+-    section = io_prepare(&mr_offset, cpu, full, addr, ra);
++    section = io_prepare(&mr_offset, cpu, full, addr, ra, true);
+     mr = section->mr;
+ 
+     BQL_LOCK_GUARD();
+--- a/target/arm/tcg/op_helper.c
++++ b/target/arm/tcg/op_helper.c
+@@ -1246,6 +1246,8 @@ void HELPER(set_cp_reg)(CPUARMState *env
+ {
+     const ARMCPRegInfo *ri = rip;
+ 
++    /* for a writefn that finds out it has to be the last of its block */
++    env_cpu(env)->mem_io_pc = GETPC();
+     if (ri->type & ARM_CP_IO) {
+         bql_lock();
+         ri->writefn(env, ri, value);
+--- a/target/arm/tcg/translate.c
++++ b/target/arm/tcg/translate.c
+@@ -1889,7 +1889,7 @@ static void do_coproc_insn(DisasContext
+                 tmp64 = tcg_constant_i64(ri->resetvalue);
+             } else if (ri->readfn) {
+                 if (!tcg_ri) {
+-                    tcg_ri = gen_lookup_cp_reg(key);
++                    tcg_ri = tcg_constant_ptr(ri);
+                 }
+                 tmp64 = tcg_temp_new_i64();
+                 gen_helper_get_cp_reg64(tmp64, tcg_env, tcg_ri);
+@@ -1909,7 +1909,7 @@ static void do_coproc_insn(DisasContext
+                 tmp = tcg_constant_i32(ri->resetvalue);
+             } else if (ri->readfn) {
+                 if (!tcg_ri) {
+-                    tcg_ri = gen_lookup_cp_reg(key);
++                    tcg_ri = tcg_constant_ptr(ri);
+                 }
+                 tmp = tcg_temp_new_i32();
+                 gen_helper_get_cp_reg(tmp, tcg_env, tcg_ri);
+@@ -1940,7 +1940,7 @@ static void do_coproc_insn(DisasContext
+             tcg_gen_concat_i32_i64(tmp64, tmplo, tmphi);
+             if (ri->writefn) {
+                 if (!tcg_ri) {
+-                    tcg_ri = gen_lookup_cp_reg(key);
++                    tcg_ri = tcg_constant_ptr(ri);
+                 }
+                 gen_helper_set_cp_reg64(tcg_env, tcg_ri, tmp64);
+             } else {
+@@ -1950,7 +1950,7 @@ static void do_coproc_insn(DisasContext
+             TCGv_i32 tmp = load_reg(s, rt);
+             if (ri->writefn) {
+                 if (!tcg_ri) {
+-                    tcg_ri = gen_lookup_cp_reg(key);
++                    tcg_ri = tcg_constant_ptr(ri);
+                 }
+                 gen_helper_set_cp_reg(tcg_env, tcg_ri, tmp);
+             } else {
+--- a/include/hw/arm/hp-neptune-cache.h
++++ b/include/hw/arm/hp-neptune-cache.h
+@@ -35,8 +35,11 @@ typedef struct HPNeptuneCache HPNeptuneC
+ HPNeptuneCache *hpn_cache_new(Object *machine, ARMCPU *cpu, MemoryRegion *ram,
+                               HPNeptuneIOState *io);
+ void hpn_cache_set_l2c(HPNeptuneCache *c, DeviceState *l2c);
++/* idle: the listener has nothing to do with any event now (may be NULL) */
+ void hpn_cache_add_listener(HPNeptuneCache *c, HPNCacheListener *fn,
+-                            void *opaque);
++                            bool (*idle)(void *opaque), void *opaque);
++/* nobody has anything to do with an operation on one line now */
++bool hpn_cache_idle(HPNeptuneCache *c);
+ 
+ /*
+  * Where a CPU store through va goes. valid: va is mapped (the walk follows
+--- a/hw/arm/hp-neptune-cache.c
++++ b/hw/arm/hp-neptune-cache.c
+@@ -74,6 +74,8 @@
+ #include "hw/core/cpu.h"
+ #include "exec/target_page.h"
+ #include "exec/cputlb.h"
++#include "qemu/main-loop.h"
++#include "accel/tcg/internal-common.h"
+ #include "exec/ram-write-hook.h"
+ #include "exec/translation-block.h"
+ #include "system/memory.h"
+@@ -99,6 +101,7 @@ struct HPNeptuneCache {
+ 
+     struct {
+         HPNCacheListener *fn;
++        bool (*idle)(void *opaque);
+         void *opaque;
+     } listeners[HPN_CACHE_LISTENERS];
+     unsigned nlisteners;
+@@ -636,14 +639,29 @@ static const ARMCPRegInfo hpn_tlb_cpregs
+ /* ---- events ---- */
+ 
+ void hpn_cache_add_listener(HPNeptuneCache *c, HPNCacheListener *fn,
+-                            void *opaque)
++                            bool (*idle)(void *opaque), void *opaque)
+ {
+     assert(c->nlisteners < HPN_CACHE_LISTENERS);
+     c->listeners[c->nlisteners].fn = fn;
++    c->listeners[c->nlisteners].idle = idle;
+     c->listeners[c->nlisteners].opaque = opaque;
+     c->nlisteners++;
+ }
+ 
++bool hpn_cache_idle(HPNeptuneCache *c)
++{
++    if (c->strict) {
++        return false;
++    }
++    for (unsigned i = 0; i < c->nlisteners; i++) {
++        if (!c->listeners[i].idle ||
++            !c->listeners[i].idle(c->listeners[i].opaque)) {
++            return false;
++        }
++    }
++    return true;
++}
++
+ static void hpn_cache_emit(HPNeptuneCache *c, HPNCacheEvent ev, uint64_t pa,
+                            uint64_t len)
+ {
+@@ -693,27 +711,43 @@ void hpn_cache_l2_op(HPNeptuneCache *c,
+     }
+ }
+ 
+-/* CP15 c7: data cache line by virtual address */
+-static void hpn_cp_dc_clean_va(CPUARMState *env, const ARMCPRegInfo *ri,
+-                               uint64_t value)
++/*
++ * CP15 c7: data cache line by virtual address. The firmware cleans every
++ * buffer it gives to a device line by line, millions of lines for a page of
++ * PostScript, and nearly always nobody waits for the event. Then the write
++ * does nothing at all, in the middle of its block. Otherwise a listener may
++ * raise an interrupt or read the clock: the write has to be the last
++ * instruction of its block and runs with the BQL, as an MMIO write does.
++ */
++static void hpn_cp_dc_line(CPUARMState *env, HPNCacheEvent ev, uint64_t value)
+ {
+-    HPNCacheMap m = hpn_cache_map(hpn_cache, value);
++    CPUState *cs = env_cpu(env);
++    HPNCacheMap m;
+ 
++    if (hpn_cache_idle(hpn_cache)) {
++        return;
++    }
++    if (!cs->neg.can_do_io) {
++        cpu_io_recompile(cs, cs->mem_io_pc);    /* and here again */
++    }
++    m = hpn_cache_map(hpn_cache, value);
+     if (m.valid) {
+-        hpn_cache_emit(hpn_cache, HPN_CE_L1D_CLEAN,
+-                       m.pa & ~(HPN_CACHE_LINE - 1), HPN_CACHE_LINE);
++        BQL_LOCK_GUARD();
++        hpn_cache_emit(hpn_cache, ev, m.pa & ~(HPN_CACHE_LINE - 1),
++                       HPN_CACHE_LINE);
+     }
+ }
+ 
+-static void hpn_cp_dc_inval_va(CPUARMState *env, const ARMCPRegInfo *ri,
++static void hpn_cp_dc_clean_va(CPUARMState *env, const ARMCPRegInfo *ri,
+                                uint64_t value)
+ {
+-    HPNCacheMap m = hpn_cache_map(hpn_cache, value);
++    hpn_cp_dc_line(env, HPN_CE_L1D_CLEAN, value);
++}
+ 
+-    if (m.valid) {
+-        hpn_cache_emit(hpn_cache, HPN_CE_L1D_INVAL,
+-                       m.pa & ~(HPN_CACHE_LINE - 1), HPN_CACHE_LINE);
+-    }
++static void hpn_cp_dc_inval_va(CPUARMState *env, const ARMCPRegInfo *ri,
++                               uint64_t value)
++{
++    hpn_cp_dc_line(env, HPN_CE_L1D_INVAL, value);
+ }
+ 
+ static void hpn_cp_dc_clean_sw(CPUARMState *env, const ARMCPRegInfo *ri,
+@@ -756,17 +790,22 @@ static void hpn_cp_ic_va(CPUARMState *en
+     { .name = n, .cp = 15, .opc1 = 0, .crn = 7, .crm = m, .opc2 = o2,   \
+       .type = ARM_CP_NO_RAW | ARM_CP_OVERRIDE | ARM_CP_IO,              \
+       .access = PL1_W, .writefn = fn }
++/* one data cache line: hpn_cp_dc_line sees to the rest itself */
++#define HPN_LINE_OP(n, m, o2, fn)                                       \
++    { .name = n, .cp = 15, .opc1 = 0, .crn = 7, .crm = m, .opc2 = o2,   \
++      .type = ARM_CP_NO_RAW | ARM_CP_OVERRIDE | ARM_CP_SUPPRESS_TB_END, \
++      .access = PL1_W, .writefn = fn }
+ 
+ static const ARMCPRegInfo hpn_cache_cpregs[] = {
+     HPN_CACHE_OP("ICIALLUIS", 1, 0, hpn_cp_ic_all),
+     HPN_CACHE_OP("ICIALLU", 5, 0, hpn_cp_ic_all),
+     HPN_CACHE_OP("ICIMVAU", 5, 1, hpn_cp_ic_va),
+-    HPN_CACHE_OP("DCIMVAC", 6, 1, hpn_cp_dc_inval_va),
++    HPN_LINE_OP("DCIMVAC", 6, 1, hpn_cp_dc_inval_va),
+     HPN_CACHE_OP("DCISW", 6, 2, hpn_cp_dc_inval_sw),
+-    HPN_CACHE_OP("DCCMVAC", 10, 1, hpn_cp_dc_clean_va),
++    HPN_LINE_OP("DCCMVAC", 10, 1, hpn_cp_dc_clean_va),
+     HPN_CACHE_OP("DCCSW", 10, 2, hpn_cp_dc_clean_sw),
+-    HPN_CACHE_OP("DCCMVAU", 11, 1, hpn_cp_dc_clean_va),
+-    HPN_CACHE_OP("DCCIMVAC", 14, 1, hpn_cp_dc_clean_va),
++    HPN_LINE_OP("DCCMVAU", 11, 1, hpn_cp_dc_clean_va),
++    HPN_LINE_OP("DCCIMVAC", 14, 1, hpn_cp_dc_clean_va),
+     HPN_CACHE_OP("DCCISW", 14, 2, hpn_cp_dc_clean_sw),
+ };
+ 
+--- a/hw/misc/hp-neptune-memprot.c
++++ b/hw/misc/hp-neptune-memprot.c
+@@ -528,6 +528,13 @@ static void mp_store(void *opaque, CPUSt
+     }
+ }
+ 
++static bool mp_cache_idle(void *opaque)
++{
++    HPNeptuneMemprotState *s = opaque;
++
++    return !s->npending && !s->ndefer;
++}
++
+ static void mp_cache_event(void *opaque, HPNCacheEvent ev, uint64_t pa,
+                            uint64_t len)
+ {
+@@ -786,7 +793,7 @@ static void mp_realize(DeviceState *dev,
+     s->hook.store_io = true;
+     s->hook.opaque = s;
+     tcg_ram_write_hook_add(&s->hook);
+-    hpn_cache_add_listener(s->cache, mp_cache_event, s);
++    hpn_cache_add_listener(s->cache, mp_cache_event, mp_cache_idle, s);
+ }
+ 
+ static const Property mp_props[] = {
+--- a/hw/misc/hp-neptune-l2c.c
++++ b/hw/misc/hp-neptune-l2c.c
+@@ -38,6 +38,7 @@
+ #include "migration/vmstate.h"
+ #include "qom/object.h"
+ #include "hw/core/qdev-properties.h"
++#include "exec/ram-write-hook.h"
+ #include "hw/misc/hp-neptune-l2c.h"
+ 
+ OBJECT_DECLARE_SIMPLE_TYPE(HPNeptuneL2CState, HP_NEPTUNE_L2C)
+@@ -140,6 +141,16 @@ static void hpn_l2c_write(void *opaque,
+     s->regs[off >> 2] = (s->regs[off >> 2] & ~m) | (((uint32_t)val << sh) & m);
+ }
+ 
++/* an operation on one line that nobody waits for: only a word stored */
++static bool hpn_l2c_store_quiet(const MemoryRegion *mr, hwaddr off)
++{
++    HPNeptuneL2CState *s = mr->opaque;
++
++    return s->cache && s->synced &&
++           (off == 0x7b0 || off == 0x7f0 || off == 0x770 || off == L2C_SYNC) &&
++           hpn_cache_idle(s->cache);
++}
++
+ static const MemoryRegionOps hpn_l2c_ops = {
+     .read = hpn_l2c_read,
+     .write = hpn_l2c_write,
+@@ -150,6 +161,11 @@ static const MemoryRegionOps hpn_l2c_ops
+     .impl.max_access_size = 4,
+ };
+ 
++static bool hpn_store_quiet(const MemoryRegion *mr, hwaddr off)
++{
++    return mr->ops == &hpn_l2c_ops && hpn_l2c_store_quiet(mr, off);
++}
++
+ static void hpn_l2c_reset(DeviceState *dev)
+ {
+     HPNeptuneL2CState *s = HP_NEPTUNE_L2C(dev);
+@@ -193,6 +209,7 @@ static void hpn_l2c_realize(DeviceState
+         return;
+     }
+     s->regs = g_new0(uint32_t, s->nregs);
++    tcg_mmio_store_quiet = hpn_store_quiet;
+     /*
+      * Take the words over from the catch-all on the first access unless an
+      * incoming migration stream carries this device (pre_load). On a fresh
