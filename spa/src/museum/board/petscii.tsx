@@ -1,10 +1,10 @@
-// The graphic signs on the fronts of the VIC-20's keys, two to a key: what comes with
-// the Commodore key and with Shift. The same table draws them on the model
+// The graphic signs on the keys of the Commodores, one or two to a key: what comes with
+// Shift, and before it what comes with the Commodore key. The same table draws them on the model
 // (FRONTS in blender/hq/c64_art.py); a sign is a square of side 1, y down.
 const CORNERS: Record<string, [number, number]> = { SE: [1, 1], SW: [0, 1], NE: [1, 0], NW: [0, 0] };
 const LINES: Record<string, string> = {
   teeR: 'M.5 0V1M.5 .5H1', teeL: 'M.5 0V1M.5 .5H0', teeU: 'M0 .5H1M.5 .5V0', teeD: 'M0 .5H1M.5 .5V1', plus: 'M0 .5H1M.5 0V1',
-  x: 'M0 0L1 1M0 1L1 0', up: 'M0 1L1 0', dn: 'M0 0L1 1',
+  x: 'M0 0L1 1M0 1L1 0', up: 'M0 1L1 0', dn: 'M0 0L1 1', pi: 'M0 .2H1M.3 .2V1M.7 .2V1',
 };
 const SHAPES: Record<string, string> = {
   heart: 'M.5 .92L.13 .42A.2 .2 0 0 1 .5 .25A.2 .2 0 0 1 .87 .42Z',
@@ -42,12 +42,13 @@ function part(name: string): { fill?: string; line?: string } {
 }
 
 export function Petscii({ signs, x, y, size, ink }: { signs: string; x: number; y: number; size: number; ink: string }) {
-  return signs.split(' ').map((sign, i) => {
+  const all = signs.split(' ');
+  return all.map((sign, i) => {
     const parts = sign.split('+').map(part);
     return (
-      <g key={sign} transform={`translate(${x + (i ? 0.18 : -1.18) * size} ${y - size / 2}) scale(${size})`} stroke={ink} strokeWidth={0.1}>
+      <g key={sign} transform={`translate(${x + (all.length === 1 ? -0.5 : i ? 0.18 : -1.18) * size} ${y - size / 2}) scale(${size})`} stroke={ink} strokeWidth={0.1}>
         <path d={parts.map(({ fill }) => fill ?? '').join('')} fill={ink} stroke="none" />
-        <path d={`${box(0, 0, 1, 1)}${parts.map(({ line }) => line ?? '').join('')}`} fill="none" />
+        <path d={`${sign === 'pi' ? '' : box(0, 0, 1, 1)}${parts.map(({ line }) => line ?? '').join('')}`} fill="none" />
       </g>
     );
   });

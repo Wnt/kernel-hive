@@ -14,6 +14,8 @@ const ONCE = /^(Caps|Num|Scroll)Lock$|^Meta|^Pause$|^PrintScreen$/;
 /** Keys that the wire knows by keysym only, or that it takes for a Mac's own by their code. */
 const KEYSYMS: Record<string, number> = { CapsLock: 0xffe5, Pause: 0xff13 };
 
+/** What a key sends, if not the code that is its id; nothing, if the machine does not hear it. */
+export type Codes = Record<string, string[]>;
 type Wire = Pick<StreamControlHandle, 'sendKey' | 'sendKeyEvent'>;
 
 /** What keeps the keys that are shown, and tells who shows them. */
@@ -36,10 +38,10 @@ function shown() {
 /**
  * A PC keyboard: every key goes down and comes up where it is on the keyboard, and
  * the machine makes of it what its own layout says. Tapped by itself, Shift, Ctrl
- * or Alt stays down for the next key; a second tap lets it go. `codes` says what a
- * key sends, if not the code that is its id.
+ * or Alt stays down for the next key; a second tap lets it go. `latches` names such
+ * keys of another machine, which starts a held key over by itself (`repeats`).
  */
-export function pcSender(control: () => Wire | null, codes: Record<string, string[]> = {}): BoardSender {
+export function pcSender(control: () => Wire | null, codes: Codes = {}, { latches = LATCHES, repeats = true }: { latches?: RegExp; repeats?: boolean } = {}): BoardSender {
   const view = shown();
   /** The keys under a finger. */
   const held = new Set<string>();
@@ -83,7 +85,7 @@ export function pcSender(control: () => Wire | null, codes: Record<string, strin
     press(id) {
       if (held.has(id)) return;
       held.add(id);
-      if (LATCHES.test(id)) {
+      if (latches.test(id)) {
         if (waiting.has(id)) over.add(id);
         else send(id, true);
         waiting.delete(id);
@@ -95,14 +97,14 @@ export function pcSender(control: () => Wire | null, codes: Record<string, strin
       // The next key comes before the last one is up when two thumbs are quick: it gets no Shift.
       drop(spent);
       for (const one of waiting) spent.add(one);
-      for (const one of held) if (LATCHES.test(one)) over.add(one);
+      for (const one of held) if (latches.test(one)) over.add(one);
       send(id, true);
-      if (!ONCE.test(id) && codesOf(id).length) repeat(id, REPEAT_AFTER_MS);
+      if (repeats && !ONCE.test(id) && codesOf(id).length) repeat(id, REPEAT_AFTER_MS);
       show();
     },
     release(id) {
       if (!held.delete(id)) return;
-      if (LATCHES.test(id)) {
+      if (latches.test(id)) {
         if (over.delete(id)) send(id, false);
         else waiting.add(id);
         show();
@@ -110,7 +112,7 @@ export function pcSender(control: () => Wire | null, codes: Record<string, strin
       }
       if (repeating?.id === id) stopRepeat();
       send(id, false);
-      if (![...held].some((one) => !LATCHES.test(one))) drop(spent);
+      if (![...held].some((one) => !latches.test(one))) drop(spent);
       show();
     },
     releaseAll() {

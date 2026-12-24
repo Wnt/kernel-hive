@@ -27,6 +27,12 @@ const TYPED = {
   vic20: ['Q', 'W', 'Shift', '2', 'H', 'I'],
   freedos: ['V', 'E', 'R', 'Enter'],
   linux012: ['L', 'S', 'Enter'],
+  // Letters, and a sign behind Shift: at a BASIC prompt, or in a command line.
+  ...Object.fromEntries(['c64', 'c128', 'plus4', 'pet2001', 'cbm8032', 'cbm2', 'oricatmos', 'dragon32', 'bbcmicro', 'armeval', 'amstradcpc', 'msx2', 'svi728', 'svi738', 'svi328', 'msxturbor', 'cpm22', 'mpf2',
+    'apple2', 'apple2e', 'atari800xl'].map((id) => [id, ['H', 'I', 'Shift', '2', 'Shift', '8']])),
+  kc854: ['Q', 'Z', 'Y', 'Shift', '2'], sinclairql: ['H', 'I', 'Shift', '2'], samcoupe: ['H', 'I', 'Shift', '2'],
+  // The first letter is a word of BASIC on these: PRINT "HI.
+  zx81: ['P', 'Shift', 'P', 'H', 'I'], zxspectrum: ['P', 'Symbol Shift', 'P', 'H', 'I'],
 };
 
 const shapes = process.env.SHAPES?.split(',') ?? Object.keys(PAGES);
@@ -89,7 +95,7 @@ async function visit(station, shape) {
   if (shape === 'phone' && TYPED[station]) {
     for (const label of TYPED[station]) {
       await tap(label);
-      if (label === 'Shift') await shot('2-shift-waits');
+      if (/shift$/i.test(label)) await shot('2-shift-waits');
     }
     await page.waitForTimeout(1500);
     await shot('3-typed');

@@ -1,6 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CODE_TO_SCANCODE } from '../../three/guestQuirks';
 import { boardFor } from '.';
 import { keyAt, layoutOf } from './boardLayout';
 import { pcSender, WAITING } from './boardSender';
@@ -11,7 +12,17 @@ const PC = Object.fromEntries([
   'win311', 'win95', 'win2000', 'winxp', 'pcbsd', 'debian22', 'nt4', 'os213', 'nt351', 'win98se', 'beos', 'msdoswin1', 'openbsd', 'win11', 'sculpt',
 ].map((id) => [id, boardFor(id)!]));
 const VIC = boardFor('vic20')!;
-const ALL: [string, Board][] = [...Object.entries(PC), ['vic20', VIC]];
+const HOME = [
+  'vic20', 'c64', 'c128', 'plus4', 'pet2001', 'cbm8032', 'cbm2', 'amiga', 'a1000', 'a3000', 'atarist', 'atari800xl', 'apple2e', 'apple2', 'apple2gs', 'zxspectrum', 'zx81', 'sinclairql', 'bbcmicro',
+  'riscos3', 'amstradcpc', 'oricatmos', 'dragon32', 'samcoupe', 'kc854', 'msx2', 'symbos', 'svi728', 'svi738', 'svi328', 'msxturbor', 'cpm22', 'mpf2',
+];
+const ALL: [string, Board][] = [...Object.entries(PC), ...HOME.map((id): [string, Board] => [id, boardFor(id)!])];
+/** Keys that the real machine has and its emulator does not hear. */
+const DEAF: Record<string, RegExp> = {
+  amiga: /^pad\./, a3000: /^pad\./, atari800xl: /^(Break|Inverse)$/, apple2gs: /^(Clear|pad\.equals)$/, bbcmicro: /^(Break|Pipe)$/, samcoupe: /^pad\.dot$/, kc854: /^Lock$/,
+  riscos3: /^(PrintScreen|ScrollLock|Break|NumLock|Pound|pad\.hash|NumpadDivide)$/, msx2: /^Bar$/, svi728: /^Bar$/, svi738: /^Bar$/, symbos: /^Dead$/, svi328: /^(Select|Print)$/,
+  msxturbor: /^(Under|Cancel|Do|Pause|Select|Numpad(Multiply|Add))$/, mpf2: /^(Logo|Reset|fire\.[lr])$/,
+};
 const PHONE = { wide: 390, high: 844 };
 
 /** A line to the machine that notes what goes down and up. */
@@ -45,11 +56,11 @@ describe('the keyboards', () => {
     }
   });
 
-  it.each(ALL)('%s: a phone reaches every key of the real one', (_, board) => {
+  it.each(ALL)('%s: a phone reaches every key of the real one', (station, board) => {
     const reached = new Set(board.narrow.flatMap(({ keys }) => keys.map(({ id }) => id)));
     // The second key of a pair does what the first does; Gateway's own macro keys do nothing here.
-    const doubles = /^(Shift|Control|Alt|Meta)Right$|^shift\.r$|\.left$|^way\.|^macro\.|^page\.|^Fn/;
-    expect(board.full.keys.map(({ id }) => id).filter((id) => !reached.has(id) && !doubles.test(id))).toEqual([]);
+    const doubles = /^(Shift|Control|Alt|Meta)Right$|^shift\.r$|\.left$|^way\.|^macro\.|^page\.|^Fn|^ctrl\.r$|^symbol\.r$/;
+    expect(board.full.keys.map(({ id }) => id).filter((id) => !reached.has(id) && !doubles.test(id) && !DEAF[station]?.test(id))).toEqual([]);
   });
 
   it.each(ALL)('%s: every key sends something, and lets go of it', (id, board) => {
@@ -63,9 +74,29 @@ describe('the keyboards', () => {
       const downs = sent.filter((one) => one[0] === '+').map((one) => one.slice(1)).sort();
       const ups = sent.filter((one) => one[0] === '-').map((one) => one.slice(1)).sort();
       expect(ups, key).toEqual(downs);
-      const silent = /^macro\.|^way\.5$|^page\.|^Fn/.test(key) || (id === 'vic20' && /^(shift\.[lr]|ctrl|cbm)$/.test(key));
+      // The emulator of the Commodores hears of a held key when another goes down.
+      const silent = /^macro\.|^way\.5$|^page\.|^Fn|^(shift\.[lr]|ctrl|cbm)$/.test(key) || !!DEAF[id]?.test(key);
       expect(downs.length > 0, key).toBe(!silent);
     }
+  });
+});
+
+describe('the keys of an emulator', () => {
+  const files = import.meta.glob<string>('../../../../streamhost/stations/*/*.keymap', { query: '?raw', import: 'default', eager: true });
+  const keymap = (name: string) => files[`../../../../streamhost/stations/${name}.keymap`];
+  const maps = HOME.map((id): [string, string] => [id, keymap(/^a\d000$|^amiga$/.test(id) ? 'fsuae-native/amiga' : `${id}/${id}`)]).filter(([, map]) => map);
+  it('knows the keymaps', () => { expect(maps.length).toBeGreaterThan(22); });
+  it.each(maps)('%s: what a key sends is a key of the machine', (id, map) => {
+    const known = new Set([...map.matchAll(/^0x([0-9a-f]+)\s/gim)].map(([, code]) => parseInt(code, 16)));
+    const board = boardFor(id)!;
+    const missing = board.full.keys.flatMap(({ id: key }) => {
+      const { control, sent } = line();
+      const sender = board.sender(() => control);
+      sender.press(key);
+      sender.releaseAll();
+      return sent.filter((one) => /^\+[A-Z]/.test(one) && !known.has(CODE_TO_SCANCODE[one.slice(1)])).map((one) => `${key}: ${one}`);
+    });
+    expect(missing).toEqual([]);
   });
 });
 

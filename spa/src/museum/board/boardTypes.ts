@@ -6,8 +6,8 @@ export interface Mark {
   text?: string;
   glyph?: Glyph;
   /** A sign that only computer keyboards have (signs.tsx). */
-  sign?: 'win' | 'menu' | 'cbm' | 'upLeft' | 'upRight' | 'downLeft' | 'downRight';
-  /** Two of the VIC-20's graphic signs, side by side on the front of the key (petscii.tsx). */
+  sign?: 'win' | 'menu' | 'cbm' | 'amiga' | 'amigaOpen' | 'apple' | 'appleOpen' | 'command' | 'upLeft' | 'upRight' | 'downLeft' | 'downRight';
+  /** One or two graphic signs of a Commodore, on the front of the key if not `top` (petscii.tsx). */
   signs?: string;
   x: number;
   /** The middle of the print. */
@@ -16,6 +16,10 @@ export interface Mark {
   anchor?: 'start' | 'middle' | 'end';
   /** On the side towards the typist, not on top. */
   front?: boolean;
+  /** Above the key, on the plate that the keys come through. */
+  plate?: boolean;
+  /** Graphic signs on top of the key. */
+  top?: boolean;
   /** In place of the board's ink. */
   ink?: string;
 }
@@ -52,12 +56,15 @@ export interface BoardLook {
   ink: string;
   font: string;
   weight: number;
+  slanted?: boolean;
   /** How far the top of a key lies inside its foot, in pixels: at the sides, behind, and towards the typist. */
   slope: { side: number; back: number; front: number };
   round: number;
   /** The corners of its foot, and the space from key to key, if they are not those of a keyboard with high keys. */
   foot?: number;
   gap?: number;
+  /** The print above each key, on the plate they come through: how high it is. */
+  plate?: number;
 }
 
 export interface BoardSender {

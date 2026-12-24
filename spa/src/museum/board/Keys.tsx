@@ -14,7 +14,7 @@ export function Keys({ page, look, pitch, row, down = NONE }: {
 }) {
   const [w, h] = [page.w * pitch, page.h * row];
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" className="key-board" viewBox={`0 0 ${w} ${h}`} width={w} height={h} fontFamily={look.font} fontWeight={look.weight}>
+    <svg xmlns="http://www.w3.org/2000/svg" className="key-board" viewBox={`0 0 ${w} ${h}`} width={w} height={h} fontFamily={look.font} fontWeight={look.weight} fontStyle={look.slanted ? 'italic' : undefined}>
       <defs>
         <linearGradient id="key-hollow">
           <stop offset="0" stopColor="#000" stopOpacity="0.1" />

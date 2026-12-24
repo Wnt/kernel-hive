@@ -6,7 +6,7 @@ import type { BoardKey, BoardPage, Mark } from './boardTypes';
 /** Sizes of the print, in pixels on a key as wide as a thumb needs. */
 export interface Print { letter: number; pair: number; word: number }
 
-const PAIRS: Record<string, string> = {
+export const PAIRS: Record<string, string> = {
   Backquote: '~`', Digit1: '!1', Digit2: '@2', Digit3: '#3', Digit4: '$4', Digit5: '%5', Digit6: '^6', Digit7: '&7', Digit8: '*8', Digit9: '(9',
   Digit0: ')0', Minus: '_-', Equal: '+=', BracketLeft: '{[', BracketRight: '}]', Backslash: '|\\', Semicolon: ':;', Quote: '"\'', Comma: '<,',
   Period: '>.', Slash: '?/',

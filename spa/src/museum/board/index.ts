@@ -1,7 +1,15 @@
+import { A1000, A3000, A500 } from './amigaBoards';
+import { APPLE_IIE, APPLE_IIE_F2, APPLE_IIGS } from './appleBoards';
+import { ATARI_800XL, ATARI_ST } from './atariBoards';
 import type { Board } from './boardTypes';
+import { ARCHIMEDES, BBC, CPC, DRAGON, ORIC } from './britishBoards';
 import { BEBOX, COMPAQ_386, COMPAQ_INTERNET, COMPAQ_RT101, HP_KU0316, K380, KB216, KB7953, MODEL_F, QUIETKEY_LIGHT, THINKPAD } from './morePcBoards';
 import { COMPAQ, GATEWAY, MODEL_M, QUIETKEY } from './pcBoards';
-import { VIC20 } from './vic20Board';
+import { C128, C64, PLUS4, VIC20 } from './commodoreBoards';
+import { NMS8250, NMS8250_SYMBOS, SV328, SVI728, SVI738, TURBO_R } from './msxBoards';
+import { KAYPRO, KC85, MPF2, SAM } from './otherBoards';
+import { CBM610, CBM8032, PET2001 } from './petBoards';
+import { QL, SPECTRUM, ZX81 } from './sinclairBoards';
 
 /** The machines whose model stands behind one of these keyboards. The others have the page's own (OnScreenKeyboard). */
 const STATIONS: [Board, string[]][] = [
@@ -21,6 +29,38 @@ const STATIONS: [Board, string[]][] = [
   [K380, ['haiku', 'ravynos', 'olo', 'win11']],
   [KB216, ['sculpt', 'serenityos']],
   [VIC20, ['vic20']],
+  [C64, ['c64', 'c64basic']],
+  [C128, ['c128']],
+  [PLUS4, ['plus4']],
+  [PET2001, ['pet2001']],
+  [CBM8032, ['cbm8032']],
+  [CBM610, ['cbm2']],
+  [A500, ['amiga']],
+  [A1000, ['a1000']],
+  [A3000, ['a3000', 'amix']],
+  [ATARI_ST, ['atarist']],
+  [ATARI_800XL, ['atari800xl']],
+  [APPLE_IIE, ['apple2e']],
+  [APPLE_IIE_F2, ['apple2']],
+  [APPLE_IIGS, ['apple2gs']],
+  [SPECTRUM, ['zxspectrum']],
+  [ZX81, ['zx81']],
+  [QL, ['sinclairql']],
+  [BBC, ['bbcmicro', 'armeval']],
+  [ARCHIMEDES, ['riscos3']],
+  [CPC, ['amstradcpc']],
+  [ORIC, ['oricatmos']],
+  [DRAGON, ['dragon32']],
+  [SAM, ['samcoupe']],
+  [KC85, ['kc854']],
+  [NMS8250, ['msx2']],
+  [NMS8250_SYMBOS, ['symbos']],
+  [SVI728, ['svi728']],
+  [SVI738, ['svi738']],
+  [SV328, ['svi328', 'svi328cpm']],
+  [TURBO_R, ['msxturbor']],
+  [KAYPRO, ['cpm22']],
+  [MPF2, ['mpf2']],
 ];
 const BOARDS = new Map(STATIONS.flatMap(([board, ids]) => ids.map((id) => [id, board] as const)));
 

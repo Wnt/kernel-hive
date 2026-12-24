@@ -25,8 +25,8 @@ function rounded(points: Point[], round: number): string {
 }
 
 /** The foot of a key and its top, clockwise from the upper left. */
-function outlines(key: BoardKey, pitch: number, row: number, { side, back, front }: BoardLook['slope'], gap: number) {
-  const [w, h] = [key.w * pitch - gap, key.h * row - gap];
+function outlines(key: BoardKey, pitch: number, row: number, { side, back, front }: BoardLook['slope'], gap: number, plate: number) {
+  const [w, h] = [key.w * pitch - gap, key.h * row - gap - plate];
   const [a, b] = key.notch ? [key.notch.w * pitch, key.notch.h * row] : [0, 0];
   const foot: Point[] = key.notch ? [[a, 0], [w, 0], [w, h], [0, h], [0, b], [a, b]] : [[0, 0], [w, 0], [w, h], [0, h]];
   const inward = ([x0, y0]: Point, [x1, y1]: Point): Point => (y0 === y1 ? [0, x1 > x0 ? back : -front] : [y1 > y0 ? -side : side, 0]);
@@ -40,8 +40,8 @@ function outlines(key: BoardKey, pitch: number, row: number, { side, back, front
 function Print({ mark, box: [x0, y0, w, h], front, look, scale }: { mark: Mark; box: [number, number, number, number]; front: number; look: BoardLook; scale: number }) {
   const ink = mark.ink ?? look.ink;
   // A word stays on its key, however narrow, and is as large as the others on such keys.
-  const size = Math.min(mark.size * scale, mark.text && mark.text.length > 1 ? (w * 0.84) / (Math.max(mark.text.length, 6) * 0.54) : Infinity);
-  const onFront = mark.front || mark.signs;
+  const size = Math.min(mark.size * scale, mark.text && mark.text.length > 1 ? (w * 0.84) / (Math.max(mark.text.length, /..\D$/.test(mark.text) ? 6 : 3) * 0.54) : Infinity);
+  const onFront = mark.front || (mark.signs && !mark.top);
   // Print in the corner of a wide key is as near the edge as on the others.
   const at = { x: x0 + mark.x * (mark.x < 0.4 ? Math.min(w, PRINTED_AT * scale) : w), y: onFront ? y0 + h + front / 2 : y0 + mark.y * h, size };
   if (mark.signs) return <Petscii {...at} signs={mark.signs} ink={ink} />;
@@ -60,17 +60,19 @@ export const KeyCap = memo(function KeyCap({ item, look, pitch, row, depth }: {
   /** 0 up, 1 pressed. */
   depth: number;
 }) {
-  const scale = Math.max(0.8, Math.min(1.35, Math.min(pitch, row * 0.9) / PRINTED_AT)) * (item.h < 0.7 ? 0.75 : 1);
+  const scale = Math.max(0.72, Math.min(1.35, Math.min(pitch, row * 0.9) / PRINTED_AT)) * (item.h < 0.7 ? 0.75 : 1);
   const gap = look.gap ?? 1.5;
+  const plate = (look.plate ?? 0) * scale;
   const slope = { side: look.slope.side * scale, back: look.slope.back * scale, front: look.slope.front * scale };
-  const { foot, top } = outlines(item, pitch, row, slope, gap);
+  const { foot, top } = outlines(item, pitch, row, slope, gap, plate);
   const tone = look.tones[item.tone];
   const cap = rounded(top, look.round * scale);
   // The print of an L stands on its wide part.
   const [x0, y0] = top[0];
   const box: [number, number, number, number] = [x0, y0, top[1][0] - x0, top[2][1] - y0];
   return (
-    <g role="button" aria-label={item.name} transform={`translate(${(item.x * pitch + gap / 2).toFixed(1)} ${(item.y * row + gap / 2).toFixed(1)})`}>
+    <g role="button" aria-label={item.name} transform={`translate(${(item.x * pitch + gap / 2).toFixed(1)} ${(item.y * row + gap / 2 + plate).toFixed(1)})`}>
+      {item.marks.filter((mark) => mark.plate).map((mark) => <Print key={mark.text} mark={mark} box={[0, -plate, item.w * pitch - gap, plate]} front={0} look={look} scale={scale} />)}
       <g className="key-cap" style={{ transform: `translateY(${depth * TRAVEL}px)` }}>
         <path d={rounded(foot, look.foot ?? 3)} fill={darker(tone, 0.28)} />
         {!look.foot && foot.map((from, i) => {
@@ -82,7 +84,7 @@ export const KeyCap = memo(function KeyCap({ item, look, pitch, row, depth }: {
         <path d={cap} fill={tone} />
         <path d={cap} fill="url(#key-hollow)" />
         {depth > 0 && <path d={cap} fill="#7fa9dc" opacity={0.25 + 0.35 * depth} />}
-        {item.marks.map((mark, i) => <Print key={i} mark={mark} box={box} front={slope.front} look={look} scale={scale} />)}
+        {item.marks.map((mark, i) => !mark.plate && <Print key={i} mark={mark} box={box} front={slope.front} look={look} scale={scale} />)}
       </g>
     </g>
   );

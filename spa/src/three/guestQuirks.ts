@@ -100,6 +100,8 @@ export const KEYSYM_TO_SCANCODE: Record<number, number> = {
   // to the launcher — framebuffer-confirmed).
   0x1008ff18: EXT | 0x32,
   0xff8d: EXT | 0x1c,    // KP_Enter
+  0xffaa: 0x37,          // KP_Multiply
+  0xffaf: EXT | 0x35,    // KP_Divide
   0xffe1: 0x2a,          // Shift_L
   0xffe2: 0x36,          // Shift_R
   0xffe3: 0x1d,          // Control_L
