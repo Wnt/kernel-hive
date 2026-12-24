@@ -71,6 +71,11 @@ _HASHED_ASSET = re.compile(r"^/(?:staging/[a-z0-9-]{1,24}/)?assets/[^/]+-[A-Za-z
 _HALL_RELEASE = re.compile(r"^/hall/[0-9a-f]{12}/")
 
 
+# Drafts for review (webroot/drafts-<hex>/): the full-quality files are for
+# keeping, so the browser saves them; the small ones beside them still play in it.
+_DRAFT_DOWNLOAD = re.compile(r"/drafts-[0-9a-f]+/[A-Za-z0-9_-]+-full\.[a-z0-9]+")
+
+
 _HALL_MODEL = re.compile(r"^/hall/([0-9a-f]{12})/(hq/[A-Za-z0-9_.-]+)$")
 
 
@@ -362,6 +367,9 @@ def serve_static(handler, path):
         handler.end_headers()
         return
     extra = {"ETag": etag, "Last-Modified": last_mod, "Cache-Control": cache_ctl} if cache_ctl is not None else {}
+
+    if _DRAFT_DOWNLOAD.fullmatch(path):
+        extra["Content-Disposition"] = f'attachment; filename="{target.name}"'
 
     # HTTP Range (single "bytes=start-end") — lets <video> scrub/seek without
     # pulling the whole clip. Absent/malformed/multi-range headers fall
