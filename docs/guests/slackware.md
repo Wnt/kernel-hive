@@ -205,6 +205,30 @@ outlive it:
   names appended, or telnetd answers, accepts `root`, and silently rejects the
   login — which reads as a broken daemon and is not.
 
+## Printing to hpm477
+
+Slackware prints to the museum's HP Color LaserJet M477 (`hpm477`,
+`10.99.0.50`) since 2026-12-24. `lpr` and `lpd` came with the release; `rc.M`
+starts the daemon.
+
+- `/etc/printcap` has one queue, `lp` (also `hpm477`). Its device is
+  `/dev/null`: the input filter `/usr/local/bin/hpsend` sends the job itself, to
+  the printer's raw port 9100. So no LPD banner sheet follows the page.
+- `hpsend` is `scripts/build-guests/common/hpsend.c`, compiled in the guest with
+  its own gcc. PostScript and PCL go through unchanged; plain text gets a
+  carriage return at each line feed and a form feed at the end.
+- The spool directory `/var/spool/lpd/hpm477` is `root.lp`, mode 775, and holds
+  an empty `lock` file.
+
+**From the desktop:** open `xv`, press Ctrl-P, click **Color**, then **Ok** in the
+PostScript window. The command `lpr` is already there. Click the buttons: Return
+does nothing in these windows. The page lay in the bin 25 s after the click.
+From a shell, `lpr <file>` prints text or PostScript.
+
+**Recapture:** `checkpoint-guard recapture slackware` can refuse with
+"framebuffer did not move". Give it a `CPG_DIRTY_CMD` that opens a window, such
+as `xv`, and it passes.
+
 ## Checkpoint
 
 Baked 2026-09-03 by the golden stream on a sandbox clone of the pristine composed

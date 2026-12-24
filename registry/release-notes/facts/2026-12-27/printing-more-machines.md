@@ -1,10 +1,15 @@
 # printing: faster pages, and more machines that print — facts for release notes
 
 **What changed:** a page from Windows 95 now lies in the printer's bin 13 s after
-the visitor prints it; it took 35 s. Printing also works on a new machine:
+the visitor prints it; it took 35 s. Printing also works on new machines:
 
 - **Rhapsody 5.1** (`rhapsody`): every program's Print panel, with the museum's
   HP Color LaserJet M477 already chosen.
+- **Slackware 3.4** (`slackware`): xv prints its picture in colour with Ctrl-P, and
+  `lpr` prints text and PostScript from a shell.
+- **SuSE Linux 6.4** (`suse64`): Netscape prints with Alt-P, in colour.
+- **NetBSD 1.4.1** (`netbsd14`): the text browser Lynx lists the printer under `p`.
+- **PC-BSD** (`pcbsd`): every KDE program's print window has the printer chosen.
 
 **Since:** 24 December 2026.
 

@@ -94,6 +94,26 @@ handshake CHECK on start (`x11warp-bootstrap.log`: `ok`, or `STALE GOLDEN`
 if the grant or the display is gone — recapture with `checkpoint-guard
 recapture netbsd14`, see below).
 
+## Printing to hpm477
+
+NetBSD prints to the museum's HP Color LaserJet M477 (`hpm477`, `10.99.0.50`)
+since 2026-12-24, with its own `lpr` and `lpd` (`lpd=YES` in `/etc/rc.conf`).
+
+- `/etc/printcap` has one queue, `lp` (also `hpm477`), with the device
+  `/dev/null` and the input filter `/usr/local/bin/hpsend`. The filter sends the
+  job to the printer's raw port 9100, so no LPD banner sheet follows the page.
+- `hpsend` is `scripts/build-guests/common/hpsend.c`, compiled in the guest.
+  PostScript and PCL go through unchanged; plain text gets a carriage return at
+  each line feed and a form feed at the end.
+- `/usr/local/lib/lynx.cfg` ends with
+  `PRINTER:HP Color LaserJet M477:lpr %s:FALSE`, so Lynx lists the printer.
+
+**From the desktop:** with the pointer over Lynx, press Tab to leave the search
+field, then `p`; move down to **HP Color LaserJet M477** and press Return. The
+page lay in the bin 12 s later. From the xterm, `lpr <file>`.
+
+A typed filter must go through `sh`: root's shell is `csh`, which expands `!`.
+
 ## Checkpoint
 
 `golden` in `disk.qcow2` (the only block device), recaptured **2026-12-23** after a

@@ -87,6 +87,32 @@ The x11warp slirp NIC runs `restrict=on`, so the guest has no route off the box.
 pf carries the two `em1` pass rules; the KWallet wizard must be finished with the
 wallet UNCHECKED or Kopete forgets its password.
 
+## Printing to hpm477
+
+PC-BSD prints to the museum's HP Color LaserJet M477 (`hpm477`, `10.99.0.50`)
+since 2026-12-24, through the CUPS 1.3.7 that it came with:
+
+```
+lpadmin -p hpm477 -E -v socket://10.99.0.50:9100 -D "HP Color LaserJet M477" \
+  -P /usr/local/share/ppd/HP/HP_Color_LaserJet_CM1015-ps.ppd.gz -o PageSize=A4
+lpadmin -d hpm477
+```
+
+- The driver is HP's own PostScript PPD for the CM1015, a small colour printer of
+  the same kind. Name the file with `-P`: `lpinfo -m` reads all 14 000 PPDs on
+  the disk and does not come back in two minutes.
+- `/usr/bin/lp`, `lpr`, `lpq` and `lprm` are links to the CUPS commands in
+  `/usr/local/bin`. The BSD originals look for `lpd`, which does not run here;
+  they are kept as `*.bsd`.
+
+**From the desktop:** Ctrl-P in Konqueror, KWrite or another KDE program, then
+**Print**; the printer is already chosen. The Apple home page came out in colour
+in 28 s.
+
+**Before a recapture,** look at the picture. Ctrl-F1 and Ctrl-F2 do not switch
+desktops here: they type into the Konsole. HiveBot can open a chat window at any
+time. A click on the Konsole's taskbar button repaints a stained window.
+
 ## Checkpoint
 
 Re-baked 2026-09-03 (phase 3, retronet) on a sandbox clone with the station

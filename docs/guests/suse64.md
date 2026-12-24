@@ -132,6 +132,28 @@ Golden (KDE): `savevm golden` 79.6 MiB, VM_CLOCK 0:01:21, baked 2026-09-03 06:57
 captured straight off QEMU's dbus display and input goes straight in through
 QMP plus the x11warp loopback — no kiosk, bridge or second VM in the path.
 
+## Printing to hpm477
+
+SuSE prints to the museum's HP Color LaserJet M477 (`hpm477`, `10.99.0.50`)
+since 2026-12-24. `lpr` is installed and `lpd` starts at boot.
+
+- `/etc/printcap` has one queue, `lp` (also `hpm477`), with the device
+  `/dev/null` and the input filter `/usr/local/bin/hpsend`. The filter sends the
+  job to the printer's raw port 9100, so no LPD banner sheet follows the page.
+- `hpsend` is `scripts/build-guests/common/hpsend.pl`. PostScript and PCL go
+  through unchanged; plain text gets a carriage return at each line feed and a
+  form feed at the end.
+- The spool directory `/var/spool/lpd/hpm477` is `root.lp`, mode 775, and holds
+  an empty `lock` file.
+
+**From the desktop:** raise Netscape from the taskbar, press Alt-P and click
+**Print**. The command `lpr` and **Color** are already chosen. From the konsole,
+`lpr <file>` prints text or PostScript.
+
+**Typing into this guest:** wait until GtkICQ has signed in after a restore (about
+10 s), then click in the konsole. The new ICQ window takes the focus, and what
+was being typed goes to it.
+
 ## Known gaps / next
 
 - **Not yet measured:** key pacing (fleet floor 40/40 shipped), audio (none
