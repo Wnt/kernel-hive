@@ -9,7 +9,7 @@ const FINGER_MS = 90;
 /** The panel has to see a press before it is let go of. */
 const TAP_MS = 80;
 /** Millimetres one draws a sheet out of the bin before it is taken. */
-const PULL = 50;
+const PULL = 40;
 /** And so many pixels under a finger, which is less steady, however far off the printer stands. */
 const FINGER_PULL_PX = 56;
 const HOVER_MS = 40;
