@@ -11,7 +11,7 @@ into.
 |---|---|
 | Registry | `registry/stations/c64basic.json` — slot 226, udp 54226, VMID label 226, `SH_X11_DISPLAY :126` (bookkeeping; there is no X) |
 | Station dir | `/data/vms/streamhost/stations/c64basic/` — `sta/golden.vsf`, `station.env`, `x11-runtime.sh`, `fb.shm`, `ctl.sock`, `audio.fifo` |
-| Binary | `/data/vms/streamhost/assets/c64basic/vice-native/bin/x64sc`, sha256 `265d8c76…bf1c213c` |
+| Binary | `/data/vms/streamhost/assets/c64basic/vice-native/bin/x64sc`, sha256 `aa8cc76a84b5…` |
 | Launcher | the shared `streamhost/stations/vice-native/x11-runtime.sh` |
 | Builder | `scripts/build-guests/tiles/c64basic.sh` (`stage`, `bake`, `all`) |
 | Engine docs | [`lab/research/vice-daemon-plane.md`](../lab/research/vice-daemon-plane.md), [`lab/DEBRIDGE-HANDOVER.md`](../lab/DEBRIDGE-HANDOVER.md) |
@@ -29,7 +29,7 @@ on the fork commit. There is no `ASSETS-MANIFEST.md` row and no
 stage` copies `bin/x64sc` (+ `petcat`) and the `common`, `DRIVES` and `C64`
 data trees from `/data/vms/streamhost/assets/c64/vice-native/`, and refuses
 unless the sha256 matches. That build is the fork
-`github.com/Wnt/vice` `kernel-hive/integrated` @ `d518f3db` (the pin in
+`github.com/Wnt/vice` `kernel-hive/integrated` @ `a860283f` (the pin in
 `build-vice-native.sh`), the same one vic20 and c128 run.
 
 It is a **copy in this station's own asset dir**, never a shared path. The
@@ -73,7 +73,8 @@ The checkpoint belongs to this binary and these args together (AGENTS.md rule
   is it renamed into `sta/golden.vsf`; an existing golden is replaced only with
   `--force` and kept as `golden.vsf.prev`.
 - **Combination:** `golden.vsf` sha256 `1c4207e5…1e3d7113` (193 261 B) + x64sc
-  `265d8c76…bf1c213c` + `-model c64 -VICIIdsize`.
+  `265d8c76…bf1c213c` + `-model c64 -VICIIdsize`. It also restores under the
+  later binaries, last checked 2026-12-24 with `aa8cc76a84b5…`.
 - **checkpoint-guard does not cover this station.** It refuses every
   `SH_RESET_MODE=relaunch` runtime ([`checkpoint-guard.md`](../lab/checkpoint-guard.md)
   "Runtimes refused"), so the builder's bake is this station's guard: write
@@ -122,6 +123,18 @@ since 2026-10-04: the real editor typed Quick Draw on the live station, RUN
 turned the screen red, LIST was exact (line 40's `+` included), and Restore to
 golden brought READY back (`live-smoke-*.png`). Evidence:
 `/data/vms/streamhost/stations/c64basic/evidence/shift-lead-2026-10-04/`.
+
+**RUN/STOP + RESTORE works since 2026-12-24** (fork `a860283ff3`): hold Esc and
+press Page Up, or press STOP+RESTORE on the on-screen keyboard. Two causes had
+kept it dead. Under `VICE_CTL_KEY_EXCL` a press waits until no other key is
+down, so RESTORE waited for RUN/STOP to come up; a driver that waits for each
+answer saw this as a frozen machine, although the machine ran on. And the NMI
+handler reads the STOP flag of the last jiffy interrupt, so both keys in one
+frame are too fast: `vicectl` holds RESTORE back for one key hold. The same
+binary generation runs c64, vic20 and c128. On c128, 15 of 16 presses worked;
+the odd one falls into the KERNAL's own keyboard scan, so press again. The
+goldens were not rebaked: they restore under the new binaries. The binaries
+before it are kept beside them as `*.pre-restorekey`.
 
 - **`keyboard.letterCase: upper-only`** and **`typeIn.case: unshifted`**: a
   shifted letter in the power-on character set is a PETSCII graphics glyph.

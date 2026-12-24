@@ -39,7 +39,7 @@
           ]
         },
         {
-          "note": "No key stops a running program here. If one never ends, use Reset."
+          "note": "End is the RUN/STOP key: it stops a running program."
         }
       ]
     },

@@ -9,7 +9,7 @@
 import type { KeyboardProfile } from './keyTypes';
 import { XK } from '../../three/useStreamControl';
 import {
-  tap, latch, macro, ch, dn, up, press, F, fkeyRow, CBM_C, chord, ctrlChar,
+  tap, latch, macro, ch, dn, up, press, F, fkeyRow, CBM_C, RUNSTOP_RESTORE, chord, ctrlChar,
   ARROWS, CAD, NAV, MODS, CTRL_LATCH, ALT_TAB, ALT_F4, ctrlEsc, XF86_HOMEPAGE,
 } from './keyboardProfiles';
 import { EDIT_NAV, prtsc, SCRLK, PAUSE, BREAK, ALT_PRTSC, withoutPause } from './pcSpecialKeys';
@@ -398,7 +398,8 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
     family: 'c64',
     rows: [[
       tap('runstop', 'RUN/STOP', XK.Escape, { hint: 'RUN/STOP (VICE: Esc)' }),
-      tap('restore', 'RESTORE', XK.Prior, { hint: 'RESTORE (VICE: PageUp)' }),
+      macro('warmstart', 'STOP+RESTORE', RUNSTOP_RESTORE,
+        { hint: 'RUN/STOP held, then RESTORE — clears the screen and brings BASIC back' }),
       tap('cbm', 'C=', XK.Tab, { hint: 'Commodore key (VICE: Tab)' }),
       latch('ctrl', 'Ctrl', XK.Control_L),
       tap('ret', '⏎', XK.Return),
@@ -435,8 +436,8 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
     ]],
     moreRows: [[
       tap('cbm', 'C=', XK.Tab, { hint: 'Commodore key (VICE: Tab)' }),
-      tap('runstop', 'RUN/STOP', XK.Escape, { hint: 'RUN/STOP (VICE: Esc)' }),
-      tap('restore', 'RESTORE', XK.Prior, { hint: 'RESTORE (VICE: PageUp)' }),
+      tap('runstop', 'RUN/STOP', XK.End, { hint: 'RUN/STOP — stops a running program (VICE: End)' }),
+      tap('esc', 'ESC', XK.Escape, { hint: 'The Plus/4’s own ESC key' }),
       latch('ctrl', 'Ctrl', XK.Control_L),
     ], fkeyRow(1, 8)],
   },
@@ -470,7 +471,8 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
     // end-to-end scancode path on this station yet, and a dead key is silent
     // through the whole pipeline.
     moreRows: [[
-      tap('restore', 'RESTORE', XK.Prior, { hint: 'RESTORE (VICE: PageUp)' }),
+      macro('warmstart', 'STOP+RESTORE', RUNSTOP_RESTORE,
+        { hint: 'RUN/STOP held, then RESTORE — clears the screen and brings BASIC back' }),
     ], fkeyRow(1, 8)],
   },
 

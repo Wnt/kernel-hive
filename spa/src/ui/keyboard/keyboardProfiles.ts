@@ -79,6 +79,9 @@ export const fkeyRow = (from: number, to: number): KeyRow => {
 /** C= held across a C — the Plus/4 suite's "open the command prompt" chord. */
 export const CBM_C: MacroStep[] = [dn(XK.Tab), ...press(0x63), up(XK.Tab)];
 
+/** RESTORE pressed while RUN/STOP is held: the Commodore warm start. Neither key does it alone. */
+export const RUNSTOP_RESTORE: MacroStep[] = [dn(XK.Escape), ...press(XK.Prior), up(XK.Escape)];
+
 /** ZX Spectrum SYMBOL SHIFT (host right shift) held across one unshifted key. */
 export const sym = (id: string, label: string, c: string): KeyDef =>
   macro(id, label, [dn(XK.Shift_R), ...press(c.charCodeAt(0)), up(XK.Shift_R)],
