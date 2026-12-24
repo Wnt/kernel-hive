@@ -136,11 +136,23 @@
       "number": "408 555 0108",
       "socket": "/data/vms/streamhost/stations/pcbsd/com1.sock",
       "left_as": "E0&C0&D2M0+FCLASS=1;S0=1S7=120"
+    },
+    {
+      "name": "nt4",
+      "station": "nt4",
+      "title": "Windows NT 4.0",
+      "number": "408 555 0196",
+      "socket": "/data/vms/streamhost/stations/nt4/com1.sock",
+      "defaults": { "late_connect": true }
+    },
+    {
+      "name": "freedos",
+      "station": "freedos",
+      "number": "408 555 0106",
+      "socket": "/data/vms/streamhost/stations/freedos/com1.sock"
     }
   ],
   "reserved": {
-    "nt4": "408 555 0196",
-    "freedos": "408 555 0106",
     "win11": "408 555 0111",
     "macosx": "408 555 0103",
     "nextstep": "408 555 0133",

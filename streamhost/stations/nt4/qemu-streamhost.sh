@@ -106,6 +106,7 @@ nohup /opt/qemu-cirrusfix2/bin/qemu-system-i386 \
   -netdev tap,id=n0,ifname=nt4rn0,script=no,downscript=no -device pcnet,netdev=n0,mac="$RN_NT4_MAC" \
   -display dbus,p2p=on \
   "${LOADVM[@]}" \
+  -chardev socket,id=com1,path=$D/com1.sock,server=on,wait=off -serial chardev:com1 \
   -qmp unix:$D/qmp.sock,server=on,wait=off \
   -pidfile $D/qemu.pid \
   >"$D/qemu.log" 2>&1 &

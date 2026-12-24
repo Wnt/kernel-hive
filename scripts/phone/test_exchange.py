@@ -50,6 +50,9 @@ class FakeModem:
         self.mode, self.wait = "wait", {"kind": "frh", "mod": mod, "until": None}
         return "async"
 
+    def _answer(self):
+        self.call = "up"
+
     def _hangup(self):
         self.offhook, self.call, self.mode, self.wait = False, None, "cmd", None
         self.cmds.append("at=2 hangup")
@@ -192,6 +195,14 @@ class SlowPrinter(unittest.TestCase):
         exchange.ModemLine(cfg | {"left_as": "E0S0=1"}, lambda number: modem)
         modem.dte_in.assert_called_once_with(b"ATE0S0=1\r", 0)
         modem.take_out.assert_called_once_with()  # its OK is not for the guest
+
+    def test_the_connect_of_an_answer_can_wait_for_the_tone(self):
+        for late, wait in ((False, 0.0), (True, 3.0)):
+            self.m.late_connect, self.m.xoff_until = late, 0.0
+            self.m.now, self.m.line_end, self.m.call = 0, 3 * exchange.NS, "ringing-in"
+            with unittest.mock.patch("time.monotonic", return_value=100.0):
+                self.m._answer()
+            self.assertEqual(self.m.xoff_until, 100.0 + wait if late else 0.0)
 
     def test_a_line_of_one_page_says_so(self):
         for one_page, said in ((False, 0x4F), (True, 0x2F)):

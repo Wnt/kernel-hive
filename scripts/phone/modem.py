@@ -42,11 +42,14 @@ def museum_modem(base):
       long the card is: it has one page, always. Windows 2000 and FaxWorks throw such a
       page away and the printer reports an error. With `one_page` the line carries "that
       was the last page" (EOP) in its place.
+    * WinFax waits 4 s for the end of its first frames. The library takes them while the
+      answering tone still sounds, and they end too late. With `late_connect` the CONNECT
+      comes after the tone, as a real modem gives it.
     """
 
     class MuseumModem(base):
         dialled = ""
-        one_page = False  # exchange.json, "defaults"
+        one_page = late_connect = False  # exchange.json, "defaults"
         _begun = ""  # the parts of a number that ended in `;`
         _tx_ends = 0  # when the transmission on the line ends (the unit's clock)
         _said_ok = False  # its OK is out, its end is not
@@ -62,6 +65,12 @@ def museum_modem(base):
                 return None
             self.dialled = number
             return super()._dial(number)
+
+        def _answer(self):
+            result = super()._answer()
+            if self.late_connect and self.call == "up":
+                self.xoff_until = time.monotonic() + (self.line_end - self.now) / NS
+            return result
 
         def dte_in(self, data, now):
             if self.mode not in ("data-tx", "c2data"):  # there every byte is a page's
