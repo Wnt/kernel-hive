@@ -23,6 +23,14 @@
       "title": "Magic Cap"
     },
     {
+      "name": "win311",
+      "station": "win311",
+      "title": "Windows 3.11",
+      "number": "408 555 0131",
+      "socket": "/data/vms/streamhost/stations/win311/com1.sock",
+      "wake": "/data/vms/streamhost/stations/win311/wake.sock"
+    },
+    {
       "name": "win95",
       "station": "win95",
       "title": "Windows 95",
@@ -59,7 +67,6 @@
     }
   ],
   "reserved": {
-    "win311": "408 555 0131",
     "debian22": "408 555 0122",
     "redhat62": "408 555 0162",
     "suse64": "408 555 0164",

@@ -30,7 +30,7 @@ if [ -r "$RN_LOCAL_ENV" ]; then
 fi
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
 sleep 0.3
-rm -f "$D/qmp.sock" "$D/qemu.pid" "$D/serial.sock"
+rm -f "$D/qmp.sock" "$D/qemu.pid" "$D/serial.sock" "$D/wake.sock" "$D/com1.sock"
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 LOADVM=""
@@ -46,6 +46,10 @@ BIOS=/data/vms/streamhost/firmware/bios-256k-int16if.bin
   echo "win311: missing $BIOS — run scripts/provision/build-seabios-int16if.sh" >&2
   exit 1
 }
+# COM1 is the pointer agent's line, shared with the telephone exchange: idle
+# Windows sleeps so deeply here that a fax program misses the modem's answers,
+# so the exchange writes line feeds to wake.sock while a call is up. COM2 is the
+# fax modem (docs/lab/MUSEUM-PHONE.md).
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
 nohup qemu-system-i386 \
   -name streamhost-win311 \
@@ -61,7 +65,9 @@ nohup qemu-system-i386 \
   \
   -drive file=$D/win311-golden.qcow2,format=qcow2,if=ide -drive file=$D/games-golden.qcow2,format=qcow2,if=ide,index=1 -netdev tap,id=n0,ifname=win311rn0,script=no,downscript=no -device ne2k_pci,netdev=n0,mac="$RN_WIN311_MAC" \
   -chardev socket,id=ser0,path=$D/serial.sock,server=on,wait=off \
-  -serial chardev:ser0 \
+  -chardev socket,id=wake,path=$D/wake.sock,server=on,wait=off \
+  -chardev hub,id=com,chardevs.0=ser0,chardevs.1=wake -serial chardev:com \
+  -chardev socket,id=com1,path=$D/com1.sock,server=on,wait=off -serial chardev:com1 \
   -qmp unix:$D/qmp.sock,server=on,wait=off \
   -pidfile $D/qemu.pid \
   >"$D/qemu.log" 2>&1 &

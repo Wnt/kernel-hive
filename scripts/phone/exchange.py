@@ -51,6 +51,7 @@ POLL_IDLE_S = 0.4  # nothing is up: only "did the printer go off hook"
 LEASE_REFRESH_S = 15.0
 RETRY_S = 2.0
 WAKE_S = 0.02
+BUSY_S = 30.0
 SETTLE_S = 90.0  # the lease outlives the call: the guest files the page 30 to 45 s after it
 NS = 1_000_000_000
 
@@ -86,6 +87,7 @@ class ModemLine:
         self.wake = cfg.get("wake", "")  # a socket whose bytes keep the guest from idling
         self.waker: socket.socket | None = None
         self.next_wake = 0.0
+        self.busy_until = 0.0  # its program spoke to the modem a moment ago
         self.logged = 0
         self.next_try = 0.0
 
@@ -401,6 +403,7 @@ class Exchange:
         if not data:
             self.close_serial(ln)
             return
+        ln.busy_until = time.monotonic() + BUSY_S
         now = ln.modem.now
         if ln.patch is not None:
             now = ln.patch.now()
@@ -442,7 +445,7 @@ class Exchange:
                     self.lose_unit(e)
             self.poll_patches()
             for ln in self.lines:
-                if ln.patch or ln is self.owner or ln.station in self.awake:
+                if ln.patch or ln is self.owner or time.monotonic() < ln.busy_until:
                     ln.keep_awake(time.monotonic())
             if self.up and time.monotonic() >= next_poll:
                 try:

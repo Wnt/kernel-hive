@@ -40,6 +40,11 @@ nothing converts or stores the page between them.
 - **XOFF is a pause, five seconds at most**, and never page data.
 - **The phone wakes a paused station.** While a call is up, and 90 s after, the exchange
   holds the station's wake lease.
+- **A guest that sleeps too deeply is kept awake.** Windows for Workgroups 3.11 reads its
+  serial port only when something else wakes it, and its fax program then misses the
+  answers of its own modem. Its line has `wake` in `exchange.json`: a second socket on the
+  pointer agent's port (a QEMU `hub`), where the exchange writes a line feed every 20 ms
+  during a call and 30 s after the last modem command. The agent ignores an empty line.
 - **A station restart is not a modem reset.** The modem keeps the guest's settings when
   the serial socket closes, because a guest restored from its checkpoint believes the
   settings it made are still in force.
@@ -51,6 +56,7 @@ nothing converts or stores the page between them.
 | (408) 555-0150 | `hpm477` | the printer's own fax |
 | (408) 555-0197 | `magiccap`, COM2 | Microsoft Fax in the Windows 98 under Magic Cap |
 | none | `magiccap`, COM1 | Magic Cap's own fax, which only calls out |
+| (408) 555-0131 | `win311`, COM2 | Microsoft At Work Fax, in Mail |
 | (408) 555-0195 | `win95` | Microsoft Fax, in the Inbox |
 | (408) 555-0198 | `win98se` | Microsoft Fax from the Windows 98 CD (`tools/oldwin95/message`) |
 | (408) 555-0120 | `win2000` | the Fax Service |
@@ -58,8 +64,7 @@ nothing converts or stores the page between them.
 | (408) 555-0140 | `os2warp`, COM2 | FaxWorks for OS/2 2.00.01 (IBM Developer Connection 8) |
 
 Every other machine that could have a fax program has its number already, under
-`reserved` in `exchange.json`; a caller gets no answer there. `win311` (0131) is tried and
-does not work yet: Windows for Workgroups reads its port only while bytes keep coming.
+`reserved` in `exchange.json`; a caller gets no answer there.
 A phone book holds only machines that answer, so a reserved number is in none.
 
 Magic Cap 1.0 has no fax reception (its program holds `AT+FTH`, `+FRH` and `+FTM`, and
@@ -84,12 +89,13 @@ line has `one_page` and the exchange passes on "that was the last page". Without
    and never needs a number. `phonebook.py --station <id> DIR` writes the file for FaxWorks
    (`FAX.PBK`, its own format) and for the Windows Address Book (`MUSEUM.CSV`: File,
    Import, Other Address Book). Microsoft Fax on 95 and 98 has no import: type the entries
-   once (Address Book, New Entry, Fax) and copy the `.pab` file to the other one.
+   once (Address Book, New Entry, Fax) and copy the `.pab` file to the other one. Mail in
+   3.11 has none either: Mail, Address Book, New, Microsoft At Work Fax.
    The printer needs nothing: its launcher writes the book through the printer's web page
    after every start (`phonebook.py --printer`, unit `kh-hpm477-phonebook`), so neither its
    seed nor its checkpoint knows the names.
 4. Leave the fax program running in the checkpoint. Microsoft Fax answers only while the
-   Inbox is open, FaxWorks only while its window exists (minimised is enough) and after
+   Inbox is open (Mail in 3.11, minimised is enough), FaxWorks only while its window exists (minimised is enough) and after
    Fax, Receive, All calls. The Windows 2000 and XP services need no window.
 5. Turn the guest's own power saving off: Windows 98 switches its monitor off after 15
    minutes, and a call then finds a black screen.
