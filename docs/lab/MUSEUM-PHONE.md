@@ -154,10 +154,10 @@ puts the scripts in `/usr/local/bin` and `conf.<station>` in `/etc/museumfax`;
 A visitor who is not signed in uses a copy of a machine, and a copy is kept apart
 from everything else. Its modem socket is in its own folder, where nobody
 answers, and its disk is an older one without the fax programs. The 3D hall
-therefore puts away the paper fax guides of the machines in `WALKIN_OS_IDS` for
-those visitors (`Manuals.putAway`, called from `MuseumView.tsx`). A signed-in
-user sees them. If one of those guides ever tells of something else than faxing,
-that rule needs another look.
+therefore puts away every paper guide that is about faxing alone (`FAX_GUIDES`, checked by
+`manuals.test.ts`) for those visitors, on the machines they cannot use as well
+(`Manuals.putAway`, called from `MuseumView.tsx`). A signed-in user sees them. Magic Cap's
+and FreeDOS's guides have other pages and stay.
 
 The copies are read from the station's own launcher, so a modem added to a
 station named in `registry/walkin/` changes them too, and can stop new ones from

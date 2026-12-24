@@ -37,6 +37,8 @@ const EYE = 1.6; // as high as the visitor's eyes
 const ONTO = { perq: 0.05 };
 /** Half the width a visitor with a wide screen sees of what is a metre away, with a little to spare. */
 const VIEW = 0.61;
+/** And how far to the left, for each metre away, a phone held upright shows, turned as it is for the card. */
+const PHONE = 0.48;
 /** Where leads go through the table. */
 const HOLES = JSON.parse(readFileSync(join(ROOT, 'blender/halls/loose-ends.json')));
 
@@ -221,11 +223,12 @@ function best({ above, xs, zs }, onto, card, eye) {
     for (let x = xs[0]; x <= xs[1]; x += 0.02) {
       for (let z = zs[0]; z <= zs[1]; z += 0.02) {
         // Neither before the card, where it would hide its words, nor behind it.
-        if (card && Math.abs(x - card.x) < 0.2 && z > card.z - 0.34 && z < card.z + 0.3) continue;
+        if (card && Math.abs(x - card.x) < 0.2 && z > card.z - 0.6 && z < card.z + 0.3) continue;
         const y = lies(above, onto, x, z, turn);
         if (y === null || (onto && (y < onto[0] || y > onto[1]))) continue;
         if (sheetOf(turn, 0).some(([a, b]) => Math.abs(x + a - eye.x) > VIEW * (eye.z - z - b))) continue;
-        const cost = (zs[1] - z) + 0.4 * Math.abs(x - 0.35) + (x < 0 ? 0.08 : 0) + (turn > 1 ? 0.3 : 0) + (turn ? 0 : 0.01);
+        const cut = card && sheetOf(turn, 0).some(([a, b]) => eye.x - x - a > PHONE * (eye.z - z - b));
+        const cost = (zs[1] - z) + 0.4 * Math.abs(x - 0.35) + (x < 0 ? 0.08 : 0) + (turn > 1 ? 0.3 : 0) + (turn ? 0 : 0.01) + (cut ? 0.4 : 0);
         found.push({ cost, spot: [x, y + DESK, z, turn], y });
       }
     }

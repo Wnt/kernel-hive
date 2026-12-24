@@ -18,7 +18,7 @@ interface Trip {
   way?: number;
 }
 
-const EYE = 1.6;
+export const EYE = 1.6;
 const PACE = { walk: 2.8, run: 5.6 };
 const WALKING_FOV = 68;
 const smooth = (t: number) => { const k = Math.min(1, Math.max(0, t)); return k * k * (3 - 2 * k); };

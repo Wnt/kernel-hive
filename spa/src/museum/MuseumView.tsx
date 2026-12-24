@@ -10,6 +10,7 @@ import ExhibitPoster from '../ui/ExhibitPoster';
 import { mayDrive } from '../ui/grid/exhibitAccess';
 import { PRINTER_STATION } from '../ui/grid/printPlane';
 import { WALKIN_OS_IDS } from '../walkin/fixture';
+import { FAX_GUIDES } from './faxGuides';
 import { brochureOf, exhibitRows } from './exhibits';
 import Finder from './Finder';
 import { Hall } from './hall/engine';
@@ -190,7 +191,7 @@ function Visit({ tour, onError }: {
   }, [lineup, lost, onError, tour]);
 
   // A visitor's copy has no line to the museum's telephone exchange, and these guides tell of faxing.
-  useEffect(() => { if (open) hall.current?.manuals.putAway(stranger ? WALKIN_OS_IDS : []); }, [open, stranger]);
+  useEffect(() => { if (open) hall.current?.manuals.putAway(stranger ? FAX_GUIDES : []); }, [open, stranger]);
 
   useEffect(() => {
     if (!open || walked.current === stop) return;
