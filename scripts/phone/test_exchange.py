@@ -29,6 +29,7 @@ class FakeModem:
         self.out, self.cmds, self.events = [], [], []
         self.unit_tx, self.tx, self.rx_data, self.tx_data = None, None, [], []
         self.line_end = self.far_busy_until = 0
+        self.unit_frames, self.done = [], []
 
     def _dial(self, rest):
         self.offhook, self.call, self.mode = True, "dialling", "wait"
@@ -46,6 +47,13 @@ class FakeModem:
 
     def _result(self, word):
         self.out.append(word)
+
+    def _send_tx(self):
+        pass
+
+    def _tx_done(self, t):
+        self.done.append(t)
+        self.mode, self.wait = "cmd", None
 
     def take_cmds(self):
         c, self.cmds = self.cmds, []
@@ -90,6 +98,25 @@ class Numbers(unittest.TestCase):
     def test_other_and_short_numbers_do_not_match(self):
         for dialled in ("", "0150", "911", "555-0151"):
             self.assertFalse(exchange.same_number(dialled, "408 555 0150"), dialled)
+
+
+class Timing(unittest.TestCase):
+    def setUp(self):
+        self.m = exchange.museum_modem(FakeModem)(number="1")
+        self.m.mode, self.m.wait = "wait", {"kind": "tx"}
+        self.m.line_event(0, "far v29-9600 on end=1900000000")
+
+    def test_ok_a_little_before_the_transmission_ends(self):
+        self.m.tick(1_600_000_000)
+        self.assertEqual(self.m.done, [])
+        self.m.tick(1_660_000_000)
+        self.m.tick(1_700_000_000)
+        self.assertEqual(self.m.done, [1_900_000_000])
+
+    def test_old_frames_go_when_the_program_speaks(self):
+        self.m.unit_frames.append("a late answer")
+        self.m._send_tx()
+        self.assertEqual(self.m.unit_frames, [])
 
 
 class DialInParts(unittest.TestCase):

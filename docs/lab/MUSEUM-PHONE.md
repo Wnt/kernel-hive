@@ -1,6 +1,7 @@
 # The museum's telephone exchange
 
-Fax calls between stations and the office printer (`hpm477`), inside the box.
+Fax calls between stations and the office printer (`hpm477`), inside the box. Both
+directions were proven on clones on 2026-12-24 (`magiccap`: see its guest doc).
 
 | piece | where |
 |---|---|

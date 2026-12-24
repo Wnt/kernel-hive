@@ -170,8 +170,8 @@
         "-drive file=\"$GAMES\",format=qcow2,if=ide,index=1",
         "-netdev tap,id=n0,ifname=win98rn0,script=no,downscript=no -device pcnet,netdev=n0",
         "-usb -device usb-tablet,id=tab0",
-        "-chardev socket,id=com1,path=$PHONE/magiccap-com1.sock,reconnect-ms=1000 -serial chardev:com1",
-        "-chardev socket,id=com2,path=$PHONE/magiccap-com2.sock,reconnect-ms=1000 -serial chardev:com2",
+        "-chardev socket,id=com1,path=$B/com1.sock,server=on,wait=off -serial chardev:com1",
+        "-chardev socket,id=com2,path=$B/com2.sock,server=on,wait=off -serial chardev:com2",
         "-qmp unix:$B/qmp.sock,server=on,wait=off",
         "-pidfile $B/qemu.pid"
       ],
@@ -196,8 +196,8 @@
           "-drive file=\"$GAMES\",format=qcow2,if=ide,index=1",
           "-netdev tap,id=n0,ifname=win98rn0,script=no,downscript=no -device pcnet,netdev=n0",
           "-usb -device usb-tablet,id=tab0",
-          "-chardev socket,id=com1,path=$PHONE/magiccap-com1.sock,reconnect-ms=1000 -serial chardev:com1",
-          "-chardev socket,id=com2,path=$PHONE/magiccap-com2.sock,reconnect-ms=1000 -serial chardev:com2",
+          "-chardev socket,id=com1,path=$B/com1.sock,server=on,wait=off -serial chardev:com1",
+          "-chardev socket,id=com2,path=$B/com2.sock,server=on,wait=off -serial chardev:com2",
           "-qmp unix:$B/qmp.sock,server=on,wait=off",
           "-pidfile $B/qemu.pid"
         ]
@@ -241,7 +241,7 @@
       "Telephone",
       "File Cabinet"
     ],
-    "blurb": "General Magic's Magic Cap communicator desktop, run here as the 1995 pre-release Windows simulator (build 327 — the retail Magic Cap 3.1 simulator is not sourceable, see docs/lab/MAGICCAP-WAVE.md): a desk room with a clock, In and Out message trays, a telephone, a notepad, a datebook, and a file cabinet, with a Hallway door to other rooms."
+    "blurb": "General Magic's Magic Cap communicator desktop, run here as the 1995 pre-release Windows simulator (build 327 — the retail Magic Cap 3.1 simulator is not sourceable, see docs/lab/MAGICCAP-WAVE.md): a desk room with a clock, In and Out message trays, a telephone, a notepad, a datebook, and a file cabinet, with a Hallway door to other rooms. It can fax a postcard to the museum's office printer over a telephone line that exists only inside the museum, and the printer can fax back to (408) 555-0197, where Windows answers."
   },
   "emulator": {
     "family": "QEMU",

@@ -1,5 +1,5 @@
 {
-  "package": "/opt/hpemu-main25-e9",
+  "package": "/opt/hpemu-main25-e10",
   "printer": {
     "station": "hpm477",
     "unit": "/var/lib/kh-hpm477/unit",

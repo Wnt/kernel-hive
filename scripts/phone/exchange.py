@@ -45,6 +45,7 @@ LEASE_REFRESH_S = 15.0
 RETRY_S = 2.0
 SETTLE_S = 45.0  # the lease outlives the call: the guest stores and shows the page
 NS = 1_000_000_000
+EARLY_OK_NS = 250_000_000
 
 
 def log(kind: str, /, **kw) -> None:
@@ -66,16 +67,23 @@ def same_number(dialled: str, number: str) -> bool:
 
 
 def museum_modem(base):
-    """The library's Class 1 modem, plus the way Magic Cap dials.
+    """The library's Class 1 modem, with what Magic Cap needs of a real one.
 
-    It sends `ATDT 555-0150;` and then a bare `ATD`. A `;` ends a part of the number:
-    the modem answers OK and stays ready for the rest. The library would dial twice,
-    the second time a number with no digits.
+    * It dials `ATDT 555-0150;` and then a bare `ATD`. A `;` ends a part of the number:
+      the modem answers OK and stays ready for the rest. The library would dial twice,
+      the second time a number with no digits.
+    * It waits 2 s of its own time for the OK after the 1.75 s training check, and gives
+      up the answer that follows if the OK is late. Ours comes through a printer whose
+      clock runs a little behind and a poll: so it is given EARLY_OK_NS before the end.
+    * A real modem forgets what it heard while nobody listened. The library keeps the
+      frames, and a fax program that missed one would get it as the answer to its next
+      question: they go when the program itself speaks.
     """
 
     class MuseumModem(base):
         dialled = ""
         _begun = ""  # the parts of a number that ended in `;`
+        _tx_ends = 0  # when the transmission on the line ends (the unit's clock)
 
         def _dial(self, rest):
             number, self._begun = self._begun + digits(rest), ""
@@ -85,6 +93,27 @@ def museum_modem(base):
                 return None
             self.dialled = number
             return super()._dial(number)
+
+        def _send_tx(self):
+            self.unit_frames.clear()
+            return super()._send_tx()
+
+        def line_event(self, t, text):
+            w = text.split()
+            if w[:1] == ["far"] and w[2:3] == ["on"] and w[-1].startswith("end="):
+                self._tx_ends = int(w[-1][4:])
+            super().line_event(t, text)
+
+        def tick(self, now):
+            super().tick(now)
+            if self._tx_ends and now >= self._tx_ends - EARLY_OK_NS:
+                end, self._tx_ends = self._tx_ends, 0
+                if self.mode == "wait" and self.wait["kind"] == "tx" and not self.wait.get("pending"):
+                    self._tx_done(end)
+
+        def _tx_done(self, t):
+            self._tx_ends = 0
+            super()._tx_done(t)
 
         def _hangup(self):
             self._begun = ""
