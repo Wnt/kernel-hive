@@ -210,6 +210,14 @@ class SlowPrinter(unittest.TestCase):
             self.ask(b"\xff\x13\x4f", 0)
             self.assertEqual(self.m._asked[0][0][2], said)
 
+    def test_a_patient_line_says_ok_when_the_answer_comes(self):
+        for patient, frame, held in ((0, self.EOP, False), (12, self.EOP, True), (12, b"\xff\x13\xfa", False)):
+            self.m.patient, self.m._asked, self.m.done = patient, None, []
+            self.ask(frame, 0)
+            self.m.mode, self.m.wait = "wait", {"kind": "tx"}
+            self.m._tx_done(1)
+            self.assertEqual((self.m.mode, self.m.done), ("wait", []) if held else ("cmd", [1]))
+
     def test_the_wait_has_an_end(self):
         self.ask(self.EOP, 0)
         self.ask(self.EOP, 1)

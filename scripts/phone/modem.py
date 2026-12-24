@@ -45,11 +45,15 @@ def museum_modem(base):
     * WinFax waits 4 s for the end of its first frames. The library takes them while the
       answering tone still sounds, and they end too late. With `late_connect` the CONNECT
       comes after the tone, as a real modem gives it.
+    * efax asks "did you get it" once and listens twice for 3 s. The printer can take 15 s.
+      But efax waits 13.6 s for the OK of the question itself: with `patient` that OK
+      comes with the answer, or after so many seconds.
     """
 
     class MuseumModem(base):
         dialled = ""
         one_page = late_connect = False  # exchange.json, "defaults"
+        patient = 0.0
         _begun = ""  # the parts of a number that ended in `;`
         _tx_ends = 0  # when the transmission on the line ends (the unit's clock)
         _said_ok = False  # its OK is out, its end is not
@@ -89,11 +93,14 @@ def museum_modem(base):
                 asked = (list(tx["frames"]), self.stats["frames_in"])
             if asked and asked == self._asked and self.now < self._due:
                 self._note("repeat kept off the line")
-                self.mode, self.tx = "wait", None
-                self.wait = {"kind": "held", "until": None, "till": time.monotonic() + HOLD_OK_S}
+                self._hold_ok(HOLD_OK_S)
                 return None
             self._asked, self._due = asked, self.now + ANSWER_NS
             return super()._queue_tx()
+
+        def _hold_ok(self, seconds):
+            self.mode, self.tx = "wait", None
+            self.wait = {"kind": "held", "until": None, "till": time.monotonic() + seconds}
 
         def _send_tx(self):
             self.unit_frames.clear()
@@ -128,6 +135,10 @@ def museum_modem(base):
 
         def _tx_done(self, t):
             self._tx_ends = 0
+            if self.patient and self._asked and self._asked[0][0] in (MPS, EOP) and not self.unit_frames:
+                self.line_end = max(self.line_end, t)
+                self._hold_ok(self.patient)
+                return
             super()._tx_done(t)
 
         def _hangup(self):
