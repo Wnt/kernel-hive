@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""Tests of the museum's telephone exchange that need neither a printer nor a guest.
+
+A small stand-in for the emulator project's modem class is enough for the parts that
+are ours: number matching, the `ATD...;` dialogue, and who may use the printer's line.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import exchange
+
+
+class FakeModem:
+    cng_stop = False
+
+    def __init__(self, number=""):
+        self.number, self.now, self.log = number, 0, []
+        self.mode, self.wait, self.call, self.offhook = "cmd", None, None, False
+        self.out, self.cmds, self.events = [], [], []
+        self.unit_tx, self.tx, self.rx_data, self.tx_data = None, None, [], []
+        self.line_end = self.far_busy_until = 0
+
+    def _dial(self, rest):
+        self.offhook, self.call, self.mode = True, "dialling", "wait"
+        self.wait = {"kind": "dial", "until": 90}
+        self.cmds += ["at=0 set answer busy", "at=1 ring 0 cng"]
+        return "async"
+
+    def _start_rx(self, mod, hdlc):
+        self.mode, self.wait = "wait", {"kind": "frh", "mod": mod, "until": None}
+        return "async"
+
+    def _hangup(self):
+        self.offhook, self.call, self.mode, self.wait = False, None, "cmd", None
+        self.cmds.append("at=2 hangup")
+
+    def _result(self, word):
+        self.out.append(word)
+
+    def take_cmds(self):
+        c, self.cmds = self.cmds, []
+        return c
+
+    def take_out(self):
+        return b""
+
+    def line_event(self, t, text):
+        self.events.append(text)
+
+    def tick(self, now):
+        pass
+
+    def drop(self, now):
+        self.call = None
+
+
+class FakeUnit:
+    def __init__(self, number="408 555 0150", dialled=""):
+        self.number, self.sent, self.dialled, self.pending = number, [], dialled, []
+
+    def command(self, cmd):
+        self.sent.append(cmd)
+
+    def clock(self):
+        return 5
+
+    def events(self):
+        e, self.pending = self.pending, []
+        return e
+
+    def qom(self, prop, value=None):
+        return self.dialled if prop == "dialled" else ""
+
+
+class Numbers(unittest.TestCase):
+    def test_dialling_rules_do_not_matter(self):
+        for dialled in ("555-0150", "14085550150", "9,1 (408) 555-0150"):
+            self.assertTrue(exchange.same_number(dialled, "408 555 0150"), dialled)
+
+    def test_other_and_short_numbers_do_not_match(self):
+        for dialled in ("", "0150", "911", "555-0151"):
+            self.assertFalse(exchange.same_number(dialled, "408 555 0150"), dialled)
+
+
+class SemicolonDial(unittest.TestCase):
+    def setUp(self):
+        self.m = exchange.museum_modem(FakeModem)(number="1")
+
+    def test_ok_at_once_then_the_answer_is_waited_for(self):
+        self.m._dial("T 555-0150;")
+        self.assertEqual((self.m.out, self.m.mode, self.m.call), (["OK"], "cmd", "dialling"))
+        self.m._start_rx("v21", True)
+        self.assertEqual(self.m.wait["until"], 90)
+
+    def test_plain_dial_is_the_librarys(self):
+        self.m._dial("T5550150")
+        self.assertEqual((self.m.out, self.m.mode), ([], "wait"))
+
+    def test_answered_before_the_program_asks(self):
+        self.m._dial("T5550150;")
+        self.m.line_event(3, "answered in ring 1")
+        self.assertEqual((self.m.call, self.m.mode, self.m.wait), ("up", "cmd", None))
+
+    def test_busy_before_and_after_the_program_asks(self):
+        self.m._dial("T5550150;")
+        self.m.line_event(3, "ring ignored: line is busy")
+        self.m._start_rx("v21", True)
+        self.assertEqual(self.m.out, ["OK", "BUSY"])
+        self.assertFalse(self.m.offhook)
+        self.m._dial("T5550150;")
+        self.m._start_rx("v21", True)
+        self.m.line_event(3, "ring ignored: line is busy")
+        self.assertEqual(self.m.out[-1], "BUSY")
+
+    def test_nobody_answers(self):
+        self.m._dial("T5550150;")
+        self.m._start_rx("v21", True)
+        self.m.tick(91)
+        self.assertEqual((self.m.out[-1], self.m.offhook), ("NO CARRIER", False))
+
+
+class Calls(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        cls = exchange.museum_modem(FakeModem)
+        self.lines = [
+            exchange.ModemLine(
+                {"name": n, "station": n, "number": f"408 555 {k}", "socket": f"{tmp.name}/{n}"}, cls
+            )
+            for n, k in (("a", "0101"), ("b", "0102"))
+        ]
+        self.unit = FakeUnit()
+        self.leased = []
+        self.ex = exchange.Exchange(self.unit, self.lines, self.leased.append)
+        self.ex.up = True
+        for ln in self.lines:
+            self.addCleanup(ln.listener.close)
+        self.addCleanup(self.ex.sel.close)
+
+    def test_a_call_reaches_the_printer_and_holds_the_station_awake(self):
+        a = self.lines[0]
+        a.modem._dial("T5550150")
+        self.ex.pump(a)
+        self.assertEqual(self.unit.sent, ["at=0 set answer busy", "at=1 ring 0 cng"])
+        self.ex.refresh_leases()
+        self.assertEqual(self.leased, ["a"])
+
+    def test_the_second_caller_gets_busy_and_cannot_touch_the_line(self):
+        a, b = self.lines
+        a.modem._dial("T5550150")
+        self.ex.pump(a)
+        n = len(self.unit.sent)
+        b.modem._dial("T5550150")
+        self.ex.pump(b)
+        self.assertEqual((b.modem.out, len(self.unit.sent)), (["BUSY"], n))
+        b.modem._hangup()
+        self.ex.pump(b)
+        self.assertEqual(len(self.unit.sent), n)
+        self.assertIs(self.ex.owner, a)
+
+    def test_an_unknown_number_goes_nowhere(self):
+        a = self.lines[0]
+        a.modem._dial("T911")
+        self.ex.pump(a)
+        self.assertEqual((a.modem.out, self.unit.sent, self.ex.owner), (["NO CARRIER"], [], None))
+
+    def test_the_printer_rings_the_modem_it_dialled(self):
+        self.lines[1].conn = object()
+        self.unit.dialled = "5550102"
+        self.unit.pending = [(4, "state dialling -> ringback")]
+        self.lines[1].flush_out = lambda: None
+        self.ex.poll_unit()
+        self.assertEqual(self.lines[1].modem.events, ["state dialling -> ringback"])
+        self.assertEqual(self.lines[0].modem.events, [])
+        self.assertEqual(self.leased, ["b"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,23 @@
+{
+  "package": "/opt/hpemu-main25-e9",
+  "printer": {
+    "station": "hpm477",
+    "unit": "/var/lib/kh-hpm477/unit",
+    "number": "408 555 0150",
+    "cord": true
+  },
+  "modems": [
+    {
+      "name": "magiccap-out",
+      "station": "magiccap",
+      "number": "",
+      "socket": "/run/kh-phone/magiccap-com1.sock"
+    },
+    {
+      "name": "magiccap-in",
+      "station": "magiccap",
+      "number": "408 555 0197",
+      "socket": "/run/kh-phone/magiccap-com2.sock"
+    }
+  ]
+}
