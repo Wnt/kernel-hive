@@ -1,4 +1,4 @@
-import { Group, PerspectiveCamera, Raycaster, Vector2 } from 'three';
+import { Group, PerspectiveCamera, Ray, Raycaster, Vector2, Vector3 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { Bundle } from './bundle';
 import { LooseSheets } from './loose';
@@ -25,7 +25,7 @@ function hall() {
 
 /** Lets all fall, and says at worst in how many of a hundred spots a lower sheet was seen before
  *  one that belongs over it. `keys`: from the top down. */
-function worst(loose: LooseSheets<'bin' | 'pile'>, camera: PerspectiveCamera, keys: string[]) {
+function worst(loose: LooseSheets<'bin' | 'pile'>, camera: PerspectiveCamera, keys: string[], hand = (_frame: number) => {}) {
   const { items } = loose as unknown as { items: Map<string, { sheet: Sheet }> };
   const rays = Array.from({ length: 24 * 16 }, (_, i) => {
     const ray = new Raycaster();
@@ -34,6 +34,7 @@ function worst(loose: LooseSheets<'bin' | 'pile'>, camera: PerspectiveCamera, ke
   });
   let most = 0;
   for (let frame = 0; frame < 240 && loose.update(1 / 60); frame += 1) {
+    hand(frame);
     if (frame % 6) continue;
     const meshes = keys.map((key) => {
       const { group, meshes: sides } = items.get(key)!.sheet;
@@ -77,4 +78,26 @@ describe('falling sheets', () => {
     loose.lay({ bin: ['3', '2', '1'].map(leaf), pile: [] }, '3');
     expect(worst(loose, camera, ['3', '2', '1'])).toBeLessThan(2);
   }, 30_000);
+
+  it.each([[0, -60], [40, 80], [-80, 10]])('one drawn off the bin by %i, %i hides those under it', (dx, dy) => {
+    const { loose, camera } = hall();
+    const keys = ['3', '2', '1'];
+    loose.lay({ bin: keys.map(leaf), pile: [] });
+    const eye = camera.position;
+    const ray = (by: number) => new Ray(eye.clone(), new Vector3((-28 + dx * by) / 1000, (268 + dy * by) / 1000, (225 + 60 * by) / 1000).sub(eye).normalize());
+    expect(loose.grab(ray(0))).toBe(true);
+    expect(worst(loose, camera, keys, (frame) => {
+      if (frame < 90) loose.drag(ray(frame / 90));
+      if (frame === 90) loose.letGo();
+    })).toBeLessThan(4);
+  }, 30_000);
+
+  it('what is put on the table last lies on top there, and is taken up so', () => {
+    const { loose } = hall();
+    const [a, b, c] = ['3', '2', '1'].map(leaf);
+    loose.lay({ bin: [a, b, c], pile: [] });
+    loose.lay({ bin: [b, c], pile: [a] });
+    loose.lay({ bin: [], pile: [a, b, c] });
+    expect(loose.asTheyLie([a, b, c], 'pile')).toEqual([b, c, a]);
+  });
 });

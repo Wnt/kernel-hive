@@ -58,8 +58,7 @@ export default function PrinterSeat({ hall, canvas, part, vm, printer, onLeave, 
     if (!rig || !leaves.length) return;
     held.current = why;
     hall.unzoom();
-    rig.pickUp(leaves);
-    setWords(leaves[0].words);
+    setWords(rig.pickUp(leaves).words);
   }, [hall]);
   const putDown = useCallback(() => {
     held.current = null;

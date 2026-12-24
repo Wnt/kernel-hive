@@ -49,6 +49,8 @@ HOST_TOOLS = (
     # when those units became deployed rows and this list was the thing that
     # noticed they belonged to nobody.
     re.compile(r"^scripts/observability/"),
+    # The museum's telephone exchange: one service for every station with a modem.
+    re.compile(r"^scripts/phone/"),
     re.compile(r"^scripts/[^/]+\.(py|sh)$"),
 )
 # The daemon and its service template: built by the loop from the commit (7),
