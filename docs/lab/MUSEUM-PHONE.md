@@ -6,6 +6,7 @@ inside the box. Every line below was proven in both directions on a clone first.
 | piece | where |
 |---|---|
 | exchange | `scripts/phone/exchange.py`, unit `kh-phone.service`, runs from `/data/kernel-hive` |
+| the fax modem a guest finds | `scripts/phone/modem.py` |
 | lines and numbers | `scripts/phone/exchange.json` |
 | a call between two stations | `scripts/phone/patch.py` |
 | phone books for the guests | `scripts/phone/phonebook.py` |

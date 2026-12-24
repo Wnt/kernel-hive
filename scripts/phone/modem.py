@@ -1,0 +1,132 @@
+"""The fax modem a guest finds on its serial port: the emulator project's Class 1 modem, with
+what the museum's fax programs need of a real one."""
+
+from __future__ import annotations
+
+import time
+
+NS = 1_000_000_000
+EARLY_OK_NS = 250_000_000
+ANSWER_NS = 4 * NS  # by then an answer has come: a question of 1.2 s and T4, 3 s, on the unit's clock
+HOLD_OK_S = 5.0
+MPS, EOP = b"\xff\x13\x4f", b"\xff\x13\x2f"  # "another page follows", "that was the last"
+XON, XOFF = 0x11, 0x13
+XOFF_S = 5.0  # an XON that never comes must not end the line for good
+
+
+def digits(number: str) -> str:
+    return "".join(c for c in str(number) if c.isdigit())
+
+
+def museum_modem(base):
+    """The library's Class 1 modem, with what Magic Cap needs of a real one.
+
+    * It dials `ATDT 555-0150;` and then a bare `ATD`. A `;` ends a part of the number:
+      the modem answers OK and stays ready for the rest. The library would dial twice,
+      the second time a number with no digits.
+    * It waits 2 s of its own time for the OK after the 1.75 s training check, and gives
+      up the answer that follows if the OK is late. Ours comes through a printer whose
+      clock runs a little behind and a poll: so it is given EARLY_OK_NS before the end.
+    * A real modem forgets what it heard while nobody listened. The library keeps the
+      frames, and a fax program that missed one would get it as the answer to its next
+      question: they go when the program itself speaks.
+    * The printer's clock nearly stops while it draws the page it just got, and that is
+      when it is asked "did you get it". A fax program waits 3 s of its own time, asks
+      again on top of the answer, and reports a failure although the page was printed. A
+      question repeated before its answer was due stays off the line, and its OK waits
+      for the answer.
+    * Windows 2000 sends XOFF when a page comes faster than it reads. To the library any
+      character ends the reception: here XOFF stops the bytes to the guest and XON
+      lets them go again.
+    * Magic Cap says "another page follows" (MPS) after every card and hangs up, however
+      long the card is: it has one page, always. Windows 2000 and FaxWorks throw such a
+      page away and the printer reports an error. With `one_page` the line carries "that
+      was the last page" (EOP) in its place.
+    """
+
+    class MuseumModem(base):
+        dialled = ""
+        one_page = False  # exchange.json, "defaults"
+        _begun = ""  # the parts of a number that ended in `;`
+        _tx_ends = 0  # when the transmission on the line ends (the unit's clock)
+        _said_ok = False  # its OK is out, its end is not
+        xoff_until = 0.0  # the guest asked for silence
+        _asked = None  # the last V.21 frames sent, with the count of frames heard by then
+        _due = 0  # when their answer is late (the unit's clock)
+
+        def _dial(self, rest):
+            number, self._begun = self._begun + digits(rest), ""
+            if rest.rstrip().endswith(";"):
+                self._begun = number
+                self._result("OK")
+                return None
+            self.dialled = number
+            return super()._dial(number)
+
+        def dte_in(self, data, now):
+            if self.mode not in ("data-tx", "c2data"):  # there every byte is a page's
+                for b in data:
+                    if b in (XON, XOFF):
+                        self.xoff_until = time.monotonic() + XOFF_S if b == XOFF else 0.0
+                data = bytes(b for b in data if b not in (XON, XOFF))
+            return super().dte_in(data, now)
+
+        def _queue_tx(self):
+            tx = self.tx
+            asked = None
+            if self.one_page and tx["kind"] == "fth" and tx["mod"] == "v21":
+                tx["frames"] = [EOP if bytes(f) == MPS else f for f in tx["frames"]]
+            if tx["kind"] == "fth" and tx["mod"] == "v21":
+                asked = (list(tx["frames"]), self.stats["frames_in"])
+            if asked and asked == self._asked and self.now < self._due:
+                self._note("repeat kept off the line")
+                self.mode, self.tx = "wait", None
+                self.wait = {"kind": "held", "until": None, "till": time.monotonic() + HOLD_OK_S}
+                return None
+            self._asked, self._due = asked, self.now + ANSWER_NS
+            return super()._queue_tx()
+
+        def _send_tx(self):
+            self.unit_frames.clear()
+            return super()._send_tx()
+
+        def line_event(self, t, text):
+            w = text.split()
+            if w[:1] == ["far"] and w[2:3] == ["on"] and w[-1].startswith("end="):
+                self._tx_ends = int(w[-1][4:])
+            if w[:1] == ["far"] and w[2:3] == ["off"] and self._said_ok:
+                # The program may have begun its next one: this end is not that one's.
+                self._said_ok = False
+                self.line_end = max(self.line_end, t)
+                self.far_busy_until = 0
+                return
+            super().line_event(t, text)
+
+        def tick(self, now):
+            super().tick(now)
+            # S1 counts the rings: At Work Fax reads it, and never the word RING.
+            self.s[1] = self.rings if self.call == "ringing-in" else 0
+            if self.mode == "wait" and self.wait["kind"] == "held":
+                late = time.monotonic() >= self.wait["till"]
+                if late or self.unit_frames:
+                    self.mode, self.wait = "cmd", None
+                    self._result("OK")
+            if self._tx_ends and now >= self._tx_ends - EARLY_OK_NS:
+                end, self._tx_ends = self._tx_ends, 0
+                if self.mode == "wait" and self.wait["kind"] == "tx" and not self.wait.get("pending"):
+                    self._tx_done(end)
+                    self._said_ok = True
+
+        def _tx_done(self, t):
+            self._tx_ends = 0
+            super()._tx_done(t)
+
+        def _hangup(self):
+            self._begun, self._asked, self._said_ok = "", None, False
+            return super()._hangup()
+
+        def reset_settings(self):
+            self._begun = ""
+            return super().reset_settings()
+
+    return MuseumModem
