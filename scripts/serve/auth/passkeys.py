@@ -124,12 +124,14 @@ class Ceremonies:
 
     # ---- authentication ----------------------------------------------------
 
-    def begin_authentication(self, credentials: list):
+    def begin_authentication(self):
         # No allowCredentials: the browser offers whatever discoverable
         # credential it holds for this RP, so login needs no username field.
-        options, state = self._server.authenticate_begin(
-            credentials, user_verification=UserVerificationRequirement.PREFERRED
-        )
+        # Never pass the stored credentials here. Firefox refuses a list longer
+        # than 20 with "The operation is insecure.", and this answer goes to
+        # anyone who asks, so it would publish every credential id we hold.
+        # finish_authentication is what checks the answer against the store.
+        options, state = self._server.authenticate_begin(user_verification=UserVerificationRequirement.PREFERRED)
         cid = self._park(state, {})
         return cid, jsonable(options)["publicKey"]
 
