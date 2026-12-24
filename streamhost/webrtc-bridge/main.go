@@ -52,6 +52,8 @@ type options struct {
 	httpAddr   string
 	udpPort    uint
 	publicIP   string
+	tunnelNet  string
+	lanNet     string
 	mtu        uint
 	profile    string
 }
@@ -71,6 +73,7 @@ type platform struct {
 	audioCodec webrtc.RTPCodecCapability
 	mtu        uint16
 	inputDir   string
+	nets       peerNets
 	nextSSRC   atomic.Uint32
 	hubsMu     sync.RWMutex
 	hubs       map[string]*hub
@@ -120,6 +123,8 @@ func main() {
 	flag.StringVar(&o.httpAddr, "http", "127.0.0.1:18080", "HTTP offer/health listen address")
 	flag.UintVar(&o.udpPort, "udp-port", 55950, "shared fixed ICE UDP port")
 	flag.StringVar(&o.publicIP, "public-ip", "", "optional public address ADDED as a second host candidate on -udp-port (the LAN host candidate is kept)")
+	flag.StringVar(&o.tunnelNet, "tunnel-net", "", "IPv4 network of the edge tunnel; peers are accepted from here")
+	flag.StringVar(&o.lanNet, "lan-net", "", "IPv4 network of the box's LAN; peers are accepted from here")
 	flag.UintVar(&o.mtu, "mtu", 1188, "RTP packetizer MTU")
 	flag.StringVar(&o.profile, "profile-level-id", "64001f", "platform H.264 SDP profile-level-id")
 	flag.Parse()
@@ -127,6 +132,8 @@ func main() {
 		flag.Usage()
 		os.Exit(2)
 	}
+	nets, err := parsePeerNets(o.tunnelNet, o.lanNet, o.publicIP)
+	must(err)
 
 	videoCodec := webrtc.RTPCodecCapability{
 		MimeType:    webrtc.MimeTypeH264,
@@ -151,6 +158,7 @@ func main() {
 		audioCodec: audioCodec,
 		mtu:        uint16(o.mtu),
 		inputDir:   inputDir,
+		nets:       nets,
 		hubs:       make(map[string]*hub),
 	}
 	p.nextSSRC.Store(0x95000000)
@@ -161,7 +169,7 @@ func main() {
 	defer os.Remove(o.socketPath)
 	go p.acceptFeeds(listener)
 
-	api := mustAPI(o, videoCodec, audioCodec)
+	api := mustAPI(o, nets, videoCodec, audioCodec)
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /offer/{tile}", p.handleOffer(api))
 	mux.HandleFunc("GET /healthz", p.handleHealth)
@@ -170,7 +178,7 @@ func main() {
 	must(server.ListenAndServe())
 }
 
-func mustAPI(o options, video, audio webrtc.RTPCodecCapability) *webrtc.API {
+func mustAPI(o options, nets peerNets, video, audio webrtc.RTPCodecCapability) *webrtc.API {
 	mediaEngine := &webrtc.MediaEngine{}
 	must(mediaEngine.RegisterCodec(webrtc.RTPCodecParameters{
 		RTPCodecCapability: video, PayloadType: 96,
@@ -186,7 +194,7 @@ func mustAPI(o options, video, audio webrtc.RTPCodecCapability) *webrtc.API {
 	must(webrtc.RegisterDefaultInterceptors(mediaEngine, registry))
 	udpConn, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4zero, Port: int(o.udpPort)})
 	must(err)
-	settings, err := iceSettings(udpConn, o.publicIP)
+	settings, err := iceSettings(udpConn, nets)
 	must(err)
 	return webrtc.NewAPI(
 		webrtc.WithMediaEngine(mediaEngine),
@@ -213,17 +221,16 @@ func mustAPI(o options, video, audio webrtc.RTPCodecCapability) *webrtc.API {
 // port: pion's UDP-mux gatherer (gatherCandidatesLocalUDPMux →
 // applyHostRewriteForUDPMux) appends the external IPs to the mux listener's
 // own address and emits one host candidate per address, all on udpConn's port.
-func iceSettings(udpConn *net.UDPConn, publicIP string) (webrtc.SettingEngine, error) {
+func iceSettings(udpConn *net.UDPConn, nets peerNets) (webrtc.SettingEngine, error) {
 	settings := webrtc.SettingEngine{}
 	settings.SetICEUDPMux(ice.NewUDPMuxDefault(ice.UDPMuxParams{UDPConn: udpConn}))
-	if publicIP == "" {
+	settings.SetICEMulticastDNSMode(ice.MulticastDNSModeDisabled)
+	settings.SetRemoteIPFilter(nets.acceptsPeer)
+	if !nets.publicIP.IsValid() {
 		return settings, nil
 	}
-	if net.ParseIP(publicIP) == nil {
-		return settings, fmt.Errorf("-public-ip %q is not an IP address", publicIP)
-	}
 	err := settings.SetICEAddressRewriteRules(webrtc.ICEAddressRewriteRule{
-		External:        []string{publicIP},
+		External:        []string{nets.publicIP.String()},
 		AsCandidateType: webrtc.ICECandidateTypeHost,
 		Mode:            webrtc.ICEAddressRewriteAppend,
 	})
@@ -530,6 +537,11 @@ func (p *platform) handleOffer(api *webrtc.API) http.HandlerFunc {
 			http.Error(w, `{"error":"invalid offer"}`, http.StatusBadRequest)
 			return
 		}
+		offerSDP, err := withoutCandidates(offer.SDP)
+		if err != nil {
+			http.Error(w, `{"error":"invalid offer"}`, http.StatusBadRequest)
+			return
+		}
 		pc, err := api.NewPeerConnection(webrtc.Configuration{})
 		if err != nil {
 			http.Error(w, `{"error":"peer creation failed"}`, http.StatusInternalServerError)
@@ -600,7 +612,7 @@ func (p *platform) handleOffer(api *webrtc.API) http.HandlerFunc {
 		}
 		go h.readVideoRTCP(videoSender)
 		go drainRTCP(audioSender)
-		if err = pc.SetRemoteDescription(webrtc.SessionDescription{Type: webrtc.SDPTypeOffer, SDP: offer.SDP}); err != nil {
+		if err = pc.SetRemoteDescription(webrtc.SessionDescription{Type: webrtc.SDPTypeOffer, SDP: offerSDP}); err != nil {
 			session.close()
 			http.Error(w, `{"error":"remote offer rejected"}`, http.StatusBadRequest)
 			return
@@ -633,9 +645,19 @@ func (p *platform) handleOffer(api *webrtc.API) http.HandlerFunc {
 			http.Error(w, `{"error":"answer unavailable"}`, http.StatusInternalServerError)
 			return
 		}
-		session.extID.Store(uint32(playoutExtensionID(local.SDP)))
+		// The gallery's LAN listener marks its offers; anything else is public.
+		lanVisitor := r.URL.Query().Get("via") == "lan"
+		answerSDP, err := filterCandidates(local.SDP, func(address string) bool {
+			return p.nets.names(address, lanVisitor)
+		})
+		if err != nil {
+			session.close()
+			http.Error(w, `{"error":"answer unavailable"}`, http.StatusInternalServerError)
+			return
+		}
+		session.extID.Store(uint32(playoutExtensionID(answerSDP)))
 		w.Header().Set("Content-Type", "application/json")
-		if err := json.NewEncoder(w).Encode(answerResponse{Type: "answer", SDP: local.SDP}); err != nil {
+		if err := json.NewEncoder(w).Encode(answerResponse{Type: "answer", SDP: answerSDP}); err != nil {
 			session.close()
 		}
 	}
