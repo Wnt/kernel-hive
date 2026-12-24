@@ -2,6 +2,7 @@
 // parts, the eye leaves the visitor's head to circle the table, and everything
 // goes back the same way.
 import { Box3, MathUtils, PerspectiveCamera, Ray, Vector3, type Object3D, type Raycaster } from 'three';
+import { around } from './around';
 import type { BareTable } from './bare';
 import type { ExactModels } from './exact';
 import type { Kit, KitPart } from './kit';
@@ -281,8 +282,13 @@ export class Bench {
     PAST_LAMPS.height.constant = box.max.y + 0.1;
     PAST_LAMPS.depth.setFromNormalAndCoplanarPoint(way.clone().negate(), center);
     const k = smooth(this.near);
-    camera.position.lerp(eye.position, k);
-    camera.quaternion.slerp(eye.quaternion, k);
+    const { max, min } = this.boxes[0];
+    const reach = Math.hypot(max.x - min.x, max.z - min.z) / 2;
+    eye.position.copy(around(camera.position, eye.position, center, reach, k));
+    eye.lookAt(center);
+    camera.position.copy(eye.position);
+    // The machine is in view all the way round it.
+    camera.quaternion.slerp(eye.quaternion, smooth(Math.min(1, this.near * 2)));
     camera.fov += (fov - camera.fov) * k;
     camera.updateProjectionMatrix();
   }
