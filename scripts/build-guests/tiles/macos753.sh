@@ -138,6 +138,13 @@ phase_qemu() {
   log "building qemu-system-m68k from $FORK_URL@$FORK_BRANCH"
   local src="$WORK/qemu-src"
   [ -d "$src" ] || git clone -q --branch "$FORK_BRANCH" --depth 1 "$FORK_URL" "$src"
+  # Not on the fork yet: a reset of a paused guest, and an abort on opcode 00c0.
+  local p patches
+  patches="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../streamhost/qemu-patches" && pwd)"
+  for p in "$patches"/0013-*.patch "$patches"/0014-*.patch; do
+    git -C "$src" apply --reverse --check "$p" 2>/dev/null && continue
+    git -C "$src" apply "$p" || die "$(basename "$p") does not apply"
+  done
   mkdir -p "$src/build"
   (cd "$src/build" && ../configure \
     --target-list=m68k-softmmu --enable-slirp --enable-dbus-display \

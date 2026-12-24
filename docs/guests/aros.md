@@ -151,10 +151,11 @@ qemu-system-x86_64 -machine pc -enable-kvm -cpu host -m 512 \
   only in the checkpoint (the CD is read-only). Then close all windows, the Shell
   too: it covers the desktop icons. Recapture with `checkpoint-guard recapture
   aros` (`CPG_DIRTY_CMD="labctl key aros meta_r e; sleep 3"`).
-- **Two icons do nothing, by design of the CD.** `HD0:NDOS` is the unformatted
-  scratch disk that holds the checkpoint. `Moria3D` wants a 320-wide 8-bit screen
-  ("Could not open Screen", seen only from a Shell). Its icon is in `/.backdrop`
-  on the read-only CD, so *Put away* has no effect.
+- **One icon does nothing.** `HD0:NDOS` is the unformatted scratch disk that holds
+  the checkpoint. `Moria3D` wants a 320-wide 8-bit screen ("Could not open Screen",
+  seen only from a Shell), so it has no desktop icon since 2026-12-24; it is still in
+  the Games drawer. The desktop icons are `assets/amigaos/backdrop`, on the CD as
+  `/.backdrop`: after a changed ISO, Window > Update shows it, then recapture.
 - **LIVE PROMOTION (2026-07-15/16 UTC).** Backed up the PS/2 checkpoint, launcher,
   and env to `/data/vms/streamhost/backups/amigaos-pre-abs-20260716T0237Z`, then
   recaptured and emitted the registry-backed candidate. The live process has

@@ -71,7 +71,7 @@ BOOT_URL="https://sourceforge.net/projects/aros/files/nightly2/${AROS_DATE}/Bina
 CONTRIB_URL="https://sourceforge.net/projects/aros/files/nightly2/${AROS_DATE}/Binaries/AROS-${AROS_DATE}-pc-i386-contrib.tar.bz2/download"
 BOOT_SHA256="b3b607580f14e6c58ad796fe7c96768c04c4542da3a9c2f19386781e7015a3ce"
 CONTRIB_SHA256="f574087ff62d9bb52024cee891f4e774aa6cefcd0ca805a63764a8dd4321e2c5"
-FINAL_ISO_SHA256="5aff10ed5ff1aec62ed9336db984725c31c61b20d3d4c285857dfc021d2b2488"
+FINAL_ISO_SHA256="41ec08986634e1899e125486f1565890c2048e54eaa166ec14be3ef6ec341880"
 FORCE="${FORCE:-0}"
 VERIFY="${VERIFY:-1}"
 
