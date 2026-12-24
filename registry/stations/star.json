@@ -25,7 +25,7 @@
     "labctl": {
       "dir": "/data/vms/streamhost/stations/star",
       "qmp": "/data/vms/streamhost/stations/star/qmp.sock",
-      "pointer_mode": "rel",
+      "pointer_mode": "abs",
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": 5840,
@@ -35,13 +35,13 @@
       "exec_key": "/data/vms/bridge/bridge_key",
       "console": "fb",
       "udp_port": 54138,
-      "notes": "exec: labctl exec star \"<cmd>\" (ssh root@:5840, key bridge_key) — reaches the Debian kiosk, NOT the Star. Drive the Star itself with the guest's own /usr/local/bin/stardrv (key/shift/rel/click, all with the dwell Darkstar needs) or through the framebuffer; the Level-V verbs are plain PC keys here (NEXT=Home, OPEN=F7, PROPS=F8), not Daybreak's Ctrl+letter layer."
+      "notes": "exec: labctl exec star \"<cmd>\" (ssh root@:5840, key bridge_key) — reaches the Debian kiosk, NOT the Star. Drive the Star itself with the guest's own /usr/local/bin/stardrv (key/shift/to/click, all with the dwell Darkstar needs) or through the framebuffer; the Level-V verbs are plain PC keys here (NEXT=Home, OPEN=F7, PROPS=F8), not Daybreak's Ctrl+letter layer."
     }
   },
   "render": {
     "signalOrder": 55,
     "stationsManifestOrder": 53,
-    "stationsManifestPrelude": "\n# star (VMID 240) — Darkstar (C#/mono 6.8) -> Xerox 8010 \"Dandelion\"\n#   -> Pilot + ViewPoint 2.0, logged on. ssh 5840. Silent exhibit (the 8010 has\n#   no sound hardware). RELATIVE pointer: Darkstar has no absolute path, so the\n#   device set carries no usb-tablet and the machine type sets vmport=off.\n#   Fixture stanza pins the key dwell Darkstar needs.\n",
+    "stationsManifestPrelude": "\n# star (VMID 240) — Darkstar (C#/mono 6.8) -> Xerox 8010 \"Dandelion\"\n#   -> Pilot + ViewPoint 2.0, logged on. ssh 5840. Silent exhibit (the 8010 has\n#   no sound hardware). ABSOLUTE pointer: usb-tablet, and a patched Darkstar that\n#   moves the Star cursor to it (patches/darkstar-absolute-pointer.patch).\n#   Fixture stanza pins the key dwell Darkstar needs.\n",
     "bringUpGroup": 6,
     "bindingOrder": 60,
     "bindingPrelude": "",
@@ -56,11 +56,11 @@
     "audio": false,
     "touch": false,
     "pointer": {
-      "transport": "rel",
-      "method": "qemu-ps2-relative",
-      "absolute": false,
+      "transport": "abs",
+      "method": "qemu-usb-tablet",
+      "absolute": true,
       "present": true,
-      "device": "ps2-mouse",
+      "device": "usb-tablet",
       "scale": 1.0,
       "offset": [
         0,
@@ -80,7 +80,7 @@
       "SH_ENCODER_PRESET": "ultrafast",
       "SH_HOST_IP": "192.0.2.10",
       "SH_ADVERTISE_HOST": "192.0.2.10",
-      "SH_POINTER": "rel",
+      "SH_POINTER": "abs",
       "SH_CURSOR_SCALE": "1.0",
       "SH_CURSOR_OFF_X": "0",
       "SH_CURSOR_OFF_Y": "0",
@@ -101,7 +101,7 @@
         "--udp",
         "54138",
         "--pointer",
-        "rel",
+        "abs",
         "--cursor-scale",
         "1.0",
         "--cursor-off-x",
@@ -134,7 +134,7 @@
         "-vga std",
         "-display dbus,p2p=on,audiodev=snd0",
         "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0",
-        "-usb",
+        "-usb -device usb-tablet",
         "-netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:5840-:22 -device e1000,netdev=n0",
         "-qmp unix:$BASE/qmp.sock,server=on,wait=off",
         "-pidfile $BASE/qemu.pid"
@@ -155,7 +155,7 @@
           "-vga std",
           "-display dbus,p2p=on,audiodev=snd0",
           "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0",
-          "-usb",
+          "-usb -device usb-tablet",
           "-netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:5840-:22 -device e1000,netdev=n0",
           "-qmp unix:$BASE/qmp.sock,server=on,wait=off",
           "-pidfile $BASE/qemu.pid"
@@ -164,7 +164,7 @@
       "machine": "pc-i440fx-11.0,vmport=off",
       "launcherParity": {
         "status": "semantic-identical",
-        "reason": "registry source pins pc-i440fx-11.0,vmport=off, matching the QEMU 11 machine the golden was baked under; vmport=off keeps the VMware-mouse handler from absorbing the PS/2 REL events this relative tile depends on"
+        "reason": "registry source pins pc-i440fx-11.0,vmport=off, matching the QEMU 11 machine the golden was baked under; vmport=off is part of the device set the golden was baked under"
       }
     },
     "bringUpOrder": 60
@@ -174,7 +174,7 @@
     "transport": "streamhost",
     "accentColor": "#D6001C",
     "eraLabel": "1981 · Pilot + ViewPoint 2.0 on the 8010",
-    "pointerRel": true
+    "pointerRel": false
   },
   "museum": {
     "id": "star",
@@ -199,7 +199,7 @@
       "the in-basket and out-basket"
     ],
     "blurb": "The first computer anyone could buy that had a desktop on it. Not a metaphor bolted on afterwards — the whole machine was built around it: overlapping windows, icons you could point at, folders and in-baskets and documents that looked on the screen the way they would come out of the printer, a two-button mouse, property sheets for every object, Ethernet, and file and print servers on the other end of it. Xerox shipped it in April 1981 for $16,595 a seat, sold it to almost nobody, and watched the rest of the industry spend the next fifteen years catching up. This is that machine, running the software it was actually sold with.",
-    "notes": "Live streamhost tile. Emulator-in-captured-Linux BRIDGE tile: a captured Debian 12 bare-X kiosk runs Darkstar (C#/mono) emulating a real Xerox 8010 \"Dandelion\" workstation booting Pilot and ViewPoint 2.0 off the bitsavers 1990 rigid-disk image; streamhost captures the Linux framebuffer exactly like every other tile. Silent — the 8010 has no sound hardware. The X root is a custom 1088×860 mode and the emulator window is moved to (0,−29) so Darkstar’s own System Menu and status bars fall outside the captured frame: what a visitor sees is the Star screen and nothing else. RELATIVE POINTER, and correctly so — Darkstar has no absolute path at all (it differences the host pointer against the display centre and warps it back), so the tile runs the same SH_POINTER=rel / no-tablet / vmport=off device set as c64 and qnx, and X pointer acceleration is turned off in the kiosk so a browser delta arrives 1:1. The golden is the LOGGED-ON ViewPoint user desktop: the 22-minute first boot, the Set Time Utility’s five carriage returns, the desktop creation and the logon all run once at bake time. The software is TIME-LOCKED (Xerox \"Product Factoring\"): the TOD clock is pinned to 1997-12-01 and must stay there — a 1990 date stalls the boot at MP 7800 indefinitely. See streamhost/docs/BRIDGE.md and docs/guests/star.md."
+    "notes": "Live streamhost tile. Emulator-in-captured-Linux BRIDGE tile: a captured Debian 12 bare-X kiosk runs Darkstar (C#/mono) emulating a real Xerox 8010 \"Dandelion\" workstation booting Pilot and ViewPoint 2.0 off the bitsavers 1990 rigid-disk image; streamhost captures the Linux framebuffer exactly like every other tile. Silent — the 8010 has no sound hardware. The X root is a custom 1088×860 mode and the emulator window is moved to (0,−29) so Darkstar’s own System Menu and status bars fall outside the captured frame: what a visitor sees is the Star screen and nothing else. ABSOLUTE POINTER: Darkstar is patched so that every poll of the Star’s mouse counters gets the distance still missing between the visitor’s pointer and the cursor, so the cursor cannot drift. The golden is the LOGGED-ON ViewPoint user desktop: the 22-minute first boot, the Set Time Utility’s five carriage returns, the desktop creation and the logon all run once at bake time. The software is TIME-LOCKED (Xerox \"Product Factoring\"): the TOD clock is pinned to 1997-12-01 and must stay there — a 1990 date stalls the boot at MP 7800 indefinitely. See streamhost/docs/BRIDGE.md and docs/guests/star.md."
   },
   "emulator": {
     "family": "Darkstar",
@@ -210,13 +210,13 @@
   "ui": "desktop",
   "reset": {
     "stationDir": "star",
-    "pointer": "rel",
+    "pointer": "abs",
     "touch": false,
     "resetMode": "loadvm",
     "snapshot": "golden",
     "mouse": "PASS",
     "keyboard": "PASS",
-    "fixture": "Xerox 8010 “Dandelion” at the logged-on ViewPoint 2.0 user desktop under Darkstar; golden INTERNAL snapshot restores the RUNNING desktop (verified with `info status`) — no 22-minute Pilot boot, no Set Time Utility, no logon sheet. Route certified 2026-08-10 in framebuffer-asserted steps: cold boot to the Set Time Utility banner (~1 min), five carriage returns, MP 0910→7600→7700→7800→8000 (~17 min total) to the logged-off bouncing keyboard, Home (= Xerox NEXT) to the Workstation Administration desktop, Desktop Creation of user:star:xerox3 with Administrator armed, the machine logs itself out, Home again to the real Logon Option Sheet, log on, and the iconic user desktop paints. Mouse PASS (gain measured 1:1 end to end through the deployed browser client; relative-only, see docs/guests/star.md). Keyboard PASS (300 ms hold; shifted punctuation is flaky and wants the SPA's shift latch). Bridge tile added 2026-08-10."
+    "fixture": "Xerox 8010 “Dandelion” at the logged-on ViewPoint 2.0 user desktop under Darkstar; golden INTERNAL snapshot restores the RUNNING desktop (verified with `info status`) — no 22-minute Pilot boot, no Set Time Utility, no logon sheet. Route certified 2026-08-10 in framebuffer-asserted steps: cold boot to the Set Time Utility banner (~1 min), five carriage returns, MP 0910→7600→7700→7800→8000 (~17 min total) to the logged-off bouncing keyboard, Home (= Xerox NEXT) to the Workstation Administration desktop, Desktop Creation of user:star:xerox3 with Administrator armed, the machine logs itself out, Home again to the real Logon Option Sheet, log on, and the iconic user desktop paints. Mouse PASS (absolute since 2026-12-24, exact on quick moves, see docs/guests/star.md). Keyboard PASS (300 ms hold; shifted punctuation is flaky and wants the SPA's shift latch). Bridge tile added 2026-08-10."
   },
   "migrationExceptions": []
 }

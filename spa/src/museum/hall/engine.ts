@@ -1,7 +1,7 @@
 // The hall on the screen: draws, loads room by room, walks the visitor and says
 // what happened. It knows nothing of React; MuseumView owns one of these.
 import {
-  AgXToneMapping, BackSide, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Raycaster, Scene,
+  AgXToneMapping, BackSide, Mesh, MeshBasicMaterial, PerspectiveCamera, Raycaster, Scene,
   SphereGeometry, Vector2, Vector3, WebGLRenderer, type Intersection, type Object3D, type Texture,
 } from 'three';
 import { ExactModels, disposeTree } from './exact';
@@ -10,7 +10,7 @@ import { BareTable } from './bare';
 import { printBoard, standBoard, type StandingBoard } from './board';
 import { TextureShelf } from './files';
 import { Glass } from './glass';
-import { Ground, placed } from './ground';
+import { Ground } from './ground';
 import { KeyBeds } from './keybed';
 import type { KitPart } from './kit';
 import { LEAN, roomsToLeave, TIGHT } from './lean';
@@ -18,14 +18,16 @@ import { Loupe } from './loupe';
 import { Manuals } from './manuals';
 import { Outline } from './outline';
 import { drawBoard, drawCard, fontsReady, type Label } from './paper';
-import { buildPlace, gainOf, lightOf, printCard, type HallMachine, type Place, type TourPart, type Unit } from './place';
+import { buildPlace, gainOf, lightOf, printCard, type HallMachine, type Place, type Unit } from './place';
 import { Darkroom } from './picture';
 import { Printers } from './printers';
 import { Seat, screensOf } from './seat';
 import { shapesOf } from './shapes';
+import { viewWithSign } from './signInView';
 import { Spent } from './spent';
 import { inOrder, type Stop, type Thing, type Tour } from './tour';
 import { thingUnder } from './under';
+import { veilOf } from './veil';
 import { warm } from './warm';
 import { Visitor } from './visitor';
 
@@ -130,23 +132,12 @@ export class Hall {
     this.manuals = new Manuals(this.scene, this.exact, () => this.redraw());
     this.places = tour.parts.map(() => null);
     this.coming = tour.parts.map(() => null);
-    this.veils = tour.parts.map((part) => this.veil(part));
+    this.veils = tour.parts.map((part) => veilOf(part, this.scene));
     // A new size empties the canvas, so it is given only right before the next picture.
     this.resizing = new ResizeObserver(() => { this.resized = true; });
     this.resizing.observe(canvas.parentElement!);
     canvas.addEventListener('webglcontextrestored', events.onLost);
     this.resize();
-  }
-
-  /** A soft glow closes a tunnel until its room has arrived. */
-  private veil(part: TourPart) {
-    if (!part.walk.door) return null;
-    const veil = new Mesh(new PlaneGeometry(3.4, 3.4), new MeshBasicMaterial({ color: '#efe6d6', side: 2 }));
-    const [x, z] = placed(part.place)(part.walk.door);
-    veil.position.set(x, 1.6, z);
-    veil.rotation.y = part.place.rotY;
-    this.scene.add(veil);
-    return veil;
   }
 
   async open(stop: Stop) {
@@ -156,7 +147,7 @@ export class Hall {
     this.scene.updateMatrixWorld(true);
     const place = this.places[stop.part];
     if (place) this.exact.light(place);
-    this.visitor.stand(stop.at, stop.view);
+    this.visitor.stand(stop.at, this.viewAt(stop));
     this.renderer.setAnimationLoop((now) => this.frame(now));
     // On a phone a room comes when one heads for it; elsewhere all come in time.
     if (LEAN) return;
@@ -266,15 +257,22 @@ export class Hall {
     this.unzoom();
     const room = this.fetchPart(stop.part);
     // A walk waits at the door for its room; a jump would land in the dark.
-    if (this.places[stop.part] || !this.visitor.jumps(stop.at)) this.head(stop);
-    else void room.then(() => { if (this.goal === stop && !this.closed) this.head(stop); }, () => {});
+    const waits = !this.places[stop.part] && this.visitor.jumps(stop.at);
+    if (!waits) this.head(stop);
+    void room.then(() => {
+      if (this.goal !== stop || this.closed) return;
+      if (waits) this.head(stop);
+      else if (this.visitor.trip?.to.yaw !== undefined) this.visitor.trip.to.yaw = this.viewAt(stop).yaw;
+    }, () => {});
     room.catch(this.events.onError);
   }
 
   private head(stop: Stop) {
-    if (!this.visitor.walk(stop.at, stop.view)) this.visitor.stand(stop.at, stop.view);
+    if (!this.visitor.walk(stop.at, this.viewAt(stop))) this.visitor.stand(stop.at, this.viewAt(stop));
     this.redraw();
   }
+
+  private viewAt(stop: Stop) { return viewWithSign(stop, this.places, this.camera.aspect); }
 
   /** The way a captured mouse turns the head: as far for a small movement as in any game. */
   aim(dx: number, dy: number, scale = 0.0022) {

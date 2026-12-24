@@ -190,7 +190,7 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   armeval:     { osId: 'armeval', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#0000FF', eraLabel: '1986 · ARM Evaluation System (ARM BBC Basic V)' },
   indyr4400:   { osId: 'indyr4400', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#3E6E9E', eraLabel: '1993 · SGI Indy R4400 — IRIX 6.5' },
   alto:        { osId: 'alto', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#9FE3EA', eraLabel: '1973 · Alto II XM (portrait page display)' },
-  star:        { osId: 'star', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#D6001C', eraLabel: '1981 · Pilot + ViewPoint 2.0 on the 8010', pointerRel: true },
+  star:        { osId: 'star', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#D6001C', eraLabel: '1981 · Pilot + ViewPoint 2.0 on the 8010', pointerRel: false },
   daybreak:    { osId: 'daybreak', archetypeId: 'sparc-pizzabox', transport: 'streamhost', accentColor: '#C8102E', eraLabel: '1985 · ViewPoint 2.0.5 on the 6085' },
   w2kalpha:    { osId: 'w2kalpha', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#862633', eraLabel: '1999 · Windows 2000 RC2 — Alpha AXP' },
   tru64:       { osId: 'tru64', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#2f6a9b', eraLabel: '2003 · Tru64 UNIX 5.1B — Alpha' },

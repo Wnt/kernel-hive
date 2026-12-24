@@ -643,11 +643,14 @@ neither.
 
 - **Netscape's Search and Shop buttons** ask for pages that are not in the corpus and
   get the museum's "Not in the Museum's Internet" page, which has a search box.
-- **InfoSearch has no man-page index.** `sgindexAdmin -update man` had not finished after
-  15 minutes, so the Toolchest entry was removed; the link on the InfoSearch page itself
-  still ends in an error page.
-- **Mozilla asks once to convert the profile** and takes minutes to start. Open Web
-  Browser and Start.Demos open Netscape.
+- **InfoSearch has books, man pages and release notes** since 2026-12-24. The man index
+  (`sgindexAdmin -update man`, kept in `/usr/share/catman/SGIindex`) takes about nine
+  minutes with the JIT on. The Toolchest has no separate Man Pages entry; the page
+  Help > InfoSearch opens links to them.
+- **Mozilla takes about a minute to start.** Its profile is converted and it opens
+  `http://localhost/` without asking anything
+  (`/var/netscape/mozilla/defaults/pref/museum.js`). Open Web Browser and Start.Demos
+  open Netscape.
 
 - **Iris's own `--ci-socket` costs the frame plane, so the exec channel is off.**
   Measured 2026-09-10 on the integration rig: with the ci socket armed, the Indy

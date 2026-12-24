@@ -156,10 +156,11 @@ try:
                 taken.add(int(m.group(1)))
 except Exception:
     pass
-n = max(taken) + 1
-# The DHCP pool is .100-.200; a reservation must stay out of it.
-if n > 99:
-    sys.exit("retronet host range 10.99.0.3-.99 is full")
+# .52-.100 belongs to the walk-in clones (naming.py cell_peer_ip) and .100-.200 is
+# the DHCP pool, so a station takes the lowest free address below them.
+n = next((i for i in [*range(10, 52), *range(3, 10)] if i not in taken), None)
+if n is None:
+    sys.exit("retronet station range 10.99.0.3-.51 is full")
 print("10.99.0.%d" % n)
 PY
     )"

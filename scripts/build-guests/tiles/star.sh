@@ -43,15 +43,9 @@
 #     captured framebuffer is the Star screen and nothing else.
 #   * X runs with `-nocursor`: Darkstar draws the Star's own cursor into its
 #     framebuffer, so the X core pointer would be a second, wrong arrow.
-#   * POINTER IS RELATIVE, and that is correct rather than a compromise.
-#     Darkstar has no absolute path at all: DWindow-IO computes
-#     `dx = x - DisplayBox.Width/2`, feeds IOP.Mouse.MouseMove(dx,dy) and warps
-#     the host pointer back to the centre. So the station runs the same
-#     `SH_POINTER=rel` / no-usb-tablet / `vmport=off` device set as c64, qnx and
-#     nt351: streamhost differences the absolute browser sample and injects
-#     bounded, paced PS/2 deltas. `xset m 1 0` disables X pointer acceleration
-#     so a browser delta reaches Darkstar 1:1 — WITHOUT it every delta is
-#     scaled by X and the Star cursor overshoots.
+#   * POINTER IS ABSOLUTE, with a usb-tablet, and that takes a patch to Darkstar
+#     (patches/darkstar-absolute-pointer.patch): upstream only knows relative
+#     movement, and loses some of it.
 #   * The first boot is 22 MINUTES and INTERACTIVE (five carriage returns
 #     through the Pilot Set Time Utility, then one NEXT to wake the logged-off
 #     screen, then Desktop Creation and a logon). It is NOT scripted here: it is
@@ -114,7 +108,7 @@ while [ $# -gt 0 ]; do case "$1" in
     exec "$(dirname "${BASH_SOURCE[0]}")/../lib/bridge-bake-golden" "$QMP" "$OVERLAY"
     ;;
   -h | --help)
-    sed -n '2,77p' "$0"
+    sed -n '2,71p' "$0"
     exit 0
     ;;
   *)
@@ -127,9 +121,7 @@ log() { echo "[star $(date +%H:%M:%S)] $*"; }
 guest() { ssh -i "$KEY" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=8 -p "$SSH_PORT" root@127.0.0.1 "$@"; }
 
 # ---- boot the station QEMU (exact device set; conditional -loadvm golden) -------
-# NO usb-tablet and vmport=off: the Star's mouse is relative, so QEMU must
-# present the plain PS/2 mouse and must not let the VMware-mouse handler absorb
-# the REL events first (the c64 lesson, docs/guests/c64.md).
+# vmport=off is there only because the golden was baked with it.
 boot_tile() {
   [ -f "$PID" ] && kill "$(cat "$PID")" 2>/dev/null || true
   sleep 0.5
@@ -144,7 +136,7 @@ boot_tile() {
     -vga std \
     -display dbus,p2p=on,audiodev=snd0 \
     -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0 \
-    -usb \
+    -usb -device usb-tablet \
     -netdev user,id=n0,hostfwd=tcp:127.0.0.1:${SSH_PORT}-:22 -device e1000,netdev=n0 \
     $LOADVM \
     -qmp unix:${QMP},server=on,wait=off -pidfile ${PID} \
@@ -159,6 +151,7 @@ boot_tile() {
 # ---- build Darkstar INSIDE the overlay --------------------------------------
 build_darkstar() {
   log "cloning + building Darkstar ${DARKSTAR_COMMIT:0:8} in the overlay ..."
+  guest "cat > /tmp/pointer.patch" <"$(dirname "${BASH_SOURCE[0]}")/../patches/darkstar-absolute-pointer.patch"
   guest "bash -s" <<REMOTE
 set -e
 M=${MEDIA_DIR}; mkdir -p "\$M"; cd "\$M"
@@ -167,7 +160,8 @@ if [ ! -d Darkstar/.git ]; then
 fi
 cd Darkstar
 git fetch -q origin || true
-git checkout -q ${DARKSTAR_COMMIT}
+git checkout -qf ${DARKSTAR_COMMIT}
+git apply /tmp/pointer.patch
 nuget restore D.sln >/tmp/nuget.log 2>&1 || { tail -20 /tmp/nuget.log; exit 1; }
 xbuild /p:Configuration=Release D.sln >/tmp/xbuild.log 2>&1 || { tail -30 /tmp/xbuild.log; exit 1; }
 R=\$M/Darkstar/D/bin/Release
@@ -202,6 +196,7 @@ if [ ! -f "\$M/run/vp20.img" ]; then
   # The work image is what Darkstar boots and writes back to; the pristine
   # extract stays beside it so a rebuild never re-downloads 14 MB.
   cp -f "${VP_IMG}" "\$M/run/vp20.img"
+  chown bridge "\$M/run/vp20.img" # System > Exit writes it back
 fi
 cat > "\$M/PROVENANCE" <<PV
 Xerox Star 8010 "Dandelion" tile media. Fetched at build time; NEVER committed.
@@ -255,11 +250,6 @@ PROPS
 #    must reach the WinForms TOP-LEVEL window; the SDL child window lands
 #    nothing, because Darkstar embeds SDL with SDL_CreateWindowFrom and handles
 #    keys on the form.
-#  * X pointer ACCELERATION is off -- but NOT via `xset m`, which under
-#    libinput reports "acceleration 1/1 threshold 0" while the device happily
-#    goes on applying its own adaptive profile. The real switch is the
-#    xorg.conf.d InputClass this script installs. Measured before it existed:
-#    ~1.8x on medium moves, so the Star cursor overshot every target.
 #  * X AUTOREPEAT is off. Darkstar wants a ~300 ms key hold, X repeats after
 #    660 ms, and Pilot does its own repeat -- leave autorepeat on and a
 #    deliberate hold enters the character several times.
@@ -282,44 +272,12 @@ for _ in $(seq 1 120); do
   if [ -n "$WID" ]; then
     xdotool windowmove "$WID" 0 -29 2>/dev/null || true
     xdotool windowfocus "$WID" 2>/dev/null || true
-    # ARM THE MOUSE. Darkstar does not track the pointer until the display has
-    # been clicked once ("Click on the display to capture mouse/keyboard" in its
-    # status bar): that click turns on the SDL grab and the relative-motion path
-    # the whole station depends on. Do it here, with real dwell, so the capture is
-    # already armed inside the golden and no visitor spends their first click
-    # buying it. NOTE the other half of the same switch: EITHER Alt key RELEASES
-    # the capture, which is why the station remaps both Alt scancodes away
-    # (SH_KEY_REMAP in station.env.fixture).
-    sleep 3
-    xdotool mousemove 544 430 2>/dev/null || true
-    xdotool mousedown 1 2>/dev/null || true
-    sleep 0.4
-    xdotool mouseup 1 2>/dev/null || true
     break
   fi
   sleep 1
 done
 wait "$DPID"
 EOS
-
-  # THE POINTER ACCELERATION FIX, and it is not `xset`. The Star's mouse is
-  # relative: streamhost differences the browser's absolute sample and injects
-  # bounded PS/2 deltas, and Darkstar turns host pointer motion into
-  # IOP.Mouse.MouseMove deltas. Anything in between that rescales a delta makes
-  # the Star cursor overshoot -- measured at ~1.8x before this file existed.
-  # Under libinput the core pointer control reports "acceleration: 1/1
-  # threshold: 0" while the DEVICE still applies its own adaptive profile, so
-  # `xset m 1 0` looks like it worked and does nothing. Only the driver option
-  # turns it off.
-  guest "cat > /etc/X11/xorg.conf.d/20-star-pointer.conf" <<'PTR'
-Section "InputClass"
-    Identifier  "star-flat-pointer"
-    MatchIsPointer "on"
-    Driver      "libinput"
-    Option      "AccelProfile" "flat"
-    Option      "AccelSpeed" "0"
-EndSection
-PTR
 
   # Kiosk session profile: X with NO core pointer cursor. Darkstar paints the
   # Star's own cursor into its framebuffer, so the X arrow would be a second,
@@ -343,22 +301,19 @@ EOS
 # Drive the Xerox Star 8010 kiosk (Darkstar) from inside the guest.
 #   stardrv key <key>...      each key: press, hold, release, gap
 #   stardrv shift <key>       one shifted key, modifier led and held
-#   stardrv rel <dx> <dy>     walk the pointer by (dx,dy) in <=50 px steps
-#   stardrv click [<dx> <dy>] optional walk, then a 400 ms button-1 dwell
+#   stardrv to <x> <y>        put the pointer there, in framebuffer pixels
+#   stardrv click [<x> <y>]   optional move, then a 400 ms button-1 dwell
 #   stardrv adjust            a 400 ms button-3 (ADJUST) dwell
 # Everything here is dwell. A ~12 ms XTEST press lands NOTHING in Pilot; keys go
 # to the WinForms TOP-LEVEL window (the SDL child lands nothing); the modifier
-# is a key and gets its own lead. Pointer moves are RELATIVE nudges around the
-# DisplayBox centre, walked in small steps because the Star drops large deltas.
+# is a key and gets its own lead. A press on a spring-loaded menu takes 3 s to
+# show the menu, and its rows are hit about 8 px below the arrow's tip.
 set -u
 export DISPLAY=:0 XAUTHORITY=/home/bridge/.Xauthority
 HOLD=${STAR_HOLD:-0.30}
 GAP=${STAR_GAP:-0.35}
 LEAD=${STAR_LEAD:-0.60}
 DWELL=${STAR_DWELL:-0.40}
-STEP=50
-CX=544
-CY=430
 focus() {
   W=$(xdotool search --name '^Darkstar$' | head -1)
   [ -n "$W" ] || { echo "no Darkstar window" >&2; exit 1; }
@@ -379,17 +334,9 @@ shift)
   xdotool keydown "$2"; sleep 0.45; xdotool keyup "$2"
   sleep 0.3; xdotool keyup Shift_L
   ;;
-rel)
-  dx=$2; dy=$3
-  while [ "$dx" -ne 0 ] || [ "$dy" -ne 0 ]; do
-    if [ "$dx" -gt "$STEP" ]; then sx=$STEP; elif [ "$dx" -lt -"$STEP" ]; then sx=-$STEP; else sx=$dx; fi
-    if [ "$dy" -gt "$STEP" ]; then sy=$STEP; elif [ "$dy" -lt -"$STEP" ]; then sy=-$STEP; else sy=$dy; fi
-    xdotool mousemove $((CX + sx)) $((CY + sy)); sleep 0.12
-    dx=$((dx - sx)); dy=$((dy - sy))
-  done
-  ;;
+to) xdotool mousemove "$2" "$3"; sleep 0.5 ;;
 click)
-  [ $# -lt 3 ] || "$0" rel "$2" "$3"
+  [ $# -lt 3 ] || "$0" to "$2" "$3"
   xdotool mousedown 1; sleep "$DWELL"; xdotool mouseup 1
   ;;
 adjust) xdotool mousedown 3; sleep "$DWELL"; xdotool mouseup 3 ;;
@@ -461,12 +408,13 @@ machine.
      Every key needs a ~300 ms hold on the WinForms TOP-LEVEL window.
   3. ~14 min  -> MP 8000 and the bouncing-keyboard LOGGED-OFF screen.
   4. Home (= Xerox NEXT) wakes it onto the Workstation Administration desktop.
-  5. Desktop Creation -> name it (the shipped image already owns
-     user:star:xerox, so pick another), password, arm Administrator, Start.
+  5. Desktop Creation -> user:star:xerox3 (the shipped image already owns
+     user:star:xerox), password star, arm Administrator, Start.
      The machine logs itself out.
   6. Home again -> the real Logon Option Sheet -> log on as the user you made.
   7. The ICONIC ViewPoint user desktop: grey stipple, "NNNNN Free Disk Pages"
      with a Help button, and the Directory icon bottom-right.
+  8. The software options and the Document Editor: docs/guests/star.md, "The scene".
 
 Then BAKE the golden with that desktop showing, and CHECK WHAT IT RESTORES INTO
 (a golden baked while the VM was stopped restores PAUSED, which looks perfect
@@ -477,7 +425,7 @@ and is dead):
 Re-run this script afterwards to boot straight into the fixture. Emit + start:
 
    /data/vms/streamhost/scripts/streamhost-station.sh --tile ${TILE} --vmid ${VMID} --udp ${UDP} \\
-       --pointer rel --audio off --fps 30 \\
+       --pointer abs --audio off --fps 30 \\
        --launcher-file  <repo>/streamhost/stations/${TILE}/qemu-streamhost.sh \\
        --env-append-file <repo>/streamhost/stations/${TILE}/station.env.fixture
    bash ${TILE_DIR}/qemu-streamhost.sh && systemctl start streamhost@${TILE}
