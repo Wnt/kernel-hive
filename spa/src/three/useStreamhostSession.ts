@@ -450,16 +450,13 @@ export function useStreamhostSession(
       const next = new WebRtcFallbackClient({
         onTrack: (mediaStream) => {
           if (cancelled || fallback !== next) return;
-          const track = mediaStream.getVideoTracks()[0];
-          const settings = track?.getSettings();
-          const w = settings?.width ?? 0, h = settings?.height ?? 0;
-          if (w > 0 && h > 0) {
-            resolution.w = w; resolution.h = h;
-          }
           // Audio (the bridge's Opus track) is attached inside the fallback
           // client itself now — it owns the MediaStream lifecycle and the
           // control handle's setAudioEnabled, so the hook only presents video.
           setStream(mediaStream);
+        },
+        onSize: (w, h) => {
+          if (!cancelled && fallback === next) { resolution.w = w; resolution.h = h; }
         },
         onState: (state, error, snapshot) => {
           if (cancelled || fallback !== next) return;
