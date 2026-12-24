@@ -1,0 +1,235 @@
+Faster fetches and loads on the R3900 (the DataRover ran at a quarter to a half of real time when
+it was busy). Two divisions and a std::function per instruction are gone, and an aligned access
+that hits its cache takes a short path; everything else goes the old way.
+
+--- a/src/devices/cpu/mips/mips1.cpp
++++ b/src/devices/cpu/mips/mips1.cpp
+@@ -463,8 +463,45 @@
+ 	m_cop0[COP0_Compare] = 0x00ffffffU;
+ }
+ 
++// The R3900 has no TLB: where its cached segments lie is known without the
++// translation the other cores need.  `enable` is the Config bit of the cache.
++inline bool mips1core_device_base::r3900_cached(u32 &address, unsigned enable) const
++{
++	if ((SR & (SR_SwC | SR_IsC)) || !BIT(m_cop0[COP0_Config], enable))
++		return false;
++	if (BIT(address, 31))
++	{
++		// kseg0, from kernel mode
++		if ((address >= 0xa000'0000) || (SR & SR_KUc))
++			return false;
++		address &= 0x1fff'ffff;
++	}
++	return true;
++}
++
++// An aligned load that hits an unlocked set of the data cache.  Everything
++// else takes the complete path in load().
++inline bool mips1core_device_base::r3900_load(u32 address, u32 &data)
++{
++	if (!m_multiply_to_gpr
++			|| !r3900_cached(address, 4)
++			|| BIT(m_cop0[COP0_Cache], 8))
++		return false;
++	address &= ~3;
++	unsigned const index = m_dcache.index(address);
++	struct cache::line const *const set = &m_dcache.at(index, 0);
++	unsigned const way = m_dcache.holds(set[0], address) ? 0 : 1;
++	if ((way && !m_dcache.holds(set[1], address)) || set[0].locked || set[1].locked)
++		return false;
++	m_dcache.lru[index] = way ^ 1;
++	data = set[way].data;
++	return true;
++}
++
+ void mips1core_device_base::execute_run()
+ {
++	bool const debugging = debugger_enabled();
++
+ 	// core execution loop
+ 	while (m_icount-- > 0)
+ 	{
+@@ -480,19 +517,40 @@
+ 
+ 		int const cycle_start = m_icount;
+ 		bool divide_started = false;
++		u32 op;
++
++		// Nothing pending and the instruction in the cache: nearly always.
++		u32 physical = m_pc;
++		bool ready = m_multiply_to_gpr
++				&& !debugging
++				&& !m_debug_step_suppress
++				&& !m_nmi_pending
++				&& !(m_cop0[COP0_Debug] & DEBUG_SST)
++				&& !(m_pc & 3)
++				&& r3900_cached(physical, 5);
++		if (ready)
++		{
++			struct cache::line const &l = m_icache.at(m_icache.index(physical), 0);
++			ready = m_icache.holds(l, physical);
++			op = l.data;
++		}
++
+ 		bool const debug_step_suppressed = m_debug_step_suppress;
+ 
+ 		// debugging
+-		debugger_instruction_hook(m_pc);
++		if (!ready)
++			debugger_instruction_hook(m_pc);
+ 
+ 		bool const debug_step =
+-				m_multiply_to_gpr
++				!ready
++				&& m_multiply_to_gpr
+ 				&& !debug_step_suppressed
+ 				&& (m_branch_state != DELAY)
+ 				&& (m_cop0[COP0_Debug] & DEBUG_SST)
+ 				&& !(m_cop0[COP0_Debug] & DEBUG_DM);
+ 		bool const nmi =
+-				m_multiply_to_gpr
++				!ready
++				&& m_multiply_to_gpr
+ 				&& m_nmi_pending
+ 				&& !(m_cop0[COP0_Debug] & DEBUG_DM);
+ 
+@@ -533,8 +591,11 @@
+ 		else
+ 		{
+ 			// fetch instruction
+-			fetch(m_pc, [this, &divide_started](u32 const op)
+-			{
++			ready = ready || fetch(m_pc, op);
++		}
++
++		if (ready)
++		{
+ 			// check for interrupts
+ 			if ((CAUSE & SR & SR_IM) && (SR & SR_IEc))
+ 			{
+@@ -548,8 +609,9 @@
+ 					}
+ 				}
+ 				generate_exception(EXCEPTION_INTERRUPT);
+-				return;
+ 			}
++			else
++			{
+ 
+ 			// A TX39 load or three-operand multiply writes its GPR one pipeline
+ 			// stage later.  Only an immediately following dependent instruction
+@@ -1087,7 +1149,7 @@
+ 
+ 			// clear register 0
+ 			m_r[0] = 0;
+-			});
++			}
+ 		}
+ 
+ 		// update pc and branch state
+@@ -2127,7 +2189,11 @@
+ 	}
+ 
+ 	T data;
+-	if (!(SR & SR_IsC))
++	if (u32 word; Aligned && r3900_load(address, word))
++	{
++		data = word >> shift_factor<T>(address);
++	}
++	else if (!(SR & SR_IsC))
+ 	{
+ 		translate_result const t = translate(TR_READ, address, false);
+ 		if (t == ERROR)
+@@ -2267,7 +2333,7 @@
+ 	}
+ }
+ 
+-void mips1core_device_base::fetch(offs_t address, std::function<void(u32)> &&apply)
++bool mips1core_device_base::fetch(offs_t address, u32 &op)
+ {
+ 	// alignment error
+ 	if (address & 3)
+@@ -2275,9 +2341,8 @@
+ 
+ 	translate_result const t = translate(TR_FETCH, address, false);
+ 	if (t == ERROR)
+-		return;
++		return false;
+ 
+-	u32 data;
+ 	if (t == CACHED)
+ 	{
+ 		auto [l, miss] = cache_lookup(address, true, true);
+@@ -2285,20 +2350,20 @@
+ 		if (miss)
+ 		{
+ 			if (!cache_refill(address, true))
+-				return;
++				return false;
+ 		}
+ 
+-		data = l.data;
++		op = l.data;
+ 	}
+ 	else
+ 	{
+-		data = space(AS_PROGRAM).read_dword(address);
++		op = space(AS_PROGRAM).read_dword(address);
+ 
+ 		if (handle_bus_error(true))
+-			return;
++			return false;
+ 	}
+ 
+-	apply(data);
++	return true;
+ }
+ 
+ void mips1_device_base::device_start()
+--- a/src/devices/cpu/mips/mips1.h
++++ b/src/devices/cpu/mips/mips1.h
+@@ -81,7 +81,9 @@
+ 	virtual translate_result translate(int intention, offs_t &address, bool debug);
+ 	template <typename T, bool Aligned = true, typename U> std::enable_if_t<std::is_convertible<U, std::function<void(T)>>::value, void> load(offs_t address, U &&apply);
+ 	template <typename T, bool Aligned = true> void store(offs_t address, T data, T mem_mask = ~T(0));
+-	void fetch(offs_t address, std::function<void(u32)> &&apply);
++	bool fetch(offs_t address, u32 &op);
++	bool r3900_cached(u32 &address, unsigned enable) const;
++	bool r3900_load(u32 address, u32 &data);
+ 
+ 	// cache
+ 	template <typename T> unsigned shift_factor(u32 address) const;
+@@ -90,6 +92,8 @@
+ 		cache(size_t size, unsigned ways = 1)
+ 			: size(size)
+ 			, ways(ways)
++			, m_sets(unsigned(size / 4 / ways))
++			, m_way_size(size / ways)
+ 		{
+ 		}
+ 
+@@ -113,9 +117,10 @@
+ 		};
+ 
+ 		size_t lines() const { return size / 4; }
+-		size_t sets() const { return lines() / ways; }
+-		size_t way_size() const { return size / ways; }
+-		unsigned index(u32 address) const { return (address >> 2) & (sets() - 1); }
++		size_t sets() const { return m_sets; }
++		size_t way_size() const { return m_way_size; }
++		unsigned index(u32 address) const { return (address >> 2) & (m_sets - 1); }
++		bool holds(struct line const &l, u32 address) const { return !((l.tag ^ address) & (-u32(m_way_size) | line::INV)); }
+ 		struct line &at(unsigned index, unsigned way) const { return line[index * ways + way]; }
+ 		void start()
+ 		{
+@@ -137,6 +142,9 @@
+ 
+ 		size_t const size;
+ 		unsigned const ways;
++		// divisions that every instruction would otherwise repeat
++		unsigned const m_sets;
++		size_t const m_way_size;
+ 		std::unique_ptr<struct line[]> line;
+ 		std::unique_ptr<u8[]> lru;
+ 	};

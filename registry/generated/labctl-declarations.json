@@ -506,6 +506,24 @@
       "udp_port": 54206,
       "notes": "HOST-NATIVE (native from day one): MAME 0.289 (kayproii driver) runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, no audio (keyboard-only text exhibit). Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/cpm22/sta."
     },
+    "datarover": {
+      "dir": "/data/vms/streamhost/stations/datarover",
+      "qmp": null,
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "x11",
+      "udp_port": 54229,
+      "notes": "HOST-NATIVE: MAME datarover840 (ddanila's fork of 0.289) on the host as uid 900229 in a cell of its own (stations/mame-native/cell.sh: no root, no network), no QEMU/QMP, no exec channel. Its files are in cell/: fb.shm, ctl.sock, audio.fifo, phone.sock (the modem's sound). Reset restores sta/datarover840/golden.sta."
+    },
     "daybreak": {
       "dir": "/data/vms/streamhost/stations/daybreak",
       "qmp": "/data/vms/streamhost/stations/daybreak/qmp.sock",

@@ -1,0 +1,35 @@
+Two things that the DataRover's phone and pen need. Its software modem and its pen talk to the
+Betty chip in SIB frames; a frame every millisecond instead of every 0.1 ms made a tap of less
+than 0.2 s too short to be read. And a new call begins with an empty line: what the far end had
+sent into the previous call stayed in the queue and delayed every answer in the next one.
+
+--- a/src/mame/skeleton/datarover.cpp
++++ b/src/mame/skeleton/datarover.cpp
+@@ -2961,6 +2961,18 @@
+ 	m_telephone_dtmf_count = 0;
+ 	m_telephone_dtmf_last = 0;
+ 	m_telephone_dial_tone = true;
++
++	// Whatever the far end still sent into the previous call would delay
++	// this one for as long as it lasts.
++	m_telephone_bridge_rx_head = 0;
++	m_telephone_bridge_rx_count = 0;
++	m_telephone_bridge_rx_started = false;
++	m_telephone_bridge_rx_misses = 0;
++	if (BIT(m_phone_peer->read(), 1))
++	{
++		std::array<u8, 1'024> stale;
++		while (m_phone_bridge->input(stale.data(), stale.size()) == stale.size()) { }
++	}
+ }
+ 
+ 
+@@ -2985,7 +2997,7 @@
+ 	bool const sib_enabled = dino_clock_enabled(DINO_CLOCK_SIB)
+ 			&& BIT(m_dino[DINO_SIB_CONTROL], 0);
+ 	if (sib_enabled)
+-		m_sib_timer->adjust(attotime::from_msec(1), 0, attotime::from_msec(1));
++		m_sib_timer->adjust(attotime::from_usec(100), 0, attotime::from_usec(100));
+ 	else
+ 		m_sib_timer->reset();
+ 

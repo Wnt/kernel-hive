@@ -199,6 +199,7 @@ MANIFEST=(
 #   installer (olo-installer --console --yes --login-screen) -> software-render
 #   environment + exhibit settings -> login -> scene -> golden.
   "olo            |tiles/olo.sh                                          |Olo               |fast        |~10-15m                                |full                         |olo.qcow2 (system disk + golden)"
+  "datarover      |tiles/datarover.sh                                    |native/datarover  |retro       |~60m                                   |full                         |datarover: the DataRover 840 ROM (Magic Cap 3.1.2) checked, and the datarover840 emulator from ddanila/mame via emulators/build-mame-native.sh"
 )
 
 # Full build order (cheap wins first, heavy last). The default selection filters

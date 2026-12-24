@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "id": "datarover",
+  "era_year": 1998,
+  "enabled": true,
+  "build": {
+    "rows": [
+      {
+        "order": 96,
+        "prelude": "",
+        "value": {
+          "key": "datarover",
+          "script": "tiles/datarover.sh",
+          "outputDir": "native/datarover",
+          "class": "retro",
+          "estimated": "~60m",
+          "automation": "full",
+          "produces": "datarover: the DataRover 840 ROM (Magic Cap 3.1.2) checked, and the datarover840 emulator from ddanila/mame via emulators/build-mame-native.sh",
+          "flags": []
+        }
+      }
+    ]
+  },
+  "operator": {
+    "labctl": {
+      "dir": "/data/vms/streamhost/stations/datarover",
+      "qmp": null,
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "console": "x11",
+      "udp_port": 54229,
+      "notes": "HOST-NATIVE: MAME datarover840 (ddanila's fork of 0.289) on the host as uid 900229 in a cell of its own (stations/mame-native/cell.sh: no root, no network), no QEMU/QMP, no exec channel. Its files are in cell/: fb.shm, ctl.sock, audio.fifo, phone.sock (the modem's sound). Reset restores sta/datarover840/golden.sta."
+    }
+  },
+  "render": {
+    "signalOrder": 123,
+    "stationsManifestOrder": 102,
+    "stationsManifestPrelude": "\n# datarover (VMID 229) — General Magic DataRover 840 (Magic Cap 3.1.2), host-native MAME datarover840; pen + keyboard, audio FIFO.\n",
+    "bringUpGroup": 5,
+    "bindingOrder": 130,
+    "bindingPrelude": "",
+    "goldenOrder": 102,
+    "actionMapOrder": 54
+  },
+  "stationDir": "datarover",
+  "lifecycle": "production",
+  "stream": {
+    "transport": "streamhost",
+    "udpPort": 54229,
+    "fps": 60,
+    "audio": true,
+    "touch": true,
+    "pointer": {
+      "transport": "abs",
+      "backend": "mamesock",
+      "method": "mame-ioport",
+      "absolute": true,
+      "present": true,
+      "device": "datarover-pen-digitizer",
+      "scale": 1.0,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "slot": 229
+  },
+  "guestDoc": "docs/guests/datarover.md",
+  "credentialsRef": "guest/datarover",
+  "runtime": {
+    "stationEnv": {
+      "SH_STATION": "datarover",
+      "SH_STATION_RUNTIME": "x11",
+      "SH_INPUT_BACKEND": "mamesock",
+      "SH_AUDIO": "on",
+      "SH_CAPTURE": "shm",
+      "SH_X11_DISPLAY": ":229",
+      "SH_X11_CMD_FILE": "/data/vms/streamhost/stations/datarover/datarover_cmd",
+      "SH_SHM_PATH": "/data/vms/streamhost/stations/datarover/cell/fb.shm",
+      "SH_PORT": "54229",
+      "SH_FPS": "60",
+      "SH_HOST_IP": "192.0.2.10",
+      "SH_ADVERTISE_HOST": "192.0.2.10",
+      "SH_AUDIO_BITRATE": "96000",
+      "SH_HASH_FILE": "/data/vms/streamhost/stations/datarover/cert_hash_b64.txt",
+      "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/datarover/signaling.json",
+      "SH_CERT_ROTATE_DAYS": "10"
+    },
+    "vmidLabel": 229,
+    "bringUpOrder": 130,
+    "x11": {
+      "display": ":229",
+      "geometry": "480x320x32",
+      "capture": "shm",
+      "shmPath": "/data/vms/streamhost/stations/datarover/cell/fb.shm",
+      "launcher": "streamhost/stations/mame-native/x11-runtime.sh",
+      "resetMode": "relaunch",
+      "emitArgs": [
+        "--tile",
+        "datarover",
+        "--udp",
+        "54229",
+        "--x11",
+        "--x11-display",
+        ":229",
+        "--capture",
+        "shm",
+        "--pointer",
+        "abs",
+        "--input-backend",
+        "mamesock",
+        "--audio",
+        "on",
+        "--fps",
+        "60",
+        "--x11-runtime-file",
+        "$T/mame-native/x11-runtime.sh",
+        "--shm-path",
+        "/data/vms/streamhost/stations/datarover/cell/fb.shm",
+        "--aux-file",
+        "$T/mame-native/cell.sh",
+        "--aux-file",
+        "$T/datarover/datarover.keymap",
+        "--env-append-file",
+        "$T/datarover/station.env.fixture"
+      ],
+      "auxFiles": [
+        "streamhost/stations/mame-native/cell.sh",
+        "streamhost/stations/datarover/datarover.keymap",
+        "streamhost/stations/datarover/station.env.fixture"
+      ]
+    }
+  },
+  "spa": {
+    "archetypeId": "touch-phone",
+    "transport": "streamhost",
+    "accentColor": "#5d6b4f",
+    "eraLabel": "1998 · DataRover 840 (Magic Cap 3.1)",
+    "pointerRel": false
+  },
+  "museum": {
+    "id": "datarover",
+    "displayName": "General Magic DataRover 840",
+    "year": 1998,
+    "lineage": "General Magic Magic Cap — Sony Magic Link and Motorola Envoy (1994) → DataRover 840, the last Magic Cap communicator",
+    "arch": "MIPS R3900 (Toshiba TMPR3902U), 36.9 MHz",
+    "ramMB": 4,
+    "era": "1990s",
+    "accent": "#5d6b4f",
+    "eraSoftware": [
+      "Desk",
+      "Hallway",
+      "Downtown",
+      "Notebook",
+      "Datebook",
+      "Name cards",
+      "Telephone",
+      "In box and Out box",
+      "Web Browser"
+    ],
+    "periodBrowser": "none",
+    "iconicApps": [
+      "Desk",
+      "Notebook",
+      "Datebook",
+      "Telephone"
+    ],
+    "blurb": "The last Magic Cap communicator, from 1998: a screen you write on with a pen, where the programs are things on a desk, the desk is in a room, and the room opens on a hallway and a town. It runs from the machine's own ROM.",
+    "notes": "Host-native station: the datarover840 driver of github.com/ddanila/mame (a fork of MAME 0.289, 2026) runs General Magic's own ROM, Magic Cap 3.1.2j, on an emulated Toshiba TMPR3902U. Pen: absolute light-gun fields, written by MOVEA through mame-ctlsock-abs-fields.patch and calibrated once with the same map. Keyboard: the driver's AT keyboard on the Magic Bus. The museum's build adds a faster path for cached fetches and loads (mame-r3900-fast-path.patch) and the real pace of the frames between the processor and the pen and phone chip (mame-datarover-sib-frames.patch). The fax modem is software inside Magic Cap: its telephone line leaves the emulator as sound on a unix socket, and the museum's telephone exchange answers in sound (scripts/phone/soundmodem.py). The machine's clock starts at 6 January 1998 at every reset."
+  },
+  "emulator": {
+    "family": "MAME",
+    "version": "0.289 (ddanila fork)",
+    "source": "scripts/build-guests/emulators/native.d/datarover.sh",
+    "driver": "datarover840"
+  },
+  "ui": "mobile",
+  "reset": {
+    "stationDir": "datarover",
+    "pointer": "abs",
+    "touch": true,
+    "resetMode": "relaunch",
+    "snapshot": null,
+    "mouse": "Absolute pen, 480x320 surface to the 16-bit fields of the touch screen; the machine's own three-point calibration was done with the same map.",
+    "keyboard": "AT keyboard on the Magic Bus, 97 keys mapped by mame-keymap.py; Alt is the machine's Option button.",
+    "fixture": "DataRover 840 at the Magic Cap 3.1.2 desk, restored from a savestate made after first start: pen calibrated, dialling location set to the museum, calls answered as a fax after two rings."
+  },
+  "migrationExceptions": [],
+  "notes": []
+}

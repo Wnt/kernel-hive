@@ -1,0 +1,18 @@
+The DataRover fork of MAME (github.com/ddanila/mame, branch custom) adds a line,
+netdev/udp.cpp, just where mame-ctlsock.patch adds its two. This moves that line
+up, so that the shared patch finds the context it knows. Apply it first.
+
+--- a/scripts/src/osd/modules.lua
++++ b/scripts/src/osd/modules.lua
+@@ -131,10 +131,10 @@
+ 		MAME_DIR .. "src/osd/modules/netdev/netdev_common.cpp",
+ 		MAME_DIR .. "src/osd/modules/netdev/netdev_common.h",
+ 		MAME_DIR .. "src/osd/modules/netdev/netdev_module.h",
++		MAME_DIR .. "src/osd/modules/netdev/udp.cpp",
+ 		MAME_DIR .. "src/osd/modules/netdev/none.cpp",
+ 		MAME_DIR .. "src/osd/modules/netdev/pcap.cpp",
+ 		MAME_DIR .. "src/osd/modules/netdev/taptun.cpp",
+-		MAME_DIR .. "src/osd/modules/netdev/udp.cpp",
+ 		MAME_DIR .. "src/osd/modules/output/console.cpp",
+ 		MAME_DIR .. "src/osd/modules/output/network.cpp",
+ 		MAME_DIR .. "src/osd/modules/output/none.cpp",

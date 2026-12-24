@@ -30,6 +30,11 @@
 #   MAME_NATIVE_STANDBY_DELAY_S  settle before the standby freeze (see below)
 #   MAME_NATIVE_STANDBY_CLOCK    wall (default) | emulated: which clock the
 #                        delay is counted on for a COLD boot (see below)
+#   MAME_NATIVE_UID      run the emulator as this user id in a sandbox of its own
+#                        (cell.sh, an --aux-file next to this launcher). Its files
+#                        are then in $BASE/cell, which every start empties:
+#                        SH_SHM_PATH, SH_MAMECTL_SOCK, SH_AUDIO_FIFO and sockets in
+#                        MAME_NATIVE_ARGS have to name paths there
 #   SH_IDLE_PAUSE_PIDFILE/_SECS  the daemon's freezer; also arms standby here
 #
 # RESET = RELAUNCH: if a pidfile-owned emulator is alive we KILL it (verified
@@ -123,12 +128,38 @@ reap_previous || {
 }
 rm -f "$PIDFILE" "$CTL" "$BASE/scene.state"
 
-mkdir -p "$BASE/cfg" "$BASE/nvram" "$BASE/sta"
+# RUN is where the emulator writes. In a cell that is a directory made anew at every
+# start: nothing that a visitor's machine left there is ever read by root's scripts.
+RUN="$BASE"
+CELL=()
+if [ -n "${MAME_NATIVE_UID:-}" ]; then
+  RUN="$BASE/cell"
+  for p in "$SHM" "$CTL" ${AFIFO:+"$AFIFO"}; do
+    [ "$(dirname "$p")" = "$RUN" ] || {
+      echo "mame-native[$TILE]: MAME_NATIVE_UID is set, so $p has to be in $RUN" >&2
+      exit 1
+    }
+  done
+  if [ -f "$BASE/afifo-holder.pid" ]; then # it holds the old directory's FIFO
+    p="$(cat "$BASE/afifo-holder.pid")"
+    [ "$(readlink "/proc/$p/exe" 2>/dev/null)" = "$(readlink -f "$(command -v sleep)")" ] && kill "$p"
+    rm -f "$BASE/afifo-holder.pid"
+  fi
+  [ -z "${MAME_NATIVE_DISK_TEMPLATE:-}" ] || {
+    echo "mame-native[$TILE]: MAME_NATIVE_UID with MAME_NATIVE_DISK_TEMPLATE is not built yet" >&2
+    exit 1
+  }
+  rm -rf --one-file-system "$RUN"
+  mkdir -p "$RUN"
+  CELL=(unshare --mount --net --ipc --uts -- bash "$(dirname "$(readlink -f "$0")")/cell.sh"
+    "$MAME_NATIVE_UID" "$RUN" "$ASSET_DIR" "$ROMS" "$BASE/sta" --)
+fi
+mkdir -p "$RUN/cfg" "$RUN/nvram" "$BASE/sta"
 
 # MACHINE_NOT_WORKING/imperfect drivers nag on a red panel that would BE the
 # exhibit; the skip-warnings build patch adds this ui.ini-only option.
 if [ "${MAME_NATIVE_SKIP_WARNINGS:-0}" = 1 ]; then
-  printf 'skip_warnings 1\n' >"$BASE/ui.ini"
+  printf 'skip_warnings 1\n' >"$RUN/ui.ini"
 fi
 
 SND=(-sound none)
@@ -266,9 +297,10 @@ if [ "${#MEDIA_DST[@]}" -gt 0 ] && [ "${#STARG[@]}" -eq 4 ] && [ "${SH_MAME_RESE
   esac
 fi
 
-nohup "$BIN" "$DRIVER" \
-  -rompath "$ROMS" -inipath "$BASE" -homepath "$BASE" \
-  -cfg_directory "$BASE/cfg" -nvram_directory "$BASE/nvram" \
+[ "$RUN" = "$BASE" ] || chown -R "$MAME_NATIVE_UID:$MAME_NATIVE_UID" "$RUN"
+nohup ${CELL[@]+"${CELL[@]}"} "$BIN" "$DRIVER" \
+  -rompath "$ROMS" -inipath "$RUN" -homepath "$RUN" \
+  -cfg_directory "$RUN/cfg" -nvram_directory "$RUN/nvram" \
   -video shm -nofilter \
   "${SND[@]}" \
   -skip_gameinfo -throttle -frameskip 0 -noautoframeskip \

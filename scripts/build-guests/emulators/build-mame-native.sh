@@ -103,6 +103,7 @@ STANZA="$HERE/native.d/$STATION.sh"
 [ -f "$STANZA" ] || die "no conversion stanza for '$STATION': $STANZA"
 NATIVE_EXTRA_PATCHES=()
 NATIVE_MAME_ARGS=()
+NATIVE_MAKE_ARGS=() # extra make variables, e.g. USE_SLIRP=0
 # shellcheck disable=SC1090
 . "$STANZA"
 for v in NATIVE_DRIVER NATIVE_SUBTARGET NATIVE_SOURCES NATIVE_GEOM; do
@@ -114,7 +115,9 @@ declare -F native_boot_gate >/dev/null || die "$STANZA does not define native_bo
 WORK="${2:-/data/vms/sandbox/BUILD-native-$STATION}"
 OUT="${3:-/data/vms/streamhost/assets/$STATION/mame-native/$NATIVE_SUBTARGET}"
 ROMS="$(dirname "$OUT")/roms"
-UPSTREAM="${MAME_GIT_URL:-https://github.com/mamedev/mame.git}"
+# A machine that only a fork of MAME emulates names it with NATIVE_MAME_GIT, and
+# pins it with NATIVE_MAME_TAG = NATIVE_MAME_BASE = the commit (datarover).
+UPSTREAM="${MAME_GIT_URL:-${NATIVE_MAME_GIT:-https://github.com/mamedev/mame.git}}"
 JOBS="${JOBS:-$(nproc)}"
 # PIN: tag mame0289 == the commit every MAME station ships, UNLESS a stanza
 # overrides it. A stanza sets NATIVE_MAME_TAG + NATIVE_MAME_BASE together
@@ -190,7 +193,7 @@ CC_BEFORE="$(mame_ccache_counters "$CACHE")"
 
 say "building MAME $MAME_TAG (SUBTARGET=$NATIVE_SUBTARGET) on the host with $JOBS jobs"
 nice -n 5 make SUBTARGET="$NATIVE_SUBTARGET" SOURCES="$NATIVE_SOURCES" \
-  NOWERROR=1 USE_QTDEBUG=0 REGENIE=1 "${MAME_MAKE_CC_ARGS[@]}" -j"$JOBS"
+  NOWERROR=1 USE_QTDEBUG=0 REGENIE=1 "${NATIVE_MAKE_ARGS[@]}" "${MAME_MAKE_CC_ARGS[@]}" -j"$JOBS"
 
 [ -x "$WORK/mame/$NATIVE_SUBTARGET" ] || die "build completed without a $NATIVE_SUBTARGET binary"
 mame_ccache_report "$CC_BEFORE" "$(mame_ccache_counters "$CACHE")"

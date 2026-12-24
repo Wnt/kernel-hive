@@ -11,7 +11,8 @@ One process on labhost. It has two kinds of lines:
     listens on it (`-chardev socket,path=...,server=on,wait=off`) and the exchange
     keeps connecting to it. What the guest finds on its COM port is a Class 1 fax modem (lib/faxmodem.Modem of
     the emulator project's package: AT commands on one side, the unit's line on
-    the other).
+    the other). A machine whose fax modem is its own software has a `sound` line: its
+    socket carries the samples of the line, and soundmodem.py is what it hears.
 
 Any number a modem dials that is the printer's rings the printer; any number the
 printer dials that is a modem's rings that modem; a modem that dials another modem
@@ -79,6 +80,7 @@ class ModemLine:
         self.number = cfg["number"]
         self.path = cfg["socket"]
         self.modem = modem_class(number=self.number)
+        self.sound = getattr(self.modem, "sound", False)
         self.modem.cng_stop = True
         for key, value in cfg.get("defaults", {}).items():
             setattr(self.modem, key, value)
@@ -93,6 +95,13 @@ class ModemLine:
         self.busy_until = 0.0  # its program spoke to the modem a moment ago
         self.logged = 0
         self.next_try = 0.0
+
+    def in_call(self) -> bool:
+        return bool(self.modem.call or (self.modem.offhook and not self.sound))
+
+    def engaged(self) -> bool:
+        """Also while a sound line hands the machine a fax, or takes one from it."""
+        return bool(self.modem.call or self.modem.offhook or (self.sound and self.modem.faxes()))
 
     def connect(self) -> bool:
         """Plug the modem into the serial port, if the station's QEMU is there."""
@@ -272,7 +281,7 @@ class Exchange:
         if self.owner is not None:
             self.hold(self.owner.station)
         for ln in self.lines:
-            if ln.patch is not None:
+            if ln.patch is not None or (ln.sound and ln.modem.faxes()):
                 self.hold(ln.station)
         if now < self.next_lease:
             return
@@ -287,6 +296,9 @@ class Exchange:
         """Carry what the modem wants to do to the line and to the guest."""
         for cmd in ln.modem.take_cmds():
             text = cmd.split(" ", 1)[1]
+            if text.startswith("reach "):  # the machine is still on the phone (soundmodem.py)
+                ln.modem.reached(self.reachable(ln, text[6:]))
+                continue
             if ln.patch is not None:
                 ln.patch.command(ln.modem, cmd)
                 continue
@@ -301,17 +313,22 @@ class Exchange:
                     ln.patch.command(ln.modem, cmd)
                     continue
             self.unit.command(cmd)
-        if self.owner is ln and ln.modem.call is None and not ln.modem.offhook:
+        if self.owner is ln and not ln.in_call():
             log("call-end", line=ln.name)
             self.owner = None
         ln.flush_out()
         ln.flush_log()
 
+    def reachable(self, ln: ModemLine, dialled: str) -> bool:
+        if same_number(dialled, self.unit.number):
+            return self.up
+        return any(x is not ln and x.conn and same_number(dialled, x.number) for x in self.lines)
+
     def place_call(self, ln: ModemLine) -> bool:
         dialled = ln.modem.dialled
         called = next((x for x in self.lines if x is not ln and same_number(dialled, x.number)), None)
         if called is not None and called.conn is not None:
-            if called is self.owner or called.patch or called.modem.offhook or called.modem.call:
+            if called is self.owner or called.patch or called.engaged():
                 log("busy", line=ln.name, dialled=dialled)
                 self.refuse(ln, "BUSY")
                 return False
@@ -359,11 +376,18 @@ class Exchange:
             for ln in two:
                 self.pump(ln)
             # The first end that hangs up leaves the other a dead line until it does the same.
-            if p.over and not any(ln.modem.call or ln.modem.offhook for ln in two):
+            if p.over and not any(ln.in_call() for ln in two):
                 log("call-end", line=two[0].name, other=two[1].name)
                 for ln in two:
                     ln.patch = None
                     self.forget_clock(ln)
+
+    def poll_sound(self) -> None:
+        """A sound line has a dial tone and a hook of its own, with the printer or without."""
+        for ln in self.lines:
+            if ln.sound and ln.patch is None and ln is not self.owner:
+                ln.modem.tick(ln.modem.now)
+                self.pump(ln)
 
     def poll_unit(self) -> None:
         now = self.unit.clock()
@@ -410,7 +434,7 @@ class Exchange:
         now = ln.modem.now
         if ln.patch is not None:
             now = ln.patch.now()
-        elif self.up:
+        elif self.up and (ln is self.owner or not ln.sound):  # sound comes 150 times a second
             now = self.unit.clock()
         ln.modem.dte_in(data, now)
         self.pump(ln)
@@ -439,7 +463,7 @@ class Exchange:
                 self.connect_unit()
             self.connect_serials()
             wait = next_poll - now if self.up else 0.5
-            if any(ln.patch for ln in self.lines):
+            if any(ln.patch or (ln.sound and ln.modem.offhook) for ln in self.lines):
                 wait = min(wait, POLL_CALL_S)
             for key, _ in self.sel.select(max(0.0, wait)):
                 try:
@@ -447,6 +471,7 @@ class Exchange:
                 except Exception as e:
                     self.lose_unit(e)
             self.poll_patches()
+            self.poll_sound()
             for ln in self.lines:
                 if ln.patch or ln is self.owner or time.monotonic() < ln.busy_until:
                     ln.keep_awake(time.monotonic())
@@ -458,6 +483,17 @@ class Exchange:
                 busy = busy or self.owner is not None
                 next_poll = time.monotonic() + (POLL_CALL_S if busy else POLL_IDLE_S)
             self.refresh_leases()
+
+
+def modem_line(cfg: dict, modem_class) -> ModemLine:
+    if cfg.get("kind") != "sound":
+        return ModemLine(cfg, modem_class)
+    from bell import Bell  # noqa: PLC0415 - only a sound line needs numpy and libspandsp
+    from soundmodem import SoundModem  # noqa: PLC0415
+
+    ln = ModemLine(cfg, SoundModem)
+    ln.modem.bell = Bell(**cfg["bell"])
+    return ln
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -483,7 +519,7 @@ def main(argv: list[str] | None = None) -> int:
 
     ex = Exchange(
         UnitLine(cfg["printer"], liveunit),
-        [ModemLine(m, museum_modem(faxmodem.Modem)) for m in cfg["modems"]],
+        [modem_line(m, museum_modem(faxmodem.Modem)) for m in cfg["modems"]],
         lease,
     )
     signal.signal(signal.SIGTERM, lambda *_: setattr(ex, "stopping", True))

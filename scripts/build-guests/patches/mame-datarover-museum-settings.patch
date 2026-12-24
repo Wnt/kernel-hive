@@ -1,0 +1,25 @@
+The DataRover 840 as it stands in the museum: its telephone line is the sound stream on the
+bitbanger image (the driver's default is a test exchange that only gives a dial tone), and its
+AC adapter is plugged in. Both are machine settings that a cfg file could make; as defaults they
+cannot get lost with one.
+
+--- a/src/mame/skeleton/datarover.cpp
++++ b/src/mame/skeleton/datarover.cpp
+@@ -4719,7 +4719,7 @@
+ 	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_OTHER) PORT_NAME("Incoming telephone ring") PORT_CHANGED_MEMBER(DEVICE_SELF, FUNC(datarover_state::phone_ring_changed), 0)
+ 
+ 	PORT_START("PHONE_PEER")
+-	PORT_CONFNAME(0x03, 0x01, "Telephone exchange")
++	PORT_CONFNAME(0x03, 0x02, "Telephone exchange")
+ 	PORT_CONFSETTING(0x00, "Silent line")
+ 	PORT_CONFSETTING(0x01, "Automatic test exchange")
+ 	PORT_CONFSETTING(0x02, "External PCM bridge")
+@@ -4754,7 +4754,7 @@
+ 	// reads.  The defaults describe a communicator running on its own cells
+ 	// with the cover fitted, which is what the boot path expects.
+ 	PORT_START("POWER_SUPPLY")
+-	PORT_CONFNAME(0x01, 0x00, "AC adapter")
++	PORT_CONFNAME(0x01, 0x01, "AC adapter")
+ 	PORT_CONFSETTING(0x00, "Detached")
+ 	PORT_CONFSETTING(0x01, "Attached")
+ 	PORT_CONFNAME(0x02, 0x00, "Battery cover")

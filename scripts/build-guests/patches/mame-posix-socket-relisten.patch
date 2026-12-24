@@ -1,0 +1,103 @@
+A socket image (`-bitb domain./path`) that takes one peer after another.
+
+MAME opens such an image as a client, and when nobody listens there it creates
+the socket and listens. It then takes ONE peer: the listening socket is closed,
+the end of the peer is never noticed, and the next byte written to it raises
+SIGPIPE, which ends the emulator. The museum's telephone exchange is a service
+that restarts on its own, so here the listener stays open, a peer that is gone
+puts the socket back to listening, a write never raises SIGPIPE nor blocks, and a
+socket file left by an earlier run is removed before bind().
+
+Used by datarover (the line of its software modem, scripts/phone/soundmodem.py).
+
+--- a/src/osd/modules/file/posixsocket.cpp
++++ b/src/osd/modules/file/posixsocket.cpp
+@@ -44,6 +44,7 @@
+ 
+ 	posix_osd_socket(int sock, bool listening) noexcept
+ 		: m_sock(sock)
++		, m_listener(listening ? sock : -1)
+ 		, m_listening(listening)
+ 	{
+ 		assert(m_sock >= 0);
+@@ -51,7 +52,10 @@
+ 
+ 	virtual ~posix_osd_socket()
+ 	{
+-		::close(m_sock);
++		if (m_sock != m_listener)
++			::close(m_sock);
++		if (m_listener >= 0)
++			::close(m_listener);
+ 	}
+ 
+ 	virtual std::error_condition read(void *buffer, std::uint64_t offset, std::uint32_t count, std::uint32_t &actual) noexcept override
+@@ -77,6 +81,13 @@
+ 				{
+ 					return std::error_condition(errno, std::generic_category());
+ 				}
++				else if (!result && count && m_listener >= 0)
++				{
++					// the peer has gone: wait for the next one
++					relisten();
++					actual = 0;
++					return std::errc::operation_would_block;
++				}
+ 				else
+ 				{
+ 					actual = std::uint32_t(size_t(result));
+@@ -93,7 +104,6 @@
+ 				}
+ 				else
+ 				{
+-					::close(m_sock);
+ 					m_sock = accepted;
+ 					m_listening = false;
+ 					actual = 0;
+@@ -115,9 +125,18 @@
+ 		if (!m_listening)
+ 		{
+ 			// connected socket
+-			ssize_t const result = ::write(m_sock, buffer, count);
++			// a peer that went away must not end the emulator with SIGPIPE, and
++			// one that does not read must not hold it
++			ssize_t const result = (m_listener >= 0)
++					? ::send(m_sock, buffer, count, MSG_NOSIGNAL | MSG_DONTWAIT)
++					: ::write(m_sock, buffer, count);
+ 			if (result < 0)
+-				return std::error_condition(errno, std::generic_category());
++			{
++				std::error_condition const senderr(errno, std::generic_category());
++				if (m_listener >= 0 && errno != EAGAIN && errno != EWOULDBLOCK)
++					relisten();
++				return senderr;
++			}
+ 
+ 			actual = std::uint32_t(size_t(result));
+ 			return std::error_condition();
+@@ -143,7 +162,15 @@
+ 	}
+ 
+ private:
++	void relisten() noexcept
++	{
++		::close(m_sock);
++		m_sock = m_listener;
++		m_listening = true;
++	}
++
+ 	int     m_sock;
++	int     m_listener; // kept open: one peer at a time, any number after another
+ 	bool    m_listening;
+ };
+ 
+@@ -270,5 +297,9 @@
+ 		return cntlerr;
+ 	}
+ 
++	// a socket file that an earlier run left behind would make bind() fail
++	if (openflags & OPEN_FLAG_CREATE)
++		::unlink(sau.sun_path);
++
+ 	return create_socket(sau, sock, openflags, file, filesize);
+ }
