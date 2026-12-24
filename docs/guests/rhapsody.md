@@ -359,9 +359,52 @@ question about the templates, which is exactly the trap
 oracle again. Until then prove motion with a frame diff instead: the
 changed-pixel bounding box brackets the commanded target.
 
+## Printing to hpm477
+
+`rhapsody` prints to the retronet printer `hpm477` (10.99.0.50, see
+[`hpm477.md`](hpm477.md)) through its own BSD `lpd` and the printer's LPD (port
+515, queue `raw`). Display PostScript means every Print panel already makes
+PostScript: no filter, no driver, only HP's own `HP_DeskJet_1200C%PS.ppd` from
+`/System/Library/Printers/PPDs/HP`, which `ty` names. As root over the serial
+getty, then baked into the golden (2026-12-24):
+
+```sh
+niutil -create . /machines/hpm477
+niutil -createprop . /machines/hpm477 ip_address 10.99.0.50
+P=/printers/hpm477
+niutil -create . $P
+niutil -createprop . $P lp
+niutil -createprop . $P rm hpm477
+niutil -createprop . $P rp raw
+niutil -createprop . $P sd /private/var/spool/lpd/hpm477
+niutil -createprop . $P lf /var/log/lpr.log
+niutil -createprop . $P mx 0
+niutil -createprop . $P ty "HP DeskJet 1200C/PS"
+niutil -createprop . $P note "HP Color LaserJet M477"
+niutil -createprop . $P nxformat 3.0
+niutil -createprop . $P sh
+mkdir /private/var/spool/lpd/hpm477
+chown nobody.daemon /private/var/spool/lpd/hpm477
+chmod 770 /private/var/spool/lpd/hpm477
+su guest -c "defaults write NSGlobalDomain NSPrinter hpm477"
+su guest -c "defaults write NSGlobalDomain NSPrinterHost hpm477"
+```
+
+- **The default printer is `NSPrinter` and `NSPrinterHost`** in the user's global
+  domain, not NeXTSTEP's `Printer`/`PrinterHost`. Without them the Print panel
+  says "(No printer chosen)" and the visitor has to click the printer in its
+  list. Programs already running (OmniWeb in the golden) see them at once.
+- **Banner page:** as on `nextstep`, every job is followed by the printer's own
+  `User:/Host:/Class:/Job:` sheet.
+- **Proof, 2026-12-24:** OmniWeb's Alt-P, Return on the live station put the
+  Apple page of 8 May 1998 in the printer's bin in colour in 19 s.
+- **The walk-in seed has no printer**: a walk-in clone is on `vmbr-wi`, from
+  which the printer cannot be reached, so `/data/vms/walkin/seeds/` keeps the
+  golden of 2026-09-14.
+
 ## Golden, input, and rollback
 
-- `golden` baked 2026-08-18 on the station itself
+- `golden` recaptured 2026-12-24 with the printer; first baked 2026-08-18 on the station itself
   (`/data/vms/streamhost/stations/rhapsody/rhapsody-golden.qcow2`, internal
   snapshot, 52.5 MiB vmstate) from a cold boot on the production launcher's
   device set: the desktop after autologin, nothing curated. `loadvm golden -S`
