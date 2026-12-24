@@ -26,9 +26,9 @@
         },
         {
           "steps": [
-            "In the Apps window, double-click !Draw.",
-            "Nothing seems to happen, but its icon is now on the icon bar. Click it there: a drawing opens.",
-            "Press the middle button over the drawing. There is the menu."
+            "In the Apps window, double-click !Edit.",
+            "Nothing seems to happen, but its icon is now on the icon bar. Click it there: an empty page opens. Type something.",
+            "Press the middle button over the page. There is the menu."
           ]
         },
         {
@@ -40,14 +40,10 @@
       "heading": "Things to open",
       "blocks": [
         {
-          "p": "Double-click a program in the Apps window, then click its icon on the bar. Try !Paint for pixels, !Edit for text and !Alarm for a clock."
+          "p": "Double-click a program in the Apps window, then click its icon on the bar. Try !Paint, and click OK for a new picture. !Alarm puts a clock on the bar."
         },
         {
           "keys": [
-            [
-              "!Draw",
-              "Lines and curves, scalable"
-            ],
             [
               "!Paint",
               "Pictures in pixels"
@@ -82,7 +78,7 @@
           "p": "To leave a program, press the middle button on its icon on the bar and choose Quit."
         },
         {
-          "note": "There is no disk here, so nothing can be saved."
+          "note": "There is no disk here, so nothing can be saved. Leave !Draw alone: it shows no lines on this machine, and its menu stops everything until you use Reset."
         }
       ]
     }

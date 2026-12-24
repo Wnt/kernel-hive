@@ -12,14 +12,14 @@
           "steps": [
             "Click the login field.",
             "Type demo and press Enter.",
-            "There is no password: press Enter again if it asks."
+            "There is no password: the desktop opens by itself."
           ]
         },
         {
-          "p": "The NEWS Desk desktop opens, with a menu bar."
+          "p": "A window called sxsession opens. Its three words at the top, Session, Environment and Application, are the menus."
         },
         {
-          "note": "Menus do not open with a click. Press the button, hold it, move to the line you want and let go. After a reset the machine needs about two minutes to start."
+          "note": "Menus do not open with a click. Press the button, hold it, move down slowly to the line you want, and let go when it turns black. After a reset the machine needs about two minutes to start."
         }
       ]
     },
@@ -33,7 +33,7 @@
           "type": [
             "w",
             "cat /etc/motd",
-            "cal 1991",
+            "cal 7 1991",
             "man ls"
           ]
         },
@@ -53,7 +53,7 @@
             ],
             [
               "ls /usr/games",
-              "Look for games"
+              "The games. Try /usr/games/worms"
             ],
             [
               "ps ax",
@@ -70,7 +70,7 @@
           ]
         },
         {
-          "p": "The same menu has a small icon painter, sxbitmap, a text editor, sxedit, and a file manager for the same directories, shown as pictures."
+          "p": "The same menu has Bitmap Editor, a small icon painter, Text Editor, and File Manager, which shows the directories as pictures."
         }
       ]
     }
