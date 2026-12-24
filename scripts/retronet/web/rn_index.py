@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import os
 import re
+from array import array
+from collections import Counter
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
 
@@ -140,15 +142,21 @@ class Doc:
     url: str
     title: str
     text: str
-    haystack: str  # lower(title + " " + text), for phrase (substring) matching
+
+    @property
+    def haystack(self) -> str:
+        """What a phrase is looked for in. Made when asked: kept, it doubled the index's text."""
+        return (self.title + " " + self.text).lower()
 
 
 @dataclass
 class Index:
     corpus_root: str
     docs: list[Doc] = field(default_factory=list)
-    # token -> {doc_id: body term-frequency}
-    postings: dict[str, dict[int, int]] = field(default_factory=dict)
+    # token -> doc_id, body term-frequency, doc_id, body term-frequency, ...
+    # Packed: with a dict per token the index took 884 MB, not 367, and a rebuild holds two
+    # indexes at once, which starved the gateway's DNS of memory for minutes (2026-12-24).
+    postings: dict[str, array[int]] = field(default_factory=dict)
     # token -> set(doc_id) where the token appears in the title
     title_index: dict[str, set[int]] = field(default_factory=dict)
 
@@ -156,12 +164,16 @@ class Index:
     def n_docs(self) -> int:
         return len(self.docs)
 
+    def freqs(self, tok: str) -> dict[int, int]:
+        """The documents with ``tok`` in the body, and how often each has it."""
+        packed = self.postings.get(tok, ())
+        return dict(zip(packed[::2], packed[1::2], strict=True))
+
     def _add(self, host: str, url: str, title: str, text: str) -> None:
         doc_id = len(self.docs)
-        self.docs.append(Doc(doc_id, host, url, title, text, (title + " " + text).lower()))
-        for tok in tokenize(text):
-            self.postings.setdefault(tok, {})
-            self.postings[tok][doc_id] = self.postings[tok].get(doc_id, 0) + 1
+        self.docs.append(Doc(doc_id, host, url, title, text))
+        for tok, tf in Counter(tokenize(text)).items():
+            self.postings.setdefault(tok, array("I")).extend((doc_id, tf))
         for tok in set(tokenize(title)):
             self.title_index.setdefault(tok, set()).add(doc_id)
 
@@ -245,39 +257,41 @@ class Hit:
     snippet: str
 
 
-def _score(idx: Index, doc_id: int, q: Query) -> int:
+def _score(idx: Index, doc_id: int, q: Query, freqs: dict[str, dict[int, int]]) -> int:
     score = 0
     matched_distinct = 0
     for tok in set(q.positive):
-        tf = idx.postings.get(tok, {}).get(doc_id, 0)
+        tf = freqs[tok].get(doc_id, 0)
         in_title = doc_id in idx.title_index.get(tok, ())
         if tf or in_title:
             matched_distinct += 1
             score += tf + (_TITLE_BOOST if in_title else 0)
     score += _DISTINCT_BONUS * matched_distinct
-    haystack = idx.docs[doc_id].haystack
+    haystack = idx.docs[doc_id].haystack if q.phrases else ""
     for phrase in q.phrases:
         if phrase in haystack:
             score += _PHRASE_BOOST
     return score
 
 
-def _passes_filters(idx: Index, doc_id: int, q: Query) -> bool:
-    haystack = idx.docs[doc_id].haystack
+def _passes_filters(idx: Index, doc_id: int, q: Query, freqs: dict[str, dict[int, int]]) -> bool:
     for tok in q.required:
-        if not (idx.postings.get(tok, {}).get(doc_id) or doc_id in idx.title_index.get(tok, ())):
+        if not (doc_id in freqs[tok] or doc_id in idx.title_index.get(tok, ())):
             return False
     for tok in q.excluded:
-        if idx.postings.get(tok, {}).get(doc_id) or doc_id in idx.title_index.get(tok, ()):
+        if doc_id in freqs[tok] or doc_id in idx.title_index.get(tok, ()):
             return False
+    if not q.phrases:
+        return True
+    haystack = idx.docs[doc_id].haystack
     return all(phrase in haystack for phrase in q.phrases)
 
 
-def _candidates(idx: Index, q: Query) -> set[int]:
+def _candidates(idx: Index, q: Query, freqs: dict[str, dict[int, int]]) -> set[int]:
     if q.positive:
         cand: set[int] = set()
         for tok in q.positive:
-            cand |= set(idx.postings.get(tok, {}))
+            cand |= set(freqs[tok])
             cand |= idx.title_index.get(tok, set())
         return cand
     # Phrase-only query: everything is a candidate, the phrase filter decides.
@@ -289,11 +303,12 @@ def search(idx: Index, raw_query: str, snippet_len: int = 160) -> list[Hit]:
     q = parse_query(raw_query)
     if q.is_empty:
         return []
+    freqs = {tok: idx.freqs(tok) for tok in {*q.positive, *q.excluded}}
     hits: list[Hit] = []
-    for doc_id in _candidates(idx, q):
-        if not _passes_filters(idx, doc_id, q):
+    for doc_id in _candidates(idx, q, freqs):
+        if not _passes_filters(idx, doc_id, q, freqs):
             continue
-        sc = _score(idx, doc_id, q)
+        sc = _score(idx, doc_id, q, freqs)
         if sc <= 0:
             continue
         doc = idx.docs[doc_id]
