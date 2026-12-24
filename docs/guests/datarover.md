@@ -93,19 +93,13 @@ configuration: [`MUSEUM-PHONE.md`](../lab/MUSEUM-PHONE.md).
 - The web browser and the network PC Card. The driver can emulate the card; the station does not
   use it.
 
-## Paper guide, for the day it has a place in the hall
+## Paper guide, for the bake that places the machine
 
-`spa/src/museum/manuals/datarover.json` needs a spot from the 3D model
-(`manualSpots.json`), so the text waits here. Each step was tried on the golden.
-
-1. **A desk in your hand.** Your pointer is the pen. Touch a thing once to use it. *Steps:* Touch the
-   notebook, then the keyboard in the bottom row, and type a note. Touch the desk, at the bottom
-   left, to come back. Touch the hand at the top right: the hallway. Again: downtown.
-2. **Send a fax.** *Steps:* Touch the postcard. Choose HP Printer (the letter tabs are quicker) and
-   touch accept. Write with the pen or type, then touch send. The museum's exchange keeps the
-   fax and passes it on; go to the machine you wrote to.
-3. **Get a fax.** Others can fax this machine at 555-0184. It rings twice and answers by itself.
-   Touch the In box, then the fax, then the small page to see it whole.
+The hall gives the station its place at its next bake (`blender/halls/README.md`), and a guide without
+a place fails the SPA's tests. The finished guide therefore waits in
+`/data/assets-staging/datarover/guide.json`. With the bake: copy it to
+`spa/src/museum/manuals/datarover.json` and run `node blender/halls/manual-spots.mjs <site>`. Each
+step in it was tried on the golden.
 
 ## Rollback
 
