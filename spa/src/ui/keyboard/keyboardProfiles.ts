@@ -287,6 +287,7 @@ export const OS_FAMILY: Record<string, Family> = {
   // the PEN button port, not the key matrix). The exhibit is pen-only, so
   // there is no chord set to profile.
   palmos: 'generic',
+  datarover: 'pc', // AT keyboard on the Magic Bus; Alt is its Option button
   // hpm477: a printer has no keyboard. Its panel is touch plus three keys
   // (Back, Home, Help), all driven from the device drawing over the hardware
   // plane; deviceRegistry.ts keys the drawing on the station id, not on this

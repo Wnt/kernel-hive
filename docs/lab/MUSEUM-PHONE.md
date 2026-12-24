@@ -9,9 +9,10 @@ inside the box. Every line below was proven in both directions on a clone first.
 | the fax modem a guest finds | `scripts/phone/modem.py` |
 | lines and numbers | `scripts/phone/exchange.json` |
 | a call between two stations | `scripts/phone/patch.py` |
+| a line of sound | `scripts/phone/soundmodem.py`, `faxend.py`, `pump.py`, `bell.py` |
 | phone books for the guests | `scripts/phone/phonebook.py` |
 | fax programs for UNIX and FreeDOS guests | `scripts/phone/kit/` |
-| tests | `python3 scripts/phone/test_exchange.py` (no guest needed) |
+| tests | `python3 scripts/phone/test_exchange.py` (no guest needed); `test_soundmodem.py`, `test_pump.py` on labhost |
 | sockets | `com1.sock`, `com2.sock` in the station's own directory, made by its QEMU |
 | log | `journalctl -u kh-phone` (JSON lines: calls, AT commands, T.30 frames) |
 
@@ -57,6 +58,35 @@ nothing converts or stores the page between them.
 - **A station restart is not a modem reset.** The modem keeps the guest's settings when
   the serial socket closes, because a guest restored from its checkpoint believes the
   settings it made are still in force.
+
+## A line of sound
+
+The DataRover 840 has no modem to give commands to: its processor makes and hears the
+telephone's sounds itself. Its line has `"kind": "sound"` in `exchange.json`, and what comes
+through its `socket` is 16-bit big-endian samples, 7200 a second in both directions, while it
+is off the hook. No samples for 0.6 s is on the hook. The bell is a switch on the emulator's
+control socket (`bell`: path, port, field).
+
+- **The exchange takes such a fax whole and then passes it on.** A fax machine gives up on an
+  answer after three seconds of its own time. The emulator runs at 70 to 100 % of real time during
+  a call, and a frame that is heard to its end before it is sent on adds more than two
+  seconds. Passed straight through, one call in three worked. So `soundmodem.py` has a fax
+  end on each side (`faxend.py`): the near one counts time in the machine's samples, the
+  far one is an ordinary modem to `exchange.py`. The caller sees "sent" before the
+  DataRover rings, and the DataRover sees "sent" before the other machine rings. A fax that
+  is not taken is offered four times.
+- **A fast page can be too fast.** The DataRover asks for 20 ms a line (DIS bits 21 to 23).
+  `stretched()` fills short lines up; without it the machine loses its place.
+- `pump.py` turns bits into sound and back with **libspandsp** (`libspandsp2t64` on labhost,
+  through ctypes) and needs numpy. Only a sound line loads them.
+- Two sounds never overlap: a signal waits for the one before it, and 75 ms.
+
+```json
+{"name": "datarover", "station": "datarover", "title": "DataRover 840", "number": "408 555 0184",
+ "kind": "sound", "socket": "/data/vms/streamhost/stations/datarover/cell/phone.sock",
+ "bell": {"path": "/data/vms/streamhost/stations/datarover/cell/ctl.sock",
+          "port": ":PHONE_RING", "field": "Incoming telephone ring"}}
+```
 
 ## Lines
 

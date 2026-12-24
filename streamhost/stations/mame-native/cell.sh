@@ -28,6 +28,7 @@ shift 2
   exit 1
 }
 
+umask 022
 mount --make-rprivate /
 root="$cell/.root"
 mkdir -p "$root"
@@ -57,7 +58,9 @@ mount -o remount,bind,nosuid,nodev,noexec "$root$cell"
 
 cd "$root"
 pivot_root . old
+ln -s old/proc /proc # umount reads the mount table there
 umount -l /old
+rm /proc
 rmdir /old
 mount -o remount,ro,nosuid,nodev /
 cd "$cell"

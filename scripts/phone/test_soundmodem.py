@@ -13,8 +13,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import exchange  # noqa: E402
 import pump  # noqa: E402
-from patch import Patch  # noqa: E402
 from faxend import ANY_FAX, Fax, Page, Receiver, Sender, can, dcs_mod, stretched, with_mod  # noqa: E402
+from patch import Patch  # noqa: E402
 from soundmodem import SoundModem  # noqa: E402
 from test_exchange import FakeUnit  # noqa: E402
 
@@ -240,7 +240,7 @@ class LineTest(unittest.TestCase):
 
     def test_a_fax_for_the_printer(self):
         """It draws the page before it answers: the question comes again, not the page."""
-        clock = self.line.modem.clock = Clock()
+        self.line.modem.clock = Clock()
         self.ex.up, sent = True, self.unit.sent
         m = self.line.modem
         m.outbox.append(Fax([Page(DCS, some_page())], number="4085550150"))

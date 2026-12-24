@@ -35,6 +35,7 @@
 #                        are then in $BASE/cell, which every start empties:
 #                        SH_SHM_PATH, SH_MAMECTL_SOCK, SH_AUDIO_FIFO and sockets in
 #                        MAME_NATIVE_ARGS have to name paths there
+#   MAME_NATIVE_BAKE     1 = cold start to make a cell's checkpoint (see below)
 #   SH_IDLE_PAUSE_PIDFILE/_SECS  the daemon's freezer; also arms standby here
 #
 # RESET = RELAUNCH: if a pidfile-owned emulator is alive we KILL it (verified
@@ -152,7 +153,7 @@ if [ -n "${MAME_NATIVE_UID:-}" ]; then
   rm -rf --one-file-system "$RUN"
   mkdir -p "$RUN"
   CELL=(unshare --mount --net --ipc --uts -- bash "$(dirname "$(readlink -f "$0")")/cell.sh"
-    "$MAME_NATIVE_UID" "$RUN" "$ASSET_DIR" "$ROMS" "$BASE/sta" --)
+  "$MAME_NATIVE_UID" "$RUN" "$ASSET_DIR" "$ROMS" "$BASE/sta" --)
 fi
 mkdir -p "$RUN/cfg" "$RUN/nvram" "$BASE/sta"
 
@@ -212,6 +213,12 @@ unset DISPLAY
 STARG=(-state_directory "$BASE/sta")
 if [ "${MAME_NATIVE_CHECKPOINT:-1}" = 1 ] && [ -f "$BASE/sta/$DRIVER/golden.sta" ]; then
   STARG+=(-state golden)
+fi
+# A savestate fits only the machine it was saved on, and a cell is part of that. So a
+# cell's checkpoint is made in the cell: MAME_NATIVE_BAKE=1 (by hand, never in a fixture)
+# starts cold and lets SAVEST write to cell/sta, from where root copies it to sta/.
+if [ "${MAME_NATIVE_BAKE:-0}" = 1 ]; then
+  STARG=(-state_directory "$RUN/sta")
 fi
 
 # FRESH MEDIA PER START: IMMUTABLE TEMPLATES (MAME_NATIVE_DISK_TEMPLATE=
