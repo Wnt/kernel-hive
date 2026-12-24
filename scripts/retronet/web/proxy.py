@@ -56,6 +56,7 @@ import re
 import sys
 import threading
 import time
+from email.message import Message
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import quote, unquote, urlsplit
 
@@ -224,6 +225,12 @@ def _load_sites(path: str) -> frozenset[str]:
     return frozenset(hosts)
 
 
+# An HTTP/0.9 request is `GET /path` and nothing else: it cannot name its site.
+# Only browsers of 1990-92 speak it (WorldWideWeb on nextstep), and the site they
+# know is the first one.
+HTTP09_HOST = "info.cern.ch"
+
+
 class ProxyHandler(BaseHTTPRequestHandler):
     # HTTP/1.0: no keep-alive, no chunked. Every reply carries Content-Length and
     # closes the connection, which is exactly what an era browser proxy wants.
@@ -317,6 +324,8 @@ class ProxyHandler(BaseHTTPRequestHandler):
             host = split.hostname
         else:
             host = (self.headers.get("Host") or "").split(":")[0].strip().lower() or None
+            if host is None and self.request_version == "HTTP/0.9":
+                host = HTTP09_HOST
         if not host or not HOST_RE.match(host):
             self.send_era(
                 400,
@@ -329,6 +338,19 @@ class ProxyHandler(BaseHTTPRequestHandler):
             )
             return None
         return host, split.path, split.query
+
+    def parse_request(self):
+        """An HTTP/0.9 request is one line with no headers and no blank line. The
+        base class would wait for headers until the client gives up."""
+        words = self.raw_requestline.split()
+        if len(words) == 2 and words[0] == b"GET":
+            self.requestline = self.raw_requestline.decode("latin-1").rstrip("\r\n")
+            self.command, self.path = self.requestline.split()
+            self.request_version = "HTTP/0.9"
+            self.headers = Message()
+            self.close_connection = True
+            return True
+        return super().parse_request()
 
     # -- corpus serving -------------------------------------------------------
     def serve_corpus(self, host: str, path: str, *, body: bool):
