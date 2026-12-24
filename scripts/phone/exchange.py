@@ -43,7 +43,7 @@ POLL_CALL_S = 0.02  # a T.30 dialogue: carrier turnarounds are 75 ms
 POLL_IDLE_S = 0.4  # nothing is up: only "did the printer go off hook"
 LEASE_REFRESH_S = 15.0
 RETRY_S = 2.0
-SETTLE_S = 45.0  # the lease outlives the call: the guest stores and shows the page
+SETTLE_S = 90.0  # the lease outlives the call: the guest files the page 30 to 45 s after it
 NS = 1_000_000_000
 EARLY_OK_NS = 250_000_000
 

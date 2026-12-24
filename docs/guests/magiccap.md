@@ -134,7 +134,7 @@ from the printer's glass opened in Windows.
 - **Receiving is Windows'.** This Magic Cap has no fax reception. Microsoft Fax answers
   (408) 555-0197 on the modem on COM2 ("Standard 14400 bps Modem", after 3 rings) and
   the page arrives in the Windows Messaging Inbox, whose window lies behind Magic Cap.
-  It appears about 30 s after the call ended. **Microsoft Fax answers only while the
+  It appears 30 to 45 s after the call ended. **Microsoft Fax answers only while the
   Inbox program runs**: a visitor who closes it gets it back from the desktop icon.
 - **What it does that looks wrong and is its own**: the lower edge of the postcard is
   missing on paper (the bytes Magic Cap sends end there), and the printer says

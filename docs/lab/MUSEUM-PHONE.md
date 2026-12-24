@@ -27,7 +27,7 @@ nothing converts or stores the page between them.
 - **The last seven digits decide** which line is meant, so a program's area code or
   long-distance prefix does not matter.
 - **One call at a time**: the printer has one line. A second caller gets `BUSY`.
-- **The phone wakes a paused station.** While a call is up, and 45 s after, the exchange
+- **The phone wakes a paused station.** While a call is up, and 90 s after, the exchange
   holds the station's wake lease.
 - **A station restart is not a modem reset.** The modem keeps the guest's settings when
   the serial socket closes, because a guest restored from its checkpoint believes the
