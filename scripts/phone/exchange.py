@@ -8,8 +8,8 @@ One process on labhost. It has two kinds of lines:
     control socket (`ctl.sock`, QOM /machine/faxspi), as the emulator project's
     own live/faxport.py does.
   * MODEM lines: a unix socket per serial port of a station. The station's QEMU
-    connects to it (`-chardev socket,path=...,reconnect-ms=...`), and what the
-    guest finds on its COM port is a Class 1 fax modem (lib/faxmodem.Modem of
+    listens on it (`-chardev socket,path=...,server=on,wait=off`) and the exchange
+    keeps connecting to it. What the guest finds on its COM port is a Class 1 fax modem (lib/faxmodem.Modem of
     the emulator project's package: AT commands on one side, the unit's line on
     the other).
 
@@ -47,7 +47,7 @@ SETTLE_S = 45.0  # the lease outlives the call: the guest stores and shows the p
 NS = 1_000_000_000
 
 
-def log(kind: str, **kw) -> None:
+def log(kind: str, /, **kw) -> None:
     print(json.dumps({"t": round(time.time(), 3), "kind": kind, **kw}, default=str), flush=True)
 
 
@@ -66,67 +66,39 @@ def same_number(dialled: str, number: str) -> bool:
 
 
 def museum_modem(base):
-    """The library's Class 1 modem, plus `ATD...;` as Magic Cap dials.
+    """The library's Class 1 modem, plus the way Magic Cap dials.
 
-    A `;` at the end means "back to command mode once dialled": OK at once, and the
-    program itself asks for the answering machine's first frame with AT+FRH=3. The
-    library reads the `;` as part of the number and answers as for a plain ATD.
+    It sends `ATDT 555-0150;` and then a bare `ATD`. A `;` ends a part of the number:
+    the modem answers OK and stays ready for the rest. The library would dial twice,
+    the second time a number with no digits.
     """
 
     class MuseumModem(base):
         dialled = ""
-        _fate = None  # how a `;` call ended before the program asked
+        _begun = ""  # the parts of a number that ended in `;`
 
         def _dial(self, rest):
-            self.dialled = digits(rest)
-            self._fate = None
-            r = super()._dial(rest)
-            if rest.rstrip().endswith(";") and self.mode == "wait":
-                self._answer_by = self.wait["until"]
-                self.mode, self.wait = "cmd", None
+            number, self._begun = self._begun + digits(rest), ""
+            if rest.rstrip().endswith(";"):
+                self._begun = number
                 self._result("OK")
-            return r
+                return None
+            self.dialled = number
+            return super()._dial(number)
 
-        def _start_rx(self, mod, hdlc):
-            if self._fate:
-                word, self._fate = self._fate, None
-                self._hangup()
-                self._result(word)
-                return "async"
-            r = super()._start_rx(mod, hdlc)
-            if self.mode == "wait" and self.call == "dialling":
-                self.wait["until"] = self._answer_by
-            return r
+        def _hangup(self):
+            self._begun = ""
+            return super()._hangup()
 
-        def line_event(self, t, text):
-            waiting = self.mode == "wait"
-            if text.startswith("ring ignored: line is") and self.call == "dialling":
-                if not waiting:
-                    self._fate = "BUSY"
-                    return
-                if self.wait["kind"] == "frh":
-                    self._hangup()
-                    self._result("BUSY")
-                    return
-            if text.startswith("answered in ring") and self.call == "dialling" and not waiting:
-                self.call = "up"
-                return
-            super().line_event(t, text)
-
-        def tick(self, now):
-            w = self.wait
-            if self.mode == "wait" and w["kind"] == "frh" and w.get("until") and now >= w["until"]:
-                self.now = max(self.now, now)
-                self._hangup()
-                self._result("NO CARRIER")
-                return
-            super().tick(now)
+        def reset_settings(self):
+            self._begun = ""
+            return super().reset_settings()
 
     return MuseumModem
 
 
 class ModemLine:
-    """One serial port of one station: a listening unix socket and its modem."""
+    """One serial port of one station: the QEMU's unix socket and the modem behind it."""
 
     def __init__(self, cfg: dict, modem_class) -> None:
         self.name = cfg["name"]
@@ -139,13 +111,19 @@ class ModemLine:
             setattr(self.modem, key, value)
         self.conn: socket.socket | None = None
         self.logged = 0
-        os.makedirs(os.path.dirname(self.path), exist_ok=True)
-        with contextlib.suppress(FileNotFoundError):
-            os.unlink(self.path)
-        self.listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-        self.listener.bind(self.path)
-        os.chmod(self.path, 0o600)
-        self.listener.listen(2)
+        self.next_try = 0.0
+
+    def connect(self) -> bool:
+        """Plug the modem into the serial port, if the station's QEMU is there."""
+        s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        try:
+            s.connect(self.path)
+        except OSError:
+            s.close()
+            self.next_try = time.monotonic() + RETRY_S
+            return False
+        self.conn = s
+        return True
 
     def flush_out(self) -> None:
         data = self.modem.take_out()
@@ -157,7 +135,8 @@ class ModemLine:
 
     def flush_log(self) -> None:
         for rec in self.modem.log[self.logged :]:
-            entry = {k: v for k, v in rec.items() if k != "t"}
+            # Its records have a "t" and sometimes a "kind" of their own.
+            entry = {{"kind": "of"}.get(k, k): v for k, v in rec.items() if k != "t"}
             if entry.get("what") == "line" and len(str(entry.get("cmd"))) > 80:
                 entry["cmd"] = str(entry["cmd"])[:80] + "..."
             log("modem", line=self.name, vt=rec.get("t"), **entry)
@@ -240,8 +219,6 @@ class Exchange:
         self.next_lease = 0.0
         self.stopping = False
         self.sel = selectors.DefaultSelector()
-        for ln in lines:
-            self.sel.register(ln.listener, selectors.EVENT_READ, ("accept", ln))
 
     # -- the unit ----------------------------------------------------------------------------------
     def connect_unit(self) -> None:
@@ -250,6 +227,8 @@ class Exchange:
             self.unit.last_seq = -1
             self.unit.clock()
             self.unit.events()  # what happened before we came is not ours
+            if "state=idle " not in str(self.unit.qom("line")):
+                self.unit.qom("line", "hangup")  # a call we lost: nobody is at the other end
             if self.unit.cord:
                 self.unit.qom("line", "cord on")
             self.unit.qom("line", "set answer noanswer")
@@ -261,7 +240,7 @@ class Exchange:
         log("unit-up", line=str(self.unit.qom("line"))[:200])
 
     def lose_unit(self, e: Exception) -> None:
-        log("unit-lost", error=str(e)[:200])
+        log("unit-lost", error=f"{type(e).__name__}: {e}"[:200])
         self.up = False
         self.next_try = time.monotonic() + RETRY_S
         for ln in self.lines:
@@ -370,15 +349,13 @@ class Exchange:
                 self.owner.modem.unit_data(data, t)
 
     # -- serial ports ------------------------------------------------------------------------------
-    def serial(self, kind: str, ln: ModemLine) -> None:
-        if kind == "accept":
-            conn, _ = ln.listener.accept()
-            if ln.conn is not None:  # a restarted QEMU beats the one that is gone
-                self.close_serial(ln)
-            ln.conn = conn
-            self.sel.register(conn, selectors.EVENT_READ, ("data", ln))
-            log("serial-open", line=ln.name)
-            return
+    def connect_serials(self) -> None:
+        for ln in self.lines:
+            if ln.conn is None and time.monotonic() >= ln.next_try and ln.connect():
+                self.sel.register(ln.conn, selectors.EVENT_READ, ln)
+                log("serial-open", line=ln.name)
+
+    def serial(self, ln: ModemLine) -> None:
         try:
             data = ln.conn.recv(65536)
         except OSError:
@@ -402,6 +379,7 @@ class Exchange:
         self.sel.unregister(ln.conn)
         ln.conn.close()
         ln.conn = None
+        ln.next_try = time.monotonic() + RETRY_S
         log("serial-closed", line=ln.name)
         # Not modem.dte_gone(): that would also forget the guest's modem settings, and a
         # guest restored from its checkpoint believes the ones it made are in force.
@@ -420,10 +398,11 @@ class Exchange:
             busy = self.owner is not None
             if not self.up and now >= self.next_try:
                 self.connect_unit()
+            self.connect_serials()
             wait = max(0.0, next_poll - now) if self.up else 0.5
             for key, _ in self.sel.select(wait):
                 try:
-                    self.serial(*key.data)
+                    self.serial(key.data)
                 except Exception as e:
                     self.lose_unit(e)
             if self.up and time.monotonic() >= next_poll:
@@ -445,6 +424,7 @@ def main(argv: list[str] | None = None) -> int:
     harness = os.path.join(cfg["package"], "hw-emu", "harness")
     sys.path[:0] = [harness, os.path.join(harness, "live")]
     import liveunit  # noqa: PLC0415 - lives in the box-local emulator package
+
     from lib import faxmodem  # noqa: PLC0415
 
     lease_dir = cfg.get("lease_dir", "/run/streamhost/wake")

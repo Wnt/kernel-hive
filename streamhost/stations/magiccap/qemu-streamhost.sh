@@ -64,9 +64,9 @@ qemu-img snapshot -l "$KVM" 2>/dev/null | grep -qw golden && LOADVM="-loadvm gol
 # gitignored local.env lookup here (unlike win98se's bridged NIC).
 MAGICCAP_MAC="02:00:00:00:00:c5"
 # The museum's telephone exchange (docs/lab/MUSEUM-PHONE.md): COM1 is the fax modem
-# Magic Cap dials with, COM2 the one Windows' Microsoft Fax answers. The exchange
-# listens; with reconnect QEMU starts without it and finds it when it comes.
-PHONE="${KH_PHONE_DIR:-/run/kh-phone}"
+# Magic Cap dials with, COM2 the one Windows' Microsoft Fax answers. QEMU listens
+# and the exchange connects. Not the other way round: with `reconnect-ms` this QEMU
+# (11.0.2) ABORTS when the exchange goes away, and takes the guest with it.
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
@@ -83,8 +83,8 @@ nohup qemu-system-x86_64 \
   -drive file="$GAMES",format=qcow2,if=ide,index=1 \
   -netdev user,id=n0,restrict=on -device pcnet,netdev=n0,mac="$MAGICCAP_MAC" \
   -usb -device usb-tablet,id=tab0 \
-  -chardev socket,id=com1,path="$PHONE/magiccap-com1.sock",reconnect-ms=1000 -serial chardev:com1 \
-  -chardev socket,id=com2,path="$PHONE/magiccap-com2.sock",reconnect-ms=1000 -serial chardev:com2 \
+  -chardev socket,id=com1,path="$B/com1.sock",server=on,wait=off -serial chardev:com1 \
+  -chardev socket,id=com2,path="$B/com2.sock",server=on,wait=off -serial chardev:com2 \
   $LOADVM \
   -qmp unix:$B/qmp.sock,server=on,wait=off \
   -pidfile $B/qemu.pid \

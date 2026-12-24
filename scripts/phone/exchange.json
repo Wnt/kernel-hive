@@ -11,13 +11,13 @@
       "name": "magiccap-out",
       "station": "magiccap",
       "number": "",
-      "socket": "/run/kh-phone/magiccap-com1.sock"
+      "socket": "/data/vms/streamhost/stations/magiccap/com1.sock"
     },
     {
       "name": "magiccap-in",
       "station": "magiccap",
       "number": "408 555 0197",
-      "socket": "/run/kh-phone/magiccap-com2.sock"
+      "socket": "/data/vms/streamhost/stations/magiccap/com2.sock"
     }
   ]
 }
