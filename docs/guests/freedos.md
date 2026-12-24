@@ -31,8 +31,10 @@ loses colour detail.
 QEMU's SB16 plays digital effects but has no FM chip, so the launcher adds
 `-device adlib` on the same audio backend. FastDoom's `FDOOM.CFG` sends effects to
 the Sound Blaster (3) and music to AdLib (2); Duke3D uses Sound Blaster (0) for
-both. `music_volume` is 15, the
-maximum: at the default the FM music was more than 30 dB below the effects.
+effects and AdLib (3) for music. With 0 for music Duke turns the card's mixer, which
+QEMU's sb16 lacks, so its volume does nothing. Its effects volume still does nothing,
+and Duke clips loud effects in its own mixing: they alone reach +3.5 dB after Opus.
+Doom's `music_volume` is 15, the maximum: at the default the FM music was more than 30 dB below the effects.
 Without the adlib device either title stops during sound initialization.
 Quake, Cosmo and Jill use their own configs. Keen 1 is PC-speaker-only; Cosmo's
 effects also use the PC speaker. The adlib device is part of the golden's device set.
