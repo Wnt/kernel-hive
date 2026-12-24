@@ -80,14 +80,32 @@ second on `phone.sock`, and `scripts/phone/soundmodem.py` in the museum's exchan
 answers at the other end. Number **408 555 0184**. How it works, and the exchange's line of
 configuration: [`MUSEUM-PHONE.md`](../lab/MUSEUM-PHONE.md).
 
-- To receive: the telephone rings twice, the machine answers, and the fax lands in the In box.
-- To send: a postcard, addressed to a name card that has a fax number.
+- To receive: the telephone rings twice, "Receiving fax" shows, and the fax is in the In box.
+- To send: the postcard, a name (HP Printer), accept, write or draw, **send**. "Sending fax" shows
+  the number it dials. The page has the postcard with its postmark and fax stamp.
+- The exchange keeps a fax and passes it on, so "sent" comes before the other machine rings.
+- A call takes 25 to 40 s of the machine's time. On a busy host the machine is slower than the
+  wall clock; both directions were proven at 0.4 of real time.
 - Without the exchange the line is dead.
 
 ## Not there
 
 - The web browser and the network PC Card. The driver can emulate the card; the station does not
   use it.
+
+## Paper guide, for the day it has a place in the hall
+
+`spa/src/museum/manuals/datarover.json` needs a spot from the 3D model
+(`manualSpots.json`), so the text waits here. Each step was tried on the golden.
+
+1. **A desk in your hand.** Your pointer is the pen. Touch a thing once to use it. *Steps:* Touch the
+   notebook, then the keyboard in the bottom row, and type a note. Touch the desk, at the bottom
+   left, to come back. Touch the hand at the top right: the hallway. Again: downtown.
+2. **Send a fax.** *Steps:* Touch the postcard. Choose HP Printer (the letter tabs are quicker) and
+   touch accept. Write with the pen or type, then touch send. The museum's exchange keeps the
+   fax and passes it on; go to the machine you wrote to.
+3. **Get a fax.** Others can fax this machine at 555-0184. It rings twice and answers by itself.
+   Touch the In box, then the fax, then the small page to see it whole.
 
 ## Rollback
 

@@ -6,6 +6,12 @@ images:
   - src: /posters/datarover/desktop.webp
     alt: The Magic Cap desk on a grey screen, with a telephone, a notebook, a clock and drawers
     caption: The desk, where the DataRover starts. Every object on it opens something.
+  - src: /posters/datarover/postcard.webp
+    alt: A postcard to Magic Cap with a typed greeting and a small house drawn by hand. A stamp in the corner shows a fax machine.
+    caption: A postcard for another machine of the museum. The stamp says how it goes, by fax.
+  - src: /posters/datarover/downtown.webp
+    alt: A street with a small wooden house, a signboard that says Directory and an office tower with an Internet Center on its ground floor
+    caption: Downtown. The street goes on to the right.
 ---
 ## Origins
 
@@ -29,7 +35,7 @@ The desk, on the DataRover's own screen. Your pointer is the **pen**. Tap a thin
 
 The hand in the top right corner says where it leads: from the desk to the **hallway**, with doors to other rooms, and from there **downtown**, where the services have houses of their own. The keyboard picture in the bottom row draws a keyboard on the glass. Yours works too.
 
-This DataRover has a **telephone line**. Its number is 408 555 0184 and the museum's other machines can send it a **fax**: after two rings it answers by itself, and the fax lands in the In box on the desk. To send one, tap the postcard, pick a name from the cards, write, and mail it.
+This DataRover has a **telephone line**. Its number is 408 555 0184 and the museum's other machines can send it a **fax**: after two rings it answers by itself, and the fax lands in the In box on the desk. To send one, tap the postcard, pick a name, write or draw, and tap send. The museum's exchange keeps the fax and passes it on.
 
 It starts at 6 January 1998 every time, and forgets your visit when you reset it.
 

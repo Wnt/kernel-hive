@@ -451,8 +451,11 @@ class PhoneBook(unittest.TestCase):
     def test_the_paper_guides_have_the_same_numbers(self):
         guides = os.path.join(self.HERE, "../../spa/src/museum/manuals")
         lists = 0
-        for station in {m["station"] for m in self.cfg["modems"]}:
-            with open(os.path.join(guides, f"{station}.json"), encoding="utf-8") as f:
+        for station, title in {m["station"]: m.get("title") for m in self.cfg["modems"]}.items():
+            guide = os.path.join(guides, f"{station}.json")
+            if not title and not os.path.exists(guide):  # not in the phone book yet
+                continue
+            with open(guide, encoding="utf-8") as f:
                 pages = json.load(f)["pages"]
             for page in pages:
                 if page["heading"] == "The museum's fax numbers":
