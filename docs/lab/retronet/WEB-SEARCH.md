@@ -69,8 +69,8 @@ per phrase present. Ties break by URL, so results are deterministic.
 
 ## How the index is (re)built
 
-The index is a plain in-memory inverted index (`token -> {doc_id: freq}` plus a
-title index and, per document, a lower-cased haystack for phrase matching). It
+The index is a plain in-memory inverted index: for each token a packed array of
+document and frequency, a title index, and each document's text. It
 is built **once at startup**, walking `/data/retronet/corpus`, extracting the
 `<title>` and visible text of every `*.htm(l)` with the stdlib
 `html.parser` (scripts/styles dropped, tag boundaries treated as word
@@ -177,8 +177,11 @@ ssh lab 'pct exec 951 -- python3 /opt/retronet-search/search.py index'
 ## Known limits
 
 - **In-memory index, rebuilt whole.** No incremental update and no persistence:
-  a restart re-walks the corpus. At one CT's worth of static pages this is
-  milliseconds; it is not built for a million-page crawl.
+  a restart re-walks the corpus, which takes minutes over the real one.
+- **A rebuild holds two indexes at once**, the old one answering until the new one is
+  ready. On 2026-12-24 that filled the CT's 3 GB: DNS and the proxy crawled for
+  minutes until the kernel killed the search, and a page printed from AIX took almost
+  three minutes. The packed index and `MemoryMax` in the unit keep it apart from them.
 - **Snippets are rough.** Tag boundaries insert spaces, so a snippet can show a
   space before punctuation. Period search snippets looked no better; correctness
   (never gluing two words) is worth the cosmetic seam.

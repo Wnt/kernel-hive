@@ -793,5 +793,5 @@ since 2026-12-24, from every Presentation Manager program. The parts, all put in
 - **The TCP/IP stack is the 4.0 one**, also after the update to 4.52. There is no
   `TCPIP32.DLL`; the sockets are in `SO32DLL.DLL`, and `hpport` looks them up there by name.
 
-**From the desktop:** the print button of WebExplorer, then **Print**. The first page
+**From the desktop:** the print button of WebExplorer, then **Ok**. The first page
 after a restore, the Xerox home page of June 1998 in colour, came out in 32 s.

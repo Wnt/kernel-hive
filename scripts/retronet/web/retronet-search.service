@@ -19,6 +19,10 @@ ExecStart=/usr/bin/python3 /opt/retronet-search/search.py serve
 ExecReload=/bin/kill -HUP $MAINPID
 Restart=on-failure
 RestartSec=3s
+# DNS, DHCP and the proxy live in the same CT (3 GB). If the search outgrows its share,
+# it is the search that restarts, not they that stall.
+MemoryMax=2G
+MemorySwapMax=0
 
 # --- sandbox: an unprivileged transient user that only READS the corpus -------
 # It binds 127.0.0.1 and its one caller is the co-located proxy, so localhost is
