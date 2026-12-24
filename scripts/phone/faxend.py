@@ -31,6 +31,7 @@ SLOWER = ("v17-14400", "v17-12000", "v29-9600", "v29-7200", "v27-4800", "v27-240
 LINE_MS = (20, 5, 10, 20, 40, 40, 10, 0)
 MS_CODE = {20: 0, 5: 1, 10: 2, 40: 4, 0: 7}
 REPEAT_S, GIVE_UP_S = 4.5, 40.0
+AGAIN_S = 8.0  # the same question so soon after our answer: it did not hear the answer
 TRIES = 3
 
 
@@ -108,6 +109,7 @@ class Fax:
     sender: bytes = b""  # its TSI frame
     number: str = ""
     tries: int = 0
+    busy: int = 0  # times the other end's line was busy
     again: float = 0.0
 
 
@@ -121,7 +123,8 @@ class Receiver:
         self.over = False
         self._mod, self._dcs, self._trained = "", b"", False
         self._got, self._page = bytearray(), None
-        self._began = self._heard = clock()
+        self._kept: bytes | None = None  # the question that the last page was kept for
+        self._heard = clock()
         self._greet()
 
     def _greet(self) -> None:
@@ -144,9 +147,14 @@ class Receiver:
             self._got = bytearray()
             self.out.expect(mod, False)
         elif says(f, EOP, MPS, EOM):
-            if self._page is not None:  # not a repetition
+            if self._page is not None:
                 self.fax.pages.append(self._page)
-                self._page = None
+                self._page, self._kept = None, f
+            elif f != self._kept or self._quiet is None or self.clock() - self._quiet > AGAIN_S:
+                # Not our answer that was lost, but a page: it trains and sends once more.
+                self._kept, self._trained = None, False
+                self._say(RTN)
+                return
             self._say(MCF)
             if says(f, EOM):
                 self._trained = False
@@ -164,7 +172,7 @@ class Receiver:
         if not self._mod:
             return
         if self._trained:
-            self._page = Page(self._dcs, got)
+            self._page = Page(self._dcs, got) if got else None
             return
         # The training check: 1.5 s of zeros.
         self._trained = got.count(0) >= max(0.8 * rate_of(self._mod) * 3 // 16, 0.9 * len(got))
@@ -188,7 +196,7 @@ class Sender:
     def __init__(self, out, clock, fax: Fax, patience: float = REPEAT_S) -> None:
         self.out, self.clock, self.fax, self.patience = out, clock, fax, patience
         self.over = self.done = False
-        self._at, self._mod, self._dis = 0, "", ANY_FAX
+        self.at, self._mod, self._dis = 0, "", ANY_FAX  # `at`: the pages it has received
         self._next: list = []  # what follows when our signal ends
         self._question, self._asks, self._since = [], 0, None
         self._failed = 0
@@ -196,7 +204,7 @@ class Sender:
 
     def _begin(self) -> None:
         """What the page needs, at a speed the other end has."""
-        page = self.fax.pages[self._at]
+        page = self.fax.pages[self.at]
         mod = self._mod or dcs_mod(page.dcs)
         if not can(self._dis, mod):
             mod = next(m for m in SLOWER if can(self._dis, m) and rate_of(m) <= rate_of(mod) or m == SLOWER[-1])
@@ -206,12 +214,12 @@ class Sender:
         self.out.frames([f for f in (self.fax.sender, with_line_ms(with_mod(page.dcs, mod), line_ms(self._dis))) if f])
 
     def _send_page(self) -> None:
-        last = self._at == len(self.fax.pages) - 1
-        same = not last and self.fax.pages[self._at + 1].dcs == self.fax.pages[self._at].dcs
+        last = self.at == len(self.fax.pages) - 1
+        same = not last and self.fax.pages[self.at + 1].dcs == self.fax.pages[self.at].dcs
         self._question = [bytes((0xFF, 0x13, EOP | 1 if last else MPS | 1 if same else EOM | 1))]
         self._asks, self._since = 0, None
         self._next = [self._ask]
-        self.out.fast(self._mod, True, stretched(self.fax.pages[self._at].data, self._mod, line_ms(self._dis)))
+        self.out.fast(self._mod, True, stretched(self.fax.pages[self.at].data, self._mod, line_ms(self._dis)))
 
     def _ask(self) -> None:
         self._asks += 1
@@ -244,9 +252,15 @@ class Sender:
                 self._begin()
         elif says(f, CFR) and not self._asks:
             self._send_page()
-        elif says(f, MCF, RTP, RTN) and self._asks:
-            self._at, self._asks = self._at + 1, 0
-            if self._at == len(self.fax.pages):
+        elif says(f, RTN) and self._asks:
+            self._failed, self._asks = self._failed + 1, 0
+            if self._failed > TRIES:
+                self._goodbye()
+            else:
+                self._begin()
+        elif says(f, MCF, RTP) and self._asks:
+            self.at, self._asks = self.at + 1, 0
+            if self.at == len(self.fax.pages):
                 self.done = True
                 self._goodbye()
             elif self._question[0][2] == MPS | 1:

@@ -20,7 +20,7 @@ from test_exchange import FakeUnit  # noqa: E402
 
 STEP = 144  # 20 ms
 DCS = bytes.fromhex("ff138300467800")  # V.29 at 9600
-CFR, MCF, EOP, DCN = (bytes.fromhex("ff13" + x) for x in ("84", "8c", "2f", "fb"))
+CFR, MCF, EOP, DCN, MPS, RTN = (bytes.fromhex("ff13" + x) for x in ("84", "8c", "2f", "fb", "4f", "4c"))
 
 
 class Clock:
@@ -117,6 +117,80 @@ class LineTimeTest(unittest.TestCase):
         self.assertEqual(stretched(data, "v29-9600", 0), data)
         got = bits(stretched(data, "v29-9600", 20))
         self.assertTrue(got.startswith(eol + "1011" + "0" * 176 + eol + "10" * 200 + eol + eol + eol))
+
+
+class Said:
+    """The voice of a fax end under test: what it says, and it is said at once."""
+
+    def __init__(self):
+        self.all = []
+
+    def frames(self, frames):
+        self.all.append(frames[-1])
+
+    def fast(self, mod, short, data):
+        self.all.append(data)
+
+    def expect(self, mod, short):
+        pass
+
+    def hangup(self):
+        self.all.append("hangup")
+
+
+class LostPageTest(unittest.TestCase):
+    def setUp(self):
+        self.clock, self.out = Clock(), Said()
+
+    def test_a_page_that_did_not_come_is_not_confirmed(self):
+        r = Receiver(self.out, self.clock, ANY_FAX, "x")
+
+        def hears(what, *args):
+            self.clock.t += 5
+            getattr(r, what)(*args)
+            r.sent()
+            return self.out.all[-1]
+
+        def train():
+            hears("frame", DCS)
+            r.data(bytes(1800))
+            self.assertEqual(hears("fast_off"), CFR)
+
+        train()
+        self.assertEqual(hears("frame", MPS), RTN)
+        self.assertEqual(r.fax.pages, [])
+        train()
+        r.data(some_page(1))
+        hears("fast_off")
+        self.assertEqual(hears("frame", MPS), MCF)
+        self.assertEqual(hears("frame", MPS), MCF)  # it did not hear us: not another page
+        self.assertEqual(hears("frame", EOP), RTN)  # the second page is missing
+        train()
+        r.data(some_page(2))
+        hears("fast_off")
+        self.assertEqual(hears("frame", EOP), MCF)
+        self.assertEqual([p.data for p in r.fax.pages], [some_page(1), some_page(2)])
+
+    def test_a_page_that_was_refused_is_sent_again(self):
+        s = Sender(self.out, self.clock, Fax([Page(DCS, some_page())]))
+        s.frame(ANY_FAX)
+        for _ in range(2):
+            self.assertEqual(self.out.all[-1], DCS)
+            s.sent()
+            s.sent()
+            s.frame(CFR)
+            self.assertEqual(self.out.all[-1], some_page())
+            s.sent()
+            s.sent()
+            self.assertFalse(s.done)
+            s.frame(RTN)
+        s.sent()
+        s.sent()
+        s.frame(CFR)
+        s.sent()
+        s.sent()
+        s.frame(MCF)
+        self.assertTrue(s.done)
 
 
 class CallTest(unittest.TestCase):
@@ -227,15 +301,15 @@ class LineTest(unittest.TestCase):
         self.unit_says("far v21 off", "tx on v21 hdlc=1 cts=0", "tx frame " + DCN.hex(), "tx off v21")
         self.assertTrue(self.unit.sent[-1].endswith("hangup"))
         self.assertIsNone(self.ex.owner)
-        self.assertTrue(self.line.engaged())
+        self.assertFalse(self.line.engaged())
         self.assertEqual(self.line.modem.inbox[0].pages, [Page(DCS, some_page())])
         self.ex.poll_sound()
         self.ex.poll_sound()
         keys = self.servers[1].accept()[0]
-        self.assertEqual(keys.recv(100), b"1 KEY 1 :PHONE_RING Bell\n")
+        self.assertEqual(keys.recv(100), b"1 KEY 0 :PHONE_RING Bell\n2 KEY 1 :PHONE_RING Bell\n")
         self.machine.sendall(bytes(96))  # it lifts the receiver
         self.ex.serial(self.line)
-        self.assertEqual(keys.recv(100), b"2 KEY 0 :PHONE_RING Bell\n")
+        self.assertEqual(keys.recv(100), b"3 KEY 0 :PHONE_RING Bell\n")
         keys.close()
 
     def test_a_fax_for_the_printer(self):
@@ -275,6 +349,55 @@ class LineTest(unittest.TestCase):
         self.machine.sendall(bytes(96))
         self.ex.serial(self.line)
         self.assertEqual((m.speaker.tone, self.unit.sent, self.line.patch), ("busy", [], None))
+
+    def test_a_busy_line_is_tried_for_long(self):
+        clock = self.line.modem.clock = Clock()
+        m = self.line.modem
+        m.outbox.append(Fax([Page(DCS, some_page())], number="4085550150"))  # the printer is away
+        tries = 0
+        while m.outbox:
+            tries += 1
+            self.ex.poll_sound()
+            self.assertLess(tries, 100)
+            clock.t += 51
+        self.assertEqual(tries, 20)
+        self.assertGreater(clock.t, 900)
+
+    def test_pages_that_arrived_are_not_sent_again(self):
+        m = self.line.modem
+        m.outbox.append(Fax([Page(DCS, some_page(n)) for n in (1, 2, 3)], number="1"))
+        m.call, m.far = "up", Sender(Said(), m.clock, m.outbox[0])
+        m.far.at = 2
+        m.line_event(0, "hook on")
+        self.assertEqual([p.data for p in m.outbox[0].pages], [some_page(3)])
+
+    def test_a_fault_in_the_sound_ends_that_call_only(self):
+        """Its line is plugged in again, and the exchange goes on."""
+
+        def broken(*_):
+            raise ValueError("no such sound")
+
+        m = self.line.modem
+        self.machine.sendall(bytes(96))
+        self.ex.serial(self.line)
+        m.listener.write = broken
+        self.machine.sendall(bytes(96))
+        self.ex.serial(self.line)
+        self.assertTrue(m.broken)
+        self.ex.poll_sound()
+        self.assertEqual((m.broken, m.offhook, self.line.conn), (False, False, None))
+        self.line.next_try = 0.0
+        self.ex.connect_serials()
+        self.assertIsNotNone(self.line.conn)
+        self.ex.owner, m.call, m.far = self.line, "up", Receiver(Said(), Clock(), ANY_FAX, "x")
+        m.far.data = broken
+        m.unit_data(b"x", 0)
+        self.ex.pump(self.line)
+        self.assertTrue(self.unit.sent[-1].endswith("hangup"))
+        self.assertIsNone(self.ex.owner)
+
+    def test_a_sound_line_that_cannot_start_leaves_the_others(self):
+        self.assertEqual(exchange.modem_lines([{"name": "x", "kind": "sound"}], None), [])
 
     def test_a_machine_that_is_gone_ends_its_call(self):
         self.ex.unit_dialled(0)

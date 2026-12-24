@@ -159,6 +159,18 @@
       "station": "freedos",
       "number": "408 555 0106",
       "socket": "/data/vms/streamhost/stations/freedos/com1.sock"
+    },
+    {
+      "name": "datarover",
+      "station": "datarover",
+      "number": "408 555 0184",
+      "kind": "sound",
+      "socket": "/data/vms/streamhost/stations/datarover/cell/phone.sock",
+      "bell": {
+        "path": "/data/vms/streamhost/stations/datarover/cell/ctl.sock",
+        "port": ":PHONE_RING",
+        "field": "Incoming telephone ring"
+      }
     }
   ],
   "reserved": {
@@ -172,8 +184,7 @@
     "macos9": "408 555 0109",
     "c64": "408 555 0182",
     "w2kalpha": "408 555 0121",
-    "nokia9300": "408 555 0193",
-    "datarover": "408 555 0184"
+    "nokia9300": "408 555 0193"
   },
-  "planned": ["datarover"]
+  "planned": []
 }

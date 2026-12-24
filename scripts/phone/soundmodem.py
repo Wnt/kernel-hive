@@ -17,7 +17,9 @@ the bell (`bell(on)`, a line of the emulator's control socket).
 
 from __future__ import annotations
 
+import functools
 import time
+import traceback
 
 import numpy as np
 from faxend import ANY_FAX, Fax, Receiver, Sender
@@ -25,7 +27,7 @@ from pump import LINE_RATE, V21, Listener, Speaker
 
 NS = 1_000_000_000
 CUSHION = 144  # samples sent ahead, 20 ms: the emulator waits for each word it lacks
-HOOK_S = 0.6  # no samples for so long: it hung up
+HOOK_S = 2.0  # no samples for so long: it hung up, and is not just an emulator held up
 DIALLED_S = 1.5  # after the last digit
 RING_ON_S, RING_S, RING_FOR_S = 2.0, 6.0, 60.0
 RINGBACK_S = 2.5
@@ -33,7 +35,21 @@ ANSWER_S = 4.0  # the caller hears a ring first
 CALL_S = 90.0  # nobody picks up
 PRINTER_S = 25.0  # it draws the page before it answers
 AGAIN_S, TRIES = 20.0, 4
+BUSY_AGAIN_S, BUSY_TRIES = 50.0, 20  # a long fax ends in a quarter of an hour
 LEAD_FLAGS = 37  # T.30: a second of V.21 flags
+
+
+def guarded(method):
+    """What goes wrong in here ends this machine's call, not the exchange."""
+
+    @functools.wraps(method)
+    def call(self, *args):
+        try:
+            method(self, *args)
+        except Exception as e:
+            self._fault(e)
+
+    return call
 
 
 class Near:
@@ -110,6 +126,7 @@ class SoundModem:
         self.near: Receiver | Sender | None = None
         self.ringing_since: float | None = None
         self._bell_on = False
+        self.broken = False  # the exchange is to plug it in again
         self._out = bytearray()
         self._odd = b""
         self.speaker, self.listener = Speaker(), Listener()
@@ -165,18 +182,40 @@ class SoundModem:
         if isinstance(near, Sender) and near.done:
             self.inbox.pop(0)
         elif isinstance(near, Sender):
-            self._later(self.inbox)
+            self._later(self.inbox, near)
         elif near is not None and near.fax.pages:
             near.fax.number = self._digits
             self.outbox.append(near.fax)
 
-    def _later(self, box: list[Fax]) -> None:
-        """The first fax of the box did not go through."""
+    def _later(self, box: list[Fax], end: Receiver | Sender | None = None, busy: bool = False) -> None:
+        """The first fax of the box did not go through, or not all of it."""
         fax = box[0]
-        fax.tries, fax.again = fax.tries + 1, self.clock() + AGAIN_S
-        self._note("not delivered", tries=fax.tries)
-        if fax.tries >= TRIES:
+        if isinstance(end, Sender):
+            del fax.pages[: end.at]
+        if busy:
+            fax.busy, fax.again = fax.busy + 1, self.clock() + BUSY_AGAIN_S
+        else:
+            fax.tries, fax.again = fax.tries + 1, self.clock() + AGAIN_S
+        to = self.number if box is self.inbox else fax.number
+        self._note("not delivered", to=to, tries=fax.tries, busy=fax.busy)
+        if fax.tries >= TRIES or fax.busy >= BUSY_TRIES:
             box.pop(0)
+            self._note("FAX DROPPED", to=to, pages=len(fax.pages))
+
+    def _fault(self, e: Exception) -> None:
+        self._note("FAULT", error=repr(e), where=traceback.format_exc().splitlines()[-3:-1])
+        near, far, call = self.near, self.far, self.call
+        self.near = self.far = self.call = self.unit_tx = None
+        self.offhook, self.broken = False, True
+        self._out, self._odd = bytearray(), b""
+        self._cmds = []
+        if call:
+            self._cmd("hangup")
+        self._stop_ringing()
+        if isinstance(near, Sender) and self.inbox:
+            self._later(self.inbox, near)
+        if (isinstance(far, Sender) or call == "dialling") and self.outbox:
+            self._later(self.outbox, far)
 
     def _set_bell(self, on: bool) -> None:
         if on != self._bell_on:
@@ -187,6 +226,7 @@ class SoundModem:
         self.ringing_since = None
         self._set_bell(False)
 
+    @guarded
     def dte_in(self, data: bytes, now: int) -> None:
         self.now = max(self.now, now)
         data = self._odd + data
@@ -232,11 +272,13 @@ class SoundModem:
             self._note("dialled", number=self._digits)
             self._cmd("reach " + self._digits)
 
+    @guarded
     def reached(self, yes: bool) -> None:
         self.speaker.set_tone("ringback" if yes else "busy")
         self._answer_at = self.near_s() + RINGBACK_S if yes else 0
 
     # -- the far end -------------------------------------------------------------------------------
+    @guarded
     def line_event(self, t: int, text: str) -> None:
         self.now = max(self.now, t)
         w = text.split()
@@ -266,6 +308,7 @@ class SoundModem:
             if tx and tx["mod"] != V21 and not tx["hdlc"]:
                 self.far.fast_off()
 
+    @guarded
     def unit_data(self, data: bytes, t: int) -> None:
         self.now = max(self.now, t)
         if self.far is not None:
@@ -280,7 +323,7 @@ class SoundModem:
         elif isinstance(far, Sender) and far.done:
             self._note("fax delivered", number=self.outbox.pop(0).number)
         elif isinstance(far, Sender) or call == "dialling":
-            self._later(self.outbox)
+            self._later(self.outbox, far)
 
     def _hangup(self) -> None:
         """The exchange refuses the call, or lost the machine."""
@@ -291,12 +334,15 @@ class SoundModem:
 
     def _result(self, word: str) -> None:
         self._note("refused", word=word)
-        self._later(self.outbox)
+        self._later(self.outbox, busy=word == "BUSY")
 
     def drop(self, t: int) -> None:
+        """The printer went away. What the machine asked meanwhile still wants its answer."""
         self.line_event(t, "call cleared: line lost")
+        self._cmds = [c for c in self._cmds if " reach " in c]
 
     # -- time --------------------------------------------------------------------------------------
+    @guarded
     def tick(self, now: int) -> None:
         self.now = max(self.now, now)
         wall = self.clock()

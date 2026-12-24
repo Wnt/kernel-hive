@@ -64,7 +64,7 @@ nothing converts or stores the page between them.
 The DataRover 840 has no modem to give commands to: its processor makes and hears the
 telephone's sounds itself. Its line has `"kind": "sound"` in `exchange.json`, and what comes
 through its `socket` is 16-bit big-endian samples, 7200 a second in both directions, while it
-is off the hook. No samples for 0.6 s is on the hook. The bell is a switch on the emulator's
+is off the hook. No samples for 2 s is on the hook. The bell is a switch on the emulator's
 control socket (`bell`: path, port, field).
 
 - **The exchange takes such a fax whole and then passes it on.** A fax machine gives up on an
@@ -73,8 +73,18 @@ control socket (`bell`: path, port, field).
   seconds. Passed straight through, one call in three worked. So `soundmodem.py` has a fax
   end on each side (`faxend.py`): the near one counts time in the machine's samples, the
   far one is an ordinary modem to `exchange.py`. The caller sees "sent" before the
-  DataRover rings, and the DataRover sees "sent" before the other machine rings. A fax that
-  is not taken is offered four times.
+  DataRover rings, and the DataRover sees "sent" before the other machine rings. In a
+  guide, say it so: "the exchange keeps the fax and passes it on".
+- **How long it is kept.** A fax that is not taken is offered four times, 20 s apart. A busy
+  line is tried for a quarter of an hour, 50 s apart. Then the log says `FAX DROPPED`. Up to five
+  faxes wait for the DataRover, then its line is busy. The pages are only in the exchange's memory,
+  so **a restart of kh-phone loses them**. A reset of the station does not: a fax for an
+  earlier visitor can ring the next one for a few minutes.
+- A page that did not arrive is not confirmed: the answer is RTN, and the caller sends it again
+  or tells its user.
+- **A fault stays on its line.** An exception in the sound ends that call (`FAULT` in the log),
+  closes the socket and plugs it in again. A sound line that cannot start at all, for want of
+  numpy or libspandsp, is left out (`no-sound-line`).
 - **A fast page can be too fast.** The DataRover asks for 20 ms a line (DIS bits 21 to 23).
   `stretched()` fills short lines up; without it the machine loses its place.
 - `pump.py` turns bits into sound and back with **libspandsp** (`libspandsp2t64` on labhost,
@@ -82,7 +92,7 @@ control socket (`bell`: path, port, field).
 - Two sounds never overlap: a signal waits for the one before it, and 75 ms.
 
 ```json
-{"name": "datarover", "station": "datarover", "title": "DataRover 840", "number": "408 555 0184",
+{"name": "datarover", "station": "datarover", "number": "408 555 0184",
  "kind": "sound", "socket": "/data/vms/streamhost/stations/datarover/cell/phone.sock",
  "bell": {"path": "/data/vms/streamhost/stations/datarover/cell/ctl.sock",
           "port": ":PHONE_RING", "field": "Incoming telephone ring"}}

@@ -54,6 +54,7 @@ RETRY_S = 2.0
 WAKE_S = 0.02
 BUSY_S = 30.0
 SETTLE_S = 90.0  # the lease outlives the call: the guest files the page 30 to 45 s after it
+SOUND_BOX = 5  # faxes kept for a sound machine that does not take them; then its line is busy
 NS = 1_000_000_000
 
 
@@ -100,8 +101,10 @@ class ModemLine:
         return bool(self.modem.call or (self.modem.offhook and not self.sound))
 
     def engaged(self) -> bool:
-        """Also while a sound line hands the machine a fax, or takes one from it."""
-        return bool(self.modem.call or self.modem.offhook or (self.sound and self.modem.faxes()))
+        """A sound line takes a fax for its machine whatever the machine does, up to a few."""
+        if self.sound:
+            return bool(self.modem.call) or len(self.modem.inbox) >= SOUND_BOX
+        return bool(self.modem.call or self.modem.offhook)
 
     def connect(self) -> bool:
         """Plug the modem into the serial port, if the station's QEMU is there."""
@@ -257,7 +260,8 @@ class Exchange:
         for ln in self.lines:
             if ln.patch is None:
                 ln.modem.drop(ln.modem.now)
-                ln.modem.take_cmds()
+                if not ln.sound:
+                    ln.modem.take_cmds()
                 self.forget_clock(ln)
                 ln.flush_out()
         self.owner = None
@@ -359,7 +363,7 @@ class Exchange:
         """The printer went to ringback: ring the modem whose number it dialled."""
         number = str(self.unit.qom("dialled") or "")
         ln = next((x for x in self.lines if same_number(number, x.number)), None)
-        if ln is None or ln.conn is None:
+        if ln is None or ln.conn is None or (ln.sound and ln.engaged()):
             # Unanswered ringing, like a number nobody picks up.
             log("printer-dialled", dialled=number, rings=None)
             return
@@ -385,9 +389,15 @@ class Exchange:
     def poll_sound(self) -> None:
         """A sound line has a dial tone and a hook of its own, with the printer or without."""
         for ln in self.lines:
-            if ln.sound and ln.patch is None and ln is not self.owner:
+            if not ln.sound:
+                continue
+            if ln.patch is None and ln is not self.owner:
                 ln.modem.tick(ln.modem.now)
                 self.pump(ln)
+            if ln.modem.broken:
+                ln.modem.broken = False
+                if ln.conn is not None:
+                    self.close_serial(ln)
 
     def poll_unit(self) -> None:
         now = self.unit.clock()
@@ -421,6 +431,8 @@ class Exchange:
             if ln.conn is None and time.monotonic() >= ln.next_try and ln.connect():
                 self.sel.register(ln.conn, selectors.EVENT_READ, ln)
                 log("serial-open", line=ln.name)
+                if ln.sound:
+                    ln.modem.bell(False)  # an exchange before us may have died while it rang
 
     def serial(self, ln: ModemLine) -> None:
         try:
@@ -471,7 +483,10 @@ class Exchange:
                 except Exception as e:
                     self.lose_unit(e)
             self.poll_patches()
-            self.poll_sound()
+            try:
+                self.poll_sound()
+            except Exception as e:
+                self.lose_unit(e)
             for ln in self.lines:
                 if ln.patch or ln is self.owner or time.monotonic() < ln.busy_until:
                     ln.keep_awake(time.monotonic())
@@ -485,9 +500,22 @@ class Exchange:
             self.refresh_leases()
 
 
+def modem_lines(cfgs: list[dict], modem_class) -> list[ModemLine]:
+    out = []
+    for cfg in cfgs:
+        try:
+            out.append(modem_line(cfg, modem_class))
+        except Exception as e:
+            if cfg.get("kind") != "sound":
+                raise
+            log("no-sound-line", line=cfg.get("name"), error=f"{type(e).__name__}: {e}"[:200])
+    return out
+
+
 def modem_line(cfg: dict, modem_class) -> ModemLine:
     if cfg.get("kind") != "sound":
         return ModemLine(cfg, modem_class)
+    os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")  # before numpy: each thread takes memory
     from bell import Bell  # noqa: PLC0415 - only a sound line needs numpy and libspandsp
     from soundmodem import SoundModem  # noqa: PLC0415
 
@@ -519,7 +547,7 @@ def main(argv: list[str] | None = None) -> int:
 
     ex = Exchange(
         UnitLine(cfg["printer"], liveunit),
-        [modem_line(m, museum_modem(faxmodem.Modem)) for m in cfg["modems"]],
+        modem_lines(cfg["modems"], museum_modem(faxmodem.Modem)),
         lease,
     )
     signal.signal(signal.SIGTERM, lambda *_: setattr(ex, "stopping", True))
