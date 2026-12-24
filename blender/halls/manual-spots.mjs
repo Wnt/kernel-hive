@@ -31,6 +31,7 @@ const CELL = 0.01;
 const FLAT = 0.005;
 const EDGE = 0.025; // free between it and the edge of a table
 const STAND = 0.92;
+const CARD = [0.26, 0.24];
 const EYE = 1.6; // as high as the visitor's eyes
 /** A machine whose table is full: how high the flat part of it is that takes a paper, a drawing tablet here. */
 const ONTO = { perq: 0.05 };
@@ -193,13 +194,16 @@ function lies(above, onto, x, z, turn) {
   return top;
 }
 
-/** The share of a sheet that the machine does not hide from the visitor. */
-function inSight(above, eye, x, y, z, turn) {
+/** The share of a sheet that neither the machine nor its card hides from the visitor. */
+function inSight(above, card, eye, x, y, z, turn) {
   let [free, all] = [0, 0];
   for (const [a, b] of sheetOf(turn, 0)) {
     const from = new Vector3(x + a, y + 0.004, z + b);
     const steps = Math.ceil(from.distanceTo(eye) / CELL);
-    let clear = true;
+    // The card stands on end: what looks past it below its top, it hides.
+    const t = card ? (card.z - from.z) / (eye.z - from.z) : 0;
+    const past = t > 0 && t < 1 && from.clone().lerp(eye, t);
+    let clear = !(past && Math.abs(past.x - card.x) < CARD[0] / 2 && past.y < CARD[1]);
     for (let i = 2; clear && i < steps; i += 1) {
       const p = from.clone().lerp(eye, i / steps);
       clear = above.at(p.x, p.z) < p.y;
@@ -227,7 +231,7 @@ function best({ above, xs, zs }, onto, card, eye) {
     }
   }
   found.sort((a, b) => a.cost - b.cost);
-  const seen = (most) => found.find(({ y, spot }) => inSight(above, eye, spot[0], y, spot[2], spot[3]) > most);
+  const seen = (most) => found.find(({ y, spot }) => inSight(above, card, eye, spot[0], y, spot[2], spot[3]) > most);
   return (seen(0.97) ?? seen(0.85))?.spot.map(round) ?? null;
 }
 
@@ -264,7 +268,7 @@ for (const part of JSON.parse(read('tour.json')).parts) {
     if (checking) {
       const { at: [x, y, z, turn], stand: alone } = now[`${part.file}/${about.key}`];
       const flat = alone || lies(view.above, onto, x, z, turn);
-      const sight = inSight(view.above, eye, x, y - DESK, z, turn);
+      const sight = inSight(view.above, card, eye, x, y - DESK, z, turn);
       const right = flat !== null && (alone || Math.abs(flat + DESK - y) < 0.002) && sight > 0.8;
       if (!right) process.exitCode = 1;
       console.log(right ? 'ok  ' : 'FAIL', `${part.file}/${about.key}`, flat === null ? 'does not lie flat on the free table' : `${Math.round(sight * 100)} % in sight`);
