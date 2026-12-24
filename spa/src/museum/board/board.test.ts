@@ -243,3 +243,13 @@ describe('keys of the PET', () => {
     expect(sent).toEqual(['+ffe1', '+ffb2', '-ffb2', '-ffe1', '+ffe1', '+71', '-71', '-ffe1']);
   });
 });
+
+describe('keys of the CBM 610', () => {
+  // The machine's own key table has the signs of the figures behind Control; with Shift the pad still types figures.
+  it('lets Control through to the figures, whose graphic signs it types', () => {
+    const { control, sent } = line();
+    const sender = boardFor('cbm2')!.sender(() => control);
+    for (const id of ['ctrl', 'Numpad2', 'ctrl', 'Digit2']) { sender.press(id); sender.release(id); }
+    expect(sent).toEqual(['+ffe3', '+ffb2', '-ffb2', '-ffe3', '+ffe3', '+32', '-32', '-ffe3']);
+  });
+});
