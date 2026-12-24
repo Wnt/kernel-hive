@@ -241,7 +241,7 @@
       "Telephone",
       "File Cabinet"
     ],
-    "blurb": "General Magic's Magic Cap communicator desktop, run here as the 1995 pre-release Windows simulator (build 327 — the retail Magic Cap 3.1 simulator is not sourceable, see docs/lab/MAGICCAP-WAVE.md): a desk room with a clock, In and Out message trays, a telephone, a notepad, a datebook, and a file cabinet, with a Hallway door to other rooms."
+    "blurb": "General Magic's Magic Cap communicator desktop, run here as the 1995 pre-release Windows simulator (build 327 — the retail Magic Cap 3.1 simulator is not sourceable, see docs/lab/MAGICCAP-WAVE.md): a desk room with a clock, In and Out message trays, a telephone, a notepad, a datebook, and a file cabinet, with a Hallway door to other rooms. It can fax a postcard to the museum's office printer over a telephone line that exists only inside the museum, and the printer can fax back to (408) 555-0197, where Windows answers."
   },
   "emulator": {
     "family": "QEMU",
