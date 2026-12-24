@@ -1,0 +1,70 @@
+From: kernel-hive <noreply@example.com>
+Date: Thu, 24 Dec 2026 04:20:00 +0200
+Subject: [PATCH] hp-neptune-video: a complete page is marked
+
+A black-only page has one captured plane, and nothing told it from a page whose
+other colours were still to come: whoever reads the planes had to wait and see.
+When the last colour of a page has ended, page<n>-end.txt is written.
+
+---
+--- a/hw/misc/hp-neptune-video.c
++++ b/hw/misc/hp-neptune-video.c
+@@ -1266,6 +1266,29 @@ uint32_t hpn_video_pages_done(Object *ob
+     return n;
+ }
+ 
++/*
++ * Colour k's page has ended. When it was the last colour of that page the
++ * page is complete, and page<n>-end.txt says so: a page without some
++ * colour has fewer planes, and nothing else tells it from an unfinished one.
++ */
++static void hpn_video_page_over(HPNeptuneVideoState *s, int k)
++{
++    uint32_t was = hpn_video_pages_done(OBJECT(s));
++    g_autofree char *mark = NULL;
++    FILE *f;
++
++    s->ended[k] = true;
++    s->pages[k]++;
++    if (!s->capture_dir || hpn_video_pages_done(OBJECT(s)) == was) {
++        return;
++    }
++    mark = g_strdup_printf("%s/page%u-end.txt", s->capture_dir, was);
++    f = fopen(mark, "w");
++    if (f) {
++        fclose(f);
++    }
++}
++
+ static void capture_plane(const char *path, const VColour *c)
+ {
+     FILE *f = fopen(path, "wb");
+@@ -1553,7 +1576,7 @@ static void hpn_video_blank_colours(HPNe
+                     s->state[m] = VS_IDLE;
+                 }
+             }
+-            s->pages[kk]++;
++            hpn_video_page_over(s, kk);
+             trace_hpn_video_page_idle(kk, s->pages[kk],
+                                       hpn_video_pages_done(OBJECT(s)),
+                                       states);
+@@ -1570,8 +1593,7 @@ static void hpn_video_blank_colours(HPNe
+                 s->state[m] = VS_IDLE;
+             }
+         }
+-        s->ended[kk] = true;
+-        s->pages[kk]++;
++        hpn_video_page_over(s, kk);
+         trace_hpn_video_page_blank(kk, s->pages[kk],
+                                    hpn_video_pages_done(OBJECT(s)), states);
+     }
+@@ -1622,8 +1644,7 @@ static void hpn_video_tick(HPNeptuneVide
+                     colour_drop_pixels(&s->tagc);
+                     colour_drop_pixels(&s->rgb);
+                 }
+-                s->ended[k] = true;
+-                s->pages[k]++;
++                hpn_video_page_over(s, k);
+                 trace_hpn_video_page_end(k, s->pages[k],
+                                          hpn_video_pages_done(OBJECT(s)));
+             }

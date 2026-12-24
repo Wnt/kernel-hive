@@ -44,7 +44,7 @@ roster row says so (`"ssiContacts": "bot"`), and `seed_contacts.py ssi` keeps to
 A messenger that is signed in when the golden is captured is a dead one after the
 restore: its TCP connection is hours old and iChat answers with the alert "Lost connection with AIM" and stays offline. So the golden holds iChat open and **offline**,
 and a small AppleScript applet that is waiting for the gateway. After a restore the
-applet's next try succeeds and the messenger signs in within half a minute.
+applet's next try succeeds and the messenger signs in within a minute or two.
 
 The applet has to be waiting *during* the capture, so the guest must not reach the
 gateway then. Block it on labhost for the time of the capture, and only this tap:

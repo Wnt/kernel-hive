@@ -25,6 +25,8 @@ const TOGETHER_S = 1.2;
 const STEERED_S = 0.7;
 /** Steps in which a machine moves to where its parts have room. */
 const ASIDE_STEPS = 3;
+/** Seconds in which one that is seen from its back turns round, before anything comes off it. */
+const TURN_S = 2.2;
 const HOME = { yaw: 0.35, pitch: 0.55, zoom: 1 };
 const smooth = (k: number) => k * k * (3 - 2 * k);
 
@@ -33,7 +35,10 @@ export class Bench {
   private unit: Unit | null = null;
   private kit: Kit | null = null;
   private say: (part: KitPart | null) => void = () => {};
+  /** Steps gone, those of turning round first. */
   private t = 0;
+  /** How many of them it takes to turn round; most do not. */
+  private lead = 0;
   private goal = 0;
   private leaving = false;
   private steered = false;
@@ -68,13 +73,15 @@ export class Bench {
   get active() { return this.kit !== null; }
 
   /** How far the machine is apart: 0 whole, 1 in all its parts. */
-  get apart() { return this.kit ? this.t / this.kit.steps.length : 0; }
+  get apart() { return this.kit ? this.t / this.steps : 0; }
+
+  private get steps() { return this.lead + (this.kit?.steps.length ?? 0); }
 
   /** Takes it apart, or puts it together, as far as that. */
   steer(share: number) {
     if (!this.kit || this.leaving) return;
     this.steered = true;
-    this.goal = share * this.kit.steps.length;
+    this.goal = share * this.steps;
     this.redraw();
   }
 
@@ -97,7 +104,8 @@ export class Bench {
     this.empty();
     this.exact.standKit(machine, kit.scene, unit);
     Object.assign(this, { machine, unit, kit, say, near, leaving: false, steered: false, turn: { ...HOME } });
-    this.boxes = Array.from({ length: kit.steps.length + 1 }, (_, step) => {
+    this.lead = unit.joined || !machine.aside[2] ? 0 : Math.ceil((kit.steps.length * TURN_S) / APART_S);
+    this.boxes = Array.from({ length: this.steps + 1 }, (_, step) => {
       this.lay(step);
       return new Box3().setFromObject(kit.scene);
     });
@@ -134,7 +142,7 @@ export class Bench {
       this.redraw();
     }).catch((error: unknown) => console.warn('[museum]', error));
     this.show(0);
-    this.goal = kit.steps.length;
+    this.goal = this.steps;
     this.redraw();
     return true;
   }
@@ -181,13 +189,13 @@ export class Bench {
   private lay(t: number) {
     if (!this.kit || !this.machine || !this.unit) return;
     if (!this.unit.joined) {
-      const gone = smooth(Math.min(1, t / ASIDE_STEPS));
+      const gone = smooth(Math.min(1, t / (this.lead || ASIDE_STEPS)));
       const [right, forward, turn] = this.machine.aside;
       const [x, y, z] = this.unit.pos ?? [0, 0, 0];
       this.kit.scene.rotation.y = (this.unit.rotY ?? 0) + turn * gone;
       this.kit.scene.position.set(x + right * gone, y, z + forward * gone);
     }
-    this.kit.set(t);
+    this.kit.set(Math.max(0, t - this.lead));
   }
 
   private show(t: number) {
@@ -210,12 +218,14 @@ export class Bench {
     let moved = false;
     if (this.t !== this.goal) {
       const left = this.goal - this.t;
-      const stride = (this.kit.steps.length / (this.leaving ? TOGETHER_S : this.steered ? STEERED_S : APART_S)) * dt;
+      const turning = this.t < this.lead || (this.t === this.lead && left < 0);
+      const pace = this.leaving ? TOGETHER_S : this.steered ? STEERED_S : APART_S;
+      const stride = (turning ? this.lead / TURN_S : this.kit.steps.length / pace) * dt;
       this.show(still || Math.abs(left) <= stride ? this.goal : this.t + Math.sign(left) * stride);
       moved = true;
     }
     // On the way out the machine is half together before the eye turns away.
-    const wanted = this.leaving && this.t < this.kit.steps.length / 2 ? 0 : 1;
+    const wanted = this.leaving && this.t < this.lead + this.kit.steps.length / 2 ? 0 : 1;
     if (this.near !== wanted) {
       const stride = still ? 1 : dt / LOOK_S;
       this.near = wanted ? Math.min(1, this.near + stride) : Math.max(0, this.near - stride);

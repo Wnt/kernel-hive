@@ -116,6 +116,8 @@ export const POWER_ON_CSS = `
 // ---------------------------------------------------------------------------
 export const PRESENT_CSS = `
 .sv-root[data-present-fill="1"] .sv-stage { container-type: size; }
+/* The film of the boot has its own buttons in the places of these. */
+.sv-stage:has([data-boot-film]) [data-touch-badge] { visibility: hidden; }
 `;
 
 // Inline size+fit for an era-correct 4:3 station: size the picture element to an
