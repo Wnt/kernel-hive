@@ -9,8 +9,10 @@ import { DIGITS, LETTER_ROWS, type Row } from './pcKeys';
 
 export const XK = {
   Escape: 0xff1b, PageUp: 0xff55, PageDown: 0xff56, End: 0xff57, Home: 0xff50, BackSpace: 0xff08, Return: 0xff0d, Tab: 0xff09, Down: 0xff54, Up: 0xff52,
-  Left: 0xff51, Right: 0xff53, Control: 0xffe3, ControlR: 0xffe4, Caps: 0xffe5, Insert: 0xff63, Delete: 0xffff, KpEnter: 0xff8d, KpMultiply: 0xffaa, KpDivide: 0xffaf,
+  Left: 0xff51, Right: 0xff53, Control: 0xffe3, ControlR: 0xffe4, Caps: 0xffe5, Insert: 0xff63, Delete: 0xffff, KpEnter: 0xff8d, KpMultiply: 0xffaa, KpDivide: 0xffaf, KpPlus: 0xffab, KpMinus: 0xffad, KpPoint: 0xffae,
 };
+/** A figure of the number pad: VICE lets Shift through to it, which it takes away from the character. */
+export const padFigure = (n: string) => named(0xffb0 + Number(n));
 export const fkey = (n: number) => named(0xffbd + n);
 
 /** The two graphic signs on the front of a key: with the Commodore key, and with Shift. */

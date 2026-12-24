@@ -1,6 +1,6 @@
 // The keyboards of the Commodore PETs and the CBM 610 (MAIN and PAD in
 // blender/hq/machines/pet2001_art.py, ROWS in cbm8032_art.py and cbm610_keys.py).
-import { ARROW_KEYS, fkey, letters, XK } from './commodoreBoards';
+import { ARROW_KEYS, fkey, letters, padFigure, XK } from './commodoreBoards';
 import { homeBoard, typing } from './homeBoard';
 import { char, held, named, type HomeKey, type KeyPrint } from './homeKeys';
 import { DIGITS, LETTER_ROWS, type Row } from './pcKeys';
@@ -19,20 +19,18 @@ const CURSORS: Record<string, KeyPrint> = {
 };
 const WIDE = 'Michroma, "Eurostile Extended", "Microgramma", "Helvetica Neue", Helvetica, Arial, sans-serif';
 
-/** On the PET's flat keys the sign that comes with Shift stands above the character. */
-const chiclet = (text: string, sign: string, name = text): KeyPrint => ({
-  name, print: [{ signs: sign, top: true, x: 0.5, y: 0.25, size: 11 }, { text, x: 0.5, y: 0.7, size: 14, anchor: 'middle' }],
-  sent: char(/[A-Z]/.test(text) ? text.toLowerCase() : text, /[A-Z]/.test(text) ? text : undefined),
+/** On the PET's flat keys the sign that comes with Shift stands above the character. The keys without one have it on the machine, but no way leads to it through VICE. */
+const chiclet = (text: string, sign: string | undefined, sent = char(/[A-Z]/.test(text) ? text.toLowerCase() : text, /[A-Z]/.test(text) ? text : undefined)): KeyPrint => ({
+  name: text, print: [...(sign ? [{ signs: sign, top: true, x: 0.5, y: 0.25, size: 11 }] : []), { text, x: 0.5, y: sign ? 0.7 : 0.5, size: 14, anchor: 'middle' }], sent,
 });
 const PET_SIGNS: Record<string, string> = {
   Q: 'disc', W: 'ring', E: 'h.2', R: 'h.8', T: 'v.2', Y: 'v.8', U: 'aSE', I: 'aSW', O: 'left.13+top.13', P: 'right.13+top.13', A: 'spade', S: 'heart', D: 'h.35', F: 'h.65',
   G: 'v.35', H: 'v.65', J: 'aNE', K: 'aNW', L: 'left.13+bot.13', Z: 'diam', X: 'club', C: 'h.5', V: 'x', B: 'v.5', N: 'up', M: 'dn',
 };
-const PET_ROW: [string, string, string][] = [
-  ['excl', '!', 'left.5'], ['quote', '"', 'bot.5'], ['number', '#', 'top.14'], ['dollar', '$', 'bot.14'], ['percent', '%', 'left.14'], ['tick', "'", 'right.14'],
-  ['and', '&', 'chk'], ['back', '\\', 'chkL'], ['open', '(', 'chkD'], ['close', ')', 'triUL'], ['colon', ':', 'right.13+bot.13'], ['comma', ',', 'qSE'],
-  ['semicolon', ';', 'qSW'], ['question', '?', 'qNW+qSE'], ['at', '@', 'h.5'], ['bracket.l', '[', 'plus'], ['bracket.r', ']', 'v.5'], ['less', '<', 'qNE'], ['more', '>', 'qNW'],
-  ['slash', '/', 'bot.22'], ['star', '*', 'right.22'], ['plus', '+', 'teeR'], ['minus', '-', 'cNE'], ['equals', '=', 'cNW'], ['point', '.', 'cSW'],
+const PET_ROW: [string, string, string?, number?][] = [
+  ['excl', '!'], ['quote', '"'], ['number', '#'], ['dollar', '$'], ['percent', '%'], ['tick', "'"], ['and', '&'], ['back', '\\'], ['open', '('], ['close', ')'], ['colon', ':'], ['comma', ','],
+  ['semicolon', ';'], ['question', '?'], ['at', '@'], ['less', '<'], ['more', '>'], ['bracket.l', '[', 'plus', 0x5b], ['bracket.r', ']', 'v.5', 0x5d],
+  ['slash', '/', 'bot.22', XK.KpDivide], ['star', '*', 'right.22', XK.KpMultiply], ['plus', '+', 'teeR', XK.KpPlus], ['minus', '-', 'cNE', XK.KpMinus], ['equals', '='], ['point', '.', 'cSW', XK.KpPoint],
 ];
 const PET_PAD = ['cSE', 'teeU', 'teeD', 'teeL', 'left.25', 'left.38', 'right.38', 'top.25', 'top.38', 'bot.38'];
 
@@ -48,8 +46,8 @@ export const PET2001 = homeBoard({
   keys: {
     ...Object.fromEntries(Object.entries({ ...SHIFTS, ...CURSORS, rvs: { print: 'OFF\nRVS', sent: named(XK.Tab) } }).map(([id, key]) => [id, { ...(key as HomeKey), ink: '#f0efe9' }])),
     ...Object.fromEntries(LETTER_ROWS.flat().map((id) => [id, chiclet(id.slice(-1), PET_SIGNS[id.slice(-1)])])),
-    ...Object.fromEntries(PET_ROW.map(([id, text, sign]) => [id, chiclet(text, sign)])),
-    ...Object.fromEntries(DIGITS.map((id) => [id, chiclet(id.slice(-1), PET_PAD[Number(id.slice(-1))])])),
+    ...Object.fromEntries(PET_ROW.map(([id, text, sign, keysym]) => [id, chiclet(text, sign, keysym ? named(keysym) : undefined)])),
+    ...Object.fromEntries(DIGITS.map((id) => [id, chiclet(id.slice(-1), PET_PAD[Number(id.slice(-1))], padFigure(id.slice(-1)))])),
     left: { name: 'Left arrow sign', print: [{ signs: 'triUR', top: true, x: 0.5, y: 0.25, size: 11 }, { glyph: 'left', x: 0.5, y: 0.7, size: 6 }], sent: named(XK.End) },
     power: { name: 'Up arrow sign', print: [{ signs: 'pi', top: true, x: 0.5, y: 0.25, size: 11 }, { glyph: 'up', x: 0.5, y: 0.7, size: 6 }], sent: named(XK.PageDown) },
   },
@@ -132,10 +130,10 @@ export const CBM610 = homeBoard({
     ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`f${i + 1}`, { print: `F${i + 1}`, sent: fkey(i + 1) }])),
     ...ARROW_KEYS,
     rvs: { print: 'OFF\nRVS', sent: named(XK.End) }, norm: { print: 'NORM\nGRAPH', sent: named(XK.PageDown) },
-    ...Object.fromEntries([...'0123456789'].map((n, i) => [`Numpad${n}`, { print: n, name: `${n} on the number pad`, signs: ['cNE', 'cSE', 'cSW', 'plus', 'teeU', 'teeD', 'teeL', 'left.14', 'left.38', 'right.25'][i], sent: char(n) }])),
+    ...Object.fromEntries([...'0123456789'].map((n, i) => [`Numpad${n}`, { print: n, name: `${n} on the number pad`, signs: ['cNE', 'cSE', 'cSW', 'plus', 'teeU', 'teeD', 'teeL', 'left.14', 'left.38', 'right.25'][i], sent: padFigure(n) }])),
     'n.question': { print: '?', signs: 'top.14', sent: char('?') }, 'n.ce': { print: 'CE', signs: 'top.38', sent: named(XK.Delete) }, 'n.star': { print: '*', signs: 'bot.22', sent: named(XK.KpMultiply) },
-    'n.slash': { print: '/', signs: 'bot.14', sent: named(XK.KpDivide) }, 'n.minus': { print: '–', name: 'Minus', signs: 'right.14', sent: char('-') }, 'n.plus': { print: '+', signs: 'teeR', sent: char('+') },
-    'n.point': { print: '.', signs: 'cNW', sent: char('.') }, 'n.double': { print: '00', sent: named(XK.Insert) }, 'n.enter': { print: 'ENTER', sent: named(XK.KpEnter) },
+    'n.slash': { print: '/', signs: 'bot.14', sent: named(XK.KpDivide) }, 'n.minus': { print: '–', name: 'Minus', signs: 'right.14', sent: named(XK.KpMinus) }, 'n.plus': { print: '+', signs: 'teeR', sent: named(XK.KpPlus) },
+    'n.point': { print: '.', signs: 'cNW', sent: named(XK.KpPoint) }, 'n.double': { print: '00', sent: named(XK.Insert) }, 'n.enter': { print: 'ENTER', sent: named(XK.KpEnter) },
   },
   blocks: [
     { at: [0, 0], rows: [Array.from({ length: 10 }, (_, i) => `f${i + 1}`)] }, { at: [11, 0], rows: [['a.down', 'a.up', 'a.left', 'a.right']] },

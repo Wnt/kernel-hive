@@ -234,3 +234,12 @@ describe('keys of the VIC-20', () => {
     expect(typed('cbm', 'KeyA')).toEqual(['ff09', '61']);
   });
 });
+
+describe('keys of the PET', () => {
+  it('lets Shift through to the figures, whose graphic signs it types', () => {
+    const { control, sent } = line();
+    const sender = boardFor('pet2001')!.sender(() => control);
+    for (const id of ['shift.l', 'Digit2', 'shift.l', 'KeyQ']) { sender.press(id); sender.release(id); }
+    expect(sent).toEqual(['+ffe1', '+ffb2', '-ffb2', '-ffe1', '+ffe1', '+71', '-71', '-ffe1']);
+  });
+});

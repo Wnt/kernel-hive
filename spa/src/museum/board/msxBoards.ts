@@ -2,7 +2,7 @@
 // nms8250_keys.py, svi728_art.py, svi738_art.py, sv328_art.py, fsa1gt_art.py).
 import type { Codes } from './boardSender';
 import { homeBoard, typing } from './homeBoard';
-import { figures, US, type KeyPrint } from './homeKeys';
+import { US, type KeyPrint } from './homeKeys';
 import { DIGITS, LETTER_ROWS } from './pcKeys';
 
 const [Q, A, Z] = LETTER_ROWS;
@@ -86,7 +86,7 @@ export const SVI728 = homeBoard({
   middle: [0, 14.8],
 });
 
-/** The Spectravideo 738. This one types Finnish and Swedish, and the keys say so. */
+/** The Spectravideo 738. The machine is a Finnish and Swedish one, but its CP/M reads the keys as the international model's, and so do these. */
 export const SVI738 = homeBoard({
   look: {
     shell: '#b9bbb7', well: '#5c5e5b', tones: { light: '#b8bab6', dark: '#8f938f' }, ink: '#17242a', font: NIMBUS, weight: 600,
@@ -94,7 +94,7 @@ export const SVI738 = homeBoard({
   },
   type: { one: 17, pair: 12.5, word: 8.5 },
   keys: {
-    ...MSX, ...figures(['!', '"', '#', '$', '%', '&', '/', '(', ')', '=']), Minus: '?|+', Equal: '´|É', BracketLeft: 'Å', BracketRight: 'Ü', Grave: "*|'", Semicolon: 'Ö', Quote: 'Ä', Comma: ';|,', Period: ':|.', Slash: '_|-',
+    ...MSX,
   },
   tone: (id) => (PRESSED.test(id) ? 'dark' : undefined),
   latches: LATCHES, codes: { Grave: ['Backslash'], Dead: ['Backquote'], Bar: [] },

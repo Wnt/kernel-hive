@@ -17,7 +17,7 @@ const [RED, GREEN, WHITE] = ['#f0563f', '#54cc3e', '#f2f2ee'];
 const spectrum = (letter: string, sign: string, word: string, plate: HomeKey['plate']): HomeKey => ({
   name: letter, plate,
   print: [
-    { text: letter, x: 0.08, y: 0.3, size: 14 }, { text: sign, x: 0.96, y: 0.26, size: [11, 7, 5.6][Math.min(sign.length, 3) - 1], anchor: 'end', ink: RED },
+    { text: letter, x: 0.07, y: 0.36, size: 13 }, { text: sign, x: 0.98, y: sign.length > 2 ? 0.16 : 0.26, size: [11, 7, 5.6, 5][sign.length - 1], anchor: 'end', ink: RED },
     ...(word ? [{ text: word, x: 0.5, y: 0.76, size: 8.5, anchor: 'middle' } satisfies Mark] : []),
   ],
 });

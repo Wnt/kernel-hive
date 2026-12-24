@@ -65,10 +65,13 @@ export default function MachineKeyboard({ board, control, onClose }: { board: Bo
   }, [sender]);
 
   const { look } = board;
-  const dark = parseInt(look.shell.slice(1, 3), 16) < 128;
+  const isDark = (color: string) => parseInt(color.slice(1, 3), 16) < 128;
+  const dark = isDark(look.shell);
+  // The dark print of light keys would not show on a dark case.
+  const print = !dark ? '#2b2c33' : isDark(look.ink) ? '#f0efe9' : look.ink;
   const colors = {
     '--shell': look.shell, '--shell-light': lighter(look.shell, dark ? 0.12 : 0.35), '--shell-dark': darker(look.shell, 0.2),
-    '--well': look.well, '--print': dark ? look.ink : '#2b2c33',
+    '--well': look.well, '--print': print,
   } as React.CSSProperties;
 
   return (
