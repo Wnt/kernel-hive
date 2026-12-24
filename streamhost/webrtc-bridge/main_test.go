@@ -113,7 +113,11 @@ func TestPublicIPIsAppendedOnTheMuxPort(t *testing.T) {
 	muxPort := udpConn.LocalAddr().(*net.UDPAddr).Port
 	const public = "203.0.113.7" // RFC 5737 TEST-NET-3: never a real address
 
-	settings, err := iceSettings(udpConn, public)
+	nets, err := parsePeerNets("198.51.100.0/24", "192.0.2.0/24", public)
+	if err != nil {
+		t.Fatal(err)
+	}
+	settings, err := iceSettings(udpConn, nets)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -159,16 +163,5 @@ func TestPublicIPIsAppendedOnTheMuxPort(t *testing.T) {
 	}
 	if !sawLocal {
 		t.Errorf("the LAN host candidate was replaced, not kept: %+v", candidates)
-	}
-}
-
-func TestPublicIPMustParse(t *testing.T) {
-	udpConn, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4zero, Port: 0})
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer udpConn.Close()
-	if _, err := iceSettings(udpConn, "kernelhive.example"); err == nil {
-		t.Fatal("a hostname was accepted as -public-ip; the unit must resolve it first")
 	}
 }

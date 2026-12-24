@@ -130,6 +130,7 @@ fi
 # 2. simulator
 # --------------------------------------------------------------------------
 if [ "$do_simh" = 1 ]; then
+  IDLE_PATCH="$(base64 -w0 "$(dirname "${BASH_SOURCE[0]}")/../patches/simh-idle-after-host-stop.patch")"
   log "building Open SIMH vax780 at $SIMH_REF"
   "$LABRUN" <<EOF
 set -euo pipefail
@@ -139,7 +140,11 @@ cd "$WORK"
 [ -d simh ] || git clone -q "$SIMH_REPO" simh
 cd simh
 git fetch -q origin
-git checkout -q "$SIMH_REF"
+git checkout -q -f "$SIMH_REF"
+# SIMH sleeps for minutes after a long SIGSTOP unless it is patched; the source has
+# CRLF line ends, the patch does not.
+sed -i 's/\r\$//' sim_timer.c
+printf '%s' '$IDLE_PATCH' | base64 -d | patch -p1
 nice make -j"\$(nproc)" vax780 >"$WORK/simh-build.log" 2>&1 || { tail -30 "$WORK/simh-build.log" >&2; exit 1; }
 mkdir -p "$ASSETS/bin"
 install -m 0555 BIN/vax780 "$ASSETS/bin/vax780"

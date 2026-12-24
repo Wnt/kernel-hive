@@ -2,6 +2,8 @@
 Description=kernel-hive: the museum's telephone exchange (fax between stations and the hpm477 printer)
 Documentation=file:///data/kernel-hive/docs/lab/MUSEUM-PHONE.md
 RequiresMountsFor=/data/kernel-hive
+# Keep trying for ever: nineteen machines have no telephone without it.
+StartLimitIntervalSec=0
 
 [Service]
 Type=simple
@@ -15,7 +17,10 @@ RestrictAddressFamilies=AF_UNIX
 PrivateNetwork=yes
 NoNewPrivileges=yes
 ProtectSystem=strict
-ReadWritePaths=/run/streamhost
+# /run is empty after a boot and the first station may start later than this: make the
+# directory here, and leave it (with the stations' files in it) when the exchange stops.
+RuntimeDirectory=streamhost
+RuntimeDirectoryPreserve=yes
 ProtectHome=yes
 PrivateTmp=yes
 MemoryMax=256M

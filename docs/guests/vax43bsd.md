@@ -130,6 +130,9 @@ into the guest, then relaunch → `/VISITORWASHERE not found`, and the seed
 `a99158ea72e318f6f5bc8cf7705e0f07c28b3ac92576d11811165f8e90f77a5d` unchanged
 before and after.
 
+The simulator carries `scripts/build-guests/patches/simh-idle-after-host-stop.patch`: without
+it a long stop can make SIMH sleep on for minutes (measured on `its`, [its.md](its.md)).
+
 ## Museum shape as measured
 
 - `uname` **does not exist** in 4.3BSD. The real commands are `hostname`,

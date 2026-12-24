@@ -367,7 +367,10 @@ listens on `54200` and appends the public address as a second host candidate
 `ssh lab 'ss -lun | grep 54200'`; `ssh lab 'cat /etc/osgallery-webrtc/bridge.env'`
 (must hold the address `kernelhive.madekivi.fi` resolves to); then a working
 session's `webrtc-stats` row must read `remote=host@<public>:54200`
-(`remote=host@?:54200` on Safari, which withholds the address). A LAN
+(`remote=host@?:54200` on Safari, which withholds the address). A visitor on the
+public site is offered the public address only; the LAN address appears for the
+LAN listener. `ssh lab 'kh-media-egress status'` shows whether replies are being
+dropped (a changed LAN or tunnel network: run its `install` again). A LAN
 visitor failing the same way with `remote=` empty is a different fault — the
 bridge is down or the tile has no feed (`journalctl -u osgallery-webrtc-bridge`).
 

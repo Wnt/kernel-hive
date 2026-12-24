@@ -1,29 +1,75 @@
 [Unit]
 Description=osgallery platform WebRTC bridge (all streamhost tiles)
-After=network.target
+Wants=kh-media-egress.service
+After=network.target systemd-tmpfiles-setup.service kh-media-egress.service
 
 [Service]
 Type=simple
-RuntimeDirectory=osgallery-webrtc
+# Box-side addresses, never committed. networks.env (LAN_NET, TUNNEL_NET) comes
+# from scripts/host/kh-media-egress.sh; bridge.env (WEBRTC_PUBLIC_IP, the
+# address kernelhive.madekivi.fi resolves to) from deploy/install-bridge.sh.
+EnvironmentFile=/etc/osgallery-webrtc/networks.env
+EnvironmentFile=/etc/osgallery-webrtc/bridge.env
+# The bridge owns only its own runtime directory. The shared one,
+# /run/osgallery-webrtc, holds every station's input socket; it belongs to root,
+# comes from tmpfiles.d/osgallery-webrtc.conf and outlives a bridge restart. Its
+# feeds.sock is a link to the socket below.
+RuntimeDirectory=osgallery-webrtc-bridge
 RuntimeDirectoryMode=0755
-# WEBRTC_PUBLIC_IP: the address kernelhive.madekivi.fi resolves to. Box-side,
-# never committed, written by deploy/install-bridge.sh from registry/local.env
-# (SH_GALLERY_HOST). Absent file => no public candidate => LAN-only bridge, and
-# every remote visitor fails with `webrtc-state pc=failed ice=failed`
-# (docs/lab/STREAM-DEBUGGING.md §5).
-EnvironmentFile=-/etc/osgallery-webrtc/bridge.env
 # UDP 54200 is inside the edge's DNAT range (registry ports.publicRelayLow..High)
 # and reserved for this unit in registry ports.webrtcBridgeUdp. 55950 (the
 # 2026-07-16 port) was never forwarded, which is why remote WebRTC never worked.
 ExecStart=/data/vms/streamhost/webrtc/bin/osgallery-webrtc-bridge \
-  -socket /run/osgallery-webrtc/feeds.sock \
+  -socket /run/osgallery-webrtc-bridge/feeds.sock \
+  -input-dir /run/osgallery-webrtc \
   -http 127.0.0.1:18080 \
   -udp-port 54200 \
   -public-ip ${WEBRTC_PUBLIC_IP} \
+  -tunnel-net ${TUNNEL_NET} \
+  -lan-net ${LAN_NET} \
   -mtu 1188 \
   -profile-level-id 64001f
 Restart=on-failure
 RestartSec=1
+LimitNOFILE=65536
+
+# A user of its own that exists only while the bridge runs, with no privileges
+# and a file system reduced to its binary and its sockets.
+DynamicUser=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+TemporaryFileSystem=/data:ro
+BindReadOnlyPaths=/data/vms/streamhost/webrtc/bin
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectProc=invisible
+ProcSubset=pid
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+# Netlink: the interface list pion gathers its candidates from.
+RestrictAddressFamilies=AF_INET AF_UNIX AF_NETLINK
+SocketBindDeny=any
+SocketBindAllow=udp:54200
+SocketBindAllow=tcp:18080
+# The LAN and the tunnel are added by the drop-in peers.conf (install-bridge.sh).
+IPAddressDeny=any
+IPAddressAllow=localhost
 
 [Install]
 WantedBy=multi-user.target

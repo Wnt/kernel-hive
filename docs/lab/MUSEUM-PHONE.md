@@ -55,6 +55,8 @@ nothing converts or stores the page between them.
   most: `efax` gives up sooner than the printer has drawn its page.
 - **`late_connect`** says `CONNECT` only when the other end has spoken: WinFax PRO on NT 4.0
   takes an earlier one for silence.
+- **After a boot** the exchange starts by itself and makes `/run/streamhost` if no station
+  has yet (`RuntimeDirectory=`; without it the start fails with 226/NAMESPACE).
 - **A station restart is not a modem reset.** The modem keeps the guest's settings when
   the serial socket closes, because a guest restored from its checkpoint believes the
   settings it made are still in force.
