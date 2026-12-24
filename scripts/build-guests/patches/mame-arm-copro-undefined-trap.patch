@@ -1,0 +1,48 @@
+arm: trap instructions for a coprocessor that is not fitted, and write the base
+back after a user bank LDM.
+
+RISC OS has no floating point hardware. Its FPEmulator module sits on the
+undefined instruction vector and does the arithmetic there. The core sent every
+coprocessor instruction to the VL86C020's own CP15 code instead, or skipped it,
+so floating point silently did nothing: !Draw drew no lines, boxes or text, and
+its menu stopped the machine (kernel-hive station riscos3, 2026-12-24).
+Only copro_type VL86C020 (the Acorn machines) changes; CP15 stays as it was.
+
+FPEmulator leaves through LDMIA R13!, {R0-R14}^ in SVC mode. That loads the user
+R13, not the SVC one, but the core took it for a load of the base register and
+dropped the writeback, so the next pull from the stack jumped into nowhere
+("SWI &706F74 not known" at boot).
+
+--- a/src/devices/cpu/arm/arm.cpp	2026-12-24 02:16:59.484857429 +0000
++++ b/src/devices/cpu/arm/arm.cpp	2026-12-24 02:37:34.903280614 +0000
+@@ -402,6 +402,17 @@
+ 		{
+ 			HandleBranch(insn);
+ 		}
++		else if (m_copro_type == copro_type::VL86C020 && (insn & 0x0c000000u) == 0x0c000000u
++				&& (insn & 0x0f000000u) != 0x0f000000u && ((insn >> 8) & 0xf) != 15)
++		{
++			/* No such coprocessor is fitted: the undefined instruction trap.
++			   This is how RISC OS reaches its floating point emulator. */
++			pc=R15+4;
++			R15 = eARM_MODE_SVC;    /* Set SVC mode so PC is saved to correct R14 bank */
++			SetRegister( 14, pc );    /* save PC */
++			R15 = (pc&PSR_MASK)|(pc&IRQ_MASK)|0x4|eARM_MODE_SVC|I_MASK|(pc&MODE_MASK);
++			m_icount -= 2 * S_CYCLE + N_CYCLE;
++		}
+ 		else if ((insn & 0x0f000000u) == 0x0e000000u)   /* Coprocessor */
+ 		{
+ 			if (m_copro_type == copro_type::VL86C020)
+@@ -1128,7 +1139,11 @@
+ 				if (ARM_DEBUG_CORE && rb==15)
+ 					logerror("%08x:  Illegal LDRM writeback to r15\n",R15);
+ 
+-				if ((insn&(1<<rb))==0)
++				/* A user bank transfer does not load the base when the base is banked
++				   (LDMIA R13!, {R0-R14}^ in SVC mode), so the writeback stands. */
++				bool const user_bank = (insn & INSN_BDT_S) && !(insn & 0x8000);
++
++				if ((insn&(1<<rb))==0 || (user_bank && sRegisterTable[mode][rb] != sRegisterTable[eARM_MODE_USER][rb]))
+ 					SetModeRegister(mode, rb, GetModeRegister(mode, rb) + result * 4);
+ 				else if (ARM_DEBUG_CORE)
+ 					logerror("%08x:  Illegal LDRM writeback to base register (%d)\n",R15, rb);

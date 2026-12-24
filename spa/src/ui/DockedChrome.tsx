@@ -24,6 +24,7 @@ export function DockedControl({
   order,
   corner,
   elRef,
+  touchBadge = false,
   children,
 }: {
   /** Reading order in the docked control row. */
@@ -31,6 +32,9 @@ export function DockedControl({
   /** Where this control floats when it is NOT docked. */
   corner: CSSProperties;
   elRef?: RefObject<HTMLDivElement | null>;
+  /** Gone while the film of the boot plays, whose own buttons are in the same place (styles.ts).
+   *  All of it: this wrapper takes taps too. */
+  touchBadge?: boolean;
   children: ReactNode;
 }) {
   const dock = useChromeDock();
@@ -39,6 +43,7 @@ export function DockedControl({
     <div
       ref={elRef}
       style={into ? dockItem(order) : corner}
+      data-touch-badge={touchBadge ? '' : undefined}
       onPointerDown={swallow}
       onPointerUp={swallow}
       onPointerMove={swallow}
