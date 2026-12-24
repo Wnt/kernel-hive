@@ -116,7 +116,8 @@ for u in retronet-search.service retronet-search-reindex.service retronet-search
   do_or_plan ct_push "$SRC/$u" "/etc/systemd/system/$u" 0644
 done
 do_or_plan ctexec systemctl daemon-reload
-do_or_plan ctexec systemctl enable --now retronet-search.service
+do_or_plan ctexec systemctl enable retronet-search.service
+do_or_plan ctexec systemctl restart retronet-search.service # new code; the index takes minutes to build
 do_or_plan ctexec systemctl enable --now retronet-search-reindex.timer
 
 if [ "$APPLY" != 1 ]; then
@@ -147,16 +148,16 @@ ok &= st == 200 and body.startswith(b"OK")
 st, ct, body = get("/search?q=" + urllib.parse.quote(q))
 hits = body.count(b'color="#008000">http://')
 print(f"  /search?q={q:<8} -> {st} {ct.split(';')[0]}  ({hits} hit link(s), {len(body)} bytes)")
-ok &= st == 200 and b"charset=iso-8859-1" in ct.encode() and b"<!DOCTYPE" in body and b"<script" not in body.lower()
+ok &= st == 200 and ct == "text/html" and b"<!DOCTYPE" in body and b"<script" not in body.lower()
 st, ct, body = get("/dir")
 print(f"  /dir             -> {st} {ct.split(';')[0]}  ({len(body)} bytes, Yahoo={b'Yahoo' in body})")
-ok &= st == 200 and b"charset=iso-8859-1" in ct.encode() and b"<script" not in body.lower()
+ok &= st == 200 and ct == "text/html" and b"<script" not in body.lower()
 sys.exit(0 if ok else 1)
 PY
 ct_push "$probe" /tmp/rn-search-probe.py 0644
 rm -f "$probe"
 
-for _ in $(seq 1 30); do
+for _ in $(seq 1 600); do
   ctexec python3 -c "import socket,sys
 s=socket.socket(); s.settimeout(0.5)
 sys.exit(0) if not s.connect_ex(('$RN_SEARCH_HOST', $RN_SEARCH_PORT)) else sys.exit(1)" >/dev/null 2>&1 && break

@@ -181,7 +181,7 @@
       "File System Navigator"
     ],
     "blurb": "The other Indy. SGI sold the 1993 pizza-box in several MIPS grades, and this is the R4400 \u2014 the faster, larger-cache sibling of the R4600 next to it in the hall, and the chip SGI put in the Indigo\u00b2 and the Challenge servers. Same blue case, same 24-bit XL graphics, same IRIX 6.5 \u2014 a different processor inside, and the reason the two sit side by side.",
-    "notes": "Live streamhost station, HOST-NATIVE since the 2026-09 de-bridging (rule 13). Iris (github.com/techomancer/iris, BSD-3; the museum runs a fork), a userspace Rust SGI Indy emulator, runs directly on the host inside a systemd-nspawn container and publishes its own framebuffer and input planes -- there is no captured Debian kiosk, no QEMU, no X server and no window left in the path. It was a bridge until then, and the conversion is why: one pointer move took 361 ms to reach the framebuffer through QEMU PS/2 -> guest X -> winit -> llvmpipe -> dbus, against 68 ms for the host-native MAME `irix` sibling. The DELIBERATE pair to that station: same museum machine, different silicon (R4400 vs R4600) and a different emulator. Pointer is absolute through a closed loop on Iris's VC2 hardware-cursor registers; sound comes from the emulated HAL2 over a named pipe; its Ethernet is on the museum's offline network, web only. archetype beige-tower-crt. See docs/guests/indyr4400.md."
+    "notes": "Live streamhost station, HOST-NATIVE since the 2026-09 de-bridging (rule 13). Iris (github.com/techomancer/iris, BSD-3; the museum runs a fork), a userspace Rust SGI Indy emulator, runs directly on the host inside a systemd-nspawn container and publishes its own framebuffer and input planes -- there is no captured Debian kiosk, no QEMU, no X server and no window left in the path. It was a bridge until then, and the conversion is why: one pointer move took 361 ms to reach the framebuffer through QEMU PS/2 -> guest X -> winit -> llvmpipe -> dbus, against 68 ms for the host-native MAME `irix` sibling. The DELIBERATE pair to that station: same museum machine, different silicon (R4400 vs R4600) and a different emulator. Pointer is absolute through a closed loop on Iris's VC2 hardware-cursor registers; sound comes from the emulated HAL2 over a named pipe; its Ethernet is on the museum's offline network: the web and the printer. archetype beige-tower-crt. See docs/guests/indyr4400.md."
   },
   "emulator": {
     "family": "Iris",
@@ -207,7 +207,8 @@
   },
   "retronet": {
     "planes": [
-      "web"
+      "web",
+      "print"
     ],
     "address": "10.99.0.46",
     "addressing": "static",

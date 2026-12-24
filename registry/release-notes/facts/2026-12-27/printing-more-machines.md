@@ -14,6 +14,7 @@ the visitor prints it; it took 35 s. Printing also works on new machines:
 - **Tru64 UNIX 5.1B** (`tru64`): Netscape and `lpr` print.
 - **OS/2 Warp 4.52** (`os2warp`): WebExplorer prints the Xerox home page of June 1998
   in colour. A small port program written for the museum carries the job.
+- **SGI Indy R4400** (`indyr4400`): Netscape prints SGI's home page of May 2000 in colour.
 
 **Since:** 24 December 2026.
 

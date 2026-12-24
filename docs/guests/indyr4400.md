@@ -671,12 +671,31 @@ neither.
 
 Netscape reaches the museum's offline web since 2026-12-23: any typed address is
 answered by the retronet gateway. The toolbar has `www.sgi.com` and `Web Search`
-beside the local pages. Web only: no ICQ, no mail, no printing. Wiring, address,
+beside the local pages, and it prints (below). No ICQ, no mail. Wiring, address,
 containment and the bake: [`STATION-indyr4400.md`](../lab/retronet/STATION-indyr4400.md).
 
 `ttyd1` is a getty with a passwordless root, on `127.0.0.1:8881` in the container's
 netns. It is a text console into the guest, and the easiest way to run commands there:
 `nsenter -t $(cat .../mame.pid) -n` and a TCP client. Log out before a `SAVEST`.
+
+## Printing to hpm477
+
+The Indy prints to the museum's HP Color LaserJet M477 (`hpm477`, `10.99.0.50`) since
+2026-12-24, through IRIX's own `lp` and one queue, which is the default.
+`scripts/build-guests/irix/iris-golden/print-bake.sh` makes it, in the guest as root, after
+`scripts/build-guests/common/hpsend.pl` has been put at `/usr/local/bin/hpsend`.
+
+- PostScript, and text turned into PostScript by `lptops`, goes to the printer's raw port
+  9100. IRIX's own BSD sender, which `irix` uses, always asks for a banner sheet; here only
+  an image goes that way, because `netprint` is what can convert it.
+- **From the desktop:** **Print** in Netscape, then **Print** in its window. `lp` and
+  **Color** are already chosen. SGI's home page of May 2000 came out in colour in 21 s.
+- **On a clone** the emulator needs its own copy of the assets directory (the launcher
+  stops every Iris that runs from the same one) and its own paths made in the read-only
+  `rootfs`. The daemon of the live station pauses the guest after 60 s without a visitor, so
+  work on the console needs a repeated `kill -CONT`.
+
+Rollback: `stations/indyr4400/state.bak-noprint-20261224`.
 
 ## The desktop's local pages
 
