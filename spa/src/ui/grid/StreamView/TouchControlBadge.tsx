@@ -54,10 +54,9 @@ export function TouchControlBadge({
   const toggle = (mode: ArmMode) => () => onArm(armMode === mode ? 'none' : mode);
 
   return (
-    <DockedControl order={3} corner={CORNER}>
+    <DockedControl order={3} corner={CORNER} touchBadge>
       <button
         type="button"
-        data-touch-badge
         style={armMode === 'right-click' ? { ...BTN, ...ON } : BTN}
         aria-pressed={armMode === 'right-click'}
         onPointerDown={(e) => e.stopPropagation()}

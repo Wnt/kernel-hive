@@ -34,10 +34,9 @@ const BTN: CSSProperties = {
 
 export function KeyboardToggleBadge({ onOpen }: { onOpen: () => void }) {
   return (
-    <DockedControl order={4} corner={CORNER}>
+    <DockedControl order={4} corner={CORNER} touchBadge>
       <button
         type="button"
-        data-touch-badge
         style={BTN}
         onPointerDown={(e) => e.stopPropagation()}
         onClick={onOpen}
