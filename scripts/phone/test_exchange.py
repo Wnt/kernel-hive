@@ -186,6 +186,13 @@ class SlowPrinter(unittest.TestCase):
         self.m.tick(1_500_000_000)
         self.assertEqual((self.m.out, self.m.mode, self.m.unit_frames), (["OK"], "cmd", ["MCF"]))
 
+    def test_a_line_begins_as_its_program_left_the_modem(self):
+        modem = unittest.mock.Mock()
+        cfg = {"name": "suse64", "station": "suse64", "number": "1", "socket": "/x"}
+        exchange.ModemLine(cfg | {"left_as": "E0S0=1"}, lambda number: modem)
+        modem.dte_in.assert_called_once_with(b"ATE0S0=1\r", 0)
+        modem.take_out.assert_called_once_with()  # its OK is not for the guest
+
     def test_a_line_of_one_page_says_so(self):
         for one_page, said in ((False, 0x4F), (True, 0x2F)):
             self.m.one_page, self.m._asked = one_page, None

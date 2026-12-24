@@ -82,6 +82,9 @@ class ModemLine:
         self.modem.cng_stop = True
         for key, value in cfg.get("defaults", {}).items():
             setattr(self.modem, key, value)
+        if cfg.get("left_as"):  # what its program set long ago, and believes is still set
+            self.modem.dte_in(f"AT{cfg['left_as']}\r".encode("ascii"), 0)
+            self.modem.take_out()
         self.conn: socket.socket | None = None
         self.patch: Patch | None = None  # its call with another station
         self.wake = cfg.get("wake", "")  # a socket whose bytes keep the guest from idling

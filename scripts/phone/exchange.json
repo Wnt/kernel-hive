@@ -70,63 +70,72 @@
       "station": "ubuntu",
       "title": "Ubuntu",
       "number": "408 555 0112",
-      "socket": "/data/vms/streamhost/stations/ubuntu/com1.sock"
+      "socket": "/data/vms/streamhost/stations/ubuntu/com1.sock",
+      "left_as": "E0&C0&D2M0+FCLASS=1;S0=1S7=120"
     },
     {
       "name": "debian22",
       "station": "debian22",
       "title": "Debian 2.2",
       "number": "408 555 0122",
-      "socket": "/data/vms/streamhost/stations/debian22/com1.sock"
+      "socket": "/data/vms/streamhost/stations/debian22/com1.sock",
+      "left_as": "E0&C0&D2M0+FCLASS=1;S0=1S7=120"
     },
     {
       "name": "redhat62",
       "station": "redhat62",
       "title": "Red Hat 6.2",
       "number": "408 555 0162",
-      "socket": "/data/vms/streamhost/stations/redhat62/com1.sock"
+      "socket": "/data/vms/streamhost/stations/redhat62/com1.sock",
+      "left_as": "E0&C0&D2M0+FCLASS=1;S0=1S7=120"
     },
     {
       "name": "suse64",
       "station": "suse64",
       "title": "SuSE Linux 6.4",
       "number": "408 555 0164",
-      "socket": "/data/vms/streamhost/stations/suse64/com1.sock"
+      "socket": "/data/vms/streamhost/stations/suse64/com1.sock",
+      "left_as": "E0&C0&D2M0+FCLASS=1;S0=1S7=120"
     },
     {
       "name": "slackware",
       "station": "slackware",
       "title": "Slackware",
       "number": "408 555 0115",
-      "socket": "/data/vms/streamhost/stations/slackware/com1.sock"
+      "socket": "/data/vms/streamhost/stations/slackware/com1.sock",
+      "left_as": "E0&C0&D2M0+FCLASS=1;S0=1S7=120"
     },
     {
       "name": "freebsd411",
       "station": "freebsd411",
       "title": "FreeBSD",
       "number": "408 555 0141",
-      "socket": "/data/vms/streamhost/stations/freebsd411/com1.sock"
+      "socket": "/data/vms/streamhost/stations/freebsd411/com1.sock",
+      "left_as": "E0&C0&D2M0+FCLASS=1;S0=1S7=120"
     },
     {
       "name": "netbsd14",
       "station": "netbsd14",
       "title": "NetBSD",
       "number": "408 555 0114",
-      "socket": "/data/vms/streamhost/stations/netbsd14/com1.sock"
+      "socket": "/data/vms/streamhost/stations/netbsd14/com1.sock",
+      "left_as": "E0&C0&D2M0+FCLASS=1;S0=1S7=120"
     },
     {
       "name": "openbsd",
       "station": "openbsd",
       "title": "OpenBSD",
       "number": "408 555 0130",
-      "socket": "/data/vms/streamhost/stations/openbsd/com1.sock"
+      "socket": "/data/vms/streamhost/stations/openbsd/com1.sock",
+      "left_as": "E0&C0&D2M0+FCLASS=1;S0=1S7=120"
     },
     {
       "name": "pcbsd",
       "station": "pcbsd",
       "title": "PC-BSD",
       "number": "408 555 0108",
-      "socket": "/data/vms/streamhost/stations/pcbsd/com1.sock"
+      "socket": "/data/vms/streamhost/stations/pcbsd/com1.sock",
+      "left_as": "E0&C0&D2M0+FCLASS=1;S0=1S7=120"
     }
   ],
   "reserved": {
