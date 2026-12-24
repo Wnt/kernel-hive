@@ -950,7 +950,7 @@ def standing(kit, helper, stops, bay, key):
     (x0, _, z0), (x1, y1, z1) = bay.box
     x, z = -(x0 + x1) / 2 - 0.15, 0.08 - bay.deep - z0 + bay.behind
     side, front = bay.wide / 2 + 0.12, min(z + z1, 0.4) - 0.05
-    helper.cards[key] = (side - x, 0.92 + 0.72, front - z)
+    helper.cards[key] = ((side - x, 0.92 + 0.72, front - z), 0.0)
     helper.machine(kit, key, x, 0.0, z)
     turned(kit, "copper", [(0.13, 0), (0.13, 0.012), (0.012, 0.016), (0.012, 0.9)], side, front, sides=32)
     turned(kit, "white", [(0.0, 0.9), (0.15, 0.9), (0.16, 0.91), (0.15, 0.92), (0, 0.92)], side, front, sides=32)
@@ -1073,26 +1073,37 @@ def light_ring(kit, half, high, count, watts, lean=0.0):
                  0.14, 0.14, watts, (1, 0.9, 0.78), 100)
 
 
+# How far a machine is turned from the front of its model. Cray's site planning manual (HR-0065, fig. 4-1)
+# calls the round side the rear: the front is the opening of the C with the name plate, seen a
+# little from the side as on Cray's own brochure, so that the coloured doors show too.
+TURNED = {"crayxmp": math.radians(180 + 25)}
+
+
 def centrepiece(kit, helper, stops, key):
     """A machine that is walked round, on a rug under a ring of light. Returns the circles it takes."""
-    (x0, _, z0), (x1, y1, z1) = helper.floor[helper.by_key[key]["id"]]
-    x, z = -(x0 + x1) / 2, -(z0 + z1) / 2
+    station = helper.by_key[key]["id"]
+    (x0, _, z0), (x1, y1, z1) = helper.floor[station]
+    turn = TURNED.get(station, 0.0)
+    c, s = math.cos(turn), math.sin(turn)
+    x, z = -(c * (x0 + x1) + s * (z0 + z1)) / 2, -(c * (z0 + z1) - s * (x0 + x1)) / 2
     r = math.hypot(x1 - x0, z1 - z0) / 2
     turned(kit, "copper", [(r + 0.44, 0), (r + 0.44, 0.02), (r + 0.34, 0.02)])
     turned(kit, "carpet", [(r + 0.35, 0.017), (0, 0.017)])
     side, front = min(r * 0.8, (x1 - x0) / 2 + 0.1), (z1 - z0) / 2 + 0.25
-    helper.cards[key] = (side - x, 0.92 + 0.72 - 0.017, front - z)
-    helper.machine(kit, key, x, 0.017, z)
+    helper.cards[key] = ((c * (side - x) - s * (front - z), 0.92 + 0.72 - 0.017, s * (side - x) + c * (front - z)), -turn)
+    helper.machine(kit, key, x, 0.017, z, turn)
     turned(kit, "copper", [(0.13, 0.017), (0.13, 0.03), (0.012, 0.034), (0.012, 0.9)], side, front, sides=32)
     turned(kit, "white", [(0.0, 0.9), (0.15, 0.9), (0.16, 0.91), (0.15, 0.92), (0, 0.92)], side, front, sides=32)
     high, half = max(y1 + 0.75, 2.75), max(0.8, r * 0.62)
     light_ring(kit, half, high, 10, 48)
-    # From where all of a wide one fits in the picture.
-    stand, look = kit.place([(0.25, 0, front + max(1.9, 0.6 * (x1 - x0))), (0, 0.55 * y1, 0)])
+    # From where all of a wide one fits in the picture, and the card beside one to look into.
+    away = 2.6 if turn else max(1.9, 0.6 * (x1 - x0))
+    stand, look = kit.place([(0.25, 0, front + away), (0, 0.55 * y1, 0)])
     facing = kit.turn((0, 0, 1))
     stops.append({"key": key, "stand": [stand[0], stand[2]], "yaw": math.atan2(facing[0], facing[2]),
                   "look": look.tolist()})
-    return [(*kit.place([(x, 0, z)])[0][[0, 2]].tolist(), r + 0.35) for x, z, r in cover(((x0, 0, z0), (x1, 0, z1)))]
+    return [(*kit.place([(c * x + s * z, 0, c * z - s * x)])[0][[0, 2]].tolist(), r + 0.35)
+            for x, z, r in cover(((x0, 0, z0), (x1, 0, z1)))]
 
 
 def cornice(kit, shell):

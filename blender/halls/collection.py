@@ -126,7 +126,7 @@ class Helper:
         self.boxes, self.floor = boxes or {}, floor or {}
         self.open = {station for station, entry in show().items() if entry.get("open")}
         self.behind = {station: entry["behind"] for station, entry in show().items() if "behind" in entry}
-        self.cards = {}  # key -> where its card stands, if not beside it on the table
+        self.cards = {}  # key -> where its card stands and its turn, if not beside it on the table
         index = json.loads((out / "exhibits-index.json").read_text())
         self.about, self.by_key = {}, {}
         for entry in lineup():
