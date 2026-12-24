@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { S } from './styles';
 import { DockedControl } from '../../DockedChrome';
 import { useChromeDock } from '../../chromeDock';
+import { PrinterMenuRow } from '../../print/PrintActivity';
 import type { DemoState } from './useDemoProgram';
 
 // ---------------------------------------------------------------------------
@@ -39,12 +40,13 @@ import type { DemoState } from './useDemoProgram';
 // ---------------------------------------------------------------------------
 
 export function StageMenu({
-  dotColor, statusLabel, streamable, transport, fs, mobile,
+  osId, dotColor, statusLabel, streamable, transport, fs, mobile,
   oskOpen, onToggleOsk,
   restoreState, restoreToGolden,
   demoLabel, demoState, demoTypeIn, launchers, onLaunch, typeIn,
   toggleFullscreen, exit, posterAvailable, onOpenPoster,
 }: {
+  osId: string;
   dotColor: string;
   statusLabel: string;
   streamable: boolean;
@@ -180,6 +182,8 @@ export function StageMenu({
               {typeIn.open ? '✎ Code editor · on' : '✎ Code editor'}
             </button>
           )}
+
+          {streamable && <PrinterMenuRow osId={osId} style={S.menuItem} />}
 
           {transport === 'streamhost' && (
             <button

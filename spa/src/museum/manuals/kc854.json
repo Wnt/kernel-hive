@@ -24,8 +24,8 @@
               "BRK: stops a program"
             ],
             [
-              "Backspace or Delete",
-              "Rubs out"
+              "Left arrow",
+              "Goes back; type over the mistake"
             ],
             [
               "LIST",

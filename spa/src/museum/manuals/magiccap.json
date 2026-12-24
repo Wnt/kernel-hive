@@ -12,7 +12,7 @@
           "steps": [
             "Click the datebook on the desk.",
             "Click the desk, at the bottom left, to come back.",
-            "Click the notebook, and write a note."
+            "Click the notebook. Click the keyboard at the bottom and type a note. The small x closes the keyboard."
           ]
         },
         {
@@ -39,12 +39,12 @@
             ],
             [
               "Clock",
-              "The time, and alarms"
+              "The time, and the month"
             ]
           ]
         },
         {
-          "note": "If it says that the modem is not set up, click OK. There is nobody to call any more."
+          "note": "If the telephone says that the communications hardware is not installed, close the message. There is nobody to call any more."
         }
       ]
     },
@@ -74,7 +74,7 @@
             ],
             [
               "Tools",
-              "Pencils and shapes"
+              "Pencils to draw with"
             ],
             [
               "Keyboard",
@@ -87,10 +87,10 @@
           ]
         },
         {
-          "p": "Open the postcard and decorate it with stamps. Two messages wait in the In box."
+          "p": "Open the postcard, choose who it is for and click accept. Then click the stamp and pick one: it lands on the card. Two messages wait in the In box."
         },
         {
-          "note": "If the window is closed, double-click the Magic Cap icon behind it. Do not open a DOS window: it spoils the picture."
+          "note": "If the window is closed, double-click the Magic Cap icon behind it, and click OK when it speaks of the modem. Do not open a DOS window: it spoils the picture."
         }
       ]
     }

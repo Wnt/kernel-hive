@@ -476,6 +476,7 @@ export default function StreamView({
             of the chrome and comes back on the top-edge reveal / ⌘-Ctrl+N. */}
         {menuVisible && (
           <StageMenu
+            osId={os.osId}
             fs={fs}
             dotColor={dotColor}
             statusLabel={statusLabel}

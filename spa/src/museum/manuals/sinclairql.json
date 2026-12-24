@@ -65,7 +65,7 @@
           "p": "Sixty rays in seven colours, turning round the middle. SuperBASIC works in ordinary angles, once RAD has converted them, and closes a loop by name."
         },
         {
-          "p": "Change STEP 6 to STEP 3 for twice as many rays. To change a line, type it again with the same number."
+          "p": "Change STEP 6 to STEP 3 for twice as many rays. To change a line, type it again with the same number. MODE 4 brings the windows of the start back."
         }
       ]
     }

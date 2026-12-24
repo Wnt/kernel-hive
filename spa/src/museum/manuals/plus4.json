@@ -25,10 +25,6 @@
         {
           "keys": [
             [
-              "Esc",
-              "RUN/STOP: stops a program"
-            ],
-            [
               "Backspace",
               "Rubs out"
             ],
@@ -41,6 +37,9 @@
               "Forgets it"
             ]
           ]
+        },
+        {
+          "note": "No key stops a running program here. If one never ends, use Reset."
         }
       ]
     },
@@ -76,7 +75,7 @@
             ],
             [
               "tf, Enter",
-              "To the file manager"
+              "To the file manager, which wants a disk"
             ]
           ]
         },

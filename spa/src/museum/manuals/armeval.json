@@ -25,10 +25,6 @@
         {
           "keys": [
             [
-              "Esc",
-              "Stops a program"
-            ],
-            [
               "Backspace",
               "Rubs out"
             ],
@@ -37,11 +33,14 @@
               "Forgets the program"
             ]
           ]
+        },
+        {
+          "note": "Esc does not stop a running program here. If one never ends, use Reset."
         }
       ]
     },
     {
-      "heading": "A Mandelbrot set, in minutes",
+      "heading": "A Mandelbrot set in two minutes",
       "blocks": [
         {
           "p": "Type NEW first. Then:"

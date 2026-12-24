@@ -59,7 +59,7 @@ export const STATION_PROBES = {
   'station.print.pill': {
     area: 'station',
     owner: 'src/ui/print/PrintActivity.tsx',
-    what: 'a visitor used the "Prints to the HP M477" link on a station page',
+    what: 'a visitor used the link to the HP M477 on a station page or in its menu',
     grades: ['act'],
   },
   'fleet.print.chip': {

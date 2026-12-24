@@ -51,7 +51,7 @@
           "p": "Double-click ブラウザ用紙, the third row in the box, and click 設定. The browser opens at the Chokanji home page. Click its links."
         },
         {
-          "p": "The window at the upper left holds a collection of samples, 超漢字サンプル集. Double-click it. Each strip you see inside a document is a door to another document; double-click it to go through. Paper and links were the whole idea."
+          "p": "The window at the upper left holds news from the makers, パーソナルメディアからのお知らせ. Double-click it. Each blue strip you see inside a document is a door to another document; double-click it to go through. Paper and links were the whole idea."
         },
         {
           "keys": [
@@ -61,7 +61,7 @@
             ],
             [
               "Right button",
-              "The menu"
+              "The menu; 終了, its first line, closes the sheet"
             ],
             [
               "Key right of ;",

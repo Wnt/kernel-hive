@@ -85,9 +85,9 @@ export interface TourPart {
 }
 export interface HallMachine extends TourMachine {
   floor: boolean;
-  /** Metres it moves to its right and forward to come apart: the table beside it is gone then,
-   *  and its parts need the middle of the hollow. */
-  aside: [number, number];
+  /** Metres it moves to its right and forward to come apart, as the table beside it is gone then and its
+   *  parts need the middle of the hollow, and how far it turns: the side that opens comes to the visitor. */
+  aside: [number, number, number];
   holder: Group;
   target: Mesh;
   body: Mesh | null;
@@ -352,13 +352,24 @@ export const lightOf = ({ file }: Pick<TourPart, 'file'>) => `${file}-light.webp
  *  the middle and forward, to where the walls open. */
 const ROOM_APART: Record<string, [number, number]> = { onyx: [0.9, 0.35] };
 
-/** How far to the right and forward a machine moves to come apart. One that has a table
- *  beside it goes before its visitor, who stands before the middle of the hollow. */
-export function asideOf({ key, with: joined = [] }: Pick<TourMachine, 'key' | 'with'>, matrix: number[], stops: Walk['stops']): [number, number] {
-  if (!joined.some(({ model }) => model.startsWith('table_'))) return [0, 0];
-  if (ROOM_APART[key]) return ROOM_APART[key];
-  const stand = stops.find((stop) => stop.key === key)?.stand;
-  return [stand ? (stand[0] - matrix[12]) * matrix[0] + (stand[1] - matrix[14]) * matrix[2] : 0, 0];
+/** How far to the right and forward a machine moves to come apart, and turns. One that has a table
+ *  beside it goes before its visitor, who stands before the middle of the hollow. One seen from its
+ *  back turns round where it stands: behind it there may be no room to look from. */
+export function asideOf({ key, with: joined = [] }: Pick<TourMachine, 'key' | 'with'>, matrix: number[], stops: Walk['stops']): [number, number, number] {
+  const stop = stops.find((one) => one.key === key);
+  const own = ([x, z]: number[]) => [
+    (x - matrix[12]) * matrix[0] + (z - matrix[14]) * matrix[2], (x - matrix[12]) * matrix[8] + (z - matrix[14]) * matrix[10],
+  ];
+  if (joined.some(({ model }) => model.startsWith('table_'))) {
+    if (ROOM_APART[key]) return [...ROOM_APART[key], 0];
+    return [stop ? own(stop.stand)[0] : 0, 0, 0];
+  }
+  if (!stop) return [0, 0, 0];
+  const [[x, z], [cx, cz]] = [own(stop.stand), own([stop.look[0], stop.look[2]])];
+  const turn = Math.atan2(x - cx, z - cz);
+  if (Math.abs(turn) < Math.PI / 2) return [0, 0, 0];
+  const [c, s] = [Math.cos(turn), Math.sin(turn)];
+  return [cx - (cx * c + cz * s), cz - (cz * c - cx * s), turn];
 }
 
 export async function buildPlace(part: TourPart, shelf: TextureShelf): Promise<Place> {
