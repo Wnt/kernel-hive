@@ -403,7 +403,8 @@ export class Hall {
     const standing = this.printer(part);
     // In the printer's own room nobody needs another.
     if (!place || !machine || (standing && !standing.sign)) return Promise.resolve(false);
-    return this.printers.bring(place, part, machine, name, this.tour.parts[part].color ?? CRIMSON);
+    return this.printers.bring(place, part, machine, name, this.tour.parts[part].color ?? CRIMSON,
+      this.tour.stops.filter((stop) => stop.part === part));
   }
 
   printer(part: number) { return this.machine(part, 'hpm477'); }

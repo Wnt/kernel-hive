@@ -12,6 +12,8 @@ the visitor prints it; it took 35 s. Printing also works on new machines:
 - **PC-BSD** (`pcbsd`): every KDE program's print window has the printer chosen.
 - **AIX 4.3.3** (`aix432`): Netscape prints IBM's home page of May 1998 in colour.
 - **Tru64 UNIX 5.1B** (`tru64`): Netscape and `lpr` print.
+- **OS/2 Warp 4.52** (`os2warp`): WebExplorer prints the Xerox home page of June 1998
+  in colour. A small port program written for the museum carries the job.
 
 **Since:** 24 December 2026.
 
