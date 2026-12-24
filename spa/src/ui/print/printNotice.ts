@@ -21,6 +21,8 @@ import { PRINTER_STATION } from '../grid/printPlane';
 const PRINTER_ID = PRINTER_STATION;
 const PRINTER_NAME = 'the HP M477 printer';
 export const POLL_MS = 3000;
+/** While a job is on its way through the printer: the visitor waits for the sheet. */
+export const POLL_OPEN_MS = 1000;
 /** A "printed" notice leaves on its own after this; "printing" never does. */
 export const PRINTED_LINGER_MS = 45_000;
 
@@ -54,7 +56,7 @@ export interface Notice {
 }
 
 const OPEN: readonly JobState[] = ['receiving', 'waiting', 'printing'];
-const isOpen = (j: PrintJob): boolean => OPEN.includes(j.state);
+export const isOpen = (j: PrintJob): boolean => OPEN.includes(j.state);
 
 /** The stage a job shows, or null when it shows nothing (it printed nothing, or the unit went away). */
 export function stageOf(job: PrintJob, jammed: boolean): NoticeStage | null {
