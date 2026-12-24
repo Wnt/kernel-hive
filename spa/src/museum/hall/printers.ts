@@ -55,7 +55,7 @@ export class Printers {
       rig.stand();
       this.rigs.set(machine, rig);
       const state = this.states.get(machine);
-      if (state) rig.show(state);
+      if (state) this.show(machine, state);
     } catch (error) {
       console.warn('[museum]', error);
     } finally {
@@ -65,7 +65,11 @@ export class Printers {
 
   show(machine: HallMachine, state: PrinterState) {
     this.states.set(machine, state);
-    this.rigs.get(machine)?.show(state);
+    const rig = this.rigs.get(machine);
+    if (!rig) return;
+    rig.show(state);
+    // A sheet that has just come has no light of its own, and would be black.
+    this.exact.relight(machine, rig.loose.sheets);
   }
 
   use(machine: HallMachine | null) {
