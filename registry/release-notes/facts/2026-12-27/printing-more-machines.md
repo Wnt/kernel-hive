@@ -33,5 +33,8 @@ in 3 s, before 10-13 s, and reads what Windows sends in 5-8 s, before 11-12 s.
 **In the 3D hall:** sheets drawn from the bin and the piles on the table no longer
 show through each other, and keep the order they were laid in.
 
+**Long documents:** every sheet of a long job now reaches the hall; before, sheets in the
+middle of a 16-page document stayed on the printer's own page only.
+
 **Not claimed:** visitors in the hall without an account cannot print; their
 copies of the machines are on a network of their own.

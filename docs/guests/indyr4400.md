@@ -688,7 +688,7 @@ The Indy prints to the museum's HP Color LaserJet M477 (`hpm477`, `10.99.0.50`) 
 - PostScript, and text turned into PostScript by `lptops`, goes to the printer's raw port
   9100. IRIX's own BSD sender, which `irix` uses, always asks for a banner sheet; here only
   an image goes that way, because `netprint` is what can convert it.
-- **From the desktop:** **Print** in Netscape, then **Print** in its window. `lp` and
+- **From the desktop:** Internet > Open Web Browser, **Print** in Netscape, then **Print** in its window. `lp` and
   **Color** are already chosen. SGI's home page of May 2000 came out in colour in 21 s.
 - **On a clone** the emulator needs its own copy of the assets directory (the launcher
   stops every Iris that runs from the same one) and its own paths made in the read-only
