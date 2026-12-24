@@ -13,6 +13,8 @@ const LONGEST = 1 / 30;
 const HAND = 6000;
 /** Farther apart than this, or this far beside it, a point is not over another sheet; and how far it is lifted at a time. */
 const [NEAR, BESIDE, MOST_UP] = [140, 40, 60];
+/** One that slides off another has left it so far beside it: half the way between two of its points, and a little. */
+const OFF = 24;
 
 /** What acts on a sheet. */
 export interface Forces {
@@ -177,20 +179,24 @@ export class Cloth {
   }
 
   /** Keeps it `gap` over another sheet, wherever over it each of its points is; `turned`: this one
-   *  or the other lies on its printed side. */
-  stayOver(under: Cloth, gap: number, turned: { under: boolean }) {
+   *  or the other lies on its printed side. `off`: which of its points have come off the other
+   *  over its edge; they are left alone from then on. */
+  stayOver(under: Cloth, gap: number, turned: { under: boolean }, off?: Uint8Array) {
     const { at } = this;
     const { at: low, normals } = under;
     const up = turned.under ? -1 : 1;
+    const beside = off ? OFF : BESIDE;
     for (let i = 0; i < at.length; i += 3) {
+      if (off?.[i / 3]) continue;
       // The point of the other that this one is over, and how high.
-      let [least, high, j] = [BESIDE * BESIDE, 0, -1];
+      let [least, high, j] = [beside * beside, 0, -1];
       for (let k = 0; k < low.length; k += 3) {
         const [x, y, z] = [at[i] - low[k], at[i + 1] - low[k + 1], at[i + 2] - low[k + 2]];
         const over = x * normals[k] + y * normals[k + 1] + z * normals[k + 2];
         const aside = x * x + y * y + z * z - over * over;
         if (aside < least && Math.abs(over) < NEAR) [least, high, j] = [aside, over * up, k];
       }
+      if (off && j < 0) off[i / 3] = 1;
       if (j < 0 || high >= gap) continue;
       const by = Math.min(MOST_UP, gap - high) * up;
       for (let k = 0; k < 3; k += 1) at[i + k] += normals[j + k] * by;
