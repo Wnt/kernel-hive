@@ -5,6 +5,7 @@ import { shadow, solid } from './board';
 import { sheetShape } from './sheet';
 import { drawSign, fontsReady } from './paper';
 import { gainOf, type HallMachine, type Place } from './place';
+import type { Stop } from './tour';
 
 /** What only holds a machine up gets no line round it. */
 export const FURNITURE = 'furniture';
@@ -15,12 +16,39 @@ const [WIDE, DEEP, AHEAD] = [0.92, 0.92, 0.11];
 
 type Point = [number, number];
 /** Beside a machine: metres to its right, nearest first. */
-const SIDES = [1.15, -1.15, 1.3, -1.3, 1.45, -1.45, 1, -1];
+const SIDES = [1.15, -1.15, 1.3, -1.3, 1.45, -1.45, 1, -1, 1.6, -1.6, 1.8, -1.8];
+
+/** How deep its table may reach into the room that is kept free for a visitor's body, before it touches
+ *  what stands there: the hall keeps 0.35 m off every wall and table. */
+const INTO = 0.28;
+/** Metres from the middle of the printer to a line of sight that it must not cut, half a card included. */
+const SIGHT = 0.55;
+/** The rim of the table, the printer's own middle at 0, 0. */
+const RIM = [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j): Point => [(i * WIDE) / 2, AHEAD + (j * DEEP) / 2]));
+
+/** From where a card is read, and where it stands. */
+export type Sight = [eye: Point, card: Point];
+
+/** How the cards of a place are read, each from the stop of its machine and from where the visitor is now. */
+export function sightsOf(place: Place, stops: Pick<Stop, 'station' | 'at'>[], now: Pick<Stop, 'station' | 'at'>): Sight[] {
+  return [...stops, now].flatMap(({ station, at }): Sight[] => {
+    const card = station && place.machines.find(({ id }) => id === station)?.card;
+    if (!card) return [];
+    const { x, z } = card.target.getWorldPosition(new Vector3());
+    return [[at, [x, z]]];
+  });
+}
+
+const offSight = ([x, z]: Point, [[ex, ez], [cx, cz]]: Sight) => {
+  const [dx, dz] = [cx - ex, cz - ez];
+  const along = Math.min(1, Math.max(0, ((x - ex) * dx + (z - ez) * dz) / (dx * dx + dz * dz || 1)));
+  return Math.hypot(ex + dx * along - x, ez + dz * along - z);
+};
 
 /** Where a printer goes beside a machine at `at` that faces `facing`: as near
- *  the machine as there is floor, and not on the visitor's toes. */
+ *  the machine as there is floor, not on the visitor's toes and not before a card. */
 export function besideSpot(
-  at: Point, facing: Point, visitor: Point, clearance: (x: number, z: number) => number,
+  at: Point, facing: Point, visitor: Point, clearance: (x: number, z: number) => number, sights: Sight[] = [],
 ): { at: Point; rotY: number } | null {
   const length = Math.hypot(...facing) || 1;
   const [fx, fz] = facing.map((share) => share / length);
@@ -31,8 +59,12 @@ export function besideSpot(
       const [vx, vz] = [visitor[0] - x, visitor[1] - z];
       const far = Math.hypot(vx, vz);
       if (far < TABLE_ROOM + 0.05 || clearance(x, z) < 0) continue;
+      if (sights.some((sight) => offSight([x, z], sight) < SIGHT)) continue;
       // Half towards the visitor, who has just printed something.
-      return { at: [x, z], rotY: Math.atan2(fx + vx / far, fz + vz / far) };
+      const rotY = Math.atan2(fx + vx / far, fz + vz / far);
+      const [c, s] = [Math.cos(rotY), Math.sin(rotY)];
+      if (RIM.some(([rx, rz]) => clearance(x + rx * c + rz * s, z - rx * s + rz * c) < -INTO)) continue;
+      return { at: [x, z], rotY };
     }
   }
   return null;

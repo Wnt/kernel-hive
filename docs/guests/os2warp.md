@@ -771,3 +771,27 @@ as-built doc: **`IFNDIS.SYS` is required** despite IBM's `readme.mpt` saying MPT
 6.01 removed it (without it `DHCPCD.EXE` traps at boot), and **WebExplorer sends
 no `Host:` header**, so it must use a proxy — the `:80` origin door can only
 answer `400 Bad Request` to it.
+
+## Printing to hpm477
+
+OS/2 prints in colour to the museum's HP Color LaserJet M477 (`hpm477`, `10.99.0.50`)
+since 2026-12-24, from every Presentation Manager program. The parts, all put in by
+`scripts/build-guests/assets/os2warp/hpinst.cmd` (REXX, CRLF line ends in the guest):
+
+- **Driver:** the PostScript driver PSPRINT 30.907 from
+  [altsan.org](http://www.altsan.org/os2/printing/).
+- **Printer object:** `<HPM477>` on the desktop, the only printer and so the default.
+- **Port:** `\PIPE\HPM477`, a named pipe with no port driver. `C:\TCPIP\HP\HPPORT.EXE`
+  reads it and sends each job to the printer's raw port 9100, so no banner sheet
+  follows. `STARTUP.CMD` starts it, detached.
+
+`HPPORT.EXE` is ours: `hpport.c` beside the installer, built with Open Watcom
+(`wcl386 -zq -bt=os2 -l=os2v2 -bm -fe=HPPORT.EXE hpport.c`). Two things to know:
+
+- **IBM's `LPRPORTD` was tried first and is not used.** A job took about a minute, and
+  the program trapped with SYS3175. It also needs `TMP` to be set, or LPR32 gives −20040.
+- **The TCP/IP stack is the 4.0 one**, also after the update to 4.52. There is no
+  `TCPIP32.DLL`; the sockets are in `SO32DLL.DLL`, and `hpport` looks them up there by name.
+
+**From the desktop:** the print button of WebExplorer, then **Print**. The first page
+after a restore, the Xerox home page of June 1998 in colour, came out in 32 s.

@@ -117,6 +117,31 @@ how a file gets in and how the network is proven without a browser. They are
 also how Lynx's source arrived: serve the tarball from labhost
 (`python3 -m http.server --bind 172.31.66.1`) and fetch it with `httpfetch`.
 
+## Printing to hpm477
+
+Tru64 prints to the museum's HP Color LaserJet M477 (`hpm477`, `10.99.0.50`)
+since 2026-12-24, with its own `lpr` and `lpd`.
+
+- `/etc/printcap` has one queue, `lp` (also `hpm477`), with the device
+  `/dev/null` and the input filter `/usr/local/bin/hpsend`
+  (`scripts/build-guests/common/hpsend.pl`; Tru64 brings Perl). The filter sends
+  the job to the printer's raw port 9100, so no banner sheet follows the page.
+- The spool directory `/var/spool/lpd/hpm477` belongs to `daemon`, mode 775.
+
+**From the desktop:** open Netscape from the front panel, click **Print**, then
+**Print** in its window; `lpr` and **Color** are already chosen.
+
+**Writing a file over `labctl exec`:** keep each command under about 250
+characters. A longer one never comes back from the serial line, and the line then
+needs a relaunch. The files went over as hex in 180-character pieces, turned back
+with `perl -ne 'print pack("H*",$_)'`. Tru64's `cksum` differs from the POSIX one;
+compare with `sum` (`sum -r` on Linux).
+
+**The re-bake** was done in a clone: the launcher with its own serial ports in
+`es40.cfg` and `adapter` on a veth pair without a bridge. The checkpoint loads on
+the station although both differ. The old pair is
+`assets/tru64/checkpoint.bak-print-20261224`.
+
 ## The browser
 
 **Graphical: Netscape Navigator 4.76** (`/usr/bin/X11/netscape` -> `netscape4`,

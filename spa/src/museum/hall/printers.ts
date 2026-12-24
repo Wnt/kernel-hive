@@ -4,10 +4,11 @@
 import type { Object3D, Raycaster } from 'three';
 import { disposeTree, type ExactModels } from './exact';
 import type { Ground } from './ground';
-import { besideSpot, guestPrinter, TABLE_ROOM } from './guest';
+import { besideSpot, guestPrinter, sightsOf, TABLE_ROOM } from './guest';
 import type { HallMachine, Place } from './place';
 import { PrinterRig, type PrinterState } from './printer';
 import type { Spot } from './printerParts';
+import type { Stop } from './tour';
 import type { Visitor } from './visitor';
 
 /** Metres one may walk from a printer that came before it goes away again. */
@@ -83,13 +84,14 @@ export class Printers {
     this.redraw();
   }
 
-  /** Brings a printer beside a machine; false when there is no room for it. */
-  async bring(place: Place, part: number, by: HallMachine, name: string, color: string): Promise<boolean> {
+  /** Brings a printer beside a machine, before no card as read from `stops`; false when there is no room for it. */
+  async bring(place: Place, part: number, by: HallMachine, name: string, color: string, stops: Pick<Stop, 'station' | 'at'>[]): Promise<boolean> {
     if (this.guest?.beside === by.id && this.guest.part === part) return true;
     this.sendAway();
     const { elements } = by.holder.matrixWorld;
     const spot = besideSpot([elements[12], elements[14]], [elements[8], elements[10]], this.visitor.at,
-      (x, z) => (this.ground.part(x, z) === part ? this.ground.clearance(x, z) : -1));
+      (x, z) => ([part, -1].includes(this.ground.part(x, z)) ? this.ground.clearance(x, z) : -1),
+      sightsOf(place, stops, { station: by.id, at: this.visitor.at }));
     if (!spot) return false;
     const machine = guestPrinter(place, spot, { name, color });
     const guest = { machine, place, part, at: spot.at, beside: by.id, unblock: this.ground.block(...spot.at, TABLE_ROOM) };

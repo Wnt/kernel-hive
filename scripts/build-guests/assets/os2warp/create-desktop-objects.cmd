@@ -14,6 +14,7 @@ call RxFuncAdd 'SysLoadFuncs', 'REXXUTIL', 'SysLoadFuncs'
 call SysLoadFuncs
 
 'start C:\WARPD.EXE'
+'detach C:\TCPIP\HP\HPPORT.EXE'
 say 'Setting up the gallery desktop, please wait...'
 call SysSleep 60
 
