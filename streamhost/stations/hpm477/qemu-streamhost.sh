@@ -67,7 +67,7 @@ case "$ID" in *[!a-z0-9-]* | '')
   ;;
 esac
 D="${HPM477_DIR:-/data/vms/streamhost/stations/$ID}"
-PKG="${HPM477_PKG:-/opt/hpemu-main25-e9}"
+PKG="${HPM477_PKG:-/opt/hpemu-main25-e10}"
 QEMU="${HPM477_QEMU:-$PKG/bin/qemu-system-arm}"
 SEED="${HPM477_SEED:-/data/vms/streamhost/assets/hpm477/seed/m477-demo}"
 UI_PORT="${HPM477_UI_PORT:-31477}"

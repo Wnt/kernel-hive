@@ -51,6 +51,9 @@ backend (slirp here, not the retronet tap).
   - NIC: `pcnet` on `-netdev user,id=n0,restrict=on` — fleet **slirp**, not
     the retronet tap win98se uses (see §Sandbox)
   - Input: `-usb -device usb-tablet,id=tab0`
+  - Serial: COM1 and COM2, each a unix socket in the station's directory
+    (`com1.sock`, `com2.sock`) with a fax modem of the museum's exchange behind it
+    (see §Fax)
 - Ready framebuffer: the Desk room (clock, In/Out message trays, telephone,
   notepad, datebook, file cabinet, Hallway door) at 640x480, autostarted from
   the `HKLM\...\CurrentVersion\Run` value `MagicCap` = `C:\MAGICCAP\MCW.EXE`
@@ -118,12 +121,40 @@ inherited win98se "Mirabilis ICQ" autostart. Do not "fix" this by adding a
 - Rollback: keep golden + binary + device set (`magiccap-current`) together
   as one combination (rule 6) until any replacement is restore-proven.
 
+## §Fax
+
+The station can fax the office printer (`hpm477`) and get faxes from it, over the
+museum's own telephone exchange: [`MUSEUM-PHONE.md`](../lab/MUSEUM-PHONE.md). Proven on
+clones of both machines on 2026-12-24: the sent card came out on paper, and a page sent
+from the printer's glass opened in Windows.
+
+- **Sending is Magic Cap's own.** Write a postcard, address it to "HP Printer", press
+  "send". Modem "Generic Hayes Fax Modem" on COM1; the contact's fax number is
+  (408) 555-0150; the place dialled from is "museum", area code 408.
+- **Receiving is Windows'.** This Magic Cap has no fax reception. Microsoft Fax answers
+  (408) 555-0197 on the modem on COM2 ("Standard 14400 bps Modem", after 3 rings) and
+  the page arrives in the Windows Messaging Inbox, whose window lies behind Magic Cap.
+  It appears about 30 s after the call ended. **Microsoft Fax answers only while the
+  Inbox program runs**: a visitor who closes it gets it back from the desktop icon.
+- **What it does that looks wrong and is its own**: the lower edge of the postcard is
+  missing on paper (the bytes Magic Cap sends end there), and the printer says
+  "Communication error" after the page is printed, because Magic Cap announces another
+  page and then hangs up.
+- **How it was installed** (by hand in the golden; the builder does not do it): `WMS.EXE`
+  and `AWFAX.EXE` from `tools/oldwin95/message/us` of the Windows 98 SE CD. The Inbox
+  first died in MAPISP32 because a newer `MAPI32.DLL` (1.0.2536) was in the way: rename
+  it, run WMS again, then AWFAX again.
+- **Disk writes are slow** (~125 KB/s; the guest uses its disk without DMA, also with the
+  DMA box ticked). While Windows writes much, the picture stands still for up to a
+  minute. It has not hung: pressing Ctrl+Alt+Del then is what wedges it.
+
 ## §Sandbox
 
 **Emulated machine under the fleet QEMU — nothing runs outside it.** No
 9p/virtfs/SMB share and no `fat:` host-directory drive (the two IDE disks are
 qcow2 files opened by QEMU itself). No hostfwd port and no host
-virtio-serial channel. QMP is a unix socket under the station's own host dir
+virtio-serial channel. The two serial ports end in the telephone exchange, which has unix
+sockets only and connects a call to the printer or to nothing. QMP is a unix socket under the station's own host dir
 (`/data/vms/streamhost/stations/magiccap/qmp.sock`), never reachable from
 inside the guest. The NIC is fleet **slirp** with `restrict=on`, not the
 win98se retronet tap — this station has **no retronet join** (rule 15: a
@@ -144,7 +175,7 @@ the wire even if a guest process tried.
   modem isn't setup correctly"; OK leads to the Desk. The inherited ICQ, AOL and Opera
   shortcuts are gone from the desktop, Start menu, Programs and quick launch: they
   could reach nothing without a network. These edits were made in the golden by hand;
-  the builder does not make them, so a rebuild needs them again.
+  the builder does not make them, so a rebuild needs them again (and §Fax).
 - **A DOS window garbles the 640x480 picture** (seen with `command /k dir`; closing it
   did not bring the picture back, a reset does). "MS-DOS Prompt" is removed from
   Programs for that reason; Start > Run can still open one. Cause not looked for.

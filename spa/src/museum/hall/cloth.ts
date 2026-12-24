@@ -11,8 +11,8 @@ const STEP = 1 / 300;
 const LONGEST = 1 / 30;
 /** Millimetres a second at which a hand moves the paper at most. */
 const HAND = 6000;
-/** Farther apart than this two sheets are not over each other; and how far one is lifted at a time. */
-const [NEAR, MOST_UP] = [60, 9];
+/** Farther apart than this, or this far beside it, a point is not over another sheet; and how far it is lifted at a time. */
+const [NEAR, BESIDE, MOST_UP] = [140, 40, 60];
 
 /** What acts on a sheet. */
 export interface Forces {
@@ -176,19 +176,24 @@ export class Cloth {
     }
   }
 
-  /** Keeps it `gap` over another sheet that falls with it; `turned`: this one or the other lies on
-   *  its printed side. Where they lie over each other point by point, that is all it takes. */
-  stayOver(under: Cloth, gap: number, turned: { this: boolean; under: boolean }) {
+  /** Keeps it `gap` over another sheet, wherever over it each of its points is; `turned`: this one
+   *  or the other lies on its printed side. */
+  stayOver(under: Cloth, gap: number, turned: { under: boolean }) {
     const { at } = this;
+    const { at: low, normals } = under;
     const up = turned.under ? -1 : 1;
     for (let i = 0; i < at.length; i += 3) {
-      const x = (i / 3) % (ACROSS + 1);
-      const j = turned.this === turned.under ? i : i + (ACROSS - 2 * x) * 3;
-      const way = [0, 1, 2].map((k) => at[i + k] - under.at[j + k]);
-      const over = way.reduce((sum, by, k) => sum + by * under.normals[j + k] * up, 0);
-      if (over >= gap || Math.hypot(...way) > NEAR) continue;
-      const by = Math.min(MOST_UP, gap - over) * up;
-      for (let k = 0; k < 3; k += 1) at[i + k] += under.normals[j + k] * by;
+      // The point of the other that this one is over, and how high.
+      let [least, high, j] = [BESIDE * BESIDE, 0, -1];
+      for (let k = 0; k < low.length; k += 3) {
+        const [x, y, z] = [at[i] - low[k], at[i + 1] - low[k + 1], at[i + 2] - low[k + 2]];
+        const over = x * normals[k] + y * normals[k + 1] + z * normals[k + 2];
+        const aside = x * x + y * y + z * z - over * over;
+        if (aside < least && Math.abs(over) < NEAR) [least, high, j] = [aside, over * up, k];
+      }
+      if (j < 0 || high >= gap) continue;
+      const by = Math.min(MOST_UP, gap - high) * up;
+      for (let k = 0; k < 3; k += 1) at[i + k] += normals[j + k] * by;
     }
     this.face();
   }

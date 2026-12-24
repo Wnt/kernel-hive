@@ -13,6 +13,8 @@ const [WIDE, HIGH] = A4;
 /** How far aside a sheet goes, in millimetres of its own. */
 const ASIDE = WIDE * 1.07;
 const LAYER = 1.2;
+/** And how far before the rest one that was put aside starts on its way back. */
+const OVER = 30;
 /** Sheets put aside, and those from the top down, that are there to see. */
 const [BEFORE, AFTER] = [2, 4];
 const POOL = BEFORE + 1 + AFTER;
@@ -37,6 +39,8 @@ interface Slot {
   /** 0 with its printed side up, 1 turned over. */
   turned: number;
   rests: boolean;
+  /** On its way from where it lay to the hands, with nothing to lie on yet. */
+  rises: boolean;
 }
 
 export class Bundle {
@@ -79,7 +83,7 @@ export class Bundle {
         given[0].clearDepth();
       };
       this.desk.add(sheet.group);
-      return { sheet, i: NaN, turned: 0, rests: true };
+      return { sheet, i: NaN, turned: 0, rests: true, rises: false };
     });
   }
 
@@ -150,7 +154,7 @@ export class Bundle {
   }
 
   private settle(slot: Slot) {
-    slot.rests = true;
+    [slot.rests, slot.rises] = [true, false];
     slot.sheet.cloth.lay(this.home(slot));
     slot.sheet.write();
     this.light(slot);
@@ -173,6 +177,7 @@ export class Bundle {
         this.settle(slot);
       } else {
         const { speed, off } = cloth.update(dt, this.forces(slot));
+        if (off < 2 || cloth.held) slot.rises = false;
         if (off < 0.25 && speed < 6 && slot.turned === goal && !cloth.held) this.settle(slot);
         slot.sheet.write();
         this.light(slot);
@@ -185,7 +190,7 @@ export class Bundle {
   }
 
   private forces(slot: Slot) {
-    const { i, turned, sheet: { cloth } } = slot;
+    const { i, turned, rises, sheet: { cloth } } = slot;
     const on = i - this.at;
     // The sheet comes off the bundle where it is held first, and farther and farther from there.
     const drawn = cloth.held ? this.hand : null;
@@ -195,10 +200,10 @@ export class Bundle {
     const floor = (on <= 0 ? on : -on) * LAYER;
     return {
       home: this.home(slot),
-      pull: (x: number, y: number) => grasp(x, y) * (turning ? 26 - (Math.abs(x) / WIDE) * 20 : y < -HIGH * 0.36 ? 24 : 11 - Math.max(0, on)),
+      pull: (x: number, y: number) => grasp(x, y) * (rises ? 13 - Math.max(0, on) - (y / HIGH) * 7 : turning ? 26 - (Math.abs(x) / WIDE) * 20 : y < -HIGH * 0.36 ? 24 : 11 - Math.max(0, on)),
       gravity: cloth.held ? 2500 : 0,
       air: 4,
-      solid: (at: Float32Array, j: number) => { if (at[j + 2] < floor) at[j + 2] = floor; },
+      solid: rises ? undefined : (at: Float32Array, j: number) => { if (at[j + 2] < floor) at[j + 2] = floor; },
     };
   }
 
@@ -255,16 +260,24 @@ export class Bundle {
       slot.turned = Number(lay?.turned ?? false);
       slot.sheet.cloth.lay(start);
       slot.sheet.write();
-      slot.rests = false;
+      [slot.rests, slot.rises] = [false, true];
     }
   }
 
   /** Where the sheets are in the hall, for whoever takes them out of the hands. */
   places(): Map<string, Whereabouts> {
-    return new Map(this.slots.filter(({ sheet }) => sheet.group.visible)
-      .map((slot) => [this.leaves[slot.i].key, {
-        at: this.desk.matrixWorld.clone().multiply(this.home(slot)), turned: slot.turned > 0.5,
-      }]));
+    const { matrixWorld } = this.desk;
+    const found = new Map<string, Whereabouts>();
+    for (let i = 0; i <= Math.min(this.at + AFTER, this.leaves.length - 1); i += 1) {
+      // Those put aside go back over the rest, and those no longer there to see with them.
+      const slot = this.slotOf(Math.max(i, this.at - BEFORE));
+      if (!slot) continue;
+      const over = i < this.at ? OVER + (this.at - 1 - i) * 10 : 0;
+      found.set(this.leaves[i].key, {
+        at: matrixWorld.clone().multiply(new Matrix4().makeTranslation(0, 0, over)).multiply(this.home(slot)), turned: slot.turned > 0.5,
+      });
+    }
+    return found;
   }
 
   /** Which sheet of the bundle a ray hits; all that lie under the top one count as it. */
