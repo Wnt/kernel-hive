@@ -1,0 +1,205 @@
+--- a/hw-emu/harness/live/jobtap.py
++++ b/hw-emu/harness/live/jobtap.py
+@@ -796,6 +796,8 @@
+ GRACE_S = 90.0          # a job the printer has read, an idle printer, and no page for this long: it printed nothing
+ DONE_S = 30.0           # the newest job counts as finished after this long without a page
+ UNLOGGED_S = 30.0       # a page that is out and gets no line in the printer's log for this long has no job
++UNLOGGED_OPEN_S = 300.0 # the same while a job from the network is open: the log counts a long job in steps, up to
++                        # 40 s behind its pages
+ STALE_S = 10.0          # a counted side with no page while nothing is in the printer for this long is dropped
+ OPEN_STATES = ('receiving', 'waiting', 'printing')
+ 
+@@ -808,6 +810,9 @@
+     belongs to is exact for IPP (the printer's job id is on the wire and in the line) and for jobs that carry a
+     PJL job name (the line shows it); for the rest it is the order in which their data began.
+ 
++    The log runs behind the pages. While one job alone is open, a page that is out is that job's, and it is given
++    at once: `used` of the job's line runs ahead of `sides`, or, before the job has a line, `credit` counts.
++
+     wire()  the Tracker's jobs            log()   a snapshot of the printer's log
+     pages() the page records, by serial   tick()  time passing (jobs that print nothing, finished jobs)
+     """
+@@ -818,6 +823,7 @@
+         self.lines = []                 # lines of the printer's log that still take pages: {'job', 'sides', 'used'}
+         self.snapshot = None            # the printer's log as last read; None: no baseline yet
+         self.last_is_ours = False       # the newest line of the snapshot is self.lines[-1]
++        self.credit = None              # {'job', 'used'}: pages given to the only open job before it has a line
+         self.page = {}                  # str(serial) -> job id, or None (a page without a job)
+         self.out = set()                # serials seen delivered that have no job yet
+         self.conv_since = None
+@@ -835,7 +841,7 @@
+         self._load()
+ 
+     # -- persistence ----------------------------------------------------------------------------------------
+-    KEYS = ('jobs', 'lines', 'snapshot', 'last_is_ours', 'page', 'jam_wait', 'next_id', 'rebased')
++    KEYS = ('jobs', 'lines', 'snapshot', 'last_is_ours', 'credit', 'page', 'jam_wait', 'next_id', 'rebased')
+ 
+     def _load(self):
+         if not self.path:
+@@ -913,7 +919,7 @@
+         for j in self.jobs:
+             if j['state'] in OPEN_STATES:
+                 j['state'] = 'done' if j['pages'] else 'lost'
+-        self.wire_ids, self.lines, self.snapshot, self.last_is_ours = {}, [], None, False
++        self.wire_ids, self.lines, self.snapshot, self.last_is_ours, self.credit = {}, [], None, False, None
+         self.skip_existing = True
+         self.waiting, self.wait_since = 0, None
+         self.rebased += 1
+@@ -932,7 +938,7 @@
+         if self.snapshot is None:
+             self.snapshot, self.last_is_ours, self.dirty = entries, False, True
+             return
+-        d = diff_log(self.snapshot, entries, need=self.waiting or None)
++        d = diff_log(self.snapshot, entries, need=(self.waiting + self._ahead()) or None)
+         if d is None:
+             self.epoch(now, 'the printer\'s job log does not continue the one read before')
+             self.snapshot, self.dirty = entries, True
+@@ -951,7 +957,9 @@
+                     old['state'] = 'done'
+             j['state'], j['_line'] = 'printing', True
+             j['log'] = {k: e[k] for k in ('user', 'job', 'app', 'mono', 'color', 'sheets')}
+-            self.lines.append({'job': j['id'], 'sides': e['sides'], 'used': 0})
++            c, self.credit = self.credit, None
++            self.lines.append({'job': j['id'], 'sides': e['sides'],
++                               'used': c['used'] if c and c['job'] == j['id'] else 0})
+             self.last_is_ours = True
+         if grown or new:
+             self.activity = now
+@@ -959,9 +967,29 @@
+             for ln in self.lines:
+                 j = self._job(ln['job'])
+                 if j is not None:
+-                    j['sides'] = ln['sides']
++                    j['sides'] = max(ln['sides'], ln['used'])
+         self.snapshot = entries
+ 
++    def _ahead(self):
++        """Pages given out that the printer's log has not counted yet."""
++        n = self.credit['used'] if self.credit else 0
++        return n + (max(0, self.lines[-1]['used'] - self.lines[-1]['sides']) if self.lines else 0)
++
++    def _alone(self, now):
++        """Where the page that is out counts when one job alone can have made it (its line, or the credit); None
++        when that is not certain: several jobs open, a copy, a connection that sent nothing to print."""
++        if self.status == 'copying' or self.copying_at is not None and now - self.copying_at < 45.0:
++            return None
++        jobs = [j for j in self.jobs if j['state'] in OPEN_STATES]
++        if len(jobs) != 1 or jobs[0]['source'] != 'network' or not jobs[0]['bytes'] or jobs[0]['language'] == 'pjl':
++            return None
++        j = jobs[0]
++        if j['_line']:
++            return self.lines[-1] if self.last_is_ours and self.lines and self.lines[-1]['job'] == j['id'] else None
++        if self.credit is None or self.credit['job'] != j['id']:
++            self.credit = {'job': j['id'], 'used': 0}
++        return self.credit
++
+     def _job(self, jid):
+         return next((x for x in self.jobs if x['id'] == jid), None)
+ 
+@@ -1039,12 +1067,15 @@
+                 if waiting:
+                     waiting += 1
+                     continue
+-                ln = next((x for x in self.lines if x['used'] < x['sides']), None)
++                ln = next((x for x in self.lines if x['used'] < x['sides']), None) or self._alone(now)
+                 if ln is None:
+                     waiting = 1
+                     continue
+                 self._give(n, ln['job'])
+                 ln['used'] += 1
++                j = self._job(ln['job'])
++                if j is not None and j['sides'] < ln['used']:
++                    j['sides'] = ln['used']
+                 self.activity = now
+             elif st == 'jammed':
+                 if n not in self.jam_wait and not waiting:
+@@ -1079,7 +1110,7 @@
+         for j in self.jobs:
+             if j['state'] == 'waiting' and j['_done'] is not None and idle \
+                     and now - max(self.idle_since, j['_done'], self.activity) > self.grace:
+-                j['state'] = 'no-pages'
++                j['state'] = 'done' if j['pages'] else 'no-pages'
+                 self.dirty = True
+             elif j['state'] == 'receiving' and now - j['_open'] > 6 * 3600:
+                 j['state'] = 'lost'
+@@ -1087,17 +1118,19 @@
+             elif j['state'] == 'printing' and idle and now - max(self.idle_since, self.activity) > DONE_S:
+                 j['state'] = 'done'
+                 self.dirty = True
+-        if self.waiting and self.wait_since is not None and now - self.wait_since > UNLOGGED_S \
+-                and self.polled_at > self.wait_since + UNLOGGED_S - 5:
++        limit = UNLOGGED_OPEN_S if any(j['state'] in OPEN_STATES and j['source'] == 'network'
++                                       for j in self.jobs) else UNLOGGED_S
++        if self.waiting and self.wait_since is not None and now - self.wait_since > limit \
++                and self.polled_at > self.wait_since + limit - 5:
+             for n in sorted(self.out):              # pages the printer's log never counted
+                 self.page[str(n)] = None
+             self.say('jobs: %d page(s) are out and the printer\'s log has no line for them' % len(self.out))
+             self.out, self.waiting, self.wait_since, self.dirty = set(), 0, None, True
+         if idle and now - self.idle_since > STALE_S and self.polled_at and now - self.polled_at > STALE_S \
+                 and any(x['used'] < x['sides'] for x in self.lines):
+-            n = sum(x['sides'] - x['used'] for x in self.lines)
++            n = sum(max(0, x['sides'] - x['used']) for x in self.lines)
+             for x in self.lines:
+-                x['used'] = x['sides']
++                x['used'] = max(x['used'], x['sides'])
+             self.say('jobs: the printer\'s log counts %d side(s) for which no page came' % n)
+             self.dirty = True
+         self._retain()
+--- a/hw-emu/harness/tests_lib/test_station.py
++++ b/hw-emu/harness/tests_lib/test_station.py
+@@ -1351,6 +1351,54 @@
+             self.assertEqual(sorted(b2.page), ['7'])
+             self.assertEqual(b2.view()['jobs'][0]['pages'], [])
+ 
++    def test_a_long_job_whose_pages_run_ahead_of_the_log(self):
++        """Windows 3.11 on 2026-12-24: 16 pages at 9 s each, still being received, the log 2 sides at a time and
++        up to 40 s late. Pages 3 and 4 got no job."""
++        b = jobtap.JobBook()
++        b.log([line(1)], 0.0, 'ready')
++        b.pages([], 0.0)
++        w = wjob(1, 'raw', 10.0)
++        b.wire([w], 11.0)
++        p, counted = [], 0
++        for i in range(16):
++            t = 17.0 + 9 * i
++            p.append(prec(i + 1, i))
++            b.pages(p, t)
++            self.assertEqual(b.of_page(i + 1)['sender'], '192.168.50.1')      # at once
++            if i in (4, 9):
++                counted = i - 2
++                b.log([line(1), line(counted)], t + 1, 'processing')
++            b.tick(t + 2, busy=False)
++        w.update(t_done=115.0, end='closed')
++        b.wire([w], 160.0)
++        b.log([line(1), line(16)], 161.0, 'ready')
++        b.pages(p, 161.0)
++        self.assertEqual((b.jobs[0]['sides'], b.jobs[0]['pages'], b.waiting), (16, list(range(1, 17)), 0))
++        b.tick(162.0, busy=False)
++        b.tick(200.0, busy=False)
++        self.assertEqual(b.jobs[0]['state'], 'done')
++        b.wire([w, wjob(2, 'raw', 210.0, 211.0)], 211.0)        # the next job starts from a clean count
++        p.append(prec(17, 16))
++        b.pages(p, 220.0)
++        b.log([line(1), line(16), line(1)], 221.0, 'ready')
++        b.pages(p, 221.0)
++        self.assertEqual((b.of_page(17)['sender'], b.lines[-1]['used'], len(b.jobs)), ('192.168.50.2', 1, 2))
++
++    def test_pages_wait_when_two_jobs_are_open(self):
++        b = jobtap.JobBook()
++        b.log([], 0.0, 'ready')
++        b.pages([], 0.0)
++        b.wire([wjob(1, 'raw', 1.0), wjob(2, 'raw', 2.0)], 3.0)
++        p = [prec(1, 0), prec(2, 1), prec(3, 2)]
++        for t in (10.0, 30.0, 50.0):                            # the log says nothing for 40 s
++            b.pages(p, t)
++            b.log([], t, 'processing')
++            b.tick(t, busy=False)
++        self.assertEqual((b.waiting, b.of_page(1)), (3, {}))
++        b.log([line(2), line(1)], 51.0)
++        b.pages(p, 51.0)
++        self.assertEqual([b.of_page(n)['sender'] for n in (1, 2, 3)], ['192.168.50.1'] * 2 + ['192.168.50.2'])
++
+     def test_gateway_peer(self):
+         b = jobtap.JobBook()
+         b.wire([wjob(1, 'raw', 1.0)], 1.0)
