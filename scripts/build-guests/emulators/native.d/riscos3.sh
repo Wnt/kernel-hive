@@ -50,8 +50,7 @@ NATIVE_GEOM=1024x768
 NATIVE_MAME_ARGS=(-bios 311)
 NATIVE_EXTRA_PATCHES=(mame-irix-skip-warnings.patch mame-ctlsock-ptr-tags.patch
   mame-ctlsock-btn-active-low.patch mame-ctlsock-ram-cursor.patch
-  mame-ctlsock-item-window-sized.patch mame-archimedes-kbd-mouse-carry.patch
-  mame-arm-copro-undefined-trap.patch)
+  mame-ctlsock-item-window-sized.patch mame-archimedes-kbd-mouse-carry.patch)
 NATIVE_SKIP_WARNINGS=1
 
 native_stage_roms() {
