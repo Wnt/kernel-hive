@@ -311,6 +311,9 @@ export class Hall {
     this.raise();
   }
 
+  /** Where on the page the screen of the machine in use is. */
+  screenBox() { return this.seat.screenBox(this.camera, this.canvas.getBoundingClientRect()); }
+
   get enlarged() { return this.loupe.zoom > 1.02; }
 
   unzoom() {

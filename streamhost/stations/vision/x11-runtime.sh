@@ -64,7 +64,7 @@
 #   VISION_UID_BASE         host uid the container's uid 0 maps to (2162688)
 #   VISION_BASE             override for $BASE on a rig (unset in production)
 #   VISION_AUTOSTART        1 = type VISION at the C:\> prompt (default)
-#   VISION_STANDBY_DELAY_S  settle before the standby freeze (default 120)
+#   VISION_STANDBY_MAX_S    longest wait for the desktop before the standby freeze (default 600)
 #   SH_IDLE_PAUSE_PIDFILE/_SECS  the daemon's freezer; also arms standby here
 # =============================================================================
 set -euo pipefail
@@ -296,7 +296,11 @@ echo "vision[$TILE]: sandbox nspawn pid=$(cat "$NSPAWN_PIDFILE") pce-ibmpc pid=$
 # --- standby: freeze at the scene once the boot has settled -------------------
 if [ -n "${SH_IDLE_PAUSE_PIDFILE:-}" ] && [ "${SH_IDLE_PAUSE_SECS:-60}" != 0 ]; then
   (
-    sleep "${VISION_STANDBY_DELAY_S:-120}"
+    # Not before the desktop is there, or a visitor would meet "Calibrate the mouse".
+    for ((i = 0; i < ${VISION_STANDBY_MAX_S:-600}; i += 2)); do
+      [ -e "$WORK/scene.ready" ] && break
+      sleep 2
+    done
     p="$(cat "$PIDFILE" 2>/dev/null || true)"
     [ -n "$p" ] || exit 0
     exe="$(readlink "/proc/$p/exe" 2>/dev/null)"

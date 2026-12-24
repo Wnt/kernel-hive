@@ -2,6 +2,7 @@ import type { StreamControlHandle } from '../three/useStreamControl';
 import { MouseChord } from '../input/mouseChord';
 import { resolveMoveSamples } from '../input/moveSamples';
 import { isDeviceKeyActivation, isDeviceKeyTabNav, isTypingField, needsPreventDefault } from '../ui/grid/StreamView/keyboardLock';
+import { EdgePan } from './edgePan';
 import type { Hall } from './hall/engine';
 import { pinch, wheelZoom } from './input';
 import type { ModelKeys } from './modelKeys';
@@ -68,6 +69,19 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
     if (!spot || !size) return null;
     return { x: Math.round(spot[0] * (size.w - 1)), y: Math.round(spot[1] * (size.h - 1)) };
   };
+  /** Puts the machine's pointer under the mouse; false when that is off the screen. */
+  const putMouse = (x: number, y: number, held: boolean) => {
+    const point = pointAt(x, y, held);
+    if (!point) return false;
+    const last = spot.current;
+    if (point.x !== last?.x || point.y !== last.y) ask().control?.sendMouseMove(point.x, point.y);
+    spot.current = point;
+    return true;
+  };
+  const pan = new EdgePan(hall, canvas, ([x, y]) => {
+    if (ask().paused) pan.stop();
+    else putMouse(x, y, on !== null);
+  });
   const over = (is: boolean) => { canvas.dataset.over = is ? 'screen' : 'room'; };
   const handOf = ({ pointerId, button, buttons, type }: PointerEvent) => (pointerId !== right ? { pointerId, button, buttons, type }
     : { pointerId, button: button === 0 ? 2 : button, buttons: buttons & 1 ? 2 : 0, type });
@@ -163,21 +177,20 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
     }
     if (on !== null && event.pointerId !== on) return;
     const held = event.pointerId === on;
-    let point = null;
+    let there = false;
     for (const { clientX, clientY } of resolveMoveSamples(event)) {
-      point = pointAt(clientX, clientY, held);
-      if (!point) continue;
-      const last = spot.current;
-      if (last === null || event.timeStamp - leftAt > AWAY_MS) ask().control?.sendRehomeHint?.();
+      there = pointAt(clientX, clientY, held) !== null;
+      if (!there) continue;
+      if (spot.current === null || event.timeStamp - leftAt > AWAY_MS) ask().control?.sendRehomeHint?.();
       leftAt = Infinity;
-      if (point.x !== last?.x || point.y !== last.y) ask().control?.sendMouseMove(point.x, point.y);
-      spot.current = point;
+      putMouse(clientX, clientY, held);
     }
-    if (!point && leftAt === Infinity) leftAt = event.timeStamp;
+    if (event.pointerType === 'mouse') pan.follow([event.clientX, event.clientY]);
+    if (!there && leftAt === Infinity) leftAt = event.timeStamp;
     const { keys } = ask();
     if (keys?.at(event)) canvas.dataset.over = 'key';
     else if (keys?.pointer === false) canvas.dataset.over = keys.onCase(event) ? 'machine' : 'room';
-    else over(point !== null || Boolean(hall.screenAt([event.clientX, event.clientY])));
+    else over(there || Boolean(hall.screenAt([event.clientX, event.clientY])));
     if (held) chord.move(handOf(event), spot.current?.x, spot.current?.y);
   }, { signal });
   const lift = (event: PointerEvent) => {
@@ -224,9 +237,12 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
   }, { signal });
   canvas.addEventListener('wheel', (event) => {
     event.preventDefault();
-    if (event.ctrlKey) hall.zoom(wheelZoom(event), [event.clientX, event.clientY]);
-    else if (pointAt(event.clientX, event.clientY, false)) ask().control?.sendWheel(event.deltaX, event.deltaY);
+    if (event.ctrlKey) {
+      pan.stop();
+      hall.zoom(wheelZoom(event), [event.clientX, event.clientY]);
+    } else if (pointAt(event.clientX, event.clientY, false)) ask().control?.sendWheel(event.deltaX, event.deltaY);
   }, { passive: false, signal });
+  canvas.addEventListener('pointerleave', () => pan.stop(), { signal });
   canvas.addEventListener('contextmenu', (event) => event.preventDefault(), { signal });
 
   // --- keys -----------------------------------------------------------------------
@@ -290,6 +306,7 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
 
   /** The window loses the keyboard, or one gets up: nothing stays pressed. */
   const letGo = () => {
+    pan.stop();
     if (escape) letEscapeGo();
     touch.controller.cancel();
     const { control, keys } = ask();

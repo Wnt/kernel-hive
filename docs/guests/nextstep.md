@@ -356,6 +356,27 @@ Three things in that list are load-bearing and were each found the hard way:
   corpus answers 200 to the same request throughout. Pressing **Home** fetches
   it correctly, sometimes on the second press. The scene builder retries.
 
+### WorldWideWeb.app, the first web browser
+
+The Dock's last icon is Tim Berners-Lee's own browser: the `WorldWideWeb.app` of
+14 January 1992 from
+<https://www.w3.org/History/1991-WWW-NeXT/Implementation/WorldWideWeb.app/>, in
+`/me` and `/LocalApps`. The bits are on the station's disk only. The binary says
+"Distribution restricted: ask for terms. TEST VERSION ONLY"; never commit it.
+
+- Its first page is `/me/WWW/default.html`: the oldest kept copy (3 December 1992)
+  of `TheProject.html` with absolute links. Without it the app opens the demo page
+  of Hypertext '91, whose links lead nowhere.
+- A link opens with a **double click**, in a new window. It fetches with HTTP/0.9
+  from port 2784 ([`WEB-PROXY.md`](../lab/retronet/WEB-PROXY.md)); a connection it
+  cannot open leaves an empty window called "Connecting...".
+- `info.cern.ch/hypertext/` (480 files, from CERN's own server 2026-12-24) is in the
+  corpus, so OmniWeb opens it too.
+- Baked 2026-12-24 from a guest that the launcher had restored by hand; the golden
+  before it is `state/golden-pre-www`. The cold disk `NS33.dd` does not have the app.
+- To drag an icon into the Dock with `station-drive.py`, start with a few short
+  moves after `down`; one long jump does not start the drag.
+
 ## 7. Standby
 
 `SH_IDLE_PAUSE_SECS=60` with `SH_IDLE_PAUSE_PIDFILE` and

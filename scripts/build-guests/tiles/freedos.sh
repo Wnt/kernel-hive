@@ -155,7 +155,7 @@ die() {
 # PERF: this station was flipped TCG -> KVM (perf rollout, kvm-safe-flip: DOS
 # tolerates KVM well). Live launch is now hardware-accelerated:
 #   qemu-system-x86_64 -machine pc-i440fx-11.0,acpi=off,pcspk-audiodev=snd \
-#     -enable-kvm -cpu host -m 64 -vga cirrus \
+#     -enable-kvm -cpu host -m 64 -vga std \
 #     -drive file=freedos.qcow2,format=qcow2,if=ide,index=0 -boot c \
 #     -audiodev pa,id=snd,out.buffer-length=100000,out.latency=50000 \
 #     -device sb16,audiodev=snd -device adlib,audiodev=snd \
@@ -163,7 +163,7 @@ die() {
 #
 # neko-qemu / launch-qemu.sh environment for this station:
 #   OS_NAME=FreeDOS  QEMU_MACHINE="pc-i440fx-11.0,acpi=off,pcspk-audiodev=snd"  QEMU_MEM=64
-#   QEMU_VGA=cirrus  QEMU_SOUND="-device sb16,audiodev=snd -device adlib,audiodev=snd"
+#   QEMU_VGA=std  QEMU_SOUND="-device sb16,audiodev=snd -device adlib,audiodev=snd"
 #   ACCEL=kvm   (launch-qemu.sh emits -enable-kvm; /dev/kvm is mapped into the CT)
 #   GUEST_DISK=/guests/FreeDOS/freedos.qcow2  GUEST_FMT=qcow2
 #   GUEST_IF=ide  GUEST_BOOT=c
@@ -472,12 +472,12 @@ if errorlevel 1 goto DOOM
 goto TOP
 :DOOM
 cd \GAMES\DOOM
-FDOOMVBD.EXE -iwad DOOM1.WAD
+FDOOM13H.EXE -iwad DOOM1.WAD
 cd \
 goto TOP
 :FREEDOOM
 cd \GAMES\DOOM
-FDOOMVBD.EXE -iwad FREEDM1.WAD
+FDOOM13H.EXE -iwad FREEDM1.WAD
 cd \
 goto TOP
 :DUKE
@@ -540,7 +540,7 @@ MENU_BAT
   cp -f "$(find "$FD" -type f -iname 'FDOOM.EXE' | head -1)" "$G/DOOM/FDOOM.EXE"
   # The menu runs the VESA direct build (steady 35 fps): FDOOM.EXE draws in the planar mode Y, where
   # every VGA write leaves KVM, and gets 3-7 frames per second on this station.
-  cp -f "$(find "$FD" -type f -iname 'FDOOMVBD.EXE' | head -1)" "$G/DOOM/FDOOMVBD.EXE"
+  cp -f "$(find "$FD" -type f -iname 'FDOOM13H.EXE' | head -1)" "$G/DOOM/FDOOM13H.EXE"
   cp -f "$(find "$FD" -type f -iname 'FDSETUP.EXE' | head -1)" "$G/DOOM/FDSETUP.EXE"
   cp -f "$(find "$FD" -type f -iname 'DOOM.TCF' | head -1)" "$G/DOOM/DOOM.TCF"
   cp -f "$(find "$FD" -type f -iname 'DOOM1.TCF' | head -1)" "$G/DOOM/DOOM1.TCF"
@@ -554,6 +554,8 @@ MENU_BAT
 snd_channels 8
 snd_musicdevice 2
 snd_sfxdevice 3
+sfx_volume 8
+music_volume 15
 FASTDOOM_CFG
   # Doom shareware IWAD
   cp -f "$DL/DOOM1.WAD" "$G/DOOM/DOOM1.WAD"
@@ -585,12 +587,15 @@ DUKE3D_CFG
   # The historical blob incorrectly used device 13 (NumSoundCards/no sound) for
   # effects and an invalid 1-bit mixer. Device 0 is Sound Blaster for both effects (the
   # SB16) and music (the FM chip of the station's separate adlib device).
+  # The two add up in the stream: at the game's own volumes the sum clips by 2.5 dB.
   sed -i \
     -e 's/^FXDevice = 13/FXDevice = 0/' \
     -e 's/^MusicDevice = 13/MusicDevice = 0/' \
     -e 's/^NumVoices = 4/NumVoices = 8/' \
     -e 's/^NumBits = 1/NumBits = 16/' \
     -e 's/^MixRate = 11000/MixRate = 22050/' \
+    -e 's/^FXVolume = 220/FXVolume = 150/' \
+    -e 's/^MusicVolume = 200/MusicVolume = 140/' \
     "$G/DUKE3D/DUKE3D.CFG"
   log "staged Duke Nukem 3D shareware (+ SB16 PCM DUKE3D.CFG)"
 
@@ -749,7 +754,7 @@ QUAKE_CFG
     if [[ -c /dev/kvm && -r /dev/kvm && -w /dev/kvm ]]; then AR_ACCEL=(-enable-kvm -cpu host); fi
     log "Arachne install: booting private VM and answering the two upstream SFX confirmations"
     nice -n15 "$BOOT_QEMU" \
-      -machine pc,acpi=off "${AR_ACCEL[@]}" -m 64 -vga cirrus \
+      -machine pc,acpi=off "${AR_ACCEL[@]}" -m 64 -vga std \
       -drive file="$RAW_IMG",format=raw,if=ide,index=0 -boot c \
       -audiodev none,id=snd -device sb16,audiodev=snd -device adlib,audiodev=snd \
       -netdev user,id=n0 -device ne2k_pci,netdev=n0 \
@@ -871,7 +876,7 @@ trap vcleanup EXIT INT TERM
 log "framebuffer-verify: booting headless (VNC :${VNC_DISP}, monitor ${MON_SOCK})"
 # EXACT neko-qemu retro profile, minus real audio backend (headless host):
 "$QEMU_BIN" \
-  -machine pc-i440fx-11.0,acpi=off,pcspk-audiodev=snd -cpu pentium -m 64 -vga cirrus \
+  -machine pc-i440fx-11.0,acpi=off,pcspk-audiodev=snd -cpu pentium -m 64 -vga std \
   -drive file="$QCOW2_PATH",format=qcow2,if=ide,index=0 -boot c \
   -audiodev none,id=snd -device sb16,audiodev=snd -device adlib,audiodev=snd \
   -netdev user,id=n0 -device ne2k_pci,netdev=n0 \
@@ -904,7 +909,7 @@ if mon_cmd "screendump -f png ${SHOT_PNG}" && [[ -s "$SHOT_PNG" ]]; then :; else
   fi
 fi
 
-# The boot menu is 80x25 text on cirrus — a valid capture is small but non-trivial
+# The boot menu is 80x25 text on the std VGA — a valid capture is small but non-trivial
 # (the reference 01-boot-menu.png is ~2.4 KB). Treat >1000 bytes as "reached GUI".
 shot_bytes=0
 [[ -f "$SHOT_PNG" ]] && shot_bytes="$(wc -c <"$SHOT_PNG" | tr -d ' ')"

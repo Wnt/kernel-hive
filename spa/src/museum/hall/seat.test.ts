@@ -39,6 +39,17 @@ describe('sitting down at a machine', () => {
     expect(eye.position.z).toBeGreaterThan(0.4);
   });
 
+  it('leaves the top of the frame round the screen in the picture, and not a whole tower', () => {
+    // This one's case goes 14.5 cm over a screen of 21.
+    for (const aspect of [0.5, 1, 1.5, 2.4]) {
+      const { screen } = seen(computer(), aspect);
+      const [low, high] = [Math.min(...screen.map(({ y }) => y)), Math.max(...screen.map(({ y }) => y))];
+      expect(0.95 - high).toBeGreaterThan((high - low) * 0.1);
+    }
+    const { desk } = seen(computer(), 1.5);
+    expect(desk.head![0].y - 0.455).toBeLessThan(0.21 * 0.3);
+  });
+
   it('stands before a machine that is turned', () => {
     const { eye, desk } = seen(computer(Math.PI / 2), 1.5, new Vector3(1, 0, 0));
     expect(desk.facing.x).toBeCloseTo(1);

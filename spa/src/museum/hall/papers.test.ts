@@ -5,7 +5,7 @@ import { LooseSheets } from './loose';
 import type { Cloth } from './cloth';
 import type { Pages } from './pages';
 import { IN_BIN, ON_TABLE, outOfPrinter, SLOT_Z } from './printerParts';
-import type { Leaf } from './sheet';
+import type { Leaf, Sheet } from './sheet';
 
 const pages = { print: vi.fn() } as unknown as Pages;
 const leaf = (key: string, sides = 1): Leaf => ({ key, pages: Array.from({ length: sides }, (_, i) => `/${key}/${i}`), words: key });
@@ -159,5 +159,20 @@ describe('a bundle in the hands', () => {
     expect(took).toBeLessThan(2);
     held.step(1);
     expect(held.turn()).toBe(false);
+  });
+
+  it('draws each sheet over those that lie under it, however they bend', () => {
+    const held = bundle(leaf('a'), leaf('b'), leaf('c'), leaf('d'));
+    const order = () => new Map((held as unknown as { slots: { i: number; sheet: Sheet }[] }).slots.filter(({ sheet }) => sheet.group.visible)
+      .map(({ i, sheet: { meshes } }) => [held.leaves[i].key, meshes.map(({ renderOrder }) => renderOrder)]));
+    const over = (one: string, other: string) => expect(Math.min(...order().get(one)!)).toBeGreaterThan(Math.max(...order().get(other)!));
+    over('a', 'b');
+    over('b', 'c');
+    held.step(1);
+    held.step(1);
+    // The ones on their way aside pass over the rest, the last one on top.
+    over('b', 'a');
+    over('a', 'c');
+    over('c', 'd');
   });
 });

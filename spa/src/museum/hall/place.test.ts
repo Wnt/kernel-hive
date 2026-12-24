@@ -21,8 +21,17 @@ describe('a machine that needs room to come apart', () => {
   });
 
   it('stays where it is without one', () => {
-    expect(asideOf({ key: 'tru64', with: [{ ...table, model: 'vt100' }] }, matrix, stops)).toEqual([0, 0]);
-    expect(asideOf({ key: 'tru64' }, matrix, stops)).toEqual([0, 0]);
+    expect(asideOf({ key: 'tru64', with: [{ ...table, model: 'vt100' }] }, matrix, stops)).toEqual([0, 0, 0]);
+    expect(asideOf({ key: 'tru64' }, matrix, stops)).toEqual([0, 0, 0]);
+  });
+
+  it('turns round where it stands when it is seen from behind', () => {
+    const behind = [{ key: 'cray', stand: [0, 5], look: [2.8, 1, 5], yaw: 0 }] as unknown as typeof stops;
+    const [right, forward, turn] = asideOf({ key: 'cray' }, matrix, behind);
+    expect(Math.abs(turn)).toBeCloseTo(Math.PI);
+    // Its middle is 0.2 m behind it, and stays there.
+    expect(right).toBeCloseTo(0);
+    expect(forward).toBeCloseTo(-0.4);
   });
 });
 

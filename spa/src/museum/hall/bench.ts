@@ -2,6 +2,7 @@
 // parts, the eye leaves the visitor's head to circle the table, and everything
 // goes back the same way.
 import { Box3, MathUtils, PerspectiveCamera, Ray, Vector3, type Object3D, type Raycaster } from 'three';
+import { around, roomRound, type Room } from './around';
 import type { BareTable } from './bare';
 import type { ExactModels } from './exact';
 import type { Kit, KitPart } from './kit';
@@ -15,6 +16,7 @@ const HALF_WIDTH = 0.3;
 const WIDEST = tan(38);
 const WALL_ROOM = 0.25;
 const FAR = 9;
+const EYES = 1.6;
 const LOOK_S = 1.4;
 /** Seconds from whole to all in parts, and back. */
 const APART_S = 2.6;
@@ -50,6 +52,8 @@ export class Bench {
   private eye = new PerspectiveCamera();
   private asked = 0;
   private wall = { way: new Vector3(), from: new Vector3(), room: 0 };
+  /** The same all round the machine, for the way to the bench. */
+  private round: Room = () => FAR;
   private table: BareTable | null = null;
   private still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -117,6 +121,9 @@ export class Bench {
       }
     }
     for (const thing of this.put) thing.visible = false;
+    // As high as the eyes: tables are no walls.
+    const middle = this.center.clone().setY(EYES);
+    this.round = roomRound((angle) => this.free(middle, new Vector3(Math.sin(angle), 0, Math.cos(angle))));
     this.wall.room = 0;
     this.wall.way.set(0, 0, 0);
     // Without their pieces of light only the shade of the machines stays there.
@@ -175,8 +182,9 @@ export class Bench {
     if (!this.kit || !this.machine || !this.unit) return;
     if (!this.unit.joined) {
       const gone = smooth(Math.min(1, t / ASIDE_STEPS));
-      const [right, forward] = this.machine.aside;
+      const [right, forward, turn] = this.machine.aside;
       const [x, y, z] = this.unit.pos ?? [0, 0, 0];
+      this.kit.scene.rotation.y = (this.unit.rotY ?? 0) + turn * gone;
       this.kit.scene.position.set(x + right * gone, y, z + forward * gone);
     }
     this.kit.set(t);
@@ -238,11 +246,18 @@ export class Bench {
     if (wall.way.distanceTo(way) > 0.04 || wall.from.distanceTo(center) > 0.08) {
       wall.way.copy(way);
       wall.from.copy(center);
-      const ray = new Ray(center, way);
-      const near = this.tall.map((box) => ray.intersectBox(box, new Vector3())?.distanceTo(center) ?? FAR);
-      wall.room = Math.max(0.5, Math.min(this.clear(center, way, FAR), ...near) - WALL_ROOM);
+      // Something may hang on the wall just over that line, where the head would be.
+      const head = center.clone().setY(center.y + WALL_ROOM);
+      wall.room = Math.max(0.5, Math.min(this.free(center, way), this.free(head, way)) - WALL_ROOM);
     }
     return wall.room;
+  }
+
+  /** How far it is that way to a wall, or to another machine on the floor. */
+  private free(from: Vector3, way: Vector3) {
+    const ray = new Ray(from, way);
+    const near = this.tall.map((box) => ray.intersectBox(box, new Vector3())?.distanceTo(from) ?? FAR);
+    return Math.min(this.clear(from, way, FAR), ...near);
   }
 
   /** The middle of it all, or from close by the chosen part. */
@@ -258,7 +273,8 @@ export class Bench {
     if (!this.kit || !this.machine) return;
     const { eye, center, turn } = this;
     const { elements } = this.machine.holder.matrixWorld;
-    const yaw = Math.atan2(elements[8], elements[10]) + turn.yaw;
+    const turned = this.unit?.joined ? 0 : this.machine.aside[2];
+    const yaw = Math.atan2(elements[8], elements[10]) + turned + turn.yaw;
     const flat = Math.cos(turn.pitch);
     // All of it has to fit, also on a tall narrow screen.
     const across = camera.aspect;
@@ -281,8 +297,13 @@ export class Bench {
     PAST_LAMPS.height.constant = box.max.y + 0.1;
     PAST_LAMPS.depth.setFromNormalAndCoplanarPoint(way.clone().negate(), center);
     const k = smooth(this.near);
-    camera.position.lerp(eye.position, k);
-    camera.quaternion.slerp(eye.quaternion, k);
+    const { max, min } = this.boxes[0];
+    const reach = Math.hypot(max.x - min.x, max.z - min.z) / 2;
+    eye.position.copy(around(camera.position, eye.position, center, reach, k, this.round));
+    eye.lookAt(center);
+    camera.position.copy(eye.position);
+    // The machine is in view all the way round it.
+    camera.quaternion.slerp(eye.quaternion, smooth(Math.min(1, this.near * 2)));
     camera.fov += (fov - camera.fov) * k;
     camera.updateProjectionMatrix();
   }

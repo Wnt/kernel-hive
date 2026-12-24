@@ -12,6 +12,8 @@ const WHOLE: Part = [0, 0, 1, 1];
 const CUT: Record<string, Part> = {
   // The emulator draws a wide black border: a 16:10 desktop on a 4:3 tube.
   ultra80: [0.07, 0, 0.833, 1], blade1000: [0.07, 0, 0.833, 1],
+  // Text or a menu to the very edge, on a tube whose picture runs on behind its bezel: all of it in sight.
+  svi328cpm: [-0.032, -0.032, 1.064, 1.064], star: [-0.032, -0.032, 1.064, 1.064], amiga: [-0.012, -0.012, 1.024, 1.024],
 };
 
 /** How much wider than high the glass is. */

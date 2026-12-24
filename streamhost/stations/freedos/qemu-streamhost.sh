@@ -25,9 +25,9 @@ nohup qemu-system-x86_64 \
   -rtc base=localtime \
   -boot c \
   $LOADVM \
-  -vga cirrus \
+  -vga std \
   -display dbus,p2p=on,audiodev=snd0 \
-  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0 -device adlib,audiodev=snd0 \
+  -audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0 -device adlib,audiodev=snd0 \
   \
   -drive file=/data/gallery-guests/FreeDOS/freedos.qcow2,format=qcow2,if=ide -netdev user,id=n0,restrict=on -device ne2k_pci,netdev=n0 \
   -qmp unix:/data/vms/streamhost/stations/freedos/qmp.sock,server=on,wait=off \

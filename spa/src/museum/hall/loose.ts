@@ -156,6 +156,9 @@ export class LooseSheets<Pile extends string> {
     return new Map([...this.items].map(([key, { home, turned }]) => [key, { at: this.root.matrixWorld.clone().multiply(home), turned }]));
   }
 
+  /** All of them, those in a visitor's hands too. */
+  get sheets(): Object3D[] { return [...this.items.values()].map(({ sheet }) => sheet.group); }
+
   shapesOf(pile: Pile): Object3D[] {
     return [...this.items.values()].filter((item) => item.pile === pile && item.sheet.group.visible).map(({ sheet }) => sheet.group);
   }

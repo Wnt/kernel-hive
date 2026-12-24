@@ -117,6 +117,11 @@ a guide, or when a model or a table changes shape (`check` after the site tells 
 light there (`hall/tableLight.ts`); one on a machine's own desk has the machine's light.
 `manual-check.mjs` photographs them in a browser and reads one.
 
+`node --experimental-transform-types blender/halls/tubes.mjs <site>` measures how much of each picture
+tube's glass one sees in its bezel, and writes `spa/src/museum/tubes.json`: the page draws a tube's glass as
+one curved surface with the picture that large on it (`hall/tube.ts`). Run it again when a model with a
+tube is new or changes shape; `check` says whether the file is up to date.
+
 Its paper bends and falls: `hall/cloth.ts` is one sheet as a grid of points,
 `hall/sheet.ts` draws it, `hall/loose.ts` has piles that lie somewhere and are drawn from,
 `hall/bundle.ts` the papers one holds and leafs through. A drag takes a sheet out of the
