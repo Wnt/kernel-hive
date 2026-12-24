@@ -50,7 +50,7 @@ NATIVE_MAME_ARGS=()
 # CrsrNew $8CE := CrsrCouple $8CF) through the published-rect transform. Zero
 # counts are issued. The open-loop stack stays in the build as the fallback
 # the module uses if the address space cannot be resolved.
-NATIVE_EXTRA_PATCHES=(mame-ctlsock-ptr-tags.patch mame-ctlsock-move-step-cap.patch mame-ctlsock-open-loop-gain.patch mame-ctlsock-home-drain.patch mame-ctlsock-count-carry.patch mame-ctlsock-abs-ram.patch)
+NATIVE_EXTRA_PATCHES=(mame-ctlsock-ptr-tags.patch mame-ctlsock-move-step-cap.patch mame-ctlsock-open-loop-gain.patch mame-ctlsock-home-drain.patch mame-ctlsock-count-carry.patch mame-ctlsock-abs-ram.patch mame-m0120-keyboard-lockstep.patch)
 NATIVE_SKIP_WARNINGS=0
 
 native_stage_roms() {

@@ -1,0 +1,43 @@
+mac128k: run the M0120 keypad and the M0110 keyboard in lockstep on the wire
+
+The Mac 128K's keyboard is daisy-chained behind an M0120 keypad. The keypad's
+8021 samples the keyboard's clock line in a polling loop, and MAME ran the two
+microcontrollers in slices coarser than that loop. Now and then the keypad
+lost a bit: the idle reply 0x7b reached the Mac as 0x3d, a press of the ] key
+nobody made, a Shift press (0x71) as an 8, or the keypad announced a key of
+its own (0x79). In the Finder that renamed the selected disk.
+
+Measured from the station's golden with nobody typing: 51 wrong replies in
+2905 polls before, none in 1086 after. No saved item is added, so existing
+savestates load.
+
+--- a/src/devices/bus/mackbd/keyboard.cpp	2026-12-24 03:11:53.906026628 +0000
++++ b/src/devices/bus/mackbd/keyboard.cpp	2026-12-24 03:11:53.909026665 +0000
+@@ -452,8 +452,19 @@
+ 	required_device<mac_keyboard_port_device> m_keyboard_port;
+ 
+ private:
++	// The keypad's firmware samples the daisy-chained keyboard's clock line in
++	// a polling loop, so the two microcontrollers must run in lockstep while a
++	// byte is on the wire.  In the machine's usual slices the keypad now and
++	// then loses a bit, and the idle reply 0x7b reaches the host as 0x3d, a
++	// press of the ] key.
++	void tighten_keyboard_timing()
++	{
++		machine().scheduler().perfect_quantum(attotime::from_msec(2));
++	}
++
+ 	void keyboard_data_out_w(int state)
+ 	{
++		tighten_keyboard_timing();
+ 		if (bool(state) != bool(m_keyboard_data_out))
+ 		{
+ 			LOGCOMM("%s: keyboard data out %u -> %u\n", machine().describe_context(), m_keyboard_data_out, state ? 1U : 0U);
+@@ -463,6 +474,7 @@
+ 
+ 	void keyboard_clock_in_w(int state)
+ 	{
++		tighten_keyboard_timing();
+ 		machine().scheduler().synchronize(timer_expired_delegate(FUNC(keypad_base::update_keyboard_clock), this), state);
+ 	}
+ 

@@ -35,13 +35,13 @@
         "kbd_note": "keyboard proof: type in the CommandShell (prompt echoes); the A/UX Finder drops fast clicks — hold ~0.3 s",
         "audio_trigger": "beep",
         "validated": false,
-        "note": "relative ADB pointer made exact: cursor_scale 1.3333 (guest = trunc(0.75 px/unit)), SH_REL_MAX_STEP=32 + SH_REL_QUANTUM=4 keep every send in the linear range and on the model. Same q800/TCG machine and /opt/qemu-m68k binary as macos753"
+        "note": "ABSOLUTE pointer: kh-ramabs writes MTemp/RawMouse in the Mac environment's low memory (guest-physical 0x04558828 in this checkpoint) and publishes with CrsrNew := CrsrCouple. Same q800/TCG machine and /opt/qemu-m68k binary as macos753"
       }
     },
     "labctl": {
       "dir": "/data/vms/streamhost/stations/aux",
       "qmp": "/data/vms/streamhost/stations/aux/qmp.sock",
-      "pointer_mode": "rel",
+      "pointer_mode": "abs",
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
@@ -61,7 +61,7 @@
     "bringUpGroup": 7,
     "signalOrder": 64,
     "actionMapOrder": 36,
-    "stationsManifestPrelude": "\n# aux (slot 145) — A/UX 3.0.1 (Apple's SVR2 Unix under the Mac Finder) on the\n#   same q800/68040 machine as macos753: /opt/qemu-m68k (kernel-hive fork), TCG\n#   only, dbus display 1152x870x8, RELATIVE ADB pointer (dbus-rel), qcow2 PRAM.\n#   A/UX disk at SCSI 0 (c0d0s0 root, s1 swap, MacPartition boots A/UX Startup).\n#   Checkpoint 'golden' in the disk+PRAM pair; -loadvm golden -S; idle pause 60.\n",
+    "stationsManifestPrelude": "\n# aux (slot 145) — A/UX 3.0.1 (Apple's SVR2 Unix under the Mac Finder) on the\n#   same q800/68040 machine as macos753: /opt/qemu-m68k (kernel-hive fork), TCG\n#   only, dbus display 1152x870x8, ABSOLUTE pointer (kh-ramabs), qcow2 PRAM.\n#   A/UX disk at SCSI 0 (c0d0s0 root, s1 swap, MacPartition boots A/UX Startup).\n#   Checkpoint 'golden' in the disk+PRAM pair; -loadvm golden -S; idle pause 60.\n",
     "bindingPrelude": ""
   },
   "stream": {
@@ -71,13 +71,13 @@
     "audio": true,
     "touch": false,
     "pointer": {
-      "transport": "rel",
-      "backend": "dbus-rel",
-      "method": "qemu-adb-relative",
-      "absolute": false,
+      "transport": "abs",
+      "backend": "ramabs",
+      "method": "qemu-guestram-abswrite",
+      "absolute": true,
       "present": true,
       "device": "adb-mouse",
-      "scale": 1.3333,
+      "scale": 1.0,
       "offset": [
         0,
         0
@@ -115,11 +115,11 @@
         "--udp",
         "54145",
         "--pointer",
-        "rel",
+        "abs",
         "--input-backend",
-        "dbus-rel",
+        "ramabs",
         "--cursor-scale",
-        "1.3333",
+        "1.0",
         "--cursor-off-x",
         "0",
         "--cursor-off-y",
@@ -151,6 +151,8 @@
         "-bios /data/vms/streamhost/assets/aux/800.ROM",
         "-g 1152x870x8",
         "-display dbus,p2p=on,audiodev=snd0",
+        "-chardev socket,id=ptr0,path=$D/ptr.sock,server=on,wait=off",
+        "-device kh-ramabs,chardev=ptr0,addr=0x4558828,layout=macpoint16be,publish=crsrnew,width=1152,height=870",
         "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16",
         "-drive file=$D/pram-golden.qcow2,format=qcow2,if=mtd",
         "-device scsi-hd,scsi-id=0,drive=hd0",
@@ -161,6 +163,14 @@
         "-net nic -net user,restrict=on",
         "-qmp unix:$D/qmp.sock,server=on,wait=off -pidfile $D/qemu.pid"
       ],
+      "pointerRamAddress": {
+        "addr": "0x04558828",
+        "layout": "macpoint16be",
+        "publish": "crsrnew",
+        "durability": "golden-bound",
+        "derivedAgainstGolden": "2026-08-18 bake, tag `golden` in pram-golden.qcow2 / aux-golden.qcow2",
+        "note": "Guest-physical address of MTemp (low memory 0x828) of the Finder environment. A/UX runs the Mac environment in a paged process, so its low memory is not at physical 0 as on macos753 but in the page at 0x04558000 of this one checkpoint. Re-baking the golden means running scripts/dev/aux-ramabs-derive.py again. kh-ramabs verifies the address at connect and refuses every write if the check fails."
+      },
       "launcherParity": {
         "status": "byte-identical",
         "reason": "tracked verbatim launcher equals the deployed launcher; the checkpoint was baked with this exact post-install device set (A/UX disk at SCSI 0, no helper, no CD) on the standalone /opt/qemu-m68k build"
@@ -169,7 +179,7 @@
   },
   "reset": {
     "stationDir": "aux",
-    "pointer": "rel",
+    "pointer": "abs",
     "touch": false,
     "resetMode": "loadvm",
     "snapshot": "golden",
@@ -182,7 +192,7 @@
     "transport": "streamhost",
     "accentColor": "#6b7f8e",
     "eraLabel": "1993 · A/UX 3.0.1 — Quadra 800",
-    "pointerRel": true
+    "pointerRel": false
   },
   "museum": {
     "id": "aux",
