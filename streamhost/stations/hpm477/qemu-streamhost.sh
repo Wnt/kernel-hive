@@ -80,6 +80,7 @@ UNIT_ADDR="${HPM477_UNIT_ADDR:-10.99.0.50}"
 # A station binds the emulator's lifetime to its daemon; a rig has no daemon unit.
 BINDS_TO="${HPM477_BINDS_TO-streamhost@$ID.service}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PHONEBOOK="${HPM477_PHONEBOOK:-/data/kernel-hive/scripts/phone/phonebook.py}"
 SVC="kh-$ID-emu"
 RUN_USER="${HPM477_USER:-hpemu}"
 NET="${HPM477_NET:-}"
@@ -113,6 +114,7 @@ SELF="$HERE/$(basename "${BASH_SOURCE[0]}")"
 
 stop() {
   systemctl stop "$WATCH_SVC.service" 2>/dev/null || true
+  systemctl stop "kh-$ID-phonebook.service" 2>/dev/null || true
   systemctl stop "$SVC.service" 2>/dev/null || true
   systemctl reset-failed "$SVC.service" 2>/dev/null || true
   rm -f "$D/qmp.sock" "$D/qemu.pid"
@@ -379,6 +381,17 @@ elif m.get("net_mode") != sys.argv[3]: print("made on net %s, this is %s" % (m.g
   return 0
 }
 
+# The other fax machines' numbers go into the printer's own phone book, through its web
+# page and beside the launch (docs/lab/MUSEUM-PHONE.md). A printer without them still
+# works, so nothing here can fail a launch.
+start_phonebook() {
+  [ "$NET" = retronet ] || return 0
+  systemctl stop "kh-$ID-phonebook.service" 2>/dev/null || true
+  systemd-run --quiet --collect --unit "kh-$ID-phonebook" -p "BindsTo=$SVC.service" -p "After=$SVC.service" \
+    -p Nice=10 -p MemoryMax=64M -p DynamicUser=yes \
+    /usr/bin/python3 -I "$PHONEBOOK" --printer "http://$UNIT_ADDR" || true
+}
+
 live_net=gateway
 [ "$NET" = retronet ] && live_net=tap
 if resume_ok "$live_net"; then
@@ -390,6 +403,7 @@ if resume_ok "$live_net"; then
     # station-9: the checkpoint's wifi_started and firmware error (watchdog.sh).
     if resume_check; then
       start_watch
+      start_phonebook
       exit 0
     fi
     why="it carried a firmware error"
@@ -408,6 +422,7 @@ fresh_unit
 launch
 if wait_qmp; then
   start_watch
+  start_phonebook
   exit 0
 fi
 echo "hpm477: QMP/pidfile did not appear; journalctl -u $SVC.service; $STATE/unit/live/supervisor.log" >&2

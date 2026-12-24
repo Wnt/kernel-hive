@@ -2,6 +2,7 @@
 """The museum's phone book, in the form each fax program reads.
 
     phonebook.py --station os2warp OUTDIR
+    phonebook.py --printer http://ADDRESS     (the hpm477 station's launcher runs this)
 
 One source, exchange.json: every line with a `title` is in the book, except the station
 that gets the file. The files:
@@ -9,6 +10,9 @@ that gets the file. The files:
     FAX.PBK     FaxWorks for OS/2 (its phone book is this text file)
     MUSEUM.CSV  Windows Address Book: File, Import, Other Address Book, Text File
     MUSEUM.TXT  for a person to read and to type from
+
+The printer's own book is written through its web page, once per launch: its seed and its
+checkpoint stay as they left the factory, and a new machine needs no new checkpoint.
 """
 
 from __future__ import annotations
@@ -17,6 +21,9 @@ import argparse
 import csv
 import json
 import os
+import time
+import urllib.parse
+import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NOTE = "Kernel Hive museum"
@@ -44,14 +51,54 @@ def write(book: list[tuple[str, str]], out: str) -> None:
         f.writelines(f"{title:<16}{number}\n" for title, number in book)
 
 
+def fill_printer(book: list[tuple[str, str]], url: str, timeout: float) -> bool:
+    """Add/Edit on the Fax, Phone Book page, until the page shows every name.
+
+    The entry number is the place in the book, so doing it twice changes nothing. A
+    printer that is still starting refuses, or takes the form and forgets it.
+    """
+    page = url.rstrip("/") + "/hp/device/set_config_faxPhonebook.html"
+    end = time.monotonic() + timeout
+    while True:
+        try:
+            for n, (title, number) in enumerate(book, 1):
+                form = {
+                    "Entry_Num": n,
+                    "Contact_Name": title,
+                    "Fax_Number": number.replace("-", ""),
+                    "Add_Button": "Add/Edit",
+                }
+                data = urllib.parse.urlencode(form).encode()
+                urllib.request.urlopen(f"{page}/AddEntry", data, timeout=20).close()
+            with urllib.request.urlopen(f"{page}?tab=Fax&menu=FaxPB", timeout=20) as r:
+                shown = r.read().decode("utf-8", "replace")
+            if all(number.replace("-", "") in shown for _, number in book):
+                return True
+        except OSError:
+            pass
+        if time.monotonic() > end:
+            return False
+        time.sleep(3)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--config", default=os.path.join(HERE, "exchange.json"))
-    ap.add_argument("--station", required=True)
-    ap.add_argument("out")
+    ap.add_argument("--station")
+    ap.add_argument("--printer", metavar="URL")
+    ap.add_argument("--timeout", type=float, default=300.0)
+    ap.add_argument("out", nargs="?")
     args = ap.parse_args()
     with open(args.config, encoding="utf-8") as f:
-        write(entries(json.load(f), args.station), args.out)
+        cfg = json.load(f)
+    if args.printer:
+        book = entries(cfg, cfg["printer"]["station"])
+        ok = fill_printer(book, args.printer, args.timeout)
+        print(f"{len(book)} names in the printer's phone book" if ok else "gave up", flush=True)
+        return 0 if ok else 1
+    if not (args.station and args.out):
+        ap.error("--station and OUTDIR, or --printer URL")
+    write(entries(cfg, args.station), args.out)
     return 0
 
 

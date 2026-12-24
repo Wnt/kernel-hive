@@ -36,6 +36,7 @@ nothing converts or stores the page between them.
   the page it just got, and just then the sender asks "did you get it". FaxWorks asked
   three times over the answer and called a printed page an error. A question repeated
   before its answer was due stays off the line, and its `OK` waits for the answer.
+- **XOFF is a pause, five seconds at most**, and never page data.
 - **The phone wakes a paused station.** While a call is up, and 90 s after, the exchange
   holds the station's wake lease.
 - **A station restart is not a modem reset.** The modem keeps the guest's settings when
@@ -55,7 +56,10 @@ nothing converts or stores the page between them.
 | (408) 555-0101 | `winxp` | Fax Services and the Fax Console |
 | (408) 555-0140 | `os2warp`, COM2 | FaxWorks for OS/2 2.00.01 (IBM Developer Connection 8) |
 
-Reserved, not connected yet: (408) 555-0131 for `win311`.
+Every other machine that could have a fax program has its number already, under
+`reserved` in `exchange.json`; a caller gets no answer there. `win311` (0131) is tried and
+does not work yet: Windows for Workgroups reads its port only while bytes keep coming.
+A phone book holds only machines that answer, so a reserved number is in none.
 
 Magic Cap 1.0 has no fax reception (its program holds `AT+FTH`, `+FRH` and `+FTM`, and
 no `+FRM`), so a fax to that machine is answered by Windows.
@@ -70,10 +74,18 @@ part of the number. `museum_modem()` adds that.
    QEMU must be the listening end: with `reconnect-ms` QEMU 11.0.2 aborts, guest and
    all, when the exchange restarts (reproduced with an empty machine, 2026-12-24).
    A port that was not there before changes the device set: recapture the checkpoint.
-2. Add the line to `exchange.json` and restart `kh-phone`. A line with a `title` is in the
-   phone book.
+2. Move the line from `reserved` to `modems` in `exchange.json` and restart `kh-phone`. A
+   line with a `title` is in the phone book.
 3. Put the other machines in the guest's own address book, so that a visitor picks a name
    and never needs a number. `phonebook.py --station <id> DIR` writes the file for FaxWorks
    (`FAX.PBK`, its own format) and for the Windows Address Book (`MUSEUM.CSV`: File,
    Import, Other Address Book). Microsoft Fax on 95 and 98 has no import: type the entries
    once (Address Book, New Entry, Fax) and copy the `.pab` file to the other one.
+   The printer needs nothing: its launcher writes the book through the printer's web page
+   after every start (`phonebook.py --printer`, unit `kh-hpm477-phonebook`), so neither its
+   seed nor its checkpoint knows the names.
+4. Leave the fax program running in the checkpoint. Microsoft Fax answers only while the
+   Inbox is open, FaxWorks only while its window exists (minimised is enough) and after
+   Fax, Receive, All calls. The Windows 2000 and XP services need no window.
+5. Turn the guest's own power saving off: Windows 98 switches its monitor off after 15
+   minutes, and a call then finds a black screen.

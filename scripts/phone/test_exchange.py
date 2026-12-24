@@ -14,11 +14,16 @@ import os
 import socket
 import sys
 import tempfile
+import threading
 import unittest
+import unittest.mock
+import urllib.parse
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import exchange
 import patch
+import phonebook
 
 
 class FakeModem:
@@ -390,6 +395,66 @@ class StationToStation(unittest.TestCase):
         a.modem._dial("T5550102")
         self.ex.pump(a)
         self.assertEqual((a.modem.out, a.patch), (["NO CARRIER"], None))
+
+
+class PhoneBook(unittest.TestCase):
+    HERE = os.path.dirname(os.path.abspath(__file__))
+
+    def setUp(self):
+        with open(os.path.join(self.HERE, "exchange.json"), encoding="utf-8") as f:
+            self.cfg = json.load(f)
+
+    def test_every_number_is_one_museum_machine(self):
+        lines = [(m["station"], m["number"]) for m in self.cfg["modems"] if m["number"]]
+        lines += [(self.cfg["printer"]["station"], self.cfg["printer"]["number"])]
+        lines += self.cfg["reserved"].items()
+        self.assertEqual(len({n for _, n in lines}), len(lines))
+        self.assertEqual(len({s for s, _ in lines}), len(lines))
+        for station, number in lines:
+            self.assertRegex(number, r"^408 555 01\d\d$")  # the range nobody real can have
+            row = os.path.join(self.HERE, "../../registry/stations", f"{station}.json")
+            self.assertTrue(os.path.exists(row), station)
+
+    def test_the_book_has_only_machines_that_answer(self):
+        names = [t for t, _ in phonebook.entries(self.cfg, "win95")]
+        self.assertEqual(names[0], "HP Printer")
+        self.assertNotIn("Windows 95", names)
+        self.assertEqual(len(names), len([m for m in self.cfg["modems"] if m.get("title")]))
+
+    def test_a_printer_that_forgets_the_first_form_is_told_again(self):
+        book, posts = {}, []
+
+        class Page(BaseHTTPRequestHandler):
+            def reply(self, text):
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(text.encode())
+
+            def do_POST(self):
+                form = urllib.parse.parse_qs(self.rfile.read(int(self.headers["Content-Length"])).decode())
+                posts.append(form)
+                if len(posts) > 1:
+                    book[form["Entry_Num"][0]] = form["Fax_Number"][0]
+                self.reply("")
+
+            def do_GET(self):
+                self.reply(" ".join(book.values()))
+
+            def log_message(self, *a):
+                pass
+
+        srv = HTTPServer(("127.0.0.1", 0), Page)
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        with unittest.mock.patch.object(phonebook.time, "sleep"):
+            ok = phonebook.fill_printer(
+                [("Magic Cap", "555-0197"), ("OS/2 Warp", "555-0140")],
+                f"http://127.0.0.1:{srv.server_port}",
+                10,
+            )
+        self.assertTrue(ok)
+        self.assertEqual(book, {"1": "5550197", "2": "5550140"})
 
 
 if __name__ == "__main__":
