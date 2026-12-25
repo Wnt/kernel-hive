@@ -149,9 +149,8 @@ export class Hall {
     if (place) this.exact.light(place);
     this.visitor.stand(stop.at, this.viewAt(stop));
     this.renderer.setAnimationLoop((now) => this.frame(now));
-    // On a phone a room comes when one heads for it; elsewhere all come in time.
+    // On a phone a room comes when one heads for it; else all come, awaited by nobody.
     if (LEAN) return;
-    // Nobody waits for them: the hall is open as soon as the visitor stands in it.
     void this.fetchRest();
   }
 
@@ -513,10 +512,12 @@ export class Hall {
   }
 
   private frame(now: number) {
+    // Behind a machine's own page the canvas has no size: its shape would be NaN.
+    const { canvas: { clientWidth: wide, clientHeight: high }, visitor, ground, places } = this;
+    if (!wide || !high) return;
     const dt = Math.min(0.1, (now - this.before) / 1000);
     this.before = now;
     if (this.resized) this.resize();
-    const { visitor, ground, places } = this;
     const loaded = (x: number, z: number) => {
       const part = ground.part(x, z);
       return (part < 0 || places[part] !== null) && !this.shut(x, z);
@@ -531,7 +532,6 @@ export class Hall {
     const state = { part, arrived: !visitor.moving, waiting: visitor.moving && !walking };
     const words = JSON.stringify(state);
     if (words !== this.said) { this.said = words; this.events.onMove(state); }
-    const { clientWidth: wide, clientHeight: high } = this.canvas;
     const shift = [0, this.seat.active ? (this.seat.covered - this.seat.over) / 2 / high : 0];
     if (shift.some((goal, i) => goal !== this.shift[i])) {
       this.shift = this.shift.map((from, i) => {

@@ -17,6 +17,7 @@ import { noteTransportClosed } from './analyticsEvents';
 import { setTransportFacts, clearTransportFacts } from './transportFacts';
 import { openDatagramWriter, type DatagramDuplexLike } from './datagramWriter';
 import { endVitals } from './vitals';
+import { CLOSED_PREFIX, closeContext, describeCleanClose, describeCloseError } from './closeReason';
 
 /** How long WebTransport may sit in `ready` before we record the silence as
  *  evidence. Chrome gives up on a blackholed QUIC handshake at its own idle
@@ -201,9 +202,13 @@ export async function connectImpl(this: StreamClient): Promise<void> {
     // finished'; a REJECTED one = a QUIC/transport error → 'transport-down'.
     // `this.wt === wt` guards a session we already replaced ourselves (poisoned-
     // session rebuild) from reporting its own teardown as a drop.
+    const around = () => closeContext({
+      now: performance.now(), readyAt: this.sessionReadyAt, lastDataAt: this.lastServerDataAt,
+      streams: this.uniStreamsSeen, rttMs: this.lastRtt,
+    });
     void wt.closed
-      .then(() => { if (!this.disposed && this.wt === wt && !this.transportDown) { this.wtReady = false; this.transportDown = true; this.exitReason = 'server-finished'; noteTransportClosed('server-finished', this.stationId); logClientEvent('wt-close', 'clean close (server-finished)'); this.setState(false, 'session closed'); } })
-      .catch((e) => { if (!this.disposed && this.wt === wt && !this.transportDown) { this.wtReady = false; this.transportDown = true; this.exitReason = 'transport-down'; noteTransportClosed('transport-down', this.stationId); logClientEvent('wt-close', `transport error: ${String(e)}`); this.setState(false, `closed: ${String(e)}`); } });
+      .then((info) => { if (!this.disposed && this.wt === wt && !this.transportDown) { this.wtReady = false; this.transportDown = true; this.exitReason = 'server-finished'; noteTransportClosed('server-finished', this.stationId); logClientEvent('wt-close', `clean close (server-finished) ${describeCleanClose(info)} ${around()}`); this.setState(false, 'session closed'); } })
+      .catch((e) => { if (!this.disposed && this.wt === wt && !this.transportDown) { this.wtReady = false; this.transportDown = true; this.exitReason = 'transport-down'; noteTransportClosed('transport-down', this.stationId); logClientEvent('wt-close', `transport error: ${describeCloseError(e)} ${around()}`); this.setState(false, `${CLOSED_PREFIX}${String(e)}`); } });
   } catch (e) {
     // A session that reached `ready` and then failed in this function is ours
     // to close: dispose() only closes a transport it saw `wtReady` for, and
@@ -218,7 +223,7 @@ export async function connectImpl(this: StreamClient): Promise<void> {
     // apart from 'transport-down' because they are different faults — one is a
     // link that died, the other is a link that never opened.
     noteTransportClosed('connect-failed', this.stationId);
-    logClientEvent('wt-close', `connect failed: ${String(e)}`);
+    logClientEvent('wt-close', `connect failed: ${describeCloseError(e)}`);
     this.setState(false, this.stats.lastError);
   }
 }

@@ -53,12 +53,15 @@ mod datagram;
 mod egress;
 mod input_bench;
 mod input_stream;
+mod join_gate;
+mod session_end;
 
 use backlog::{session_backlog, BacklogGate, RelayVerdict};
 use datagram::{spawn_datagram_plane, DatagramCtx};
 use egress::{send_au, send_audio, send_params_encoder, send_params_stats};
 use input_bench::spawn_input_bench;
 use input_stream::{spawn_bi_readers, spawn_uni_readers, SessionInputCtx};
+use join_gate::JoinGate;
 
 // CLIENT->SERVER feedback datagram opcode (SECTION 3.1). Distinct from the type-9
 // RTT ping and the input record namespace {1..6}.
@@ -78,34 +81,6 @@ pub(crate) const QUIC_MAX_UDP_PAYLOAD: u16 = 1200;
 fn video_trace() -> bool {
     static VT: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *VT.get_or_init(|| crate::config::env_flag("SH_VIDEO_TRACE"))
-}
-
-/// Per-session join gate: a freshly-joined session must start its broadcast
-/// relay on a KEYFRAME. The broadcast channel resumes mid-GOP for a joiner on a
-/// busy station, and mid-GOP deltas reference frames the session never received
-/// (the gap between the primed cached key and the subscription point), so they
-/// must be discarded until the first key AU arrives. After that everything is
-/// admitted unconditionally — steady-state relay is unchanged. The B1 backlog
-/// policy (transport/backlog.rs) RE-ARMS this gate whenever a skip/Lagged
-/// episode ends on a delta, so a resume can never relay broken references.
-struct JoinGate {
-    seen_key: bool,
-}
-
-impl JoinGate {
-    fn new() -> Self {
-        JoinGate { seen_key: false }
-    }
-    /// True = relay this AU; false = discard (pre-key delta).
-    fn admit(&mut self, is_key: bool) -> bool {
-        if !self.seen_key {
-            if !is_key {
-                return false;
-            }
-            self.seen_key = true;
-        }
-        true
-    }
 }
 
 pub async fn serve(
@@ -318,6 +293,7 @@ async fn handle_session(
     // the path is never read here and never reaches a span.
     let trace_parent = crate::trace::context::from_wt_path(req.path());
     let conn = Arc::new(req.accept().await?);
+    let accepted_at = Instant::now();
     crate::probes::probe!(TRANSPORT_WT_SESSION);
     let (strace, mut session_span) = crate::trace_session::begin(
         trace_parent,
@@ -556,6 +532,8 @@ async fn handle_session(
     }
     // Set only on a daemon-internal fault; a client that simply left is not one.
     let mut fault: Option<&'static str> = None;
+    let mut send_error: Option<anyhow::Error> = None;
+    let mut refusals = session_end::Refusals::default();
     // PER-SESSION WIRE FRAME IDs (2026-09-02). The id on the wire counts the AUs
     // THIS session was sent, starting at 0 — it is NOT the encoder's `au.frame_id`.
     //
@@ -715,9 +693,19 @@ async fn handle_session(
                         r.is_ok()
                     );
                 }
-                if r.is_err() {
+                if let Err(e) = r {
+                    if refusals.survives(&e) {
+                        // One refused stream: the client lacks this AU, so what
+                        // follows must start from a keyframe (session_end.rs).
+                        out_id = out_id.wrapping_add(1);
+                        gate = JoinGate::new();
+                        enc.request_keyframe();
+                        continue;
+                    }
+                    send_error = Some(e);
                     break;
                 }
+                refusals.sent();
                 tx_bytes.fetch_add((10 + au.data.len()) as u64, Ordering::Relaxed);
                 strace.mark_first_send(au.data.len());
                 // Half 2 of 2: closes the window `effect_encoded` peeked at. A
@@ -755,40 +743,22 @@ async fn handle_session(
         }
     }
     abr.unregister(sess_id);
-    eprintln!("[transport] SESSION_ENDED");
+    // Not awaited to the end: a connection that still stands has no reason yet.
+    let closed = tokio::time::timeout(Duration::from_millis(50), conn.closed()).await;
+    eprintln!(
+        "[transport] SESSION_ENDED {}",
+        session_end::describe(
+            send_error.as_ref(),
+            closed.as_ref().ok(),
+            accepted_at.elapsed(),
+            out_id,
+            refusals.total,
+        )
+    );
     match fault {
         Some(f) => session_span.error(f),
         None => session_span.ok(),
     };
     session_span.end();
     Ok(())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::JoinGate;
-
-    /// Busy-station join (the 2026-07-11 freedos bug): the broadcast resumes
-    /// mid-GOP, so every delta before the first key must be discarded, then
-    /// everything relays.
-    #[test]
-    fn join_gate_discards_pre_key_deltas() {
-        let mut g = JoinGate::new();
-        assert!(!g.admit(false)); // mid-GOP delta -> discard
-        assert!(!g.admit(false)); // still pre-key -> discard
-        assert!(g.admit(true)); // first keyframe -> relay
-        assert!(g.admit(false)); // chained delta -> relay
-        assert!(g.admit(true)); // later keyframes -> relay
-        assert!(g.admit(false));
-    }
-
-    /// Idle-station join: the keyframe-on-connect IDR is the first broadcast AU,
-    /// so the gate must be transparent from the very first frame.
-    #[test]
-    fn join_gate_transparent_when_stream_starts_on_key() {
-        let mut g = JoinGate::new();
-        assert!(g.admit(true));
-        assert!(g.admit(false));
-        assert!(g.admit(false));
-    }
 }

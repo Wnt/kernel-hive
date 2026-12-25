@@ -223,6 +223,7 @@ per-second and drown everything else.
 | `[abr] tier N -> M (restart)` | The change itself. |
 | `[encode] geometry ... tier=N -> out WxH crf=C maxrate=Mk` | What the encoder actually reconfigured to. |
 | `SESSION_ACCEPTED` / `SESSION_ENDED` | Session lifecycle. Count them: accepted minus ended = live sessions. |
+| `SESSION_ENDED age_ms= aus= refused= send="…" close="…"` | **Why it ended.** `send` is the error that stopped the relay, `close` the connection's own reason (`-` = the connection still stood). `refused` counts video streams the browser turned away; one is survived with a new keyframe, eight in a row end the session. |
 | `[idle] no sessions for 60s -> guest paused` | Idle auto-pause. **Only fires with zero sessions** — if a guest paused "while in use", the session died first; that is the bug, not the pause. |
 | `[idle] session connected -> guest resumed` | Resume on reconnect. |
 | `LISTENING udp/<port> tile=<id>` | Startup readiness line. |
@@ -230,6 +231,23 @@ per-second and drown everything else.
 ---
 
 ## 5. Known failure signatures
+
+### Safari opens a session, plays, and drops it over and over
+`connect` … `wt-close transport error: WebTransportError …` seconds later, again
+and again, with frames decoded in between (Safari 27.2, session `c9d41339`,
+2026-12-25: nine drops in 75 s). **The cause is not known.** Read both halves:
+
+- the browser's `wt-close` row: `source`, `code`, `msg`, then `ageMs`, `silentMs`
+  (how long the server had been quiet), `streams` and `rttMs`;
+- the daemon's `SESSION_ENDED` for the same second: `send`, `close`, `refused`.
+
+A page leaves WebTransport for native WebRTC after two such drops in 60 s
+(`spa/src/three/transportRoute.ts`), logged as `transport-switch
+to=webrtc-fallback`. Only an open session closed with an error counts, so a
+station restart, a restore or a reset does not move it. No picture in 15 s sends
+it back, once and for good: `transport-switch to=webtransport`. A page therefore
+never logs more than those two rows. The session's trace attribute
+`kh.client.transport` keeps the path it started on.
 
 ### Quality collapses on a healthy link
 Overlay/log shows a long `path` (`0→1→2→3→0`) with changes ~25 s apart — 25 s is

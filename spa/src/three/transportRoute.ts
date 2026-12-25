@@ -1,0 +1,64 @@
+// ============================================================================
+//  transportRoute — LEAVING A PRIMARY PATH THAT KEEPS DROPPING.
+//  ---------------------------------------------------------------------------
+//  `streamTransportSelect` asks what the browser CAN do. This remembers what it
+//  turned out to be able to KEEP: Safari 27.2 opens a WebTransport session,
+//  paints and takes input, and then closes it with a `WebTransportError` — nine
+//  times in 75 s in one visit (2026-12-25), each one a frozen machine. Native
+//  WebRTC carries the same picture, sound and input, so after repeated drops the
+//  page moves there.
+//
+//  Page-wide and in memory. It can move at most twice in a page's life:
+//      primary → fallback → primary-for-good (only if the fallback never works)
+//  so the page cannot swing between the two paths.
+//
+//  WHAT COUNTS is only a session that was OPEN and was then torn down with an
+//  error. A machine's own restart or reset gives at most one of those: what
+//  follows it is a refused connect, a clean close or a wait for a keyframe, and
+//  none of them count. Neither does anything while the page is hidden or the
+//  device is offline, where every path would have dropped.
+// ============================================================================
+
+import { CLOSED_PREFIX } from './streamClient/closeReason';
+
+/** This many drops … */
+const DROPS = 2;
+/** … within this long, and the page changes path. */
+const WINDOW_MS = 60_000;
+/** How long the fallback may take to its first picture before we go back. */
+export const FALLBACK_TRIAL_MS = 15_000;
+
+export interface Loss {
+  why: string;
+  /** The visitor asked for a restore: the drop is expected. */
+  restore: boolean;
+  visible: boolean;
+  online: boolean;
+}
+
+export class TransportRoute {
+  private state: 'primary' | 'fallback' | 'primary-for-good' = 'primary';
+  private drops: number[] = [];
+
+  /** True while repeated drops have moved this page to the fallback. */
+  get moved(): boolean { return this.state === 'fallback'; }
+
+  /** Records a lost session; true when this one moves the page. */
+  lost({ why, restore, visible, online }: Loss, now = performance.now()): boolean {
+    if (this.state !== 'primary') return false;
+    if (restore || !visible || !online || !why.startsWith(CLOSED_PREFIX)) return false;
+    this.drops = [...this.drops.filter((at) => now - at < WINDOW_MS), now];
+    if (this.drops.length < DROPS) return false;
+    this.state = 'fallback';
+    return true;
+  }
+
+  /** The fallback never gave a picture; true when this sends the page back. */
+  fallbackFailed(): boolean {
+    if (this.state !== 'fallback') return false;
+    this.state = 'primary-for-good';
+    return true;
+  }
+}
+
+export const transportRoute = new TransportRoute();

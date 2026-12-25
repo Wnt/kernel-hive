@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { selectClientTransport, usesWebRtcFallback } from './streamTransportSelect';
+import { FALLBACK_TRIAL_MS, transportRoute } from './transportRoute';
 import { StreamClient } from './streamClient';
 import {
   createStreamController,
@@ -215,12 +216,10 @@ export function useStreamhostSession(
         canvas.width = w; canvas.height = h;
       }
       try {
-        // drawImage(VideoFrame) is accepted by BOTH Chrome and Firefox (rv ≥ 116);
-        // it puts the decoded pixels on the 2D canvas backing the visible video.
+        // The decoded pixels go on the 2D canvas backing the visible video.
         ctx.drawImage(frame, 0, 0);
       } catch (e) {
-        // NEVER swallow this silently — a blank canvas here is exactly what hides a
-        // "LIVE banner but no picture" render bug. Log once, keep going.
+        // Log once, keep going: a blank canvas hides a "LIVE but no picture" bug.
         if (!drawImageErrLogged) {
           drawImageErrLogged = true;
           console.error('[streamhost] ctx.drawImage(VideoFrame) threw — canvas will not paint:', e);
@@ -228,27 +227,14 @@ export function useStreamhostSession(
       }
       try { frame.close(); } catch { /* noop */ }
 
-      // captureStream() (no-arg) auto-captures the canvas on each drawImage above,
-      // so there is nothing to push here. We deliberately do NOT call
-      // track.requestFrame(): it is Chrome-only (Firefox never implemented it on the
-      // track), and pairing it with captureStream(0) is what left Firefox's <video>
-      // frameless → spinner forever. See the firstFrame captureStream block below.
-
       if (firstFrame && w > 0 && h > 0) {
         firstFrame = false;
 
-        // A MediaStream the StreamView <video> can render, auto-captured on each
-        // canvas draw so it never re-encodes and stays damage-gated.
+        // A MediaStream for the StreamView <video>, captured on each canvas draw.
         try {
-          // NO-ARG captureStream(): the browser captures a frame each time the canvas
-          // is MODIFIED — and we only ever draw on decode output, so this stays
-          // damage-gated (idle stations cost ~nothing) exactly like the old
-          // captureStream(0)+requestFrame() design intended. Crucially it is the ONE
-          // path that works in BOTH engines: captureStream(0) needs
-          // track.requestFrame() to emit anything, and Firefox has NO requestFrame()
-          // on the track (it only ever lived on the stream, non-standard) — so on
-          // Firefox frameRate-0 produced ZERO frames and the <video> never painted
-          // (phase went 'live', banner showed, but the picture stayed a spinner).
+          // NO-ARG captureStream(): a frame each time the canvas is MODIFIED, and we
+          // only draw on decode output. captureStream(0) needs track.requestFrame(),
+          // which Firefox does not have: its <video> then never painted.
           const ms = canvas.captureStream();
           captureTrack = ms.getVideoTracks()[0] as CanvasCaptureMediaStreamTrack;
           setStream(ms);
@@ -273,6 +259,13 @@ export function useStreamhostSession(
       settling = false;
     };
 
+    // The other path brings a stream of its own; ours is made anew on return.
+    const dropCapture = () => {
+      try { captureTrack?.stop(); } catch { /* noop */ }
+      captureTrack = null;
+      firstFrame = true;
+    };
+
     const cleanup = () => {
       cancelled = true;
       tel.detach();
@@ -283,8 +276,7 @@ export function useStreamhostSession(
       clearDebugTile(debugTile, debugTileOwner);
       teardownAttempt();
       setControl(null);
-      try { captureTrack?.stop(); } catch { /* noop */ }
-      captureTrack = null;
+      dropCapture();
       setStream(null);
       setExpectedReconnect(null);
       canvas = null; ctx = null;
@@ -295,6 +287,12 @@ export function useStreamhostSession(
       if (cancelled || retryTimer) return;
       clearTimers();
       teardownAttempt();
+      if (transportRoute.lost({ why, restore: expectedRestore, visible: isVisible(), online: navigator.onLine })) {
+        logClientEvent('transport-switch', `to=webrtc-fallback live=${liveReached} why=repeated-drops`);
+        attempt = 0;
+        startSelected();
+        return;
+      }
       // The budget is real on BOTH ladders now (retryBudget.ts): it used to be
       // checked only pre-paint, so a live session counted 5/4, 6/4, 7/4… forever.
       const v = consumeRetry(attempt, liveReached, why);
@@ -325,15 +323,10 @@ export function useStreamhostSession(
     const startAttempt = () => {
       if (cancelled) return;
       clearTimers();
-      // SERIALIZE. Every caller is supposed to have torn the previous attempt
-      // down first, but a resume/restore/retry arriving together did not, and
-      // the result was measured in the field: up to TWELVE WebTransports open
-      // at once, no closes between them, a different codec negotiated per
-      // attempt, and a canvas wired to whichever one lost. (It is also what
-      // makes the browser throw "close() is called while connecting" — the
-      // retry timer closing whichever handle it last held.) Exactly one
-      // attempt may be in flight; make that true here rather than trusting
-      // every call site.
+      // SERIALIZE: exactly one attempt in flight, made true here rather than
+      // trusted to every call site. A resume, restore and retry arriving together
+      // were measured with TWELVE WebTransports open at once, a codec negotiated
+      // per attempt and the canvas wired to whichever one lost.
       if (client || controller || fallback) teardownAttempt();
       attemptLive = false;
       parkedError = false;
@@ -444,15 +437,25 @@ export function useStreamhostSession(
     // the connect funnel blind; `stream.recover` stays unwired (needs per-frame paint).
     const startWebRtcFallback = async () => {
       if (cancelled) return;
+      // A page that MOVED here has a path to go back to if this one gives nothing.
+      const goBack = (why: string): boolean => {
+        if (!transportRoute.fallbackFailed()) return false;
+        logClientEvent('transport-switch', `to=webtransport live=${liveReached} why=${why}`);
+        clearTimers();
+        teardownAttempt();
+        dropCapture();
+        startSelected();
+        return true;
+      };
+      if (transportRoute.moved) watchdog = window.setTimeout(() => goBack('no-picture'), FALLBACK_TRIAL_MS);
       tel.transport();
       setPhase('connecting');
       setMessage('Connecting via browser video fallback…');
       const next = new WebRtcFallbackClient({
         onTrack: (mediaStream) => {
           if (cancelled || fallback !== next) return;
-          // Audio (the bridge's Opus track) is attached inside the fallback
-          // client itself now — it owns the MediaStream lifecycle and the
-          // control handle's setAudioEnabled, so the hook only presents video.
+          // The fallback client plays the audio itself; the hook presents video.
+          dropCapture();
           setStream(mediaStream);
         },
         onSize: (w, h) => {
@@ -461,6 +464,7 @@ export function useStreamhostSession(
         onState: (state, error, snapshot) => {
           if (cancelled || fallback !== next) return;
           if (state === 'live') {
+            clearTimers();
             liveReached = true;
             attemptLive = true;
             if (expectedRestore) {
@@ -479,6 +483,7 @@ export function useStreamhostSession(
             setPhase('connecting');
             setMessage('WebRTC video stalled — recovering…');
           } else if (state === 'failed') {
+            if (goBack('failed')) return;
             tel.gaveUp(liveReached);
             setPhase('error');
             setMessage(`WebRTC fallback failed: ${error || 'connection failed'}`);
@@ -505,13 +510,13 @@ export function useStreamhostSession(
       try {
         const configured = await next.connect(signalEndpoint);
         if (cancelled || fallback !== next) return;
-        if (!configured) {
+        if (!configured && !goBack('not-configured')) {
           next.dispose();
           fallback = null;
           startAttempt(); // old server: preserve the decoder-unsupported banner
         }
       } catch (error) {
-        if (cancelled || fallback !== next) return;
+        if (cancelled || fallback !== next || goBack('error')) return;
         fail(`WebRTC fallback failed: ${String(error)}`);
       }
     };
