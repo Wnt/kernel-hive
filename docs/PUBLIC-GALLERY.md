@@ -76,8 +76,9 @@ handed out can still open a stream for up to five minutes.
 `/admin/capacity`, stored the same way and both **off** by default. They hold for the
 public listener only; admins are exempt.
 
-Turns cannot be switched on while `TURNS_READY` in `serve/capacity.py` is false: until
-every station runs a daemon that knows the end of a turn.
+Turns need a station daemon that knows the end of a turn (`"ticket": 2` in its
+`signaling.json`); on an older one only the page ends the turn. `TURNS_READY` in
+`serve/capacity.py` set to false locks the switch.
 
 * **Turns** (`serve/turns.py`): one visitor uses a station at a time, for 60 minutes.
   The others wait in a line and see their place; whoever comes to the front has a

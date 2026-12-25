@@ -55,9 +55,9 @@ CUT_SECS = 20
 #: How long a passer-by's picture may run before it is asked for again.
 WATCH_SECS = 600
 HOURS = (6, 12, 24, 48)
-#: Whether an admin can switch the turns on. Not before every station runs the daemon that
+#: Whether an admin can switch the turns on. False until every station runs the daemon that
 #: ends a session at the end of its turn, and when the next player comes.
-TURNS_READY = False
+TURNS_READY = True
 #: The printer is used by everybody together (docs/lab/HPM477-STATION-BRIEF.md).
 SHARED = frozenset({"hpm477"})
 _ACTS = re.compile(r"/(?:restore/([a-z0-9][a-z0-9-]*)|webrtc/([a-z0-9][a-z0-9-]*)/offer)")
