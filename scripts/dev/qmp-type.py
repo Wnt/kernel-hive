@@ -59,6 +59,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 
 from guest_wake import GuestPaused, WakeLease, assert_running, wake  # noqa: E402
+from labqmp import dump_screen  # noqa: E402
 
 STATIONS = Path("/data/vms/streamhost/stations")
 
@@ -206,7 +207,7 @@ def main() -> int:
                 raise SystemExit(f"qmp-type: {e}") from e
         ppm = out / "cur.ppm"
         png = out / "cur.png"
-        q.hmp(f"screendump {ppm}")
+        dump_screen(q.s, q._readline, ppm)
     subprocess.run(["convert", str(ppm), str(png)], check=True)
     for p in (ppm, png):
         p.chmod(0o644)

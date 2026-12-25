@@ -147,32 +147,8 @@ fi
 
 # qmp_screendump is read-only. It deliberately does not issue cont first.
 qmp_screendump() {
-  python3 - "$QMP" "$1" <<'PY'
-import json, os, socket, sys, time
-sock_path, out = sys.argv[1:]
-try: os.unlink(out)
-except FileNotFoundError: pass
-s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM); s.settimeout(20); s.connect(sock_path)
-f = s.makefile("rwb", buffering=0)
-f.readline()
-f.write(b'{"execute":"qmp_capabilities"}\n')
-while True:
-    m=json.loads(f.readline())
-    if "return" in m: break
-command={"execute":"human-monitor-command","arguments":{"command-line":"screendump %s -f ppm" % out}}
-f.write((json.dumps(command)+"\n").encode())
-while True:
-    m=json.loads(f.readline())
-    if "error" in m: raise RuntimeError(m["error"].get("desc", "QMP error"))
-    if "return" in m: break
-s.close()
-for _ in range(40):
-    if os.path.getsize(out) if os.path.exists(out) else 0: break
-    time.sleep(.1)
-if not os.path.exists(out) or os.path.getsize(out) == 0: raise RuntimeError("empty screendump")
-PY
+  python3 "$(dirname "${BASH_SOURCE[0]}")/../lib/labqmp.py" "$QMP" shot "$1" >/dev/null
 }
-
 ppm_stats() {
   python3 - "$1" <<'PY'
 import sys

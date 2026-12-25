@@ -196,6 +196,15 @@ class LostPageTest(unittest.TestCase):
         self.assertTrue(s.done)
 
 
+class WhiteLineTest(unittest.TestCase):
+    def test_nothing_follows_a_white_line(self):
+        eol, white = "000000000001", "01001101100110101"
+        page = eol + white + "0001001101" + eol + "1011" + eol
+        page += "0" * (-len(page) % 8)
+        data = bytes(int(page[i : i + 8][::-1], 2) for i in range(0, len(page), 8))
+        self.assertTrue(bits(stretched(data, "v29-9600", 0)).startswith(eol + white + eol + "1011" + eol))
+
+
 class CallTest(unittest.TestCase):
     def call(self, pages, mod):
         """a dials b; both machines are the software modem, b's a little slower than the wall."""

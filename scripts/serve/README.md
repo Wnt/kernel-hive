@@ -3,9 +3,15 @@
 Files here make the Kernel Hive front-end reproducible from the repo. This is
 the single canonical serve/ (the former byte-identical duplicate
 `streamhost/serve/` was merged here). Box sync target:
-`/data/vms/streamhost/serve/` on the lab host (`restart-https.sh` hardcodes
-`SERVE=/data/vms/streamhost/serve`) — re-copy changed files there when you
-edit them.
+`/data/vms/streamhost/serve/` on the lab host, shipped by `box-deploy.sh --apply`.
+
+It runs as two processes. `osgallery-https.service` answers every request as the
+user `kh-gallery`, which can write in `serve/state/` and nowhere else.
+`kh-gallery-ops.service` does what takes root (walk-in clones, station resets,
+reading a station's directory, the deploy trigger) and answers that one user on
+`/run/kh-gallery-ops/ops.sock`, in the vocabulary of `ops_protocol.py`. A new
+need for root goes there, as a call with a name and plain values, never as a path
+or a command. Restarting `osgallery-https` restarts both.
 
 | file | role |
 |------|------|
@@ -16,6 +22,9 @@ edit them.
 | `clientlog.py` | `POST /clientlog` telemetry sink: the field whitelist, age-pruned rolling retention, and the size-backstop rotation. |
 | `clientcmd.py` | The operator command plane: `GET /clientcmd` polling and `POST /clientcmd/admin` enqueue, plus the `X-Admin-Token` check. |
 | `restore.py` | `POST /restore/<osId>` golden-reset endpoint (shells out to `reset-tile.sh`, bounded by `golden-manifest.json`'s key set). |
+| `ops_server.py`, `ops_client.py`, `ops_protocol.py` | The operations service, the web server's side of it, and the list of calls between them. Without `OPS_SOCKET` (tests, a development copy) everything stays in one process. |
+| `station_docs.py` | Reads what a station's daemon publishes: its certificate hash and `signaling.json`. |
+| `kh-gallery-prepare.sh` | Runs before each start: the `kh-gallery` user, `state/` and the links to it at the old paths, and the packet rule (the web server answers, and calls only this machine and the retronet's printers). |
 | `signal_route.py` | `GET /signal/index.json` and `GET /signal/<tile>.json` — reads each tile's live cert-hash file and mints the stream ticket. |
 | `mfp_route.py` | `/mfp/<station>/…` — the hardware plane of an office-equipment station (HP M477): per-endpoint allowlist, validated bodies, rate limits; see [docs/PUBLIC-GALLERY.md](../../docs/PUBLIC-GALLERY.md). |
 | `auth/` | Passkey auth for the **public** listener only (see [docs/PUBLIC-GALLERY.md](../../docs/PUBLIC-GALLERY.md)): invite codes, the state file, WebAuthn ceremonies, the policy, the `/auth/*` routes, and the stream tickets streamhost checks. Unit tests: `.venv/bin/python -m unittest discover -s auth -t . -p "test_*.py"`. |
@@ -61,7 +70,7 @@ them.
 
 Files (all under `$SERVE` = `/data/vms/streamhost/serve` on the box):
 `clientlog.jsonl` (+ `.1`), `clientcmd.json`, `clientcmd-audit.jsonl`,
-`pki/clientcmd.token`.
+`pki/clientcmd.token`. All but the token live in `state/`; the names here are links.
 
 Mint the token once (fails CLOSED — all admin/observability routes 403 until it exists):
 

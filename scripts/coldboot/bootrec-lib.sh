@@ -116,17 +116,13 @@ PY
 # errors ("Enable PNG support with libpng"). Dump the always-available PPM instead and
 # convert to the requested (PNG) file with ffmpeg (present on labhost).
 br_screendump() {
-  local sock="$1" out="$2" ppm i
+  local sock="$1" out="$2" ppm
   rm -f "$out"
   ppm="${out%.png}.ppm"
   [ "$ppm" = "$out" ] && ppm="${out}.ppm"
   rm -f "$ppm"
-  br_hmp "$sock" "screendump $ppm -f ppm" >/dev/null || return 1
-  # HMP screendump returns immediately; give QEMU a beat to flush the file.
-  for i in $(seq 1 20); do
-    [ -s "$ppm" ] && break
-    sleep 0.2
-  done
+  # Through an open file: a confined QEMU has no path to ours.
+  python3 "$(dirname "${BASH_SOURCE[0]}")/../lib/labqmp.py" "$sock" shot "$ppm" >/dev/null || return 1
   [ -s "$ppm" ] || return 1
   if [ "$out" != "$ppm" ]; then
     ffmpeg -hide_banner -y -i "$ppm" "$out" >/dev/null 2>&1 || return 1

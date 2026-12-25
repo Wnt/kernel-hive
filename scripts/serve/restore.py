@@ -24,6 +24,7 @@ import time
 
 import http_guard
 import mfp_route
+import ops_client
 from clientip import client_ip
 from config import GOLDEN_MANIFEST, RESET_SCRIPT, RESTORE_ENABLE
 from static_files import MIME
@@ -107,6 +108,17 @@ def handle_restore(handler, osid):
         TURNS.give(osid)
 
 
+def _run_reset(osid) -> tuple[int, str]:
+    """The reset itself: by the operations service where there is one."""
+    if ops_client.enabled():
+        out = ops_client.restore(osid)
+        if out["rc"] is None:
+            raise subprocess.TimeoutExpired(str(RESET_SCRIPT), 180)
+        return out["rc"], out["detail"]
+    proc = subprocess.run(["/bin/bash", str(RESET_SCRIPT), osid], capture_output=True, text=True, timeout=180)
+    return proc.returncode, (proc.stdout or proc.stderr or "").strip()
+
+
 def _reset(handler, osid):
     # A visitor pressed "Restore to golden" and is now watching a black tile.
     # This span is the only place that says which of the two things happened —
@@ -119,16 +131,10 @@ def _reset(handler, osid):
         try:
             # reset-tile.sh handles loadvm (fast) and restart (cold-boot, slow);
             # give it room. It prints one status line and exits 0 on success.
-            proc = subprocess.run(
-                ["/bin/bash", str(RESET_SCRIPT), osid],
-                capture_output=True,
-                text=True,
-                timeout=180,
-            )
-            ok = proc.returncode == 0
-            span.end("ok" if ok else "error", {"kh.restore.rc": proc.returncode})
-            detail = (proc.stdout or proc.stderr or "").strip()
-            sys.stderr.write(f"[serve] restore {osid}: rc={proc.returncode} {detail}\n")
+            rc, detail = _run_reset(osid)
+            ok = rc == 0
+            span.end("ok" if ok else "error", {"kh.restore.rc": rc})
+            sys.stderr.write(f"[serve] restore {osid}: rc={rc} {detail}\n")
             out = {"ok": ok, "osId": osid}
             if handler._admin_identity() is not None:
                 out["detail"] = detail
