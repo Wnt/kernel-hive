@@ -164,7 +164,7 @@ def render_social_preview(rows: list[dict[str, Any]]) -> Image.Image:
     lo, hi = lib.year_span(rows)
     title = "Kernel Hive"
     subtitle = f"Virtual computer museum streamed into your browser · {live_n} operating systems, {lo}–{hi}"
-    footer = "kernelhive.madekivi.fi"
+    footer = "kernelhive.fi"
 
     canvas = Image.new("RGB", (width, height), BAND_COLOR)
     canvas.paste(mosaic, (0, 0))

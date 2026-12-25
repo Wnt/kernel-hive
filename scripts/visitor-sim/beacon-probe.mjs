@@ -37,7 +37,7 @@ import { chromium } from 'playwright';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_STATE = path.join(HERE, 'visitor-sim-runs', 'invite-session.json');
-const DEFAULT_URL = 'https://kernelhive.madekivi.fi';
+const DEFAULT_URL = 'https://kernelhive.fi';
 // Bind-mounted into CT950, so a probe running beside the gallery can answer
 // "does this trace exist?" itself instead of printing a query for a human to run.
 const DEFAULT_TRACES_DB = '/data/vms/streamhost/serve/traces.db';

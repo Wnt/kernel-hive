@@ -11,7 +11,7 @@
 //
 // Usage (CT950, playwright resolved from ~/e2e/node_modules; the invite code on stdin):
 //   ssh lab 'cat /data/vms/streamhost/serve/pki/sim-invite.code' |
-//     GALLERY_URL=https://kernelhive.madekivi.fi node hpm477-keys-probe.mjs <out-prefix>
+//     GALLERY_URL=https://kernelhive.fi node hpm477-keys-probe.mjs <out-prefix>
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';

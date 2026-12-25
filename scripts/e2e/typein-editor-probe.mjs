@@ -11,7 +11,7 @@
 // an eye reads it (AGENTS.md rule 9). This prints the measurable part: lines,
 // characters, wall clock, effective ms/char, and the editor's own status line.
 //
-//   INVITE=<code or path> GALLERY_URL=https://kernelhive.madekivi.fi \
+//   INVITE=<code or path> GALLERY_URL=https://kernelhive.fi \
 //     node typein-editor-probe.mjs <station> <listing.bas> [--run <cmd>] [--restore] [--fb-shot <dir>]
 //                                  [--stop-after <seconds>] [--inject-keys <seconds>] [--then <steps>]
 //                                  [--first <steps>] [--demo <label>] [--restore-first]

@@ -1,6 +1,6 @@
 # visitor-sim — simulated visitors, from your Mac, against the public gallery
 
-`scripts/visitor-sim/` drives real browsers around **https://kernelhive.madekivi.fi**
+`scripts/visitor-sim/` drives real browsers around **https://kernelhive.fi**
 (or any other kernel-hive origin you point it at) to produce realistic
 click/type/dwell traffic — the goal being data in kernel-hive's own
 observability plane (`docs/ANALYTICS.md`) that looks like a gallery being
@@ -59,7 +59,7 @@ the numbers.
 | `--duration <time>` | Window the visitors' arrivals are spread across (`10m`, `45s`, `1h`). | 10m |
 | `--concurrency <n>` | Max simultaneous browser contexts — the number that actually stresses the box (see "Concurrency" below). | `min(visitors, 6)` |
 | `--mix <spec>` | Journey weights, e.g. `exhibits=40,poster=15,walkin=35,station=10`. | depends on `--storage-state` (below) |
-| `--gallery-url <url>` | The origin to drive. | `https://kernelhive.madekivi.fi` |
+| `--gallery-url <url>` | The origin to drive. | `https://kernelhive.fi` |
 | `--allow-resets` | Arms the golden-reset journey (`POST /restore/<id>`). | **off** |
 | `--reset-max <n>` | Resets for the whole run. | 1 |
 | `--reset-min-interval <s>` | Minimum seconds between two resets of the *same* station. | 1800 (30 min) |
@@ -225,7 +225,7 @@ The original mechanism, still available and still the right choice for a
 one-off interactive run where you're already sitting at a signed-in browser:
 
 ```sh
-npx playwright open --save-storage=state.json https://kernelhive.madekivi.fi
+npx playwright open --save-storage=state.json https://kernelhive.fi
 # complete the passkey sign-in in the window that opens, then close it
 node visitor-sim.mjs --stations win311,irix --storage-state state.json ...
 ```
