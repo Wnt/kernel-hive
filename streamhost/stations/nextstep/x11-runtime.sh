@@ -20,9 +20,7 @@
 # cold-booting. A cold boot is the bounded fallback only, and it is a DEGRADED
 # exhibit (see COLD BOOT, below), which is why the budget is loud.
 #
-# Everything here is namespaced through env so a bring-up rig can run the same
-# file against a clone; nothing defaults to a live path except $BASE, which
-# systemd sets by station name.
+# Every path comes from env, so a bring-up rig can run this file on a clone.
 #
 #   x11-runtime.sh            full launch (restore if possible, else cold boot)
 #   x11-runtime.sh --cold     force a cold boot (bring-up / re-bake)
@@ -37,44 +35,33 @@ ROM="${NEXTSTEP_ROM:-$ASSETS/Rev_2.5_v66.BIN}"
 COLD_DISK="${NEXTSTEP_COLD_DISK:-$ASSETS/NS33.dd}"
 STATE="${NEXTSTEP_STATE:-golden}" # empty = always cold boot
 STATE_DIR="${NEXTSTEP_STATE_DIR:-$ASSETS/state}"
-# Everything the EMULATOR creates or writes lives in one directory owned by the
-# unprivileged account; everything root installs (this script, the keymap,
-# rn-tapnet.sh, station.env) stays root-owned one level up. The station dir
-# itself is never chowned: it is on a root ExecStartPre path, and an account
-# that can replace a file in it owns the box.
+# Everything the EMULATOR writes lives in one directory, made fresh by root on
+# every launch. After a restore it stays root-owned: the emulator only writes the
+# files it already holds open. A cold boot has to bind ctl.sock itself, so there,
+# and only there, it is handed to the unprivileged account. What root runs is one
+# level up, in the station dir, which is never chowned.
 RUN="$BASE/run"
 DISK="$RUN/disk.dd"
-# Previous has NO command-line option for its config file: `sConfigFileName` is
-# always $HOME/.config/previous/previous.cfg (configuration.c, File_MakePathBuf),
-# and a `-c <file>` argument is accepted by getopt and then ignored. Worse, when
-# that file does NOT exist main.c falls into the interactive config dialog, which
-# under SDL's dummy video driver is an event loop nobody can ever answer: the
-# process lives, the control socket listens, no memory is ever mapped and no
-# frame is ever published. So HOME is the run dir and the config goes exactly
-# where Previous will look for it.
+# Previous reads its config only from $HOME/.config/previous/previous.cfg (a
+# `-c <file>` is accepted and ignored), and without that file it falls into an
+# interactive dialog nobody can answer under SDL's dummy driver: the process
+# lives and no frame is ever published. So HOME is the run dir.
 CFG="$RUN/.config/previous/previous.cfg"
 PIDFILE="$BASE/mame.pid" # the name ensure/stop-station-x11.sh use
 LOG="$RUN/previous.log"
 
 # The three planes. Read the daemon's own knobs so producer and consumer cannot
 # disagree, exactly as the MAME stations do.
-# fb.shm and audio.fifo sit in the station dir, where the emit puts SH_SHM_PATH
-# and where every other station keeps them; the emulator cannot create files
-# there (it is not allowed to write a directory on a root ExecStartPre path), so
-# the launcher creates them and hands them over by owner. ctl.sock is the one
-# the emulator must BIND itself, and binding needs a writable directory: $RUN.
+# fb.shm and audio.fifo sit in the station dir, where the emulator cannot create
+# files, so the launcher creates them and hands them over by owner. ctl.sock is
+# the one the emulator must BIND itself, which needs a writable directory: $RUN.
 SHM="${SH_SHM_PATH:-$BASE/fb.shm}"
 CTL="${SH_MAMECTL_SOCK:-$RUN/ctl.sock}"
 AFIFO="${SH_AUDIO_FIFO:-$BASE/audio.fifo}"
 
-# The unprivileged account the emulator runs as. This is NOT hygiene theatre:
-# SDL3's dummy video driver still opens /dev/input/event* and /dev/input/mouse0
-# for its evdev input source, and **criu cannot dump a character-device fd** —
-# `Can't dump file 4 of that type [20660] (chr 13:65)`, and `--external dev[…]`
-# does not rescue an already-open one. Those nodes are root:input 0660, so an
-# account outside the `input` group simply never opens them and the checkpoint
-# becomes possible. Same shape as MAME's `/dev/snd/seq` + `-midiprovider none`
-# (scripts/build-guests/irix/irix-criu/README.md).
+# The unprivileged account the emulator runs as. It must not be in the `input`
+# group: SDL3's dummy driver still opens /dev/input/event* if it may, and criu
+# cannot dump a character-device fd (`--external dev[…]` does not rescue one).
 RUNAS="${NEXTSTEP_USER:-nsexhibit}"
 
 # The retronet link. A VETH PAIR in a private netns, not a tap: criu cannot dump
@@ -101,36 +88,22 @@ MAC3="${NEXTSTEP_MAC3:-82}"
 MAC4="${NEXTSTEP_MAC4:-78}"
 MAC5="${NEXTSTEP_MAC5:-25}"
 
-# Injector pacing. PREVIOUS_CTL_BTN_HOLD is a FLOOR on how long a button stays
-# down, because a ~12 ms press on this hardware is sampled away entirely.
-# PREVIOUS_CTL_BTN_GAP is the floor BETWEEN button reports, and it is the one
-# that makes a double click possible: a button edge is a packet on a serial
-# device, and two applied in one CtlSock_Drain() pass are microseconds apart, so
-# the second destroys the first before a byte of it goes out. The hold GUARANTEED
-# that pairing — the first click's release waits out the hold at the queue head
-# and the second press is then the very next entry in the same pass — which is
-# why a double click through the browser selected an icon and never opened it,
-# while single clicks were exact. Proven on the live wire, 2026-08-25:
-# `ack 17 rtt_us=200856` (the release, held) and `ack 19 rtt_us=199852` (the
-# second press) are the same instant.
-# The two floors add press to press, and NeXTSTEP's own double-click threshold
-# is between 440 and 450 ms (swept against the guest's verdict on a rig), so
-# 200 + 40 = 240 ms keeps 200 ms of margin. Raising either eats it directly.
+# Injector pacing (docs/guests/nextstep.md, section 4). HOLD is the floor on how
+# long a button stays down: a ~12 ms press is sampled away entirely. GAP is the
+# floor BETWEEN button reports: a button edge is a packet on a serial device, and
+# two applied in one CtlSock_Drain() pass destroy each other, which is what broke
+# the double click. The two add press to press, and NeXTSTEP's own double-click
+# threshold is 440-450 ms, so 200 + 40 keeps 200 ms of margin; raising either
+# eats it directly.
 BTN_HOLD="${PREVIOUS_CTL_BTN_HOLD:-200}"
 BTN_GAP="${PREVIOUS_CTL_BTN_GAP:-40}"
-# The SAME floor, for keys, and for a harder reason: the KMS is a serial device
-# behind a one-report register, so two edges applied in one drain pass overrun it
-# and NeXTSTEP discards the pair (kms.c). A phone's soft keyboard stamps a press
-# and its release with the SAME millisecond and the daemon's writer does not wait
-# for acks, so both land together — measured on the live station, that is one
-# character in ten. The daemon's own SH_KEY_MIN_* gate runs on the QEMU/dbus path
-# only (mame_sock.rs), so the floors live at the injector; read them from the
-# station's SH_KEY_MIN_* if it states them, so labctl and the SPA keep speaking
-# one set of numbers, and default to the daemon's own 40/40.
+# The SAME floors for keys: the KMS is a serial device behind a one-report
+# register, and a phone's soft keyboard stamps press and release with the same
+# millisecond. The daemon's own SH_KEY_MIN_* gate does not cover this path, so
+# the injector takes the station's numbers, or the daemon's default 40/40.
 KEY_HOLD="${PREVIOUS_CTL_KEY_HOLD:-${SH_KEY_MIN_HOLD_MS:-40}}"
 KEY_GAP="${PREVIOUS_CTL_KEY_GAP:-${SH_KEY_MIN_GAP_MS:-40}}"
-# Set by the launch path: 1 when this launch restored the golden, 0 on a cold
-# boot. arm_standby reads it.
+# 1 when this launch restored the golden, 0 on a cold boot (arm_standby).
 LAUNCHED_RESTORE=0
 STANDBY_DELAY_S="${NEXTSTEP_STANDBY_DELAY_S:-8}"
 
@@ -261,14 +234,67 @@ ensure_user() {
     die "$RUNAS is in group 'input'; SDL would open /dev/input and criu could not dump it"
 }
 
+# ------------------------------------------------------------------ jail ----
+fresh_run() { # nothing an earlier emulator left in the run dir is followed
+  rm -rf "$RUN"
+  mkdir -m 0755 "$RUN" || die "cannot make $RUN"
+  mkdir -p "$RUN/.config/previous"
+}
+
+# The emulator runs in its own mount namespace: of /data it sees the station dir
+# and its assets, and /tmp, /run, /home, /root and /dev/shm are empty. criu runs
+# inside it too, here and in nextstep-bake-golden.sh.
+JAIL_NETNS=/tmp/netns
+# shellcheck disable=SC2317 # called through declare -f, inside unshare
+jail_mounts() { # jail_mounts <netns-file or ''> <dir>...
+  set -e
+  local ns="$1" stage d i=0
+  shift
+  stage="$(mktemp -d /run/nextstep-jail.XXXXXX)"
+  mount -t tmpfs -o mode=0755 tmpfs "$stage"
+  for d in "$@"; do
+    mkdir "$stage/$i"
+    mount --bind "$d" "$stage/$i"
+    i=$((i + 1))
+  done
+  : >"$stage/ns"
+  [ -z "$ns" ] || mount --bind "$ns" "$stage/ns"
+  for d in /data /bulk /home /root /tmp /var/tmp /dev/shm; do
+    [ ! -d "$d" ] || mount -t tmpfs -o mode=0755 tmpfs "$d"
+  done
+  chmod 0700 /root # criu compares the mode of the cwd it dumped (root's home)
+  i=0
+  for d in "$@"; do
+    mkdir -p "$d"
+    mount --bind "$stage/$i" "$d"
+    i=$((i + 1))
+  done
+  : >/tmp/netns
+  [ -z "$ns" ] || mount --bind "$stage/ns" /tmp/netns
+  mount -t tmpfs -o mode=0755 tmpfs /run
+  mount -t proc -o hidepid=invisible proc /proc
+  set +e
+}
+in_jail() { # in_jail <cmd>... ; execs, so $! / the exit status are the command's
+  local ns="" dirs=("$BASE" "$ASSETS") d
+  [ "$NET" = on ] && ns="/run/netns/$RN_NS"
+  for d in "$(dirname "$BIN")" "$(dirname "$ROM")" "$STATE_DIR"; do
+    case "$d/" in "$BASE"/* | "$ASSETS"/*) ;; *) dirs+=("$d") ;; esac
+  done
+  # shellcheck disable=SC2016 # expanded by the inner bash
+  exec unshare --mount --propagation private -- bash -c "$(declare -f jail_mounts)"'
+    n=$1; ns=$2; shift 2
+    jail_mounts "$ns" "${@:1:n}" || exit 125
+    shift "$n"; cd / && exec "$@"' jail "${#dirs[@]}" "$ns" "${dirs[@]}" "$@"
+}
+
 # ------------------------------------------------------------------ kill ----
 # Resolve by /proc/<pid>/exe, NEVER by cmdline: a cmdline sweep matches this
 # very script and, over ssh, the session running it (AGENTS.md rule 5).
 reap() {
   local p n=0
-  # One find over /proc/*/exe, never a readlink fork per PID: the per-PID form
-  # measured 13.4 s at 1322 PIDs under load and could not finish inside the
-  # unit's 90 s start-pre. Still /proc/<pid>/exe, never a cmdline grep.
+  # One find, never a readlink fork per PID: that took 13.4 s at 1322 PIDs under
+  # load and could not finish inside the unit's 90 s start-pre.
   for p in $(find /proc -mindepth 2 -maxdepth 2 -name exe \
     \( -lname "$BIN" -o -lname "$BIN (deleted)" \) \
     -printf '%h\n' 2>/dev/null | sed 's#^/proc/##' | grep -E '^[0-9]+$'); do
@@ -334,6 +360,20 @@ restore_eligible() {
   return 0
 }
 
+# Refuse to serve an emulator that holds more than it was meant to.
+assert_privs() {
+  local p="$1" st
+  st="$(cat "/proc/$p/status" 2>/dev/null)"
+  if grep -qE '^Groups:[[:space:]]*$' <<<"$st" && grep -qE '^NoNewPrivs:[[:space:]]*1$' <<<"$st" &&
+    grep -qE "^Uid:[[:space:]]+$(id -u "$RUNAS")[[:space:]]" <<<"$st"; then
+    return 0
+  fi
+  kill -KILL "$p" 2>/dev/null || true
+  rm -f "$PIDFILE"
+  grep -E "^(Uid|Groups|NoNewPrivs):" <<<"$st" >&2
+  die "pid $p does not run as $RUNAS with no groups and no_new_privs — stopped it"
+}
+
 do_restore() {
   local s="$STATE_DIR/$STATE" p
   echo $(($(cat "$BASE/.state-tries" 2>/dev/null || echo 0) + 1)) >"$BASE/.state-tries"
@@ -341,7 +381,7 @@ do_restore() {
   # The PAIRED disk — the reflink taken inside the very freeze window the memory
   # image was written in. A mismatched (memory, disk) pair is invisible to criu,
   # to the guest and to fsck, so safety is construction, never detection.
-  rm -f "$DISK"
+  fresh_run
   cp --reflink=always "$s/disk-golden.dd" "$DISK" || die "paired disk reflink failed"
   chown "$RUNAS" "$DISK"
   # …and the log, whose SIZE criu validates on every regular-file fd.
@@ -360,17 +400,21 @@ do_restore() {
   local ext=()
   if [ "$NET" = on ]; then
     ip link del "$RN_VETH_OUT" 2>/dev/null || true
-    ext=(--external "veth[$RN_VETH_INN]:$RN_VETH_OUT")
+    ext=(--join-ns "net:$JAIL_NETNS" --external "veth[$RN_VETH_INN]:$RN_VETH_OUT")
   fi
-  criu restore -D "$s/img" -o restore.log -d --shell-job --file-locks \
-    --manage-cgroups=ignore --join-ns "net:/run/netns/$RN_NS" \
-    "${ext[@]}" --pidfile "$PIDFILE" || {
+  # criu leaves a process whose image holds no supplementary groups with criu's
+  # OWN, and no_new_privs is inherited the same way: give criu what the emulator
+  # must have. assert_privs reads the result back.
+  (in_jail setpriv --clear-groups --no-new-privs \
+    criu restore -D "$s/img" -o restore.log -d --shell-job --file-locks \
+    --manage-cgroups=ignore "${ext[@]}" --pidfile "$PIDFILE") || {
     msg "restore FAILED:"
     grep -iE '^Error' "$s/img/restore.log" 2>/dev/null | tail -8 >&2
     sweep_criu_chain
     return 1
   }
   p="$(cat "$PIDFILE")"
+  assert_privs "$p"
   # criu restores the process in its job-control stop — it was SIGSTOPped for the
   # bake and it comes back that way. Nothing else wakes it.
   kill -CONT "$p" 2>/dev/null || true
@@ -424,7 +468,7 @@ do_restore() {
 # is why restore is the reset and this is only the bounded fallback.
 do_cold() {
   msg "COLD BOOT (degraded: relative pointer until the golden is re-baked)"
-  rm -f "$DISK"
+  fresh_run
   cp --reflink=auto "$COLD_DISK" "$DISK" || die "cold disk copy failed"
   chown "$RUNAS" "$DISK"
   : >"$LOG"
@@ -436,36 +480,39 @@ do_cold() {
   rm -f "$SHM" "$CTL"
   install -o "$RUNAS" -m 640 /dev/null "$SHM"
   write_cfg
-  chown -R "$RUNAS" "$RUN/.config"
   [ -p "$AFIFO" ] || {
     rm -f "$AFIFO"
     mkfifo -m 660 "$AFIFO"
   }
   chown "$RUNAS" "$AFIFO"
-  local pre=()
-  [ "$NET" = on ] && pre=(nsenter --net="/run/netns/$RN_NS")
-  env -u DISPLAY -u SDL_VIDEODRIVER \
-    HOME="$RUN" \
-    SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
-    PREVIOUS_SHM_PATH="$SHM" \
-    PREVIOUS_CTL_SOCK="$CTL" \
-    PREVIOUS_AUDIO_FIFO="$AFIFO" \
-    PREVIOUS_CTL_BTN_HOLD="$BTN_HOLD" \
-    PREVIOUS_CTL_BTN_GAP="$BTN_GAP" \
-    PREVIOUS_CTL_KEY_HOLD="$KEY_HOLD" \
-    PREVIOUS_CTL_KEY_GAP="$KEY_GAP" \
-    nohup "${pre[@]}" \
-    setpriv --reuid="$RUNAS" --regid="$RUNAS" --clear-groups \
-    --inh-caps=+net_raw,+net_admin --ambient-caps=+net_raw,+net_admin \
-    "$BIN" >>"$LOG" 2>&1 &
-  local p=$!
+  local pre=() logfd p
+  [ "$NET" = on ] && pre=(nsenter --net="$JAIL_NETNS")
+  # Last: from here on root opens nothing in the run dir by name.
+  exec {logfd}>>"$LOG"
+  chown -hR "$RUNAS" "$RUN"
+  (
+    unset DISPLAY
+    export HOME="$RUN" SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy
+    export PREVIOUS_SHM_PATH="$SHM" PREVIOUS_CTL_SOCK="$CTL" PREVIOUS_AUDIO_FIFO="$AFIFO"
+    export PREVIOUS_CTL_BTN_HOLD="$BTN_HOLD" PREVIOUS_CTL_BTN_GAP="$BTN_GAP"
+    export PREVIOUS_CTL_KEY_HOLD="$KEY_HOLD" PREVIOUS_CTL_KEY_GAP="$KEY_GAP"
+    trap '' HUP
+    in_jail "${pre[@]}" \
+      setpriv --reuid="$RUNAS" --regid="$RUNAS" --clear-groups --no-new-privs \
+      --inh-caps=+net_raw,+net_admin --ambient-caps=+net_raw,+net_admin \
+      "$BIN"
+  ) </dev/null >&"$logfd" 2>&1 {logfd}>&- &
+  p=$!
   echo "$p" >"$PIDFILE"
   sleep 5
   [ -e "/proc/$p" ] || {
     echo "PREVIOUS FAILED TO START:" >&2
-    tail -30 "$LOG" >&2 || true
+    tail -30 "/proc/self/fd/$logfd" >&2 || true
+    exec {logfd}>&-
     return 1
   }
+  exec {logfd}>&-
+  assert_privs "$p"
   msg "cold boot started pid=$p"
   return 0
 }
@@ -519,9 +566,6 @@ esac
 
 [ -x "$BIN" ] || die "no emulator binary at $BIN"
 ensure_user
-mkdir -p "$RUN/.config/previous"
-chown -R "$RUNAS" "$RUN" "$RUN/.config"
-chmod 750 "$RUN"
 # The emulator has to be able to TRAVERSE the station dir to reach $RUN. The
 # live station dir is already 0755; a sandbox clone is typically 0700, and the
 # symptom there is not "denied" anywhere useful — it is Previous logging

@@ -14,7 +14,8 @@ Wire model (OSCAR, as served by open-oscar-server, ex-"Retro AIM Server"):
 Sign-on is BUCP (family 0x17): challenge -> md5 -> login response carrying the
 BOS address and an auth cookie; then a second connection to BOS presents the
 cookie. open-oscar-server >= 0.19 multiplexes every service onto ONE port, so
-the BOS address is usually the same host:port the client just dialled.
+this client always makes the second connection to the host:port it was configured
+with. The advertised address is logged when it differs and never dialled.
 
 The one ordering rule that is not obvious and that costs a whole debugging
 session if you get it wrong: BuddyAddBuddies (0x03,0x04) must be sent BEFORE
@@ -205,13 +206,11 @@ class OscarClient:
         screen_name: str,
         password: str,
         buddies: list[str] | None = None,
-        bos_host_override: str | None = None,
         client_name: str = "ICQ Inc. - Pentium(R)-based ICQ 2000b",
     ) -> None:
         self.host, self.port = host, port
         self.screen_name, self.password = screen_name, password
         self.buddies = list(buddies or [])
-        self.bos_host_override = bos_host_override
         self.client_name = client_name
         self.bos: FlapConn | None = None
         self.on_message = None  # (sender:str, text:str) -> None
@@ -222,7 +221,8 @@ class OscarClient:
 
     # ---------------------------------------------------------------- sign-on
 
-    def _bucp_login(self) -> tuple[str, int, bytes]:
+    def _bucp_login(self) -> bytes:
+        """The auth connection: returns the cookie for BOS."""
         auth = FlapConn(self.host, self.port)
         try:
             channel, _ = auth.recv_flap()
@@ -261,17 +261,14 @@ class OscarClient:
             cookie = find_tlv(resp, 0x0006)
             if bos is None or cookie is None:
                 raise OscarError(f"sign-on response missing BOS/cookie: {[t for t, _ in resp]}")
-            bos_s = bos.decode("utf-8")
-            bhost, _, bport = bos_s.partition(":")
-            if self.bos_host_override:
-                LOG.info("BOS advertised %s, overridden to %s", bos_s, self.bos_host_override)
-                bhost = self.bos_host_override
-            return bhost, int(bport or 5190), cookie
+            if bos != f"{self.host}:{self.port}".encode():
+                LOG.info("BOS advertised as %r, staying on %s:%d", bos[:80], self.host, self.port)
+            return cookie
         finally:
             auth.close()
 
-    def _bos_handshake(self, bhost: str, bport: int, cookie: bytes) -> None:
-        bos = FlapConn(bhost, bport)
+    def _bos_handshake(self, cookie: bytes) -> None:
+        bos = FlapConn(self.host, self.port)
         self.bos = bos
         channel, _ = bos.recv_flap()
         if channel != FLAP_SIGNON:
@@ -303,8 +300,7 @@ class OscarClient:
         LOG.info("signed on as %s at %s (buddies: %s)", self.screen_name, bos.peer, self.buddies or "none")
 
     def connect(self) -> None:
-        bhost, bport, cookie = self._bucp_login()
-        self._bos_handshake(bhost, bport, cookie)
+        self._bos_handshake(self._bucp_login())
         if self.on_ready:
             self.on_ready()
 

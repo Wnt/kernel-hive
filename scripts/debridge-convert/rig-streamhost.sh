@@ -63,6 +63,8 @@ case "$ACT" in
     set -a
     # shellcheck disable=SC1091
     . "$D/stream.env"
+    # No gateway knows this rig, so it asks for the open gate explicitly.
+    SH_ALLOW_UNTICKETED=1
     set +a
     nohup "$BIN" >"$D/streamhost.log" 2>&1 &
     echo $! >"$PIDF"

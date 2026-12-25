@@ -60,7 +60,7 @@ class TestFence(unittest.TestCase):
 
     def test_a_refused_page_sends_a_walk_in_to_the_walk_in_landing(self):
         self.assertEqual(gate.landing_for(self.WALKIN), "/walkin")
-        self.assertEqual(gate.landing_for(self.VIEWER), "/login")
+        self.assertEqual(gate.landing_for(self.VIEWER), "/")
         self.assertEqual(gate.landing_for(None), "/login")
 
 

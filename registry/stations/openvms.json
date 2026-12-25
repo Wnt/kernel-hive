@@ -144,7 +144,7 @@
       "deviceSetId": "openvms-decwindows-bridge-xorg",
       "launcher": "streamhost/stations/openvms/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/openvms/station.env.fixture",
-      "binary": "qemu-system-x86_64",
+      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
       "machine": "dual: pc-i440fx-11.0 bridge + pc-q35-11.0 OpenVMS",
       "accel": "kvm",
       "cpu": "host",
@@ -161,7 +161,7 @@
         "captured bridge QMP: $D/qmp.sock; OpenVMS control QMP: $D/openvms-qmp.sock"
       ],
       "sourceDeviceSet": {
-        "binary": "qemu-system-x86_64",
+        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
         "machine": "dual: pc-i440fx-11.0 bridge + pc-q35-11.0 OpenVMS",
         "accel": "kvm",
         "cpu": "host",

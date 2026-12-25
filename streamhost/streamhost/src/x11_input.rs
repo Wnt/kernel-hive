@@ -122,7 +122,8 @@ impl X11TestSink {
     pub fn new(display: &str, cmd_file: &str, opts: X11TestConfig) -> anyhow::Result<Arc<Self>> {
         use anyhow::Context as _;
         use x11rb::connection::Connection as _;
-        let (conn, screen) = x11rb::connect(Some(display)).context("x11test connect to Xvfb")?;
+        let (conn, screen) =
+            crate::station_path::connect_x11(display).context("x11test connect to Xvfb")?;
         {
             use x11rb::protocol::xtest::ConnectionExt as _;
             conn.xtest_get_version(2, 1)

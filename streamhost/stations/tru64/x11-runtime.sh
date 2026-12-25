@@ -120,6 +120,10 @@ export LD_LIBRARY_PATH="$LIBROOT"
 export SDL_VIDEODRIVER=dummy
 export ES40_SHM_PATH="$SHM"
 export ES40_CTL_SOCK="$CTL"
+# es40's serial BREAK menu (save, load, exit) is off. For a checkpoint bake,
+# create $D/serial-menu and relaunch; remove the file afterwards.
+unset ES40_SERIAL_BREAK_MENU
+[ -e "$D/serial-menu" ] && export ES40_SERIAL_BREAK_MENU=1
 export ES40_TILE_NAME=tru64
 # This guest's X pointer stack moves TWO screen pixels per injected PS/2 count
 # (measured against XQueryPointer: 10/25/50/100/200 counts -> 20/50/100/200/400

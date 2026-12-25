@@ -356,7 +356,9 @@ station:
    drive it to the state you want, framebuffer-verified — **a bake is only as
    good as the frame you baked it at** (an early bake once captured the logon
    dialog, and every restore then came back to the logon dialog).
-2. Send a telnet `IAC BREAK` (`\xff\xf3`) on serial0 and answer **5** —
+2. Send a telnet `IAC BREAK` (`\xff\xf3`) on serial0 — the clone must have been
+   launched with a `serial-menu` file in its directory, which sets
+   `ES40_SERIAL_BREAK_MENU=1` — and answer **5** —
    "save state to autosave.axp and exit". All device threads are stopped for
    the menu, so no guest write can land after the save.
 3. The clone's `work/img/nt.img` + `work/autosave.axp` (+ `work/rom/`, whose
@@ -369,7 +371,8 @@ station:
 **Baking the RUNNING live station** (a scene that needs the real retronet, such
 as ICQ signed in or a print queue proven against `hpm477`): use
 [`scripts/dev/es40-serial-bake.py`](../../scripts/dev/es40-serial-bake.py)
-`w2kalpha` on the box. It is the same option 5, reached by borrowing pumps.py's
+`w2kalpha` on the box. Create `stations/w2kalpha/serial-menu` and restart the
+station before you drive it, and remove the file after the bake. It is the same option 5, reached by borrowing pumps.py's
 serial0 socket with `pidfd_getfd(2)`, and it hard-links every file es40 writes
 into `stations/w2kalpha/bakehold/` before the save so the relaunch's
 `rm -rf work` cannot take them. Copy that set out, **prove the restore on a

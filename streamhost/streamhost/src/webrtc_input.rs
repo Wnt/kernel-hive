@@ -16,8 +16,8 @@
 //!   The FIRST reliable frame's payload is the session TICKET (the same
 //!   `/wt/<exp>.<nonce>.<sig>` the WebTransport client uses). The bridge only
 //!   forwards; THIS module verifies it before injecting anything, so an
-//!   unticketed peer cannot drive the guest. A keyless LAN station's gate is
-//!   inert (`session_ticket::admit`), exactly like the WebTransport path.
+//!   unticketed peer cannot drive the guest. The decision is
+//!   `session_ticket::admit`, exactly like the WebTransport path.
 //!
 //! ENV-GATED: the listener binds only when its directory exists — that directory
 //! is the bridge's systemd `RuntimeDirectory`, so a host with no bridge never

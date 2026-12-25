@@ -51,8 +51,6 @@
 //
 // Every flag has an SH_* env fallback (e.g. SH_PORT, SH_STATION, SH_AUDIO).
 
-use std::net::{IpAddr, Ipv4Addr};
-
 mod backends;
 mod parse;
 mod rel_home;
@@ -101,11 +99,10 @@ pub struct Config {
     /// would force a full BGRA->I420 conversion. `0` is the A/B control.
     pub shm_damage: bool,
     pub udp_port: u16,
-    pub host_ip: IpAddr,
     pub advertise_host: String,
-    /// SH_SESSION_KEY — shared secret with the authenticated gateway. Unset (the
-    /// LAN default) accepts every WebTransport session; set, each session must
-    /// carry a live gateway-minted ticket. See session_ticket.rs.
+    /// SH_SESSION_KEY — shared secret with the authenticated gateway: each session
+    /// must carry a live gateway-minted ticket. Unset refuses every session unless
+    /// SH_ALLOW_UNTICKETED=1. See session_ticket.rs.
     pub session_key: Option<Vec<u8>>,
     pub fps: u32,
     /// Wall-clock keyframe heartbeat (ms): while a client is connected, force a
@@ -637,12 +634,9 @@ impl Config {
         let qmp = qmp.unwrap_or_else(|| "/data/vms/streamhost/run951/qmp951.sock".to_string());
         let hash_file = hash_file.unwrap_or_else(|| format!("{base}/cert_hash_b64.txt"));
         let signaling_json = signaling_json.unwrap_or_else(|| format!("{base}/signaling.json"));
-        let host_ip: IpAddr = host_ip
-            .parse()
-            .unwrap_or(IpAddr::V4(Ipv4Addr::new(192, 168, 1, 126)));
-        let advertise_host = advertise.unwrap_or_else(|| host_ip.to_string());
+        let advertise_host = advertise.unwrap_or(host_ip);
         // Env-only: a shared secret on a command line is visible in `ps` to every
-        // process on labhost. Empty is the same as unset (the gate stays off).
+        // process on labhost. Empty is the same as unset.
         let session_key = std::env::var("SH_SESSION_KEY")
             .ok()
             .map(|s| s.trim().to_string())
@@ -678,7 +672,6 @@ impl Config {
             shm_poll_ms,
             shm_damage,
             udp_port: port,
-            host_ip,
             advertise_host,
             session_key,
             // >= 1: SH_FPS=0 parses fine and would divide-by-zero the encode

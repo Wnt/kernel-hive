@@ -6,6 +6,7 @@ inside the box. Every line below was proven in both directions on a clone first.
 | piece | where |
 |---|---|
 | exchange | `scripts/phone/exchange.py`, unit `kh-phone.service`, runs from `/data/kernel-hive` |
+| the sockets' opener | `scripts/phone/door.py`: the only part with rights (see below) |
 | the fax modem a guest finds | `scripts/phone/modem.py` |
 | lines and numbers | `scripts/phone/exchange.json` |
 | a call between two stations | `scripts/phone/patch.py` |
@@ -28,6 +29,10 @@ nothing converts or stores the page between them.
 - **Nothing can leave the box.** The service has unix sockets only
   (`PrivateNetwork=yes`, `RestrictAddressFamilies=AF_UNIX`). A number that is not in
   `exchange.json` is not connected.
+- **The modem code has no rights.** It runs as the user `kh-phone` without
+  capabilities. `door.py` forks first and stays root: it opens the sockets that
+  `exchange.json` names, following no symbolic link, hands them over connected, and
+  touches the wake leases. It never reads what a guest wrote.
 - **The last seven digits decide** which line is meant, so a program's area code or
   long-distance prefix does not matter.
 - **The printer has one line.** A second caller gets `BUSY`.

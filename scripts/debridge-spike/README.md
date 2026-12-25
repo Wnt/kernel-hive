@@ -182,7 +182,7 @@ https://192.0.2.10:8443/os/dbr-armb             # arm B alone
 Each pane is an `<iframe>` onto the SPA's own `/os/<id>` route, so the pointer,
 keyboard and WebTransport paths a visitor uses are exactly the paths being
 compared; nothing about input is re-implemented. The arms run **without**
-`SH_SESSION_KEY`, so the ticket the gateway mints for them is accepted but not
+`SH_SESSION_KEY` and with `SH_ALLOW_UNTICKETED=1`, so the ticket the gateway mints for them is accepted but not
 required.
 
 Publish / revert, on the box:

@@ -10,6 +10,19 @@
 # Sourced by box-sync-pairs.sh; runs inside box_sync_load_pairs, so it uses
 # that function's $BOX_ROOT and the shared box_sync_add_pair helper.
 box_sync_add_retronet_pairs() {
+  # labhost's packet filters. Installing one loads nothing (HOST-FIREWALL.md).
+  local fw
+  box_sync_add_pair retronet-fw scripts/retronet/gateway/retronet-fw.sh /usr/local/sbin/retronet-fw exact repo
+  for fw in walkin-fw wi-clonecell wi-isolate wi-warm-arp; do
+    box_sync_add_pair "$fw" "scripts/retronet/walkin-net/$fw.sh" "/usr/local/sbin/$fw" exact repo
+  done
+  box_sync_add_pair host-fw scripts/host/host-fw.sh /usr/local/sbin/host-fw exact repo
+  box_sync_add_pair host-fw-unit scripts/host/host-fw.service /etc/systemd/system/host-fw.service exact repo daemon-reload
+  box_sync_add_pair host-ipv6 scripts/host/91-kernel-hive-ipv6.conf /etc/sysctl.d/91-kernel-hive-ipv6.conf exact repo
+  # AFTER the filters: its ExecStartPre runs `retronet-fw ensure` and
+  # `walkin-fw ensure`, and a station does not start without them. Never deploy
+  # this row by label without those two.
+  box_sync_add_pair streamhost-unit streamhost/deploy/streamhost@.service /etc/systemd/system/streamhost@.service exact repo daemon-reload
   # Every station that ships a launcher-side retronet link helper
   # (streamhost/stations/<id>/rn-tapnet.sh) gets the same box-authored mirror
   # pair, discovered from the repo tree. One row per station was the shape until
@@ -40,6 +53,10 @@ box_sync_add_retronet_pairs() {
   # win311's retronet bridge-tap lifecycle helper (web plane: Netscape 4.08
   # 16-bit on the corpus, guest 10.99.0.27 by DHCP reservation — MS TCP/IP-32
   # over the RTL8029 NDIS3 driver). Same box-authored mirror pair as win98se's
+  # hpm477's launcher makes the station's own network namespace before rn-tapnet.sh runs.
+  box_sync_add_pair hpm477-rn-netns streamhost/stations/hpm477/rn-netns.sh "$BOX_ROOT/stations/hpm477/rn-netns.sh" exact repo
+  # Permanent neighbour entries for the retronet services labhost dials.
+  box_sync_add_pair retronet-neigh-unit scripts/retronet/retronet-neigh.service /etc/systemd/system/retronet-neigh.service exact repo daemon-reload
   # The walk-in taps. A NEW file in an existing station dir ships nowhere until
   # named here — how the plane reached production without them, gallery and all.
   for _wi in os2warp rhapsody win311; do
@@ -67,4 +84,12 @@ box_sync_add_retronet_pairs() {
   # without these two the box copies silently drift from the repo. rn-tapnet.sh
   # re-homes the guest's dec21143 pcap veth onto vmbr-rn (guest 10.99.0.17). See
   box_sync_add_pair w2kalpha-x11-runtime streamhost/stations/w2kalpha/x11-runtime.sh "$BOX_ROOT/stations/w2kalpha/x11-runtime.sh" exact repo
+  # The isolation runner every launcher may start its emulator through
+  # (docs/lab/ISOLATION.md): one command and its Python package.
+  local emu_file
+  box_sync_add_pair kh-emu-run scripts/host/kh-emu-run /usr/local/bin/kh-emu-run exact repo
+  for emu_file in "$REPO"/scripts/host/kh_emu/*.py; do
+    emu_file=${emu_file##*/}
+    box_sync_add_pair "kh-emu-${emu_file%.py}" "scripts/host/kh_emu/$emu_file" "/usr/local/lib/kh-emu/kh_emu/$emu_file" exact repo
+  done
 }

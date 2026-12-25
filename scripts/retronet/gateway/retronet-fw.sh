@@ -26,13 +26,29 @@
 # labhost-initiated, so their replies arrive addressed to the bridge address and
 # pass the INPUT allow. Only traffic the retronet STARTS is refused.
 #
-# usage: retronet-fw up|down|status [bridge]     (default bridge: vmbr-rn)
+# THE ES40 LINKS. es40 has no tap backend: it captures the far end of a veth
+# pair, and that end (tru64-g, w2kalpha-g) is an ordinary interface of labhost,
+# not a port of the bridge. What arrives there carries that interface's name, so
+# it is named here as well. Rules match by name and may be loaded before the
+# interface exists. The capture itself reads frames ahead of these rules.
+#
+# The chains are replaced in one step (iptables-restore --noflush), so a re-run
+# leaves no moment without them, and everything is read back before `up` says so.
+# `ensure` is what streamhost@.service runs before a station starts: it verifies,
+# loads the rules once if they are missing, and fails if they still are.
+#
+# usage: retronet-fw up|ensure|verify|down|status [bridge]   (default: vmbr-rn)
 set -euo pipefail
 
 FWD="RETRONET-FWD"
 IN="RETRONET-IN"
 ES40_SERIAL="21964,21965,21974,21975"
+ES40_LINKS="${RN_ES40_LINKS:-tru64-g w2kalpha-g}"
 BR="${2:-${RN_BRIDGE:-vmbr-rn}}"
+# Seconds to wait for the xtables lock. Station launchers take it all the time;
+# without the wait a held lock makes the call fail instead of queue.
+WAIT="${RN_IPT_WAIT:-15}"
+LOCK="${RN_FW_LOCK:-/run/retronet-fw.lock}"
 
 # ip6tables is best-effort: the CT is configured ip6=manual (link-local only,
 # never routable), so IPv6 is a second lock on a door with no handle. A box
@@ -41,58 +57,117 @@ has6() { command -v ip6tables >/dev/null 2>&1; }
 
 # The bridge's own address, read from the kernel rather than passed in — one
 # fewer constant to keep in sync with the interfaces file that calls this.
-bridge_addr() { ip -4 -o addr show "$BR" | awk '{print $4}' | cut -d/ -f1 | head -1; }
+bridge_addr() { ip -4 -o addr show "$BR" 2>/dev/null | awk '{print $4}' | cut -d/ -f1 | head -1; }
 
 # Idempotent "this chain is jumped from that built-in chain, exactly once".
 ensure_jump() {
   local ipt="$1" builtin="$2" chain="$3"
-  "$ipt" -C "$builtin" -j "$chain" 2>/dev/null || "$ipt" -I "$builtin" 1 -j "$chain"
+  "$ipt" -w "$WAIT" -C "$builtin" -j "$chain" 2>/dev/null ||
+    "$ipt" -w "$WAIT" -I "$builtin" 1 -j "$chain"
 }
 
-fw_up() {
-  local addr
-  addr="$(bridge_addr)"
-  [ -n "$addr" ] || {
-    echo "retronet-fw: $BR has no IPv4 address" >&2
-    exit 1
-  }
-
-  for ipt in iptables $(has6 && echo ip6tables); do
-    for chain in "$FWD" "$IN"; do
-      "$ipt" -N "$chain" 2>/dev/null || true
-      "$ipt" -F "$chain"
-    done
-    # Retronet CT to retronet CT stays allowed: the plane is meant to grow more
-    # than one guest, and br_netfilter (if loaded) puts that traffic in FORWARD.
-    "$ipt" -A "$FWD" -i "$BR" -o "$BR" -j RETURN
-    "$ipt" -A "$FWD" -i "$BR" -j DROP
-    "$ipt" -A "$FWD" -o "$BR" -j DROP
-    ensure_jump "$ipt" FORWARD "$FWD"
-    ensure_jump "$ipt" INPUT "$IN"
-  done
-
+# The complete content of both chains for one family, in the form `iptables -S`
+# prints it. fw_up loads exactly this and fw_verify compares against it.
+fw_rules() {
+  local ipt="$1" addr="$2" i
+  # Retronet CT to retronet CT stays allowed: the plane is meant to grow more
+  # than one guest, and br_netfilter (if loaded) puts that traffic in FORWARD.
+  echo "-A $FWD -i $BR -o $BR -j RETURN"
+  echo "-A $FWD -i $BR -j DROP"
+  echo "-A $FWD -o $BR -j DROP"
   # INPUT: matched on the INTERFACE, never on a source address, because a guest
   # owns its own address and MAC. labhost dials the guests (X pointers, exec
   # agents, probes) from the bridge address, so replies to that address come
   # back; nothing on the retronet may OPEN a connection to labhost. The
   # per-station <TILE>RN-IN chains are a second lock, not this one. IPv6 keeps
   # nothing, because nothing on this plane is configured for it.
-  iptables -A "$IN" -i "$BR" -d "$addr" -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
-  iptables -A "$IN" -i "$BR" -j DROP
-  if has6; then ip6tables -A "$IN" -i "$BR" -j DROP; fi
-
+  if [ "$ipt" = iptables ]; then
+    echo "-A $IN -d $addr/32 -i $BR -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN"
+  fi
+  echo "-A $IN -i $BR -j DROP"
+  for i in $ES40_LINKS; do
+    echo "-A $FWD -i $i -j DROP"
+    echo "-A $FWD -o $i -j DROP"
+    echo "-A $IN -i $i -j DROP"
+  done
   # es40 (tru64, w2kalpha) binds its two serial consoles to every address and
   # has no option for it. Only labhost itself uses them, over loopback.
-  iptables -A "$IN" ! -i lo -p tcp -m multiport --dports "$ES40_SERIAL" -j DROP
+  if [ "$ipt" = iptables ]; then
+    echo "-A $IN ! -i lo -p tcp -m multiport --dports $ES40_SERIAL -j DROP"
+  fi
+}
+
+fw_up() {
+  local addr ipt
+  addr="$(bridge_addr)"
+  [ -n "$addr" ] || {
+    echo "retronet-fw: $BR has no IPv4 address" >&2
+    exit 1
+  }
+  for ipt in iptables $(has6 && echo ip6tables); do
+    # Naming a chain here empties it, and the whole table is committed at once.
+    {
+      echo "*filter"
+      echo ":$FWD - [0:0]"
+      echo ":$IN - [0:0]"
+      fw_rules "$ipt" "$addr"
+      echo "COMMIT"
+    } | "$ipt-restore" --noflush --wait="$WAIT"
+    ensure_jump "$ipt" FORWARD "$FWD"
+    ensure_jump "$ipt" INPUT "$IN"
+  done
+  fw_verify || {
+    echo "retronet-fw: rules did not read back — refusing to report up" >&2
+    exit 1
+  }
+}
+
+# Read the containment back out of the kernel, both families, every rule and in
+# order. Says what is missing; silent when all is well.
+fw_verify() {
+  local addr ipt s chain
+  addr="$(bridge_addr)"
+  [ -n "$addr" ] || {
+    echo "retronet-fw: $BR has no IPv4 address" >&2
+    return 1
+  }
+  for ipt in iptables $(has6 && echo ip6tables); do
+    s="$("$ipt" -w "$WAIT" -S)" || return 1
+    grep -qx -- "-A FORWARD -j $FWD" <<<"$s" && grep -qx -- "-A INPUT -j $IN" <<<"$s" || {
+      echo "retronet-fw: $ipt: the chains are not in use" >&2
+      return 1
+    }
+    for chain in "$FWD" "$IN"; do
+      [ "$(grep -- "^-A $chain " <<<"$s")" = "$(fw_rules "$ipt" "$addr" | grep -- "^-A $chain ")" ] || {
+        echo "retronet-fw: $ipt: $chain differs from what it should be" >&2
+        return 1
+      }
+    done
+  done
+}
+
+# For a station start. Many stations start at once, so repairs take turns.
+fw_ensure() {
+  # No bridge: no station can be attached to it, and there is nothing to guard.
+  ip link show "$BR" >/dev/null 2>&1 || return 0
+  fw_verify 2>/dev/null && return 0
+  exec 9>"$LOCK"
+  flock -w 60 9 || {
+    echo "retronet-fw: another run holds $LOCK" >&2
+    exit 1
+  }
+  fw_verify && return 0
+  echo "retronet-fw: loading the rules again" >&2
+  fw_up
 }
 
 fw_down() {
   for ipt in iptables $(has6 && echo ip6tables); do
-    "$ipt" -D FORWARD -j "$FWD" 2>/dev/null || true
-    "$ipt" -D INPUT -j "$IN" 2>/dev/null || true
+    "$ipt" -w "$WAIT" -D FORWARD -j "$FWD" 2>/dev/null || true
+    "$ipt" -w "$WAIT" -D INPUT -j "$IN" 2>/dev/null || true
     for chain in "$FWD" "$IN"; do
-      "$ipt" -F "$chain" 2>/dev/null || true
-      "$ipt" -X "$chain" 2>/dev/null || true
+      "$ipt" -w "$WAIT" -F "$chain" 2>/dev/null || true
+      "$ipt" -w "$WAIT" -X "$chain" 2>/dev/null || true
     done
   done
 }
@@ -100,16 +175,18 @@ fw_down() {
 fw_status() {
   for chain in FORWARD "$FWD" INPUT "$IN"; do
     echo "== iptables $chain =="
-    iptables -S "$chain" 2>/dev/null || echo "(absent)"
+    iptables -w "$WAIT" -S "$chain" 2>/dev/null || echo "(absent)"
   done
 }
 
 case "${1:-status}" in
   up) fw_up ;;
+  ensure) fw_ensure ;;
+  verify) fw_verify && echo "retronet-fw: $BR contained" ;;
   down) fw_down ;;
   status) fw_status ;;
   *)
-    echo "usage: retronet-fw up|down|status [bridge]" >&2
+    echo "usage: retronet-fw up|ensure|verify|down|status [bridge]" >&2
     exit 2
     ;;
 esac

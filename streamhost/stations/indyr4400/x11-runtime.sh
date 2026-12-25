@@ -103,6 +103,7 @@
 #   IRIS_ASSETS IRIS_BIN IRIS_DISK IRIS_GEOM IRIS_MEM_BANKS IRIS_STATE
 #   IRIS_CI_SOCK IRIS_PTR_MODE IRIS_UID_BASE IRIS_STANDBY_DELAY_S
 #   IRIS_MONITOR_ADDR KH_PROVENANCE IRIS_BASE (rig override)
+#   IRIS_STATE_RW  1 = /state writable, for a bake (SAVEST); default read-only
 #   IRIS_NET  retronet | off (default: the Ethernet cable is unplugged)
 #   IRIS_SEED  bake only: cold boot from the disk.raw.overlay{,.dirty} pair in
 #             this directory instead of from the bare disk asset
@@ -376,7 +377,11 @@ if [ "$NET" = retronet ]; then
   [ -S "$NETSOCK" ] || die "rn-wire.py made no socket at $NETSOCK"
 fi
 
-BINDS=(--bind="$WORK:/work" --bind="$RUN" --bind="$STATE_DIR:/state")
+# The checkpoints are read-only inside: LOADST only reads them. A bake (SAVEST)
+# starts the machine once with IRIS_STATE_RW=1.
+STATE_BIND=(--bind-ro="$STATE_DIR:/state")
+[ "${IRIS_STATE_RW:-0}" = 1 ] && STATE_BIND=(--bind="$STATE_DIR:/state")
+BINDS=(--bind="$WORK:/work" --bind="$RUN" "${STATE_BIND[@]}")
 if [ "$CAPTURE" = shm ]; then
   # THE MAPPING LIVES IN run/, NOT IN THE STATION DIR, and that is not a matter
   # of taste. The fork's publisher creates a mapping by writing a temp file
@@ -412,9 +417,7 @@ nohup systemd-nspawn \
   --directory="$ROOTFS" --read-only \
   --private-users="$UIDBASE:65536" --private-users-ownership=off \
   --private-network \
-  --drop-capability=CAP_SYS_ADMIN,CAP_SYS_MODULE,CAP_SYS_RAWIO,CAP_SYS_PTRACE,CAP_MKNOD,CAP_NET_ADMIN,CAP_NET_RAW,CAP_SYS_BOOT,CAP_SYS_TIME,CAP_AUDIT_WRITE,CAP_AUDIT_CONTROL,CAP_SYS_CHROOT,CAP_SETFCAP,CAP_LINUX_IMMUTABLE \
-  --no-new-privileges=yes \
-  --system-call-filter='~@mount' \
+  "${NSPAWN_HARDEN_ARGS[@]}" \
   --bind-ro=/usr --bind-ro=/etc/ld.so.cache --bind-ro=/etc/alternatives --bind-ro=/etc/fonts \
   --bind-ro="$BIN" --bind-ro="$DISK" \
   "${BINDS[@]}" \
@@ -431,6 +434,7 @@ nohup systemd-nspawn \
   /bin/bash /work/nspawn-inner.sh \
   >"$LOG" 2>&1 </dev/null &
 echo $! >"$NPIDFILE"
+nspawn_limit_userns "$(cat "$NPIDFILE")" || exit 1
 
 alive_or_die() {
   kill -0 "$(cat "$NPIDFILE")" 2>/dev/null || {

@@ -345,9 +345,10 @@ async fn gallery_writer(path: String, shared: Arc<GalleryShared>) {
 }
 
 async fn connect_gallery(path: &str) -> std::io::Result<UnixStream> {
-    let mut stream = tokio::time::timeout(Duration::from_secs(1), UnixStream::connect(path))
-        .await
-        .map_err(|_| std::io::Error::new(std::io::ErrorKind::TimedOut, "connect timeout"))??;
+    let mut stream =
+        tokio::time::timeout(Duration::from_secs(1), crate::station_path::connect(path))
+            .await
+            .map_err(|_| std::io::Error::new(std::io::ErrorKind::TimedOut, "connect timeout"))??;
     let mut hello = [0u8; RECORD_BYTES];
     hello[..4].copy_from_slice(b"GHIN");
     hello[4..6].copy_from_slice(&1u16.to_le_bytes());

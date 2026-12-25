@@ -28,7 +28,11 @@ as `idle` and never counted as a failure — otherwise enabling walk-in would ma
 this check red on a healthy fleet. A clone that IS running is held to exactly
 the same ticket check as a station.
 
-Exit 0 = every running tile would accept its own ticket.
+It also asks every running streamhost process, whoever started it, whether it
+HAS a key: a daemon without one refuses every visitor, and one that was told to
+stay open (`SH_ALLOW_UNTICKETED=1`, a bench rig) is named so nobody forgets it.
+
+Exit 0 = every running tile would accept its own ticket, and no daemon is keyless.
 """
 
 from __future__ import annotations
@@ -92,6 +96,28 @@ def verify(key: bytes, ticket_path: str, tile: str) -> tuple[bool, str]:
     msg = f"v1|{tile}|{exp}|{nonce}".encode()
     want = base64.urlsafe_b64encode(hmac.new(key, msg, hashlib.sha256).digest()).rstrip(b"=").decode()
     return (True, "ok") if hmac.compare_digest(want, sig) else (False, "bad signature")
+
+
+DAEMON_DIR = "/usr/local/lib/streamhost/"
+
+
+def keyless_daemons(proc: Path = Path("/proc")) -> tuple[list[str], list[str]]:
+    """(refusing, open) names of the running daemons that have no key. Reads only
+    whether the key is there; its value is never returned or printed."""
+    refusing, opened = [], []
+    for d in sorted(proc.glob("[0-9]*"), key=lambda p: int(p.name)):
+        try:
+            if not str((d / "exe").readlink()).startswith(DAEMON_DIR):
+                continue
+            raw = (d / "environ").read_bytes().decode("utf-8", "replace")
+        except OSError:
+            continue  # gone already, or not ours to read
+        env = dict(kv.split("=", 1) for kv in raw.split("\0") if "=" in kv)
+        if env.get("SH_SESSION_KEY", "").strip():
+            continue
+        name = f"{env.get('SH_STATION', '?')} (pid {d.name}, udp/{env.get('SH_PORT', '?')})"
+        (opened if env.get("SH_ALLOW_UNTICKETED", "").strip() == "1" else refusing).append(name)
+    return refusing, opened
 
 
 def check_one(key: bytes, name: str, identity: str) -> tuple[bool, str]:
@@ -175,6 +201,13 @@ def main() -> int:
             print(f"  FAIL  {name:<22} {why}{note}")
 
     report_pool(pool)
+
+    refusing, opened = keyless_daemons()
+    for name in opened:
+        print(f"  OPEN  {name} accepts every session (SH_ALLOW_UNTICKETED=1)")
+    for name in refusing:
+        failures.append((name, "daemon has no SH_SESSION_KEY"))
+        print(f"  FAIL  {name} daemon has no SH_SESSION_KEY")
 
     print()
     if failures:

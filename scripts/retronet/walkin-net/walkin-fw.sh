@@ -49,18 +49,29 @@
 #            unlike the retronet, labhost is not a participant here and has no
 #            business receiving a packet from a walk-in clone at all.
 #
-# usage: walkin-fw up|down|verify|status [bridge]      (default bridge: vmbr-wi)
+# The cells' veth ends in labhost's own namespace (wiv<slot>i, wiv<slot>o) are
+# bridge ports and carry nothing for labhost; they are dropped by name too.
+#
+# The chains are replaced in one step (iptables-restore --noflush) and read back.
+# `ensure` is what streamhost@.service runs before a station starts: it verifies,
+# loads the rules once if they are missing, and fails if they still are.
+#
+# usage: walkin-fw up|ensure|verify|down|status [bridge]   (default: vmbr-wi)
 set -euo pipefail
 
 FWD="WALKIN-FWD"
 IN="WALKIN-IN"
 BR="${2:-${WI_BRIDGE:-vmbr-wi}}"
+# Seconds to wait for the xtables lock, which station launchers take all the time.
+WAIT="${WI_IPT_WAIT:-15}"
+LOCK="${WI_FW_LOCK:-/run/walkin-fw.lock}"
 
 has6() { command -v ip6tables >/dev/null 2>&1; }
 
 ensure_jump() {
   local ipt="$1" builtin="$2" chain="$3"
-  "$ipt" -C "$builtin" -j "$chain" 2>/dev/null || "$ipt" -I "$builtin" 1 -j "$chain"
+  "$ipt" -w "$WAIT" -C "$builtin" -j "$chain" 2>/dev/null ||
+    "$ipt" -w "$WAIT" -I "$builtin" 1 -j "$chain"
 }
 
 # Interface-level hardening. Best-effort by design: a kernel without one of
@@ -79,24 +90,17 @@ harden_iface() {
   sysctl -qw "net.ipv6.conf.$BR.disable_ipv6=1" 2>/dev/null || true
 }
 
-fw_up() {
-  harden_iface
-  for ipt in iptables $(has6 && echo ip6tables); do
-    for chain in "$FWD" "$IN"; do
-      "$ipt" -N "$chain" 2>/dev/null || true
-      "$ipt" -F "$chain"
-    done
-  done
-
+# The complete content of both chains for one family, in the form `iptables -S`
+# prints it. fw_up loads exactly this and fw_verify compares against it.
+fw_rules() {
+  local ipt="$1" i
   # FORWARD — nothing routes off this bridge, and nothing routes onto it. The
   # intra-bridge RETURN is dormant on this box (bridge-nf-call-iptables=0 means
   # bridged frames never reach FORWARD at all); it exists so that loading
   # br_netfilter, which drags them in, cannot silently take the corpus web away
   # from every clone. It does NOT weaken clone<->clone: that is stopped at L2,
   # one layer below anything written here.
-  iptables -A "$FWD" -i "$BR" -o "$BR" -j RETURN
-  iptables -A "$FWD" -i "$BR" -j DROP
-  iptables -A "$FWD" -o "$BR" -j DROP
+  #
   # The per-clone cell bridges (wibr<slot>, wi-clonecell.sh) get the same
   # backstop by wildcard. The intra-bridge RETURN keeps guest<->cell-NAT
   # traffic alive if br_netfilter ever loads — same dormant protection as
@@ -104,23 +108,29 @@ fw_up() {
   # actually scope that traffic. Root-namespace labhost never forwards for a
   # cell: the cell's NAT lives inside its namespace, so these drops cost
   # nothing and catch a routing mistake before it becomes a leak.
-  iptables -A "$FWD" -i wibr+ -o wibr+ -j RETURN
-  iptables -A "$FWD" -i wibr+ -j DROP
-  iptables -A "$FWD" -o wibr+ -j DROP
-  # INPUT — labhost receives nothing from this segment, cells included.
-  iptables -A "$IN" -i "$BR" -j DROP
-  iptables -A "$IN" -i wibr+ -j DROP
+  for i in "$BR" wibr+ wiv+; do
+    if [ "$ipt" = iptables ] && [ "$i" != wiv+ ]; then
+      echo "-A $FWD -i $i -o $i -j RETURN"
+    fi
+    echo "-A $FWD -i $i -j DROP"
+    echo "-A $FWD -o $i -j DROP"
+    # INPUT — labhost receives nothing from this segment, cells included.
+    echo "-A $IN -i $i -j DROP"
+  done
+}
 
-  if has6; then
-    ip6tables -A "$FWD" -i "$BR" -j DROP
-    ip6tables -A "$FWD" -o "$BR" -j DROP
-    ip6tables -A "$FWD" -i wibr+ -j DROP
-    ip6tables -A "$FWD" -o wibr+ -j DROP
-    ip6tables -A "$IN" -i "$BR" -j DROP
-    ip6tables -A "$IN" -i wibr+ -j DROP
-  fi
-
+fw_up() {
+  local ipt
+  harden_iface
   for ipt in iptables $(has6 && echo ip6tables); do
+    # Naming a chain here empties it, and the whole table is committed at once.
+    {
+      echo "*filter"
+      echo ":$FWD - [0:0]"
+      echo ":$IN - [0:0]"
+      fw_rules "$ipt"
+      echo "COMMIT"
+    } | "$ipt-restore" --noflush --wait="$WAIT"
     ensure_jump "$ipt" FORWARD "$FWD"
     ensure_jump "$ipt" INPUT "$IN"
   done
@@ -131,32 +141,55 @@ fw_up() {
   }
 }
 
-# Read the containment back out of the kernel. install-then-assume is how a lost
-# xtables race becomes an open plane that every message calls "up".
+# Read the containment back out of the kernel, both families, every rule and in
+# order. install-then-assume is how a lost xtables race becomes an open plane
+# that every message calls "up".
 fw_verify() {
-  local s
-  s="$(iptables -S 2>/dev/null)" || return 1
-  grep -qx -- "-A $FWD -i $BR -j DROP" <<<"$s" || return 1
-  grep -qx -- "-A $FWD -o $BR -j DROP" <<<"$s" || return 1
-  grep -qx -- "-A $FWD -i wibr+ -j DROP" <<<"$s" || return 1
-  grep -qx -- "-A $FWD -o wibr+ -j DROP" <<<"$s" || return 1
-  grep -qx -- "-A $IN -i $BR -j DROP" <<<"$s" || return 1
-  grep -qx -- "-A $IN -i wibr+ -j DROP" <<<"$s" || return 1
-  grep -qx -- "-A FORWARD -j $FWD" <<<"$s" || return 1
-  grep -qx -- "-A INPUT -j $IN" <<<"$s" || return 1
+  local ipt s chain
+  for ipt in iptables $(has6 && echo ip6tables); do
+    s="$("$ipt" -w "$WAIT" -S)" || return 1
+    grep -qx -- "-A FORWARD -j $FWD" <<<"$s" && grep -qx -- "-A INPUT -j $IN" <<<"$s" || {
+      echo "walkin-fw: $ipt: the chains are not in use" >&2
+      return 1
+    }
+    for chain in "$FWD" "$IN"; do
+      [ "$(grep -- "^-A $chain " <<<"$s")" = "$(fw_rules "$ipt" | grep -- "^-A $chain ")" ] || {
+        echo "walkin-fw: $ipt: $chain differs from what it should be" >&2
+        return 1
+      }
+    done
+  done
   # labhost must own no address here: an address would make it a participant,
   # and on a plane that reuses the retronet's numbering it would also be a
   # second route to 10.99.0.0/24.
-  [ -z "$(ip -4 -o addr show "$BR" 2>/dev/null)" ] || return 1
+  [ -z "$(ip -4 -o addr show "$BR" 2>/dev/null)" ] || {
+    echo "walkin-fw: $BR has an address" >&2
+    return 1
+  }
+}
+
+# For a station start. Many stations start at once, so repairs take turns.
+fw_ensure() {
+  # No bridge: no clone can be attached to it, and there is nothing to guard.
+  ip link show "$BR" >/dev/null 2>&1 || return 0
+  fw_verify 2>/dev/null && return 0
+  exec 9>"$LOCK"
+  flock -w 60 9 || {
+    echo "walkin-fw: another run holds $LOCK" >&2
+    exit 1
+  }
+  fw_verify && return 0
+  echo "walkin-fw: loading the rules again" >&2
+  fw_up
 }
 
 fw_down() {
   for ipt in iptables $(has6 && echo ip6tables); do
-    "$ipt" -D FORWARD -j "$FWD" 2>/dev/null || true
-    "$ipt" -D INPUT -j "$IN" 2>/dev/null || true
+    "$ipt" -w "$WAIT" -D FORWARD -j "$FWD" 2>/dev/null || true
+    "$ipt" -w "$WAIT" -D INPUT -j "$IN" 2>/dev/null || true
     for chain in "$FWD" "$IN"; do
-      "$ipt" -F "$chain" 2>/dev/null || true
-      "$ipt" -X "$chain" 2>/dev/null || true
+      "$ipt" -w "$WAIT" -F "$chain" 2>/dev/null || true
+      "$ipt" -w "$WAIT" -X "$chain" 2>/dev/null || true
     done
   done
 }
@@ -170,17 +203,18 @@ fw_status() {
   done
   for chain in FORWARD "$FWD" INPUT "$IN"; do
     echo "== iptables $chain =="
-    iptables -S "$chain" 2>/dev/null || echo "(absent)"
+    iptables -w "$WAIT" -S "$chain" 2>/dev/null || echo "(absent)"
   done
 }
 
 case "${1:-status}" in
   up) fw_up ;;
+  ensure) fw_ensure ;;
   down) fw_down ;;
   verify) fw_verify && echo "walkin-fw: $BR contained (no host address, FORWARD closed, INPUT dropped)" ;;
   status) fw_status ;;
   *)
-    echo "usage: walkin-fw up|down|verify|status [bridge]" >&2
+    echo "usage: walkin-fw up|ensure|verify|down|status [bridge]" >&2
     exit 2
     ;;
 esac

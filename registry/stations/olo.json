@@ -190,7 +190,7 @@
    "deviceSetId": "olo-current",
    "launcher": "streamhost/stations/olo/qemu-streamhost.sh",
    "envFixture": "streamhost/stations/olo/station.env.fixture",
-   "binary": "qemu-system-x86_64",
+   "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
    "machine": "pc-q35-11.0",
    "accel": "kvm",
    "cpu": "host",
@@ -216,7 +216,7 @@
     "-pidfile /data/vms/streamhost/stations/olo/qemu.pid"
    ],
    "sourceDeviceSet": {
-    "binary": "qemu-system-x86_64",
+    "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
     "machine": "pc-q35-11.0",
     "accel": "kvm",
     "cpu": "host",

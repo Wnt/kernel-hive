@@ -150,7 +150,7 @@ impl Mapping {
 /// Open + mmap the producer file, validating the header. `None` while the file
 /// does not exist yet, is too short, or has not been initialised.
 fn try_map(path: &str) -> anyhow::Result<Option<Mapping>> {
-    let f = match std::fs::File::open(path) {
+    let f = match crate::station_path::open_read(path, 0) {
         Ok(f) => f,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(e) => return Err(e).context("open shm framebuffer file"),

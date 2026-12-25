@@ -164,12 +164,28 @@ ctl_reset() {
   if [ "$state" = T ] && { [ -z "${3:-}" ] || tr '\0' ' ' <"/proc/$epid/cmdline" | grep -qF -- "$3"; }; then
     kill -CONT "$epid" 2>/dev/null || true
   fi
-  [ -z "${4:-}" ] || : >"$4"
-  python3 - "$1" "$2" <<'PY'
-import socket, sys, time
-path, verb = sys.argv[1], sys.argv[2]
+  # The mark and the socket are in a directory the emulator's own user can write:
+  # the mark is opened without following a link, and the listener must be that user.
+  python3 -I - "$1" "$2" "${epid:-}" "${4:-}" <<'PY'
+import os, socket, stat, struct, sys, time
+path, verb, pid, mark = sys.argv[1:5]
+try:
+    owner = os.stat(f"/proc/{int(pid)}").st_uid
+except (OSError, ValueError):
+    print("no running emulator in mame.pid"); sys.exit(1)
+if mark:
+    try:
+        fd = os.open(mark, os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o644)
+    except OSError as e:
+        print(f"mark {mark}: {e.strerror}"); sys.exit(1)
+    regular = stat.S_ISREG(os.fstat(fd).st_mode); os.close(fd)
+    if not regular:
+        print(f"mark {mark}: not a regular file"); sys.exit(1)
 def talk(cmd, timeout=10):
     s = socket.socket(socket.AF_UNIX); s.settimeout(timeout); s.connect(path)
+    peer = struct.unpack("3i", s.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))[1]
+    if peer != owner:
+        raise PermissionError(f"listener uid {peer}, emulator uid {owner}")
     f = s.makefile("rwb"); f.readline()
     f.write((cmd + "\n").encode()); f.flush()
     reply = f.readline().decode().strip(); s.close()
@@ -456,8 +472,11 @@ case "$RESETMODE" in
         [ -f "$TDIR/sta/$DRV/golden.sta" ] && [ -n "$TPL" ] &&
         [ -n "$ESTATE" ] && [ "$ESTATE" != T ] && [ "$ESTATE" != t ]; then
         OUT="hook not armed for pid ${EPID:-?}"
-        if [ "$(cat "$TDIR/media-reset.armed" 2>/dev/null)" = "armed $EPID" ] &&
-          OUT="$(bash "$TDIR/media-hook.sh" --media-reset "$TDIR" "$CTL" golden 2>&1)"; then
+        # an isolated station's emulator keeps its files in $TDIR/emu
+        HDIR="$TDIR"
+        [ -d "$TDIR/emu" ] && HDIR="$TDIR/emu"
+        if [ "$(timeout 2 head -c 64 "$HDIR/media-reset.armed" 2>/dev/null)" = "armed $EPID" ] &&
+          OUT="$(bash "$TDIR/media-hook.sh" --media-reset "$HDIR" "$CTL" golden 2>&1)"; then
           echo "reset $OSID: OK (mamectl $OUT on $TILEDIR, in-process)"
           exit 0
         fi

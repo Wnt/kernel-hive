@@ -57,14 +57,14 @@ warm_scanner() {
     r="$(api state 2>/dev/null | python3 -c 'import json,sys; print((json.load(sys.stdin).get("scan") or {}).get("state") or "")' 2>/dev/null || true)"
     [ "$r" = running ] || break
   done
-  api state >"$STATE/ck-scan.json"
-  api scans >"$STATE/ck-scans.json"
+  api state >"$CK_WORK/ck-scan.json"
+  api scans >"$CK_WORK/ck-scans.json"
   api glass -X POST -H 'Content-Type: application/json' -d '{"original":null}' >/dev/null || {
     echo "checkpoint: REFUSED: cannot take the document off the glass" >&2
     return 1
   }
-  api originals >"$STATE/ck-originals.json"
-  python3 - "$STATE/ck-scan.json" "$STATE/ck-scans.json" "$STATE/ck-originals.json" "$UI_PORT" "$(($(date +%s) - t0))" <<'PYSCAN' || return 1
+  api originals >"$CK_WORK/ck-originals.json"
+  python3 - "$CK_WORK/ck-scan.json" "$CK_WORK/ck-scans.json" "$CK_WORK/ck-originals.json" "$UI_PORT" "$(($(date +%s) - t0))" <<'PYSCAN' || return 1
 import json, sys, urllib.request
 st, scans, orig = (json.load(open(p)) for p in sys.argv[1:4])
 port, took = sys.argv[4], sys.argv[5]
@@ -196,9 +196,9 @@ sys.exit(1 if bad else 0)'
 }
 # The checks before the capture, on a fresh picture of the panel and the state.
 ck_check() {
-  api screen.png >"$STATE/ck-screen.png"
-  api state >"$STATE/ck-state.json"
-  python3 - "$STATE/ck-state.json" "$STATE/ck-screen.png" "$CKPT.home.png" "$PACE" <<'PYCHECK'
+  api screen.png >"$CK_WORK/ck-screen.png"
+  api state >"$CK_WORK/ck-state.json"
+  python3 - "$CK_WORK/ck-state.json" "$CK_WORK/ck-screen.png" "$CKPT.home.png" "$PACE" <<'PYCHECK'
 import json, os, shutil, struct, sys, zlib
 
 def png_rgb(path):
@@ -276,6 +276,9 @@ PYCHECK
 }
 recapture() {
   local ck_tmp="$STATE/ck.new" prev a b t
+  # What this script itself writes goes to a directory of root's, not into the unit's;
+  # a refusal leaves it for its panel picture.
+  CK_WORK="$(mktemp -d "/run/kh-$ID-ck.XXXXXX")"
   [ -n "$CKPT" ] || {
     echo "checkpoint: HPM477_CHECKPOINT is empty for $ID" >&2
     return 2
@@ -295,7 +298,7 @@ recapture() {
       echo "checkpoint: try $try: halted or not responsive (the panel: /run/kh-$ID.ck-not-responsive-$try.png, kept: the next launch replaces the unit dir); power-cycling" >&2
       continue
     fi
-    if [ -n "$(python3 -c 'import json,sys
+    if [ -n "$(as_unit python3 -I -c 'import json,sys
 d=json.load(open(sys.argv[1])); print(1 if d.get("resumed_from") else "")' "$STATE/unit/live/state.json")" ]; then
       echo "checkpoint: the unit resumed instead of cold-booting; refusing" >&2
       return 1
@@ -323,9 +326,9 @@ d=json.load(open(sys.argv[1])); print(1 if d.get("resumed_from") else "")' "$STA
     # is behind sooner than the old guest-time wait), so it is looked at again
     # until HPM477_CK_HOME_WAIT_S (60) have passed.
     t="$(date +%s)"
-    until ck_check 2>"$STATE/ck-check.err"; do
+    until ck_check 2>"$CK_WORK/ck-check.err"; do
       if [ ! -e "$CKPT.home.png" ] || [ $(($(date +%s) - t)) -ge "${HPM477_CK_HOME_WAIT_S:-60}" ]; then
-        cat "$STATE/ck-check.err" >&2
+        cat "$CK_WORK/ck-check.err" >&2
         return 1
       fi
       sleep 2
@@ -337,12 +340,12 @@ d=json.load(open(sys.argv[1])); print(1 if d.get("resumed_from") else "")' "$STA
     # case as a firmware error above: power-cycle and try again.
     rm -rf "$ck_tmp"
     if python3 -I "$PKG/hw-emu/harness/live/live.py" checkpoint --unit "$STATE/unit" --dir "$ck_tmp" \
-      2>"$STATE/ck-save.err"; then
-      cat "$STATE/ck-save.err" >&2 # e.g. its warning when saved without wifi_started
+      2>"$CK_WORK/ck-save.err"; then
+      cat "$CK_WORK/ck-save.err" >&2 # e.g. its warning when saved without wifi_started
       ok=1
       break
     fi
-    sed 's/^/checkpoint: REFUSED by the harness (live.py checkpoint): /' "$STATE/ck-save.err" >&2
+    sed 's/^/checkpoint: REFUSED by the harness (live.py checkpoint): /' "$CK_WORK/ck-save.err" >&2
     rm -rf "$ck_tmp"
     echo "checkpoint: try $try: the harness refused to save; power-cycling" >&2
   done
@@ -355,7 +358,7 @@ d=json.load(open(sys.argv[1])); print(1 if d.get("resumed_from") else "")' "$STA
   rm -rf "$ck_tmp"
   chown -R "root:$RUN_USER" "$CKPT.new"
   chmod -R u=rwX,g=rX,o= "$CKPT.new"
-  cp "$STATE/ck-screen.png" "$CKPT.new/screen-at-checkpoint.png"
+  cp "$CK_WORK/ck-screen.png" "$CKPT.new/screen-at-checkpoint.png"
   # Box-local sidecar: Ready's guest time and how far past it the capture was
   # (checkpoint.json vclock_ns is the capture's guest time).
   printf '{"ready_vclock_s": %s, "after_ready_s_at_wifi": %s, "wifi_started": %s, "backstop_after_ready_s": %s}\n' \
@@ -372,11 +375,11 @@ d=json.load(open(sys.argv[1])); print(1 if d.get("resumed_from") else "")' "$STA
   echo "checkpoint: installed $CKPT; proving the resume" >&2
   t="$(date +%s)"
   restart_station
-  if [ "$(python3 -c 'import json,sys
+  if [ "$(as_unit python3 -I -c 'import json,sys
 d=json.load(open(sys.argv[1])); print((d.get("resumed_from") or {}).get("dir") or "")' "$STATE/unit/live/state.json" 2>/dev/null)" = "$CKPT" ] &&
     wait_responsive 120 && resumed_past_ap; then
     echo "checkpoint: PROVEN: resumed from $CKPT, responsive $(($(date +%s) - t)) s after the restart, firmware.wifi_started resumed, no firmware.error" >&2
-    rm -rf "$CKPT.prev"
+    rm -rf "$CKPT.prev" "$CK_WORK"
     return 0
   fi
   echo "checkpoint: the new checkpoint did NOT resume; it is kept as $CKPT.failed" >&2

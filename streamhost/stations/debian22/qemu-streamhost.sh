@@ -60,7 +60,7 @@ fi
 rm -f "$T/qmp.sock" "$T/reset-hmp.sock" "$T/qemu.pid"
 
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
-nohup qemu-system-x86_64 \
+nohup /opt/qemu-station/bin/qemu-system-x86_64 \
   -name streamhost-debian22 \
   -nodefaults \
   -enable-kvm -machine pc-i440fx-11.0 -cpu host \

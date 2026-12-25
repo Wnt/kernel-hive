@@ -174,6 +174,18 @@ if [[ "${#ranges[@]}" -eq 0 ]]; then
   examined="$hand_n"
 fi
 
+# --- private values: every push, whoever wrote the commits --------------------
+# Before the trailer check below, on purpose: the repo is public, and a value of
+# this installation is just as published in a hand-written commit.
+if have python3; then
+  if [[ "${#ranges[@]}" -gt 0 ]] && ! python3 scripts/lint/private-values.py "${ranges[@]}"; then
+    echo "pre-push-gate: BLOCKED — the pushed range carries a value from registry/local.env"
+    exit 1
+  fi
+else
+  echo "pre-push-gate: SKIPPED private-values, no python3"
+fi
+
 if [[ "$gate_needed" != "1" && "${GATE_FULL:-0}" != "1" ]]; then
   # Say what actually happened. "No Claude-session commits" is only honest when
   # commits were READ; if the range could not be determined, the skip is an

@@ -12,9 +12,9 @@ constraints that shaped the design:
   router is opened or forwarded.
 - **The public door is not the LAN door.** What the internet can reach is a
   second, purpose-built sshd that accepts exactly one key and nothing else.
-- **One-file revocation.** Cutting every cloud agent off is truncating one
-  `authorized_keys` and restarting one unit. It never disturbs how you, or
-  anything on the LAN, reach labhost.
+- **One-command revocation.** `scripts/cloud-agents/revoke.sh` cuts every cloud
+  agent off. It never disturbs how you, or anything on the LAN, reach labhost,
+  and it leaves the public gallery up.
 
 ## Shape
 
@@ -134,17 +134,36 @@ variables.
 
 ## Revoking
 
-Fastest, total, and safe for the LAN:
+From CT950 or a workstation on the LAN, never through the tunnel:
 
 ```bash
-ssh lab 'systemctl stop forwarder-agent sshd-cloud-agent'
+ssh lab 'bash -s' < scripts/cloud-agents/revoke.sh
 ```
 
-The public port disappears from the VPS the moment the agent disconnects.
-To keep the endpoint but drop one identity, remove its line from
+It empties `authorized_keys`, ends the sessions that came in on `:2222`, takes
+the ssh entry out of `FORWARDER_TUNNELS` and disables `sshd-cloud-agent`. The
+gallery is away for the few seconds the agent restarts; open it once afterwards.
+Undo by re-running the installer with a new key.
+
+Two shortcuts that are wrong:
+
+- **Do not stop `forwarder-agent`.** The public gallery rides the same agent and
+  goes off the internet with it. On an install whose unit still says
+  `Requires=sshd-cloud-agent.service`, stopping the ssh endpoint does the same.
+- **Stopping `sshd-cloud-agent` alone does not end open sessions**
+  (`KillMode=process`), and neither does removing a key.
+
+What the script cannot undo: anything an agent started outside its session (a
+systemd unit, a cron line, a key added elsewhere). If the key was stolen rather
+than retired, treat labhost itself as compromised.
+
+To drop one identity and keep the endpoint, remove its line from
 `/etc/cloud-agent-ssh/authorized_keys` (or re-run the installer with the new key
-set — it *replaces* the file rather than appending, so upstream removal is a
-real revocation) and `systemctl reload sshd-cloud-agent`.
+set — it *replaces* the file rather than appending). It is read at every login,
+so no reload is needed; end that identity's open sessions as the script does.
+
+The endpoint gives a shell and `scp`/`sftp`. TCP, socket, agent and X11
+forwarding are off (`DisableForwarding`).
 
 Rotate by generating a new keypair, re-running `install-box-endpoint.sh`, and
 updating `LAB_SSH_KEY` in the Jules config. The old key stops working at the

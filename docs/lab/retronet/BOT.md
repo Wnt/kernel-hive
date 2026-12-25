@@ -10,7 +10,7 @@ Two systemd units on labhost, both caged:
 
 | Unit | What | Endpoint |
 |---|---|---|
-| `retronet-llm` | llama.cpp `llama-server`, CPU-only | `127.0.0.1:8091`, OpenAI-compatible |
+| `retronet-llm` | llama.cpp `llama-server`, CPU-only | unix socket `/run/retronet-llm/llm.sock`, OpenAI-compatible; no network of its own |
 | `retronet-bot` | OSCAR/ICQ client: greeter + partner | outbound to `10.99.0.2:5190` and to the LLM. Listens on nothing |
 
 ```bash
@@ -43,7 +43,7 @@ Peak RSS is `systemd MemoryPeak` after loading the model and serving a request.
 | Qwen3-30B-A3B-Instruct-2507 (MoE) | 17.28 GiB | 17.73 ± 0.56 | 8.48 ± 0.26 | 24.15 ± 1.53 | 7.40 ± 0.51 | 15.06 GB |
 
 Reproduce: `ssh lab '/data/kernel-hive/scripts/retronet/llm/bench.sh'`
-(llama.cpp b10516, build `b95502ba9`).
+(measured on llama.cpp b10516, build `b95502ba9`).
 
 Two things in that table are worth stopping on. The **30B MoE decodes about as
 fast as a 3B dense model** — that is the whole point of a 3B-active mixture —
@@ -75,12 +75,13 @@ lines: point `RN_LLM_MODEL` at the 30B GGUF (already downloaded) and raise
 
 ### llama.cpp: pinned release, not a local build
 
-`install-llm.sh` fetches the **pinned** `b10516` ubuntu-x64 release tarball and
+`install-llm.sh` fetches the **pinned** `b13559` ubuntu-x64 release tarball and
 verifies its sha256 before unpacking. That tarball ships one ggml CPU backend
 per microarchitecture and dispatches at load time, so this Skylake-SP Xeon picks
 `libggml-cpu-skylakex.so` and gets its AVX-512 path — the same thing a local
 `-march=native` build would produce, without putting cmake and a toolchain on
-the Proxmox host. Bumping versions is `LLAMA_TAG` + `LLAMA_SHA256`.
+the Proxmox host. Bumping versions is `LLAMA_TAG` + `LLAMA_SHA256`; the server reads text that
+visitors typed, so bump it with every review of the retronet's services.
 
 ### The cage, and why each bar is there
 
@@ -242,17 +243,16 @@ run and holds no box-side state, so `--apply` is safe to re-run at any time.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `RN_BOT_SERVER` | `10.99.0.2:5190` | the **labhost door** (5190). Never 5191 — that door advertises `10.0.2.100` as BOS, which only a slirp guest can route |
+| `RN_BOT_SERVER` | `10.99.0.2:5190` | the **labhost door** (5190). The bot makes its second (BOS) connection to this same address, whatever the server advertises |
 | `RN_BOT_UIN` | `10000` | the bot's account |
 | `RN_BOT_PERSONAS` | derived from `roster.json` | comma-separated `uin:station` — **do not hand-maintain**, see *Who gets greeted* below |
 | `RN_BOT_GREET_DELAY` | `30` | seconds between sign-on and hello |
 | `RN_BOT_MAX_CHARS` | `200` | reply cap |
-| `RN_BOT_LLM_URL` | `http://127.0.0.1:8091` | any OpenAI-compatible endpoint |
+| `RN_BOT_LLM_URL` | `unix:/run/retronet-llm/llm.sock` | any OpenAI-compatible endpoint (`http://host:port` needs an `IPAddressAllow=` drop-in) |
 | `RN_BOT_LLM_TIMEOUT` | `60` | wall clock; past it, ELIZA answers. Raised from 20 so a cold or slow reply waits for the model rather than falling back |
 | `RN_BOT_LLM_CONCURRENCY` | `2` | in-flight LLM calls; matches the 2 worker threads and llama-server's 2 slots, so two near-simultaneous messages (one visitor across two OSes) both reach the model; a rarer 3rd queues for a worker rather than falling back |
 | `RN_BOT_RATE_BURST` / `_WINDOW` | `8` / `60` | per-peer token bucket |
 | `RN_BOT_TYPE_CPS` / `_BASE` / `_MAX` | `14` / `1.2` / `9` | the pacer |
-| `RN_BOT_BOS_HOST` | unset | force the BOS reconnect host when the advertised one is not routable from here |
 
 ### Who gets greeted
 
@@ -368,7 +368,7 @@ What is proven here is that the server and the bot do their part.
 # is it up
 ssh lab 'systemctl status retronet-llm retronet-bot --no-pager'
 ssh lab 'journalctl -u retronet-bot -n 40 --no-pager'
-ssh lab 'curl -s http://127.0.0.1:8091/v1/models'
+ssh lab 'curl -s --unix-socket /run/retronet-llm/llm.sock http://localhost/v1/models'
 
 # both reply paths, no OSCAR server needed
 ssh lab 'python3 /data/retronet/bot/bot.py --selftest'

@@ -144,7 +144,7 @@
       "deviceSetId": "os213-isapc-cirrus-640x480",
       "launcher": "streamhost/stations/os213/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/os213/station.env.fixture",
-      "binary": "qemu-system-i386",
+      "binary": "/opt/qemu-station/bin/qemu-system-i386",
       "machine": "isapc",
       "accel": "kvm",
       "cpu": "486",
@@ -167,7 +167,7 @@
         "-pidfile /data/vms/streamhost/stations/os213/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "qemu-system-i386",
+        "binary": "/opt/qemu-station/bin/qemu-system-i386",
         "machine": "isapc",
         "accel": "kvm",
         "cpu": "486",

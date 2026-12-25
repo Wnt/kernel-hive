@@ -56,10 +56,48 @@ class LauncherNetworkTest(unittest.TestCase):
             vn.validate_net([row], errors, root)
             self.assertEqual(len(errors), 1)
             (root / "t").mkdir()
-            net = "  -netdev user,id=n0,restrict=on,guestfwd=tcp:10.0.2.9:80-cmd:true \\\n"
+            net = "  -netdev user,id=n0,restrict=on,ipv6=off,guestfwd=tcp:10.0.2.9:80-cmd:true \\\n"
             (root / "t/qemu-streamhost.sh").write_text(HEAD + net + TAIL)
             errors = []
             vn.validate_net([], errors, root)
+            self.assertEqual(len(errors), 1)
+
+    def test_a_guestfwd_needs_ipv6_off(self) -> None:
+        net = '  -netdev user,id=n0,restrict=on%s,guestfwd=tcp:10.0.2.2:80-cmd:"$DIAL" -device e1000,netdev=n0 \\\n'
+        self.assertEqual(problems(net % ""), 1)
+        self.assertEqual(problems(net % ",ipv6=off"), 0)
+
+    def test_control_ports_are_unix_sockets(self) -> None:
+        net = "  -nic none \\\n"
+        for port in (
+            "-monitor tcp:127.0.0.1:7112,server,nowait",
+            "-serial telnet::4000,server",
+            "-gdb tcp::1234",
+            "-chardev socket,id=m,host=0.0.0.0,port=4444,server=on",
+            "-vnc 0.0.0.0:1",
+            "-vnc :1",
+            "-display vnc=:1",
+        ):
+            self.assertEqual(problems(f"{net}  {port} \\\n"), 1, port)
+        for port in (
+            '-monitor unix:"$D/hmp.sock",server=on,wait=off',
+            "-serial chardev:ser0 -chardev socket,id=ser0,path=$D/s,server=on",
+            '-display none -vnc "unix:$VNC"',
+            "-display vnc=127.0.0.1:1",
+        ):
+            self.assertEqual(problems(f"{net}  {port} \\\n"), 0, port)
+
+    def test_a_hostfwd_names_loopback(self) -> None:
+        for host, count in (("127.0.0.1", 0), ("", 1), ("0.0.0.0", 1)):
+            net = f"  -netdev user,id=n0,restrict=on,hostfwd=tcp:{host}:5816-:22 \\\n"
+            self.assertEqual(problems(net), count, host)
+
+    def test_setup_scripts_are_read_too(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "t").mkdir()
+            (Path(tmp) / "t/golden-bake.sh").write_text(HEAD + TAIL)
+            errors: list[str] = []
+            vn.validate_net([], errors, Path(tmp))
             self.assertEqual(len(errors), 1)
 
     def test_fsuae_needs_a_network_namespace(self) -> None:

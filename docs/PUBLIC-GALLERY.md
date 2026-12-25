@@ -46,7 +46,25 @@ others, which is why all three exist.
 **1. The session gate** (`scripts/serve/auth/gate.py`). The public listener is
 default-deny: only the login page, its assets and `/auth/*` are reachable
 without a session. A browser navigating in gets a 302 to `/login`; a fetch gets
-a 401.
+a 401. Every role but `admin` is an **allowlist** (`auth/gate.py`,
+`auth/audience.py`), so a route added to the server is closed until it is named.
+`scripts/test_route_audience.py` is the whole policy as one table — each route
+and the widest audience it has — and it fails when a route in the source is
+missing from it.
+
+`OSG_ANON_COLLECTION=1` on the serving unit opens the **listed** stations' streams
+(`/os/<id>`, `/signal/<id>.json`, `/webrtc/<id>/offer`) to callers with no
+session, and nothing else: hidden stations, reset, the printer's hardware plane,
+reports and staged builds stay as they are. It is off by default.
+
+What holds for every request and response on **both** listeners is
+`scripts/serve/http_guard.py`: one plain reading of the path (dot segments,
+backslashes, control characters and encoded separators are a 400); a connection
+that carries a second request only after a plain GET or HEAD; writes only from the
+gallery's own pages (`Origin`); no CORS header; and the security headers. The
+Content-Security-Policy allows the inline scripts of a document by the hash of the
+bytes actually served, so editing `spa/index.html` needs no second change; an
+inline event handler or a script from another host will not run.
 
 The client-debug plane is split by DIRECTION, and the two halves sit on
 opposite sides of this gate:
@@ -55,8 +73,8 @@ opposite sides of this gate:
   me?" — is reachable by **any authenticated session**. Every visitor tab
   registers, so any session can be debugged, which is the whole point: the
   visitor whose stream just died is the one worth reaching, and they are never
-  an operator. Polling confers nothing — it READS the operator's queue, and a
-  tab acts on a command only when that command is addressed to it.
+  an operator. Polling confers nothing — the tab names its session id and the
+  station it has open, and is answered with the live commands addressed to it.
 * **`POST /clientcmd/admin`** — the enqueue, which is what ISSUES a command
   including arbitrary-JS `eval` — is in `BLOCKED_PREFIXES` and returns a flat
   404 here. Issuing is a box-side act: it needs a loopback peer *and* the
@@ -86,9 +104,12 @@ mints a short-lived HMAC ticket per connect and streamhost refuses any session
 whose path does not carry a live one for that station.
 
 The ticket rides the signaling doc's existing `path` field, so the UI needed no
-change. It is minted for LAN callers too — a station with `SH_SESSION_KEY` set
-refuses unticketed sessions from **any** source, so minting only for the public
-listener would have taken the LAN gallery down.
+change. It is minted for LAN callers too — a daemon refuses unticketed sessions
+from **any** source, so minting only for the public listener would have taken the
+LAN gallery down. A daemon started **without** `SH_SESSION_KEY` refuses every
+session; a bench rig with no gateway opts out with `SH_ALLOW_UNTICKETED=1`.
+Stations get the key from the `streamhost@` drop-in and walk-in clones from the
+broker, both out of `/etc/osgallery/stream-ticket.env`.
 
 ## Who gets in
 
@@ -99,8 +120,10 @@ gallery" window closes on use rather than staying open until someone remembers.
 
 Everyone after that needs an invite an admin issues at `/admin`. The name and
 role are baked into the invite, so using one cannot promote anybody. Roles are
-`admin` (also manages people) and `viewer` (the gallery). The last admin cannot
-be deleted or demoted. The one exception is box-side, not a browser session:
+`admin` (also manages people) and `viewer` (the gallery). An admin always signs in
+with a passkey: an admin's invite opens the passkey ceremony, once, instead of a
+session, and only somebody who has a passkey can be made an admin. The last admin
+cannot be deleted or demoted. The one exception is box-side, not a browser session:
 `POST /auth/invite/issue`, gated identically to `/clientcmd/admin` (loopback
 peer plus the operator token) and forced to `role: "viewer"`, lets automation
 such as `scripts/dev/sim-invite-rotate.sh` refresh a standing credential with
@@ -124,7 +147,8 @@ This makes the URL a bearer token, so it is bounded on three sides:
 
 * it expires (`INVITE_TTL_SECS`, 7 days) and an admin can revoke it sooner —
   `/admin` shows whether anyone has opened it yet, which is what tells you
-  whether revoking will lock somebody out;
+  whether revoking will lock somebody out. Revoking also ends every session the
+  link opened; a session opened with a passkey stays;
 * while the account has no passkey, its **session is capped at the invite's own
   expiry**, so access cannot outlive the link that granted it (a 30-day session
   minted on the invite's last day would have made the countdown a lie);
@@ -134,9 +158,9 @@ This makes the URL a bearer token, so it is bounded on three sides:
   address bar: this link is meant to be kept and re-opened.
 
 Deleting a person kills their link: the URL will not silently re-create the
-account you just removed. And an invite has exactly one route in (`/auth/invite/
-enter`) — the passkey ceremony refuses invite codes outright, so no stale client
-can make a second account from a link that already has one.
+account you just removed. And a viewer's invite has exactly one route in
+(`/auth/invite/enter`) — the passkey ceremony refuses its code outright, so no
+stale client can make a second account from a link that already has one.
 
 ## A second device for the same person
 

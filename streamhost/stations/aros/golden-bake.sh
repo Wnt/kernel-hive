@@ -19,7 +19,7 @@ VNC="$BASE/vnc.sock"
 MACHINE="pc-i440fx-11.0"
 BOOT_TIMEOUT="${BOOT_TIMEOUT:-120}"
 SHELL_TIMEOUT="${SHELL_TIMEOUT:-20}"
-QEMU_BIN="${QEMU_BIN:-qemu-system-x86_64}"
+QEMU_BIN="${QEMU_BIN:-/opt/qemu-station/bin/qemu-system-x86_64}"
 KEEP_BAKE=0
 
 stop_qemu() {
@@ -216,6 +216,7 @@ nice -n15 "$QEMU_BIN" \
   -usb -device usb-tablet,id=tab0 \
   -display none -vnc "unix:$VNC" \
   -audiodev none,id=snd0 -device AC97,audiodev=snd0 \
+  -net nic -net user,restrict=on \
   -qmp "unix:$QMP,server=on,wait=off" \
   -pidfile "$PIDFILE" \
   >"$BASE/golden-bake.log" 2>&1 &

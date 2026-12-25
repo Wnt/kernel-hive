@@ -103,12 +103,14 @@ arbitrary. Do not re-expand this file; put the detail there.
 | Fix a station that freezes or will not connect | `ssh lab 'python3 /data/vms/streamhost/serve/check-stream-tickets.py'` |
 | Which emulator runs a given OS, with what settings | [`docs/lab/research/vom-reference.md`](docs/lab/research/vom-reference.md) — BEFORE spending an agent on recon |
 | Add a new OS station (10-minute procedure is §0) | [`docs/lab/ADD-NEW-OS-PLAYBOOK.md`](docs/lab/ADD-NEW-OS-PLAYBOOK.md) |
+| Start an emulator (never as root) | [`docs/lab/ISOLATION.md`](docs/lab/ISOLATION.md) — `kh-emu-run` |
 | Migrate a kiosk to trixie | [`docs/lab/MIGRATION-WAVE-BRIEF.md`](docs/lab/MIGRATION-WAVE-BRIEF.md) |
 | Build the daemon, a guest, or the UI | [`scripts/README.md`](scripts/README.md) |
 | Work on the public gallery or passkeys | [`docs/PUBLIC-GALLERY.md`](docs/PUBLIC-GALLERY.md). **Never `rm auth-state.json`** |
 | Know whether a feature is used, or where a flow breaks | [`docs/ANALYTICS.md`](docs/ANALYTICS.md); `scripts/dev/reach-report.py` |
 | Drill into ONE session's journey, or read a flame graph | `/admin/observability` (admin-only); [`docs/lab/TRACE-CONTEXT.md`](docs/lab/TRACE-CONTEXT.md) for how a trace crosses processes |
 | Measure performance | [`docs/lab/MEASUREMENT-METHODOLOGY.md`](docs/lab/MEASUREMENT-METHODOLOGY.md) |
+| Change what labhost accepts from a network interface, or its ssh login rule | [`docs/lab/HOST-FIREWALL.md`](docs/lab/HOST-FIREWALL.md) — never without its timer |
 | Get a cloud agent onto labhost | [`docs/lab/CLOUD-AGENTS.md`](docs/lab/CLOUD-AGENTS.md) |
 | Find anything else | [`docs/README.md`](docs/README.md) |
 

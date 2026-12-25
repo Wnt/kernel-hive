@@ -126,7 +126,10 @@ bake() {
   # host end BARE), which is exactly why rn-tapnet.sh up is the post-restore hook.
   local ext=()
   [ "${NEXTSTEP_NET:-on}" = on ] && ext=(--external "veth[$RN_VETH_INN]:$RN_VETH_OUT")
-  criu dump -t "$p" -D "$img" -o dump.log --shell-job --file-locks \
+  # From inside the emulator's own mount namespace (the launcher's jail): criu
+  # then finds nothing to record about mounts, and the image restores into a new
+  # jail as it did into this one.
+  nsenter --mount --target "$p" -- criu dump -t "$p" -D "$img" -o dump.log --shell-job --file-locks \
     --manage-cgroups=ignore --leave-running "${ext[@]}"
   rc=$?
   t1="$(date +%s.%N)"

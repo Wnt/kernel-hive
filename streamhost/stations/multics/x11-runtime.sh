@@ -189,9 +189,7 @@ nohup systemd-nspawn \
   --directory="$ROOTFS" --volatile=overlay \
   --private-users="$UIDBASE:65536" --private-users-ownership=off \
   --private-network \
-  --drop-capability=CAP_SYS_ADMIN,CAP_SYS_MODULE,CAP_SYS_RAWIO,CAP_SYS_PTRACE,CAP_MKNOD,CAP_NET_ADMIN,CAP_NET_RAW,CAP_SYS_BOOT,CAP_SYS_TIME,CAP_AUDIT_WRITE,CAP_AUDIT_CONTROL,CAP_SYS_CHROOT,CAP_SETFCAP,CAP_LINUX_IMMUTABLE \
-  --no-new-privileges=yes \
-  --system-call-filter='~@mount' \
+  "${NSPAWN_HARDEN_ARGS[@]}" \
   --bind-ro="$ASSETS/bin" \
   --bind-ro="$ASSETS/media" \
   --bind="$BASE/work:/work" \
@@ -210,6 +208,7 @@ nohup systemd-nspawn \
   /work/nspawn-inner.sh \
   >"$BASE/multics.log" 2>&1 </dev/null &
 echo $! >"$NPIDFILE"
+nspawn_limit_userns "$(cat "$NPIDFILE")" || exit 1
 
 # Multics reaches its answering service in ~52 s from a clean RPV (MEASURED
 # 2026-09-20T08:58:32Z: TCP/6180 open at +4 s, `as_init_: Multics MR12.8;

@@ -117,6 +117,15 @@ remove_old_hostonly() {
   ip addr flush dev "$NIC_H" 2>/dev/null || true
 }
 
+# Turn off IPv6 and router discovery on one interface, and read both back. A
+# kernel without IPv6 has nothing to turn off.
+no_ipv6() {
+  local d="/proc/sys/net/ipv6/conf/$1"
+  [ -d /proc/sys/net/ipv6 ] || return 0
+  sysctl -qw "net.ipv6.conf.$1.accept_ra=0" "net.ipv6.conf.$1.disable_ipv6=1" || return 1
+  [ "$(cat "$d/accept_ra")" = 0 ] && [ "$(cat "$d/disable_ipv6")" = 1 ]
+}
+
 do_up() {
   [ "$(id -u)" = 0 ] || die "must run as root"
   for n in "$NIC_G" "$NIC_H"; do
@@ -141,9 +150,13 @@ do_up() {
   # the bridge).
   ethtool -K "$NIC_H" tx off rx off >/dev/null 2>&1 || true
   ethtool -K "$NIC_G" tx off rx off >/dev/null 2>&1 || true
-  # IPv6 off on the bridge-port end for good measure (retronet-fw drops vmbr-rn
-  # IPv6 anyway); the guest end is pure pcap, no host stack rides it.
-  sysctl -qw "net.ipv6.conf.$NIC_H.disable_ipv6=1" 2>/dev/null || true
+  # No IPv6 on either end, set before the link comes up. The guest end is an
+  # interface of labhost like any other: es40 only reads and writes raw frames on
+  # it, so labhost itself must have no address there and learn no route from it.
+  local n
+  for n in "$NIC_G" "$NIC_H"; do
+    no_ipv6 "$n" || die "could not turn IPv6 off on $n — refusing to bring it up"
+  done
   # Enslave the host end to the retronet bridge — the whole point of this swap.
   # Idempotent: `master` is a no-op if already set, and re-homes if it drifted.
   local cur
@@ -179,7 +192,10 @@ do_show() {
   ip -br addr show "$NIC_H" 2>/dev/null || echo "$NIC_H: absent"
   ip -br addr show "$NIC_G" 2>/dev/null || echo "$NIC_G: absent"
   echo "master=$(basename "$(readlink "/sys/class/net/$NIC_H/master" 2>/dev/null || echo none)")"
-  echo "disable_ipv6=$(cat "/proc/sys/net/ipv6/conf/$NIC_H/disable_ipv6" 2>/dev/null || echo '?')"
+  local n
+  for n in "$NIC_G" "$NIC_H"; do
+    echo "$n disable_ipv6=$(cat "/proc/sys/net/ipv6/conf/$n/disable_ipv6" 2>/dev/null || echo '?')"
+  done
   iptables -w "$IPT_WAIT" -S "$IN_CHAIN" 2>/dev/null || echo "(no $IN_CHAIN)"
   iptables -w "$IPT_WAIT" -S INPUT | grep -- "$IN_CHAIN" || echo "(INPUT not hooked)"
 }

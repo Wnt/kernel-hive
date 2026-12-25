@@ -39,10 +39,7 @@ WORK="${WORK:-/data/vms/sandbox/build-$OS_ID}"
 QMP="$WORK/qmp.sock"
 PIDFILE="$WORK/qemu.pid"
 EVIDENCE="$WORK/evidence"
-QEMU_PREFIX="${QEMU_PREFIX:-/opt/qemu-m68k}"
-QEMU="$QEMU_PREFIX/bin/qemu-system-m68k"
-FORK_URL="${FORK_URL:-https://github.com/Wnt/qemu.git}"
-FORK_BRANCH="${FORK_BRANCH:-kernel-hive}"
+QEMU=/opt/qemu-m68k/bin/qemu-system-m68k
 
 ROM_SHA=05ad753fb594e656cf078023ec189e09e2a7655a780de993b75b8c51ed6b09ca
 ROM_URL=https://archive.org/download/800_20250604/800.ROM
@@ -135,25 +132,11 @@ phase_qemu() {
     log "qemu-system-m68k already at $QEMU"
     return 0
   }
-  log "building qemu-system-m68k from $FORK_URL@$FORK_BRANCH"
-  local src="$WORK/qemu-src"
-  [ -d "$src" ] || git clone -q --branch "$FORK_BRANCH" --depth 1 "$FORK_URL" "$src"
-  # Not on the fork yet: a reset of a paused guest, and an abort on opcode 00c0.
-  local p patches
-  patches="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../streamhost/qemu-patches" && pwd)"
-  for p in "$patches"/0013-*.patch "$patches"/0014-*.patch; do
-    git -C "$src" apply --reverse --check "$p" 2>/dev/null && continue
-    git -C "$src" apply "$p" || die "$(basename "$p") does not apply"
-  done
-  mkdir -p "$src/build"
-  (cd "$src/build" && ../configure \
-    --target-list=m68k-softmmu --enable-slirp --enable-dbus-display \
-    --disable-docs --disable-gtk --disable-sdl --disable-vnc --disable-spice \
-    --disable-opengl --disable-werror --disable-tools --prefix="$QEMU_PREFIX" \
-    >"$WORK/configure.log" 2>&1) || die "configure failed; see $WORK/configure.log"
-  (cd "$src/build" && nice -n 15 ninja qemu-system-m68k >"$WORK/ninja.log" 2>&1) ||
-    die "build failed; see $WORK/ninja.log"
-  install -Dm755 "$src/build/qemu-system-m68k" "$QEMU"
+  # Source commit, patches and switches: the `m68k` row of that script.
+  local script
+  script="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../provision" && pwd)/build-station-qemu.sh"
+  WORK="$WORK/qemu-build" "$script" build m68k
+  WORK="$WORK/qemu-build" "$script" install m68k
   # The fork's fast-poll patch must survive on a non-x86 target; it is
   # arch-neutral (ui/console.c + ui/dbus-listener.c) but assume nothing.
   strings "$QEMU" | grep -q SH_DBUS_UPDATE_MS ||

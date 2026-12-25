@@ -21,6 +21,10 @@ After=network.target
 Type=simple
 EnvironmentFile=/data/vms/streamhost/stations/%i/station.env
 ExecStart=/usr/local/lib/streamhost/stations/%i/current
+# No guest starts unless labhost's side of the museum networks is closed. Both
+# read the rules back from the kernel and load them again if they are missing.
+ExecStartPre=/usr/local/sbin/retronet-fw ensure
+ExecStartPre=/usr/local/sbin/walkin-fw ensure
 ExecStartPre=/data/vms/streamhost/build/streamhost/scripts/ensure-station-qemu.sh %i
 # The machines that boot cold on every start (multics, mvs38, vax43bsd) take
 # about 85 s on a busy box. systemd's default limit of 90 s killed them mid-boot

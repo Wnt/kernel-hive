@@ -187,9 +187,9 @@ emit toaruos \
 #   tile boots haiku-persist.qcow2 (-boot c, ide — via --disk-raw so it lands in
 #   the media slot exactly as baked); loadvm needs exactly this device set.
 emit haiku \
-  --tile haiku --vmid 107 --udp 54107 --pointer abs --audio on --audio-dev \
-  hda --input-dev usb --mem 2048 --smp 2 --machine pc-i440fx-11.0 --cpu host \
-  --vga none --fps 30 --disk-raw \
+  --tile haiku --isolated --vmid 107 --udp 54107 --pointer abs --audio on \
+  --audio-dev hda --input-dev usb --mem 2048 --smp 2 --machine \
+  pc-i440fx-11.0 --cpu host --vga none --fps 30 --disk-raw \
   "-drive file=/data/vms/streamhost/stations/haiku/haiku-persist.qcow2,format=qcow2,if=ide" \
   --boot c --extra \
   "-device VGA,id=vga0,edid=on,xres=1920,yres=1200 -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:5807-:22 -device e1000,netdev=n0" \
@@ -222,7 +222,7 @@ emit helenos \
   usb --mem 512 --smp 1 --machine pc-i440fx-11.0 --cpu qemu32 --vga std \
   --fps 30 --cdrom /data/gallery-guests/HelenOS/HelenOS-0.14.1-ia32.iso \
   --boot d --extra \
-  "-drive file=/data/vms/streamhost/stations/helenos/golden.qcow2,if=ide,index=0,media=disk" \
+  "-drive file=/data/vms/streamhost/stations/helenos/golden.qcow2,if=ide,index=0,media=disk,format=qcow2" \
   --env-append-file "$T/helenos/station.env.fixture" --loadvm-launch \
   /data/vms/streamhost/stations/helenos/golden.qcow2
 
@@ -427,7 +427,7 @@ emit os2warp \
 
 # qnx (VMID 112) — QNX 6.5 LiveCD, Cirrus VGA, AC97, TABLET-FREE (PS/2 relative).
 #   VERBATIM LAUNCHER: golden.qcow2 (ide, the savevm store — the LiveCD still
-#   boots via -boot d) + the legacy HMP monitor on tcp 7112 (bring-up guest
+#   boots via -boot d) + the legacy HMP monitor on hmp.sock (bring-up guest
 #   keystrokes). Re-baked 2026-07-15 (docs/guests/qnx.md "LIVE PROMOTION"): the
 #   usb-tablet made qemu_input_is_absolute() true and dbus RelMotion refuse,
 #   freezing the pointer; the tablet-free golden is 1024x768 Photon with

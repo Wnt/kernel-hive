@@ -28,6 +28,11 @@ mine" — the same rule as AGENTS.md rule 7, applied to a filename.
 | 0016 | `ppc-decrementer-pending-over-loadvm` | `macosx`, `macos9` — a snapshot taken with the decrementer interrupt pending restored a guest with no clock (not yet on the fork) |
 | 0017 | `openpic-lines-over-loadvm` | `macosx`, `macos9` — an external interrupt pending at the snapshot was lost, and the restored guest's network card stayed deaf (not yet on the fork; every `mac99` and OpenPIC station is exposed) |
 | 0018 | `ui-absolute-pointer-when-any-tablet` | `macosx` — a visitor's pointer did not move when the guest had polled the built-in USB mouse last (not yet on the fork) |
+| 0019 | `vga-panning-buffer-follows-width` | every build — backport of upstream `3ecb483c` (v11.0.4): the VGA panning buffer always fits the current scanline |
+| 0020 | `vga-separate-text-geometry-cache` | every build — backport of upstream `fa6a6ab7` (v11.0.5): text mode keeps its own size cache and always matches the console surface |
+
+`0019` and `0020` belong in **every** QEMU a station runs. Drop them when the base
+version is v11.0.5 or newer. They change display code only: no vmstate, no device.
 
 Retired numbers are **not** reissued: `0009` and `0010` stay struck through so a
 reference to them in an old report or registry field still resolves.
@@ -51,9 +56,21 @@ independently applicable — worse than naming what the thing actually is:
 patch and takes **no** number; a new *device* takes the next number. If you are
 adding a `layout=` or a `publish=` value, you are in the first case.
 
-Next free: **0017**. Add your row in the same commit that adds the patch, so the
+Next free: **0021**. Add your row in the same commit that adds the patch, so the
 number and the claim land together rather than the claim living in someone's
 chat scrollback.
+
+## The station binary: `/opt/qemu-station`
+
+Stations on the stock machine types do not run the Proxmox package. They run
+`/opt/qemu-station/bin/qemu-system-{x86_64,i386}`: the same package source
+(11.0.2-1, its whole quilt series, its configure switches) plus `0001`-`0003`,
+`0019` and `0020`, with its own copy of the package's firmware under
+`/opt/qemu-station/share/kvm`. The package serves other projects' VMs on the same
+host and can now be upgraded without touching a museum checkpoint, and the other
+way round. Source, patches and hardening switches of each build:
+`scripts/provision/build-station-qemu.sh`. libslirp is linked in statically at a
+pinned version, so one binary is one file and rollback is one `mv`.
 
 ## Patch vs. fork — which one to edit
 

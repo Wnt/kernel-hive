@@ -307,6 +307,15 @@ absolute path of every open file — the disk, the log, the binary — and the
 network namespace by name, so a golden baked on a bring-up rig cannot be copied
 onto the station. Bake it where it will run.
 
+**Privileges.** The emulator runs as `nsexhibit` with no supplementary groups
+and `no_new_privs`, in its own mount namespace: of `/data` it sees its station
+directory and its assets, and `/tmp`, `/run` and `/home` are empty. criu restores
+the groups the image names, so an image must name none:
+`criu-clear-groups.py <golden>/img` empties the list and changes nothing else
+(`--check` only reports). The launcher checks the running process after every
+start and does not serve one with groups. The bake dumps from inside the
+emulator's mount namespace. `run/` is made anew, owned by root, at every launch.
+
 **Provenance is a triple.** `state/golden/provenance.md5` carries the emulator
 binary's md5 and the launcher refuses a restore that does not match, because a
 rebuild orphans every image: golden + binary + device set are ONE combination.

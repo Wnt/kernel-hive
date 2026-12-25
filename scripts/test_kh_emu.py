@@ -1,0 +1,179 @@
+"""kh-emu-run: what a command line becomes, and what the runner refuses."""
+
+from __future__ import annotations
+
+import os
+import socket
+import struct
+import sys
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).parent / "host"))
+
+from kh_emu import cli, helpers, plan, qcow2  # noqa: E402
+
+
+def planned(*args: str, cwd: str = "/d", **kw) -> plan.Plan:
+    p = plan.Plan(station="x", directory="/d", slot=7, argv=["/usr/bin/qemu-system-i386", *args], **kw)
+    return plan.build(p, cwd, {}, [])
+
+
+class QemuPlanTest(unittest.TestCase):
+    def test_host_ends_become_descriptors(self) -> None:
+        p = planned(
+            "-qmp", "unix:/d/qmp.sock,server=on,wait=off", "-monitor", "unix:/d/hmp,server,nowait",
+            "-chardev", "socket,id=s,path=com1.sock,server=on,wait=off", "-serial", "chardev:s",
+            "-netdev", "tap,id=n,ifname=t0,script=no,downscript=no", "-pidfile", "/d/qemu.pid",
+        )  # fmt: skip
+        kinds = [("unix", "/d/qmp.sock"), ("unix", "/d/hmp"), ("unix", "/d/com1.sock"), ("tap", "t0")]
+        self.assertEqual(p.fds, kinds)
+        self.assertEqual(p.pidfile, "/d/qemu.pid")
+        text = " ".join(p.argv)
+        self.assertNotIn("/d/", text)
+        self.assertNotIn("script", text)
+        self.assertIn("tap,id=n,fd=@FD3@", text)
+        self.assertIn("-sandbox on,", text)
+
+    def test_disks_and_kvm(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("a", "b", "c"):
+                Path(tmp, name).write_bytes(b"\0" * 512)
+            p = planned(
+                "-drive", "file=a,format=raw,if=ide", "-drive", f"file={tmp}/b,readonly=on", "-cdrom", "c",
+                "-machine", "pc,accel=kvm", cwd=tmp,
+            )  # fmt: skip
+            self.assertEqual(p.rw, [f"{tmp}/a"])
+            self.assertEqual(p.ro, [f"{tmp}/b", f"{tmp}/c"])
+        self.assertEqual(p.devices, ["/dev/kvm"])
+        self.assertEqual(planned("-accel", "tcg").devices, [])
+
+    def test_forwarded_ports(self) -> None:
+        p = planned("-netdev", "user,id=n,restrict=on,hostfwd=tcp:127.0.0.1:5807-:22")
+        self.assertEqual((p.ports, p.inet), ([5807], True))
+
+    def test_refused(self) -> None:
+        for args in (
+            ("-virtfs", "local,path=/"),
+            ("-netdev", "user,id=n"),
+            ("-netdev", "user,id=n,restrict=on,guestfwd=tcp:10.0.2.9:1-cmd:x"),
+            ("-netdev", "user,id=n,restrict=on,hostfwd=tcp:0.0.0.0:1-:22"),
+            ("-netdev", "bridge,id=n"),
+            ("-netdev", "tap,id=n"),
+            ("-chardev", "socket,id=s,host=127.0.0.1,port=1"),
+            ("-chardev", "pipe,id=s,path=/d/p"),
+            ("-serial", "/dev/ttyS0"),
+            ("-drive", "file=nbd:127.0.0.1:1"),
+            ("-blockdev", "file,filename=/d/x"),
+            ("-daemonize",),
+        ):
+            with self.subTest(args=args), self.assertRaises(plan.PlanError):
+                planned(*args)
+
+    def test_slot_and_uids(self) -> None:
+        self.assertEqual((planned().uid, planned().relay_uid), (400007, 401031))
+        for slot in (0, 1024):
+            with self.assertRaises(plan.PlanError):
+                plan.build(plan.Plan("x", "/d", slot, ["/usr/bin/true"]), "/", {}, [])
+
+
+class OtherEmulatorPlanTest(unittest.TestCase):
+    def test_environment(self) -> None:
+        env = {"MAME_SHM_PATH": "/d/fb", "SH_SESSION_KEY": "s", "KH_API_TOKEN": "s", "HOME": "/root", "LD_PRELOAD": "x"}
+        p = plan.build(plan.Plan("x", "/d", 7, ["/opt/m/bin/m"]), "/", env, [])
+        own = {"HOME": "/tmp", "PATH": "/usr/bin:/bin"}
+        self.assertEqual(p.env, {"MAME_SHM_PATH": "/d/fb", **own})
+        self.assertEqual(p.ro, ["/opt/m"])
+
+    def test_named_media_stays_below_the_media_roots(self) -> None:
+        words = ["-rompath", "/etc/passwd", "/root", "/data/vms/streamhost/assets/../../../etc/passwd", "/data/isos"]
+        self.assertEqual(plan.named_media(words, set()), [])
+
+
+def image(path: Path, backing: str = "", data_file: bool = False) -> None:
+    head = struct.pack(">4sIQI", b"QFI\xfb", 3, 512 if backing else 0, len(backing)).ljust(72, b"\0")
+    head += struct.pack(">Q", 4 if data_file else 0)
+    path.write_bytes(head.ljust(512, b"\0") + backing.encode().ljust(512, b"\0"))
+
+
+class BackingChainTest(unittest.TestCase):
+    def test_chain(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            image(root / "base.qcow2")
+            image(root / "mid.qcow2", "base.qcow2")
+            image(root / "top", f"{tmp}/mid.qcow2")
+            self.assertEqual(qcow2.chain(str(root / "top"), (tmp,)), [f"{tmp}/mid.qcow2", f"{tmp}/base.qcow2"])
+            image(root / "over", f"{tmp}/_disk_image")
+            image(root / "_disk_image")
+            with self.assertRaises(ValueError):
+                qcow2.chain(str(root / "over"), (tmp,))
+            with mock.patch.object(qcow2, "BASE_IMAGES", {os.path.realpath(root / "_disk_image")}):
+                self.assertEqual(qcow2.chain(str(root / "over"), ()), [f"{tmp}/_disk_image"])
+            for bad in ("/etc/passwd", "nbd://h/x", "json:{}", "../../etc/passwd"):
+                image(root / "bad", bad)
+                with self.subTest(bad=bad), self.assertRaises(ValueError):
+                    qcow2.chain(str(root / "bad"), (tmp,))
+
+
+class HelperTest(unittest.TestCase):
+    def test_export_links_only_a_file_of_the_emulator(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp, "emu")
+            work.mkdir()
+            self.assertFalse(helpers.export(str(work), tmp, "fb", os.getuid()))
+            (work / "fb").write_text("x")
+            self.assertTrue(helpers.export(str(work), tmp, "fb", os.getuid()))
+            self.assertTrue(os.path.samefile(work / "fb", Path(tmp, "fb")))
+            (work / "ln").symlink_to("/etc/passwd")
+            with self.assertRaises(RuntimeError):
+                helpers.export(str(work), tmp, "ln", os.getuid())
+            self.assertFalse(os.path.lexists(Path(tmp, "ln")))
+
+    def test_relay_passes_bytes_both_ways_and_ends_with_the_emulator(self) -> None:
+        # Same namespace here, so the listener hands out what it accepts on another port.
+        server = socket.create_server(("127.0.0.1", 0))
+        front = socket.create_server(("127.0.0.1", 0))
+
+        class Front:
+            """The listener, claiming the inner server's port as its own."""
+
+            fileno, accept, setblocking = front.fileno, front.accept, front.setblocking
+            getsockname = staticmethod(server.getsockname)
+
+        read, write = os.pipe()  # readable once closed, as a pidfd is once the process ends
+        thread = threading.Thread(target=helpers.relay, args=(read, [Front()]), daemon=True)
+        thread.start()
+        client = socket.create_connection(front.getsockname())
+        inner, _ = server.accept()
+        payload = os.urandom(300_000)
+        for sender, receiver in ((client, inner), (inner, client)):
+            threading.Thread(target=sender.sendall, args=(payload,)).start()
+            got = b""
+            while len(got) < len(payload):
+                got += receiver.recv(65536)
+            self.assertEqual(got, payload)
+        os.close(write)
+        thread.join(5)
+        self.assertFalse(thread.is_alive())
+        for each in (client, inner, server, front):
+            each.close()
+
+
+class CommandLineTest(unittest.TestCase):
+    def test_slot_comes_from_the_station_port(self) -> None:
+        options, command = cli.parse(["x", "--", "qemu-system-i386", "-m", "4"])
+        self.assertEqual(command, ["qemu-system-i386", "-m", "4"])
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "station.env").write_text("SH_FPS=30\nSH_PORT=54187\n")
+            self.assertEqual(cli.slot_of(options, tmp), 187)
+            Path(tmp, "station.env").write_text("SH_PORT=8443\n")
+            with self.assertRaises(plan.PlanError):
+                cli.slot_of(options, tmp)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -184,7 +184,7 @@
  "ui": "other",
  "network": {
   "status": "host-only",
-  "note": "The printer's NIC on the persistent tap hpm477rn0, owned by the static user hpemu and enslaved to the OFFLINE retronet bridge vmbr-rn (streamhost/stations/hpm477/rn-tapnet.sh, `up` from the launcher; QEMU opens it itself via the front end's `--net tap --tap hpm477rn0 --unit-addr 10.99.0.50`). DHCP-reserved 10.99.0.50/24 for the unit's own synthetic EEPROM MAC (real value only in the gitignored local.env as RN_HPM477_MAC), DNS 10.99.0.2, NO router option -> no default route; guard chain HPM477RN-IN drops what the printer starts toward labhost. It serves raw 9100, LPD 515, IPP 631 and HTTP 80/8080 to retronet guests on the `print` plane; labhost-initiated connections (the /mfp route's print, the front end's --unit-addr) are allowed. See docs/guests/hpm477.md."
+  "note": "The printer and its front end run in a network namespace of their own (kh-hpm477, streamhost/stations/hpm477/rn-netns.sh): the printer's tap0 (user hpemu; `--net tap --tap tap0 --unit-addr 10.99.0.50`) and the front end's 10.99.0.250 on one small bridge, whose uplink hpm477rn0 is a port of the OFFLINE retronet bridge vmbr-rn (rn-tapnet.sh). labhost's loopback, the LAN and its routes are not in the namespace. DHCP-reserved 10.99.0.50/24 for the unit's own synthetic EEPROM MAC (real value only in the gitignored local.env as RN_HPM477_MAC), DNS 10.99.0.2, NO router option -> no default route; guard chains HPM477RN-IN and HPM477UI-IN drop what the printer and its front end start toward labhost. It serves raw 9100, LPD 515, IPP 631 and HTTP 80/8080 to retronet guests on the `print` plane; the gallery server asks the front end on labhost's loopback through a socket proxy. See docs/guests/hpm477.md."
  },
  "reset": {
   "stationDir": "hpm477",
@@ -210,7 +210,7 @@
   ],
   "address": "10.99.0.50",
   "addressing": "dhcp",
-  "link": "tap hpm477rn0 on vmbr-rn",
+  "link": "veth hpm477rn0 on vmbr-rn",
   "guard": "HPM477RN-IN",
   "joined": "2026-12-20",
   "doc": "docs/lab/retronet/STATION-hpm477.md"

@@ -15,7 +15,8 @@ can run, and how to drive it), [`GATEWAY.md`](GATEWAY.md) (the server).
 |---|---|
 | retronet address | `10.99.0.50`, **dhcp** |
 | MAC | fleet scheme `52:54:00:52:4e:<last IP octet>`. Real value box-local in gitignored `registry/local.env` as `RN_HPM477_MAC`; the committed launcher and `rn-tapnet.sh` carry the scrubbed placeholder `02:00:00:00:00:77` and read the one line at boot. **It lives in the golden's device vmstate, so changing it needs a cold re-bake** |
-| tap / bridge | `hpm477rn0` on `vmbr-rn`, persistent, created + guarded by `streamhost/stations/hpm477/rn-tapnet.sh up` from the launcher on every start |
+| link / bridge | veth `hpm477rn0` on `vmbr-rn`, the uplink of the station's network namespace `kh-hpm477`; made by `rn-netns.sh up` and guarded by `rn-tapnet.sh up` (both in `streamhost/stations/hpm477/`) from the launcher on every start |
+| front end | `10.99.0.250`, in the same namespace (guard chain `HPM477UI-IN`) |
 | guard chain | `HPM477RN-IN` — ESTABLISHED,RELATED RETURN, everything the guest opens toward labhost DROP, hooked into `INPUT` on both the guest IP and the guest MAC |
 | ICQ | UIN `(no ICQ plane)`, nickname `hpm477`, password in `registry/local.env` as `RETRONET_ICQ_HPM477_PASS` |
 | joined | 2026-12-20 |

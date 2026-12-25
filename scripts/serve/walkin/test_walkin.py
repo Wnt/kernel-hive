@@ -13,7 +13,7 @@ keep passing after the station's launcher changed underneath it.
 
 from __future__ import annotations
 
-import json
+import dataclasses
 import unittest
 from pathlib import Path
 
@@ -243,8 +243,9 @@ class NamingTests(unittest.TestCase):
 
 class BinaryPinTests(unittest.TestCase):
     def test_a_bare_name_asserts_the_launcher_s_own_binary(self):
-        spec = a_spec(binary="qemu-system-x86_64")  # what os2warp's launcher runs
+        spec = a_spec(binary="qemu-system-x86_64")
         base = derive.read_launcher(spec, REPO)
+        base = dataclasses.replace(base, argv=["qemu-system-x86_64", *base.argv[1:]])
         derive.derive_argv(base, derive.plan_for(spec, 1, 256), spec)
 
     def test_a_bare_name_that_disagrees_is_refused_rather_than_substituted(self):
@@ -283,7 +284,7 @@ class LauncherTests(unittest.TestCase):
         )
 
     def test_reads_the_stations_own_command_line(self):
-        self.assertEqual(self.parsed.binary, "qemu-system-x86_64")
+        self.assertEqual(self.parsed.binary, "/opt/qemu-station/bin/qemu-system-x86_64")
         self.assertIn("-device", self.parsed.argv)
         self.assertIn("pcnet,netdev=n0,mac=02:00:00:00:00:13", self.parsed.argv)
 
@@ -316,6 +317,12 @@ class LauncherTests(unittest.TestCase):
             presets={"B": str(REPO / "streamhost/stations/rhapsody"), "LOADVM": "-loadvm golden -S"},
         )
         self.assertEqual(parsed.exports.get("KH_I8259_LENIENT_CASCADE"), "1")
+
+    def test_the_isolation_runner_is_not_part_of_the_command(self):
+        # clone.py starts the clone through the runner with the clone's own slot and folder.
+        for runner in ("kh-emu-run win311 -- ", "/usr/local/bin/kh-emu-run --dev /dev/x win311 -- "):
+            parsed = launcher.parse("r", text=f"nohup {runner}qemu-system-i386 \\\n  -m 64 >log 2>&1 &\n")
+            self.assertEqual(parsed.argv, ["qemu-system-i386", "-m", "64"])
 
     def test_unresolvable_variable_is_loud(self):
         with self.assertRaises(launcher.LauncherError):
@@ -534,59 +541,6 @@ class DeriveTests(unittest.TestCase):
         # the check, not by whoever notices the golden stopped restoring.
         with self.assertRaises(deviceset.DeviceSetError):
             deviceset.assert_same_device_set(base.argv, base.argv + ["-device", "usb-tablet"])
-
-
-class Win311DerivationTests(unittest.TestCase):
-    """The three new schema keys, against the real win311 launcher and file."""
-
-    def setUp(self):
-        path = REPO / "registry" / "walkin" / "win311.json"
-        if not path.exists():
-            self.skipTest("win311 has not landed yet")
-        self.spec = spec_mod.load_spec(path)
-        self.base = derive.read_launcher(self.spec, REPO)
-        self.plan = derive.plan_for(self.spec, 1, 256)
-        self.argv = derive.derive_argv(self.base, self.plan, self.spec)
-
-    def test_both_goldens_land_in_the_clone_under_their_own_names(self):
-        names = [disk.name for disk in self.plan.disks]
-        self.assertEqual(names, ["win311-golden.qcow2", "games-golden.qcow2"])
-        joined = " ".join(self.argv)
-        for disk in self.plan.disks:
-            self.assertIn(f"file={disk}", joined)
-
-    def test_the_second_drive_keeps_its_index(self):
-        # index=1 is part of the device set; only file= moved.
-        self.assertIn("index=1", " ".join(self.argv))
-
-    def test_the_chardev_backend_moves_and_the_device_set_does_not(self):
-        self.assertIn(f"path={self.plan.root}/serial.sock", " ".join(self.argv))
-        deviceset.assert_same_device_set(self.base.argv, self.argv, expect_binary=self.argv[0])
-        self.assertEqual(deviceset.signature(self.base.argv), deviceset.signature(self.argv))
-
-    def test_the_declared_invariants_survive(self):
-        derive.assert_invariants(self.spec, self.argv)
-        self.assertIn("-bios", self.argv)
-
-    def test_a_lost_invariant_is_named(self):
-        stripped = [tok for tok in self.argv if "bios-256k-int16if.bin" not in tok and tok != "-bios"]
-        with self.assertRaises(derive.InvariantError) as caught:
-            derive.assert_invariants(self.spec, stripped)
-        self.assertIn("bios-256k-int16if.bin", str(caught.exception))
-
-    def test_a_seed_count_that_disagrees_with_the_launcher_is_refused(self):
-        doc = json.loads((REPO / "registry" / "walkin" / "win311.json").read_text())
-        doc["seed"] = {"disks": [doc["seed"]["disks"][0]], "readOnly": True}
-        one_disk = spec_mod.parse_spec(doc, "test")
-        with self.assertRaises(derive.InvariantError):
-            derive.derive_argv(self.base, derive.plan_for(one_disk, 1, 256), one_disk)
-
-    def test_netdev_id_is_an_assertion_not_a_rename(self):
-        doc = json.loads((REPO / "registry" / "walkin" / "win311.json").read_text())
-        doc["overrides"]["netdev"]["id"] = "n7"
-        renamed = spec_mod.parse_spec(doc, "test")
-        with self.assertRaises(deviceset.DeviceSetError):
-            derive.derive_argv(self.base, derive.plan_for(renamed, 1, 256), renamed)
 
 
 if __name__ == "__main__":

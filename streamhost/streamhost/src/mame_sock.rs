@@ -55,7 +55,6 @@ use std::time::Duration;
 
 use tokio::io::{AsyncBufReadExt, BufReader, Lines};
 use tokio::net::unix::{OwnedReadHalf, OwnedWriteHalf};
-use tokio::net::UnixStream;
 use tokio::sync::Notify;
 use tokio::time::Instant;
 
@@ -533,7 +532,7 @@ type ModuleLines = Lines<BufReader<OwnedReadHalf>>;
 /// Connect and verify the module's banner. The HELLO must arrive within 1 s and
 /// parse as mamectl/1, else the peer is not (a compatible) ctlsock module.
 async fn connect_mamectl(path: &str) -> std::io::Result<(ModuleLines, OwnedWriteHalf)> {
-    let stream = tokio::time::timeout(Duration::from_secs(1), UnixStream::connect(path))
+    let stream = tokio::time::timeout(Duration::from_secs(1), crate::station_path::connect(path))
         .await
         .map_err(|_| std::io::Error::new(std::io::ErrorKind::TimedOut, "connect timeout"))??;
     let (rd, wr) = stream.into_split();

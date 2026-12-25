@@ -16,8 +16,8 @@
 # Xeon D-2146NT wants — and it means no cmake/toolchain on the Proxmox host.
 set -euo pipefail
 
-LLAMA_TAG="${LLAMA_TAG:-b10516}"
-LLAMA_SHA256="f263a91280471b4c33c4999d7c76259c0f3a0a53a0b3e692b2c0b84380137a35"
+LLAMA_TAG="${LLAMA_TAG:-b13559}"
+LLAMA_SHA256="d631ae492143ce7c059d2625c33a729a91aa22a75b2c14392dee2ccea6b79ecb"
 RN_LLM_HOME="${RN_LLM_HOME:-/data/retronet/llm}"
 # The pick: see the bench table in docs/lab/retronet/BOT.md.
 DEFAULT_MODEL="Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
@@ -103,8 +103,6 @@ if [ "$APPLY" = 1 ]; then
   else
     cat >/etc/retronet/llm.env <<EOF
 # retronet-llm knobs. THE model choice lives here; the unit file has no defaults.
-RN_LLM_HOST=127.0.0.1
-RN_LLM_PORT=8091
 RN_LLM_MODEL=$RN_LLM_HOME/models/$DEFAULT_MODEL
 RN_LLM_ALIAS=retronet
 # Keep in step with CPUQuota= in the unit: 400% == 4 threads.
@@ -115,20 +113,22 @@ EOF
     say "wrote /etc/retronet/llm.env"
   fi
 else
-  say "PLAN: write /etc/retronet/llm.env (model=$DEFAULT_MODEL, port 8091, -t 4)"
+  say "PLAN: write /etc/retronet/llm.env (model=$DEFAULT_MODEL, -t 4)"
 fi
 
 step "unit"
 do_or_plan install -m 0644 "$UNIT_SRC" /etc/systemd/system/retronet-llm.service
 do_or_plan systemctl daemon-reload
-do_or_plan systemctl enable --now retronet-llm.service
+do_or_plan systemctl enable retronet-llm.service
+# restart, not `enable --now`: a re-run must pick up a new build or unit
+do_or_plan systemctl restart retronet-llm.service
 if [ "$APPLY" = 1 ]; then
   for _ in $(seq 1 60); do
-    curl -fsS -m 2 http://127.0.0.1:8091/health >/dev/null 2>&1 && break
+    curl -fsS -m 2 --unix-socket /run/retronet-llm/llm.sock http://localhost/health >/dev/null 2>&1 && break
     sleep 2
   done
   printf '\n'
   systemctl --no-pager --lines=3 status retronet-llm.service || true
-  curl -fsS -m 5 http://127.0.0.1:8091/v1/models || say "NOT READY — journalctl -u retronet-llm"
+  curl -fsS -m 5 --unix-socket /run/retronet-llm/llm.sock http://localhost/v1/models || say "NOT READY — journalctl -u retronet-llm"
   printf '\n'
 fi

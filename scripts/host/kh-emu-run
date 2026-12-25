@@ -1,0 +1,12 @@
+#!/usr/bin/python3 -I
+"""Start a station's emulator confined. docs/lab/ISOLATION.md; the code is scripts/host/kh_emu/."""
+
+import os
+import sys
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, HERE if os.path.isdir(os.path.join(HERE, "kh_emu")) else "/usr/local/lib/kh-emu")
+
+from kh_emu.cli import main  # noqa: E402
+
+sys.exit(main(sys.argv[1:]))

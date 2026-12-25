@@ -343,8 +343,8 @@ bash bring-up-all.sh                 # ordered boot: launch each tile's QEMU (pi
                                      # then start the HTTPS serve plane
 ```
 
-- **Patched QEMU (prerequisite for Phase 5).** Tiles run on the box's
-  `pve-qemu-kvm` (11.0.2-1, apt-held). It is patched from source by
+- **Patched QEMU (prerequisite for Phase 5).** The package
+  `pve-qemu-kvm` (11.0.2-1, apt-held) is patched from source by
   `scripts/provision/build-pve-qemu-fastpoll.sh`, which appends the streamhost quilt
   patches after the final numbered pve patch: fast-poll `pve/0047`
   (`SH_DBUS_UPDATE_MS` display capture), serial-Sphinx `pve/0048`, and the
@@ -357,6 +357,11 @@ bash bring-up-all.sh                 # ordered boot: launch each tile's QEMU (pi
   rollback, `dpkg -i` the patched deb, then relaunch tiles per
   `streamhost/qemu-patches/README.md` (running QEMUs keep the old binary until
   relaunch).
+- **Station QEMU binaries (prerequisite for Phase 5).** The launchers start
+  `/opt/qemu-station/bin/qemu-system-*`, not the package's binary. Build and place
+  it with `scripts/provision/build-station-qemu.sh build station` and
+  `… install station`; `list` names the other builds. The package (and its hold)
+  then only matters to the Proxmox side of the host and to `qemu-img`.
 - **`streamhost/stations-manifest.sh`** is generated from the production entries in
   the canonical registry; it invokes `streamhost/scripts/streamhost-station.sh` per tile to emit
   `/data/vms/streamhost/stations/<tile>/`. It does NOT start anything. **Every tile now

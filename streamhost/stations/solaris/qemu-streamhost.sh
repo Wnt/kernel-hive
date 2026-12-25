@@ -41,7 +41,7 @@
 set -euo pipefail
 D="${D:-/data/vms/streamhost/stations/solaris}"
 DISK="${DISK:-$D/solariscde-golden.qcow2}"
-QEMU="${QEMU:-/usr/bin/qemu-system-x86_64}"
+QEMU="${QEMU:-/opt/qemu-station/bin/qemu-system-x86_64}"
 QEMU_DATA="${QEMU_DATA:-/data/vms/streamhost/qemu-gallery-hid/pc-bios}"
 VMID="${VMID:-100}"
 [ -x "$QEMU" ] || {

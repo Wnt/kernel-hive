@@ -178,9 +178,7 @@ nohup systemd-nspawn \
   --directory="$ROOTFS" --volatile=overlay \
   --private-users="$UIDBASE:65536" --private-users-ownership=off \
   --private-network \
-  --drop-capability=CAP_SYS_ADMIN,CAP_SYS_MODULE,CAP_SYS_RAWIO,CAP_SYS_PTRACE,CAP_MKNOD,CAP_NET_ADMIN,CAP_NET_RAW,CAP_SYS_BOOT,CAP_SYS_TIME,CAP_AUDIT_WRITE,CAP_AUDIT_CONTROL,CAP_SYS_CHROOT,CAP_SETFCAP,CAP_LINUX_IMMUTABLE \
-  --no-new-privileges=yes \
-  --system-call-filter='~@mount' \
+  "${NSPAWN_HARDEN_ARGS[@]}" \
   --bind-ro="$TREE" \
   --bind="$BASE/work:/work" \
   --bind="$SOCKDIR:/tmp/.X11-unix" \
@@ -199,6 +197,7 @@ nohup systemd-nspawn \
   /work/nspawn-inner.sh \
   >"$BASE/its.log" 2>&1 </dev/null &
 echo $! >"$NPIDFILE"
+nspawn_limit_userns "$(cat "$NPIDFILE")" || exit 1
 
 # ITS boots from the built disk in ~20-40 s; the xterm maps once the DZ11 line
 # answers. Wait on the real thing: the simulator pid, the X socket, and the

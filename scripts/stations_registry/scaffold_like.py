@@ -21,6 +21,7 @@ from .constants import POSTERS, REPO, TILES
 from .generate import atomic_write, cmd_generate
 from .loading import RegistryError, load
 from .scaffold import _reserve_slot, placeholder_hero, scaffold_template
+from .validate_isolation import isolate
 
 _LIKE_REWRITE_PATTERNS = [
     # `(?![a-z0-9])`, not a trailing slash: `operator.labctl.dir` is the bare station
@@ -39,6 +40,7 @@ _LIKE_REWRITE_PATTERNS = [
     # dir, so the row kept pointing at ".../apple2gs/apple2e.keymap" and the
     # scaffold failed its own validate (apple2gs --like apple2e, 2026-09-13).
     (r"(?<=/){sib}\.(keymap|env|ini|cfg)\b", "{new}.\\1"),
+    (r"kh-emu-run {sib} --", "kh-emu-run {new} --"),
     (r"-name streamhost-{sib}", "-name streamhost-{new}"),
     (r"\$T/{sib}/", "$T/{new}/"),
     (r"guests/{sib}\.md", "guests/{new}.md"),
@@ -294,6 +296,7 @@ def cmd_new_like(os_id: str, sib_id: str, slot_arg: str, production: bool) -> in
         "ARCHETYPE": row.get("spa", {}).get("archetypeId", ""),
     }
     launcher_text = "" if shared_launcher else _rewrite_like_text((sib_dir / sib_launcher).read_text(), sib_id, os_id)
+    launcher_text = isolate(row, launcher_text)  # also from a sibling that is not on the runner yet
     fixture_text = _rewrite_like_text((sib_dir / "station.env.fixture").read_text(), sib_id, os_id)
     scaffold_files: OrderedDict[Path, bytes] = OrderedDict(
         [

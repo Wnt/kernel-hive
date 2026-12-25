@@ -16,17 +16,19 @@ Three rules, and all three exist because the box is GPU-less and shared with a
 
 The endpoint is `POST {base}/v1/chat/completions` (llama-server speaks the
 OpenAI schema natively), so swapping in any other OpenAI-compatible worker later
-is a URL change.
+is a URL change. `base` is `unix:/path/to.sock` (how the station's own server
+listens) or `http://host:port`. Redirects are not followed.
 """
 
 from __future__ import annotations
 
+import http.client
 import json
 import logging
 import re
+import socket
 import threading
-import urllib.error
-import urllib.request
+import urllib.parse
 
 LOG = logging.getLogger("retronet.llm")
 
@@ -88,6 +90,17 @@ def tidy(text: str, max_chars: int) -> str:
     return (window[:cut] if cut > 0 else window[:max_chars]).strip().rstrip(",;:") + "..."
 
 
+class _UnixConnection(http.client.HTTPConnection):
+    def __init__(self, path: str, timeout: float) -> None:
+        super().__init__("localhost", timeout=timeout)
+        self.unix_path = path
+
+    def connect(self) -> None:
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.sock.settimeout(self.timeout)
+        self.sock.connect(self.unix_path)
+
+
 class LlmClient:
     def __init__(
         self,
@@ -106,11 +119,23 @@ class LlmClient:
         self._slots = threading.Semaphore(max_concurrent)
         self.stats = {"ok": 0, "busy": 0, "timeout": 0, "error": 0}
 
+    def _request(self, method: str, path: str, body: bytes | None, timeout: float) -> tuple[int, bytes]:
+        if self.base_url.startswith("unix:"):
+            conn, prefix = _UnixConnection(self.base_url[len("unix:") :], timeout), ""
+        else:
+            u = urllib.parse.urlsplit(self.base_url)
+            conn, prefix = http.client.HTTPConnection(u.hostname, u.port, timeout=timeout), u.path
+        try:
+            conn.request(method, prefix + path, body=body, headers={"Content-Type": "application/json"})
+            resp = conn.getresponse()
+            return resp.status, resp.read()
+        finally:
+            conn.close()
+
     def health(self) -> bool:
         try:
-            with urllib.request.urlopen(f"{self.base_url}/health", timeout=5) as r:  # noqa: S310
-                return r.status == 200
-        except (urllib.error.URLError, OSError, ValueError):
+            return self._request("GET", "/health", None, 5)[0] == 200
+        except (http.client.HTTPException, OSError, ValueError):
             return False
 
     def chat(self, messages: list[dict[str, str]], max_chars: int = 200) -> str | None:
@@ -130,14 +155,10 @@ class LlmClient:
                     "stream": False,
                 }
             ).encode("utf-8")
-            req = urllib.request.Request(  # noqa: S310 (fixed loopback URL from config)
-                f"{self.base_url}/v1/chat/completions",
-                data=body,
-                headers={"Content-Type": "application/json"},
-                method="POST",
-            )
-            with urllib.request.urlopen(req, timeout=self.timeout) as resp:  # noqa: S310
-                payload = json.loads(resp.read().decode("utf-8"))
+            status, answer = self._request("POST", "/v1/chat/completions", body, self.timeout)
+            if status != 200:
+                raise ValueError(f"HTTP {status}")
+            payload = json.loads(answer.decode("utf-8"))
             text = payload["choices"][0]["message"]["content"]
             out = tidy(text, max_chars)
             if not out:
@@ -149,7 +170,7 @@ class LlmClient:
             self.stats["timeout"] += 1
             LOG.warning("LLM timed out after %.1fs — falling back", self.timeout)
             return None
-        except (urllib.error.URLError, OSError) as e:
+        except (http.client.HTTPException, OSError) as e:
             self.stats["timeout" if "timed out" in str(e).lower() else "error"] += 1
             LOG.warning("LLM unreachable (%s) — falling back", e)
             return None

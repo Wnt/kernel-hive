@@ -68,7 +68,7 @@ SystemCallFilter=@system-service
 ReadOnlyPaths=/data/retronet/bot
 # 10.99.0.2 is the gateway CT (POC-PLAN contract). install-bot.sh adds a drop-in
 # when RN_BOT_SERVER points somewhere else.
-IPAddressAllow=localhost 10.99.0.2
+IPAddressAllow=10.99.0.2
 IPAddressDeny=any
 
 [Install]

@@ -331,11 +331,8 @@ impl SilenceGate {
 /// the thread instead of spinning it. Refuses a non-FIFO loudly — a regular
 /// file at this path would replay stale bytes at 192 kB/s forever.
 fn open_fifo(path: &str) -> std::io::Result<std::fs::File> {
-    use std::os::unix::fs::{FileTypeExt, OpenOptionsExt};
-    let f = std::fs::OpenOptions::new()
-        .read(true)
-        .custom_flags(libc::O_NONBLOCK)
-        .open(path)?;
+    use std::os::unix::fs::FileTypeExt;
+    let f = crate::station_path::open_read(path, libc::O_NONBLOCK)?;
     if !f.metadata()?.file_type().is_fifo() {
         return Err(std::io::Error::other(format!("{path} is not a FIFO")));
     }

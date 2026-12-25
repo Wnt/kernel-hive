@@ -39,7 +39,10 @@ from pathlib import Path
 
 _ASSIGN = re.compile(r"^\s*(?P<export>export\s+)?(?P<name>[A-Za-z_][A-Za-z0-9_]*)=(?P<value>.*?)\s*(?:#.*)?$")
 _HAS_SUBST = re.compile(r"\$\(|`")
-_COMMAND_WORD = re.compile(r'^\s*(?:nohup\s+)?(?P<word>"[^"]+"|[^\s|;&]+)')
+# A station's launcher may start its emulator through the isolation runner
+# (docs/lab/ISOLATION.md); a clone is started through it by clone.py instead.
+_RUNNER = r"(?:(?:\S*/)?kh-emu-run\s(?:[^|;&]*?\s)?--\s+)?"
+_COMMAND_WORD = re.compile(rf'^\s*(?:nohup\s+)?{_RUNNER}(?P<word>"[^"]+"|[^\s|;&]+)')
 _TAPNET = re.compile(r"(?:bash|sh)\s+(?P<path>\"?[^\"'\s]*tapnet[\w.-]*\.sh\"?)\s+(?P<verb>up|down)\b")
 _UNRESOLVED = re.compile(r"\$\{?[A-Za-z_0-9@*#?]")
 # The whole reference at an _UNRESOLVED match, for naming it in the error.
@@ -192,7 +195,7 @@ def parse(path, presets: dict | None = None, text: str | None = None) -> Launche
     variables, exports = _collect_variables(lines, dict(presets or {}), where)
 
     binary, command = _qemu_block(lines, variables, where)
-    command = re.sub(r"^\s*nohup\s+", "", command)
+    command = re.sub(rf"^\s*(?:nohup\s+)?{_RUNNER}", "", command)
     expanded = _expand(command, variables, where)
     unresolved = _UNRESOLVED.search(expanded)
     if unresolved:

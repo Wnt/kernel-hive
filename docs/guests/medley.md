@@ -111,8 +111,8 @@ container — `--private-users=1966080:65536` (root inside is an unprivileged
 host uid), `--private-network` (only `lo`), `--volatile=overlay` over a minimal
 Debian trixie tree built by `tiles/medley.sh` (nothing persists), the Medley
 tree and maiko bound **read-only** at their host paths, `work/` the only
-writable bind, `CAP_SYS_ADMIN` and friends dropped, `--system-call-filter=~@mount`,
-`--no-new-privileges`, `--as-pid2` (maiko's exit ends the container) and
+writable bind, the shared privilege set (`NSPAWN_HARDEN_ARGS` and
+`nspawn_limit_userns`, `scripts/lib/nspawn-unix-export.sh`), `--as-pid2` (maiko's exit ends the container) and
 `--keep-unit` (it lives in the unit's BindsTo scope, so `systemctl stop`
 sweeps it). The host reaches the display through a symlink
 `/tmp/.X11-unix/X91 -> /run/streamhost/x11/medley/X91` (the container's socket

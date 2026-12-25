@@ -13,8 +13,8 @@
 #         - accepts exactly the keys in /etc/cloud-agent-ssh/authorized_keys,
 #         - has passwords/keyboard-interactive off, so a stolen password is
 #           worthless and the public port cannot be brute-forced.
-#   Revoking every cloud agent is therefore one file truncate + one restart, and
-#   it never touches how you or the LAN reach labhost.
+#   Revoking every cloud agent is scripts/cloud-agents/revoke.sh. It never
+#   touches how you or the LAN reach labhost, and leaves the gallery's tunnel up.
 #
 # RUN IT (from a workstation checkout — the file never lives on labhost):
 #   ssh lab 'CA_PUBKEY="ssh-ed25519 AAAA… cloud-agent" CA_TOKEN=… bash -s' \
@@ -82,11 +82,9 @@ PermitEmptyPasswords no
 AllowUsers root
 UsePAM yes
 
-# Agents scp files and occasionally forward the UI port; both are in scope.
+# A shell and scp/sftp, nothing else: no TCP, socket, agent or X11 forwarding.
 Subsystem sftp /usr/lib/openssh/sftp-server
-AllowTcpForwarding yes
-AllowAgentForwarding no
-X11Forwarding no
+DisableForwarding yes
 PermitTunnel no
 
 MaxAuthTries 3
@@ -137,8 +135,9 @@ cat >"/etc/systemd/system/$AGENT_UNIT" <<EOF
 Description=forwarder-agent (dial-out reverse tunnel: public :$CA_PUBLIC_PORT -> loopback :$CA_SSHD_PORT)
 Documentation=https://github.com/Wnt/forwarder
 After=network-online.target $SSHD_UNIT
-Wants=network-online.target
-Requires=$SSHD_UNIT
+# Wants, not Requires: the public gallery rides this agent too, and stopping the
+# ssh endpoint must not take it down.
+Wants=network-online.target $SSHD_UNIT
 
 [Service]
 EnvironmentFile=$AGENT_DIR/agent.env

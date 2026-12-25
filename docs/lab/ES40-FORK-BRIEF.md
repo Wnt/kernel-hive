@@ -22,7 +22,7 @@ builder script that pins a commit and asserts it.
 | fork | `github.com/Wnt/es40`, branch `main` |
 | submodule | `third_party/es40`, gitlink pinned to the builder's commit |
 | builder | [`scripts/build-guests/emulators/build-es40.sh`](../../scripts/build-guests/emulators/build-es40.sh) |
-| pin | `ES40_FORK_PIN` in that builder — **`19678ad`** |
+| pin | `ES40_FORK_PIN` in that builder — **`a2e45cb`** |
 | declared | `registry/release-notes/sources.json`, `pinnedBy` the builder, `.gitmodules` and both station entries |
 
 `scripts/release-notes.py check` now enforces this in both directions: the
@@ -45,10 +45,10 @@ binaries came to advertise a commit four pins out of date (§3).
 
 **Two build inputs live outside this repo and are not optional.**
 
-- **The sysroot**, `/data/vms/soltest/ALPHA-nt/root` (overridable with
-  `ES40_SYSROOT`): SDL3, libpcap and pipewire's `.pc` file, which SDL3's
-  pkg-config wants. None are installed on labhost, deliberately. Its libdir is
-  also the binary's `RUNPATH`, matching how both production binaries were linked.
+- **The sysroot**, by default the `root/` tree in the assets of the first station
+  named on the command line (overridable with `ES40_SYSROOT`): SDL3, libpcap and
+  pipewire's `.pc` file, which SDL3's pkg-config wants, at the versions the
+  stations run. Its libdir is also the binary's `RUNPATH`.
 - **Each station's library mirror**, `<assets>/root/usr/lib/x86_64-linux-gnu`,
   which its launcher puts on `LD_LIBRARY_PATH`. The builder's install gate runs
   the new binary under exactly that path per station, so "this station can
@@ -129,6 +129,13 @@ reporting `ES40 0.80 (GitHub commit 19678ad…)`. Three separate builds of the p
 produced that same sha256, so the build is reproducible. Each station carries an
 `es40.provenance.txt` and `es40.sha256` beside the binary, and the binary it
 replaced is kept alongside as `es40.bak-<stamp>`.
+
+The pin has since moved to `a2e45cb`: guest-supplied sizes stay inside the disk,
+IDE and video buffers, the serial consoles listen on 127.0.0.1 only, and the
+serial BREAK menu is opt-in (`ES40_SERIAL_BREAK_MENU=1`, which the launchers set
+when the station directory holds a `serial-menu` file). No saved component
+changed layout, so both goldens restore. The builder also compiles with stack
+protection, `_FORTIFY_SOURCE=3` and full RELRO.
 
 ### What they ran before, and why nobody could tell
 
@@ -266,7 +273,7 @@ and the two-phase contract, with the `MOVEA` sent *during* the home window:
 
 The fix is confined to `src/gui/ctlsock.h` and, per the standing decision, lives
 as a **commit on `Wnt/es40`** rather than a `.patch` in this repo:
-**`19678ad`**, which is what `ES40_FORK_PIN` points at. Read it there — the
+**`19678ad`**, an ancestor of what `ES40_FORK_PIN` points at. Read it there — the
 commit message carries the contract, the error cases and the measurements.
 
 ---

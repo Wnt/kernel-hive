@@ -1,11 +1,11 @@
 # retronet-bot.service — the retronet's greeter and conversation partner.
 #
 # Logs into the gateway's OSCAR server as the bot UIN, watches persona presence,
-# and answers messages through retronet-llm on 127.0.0.1:8091 (ELIZA when the
+# and answers messages through retronet-llm on its unix socket (ELIZA when the
 # model is busy or down). See docs/lab/retronet/BOT.md.
 #
 # OUTBOUND ONLY, and the cage is what makes that a fact rather than a claim:
-#   IPAddressAllow=localhost + the gateway; IPAddressDeny=any
+#   IPAddressAllow=the gateway alone; IPAddressDeny=any
 #       -> the bot can reach the LLM and the ICQ server and NOTHING else. It
 #          holds an account on a server that era guests also talk to, so it is
 #          the one process on labhost with a foot in the retronet: it gets the
@@ -64,7 +64,7 @@ SystemCallFilter=@system-service
 ReadOnlyPaths=/data/retronet/bot
 # 10.99.0.2 is the gateway CT (POC-PLAN contract). install-bot.sh adds a drop-in
 # when RN_BOT_SERVER points somewhere else.
-IPAddressAllow=localhost 10.99.0.2
+IPAddressAllow=10.99.0.2
 IPAddressDeny=any
 
 [Install]

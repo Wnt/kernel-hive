@@ -30,7 +30,7 @@ set -euo pipefail
 
 FSUAE_FORK_URL="${FSUAE_FORK_URL:-https://github.com/Wnt/fs-uae.git}"
 FSUAE_FORK_BRANCH=kernel-hive/integrated
-FSUAE_FORK_PIN=4f238761d4244adf9d7f5ac424d0b4fc4a28a5c0
+FSUAE_FORK_PIN=d5a5329631fefad501896be26cf819b0120ded62
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$HERE/../../.." && pwd)"
@@ -113,7 +113,23 @@ say "configure --prefix=$PREFIX"
 # CT950 has no ccache today — then this is a plain build, said out loud.
 CC_CACHE=()
 if command -v ccache >/dev/null 2>&1; then CC_CACHE=(CC="ccache gcc" CXX="ccache g++"); else say "no ccache on this box: cold compile"; fi
-(cd "$SRC" && ./configure --prefix="$PREFIX" "${CC_CACHE[@]}" >"$WORK/configure.log" 2>&1) || {
+# Position-independent, stack-protected, fortified, with the relocation tables
+# read-only after start; measured 2026-12-24 on the amiga, a3000 and amigaos35
+# rigs, no cost in cycles per frame. JIT is off, which FS-UAE's own default has always been
+# for these stations; compiled in, it forces a fixed-address executable.
+HARDEN="-O2 -g -fstack-protector-strong -D_FORTIFY_SOURCE=2 -fPIE -fcf-protection -ftrivial-auto-var-init=zero"
+HARDEN_LD="-pie -Wl,-z,relro,-z,now,-z,noexecstack"
+# Only what the five stations use is compiled in. The guest-facing trap numbers
+# and addresses do not depend on these switches: the amiga savestate restores.
+FEATURES=(
+  --disable-jit --disable-jit-fpu --disable-ppc --disable-qemu-cpu
+  --disable-qemu-slirp --disable-prowizard --disable-netplay
+  --disable-uaenative --disable-uaenet --disable-uaescsi --disable-uaeserial
+  --disable-segtracker
+)
+(cd "$SRC" && ./configure --prefix="$PREFIX" "${CC_CACHE[@]}" \
+  CFLAGS="$HARDEN" CXXFLAGS="$HARDEN" LDFLAGS="$HARDEN_LD" \
+  "${FEATURES[@]}" >"$WORK/configure.log" 2>&1) || {
   tail -15 "$WORK/configure.log" >&2
   die "configure failed (see $WORK/configure.log)"
 }
@@ -124,6 +140,12 @@ say "building with $JOBS jobs"
   tail -30 "$WORK/build.log" >&2
   exit 1
 }
+
+say "checking guest input bounds and the binary's link flags"
+python3 "$SRC/tests/test-guest-bounds.py" || die "guest input bounds test failed"
+readelf -hd "$SRC/fs-uae" >"$WORK/readelf.log"
+{ grep -q 'DYN' "$WORK/readelf.log" && grep -q 'BIND_NOW' "$WORK/readelf.log"; } ||
+  die "fs-uae is not a PIE with immediate binding; see $WORK/readelf.log"
 
 if [ "$INSTALL" = 0 ]; then
   echo "built (no install): $SRC/fs-uae"

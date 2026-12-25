@@ -9,12 +9,17 @@ form and the silent form are refused here:
   explicit spelling of QEMU's default NIC is `-net nic -net user,restrict=on`:
   same model, address and MAC, so an existing golden still loads;
 * a `guestfwd=` is a deliberate opening in a restricted network, so it is
-  listed below with its reason;
+  listed below with its reason, and its backend says `ipv6=off` (the forward is
+  an IPv4 one, and the restriction is only complete for IPv4);
+* QEMU's own control and console ports (`-monitor`, `-qmp`, `-serial`, `-gdb`,
+  a socket chardev, `-vnc`) are unix sockets, a VNC port and a `hostfwd=` name
+  127.0.0.1;
 * FS-UAE opens real host sockets for its guest (bsdsocket.library, the slirp
   A2065), so its launchers start it in a network namespace.
 
-Read from the launchers in streamhost/stations and from the QEMU arguments in
-the registry rows (the generic emitter builds launchers out of those).
+Read from every shell script in streamhost/stations (launchers, setup and bake
+scripts alike) and from the QEMU arguments in the registry rows (the generic
+emitter builds launchers out of those).
 """
 
 from __future__ import annotations
@@ -38,6 +43,11 @@ _USER_NET = re.compile(
     r"""(?:-netdev|-nic|-net|netdev_add)[\s="']+(?:type=)?user\b(?P<opts>[^\s\\"']*(?:"[^"\s]*"[^\s\\"']*)*)"""
 )
 _NET_FLAG = re.compile(r"(?:^|[\s\"'(])(?:-netdev|-nic|-net|-nodefaults)(?=[\s\"'=)]|$)")
+# A control or console channel on a TCP or UDP port instead of a unix socket.
+_CONTROL_PORT = re.compile(r"(?:^|\s)-(?:monitor|qmp|serial|gdb)\s+[\"']?(?:chardev:)?(?:tcp|telnet|websocket|udp):\S*")
+_CHARDEV_PORT = re.compile(r"(?:^|\s)-chardev\s+[\"']?(?:socket|udp),(?=\S*\bport=)\S*")
+_VNC_PORT = re.compile(r"""(?:^|\s)(?:-vnc\s+|-display\s+vnc=)(?!["']?(?:unix:|none\b|127\.0\.0\.1:|localhost:))\S+""")
+_HOSTFWD = re.compile(r"hostfwd=(?:tcp|udp)?:(?!127\.0\.0\.1:)[^\s,]*")
 _QMP_FLAG = re.compile(r"(?:^|\s)-qmp\s")
 _VAR = re.compile(r"\$\{?([A-Za-z_][A-Za-z0-9_]*)")
 RULE = "docs/lab/OPERATING-RULES.md §4"
@@ -59,6 +69,25 @@ def open_user_nets(text: str) -> list[str]:
     return found
 
 
+def guestfwd_with_ipv6(text: str) -> list[str]:
+    """Every user-mode network in `text` with a guestfwd= but no ipv6=off."""
+    nets = [(match[0].strip(), match["opts"].replace('"', "").split(",")) for match in _USER_NET.finditer(text)]
+    return [
+        net for net, options in nets if any(o.startswith("guestfwd=") for o in options) and "ipv6=off" not in options
+    ]
+
+
+def argument_problems(text: str) -> list[str]:
+    """What is wrong with the networks and ports named in a run of QEMU arguments."""
+    problems = [f"open user-mode network `{net}`: add restrict=on" for net in open_user_nets(text)]
+    problems += [f"guestfwd= without ipv6=off in `{net}`" for net in guestfwd_with_ipv6(text)]
+    for pattern in (_CONTROL_PORT, _CHARDEV_PORT):
+        problems += [f"QEMU control port `{m[0].strip()}`: use a unix socket" for m in pattern.finditer(text)]
+    problems += [f"`{m[0].strip()}` is not bound to 127.0.0.1" for m in _VNC_PORT.finditer(text)]
+    problems += [f"`{m[0]}` is not bound to 127.0.0.1" for m in _HOSTFWD.finditer(text)]
+    return problems
+
+
 def _names_network(command: str, commands: list[str]) -> bool:
     if _NET_FLAG.search(command):
         return True
@@ -73,7 +102,7 @@ def _names_network(command: str, commands: list[str]) -> bool:
 def launcher_problems(text: str) -> list[str]:
     """What is wrong with the networking of one launcher script."""
     commands = _commands(text)
-    problems = [f"open user-mode network `{net}`: add restrict=on" for net in open_user_nets("\n".join(commands))]
+    problems = argument_problems("\n".join(commands))
     for command in commands:
         if _QMP_FLAG.search(command) and not _names_network(command, commands):
             problems.append(
@@ -109,7 +138,7 @@ def _qemu_strings(value: Any) -> list[str]:
 
 def validate_net(rows: list[dict[str, Any]], errors: list[str], stations: Path | None = None) -> None:
     root = stations or REPO / "streamhost/stations"
-    for path in sorted(root.glob("*/qemu-streamhost.sh")):
+    for path in sorted(root.glob("*/*.sh")):
         station, text = path.parent.name, path.read_text()
         label = f"streamhost/stations/{station}/{path.name}"
         if station not in OPEN_USER_NET:
@@ -122,5 +151,5 @@ def validate_net(rows: list[dict[str, Any]], errors: list[str], stations: Path |
     for row in rows:
         if row["id"] in OPEN_USER_NET:
             continue
-        for net in open_user_nets("\n".join(_qemu_strings((row.get("runtime") or {}).get("qemu")))):
-            fail(errors, row, f"open user-mode network `{net}` in runtime.qemu: add restrict=on ({RULE})")
+        for problem in argument_problems("\n".join(_qemu_strings((row.get("runtime") or {}).get("qemu")))):
+            fail(errors, row, f"runtime.qemu: {problem} ({RULE})")

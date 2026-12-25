@@ -89,7 +89,9 @@
     <meta name="theme-color" content="#f3f0e7" />
     <title>The Kernel Hive</title>
     <meta name="description" content="A 3D virtual computer museum — inspect vintage machines, then step in and remote-control a live guest OS." />
-    <!-- No CSP meta/header forbids inline scripts. This classic script must stay
+    <!-- The server's Content-Security-Policy allows the inline scripts in this file
+         by hash, computed from the served bytes (serve/http_guard.py): no nonce, no
+         inline event handlers. This classic script must stay
          before the module entry so module-evaluation failures are observable. -->
     <script>
       (() => {

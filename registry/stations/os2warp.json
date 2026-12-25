@@ -153,7 +153,7 @@
       ],
       "deviceSetId": "os2warp-std-1024x768",
       "launcher": "streamhost/stations/os2warp/qemu-streamhost.sh",
-      "binary": "qemu-system-x86_64",
+      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0,acpi=off,usb=off",
       "accel": "tcg",
       "cpu": "pentium",
@@ -176,7 +176,7 @@
         "-pidfile $D/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "qemu-system-x86_64",
+        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0,acpi=off,usb=off",
         "accel": "tcg",
         "cpu": "pentium",

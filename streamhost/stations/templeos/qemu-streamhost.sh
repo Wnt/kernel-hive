@@ -31,7 +31,7 @@ qemu-img snapshot -l "$STATE" 2>/dev/null | grep -qw golden && LOADVM="-loadvm g
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup qemu-system-x86_64 \
+nohup /opt/qemu-station/bin/qemu-system-x86_64 \
   -name streamhost-templeos \
   -enable-kvm -m 1024 -smp 1 \
   -machine pc-i440fx-11.0 -cpu host \

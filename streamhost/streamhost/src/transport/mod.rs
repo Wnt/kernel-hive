@@ -200,7 +200,7 @@ pub async fn serve(
     // Outer loop: (re)generate cert, (re)bind endpoint, serve until the rotation
     // deadline, then rebuild on the same UDP port.
     loop {
-        let bundle = cert::generate(&cfg)?;
+        let bundle = cert::generate()?;
         cert::publish(&cfg, &bundle)?;
 
         let mut quic_transport = QuicTransportConfig::default();
@@ -301,8 +301,7 @@ async fn handle_session(
 ) -> Result<()> {
     let req = incoming.await?;
     eprintln!("[transport] SESSION path={}", req.path());
-    // Media-plane gate. Inert on the LAN (SH_SESSION_KEY unset); on a station whose
-    // UDP port is published, an unticketed session is refused BEFORE accept() —
+    // Media-plane gate: an unticketed session is refused BEFORE accept() —
     // this session would otherwise carry the guest's input plane, not just video.
     if let Err(why) = crate::session_ticket::admit(&cfg, req.path()) {
         eprintln!("[transport] SESSION_REJECTED reason={why}");

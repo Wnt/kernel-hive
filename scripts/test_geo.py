@@ -20,7 +20,7 @@ import geo  # noqa: E402
 
 class RoutableTest(unittest.TestCase):
     def test_public_addresses_are_routable(self):
-        self.assertTrue(geo.is_routable("88.192.35.229"))
+        self.assertTrue(geo.is_routable("8.8.8.8"))
         self.assertTrue(geo.is_routable("2001:4860:4860::8888"))
 
     def test_everything_that_cannot_be_a_visitor_is_not(self):
@@ -29,7 +29,7 @@ class RoutableTest(unittest.TestCase):
         for addr in (
             "127.0.0.1",
             "::1",
-            "192.168.1.114",
+            "192.168.0.1",
             "10.0.0.1",
             "172.16.0.1",
             "169.254.1.1",
@@ -54,12 +54,12 @@ class CountryCodeWithoutADatabaseTest(unittest.TestCase):
         geo.reset_for_test()
 
     def test_absent_database_yields_none_not_an_exception(self):
-        self.assertIsNone(geo.country_code("88.192.35.229"))
+        self.assertIsNone(geo.country_code("8.8.8.8"))
 
     def test_absent_database_is_not_retried_per_call(self):
         # The reader is opened once; a box without the file must not pay a
         # failed open on every request.
-        geo.country_code("88.192.35.229")
+        geo.country_code("8.8.8.8")
         self.assertTrue(geo._tried)
         self.assertIsNone(geo._reader)
 

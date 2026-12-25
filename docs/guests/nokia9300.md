@@ -292,8 +292,8 @@ list are kept in `/data/assets-staging/symbian-s80/nokia9300-content-v5/`.
 
 `streamhost/stations/nokia9300/x11-runtime.sh` starts `systemd-nspawn`
 (`--as-pid2`, private PID/mount/net/user namespaces, host uids 2621440+, the
-rootfs `--volatile=overlay`, capabilities dropped, `~@mount` filtered, no new
-privileges, started inside the retronet netns `rn-nokia9300` — see Network):
+rootfs `--volatile=overlay`, the shared privilege set of
+`scripts/lib/nspawn-unix-export.sh`, started inside the retronet netns `rn-nokia9300` — see Network):
 the EKA2L1 build dir bound read-only at its
 own host path, the golden read-only at `/golden`, `work/` and the X socket dir
 the only writable binds; `/tmp/.X11-unix/X119` on the host is a symlink to the

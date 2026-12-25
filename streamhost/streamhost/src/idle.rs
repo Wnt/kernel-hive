@@ -103,7 +103,6 @@
 // SH_IDLE_PAUSE_PROC_MATCH (non-QEMU stations). See docs/IDLE-PAUSE.md.
 
 use std::io::{BufRead, BufReader, Write};
-use std::os::unix::net::UnixStream;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::{Duration, Instant, SystemTime};
@@ -678,7 +677,7 @@ impl Drop for SessionGuard {
 /// busy socket (another transient QMP client) fails fast instead of wedging
 /// the pauser.
 fn qmp_execute(qmp_path: &str, cmd: &str) -> anyhow::Result<()> {
-    let sock = UnixStream::connect(qmp_path)?;
+    let sock = crate::station_path::connect_blocking(qmp_path)?;
     sock.set_read_timeout(Some(Duration::from_secs(2)))?;
     sock.set_write_timeout(Some(Duration::from_secs(2)))?;
     let mut r = BufReader::new(sock.try_clone()?);

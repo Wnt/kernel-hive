@@ -93,7 +93,7 @@ qemu-img snapshot -l "$DISK" 2>/dev/null | grep -qw golden && LOADVM="-loadvm go
 # polls every SH_DBUS_UPDATE_MS ms (default 4; clamp 1..29; 0/unset = stock 30 ms).
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden -S (or vanish on a cold boot)
-nohup qemu-system-x86_64 \
+nohup /opt/qemu-station/bin/qemu-system-x86_64 \
   -name streamhost-chokanji \
   -enable-kvm -m 256 -smp 1 \
   -machine pc-i440fx-11.0,vmport=off -cpu host \

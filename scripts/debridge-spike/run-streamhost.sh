@@ -7,7 +7,8 @@
 # SH_SESSION_KEY and makes every WebTransport session require a ticket minted
 # by the public-gallery gateway for a station the gateway knows about. These arms
 # are not exhibits and the gateway has never heard of them, so a probe could
-# not connect at all. Running the same binary by hand, without that drop-in, is
+# not connect at all. Running the same binary by hand, without that drop-in and
+# with SH_ALLOW_UNTICKETED=1 (a keyless daemon refuses everybody otherwise), is
 # what lets the standalone probe dial the arm directly -- and it also keeps the
 # spike out of the production stations tree entirely.
 #
@@ -68,6 +69,7 @@ case "$ACT" in
     set -a
     # shellcheck disable=SC1090,SC1091
     . "$D/stream.env"
+    SH_ALLOW_UNTICKETED=1
     set +a
     nohup "$BIN" >"$D/streamhost.log" 2>&1 &
     echo $! >"$PIDF"

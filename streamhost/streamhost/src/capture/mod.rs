@@ -126,7 +126,7 @@ async fn build_conn_client(fd: RawFd) -> zbus::Connection {
 /// Connect to a running QEMU's QMP socket and wire up dbus-display capture.
 pub async fn connect(qmp_path: &str) -> anyhow::Result<Capture> {
     // ---- QMP handshake (blocking) ----
-    let qmp = StdUnixStream::connect(qmp_path)?;
+    let qmp = crate::station_path::connect_blocking(qmp_path)?;
     let mut reader = BufReader::new(qmp.try_clone()?);
     let mut w = qmp.try_clone()?;
     let _greeting = qmp_line(&mut reader);

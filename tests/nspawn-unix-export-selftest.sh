@@ -5,6 +5,8 @@
 #   3 one held by a live machine (machinectl)  -> refused, left alone
 #   4 one held by a live nspawn process (/proc exe + --machine=) -> refused
 #   5 an absent path is an immediate success; a sibling machine's dir is never touched
+#   8 nspawn_limit_userns writes in the container's own user namespace, and a
+#     container that cannot be limited is stopped
 # Runs unprivileged: the export dir, machinectl, umount and the nspawn binary
 # are all test seams pointing into a temp dir.
 set -u
@@ -116,6 +118,35 @@ if [ -n "$INIT" ] && nspawn_stop_container "$SUP" 1 && ! readlink "/proc/$INIT/e
   ok "stop_container removes the init and the supervisor"
 else bad "stop_container"; fi
 wait "$SUP" 2>/dev/null
+
+# 8 the user-namespace limit, on a stub init that has its own user namespace
+userns_container() {
+  # shellcheck disable=SC2016 # perl source, not shell
+  FK="$NSPAWN_BIN" "$NSPAWN_BIN" -e 'if (fork == 0) { exec "unshare", "-Ur", $ENV{FK}, "-e", "sleep 60" } sleep 60' &
+  SUP=$!
+}
+if unshare -Ur true 2>/dev/null; then
+  userns_container
+  # nsenter is a stub: the sysctl itself is only writable on a real host
+  # shellcheck disable=SC2016 # the stub script body must keep a literal $*
+  printf '#!/bin/sh\necho "$*" >%s/nsenter.log\necho 0\n' "$T" >"$T/nsenter"
+  chmod +x "$T/nsenter"
+  if NSPAWN_NSENTER="$T/nsenter" nspawn_limit_userns "$SUP" 5 &&
+    grep -q -- "--user --target $(nspawn_init_pids "$SUP") .*echo 0 >/proc/sys/user/max_user_namespaces" "$T/nsenter.log"; then
+    ok "nspawn_limit_userns writes the limit in the container's own user namespace"
+  else bad "nspawn_limit_userns"; fi
+  nspawn_stop_container "$SUP" 1
+  wait "$SUP" 2>/dev/null
+  userns_container
+  if NSPAWN_NSENTER=false nspawn_limit_userns "$SUP" 1 2>"$T/err"; then
+    bad "an unlimited container was accepted"
+  elif ! readlink "/proc/$SUP/exe" >/dev/null 2>&1 && grep -q "$SUP" "$T/err"; then
+    ok "a container that cannot be limited is stopped"
+  else bad "unlimited container left running"; fi
+  wait "$SUP" 2>/dev/null
+else
+  echo "skip user namespaces are not available here"
+fi
 
 if [ "$FAILS" -eq 0 ]; then echo PASS; else
   echo "FAILED: $FAILS"

@@ -9,7 +9,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GUEST_DIR="${GUEST_DIR:-/data/gallery-guests/ReactOS}"
 REACTOS_ISO="${REACTOS_ISO:-$GUEST_DIR/ReactOS.iso}"
-QEMU_BIN="${QEMU_BIN:-qemu-system-x86_64}"
+QEMU_BIN="${QEMU_BIN:-/opt/qemu-station/bin/qemu-system-x86_64}"
 STORE="$GUEST_DIR/reactos-golden.qcow2"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/reactos-golden-bake.XXXXXX")"
 QMP="$WORK/qmp.sock"
@@ -135,6 +135,7 @@ echo "[reactos-golden] cold-booting pc-i440fx-11.0 with the runtime device set"
   -vga std \
   -audiodev none,id=snd0 -device AC97,audiodev=snd0 \
   -usb -device usb-tablet \
+  -net nic -net user,restrict=on \
   -display none \
   -qmp "unix:$QMP,server=on,wait=off" \
   -pidfile "$PIDFILE" \

@@ -64,6 +64,7 @@ FPS=60
 WARPD_ADDR="127.0.0.1:7790" # host:port of the in-guest warpd agent (POINTER=warpd only)
 WARPD_ADDR_SET=0            # SH_WARPD_ADDR is emitted only when --warpd-addr was passed
 LOADVM_LAUNCH_DISK=""       # --loadvm-launch: qcow2 holding the `golden` savevm snapshot
+RUNNER=""                   # --isolated: the command QEMU is started through
 # warpd fine-tuning (POINTER=warpd only). Empty = omit from station.env so the
 # daemon defaults rule; the manifest passes them for win311/os2warp.
 WARPD_BUTTONS=""
@@ -333,6 +334,10 @@ while [ $# -gt 0 ]; do
       LOADVM_LAUNCH_DISK="$2"
       shift 2
       ;; # generic mode: launch into this qcow2's `golden` snapshot, FROZEN (-S)
+    --isolated)
+      RUNNER="kh-emu-run ${TILE} -- "
+      shift
+      ;; # generic mode: start QEMU confined (docs/lab/ISOLATION.md); after --tile
     --launcher-file)
       LAUNCHER_FILE="$2"
       shift 2
@@ -769,7 +774,7 @@ qemu-img snapshot -l "${LOADVM_LAUNCH_DISK}" 2>/dev/null | grep -qw golden && LO
 EOF
   fi
   cat >>"${BASE_OUT}/qemu-streamhost.sh" <<EOF
-nohup qemu-system-x86_64 \\
+nohup ${RUNNER}/opt/qemu-station/bin/qemu-system-x86_64 \\
   -name streamhost-${TILE} \\
   ${ACCEL_ARG} -m ${MEM} -smp ${SMP} \\
   ${MACHINE_ARG} ${CPU_ARG} \\

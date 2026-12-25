@@ -50,5 +50,8 @@ export DISPLAY="$DISP"
 cd "$WORK"
 # The argument shape is run-medley's: -g is the X window, -sc the Lisp
 # screen; equal and 4:3 so the capture is identity-mapped.
+# ldex is started directly, never through `lde`, and without lde's helper pipes:
+# that is what leaves UNIXCOMM with no subprocess plane.
+unset LDEPIPEIN LDEPIPEOUT
 exec "$BIN" -display "$DISP" -noscroll -g "$GEOM" -sc "$GEOM" \
   -title "Medley Interlisp" -m "$MEM" "$SYSOUT"

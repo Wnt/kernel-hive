@@ -70,7 +70,7 @@ MAGICCAP_MAC="02:00:00:00:00:c5"
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup qemu-system-x86_64 \
+nohup /opt/qemu-station/bin/qemu-system-x86_64 \
   -name streamhost-magiccap \
   -enable-kvm -m 384 -smp 1 \
   -machine pc-i440fx-11.0,acpi=on -cpu pentium3 \

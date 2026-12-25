@@ -201,7 +201,7 @@ box_sync_load_pairs() {
   # must be is the weakness: see the tree loop for auth/authui/walkin and the
   # reason it exists.
   for name in clientcmd.sh osgallery-https-server.py reset-tile.sh install-https-service.sh \
-    config.py clientip.py geo.py static_files.py webrtc.py clientlog.py clientcmd.py restore.py signal_route.py \
+    config.py http_guard.py clientip.py geo.py static_files.py webrtc.py clientlog.py clientcmd.py restore.py signal_route.py \
     usage.py walkin_plane.py mfp_route.py mfp_events.py mfp_state_cache.py mfp_activity.py print_activity_route.py print_senders.py deploy_hint.py analytics.py probes.py linecov.py telemetry_routes.py telemetry_stores.py traces.py traces_schema.py traces_policy.py traces_otlp.py otlp_resource.py telemetry_paths.py tracecontext.py \
     tracing.py tracing_http.py \
     logs.py logs_schema.py logs_otlp.py logs_read.py logsink.py \
@@ -288,7 +288,6 @@ box_sync_load_pairs() {
   # serve/gen-local-ca.sh): scrub keeps the live value on push.
   box_sync_add_pair mobile-netem scripts/dev/mobile-netem.sh /usr/local/bin/mobile-netem scrub repo
   box_sync_add_pair amiga-coldboot-watch scripts/coldboot/amiga-coldboot-watch.sh /usr/local/bin/amiga-coldboot-watch.sh exact repo
-  box_sync_add_pair streamhost-unit streamhost/deploy/streamhost@.service /etc/systemd/system/streamhost@.service exact repo daemon-reload
   box_sync_add_pair amiga-coldboot-unit streamhost/deploy/amiga-coldboot-watch.service /etc/systemd/system/amiga-coldboot-watch.service exact repo daemon-reload
   # openvms is the one station whose ExecStartPre boots a second VM (its Debian
   # Xorg bridge) before the guest, so it needs a longer start backstop than the

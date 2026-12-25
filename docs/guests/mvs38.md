@@ -230,8 +230,10 @@ Own PID/mount/net/IPC/UTS/user namespaces; `--private-users=2097152:65536`
 (clear of medley 1966080, indyr4400 2031616, its 2424832, vax43bsd 2490368 —
 the rootfs was shifted off 2031616 during bring-up precisely because it
 collided with indyr4400); `--volatile=overlay`; the TK5 tree bound read-only at
-its host path; `work/` the only writable bind; `CAP_SYS_ADMIN` and friends
-dropped; `--system-call-filter='~@mount'`; `--no-new-privileges`. MVS 3.8j has
+its host path; `work/` the only writable bind; the shared privilege
+set (`NSPAWN_HARDEN_ARGS` and `nspawn_limit_userns`,
+`scripts/lib/nspawn-unix-export.sh`). Hercules' `DIAG8CMD` is disabled in the
+per-launch configuration copy, so guest programs cannot issue host commands. MVS 3.8j has
 no security model worth the name — the container, not the guest, is the
 boundary.
 

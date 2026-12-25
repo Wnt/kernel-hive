@@ -325,8 +325,8 @@ class WalkinWiring(unittest.TestCase):
 
         `test_a_claim_is_served_by_signal_route_and_ends_with_a_410` did not
         catch it and could not: it asks as a signed-in `viewer`, and
-        `gate.allows` lets every role but `anon`/`walkin` through
-        unconditionally. This one asks as the stranger.
+        `gate.allows` gives every invited role any station's signalling
+        document. This one asks as the stranger.
         """
         cookie = self.anon_cookie()
         status, claim, _ = self.get("/walkin/claim", method="POST", body={}, cookie=cookie)

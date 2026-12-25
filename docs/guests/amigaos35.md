@@ -55,7 +55,18 @@ identically on 3.1.66 and 3.2.35). The patch logs the address at registration
 ("mousehack registered at %08x") and re-arms the two host statics after
 restore from `FS_UAE_MOUSEHACK_ADDR` — the address is PAIRED with the golden
 .uss (same boot lineage; harvest it at every re-bake, it changes per boot:
-sandbox 07804b50, production 07803d60). Surveyed alternatives, recorded for
+sandbox 07804b50, production 07803d60).
+
+All five FS-UAE stations are built from the same fork commit, which also fixes
+what the guest can reach. Through the UAE trap (`uaelib`) it can ask for the
+version and nothing else; the pointer calls work as before. Trap numbers and
+addresses did not move, so existing savestates restore. A `bsdsocket.library`
+base holds an id, never a host address, and offers internet sockets only
+(TCP, UDP, ICMP). The guest's own host name is `amiga`. The built-in debugger
+starts only with `FSUAE_ENABLE_DEBUGGER=1` in the environment.
+`tests/test-guest-bounds.py` in the fork runs in every build.
+
+Surveyed alternatives, recorded for
 the upgrade path:
 
 - **Amiberry v8.3** (2026-08, WinUAE-derived): strongest core (RTG, JIT, CD32),

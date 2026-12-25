@@ -147,7 +147,13 @@ class AuthService:
             return {"kind": "bootstrap", "tokenHash": canonical, "role": "admin", "name": None}
         for inv in self.store.live_invites():
             if codes.matches(code, inv["tokenHash"]):
-                return {"kind": "invite", "tokenHash": canonical, "role": inv["role"], "name": inv["name"]}
+                return {
+                    "kind": "invite",
+                    "tokenHash": canonical,
+                    "role": inv["role"],
+                    "name": inv["name"],
+                    "used": bool(inv.get("usedAt")),
+                }
         # A device link is the one code that does NOT create an account: it adds
         # a passkey to the one that minted it.
         for link in self.store.open_links():
@@ -160,14 +166,16 @@ class AuthService:
     def begin_redeem(self, code: str, name: str, client_ip: str) -> tuple[str, dict]:
         self.limiter.check(f"redeem:{client_ip}")
         invite = self._resolve_code(code)
-        if invite["kind"] == "invite":
+        if invite["kind"] == "invite" and invite["role"] != "admin":
             # An ordinary invite does not come through here any more: it is a
             # LINK that lets its holder in without a passkey (enter_invite), and
             # the passkey is then offered on top through the ordinary add-a-key
-            # path. Only the bootstrap token and a device link still REQUIRE a
-            # ceremony — the first admin must end up with a way to sign in, and
+            # path. The bootstrap token, an ADMIN invite and a device link still
+            # REQUIRE a ceremony — an admin always signs in with a passkey, and
             # a device link exists for no other purpose.
             raise AuthError("open the invite link to use that code", status=400)
+        if invite.get("used"):
+            raise AuthError("that code has been used — sign in with your passkey", status=403)
         display = (invite["name"] or name or "").strip() or "admin"
         if invite["kind"] == "link":
             # Linking a device registers a SECOND passkey on an account that
@@ -221,14 +229,19 @@ class AuthService:
 
         # Re-check the token at COMPLETION, not just at begin: a ceremony can
         # sit open for minutes, and the token may have been spent in between.
-        if not self.store.bootstrap_pending():
+        # Claiming an admin invite is the check and the spending in one step.
+        if invite["kind"] == "invite":
+            if not self.store.claim_invite(invite["tokenHash"], meta["userId"]):
+                raise AuthError("that code is not valid", status=403)
+        elif not self.store.bootstrap_pending():
             raise AuthError("that code is not valid", status=403)
 
         user = self.store.add_user_with_id(meta["userId"], meta["name"], invite["role"])
         self.store.add_credential(
             user["id"], credential_id_b64(cred), credential_to_b64(cred), _device_label(user_agent)
         )
-        self.store.consume_bootstrap(user["id"])
+        if invite["kind"] == "bootstrap":
+            self.store.consume_bootstrap(user["id"])
         token = self.store.new_session(user["id"], ip, user_agent)
         return user, token
 
@@ -246,7 +259,8 @@ class AuthService:
         WHAT THIS COSTS, stated plainly: an invite URL is a bearer token for as
         long as it lives, so anyone it is forwarded to gets in as that person.
         Three things bound that. It expires (INVITE_TTL_SECS, 7 days), and the
-        admin can revoke it before then. The session it mints is capped at the
+        admin can revoke it before then, which also ends every session it
+        opened. The session it mints is capped at the
         invite's own expiry while the account has no passkey, so access cannot
         outlive the link that granted it. And the code rides the URL FRAGMENT,
         which browsers never send — it stays out of the access log, out of any
@@ -267,6 +281,12 @@ class AuthService:
             # the link dies with the person.
             raise AuthError("that invite link is not valid or has expired", status=403)
 
+        # An admin is somebody who holds a passkey. The link of an admin invite
+        # opens the redeem ceremony (begin_redeem), and the link of a person who
+        # has since become an admin no longer signs anybody in.
+        if (user or invite)["role"] == "admin":
+            raise AuthError("this one needs a passkey: press Redeem invite, or sign in with yours", status=403)
+
         returning = user is not None
         if not user:
             user = self.store.add_user_with_id(_new_user_id(), invite["name"], invite["role"])
@@ -274,7 +294,13 @@ class AuthService:
 
         has_passkey = bool(self.store.credentials(user["id"]))
         expires_ts = int(invite.get("expiresAtTs", 0))
-        token = self.store.new_session(user["id"], ip, user_agent, max_expires_ts=None if has_passkey else expires_ts)
+        token = self.store.new_session(
+            user["id"],
+            ip,
+            user_agent,
+            max_expires_ts=None if has_passkey else expires_ts,
+            invite_hash=invite["tokenHash"],
+        )
         return (
             user,
             token,
@@ -493,8 +519,14 @@ class AuthService:
             raise AuthError("no such user", status=404)
         if target["role"] == "admin" and role != "admin" and self.store.admin_count() <= 1:
             raise AuthError("that is the last admin — promote someone else first", status=409)
+        promoted = role == "admin" and target["role"] != "admin"
+        if promoted and not self.store.credentials(user_id):
+            raise AuthError("an admin needs a passkey — they must register one first", status=409)
         if not self.store.set_role(user_id, role):
             raise AuthError("role must be admin or viewer")
+        if promoted:
+            # Their open sessions may come from an invite link; an admin's come from a passkey.
+            self.store.drop_user_sessions(user_id)
 
     def revoke_invite(self, invite_id: str) -> None:
         for inv in self.store.invites():

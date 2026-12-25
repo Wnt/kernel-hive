@@ -148,7 +148,6 @@ class Bot:
             cfg["uin"],
             cfg["password"],
             buddies=list(self.personas),
-            bos_host_override=cfg["bos_override"],
         )
         self.client.on_message = self._on_message
         self.client.on_buddy_online = self._on_buddy_online
@@ -316,12 +315,11 @@ def load_config() -> dict:
         "port": int(port or 5190),
         "uin": os.environ.get("RN_BOT_UIN", "10000"),
         "password": os.environ.get("RN_BOT_PASSWORD", ""),
-        "bos_override": os.environ.get("RN_BOT_BOS_HOST") or None,
         # RN_BOT_PERSONAS is rendered into /etc/retronet/bot.env by install-bot.sh from
         # scripts/retronet/icq/roster.json (the onboarded rows). This bare default is a
         # last resort for a hand-run bot, not the fleet list — see docs/lab/retronet/BOT.md.
         "personas": _env_personas(os.environ.get("RN_BOT_PERSONAS", "98980:win98se")),
-        "llm_url": os.environ.get("RN_BOT_LLM_URL", "http://127.0.0.1:8091"),
+        "llm_url": os.environ.get("RN_BOT_LLM_URL", "unix:/run/retronet-llm/llm.sock"),
         "llm_model": os.environ.get("RN_BOT_LLM_MODEL", "retronet"),
         "llm_timeout": float(os.environ.get("RN_BOT_LLM_TIMEOUT", "60")),
         "llm_concurrency": int(os.environ.get("RN_BOT_LLM_CONCURRENCY", "2")),

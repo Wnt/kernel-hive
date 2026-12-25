@@ -16,7 +16,7 @@ STATE="$BASE/state.qcow2"
 sleep 0.3
 rm -f "$BASE/qmp.sock" "$BASE/qemu.pid"
 [ -f "$STATE" ] || qemu-img create -q -f qcow2 "$STATE" 3G
-nohup qemu-system-x86_64 \
+nohup /opt/qemu-station/bin/qemu-system-x86_64 \
   -name streamhost-tinycore \
   -enable-kvm -m 768 -smp 2 \
   -machine pc -cpu host \
@@ -26,6 +26,7 @@ nohup qemu-system-x86_64 \
   -display vnc=127.0.0.1:1 \
   -audiodev none,id=snd0 -device AC97,audiodev=snd0 \
   -usb -device usb-tablet \
+  -net nic -net user,restrict=on \
   -qmp unix:$BASE/qmp.sock,server=on,wait=off \
   -pidfile $BASE/qemu.pid \
   >"$BASE/qemu.log" 2>&1 &

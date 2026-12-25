@@ -16,6 +16,9 @@ from __future__ import annotations
 
 import json
 import secrets
+import sys
+
+from .warm import BrokerError
 
 PREFIX = "/walkin/"
 BODY_CAP = 16 * 1024
@@ -197,11 +200,15 @@ def dispatch(handler, path: str, method: str, broker, user, access: str, budget=
         # code words wherever they arrive (§3.3), and `error` is also the human
         # string on every other refusal here.
         _reply(handler, 403, {"error": exc.code, "reason": exc.code, **exc.detail}, cookie)
-    except Exception as exc:
-        # Terse on purpose, like the auth surface: a walk-in learns that their
-        # claim failed, not which internal path it failed on.
+    except BrokerError as exc:
+        # The broker's own refusals are written for the visitor.
         message = str(exc)
         _reply(handler, 403 if message == "walkin_closed" else 400, {"error": message}, cookie)
+    except Exception as exc:  # noqa: BLE001 - every other failure is ours, not the visitor's
+        # Terse on purpose, like the auth surface: a walk-in learns that their
+        # claim failed; what failed, and on which path, is in the server's log.
+        sys.stderr.write(f"[walkin] {path} failed: {type(exc).__name__}: {exc}\n")
+        _reply(handler, 500, {"error": "something went wrong here; please try again"}, cookie)
     return True
 
 

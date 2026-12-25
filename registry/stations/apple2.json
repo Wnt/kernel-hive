@@ -126,7 +126,7 @@
       "deviceSetId": "apple2-current",
       "launcher": "streamhost/stations/apple2/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/apple2/station.env.fixture",
-      "binary": "qemu-system-x86_64",
+      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
       "accel": "kvm",
       "cpu": "host",
       "memoryMB": 1536,
@@ -146,7 +146,7 @@
         "-pidfile $BASE/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "qemu-system-x86_64",
+        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0",
         "accel": "kvm",
         "cpu": "host",

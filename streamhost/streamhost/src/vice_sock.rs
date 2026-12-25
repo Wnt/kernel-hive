@@ -56,7 +56,6 @@ use std::time::Duration;
 
 use tokio::io::{AsyncBufReadExt, BufReader, Lines};
 use tokio::net::unix::{OwnedReadHalf, OwnedWriteHalf};
-use tokio::net::UnixStream;
 use tokio::sync::Notify;
 use tokio::time::Instant;
 
@@ -360,7 +359,7 @@ type ModuleLines = Lines<BufReader<OwnedReadHalf>>;
 /// `vicectl/1`; the optional `HELLO ` prefix is accepted so the banner reads the
 /// same whichever of the two sibling modules is on the other end.
 async fn connect_vicectl(path: &str) -> std::io::Result<(ModuleLines, OwnedWriteHalf)> {
-    let stream = tokio::time::timeout(Duration::from_secs(1), UnixStream::connect(path))
+    let stream = tokio::time::timeout(Duration::from_secs(1), crate::station_path::connect(path))
         .await
         .map_err(|_| std::io::Error::new(std::io::ErrorKind::TimedOut, "connect timeout"))??;
     let (rd, wr) = stream.into_split();

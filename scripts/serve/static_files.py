@@ -3,8 +3,8 @@ GET (ETag/Last-Modified/If-None-Match/If-Modified-Since), the SPA/staging webroo
 server, and the standalone auth UI pages (login/admin/account/link).
 
 Route functions take the request `handler` (an osgallery_https_server.H
-instance) as their first argument and call back into its `_send`/`_cors`
-primitives — the handler class stays the single place that owns response
+instance) as their first argument and call back into its `_send`
+primitive — the handler class stays the single place that owns response
 framing; this module owns picking which bytes and headers to send.
 
 INDEX.HTML CARRIES ONE MORE THING: a `<meta name="traceparent">` tag, injected
@@ -298,6 +298,9 @@ def serve_static(handler, path):
     if path == "/favicon.ico":
         path = "/assets/generated/favicon.ico"
     rel = path.lstrip("/")
+    # Dotfiles are never published content.
+    if any(part.startswith(".") for part in rel.split("/")):
+        return handler._send(404, "not found\n", "text/plain")
     target = (WEBROOT / rel).resolve()
     # containment guard — a true ancestor check (NOT a string prefix, which
     # would wrongly admit a sibling like `<webroot>-secrets/…`). WEBROOT is
@@ -363,7 +366,6 @@ def serve_static(handler, path):
         handler.send_response(304)
         handler.send_header("ETag", etag)
         handler.send_header("Cache-Control", cache_ctl)
-        handler._cors()
         handler.end_headers()
         return
     extra = {"ETag": etag, "Last-Modified": last_mod, "Cache-Control": cache_ctl} if cache_ctl is not None else {}
@@ -374,7 +376,8 @@ def serve_static(handler, path):
     # HTTP Range (single "bytes=start-end") — lets <video> scrub/seek without
     # pulling the whole clip. Absent/malformed/multi-range headers fall
     # through to the plain 200 full-body path.
-    rng = parse_range(handler.headers.get("Range"), size)
+    # A document is always whole: its headers are computed from its bytes (_send).
+    rng = None if ctype.startswith(("text/html", "image/svg")) else parse_range(handler.headers.get("Range"), size)
     if rng is None:
         try:
             data = target.read_bytes()
@@ -403,7 +406,6 @@ def serve_static(handler, path):
         handler.send_header("Content-Range", f"bytes */{size}")
         handler.send_header("Content-Length", "0")
         handler.send_header("Accept-Ranges", "bytes")
-        handler._cors()
         handler.end_headers()
         return
 
@@ -420,7 +422,6 @@ def serve_static(handler, path):
     handler.send_header("Content-Length", str(len(data)))
     handler.send_header("Content-Range", f"bytes {start}-{end}/{size}")
     handler.send_header("Accept-Ranges", "bytes")
-    handler._cors()
     if cache_ctl is None:
         handler.send_header("Cache-Control", "no-store")
     for k, v in extra.items():

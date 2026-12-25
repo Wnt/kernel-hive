@@ -1,0 +1,135 @@
+--- a/hw-emu/harness/live/scanpull.py
++++ b/hw-emu/harness/live/scanpull.py
+@@ -107,12 +107,31 @@
+     return None
+ 
+ 
++class NoRedirect(urllib.request.HTTPRedirectHandler):
++    def redirect_request(self, *args):
++        return None                                 # a 3xx is then an HTTPError like any other refusal
++
++
++# The printer's web server, asked straight at its own address: no proxy, and no other address it may name.
++web_open = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect).open
++
++JOB_PATH = re.compile(r'(?:http://[A-Za-z0-9.:-]+)?(/[A-Za-z0-9/_.-]+)')
++
++
++def job_path(location):
++    """The path of a scan job from its Location header, a plain absolute one; raises ScanError otherwise."""
++    m = JOB_PATH.fullmatch(location or '')
++    if not m or m.group(1).startswith('//'):
++        raise ScanError('ScanJobs: a job address that is not a plain path')
++    return m.group(1)
++
++
+ class Puller:
+     def __init__(self, base, log=None, sleep=time.sleep, opener=None):
+         self.base = base.rstrip('/')
+         self.log = log or (lambda s: None)
+         self.sleep = sleep
+-        self.open = opener or urllib.request.urlopen
++        self.open = opener or web_open
+ 
+     def _get(self, path, timeout=60):
+         with self.open(self.base + path, timeout=timeout) as r:
+@@ -181,7 +200,7 @@
+                 self.sleep(5.0)
+             except (OSError, urllib.error.URLError) as e:
+                 raise ScanError('ScanJobs: %s' % e)
+-        path = '/' + loc.split('://', 1)[-1].split('/', 1)[-1] if '://' in loc else loc
++        path = job_path(loc)
+         job = path.rstrip('/').rsplit('/', 1)[-1]
+         self.log('scan job %s' % path)
+         images, waits, end = [], 0, None
+--- a/hw-emu/harness/live/ui/frontend.py
++++ b/hw-emu/harness/live/ui/frontend.py
+@@ -1639,7 +1639,7 @@
+         ent = status = None
+         for path in ((jobtap.JOBLOG_PATH,) if log else ()) + (jobtap.STATUS_PATH,):
+             try:
+-                with urllib.request.urlopen('http://%s:%d%s' % (host, port, path), timeout=15) as r:
++                with scanpull.web_open('http://%s:%d%s' % (host, port, path), timeout=15) as r:
+                     b = r.read(1 << 20)
+             except (OSError, http.client.HTTPException, ValueError):
+                 continue                            # cut short or no answer: the next round asks again
+--- /dev/null
++++ b/hw-emu/harness/live/test_scanpull.py
+@@ -0,0 +1,77 @@
++#!/usr/bin/env python3
++"""scanpull.py against a stand-in web server on loopback (no unit): python3 -I test_scanpull.py"""
++import http.server
++import os
++import sys
++import tempfile
++import threading
++import unittest
++
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import scanpull  # noqa: E402
++
++JPEG = bytes.fromhex('ffd8ffc0000b080002000301011100') + b'\0' * 8
++IDLE = b'<x:State>Idle</x:State>'
++
++
++class Web(http.server.BaseHTTPRequestHandler):
++    job = '/eSCL/ScanJobs/1'                        # the Location of a job, None: a 302 instead
++    asked = []
++
++    def answer(self, code, body=b'', **headers):
++        self.send_response(code)
++        for k, v in headers.items():
++            self.send_header(k, v)
++        self.send_header('Content-Length', str(len(body)))
++        self.end_headers()
++        self.wfile.write(body)
++
++    def do_GET(self):
++        self.asked.append(self.path)
++        if self.path.endswith('/ScannerStatus'):
++            return self.answer(200, IDLE)
++        self.answer(200, JPEG)
++
++    def do_POST(self):
++        self.rfile.read(int(self.headers['Content-Length']))
++        if self.job is None:
++            return self.answer(302, Location='/elsewhere')
++        self.answer(201, Location=self.job)
++
++    def log_message(self, *a):
++        pass
++
++
++class Scan(unittest.TestCase):
++    def setUp(self):
++        self.srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Web)
++        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
++        self.addCleanup(self.srv.server_close)
++        self.addCleanup(self.srv.shutdown)
++        Web.asked = []
++
++    def scan(self, job):
++        Web.job = job
++        with tempfile.TemporaryDirectory() as d:
++            return scanpull.Puller('http://127.0.0.1:%d' % self.srv.server_port).scan(d, 's', timeout=5)
++
++    def test_path_and_full_address(self):
++        for job in ('/eSCL/ScanJobs/1', 'http://10.99.0.50/eSCL/ScanJobs/1', 'http://printer:80/eSCL/ScanJobs/1'):
++            r = self.scan(job)
++            self.assertEqual((r['job'], len(r['images'])), ('/eSCL/ScanJobs/1', 1))
++        self.assertIn('/eSCL/ScanJobs/1/NextDocument', Web.asked)
++
++    def test_anything_else_is_refused(self):
++        for job in ('eSCL/ScanJobs/1', '@name/x', '81/x', '//name/x', 'http://name', 'https://name/x', '/a?b', '/a b'):
++            with self.assertRaises(scanpull.ScanError, msg=job):
++                self.scan(job)
++        self.assertEqual({p for p in Web.asked if not p.endswith('/ScannerStatus')}, set())
++
++    def test_no_redirect(self):
++        with self.assertRaises(scanpull.ScanError):
++            self.scan(None)
++        self.assertNotIn('/elsewhere', Web.asked)
++
++
++if __name__ == '__main__':
++    unittest.main()

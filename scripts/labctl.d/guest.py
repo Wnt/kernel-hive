@@ -10,6 +10,7 @@ import os, re, signal, subprocess, sys, time
 from common import TILES_DIR, cdrv, die, ensure_running, hmp, is_x11_tile, read_env, tile_conf
 from keys import key_pacing, send_chords_paced, type_text, warn_unpaced
 from capture import capture_png_any
+from guestout import run_printable, split_raw
 from mamereset import media_reset, scene_wait
 
 SOL_CLONE = "/data/vms/sandbox/launch-clone.sh"
@@ -227,8 +228,13 @@ W2K_TELNET_HOST = "10.99.0.17"
 
 
 def cmd_exec(argv):
+    raw, argv = split_raw(argv)
     if len(argv) < 2:
-        die('usage: labctl exec <tile> "<cmd>"')
+        die('usage: labctl exec [--raw] <tile> "<cmd>"')
+    return exec_raw(argv) if raw else sys.exit(run_printable(exec_raw, argv))
+
+
+def exec_raw(argv):
     name = argv[0]
     c = tile_conf(name)
     # Every exec channel — in-guest ssh/warpd on a QEMU tile, the emulated

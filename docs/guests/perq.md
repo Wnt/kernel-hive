@@ -139,7 +139,7 @@ needs a mouse-driven POS program on the framebuffer; **OPEN**.
   the userns switch, not a real ownership split. Clearing it would mean running
   criu inside the container, which needs `CAP_SYS_ADMIN` and the `mount`
   syscalls that this station's sandbox deliberately drops
-  (`--drop-capability=CAP_SYS_ADMIN…`, `--system-call-filter='~@mount'`). The
+  (`--drop-capability=CAP_SYS_ADMIN…`, and the rest of `NSPAWN_HARDEN_ARGS`). The
   nextstep route (docs/guests/nextstep.md §2) works precisely because Previous
   is a plain unprivileged host process, not a contained one. **A <2 s reset for
   `perq` therefore needs either a save state in PERQemu or a sandbox weakened

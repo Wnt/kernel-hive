@@ -141,7 +141,7 @@ pctx "npm install -g @anthropic-ai/claude-code"
 log "google-chrome + playwright + xdesk shared desktop"
 pctx "curl -fsSL https://dl.google.com/linux/linux_signing_key.pub | gpg --dearmor -o /usr/share/keyrings/google-chrome.gpg && \
   echo 'deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.gpg] https://dl.google.com/linux/chrome/deb/ stable main' > /etc/apt/sources.list.d/google-chrome.list && \
-  apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq google-chrome-stable xvfb openbox x11vnc x11-utils imagemagick"
+  apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq google-chrome-stable xvfb openbox x11vnc x11-utils x11-xserver-utils imagemagick"
 pctx "sudo -u $DEVUSER bash -c 'mkdir -p ~/e2e && cd ~/e2e && npm init -y >/dev/null && npm i -D playwright@latest >/dev/null && npx playwright install firefox && npx playwright install-deps firefox' || true"
 
 cat >/tmp/xdesk-start.$$ <<'EOS'
@@ -149,23 +149,30 @@ cat >/tmp/xdesk-start.$$ <<'EOS'
 # xdesk-start.sh — single shared X display: Xvfb :1 + openbox + x11vnc (:5900).
 # Hardening option: add -localhost to x11vnc and tunnel ssh -L 5900:localhost:5900.
 set -u
+export DISPLAY=:1
 Xvfb :1 -screen 0 1920x1080x24 -nolisten tcp &
 XP=$!
-sleep 1
-DISPLAY=:1 openbox &
+for _ in $(seq 1 50); do
+  xdpyinfo -display :1 >/dev/null 2>&1 && break
+  sleep 0.2
+done
+# Only this account may connect; its programs need no cookie.
+xhost +si:localuser:"$(id -un)" && xhost -local: && xhost - || exit 1
+openbox &
 x11vnc -display :1 -forever -shared -rfbport 5900 ${X11VNC_EXTRA:-} &
 wait $XP
 EOS
 pct push "$CTID" /tmp/xdesk-start.$$ /usr/local/bin/xdesk-start.sh --perms 755
 rm -f /tmp/xdesk-start.$$
 
-cat >/tmp/xdesk-unit.$$ <<'EOS'
+cat >/tmp/xdesk-unit.$$ <<EOS
 [Unit]
 Description=Shared Xvfb+openbox+x11vnc desktop on :1 (E2E headed-browser plane)
 After=network.target
 
 [Service]
 Type=simple
+User=$DEVUSER
 ExecStart=/usr/local/bin/xdesk-start.sh
 Restart=on-failure
 RestartSec=2

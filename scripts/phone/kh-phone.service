@@ -7,10 +7,14 @@ StartLimitIntervalSec=0
 
 [Service]
 Type=simple
-# Root: the printer's control socket and the stations' QEMUs belong to other users,
-# and the wake leases live in /run/streamhost. What it can reach is the sandbox below:
-# unix sockets only, so no call can leave the box.
-ExecStart=/usr/bin/python3 -I /data/kernel-hive/scripts/phone/exchange.py --config /data/kernel-hive/scripts/phone/exchange.json
+# Two processes (door.py). The exchange itself, with the modems that read what guests
+# wrote, is the user kh-phone with no capabilities. Its parent stays root with the three
+# below: it opens the unix sockets exchange.json names (they belong to other users and are
+# made anew at every station start) and touches the wake leases in /run/streamhost.
+# Neither has a network: no call can leave the box.
+ExecStartPre=+/bin/sh -c 'getent passwd kh-phone >/dev/null || useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin kh-phone'
+ExecStart=/usr/bin/python3 -I /data/kernel-hive/scripts/phone/exchange.py --config /data/kernel-hive/scripts/phone/exchange.json --user kh-phone
+CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_SETUID CAP_SETGID
 Restart=always
 RestartSec=2
 RestrictAddressFamilies=AF_UNIX

@@ -172,7 +172,13 @@ try:
         os.remove(ack)
     except FileNotFoundError:
         pass
-    with open(req + ".tmp", "w") as w:
+    # the directory is the emulator's own on an isolated station: make a new
+    # file there, never open one it left
+    try:
+        os.remove(req + ".tmp")
+    except FileNotFoundError:
+        pass
+    with open(os.open(req + ".tmp", os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644), "w") as w:
         w.write(nonce + "\n")
     os.rename(req + ".tmp", req)
     # the hook answers at the paused machine's frame pace (~40-50 ms) plus the
@@ -181,9 +187,9 @@ try:
     got = ""
     while time.monotonic() < deadline:
         try:
-            with open(ack) as a:
-                got = a.readline().strip()
-        except FileNotFoundError:
+            with open(os.open(ack, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)) as a:
+                got = a.readline(4096).strip()
+        except OSError:
             got = ""
         if got.endswith(" " + nonce):
             break

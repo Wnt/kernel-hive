@@ -73,7 +73,8 @@ Two details are load-bearing, both learned the hard way here:
 
 **The same relay bakes checkpoints.** A telnet `IAC BREAK` (`\xff\xf3`) written
 into `serial-exec.sock` opens es40's serial menu; answer `5` for
-save-and-exit. No fifo, no keyboard, no pixels.
+save-and-exit. The menu is off unless the launcher found a `serial-menu` file in
+the station directory (it then sets `ES40_SERIAL_BREAK_MENU=1`). No fifo, no keyboard, no pixels.
 
 ### When you must drive the desktop instead
 
@@ -260,7 +261,8 @@ live station:
 1. Boot the clone (cold from the seed, or restored from the current
    checkpoint if you are amending it) and drive it to the state you want,
    framebuffer-verified.
-2. Send a telnet `IAC BREAK` (`\xff\xf3`) on serial0 and answer **5** — "save
+2. Send a telnet `IAC BREAK` (`\xff\xf3`) on serial0 — the clone must have been
+   launched with a `serial-menu` file in its directory — and answer **5** — "save
    state to autosave.axp and exit". Device threads are stopped for the menu,
    so no guest write can land after the save.
 3. Stage `work/img/tru64.img`, `work/autosave.axp` and `work/rom/` as

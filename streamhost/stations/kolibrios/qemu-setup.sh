@@ -11,7 +11,7 @@ ISO="${KOLIBRI_ISO:-/data/gallery-guests/KolibriOS/kolibri.iso}"
 [ -f "$BASE/qemu.pid" ] && kill "$(cat "$BASE/qemu.pid")" 2>/dev/null || true
 sleep 0.3
 rm -f "$BASE/qmp.sock" "$BASE/qemu.pid"
-nohup qemu-system-x86_64 \
+nohup /opt/qemu-station/bin/qemu-system-x86_64 \
   -name streamhost-kolibrios \
   -enable-kvm -m 256 -smp 2 \
   -machine pc-i440fx-11.0 -cpu host \
@@ -21,6 +21,7 @@ nohup qemu-system-x86_64 \
   -usb -device usb-tablet \
   -display none \
   -audiodev none,id=snd0 -device AC97,audiodev=snd0 \
+  -net nic -net user,restrict=on \
   -drive file="$BASE/state.qcow2",if=virtio,format=qcow2 \
   -qmp unix:"$BASE/qmp.sock",server=on,wait=off \
   -pidfile "$BASE/qemu.pid" \

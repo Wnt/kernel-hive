@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import importlib.util
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -53,6 +54,23 @@ KEY = b"a-test-stream-ticket-key"
 class StreamTicketCheckerTest(unittest.TestCase):
     def setUp(self):
         self.checker = _load("kh_check_stream_tickets", SERVE / "check-stream-tickets.py")
+
+    def test_it_names_every_daemon_that_has_no_key(self):
+        with tempfile.TemporaryDirectory() as d:
+            proc = Path(d)
+            daemon, other = self.checker.DAEMON_DIR + "streamhost-abc", "/usr/bin/other"
+            for pid, exe, env in (
+                ("10", daemon, {"SH_STATION": "win95", "SH_SESSION_KEY": "the-key"}),
+                ("11", daemon, {"SH_STATION": "walkin-os2warp-1", "SH_PORT": "54336"}),
+                ("12", daemon, {"SH_STATION": "rig", "SH_ALLOW_UNTICKETED": "1"}),
+                ("13", other, {"SH_STATION": "not-a-daemon"}),
+            ):
+                (proc / pid).mkdir()
+                (proc / pid / "exe").symlink_to(exe)
+                (proc / pid / "environ").write_text("\0".join(f"{k}={v}" for k, v in env.items()))
+            refusing, opened = self.checker.keyless_daemons(proc)
+        self.assertEqual(refusing, ["walkin-os2warp-1 (pid 11, udp/54336)"])
+        self.assertEqual(opened, ["rig (pid 12, udp/?)"])
 
     def test_it_accepts_a_freshly_minted_ticket(self):
         path = tickets.mint(KEY, "win95")

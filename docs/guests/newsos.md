@@ -99,13 +99,19 @@ Row: `registry/stations/newsos.json` (dragon32's host-native shape:
 `SH_CAPTURE=shm`, `SH_INPUT_BACKEND=mamesock`, launcher
 `stations/mame-native/x11-runtime.sh`, `resetMode=relaunch`, `snapshot:null`).
 Fixture: `streamhost/stations/newsos/station.env.fixture`
-(`MAME_NATIVE_ARGS=-hard1 …/newsos-disk.img -cfg_directory …/cfg -serial0 pty`,
+(`MAME_NATIVE_DISK_TEMPLATE=…/newsos-station.img:disk.img`,
+`MAME_NATIVE_ARGS=-hard1 …/stations/newsos/disk.img -cfg_directory …/cfg -serial0 pty`,
 `MAME_NATIVE_SKIP_WARNINGS=1`, `MAME_CTL_PTR_PORTS=:hid`,
 `SH_IDLE_PAUSE_SECS=60`). The `-serial0 pty` line carries the exec channel
 (below). The disk is a **writable raw image** (not a CHD +
 diff — a mid-boot relaunch left the CHD diff dirty and corrupted the next
-boot, 2026-08-18): it persists across relaunches like a real workstation's
-disk, and NEWS-OS's own boot-time `fsck -p` repairs any unclean stop. The
+boot, 2026-08-18): every start gets a fresh reflink of the read-only template
+`assets/newsos/newsos-station.img`, so nothing a visitor writes outlives a
+Restore. To change the installed system: boot a copy of the template on a rig,
+make the change, run `/etc/halt` in the guest, wait for `syncing disks... done`
+and the `NEWS>` prompt, and install that rig's `disk.img` as the new template
+(mode 0444). `newsosexec.py` commands must stay under the tty's 256-character
+line. The
 shipped cfg sets the **SW2:5 Automatic Boot DIP** (DIPs live only in MAME's
 cfg) so a cold `reset=relaunch` power-cycles straight to sxdm; `rc.local`
 re-arms `/fastboot` so the reboot skips fsck (~90-120 s to login). Bring-up rig (until the

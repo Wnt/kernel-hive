@@ -56,7 +56,9 @@
 #                                 or +-separated: ctrl+esc, ctrl+alt+delete)
 #   labctl sh    <tile> "<cmd>"   type a shell line + Enter (BLIND — no capture)
 #   labctl exec  <tile> "<cmd>"   REAL exec w/ captured stdout+exit (ssh tiles);
-#                                 errors with alternatives where unavailable
+#                                 errors with alternatives where unavailable;
+#                                 control characters are shown escaped, --raw
+#                                 gives the guest's exact bytes
 #   labctl mctl  <tile> "<verb>"  raw mamectl/1 verb passthrough (ctl tiles only)
 #   labctl reset <tile>           loadvm golden (restore tile to golden snapshot)
 #   labctl clone <tile> <N>       wrap existing clone tooling (solaris) else recipe
@@ -333,7 +335,7 @@ Framebuffer and guest operations:
   labctl type <tile> <text> [--verify]
   labctl key <tile> <qcode> [qcode ...]
   labctl sh <tile> <cmd>
-  labctl exec <tile> <cmd>
+  labctl exec [--raw] <tile> <cmd>
   labctl mctl <tile> "<verb line>" [--timeout S]
   labctl reset <tile>
   labctl clone <tile> <N>

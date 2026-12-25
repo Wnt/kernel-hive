@@ -31,6 +31,9 @@
 #   MAME_NATIVE_STANDBY_CLOCK    wall (default) | emulated: which clock the
 #                        delay is counted on for a COLD boot (see below)
 #   SH_IDLE_PAUSE_PIDFILE/_SECS  the daemon's freezer; also arms standby here
+#   SH_EMU_ISOLATION=1   start MAME through kh-emu-run: its own uid, no network,
+#                        and of the station dir only $BASE/emu to write to
+#                        (docs/lab/ISOLATION.md)
 #
 # RESET = RELAUNCH: if a pidfile-owned emulator is alive we KILL it (verified
 # through /proc/<pid>/exe, never a name match) and start fresh; with a
@@ -125,10 +128,25 @@ rm -f "$PIDFILE" "$CTL" "$BASE/scene.state"
 
 mkdir -p "$BASE/cfg" "$BASE/nvram" "$BASE/sta"
 
+# ISOLATED: $OWN is the directory MAME writes to. It sees it AT $BASE, so every
+# path on its command line is the same in both modes. It is made anew at every
+# start: cfg and nvram begin as copies of the station's own.
+RUN=()
+OWN="$BASE"
+rm -rf -- "$BASE/emu"
+if [ "${SH_EMU_ISOLATION:-0}" = 1 ]; then
+  OWN="$BASE/emu"
+  mkdir "$OWN"
+  cp -a "$BASE/cfg" "$BASE/nvram" "$OWN/"
+  RUN=("${KH_EMU_RUN:-kh-emu-run}" --dir "$BASE" --work --ro "$BASE/sta"
+    --export "${SHM#"$BASE"/}" --export "${CTL#"$BASE"/}")
+  [ -n "$AFIFO" ] && RUN+=(--rw "$AFIFO")
+fi
+
 # MACHINE_NOT_WORKING/imperfect drivers nag on a red panel that would BE the
 # exhibit; the skip-warnings build patch adds this ui.ini-only option.
 if [ "${MAME_NATIVE_SKIP_WARNINGS:-0}" = 1 ]; then
-  printf 'skip_warnings 1\n' >"$BASE/ui.ini"
+  printf 'skip_warnings 1\n' >"$OWN/ui.ini"
 fi
 
 SND=(-sound none)
@@ -206,8 +224,8 @@ MEDIA_SRC=()
 MEDIA_DST=()
 for tpl in ${MAME_NATIVE_DISK_TEMPLATE:-}; do
   src="${tpl%%:*}"
-  dst="$BASE/${tpl#*:}"
-  [ -n "$src" ] && [ "$dst" != "$BASE/" ] && [ "$src" != "$tpl" ] || {
+  dst="$OWN/${tpl#*:}"
+  [ -n "$src" ] && [ "$dst" != "$OWN/" ] && [ "$src" != "$tpl" ] || {
     echo "mame-native[$TILE]: MAME_NATIVE_DISK_TEMPLATE entry is not <src>:<dest>: $tpl" >&2
     exit 1
   }
@@ -224,7 +242,8 @@ for tpl in ${MAME_NATIVE_DISK_TEMPLATE:-}; do
   [ -w "$src" ] && [ "$(id -u)" != 0 ] &&
     echo "mame-native[$TILE]: WARNING template $src is writable — chmod a-w it" >&2
   MEDIA_SRC+=("$src")
-  MEDIA_DST+=("$dst")
+  MEDIA_DST+=("$BASE/${tpl#*:}")
+  [ "${#RUN[@]}" -gt 0 ] && RUN+=(--ro "$src")
   echo "mame-native[$TILE]: disk template $src -> $dst ($(stat -c %s "$dst") bytes)"
 done
 
@@ -260,13 +279,15 @@ if [ "${#MEDIA_DST[@]}" -gt 0 ] && [ "${#STARG[@]}" -eq 4 ] && [ "${SH_MAME_RESE
         for i in "${!MEDIA_DST[@]}"; do pairs+=("${MEDIA_SRC[$i]}:${MEDIA_DST[$i]}"); done
         bash "$COMPANION" --arm "$BASE" "${pairs[@]}"
         EXTRA+=(-pluginspath "$HOOK")
+        [ "${#RUN[@]}" -gt 0 ] && RUN+=(--ro "$HOOK")
         echo "mame-native[$TILE]: media hook for ${#MEDIA_DST[@]} image(s) (in-process Restore swaps fresh copies)"
       fi
       ;;
   esac
 fi
 
-nohup "$BIN" "$DRIVER" \
+[ "${#RUN[@]}" -gt 0 ] && RUN+=("$TILE" --)
+nohup ${RUN[@]+"${RUN[@]}"} "$BIN" "$DRIVER" \
   -rompath "$ROMS" -inipath "$BASE" -homepath "$BASE" \
   -cfg_directory "$BASE/cfg" -nvram_directory "$BASE/nvram" \
   -video shm -nofilter \
