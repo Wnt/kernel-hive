@@ -25,11 +25,12 @@ const GLASS: Record<string, number> = {
   sculpt: 16 / 9, ninefront: 1.6,
 };
 
-type Image = VideoFrame | HTMLImageElement | ImageBitmap | HTMLCanvasElement;
+type Image = VideoFrame | HTMLImageElement | ImageBitmap | HTMLCanvasElement | HTMLVideoElement;
 
 export function sizeOf(picture: Texture | null | undefined): [number, number] | null {
   const image = picture?.image as Image | null | undefined;
   if (!image) return null;
+  if ('videoWidth' in image) return [image.videoWidth, image.videoHeight];
   return 'displayWidth' in image ? [image.displayWidth, image.displayHeight] : [image.width, image.height];
 }
 

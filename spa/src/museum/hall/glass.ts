@@ -1,7 +1,7 @@
 // The running picture on a machine's own glass: which machine has one, what it
 // shows, and where on it a point of the page is.
 import {
-  CanvasTexture, LinearMipmapLinearFilter, SRGBColorSpace,
+  CanvasTexture, LinearMipmapLinearFilter, SRGBColorSpace, VideoTexture,
   type Mesh, type MeshBasicMaterial, type PerspectiveCamera, type Raycaster, type Texture,
 } from 'three';
 import type { ExactModels } from './exact';
@@ -16,7 +16,7 @@ type Point = [number, number];
 export class Glass {
   private live: { machine: HallMachine; picture: Texture; quad: Mesh | null } | null = null;
   /** The picture of the machine last used stays on its glass; it is the hall's own. */
-  private desktop: CanvasTexture | null = null;
+  private desktop: CanvasTexture | VideoTexture | null = null;
   /** The point of the glass asked for last. */
   private spot: Spot | null = null;
 
@@ -69,22 +69,28 @@ export class Glass {
 
   still(machine: HallMachine | null): HTMLCanvasElement {
     const canvas = document.createElement('canvas');
-    const picture = machine && (this.live?.machine === machine ? this.live.picture : this.exact.poster(machine));
-    const image = picture?.image as CanvasImageSource | null | undefined;
-    [canvas.width, canvas.height] = sizeOf(picture) ?? [640, 480];
+    const poster = machine && this.exact.poster(machine);
+    const live = machine && this.live?.machine === machine ? this.live.picture : null;
+    [canvas.width, canvas.height] = sizeOf(live ?? poster) ?? [640, 480];
     // The stream's session asks for the same context again and gets this one.
     const context = canvas.getContext('2d', { alpha: false })!;
-    try {
-      if (image) context.drawImage(image, 0, 0);
-    } catch {
-      // A frame that closed meanwhile: the glass is dark until the stream begins.
+    // The poster stays where the running picture cannot be drawn: a frame may have
+    // closed meanwhile, and Firefox on Android draws nothing of a video (see play).
+    for (const picture of [poster, live]) {
+      try {
+        if (picture?.image) context.drawImage(picture.image as CanvasImageSource, 0, 0, canvas.width, canvas.height);
+      } catch {
+        // Without either the glass is dark until the stream begins.
+      }
     }
     return canvas;
   }
 
-  /** Lays a canvas on a machine's glass, for as long as it is used and after. */
-  lay(machine: HallMachine, canvas: HTMLCanvasElement) {
-    const texture = new CanvasTexture(canvas);
+  /** Lays a canvas or a video on a machine's glass, for as long as it is used and after. */
+  lay(machine: HallMachine, picture: HTMLCanvasElement | HTMLVideoElement) {
+    const video = picture instanceof HTMLVideoElement;
+    const texture = video ? new VideoTexture(picture) : new CanvasTexture(picture);
+    texture.generateMipmaps = true; // a video's texture has none by itself
     texture.colorSpace = SRGBColorSpace;
     texture.flipY = false; // the models' uvs start at the top left
     texture.minFilter = LinearMipmapLinearFilter;
@@ -93,10 +99,17 @@ export class Glass {
     this.desktop = texture;
   }
 
+  /** Puts a video in the place of the canvas on the glass. It goes to the graphics
+   *  card as it is: Firefox on Android draws nothing of a video on a canvas
+   *  (https://bugzilla.mozilla.org/show_bug.cgi?id=1526207). */
+  play(video: HTMLVideoElement) {
+    if (this.live && this.desktop) this.lay(this.live.machine, video);
+  }
+
   repaint() {
     const { desktop } = this;
     if (!desktop) return;
-    const { width, height } = desktop.image as HTMLCanvasElement;
+    const [width, height] = sizeOf(desktop) ?? [0, 0];
     const { userData } = desktop as { userData: { size?: string } };
     // A texture keeps the size it was first sent with.
     if (userData.size !== `${width}x${height}`) {
