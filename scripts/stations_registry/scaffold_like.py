@@ -313,6 +313,8 @@ def cmd_new_like(os_id: str, sib_id: str, slot_arg: str, production: bool) -> in
     if launcher_path is not None:
         scaffold_files[launcher_path] = launcher_text.encode()
     for aux_path, name in zip(aux_paths, aux_names):
+        if aux_path in scaffold_files:  # an aux list may name the fixture written above
+            continue
         aux_text = _rewrite_like_text((sib_dir / name).read_text(), sib_id, os_id)
         scaffold_files[aux_path] = aux_text.encode()
     try:
