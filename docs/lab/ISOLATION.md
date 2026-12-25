@@ -38,7 +38,8 @@ screen, keys, pointer, sound, Restore, and the network if it has one.
   mount, so checkpoint-guard, backups and an unconfined start use the same files.
 * **Network:** its own namespace with only a loopback. A tap is opened by the
   runner and handed over; `hostfwd=` and TCP monitors on 127.0.0.1 are served by
-  a small relay. `--reach PORT` is the other direction: that port of labhost's
+  a small relay; a forward added later over QMP (`hostfwd_add`) needs its port as
+  `--forward PORT`. `--reach PORT` is the other direction: that port of labhost's
   loopback, and nothing else, answers on the emulator's own.
 * **A tap opened by name** (MAME, es40): `kh-emu-netns up` before the station's
   `rn-tapnet.sh` makes a namespace with a tap that belongs to the emulator's uid,

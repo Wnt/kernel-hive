@@ -91,7 +91,7 @@ X_PORT=6047
 # patch; its run-state idle gate keeps a paused TCG station at ~0 cost).
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into flags
-nohup kh-emu-run sunos414 -- "$QEMU" -L /opt/qemu-sparc/share/qemu \
+nohup kh-emu-run --forward "$EXEC_PORT" --forward "$X_PORT" sunos414 -- "$QEMU" -L /opt/qemu-sparc/share/qemu \
   -name streamhost-sunos414 \
   -M SS-5 -accel tcg -m 64 \
   -vga cg3 \

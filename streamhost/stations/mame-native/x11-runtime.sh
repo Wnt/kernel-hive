@@ -251,6 +251,7 @@ EXTRA=()
 # shellcheck disable=SC2294 # the fixture value is a shell-quoted string on
 # purpose: `-ext ""` must survive as a literal empty argument.
 [ -n "${MAME_NATIVE_ARGS:-}" ] && eval 'EXTRA=('"$MAME_NATIVE_ARGS"')'
+case " ${EXTRA[*]-} " in *" pty "*) [ "${#RUN[@]}" -gt 0 ] && RUN+=(--pty) ;; esac
 
 # THE IN-PROCESS MEDIA HOOK (LOADST stations). Restore on a station with a
 # checkpoint is an in-process `LOADST golden` (~0.4 s, no restart), and LOADST
