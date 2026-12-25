@@ -44,6 +44,10 @@ done
 # Previews are unpacked by root; the web server has to be able to enter.
 [ ! -d "$SERVE/webroot/staging" ] || chmod a+rx "$SERVE/webroot/staging"
 
+# Shared helper code the walk-in package imports. The installer's umask can leave
+# the directory closed to everyone but root, and the server then cannot start.
+[ ! -d /usr/local/lib/labctl ] || chmod a+rx /usr/local/lib/labctl
+
 # Out of this process: answers to whoever called, this machine's own services,
 # and print jobs. Nothing else is a call it has any reason to make.
 nft -f - <<RULES
