@@ -99,6 +99,9 @@ function within(node: Object3D) {
   return all;
 }
 
+/** So few keys are the buttons of a device: they are large enough with the whole device in the picture. */
+const BUTTONS = 16;
+
 export class KeyBed {
   private inverse = new Matrix4();
   private local = new Ray();
@@ -172,12 +175,12 @@ export class KeyBed {
 
   get ids() { return this.caps.flatMap(({ id, tilt }) => (tilt ? [...Object.values(WAYS), '.c'].map((end) => id + end) : [id])); }
 
-  /** Where the keys and their case are, in the hall's metres; `close` leaves the case out. */
+  /** Where the keys and their case are, in the hall's metres; `close` leaves out the case of a keyboard. */
   corners(close = false): Vector3[] {
     this.home.updateWorldMatrix(true, false);
     const keys = this.caps.flatMap(({ box: { min, max } }) => [min, max].flatMap(({ x }) => [min, max].flatMap(({ y }) => (
       [min, max].map(({ z }) => new Vector3(x, y, z).applyMatrix4(this.home.matrixWorld))))));
-    if (close) {
+    if (close && this.caps.length > BUTTONS) {
       const { min, max } = this.keysBox();
       const front = Math.max(...this.caps.filter(({ box }) => box.max.z === max.z).map(({ middle }) => middle.y));
       return [...keys, ...[min.x, max.x].map((x) => new Vector3(x, front, max.z + EDGE).applyMatrix4(this.home.matrixWorld))];

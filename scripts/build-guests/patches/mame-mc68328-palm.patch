@@ -14,6 +14,10 @@ key's acknowledgement was acknowledged for the lower four lines only, so Address
 crashed Palm OS; a key's release was taken for a press; and /IRQ7 (failing power) read low while
 the pin was not a GPIO, so the machine went back to sleep at once.
 
+Battery: the converter that reads the pen reads the battery too, but went on giving what was left
+of the last pen position. So a tap could empty the battery: Palm OS warned of low batteries, or died
+in a Fatal Exception where the warning came in the middle of a change of program. It reads as full.
+
 The pen has no crosshair.
 
 --- a/src/devices/machine/mc68328.cpp
@@ -610,7 +614,20 @@ The pen has no crosshair.
  	void video_update(bitmap_rgb32 &bitmap, const rectangle &cliprect);
 --- a/src/mame/palm/palm.cpp
 +++ b/src/mame/palm/palm.cpp
-@@ -507,10 +507,10 @@
+@@ -283,6 +283,12 @@
+ 		{
+ 			m_spim_data = (0xff - m_io_peny->read()) * 2;
+ 		}
++		else
++		{
++			// Neither pen axis is driven, so the converter measures the battery: a full one.
++			// Without this it returned what was left of the last pen position.
++			m_spim_data = 0xffff;
++		}
+ 	}
+ }
+ 
+@@ -507,10 +513,10 @@
  
  static INPUT_PORTS_START(palm_base)
  	PORT_START("PENX")
@@ -623,7 +640,7 @@ The pen has no crosshair.
  
  	PORT_START("PENB")
  	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("Pen Button") PORT_CODE(MOUSECODE_BUTTON1) PORT_CHANGED_MEMBER(DEVICE_SELF, FUNC(palm_base_state::pen_check), 0)
-@@ -592,14 +592,14 @@
+@@ -592,14 +598,14 @@
  
  	m_maincpu->in_port_c<4>().set(FUNC(palm_state::power_nmi_r));
  
@@ -646,7 +663,7 @@ The pen has no crosshair.
  
  	m_maincpu->out_pwm().set("dac", FUNC(dac_bit_interface::write));
  	m_maincpu->in_spim().set(FUNC(palm_state::spi_from_hw));
-@@ -609,6 +609,7 @@
+@@ -609,6 +615,7 @@
  	m_maincpu->out_lsclk().set(m_lcdctrl, FUNC(mc68328_lcd_device::lsclk_w));
  	m_maincpu->out_ld().set(m_lcdctrl, FUNC(mc68328_lcd_device::ld_w));
  	m_maincpu->set_lcd_info_changed(m_lcdctrl, FUNC(mc68328_lcd_device::lcd_info_changed));
@@ -654,7 +671,7 @@ The pen has no crosshair.
  
  	/* video hardware */
  	SCREEN(config, m_screen, SCREEN_TYPE_LCD);
-@@ -726,6 +727,7 @@
+@@ -726,6 +733,7 @@
  	m_maincpu->out_lsclk().set(m_lcdctrl, FUNC(mc68328_lcd_device::lsclk_w));
  	m_maincpu->out_ld().set(m_lcdctrl, FUNC(mc68328_lcd_device::ld_w));
  	m_maincpu->set_lcd_info_changed(m_lcdctrl, FUNC(mc68328_lcd_device::lcd_info_changed));

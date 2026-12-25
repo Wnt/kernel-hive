@@ -123,7 +123,7 @@ button and no phantom drag — the returned Launcher is pristine in every frame.
 ## What was wrong in the emulator (repaired 2026-12-25)
 
 The station opened at 13% of real time, with no savestate, three buttons that crashed
-Palm OS and a sleep it never woke from. All four were faults in MAME's MC68328, repaired by
+Palm OS and a sleep it never woke from. All of it was faults in MAME's MC68328, repaired by
 `scripts/build-guests/patches/mame-mc68328-palm.patch`:
 
 | Symptom | Cause |
@@ -133,6 +133,7 @@ Palm OS and a sleep it never woke from. All four were faults in MAME's MC68328, 
 | a blank panel after a restore | the panel's size is not in the state, and was sent only when a register changed it |
 | Address, To Do, Memo crashed Palm OS | port D read the pen's port, and only its lower four interrupt lines could be acknowledged |
 | no wake from sleep | `/IRQ7` on port C, "power is failing", read low whenever the pin was not a GPIO |
+| now and then "Low Batteries", or a Fatal Exception on a change of program | the battery is measured with the pen's converter, which went on giving what was left of the last pen position |
 
 ## Timeline (measured, `date -u`)
 

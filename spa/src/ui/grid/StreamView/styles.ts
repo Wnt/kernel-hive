@@ -394,10 +394,11 @@ export const S: Record<string, CSSProperties> = {
     background: 'rgba(242,238,250,0.96)', border: '1px solid rgba(96,70,168,0.5)', color: '#5a3f9e',
   },
   // DISTINCT DEVICE/STALL CHIP STACK (Items 4 + 6) — top-right, away from the
-  // top-centre network banner and the top-left debug HUD.
+  // top-centre network banner and the top-left debug HUD. It starts below the info
+  // and menu buttons and lies under their panel (menuWrap), so it hides neither.
   chipStack: {
-    position: 'absolute', top: 'max(14px, env(safe-area-inset-top))',
-    right: 'max(14px, env(safe-area-inset-right))', zIndex: 69,
+    position: 'absolute', top: 'calc(max(10px, env(safe-area-inset-top)) + 52px)',
+    right: 'max(10px, env(safe-area-inset-right))', zIndex: 59,
     display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6,
     pointerEvents: 'none',
   },

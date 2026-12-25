@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { KeyBed, KeyBeds } from './keybed';
 
 /** A phone as blender/hq makes them: keys 9 mm apart under an empty node, and a stick beside them. */
-function phone() {
+function phone(others = 0) {
   const model = new Group();
   const machine = new Group();
   machine.scale.setScalar(0.001);
@@ -23,6 +23,13 @@ function phone() {
     });
     keys.add(key);
   });
+  for (let i = 0; i < others; i += 1) {
+    const key = new Mesh(new BoxGeometry(8, 2, 8), material);
+    key.name = `key_o${i}`;
+    key.userData.hq = JSON.stringify({ press: [0, -0.7, 0] });
+    key.position.set(9, 12, 0);
+    keys.add(key);
+  }
   const body = new Mesh(new BoxGeometry(90, 11, 40), new MeshStandardMaterial());
   body.position.set(18, 5.5, 0);
   const charger = new Mesh(new BoxGeometry(10, 10, 10), new MeshStandardMaterial());
@@ -110,14 +117,17 @@ describe('the keys on a model', () => {
     expect(inKeys()).toBe(before);
   });
 
-  it('measures only the keys for a picture they are to fill', () => {
-    const { bed, model } = phone();
+  it('measures only the keys of a keyboard for a picture they are to fill', () => {
+    const { bed, model } = phone(30);
     const wide = (points: Vector3[]) => {
       const x = points.map((point) => model.worldToLocal(point.clone()).x);
       return Math.max(...x) - Math.min(...x);
     };
     expect(wide(bed.corners(true))).toBeCloseTo(0.0444, 2);
     expect(wide(bed.corners())).toBeCloseTo(0.09, 2);
+    // A few buttons are large enough: the whole device stays in the picture.
+    const device = phone();
+    expect(wide(device.bed.corners(true).map((point) => model.localToWorld(device.model.worldToLocal(point))))).toBeCloseTo(0.09, 2);
   });
 
   it('leans the stick the way it is pushed, and back', () => {

@@ -109,6 +109,17 @@ describe('useRestoreFlow', () => {
     expect(h.setRestoreState).toHaveBeenCalledWith('ok');
   });
 
+  it('asks a visitor who restores again too soon to wait, in words', async () => {
+    const answer = (after?: string) => ({ ok: false, status: 429, headers: new Headers(after ? { 'Retry-After': after } : {}) }) as Response;
+    for (const [after, text] of [['15', 'Please wait 15 seconds before restoring again'], [undefined, 'Please wait a moment before restoring again']]) {
+      vi.mocked(globalThis.fetch).mockResolvedValue(answer(after));
+      const h = mount({ phase: 'live' });
+      h.restoreToGolden();
+      await flushMicrotasks();
+      expect(h.setRestoreError).toHaveBeenCalledWith(text);
+    }
+  });
+
   it('resetKeepsStream: settles the telemetry flow on the next painted frame, not on `phase`', async () => {
     vi.mocked(globalThis.fetch).mockResolvedValue({ ok: true, status: 200 } as Response);
     const frameEpoch = { current: 5 };
