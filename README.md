@@ -4,7 +4,7 @@
 ready for your interaction instantly, spanning from 1970 to modern times —
 with highly optimized round-trip latency.**
 
-<a href="https://kernelhive.madekivi.fi">
+<a href="https://kernelhive.madekivi.fi/brief">
   <img src="docs/media/hero.webp" alt="Twenty desktops from the collection, side by side" width="100%">
 </a>
 
@@ -53,7 +53,7 @@ with highly optimized round-trip latency.**
 
 ## Visit the museum
 
-**[kernelhive.madekivi.fi](https://kernelhive.madekivi.fi)**
+**[kernelhive.madekivi.fi](https://kernelhive.madekivi.fi/brief)**
 
 No invitation or account is required to start: the front door opens into
 a 3D museum you can walk through, room by room, and sit down at a running machine
@@ -275,7 +275,7 @@ straight into the running system.
 
 *Rhapsody DR2. OmniWeb on the retronet's archived apple.com, May 1998.*
 
-<a href="https://kernelhive.madekivi.fi"><img src="docs/media/museum-grid.webp" alt="The gallery grid, 1990s section: live thumbnails of Amiga 3000, NEWS-OS, Amiga UNIX, A/UX, PC/GEOS, SGI Indy, Windows 3.11, FreeDOS and MS-DOS with Windows 1.0" width="100%"></a>
+<a href="https://kernelhive.madekivi.fi/brief"><img src="docs/media/museum-grid.webp" alt="The gallery grid, 1990s section: live thumbnails of Amiga 3000, NEWS-OS, Amiga UNIX, A/UX, PC/GEOS, SGI Indy, Windows 3.11, FreeDOS and MS-DOS with Windows 1.0" width="100%"></a>
 
 *The collection, grouped by decade. Every thumbnail is the machine's live framebuffer.*
 
@@ -283,7 +283,7 @@ straight into the running system.
 
 *Exhibit notes. Each machine carries its lineage, hardware, period software and a caption for what is on screen.*
 
-<a href="https://kernelhive.madekivi.fi"><img src="docs/media/museum-3d.webp" alt="The 3D museum: a rendered office floor of period workstations, each screen streaming its live machine, with a KC 85/4 placard in front" width="100%"></a>
+<a href="https://kernelhive.madekivi.fi/brief"><img src="docs/media/museum-3d.webp" alt="The 3D museum: a rendered office floor of period workstations, each screen streaming its live machine, with a KC 85/4 placard in front" width="100%"></a>
 
 *The 3D museum. A walkable floor where every monitor is a live machine.*
 <!-- museum-views:end -->
@@ -358,7 +358,7 @@ The museum keeps a written account of every week. The latest one:
 
 Read [week 9 in full](docs/RELEASE-NOTES.md#week-9), and every earlier week, in the [full archive](docs/RELEASE-NOTES.md).
 
-Every machine named here is live at [kernelhive.madekivi.fi](https://kernelhive.madekivi.fi).
+Every machine named here is live at [kernelhive.madekivi.fi](https://kernelhive.madekivi.fi/brief).
 <!-- release-notes:end -->
 
 ## A reading tour

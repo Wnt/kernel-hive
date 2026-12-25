@@ -18,6 +18,7 @@ import { HallMissing } from './hall/files';
 import { watchStation } from './hall/liveStream';
 import type { Unit } from './hall/place';
 import { loadTour, type Stop, type Thing, type Tour } from './hall/tour';
+import { hallOpened } from '../data/presence';
 import { beginHallEpisode, endHallEpisode, noteHallApproach, noteHallOpen } from './hallEngagement';
 import { listenToHall, type Asked, type Controls } from './input';
 import ManualReader from './ManualReader';
@@ -181,7 +182,7 @@ function Visit({ tour, onError }: {
     hall.current = made;
     // The same handle check.mjs takes the tour with.
     if (import.meta.env.DEV || import.meta.env.VITE_HALL_BASE) Object.assign(window, { __museumHall: made });
-    made.open(first.current).then(() => setOpen(true), onError);
+    made.open(first.current).then(() => { setOpen(true); hallOpened(); }, onError);
     return () => {
       hall.current = null;
       setOpen(false);

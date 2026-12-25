@@ -23,7 +23,7 @@ import email.utils
 import re
 from pathlib import Path
 
-from config import AUTH_PAGES, AUTH_UI, WEBROOT
+from config import AUTH_PAGES, AUTH_UI, PUBLIC_ORIGIN, WEBROOT
 
 # Two module names for one module — see probes.py's note on why (deployed flat
 # vs. imported as a package during tests). Unlike probes there is no third
@@ -369,6 +369,10 @@ def serve_static(handler, path):
         handler.end_headers()
         return
     extra = {"ETag": etag, "Last-Modified": last_mod, "Cache-Control": cache_ctl} if cache_ctl is not None else {}
+
+    if path == "/" and getattr(handler, "public", False):
+        # The front page has other addresses (links.py); search engines list this one.
+        extra["Link"] = f'<{PUBLIC_ORIGIN}/>; rel="canonical"'
 
     if _DRAFT_DOWNLOAD.fullmatch(path):
         extra["Content-Disposition"] = f'attachment; filename="{target.name}"'

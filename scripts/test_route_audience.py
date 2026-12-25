@@ -22,6 +22,7 @@ sys.path.insert(0, str(SERVE))
 sys.path.insert(0, str(SERVE / "auth"))
 
 import gate  # noqa: E402
+import links  # noqa: E402
 
 # auth/walkin.py must not stand in front of the walkin package for a later suite.
 sys.path.remove(str(SERVE / "auth"))
@@ -277,6 +278,18 @@ def server_routes() -> set[str]:
 def spa_routes() -> set[str]:
     text = (ROOT / "spa" / "src" / "App.tsx").read_text()
     return {p.split(":")[0] for p in re.findall(r'path="(/[^"]*)"', text)}
+
+
+class TestLinkAddresses(unittest.TestCase):
+    """The front page's other addresses (serve/links.py) and the routes keep apart."""
+
+    def test_no_address_has_the_name_of_a_route(self):
+        first = {p.split("/")[1].split(".")[0].split(":")[0] for p in {*ROUTES, *server_routes(), *spa_routes()}}
+        open_to_links = {f for f in first - {"", "some-new-route", "drafts-0123abcd"} if not links.taken(f, gate)}
+        self.assertEqual(open_to_links, set(), "add each to _ROUTES in serve/links.py")
+        for link in links.DEFAULTS:
+            self.assertEqual(links.link_of(f"/{link}/"), link)
+            self.assertFalse(links.taken(link, gate), link)
 
 
 class TestNothingIsMissing(unittest.TestCase):

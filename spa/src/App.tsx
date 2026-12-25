@@ -221,8 +221,10 @@ export default function App() {
             address means the surface that DOES seat an account: /walkin/play. */}
         <Route path="/walkin/:os" element={<PinnedWalkin showHero={showHero} onOpenPlacard={openPoster} />} />
 
-        {/* ---------- unknown path → museum ---------- */}
-        <Route path="*" element={<Navigate to="/" replace />} />
+        {/* ---------- unknown path → museum ----------
+            Among them the front page's addresses in public links, such as /begin
+            (data/presence.ts has read which one before this). */}
+        <Route path="*" element={<MuseumRedirect />} />
       </Routes>
 
       {posterId && posterVm && (
