@@ -201,6 +201,12 @@ export function useStationUsage(): Record<string, StationUsage> {
 let tablePromise: Promise<FleetTableDoc | null> | null = null;
 
 /** The rendered fleet table; `undefined` while loading, `null` when unavailable. */
+/** A guest cannot open a station that is not on display, so the table leaves it
+ *  out for them. This is presentation: the ids are in the public manifest. */
+export function fleetFor<T extends FleetTableDoc | null | undefined>(role: string, doc: T): T {
+  return doc && role === 'guest' ? { ...doc, entries: doc.entries.filter((e) => e.listed) } : doc;
+}
+
 export function useFleetTable(): FleetTableDoc | null | undefined {
   const [doc, setDoc] = useState<FleetTableDoc | null | undefined>(undefined);
   useEffect(() => {
