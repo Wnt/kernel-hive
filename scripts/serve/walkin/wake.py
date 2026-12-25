@@ -41,7 +41,8 @@ _WARNED = False
 
 def _load():
     for candidate in _SEARCH:
-        if candidate and (Path(candidate) / "guest_wake.py").exists() and candidate not in sys.path:
+        # os.path, not Path.exists(): that one raises on a directory this user may not enter.
+        if candidate and os.path.exists(os.path.join(candidate, "guest_wake.py")) and candidate not in sys.path:
             sys.path.append(candidate)
     try:
         import guest_wake  # noqa: PLC0415

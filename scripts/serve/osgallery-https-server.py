@@ -119,6 +119,7 @@ import deploy_hint  # noqa: E402
 import http_guard  # noqa: E402  (framing, path, origin and header rules for every request)
 import logsink  # noqa: E402
 import mfp_route  # noqa: E402  (/mfp/<station>/ hardware plane)
+import ops_client  # noqa: E402  (what needs more rights than this process has)
 import print_activity_route  # noqa: E402  (/print-activity: who is printing on hpm477)
 import restore  # noqa: E402
 import signal_route  # noqa: E402
@@ -164,31 +165,10 @@ USAGE, ANALYTICS, COVERAGE, TRACES, LOGS, TELEMETRY = telemetry_stores.build(SIG
 
 # The deploy trigger (docs/lab/CONTINUOUS-DEPLOY-PROPOSAL.md §1.1). Its entire
 # side effect is bumping one file's mtime; it runs no git operation, spawns no
-# process, and CANNOT say what to deploy. The reconciler fetches origin/main
-# itself and converges to what IT finds.
-#
-# UNARMED UNLESS BOTH SECRETS ARE PRESENT ON THE BOX. Keys are read from
-# root-only files outside the repo — never from anything the repo carries, and
-# never from an env var that could reach a log. With no key the receiver answers
-# 503 to everything, which is the correct default for a public deploy trigger:
-# the closed state is the one you get by doing nothing.
-def _deploy_secret(name: str) -> bytes:
-    path = Path(f"/etc/kh/{name}")
-    try:
-        if path.stat().st_mode & 0o077:
-            return b""  # group/other-readable: refuse rather than trust it
-        return path.read_bytes().strip()
-    except OSError:
-        return b""
-
-
-DEPLOY_HINT = deploy_hint.HintReceiver(
-    keys={
-        "webhook": _deploy_secret("deploy-webhook-secret"),
-        "actions": _deploy_secret("deploy-actions-secret"),
-    },
-    wakeup=Path("/data/vms/streamhost/.kh-reconciler/wakeup"),
-)
+# process, and CANNOT say what to deploy. The signing keys are the operations
+# service's alone (ops_server.py). Without that service there are none, and an
+# unarmed receiver answers 503 to everything.
+DEPLOY_HINT = ops_client.RemoteHints() if ops_client.enabled() else deploy_hint.HintReceiver(keys={})
 
 
 class H(http_guard.GuardedHandler):

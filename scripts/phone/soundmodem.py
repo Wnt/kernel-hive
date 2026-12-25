@@ -27,6 +27,7 @@ from pump import LINE_RATE, V21, Listener, Speaker
 
 NS = 1_000_000_000
 CUSHION = 144  # samples sent ahead, 20 ms: the emulator waits for each word it lacks
+TURN_NS = 75_000_000
 HOOK_S = 2.0  # no samples for so long: it hung up, and is not just an emulator held up
 DIALLED_S = 1.5  # after the last digit
 RING_ON_S, RING_S, RING_FOR_S = 2.0, 6.0, 60.0
@@ -84,11 +85,11 @@ class Far:
         self.line = line
 
     def frames(self, frames: list[bytes]) -> None:
-        self.line._cmd("v21 " + "/".join(f.hex() for f in frames))
+        self.line._say("v21 " + "/".join(f.hex() for f in frames))
 
     def fast(self, mod: str, short: bool, data: bytes) -> None:
         what = data.hex() if data.strip(b"\0") else f"zeros:{len(data)}"
-        self.line._cmd(f"hs {mod}{' short' if short and mod.startswith('v17') else ''} {what}")
+        self.line._say(f"hs {mod}{' short' if short and mod.startswith('v17') else ''} {what}")
 
     def expect(self, mod: str, short: bool) -> None:
         pass
@@ -139,6 +140,10 @@ class SoundModem:
 
     def _cmd(self, text: str) -> None:
         self._cmds.append(f"at={self.now} {text}")
+
+    def _say(self, text: str) -> None:
+        """A signal of ours, 75 ms after the last one on the line."""
+        self._cmds.append(f"at={max(self.now, self.line_end + TURN_NS)} {text}")
 
     def take_cmds(self) -> list[str]:
         out, self._cmds = self._cmds, []
@@ -206,6 +211,7 @@ class SoundModem:
         self._note("FAULT", error=repr(e), where=traceback.format_exc().splitlines()[-3:-1])
         near, far, call = self.near, self.far, self.call
         self.near = self.far = self.call = self.unit_tx = None
+        self.unit_frames = []
         self.offhook, self.broken = False, True
         self._out, self._odd = bytearray(), b""
         self._cmds = []
@@ -295,16 +301,22 @@ class SoundModem:
                 self._far_over()
         elif self.far is None:
             return
-        elif w[0] == "far" and w[-1] == "off":
+        elif w[0] == "far" and w[2] == "off":  # the printer's line adds what it delivered
+            self.line_end = t
             self.far.sent()
         elif w[:2] == ["tx", "on"]:
             self.unit_tx = {"mod": w[2], "hdlc": "hdlc=1" in w[3:]}
         elif w[:2] == ["tx", "frame"]:
             if "truncated" not in w[3:]:
                 self._note("far end says", frame=w[2])
-                self.far.frame(bytes.fromhex(w[2]))
+                self.unit_frames.append(bytes.fromhex(w[2]))
         elif w[:2] == ["tx", "off"]:
             tx, self.unit_tx = self.unit_tx, None
+            self.line_end = t
+            frames, self.unit_frames = self.unit_frames, []
+            for f in frames:  # not before its carrier ends: we would answer into it
+                if self.far is not None:
+                    self.far.frame(f)
             if tx and tx["mod"] != V21 and not tx["hdlc"]:
                 self.far.fast_off()
 
@@ -317,6 +329,7 @@ class SoundModem:
     def _far_over(self) -> None:
         far, call = self.far, self.call
         self.far = self.call = self.unit_tx = None
+        self.unit_frames = []
         if isinstance(far, Receiver) and far.fax.pages:
             self._note("fax kept for the machine", pages=len(far.fax.pages))
             self.inbox.append(far.fax)
@@ -330,6 +343,7 @@ class SoundModem:
         if self.call == "up":
             self._cmd("hangup")
         self.call, self.far, self.unit_tx = None, None, None
+        self.unit_frames = []
         self._stop_ringing()
 
     def _result(self, word: str) -> None:

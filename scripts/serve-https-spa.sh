@@ -173,7 +173,7 @@ deploy() {
   # fails at IMPORT — and a serving unit that will not start takes the LAN
   # gallery down with the public one. That is the B1 failure shape from
   # docs/lab/walkin/PREFLIGHT.md, one level along: ship them together.
-  for _mod in config.py http_guard.py signal_route.py walkin_plane.py mfp_route.py mfp_activity.py print_activity_route.py; do
+  for _mod in config.py http_guard.py signal_route.py restore.py tracing.py probes.py deploy_hint.py ops_client.py ops_protocol.py ops_server.py station_docs.py walkin_plane.py mfp_route.py mfp_activity.py print_activity_route.py; do
     $SSH "cat > $SERVE_DIR/$_mod" <"$REPO/scripts/serve/$_mod"
   done
   $SSH "cat > $CLIENTCMD_SH && chmod +x $CLIENTCMD_SH" <"$REPO/scripts/serve/clientcmd.sh"
@@ -371,7 +371,7 @@ set -e
 # detached pidfile path below is the fallback for boxes without the unit.
 if systemctl cat osgallery-https.service >/dev/null 2>&1; then
   systemctl restart osgallery-https.service
-  sleep 1
+  for _ in \$(seq 20); do ss -ltnH "sport = :$HTTPS_PORT" | grep -q . && break; sleep 1; done
   if ss -ltnp 2>/dev/null | grep -q ":$HTTPS_PORT "; then
     echo "[serve-https] up via systemd osgallery-https.service"; exit 0
   fi

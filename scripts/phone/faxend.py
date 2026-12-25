@@ -29,6 +29,7 @@ RATES = {  # DCS bits 11 to 14, first bit highest (T.30 table 2)
 SLOWER = ("v17-14400", "v17-12000", "v29-9600", "v29-7200", "v27-4800", "v27-2400")
 # DIS bits 21 to 23: milliseconds a line has to last, the longer one where fine lines may go faster.
 LINE_MS = (20, 5, 10, 20, 40, 40, 10, 0)
+WHITE = "010011011" + "00110101"  # a whole line of 1728 white dots, and it is complete
 MS_CODE = {20: 0, 5: 1, 10: 2, 40: 4, 0: 7}
 REPEAT_S, GIVE_UP_S = 4.5, 40.0
 AGAIN_S = 8.0  # the same question so soon after our answer: it did not hear the answer
@@ -75,15 +76,18 @@ def with_line_ms(dcs: bytes, ms: int) -> bytes:
 
 def stretched(data: bytes, mod: str, ms: int) -> bytes:
     """The same page with its short lines filled up: a machine that asks for 20 ms a line loses
-    its place when they come faster. The fill is zeros before the end-of-line code (T.4)."""
+    its place when they come faster. The fill is zeros before the end-of-line code (T.4).
+
+    The DataRover leaves stray bits after its last white lines. The printer takes such a line for
+    damaged and draws the one above it again, a black bar where that was a frame: they are cut off."""
     need = rate_of(mod) * ms // 1000
-    if not need:
-        return data
     out, at = [], 0
     bits = "".join(f"{b:08b}"[::-1] for b in data)
     for m in re.finditer("0{11,}1", bits):
         line = bits[at : m.start()]
-        fill = need - (m.end() - at) if line else 0  # an empty line is the end of the page
+        if line.startswith(WHITE):
+            line = WHITE
+        fill = need - len(line) - len(m.group()) if line else 0  # an empty line is the end of the page
         out += [line, "0" * max(0, fill), m.group()]
         at = m.end()
     out.append(bits[at:])

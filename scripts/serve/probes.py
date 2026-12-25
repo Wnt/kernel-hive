@@ -260,6 +260,14 @@ def hit(probe: str) -> None:
         pass
 
 
+def adopt(counts: dict) -> None:
+    """Branch counts taken in the operations service (serve/ops_server.py)."""
+    with _lock:
+        for probe, count in counts.items():
+            if probe in PROBES and isinstance(count, int):
+                _pending[probe] = _pending.get(probe, 0) + count
+
+
 def _drain_locked(now: float) -> dict[str, int]:
     """Take the pending counts and re-arm the throttle. Caller holds the lock.
 

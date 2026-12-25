@@ -7,8 +7,9 @@ from __future__ import annotations
 
 import json
 import sys
-from pathlib import Path
 
+import ops_client
+import station_docs
 from auth import tickets
 from config import PUBLIC_HOST, SIGNAL_CONFIG, SIGNAL_HOST
 from probes import hit
@@ -137,13 +138,13 @@ def serve_tile(handler, tile, stream_key):
         if ended:
             return handler._send(410, json.dumps({**ended, "tile": tile}), MIME[".json"], cache=False)
         return handler._send(404, json.dumps({"error": "unknown tile", "tile": tile}), MIME[".json"], cache=False)
-    hashfile = info.get("hashFile")
     # Part two: the daemon's published cert hash. A station that has not written
     # it yet is the 503 below, and this span is what says whether that 503 was
     # instant (no file) or a slow read on a loaded box.
     with tracing.child("serve.signal.certhash", {"kh.station": tile}) as certspan:
         try:
-            cert_hash = Path(hashfile).read_text().strip()
+            docs = ops_client.signal_docs(tile) if ops_client.enabled() else station_docs.read(info.get("hashFile"))
+            cert_hash = docs["certHash"]
         except Exception:
             certspan.end("error", {"error.type": "certHashNotReady"})
             return handler._send(
@@ -164,24 +165,19 @@ def serve_tile(handler, tile, stream_key):
     # both stations out of every session for four hours on 2026-08-05. Read
     # the authority from the daemon; fall back to the key for a station that
     # has not published one yet.
-    ticket_tile = tile
-    signal_doc = None
-    try:
-        signal_doc = json.loads(Path(hashfile).with_name("signaling.json").read_text())
-        ticket_tile = signal_doc.get("tile") or tile
-        if ticket_tile != tile:
-            # The fallback is doing real work RIGHT NOW: this document's key and
-            # the daemon's own name disagree, and every ticket for this station
-            # is being signed over the daemon's. That is correct behaviour and it
-            # is also a latent four-hour outage the registry is supposed to make
-            # impossible, so a non-zero here is a station to go and look at.
-            hit("signal.ticket.identityDiffers")
-            # The counter says how often; the span says WHICH station, right
-            # now, in a trace an operator is already looking at. A station id is
-            # public in the gallery manifest, so this carries nothing private.
-            request.attr("kh.station.identity", ticket_tile)
-    except Exception:
-        pass
+    signal_doc = docs["signaling"] or {}
+    ticket_tile = signal_doc.get("tile") or tile
+    if ticket_tile != tile:
+        # The fallback is doing real work RIGHT NOW: this document's key and
+        # the daemon's own name disagree, and every ticket for this station
+        # is being signed over the daemon's. That is correct behaviour and it
+        # is also a latent four-hour outage the registry is supposed to make
+        # impossible, so a non-zero here is a station to go and look at.
+        hit("signal.ticket.identityDiffers")
+        # The counter says how often; the span says WHICH station, right
+        # now, in a trace an operator is already looking at. A station id is
+        # public in the gallery manifest, so this carries nothing private.
+        request.attr("kh.station.identity", ticket_tile)
     # The stream ticket is minted for EVERY caller, LAN included: a station
     # with SH_SESSION_KEY set refuses an unticketed session from any
     # source, so making this public-only would take the LAN gallery down.
@@ -268,6 +264,6 @@ def serve_tile(handler, tile, stream_key):
     # the cert hash (read above). Forward only that small optional
     # object so clients can report which MTU policy they actually
     # negotiated against; old/unrestarted stations simply omit it.
-    if isinstance(signal_doc, dict) and isinstance(signal_doc.get("quic"), dict):
+    if isinstance(signal_doc.get("quic"), dict):
         body["quic"] = signal_doc["quic"]
     return handler._send(200, json.dumps(body), MIME[".json"], cache=False)

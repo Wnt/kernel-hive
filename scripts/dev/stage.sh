@@ -96,7 +96,7 @@ EOF
   scp -q "$pack" "$LAB:$rpack" || die "scp failed"
   "$LABRUN" -- "$out" "$rpack" <<'EOS' 2>&1 || die "install failed"
 out="$1" pack="$2" tmp="$1.new.$$"
-rm -rf "$tmp"; mkdir -p "$tmp" && tar -C "$tmp" -xf "$pack" && chmod -R a+rX "$tmp" &&
+rm -rf "$tmp"; mkdir -p "$tmp" && chmod a+rx "$(dirname "$out")" && tar -C "$tmp" -xf "$pack" && chmod -R a+rX "$tmp" &&
   { [ ! -e "$out" ] || rm -rf "$out.old"; [ ! -e "$out" ] || mv "$out" "$out.old"; } &&
   mv "$tmp" "$out" && rm -rf "$out.old" "$pack" && echo "installed $out"
 EOS

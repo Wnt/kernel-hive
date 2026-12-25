@@ -30,6 +30,8 @@ import importlib
 import importlib.util
 import json
 import os
+import subprocess
+import sys
 import tempfile
 import time
 import unittest
@@ -54,6 +56,44 @@ def _load_server():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+#: The same story with the pool behind the operations service (ops_server.py),
+#: which is how the box runs it. The second class below sets this and reruns.
+SPLIT = os.environ.get("KH_TEST_SPLIT") == "1"
+
+
+def _split_plane(tmp: Path):
+    """An operations service on its own socket, answering this very process."""
+    import threading  # noqa: PLC0415
+
+    import ops_client  # noqa: PLC0415
+    import ops_server  # noqa: PLC0415
+
+    os.environ["OPS_SOCKET"] = ops_client.SOCKET = str(tmp / "ops.sock")
+    ops_server.SIGNAL_CONFIG = tmp / "tiles.json"
+    ops_server.WALKIN_REGISTRY = REPO / "registry" / "walkin"
+    ops_server.WALKIN_REPO = REPO
+    ops = ops_server.Ops()
+    server = ops_server.Server(tmp / "ops.sock", ops, {os.getuid()})
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    threading.Thread(target=ops.bring_up, daemon=True).start()
+    return ops
+
+
+@unittest.skipUnless(HAVE_FIDO2 and not SPLIT, "needs the serving venv (fido2)")
+class WalkinWiringSplit(unittest.TestCase):
+    def test_the_same_story_through_the_operations_service(self):
+        done = subprocess.run(
+            [sys.executable, "-m", "unittest", "test_walkin_wiring.WalkinWiring"],
+            cwd=HERE,
+            env={**os.environ, "KH_TEST_SPLIT": "1"},
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
+        )
+        self.assertEqual(done.returncode, 0, done.stderr[-6000:])
 
 
 @unittest.skipUnless(HAVE_FIDO2, "needs the serving venv (fido2)")
@@ -123,6 +163,7 @@ class WalkinWiring(unittest.TestCase):
         import walkin_plane  # noqa: PLC0415
 
         cls.plane = walkin_plane
+        ops = _split_plane(tmp) if SPLIT else None
         # `start()` returns None and always has since the plane's bring-up moved
         # off the startup path (a slow constructor there was the whole museum
         # refusing connections on :8443). So the test waits for the watchdog
@@ -134,7 +175,7 @@ class WalkinWiring(unittest.TestCase):
         deadline = time.time() + 30
         while walkin_plane.BROKER is None and time.time() < deadline:
             time.sleep(0.05)
-        cls.broker = walkin_plane.BROKER
+        cls.broker = ops.broker if ops else walkin_plane.BROKER
         assert cls.broker is not None, "the broker did not start against the real registry"
 
         # The one fake: a pool member with no hypervisor behind it. Everything
