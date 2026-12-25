@@ -32,6 +32,8 @@ describe('turnState', () => {
   it('offers a button exactly where the server waits for a press', () => {
     const button = (turn: TurnState) => turnWords(turn, 'Lisa')?.button;
     expect(button({ state: 'ready', secondsLeft: 9 })).toBe('Start');
+    expect(turnWords({ state: 'ready', secondsLeft: 1 }, 'Lisa')?.text).toBe('Lisa is free for you for 1 more second.');
+    expect(button({ state: 'ready', secondsLeft: 0 })).toBe('Wait in line again');
     expect(button({ state: 'over', reason: 'ended', waiting: 0, inUse: false })).toBe('Go on');
     expect(button({ state: 'over', reason: 'ended', waiting: 2, inUse: true })).toBe('Wait in line again');
     expect(button({ state: 'over', reason: 'missed', waiting: 0, inUse: true })).toBe('Wait in line again');

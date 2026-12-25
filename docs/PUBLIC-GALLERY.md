@@ -76,8 +76,8 @@ handed out can still open a stream for up to five minutes.
 `/admin/capacity`, stored the same way and both **off** by default. They hold for the
 public listener only; admins are exempt.
 
-They cannot be switched on while `READY` in `serve/capacity.py` is false: until their
-check in a browser is through and every station runs a daemon that knows the end of a turn.
+Turns cannot be switched on while `TURNS_READY` in `serve/capacity.py` is false: until
+every station runs a daemon that knows the end of a turn.
 
 * **Turns** (`serve/turns.py`): one visitor uses a station at a time, for 60 minutes.
   The others wait in a line and see their place; whoever comes to the front has a
@@ -90,7 +90,10 @@ check in a browser is through and every station runs a daemon that knows the end
   use go on, and so do their lines.
 
 A page keeps its turn by asking `POST /turn` every fifteen seconds, and is forgotten
-after 90 seconds of silence. The rules do not rest on the page: `/signal`, the reset and
+after 90 seconds of silence. Coming back, it finds the rest of the same turn, or the line
+if somebody has played since. A stream whose page went silent may run on while the station
+is free; the next player's ticket, which ends later, makes the station close it and refuse
+it from then on, so two never play at once. The rules do not rest on the page: `/signal`, the reset and
 the WebRTC offer answer 423 to a visitor they keep out, and the ticket carries the end
 of the turn, at which the station closes the session. The picture a passer-by sees on a
 machine in the hall is asked for with `?watch=1` and takes no turn; its ticket is
@@ -102,6 +105,16 @@ pressure stall information) and how much is in use, for the last 6 to 48 hours.
 `serve/hostload.py` reads the world-readable files in `/proc` every ten seconds, so the
 web server needs no right on the host for it, and keeps one row a minute for 48 hours in
 `state/hostload.db`.
+
+**Visitor statistics** (`serve/visits.py`, `/admin/visitors`, admins only): visitors and
+visits over time, their countries, devices and the sites they came from, the most used
+machines, and how many clicks and key presses, for the last 6 hours to 30 days. An open
+page says every minute that it is looked at (`POST /visit`); `/turn` and `/usage` add the
+machine and the counts. A visitor is a hash of the account or of the `osg_visit` cookie,
+the country comes from the offline database (`serve/geo.py`), and no address, name or
+typed text is kept in `state/visits.db`. Rows go after 400 days. Admins, robots and the
+home network are left out of the figures. The totals of `usage-stats.json`, which began
+in August 2026 and carry no dates, are shown beside them.
 
 What holds for every request and response on **both** listeners is
 `scripts/serve/http_guard.py`: one plain reading of the path (dot segments,

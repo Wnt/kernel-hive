@@ -72,14 +72,19 @@ impl Grant {
         self.until.filter(|_| !self.view_only)
     }
 
-    fn begin(self, latest: &watch::Sender<u64>) {
-        if let Some(until) = self.turn() {
-            latest.send_if_modified(|end| {
-                let later = until > *end;
-                *end = until.max(*end);
-                later
-            });
+    fn begin(self, latest: &watch::Sender<u64>) -> Result<(), &'static str> {
+        let Some(until) = self.turn() else {
+            return Ok(());
+        };
+        latest.send_if_modified(|end| {
+            let later = until > *end;
+            *end = until.max(*end);
+            later
+        });
+        if until < *latest.borrow() {
+            return Err("somebody else has played since this turn");
         }
+        Ok(())
     }
 
     /// Returns when the session's time is up, and never for one without an end.
@@ -221,7 +226,7 @@ pub fn admit(cfg: &crate::config::Config, path: &str) -> Result<Grant, &'static 
         &cfg.tile,
         now_unix(),
     )?;
-    grant.begin(latest_turn());
+    grant.begin(latest_turn())?;
     Ok(grant)
 }
 
@@ -390,19 +395,19 @@ mod tests {
             tokio::time::timeout(wait, g.over_in(&latest)).await.is_ok()
         };
         let (first, watcher, second) = (grant(100, false), grant(50, true), grant(200, false));
-        first.begin(&latest);
+        assert!(first.begin(&latest).is_ok());
         assert!(!ends(first).await);
         // A reload in the same turn, and one who only looks, end nobody.
-        first.begin(&latest);
-        grant(900, true).begin(&latest);
+        assert!(first.begin(&latest).is_ok());
+        assert!(grant(900, true).begin(&latest).is_ok());
         assert!(!ends(first).await);
-        second.begin(&latest);
+        assert!(second.begin(&latest).is_ok());
         assert!(ends(first).await);
         assert!(!ends(second).await);
         assert!(!ends(watcher).await);
         assert!(!ends(Grant::default()).await);
-        // Coming back with an old ticket changes nothing for the one who plays.
-        first.begin(&latest);
+        // An old ticket does not come back in, and changes nothing for the one who plays.
+        assert!(first.begin(&latest).is_err());
         assert!(!ends(second).await);
     }
 

@@ -450,7 +450,7 @@ export default function StreamView({
       directCanvas={directCanvas} canvasRef={canvasRef} videoRef={videoRef} videoStyle={videoStyle}
       bootVideo={bootVideo} bootManifest={bootManifest} getLiveSurface={getLiveSurface} coldBoot={coldBoot}
       displayName={displayName} eraLabel={os.eraLabel} accentColor={os.accentColor} live={live}
-      phase={phase} message={message} failText={exitReasonCopy(exitReason) ?? message}
+      phase={phase} message={message} failText={exitReasonCopy(exitReason) ?? message} onReconnect={reconnectNow}
     />
   );
 

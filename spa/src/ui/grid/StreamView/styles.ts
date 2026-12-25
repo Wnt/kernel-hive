@@ -438,6 +438,11 @@ export const S: Record<string, CSSProperties> = {
     background: 'rgba(255,255,255,0.55)', color: 'inherit', font: 'inherit',
     fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap',
   },
+  failedReconnectBtn: {
+    position: 'absolute', zIndex: 58, left: '50%', bottom: '22%', transform: 'translateX(-50%)',
+    minHeight: 44, padding: '0 22px', border: 0, borderRadius: 9,
+    background: 'var(--accent)', color: 'var(--paper-raised)', font: '600 15px/1 var(--font-ui)', cursor: 'pointer',
+  },
   // CLICK-TO-RESUME overlay — a full-stage transparent button so a click anywhere
   // re-acquires the pointer lock. Centered card gives the affordance a target.
   resumeOverlay: {

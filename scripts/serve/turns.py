@@ -15,6 +15,9 @@ Two rules, each asked on every call so that an admin can move either at run time
 An open page says it is still there every few seconds. One that has been silent for
 ABSENT_SECS has left. When a turn ends the visitor is marked, and gets a new turn
 only by asking for it: a page that reconnects by itself must not take a second hour.
+A player who fell silent finds the rest of the same turn, unless somebody else has
+played since. Until then their stream may still be running; the next player's coming
+ends it (session_ticket.rs), so two never play at once.
 
 A `shared` station (the printer) has no turns: everybody uses it together.
 
@@ -53,11 +56,13 @@ class _Station:
         self.offered: str | None = None
         self.offer_until = 0.0
         self.offer_heard = False
+        self.offer_seen = 0.0  # when the page with the offer was last heard of
+        self.left: dict[str, float] = {}  # players who fell silent -> the end of their turn
         self.line: dict[str, list] = {}  # visitor -> [last heard of, address], in order
         self.over: dict[str, tuple[str, float]] = {}  # visitor -> (ended | missed, when)
 
     def empty(self) -> bool:
-        return not (self.players or self.holder or self.offered or self.line or self.over)
+        return not (self.players or self.holder or self.offered or self.line or self.over or self.left)
 
 
 class Turns:
@@ -100,6 +105,8 @@ class Turns:
             heard = self._clock() - ABSENT_SECS + RETURN_SECS
             if visitor in s.players:
                 s.players[visitor] = min(s.players[visitor], heard)
+            if visitor == s.offered:
+                s.offer_seen = min(s.offer_seen, heard)
             if visitor in s.line:
                 s.line[visitor][0] = min(s.line[visitor][0], heard)
 
@@ -144,6 +151,7 @@ class Turns:
         if s.offered == visitor:
             if join:
                 return self._start(s, visitor, now)
+            s.offer_seen = now
             if not s.offer_heard:
                 s.offer_heard, s.offer_until = True, now + OFFER_SECS
             return {"state": "ready", "secondsLeft": _secs(s.offer_until - now)}
@@ -167,7 +175,8 @@ class Turns:
     def _start(self, s, visitor, now) -> dict:
         s.offered = None
         s.over.pop(visitor, None)
-        s.holder, s.until = visitor, now + TURN_SECS
+        s.holder, s.until = visitor, s.left.get(visitor, now + TURN_SECS)
+        s.left.clear()
         s.players = {v: t for v, t in s.players.items() if v in s.exempt}
         s.players[visitor] = now
         return self._playing(s, now)
@@ -199,25 +208,26 @@ class Turns:
             s.holder = s.offered = None
             s.line.clear()
             s.over.clear()
+            s.left.clear()
             return
         for v in [v for v, (t, _) in s.line.items() if now - t > ABSENT_SECS]:
             del s.line[v]
+        if s.holder and (now >= s.until or s.holder not in s.players):
+            s.left[s.holder] = s.until
+            s.players.pop(s.holder, None)
+            s.holder = None
+        for v in [v for v, until in s.left.items() if now >= until]:
+            s.over[v] = ("ended", s.left.pop(v))
         for v in [v for v, (_, t) in s.over.items() if now - t > OVER_SECS]:
             del s.over[v]
-        if s.holder not in s.players:
-            s.holder = None
-        elif now >= s.until:
-            s.over[s.holder] = ("ended", now)
-            del s.players[s.holder]
-            s.holder = None
-        if s.offered and now >= s.offer_until:
+        if s.offered and (now >= s.offer_until or now - s.offer_seen > ABSENT_SECS):
             s.over[s.offered] = ("missed", now)
             s.offered = None
         if s.holder or s.offered:
             return
         if s.line:
             s.offered = next(iter(s.line))
-            del s.line[s.offered]
+            s.offer_seen = s.line.pop(s.offered)[0]
             s.offer_heard, s.offer_until = False, now + OFFER_SECS + OFFER_UNHEARD_SECS
             return
         # Turns were just switched on: whoever came first plays on, with a whole hour.
@@ -258,6 +268,7 @@ class Turns:
                     "until": s.until,
                     "offered": s.offered,
                     "line": [[v, row[1]] for v, row in s.line.items()],
+                    "left": dict(s.left),
                     "over": {v: list(row) for v, row in s.over.items()},
                 }
                 for name, s in self._stations.items()
@@ -273,7 +284,8 @@ class Turns:
                 s.players = dict.fromkeys(row["players"], now)
                 s.exempt = set(row["exempt"])
                 s.holder, s.until = row["holder"], float(row["until"])
-                s.offered, s.offer_until = row["offered"], now + OFFER_SECS
+                s.offered, s.offer_until, s.offer_seen = row["offered"], now + OFFER_SECS, now
+                s.left = {v: float(until) for v, until in row.get("left", {}).items()}
                 s.line = {v: [now, address] for v, address in row["line"]}
                 s.over = {v: (str(why), float(at)) for v, (why, at) in row["over"].items()}
                 self._stations[name] = s

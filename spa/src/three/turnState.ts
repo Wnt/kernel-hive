@@ -54,6 +54,7 @@ const minutes = (seconds: number) => {
   const n = Math.max(1, Math.ceil(seconds / 60));
   return `${n} minute${n === 1 ? '' : 's'}`;
 };
+const seconds = (n: number) => `${n} more second${n === 1 ? '' : 's'}`;
 const others = (n: number) => (n === 1 ? '1 person is waiting' : `${n} people are waiting`);
 
 export interface TurnWords {
@@ -72,7 +73,9 @@ export function turnWords(turn: TurnState, name: string): TurnWords | null {
         text: `Somebody else is using ${name}. Your turn comes in ${minutes(turn.atMostSeconds)} at most. Keep this page open.`,
       };
     case 'ready':
-      return { title: 'It is your turn', text: `${name} is free for you for ${turn.secondsLeft} more seconds.`, button: 'Start' };
+      // The server's word on it has not come yet.
+      if (turn.secondsLeft <= 0) return turnWords({ state: 'over', reason: 'missed', waiting: 0, inUse: false }, name);
+      return { title: 'It is your turn', text: `${name} is free for you for ${seconds(turn.secondsLeft)}.`, button: 'Start' };
     case 'over':
       if (turn.reason === 'missed') {
         return { title: 'Your turn went to the next in line', text: 'It was not started in time.', button: 'Wait in line again' };

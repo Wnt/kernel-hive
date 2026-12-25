@@ -54,7 +54,7 @@ export function LoadChart({ title, note, series, history, at, onAt }: {
           {series.map(({ key, label }, i) => (
             <li key={key}><i className={`cap-key is-${i + 1}`} />{label} <b>{shown ? percent(shown[key]) : '–'}</b></li>
           ))}
-          <li className="cap-when">{here ? clock(here.t, true) : 'latest'}</li>
+          <li className="cap-when">{shown ? clock(shown.t, true) : ''}</li>
         </ul>
       </header>
       <svg

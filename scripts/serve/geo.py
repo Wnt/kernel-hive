@@ -7,11 +7,12 @@ it". A database file on the box keeps that true: it is fetched once by
 scripts/serve/install-geoip.sh (DB-IP Lite, CC BY 4.0, no account, no API key)
 and read from disk.
 
-WHAT IS STORED. A two-letter country code, and only for the admin People list.
+WHAT IS STORED. A two-letter country code, for the admin People list and for the
+visitor statistics (visits.py), where it stands beside no name and no address.
 The address itself already lives where it lived before; this adds no new
 retention. City-level data is deliberately NOT resolved even though DB-IP
-publishes it: the question the admin list answers is "roughly where do the
-people with accounts sign in from", and a city adds identifying precision
+publishes it: the question both answer is "roughly where do the
+people come from", and a city adds identifying precision
 nobody asked for.
 
 DEGRADING. The database is not in git and may simply be absent — on a fresh

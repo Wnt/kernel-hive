@@ -93,6 +93,35 @@ class TestTurns(Base):
         self.wait(turns.RETURN_SECS + 15, "b")
         self.assertEqual(self.state("b"), "ready")
 
+    def test_a_silent_player_gets_the_rest_of_the_turn_but_no_second_one(self):
+        self.ask("a")
+        self.wait(600)
+        self.assertEqual(self.turns.summary()["inUse"], 0)
+        self.assertEqual(self.ask("a")["secondsLeft"], HOUR - 600)
+        self.wait(HOUR - 600)
+        self.assertEqual(self.ask("a")["reason"], "ended")
+
+    def test_a_silent_player_is_behind_whoever_played_since(self):
+        self.ask("a")
+        self.wait(600)
+        self.assertEqual(self.ask("b")["secondsLeft"], HOUR)
+        self.assertEqual(self.state("a"), "waiting")
+        self.turns.leave("win95", "b")
+        self.wait(30, "a")
+        # The station ends whatever plays with an earlier end than the last one it saw.
+        self.assertGreater(self.ask("a", join=True)["until"], self.t + HOUR - 1)
+
+    def test_an_offer_to_a_closed_page_goes_on_soon(self):
+        for who in "abc":
+            self.ask(who)
+        self.wait(HOUR, "a", "b", "c")
+        self.turns.leave("win95", "b")
+        self.t += 5
+        self.assertEqual(self.state("b"), "ready")  # it was only a reload
+        self.turns.leave("win95", "b")
+        self.wait(turns.RETURN_SECS + 15, "c")
+        self.assertEqual(self.state("c"), "ready")
+
     def test_leaving_does_not_lengthen_a_silence(self):
         self.ask("a")
         self.t += 80

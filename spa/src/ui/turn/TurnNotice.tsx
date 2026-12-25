@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
-import { timeLeft, turnWords, type TurnState } from '../../three/turnState';
+import { FREE, timeLeft, turnWords, type TurnState } from '../../three/turnState';
 import type { Turn } from '../../three/useTurn';
 import { LOCAL_KEYS_ATTR } from '../grid/StreamView/keyboardLock';
 import './turn.css';
+
+/** An answer older than this says nothing about now: the page has lost the server. */
+const STALE_SECS = 60;
 
 /** The state as it is by now: the server is asked only every few seconds. */
 function useTicking(turn: TurnState): TurnState {
@@ -15,6 +18,7 @@ function useTicking(turn: TurnState): TurnState {
     const timer = window.setInterval(() => setAged({ turn, seconds: Math.round((Date.now() - from) / 1000) }), 1000);
     return () => window.clearInterval(timer);
   }, [counts, turn]);
+  if (turn.state === 'playing' && seconds > STALE_SECS) return FREE;
   return counts ? { ...turn, secondsLeft: Math.max(0, turn.secondsLeft - seconds) } : turn;
 }
 

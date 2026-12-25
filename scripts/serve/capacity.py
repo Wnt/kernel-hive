@@ -55,9 +55,9 @@ CUT_SECS = 20
 #: How long a passer-by's picture may run before it is asked for again.
 WATCH_SECS = 600
 HOURS = (6, 12, 24, 48)
-#: Whether an admin can switch the rules on. Not before their check in a browser is through
-#: and the stations run the daemon that ends a session by itself.
-READY = False
+#: Whether an admin can switch the turns on. Not before every station runs the daemon that
+#: ends a session at the end of its turn, and when the next player comes.
+TURNS_READY = False
 #: The printer is used by everybody together (docs/lab/HPM477-STATION-BRIEF.md).
 SHARED = frozenset({"hpm477"})
 _ACTS = re.compile(r"/(?:restore/([a-z0-9][a-z0-9-]*)|webrtc/([a-z0-9][a-z0-9-]*)/offer)")
@@ -257,7 +257,7 @@ class Capacity:
 
     def admin(self, leaf: str, user: dict, body: dict) -> tuple[int, dict]:
         if leaf == "limits":
-            if not READY and (body.get("turns") or body.get("guard")):
+            if not TURNS_READY and body.get("turns"):
                 return 409, {"error": "this switch is not ready for use yet"}
             self.limits.change(user, body)
             self.saturation.update()
@@ -270,7 +270,7 @@ class Capacity:
             return 404, {"error": "no such endpoint"}
         return 200, {
             **self.limits.status(),
-            "ready": READY,
+            "turnsReady": TURNS_READY,
             "hostFull": self.saturation.is_full(),
             "now": self.load.now(),
             "tenMinutes": self.load.ten_minutes(),

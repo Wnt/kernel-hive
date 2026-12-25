@@ -128,6 +128,9 @@ with `catalogue/` as the declaration (one file per area, so parallel
 instrumentation streams share no editing surface) and `sink.ts` as the
 transport.
 
+Who visits, from where and which machines they use is not in this plane: that is
+`serve/visits.py`, shown at `/admin/visitors` ([PUBLIC-GALLERY.md](PUBLIC-GALLERY.md)).
+
 ### This is the THIRD telemetry plane, on purpose
 
 The repo already had two, and neither can answer these questions:
