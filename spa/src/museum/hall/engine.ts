@@ -365,7 +365,6 @@ export class Hall {
 
   /** Lays a video on the glass of the machine in use, in place of its canvas. */
   play(video: HTMLVideoElement) { this.glass.play(video); }
-
   /** The canvas or video on the glass has a new frame. */
   repaint() { this.glass.repaint(); }
 
