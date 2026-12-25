@@ -60,13 +60,17 @@
       "heading": "The museum's fax numbers",
       "blocks": [
         {
-          "p": "All of them are in the address book already."
+          "p": "All of them are in the address book already. A fax to the DataRover can take a minute or two to arrive."
         },
         {
           "keys": [
             [
               "HP Printer",
               "555-0150"
+            ],
+            [
+              "DataRover 840",
+              "555-0184"
             ],
             [
               "FreeBSD",

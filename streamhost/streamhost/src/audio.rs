@@ -571,20 +571,33 @@ pub async fn start_raw(
     Ok(out_rx)
 }
 
+/// One encoder feeds every listener, and each of them joins with a fresh decoder.
+/// Opus normally codes a band's loudness as a change from the packet before; a
+/// decoder that never saw that packet plays the change against its own zero, up to
+/// 20 times too loud for about 40 ms. Without prediction any packet can be the first.
+///
+/// A steady note is what prediction saves most on: without it a square wave is 2.4 dB
+/// further from the original at 96 kbit/s, a chip tune or a MOD 0.2 dB. A third more
+/// than `bitrate` puts all three at or above where they were.
+fn new_encoder(bitrate: u32) -> opus::Result<opus::Encoder> {
+    let mut enc = opus::Encoder::new(
+        OUT_RATE,
+        opus::Channels::Stereo,
+        opus::Application::LowDelay,
+    )?;
+    let _ = enc.set_bitrate(opus::Bitrate::Bits((bitrate / 3 * 4) as i32));
+    let _ = enc.set_inband_fec(false);
+    enc.set_prediction_disabled(true)?;
+    Ok(enc)
+}
+
 async fn encode_loop(
     fmt: Arc<Mutex<Option<Fmt>>>,
     mut pcm_rx: mpsc::UnboundedReceiver<Vec<u8>>,
     tx: broadcast::Sender<AudioPacket>,
     bitrate: u32,
 ) -> anyhow::Result<()> {
-    let mut enc = opus::Encoder::new(
-        OUT_RATE,
-        opus::Channels::Stereo,
-        opus::Application::LowDelay,
-    )?;
-    let _ = enc.set_bitrate(opus::Bitrate::Bits(bitrate as i32));
-    let _ = enc.set_inband_fec(false);
-
+    let mut enc = new_encoder(bitrate)?;
     let mut pending: Vec<i16> = Vec::with_capacity(SAMPLES_PER_CH * 2 * 4);
     let frame_len = SAMPLES_PER_CH * 2; // interleaved stereo i16 per 20 ms
     let mut out = vec![0u8; 4000];
@@ -614,6 +627,10 @@ async fn encode_loop(
     }
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "audio_join_tests.rs"]
+mod join_tests;
 
 #[cfg(test)]
 mod tests {

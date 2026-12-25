@@ -1,0 +1,39 @@
+{
+  "title": "DataRover 840",
+  "subtitle": "General Magic, 1998",
+  "pages": [
+    {
+      "heading": "A desk in your hand",
+      "blocks": [
+        {"p": "Your pointer is the pen. The room is the menu: touch a thing once to use it."},
+        {"steps": [
+          "Touch the notebook on the desk.",
+          "Touch the keyboard at the bottom and type a note. The small x closes the keyboard.",
+          "Touch the desk, at the bottom left, to come back.",
+          "Touch the hand at the top right: it leads to the Hallway. Once more: Downtown."
+        ]},
+        {"keys": [
+          ["Telephone", "Calls"],
+          ["Name cards", "The address book"],
+          ["Postcard", "Writes a message"],
+          ["Notebook", "Notes and drawings"],
+          ["Datebook", "The calendar"],
+          ["In and Out", "Your post"]
+        ]}
+      ]
+    },
+    {
+      "heading": "By telephone",
+      "blocks": [
+        {"p": "This museum has a telephone exchange of its own, and the DataRover is on it. Its processor whistles and hears the sounds of the line itself."},
+        {"steps": [
+          "Touch the postcard on the desk.",
+          "Choose HP Printer or one of the computers, and touch accept.",
+          "Type your message, or draw it with the pen. Then touch send.",
+          "When the call is over, go to the machine you wrote to. The exchange keeps the fax and passes it on, so give it a minute or two."
+        ]},
+        {"p": "Others can fax this machine at 555-0184. The fax can take a minute or two to arrive. The DataRover rings twice and answers by itself. Then touch the In box, the fax, and the small page to see it whole."}
+      ]
+    }
+  ]
+}
