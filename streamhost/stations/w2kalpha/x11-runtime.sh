@@ -142,12 +142,14 @@ setsid nohup kh-emu-run --dir "$D" --work --export "${SHM#"$D"/}" --export "${CT
 P=$!
 echo "$P" >"$D/mame.pid"
 
-# es40 listens on both serial ports, in its own network namespace, and then waits
-# until each has a client: pumps.py, through the runner's relay on the same two
-# ports of labhost's loopback. Started before es40 listens, pumps.py would be cut
-# off and end; an es40 without it is a black screen, so this is checked.
+# es40 listens on its serial ports one after the other, in its own network
+# namespace, and waits at each until it has a client: pumps.py, through the
+# runner's relay on the same two ports of labhost's loopback. An es40 without it
+# is a black screen, so both are checked.
+setsid nohup python3 "$D/pumps.py" "$SER0" "$SER1" >"$D/pumps.log" 2>&1 </dev/null &
+echo $! >"$D/pumps.pid"
 for port in "$SER0" "$SER1"; do
-  for i in $(seq 1 100); do
+  for _ in $(seq 1 100); do
     nsenter -t "$P" -n ss -ltnp 2>/dev/null | grep -q ":$port .*pid=$P," && continue 2
     [ -e "/proc/$P" ] || break
     sleep 0.1
@@ -156,8 +158,6 @@ for port in "$SER0" "$SER1"; do
   cat "$D/es40.log" >&2 || true
   exit 1
 done
-setsid nohup python3 "$D/pumps.py" "$SER0" "$SER1" >"$D/pumps.log" 2>&1 </dev/null &
-echo $! >"$D/pumps.pid"
 sleep 3
 if [ ! -e "/proc/$P" ]; then
   echo "es40 FAILED:" >&2

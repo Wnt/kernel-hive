@@ -65,6 +65,17 @@ wait_socket() {
   return 1
 }
 
+# The runner opens a QMP socket before QEMU starts and writes the pidfile after.
+wait_pidfile() {
+  local pidfile="$1" label="$2"
+  for _ in $(seq 1 80); do
+    [ -s "$pidfile" ] && return 0
+    sleep 0.25
+  done
+  echo "openvms DECwindows: $label did not start: $pidfile" >&2
+  return 1
+}
+
 supervise() {
   # shellcheck disable=SC2317,SC2329 # invoked asynchronously by trap below
   cleanup() {
@@ -89,6 +100,7 @@ supervise() {
     -qmp unix:"$BRIDGE_QMP",server=on,wait=off \
     -pidfile "$BRIDGE_PID" &
   wait_socket "$BRIDGE_QMP" "bridge QMP"
+  wait_pidfile "$BRIDGE_PID" "bridge QEMU"
 
   # Check inside the bridge. Merely connecting to the hostfwd is not a valid
   # readiness gate: SLIRP can accept before guest Xorg is listening.
@@ -130,6 +142,7 @@ supervise() {
     -qmp unix:"$VMS_QMP",server=on,wait=off \
     -pidfile "$VMS_PID" &
   wait_socket "$VMS_QMP" "OpenVMS QMP"
+  wait_pidfile "$VMS_PID" "OpenVMS QEMU"
 
   # Exit the whole stack if either QEMU exits. The EXIT trap reaps its peer.
   while kill -0 "$(cat "$BRIDGE_PID")" 2>/dev/null &&
