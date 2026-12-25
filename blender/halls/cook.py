@@ -203,6 +203,8 @@ def exhibit_pieces(helper, out, exact, cards):
     for order, (station, frame) in enumerate(helper.machines):
         if station in collection.show():
             index[station] = {"card": blank}
+        elif station in exact:  # a newer station has nothing among the old exhibits
+            index.setdefault(station, {}).setdefault("card", blank)
         for part in ("body", "card") if cards else ("body",):
             entry = index.get(station, {}).get(part)
             if entry is None or (part == "body" and station in exact):
