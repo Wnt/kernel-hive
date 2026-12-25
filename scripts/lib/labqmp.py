@@ -14,7 +14,7 @@ import json
 import socket
 import sys
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -63,6 +63,48 @@ SHIFT_KEYMAP = {
 
 class QMPError(RuntimeError):
     """A QMP transport or command failed."""
+
+
+def dump_screen(sock: socket.socket, read: Callable[[], dict[str, Any]], path: str | Path) -> Path:
+    """The guest's screen as a PPM at `path`, over any tool's own QMP connection.
+
+    QEMU gets the open file (add-fd + /dev/fdset/N), because a confined one has
+    no path to it. `read` returns the connection's next message. The frame is
+    complete when this returns.
+    """
+    import array
+    import os
+
+    def reply(what: str) -> Any:
+        while True:
+            message = read()
+            if "error" in message:
+                raise QMPError(f"{what}: {message['error']}")
+            if "return" in message:
+                return message["return"]
+
+    def execute(command: str, arguments: dict[str, Any]) -> Any:
+        sock.sendall((json.dumps({"execute": command, "arguments": arguments}) + "\r\n").encode())
+        return reply(command)
+
+    output = Path(path)
+    # QEMU matches the fdset entry by access mode: screendump opens O_WRONLY.
+    fd = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)
+    try:
+        sock.sendmsg(
+            [(json.dumps({"execute": "add-fd"}) + "\r\n").encode()],
+            [(socket.SOL_SOCKET, socket.SCM_RIGHTS, bytes(memoryview(array.array("i", [fd]))))],
+        )
+        fdset = reply("add-fd")["fdset-id"]
+    finally:
+        os.close(fd)
+    try:
+        execute("screendump", {"filename": f"/dev/fdset/{fdset}"})
+    finally:
+        execute("remove-fd", {"fdset-id": fdset})
+    if not output.stat().st_size:
+        raise QMPError(f"screendump through an fd left {output} empty")
+    return output
 
 
 class QMPClient:
@@ -157,34 +199,7 @@ class QMPClient:
                 raise QMPError(f"no QMP key mapping for {character!r}")
 
     def screendump(self, path: str | Path) -> Path:
-        """Hand QEMU the open file (add-fd + /dev/fdset/N): a confined one has no path to it."""
-        import array
-        import os
-
-        output = Path(path)
-        # QEMU matches the fdset entry by access mode: screendump opens O_WRONLY.
-        fd = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)
-        try:
-            self.socket.sendmsg(
-                [(json.dumps({"execute": "add-fd"}) + "\r\n").encode()],
-                [(socket.SOL_SOCKET, socket.SCM_RIGHTS, bytes(memoryview(array.array("i", [fd]))))],
-            )
-            while True:
-                response = self._read()
-                if "error" in response:
-                    raise QMPError(f"add-fd: {response['error']}")
-                if "return" in response:
-                    fdset = response["return"]["fdset-id"]
-                    break
-        finally:
-            os.close(fd)
-        try:
-            self.execute("screendump", filename=f"/dev/fdset/{fdset}")
-        finally:
-            self.execute("remove-fd", **{"fdset-id": fdset})
-        if not output.stat().st_size:
-            raise QMPError(f"screendump through an fd left {output} empty")
-        return output
+        return dump_screen(self.socket, self._read, path)
 
     def vm_stop(self) -> None:
         """Halt the vCPUs.  A stopped guest writes nothing, which is what makes a

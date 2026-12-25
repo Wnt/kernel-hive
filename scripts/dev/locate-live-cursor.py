@@ -41,8 +41,12 @@ import json
 import socket
 import sys
 import time
+from pathlib import Path
 
 from PIL import Image, ImageChops, ImageFilter
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+from labqmp import dump_screen  # noqa: E402
 
 STATIONS = "/data/vms/streamhost/stations"
 
@@ -72,9 +76,8 @@ def q(f, obj):
     return json.loads(f.readline())
 
 
-def screendump(f, path):
-    q(f, {"execute": "human-monitor-command", "arguments": {"command-line": f"screendump {path}"}})
-    time.sleep(0.15)
+def screendump(s, f, path):
+    dump_screen(s, lambda: json.loads(f.readline()), path)
     return Image.open(path).convert("L")
 
 
@@ -114,12 +117,12 @@ def main() -> int:
         settle = args.settle / 1000.0
         # Animation control: same interval as the measurement, so a blink of the
         # same period is caught rather than aliased past.
-        a0 = screendump(f, tmp + "-a0.ppm")
+        a0 = screendump(s, f, tmp + "-a0.ppm")
         time.sleep(settle)
-        a1 = screendump(f, tmp + "-a1.ppm")
+        a1 = screendump(s, f, tmp + "-a1.ppm")
         rel(f, args.nudge, args.nudge)
         time.sleep(settle)
-        b = screendump(f, tmp + "-b.ppm")
+        b = screendump(s, f, tmp + "-b.ppm")
         rel(f, -args.nudge, -args.nudge)  # put it back
 
         moving = ImageChops.difference(a0, a1).point(lambda v: 255 if v > 8 else 0)

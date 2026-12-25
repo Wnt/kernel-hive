@@ -27,8 +27,12 @@ import socket
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 from PIL import Image, ImageChops
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+from labqmp import dump_screen  # noqa: E402
 
 STATIONS = "/data/vms/streamhost/stations"
 RESET = "/data/vms/streamhost/serve/reset-tile.sh"
@@ -57,9 +61,8 @@ def q(f, obj):
     return json.loads(f.readline())
 
 
-def screendump(f, path):
-    q(f, {"execute": "human-monitor-command", "arguments": {"command-line": f"screendump {path}"}})
-    time.sleep(0.12)
+def screendump(s, f, path):
+    dump_screen(s, lambda: json.loads(f.readline()), path)
     return Image.open(path).convert("L")
 
 
@@ -96,10 +99,10 @@ def main() -> int:
     q(f, {"execute": "cont"})  # golden is saved -S; wake it so the nudge applies
     time.sleep(0.5)
     tmp = f"/tmp/goldcur-{args.station}"
-    a = screendump(f, tmp + "-a.ppm")
+    a = screendump(s, f, tmp + "-a.ppm")
     rel(f, args.nudge, args.nudge)
     time.sleep(args.settle / 1000.0)
-    b = screendump(f, tmp + "-b.ppm")
+    b = screendump(s, f, tmp + "-b.ppm")
     rel(f, -args.nudge, -args.nudge)  # restore
     bb = ImageChops.difference(a, b).getbbox()
     if not bb:

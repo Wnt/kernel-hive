@@ -37,6 +37,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
 
 from guest_wake import WakeLease, assert_running, wake  # noqa: E402
+from labqmp import dump_screen  # noqa: E402
 
 STATIONS = Path("/data/vms/streamhost/stations")
 ABS_MAX = 32767
@@ -71,11 +72,7 @@ class Qmp:
         """Screendump once and read the geometry out of the PPM header."""
         with tempfile.TemporaryDirectory() as tmp:
             shot = Path(tmp) / "size.ppm"
-            self.execute("screendump", filename=str(shot))
-            for _ in range(50):
-                if shot.exists() and shot.stat().st_size > 32:
-                    break
-                time.sleep(0.1)
+            dump_screen(self.sock, lambda: json.loads(self.io.readline()), shot)
             head = shot.read_bytes()[:64].split()
             if len(head) < 3 or head[0] != b"P6":
                 raise RuntimeError("screendump did not produce a P6 PPM")
