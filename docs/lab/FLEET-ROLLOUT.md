@@ -311,9 +311,11 @@ own install target) exactly like a real station, but a running clone process
 keeps running the binary it was spawned with — it is never restarted in place
 the way a fleet rollout restarts a station's `systemctl` unit. A rollout that
 touches `stations/<os>/current` therefore proves nothing on the walk-in plane
-until the live clones are recycled: stop the clone units (or otherwise kill
-them through `clone-guard`, per rule 5) and let the broker refill the pool from
-the golden — the fresh members come up under the newly installed binary. This
+until the live clones are recycled: with no walk-in visitor connected,
+`ssh lab 'systemctl restart kh-gallery-ops'`. A restarted broker adopts none of
+the old clones; it destroys them and refills the pool from the golden, so the
+fresh members come up under the newly installed binary (24 clones in about a
+minute). Prove it with a count of `/proc/<pid>/exe` over the running daemons. This
 was the shape of the proof done on 2026-09-08: install, recycle the walk-in
 cells, then re-claim to confirm the new binary is what a visitor actually gets.
 
