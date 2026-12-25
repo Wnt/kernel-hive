@@ -247,10 +247,10 @@ fresh_run() { # nothing an earlier emulator left in the run dir is followed
 # inside it too, here and in nextstep-bake-golden.sh.
 JAIL_NETNS=/tmp/netns
 # shellcheck disable=SC2317 # called through declare -f, inside unshare
-jail_mounts() { # jail_mounts <netns-file or ''> <dir>...
+jail_mounts() { # jail_mounts <netns-file or ''> <lib tree or ''> <dir>...
   set -e
-  local ns="$1" stage d i=0
-  shift
+  local ns="$1" libs="$2" stage d i=0
+  shift 2
   stage="$(mktemp -d /run/nextstep-jail.XXXXXX)"
   mount -t tmpfs -o mode=0755 tmpfs "$stage"
   for d in "$@"; do
@@ -270,6 +270,11 @@ jail_mounts() { # jail_mounts <netns-file or ''> <dir>...
     mount --bind "$stage/$i" "$d"
     i=$((i + 1))
   done
+  # The libraries the golden was baked with: criu maps them again by path and
+  # size, so labhost's own may be updated without orphaning the image.
+  if [ -d "$libs" ]; then
+    find "$libs" -type f -printf '/%P\n' | while read -r d; do mount --bind "$libs$d" "$d"; done
+  fi
   : >/tmp/netns
   [ -z "$ns" ] || mount --bind "$stage/ns" /tmp/netns
   mount -t tmpfs -o mode=0755 tmpfs /run
@@ -284,9 +289,9 @@ in_jail() { # in_jail <cmd>... ; execs, so $! / the exit status are the command'
   done
   # shellcheck disable=SC2016 # expanded by the inner bash
   exec unshare --mount --propagation private -- bash -c "$(declare -f jail_mounts)"'
-    n=$1; ns=$2; shift 2
-    jail_mounts "$ns" "${@:1:n}" || exit 125
-    shift "$n"; cd / && exec "$@"' jail "${#dirs[@]}" "$ns" "${dirs[@]}" "$@"
+    n=$1; ns=$2; libs=$3; shift 3
+    jail_mounts "$ns" "$libs" "${@:1:n}" || exit 125
+    shift "$n"; cd / && exec "$@"' jail "${#dirs[@]}" "$ns" "${STATE:+$STATE_DIR/$STATE/lib}" "${dirs[@]}" "$@"
 }
 
 # ------------------------------------------------------------------ kill ----
@@ -395,11 +400,8 @@ do_restore() {
   # PICTURE FOREVER — the header is written only on the emulator's own mmap path,
   # which restore bypasses.
   rm -f "$PIDFILE"
-  # criu OWNS the veth pair across a restore: it was dumped as
-  # `--external veth[inner]:outer`, and restore RE-CREATES it. Delete the pair
-  # net_up just built, or the re-creation fails with EEXIST; net_up runs again
-  # afterwards to re-enslave, re-address and re-arm the guard chain on the bare
-  # host end (~90 ms, idempotent by requirement).
+  # criu RE-CREATES the veth pair (dumped as `--external veth[inner]:outer`), so
+  # the one net_up just built has to go; net_up runs again afterwards.
   local ext=()
   if [ "$NET" = on ]; then
     ip link del "$RN_VETH_OUT" 2>/dev/null || true
@@ -438,11 +440,8 @@ do_restore() {
   # budget; a restore that never gets this far leaves the counter standing and
   # the third launch cold-boots, loudly.
   # FBSYNC first, and unconditionally: criu never copies the shm mapping but DOES
-  # carry the publisher's private diff shadow, so a restored emulator believes
-  # the reader is already showing the baked frame and republishes nothing --
-  # leaving whatever was on screen when the process was killed streaming
-  # forever, under a live guest whose cursor still moves. One whole-frame
-  # publish costs 3.7 MB and closes it.
+  # carry the publisher's private diff shadow, so a restored emulator republishes
+  # nothing and the picture from before the kill streams on. One whole frame.
   python3 "$BASE/ctl.py" "$CTL" FBSYNC || msg "WARNING: FBSYNC failed — the stream may show the PRE-RESET picture"
   if [ "$NET" = on ]; then
     if python3 "$BASE/ctl.py" "$CTL" NETUP; then

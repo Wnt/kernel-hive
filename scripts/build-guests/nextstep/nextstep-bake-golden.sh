@@ -118,6 +118,11 @@ bake() {
   # Inside the freeze: the disk and the log, reflinked/copied as one unit.
   cp --reflink=always "$DISK" "$STATE_DIR/$TAG/disk-golden.dd" || die "paired disk reflink failed"
   cp "$LOG" "$STATE_DIR/$TAG/previous.log" || die "paired log copy failed"
+  # The libraries it has mapped, as it sees them: the launcher shows them to every
+  # restore, so an update on labhost does not orphan the image. criu checks modes.
+  awk '$6 ~ /^\/usr\//{print $6}' "/proc/$p/maps" | sort -u | while read -r lib; do
+    mkdir -p "$STATE_DIR/$TAG/lib${lib%/*}" && cp -p "/proc/$p/root$lib" "$STATE_DIR/$TAG/lib$lib" || exit 1
+  done || die "library copy failed"
   # --external veth[inner]:outer is not optional. Without it criu dumps the veth
   # as an ordinary device inside the namespace and the RESTORE dies on
   # `net.c:1469 Unknown peer net namespace` -- the peer lives in the host

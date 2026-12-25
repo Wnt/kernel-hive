@@ -320,6 +320,11 @@ checks the running process after every start and does not serve one that holds
 more. The bake dumps from inside the emulator's mount namespace. `run/` is made
 anew, owned by root, at every launch.
 
+**Libraries.** criu maps every library again by path and size. `state/golden/lib/`
+holds the ones the image was baked with, and the launcher's mount namespace shows
+them in place of labhost's, so a package update there does not orphan the golden.
+The bake writes them.
+
 **Provenance is a triple.** `state/golden/provenance.md5` carries the emulator
 binary's md5 and the launcher refuses a restore that does not match, because a
 rebuild orphans every image: golden + binary + device set are ONE combination.
