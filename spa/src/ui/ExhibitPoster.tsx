@@ -88,7 +88,7 @@ function factRows(vm: EnrichedVM): Array<[string, string]> {
 function closedWords(closed: NonNullable<EnrichedVM['closed']>) {
   return closed === 'nobody'
     ? 'This machine is out of use for now. You can still look at it and read about it.'
-    : <>This machine is for visitors who have an invitation. If you have one, <a href="/login">sign in</a>.</>;
+    : <>This machine is for visitors the museum has invited. An account you made yourself does not open it. If you have an invitation, <a href="/login">sign in with it</a>.</>;
 }
 
 export default function ExhibitPoster({

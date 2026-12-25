@@ -94,7 +94,7 @@ export function turnWords(turn: TurnState, name: string): TurnWords | null {
     case 'full':
       return { title: 'The line is full', text: `${others(turn.waiting)} for ${name} already.`, button: 'Try again' };
     case 'invited':
-      return { title: `${name} is for invited visitors`, text: 'You can still look at it in the museum and read about it.' };
+      return { title: `${name} is for invited visitors`, text: 'An account you made yourself does not open it. You can still look at it in the museum and read about it.' };
     case 'nobody':
       return { title: `${name} is out of use for now`, text: 'You can still look at it in the museum and read about it.' };
     default:
