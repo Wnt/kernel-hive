@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { did } from '../data/presence';
 import type { Hall } from './hall/engine';
 import type { KitPart } from './hall/kit';
 import type { Unit } from './hall/place';
@@ -19,7 +20,11 @@ export default function TakeApart({ hall, part, station, name, unit, onClose }: 
   const [chosen, setChosen] = useState<KitPart | null>(null);
   useEffect(() => {
     let left = false;
-    hall.takeApart(part, station, unit, (one) => { if (!left) setChosen(one); }).then(
+    hall.takeApart(part, station, unit, (one) => {
+      if (left) return;
+      if (one) did('part', station);
+      setChosen(one);
+    }).then(
       () => { if (!left) setState('open'); },
       (error: unknown) => {
         console.warn('[museum]', error);

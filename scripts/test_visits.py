@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "serve"))
+import deeds
 import visits
 
 T0 = 1_800_000_000
@@ -118,6 +119,76 @@ class VisitsTest(unittest.TestCase):
             self.assertAlmostEqual(len(got["points"]), hours * 3600 / step, delta=1)
             self.assertEqual(sum(p["visitors"] for p in got["points"]), 1)
             self.assertEqual(got["totals"]["waited"], 1)
+
+    def did(self, got, what):
+        return next((d for d in got["did"] if d["what"] == what), None)
+
+    def test_what_a_page_says_was_done(self):
+        good = [[5, "card", "win95", 1], [0, "metres", "", 99999]]
+        bad = [
+            [0, "fax", "win95", 1],
+            [0, "card", "A b", 1],
+            [0, "card", "x", True],
+            [0, "card"],
+            "card",
+            [0, 3, "x", 1],
+        ]
+        self.assertEqual(deeds.said(good + bad), [(5, "card", "win95", 1), (0, "metres", "", 2000)])
+        self.assertEqual(deeds.said({"card": 1}), [])
+        self.beat("a", did=deeds.said(good))
+        self.beat("b", did=[(0, "card", "win95", 1), (0, "card", "irix", 1)])
+        got = self.v.report(6)
+        card = {"what": "card", "visitors": 2, "times": 3}
+        of = [{"name": "win95", "visitors": 2, "times": 2}, {"name": "irix", "visitors": 1, "times": 1}]
+        self.assertEqual(self.did(got, "card"), {**card, "of": of})
+        self.assertEqual(sum(p["did"].get("card", 0) for p in got["points"]), 3)
+        self.assertEqual((got["steps"]["explored"], got["steps"]["beyond"]), (2, 0))
+
+    def test_what_happened_at_a_machine_is_of_who_used_it_last(self):
+        self.beat("a", station="win95")
+        self.beat("b", 5, station="win95")
+        self.v.seen("a", **WHO, counts={"win95": (1, 1)})
+        self.assertTrue(self.v.at_machine("win95", "fax", 1, self.now))
+        self.assertFalse(self.v.at_machine("irix", "web", 1, self.now))
+        self.assertFalse(self.v.at_machine("win95", "fax", 1, self.now + 301))
+        log = self.v.recent(6)
+        self.assertEqual([v["did"] for v in log], [{}, {"fax": 1}])
+        one = self.v.one(log[1]["id"])
+        self.assertEqual([(r["what"], r["of"], r["n"]) for r in one["log"]][-1], ("fax", "win95", 1))
+        self.assertEqual(self.v.report(6)["steps"]["beyond"], 1)
+
+    def test_a_fax_from_an_admin_is_not_a_visitors(self):
+        self.beat("a", station="win95")
+        self.beat("boss", 5, kind="admin", station="win95")
+        self.v.at_machine("win95", "fax", 1, self.now)
+        self.assertIsNone(self.did(self.v.report(6), "fax"))
+        self.assertIsNone(self.v.one(2))
+
+    def test_the_printer_in_the_hall(self):
+        self.beat("a")
+        self.v.touched("a", "hpm477")
+        self.v.touched("nobody", "hpm477")
+        self.assertTrue(self.v.at_machine("hpm477", "print", 1, self.now))
+
+    def test_one_way_in_only(self):
+        self.beat("a", via="go", did=[(0, "card", "win95", 1)])
+        self.beat("b", did=[(0, "sit", "irix", 1)])
+        got = self.v.report(6, {"go": "Short"}, ("go", ""))
+        self.assertEqual((got["totals"]["visitors"], [d["what"] for d in got["did"]]), (1, ["card"]))
+        self.assertEqual(sum(w["arrived"] for w in got["ways"]), 2)
+        self.assertEqual(len(self.v.recent(6, ("", ""))), 1)
+
+    def test_paths_and_who_came_back(self):
+        self.beat("a", did=[(0, "page", "/museum", 1)])
+        self.beat("a", 5, did=[(0, "look", "win95", 1), (0, "metres", "", 5)])
+        self.beat("a", 5, station="win95")
+        self.beat("a", 9000, did=[(0, "page", "/grid", 1)])
+        got = self.v.report(24)
+        self.assertEqual([w["steps"] for w in got["paths"]["ways"]], [["grid"], ["hall", "look", "machine"]])
+        self.assertEqual({e["name"] for e in got["paths"]["ends"]}, {"grid", "machine"})
+        self.assertEqual((got["loyalty"]["visitors"], got["loyalty"]["back"]), (1, 1))
+        self.assertEqual(got["loyalty"]["gaps"], {"day": 1, "days": 0, "week": 0})
+        self.assertEqual([v["nth"] for v in self.v.recent(24)], [2, 1])
 
     def test_no_name_or_address_is_kept(self):
         self.beat("user:jonni")

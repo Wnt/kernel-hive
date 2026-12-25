@@ -13,6 +13,9 @@ no key, no guest and no station directory. What it needs done, it asks for here:
   * a station's published certificate hash and signaling document;
   * stopping a station that is closed to everybody, and starting it again
     (station_access.py);
+  * what the machines do with each other, counted from logs the serving process may not
+    read (lab_events.py), and the museum's numbers on YouTube and GitHub, since that
+    process may not call out (outside.py);
   * the deploy trigger, whose signing keys only this process reads.
 
 `ops_protocol.py` is the whole vocabulary, and this process answers one user.
@@ -45,7 +48,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import deploy_hint  # noqa: E402
 import idle_reset  # noqa: E402
+import lab_events  # noqa: E402
 import ops_protocol as wire  # noqa: E402
+import outside  # noqa: E402
 import probes  # noqa: E402
 import station_docs  # noqa: E402
 import tracing  # noqa: E402
@@ -64,6 +69,8 @@ DEPLOY_WAKEUP = Path(os.environ.get("DEPLOY_WAKEUP", "/data/vms/streamhost/.kh-r
 #: One file per station that is out of use. streamhost@.service does not start while
 #: its own is there, whoever asks: a reset, a deploy or a boot of the host.
 WITHDRAWN = Path(os.environ.get("OPS_WITHDRAWN", "/etc/osgallery/withdrawn"))
+#: The address of the museum, by which its own videos are known (outside.py).
+PUBLIC_HOST = os.environ.get("PUBLIC_HOST", "")
 RESET_TIMEOUT_SECS = 180
 #: The serving process ticks at least every WALKIN_TICK_SECS (15). When it has
 #: not for this long, the expiries are enforced from here.
@@ -116,6 +123,8 @@ class Ops:
         self._ticked = time.monotonic()
         self._token = os.urandom(8).hex()
         self.idle_reset = idle_reset.IdleReset(self._resettable, self.restore, self._runs, self._is_withdrawn)
+        self.lab_events = lab_events.LabEvents(lambda: self._resettable().get(lab_events.PRINTER))
+        self.outside = outside.Reader(PUBLIC_HOST)
 
     def bring_up(self) -> None:
         """Build the pool's broker, which first clears what an earlier process
@@ -153,6 +162,8 @@ class Ops:
             "station_unit": self.station_unit,
             "units": self.units,
             "hint": self.hint,
+            "deeds": self.deeds,
+            "outside": self.outside.latest,
             "telemetry": self.telemetry.take,
         }.get(method)
         if fn is None:
@@ -202,6 +213,11 @@ class Ops:
         if name not in self._resettable():
             raise wire.BadCall("not a station with a checkpoint")
         self.idle_reset.used(name)
+
+    def deeds(self, token, seq) -> dict:
+        """The rows after `seq`, or all there are for a caller who knew an earlier process."""
+        wire.check((wire.TEXT, wire.NUMBER), [token, seq])
+        return {"token": self._token, "rows": self.lab_events.since(seq if token == self._token else 0)}
 
     @staticmethod
     def _resettable() -> dict:
@@ -366,6 +382,9 @@ def main() -> None:
     server = Server(SOCKET, ops, {0, client.pw_uid}, grp.getgrnam(CLIENT_USER).gr_gid)
     threading.Thread(target=server.serve_forever, daemon=True, name="ops").start()
     threading.Thread(target=ops.idle_reset.run, daemon=True, name="idle-reset").start()
+    ops.lab_events.start()
+    if PUBLIC_HOST:
+        threading.Thread(target=ops.outside.run, daemon=True, name="outside").start()
     _notify_ready()
     _say(f"answering {CLIENT_USER} on {SOCKET}")
     ops.bring_up()

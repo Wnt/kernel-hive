@@ -3,6 +3,7 @@ import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react
 import { createPortal } from 'react-dom';
 import { usePosterDoc, useTypeInDoc } from '../data/posterDocs';
 import { reach } from '../analytics';
+import { did } from '../data/presence';
 import type {
   EnrichedVM,
   PosterBlock,
@@ -121,6 +122,7 @@ export default function ExhibitPoster({
   // (which is `overflow: hidden` — see ExhibitPoster.css, where the sticky
   // close button depends on the same fact).
   const scrollRef = useRef<HTMLDivElement>(null);
+  useEffect(() => did('card', osId), [osId]);
 
   useEffect(() => {
     // The doc arrives async; focus management only applies once the panel exists.

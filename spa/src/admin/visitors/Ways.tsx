@@ -1,11 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react';
+import { STEPS } from './deedNames';
 import { changeLinks, type LinkChange, type VisitorReport, type Way } from './visitorsApi';
 import { part, whole } from './visitorsFormat';
-
-const STEPS = [
-  { key: 'arrived', label: 'Arrived' }, { key: 'hall', label: 'Entered the hall' },
-  { key: 'opened', label: 'Opened a machine' }, { key: 'used', label: 'Used it' },
-] as const;
 
 function WayName({ way }: { way: Way }) {
   if (way.link) return <>{way.name || 'No longer on the list'}<small>/{way.link}</small></>;
@@ -34,8 +30,8 @@ export function Ways({ report, onReport }: { report: VisitorReport; onReport: (n
           </table>
         </div>
         <p className="wa-note">
-          Each visitor is counted once, under the link or site that first brought them. Used it: at least one click or key
-          press on a machine. A link straight to a machine passes the hall by.
+          Each visitor is counted once, under the link or site that first brought them. The list above
+          the figures shows the whole page for one of them.
         </p>
       </section>
       <Addresses report={report} onReport={onReport} />

@@ -17,6 +17,7 @@ Environment=OPS_SOCKET=/run/kh-gallery-ops/ops.sock
 Environment=OPS_CLIENT_USER=kh-gallery
 Environment=SIGNAL_CONFIG=/data/vms/streamhost/serve/tiles.json
 Environment=RESET_SCRIPT=/data/vms/streamhost/serve/reset-tile.sh
+Environment=PUBLIC_HOST=kernelhive.madekivi.fi
 Environment=GOLDEN_MANIFEST=/data/vms/streamhost/serve/golden-manifest.json
 # kh-claim refuses to allocate without a session name, and the broker reads every
 # refusal as "that slot is taken": unset, this is a full pool on an empty claim

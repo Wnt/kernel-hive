@@ -1,3 +1,5 @@
+import type { Way } from './visitorsApi';
+
 /** The top of an axis of whole numbers, and even so that its half is one too. */
 export function countTop(values: number[]): number {
   const most = Math.max(0, ...values);
@@ -7,6 +9,9 @@ export function countTop(values: number[]): number {
 }
 
 export const whole = (n: number): string => n.toLocaleString('en-GB');
+
+/** 5 -> "+5" */
+export const signed = (n: number): string => (n > 0 ? `+${whole(n)}` : n < 0 ? `−${whole(-n)}` : '0');
 
 /** 3 of 4 -> "75 %" */
 export const part = (n: number, of: number): string => `${Math.round((100 * n) / Math.max(1, of))} %`;
@@ -49,3 +54,7 @@ export function timeTicks(from: number, to: number, hours: number): Array<{ t: n
   }
   return ticks;
 }
+
+/** What a way in is called, on one line. */
+export const wayName = ({ link, name, site }: Pick<Way, 'link' | 'name' | 'site'>): string => (
+  link ? `/${link}${name ? `: ${name}` : ''}` : site || 'Directly, or not told');

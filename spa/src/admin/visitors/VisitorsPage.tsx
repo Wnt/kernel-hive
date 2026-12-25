@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useMuseum } from '../../state/store';
 import { AdminNav } from '../AdminNav';
 import '../AdminPage.css';
@@ -7,12 +8,21 @@ import '../capacity/capacity.css';
 import { WalkinAdminError } from '../walkinAdminApi';
 import '../WalkinAdminPanel.css';
 import { BarChart } from './BarChart';
-import { fetchAllTime, fetchVisitors, type AllTime, type Bar, type Named, type VisitorReport } from './visitorsApi';
+import { fetchAllTime, fetchVisitors, type AllTime, type Bar, type Named, type VisitorReport, type WayIn } from './visitorsApi';
+import { Deeds } from './Deeds';
+import { Funnel } from './Funnel';
+import { OutsideNumbers } from './OutsideNumbers';
+import { Paths } from './Paths';
+import { Visits } from './Visits';
 import { Ways } from './Ways';
-import { countryName, span, whole } from './visitorsFormat';
+import { countryName, span, wayName, whole } from './visitorsFormat';
 import './visitors.css';
 
 const RANGES = [{ hours: 6, label: '6 h' }, { hours: 12, label: '12 h' }, { hours: 24, label: '24 h' }, { hours: 48, label: '48 h' }, { hours: 168, label: '7 d' }, { hours: 720, label: '30 d' }];
+const VIEWS = [
+  { key: '', label: 'Overview' }, { key: 'funnel', label: 'Funnel' }, { key: 'deeds', label: 'What they did' },
+  { key: 'paths', label: 'Paths' }, { key: 'visits', label: 'Visits' }, { key: 'outside', label: 'YouTube and GitHub' },
+];
 const REFRESH_MS = 60000;
 /** So many rows before "Show all". */
 const FEW = 10;
@@ -114,28 +124,31 @@ export function VisitorsPage() {
   const [hours, setHours] = useState(24);
   const [at, setAt] = useState<number | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const wanted = useRef(hours);
+  /** The way in one looks at, as in the list; '' is all of them. */
+  const [wayKey, setWayKey] = useState('');
+  const way = useMemo<WayIn>(() => (wayKey ? JSON.parse(wayKey) as WayIn : null), [wayKey]);
+  const [params, setParams] = useSearchParams();
+  const view = VIEWS.find(({ key }) => key === params.get('view'))?.key ?? '';
 
   useEffect(() => {
-    wanted.current = hours;
-    const load = () => fetchVisitors(hours).then((doc) => {
-      if (wanted.current !== doc.hours) return;
+    let left = false;
+    const load = () => fetchVisitors(hours, way).then((doc) => {
+      if (left) return;
       setReport(doc);
       setAt(null);
       setProblem(null);
     }, (error: unknown) => {
+      if (left) return;
       const refused = error instanceof WalkinAdminError && (error.status === 401 || error.status === 403);
       setProblem(refused ? 'Admin sign-in required.' : `Could not load the visitor counts: ${error instanceof Error ? error.message : 'unknown error'}`);
     });
     void load();
     const timer = window.setInterval(() => { if (!document.hidden) void load(); }, REFRESH_MS);
-    return () => window.clearInterval(timer);
-  }, [hours]);
+    return () => { left = true; window.clearInterval(timer); };
+  }, [hours, way]);
   useEffect(() => { fetchAllTime().then(setAllTime, () => { /* only an extra */ }); }, []);
 
-  const changed = useCallback((doc: VisitorReport) => {
-    if (wanted.current === doc.hours) setReport(doc);
-  }, []);
+  const changed = useCallback(({ ways }: VisitorReport) => setReport((now) => now && { ...now, ways }), []);
 
   const chart = report && { report, at, onAt: setAt };
   return (
@@ -161,22 +174,46 @@ export function VisitorsPage() {
               </button>
             ))}
           </div>
+          <nav className="vis-views" aria-label="Views">
+            {VIEWS.map(({ key, label }) => (
+              <button key={key} type="button" aria-current={key === view ? 'page' : undefined} onClick={() => setParams(key ? { view: key } : {}, { replace: true })}>{label}</button>
+            ))}
+          </nav>
+          {report && (
+            <label className="vis-way">Came by
+              <select value={wayKey} onChange={(event) => setWayKey(event.target.value)}>
+                <option value="">Any way in</option>
+                {report.ways.filter((one) => one.arrived > 0 || JSON.stringify({ link: one.link, site: one.site }) === wayKey).map((one) => {
+                  const key = JSON.stringify({ link: one.link, site: one.site });
+                  return <option key={key} value={key}>{wayName(one)} ({whole(one.arrived)})</option>;
+                })}
+              </select>
+            </label>
+          )}
           {problem && <p className="wa-status wa-status--err" role="alert">{problem} <a href="/login">Sign in</a></p>}
           {!report && !problem && <p className="wa-status">Loading…</p>}
           {report && chart && (
             <>
-              <Figures report={report} />
-              <Ways report={report} onReport={changed} />
-              <BarChart {...chart} title="Visitors" unit="visitors" value={visitors} total={`${whole(report.totals.visitors)} in all`} />
-              <BarChart {...chart} title="Visitors at a machine" unit="visitors" value={atMachines} total={`${whole(report.totals.atMachines)} in all`} />
-              <Machines report={report} nameOf={stationName} />
-              <BarChart {...chart} title="Clicks" unit="clicks" value={clicks} total={`${whole(report.totals.clicks)} in all`} />
-              <BarChart {...chart} title="Key presses" unit="key presses" value={keys} total={`${whole(report.totals.keys)} in all`} />
-              <div className="vis-lists">
-                <Shares title="Countries" rows={report.countries} of={report.totals.visitors} nameOf={countryName} />
-                <Shares title="Devices" rows={report.devices} of={report.totals.visitors} nameOf={(name) => name[0].toUpperCase() + name.slice(1)} />
-              </div>
-              {allTime && <AllTimeUse use={allTime} nameOf={stationName} />}
+              {view === '' && (
+                <>
+                  <Figures report={report} />
+                  <BarChart {...chart} title="Visitors" unit="visitors" value={visitors} total={`${whole(report.totals.visitors)} in all`} />
+                  <BarChart {...chart} title="Visitors at a machine" unit="visitors" value={atMachines} total={`${whole(report.totals.atMachines)} in all`} />
+                  <Machines report={report} nameOf={stationName} />
+                  <BarChart {...chart} title="Clicks" unit="clicks" value={clicks} total={`${whole(report.totals.clicks)} in all`} />
+                  <BarChart {...chart} title="Key presses" unit="key presses" value={keys} total={`${whole(report.totals.keys)} in all`} />
+                  <div className="vis-lists">
+                    <Shares title="Countries" rows={report.countries} of={report.totals.visitors} nameOf={countryName} />
+                    <Shares title="Devices" rows={report.devices} of={report.totals.visitors} nameOf={(name) => name[0].toUpperCase() + name.slice(1)} />
+                  </div>
+                  {allTime && <AllTimeUse use={allTime} nameOf={stationName} />}
+                </>
+              )}
+              {view === 'funnel' && <><Funnel report={report} way={way} /><Ways report={report} onReport={changed} /></>}
+              {view === 'deeds' && <Deeds chart={chart} stationName={stationName} />}
+              {view === 'paths' && <Paths report={report} />}
+              {view === 'visits' && <Visits hours={hours} way={way} stationName={stationName} />}
+              {view === 'outside' && <OutsideNumbers chart={chart} />}
               <p className="wa-note">
                 {report.since ? `Counted since ${clock(report.since, true)}. ` : 'Counting starts with the next visitor. '}
                 Only the public address counts. Left out: {report.leftOut.admin} {report.leftOut.admin === 1 ? 'admin' : 'admins'} and {report.leftOut.robot} automated {report.leftOut.robot === 1 ? 'browser' : 'browsers'}.

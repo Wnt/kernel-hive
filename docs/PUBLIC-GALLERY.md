@@ -146,10 +146,31 @@ The front page has other addresses, one for each public link: `/go`, `/start` an
 (`serve/links.py`). Each answers with the front page, names `/` as the canonical address
 in its `Link` header, and becomes `/` in the address bar; the visit is counted under it.
 The page shows for every address, every other site (its host name) and direct visitors how
-many arrived, entered the 3D hall, opened a machine and used it with a click or a key.
+many arrived, entered the 3D hall, explored it, opened a machine, used it with a click or
+a key, and went further: printed, faxed, browsed the old web or wrote to HiveBot.
 A visitor is in one row, that of what first brought them. An admin adds, names and
 removes addresses there; the list is in `auth-state.json`. Give a new public link an
 address of its own.
+
+What a visit did is kept as single lines, `did(visit, t, what, of, n)` in `visits.db`: the
+deed, the machine, room or page, and how many times (`serve/deeds.py` has the list). **There
+is no field for a content, and none may be added**: no text, no file, no number dialled, no
+address of a page of the old web. An open page tells of walking, cards, guides and taking
+apart with its `/visit` beat (`did()` in `spa/src/data/presence.ts`). Faxes, prints, pages
+of the old web and messages to HiveBot are read by `serve/lab_events.py`, in the operations
+service, from the logs of the exchange, the proxy and the bots and from the printer's job
+list. Those know a machine and no visitor, so a deed goes to whoever used that machine last
+in the last five minutes, and is dropped when nobody did.
+
+The numbers of YouTube and GitHub are `serve/outside.py`: the operations service asks once an
+hour, since the web server may not call out, and `state/outside.db` keeps the readings. A
+video counts when its title or description names the museum's host, and the front page
+address in the description ties it to the visitors it brought. They are sums of those sites:
+the page shows them beside the visitor counts and never as a step of the same funnel. With
+`{"youtube_api_key": "..."}` in labhost's `/etc/kh/outside-keys.json` (root, mode 0600) the
+YouTube Data API is asked, which has the comments too; without it the channel's public feed.
+
+When what is collected changes, change "What the museum counts" on `/about` with it.
 
 What holds for every request and response on **both** listeners is
 `scripts/serve/http_guard.py`: one plain reading of the path (dot segments,

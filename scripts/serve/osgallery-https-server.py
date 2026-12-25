@@ -130,6 +130,7 @@ import telemetry_routes  # noqa: E402
 import telemetry_stores  # noqa: E402  (the /analytics + /coverage + /traces group)
 import tracing_http  # noqa: E402  (request spans into TRACES; docs/lab/TRACE-CONTEXT.md)
 import usage  # noqa: E402
+import visit_feeds  # noqa: E402  (the deeds seen on the box, and other sites' numbers)
 import walkin_plane  # noqa: E402  (the walk-in seams; contract ledger §3.1)
 import webrtc  # noqa: E402
 from auth import audience, gate, operator_routes  # noqa: E402  (box-side /auth/invite/issue)
@@ -141,6 +142,7 @@ from config import (  # noqa: E402
     CERT,
     KEY,
     OSG_ADMIN_EVAL,
+    OUTSIDE_DB,
     PORT,
     PUBLIC_BIND,
     PUBLIC_HOST,
@@ -341,6 +343,7 @@ class H(http_guard.GuardedHandler):
         if path.startswith("/mfp/"):
             if (unit := path.split("/")[2]) in signal_route.load_tiles():
                 ops_client.used(unit)
+                CAPACITY.touched(self, AUTH, unit)
             return mfp_route.dispatch(self, path, "POST", AUTH, auth_routes.session_token, signal_route.load_tiles)
 
         # POST /clientlog — untokened LAN/VPN telemetry sink (clientlog.handle_post).
@@ -374,6 +377,8 @@ class H(http_guard.GuardedHandler):
         # POST /restore/<osId> — reset ONE station to its golden fixture.
         if path.startswith("/restore/"):
             osid = path[len("/restore/") :].strip("/")
+            if self.public:
+                CAPACITY.was_reset(osid)
             return restore.handle_restore(self, osid)
 
         return self._send(404, json.dumps({"error": "not found"}), MIME[".json"], cache=False)
@@ -463,6 +468,7 @@ def _bind_capacity(auth):
     CAPACITY.start(auth.limits)
     auth_routes.bind_capacity(CAPACITY)
     walkin_plane.HOST_FULL = CAPACITY.host_full
+    visit_feeds.start(CAPACITY.door, OUTSIDE_DB)
 
 
 def _start_public_listener():

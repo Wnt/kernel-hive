@@ -9,7 +9,9 @@ Coarse on purpose, for the admin page at /admin/visitors:
     kind of device, the site they came from (its host name only) or the front page's
     address they came by (links.py), and whether the 3D hall opened for them;
   * per quarter of an hour, visit and machine: seconds, clicks, key presses. How many,
-    never which.
+    never which;
+  * what a visit did, and when: walked, read a card, took a machine apart, sent a fax
+    (deeds.py). That it happened and how often, never what was in it.
 
 What feeds it: `POST /visit`, once a minute from an open page that is looked at;
 `/turn`, every few seconds from a page at a machine; and the click and key counts of
@@ -22,11 +24,12 @@ from __future__ import annotations
 import hashlib
 import re
 import sqlite3
-import statistics
 import threading
 import time
 
+import deeds
 import geo
+import visit_report
 from links import LinkError, link_of
 
 SLOT_SECS = 900
@@ -36,7 +39,10 @@ HERE_SECS = 90
 KEEP_SECS = 400 * 24 * 3600
 #: hours on the page -> length of one bar
 RANGES = {6: 900, 12: 900, 24: 1800, 48: 3600, 168: 3 * 3600, 720: 12 * 3600}
-TOP = 15
+#: A fax or a print still belongs to a visitor who left the machine this long ago.
+LEFT_SECS = 300
+#: Deeds kept of one visit; a page that says more is not a person.
+MOST_DEEDS = 5000
 STATION_RE = re.compile(r"[a-z0-9][a-z0-9-]{0,39}")
 _HOST = re.compile(r"[a-z0-9]([a-z0-9.-]{0,60}[a-z0-9])?")
 _ROBOT = re.compile(r"bot|crawl|spider|headless|preview|facebookexternalhit|curl|python", re.I)
@@ -50,6 +56,10 @@ CREATE TABLE IF NOT EXISTS visit(
   via TEXT NOT NULL DEFAULT '', hall INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS visit_last ON visit(last);
 CREATE INDEX IF NOT EXISTS visit_who ON visit(visitor, last);
+CREATE TABLE IF NOT EXISTS did(
+  visit INTEGER NOT NULL, t INTEGER NOT NULL, what TEXT NOT NULL, of TEXT NOT NULL, n INTEGER NOT NULL,
+  PRIMARY KEY(visit, t, what, of)) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS did_t ON did(t);
 CREATE TABLE IF NOT EXISTS act(
   slot INTEGER NOT NULL, visit INTEGER NOT NULL, station TEXT NOT NULL,
   secs INTEGER NOT NULL, clicks INTEGER NOT NULL, keys INTEGER NOT NULL,
@@ -89,11 +99,27 @@ class Visits:
         self._swept = 0.0
         #: visitor -> [visit, last heard, at which machine, when last at one]
         self._here: dict[str, list] = {}
+        #: station -> {visitor: [visit, when last there, when last using it]}
+        self._at: dict[str, dict[str, list]] = {}
+        #: visit -> how many deeds it has told of
+        self._told: dict[int, int] = {}
 
     def seen(
-        self, who: str, *, kind, country, device, source="", via="", hall=False, station="", waiting=False, counts=None
+        self,
+        who: str,
+        *,
+        kind,
+        country,
+        device,
+        source="",
+        via="",
+        hall=False,
+        station="",
+        waiting=False,
+        counts=None,
+        did=None,
     ) -> None:
-        """One sign of life. `counts` is {station: (clicks, keys)}."""
+        """One sign of life. `counts` is {station: (clicks, keys)}, `did` what deeds.said gives."""
         now = int(self._clock())
         visitor = hashlib.sha256(who.encode()).hexdigest()[:16]
         with self._lock:
@@ -110,8 +136,14 @@ class Visits:
                 place = station or (at if now - at_time < HERE_SECS else "")
                 self._add(slot, visit, place, passed, 0, 0)
                 here[2:] = [station, now] if station else [at, at_time]
+                if station:
+                    if station != at or now - at_time > HERE_SECS:
+                        self._did(visit, now, "at", station, 1)
+                    self._at.setdefault(station, {}).setdefault(visitor, [visit, 0, 0])[:2] = [visit, now]
             for name, (clicks, keys) in (counts or {}).items():
                 self._add(slot, visit, name, 0, clicks, keys)
+                self._at.setdefault(name, {}).setdefault(visitor, [visit, 0, 0])[::2] = [visit, now]
+            self._tell(visit, now, did, counts)
             here[1] = now if counts is None else last
             self._db.execute(
                 "UPDATE visit SET last = ?, waited = max(waited, ?), hall = max(hall, ?),"
@@ -142,126 +174,82 @@ class Visits:
     def _sweep(self, now: int) -> None:
         self._swept = now
         self._here = {k: v for k, v in self._here.items() if now - v[1] <= NEW_VISIT_SECS}
+        for there in self._at.values():
+            for visitor in [k for k, v in there.items() if now - max(v[1:]) > LEFT_SECS]:
+                del there[visitor]
+        live = {v[0] for v in self._here.values()}
+        self._told = {k: n for k, n in self._told.items() if k in live}
         self._db.execute("DELETE FROM visit WHERE last < ?", (now - KEEP_SECS,))
+        self._db.execute("DELETE FROM did WHERE t < ?", (now - KEEP_SECS,))
         self._db.execute("DELETE FROM act WHERE slot < ?", (now - KEEP_SECS,))
 
     def came_by(self, link: str) -> bool:
         with self._lock:
             return self._db.execute("SELECT 1 FROM visit WHERE via = ? LIMIT 1", (link,)).fetchone() is not None
 
-    def report(self, hours: int, links: dict[str, str] | None = None) -> dict:
+    # -- what they did ------------------------------------------------------------
+
+    def _did(self, visit: int, t: int, what: str, of: str, n: int) -> None:
+        self._db.execute(
+            "INSERT INTO did VALUES(?,?,?,?,?) ON CONFLICT DO UPDATE SET n = n + excluded.n", (visit, t, what, of, n)
+        )
+
+    def _tell(self, visit: int, now: int, did, counts) -> None:
+        """The deeds of a beat, and the clicks and keys of a minute beside them."""
+        if self._told.get(visit, 0) > MOST_DEEDS:
+            return
+        self._told[visit] = self._told.get(visit, 0) + len(did or ())
+        for ago, what, of, n in did or ():
+            self._did(visit, now - ago, what, of, n)
+        for station, (clicks, keys) in (counts or {}).items():
+            self._did(visit, now // 60 * 60, "input", station, clicks + keys)
+
+    def touched(self, who: str, station: str) -> None:
+        """A visitor used a machine that has no stream of its own to say so: the printer in the hall."""
+        visitor = hashlib.sha256(who.encode()).hexdigest()[:16]
+        with self._lock:
+            if here := self._here.get(visitor):
+                self._at.setdefault(station, {})[visitor] = [here[0], 0, int(self._clock())]
+
+    def at_machine(self, station: str, what: str, n: int, t: int) -> bool:
+        """Something happened at a machine (lab_events.py): it is the deed of who used it
+        last, or of who was there last. Whether there was anybody."""
+        with self._lock:
+            there = [v for v in self._at.get(station, {}).values() if t - max(v[1:]) <= LEFT_SECS]
+            if not there:
+                return False
+            visit = max(there, key=lambda v: (v[2], v[1]))[0]
+            self._did(visit, t, what, station, n)
+            self._db.commit()
+            return True
+
+    # -- the admins' page -----------------------------------------------------------
+
+    def report(self, hours: int, links: dict[str, str] | None = None, way: tuple[str, str] | None = None) -> dict:
         step = RANGES[hours]
         now = int(self._clock())
         start = (now - hours * 3600) // step * step + step
         with self._lock:
-            q = self._db.execute
-            since = q("SELECT min(start) FROM visit").fetchone()[0]
-            visits = q(
-                "SELECT id, visitor, kind, start, last, country, device, source, waited, hall FROM visit"
-                " WHERE last >= ?",
-                (start,),
-            ).fetchall()
-            # What first brought each of them, also when that was before this range.
-            brought: dict[str, tuple[str, str]] = {}
-            for who, via, site in q(
-                "SELECT visitor, via, source FROM visit WHERE (via != '' OR source != '')"
-                " AND visitor IN (SELECT visitor FROM visit WHERE last >= ?) ORDER BY id",
-                (start,),
-            ):
-                brought.setdefault(who, (via, "" if via else site))
-            acts = q("SELECT slot, visit, station, secs, clicks, keys FROM act WHERE slot >= ?", (start,)).fetchall()
+            rows = visit_report.read(self._db.execute, start)
             here = [v for v in self._here.values() if now - v[1] <= HERE_SECS]
-        guests = {v[0]: v for v in visits if v[2] == "visitor"}
-        bars = {t: [set(), set(), 0, 0] for t in range(start, now + 1, step)}
-        stations: dict[str, list] = {}
-        used = set()
-        for slot, visit, station, secs, clicks, keys in acts:
-            if visit not in guests:
-                continue
-            who = guests[visit][1]
-            if clicks or keys:
-                used.add(who)
-            bar = bars.get(slot // step * step)
-            if bar:
-                bar[0].add(who)
-                bar[2] += clicks
-                bar[3] += keys
-            if station:
-                if bar:
-                    bar[1].add(who)
-                row = stations.setdefault(station, [set(), 0, 0, 0])
-                row[0].add(who)
-                row[1:] = [row[1] + secs, row[2] + clicks, row[3] + keys]
-        rows = list(guests.values())
-        steps = {
-            "arrived": {v[1] for v in rows},
-            "hall": {v[1] for v in rows if v[9]},
-            "opened": {w for s in stations.values() for w in s[0]},
-            "used": used,
-        }
-        lengths = [v[4] - v[3] for v in rows]
+        bars = range(start, now + 1, step)
+        here_now = {v[0] for v in here}, {v[0] for v in here if now - v[3] <= HERE_SECS}
         return {
             "hours": hours,
             "stepSeconds": step,
             "from": start,
             "to": now,
-            "since": since,
-            "now": {
-                "visitors": sum(v[0] in guests for v in here),
-                "atMachines": sum(v[0] in guests and now - v[3] <= HERE_SECS for v in here),
-            },
-            "totals": {
-                "visitors": len(steps["arrived"]),
-                "visits": len(rows),
-                "atMachines": len(steps["opened"]),
-                "medianSeconds": round(statistics.median(lengths)) if lengths else 0,
-                "clicks": sum(b[2] for b in bars.values()),
-                "keys": sum(b[3] for b in bars.values()),
-                "waited": sum(v[8] for v in rows),
-            },
-            "points": [
-                {"t": t, "visitors": len(b[0]), "atMachines": len(b[1]), "clicks": b[2], "keys": b[3]}
-                for t, b in bars.items()
-            ],
-            "countries": _count(rows, 5),
-            "devices": _count(rows, 6),
-            "ways": _ways(steps, brought, links or {}),
-            "stations": sorted(
-                (
-                    {"name": n, "visitors": len(s[0]), "seconds": s[1], "clicks": s[2], "keys": s[3]}
-                    for n, s in stations.items()
-                ),
-                key=lambda r: (-r["visitors"], -r["seconds"], r["name"]),
-            ),
-            "leftOut": {k: len({v[1] for v in visits if v[2] == k}) for k in ("admin", "robot")},
+            **visit_report.shape(rows, bars, links or {}, way, *here_now),
         }
 
+    def recent(self, hours: int, way: tuple[str, str] | None = None) -> list[dict]:
+        now = int(self._clock())
+        with self._lock:
+            return visit_report.recent(self._db.execute, now - hours * 3600, way)
 
-def _count(rows, column: int) -> list[dict]:
-    """The most common values of a column, by visitors; '' is unknown."""
-    who: dict[str, set] = {}
-    for v in rows:
-        who.setdefault(v[column], set()).add(v[1])
-    out = [{"name": k, "visitors": len(s)} for k, s in who.items()]
-    return sorted(out, key=lambda r: (-r["visitors"], r["name"]))[:TOP]
-
-
-def _ways(steps: dict[str, set], brought: dict[str, tuple[str, str]], links: dict[str, str]) -> list[dict]:
-    """How far the visitors of each way in came: every address of ours, the most common
-    sites, and last those of whom neither is known. Each visitor is in one row."""
-    found: dict[tuple[str, str], dict[str, int]] = {}
-    for step, people in steps.items():
-        for who in people:
-            row = found.setdefault(brought.get(who, ("", "")), dict.fromkeys(steps, 0))
-            row[step] += 1
-    none = dict.fromkeys(steps, 0)
-    direct = found.pop(("", ""), none)
-    sites = sorted((k for k in found if not k[0]), key=lambda k: (-found[k]["arrived"], k))[:TOP]
-    ours = [(link, "") for link in [*links, *sorted({k[0] for k in found} - {"", *links})]]
-    return [
-        {"link": link, "name": links.get(link, ""), "site": site, **found.get((link, site), none)}
-        for link, site in ours + sites
-    ] + [{"link": "", "name": "", "site": "", **direct}]
+    def one(self, visit: int) -> dict | None:
+        with self._lock:
+            return visit_report.one(self._db.execute, visit)
 
 
 # ---- HTTP glue: `who` is capacity.py's visitor of this request -------------------
@@ -272,6 +260,8 @@ class Door:
 
     def __init__(self, store: Visits | None, own_host: str, links=None):
         self.store = store
+        #: The numbers of other sites (outside.py), once the server runs.
+        self.outside = None
         #: The addresses of the front page (links.py), once the server runs.
         self.links = links
         self.own_host = own_host.removeprefix("www.")
@@ -290,6 +280,7 @@ class Door:
                 source=host_of(said.get("from"), self.own_host),
                 via=link_of(said.get("via")) if self.leads(said.get("via")) else "",
                 hall=said.get("hall") is True,
+                did=deeds.said(said.get("did")),
                 **more,
             )
         except sqlite3.Error as exc:
@@ -314,7 +305,30 @@ class Door:
         hours = body.get("hours")
         if hours not in RANGES:
             return 400, {"error": "no such range"}
-        return 200, {**self.store.report(hours, self.links.all() if self.links else {}), "host": self.own_host}
+        doc = self.store.report(hours, self.links.all() if self.links else {}, way_of(body))
+        if self.outside is not None:
+            doc["outside"] = self.outside.report(doc["from"], doc["stepSeconds"], doc["to"])
+        return 200, {**doc, "host": self.own_host}
+
+    def visits(self, body: dict) -> tuple[int, dict]:
+        """The visits of a range, or with `visit` everything about that one."""
+        if self.store is None:
+            return 503, {"error": "visitor counts unavailable"}
+        if (visit := body.get("visit")) is not None:
+            found = self.store.one(visit) if type(visit) is int and abs(visit) < 1 << 60 else None
+            return (200, found) if found else (404, {"error": "no such visit"})
+        hours = body.get("hours")
+        if hours not in RANGES:
+            return 400, {"error": "no such range"}
+        return 200, {"hours": hours, "visits": self.store.recent(hours, way_of(body))}
+
+
+def way_of(body: dict) -> tuple[str, str] | None:
+    """The way in the admin looks at, {"way": {"link", "site"}}; None is all of them."""
+    way = body.get("way")
+    if not isinstance(way, dict):
+        return None
+    return str(way.get("link") or "")[:60], str(way.get("site") or "")[:62]
 
 
 def counts_of(body: object) -> dict:

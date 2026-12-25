@@ -12,7 +12,7 @@ every request here is answered as if this file did not exist.
       are refused (423) to a visitor the rules keep out. `?watch=1` on the first is
       the 3D hall's picture of a machine one walks past: it takes no turn, wakes
       nothing under the load guard, and its session takes no input.
-  POST /auth/capacity/{status,history,limits}
+  POST /auth/capacity/{status,history,limits,visitors,visits,links}
       the admin page (dispatched, and fenced to admins, by auth/routes.py).
 
 A visitor is their account, or a random cookie while the collection needs none.
@@ -208,8 +208,8 @@ class Capacity:
         return reply(200, out, {"Set-Cookie": who.cookie} if who.cookie else None)
 
     def visit(self, handler, auth) -> None:
-        """POST /visit {from, via, hall, as}: a page is open and looked at (serve/visits.py)."""
-        body, err = handler.read_json_body(1024)
+        """POST /visit {from, via, hall, did, as}: a page is open and looked at (serve/visits.py)."""
+        body, err = handler.read_json_body(4096)
         if err or not isinstance(body, dict):
             return handler._send(400, json.dumps({"error": "expected an object"}), MIME[".json"], cache=False)
         cookie = ""
@@ -228,6 +228,18 @@ class Capacity:
             # Without the cookie it would be a visitor of its own.
             if not who.cookie:
                 self.door.note(handler, who.id, who.role, _address(handler), counts=counts)
+
+    def touched(self, handler, auth, station: str) -> None:
+        """Something was done to the printer: its panel, a door, its print button."""
+        if handler.public and self.door.store is not None:
+            who = self._visitor(handler, self._user(handler, auth))
+            if not who.cookie:
+                self.door.store.touched(who.id, station)
+
+    def was_reset(self, station: str) -> None:
+        """A visitor put a machine back to its beginning."""
+        if self.door.store is not None:
+            self.door.store.at_machine(station, "reset", 1, int(time.time()))
 
     def admit(self, handler, auth, station: str) -> Admission:
         """Whether this caller gets the station's signaling document, and for how long."""
@@ -270,6 +282,8 @@ class Capacity:
             self.saturation.update()
         elif leaf == "visitors":
             return self.door.report(body)
+        elif leaf == "visits":
+            return self.door.visits(body)
         elif leaf == "links":
             return self.door.change_links(user, body)
         elif leaf == "history":

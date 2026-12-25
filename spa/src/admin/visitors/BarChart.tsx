@@ -10,16 +10,16 @@ const RIGHT = 8;
 const TOP = 14;
 const BOTTOM = 34;
 
+/** What the charts of the page share: the report, and the bar pointed at. */
+export interface ChartState { report: VisitorReport; at: number | null; onAt: (index: number | null) => void }
+
 /** One count over time. The bar pointed at is shared by the charts of the page. */
-export function BarChart({ title, unit, value, report, total, at, onAt }: {
+export function BarChart({ title, unit, value, report, total, at, onAt }: ChartState & {
   title: string;
   /** What is counted, after its number. */
   unit: string;
   value: (bar: Bar) => number;
-  report: VisitorReport;
   total: string;
-  at: number | null;
-  onAt: (index: number | null) => void;
 }) {
   const svg = useRef<SVGSVGElement>(null);
   const heading = useId();

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cameBy, cameFrom, hallOpened, reportPresence } from './presence';
+import { cameBy, cameFrom, did, hallOpened, reportPresence } from './presence';
 
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
@@ -17,7 +17,7 @@ describe('presence', () => {
   it('says once by which address one came, and at once when the hall opens', async () => {
     const sent: Array<Record<string, unknown>> = [];
     vi.stubGlobal('document', { visibilityState: 'visible', referrer: '', addEventListener: () => {}, removeEventListener: () => {} });
-    vi.stubGlobal('window', { location: { search: '', pathname: '/begin' }, setInterval, clearInterval });
+    vi.stubGlobal('window', { location: { search: '', pathname: '/begin' }, setInterval, clearInterval, setTimeout, clearTimeout });
     vi.stubGlobal('fetch', (_: string, init: { body: string }) => { sent.push(JSON.parse(init.body)); return Promise.resolve({}); });
     const stop = reportPresence();
     await Promise.resolve();
@@ -37,7 +37,7 @@ describe('presence', () => {
       addEventListener: (_: string, run: () => void) => { look = run; }, removeEventListener: () => {},
     };
     vi.stubGlobal('document', page);
-    vi.stubGlobal('window', { location: { search: '', pathname: '/' }, setInterval, clearInterval });
+    vi.stubGlobal('window', { location: { search: '', pathname: '/' }, setInterval, clearInterval, setTimeout, clearTimeout });
     vi.stubGlobal('fetch', (_: string, init: { body: string }) => { sent.push(JSON.parse(init.body)); return Promise.resolve({}); });
     const stop = reportPresence();
     await vi.advanceTimersByTimeAsync(60_000);
@@ -52,5 +52,34 @@ describe('presence', () => {
     stop();
     await vi.advanceTimersByTimeAsync(120_000);
     expect(sent).toHaveLength(3);
+  });
+
+  it('tells what was done in one message, adds up steps, and says it again if it got lost', async () => {
+    vi.useFakeTimers();
+    const sent: Array<{ did: unknown[] }> = [];
+    let look = () => {};
+    const page = { visibilityState: 'visible', referrer: '', addEventListener: (_: string, run: () => void) => { look = run; }, removeEventListener: () => {} };
+    let reaches = true;
+    vi.stubGlobal('document', page);
+    vi.stubGlobal('window', { location: { search: '', pathname: '/' }, setInterval, clearInterval, setTimeout, clearTimeout });
+    vi.stubGlobal('fetch', (_: string, init: { body: string }) => {
+      sent.push(JSON.parse(init.body));
+      return reaches ? Promise.resolve({}) : Promise.reject(new Error('offline'));
+    });
+    did('page', '/museum');
+    const stop = reportPresence();
+    did('metres', '', 5);
+    await vi.advanceTimersByTimeAsync(5000);
+    did('metres', '', 6);
+    did('card', 'win95');
+    reaches = false;
+    await vi.advanceTimersByTimeAsync(10_000);
+    reaches = true;
+    page.visibilityState = 'hidden';
+    look();
+    await vi.advanceTimersByTimeAsync(0);
+    stop();
+    const told = [[15, 'metres', '', 11], [10, 'card', 'win95', 1]];
+    expect(sent.map((one) => one.did)).toEqual([[[0, 'page', '/museum', 1]], told, told]);
   });
 });

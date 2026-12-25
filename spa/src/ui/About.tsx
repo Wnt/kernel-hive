@@ -162,6 +162,18 @@ export function About() {
           can be saved as an image.
         </p>
 
+        <h2 className="about-title" id="counting">What the museum counts</h2>
+        <p className="about-lede">
+          To see what is worth building, the museum counts what its visitors do: the site or link
+          they came by, the country and kind of device, how long they stayed, which rooms,
+          cards and machines they opened, how many clicks and key presses a machine got, and that a page was
+          printed, a fax sent, an old web page opened or a message written to the chat robot. It
+          counts them only: what you type, print, fax or write is not in these statistics. A visit has no
+          name in them, and your internet address is not kept with it. One cookie, which lasts a week, tells one
+          visitor from the next. The counting is done on the museum&rsquo;s own computer, no other
+          company gets it, and it is deleted after 400 days.
+        </p>
+
         <h2 className="about-title" id="contact">Contact and rights holders</h2>
         <p className="about-lede">
           Write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. If you hold the rights to something
