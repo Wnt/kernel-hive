@@ -47,7 +47,8 @@ edge, and counts in the edge's monthly transfer. Files from the edge's own cache
 
 The same `files` steps with and without the edge's cache tell whether it should keep the files or
 only pass them on from home. The switch is `FORWARDER_CACHE_MB` in the forwarder's
-`deploy/server.env` (0 is off); that deploy restarts only the edge's daemon.
+`deploy/server.env` (0 is off); that deploy restarts only the edge's daemon. The watcher does not
+see the edge itself: its CPU and network are in the provider's own graphs.
 
 ## Reading it
 
@@ -57,6 +58,3 @@ only pass them on from home. The switch is `FORWARDER_CACHE_MB` in the forwarder
 | `emulatorDelay` | the same from the scheduler's own per-thread count, which is higher as every thread's wait adds up |
 | `cpu`, `hostWait` | the whole host, builds and backups included |
 | `webCpu`, `tunnelCpu` | the web server and the agent of the tunnel, percent of one core |
-| `edgeCpu`, `edgeFreeMB`, `edgeDiskMbit` | the edge: its one core with TLS and all else, free memory, disk |
-| `edgeInMbit`, `edgeOutMbit`, `upMbit` | the edge's line both ways, and what leaves home |
-| `edgeHits` | files the edge gave from its own disk |

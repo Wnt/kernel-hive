@@ -15,7 +15,6 @@ import subprocess
 import sys
 import threading
 import time
-import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -119,67 +118,20 @@ while True:
 """
 
 
-def edge_totals(doc: dict) -> dict:
-    """The edge's running totals from its own /proc files (forwarder, internal/server/edge.go)."""
-    ticks = [int(n) for n in doc["stat"].split()[1:9]]
-    net = [line.split(":")[1].split() for line in doc["net/dev"].splitlines() if re.match(r"\s*(eth|en)\w+:", line)]
-    disks = [line.split() for line in doc["diskstats"].splitlines()]
-    disks = [d for d in disks if re.fullmatch(r"(vd|sd)[a-z]+|nvme\d+n\d+", d[2])]
-    free = re.search(r"MemAvailable:\s*(\d+)", doc["meminfo"])
-    return {
-        "t": doc["t"],
-        "ticks": sum(ticks),
-        "idle": ticks[3] + ticks[4],
-        "steal": ticks[7],
-        "in": sum(int(n[0]) for n in net),
-        "out": sum(int(n[8]) for n in net),
-        "disk": sum(int(d[5]) + int(d[9]) for d in disks) * 512,
-        "free": int(free[1]) // 1024 if free else 0,
-        "hits": (doc.get("cache") or {}).get("hits", 0),
-    }
-
-
-def edge_between(a: dict, b: dict) -> dict:
-    secs, ticks = b["t"] - a["t"], max(1, b["ticks"] - a["ticks"])
-    out = {
-        "edgeCpu": round(100 - 100 * (b["idle"] - a["idle"]) / ticks, 1),
-        "edgeSteal": round(100 * (b["steal"] - a["steal"]) / ticks, 1),
-        "edgeFreeMB": b["free"],
-        "edgeHits": b["hits"] - a["hits"],
-    }
-    for name, key in (("edgeInMbit", "in"), ("edgeOutMbit", "out"), ("edgeDiskMbit", "disk")):
-        out[name] = round((b[key] - a[key]) * 8 / 1e6 / secs, 1)
-    return out
-
-
 class Watch:
     def __init__(self, args):
         self.args, self.lock = args, threading.Lock()
         self.last, self.heard, self.step = {}, 0.0, ""
         self.strikes: dict[str, int] = {}
         self.why = ""
-        self.edge: dict = {}
         self.log = Path(args.out).open("a", encoding="utf-8")  # noqa: SIM115 - open as long as the watch
-
-    def follow_edge(self) -> None:
-        """Every two seconds. The edge answers the home network alone; without it the test goes on."""
-        was = None
-        while True:
-            try:
-                with urllib.request.urlopen(f"https://{self.args.edge}/__forwarder/v1/edge", timeout=3) as answer:
-                    now = edge_totals(json.load(answer))
-                self.edge = edge_between(was, now) if was and now["t"] > was["t"] else {}
-                was = now
-            except (OSError, ValueError, KeyError, IndexError):
-                self.edge, was = {}, None
-            time.sleep(2)
 
     def follow(self) -> None:
         run = subprocess.Popen(["ssh", "lab", "python3 -"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         run.stdin.write(AGENT)
         run.stdin.close()
         for line in run.stdout:
-            now = {**json.loads(line), **self.edge}
+            now = json.loads(line)
             with self.lock:
                 self.last, self.heard = now, time.time()
                 self._judge(now)
@@ -242,7 +194,6 @@ def serve(watch: Watch, files: list[str], port: int) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", type=int, default=8791)
-    ap.add_argument("--edge", default="kernelhive.fi", help="the museum's host, whose edge tells its load")
     ap.add_argument("--out", default="load-test-watch.jsonl")
     ap.add_argument("--cpu", type=float, default=85, help="stop above this CPU use of labhost, percent")
     ap.add_argument("--up", type=float, default=400, help="stop above this much sent from home, Mbit/s")
@@ -255,7 +206,6 @@ def main() -> int:
         sys.exit(f"watch: the hall's release {release} is not published")
     watch = Watch(args)
     threading.Thread(target=watch.follow, daemon=True).start()
-    threading.Thread(target=watch.follow_edge, daemon=True).start()
     serve(watch, files, args.port)
     return 0
 
