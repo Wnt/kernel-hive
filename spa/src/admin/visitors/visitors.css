@@ -13,10 +13,14 @@
 .vis-more { margin-top: 10px; }
 .vis-ways th[scope="row"] { color: var(--ink); white-space: normal; min-width: 130px; overflow-wrap: anywhere; }
 .vis-ways td { vertical-align: top; }
+/* The names stay while the numbers are pushed aside on a phone. */
+.vis-ways th:first-child { position: sticky; left: 0; z-index: 1; background: var(--paper-raised); box-shadow: 1px 0 0 var(--line); }
 .vis-ways small { display: block; font-weight: 400; color: var(--ink-muted); }
 .vis-ways .is-none th, .vis-ways .is-none td { color: var(--ink-muted); }
 .vis-links { margin: 0 0 14px; padding: 0; list-style: none; }
 .vis-links li { padding: 8px 0; border-top: 1px solid var(--line); }
+.vis-said { flex: 1 1 100%; margin: 0; font-size: 13px; font-weight: 600; color: var(--ok); }
+.vis-said.is-problem { color: var(--danger); }
 .vis-links form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .vis-links code { flex: 0 0 110px; overflow-wrap: anywhere; }
 .vis-links input, .vis-new input {

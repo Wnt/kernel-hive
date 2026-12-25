@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { Fragment, useState, type FormEvent } from 'react';
 import { changeLinks, type LinkChange, type VisitorReport, type Way } from './visitorsApi';
 import { part, whole } from './visitorsFormat';
 
@@ -43,23 +43,35 @@ export function Ways({ report, onReport }: { report: VisitorReport; onReport: (n
   );
 }
 
+/** What came of a press, and the address it was on; '' is the form for a new one. */
+interface Answer { at: string; row: number; text: string; bad: boolean }
+type Tell = (text: string, bad?: boolean) => void;
+
+/** Beside what was pressed: on a phone the rest of the list is off the screen. */
+function Said({ answer }: { answer: Answer | null }) {
+  return <p className={`vis-said${answer?.bad ? ' is-problem' : ''}`} role={answer?.bad ? 'alert' : 'status'} hidden={!answer}>{answer?.text}</p>;
+}
+
 function Addresses({ report, onReport }: { report: VisitorReport; onReport: (next: VisitorReport) => void }) {
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState('');
-  const [problem, setProblem] = useState('');
+  const [answer, setAnswer] = useState<Answer | null>(null);
   const [link, setLink] = useState('');
   const [name, setName] = useState('');
 
-  const change = async (asked: LinkChange, done: string) => {
+  const rows = report.ways.filter((way) => way.link && way.name);
+  const tellAt = (at: string): Tell => {
+    const row = rows.findIndex((way) => way.link === at);
+    return (text, bad = false) => setAnswer({ at, row, text, bad });
+  };
+  const change = async (asked: LinkChange, done: string, tell: Tell) => {
     setBusy(true);
-    setResult('');
-    setProblem('');
+    setAnswer(null);
     try {
       onReport(await changeLinks(report.hours, asked));
-      setResult(done);
+      tell(done);
       return true;
     } catch (error) {
-      setProblem(error instanceof Error ? error.message : 'unknown error');
+      tell(error instanceof Error ? error.message : 'unknown error', true);
       return false;
     } finally {
       setBusy(false);
@@ -67,17 +79,19 @@ function Addresses({ report, onReport }: { report: VisitorReport; onReport: (nex
   };
   const add = async (event: FormEvent) => {
     event.preventDefault();
-    if (!await change({ do: 'add', link, name }, `${report.host}/${link.replace(/^\/|\/$/g, '').toLowerCase()} now opens the museum.`)) return;
+    if (!await change({ do: 'add', link, name }, `${report.host}/${link.replace(/^\/|\/$/g, '').toLowerCase()} now opens the museum.`, tellAt(''))) return;
     setLink('');
     setName('');
   };
-  const copy = (address: string) => {
+  const copy = (address: string, tell: Tell) => {
     navigator.clipboard.writeText(address).then(
-      () => { setProblem(''); setResult(`Copied ${address}`); },
-      () => { setResult(''); setProblem(`This browser did not copy it: ${address}`); },
+      () => tell(`Copied ${address}`),
+      () => tell(`This browser did not copy it: ${address}`, true),
     );
   };
 
+  /** The answer stands where the address was that is gone now. */
+  const removed = answer?.at && !rows.some((way) => way.link === answer.at) ? answer : null;
   return (
     <details className="wa-card">
       <summary>Addresses to put in links</summary>
@@ -85,35 +99,45 @@ function Addresses({ report, onReport }: { report: VisitorReport; onReport: (nex
         Each one opens the front page. Give every public link its own, and the table above tells them apart. A new address
         works at once. One that has brought a visitor cannot be removed, so that a published link keeps working.
       </p>
-      {problem && <p className="wa-status wa-status--err" role="alert">{problem}</p>}
-      <p className="wa-result" role="status">{result}</p>
       <ul className="vis-links">
-        {report.ways.filter((way) => way.link && way.name).map((way) => (
-          <Address key={`${way.link} ${way.name}`} way={way} busy={busy} onChange={change} onCopy={() => copy(`https://${report.host}/${way.link}`)} />
+        {rows.map((way, i) => (
+          <Fragment key={`${way.link} ${way.name}`}>
+            {removed?.row === i && <li><Said answer={removed} /></li>}
+            <Address
+              way={way}
+              busy={busy}
+              answer={answer?.at === way.link ? answer : null}
+              onChange={(asked, done) => void change(asked, done, tellAt(way.link))}
+              onCopy={() => copy(`https://${report.host}/${way.link}`, tellAt(way.link))}
+            />
+          </Fragment>
         ))}
+        {removed && removed.row >= rows.length && <li><Said answer={removed} /></li>}
       </ul>
       <form className="vis-new" onSubmit={(event) => void add(event)}>
         <label>New address<input value={link} onChange={(event) => setLink(event.target.value)} placeholder="look" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={26} required /></label>
         <label>Where the link is<input value={name} onChange={(event) => setName(event.target.value)} placeholder="Forum post" maxLength={60} required /></label>
         <button type="submit" className="wa-btn" disabled={busy}>Add</button>
+        <Said answer={answer?.at === '' ? answer : null} />
       </form>
     </details>
   );
 }
 
-function Address({ way, busy, onChange, onCopy }: {
+function Address({ way, busy, answer, onChange, onCopy }: {
   way: Way;
   busy: boolean;
-  onChange: (asked: LinkChange, done: string) => Promise<boolean>;
+  answer: Answer | null;
+  onChange: (asked: LinkChange, done: string) => void;
   onCopy: () => void;
 }) {
   const [name, setName] = useState(way.name);
   const rename = (event: FormEvent) => {
     event.preventDefault();
-    void onChange({ do: 'name', link: way.link, name }, `/${way.link} is now “${name.trim()}”.`);
+    onChange({ do: 'name', link: way.link, name }, `/${way.link} is now “${name.trim()}”.`);
   };
   const remove = () => {
-    if (window.confirm(`Remove /${way.link}? A link that has it no longer opens the museum.`)) void onChange({ do: 'remove', link: way.link }, `/${way.link} is removed.`);
+    if (window.confirm(`Remove /${way.link}? A link that has it no longer opens the museum.`)) onChange({ do: 'remove', link: way.link }, `/${way.link} is removed.`);
   };
   return (
     <li>
@@ -123,6 +147,7 @@ function Address({ way, busy, onChange, onCopy }: {
         <button type="submit" className="wa-btn" disabled={busy || name.trim() === way.name}>Save</button>
         <button type="button" className="wa-btn wa-btn--secondary" onClick={onCopy}>Copy</button>
         <button type="button" className="wa-btn wa-btn--secondary" disabled={busy} onClick={remove}>Remove</button>
+        <Said answer={answer} />
       </form>
     </li>
   );
