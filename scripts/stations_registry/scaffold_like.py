@@ -21,7 +21,7 @@ from .constants import POSTERS, REPO, TILES
 from .generate import atomic_write, cmd_generate
 from .loading import RegistryError, load
 from .scaffold import _reserve_slot, placeholder_hero, scaffold_template
-from .validate_isolation import isolate
+from .validate_isolation import isolate, isolate_fixture
 
 _LIKE_REWRITE_PATTERNS = [
     # `(?![a-z0-9])`, not a trailing slash: `operator.labctl.dir` is the bare station
@@ -298,6 +298,7 @@ def cmd_new_like(os_id: str, sib_id: str, slot_arg: str, production: bool) -> in
     launcher_text = "" if shared_launcher else _rewrite_like_text((sib_dir / sib_launcher).read_text(), sib_id, os_id)
     launcher_text = isolate(row, launcher_text)  # also from a sibling that is not on the runner yet
     fixture_text = _rewrite_like_text((sib_dir / "station.env.fixture").read_text(), sib_id, os_id)
+    fixture_text = isolate_fixture(row, fixture_text)
     scaffold_files: OrderedDict[Path, bytes] = OrderedDict(
         [
             (registry_path, (json.dumps(row, indent=2, ensure_ascii=False) + "\n").encode()),

@@ -31,8 +31,12 @@ class IsolationRuleTest(unittest.TestCase):
         self.assertTrue(vi.isolated(row({"qemu": {"mode": "generic", "emitArgs": ["--isolated"]}})))
         self.assertFalse(vi.isolated(row({"qemu": {"mode": "generic", "emitArgs": ["--tile", "x"]}})))
         x11 = {"launcher": "streamhost/stations/mame-native/x11-runtime.sh"}
-        self.assertTrue(vi.isolated(row({"x11": x11, "stationEnv": {"SH_EMU_ISOLATION": "1"}})))
-        self.assertFalse(vi.isolated(row({"x11": x11, "stationEnv": {}})))
+        shared = row({"x11": x11, "stationEnv": {"SH_EMU_ISOLATION": "1"}})
+        self.assertFalse(vi.isolated(shared), "the registry row is a record and never reaches the box")
+        text = vi.isolate_fixture(shared, "SH_X=1\n")
+        self.assertEqual(vi.isolate_fixture(shared, text), text)
+        self.assertIn("\nSH_EMU_ISOLATION=1\n", text)
+        self.assertTrue(vi.isolated({**shared, "_fixtureEnv": {"SH_EMU_ISOLATION": "1"}}))
 
     def test_the_list_only_shrinks(self) -> None:
         done = row({"qemu": {"mode": "generic", "emitArgs": ["--isolated"]}}, "a")

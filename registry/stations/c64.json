@@ -80,7 +80,6 @@
     "stationEnv": {
       "SH_STATION": "c64",
       "SH_STATION_RUNTIME": "x11",
-      "SH_EMU_ISOLATION": "1",
       "SH_INPUT_BACKEND": "vicesock",
       "SH_AUDIO": "on",
       "SH_CAPTURE": "shm",

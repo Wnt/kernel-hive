@@ -17,7 +17,7 @@ stations being moved; that list only shrinks.
 |---|---|
 | own `qemu-streamhost.sh` | `nohup kh-emu-run <id> -- qemu-system-… \` in front of the unchanged QEMU line |
 | generic QEMU emitter | `"--isolated"` right after `--tile <id>` in `runtime.qemu.emitArgs`, then regenerate |
-| shared MAME or VICE launcher | `"SH_EMU_ISOLATION": "1"` in `runtime.stationEnv` |
+| shared MAME or VICE launcher | `SH_EMU_ISOLATION=1` in the `station.env.fixture` |
 | another emulator | `kh-emu-run --work --export fb.shm --export ctl.sock … <id> -- <emulator> …`; `mame-native/x11-runtime.sh` is the example |
 | a whole userland | the systemd-nspawn form with `--private-users` (`medley`, `perq`) |
 

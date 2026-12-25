@@ -4,7 +4,8 @@ Three forms pass (docs/lab/ISOLATION.md):
 
 * the launcher starts it through `kh-emu-run`; for the generic emitter that is
   `--isolated` in runtime.qemu.emitArgs, for the shared MAME and VICE launchers
-  `SH_EMU_ISOLATION=1` in runtime.stationEnv;
+  `SH_EMU_ISOLATION=1` in the station.env.fixture (the registry row never reaches
+  the box);
 * the launcher starts a systemd-nspawn container with `--private-users`;
 * the station has its own unprivileged unit, listed in OWN_UNIT.
 
@@ -52,7 +53,7 @@ def isolated(row: dict[str, Any], repo: Path = REPO) -> bool:
         return "--isolated" in (qemu.get("emitArgs") or [])
     launcher = qemu.get("launcher") or x11.get("launcher") or ""
     if any(f"/{name}" in launcher for name in _SHARED):
-        return (runtime.get("stationEnv") or {}).get("SH_EMU_ISOLATION") == "1"
+        return (row.get("_fixtureEnv") or {}).get("SH_EMU_ISOLATION") == "1"
     path = repo / launcher
     if not launcher or not path.is_file():
         return False
@@ -63,13 +64,21 @@ def isolated(row: dict[str, Any], repo: Path = REPO) -> bool:
 
 def isolate(row: dict[str, Any], launcher_text: str) -> str:
     """Put a freshly copied row (changed in place) and its launcher on the runner."""
-    runtime = row.get("runtime") or {}
-    emit_args = (runtime.get("qemu") or {}).get("emitArgs") or []
-    if (runtime.get("qemu") or {}).get("mode") == "generic" and "--isolated" not in emit_args:
+    emit_args = ((row.get("runtime") or {}).get("qemu") or {}).get("emitArgs") or []
+    if ((row.get("runtime") or {}).get("qemu") or {}).get("mode") == "generic" and "--isolated" not in emit_args:
         emit_args.insert(emit_args.index("--tile") + 2, "--isolated")
-    if any(f"/{name}" in ((runtime.get("x11") or {}).get("launcher") or "") for name in _SHARED):
-        runtime["stationEnv"]["SH_EMU_ISOLATION"] = "1"
     return _DIRECT.sub(rf"\1kh-emu-run {row['id']} -- ", launcher_text)
+
+
+def isolate_fixture(row: dict[str, Any], fixture_text: str) -> str:
+    """The same for a station on a shared launcher, whose switch is an env line."""
+    launcher = ((row.get("runtime") or {}).get("x11") or {}).get("launcher") or ""
+    if not any(f"/{name}" in launcher for name in _SHARED) or "\nSH_EMU_ISOLATION=" in f"\n{fixture_text}":
+        return fixture_text
+    return (
+        fixture_text.rstrip("\n")
+        + "\n# The emulator runs as its own user (docs/lab/ISOLATION.md).\nSH_EMU_ISOLATION=1\n"
+    )
 
 
 def validate_isolation(

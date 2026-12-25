@@ -76,7 +76,6 @@
     "stationEnv": {
       "SH_STATION": "samcoupe",
       "SH_STATION_RUNTIME": "x11",
-      "SH_EMU_ISOLATION": "1",
       "SH_INPUT_BACKEND": "mamesock",
       "SH_AUDIO": "on",
       "SH_CAPTURE": "shm",
