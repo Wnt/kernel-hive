@@ -163,7 +163,7 @@
     {
       "name": "datarover",
       "station": "datarover",
-      "number": "408 555 0184",
+      "number": "408 555 0184", "title": "DataRover 840",
       "kind": "sound",
       "socket": "/data/vms/streamhost/stations/datarover/phone.sock",
       "bell": {

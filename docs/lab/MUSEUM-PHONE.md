@@ -131,6 +131,7 @@ control socket (`bell`: path, port, field).
 | (408) 555-0130 | `openbsd` | efax, with `fax-ask` in a terminal window |
 | (408) 555-0196 | `nt4` | WinFax PRO 10 |
 | (408) 555-0106 | `freedos` | BGFAX 1.70, in the menu under F |
+| (408) 555-0184 | `datarover` | Magic Cap's own fax, over a line of sound |
 
 FreeDOS answers only while a visitor has chosen to wait for a fax, so it is in no phone book
 (it has no `title`).
