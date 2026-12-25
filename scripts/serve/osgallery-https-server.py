@@ -383,6 +383,8 @@ class H(http_guard.GuardedHandler):
         if self.public:
             if auth_routes.dispatch(self, path, "GET", AUTH, PUBLIC_ORIGIN):
                 return
+            if CAPACITY.door.leads(path):  # the front page under another name (links.py)
+                return static_files.serve_static(self, "/")
             if not self._public_gate(path):
                 return
             if walkin_plane.dispatch(self, path, "GET", AUTH, PUBLIC_ORIGIN):

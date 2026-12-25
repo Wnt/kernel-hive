@@ -11,3 +11,23 @@
 .vis-list i { grid-column: 1 / -1; height: 4px; border-radius: 0 2px 2px 0; background: #257de0; }
 .vis-scroll { overflow-x: auto; }
 .vis-more { margin-top: 10px; }
+.vis-ways th[scope="row"] { color: var(--ink); white-space: normal; min-width: 130px; overflow-wrap: anywhere; }
+.vis-ways td { vertical-align: top; }
+/* The names stay while the numbers are pushed aside on a phone. */
+.vis-ways th:first-child { position: sticky; left: 0; z-index: 1; background: var(--paper-raised); box-shadow: 1px 0 0 var(--line); }
+.vis-ways small { display: block; font-weight: 400; color: var(--ink-muted); }
+.vis-ways .is-none th, .vis-ways .is-none td { color: var(--ink-muted); }
+.vis-links { margin: 0 0 14px; padding: 0; list-style: none; }
+.vis-links li { padding: 8px 0; border-top: 1px solid var(--line); }
+.vis-said { flex: 1 1 100%; margin: 0; scroll-margin: 12px; font-size: 13px; font-weight: 600; color: var(--ok); }
+.vis-said.is-problem { color: var(--danger); }
+.vis-links form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.vis-links code { flex: 0 0 110px; overflow-wrap: anywhere; }
+.vis-links input, .vis-new input {
+  font: 16px/1.2 var(--font-ui); min-height: 38px; padding: 6px 10px; border-radius: 8px; box-sizing: border-box;
+  border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink);
+}
+.vis-links input { flex: 1 1 200px; min-width: 0; }
+.vis-new { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.vis-new label { flex: 1 1 180px; font-size: 13px; color: var(--ink-soft); }
+.vis-new input { display: block; width: 100%; margin-top: 4px; }

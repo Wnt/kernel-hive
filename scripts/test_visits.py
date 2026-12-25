@@ -1,6 +1,8 @@
 """The visitor counts of serve/visits.py."""
 
+import sqlite3
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -34,6 +36,63 @@ class VisitsTest(unittest.TestCase):
         self.assertEqual(got["now"], {"visitors": 1, "atMachines": 0})
         self.assertEqual(sum(p["keys"] for p in got["points"]), 40)
 
+    def way(self, got, link="", site=""):
+        return next(w for w in got["ways"] if (w["link"], w["site"]) == (link, site))
+
+    def steps(self, got, **which):
+        way = self.way(got, **which)
+        return [way[k] for k in ("arrived", "hall", "opened", "used")]
+
+    def test_how_far_the_visitors_of_each_link_and_site_came(self):
+        links = {"begin": "Short", "start": "Video"}
+        for who in "abc":
+            self.beat(who, via="begin", source="youtube.com")
+        self.beat("a", 5, hall=True)
+        self.beat("b", 5, hall=True)
+        self.beat("a", 60, station="win95")
+        self.v.seen("a", **WHO, counts={"win95": (1, 0)})
+        self.beat("d", source="github.com", station="irix")
+        self.beat("e")
+        self.beat("r", via="begin", kind="robot")
+        got = self.v.report(6, links)
+        self.assertEqual(
+            [(w["link"], w["name"], w["site"]) for w in got["ways"]],
+            [("begin", "Short", ""), ("start", "Video", ""), ("", "", "github.com"), ("", "", "")],
+        )
+        self.assertEqual(self.steps(got, link="begin"), [3, 2, 1, 1])
+        self.assertEqual(self.steps(got, link="start"), [0, 0, 0, 0])
+        self.assertEqual(self.steps(got, site="github.com"), [1, 0, 1, 0])
+        self.assertEqual(self.steps(got), [1, 0, 0, 0])
+
+    def test_a_visitor_stays_with_what_first_brought_them(self):
+        self.beat("a", via="begin")
+        self.beat("a", 3 * 86400)
+        self.beat("a", 60, via="start", source="github.com")
+        got = self.v.report(6, {"begin": "", "start": ""})
+        self.assertEqual([w["arrived"] for w in got["ways"]], [1, 0, 0])
+        self.assertTrue(self.v.came_by("start"))
+        self.assertFalse(self.v.came_by("intro"))
+
+    def test_a_database_from_before_the_links(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "visits.db"
+            db = sqlite3.connect(path)
+            db.execute(
+                "CREATE TABLE visit(id INTEGER PRIMARY KEY, visitor TEXT NOT NULL, kind TEXT NOT NULL,"
+                " start INTEGER NOT NULL, last INTEGER NOT NULL, country TEXT NOT NULL, device TEXT NOT NULL,"
+                " source TEXT NOT NULL, waited INTEGER NOT NULL DEFAULT 0)"
+            )
+            db.execute("INSERT INTO visit VALUES(1, 'x', 'visitor', ?, ?, 'FI', 'phone', 'youtube.com', 0)", (T0, T0))
+            db.commit()
+            db.close()
+            for _ in range(2):
+                self.v = visits.Visits(path, clock=lambda: self.now)
+                self.beat("a", 1, via="begin", hall=True)
+                got = self.v.report(6, {"begin": "Short"})
+                self.assertEqual(self.steps(got, link="begin"), [1, 1, 0, 0])
+                self.assertEqual(self.steps(got, site="youtube.com"), [1, 0, 0, 0])
+                self.v._db.close()
+
     def test_a_pause_makes_a_new_visit_of_the_same_visitor(self):
         self.beat("a", source="youtube.com")
         self.beat("a", visits.NEW_VISIT_SECS + 1, country="SE")
@@ -41,7 +100,7 @@ class VisitsTest(unittest.TestCase):
         got = self.v.report(6)
         self.assertEqual((got["totals"]["visits"], got["totals"]["visitors"]), (3, 2))
         self.assertEqual(got["countries"], [{"name": "FI", "visitors": 2}, {"name": "SE", "visitors": 1}])
-        self.assertIn({"name": "youtube.com", "visitors": 1}, got["sources"])
+        self.assertEqual(self.way(got, site="youtube.com")["arrived"], 1)
 
     def test_admins_and_robots_are_left_out(self):
         self.beat("a", kind="admin", station="win95")

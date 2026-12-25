@@ -8,6 +8,9 @@ export function countTop(values: number[]): number {
 
 export const whole = (n: number): string => n.toLocaleString('en-GB');
 
+/** 3 of 4 -> "75 %" */
+export const part = (n: number, of: number): string => `${Math.round((100 * n) / Math.max(1, of))} %`;
+
 /** 90 -> "2 min", 5400 -> "1 h 30 min" */
 export function span(seconds: number): string {
   if (seconds > 0 && seconds < 60) return '< 1 min';

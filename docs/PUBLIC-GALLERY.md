@@ -133,7 +133,7 @@ web server needs no right on the host for it, and keeps one row a minute for 48 
 `state/hostload.db`.
 
 **Visitor statistics** (`serve/visits.py`, `/admin/visitors`, admins only): visitors and
-visits over time, their countries, devices and the sites they came from, the most used
+visits over time, their countries and devices, how they found the museum, the most used
 machines, and how many clicks and key presses, for the last 6 hours to 30 days. An open
 page says every minute that it is looked at (`POST /visit`); `/turn` and `/usage` add the
 machine and the counts. A visitor is a hash of the account or of the `osg_visit` cookie,
@@ -141,6 +141,15 @@ the country comes from the offline database (`serve/geo.py`), and no address, na
 typed text is kept in `state/visits.db`. Rows go after 400 days. Admins, robots and the
 home network are left out of the figures. The totals of `usage-stats.json`, which began
 in August 2026 and carry no dates, are shown beside them.
+
+The front page has other addresses, one for each public link: `/go`, `/start` and so on
+(`serve/links.py`). Each answers with the front page, names `/` as the canonical address
+in its `Link` header, and becomes `/` in the address bar; the visit is counted under it.
+The page shows for every address, every other site (its host name) and direct visitors how
+many arrived, entered the 3D hall, opened a machine and used it with a click or a key.
+A visitor is in one row, that of what first brought them. An admin adds, names and
+removes addresses there; the list is in `auth-state.json`. Give a new public link an
+address of its own.
 
 What holds for every request and response on **both** listeners is
 `scripts/serve/http_guard.py`: one plain reading of the path (dot segments,

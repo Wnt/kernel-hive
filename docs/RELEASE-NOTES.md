@@ -2,7 +2,7 @@
 
 Every week, newest first.
 
-Every machine named here is live at [kernelhive.madekivi.fi](https://kernelhive.madekivi.fi).
+Every machine named here is live at [kernelhive.madekivi.fi](https://kernelhive.madekivi.fi/brief).
 
 <a id="week-9"></a>
 

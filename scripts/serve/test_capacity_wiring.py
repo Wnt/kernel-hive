@@ -271,6 +271,59 @@ class CapacityWiring(unittest.TestCase):
         self.assertEqual(self.call("/auth/capacity/visitors", {"hours": 7}, "admin")[0], 400)
         self.assertEqual(self.call("/auth/capacity/visitors", {"hours": 24}, "viewer")[0], 403)
 
+    def page(self, path, method="GET"):
+        conn = http.client.HTTPConnection("127.0.0.1", self.httpd.server_address[1], timeout=10)
+        conn.request(method, path, headers={"Accept": "text/html"})
+        resp = conn.getresponse()
+        body = resp.read().decode()
+        conn.close()
+        return resp.status, body, resp.getheader("Link"), resp.getheader("Location")
+
+    def links(self, do, link, name=None, who="admin"):
+        return self.call("/auth/capacity/links", {"hours": 24, "do": do, "link": link, "name": name}, who)
+
+    def test_the_front_page_has_other_addresses(self):
+        front = self.page("/")
+        self.assertEqual((front[0], front[2]), (200, f'<{ORIGIN}/>; rel="canonical"'))
+        for path in ("/begin", "/Start/", "/hello", "/begin?at=win95", "/Go"):
+            self.assertEqual(self.page(path), front, path)
+        self.assertEqual(self.page("/begin", "HEAD")[0], 200)
+        for path in ("/notalink", "/begin/more", "/admin/begin"):
+            self.assertEqual((self.page(path)[0], self.page(path)[3]), (302, "/login"), path)
+        self.assertEqual(self.call("/begin", {})[0], 401, "an address answers nothing but the page")
+
+    def test_an_admin_adds_names_and_removes_addresses(self):
+        for who, code in ((None, 401), ("viewer", 403)):
+            self.assertEqual(self.links("add", "look", "Forum", who)[0], code)
+        status, doc = self.links("add", "/Look/", " Forum  post ")
+        self.assertEqual(status, 200, doc)
+        self.assertEqual([w["name"] for w in doc["ways"] if w["link"] == "look"], ["Forum post"])
+        self.assertEqual((doc["host"], self.page("/look")[0]), ("gallery.example.com", 200))
+        self.assertEqual(self.links("name", "look", "Blog")[0], 200)
+        for do, link, name, code in (
+            ("add", "look", "x", 400),
+            ("add", "visit", "x", 400),
+            ("add", "grid", "x", 400),
+            ("add", "os", "x", 400),
+            ("add", "a/b", "x", 400),
+            ("add", "x", "x", 400),
+            ("add", "fine", " ", 400),
+            ("add", "fine", "x" * 61, 400),
+            ("name", "nosuch", "x", 400),
+            ("remove", "nosuch", None, 400),
+            ("other", "look", "x", 400),
+            ("add", 3, "x", 400),
+        ):
+            self.assertEqual(self.links(do, link, name)[0], code, (do, link))
+        from links import Links  # noqa: PLC0415
+
+        self.assertEqual(Links(self.auth.store, self.server.gate).all()["look"], "Blog", "a restart keeps it")
+        self.call("/visit", {"via": "look"}, "yan")
+        self.assertEqual(self.links("remove", "look")[0], 400, "somebody has come by it")
+        self.links("add", "typo", "x")
+        self.assertEqual(self.links("remove", "typo")[0], 200)
+        self.assertEqual(self.page("/typo")[0], 302)
+
     def move(self, station, to, who="admin"):
         return self.call("/auth/stations/access", {"station": station, "access": to}, who)
 

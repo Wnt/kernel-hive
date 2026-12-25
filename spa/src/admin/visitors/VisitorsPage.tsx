@@ -8,6 +8,7 @@ import { WalkinAdminError } from '../walkinAdminApi';
 import '../WalkinAdminPanel.css';
 import { BarChart } from './BarChart';
 import { fetchAllTime, fetchVisitors, type AllTime, type Bar, type Named, type VisitorReport } from './visitorsApi';
+import { Ways } from './Ways';
 import { countryName, span, whole } from './visitorsFormat';
 import './visitors.css';
 
@@ -132,6 +133,10 @@ export function VisitorsPage() {
   }, [hours]);
   useEffect(() => { fetchAllTime().then(setAllTime, () => { /* only an extra */ }); }, []);
 
+  const changed = useCallback((doc: VisitorReport) => {
+    if (wanted.current === doc.hours) setReport(doc);
+  }, []);
+
   const chart = report && { report, at, onAt: setAt };
   return (
     <div className="admin-page-scroll">
@@ -161,6 +166,7 @@ export function VisitorsPage() {
           {report && chart && (
             <>
               <Figures report={report} />
+              <Ways report={report} onReport={changed} />
               <BarChart {...chart} title="Visitors" unit="visitors" value={visitors} total={`${whole(report.totals.visitors)} in all`} />
               <BarChart {...chart} title="Visitors at a machine" unit="visitors" value={atMachines} total={`${whole(report.totals.atMachines)} in all`} />
               <Machines report={report} nameOf={stationName} />
@@ -169,7 +175,6 @@ export function VisitorsPage() {
               <div className="vis-lists">
                 <Shares title="Countries" rows={report.countries} of={report.totals.visitors} nameOf={countryName} />
                 <Shares title="Devices" rows={report.devices} of={report.totals.visitors} nameOf={(name) => name[0].toUpperCase() + name.slice(1)} />
-                <Shares title="Came from" rows={report.sources} of={report.totals.visitors} nameOf={(name) => name || 'Directly, or not told'} />
               </div>
               {allTime && <AllTimeUse use={allTime} nameOf={stationName} />}
               <p className="wa-note">

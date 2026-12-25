@@ -44,6 +44,8 @@ export const SEARCH_ALIASES: Readonly<Record<string, readonly string[]>> = {
   winnt: ['windows nt'],
   msft: ['microsoft'],
 
+  speccy: ['zx spectrum'],
+
   // ---- DOS. "dos" alone already hits MS-DOS and the DOS-era label; FreeDOS
   //      spells its name as one word, so the prefix rule needs the whole word. --
   dos: ['dos', 'freedos'],

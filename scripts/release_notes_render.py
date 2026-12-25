@@ -32,7 +32,8 @@ WEEK0_NOTE = "*Week 0 covers the month before this project's source was publishe
 # link to the authoring prompt sitting at the top of the public archive — all of
 # it addressed to whoever maintains the notes, none of it about old computers.
 # The rules still live in docs/lab/RELEASE-NOTES-PROMPT.md, where their audience is.
-GALLERY_INVITE = f"Every machine named here is live at [{markup.GALLERY.split('//')[1]}]({markup.GALLERY})."
+# /brief is the front page, counted as a link from GitHub (scripts/serve/links.py).
+GALLERY_INVITE = f"Every machine named here is live at [{markup.GALLERY.split('//')[1]}]({markup.GALLERY}/brief)."
 NOTHING_YET = (
     "No week has been written up yet. Run `python3 scripts/release-notes.py brief` "
     f"and follow [`{PROMPT_PATH}`]({PROMPT_PATH})."
