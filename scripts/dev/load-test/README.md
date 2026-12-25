@@ -43,6 +43,12 @@ visitor, or when labhost does not answer.
 The M5 is in the home network, so each byte leaves through the home line, comes back through the
 edge, and counts in the edge's monthly transfer. Files from the edge's own cache only come in.
 
+## Where the files come from
+
+The same `files` steps with and without the edge's cache tell whether it should keep the files or
+only pass them on from home. The switch is `FORWARDER_CACHE_MB` in the forwarder's
+`deploy/server.env` (0 is off); that deploy restarts only the edge's daemon.
+
 ## Reading it
 
 | | |
@@ -51,3 +57,6 @@ edge, and counts in the edge's monthly transfer. Files from the edge's own cache
 | `emulatorDelay` | the same from the scheduler's own per-thread count, which is higher as every thread's wait adds up |
 | `cpu`, `hostWait` | the whole host, builds and backups included |
 | `webCpu`, `tunnelCpu` | the web server and the agent of the tunnel, percent of one core |
+| `edgeCpu`, `edgeFreeMB`, `edgeDiskMbit` | the edge: its one core with TLS and all else, free memory, disk |
+| `edgeInMbit`, `edgeOutMbit`, `upMbit` | the edge's line both ways, and what leaves home |
+| `edgeHits` | files the edge gave from its own disk |
