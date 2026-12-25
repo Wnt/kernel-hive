@@ -19,6 +19,7 @@ stations being moved; that list only shrinks.
 | generic QEMU emitter | `"--isolated"` right after `--tile <id>` in `runtime.qemu.emitArgs`, then regenerate |
 | shared MAME, VICE or FS-UAE launcher | `SH_EMU_ISOLATION=1` in the `station.env.fixture` |
 | another emulator | `kh-emu-run --work --export fb.shm --export ctl.sock … <id> -- <emulator> …`; `mame-native/x11-runtime.sh` is the example |
+| a criu restore | rights are part of the image: `criu-confine.py` and `nextstep/x11-runtime.sh` ([`nextstep.md`](../guests/nextstep.md)) |
 | a whole userland | the systemd-nspawn form with `--private-users` (`medley`, `perq`) |
 
 Then remove the station's line from the box-local list, and on a clone check

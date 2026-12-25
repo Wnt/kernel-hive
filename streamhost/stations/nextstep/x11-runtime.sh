@@ -72,6 +72,7 @@ RN_NS="${RN_NS:-nextstep-rn}"
 RN_VETH_OUT="${RN_VETH_OUT:-nextrn0}"
 RN_VETH_INN="${RN_VETH_INN:-nextrn1}"
 TAPNET="${NEXTSTEP_TAPNET:-$BASE/rn-tapnet.sh}"
+KH_EMU="${KH_EMU_LIB:-/usr/local/lib/kh-emu/kh_emu}" # the runner's filter, docs/lab/ISOLATION.md
 
 # Machine. The DECIDED configuration is a non-Turbo NeXTstation Color, 32 MB,
 # stock Rev 2.5 v66 ROM — docs/lab/research/nextstep-color-machine.md. bNBIC and
@@ -365,13 +366,15 @@ assert_privs() {
   local p="$1" st
   st="$(cat "/proc/$p/status" 2>/dev/null)"
   if grep -qE '^Groups:[[:space:]]*$' <<<"$st" && grep -qE '^NoNewPrivs:[[:space:]]*1$' <<<"$st" &&
+    grep -qE '^Seccomp:[[:space:]]*2$' <<<"$st" && ! grep -E '^Cap' <<<"$st" | grep -qvE '0000000000002?0{3}$' &&
+    ! grep -h '^Seccomp:' "/proc/$p"/task/*/status | grep -qv '2$' &&
     grep -qE "^Uid:[[:space:]]+$(id -u "$RUNAS")[[:space:]]" <<<"$st"; then
     return 0
   fi
   kill -KILL "$p" 2>/dev/null || true
   rm -f "$PIDFILE"
-  grep -E "^(Uid|Groups|NoNewPrivs):" <<<"$st" >&2
-  die "pid $p does not run as $RUNAS with no groups and no_new_privs — stopped it"
+  grep -E "^(Uid|Groups|NoNewPrivs|Seccomp|Cap...):" <<<"$st" >&2
+  die "pid $p does not run as $RUNAS with no groups, no_new_privs, a filter and CAP_NET_RAW at most — stopped it"
 }
 
 do_restore() {
@@ -487,6 +490,8 @@ do_cold() {
   chown "$RUNAS" "$AFIFO"
   local pre=() logfd p
   [ "$NET" = on ] && pre=(nsenter --net="$JAIL_NETNS")
+  local filter="$BASE/seccomp.bpf" # read inside the jail; a bake keeps the filter
+  python3 -I "$KH_EMU/seccomp.py" "$filter" || die "no system call filter"
   # Last: from here on root opens nothing in the run dir by name.
   exec {logfd}>>"$LOG"
   chown -hR "$RUNAS" "$RUN"
@@ -499,7 +504,8 @@ do_cold() {
     trap '' HUP
     in_jail "${pre[@]}" \
       setpriv --reuid="$RUNAS" --regid="$RUNAS" --clear-groups --no-new-privs \
-      --inh-caps=+net_raw,+net_admin --ambient-caps=+net_raw,+net_admin \
+      --inh-caps=-all,+net_raw --ambient-caps=-all,+net_raw --bounding-set=-all,+net_raw \
+      --seccomp-filter "$filter" \
       "$BIN"
   ) </dev/null >&"$logfd" 2>&1 {logfd}>&- &
   p=$!
@@ -534,11 +540,8 @@ wait_planes() {
 # unconditional cont (streamhost idle.rs) wakes it.
 arm_standby() {
   [ -n "${SH_IDLE_PAUSE_PIDFILE:-}" ] || return 0
-  # Only after a RESTORE. A restore lands on the finished scene, so freezing it
-  # 8 s later is exactly the QEMU fleet's `-loadvm golden -S`. A COLD boot is
-  # 135 s of NeXTSTEP booting, and freezing that at 8 s means the fallback guest
-  # makes no progress at all until someone visits — turning a slow exhibit into
-  # a black one. (The daemon's own 60 s idle pause still applies to both.)
+  # Only after a RESTORE, which lands on the finished scene. A COLD boot takes
+  # 135 s; frozen at 8 s it would be a black exhibit until someone visits.
   [ "$LAUNCHED_RESTORE" = 1 ] || return 0
   [ "${SH_IDLE_PAUSE_SECS:-60}" != 0 ] || return 0
   (
@@ -573,11 +576,8 @@ ensure_user
 # happily with no input plane at all. Execute-only grants no listing and no read.
 chmod o+x "$BASE"
 
-# …and be able to READ the immutable assets. This check exists because the
-# failure without it is silent and expensive: Previous logs nothing about the
-# ROM it cannot open, never maps memory, and sits at 1% of a core forever with
-# a live control socket and no framebuffer — which reads exactly like a guest
-# that is booting slowly.
+# …and be able to READ the immutable assets: Previous logs nothing about a ROM it
+# cannot open and sits there with a live control socket and no framebuffer.
 as_runas() { setpriv --reuid="$RUNAS" --regid="$RUNAS" --clear-groups "$@"; }
 for f in "$BIN" "$ROM" "$COLD_DISK"; do
   as_runas test -r "$f" || die "$RUNAS cannot read $f (check the o+x bits on every directory above it)"

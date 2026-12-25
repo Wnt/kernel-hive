@@ -7,7 +7,7 @@ Three forms pass (docs/lab/ISOLATION.md):
   `SH_EMU_ISOLATION=1` in the station.env.fixture (the registry row never reaches
   the box);
 * the launcher starts a systemd-nspawn container with `--private-users`;
-* the station has its own unprivileged unit, listed in OWN_UNIT.
+* the station has its own unprivileged unit or launcher, listed in OWN_UNIT.
 
 Stations being moved are listed in registry/local.isolation-pending.txt, a
 box-local file like registry/local.env. That list only shrinks: a new station is
@@ -26,9 +26,10 @@ from .validate_schema import fail
 GUIDE = "docs/lab/ISOLATION.md"
 PENDING = REPO / "registry/local.isolation-pending.txt"
 
-# station id -> the unit that gives its emulator an unprivileged user.
+# station id -> what gives its emulator an unprivileged user.
 OWN_UNIT: dict[str, str] = {
     "hpm477": "streamhost/stations/hpm477/qemu-streamhost.sh starts a DynamicUser= unit",
+    "nextstep": "a criu restore into its own user, jail, network and filter; its launcher refuses a process with more",
 }
 
 _RUNNER = re.compile(r"(?:^|[\s;&|(])(?:\S*/)?kh-emu-run\s(?:[^\n]*\s)?--(?=\s|$)", re.M)

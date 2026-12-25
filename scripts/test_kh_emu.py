@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import contextlib
+import importlib.util
+import io
 import os
 import socket
 import struct
@@ -14,7 +17,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parent / "host"))
 
-from kh_emu import cli, helpers, plan, qcow2  # noqa: E402
+from kh_emu import cli, helpers, plan, qcow2, seccomp  # noqa: E402
 
 
 def planned(*args: str, cwd: str = "/d", **kw) -> plan.Plan:
@@ -166,6 +169,48 @@ class HelperTest(unittest.TestCase):
         self.assertFalse(thread.is_alive())
         for each in (client, inner, server, front):
             each.close()
+
+
+def _load_confine():
+    path = Path(__file__).parent / "build-guests/nextstep/criu-confine.py"
+    spec = importlib.util.spec_from_file_location("criu_confine", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class CriuImageTest(unittest.TestCase):
+    """criu restores what an image names, so an image must name no more than this."""
+
+    def test_groups_capabilities_and_filter(self):
+        tool = _load_confine()
+
+        def field(num, val):
+            if isinstance(val, int):
+                return tool.enc(num << 3) + tool.enc(val)
+            return tool.enc(num << 3 | 2) + tool.enc(len(val)) + val
+
+        caps = b"".join(field(num, 0x3000) + field(num, 0x1FF) for num in tool.CAPS)
+        creds = field(1, 999) + caps + field(14, 0) + field(18, 1)
+        core = field(1, 1) + field(5, field(1, 0) + field(10, creds) + field(13, b"previous"))
+        with tempfile.TemporaryDirectory() as tmp:
+            program = os.path.join(tmp, "filter")
+            seccomp.Filter(inet=True, kvm=False, packet=True).export(program)
+            Path(tmp, "core-1.img").write_bytes(bytes(8) + struct.pack("<I", len(core)) + core)
+            Path(tmp, "seccomp.img").write_bytes(b"magic123" + bytes(4))
+
+            def run(arg):
+                with mock.patch.object(sys, "argv", ["", tmp, arg]), contextlib.redirect_stdout(io.StringIO()):
+                    return tool.main()
+
+            self.assertEqual([run("--check"), run(program), run("--check")], [1, 0, 0])
+            entry = Path(tmp, "core-1.img").read_bytes()[12:]
+            thread = {num: val for num, _, _, val in tool.fields(entry)}[5]
+            values = {num: val for num, _, _, val in tool.fields(thread)}
+            self.assertEqual((values[11], values[12], values[13]), (2, 0, b"previous"))
+            new = [(num, val) for num, _, _, val in tool.fields(values[10])]
+            self.assertEqual(new, [(1, 999), *((n, v) for n in tool.CAPS for v in (0x2000, 0)), (18, 1)])
+            self.assertIn(Path(program).read_bytes(), Path(tmp, "seccomp.img").read_bytes())
 
 
 class CommandLineTest(unittest.TestCase):

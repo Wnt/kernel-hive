@@ -2,6 +2,9 @@
 
 What an emulator, its audio and its sockets use. Everything else answers ENOSYS,
 so a library that probes for a newer call falls back instead of dying.
+
+`python3 -I seccomp.py FILE` writes the filter of an emulator that captures from
+its own network interface (`packet`), for `setpriv --seccomp-filter` and criu.
 """
 
 from __future__ import annotations
@@ -9,6 +12,7 @@ from __future__ import annotations
 import ctypes
 import errno
 import socket
+import sys
 
 ALLOW = """
 arch_prctl brk clock_getres clock_gettime clock_nanosleep execve exit exit_group futex futex_waitv
@@ -56,6 +60,8 @@ _IOCTLS = (
 )  # fmt: skip
 # TUNSETIFF: without capabilities it attaches to a tap that already belongs to this uid, and makes none.
 _TAP_ATTACH = (0x400454CA,)
+# libpcap: interface flags, MTU, hardware address, index, ethtool and wireless name (both read-only here).
+_PCAP = (0x8913, 0x8921, 0x8927, 0x8933, 0x8946, 0x8B01)
 # TCSETS, TCSETSW, TCSETSF, TIOCGPTN, TIOCSPTLCK: its own pseudo-terminals.
 _PTY = (0x5402, 0x5403, 0x5404, 0x80045430, 0x40045431)
 
@@ -71,7 +77,15 @@ class _Arg(ctypes.Structure):
 class Filter:
     """Built (and any problem found) before the process gives up its rights."""
 
-    def __init__(self, inet: bool, kvm: bool, log_only: bool = False, tap: bool = False, pty: bool = False) -> None:
+    def __init__(
+        self,
+        inet: bool,
+        kvm: bool,
+        log_only: bool = False,
+        tap: bool = False,
+        pty: bool = False,
+        packet: bool = False,
+    ) -> None:
         self.lib = lib = ctypes.CDLL("libseccomp.so.2", use_errno=True)
         lib.seccomp_init.restype = ctypes.c_void_p
         lib.seccomp_init.argtypes = [ctypes.c_uint32]
@@ -90,6 +104,9 @@ class Filter:
         for name, position in {"chmod": 1, "fchmod": 1, "fchmodat": 2, "fchmodat2": 2}.items():
             self._rule(_ACT_ALLOW, name, _Arg(position, _CMP_MASKED_EQ, 0o6000, 0))  # never set-id
         families = [socket.AF_UNIX, *([socket.AF_INET, socket.AF_INET6] if inet else [])]
+        if packet:
+            families.append(socket.AF_PACKET)
+            self._rule(_ACT_ALLOW, "capset")  # setpriv and criu give rights up after the filter is on
         for name in ("socket", "socketpair"):
             for family in families:
                 self._rule(_ACT_ALLOW, name, _Arg(0, _CMP_MASKED_EQ, 0xFFFFFFFF, family))
@@ -107,7 +124,7 @@ class Filter:
         # ioctl's request is an int: the kernel looks at the low half only.
         for kind in _IOCTL_TYPES:
             self._rule(_ACT_ALLOW, "ioctl", _Arg(1, _CMP_MASKED_EQ, 0xFF00, kind << 8))
-        for request in (*_IOCTLS, *(_TAP_ATTACH if tap else ()), *(_PTY if pty else ())):
+        for request in (*_IOCTLS, *(_TAP_ATTACH if tap else ()), *(_PTY if pty else ()), *(_PCAP if packet else ())):
             self._rule(_ACT_ALLOW, "ioctl", _Arg(1, _CMP_MASKED_EQ, 0xFFFFFFFF, request))
 
     def _check(self, result: int, what: str) -> None:
@@ -123,3 +140,12 @@ class Filter:
 
     def load(self) -> None:
         self._check(self.lib.seccomp_load(self.ctx), "load")
+
+    def export(self, path: str) -> None:
+        """The filter as the kernel's own program, for something else to load."""
+        with open(path, "wb") as f:
+            self._check(self.lib.seccomp_export_bpf(ctypes.c_void_p(self.ctx), f.fileno()), "export")
+
+
+if __name__ == "__main__":
+    Filter(inet=True, kvm=False, packet=True).export(sys.argv[1])
