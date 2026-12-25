@@ -47,6 +47,8 @@ other push it is a visible warning. See the "box state" section of
 `.claude/hooks/pre-push-gate.sh` and
 [`docs/lab/AGENT-CI-EXIT-RULE.md`](../docs/lab/AGENT-CI-EXIT-RULE.md).
 
+**How many visitors the public museum carries**: [`scripts/dev/load-test/`](dev/load-test/README.md).
+
 **`scripts/dev/verify-box-sync.sh` and `scripts/dev/box-sync-push.sh` are kept
 as a deep detector and an emergency repo→box push** (e.g. `.deployed-rev` is
 stale or unreachable via `box-deploy.sh`) — `box-deploy.sh` is THE door for

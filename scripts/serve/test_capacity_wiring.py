@@ -29,10 +29,15 @@ KEY = b"a-test-stream-ticket-key"
 
 
 class FakeLoad:
-    cpu = 10.0
+    wait = 10.0
 
     def now(self):
-        return {"cpu_used": self.cpu}
+        return {"cpu_used": 50.0, "machines_wait": self.wait}
+
+    clock = staticmethod(time.time)
+
+    def waiting(self):
+        return self.wait
 
     ten_minutes = now
 
@@ -108,8 +113,8 @@ class CapacityWiring(unittest.TestCase):
 
     def setUp(self):
         self.server.capacity.TURNS_READY = True
-        self.load.cpu = 10.0
-        self.switch(turns=False, guard=False, cpuLimit=90)
+        self.load.wait = 10.0
+        self.switch(turns=False, guard=False, waitLimit=30)
         self.server.STATIONS.machines._moved = {}
         self.server.CAPACITY.turns._stations.clear()
         self.server.mfp_route.BUCKETS._state.clear()
@@ -193,8 +198,9 @@ class CapacityWiring(unittest.TestCase):
 
     def test_the_load_guard(self):
         self.turn("alice")
-        self.load.cpu = 95.0
-        self.assertTrue(self.switch(guard=True)["hostFull"])
+        self.load.wait = 95.0
+        shown = self.switch(guard=True)
+        self.assertEqual((shown["hostFull"], shown["waiting"], shown["opensBelow"]), (True, 95.0, 18))
         self.assertIsNone(self.ticket("bob", "irix"))
         self.assertIsNone(self.ticket("bob", "irix", "?watch=1"))
         self.assertEqual(self.call("/restore/irix", {}, "bob")[0], 423)
@@ -202,30 +208,30 @@ class CapacityWiring(unittest.TestCase):
         self.assertEqual(self.ticket("alice"), (0, "p"))
         self.assertEqual(self.ticket("bob", query="?watch=1"), (0, "p"))
         self.assertEqual(self.ticket("admin", "irix"), (0, "p"))
-        self.assertTrue(self.switch(cpuLimit=99)["guard"])
-        self.assertEqual(self.switch(guard=False)["cpuLimit"], 99)
+        self.assertTrue(self.switch(waitLimit=95)["guard"])
+        self.assertEqual(self.switch(guard=False)["waitLimit"], 95)
         self.assertEqual(self.ticket("bob", "irix"), (0, "p"))
 
     def test_only_an_admin_sees_the_meters_and_moves_the_switches(self):
         for leaf, body in (("status", {}), ("history", {"hours": 6}), ("limits", {"turns": True})):
             for who, code in ((None, 401), ("alice", 401), ("viewer", 403), ("admin", 200)):
                 self.assertEqual(self.call(f"/auth/capacity/{leaf}", body, who)[0], code, (leaf, who))
-        for body in ({}, {"turns": 1}, {"guard": "on"}, {"cpuLimit": 20}, {"cpuLimit": True}, {"cpuLimit": 90.5}):
+        for body in ({}, {"turns": 1}, {"guard": "on"}, {"waitLimit": 2}, {"waitLimit": True}, {"waitLimit": 40.5}):
             self.assertEqual(self.call("/auth/capacity/limits", body, "admin")[0], 400, body)
         self.assertEqual(self.call("/auth/capacity/history", {"hours": 7}, "admin")[0], 400)
 
     def test_the_switches_survive_a_restart_and_start_off(self):
         from auth.limits import Limits  # noqa: PLC0415
 
-        self.switch(turns=True, guard=True, cpuLimit=80)
+        self.switch(turns=True, guard=True, waitLimit=25)
         again = Limits(self.auth.store).status()
-        self.assertEqual(again, {"turns": True, "guard": True, "cpuLimit": 80})
+        self.assertEqual(again, {"turns": True, "guard": True, "waitLimit": 25})
 
         class Empty:
             def snapshot(self):
                 return {}
 
-        self.assertEqual(Limits(Empty()).status(), {"turns": False, "guard": False, "cpuLimit": 90})
+        self.assertEqual(Limits(Empty()).status(), {"turns": False, "guard": False, "waitLimit": 30})
 
     def test_only_stations_on_display_and_only_sense(self):
         for station in ("hidden", "nosuch", "index", "../x", "walkin-os2warp-1"):

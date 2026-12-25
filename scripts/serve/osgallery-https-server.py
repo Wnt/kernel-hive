@@ -119,6 +119,7 @@ import clientlog  # noqa: E402
 import deploy_hint  # noqa: E402
 import hosts  # noqa: E402  (the museum's addresses, and which of them send on)
 import http_guard  # noqa: E402  (framing, path, origin and header rules for every request)
+import loadtest  # noqa: E402  (our own load tests are not visitors)
 import logsink  # noqa: E402
 import mfp_route  # noqa: E402  (/mfp/<station>/ hardware plane)
 import ops_client  # noqa: E402  (what needs more rights than this process has)
@@ -341,6 +342,9 @@ class H(http_guard.GuardedHandler):
             tile = path[len("/webrtc/") : -len("/offer")].strip("/")
             return webrtc.handle_offer(self, tile, signal_route.load_tiles)
 
+        if loadtest.drops(self, path):
+            return None
+
         if path.startswith("/mfp/"):
             if (unit := path.split("/")[2]) in signal_route.load_tiles():
                 ops_client.used(unit)
@@ -444,6 +448,11 @@ class H(http_guard.GuardedHandler):
         logsink.access(self.address_string(), (fmt % args).translate(self._control_char_table))
 
 
+class Server(ThreadingHTTPServer):
+    # The stdlib's queue of five new connections drops the sixth of a burst for a second.
+    request_queue_size = 1024
+
+
 class PublicH(H):
     """The edge-facing handler: same routes, no implicit trust. See auth/gate.py."""
 
@@ -510,7 +519,7 @@ def _start_public_listener():
     _bind_collection(AUTH)
     _bind_capacity(AUTH)
     _bind_stations(AUTH)
-    srv = ThreadingHTTPServer((PUBLIC_BIND, PUBLIC_PORT), PublicH)
+    srv = Server((PUBLIC_BIND, PUBLIC_PORT), PublicH)
     threading.Thread(target=srv.serve_forever, daemon=True, name="public-listener").start()
     sys.stderr.write(
         f"[serve] public listener http://{PUBLIC_BIND}:{PUBLIC_PORT}/ -> {PUBLIC_ORIGIN} "
@@ -528,7 +537,7 @@ def main():
     walkin_plane.start(AUTH)
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     ctx.load_cert_chain(certfile=CERT, keyfile=KEY)
-    httpd = ThreadingHTTPServer((BIND_IP, PORT), H)
+    httpd = Server((BIND_IP, PORT), H)
     httpd.socket = ctx.wrap_socket(httpd.socket, server_side=True)
     # The per-boot delimiter this append-mode log file has never had; the trap
     # it closes is written up in serve/logsink.py.

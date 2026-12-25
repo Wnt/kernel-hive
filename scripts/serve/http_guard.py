@@ -133,6 +133,9 @@ class GuardedHandler(BaseHTTPRequestHandler):
     # this server writes is Content-Length framed (_send, the 206/416 paths,
     # auth _reply), which is what keep-alive requires.
     protocol_version = "HTTP/1.1"
+    # Headers and body are two writes. Without this the second waits 40 ms for the first to be
+    # acknowledged, on every small answer.
+    disable_nagle_algorithm = True
     # Reap idle keep-alive connections so parked threads don't accumulate.
     timeout = 75
     # Overridden by PublicH. Gates the auth check, the signaling rewrite and HSTS.

@@ -1,6 +1,6 @@
 import { useId, useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import type { History } from './capacityApi';
-import { axisTop, clock, hourTicks, nearest, percent, runs, type Series } from './chartScale';
+import { axisTop, clock, hourTicks, nearest, percent, runs, values, type Series } from './chartScale';
 
 const W = 680;
 const H = 168;
@@ -24,12 +24,11 @@ export function LoadChart({ title, note, series, history, at, onAt }: {
   const svg = useRef<SVGSVGElement>(null);
   const heading = useId();
   const { from, to, points, stepSeconds, hours } = history;
-  const top = axisTop(points.flatMap((p) => series.map(({ key }) => p[key])));
+  const top = axisTop(series.flatMap(({ key }) => values(points, key).map(({ v }) => v)));
   const x = (t: number) => LEFT + ((t - from) / (to - from)) * (W - LEFT - RIGHT);
   const y = (v: number) => TOP + (1 - Math.min(v, top) / top) * (H - TOP - BOTTOM);
   const here = at === null ? null : nearest(points, at, stepSeconds);
   const shown = here ?? points[points.length - 1] ?? null;
-  const parts = runs(points, stepSeconds);
 
   const point = (event: PointerEvent) => {
     const box = svg.current?.getBoundingClientRect();
@@ -78,19 +77,19 @@ export function LoadChart({ title, note, series, history, at, onAt }: {
         {hourTicks(from, to, hours).map((t) => (
           <text key={t} x={x(t)} y={H - 5} textAnchor="middle">{clock(t)}</text>
         ))}
-        {series.map(({ key }, i) => parts.map((run) => {
-          const line = run.map((p) => `${x(p.t).toFixed(1)},${y(p[key]).toFixed(1)}`).join(' L');
+        {series.map(({ key }, i) => runs(values(points, key), stepSeconds).map((run) => {
+          const line = run.map((p) => `${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join(' L');
           const [first, last] = [x(run[0].t).toFixed(1), x(run[run.length - 1].t).toFixed(1)];
           return (
             <g key={`${key}${run[0].t}`}>
               {series.length === 1 && run.length > 1 && <path className={`cap-area is-${i + 1}`} d={`M${line} L${last},${y(0)} L${first},${y(0)}Z`} />}
               {run.length > 1 ? <path className={`cap-line is-${i + 1}`} d={`M${line}`} />
-                : <circle className={`cap-dot is-${i + 1}`} cx={first} cy={y(run[0][key])} r={2} />}
+                : <circle className={`cap-dot is-${i + 1}`} cx={first} cy={y(run[0].v)} r={2} />}
             </g>
           );
         }))}
         {here && <line className="cap-cross" x1={x(here.t)} x2={x(here.t)} y1={TOP} y2={H - BOTTOM} />}
-        {here && series.map(({ key }, i) => <circle key={key} className={`cap-dot is-${i + 1} is-here`} cx={x(here.t)} cy={y(here[key])} r={4} />)}
+        {here && series.map(({ key }, i) => values([here], key).map(({ v }) => <circle key={key} className={`cap-dot is-${i + 1} is-here`} cx={x(here.t)} cy={y(v)} r={4} />))}
         {!points.length && <text x={W / 2} y={H / 2} textAnchor="middle">No readings yet</text>}
       </svg>
       <p className="wa-note">{note}</p>

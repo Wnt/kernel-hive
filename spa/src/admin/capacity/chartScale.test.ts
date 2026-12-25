@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Point } from './capacityApi';
-import { axisTop, hourTicks, nearest, percent, runs } from './chartScale';
+import { axisTop, hourTicks, nearest, percent, runs, values } from './chartScale';
 
 const at = (t: number): Point => ({
-  t, cpu_some: 1, io_some: 1, io_full: 0, memory_some: 0, memory_full: 0, cpu_used: 10, memory_used: 50,
+  t, machines_wait: t < 100 ? null : 1, cpu_some: 1, io_some: 1, io_full: 0, memory_some: 0, memory_full: 0, cpu_used: 10, memory_used: 50,
 });
 
 describe('chartScale', () => {
@@ -16,6 +16,11 @@ describe('chartScale', () => {
   it('breaks the line where readings are missing', () => {
     expect(runs([at(0), at(60), at(600), at(660)], 60).map((run) => run.length)).toEqual([2, 2]);
     expect(runs([], 60)).toEqual([]);
+  });
+
+  it('leaves out what was not read', () => {
+    expect(values([at(0), at(60), at(600)], 'machines_wait')).toEqual([{ t: 600, v: 1 }]);
+    expect(percent(null)).toBe('–');
   });
 
   it('finds the reading pointed at, but not across a hole', () => {

@@ -39,6 +39,7 @@ from urllib.parse import parse_qs, urlparse
 
 import hostload
 import hosts
+import loadtest
 import mfp_route
 import signal_route
 import visits
@@ -103,7 +104,7 @@ class Capacity:
             self.load = hostload.HostLoad(HOSTLOAD_DB)
         self.door.store = visits.Visits(VISITS_DB, before=hosts.PASSKEY_HOST)
         self.door.links = Links(limits.store, gate, WEBROOT)
-        self.saturation = hostload.Saturation(self.load, limits.cpu_limit)
+        self.saturation = hostload.Saturation(self.load, limits.wait_limit)
         self._restore()
         run(self.load, self._after_reading)
 
@@ -219,7 +220,8 @@ class Capacity:
             cookie = who.cookie
             self.door.note(handler, who.id, who.role, _address(handler), body)
         extra = {"Set-Cookie": cookie} if cookie else None
-        return handler._send(200, json.dumps({"ok": True}), MIME[".json"], cache=False, extra=extra)
+        said = {"ok": True, "counted": False} if loadtest.is_test(handler.headers) else {"ok": True}
+        return handler._send(200, json.dumps(said), MIME[".json"], cache=False, extra=extra)
 
     def used(self, handler, user, body: dict) -> None:
         """The clicks and key presses of a /usage report, beside usage.py's own totals."""
@@ -232,7 +234,7 @@ class Capacity:
 
     def touched(self, handler, auth, station: str) -> bool:
         """Something was done to the printer (its panel, a door, its print button) or to a machine's reset."""
-        if not handler.public or self.door.store is None:
+        if not handler.public or self.door.store is None or loadtest.is_test(handler.headers):
             return False
         who = self._visitor(handler, self._user(handler, auth))
         return not who.cookie and self.door.store.touched(who.id, station)
@@ -297,6 +299,8 @@ class Capacity:
             "turnsReady": TURNS_READY,
             "hostFull": self.saturation.is_full(),
             "now": self.load.now(),
+            "waiting": self.load.waiting(),
+            "opensBelow": round(self.limits.wait_limit() * hostload.RELEASE_SHARE),
             "tenMinutes": self.load.ten_minutes(),
             "live": self.turns.summary(),
         }

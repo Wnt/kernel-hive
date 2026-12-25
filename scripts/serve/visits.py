@@ -31,6 +31,7 @@ import time
 import deeds
 import geo
 import hosts
+import loadtest
 import visit_report
 from links import LinkError, link_of
 
@@ -283,7 +284,7 @@ class Door:
         self.own_hosts = own_hosts
 
     def note(self, handler, who, role: str, address: str, said: dict | None = None, **more) -> None:
-        if self.store is None:
+        if self.store is None or loadtest.is_test(handler.headers):
             return
         said = said or {}
         agent = handler.headers.get("User-Agent") or ""

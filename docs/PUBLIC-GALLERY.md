@@ -133,10 +133,13 @@ Turns need a station daemon that knows the end of a turn (`"ticket": 2` in its
   minute to press Start. When nobody waits, an ended turn can be started again at
   once. The printer has no turns. While the switch is off there is no limit on how
   many visitors use one station.
-* **Load guard**: while the host's CPU use, averaged over ten minutes, is at the limit
-  (90 % unless changed; released ten points lower), a station nobody is using gets no
-  new visitor and so stays paused, and no new walk-in copy is given out. Stations in
-  use go on, and so do their lines.
+* **Load guard**: when the running stations wait for a CPU core for more than the limit
+  (30 % of the time they want one, over the last minute), a station nobody is using gets no new visitor and so stays
+  paused, and no new walk-in copy is given out. Stations in use go on, and so do their
+  lines. It opens again after three minutes under 60 % of the limit. The number is
+  waited / (waited + ran), summed over the stations' and walk-in copies' own control
+  groups (`cpu.pressure`, `cpu.stat`), so it says how much of its speed a station loses.
+  Calm is 2 to 5 %; `scripts/dev/load-test/burn.sh` shows it filling up.
 
 A page keeps its turn by asking `POST /turn` every fifteen seconds, and is forgotten
 after 90 seconds of silence. Coming back, it finds the rest of the same turn, or the line
@@ -152,6 +155,14 @@ their cookies is a new visitor, who starts at the end of the line.
 With or without turns, a station nobody has touched for 60 minutes goes back to its
 golden, once, also under a page that was left open (`serve/idle_reset.py`,
 `streamhost/docs/IDLE-PAUSE.md`).
+
+**What a crowd costs.** The 3D hall loads the entrance hall first and a room only when a
+visitor comes within 18 m of its door (9 m on a phone). Its files and the hashed bundle are
+`immutable`, so a second visit loads next to nothing. The edge keeps the files under `/hall/`,
+`/assets/` and `/posters/` (the forwarder's `cache_prefixes`), so a crowd fetches each over the
+home line once; no outside CDN is used. An idle page asks `/clientcmd` once a minute, and every
+five seconds at a machine. Measure with [`scripts/dev/load-test/`](../scripts/dev/load-test/README.md);
+its requests stay out of the statistics.
 
 The same page shows how long work waits for the CPU, the disks and memory (Linux
 pressure stall information) and how much is in use, for the last 6 to 48 hours.

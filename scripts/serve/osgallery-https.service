@@ -107,6 +107,8 @@ ExecStart=/data/vms/streamhost/serve/.venv/bin/python /data/vms/streamhost/serve
 StandardOutput=append:/data/vms/streamhost/serve/https-server.log
 StandardError=append:/data/vms/streamhost/serve/https-server.log
 Restart=on-failure
+# One descriptor a connection; the default of 1024 is less than a crowd.
+LimitNOFILE=16384
 RestartSec=2
 
 [Install]

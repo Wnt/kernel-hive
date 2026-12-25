@@ -18,7 +18,11 @@ const some: Record<'cpu' | 'io' | 'memory', Series> = {
   memory: { key: 'memory_some', label: 'something waited' },
 };
 const CHARTS: Array<{ title: string; note: string; series: Series[] }> = [
-  { title: 'Waiting for the CPU', series: [some.cpu], note: 'The share of the time in which at least one task was ready to run and had to wait for a core.' },
+  {
+    title: 'Machines waiting for the CPU', series: [{ key: 'machines_wait', label: 'the machines waited' }],
+    note: 'Of the time the machines wanted a core, the share they had to wait for one. At 30 % they run at 70 % of the speed they ask for. The load guard goes by this.',
+  },
+  { title: 'Anything waiting for the CPU', series: [some.cpu], note: 'The share of the time in which at least one task on the host, a build or a backup too, had to wait for a core.' },
   {
     title: 'Waiting for the disks', series: [some.io, { key: 'io_full', label: 'everything waited' }],
     note: 'The share of the time in which at least one task, or every task that had work, stood still for a read or a write.',
@@ -30,7 +34,7 @@ const CHARTS: Array<{ title: string; note: string; series: Series[] }> = [
   { title: 'In use', series: [{ key: 'cpu_used', label: 'CPU' }, { key: 'memory_used', label: 'memory' }], note: 'How much of all cores and of all memory is in use.' },
 ];
 const COLUMNS: Series[] = [
-  { key: 'cpu_some', label: 'CPU wait' }, { key: 'io_some', label: 'Disk wait' }, { key: 'io_full', label: 'Disk, all' },
+  { key: 'machines_wait', label: 'Machines wait' }, { key: 'cpu_some', label: 'CPU wait' }, { key: 'io_some', label: 'Disk wait' }, { key: 'io_full', label: 'Disk, all' },
   { key: 'memory_some', label: 'Memory wait' }, { key: 'memory_full', label: 'Memory, all' },
   { key: 'cpu_used', label: 'CPU used' }, { key: 'memory_used', label: 'Memory used' },
 ];
@@ -55,16 +59,16 @@ function Switch({ label, on, busy, onChange }: { label: string; on: boolean; bus
   );
 }
 
-function CpuLimit({ value, busy, onChange }: { value: number; busy: boolean; onChange: (value: number) => void }) {
+function WaitLimit({ value, busy, onChange }: { value: number; busy: boolean; onChange: (value: number) => void }) {
   const [typed, setTyped] = useState(String(value));
   useEffect(() => setTyped(String(value)), [value]);
   const next = Number(typed);
-  const valid = Number.isInteger(next) && next >= 50 && next <= 100;
+  const valid = Number.isInteger(next) && next >= 5 && next <= 95;
   return (
     <form className="cap-limit" onSubmit={(event) => { event.preventDefault(); if (valid && next !== value) onChange(next); }}>
-      <label htmlFor="cap-limit">Full load is a CPU use of</label>
-      <input id="cap-limit" className="wa-purge-input" type="number" min={50} max={100} step={1} value={typed} onChange={(event) => setTyped(event.target.value)} />
-      <span>% on average over 10 minutes</span>
+      <label htmlFor="cap-limit">Full load is when the machines wait</label>
+      <input id="cap-limit" className="wa-purge-input" type="number" min={5} max={95} step={1} value={typed} onChange={(event) => setTyped(event.target.value)} />
+      <span>% of the time they want a core, over a minute</span>
       <button type="submit" className="wa-btn wa-btn--secondary" disabled={busy || !valid || next === value}>Set</button>
     </form>
   );
@@ -105,7 +109,8 @@ function Now({ status: { now, tenMinutes } }: { status: CapacityStatus }) {
     <section className="wa-card">
       <h2>The host now</h2>
       <dl className="cap-stats">
-        {row('Waiting for the CPU', 'cpu_some')}
+        {row('Machines waiting for the CPU', 'machines_wait')}
+        {row('Anything waiting for the CPU', 'cpu_some')}
         {row('Waiting for the disks', 'io_some')}
         {row('Waiting for memory', 'memory_some')}
         {row('CPU in use', 'cpu_used')}
@@ -193,11 +198,14 @@ export function CapacityPage() {
                     ? 'At full load, a machine nobody is using stays paused and cannot be opened. Those in use go on, and so do their lines.'
                     : 'Every machine wakes up for whoever opens it, however busy the host is.'}
                 </p>
-                <CpuLimit value={status.cpuLimit} busy={busy} onChange={(cpuLimit) => set({ cpuLimit })} />
+                <p className="wa-note">
+                  A machine that waits for a core runs slow and stutters. The guard closes within a minute when those running wait too much.
+                </p>
+                <WaitLimit value={status.waitLimit} busy={busy} onChange={(waitLimit) => set({ waitLimit })} />
                 <p className={`cap-state${status.guard && status.hostFull ? ' is-full' : ''}`} role="status">
-                  {status.tenMinutes ? `10 minute average: ${percent(status.tenMinutes.cpu_used)}. ` : 'No 10 minute average yet. '}
+                  {status.waiting === null ? 'Not measured yet. ' : `Now ${percent(status.waiting)}. `}
                   {!status.guard ? 'The guard is off.'
-                    : status.hostFull ? `No new machines open until it is below ${status.cpuLimit - 10} %.` : 'New machines open as usual.'}
+                    : status.hostFull ? `No new machines open until it has been below ${status.opensBelow} % for three minutes.` : 'New machines open as usual.'}
                 </p>
               </section>
               <InUse live={status.live} />

@@ -34,8 +34,9 @@ import { Visitor } from './visitor';
 const CRIMSON = '#94131a';
 /** Metres from a door at which one waits for its room. */
 const DOORSTEP = 4;
-/** Metres from a door at which its room is fetched. */
-const COMES = LEAN ? 9 : 13;
+/** Metres from a door at which its room is fetched. Rooms nobody goes to stay on the server: together they
+ *  are three times the entrance hall, and from the middle of it one sees only the glow in their doors. */
+const COMES = LEAN ? 9 : 18;
 /** Rooms a phone holds besides the entrance hall. */
 const ROOMS = TIGHT ? 1 : 2;
 interface Events {
@@ -149,15 +150,6 @@ export class Hall {
     if (place) this.exact.light(place);
     this.visitor.stand(stop.at, this.viewAt(stop));
     this.renderer.setAnimationLoop((now) => this.frame(now));
-    // On a phone a room comes when one heads for it; else all come, awaited by nobody.
-    if (LEAN) return;
-    void this.fetchRest();
-  }
-
-  private async fetchRest() {
-    for (let i = 1; i < this.places.length && !this.closed; i += 1) {
-      await this.fetchPart(i).catch(() => {});
-    }
   }
 
   private fetchPart(index: number) {
