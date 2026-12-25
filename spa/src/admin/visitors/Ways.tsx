@@ -1,4 +1,4 @@
-import { Fragment, useState, type FormEvent } from 'react';
+import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react';
 import { changeLinks, type LinkChange, type VisitorReport, type Way } from './visitorsApi';
 import { part, whole } from './visitorsFormat';
 
@@ -49,7 +49,10 @@ type Tell = (text: string, bad?: boolean) => void;
 
 /** Beside what was pressed: on a phone the rest of the list is off the screen. */
 function Said({ answer }: { answer: Answer | null }) {
-  return <p className={`vis-said${answer?.bad ? ' is-problem' : ''}`} role={answer?.bad ? 'alert' : 'status'} hidden={!answer}>{answer?.text}</p>;
+  const line = useRef<HTMLParagraphElement>(null);
+  // What was pressed may be at the very foot of the screen.
+  useEffect(() => { if (answer) line.current?.scrollIntoView({ block: 'nearest' }); }, [answer]);
+  return <p ref={line} className={`vis-said${answer?.bad ? ' is-problem' : ''}`} role={answer?.bad ? 'alert' : 'status'} hidden={!answer}>{answer?.text}</p>;
 }
 
 function Addresses({ report, onReport }: { report: VisitorReport; onReport: (next: VisitorReport) => void }) {

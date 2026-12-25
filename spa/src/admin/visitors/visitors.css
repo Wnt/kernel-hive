@@ -19,7 +19,7 @@
 .vis-ways .is-none th, .vis-ways .is-none td { color: var(--ink-muted); }
 .vis-links { margin: 0 0 14px; padding: 0; list-style: none; }
 .vis-links li { padding: 8px 0; border-top: 1px solid var(--line); }
-.vis-said { flex: 1 1 100%; margin: 0; font-size: 13px; font-weight: 600; color: var(--ok); }
+.vis-said { flex: 1 1 100%; margin: 0; scroll-margin: 12px; font-size: 13px; font-weight: 600; color: var(--ok); }
 .vis-said.is-problem { color: var(--danger); }
 .vis-links form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .vis-links code { flex: 0 0 110px; overflow-wrap: anywhere; }
