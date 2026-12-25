@@ -1,5 +1,6 @@
 // When the page may leave WebTransport for WebRTC, and that it cannot swing.
 import { describe, it, expect } from 'vitest';
+import { INPUT_LOST } from './streamClient/closeReason';
 import { TransportRoute, type Loss } from './transportRoute';
 
 const drop: Loss = { why: 'closed: WebTransportError', restore: false, visible: true, online: true };
@@ -11,6 +12,12 @@ describe('TransportRoute', () => {
     expect(route.moved).toBe(false);
     expect(route.lost(drop, 59_000)).toBe(true);
     expect(route.moved).toBe(true);
+  });
+  it('moves at once when keys and clicks do not arrive', () => {
+    const route = new TransportRoute();
+    expect(route.canMove).toBe(true);
+    expect(route.lost({ ...drop, why: INPUT_LOST }, 0)).toBe(true);
+    expect(route.canMove).toBe(false);
   });
   it('forgets a drop after a minute', () => {
     const route = new TransportRoute();

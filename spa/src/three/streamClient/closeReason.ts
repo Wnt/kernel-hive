@@ -11,6 +11,8 @@
 
 /** What `onState` says first when an OPEN session was closed with an error. */
 export const CLOSED_PREFIX = 'closed: ';
+/** What it says when the daemon never got this browser's input streams. */
+export const INPUT_LOST = 'keys and clicks do not arrive';
 
 const MAX_TEXT = 120;
 

@@ -288,7 +288,7 @@ export function useStreamhostSession(
       clearTimers();
       teardownAttempt();
       if (transportRoute.lost({ why, restore: expectedRestore, visible: isVisible(), online: navigator.onLine })) {
-        logClientEvent('transport-switch', `to=webrtc-fallback live=${liveReached} why=repeated-drops`);
+        logClientEvent('transport-switch', `to=webrtc-fallback live=${liveReached} why=${why}`);
         attempt = 0;
         startSelected();
         return;

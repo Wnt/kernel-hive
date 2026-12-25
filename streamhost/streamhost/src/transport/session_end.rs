@@ -47,10 +47,11 @@ pub(super) fn describe(
     age: Duration,
     sent: u32,
     refused: u32,
+    input_streams: u32,
 ) -> String {
     let text = |t: Option<String>| t.map_or_else(|| "-".to_string(), |t| tidy(&t));
     format!(
-        "age_ms={} aus={sent} refused={refused} send=\"{}\" close=\"{}\"",
+        "age_ms={} aus={sent} refused={refused} input_streams={input_streams} send=\"{}\" close=\"{}\"",
         age.as_millis(),
         text(error.map(|e| format!("{e:#}"))),
         text(closed.map(ToString::to_string)),
@@ -101,8 +102,9 @@ mod tests {
             Duration::from_millis(1500),
             12,
             0,
+            3,
         );
-        assert!(line.starts_with("age_ms=1500 aus=12 refused=0 send=\""));
+        assert!(line.starts_with("age_ms=1500 aus=12 refused=0 input_streams=3 send=\""));
         assert!(line.ends_with("close=\"connection timed out\""));
         assert_eq!(tidy("a\n\"b\" \u{1b}[1mc"), "ab [1mc");
         assert_eq!(tidy(&"x".repeat(500)).len(), MAX_TEXT);

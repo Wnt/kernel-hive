@@ -223,7 +223,7 @@ per-second and drown everything else.
 | `[abr] tier N -> M (restart)` | The change itself. |
 | `[encode] geometry ... tier=N -> out WxH crf=C maxrate=Mk` | What the encoder actually reconfigured to. |
 | `SESSION_ACCEPTED` / `SESSION_ENDED` | Session lifecycle. Count them: accepted minus ended = live sessions. |
-| `SESSION_ENDED age_ms= aus= refused= send="…" close="…"` | **Why it ended.** `send` is the error that stopped the relay, `close` the connection's own reason (`-` = the connection still stood). `refused` counts video streams the browser turned away; one is survived with a new keyframe, eight in a row end the session. |
+| `SESSION_ENDED age_ms= aus= refused= input_streams= send="…" close="…"` | **Why it ended.** `send` is the error that stopped the relay, `close` the connection's own reason (`-` = the connection still stood). `refused` counts video streams the browser turned away; one is survived with a new keyframe, eight in a row end the session. `input_streams` is 3 for a healthy browser that may use the machine, 0 for one that only watches. |
 | `[idle] no sessions for 60s -> guest paused` | Idle auto-pause. **Only fires with zero sessions** — if a guest paused "while in use", the session died first; that is the bug, not the pause. |
 | `[idle] session connected -> guest resumed` | Resume on reconnect. |
 | `LISTENING udp/<port> tile=<id>` | Startup readiness line. |
@@ -235,14 +235,21 @@ per-second and drown everything else.
 ### Safari opens a session, plays, and drops it over and over
 `connect` … `wt-close transport error: WebTransportError …` seconds later, again
 and again, with frames decoded in between (Safari 27.2, session `c9d41339`,
-2026-12-25: nine drops in 75 s). **The cause is not known.** Read both halves:
+2026-12-25: nine drops in 75 s). In that visit **none of the browser's own streams
+reached the daemon** in 14 connections: no `[input] class stream tag=` line and
+`dbus-sent=0`, while moves (datagrams) and the picture went through. Every drop came
+60-130 ms after a key event. Why the streams do not arrive is not known; the same
+Safari version elsewhere delivers them. Read both halves:
 
 - the browser's `wt-close` row: `source`, `code`, `msg`, then `ageMs`, `silentMs`
   (how long the server had been quiet), `streams` and `rttMs`;
 - the daemon's `SESSION_ENDED` for the same second: `send`, `close`, `refused`.
 
-A page leaves WebTransport for native WebRTC after two such drops in 60 s
-(`spa/src/three/transportRoute.ts`), logged as `transport-switch
+The daemon acknowledges the input streams (KIND_PARAMS subtype 4). When one is
+still missing after 2.5 s the page logs `input-lost inputOpened= inputAcked=` and
+leaves for native WebRTC at once (`streamClient/inputAck.ts`); a daemon that never
+acknowledges is never judged and shows `inputAcked=-`. The page also leaves after
+two drops in 60 s (`spa/src/three/transportRoute.ts`). Both are logged as `transport-switch
 to=webrtc-fallback`. Only an open session closed with an error counts, so a
 station restart, a restore or a reset does not move it. No picture in 15 s sends
 it back, once and for good: `transport-switch to=webtransport`. A page therefore

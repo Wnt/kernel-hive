@@ -17,9 +17,12 @@
 //  follows it is a refused connect, a clean close or a wait for a keyframe, and
 //  none of them count. Neither does anything while the page is hidden or the
 //  device is offline, where every path would have dropped.
+//
+//  ONE loss is enough when the daemon says that this browser's keys and clicks
+//  do not reach it (streamClient/inputAck.ts).
 // ============================================================================
 
-import { CLOSED_PREFIX } from './streamClient/closeReason';
+import { CLOSED_PREFIX, INPUT_LOST } from './streamClient/closeReason';
 
 /** This many drops … */
 const DROPS = 2;
@@ -43,10 +46,15 @@ export class TransportRoute {
   /** True while repeated drops have moved this page to the fallback. */
   get moved(): boolean { return this.state === 'fallback'; }
 
+  /** The page may still leave the primary path. */
+  get canMove(): boolean { return this.state === 'primary'; }
+
   /** Records a lost session; true when this one moves the page. */
   lost({ why, restore, visible, online }: Loss, now = performance.now()): boolean {
     if (this.state !== 'primary') return false;
-    if (restore || !visible || !online || !why.startsWith(CLOSED_PREFIX)) return false;
+    if (restore || !visible || !online) return false;
+    if (why === INPUT_LOST) { this.state = 'fallback'; return true; }
+    if (!why.startsWith(CLOSED_PREFIX)) return false;
     this.drops = [...this.drops.filter((at) => now - at < WINDOW_MS), now];
     if (this.drops.length < DROPS) return false;
     this.state = 'fallback';

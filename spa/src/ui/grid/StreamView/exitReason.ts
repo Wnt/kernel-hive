@@ -11,6 +11,7 @@ export function exitReasonCopy(reason: StreamExitReason | null | undefined): str
     case 'transport-down': return 'Session ended — connection lost';
     case 'ping-timeout': return 'Session ended — the tile stopped responding';
     case 'stream-stalled': return 'Session ended — the video stream stalled';
+    case 'input-lost': return 'Session ended — keys and clicks did not arrive';
     case 'device-sleep': return 'Session paused — this device went to sleep';
     case 'server-finished': return 'Session ended — the exhibit closed the stream';
     default: return null;

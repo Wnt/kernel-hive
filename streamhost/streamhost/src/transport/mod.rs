@@ -51,6 +51,7 @@ use crate::input;
 mod backlog;
 mod datagram;
 mod egress;
+mod input_ack;
 mod input_bench;
 mod input_stream;
 mod join_gate;
@@ -412,12 +413,13 @@ async fn handle_session(
         spawn_bi_readers(conn.clone(), input_ctx.clone(), strace.clone());
     }
 
+    let input_ack = input_ack::InputAck::new(conn.clone());
     // PER-TYPE reliable input (HOL avoidance): the client opens ONE
     // unidirectional reliable stream PER input class (ICLASS_KEY/BUTTON/
     // WHEEL/CONTROL), each a retransmit-isolated class so one can't stall
     // another. Always on -- the shipped UI opens these unconditionally.
     if !grant.view_only {
-        spawn_uni_readers(conn.clone(), input_ctx, strace.clone());
+        spawn_uni_readers(conn.clone(), input_ctx, input_ack.clone(), strace.clone());
     }
 
     // ---- audio: one Opus packet per uni-stream (kind=2) ----
@@ -753,6 +755,7 @@ async fn handle_session(
             accepted_at.elapsed(),
             out_id,
             refusals.total,
+            input_ack.count(),
         )
     );
     match fault {

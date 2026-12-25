@@ -166,6 +166,15 @@ pub(super) async fn send_params_stats(
     Ok(())
 }
 
+/// KIND_PARAMS subtype 4 — which of the client's input streams have arrived, one
+/// bit per ICLASS_* tag (input_ack.rs). An older client drains the subtype.
+pub(super) async fn send_params_input(conn: &wtransport::Connection, bits: u8) -> Result<()> {
+    let mut stream = conn.open_uni().await?.await?;
+    stream.write_all(&[KIND_PARAMS, 4u8, bits]).await?;
+    stream.finish().await?;
+    Ok(())
+}
+
 /// KIND_PARAMS subtype 3 — sampled-input frame-trace mark (the return-path
 /// extension, `docs/lab/TRACE-CONTEXT.md` §3.2/§8.1; `trace_session.rs`'s
 /// "RETURN LEG" doc comment). Sent ONLY for the one AU that answers a

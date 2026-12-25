@@ -17,6 +17,7 @@ import { noteTransportClosed } from './analyticsEvents';
 import { setTransportFacts, clearTransportFacts } from './transportFacts';
 import { openDatagramWriter, type DatagramDuplexLike } from './datagramWriter';
 import { endVitals } from './vitals';
+import { inputContext, inputOpened } from './inputAck';
 import { CLOSED_PREFIX, closeContext, describeCleanClose, describeCloseError } from './closeReason';
 
 /** How long WebTransport may sit in `ready` before we record the silence as
@@ -182,6 +183,7 @@ export async function connectImpl(this: StreamClient): Promise<void> {
     // stall a keypress. The server's accept_uni router reads the tag and demuxes
     // to input::handle. Opened eagerly here (before any input can be sent) so the
     // synchronous send* methods just look up a ready writer.
+    inputOpened(this);
     for (const tag of INPUT_CLASSES) {
       try {
         const s = await wt.createUnidirectionalStream();
@@ -202,10 +204,10 @@ export async function connectImpl(this: StreamClient): Promise<void> {
     // finished'; a REJECTED one = a QUIC/transport error → 'transport-down'.
     // `this.wt === wt` guards a session we already replaced ourselves (poisoned-
     // session rebuild) from reporting its own teardown as a drop.
-    const around = () => closeContext({
+    const around = () => `${inputContext(this)} ${closeContext({
       now: performance.now(), readyAt: this.sessionReadyAt, lastDataAt: this.lastServerDataAt,
       streams: this.uniStreamsSeen, rttMs: this.lastRtt,
-    });
+    })}`;
     void wt.closed
       .then((info) => { if (!this.disposed && this.wt === wt && !this.transportDown) { this.wtReady = false; this.transportDown = true; this.exitReason = 'server-finished'; noteTransportClosed('server-finished', this.stationId); logClientEvent('wt-close', `clean close (server-finished) ${describeCleanClose(info)} ${around()}`); this.setState(false, 'session closed'); } })
       .catch((e) => { if (!this.disposed && this.wt === wt && !this.transportDown) { this.wtReady = false; this.transportDown = true; this.exitReason = 'transport-down'; noteTransportClosed('transport-down', this.stationId); logClientEvent('wt-close', `transport error: ${describeCloseError(e)} ${around()}`); this.setState(false, `${CLOSED_PREFIX}${String(e)}`); } });
@@ -400,7 +402,7 @@ export async function handleStreamImpl(this: StreamClient, rs: ReadableStream<Ui
 /** Surface one terminal state for a transport that has become unusable even
  *  though Firefox/QUIC has not settled `wt.closed` yet. The React hook owns the
  *  retry and will dispose this client after receiving onState(false). */
-export function dropStaleSessionImpl(this: StreamClient, reason: 'ping-timeout' | 'stream-stalled', detail: string) {
+export function dropStaleSessionImpl(this: StreamClient, reason: 'ping-timeout' | 'stream-stalled' | 'input-lost', detail: string) {
   if (this.disposed || this.transportDown || !this.wt) return;
   this.transportDown = true;
   this.exitReason = reason;
