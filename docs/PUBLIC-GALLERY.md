@@ -38,6 +38,33 @@ So the public deployment has two planes that reach labhost by different routes:
 Neither route opens an inbound port at home: the WireGuard peer and the
 forwarder agent both dial out.
 
+## The addresses
+
+`scripts/serve/hosts.py` decides by the `Host` header what each of the museum's names does.
+
+| Address | What it does |
+|---|---|
+| `kernelhive.fi` | The main one (`PUBLIC_HOST`). Serves everything; canonical links, invites and device links name it. |
+| `kernelhive.madekivi.fi` | The first one (`PASSKEY_HOST`). Every passkey is bound to it for good. Serves everything; with `OLD_HOST_MOVES=1` it sends a page of a visitor who is not signed in there on to the main one (302). `/login`, `/link`, `/account`, `/admin` and `/auth/` always stay. |
+| `kernelhive.net`, `kernelhive.org`, and `www.` of each | Send on to the main one (301, never cached). |
+
+Path and query are kept, and `?came=<host>` tells the page which address it was; the page takes it
+out of the address bar and reports it with its first `/visit`. `/admin/visitors` shows it under
+"Our own addresses". The referrer survives a redirect by itself.
+
+**Never retire `kernelhive.madekivi.fi`.** A passkey works on `kernelhive.fi` because the browser
+reads `https://kernelhive.madekivi.fi/.well-known/webauthn` and finds the main address there
+(Related Origin Requests: Chrome, Safari, and Firefox, which asks first). A browser without it
+gets a link to the sign-in page of the first address, whose session is then valid there only.
+
+A new address needs a DNS `A` record with the edge's address (never the home's), a tunnel in
+labhost's `/etc/forwarder-agent/agent.env` (`GALLERY_MORE_HOSTS` in
+`scripts/cloud-agents/box-endpoint-setup.sh`), and its name in `PUBLIC_ALIASES` of
+`osgallery-https.service` and `PUBLIC_HOSTS` of `kh-gallery-ops.service`. The edge asks for its
+certificate on the first visit. DNS is at Gandi, as is mail: `info@`, `abuse@` and `postmaster@` of
+each new domain, and `hello@`, `contact@`, `privacy@` and `webmaster@` of `kernelhive.fi`, are
+forwards, so leave the `MX` and SPF records alone.
+
 ## The three gates
 
 A public visitor meets three independent checks. Each is useless without the
@@ -207,7 +234,7 @@ rather than only an admin's own tab.
 discoverable credentials so signing in is one tap and no username. Sessions are
 random 256-bit tokens in an `HttpOnly; Secure; SameSite=Lax` cookie, stored
 server-side as SHA-256 — the state file cannot be replayed into a login. Every
-state-changing call must carry `Origin: https://gallery.example.com`.
+state-changing call must carry the `Origin` of the address it is sent to.
 
 **3. The media-plane ticket** (`streamhost/src/session_ticket.rs`). This one is
 easy to forget and the reason the other two are not enough. A station's QUIC
