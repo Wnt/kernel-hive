@@ -202,14 +202,18 @@ class Visits:
         for ago, what, of, n in did or ():
             self._did(visit, now - ago, what, of, n)
         for station, (clicks, keys) in (counts or {}).items():
-            self._did(visit, now // 60 * 60, "input", station, clicks + keys)
+            sql = "SELECT max(t) FROM did WHERE visit = ? AND what = 'input' AND of = ? AND t > ?"
+            begun = self._db.execute(sql, (visit, station, now - 60)).fetchone()[0]
+            self._did(visit, begun or now, "input", station, clicks + keys)
 
-    def touched(self, who: str, station: str) -> None:
-        """A visitor used a machine that has no stream of its own to say so: the printer in the hall."""
+    def touched(self, who: str, station: str) -> bool:
+        """A visitor used a machine in a way its stream does not tell: the printer in the hall, a reset.
+        Whether it was somebody who is here."""
         visitor = hashlib.sha256(who.encode()).hexdigest()[:16]
         with self._lock:
             if here := self._here.get(visitor):
                 self._at.setdefault(station, {})[visitor] = [here[0], 0, int(self._clock())]
+            return here is not None
 
     def at_machine(self, station: str, what: str, n: int, t: int) -> bool:
         """Something happened at a machine (lab_events.py): it is the deed of who used it

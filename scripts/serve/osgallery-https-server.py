@@ -378,7 +378,7 @@ class H(http_guard.GuardedHandler):
         if path.startswith("/restore/"):
             osid = path[len("/restore/") :].strip("/")
             if self.public:
-                CAPACITY.was_reset(osid)
+                CAPACITY.was_reset(self, AUTH, osid)
             return restore.handle_restore(self, osid)
 
         return self._send(404, json.dumps({"error": "not found"}), MIME[".json"], cache=False)

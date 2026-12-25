@@ -47,6 +47,9 @@ export const placeName = (place: string) => PLACES[place] ?? place;
 /** The name of what a deed was done at: a machine's, a page's address, or a room. */
 export function ofName(what: string, of: string, stationName: (id: string) => string): string {
   if (what === 'page') return of;
-  if (what === 'room') return of.charAt(0).toUpperCase() + of.slice(1).replace(/-/g, ' ');
+  if (what === 'room') {
+    const words = of.replace(/(\d{4})-(\d{4})/, '$1–$2').replace(/-/g, ' ');
+    return words.charAt(0).toUpperCase() + words.slice(1);
+  }
   return stationName(of);
 }

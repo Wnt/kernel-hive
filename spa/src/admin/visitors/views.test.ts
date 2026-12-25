@@ -2,6 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { Deeds } from './Deeds';
+import { ofName } from './deedNames';
 import { Funnel } from './Funnel';
 import { OutsideNumbers } from './OutsideNumbers';
 import { Paths } from './Paths';
@@ -33,6 +34,10 @@ const chart = { report, at: null, onAt: () => {} };
 const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
 describe('the views of the visitors page', () => {
+  it('name a room as its sign does', () => {
+    expect(ofName('room', '1995-1999', String)).toBe('1995–1999');
+    expect(ofName('room', 'entrance-hall', String)).toBe('Entrance hall');
+  });
   it('keep the numbers of other sites apart from the steps', () => {
     const all = words(renderToStaticMarkup(createElement(Funnel, { report, way: null })));
     expect(all).toContain('YouTube views +30 330 in all');

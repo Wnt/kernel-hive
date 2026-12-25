@@ -154,7 +154,7 @@ class VisitsTest(unittest.TestCase):
         log = self.v.recent(6)
         self.assertEqual([v["did"] for v in log], [{}, {"fax": 1}])
         one = self.v.one(log[1]["id"])
-        self.assertEqual([(r["what"], r["of"], r["n"]) for r in one["log"]][-1], ("fax", "win95", 1))
+        self.assertIn(("fax", "win95", 1), [(r["what"], r["of"], r["n"]) for r in one["log"]])
         self.assertEqual(self.v.report(6)["steps"]["beyond"], 1)
 
     def test_a_fax_from_an_admin_is_not_a_visitors(self):
@@ -169,6 +169,21 @@ class VisitsTest(unittest.TestCase):
         self.v.touched("a", "hpm477")
         self.v.touched("nobody", "hpm477")
         self.assertTrue(self.v.at_machine("hpm477", "print", 1, self.now))
+
+    def test_a_reset_is_the_deed_of_who_asked(self):
+        self.v.seen("a", **WHO, counts={"win95": (1, 1)})
+        self.beat("b", 5, station="win95")
+        self.assertTrue(self.v.touched("b", "win95"))
+        self.assertFalse(self.v.touched("nobody", "win95"))
+        self.v.at_machine("win95", "reset", 1, self.now)
+        self.assertEqual([v["did"].get("reset") for v in sorted(self.v.recent(6), key=lambda v: v["id"])], [None, 1])
+
+    def test_input_is_told_when_it_began(self):
+        self.beat("a", station="win95")
+        self.beat("a", 7, counts={"win95": (0, 2)})
+        self.beat("a", 20, counts={"win95": (1, 0)})
+        got = [(r["t"], r["n"]) for r in self.v.one(1)["log"] if r["what"] == "input"]
+        self.assertEqual(got, [(self.now - 20, 3)])
 
     def test_one_way_in_only(self):
         self.beat("a", via="go", did=[(0, "card", "win95", 1)])

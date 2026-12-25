@@ -229,16 +229,16 @@ class Capacity:
             if not who.cookie:
                 self.door.note(handler, who.id, who.role, _address(handler), counts=counts)
 
-    def touched(self, handler, auth, station: str) -> None:
-        """Something was done to the printer: its panel, a door, its print button."""
-        if handler.public and self.door.store is not None:
-            who = self._visitor(handler, self._user(handler, auth))
-            if not who.cookie:
-                self.door.store.touched(who.id, station)
+    def touched(self, handler, auth, station: str) -> bool:
+        """Something was done to the printer (its panel, a door, its print button) or to a machine's reset."""
+        if not handler.public or self.door.store is None:
+            return False
+        who = self._visitor(handler, self._user(handler, auth))
+        return not who.cookie and self.door.store.touched(who.id, station)
 
-    def was_reset(self, station: str) -> None:
+    def was_reset(self, handler, auth, station: str) -> None:
         """A visitor put a machine back to its beginning."""
-        if self.door.store is not None:
+        if self.touched(handler, auth, station):
             self.door.store.at_machine(station, "reset", 1, int(time.time()))
 
     def admit(self, handler, auth, station: str) -> Admission:

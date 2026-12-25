@@ -15,6 +15,8 @@ interface Trip {
   /** Without a yaw the visitor only walks there and looks where they like. */
   to: { yaw?: number; pitch: number; fov: number };
   ahead: number;
+  /** To a spot on the floor that the visitor pointed at. */
+  own: boolean;
   way?: number;
 }
 
@@ -45,6 +47,8 @@ export class Visitor {
   trip: Trip | null = null;
   /** Where the visitor's own keys or thumb push: ahead and to the right, 1 at most. */
   push = { ahead: 0, right: 0, run: false };
+  /** Metres walked where the visitor chose to step, not those of a ride to a machine or a room. */
+  walked = 0;
   private pace: Point = [0, 0];
   private speed: View = { yaw: 0, pitch: 0, fov: 0 };
   private still = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -85,6 +89,7 @@ export class Visitor {
       to: { yaw: view.yaw, pitch: view.pitch ?? 0, fov: view.fov ?? 60 },
       // On a short step sideways the eyes stay on the machines.
       ahead: smooth((length - 2.5) / 4),
+      own: view.yaw === undefined,
     };
     return true;
   }
@@ -114,6 +119,7 @@ export class Visitor {
     const next = this.spot(trip, done);
     if (!ready(...next)) return false; // waits at the door
     trip.time += dt;
+    if (trip.own) this.walked += Math.hypot(next[0] - this.at[0], next[1] - this.at[1]);
     this.at = next;
     // Where the head should point: the view left behind, then the way ahead, then
     // the view arrived at. A spring follows it, so no turn starts or stops at once.
@@ -172,6 +178,7 @@ export class Visitor {
     const next = this.ground.slide(this.at, pace[0] * dt, pace[1] * dt);
     if (!ready(...next)) { this.pace = [0, 0]; return false; }
     // What a wall took away is gone from the pace too.
+    this.walked += Math.hypot(next[0] - this.at[0], next[1] - this.at[1]);
     this.pace = [(next[0] - this.at[0]) / dt, (next[1] - this.at[1]) / dt];
     this.at = next;
     if (this.fov !== WALKING_FOV) {

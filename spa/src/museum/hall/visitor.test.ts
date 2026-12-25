@@ -1,0 +1,35 @@
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import type { Ground } from './ground';
+import { Visitor } from './visitor';
+
+const floor = {
+  path: (from: [number, number], to: [number, number]) => [from, to],
+  slide: ([x, z]: [number, number], dx: number, dz: number) => [x + dx, z + dz],
+} as unknown as Ground;
+const on = (visitor: Visitor, seconds: number) => { for (let i = 0; i < seconds * 60; i += 1) visitor.update(1 / 60, () => true); };
+
+describe('the metres a visitor walked', () => {
+  beforeAll(() => { vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) }); });
+
+  it('are not those of a ride to a machine', () => {
+    const visitor = new Visitor(floor);
+    visitor.walk([0, -20], { yaw: 0, pitch: 0, fov: 44 });
+    on(visitor, 12);
+    expect(visitor.at[1]).toBeCloseTo(-20);
+    expect(visitor.walked).toBe(0);
+  });
+
+  it('are those of the keys and of a spot pointed at', () => {
+    const visitor = new Visitor(floor);
+    visitor.push.ahead = 1;
+    on(visitor, 1);
+    visitor.push.ahead = 0;
+    on(visitor, 1);
+    const pushed = visitor.walked;
+    expect(pushed).toBeCloseTo(-visitor.at[1]);
+    expect(pushed).toBeGreaterThan(2);
+    visitor.walk([0, visitor.at[1] - 6]);
+    on(visitor, 8);
+    expect(visitor.walked - pushed).toBeCloseTo(6);
+  });
+});
