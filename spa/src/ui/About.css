@@ -11,7 +11,7 @@
 }
 .about-inner { max-width: 860px; margin: 0 auto; }
 
-.about-title { scroll-margin-top: 76px; font-size: 22px; font-weight: 700; margin: 12px 0 10px; letter-spacing: -0.01em; }
+.about-title { scroll-margin-top: 92px; font-size: 22px; font-weight: 700; margin: 12px 0 10px; letter-spacing: -0.01em; }
 .about-title--notes { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line); }
 .about-lede { font-size: 15px; line-height: 1.6; color: var(--ink-soft); margin: 0 0 14px; }
 .about-lede a, .about-note a { color: var(--accent-ink); }
