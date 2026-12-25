@@ -292,10 +292,10 @@ pieces make the server reachable, and none of them is a retronet join:
    stock install that was `127.1` (which is why `netstat -in` showed `aen0`
    at 127.0.0.1). The golden now carries `10.0.2.15 amix` and
    `10.0.2.2 slirphost`; no default route is added. The containment does not
-   rest on that: the emulator runs in the network namespace `cage-amix`, which
-   has loopback only, so the guest reaches nothing outside it. The redirect
-   below therefore listens inside the cage, and the launcher's `socat` on
-   labhost's `127.0.0.1:6072` hands each connection through.
+   rest on that: the emulator runs in a network namespace that has loopback
+   only (`kh-emu-run`), so the guest reaches nothing outside it. The redirect
+   below therefore listens inside, and the runner's relay serves it on
+   labhost's `127.0.0.1:6072`.
 2. **A loopback-only redirect.** Stock FS-UAE 3.2.35 *parses*
    `slirp_redir` and then drops it (`uae_slirp_redir` is a stub under the
    vendored libslirp — the source says `FIXME: Add redir functionality!`).

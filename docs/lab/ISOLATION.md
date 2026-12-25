@@ -17,7 +17,7 @@ stations being moved; that list only shrinks.
 |---|---|
 | own `qemu-streamhost.sh` | `nohup kh-emu-run <id> -- qemu-system-… \` in front of the unchanged QEMU line |
 | generic QEMU emitter | `"--isolated"` right after `--tile <id>` in `runtime.qemu.emitArgs`, then regenerate |
-| shared MAME or VICE launcher | `SH_EMU_ISOLATION=1` in the `station.env.fixture` |
+| shared MAME, VICE or FS-UAE launcher | `SH_EMU_ISOLATION=1` in the `station.env.fixture` |
 | another emulator | `kh-emu-run --work --export fb.shm --export ctl.sock … <id> -- <emulator> …`; `mame-native/x11-runtime.sh` is the example |
 | a whole userland | the systemd-nspawn form with `--private-users` (`medley`, `perq`) |
 
@@ -38,13 +38,19 @@ screen, keys, pointer, sound, Restore, and the network if it has one.
   mount, so checkpoint-guard, backups and an unconfined start use the same files.
 * **Network:** its own namespace with only a loopback. A tap is opened by the
   runner and handed over; `hostfwd=` and TCP monitors on 127.0.0.1 are served by
-  a small relay. `--net inherit` keeps the namespace the launcher made
-  (`ip netns exec`), never labhost's own.
+  a small relay. `--reach PORT` is the other direction: that port of labhost's
+  loopback, and nothing else, answers on the emulator's own.
+* **A tap opened by name** (MAME, es40): `kh-emu-netns up` before the station's
+  `rn-tapnet.sh` makes a namespace with a tap that belongs to the emulator's uid,
+  bridged to a veth on labhost; `--netns NAME --dev /dev/net/tun` starts the
+  emulator in it. `--netns` alone joins any other named namespace (`amigaos35`).
+* **Pseudo-terminals** (`--pty`) are the emulator's own instance. Root's tools
+  open them as `/proc/<pid>/root/dev/pts/N`.
 * **QEMU's sockets and logs** are opened by the runner under their usual names.
 * **Devices:** `/dev/kvm` when the command line asks for KVM; others by `--dev`.
 
 It refuses what cannot be confined: `-virtfs`, a user network without
-`restrict=on`, `guestfwd=`, a chardev that dials out, disks by URL.
+`restrict=on` (unless `--reach`), `guestfwd=`, a chardev that dials out, disks by URL.
 
 ## Cost
 

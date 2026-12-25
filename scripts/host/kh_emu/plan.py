@@ -58,7 +58,10 @@ class Plan:
     exports: list[str] = field(default_factory=list)
     pidfile: str = ""
     work: str = ""
-    net: str = "none"
+    netns: str = ""  # a named network namespace to join instead of an empty one
+    reach: list[int] = field(default_factory=list)  # labhost loopback ports it may dial
+    pty: bool = False
+    stdin: bool = False
     inet: bool = False
 
     @property
@@ -188,7 +191,7 @@ class _Qemu:
             return "tap," + _join({**options, "fd": self.plan.fd("tap", ifname)})
         if kind == "user":
             self.plan.inet = True
-            if "restrict=on" not in parts:
+            if "restrict=on" not in parts and not self.plan.reach:  # with --reach: that port and nothing else
                 raise PlanError(f"{value}: user networking without restrict=on")
             for part in parts:
                 key, _, rule = part.partition("=")

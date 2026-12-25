@@ -54,6 +54,10 @@ _IOCTLS = (
     0x5401, 0x5413, 0x541B, 0x5421, 0x5450, 0x5451,
     0x800454CF, 0x400454D0, 0x800454D2, 0x800454D3, 0x400454D4, 0x800454D7, 0x400454D8, 0x400454DC, 0x400454DE,
 )  # fmt: skip
+# TUNSETIFF: without capabilities it attaches to a tap that already belongs to this uid, and makes none.
+_TAP_ATTACH = (0x400454CA,)
+# TCSETS, TCSETSW, TCSETSF, TIOCGPTN, TIOCSPTLCK: its own pseudo-terminals.
+_PTY = (0x5402, 0x5403, 0x5404, 0x80045430, 0x40045431)
 
 
 def _errno_action(number: int) -> int:
@@ -67,7 +71,7 @@ class _Arg(ctypes.Structure):
 class Filter:
     """Built (and any problem found) before the process gives up its rights."""
 
-    def __init__(self, inet: bool, kvm: bool, log_only: bool = False) -> None:
+    def __init__(self, inet: bool, kvm: bool, log_only: bool = False, tap: bool = False, pty: bool = False) -> None:
         self.lib = lib = ctypes.CDLL("libseccomp.so.2", use_errno=True)
         lib.seccomp_init.restype = ctypes.c_void_p
         lib.seccomp_init.argtypes = [ctypes.c_uint32]
@@ -103,7 +107,7 @@ class Filter:
         # ioctl's request is an int: the kernel looks at the low half only.
         for kind in _IOCTL_TYPES:
             self._rule(_ACT_ALLOW, "ioctl", _Arg(1, _CMP_MASKED_EQ, 0xFF00, kind << 8))
-        for request in _IOCTLS:
+        for request in (*_IOCTLS, *(_TAP_ATTACH if tap else ()), *(_PTY if pty else ())):
             self._rule(_ACT_ALLOW, "ioctl", _Arg(1, _CMP_MASKED_EQ, 0xFFFFFFFF, request))
 
     def _check(self, result: int, what: str) -> None:

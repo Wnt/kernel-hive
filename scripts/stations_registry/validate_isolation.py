@@ -35,7 +35,7 @@ _RUNNER = re.compile(r"(?:^|[\s;&|(])(?:\S*/)?kh-emu-run\s(?:[^\n]*\s)?--(?=\s|$
 # A launcher line that starts QEMU itself: by name, by path or through a *QEMU variable.
 _DIRECT = re.compile(r'^(\s*nohup (?:env \S+=\S+ )?)(?=[^\s"]*qemu-system|"\$\{?\w*QEMU)', re.M)
 _NSPAWN = re.compile(r"systemd-nspawn\b")
-_SHARED = ("mame-native/", "vice-native/")
+_SHARED = ("mame-native/", "vice-native/", "fsuae-native/")
 
 
 def pending(path: Path = PENDING) -> set[str]:

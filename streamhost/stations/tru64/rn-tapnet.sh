@@ -1,21 +1,15 @@
 #!/bin/bash
 # rn-tapnet.sh — the tru64 station's link onto the retronet bridge vmbr-rn.
 #
-# The es40 sibling of streamhost/stations/{win98se,solaris}/rn-tapnet.sh. Those
-# QEMU stations attach a tap straight to the bridge; es40 has NO tap backend —
-# it captures a host interface with libpcap (es40.cfg:
-# `dec21143 { type="pcap"; adapter="tru64-g"; ... }`). So the host side is a
-# VETH PAIR instead of a tap:
+# es40 opens a tap, tru64-g, in a network namespace of its own; kh-emu-netns
+# makes that namespace and the veth pair out of it. tru64-h is labhost's end of
+# the pair, and the one thing this script handles:
 #
-#   guest  <- es40 pcap ->  tru64-g  <== veth ==>  tru64-h  -> vmbr-rn (bridge)
+#   guest - tru64-g - (bridge) - up0  ==veth==  tru64-h - vmbr-rn
+#           '--- namespace tru64-rn ---'
 #
-# es40 opens the GUEST end (tru64-g) with pcap; the HOST end (tru64-h) is the
-# bridge port enslaved to vmbr-rn. Frames the guest sends egress tru64-g ->
-# ingress tru64-h -> the bridge forwards them (to the gateway CT's veth951i0);
-# frames for the guest's MAC leave the bridge on tru64-h -> tru64-g -> es40's
-# pcap -> the guest. That is the same real L2-to-the-gateway the tap gives the
-# QEMU guests (working UDP + ICMP + multi-connection TCP for Gaim/OSCAR),
-# reached by a different backend.
+# So the guest is on real L2 with the gateway CT (10.99.0.2) and nothing of its
+# emulator is in labhost's own network.
 #
 # Before the retronet swap this NIC was NAT'd OUTBOUND to the actual internet
 # (172.31.66.0/30 MASQUERADE, the one station with a WAN path). It is now
@@ -44,21 +38,16 @@
 #      it never touches these chains and is always allowed — the retronet
 #      reaching the retronet.
 #
-# es40 needs tru64-g to EXIST before it starts (pcap opens it at boot), so `up`
-# is called from x11-runtime.sh on EVERY launch, before es40 — that is what
-# makes the link survive a station relaunch and a host reboot without a separate
-# systemd unit, exactly like win98se/solaris. The veth is PERSISTENT: it is not
-# torn down when es40 stops (the guard chain then simply contains a guest that
-# is not there). `down` is for teardown by hand.
+# `up` runs from x11-runtime.sh on EVERY launch, after kh-emu-netns and before
+# es40, so the link survives a station relaunch and a host reboot without a
+# separate systemd unit. It stays when es40 stops (the guard chain then simply
+# contains a guest that is not there). `down` is for teardown by hand.
 #
-#   rn-tapnet.sh up          create veth + enslave tru64-h to vmbr-rn + guard
-#   rn-tapnet.sh down        remove guard + unslave + delete the veth
+#   rn-tapnet.sh up          enslave tru64-h to vmbr-rn + guard
+#   rn-tapnet.sh down        remove guard + delete the veth
 #   rn-tapnet.sh show        current state
 set -u
 
-# The pcap (guest) end must match es40.cfg's `adapter =`. The host end is the
-# bridge port. Deleting either end removes the pair.
-NIC_G="${RN_TAP_IF_G:-tru64-g}" # pcap end es40 captures (es40.cfg adapter=)
 NIC_H="${RN_TAP_IF_H:-tru64-h}" # bridge-port end, enslaved to vmbr-rn
 BRIDGE="${RN_TAP_BRIDGE:-vmbr-rn}"
 # The guest's static address on vmbr-rn. The guard chain is scoped to it, so the
@@ -131,34 +120,18 @@ no_ipv6() {
 
 do_up() {
   [ "$(id -u)" = 0 ] || die "must run as root"
-  for n in "$NIC_G" "$NIC_H"; do
-    case "$n" in
-      *[!a-zA-Z0-9_-]* | '') die "invalid interface name: $n" ;;
-    esac
-    [ "${#n}" -le 15 ] || die "interface name longer than 15 chars: $n"
-  done
+  case "$NIC_H" in
+    *[!a-zA-Z0-9_-]* | '') die "invalid interface name: $NIC_H" ;;
+  esac
+  [ "${#NIC_H}" -le 15 ] || die "interface name longer than 15 chars: $NIC_H"
   ip link show "$BRIDGE" >/dev/null 2>&1 || die "bridge $BRIDGE is absent (Stream B provisions it)"
-  # PERSISTENT veth pair: it exists before es40 starts (pcap opens tru64-g) and
-  # survives es40 exiting. Creating one end creates both.
-  if ! ip link show "$NIC_G" >/dev/null 2>&1; then
-    ip link add "$NIC_H" type veth peer name "$NIC_G" || die "could not create veth $NIC_H/$NIC_G"
-    msg "created veth $NIC_H/$NIC_G"
-  fi
+  ip link show "$NIC_H" >/dev/null 2>&1 || die "$NIC_H is absent (kh-emu-netns up makes it)"
   # Drop the old WAN address/NAT if this host is converging from the pre-swap
   # config; tru64-h is a pure bridge port now, with no L3 of its own.
   remove_old_wan
-  # veth TX checksum offload leaves locally-originated packets with unfilled
-  # checksums, which es40's pcap capture then reads as corrupt frames; disable
-  # on BOTH ends (kept from the pre-swap launcher, still required on the bridge).
-  ethtool -K "$NIC_H" tx off rx off >/dev/null 2>&1 || true
-  ethtool -K "$NIC_G" tx off rx off >/dev/null 2>&1 || true
-  # No IPv6 on either end, set before the link comes up. The guest end is an
-  # interface of labhost like any other: es40 only reads and writes raw frames on
-  # it, so labhost itself must have no address there and learn no route from it.
-  local n
-  for n in "$NIC_G" "$NIC_H"; do
-    no_ipv6 "$n" || die "could not turn IPv6 off on $n — refusing to bring it up"
-  done
+  # No IPv6 on labhost's end, set before the link comes up: labhost must have no
+  # address there and learn no route from it.
+  no_ipv6 "$NIC_H" || die "could not turn IPv6 off on $NIC_H — refusing to bring it up"
   # Enslave the host end to the retronet bridge — the whole point of this
   # variant. Idempotent: `master` is a no-op if already set, and re-homes if it
   # drifted.
@@ -168,37 +141,26 @@ do_up() {
     ip link set dev "$NIC_H" master "$BRIDGE" || die "could not enslave $NIC_H to $BRIDGE"
   fi
   ip link set "$NIC_H" up
-  ip link set "$NIC_G" up
   install_rules
   if ! verify_rules; then
     install_rules # one retry: the usual cause is a lost xtables race, not a bad rule
     verify_rules || die "guest containment rules for $NIC_H did not verify — refusing to report up"
   fi
-  msg "up: $NIC_H enslaved to $BRIDGE; es40 captures $NIC_G; guest $GUEST_IP contained (NEW->labhost dropped)"
+  msg "up: $NIC_H enslaved to $BRIDGE; guest $GUEST_IP contained (NEW->labhost dropped)"
 }
 
 do_down() {
   [ "$(id -u)" = 0 ] || die "must run as root"
   remove_rules
   remove_old_wan
-  if ip link show "$NIC_H" >/dev/null 2>&1; then
-    ip link set dev "$NIC_H" nomaster 2>/dev/null || true
-  fi
-  # Deleting either end removes the pair.
-  if ip link show "$NIC_G" >/dev/null 2>&1; then
-    ip link del dev "$NIC_G"
-  fi
-  msg "down: $NIC_H/$NIC_G removed"
+  ip link del dev "$NIC_H" 2>/dev/null || true # its peer goes with it
+  msg "down: $NIC_H removed"
 }
 
 do_show() {
   ip -br addr show "$NIC_H" 2>/dev/null || echo "$NIC_H: absent"
-  ip -br addr show "$NIC_G" 2>/dev/null || echo "$NIC_G: absent"
   echo "master=$(basename "$(readlink "/sys/class/net/$NIC_H/master" 2>/dev/null || echo none)")"
-  local n
-  for n in "$NIC_G" "$NIC_H"; do
-    echo "$n disable_ipv6=$(cat "/proc/sys/net/ipv6/conf/$n/disable_ipv6" 2>/dev/null || echo '?')"
-  done
+  echo "$NIC_H disable_ipv6=$(cat "/proc/sys/net/ipv6/conf/$NIC_H/disable_ipv6" 2>/dev/null || echo '?')"
   iptables -w "$IPT_WAIT" -S "$IN_CHAIN" 2>/dev/null || echo "(no $IN_CHAIN)"
   iptables -w "$IPT_WAIT" -S INPUT | grep -- "$IN_CHAIN" || echo "(INPUT not hooked)"
 }

@@ -140,12 +140,16 @@ class View:
         for name in _ETC:
             if os.path.exists("/etc/" + name):
                 self.bind(os.path.realpath("/etc/" + name), "/etc/" + name, RDONLY | NOSUID | NODEV | NOEXEC)
-        uid = self.plan.uid
+        uid, resolver = self.plan.uid, "files"
+        names = f"/etc/netns/{self.plan.netns}/resolv.conf"
+        if self.plan.netns and os.path.exists(names):  # the name server of the station's own network
+            resolver = "files dns"
+            self.bind(names, "/etc/resolv.conf", RDONLY | NOSUID | NODEV | NOEXEC)
         for name, text in {
             "passwd": f"root:x:0:0::/:/usr/sbin/nologin\nemu:x:{uid}:{uid}::/tmp:/usr/sbin/nologin\n",
             "group": f"root:x:0:\nemu:x:{uid}:\n",
             "hosts": "127.0.0.1 localhost museum\n",
-            "nsswitch.conf": "passwd: files\ngroup: files\nhosts: files\n",
+            "nsswitch.conf": f"passwd: files\ngroup: files\nhosts: {resolver}\n",
         }.items():
             with open(self.at("/etc/" + name), "w") as f:
                 f.write(text)
@@ -155,6 +159,10 @@ class View:
         os.makedirs(self.at("/dev"))
         for name in _DEV:
             self.bind("/dev/" + name, "/dev/" + name, NOSUID | NOEXEC)
+        if self.plan.pty:  # an instance of its own; root's tools reach it below /proc/<pid>/root
+            os.makedirs(self.at("/dev/pts"))
+            mount("devpts", self.at("/dev/pts"), "devpts", NOSUID | NOEXEC, "newinstance,ptmxmode=0666,mode=0600")
+            os.symlink("pts/ptmx", self.at("/dev/ptmx"))
         self.tmpfs("/dev/shm", TMP_SIZE)
         os.symlink("/proc/self/fd", self.at("/dev/fd"))
         os.makedirs(self.at("/proc"))

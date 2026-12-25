@@ -50,7 +50,7 @@ ARC clock), `ali` southbridge with `vga_console`, `ali_pmu`, `sym53c810` SCSI
 listens; the tile's `pumps.py` connects and drains — es40 blocks on startup
 until BOTH have a client). SRM/flash/dpr ROMs under `rom/`. `mouse.absolute =
 true`. No `ali_usb` (W2K polls it hot — upstream es40 issues #114/#169).
-**`dec21143` NIC at `pci0.4`** (pcap backend on the veth `w2kalpha-g`) — added
+**`dec21143` NIC at `pci0.4`** (on the tap `w2kalpha-g`) — added
 2026-08-11 for the guest telnet exec channel (see
 [Telnet exec channel](#telnet-exec-channel)); since 2026-08-23 its host end
 `w2kalpha-h` is enslaved to the **OFFLINE retronet bridge `vmbr-rn`**
@@ -209,8 +209,8 @@ pump can never hold the ports.
 **captured stdout + exit code** — the same contract as the ssh/warpd/serial
 stations. Wiring:
 
-- **Transport:** the `dec21143` NIC (`pci0.4`, pcap backend) on the veth
-  `w2kalpha-h`/`w2kalpha-g`. Since 2026-08-23 `w2kalpha-h` is enslaved to the
+- **Transport:** the `dec21143` NIC (`pci0.4`) on a tap in the namespace
+  `w2kalpha-rn`, whose way out is the veth `w2kalpha-h`, enslaved to the
   retronet bridge `vmbr-rn` (`rn-tapnet.sh`) and the guest is on **DHCP, reserved
   `10.99.0.17`** (DNS `10.99.0.2`, no default route); labhost dials the telnet
   server at **`10.99.0.17:23` over the bridge**, and the guest only ever replies
@@ -335,9 +335,9 @@ Traps found on the way:
 - **The `/y` default lands in the interactive user's hive.** The telnet login
   is a different profile, so `HKCU\...\Windows\Device` read over `labctl exec`
   is empty even when the default is set. Check the print dialog instead.
-- A clone on its own veth needs `ethtool -K <veth> tx off rx off` on both ends,
-  as `rn-tapnet.sh` does. Without it the pcap NIC passes ICMP but drops every
-  TCP SYN, because checksums are left to an offload that never happens.
+- A clone makes its network with `kh-emu-netns up`, under names of its own. It
+  turns checksum offload off on the veth; without that the NIC passes ICMP but
+  drops every TCP SYN.
 - Each restore makes ICQ reconnect, and HiveBot then opens a message window.
   That comes from the bot, not from the golden.
 

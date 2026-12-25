@@ -22,9 +22,9 @@
 #      Buttons and keys still ride XTEST into this Xvfb; a button edge is
 #      held until the guest confirmed the warp.
 #      CONTAINMENT: FS-UAE's slirp opens real sockets for the guest, so the
-#      emulator runs in its own network namespace ($CAGE) that holds nothing
-#      but loopback. The redirect therefore listens inside the cage, and one
-#      socat on the host's 127.0.0.1:<6000+N> hands each connection through.
+#      emulator runs in its own network namespace (kh-emu-run) that holds
+#      nothing but loopback. The redirect therefore listens inside it, and the
+#      runner's relay serves it on the host's 127.0.0.1:<6000+N>.
 #   3. There is NO statefile. Reset is a cold boot of a fresh work disk copied
 #      from the golden (~2 min to the OPEN LOOK desktop). The guest must be
 #      halted with /sbin/shutdown before a golden is re-baked, or every boot
@@ -49,6 +49,7 @@ KICK="${FSUAE_NATIVE_KICK:?FSUAE_NATIVE_KICK not set}"
 GEOM="${FSUAE_NATIVE_GEOM:-1024x768}"
 DISP="${SH_X11_DISPLAY:?SH_X11_DISPLAY not set}"
 WARP="${SH_X11WARP_DISPLAY:?SH_X11WARP_DISPLAY not set (127.0.0.1:N, the guest X redirect)}"
+EMU_UID=$((400000 + 10#${SH_PORT#54}))
 X_PORT=$((6000 + ${WARP##*:}))
 GUEST_X="10.0.2.15:6000" # the guest's X11R4 server on the slirp A2065 (static, in the golden)
 case "$WARP" in
@@ -58,8 +59,6 @@ case "$WARP" in
     exit 1
     ;;
 esac
-CAGE="cage-$TILE"
-RELAY_PIDFILE="$BASE/x11-relay.pid"
 PIDFILE="$BASE/mame.pid" # the x11-runtime pidfile name, not a MAME claim
 
 [ -x "$BIN" ] || {
@@ -111,19 +110,6 @@ reap_previous || {
   exit 1
 }
 rm -f "$PIDFILE"
-RPID="$(cat "$RELAY_PIDFILE" 2>/dev/null || true)"
-if [ -n "$RPID" ] && [ "$(readlink "/proc/$RPID/exe" 2>/dev/null)" = "$(readlink -f "$(command -v socat)")" ]; then
-  kill "$RPID" 2>/dev/null || true
-fi
-rm -f "$RELAY_PIDFILE"
-
-# --- the cage: a network namespace with loopback and nothing else -----------
-ip netns list | grep -qw "$CAGE" || ip netns add "$CAGE"
-ip netns exec "$CAGE" ip link set lo up
-if ip netns exec "$CAGE" ip -o link show | grep -qv ': lo:' || ip netns exec "$CAGE" ip route show | grep -q .; then
-  echo "fsuae-native[$TILE]: namespace $CAGE has more than loopback — refusing" >&2
-  exit 1
-fi
 
 # --- Xvfb: pinned display, atomically claimed -------------------------------
 XPID="$(cat "$BASE/xvfb.pid" 2>/dev/null || true)"
@@ -133,7 +119,8 @@ if [ -n "$XPID" ] && [ "$(readlink "/proc/$XPID/exe" 2>/dev/null)" = "$(command 
 else
   # shellcheck source=/dev/null
   source /usr/local/bin/xvfb-alloc 2>/dev/null || source "$(dirname "$0")/../../scripts/lib/xvfb-alloc.sh"
-  xvfb_alloc --display "${DISP#:}" --screen "${GEOM}x24" --pidfile "$BASE/xvfb.pid" --no-trap
+  # The X server parses what the emulator sends: a user of its own, too.
+  xvfb_alloc --uid $((EMU_UID + 2048)) --display "${DISP#:}" --screen "${GEOM}x24" --pidfile "$BASE/xvfb.pid" --no-trap
   [ ":${XVFB_DISPLAY#:}" = ":${DISP#:}" ] || {
     echo "fsuae-native[$TILE]: allocator gave $XVFB_DISPLAY, wanted $DISP" >&2
     exit 1
@@ -144,14 +131,16 @@ fi
 # UFS carries no dirty flag we can repair from the host, so the golden must
 # have been captured from a CLEANLY HALTED guest; a golden taken from a killed
 # emulator makes every visitor's boot run fsck (~4 min instead of ~2).
-mkdir -p "$BASE/work"
+# The emulator runs as its own user (docs/lab/ISOLATION.md): $BASE/emu is its
+# directory, and it sees that directory AS $BASE.
+rm -rf -- "$BASE/emu" "$BASE/work"
+mkdir -p "$BASE/emu/work"
 GOLD_HDF="$BASE/disk/amix-system.hdf.golden"
 [ -f "$GOLD_HDF" ] || {
   echo "fsuae-native[$TILE]: no golden HDF at $GOLD_HDF" >&2
   exit 1
 }
-rm -f "$BASE/work/amix-system.hdf"
-cp --reflink=auto --sparse=always "$GOLD_HDF" "$BASE/work/amix-system.hdf"
+cp --reflink=auto --sparse=always "$GOLD_HDF" "$BASE/emu/work/amix-system.hdf"
 
 export DISPLAY="$DISP"
 export LIBGL_ALWAYS_SOFTWARE=1 # no GPU: llvmpipe or FS-UAE gets no GL context
@@ -167,7 +156,8 @@ W="${GEOM%x*}" H="${GEOM#*x}"
 # governs the chipset console the visitor sees during the ~90 s boot (the
 # default 692x540 crop would draw it scaled; the pinned crop is the console's
 # own rectangle) -- it has no effect once the board owns the display.
-nohup ip netns exec "$CAGE" "$BIN" \
+nohup kh-emu-run --dir "$BASE" --work --forward "$X_PORT" --rw "/tmp/.X11-unix/X${DISP#:}" \
+  --env DISPLAY --env LIBGL_ALWAYS_SOFTWARE --env ALSOFT_DRIVERS --ro "$(dirname "$(dirname "$BIN")")" "$TILE" -- "$BIN" \
   --amiga_model=A3000 \
   --kickstart_file="$KICK" \
   --motherboard_ram=16384 \
@@ -184,10 +174,6 @@ nohup ip netns exec "$CAGE" "$BIN" \
   --stdout=1 \
   >"$BASE/fs-uae.log" 2>&1 &
 echo $! >"$PIDFILE"
-nohup socat "TCP-LISTEN:$X_PORT,bind=127.0.0.1,reuseaddr,fork,nodelay" \
-  EXEC:"ip netns exec $CAGE socat STDIO TCP\\:127.0.0.1\\:$X_PORT\\,nodelay" \
-  >"$BASE/x11-relay.log" 2>&1 &
-echo $! >"$RELAY_PIDFILE"
 
 for _ in $(seq 1 40); do
   kill -0 "$(cat "$PIDFILE")" 2>/dev/null || {

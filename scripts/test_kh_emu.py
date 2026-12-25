@@ -55,6 +55,11 @@ class QemuPlanTest(unittest.TestCase):
         p = planned("-netdev", "user,id=n,restrict=on,hostfwd=tcp:127.0.0.1:5807-:22")
         self.assertEqual((p.ports, p.inet), ([5807], True))
 
+    def test_a_reached_port_needs_no_restrict(self) -> None:
+        self.assertEqual(planned("-netdev", "user,id=n,ipv6=off", reach=[6610]).ports, [])
+        with self.assertRaises(plan.PlanError):
+            planned("-netdev", "user,id=n,ipv6=off")
+
     def test_refused(self) -> None:
         for args in (
             ("-virtfs", "local,path=/"),
@@ -164,6 +169,15 @@ class HelperTest(unittest.TestCase):
 
 
 class CommandLineTest(unittest.TestCase):
+    def test_named_network(self) -> None:
+        def made(*args: str) -> plan.Plan:
+            return cli.make_plan(*cli.parse(["--slot", "7", "--dir", "/d", *args, "x", "--", "/usr/bin/env"]))
+
+        self.assertTrue(made("--netns", "x-rn", "--dev", "/dev/net/tun").inet)
+        for args in (["--dev", "/dev/net/tun"], ["--netns", "../1"], ["--netns", "x-rn", "--reach", "80"]):
+            with self.assertRaises(plan.PlanError):
+                made(*args)
+
     def test_slot_comes_from_the_station_port(self) -> None:
         options, command = cli.parse(["x", "--", "qemu-system-i386", "-m", "4"])
         self.assertEqual(command, ["qemu-system-i386", "-m", "4"])

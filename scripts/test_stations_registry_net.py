@@ -48,7 +48,7 @@ class LauncherNetworkTest(unittest.TestCase):
         self.assertEqual(problems("  $NETDEV \\\n", before='NETDEV="-netdev user,id=n0"\n'), 1)
         self.assertEqual(problems("  $LOADVM \\\n", before='LOADVM="-loadvm golden"\n'), 1)
 
-    def test_registry_arguments_and_guestfwd(self) -> None:
+    def test_registry_arguments_and_reach(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             errors: list[str] = []
@@ -56,16 +56,18 @@ class LauncherNetworkTest(unittest.TestCase):
             vn.validate_net([row], errors, root)
             self.assertEqual(len(errors), 1)
             (root / "t").mkdir()
-            net = "  -netdev user,id=n0,restrict=on,ipv6=off,guestfwd=tcp:10.0.2.9:80-cmd:true \\\n"
-            (root / "t/qemu-streamhost.sh").write_text(HEAD + net + TAIL)
+            net = "nohup kh-emu-run --reach 6610 t -- qemu-system-i386 -netdev user,id=n0,ipv6=off \\\n"
+            (root / "t/qemu-streamhost.sh").write_text(net + TAIL)
             errors = []
             vn.validate_net([], errors, root)
             self.assertEqual(len(errors), 1)
+            self.assertIn("REACH", errors[0])
 
-    def test_a_guestfwd_needs_ipv6_off(self) -> None:
-        net = '  -netdev user,id=n0,restrict=on%s,guestfwd=tcp:10.0.2.2:80-cmd:"$DIAL" -device e1000,netdev=n0 \\\n'
-        self.assertEqual(problems(net % ""), 1)
-        self.assertEqual(problems(net % ",ipv6=off"), 0)
+    def test_reach_is_the_only_opening(self) -> None:
+        net = "kh-emu-run %s t -- qemu-system-i386 -netdev user,id=n0%s \\\n"
+        for args, expected in ((("--reach 80", ",ipv6=off"), 0), (("--reach 80", ""), 1), (("--work", ",ipv6=off"), 1)):
+            self.assertEqual(len(vn.launcher_problems(net % args + TAIL)), expected, args)
+        self.assertEqual(problems("  -netdev user,id=n0,restrict=on,ipv6=off,guestfwd=tcp:10.0.2.2:80-cmd:x \\\n"), 1)
 
     def test_control_ports_are_unix_sockets(self) -> None:
         net = "  -nic none \\\n"

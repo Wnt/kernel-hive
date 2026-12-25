@@ -1,0 +1,65 @@
+#!/bin/bash
+# kh-emu-netns — a network namespace with one tap in it, for an emulator that
+# opens its tap by name (MAME, es40). docs/lab/ISOLATION.md.
+#
+#   kh-emu-netns up <namespace> <host interface> <tap> <uid>
+#   kh-emu-netns down <namespace> <host interface>
+#
+# The emulator, a plain user, may attach to that tap and to nothing else:
+#
+#   emulator - <tap> - br0 - up0  ==veth==  <host interface> - the station's bridge
+#              '---- <namespace> ----'      '------------- labhost --------------'
+#
+# The host interface is left down and on no bridge: the station's own
+# rn-tapnet.sh, run after this, puts it where it belongs behind its guard chain.
+# Run before every start; what is already right is left alone.
+set -euo pipefail
+
+die() {
+  echo "kh-emu-netns: $*" >&2
+  exit 1
+}
+
+up() {
+  local ns="$1" host="$2" tap="$3" uid="$4"
+  [ "$uid" -ge 400000 ] || die "uid $uid is not an emulator's"
+  [ "${#host}" -le 15 ] && [ "${#tap}" -le 15 ] || die "interface name longer than 15 characters"
+  [ -e "/run/netns/$ns" ] || ip netns add "$ns"
+  local in=(ip -n "$ns")
+  # Before any link exists: the namespace itself speaks neither IPv6 nor IPv4.
+  ip netns exec "$ns" sysctl -qw net.ipv6.conf.all.disable_ipv6=1 net.ipv6.conf.default.disable_ipv6=1
+  "${in[@]}" link set lo up
+  if ! "${in[@]}" link show up0 >/dev/null 2>&1 || [ ! -e "/sys/class/net/$host" ]; then
+    # The tap or veth of an unconfined start, or half of an earlier pair.
+    [ ! -e "/sys/class/net/$host" ] || ip link del dev "$host"
+    ip link add "$host" type veth peer name up0 netns "$ns"
+    # A segment handed over with its checksum still to be filled in is lost on the way to a tap.
+    ethtool -K "$host" tx off tso off gso off >/dev/null
+    ip netns exec "$ns" ethtool -K up0 tx off tso off gso off >/dev/null
+  fi
+  "${in[@]}" link show br0 >/dev/null 2>&1 ||
+    "${in[@]}" link add br0 type bridge stp_state 0 forward_delay 0 mcast_snooping 0
+  if [ "$("${in[@]}" -d tuntap show 2>/dev/null | sed -n "s/^$tap: .* user \([0-9]*\).*/\1/p")" != "$uid" ]; then
+    "${in[@]}" link del dev "$tap" 2>/dev/null || true
+    "${in[@]}" tuntap add dev "$tap" mode tap user "$uid"
+  fi
+  local link
+  for link in up0 "$tap"; do
+    "${in[@]}" link set dev "$link" master br0
+    "${in[@]}" link set dev "$link" up
+  done
+  "${in[@]}" link set dev br0 up
+  [ -z "$("${in[@]}" -o addr show scope global)$("${in[@]}" route show)" ] || die "$ns has an address or a route of its own"
+  echo "kh-emu-netns: $ns: $tap (user $uid) joined to $host"
+}
+
+down() {
+  ip netns del "$1" 2>/dev/null || true
+  [ ! -e "/sys/class/net/$2" ] || ip link del dev "$2"
+}
+
+[ "$(id -u)" = 0 ] || die "must run as root"
+case "${1:-}/$#" in
+  up/5 | down/3) "$@" ;;
+  *) sed -n '2,18p' "$0" >&2 && exit 2 ;;
+esac

@@ -90,8 +90,8 @@ the station directory (it then sets `ES40_SERIAL_BREAK_MENU=1`). No fifo, no key
 
 ## Network (2026-08-17)
 
-The device set gained a **`dec21143`** at `pci0.4` (pcap backend on the
-host-only veth `tru64-h`/`tru64-g`), which is a DEVICE-SET change: it orphans
+The device set gained a **`dec21143`** at `pci0.4` (now on the tap
+`tru64-g` in the namespace `tru64-rn`), which is a DEVICE-SET change: it orphans
 any checkpoint baked before it, so the checkpoint was re-baked from a cold boot
 of the checkpoint DISK with the NIC present.
 

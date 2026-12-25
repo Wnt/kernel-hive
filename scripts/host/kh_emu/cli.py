@@ -50,7 +50,10 @@ def parse(argv: list[str]) -> tuple[argparse.Namespace, list[str]]:
     p.add_argument("--forward", action="append", type=int, default=[], metavar="PORT", help="serve 127.0.0.1:PORT")
     p.add_argument("--dev", action="append", default=[], metavar="NODE", help="also give this device")
     p.add_argument("--env", action="append", default=[], metavar="NAME", help="also pass this variable")
-    p.add_argument("--net", choices=("none", "inherit"), default="none", help="inherit: the caller's own namespace")
+    p.add_argument("--netns", default="", metavar="NAME", help="join this named network namespace")
+    p.add_argument("--reach", action="append", type=int, default=[], metavar="PORT", help="let it dial 127.0.0.1:PORT")
+    p.add_argument("--pty", action="store_true", help="give it pseudo-terminals of its own")
+    p.add_argument("--stdin", action="store_true", help="keep the launcher's standard input")
     p.add_argument("--explain", action="store_true", help="print what it would get and exit")
     options = p.parse_args(argv[:cut])
     if not argv[cut + 1 :]:
@@ -94,12 +97,19 @@ def make_plan(options: argparse.Namespace, command: list[str]) -> Plan:
         ports=list(options.forward),
         exports=list(options.export),
         work=os.path.join(directory, "emu") if options.work else "",
-        net=options.net,
+        netns=options.netns,
+        reach=list(options.reach),
+        pty=options.pty,
+        stdin=options.stdin,
     )
+    if "/dev/net/tun" in plan.devices and not plan.netns:
+        raise PlanError("--dev /dev/net/tun is for a tap in a --netns; QEMU's taps need no option")
+    if plan.netns and (not re.fullmatch(r"[A-Za-z0-9_-]+", plan.netns) or plan.reach):
+        raise PlanError("--netns takes a name from `ip netns`, and not with --reach")
     with open(binary, "rb") as f:
         has_seccomp = b"libseccomp.so" in f.read()
     build(plan, os.getcwd(), dict(os.environ), options.env, has_seccomp)
-    plan.inet = plan.inet or bool(plan.ports) or plan.net == "inherit"
+    plan.inet = plan.inet or bool(plan.ports or plan.reach or plan.netns)
     return plan
 
 
@@ -163,14 +173,17 @@ def loopback_up() -> None:
 
 def isolate(plan: Plan) -> None:
     flags = os.CLONE_NEWNS | os.CLONE_NEWIPC | os.CLONE_NEWUTS | os.CLONE_NEWCGROUP
-    if plan.net == "none":
+    if plan.netns:
+        namespace = os.open(f"/run/netns/{plan.netns}", os.O_RDONLY | os.O_CLOEXEC)
+        if os.path.sameopenfile(namespace, own := os.open("/proc/1/ns/net", os.O_RDONLY | os.O_CLOEXEC)):
+            raise PlanError(f"--netns {plan.netns}: that is labhost's own network")
+        os.setns(namespace, os.CLONE_NEWNET)
+        os.close(namespace), os.close(own)
+    else:
         flags |= os.CLONE_NEWNET
-    elif os.stat("/proc/self/ns/net").st_ino == os.stat("/proc/1/ns/net").st_ino:
-        raise PlanError("--net inherit: started in labhost's own network, not in a station's")
     os.unshare(flags)
     socket.sethostname("museum")
-    if plan.net == "none":
-        loopback_up()
+    loopback_up()
 
 
 def prctl(option: int, *args: int) -> None:
@@ -207,24 +220,31 @@ def keep_only(fds: list[int]) -> None:
                 os.set_inheritable(int(name), int(name) in fds)
 
 
-def start_relay(plan: Plan, pid: int, listeners: list[socket.socket], rules: seccomp.Filter) -> None:
+def start_relay(
+    uid: int, pid: int, rules: seccomp.Filter, listeners: list[socket.socket], later: socket.socket | None = None
+) -> None:
+    """A relay in the network this process is in now; `later` brings listeners of another one."""
     pidfd = os.pidfd_open(pid)
+    ours = [*listeners, *([later] if later else [])]
     if helpers.detach():
         try:
-            keep = {pidfd, *(s.fileno() for s in listeners)}
+            keep = {pidfd, *(s.fileno() for s in ours)}
             for name in os.listdir("/proc/self/fd"):
                 if int(name) > 2 and int(name) not in keep:
                     with contextlib.suppress(OSError):
                         os.close(int(name))
             name = ctypes.create_string_buffer(b"kh-emu-relay")
             _libc.prctl(_SET_NAME, name, 0, 0, 0)
-            drop(plan.relay_uid, [], rules)
-            helpers.relay(pidfd, listeners)
+            drop(uid, [], rules)
+            if later:
+                listeners = [socket.socket(fileno=fd) for fd in socket.recv_fds(later, 1, 16)[1]]
+            if listeners:
+                helpers.relay(pidfd, listeners)
         finally:
             os._exit(0)
     os.close(pidfd)
-    for listener in listeners:
-        listener.close()
+    for each in ours:
+        each.close()
 
 
 def start(plan: Plan) -> None:
@@ -238,7 +258,13 @@ def start(plan: Plan) -> None:
     if plan.pidfile:
         with contextlib.suppress(FileNotFoundError):
             os.unlink(plan.pidfile)
-    rules = seccomp.Filter(plan.inet, "/dev/kvm" in plan.devices, os.environ.get("KH_EMU_SECCOMP") == "log")
+    rules = seccomp.Filter(
+        plan.inet,
+        "/dev/kvm" in plan.devices,
+        os.environ.get("KH_EMU_SECCOMP") == "log",
+        tap="/dev/net/tun" in plan.devices,
+        pty=plan.pty,
+    )
     if (plan.pidfile or plan.exports) and helpers.detach():
         try:
             helpers.attend(pid, plan.program, plan.pidfile, plan.work, plan.directory, plan.exports, plan.uid)
@@ -246,14 +272,23 @@ def start(plan: Plan) -> None:
             os._exit(0)
     fds = [open_fd(kind, name, plan.uid) for kind, name in plan.fds]
     listeners = [listen_port(port) for port in dict.fromkeys(plan.ports)]
+    if plan.reach:
+        channel, theirs = socket.socketpair()
+        start_relay(plan.relay_uid, pid, rules, [], theirs)
     isolate(plan)
+    if plan.reach:
+        inside = [listen_port(port) for port in dict.fromkeys(plan.reach)]
+        socket.send_fds(channel, [b"x"], [s.fileno() for s in inside])
+        for each in (*inside, channel):
+            each.close()
     built = view.View(plan)
     built.build()
     groups = sorted({os.stat(device).st_gid for device in plan.devices} - {0})
     built.enter()
     if listeners:
-        start_relay(plan, pid, listeners, rules)
-    os.dup2(os.open("/dev/null", os.O_RDONLY), 0)
+        start_relay(plan.relay_uid, pid, rules, listeners)
+    if not plan.stdin:
+        os.dup2(os.open("/dev/null", os.O_RDONLY), 0)
     keep_only(fds)
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     argv = [re.sub(r"@FD(\d+)@", lambda m: str(fds[int(m[1])]), word) for word in plan.argv]

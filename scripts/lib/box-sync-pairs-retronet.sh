@@ -88,6 +88,7 @@ box_sync_add_retronet_pairs() {
   # (docs/lab/ISOLATION.md): one command and its Python package.
   local emu_file
   box_sync_add_pair kh-emu-run scripts/host/kh-emu-run /usr/local/bin/kh-emu-run exact repo
+  box_sync_add_pair kh-emu-netns scripts/host/kh-emu-netns /usr/local/bin/kh-emu-netns exact repo
   for emu_file in "$REPO"/scripts/host/kh_emu/*.py; do
     emu_file=${emu_file##*/}
     box_sync_add_pair "kh-emu-${emu_file%.py}" "scripts/host/kh_emu/$emu_file" "/usr/local/lib/kh-emu/kh_emu/$emu_file" exact repo
