@@ -32,6 +32,11 @@ PUBLIC_BIND = os.environ.get("PUBLIC_BIND", "127.0.0.1")
 PUBLIC_HOST = os.environ.get("PUBLIC_HOST", "")
 PUBLIC_ORIGIN = os.environ.get("PUBLIC_ORIGIN", f"https://{PUBLIC_HOST}" if PUBLIC_HOST else "")
 AUTH_STATE = Path(os.environ.get("AUTH_STATE", str(_HERE / "auth-state.json")))
+# The one directory the server may write to; auth-state.json beside the code is a link into it.
+STATE_DIR = AUTH_STATE.resolve().parent
+# Who plays what (serve/turns.py), kept across a restart, and two days of the host's meters.
+TURNS_STATE = Path(os.environ.get("TURNS_STATE", str(STATE_DIR / "turns.json")))
+HOSTLOAD_DB = Path(os.environ.get("HOSTLOAD_DB", str(STATE_DIR / "hostload.db")))
 AUTH_UI = Path(os.environ.get("AUTH_UI", str(_HERE / "authui")))
 # Interaction counters (serve/usage.py). Its OWN file: auth-state.json is the
 # irreplaceable account database and a counter written every few seconds has no

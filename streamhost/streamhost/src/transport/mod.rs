@@ -303,11 +303,14 @@ async fn handle_session(
     eprintln!("[transport] SESSION path={}", req.path());
     // Media-plane gate: an unticketed session is refused BEFORE accept() —
     // this session would otherwise carry the guest's input plane, not just video.
-    if let Err(why) = crate::session_ticket::admit(&cfg, req.path()) {
-        eprintln!("[transport] SESSION_REJECTED reason={why}");
-        req.forbidden().await;
-        return Ok(());
-    }
+    let grant = match crate::session_ticket::admit(&cfg, req.path()) {
+        Ok(grant) => grant,
+        Err(why) => {
+            eprintln!("[transport] SESSION_REJECTED reason={why}");
+            req.forbidden().await;
+            return Ok(());
+        }
+    };
     // The browser's trace id rides the session path's query string — the input
     // plane has no headers to carry it (contract §3). Parsed BEFORE accept so
     // the session span starts where the session does; `None` means this becomes
@@ -351,6 +354,20 @@ async fn handle_session(
         }
         None => None,
     };
+
+    // The visitor's turn has an end. Closing the connection ends every task of it.
+    tokio::spawn({
+        let conn = conn.clone();
+        async move {
+            tokio::select! {
+                () = grant.over() => {
+                    eprintln!("[transport] SESSION_OVER its time is up");
+                    conn.close(wtransport::VarInt::from_u32(0), b"time is up");
+                }
+                _ = conn.closed() => {}
+            }
+        }
+    });
 
     // Register this session with the ABR aggregate (T_STATS reports fold in here).
     let sess_id = abr.register();
@@ -398,6 +415,7 @@ async fn handle_session(
         skip_count: congestion_skips.clone(),
         strace: strace.clone(),
         sess_id,
+        view_only: grant.view_only,
     });
 
     // Bundle for the two reliable-input acceptors below (input_stream.rs):
@@ -414,13 +432,17 @@ async fn handle_session(
     // interleaved as length-prefixed records. Kept running unconditionally
     // so an old UI still drives input; a client that uses per-type uni
     // streams simply never opens a bidi, so this idles harmlessly.
-    spawn_bi_readers(conn.clone(), input_ctx.clone(), strace.clone());
+    if !grant.view_only {
+        spawn_bi_readers(conn.clone(), input_ctx.clone(), strace.clone());
+    }
 
     // PER-TYPE reliable input (HOL avoidance): the client opens ONE
     // unidirectional reliable stream PER input class (ICLASS_KEY/BUTTON/
     // WHEEL/CONTROL), each a retransmit-isolated class so one can't stall
     // another. Always on -- the shipped UI opens these unconditionally.
-    spawn_uni_readers(conn.clone(), input_ctx, strace.clone());
+    if !grant.view_only {
+        spawn_uni_readers(conn.clone(), input_ctx, strace.clone());
+    }
 
     // ---- audio: one Opus packet per uni-stream (kind=2) ----
     if let Some(audio) = audio {

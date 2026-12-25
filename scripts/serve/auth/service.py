@@ -89,6 +89,7 @@ class AuthService:
         # helpers; the switch is a satellite of this service, not a peer.
         from .anon_plane import AnonPlane
         from .collection import CollectionSwitch
+        from .limits import Limits
         from .tickets import WalkinTickets
         from .walkin import WalkinService
 
@@ -100,6 +101,7 @@ class AuthService:
         self.anon = AnonPlane()
         self.walkin = WalkinService(self.store, self.ceremonies, tickets=self.walkin_tickets, anon=self.anon)
         self.collection = CollectionSwitch(self.store)
+        self.limits = Limits(self.store)
 
     # ---- bootstrap ---------------------------------------------------------
 

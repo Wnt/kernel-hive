@@ -34,6 +34,8 @@ VIEWER_PATHS = frozenset(
         # The museum's shared totals, and who is printing on hpm477.
         "/usage/stations.json",
         "/print-activity",
+        # Whose turn it is at a station (serve/capacity.py).
+        "/turn",
     }
 )
 #: Every feature of the emulated printer is for every invited visitor (mfp_route.py).
@@ -61,6 +63,8 @@ GUEST_PATHS = frozenset(
         "/traces",
         "/logs",
         "/coverage",
+        # Whose turn it is at a station.
+        "/turn",
     }
 )
 #: `/walkin/play/<os>` is a published address; the app sends it on to `/os/<os>`.

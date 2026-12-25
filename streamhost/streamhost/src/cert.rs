@@ -139,6 +139,7 @@ pub fn publish(cfg: &Config, b: &CertBundle) -> Result<()> {
             "mtuDiscovery": false,
         },
         "wireVersion": 3,
+        "ticket": crate::session_ticket::VERSION,
         "pointer": cfg.input_backend.pointer_mode(),
         "inputBackend": cfg.input_backend.as_str(),
         "audio": cfg.audio,

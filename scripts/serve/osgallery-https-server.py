@@ -21,6 +21,8 @@ Serves:
                                    into the SPA fallback — unless WALKIN_REGISTRY
                                    names a directory. Who may reach it is the
                                    /admin switch's answer, floored by WALKIN_OPEN.
+  POST /turn                    -> whose turn it is at a station, for the page that has
+                                   it open (capacity.py; the switches: /admin/capacity)
   GET /healthz                  -> "ok"
   POST /restore/<osId>          -> reset ONE tile to its golden fixture (no token —
                                    LAN-gated + non-destructive): runs reset-tile.sh <osId>,
@@ -111,6 +113,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 # The auth package sits beside this file, which systemd starts by absolute path
 # rather than as a module, so its directory is not on sys.path by default.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import capacity  # noqa: E402  (/turn: whose turn it is, and the load guard)
 import clientcmd  # noqa: E402
 import clientlog  # noqa: E402
 import deploy_hint  # noqa: E402
@@ -153,6 +156,7 @@ from static_files import MIME  # noqa: E402
 # handlers reach them as module globals.
 AUTH = None
 STREAM_KEY = b""
+CAPACITY = capacity.Capacity()
 # The four telemetry stores and the sink that writes to one of them, built as a
 # group by serve/telemetry_stores.py — the same seam, and for the same reason,
 # as the route group in telemetry_routes.py: this file sits on the 600-line hard
@@ -317,6 +321,11 @@ class H(http_guard.GuardedHandler):
             if walkin_plane.dispatch(self, path, "POST", AUTH, PUBLIC_ORIGIN):
                 return
 
+        if path == "/turn":
+            return CAPACITY.handle(self, AUTH)
+        if CAPACITY.refuses(self, AUTH, path):
+            return self._send(423, json.dumps({"error": "not your turn"}), MIME[".json"], cache=False)
+
         # Platform WebRTC signaling: every known station routes to the ONE
         # generic bridge by station id (see webrtc.handle_offer).
         if path.startswith("/webrtc/") and path.endswith("/offer"):
@@ -399,7 +408,10 @@ class H(http_guard.GuardedHandler):
 
         if path.startswith("/signal/") and path.endswith(".json"):
             tile = path[len("/signal/") : -len(".json")]
-            return signal_route.serve_tile(self, tile, STREAM_KEY)
+            admitted = CAPACITY.admit(self, AUTH, tile)
+            if not admitted.ok:
+                return self._send(423, json.dumps(admitted.answer), MIME[".json"], cache=False)
+            return signal_route.serve_tile(self, tile, STREAM_KEY, admitted)
 
         # ---- static UI ----
         return static_files.serve_static(self, path)
@@ -423,6 +435,13 @@ def _bind_collection(auth):
     """The visitor sign-in switch (auth/collection.py), asked on every request."""
     gate.COLLECTION = audience.Collection(WEBROOT / "gallery-manifest.json", auth.collection.is_open)
     mfp_route.GUESTS = auth.collection.is_open
+
+
+def _bind_capacity(auth):
+    """The two switches for a full museum (auth/limits.py) and the host's meters."""
+    CAPACITY.start(auth.limits)
+    auth_routes.bind_capacity(CAPACITY)
+    walkin_plane.HOST_FULL = CAPACITY.host_full
 
 
 def _start_public_listener():
@@ -458,6 +477,7 @@ def _start_public_listener():
         )
 
     _bind_collection(AUTH)
+    _bind_capacity(AUTH)
     srv = ThreadingHTTPServer((PUBLIC_BIND, PUBLIC_PORT), PublicH)
     threading.Thread(target=srv.serve_forever, daemon=True, name="public-listener").start()
     sys.stderr.write(

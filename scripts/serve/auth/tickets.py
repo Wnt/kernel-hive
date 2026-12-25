@@ -35,6 +35,21 @@ def mint(key: bytes, tile: str, ttl_secs: int = DEFAULT_TTL_SECS) -> str:
     return f"/wt/{exp}.{nonce}.{sig}"
 
 
+def mint_until(key: bytes, tile: str, until: int, view: bool, ttl_secs: int = DEFAULT_TTL_SECS) -> str:
+    """A ticket whose SESSION ends too, at `until`, or that only watches.
+
+    The five-minute expiry above is about opening a session. This second form also
+    tells the station when to close it, and `view` that its input is to be ignored.
+    Only a station that publishes `"ticket": 2` in its signaling.json reads it; an
+    older daemon refuses it as malformed (session_ticket.rs)."""
+    exp = int(time.time()) + ttl_secs
+    nonce = secrets.token_urlsafe(9)
+    mode = "v" if view else "p"
+    msg = f"v2|{tile}|{exp}|{nonce}|{until}|{mode}".encode()
+    sig = base64.urlsafe_b64encode(hmac.new(key, msg, hashlib.sha256).digest()).rstrip(b"=").decode("ascii")
+    return f"/wt/{exp}.{nonce}.{sig}.{until}.{mode}"
+
+
 class WalkinTickets:
     """The outstanding walk-in tickets, so the switch can revoke them.
 

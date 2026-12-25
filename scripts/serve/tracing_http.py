@@ -96,6 +96,8 @@ _LITERAL = frozenset(
         "/auth/walkin/drain",
         "/auth/walkin/purge",
         "/auth/collection/access",
+        "/auth/capacity/limits",
+        "/auth/capacity/history",
     }
 )
 
