@@ -73,7 +73,7 @@ function One({ ref, visit, stationName, onOpen, onClose }: {
         <button type="button" className="wa-btn wa-btn--secondary" onClick={onClose}>Close</button>
       </header>
       <p className="wa-note">
-        {countryName(visit.country)}, {visit.device}, came by {cameBy(visit)}, stayed {span(visit.last - visit.start)}.
+        {countryName(visit.country)}, {visit.device}, came by {cameBy(visit)} to {visit.host || 'an unknown address'}, stayed {span(visit.last - visit.start)}.
         {visit.others.length > 1 && <> This is the {nth(visit.nth)} of {visit.others.length} visits:{visit.others.map((id, i) => <button key={id} type="button" className="vis-nth" aria-current={id === visit.id} onClick={() => onOpen(id)}>{i + 1}</button>)}</>}
       </p>
       {visit.stations.length > 0 && (

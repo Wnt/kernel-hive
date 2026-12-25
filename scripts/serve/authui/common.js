@@ -93,6 +93,21 @@ export async function getCredential(publicKey) {
   return payload;
 }
 
+/** What to say when a ceremony failed. Every passkey is bound to the museum's first address
+ *  (scripts/serve/hosts.py); a browser that refuses to use it on another one is sent there. */
+export function sayFailure(el, err, publicKey, cancelled) {
+  const home = publicKey?.rpId || publicKey?.rp?.id;
+  if (err.name !== 'SecurityError' || !home || home === location.hostname) {
+    say(el, err.name === 'NotAllowedError' ? cancelled : err.message, 'err');
+    return;
+  }
+  say(el, 'This browser can use a passkey only at the museum\u2019s first address. ', 'err');
+  const link = document.createElement('a');
+  link.href = `https://${home}/login`;
+  link.textContent = `Sign in at ${home}`;
+  el.append(link);
+}
+
 export function supported() {
   return !!(window.PublicKeyCredential && navigator.credentials);
 }

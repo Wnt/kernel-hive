@@ -12,7 +12,7 @@
 // The code is left in the address bar on purpose (the device-link page strips
 // its own, which lives 60 seconds): this link is meant to be kept and re-opened.
 
-import { api, createCredential, getCredential, say, supported } from '/ui/common.js';
+import { api, createCredential, getCredential, say, sayFailure, supported } from '/ui/common.js';
 
 const $ = (id) => document.getElementById(id);
 const msg = $('msg');
@@ -67,13 +67,15 @@ async function refresh() {
 $('signin').addEventListener('click', async () => {
   busy(true);
   say(msg, 'Waiting for your passkey…');
+  let publicKey;
   try {
-    const { ceremonyId, publicKey } = await api('/auth/login/begin', {});
+    const begun = await api('/auth/login/begin', {});
+    publicKey = begun.publicKey;
     const credential = await getCredential(publicKey);
-    await api('/auth/login/finish', { ceremonyId, credential });
+    await api('/auth/login/finish', { ceremonyId: begun.ceremonyId, credential });
     location.href = '/';
   } catch (err) {
-    say(msg, err.name === 'NotAllowedError' ? 'Passkey sign-in was cancelled.' : err.message, 'err');
+    sayFailure(msg, err, publicKey, 'Passkey sign-in was cancelled.');
     busy(false);
   }
 });
@@ -94,14 +96,16 @@ $('redeem').addEventListener('click', async () => {
     busy(false);
     return;
   } catch { /* not an invite (or not valid) — the ceremony below decides */ }
+  let publicKey;
   try {
-    const { ceremonyId, publicKey } = await api('/auth/redeem/begin', { code, name: $('name').value.trim() });
+    const begun = await api('/auth/redeem/begin', { code, name: $('name').value.trim() });
+    publicKey = begun.publicKey;
     say(msg, 'Now create a passkey for this gallery…');
     const credential = await createCredential(publicKey);
-    await api('/auth/redeem/finish', { ceremonyId, credential });
+    await api('/auth/redeem/finish', { ceremonyId: begun.ceremonyId, credential });
     location.href = '/';
   } catch (err) {
-    say(msg, err.name === 'NotAllowedError' ? 'Passkey creation was cancelled.' : err.message, 'err');
+    sayFailure(msg, err, publicKey, 'Passkey creation was cancelled.');
     busy(false);
   }
 });
@@ -145,16 +149,18 @@ async function enterOnLink(code) {
 $('inv-passkey').addEventListener('click', async () => {
   $('inv-passkey').disabled = true;
   say(msg, 'Waiting for this device to create a passkey…');
+  let publicKey;
   try {
     // The ordinary add-a-key pair, not a redemption: entering already made the
     // account and the session, so from here this is just a signed-in person
     // adding a credential.
-    const { ceremonyId, publicKey } = await api('/auth/passkeys/begin', {});
+    const begun = await api('/auth/passkeys/begin', {});
+    publicKey = begun.publicKey;
     const credential = await createCredential(publicKey);
-    await api('/auth/passkeys/finish', { ceremonyId, credential });
+    await api('/auth/passkeys/finish', { ceremonyId: begun.ceremonyId, credential });
     location.href = '/';
   } catch (err) {
-    say(msg, err.name === 'NotAllowedError' ? 'Passkey creation was cancelled.' : err.message, 'err');
+    sayFailure(msg, err, publicKey, 'Passkey creation was cancelled.');
     $('inv-passkey').disabled = false;
   }
 });

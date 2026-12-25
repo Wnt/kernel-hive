@@ -31,6 +31,19 @@ export function cameBy(pathname: string): string {
   return /^\/([a-z][a-z0-9-]{1,23})\/?$/i.exec(pathname)?.[1].toLowerCase() ?? '';
 }
 
+/** The museum's other address that sent the visitor here (scripts/serve/hosts.py), taken out of the
+ *  address bar, so that it is not in a link they copy. */
+function takeCame(): string {
+  const { pathname, search, hash } = window.location;
+  const rest = new URLSearchParams(search);
+  const came = rest.get('came') ?? '';
+  if (rest.has('came')) {
+    rest.delete('came');
+    window.history.replaceState(window.history.state, '', `${pathname}${rest.size > 0 ? `?${rest}` : ''}${hash}`);
+  }
+  return came;
+}
+
 let hall: 'no' | 'open' | 'told' = 'no';
 let tellHall = () => { /* nobody listens yet */ };
 
@@ -57,6 +70,7 @@ export function reportPresence(): () => void {
   let from = cameFrom(document.referrer, window.location.search);
   // Read now: the router soon puts the front page's own address in the bar.
   let via = cameBy(window.location.pathname);
+  let came = takeCame();
   let last = 0;
   let gathering = 0;
   const beat = (leaving = false) => {
@@ -68,13 +82,14 @@ export function reportPresence(): () => void {
     fetch('/visit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from, via, hall: inHall, did: telling.map(({ at, what, of, n }) => [Math.round((last - at) / 1000), what, of, n]), as: clientClass() }),
+      body: JSON.stringify({ from, via, came, hall: inHall, did: telling.map(({ at, what, of, n }) => [Math.round((last - at) / 1000), what, of, n]), as: clientClass() }),
       keepalive: leaving,
       credentials: 'same-origin',
       cache: 'no-store',
     }).then(() => {
       from = '';
       via = '';
+      came = '';
       if (inHall) hall = 'told';
     }, () => { done = [...telling, ...done].slice(0, MOST * 5); /* the next beat says it again */ });
   };

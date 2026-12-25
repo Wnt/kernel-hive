@@ -117,6 +117,7 @@ import capacity  # noqa: E402  (/turn: whose turn it is, and the load guard)
 import clientcmd  # noqa: E402
 import clientlog  # noqa: E402
 import deploy_hint  # noqa: E402
+import hosts  # noqa: E402  (the museum's addresses, and which of them send on)
 import http_guard  # noqa: E402  (framing, path, origin and header rules for every request)
 import logsink  # noqa: E402
 import mfp_route  # noqa: E402  (/mfp/<station>/ hardware plane)
@@ -318,11 +319,11 @@ class H(http_guard.GuardedHandler):
             return self._send(403, json.dumps({"error": "bad origin"}), MIME[".json"], cache=False)
 
         if self.public:
-            if auth_routes.dispatch(self, path, "POST", AUTH, PUBLIC_ORIGIN):
+            if auth_routes.dispatch(self, path, "POST", AUTH, hosts.origin(self.headers)):
                 return
             if not self._public_gate(path):
                 return
-            if walkin_plane.dispatch(self, path, "POST", AUTH, PUBLIC_ORIGIN):
+            if walkin_plane.dispatch(self, path, "POST", AUTH, hosts.origin(self.headers)):
                 return
 
         if STATIONS.refuses(self, path):
@@ -356,7 +357,7 @@ class H(http_guard.GuardedHandler):
             # here we additionally require the report to have been sent BY the
             # gallery, so no other site can spend a visitor's cookie inflating
             # their score. The LAN listener has neither notion and needs neither.
-            if self.public and self.headers.get("Origin") != PUBLIC_ORIGIN:
+            if self.public and self.headers.get("Origin") != hosts.origin(self.headers):
                 return self._send(403, json.dumps({"error": "bad origin"}), MIME[".json"], cache=False)
             user = AUTH.user_for_token(auth_routes.session_token(self)) if (self.public and AUTH) else None
             return usage.handle_post(
@@ -364,7 +365,7 @@ class H(http_guard.GuardedHandler):
             )
 
         # The analytics plane's routes, as a group (serve/telemetry_routes.py).
-        if telemetry_routes.dispatch(self, path, "POST", TELEMETRY, PUBLIC_ORIGIN):
+        if telemetry_routes.dispatch(self, path, "POST", TELEMETRY, hosts.origin(self.headers)):
             return
 
         if path == "/clientcmd/admin":  # enqueue a command for polling UI tabs.
@@ -386,13 +387,15 @@ class H(http_guard.GuardedHandler):
     def do_GET(self):
         path = unquote(urlparse(self.path).path)
         if self.public:
-            if auth_routes.dispatch(self, path, "GET", AUTH, PUBLIC_ORIGIN):
+            if hosts.answer(self, path, lambda: AUTH.user_for_token(auth_routes.session_token(self))):
+                return
+            if auth_routes.dispatch(self, path, "GET", AUTH, hosts.origin(self.headers)):
                 return
             if CAPACITY.door.leads(path):  # the front page under another name (links.py)
                 return static_files.serve_static(self, "/")
             if not self._public_gate(path):
                 return
-            if walkin_plane.dispatch(self, path, "GET", AUTH, PUBLIC_ORIGIN):
+            if walkin_plane.dispatch(self, path, "GET", AUTH, hosts.origin(self.headers)):
                 return
             if path in ("/login", "/admin", "/account", "/link") or path.startswith("/ui/"):
                 return static_files.serve_auth_ui(self, path)
@@ -413,7 +416,7 @@ class H(http_guard.GuardedHandler):
         if path == "/usage/stations.json":
             return usage.serve_stations(self, USAGE)
 
-        if telemetry_routes.dispatch(self, path, "GET", TELEMETRY, PUBLIC_ORIGIN):
+        if telemetry_routes.dispatch(self, path, "GET", TELEMETRY, hosts.origin(self.headers)):
             return
 
         if path.startswith("/mfp/"):
@@ -485,7 +488,8 @@ def _start_public_listener():
         sys.stderr.write("[serve] FATAL: PUBLIC_PORT is set but PUBLIC_HOST is empty\n")
         sys.exit(1)
 
-    AUTH = AuthService(AUTH_STATE, rp_id=PUBLIC_HOST, rp_name="OS gallery", origin=PUBLIC_ORIGIN, usage=USAGE)
+    AUTH = AuthService(AUTH_STATE, rp_id=hosts.PASSKEY_HOST, rp_name="OS gallery", origin=PUBLIC_ORIGIN, usage=USAGE)
+    AUTH.ceremonies.allow(hosts.origins())
     token = AUTH.ensure_bootstrap()
     if token:
         # Printed once, to the server log, because it is the only way in until

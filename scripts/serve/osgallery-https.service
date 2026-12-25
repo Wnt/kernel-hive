@@ -71,7 +71,13 @@ Environment=GOLDEN_MANIFEST=/data/vms/streamhost/serve/golden-manifest.json
 # listener on :8443 is unaffected either way.
 Environment=PUBLIC_PORT=8081
 Environment=PUBLIC_BIND=127.0.0.1
-Environment=PUBLIC_HOST=gallery.example.com
+# The museum's addresses (scripts/serve/hosts.py): the main one, the one that every passkey is
+# bound to, and those that only send visitors on. With OLD_HOST_MOVES=1 the passkeys' address
+# sends on visitors who are not signed in there.
+Environment=PUBLIC_HOST=kernelhive.fi
+Environment=PASSKEY_HOST=gallery.example.com
+Environment=PUBLIC_ALIASES=kernelhive.net,kernelhive.org
+Environment=OLD_HOST_MOVES=0
 Environment=AUTH_STATE=/data/vms/streamhost/serve/state/auth-state.json
 Environment=USAGE_STATS=/data/vms/streamhost/serve/state/usage-stats.json
 Environment=ANALYTICS_DB=/data/vms/streamhost/serve/state/analytics.db

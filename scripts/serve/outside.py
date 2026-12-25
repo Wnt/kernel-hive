@@ -11,7 +11,7 @@ Nothing of a visitor goes out: the requests are this server's own.
 
   YouTube  with a key in KEYS, the Data API v3: every public video, with its comments.
            Without one, the channel's public feed: its 15 newest videos, no comments.
-           A video counts when its title or description names the museum's host.
+           A video counts when its title or description names one of the museum's hosts.
   GitHub   the public API, which needs no key.
 
 KEYS is a file on the box, {"youtube_api_key": "..."}, for root alone, and read again every
@@ -124,17 +124,17 @@ def from_api(key: str, get) -> list[dict]:
     return out
 
 
-def link_in(words: str, host: str) -> str:
+def link_in(words: str, hosts: tuple[str, ...]) -> str:
     """The front page's address in a description: `<host>/start` -> 'start'."""
-    got = re.search(re.escape(host) + r"/([a-z][a-z0-9-]{1,23})(?![\w/-])", words, re.I)
+    got = re.search(rf"(?:{'|'.join(map(re.escape, hosts))})" + r"/([a-z][a-z0-9-]{1,23})(?![\w/-])", words, re.I)
     return got.group(1).lower() if got else ""
 
 
 class Reader:
     """What the sites say now. A site that does not answer leaves its last numbers standing."""
 
-    def __init__(self, host: str, keys: Path = KEYS, get=fetch, clock=time.time):
-        self._host = host
+    def __init__(self, hosts: tuple[str, ...], keys: Path = KEYS, get=fetch, clock=time.time):
+        self._hosts = hosts
         self._keys = keys
         self._get = get
         self._clock = clock
@@ -151,13 +151,13 @@ class Reader:
         key = self._key()
         feed = f"https://www.youtube.com/feeds/videos.xml?channel_id={CHANNEL}"
         videos = from_api(key, self._get) if key else from_feed(self._get(feed))
-        ours = [v for v in videos if self._host.lower() in f"{v['title']} {v['words']}".lower()]
+        ours = [v for v in videos if any(host in f"{v['title']} {v['words']}".lower() for host in self._hosts)]
         return "api" if key else "feed", [
             {
                 "id": f"youtube:{v['id']}",
                 "kind": "video",
                 "title": v["title"][:200],
-                "link": link_in(v["words"], self._host),
+                "link": link_in(v["words"], self._hosts),
                 "published": v["published"],
                 "now": v["now"],
             }
@@ -168,7 +168,7 @@ class Reader:
         doc = json.loads(self._get(f"https://api.github.com/repos/{REPO}"))
         now = _numbers(stars=doc["stargazers_count"], forks=doc["forks_count"], watchers=doc.get("subscribers_count"))
         about = {"id": f"github:{REPO}", "kind": "repo", "title": REPO, "now": now}
-        link = link_in(doc.get("homepage") or "", self._host)
+        link = link_in(doc.get("homepage") or "", self._hosts)
         return "api", [{**about, "link": link, "published": _stamp(doc["created_at"])}]
 
     def read(self) -> None:

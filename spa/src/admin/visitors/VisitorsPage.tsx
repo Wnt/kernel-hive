@@ -205,6 +205,7 @@ export function VisitorsPage() {
                   <div className="vis-lists">
                     <Shares title="Countries" rows={report.countries} of={report.totals.visitors} nameOf={countryName} />
                     <Shares title="Devices" rows={report.devices} of={report.totals.visitors} nameOf={(name) => name[0].toUpperCase() + name.slice(1)} />
+                    <Shares title="Our own addresses" rows={report.hosts} of={report.totals.visitors} nameOf={(name) => name || 'Unknown'} />
                   </div>
                   {allTime && <AllTimeUse use={allTime} nameOf={stationName} />}
                 </>

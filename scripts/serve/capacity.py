@@ -38,13 +38,14 @@ from http.cookies import CookieError, SimpleCookie
 from urllib.parse import parse_qs, urlparse
 
 import hostload
+import hosts
 import mfp_route
 import signal_route
 import visits
 from auth import audience, gate
 from auth import routes as auth_routes
 from clientip import client_ip
-from config import HOSTLOAD_DB, PUBLIC_HOST, TURNS_STATE, VISITS_DB, WEBROOT
+from config import HOSTLOAD_DB, TURNS_STATE, VISITS_DB, WEBROOT
 from links import Links
 from static_files import MIME
 from turns import Turns
@@ -90,7 +91,7 @@ class Capacity:
         self.load = load
         self.saturation = None
         self.turns = Turns(self._turns_on, self.host_full, shared=SHARED)
-        self.door = visits.Door(None, PUBLIC_HOST)
+        self.door = visits.Door(None, hosts.ours())
         self._state = state
         #: What keeps a caller from a machine altogether (serve/station_access.py).
         self.closed = lambda _handler, _station: ""
@@ -100,7 +101,7 @@ class Capacity:
         self.limits = limits
         if self.load is None:
             self.load = hostload.HostLoad(HOSTLOAD_DB)
-        self.door.store = visits.Visits(VISITS_DB)
+        self.door.store = visits.Visits(VISITS_DB, before=hosts.PASSKEY_HOST)
         self.door.links = Links(limits.store, gate, WEBROOT)
         self.saturation = hostload.Saturation(self.load, limits.cpu_limit)
         self._restore()
@@ -208,7 +209,7 @@ class Capacity:
         return reply(200, out, {"Set-Cookie": who.cookie} if who.cookie else None)
 
     def visit(self, handler, auth) -> None:
-        """POST /visit {from, via, hall, did, as}: a page is open and looked at (serve/visits.py)."""
+        """POST /visit {from, via, came, hall, did, as}: a page is open and looked at (serve/visits.py)."""
         body, err = handler.read_json_body(4096)
         if err or not isinstance(body, dict):
             return handler._send(400, json.dumps({"error": "expected an object"}), MIME[".json"], cache=False)

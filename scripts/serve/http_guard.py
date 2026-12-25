@@ -27,7 +27,8 @@ import re
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import unquote, urlsplit
 
-from config import OSG_ADMIN_EVAL, PUBLIC_HOST, PUBLIC_ORIGIN, SIGNAL_HOST
+import hosts
+from config import OSG_ADMIN_EVAL, SIGNAL_HOST
 
 # The path characters that make "the path" mean two things to two readers.
 _ENCODED_SEPARATOR = re.compile(r"%(2f|5c)", re.IGNORECASE)
@@ -68,7 +69,7 @@ def same_origin(headers, public: bool, required: bool = False) -> bool:
     if origin is None:
         return not required
     if public:
-        return bool(PUBLIC_ORIGIN) and origin == PUBLIC_ORIGIN
+        return origin == hosts.origin(headers)
     try:
         host = urlsplit(origin).hostname
         own = urlsplit(f"//{headers.get('Host') or ''}").hostname
@@ -89,7 +90,7 @@ def _script_hashes(html: bytes) -> str:
     return " ".join(dict.fromkeys(hashes))
 
 
-def page_policy(html: bytes, path: str, public: bool) -> str:
+def page_policy(html: bytes, path: str, public_host: str) -> str:
     """The Content-Security-Policy of one HTML document.
 
     Scripts: the gallery's own files, and the inline scripts that are in the
@@ -97,10 +98,10 @@ def page_policy(html: bytes, path: str, public: bool) -> str:
     `unsafe-eval` is the operator's `clientcmd eval` (three/clientDebug.ts), so
     it follows OSG_ADMIN_EVAL and is never given to the admin pages or to the
     sign-in pages, which do not run that client.
-    Connections: the gallery itself and the stations' WebTransport ports."""
+    Connections: the gallery itself and the stations' WebTransport ports, under
+    `public_host`, the address the page came from ('' on the LAN)."""
     plain = path in ("/login", "/link", "/account") or path == "/admin" or path.startswith(("/admin/", "/ui/"))
     evaluate = " 'unsafe-eval'" if OSG_ADMIN_EVAL and not plain else ""
-    media_host = PUBLIC_HOST if public else SIGNAL_HOST
     return "; ".join(
         (
             "default-src 'self'",
@@ -109,7 +110,7 @@ def page_policy(html: bytes, path: str, public: bool) -> str:
             "img-src 'self' data: blob:",
             "media-src 'self' data: blob:",
             "font-src 'self' data:",
-            f"connect-src 'self' data: blob: https://{media_host}:*",
+            f"connect-src 'self' data: blob: https://{public_host or SIGNAL_HOST}:*",
             "worker-src 'self' blob:",
             "object-src 'none'",
             "base-uri 'none'",
@@ -175,7 +176,8 @@ class GuardedHandler(BaseHTTPRequestHandler):
             # button requestFullscreen()s from a direct user gesture).
             self.send_header("Permissions-Policy", "fullscreen=(self)")
             path = unquote(urlsplit(self.path).path)
-            self.send_header("Content-Security-Policy", page_policy(body, path, self.public))
+            host = hosts.served(self.headers) if self.public else ""
+            self.send_header("Content-Security-Policy", page_policy(body, path, host))
         elif ctype.startswith("image/svg"):
             self.send_header("Content-Security-Policy", _IMAGE_POLICY)
         if not cache:

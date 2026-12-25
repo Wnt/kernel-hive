@@ -52,6 +52,8 @@ export interface VisitRow {
   last: number;
   country: string;
   device: string;
+  /** The museum's own host name they came by. */
+  host: string;
   link: string;
   site: string;
   hall: boolean;
@@ -82,6 +84,8 @@ export interface VisitorReport {
   points: Bar[];
   countries: Named[];
   devices: Named[];
+  /** The museum's own host names they came by (scripts/serve/hosts.py). */
+  hosts: Named[];
   ways: Way[];
   steps: Steps;
   did: DeedKind[];
@@ -89,7 +93,7 @@ export interface VisitorReport {
   loyalty: Loyalty;
   /** Not there on a server that asks no other site. */
   outside?: Outside;
-  /** The museum's public host name. */
+  /** The museum's main host name. */
   host: string;
   stations: StationUse[];
   leftOut: { admin: number; robot: number };

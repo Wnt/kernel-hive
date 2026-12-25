@@ -7,7 +7,8 @@ Coarse on purpose, for the admin page at /admin/visitors:
     country, and is not stored;
   * a visit is one visitor without a pause of half an hour: when, the country, the
     kind of device, the site they came from (its host name only) or the front page's
-    address they came by (links.py), and whether the 3D hall opened for them;
+    address they came by (links.py), which of the museum's own host names they used
+    (hosts.py), and whether the 3D hall opened for them;
   * per quarter of an hour, visit and machine: seconds, clicks, key presses. How many,
     never which;
   * what a visit did, and when: walked, read a card, took a machine apart, sent a fax
@@ -29,6 +30,7 @@ import time
 
 import deeds
 import geo
+import hosts
 import visit_report
 from links import LinkError, link_of
 
@@ -48,12 +50,12 @@ _HOST = re.compile(r"[a-z0-9]([a-z0-9.-]{0,60}[a-z0-9])?")
 _ROBOT = re.compile(r"bot|crawl|spider|headless|preview|facebookexternalhit|curl|python", re.I)
 
 #: Columns that came after the first version, for a database from before them.
-_LATER = {"via": "TEXT NOT NULL DEFAULT ''", "hall": "INTEGER NOT NULL DEFAULT 0"}
+_LATER = {"via": "TEXT NOT NULL DEFAULT ''", "hall": "INTEGER NOT NULL DEFAULT 0", "host": "TEXT NOT NULL DEFAULT ''"}
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS visit(
   id INTEGER PRIMARY KEY, visitor TEXT NOT NULL, kind TEXT NOT NULL, start INTEGER NOT NULL, last INTEGER NOT NULL,
   country TEXT NOT NULL, device TEXT NOT NULL, source TEXT NOT NULL, waited INTEGER NOT NULL DEFAULT 0,
-  via TEXT NOT NULL DEFAULT '', hall INTEGER NOT NULL DEFAULT 0);
+  via TEXT NOT NULL DEFAULT '', hall INTEGER NOT NULL DEFAULT 0, host TEXT NOT NULL DEFAULT '');
 CREATE INDEX IF NOT EXISTS visit_last ON visit(last);
 CREATE INDEX IF NOT EXISTS visit_who ON visit(visitor, last);
 CREATE TABLE IF NOT EXISTS did(
@@ -79,14 +81,15 @@ def kind_of(role: str, agent: str, said: object) -> str:
     return "robot" if said == "probe" or not agent or _ROBOT.search(agent) else "visitor"
 
 
-def host_of(said: object, own: str) -> str:
+def host_of(said: object, own: tuple[str, ...]) -> str:
     """The site a visitor came from, as its page names it; '' for none and for this one."""
     host = said.lower().removeprefix("www.") if isinstance(said, str) else ""
-    return host if _HOST.fullmatch(host) and host != own else ""
+    return host if _HOST.fullmatch(host) and host not in own else ""
 
 
 class Visits:
-    def __init__(self, path, clock=time.time):
+    def __init__(self, path, clock=time.time, before=""):
+        """`before`: the one host name there was until they were told apart."""
         self._clock = clock
         self._lock = threading.Lock()
         self._db = sqlite3.connect(str(path), check_same_thread=False)
@@ -96,6 +99,9 @@ class Visits:
         there = {row[1] for row in self._db.execute("PRAGMA table_info(visit)")}
         for name in _LATER.keys() - there:
             self._db.execute(f"ALTER TABLE visit ADD COLUMN {name} {_LATER[name]}")
+        if "host" not in there:
+            self._db.execute("UPDATE visit SET host = ?", (before,))
+            self._db.commit()
         self._swept = 0.0
         #: visitor -> [visit, last heard, at which machine, when last at one]
         self._here: dict[str, list] = {}
@@ -113,20 +119,24 @@ class Visits:
         device,
         source="",
         via="",
+        host="",
+        came="",
         hall=False,
         station="",
         waiting=False,
         counts=None,
         did=None,
     ) -> None:
-        """One sign of life. `counts` is {station: (clicks, keys)}, `did` what deeds.said gives."""
+        """One sign of life. `host` is the address it was sent to, `came` the one that sent
+        the visitor on to it. `counts` is {station: (clicks, keys)}, `did` what deeds.said gives."""
         now = int(self._clock())
         visitor = hashlib.sha256(who.encode()).hexdigest()[:16]
         with self._lock:
             here = self._here.get(visitor) or self._stored(visitor)
             if here is None or now - here[1] > NEW_VISIT_SECS:
-                row = (visitor, kind, now, now, country, device, source)
-                sql = "INSERT INTO visit(visitor, kind, start, last, country, device, source) VALUES(?,?,?,?,?,?,?)"
+                row = (visitor, kind, now, now, country, device, source, host)
+                names = "visitor, kind, start, last, country, device, source, host"
+                sql = f"INSERT INTO visit({names}) VALUES(?,?,?,?,?,?,?,?)"
                 here = [self._db.execute(sql, row).lastrowid, now, "", 0]
             visit, last, at, at_time = here
             slot = now // SLOT_SECS * SLOT_SECS
@@ -149,8 +159,9 @@ class Visits:
                 "UPDATE visit SET last = ?, waited = max(waited, ?), hall = max(hall, ?),"
                 " kind = CASE WHEN kind = 'visitor' THEN ? ELSE kind END,"
                 " source = CASE WHEN source = '' THEN ? ELSE source END,"
-                " via = CASE WHEN via = '' THEN ? ELSE via END WHERE id = ?",
-                (now, int(waiting), int(hall), kind, source, via, visit),
+                " via = CASE WHEN via = '' THEN ? ELSE via END,"
+                " host = CASE WHEN ? != '' THEN ? ELSE host END WHERE id = ?",
+                (now, int(waiting), int(hall), kind, source, via, came, came, visit),
             )
             self._here[visitor] = here
             if now - self._swept > 3600:
@@ -262,13 +273,14 @@ class Visits:
 class Door:
     """Who a request is from, turned into a `seen`. Never fails the request."""
 
-    def __init__(self, store: Visits | None, own_host: str, links=None):
+    def __init__(self, store: Visits | None, own_hosts: tuple[str, ...], links=None):
         self.store = store
         #: The numbers of other sites (outside.py), once the server runs.
         self.outside = None
         #: The addresses of the front page (links.py), once the server runs.
         self.links = links
-        self.own_host = own_host.removeprefix("www.")
+        #: The museum's own names, the main one first.
+        self.own_hosts = own_hosts
 
     def note(self, handler, who, role: str, address: str, said: dict | None = None, **more) -> None:
         if self.store is None:
@@ -281,8 +293,10 @@ class Door:
                 kind=kind_of(role, agent, said.get("as")),
                 country=geo.country_code(address) or "",
                 device=device_of(agent),
-                source=host_of(said.get("from"), self.own_host),
+                source=host_of(said.get("from"), self.own_hosts),
                 via=link_of(said.get("via")) if self.leads(said.get("via")) else "",
+                host=hosts.served(handler.headers),
+                came=hosts.sent_by(said.get("came")),
                 hall=said.get("hall") is True,
                 did=deeds.said(said.get("did")),
                 **more,
@@ -312,7 +326,7 @@ class Door:
         doc = self.store.report(hours, self.links.all() if self.links else {}, way_of(body))
         if self.outside is not None:
             doc["outside"] = self.outside.report(doc["from"], doc["stepSeconds"], doc["to"])
-        return 200, {**doc, "host": self.own_host}
+        return 200, {**doc, "host": next(iter(self.own_hosts), "")}
 
     def visits(self, body: dict) -> tuple[int, dict]:
         """The visits of a range, or with `visit` everything about that one."""

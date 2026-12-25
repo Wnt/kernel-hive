@@ -24,6 +24,7 @@ import gzip
 import re
 from collections import OrderedDict
 from pathlib import Path
+from urllib.parse import quote
 
 from config import AUTH_PAGES, AUTH_UI, PUBLIC_ORIGIN, WEBROOT
 
@@ -412,9 +413,10 @@ def serve_static(handler, path):
     if pack:
         extra["Content-Encoding"] = "gzip"
 
-    if path == "/" and getattr(handler, "public", False):
-        # The front page has other addresses (links.py); search engines list this one.
-        extra["Link"] = f'<{PUBLIC_ORIGIN}/>; rel="canonical"'
+    if target.name == "index.html" and getattr(handler, "public", False):
+        # The front page has other addresses (links.py), and the museum other host names
+        # (hosts.py); search engines list this one.
+        extra["Link"] = f'<{PUBLIC_ORIGIN}{quote(path)}>; rel="canonical"'
 
     if _DRAFT_DOWNLOAD.fullmatch(path):
         extra["Content-Disposition"] = f'attachment; filename="{target.name}"'
