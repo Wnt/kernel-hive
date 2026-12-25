@@ -36,6 +36,7 @@ VIEWER_PATHS = frozenset(
         "/print-activity",
         # Whose turn it is at a station (serve/capacity.py).
         "/turn",
+        "/visit",
     }
 )
 #: Every feature of the emulated printer is for every invited visitor (mfp_route.py).
@@ -65,6 +66,7 @@ GUEST_PATHS = frozenset(
         "/coverage",
         # Whose turn it is at a station.
         "/turn",
+        "/visit",
     }
 )
 #: `/walkin/play/<os>` is a published address; the app sends it on to `/os/<os>`.

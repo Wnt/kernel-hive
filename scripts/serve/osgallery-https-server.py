@@ -323,6 +323,8 @@ class H(http_guard.GuardedHandler):
 
         if path == "/turn":
             return CAPACITY.handle(self, AUTH)
+        if path == "/visit":
+            return CAPACITY.visit(self, AUTH)
         if CAPACITY.refuses(self, AUTH, path):
             return self._send(423, json.dumps({"error": "not your turn"}), MIME[".json"], cache=False)
 
@@ -348,7 +350,9 @@ class H(http_guard.GuardedHandler):
             if self.public and self.headers.get("Origin") != PUBLIC_ORIGIN:
                 return self._send(403, json.dumps({"error": "bad origin"}), MIME[".json"], cache=False)
             user = AUTH.user_for_token(auth_routes.session_token(self)) if (self.public and AUTH) else None
-            return usage.handle_post(self, USAGE, user["id"] if user else None)
+            return usage.handle_post(
+                self, USAGE, user["id"] if user else None, also=lambda body: CAPACITY.used(self, user, body)
+            )
 
         # The analytics plane's routes, as a group (serve/telemetry_routes.py).
         if telemetry_routes.dispatch(self, path, "POST", TELEMETRY, PUBLIC_ORIGIN):

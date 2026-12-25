@@ -39,10 +39,11 @@ from urllib.parse import parse_qs, urlparse
 import hostload
 import mfp_route
 import signal_route
+import visits
 from auth import audience, gate
 from auth import routes as auth_routes
 from clientip import client_ip
-from config import HOSTLOAD_DB, TURNS_STATE
+from config import HOSTLOAD_DB, PUBLIC_HOST, TURNS_STATE, VISITS_DB
 from static_files import MIME
 from turns import Turns
 
@@ -76,6 +77,7 @@ class Admission:
 class _Visitor:
     id: str
     exempt: bool
+    role: str = "guest"
     #: A Set-Cookie header, when the browser had none yet.
     cookie: str = ""
 
@@ -86,6 +88,7 @@ class Capacity:
         self.load = load
         self.saturation = None
         self.turns = Turns(self._turns_on, self.host_full, shared=SHARED)
+        self.door = visits.Door(None, PUBLIC_HOST)
         self._state = state
         self._saved = ""
 
@@ -93,6 +96,7 @@ class Capacity:
         self.limits = limits
         if self.load is None:
             self.load = hostload.HostLoad(HOSTLOAD_DB)
+        self.door.store = visits.Visits(VISITS_DB)
         self.saturation = hostload.Saturation(self.load, limits.cpu_limit)
         self._restore()
         run(self.load, self._after_reading)
@@ -146,12 +150,12 @@ class Capacity:
 
     def _visitor(self, handler, user) -> _Visitor:
         if user:
-            return _Visitor(f"user:{user['id']}", user["role"] == "admin")
+            return _Visitor(f"user:{user['id']}", user["role"] == "admin", user["role"])
         visit = self._visit_id(handler)
         if visit:
             return _Visitor(f"guest:{visit}", False)
         visit = secrets.token_urlsafe(16)
-        return _Visitor(f"guest:{visit}", False, _cookie(visit))
+        return _Visitor(f"guest:{visit}", False, cookie=_cookie(visit))
 
     @staticmethod
     def _user(handler, auth):
@@ -190,7 +194,33 @@ class Capacity:
             return reply(200, {"state": "left"})
         out = self.turns.ask(station, who.id, join=do == "join", exempt=who.exempt, address=address)
         out.pop("until", None)
+        plays = out["state"] in ("free", "playing")
+        if not (plays and body.get("hidden")):
+            waits = out["state"] == "waiting"
+            self.door.note(handler, who.id, who.role, address, station=station if plays else "", waiting=waits)
         return reply(200, out, {"Set-Cookie": who.cookie} if who.cookie else None)
+
+    def visit(self, handler, auth) -> None:
+        """POST /visit {from, as}: a page is open and looked at (serve/visits.py)."""
+        body, err = handler.read_json_body(1024)
+        if err or not isinstance(body, dict):
+            return handler._send(400, json.dumps({"error": "expected an object"}), MIME[".json"], cache=False)
+        cookie = ""
+        if handler.public and self.limits is not None and mfp_route.BUCKETS.allow(_address(handler), "turn-ip"):
+            who = self._visitor(handler, self._user(handler, auth))
+            cookie = who.cookie
+            self.door.note(handler, who.id, who.role, _address(handler), body)
+        extra = {"Set-Cookie": cookie} if cookie else None
+        return handler._send(200, json.dumps({"ok": True}), MIME[".json"], cache=False, extra=extra)
+
+    def used(self, handler, user, body: dict) -> None:
+        """The clicks and key presses of a /usage report, beside usage.py's own totals."""
+        counts = visits.counts_of(body)
+        if handler.public and self.limits is not None and counts:
+            who = self._visitor(handler, user)
+            # Without the cookie it would be a visitor of its own.
+            if not who.cookie:
+                self.door.note(handler, who.id, who.role, _address(handler), counts=counts)
 
     def admit(self, handler, auth, station: str) -> Admission:
         """Whether this caller gets the station's signaling document, and for how long."""
@@ -231,6 +261,8 @@ class Capacity:
                 return 409, {"error": "this switch is not ready for use yet"}
             self.limits.change(user, body)
             self.saturation.update()
+        elif leaf == "visitors":
+            return self.door.report(body)
         elif leaf == "history":
             hours = body.get("hours")
             return (200, self.load.history(hours)) if hours in HOURS else (400, {"error": "no such range"})

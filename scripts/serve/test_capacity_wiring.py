@@ -74,6 +74,7 @@ class CapacityWiring(unittest.TestCase):
                 "PUBLIC_HOST": "gallery.example.com",
                 "PUBLIC_ORIGIN": ORIGIN,
                 "OPS_SOCKET": "",
+                "VISITS_DB": str(tmp / "visits.db"),
             }
         )
         spec = importlib.util.spec_from_file_location("osgallery_capacity", HERE / "osgallery-https-server.py")
@@ -249,6 +250,25 @@ class CapacityWiring(unittest.TestCase):
         self.assertEqual(self.call("/auth/capacity/limits", {"guard": True}, "admin")[0], 409)
         doc = self.switch(turns=False, guard=False)
         self.assertEqual((doc["ready"], doc["turns"], doc["guard"]), (False, False, False))
+
+    def test_visitors_are_counted_by_page_turn_and_input(self):
+        def report():
+            return self.call("/auth/capacity/visitors", {"hours": 24}, "admin")[1]
+
+        before = report()["totals"]
+        self.assertEqual(self.call("/visit", {"from": "youtube.com"}, "zoe")[0], 200)
+        self.turn("zoe")
+        self.assertEqual(self.call("/usage", {"stations": {"win95": {"clicks": 2, "keys": 5}}}, "zoe")[0], 200)
+        self.call("/visit", {"as": "human"}, "admin")
+        got = report()
+        self.assertEqual(got["totals"]["visitors"], before["visitors"])  # this client sends no User-Agent
+        self.assertGreaterEqual(got["leftOut"]["robot"], 1)
+        self.assertEqual(got["leftOut"]["admin"], 1)
+        self.assertEqual(self.call("/visit", {})[0], 200)
+        self.assertIn("osg_visit=", self.cookie)
+        self.assertEqual(self.call("/visit", [1], "zoe")[0], 400)
+        self.assertEqual(self.call("/auth/capacity/visitors", {"hours": 7}, "admin")[0], 400)
+        self.assertEqual(self.call("/auth/capacity/visitors", {"hours": 24}, "viewer")[0], 403)
 
 
 if __name__ == "__main__":

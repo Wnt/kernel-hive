@@ -52,6 +52,7 @@ ROUTES = {
     "/admin/walkin": ADMIN,
     "/admin/observability": ADMIN,
     "/admin/capacity": ADMIN,
+    "/admin/visitors": ADMIN,
     # -- the sign-in pages; every /auth/* call authorizes itself (auth/routes.py)
     "/login": "open",
     "/link": "open",
@@ -83,6 +84,7 @@ ROUTES = {
     "/mfp/hpm477/api/state": VIEWER,
     "/print-activity": VIEWER,
     "/turn": VIEWER,
+    "/visit": VIEWER,
     # -- the walk-in plane
     "/walkin/state": "open",
     "/walkin/signup": "open",
@@ -162,6 +164,7 @@ GUEST = {
     "/mfp/hpm477/api/state",
     "/print-activity",
     "/turn",
+    "/visit",
     "/clientlog",
     "/vitals",
     "/clientcmd",

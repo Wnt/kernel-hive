@@ -30,6 +30,9 @@ WHAT IS IN IT, AND WHAT IS NOT:
                            the serving plane does, and the completeness test
                            exempts them by name.
 
+    /turn /visit           An open page saying that it is still there, every few
+                           seconds. Nobody waits for the answer.
+
     /signal/{station}.json NOT telemetry. It is the first thing that happens
                            when a visitor opens a station, and if it is slow the
                            gallery is slow.
@@ -55,5 +58,7 @@ TELEMETRY_PATHS = frozenset(
         "/clientlog",
         "/usage",
         "/clientcmd",
+        "/turn",
+        "/visit",
     }
 )

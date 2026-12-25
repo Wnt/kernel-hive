@@ -1,0 +1,13 @@
+/* The visitors page. Cards, range switch and chart frame come from the capacity page. */
+.vis-read { margin: 0; font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.vis-read b { color: var(--ink); }
+.vis-bar { fill: #257de0; }
+.vis-bar.is-here { fill: #174f91; }
+.vis-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+.vis-list { margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.vis-list li { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 5px 0; }
+.vis-list span { overflow-wrap: anywhere; }
+.vis-list b { font-variant-numeric: tabular-nums; }
+.vis-list i { grid-column: 1 / -1; height: 4px; border-radius: 0 2px 2px 0; background: #257de0; }
+.vis-scroll { overflow-x: auto; }
+.vis-more { margin-top: 10px; }

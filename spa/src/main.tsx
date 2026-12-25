@@ -15,6 +15,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
+import { reportPresence } from './data/presence';
 import { watchGuestAccess, loadSession, type Session } from './data/session';
 import { isWalkinPath } from './walkin/route';
 import { SessionProvider } from './data/SessionContext';
@@ -243,6 +244,7 @@ function mount(session: Session) {
 void loadSession().then((session) => {
   mount(session);
   // The answer to "who am I" changed under an open tab: ask it afresh.
+  if (session.role !== 'anon') reportPresence();
   if (session.role === 'guest') watchGuestAccess(() => window.location.reload());
 });
 

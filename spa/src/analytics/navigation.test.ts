@@ -41,7 +41,7 @@ describe('matchRoute', () => {
   });
 
   it('matches every static route named in the brief', () => {
-    for (const path of ['/fleet', '/about', '/admin/walkin', '/admin/capacity', '/admin/observability', '/museum', '/walkin', '/walkin/exhibits']) {
+    for (const path of ['/fleet', '/about', '/admin/walkin', '/admin/capacity', '/admin/visitors', '/admin/observability', '/museum', '/walkin', '/walkin/exhibits']) {
       expect(matchRoute(path).pattern).toBe(path);
     }
   });

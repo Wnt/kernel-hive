@@ -27,6 +27,9 @@
 //  `until` is when the daemon closes the session (unix seconds, 0 for never) and
 //  `mode` is `p` to play or `v` to view: the input of a viewer is dropped. The
 //  gateway mints it only for a daemon whose signaling.json says `"ticket": 2`.
+//  Turns follow one another and are equally long, so the player with the latest
+//  `until` is the one whose turn it is: their coming ends any earlier player's
+//  session, also one whose page went silent and was taken for gone.
 //
 //  The station is signed in, so a ticket minted for one exhibit cannot be replayed
 //  against another. Replay WITHIN the ticket's lifetime by whoever already holds
@@ -36,6 +39,7 @@
 
 use base64::Engine;
 use sha2::{Digest, Sha256};
+use tokio::sync::watch;
 
 /// Refuse a ticket whose expiry is further out than this, however well signed.
 /// The gateway picks the real TTL (minutes); this only bounds the blast radius
@@ -56,11 +60,51 @@ pub struct Grant {
     pub view_only: bool,
 }
 
+/// The end of the latest turn that has begun at this daemon's station.
+fn latest_turn() -> &'static watch::Sender<u64> {
+    static LATEST: std::sync::OnceLock<watch::Sender<u64>> = std::sync::OnceLock::new();
+    LATEST.get_or_init(|| watch::Sender::new(0))
+}
+
 impl Grant {
+    /// The end of the turn this session plays in, if it has one.
+    fn turn(self) -> Option<u64> {
+        self.until.filter(|_| !self.view_only)
+    }
+
+    fn begin(self, latest: &watch::Sender<u64>) {
+        if let Some(until) = self.turn() {
+            latest.send_if_modified(|end| {
+                let later = until > *end;
+                *end = until.max(*end);
+                later
+            });
+        }
+    }
+
     /// Returns when the session's time is up, and never for one without an end.
     /// The wall clock is read again every so often: `until` is a time of day, and
     /// a monotonic sleep of an hour would not follow a clock that was set.
     pub async fn over(self) {
+        self.over_in(latest_turn()).await;
+    }
+
+    async fn over_in(self, latest: &watch::Sender<u64>) {
+        let mut turns = latest.subscribe();
+        let another = async {
+            match self.turn() {
+                // The sender is there for as long as this borrow of it.
+                Some(mine) => drop(turns.wait_for(|end| *end > mine).await),
+                None => std::future::pending().await,
+            }
+        };
+        tokio::select! {
+            () = self.time_is_up() => {}
+            () = another => {}
+        }
+    }
+
+    async fn time_is_up(self) {
         let Some(until) = self.until else {
             return std::future::pending().await;
         };
@@ -171,12 +215,14 @@ pub fn log_gate(cfg: &crate::config::Config) {
 /// `Err` carries a short reason for the log and NEVER the ticket, which is a
 /// bearer token.
 pub fn admit(cfg: &crate::config::Config, path: &str) -> Result<Grant, &'static str> {
-    decide(
+    let grant = decide(
         gate(cfg.session_key.as_deref(), allow_unticketed()),
         path,
         &cfg.tile,
         now_unix(),
-    )
+    )?;
+    grant.begin(latest_turn());
+    Ok(grant)
 }
 
 fn decide(gate: Gate<'_>, path: &str, tile: &str, now_unix: u64) -> Result<Grant, &'static str> {
@@ -330,6 +376,34 @@ mod tests {
     fn accepts_a_ticket_with_a_query_string() {
         let p = format!("{}?cb=1", mint("win95", 1_800_000_100, "abc123"));
         assert!(verify(&p, "win95", KEY, 1_800_000_000).is_ok());
+    }
+
+    #[tokio::test]
+    async fn the_next_turn_ends_the_last_ones_session() {
+        let latest = watch::Sender::new(0);
+        let grant = |secs, view_only| Grant {
+            until: Some(now_unix() + secs),
+            view_only,
+        };
+        let ends = async |g: Grant| {
+            let wait = std::time::Duration::from_millis(20);
+            tokio::time::timeout(wait, g.over_in(&latest)).await.is_ok()
+        };
+        let (first, watcher, second) = (grant(100, false), grant(50, true), grant(200, false));
+        first.begin(&latest);
+        assert!(!ends(first).await);
+        // A reload in the same turn, and one who only looks, end nobody.
+        first.begin(&latest);
+        grant(900, true).begin(&latest);
+        assert!(!ends(first).await);
+        second.begin(&latest);
+        assert!(ends(first).await);
+        assert!(!ends(second).await);
+        assert!(!ends(watcher).await);
+        assert!(!ends(Grant::default()).await);
+        // Coming back with an old ticket changes nothing for the one who plays.
+        first.begin(&latest);
+        assert!(!ends(second).await);
     }
 
     fn mint_until(exp: u64, until: &str, mode: &str) -> String {

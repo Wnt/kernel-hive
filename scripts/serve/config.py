@@ -37,6 +37,7 @@ STATE_DIR = AUTH_STATE.resolve().parent
 # Who plays what (serve/turns.py), kept across a restart, and two days of the host's meters.
 TURNS_STATE = Path(os.environ.get("TURNS_STATE", str(STATE_DIR / "turns.json")))
 HOSTLOAD_DB = Path(os.environ.get("HOSTLOAD_DB", str(STATE_DIR / "hostload.db")))
+VISITS_DB = Path(os.environ.get("VISITS_DB", str(STATE_DIR / "visits.db")))
 AUTH_UI = Path(os.environ.get("AUTH_UI", str(_HERE / "authui")))
 # Interaction counters (serve/usage.py). Its OWN file: auth-state.json is the
 # irreplaceable account database and a counter written every few seconds has no

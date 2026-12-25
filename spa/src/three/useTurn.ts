@@ -26,7 +26,7 @@ export function useTurn(signal: string, wanted: boolean): Turn {
     let timer = 0;
     let latest = 0;
     let stopped = false;
-    const post = (what: string) => JSON.stringify({ station, do: what });
+    const post = (what: string) => JSON.stringify({ station, do: what, hidden: document.visibilityState === 'hidden' });
     const send = async (what: 'here' | 'join') => {
       window.clearTimeout(timer);
       const mine = ++latest;

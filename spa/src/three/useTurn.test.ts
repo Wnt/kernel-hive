@@ -52,7 +52,7 @@ describe('useTurn', () => {
     await pass(15000);
     expect(turn.now.state).toBe('ready');
     await act(async () => { turn.join(); });
-    expect(sent[sent.length - 1]).toEqual({ station: 'lisa', do: 'join' });
+    expect(sent[sent.length - 1]).toEqual({ station: 'lisa', do: 'join', hidden: false });
     expect(turn.blocked).toBe(false);
     await pass(5000);
     expect(turn.now.state).toBe('over');
