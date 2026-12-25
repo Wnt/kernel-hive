@@ -1,0 +1,9 @@
+# SH_MAMESOCK_KEYMAP - the PalmPilot's own buttons, as spa/src/ui/device/palmpilot/drawing.ts sends them
+# F1-F4: Date Book, Address Book, To Do List, Memo Pad. F8: power. Arrows: the scroll buttons.
+0x3b	:PORTD	Button 1
+0x3c	:PORTD	Button 2
+0x3d	:PORTD	Button 3
+0x3e	:PORTD	Button 4
+0x42	:PORTD	Power
+0xe048	:PORTD	Up
+0xe050	:PORTD	Down

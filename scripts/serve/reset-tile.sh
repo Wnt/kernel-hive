@@ -119,7 +119,7 @@ envval() { sed -n "s/^$1=//p" "$ENVF" 2>/dev/null | tail -1; }
 #   * no marker naming the NEW pid (a launcher older than the marker, or
 #     standby off) -> no wait, exactly the old behaviour;
 #   * a station whose scene takes longer than SCENE_WAIT_MAX_DELAY_S
-#     (newsos 200 s, palmos 600 s) -> no wait either: a visitor watches that
+#     (newsos 200 s) -> no wait either: a visitor watches that
 #     boot rather than a "Restoring" tile, and the gallery endpoint gives this
 #     whole script 180 s;
 #   * otherwise poll up to 3x the delay + 15 s (an emulated-clock delay on a

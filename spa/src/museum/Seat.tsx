@@ -60,6 +60,10 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
   const [keyed, setKeyed] = useState(true);
   /** In a tall picture it lies on its side, for its keys to be as large as in a wide one. */
   const [turned, setTurned] = useState(onSide);
+  const drawing = deviceDrawingFor(vm.id);
+  /** A few buttons under a tall screen are large enough as they are. */
+  const turnable = Boolean(drawing && !drawing.parts && !drawing.buttons);
+  const directTouch = drawing?.touch === 'stream';
   const live = phase === 'live';
   // A copy that was taken back is over at once; behind the wall it may yet become the visitor's.
   const gone = phase === 'error' && session.message === GONE_MESSAGE && !paused;
@@ -73,13 +77,12 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
 
   useEffect(() => {
     onSide = turned;
-    hall.seat.turned = turned;
+    hall.seat.turned = turned && turnable;
     hall.redraw();
-  }, [hall, turned]);
+  }, [hall, turnable, turned]);
 
   // One finger is the trackpad of the station page. The picture is on the glass, so
   // that is where its size on the page is measured, enlarged as it is.
-  const drawing = deviceDrawingFor(vm.id);
   /** A keyboard for the thumbs that is the machine's own. */
   const board = boardFor(vm.id);
   const pointed = drawing?.pointer !== 'none';
@@ -93,7 +96,7 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
     return wide ? (controlRef.current?.getResolution().w ?? 0) / wide : 1;
   }, [hall]);
   const fingers = useTouchControl({
-    pointerRel, directTouch: drawing?.touch === 'stream', controlRef, pressedButtonsRef: pressed, lastGuestRef: spot,
+    pointerRel, directTouch, controlRef, pressedButtonsRef: pressed, lastGuestRef: spot,
     gestureRef: useRef(WHOLE), stageRef: useRef(null), presentAspect: null, track,
   });
   const { controller, trackpadRef } = fingers;
@@ -160,7 +163,7 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
         <SeatCursor hall={hall} control={control} cursorRef={fingers.cursorRef} heldRef={fingers.heldRef} />
       )}
       <div ref={buttons} className="museum-corner">
-        {touch && pointed && (
+        {touch && pointed && !directTouch && (
           <button
             {...LOCAL_KEYS}
             type="button"
@@ -172,7 +175,7 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
             <Icon name="right" />
           </button>
         )}
-        {touch && drawing && !drawing.parts && keyed && (
+        {touch && turnable && keyed && (
           <button
             {...LOCAL_KEYS}
             type="button"

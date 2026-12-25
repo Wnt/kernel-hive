@@ -187,6 +187,13 @@ def arched(cz, up, grow=0.0):
     return [(x, cz + z) for x, z in pts] if up else [(x, cz - z) for x, z in reversed(pts)]
 
 
+def key(name, *obs):
+    """What goes down with one of the machine's keys: `controls` in palm.py finds it by this mark."""
+    for o in obs:
+        o["control"] = f"key_{name}"
+    return obs
+
+
 def front(m, arts):
     case = shell("front", upper(), SEAM + 0.08, -T, m["case"], EDGE)
     geo.cut(case, [geo.loft("c", [geo.xz(inset(upper(), 1.8), y) for y in (-7, -16.0)], None)])
@@ -228,44 +235,42 @@ def front(m, arts):
 
         rings = [geo.xz([(x + r * math.cos(k * math.pi / 18), BUTTON_Z + r * math.sin(k * math.pi / 18)) for k in range(36)], y)
                  for r, y in ((4.15, -14), (4.15, dome(4.15) + 0.25), (3.95, dome(3.95)), (3, dome(3)), (1.8, dome(1.8)), (0.6, dome(0.6)))]  # fmt: skip
-        out.append(geo.loft("button", rings, m["button"], cap0=False))
-        out.append(
-            geo.wrap_decal(
-                "d_" + name,
-                lambda u, v, x=x: Vector(
-                    (x + 8.2 * u, min(dome(math.hypot(8.2 * u, 8.2 * v)), -16.6) - 0.07, BUTTON_Z + 8.2 * v)
-                ),
-                m["decal"],
-                arts[name][0],
-                8,
-                8,
-            )
+        cap = geo.loft("button", rings, m["button"], cap0=False)
+        picture = geo.wrap_decal(
+            "d_" + name,
+            lambda u, v, x=x: Vector(
+                (x + 8.2 * u, min(dome(math.hypot(8.2 * u, 8.2 * v)), -16.6) - 0.07, BUTTON_Z + 8.2 * v)
+            ),
+            m["decal"],
+            arts[name][0],
+            8,
+            8,
         )
+        out += key(name, cap, picture)
     for cz, up in ((16.0, True), (8.3, False)):
         p = arched(cz, up)
-        out.append(
-            geo.loft(
-                "button",
-                [
-                    geo.xz(p, -14),
-                    geo.xz(p, -16.8),
-                    geo.xz(inset(p, 0.06), -17.0),
-                    geo.xz(inset(p, 0.18), -17.16),
-                    geo.xz(inset(p, 0.36), -17.26),
-                    geo.xz(inset(p, 0.6), -17.3),
-                ],
-                m["button"],
-                cap0=False,
-            )
+        bar = geo.loft(
+            "button",
+            [
+                geo.xz(p, -14),
+                geo.xz(p, -16.8),
+                geo.xz(inset(p, 0.06), -17.0),
+                geo.xz(inset(p, 0.18), -17.16),
+                geo.xz(inset(p, 0.36), -17.26),
+                geo.xz(inset(p, 0.6), -17.3),
+            ],
+            m["button"],
+            cap0=False,
         )
-    out.append(block("power", (-40.0, -17.6, 10.7), (-35.05, -15.6, 17.8), m["teal"], 0.4, 3))
+        out += key("up" if up else "down", bar)
+    out += key("power", block("power", (-40.0, -17.6, 10.7), (-35.05, -15.6, 17.8), m["teal"], 0.4, 3))
     c = (-37.6, 14.2)
-    out.append(geo.cylinder("sun", 0.92, -17.8, -17.4, "y", m["tealdark"], c, 8, 0.15))
+    out += key("power", geo.cylinder("sun", 0.92, -17.8, -17.4, "y", m["tealdark"], c, 8, 0.15))
     for k in range(6):
         t = math.radians(90 + 60 * k)
         ray = geo.box("sun", (0.36, 0.2, 0.85), (0, -17.62, 1.25), m["tealdark"], 0.09, 1)
         geo.move(ray, (c[0], 0, c[1]), (0, math.degrees(t) - 90, 0))
-        out.append(ray)
+        out += key("power", ray)
     out.append(block("ledge", (-39.4, -15.55, 10.0), (-34.0, -14.6, 18.6), m["case"]))
     out.append(block("fill_front", (-37.8, -13.9, 9.8), (37.8, -13.5, 19.5), m["void"]))
     z = H - 6.7

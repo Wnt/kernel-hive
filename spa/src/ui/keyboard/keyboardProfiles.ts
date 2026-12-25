@@ -281,11 +281,8 @@ export const OS_FAMILY: Record<string, Family> = {
   debian22: 'pc', // Debian 2.2 potato: GNOME 1.0 on XFree86 3.3.6 — X11 generic, no OS-level chord set
   redstar3: 'pc', postmarketos: 'generic',
   sailfishos: 'generic', templeos: 'pc', qnx: 'pc', haiku: 'pc',
-  // palmos: a PalmPilot has no keyboard at all — text is Graffiti
-  // handwriting on the silkscreen, and the driver's seven hardware buttons
-  // are not usefully reachable (palm.cpp wires the CPU's port-D inputs to
-  // the PEN button port, not the key matrix). The exhibit is pen-only, so
-  // there is no chord set to profile.
+  // palmos: a PalmPilot has no keyboard: its seven buttons are on the device
+  // drawing (deviceRegistry.ts), and text is Graffiti.
   palmos: 'generic',
   datarover: 'pc', // AT keyboard on the Magic Bus; Alt is its Option button
   // hpm477: a printer has no keyboard. Its panel is touch plus three keys

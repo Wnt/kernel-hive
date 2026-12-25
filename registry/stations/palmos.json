@@ -15,7 +15,7 @@
           "class": "retro",
           "estimated": "~4-8m",
           "automation": "full",
-          "produces": "palmos MAME romset (palmpro: Palm OS 2.0 Professional ROM) + scripted boot scene",
+          "produces": "palmos MAME romset (palmpro: Palm OS 2.0 Professional ROM)",
           "flags": []
         }
       }
@@ -35,7 +35,7 @@
       "exec_key": null,
       "console": "x11",
       "udp_port": 54207,
-      "notes": "HOST-NATIVE (native from day one): MAME 0.289 palmpro runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, pen through ctlsock's absolute-field bind (MAME_CTL_ABS=1), no audio. Launcher stations/mame-native/x11-runtime.sh. NO CHECKPOINT: restoring a savestate in a fresh process segfaults inside zlib (heap corruption in palmpro's setup, no contained fix -- see docs/lab/PALMOS-WAVE.md), so the scene is reached by driving the machine: palmos-boot.lua taps through the unskippable digitizer calibration and opens the Applications Launcher. reset=relaunch therefore replays that cold boot."
+      "notes": "HOST-NATIVE: MAME 0.289 palmpro on the host, confined by kh-emu-run, no QEMU/QMP, no exec channel. Frames drawshm->shm, pen through ctlsock's absolute-field bind (MAME_CTL_ABS=1), buttons through palmos.keymap, no audio. Reset restores sta/palmpro/golden.sta."
     }
   },
   "render": {
@@ -121,12 +121,12 @@
         "--x11-runtime-file",
         "$T/mame-native/x11-runtime.sh",
         "--aux-file",
-        "$T/palmos/palmos-boot.lua",
+        "$T/palmos/palmos.keymap",
         "--env-append-file",
         "$T/palmos/station.env.fixture"
       ],
       "auxFiles": [
-        "streamhost/stations/palmos/palmos-boot.lua",
+        "streamhost/stations/palmos/palmos.keymap",
         "streamhost/stations/palmos/station.env.fixture"
       ]
     }
@@ -181,9 +181,9 @@
     "touch": true,
     "resetMode": "relaunch",
     "snapshot": null,
-    "mouse": "PROVEN 2026-09-20: absolute pen, six Applications Launcher icons plus the silkscreen Applications button, every tap opening the intended app. Accuracy is self-consistent by construction -- the boot script calibrates the digitizer with the pointer patch's own map, so Palm OS's affine map is its exact inverse; residual quantisation is the pen field's own 161 steps, ~1.0 px across and ~1.37 px down.",
-    "keyboard": "PEN-ONLY EXHIBIT, deliberately. MEASURED 2026-09-20: of the driver's seven PORTD hardware buttons, only Date Book and Power behave as documented -- Address and To Do List corrupt the screen into visible garbage, and Memo Pad crashes Palm OS into a \"Fatal Exception\" dialog. Power itself is a one-way trap (see museum.notes / the auto-off note in station.env.fixture). There is no safe on-screen-keyboard mapping for this row, so none is shipped -- everything the exhibit needs is on the touchscreen, including the silkscreen Applications/Menu/Calculator/Find row. See docs/lab/PALMOS-WAVE.md.",
-    "fixture": "PalmPilot Professional, MAME 0.289 palmpro driver, Palm OS 2.0 Professional (English), host-native (drawshm) on the published 160x220 surface. The scene is the Applications Launcher, reached by a scripted cold boot (no checkpoint -- savestate restore segfaults on this driver); reset replays it. See docs/lab/PALMOS-WAVE.md."
+    "mouse": "PROVEN 2026-09-20: absolute pen, six Applications Launcher icons plus the silkscreen Applications button, every tap opening the intended app. Accuracy is self-consistent by construction -- the golden savestate was calibrated with the pointer patch's own map, so Palm OS's affine map is its exact inverse; residual quantisation is the pen field's own 161 steps, ~1.0 px across and ~1.37 px down.",
+    "keyboard": "The machine's own seven buttons, PROVEN 2026-12-25 on a clone: Date Book, Address Book, To Do List and Memo Pad (F1-F4) open their programs, power (F8) switches off and on, Up and Down scroll. Text is Graffiti or the on-screen keyboard.",
+    "fixture": "PalmPilot Professional, MAME 0.289 palmpro driver, Palm OS 2.0 Professional (English), host-native (drawshm) on the published 160x220 surface. The scene is the Applications Launcher, restored from sta/palmpro/golden.sta; the auto-off time in it is zero, never. See docs/guests/palmos.md."
   },
   "migrationExceptions": [],
   "notes": [

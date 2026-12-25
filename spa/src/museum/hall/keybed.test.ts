@@ -160,3 +160,44 @@ describe('the keys on a model', () => {
     expect(node('key_a').visible).toBe(false);
   });
 });
+
+/** A round button with its picture printed on it, as a loader makes it of two materials, in a cradle. */
+function printed() {
+  const model = new Group();
+  const machine = new Group();
+  const keys = new Group();
+  const key = new Group();
+  key.name = 'key_memo';
+  key.position.set(4, 2, 0);
+  key.userData.hq = JSON.stringify({ press: [0, -0.6, 0] });
+  const print = new Mesh(new BoxGeometry(6, 0.1, 6), new MeshStandardMaterial({ transparent: true }));
+  const cap = new Mesh(new BoxGeometry(8, 1, 8), new MeshStandardMaterial());
+  key.add(print, cap);
+  keys.add(key);
+  const cradle = new Group();
+  cradle.name = 'cables';
+  cradle.add(new Mesh(new BoxGeometry(400, 4, 400), new MeshStandardMaterial()));
+  machine.add(keys, new Mesh(new BoxGeometry(40, 3, 40), new MeshStandardMaterial()), cradle);
+  model.add(machine);
+  return { bed: KeyBed.of(model)!, print, cap };
+}
+
+describe('a button with a print of its own', () => {
+  it('goes down with the print on it', () => {
+    const { bed, print, cap } = printed();
+    expect(bed.ids).toEqual(['memo']);
+    expect([print.visible, cap.visible]).toEqual([true, false]);
+    bed.update(1, new Map([['memo', 1]]));
+    expect(cap.visible).toBe(true);
+    expect(cap.position.y).toBeCloseTo(1.4);
+    expect(print.position.y).toBeCloseTo(1.4);
+    bed.update(1, new Map());
+    expect(print.position.y).toBeCloseTo(2);
+  });
+
+  it('is in a case that ends where the cradle begins', () => {
+    const { bed } = printed();
+    expect(bed.touches(new Ray(new Vector3(18, 50, 0), new Vector3(0, -1, 0)))).toBe(true);
+    expect(bed.touches(new Ray(new Vector3(100, 50, 0), new Vector3(0, -1, 0)))).toBe(false);
+  });
+});
