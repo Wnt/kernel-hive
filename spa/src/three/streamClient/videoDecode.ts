@@ -29,6 +29,7 @@ import {
 import { logClientEvent, isVerboseDebug } from '../clientDebug';
 import { codecStringFor } from './format';
 import { isStaleAu } from './auGate';
+import { inputAcked } from './inputAck';
 import { DECODER_FAIL_THRESHOLD, IS_FIREFOX } from './constants';
 import { isSoftwareDecodeLatched, latchSoftwareDecode } from './softwareDecodeLatch';
 import { bytesToHex, noteDecodeSubmit, noteDecoded, noteFrameMark, noteReceived } from './frameTrace';
@@ -118,6 +119,10 @@ export async function handleParamsStreamImpl(this: StreamClient, br: ByteReader)
     const traceId = bytesToHex(b.subarray(4, 20));
     const spanId = bytesToHex(b.subarray(20, 28));
     noteFrameMark(frameId, traceId, spanId, this.stationId);
+  } else if (subtype === 4) {
+    // Which of this browser's input streams the daemon has (inputAck.ts).
+    const bits = await br.readU8();
+    if (bits != null) inputAcked(this, bits);
   } else {
     await br.readToEnd();
   }

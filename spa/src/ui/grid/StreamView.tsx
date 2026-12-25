@@ -283,7 +283,7 @@ export default function StreamView({
 
   // The live picture element (streamhost <canvas> or <video>). BootVideoOverlay
   // samples this to detect when the live layer has painted real (non-black)
-  // content. Stable for the component's life (directCanvas is constant per station).
+  // content. Changes only if the page changes path (three/transportRoute.ts).
   const getLiveSurface = useCallback(
     (): HTMLVideoElement | HTMLCanvasElement | null =>
       directCanvas ? canvasRef.current : videoRef.current,
