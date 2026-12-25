@@ -22,6 +22,7 @@ from machines import palm_cradle as dock
 from machines import palm_unit as unit
 
 AT = (-22.0, -52.0, 0.0)
+PRESS = 0.6  # millimetres that a key goes in
 
 
 def art(a):
@@ -73,6 +74,21 @@ def bay():
     return (x0 + AT[0], mid[0] - a, mid[1] - b), (x1 + AT[0], mid[0] + a, mid[1] + b)
 
 
+def controls(body):
+    """The seven keys, each a node of its own under "keys": the parts that `unit.key` has marked, and which way they go down."""
+    kit = {}
+    for ob in body:
+        if name := ob.pop("control", None):
+            kit.setdefault(name, []).append(ob)
+    t = math.radians(dock.TILT)
+    out = {}
+    for name, obs in kit.items():
+        co = [v.co for o in obs for v in o.data.vertices]
+        at = tuple((min(c[i] for c in co) + max(c[i] for c in co)) / 2 for i in range(3))
+        out[name] = {"of": "system", "parts": obs, "at": at, "under": "keys", "press": (0, PRESS * math.cos(t), -PRESS * math.sin(t))}
+    return out
+
+
 def build(a, arts):
     m = materials(a)
     glass, face = unit.glass(m, arts)
@@ -90,8 +106,10 @@ def build(a, arts):
         place(g, AT)
     for g in (body, cover, pen, stand):
         swatch(g, arts["swatch"], m["plate"])
+    keys = controls(body)
     t = math.radians(dock.TILT)
     return {
+        "controls": keys,
         "groups": {"system": body, "cables": stand},
         "glass": glass,
         "ground": paint(m["case"]),

@@ -353,8 +353,8 @@ grep -m1 'ctlsock: setup' "$BASE/mame.log" || true
 # point of the boot however loaded the box is: a MAME cold boot reaches its
 # prompt at the same emulated instant every time (msx2's last boot frame at
 # 14.215 s in three of three boots). The default, wall, is the old sleep, kept
-# for the stations measured on it — palmos (13% of real time) and newsos (~45%)
-# chose their delays in wall seconds. A restore (-state golden) is ready in ~1
+# for the station measured on it: newsos (~45% of real time) chose its delay in
+# wall seconds. A restore (-state golden) is ready in ~1
 # s either way and always counts wall seconds.
 #
 # THE SCENE MARKER, $BASE/scene.state: `booting <pid>` from launch, `ready

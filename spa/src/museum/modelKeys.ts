@@ -87,6 +87,9 @@ export class ModelKeys {
   /** Whether a pointer is on the machine at all. */
   onCase({ clientX, clientY }: Point) { return this.hall.keys.touches(this.hall.rayAt([clientX, clientY])); }
 
+  /** Whether a key is shown large above the finger on it: a letter, and no button that is larger than the finger. */
+  private lifts(id: string) { return !(id in this.drawing.mods) && !stickOf(id) && id !== 'space' && !this.drawing.buttons; }
+
   /** Whether one more finger is on a key too, as when two thumbs type. */
   chord(event: Point) { return this.held.size > 0 && this.at(event) !== null; }
 
@@ -106,7 +109,7 @@ export class ModelKeys {
     if (role) this.tapped.set(role, id);
     const finger = event.pointerType === 'touch';
     const held: Held = {
-      id, sent: false, fresh: finger, raised: finger && !role && !stickOf(id) && id !== 'space', spot: [event.clientX, event.clientY],
+      id, sent: false, fresh: finger, raised: finger && this.lifts(id), spot: [event.clientX, event.clientY],
     };
     const [other, more] = this.held.values();
     this.pair = finger && other?.fresh && !more ? { fingers: [other, held], apart: far(other, held) } : null;
@@ -144,7 +147,7 @@ export class ModelKeys {
       if (held.sent) this.release(before);
       held.sent = false;
       if (!held.fresh) this.send(held);
-    } else held.raised = id !== 'space';
+    } else held.raised = this.lifts(id);
     this.show();
     return true;
   }

@@ -355,8 +355,8 @@ mame-native launcher (`streamhost/stations/mame-native/x11-runtime.sh`) writes
 `scene.state`: `booting <pid>` at launch, then `ready <pid>` once its standby
 freeze has landed on the scene. After a cold relaunch, `reset-tile.sh` and
 `labctl reset` report done only at `ready` for the new pid. The bound is 3x
-the station's delay plus 15 s, and stations whose delay is over 90 s (newsos,
-palmos) are not waited on. The SPA shows "Restoring tile…" until then, then
+the station's delay plus 15 s, and stations whose delay is over 90 s (newsos)
+are not waited on. The SPA shows "Restoring tile…" until then, then
 reconnects to the prompt. The freeze can no longer land under the visitor's
 reconnected session either. `MAME_NATIVE_STANDBY_CLOCK=emulated` counts the
 station's delay in emulated seconds (ctlsock `PING`), so the freeze ends on the
@@ -382,10 +382,10 @@ cell; two boots each, within 0.2 s of each other):
 
 armeval and symbos also set `SH_IDLE_PAUSE_WARMUP_SECS=120`. The daemon's own
 first pause counts wall seconds, and on a loaded box 60 of them is still
-mid-boot for these two, which is newsos's trap. palmos (~13% of real time) and
-newsos (~45%) keep their wall-clock delays (600 and 200). Their idle grace and
-warmup were tuned against those values, and a Restore does not wait on a delay
-over 90 s: a visitor watches those boots.
+mid-boot for these two, which is newsos's trap. newsos (~45% of real time)
+keeps its wall-clock delay of 200. Its idle grace and
+warmup were tuned against that value, and a Restore does not wait on a delay
+over 90 s: a visitor watches that boot.
 
 Proof: the real launcher on a sandbox copy of each station. Each run is a
 cold relaunch followed by the scene wait, then edges typed the moment the
@@ -617,7 +617,7 @@ detail is in each guest doc.
 | svi738 | 10 | 0 lost | exact | | the first keys of a CP/M line are lost, old and new |
 | riscos3, newsos, symbos | none | 0 lost (a typed line, 2 of 2) | not swapped | | measured clean |
 | domainos | none | Shift and order lost | not shipped | | hidden; runs were below its own speed |
-| apple2gs, palmos | none | no reachable text field; no keyboard | | | |
+| apple2gs, palmos | none | no reachable text field; no keyboard on palmos | | | |
 
 Lead 0 on a new binary is the old key-module code, but on the Oric it lost a
 Shift far more often than the old binary did (10 of 10 passes against 1 of 6),

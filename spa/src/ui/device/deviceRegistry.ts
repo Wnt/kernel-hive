@@ -18,6 +18,7 @@ import type { DeviceDrawing, DeviceHardware } from './deviceTypes';
 import { HPM477_DRAWING } from './hpm477/drawing';
 import { createM477Hardware } from './hpm477/hardware';
 import { NOKIA9300_DRAWING } from './nokia9300/drawing';
+import { PALMPILOT_DRAWING } from './palmpilot/drawing';
 
 const DRAWINGS: Partial<Record<Family, DeviceDrawing>> = {
   nokia9300: NOKIA9300_DRAWING,
@@ -25,6 +26,7 @@ const DRAWINGS: Partial<Record<Family, DeviceDrawing>> = {
 
 const STATION_DRAWINGS = new Map<string, DeviceDrawing>([
   ['hpm477', HPM477_DRAWING],
+  ['palmos', PALMPILOT_DRAWING],
 ]);
 
 /** PROPOSAL: where the browser reaches a station's hardware port — a gated

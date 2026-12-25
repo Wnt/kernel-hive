@@ -1,26 +1,12 @@
--- palmos-boot.lua — the station's scene, scripted.
+-- palmos-boot.lua — drives a cold PalmPilot to the station's scene, for its golden savestate.
 --
--- WHY THIS EXISTS INSTEAD OF A GOLDEN SAVESTATE. Every other MAME-native
--- station restores a checkpoint (`-state golden`) and is at its scene in about
--- a second. palmpro cannot: restoring ANY savestate in a fresh process
--- segfaults inside zlib's inflate() under save_manager::read_file(). MEASURED
--- 2026-09-20 and run to ground -- the .sta is complete (it inflates cleanly in
--- Python to exactly the 7,198,225 bytes the machine registers), the savestate
--- signature matches, and the entry list walked live under gdb is structurally
--- identical (1001 entries) -- but zlib's own internal_state is already
--- corrupt by the 343rd inflate() call, 1288 bytes into the stream, and dies on
--- a runaway store with RCX=0xFFFFFFFF. That is heap corruption somewhere in
--- palmpro's own setup, not savestate bookkeeping, so there is no contained
--- patch to carry. The station therefore ships with NO checkpoint
--- (MAME_NATIVE_CHECKPOINT=0) and reaches its scene the only other way MAME
--- offers: by being driven.
+-- The station does not run this: it restores sta/palmpro/golden.sta. To make that file again,
+-- on a clone (docs/guests/palmos.md, "The savestate"):
+--   MAME_NATIVE_BAKE=1, MAME_NATIVE_ARGS="-bios 2.0epro -plugins -autoboot_script <this file>",
+--   wait for "Applications Launcher reached" in mame.log, then PAUSE, SAVEST golden, RESUME.
 --
--- WHY FIXED FRAME NUMBERS ARE DETERMINISTIC HERE. This is a cold boot from
--- mask ROM into zeroed RAM with no NVRAM device and no disk -- palm.cpp's
--- machine_reset() memsets RAM and copies the boot ROM, so the machine takes
--- the identical path every time. The frame numbers below were measured on
--- this binary and hold regardless of wall-clock speed, because they count
--- EMULATED frames, not seconds.
+-- The frame numbers count the machine's own frames, and a cold start from ROM into zeroed RAM
+-- takes the same path every time, so they hold at any speed.
 --
 -- WHAT IT DOES. Palm OS 2.0 boots to Welcome, then to the digitizer
 -- calibration flow, which cannot be skipped and which needs three accurate
@@ -44,6 +30,13 @@ local px = m.ioport.ports[":PENX"].fields["Pen X"]
 local py = m.ioport.ports[":PENY"].fields["Pen Y"]
 local pb = m.ioport.ports[":PENB"].fields["Pen Button"]
 
+local ram = m.devices[":maincpu"].spaces["program"]
+
+-- Palm OS keeps its auto-off time, in seconds, in the word at $156 (SysSetAutoOffTime). Zero is
+-- never. Its Preferences offer only 1, 2 or 3 minutes, and a museum machine should not go dark
+-- while somebody reads the page beside it.
+local function stay_on() ram:write_u16(0x156, 0) end
+
 local function pen(x, y) px:set_value(x); py:set_value(y) end
 local function down()    pb:set_value(1) end
 local function up()      pb:set_value(0) end
@@ -57,6 +50,7 @@ local SEQ = {
   { 820, function() pen(79, 44)   end}, { 840, down}, { 870, up},   -- target 3 (79,60)
   {1100, function() pen(14, 128)  end}, {1120, down}, {1150, up},   -- silkscreen Applications (14,175)
   {1250, function() pen(80, 110)  end},                             -- park the pen mid-surface, button up
+  {1390, stay_on},
   {1400, function() print("palmos-boot: Applications Launcher reached at frame " .. n) end},
 }
 

@@ -2,7 +2,7 @@
 
 Status: **LIVE** on `/os/palmos` since 2026-09-20. Host-native MAME — no QEMU,
 no guest OS filesystem, no network. See `docs/lab/PALMOS-WAVE.md` for the wave
-brief, the measurements behind every choice below, and the OPEN items.
+brief and the measurements behind the choices below.
 
 ## Identity and source
 
@@ -32,64 +32,59 @@ top 160x160**. Rows 160..219 are the printed Graffiti silkscreen — unlit on
 real hardware too, so a blank strip there is correct, not a fault — but they
 are part of the digitizer, so the Applications / Menu / Calculator / Find
 buttons along it are tappable. That is the only route back to the Launcher
-from an app.
+from an app. The page's device drawing lays the print over the picture, and the 3D
+model has it on its glass.
 
 ## Pointer
 
 Absolute pen, no cursor. `MAME_CTL_ABS=1` with tags `:PENB,:PENX,:PENY` and
 `MAME_CTL_SCREEN=160x220`; `MOVEA` writes the `IPT_LIGHTGUN_X/Y` ioport fields
-directly. Accuracy is exact by construction — the boot script calibrates the
-digitizer with the pointer patch's own map — leaving only the pen field's 161
+directly. Accuracy is exact by construction — the savestate was calibrated with the pointer patch's own map — leaving only the pen field's 161
 steps: ~1.0 px across, ~1.37 px down.
 
 PROVEN 2026-09-20 over the real ctlsock: six Launcher icons (Address, Date
 Book, Memo Pad, To Do List, Expense, Security) each opening the intended app,
 plus the silkscreen Applications button returning from each.
 
-## Keyboard
+## Buttons
 
-**None — this is a pen-only exhibit, deliberately.** A PalmPilot has no
-keyboard; text is Graffiti handwriting. The driver's seven hardware buttons
-are worse than unreachable: MEASURED 2026-09-20 driving each from the
-Launcher, Button 2 (Address) and Button 3 (To Do List) corrupt the screen into
-visible garbage, and Button 4 (Memo Pad) crashes Palm OS into a "Fatal
-Exception" dialog. Only Button 1 (Date Book) and Power behave as documented,
-and Power is itself a one-way sleep trap (see Known limits). No keymap ships
-for this row — `palmos.keymap` was deleted, not left unpromoted — because the
-previous placeholder wired exactly those broken buttons onto the on-screen
-keyboard. Everything the exhibit needs is on the touchscreen, including the
-silkscreen Applications/Menu/Calculator/Find row. Evidence:
-`docs/lab/palmos-evidence/05`-`08`.
+`palmos.keymap` maps the machine's own seven buttons, and the device drawing
+(`spa/src/ui/device/palmpilot/drawing.ts`) and the 3D model press them: F1-F4
+are Date Book, Address Book, To Do List and Memo Pad, F8 is power, the arrows are the
+scroll buttons. There is no keyboard on a PalmPilot; text is Graffiti, or Palm OS's
+own on-screen keyboard (the "abc" and "123" corners of the writing area).
+
+## The emulator
+
+`scripts/build-guests/patches/mame-mc68328-palm.patch` is what makes the machine
+usable; its head says what was wrong and why. With it the guest runs at real time on
+about half a core. Taps of 40-120 ms all land. Power switches it off and on.
 
 ## Scene and reset
 
-The scene is the **Applications Launcher**.
+The scene is the **Applications Launcher**, in the golden savestate
+`<station>/sta/palmpro/golden.sta`, restored with `-state golden` at start and by an
+in-process `LOADST` at a visitor's reset, in well under a second.
 
-There is **no checkpoint**: restoring a savestate in a fresh process segfaults
-inside zlib (heap corruption in `palmpro`'s setup, no contained fix — see the
-wave doc). Instead `streamhost/stations/palmos/palmos-boot.lua` drives the
-machine there on every cold boot: it taps through Palm OS's unskippable
-three-target digitizer calibration and opens the Launcher, at fixed emulated
-frame numbers, which is deterministic because this is a cold boot from mask ROM
-into zeroed RAM with no NVRAM and no disk.
+Two things are set in it. The pen is calibrated with the pointer patch's own map. And
+the auto-off time, the word at `$156` that `SysSetAutoOffTime` writes, is zero: never.
+Palm OS's own Preferences offer only one to three minutes.
 
-`SH_RESET_MODE=relaunch`, so a reset replays that boot. At the guest's current
-speed that is minutes, not seconds — see OPEN 1 and 2 in the wave doc.
+## The savestate
 
-## Known limits
+MAME refuses a savestate made by a machine with other devices, so make a new one when the
+emulator or its arguments change. On a clone, with the station's environment:
 
-- **13% of real time.** ~7 CPU-seconds per emulated second; the suspect is
-  MAME's per-pixel MC68328 LCD shift-out. Everything slow about this station
-  descends from it.
-- **`SH_IDLE_PAUSE_SECS=420`**, not the fleet's 60, because a frozen guest
-  never finishes its scripted boot. An unwatched station therefore burns a core
-  for 7 minutes after a session.
-- **Auto-off after 2 minutes is a one-way trap.** MEASURED: once asleep
-  (LCKCON's `LCDON` cleared), nothing brings the device back — not a pen tap,
-  not a PORTD Power pulse, not both together, not a second Power press. Same
-  root cause as the button corruption above (`pddata_r` reads the pen port
-  where Palm OS expects the key matrix). Because the daemon freezes an
-  unwatched guest, this mostly bites a visitor who IS connected and watching
-  without touching for 2 minutes. No in-guest fix exists; the real fix is
-  daemon-side (an idle-triggered relaunch inside 2 minutes). Evidence:
-  `docs/lab/palmos-evidence/01`-`04`.
+```
+MAME_NATIVE_BAKE=1 \
+MAME_NATIVE_ARGS="-bios 2.0epro -plugins -autoboot_script <clone>/palmos-boot.lua" \
+  bash <clone>/x11-runtime.sh
+```
+
+`scripts/coldboot/palmos-boot.lua` (copy it into the clone's directory: the confined
+emulator sees nothing else) taps through the calibration, opens the Launcher and prints
+"Applications Launcher reached" to `mame.log` after about 24 seconds of the machine's
+time. Then `PAUSE`, `SAVEST golden` and `RESUME` on `ctl.sock`. Without
+`MAME_NATIVE_BAKE=1` the state directory is read-only and `SAVEST` answers "busy". Start the
+clone again without it, look at the picture, and copy the state to the station.
+`checkpoint-guard` does not handle MAME.

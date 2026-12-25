@@ -1,5 +1,5 @@
 {
-  "version": "b7660e73bc55",
+  "version": "c6f21c0d5fe7",
   "files": {
     "atlas.webp": {
       "size": 2280822,
@@ -886,8 +886,8 @@
       "sha256": "a1ea80546e5009b09be6421c62248c9ce419d8233834156c54754ea6694074b3"
     },
     "hq/palm.near.glb.gz": {
-      "size": 777219,
-      "sha256": "a9da7ee11be20897b739f7fdabe267e6b837a1b6adc2b7d0acbefe8d178489a7"
+      "size": 776355,
+      "sha256": "aa9d339dd0aceb3730f4ffdfd360998e4b8cdc238efb01d099fb4f738113aef3"
     },
     "hq/palm.open.glb.gz": {
       "size": 1147240,
