@@ -48,12 +48,17 @@ def museum_modem(base):
     * efax asks "did you get it" once and listens twice for 3 s. The printer can take 15 s.
       But efax waits 13.6 s for the OK of the question itself: with `patient` that OK
       comes with the answer, or after so many seconds.
+    * FaxWorks sets its modem up again when its machine wakes from a long pause, and the
+      call is what woke it: ATH0 and ATZ come between two rings. On a real line that ends
+      nothing, since nobody has picked up. The library would forget the call; here it
+      rings on.
     """
 
     class MuseumModem(base):
         dialled = ""
         one_page = late_connect = False  # exchange.json, "defaults"
         patient = 0.0
+        _told = False  # the guest's own command is being carried out
         _begun = ""  # the parts of a number that ended in `;`
         _tx_ends = 0  # when the transmission on the line ends (the unit's clock)
         _said_ok = False  # its OK is out, its end is not
@@ -141,7 +146,16 @@ def museum_modem(base):
                 return
             super()._tx_done(t)
 
+        def _exec_line(self, line):
+            self._told = True
+            try:
+                return super()._exec_line(line)
+            finally:
+                self._told = False
+
         def _hangup(self):
+            if self._told and self.call == "ringing-in" and not self.offhook:
+                return None
             self._begun, self._asked, self._said_ok = "", None, False
             return super()._hangup()
 

@@ -56,6 +56,8 @@ nothing converts or stores the page between them.
   takes an earlier one for silence.
 - **After a boot** the exchange starts by itself and makes `/run/streamhost` if no station
   has yet (`RuntimeDirectory=`; without it the start fails with 226/NAMESPACE).
+- **A modem command does not stop the ringing.** FaxWorks sometimes sets its modem up again
+  (`ATH0`, `ATZ`) at the first ring after a long pause, and answers the next one.
 - **A station restart is not a modem reset.** The modem keeps the guest's settings when
   the serial socket closes, because a guest restored from its checkpoint believes the
   settings it made are still in force.

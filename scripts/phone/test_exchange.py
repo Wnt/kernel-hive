@@ -53,6 +53,10 @@ class FakeModem:
     def _answer(self):
         self.call = "up"
 
+    def _exec_line(self, line):
+        if line in ("ATH0", "ATZ"):
+            self._hangup()
+
     def _hangup(self):
         self.offhook, self.call, self.mode, self.wait = False, None, "cmd", None
         self.cmds.append("at=2 hangup")
@@ -246,6 +250,18 @@ class Rings(unittest.TestCase):
         m.call = "up"
         m.tick(1)
         self.assertEqual(m.s[1], 0)
+
+    def test_a_reset_between_two_rings_does_not_end_the_call(self):
+        m = exchange.museum_modem(FakeModem)(number="1")
+        for command in ("ATH0", "ATZ"):
+            m.call, m.offhook = "ringing-in", False
+            m._exec_line(command)
+            self.assertEqual((m.call, m.cmds), ("ringing-in", []))
+        m._hangup()  # the exchange's own: the serial line is gone
+        self.assertIsNone(m.call)
+        m.call, m.offhook = "up", True
+        m._exec_line("ATH0")
+        self.assertIsNone(m.call)
 
 
 class DialInParts(unittest.TestCase):
