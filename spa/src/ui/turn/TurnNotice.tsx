@@ -25,7 +25,7 @@ function useTicking(turn: TurnState): TurnState {
 /** Over a machine: whose turn it is when it is not one's own, and how long one's own lasts. */
 export default function TurnNotice({ turn, name }: { turn: Turn; name: string }) {
   const now = useTicking(turn.now);
-  const ready = now.state === 'ready';
+  const ready = now.state === 'ready' && now.secondsLeft > 0;
   // Whoever waits does so in another tab.
   useEffect(() => {
     if (!ready) return undefined;

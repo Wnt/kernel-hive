@@ -78,7 +78,7 @@ export function turnWords(turn: TurnState, name: string): TurnWords | null {
       return { title: 'It is your turn', text: `${name} is free for you for ${seconds(turn.secondsLeft)}.`, button: 'Start' };
     case 'over':
       if (turn.reason === 'missed') {
-        return { title: 'Your turn went to the next in line', text: 'It was not started in time.', button: 'Wait in line again' };
+        return { title: 'Your turn was not started in time', text: 'It went to the next in line, if there was one.', button: 'Wait in line again' };
       }
       return turn.inUse || turn.waiting
         ? { title: 'Your time is up', text: `${turn.waiting ? others(turn.waiting) : 'Somebody else is'} at ${name} now.`, button: 'Wait in line again' }

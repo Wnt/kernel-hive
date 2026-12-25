@@ -13,7 +13,7 @@
 .cap-range { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .cap-range h2 { margin: 0; font-size: 17px; }
 .cap-range .wa-switch { flex-direction: row; min-width: 260px; }
-.cap-range .wa-switch-opt { border-bottom: 0; }
+.cap-range .wa-switch-opt { padding: 10px 6px; border-bottom: 0; white-space: nowrap; }
 
 .cap-chart header { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 16px; flex-wrap: wrap; }
 .cap-chart h2 { margin: 0; }

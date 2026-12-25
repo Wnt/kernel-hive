@@ -4,11 +4,11 @@ import type { Bar, VisitorReport } from './visitorsApi';
 import { countTop, timeTicks, whole } from './visitorsFormat';
 
 const W = 680;
-const H = 150;
+const H = 168;
 const LEFT = 60;
 const RIGHT = 8;
-const TOP = 8;
-const BOTTOM = 22;
+const TOP = 14;
+const BOTTOM = 34;
 
 /** One count over time. The bar pointed at is shared by the charts of the page. */
 export function BarChart({ title, unit, value, report, total, at, onAt }: {

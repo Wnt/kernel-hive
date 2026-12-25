@@ -174,7 +174,7 @@ export function VisitorsPage() {
               {allTime && <AllTimeUse use={allTime} nameOf={stationName} />}
               <p className="wa-note">
                 {report.since ? `Counted since ${clock(report.since, true)}. ` : 'Counting starts with the next visitor. '}
-                Only the public address counts. Left out: {report.leftOut.admin} admins and {report.leftOut.robot} automated browsers.
+                Only the public address counts. Left out: {report.leftOut.admin} {report.leftOut.admin === 1 ? 'admin' : 'admins'} and {report.leftOut.robot} automated {report.leftOut.robot === 1 ? 'browser' : 'browsers'}.
                 A visitor who clears their cookies counts as a new one. Countries: <a href="https://db-ip.com" rel="noopener">DB-IP</a> Lite.
               </p>
             </>

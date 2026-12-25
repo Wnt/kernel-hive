@@ -3,11 +3,11 @@ import type { History } from './capacityApi';
 import { axisTop, clock, hourTicks, nearest, percent, runs, type Series } from './chartScale';
 
 const W = 680;
-const H = 150;
+const H = 168;
 const LEFT = 60;
 const RIGHT = 8;
-const TOP = 8;
-const BOTTOM = 22;
+const TOP = 14;
+const BOTTOM = 34;
 
 /**
  * One resource over time. All charts on the page share the time that is pointed at,
