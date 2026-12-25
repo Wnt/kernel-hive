@@ -114,7 +114,7 @@ if [ -r "$RN_LOCAL_ENV" ]; then
 fi
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM/$BOOT must word-split into flags
-nohup "$QEMU" \
+nohup kh-emu-run hpuxvue -- "$QEMU" \
   -name streamhost-hpuxvue \
   -M B160L -accel tcg,thread=multi -smp 1 -m 512 -d nochain \
   -display dbus,p2p=on \

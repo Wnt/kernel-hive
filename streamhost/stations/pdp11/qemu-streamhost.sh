@@ -33,7 +33,7 @@ export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 LOADVM=""
 qemu-img snapshot -l "$OVERLAY" 2>/dev/null | grep -qw golden && LOADVM="-loadvm golden -S"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup /opt/qemu-station/bin/qemu-system-x86_64 \
+nohup kh-emu-run pdp11 -- /opt/qemu-station/bin/qemu-system-x86_64 \
   -name streamhost-pdp11 \
   -enable-kvm -machine pc-i440fx-11.0,vmport=off \
   -m 512 -smp 2 -cpu host \

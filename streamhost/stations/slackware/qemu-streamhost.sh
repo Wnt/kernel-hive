@@ -62,7 +62,7 @@ export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 LOADVM=""
 qemu-img snapshot -l "$DISK" 2>/dev/null | grep -qw golden && LOADVM="-loadvm golden -S"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup /opt/qemu-station/bin/qemu-system-x86_64 \
+nohup kh-emu-run slackware -- /opt/qemu-station/bin/qemu-system-x86_64 \
   -name streamhost-slackware \
   -enable-kvm -m 32 -smp 1 \
   -machine pc-i440fx-11.0,acpi=off,pcspk-audiodev=snd0 -cpu host \

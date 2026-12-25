@@ -121,6 +121,7 @@
       "emitArgs": [
         "--tile",
         "helenos",
+        "--isolated",
         "--vmid",
         "99",
         "--udp",

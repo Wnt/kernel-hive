@@ -82,7 +82,7 @@ RN_MAC="$(sed -n 's/^[[:space:]]*RETRONET_ICQ_SOLARIS_MAC=//p' /data/kernel-hive
 RN_MAC="${RN_MAC:-02:00:00:00:00:0e}"
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
-nohup "$QEMU" -L "$QEMU_DATA" \
+nohup kh-emu-run solaris -- "$QEMU" -L "$QEMU_DATA" \
   -name "streamhost-solaris-vmid-$VMID" \
   -enable-kvm -m 3072 -smp 2,sockets=2,cores=1,threads=1 \
   -machine pc-i440fx-11.0 \

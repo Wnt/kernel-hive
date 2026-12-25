@@ -42,7 +42,7 @@ sleep 0.3
 rm -f "$SDIR/qmp.sock" "$SDIR/qemu.pid"
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
-nohup /opt/qemu-station/bin/qemu-system-x86_64 \
+nohup kh-emu-run pcbsd -- /opt/qemu-station/bin/qemu-system-x86_64 \
   -name streamhost-pcbsd \
   -enable-kvm -m 1024 -smp 1 \
   -machine pc-i440fx-11.0 -cpu host \

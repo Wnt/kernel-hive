@@ -70,7 +70,7 @@ RN_MAC="${RN_MAC:-02:00:00:00:00:23}"
 # (SLIRP) and lo0; the golden carries `xhost +10.0.2.2` (never `xhost +`).
 X_PORT=6078
 # shellcheck disable=SC2086 # $LOADVM is "-loadvm golden -S" or empty: word-splitting is the point
-nohup "${FREEBSD411_QEMU:-/opt/qemu-beos/bin/qemu-system-x86_64}" \
+nohup kh-emu-run freebsd411 -- "${FREEBSD411_QEMU:-/opt/qemu-beos/bin/qemu-system-x86_64}" \
   -name streamhost-freebsd411 \
   -enable-kvm -m 256 -smp 1 \
   -machine pc-i440fx-11.0,acpi=off -cpu host \

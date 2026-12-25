@@ -95,7 +95,7 @@ if [ -r "$RN_LOCAL_ENV" ]; then
 fi
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
-nohup /opt/qemu-cirrusfix2/bin/qemu-system-i386 \
+nohup kh-emu-run nt4 -- /opt/qemu-cirrusfix2/bin/qemu-system-i386 \
   -L /usr/share/kvm \
   -name streamhost-nt4 \
   -enable-kvm -m 256 -smp 1 \

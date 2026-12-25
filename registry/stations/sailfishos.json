@@ -145,6 +145,7 @@
       "emitArgs": [
         "--tile",
         "sailfishos",
+        "--isolated",
         "--vmid",
         "104",
         "--udp",

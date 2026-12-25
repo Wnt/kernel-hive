@@ -76,7 +76,7 @@ export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 LOADVM=""
 qemu-img snapshot -l "$SDIR/disk.qcow2" 2>/dev/null | grep -qw golden && LOADVM="-loadvm golden -S"
 # shellcheck disable=SC2086 # $LOADVM / $NETDEV must word-split
-nohup "${OBERON_QEMU:-/opt/qemu-oberon/bin/qemu-system-x86_64}" \
+nohup kh-emu-run oberon -- "${OBERON_QEMU:-/opt/qemu-oberon/bin/qemu-system-x86_64}" \
   -L "${OBERON_QEMU_DATA:-/opt/qemu-oberon/share/qemu}" \
   -name streamhost-oberon \
   -enable-kvm -m 64 -smp 1 \

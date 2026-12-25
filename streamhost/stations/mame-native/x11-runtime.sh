@@ -286,7 +286,14 @@ if [ "${#MEDIA_DST[@]}" -gt 0 ] && [ "${#STARG[@]}" -eq 4 ] && [ "${SH_MAME_RESE
   esac
 fi
 
-[ "${#RUN[@]}" -gt 0 ] && RUN+=("$TILE" --)
+if [ "${#RUN[@]}" -gt 0 ]; then
+  # The station's own files that the arguments name (a boot script) are shown too.
+  for word in ${EXTRA[@]+"${EXTRA[@]}"}; do
+    case " ${MEDIA_DST[*]-} $HOOK " in *" $word "*) continue ;; esac
+    case "$word" in "$BASE"/*) [ -f "$word" ] && RUN+=(--ro "$word") ;; esac
+  done
+  RUN+=("$TILE" --)
+fi
 nohup ${RUN[@]+"${RUN[@]}"} "$BIN" "$DRIVER" \
   -rompath "$ROMS" -inipath "$BASE" -homepath "$BASE" \
   -cfg_directory "$BASE/cfg" -nvram_directory "$BASE/nvram" \

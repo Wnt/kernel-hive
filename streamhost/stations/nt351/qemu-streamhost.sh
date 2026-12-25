@@ -34,7 +34,7 @@ qemu-img snapshot -l "$D/nt351-golden.qcow2" 2>/dev/null | grep -qw golden && LO
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup /opt/qemu-cirrusfix/bin/qemu-system-i386 \
+nohup kh-emu-run nt351 -- /opt/qemu-cirrusfix/bin/qemu-system-i386 \
   -L /usr/share/kvm \
   -name streamhost-nt351 \
   -accel tcg -m 64 -smp 1 \

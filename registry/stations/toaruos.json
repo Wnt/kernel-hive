@@ -119,6 +119,7 @@
       "emitArgs": [
         "--tile",
         "toaruos",
+        "--isolated",
         "--vmid",
         "98",
         "--udp",

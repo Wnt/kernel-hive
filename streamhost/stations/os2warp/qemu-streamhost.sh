@@ -49,7 +49,7 @@ LOADVM=""
 qemu-img snapshot -l "$DISK" 2>/dev/null | grep -qw golden && LOADVM="-loadvm golden -S"
 # COM2 is the station's fax modem: a line of the museum telephone exchange (docs/lab/MUSEUM-PHONE.md).
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup /opt/qemu-station/bin/qemu-system-x86_64 \
+nohup kh-emu-run os2warp -- /opt/qemu-station/bin/qemu-system-x86_64 \
   -name streamhost-os2warp \
   -accel tcg -m 256 -smp 1 \
   -machine pc-i440fx-11.0,acpi=off,usb=off -cpu pentium \

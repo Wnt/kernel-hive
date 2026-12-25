@@ -120,6 +120,7 @@
       "emitArgs": [
         "--tile",
         "ninefront",
+        "--isolated",
         "--vmid",
         "96",
         "--udp",
