@@ -89,13 +89,10 @@ configuration: [`MUSEUM-PHONE.md`](../lab/MUSEUM-PHONE.md).
 - The web browser and the network PC Card. The driver can emulate the card; the station does not
   use it.
 
-## Paper guide, for the bake that places the machine
+## Paper guide
 
-The hall gives the station its place at its next bake (`blender/halls/README.md`), and a guide without
-a place fails the SPA's tests. The finished guide therefore waits in
-`/data/assets-staging/datarover/guide.json`. With the bake: copy it to
-`spa/src/museum/manuals/datarover.json` and run `node blender/halls/manual-spots.mjs <site>`. Each
-step in it was tried on the golden.
+`spa/src/museum/manuals/datarover.json`; each step in it was tried on the golden. Its place on
+the desk comes from `blender/halls/manual-spots.mjs`.
 
 ## Rollback
 
