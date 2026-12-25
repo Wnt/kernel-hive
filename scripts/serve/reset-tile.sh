@@ -240,7 +240,7 @@ qmp_loadvm() {
   python3 - "$SOCK" "$1" <<'PY'
 import socket,json,sys
 sock,snap=sys.argv[1],sys.argv[2]
-s=socket.socket(socket.AF_UNIX); s.settimeout(30); s.connect(sock)
+s=socket.socket(socket.AF_UNIX); s.settimeout(120); s.connect(sock) # android: 20 s, more on a busy host
 buf=b""; stage=0; out=None; done=False
 def send(o): s.sendall((json.dumps(o)+"\r\n").encode())
 while True:
