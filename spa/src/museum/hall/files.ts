@@ -1,5 +1,6 @@
-import { ImageBitmapLoader, LinearFilter, RepeatWrapping, SRGBColorSpace, Texture } from 'three';
+import { LinearFilter, RepeatWrapping, SRGBColorSpace, Texture } from 'three';
 import { publicAssetUrl } from '../../data/publicAssetUrl';
+import { take } from './ahead';
 import { inTurn, shrink, TIGHT } from './lean';
 import { version } from './release.json';
 
@@ -11,7 +12,10 @@ export class HallMissing extends Error {}
 const base: string = import.meta.env.VITE_HALL_BASE ?? '/hall/';
 // Some hosts know no .gz; hall-preview.sh names the packed files otherwise.
 const packed: string = import.meta.env.VITE_HALL_PACKED ?? '.gz';
-const url = (name: string) => `${base}${version}/${name}`;
+export const addressOf = (name: string) => `${base}${version}/${name}`;
+export const addressOfPacked = (name: string) => addressOf(`${name}${packed}`);
+/** Some pictures are the hall's own, others are the museum's. */
+export const addressOfPicture = (name: string) => (/^(\/|blob:)|\/(posters|mfp)\//.test(name) ? name : addressOf(name));
 const posterOf = (station: string) => publicAssetUrl(`/posters/${station}/desktop.webp`);
 
 /** What stands on the glass of machines without a station: a station's picture
@@ -49,7 +53,9 @@ export const fetchFile = (name: string) => patiently(() => fetchOnce(name));
 
 async function fetchOnce(name: string): Promise<Response> {
   if (!version) throw new HallMissing('no hall release');
-  const response = await fetch(url(name));
+  const ahead = await take(addressOf(name))?.catch(() => null);
+  if (ahead) return new Response(ahead);
+  const response = await fetch(addressOf(name));
   // The dev server answers an unknown path with the app's own page.
   if (response.status === 404 || response.headers.get('content-type')?.startsWith('text/html')) {
     throw new HallMissing(name);
@@ -66,21 +72,31 @@ export async function fetchPacked(name: string): Promise<ArrayBuffer> {
 }
 
 const AS_IS = { imageOrientation: 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' } as const;
-const bitmaps = new ImageBitmapLoader().setOptions(AS_IS);
-const reduced = new ImageBitmapLoader().setOptions({ ...AS_IS, resizeWidth: TIGHT ? 256 : 480, resizeQuality: 'high' });
+const REDUCED = { ...AS_IS, resizeWidth: TIGHT ? 256 : 480, resizeQuality: 'high' } as const;
 
+async function fetchPicture(address: string): Promise<Blob> {
+  const ahead = await take(address)?.catch(() => null);
+  if (ahead) return ahead;
+  const response = await fetch(address);
+  if (!response.ok) throw new Error(`${address}: ${response.status}`);
+  return response.blob();
+}
+
+/** `whole`: the width of the picture this one was made smaller from, if it was. */
 export async function fetchTexture(
   name: string,
-  { srgb = true, repeat = true, mipmaps = true, small = false, most = Infinity, shut = false } = {},
+  { srgb = true, repeat = true, mipmaps = true, small = false, most = Infinity, shut = false, whole = 0 } = {},
 ): Promise<Texture> {
-  const from = /^(\/|blob:)|\/(posters|mfp)\//.test(name) ? name : url(name);
-  let width = 0;
-  const open = async () => {
-    const whole = await (small ? reduced : bitmaps).loadAsync(from);
-    ({ width } = whole);
-    return shrink(whole, most);
-  };
-  const image = await patiently(() => (TIGHT ? inTurn(open) : open()));
+  let width = whole;
+  const image = await patiently(async () => {
+    const bytes = await fetchPicture(addressOfPicture(name));
+    const open = async () => {
+      const opened = await createImageBitmap(bytes, small ? REDUCED : AS_IS);
+      width ||= opened.width;
+      return shrink(opened, most);
+    };
+    return TIGHT ? inTurn(open) : open();
+  });
   const made = new Texture(image);
   // Places in the picture are given in the pixels it was made with.
   made.userData.share = image.width / width;

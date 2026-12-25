@@ -35,6 +35,20 @@ def webp(source, target, quality, **more):
         Image.open(source).convert("RGB").save(target, quality=quality, method=4, **more)
 
 
+def for_phone(site, name, side, quality, **more):
+    """A smaller picture for phones, which would otherwise fetch the whole one and shrink it
+    (spa/src/museum/hall/lean.ts: BAKED_SIZE, ATLAS_SIZE). Averaged, as a sharper way would ring at the
+    edges of the baked light. The width of the whole one is returned."""
+    target = site / "phone" / name
+    target.parent.mkdir(exist_ok=True)
+    whole = Image.open(site / name)
+    if not target.exists() or target.stat().st_mtime < (site / name).stat().st_mtime:
+        share = min(1, side / max(whole.size))
+        size = [round(length * share) for length in whole.size]
+        whole.convert("RGB").resize(size, Image.Resampling.BOX).save(target, quality=quality, method=6, **more)
+    return whole.width
+
+
 def openable(hq, model):
     """What of a machine comes apart: the units its page names and whose parts are there."""
     about = MACHINES / f"{model}.json"
@@ -67,6 +81,7 @@ def main():
     for folder in ("tex", "hq"):
         (args.site / folder).mkdir(parents=True, exist_ok=True)
     webp(args.out / "atlas.png", args.site / "atlas.webp", 90)
+    for_phone(args.site, "atlas.webp", 3072, 90)
 
     models = exact_models(args.hq) if args.hq else {}
     by_id = {model["id"]: model for model in json.loads((args.hq / "manifest.json").read_text())["machines"]} if args.hq else {}
@@ -103,7 +118,8 @@ def main():
                     machine["open"] = units
         parts.append({"file": name, "label": label, "color": spec["materials"].get("era", {}).get("color"),
                       "place": spec["place"], "walk": spec["walk"],
-                      "machines": machines})
+                      "machines": machines,
+                      "lightWidth": for_phone(args.site, f"{name}-light.webp", 2048, 100, lossless=True)})
     if moved := set_years([part["machines"] for part in parts], lineup()):
         sys.exit("these belong in another room by now, cook the rooms again:\n" + "\n".join(
             f"  {station}: baked {baked}, now {year}" for station, baked, year in moved))

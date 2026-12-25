@@ -20,7 +20,9 @@ from __future__ import annotations
 
 import contextlib
 import email.utils
+import gzip
 import re
+from collections import OrderedDict
 from pathlib import Path
 
 from config import AUTH_PAGES, AUTH_UI, PUBLIC_ORIGIN, WEBROOT
@@ -111,6 +113,36 @@ def _static_cache_policy(target: Path, path: str):
     # background — the grid <-> station round trip never waits on the network,
     # and a recaptured poster is on screen within a load or two.
     return "public, max-age=60, stale-while-revalidate=600"
+
+
+#: The page's own code and its documents travel packed: a third of the size, which on a
+#: phone's line is seconds of the wait for the 3D museum. Pictures, video and the hall's
+#: models are packed already. Kept in memory, as each is packed once per deploy.
+_PACKABLE = (".js", ".mjs", ".css", ".json", ".webmanifest")
+_PACK_FROM, _PACK_TO = 1400, 8_000_000
+_PACKED_KEPT = 64
+_PACKED: OrderedDict[str, tuple] = OrderedDict()
+
+
+def _takes_gzip(handler) -> bool:
+    for offer in (handler.headers.get("Accept-Encoding") or "").lower().split(","):
+        name, _, weight = offer.partition(";")
+        if name.strip() == "gzip":
+            return re.fullmatch(r"\s*q\s*=\s*0(\.0*)?\s*", weight) is None
+    return False
+
+
+def _packed(target: Path, fingerprint: tuple) -> bytes:
+    key = str(target)
+    kept = _PACKED.get(key)
+    if kept is None or kept[0] != fingerprint:
+        kept = (fingerprint, gzip.compress(target.read_bytes(), 6, mtime=0))
+        _PACKED[key] = kept
+    with contextlib.suppress(KeyError):  # another request may have dropped it meanwhile
+        _PACKED.move_to_end(key)
+        while len(_PACKED) > _PACKED_KEPT:
+            _PACKED.popitem(last=False)
+    return kept[1]
 
 
 #: Byte offset (right after the opening `<head ...>` tag) to inject the
@@ -358,7 +390,10 @@ def serve_static(handler, path):
     # Last-Modified without a Cache-Control would be worse: heuristic
     # freshness would let a re-rendered manifest or recaptured poster go
     # stale for hours.)
-    etag = f'"{st.st_mtime_ns:x}-{size:x}"'
+    packable = target.suffix.lower() in _PACKABLE and _PACK_FROM <= size <= _PACK_TO
+    # A part of a file is a part of the file itself, not of what it is packed into.
+    pack = packable and not handler.headers.get("Range") and _takes_gzip(handler)
+    etag = f'"{st.st_mtime_ns:x}-{size:x}{"-gz" if pack else ""}"'
     last_mod = email.utils.formatdate(st.st_mtime, usegmt=True)
     # Another release's bytes must not be kept for good under this address.
     cache_ctl = None if later else _static_cache_policy(target, path)
@@ -366,9 +401,16 @@ def serve_static(handler, path):
         handler.send_response(304)
         handler.send_header("ETag", etag)
         handler.send_header("Cache-Control", cache_ctl)
+        if packable:
+            handler.send_header("Vary", "Accept-Encoding")
         handler.end_headers()
         return
     extra = {"ETag": etag, "Last-Modified": last_mod, "Cache-Control": cache_ctl} if cache_ctl is not None else {}
+
+    if packable:
+        extra["Vary"] = "Accept-Encoding"
+    if pack:
+        extra["Content-Encoding"] = "gzip"
 
     if path == "/" and getattr(handler, "public", False):
         # The front page has other addresses (links.py); search engines list this one.
@@ -384,7 +426,7 @@ def serve_static(handler, path):
     rng = None if ctype.startswith(("text/html", "image/svg")) else parse_range(handler.headers.get("Range"), size)
     if rng is None:
         try:
-            data = target.read_bytes()
+            data = _packed(target, (st.st_mtime_ns, size)) if pack else target.read_bytes()
         except Exception:
             return handler._send(404, "not found\n", "text/plain")
         if target.name == "index.html":

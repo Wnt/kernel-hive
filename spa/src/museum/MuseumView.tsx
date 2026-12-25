@@ -14,12 +14,15 @@ import { FAX_GUIDES } from './faxGuides';
 import { brochureOf, exhibitRows } from './exhibits';
 import Finder from './Finder';
 import { Hall } from './hall/engine';
+import { forgetAhead, onArriving } from './hall/ahead';
 import { HallMissing } from './hall/files';
+import { askForHall } from './hall/first';
 import { watchStation } from './hall/liveStream';
 import type { Unit } from './hall/place';
 import { loadTour, type Stop, type Thing, type Tour } from './hall/tour';
 import { hallOpened } from '../data/presence';
 import { beginHallEpisode, endHallEpisode, noteHallApproach, noteHallOpen } from './hallEngagement';
+import { advanceIntro, dropIntro, openIntro, showIntro } from './intro';
 import { listenToHall, type Asked, type Controls } from './input';
 import ManualReader from './ManualReader';
 import PrinterSeat from './PrinterSeat';
@@ -52,6 +55,11 @@ import './museum.css';
 /** A machine is aimed at this long before a station's stream is opened. */
 const DWELL_MS = 1200;
 const ENTRANCE = 'aula';
+/** Of the wait for the hall, how much goes by while its files come; the rest builds it from them. */
+const COMING = 0.9;
+
+// Before anything is drawn: this code is fetched only for somebody on the way in.
+askForHall();
 
 export default function MuseumView() {
   // The ANNOUNCED lineup only: a soft-hidden station is not shown.
@@ -61,7 +69,14 @@ export default function MuseumView() {
   const [error, setError] = useState<unknown>(null);
   useEffect(() => {
     beginHallEpisode();
-    return endHallEpisode;
+    showIntro();
+    onArriving((share) => advanceIntro(share * COMING));
+    return () => {
+      onArriving(null);
+      forgetAhead();
+      dropIntro();
+      endHallEpisode();
+    };
   }, []);
   useEffect(() => {
     if (!listed.size) return undefined;
@@ -73,11 +88,12 @@ export default function MuseumView() {
     return () => { left = true; };
   }, [listed]);
   if (error) return <Closed error={error} />;
-  if (!tour) return <div className="grid-empty">Opening the museum…</div>;
+  if (!tour) return null; // the intro plays
   return <Visit tour={tour} onError={setError} />;
 }
 
 function Closed({ error }: { error: unknown }) {
+  useEffect(dropIntro, []);
   // Nothing that a reload would mend: the same machines are on the 2D page.
   if (error instanceof HallMissing) return <Navigate to="/grid" replace />;
   return (
@@ -182,7 +198,8 @@ function Visit({ tour, onError }: {
     hall.current = made;
     // The same handle check.mjs takes the tour with.
     if (import.meta.env.DEV || import.meta.env.VITE_HALL_BASE) Object.assign(window, { __museumHall: made });
-    made.open(first.current).then(() => { setOpen(true); hallOpened(); }, onError);
+    showIntro(); // again, if the graphics card lost the hall
+    made.open(first.current).then(() => { setOpen(true); openIntro(); hallOpened(); }, onError);
     return () => {
       hall.current = null;
       setOpen(false);
@@ -354,9 +371,8 @@ function Visit({ tour, onError }: {
     : thing.kind === 'card' ? `Read about ${seenName}` : thing.kind === 'manual' ? `How to use ${seenName}`
       : thing.kind === 'apart' ? `Take ${seenName} apart` : thing.kind === 'away' ? 'Take this printer away' : seenName;
   return (
-    <div className={`museum${held ? ' is-held' : ''}${apart ? ' is-apart' : ''}${seated ? ' is-seated' : ''}`}>
+    <div className={`museum${open ? '' : ' is-opening'}${held ? ' is-held' : ''}${apart ? ' is-apart' : ''}${seated ? ' is-seated' : ''}`}>
       <canvas ref={canvas} aria-label="3D view of the museum" style={{ cursor: thing && !seated ? 'pointer' : undefined }} />
-      {!open && <div className="museum-loading grid-empty">Opening the museum…</div>}
       <VisitPanel
         tour={tour}
         part={state.part}

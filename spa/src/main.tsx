@@ -241,6 +241,9 @@ function mount(session: Session) {
   );
 }
 
+// On the way to the museum (index.html decides) its code need not wait for the session.
+if (document.getElementById('intro')) import('./museum/MuseumView').catch(() => {}); // App asks again, and says so
+
 void loadSession().then((session) => {
   mount(session);
   // The answer to "who am I" changed under an open tab: ask it afresh.
