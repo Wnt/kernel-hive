@@ -1,0 +1,113 @@
+"""Who a route is for, beyond the open set and the walk-in's own fence.
+
+`gate.py` is the fence; this is the data two of its branches read:
+
+  * the VIEWER allowlist. An invited visitor reaches what is named here, what is
+    open, and what a walk-in reaches. A route added to the server is therefore
+    closed to every role but `admin` until somebody names it, and
+    scripts/test_route_audience.py fails until somebody has decided.
+  * the anonymous COLLECTION: the listed stations' streams, open to a caller
+    with no session at all. Off unless OSG_ANON_COLLECTION=1.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+import threading
+import time
+from pathlib import Path
+
+#: Exact paths, beyond gate.OPEN_PATHS and gate.WALKIN_PATHS.
+VIEWER_PATHS = frozenset(
+    {
+        # Client-side routes of the SPA, and the documents they are drawn from.
+        "/about",
+        "/release-notes.json",
+        "/fleet",
+        "/fleet-table.json",
+        "/museum2",
+        # The tab's own reports in; reading them back is admin-only.
+        "/coverage",
+        "/logs",
+        # The museum's shared totals, and who is printing on hpm477.
+        "/usage/stations.json",
+        "/print-activity",
+    }
+)
+#: Every feature of the emulated printer is for every invited visitor (mfp_route.py).
+VIEWER_PREFIXES = ("/os/", "/mfp/", "/restore/")
+
+# One station's stream: its page, its signalling document and its WebRTC offer.
+# The index of all of them is not one station's.
+_ID = "([a-z0-9][a-z0-9-]*)"
+_STATION_STREAM = re.compile(rf"/(?:os/{_ID}|signal/{_ID}\.json|webrtc/{_ID}/offer)")
+_REVIEW_DRAFTS = re.compile(r"/drafts-[0-9a-f]+/[A-Za-z0-9._-]*")
+
+
+def station_of(path: str) -> str | None:
+    """The station whose stream this path is, or None."""
+    m = _STATION_STREAM.fullmatch(path)
+    station = m.group(m.lastindex) if m else None
+    return None if station == "index" else station
+
+
+def viewer_extra(path: str) -> bool:
+    """The viewer's own part of the allowlist (gate.viewer_allows is the whole)."""
+    return (
+        path in VIEWER_PATHS
+        or path.startswith(VIEWER_PREFIXES)
+        or station_of(path) is not None
+        or _REVIEW_DRAFTS.fullmatch(path) is not None
+    )
+
+
+class Collection:
+    """The stations a caller with no session may watch and drive.
+
+    Exactly the rows of the published gallery manifest that are on display: a
+    station with `listed: false`, a rig that is only in tiles.json, a walk-in
+    clone and `/signal/index.json` are not in it. Nothing but those routes
+    is granted: reset, the printer's hardware and every report stay with
+    the signed-in roles. An unreadable manifest is an empty collection.
+    """
+
+    CHECK_SECS = 5.0
+
+    def __init__(self, manifest: Path):
+        self._manifest = Path(manifest)
+        self._lock = threading.Lock()
+        self._checked = -self.CHECK_SECS
+        self._stamp = None
+        self._ids: frozenset = frozenset()
+
+    def _stations(self) -> frozenset:
+        with self._lock:
+            now = time.monotonic()
+            if now - self._checked < self.CHECK_SECS:
+                return self._ids
+            self._checked = now
+            try:
+                st = self._manifest.stat()
+                stamp = (st.st_mtime_ns, st.st_size)
+                if stamp != self._stamp:
+                    self._ids = listed_stations(json.loads(self._manifest.read_text()))
+                    self._stamp = stamp
+            except (OSError, ValueError, AttributeError, TypeError) as exc:
+                sys.stderr.write(f"[serve] anonymous collection is empty: {type(exc).__name__}: {exc}\n")
+                self._ids, self._stamp = frozenset(), None
+            return self._ids
+
+    def allows(self, path: str) -> bool:
+        station = station_of(path)
+        return station is not None and station in self._stations()
+
+
+def listed_stations(manifest: dict) -> frozenset:
+    """Ids of the exhibits on display that have a stream of their own."""
+    return frozenset(
+        e["id"]
+        for e in manifest.get("entries", [])
+        if e.get("listed") is not False and e.get("signalEndpoint") == f"/signal/{e['id']}.json"
+    )

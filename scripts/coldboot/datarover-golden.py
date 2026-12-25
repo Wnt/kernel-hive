@@ -8,8 +8,8 @@ It drives the machine through its control socket as a visitor would: first start
 calibration, the museum as dialling location, calls answered as a fax after two rings, the owner's
 card, and a name card for every machine that `scripts/phone/exchange.json` has in the phone book.
 Every wait is in the machine's own seconds, and each card is looked at before the next. The state
-is written as `<station dir>/cell/sta/datarover840/golden.sta`; the pictures to look at are in
-`<station dir>/bake/`. Copy the state to `<station dir>/sta/datarover840/` as root.
+is written as `<station dir>/sta/datarover840/golden.sta`; the pictures to look at are in
+`<station dir>/bake/`. Run it on a clone; root copies the state from there to the station.
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ class Machine:
         os.makedirs(self.shots, exist_ok=True)
         s = socket.socket(socket.AF_UNIX)
         s.settimeout(60)
-        s.connect(os.path.join(base, "cell", "ctl.sock"))
+        s.connect(os.path.join(base, "ctl.sock"))
         self.f = s.makefile("rw")
         self.f.readline()
         self.keys = {}
@@ -99,7 +99,7 @@ class Machine:
 
     def shot(self, name: str) -> Image.Image:
         ppm, png = (os.path.join(self.shots, name + e) for e in (".ppm", ".png"))
-        shm = os.path.join(self.base, "cell", "fb.shm")
+        shm = os.path.join(self.base, "fb.shm")
         shmshot = os.path.join(HERE, "../shmshot.py")
         subprocess.run([sys.executable, shmshot, shm, ppm], check=True, stdout=subprocess.DEVNULL)
         with Image.open(ppm) as im:

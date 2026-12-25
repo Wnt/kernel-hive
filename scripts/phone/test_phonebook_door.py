@@ -1,0 +1,180 @@
+"""The phone book and the exchange's front door (split from test_exchange.py, which is at the size cap)."""
+
+from __future__ import annotations
+
+import json
+import os
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+import unittest.mock
+import urllib.parse
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import door
+import phonebook
+
+
+class PhoneBook(unittest.TestCase):
+    HERE = os.path.dirname(os.path.abspath(__file__))
+
+    def setUp(self):
+        with open(os.path.join(self.HERE, "exchange.json"), encoding="utf-8") as f:
+            self.cfg = json.load(f)
+
+    def test_every_number_is_one_museum_machine(self):
+        lines = [(m["station"], m["number"]) for m in self.cfg["modems"] if m["number"]]
+        lines += [(self.cfg["printer"]["station"], self.cfg["printer"]["number"])]
+        lines += self.cfg["reserved"].items()
+        self.assertEqual(len({n for _, n in lines}), len(lines))
+        self.assertEqual(len({s for s, _ in lines}), len(lines))
+        for station, number in lines:
+            self.assertRegex(number, r"^408 555 01\d\d$")  # the range nobody real can have
+            row = os.path.join(self.HERE, "../../registry/stations", f"{station}.json")
+            if station not in self.cfg["planned"]:
+                self.assertTrue(os.path.exists(row), station)
+
+    def test_the_paper_guides_have_the_same_numbers(self):
+        guides = os.path.join(self.HERE, "../../spa/src/museum/manuals")
+        lists = 0
+        for station, title in {m["station"]: m.get("title") for m in self.cfg["modems"]}.items():
+            guide = os.path.join(guides, f"{station}.json")
+            if not title and not os.path.exists(guide):  # not in the phone book yet
+                continue
+            with open(guide, encoding="utf-8") as f:
+                pages = json.load(f)["pages"]
+            for page in pages:
+                if page["heading"] == "The museum's fax numbers":
+                    keys = next(b["keys"] for b in page["blocks"] if "keys" in b)
+                    self.assertEqual([tuple(k) for k in keys], phonebook.entries(self.cfg, station))
+                    lists += 1
+        self.assertGreater(lists, 10)
+
+    def test_the_book_has_only_machines_that_answer(self):
+        names = [t for t, _ in phonebook.entries(self.cfg, "win95")]
+        self.assertEqual(names[0], "HP Printer")
+        self.assertNotIn("Windows 95", names)
+        self.assertEqual(len(names), len([m for m in self.cfg["modems"] if m.get("title")]))
+
+    def test_a_printer_that_forgets_the_first_form_is_told_again(self):
+        book, posts = {}, []
+
+        class Page(BaseHTTPRequestHandler):
+            def reply(self, text):
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(text.encode())
+
+            def do_POST(self):
+                form = urllib.parse.parse_qs(self.rfile.read(int(self.headers["Content-Length"])).decode())
+                posts.append(form)
+                if len(posts) > 1:
+                    book[form["Entry_Num"][0]] = form["Fax_Number"][0]
+                self.reply("")
+
+            def do_GET(self):
+                self.reply(" ".join(book.values()))
+
+            def log_message(self, *a):
+                pass
+
+        srv = HTTPServer(("127.0.0.1", 0), Page)
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        with unittest.mock.patch.object(phonebook.time, "sleep"):
+            ok = phonebook.fill_printer(
+                [("Magic Cap", "555-0197"), ("OS/2 Warp", "555-0140")],
+                f"http://127.0.0.1:{srv.server_port}",
+                10,
+            )
+        self.assertTrue(ok)
+        self.assertEqual(book, {"1": "5550197", "2": "5550140"})
+
+    def test_a_redirect_is_not_followed(self):
+        asked = []
+
+        class Moved(BaseHTTPRequestHandler):
+            def do_GET(self):
+                asked.append(self.path)
+                self.rfile.read(int(self.headers.get("Content-Length", 0)))
+                self.send_response(302)
+                self.send_header("Location", "/elsewhere")
+                self.end_headers()
+
+            do_POST = do_GET
+
+            def log_message(self, *a):
+                pass
+
+        srv = HTTPServer(("127.0.0.1", 0), Moved)
+        self.addCleanup(srv.server_close)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.shutdown)
+        self.assertFalse(phonebook.fill_printer([("A", "555-0101")], f"http://127.0.0.1:{srv.server_port}", 0))
+        self.assertNotIn("/elsewhere", asked)
+        self.assertTrue(asked)
+
+
+class TheDoor(unittest.TestCase):
+    """The helper that keeps the service's rights: it opens what the configuration names."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = os.path.realpath(tmp.name)
+        self.path = os.path.join(self.dir, "com1.sock")
+        self.srv = socket.socket(socket.AF_UNIX)
+        self.addCleanup(self.srv.close)
+        self.srv.bind(self.path)
+        self.srv.listen()
+
+    def test_connects_and_follows_no_link(self):
+        with door.connect(self.path) as s:
+            self.assertTrue(s.getblocking())
+            s.sendall(b"AT")
+            peer, _ = self.srv.accept()
+            with peer:
+                self.assertEqual(peer.recv(2), b"AT")
+        os.symlink(self.path, os.path.join(self.dir, "link.sock"))
+        os.symlink(self.dir, os.path.join(self.dir, "sub"))
+        for path in ("link.sock", "sub/com1.sock", "absent"):
+            with self.assertRaises(OSError):
+                door.connect(os.path.join(self.dir, path))
+        with self.assertRaises(OSError):
+            door.connect(self.dir)
+
+    def test_only_what_is_named(self):
+        ours, theirs = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+        leases = os.path.join(self.dir, "wake")
+        t = threading.Thread(target=door.serve, args=(theirs, {"line:a": self.path}, {"a"}, leases))
+        t.start()
+        d = door.Door(ours)
+        with d.open("line:a") as s:
+            s.sendall(b"x")
+        for name in ("line:b", self.path):
+            with self.assertRaises(OSError):
+                d.open(name)
+        d.lease("a")
+        with self.assertRaises(OSError):
+            d.lease("../a")
+        self.assertEqual(os.listdir(leases), ["a.lease"])
+        ours.close()
+        t.join(5)
+        theirs.close()
+        self.assertFalse(t.is_alive())
+
+    def test_the_exit_code_comes_through(self):
+        code = (
+            "import sys; sys.path.insert(0, sys.argv[1]); import door; door.split({}, set(), '/x', None); sys.exit(3)"
+        )
+        r = subprocess.run([sys.executable, "-c", code, os.path.dirname(os.path.abspath(door.__file__))])
+        self.assertEqual(r.returncode, 3)
+
+
+if __name__ == "__main__":
+    unittest.main()

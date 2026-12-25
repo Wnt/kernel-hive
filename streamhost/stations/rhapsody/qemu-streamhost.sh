@@ -89,7 +89,7 @@ qemu-img snapshot -l "$D/rhapsody-golden.qcow2" 2>/dev/null | grep -qw golden &&
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 export KH_I8259_LENIENT_CASCADE=1
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden -S (or vanish on a cold boot)
-nohup "$QEMU" \
+nohup kh-emu-run rhapsody -- "$QEMU" \
   -name streamhost-rhapsody \
   -accel tcg -m 64 -smp 1 \
   -machine pc-i440fx-11.0 -cpu pentium2 \

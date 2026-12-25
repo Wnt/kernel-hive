@@ -73,8 +73,8 @@ SET DISPLAY/CREATE/NODE=10.0.2.2/TRANSPORT=TCPIP/SERVER=610/SCREEN=0
 
 X11 adds 6000 to the server number, producing destination port 6610. That
 address and port is the only thing the OpenVMS guest can dial: its user-mode
-network is restricted, and one `guestfwd` leads from `10.0.2.2:6610` to the
-bridge's Xorg (the network's own host address is `10.0.2.4` for that reason). The
+network ends in a namespace with nothing but a loopback, whose port 6610 is
+`kh-emu-run --reach 6610`, the way to the bridge's Xorg. The
 procedure launches OpenVMS's `DECW$MWM`, `VUE$MASTER`, Calculator, Clock, and
 a positioned DECterm. VUE supplies the visible FileView desktop.
 

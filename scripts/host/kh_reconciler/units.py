@@ -51,6 +51,10 @@ HOST_TOOLS = (
     re.compile(r"^scripts/observability/"),
     # The museum's telephone exchange: one service for every station with a modem.
     re.compile(r"^scripts/phone/"),
+    # The neighbour entries of the retronet services labhost dials: one unit for the box.
+    re.compile(r"^scripts/retronet/retronet-neigh\.service$"),
+    # The walk-in plane's per-clone helpers in /usr/local/sbin.
+    re.compile(r"^scripts/retronet/walkin-net/wi-[^/]+\.sh$"),
     re.compile(r"^scripts/[^/]+\.(py|sh)$"),
 )
 # The daemon and its service template: built by the loop from the commit (7),
@@ -63,6 +67,8 @@ DAEMON = (
     # streamhost@'s ExecStartPre/ExecStop helpers: fleet-wide parts of the
     # service template, so they converge with it (box-sync pairs them since 4304bbd9).
     re.compile(r"^streamhost/scripts/(ensure|stop)-station-[^/]+\.sh$"),
+    # The filters the template's ExecStartPre calls before any guest starts.
+    re.compile(r"^scripts/retronet/(gateway/retronet-fw|walkin-net/walkin-fw)\.sh$"),
     re.compile(r"^streamhost/qemu-patches/"),
 )
 # Everything the rendered runtime documents are a function of: the registry

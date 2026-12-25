@@ -51,6 +51,9 @@ A SINGLE shared X display that both an automation session and the human see:
 - Kill Chrome with `pkill -9 -u wnt chrome` (on-disk cmdline is
   `/opt/google/chrome/chrome`). Restarting `xdesk.service` drops browser windows
   -> relaunch `e2e-chrome`.
+- The display accepts only the account that started it: `xhost
+  +si:localuser:wnt`, `xhost -local:`, `xhost -` in `xdesk-start.sh`. That
+  account's programs need no cookie; `DISPLAY=:1 xhost` shows the list.
 - Hardening option: add `-localhost` to x11vnc in `/usr/local/bin/xdesk-start.sh`
   and tunnel `ssh -L 5900:localhost:5900 osgallery-dev`.
 

@@ -25,7 +25,7 @@ The printer has one line, so one call at a time with it. While a call is up the 
 holds the wake lease of the stations in it, so an idle-paused guest hears its
 phone ring and is not frozen in the middle of a page.
 
-Usage: exchange.py --config exchange.json   (docs/lab/MUSEUM-PHONE.md)
+Usage: exchange.py --config exchange.json [--user kh-phone]   (docs/lab/MUSEUM-PHONE.md)
 """
 
 from __future__ import annotations
@@ -43,6 +43,7 @@ import time
 # The unit runs `python3 -I`, which leaves the script's own directory out.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import door  # noqa: E402
 from modem import digits, museum_modem  # noqa: E402
 from patch import Patch  # noqa: E402
 
@@ -75,11 +76,11 @@ def same_number(dialled: str, number: str) -> bool:
 class ModemLine:
     """One serial port of one station: the QEMU's unix socket and the modem behind it."""
 
-    def __init__(self, cfg: dict, modem_class) -> None:
+    def __init__(self, cfg: dict, modem_class, dial) -> None:
+        self.dial = dial  # callable(name) -> its connected socket, or OSError
         self.name = cfg["name"]
         self.station = cfg["station"]
         self.number = cfg["number"]
-        self.path = cfg["socket"]
         self.modem = modem_class(number=self.number)
         self.sound = getattr(self.modem, "sound", False)
         self.modem.cng_stop = True
@@ -90,7 +91,7 @@ class ModemLine:
             self.modem.take_out()
         self.conn: socket.socket | None = None
         self.patch: Patch | None = None  # its call with another station
-        self.wake = cfg.get("wake", "")  # a socket whose bytes keep the guest from idling
+        self.wake = bool(cfg.get("wake"))  # a socket whose bytes keep the guest from idling
         self.waker: socket.socket | None = None
         self.next_wake = 0.0
         self.busy_until = 0.0  # its program spoke to the modem a moment ago
@@ -108,14 +109,11 @@ class ModemLine:
 
     def connect(self) -> bool:
         """Plug the modem into the serial port, if the station's QEMU is there."""
-        s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         try:
-            s.connect(self.path)
+            self.conn = self.dial(f"line:{self.name}")
         except OSError:
-            s.close()
             self.next_try = time.monotonic() + RETRY_S
             return False
-        self.conn = s
         return True
 
     def keep_awake(self, now: float) -> None:
@@ -127,14 +125,14 @@ class ModemLine:
         self.next_wake = now + WAKE_S
         try:
             if self.waker is None:
-                self.waker = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-                self.waker.connect(self.wake)
+                self.waker = self.dial(f"wake:{self.name}")
                 self.waker.setblocking(False)
             self.waker.send(b"\n")
         except BlockingIOError:
             pass
         except OSError:
-            self.waker.close()
+            if self.waker is not None:
+                self.waker.close()
             self.waker = None
 
     def flush_out(self) -> None:
@@ -161,20 +159,34 @@ class ModemLine:
         self.logged = 0
 
 
+class UnitError(Exception):
+    """The printer's supervisor refused a request, or did not answer it."""
+
+
 class UnitLine:
     """The printer's phone line, through its supervisor's control socket."""
 
-    def __init__(self, cfg: dict, liveunit) -> None:
+    def __init__(self, cfg: dict, dial) -> None:
         self.number = cfg["number"]
-        self.unit = cfg["unit"]
+        self.dial = dial
         self.cord = cfg.get("cord", False)
         self.margin = int(cfg.get("margin_ms", 40)) * 1_000_000
-        self._ctl = liveunit.ctl
         self.last_seq = -1
         self.vt = 0
 
     def ctl(self, **req):
-        return self._ctl(self.unit, req, timeout=15.0)
+        """One request, one connection, one JSON line each way."""
+        with self.dial("unit") as s:
+            s.settimeout(15.0)
+            s.sendall(json.dumps(req).encode() + b"\n")
+            with s.makefile("rb") as f:
+                line = f.readline()
+        if not line:
+            raise UnitError("no answer from the printer")
+        answer = json.loads(line)
+        if not answer.get("ok"):
+            raise UnitError(answer.get("error"))
+        return answer["result"]
 
     def qom(self, prop: str, value=None):
         req = {"cmd": "qom", "path": FAXSPI, "property": prop}
@@ -214,7 +226,7 @@ class UnitLine:
             try:
                 self.qom("line", f"at={t} {text}")
                 return
-            except Exception as e:  # the library's LiveError
+            except UnitError as e:
                 if "in the past" not in str(e):
                     raise
                 t = self.clock() + self.margin * (2 << k)
@@ -500,11 +512,11 @@ class Exchange:
             self.refresh_leases()
 
 
-def modem_lines(cfgs: list[dict], modem_class) -> list[ModemLine]:
+def modem_lines(cfgs: list[dict], modem_class, dial) -> list[ModemLine]:
     out = []
     for cfg in cfgs:
         try:
-            out.append(modem_line(cfg, modem_class))
+            out.append(modem_line(cfg, modem_class, dial))
         except Exception as e:
             if cfg.get("kind") != "sound":
                 raise
@@ -512,42 +524,44 @@ def modem_lines(cfgs: list[dict], modem_class) -> list[ModemLine]:
     return out
 
 
-def modem_line(cfg: dict, modem_class) -> ModemLine:
+def modem_line(cfg: dict, modem_class, dial) -> ModemLine:
     if cfg.get("kind") != "sound":
-        return ModemLine(cfg, modem_class)
+        return ModemLine(cfg, modem_class, dial)
     os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")  # before numpy: each thread takes memory
     from bell import Bell  # noqa: PLC0415 - only a sound line needs numpy and libspandsp
     from soundmodem import SoundModem  # noqa: PLC0415
 
-    ln = ModemLine(cfg, SoundModem)
-    ln.modem.bell = Bell(**cfg["bell"])
+    ln = ModemLine(cfg, SoundModem, dial)
+    ln.modem.bell = Bell(lambda: dial(f"bell:{ln.name}"), cfg["bell"]["port"], cfg["bell"]["field"])
     return ln
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--config", required=True)
+    ap.add_argument("--user", help="run the exchange itself as this user (door.py keeps the rights)")
     args = ap.parse_args(argv)
     with open(args.config, encoding="utf-8") as f:
         cfg = json.load(f)
+    paths = {"unit": os.path.join(cfg["printer"]["unit"], "live", "ctl.sock")}
+    paths |= {f"line:{m['name']}": m["socket"] for m in cfg["modems"]}
+    paths |= {f"wake:{m['name']}": m["wake"] for m in cfg["modems"] if m.get("wake")}
+    paths |= {f"bell:{m['name']}": m["bell"]["path"] for m in cfg["modems"] if m.get("bell")}
+    stations = {m["station"] for m in cfg["modems"]}
+    doors = door.split(paths, stations, cfg.get("lease_dir", "/run/streamhost/wake"), args.user)
+
+    # Only the child comes here: from now on no rights, and guests' bytes.
     harness = os.path.join(cfg["package"], "hw-emu", "harness")
     sys.path[:0] = [harness, os.path.join(harness, "live")]
-    import liveunit  # noqa: PLC0415 - lives in the box-local emulator package
-
-    from lib import faxmodem  # noqa: PLC0415
-
-    lease_dir = cfg.get("lease_dir", "/run/streamhost/wake")
+    from lib import faxmodem  # noqa: PLC0415 - lives in the box-local emulator package
 
     def lease(station: str) -> None:
         with contextlib.suppress(OSError):
-            os.makedirs(lease_dir, exist_ok=True)
-            path = os.path.join(lease_dir, f"{station}.lease")
-            with open(path, "a", encoding="utf-8"):
-                os.utime(path)
+            doors.lease(station)
 
     ex = Exchange(
-        UnitLine(cfg["printer"], liveunit),
-        modem_lines(cfg["modems"], museum_modem(faxmodem.Modem)),
+        UnitLine(cfg["printer"], doors.open),
+        modem_lines(cfg["modems"], museum_modem(faxmodem.Modem), doors.open),
         lease,
     )
     signal.signal(signal.SIGTERM, lambda *_: setattr(ex, "stopping", True))

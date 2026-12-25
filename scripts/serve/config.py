@@ -79,6 +79,10 @@ VITALS_RETENTION_DAYS = int(os.environ.get("VITALS_RETENTION_DAYS", "30"))
 # Days of per-day detail kept (serve/analytics.py prunes on startup).
 ANALYTICS_RETENTION_DAYS = int(os.environ.get("ANALYTICS_RETENTION_DAYS", "730"))
 
+# The whole listed collection, live, for a caller with no session (auth/audience.py
+# Collection: the stream routes and nothing else). Off unless this is 1.
+ANON_COLLECTION = os.environ.get("OSG_ANON_COLLECTION", "") == "1"
+
 # Shared with every streamhost unit as SH_SESSION_KEY. Read once at startup:
 # rotating it means restarting both sides anyway.
 STREAM_KEY_FILE = Path(os.environ.get("STREAM_KEY_FILE", str(_HERE / "pki" / "stream-ticket.key")))
@@ -142,6 +146,9 @@ CLIENTCMD_TOKEN = Path(os.environ.get("CLIENTCMD_TOKEN", str(_HERE / "pki" / "cl
 CLIENTCMD_AUDIT = Path(os.environ.get("CLIENTCMD_AUDIT", str(_HERE / "clientcmd-audit.jsonl")))
 CLIENTCMD_ALLOWED = ("snapshot", "verbose", "reload", "eval")
 CLIENTCMD_KEEP = 100  # queue trimmed to the last N commands
+# A command is for the tabs that are open NOW (they poll every 5 s, a background
+# tab about once a minute); after this it is neither served nor kept.
+CLIENTCMD_TTL_SECS = int(os.environ.get("CLIENTCMD_TTL_SECS", "300"))
 
 # --- ADMIN SECURITY BOUNDARY -------------------------------------------------
 # The edge tunnel terminates on the PUBLIC listener, which is bound to loopback,

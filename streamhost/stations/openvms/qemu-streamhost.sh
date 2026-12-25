@@ -65,6 +65,17 @@ wait_socket() {
   return 1
 }
 
+# The runner opens a QMP socket before QEMU starts and writes the pidfile after.
+wait_pidfile() {
+  local pidfile="$1" label="$2"
+  for _ in $(seq 1 80); do
+    [ -s "$pidfile" ] && return 0
+    sleep 0.25
+  done
+  echo "openvms DECwindows: $label did not start: $pidfile" >&2
+  return 1
+}
+
 supervise() {
   # shellcheck disable=SC2317,SC2329 # invoked asynchronously by trap below
   cleanup() {
@@ -77,7 +88,7 @@ supervise() {
 
   rm -f -- "$BRIDGE_QMP" "$VMS_QMP" "$SERIAL" "$BRIDGE_PID" "$VMS_PID"
   export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
-  qemu-system-x86_64 \
+  kh-emu-run openvms -- /opt/qemu-station/bin/qemu-system-x86_64 \
     -name "$BRIDGE_NAME" \
     -enable-kvm -machine pc-i440fx-11.0 -cpu host -m 768 -smp 1 \
     -rtc base=localtime \
@@ -89,6 +100,7 @@ supervise() {
     -qmp unix:"$BRIDGE_QMP",server=on,wait=off \
     -pidfile "$BRIDGE_PID" &
   wait_socket "$BRIDGE_QMP" "bridge QMP"
+  wait_pidfile "$BRIDGE_PID" "bridge QEMU"
 
   # Check inside the bridge. Merely connecting to the hostfwd is not a valid
   # readiness gate: SLIRP can accept before guest Xorg is listening.
@@ -109,12 +121,11 @@ supervise() {
     return 1
   }
 
-  # The client's network is restricted, with one opening: 10.0.2.2:6610, the X
-  # display saved in the snapshot, leads to the bridge's Xorg. A guestfwd may not
-  # sit on the network's own host address, so that moves to 10.0.2.4. `cmd:` and
-  # not a plain chardev, because every X client opens its own connection.
-  local X11_DIAL="socat STDIO TCP:127.0.0.1:$X11_PORT"
-  qemu-system-x86_64 \
+  # The client's network ends in a namespace that holds nothing but the runner's
+  # one listener: 10.0.2.2:$X11_PORT, the X display saved in the snapshot, is that
+  # namespace's 127.0.0.1:$X11_PORT and leads to the bridge's Xorg (--reach).
+  # Every X client opens its own connection.
+  kh-emu-run --reach "$X11_PORT" openvms -- /opt/qemu-station/bin/qemu-system-x86_64 \
     -name "$VMS_NAME" \
     -enable-kvm -machine pc-q35-11.0 -cpu host -m 8192 -smp 2 \
     -drive if=pflash,unit=0,format=raw,readonly=on,file="$OVMF_CODE" \
@@ -123,7 +134,7 @@ supervise() {
     -boot order=c,menu=off \
     -drive if=none,id=osdisk,format=qcow2,file="$VMS_DISK" \
     -device ide-hd,drive=osdisk,bus=ide.0,bootindex=1 \
-    -netdev user,id=n0,restrict=on,host=10.0.2.4,guestfwd=tcp:10.0.2.2:6610-cmd:"$X11_DIAL" \
+    -netdev user,id=n0,ipv6=off \
     -device e1000,netdev=n0 \
     -chardev socket,id=ser0,path="$SERIAL",server=on,wait=off \
     -serial chardev:ser0 \
@@ -131,6 +142,7 @@ supervise() {
     -qmp unix:"$VMS_QMP",server=on,wait=off \
     -pidfile "$VMS_PID" &
   wait_socket "$VMS_QMP" "OpenVMS QMP"
+  wait_pidfile "$VMS_PID" "OpenVMS QEMU"
 
   # Exit the whole stack if either QEMU exits. The EXIT trap reaps its peer.
   while kill -0 "$(cat "$BRIDGE_PID")" 2>/dev/null &&

@@ -19,6 +19,7 @@ from .pointer_rules import (
 from .validate_acceptance import validate_acceptance, validate_rollout
 from .validate_emulator import validate_emulator, validate_ui
 from .validate_facts import validate_facts
+from .validate_isolation import validate_isolation
 from .validate_mfp import validate_mfp
 from .validate_net import validate_net
 from .validate_pairs import validate_pairs
@@ -325,6 +326,7 @@ def validate() -> tuple[dict[str, Any], list[dict[str, Any]]]:
     validate_retronet(rows, errors)
     validate_mfp(rows, errors)
     validate_net(rows, errors)
+    validate_isolation(rows, errors)
     validate_pairs(rows, errors)
     validate_acceptance(rows, errors)
     validate_rollout(rows, errors)

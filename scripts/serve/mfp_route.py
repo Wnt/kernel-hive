@@ -20,7 +20,8 @@ own. This module is the only way a browser reaches it, and it is NOT a proxy:
   * the response is forwarded as a fixed content type with a size cap, not the
     upstream's headers;
   * a token bucket per (session, endpoint class) — touch/key snappy, the rest
-    progressively tighter, print and scan tightest.
+    progressively tighter, print and scan tightest; on the public listener the
+    classes that move paper also have one per address, whatever the session.
 
 WHO. Operator decision 2026-12-20: every feature of the emulated printer is
 open to every invited visitor. The public gate (auth/gate.py) has already
@@ -84,8 +85,10 @@ try:
     import mfp_state_cache
     import print_senders
     import tracing
+    from clientip import client_ip
 except ImportError:  # pragma: no cover - import shape only
     from serve import mfp_activity, mfp_events, mfp_state_cache, print_senders, tracing
+    from serve.clientip import client_ip
 
 JSON = "application/json"
 
@@ -326,6 +329,10 @@ LIMITS = {
     "print": (0.2, 3.0),  # up to 4 MiB a job
     "activity": (4.0, 12.0),  # the sound feed: a poll every ~0.7 s while the page is visible
     "events": (4.0, 12.0),  # a long-poll answers at the next event; a client re-asks at once
+    # per address, over all its sessions: a household, not one tab
+    "hw-ip": (4.0, 16.0),
+    "scan-ip": (0.4, 6.0),
+    "print-ip": (0.4, 6.0),
 }
 
 
@@ -418,6 +425,13 @@ def _who(handler, auth, session_token):
     return (handler.client_address[0] if handler.client_address else "unknown"), None
 
 
+def _address_allows(handler, cls, buckets):
+    if not handler.public or f"{cls}-ip" not in LIMITS:
+        return True
+    peer = handler.client_address[0] if handler.client_address else None
+    return buckets.allow(client_ip(peer, handler.headers.get("X-Forwarded-For")), f"{cls}-ip")
+
+
 def _read_raw(handler, cap):
     if "chunked" in (handler.headers.get("Transfer-Encoding") or "").lower():
         return None, (411, "chunked transfer coding not supported; send Content-Length")
@@ -485,7 +499,7 @@ def dispatch(handler, path, method, auth, session_token, tiles_loader, buckets=N
     if method != "POST" or spec is None:
         return _reply(handler, 404, {"error": "not found"})
     cls, validate = spec
-    if not buckets.allow(who, cls):
+    if not buckets.allow(who, cls) or not _address_allows(handler, cls, buckets):
         return _rate_limited(handler)
     if rest == "api/print":
         raw, err = _read_raw(handler, PRINT_CAP)

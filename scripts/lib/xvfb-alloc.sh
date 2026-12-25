@@ -149,7 +149,7 @@ _xa_install_traps() {
 
 # ---- allocation ------------------------------------------------------------
 # xvfb_alloc [--screen WxHxD] [--min N] [--max N] [--display N] [--pidfile F]
-#            [--log F] [--no-trap] [-- <extra Xvfb args>…]
+#            [--log F] [--no-trap] [--uid N: the server runs as that user] [-- <extra Xvfb args>…]
 # On success: exports XVFB_DISPLAY (":66"), XVFB_DISPLAY_NUM, XVFB_PID,
 # XVFB_SOCKET, XVFB_LOG, XVFB_PIDFILE and returns 0.
 # On failure: prints why and returns non-zero. It never returns a display that
@@ -157,7 +157,7 @@ _xa_install_traps() {
 xvfb_alloc() {
   local screen="1280x1024x24" min="$XVFB_ALLOC_MIN" max="$XVFB_ALLOC_MAX"
   local log="" pidfile="" tag="${0##*/}" traps=1
-  local extra=() d pid got fdfile ownerpid deadline now
+  local extra=() as=() d pid got fdfile ownerpid deadline now
   while [ "$#" -gt 0 ]; do
     case "$1" in
       --screen)
@@ -187,6 +187,10 @@ xvfb_alloc() {
         ;;
       --tag)
         tag="$2"
+        shift 2
+        ;;
+      --uid)
+        as=(setpriv --reuid "$2" --regid "$2" --clear-groups --no-new-privs --inh-caps=-all --bounding-set=-all)
         shift 2
         ;;
       --no-trap)
@@ -228,7 +232,7 @@ xvfb_alloc() {
     : >"$fdfile"
     # -displayfd makes the SERVER report which display it took: the answer comes
     # from the process that holds the lock, not from a guess we made.
-    Xvfb ":$d" -displayfd 3 -screen 0 "$screen" -nolisten tcp "${extra[@]}" \
+    "${as[@]}" Xvfb ":$d" -displayfd 3 -screen 0 "$screen" -nolisten tcp "${extra[@]}" \
       3>"$fdfile" >"$log" 2>&1 &
     pid=$!
     got=""

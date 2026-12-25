@@ -132,7 +132,7 @@ if [ -n "${KH_RAMABS_ADDR:-}" ]; then
   )
 fi
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup "${BEOS_QEMU:-/opt/qemu-beos/bin/qemu-system-x86_64}" \
+nohup kh-emu-run beos -- "${BEOS_QEMU:-/opt/qemu-beos/bin/qemu-system-x86_64}" \
   -name streamhost-beos \
   -accel tcg -m 512 -smp 1 \
   -machine pc-i440fx-11.0 -cpu pentium3 \

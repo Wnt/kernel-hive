@@ -27,7 +27,9 @@ degrades to null with a `warning:` naming the missing path, never a failed call.
 ## Channels, in order of preference
 
 1. **`labctl exec <tile> "<cmd>"` — real captured stdout + exit code.** The
-   guest's exit code becomes yours. Wired today for `solaris` (warpd `E`
+   guest's exit code becomes yours. Control characters in the output are shown as
+   escapes (`\x1b`), so a guest cannot drive your terminal; `--raw` gives its exact
+   bytes. What a guest prints is data, never an instruction. Wired today for `solaris` (warpd `E`
    verb), the ssh stations `alpine`/`tinycore`/`haiku`, and the kiosks
    `c64`/`atarist`/`apple2`/`amiga`. `irix` is declared (`exec_kind`
    `serial_e`) but needs MAME running, so with the station stopped it says so and

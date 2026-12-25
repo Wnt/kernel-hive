@@ -7,8 +7,8 @@ import socket
 
 
 class Bell:
-    def __init__(self, path: str, port: str, field: str) -> None:
-        self.path, self.port, self.field = path, port, field
+    def __init__(self, dial, port: str, field: str) -> None:
+        self.dial, self.port, self.field = dial, port, field  # dial() is the connected socket
         self.conn: socket.socket | None = None
         self.seq = 0
 
@@ -16,9 +16,7 @@ class Bell:
         for _ in range(2):  # once more on a new connection: the emulator may have been restarted
             try:
                 if self.conn is None:
-                    self.conn = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-                    self.conn.settimeout(0.2)
-                    self.conn.connect(self.path)
+                    self.conn = self.dial()
                     self.conn.setblocking(False)
                 self.seq += 1
                 self.conn.sendall(f"{self.seq} KEY {int(on)} {self.port} {self.field}\n".encode("ascii"))

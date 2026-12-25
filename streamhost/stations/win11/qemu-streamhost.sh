@@ -46,7 +46,7 @@ qemu-img snapshot -l "$D/win11-golden.qcow2" 2>/dev/null | grep -qw golden && LO
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup qemu-system-x86_64 \
+nohup kh-emu-run win11 -- /opt/qemu-station/bin/qemu-system-x86_64 \
   -name streamhost-win11 \
   -enable-kvm -m 4096 -smp cores=4,sockets=1 \
   -machine pc-q35-11.0,smm=on -cpu host,hv_ipi,hv_relaxed,hv_reset,hv_runtime,hv_spinlocks=0x1fff,hv_stimer,hv_synic,hv_time,hv_vapic,hv_vpindex \

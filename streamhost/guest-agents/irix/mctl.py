@@ -47,7 +47,10 @@ Exit discipline (house): 0 = OK ack; 1 = ERR ack; 2 = ERR badverb/unsupported;
 import argparse
 import collections
 import contextlib
+import os
 import socket
+import stat
+import struct
 import sys
 import time
 
@@ -80,9 +83,23 @@ class MctlClient:
         try:
             self.sock.settimeout(timeout)
             self.sock.connect(path)
+            self._check_listener(path)
         except OSError as e:
             raise MctlError(f"connect {path}: {e}") from e
         self.hello = self._read_hello()
+
+    def _check_listener(self, path):
+        """The socket at `path` itself, listened on by the user who owns it: an
+        emulator with its own uid can rename things in its directory, and this
+        client runs as root. Same rule as the daemon's station_path.rs."""
+        parent = os.stat(os.path.dirname(os.path.abspath(path)))
+        if parent.st_uid == 0 and not parent.st_mode & 0o022:
+            return
+        here = os.lstat(path)
+        cred = self.sock.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12)
+        peer = struct.unpack("3i", cred)[1]
+        if not stat.S_ISSOCK(here.st_mode) or here.st_uid != peer:
+            raise PermissionError(f"listener uid {peer} is not the socket's owner")
 
     def close(self):
         with contextlib.suppress(OSError):

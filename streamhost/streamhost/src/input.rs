@@ -557,6 +557,12 @@ async fn apply_move_abs(
     }
 }
 
+/// The button numbers the wire defines: 0-2, and 3/4 for the wheel. A record
+/// that names any other is dropped before it reaches a sink or the held mask.
+const fn is_mouse_button(btn: u8) -> bool {
+    btn <= 4
+}
+
 pub async fn handle(
     cap: &Capture,
     cfg: &Config,
@@ -609,7 +615,7 @@ pub async fn handle(
             }
             apply_move_abs(cap, cfg, mouse, router, x, y).await;
         }
-        2 if rec.len() >= 3 => {
+        2 if rec.len() >= 3 && is_mouse_button(rec[1]) => {
             let btn = rec[1] as u32;
             let down = rec[2] != 0;
             crate::input_telemetry::set_button(btn as u8, down);

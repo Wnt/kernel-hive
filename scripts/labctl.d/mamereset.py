@@ -55,17 +55,21 @@ def media_reset(tile_dir, sock, state):
     The emulator must already be running (ensure_running): a SIGSTOPped one
     never reaches the hook's frame notifier.
     """
+    # an isolated station's emulator keeps its files in <tile>/emu
+    own = os.path.join(tile_dir, "emu")
+    own = own if os.path.isdir(own) else tile_dir
     try:
         with open(os.path.join(tile_dir, "mame.pid")) as f:
             epid = f.read().strip()
-        with open(os.path.join(tile_dir, "media-reset.armed")) as f:
-            armed = f.read().strip()
+        armed_file = os.path.join(own, "media-reset.armed")
+        with open(os.open(armed_file, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)) as f:
+            armed = f.read(64).strip()
     except OSError:
         epid, armed = "", ""
     if not epid or armed != "armed " + epid:
         return False, "media hook not armed for pid %s" % (epid or "?")
     r = subprocess.run(
-        ["bash", os.path.join(tile_dir, "media-hook.sh"), "--media-reset", tile_dir, sock, state],
+        ["bash", os.path.join(tile_dir, "media-hook.sh"), "--media-reset", own, sock, state],
         capture_output=True,
         text=True,
         timeout=150,

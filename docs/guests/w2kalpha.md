@@ -50,7 +50,7 @@ ARC clock), `ali` southbridge with `vga_console`, `ali_pmu`, `sym53c810` SCSI
 listens; the tile's `pumps.py` connects and drains — es40 blocks on startup
 until BOTH have a client). SRM/flash/dpr ROMs under `rom/`. `mouse.absolute =
 true`. No `ali_usb` (W2K polls it hot — upstream es40 issues #114/#169).
-**`dec21143` NIC at `pci0.4`** (pcap backend on the veth `w2kalpha-g`) — added
+**`dec21143` NIC at `pci0.4`** (on the tap `w2kalpha-g`) — added
 2026-08-11 for the guest telnet exec channel (see
 [Telnet exec channel](#telnet-exec-channel)); since 2026-08-23 its host end
 `w2kalpha-h` is enslaved to the **OFFLINE retronet bridge `vmbr-rn`**
@@ -209,8 +209,8 @@ pump can never hold the ports.
 **captured stdout + exit code** — the same contract as the ssh/warpd/serial
 stations. Wiring:
 
-- **Transport:** the `dec21143` NIC (`pci0.4`, pcap backend) on the veth
-  `w2kalpha-h`/`w2kalpha-g`. Since 2026-08-23 `w2kalpha-h` is enslaved to the
+- **Transport:** the `dec21143` NIC (`pci0.4`) on a tap in the namespace
+  `w2kalpha-rn`, whose way out is the veth `w2kalpha-h`, enslaved to the
   retronet bridge `vmbr-rn` (`rn-tapnet.sh`) and the guest is on **DHCP, reserved
   `10.99.0.17`** (DNS `10.99.0.2`, no default route); labhost dials the telnet
   server at **`10.99.0.17:23` over the bridge**, and the guest only ever replies
@@ -335,9 +335,9 @@ Traps found on the way:
 - **The `/y` default lands in the interactive user's hive.** The telnet login
   is a different profile, so `HKCU\...\Windows\Device` read over `labctl exec`
   is empty even when the default is set. Check the print dialog instead.
-- A clone on its own veth needs `ethtool -K <veth> tx off rx off` on both ends,
-  as `rn-tapnet.sh` does. Without it the pcap NIC passes ICMP but drops every
-  TCP SYN, because checksums are left to an offload that never happens.
+- A clone makes its network with `kh-emu-netns up`, under names of its own. It
+  turns checksum offload off on the veth; without that the NIC passes ICMP but
+  drops every TCP SYN.
 - Each restore makes ICQ reconnect, and HiveBot then opens a message window.
   That comes from the bot, not from the golden.
 
@@ -356,7 +356,9 @@ station:
    drive it to the state you want, framebuffer-verified — **a bake is only as
    good as the frame you baked it at** (an early bake once captured the logon
    dialog, and every restore then came back to the logon dialog).
-2. Send a telnet `IAC BREAK` (`\xff\xf3`) on serial0 and answer **5** —
+2. Send a telnet `IAC BREAK` (`\xff\xf3`) on serial0 — the clone must have been
+   launched with a `serial-menu` file in its directory, which sets
+   `ES40_SERIAL_BREAK_MENU=1` — and answer **5** —
    "save state to autosave.axp and exit". All device threads are stopped for
    the menu, so no guest write can land after the save.
 3. The clone's `work/img/nt.img` + `work/autosave.axp` (+ `work/rom/`, whose
@@ -369,7 +371,8 @@ station:
 **Baking the RUNNING live station** (a scene that needs the real retronet, such
 as ICQ signed in or a print queue proven against `hpm477`): use
 [`scripts/dev/es40-serial-bake.py`](../../scripts/dev/es40-serial-bake.py)
-`w2kalpha` on the box. It is the same option 5, reached by borrowing pumps.py's
+`w2kalpha` on the box. Create `stations/w2kalpha/serial-menu` and restart the
+station before you drive it, and remove the file after the bake. It is the same option 5, reached by borrowing pumps.py's
 serial0 socket with `pidfd_getfd(2)`, and it hard-links every file es40 writes
 into `stations/w2kalpha/bakehold/` before the save so the relaunch's
 `rm -rf work` cannot take them. Copy that set out, **prove the restore on a

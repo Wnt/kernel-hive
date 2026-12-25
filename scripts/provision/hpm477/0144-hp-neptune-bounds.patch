@@ -1,0 +1,168 @@
+From: kernel-hive <noreply@example.com>
+Date: Fri, 25 Dec 2026 01:00:00 +0200
+Subject: [PATCH] hp-neptune: delta counts, scaler lines and TDMP blocks stay
+ in bounds
+
+The delta decoder compares a count with the room left in the row after each
+extension byte. The scaler's source buffer holds the partial byte a line of
+sub-byte pixels may end in. A TDMP block move sets the re-entrancy guard of
+the device whose handlers it calls, as every other access does. Valid streams,
+jobs and moves give the same result; the migration state is unchanged.
+
+---
+--- a/hw/misc/hp-neptune-delta.c
++++ b/hw/misc/hp-neptune-delta.c
+@@ -339,8 +339,10 @@
+ }
+ 
+ /*
+- * One command of FUN_0010e60c into row (w bytes) at column x. Returns the
+- * new column or UINT32_MAX for a malformed/short stream.
++ * One command of FUN_0010e60c into row (w bytes) at column x <= w. Returns
++ * the new column, <= w, or UINT32_MAX for a malformed/short stream. A count is
++ * compared with the room left in the row after every extension byte, so it
++ * never grows past w + 255.
+  */
+ static uint32_t delta_dec_cmd(DeltaDec *d, uint8_t *row, const uint8_t *seed,
+                               uint32_t w, uint32_t x, uint8_t *last)
+@@ -357,9 +359,9 @@
+         do {
+             e = din(d);
+             sc += e;
+-        } while (e == 0xff && !d->short_input);
++        } while (e == 0xff && !d->short_input && sc <= w - x);
+     }
+-    if (d->short_input || x + sc > w) {
++    if (d->short_input || sc > w - x) {
+         return UINT32_MAX;
+     }
+     memcpy(row + x, seed + x, sc);
+@@ -396,15 +398,15 @@
+             do {
+                 e = din(d);
+                 n += e;
+-            } while (e == 0xff && !d->short_input);
++            } while (e == 0xff && !d->short_input && n <= w - x);
+         }
+-        if (d->short_input || x + n > w) {
++        if (d->short_input || n > w - x) {
+             return UINT32_MAX;
+         }
+         memset(row + x, b, n);
+         x += n;
+     } else {
+-        if (d->short_input || x + 1 + n > w) {
++        if (d->short_input || 1 + n > w - x) {
+             return UINT32_MAX;
+         }
+         row[x++] = b;
+@@ -414,7 +416,7 @@
+         if (n == 7) {
+             for (;;) {
+                 e = din(d);
+-                if (d->short_input || x + e > w) {
++                if (d->short_input || e > w - x) {
+                     return UINT32_MAX;
+                 }
+                 for (i = 0; i < e; i++) {
+--- a/hw/misc/hp-neptune-scaler.c
++++ b/hw/misc/hp-neptune-scaler.c
+@@ -226,7 +226,9 @@
+     }
+     nin = srcb / sl;
+     cap = dstb / dl;
+-    src = g_malloc((size_t)nin * sl);
++    /* a line ends inside a byte when inw * bpp is no multiple of 8: the last
++     * pixels of the last line are then in the byte after it */
++    src = g_malloc0((size_t)nin * sl + 1);
+     dst = g_malloc0((size_t)cap * dl + 1);
+     if (dma_memory_read(&address_space_memory, p->regs[R_SRC], src,
+                         (size_t)nin * sl, MEMTXATTRS_UNSPECIFIED)) {
+--- a/hw/misc/hp-neptune-tdmp.c
++++ b/hw/misc/hp-neptune-tdmp.c
+@@ -294,6 +294,7 @@
+     uint8_t *ram;               /* DRAM, or NULL: */
+     MemoryRegion *mr;           /* a device window's handlers */
+     hwaddr off;
++    bool *busy;                 /* the device's re-entrancy guard, or NULL */
+ } TdmpEnd;
+ 
+ /* the caller holds the RCU read lock */
+@@ -312,12 +313,21 @@
+         return true;
+     }
+     e->ram = NULL;
++    e->busy = NULL;
+     e->mr = address_space_translate(&address_space_memory, a, &e->off, &len,
+                                     write, MEMTXATTRS_UNSPECIFIED);
+     if (len < bytes || memory_region_is_ram(e->mr) ||
+         memory_region_is_romd(e->mr)) {
+         return false;
+     }
++    /* as in system/memory.c: a device that is in one of its handlers takes no
++     * other access (the word path then refuses and reports it) */
++    if (e->mr->dev && !e->mr->disable_reentrancy_guard && !e->mr->readonly) {
++        e->busy = &e->mr->dev->mem_reentrancy_guard.engaged_in_io;
++        if (*e->busy) {
++            return false;
++        }
++    }
+     ops = e->mr->ops;
+     return ops && (write ? ops->write != NULL : ops->read != NULL) &&
+            !ops->valid.accepts && !e->mr->ioeventfd_nb &&
+@@ -326,6 +336,38 @@
+            ops->impl.min_access_size <= 4 && ops->impl.max_access_size >= 4;
+ }
+ 
++static uint32_t tdmp_end_ld(TdmpEnd *e, hwaddr i)
++{
++    uint32_t v;
++
++    if (e->ram) {
++        return ldl_be_p(e->ram + i);
++    }
++    if (e->busy) {
++        *e->busy = true;
++    }
++    v = e->mr->ops->read(e->mr->opaque, e->off + i, 4);
++    if (e->busy) {
++        *e->busy = false;
++    }
++    return v;
++}
++
++static void tdmp_end_st(TdmpEnd *e, hwaddr i, uint32_t v)
++{
++    if (e->ram) {
++        stl_be_p(e->ram + i, v);
++        return;
++    }
++    if (e->busy) {
++        *e->busy = true;
++    }
++    e->mr->ops->write(e->mr->opaque, e->off + i, v, 4);
++    if (e->busy) {
++        *e->busy = false;
++    }
++}
++
+ static bool bus_block(uint32_t dst, uint32_t src, uint32_t n)
+ {
+     hwaddr bytes = 4 * (hwaddr)n;
+@@ -339,14 +381,7 @@
+         return false;
+     }
+     for (hwaddr i = 0; i < bytes; i += 4) {
+-        uint32_t v = s.ram ? ldl_be_p(s.ram + i)
+-                           : s.mr->ops->read(s.mr->opaque, s.off + i, 4);
+-
+-        if (d.ram) {
+-            stl_be_p(d.ram + i, v);
+-        } else {
+-            d.mr->ops->write(d.mr->opaque, d.off + i, v, 4);
+-        }
++        tdmp_end_st(&d, i, tdmp_end_ld(&s, i));
+     }
+     if (d.ram) {
+         address_space_cache_invalidate(&tdmp_window(dst)->cache, d.off, bytes);
+--

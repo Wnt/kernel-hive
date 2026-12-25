@@ -70,7 +70,7 @@ qemu-img snapshot -l "$D/disk.qcow2" 2>/dev/null | grep -qw golden && LOADVM="-l
 # paused TCG station at ~0 cost.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden -S (or vanish on a cold boot)
-nohup /opt/qemu-ppc-fast/bin/qemu-system-ppc \
+nohup kh-emu-run macosx -- /opt/qemu-ppc-fast/bin/qemu-system-ppc \
   -name streamhost-macosx \
   -accel tcg -m 1024 \
   -M mac99,via=pmu -cpu g4 \

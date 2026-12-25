@@ -228,7 +228,7 @@ in full in [`docs/PUBLIC-GALLERY.md`](PUBLIC-GALLERY.md):
 3. A **media-plane ticket** (`streamhost/src/session_ticket.rs`): because a
    WebTransport session carries a station's *input* plane as well as its
    video, the authenticated gateway mints a short-lived HMAC ticket per
-   connect, and every station with `SH_SESSION_KEY` set refuses a session
+   connect, and every station and walk-in clone refuses a session
    whose path doesn't carry a live one — LAN callers included, so minting
    only for the public listener would have left the LAN gallery unusable.
 

@@ -37,18 +37,27 @@ _client_lock = threading.Lock()
 _client = None
 
 
-def _connect(port):
+def connect(port):
+    """A connection es40 has taken. The runner's relay accepts before es40 listens, and hangs up."""
     while True:
+        s = socket.socket()
         try:
-            s = socket.socket()
             s.connect(("127.0.0.1", port))
+            s.settimeout(1)
+            if s.recv(1, socket.MSG_PEEK):
+                s.settimeout(None)
+                return s
+        except TimeoutError:  # held open, nothing said yet
+            s.settimeout(None)
             return s
         except OSError:
-            time.sleep(0.5)
+            pass
+        s.close()
+        time.sleep(0.2)
 
 
 def pump(port, name, lend):
-    s = _connect(port)
+    s = connect(port)
     if lend:
         threading.Thread(target=exec_relay, args=(s,), daemon=True).start()
     with open(f"{D}/{name}-live.log", "ab", 0) as f:

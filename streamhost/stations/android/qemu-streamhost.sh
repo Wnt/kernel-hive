@@ -26,7 +26,7 @@ sleep 0.3
 rm -f "$T/qmp.sock" "$T/qemu.pid" "$T/reset-hmp.sock"
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
-nohup qemu-system-x86_64 \
+nohup kh-emu-run android -- /opt/qemu-station/bin/qemu-system-x86_64 \
   -name streamhost-android \
   -enable-kvm -m 3072 -smp 4 \
   -machine pc-q35-11.0 -cpu host \

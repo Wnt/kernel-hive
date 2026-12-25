@@ -836,6 +836,9 @@ ssh lab 'python3 /data/kernel-hive/scripts/dev/fb-wait.py \
 ssh lab 'printf "SAVEST golden\nCKPT golden\n" | \
   python3 /root/mctl.py /data/vms/streamhost/stations/indyr4400/run/ctl.sock \
   --timeout 120 --stdin'
+#    The container sees state/ read-only unless the launcher ran with
+#    IRIS_STATE_RW=1: set it in station.env and restart for the bake, remove it
+#    and restart afterwards.
 #    CKPT must answer `present=1 prov=ok`. Then PROVE the restore before trusting
 #    it — dirty the screen, restore, and compare the frames:
 ssh lab 'python3 /root/mctl.py /data/vms/streamhost/stations/indyr4400/run/ctl.sock \

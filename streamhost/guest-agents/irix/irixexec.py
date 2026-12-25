@@ -165,12 +165,13 @@ def find_pts(tile_dir):
     if pid and os.path.isdir("/proc/%d" % pid) and is_mame(pid):
         for fd in sorted(os.listdir("/proc/%d/fd" % pid), key=int):
             try:
-                if os.readlink("/proc/%d/fd/%s" % (pid, fd)) != "/dev/ptmx":
+                if os.readlink("/proc/%d/fd/%s" % (pid, fd)) not in ("/dev/ptmx", "/dev/pts/ptmx"):
                     continue
                 with open("/proc/%d/fdinfo/%s" % (pid, fd)) as f:
                     for line in f:
                         if line.startswith("tty-index:"):
-                            return "/dev/pts/%s" % line.split()[1]
+                            # Below MAME's own root: it has pseudo-terminals of its own.
+                            return "/proc/%d/root/dev/pts/%s" % (pid, line.split()[1])
             except OSError:
                 continue
     try:

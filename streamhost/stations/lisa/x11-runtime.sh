@@ -165,9 +165,7 @@ nohup systemd-nspawn --quiet --register=no --keep-unit --as-pid2 \
   --directory="$ROOTFS" --read-only \
   --private-users="$UIDBASE:65536" --private-users-ownership=off \
   --private-network \
-  --drop-capability=CAP_SYS_ADMIN,CAP_SYS_MODULE,CAP_SYS_RAWIO,CAP_SYS_PTRACE,CAP_MKNOD,CAP_NET_ADMIN,CAP_NET_RAW,CAP_SYS_BOOT,CAP_SYS_TIME,CAP_AUDIT_WRITE,CAP_AUDIT_CONTROL,CAP_SYS_CHROOT,CAP_SETFCAP,CAP_LINUX_IMMUTABLE \
-  --no-new-privileges=yes \
-  --system-call-filter='~@mount' \
+  "${NSPAWN_HARDEN_ARGS[@]}" \
   --bind-ro=/usr --bind-ro=/etc/fonts --bind-ro=/etc/ld.so.cache --bind-ro=/etc/alternatives \
   --bind-ro="$ASSETS" --bind="$WORK:/work" --bind="$X11DIR:/tmp/.X11-unix" \
   --setenv=LISA_DISPLAY="$DISP" --setenv=LISA_GEOM="$GEOM" --setenv=LISA_ASSETS="$ASSETS" \
@@ -175,6 +173,7 @@ nohup systemd-nspawn --quiet --register=no --keep-unit --as-pid2 \
   --kill-signal=SIGTERM --console=pipe \
   /bin/bash /work/inner.sh >"$BASE/lisaem.log" 2>&1 </dev/null &
 echo $! >"$NSPAWN_PIDFILE"
+nspawn_limit_userns "$(cat "$NSPAWN_PIDFILE")" || exit 1
 
 # --- the daemon's door: /tmp/.X11-unix/X<n> -> the sandbox's socket ------------
 SOCK="$X11DIR/X${DISP#:}"

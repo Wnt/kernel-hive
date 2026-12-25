@@ -37,20 +37,17 @@ the 1995 Windows simulator of an earlier version.
 - `-view LCD` gives the bare screen. The driver's default view puts a serial terminal beside it.
 - Binary and rompath: `/data/vms/streamhost/assets/datarover/mame-native/`.
 
-## The cell
+## Isolation
 
-The emulator runs as uid 900229 with no root, no network and none of the server's files:
-`streamhost/stations/mame-native/cell.sh`, switched on by `MAME_NATIVE_UID` in the station's
-environment. It sees the system's libraries, its own binary, ROM and golden (all read-only),
-and one directory it may write, `<station>/cell/`, which is new at every start. In there are
-`fb.shm`, `ctl.sock`, `audio.fifo` and `phone.sock`. The shared launcher's pidfile and freezer
-work as for any other MAME station.
+Confined by `kh-emu-run` like the other MAME stations ([`ISOLATION.md`](../lab/ISOLATION.md)):
+its own user, no network, and only `<station>/emu` to write to. `MAME_NATIVE_EXPORT=phone.sock` in
+the station's environment gives the telephone exchange the one socket it needs.
 
 ## Golden
 
 `<station>/sta/datarover840/golden.sta`, restored with `-state golden` at start and by an
 in-process `LOADST` at a visitor's reset. **MAME refuses a savestate made with other sound or
-serial devices**, so the golden must be made in the cell, by the same launcher and binary:
+serial devices**, so the golden is made on a clone, by the same launcher and binary:
 
 ```
 MAME_NATIVE_BAKE=1 bash <station>/x11-runtime.sh     # cold start, with the station's environment
@@ -61,8 +58,7 @@ The script does what a new owner does: the first tap, the three calibration targ
 museum as dialling location (area code 408), "answer as a fax after two rings", the owner's
 card (Museum Visitor), and a name card for the printer and for each machine with a title in
 `scripts/phone/exchange.json`. It waits in the machine's own seconds and checks each card. The
-pictures to look at are in `<station>/bake/`. It takes about a quarter of an hour. Do it in a copy
-of the station, then put the state in the live one. `checkpoint-guard` does not handle MAME.
+pictures to look at are in `<station>/bake/`. It takes about a quarter of an hour. `checkpoint-guard` does not handle MAME.
 
 Make a new golden when the emulator, its arguments or the telephone book changes.
 

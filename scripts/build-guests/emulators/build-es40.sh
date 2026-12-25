@@ -37,11 +37,10 @@
 # Read the fork's log before moving ES40_FORK_PIN.
 #
 # THE SYSROOT IS NOT OPTIONAL AND IS NOT IN THIS REPO. es40 needs SDL3, libpcap
-# and pipewire's .pc file (SDL3's pkg-config wants it); labhost has none of them
-# installed and deliberately so. They live in a private tree, staged once, never
-# installed on the host. Its libdir is also the RUNPATH, matching how both
-# production binaries are linked; each station additionally carries a mirror of
-# those libraries under <assets>/root/ which its launcher puts on
+# and pipewire's .pc file (SDL3's pkg-config wants it), pinned to the versions
+# the stations run. Each station carries that private tree, headers and .pc files
+# included, under <assets>/root/; the first station named here supplies it, and
+# its libdir is also the RUNPATH. The launcher puts the same libraries on
 # LD_LIBRARY_PATH. The install gate below runs the binary under exactly that
 # station LD_LIBRARY_PATH, so "the station can actually execute this binary" is
 # checked here and not at 03:00 on the gallery floor.
@@ -72,24 +71,14 @@ die() {
   exit 1
 }
 
-# The pin. 19678ad is the ack-honesty fix: MOVEA was acked OK and then silently
-# dropped while the per-connection corner-home paced, which discarded EVERY move
-# from a one-shot client (one process per verb is one connection per verb). It
-# now latches the target, applies it after the home even if the client has hung
-# up, and broadcasts `EV MOVEA <seq> applied <x> <y>`. It also gives this
-# wholly lab-authored ctlsock.h the GPL header it never had. Its parent 0a7af85
-# is the SAVEST verb, the only way to checkpoint a station while it is being
-# served (pumps.py owns es40's first serial socket, so the SRM menu never sees
-# the keystrokes). Both are ctlsock-only: GUI layer, no saved component, so the
-# goldens survive — see THE SAVESTATE CAVEAT above.
+# The pin. a2e45cb keeps guest-supplied sizes inside the disk, IDE and video
+# buffers, binds the serial consoles to 127.0.0.1 and makes their BREAK menu
+# opt-in (ES40_SERIAL_BREAK_MENU=1, for a golden bake). No saved component
+# changed layout, so the goldens survive — see THE SAVESTATE CAVEAT above.
 ES40_FORK_URL="${ES40_FORK_URL:-https://github.com/Wnt/es40.git}"
 ES40_FORK_BRANCH=main
-ES40_FORK_PIN=19678adacaede9be2d8266935c6220d9df37e0b1
+ES40_FORK_PIN=a2e45cb9bb5d7f53bb2d33ad74386f8131ae3be7
 SUBMODULE="$REPO_ROOT/third_party/es40"
-
-# Headers and .pc files to compile against; its libdir is also the RUNPATH.
-SYSROOT="${ES40_SYSROOT:-/data/vms/soltest/ALPHA-nt/root}"
-LIBDIR="$SYSROOT/usr/lib/x86_64-linux-gnu"
 
 ASSETS_ROOT="${ES40_ASSETS_ROOT:-/data/vms/streamhost/assets}"
 JOBS="${JOBS:-$(nproc)}"
@@ -105,12 +94,17 @@ for a in "$@"; do
 done
 [ "${#STATIONS[@]}" -gt 0 ] || die "usage: build-es40.sh [--no-install] <station>... (w2kalpha tru64)"
 
+# Headers and .pc files to compile against; its libdir is also the RUNPATH. By
+# default the station's own private library root, which carries all three.
+SYSROOT="${ES40_SYSROOT:-$ASSETS_ROOT/${STATIONS[0]}/root}"
+LIBDIR="$SYSROOT/usr/lib/x86_64-linux-gnu"
+
 WORK="${WORK:-/data/vms/sandbox/BUILD-es40}"
 SRC="$WORK/es40src"
 
 [ -d "$LIBDIR" ] || die "no es40 build sysroot at $SYSROOT
-  es40 needs SDL3, libpcap and pipewire's .pc, none of which are installed on
-  labhost. Stage them into a private tree and pass ES40_SYSROOT=<dir>."
+  es40 needs SDL3, libpcap and pipewire's .pc from the station's private tree.
+  Restore <assets>/<station>/root or pass ES40_SYSROOT=<dir>."
 for pc in sdl3.pc libpcap.pc; do
   [ -f "$LIBDIR/pkgconfig/$pc" ] || die "sysroot $SYSROOT has no $pc — es40's configure will not find its deps"
 done
@@ -183,14 +177,19 @@ echo "  source: $SRC at $ES40_FORK_PIN ($ES40_FORK_BRANCH)"
 # ALWAYS re-run configure, never reuse a config.h from a previous pin. Doing
 # exactly that is how both production binaries came to advertise a commit hash
 # four pins out of date.
+# Hardening costs nothing measurable here: the hot path is JIT-generated code.
+# Not _GLIBCXX_ASSERTIONS: the renderers form row references past the bitmap
+# without writing through them, and it would abort on those.
+BUILD_CXXFLAGS="-g -O3 -fstack-protector-strong -fstack-clash-protection -D_FORTIFY_SOURCE=3"
+HARDEN_LDFLAGS="-pie -Wl,-z,relro,-z,now,-z,noexecstack"
 say "configure --enable-asmjit, baking ES40_GIT_COMMIT=$ES40_FORK_PIN"
 (
   cd "$SRC" && ./configure --enable-asmjit \
     ES40_GIT_COMMIT="$ES40_FORK_PIN" \
     CC="ccache gcc" CXX="ccache g++" \
-    CXXFLAGS="-g -O3" \
+    CXXFLAGS="$BUILD_CXXFLAGS" \
     CPPFLAGS="-I$SYSROOT/usr/include" \
-    LDFLAGS="-L$LIBDIR -Wl,-rpath,$LIBDIR" \
+    LDFLAGS="-L$LIBDIR -Wl,-rpath,$LIBDIR $HARDEN_LDFLAGS" \
     PKG_CONFIG_PATH="$LIBDIR/pkgconfig" >"$WORK/configure.log" 2>&1
 ) || {
   tail -25 "$WORK/configure.log" >&2
@@ -276,7 +275,7 @@ for station in "${STATIONS[@]}"; do
     echo "station:    $station"
     echo "fork:       $ES40_FORK_URL $ES40_FORK_BRANCH ($ES40_FORK_PIN)"
     echo "builder:    scripts/build-guests/emulators/build-es40.sh"
-    echo "configure:  --enable-asmjit CXXFLAGS='-g -O3' ES40_GIT_COMMIT=$ES40_FORK_PIN"
+    echo "configure:  --enable-asmjit CXXFLAGS='$BUILD_CXXFLAGS' LDFLAGS+='$HARDEN_LDFLAGS' ES40_GIT_COMMIT=$ES40_FORK_PIN"
     echo "sysroot:    $SYSROOT (SDL3, libpcap, pipewire .pc; also the RUNPATH)"
     echo "reports:    $VERSION_LINE"
     echo "features:   $FEATURES"

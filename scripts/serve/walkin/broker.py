@@ -347,7 +347,8 @@ class Broker(holds.Holding, Warming):
             except Exception as exc:
                 hit("walkin.claim.resumeFailed")
                 self._abandon(identity, user_id)
-                raise BrokerError(f"{identity} would not resume: {exc}") from exc
+                sys.stderr.write(f"[walkin] {identity} would not resume: {exc}\n")
+                raise BrokerError("that machine did not wake up; please try again") from exc
         return granted
 
     def _abandon(self, identity: str, user_id: str) -> None:

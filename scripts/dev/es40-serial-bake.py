@@ -12,7 +12,9 @@ seconds later. Only the serial menu's option 5 stops every device thread first
 the save. That menu is reached with a telnet IAC BREAK on serial0, but the live
 station's pumps.py owns serial0's only client socket. This tool borrows that very
 socket with pidfd_getfd(2), sends IAC BREAK and `5`, and reads the menu through
-the pump's own ser0-live.log.
+the pump's own ser0-live.log. es40 opens the menu only when it was started with
+ES40_SERIAL_BREAK_MENU=1: create `<station>/serial-menu`, restart the station,
+drive it to the state you want, bake, then remove the file.
 
 WHAT IT KEEPS. Option 5 writes `autosave.axp` and rewrites rom/dpr.rom and
 rom/flash.rom in the launcher's work/ dir, then es40 exits; the next launch
@@ -39,6 +41,11 @@ IAC_BREAK = b"\xff\xf3"
 def read(path: str) -> str:
     with open(path) as f:
         return f.read()
+
+
+def read_env(pid: int) -> list[bytes]:
+    with open(f"/proc/{pid}/environ", "rb") as f:
+        return f.read().split(b"\0")
 
 
 def serial0_port(work: str) -> int:
@@ -98,6 +105,8 @@ def main() -> int:
     work, hold = f"{st}/work", f"{st}/bakehold"
     es40 = int(read(f"{st}/mame.pid"))
     pump = int(read(f"{st}/pumps.pid"))
+    if b"ES40_SERIAL_BREAK_MENU=1" not in read_env(es40):
+        sys.exit(f"the serial menu is off: touch {st}/serial-menu, restart the station, retry")
     want = f"{a.assets_root}/{a.station}/es40"
     if os.readlink(f"/proc/{es40}/exe") != want:  # rule 5: resolve by exe
         sys.exit(f"pid {es40} is not {want}")

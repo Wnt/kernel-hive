@@ -21,17 +21,14 @@ station), the Windows-2000 DHCP conversion in
 Two facts shaped the whole procedure and make w2kalpha unlike every other retronet
 station:
 
-1. **es40 has no tap backend** — it captures a host interface with **libpcap**
-   (`es40.cfg`: `dec21143 { type="pcap"; adapter="w2kalpha-g"; ... }`). So the host
-   side is a **veth PAIR**, and only the host end is a bridge port:
+1. **es40 opens its tap by name**, so the tap `w2kalpha-g` lives in a network
+   namespace of its own that `kh-emu-netns` makes ([ISOLATION.md](../ISOLATION.md)):
 
-       guest  <- es40 pcap ->  w2kalpha-g  <== veth ==>  w2kalpha-h  -> vmbr-rn
+       guest - w2kalpha-g - (bridge) - up0  ==veth==  w2kalpha-h - vmbr-rn
 
-   es40 opens the **guest end** (`w2kalpha-g`) with pcap; `rn-tapnet.sh` enslaves
-   the **host end** (`w2kalpha-h`) to `vmbr-rn`. This is the same L2-to-the-gateway
-   a tap gives the QEMU stations, reached by a different backend. veth TX/RX
-   checksum offload is disabled on **both** ends (`ethtool -K`), or es40's pcap
-   reads locally-originated frames as corrupt.
+   `rn-tapnet.sh` enslaves the host end `w2kalpha-h` to `vmbr-rn`. This is the same
+   L2-to-the-gateway a tap gives the QEMU stations. Checksum offload is off on the
+   veth.
 
 2. **The exec channel rides the NIC** (telnet), not a serial line. tru64's exec is
    the emulated com2, independent of its NIC, so tru64 could reconfigure its network

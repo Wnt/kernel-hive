@@ -122,6 +122,7 @@
       "emitArgs": [
         "--tile",
         "redstar3",
+        "--isolated",
         "--vmid",
         "121",
         "--udp",
@@ -165,7 +166,7 @@
       "boot": "c",
       "extraArgs": "-nodefaults -loadvm golden",
       "accel": "kvm",
-      "binary": "qemu-system-x86_64",
+      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
       "deviceSetSummary": [
         "-name streamhost-redstar3",
         "-nodefaults -enable-kvm -m 1024 -smp 1",
@@ -181,7 +182,7 @@
       ],
       "envFixture": "streamhost/stations/redstar3/station.env.fixture",
       "sourceDeviceSet": {
-        "binary": "qemu-system-x86_64",
+        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0",
         "accel": "kvm",
         "cpu": "Nehalem,kvm=off",

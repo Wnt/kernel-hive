@@ -11,6 +11,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import door  # noqa: E402
 import exchange  # noqa: E402
 import pump  # noqa: E402
 from faxend import ANY_FAX, Fax, Page, Receiver, Sender, can, dcs_mod, stretched, with_mod  # noqa: E402
@@ -265,7 +266,8 @@ class LineTest(unittest.TestCase):
             "socket": os.path.join(self.dir.name, "phone.sock"),
             "bell": {"path": os.path.join(self.dir.name, "ctl.sock"), "port": ":PHONE_RING", "field": "Bell"},
         }
-        self.line = exchange.modem_line(cfg, None)
+        paths = {"line:datarover": cfg["socket"], "bell:datarover": cfg["bell"]["path"]}
+        self.line = exchange.modem_line(cfg, None, lambda name: door.connect(paths[name]))
         self.unit = FakeUnit(dialled="555-0184")
         self.ex = exchange.Exchange(self.unit, [self.line], lambda station: None)
         self.ex.connect_serials()
@@ -397,7 +399,7 @@ class LineTest(unittest.TestCase):
         self.assertIsNone(self.ex.owner)
 
     def test_a_sound_line_that_cannot_start_leaves_the_others(self):
-        self.assertEqual(exchange.modem_lines([{"name": "x", "kind": "sound"}], None), [])
+        self.assertEqual(exchange.modem_lines([{"name": "x", "kind": "sound"}], None, None), [])
 
     def test_a_machine_that_is_gone_ends_its_call(self):
         self.ex.unit_dialled(0)

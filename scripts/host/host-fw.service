@@ -1,0 +1,17 @@
+# Loads the confirmed layers of host-fw before any interface comes up. Rules
+# match interfaces by name, so none has to exist yet.
+[Unit]
+Description=labhost packet filter (host-fw, confirmed layers)
+DefaultDependencies=no
+After=local-fs.target systemd-modules-load.service
+Before=network-pre.target shutdown.target
+Wants=network-pre.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/host-fw up
+
+[Install]
+WantedBy=multi-user.target

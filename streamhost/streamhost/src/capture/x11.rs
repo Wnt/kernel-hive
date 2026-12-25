@@ -79,7 +79,7 @@ fn capture_loop(
 ) -> anyhow::Result<()> {
     let connect_and_arm = || -> anyhow::Result<_> {
         let (conn, screen_num) =
-            x11rb::connect(Some(display)).context("x11rb connect to Xvfb display")?;
+            crate::station_path::connect_x11(display).context("x11rb connect to Xvfb display")?;
         let screen = &conn.setup().roots[screen_num];
         let root = screen.root;
         let w = screen.width_in_pixels;

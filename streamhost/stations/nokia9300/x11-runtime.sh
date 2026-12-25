@@ -245,9 +245,7 @@ nohup "${NET_PREFIX[@]}" systemd-nspawn --quiet --register=no --keep-unit --as-p
   --directory="$ROOTFS" --volatile=overlay \
   --private-users="$UIDBASE:65536" --private-users-ownership=off \
   "${NET_ARGS[@]}" \
-  --drop-capability=CAP_SYS_ADMIN,CAP_SYS_MODULE,CAP_SYS_RAWIO,CAP_SYS_PTRACE,CAP_MKNOD,CAP_NET_ADMIN,CAP_NET_RAW,CAP_SYS_BOOT,CAP_SYS_TIME,CAP_AUDIT_WRITE,CAP_AUDIT_CONTROL,CAP_SYS_CHROOT,CAP_SETFCAP,CAP_LINUX_IMMUTABLE \
-  --no-new-privileges=yes \
-  --system-call-filter='~@mount' \
+  "${NSPAWN_HARDEN_ARGS[@]}" \
   --bind-ro="$EMU_DIR" --bind-ro="$GOLDEN:/golden" \
   --bind="$WORK:/work" --bind="$SOCKDIR:/tmp/.X11-unix" \
   --setenv=NOKIA_DISPLAY="$DISP" --setenv=NOKIA_GEOM="$GEOM" \
@@ -260,6 +258,7 @@ nohup "${NET_PREFIX[@]}" systemd-nspawn --quiet --register=no --keep-unit --as-p
   --kill-signal=SIGTERM --console=pipe \
   /work/inner.sh >"$BASE/nokia9300.log" 2>&1 </dev/null &
 echo $! >"$NSPAWN_PIDFILE"
+nspawn_limit_userns "$(cat "$NSPAWN_PIDFILE")" || exit 1
 
 # --- ready = the emulator exists AND the inner script placed its window ------------
 EPID=""

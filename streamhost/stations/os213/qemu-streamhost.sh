@@ -86,7 +86,7 @@ if [ -n "${KH_RAMABS_ADDR:-}" ]; then
   )
 fi
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup "${OS213_QEMU:-/opt/qemu-os213/bin/qemu-system-x86_64}" \
+nohup kh-emu-run os213 -- "${OS213_QEMU:-/opt/qemu-os213/bin/qemu-system-x86_64}" \
   -name streamhost-os213 \
   -enable-kvm -m 16 -smp 1 \
   -machine isapc -cpu 486 \

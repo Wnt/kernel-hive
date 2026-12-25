@@ -24,8 +24,10 @@ the patched QEMU, not by streamhost (see CAPTURE-FASTPOLL.md).
 | `SH_PORT` | `--port` | `4433` | WebTransport/QUIC UDP port for this tile | transport |
 | `SH_FPS` | `--fps` | `60` | Capture→encode fps cap (feed spacing, not a pacing clock) | encode |
 | `SH_KEYFRAME_MS` | `--keyframe-ms` | `2500` (clamp 100–10000) | Wall-clock IDR heartbeat while watched; joiners are primed from the cached last IDR, so this only bounds datagram-loss recovery | encode |
-| `SH_HOST_IP` | `--host-ip` | `192.0.2.10` | Host IPv4 written into `signaling.json` | cert |
+| `SH_HOST_IP` | `--host-ip` | `192.0.2.10` | Default for `SH_ADVERTISE_HOST`; never part of the certificate | config |
 | `SH_ADVERTISE_HOST` | `--advertise-host` | = host-ip | Hostname the browser dials (differs from host-ip behind NAT/DNS) | cert |
+| `SH_SESSION_KEY` | — (env only) | unset | HMAC key of the gateway's stream tickets, from `/etc/osgallery/stream-ticket.env`. Unset: **every session is refused** | session_ticket |
+| `SH_ALLOW_UNTICKETED` | — (env only) | unset | `1` accepts unticketed sessions on a daemon that has no `SH_SESSION_KEY`. For bench rigs without a gateway only; ignored when a key is set | session_ticket |
 
 ## Pointer / input
 

@@ -26,6 +26,7 @@ import json
 import os
 import shlex
 import socket
+import struct
 import subprocess
 import sys
 import tempfile
@@ -64,6 +65,16 @@ class QMP:
         self.f.flush()
         return self._read()
 
+    def hand_over(self, path: str) -> str:
+        """The name of `path` for QEMU, which is given the open file: a confined one has no path to it."""
+        with open(path, "rb") as f:
+            rights = (socket.SOL_SOCKET, socket.SCM_RIGHTS, struct.pack("i", f.fileno()))
+            self.s.sendmsg([b'{"execute":"add-fd"}\n'], [rights])
+            reply = self._read()
+        if "error" in reply:
+            raise RuntimeError(f"add-fd: {reply['error'].get('desc')}")
+        return f"/dev/fdset/{reply['return']['fdset-id']}"
+
     def hmp(self, line: str) -> str:
         return self.cmd("human-monitor-command", **{"command-line": line}).get("return", "")
 
@@ -101,10 +112,11 @@ def main() -> int:
                     subprocess.check_call(["cp", "--", p, stage])
             subprocess.check_call(["genisoimage", "-quiet", "-J", "-r", "-V", a.label, "-o", iso + ".new", stage])
         os.replace(iso + ".new", iso)
-        r = q.cmd("blockdev-change-medium", id=a.drive, filename=iso, format="raw", **{"read-only-mode": "read-only"})
+        disc = q.hand_over(iso)
+        r = q.cmd("blockdev-change-medium", id=a.drive, filename=disc, format="raw", **{"read-only-mode": "read-only"})
         if "error" in r:
             # Older machines name the drive only by its -drive id (device=); retry that way.
-            r = q.cmd("blockdev-change-medium", device=a.drive, filename=iso, format="raw")
+            r = q.cmd("blockdev-change-medium", device=a.drive, filename=disc, format="raw")
         if "error" in r:
             print("guest-cd: insert failed:", r["error"].get("desc"), file=sys.stderr)
             return 1

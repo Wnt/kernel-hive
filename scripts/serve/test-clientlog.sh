@@ -160,10 +160,47 @@ poll() {
 check "since=0 -> seq 3, 3 cmds" "3 3" "$(poll 0)"
 check "since=1 -> seq 3, 2 cmds" "3 2" "$(poll 1)"
 check "since=3 -> seq 3, 0 cmds" "3 0" "$(poll 3)"
-# The poll needs no token at all: that is what makes every session reachable.
-check "poll without a token sees the same queue" "3 3" \
-  "$(curl -sk "$BASE/clientcmd?since=0" | python3 -c \
-    'import json,sys; d=json.load(sys.stdin); print(d["seq"], len(d["cmds"]))')"
+# The poll needs no token at all: that is what makes every session reachable. It
+# answers the commands addressed to THIS tab: seq 1 is for tile amiga, seq 2 for
+# everybody, seq 3 for session deadbeef on win95.
+tab() {
+  curl -sk "$BASE/clientcmd?since=0$1" | python3 -c \
+    'import json,sys; d=json.load(sys.stdin); print(d["seq"], *[c["seq"] for c in d["cmds"]])'
+}
+check "a tab that names nothing gets the broadcast only" "3 2" "$(tab "")"
+check "a tab on the addressed tile gets its command" "3 1 2" "$(tab "&session=0badcafe&tile=amiga")"
+check "another session on the same tile gets no session command" "3 2" "$(tab "&session=0badcafe&tile=win95")"
+check "the addressed session gets it" "3 2 3" "$(tab "&session=deadbeef&tile=win95")"
+python3 - "$TMP/clientcmd.json" "$TMP/clientcmd.aged.json" <<'EOF'
+import json, sys
+doc = json.load(open(sys.argv[1]))
+for c in doc["cmds"]:
+    c["ts"] -= 3600
+json.dump(doc, open(sys.argv[2], "w"))
+EOF
+cp "$TMP/clientcmd.json" "$TMP/clientcmd.live.json"
+cp "$TMP/clientcmd.aged.json" "$TMP/clientcmd.json"
+check "an old command is not served" "3" "$(tab "&session=deadbeef&tile=win95")"
+cp "$TMP/clientcmd.live.json" "$TMP/clientcmd.json"
+
+# 8b. What holds for every response and every path (http_guard.py).
+hdrs() { curl -sk -D - -o /dev/null "$@" | tr -d '\r' | tr '[:upper:]' '[:lower:]'; }
+h=$(hdrs "$BASE/")
+check "documents carry a policy" 1 "$(grep -c '^content-security-policy:.*frame-ancestors' <<<"$h")"
+check "documents carry nosniff" 1 "$(grep -c '^x-content-type-options: nosniff' <<<"$h")"
+check "no CORS header" 0 "$(grep -c '^access-control' <<<"$h" || true)"
+for bad in '/assets/%2e%2e/index.html' '/ui/..%2fconfig.py' '/a%5cb' '/a%00b' '/staging/../index.html'; do
+  c=$(code --path-as-is "$BASE$bad")
+  check "path $bad -> 400" 400 "$c"
+done
+c=$(code -X POST "$BASE/clientlog" -H 'Origin: https://elsewhere.example.com' --data '{"event":"x"}')
+check "a write sent by another site's page -> 403" 403 "$c"
+c=$(code -X POST "$BASE/clientlog" -H "Origin: $BASE" --data '{"event":"x"}')
+check "a write sent by our own page -> 200" 200 "$c"
+for how in "-X OPTIONS" "-H Upgrade:websocket" "-X GET --data x"; do
+  # shellcheck disable=SC2086
+  check "connection closes after [$how]" 1 "$(hdrs $how "$BASE/healthz" | grep -c '^connection: close')"
+done
 
 # 9. authenticated restore reaches only the manifest-approved reset helper.
 c=$(code -X POST "$BASE/restore/win95" "${AUTH[@]}")
@@ -229,7 +266,7 @@ print(str(c["cmd"] == "eval" and c["args"] == {
 }).lower())
 ' "$TMP/clientcmd.json")"
 check "enabled server serves the eval queue entry" "3 1" "$(poll 2)"
-got=$(curl -sk "$EVAL_BASE/clientcmd?since=2" | python3 -c \
+got=$(curl -sk "${AUTH[@]}" "$EVAL_BASE/clientcmd?since=2" | python3 -c \
   'import json,sys; d=json.load(sys.stdin); print(d["seq"], len(d["cmds"]))')
 check "disabled server filters eval out of its poll" "3 0" "$got"
 

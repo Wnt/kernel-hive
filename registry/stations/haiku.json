@@ -119,6 +119,7 @@
       "emitArgs": [
         "--tile",
         "haiku",
+        "--isolated",
         "--vmid",
         "107",
         "--udp",
@@ -166,7 +167,7 @@
       "extraArgs": "-device VGA,id=vga0,edid=on,xres=1920,yres=1200 -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:5807-:22 -device e1000,netdev=n0",
       "mediaArgs": "-drive file=/data/vms/streamhost/stations/haiku/haiku-persist.qcow2,format=qcow2,if=ide",
       "accel": "kvm",
-      "binary": "qemu-system-x86_64",
+      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
       "deviceSetSummary": [
         "-name streamhost-haiku",
         "-enable-kvm -m 2048 -smp 2",
@@ -182,7 +183,7 @@
       ],
       "envFixture": "streamhost/stations/haiku/station.env.fixture",
       "sourceDeviceSet": {
-        "binary": "qemu-system-x86_64",
+        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0",
         "accel": "kvm",
         "cpu": "host",

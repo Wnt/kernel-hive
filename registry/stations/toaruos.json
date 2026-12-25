@@ -119,6 +119,7 @@
       "emitArgs": [
         "--tile",
         "toaruos",
+        "--isolated",
         "--vmid",
         "98",
         "--udp",
@@ -161,7 +162,7 @@
       "boot": "d",
       "cdrom": "/data/gallery-guests/toaruos/image.iso",
       "accel": "kvm",
-      "binary": "qemu-system-x86_64",
+      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
       "deviceSetSummary": [
         "-name streamhost-toaruos",
         "-enable-kvm -m 1024 -smp 2",
@@ -178,7 +179,7 @@
       ],
       "envFixture": "streamhost/stations/toaruos/station.env.fixture",
       "sourceDeviceSet": {
-        "binary": "qemu-system-x86_64",
+        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0",
         "accel": "kvm",
         "cpu": "host",

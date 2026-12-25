@@ -161,7 +161,7 @@
         "streamhost/stations/win95/golden-bake.sh",
         "streamhost/stations/win95/rn-tapnet.sh"
       ],
-      "binary": "qemu-system-x86_64",
+      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0,acpi=off,usb=off,kernel-irqchip=off,accel=kvm",
       "accel": "kvm",
       "cpu": "pentium,-apic",
@@ -183,7 +183,7 @@
         "-pidfile $D/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "qemu-system-x86_64",
+        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0,acpi=off,usb=off,kernel-irqchip=off,accel=kvm",
         "accel": "kvm",
         "cpu": "pentium,-apic",

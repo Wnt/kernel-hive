@@ -96,14 +96,7 @@ class Qmp:
     def screendump(self, path: str):
         from PIL import Image  # labhost has it
 
-        if not getattr(self, "fdpass", False):
-            self.cmd({"execute": "screendump", "arguments": {"filename": path}})
-            if os.path.getsize(path) > 0:
-                return Image.open(path).convert("RGB")
-            # An unprivileged QEMU (DynamicUser, PrivateTmp — hpm477) cannot open
-            # our root-owned file, or writes into its own private /tmp: the file
-            # stays empty. Hand it the open file instead (add-fd + /dev/fdset).
-            self.fdpass = True
+        # Hand it the open file: a confined QEMU has no path to ours.
         # QEMU matches the fdset entry by access mode: it opens O_WRONLY.
         with os.fdopen(os.open(path, os.O_WRONLY | os.O_TRUNC), "wb") as f:
             self.s.sendmsg(

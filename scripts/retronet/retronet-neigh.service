@@ -1,0 +1,15 @@
+[Unit]
+Description=kernel-hive: permanent neighbour entries for the retronet services labhost dials
+Documentation=file:///data/kernel-hive/scripts/retronet/rn-neigh.py
+RequiresMountsFor=/data/kernel-hive
+After=network-online.target pve-cluster.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/python3 -I /data/kernel-hive/scripts/retronet/rn-neigh.py up
+ExecStop=/usr/bin/python3 -I /data/kernel-hive/scripts/retronet/rn-neigh.py down
+
+[Install]
+WantedBy=multi-user.target

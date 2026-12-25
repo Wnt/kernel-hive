@@ -26,7 +26,7 @@ export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 LOADVM=""
 qemu-img snapshot -l /data/vms/streamhost/stations/minix2/disk.qcow2 2>/dev/null | grep -qw golden && LOADVM="-loadvm golden -S"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup qemu-system-x86_64 \
+nohup kh-emu-run minix2 -- /opt/qemu-station/bin/qemu-system-x86_64 \
   -name streamhost-minix2 \
   -enable-kvm -m 32 -smp 1 \
   -machine pc-i440fx-11.0,acpi=off,pcspk-audiodev=snd0 -cpu host \

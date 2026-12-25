@@ -51,8 +51,25 @@
 # systemd-nspawn, so a recycled pid is never hit); the kernel then kills the
 # whole PID namespace. Returns 1 if one will not die.
 #
+# THIRD JOB — the privileges every station container starts with, in one place:
+#   systemd-nspawn ... "${NSPAWN_HARDEN_ARGS[@]}" ...   the capability set, no new
+#                                                     privileges, the syscall filter
+#   nspawn_limit_userns "$(cat "$NSPAWN_PIDFILE")" || exit 1
+#                                                     right after the pidfile write:
+#                                                     nothing inside the container can
+#                                                     make another user namespace
+#
 # Test seams (tests/nspawn-unix-export-selftest.sh): NSPAWN_EXPORT_DIR,
-# NSPAWN_MACHINECTL, NSPAWN_BIN, NSPAWN_UMOUNT.
+# NSPAWN_MACHINECTL, NSPAWN_BIN, NSPAWN_UMOUNT, NSPAWN_NSENTER.
+
+# clone3 is not filtered: nspawn answers EPERM, and glibc only falls back to clone
+# on ENOSYS. nspawn_limit_userns is what stops a namespace made through clone.
+# shellcheck disable=SC2034 # read by the launchers that source this file
+NSPAWN_HARDEN_ARGS=(
+  --drop-capability=CAP_SYS_ADMIN,CAP_SYS_MODULE,CAP_SYS_RAWIO,CAP_SYS_PTRACE,CAP_MKNOD,CAP_NET_ADMIN,CAP_NET_RAW,CAP_SYS_BOOT,CAP_SYS_TIME,CAP_SYS_RESOURCE,CAP_AUDIT_WRITE,CAP_AUDIT_CONTROL,CAP_SYS_CHROOT,CAP_SETFCAP,CAP_LINUX_IMMUTABLE
+  --no-new-privileges=yes
+  --system-call-filter='~@mount @aio @keyring setns unshare'
+)
 
 # nspawn_live_pids <machine> — pids of live systemd-nspawn supervisors for it.
 nspawn_live_pids() {
@@ -102,6 +119,32 @@ nspawn_stop_container() {
   kill -KILL "$sup" 2>/dev/null || true
   sleep 0.25
   ! readlink "/proc/$sup/exe" >/dev/null 2>&1
+}
+
+# nspawn_limit_userns <supervisor-pid> [wait_seconds=10] — set the container's own
+# user.max_user_namespaces to 0. The limit belongs to the container's user
+# namespace, so the write is made from inside it; /proc/sys is read-only in the
+# container and CAP_SYS_RESOURCE is dropped, so it stays. On failure the container
+# is stopped and 1 is returned: a station does not run without the limit.
+nspawn_limit_userns() {
+  local sup="$1" wait_s="${2:-10}" p i got=""
+  # shellcheck disable=SC2016 # expanded by the inner shell
+  local set_it='echo 0 >/proc/sys/user/max_user_namespaces && cat /proc/sys/user/max_user_namespaces'
+  for ((i = 0; i < wait_s * 10; i++)); do
+    for p in $(nspawn_init_pids "$sup"); do
+      # nspawn's first child still lives in the host's user namespace, and a new
+      # namespace has no ids until its map is written.
+      [ "$(readlink "/proc/$p/ns/user" 2>/dev/null)" != "$(readlink /proc/self/ns/user)" ] || continue
+      [ -n "$(cat "/proc/$p/uid_map" 2>/dev/null)" ] || continue
+      got="$("${NSPAWN_NSENTER:-nsenter}" --user --target "$p" -- /bin/sh -c "$set_it" 2>/dev/null || true)"
+      [ "$got" = 0 ] && return 0
+    done
+    [ -e "/proc/$sup" ] || break
+    sleep 0.1
+  done
+  echo "nspawn_limit_userns: could not limit user namespaces under supervisor $sup — stopping it" >&2
+  nspawn_stop_container "$sup" || true
+  return 1
 }
 
 # nspawn_sweep_init <pid>... — SIGKILL leftover container inits, wait for them.

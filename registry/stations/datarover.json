@@ -35,7 +35,7 @@
       "exec_key": null,
       "console": "x11",
       "udp_port": 54229,
-      "notes": "HOST-NATIVE: MAME datarover840 (ddanila's fork of 0.289) on the host as uid 900229 in a cell of its own (stations/mame-native/cell.sh: no root, no network), no QEMU/QMP, no exec channel. Its files are in cell/: fb.shm, ctl.sock, audio.fifo, phone.sock (the modem's sound). Reset restores sta/datarover840/golden.sta."
+      "notes": "HOST-NATIVE: MAME datarover840 (ddanila's fork of 0.289) on the host, confined by kh-emu-run, no QEMU/QMP, no exec channel. The modem's sound is on phone.sock. Reset restores sta/datarover840/golden.sta."
     }
   },
   "render": {
@@ -82,7 +82,7 @@
       "SH_CAPTURE": "shm",
       "SH_X11_DISPLAY": ":229",
       "SH_X11_CMD_FILE": "/data/vms/streamhost/stations/datarover/datarover_cmd",
-      "SH_SHM_PATH": "/data/vms/streamhost/stations/datarover/cell/fb.shm",
+      "SH_SHM_PATH": "/data/vms/streamhost/stations/datarover/fb.shm",
       "SH_PORT": "54229",
       "SH_FPS": "60",
       "SH_HOST_IP": "192.0.2.10",
@@ -98,7 +98,7 @@
       "display": ":229",
       "geometry": "480x320x32",
       "capture": "shm",
-      "shmPath": "/data/vms/streamhost/stations/datarover/cell/fb.shm",
+      "shmPath": "/data/vms/streamhost/stations/datarover/fb.shm",
       "launcher": "streamhost/stations/mame-native/x11-runtime.sh",
       "resetMode": "relaunch",
       "emitArgs": [
@@ -122,16 +122,13 @@
         "--x11-runtime-file",
         "$T/mame-native/x11-runtime.sh",
         "--shm-path",
-        "/data/vms/streamhost/stations/datarover/cell/fb.shm",
-        "--aux-file",
-        "$T/mame-native/cell.sh",
+        "/data/vms/streamhost/stations/datarover/fb.shm",
         "--aux-file",
         "$T/datarover/datarover.keymap",
         "--env-append-file",
         "$T/datarover/station.env.fixture"
       ],
       "auxFiles": [
-        "streamhost/stations/mame-native/cell.sh",
         "streamhost/stations/datarover/datarover.keymap",
         "streamhost/stations/datarover/station.env.fixture"
       ]

@@ -11,9 +11,8 @@
 # race that stock QEMU makes constant) and why /opt/qemu-rhapsody exists.
 #
 # PHASES
-#   qemu    build /opt/qemu-rhapsody/bin/qemu-system-i386 from the kernel-hive
-#           QEMU fork + streamhost/qemu-patches/0006-i8259-lenient-spurious-
-#           cascade.patch (skipped when the binary is present and carries the
+#   qemu    build /opt/qemu-rhapsody/bin/qemu-system-i386 with
+#           scripts/provision/build-station-qemu.sh (skipped when the binary is present and carries the
 #           KH_I8259_LENIENT_CASCADE switch)
 #   media   media_cache_require the three gzipped images (sha256 pins), gunzip
 #   install boot the floppy on the pinned device set, swap in the drivers
@@ -45,14 +44,6 @@ OUT_DIR="${RHAPSODY_OUTPUT_DIR:-/data/vms/build/Rhapsody}"
 OUT_DISK="$OUT_DIR/rhapsody-golden.qcow2"
 QEMU_PREFIX="${QEMU_PREFIX:-/opt/qemu-rhapsody}"
 QEMU="$QEMU_PREFIX/bin/qemu-system-i386"
-FORK_URL="${FORK_URL:-https://github.com/Wnt/qemu.git}"
-FORK_BRANCH="${FORK_BRANCH:-kernel-hive}"
-PATCH="$REPO/streamhost/qemu-patches/0006-i8259-lenient-spurious-cascade.patch"
-# 0007 adds `-device kh-ramabs`, the station's absolute pointer: it writes the
-# commanded pixel into Rhapsody's OWN pointer coordinate in guest RAM and
-# publishes it with one small PS/2 nudge. It holds no vmstate and models no
-# hardware, so it does not change the device set and the golden still restores.
-PATCH_PTR="$REPO/streamhost/qemu-patches/0007-kh-ramabs-guest-ram-absolute-pointer.patch"
 QMPTYPE="$REPO/scripts/dev/qmp-type.py"
 QMPHMP="$REPO/scripts/qmp_hmp.py"
 PHASES="${PHASES:-qemu media install output}"
@@ -90,36 +81,11 @@ phase_qemu() {
     log "qemu already at $QEMU (lenient-cascade switch and kh-ramabs present)"
     return 0
   fi
-  log "building qemu-system-i386 from $FORK_URL@$FORK_BRANCH + $(basename "$PATCH") + $(basename "$PATCH_PTR")"
-  local src="$WORK/qemu-src"
-  mkdir -p "$WORK"
-  [ -d "$src" ] || git clone -q --branch "$FORK_BRANCH" --depth 1 "$FORK_URL" "$src"
-  (cd "$src" && git apply --check "$PATCH" && git apply "$PATCH") || die "0006 patch does not apply to the fork"
-  # 0007 is a FILE-CREATING patch, and the published fork now also carries
-  # hw/misc/kh-ramabs.c as a commit of its own (the device is shared with other
-  # stations). So a clone may already have the file: applying the patch on top
-  # would fail, and skipping it silently would build something other than what
-  # this repo says. Compare instead, and fail loudly on a real divergence.
-  if [ -f "$src/hw/misc/kh-ramabs.c" ]; then
-    (cd "$src" && git apply --check --reverse "$PATCH_PTR" >/dev/null 2>&1) &&
-      log "0007 already present in the fork and identical - not re-applying" ||
-      die "the fork's hw/misc/kh-ramabs.c DIFFERS from $(basename "$PATCH_PTR"). The patch file is the maintained source (streamhost/qemu-patches/README.md); reconcile them before building, do not pick one silently."
-  else
-    (cd "$src" && git apply --check "$PATCH_PTR" && git apply "$PATCH_PTR") || die "0007 patch does not apply to the fork"
-  fi
-  mkdir -p "$src/build"
-  (cd "$src/build" && ../configure \
-    --target-list=i386-softmmu --enable-slirp --enable-dbus-display --enable-kvm \
-    --disable-docs --disable-gtk --disable-sdl --disable-vnc --disable-spice \
-    --disable-opengl --disable-werror --disable-tools --disable-xkbcommon \
-    --prefix="$QEMU_PREFIX" >"$WORK/configure.log" 2>&1) || die "configure failed; see $WORK/configure.log"
-  # ninja install, not a bare copy: the binary looks for bios-256k.bin and
-  # friends under $QEMU_PREFIX/share/qemu.
-  (cd "$src/build" && nice -n 15 ninja >"$WORK/ninja.log" 2>&1 && ninja install >>"$WORK/ninja.log" 2>&1) || die "build failed; see $WORK/ninja.log"
+  # Source commit, patches and switches: the `rhapsody` row of that script.
+  WORK="$WORK/qemu-build" "$REPO/scripts/provision/build-station-qemu.sh" build rhapsody
+  WORK="$WORK/qemu-build" "$REPO/scripts/provision/build-station-qemu.sh" install rhapsody
   strings "$QEMU" | grep -q KH_I8259_LENIENT_CASCADE || die "built binary lacks the lenient-cascade switch"
-  strings "$QEMU" | grep -q SH_DBUS_UPDATE_MS || die "built binary lacks the fork's fast-poll patch"
   strings "$QEMU" | grep -q kh-ramabs || die "built binary lacks the kh-ramabs absolute pointer"
-  log "built and verified $QEMU"
 }
 
 phase_media() {

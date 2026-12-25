@@ -156,27 +156,12 @@ class QMPClient:
             else:
                 raise QMPError(f"no QMP key mapping for {character!r}")
 
-    def screendump(self, path: str | Path, *, flush_timeout: float = 5) -> Path:
-        output = Path(path)
-        output.unlink(missing_ok=True)
-        if getattr(self, "_fdpass", False):
-            return self._screendump_fd(output)
-        self.execute("screendump", filename=str(output))
-        deadline = time.monotonic() + flush_timeout
-        while time.monotonic() < deadline:
-            if output.is_file() and output.stat().st_size:
-                return output
-            time.sleep(0.05)
-        # An unprivileged QEMU with a private /tmp (hpm477's DynamicUser unit)
-        # wrote the file into ITS /tmp, or could not create ours: hand it the
-        # open file instead (add-fd + /dev/fdset/N), and keep doing so.
-        self._fdpass = True
-        return self._screendump_fd(output)
-
-    def _screendump_fd(self, output: Path) -> Path:
+    def screendump(self, path: str | Path) -> Path:
+        """Hand QEMU the open file (add-fd + /dev/fdset/N): a confined one has no path to it."""
         import array
         import os
 
+        output = Path(path)
         # QEMU matches the fdset entry by access mode: screendump opens O_WRONLY.
         fd = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)
         try:

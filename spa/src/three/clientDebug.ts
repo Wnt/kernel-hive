@@ -9,9 +9,10 @@
 //                               (the bundle id, likewise only on the FIRST
 //                               event), event, detail (<=512 chars). 16KiB
 //                               body cap.
-//    GET  /clientcmd?since=N  — NO token. Any authenticated gallery session may
-//                               poll; {"seq":N,"cmds":[...]} with only cmds
-//                               seq>since. cmd is one of snapshot | verbose |
+//    GET  /clientcmd?since=N&session=<sessionId>&tile=<osId>
+//                             — NO token. Any authenticated gallery session may
+//                               poll; {"seq":N,"cmds":[...]} with only live cmds
+//                               seq>since addressed to this tab. cmd is one of snapshot | verbose |
 //                               reload | eval; station '<osId>'|'*'. eval may
 //                               also target one sessionId through args.sessionId.
 //                               Only the BOX can enqueue (loopback + operator
@@ -358,7 +359,8 @@ async function poll(): Promise<void> {
     // session may poll, so every open tab is reachable for debugging. A tab
     // still only ACTS on a command addressed to it (station + optional
     // sessionId), and only the operator can issue one.
-    const res = await fetch(`/clientcmd?since=${lastSeq < 0 ? 0 : lastSeq}`, {
+    const self = new URLSearchParams({ since: String(Math.max(lastSeq, 0)), session: sessionId, tile: activeTile ?? '' });
+    const res = await fetch(`/clientcmd?${self}`, {
       cache: 'no-store',
       headers: adminToken ? { 'X-Admin-Token': adminToken } : {},
     });

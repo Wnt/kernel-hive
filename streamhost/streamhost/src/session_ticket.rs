@@ -1,15 +1,14 @@
 // ============================================================================
-//  session_ticket — optional HMAC gate on the WebTransport session path.
+//  session_ticket — the HMAC gate on the WebTransport session path.
 //  ---------------------------------------------------------------------------
-//  streamhost's QUIC listener answers whoever reaches its UDP port. On the LAN
-//  that IS the security model, and this module stays inert (SH_SESSION_KEY
-//  unset => today's behaviour, every session accepted). The moment a station's port
-//  is published to the internet it stops being enough: a WebTransport session
-//  carries the guest's INPUT plane as well as its video, so an unauthenticated
-//  session is a stranger typing into the exhibit — the UI's login would be
-//  decorative if the media port were open.
+//  streamhost's QUIC listener answers whoever reaches its UDP port, and a
+//  WebTransport session carries the guest's INPUT plane as well as its video.
+//  So every session has to be vouched for, and the gate is CLOSED by default: a
+//  daemon with no SH_SESSION_KEY refuses every session rather than accepting
+//  every one. A bench rig that has no gateway says so out loud, with
+//  SH_ALLOW_UNTICKETED=1; no station or clone sets it.
 //
-//  So the authenticated gateway mints a short-lived ticket per connect and hands
+//  The authenticated gateway mints a short-lived ticket per connect and hands
 //  it to the browser in the signaling doc's existing `path` field, and this
 //  verifies it before `req.accept()`. One shared HMAC secret keeps streamhost
 //  free of any user/session model: it never learns who the visitor is, only that
@@ -80,20 +79,65 @@ fn sign(key: &[u8], tile: &str, exp: u64, nonce: &str) -> String {
     base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(hmac_sha256(key, msg.as_bytes()))
 }
 
-/// The gate as the transport sees it: `Ok(())` to accept this session.
-///
-/// Inert when the station has no session key — that is every LAN station, and it is
-/// the behaviour streamhost has always had. `Err` carries a short reason for the
-/// log and NEVER the ticket, which is a bearer token.
-pub fn admit(cfg: &crate::config::Config, path: &str) -> Result<(), &'static str> {
-    let Some(key) = cfg.session_key.as_deref() else {
-        return Ok(());
+/// What this daemon does with a session, fixed at startup by its environment.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Gate<'a> {
+    /// Every session needs a ticket signed with this key.
+    Ticket(&'a [u8]),
+    /// No key, but the environment asked for an open bench rig.
+    Open,
+    /// No key and nobody asked for that: refuse everything.
+    Closed,
+}
+
+/// A key always wins: SH_ALLOW_UNTICKETED next to one changes nothing.
+fn gate(key: Option<&[u8]>, allow_unticketed: bool) -> Gate<'_> {
+    match key {
+        Some(key) => Gate::Ticket(key),
+        None if allow_unticketed => Gate::Open,
+        None => Gate::Closed,
+    }
+}
+
+/// SH_ALLOW_UNTICKETED — exactly `1`, read once.
+fn allow_unticketed() -> bool {
+    static OPEN: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *OPEN.get_or_init(|| std::env::var("SH_ALLOW_UNTICKETED").is_ok_and(|v| v.trim() == "1"))
+}
+
+/// One startup line, so a daemon that will refuse everybody says why before the
+/// first visitor finds out.
+pub fn log_gate(cfg: &crate::config::Config) {
+    let state = match gate(cfg.session_key.as_deref(), allow_unticketed()) {
+        Gate::Ticket(_) => "every session needs a gateway ticket",
+        Gate::Open => "OPEN, SH_ALLOW_UNTICKETED=1 (bench rig)",
+        Gate::Closed => "CLOSED, no SH_SESSION_KEY: every session will be refused",
     };
+    eprintln!("[streamhost] session gate: {state}");
+}
+
+/// The gate as the transport sees it: `Ok(())` to accept this session.
+/// `Err` carries a short reason for the log and NEVER the ticket, which is a
+/// bearer token.
+pub fn admit(cfg: &crate::config::Config, path: &str) -> Result<(), &'static str> {
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs())
         .unwrap_or(0);
-    verify(path, &cfg.tile, key, now)
+    decide(
+        gate(cfg.session_key.as_deref(), allow_unticketed()),
+        path,
+        &cfg.tile,
+        now,
+    )
+}
+
+fn decide(gate: Gate<'_>, path: &str, tile: &str, now_unix: u64) -> Result<(), &'static str> {
+    match gate {
+        Gate::Ticket(key) => verify(path, tile, key, now_unix),
+        Gate::Open => Ok(()),
+        Gate::Closed => Err("no session key configured"),
+    }
 }
 
 /// Verify the `:path` of an incoming WebTransport session. `Err` carries a
@@ -171,6 +215,32 @@ mod tests {
 
     fn hex(b: &[u8]) -> String {
         b.iter().map(|x| format!("{x:02x}")).collect()
+    }
+
+    #[test]
+    fn a_daemon_without_a_key_refuses_every_session() {
+        let now = 1_800_000_000;
+        assert_eq!(gate(None, false), Gate::Closed);
+        for path in ["/wt", "/wt/", &mint("win95", now + 100, "abc")] {
+            assert_eq!(
+                decide(gate(None, false), path, "win95", now),
+                Err("no session key configured")
+            );
+        }
+    }
+
+    #[test]
+    fn a_bench_rig_opens_only_when_it_says_so_and_has_no_key() {
+        let now = 1_800_000_000;
+        assert_eq!(decide(gate(None, true), "/wt", "rig", now), Ok(()));
+        // The opt-out never weakens a keyed daemon.
+        assert_eq!(gate(Some(KEY), true), Gate::Ticket(KEY));
+        assert_eq!(
+            decide(gate(Some(KEY), true), "/wt", "win95", now),
+            Err("no ticket in path")
+        );
+        let good = mint("win95", now + 100, "abc");
+        assert_eq!(decide(gate(Some(KEY), false), &good, "win95", now), Ok(()));
     }
 
     #[test]

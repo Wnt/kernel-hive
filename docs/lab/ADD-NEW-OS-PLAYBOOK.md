@@ -1157,6 +1157,9 @@ Add `streamhost/stations/<stationDir>/` when the station needs tracked runtime m
 These source sidecars remain hand-managed even when the registry references
 their paths through `runtime.qemu.launcher`, `envFixture`, or `auxFiles`:
 
+- The emulator starts through `kh-emu-run`, never as root
+  ([ISOLATION.md](ISOLATION.md)). `--like` adds it, also when the sibling itself is
+  not converted yet; the registry check refuses a launcher without it.
 - `qemu-streamhost.sh`: required for a **verbatim** launcher; it is the complete
   guest-visible device-set ledger, creates only namespaced sockets/files, kills
   only by pidfile, and conditionally uses `-loadvm golden` where appropriate;

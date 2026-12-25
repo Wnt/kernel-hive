@@ -599,7 +599,7 @@ fn connect_x11(display: &str) -> anyhow::Result<(X11Conn, u32)> {
     use anyhow::Context as _;
     use x11rb::connection::Connection as _;
     use x11rb::protocol::xproto::ConnectionExt as _;
-    let (conn, screen) = x11rb::connect(Some(display)).context("connect")?;
+    let (conn, screen) = crate::station_path::connect_x11(display).context("connect")?;
     let root = conn.setup().roots[screen].root;
     conn.query_pointer(root)
         .context("QueryPointer probe")?

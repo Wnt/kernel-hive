@@ -57,10 +57,7 @@ ROMS="$WORK/roms"
 QMP="$WORK/qmp.sock"
 SERIAL="$WORK/serial.sock"
 
-QEMU_PREFIX="${QEMU_PREFIX:-/opt/qemu-ppc-s3}"
-QEMU="$QEMU_PREFIX/bin/qemu-system-ppc"
-FORK_URL="${FORK_URL:-https://github.com/Wnt/qemu.git}"
-FORK_BRANCH="${FORK_BRANCH:-aix432-s3}"
+QEMU=/opt/qemu-ppc-s3/bin/qemu-system-ppc
 
 # The install media. cd1 of the 4.3.3 set is the only bootable one — it carries
 # the type-0x41 PReP boot partition; volumes 2-4 are fileset-only.
@@ -83,18 +80,9 @@ phase_qemu() {
     log "qemu-system-ppc with the S3 card already at $QEMU"
     return
   fi
-  log "building qemu-system-ppc from $FORK_URL@$FORK_BRANCH"
-  local src="$WORK/qemu"
-  install -d "$WORK"
-  [ -d "$src" ] || git clone -q --branch "$FORK_BRANCH" --depth 1 "$FORK_URL" "$src"
-  install -d "$src/build"
-  (cd "$src/build" && ../configure \
-    --target-list=ppc-softmmu --enable-slirp --enable-dbus-display \
-    --disable-opengl --disable-werror --disable-tools --prefix="$QEMU_PREFIX" \
-    >"$WORK/configure.log" 2>&1) || die "configure failed; see $WORK/configure.log"
-  (cd "$src/build" && nice -n 15 ninja qemu-system-ppc >"$WORK/ninja.log" 2>&1) ||
-    die "build failed; see $WORK/ninja.log"
-  install -Dm755 "$src/build/qemu-system-ppc" "$QEMU"
+  # Source commit, patches and switches: the `ppc-s3` row of that script.
+  WORK="$WORK/qemu-build" "$REPO/scripts/provision/build-station-qemu.sh" build ppc-s3
+  WORK="$WORK/qemu-build" "$REPO/scripts/provision/build-station-qemu.sh" install ppc-s3
   "$QEMU" -M 40p | grep -q . 2>/dev/null || true
   "$QEMU" -M 40p -vga help | grep -q '^s3' ||
     die "built binary has no -vga s3; the S3 port did not land"

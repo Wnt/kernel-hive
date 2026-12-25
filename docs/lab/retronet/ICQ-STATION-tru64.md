@@ -19,21 +19,16 @@ itself, [`docs/guests/tru64.md`](../../guests/tru64.md).
 ## What is different here: es40, not QEMU
 
 Every other ICQ station is a QEMU guest whose NIC is a **tap** attached straight
-to `vmbr-rn`. tru64 runs on es40, which has **no tap backend** — it captures a
-host interface with **libpcap** (`es40.cfg`:
-`dec21143 { type = "pcap"; adapter = "tru64-g"; ... }`). So the host side is a
-**veth PAIR**, not a tap:
+to `vmbr-rn`. tru64 runs on es40, which opens its tap by name, so the tap
+`tru64-g` lives in a network namespace of its own that `kh-emu-netns` makes
+([ISOLATION.md](../ISOLATION.md)):
 
-    guest  <- es40 pcap ->  tru64-g  <== veth ==>  tru64-h  -> vmbr-rn (bridge)
+    guest - tru64-g - (bridge) - up0  ==veth==  tru64-h - vmbr-rn
+            '--- namespace tru64-rn ---'
 
-es40 opens the **guest end** `tru64-g` with pcap; `rn-tapnet.sh` enslaves the
-**host end** `tru64-h` to `vmbr-rn`. Frames the guest sends egress `tru64-g` ->
-ingress `tru64-h` -> the bridge forwards them to the gateway CT's `veth951i0`;
-frames for the guest's MAC leave the bridge on `tru64-h` -> `tru64-g` -> es40's
-pcap -> the guest. That is the same real L2-to-the-gateway a tap gives the QEMU
-guests (working UDP + ICMP + multi-connection TCP for OSCAR), reached by a
-different backend. veth TX/RX checksum offload is disabled on **both** ends
-(`ethtool -K`), or es40's pcap reads locally-originated frames as corrupt.
+`rn-tapnet.sh` enslaves the host end `tru64-h` to `vmbr-rn`. That is the same
+real L2-to-the-gateway a tap gives the QEMU guests. Checksum offload is off on
+the veth.
 
 **This station used to be the one with real internet.** Before the swap the same
 `dec21143` was NAT'd outbound (`172.31.66.0/30` MASQUERADE, the exhibit was a

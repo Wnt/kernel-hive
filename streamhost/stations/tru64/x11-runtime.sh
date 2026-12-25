@@ -42,6 +42,8 @@ CTL="${SH_MAMECTL_SOCK:-$D/ctl.sock}"
 # fails loudly, never silently.
 SER0="${TRU64_SER0:-21974}"
 SER1="${TRU64_SER1:-21975}"
+NETNS="${TRU64_NETNS:-tru64-rn}"
+EMU_UID=$((400000 + 10#${SH_PORT#54}))
 
 kill_pidfile() { # $1 = pidfile; kill ONLY the recorded pid, then WAIT for it.
   # The wait matters: an unchecked relaunch raced the dying predecessor's
@@ -101,25 +103,32 @@ fi
   echo "FATAL: tru64 disk missing: $DISK" >&2
   exit 1
 }
-WORK="$D/work"
-rm -rf "$WORK"
+#
+# es40 runs as its own user (docs/lab/ISOLATION.md): $WORK is its directory, and
+# it sees that directory AS $D, which is also where it starts. So es40.cfg's
+# relative paths and the ES40_* paths below are $D paths.
+WORK="$D/emu"
+rm -rf "$WORK" "$D/work"
 mkdir -p "$WORK/img" "$WORK/rom"
 cp --reflink=auto --sparse=always "$DISK" "$WORK/img/tru64.img"
-ln -sf "$ASSETS/img/tru64os.iso" "$WORK/img/tru64os.iso"
+cp --reflink=auto "$ASSETS/img/tru64os.iso" "$WORK/img/tru64os.iso"
 if [ -d "$CKPT/rom" ] && [ "$DISK" = "$CKPT/tru64.img" ]; then
   cp "$CKPT/rom/"* "$WORK/rom/"
 else
   cp "$ASSETS/rom/"* "$WORK/rom/"
 fi
-cp "$ASSETS/es40.cfg" "$WORK/es40.cfg"
+# Same card, same tap name; only the way es40 opens it differs (see the network below).
+sed 's/type = "pcap"/type = "tap"/' "$ASSETS/es40.cfg" >"$WORK/es40.cfg"
 
-cd "$WORK" || exit 1
 rm -f -- "$SHM" "$CTL"
 
-export LD_LIBRARY_PATH="$LIBROOT"
 export SDL_VIDEODRIVER=dummy
 export ES40_SHM_PATH="$SHM"
 export ES40_CTL_SOCK="$CTL"
+# es40's serial BREAK menu (save, load, exit) is off. For a checkpoint bake,
+# create $D/serial-menu and relaunch; remove the file afterwards.
+unset ES40_SERIAL_BREAK_MENU
+[ -e "$D/serial-menu" ] && export ES40_SERIAL_BREAK_MENU=1
 export ES40_TILE_NAME=tru64
 # This guest's X pointer stack moves TWO screen pixels per injected PS/2 count
 # (measured against XQueryPointer: 10/25/50/100/200 counts -> 20/50/100/200/400
@@ -130,55 +139,54 @@ export ES40_TILE_NAME=tru64
 export ES40_POINTER_GAIN=2
 if [ "$DISK" = "$CKPT/tru64.img" ]; then
   cp --reflink=auto "$CKPT/tru64.axp" "$WORK/checkpoint.axp"
-  export ES40_RESTORE="$WORK/checkpoint.axp"
+  export ES40_RESTORE="$D/checkpoint.axp"
 fi
 
-# Guest network: the OFFLINE retronet bridge vmbr-rn, via rn-tapnet.sh (the
-# es40 sibling of the QEMU stations' rn-tapnet.sh — a veth PAIR because es40
-# captures a host interface with pcap rather than attaching a tap). es40 opens
-# the GUEST end (tru64-g, es40.cfg `adapter =`) with pcap; rn-tapnet.sh enslaves
-# the HOST end (tru64-h) to vmbr-rn, so the guest shares real L2 with the
-# gateway CT (10.99.0.2) for its Gaim/OSCAR ICQ client — while a fail-closed
-# guard chain (TRU64RN-IN, scoped to the guest's static 10.99.0.15) drops every
-# NEW flow the guest starts toward labhost. This REPLACED the pre-2026-08-21 WAN
-# wiring (172.31.66.0/30 MASQUERADE, the one station with a real internet path);
-# rn-tapnet.sh `up` also tears that down. It MUST run before es40 (pcap opens
-# tru64-g at boot) and is fail-closed: if the containment chain does not verify,
-# es40 never starts.
-"$D/rn-tapnet.sh" up || {
+# Guest network: the OFFLINE retronet bridge vmbr-rn. es40 opens the tap tru64-g
+# in a network namespace of its own (kh-emu-netns); tru64-h is that
+# namespace's way out, and rn-tapnet.sh enslaves it to vmbr-rn, so the guest is a
+# retronet host (10.99.0.15, no default route) on real L2 with the gateway CT
+# (10.99.0.2) while a fail-closed guard chain (TRU64RN-IN) drops every NEW flow it
+# starts toward labhost.
+# Both run before es40, and es40 never starts if either fails.
+kh-emu-netns up "$NETNS" tru64-h tru64-g "$EMU_UID" &&
+  "$D/rn-tapnet.sh" up || {
   echo "tru64 rn-tapnet up failed — refusing to start es40" >&2
   exit 1
 }
 
+ENVS=()
+for name in "${!ES40_@}"; do ENVS+=(--env "$name"); done
+
 # setsid detaches from this shell but stays inside ensure-station-x11.sh's qcap
 # scope cgroup, so BindsTo= teardown still reaches everything started here.
-setsid nohup "$ES40" >"$D/es40.log" 2>&1 </dev/null &
-echo $! >"$D/mame.pid"
+setsid nohup kh-emu-run --dir "$D" --work --export "${SHM#"$D"/}" --export "${CTL#"$D"/}" \
+  --forward "$SER0" --forward "$SER1" --netns "$NETNS" --dev /dev/net/tun "${ENVS[@]}" \
+  tru64 -- /usr/bin/env LD_LIBRARY_PATH="$LIBROOT" "$ES40" \
+  >"$D/es40.log" 2>&1 </dev/null &
+P=$!
+echo "$P" >"$D/mame.pid"
+
+# es40 listens on its serial ports one after the other, in its own network
+# namespace, and waits at each until it has a client: pumps.py, through the
+# runner's relay on the same two ports of labhost's loopback. An es40 without it
+# is a black screen, so both are checked.
 setsid nohup python3 "$D/pumps.py" "$SER0" "$SER1" >"$D/pumps.log" 2>&1 </dev/null &
 echo $! >"$D/pumps.pid"
-
-sleep 5
-P="$(cat "$D/mame.pid")"
+for port in "$SER0" "$SER1"; do
+  for _ in $(seq 1 100); do
+    nsenter -t "$P" -n ss -ltnp 2>/dev/null | grep -q ":$port .*pid=$P," && continue 2
+    [ -e "/proc/$P" ] || break
+    sleep 0.1
+  done
+  echo "es40 serial port $port not bound by pid $P — refusing to continue:" >&2
+  cat "$D/es40.log" >&2 || true
+  exit 1
+done
+sleep 3
 if [ ! -e "/proc/$P" ]; then
   echo "es40 FAILED:" >&2
   cat "$D/es40.log" >&2 || true
   exit 1
 fi
-# The serial pair is the claim — verify both listeners actually belong to our
-# es40 before declaring the tile up (a silent fallback here wedges the boot).
-for port in "$SER0" "$SER1"; do
-  ok=0
-  for i in $(seq 1 20); do
-    if ss -ltnp 2>/dev/null | grep -q ":$port .*pid=$P,"; then
-      ok=1
-      break
-    fi
-    sleep 0.5
-  done
-  if [ "$ok" != 1 ]; then
-    echo "es40 serial port $port not bound by pid $P — refusing to continue:" >&2
-    ss -ltnp 2>/dev/null | grep ":$port " >&2 || echo "(no listener at all)" >&2
-    exit 1
-  fi
-done
 echo "tru64 runtime up: es40 pid=$P pumps=$(cat "$D/pumps.pid") shm=$SHM ctl=$CTL boot=$BOOT"

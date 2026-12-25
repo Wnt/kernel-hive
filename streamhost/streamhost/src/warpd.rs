@@ -42,7 +42,7 @@ async fn connect_agent(
 ) -> std::io::Result<Box<dyn tokio::io::AsyncWrite + Unpin + Send>> {
     if addr.starts_with('/') || addr.starts_with("unix:") {
         let path = addr.strip_prefix("unix:").unwrap_or(addr);
-        let s = tokio::net::UnixStream::connect(path).await?;
+        let s = crate::station_path::connect(path).await?;
         Ok(Box::new(s))
     } else {
         let s = TcpStream::connect(addr).await?;

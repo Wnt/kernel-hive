@@ -161,7 +161,7 @@ and the museum's LAN.
   `ip_forward=1` with a `FORWARD` policy of `ACCEPT` (the irix and tru64
   host-only veths need it), so without this the only thing between a clone and
   the WAN is the absence of a NAT rule.
-- **`INPUT`** — `-i vmbr-wi -j DROP` and `-i wibr+ -j DROP`, unconditional. No `ESTABLISHED` allowance
+- **`INPUT`** — `-i vmbr-wi -j DROP`, `-i wibr+ -j DROP` and `-i wiv+ -j DROP`, unconditional. No `ESTABLISHED` allowance
   and no bridge-address exemption, unlike the retronet's `RETRONET-IN`.
 - **`arp_ignore=8`** on the bridge — and `wi-clonecell` sets the same knobs on
   every cell bridge it creates. This one is not obvious: with the default
@@ -369,9 +369,8 @@ MAC** would be the interesting failure — it would mean `arp_ignore` had regres
     `provision-walkin-net.sh` reconciles memory on an existing container, not
     only on create.
 - **`walkin-fw`, `wi-isolate`, `wi-warm-arp` and `wi-clonecell` live in `/usr/local/sbin`, outside
-  `/data/kernel-hive`.** `box-deploy` does not update them; the provisioner's
-  `bridge` step does. After changing any of them, re-run:
-  `ssh lab '…/provision-walkin-net.sh --apply bridge'`.
+  `/data/kernel-hive`.** `box-deploy` installs them, but changed rules are only in
+  force after `ssh lab 'walkin-fw up'` (or the next station start, which checks).
 - **A portless bridge reads `DOWN`.** `ip -br addr show vmbr-wi` shows `DOWN`
   until a tap is attached, because the operational state follows carrier. The
   admin flag is up and taps enslave normally.

@@ -224,15 +224,14 @@ nohup systemd-nspawn --quiet --register=no --keep-unit --as-pid2 \
   --directory="$ROOTFS" --read-only --tmpfs=/var/tmp \
   --private-users="$UIDBASE:65536" --private-users-ownership=off \
   --private-network \
-  --drop-capability=CAP_SYS_ADMIN,CAP_SYS_MODULE,CAP_SYS_RAWIO,CAP_SYS_PTRACE,CAP_MKNOD,CAP_NET_ADMIN,CAP_NET_RAW,CAP_SYS_BOOT,CAP_SYS_TIME,CAP_AUDIT_WRITE,CAP_AUDIT_CONTROL,CAP_SYS_CHROOT,CAP_SETFCAP,CAP_LINUX_IMMUTABLE \
-  --no-new-privileges=yes \
-  --system-call-filter='~@mount' \
+  "${NSPAWN_HARDEN_ARGS[@]}" \
   --bind-ro="$RELEASE:/opt/perqemu" --bind="$WORK:/work" --bind="$SOCKDIR:/tmp/.X11-unix" \
   --setenv=PERQ_DISPLAY="$DISP" --setenv=PERQ_GEOM="$GEOM" --setenv=PERQ_ASSETS=/opt/perqemu \
   --setenv=PERQ_DISK="$DISK" --setenv=PERQ_BOOTCHAR="$BOOTCHAR" \
   --kill-signal=SIGTERM --console=pipe \
   /work/inner.sh >"$BASE/perqemu.log" 2>&1 </dev/null &
 echo $! >"$NSPAWN_PIDFILE"
+nspawn_limit_userns "$(cat "$NSPAWN_PIDFILE")" || exit 1
 
 # --- PERQemu's HOST pid for the pidfile (the daemon's freezer needs it) ---------
 MPID=""

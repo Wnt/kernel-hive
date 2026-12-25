@@ -2,7 +2,8 @@
 //! line budget; `#[path]` keeps them the same inline `mod tests`, with the same
 //! access to the module's private items.
 use super::{
-    calibrated_abs, home_pin, newer, quantize, rel_chunks, rel_chunks_q, MouseState, HOME_PIN,
+    calibrated_abs, home_pin, is_mouse_button, newer, quantize, rel_chunks, rel_chunks_q,
+    MouseState, HOME_PIN,
 };
 
 // The pin is sent in guest DELTA UNITS but its invariant ("exceed the guest
@@ -176,4 +177,10 @@ fn a_new_press_ends_the_restated_release() {
     assert!(!st.is_down(0), "released: say it again");
     st.note_button(0, true);
     assert!(st.is_down(0), "pressed again: be quiet");
+}
+
+#[test]
+fn only_the_five_defined_buttons_are_accepted() {
+    assert!((0..=4).all(is_mouse_button));
+    assert!(!(5..=u8::MAX).any(is_mouse_button));
 }

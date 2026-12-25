@@ -122,7 +122,7 @@
       "deviceSetId": "pdp11-current",
       "launcher": "streamhost/stations/pdp11/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/pdp11/station.env.fixture",
-      "binary": "qemu-system-x86_64",
+      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
       "accel": "kvm",
       "cpu": "host",
       "memoryMB": 512,
@@ -142,7 +142,7 @@
         "-pidfile $BASE/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "qemu-system-x86_64",
+        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0,vmport=off",
         "accel": "kvm",
         "cpu": "host",

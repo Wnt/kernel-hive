@@ -215,9 +215,9 @@ is an unprivileged host uid), `--private-network` (the DZ11 listener is
 reachable only from inside the container, not from labhost), `--volatile=overlay`
 over a minimal Debian trixie tree (nothing persists), `bin/` and `media/`
 bound **read-only** at their host paths, `work/` the only writable bind,
-`CAP_SYS_ADMIN` and friends dropped
-(`CAP_SYS_MODULE,CAP_SYS_RAWIO,CAP_SYS_PTRACE,CAP_MKNOD,CAP_NET_ADMIN,CAP_NET_RAW,CAP_SYS_BOOT,CAP_SYS_TIME,CAP_AUDIT_WRITE,CAP_AUDIT_CONTROL,CAP_SYS_CHROOT,CAP_SETFCAP,CAP_LINUX_IMMUTABLE`),
-`--system-call-filter='~@mount'`, `--no-new-privileges=yes`, `--as-pid2`
+the shared privilege set
+(`NSPAWN_HARDEN_ARGS` and `nspawn_limit_userns`,
+`scripts/lib/nspawn-unix-export.sh`), `--as-pid2`
 (the simulator's exit ends the container) and `--keep-unit` (lives in the
 unit's BindsTo scope, so `systemctl stop` sweeps it). The host reaches the
 display through a symlink `/tmp/.X11-unix/X115 ->

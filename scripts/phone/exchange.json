@@ -1,5 +1,5 @@
 {
-  "package": "/opt/hpemu-main25-e12",
+  "package": "/opt/hpemu-main25-e13",
   "printer": {
     "station": "hpm477",
     "unit": "/var/lib/kh-hpm477/unit",
@@ -165,9 +165,9 @@
       "station": "datarover",
       "number": "408 555 0184",
       "kind": "sound",
-      "socket": "/data/vms/streamhost/stations/datarover/cell/phone.sock",
+      "socket": "/data/vms/streamhost/stations/datarover/phone.sock",
       "bell": {
-        "path": "/data/vms/streamhost/stations/datarover/cell/ctl.sock",
+        "path": "/data/vms/streamhost/stations/datarover/ctl.sock",
         "port": ":PHONE_RING",
         "field": "Incoming telephone ring"
       }

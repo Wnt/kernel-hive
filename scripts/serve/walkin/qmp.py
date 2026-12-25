@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import json
 import socket
-import time
+import struct
 from pathlib import Path
 
 
@@ -87,19 +87,21 @@ class QMP:
     def pause(self) -> None:
         self.execute("stop")
 
-    def screendump(self, out: Path, settle: float = 0.4) -> Path:
-        """A PPM of the live framebuffer. `settle` covers the async write: QMP
-        returns before the file is flushed, and reading it too early is how a
-        capture campaign manufactures 'evidence' of a blank screen."""
+    def screendump(self, out: Path) -> Path:
+        """A PPM of the live framebuffer. QEMU is handed the open file (add-fd):
+        a confined one has no path to `out`. The command returns once it is written."""
         out = Path(out)
-        self.execute("screendump", filename=str(out))
-        deadline = time.time() + self.timeout
-        size = -1
-        while time.time() < deadline:
-            if out.exists() and out.stat().st_size == size and size > 0:
-                break
-            size = out.stat().st_size if out.exists() else -1
-            time.sleep(settle)
-        if not out.exists() or out.stat().st_size == 0:
+        with open(out, "wb") as f:
+            rights = (socket.SOL_SOCKET, socket.SCM_RIGHTS, struct.pack("i", f.fileno()))
+            self._sock.sendmsg([b'{"execute":"add-fd"}\n'], [rights])
+            reply = self._read()
+        if "error" in reply:
+            raise QMPError(f"QMP add-fd: {reply['error'].get('desc', reply['error'])}")
+        fdset = reply["return"]["fdset-id"]
+        try:
+            self.execute("screendump", filename=f"/dev/fdset/{fdset}")
+        finally:
+            self.execute("remove-fd", **{"fdset-id": fdset})
+        if out.stat().st_size == 0:
             raise QMPError(f"screendump produced nothing at {out}")
         return out

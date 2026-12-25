@@ -11,6 +11,6 @@ logs in as root with the empty LiveCD password. `QNX_RECORD_PASSWORD` is an
 optional non-echoed override. Do not publish unless `mode-accepted.png` and
 `ready.png` are both 1024×768.
 
-The arm copies tile-local `golden.qcow2`, rewrites the legacy monitor 7112→17112,
+The arm copies tile-local `golden.qcow2`,
 records 1024×768/30 fps AC97 audio, then holds the desktop 10 s. There is no persistent
 LiveCD surface for an autologin fix, so the automated driver is the reproducible prep.

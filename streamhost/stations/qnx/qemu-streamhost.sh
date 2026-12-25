@@ -12,14 +12,14 @@ BASE=/data/vms/streamhost/stations/qnx
 STATE="$BASE/golden.qcow2"
 [ -f "$BASE/qemu.pid" ] && kill "$(cat "$BASE/qemu.pid")" 2>/dev/null || true
 sleep 0.3
-rm -f "$BASE/qmp.sock" "$BASE/qemu.pid"
+rm -f "$BASE/qmp.sock" "$BASE/hmp.sock" "$BASE/qemu.pid"
 [ -f "$STATE" ] || qemu-img create -q -f qcow2 "$STATE" 2G
 LOADVM=""
 qemu-img snapshot -l "$STATE" 2>/dev/null | grep -qw golden && LOADVM="-loadvm golden -S"
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup qemu-system-x86_64 \
+nohup kh-emu-run qnx -- /opt/qemu-station/bin/qemu-system-x86_64 \
   -name streamhost-qnx \
   -enable-kvm -m 512 -smp 1 \
   -machine pc-i440fx-11.0 -cpu host \
@@ -30,7 +30,7 @@ nohup qemu-system-x86_64 \
   -display dbus,p2p=on,audiodev=snd0 \
   $LOADVM \
   -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0 \
-  -monitor tcp:127.0.0.1:7112,server,nowait \
+  -monitor unix:/data/vms/streamhost/stations/qnx/hmp.sock,server=on,wait=off \
   -net nic -net user,restrict=on \
   -qmp unix:/data/vms/streamhost/stations/qnx/qmp.sock,server=on,wait=off \
   -pidfile /data/vms/streamhost/stations/qnx/qemu.pid \

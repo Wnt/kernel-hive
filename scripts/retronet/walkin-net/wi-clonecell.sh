@@ -62,6 +62,8 @@ set -uo pipefail
 
 GW="${WI_GATEWAY_IP:-10.99.0.2}"
 WI_BRIDGE="${WI_BRIDGE:-vmbr-wi}"
+# The xtables lock is one file for every namespace of the box; wait for it.
+IPT_WAIT="${WI_IPT_WAIT:-15}"
 # SLOT_MIN stays low on purpose: `down`/`verify` must still reach the pool's
 # pre-2026-09-10 slots (152-170, its old shared reservation) while the fleet's
 # reaper sweeps the clones orphaned by the move to WALKIN_PEER_BASE below. A
@@ -118,6 +120,13 @@ harden_bridge() { # same knobs walkin-fw puts on vmbr-wi, same reasons
   sysctl -qw "net.ipv6.conf.$BR.disable_ipv6=1" 2>/dev/null || true
 }
 
+# The veth ends that stay in labhost's namespace are plain bridge ports: no IPv6
+# address of their own, set before they come up.
+port_no_ipv6() {
+  [ -d /proc/sys/net/ipv6 ] || return 0
+  sysctl -qw "net.ipv6.conf.$1.disable_ipv6=1" || die "could not turn IPv6 off on $1"
+}
+
 cell_up() {
   local slot="$1" gip="$2"
   check_slot "$slot"
@@ -145,6 +154,7 @@ cell_up() {
   # host the guest can dial, it only forwards. pneigh makes it answer ARP for
   # the gateway and NOTHING else.
   ip link add "$VI" type veth peer name in0 netns "$NS" || die "veth $VI"
+  port_no_ipv6 "$VI"
   ip link set "$VI" master "$BR" up
   nsx ethtool -K in0 tx off rx off >/dev/null 2>&1 || true # era guests checksum in software
   nsx ip link set in0 up
@@ -152,6 +162,7 @@ cell_up() {
   nsx ip route add "$gip/32" dev in0 || die "host route $gip"
   # Outer leg: namespace <-> vmbr-wi, isolated like any clone tap was.
   ip link add "$VO" type veth peer name out0 netns "$NS" || die "veth $VO"
+  port_no_ipv6 "$VO"
   ip link set "$VO" master "$WI_BRIDGE" up
   /usr/local/sbin/wi-isolate on "$VO" >/dev/null || die "wi-isolate on $VO"
   nsx ethtool -K out0 tx off rx off >/dev/null 2>&1 || true
@@ -159,12 +170,12 @@ cell_up() {
   nsx ip link set out0 up
   # The NAT, and the fail-closed rules around it. The guest may reach the
   # gateway; the gateway's replies may come back; nothing else moves.
-  nsx iptables -t nat -A POSTROUTING -o out0 -s "$gip" -j SNAT --to-source "$PEER" || die "SNAT"
-  nsx iptables -P FORWARD DROP
-  nsx iptables -A FORWARD -i in0 -o out0 -s "$gip" -d "$GW" -j ACCEPT
-  nsx iptables -P INPUT DROP
-  nsx iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
-  nsx iptables -A FORWARD -i out0 -o in0 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT || die "FORWARD rules"
+  nsx iptables -w "$IPT_WAIT" -t nat -A POSTROUTING -o out0 -s "$gip" -j SNAT --to-source "$PEER" || die "SNAT"
+  nsx iptables -w "$IPT_WAIT" -P FORWARD DROP
+  nsx iptables -w "$IPT_WAIT" -A FORWARD -i in0 -o out0 -s "$gip" -d "$GW" -j ACCEPT
+  nsx iptables -w "$IPT_WAIT" -P INPUT DROP
+  nsx iptables -w "$IPT_WAIT" -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+  nsx iptables -w "$IPT_WAIT" -A FORWARD -i out0 -o in0 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT || die "FORWARD rules"
   cell_verify "$slot" "$gip" || die "cell $slot did not verify — refusing to report up"
   msg "up: $BR (guest $gip behind $NS, peer $PEER on $WI_BRIDGE, isolated)"
   echo "$BR"
@@ -196,7 +207,7 @@ cell_verify() {
     echo "no netns $NS" >&2
     return 1
   }
-  s="$(nsx iptables -S 2>/dev/null)" || return 1
+  s="$(nsx iptables -w "$IPT_WAIT" -S 2>/dev/null)" || return 1
   grep -q -- "-P FORWARD DROP" <<<"$s" || {
     echo "$NS FORWARD policy open" >&2
     return 1
@@ -205,7 +216,7 @@ cell_verify() {
     echo "$NS forward rule missing" >&2
     return 1
   }
-  nsx iptables -t nat -S | grep -q -- "-j SNAT" || {
+  nsx iptables -w "$IPT_WAIT" -t nat -S | grep -q -- "-j SNAT" || {
     echo "$NS SNAT missing" >&2
     return 1
   }
@@ -221,7 +232,7 @@ cell_verify() {
   fi
   # labhost's backstop covers cell bridges by wildcard; a cell on a box whose
   # walkin-fw predates it would be one lock short, so this is a hard fail.
-  iptables -S WALKIN-IN 2>/dev/null | grep -q -- "-i wibr+" ||
+  iptables -w "$IPT_WAIT" -S WALKIN-IN 2>/dev/null | grep -q -- "-i wibr+" ||
     {
       echo "walkin-fw has no wibr+ backstop — re-run provision-walkin-net.sh --apply bridge" >&2
       return 1

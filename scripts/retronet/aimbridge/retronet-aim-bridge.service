@@ -65,7 +65,7 @@ LoadCredential=aim-bridge.json:/etc/retronet/aim-bridge.json
 Environment=RN_BRIDGE_CONFIG=%d/aim-bridge.json
 # 10.99.0.2 is the gateway CT (POC-PLAN contract). install-aim-bridge.sh adds a
 # drop-in when the server points somewhere else.
-IPAddressAllow=localhost 10.99.0.2
+IPAddressAllow=10.99.0.2
 IPAddressDeny=any
 
 [Install]

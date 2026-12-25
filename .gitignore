@@ -102,6 +102,7 @@ spa/src/data/credentials.ts
 # rendered outputs must keep the placeholder for station-registry-check
 # determinism.
 registry/local.env
+registry/local.isolation-pending.txt
 
 # ---- Dev/debug screenshots & scratch (not needed to build or run) ----
 spa/screenshot-*.png

@@ -139,7 +139,7 @@ case "$NET_MODE" in
     exit 1
     ;;
 esac
-CFGDIR="$D/cfg"
+CFGDIR="$D/emu/cfg" # MAME sees it as $D/cfg (see OWN below)
 
 # Guest audio. `off` (default, the historical behaviour) keeps `-sound none`.
 # `on` swaps in `-sound sdl -audiodriver disk` aimed at a named FIFO: SDL's
@@ -169,6 +169,12 @@ DISP="${SH_X11_DISPLAY:-:40}"
 GEOM="${IRIX_GEOMETRY:-1280x1024x24}"
 SHM="${SH_SHM_PATH:-$D/fb.shm}"
 CMD="${SH_X11_CMD_FILE:-$D/irix_cmd}"
+# MAME runs as its own user (docs/lab/ISOLATION.md). $OWN is its directory, made
+# anew at every launch, and it sees that directory AS $D: the paths handed to it
+# are $D paths, and this script reads and fills them below $OWN.
+OWN="$D/emu"
+EMU_UID=$((400000 + 10#${SH_PORT#54}))
+NETNS="${IRIX_NETNS:-irix-rn}"
 AGENT="$D/irixagent.lua"
 FBSTAT="$D/fbstat.py"
 MODE="${1:-full}"
@@ -266,6 +272,9 @@ net_up() {
     echo "FATAL: IRIX_NET=on but $TAPNET is missing" >&2
     return 1
   fi
+  # MAME opens its tap in a network namespace of its own; $TAP_IF on labhost is
+  # that namespace's way out, and the script below puts it where it belongs.
+  kh-emu-netns up "$NETNS" "$TAP_IF" "$TAP_IF" "$EMU_UID" || return 1
   # Via `bash`, not exec-bit: --aux-file copies the file into the tile dir and
   # the mode it lands with is a umask away from being wrong.
   if [ "$NET_MODE" = retronet ]; then
@@ -379,7 +388,7 @@ charge_state_budget() {
 # save. Re-seeding makes every boot start from the same known state instead of
 # depending on how the last one happened to die.
 start_mame() {
-  local disk="$D/disk.chd" p pin=() restore="" starg=() tries
+  local disk="$OWN/disk.chd" p pin=() restore="" starg=() tries
   # Optional CPU pin (IRIX_CPUS, e.g. "2,10" = one physical core + its SMT
   # sibling). The box is shared with build/benchmark agents, so the exhibit
   # keeps to its allotted cores instead of wandering the machine.
@@ -411,7 +420,12 @@ start_mame() {
     fi
   fi
   LAUNCHED_RESTORE="$restore"
-  rm -f -- "$disk"
+  # Rotate the geometry trace so the log left behind is exactly the boot that
+  # just failed — the watchdog relaunches into the same directory, and losing the
+  # hung boot's trace is the one thing that would make it useless.
+  [ -f "$OWN/geo.log" ] && cp -- "$OWN/geo.log" "$D/geo.log.prev"
+  rm -rf -- "$OWN" "$D/disk.chd" "$D/nvram"
+  mkdir -p "$OWN"
   if [ -n "$restore" ]; then
     # The disk that was reflink-snapshotted in the same pause window the state
     # was saved in — the only disk this state is valid against.
@@ -421,15 +435,10 @@ start_mame() {
   fi
   chmod 644 -- "$disk"
   if [ -d "$ASSETS/nvram" ]; then
-    rm -rf -- "$D/nvram"
-    mkdir -p "$D/nvram"
-    cp -r "$ASSETS/nvram/." "$D/nvram/"
+    mkdir -p "$OWN/nvram"
+    cp -r "$ASSETS/nvram/." "$OWN/nvram/"
   fi
   : >"$CMD"
-  # Rotate the geometry trace so the log left behind is exactly the boot that
-  # just failed — the watchdog relaunches into the same tile dir, and losing the
-  # hung boot's trace is the one thing that would make it useless.
-  [ -f "$D/geo.log" ] && mv -f "$D/geo.log" "$D/geo.log.prev"
   # MAME/IRIX, exec'd directly against the host rootfs: the sgi binary needs at
   # most GLIBC_2.38 / GLIBCXX_3.4.32 and the box ships 2.41 / 3.4.33, so the
   # private loader+library-path indirection it once needed on bookworm is gone.
@@ -449,18 +458,21 @@ start_mame() {
   # in this mode) makes it die with "Could not initialize SDL x11 not available".
   # Unset both and it uses the dummy path.
   local disp=("DISPLAY=$DISP" SDL_VIDEODRIVER=x11)
+  local shm=(--env DISPLAY --rw "/tmp/.X11-unix/X${DISP#:}")
   if [ "$CAPTURE" = shm ]; then
     vid=(-video none)
     disp=(-u DISPLAY -u SDL_VIDEODRIVER)
     rm -f -- "$SHM"
     export IRIX_SHM_PATH="$SHM"
+    shm=(--export "${SHM#"$D"/}" --env IRIX_SHM_PATH)
   fi
   # Networking is entirely additive: with IRIX_NET=off not one argument or
   # variable changes, so the no-network exhibit is byte-for-byte what it was.
-  local net=() netenv=()
+  local net=() netenv=() run=(--dir "$D" --work --pty --rw "$CMD")
   if [ "$NET" = on ]; then
     net_up || return 1
-    net=(-cfg_directory "$CFGDIR" -networkprovider taptun)
+    net=(-cfg_directory "$D/cfg" -networkprovider taptun)
+    run+=(--netns "$NETNS" --dev /dev/net/tun)
     netenv=("MAME_TAP_IFNAME=$TAP_IF")
   fi
   # Audio is additive the same way: with IRIX_AUDIO=off not one argument or
@@ -470,6 +482,7 @@ start_mame() {
     audio_up || return 1
     snd=(-sound sdl -audiodriver disk)
     sndenv=("SDL_DISKAUDIOFILE=$AFIFO" SDL_DISKAUDIODELAY=0)
+    run+=(--rw "$AFIFO")
   fi
   # The control plane is additive the same way: with IRIX_CTL=off the Lua agent
   # + command file launch is byte-for-byte what it was (the deep-rollback arm).
@@ -479,6 +492,7 @@ start_mame() {
     # injectors fight over pacing budgets/accumulators.
     agent=()
     rm -f -- "$D/ctl.sock" # the module binds fresh; never adopt a stale socket
+    run+=(--export ctl.sock)
     ctlenv=("MAME_CTL_SOCK=$D/ctl.sock"
       "MAME_CTL_CURSOR_ITEMS=:vc2/0/m_cursor_x,:vc2/0/m_cursor_y,:vc2/0/m_enable_cursor")
     # Legacy tail ONLY under the mamecmd rollback arm (the daemon writes $CMD,
@@ -489,8 +503,9 @@ start_mame() {
   env "${disp[@]}" "${netenv[@]}" "${sndenv[@]}" "${ctlenv[@]}" IRIX_CMD="$CMD" \
     IRIX_GEO_LOG="${IRIX_GEO_LOG:-$D/geo.log}" nohup \
     "${pin[@]}" \
+    kh-emu-run "${run[@]}" "${shm[@]}" --env IRIX_CMD --env IRIX_GEO_LOG irix -- \
     "$MAME_BIN" indy_4610 -bios b10 -rompath "$ASSETS/roms" -gio64_gfx xl24 \
-    -hard1 "$disk" \
+    -hard1 "$D/disk.chd" \
     -ioc2:rs232a pty \
     -nvram_directory "$D/nvram" -inipath "$ASSETS/uicfg" \
     "${net[@]}" \
@@ -514,7 +529,7 @@ start_mame() {
   # `tap-mess-0-0` instead, finds nothing, logs "Network interface 0 not found"
   # into its own log and runs on with no networking at all.
   if [ "$NET" = on ]; then
-    if [ "$(cat "/sys/class/net/$TAP_IF/carrier" 2>/dev/null || echo 0)" = 1 ]; then
+    if [ "$(ip netns exec "$NETNS" cat "/sys/class/net/$TAP_IF/carrier" 2>/dev/null || echo 0)" = 1 ]; then
       echo "irix net: $TAP_IF carrier up — MAME is attached (guest $TAP_GUEST_IP)"
     else
       echo "WARNING: IRIX_NET=on but $TAP_IF has no carrier — MAME did not attach." >&2
@@ -537,11 +552,12 @@ publish_serial() {
   local p="$1" f idx
   rm -f -- "$D/serial.pts"
   for f in $(printf '%s\n' /proc/"$p"/fd/* 2>/dev/null | sort -t/ -k5 -n); do
-    [ "$(readlink "$f" 2>/dev/null || true)" = /dev/ptmx ] || continue
+    case "$(readlink "$f" 2>/dev/null || true)" in /dev/ptmx | /dev/pts/ptmx) ;; *) continue ;; esac
     idx="$(awk '/^tty-index:/ { print $2 }' "/proc/$p/fdinfo/$(basename "$f")" 2>/dev/null || true)"
     [ -n "$idx" ] || continue
-    echo "/dev/pts/$idx" >"$D/serial.pts"
-    stty -F "/dev/pts/$idx" raw -echo 2>/dev/null || true
+    # MAME has pseudo-terminals of its own: the number means nothing in labhost's.
+    echo "/proc/$p/root/dev/pts/$idx" >"$D/serial.pts"
+    stty -F "/proc/$p/root/dev/pts/$idx" raw -echo 2>/dev/null || true
     return 0
   done
   return 0

@@ -87,6 +87,8 @@ Env (all optional except paths):
   WALKIN_REGISTRY registry/walkin dir     (default /data/kernel-hive/registry/walkin)
   WALKIN_REPO    repo root the launcher paths resolve against (default /data/kernel-hive)
   WALKIN_TICK_SECS pool watchdog interval in seconds               (default 15)
+  OSG_ANON_COLLECTION 1 = every listed station's stream is open without a session
+                 (auth/audience.py Collection); default closed
   WALKIN_OPEN    walk-in env FLOOR; unset/0 = closed whatever the switch says
   WALKIN_ARP_PRIME override the plane's ARP-priming template (default: clone.py's
                  `wi-clonecell prime`); NEVER set it empty — that disables priming
@@ -94,8 +96,8 @@ Env (all optional except paths):
 The route bodies live beside their config/globals in dedicated modules
 (static_files.py, webrtc.py, clientlog.py, clientcmd.py, restore.py,
 signal_route.py, mfp_route.py, usage.py, config.py) — this file is the HTTP handler skeleton
-(framing, CORS, auth gating, keep-alive) plus do_GET/do_POST dispatch to
-them.
+(auth gating) plus do_GET/do_POST dispatch to them; what holds for every
+request and response, whatever the route, is http_guard.py.
 """
 
 import contextlib
@@ -104,7 +106,7 @@ import json
 import ssl
 import sys
 import threading
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
@@ -114,6 +116,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import clientcmd  # noqa: E402
 import clientlog  # noqa: E402
 import deploy_hint  # noqa: E402
+import http_guard  # noqa: E402  (framing, path, origin and header rules for every request)
 import logsink  # noqa: E402
 import mfp_route  # noqa: E402  (/mfp/<station>/ hardware plane)
 import print_activity_route  # noqa: E402  (/print-activity: who is printing on hpm477)
@@ -126,10 +129,11 @@ import tracing_http  # noqa: E402  (request spans into TRACES; docs/lab/TRACE-CO
 import usage  # noqa: E402
 import walkin_plane  # noqa: E402  (the walk-in seams; contract ledger §3.1)
 import webrtc  # noqa: E402
-from auth import gate, operator_routes  # noqa: E402  (box-side /auth/invite/issue)
+from auth import audience, gate, operator_routes  # noqa: E402  (box-side /auth/invite/issue)
 from auth import routes as auth_routes  # noqa: E402
 from auth.service import AuthService  # noqa: E402
 from config import (  # noqa: E402
+    ANON_COLLECTION,
     AUTH_STATE,
     BIND_IP,
     CERT,
@@ -187,93 +191,11 @@ DEPLOY_HINT = deploy_hint.HintReceiver(
 )
 
 
-class H(BaseHTTPRequestHandler):
+class H(http_guard.GuardedHandler):
     server_version = "osgallery-https/1.0"
-    # HTTP/1.1 = persistent connections. The grid fetches 60+ poster thumbnails
-    # and a station page a dozen hashed assets; under HTTP/1.0 (the stdlib
-    # default) every one of those was a fresh TCP + TLS handshake, which is
-    # what made the grid visibly reload on every navigation. Every response
-    # this server writes is Content-Length framed (_send, the 206/416 paths,
-    # auth _reply), which is what keep-alive requires; a request whose body we
-    # may not have consumed closes the connection instead (do_POST / do_GET).
-    protocol_version = "HTTP/1.1"
-    # Reap idle keep-alive connections so parked threads don't accumulate.
-    timeout = 75
-    # Overridden by PublicH. Gates the auth check, the signaling rewrite and CORS.
-    public = False
-
-    def _cors(self):
-        # Never on the public listener: a wildcard origin there would invite
-        # any site to read this authenticated one's responses.
-        if self.public:
-            return
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-
-    def _send(self, code, body, ctype, cache=True, extra=None):
-        if isinstance(body, str):
-            body = body.encode("utf-8")
-        self.send_response(code)
-        self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", str(len(body)))
-        self._cors()
-        for k, v in (extra or {}).items():
-            self.send_header(k, v)
-        # Permissions-Policy: explicitly grant the Fullscreen API to this origin.
-        # The top-level document is allowed to use fullscreen by default, but
-        # stating it makes the grant self-documenting and immune to any future
-        # embedding/proxying that would otherwise disable it (the UI's Fullscreen
-        # button requestFullscreen()s from a direct user gesture).
-        if ctype.startswith("text/html"):
-            self.send_header("Permissions-Policy", "fullscreen=(self)")
-        if not cache:
-            self.send_header("Cache-Control", "no-store")
-        self.end_headers()
-        if self.command != "HEAD":
-            self.wfile.write(body)
-
-    def do_OPTIONS(self):
-        self.send_response(204)
-        self._cors()
-        self.send_header("Content-Length", "0")
-        self.end_headers()
 
     def do_HEAD(self):
         self.do_GET()
-
-    def _read_json_body(self, cap):
-        """Read + parse a JSON request body: returns (obj, None) on success or
-        (None, (code, msg)) on failure. Content-Length is the ONLY supported
-        framing — BaseHTTPRequestHandler does not decode chunked transfer
-        coding, so chunked requests are rejected outright."""
-        if "chunked" in (self.headers.get("Transfer-Encoding") or "").lower():
-            return None, (411, "chunked transfer coding not supported; send Content-Length")
-        try:
-            n = int(self.headers.get("Content-Length") or 0)
-        except ValueError:
-            return None, (411, "bad Content-Length")
-        if n <= 0:
-            return None, (411, "Content-Length required")
-        if n > cap:
-            # Drain (bounded) before replying so the close after our 413 is
-            # orderly instead of a mid-upload reset.
-            with contextlib.suppress(OSError):
-                self.rfile.read(min(n, 4 * cap))
-            return None, (413, f"body exceeds {cap} bytes")
-        raw = b""
-        while len(raw) < n:
-            chunk = self.rfile.read(n - len(raw))
-            if not chunk:
-                break
-            raw += chunk
-        try:
-            return json.loads(raw.decode("utf-8")), None
-        except Exception:
-            return None, (400, "invalid JSON")
-
-    def read_json_body(self, cap):
-        """Public alias of _read_json_body for the auth routes module."""
-        return self._read_json_body(cap)
 
     def _public_gate(self, path: str) -> bool:
         """Public listener only: decide whether this request may proceed.
@@ -293,11 +215,9 @@ class H(BaseHTTPRequestHandler):
         # `role='anon'` user (walkin_plane.py). Everything below is unchanged for
         # everyone else.
         user = walkin_plane.visitor_for(AUTH, self, session_user)
-        # Signed in is enough for an INVITED session — that is what gate.allows
-        # returns for every role but two, and the invited plane is unchanged. A
-        # walk-in and a stranger are the exceptions: their fence is an allowlist
-        # whose one interactive surface is their OWN clone, so the gate is told
-        # which clone that is.
+        # Every role but admin is an allowlist (auth/gate.py, auth/audience.py). A
+        # walk-in's and a stranger's one interactive surface is their OWN clone,
+        # so the gate is told which clone that is.
         # `ended_signal` is the 410 seam: the reap that ends a stranger's intro
         # time also clears `own_signal`, so without it the fence refuses them
         # their own clone 401 and the "your time is up — register" document is
@@ -331,8 +251,8 @@ class H(BaseHTTPRequestHandler):
         every lab script depends on it), which makes the poll behave precisely
         like /clientlog: untokened on LAN, session-gated on the public edge.
 
-        This grants no authority: polling only READS the operator's queue, and a
-        tab acts on a command only when that command is addressed to it. Issuing
+        This grants no authority: the poll answers only the commands addressed to
+        the calling tab (clientcmd.addressed_to). Issuing
         one remains _require_box_side's job, and that is box-side only.
         """
         if not self.public:
@@ -395,12 +315,6 @@ class H(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = unquote(urlparse(self.path).path)
-        # POSTs are rare (auth, one clientlog batch, restore, WebRTC offer) and
-        # several branches reply before reading the body — under keep-alive an
-        # unread body would be parsed as the NEXT request. Close after every
-        # POST; only the GET-heavy static/thumbnail traffic needs persistence.
-        self.close_connection = True
-
         # POST /kh/deploy-hint — the deploy trigger (§1.1). MUST be dispatched
         # BEFORE `_public_gate`: authorisation here is write access to the REPO,
         # proved by the HMAC over the raw body, not a visitor session. GitHub
@@ -412,6 +326,10 @@ class H(BaseHTTPRequestHandler):
         # Verify this route on the PUBLIC listener or you have tested nothing.
         if path == "/kh/deploy-hint":
             return deploy_hint.handle_post(self, DEPLOY_HINT)
+
+        # Every write below is a gallery page's own, or (LAN) a script's.
+        if not http_guard.same_origin(self.headers, self.public):
+            return self._send(403, json.dumps({"error": "bad origin"}), MIME[".json"], cache=False)
 
         if self.public:
             if auth_routes.dispatch(self, path, "POST", AUTH, PUBLIC_ORIGIN):
@@ -465,11 +383,6 @@ class H(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = unquote(urlparse(self.path).path)
-        # A GET carrying a body is never read here; don't let it poison the
-        # keep-alive stream (see do_POST).
-        if self.headers.get("Content-Length") or self.headers.get("Transfer-Encoding"):
-            self.close_connection = True
-
         if self.public:
             if auth_routes.dispatch(self, path, "GET", AUTH, PUBLIC_ORIGIN):
                 return
@@ -488,7 +401,7 @@ class H(BaseHTTPRequestHandler):
             if not self._require_session("clientcmd poll"):
                 return
             qs = parse_qs(urlparse(self.path).query)
-            return clientcmd.handle_poll(self, qs.get("since", ["0"]))
+            return clientcmd.handle_poll(self, qs)
 
         # GET /usage/stations.json — per-station totals, no identities in it.
         if path == "/usage/stations.json":
@@ -516,7 +429,7 @@ class H(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         # Through the sink: it stamps the timestamp this file has never had, and
         # decides (not by default) whether to store it — see logsink.access.
-        logsink.access(self.address_string(), fmt % args)
+        logsink.access(self.address_string(), (fmt % args).translate(self._control_char_table))
 
 
 class PublicH(H):
@@ -557,14 +470,17 @@ def _start_public_listener():
     if not STREAM_KEY:
         sys.stderr.write(
             f"[serve] WARNING: no stream-ticket key at {STREAM_KEY_FILE} — public signaling will omit the\n"
-            "[serve]          session ticket, so tiles must not have SH_SESSION_KEY set yet.\n"
+            "[serve]          session ticket, and every station will refuse every session.\n"
         )
 
+    if ANON_COLLECTION:
+        gate.COLLECTION = audience.Collection(WEBROOT / "gallery-manifest.json")
     srv = ThreadingHTTPServer((PUBLIC_BIND, PUBLIC_PORT), PublicH)
     threading.Thread(target=srv.serve_forever, daemon=True, name="public-listener").start()
     sys.stderr.write(
         f"[serve] public listener http://{PUBLIC_BIND}:{PUBLIC_PORT}/ -> {PUBLIC_ORIGIN} "
-        f"(auth state {AUTH_STATE}, ticket {'on' if STREAM_KEY else 'OFF'})\n"
+        f"(auth state {AUTH_STATE}, ticket {'on' if STREAM_KEY else 'OFF'}, "
+        f"anonymous collection {'OPEN' if ANON_COLLECTION else 'closed'})\n"
     )
     return srv
 

@@ -63,9 +63,8 @@ delivered in the signal doc's `path`) as the FIRST message on the reliable
 against `SH_STATION` before injecting anything; every record before the ticket is
 dropped. So an unticketed peer that reaches the open offer route gets video but
 cannot drive the guest — the same gate the WebTransport session applies before
-`accept()`. On a keyless LAN station the gate is inert (`admit` returns `Ok`), so
-the leading empty ticket frame is accepted and input flows, exactly as WebTransport
-does on the LAN.
+`accept()`. A daemon with no key refuses every ticket; only a bench rig started
+with `SH_ALLOW_UNTICKETED=1` accepts the leading empty ticket frame.
 
 The daemon ingress is **env-gated**: it binds `input-<tile>.sock` only when its
 directory exists — `/run/osgallery-webrtc`, root-owned and created by the

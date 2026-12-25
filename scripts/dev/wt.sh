@@ -139,10 +139,13 @@ EOF
   printf '.kh-session\n' >>"$(git -C "$repo" rev-parse --git-path info/exclude)"
   for src in "$MAIN_REPO/registry/local.env" "$BOX_REPO/registry/local.env"; do
     if [ -f "$src" ] && [ ! -f "$repo/registry/local.env" ]; then
-      cp "$src" "$repo/registry/local.env"
+      install -m 600 "$src" "$repo/registry/local.env"
       break
     fi
   done
+  if [ -f "$MAIN_REPO/registry/local.isolation-pending.txt" ]; then
+    cp "$MAIN_REPO/registry/local.isolation-pending.txt" "$repo/registry/"
+  fi
   if [ -d "$MAIN_REPO/spa/node_modules" ] && [ ! -e "$repo/spa/node_modules" ]; then
     ln -s "$MAIN_REPO/spa/node_modules" "$repo/spa/node_modules"
   fi

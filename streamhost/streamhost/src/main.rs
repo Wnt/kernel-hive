@@ -42,6 +42,7 @@ mod signaling;
 mod sink_feed;
 #[cfg(test)]
 mod sink_mock;
+mod station_path;
 mod trace;
 mod trace_guest;
 mod trace_session;
@@ -88,6 +89,7 @@ async fn main() -> Result<()> {
         cfg.audio,
         cfg.audio_source.as_str()
     );
+    session_ticket::log_gate(&cfg);
     // Diagnostic pointer-input telemetry (SH_INPUT_TELEMETRY; default off).
     // Installs the process-global singleton + (level >= 1) the 1 s summary task.
     input_telemetry::init(cfg.input_telemetry, &cfg.tile);

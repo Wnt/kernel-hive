@@ -196,6 +196,12 @@ install -m 0444 "$LOGO" "$BASE/work/tk5/herclogo.txt"
 for d in dasd log prt pch rdr tape conf scripts local_conf unattended; do
   [ -e "$TK5/$d" ] && cp -a "$TK5/$d" "$BASE/work/tk5/$d"
 done
+# The guest gets no Hercules command interface (DIAGNOSE 8); TK5 ships it on.
+sed -i 's/^DIAG8CMD .*/DIAG8CMD DISABLE/' "$BASE/work/tk5/conf/tk5.cnf"
+grep -qx 'DIAG8CMD DISABLE' "$BASE/work/tk5/conf/tk5.cnf" || {
+  echo "mvs38[$TILE]: tk5.cnf has no DIAG8CMD line to turn off" >&2
+  exit 1
+}
 chown -R "$UIDBASE:$UIDBASE" "$BASE/work"
 chmod -R u+rwX "$BASE/work/tk5/dasd" "$BASE/work/tk5/log" "$BASE/work/tk5/prt" \
   "$BASE/work/tk5/pch" "$BASE/work/tk5/rdr" "$BASE/work/tk5/tape"
@@ -228,9 +234,7 @@ nohup systemd-nspawn \
   --directory="$ROOTFS" --volatile=overlay \
   --private-users="$UIDBASE:65536" --private-users-ownership=off \
   --private-network \
-  --drop-capability=CAP_SYS_ADMIN,CAP_SYS_MODULE,CAP_SYS_RAWIO,CAP_SYS_PTRACE,CAP_MKNOD,CAP_NET_ADMIN,CAP_NET_RAW,CAP_SYS_BOOT,CAP_SYS_TIME,CAP_AUDIT_WRITE,CAP_AUDIT_CONTROL,CAP_SYS_CHROOT,CAP_SETFCAP,CAP_LINUX_IMMUTABLE \
-  --no-new-privileges=yes \
-  --system-call-filter='~@mount' \
+  "${NSPAWN_HARDEN_ARGS[@]}" \
   --bind-ro="$TK5" \
   --bind="$BASE/work:/work" \
   --bind="$SOCKDIR:/tmp/.X11-unix" \
@@ -247,6 +251,7 @@ nohup systemd-nspawn \
   /work/nspawn-inner.sh \
   >"$BASE/mvs38.log" 2>&1 </dev/null &
 echo $! >"$NPIDFILE"
+nspawn_limit_userns "$(cat "$NPIDFILE")" || exit 1
 
 # MVS 3.8j reaches `IKT005I TCAS IS INITIALIZED` — the point at which TSO will
 # accept a logon — 47 s after Hercules exec (MEASURED 2026-09-20, box at load

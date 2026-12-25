@@ -444,6 +444,14 @@ class RateLimit(Base):
         self.assertEqual(self.call("GET", "/mfp/hpm477/api/state")[0], 200)
         self.assertEqual(self.call("POST", "/mfp/hpm477/api/take", {}, tok="ta")[0], 200)
 
+    def test_an_address_has_a_paper_budget_over_all_its_sessions(self):
+        door = {"name": "front", "open": True}
+        codes = [self.call("POST", "/mfp/hpm477/api/door", door, tok=t)[0] for t in ("tv", "ta") * 8]
+        self.assertEqual(codes, [200] * 16)
+        self.t[0] += 1.0  # each session has two more, the address four
+        codes = [self.call("POST", "/mfp/hpm477/api/door", door, tok=t)[0] for t in ("tv", "tv", "ta", "ta", "tv")]
+        self.assertEqual(codes, [200] * 4 + [429])
+
     def test_429_says_when_to_retry(self):
         for _ in range(9):
             r = self.call("POST", "/mfp/hpm477/api/take", {})

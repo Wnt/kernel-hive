@@ -5,6 +5,10 @@
 # owns cleanup/startup and continues to enforce pidfile-only termination.
 set -euo pipefail
 
+# The daemon's own keys (stream-ticket.env) are not the emulator's: everything
+# started from here inherits this environment.
+unset SH_SESSION_KEY
+
 [ "$#" -eq 1 ] || {
   echo "usage: $0 <tile>" >&2
   exit 2

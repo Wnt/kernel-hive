@@ -171,10 +171,11 @@ emit reactos \
 # toaruos (VMID 98) — LiveCD, AC97 + usb-tablet. GENERIC. The remastered
 #   image.iso IS the golden artifact (no snapshottable disk): resetMode=restart.
 emit toaruos \
-  --tile toaruos --vmid 98 --udp 54098 --pointer abs --audio on --audio-dev \
-  ac97 --input-dev usb --mem 1024 --smp 2 --machine pc-i440fx-11.0 --cpu \
-  host --vga std --fps 30 --cdrom /data/gallery-guests/toaruos/image.iso \
-  --boot d --env-append-file "$T/toaruos/station.env.fixture"
+  --tile toaruos --isolated --vmid 98 --udp 54098 --pointer abs --audio on \
+  --audio-dev ac97 --input-dev usb --mem 1024 --smp 2 --machine \
+  pc-i440fx-11.0 --cpu host --vga std --fps 30 --cdrom \
+  /data/gallery-guests/toaruos/image.iso --boot d --env-append-file \
+  "$T/toaruos/station.env.fixture"
 
 # haiku (VMID 107) — persistent disk boot. GENERIC. --vga none: --extra supplies
 #   a VGA device forced to 1920x1200 via EDID (the built-in -vga would ignore the
@@ -187,9 +188,9 @@ emit toaruos \
 #   tile boots haiku-persist.qcow2 (-boot c, ide — via --disk-raw so it lands in
 #   the media slot exactly as baked); loadvm needs exactly this device set.
 emit haiku \
-  --tile haiku --vmid 107 --udp 54107 --pointer abs --audio on --audio-dev \
-  hda --input-dev usb --mem 2048 --smp 2 --machine pc-i440fx-11.0 --cpu host \
-  --vga none --fps 30 --disk-raw \
+  --tile haiku --isolated --vmid 107 --udp 54107 --pointer abs --audio on \
+  --audio-dev hda --input-dev usb --mem 2048 --smp 2 --machine \
+  pc-i440fx-11.0 --cpu host --vga none --fps 30 --disk-raw \
   "-drive file=/data/vms/streamhost/stations/haiku/haiku-persist.qcow2,format=qcow2,if=ide" \
   --boot c --extra \
   "-device VGA,id=vga0,edid=on,xres=1920,yres=1200 -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:5807-:22 -device e1000,netdev=n0" \
@@ -217,12 +218,12 @@ emit aros \
 # re-baked with the tablet present. golden.qcow2 (--extra) holds the savevm
 # 'golden' snapshot for the diskless LiveCD; loadvm needs this exact device set.
 emit helenos \
-  --tile helenos --vmid 99 --udp 54099 --pointer abs --cursor-scale 1.0 \
-  --cursor-off-x 0 --cursor-off-y 0 --audio on --audio-dev hda --input-dev \
-  usb --mem 512 --smp 1 --machine pc-i440fx-11.0 --cpu qemu32 --vga std \
-  --fps 30 --cdrom /data/gallery-guests/HelenOS/HelenOS-0.14.1-ia32.iso \
-  --boot d --extra \
-  "-drive file=/data/vms/streamhost/stations/helenos/golden.qcow2,if=ide,index=0,media=disk" \
+  --tile helenos --isolated --vmid 99 --udp 54099 --pointer abs \
+  --cursor-scale 1.0 --cursor-off-x 0 --cursor-off-y 0 --audio on \
+  --audio-dev hda --input-dev usb --mem 512 --smp 1 --machine pc-i440fx-11.0 \
+  --cpu qemu32 --vga std --fps 30 --cdrom \
+  /data/gallery-guests/HelenOS/HelenOS-0.14.1-ia32.iso --boot d --extra \
+  "-drive file=/data/vms/streamhost/stations/helenos/golden.qcow2,if=ide,index=0,media=disk,format=qcow2" \
   --env-append-file "$T/helenos/station.env.fixture" --loadvm-launch \
   /data/vms/streamhost/stations/helenos/golden.qcow2
 
@@ -248,10 +249,10 @@ emit kolibrios \
 # loadvm golden matches). Agent BAKED into the golden qcow2 disk AND the settled
 # rio/app RAM snapshot with boot replay (2026-07-15).
 emit ninefront \
-  --tile ninefront --vmid 96 --udp 54096 --pointer warpd --warpd-addr \
-  127.0.0.1:57793 --audio on --audio-dev hda --input-dev ps2 --mem 1024 \
-  --smp 2 --machine pc-q35-11.0 --cpu host --vga std --fps 60 --boot c \
-  --extra \
+  --tile ninefront --isolated --vmid 96 --udp 54096 --pointer warpd \
+  --warpd-addr 127.0.0.1:57793 --audio on --audio-dev hda --input-dev ps2 \
+  --mem 1024 --smp 2 --machine pc-q35-11.0 --cpu host --vga std --fps 60 \
+  --boot c --extra \
   "-drive file=/data/gallery-guests/9front/9front-11554.amd64.qcow2,if=none,id=hd0,format=qcow2 -device ide-hd,drive=hd0,bus=ide.0 -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:57793-:7777 -device virtio-net-pci,netdev=n0" \
   --loadvm-launch /data/gallery-guests/9front/9front-11554.amd64.qcow2
 
@@ -427,7 +428,7 @@ emit os2warp \
 
 # qnx (VMID 112) — QNX 6.5 LiveCD, Cirrus VGA, AC97, TABLET-FREE (PS/2 relative).
 #   VERBATIM LAUNCHER: golden.qcow2 (ide, the savevm store — the LiveCD still
-#   boots via -boot d) + the legacy HMP monitor on tcp 7112 (bring-up guest
+#   boots via -boot d) + the legacy HMP monitor on hmp.sock (bring-up guest
 #   keystrokes). Re-baked 2026-07-15 (docs/guests/qnx.md "LIVE PROMOTION"): the
 #   usb-tablet made qemu_input_is_absolute() true and dbus RelMotion refuse,
 #   freezing the pointer; the tablet-free golden is 1024x768 Photon with
@@ -441,8 +442,8 @@ emit qnx \
 # sailfishos (VMID 104) — audio OFF, usb-tablet + usb-kbd, ide disk, e1000 NIC.
 #   GENERIC (+ -snapshot: ephemeral; no golden — labctl reset refuses it).
 emit sailfishos \
-  --tile sailfishos --vmid 104 --udp 54104 --pointer abs --audio off \
-  --input-dev usb --mem 1536 --smp 2 --machine pc-i440fx-11.0 --cpu host \
+  --tile sailfishos --isolated --vmid 104 --udp 54104 --pointer abs --audio \
+  off --input-dev usb --mem 1536 --smp 2 --machine pc-i440fx-11.0 --cpu host \
   --vga std --fps 30 --boot c --extra \
   "-drive file=/data/gallery-guests/SailfishOS/sailfishos-gui.qcow2,format=qcow2,if=ide -device usb-kbd -netdev user,id=n0,restrict=on -device e1000,netdev=n0 -snapshot" \
   --loadvm-launch /data/gallery-guests/SailfishOS/sailfishos-gui.qcow2
@@ -554,9 +555,9 @@ emit redstar2 \
 #   IDE, USB tablet, no audio.
 #   -nodefaults is mandatory: it prevents QEMU's implicit e1000; zero guest NICs.
 emit redstar3 \
-  --tile redstar3 --vmid 121 --udp 54121 --pointer abs --audio off --fps 30 \
-  --input-dev usb --mem 1024 --smp 1 --machine pc-i440fx-11.0 --cpu \
-  Nehalem,kvm=off --vga std --disk-raw \
+  --tile redstar3 --isolated --vmid 121 --udp 54121 --pointer abs --audio \
+  off --fps 30 --input-dev usb --mem 1024 --smp 1 --machine pc-i440fx-11.0 \
+  --cpu Nehalem,kvm=off --vga std --disk-raw \
   "-drive file=/data/gallery-guests/RedStar3/redstar3.qcow2,format=qcow2,if=ide,index=0,media=disk -drive if=ide,index=2,media=cdrom" \
   --boot c --extra -nodefaults --env-append-file \
   "$T/redstar3/station.env.fixture" --loadvm-launch \
@@ -1457,9 +1458,9 @@ emit datarover \
   --tile datarover --udp 54229 --x11 --x11-display :229 --capture shm \
   --pointer abs --input-backend mamesock --audio on --fps 60 \
   --x11-runtime-file "$T/mame-native/x11-runtime.sh" --shm-path \
-  /data/vms/streamhost/stations/datarover/cell/fb.shm --aux-file \
-  "$T/mame-native/cell.sh" --aux-file "$T/datarover/datarover.keymap" \
-  --env-append-file "$T/datarover/station.env.fixture"
+  /data/vms/streamhost/stations/datarover/fb.shm --aux-file \
+  "$T/datarover/datarover.keymap" --env-append-file \
+  "$T/datarover/station.env.fixture"
 
 # ---------------------------------------------------------------------------
 # Pre-seed steps the manifest performs (documented per tile above)

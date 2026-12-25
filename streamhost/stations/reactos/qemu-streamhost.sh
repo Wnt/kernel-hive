@@ -22,7 +22,7 @@ sleep 0.3
 rm -f "/data/vms/streamhost/stations/reactos/qmp.sock" "/data/vms/streamhost/stations/reactos/qemu.pid"
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
-nohup qemu-system-x86_64 \
+nohup kh-emu-run reactos -- /opt/qemu-station/bin/qemu-system-x86_64 \
   -name streamhost-reactos \
   -enable-kvm -m 512 -smp 1 \
   -machine pc-i440fx-11.0 -cpu host \

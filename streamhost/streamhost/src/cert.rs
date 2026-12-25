@@ -25,21 +25,15 @@ pub struct CertBundle {
     pub not_after_rfc3339: String,
 }
 
-pub fn generate(cfg: &Config) -> Result<CertBundle> {
+/// The one name in the certificate. Clients pin the certificate by HASH
+/// (`serverCertificateHashes`), so no name or address is ever checked against
+/// it, and the certificate therefore does not say where the daemon lives.
+const CERT_NAME: &str = "localhost";
+
+pub fn generate() -> Result<CertBundle> {
     let key_pair = rcgen::KeyPair::generate_for(&rcgen::PKCS_ECDSA_P256_SHA256)?;
 
-    let ip = cfg.host_ip;
-    let mut params = rcgen::CertificateParams::new(vec![ip.to_string(), "localhost".to_string()])?;
-    let mut sans = vec![rcgen::SanType::DnsName("localhost".try_into()?)];
-    sans.push(rcgen::SanType::IpAddress(ip));
-    // If the advertised host is a DNS name (not the bare IP), pin it too.
-    if cfg.advertise_host != ip.to_string() {
-        if let Ok(dns) = cfg.advertise_host.as_str().try_into() {
-            sans.push(rcgen::SanType::DnsName(dns));
-        }
-    }
-    params.subject_alt_names = sans;
-
+    let mut params = rcgen::CertificateParams::new(vec![CERT_NAME.to_string()])?;
     let now = time::OffsetDateTime::now_utc();
     params.not_before = now - time::Duration::hours(1);
     let not_after = now + time::Duration::days(13);

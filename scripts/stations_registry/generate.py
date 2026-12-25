@@ -209,12 +209,13 @@ def check_gate_lists(output_keys: list[str]) -> list[str]:
     # The edge's DNAT range lives in three places that must agree, and when they
     # drift nothing on labhost notices: the station is active, its ticket is
     # accepted, signalling is valid, and the daemon simply never sees a session.
-    # registry-v1.json is the source of truth; assert both holders match it.
+    # registry-v1.json is the source of truth; assert every holder matches it.
     relay = json.loads((REGISTRY / "registry-v1.json").read_text())["ports"]
     relay_range = f"{relay['publicRelayLow']}-{relay['publicRelayHigh']}"
     for want, holder in (
         (f'RELAY_RANGE_DEFAULT="{relay_range}"', "scripts/serve/install-public-relay.sh"),
         (f'MEDIA_RANGE_DEFAULT="{relay_range}"', "scripts/host/kh-media-egress.sh"),
+        (f'RELAY_PORTS="{relay_range.replace("-", ":")}"', "scripts/host/host-fw.sh"),
     ):
         path = REPO / holder
         if path.is_file() and want not in path.read_text(encoding="utf-8"):
@@ -228,7 +229,7 @@ def check_gate_lists(output_keys: list[str]) -> list[str]:
     return [
         f"GATE-LISTS-IN-SYNC ({len(keys)} generated paths across 3 gate configs)",
         f"PUBLIC-RELAY-RANGE-IN-SYNC ({relay_range}"
-        " in registry-v1.json == install-public-relay.sh == kh-media-egress.sh)",
+        " in registry-v1.json == install-public-relay.sh == kh-media-egress.sh == host-fw.sh)",
     ]
 
 

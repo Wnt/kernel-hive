@@ -138,6 +138,21 @@ if [ -n "$AFIFO" ]; then
   fi
 fi
 
+# --- isolation (SH_EMU_ISOLATION=1, docs/lab/ISOLATION.md) ----------------
+# $OWN is the directory FS-UAE writes to. It sees it AT $BASE, so every path on
+# its command line is the same in both modes. Made anew at every start.
+RUN=()
+OWN="$BASE"
+rm -rf -- "$BASE/emu"
+if [ "${SH_EMU_ISOLATION:-0}" = 1 ]; then
+  OWN="$BASE/emu"
+  mkdir -p "$OWN/work"
+  RUN=("${KH_EMU_RUN:-kh-emu-run}" --dir "$BASE" --work --ro "$(dirname "$ASSET_DIR")"
+  --export "${SHM#"$BASE"/}" --export "${CTL#"$BASE"/}")
+  [ -d "$BASE/sta" ] && RUN+=(--ro "$BASE/sta")
+  [ -n "$AFIFO" ] && RUN+=(--rw "$AFIFO")
+fi
+
 # --- media: fresh work copies from the golden(s), never the golden itself --
 DISK_ARGS=()
 if [ -n "${FSUAE_NATIVE_HDF:-}" ]; then
@@ -146,8 +161,8 @@ if [ -n "${FSUAE_NATIVE_HDF:-}" ]; then
     echo "fsuae-native[$TILE]: no golden hardfile at $GOLD" >&2
     exit 1
   }
-  rm -f "$BASE/work/$FSUAE_NATIVE_HDF"
-  cp --reflink=auto --sparse=always "$GOLD" "$BASE/work/$FSUAE_NATIVE_HDF"
+  rm -f "$OWN/work/$FSUAE_NATIVE_HDF"
+  cp --reflink=auto --sparse=always "$GOLD" "$OWN/work/$FSUAE_NATIVE_HDF"
   DISK_ARGS+=(--hard_drive_0="$BASE/work/$FSUAE_NATIVE_HDF")
 fi
 if [ -n "${FSUAE_NATIVE_FLOPPIES:-}" ]; then
@@ -158,8 +173,8 @@ if [ -n "${FSUAE_NATIVE_FLOPPIES:-}" ]; then
       echo "fsuae-native[$TILE]: no golden floppy at $GOLD" >&2
       exit 1
     }
-    rm -f "$BASE/work/$f"
-    cp --reflink=auto "$GOLD" "$BASE/work/$f"
+    rm -f "$OWN/work/$f"
+    cp --reflink=auto "$GOLD" "$OWN/work/$f"
     DISK_ARGS+=("--floppy_drive_${i}=${BASE}/work/${f}")
     i=$((i + 1))
   done
@@ -198,7 +213,9 @@ if [ "${FSUAE_NATIVE_NET:-off}" = bsdsocket ]; then
   }
   NET_ARGS+=(--bsdsocket_library=1)
   NSWRAP=(ip netns exec "$NS")
+  [ "${#RUN[@]}" -gt 0 ] && RUN+=(--netns "$NS")
 fi
+[ "${#RUN[@]}" -gt 0 ] && NSWRAP=() # the runner puts it in that network, or in an empty one
 
 # No X, no GL: the fork's second frontend (docs/lab/FSUAE-NATIVE-BRIEF.md
 # Part 3, commit 2) is entered only because FSUAE_NATIVE_SHM is set below;
@@ -212,7 +229,12 @@ export FSUAE_NATIVE_CTL_SOCK="$CTL"
 [ -n "$AFIFO" ] && export FSUAE_NATIVE_AUDIO_FIFO="$AFIFO"
 [ "${FSUAE_NATIVE_SHM_TRACE:-0}" = 1 ] && export FSUAE_NATIVE_SHM_TRACE=1
 
-nohup "${NSWRAP[@]}" "$BIN" \
+if [ "${#RUN[@]}" -gt 0 ]; then
+  for name in "${!FSUAE_NATIVE_@}"; do RUN+=(--env "$name"); done
+  RUN+=("$TILE" --)
+fi
+
+nohup ${NSWRAP[@]+"${NSWRAP[@]}"} ${RUN[@]+"${RUN[@]}"} "$BIN" \
   --amiga_model="$MODEL" \
   --kickstart_file="$KICK" \
   "${MEM_ARGS[@]}" \

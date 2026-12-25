@@ -7,7 +7,7 @@
 #
 # THE BINARY IS NOT pve-qemu, AND QEMU IS NOT STARTED HERE DIRECTLY. The
 # printer is the emulator project's patched QEMU 11.1.4 (machine hp-neptune,
-# TCG, one vCPU, patches 0001-0143: "main25" + E3 + E4) plus its Python peers: a NAND bridge, the
+# TCG, one vCPU, patches 0001-0144: "main25" + E3 + E4) plus its Python peers: a NAND bridge, the
 # print-engine peer, the page-image workers, a user-space L2 gateway, and the
 # operator front end (hw-emu/harness/live/ui/frontend.py) that owns them all
 # and serves the hardware-plane API (/api/touch, /api/door, ...) on loopback.
@@ -46,11 +46,18 @@
 #
 # Network, HPM477_NET:
 #   retronet (the station's default, when rn-tapnet.sh sits next to this file)
-#             the printer's NIC on the persistent tap hpm477rn0 on vmbr-rn; it
-#             DHCPs 10.99.0.50 from CT 951 (reservation on its EEPROM MAC) and
-#             other retronet stations print to it on 9100/515/631. The
-#             front end runs `--net tap --unit-addr 10.99.0.50`, so Ready, its
-#             /api/print and its SNMP poll all go to the unit's own address.
+#             the unit and its phone book run in a network namespace of their own
+#             (rn-netns.sh): the printer's tap and the front end's 10.99.0.250 on
+#             a small bridge, whose uplink hpm477rn0 is on vmbr-rn. labhost's
+#             loopback, the LAN and its routes are not in there. The printer DHCPs
+#             10.99.0.50 from CT 951 (reservation on its EEPROM MAC) and other
+#             retronet stations print to it on 9100/515/631. The front end runs
+#             `--net tap --unit-addr 10.99.0.50`, so Ready, its /api/print and its
+#             SNMP poll all go to the unit's own address. The gallery server keeps
+#             asking 127.0.0.1:$HPM477_UI_PORT: kh-$ID-ui.socket listens there and
+#             a systemd-socket-proxyd inside the namespace passes it on.
+#             HPM477_UPLINK= (empty) leaves the uplink out: a rig that resumes the
+#             station's own checkpoint and that the retronet never sees.
 #   gateway   (rigs) the emulator's own user-space segment: 10.47.7.x from a
 #             Python gateway that forwards the printer's services to
 #             127.0.0.1:$HPM477_PORT_BASE+port. Scan-to needs the gateway's
@@ -67,7 +74,7 @@ case "$ID" in *[!a-z0-9-]* | '')
   ;;
 esac
 D="${HPM477_DIR:-/data/vms/streamhost/stations/$ID}"
-PKG="${HPM477_PKG:-/opt/hpemu-main25-e12}"
+PKG="${HPM477_PKG:-/opt/hpemu-main25-e13}"
 QEMU="${HPM477_QEMU:-$PKG/bin/qemu-system-arm}"
 SEED="${HPM477_SEED:-/data/vms/streamhost/assets/hpm477/seed/m477-demo}"
 UI_PORT="${HPM477_UI_PORT:-31477}"
@@ -75,8 +82,9 @@ PORT_BASE="${HPM477_PORT_BASE:-31000}"
 CPU_QUOTA="${HPM477_CPU_QUOTA:-200%}"
 MEM_MAX="${HPM477_MEM_MAX:-2G}"
 PACE="${HPM477_PACE:-1}"
-TAP="${HPM477_TAP:-hpm477rn0}"
+UPLINK="${HPM477_UPLINK-hpm477rn0}"
 UNIT_ADDR="${HPM477_UNIT_ADDR:-10.99.0.50}"
+FRONT_ADDR="${HPM477_FRONT_ADDR:-10.99.0.250}"
 # A station binds the emulator's lifetime to its daemon; a rig has no daemon unit.
 BINDS_TO="${HPM477_BINDS_TO-streamhost@$ID.service}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -115,10 +123,15 @@ SELF="$HERE/$(basename "${BASH_SOURCE[0]}")"
 stop() {
   systemctl stop "$WATCH_SVC.service" 2>/dev/null || true
   systemctl stop "kh-$ID-phonebook.service" 2>/dev/null || true
+  systemctl stop "kh-$ID-ui.socket" "kh-$ID-ui.service" 2>/dev/null || true
   systemctl stop "$SVC.service" 2>/dev/null || true
   systemctl reset-failed "$SVC.service" 2>/dev/null || true
   rm -f "$D/qmp.sock" "$D/qemu.pid"
 }
+
+# The unit's directory belongs to the unit: what is in it is read as its user, so a
+# name in there never stands for a file only root may read.
+as_unit() { runuser -u "$RUN_USER" -- "$@"; }
 
 # The emulator unit's ExecStopPost (as root): the front end ended with exit
 # status 3 (--exit-on-down) = the unit is gone and this front end will not start
@@ -147,7 +160,7 @@ down_hook() {
     exit 0
   }
   # The front end's last word on why it ended (its log: "<time> <text>").
-  if grep -a 'ending the front end with exit status' "$STATE/unit/ui/front.log" 2>/dev/null | tail -n 1 |
+  if as_unit grep -a 'ending the front end with exit status' "$STATE/unit/ui/front.log" 2>/dev/null | tail -n 1 |
     grep -q 'powered off from the page'; then
     log="$POWER_LOG" max="$POWER_MAX" why="a visitor switched it off from the page"
   fi
@@ -225,12 +238,22 @@ rm -rf "/usr/local/libexec/kh/$ID"
 
 net_args=(--net gateway --port-base "$PORT_BASE" --scan off)
 dev_props=()
+# Sockets reach loopback and the printer, whatever a page or an answer names.
+net_props=(-p IPAddressDeny=any -p IPAddressAllow=localhost)
 if [ "$NET" = retronet ]; then
-  # Contained BEFORE QEMU exists (set -e): the tap, its vmbr-rn slave and the
-  # fail-closed guard chain, all read back out of the kernel.
-  RN_TAP_USER="$RUN_USER" "$HERE/rn-tapnet.sh" up
-  net_args=(--net tap --tap "$TAP" --unit-addr "$UNIT_ADDR")
+  # Contained BEFORE QEMU exists (set -e): the namespace, its uplink's place on
+  # vmbr-rn, and a fail-closed guard chain for each of the two addresses behind it.
+  FRONT_MAC=02:00:00:00:00:fa
+  RN_NS="kh-$ID" RN_NS_UPLINK="$UPLINK" RN_TAP_USER="$RUN_USER" RN_TAP_GUEST_IP="$UNIT_ADDR" \
+    RN_NS_FRONT_IP="$FRONT_ADDR" RN_NS_FRONT_MAC="$FRONT_MAC" "$HERE/rn-netns.sh" up
+  if [ -n "$UPLINK" ]; then
+    RN_TAP_IF="$UPLINK" RN_TAP_GUEST_IP="$UNIT_ADDR" "$HERE/rn-tapnet.sh" up
+    RN_TAP_IF="$UPLINK" RN_TAP_GUEST_IP="$FRONT_ADDR" RN_TAP_GUEST_MAC="$FRONT_MAC" \
+      RN_TAP_IN_CHAIN=HPM477UI-IN "$HERE/rn-tapnet.sh" up
+  fi
+  net_args=(--net tap --tap tap0 --unit-addr "$UNIT_ADDR")
   dev_props=(-p "DeviceAllow=/dev/net/tun rw")
+  net_props+=(-p "IPAddressAllow=$UNIT_ADDR" -p "NetworkNamespacePath=/run/netns/kh-$ID")
 fi
 
 props=(
@@ -241,6 +264,7 @@ props=(
   -p RemoveIPC=yes
   -p DevicePolicy=closed
   "${dev_props[@]}"
+  "${net_props[@]}"
   -p "StateDirectory=kh-$ID"
   -p "RuntimeDirectory=kh-$ID"
   -p "CPUQuota=$CPU_QUOTA"
@@ -316,6 +340,22 @@ launch() {
     --qemu-arg=-global --qemu-arg=hp-neptune-scanpipe.original-dpi=150
   ln -sfn "$RT/qmp.sock" "$D/qmp.sock"
   ln -sfn "$RT/qemu.pid" "$D/qemu.pid"
+  start_ui
+}
+
+# The front end's port on labhost's loopback: the listening socket is made out here, the
+# proxy that serves it runs in the unit's namespace, where the front end listens. Both end
+# with the unit, so the port is free for whatever starts next.
+start_ui() {
+  [ "$NET" = retronet ] || return 0
+  systemctl reset-failed "kh-$ID-ui.service" "kh-$ID-ui.socket" 2>/dev/null || true
+  systemd-run --quiet --collect --unit "kh-$ID-ui" \
+    --socket-property="ListenStream=127.0.0.1:$UI_PORT" --socket-property=TriggerLimitIntervalSec=0 \
+    --socket-property="BindsTo=$SVC.service" -p "BindsTo=$SVC.service" \
+    -p DynamicUser=yes -p ProtectSystem=strict -p ProtectHome=yes -p PrivateDevices=yes \
+    -p NoNewPrivileges=yes -p "RestrictAddressFamilies=AF_UNIX AF_INET" -p MemoryMax=64M \
+    -p IPAddressDeny=any -p IPAddressAllow=localhost -p "NetworkNamespacePath=/run/netns/kh-$ID" \
+    /usr/lib/systemd/systemd-socket-proxyd "127.0.0.1:$UI_PORT"
 }
 
 # Condition wait (not a guess): QEMU's QMP socket and pidfile exist. The front
@@ -330,9 +370,9 @@ wait_qmp() {
   return 1
 }
 
-# The supervisor's phase, from its own state file (root reads the unit dir).
+# The supervisor's phase, from its own state file.
 live_phase() {
-  python3 -c 'import json,sys
+  as_unit python3 -I -c 'import json,sys
 try: print(json.load(open(sys.argv[1])).get("phase") or "-")
 except Exception: print("-")' "$STATE/unit/live/state.json"
 }
@@ -388,7 +428,7 @@ start_phonebook() {
   [ "$NET" = retronet ] || return 0
   systemctl stop "kh-$ID-phonebook.service" 2>/dev/null || true
   systemd-run --quiet --collect --unit "kh-$ID-phonebook" -p "BindsTo=$SVC.service" -p "After=$SVC.service" \
-    -p Nice=10 -p MemoryMax=64M -p DynamicUser=yes \
+    -p Nice=10 -p MemoryMax=64M -p DynamicUser=yes "${net_props[@]}" \
     /usr/bin/python3 -I "$PHONEBOOK" --printer "http://$UNIT_ADDR" || true
 }
 
@@ -414,7 +454,7 @@ if resume_ok "$live_net"; then
   # Its logs outlive the fresh unit in /run (for the emulator project).
   systemctl kill --signal=SIGKILL "$SVC.service" 2>/dev/null || true
   stop
-  tail -n 200 "$STATE/unit/live/supervisor.log" "$STATE/unit/ui/power.log" \
+  as_unit tail -n 200 "$STATE/unit/live/supervisor.log" "$STATE/unit/ui/power.log" \
     "$STATE/unit/live/run/qemu.log" >"/run/kh-$ID.resume-failed.log" 2>&1 || true
   echo "hpm477: the resume from $CKPT failed ($why); cold boot instead. Its logs: /run/kh-$ID.resume-failed.log" >&2
 fi

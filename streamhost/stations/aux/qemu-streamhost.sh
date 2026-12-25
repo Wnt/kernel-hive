@@ -75,7 +75,7 @@ PY
 fi
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM/$INSTALL must word-split into flags (or vanish)
-nohup "$QEMU" \
+nohup kh-emu-run aux -- "$QEMU" \
   -name streamhost-aux \
   -accel tcg -m 128 \
   -M q800,audiodev=snd0 -cpu m68040 \

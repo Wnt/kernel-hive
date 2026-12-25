@@ -99,7 +99,7 @@ because QEMU adds an open one to a command line that is silent. QEMU's own
 default NIC is `-net nic -net user,restrict=on` (same device, so a golden still
 loads); `hostfwd=` works through it. `stations-registry.py validate` refuses a
 launcher that breaks this, and `smoke-rig.sh` refuses to publish such a rig. A
-guest that must dial one thing gets one `guestfwd=`, listed with its reason in
+guest that must dial one thing gets one `kh-emu-run --reach PORT`, listed with its reason in
 `scripts/stations_registry/validate_net.py`. Firewall rules for a bridge match on
 the interface, never on the guest's address, which is the guest's to change.
 

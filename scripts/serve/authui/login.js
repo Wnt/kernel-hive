@@ -1,7 +1,7 @@
 // Sign-in page. Three ways in: a passkey you already registered, an invite LINK
 // that carries its code in the fragment, or that same code typed by hand. The
-// bootstrap token is the one code that still demands a passkey on the spot —
-// the first admin has to end up with a way back in.
+// bootstrap token and an admin's invite still demand a passkey on the spot —
+// an admin always signs in with one.
 //
 // THE INVITE LINK is the interesting one. Arriving on it signs you in before
 // anything is asked of you, and the passkey is then an offer you can decline —
@@ -84,7 +84,7 @@ $('redeem').addEventListener('click', async () => {
   busy(true);
   say(msg, 'Checking the code…');
   // An INVITE is entered, not redeemed — it needs no passkey. Only the
-  // bootstrap token and a device link still run a ceremony, so try the invite
+  // bootstrap token, an admin's invite and a device link still run a ceremony, so try the invite
   // path first and fall through when the server says this is not one. A typed
   // code and a followed link then behave identically, which is what someone
   // reading the code aloud over the phone expects.

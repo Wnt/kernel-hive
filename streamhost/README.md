@@ -124,7 +124,7 @@ hand; use the repo-root `scripts/dev/build-deploy.sh` from the workstation.
 
 ## Throwaway validation guest (namespaced, isolated; kill only by pidfile)
     run/launch_tile.sh 952 --audio on --pointer abs      # boots TinyCore, dbus display+audio+tablet
-    SH_STATION=smoke952 SH_QMP=/data/vms/streamhost/run952/qmp952.sock SH_PORT=4952 SH_AUDIO=on \
+    SH_ALLOW_UNTICKETED=1 SH_STATION=smoke952 SH_QMP=/data/vms/streamhost/run952/qmp952.sock SH_PORT=4952 SH_AUDIO=on \
       target/release/streamhost                          # capture+cert+signaling+audio+UDP
 
 ## Standalone reference client

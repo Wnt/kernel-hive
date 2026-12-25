@@ -51,7 +51,7 @@ BIOS=/data/vms/streamhost/firmware/bios-256k-int16if.bin
 # so the exchange writes line feeds to wake.sock while a call is up. COM2 is the
 # fax modem (docs/lab/MUSEUM-PHONE.md).
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup qemu-system-i386 \
+nohup kh-emu-run win311 -- /opt/qemu-station/bin/qemu-system-i386 \
   -name streamhost-win311 \
   -accel tcg -m 64 -smp 1 \
   -machine pc-i440fx-11.0 -cpu pentium \

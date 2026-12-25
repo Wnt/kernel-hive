@@ -2,8 +2,10 @@
 
 GET /clientcmd (poll, the READ half) is reachable by ANY authenticated gallery
 session — see handler._require_session. Remote debugging has to work for every
-visitor, always; polling only reads the operator's queue and a tab acts on a
-command only when it is addressed to that tab.
+visitor, always. The caller names its tab (`session=`) and the station it has
+open (`tile=`) and is answered with the commands addressed to THAT tab; a
+command dies after CLIENTCMD_TTL_SECS. Only the operator token reads the whole
+queue.
 
 POST /clientcmd/admin (enqueue, the WRITE half) is what ISSUES a command and is
 BOX-SIDE ONLY: 404 on the public listener (auth/gate.py BLOCKED_PREFIXES) and,
@@ -35,6 +37,7 @@ from config import (
     CLIENTCMD_AUDIT,
     CLIENTCMD_KEEP,
     CLIENTCMD_TOKEN,
+    CLIENTCMD_TTL_SECS,
     OSG_ADMIN_EVAL,
 )
 from static_files import MIME
@@ -93,14 +96,32 @@ def _audit(rec: dict):
         sys.stderr.write(f"[serve] clientcmd audit write FAILED ({e}) for {rec.get('cmd')}\n")
 
 
-def handle_poll(handler, since_qs):
-    """GET /clientcmd?since=<seq> route body."""
+def _live(cmds: list, now: float) -> list:
+    """The commands still young enough to be meant for a tab that is open now."""
+    return [c for c in cmds if now - float(c.get("ts") or 0) <= CLIENTCMD_TTL_SECS]
+
+
+def addressed_to(cmd: dict, session: str, tile: str) -> bool:
+    """Whether one queued command is for this tab: its own session id when the
+    command names one, otherwise the station it has open, or every tab. The
+    client applies the same rule before it acts (three/clientDebug.ts)."""
+    if cmd.get("tile") not in ("*", tile):
+        return False
+    wanted = (cmd.get("args") or {}).get("sessionId")
+    return not wanted or wanted == session
+
+
+def handle_poll(handler, qs):
+    """GET /clientcmd?since=<seq>&session=<id>&tile=<osId> route body."""
     try:
-        since = int(since_qs[0]) if since_qs else 0
+        since = int(qs.get("since", ["0"])[0])
     except ValueError:
         since = 0
     doc = _clientcmd_load()
-    cmds = [c for c in doc["cmds"] if int(c.get("seq", 0)) > since]
+    cmds = [c for c in _live(doc["cmds"], time.time()) if int(c.get("seq", 0)) > since]
+    if not _clientcmd_token_ok(handler.headers.get("X-Admin-Token")):
+        session, tile = qs.get("session", [""])[0], qs.get("tile", [""])[0]
+        cmds = [c for c in cmds if addressed_to(c, session, tile)]
     if not OSG_ADMIN_EVAL:
         # eval has been explicitly disabled: a queue written before that must
         # never keep executing afterwards.
@@ -145,7 +166,7 @@ def handle_admin_post(handler, issued_by=None):
         doc["cmds"].append(
             {"seq": doc["seq"], "ts": round(time.time(), 3), "cmd": cmd, "tile": tile[:64], "args": args}
         )
-        doc["cmds"] = doc["cmds"][-CLIENTCMD_KEEP:]
+        doc["cmds"] = _live(doc["cmds"], time.time())[-CLIENTCMD_KEEP:]
         _clientcmd_save(doc)
         seq = doc["seq"]
     code = args.get("code")

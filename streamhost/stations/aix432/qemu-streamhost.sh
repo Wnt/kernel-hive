@@ -158,7 +158,7 @@ unset _ap
 # streamhost display fast-poll: dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into flags
-nohup env PREP_TB_FREQ=15000000 "$QEMU" \
+PREP_TB_FREQ=15000000 nohup kh-emu-run aix432 -- "$QEMU" \
   -name streamhost-aix432 \
   -M 40p,audiodev=snd0 -audiodev none,id=snd0 \
   -global cs4231a.dma=6 \

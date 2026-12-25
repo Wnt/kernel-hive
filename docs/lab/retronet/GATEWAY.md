@@ -330,6 +330,10 @@ chains:
   chains are a second lock on top. Replies to labhost-initiated connections
   (X pointers, exec agents) come back to `10.99.0.1`.
 
+Both chains also name `tru64-g` and `w2kalpha-g`, the ends of the es40 links that
+are interfaces of labhost itself and not ports of the bridge. The whole filter of
+labhost is described in [`HOST-FIREWALL.md`](../HOST-FIREWALL.md).
+
 Neither lock touches the traffic that matters: the bot's connection and QEMU's
 `guestfwd` are both **labhost-initiated**, so their replies arrive addressed to
 the bridge address and pass. Only what the retronet starts is refused.
@@ -417,8 +421,9 @@ is overwritten by the next run** — that file is rendered, not authored.
   The Debian template's `postfix` is disabled — it could never deliver anything.
 - **The firewall chains are not `iptables-save`-persisted.** They are armed by
   the bridge's `post-up`, so a boot restores them; a manual `iptables -F` does
-  not. `retronet-fw up` re-arms, and `provision-gateway-ct.sh bridge` does it
-  for you.
+  not. `retronet-fw up` re-arms, `provision-gateway-ct.sh bridge` does it for
+  you, and every station start checks them (`retronet-fw ensure`) and fails if
+  they cannot be loaded.
 - **One station's worth of scale.** No rate limiting is configured yet. The
   brief ([§8](../RETRONET-BRIEF.md)) wants it before the fleet joins — era TCP
   stacks plus a flood is broadcast-storm nostalgia nobody ordered.

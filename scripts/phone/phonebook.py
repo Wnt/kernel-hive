@@ -20,9 +20,11 @@ from __future__ import annotations
 
 import argparse
 import csv
+import http.client
 import json
 import os
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -54,12 +56,20 @@ def write(book: list[tuple[str, str]], out: str) -> None:
         f.writelines(f"{title:<16}{number}\n" for title, number in book)
 
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    """The printer's pages are at the printer's address: an answer that names another is an error."""
+
+    def redirect_request(self, *args):
+        return None
+
+
 def fill_printer(book: list[tuple[str, str]], url: str, timeout: float) -> bool:
     """Add/Edit on the Fax, Phone Book page, until the page shows every name.
 
     The entry number is the place in the book, so doing it twice changes nothing. A
     printer that is still starting refuses, or takes the form and forgets it.
     """
+    web = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect)
     page = url.rstrip("/") + "/hp/device/set_config_faxPhonebook.html"
     end = time.monotonic() + timeout
     while True:
@@ -72,12 +82,19 @@ def fill_printer(book: list[tuple[str, str]], url: str, timeout: float) -> bool:
                     "Add_Button": "Add/Edit",
                 }
                 data = urllib.parse.urlencode(form).encode()
-                urllib.request.urlopen(f"{page}/AddEntry", data, timeout=20).close()
-            with urllib.request.urlopen(f"{page}?tab=Fax&menu=FaxPB", timeout=20) as r:
-                shown = r.read().decode("utf-8", "replace")
-            if all(number.replace("-", "") in shown for _, number in book):
+                try:
+                    web.open(f"{page}/AddEntry", data, timeout=20).close()
+                except urllib.error.HTTPError as e:
+                    if e.code != 303:  # how the printer says "taken, now look at the page"
+                        raise
+            with web.open(f"{page}?tab=Fax&menu=FaxPB", timeout=20) as r:
+                try:
+                    shown = r.read()
+                except http.client.IncompleteRead as e:  # its web server often cuts this page short
+                    shown = e.partial
+            if all(number.replace("-", "").encode() in shown for _, number in book):
                 return True
-        except OSError:
+        except (OSError, http.client.HTTPException):
             pass
         if time.monotonic() > end:
             return False

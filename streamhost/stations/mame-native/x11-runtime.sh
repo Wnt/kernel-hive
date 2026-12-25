@@ -30,13 +30,14 @@
 #   MAME_NATIVE_STANDBY_DELAY_S  settle before the standby freeze (see below)
 #   MAME_NATIVE_STANDBY_CLOCK    wall (default) | emulated: which clock the
 #                        delay is counted on for a COLD boot (see below)
-#   MAME_NATIVE_UID      run the emulator as this user id in a sandbox of its own
-#                        (cell.sh, an --aux-file next to this launcher). Its files
-#                        are then in $BASE/cell, which every start empties:
-#                        SH_SHM_PATH, SH_MAMECTL_SOCK, SH_AUDIO_FIFO and sockets in
-#                        MAME_NATIVE_ARGS have to name paths there
-#   MAME_NATIVE_BAKE     1 = cold start to make a cell's checkpoint (see below)
 #   SH_IDLE_PAUSE_PIDFILE/_SECS  the daemon's freezer; also arms standby here
+#   MAME_NATIVE_EXPORT   isolated only: more files or sockets MAME makes in the station
+#                        dir that root's services open there (datarover: phone.sock)
+#   MAME_NATIVE_BAKE     1 = cold start with sta/ writable, to SAVEST a checkpoint on
+#                        a clone. By hand, never in a fixture.
+#   SH_EMU_ISOLATION=1   start MAME through kh-emu-run: its own uid, no network,
+#                        and of the station dir only $BASE/emu to write to
+#                        (docs/lab/ISOLATION.md)
 #
 # RESET = RELAUNCH: if a pidfile-owned emulator is alive we KILL it (verified
 # through /proc/<pid>/exe, never a name match) and start fresh; with a
@@ -129,38 +130,33 @@ reap_previous || {
 }
 rm -f "$PIDFILE" "$CTL" "$BASE/scene.state"
 
-# RUN is where the emulator writes. In a cell that is a directory made anew at every
-# start: nothing that a visitor's machine left there is ever read by root's scripts.
-RUN="$BASE"
-CELL=()
-if [ -n "${MAME_NATIVE_UID:-}" ]; then
-  RUN="$BASE/cell"
-  for p in "$SHM" "$CTL" ${AFIFO:+"$AFIFO"}; do
-    [ "$(dirname "$p")" = "$RUN" ] || {
-      echo "mame-native[$TILE]: MAME_NATIVE_UID is set, so $p has to be in $RUN" >&2
-      exit 1
-    }
+mkdir -p "$BASE/cfg" "$BASE/nvram" "$BASE/sta"
+
+# ISOLATED: $OWN is the directory MAME writes to. It sees it AT $BASE, so every
+# path on its command line is the same in both modes. It is made anew at every
+# start: cfg and nvram begin as copies of the station's own.
+RUN=()
+OWN="$BASE"
+rm -rf -- "$BASE/emu"
+if [ "${SH_EMU_ISOLATION:-0}" = 1 ]; then
+  OWN="$BASE/emu"
+  mkdir "$OWN"
+  cp -a "$BASE/cfg" "$BASE/nvram" "$OWN/"
+  STA=--ro
+  [ "${MAME_NATIVE_BAKE:-0}" = 1 ] && STA=--rw
+  RUN=("${KH_EMU_RUN:-kh-emu-run}" --dir "$BASE" --work "$STA" "$BASE/sta"
+    --export "${SHM#"$BASE"/}" --export "${CTL#"$BASE"/}")
+  [ -n "$AFIFO" ] && RUN+=(--rw "$AFIFO")
+  for name in ${MAME_NATIVE_EXPORT:-}; do
+    rm -f -- "$BASE/$name"
+    RUN+=(--export "$name")
   done
-  if [ -f "$BASE/afifo-holder.pid" ]; then # it holds the old directory's FIFO
-    p="$(cat "$BASE/afifo-holder.pid")"
-    [ "$(readlink "/proc/$p/exe" 2>/dev/null)" = "$(readlink -f "$(command -v sleep)")" ] && kill "$p"
-    rm -f "$BASE/afifo-holder.pid"
-  fi
-  [ -z "${MAME_NATIVE_DISK_TEMPLATE:-}" ] || {
-    echo "mame-native[$TILE]: MAME_NATIVE_UID with MAME_NATIVE_DISK_TEMPLATE is not built yet" >&2
-    exit 1
-  }
-  rm -rf --one-file-system "$RUN"
-  mkdir -p "$RUN"
-  CELL=(unshare --mount --net --ipc --uts -- bash "$(dirname "$(readlink -f "$0")")/cell.sh"
-  "$MAME_NATIVE_UID" "$RUN" "$ASSET_DIR" "$ROMS" "$BASE/sta" --)
 fi
-mkdir -p "$RUN/cfg" "$RUN/nvram" "$BASE/sta"
 
 # MACHINE_NOT_WORKING/imperfect drivers nag on a red panel that would BE the
 # exhibit; the skip-warnings build patch adds this ui.ini-only option.
 if [ "${MAME_NATIVE_SKIP_WARNINGS:-0}" = 1 ]; then
-  printf 'skip_warnings 1\n' >"$RUN/ui.ini"
+  printf 'skip_warnings 1\n' >"$OWN/ui.ini"
 fi
 
 SND=(-sound none)
@@ -211,14 +207,8 @@ unset DISPLAY
 # which for every one of them reaches the documented power-on scene in
 # seconds.
 STARG=(-state_directory "$BASE/sta")
-if [ "${MAME_NATIVE_CHECKPOINT:-1}" = 1 ] && [ -f "$BASE/sta/$DRIVER/golden.sta" ]; then
+if [ "${MAME_NATIVE_CHECKPOINT:-1}" = 1 ] && [ "${MAME_NATIVE_BAKE:-0}" != 1 ] && [ -f "$BASE/sta/$DRIVER/golden.sta" ]; then
   STARG+=(-state golden)
-fi
-# A savestate fits only the machine it was saved on, and a cell is part of that. So a
-# cell's checkpoint is made in the cell: MAME_NATIVE_BAKE=1 (by hand, never in a fixture)
-# starts cold and lets SAVEST write to cell/sta, from where root copies it to sta/.
-if [ "${MAME_NATIVE_BAKE:-0}" = 1 ]; then
-  STARG=(-state_directory "$RUN/sta")
 fi
 
 # FRESH MEDIA PER START: IMMUTABLE TEMPLATES (MAME_NATIVE_DISK_TEMPLATE=
@@ -244,8 +234,8 @@ MEDIA_SRC=()
 MEDIA_DST=()
 for tpl in ${MAME_NATIVE_DISK_TEMPLATE:-}; do
   src="${tpl%%:*}"
-  dst="$BASE/${tpl#*:}"
-  [ -n "$src" ] && [ "$dst" != "$BASE/" ] && [ "$src" != "$tpl" ] || {
+  dst="$OWN/${tpl#*:}"
+  [ -n "$src" ] && [ "$dst" != "$OWN/" ] && [ "$src" != "$tpl" ] || {
     echo "mame-native[$TILE]: MAME_NATIVE_DISK_TEMPLATE entry is not <src>:<dest>: $tpl" >&2
     exit 1
   }
@@ -262,7 +252,8 @@ for tpl in ${MAME_NATIVE_DISK_TEMPLATE:-}; do
   [ -w "$src" ] && [ "$(id -u)" != 0 ] &&
     echo "mame-native[$TILE]: WARNING template $src is writable — chmod a-w it" >&2
   MEDIA_SRC+=("$src")
-  MEDIA_DST+=("$dst")
+  MEDIA_DST+=("$BASE/${tpl#*:}")
+  [ "${#RUN[@]}" -gt 0 ] && RUN+=(--ro "$src")
   echo "mame-native[$TILE]: disk template $src -> $dst ($(stat -c %s "$dst") bytes)"
 done
 
@@ -270,6 +261,7 @@ EXTRA=()
 # shellcheck disable=SC2294 # the fixture value is a shell-quoted string on
 # purpose: `-ext ""` must survive as a literal empty argument.
 [ -n "${MAME_NATIVE_ARGS:-}" ] && eval 'EXTRA=('"$MAME_NATIVE_ARGS"')'
+case " ${EXTRA[*]-} " in *" pty "*) [ "${#RUN[@]}" -gt 0 ] && RUN+=(--pty) ;; esac
 
 # THE IN-PROCESS MEDIA HOOK (LOADST stations). Restore on a station with a
 # checkpoint is an in-process `LOADST golden` (~0.4 s, no restart), and LOADST
@@ -298,16 +290,24 @@ if [ "${#MEDIA_DST[@]}" -gt 0 ] && [ "${#STARG[@]}" -eq 4 ] && [ "${SH_MAME_RESE
         for i in "${!MEDIA_DST[@]}"; do pairs+=("${MEDIA_SRC[$i]}:${MEDIA_DST[$i]}"); done
         bash "$COMPANION" --arm "$BASE" "${pairs[@]}"
         EXTRA+=(-pluginspath "$HOOK")
+        [ "${#RUN[@]}" -gt 0 ] && RUN+=(--ro "$HOOK")
         echo "mame-native[$TILE]: media hook for ${#MEDIA_DST[@]} image(s) (in-process Restore swaps fresh copies)"
       fi
       ;;
   esac
 fi
 
-[ "$RUN" = "$BASE" ] || chown -R "$MAME_NATIVE_UID:$MAME_NATIVE_UID" "$RUN"
-nohup ${CELL[@]+"${CELL[@]}"} "$BIN" "$DRIVER" \
-  -rompath "$ROMS" -inipath "$RUN" -homepath "$RUN" \
-  -cfg_directory "$RUN/cfg" -nvram_directory "$RUN/nvram" \
+if [ "${#RUN[@]}" -gt 0 ]; then
+  # The station's own files that the arguments name (a boot script) are shown too.
+  for word in ${EXTRA[@]+"${EXTRA[@]}"}; do
+    case " ${MEDIA_DST[*]-} $HOOK " in *" $word "*) continue ;; esac
+    case "$word" in "$BASE"/*) [ -f "$word" ] && RUN+=(--ro "$word") ;; esac
+  done
+  RUN+=("$TILE" --)
+fi
+nohup ${RUN[@]+"${RUN[@]}"} "$BIN" "$DRIVER" \
+  -rompath "$ROMS" -inipath "$BASE" -homepath "$BASE" \
+  -cfg_directory "$BASE/cfg" -nvram_directory "$BASE/nvram" \
   -video shm -nofilter \
   "${SND[@]}" \
   -skip_gameinfo -throttle -frameskip 0 -noautoframeskip \

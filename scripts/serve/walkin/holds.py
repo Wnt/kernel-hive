@@ -392,7 +392,7 @@ class Holding:
         `own_of`, which the reap has cleared, so a stranger was refused 401 on
         their own clone and the SPA rendered it as "Reconnecting (1/6…4/6)" —
         measured 2026-09-11 04:14:39Z on walkin-rhapsody-2. A signed-in visitor
-        never saw it: `gate.allows` lets every other role through unconditionally.
+        never saw it: an invited role may read any station's signalling document.
 
         One document wide, read-only: their own just-ended clone, for
         `CLOSE_MEMORY`, matched exactly by `auth/gate.py` so the webrtc offer

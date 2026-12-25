@@ -34,7 +34,7 @@ export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 LOADVM=""
 qemu-img snapshot -l /data/gallery-guests/Xenix/xenix.qcow2 2>/dev/null | grep -qw golden && LOADVM="-loadvm golden -S"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup qemu-system-i386 \
+nohup kh-emu-run xenix -- /opt/qemu-station/bin/qemu-system-i386 \
   -name streamhost-xenix \
   -m 16 \
   -machine isapc -cpu 486 -enable-kvm \

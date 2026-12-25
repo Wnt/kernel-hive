@@ -28,9 +28,16 @@
 #   VICE_NATIVE_CHECKPOINT  0 opts out of restore-at-startup (cold boot)
 #   VICE_NATIVE_SHM_CHIP    which canvas publishes on a two-canvas machine (c128)
 #   VICE_NATIVE_ATTACH8     disk image to put in drive 8 AFTER the restore (c128)
+#   VICE_NATIVE_DISK_TEMPLATE    "<src>:<dest> ..." — every disk the station
+#                           mounts, copied fresh from <src> at each start; <dest>
+#                           is relative to the station dir and is the path
+#                           VICE_NATIVE_ARGS / _ATTACH8 name
 #   VICE_NATIVE_STANDBY_DELAY_S  settle before the standby freeze
 #   SH_KEY_MIN_HOLD_MS/_GAP_MS   per-key dwell floors, handed to the module
 #   SH_IDLE_PAUSE_PIDFILE/_SECS  the daemon's freezer; also arms standby here
+#   SH_EMU_ISOLATION=1      start VICE through kh-emu-run: its own uid, no network,
+#                           and of the station dir only $BASE/emu to write to
+#                           (docs/lab/ISOLATION.md)
 #
 # RESET = RELAUNCH, restoring $BASE/sta/golden.vsf through the monitor's own
 # playback file (-moncommands + -initbreak ready) — VICE has no -loadsnapshot.
@@ -40,7 +47,10 @@
 set -euo pipefail
 
 STATION="${SH_STATION:?SH_STATION not set — run under streamhost@<station>}"
-BASE="/data/vms/streamhost/stations/$STATION"
+# VICE_NATIVE_BASE moves the whole station dir (a sandbox proof of this very
+# launcher); VICE_NATIVE_BIN must then be a PRIVATE copy outside assets/, or the
+# reap sweep below takes the live station's emulator with it.
+BASE="${VICE_NATIVE_BASE:-/data/vms/streamhost/stations/$STATION}"
 BIN="${VICE_NATIVE_BIN:?VICE_NATIVE_BIN not set in station.env}"
 DATA="${VICE_NATIVE_DATA:?VICE_NATIVE_DATA not set}"
 SHM="${SH_SHM_PATH:-$BASE/fb.shm}"
@@ -127,6 +137,18 @@ mkdir -p "$BASE/sta"
 export HOME="$BASE/home"
 mkdir -p "$HOME/.local/state/vice"
 
+# ISOLATED: $BASE/emu is the directory VICE writes to, made anew at every start.
+# It sees it AT $BASE, so every path on its command line is the same in both modes.
+RUN=()
+rm -rf -- "$BASE/emu"
+if [ "${SH_EMU_ISOLATION:-0}" = 1 ]; then
+  mkdir "$BASE/emu"
+  cp -a "$HOME" "$BASE/emu/home"
+  RUN=("${KH_EMU_RUN:-kh-emu-run}" --dir "$BASE" --work --ro "$BASE/sta" --env HOME
+    --export "${SHM#"$BASE"/}" --export "${CTL#"$BASE"/}")
+  [ -n "$AFIFO" ] && RUN+=(--rw "$AFIFO")
+fi
+
 # ---------------------------------------------------------------------------
 # AUDIO. NOT the MAME recipe. `-sound sdl -audiodriver disk` is right for MAME
 # because MAME's disk driver is a dumb sink; VICE's `sdl` device is flagged
@@ -186,6 +208,23 @@ export VICE_CTL_KEY_EXCL=1
 [ -n "${SH_KEY_MOD_LEAD_MS:-}" ] && export VICE_CTL_KEY_MOD_LEAD="$SH_KEY_MOD_LEAD_MS"
 unset DISPLAY
 
+# FRESH MEDIA PER START (MAME_NATIVE_DISK_TEMPLATE's rule, mame-native/
+# x11-runtime.sh): VICE writes a .d64 in place, so it is given a copy and the
+# asset stays what the golden was baked against. Every Restore of a VICE station
+# is a relaunch, so every Restore gets a fresh disk.
+for tpl in ${VICE_NATIVE_DISK_TEMPLATE:-}; do
+  src="${tpl%%:*}"
+  dst="$BASE/${tpl#*:}"
+  if [ "$src" = "$tpl" ] || [ "$dst" = "$BASE/" ] || [ ! -f "$src" ]; then
+    echo "vice-native[$STATION]: bad VICE_NATIVE_DISK_TEMPLATE entry (want <src>:<dest>, src a file): $tpl" >&2
+    exit 1
+  fi
+  mkdir -p "$(dirname "$dst")"
+  cp --reflink=auto -f "$src" "$dst.tmp"
+  chmod u+w "$dst.tmp"
+  mv -f "$dst.tmp" "$dst"
+done
+
 # Restore-at-startup: VICE has no -loadsnapshot, so the checkpoint is replayed
 # through the monitor's own command file. The FIRST `x` ends playback, so this
 # is one command block per file.
@@ -228,7 +267,16 @@ EXTRA=()
 # stdout is a file here, which is exactly the vice_banner() segfault condition
 # above; the `mkdir -p "$HOME/.local/state/vice"` near the top is what makes it
 # survive. Do not remove one without the other.
-nohup "$BIN" \
+if [ "${#RUN[@]}" -gt 0 ]; then
+  # A disk VICE writes to is a fresh copy at each start, under the same name.
+  for word in ${EXTRA[@]+"${EXTRA[@]}"} "${VICE_NATIVE_ATTACH8:-}"; do
+    case "${word,,}" in
+      /*.d64 | /*.d71 | /*.d80 | /*.d81 | /*.d82 | /*.g64) RUN+=(--scratch "$word") ;;
+    esac
+  done
+  RUN+=("$STATION" --)
+fi
+nohup ${RUN[@]+"${RUN[@]}"} "$BIN" \
   -directory "$DATA" \
   "${SND[@]}" \
   ${REST[@]+"${REST[@]}"} \

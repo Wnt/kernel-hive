@@ -332,11 +332,24 @@ class AuthStore:
         return False
 
     def revoke_invite(self, token_hash: str) -> bool:
+        """Remove an invite and end every session its link opened.
+
+        A session says which link opened it (`invite`). One from before that was
+        recorded is recognised by its account: with no passkey, the link was the
+        only way in. A session the person opened with a passkey stays."""
         with self._lock:
-            before = len(self._doc["invites"])
-            self._doc["invites"] = [i for i in self._doc["invites"] if i["tokenHash"] != token_hash]
-            if len(self._doc["invites"]) == before:
+            gone = next((i for i in self._doc["invites"] if i["tokenHash"] == token_hash), None)
+            if gone is None:
                 return False
+            self._doc["invites"] = [i for i in self._doc["invites"] if i["tokenHash"] != token_hash]
+            holder = gone.get("usedBy")
+            if any(c["userId"] == holder for c in self._doc["credentials"]):
+                holder = None
+            self._doc["sessions"] = [
+                s
+                for s in self._doc["sessions"]
+                if s.get("invite") != token_hash and (holder is None or s["userId"] != holder)
+            ]
             self._write()
             return True
 
@@ -378,7 +391,9 @@ class AuthStore:
 
     # ---- sessions ----------------------------------------------------------
 
-    def new_session(self, user_id: str, ip: str, user_agent: str, max_expires_ts: int | None = None) -> str:
+    def new_session(
+        self, user_id: str, ip: str, user_agent: str, max_expires_ts: int | None = None, invite_hash: str = ""
+    ) -> str:
         """Create a session and return the token the browser will hold. Only its
         hash is persisted, so this is the last time the raw value exists here.
 
@@ -386,6 +401,7 @@ class AuthStore:
         an invite link must not outlive that link: without the cap, opening the
         link on its last day would buy another 30 days, and "this invite is
         valid for 3 more days" would be a lie the visitor could disprove.
+        `invite_hash` names the invite link that opened it (revoke_invite).
         """
         token = secrets.token_urlsafe(32)
         expires = now() + SESSION_TTL_SECS
@@ -400,6 +416,7 @@ class AuthStore:
                     "expiresAtTs": expires,
                     "ip": ip,
                     "userAgent": user_agent[:200],
+                    **({"invite": invite_hash} if invite_hash else {}),
                 }
             )
             self._prune()

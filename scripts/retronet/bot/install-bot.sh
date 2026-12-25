@@ -26,7 +26,7 @@
 # the UINs and the one password:
 #   RETRONET_ICQ_HOST / _PORT / _BOT_UIN / _BOT_PASS
 # Overrides for a test rig: RN_BOT_SERVER=host:port RN_BOT_UIN=… RN_BOT_PASSWORD=…
-#   RN_BOT_PERSONAS=98980:win98se   RN_BOT_LLM_URL=http://127.0.0.1:8091
+#   RN_BOT_PERSONAS=98980:win98se   RN_BOT_LLM_URL=unix:/run/retronet-llm/llm.sock
 #
 # RN_BOT_PERSONAS is otherwise DERIVED from scripts/retronet/icq/roster.json
 # (the onboarded rows) — see `seed_contacts.py personas`. Adding a station is
@@ -170,7 +170,7 @@ if [ -n "$PREV_PERSONAS" ] && [ "$PREV_PERSONAS" != "$RN_BOT_PERSONAS" ]; then
     case ",$PREV_PERSONAS," in *",$p_new,"*) ;; *) printf '  ADDED persona %s\n' "$p_new" ;; esac
   done
 fi
-RN_BOT_LLM_URL="${RN_BOT_LLM_URL:-http://127.0.0.1:8091}"
+RN_BOT_LLM_URL="${RN_BOT_LLM_URL:-unix:/run/retronet-llm/llm.sock}"
 SERVER_HOST="${RN_BOT_SERVER%%:*}"
 
 step "code -> $DEST"

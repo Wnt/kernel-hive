@@ -53,7 +53,6 @@ use std::time::Duration;
 
 use tokio::io::{AsyncBufReadExt, BufReader, Lines};
 use tokio::net::unix::{OwnedReadHalf, OwnedWriteHalf};
-use tokio::net::UnixStream;
 use tokio::sync::Notify;
 use tokio::time::Instant;
 
@@ -369,7 +368,7 @@ type EngineLines = Lines<BufReader<OwnedReadHalf>>;
 /// (The control object verifies its guest-RAM address itself and fails closed;
 /// this end only verifies the protocol.)
 async fn connect_ramabs(path: &str) -> std::io::Result<(EngineLines, OwnedWriteHalf)> {
-    let stream = tokio::time::timeout(Duration::from_secs(1), UnixStream::connect(path))
+    let stream = tokio::time::timeout(Duration::from_secs(1), crate::station_path::connect(path))
         .await
         .map_err(|_| std::io::Error::new(std::io::ErrorKind::TimedOut, "connect timeout"))??;
     let (rd, wr) = stream.into_split();

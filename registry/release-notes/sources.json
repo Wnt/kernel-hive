@@ -100,9 +100,8 @@
       "branches": [
         {
           "name": "kernel-hive",
-          "what": "the branch the Rhapsody and Mac OS 7.5.3 builders clone",
+          "what": "the branch most of the QEMU builds take their pinned commit from",
           "pinnedBy": [
-            "scripts/build-guests/tiles/rhapsody.sh",
             ".gitmodules"
           ]
         },
@@ -110,7 +109,6 @@
           "name": "aix432-s3",
           "what": "the graphical PReP/PowerPC stack the aix432 station is built on: Herv\u00e9 Poussineau's unmerged S3 Trio card forward-ported to 11.0.2 (a console for the firmware), a NEW hw/display/mga.c \u2014 the Matrox behind IBM's GXT130P, the only adapter AIX 4.3 can bind to \u2014 Artyom Tarasenko's lsi53c810/raven AIX fixes, a PS/2 scancode-set-3 ACK fix that unblocks every /dev/lft0 open, and the PREP_TB_FREQ override the genuine IBM 40p boot ROM needs to get past its 601 clock path",
           "pinnedBy": [
-            "scripts/build-guests/tiles/aix432.sh",
             "registry/stations/aix432.json"
           ]
         }

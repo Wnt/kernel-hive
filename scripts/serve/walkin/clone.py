@@ -27,6 +27,7 @@ and re-list it" path. Reuse is respawn.
 from __future__ import annotations
 
 import contextlib
+import json
 import os
 import re
 import shutil
@@ -41,6 +42,8 @@ from .spec import StationSpec
 
 CLONE_GUARD = os.environ.get("CLONE_GUARD_BIN", "/usr/local/bin/clone-guard")
 STREAMHOST_BIN = "/usr/local/lib/streamhost/stations/{station}/current"
+# The daemon's ticket key. Mandatory (no `-` prefix): without it nobody gets in.
+TICKET_ENV = os.environ.get("WALKIN_TICKET_ENV", "/etc/osgallery/stream-ticket.env")
 STATIONS_ROOT = Path(os.environ.get("WALKIN_STATIONS_ROOT", "/data/vms/streamhost/stations"))
 
 # brief §4: the museum's stations must not feel the walk-in plane. These are the
@@ -68,8 +71,8 @@ ARP_PRIME_CMD = os.environ.get(
     # `. "$HOME/.cargo/env"` became `. /.cargo/env` — two errors in every line.
     "{clonecell} prime {slot} {ip} --wait 4",
 )
-# The per-clone L2 cell (ledger §6) lives in `cell.py`: own bridge, NAT
-# namespace, unique peer on vmbr-wi — what lets identical machines share a plane.
+# The per-clone L2 cell (ledger §6) lives in `cell.py`: what lets identical machines share a plane.
+EMU_RUN = os.environ.get("WALKIN_EMU_RUN", "/usr/local/bin/kh-emu-run")  # docs/lab/ISOLATION.md; "" = without
 CPU_QUOTA = os.environ.get("WALKIN_CPU_QUOTA", "100%")
 MEMORY_MAX = os.environ.get("WALKIN_MEMORY_MAX", "1G")
 TASKS_MAX = os.environ.get("WALKIN_TASKS_MAX", "96")
@@ -229,6 +232,7 @@ class Clone:
     def spawn(self) -> None:
         """Start QEMU under `walkin.slice`, restored to the golden and PAUSED."""
         self.unit = naming.unit_name(self.identity)
+        runner = f"{EMU_RUN} --slot {self.plan.slot} --dir {self.plan.root} {self.identity} --".split()
         cmd = [
             "systemd-run", f"--unit={self.unit}", f"--slice={naming.SLICE}", "--collect",
             f"--property=CPUQuota={CPU_QUOTA}", f"--property=MemoryMax={MEMORY_MAX}",
@@ -236,7 +240,8 @@ class Clone:
             f"--property=WorkingDirectory={self.plan.root}",
             f"--property=StandardOutput=append:{self.plan.logfile}",
             f"--property=StandardError=append:{self.plan.logfile}",
-            *[f"--setenv={k}={v}" for k, v in sorted(self.env.items())], "--", *self.argv,
+            *[f"--setenv={k}={v}" for k, v in sorted(self.env.items())], "--",
+            *(runner if EMU_RUN else []), *self.argv,
         ]  # fmt: skip
         _run(cmd)
 
@@ -244,8 +249,6 @@ class Clone:
         return QMP(self.plan.qmp_socket)
 
     def wait_ready(self, timeout: float = 30.0) -> str:
-        import time
-
         deadline = time.time() + timeout
         last = ""
         while time.time() < deadline:
@@ -497,6 +500,7 @@ def spawn_daemon(clone: Clone) -> None:
             f"--slice={naming.SLICE}",
             "--collect",
             f"--property=EnvironmentFile={env_file}",
+            f"--property=EnvironmentFile={TICKET_ENV}",
             f"--property=CPUQuota={CPU_QUOTA}",
             f"--property=MemoryMax={MEMORY_MAX}",
             f"--property=TasksMax={TASKS_MAX}",
@@ -525,8 +529,6 @@ def write_manifest(clone: Clone) -> None:
     two in the morning — and making it re-derive a value we already knew is how
     a crumb ends up not answering the one question it was written for.
     """
-    import json
-
     (clone.plan.root / MANIFEST).write_text(
         json.dumps(
             {
@@ -542,7 +544,7 @@ def write_manifest(clone: Clone) -> None:
                 "cellBridge": naming.cell_bridge(clone.plan.slot),
                 "peer": naming.cell_peer_ip(clone.plan.slot),
                 "unit": naming.unit_name(clone.identity),
-                "createdAt": __import__("time").time(),
+                "createdAt": time.time(),
             },
             indent=1,
         )
@@ -551,8 +553,6 @@ def write_manifest(clone: Clone) -> None:
 
 
 def read_manifest(root: Path) -> dict:
-    import json
-
     try:
         return json.loads((Path(root) / MANIFEST).read_text())
     except (OSError, ValueError):

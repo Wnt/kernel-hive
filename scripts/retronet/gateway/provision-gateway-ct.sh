@@ -176,6 +176,13 @@ step_ct() {
   done
   ctexec true >/dev/null 2>&1 || die "CT $RN_VMID did not come up"
   info "up: $(ctexec hostname) $(ctexec hostname -I)"
+
+  # The stock template's sshd would listen on the stations' own segment, and nobody
+  # reaches this container over the network: `pct exec` is the door (as in CT 952).
+  ctexec systemctl disable --now ssh.service >/dev/null 2>&1 || true
+  ctexec systemctl mask --now ssh.socket >/dev/null 2>&1 || true
+  ctexec sh -c 'ss -lnt | grep -q ":22 "' && die "sshd is still listening in CT $RN_VMID"
+  info "sshd disabled (pct exec is the door)"
 }
 
 # --- 3. server --------------------------------------------------------------

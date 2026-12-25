@@ -33,6 +33,14 @@ try:
 except ImportError:  # pragma: no cover - import shape only
     from serve import tracing
 
+try:
+    from . import audience
+except ImportError:  # pragma: no cover - imported as a bare module by the CI tests
+    import audience
+
+#: The anonymous collection (audience.Collection), or None: closed. The serving
+#: process sets it when OSG_ANON_COLLECTION=1.
+COLLECTION = None
 
 # Reachable with no session: the login page and the auth API itself, plus the
 # health probe the deploy scripts poll. Everything else needs a session.
@@ -164,17 +172,15 @@ BLOCKED_PREFIXES: tuple[str, ...] = ("/clientcmd/admin",)
 # has to work for every visitor, always — the session that fails is exactly the
 # one worth reaching, and it is never an operator's own tab. Polling confers no
 # authority: it READS the operator's queue, and a tab acts on a command only
-# when that command is addressed to it. So the poll is deliberately NOT listed
-# here — the gate's default for a signed-in user is "allow", which is what we
-# want.
+# when that command is addressed to it. So the poll is in WALKIN_PATHS below,
+# which every signed-in role reaches.
 #
 # The ENQUEUE (POST /clientcmd/admin) is the write half, and it is in
 # BLOCKED_PREFIXES above: unreachable from any browser at all. Issuing a command
 # is a box-side act, authenticated by the operator token over loopback.
 #
-# Nothing else is admin-only on this listener, so these are now empty.
-ADMIN_PATHS: frozenset[str] = frozenset()
-ADMIN_PREFIXES: tuple[str, ...] = ()
+# There is no list of admin-only paths: an admin reaches everything that is not
+# blocked, and every other role only what its allowlist names (audience.py).
 
 
 def is_blocked(path: str) -> bool:
@@ -221,7 +227,22 @@ def is_walkin_landing(path: str) -> bool:
 
 
 def is_open(path: str) -> bool:
-    return path in OPEN_PATHS or path.startswith(OPEN_PREFIXES) or is_walkin_landing(path)
+    return path in OPEN_PATHS or path.startswith(OPEN_PREFIXES) or is_walkin_landing(path) or in_collection(path)
+
+
+def in_collection(path: str) -> bool:
+    """A listed station's stream, when the collection is open to everybody."""
+    return COLLECTION is not None and COLLECTION.allows(path)
+
+
+def viewer_allows(path: str) -> bool:
+    """Whether an invited visitor may reach `path`: the open set, everything a
+    walk-in has, and the viewer's own list. Anything else is refused."""
+    if is_blocked(path):
+        return False
+    if is_open(path) or path in WALKIN_PATHS or path.startswith(WALKIN_PREFIXES):
+        return True
+    return audience.viewer_extra(path)
 
 
 def wants_html(accept_header: str | None) -> bool:
@@ -398,7 +419,7 @@ def anon_allows(path: str, own_signal: str | None = None, ended_signal: str | No
         hit("auth.gate.anonEnded")
         return True
     if path.startswith("/signal/") or path.startswith("/webrtc/"):
-        return False
+        return in_collection(path)
     if is_open(path):
         return True
     return path in ANON_PATHS
@@ -432,7 +453,7 @@ def walkin_allows(path: str, own_signal: str | None = None, ended_signal: str | 
         hit("auth.gate.walkinEnded")
         return True
     if path.startswith("/signal/") or path.startswith("/webrtc/"):
-        return False
+        return in_collection(path)
     if is_open(path):
         return True
     return path in WALKIN_PATHS or path.startswith(WALKIN_PREFIXES)
@@ -445,8 +466,8 @@ def _webrtc_prefix(own_signal: str) -> str:
 
 
 def allows(path: str, user: dict | None, own_signal: str | None = None, ended_signal: str | None = None) -> bool:
-    """The role fence. Non-walk-in sessions keep the behaviour they had:
-    signed in is enough for everything this listener still serves."""
+    """The role fence. Every role but `admin` is an allowlist; an unknown role,
+    or none, has only the open set."""
     # ATTRIBUTES ON THE REQUEST SPAN, NOT A CHILD SPAN OF THEIR OWN. This
     # decision is a dict lookup and a `startswith`; a span for it would be a
     # zero-millisecond row in every public flame graph, adding a bar and no
@@ -471,15 +492,22 @@ def allows(path: str, user: dict | None, own_signal: str | None = None, ended_si
     # the LAN listener never enters the gate at all. So this is not a request
     # counter: it is "the invited plane was used", against which the walk-in
     # counts above are readable.
-    hit("auth.gate.invited")
-    allowed = not is_blocked(path)
+    if role == "admin":
+        hit("auth.gate.invited")
+        allowed = not is_blocked(path)
+    elif role == "viewer":
+        hit("auth.gate.invited")
+        allowed = viewer_allows(path)
+    else:
+        allowed = is_open(path) and not is_blocked(path)
     span.attr("kh.auth.decision", "allow" if allowed else "deny")
     return allowed
 
 
 def landing_for(user: dict | None) -> str:
     """Where to send a browser that was refused an HTML page. A walk-in belongs
-    on the walk-in landing page, not on the invited plane's login screen.
+    on the walk-in landing page, not on the invited plane's login screen, and an
+    invited visitor, who has signed in already, at the front door.
 
     A STRANGER is deliberately not special-cased here, even though `/` is now
     their front door: this redirect only ever fires for a GATED page, and the
@@ -487,7 +515,9 @@ def landing_for(user: dict | None) -> str:
     A stranger reaching the museum asks for `/`, which is open, and never
     arrives here at all.
     """
-    return "/walkin" if user and user.get("role") == "walkin" else "/login"
+    if not user:
+        return "/login"
+    return "/walkin" if user.get("role") == "walkin" else "/"
 
 
 def walkin_manifest(entries: list[dict], own: dict | None = None) -> dict:

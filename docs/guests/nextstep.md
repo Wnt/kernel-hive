@@ -307,6 +307,19 @@ absolute path of every open file — the disk, the log, the binary — and the
 network namespace by name, so a golden baked on a bring-up rig cannot be copied
 onto the station. Bake it where it will run.
 
+**Privileges.** The emulator runs as `nsexhibit` with no supplementary groups,
+`no_new_privs`, `CAP_NET_RAW` alone (libpcap on its own veth, in its own network
+namespace) and the runner's system call filter
+([`ISOLATION.md`](../lab/ISOLATION.md)), in its own mount namespace: of `/data`
+it sees its station directory and its assets, and `/tmp`, `/run` and `/home` are
+empty. criu restores the groups, capabilities and filter the image names, so the
+image must name these: `criu-confine.py <golden>/img <filter.bpf>` rewrites them
+and nothing else (`--check` only reports; `seccomp.py` in `scripts/host/kh_emu/`
+writes the filter), and a bake of a confined emulator keeps them. The launcher
+checks the running process after every start and does not serve one that holds
+more. The bake dumps from inside the emulator's mount namespace. `run/` is made
+anew, owned by root, at every launch.
+
 **Provenance is a triple.** `state/golden/provenance.md5` carries the emulator
 binary's md5 and the launcher refuses a restore that does not match, because a
 rebuild orphans every image: golden + binary + device set are ONE combination.
