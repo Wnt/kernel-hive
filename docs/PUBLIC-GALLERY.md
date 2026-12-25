@@ -48,6 +48,9 @@ forwarder agent both dial out.
 | `kernelhive.madekivi.fi` | The first one (`PASSKEY_HOST`). Every passkey is bound to it for good. Serves everything; with `OLD_HOST_MOVES=1` it sends a page of a visitor who is not signed in there on to the main one (302). `/login`, `/link`, `/account`, `/admin` and `/auth/` always stay. |
 | `kernelhive.net`, `kernelhive.org`, and `www.` of each | Send on to the main one (301, never cached). |
 
+To undo the 302, set `OLD_HOST_MOVES=0` in `osgallery-https.service`, deploy the unit and restart
+`osgallery-https`; no browser remembers it.
+
 Path and query are kept, and `?came=<host>` tells the page which address it was; the page takes it
 out of the address bar and reports it with its first `/visit`. `/admin/visitors` shows it under
 "Our own addresses". The referrer survives a redirect by itself.
