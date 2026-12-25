@@ -1,0 +1,37 @@
+# The gallery's operations service: the walk-in pool, station resets, the
+# stations' published documents and the deploy trigger, for the web server that
+# has the rights to none of them. See scripts/serve/ops_server.py.
+[Unit]
+Description=kernel-hive gallery operations (walk-in pool, resets) on a local socket
+RequiresMountsFor=/data/vms/streamhost/serve
+# A restarted gallery starts the walk-in plane afresh: the sessions and tickets
+# that point at the clones live in the web server.
+PartOf=osgallery-https.service
+# The gallery is dark without it: never give up on starting it.
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+RuntimeDirectory=kh-gallery-ops
+Environment=OPS_SOCKET=/run/kh-gallery-ops/ops.sock
+Environment=OPS_CLIENT_USER=kh-gallery
+Environment=SIGNAL_CONFIG=/data/vms/streamhost/serve/tiles.json
+Environment=RESET_SCRIPT=/data/vms/streamhost/serve/reset-tile.sh
+Environment=GOLDEN_MANIFEST=/data/vms/streamhost/serve/golden-manifest.json
+# kh-claim refuses to allocate without a session name, and the broker reads every
+# refusal as "that slot is taken": unset, this is a full pool on an empty claim
+# class. NOT `walkin-broker`: `wt.sh new walkin-broker` names a sandbox that way.
+Environment=KH_SESSION=osgallery-walkin
+# No WALKIN_ARP_PRIME here: the command lives with the code that runs it,
+# scripts/serve/walkin/clone.py::ARP_PRIME_CMD. A copy in the unit went stale once
+# and left every clone without a network for its first page (2026-08-25).
+EnvironmentFile=-/run/kh-gallery-ops.env
+ExecStartPre=/data/vms/streamhost/serve/kh-gallery-prepare.sh
+ExecStart=/usr/bin/python3 /data/vms/streamhost/serve/ops_server.py
+StandardOutput=append:/data/vms/streamhost/serve/https-server.log
+StandardError=append:/data/vms/streamhost/serve/https-server.log
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

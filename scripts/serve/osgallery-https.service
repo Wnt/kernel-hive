@@ -2,6 +2,10 @@
 Description=osgallery single-origin HTTPS SPA + signaling server (:8443)
 After=network-online.target
 Wants=network-online.target
+# What needs more rights than a web server has (walk-in clones, resets) is done
+# by this one. It also prepares this unit's user, state directory and packet rule.
+Wants=kh-gallery-ops.service
+After=kh-gallery-ops.service
 # The server code, webroot, certs, tiles.json and golden-manifest all live on
 # the /data/vms ZFS pool — wait for it to be imported + mounted before starting,
 # or a boot-race leaves python unable to find its own script.
@@ -9,9 +13,41 @@ RequiresMountsFor=/data/vms/streamhost/serve
 
 [Service]
 Type=simple
-# Fixed defaults mirror scripts/serve/restart-https.sh. The runtime
-# EnvironmentFile is loaded LAST so it wins; restart-https.sh writes the
-# per-restart overrides there.
+# Its own user. It reads the code and the web root and writes one directory.
+User=kh-gallery
+Group=kh-gallery
+UMask=0027
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ReadWritePaths=/data/vms/streamhost/serve/state
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectProc=invisible
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+# The keys stay readable by root alone; systemd hands this process its own copies.
+LoadCredential=leaf.crt:/data/vms/streamhost/serve/pki/leaf.crt
+LoadCredential=leaf.key:/data/vms/streamhost/serve/pki/leaf.key
+LoadCredential=stream-ticket.key:/data/vms/streamhost/serve/pki/stream-ticket.key
+LoadCredential=clientcmd.token:/data/vms/streamhost/serve/pki/clientcmd.token
+Environment=OPS_SOCKET=/run/kh-gallery-ops/ops.sock
+# The defaults. The runtime EnvironmentFile is loaded LAST so it wins;
+# restart-https.sh writes what its caller set for one restart there.
 #
 # OSG_ADMIN_EVAL is now ON by default and is an explicit DISABLE switch (=0).
 # It used to be default-off because the enqueue endpoint was reachable from a
@@ -21,13 +57,12 @@ Type=simple
 # server restart, which is the opposite of what remote debugging is for.
 Environment=WEBROOT=/data/vms/streamhost/serve/webroot
 Environment=SIGNAL_CONFIG=/data/vms/streamhost/serve/tiles.json
-Environment=CERT=/data/vms/streamhost/serve/pki/leaf.crt
-Environment=KEY=/data/vms/streamhost/serve/pki/leaf.key
+Environment=CERT=%d/leaf.crt
+Environment=KEY=%d/leaf.key
 Environment=SIGNAL_HOST=192.0.2.10
 Environment=BIND_IP=0.0.0.0
 Environment=PORT=8443
 Environment=OSG_ADMIN_EVAL=1
-Environment=RESET_SCRIPT=/data/vms/streamhost/serve/reset-tile.sh
 Environment=GOLDEN_MANIFEST=/data/vms/streamhost/serve/golden-manifest.json
 # The public gallery. PUBLIC_PORT brings up a SECOND, plaintext listener on
 # loopback that the forwarder-agent proxies gallery.example.com to; every
@@ -37,41 +72,29 @@ Environment=GOLDEN_MANIFEST=/data/vms/streamhost/serve/golden-manifest.json
 Environment=PUBLIC_PORT=8081
 Environment=PUBLIC_BIND=127.0.0.1
 Environment=PUBLIC_HOST=gallery.example.com
-Environment=AUTH_STATE=/data/vms/streamhost/serve/auth-state.json
-Environment=STREAM_KEY_FILE=/data/vms/streamhost/serve/pki/stream-ticket.key
+Environment=AUTH_STATE=/data/vms/streamhost/serve/state/auth-state.json
+Environment=USAGE_STATS=/data/vms/streamhost/serve/state/usage-stats.json
+Environment=ANALYTICS_DB=/data/vms/streamhost/serve/state/analytics.db
+Environment=TRACES_DB=/data/vms/streamhost/serve/state/traces.db
+Environment=LOGS_DB=/data/vms/streamhost/serve/state/logs.db
+Environment=VITALS_DB=/data/vms/streamhost/serve/state/vitals.db
+Environment=CLIENTLOG=/data/vms/streamhost/serve/state/clientlog.jsonl
+Environment=CLIENTCMD=/data/vms/streamhost/serve/state/clientcmd.json
+Environment=CLIENTCMD_AUDIT=/data/vms/streamhost/serve/state/clientcmd-audit.jsonl
+Environment=STREAM_KEY_FILE=%d/stream-ticket.key
+Environment=CLIENTCMD_TOKEN=%d/clientcmd.token
 # The walk-in plane's env floor (ledger §4.2): it can only LOWER the /admin
 # switch, never raise it. `1` imposes no ceiling — the switch (walkin.access,
 # default closed) is what actually gates access. Unset/0 would floor it
 # closed and make the admin toggle decorative.
-# kh-claim REFUSES to allocate without a session name, and the broker's slot
-# loop reads every refusal as "that slot is taken" — so an unset KH_SESSION
-# exhausts 152-200 and reports a full pool on an empty claim class.
-# NOT `walkin-broker`: that is what `wt.sh new walkin-broker` names a dev
-# sandbox of this lane, and two things answering to one session name means
-# each side's `kh-claim ls --mine` lists the other's live claims.
-Environment=KH_SESSION=osgallery-walkin
 Environment=WALKIN_OPEN=1
-# NO WALKIN_ARP_PRIME OVERRIDE HERE, DELIBERATELY. The walk-in plane's
-# ARP-priming command lives with the code that runs it —
-# `scripts/serve/walkin/clone.py::ARP_PRIME_CMD`, which is `wi-clonecell prime`
-# — and an override here can only be a second copy to get wrong. It was one:
-# this unit pinned `wi-warm-arp` (the FLAT-plane ancestor) from 2026-08-25,
-# when per-clone L2 cells landed the same evening and the unit was not swept.
-# `wi-warm-arp` asks CT 952 to ping the clone across `vmbr-wi`, and a clone in
-# a cell is not on `vmbr-wi` at all — the NAT namespace terminates L2 — so it
-# broadcast into the dark for 20 s, five times, and every clone was handed to a
-# visitor unprimed with a dead first page load (ledger §6). Measured
-# 2026-09-11: `wi-warm-arp` rc=1 after 24.1 s and 19 unanswered ARP requests;
-# `wi-clonecell prime` rc=0 in 0.1 s on the same guest, and 128-133 s of every
-# clone build was being burned in the doomed one.
-# Set this ONLY to override the default for a bring-up, and delete it after.
 EnvironmentFile=-/run/osgallery-https.env
 # The project's own virtualenv, NOT /usr/bin/python3: the WebAuthn library is
 # pinned by scripts/serve/requirements.txt and installed by sync-venv.sh, so the
 # box tracks upstream security fixes instead of Debian's backport schedule.
 # ExecStartPre keeps the venv in step with the lock on every (re)start, which is
 # also what makes a Dependabot bump land by restarting the unit.
-ExecStartPre=/data/vms/streamhost/serve/sync-venv.sh
+ExecStartPre=+/data/vms/streamhost/serve/sync-venv.sh
 ExecStart=/data/vms/streamhost/serve/.venv/bin/python /data/vms/streamhost/serve/osgallery-https-server.py
 # Preserve the log path existing tooling/docs tail; append keeps crash history
 # across Restart=on-failure loops (journald also captures via the file).

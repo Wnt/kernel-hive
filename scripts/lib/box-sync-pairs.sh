@@ -201,7 +201,7 @@ box_sync_load_pairs() {
   # must be is the weakness: see the tree loop for auth/authui/walkin and the
   # reason it exists.
   for name in clientcmd.sh osgallery-https-server.py reset-tile.sh install-https-service.sh \
-    config.py http_guard.py clientip.py geo.py static_files.py webrtc.py clientlog.py clientcmd.py restore.py signal_route.py \
+    config.py http_guard.py clientip.py geo.py static_files.py webrtc.py clientlog.py clientcmd.py restore.py signal_route.py ops_client.py ops_protocol.py ops_server.py station_docs.py kh-gallery-prepare.sh \
     usage.py walkin_plane.py mfp_route.py mfp_events.py mfp_state_cache.py mfp_activity.py print_activity_route.py print_senders.py deploy_hint.py analytics.py probes.py linecov.py telemetry_routes.py telemetry_stores.py traces.py traces_schema.py traces_policy.py traces_otlp.py otlp_resource.py telemetry_paths.py tracecontext.py \
     tracing.py tracing_http.py \
     logs.py logs_schema.py logs_otlp.py logs_read.py logsink.py \
@@ -209,10 +209,8 @@ box_sync_load_pairs() {
     box_sync_add_pair "serve/$name" "scripts/serve/$name" "$BOX_ROOT/serve/$name" exact repo
   done
   box_sync_add_pair serve/gen-local-ca.sh scripts/serve/gen-local-ca.sh "$BOX_ROOT/serve/gen-local-ca.sh" scrub repo
-  # The rest of the deployed serving plane. These were live on labhost with NO
-  # pair for months, so a drifted copy was invisible: check-stream-tickets.py and
-  # pen-trace.py are both named in AGENTS.md's debugging table as the thing you
-  # run when a station will not connect or a pen feels wrong, reset-auth.sh is the
+  # The rest of the deployed serving plane: check-stream-tickets.py and
+  # pen-trace.py are both named in AGENTS.md's debugging table, reset-auth.sh is the
   # guarded path for the account database that must never be rm'd, and the
   # requirements pair is what decides whether the labhost venv matches the repo.
   for name in check-stream-tickets.py pen-trace.py key-trace.py reset-auth.sh \
@@ -265,6 +263,8 @@ box_sync_load_pairs() {
   box_sync_add_pair serve/osgallery-https.service scripts/serve/osgallery-https.service "$BOX_ROOT/serve/osgallery-https.service" scrub repo
   # The HTTPS server's systemd supervisor: repo source must also match the INSTALLED
   # unit (what actually runs + auto-starts on boot), like the streamhost/amiga units.
+  box_sync_add_pair kh-gallery-ops-unit scripts/serve/kh-gallery-ops.service /etc/systemd/system/kh-gallery-ops.service exact repo daemon-reload
+  box_sync_add_pair kh-gallery-sysusers scripts/serve/kh-gallery.sysusers.conf /etc/sysusers.d/kh-gallery.conf exact repo
   box_sync_add_pair osgallery-https-unit scripts/serve/osgallery-https.service /etc/systemd/system/osgallery-https.service scrub repo daemon-reload
   box_sync_add_pair vm-idle-watch scripts/vm-idle-watch.sh "$BOX_ROOT/serve/vm-idle-watch.sh" exact repo
   # The daemon span/log carrier, on a timer since 2026-09-01. It was hand-run

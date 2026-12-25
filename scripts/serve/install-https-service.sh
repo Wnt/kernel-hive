@@ -39,8 +39,10 @@ sleep 0.5
 log "syncing the python virtualenv from the lockfile"
 "$SERVE/sync-venv.sh"
 
-log "installing $DEST_UNIT"
+log "installing $DEST_UNIT and kh-gallery-ops.service"
 install -m 0644 "$SRC_UNIT" "$DEST_UNIT"
+install -m 0644 "$HERE/kh-gallery-ops.service" /etc/systemd/system/kh-gallery-ops.service
+install -m 0644 "$HERE/kh-gallery.sysusers.conf" /etc/sysusers.d/kh-gallery.conf
 systemctl daemon-reload
 systemctl enable --now "$UNIT_NAME"
 sleep 1

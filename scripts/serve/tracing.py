@@ -324,6 +324,14 @@ def _buffer_span(wire: dict) -> None:
         _write(due)
 
 
+def adopt(spans: list) -> None:
+    """Spans finished in the operations service (serve/ops_server.py), which has
+    no store of its own. Same buffer, same bound."""
+    for wire in spans:
+        if isinstance(wire, dict):
+            _buffer_span(wire)
+
+
 def _write(spans: list) -> None:
     global _dropped
     store = _store

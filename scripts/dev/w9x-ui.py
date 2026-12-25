@@ -150,6 +150,12 @@ class QMP:
             raise RuntimeError(f"QMP {execute}: {r['error'].get('desc')}")
         return r
 
+    def screendump(self, path: str):
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "lib"))
+        from labqmp import dump_screen
+
+        dump_screen(self.s, self._read, path)
+
     def events(self, evs: list):
         self.cmd("input-send-event", events=evs)
 
@@ -249,7 +255,7 @@ def do_shot(t: Target, a: list[str]):
         die("shot OUT.png [X,Y,W,H]")
     out = os.path.abspath(a[0])
     ppm = out + ".ppm"
-    t.qmp.cmd("screendump", filename=ppm)
+    t.qmp.screendump(ppm)
     with open(ppm, "rb") as fh:
         fh.readline()
         size = fh.readline().decode().strip()
@@ -315,7 +321,7 @@ def do_drag(t: Target, a: list[str]):
     def frame():
         nonlocal n
         time.sleep(ms / 1000)
-        t.qmp.cmd("screendump", filename=os.path.join(out, f"{n:03d}.ppm"))
+        t.qmp.screendump(os.path.join(out, f"{n:03d}.ppm"))
         n += 1
 
     t.qmp.events([{"type": "btn", "data": {"down": True, "button": "left"}}])
@@ -356,7 +362,7 @@ def do_abs(t: Target, a: list[str]):
     if len(a) != 2:
         die("abs X Y")
     ppm = f"/tmp/w9x-ui-abs-{os.getpid()}.ppm"
-    t.qmp.cmd("screendump", filename=ppm)
+    t.qmp.screendump(ppm)
     with open(ppm, "rb") as fh:
         fh.readline()
         w, h = (int(v) for v in fh.readline().split())

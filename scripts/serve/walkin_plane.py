@@ -34,6 +34,7 @@ import sys
 import threading
 import time
 
+import ops_client
 import signal_route
 from auth import routes as auth_routes
 from config import WALKIN_REGISTRY, WALKIN_REPO, WALKIN_TICK_SECS
@@ -79,7 +80,7 @@ def _bring_up(auth):
     """Construct, wire, warm, then tick forever. Off the startup path."""
     global BROKER
     try:
-        BROKER = Broker(WALKIN_REGISTRY, WALKIN_REPO)
+        BROKER = ops_client.RemoteBroker() if ops_client.enabled() else Broker(WALKIN_REGISTRY, WALKIN_REPO)
     except Exception as exc:  # noqa: BLE001 — reported, never fatal
         sys.stderr.write(f"[serve] walk-in: broker NOT started ({type(exc).__name__}: {exc})\n")
         return
@@ -105,13 +106,17 @@ def _bring_up(auth):
     # back with a WARM pool rather than one that only fills after the next admin
     # click — a visitor who waits for a boot is the thing the pool exists to
     # prevent.
-    BROKER.access = auth.walkin.access()
-    BROKER.set_drain(auth.walkin.draining())
+    _set_switch(auth)
     sys.stderr.write(
         f"[serve] walk-in plane: access={BROKER.access} floor={auth.walkin.env_floor} "
         f"pools={BROKER.pools()} registry={WALKIN_REGISTRY}\n"
     )
     _watchdog(auth)
+
+
+def _set_switch(auth):
+    BROKER.access = auth.walkin.access()
+    BROKER.set_drain(auth.walkin.draining())
 
 
 def _watchdog(auth):
@@ -153,6 +158,11 @@ def _watchdog(auth):
             sys.stderr.write(f"[serve] walk-in anon wall: {type(exc).__name__}: {exc}\n")
         try:
             BROKER.tick()
+            if getattr(BROKER, "started_again", False):
+                BROKER.started_again = False
+                _set_switch(auth)
+                if BROKER.access != "closed":
+                    BROKER.refill()
         except Exception as exc:  # noqa: BLE001 — a watchdog that dies stops reaping
             sys.stderr.write(f"[serve] walk-in watchdog: {type(exc).__name__}: {exc}\n")
 
