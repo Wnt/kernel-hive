@@ -24,7 +24,7 @@ export interface Lamp {
   watts: number;
   color: [number, number, number];
 }
-interface Spec {
+export interface Spec {
   range: number;
   scale: number;
   exposure: number;
@@ -82,6 +82,8 @@ export interface TourPart {
   place: Placement;
   walk: Walk;
   machines: TourMachine[];
+  /** How wide its baked light is; there is a smaller picture of it for phones, phone/<name>, and so of the atlas. */
+  lightWidth?: number;
 }
 export interface HallMachine extends TourMachine {
   floor: boolean;
@@ -346,7 +348,10 @@ export function printCard({ face, blank }: Pick<Card, 'face' | 'blank'>, picture
 }
 
 /** The picture of a part's baked light. */
-export const lightOf = ({ file }: Pick<TourPart, 'file'>) => `${file}-light.webp`;
+const forPhone = (part: Pick<TourPart, 'lightWidth'>, name: string) => (LEAN && part.lightWidth ? `phone/${name}` : name);
+export const lightOf = (part: Pick<TourPart, 'file' | 'lightWidth'>) => forPhone(part, `${part.file}-light.webp`);
+/** The pictures all rooms share. */
+export const atlasOf = (part: Pick<TourPart, 'lightWidth'>) => forPhone(part, 'atlas.webp');
 
 /** The Onyx lays its boards out wider than its hollow is at the back: it comes to
  *  the middle and forward, to where the walls open. */
@@ -377,8 +382,10 @@ export async function buildPlace(part: TourPart, shelf: TextureShelf): Promise<P
   const [spec, raw, lightMap, atlas] = await Promise.all([
     fetchFile(`${name}.json`).then((response) => response.json() as Promise<Spec>),
     fetchPacked(`${name}.bin`),
-    shelf.get(lightOf(part), { srgb: false, repeat: false, mipmaps: false, most: LEAN ? BAKED_SIZE : Infinity }),
-    shelf.get('atlas.webp', { repeat: false, most: LEAN ? ATLAS_SIZE : Infinity, shut: TIGHT }),
+    shelf.get(lightOf(part), {
+      srgb: false, repeat: false, mipmaps: false, most: LEAN ? BAKED_SIZE : Infinity, whole: part.lightWidth,
+    }),
+    shelf.get(atlasOf(part), { repeat: false, most: LEAN ? ATLAS_SIZE : Infinity, shut: TIGHT }),
   ]);
   const group = new Group();
   group.position.set(...spec.place.pos);

@@ -6,7 +6,9 @@
   --bottom: max(18px, env(safe-area-inset-bottom)); --left: max(12px, env(safe-area-inset-left));
 }
 .museum canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; cursor: grab; }
-.museum-loading { position: absolute; inset: 0; background: #e9e5dd; }
+/* The intro (index.html) plays over it. The way out to the plain pages shows only when the wait gets long. */
+.museum.is-opening :is(.museum-cross, .museum-aimed, .museum-plan, .museum-stick) { visibility: hidden; }
+.museum.is-opening .museum-bar { visibility: hidden; animation: museum-show 0s 5s forwards; }
 .museum-closed a { display: block; margin-top: 10px; color: var(--accent); font-weight: 600; }
 
 .museum-button {

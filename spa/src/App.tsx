@@ -27,6 +27,7 @@ import { useMuseum } from './state/store';
 import { bindingFromManifest, type OSBinding } from './three/archetypeRegistry';
 import { MUSEUM_NAME, MUSEUM_TAGLINES } from './config';
 import { useNavigationTelemetry } from './analytics/navigation';
+import { showIntro } from './museum/intro';
 
 // three.js and the hall come only when somebody opens the museum.
 const MuseumView = lazy(() => import('./museum/MuseumView'));
@@ -125,7 +126,7 @@ export default function App() {
         <Route
           path="/"
           element={(
-            <Suspense fallback={<div className="grid-empty">Opening the museum…</div>}>
+            <Suspense fallback={<Opening />}>
               <MuseumView />
             </Suspense>
           )}
@@ -250,6 +251,12 @@ function PinnedWalkin(
 function ToStation() {
   const { os } = useParams();
   return <Navigate to={`/os/${os}`} replace />;
+}
+
+/** The museum's code is on its way. */
+function Opening() {
+  useEffect(showIntro, []);
+  return null;
 }
 
 function MuseumRedirect() {
