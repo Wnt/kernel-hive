@@ -294,7 +294,8 @@ on the next write). Stop the service, edit, start.
 
 ### Backups
 
-`auth-state.json` is the account database and has no other copy. The server
+The file lies in `/data/vms/streamhost/serve/state/`, the web server's own
+directory; `serve/auth-state.json` is a link to it. `auth-state.json` is the account database and has no other copy. The server
 writes a dated snapshot beside it before the first change of each day (14 kept),
 and `reset-auth.sh` takes a timestamped one before anything destructive. Neither
 holds a usable secret — invite codes and session tokens are stored as hashes,
