@@ -4,7 +4,7 @@ import { axisTop, clock, hourTicks, nearest, percent, runs, type Series } from '
 
 const W = 680;
 const H = 150;
-const LEFT = 44;
+const LEFT = 60;
 const RIGHT = 8;
 const TOP = 8;
 const BOTTOM = 22;

@@ -105,6 +105,7 @@ class CapacityWiring(unittest.TestCase):
         cls._tmp.cleanup()
 
     def setUp(self):
+        self.server.capacity.READY = True
         self.load.cpu = 10.0
         self.switch(turns=False, guard=False, cpuLimit=90)
         self.server.CAPACITY.turns._stations.clear()
@@ -241,6 +242,13 @@ class CapacityWiring(unittest.TestCase):
         self.assertEqual((self.turn("bob"), self.turn("alice")), ("waiting", "playing"))
         capacity._state.write_text('{"win95": {"players": 3}}')
         capacity._restore()  # a broken file is a fresh start, not a dead server
+
+    def test_the_switches_wait_until_they_are_ready(self):
+        self.server.capacity.READY = False
+        self.assertEqual(self.call("/auth/capacity/limits", {"turns": True}, "admin")[0], 409)
+        self.assertEqual(self.call("/auth/capacity/limits", {"guard": True}, "admin")[0], 409)
+        doc = self.switch(turns=False, guard=False)
+        self.assertEqual((doc["ready"], doc["turns"], doc["guard"]), (False, False, False))
 
 
 if __name__ == "__main__":

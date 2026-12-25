@@ -171,9 +171,12 @@ export function CapacityPage() {
           {!status && !forbidden && !problem && <p className="wa-status">Loading…</p>}
           {status && !forbidden && (
             <>
+              {!status.ready && (
+                <p className="wa-status">Turns and the load guard are still being tested and cannot be switched on yet. The readings below are live.</p>
+              )}
               <section className="wa-card">
                 <h2>Turns of 60 minutes</h2>
-                <Switch label="Turns of 60 minutes" on={status.turns} busy={busy} onChange={(turns) => set({ turns })} />
+                <Switch label="Turns of 60 minutes" on={status.turns} busy={busy || !status.ready} onChange={(turns) => set({ turns })} />
                 <p className="wa-note">
                   {status.turns
                     ? 'One visitor uses a machine at a time, for 60 minutes at most. The others wait in a line and see their place in it.'
@@ -186,7 +189,7 @@ export function CapacityPage() {
               </section>
               <section className="wa-card">
                 <h2>Load guard</h2>
-                <Switch label="Load guard" on={status.guard} busy={busy} onChange={(guard) => set({ guard })} />
+                <Switch label="Load guard" on={status.guard} busy={busy || !status.ready} onChange={(guard) => set({ guard })} />
                 <p className="wa-note">
                   {status.guard
                     ? 'At full load, a machine nobody is using stays paused and cannot be opened. Those in use go on, and so do their lines.'

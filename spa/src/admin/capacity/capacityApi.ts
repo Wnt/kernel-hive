@@ -20,6 +20,8 @@ export interface CapacityStatus {
   turns: boolean;
   guard: boolean;
   cpuLimit: number;
+  /** The two switches may be used. */
+  ready: boolean;
   hostFull: boolean;
   now: Load | null;
   tenMinutes: Load | null;

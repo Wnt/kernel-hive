@@ -19,3 +19,5 @@
   border-radius: 999px; background: rgba(32, 24, 20, 0.88); color: #fff; font: 600 13px/1.4 var(--font-ui); white-space: nowrap; pointer-events: none;
 }
 .sv-stage .turn-left { z-index: 59; }
+/* A narrow page has its buttons on that line. */
+@media (max-width: 640px) { .turn-left { top: calc(max(14px, env(safe-area-inset-top)) + 56px); } }
