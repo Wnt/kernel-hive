@@ -142,7 +142,7 @@ def dispatch(handler, path: str, method: str, service, origin: str) -> bool:
         if not user or user["role"] != "admin":
             _reply(handler, 403, {"error": "admins only"})
         else:
-            _reply(handler, 200, service.walkin.status())
+            _reply(handler, 200, {**service.walkin.status(), "collection": service.collection.status()})
         return True
 
     if method != "POST":
@@ -334,6 +334,11 @@ def _route(handler, path: str, service, user, body: dict) -> None:
 
     if path == "/auth/walkin/access":
         _reply(handler, 200, service.walkin.set_access(user, str(body.get("access", ""))))
+        return
+
+    # The visitor sign-in switch (collection.py): on, the collection needs no account.
+    if path == "/auth/collection/access":
+        _reply(handler, 200, service.collection.set_open(user, body.get("open")))
         return
 
     if path == "/auth/walkin/drain":

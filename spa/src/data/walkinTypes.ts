@@ -85,4 +85,6 @@ export type WalkinQueued = { queued: true; position: number };
 export type WalkinAdminStatus = {
   access: WalkinAccess; envFloor: WalkinAccess;
   sessions: number; pools: WalkinPool[]; accounts: number;
+  /** Whether visitors use the whole collection without an account. Absent from an older server. */
+  collection?: { open: boolean };
 };

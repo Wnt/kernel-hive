@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useReleaseNotes } from '../data/releaseNotes';
+import { useSession } from '../data/SessionContext';
 import { posterFor } from '../data/posterIndex';
 import { releaseWeekViews, type WeekView } from './releaseNotesView';
 import { parseMarkup, plainText, stationPath, type MarkupToken } from './releaseNotesMarkup';
@@ -119,6 +120,7 @@ function ReleaseNotes() {
 }
 
 export function About() {
+  const guest = useSession().role === 'guest';
   return (
     <div className="about-view">
       <div className="about-inner">
@@ -128,8 +130,9 @@ export function About() {
           exotic operating systems as live emulated or virtualised guests — from 1980s home
           computers to hobby OSes still under active development — and streams each one,
           interactively, into a web browser. A visitor can watch a guest boot, move its pointer and
-          type into it; the gallery is reachable over the internet but gated behind passkey
-          sign-in, so sessions are authenticated rather than open to the world.
+          type into it; {guest
+            ? 'the gallery is open to anyone on the internet, without an account.'
+            : 'the gallery is reachable over the internet but gated behind passkey sign-in, so sessions are authenticated rather than open to the world.'}
         </p>
         <p className="about-lede">
           It is a personal home-lab project, not a product: everything is built against one specific

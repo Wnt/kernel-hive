@@ -79,10 +79,6 @@ VITALS_RETENTION_DAYS = int(os.environ.get("VITALS_RETENTION_DAYS", "30"))
 # Days of per-day detail kept (serve/analytics.py prunes on startup).
 ANALYTICS_RETENTION_DAYS = int(os.environ.get("ANALYTICS_RETENTION_DAYS", "730"))
 
-# The whole listed collection, live, for a caller with no session (auth/audience.py
-# Collection: the stream routes and nothing else). Off unless this is 1.
-ANON_COLLECTION = os.environ.get("OSG_ANON_COLLECTION", "") == "1"
-
 # Shared with every streamhost unit as SH_SESSION_KEY. Read once at startup:
 # rotating it means restarting both sides anyway.
 STREAM_KEY_FILE = Path(os.environ.get("STREAM_KEY_FILE", str(_HERE / "pki" / "stream-ticket.key")))

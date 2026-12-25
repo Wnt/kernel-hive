@@ -52,10 +52,26 @@ a 401. Every role but `admin` is an **allowlist** (`auth/gate.py`,
 and the widest audience it has — and it fails when a route in the source is
 missing from it.
 
-`OSG_ANON_COLLECTION=1` on the serving unit opens the **listed** stations' streams
-(`/os/<id>`, `/signal/<id>.json`, `/webrtc/<id>/offer`) to callers with no
-session, and nothing else: hidden stations, reset, the printer's hardware plane,
-reports and staged builds stay as they are. It is off by default.
+**The visitor sign-in switch** (`auth/collection.py`) decides whether visitors need
+an account at all. An admin moves it at `/admin/walkin` while the server runs; it is
+stored in `auth-state.json`, survives a restart, and is *required* by default.
+
+* **Required**: everything in this document as written.
+* **Not required**: a caller with no session (or with a walk-in account) uses every
+  **listed** station as a viewer does: its page, stream, reset and the printer's
+  hardware plane, the fleet table and the About page, plus the tab's own telemetry in.
+  The list is `GUEST_PATHS` and `Collection` in `auth/audience.py`, separate from the
+  viewer's, so a new route is not public until it is named there. Hidden stations,
+  drafts, reports out, `/account` and everything admin stay closed. The app calls this
+  visitor `guest`: no landing page, no walk-in copy, no time limit and no sign-in
+  prompt. Admins sign in at `/login` as before.
+
+Requiring sign-in again refuses every new page, stream and reconnect at once. Open
+guest pages ask `/auth/state` once a minute and reload themselves. A station checks its
+ticket only at connect, so a client that ignores the switch keeps a stream it already
+has until it disconnects; restarting that station's daemon ends it. A ticket already
+handed out can still open a stream for up to five minutes. There is no limit on how
+many visitors watch one station.
 
 What holds for every request and response on **both** listeners is
 `scripts/serve/http_guard.py`: one plain reading of the path (dot segments,
@@ -368,6 +384,7 @@ exposes it through `scripts/serve/mfp_route.py` — an allowlist, not a proxy.
 | Who | Endpoints |
 |---|---|
 | Signed-in visitor (`viewer`/`admin`, the same for both) | GET `api/state`, `api/pages`, `api/line`, `api/screen.png`, `pages/<name>.png`; POST `api/touch`, `key`, `door`, `tray`, `paper`, `remove`, `phone` (`cord`, `hangup`, `ring`, `cng`), `take`, `feeder`, `power`, `jam`, `supplies`, `snmp`, `scan`, `print` |
+| Everybody, while the visitor sign-in switch is at *not required* | the same as a signed-in visitor, rate-limited by address |
 | Nobody | `api/shutdown`, `api/pace`, `api/events`, `/device/`, anything else: 404 |
 
 Every printer feature is open to every invited visitor (operator decision

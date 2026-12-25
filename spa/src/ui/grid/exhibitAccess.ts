@@ -29,7 +29,8 @@ import type { Session } from '../../data/session';
 //       `/os/<id>` (lineup.test.ts already documents this for the grid card:
 //       "never offers a walk-in a station stream — the gate would refuse
 //       it"). `isPlayableByWalkin` therefore does NOT gate this decision —
-//       admin/viewer are the only roles this route ever streams to.
+//       admin/viewer are the only roles this route ever streams to, and
+//       `guest`: everybody, while the collection needs no account.
 //
 //  Either way the honest answer is the exhibit's own notes (ExhibitPoster,
 //  mounted as the ROUTE's content rather than an overlay on top of one, so
@@ -43,7 +44,7 @@ export type ExhibitView = 'stream' | 'notes' | 'stub';
 
 /** Whether this session may drive this exhibit, at `/os/:osId` or in the 3D museum. */
 export function mayDrive(role: Session['role'], transport: Transport): boolean {
-  return transport !== 'showcase' && (role === 'admin' || role === 'viewer');
+  return transport !== 'showcase' && (role === 'admin' || role === 'viewer' || role === 'guest');
 }
 
 /**

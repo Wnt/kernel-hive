@@ -186,12 +186,15 @@ export default function App() {
         <Route
           path="/walkin/exhibits"
           element={
-            walkin
+            walkin || role === 'guest'
               ? <>{TopBar}<GridView initialScope="all" onOpenPlacard={openPoster} /></>
               : <WalkinChrome><WalkinExhibits /></WalkinChrome>
           }
         />
-        <Route path="/walkin/play/:os" element={<div className="walkin-root"><WalkinPlay /></div>} />
+        <Route
+          path="/walkin/play/:os"
+          element={role === 'guest' ? <ToStation /> : <div className="walkin-root"><WalkinPlay /></div>}
+        />
 
         {/* ---------- `/walkin/<station>` — the landing page, pinned ----------
             `/grid` claims whichever machine the broker has, which made it a
@@ -235,6 +238,12 @@ function PinnedWalkin(
   const pinned = pinnedStation(os, WALKIN_OS_IDS);
   if (!showHero) return <Navigate to={`/walkin/play/${os}`} replace />;
   return <LandingPage onOpenPlacard={onOpenPlacard} pinned={pinned} />;
+}
+
+/** A guest uses the station itself; a copy of it is for those who may not. */
+function ToStation() {
+  const { os } = useParams();
+  return <Navigate to={`/os/${os}`} replace />;
 }
 
 function MuseumRedirect() {

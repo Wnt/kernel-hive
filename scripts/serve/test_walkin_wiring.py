@@ -107,7 +107,8 @@ class WalkinWiring(unittest.TestCase):
         webroot = tmp / "webroot"
         webroot.mkdir()
         (webroot / "index.html").write_text("<!doctype html><title>SPA</title>")
-        (webroot / "gallery-manifest.json").write_text(json.dumps({"entries": [{"id": "os2warp"}]}))
+        rows = [{"id": "os2warp", "signalEndpoint": "/signal/os2warp.json"}]
+        (webroot / "gallery-manifest.json").write_text(json.dumps({"entries": rows}))
         station_root = tmp / "station"
         station_root.mkdir()
         (station_root / "cert_hash_b64.txt").write_text("STATIONHASH\n")
@@ -147,6 +148,7 @@ class WalkinWiring(unittest.TestCase):
         )
         cls.server_mod.AUTH = cls.auth
         cls.server_mod.STREAM_KEY = b"a-test-stream-ticket-key"
+        cls.server_mod._bind_collection(cls.auth)
 
         store = cls.auth.store
         cls.tokens = {}
@@ -265,6 +267,41 @@ class WalkinWiring(unittest.TestCase):
         _, _, resp = self.get("/fleet", accept="text/html")
         self.assertEqual(resp.status, 302)
         self.assertEqual(resp.getheader("Location"), "/login")
+
+    def test_the_visitor_sign_in_switch_while_the_server_runs(self):
+        """auth/collection.py: closed by default, opened and closed by an admin."""
+        switch = "/auth/collection/access"
+        stranger = ("/signal/os2warp.json", "/fleet", "/restore/os2warp")
+
+        def answers():
+            return [self.get(p, method="POST" if p.startswith("/restore") else "GET")[0] for p in stranger]
+
+        def is_open():
+            return self.get("/auth/state")[1]["collection"]["open"]
+
+        self.assertFalse(is_open())
+        self.assertEqual(answers(), [401, 401, 401])
+        for role, code in ((None, 401), ("viewer", 403), ("walkin", 403)):
+            self.assertEqual(self.get(switch, role=role, method="POST", body={"open": True})[0], code)
+        for junk in ("true", 1, None):
+            self.assertEqual(self.get(switch, role="admin", method="POST", body={"open": junk})[0], 400)
+        self.assertFalse(is_open())
+        try:
+            self.assertEqual(self.get(switch, role="admin", method="POST", body={"open": True})[0], 200)
+            self.assertTrue(is_open())
+            # No golden here to restore, so past the gate is a 404.
+            self.assertEqual(answers(), [200, 200, 404])
+            self.assertTrue(self.get("/signal/os2warp.json")[1]["path"].startswith("/wt/"))
+            self.assertEqual(self.get("/signal/os2warp.json", role="walkin")[0], 200)
+            self.assertEqual(self.get("/clientcmd?since=0")[0], 200)
+            for path in ("/admin", "/account", "/signal/index.json", "/analytics/report.json"):
+                self.assertEqual(self.get(path)[0], 401, path)
+            self.assertEqual(self.get("/auth/walkin/status")[0], 403)
+            self.assertTrue(self.get("/auth/walkin/status", role="admin")[1]["collection"]["open"])
+        finally:
+            self.assertEqual(self.get(switch, role="admin", method="POST", body={"open": False})[0], 200)
+        self.assertEqual(answers(), [401, 401, 401])
+        self.assertEqual(self.get("/signal/os2warp.json", role="viewer")[0], 200)
 
     # ---- 2. the walk-in fence ---------------------------------------------
 

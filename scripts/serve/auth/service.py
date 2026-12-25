@@ -88,6 +88,7 @@ class AuthService:
         # at module scope because it imports back for AuthError and the shared
         # helpers; the switch is a satellite of this service, not a peer.
         from .anon_plane import AnonPlane
+        from .collection import CollectionSwitch
         from .tickets import WalkinTickets
         from .walkin import WalkinService
 
@@ -98,6 +99,7 @@ class AuthService:
         # switch is handed it so a drop to Closed takes strangers down too.
         self.anon = AnonPlane()
         self.walkin = WalkinService(self.store, self.ceremonies, tickets=self.walkin_tickets, anon=self.anon)
+        self.collection = CollectionSwitch(self.store)
 
     # ---- bootstrap ---------------------------------------------------------
 
@@ -129,6 +131,7 @@ class AuthService:
             "user": {"id": user["id"], "name": user["name"], "role": user["role"]} if user else None,
             "needsBootstrap": self.store.bootstrap_pending() and not self.store.users(),
             "walkin": self.walkin.public_state(),
+            "collection": self.collection.status(),
         }
 
     def user_for_token(self, token: str) -> dict | None:

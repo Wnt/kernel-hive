@@ -27,7 +27,8 @@ WHO. Operator decision 2026-12-20: every feature of the emulated printer is
 open to every invited visitor. The public gate (auth/gate.py) has already
 refused the walk-in and anon roles, which have no business here; this module
 re-checks and accepts only `viewer` and `admin`, with the same endpoints for
-both. On the LAN listener, which has no sessions, every routed endpoint is open
+both, and any visitor while the collection needs no account (GUESTS), counted
+by address. On the LAN listener, which has no sessions, every routed endpoint is open
 like the rest of the LAN. There is no operator-only tier.
 
 WHERE. The upstream port is read, per request, from the station's row in the
@@ -412,15 +413,20 @@ def _fetch(port, method, upstream_path, body=None, ctype="json", timeout=UPSTREA
 STATE = mfp_state_cache.StateCache(lambda port: _fetch(port, "GET", "/api/state"))
 
 
+def GUESTS() -> bool:  # noqa: N802 - a seam the server replaces, named like BUCKETS
+    """Whether a visitor needs no account (auth/collection.py, set by the server)."""
+    return False
+
+
 def _who(handler, auth, session_token):
     """-> (rate key, error) for this caller. error is (code, text) or None."""
     if handler.public:
         token = session_token(handler)
         user = auth.user_for_token(token) if auth and token else None
-        if not user:
-            return None, (401, "sign in first")
-        if user.get("role") not in ("viewer", "admin"):
-            return None, (403, "not yours")
+        if (user or {}).get("role") not in ("viewer", "admin"):
+            if GUESTS():  # no session of their own to count by: the address is the key
+                return f"guest:{_address(handler)}", None
+            return None, (403, "not yours") if user else (401, "sign in first")
         return hashlib.sha256(token.encode()).hexdigest()[:16], None
     return (handler.client_address[0] if handler.client_address else "unknown"), None
 
@@ -428,8 +434,12 @@ def _who(handler, auth, session_token):
 def _address_allows(handler, cls, buckets):
     if not handler.public or f"{cls}-ip" not in LIMITS:
         return True
+    return buckets.allow(_address(handler), f"{cls}-ip")
+
+
+def _address(handler):
     peer = handler.client_address[0] if handler.client_address else None
-    return buckets.allow(client_ip(peer, handler.headers.get("X-Forwarded-For")), f"{cls}-ip")
+    return client_ip(peer, handler.headers.get("X-Forwarded-For"))
 
 
 def _read_raw(handler, cap):

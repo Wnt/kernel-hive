@@ -183,12 +183,17 @@ if (!supported()) {
 // definition), so this asks and reveals the button only when the switch is
 // Open. Any failure leaves the offer hidden: a museum that is not taking
 // walk-ins should say nothing rather than promise a door that is shut.
-fetch('/walkin/state', { headers: { accept: 'application/json' } })
-  .then((r) => (r.ok ? r.json() : null))
-  .then((state) => {
-    if (state && state.access === 'open') $('walkin-panel').classList.remove('hidden');
+// While the collection needs no account that is the offer instead: a walk-in
+// account would only be a smaller museum behind a passkey.
+const ask = (path) => fetch(path, { headers: { accept: 'application/json' } }).then((r) => (r.ok ? r.json() : null));
+ask('/auth/state')
+  .then(async (state) => {
+    if (state?.authenticated) return;
+    if (state?.collection?.open) $('open-panel').classList.remove('hidden');
+    else if ((await ask('/walkin/state'))?.access === 'open') $('walkin-panel').classList.remove('hidden');
   })
   .catch(() => {});
+$('look-around').addEventListener('click', () => { location.href = '/'; });
 
 $('walkin').addEventListener('click', () => { location.href = '/walkin'; });
 

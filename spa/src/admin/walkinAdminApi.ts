@@ -72,6 +72,10 @@ export function setWalkinAccess(access: WalkinAccess): Promise<{ access: WalkinA
   return call('/auth/walkin/access', { access });
 }
 
+export function setCollectionOpen(open: boolean): Promise<{ open: boolean }> {
+  return call('/auth/collection/access', { open });
+}
+
 export function setWalkinDrain(drain: boolean): Promise<{ ok: boolean }> {
   return call('/auth/walkin/drain', { drain });
 }

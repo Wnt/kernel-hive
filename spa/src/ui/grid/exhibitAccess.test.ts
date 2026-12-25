@@ -20,8 +20,8 @@ describe('exhibitViewFor', () => {
     }
   });
 
-  describe('streamhost transport — an invited session is unaffected', () => {
-    for (const role of ['admin', 'viewer'] as const) {
+  describe('streamhost transport — an invited session, and a guest of the open collection', () => {
+    for (const role of ['admin', 'viewer', 'guest'] as const) {
       it(`streams for ${role} regardless of poster coverage`, () => {
         expect(exhibitViewFor(role, 'streamhost', true)).toBe('stream');
         expect(exhibitViewFor(role, 'streamhost', false)).toBe('stream');

@@ -6,8 +6,8 @@
     open, and what a walk-in reaches. A route added to the server is therefore
     closed to every role but `admin` until somebody names it, and
     scripts/test_route_audience.py fails until somebody has decided.
-  * the anonymous COLLECTION: the listed stations' streams, open to a caller
-    with no session at all. Off unless OSG_ANON_COLLECTION=1.
+  * the open COLLECTION: what a visitor with no session reaches while the
+    visitor sign-in switch (collection.py) is on. Off by default.
 """
 
 from __future__ import annotations
@@ -39,10 +39,39 @@ VIEWER_PATHS = frozenset(
 #: Every feature of the emulated printer is for every invited visitor (mfp_route.py).
 VIEWER_PREFIXES = ("/os/", "/mfp/", "/restore/")
 
+#: What the open collection adds beside the listed stations themselves. A list of
+#: its own, not the viewer's: a route named for invited people does not reach
+#: the whole internet until somebody names it here too.
+GUEST_PATHS = frozenset(
+    {
+        "/index.html",
+        "/museum2",
+        "/about",
+        "/release-notes.json",
+        "/fleet",
+        "/fleet-table.json",
+        "/usage/stations.json",
+        "/print-activity",
+        # The tab's own reports in, and the poll that lets a broken tab be debugged.
+        "/clientlog",
+        "/vitals",
+        "/clientcmd",
+        "/usage",
+        "/analytics",
+        "/traces",
+        "/logs",
+        "/coverage",
+    }
+)
+#: `/walkin/play/<os>` is a published address; the app sends it on to `/os/<os>`.
+GUEST_PREFIXES = ("/walkin/play/",)
+
 # One station's stream: its page, its signalling document and its WebRTC offer.
 # The index of all of them is not one station's.
 _ID = "([a-z0-9][a-z0-9-]*)"
 _STATION_STREAM = re.compile(rf"/(?:os/{_ID}|signal/{_ID}\.json|webrtc/{_ID}/offer)")
+# What else a listed station has: its reset, and the printer's hardware plane.
+_STATION_EXTRA = re.compile(rf"/(?:restore/{_ID}|mfp/{_ID}/.+)")
 _REVIEW_DRAFTS = re.compile(r"/drafts-[0-9a-f]+/[A-Za-z0-9._-]*")
 
 
@@ -64,18 +93,18 @@ def viewer_extra(path: str) -> bool:
 
 
 class Collection:
-    """The stations a caller with no session may watch and drive.
+    """What a caller with no session may use while `is_open()` answers true.
 
-    Exactly the rows of the published gallery manifest that are on display: a
-    station with `listed: false`, a rig that is only in tiles.json, a walk-in
-    clone and `/signal/index.json` are not in it. Nothing but those routes
-    is granted: reset, the printer's hardware and every report stay with
-    the signed-in roles. An unreadable manifest is an empty collection.
+    The stations are exactly the rows of the published gallery manifest that are
+    on display: a station with `listed: false`, a rig that is only in tiles.json,
+    a walk-in clone and `/signal/index.json` are not in it. An unreadable
+    manifest is no stations. Beside them, GUEST_PATHS and nothing else.
     """
 
     CHECK_SECS = 5.0
 
-    def __init__(self, manifest: Path):
+    def __init__(self, manifest: Path, is_open):
+        self._is_open = is_open
         self._manifest = Path(manifest)
         self._lock = threading.Lock()
         self._checked = -self.CHECK_SECS
@@ -100,7 +129,12 @@ class Collection:
             return self._ids
 
     def allows(self, path: str) -> bool:
-        station = station_of(path)
+        if not self._is_open():
+            return False
+        if path in GUEST_PATHS or path.startswith(GUEST_PREFIXES):
+            return True
+        extra = _STATION_EXTRA.fullmatch(path)
+        station = extra.group(extra.lastindex) if extra else station_of(path)
         return station is not None and station in self._stations()
 
 

@@ -144,50 +144,105 @@ class TestTheTable(unittest.TestCase):
                 self.assertFalse(gate.allows(path, user), (path, user))
 
 
+#: What the open collection gives everybody, beside what was open already.
+GUEST = {
+    "/index.html",
+    "/museum2",
+    "/os/win95",
+    "/fleet",
+    "/about",
+    "/walkin/play/os2warp",
+    "/release-notes.json",
+    "/fleet-table.json",
+    "/signal/win95.json",
+    "/webrtc/win95/offer",
+    "/restore/win95",
+    "/mfp/hpm477/api/state",
+    "/print-activity",
+    "/clientlog",
+    "/vitals",
+    "/clientcmd",
+    "/usage",
+    "/analytics",
+    "/traces",
+    "/logs",
+    "/coverage",
+    "/usage/stations.json",
+}
+
+
 class TestTheCollection(unittest.TestCase):
-    """OSG_ANON_COLLECTION: the listed stations, and nothing beside them."""
+    """The visitor sign-in switch (auth/collection.py): what it opens, and nothing beside it."""
 
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()
         self.manifest = Path(self.dir.name) / "gallery-manifest.json"
         rows = [
             {"id": "win95", "signalEndpoint": "/signal/win95.json"},
+            {"id": "hpm477", "signalEndpoint": "/signal/hpm477.json"},
             {"id": "android", "signalEndpoint": "/signal/android.json", "listed": False},
             {"id": "riscos"},
         ]
         self.manifest.write_text(json.dumps({"entries": rows}))
+        self.open = True
 
     def tearDown(self):
         gate.COLLECTION = None
         self.dir.cleanup()
 
-    def test_it_is_closed_unless_the_server_opens_it(self):
+    def bind(self):
+        gate.COLLECTION = audience.Collection(self.manifest, lambda: self.open)
+
+    def reach(self) -> dict:
+        return {p: [reaches(p, w) for w in LEVELS[1:]] for p in ROUTES}
+
+    def test_it_is_closed_until_the_server_binds_it(self):
         self.assertIsNone(gate.COLLECTION)
 
-    def test_open_it_adds_the_listed_streams_and_only_those(self):
-        before = {p: [reaches(p, w) for w in LEVELS[1:]] for p in ROUTES}
-        gate.COLLECTION = audience.Collection(self.manifest)
-        streams = ("/os/win95", "/signal/win95.json", "/webrtc/win95/offer")
-        for path in streams:
-            for who in LEVELS[1:]:
-                self.assertTrue(reaches(path, who), (path, who))
-        for path in set(ROUTES) - set(streams):
-            self.assertEqual([reaches(path, w) for w in LEVELS[1:]], before[path], path)
+    def test_open_it_adds_exactly_the_guest_list(self):
+        before = self.reach()
+        self.bind()
+        after = self.reach()
+        for path in ROUTES:
+            self.assertEqual(after[path], [True] * 5 if path in GUEST else before[path], path)
+
+    def test_a_guest_reaches_no_more_than_an_invited_viewer(self):
+        for path in GUEST:
+            self.assertTrue(reaches(path, VIEWER), path)
+
+    def test_only_listed_stations_are_in_it(self):
+        self.bind()
         for path in (
+            "/os/android",
             "/signal/android.json",
             "/webrtc/android/offer",
+            "/restore/android",
+            "/mfp/android/api/state",
             "/signal/riscos.json",
             "/signal/walkin-os2warp-3.json",
             "/signal/index.json",
             "/webrtc/win95/offer/x",
-            "/restore/win95",
+            "/restore/win95/x",
+            "/restore/",
+            "/mfp/hpm477",
+            "/drafts-0123abcd/",
+            "/admin/walkin",
         ):
-            for who in ("open", ANON, WALKIN):
+            for who in ("open", ANON):
                 self.assertFalse(reaches(path, who), (path, who))
 
-    def test_an_unreadable_manifest_is_an_empty_collection(self):
+    def test_the_switch_is_asked_on_every_request(self):
+        closed = self.reach()
+        self.bind()
+        self.assertNotEqual(self.reach(), closed)
+        self.open = False
+        self.assertEqual(self.reach(), closed)
+        self.open = True
+        self.assertTrue(reaches("/signal/win95.json", "open"))
+
+    def test_an_unreadable_manifest_is_no_stations(self):
         self.manifest.write_text("{")
-        gate.COLLECTION = audience.Collection(self.manifest)
+        self.bind()
         self.assertFalse(reaches("/signal/win95.json", "open"))
 
 

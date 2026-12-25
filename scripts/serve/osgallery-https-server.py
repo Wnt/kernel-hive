@@ -87,8 +87,6 @@ Env (all optional except paths):
   WALKIN_REGISTRY registry/walkin dir     (default /data/kernel-hive/registry/walkin)
   WALKIN_REPO    repo root the launcher paths resolve against (default /data/kernel-hive)
   WALKIN_TICK_SECS pool watchdog interval in seconds               (default 15)
-  OSG_ANON_COLLECTION 1 = every listed station's stream is open without a session
-                 (auth/audience.py Collection); default closed
   WALKIN_OPEN    walk-in env FLOOR; unset/0 = closed whatever the switch says
   WALKIN_ARP_PRIME override the plane's ARP-priming template (default: clone.py's
                  `wi-clonecell prime`); NEVER set it empty — that disables priming
@@ -134,7 +132,6 @@ from auth import audience, gate, operator_routes  # noqa: E402  (box-side /auth/
 from auth import routes as auth_routes  # noqa: E402
 from auth.service import AuthService  # noqa: E402
 from config import (  # noqa: E402
-    ANON_COLLECTION,
     AUTH_STATE,
     BIND_IP,
     CERT,
@@ -226,7 +223,8 @@ class H(http_guard.GuardedHandler):
 
         Remote debugging must work for EVERY session, always — the visitor whose
         stream is broken is exactly the one worth reaching, and they are never an
-        operator. So any authenticated gallery session may poll. The LAN listener
+        operator. So any authenticated gallery session may poll, and every visitor
+        while the collection needs no account. The LAN listener
         stays open exactly as it has always been (it is the lab's own network and
         every lab script depends on it), which makes the poll behave precisely
         like /clientlog: untokened on LAN, session-gated on the public edge.
@@ -239,7 +237,7 @@ class H(http_guard.GuardedHandler):
             return True
         if clientcmd._clientcmd_token_ok(self.headers.get("X-Admin-Token")):
             return True
-        if AUTH and AUTH.user_for_token(auth_routes.session_token(self)):
+        if AUTH and (AUTH.collection.is_open() or AUTH.user_for_token(auth_routes.session_token(self))):
             return True
         self._send(401, json.dumps({"error": "sign in first"}), MIME[".json"], cache=False)
         return False
@@ -421,6 +419,12 @@ class PublicH(H):
 tracing_http.install(H, TRACES)  # one visit one trace; static is NOT traced (tracing_http.route_of)
 
 
+def _bind_collection(auth):
+    """The visitor sign-in switch (auth/collection.py), asked on every request."""
+    gate.COLLECTION = audience.Collection(WEBROOT / "gallery-manifest.json", auth.collection.is_open)
+    mfp_route.GUESTS = auth.collection.is_open
+
+
 def _start_public_listener():
     """Bring up the loopback listener the edge tunnel proxies to, if configured.
 
@@ -453,14 +457,13 @@ def _start_public_listener():
             "[serve]          session ticket, and every station will refuse every session.\n"
         )
 
-    if ANON_COLLECTION:
-        gate.COLLECTION = audience.Collection(WEBROOT / "gallery-manifest.json")
+    _bind_collection(AUTH)
     srv = ThreadingHTTPServer((PUBLIC_BIND, PUBLIC_PORT), PublicH)
     threading.Thread(target=srv.serve_forever, daemon=True, name="public-listener").start()
     sys.stderr.write(
         f"[serve] public listener http://{PUBLIC_BIND}:{PUBLIC_PORT}/ -> {PUBLIC_ORIGIN} "
         f"(auth state {AUTH_STATE}, ticket {'on' if STREAM_KEY else 'OFF'}, "
-        f"anonymous collection {'OPEN' if ANON_COLLECTION else 'closed'})\n"
+        f"visitors {'need no account' if AUTH.collection.is_open() else 'sign in'})\n"
     )
     return srv
 

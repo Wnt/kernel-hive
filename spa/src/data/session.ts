@@ -16,8 +16,11 @@
 // same-origin request before first paint, and no visitor class is a special
 // case.
 
-/** The roles the serving plane mints. `anon` is "no auth on this listener". */
-type Role = 'admin' | 'viewer' | 'walkin' | 'anon';
+/** The roles the serving plane mints. `anon` is "no auth on this listener".
+ *  `guest` is ours, not the server's: a visitor without an invited account while
+ *  the collection needs none (scripts/serve/auth/collection.py). They use every
+ *  listed station as a viewer does, and nothing asks them to sign in. */
+type Role = 'admin' | 'viewer' | 'walkin' | 'guest' | 'anon';
 
 export interface Session {
   role: Role;
@@ -31,9 +34,23 @@ export interface Session {
 const ANON: Session = { role: 'anon', name: '', id: '' };
 
 const KNOWN: Role[] = ['admin', 'viewer', 'walkin'];
+const PREVIEWS: Role[] = [...KNOWN, 'guest'];
+
+const GUEST: Session = { role: 'guest', name: '', id: '' };
+
+function collectionOpen(value: unknown): boolean {
+  return (value as { collection?: { open?: unknown } } | null)?.collection?.open === true;
+}
+
+/** `/auth/state` -> a Session. */
+function parse(value: unknown): Session {
+  const session = parseUser(value);
+  const invited = session.role === 'admin' || session.role === 'viewer';
+  return !invited && collectionOpen(value) ? GUEST : session;
+}
 
 /** `{authenticated, user:{id,name,role}}` -> a Session. */
-function parse(value: unknown): Session {
+function parseUser(value: unknown): Session {
   if (typeof value !== 'object' || value === null) return ANON;
   const doc = value as { authenticated?: unknown; user?: unknown };
   if (doc.authenticated !== true) return ANON;
@@ -75,6 +92,29 @@ export async function loadSession(fetcher: typeof fetch = fetch): Promise<Sessio
   }
 }
 
+const GUEST_CHECK_MS = 60_000;
+
+/**
+ * Calls `onClosed` once when the collection needs an account again, so that a
+ * guest's open tab does not go on showing a museum the server now refuses it.
+ * Only a clear answer counts: a failed request says nothing about the switch.
+ */
+export function watchGuestAccess(onClosed: () => void, fetcher: typeof fetch = fetch): () => void {
+  const timer = setInterval(() => {
+    void (async () => {
+      try {
+        const response = await fetcher('/auth/state', { credentials: 'same-origin', cache: 'no-store' });
+        if (!response.ok) return;
+        const state: unknown = await response.json();
+        if (typeof state !== 'object' || state === null || !('authenticated' in state) || collectionOpen(state)) return;
+        clearInterval(timer);
+        onClosed();
+      } catch { /* the network, not the switch */ }
+    })();
+  }, GUEST_CHECK_MS);
+  return () => clearInterval(timer);
+}
+
 /**
  * `?role=walkin` on a DEV or STAGED build only — the smoke check's lever.
  *
@@ -93,5 +133,5 @@ function forcedRole(): Role | null {
   const staged = import.meta.env.DEV || import.meta.env.BASE_URL !== '/';
   if (!staged || typeof location === 'undefined') return null;
   const asked = new URLSearchParams(location.search).get('role');
-  return KNOWN.includes(asked as Role) ? (asked as Role) : null;
+  return PREVIEWS.includes(asked as Role) ? (asked as Role) : null;
 }

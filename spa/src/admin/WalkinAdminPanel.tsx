@@ -20,8 +20,49 @@ function envFloorNote(envFloor: WalkinAccess): string | null {
   return `WALKIN_OPEN holds the env floor at ${label}. The switch cannot be raised past it until a deploy changes that setting — this is not a bug.`;
 }
 
+/** Whether visitors need an account at all (scripts/serve/auth/collection.py). */
+function VisitorSignIn({ open, busy, changed, onChange }: {
+  open: boolean; busy: boolean; changed: boolean; onChange: (open: boolean) => void;
+}) {
+  const pick = (value: boolean) => {
+    if (busy || value === open) return;
+    if (value && !window.confirm('Let anyone on the internet use every listed machine without signing in?')) return;
+    onChange(value);
+  };
+  return (
+    <section className="wa-card">
+      <h2>Visitor sign-in</h2>
+      <div className="wa-switch" role="radiogroup" aria-label="Visitor sign-in">
+        {[{ value: false, label: 'Required' }, { value: true, label: 'Not required' }].map(({ value, label }) => (
+          <button
+            key={label}
+            type="button"
+            role="radio"
+            aria-checked={value === open}
+            className={`wa-switch-opt${value === open ? ' active' : ''}`}
+            disabled={busy}
+            onClick={() => pick(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className="wa-note">
+        {open
+          ? 'Anyone uses every listed machine without an account. The walk-in copies below are not offered meanwhile.'
+          : 'The collection is for invited accounts. Everybody else gets a walk-in copy, as set below.'}
+      </p>
+      <p className="wa-note">
+        A change holds from the next page or connection on. Requiring sign-in again also reloads open visitor pages
+        within a minute or two; a connection that ignores that lasts until it is closed.
+      </p>
+      {changed && <p className="wa-result">Visitor sign-in is now {open ? 'not required' : 'required'}.</p>}
+    </section>
+  );
+}
+
 export function WalkinAdminPanel() {
-  const { state, busy, lastResult, actionError, drainRequested, changeAccess, toggleDrain, purge } = useWalkinAdmin();
+  const { state, busy, lastResult, actionError, drainRequested, changeAccess, changeCollection, toggleDrain, purge } = useWalkinAdmin();
   const [purgeDays, setPurgeDays] = useState(90);
 
   if (state.phase === 'loading') {
@@ -62,8 +103,16 @@ export function WalkinAdminPanel() {
 
   return (
     <div className="wa-panel">
+      {status.collection && (
+        <VisitorSignIn
+          open={status.collection.open}
+          busy={busy}
+          changed={lastResult?.kind === 'collection'}
+          onChange={(open) => void changeCollection(open)}
+        />
+      )}
       <section className="wa-card">
-        <h2>Access</h2>
+        <h2>Walk-in copies</h2>
         <div className="wa-switch" role="radiogroup" aria-label="Walk-in access">
           {POSITIONS.map((pos) => {
             const blocked = accessRank(pos.value) > accessRank(status.envFloor);
