@@ -12,6 +12,7 @@ import { listenAtPrinter, type Under } from './printerInput';
 import { callsOf, offerOf } from './printouts';
 import { usePicture } from './usePicture';
 import type { HallPrinter } from './usePrinters';
+import TurnNotice from '../ui/turn/TurnNotice';
 import Waiting from './Waiting';
 
 /** Why sheets are held: to read them, or to choose what goes on the glass or into the feeder. */
@@ -202,7 +203,8 @@ export default function PrinterSeat({ hall, canvas, part, vm, printer, onLeave, 
         </button>
       </div>
       <p className="museum-heard" aria-live="polite">{words}</p>
-      {close && (starting ? <p className="museum-pill is-waiting is-low" role="status">The printer is starting…</p>
+      {close && (session.turn.blocked ? <TurnNotice turn={session.turn} name={vm.displayName} />
+        : starting ? <p className="museum-pill is-waiting is-low" role="status">The printer is starting…</p>
         : <Waiting phase={phase} onRetry={reconnectNow} />)}
     </section>
   );

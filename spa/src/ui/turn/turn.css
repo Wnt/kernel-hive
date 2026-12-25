@@ -1,0 +1,21 @@
+/* Whose turn it is at a machine: on the station page over the stage, in the hall over the picture. */
+.turn-notice { position: absolute; z-index: 6; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; pointer-events: none; }
+.sv-stage .turn-notice {
+  z-index: 59; pointer-events: auto;
+  background: radial-gradient(circle at 50% 45%, rgba(248, 246, 240, 0.97), rgba(226, 221, 208, 0.98));
+}
+.turn-card {
+  max-width: 420px; max-height: 100%; overflow: auto; padding: 20px 24px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--paper-raised); color: var(--ink); box-shadow: var(--shadow-1); font: 400 15px/1.5 var(--font-ui); text-align: center; pointer-events: auto;
+}
+.turn-card h2 { margin: 0 0 6px; font-size: 19px; line-height: 1.3; }
+.turn-card p { margin: 0; color: var(--ink-soft); }
+.turn-card button {
+  min-height: 44px; margin-top: 16px; padding: 0 22px; border: 0; border-radius: 9px;
+  background: var(--accent); color: var(--paper-raised); font: 600 15px/1 var(--font-ui); cursor: pointer;
+}
+.turn-left {
+  position: absolute; z-index: 6; left: 50%; top: max(14px, env(safe-area-inset-top)); transform: translateX(-50%); margin: 0; padding: 6px 12px;
+  border-radius: 999px; background: rgba(32, 24, 20, 0.88); color: #fff; font: 600 13px/1.4 var(--font-ui); white-space: nowrap; pointer-events: none;
+}
+.sv-stage .turn-left { z-index: 59; }

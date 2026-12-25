@@ -80,9 +80,7 @@ class AuthService:
         self.origin = origin
         # serve/usage.py's counter store, or None where nobody is counting (the
         # auth tests). Held only so that removing a person removes their
-        # per-person counters with them — the identity and the tally of what
-        # that identity did are deleted by the same click, or the deletion is a
-        # half-truth.
+        # per-person counters by the same click.
         self.usage = usage
         # The walk-in plane's auth half (walkin.py). Imported here rather than
         # at module scope because it imports back for AuthError and the shared

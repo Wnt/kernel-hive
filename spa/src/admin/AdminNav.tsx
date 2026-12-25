@@ -3,8 +3,8 @@ import { useSession } from '../data/SessionContext';
 import { showAdminNavFor } from './adminNavVisibility';
 import './AdminNav.css';
 
-// The admin-level nav the operator asked for: the three admin surfaces are in
-// TWO systems (a static server-rendered page at /admin, and two SPA routes —
+// The admin-level nav the operator asked for: the admin surfaces are in TWO
+// systems (a static server-rendered page at /admin, and the SPA routes below —
 // see App.tsx's comment on the split) and none of them linked to the others.
 // This bar is the fix, mounted at the top of each SPA admin page's own scroll
 // container. It renders for role === 'admin' ONLY — the same Session/role
@@ -19,6 +19,7 @@ import './AdminNav.css';
 // there and a full navigation is the correct way to reach it anyway.
 const ADMIN_LINKS: Array<{ to: string; label: string }> = [
   { to: '/admin/walkin', label: 'Walk-in' },
+  { to: '/admin/capacity', label: 'Capacity' },
   { to: '/admin/observability', label: 'Observability' },
 ];
 

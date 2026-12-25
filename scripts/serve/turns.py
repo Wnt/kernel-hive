@@ -30,6 +30,8 @@ from collections.abc import Callable
 
 TURN_SECS = 60 * 60
 OFFER_SECS = 60
+#: Added until the page has heard of its offer: a background tab asks once a minute.
+OFFER_UNHEARD_SECS = 60
 #: A background tab's timers run about once a minute.
 ABSENT_SECS = 90
 #: A page that says it closes may only be reloading. It keeps its place this long.
@@ -50,6 +52,7 @@ class _Station:
         self.until = 0.0
         self.offered: str | None = None
         self.offer_until = 0.0
+        self.offer_heard = False
         self.line: dict[str, list] = {}  # visitor -> [last heard of, address], in order
         self.over: dict[str, tuple[str, float]] = {}  # visitor -> (ended | missed, when)
 
@@ -141,6 +144,8 @@ class Turns:
         if s.offered == visitor:
             if join:
                 return self._start(s, visitor, now)
+            if not s.offer_heard:
+                s.offer_heard, s.offer_until = True, now + OFFER_SECS
             return {"state": "ready", "secondsLeft": _secs(s.offer_until - now)}
         if visitor in s.line:
             s.line[visitor][0] = now
@@ -213,7 +218,7 @@ class Turns:
         if s.line:
             s.offered = next(iter(s.line))
             del s.line[s.offered]
-            s.offer_until = now + OFFER_SECS
+            s.offer_heard, s.offer_until = False, now + OFFER_SECS + OFFER_UNHEARD_SECS
             return
         # Turns were just switched on: whoever came first plays on, with a whole hour.
         first = next((v for v in s.players if v not in s.exempt), None)

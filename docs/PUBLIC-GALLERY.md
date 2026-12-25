@@ -70,8 +70,35 @@ Requiring sign-in again refuses every new page, stream and reconnect at once. Op
 guest pages ask `/auth/state` once a minute and reload themselves. A station checks its
 ticket only at connect, so a client that ignores the switch keeps a stream it already
 has until it disconnects; restarting that station's daemon ends it. A ticket already
-handed out can still open a stream for up to five minutes. There is no limit on how
-many visitors watch one station.
+handed out can still open a stream for up to five minutes.
+
+**Turns and the load guard** (`serve/capacity.py`) are two more run-time switches, at
+`/admin/capacity`, stored the same way and both **off** by default. They hold for the
+public listener only; admins are exempt.
+
+* **Turns** (`serve/turns.py`): one visitor uses a station at a time, for 60 minutes.
+  The others wait in a line and see their place; whoever comes to the front has a
+  minute to press Start. When nobody waits, an ended turn can be started again at
+  once. The printer has no turns. While the switch is off there is no limit on how
+  many visitors use one station.
+* **Load guard**: while the host's CPU use, averaged over ten minutes, is at the limit
+  (90 % unless changed; released ten points lower), a station nobody is using gets no
+  new visitor and so stays paused, and no new walk-in copy is given out. Stations in
+  use go on, and so do their lines.
+
+A page keeps its turn by asking `POST /turn` every fifteen seconds, and is forgotten
+after 90 seconds of silence. The rules do not rest on the page: `/signal`, the reset and
+the WebRTC offer answer 423 to a visitor they keep out, and the ticket carries the end
+of the turn, at which the station closes the session. The picture a passer-by sees on a
+machine in the hall is asked for with `?watch=1` and takes no turn; its ticket is
+view-only. A guest is recognised by the cookie `osg_visit`, so somebody who clears
+their cookies is a new visitor, who starts at the end of the line.
+
+The same page shows how long work waits for the CPU, the disks and memory (Linux
+pressure stall information) and how much is in use, for the last 6 to 48 hours.
+`serve/hostload.py` reads the world-readable files in `/proc` every ten seconds, so the
+web server needs no right on the host for it, and keeps one row a minute for 48 hours in
+`state/hostload.db`.
 
 What holds for every request and response on **both** listeners is
 `scripts/serve/http_guard.py`: one plain reading of the path (dot segments,
@@ -117,7 +144,10 @@ carries the guest's **input** plane as well as its video — so with the ports
 published, a login guarding only the UI would have been decorative: a stranger
 could watch the exhibits *and type into them*. The authenticated gateway now
 mints a short-lived HMAC ticket per connect and streamhost refuses any session
-whose path does not carry a live one for that station.
+whose path does not carry a live one for that station. The ticket also says until
+when the session may last and whether it only looks: the daemon closes it at that
+time and drops the input of a session that only looks. A daemon that knows this says
+`"ticket": 2` in its `signaling.json`; an older one gets the ticket it knows.
 
 The ticket rides the signaling doc's existing `path` field, so the UI needed no
 change. It is minted for LAN callers too — a daemon refuses unticketed sessions

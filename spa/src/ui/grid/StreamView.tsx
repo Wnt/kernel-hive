@@ -45,6 +45,7 @@ import { TypeInEditor } from '../typein/TypeInEditor';
 import { bannerCopy } from './StreamView/bannerCopy';
 import { posterFor } from '../../data/posterIndex';
 import { PrintActivity } from '../print/PrintActivity';
+import TurnNotice from '../turn/TurnNotice';
 import type { GestureState, Vec2, ZoomState } from './StreamView/types';
 
 // StreamView is the shared full-viewport 2D live/showcase component.
@@ -159,7 +160,7 @@ export default function StreamView({
   const {
     stream, phase, message, control, registerPaintCanvas,
     beginRestoreReconnect, finishRestoreReconnect, expectedReconnect, reconnectNow, noteInput,
-    frameEpoch,
+    frameEpoch, turn,
   } = useLiveStream(
     os,
     streamable,
@@ -557,6 +558,7 @@ export default function StreamView({
           onReconnect={reconnectNow}
         />
 
+        <TurnNotice turn={turn} name={displayName} />
         {/* Print plane (ui/print): "Printing on the HP M477…" + the way to the printer. */}
         {streamable && !docked && <PrintActivity osId={os.osId} />}
 

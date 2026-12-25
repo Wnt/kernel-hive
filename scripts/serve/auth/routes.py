@@ -96,7 +96,9 @@ def session_token(handler) -> str:
     return morsel.value if morsel else ""
 
 
-def _reply(handler, code: int, obj: dict, cookie: str | None = None, clear_cookie: bool = False, visit: str = "") -> None:
+def _reply(
+    handler, code: int, obj: dict, cookie: str | None = None, clear_cookie: bool = False, visit: str = ""
+) -> None:
     body = json.dumps(obj).encode("utf-8")
     handler.send_response(code)
     handler.send_header("Content-Type", JSON)

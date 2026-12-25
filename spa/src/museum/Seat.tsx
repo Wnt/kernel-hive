@@ -5,6 +5,7 @@ import { GONE_MESSAGE } from '../three/streamClient/retryBudget';
 import { useLiveStream } from '../three/useLiveStream';
 import type { RuntimeVMManifestEntry } from '../types';
 import { LOCAL_KEYS_ATTR } from '../ui/grid/StreamView/keyboardLock';
+import TurnNotice from '../ui/turn/TurnNotice';
 import type { GestureState, Vec2 } from '../ui/grid/StreamView/types';
 import { useTouchControl } from '../ui/grid/StreamView/useTouchControl';
 import { deviceDrawingFor } from '../ui/device/deviceRegistry';
@@ -52,7 +53,7 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
   const [glass] = useState(() => hall.still(part, vm.id));
   const attrs = useMemo(() => stationAttrs(binding), [binding]);
   const session = useLiveStream(binding, true, { control: true, stationAttrs: attrs });
-  const { phase, control, reconnectNow, noteInput } = session;
+  const { phase, control, reconnectNow, noteInput, turn } = session;
   const [holding, setHolding] = useState(false);
   const [keyboard, setKeyboard] = useState(false);
   /** The model has keys of its own to tap for a keyboard. */
@@ -193,7 +194,8 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
         </button>
       </div>
       {holding && <p className="museum-pill museum-hold" style={{ '--hold': `${HOLD_MS}ms` } as React.CSSProperties}>Hold to step back</p>}
-      {!holding && !paused && <Waiting phase={phase} onRetry={onRetry ?? reconnectNow} />}
+      {!paused && <TurnNotice turn={turn} name={vm.displayName} />}
+      {!holding && !paused && !turn.blocked && <Waiting phase={phase} onRetry={onRetry ?? reconnectNow} />}
       {keyboard && (
         <div ref={keys} className="museum-seat-keys" onPointerDownCapture={() => { if (live) onInput?.(); }}>
           {board ? <MachineKeyboard board={board} control={control} onClose={() => setKeyboard(false)} />

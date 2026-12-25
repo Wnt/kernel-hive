@@ -66,6 +66,7 @@ const ROUTES: readonly string[] = [
   '/fleet',
   '/about',
   '/admin/walkin',
+  '/admin/capacity',
   '/admin/observability',
   '/museum',
   '/museum2',
