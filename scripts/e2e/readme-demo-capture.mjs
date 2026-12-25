@@ -14,7 +14,7 @@
 // to the GIF is a separate, deliberate step — see docs/media/README.md.
 //
 // THE PUBLIC URL IS THE POINT. It records against
-// https://kernelhive.madekivi.fi, the one committable domain, over the same
+// https://kernelhive.fi, the one committable domain, over the same
 // three gates a stranger meets (docs/PUBLIC-GALLERY.md). The invite code is a
 // bearer secret: pass a PATH to it (the box's mode-600 sim-invite.code), never
 // the literal code, so it stays out of argv, `ps` and this file's own log.
@@ -33,7 +33,7 @@ import { chromium } from 'playwright';
 import { openStation, probeVideo } from './station-open.mjs';
 
 const STATION = process.argv[2] || 'win311';
-const GALLERY = (process.env.GALLERY_URL || 'https://kernelhive.madekivi.fi').replace(/\/$/, '');
+const GALLERY = (process.env.GALLERY_URL || 'https://kernelhive.fi').replace(/\/$/, '');
 const OUT = process.env.OUT || `${process.env.HOME}/e2e/demo`;
 const SHOTS = process.env.SHOTS === '1';
 // The capture is an exact 2x of the finished GIF, so the downscale is a clean

@@ -88,7 +88,7 @@ CORE PARAMETERS
   --mix <spec>             Journey weights, e.g. "exhibits=40,poster=15,
                             walkin=35,station=10". Unknown/zero-weight
                             journeys are dropped. See JOURNEYS below.
-  --gallery-url <url>      Default https://kernelhive.madekivi.fi. May carry a
+  --gallery-url <url>      Default https://kernelhive.fi. May carry a
                             staging-slot path (…/staging/<session>); auth stays
                             at the origin.
 
@@ -405,7 +405,7 @@ export function parseArgs(argv) {
     : null;
 
   const config = {
-    galleryUrl: (args.get('gallery-url') ?? 'https://kernelhive.madekivi.fi').replace(/\/$/, ''),
+    galleryUrl: (args.get('gallery-url') ?? 'https://kernelhive.fi').replace(/\/$/, ''),
     stations,
     visitors,
     durationMs,

@@ -17,7 +17,7 @@ describe('IGNORE_URL_PATTERNS', () => {
 
   it('is anchored for a pathname, so it never matches a full URL', () => {
     for (const path of KH_TELEMETRY_PATHS) {
-      expect(IGNORE_URL_PATTERNS.some((re) => re.test(`https://kernelhive.madekivi.fi${path}`))).toBe(false);
+      expect(IGNORE_URL_PATTERNS.some((re) => re.test(`https://kernelhive.fi${path}`))).toBe(false);
     }
   });
 

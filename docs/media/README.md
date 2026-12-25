@@ -17,7 +17,7 @@ re-record starts from a working pipeline rather than from scratch. The clip it
 produced was 800x600, 95 frames at 10 fps, ~9.5 s, under 5 MB, and GitHub
 inlines GIFs and essentially nothing else, so a GIF is still the right target.
 
-**What the first recording showed:** the collection at `kernelhive.madekivi.fi`; a card
+**What the first recording showed:** the collection at `kernelhive.fi`; a card
 clicked; `Waiting for desktop… 1990 · Windows 3.11`; the Windows 3.11 desktop
 arriving; the pointer crossing it to Program Manager's **File** menu; the menu
 unfolding; the pointer running down it to `Run…`; and the Run dialog painting

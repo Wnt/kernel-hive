@@ -357,7 +357,7 @@ class RenderTest(unittest.TestCase):
         # gallery instead, which is the only thing a visitor can act on.
         self.assertNotIn(RENDER.PROMPT_PATH, readme)
         self.assertNotIn("make release-notes", readme)
-        self.assertIn("kernelhive.madekivi.fi", readme)
+        self.assertIn("kernelhive.fi", readme)
         # An earlier week's prose stays in the archive, not the README.
         self.assertNotIn("### Week 1 ·", readme)
 

@@ -17,7 +17,7 @@ here. The id is checked against registry/stations/ at validation time, so a
 machine that does not exist -- or one renamed in a later migration -- fails the
 gate instead of publishing a dead link. The id then expands per destination:
 
-    markdown  ->  https://kernelhive.madekivi.fi/os/win311   (absolute; a reader
+    markdown  ->  https://kernelhive.fi/os/win311   (absolute; a reader
                   on GitHub is nowhere near the gallery)
     the SPA   ->  /os/win311                                 (relative, so a
                   staged UI at /staging/<session>/ resolves its own copy)
@@ -43,7 +43,7 @@ import json
 import re
 from pathlib import Path
 
-GALLERY = "https://kernelhive.madekivi.fi"
+GALLERY = "https://kernelhive.fi"
 STATION_LINK_RE = re.compile(r"\[([^\]\n]+)\]\(station:([a-z0-9]+)\)")
 UNDERLINE_RE = re.compile(r"<u>(.+?)</u>", re.S)
 # A `[text](...)` whose target is not a station: the only link form we publish is

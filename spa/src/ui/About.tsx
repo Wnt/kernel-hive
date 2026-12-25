@@ -14,7 +14,7 @@ import './About.css';
 // here or there. Each week is a native <details>, so collapsing costs no JS
 // state at all.
 
-const CONTACT = 'kernelhive@madekivi.fi';
+const CONTACT = 'hello@kernelhive.fi';
 const REPO_URL = 'https://github.com/Wnt/kernel-hive';
 
 // The authored markup, as elements. A station becomes a real link into the
